@@ -1,0 +1,1597 @@
+{
+ "names": {
+  "0": "CABIN",
+  "1": "CABIN_1",
+  "2": "CABIN_2",
+  "3": "CABIN_3",
+  "5": "FUEL",
+  "10": "RIFFLE",
+  "15": "LASER",
+  "20": "SHIELD",
+  "25": "GRABBER",
+  "30": "ROCKET",
+  "35": "ALIENGUN",
+  "36": "PLASMA",
+  "40": "SHIELD2"
+ },
+ "stats": {
+  "10": {
+   "A": {
+    "1": {
+     "price": 3,
+     "HP": 12,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "2": {
+     "price": 8,
+     "HP": 16,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "3": {
+     "price": 14,
+     "HP": 16,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "4": {
+     "price": 26,
+     "HP": 23,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "5": {
+     "price": 46,
+     "HP": 23,
+     "delay": 59,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "6": {
+     "price": 79,
+     "HP": 33,
+     "delay": 59,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "7": {
+     "price": 133,
+     "HP": 47,
+     "delay": 59,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "8": {
+     "price": 220,
+     "HP": 66,
+     "delay": 59,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "9": {
+     "price": 361,
+     "HP": 66,
+     "delay": 39,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "10": {
+     "price": 586,
+     "HP": 66,
+     "delay": 25,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    }
+   },
+   "B": {
+    "1": {
+     "price": 3,
+     "HP": 12,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "2": {
+     "price": 11,
+     "HP": 12,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "3": {
+     "price": 20,
+     "HP": 16,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "4": {
+     "price": 35,
+     "HP": 23,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "5": {
+     "price": 61,
+     "HP": 33,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "6": {
+     "price": 103,
+     "HP": 47,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "7": {
+     "price": 171,
+     "HP": 47,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "8": {
+     "price": 281,
+     "HP": 66,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "9": {
+     "price": 457,
+     "HP": 93,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "10": {
+     "price": 741,
+     "HP": 132,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    }
+   }
+  },
+  "15": {
+   "A": {
+    "1": {
+     "price": 5,
+     "range": 210,
+     "damage": 1,
+     "delay": 90,
+     "HP": 5
+    },
+    "2": {
+     "price": 11,
+     "range": 210,
+     "damage": 1,
+     "delay": 90,
+     "HP": 5
+    },
+    "3": {
+     "price": 21,
+     "range": 240,
+     "damage": 1,
+     "delay": 90,
+     "HP": 5
+    },
+    "4": {
+     "price": 39,
+     "range": 270,
+     "damage": 1,
+     "delay": 90,
+     "HP": 5
+    },
+    "5": {
+     "price": 69,
+     "range": 270,
+     "damage": 1,
+     "delay": 59,
+     "HP": 5
+    },
+    "6": {
+     "price": 119,
+     "range": 270,
+     "damage": 1,
+     "delay": 39,
+     "HP": 5
+    },
+    "7": {
+     "price": 201,
+     "range": 270,
+     "damage": 1,
+     "delay": 39,
+     "HP": 5
+    },
+    "8": {
+     "price": 334,
+     "range": 300,
+     "damage": 1,
+     "delay": 39,
+     "HP": 5
+    },
+    "9": {
+     "price": 548,
+     "range": 300,
+     "damage": 2,
+     "delay": 39,
+     "HP": 5
+    },
+    "10": {
+     "price": 891,
+     "range": 300,
+     "damage": 3,
+     "delay": 39,
+     "HP": 5
+    }
+   },
+   "B": {
+    "1": {
+     "price": 5,
+     "range": 210,
+     "damage": 1,
+     "delay": 90,
+     "HP": 5
+    },
+    "2": {
+     "price": 11,
+     "range": 240,
+     "damage": 1,
+     "delay": 90,
+     "HP": 5
+    },
+    "3": {
+     "price": 21,
+     "range": 240,
+     "damage": 1,
+     "delay": 90,
+     "HP": 7
+    },
+    "4": {
+     "price": 39,
+     "range": 270,
+     "damage": 1,
+     "delay": 90,
+     "HP": 7
+    },
+    "5": {
+     "price": 69,
+     "range": 270,
+     "damage": 1,
+     "delay": 90,
+     "HP": 7
+    },
+    "6": {
+     "price": 119,
+     "range": 270,
+     "damage": 1,
+     "delay": 59,
+     "HP": 7
+    },
+    "7": {
+     "price": 201,
+     "range": 300,
+     "damage": 1,
+     "delay": 59,
+     "HP": 7
+    },
+    "8": {
+     "price": 334,
+     "range": 300,
+     "damage": 1,
+     "delay": 59,
+     "HP": 7
+    },
+    "9": {
+     "price": 548,
+     "range": 300,
+     "damage": 2,
+     "delay": 59,
+     "HP": 7
+    },
+    "10": {
+     "price": 891,
+     "range": 300,
+     "damage": 3,
+     "delay": 59,
+     "HP": 7
+    }
+   }
+  },
+  "30": {
+   "A": {
+    "1": {
+     "price": 7,
+     "damage": 6,
+     "HP": 5,
+     "range": 150,
+     "delay": 250
+    },
+    "2": {
+     "price": 15,
+     "damage": 6,
+     "HP": 5,
+     "range": 180,
+     "delay": 250
+    },
+    "3": {
+     "price": 30,
+     "damage": 8,
+     "HP": 5,
+     "range": 180,
+     "delay": 250
+    },
+    "4": {
+     "price": 55,
+     "damage": 8,
+     "HP": 7,
+     "range": 180,
+     "delay": 250
+    },
+    "5": {
+     "price": 97,
+     "damage": 8,
+     "HP": 9,
+     "range": 180,
+     "delay": 250
+    },
+    "6": {
+     "price": 167,
+     "damage": 11,
+     "HP": 9,
+     "range": 180,
+     "delay": 250
+    },
+    "7": {
+     "price": 282,
+     "damage": 11,
+     "HP": 9,
+     "range": 180,
+     "delay": 195
+    },
+    "8": {
+     "price": 467,
+     "damage": 11,
+     "HP": 13,
+     "range": 180,
+     "delay": 195
+    },
+    "9": {
+     "price": 767,
+     "damage": 11,
+     "HP": 13,
+     "range": 210,
+     "delay": 195
+    },
+    "10": {
+     "price": 1248,
+     "damage": 11,
+     "HP": 19,
+     "range": 210,
+     "delay": 195
+    }
+   },
+   "B": {
+    "1": {
+     "price": 7,
+     "damage": 6,
+     "HP": 5,
+     "range": 150,
+     "delay": 250
+    },
+    "2": {
+     "price": 22,
+     "damage": 6,
+     "HP": 5,
+     "range": 150,
+     "delay": 250
+    },
+    "3": {
+     "price": 40,
+     "damage": 8,
+     "HP": 5,
+     "range": 150,
+     "delay": 250
+    },
+    "4": {
+     "price": 72,
+     "damage": 11,
+     "HP": 5,
+     "range": 150,
+     "delay": 250
+    },
+    "5": {
+     "price": 124,
+     "damage": 16,
+     "HP": 5,
+     "range": 150,
+     "delay": 250
+    },
+    "6": {
+     "price": 211,
+     "damage": 23,
+     "HP": 5,
+     "range": 150,
+     "delay": 250
+    },
+    "7": {
+     "price": 352,
+     "damage": 33,
+     "HP": 5,
+     "range": 150,
+     "delay": 250
+    },
+    "8": {
+     "price": 580,
+     "damage": 33,
+     "HP": 7,
+     "range": 150,
+     "delay": 250
+    },
+    "9": {
+     "price": 947,
+     "damage": 46,
+     "HP": 7,
+     "range": 150,
+     "delay": 250
+    },
+    "10": {
+     "price": 1537,
+     "damage": 46,
+     "HP": 7,
+     "range": 180,
+     "delay": 250
+    }
+   }
+  },
+  "0": {
+   "A": {
+    "1": {
+     "price": 45,
+     "HP": 25
+    },
+    "2": {
+     "price": 102,
+     "HP": 35
+    },
+    "3": {
+     "price": 291,
+     "HP": 35
+    },
+    "4": {
+     "price": 790,
+     "HP": 35
+    },
+    "5": {
+     "price": 2083,
+     "HP": 35
+    },
+    "6": {
+     "price": 3407,
+     "HP": 49
+    },
+    "7": {
+     "price": 8814,
+     "HP": 49
+    },
+    "8": {
+     "price": 14207,
+     "HP": 69
+    },
+    "9": {
+     "price": 22852,
+     "HP": 98
+    },
+    "10": {
+     "price": 58637,
+     "HP": 98
+    }
+   },
+   "B": {
+    "1": {
+     "price": 45,
+     "HP": 25
+    },
+    "2": {
+     "price": 102,
+     "HP": 35
+    },
+    "3": {
+     "price": 193,
+     "HP": 49
+    },
+    "4": {
+     "price": 354,
+     "HP": 69
+    },
+    "5": {
+     "price": 626,
+     "HP": 98
+    },
+    "6": {
+     "price": 1679,
+     "HP": 98
+    },
+    "7": {
+     "price": 4388,
+     "HP": 98
+    },
+    "8": {
+     "price": 7126,
+     "HP": 138
+    },
+    "9": {
+     "price": 11522,
+     "HP": 195
+    },
+    "10": {
+     "price": 18570,
+     "HP": 275
+    }
+   }
+  },
+  "1": {
+   "A": {
+    "1": {
+     "price": 5,
+     "HP": 7
+    },
+    "2": {
+     "price": 16,
+     "HP": 7
+    },
+    "3": {
+     "price": 29,
+     "HP": 9
+    },
+    "4": {
+     "price": 79,
+     "HP": 9
+    },
+    "5": {
+     "price": 134,
+     "HP": 13
+    },
+    "6": {
+     "price": 351,
+     "HP": 13
+    },
+    "7": {
+     "price": 909,
+     "HP": 13
+    },
+    "8": {
+     "price": 1467,
+     "HP": 19
+    },
+    "9": {
+     "price": 3769,
+     "HP": 19
+    },
+    "10": {
+     "price": 6046,
+     "HP": 27
+    }
+   },
+   "B": {
+    "1": {
+     "price": 5,
+     "HP": 7
+    },
+    "2": {
+     "price": 11,
+     "HP": 9
+    },
+    "3": {
+     "price": 21,
+     "HP": 13
+    },
+    "4": {
+     "price": 39,
+     "HP": 19
+    },
+    "5": {
+     "price": 69,
+     "HP": 27
+    },
+    "6": {
+     "price": 186,
+     "HP": 27
+    },
+    "7": {
+     "price": 487,
+     "HP": 27
+    },
+    "8": {
+     "price": 791,
+     "HP": 38
+    },
+    "9": {
+     "price": 1280,
+     "HP": 54
+    },
+    "10": {
+     "price": 3292,
+     "HP": 54
+    }
+   }
+  },
+  "2": {
+   "A": {
+    "1": {
+     "price": 5,
+     "HP": 8
+    },
+    "2": {
+     "price": 16,
+     "HP": 8
+    },
+    "3": {
+     "price": 29,
+     "HP": 11
+    },
+    "4": {
+     "price": 79,
+     "HP": 11
+    },
+    "5": {
+     "price": 134,
+     "HP": 15
+    },
+    "6": {
+     "price": 351,
+     "HP": 15
+    },
+    "7": {
+     "price": 909,
+     "HP": 15
+    },
+    "8": {
+     "price": 2340,
+     "HP": 15
+    },
+    "9": {
+     "price": 3758,
+     "HP": 22
+    },
+    "10": {
+     "price": 6029,
+     "HP": 31
+    }
+   },
+   "B": {
+    "1": {
+     "price": 5,
+     "HP": 8
+    },
+    "2": {
+     "price": 16,
+     "HP": 8
+    },
+    "3": {
+     "price": 29,
+     "HP": 11
+    },
+    "4": {
+     "price": 51,
+     "HP": 15
+    },
+    "5": {
+     "price": 89,
+     "HP": 22
+    },
+    "6": {
+     "price": 236,
+     "HP": 22
+    },
+    "7": {
+     "price": 616,
+     "HP": 22
+    },
+    "8": {
+     "price": 997,
+     "HP": 31
+    },
+    "9": {
+     "price": 1610,
+     "HP": 44
+    },
+    "10": {
+     "price": 2591,
+     "HP": 62
+    }
+   }
+  },
+  "3": {
+   "A": {
+    "1": {
+     "price": 5,
+     "HP": 6
+    },
+    "2": {
+     "price": 16,
+     "HP": 6
+    },
+    "3": {
+     "price": 44,
+     "HP": 6
+    },
+    "4": {
+     "price": 119,
+     "HP": 6
+    },
+    "5": {
+     "price": 311,
+     "HP": 6
+    },
+    "6": {
+     "price": 807,
+     "HP": 6
+    },
+    "7": {
+     "price": 2075,
+     "HP": 6
+    },
+    "8": {
+     "price": 3333,
+     "HP": 8
+    },
+    "9": {
+     "price": 8546,
+     "HP": 8
+    },
+    "10": {
+     "price": 21893,
+     "HP": 8
+    }
+   },
+   "B": {
+    "1": {
+     "price": 5,
+     "HP": 6
+    },
+    "2": {
+     "price": 16,
+     "HP": 6
+    },
+    "3": {
+     "price": 29,
+     "HP": 8
+    },
+    "4": {
+     "price": 79,
+     "HP": 8
+    },
+    "5": {
+     "price": 210,
+     "HP": 8
+    },
+    "6": {
+     "price": 345,
+     "HP": 11
+    },
+    "7": {
+     "price": 893,
+     "HP": 11
+    },
+    "8": {
+     "price": 2298,
+     "HP": 11
+    },
+    "9": {
+     "price": 3691,
+     "HP": 16
+    },
+    "10": {
+     "price": 9465,
+     "HP": 16
+    }
+   }
+  },
+  "5": {
+   "A": {
+    "1": {
+     "price": 3,
+     "fuel": 5,
+     "HP": 4
+    },
+    "2": {
+     "price": 8,
+     "fuel": 7,
+     "HP": 4
+    },
+    "3": {
+     "price": 14,
+     "fuel": 9,
+     "HP": 4
+    },
+    "4": {
+     "price": 26,
+     "fuel": 13,
+     "HP": 4
+    },
+    "5": {
+     "price": 46,
+     "fuel": 13,
+     "HP": 5
+    },
+    "6": {
+     "price": 79,
+     "fuel": 19,
+     "HP": 5
+    },
+    "7": {
+     "price": 133,
+     "fuel": 19,
+     "HP": 7
+    },
+    "8": {
+     "price": 220,
+     "fuel": 27,
+     "HP": 7
+    },
+    "9": {
+     "price": 361,
+     "fuel": 39,
+     "HP": 7
+    },
+    "10": {
+     "price": 586,
+     "fuel": 55,
+     "HP": 7
+    }
+   },
+   "B": {
+    "1": {
+     "price": 3,
+     "fuel": 5,
+     "HP": 4
+    },
+    "2": {
+     "price": 8,
+     "fuel": 5,
+     "HP": 5
+    },
+    "3": {
+     "price": 22,
+     "fuel": 5,
+     "HP": 5
+    },
+    "4": {
+     "price": 38,
+     "fuel": 7,
+     "HP": 5
+    },
+    "5": {
+     "price": 66,
+     "fuel": 9,
+     "HP": 5
+    },
+    "6": {
+     "price": 111,
+     "fuel": 13,
+     "HP": 5
+    },
+    "7": {
+     "price": 183,
+     "fuel": 13,
+     "HP": 7
+    },
+    "8": {
+     "price": 301,
+     "fuel": 19,
+     "HP": 7
+    },
+    "9": {
+     "price": 489,
+     "fuel": 27,
+     "HP": 7
+    },
+    "10": {
+     "price": 792,
+     "fuel": 39,
+     "HP": 7
+    }
+   }
+  },
+  "20": {
+   "A": {
+    "1": {
+     "price": 5,
+     "HP": 25,
+     "range": 40
+    },
+    "2": {
+     "price": 11,
+     "HP": 34,
+     "range": 40
+    },
+    "3": {
+     "price": 21,
+     "HP": 46,
+     "range": 40
+    },
+    "4": {
+     "price": 39,
+     "HP": 64,
+     "range": 40
+    },
+    "5": {
+     "price": 69,
+     "HP": 87,
+     "range": 40
+    },
+    "6": {
+     "price": 119,
+     "HP": 87,
+     "range": 50
+    },
+    "7": {
+     "price": 201,
+     "HP": 87,
+     "range": 60
+    },
+    "8": {
+     "price": 334,
+     "HP": 87,
+     "range": 70
+    },
+    "9": {
+     "price": 868,
+     "HP": 87,
+     "range": 70
+    },
+    "10": {
+     "price": 1405,
+     "HP": 87,
+     "range": 80
+    }
+   },
+   "B": {
+    "1": {
+     "price": 5,
+     "HP": 25,
+     "range": 40
+    },
+    "2": {
+     "price": 16,
+     "HP": 25,
+     "range": 40
+    },
+    "3": {
+     "price": 29,
+     "HP": 34,
+     "range": 40
+    },
+    "4": {
+     "price": 51,
+     "HP": 46,
+     "range": 40
+    },
+    "5": {
+     "price": 138,
+     "HP": 46,
+     "range": 40
+    },
+    "6": {
+     "price": 363,
+     "HP": 46,
+     "range": 40
+    },
+    "7": {
+     "price": 592,
+     "HP": 64,
+     "range": 40
+    },
+    "8": {
+     "price": 958,
+     "HP": 64,
+     "range": 50
+    },
+    "9": {
+     "price": 1547,
+     "HP": 87,
+     "range": 50
+    },
+    "10": {
+     "price": 3977,
+     "HP": 87,
+     "range": 50
+    }
+   }
+  },
+  "40": {
+   "A": {
+    "1": {
+     "price": 90,
+     "HP": 600,
+     "range": 80
+    },
+    "2": {
+     "price": 204,
+     "HP": 600,
+     "range": 90
+    },
+    "3": {
+     "price": 386,
+     "HP": 600,
+     "range": 100
+    },
+    "4": {
+     "price": 708,
+     "HP": 820,
+     "range": 100
+    },
+    "5": {
+     "price": 1253,
+     "HP": 820,
+     "range": 110
+    },
+    "6": {
+     "price": 2155,
+     "HP": 1123,
+     "range": 110
+    },
+    "7": {
+     "price": 3628,
+     "HP": 1123,
+     "range": 120
+    },
+    "8": {
+     "price": 6015,
+     "HP": 1123,
+     "range": 130
+    },
+    "9": {
+     "price": 9864,
+     "HP": 1123,
+     "range": 140
+    },
+    "10": {
+     "price": 16052,
+     "HP": 1123,
+     "range": 150
+    }
+   },
+   "B": {
+    "1": {
+     "price": 90,
+     "HP": 600,
+     "range": 80
+    },
+    "2": {
+     "price": 290,
+     "HP": 600,
+     "range": 80
+    },
+    "3": {
+     "price": 524,
+     "HP": 820,
+     "range": 80
+    },
+    "4": {
+     "price": 929,
+     "HP": 1123,
+     "range": 80
+    },
+    "5": {
+     "price": 1607,
+     "HP": 1536,
+     "range": 80
+    },
+    "6": {
+     "price": 2721,
+     "HP": 1536,
+     "range": 90
+    },
+    "7": {
+     "price": 4534,
+     "HP": 2101,
+     "range": 90
+    },
+    "8": {
+     "price": 11817,
+     "HP": 2101,
+     "range": 90
+    },
+    "9": {
+     "price": 19147,
+     "HP": 2875,
+     "range": 90
+    },
+    "10": {
+     "price": 49288,
+     "HP": 2875,
+     "range": 90
+    }
+   }
+  },
+  "25": {
+   "A": {
+    "1": {
+     "price": 8,
+     "capacity": 6,
+     "range": 90,
+     "HP": 5
+    },
+    "2": {
+     "price": 43,
+     "capacity": 12,
+     "range": 90,
+     "HP": 5
+    },
+    "3": {
+     "price": 215,
+     "capacity": 24,
+     "range": 90,
+     "HP": 5
+    },
+    "4": {
+     "price": 1041,
+     "capacity": 49,
+     "range": 90,
+     "HP": 5
+    },
+    "5": {
+     "price": 5008,
+     "capacity": 100,
+     "range": 90,
+     "HP": 5
+    },
+    "6": {
+     "price": 24054,
+     "capacity": 203,
+     "range": 90,
+     "HP": 5
+    },
+    "7": {
+     "price": 115475,
+     "capacity": 410,
+     "range": 90,
+     "HP": 5
+    },
+    "8": {
+     "price": 554303,
+     "capacity": 830,
+     "range": 90,
+     "HP": 5
+    },
+    "9": {
+     "price": 2660676,
+     "capacity": 1679,
+     "range": 90,
+     "HP": 5
+    },
+    "10": {
+     "price": 12771269,
+     "capacity": 3397,
+     "range": 90,
+     "HP": 5
+    }
+   },
+   "B": {
+    "1": {
+     "price": 8,
+     "capacity": 6,
+     "range": 90,
+     "HP": 5
+    },
+    "2": {
+     "price": 43,
+     "capacity": 12,
+     "range": 90,
+     "HP": 5
+    },
+    "3": {
+     "price": 215,
+     "capacity": 24,
+     "range": 90,
+     "HP": 5
+    },
+    "4": {
+     "price": 1041,
+     "capacity": 49,
+     "range": 90,
+     "HP": 5
+    },
+    "5": {
+     "price": 5008,
+     "capacity": 100,
+     "range": 90,
+     "HP": 5
+    },
+    "6": {
+     "price": 24054,
+     "capacity": 203,
+     "range": 90,
+     "HP": 5
+    },
+    "7": {
+     "price": 115475,
+     "capacity": 410,
+     "range": 90,
+     "HP": 5
+    },
+    "8": {
+     "price": 554303,
+     "capacity": 830,
+     "range": 90,
+     "HP": 5
+    },
+    "9": {
+     "price": 2660676,
+     "capacity": 1679,
+     "range": 90,
+     "HP": 5
+    },
+    "10": {
+     "price": 12771269,
+     "capacity": 3397,
+     "range": 90,
+     "HP": 5
+    }
+   }
+  },
+  "35": {
+   "A": {
+    "1": {
+     "price": 14,
+     "HP": 10,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "2": {
+     "price": 31,
+     "HP": 10,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    },
+    "3": {
+     "price": 60,
+     "HP": 14,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    },
+    "4": {
+     "price": 110,
+     "HP": 19,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    },
+    "5": {
+     "price": 194,
+     "HP": 27,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    },
+    "6": {
+     "price": 335,
+     "HP": 27,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    },
+    "7": {
+     "price": 564,
+     "HP": 39,
+     "delay": 90,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    },
+    "8": {
+     "price": 935,
+     "HP": 39,
+     "delay": 59,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    },
+    "9": {
+     "price": 1534,
+     "HP": 39,
+     "delay": 39,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    },
+    "10": {
+     "price": 2497,
+     "HP": 55,
+     "delay": 39,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    }
+   },
+   "B": {
+    "1": {
+     "price": 14,
+     "HP": 10,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "2": {
+     "price": 31,
+     "HP": 14,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "3": {
+     "price": 60,
+     "HP": 19,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "4": {
+     "price": 110,
+     "HP": 27,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "5": {
+     "price": 194,
+     "HP": 39,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "6": {
+     "price": 335,
+     "HP": 55,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "7": {
+     "price": 564,
+     "HP": 78,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "8": {
+     "price": 935,
+     "HP": 110,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "9": {
+     "price": 1534,
+     "HP": 155,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "10": {
+     "price": 2497,
+     "HP": 155,
+     "delay": 59,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    }
+   }
+  },
+  "36": {
+   "A": {
+    "1": {
+     "price": 14,
+     "damage": 10,
+     "range": 220,
+     "HP": 20,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "2": {
+     "price": 31,
+     "damage": 10,
+     "range": 220,
+     "HP": 28,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "3": {
+     "price": 60,
+     "damage": 10,
+     "range": 250,
+     "HP": 28,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "4": {
+     "price": 110,
+     "damage": 10,
+     "range": 280,
+     "HP": 28,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "5": {
+     "price": 194,
+     "damage": 14,
+     "range": 280,
+     "HP": 28,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "6": {
+     "price": 335,
+     "damage": 19,
+     "range": 280,
+     "HP": 28,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "7": {
+     "price": 564,
+     "damage": 27,
+     "range": 280,
+     "HP": 28,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "8": {
+     "price": 935,
+     "damage": 39,
+     "range": 280,
+     "HP": 28,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "9": {
+     "price": 1534,
+     "damage": 39,
+     "range": 280,
+     "HP": 39,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "10": {
+     "price": 2497,
+     "damage": 55,
+     "range": 280,
+     "HP": 39,
+     "delay": 70,
+     "bulletsCount": 2
+    }
+   },
+   "B": {
+    "1": {
+     "price": 14,
+     "damage": 10,
+     "range": 220,
+     "HP": 20,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "2": {
+     "price": 31,
+     "damage": 10,
+     "range": 250,
+     "HP": 20,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "3": {
+     "price": 60,
+     "damage": 14,
+     "range": 250,
+     "HP": 20,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "4": {
+     "price": 167,
+     "damage": 14,
+     "range": 250,
+     "HP": 20,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "5": {
+     "price": 287,
+     "damage": 19,
+     "range": 250,
+     "HP": 20,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "6": {
+     "price": 482,
+     "damage": 19,
+     "range": 250,
+     "HP": 28,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "7": {
+     "price": 800,
+     "damage": 19,
+     "range": 250,
+     "HP": 28,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "8": {
+     "price": 1313,
+     "damage": 19,
+     "range": 280,
+     "HP": 28,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "9": {
+     "price": 2139,
+     "damage": 19,
+     "range": 310,
+     "HP": 28,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "10": {
+     "price": 3465,
+     "damage": 19,
+     "range": 340,
+     "HP": 28,
+     "delay": 46,
+     "bulletsCount": 2
+    }
+   }
+  }
+ }
+}

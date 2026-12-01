@@ -1,0 +1,58 @@
+"""Calcule les statistiques de modules par niveau (audit / validation).
+
+Utilise les definitions partagees de `tools/gs3modules.py`. Ecrit :
+  - docs/module_stats.json  (variantes RNG A et B, niveaux 1-10)
+  - docs/MODULE-TABLE.md    (variante B, lisible)
+"""
+import json
+
+from gs3modules import MODULE_SPEC, RngA, RngB, compute_values, module_records
+
+
+def main():
+    records = module_records()
+    out = {}
+    for type_id in MODULE_SPEC:
+        out[type_id] = {"A": {}, "B": {}}
+        for level in range(1, 11):
+            out[type_id]["A"][level] = compute_values(type_id, level, RngA)
+            out[type_id]["B"][level] = compute_values(type_id, level, RngB)
+
+    with open("docs/module_stats.json", "w", encoding="utf-8") as f:
+        json.dump({"names": {t: r["nameKey"] for t, r in records["types"].items()},
+                   "stats": out}, f, indent=1, ensure_ascii=False)
+
+    md = ["# Statistiques de modules par niveau (calculées)", ""]
+    md.append("Algorithme original : `Player.initModilesTable()` + `ParametersSet.getValues()` "
+              "+ `ParameterRange` ; RNG `Random.g()` amorcé par `type * 12567`.")
+    md.append("")
+    md.append("**Statut : valeurs calculées, à vérifier contre l'affichage du jeu original** "
+              "(le hangar affiche prix/PV/dégâts/portée/rechargement). La sémantique exacte du "
+              "débordement `uint` d'AS3 doit être confirmée sur appareil.")
+    md.append("")
+    md.append("La table ci-dessous est la **variante B** (débordement converti en `Number` puis "
+              "`ToInt32`, conforme à la spécification AS3). La variante A (repli modulo 2³²) est "
+              "conservée dans `docs/module_stats.json` (clés `A` / `B`) pour comparaison.")
+    md.append("")
+    for type_id, spec in MODULE_SPEC.items():
+        md.append(f"## {spec['nameKey']} (type `{type_id}`)")
+        md.append("")
+        cols = [key for key, _ in spec["params"]]
+        if not cols:
+            md.append("_Module spécial : prix/PV définis par `Module.updateView()`._")
+            md.append("")
+            continue
+        md.append("| niveau | " + " | ".join(cols) + " |")
+        md.append("| --- | " + " | ".join("---" for _ in cols) + " |")
+        for level in range(1, 11):
+            values = out[type_id]["B"][level]
+            md.append(f"| {level} | " + " | ".join(str(values.get(c, "-")) for c in cols) + " |")
+        md.append("")
+
+    with open("docs/MODULE-TABLE.md", "w", encoding="utf-8") as f:
+        f.write("\n".join(md) + "\n")
+    print("écrit docs/module_stats.json et docs/MODULE-TABLE.md")
+
+
+if __name__ == "__main__":
+    main()
