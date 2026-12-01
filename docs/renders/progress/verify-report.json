@@ -1,0 +1,68 @@
+{
+  "ok": true,
+  "version": "0.6.0-step6",
+  "checks": 132,
+  "failures": [],
+  "cases": [
+    {
+      "case": "initial",
+      "checks": 12,
+      "ok": true
+    },
+    {
+      "case": "availability",
+      "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "completed",
+      "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "map-model",
+      "checks": 26,
+      "ok": true
+    },
+    {
+      "case": "map-names",
+      "checks": 4,
+      "ok": true
+    },
+    {
+      "case": "rewards",
+      "checks": 3,
+      "ok": true
+    },
+    {
+      "case": "awards",
+      "checks": 9,
+      "ok": true
+    },
+    {
+      "case": "economy",
+      "checks": 16,
+      "ok": true
+    },
+    {
+      "case": "resources",
+      "checks": 14,
+      "ok": true
+    },
+    {
+      "case": "unlocks",
+      "checks": 9,
+      "ok": true
+    },
+    {
+      "case": "save",
+      "checks": 21,
+      "ok": true
+    },
+    {
+      "case": "save-validation",
+      "checks": 2,
+      "ok": true
+    }
+  ]
+}

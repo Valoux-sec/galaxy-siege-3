@@ -13,6 +13,8 @@ const ROUTES := {
 	"render": "res://scenes/render.tscn",
 	"generators": "res://scenes/generator_lab.tscn",
 	"hangar": "res://scenes/hangar.tscn",
+	"map": "res://scenes/map.tscn",
+	"shop": "res://scenes/shop.tscn",
 	"game": "res://scenes/game.tscn",
 }
 

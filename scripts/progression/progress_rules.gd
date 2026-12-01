@@ -1,0 +1,223 @@
+class_name ProgressRules
+extends RefCounted
+## Règles de progression et d'économie reprises de l'APK.
+##
+## Sources :
+## - LevelSelector.as : disponibilité = !terminé && maxCompleted >= niveau - 1 ;
+## - AwardRecord.as / LevelCongrats.as : deux améliorations proposées, une seule
+##   choisie après la victoire ;
+## - ShopItem.as : prix du module, achat avec les cristaux, pas d'achat premium
+##   sans IAP ;
+## - Acceptor.as : revente à floor(prix / 2 + 0,6) ;
+## - Hangar.as / Resource.as : port, ingénieurs, conteneurs et cristaux R/G/B.
+##
+## Le catalogue Godot ne contient que les niveaux 1 à 10 validés à l'étape 3.
+## Les tables AS3 autorisent certains types jusqu'au niveau 20 ; les niveaux
+## supérieurs à 10 ne sont donc pas proposés tant que leurs statistiques ne
+## sont pas extraites. Cette limite est explicite dans docs/STEP6.md.
+
+const FINAL_LEVEL := 127
+const MAX_PORT_SIZE := 45
+const CATALOG_MAX_LEVEL := 10
+const SELL_COEFFICIENT := 0.5
+
+## AwardRecord.as, dans l'ordre exact du tableau `all`.
+const AWARDS := [
+	{"type": 5, "maxLevel": 10, "minLimit": 0, "fortune": 0.5},
+	{"type": 25, "maxLevel": 3, "minLimit": 7, "fortune": 0.11},
+	{"type": 15, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
+	{"type": 10, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
+	{"type": 30, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
+	{"type": 20, "maxLevel": 10, "minLimit": -2, "fortune": 1.0},
+	{"type": 40, "maxLevel": 10, "minLimit": 40, "fortune": 0.3},
+	{"type": 55, "maxLevel": 2, "minLimit": 9, "fortune": 0.1},
+	{"type": 57, "maxLevel": 3, "minLimit": 7, "fortune": 0.1},
+	{"type": 56, "maxLevel": 1, "minLimit": 11, "fortune": 0.1},
+]
+
+
+static func starting_unlocked() -> Array:
+	## Hangar.initModules() puis unlockPremiumModules(). Les modules premium
+	## figurent dans la liste mais restent liés à un achat IAP.
+	return [
+		[5, 1], [10, 1], [15, 1], [25, 1],
+		[1, 5], [2, 5], [3, 5], [36, 1], [36, 3], [36, 5], [36, 10],
+	]
+
+
+static func is_level_available(state, level_x: int, level_y: int = 0) -> bool:
+	if state == null or level_x < 0 or level_x > FINAL_LEVEL:
+		return false
+	if state.is_level_completed(level_x, level_y):
+		return false
+	return state.max_completed_level >= level_x - 1
+
+
+static func sell_price(price: int) -> int:
+	if price <= 0:
+		return 0
+	return int(floor(float(price) / 2.0 + 0.6))
+
+
+static func is_premium_type(type_id: int) -> bool:
+	## Module.as : PLASMA et les cabines payantes.
+	return type_id == 36 or type_id == 1 or type_id == 2 or type_id == 3
+
+
+static func module_name(type_id: int, level: int) -> String:
+	var data := DataStore.get_module(type_id)
+	var key := str(data.get("nameKey", str(type_id)))
+	var title := DataStore.get_text(key, "default")
+	if title.is_empty():
+		title = key
+	if level > 0:
+		title += " " + DataStore.get_text("LEVEL_D", "default").replace("%", str(level))
+	return title
+
+
+static func level_reward(seed_value: int, level_x: int) -> int:
+	# Galaxy.genarateAward : 10 + Random.g() % 7 + niveau / 2 + niveau / 10.
+	var rng := AS3Random.new(seed_value)
+	return 10 + rng.g() % 7 + int(level_x / 2.0) + int(level_x / 10.0)
+
+
+static func max_unlocked(state, type_id: int) -> int:
+	if state == null:
+		return 0
+	var result := 0
+	for pair in state.unlocked_modules:
+		if typeof(pair) != TYPE_ARRAY or pair.size() < 2:
+			continue
+		if int(pair[0]) == type_id:
+			result = maxi(result, int(pair[1]))
+	return result
+
+
+static func is_unlocked(state, type_id: int, level: int) -> bool:
+	if state == null:
+		return false
+	for pair in state.unlocked_modules:
+		if typeof(pair) == TYPE_ARRAY and pair.size() >= 2 \
+				and int(pair[0]) == type_id and int(pair[1]) == level:
+			return true
+	return false
+
+
+static func unlock_module(state, type_id: int, level: int) -> bool:
+	## Réplique Hangar.unlockModule sans la branche IAP : si un niveau plus
+	## ancien laisse un trou, il est remplacé par le nouveau ; sinon la paire
+	## est ajoutée (les niveaux PLASMA restent indépendants).
+	if state == null or level < 1:
+		return false
+	if is_unlocked(state, type_id, level):
+		return false
+	var replaced := false
+	if type_id != 36:
+		for index in range(state.unlocked_modules.size()):
+			var pair: Array = state.unlocked_modules[index]
+			if int(pair[0]) == type_id and int(pair[1]) < level - 1:
+				pair[1] = level
+				state.unlocked_modules[index] = pair
+				replaced = true
+	if not replaced:
+		state.unlocked_modules.append([type_id, level])
+	state.unlocked_modules.sort_custom(func(a: Array, b: Array) -> bool:
+		if int(a[0]) == int(b[0]):
+			return int(a[1]) < int(b[1])
+		return int(a[0]) < int(b[0]))
+	return true
+
+
+static func award_candidates(state, level_number: int) -> Array:
+	## Reproduit AwardRecord.getRandomTypeAndLevel en conservant les tirages
+	## `Random.rnd()` de `getCurentLevel()` et le tri numérique croissant de
+	## `currentFortuneNum`.
+	var rng: AS3Random = state.award_rng if state != null else AS3Random.new(0)
+	var candidates: Array = []
+	for award in AWARDS:
+		var type_id := int(award["type"])
+		var max_level := int(award["maxLevel"])
+		if is_premium_type(type_id):
+			continue
+		if level_number < int(award["minLimit"]):
+			continue
+		var current := max_unlocked(state, type_id)
+		if current >= mini(max_level, CATALOG_MAX_LEVEL):
+			continue
+		var fortune := float(award["fortune"])
+		var value := float(maxi(1, current)) / float(mini(10, max_level))
+		value += rng.rnd() * 0.0001
+		value /= fortune
+		candidates.append({
+			"type": type_id,
+			"level": current + 1,
+			"fortune": value,
+			"maxLevel": max_level,
+		})
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a["fortune"]) < float(b["fortune"]))
+	return candidates
+
+
+static func roll_award(state, level_number: int, exclude_type: int = -1) -> Dictionary:
+	## Tirage original : index = round((g % n / n)^2 * n), puis retrait.
+	## L'original peut produire un index hors tableau après arrondi ; on borne
+	## l'index au dernier élément au lieu de fabriquer un troisième recours.
+	var rng: AS3Random = state.award_rng
+	# AwardRecord construit et trie la liste une seule fois ; la boucle
+	# d'exclusion retire seulement l'élément déjà tiré.
+	var candidates := award_candidates(state, level_number)
+	while not candidates.is_empty():
+		var count := candidates.size()
+		var value := float(rng.g() % count) / float(count)
+		value *= value
+		var index := clampi(int(round(value * count)), 0, count - 1)
+		var award: Dictionary = candidates[index]
+		candidates.remove_at(index)
+		if int(award["type"]) != exclude_type:
+			award.erase("fortune")
+			return award
+	return {}
+
+
+static func award_choices(state, level_number: int, seed_value: int,
+		count: int = 2) -> Array:
+	## LevelCongrats.showRewardModules : Random.seed(Galaxy.SEED), puis deux
+	## tirages, le second excluant le type du premier.
+	if state == null:
+		return []
+	state.award_rng = AS3Random.new(seed_value)
+	var result: Array = []
+	var excluded := -1
+	for _index in range(count):
+		var award := roll_award(state, level_number, excluded)
+		if award.is_empty():
+			break
+		result.append(award)
+		excluded = int(award["type"])
+	return result
+
+
+static func map_label(level_x: int, y: int) -> String:
+	return "%d:%d" % [level_x + 143, y + 157]
+
+
+static func snapshot(state) -> Dictionary:
+	if state == null:
+		return {}
+	return {
+		"crystals": state.crystals,
+		"crystalsR": state.crystals_r,
+		"crystalsG": state.crystals_g,
+		"crystalsB": state.crystals_b,
+		"engineers": state.engineers,
+		"portSize": state.port_size,
+		"currentLevel": [state.current_level.x, state.current_level.y],
+		"completedLevel": [state.completed_level.x, state.completed_level.y],
+		"maxCompleted": state.max_completed_level,
+		"completedCount": state.completed_levels.size(),
+		"unlocked": state.unlocked_modules.duplicate(true),
+		"containers": state.containers.duplicate(),
+		"tries": state.tries,
+		"score": state.score,
+	}

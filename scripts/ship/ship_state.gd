@@ -24,9 +24,27 @@ var crystals := 0
 var next_id := 1
 var error := ""
 
+# --- Profil de progression (étape 6) ---------------------------------------
+# Les clés reprennent Data/levels.json (`saveSchema`) et Hangar.as.
+var crystals_r := 1
+var crystals_g := 1
+var crystals_b := 1
+var engineers := 3
+var current_level := Vector2i.ZERO
+var completed_level := Vector2i(-1, 0)
+var max_completed_level := 0
+var completed_levels: Dictionary = {}
+var unlocked_modules: Array = []
+var containers: Array = []
+var achievements: Dictionary = {}
+var tries := 0
+var score := 0
+var award_rng: AS3Random = AS3Random.new(0)
+
 
 func _init(catalog_ref: ModuleCatalog = null) -> void:
 	catalog = catalog_ref if catalog_ref != null else ModuleCatalog.new()
+	_reset_progress()
 
 
 static func create_default(catalog_ref: ModuleCatalog = null) -> ShipState:
@@ -316,8 +334,22 @@ func to_dict() -> Dictionary:
 		return _id_number(str(a["id"])) < _id_number(str(b["id"])))
 	return {
 		"schema": SCHEMA,
+		"saveVersion": 1,
 		"portSize": port_size,
 		"crystals": crystals,
+		"crystalsR": crystals_r,
+		"crystalsG": crystals_g,
+		"crystalsB": crystals_b,
+		"engineers": engineers,
+		"level": {"x": current_level.x, "y": current_level.y},
+		"completed": {"x": completed_level.x, "y": completed_level.y},
+		"maxCompleted": max_completed_level,
+		"levels": completed_levels.duplicate(true),
+		"unlockedModules": unlocked_modules.duplicate(true),
+		"containers": containers.duplicate(),
+		"achievements": achievements.duplicate(true),
+		"tries": tries,
+		"score": score,
 		"nextId": next_id,
 		"modules": entries,
 	}
@@ -334,6 +366,7 @@ func from_dict(data: Dictionary) -> bool:
 	clear()
 	port_size = clampi(int(data.get("portSize", 13)), 1, 45)
 	crystals = int(data.get("crystals", 0))
+	_load_progress(data)
 	var entries: Array = data.get("modules", [])
 	for value in entries:
 		if typeof(value) != TYPE_DICTIONARY:
@@ -370,32 +403,69 @@ func from_dict(data: Dictionary) -> bool:
 
 
 func load_from_file(path: String) -> bool:
-	if not FileAccess.file_exists(path):
+	## Après une coupure entre le renommage de l'ancienne sauvegarde et celui
+	## du fichier temporaire, le fichier principal peut manquer ou être
+	## incomplet. `.bak` est alors le dernier profil complet connu.
+	var candidates: Array = [path]
+	if FileAccess.file_exists(path + ".bak"):
+		candidates.append(path + ".bak")
+	var had_candidate := false
+	for candidate_value in candidates:
+		var candidate := str(candidate_value)
+		if not FileAccess.file_exists(candidate):
+			continue
+		had_candidate = true
+		var file := FileAccess.open(candidate, FileAccess.READ)
+		if file == null:
+			continue
+		var parsed: Variant = JSON.parse_string(file.get_as_text())
+		file.close()
+		if typeof(parsed) != TYPE_DICTIONARY:
+			continue
+		if from_dict(parsed):
+			if candidate != path:
+				push_warning("[ShipState] sauvegarde principale restaurée depuis .bak")
+			error = ""
+			return true
+	if not had_candidate:
 		error = "sauvegarde absente"
-		return false
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		error = "sauvegarde illisible"
-		return false
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if typeof(parsed) != TYPE_DICTIONARY:
+	elif error.is_empty():
 		error = "sauvegarde JSON invalide"
-		return false
-	return from_dict(parsed)
+	return false
 
 
 func save_to_file(path: String) -> bool:
+	## Écriture atomique : le JSON complet est d'abord écrit dans `.tmp`, puis
+	## remplacé. Une fermeture pendant l'écriture ne peut pas tronquer le profil.
 	var absolute := App.absolute_path(path)
 	var directory := absolute.get_base_dir()
 	if not directory.is_empty():
 		DirAccess.make_dir_recursive_absolute(directory)
-	var file := FileAccess.open(path, FileAccess.WRITE)
+	var temporary := absolute + ".tmp"
+	var backup := absolute + ".bak"
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		error = "écriture impossible : %s" % path
 		return false
 	file.store_string(to_json() + "\n")
+	file.flush()
 	file.close()
+	if FileAccess.file_exists(absolute):
+		DirAccess.remove_absolute(backup)
+		var backup_error := DirAccess.rename_absolute(absolute, backup)
+		if backup_error != OK:
+			error = "sauvegarde précédente non déplaçable : %s" % error_string(backup_error)
+			DirAccess.remove_absolute(temporary)
+			return false
+	var rename_error := DirAccess.rename_absolute(temporary, absolute)
+	if rename_error != OK:
+		error = "remplacement atomique impossible : %s" % error_string(rename_error)
+		if FileAccess.file_exists(backup):
+			DirAccess.rename_absolute(backup, absolute)
+		DirAccess.remove_absolute(temporary)
+		return false
+	# Le .bak reste en place : il sert de secours si le fichier principal
+	# devient illisible après une fermeture brutale.
 	return true
 
 
@@ -468,6 +538,229 @@ func clear() -> void:
 	crystals = 0
 	next_id = 1
 	error = ""
+	_reset_progress()
+
+
+func _reset_progress() -> void:
+	crystals_r = 1
+	crystals_g = 1
+	crystals_b = 1
+	engineers = 3
+	current_level = Vector2i.ZERO
+	completed_level = Vector2i(-1, 0)
+	max_completed_level = 0
+	completed_levels.clear()
+	unlocked_modules.clear()
+	for pair in ProgressRules.starting_unlocked():
+		unlocked_modules.append(pair.duplicate())
+	containers.clear()
+	achievements.clear()
+	tries = 0
+	score = 0
+	award_rng = AS3Random.new(0)
+
+
+func _load_progress(data: Dictionary) -> void:
+	crystals_r = int(data.get("crystalsR", data.get("crystals_r", 1)))
+	crystals_g = int(data.get("crystalsG", data.get("crystals_g", 1)))
+	crystals_b = int(data.get("crystalsB", data.get("crystals_b", 1)))
+	engineers = int(data.get("engineers", data.get("ingenersCount", 3)))
+	var level_data: Variant = data.get("level", {})
+	if typeof(level_data) == TYPE_DICTIONARY:
+		current_level = Vector2i(int(level_data.get("x", 0)), int(level_data.get("y", 0)))
+	else:
+		current_level = Vector2i(int(data.get("currentLevelX", 0)), int(data.get("currentLevelY", 0)))
+	var completed_data: Variant = data.get("completed", {})
+	if typeof(completed_data) == TYPE_DICTIONARY:
+		completed_level = Vector2i(int(completed_data.get("x", -1)), int(completed_data.get("y", 0)))
+	else:
+		completed_level = Vector2i(int(data.get("completedLevelX", -1)), int(data.get("completedLevelY", 0)))
+	max_completed_level = int(data.get("maxCompleted", data.get("maxCompletedLevelNum", 0)))
+	completed_levels.clear()
+	var raw_levels: Variant = data.get("levels", {})
+	if typeof(raw_levels) == TYPE_DICTIONARY:
+		for key in raw_levels.keys():
+			if bool(raw_levels[key]):
+				completed_levels[str(key)] = true
+	elif typeof(raw_levels) == TYPE_ARRAY:
+		for value in raw_levels:
+			completed_levels[str(value)] = true
+	if completed_level.x >= 0:
+		completed_levels[_level_key(completed_level.x, completed_level.y)] = true
+		max_completed_level = maxi(max_completed_level, completed_level.x)
+	unlocked_modules.clear()
+	var raw_unlocked: Variant = data.get("unlockedModules", data.get("unlocked", []))
+	if typeof(raw_unlocked) == TYPE_ARRAY:
+		for value in raw_unlocked:
+			if typeof(value) == TYPE_ARRAY and value.size() >= 2:
+				unlocked_modules.append([int(value[0]), int(value[1])])
+			elif typeof(value) == TYPE_DICTIONARY:
+				unlocked_modules.append([int(value.get("type", -1)), int(value.get("level", 1))])
+	elif typeof(raw_unlocked) == TYPE_DICTIONARY:
+		for key in raw_unlocked.keys():
+			unlocked_modules.append([int(key), int(raw_unlocked[key])])
+	if unlocked_modules.is_empty():
+		for pair in ProgressRules.starting_unlocked():
+			unlocked_modules.append(pair.duplicate())
+	containers.clear()
+	for value in data.get("containers", []):
+		containers.append(int(value))
+	var raw_achievements: Variant = data.get("achievements", {})
+	if typeof(raw_achievements) == TYPE_DICTIONARY:
+		achievements = (raw_achievements as Dictionary).duplicate(true)
+	tries = maxi(0, int(data.get("tries", 0)))
+	score = maxi(0, int(data.get("score", 0)))
+
+
+func is_level_completed(level_x: int, level_y: int) -> bool:
+	return bool(completed_levels.get(_level_key(level_x, level_y), false))
+
+
+func level_available(level_x: int, level_y: int = 0) -> bool:
+	return ProgressRules.is_level_available(self, level_x, level_y)
+
+
+func complete_level(level_x: int, level_y: int) -> bool:
+	## GameplayScene.completeLevel + recalcMaxCompletedLeve. Idempotent :
+	## rejouer un niveau déjà terminé n'ajoute aucun doublon ni récompense.
+	if level_x < 0 or level_x > ProgressRules.FINAL_LEVEL:
+		return false
+	var key := _level_key(level_x, level_y)
+	var first_time := not completed_levels.has(key)
+	completed_levels[key] = true
+	completed_level = Vector2i(level_x, level_y)
+	max_completed_level = maxi(max_completed_level, level_x)
+	return first_time
+
+
+func mark_try() -> void:
+	tries += 1
+
+
+func add_container(value: int = -1) -> void:
+	containers.append(value if value != -1 else int(current_level.x / 3.0) + 1)
+
+
+func apply_collected_resources(items: Array) -> Dictionary:
+	## Resource.applyCollectedResourcesToBase, appelé par GameplayScene.onHide
+	## pour chaque module encore vivant. `res_C` n'a aucune branche dans
+	## l'original : il n'est donc pas inventé ici.
+	var applied := {"R": 0, "G": 0, "B": 0, "containers": 0, "port": 0, "engineers": 0}
+	for value in items:
+		var kind := str(value)
+		match kind:
+			"res_R":
+				crystals_r += 1
+				applied["R"] = int(applied["R"]) + 1
+			"res_G":
+				crystals_g += 1
+				applied["G"] = int(applied["G"]) + 1
+			"res_B":
+				crystals_b += 1
+				applied["B"] = int(applied["B"]) + 1
+			"res_cont":
+				add_container()
+				applied["containers"] = int(applied["containers"]) + 1
+			"res_aust":
+				add_container(-20)
+				achievements["SAVE20"] = true
+				applied["containers"] = int(applied["containers"]) + 1
+			"res_enginer":
+				add_container(-30)
+				achievements["SAVE20"] = true
+				applied["containers"] = int(applied["containers"]) + 1
+	return applied
+
+
+func open_container() -> Dictionary:
+	## Conteneur positif : module du niveau indiqué (le type vient du tirage
+	## d'amélioration, faute de champ type dans CONTAINERS). -30 = ingénieur,
+	## -20 = extension du port, d'après getBoxType/addEnginer/increasePort.
+	if containers.is_empty():
+		return {"ok": false, "reason": "aucun conteneur"}
+	var value := int(containers.pop_front())
+	if value == -30:
+		engineers += 1
+		return {"ok": true, "kind": "engineer", "engineers": engineers}
+	if value == -20:
+		if port_size >= ProgressRules.MAX_PORT_SIZE:
+			containers.push_front(value)
+			return {"ok": false, "reason": "port déjà complet"}
+		port_size += 1
+		if port_size >= ProgressRules.MAX_PORT_SIZE:
+			achievements["BUILD45"] = true
+		return {"ok": true, "kind": "port", "portSize": port_size}
+	var award := ProgressRules.roll_award(self, maxi(0, value))
+	if award.is_empty():
+		containers.push_front(value)
+		return {"ok": false, "reason": "aucune amélioration disponible"}
+	var module := add_module(int(award["type"]), int(award["level"]), "store")
+	if module == null:
+		containers.push_front(value)
+		return {"ok": false, "reason": error}
+	return {"ok": true, "kind": "module", "type": module.type_id, "level": module.level}
+
+
+func buy_module(type_id: int, level: int) -> Dictionary:
+	## ShopItem.onClick : prix du module en cristaux, ajout au stock.
+	if ProgressRules.is_premium_type(type_id):
+		return {"ok": false, "reason": "module premium : achat IAP non disponible"}
+	if not ProgressRules.is_unlocked(self, type_id, level):
+		return {"ok": false, "reason": "module non débloqué"}
+	var price := int(catalog.stats_for(type_id, level).get("price", -1))
+	if price < 0:
+		return {"ok": false, "reason": "module absent du catalogue"}
+	if crystals < price:
+		return {"ok": false, "reason": "NOCRYSTALS", "price": price, "crystals": crystals}
+	var module := add_module(type_id, level, "store")
+	if module == null:
+		return {"ok": false, "reason": error}
+	crystals -= price
+	return {"ok": true, "price": price, "moduleId": module.id, "crystals": crystals}
+
+
+func sell_module(id: String) -> Dictionary:
+	## Acceptor : floor(prix / 2 + 0,6), jamais pour un module premium.
+	var module := get_module(id)
+	if module == null:
+		return {"ok": false, "reason": "module introuvable"}
+	if module.premium or ProgressRules.is_premium_type(module.type_id):
+		return {"ok": false, "reason": "module premium non revendable"}
+	var refund := ProgressRules.sell_price(module.price)
+	var old_location := module.location
+	var old_cell := module.cell
+	var old_rotation := module.rotation
+	if module.location == "ship":
+		grid.remove(module.id)
+		modules.erase(module.id)
+		var validation := validate_ship()
+		if not bool(validation.get("ok", false)):
+			modules[module.id] = module
+			module.location = old_location
+			module.cell = old_cell
+			module.rotation = old_rotation
+			grid.place(module.id, old_cell, module.footprint, old_rotation, module.allowed_rotations)
+			return {"ok": false, "reason": str(validation.get("reason", "vaisseau invalide"))}
+	else:
+		modules.erase(module.id)
+	crystals += refund
+	return {"ok": true, "refund": refund, "crystals": crystals, "module": module.name_key}
+
+
+func grant_award(type_id: int, level: int) -> Dictionary:
+	if type_id < 0 or level < 1:
+		return {"ok": false, "reason": "récompense invalide"}
+	var module := add_module(type_id, level, "store")
+	if module == null:
+		return {"ok": false, "reason": error}
+	ProgressRules.unlock_module(self, type_id, level)
+	if level == 20:
+		achievements["UPGRADE20"] = true
+	return {"ok": true, "moduleId": module.id}
+
+
+func _level_key(level_x: int, level_y: int) -> String:
+	return "%d:%d" % [level_x, level_y]
 
 
 func _id_number(id: String) -> int:

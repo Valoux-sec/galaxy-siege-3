@@ -25,6 +25,14 @@ var _configured := false
 var _accumulator := 0.0
 var _escape_down := false
 var _mouse_position := Vector2.ZERO
+var _save_path := SAVE_PATH
+var _return_route := "hangar"
+var _profile: ShipState = null
+var _reward_options: Array = []
+var _outcome_claimed := false
+var _loot_applied := false
+var _metadata_applied := false
+var _leaving := false
 
 
 func _ready() -> void:
@@ -83,6 +91,9 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	_return_route = str(params.get("returnRoute", "hangar"))
+	if params.has("savePath"):
+		_save_path = str(params["savePath"])
 	var level_x := int(params.get("level", 0))
 	var level_y := int(params.get("levelY", 0))
 	if params.has("controller") and params["controller"] is GameController:
@@ -96,13 +107,26 @@ func setup(params: Dictionary) -> void:
 			state = ShipState.create_demo(catalog)
 		else:
 			state = ShipState.new(catalog)
-			state.load_from_file(SAVE_PATH)
+			if not state.load_from_file(_save_path):
+				state = ShipState.create_default(catalog)
 			if state.modules.is_empty():
 				state = ShipState.create_default(catalog)
+		if not params.has("level"):
+			level_x = state.current_level.x
+			level_y = state.current_level.y
 		controller = GameController.new()
 		if not controller.setup(state, level_x, level_y):
 			push_error("[Game] chargement impossible : %s" % controller.level.error)
 			return
+	_profile = controller.ship.source_state
+	if _profile != null:
+		# GameplayScene.currentLevelX/Y : le niveau lancé devient le point
+		# courant, y compris lorsqu'on rejoue une étoile accessible.
+		_profile.current_level = Vector2i(level_x, level_y)
+		if not _render_mode:
+			# Hangar.launch incrémente triesCounter avant de sauvegarder.
+			_profile.mark_try()
+			_save_profile()
 	view.set_controller(controller)
 	ui.set_controller(controller)
 	controller.phase_changed.connect(_on_phase_changed)
@@ -173,6 +197,11 @@ func _begin_pointer(stage_position: Vector2) -> void:
 	if controller == null:
 		return
 	if controller.state.is_finished():
+		if controller.state.phase == GameState.Phase.WON and not _reward_options.is_empty():
+			for index in range(GameUI.REWARD_RECTS.size()):
+				if GameUI.REWARD_RECTS[index].has_point(stage_position):
+					_claim_reward(index)
+					return
 		if GameUI.END_BUTTON_RECT.has_point(stage_position):
 			_return_to_hangar()
 		return
@@ -208,15 +237,104 @@ func _on_phase_changed(phase: int) -> void:
 	if phase == GameState.Phase.WON or phase == GameState.Phase.LOST:
 		controller.set_input({})
 		controller.set_pointer(Vector2.ZERO, false)
+	if phase == GameState.Phase.WON and _profile != null:
+		# GameplayScene.win -> completeLevel : la progression est écrite avant
+		# le panneau de récompense ; les cristaux ne le sont qu'à la validation.
+		_apply_game_metadata()
+		_profile.complete_level(controller.state.level_x, controller.state.level_y)
+		_save_profile()
+		_reward_options = ProgressRules.award_choices(
+			_profile, controller.state.level_number, controller.state.seed, 2)
+		ui.set_reward_options(_reward_options)
+		if _reward_options.is_empty():
+			ui.set_reward_error("Aucune amélioration disponible")
+
+
+func _claim_reward(index: int) -> void:
+	if _outcome_claimed or controller == null or _profile == null:
+		return
+	var chosen: Dictionary = {}
+	if index >= 0 and index < _reward_options.size():
+		chosen = _reward_options[index]
+	if not chosen.is_empty():
+		var granted := _profile.grant_award(int(chosen.get("type", -1)),
+			int(chosen.get("level", 1)))
+		if not bool(granted.get("ok", false)):
+			ui.set_reward_error("Récompense impossible : %s" % str(granted.get("reason", "")))
+			return
+	_apply_game_metadata()
+	_outcome_claimed = true
+	_profile.crystals += controller.state.reward_crystals
+	_apply_loot()
+	_save_profile()
+	_leave_game()
+
+
+func _apply_game_metadata() -> void:
+	## GameplayScene.score est cumulatif ; triesCounter repart à zéro sur une
+	## victoire (GameplayScene.win, juste après le suivi analytique).
+	if _metadata_applied or _render_mode or _profile == null or controller == null:
+		return
+	_metadata_applied = true
+	_profile.score += controller.state.score
+	if controller.state.phase == GameState.Phase.WON:
+		_profile.tries = 0
+
+
+func _apply_loot() -> void:
+	if _loot_applied or _profile == null or controller == null:
+		return
+	_loot_applied = true
+	var items: Array = []
+	for module in controller.ship.modules:
+		if module == null or not module.alive:
+			continue
+		for kind in module.loaded_items:
+			items.append(str(kind))
+		module.loaded_items.clear()
+	_profile.apply_collected_resources(items)
+
+
+func _save_profile() -> void:
+	if _render_mode or _profile == null:
+		return
+	if not _profile.save_to_file(_save_path):
+		push_warning("[Game] sauvegarde impossible : %s" % _profile.error)
 
 
 func _return_to_hangar() -> void:
+	if controller == null:
+		return
+	if controller.state.phase == GameState.Phase.WON and not _outcome_claimed:
+		# Quitter une victoire sans cliquer une récompense ne doit pas perdre
+		# les cristaux : l'original exige winOkClick, on choisit la première
+		# amélioration disponible pour conserver la transaction.
+		if not _reward_options.is_empty():
+			_claim_reward(0)
+			return
+		_apply_game_metadata()
+		_outcome_claimed = true
+		_profile.crystals += controller.state.reward_crystals
+	_apply_game_metadata()
+	_apply_loot()
+	_save_profile()
+	_leave_game()
+
+
+func _leave_game() -> void:
+	if _leaving:
+		return
+	_leaving = true
 	controller.set_pointer(Vector2.ZERO, false)
 	controller.set_input({})
 	var state: ShipState = controller.ship.source_state if controller != null else null
-	call_deferred("_deferred_return", state)
+	var route := _return_route
+	call_deferred("_deferred_return", state, route)
 
 
-func _deferred_return(state: ShipState) -> void:
+func _deferred_return(state: ShipState, route: String = "hangar") -> void:
 	if Router != null and Router.has_method("goto"):
-		Router.goto("hangar", {"state": state})
+		if route == "map":
+			Router.goto("map", {"state": state})
+		else:
+			Router.goto("hangar", {"state": state})

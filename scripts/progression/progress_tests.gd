@@ -1,0 +1,448 @@
+class_name ProgressTests
+extends RefCounted
+## Tests déterministes de l'étape 6.
+##
+## Lancer :
+##   godot --headless --path . -- --verify-progress
+##
+## Les tests couvrent les 128 niveaux, les règles de déblocage, la carte
+## déterministe, les récompenses, les prix, la revente, les ressources, les
+## conteneurs et la sauvegarde/relecture du profil.
+
+const TEST_SAVE := "user://step6_profile_test.json"
+
+var checks: Array = []
+var failures: Array = []
+var cases: Array = []
+var catalog: ModuleCatalog
+var _case := ""
+var _case_checks := 0
+var _case_failed := 0
+
+
+func run() -> Dictionary:
+	catalog = ModuleCatalog.new()
+	if not catalog.loaded:
+		_check("catalogue chargé", false, catalog.error)
+		return _report()
+	_test_initial_state()
+	_test_availability_and_128_levels()
+	_test_completed_and_idempotence()
+	_test_map_model()
+	_test_map_names()
+	_test_level_rewards()
+	_test_awards()
+	_test_economy()
+	_test_resources_and_containers()
+	_test_unlock_rules()
+	_test_save_roundtrip()
+	_test_save_validation()
+	return _report()
+
+
+func _start(name: String) -> void:
+	_case = name
+	_case_checks = 0
+	_case_failed = 0
+
+
+func _end() -> void:
+	cases.append({"case": _case, "checks": _case_checks, "ok": _case_failed == 0})
+
+
+func _check(label: String, condition: bool, detail: String = "") -> void:
+	_case_checks += 1
+	var entry := {"case": _case, "label": label, "ok": condition}
+	if not detail.is_empty():
+		entry["detail"] = detail
+	checks.append(entry)
+	if not condition:
+		_case_failed += 1
+		failures.append(entry)
+
+
+func _state() -> ShipState:
+	return ShipState.create_default(catalog)
+
+
+func _test_initial_state() -> void:
+	_start("initial")
+	var state := _state()
+	_check("port 13", state.port_size == 13)
+	_check("cristaux 0", state.crystals == 0)
+	_check("cristaux R/G/B 1", state.crystals_r == 1 and state.crystals_g == 1 and state.crystals_b == 1)
+	_check("ingénieurs 3", state.engineers == 3)
+	_check("niveau courant 0:0", state.current_level == Vector2i(0, 0))
+	_check("aucun niveau terminé", state.completed_levels.is_empty())
+	_check("maxCompleted 0", state.max_completed_level == 0)
+	_check("pas de conteneur", state.containers.is_empty())
+	_check("déblocages initiaux", ProgressRules.is_unlocked(state, 5, 1) \
+		and ProgressRules.is_unlocked(state, 10, 1) \
+		and ProgressRules.is_unlocked(state, 15, 1) \
+		and ProgressRules.is_unlocked(state, 25, 1))
+	_check("premium PLASMA débloqué", ProgressRules.is_unlocked(state, 36, 10))
+	_check("5 modules au départ", state.modules.size() == 5)
+	_check("vaisseau valide", state.is_valid())
+	_end()
+
+
+func _test_availability_and_128_levels() -> void:
+	_start("availability")
+	var state := _state()
+	_check("niveau 0 disponible", state.level_available(0, 0))
+	# La règle originale `maxCompleted >= niveau - 1` avec maxCompleted = 0
+	# rend aussi le niveau 1 disponible avant la première victoire.
+	_check("niveau 1 disponible avec maxCompleted 0", state.level_available(1, 0))
+	_check("niveau 2 verrouillé", not state.level_available(2, 0))
+	var missing := 0
+	for level_x in range(128):
+		var node := _mid_node(state, level_x)
+		if node.is_empty():
+			missing += 1
+			continue
+		var available := bool(node["available"])
+		var expected := not state.is_level_completed(level_x, int(node["yLevel"])) \
+			and state.max_completed_level >= level_x - 1
+		if available != expected:
+			missing += 1
+		state.complete_level(level_x, int(node["yLevel"]))
+	_check("128 niveaux accessibles dans l'ordre", missing == 0, "écarts : %d" % missing)
+	_check("maxCompleted final 127", state.max_completed_level == 127)
+	_check("128 niveaux terminés", state.completed_levels.size() == 128)
+	var final_node := _mid_node(state, 127)
+	var final_y := int(final_node.get("yLevel", 0))
+	_check("niveau 127 terminé", state.is_level_completed(127, final_y))
+	_check("étoile centrale 127 non disponible", not state.level_available(127, final_y))
+	_end()
+
+
+func _mid_node(state: ShipState, level_x: int) -> Dictionary:
+	var map := MapModel.build(state, level_x)
+	for node in map.get("nodes", []):
+		if int(node["level"]) == level_x and bool(node["isMid"]):
+			return node
+	return {}
+
+
+func _test_completed_and_idempotence() -> void:
+	_start("completed")
+	var state := _state()
+	var first := state.complete_level(0, 0)
+	var second := state.complete_level(0, 0)
+	_check("première complétion", first)
+	_check("seconde complétion sans doublon", not second)
+	_check("un seul niveau", state.completed_levels.size() == 1)
+	_check("maxCompleted 0", state.max_completed_level == 0)
+	_check("completedLevel 0:0", state.completed_level == Vector2i(0, 0))
+	state.complete_level(7, -1)
+	_check("maxCompleted 7", state.max_completed_level == 7)
+	_check("completedLevel 7:-1", state.completed_level == Vector2i(7, -1))
+	state.complete_level(2, 0)
+	_check("maxCompleted ne recule pas", state.max_completed_level == 7)
+	_end()
+
+
+func _test_map_model() -> void:
+	_start("map-model")
+	var state := _state()
+	state.complete_level(0, 0)
+	for level_x in [0, 1, 2, 30, 63, 126, 127]:
+		var map := MapModel.build(state, level_x)
+		_check("fenêtre 9x5 (%d)" % level_x, map["visibleXs"].size() == 9)
+		var mids := 0
+		for node in map["nodes"]:
+			if bool(node["isMid"]) and int(node["level"]) >= 0 and int(node["level"]) <= 127:
+				mids += 1
+		_check("étoiles centrales (%d)" % level_x, mids >= 1 and mids <= 9,
+			"centrales : %d" % mids)
+		var link_count := 0
+		for link in map["links"]:
+			link_count += 1
+			var rotation := float(link["rotation"])
+			var scale_x := float(link["scaleX"])
+			if not is_finite(rotation) or scale_x <= 0.0:
+				link_count = -1000
+		_check("liens valides (%d)" % level_x, link_count >= 0)
+	var map := MapModel.build(state, 0)
+	var current := {}
+	for node in map["nodes"]:
+		if bool(node["current"]):
+			current = node
+	_check("niveau courant présent", not current.is_empty())
+	if not current.is_empty():
+		_check("niveau 0 central", bool(current["isMid"]))
+		_check("niveau 0 terminé", bool(current["completed"]))
+	_check("liens montent/descendent", map["links"].size() > 0)
+	# La même entrée doit produire exactement la même carte.
+	var again := MapModel.build(state, 0)
+	_check("carte déterministe", JSON.stringify(map) == JSON.stringify(again))
+	_end()
+
+
+func _test_map_names() -> void:
+	_start("map-names")
+	var first := MapModel.generate_name(12345)
+	var second := MapModel.generate_name(12345)
+	_check("nom stable", first == second)
+	_check("nom non vide", not first.is_empty())
+	var bad := 0
+	for index in range(128):
+		var value := MapModel.generate_name(index * 17 + 266226)
+		if value.is_empty() or value.contains("  "):
+			bad += 1
+	_check("128 noms générés", bad == 0, "invalides : %d" % bad)
+	var map := MapModel.build(_state(), 10)
+	var labeled := true
+	for node in map["nodes"]:
+		if str(node["name"]).is_empty():
+			labeled = false
+	_check("libellés de carte", labeled)
+	_end()
+
+
+func _test_level_rewards() -> void:
+	_start("rewards")
+	var manager := LevelManager.new()
+	if not manager.load_data():
+		_check("données de niveaux", false, manager.error)
+		_end()
+		return
+	var mismatches := 0
+	for level_x in range(128):
+		var info := manager.load_level(level_x, 0)
+		var expected := int(info.get("rewardCrystals", -1))
+		var actual := ProgressRules.level_reward(int(info.get("seed", 0)), level_x)
+		if expected != actual:
+			mismatches += 1
+	_check("128 récompenses identiques au niveau", mismatches == 0, "écarts : %d" % mismatches)
+	var explicit := ProgressRules.level_reward(266226, 0)
+	_check("récompense niveau 0 = 10 + g%7", explicit >= 10 and explicit <= 16, str(explicit))
+	_check("récompense croît avec le niveau", ProgressRules.level_reward(266226, 100) \
+		> ProgressRules.level_reward(266226, 1))
+	_end()
+
+
+func _test_awards() -> void:
+	_start("awards")
+	var state := _state()
+	var seed_value := state.current_level.x * 17 + state.current_level.y * 1825 + 266226
+	var first := ProgressRules.award_choices(state, 0, seed_value, 2)
+	var second := ProgressRules.award_choices(state, 0, seed_value, 2)
+	_check("deux tirages déterministes", JSON.stringify(first) == JSON.stringify(second))
+	_check("deux récompenses proposées", first.size() == 2, str(first.size()))
+	if first.size() == 2:
+		_check("types distincts", int(first[0]["type"]) != int(first[1]["type"]))
+		_check("niveau >= 1", int(first[0]["level"]) >= 1 and int(first[1]["level"]) >= 1)
+	_check("premium jamais proposé", _awards_have_no_premium(first))
+	var state_high := _state()
+	state_high.unlocked_modules = [[5, 10], [10, 10], [15, 10], [20, 10], [25, 3], [30, 10]]
+	state_high.completed_levels["127:0"] = true
+	var late := ProgressRules.award_choices(state_high, 60, 42, 2)
+	_check("tirages tardifs disponibles", late.size() >= 1)
+	var state_low := _state()
+	var low := ProgressRules.award_choices(state_low, 0, 42, 2)
+	for award in low:
+		_check("limite minLevel respectée", int(award["type"]) != 25 and int(award["type"]) != 40)
+	_check("gain de récompense", _grant_first(state, first))
+	_end()
+
+
+func _awards_have_no_premium(awards: Array) -> bool:
+	for award in awards:
+		if ProgressRules.is_premium_type(int(award["type"])):
+			return false
+	return true
+
+
+func _grant_first(state: ShipState, awards: Array) -> bool:
+	if awards.is_empty():
+		return false
+	var before := state.get_store_modules().size()
+	var award: Dictionary = awards[0]
+	var result := state.grant_award(int(award["type"]), int(award["level"]))
+	return bool(result.get("ok", false)) and state.get_store_modules().size() == before + 1 \
+		and ProgressRules.is_unlocked(state, int(award["type"]), int(award["level"]))
+
+
+func _test_economy() -> void:
+	_start("economy")
+	var state := _state()
+	ProgressRules.unlock_module(state, 10, 2)
+	var stats := catalog.stats_for(10, 2)
+	var price := int(stats.get("price", 0))
+	state.crystals = price - 1
+	var before := state.get_store_modules().size()
+	var refused := state.buy_module(10, 2)
+	_check("achat refusé sans cristaux", not bool(refused.get("ok", false)))
+	_check("aucun débit si refus", state.crystals == price - 1)
+	_check("aucun module ajouté si refus", state.get_store_modules().size() == before)
+	state.crystals = price
+	var bought := state.buy_module(10, 2)
+	_check("achat accepté", bool(bought.get("ok", false)), str(bought))
+	_check("prix exact débité", state.crystals == 0)
+	_check("module ajouté au stock", state.get_store_modules().size() == before + 1)
+	var module_id := str(bought.get("moduleId", ""))
+	var module := state.get_module(module_id)
+	_check("prix du module", module != null and module.price == price)
+	var refund := ProgressRules.sell_price(price)
+	state.crystals = 3
+	var sold := state.sell_module(module_id)
+	_check("revente acceptée", bool(sold.get("ok", false)), str(sold))
+	_check("revente floor(prix/2 + 0,6)", state.crystals == 3 + refund,
+		"%d != %d" % [state.crystals, 3 + refund])
+	_check("module retiré", state.get_module(module_id) == null)
+	_check("revente 1 = 1", ProgressRules.sell_price(1) == 1)
+	_check("revente 10 = 5", ProgressRules.sell_price(10) == 5)
+	_check("revente 5 = 3", ProgressRules.sell_price(5) == 3)
+	state.crystals = 1000
+	var premium := state.buy_module(36, 1)
+	_check("achat premium refusé sans IAP", not bool(premium.get("ok", false)))
+	_check("cristaux premium inchangés", state.crystals == 1000)
+	_check("module non débloqué refusé", not bool(state.buy_module(30, 1).get("ok", false)))
+	_end()
+
+
+func _test_resources_and_containers() -> void:
+	_start("resources")
+	var state := _state()
+	state.current_level = Vector2i(9, 0)
+	state.complete_level(9, 0)
+	state.apply_collected_resources(["res_R", "res_G", "res_B", "res_cont", "res_aust", "res_enginer", "res_C"])
+	_check("cristal R", state.crystals_r == 2)
+	_check("cristal G", state.crystals_g == 2)
+	_check("cristal B", state.crystals_b == 2)
+	_check("conteneur module", state.containers.has(4))
+	_check("conteneur pilote", state.containers.has(-20))
+	_check("conteneur ingénieur", state.containers.has(-30))
+	_check("res_C ignoré comme dans Resource.as", state.containers.size() == 3)
+	_check("achievement SAVE20", bool(state.achievements.get("SAVE20", false)))
+	var build_state := _state()
+	build_state.port_size = 44
+	build_state.containers = [-20]
+	var build_open := build_state.open_container()
+	_check("achievement BUILD45", bool(build_open.get("ok", false)) \
+		and build_state.port_size == 45 \
+		and bool(build_state.achievements.get("BUILD45", false)))
+	var port_before := state.port_size
+	var pilot := state.open_container()
+	# Le premier conteneur est le module de niveau 4, pas le pilote.
+	_check("premier conteneur ouvert", bool(pilot.get("ok", false)), str(pilot))
+	_check("conteneur consommé", state.containers.size() == 2)
+	var state2 := _state()
+	state2.containers = [-20, -30]
+	state2.open_container()
+	_check("pilote étend le port", state2.port_size == 14)
+	state2.open_container()
+	_check("ingénieur ajouté", state2.engineers == 4)
+	_check("port borné à 45", _port_limit())
+	_end()
+
+
+func _port_limit() -> bool:
+	var state := _state()
+	state.port_size = 45
+	state.containers = [-20]
+	var result := state.open_container()
+	return not bool(result.get("ok", false)) and state.port_size == 45
+
+
+func _test_unlock_rules() -> void:
+	_start("unlocks")
+	var state := _state()
+	_check("déblocage exact", not ProgressRules.unlock_module(state, 10, 1))
+	_check("nouveau niveau ajouté", ProgressRules.unlock_module(state, 10, 2))
+	_check("niveau 2 présent", ProgressRules.is_unlocked(state, 10, 2))
+	_check("ancien niveau conservé", ProgressRules.is_unlocked(state, 10, 1))
+	_check("trou remplacé", ProgressRules.unlock_module(state, 10, 4))
+	_check("niveau 2 remplacé par 4", not ProgressRules.is_unlocked(state, 10, 2) \
+		and ProgressRules.is_unlocked(state, 10, 4))
+	_check("PLASMA indépendant", ProgressRules.unlock_module(state, 36, 7))
+	_check("PLASMA 7 et 10", ProgressRules.is_unlocked(state, 36, 7) \
+		and ProgressRules.is_unlocked(state, 36, 10))
+	_check("max débloqué", ProgressRules.max_unlocked(state, 10) == 4)
+	_end()
+
+
+func _test_save_roundtrip() -> void:
+	_start("save")
+	_remove_test_save()
+	var state := _state()
+	ProgressRules.unlock_module(state, 10, 2)
+	state.crystals = 1234
+	state.crystals_r = 7
+	state.crystals_g = 8
+	state.crystals_b = 9
+	state.engineers = 6
+	state.port_size = 21
+	state.complete_level(0, 0)
+	state.complete_level(1, -1)
+	state.max_completed_level = 1
+	state.current_level = Vector2i(1, -1)
+	state.tries = 5
+	state.score = 9001
+	state.containers = [4, -20, -30]
+	state.achievements["TEST"] = true
+	var bought := state.buy_module(10, 2)
+	_check("achat de sauvegarde", bool(bought.get("ok", false)))
+	state.crystals = 1234
+	_check("écriture atomique", state.save_to_file(TEST_SAVE), state.error)
+	_check("fichier créé", FileAccess.file_exists(TEST_SAVE))
+	var loaded := ShipState.new(catalog)
+	_check("relecture", loaded.load_from_file(TEST_SAVE), loaded.error)
+	_check("cristaux conservés", loaded.crystals == 1234)
+	_check("R/G/B conservés", loaded.crystals_r == 7 and loaded.crystals_g == 8 and loaded.crystals_b == 9)
+	_check("ingénieurs conservés", loaded.engineers == 6)
+	_check("port conservé", loaded.port_size == 21)
+	_check("niveaux conservés", loaded.is_level_completed(0, 0) and loaded.is_level_completed(1, -1))
+	_check("niveau courant conservé", loaded.current_level == Vector2i(1, -1))
+	_check("maxCompleted conservé", loaded.max_completed_level == 1)
+	_check("compteurs conservés", loaded.tries == 5 and loaded.score == 9001)
+	_check("conteneurs conservés", loaded.containers == [4, -20, -30])
+	_check("déblocages conservés", ProgressRules.is_unlocked(loaded, 10, 2))
+	_check("modules conservés", loaded.modules.size() == state.modules.size())
+	_check("aucun doublon", loaded.get_store_modules().size() == state.get_store_modules().size())
+	_check("pas de fichier temporaire", not FileAccess.file_exists(TEST_SAVE + ".tmp"))
+	# Deuxième écriture : le profil 1234 devient le secours .bak.
+	state.crystals = 555
+	_check("deuxième sauvegarde", state.save_to_file(TEST_SAVE), state.error)
+	_check("secours .bak créé", FileAccess.file_exists(TEST_SAVE + ".bak"))
+	var corrupted := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	if corrupted != null:
+		corrupted.store_string("{tronqué")
+		corrupted.close()
+	var recovered := ShipState.new(catalog)
+	_check("secours .bak relu", recovered.load_from_file(TEST_SAVE), recovered.error)
+	_check("cristaux du secours", recovered.crystals == 1234)
+	_remove_test_save()
+	_end()
+
+
+func _test_save_validation() -> void:
+	_start("save-validation")
+	_remove_test_save()
+	var invalid := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	if invalid != null:
+		invalid.store_string("{ceci n'est pas du JSON")
+		invalid.close()
+	var state := _state()
+	_check("JSON invalide refusé", not state.load_from_file(TEST_SAVE))
+	_check("état non écrasé", state.is_valid() and state.modules.size() == 5)
+	_remove_test_save()
+	_end()
+
+
+func _remove_test_save() -> void:
+	var absolute := App.absolute_path(TEST_SAVE)
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(absolute + suffix):
+			DirAccess.remove_absolute(absolute + suffix)
+
+
+func _report() -> Dictionary:
+	return {
+		"ok": failures.is_empty(),
+		"version": App.VERSION,
+		"checks": checks.size(),
+		"failures": failures,
+		"cases": cases,
+	}

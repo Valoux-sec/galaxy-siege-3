@@ -7,8 +7,14 @@ extends Control
 signal state_changed
 signal selection_changed(module_id: String)
 signal launch_requested
+signal map_requested
+signal shop_requested
 
 const LAUNCH_RECT := Rect2(714, 394, 90, 56)
+const MAP_RECT := Rect2(554, 415, 62, 52)
+const SHOP_RECT := Rect2(623, 415, 62, 52)
+const SELL_RECT := Rect2(462, 401, 112, 24)
+const CONTAINER_RECT := Rect2(78, 318, 150, 22)
 
 const GRID_ORIGIN := Vector2(278, 110)
 const CELL := 50.0
@@ -26,6 +32,10 @@ var mouse_position := Vector2.ZERO
 var mouse_inside := false
 var _touch_active := false
 var _launch_down := false
+var _map_down := false
+var _shop_down := false
+var _sell_down := false
+var _container_down := false
 var _flash_cells: Array = []
 var _flash_timer := 0.0
 var _status_message := ""
@@ -86,6 +96,7 @@ func _draw() -> void:
 	_draw_highlights()
 	_draw_top_bar()
 	_draw_description()
+	_draw_containers()
 	_draw_flash()
 
 
@@ -301,8 +312,12 @@ func _draw_top_bar() -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, text_color)
 	draw_string(font_asset, Vector2(712, 36), str(state.crystals),
 		HORIZONTAL_ALIGNMENT_CENTER, 90, 14, Color("#ffe6a0"))
-	draw_string(font_asset, Vector2(310, 68), "Archinix (2)",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.66, 0.82, 0.70, 0.9))
+	var planet_name := MapModel.generate_name(
+		state.current_level.x * 17 + state.current_level.y * 1825 + 266226)
+	if state.current_level.x > 0:
+		planet_name += " (%d)" % state.current_level.x
+	draw_string(font_asset, Vector2(310, 68), planet_name,
+		HORIZONTAL_ALIGNMENT_LEFT, 220, 13, Color(0.66, 0.82, 0.70, 0.9))
 	draw_string(font_asset, Vector2(712, 438), "LAUNCH",
 		HORIZONTAL_ALIGNMENT_CENTER, 90, 12, Color(1, 0.92, 0.72, 0.82))
 
@@ -351,11 +366,29 @@ func _draw_description() -> void:
 			draw_string(font_asset, Vector2(panel_x, panel_y + 17 + values_rows * 15),
 				"Cliquez-glissez  ·  Suppr. pour retirer",
 				HORIZONTAL_ALIGNMENT_LEFT, 255, 9, Color(0.52, 0.66, 0.72, 0.8))
+	if module != null and not module.premium:
+		var sell_value := ProgressRules.sell_price(module.price)
+		draw_rect(SELL_RECT, Color(0.12, 0.16, 0.2, 0.78), true)
+		draw_rect(SELL_RECT, Color(0.9, 0.65, 0.35, 0.55), false, 1.0)
+		draw_string(font_asset, SELL_RECT.position + Vector2(6, 16),
+			"VENDRE  +%d" % sell_value, HORIZONTAL_ALIGNMENT_LEFT, 100, 9,
+			Color(1.0, 0.88, 0.62, 0.95))
 	if not _status_message.is_empty():
 		var color := Color(1.0, 0.58, 0.48, 0.95) if _status_error \
 			else Color(0.54, 0.97, 0.72, 0.95)
 		draw_string(font_asset, Vector2(panel_x, panel_y + 17 + values_rows * 15 + 15),
 			_status_message, HORIZONTAL_ALIGNMENT_LEFT, 255, 9, color)
+
+
+func _draw_containers() -> void:
+	if state == null or state.containers.is_empty():
+		return
+	var font_asset := HangarAssets.font()
+	draw_rect(CONTAINER_RECT, Color(0.12, 0.16, 0.2, 0.82), true)
+	draw_rect(CONTAINER_RECT, Color(0.62, 0.86, 0.78, 0.5), false, 1.0)
+	draw_string(font_asset, CONTAINER_RECT.position + Vector2(6, 15),
+		"CONTENEURS x%d" % state.containers.size(),
+		HORIZONTAL_ALIGNMENT_LEFT, 138, 9, Color(0.68, 0.94, 0.82, 0.95))
 
 
 func _draw_flash() -> void:
@@ -425,6 +458,30 @@ func _begin_press(position: Vector2) -> void:
 		drag_id = ""
 		queue_redraw()
 		return
+	if MAP_RECT.has_point(position):
+		_map_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
+	if SHOP_RECT.has_point(position):
+		_shop_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
+	if CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
+		_container_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
+	if SELL_RECT.has_point(position) and selected_module() != null:
+		_sell_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
 	var module_id := _module_at(position)
 	if module_id.is_empty():
 		selected_id = ""
@@ -463,6 +520,34 @@ func _end_press(position: Vector2) -> void:
 			launch_requested.emit()
 		queue_redraw()
 		return
+	if _map_down:
+		var open_map := MAP_RECT.has_point(position)
+		_map_down = false
+		if open_map:
+			map_requested.emit()
+		queue_redraw()
+		return
+	if _shop_down:
+		var open_shop := SHOP_RECT.has_point(position)
+		_shop_down = false
+		if open_shop:
+			shop_requested.emit()
+		queue_redraw()
+		return
+	if _container_down:
+		var open := CONTAINER_RECT.has_point(position)
+		_container_down = false
+		if open:
+			_open_container()
+		queue_redraw()
+		return
+	if _sell_down:
+		var sell := SELL_RECT.has_point(position)
+		_sell_down = false
+		if sell:
+			_sell_selected()
+		queue_redraw()
+		return
 	if drag_id.is_empty():
 		press_id = ""
 		queue_redraw()
@@ -497,10 +582,56 @@ func _end_press(position: Vector2) -> void:
 	queue_redraw()
 
 
+func _open_container() -> void:
+	if state == null:
+		return
+	var result := state.open_container()
+	if bool(result.get("ok", false)):
+		_status_error = false
+		_status_message = "Conteneur ouvert : " + str(result.get("kind", ""))
+		if str(result.get("kind", "")) == "module":
+			_status_message = "Module %d niveau %d ajouté au stock" % [
+				int(result.get("type", 0)), int(result.get("level", 1))]
+		elif str(result.get("kind", "")) == "port":
+			_status_message = "Port étendu à %d" % int(result.get("portSize", 0))
+		elif str(result.get("kind", "")) == "engineer":
+			_status_message = "Ingénieur recruté (%d)" % int(result.get("engineers", 0))
+		state_changed.emit()
+	else:
+		_status_error = true
+		_status_message = str(result.get("reason", "Ouverture impossible."))
+	_status_timer = 2.5
+	queue_redraw()
+
+
 func _cancel_drag() -> void:
 	press_id = ""
 	drag_id = ""
 	_launch_down = false
+	_map_down = false
+	_shop_down = false
+	_sell_down = false
+	queue_redraw()
+
+
+func _sell_selected() -> void:
+	if state == null or selected_id.is_empty():
+		return
+	var module := state.get_module(selected_id)
+	if module == null:
+		return
+	var result := state.sell_module(selected_id)
+	if bool(result.get("ok", false)):
+		_status_message = "Vendu : +%d cristaux" % int(result.get("refund", 0))
+		_status_error = false
+		_status_timer = 2.5
+		selected_id = ""
+		selection_changed.emit("")
+		state_changed.emit()
+	else:
+		_status_message = str(result.get("reason", "Revente impossible"))
+		_status_error = true
+		_status_timer = 2.5
 	queue_redraw()
 
 

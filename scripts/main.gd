@@ -10,6 +10,8 @@ const GAME_TESTS := preload("res://scripts/game/game_tests.gd")
 const GAME_RENDERER := preload("res://scripts/game/game_renderer.gd")
 const ENEMY_TESTS := preload("res://scripts/game/enemy_tests.gd")
 const ENEMY_RENDERER := preload("res://scripts/game/enemy_renderer.gd")
+const PROGRESS_TESTS := preload("res://scripts/progression/progress_tests.gd")
+const PROGRESS_RENDERER := preload("res://scripts/progression/progress_renderer.gd")
 
 
 func _ready() -> void:
@@ -35,6 +37,14 @@ func _ready() -> void:
 
 	if App.verify_enemies:
 		_verify_enemies_and_quit()
+		return
+
+	if App.verify_progress:
+		_verify_progress_and_quit()
+		return
+
+	if App.render_progress:
+		add_child(PROGRESS_RENDERER.new())
 		return
 
 	if App.render_game:
@@ -66,6 +76,18 @@ func _ready() -> void:
 		return
 
 	Router.set_host($ScreenHost)
+	if App.map:
+		if not Router.goto("map"):
+			push_error("[Main] impossible d'ouvrir la carte")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
+	if App.shop:
+		if not Router.goto("shop"):
+			push_error("[Main] impossible d'ouvrir la boutique")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
 	if App.game:
 		if not Router.goto("game", {"demo": App.game_demo, "level": App.game_level}):
 			push_error("[Main] impossible d'ouvrir la partie")
@@ -133,6 +155,18 @@ func _verify_enemies_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("ENEMY_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
+
+
+func _verify_progress_and_quit() -> void:
+	var report := PROGRESS_TESTS.new().run()
+	var output := App.absolute_path("docs/renders/progress/verify-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	print("PROGRESS_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 

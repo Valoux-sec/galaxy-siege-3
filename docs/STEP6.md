@@ -1,0 +1,277 @@
+# Étape 6 — Progression, carte et économie
+
+Cette étape reconstruit la carte des 128 niveaux, la progression persistante et
+l'économie du jeu à partir des scripts et des données extraits de l'APK. Le
+projet reste en Godot 4.7.2, en 820 × 480, et les étapes 1 à 5 restent
+utilisables.
+
+## 1. Sources analysées
+
+Les comportements implémentés viennent des fichiers suivants :
+
+| Sujet | Source APK | Règle reprise |
+| --- | --- | --- |
+| Carte | `gameObjects/scenes/MapScene.as`, `LevelSelector.as` | fenêtre 9 × 5, étoiles centrales et leurres, liens, pan, sélection, boutons OK/info/annuler |
+| Noms | `Galaxy.as`, `Random.as` | graine `x*17 + y*1825 + 266226`, générateur de noms et frames d'étoile |
+| Progression | `GameplayScene.as` | `completeLevel`, `recalcMaxCompletedLeve`, `maxCompleted >= niveau - 1`, `triesCounter` |
+| Sauvegarde | `Hangar.as` | cristaux, R/G/B, port, ingénieurs, niveau courant/terminé, max terminé, score, essais |
+| Récompenses | `LevelCongrats.as`, `AwardRecord.as` | deux choix de module, un seul retenu, cristaux crédités à la validation |
+| Économie | `ShopItem.as`, `Acceptor.as`, `Resource.as` | prix catalogue, revente à 50 %, ressources R/G/B, conteneurs, port et ingénieurs |
+| Textes | `Data/texts.json` | `DANGER`, `COMPLETED`, `G_PLACE`, `NOCRYSTALS`, `LEVEL_D`, noms de galaxies |
+
+`Data/levels.json` fournit les 128 niveaux, `unlockRule`, les récompenses
+calculées, les valeurs économiques, les déblocages initiaux et le schéma de
+sauvegarde. Aucune monnaie, récompense ou transaction supplémentaire n'a été
+ajoutée.
+
+## 2. Carte
+
+### Structure reconstruite
+
+`scripts/progression/map_model.gd` reconstruit `MapScene.rebuildMap` :
+
+- une fenêtre de 9 colonnes (`shiftX - 4` à `shiftX + 4`) et 5 lignes ;
+- l'étoile centrale de chaque colonne est calculée par
+  `hash(x) * 3 % 5 - 2` ;
+- le niveau 0 force sa ligne centrale à 0, comme `MapScene.as` ;
+- `setXY` utilise `410 + colonne*210 + g%140 - 70` et
+  `240 + ligne*120 + offset + g%40 - 20` ;
+- les leurres et décorations sont exclus des liens de progression ;
+- les liens relient deux étoiles du même X à Y adjacents, ou deux étoiles
+  centrales à X adjacents.
+
+Chaque niveau possède un nom déterministe généré par les listes `GALAXY_S`,
+`GALAXY_E`, `GALAXY_GL` et `GALAXY_SO`. Les libellés de carte affichent
+`danger N` et la position `square X:Y`, avec les textes extraits.
+
+### Navigation
+
+- La carte s'ouvre au niveau courant du profil.
+- Le vaisseau est placé sur le niveau courant ; le vaisseau statique de la
+  scène extraite est masqué pour éviter un doublon fixe.
+- Un clic sélectionne une étoile ; un glissement horizontal ou les flèches
+  gauche/droite déplacent la fenêtre d'une colonne.
+- Le bouton vert (OK) n'est actif que pour une étoile disponible ; le bouton
+  d'information n'apparaît pas pour une étoile terminée ; le bouton rouge
+  annule le déplacement, puis quitte la carte si la fenêtre est déjà sur le
+  niveau courant.
+- Les boutons masqués ne répondent plus aux clics dans leur ancienne zone.
+- La sélection par défaut est l'étoile centrale courante, sinon la première
+  étoile centrale disponible. Les branches restent cliquables si elles sont
+  disponibles, mais ne servent pas de sélection par défaut, comme
+  `MapScene.availableLevel`.
+- Une validation écrit le niveau courant, incrémente `triesCounter`, sauvegarde
+  et lance `game` avec `returnRoute = "map"`.
+
+Captures : `docs/renders/progress/map-start.png`,
+`map-level30.png`, `map-level100.png`, `map-final.png`.
+
+## 3. Progression
+
+`scripts/progression/progress_rules.gd` et `scripts/ship/ship_state.gd`
+appliquent les règles suivantes :
+
+- clé de niveau `x:y`, avec `xyToLevelNum(x, y) = x` ;
+- disponibilité : niveau non terminé et
+  `maxCompletedLevelNum >= level_x - 1` ;
+- `maxCompleted` ne recule jamais ;
+- `completeLevel` est idempotent : une deuxième validation n'ajoute pas de
+  doublon ;
+- la règle initiale du jeu est conservée : avec `maxCompleted = 0`, les
+  niveaux 0 et 1 sont disponibles ;
+- `currentLevel` est mis à jour au lancement, ce qui déplace le marqueur de la
+  carte et le nom de planète du hangar ;
+- le nombre d'essais est incrémenté au lancement (`GameplayScene.triesCounter++`)
+  et remis à zéro après une victoire ;
+- le score cumulatif est ajouté au profil à la sortie du niveau.
+
+Le niveau 127 terminé laisse la carte sur « cleared » et ne débloque plus
+d'étoile centrale. La `winroom` n'est pas encore routée ; ce point est listé
+dans les limites.
+
+## 4. Économie
+
+### Cristaux et récompenses
+
+- Une victoire appelle `completeLevel` avant l'affichage du panneau.
+- `LevelCongrats` est reproduit par deux propositions de modules ; le joueur
+  n'en choisit qu'une.
+- Les cristaux de récompense valent
+  `10 + g%7 + niveau/2 + niveau/10` avec la graine du niveau, et ne sont
+  crédités qu'à la validation du panneau (ou à la sortie d'une victoire, pour
+  ne pas perdre la transaction).
+- Le tirage des améliorations reproduit `AwardRecord` : liste triée par
+  fortune croissante, tirage biaisé carré, second type différent du premier.
+  L'arrondi hors tableau est borné au dernier élément au lieu de provoquer
+  l'erreur AS3.
+
+### Boutique et revente
+
+- Les modules sont regroupés `WEAPONS`, `SERVICES`, `PREMIUM`, aux prix du
+  catalogue.
+- Un premier clic sélectionne une carte ; un second clic achète (ou affiche
+  `NOCRYSTALS`). Le prix exact est débité et le module est ajouté au stock.
+- Les modules premium restent visibles mais ne sont pas achetables : le
+  service IAP de l'APK n'est pas reproductible localement.
+- La revente vaut `floor(prix/2 + 0,6)` ; les modules premium ne sont pas
+  revendables. Un module placé ne peut être vendu que si le vaisseau reste
+  valide.
+
+### Ressources et conteneurs
+
+- `res_R`, `res_G`, `res_B` incrémentent les cristaux correspondants.
+- `res_cont` ajoute un conteneur de module de niveau `niveau/3 + 1`.
+- `res_aust` ajoute le conteneur pilote `-20` (port +1) et `res_enginer` le
+  conteneur ingénieur `-30` (ingénieur +1).
+- `res_C` n'a aucune branche dans `Resource.as` : il est volontairement ignoré.
+- Les conteneurs sont ouverts depuis le hangar par un bouton
+  `CONTENEURS xN` ; un conteneur de module utilise le tirage d'amélioration,
+  faute de type explicite dans les données de conteneur.
+- Le port est borné à 45 et le déblocage `BUILD45` est enregistré.
+- Les drapeaux `SAVE20`, `BUILD45` et `UPGRADE20` sont conservés dans le
+  profil ; ils ne disposent pas encore d'écran de trophées.
+
+## 5. Sauvegarde
+
+Le profil unifié est écrit dans `user://galaxy_siege_ship.json` avec
+`"schema": "gs3.ship/1"` et `"saveVersion": 1`. Il contient :
+
+- cristaux, cristaux R/G/B, ingénieurs, port, modules et stock ;
+- niveau courant, niveau terminé, `maxCompleted`, table des niveaux terminés ;
+- modules débloqués, conteneurs, achievements, essais, score et RNG de
+  récompense.
+
+Écriture :
+
+1. sérialisation complète dans un fichier `.tmp` ;
+2. flush et fermeture ;
+3. ancien fichier déplacé en `.bak` ;
+4. `.tmp` renommé en fichier principal ;
+5. `.bak` conservé comme secours.
+
+Au chargement, le fichier principal est lu en priorité ; s'il manque ou s'il
+est invalide, `.bak` est essayé. Une sauvegarde illisible ne remplace pas
+l'état déjà chargé. Le test `save-validation` vérifie le refus d'un JSON
+invalide, et le test `save` vérifie la reprise depuis `.bak`.
+
+Le format est compatible avec les sauvegardes de l'étape 5 : les champs de
+progression absents prennent leurs valeurs par défaut. Il s'agit du format
+interne du projet, pas d'une copie octet pour octet des `Settings` Android
+(`SHIP`, `playerStore`, etc.).
+
+## 6. Interface
+
+- `scenes/map.tscn` superpose le décor `mapScene` extrait et `MapOverlay`.
+- `scenes/shop.tscn` superpose le décor `shop` extrait et `ShopOverlay`.
+- Le hangar reçoit les boutons carte/boutique, la vente du module sélectionné,
+  le nom de planète avec son numéro et l'ouverture des conteneurs.
+- Le panneau de victoire affiche les ressources, les cristaux, la récompense
+  et les deux choix de module ; il a été agrandi pour éviter le chevauchement
+  avec « Cœur alien détruit ».
+- Les captures de jeu ont été régénérées ; `victory.png` montre le panneau
+  complet.
+
+Captures : `docs/renders/progress/shop.png`, `docs/renders/game/victory.png`.
+
+## 7. Tests exécutés
+
+```bash
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-progress
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-data
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-ship
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-hangar-ui
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-game
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-enemies
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-generators
+```
+
+Résultats :
+
+| Suite | Résultat |
+| --- | --- |
+| `verify-progress` | **132 contrôles, 0 échec**, 12 cas |
+| `verify-data` | 12 fichiers JSON valides, 0 erreur |
+| `verify-ship` | 160 contrôles, 0 échec |
+| `verify-hangar-ui` | 26 contrôles, 0 échec |
+| `verify-game` | 214 contrôles, 0 échec |
+| `verify-enemies` | 247 contrôles, 0 échec |
+| `verify-generators` | 72 contrôles, 0 échec |
+
+`verify-progress` couvre notamment :
+
+- la disponibilité initiale, les 128 niveaux et le niveau final ;
+- la carte 9 × 5, les 9 étoiles centrales, les liens et le déterminisme ;
+- les 128 noms générés ;
+- les 128 récompenses en cristaux comparées aux données ;
+- les deux tirages de récompense et leurs limites ;
+- l'achat, le refus sans cristaux, le prix exact et la revente ;
+- les ressources, conteneurs, port et ingénieurs ;
+- l'écriture atomique, la relecture, les compteurs et la reprise `.bak`.
+
+Rendus :
+
+```bash
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --render-progress=docs/renders/progress
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --render-game=docs/renders/game
+```
+
+Le renderer a produit 5 captures de progression et 11 captures de jeu, sans
+échec. Les captures carte, boutique et victoire ont été inspectées visuellement.
+
+## 8. Limites et incertitudes
+
+Ces points ne sont pas déterminables ou ne sont pas reproductibles localement,
+et ne doivent pas être présentés comme validés :
+
+1. **IAP** : les cartes premium et les paquets de cristaux de l'APK passent par
+   Google/Apple. Les modules premium sont visibles mais non achetables ; les
+   paquets de cristaux ne sont pas proposés (`crystalPacksExcluded`).
+2. **Niveaux de modules > 10** : le catalogue Godot validé s'arrête à 10. Les
+   récompenses originales `maxLevel = 20` sont donc plafonnées aux niveaux
+   disponibles ; aucun niveau 11–20 n'est inventé.
+3. **Conteneur de module** : `CONTAINERS` ne stocke pas le type du module.
+   L'ouverture utilise le tirage `AwardRecord`; le type exact reste incertain.
+4. **RNG AS3** : les variantes A/B du débordement uint ne sont pas confirmées
+   sur appareil. Le test des modules signale toujours cet écart de référence.
+5. **Interface** : les positions des nouveaux overlays sont calées sur les
+   scènes extraites et les captures, mais ne sont pas un pixel-diff. Le
+   déplacement de carte se fait par pas d'une colonne, non par un scroll
+   continu comme le `scrollLayer` original.
+6. **Langues** : les textes EN/RU extraits sont disponibles dans les données ;
+   l'interface de cette étape utilise le jeu de textes par défaut. Aucun
+   sélecteur de langue n'a été ajouté.
+7. **Trophées** : `SAVE20`, `BUILD45` et `UPGRADE20` sont enregistrés dans le
+   profil, mais aucun écran de trophées n'est encore branché ; `KILL3BOSS` et
+   `WINNER` restent à raccorder.
+8. **Winroom** : le niveau 127 terminé revient sur la carte « cleared » ; la
+   scène `winroom` et le reset original de fin de partie ne sont pas encore
+   intégrés.
+9. **Windows/Android** : la logique utilise `user://`, les entrées
+   souris/tactile et le stage est agrandi uniformément comme dans
+   `GameScreen`. Le dépôt ne contient toutefois pas de `export_presets.cfg` ;
+   aucun export Windows ou Android n'a été produit ni lancé dans cet
+   environnement. Les tests sont headless sous Windows.
+10. **Tests d'interaction** : les règles et les transactions sont testées
+    directement ; les clics réels sur tous les boutons de la carte et de la
+    boutique n'ont pas été pilotés automatiquement. Les rendus confirment le
+    dessin, pas chaque transition d'entrée.
+
+## 9. Bilan
+
+Fonctionnel :
+
+- carte de 128 niveaux, navigation, états verrouillé/disponible/terminé ;
+- progression et déblocage des niveaux centraux ;
+- profil persistant, reprise après redémarrage et secours `.bak` ;
+- récompenses, achats, revente, ressources, conteneurs et port ;
+- routes `map` et `shop`, retours hangar/carte ;
+- interface 820 × 480 avec les assets extraits.
+
+Reste à faire avant de considérer la progression totalement identique à
+l'original :
+
+- IAP et restauration des achats premium ;
+- niveaux de modules au-delà de 10 ;
+- `winroom` et remise à zéro de fin de partie ;
+- écran de trophées et raccordement de `KILL3BOSS`/`WINNER` ;
+- validation sur un appareil Android et comparaison interactive complète.

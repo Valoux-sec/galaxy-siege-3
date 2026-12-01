@@ -14,6 +14,7 @@ class_name SceneView
 const TEXT_COLOR := Color("#c86bd8")
 
 var scene_name := ""
+var hidden_names: PackedStringArray = []
 var _scene: Dictionary = {}
 var _texture_cache: Dictionary = {}
 var _missing_textures: Dictionary = {}
@@ -30,6 +31,11 @@ func set_scene(name: String) -> void:
 	_scene = DataStore.get_scene(name)
 	if _scene.is_empty():
 		push_warning("[SceneView] scène inconnue : %s" % name)
+	queue_redraw()
+
+
+func set_hidden_names(names: PackedStringArray) -> void:
+	hidden_names = names
 	queue_redraw()
 
 
@@ -50,6 +56,8 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 		seen_objects: Dictionary) -> void:
 	var attrs := _dict(node.get("attrs", {}))
 	if attrs.get("visible", true) == false:
+		return
+	if not hidden_names.is_empty() and hidden_names.has(str(attrs.get("name", ""))):
 		return
 	# Voile de fondu plein écran : masquerait la scène au premier rendu.
 	if str(attrs.get("name", "")).to_lower() == "fader":

@@ -53,6 +53,8 @@ func _build() -> void:
 	overlay.position = Vector2.ZERO
 	overlay.state_changed.connect(_on_state_changed)
 	overlay.launch_requested.connect(_on_launch_requested)
+	overlay.map_requested.connect(_on_map_requested)
+	overlay.shop_requested.connect(_on_shop_requested)
 	_stage.add_child(overlay)
 
 
@@ -87,9 +89,15 @@ func _configure(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
+	# Le même cadrage que GameScreen : le stage 820 × 480 est agrandi
+	# uniformément, sans déformer les proportions, sur Windows comme Android.
+	var scale_factor := minf(size.x / float(App.STAGE_SIZE.x),
+		size.y / float(App.STAGE_SIZE.y))
+	scale_factor = maxf(0.1, scale_factor)
+	_stage.scale = Vector2(scale_factor, scale_factor)
 	_stage.position = Vector2(
-		floorf((size.x - App.STAGE_SIZE.x) / 2.0),
-		floorf((size.y - App.STAGE_SIZE.y) / 2.0))
+		floorf((size.x - App.STAGE_SIZE.x * scale_factor) / 2.0),
+		floorf((size.y - App.STAGE_SIZE.y * scale_factor) / 2.0))
 
 
 func _on_state_changed() -> void:
@@ -107,7 +115,26 @@ func _on_launch_requested() -> void:
 		push_warning("[Hangar] lancement refusé : %s" % str(validation.get("reason", "")))
 		return
 	state.save_to_file(_save_path)
-	Router.goto("game", {"state": state})
+	Router.goto("game", {
+		"state": state,
+		"level": state.current_level.x,
+		"levelY": state.current_level.y,
+		"returnRoute": "hangar",
+	})
+
+
+func _on_map_requested() -> void:
+	if _render_mode or state == null:
+		return
+	state.save_to_file(_save_path)
+	Router.goto("map", {"state": state})
+
+
+func _on_shop_requested() -> void:
+	if _render_mode or state == null:
+		return
+	state.save_to_file(_save_path)
+	Router.goto("shop", {"state": state})
 
 
 func set_preview_state(value: ShipState, selected: String = "") -> void:

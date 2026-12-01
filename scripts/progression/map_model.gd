@@ -1,0 +1,229 @@
+class_name MapModel
+extends RefCounted
+## Reconstruction déterministe de MapScene.rebuildMap / addPlanet.
+##
+## La carte n'affiche qu'une fenêtre de 9 colonnes sur 5 lignes autour du
+## niveau courant. Chaque niveau X possède une étoile centrale (`isMid`) ;
+## les autres branches sont des leurres ou des décorations. Les liens et les
+## positions viennent de MapScene.setXY / LevelSelector.init.
+
+const X_STEP := 210.0
+const Y_STEP := 120.0
+const CENTER := Vector2(410, 240)
+const VISIBLE_COLUMNS := 4
+const VISIBLE_ROWS := 2
+
+static var _name_data: Dictionary = {}
+
+
+static func build(state, shift_x: int) -> Dictionary:
+	var nodes: Array = []
+	var decorations: Array = []
+	var links: Array = []
+	var visible_xs: Array = []
+	for relative_x in range(-VISIBLE_COLUMNS, VISIBLE_COLUMNS + 1):
+		var level_x := shift_x + relative_x
+		visible_xs.append(level_x)
+		for relative_y in range(-VISIBLE_ROWS, VISIBLE_ROWS + 1):
+			var level_y := relative_y
+			var result := _build_cell(state, level_x, level_y, relative_x)
+			if result.has("node"):
+				nodes.append(result["node"])
+			elif result.has("decoration"):
+				decorations.append(result["decoration"])
+	for index in range(nodes.size() - 1, -1, -1):
+		var node: Dictionary = nodes[index]
+		for other_index in range(index - 1, -1, -1):
+			var other: Dictionary = nodes[other_index]
+			if not is_way_present(node, other):
+				continue
+			var ax := float(node["x"])
+			var ay := float(node["y"])
+			var bx := float(other["x"])
+			var by := float(other["y"])
+			var length := Vector2(bx - ax, by - ay).length()
+			var scale_a := float(node["planetScale"])
+			var scale_b := float(other["planetScale"])
+			links.append({
+				"from": node["key"],
+				"to": other["key"],
+				"x": (ax + bx) / 2.0,
+				"y": (ay + by) / 2.0,
+				"rotation": atan2(by - ay, bx - ax),
+				"scaleX": maxf(0.05, (length - 50.0 * scale_a - 50.0 * scale_b) / 64.0),
+			})
+	return {
+		"shiftX": shift_x,
+		"nodes": nodes,
+		"decorations": decorations,
+		"links": links,
+		"visibleXs": visible_xs,
+	}
+
+
+static func is_way_present(first: Dictionary, second: Dictionary) -> bool:
+	if int(first["level"]) == int(second["level"]):
+		return absi(int(first["yLevel"]) - int(second["yLevel"])) == 1
+	if bool(first["isMid"]) and bool(second["isMid"]):
+		return absi(int(first["level"]) - int(second["level"])) == 1
+	return false
+
+
+static func node_key(level_x: int, level_y: int) -> String:
+	return "%d:%d" % [level_x, level_y]
+
+
+static func _build_cell(state, level_x: int, level_y: int, relative_x: int) -> Dictionary:
+	var rng := AS3Random.new(0)
+	var center_row := (rng.hash(level_x) * 3) % 5 - 2
+	if level_x == 0:
+		center_row = 0
+	var is_mid := center_row == level_y
+	rng.set_seed(level_x * 3 + level_y * 2375)
+	var decoration := false
+	if absi(level_x) > 127 or level_x < 0 or absi(level_y - center_row) > 1:
+		decoration = true
+	elif not is_mid:
+		if level_x < 2:
+			decoration = true
+		else:
+			decoration = (rng.g() & 0xFF) < 100
+	var placed := _position_and_rng(level_x, level_y, relative_x)
+	var position: Vector2 = placed["position"]
+	var position_rng: AS3Random = placed["rng"]
+	if decoration:
+		if (rng.g() & 3) == 0:
+			return {"decoration": {
+				"x": position.x,
+				"y": position.y,
+				"scale": 0.5 + position_rng.rnd() * 0.7,
+				"frame": position_rng.g() & 1,
+				"rotation": position_rng.rnd() - 0.5,
+			}}
+		return {}
+	var init_rng := AS3Random.new(level_x * 17 + level_y * 1825 + 266226)
+	var visual_scale := 1.0 - init_rng.rnd() * 0.5
+	var completed: bool = state.is_level_completed(level_x, level_y) if state != null else false
+	var available: bool = ProgressRules.is_level_available(state, level_x, level_y) if state != null else false
+	var name_result := generate_name_with_state(level_x * 17 + level_y * 1825 + 266226)
+	var frame := 0
+	if not completed:
+		var frame_rng: AS3Random = name_result["rng"]
+		frame = 7 - mini(6, int((float(level_x) / 126.0 + frame_rng.rnd() * 0.3) * 5.0))
+	var name := str(name_result["name"])
+	return {"node": {
+		"key": node_key(level_x, level_y),
+		"x": position.x,
+		"y": position.y,
+		"level": level_x,
+		"yLevel": level_y,
+		"isMid": is_mid,
+		"name": name,
+		"seed": level_x * 17 + level_y * 1825 + 266226,
+		"planetScale": visual_scale,
+		"labelScale": visual_scale,
+		"planetFrame": frame,
+		"completed": completed,
+		"available": available,
+		"locked": not available and not completed,
+		"highlight": available and state != null and state.max_completed_level == level_x - 1,
+		"current": state != null and state.current_level == Vector2i(level_x, level_y),
+	}}
+
+
+static func _position_and_rng(level_x: int, level_y: int, relative_x: int) -> Dictionary:
+	# MapScene.setXY : Random.seed(xyToSeed(x,y)), puis trois hash et deux g.
+	# `relative_x` est la colonne écran ; `level_x` la coordonnée sauvegardée.
+	var rng := AS3Random.new(level_x * 17 + level_y * 1825 + 266226)
+	var hash_sum := rng.hash(level_x + 1) % 280 \
+		+ rng.hash(level_x + 2) % 280 + rng.hash(level_x) % 280
+	var y_offset := int(float(hash_sum) / 3.0 - 140.0)
+	return {
+		"position": Vector2(
+			CENTER.x + relative_x * X_STEP + rng.g() % 140 - 70,
+			CENTER.y + level_y * Y_STEP + y_offset + rng.g() % 40 - 20),
+		"rng": rng,
+	}
+
+
+static func generate_name(seed_value: int) -> String:
+	return generate_name_with_state(seed_value)["name"]
+
+
+static func generate_name_with_state(seed_value: int) -> Dictionary:
+	## Galaxy.generateName(seed) : renvoie aussi l'état du RNG après le nom,
+	## car LevelSelector.init utilise ensuite ce même flux pour la frame.
+	var rng := AS3Random.new(seed_value + 444)
+	var name := _generate_name_with(rng, false, false, _names())
+	return {"name": name, "rng": rng}
+
+
+static func _generate_name_with(rng: AS3Random, compound: bool, second_pass: bool,
+		data: Dictionary) -> String:
+	var starts: Array = data["starts"]
+	var ends: Array = data["ends"]
+	var vowels: Array = data["vowels"]
+	var consonants: Array = data["consonants"]
+	var all_letters: Array = data["all"]
+	var name := ""
+	var was_compound := compound
+	if not compound:
+		compound = (rng.g() & 0x0F) <= 2
+	if not compound or (rng.g() & 0x0F) > 3:
+		name += _rnd_element(rng, starts)
+	var letter_count := rng.g() % 100
+	if compound:
+		letter_count = 0
+	elif letter_count < 15:
+		letter_count = 0
+	else:
+		letter_count = 1
+	while letter_count > 0:
+		name = _attach(rng, name, _rnd_element(rng, all_letters), vowels, consonants)
+		letter_count -= 1
+	if not compound or (rng.g() & 0x0F) > 3 or name.is_empty():
+		name = _attach(rng, name, _rnd_element(rng, ends), vowels, consonants)
+	if compound and not was_compound:
+		var first := name
+		var second := _generate_name_with(rng, true, false, data)
+		name = second + "-" + first
+	if not compound and (rng.g() & 0x0F) < 2:
+		name += "-" + str(1 + rng.g() % 9)
+	return name
+
+
+static func _attach(rng: AS3Random, current: String, letter: String,
+		vowels: Array, consonants: Array) -> String:
+	var last := current.substr(current.length() - 1, 1) if not current.is_empty() else ""
+	var first := letter.substr(0, 1)
+	var last_vowel := vowels.has(last)
+	var first_vowel := vowels.has(first)
+	if not last.is_empty() and not first.is_empty() and last_vowel == first_vowel:
+		if last_vowel:
+			current += _rnd_element(rng, consonants)
+		else:
+			current += _rnd_element(rng, vowels)
+	return current + letter
+
+
+static func _rnd_element(rng: AS3Random, values: Array) -> String:
+	if values.is_empty():
+		return ""
+	return str(values[(int(rng.g() / 117.0)) % values.size()])
+
+
+static func _names() -> Dictionary:
+	if not _name_data.is_empty():
+		return _name_data
+	var raw_start := DataStore.get_text("GALAXY_S", "default")
+	var raw_end := DataStore.get_text("GALAXY_E", "default")
+	var raw_vowels := DataStore.get_text("GALAXY_GL", "default")
+	var raw_consonants := DataStore.get_text("GALAXY_SO", "default")
+	_name_data = {
+		"starts": raw_start.split(","),
+		"ends": raw_end.split(","),
+		"vowels": raw_vowels.split(","),
+		"consonants": raw_consonants.split(","),
+	}
+	_name_data["all"] = (_name_data["vowels"] as Array) + (_name_data["consonants"] as Array)
+	return _name_data

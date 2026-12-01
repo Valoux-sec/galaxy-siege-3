@@ -8,7 +8,7 @@ const STAGE_SIZE := Vector2i(820, 480)
 const STAGE_RECT := Rect2(0, 0, 820, 480)
 const DATA_DIR := "res://Data"
 const SPRITE_DIR := "res://apk-work/decompiled/sprites"
-const VERSION := "0.5.0-step5"
+const VERSION := "0.6.0-step6"
 const DEFAULT_LANGUAGE := "default"
 
 var verify_mode := false
@@ -35,11 +35,16 @@ var game_output := "docs/renders/game"
 var verify_enemies := false
 var render_enemies := false
 var enemy_output := "docs/renders/enemies"
+var map := false
+var shop := false
+var verify_progress := false
+var render_progress := false
+var progress_output := "docs/renders/progress"
 
 
 func _ready() -> void:
 	_parse_args(OS.get_cmdline_user_args())
-	print("[App] Galaxy Siege 3 — étape 5 — Godot %s" % Engine.get_version_info()["string"])
+	print("[App] Galaxy Siege 3 — étape 6 — Godot %s" % Engine.get_version_info()["string"])
 	if verify_mode:
 		print("[App] mode vérification des données")
 	if render_all:
@@ -97,6 +102,17 @@ func _parse_args(args: PackedStringArray) -> void:
 			var game_parts := arg.split("=", true, 1)
 			if game_parts.size() == 2 and not game_parts[1].is_empty():
 				game_output = game_parts[1]
+		elif arg == "--map":
+			map = true
+		elif arg == "--shop":
+			shop = true
+		elif arg == "--verify-progress":
+			verify_progress = true
+		elif arg.begins_with("--render-progress"):
+			render_progress = true
+			var progress_parts := arg.split("=", true, 1)
+			if progress_parts.size() == 2 and not progress_parts[1].is_empty():
+				progress_output = progress_parts[1]
 		elif arg == "--verify-enemies":
 			verify_enemies = true
 		elif arg.begins_with("--render-enemies"):

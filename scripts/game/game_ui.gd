@@ -15,6 +15,7 @@ extends Control
 
 const BACK_RECT := Rect2(748, 421, 64, 52)
 const END_BUTTON_RECT := Rect2(318, 310, 114, 52)
+const REWARD_RECTS := [Rect2(252, 314, 316, 32), Rect2(252, 350, 316, 32)]
 const POINTER_TEXTURE := 98
 const CRYSTAL_TEXTURE := 131
 const BACK_TEXTURE := 100
@@ -26,6 +27,8 @@ const BUTTON_TEXTURE := 144
 
 var controller: GameController = null
 var mouse_position := Vector2.ZERO
+var reward_options: Array = []
+var reward_error := ""
 var _flash := 0.0
 
 
@@ -38,6 +41,16 @@ func _ready() -> void:
 
 func set_controller(value: GameController) -> void:
 	controller = value
+	queue_redraw()
+
+
+func set_reward_options(options: Array) -> void:
+	reward_options = options.duplicate(true)
+	queue_redraw()
+
+
+func set_reward_error(message: String) -> void:
+	reward_error = message
 	queue_redraw()
 
 
@@ -151,8 +164,8 @@ func _draw_objective_pointer() -> void:
 
 func _draw_end_panel() -> void:
 	draw_rect(Rect2(0, 0, 820, 480), Color(0.015, 0.025, 0.045, 0.82))
-	draw_rect(Rect2(226, 96, 368, 286), Color(0.055, 0.075, 0.11, 0.98))
-	draw_rect(Rect2(226, 96, 368, 286), Color(0.22, 0.68, 0.62, 0.55), false, 1.5)
+	draw_rect(Rect2(226, 96, 368, 302), Color(0.055, 0.075, 0.11, 0.98))
+	draw_rect(Rect2(226, 96, 368, 302), Color(0.22, 0.68, 0.62, 0.55), false, 1.5)
 	var won := controller.state.phase == GameState.Phase.WON
 	var title := "MISSION COMPLETE" if won else "LOSE"
 	var title_color := Color(0.55, 1.0, 0.78) if won else Color(1.0, 0.44, 0.4)
@@ -181,10 +194,49 @@ func _draw_end_panel() -> void:
 		draw_string(HangarAssets.font(), Vector2(260, 220 + index * 17), line,
 			HORIZONTAL_ALIGNMENT_CENTER, 300, 11, Color(0.82, 0.9, 0.95, 0.92))
 		index += 1
-	var button := HangarAssets.texture(BUTTON_TEXTURE)
-	if button != null:
-		_draw_centered(button, END_BUTTON_RECT.get_center(), 0.0, Vector2.ONE,
-			Color(1, 1, 1, 0.92))
+	if won and not reward_options.is_empty():
+		draw_string(HangarAssets.font(), Vector2(252, 306), "Choisissez une amélioration :",
+			HORIZONTAL_ALIGNMENT_LEFT, 316, 10, Color(0.7, 0.96, 0.82, 0.9))
+		for choice_index in range(mini(reward_options.size(), REWARD_RECTS.size())):
+			_draw_reward_choice(choice_index, reward_options[choice_index])
+	elif won and not reward_error.is_empty():
+		draw_string(HangarAssets.font(), Vector2(252, 292), reward_error,
+			HORIZONTAL_ALIGNMENT_LEFT, 316, 10, Color(1.0, 0.62, 0.45, 0.9))
+	else:
+		var button := HangarAssets.texture(BUTTON_TEXTURE)
+		if button != null:
+			_draw_centered(button, END_BUTTON_RECT.get_center(), 0.0, Vector2.ONE,
+				Color(1, 1, 1, 0.92))
+
+
+func _draw_reward_choice(index: int, option: Dictionary) -> void:
+	var rect: Rect2 = REWARD_RECTS[index]
+	draw_rect(rect, Color(0.09, 0.16, 0.2, 0.92), true)
+	draw_rect(rect, Color(0.3, 0.92, 0.68, 0.55), false, 1.0)
+	var type_id := int(option.get("type", -1))
+	var level := int(option.get("level", 1))
+	var title := ProgressRules.module_name(type_id, level)
+	draw_string(HangarAssets.font(), rect.position + Vector2(12, 16), title,
+		HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 24, 11,
+		Color(0.9, 0.92, 1.0, 0.96))
+	draw_string(HangarAssets.font(), rect.position + Vector2(12, 30),
+		"Niveau %d" % level, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 24, 9,
+		Color(0.58, 0.82, 0.74, 0.9))
+	var module: ShipModule = null
+	if controller != null and controller.ship.source_state != null:
+		module = controller.ship.source_state.catalog.make_module(type_id, level)
+	if module != null:
+		for value in HangarAssets.module_layers(module):
+			var layer: Dictionary = value
+			var texture: Texture2D = layer.get("texture", null)
+			if texture == null:
+				continue
+			var texture_size := texture.get_size()
+			draw_set_transform(rect.position + Vector2(rect.size.x - 28, 17),
+				float(layer.get("rotation", 0.0)), Vector2(0.42, 0.42))
+			draw_texture_rect(texture, Rect2(-texture_size / 2.0, texture_size), false,
+				Color(1, 1, 1, 0.95))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 
