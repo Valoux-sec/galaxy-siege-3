@@ -34,6 +34,7 @@ func run() -> Dictionary:
 	_test_awards()
 	_test_economy()
 	_test_resources_and_containers()
+	_test_achievements()
 	_test_unlock_rules()
 	_test_save_roundtrip()
 	_test_save_validation()
@@ -315,7 +316,9 @@ func _test_resources_and_containers() -> void:
 	_check("conteneur pilote", state.containers.has(-20))
 	_check("conteneur ingénieur", state.containers.has(-30))
 	_check("res_C ignoré comme dans Resource.as", state.containers.size() == 3)
-	_check("achievement SAVE20", bool(state.achievements.get("SAVE20", false)))
+	_check("SAVE20 n'est pas validé au premier sauvetage",
+		not bool(state.achievements.get("SAVE20", false)) \
+		and state.achievement_progress("SAVE20") == 2)
 	var build_state := _state()
 	build_state.port_size = 44
 	build_state.containers = [-20]
@@ -344,6 +347,33 @@ func _port_limit() -> bool:
 	state.containers = [-20]
 	var result := state.open_container()
 	return not bool(result.get("ok", false)) and state.port_size == 45
+
+
+func _test_achievements() -> void:
+	_start("achievements")
+	var state := _state()
+	_check("trophées vides au départ", state.achievements.is_empty()
+		and state.achievement_counts.is_empty())
+	var saved := 0
+	for _index in range(9):
+		state.apply_collected_resources(["res_aust"])
+		if bool(state.achievements.get("SAVE20", false)):
+			saved += 1
+	_check("SAVE20 verrouillé à 9", saved == 0 and state.achievement_progress("SAVE20") == 9)
+	state.apply_collected_resources(["res_enginer"])
+	_check("SAVE20 validé au dixième sauvetage", bool(state.achievements.get("SAVE20", false))
+		and state.achievement_progress("SAVE20") == 10)
+	_check("compteur figé après validation", not state.give_achievement("SAVE20")
+		and state.achievement_progress("SAVE20") == 10)
+	var boss_state := _state()
+	_check("KILL3BOSS 1/3", not boss_state.give_achievement("KILL3BOSS")
+		and boss_state.achievement_progress("KILL3BOSS") == 1)
+	_check("KILL3BOSS 2/3", not boss_state.give_achievement("KILL3BOSS"))
+	_check("KILL3BOSS validé à 3", boss_state.give_achievement("KILL3BOSS")
+		and bool(boss_state.achievements.get("KILL3BOSS", false)))
+	_check("WINNER immédiat", _state().give_achievement("WINNER"))
+	_check("cible inconnue à 1", _state().achievement_target("TEST") == 1)
+	_end()
 
 
 func _test_unlock_rules() -> void:
@@ -382,6 +412,7 @@ func _test_save_roundtrip() -> void:
 	state.score = 9001
 	state.containers = [4, -20, -30]
 	state.achievements["TEST"] = true
+	state.give_achievement("KILL3BOSS", 2)
 	var bought := state.buy_module(10, 2)
 	_check("achat de sauvegarde", bool(bought.get("ok", false)))
 	state.crystals = 1234
@@ -398,6 +429,8 @@ func _test_save_roundtrip() -> void:
 	_check("maxCompleted conservé", loaded.max_completed_level == 1)
 	_check("compteurs conservés", loaded.tries == 5 and loaded.score == 9001)
 	_check("conteneurs conservés", loaded.containers == [4, -20, -30])
+	_check("compteur de trophée conservé", loaded.achievement_progress("KILL3BOSS") == 2)
+	_check("trophée booléen conservé", bool(loaded.achievements.get("TEST", false)))
 	_check("déblocages conservés", ProgressRules.is_unlocked(loaded, 10, 2))
 	_check("modules conservés", loaded.modules.size() == state.modules.size())
 	_check("aucun doublon", loaded.get_store_modules().size() == state.get_store_modules().size())
@@ -435,6 +468,22 @@ func _test_save_validation() -> void:
 	var state := _state()
 	_check("JSON invalide refusé", not state.load_from_file(TEST_SAVE))
 	_check("état non écrasé", state.is_valid() and state.modules.size() == 5)
+	var before := JSON.stringify(state.to_dict())
+	var partial := state.to_dict()
+	(partial["modules"] as Array).append({
+		"id": "m999", "type": 999, "level": 1, "location": "store",
+		"cell": [-1, -1], "rotation": 0, "crafted": {},
+	})
+	_check("module invalide refusé", not state.from_dict(partial))
+	_check("échec transactionnel sans profil partiel",
+		JSON.stringify(state.to_dict()) == before and state.is_valid()
+		and state.modules.size() == 5)
+	var bad_cell := state.to_dict()
+	var first_module: Dictionary = (bad_cell["modules"] as Array)[0]
+	first_module["cell"] = "invalide"
+	_check("coordonnées invalides refusées", not state.from_dict(bad_cell))
+	_check("profil toujours intact après coordonnées invalides",
+		state.is_valid() and state.modules.size() == 5)
 	_remove_test_save()
 	_end()
 

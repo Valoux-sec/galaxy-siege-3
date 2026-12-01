@@ -1,6 +1,6 @@
 # Bilan des ressources graphiques et sonores
 
-Version 0.9.0-step9. Sources : `Data/*.json`, `assets/`, inventaire
+Version **0.10.0-step10**. Sources : `Data/*.json`, `assets/`, inventaire
 `docs/ASSET-INVENTORY.md`, `--verify-data`, `--verify-audio` et captures.
 
 ## 1. Volumétrie réellement embarquée

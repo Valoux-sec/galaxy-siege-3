@@ -1,8 +1,9 @@
 # Rapport de comparaison du gameplay
 
-Version 0.9.0-step9. Les références sont les classes AS3 décompilées et les
-données extraites ; les résultats sont ceux de `--verify-game`,
-`--verify-enemies`, `--verify-progress` et `--audit-levels`.
+Version **0.10.0-step10**. Les références sont les classes AS3 décompilées et
+les données extraites ; les résultats sont ceux de `--verify-game`,
+`--verify-enemies`, `--verify-progress`, `--verify-screens` et
+`--audit-levels`.
 
 ## 1. Mécaniques vérifiées
 
@@ -26,9 +27,9 @@ données extraites ; les résultats sont ceux de `--verify-game`,
 | Victoire | cœur détruit et phase `WON` | audit par projectile sur 128 niveaux | Conforme (condition) / Partiel (parcours) |
 | Défaite | plus de cabine vivante | 7 contrôles | Conforme |
 
-Total : **216 contrôles jeu**, **247 contrôles ennemis**, **134 contrôles
-progression**, **1 408 contrôles d'audit de niveau**. Aucun échec dans les
-suites finales.
+Total : **216 contrôles jeu**, **247 contrôles ennemis**, **149 contrôles
+progression**, **18 contrôles écran**, **1 408 contrôles d'audit de niveau**.
+Aucun échec dans les suites finales (972 vérifications logiques au total).
 
 ## 2. Scénario de combat
 

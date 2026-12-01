@@ -1,8 +1,8 @@
 # Rapport de comparaison visuelle
 
-Version 0.9.0-step9. Cette comparaison mesure la reproduction **statique** de
-symboles et de scènes ; elle ne prouve pas le comportement d'un écran ni le
-rendu d'une animation en jeu.
+Version **0.10.0-step10**. Cette comparaison mesure la reproduction
+**statique** de symboles et de scènes ; elle ne prouve pas le comportement
+d'un écran ni le rendu d'une animation en jeu.
 
 ## 1. Ce qui a été comparé
 
@@ -13,9 +13,10 @@ enregistrées dans `docs/renders/compare/`.
 
 **Limite capitale :** les images `docs/renders/godot/*.png` sont des rendus
 SubViewport du **viewer statique**, pas des captures des routes applicatives.
-Elles prouvent la fidélité des symboles et de leur composition ; elles ne
-prouvent pas que `mainMenu`, `winroom`, `trophyRoom`, `details`,
-`recordsRoom` ou `craft` fonctionnent, puisque ces routes n'existent pas.
+Elles prouvent la fidélité des symboles et de leur composition. Depuis
+l'étape 10, `mainMenu`, `winroom` et `trophyRoom` sont en plus vérifiés par
+des captures de routes réelles et `--verify-screens` ; `details`,
+`recordsRoom` et `craft` restent absents.
 
 ## 2. Résultats des 11 scènes
 

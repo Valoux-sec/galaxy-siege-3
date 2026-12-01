@@ -1,0 +1,105 @@
+# Non-régression — étape 10
+
+Version 0.10.0-step10. Les commandes ci-dessous ont été exécutées depuis la
+racine du projet avec Git Bash et le binaire Godot 4.7.2 fourni.
+
+```bash
+GODOT="tools/godot/Godot_v4.7.2-stable_win64_console.exe"
+```
+
+## 1. Suites logiques
+
+| Suite | Contrôles | Échecs | Preuve / remarque |
+| --- | ---: | ---: | --- |
+| `--verify-data` | 12 JSON | 0 | 205 textures, 62 sons, 0 référence non résolue |
+| `--verify-ship` | 160 | 0 | modules, grille, sauvegarde, catalogue |
+| `--verify-hangar-ui` | 26 | 0 | zones, drag, conteneur, lancement |
+| `--verify-game` | 216 | 0 | combat, boss, objectif, récompenses |
+| `--verify-enemies` | 247 | 0 | vagues, tailles, espion, base |
+| `--verify-audio` | 84 | 0 | catalogue, bus, transitions |
+| `--verify-generators` | 72 | 0 | générateurs déterministes |
+| `--verify-progress` | 149 | 0 | progression, trophées, sauvegarde transactionnelle |
+| `--verify-screens` | 18 | 0 | trois routes, menu, trophées, `winroom` |
+| **Total** | **972** | **0** | plus le contrôle des 12 JSON |
+
+`--verify-progress` écrit deux `ERROR: Parse JSON failed` : ce sont les
+fixtures de corruption intentionnelle. Le code de sortie reste 0 et le rapport
+`docs/renders/progress/verify-report.json` indique `"ok": true`.
+
+Avertissements de sortie connus, non comptés comme échecs :
+
+- `--verify-game` : 161 instances ObjectDB et 5 ressources, fixtures de test ;
+- `--verify-screens` : 6 instances ObjectDB, écrans libérés avec `free()`.
+
+## 2. Niveaux
+
+```bash
+"$GODOT" --headless --path . -- --audit-levels
+```
+
+Résultat : **128/128 niveaux**, **0 échec**, **1 408 contrôles** agrégés
+(`128 × 11`). Le rapport est `docs/audit/levels.json` ; la grille lisible est
+`docs/audit/LEVELS.md`. La victoire est provoquée par un projectile réel sur
+chaque niveau, pas seulement par un appel direct à `win()`.
+
+## 3. Comparaison statique
+
+`python tools/compare_renders.py` : **11/11 scènes** sous les seuils de
+différence. Cette mesure porte sur les rendus statiques, pas sur les
+animations ni sur le rendu Android.
+
+## 4. Binaire Windows
+
+```bash
+build/windows/GalaxySiege3.exe -- --main-menu --capture-ui=C:/.../menu.png
+build/windows/GalaxySiege3.exe -- --trophies --capture-ui=C:/.../trophies.png
+build/windows/GalaxySiege3.exe -- --winroom --capture-ui=C:/.../winroom.png
+build/windows/GalaxySiege3.exe -- --hangar --capture-ui=C:/.../hangar.png
+build/windows/GalaxySiege3.exe -- --map --capture-ui=C:/.../map.png
+build/windows/GalaxySiege3.exe -- --shop --capture-ui=C:/.../shop.png
+build/windows/GalaxySiege3.exe -- --settings --capture-ui=C:/.../settings.png
+build/windows/GalaxySiege3.exe -- --game --capture-ui=C:/.../game.png
+```
+
+Chaque lancement a terminé avec le code 0 et a produit une capture non vide.
+Le séparateur `--` est nécessaire pour les arguments utilisateur d'un
+exécutable exporté ; sans lui, Godot les ignore.
+
+Résolutions vérifiées sur le menu : **1280×720**, **800×600**,
+**1920×1080**. Le stage 820×480 est agrandi uniformément et centré ; les
+bandes noires des formats non 16:9 sont attendues.
+
+Propriétés du fichier :
+
+```
+FileVersion    0.10.0.0
+ProductVersion 0.10.0.0
+```
+
+Les anciennes captures 0.9 restent dans `build/validation/` sous leurs noms
+d'origine ; les nouvelles sont suffixées `-010`.
+
+## 5. Android — contrôles statiques
+
+| Contrôle | Résultat |
+| --- | --- |
+| `aapt dump badging` | `versionName=0.10.0`, `versionCode=1000`, `minSdk=24`, `targetSdk=36` |
+| architectures | `arm64-v8a`, `armeabi-v7a` |
+| `apksigner verify` | schéma v2 valide, un signataire |
+| certificat | `CN=Galaxy Siege 3 Reconstruction`, test uniquement |
+| `bundletool validate` | code 0 |
+| `jarsigner -verify` | signature vérifiée, certificat auto-signé, pas d'horodatage |
+| textures | **804 `.ctex`** |
+| `Data/levels.json` | SHA-256 `2f6faaaac12ac033c82a07a7c8201e97b83fbbcd47b2a8c71e8fe366c6bdec52` |
+| contenu interdit | aucun `docs/`, `build/`, `apk-work/`, `android/`, `tools/` ou secret |
+
+## 6. Tests non exécutés
+
+- installation et lancement Android sur appareil/émulateur ;
+- tactile, paysage, bouton Retour, pause/reprise, mort du processus ;
+- mesures FPS/mémoire/chauffe/batterie Windows et Android ;
+- session humaine complète et 128 parties manuelles ;
+- écoute intégrale des 62 MP3 ;
+- comparaison temporelle avec une vidéo originale.
+
+Ces absences sont des limites de validation, pas des succès déduits.

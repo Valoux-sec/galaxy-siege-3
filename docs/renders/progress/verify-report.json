@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "version": "0.9.0-step9",
-  "checks": 134,
+  "version": "0.10.0-step10",
+  "checks": 149,
   "failures": [],
   "cases": [
     {
@@ -50,18 +50,23 @@
       "ok": true
     },
     {
+      "case": "achievements",
+      "checks": 9,
+      "ok": true
+    },
+    {
       "case": "unlocks",
       "checks": 9,
       "ok": true
     },
     {
       "case": "save",
-      "checks": 23,
+      "checks": 25,
       "ok": true
     },
     {
       "case": "save-validation",
-      "checks": 2,
+      "checks": 6,
       "ok": true
     }
   ]

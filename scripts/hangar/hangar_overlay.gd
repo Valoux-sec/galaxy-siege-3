@@ -680,6 +680,7 @@ func _cancel_drag() -> void:
 	_shop_down = false
 	_settings_down = false
 	_sell_down = false
+	_container_down = false
 	queue_redraw()
 
 

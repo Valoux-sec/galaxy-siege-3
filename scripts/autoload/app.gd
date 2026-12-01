@@ -8,7 +8,7 @@ const STAGE_SIZE := Vector2i(820, 480)
 const STAGE_RECT := Rect2(0, 0, 820, 480)
 const DATA_DIR := "res://Data"
 const SPRITE_DIR := "res://assets/sprites/decompiled"
-const VERSION := "0.9.0-step9"
+const VERSION := "0.10.0-step10"
 const DEFAULT_LANGUAGE := "default"
 
 var verify_mode := false
@@ -44,11 +44,15 @@ var render_progress := false
 var settings := false
 var verify_audio := false
 var progress_output := "docs/renders/progress"
+var main_menu := false
+var trophies := false
+var winroom := false
+var verify_screens := false
 
 
 func _ready() -> void:
 	_parse_args(OS.get_cmdline_user_args())
-	print("[App] Galaxy Siege 3 — étape 9 — Godot %s" % Engine.get_version_info()["string"])
+	print("[App] Galaxy Siege 3 — étape 10 — Godot %s" % Engine.get_version_info()["string"])
 	if verify_mode:
 		print("[App] mode vérification des données")
 	if render_all:
@@ -118,6 +122,14 @@ func _parse_args(args: PackedStringArray) -> void:
 			verify_progress = true
 		elif arg == "--settings":
 			settings = true
+		elif arg == "--main-menu":
+			main_menu = true
+		elif arg == "--trophies":
+			trophies = true
+		elif arg == "--winroom":
+			winroom = true
+		elif arg == "--verify-screens":
+			verify_screens = true
 		elif arg == "--verify-audio":
 			verify_audio = true
 		elif arg.begins_with("--render-progress"):

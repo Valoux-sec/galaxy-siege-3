@@ -148,7 +148,17 @@ func _on_settings_requested() -> void:
 	if _render_mode or state == null:
 		return
 	state.save_to_file(_save_path)
-	Router.goto("settings", {"state": state})
+	Router.goto("settings", {"state": state, "returnRoute": "hangar"})
+
+
+func handle_back() -> bool:
+	## Depuis l'ajout de mainMenu, le retour quitte le hangar vers le menu au
+	## lieu de fermer directement l'application.
+	if _render_mode or state == null:
+		return false
+	state.save_to_file(_save_path)
+	Router.goto("main_menu")
+	return true
 
 
 func set_preview_state(value: ShipState, selected: String = "") -> void:

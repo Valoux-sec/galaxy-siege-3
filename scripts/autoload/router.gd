@@ -9,6 +9,9 @@ signal route_changed(route: String, params: Dictionary)
 signal route_failed(route: String, reason: String)
 
 const ROUTES := {
+	"main_menu": "res://scenes/main_menu.tscn",
+	"trophies": "res://scenes/trophies.tscn",
+	"winroom": "res://scenes/winroom.tscn",
 	"viewer": "res://scenes/viewer.tscn",
 	"render": "res://scenes/render.tscn",
 	"generators": "res://scenes/generator_lab.tscn",
@@ -26,6 +29,7 @@ var history: Array[String] = []
 var _host: Node = null
 var _transition: ColorRect = null
 var _transition_token := 0
+const MAX_HISTORY := 32
 
 
 func set_host(host: Node) -> void:
@@ -54,6 +58,8 @@ func goto(route: String, params: Dictionary = {}) -> bool:
 	current_screen = screen
 	current_route = route
 	history.append(route)
+	if history.size() > MAX_HISTORY:
+		history.pop_front()
 
 	if screen.has_method("setup"):
 		screen.call("setup", params)

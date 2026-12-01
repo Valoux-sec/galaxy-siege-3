@@ -35,6 +35,7 @@ var _metadata_applied := false
 var _leaving := false
 var _ui_hover := ""
 var _boss_music_started := false
+var _completed_final := false
 
 
 func _ready() -> void:
@@ -335,6 +336,9 @@ func _on_phase_changed(phase: int) -> void:
 	if phase == GameState.Phase.WON and _profile != null:
 		# GameplayScene.win -> completeLevel : la progression est écrite avant
 		# le panneau de récompense ; les cristaux ne le sont qu'à la validation.
+		if _profile.give_achievement("KILL3BOSS"):
+			Audio.play_sfx(1)
+		_completed_final = controller.state.level_x >= ProgressRules.FINAL_LEVEL
 		_apply_game_metadata()
 		_profile.complete_level(controller.state.level_x, controller.state.level_y)
 		_save_profile()
@@ -440,14 +444,20 @@ func _leave_game() -> void:
 		Audio.stop_music()
 	controller.set_pointer(Vector2.ZERO, false)
 	controller.set_input({})
-	var state: ShipState = controller.ship.source_state if controller != null else null
+	var state: ShipState = null
+	if controller != null and controller.ship != null:
+		state = controller.ship.source_state
 	var route := _return_route
+	if _completed_final:
+		route = "winroom"
 	call_deferred("_deferred_return", state, route)
 
 
 func _deferred_return(state: ShipState, route: String = "hangar") -> void:
 	if Router != null and Router.has_method("goto"):
-		if route == "map":
+		if route == "winroom":
+			Router.goto("winroom", {"state": state})
+		elif route == "map":
 			Router.goto("map", {"state": state})
 		else:
 			Router.goto("hangar", {"state": state})

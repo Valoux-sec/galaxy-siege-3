@@ -18,6 +18,7 @@ const PROGRESS_TESTS := preload("res://scripts/progression/progress_tests.gd")
 const PROGRESS_RENDERER := preload("res://scripts/progression/progress_renderer.gd")
 const AUDIO_TESTS := preload("res://scripts/audio/audio_tests.gd")
 const LEVEL_AUDIT := preload("res://scripts/audit/level_audit.gd")
+const MENU_TESTS := preload("res://scripts/menu/menu_tests.gd")
 const BACK_DEBOUNCE_MSEC := 250
 
 var _last_back_msec := -100000
@@ -59,6 +60,10 @@ func _ready() -> void:
 
 	if App.verify_audio:
 		_verify_audio_and_quit()
+		return
+
+	if App.verify_screens:
+		_verify_screens_and_quit()
 		return
 
 	if App.audit_levels:
@@ -116,6 +121,24 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
+	if App.trophies:
+		if not Router.goto("trophies"):
+			push_error("[Main] impossible d'ouvrir les trophées")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
+	if App.winroom:
+		if not Router.goto("winroom"):
+			push_error("[Main] impossible d'ouvrir winroom")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
+	if App.main_menu:
+		if not Router.goto("main_menu"):
+			push_error("[Main] impossible d'ouvrir le menu principal")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
 	if App.game:
 		if not Router.goto("game", {"demo": App.game_demo, "level": App.game_level}):
 			push_error("[Main] impossible d'ouvrir la partie")
@@ -143,10 +166,10 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
-	# Exécution normale : le joueur arrive dans le hangar, avec sa sauvegarde
-	# ou une progression neuve si aucun fichier valide n'existe.
-	if not Router.goto("hangar"):
-		push_error("[Main] impossible d'ouvrir le hangar")
+	# Exécution normale : MainMenu.as est le premier écran ; Continuer ouvre le
+	# hangar avec la sauvegarde, ou une progression neuve si elle est absente.
+	if not Router.goto("main_menu"):
+		push_error("[Main] impossible d'ouvrir le menu principal")
 
 	if not App.capture_ui.is_empty():
 		_capture_ui.call_deferred()
@@ -278,6 +301,18 @@ func _verify_progress_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("PROGRESS_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
+
+
+func _verify_screens_and_quit() -> void:
+	var report := MENU_TESTS.new().run()
+	var output := App.absolute_path("docs/renders/screens/verify-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	print("SCREEN_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 

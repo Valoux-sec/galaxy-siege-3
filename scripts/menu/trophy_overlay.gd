@@ -1,0 +1,281 @@
+class_name TrophyOverlay
+extends Control
+## Couche interactive de `trophyRoom`.
+##
+## Les cinq trophées et leurs textes viennent de TrophyRoom.as et de
+## Data/scenes.json. La scène originale est rendue par SceneView ; ce contrôle
+## remplace seulement la rangée et la DescriptionPane, car leur état dépend de
+## la sauvegarde (obtenu ou non, compteur courant).
+
+signal close_requested
+
+const CLOSE_RECT := Rect2(747, 4, 64, 52)
+const LEFT_RECT := Rect2(16, 408, 60, 58)
+const RIGHT_RECT := Rect2(737, 408, 60, 58)
+const CARD_SIZE := 128.0
+const CARD_Y := 189.0
+const CARD_STEP := 200.0
+const SCROLL_MIN := 0.0
+const SCROLL_MAX := 218.0
+const TROPHIES := [
+	{"name": "KILL3BOSS", "animation": 189, "x": 117.0},
+	{"name": "SAVE20", "animation": 191, "x": 317.0},
+	{"name": "BUILD45", "animation": 192, "x": 517.0},
+	{"name": "UPGRADE20", "animation": 193, "x": 717.0},
+	{"name": "WINNER", "animation": 190, "x": 917.0},
+]
+const LOCKED_TEXTURE := 21
+const CORNER_TEXTURE := 12
+
+var state: ShipState = null
+var selected_name := ""
+var scroll_x := 0.0
+var mouse_position := Vector2.ZERO
+var _hover_key := ""
+var _pressed_key := ""
+var _touch_active := false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL
+	custom_minimum_size = Vector2(App.STAGE_SIZE)
+	size = Vector2(App.STAGE_SIZE)
+
+
+func set_state(value: ShipState) -> void:
+	state = value
+	selected_name = ""
+	if value != null:
+		for entry in TROPHIES:
+			if bool(value.achievements.get(str(entry["name"]), false)):
+				selected_name = str(entry["name"])
+				break
+	queue_redraw()
+
+
+func set_scroll(value: float) -> void:
+	scroll_x = clampf(value, SCROLL_MIN, SCROLL_MAX)
+	queue_redraw()
+
+
+func trophy_names() -> Array:
+	var result: Array = []
+	for entry in TROPHIES:
+		result.append(str(entry["name"]))
+	return result
+
+
+func card_center(entry: Dictionary) -> Vector2:
+	return Vector2(float(entry["x"]) - scroll_x, CARD_Y)
+
+
+func _draw() -> void:
+	_draw_title()
+	_draw_trophies()
+	_draw_description()
+	_draw_close()
+	_draw_arrows()
+
+
+func _draw_title() -> void:
+	draw_string(HangarAssets.font(), Vector2(0, 84),
+		DataStore.get_text("TROPHYROOM", "default"), HORIZONTAL_ALIGNMENT_CENTER,
+		820, 26, Color(0.9, 0.94, 1.0, 0.98))
+
+
+func _draw_trophies() -> void:
+	if state == null:
+		return
+	for entry in TROPHIES:
+		var center := card_center(entry)
+		if center.x < -100.0 or center.x > 920.0:
+			continue
+		var name := str(entry["name"])
+		var achieved := bool(state.achievements.get(name, false))
+		var hovered := _hover_key == "card:" + name
+		var texture := HangarAssets.texture(int(entry["animation"]), 0) if achieved \
+			else HangarAssets.texture(LOCKED_TEXTURE, 0)
+		if texture != null:
+			var natural := texture.get_size()
+			draw_set_transform(center, 0.0, Vector2.ONE)
+			draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false,
+				Color(1, 1, 1, 1.0 if achieved else 0.72))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var frame_color := Color(0.32, 0.92, 0.7, 0.9 if hovered else 0.55) if achieved \
+			else Color(0.55, 0.64, 0.7, 0.55)
+		draw_rect(Rect2(center - Vector2(64, 64), Vector2(128, 128)),
+			frame_color, false, 1.5 if hovered else 1.0)
+		if selected_name == name:
+			_draw_selection(center)
+		draw_string(HangarAssets.font(), Vector2(center.x - 90, center.y + 83),
+			DataStore.get_text("A_" + name, "default"),
+			HORIZONTAL_ALIGNMENT_CENTER, 180, 11,
+			Color(0.94, 0.96, 1.0, 0.96) if achieved else Color(0.6, 0.68, 0.74, 0.85))
+		if not achieved:
+			draw_string(HangarAssets.font(), Vector2(center.x - 90, center.y + 99),
+				"%d / %d" % [state.achievement_progress(name), state.achievement_target(name)],
+				HORIZONTAL_ALIGNMENT_CENTER, 180, 9, Color(1.0, 0.72, 0.5, 0.9))
+
+
+func _draw_selection(center: Vector2) -> void:
+	var texture := HangarAssets.texture(CORNER_TEXTURE, 0)
+	if texture == null:
+		draw_rect(Rect2(center - Vector2(70, 70), Vector2(140, 140)),
+			Color(0.5, 1, 0.8, 0.7), false, 2.0)
+		return
+	var size := texture.get_size()
+	for offset in [Vector2(-70, -70), Vector2(70, -70), Vector2(-70, 70), Vector2(70, 70)]:
+		draw_set_transform(center + offset, 0.0, Vector2.ONE)
+		draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
+			Color(0.55, 1, 0.8, 0.9))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_description() -> void:
+	if state == null or selected_name.is_empty():
+		draw_string(HangarAssets.font(), Vector2(180, 402),
+			"Cliquez sur un trophée", HORIZONTAL_ALIGNMENT_CENTER, 460, 11,
+			Color(0.65, 0.76, 0.84, 0.75))
+		return
+	var achieved := bool(state.achievements.get(selected_name, false))
+	var title := DataStore.get_text("A_" + selected_name, "default")
+	var detail := DataStore.get_text(("AG_" if achieved else "AN_") + selected_name, "default")
+	detail = detail.replace("%", str(state.achievement_target(selected_name)))
+	if not achieved and state.achievement_target(selected_name) > 1:
+		detail += "\n%s %d / %d" % [
+			DataStore.get_text("CURRENTCOUNT:", "default"),
+			state.achievement_progress(selected_name),
+			state.achievement_target(selected_name)]
+	draw_string(HangarAssets.font(), Vector2(180, 349), title,
+		HORIZONTAL_ALIGNMENT_CENTER, 460, 17,
+		Color(0.55, 1.0, 0.78, 0.98) if achieved else Color(0.82, 0.86, 0.94, 0.96))
+	draw_multiline_string(HangarAssets.font(), Vector2(190, 383), detail,
+		HORIZONTAL_ALIGNMENT_CENTER, 440, 11, 3,
+		Color(0.76, 0.86, 0.92, 0.92))
+
+
+func _draw_close() -> void:
+	if _hover_key == "close":
+		draw_circle(CLOSE_RECT.get_center(), 30, Color(0.4, 0.92, 0.72, 0.28))
+
+
+func _draw_arrows() -> void:
+	if _hover_key == "left":
+		draw_circle(LEFT_RECT.get_center(), 28, Color(0.4, 0.92, 0.72, 0.24))
+	if _hover_key == "right":
+		draw_circle(RIGHT_RECT.get_center(), 28, Color(0.4, 0.92, 0.72, 0.24))
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		if _touch_active:
+			return
+		var motion := event as InputEventMouseMotion
+		mouse_position = motion.position
+		_update_hover(motion.position)
+		accept_event()
+	elif event is InputEventMouseButton:
+		if _touch_active:
+			return
+		var mouse := event as InputEventMouseButton
+		if mouse.button_index == MOUSE_BUTTON_WHEEL_LEFT:
+			_scroll(-80.0)
+			accept_event()
+			return
+		if mouse.button_index == MOUSE_BUTTON_WHEEL_RIGHT:
+			_scroll(80.0)
+			accept_event()
+			return
+		if mouse.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if mouse.pressed:
+			_begin_press(mouse.position)
+		else:
+			_end_press(mouse.position)
+		accept_event()
+	elif event is InputEventScreenTouch:
+		_touch_active = true
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			_begin_press(touch.position)
+		else:
+			_end_press(touch.position)
+		accept_event()
+	elif event is InputEventScreenDrag:
+		_touch_active = true
+		var drag := event as InputEventScreenDrag
+		mouse_position = drag.position
+		_update_hover(drag.position)
+		accept_event()
+	elif event is InputEventKey:
+		var key := event as InputEventKey
+		if not key.pressed or key.echo:
+			return
+		if key.keycode == KEY_ESCAPE:
+			close_requested.emit()
+			accept_event()
+		elif key.keycode == KEY_LEFT:
+			_scroll(-80.0)
+			accept_event()
+		elif key.keycode == KEY_RIGHT:
+			_scroll(80.0)
+			accept_event()
+
+
+func _update_hover(position: Vector2) -> void:
+	var key := _key_at(position)
+	if key != _hover_key:
+		_hover_key = key
+		if not key.is_empty():
+			Audio.play_sfx(3)
+	queue_redraw()
+
+
+func _key_at(position: Vector2) -> String:
+	if CLOSE_RECT.has_point(position):
+		return "close"
+	if LEFT_RECT.has_point(position):
+		return "left"
+	if RIGHT_RECT.has_point(position):
+		return "right"
+	if state != null:
+		for entry in TROPHIES:
+			var center := card_center(entry)
+			if Rect2(center - Vector2(64, 64), Vector2(128, 128)).has_point(position):
+				return "card:" + str(entry["name"])
+	return ""
+
+
+func _begin_press(position: Vector2) -> void:
+	grab_focus()
+	mouse_position = position
+	_pressed_key = _key_at(position)
+	_hover_key = _pressed_key
+	if not _pressed_key.is_empty():
+		Audio.play_sfx(2)
+
+
+func _end_press(position: Vector2) -> void:
+	var pressed := _pressed_key
+	_pressed_key = ""
+	if pressed.is_empty() or _key_at(position) != pressed:
+		return
+	match pressed:
+		"close":
+			close_requested.emit()
+		"left":
+			_scroll(-80.0)
+		"right":
+			_scroll(80.0)
+		_:
+			if pressed.begins_with("card:"):
+				selected_name = pressed.substr("card:".length())
+				Audio.play_sfx(1)
+	queue_redraw()
+
+
+func _scroll(delta: float) -> void:
+	set_scroll(scroll_x + delta)
+	if not _hover_key.is_empty() and _hover_key.begins_with("card:"):
+		_hover_key = ""

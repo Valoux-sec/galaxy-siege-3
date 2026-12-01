@@ -1,43 +1,50 @@
-# Étape 9 — index des livrables d'audit
+# Index des livrables d'audit
 
-Version auditée : **0.9.0-step9** — Godot 4.7.2.stable — 1er décembre 2026.
+Version consolidée : **0.10.0-step10** — Godot 4.7.2.stable — 1er décembre
+2026.
 
-Cette étape est une étape de validation et de finalisation. Aucun niveau,
-ennemi, module ou mécanique n'a été ajouté. Les seuls changements de code sont
-des corrections de défauts constatés pendant les tests et le nettoyage de
-l'outil d'audit.
+Cette index couvre la revisite finale. Les rapports `FUNCTIONS.md`,
+`GAMEPLAY.md`, `VISUAL.md`, `RESOURCES.md`, `WINDOWS.md` et `ANDROID.md` ont
+été mis à jour lorsque leurs chiffres ou leurs conclusions changeaient ; les
+documents `STEP9.md` et les captures historiques restent archivés.
 
-## Livrables
+## Livrables de l'étape 10
 
-| # | Livrable demandé | Fichier |
+| # | Livrable | Fichier |
 | ---: | --- | --- |
-| 1 | Rapport d'audit fonctionnel | [`FUNCTIONS.md`](FUNCTIONS.md) |
-| 2 | Grille de validation des 128 niveaux | [`LEVELS.md`](LEVELS.md), [`levels.csv`](levels.csv), [`levels.json`](levels.json) |
-| 3 | Rapport de comparaison visuelle | [`VISUAL.md`](VISUAL.md) |
-| 4 | Rapport de comparaison du gameplay | [`GAMEPLAY.md`](GAMEPLAY.md) |
-| 5 | Bilan des ressources graphiques et sonores | [`RESOURCES.md`](RESOURCES.md) |
-| 6 | Rapport de tests Windows | [`WINDOWS.md`](WINDOWS.md) |
-| 7 | Rapport de tests Android | [`ANDROID.md`](ANDROID.md) |
-| 8 | Anomalies corrigées | [`ANOMALIES.md`](ANOMALIES.md) |
-| 9 | Limitations restantes | [`LIMITATIONS.md`](LIMITATIONS.md) |
-| 10 | Versions finales compilées | [`RELEASE.md`](RELEASE.md) |
-| 11 | Documentation technique | [`../TECHNICAL.md`](../TECHNICAL.md) |
-| 12 | Bilan général | [`BALANCE.md`](BALANCE.md) |
+| 1 | Rapport de revisite générale | [`../STEP10.md`](../STEP10.md) |
+| 2 | Éléments oubliés découverts | [`STEP10-REGISTRY.md`](STEP10-REGISTRY.md) § 1–2 |
+| 3 | Registre des améliorations | [`STEP10-REGISTRY.md`](STEP10-REGISTRY.md) |
+| 4 | Corrections effectuées | [`STEP10-REGISTRY.md`](STEP10-REGISTRY.md) § 1 |
+| 5 | Différences restantes | [`../STEP10.md`](../STEP10.md) § 5, [`LIMITATIONS.md`](LIMITATIONS.md) |
+| 6 | Tests de non-régression | [`STEP10-REGRESSION.md`](STEP10-REGRESSION.md) |
+| 7 | Versions consolidées | [`RELEASE.md`](RELEASE.md) |
+| 8 | Documentation technique | [`../TECHNICAL.md`](../TECHNICAL.md) |
+| 9 | Commit Git final | hash indiqué dans le compte rendu de livraison |
 
-Le rapport de synthèse, qui renvoie à ces annexes, est
-[`../STEP9.md`](../STEP9.md).
+## Rapports de référence
 
-## Règle de lecture
+| Fichier | Contenu |
+| --- | --- |
+| [`FUNCTIONS.md`](FUNCTIONS.md) | matrice fonctionnelle et écrans |
+| [`LEVELS.md`](LEVELS.md), [`levels.csv`](levels.csv), [`levels.json`](levels.json) | 128 niveaux |
+| [`GAMEPLAY.md`](GAMEPLAY.md) | comparaison des mécaniques |
+| [`VISUAL.md`](VISUAL.md) | comparaison statique |
+| [`RESOURCES.md`](RESOURCES.md) | PNG, MP3, textes, avertissements |
+| [`WINDOWS.md`](WINDOWS.md) | exécution Windows 0.10.0 |
+| [`ANDROID.md`](ANDROID.md) | paquets Android et absence de test d'exécution |
+| [`ANOMALIES.md`](ANOMALIES.md) | anomalies corrigées et restantes |
+| [`LIMITATIONS.md`](LIMITATIONS.md) | limites explicites |
+| [`BALANCE.md`](BALANCE.md) | bilan final |
 
-Les états utilisés dans les tableaux sont :
+## Légende
 
-- **Conforme** : le comportement a été exercé par un test reproductible et
-  les références disponibles concordent ;
-- **Partiel** : le comportement principal existe et est testé, mais une
-  dimension de fidélité, d'interaction ou de plateforme reste non vérifiée ;
-- **Non conforme / absent** : la fonctionnalité originale n'est pas reproduite ;
-- **Non vérifiable** : aucun appareil, média original ou instrumentation ne
-  permet de conclure.
+- **Conforme** : comportement exercé par un test reproductible et références
+  concordantes.
+- **Partiel** : fonction principale présente, dimension de fidélité ou de
+  plateforme non vérifiée.
+- **Absent** : fonctionnalité originale non reproduite.
+- **Non vérifiable** : aucun appareil, média ou instrumentation disponible.
 
-Une capture ou une ressemblance visuelle ne suffit jamais, à elle seule, à
-classer une fonctionnalité comme conforme.
+Une capture ne suffit jamais à elle seule à déclarer un comportement
+conforme.

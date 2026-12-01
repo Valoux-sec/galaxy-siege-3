@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "version": "0.10.0-step10",
+  "checks": 18,
+  "failures": [],
+  "cases": [
+    {
+      "case": "routes",
+      "checks": 7,
+      "ok": true
+    },
+    {
+      "case": "main-menu",
+      "checks": 4,
+      "ok": true
+    },
+    {
+      "case": "trophies",
+      "checks": 5,
+      "ok": true
+    },
+    {
+      "case": "winroom",
+      "checks": 2,
+      "ok": true
+    }
+  ]
+}

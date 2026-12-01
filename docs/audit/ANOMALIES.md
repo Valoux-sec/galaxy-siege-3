@@ -1,91 +1,75 @@
 # Anomalies, corrections et reports
 
-Version 0.9.0-step9. Priorités : **P0** bloquant, **P1** important,
+Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 **P2** moyen, **P3** mineur ou limite de validation.
 
-## 1. Anomalies corrigées
+## 1. Corrections historiques conservées
 
-### ANO-01 — Erreur d'exécution à l'impact sur un bouclier
+### ANO-01 — Impact sur un bouclier
 
-- **Priorité initiale** : P1 (chemin de combat normal).
-- **Symptôme** : un projectile qui touchait un module de bouclier sans le
-  détruire produisait :
-  `Invalid call. Nonexistent function 'stat' in base 'RefCounted (GameShipModule)'`.
-  L'effet de bouclier n'était pas créé.
-- **Cause** : `GameController.damage_ship_module()` utilisait
-  `module.stat("range", 32)` sur un `GameShipModule` runtime. `stat()` existe
-  sur `ShipModule` (source de données), pas sur l'instance runtime ; la portée
-  y est exposée par `weapon_range`.
-- **Correction** : utilisation de `float(module.weapon_range)`.
-- **Non-régression ajoutée** :
-  - « impact bouclier via contrôleur » ;
-  - « effet de bouclier créé ».
-- **Validation** : `--verify-game` passe de 214 à **216 contrôles**, 0 échec ;
-  les erreurs de script ont disparu des logs. Aucun gameplay n'a été modifié.
+- **Priorité initiale** : P1.
+- **Symptôme** : `Nonexistent function 'stat' in base 'RefCounted
+  (GameShipModule)'` lors d'un impact de projectile sur un bouclier.
+- **Cause** : `GameController.damage_ship_module()` appelait `module.stat()`,
+  méthode de `ShipModule` absente du module runtime.
+- **Correction** : `float(module.weapon_range)`.
+- **Validation actuelle** : `--verify-game` 216/216 ; l'erreur n'apparaît plus.
 
-### ANO-02 — Le fichier principal restait corrompu après restauration `.bak`
+### ANO-02 — Principal corrompu après restauration `.bak`
 
-- **Priorité initiale** : P1 (sauvegarde).
-- **Symptôme** : après un JSON principal tronqué et un `.bak` valide, le jeu
-  rechargeait bien les données du secours, mais le fichier principal restait
-  le texte corrompu. La récupération se répétait à chaque lancement.
-- **Cause** : `ShipState.load_from_file()` restaurait l'état en mémoire sans
-  réécrire le fichier principal ; `save_to_file()` n'était appelé que plus
-  tard et pouvait remplacer le `.bak` par le fichier corrompu.
-- **Correction** : `_rewrite_recovered_save()` écrit le JSON valide dans
-  `.tmp`, retire le principal corrompu puis renomme le temporaire, **sans
-  supprimer le `.bak`**. Une coupure entre les étapes laisse le `.bak` intact.
-- **Non-régression ajoutée** : « principal réparé après .bak » et « secours
-  conservé après réparation ».
-- **Validation** : `--verify-progress` passe de 132 à **134 contrôles**, 0
-  échec ; test Windows réel : code 0, principal réécrit en JSON valide,
-  `.bak` conservé. Le profil de test a été restauré ensuite.
+- **Priorité initiale** : P1.
+- **Symptôme** : le profil était rechargé depuis `.bak`, mais le fichier
+  principal restait corrompu et la récupération se répétait.
+- **Correction** : `_rewrite_recovered_save()` réécrit le principal via `.tmp`
+  sans supprimer le `.bak`.
+- **Validation actuelle** : `--verify-progress` 149/149, corruption réelle et
+  secours conservé.
 
-### ANO-03 — Cycles de références dans l'outil des 128 niveaux
+### ANO-03 — Cycles de références dans l'audit des niveaux
 
-- **Priorité initiale** : P3 (outil d'audit, pas de gameplay).
-- **Symptôme** : `1289 ObjectDB instances were leaked at exit` après l'audit.
-- **Cause** : 128 contrôleurs conservaient leurs modules et le cycle
-  `GameShipModule.gun` ↔ `GameGun.module` ; le signal d'état gardait aussi une
-  référence.
-- **Correction** : `GameController.cleanup()` coupe le signal et les cycles ;
-  `GameScreen._exit_tree()` et l'audit l'appellent. `GameShipModule.release()`
-  détache la source, la tourelle et les objets chargés.
-- **Validation** : audit final sans avertissement ObjectDB. Les lancements de
-  jeu peuvent encore signaler 2 instances à la sortie (non bloquant, voir
-  `WINDOWS.md`) ; les 161 instances de `--verify-game` viennent des
-  contrôleurs de la suite de test, pas du chemin de production.
+- **Priorité initiale** : P3 (outil).
+- **Symptôme** : 1 289 instances ObjectDB à la sortie de l'audit.
+- **Correction** : `GameController.cleanup()` et `GameShipModule.release()`
+  coupent les cycles ; l'audit les appelle.
+- **Validation actuelle** : audit 128/128 sans fuite.
 
-### Constat non corrigé : niveaux 64 et 68 sans ennemi de vague
+## 2. Corrections de l'étape 10
 
-Ce n'est **pas une anomalie** : `Galaxy.generate` autorise les trois tailles
-d'aliens à être désactivées. Ces deux niveaux gardent deux espions, une base
-et 28 parties de boss. Les marquer en échec aurait inventé une règle absente
-de l'AS3. Ils sont signalés `OK*` dans la grille.
+| ID | Priorité | Anomalie | Correction | Preuve |
+| --- | :---: | --- | --- | --- |
+| STEP10-01 | P1 | `SAVE20` validé au premier sauvetage | compteur et seuil 10 | 149 contrôles de progression, 0/10 à 9, 10/10 au dixième |
+| STEP10-02 | P1 | Profil partiellement chargé si un module invalide suit des modules valides | `from_dict` construit et valide un candidat avant adoption | module inconnu et cellule invalide refusés, état conservé |
+| STEP10-03 | P2 | `KILL3BOSS` et `WINNER` non raccordés | victoire de niveau et ouverture de `winroom` | seuils 3/3 et `WINNER` testés |
+| STEP10-04 | P2 | `mainMenu`, `trophyRoom`, `winroom` absents | trois scènes et trois routes | 18 contrôles d'écran, captures |
+| STEP10-05 | P3 | Retour hangar fermait l'application | `handle_back` vers `main_menu` | route exécutée |
+| STEP10-06 | P3 | Réglages toujours retour hangar | `returnRoute` | routes menu/hangar |
+| STEP10-07 | P3 | `_container_down` restait vrai après annulation | remise à faux | 26 contrôles hangar |
+| STEP10-08 | P3 | Historique de routes non borné | `MAX_HISTORY=32` | 18 contrôles écrans |
+| STEP10-09 | P3 | Masquage ambigu du nœud `container` | `set_hidden_paths` | capture trophées avec description |
 
-## 2. Anomalies et différences restantes
+## 3. Anomalies et différences restantes
 
 | ID | Problème / différence | Priorité | État | Justification ou prochaine action |
-| --- | --- | --- | --- | --- |
-| ANO-R01 | `mainMenu`, `winroom`, `trophyRoom`, `details`, `recordsRoom`, `craft` absents | P2 | ouvert | aucun ajout de fonctionnalité à cette étape ; symboles statiques seulement |
-| ANO-R02 | Modules premium non achetables, paquets de cristaux absents | P2 | ouvert | IAP Google/Apple non reproductible localement |
-| ANO-R03 | Niveaux de modules 11–20 non proposés | P2 | ouvert | plafond 10 documenté ; pas de niveaux inventés |
-| ANO-R04 | Trophées enregistrés mais écran/raccordements incomplets | P2 | ouvert | écran absent, `KILL3BOSS`/`WINNER` non raccordés |
+| --- | --- | :---: | --- | --- |
+| ANO-R01 | `details`, `recordsRoom`, `craft` absents | P2 | ouvert | systèmes non reconstruits ; ne pas ajouter un décor seul |
+| ANO-R02 | Modules premium et paquets de cristaux absents | P2 | ouvert | IAP Google/Apple non reproductible localement |
+| ANO-R03 | Niveaux de modules 11–20 non proposés | P2 | ouvert | catalogue plafonné à 10 ; données de récompense à étendre |
+| ANO-R04 | Animations de trophées/notifications absentes | P3 | partiel | écran et compteurs fonctionnels ; auto-scroll, étoiles et son non rejoués |
 | ANO-R05 | Langue EN/RU non sélectionnable | P3 | ouvert | textes présents, sélecteur absent |
 | ANO-R06 | Terrain, RNG, trajectoires de boss et glow approximés | P2 | ouvert | preuves AS3 insuffisantes pour une identité exacte |
 | ANO-R07 | Aucun test Android physique/émulateur | P1 (validation) | bloqué | pas d'appareil, pas d'émulateur, hyperviseur absent |
-| ANO-R08 | 9 sons non exercés (3 inatteignables, 2 incertains, 4 inutilisés) | P3 | documenté | conservation des ressources, fonctionnalités absentes |
-| ANO-R09 | Avertissements ObjectDB de la suite `--verify-game` | P3 | documenté | contrôleurs de test ; audit de production nettoyé |
-| ANO-R10 | Session humaine complète non jouée | P2 (validation) | non fait | aucune automatisation d'entrées ne remplace un parcours |
+| ANO-R08 | 9 sons non exercés (3 inatteignables, 2 incertains, 4 inutilisés) | P3 | documenté | conservation des ressources |
+| ANO-R09 | Avertissements ObjectDB des suites de test | P3 | documenté | 161 `--verify-game`, 6 `--verify-screens` ; audit propre |
+| ANO-R10 | Session humaine complète non jouée | P2 (validation) | non fait | aucune automatisation ne remplace un parcours |
 | ANO-R11 | Pas de vidéo originale de gameplay | P2 (validation) | bloqué | comparaison temporelle impossible |
 | ANO-R12 | FPS/mémoire/chauffe non instrumentés | P3 | non fait | nécessite profiler/appareil |
-| ANO-R13 | Exe Windows non signé, APK/AAB avec clé de test | P3 | documenté | pas de certificat de production fourni |
-| ANO-R14 | Écran `winroom`/reset final absent ; niveau 127 revient à la carte | P2 | ouvert | comportement volontairement documenté |
+| ANO-R13 | Exe non signé, APK/AAB avec clé de test | P3 | documenté | pas de certificat de production fourni |
+| ANO-R14 | `GameplayScene.reset()` final absent de `winroom` | P2 | ouvert | l'AS3 efface la progression de partie ; décision destructive à expliciter |
+| ANO-R15 | Scripts de test compilés dans les exports | P3 | documenté | `main.gd` les précharge ; build release séparé recommandé |
 
-## 3. Priorisation finale
+## 4. Priorisation finale
 
 Aucune anomalie **P0** de code n'est connue sur Windows. Les P1 restantes
-concernent la validation Android (ANO-R07) et des écrans/différences
-originales (ANO-R01, ANO-R02) qui ne peuvent pas être déclarées conformes.
-Le projet n'est donc pas « entièrement terminé » au sens de la conformité
-Android et de la parité complète avec l'APK.
+concernent la validation Android (ANO-R07) et des systèmes/écrans non
+reproduits (ANO-R01, ANO-R02). Le projet est consolidé au sens d'une version
+Windows stable et documentée, pas au sens d'une parité totale avec l'APK.

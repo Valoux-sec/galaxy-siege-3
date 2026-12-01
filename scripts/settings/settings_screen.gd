@@ -15,6 +15,7 @@ var _base_view: Control = null
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
+var _return_route := "hangar"
 
 
 func _ready() -> void:
@@ -64,6 +65,7 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	_return_route = str(params.get("returnRoute", "hangar"))
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	if params.has("state") and params["state"] is ShipState:
@@ -94,7 +96,7 @@ func _on_back_requested() -> void:
 		return
 	if state != null:
 		state.save_to_file(_save_path)
-	Router.goto("hangar", {"state": state})
+	Router.goto(_return_route, {"state": state})
 
 
 func handle_back() -> bool:
@@ -118,7 +120,7 @@ func _on_reset_requested() -> void:
 	if not fresh.save_to_file(_save_path):
 		push_warning("[Settings] réinitialisation non sauvegardée : %s" % fresh.error)
 	state = fresh
-	Router.goto("hangar", {"state": fresh})
+	Router.goto(_return_route, {"state": fresh})
 
 
 func set_preview_state(value: ShipState) -> void:

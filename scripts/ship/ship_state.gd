@@ -7,6 +7,13 @@ extends RefCounted
 ## l'affichage, mais n'est PAS une condition de validation dans le code AS3.
 
 const SCHEMA := "gs3.ship/1"
+const ACHIEVEMENT_TARGETS := {
+	"KILL3BOSS": 3,
+	"SAVE20": 10,
+	"BUILD45": 1,
+	"UPGRADE20": 1,
+	"WINNER": 1,
+}
 const PORT_POSITION := {"x": 478, "y": 160}
 const PORT_ORDER := [
 	[44, 42, 40, 38, 37, 39, 41, 43, 45],
@@ -37,6 +44,7 @@ var completed_levels: Dictionary = {}
 var unlocked_modules: Array = []
 var containers: Array = []
 var achievements: Dictionary = {}
+var achievement_counts: Dictionary = {}
 var tries := 0
 var score := 0
 var award_rng: AS3Random = AS3Random.new(0)
@@ -348,6 +356,7 @@ func to_dict() -> Dictionary:
 		"unlockedModules": unlocked_modules.duplicate(true),
 		"containers": containers.duplicate(),
 		"achievements": achievements.duplicate(true),
+		"achievementCounts": achievement_counts.duplicate(true),
 		"tries": tries,
 		"score": score,
 		"nextId": next_id,
@@ -363,11 +372,28 @@ func from_dict(data: Dictionary) -> bool:
 	if str(data.get("schema", SCHEMA)) != SCHEMA:
 		error = "schéma de sauvegarde inconnu"
 		return false
+	# La lecture est transactionnelle : une sauvegarde corrompue ne doit pas
+	# laisser un profil partiellement chargé (modules déjà ajoutés, progression
+	# déjà remplacée). Le candidat n'est adopté qu'après validation complète.
+	var candidate := ShipState.new(catalog)
+	if not candidate._from_dict_in_place(data):
+		error = candidate.error
+		return false
+	_adopt(candidate)
+	error = ""
+	return true
+
+
+func _from_dict_in_place(data: Dictionary) -> bool:
 	clear()
 	port_size = clampi(int(data.get("portSize", 13)), 1, 45)
-	crystals = int(data.get("crystals", 0))
+	crystals = maxi(0, int(data.get("crystals", 0)))
 	_load_progress(data)
-	var entries: Array = data.get("modules", [])
+	var raw_entries: Variant = data.get("modules", [])
+	if typeof(raw_entries) != TYPE_ARRAY:
+		error = "liste de modules invalide"
+		return false
+	var entries: Array = raw_entries
 	for value in entries:
 		if typeof(value) != TYPE_DICTIONARY:
 			error = "entrée de module invalide"
@@ -375,16 +401,31 @@ func from_dict(data: Dictionary) -> bool:
 		var entry: Dictionary = value
 		var type_id := int(entry.get("type", -1))
 		var level := int(entry.get("level", 1))
-		var crafted: Dictionary = entry.get("crafted", {})
-		var module := catalog.make_module(type_id, level, str(entry.get("location", "store")),
+		var raw_crafted: Variant = entry.get("crafted", {})
+		if typeof(raw_crafted) != TYPE_DICTIONARY:
+			error = "statistiques de module invalides"
+			return false
+		var crafted: Dictionary = raw_crafted
+		var location := str(entry.get("location", "store"))
+		if location != "ship" and location != "store":
+			error = "emplacement de module inconnu : %s" % location
+			return false
+		var raw_cell: Variant = entry.get("cell", [-1, -1])
+		if typeof(raw_cell) != TYPE_ARRAY or (raw_cell as Array).size() < 2:
+			error = "coordonnées de module invalides"
+			return false
+		var cell_array: Array = raw_cell
+		var module := catalog.make_module(type_id, level, location,
 			Vector2i(-1, -1), int(entry.get("rotation", 0)), crafted)
 		if module == null:
 			error = "module impossible à reconstruire : type %d niveau %d" % [type_id, level]
 			return false
 		module.id = str(entry.get("id", "m%d" % next_id))
-		var cell_array: Array = entry.get("cell", [-1, -1])
+		if module.id.is_empty() or modules.has(module.id):
+			error = "identifiant de module dupliqué : %s" % module.id
+			return false
 		module.cell = Vector2i(int(cell_array[0]), int(cell_array[1]))
-		module.location = str(entry.get("location", "store"))
+		module.location = location
 		module.rotation = int(entry.get("rotation", 0))
 		if module.location == "ship":
 			var placed := grid.place(module.id, module.cell, module.footprint,
@@ -400,6 +441,30 @@ func from_dict(data: Dictionary) -> bool:
 		error = str(valid.get("reason", "vaisseau invalide"))
 		return false
 	return true
+
+
+func _adopt(candidate: ShipState) -> void:
+	catalog = candidate.catalog
+	grid = candidate.grid
+	modules = candidate.modules
+	port_size = candidate.port_size
+	crystals = candidate.crystals
+	crystals_r = candidate.crystals_r
+	crystals_g = candidate.crystals_g
+	crystals_b = candidate.crystals_b
+	engineers = candidate.engineers
+	current_level = candidate.current_level
+	completed_level = candidate.completed_level
+	max_completed_level = candidate.max_completed_level
+	completed_levels = candidate.completed_levels
+	unlocked_modules = candidate.unlocked_modules
+	containers = candidate.containers
+	achievements = candidate.achievements
+	achievement_counts = candidate.achievement_counts
+	tries = candidate.tries
+	score = candidate.score
+	award_rng = candidate.award_rng
+	next_id = candidate.next_id
 
 
 func load_from_file(path: String) -> bool:
@@ -577,6 +642,7 @@ func _reset_progress() -> void:
 		unlocked_modules.append(pair.duplicate())
 	containers.clear()
 	achievements.clear()
+	achievement_counts.clear()
 	tries = 0
 	score = 0
 	award_rng = AS3Random.new(0)
@@ -630,6 +696,15 @@ func _load_progress(data: Dictionary) -> void:
 	var raw_achievements: Variant = data.get("achievements", {})
 	if typeof(raw_achievements) == TYPE_DICTIONARY:
 		achievements = (raw_achievements as Dictionary).duplicate(true)
+	achievement_counts.clear()
+	var raw_counts: Variant = data.get("achievementCounts", {})
+	if typeof(raw_counts) == TYPE_DICTIONARY:
+		for key in (raw_counts as Dictionary).keys():
+			achievement_counts[str(key)] = maxi(0, int((raw_counts as Dictionary)[key]))
+	for key in achievements.keys():
+		if bool(achievements[key]):
+			achievement_counts[str(key)] = maxi(int(achievement_counts.get(str(key), 0)),
+				achievement_target(str(key)))
 	tries = maxi(0, int(data.get("tries", 0)))
 	score = maxi(0, int(data.get("score", 0)))
 
@@ -685,11 +760,11 @@ func apply_collected_resources(items: Array) -> Dictionary:
 				applied["containers"] = int(applied["containers"]) + 1
 			"res_aust":
 				add_container(-20)
-				achievements["SAVE20"] = true
+				give_achievement("SAVE20")
 				applied["containers"] = int(applied["containers"]) + 1
 			"res_enginer":
 				add_container(-30)
-				achievements["SAVE20"] = true
+				give_achievement("SAVE20")
 				applied["containers"] = int(applied["containers"]) + 1
 	return applied
 
@@ -710,7 +785,7 @@ func open_container() -> Dictionary:
 			return {"ok": false, "reason": "port déjà complet"}
 		port_size += 1
 		if port_size >= ProgressRules.MAX_PORT_SIZE:
-			achievements["BUILD45"] = true
+			give_achievement("BUILD45")
 		return {"ok": true, "kind": "port", "portSize": port_size}
 	var award := ProgressRules.roll_award(self, maxi(0, value))
 	if award.is_empty():
@@ -777,8 +852,32 @@ func grant_award(type_id: int, level: int) -> Dictionary:
 		return {"ok": false, "reason": error}
 	ProgressRules.unlock_module(self, type_id, level)
 	if level == 20:
-		achievements["UPGRADE20"] = true
+		give_achievement("UPGRADE20")
 	return {"ok": true, "moduleId": module.id}
+
+
+func achievement_target(name: String) -> int:
+	return maxi(1, int(ACHIEVEMENT_TARGETS.get(name, 1)))
+
+
+func achievement_progress(name: String) -> int:
+	if bool(achievements.get(name, false)):
+		return achievement_target(name)
+	return clampi(int(achievement_counts.get(name, 0)), 0, achievement_target(name))
+
+
+func give_achievement(name: String, amount: int = 1) -> bool:
+	## AchievementButton.giveIt : le compteur n'avance que tant que le trophée
+	## n'est pas obtenu, puis le trophée est validé au seuil `countToGive`.
+	if name.is_empty() or amount <= 0 or bool(achievements.get(name, false)):
+		return false
+	var target := achievement_target(name)
+	var count := mini(target, achievement_progress(name) + amount)
+	achievement_counts[name] = count
+	if count < target:
+		return false
+	achievements[name] = true
+	return true
 
 
 func _level_key(level_x: int, level_y: int) -> String:

@@ -1,86 +1,91 @@
 # Rapport de tests Windows
 
-Version 0.9.0-step9, Godot 4.7.2.stable, Windows x86_64.
+Version **0.10.0-step10**, Godot 4.7.2.stable, Windows x86_64.
 
 ## 1. Conditions
 
-- Exécutable : `build/windows/GalaxySiege3.exe`, PCK intégré, release.
-- Copie de test : `%LOCALAPPDATA%\Temp\gs3_standalone_090\` ne contenant que
-  l'exe, sans projet, sans PCK externe ni fichier de validation.
-- Profil isolé dans `%LOCALAPPDATA%\Temp\gs3_validation_profile` via
-  `APPDATA`, pour ne pas modifier la sauvegarde réelle de l'utilisateur.
-- Captures produites par les modes CLI des écrans, pas par un pilotage
-  synthétique de la souris ou du clavier. Copies versionnées :
-  [`captures/`](captures/).
+- Exécutable : `build/windows/GalaxySiege3.exe`, PCK intégré, release,
+  `FileVersion` et `ProductVersion` `0.10.0.0`.
+- Profil de validation isolé :
+  `%LOCALAPPDATA%\Temp\gs3_step10_profile`, via la variable `APPDATA`, pour
+  ne pas utiliser la sauvegarde réelle de l'utilisateur.
+- Captures produites par les modes CLI, pas par un pilotage synthétique de la
+  souris ou du clavier. Les fichiers sont dans `build/validation/` (non
+  versionnés) ; les copies de référence des trois nouveaux écrans sont dans
+  `docs/renders/step10/`.
 
 ## 2. Résultats
 
 | Test | Commande / condition | Résultat |
 | --- | --- | --- |
-| Lancement autonome | exe seul, `-- --hangar --capture-ui=...` | code 0, capture non vide |
-| Hangar | route `hangar` | image 1280 × 720, modules et HUD dessinés |
-| Partie | `--game-level=0` | code 0, capture 1280 × 720, vaisseau et décor |
-| Carte | `--map` | code 0, planètes et panneaux dessinés |
-| Boutique | `--shop` | code 0, catégories et cartes dessinées |
-| Réglages | `--settings` | code 0, quatre commandes et retour dessinés |
-| Plein écran | `--fullscreen -- --hangar` | code 0, capture **1920 × 1080** |
-| Résolution 800 × 600 | `--resolution 800x600` | code 0, capture **800 × 600** |
-| Résolution 1920 × 1080 | `--resolution 1920x1080` | code 0, capture **1920 × 1061** |
-| Profil valide | redémarrage avec sauvegarde existante | code 0, profil relu |
-| Profil neuf | dossier de données vide | code 0, profil par défaut chargé |
+| Démarrage normal | exe sans route, `--capture-ui=...` | code 0, menu principal |
+| Menu principal | `--main-menu` | code 0, logo et 4 boutons |
+| Trophées | `--trophies` | code 0, 5 trophées, description |
+| Écran final | `--winroom` | code 0, félicitations, bouton fermer |
+| Hangar | `--hangar` | code 0, modules et HUD |
+| Carte | `--map` | code 0, planètes et panneaux |
+| Boutique | `--shop` | code 0, cartes et catégories |
+| Réglages | `--settings` | code 0, commandes et retour |
+| Partie | `--game` | code 0, vaisseau et décor |
+| 1280 × 720 | résolution du stage | captures non vides |
+| 800 × 600 | `--resolution 800x600` | capture 800 × 600, bandes attendues |
+| 1920 × 1080 | `--resolution 1920x1080` | capture 1920 × 1080 |
+| Profil neuf | `APPDATA` vide | capture correcte, sauvegarde créée |
 | JSON principal corrompu | `.bak` valide présent | code 0, `.bak` relu, principal réécrit |
-| Fermeture après capture | tous les lancements | code 0, aucun crash |
+| Fermeture après capture | tous les lancements | code 0, aucun crash observé |
 
-Dix lancements de validation ont été effectués sur l'exe final. Aucun échec de
-lancement, aucune erreur de script dans les captures. La capture 1920 × 1061
-correspond à la zone cliente effectivement disponible dans la fenêtre, pas à
-une erreur de jeu ; le plein écran produit bien 1920 × 1080.
+Le séparateur `--` est nécessaire devant les arguments utilisateur d'un
+exécutable exporté. Sans lui, Godot ne transmet pas les options au jeu.
+
+Les captures du menu aux trois résolutions ont été inspectées : le stage
+820×480 est agrandi uniformément et centré, avec des bandes noires sur les
+formats non 16:9. Aucun débordement de bouton n'a été observé.
 
 ## 3. Sauvegardes
 
-Le profil de validation a été sauvegardé, relu après redémarrage, puis testé
-avec un JSON principal volontairement tronqué et un `.bak` valide :
+Sur le profil isolé :
 
-- le jeu démarre, restaure les données du `.bak` et affiche le hangar ;
-- le fichier principal est **réécrit** après la récupération ;
-- le `.bak` valide reste conservé ;
-- le profil a ensuite été restauré à partir de la copie de validation.
+1. une sauvegarde valide a été créée par le lancement du hangar ;
+2. elle a été copiée vers `.bak` ;
+3. le fichier principal a été remplacé par `{corrompu` ;
+4. le jeu a démarré, a signalé la restauration depuis `.bak` et a réécrit un
+   JSON principal valide de schéma `gs3.ship/1` ;
+5. le `.bak` valide est resté présent.
 
-Ce test a été exécuté avec le correctif de récupération persistante de
-`ShipState` (voir [`ANOMALIES.md`](ANOMALIES.md), ANO-02). Le fichier principal
-réécrit est du JSON valide de schéma `gs3.ship/1`. Le profil original de
-l'utilisateur n'a pas été utilisé pour la corruption.
+La lecture transactionnelle de `ShipState` refuse par ailleurs un module
+inconnu ou une cellule invalide sans modifier le profil en mémoire. Ces cas
+sont couverts par `--verify-progress` (149 contrôles).
 
 ## 4. Contrôles et périphériques
 
-Les entrées clavier/souris sont communes aux routes et aux tests de jeu ; les
-contrôles souris/tactile headless passent (4 contrôles). Le clavier, la souris
-et le tactile n'ont **pas** été pilotés manuellement dans cette campagne, et
-aucun gamepad n'a été testé. Le jeu Windows n'expose pas de navigation
-manette dédiée dans cette version.
+Les entrées clavier/souris/tactile sont testées en logique headless. Cette
+campagne n'a **pas** piloté manuellement la souris ou le clavier et n'a pas
+testé de gamepad. Les boutons des nouveaux écrans sont définis par des
+rectangles et testés par `--verify-screens` ; aucun clic humain n'a été
+effectué.
 
 ## 5. Performances et stabilité
 
-Aucune mesure FPS, mémoire, charge CPU/GPU ou consommation n'a été
-instrumentée. Les tests ont seulement montré :
+Aucune mesure FPS, mémoire, CPU/GPU ou consommation n'a été instrumentée.
+Les constats sont limités à :
 
-- démarrage et captures sans crash ;
-- dix lancements consécutifs avec code 0 ;
+- lancements et captures sans crash ;
+- code 0 pour tous les lancements de validation ;
 - aucune erreur de script dans les captures finales ;
-- parfois **2 instances ObjectDB** signalées à la sortie d'un lancement
-  hangar, jeu ou plein écran (avertissement de fin de processus, pas de crash).
+- parfois 2 instances ObjectDB à la sortie d'un lancement hangar/jeu ;
+- 161 instances ObjectDB dans `--verify-game` et 6 dans `--verify-screens`,
+  provenant des fixtures de test.
 
-Le mode `--verify-game` signale encore des avertissements ObjectDB provenant
-des contrôleurs créés par la suite de test elle-même (161 instances) ; le
-nettoyage de production et l'audit des 128 niveaux ne les reproduisent plus.
-Ces avertissements de test sont documentés comme limitation technique, pas
-comme une validation de fuite nulle.
+L'audit `--audit-levels` se termine proprement et ne reproduit pas ces
+avertissements.
 
 ## 6. Limitations propres à Windows
 
-- exécutable **non signé** : SmartScreen peut afficher un avertissement ;
-- pas de test longue durée, de changement de résolution interactif F11/Alt+Entrée
-  ni de débranchement de périphérique ;
+- exécutable non signé : SmartScreen peut avertir ;
+- pas de test longue durée, de changement interactif de résolution ni de
+  débranchement de périphérique ;
 - pas de mesure de performance ;
-- pas de test avec plusieurs profils utilisateurs Windows ;
-- les captures ne remplacent pas un parcours manuel complet.
+- pas de test multi-profils Windows ;
+- les captures ne remplacent pas un parcours manuel complet ;
+- l'état déverrouillé d'un trophée n'a pas été capturé sur le profil réel,
+  bien que `--verify-screens` couvre la sélection de `WINNER`.

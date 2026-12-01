@@ -6,7 +6,7 @@ config_version=5
 
 config/name="Galaxy Siege 3"
 config/description="Reconstruction jouable de Galaxy Siege 3 sous Godot 4."
-config/version="0.9.0"
+config/version="0.10.0"
 config/quit_on_go_back=false
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")

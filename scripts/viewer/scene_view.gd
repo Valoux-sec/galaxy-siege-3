@@ -15,6 +15,7 @@ const TEXT_COLOR := Color("#c86bd8")
 
 var scene_name := ""
 var hidden_names: PackedStringArray = []
+var hidden_paths: PackedStringArray = []
 var _scene: Dictionary = {}
 var _texture_cache: Dictionary = {}
 var _missing_textures: Dictionary = {}
@@ -39,6 +40,14 @@ func set_hidden_names(names: PackedStringArray) -> void:
 	queue_redraw()
 
 
+func set_hidden_paths(paths: PackedStringArray) -> void:
+	## Certaines scènes réutilisent un même nom (`container` dans trophyRoom).
+	## Le chemin hiérarchique permet de masquer uniquement la rangée de
+	## trophées sans effacer le fond de la DescriptionPane qui porte le même nom.
+	hidden_paths = paths
+	queue_redraw()
+
+
 func _draw() -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	var stage_size := Vector2(App.STAGE_SIZE)
@@ -49,15 +58,19 @@ func _draw() -> void:
 
 	var scene_attrs := _dict(_scene.get("attrs", {}))
 	draw_rect(Rect2(Vector2.ZERO, stage_size), _background_color(scene_attrs))
-	_draw_node(_scene, Transform2D.IDENTITY, 1.0, {})
+	_draw_node(_scene, Transform2D.IDENTITY, 1.0, {}, "")
 
 
 func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: float,
-		seen_objects: Dictionary) -> void:
+		seen_objects: Dictionary, parent_path: String = "") -> void:
 	var attrs := _dict(node.get("attrs", {}))
 	if attrs.get("visible", true) == false:
 		return
+	var node_name := str(attrs.get("name", ""))
+	var node_path := node_name if parent_path.is_empty() else parent_path + "/" + node_name
 	if not hidden_names.is_empty() and hidden_names.has(str(attrs.get("name", ""))):
+		return
+	if not hidden_paths.is_empty() and hidden_paths.has(node_path):
 		return
 	# Voile de fondu plein écran : masquerait la scène au premier rendu.
 	if str(attrs.get("name", "")).to_lower() == "fader":
@@ -90,7 +103,7 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 	# agrandissement d'objet.
 
 	for child_value in _array(node.get("children", [])):
-		_draw_node(_dict(child_value), transform, alpha, seen_objects)
+		_draw_node(_dict(child_value), transform, alpha, seen_objects, node_path)
 
 
 func _draw_animation(attrs: Dictionary, alpha: float) -> bool:

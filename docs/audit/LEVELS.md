@@ -7,6 +7,7 @@ vaisseau est téléporté par l'outil, donc ce n'est pas un parcours manuel
 complet. **Présence** : S = petit, M = moyen, B = grand ; `---` signifie
 qu'aucune taille n'est active dans `Galaxy.generate`.
 
+- Version : **0.10.0-step10**
 - Niveaux audités : **128**
 - Niveaux conformes à l'audit automatisé : **128**
 - Échecs : **0**
