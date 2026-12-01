@@ -146,14 +146,10 @@ func _ensure_planets() -> void:
 	var rng := AS3Random.new(seed_value)
 	for index in range(5):
 		var texture_id := 28 + index % 3
-		var data := DataStore.get_texture(texture_id)
-		var sprite := data.get("sprite", {}) as Dictionary
-		var directory := str(sprite.get("dir", ""))
-		var path := "%s/%s/1.png" % [App.SPRITE_DIR, directory]
-		var image := Image.load_from_file(App.absolute_path(path))
+		var planet_texture := HangarAssets.texture(texture_id)
 		var natural := Vector2(110, 110)
-		if image != null and not image.is_empty():
-			natural = Vector2(image.get_width(), image.get_height())
+		if planet_texture != null:
+			natural = planet_texture.get_size()
 		var color_value := Color(
 			0.45 + rng.rnd() * 0.5,
 			0.38 + rng.rnd() * 0.45,

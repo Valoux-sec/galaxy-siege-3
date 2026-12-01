@@ -1,5 +1,9 @@
 extends Control
-## Point d'entrée : vérification des données, rendu CLI, ou viewer interactif.
+## Point d'entrée : vérification des données, rendu CLI, ou jeu jouable.
+##
+## Les modes CLI restent disponibles pour les contrôles de régression. Une
+## exécution normale (Windows/Android) démarre sur le hangar ; le viewer de
+## référence reste accessible avec `--viewer`.
 
 const RENDER_SCENE := preload("res://scenes/render.tscn")
 const GENERATOR_BATCH := preload("res://scripts/generators/generator_batch.gd")
@@ -13,9 +17,17 @@ const ENEMY_RENDERER := preload("res://scripts/game/enemy_renderer.gd")
 const PROGRESS_TESTS := preload("res://scripts/progression/progress_tests.gd")
 const PROGRESS_RENDERER := preload("res://scripts/progression/progress_renderer.gd")
 const AUDIO_TESTS := preload("res://scripts/audio/audio_tests.gd")
+const BACK_DEBOUNCE_MSEC := 250
+
+var _last_back_msec := -100000
+var _app_paused := false
 
 
 func _ready() -> void:
+	# Le noeud doit rester actif lorsque l'arbre est mis en pause par le
+	# passage en arrière-plan, afin de recevoir la reprise et le bouton retour.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().set_quit_on_go_back(false)
 	if App.verify_mode:
 		_verify_and_quit()
 		return
@@ -117,14 +129,85 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
-	var params: Dictionary = {}
-	if not App.startup_scene.is_empty():
-		params["scene"] = App.startup_scene
-	if not Router.goto("viewer", params):
-		push_error("[Main] impossible d'ouvrir le viewer")
+	if App.viewer or not App.startup_scene.is_empty():
+		var params: Dictionary = {}
+		if not App.startup_scene.is_empty():
+			params["scene"] = App.startup_scene
+		if not Router.goto("viewer", params):
+			push_error("[Main] impossible d'ouvrir le viewer")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
+	# Exécution normale : le joueur arrive dans le hangar, avec sa sauvegarde
+	# ou une progression neuve si aucun fichier valide n'existe.
+	if not Router.goto("hangar"):
+		push_error("[Main] impossible d'ouvrir le hangar")
 
 	if not App.capture_ui.is_empty():
 		_capture_ui.call_deferred()
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			_handle_back_request()
+		NOTIFICATION_APPLICATION_PAUSED:
+			_handle_app_pause()
+		NOTIFICATION_APPLICATION_RESUMED:
+			_handle_app_resume()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_F11 or (key.keycode == KEY_ENTER and key.alt_pressed):
+		_toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+
+
+func _toggle_fullscreen() -> void:
+	var mode := DisplayServer.window_get_mode()
+	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+func _handle_back_request() -> void:
+	# Godot peut livrer deux notifications pour un seul appui sur certaines
+	# versions d'Android : un délai court évite de quitter deux écrans d'un coup.
+	var now := Time.get_ticks_msec()
+	if now - _last_back_msec < BACK_DEBOUNCE_MSEC:
+		return
+	_last_back_msec = now
+	if _app_paused:
+		return
+	var screen := Router.current_screen
+	if screen != null and screen.has_method("handle_back"):
+		if bool(screen.call("handle_back")):
+			return
+	# Sur le hangar (ou un écran sans retour propre), le bouton retour quitte
+	# l'application. Les écrans de jeu, carte, boutique et réglages sauvegardent
+	# leur état avant de rejoindre le hangar.
+	get_tree().quit()
+
+
+func _handle_app_pause() -> void:
+	if _app_paused:
+		return
+	_app_paused = true
+	var screen := Router.current_screen
+	if screen != null and screen.has_method("handle_app_pause"):
+		screen.call("handle_app_pause")
+	get_tree().paused = true
+
+
+func _handle_app_resume() -> void:
+	if not _app_paused:
+		return
+	_app_paused = false
+	get_tree().paused = false
 
 
 func _verify_and_quit() -> void:

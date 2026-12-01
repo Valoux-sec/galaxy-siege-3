@@ -13,6 +13,14 @@ Build/
 Export/
 Exports/
 export_credentials.cfg
+# Template Android généré depuis les templates d'export Godot (volumineux)
+android/build/
+android/.gradle/
+
+# Secrets de signature : jamais versionnés
+*.keystore
+*.jks
+signing.env
 
 # Binaires produits
 *.exe

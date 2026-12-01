@@ -80,7 +80,7 @@ func _frame_image(cache_key: String, metadata: Dictionary, frame: int) -> Image:
 	var entry: Dictionary = frames[index]
 	var path := "%s/%s/%s" % [App.SPRITE_DIR, str(metadata.get("dir", "")),
 		str(entry.get("file", "1.png"))]
-	var image := Image.load_from_file(App.absolute_path(path))
+	var image := App.load_image(path)
 	if image == null or image.is_empty():
 		push_warning("[GeneratorAssets] PNG manquant : %s" % path)
 		_image_cache[key] = null

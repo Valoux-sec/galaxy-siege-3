@@ -158,14 +158,10 @@ func _texture_for(sprite: Dictionary, frame: int) -> Texture2D:
 	if _texture_cache.has(path):
 		return _texture_cache[path] as Texture2D
 
-	var texture: Texture2D = null
-	var absolute := App.absolute_path(path)
-	var image := Image.load_from_file(absolute)
-	if image != null and not image.is_empty():
-		texture = ImageTexture.create_from_image(image)
-	else:
+	var texture := App.load_texture(path)
+	if texture == null:
 		if not _missing_textures.has(path):
-			push_warning("[SceneView] PNG manquant : %s" % path)
+			push_warning("[SceneView] texture manquante : %s" % path)
 			_missing_textures[path] = true
 	_texture_cache[path] = texture
 	return texture

@@ -109,6 +109,11 @@ func _on_state_changed() -> void:
 		push_warning("[Hangar] sauvegarde impossible : %s" % state.error)
 
 
+func handle_app_pause() -> void:
+	if not _render_mode and state != null:
+		state.save_to_file(_save_path)
+
+
 func _on_launch_requested() -> void:
 	if _render_mode or state == null:
 		return

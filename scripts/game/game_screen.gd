@@ -395,6 +395,21 @@ func _save_profile() -> void:
 		push_warning("[Game] sauvegarde impossible : %s" % _profile.error)
 
 
+func handle_back() -> bool:
+	if _render_mode or controller == null:
+		return false
+	_return_to_hangar()
+	return true
+
+
+func handle_app_pause() -> void:
+	# La partie en cours reste en mémoire lors d'une simple mise en pause ;
+	# le profil est sauvegardé pour ne pas perdre la progression déjà acquise
+	# si Android tue le processus en arrière-plan.
+	if not _render_mode:
+		_save_profile()
+
+
 func _return_to_hangar() -> void:
 	if controller == null:
 		return

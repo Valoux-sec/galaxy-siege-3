@@ -7,7 +7,7 @@ extends RefCounted
 ## (mêmes seeds et mêmes paramètres que Module.updateView / Gun.updtaeView).
 
 const TG := preload("res://scripts/generators/texture_generator.gd")
-const FONT_PATH := "res://apk-work/extract/data/fonts/172_Days.ttf"
+const FONT_PATH := "res://assets/fonts/172_Days.ttf"
 
 static var _textures: Dictionary = {}
 static var _generated: Dictionary = {}
@@ -26,11 +26,10 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 		return null
 	var index := clampi(frame, 0, int(sprite["frames"]) - 1) + 1
 	var path := "%s/%s/%d.png" % [App.SPRITE_DIR, str(sprite["dir"]), index]
-	var image := Image.load_from_file(App.absolute_path(path))
-	if image == null or image.is_empty():
+	var image_texture := App.load_texture(path)
+	if image_texture == null:
 		_textures[key] = null
 		return null
-	var image_texture := ImageTexture.create_from_image(image)
 	_textures[key] = image_texture
 	return image_texture
 
@@ -38,9 +37,9 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 static func font() -> Font:
 	if not _font_attempted:
 		_font_attempted = true
-		var loaded := FontFile.new()
-		if loaded.load_dynamic_font(App.absolute_path(FONT_PATH)) == OK:
-			_font = loaded
+		var loaded := load(FONT_PATH)
+		if loaded is FontFile:
+			_font = loaded as FontFile
 	if _font != null:
 		return _font
 	return ThemeDB.fallback_font

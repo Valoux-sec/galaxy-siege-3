@@ -4,11 +4,14 @@ config_version=5
 
 [application]
 
-config/name="Galaxy Siege 3 — Reconstruction"
-config/description="Viewer de référence des 11 scènes extraites de l'APK (étape 1)."
+config/name="Galaxy Siege 3"
+config/description="Reconstruction jouable de Galaxy Siege 3 sous Godot 4."
+config/version="0.8.0"
+config/quit_on_go_back=false
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://assets/icons/icon_200.png"
+config/windows_native_icon="res://assets/icons/icon.ico"
 
 [autoload]
 
@@ -24,7 +27,14 @@ window/size/viewport_width=820
 window/size/viewport_height=480
 window/size/window_width_override=1280
 window/size/window_height_override=720
+window/size/resizable=true
+window/handheld/orientation=4
+window/energy_saving/keep_screen_on=true
 window/stretch/mode="disabled"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=false
 
 [rendering]
 
@@ -32,3 +42,4 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_2d=0
 textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true

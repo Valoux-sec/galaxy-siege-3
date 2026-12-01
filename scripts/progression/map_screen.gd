@@ -125,6 +125,18 @@ func _on_back_requested() -> void:
 	Router.goto("hangar", {"state": state})
 
 
+func handle_back() -> bool:
+	if _render_mode:
+		return false
+	_on_back_requested()
+	return true
+
+
+func handle_app_pause() -> void:
+	if not _render_mode and state != null:
+		state.save_to_file(_save_path)
+
+
 func set_preview_state(value: ShipState) -> void:
 	state = value
 	_render_mode = true

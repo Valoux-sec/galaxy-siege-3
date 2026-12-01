@@ -7,11 +7,12 @@ extends Node
 const STAGE_SIZE := Vector2i(820, 480)
 const STAGE_RECT := Rect2(0, 0, 820, 480)
 const DATA_DIR := "res://Data"
-const SPRITE_DIR := "res://apk-work/decompiled/sprites"
-const VERSION := "0.7.0-step7"
+const SPRITE_DIR := "res://assets/sprites/decompiled"
+const VERSION := "0.8.0-step8"
 const DEFAULT_LANGUAGE := "default"
 
 var verify_mode := false
+var viewer := false
 var render_all := false
 var render_output := "docs/renders/godot"
 var capture_ui := ""
@@ -46,7 +47,7 @@ var progress_output := "docs/renders/progress"
 
 func _ready() -> void:
 	_parse_args(OS.get_cmdline_user_args())
-	print("[App] Galaxy Siege 3 — étape 7 — Godot %s" % Engine.get_version_info()["string"])
+	print("[App] Galaxy Siege 3 — étape 8 — Godot %s" % Engine.get_version_info()["string"])
 	if verify_mode:
 		print("[App] mode vérification des données")
 	if render_all:
@@ -57,6 +58,8 @@ func _parse_args(args: PackedStringArray) -> void:
 	for arg in args:
 		if arg == "--verify-data":
 			verify_mode = true
+		elif arg == "--viewer":
+			viewer = true
 		elif arg.begins_with("--render-all"):
 			render_all = true
 			var parts := arg.split("=", true, 1)
@@ -130,8 +133,32 @@ func _parse_args(args: PackedStringArray) -> void:
 
 func absolute_path(path: String) -> String:
 	## Convertit un chemin projet (res://, relatif) en chemin disque.
+	## Ne pas utiliser pour charger les assets d'un export : le contenu d'un
+	## PCK n'existe pas sur le disque. Utiliser `load_texture` pour cela.
 	if path.begins_with("res://") or path.begins_with("user://"):
 		return ProjectSettings.globalize_path(path)
 	if path.is_absolute_path():
 		return path
 	return ProjectSettings.globalize_path("res://" + path)
+
+
+func load_texture(path: String) -> Texture2D:
+	## Charge une texture importée, y compris depuis un PCK/APK. Le chemin
+	## source est remappé vers la texture importée par Godot.
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
+func load_image(path: String) -> Image:
+	## Variante Image pour les générateurs qui manipulent les pixels.
+	var texture := load_texture(path)
+	if texture == null:
+		return null
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return null
+	image = image.duplicate()
+	if image.is_compressed():
+		image.decompress()
+	return image
