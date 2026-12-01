@@ -154,6 +154,39 @@ func _run() -> void:
 			str(game.controller.ship.modules.size()) if game.controller != null else "absent")
 		_check("armes initialisées", game.controller.weapons.modules.size() == 5,
 			str(game.controller.weapons.modules.size()) if game.controller != null else "absent")
+		if game.controller != null:
+			_start("entrée de jeu et choix de récompense")
+			# Ne jamais toucher au profil réel : le scénario gagne volontairement.
+			game.set("_save_path", "user://game_launch_test.json")
+			var stage := game.get("_stage") as Control
+			var pointer := InputEventMouseButton.new()
+			pointer.button_index = MOUSE_BUTTON_LEFT
+			pointer.pressed = true
+			pointer.position = stage.get_global_transform_with_canvas() * Vector2(400, 200)
+			get_viewport().push_input(pointer, true)
+			_check("clic transmis au jeu", game.controller.pointer_down)
+			pointer = InputEventMouseButton.new()
+			pointer.button_index = MOUSE_BUTTON_LEFT
+			pointer.pressed = false
+			pointer.position = stage.get_global_transform_with_canvas() * Vector2(400, 200)
+			get_viewport().push_input(pointer, true)
+			_check("relâchement transmis au jeu", not game.controller.pointer_down)
+			game.controller.state.win()
+			var choices: Array = game.get("_reward_options")
+			_check("deux récompenses proposées", choices.size() >= 2)
+			if choices.size() >= 2:
+				var choice: Dictionary = choices[1]
+				var profile := game.controller.ship.source_state
+				var before := profile.modules.size()
+				var touch := InputEventScreenTouch.new()
+				touch.pressed = true
+				touch.position = stage.get_global_transform_with_canvas() * GameUI.REWARD_RECTS[1].get_center()
+				get_viewport().push_input(touch, true)
+				_check("seconde récompense validée", bool(game.get("_outcome_claimed")))
+				_check("module choisi ajouté au stock", profile.modules.size() == before + 1 \
+					and _contains_module(profile, int(choice["type"]), int(choice["level"])))
+				_check("niveau choisi débloqué", ProgressRules.is_unlocked(profile,
+					int(choice["type"]), int(choice["level"])))
 
 	var report := {
 		"ok": _failures == 0,
@@ -169,6 +202,13 @@ func _run() -> void:
 		file.close()
 	print("HANGAR_UI_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _contains_module(state: ShipState, type_id: int, level: int) -> bool:
+	for module in state.get_store_modules():
+		if module.type_id == type_id and module.level == level:
+			return true
+	return false
 
 
 func _store_module(type_id: int) -> ShipModule:

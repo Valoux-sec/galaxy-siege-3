@@ -51,17 +51,20 @@ func _ready() -> void:
 func _build() -> void:
 	_background = ColorRect.new()
 	_background.color = Color("05070c")
+	_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_background)
 
 	_stage = Control.new()
 	_stage.custom_minimum_size = Vector2(App.STAGE_SIZE)
 	_stage.size = Vector2(App.STAGE_SIZE)
+	_stage.mouse_filter = Control.MOUSE_FILTER_PASS
 	_stage.clip_contents = true
 	add_child(_stage)
 
 	var frame := ColorRect.new()
 	frame.color = Color("101724")
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.position = Vector2(-2, -2)
 	frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
 	_stage.add_child(frame)

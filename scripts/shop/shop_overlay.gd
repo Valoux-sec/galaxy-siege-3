@@ -14,6 +14,9 @@ const ORIGIN := Vector2(292, 58)
 const COLUMN_STEP := 88.0
 const ROW_STEP := 76.0
 const COLUMNS := 4
+const VISIBLE_ROWS := 4
+const PREVIOUS_RECT := Rect2(595, 362, 55, 25)
+const NEXT_RECT := Rect2(658, 362, 55, 25)
 
 var state: ShipState = null
 var catalog: ModuleCatalog = null
@@ -27,6 +30,8 @@ var _touch_active := false
 var _hover_key := ""
 var _success_index := -1
 var _success_timer := 0.0
+var _scroll_row := 0
+var _row_count := 0
 
 
 func _ready() -> void:
@@ -39,12 +44,14 @@ func _ready() -> void:
 func set_state(value: ShipState) -> void:
 	state = value
 	catalog = value.catalog if value != null else ModuleCatalog.new()
+	_scroll_row = 0
 	_refresh()
 	queue_redraw()
 
 
 func _refresh() -> void:
 	items.clear()
+	_row_count = 0
 	if state == null:
 		return
 	var pairs: Array = state.unlocked_modules.duplicate(true)
@@ -89,6 +96,8 @@ func _refresh() -> void:
 			item["groupRow"] = start_row
 			items.append(item)
 		row += int(ceil(float(entries.size()) / COLUMNS))
+	_row_count = row
+	_scroll_row = clampi(_scroll_row, 0, _max_scroll_row())
 
 
 func _process(delta: float) -> void:
@@ -107,38 +116,64 @@ func _draw() -> void:
 	var current_group := ""
 	for index in range(items.size()):
 		var item: Dictionary = items[index]
+		if not _item_visible(item):
+			continue
 		var group := str(item["group"])
 		if group != current_group:
 			current_group = group
-			_draw_group_label(group, int(item["groupRow"]))
+			_draw_group_label(group, maxi(int(item["groupRow"]), _scroll_row))
 		_draw_item(item, index)
+	_draw_scroll_controls()
 	_draw_description()
 	if _status_timer > 0.0 and not status.is_empty():
 		var color := Color(1.0, 0.45, 0.38, 0.95) if status_error else Color(0.48, 1.0, 0.66, 0.95)
-		draw_string(HangarAssets.font(), Vector2(312, 382), status,
-			HORIZONTAL_ALIGNMENT_LEFT, 420, 11, color)
+		draw_string(HangarAssets.font(), Vector2(292, 380), status,
+			HORIZONTAL_ALIGNMENT_LEFT, 288, 10, color)
 	if CLOSE_RECT.has_point(mouse_position):
 		draw_rect(CLOSE_RECT, Color(1, 1, 1, 0.08), true)
 
 
 func _draw_header() -> void:
 	var font := HangarAssets.font()
-	var icon := HangarAssets.texture(131, 0)
-	if icon != null:
-		var size := icon.get_size()
-		draw_set_transform(Vector2(710, 21), 0.0, Vector2(0.8, 0.8))
-		draw_texture_rect(icon, Rect2(-size / 2.0, size), false, Color(1, 1, 1, 0.9))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_string(font, Vector2(740, 26), str(state.crystals if state != null else 0),
-		HORIZONTAL_ALIGNMENT_CENTER, 64, 13, Color(1.0, 0.9, 0.62, 0.95))
+	# Le fond du compteur de cristaux est déjà dessiné par la scène de base.
+	draw_string(font, Vector2(735, 28), str(state.crystals if state != null else 0),
+		HORIZONTAL_ALIGNMENT_RIGHT, 62, 13, Color(1.0, 0.9, 0.62, 0.95))
 	draw_string(font, Vector2(300, 36), "MODULES",
 		HORIZONTAL_ALIGNMENT_LEFT, 240, 18, Color(0.82, 0.9, 1.0, 0.95))
 
 
 func _draw_group_label(group: String, row: int) -> void:
-	var position := Vector2(226, ORIGIN.y + row * ROW_STEP + 30)
+	var position := Vector2(226, ORIGIN.y + (row - _scroll_row) * ROW_STEP + 30)
 	draw_string(HangarAssets.font(), position, group,
 		HORIZONTAL_ALIGNMENT_LEFT, 60, 9, Color(0.62, 0.85, 0.88, 0.85))
+
+
+func _max_scroll_row() -> int:
+	return maxi(0, _row_count - VISIBLE_ROWS)
+
+
+func _item_visible(item: Dictionary) -> bool:
+	var row := int(item["row"])
+	return row >= _scroll_row and row < _scroll_row + VISIBLE_ROWS
+
+
+func _scroll_by(rows: int) -> void:
+	_scroll_row = clampi(_scroll_row + rows, 0, _max_scroll_row())
+	queue_redraw()
+
+
+func _draw_scroll_controls() -> void:
+	if _max_scroll_row() == 0:
+		return
+	for control in [[PREVIOUS_RECT, "<", _scroll_row > 0],
+			[NEXT_RECT, ">", _scroll_row < _max_scroll_row()]]:
+		var rect: Rect2 = control[0]
+		var enabled: bool = control[2]
+		draw_rect(rect, Color(0.09, 0.16, 0.2, 0.92), true)
+		draw_rect(rect, Color(0.32, 0.8, 0.72, 0.7 if enabled else 0.25), false)
+		draw_string(HangarAssets.font(), rect.position + Vector2(0, 18), str(control[1]),
+			HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 13,
+			Color(0.8, 0.95, 0.9, 0.95 if enabled else 0.3))
 
 
 func _item_rect(index: int) -> Rect2:
@@ -147,7 +182,7 @@ func _item_rect(index: int) -> Rect2:
 	var item: Dictionary = items[index]
 	return Rect2(ORIGIN + Vector2(
 		float(item["column"]) * COLUMN_STEP,
-		float(item["row"]) * ROW_STEP), CARD_SIZE)
+		(float(item["row"]) - _scroll_row) * ROW_STEP), CARD_SIZE)
 
 
 func _draw_item(item: Dictionary, index: int) -> void:
@@ -172,10 +207,14 @@ func _draw_item(item: Dictionary, index: int) -> void:
 			var texture: Texture2D = layer.get("texture", null)
 			if texture == null:
 				continue
+			var offset: Vector2 = layer.get("offset", Vector2.ZERO)
+			var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
+			# La barre de vie du hangar n'est pas une partie de l'icône boutique.
+			if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
+				continue
 			var size := texture.get_size()
-			draw_set_transform(rect.get_center() + Vector2(0, -12),
-				float(layer.get("rotation", 0.0)),
-				Vector2(0.62, 0.62) * (layer.get("scale", Vector2.ONE) as Vector2))
+			draw_set_transform(rect.get_center() + Vector2(0, -12) + offset * 0.48,
+				float(layer.get("rotation", 0.0)), Vector2(0.48, 0.48) * scale_value)
 			draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 				Color(1, 1, 1, 0.95))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -222,6 +261,10 @@ func _gui_input(event: InputEvent) -> void:
 		if _touch_active:
 			return
 		var mouse := event as InputEventMouseButton
+		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			_scroll_by(-1 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+			accept_event()
+			return
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if mouse.pressed:
@@ -230,7 +273,7 @@ func _gui_input(event: InputEvent) -> void:
 				Audio.play_sfx(2)
 				back_requested.emit()
 			else:
-				_click_item(mouse.position)
+				_click_shop(mouse.position)
 			queue_redraw()
 		accept_event()
 	elif event is InputEventScreenTouch:
@@ -242,7 +285,7 @@ func _gui_input(event: InputEvent) -> void:
 				Audio.play_sfx(2)
 				back_requested.emit()
 			else:
-				_click_item(touch.position)
+				_click_shop(touch.position)
 			queue_redraw()
 		accept_event()
 	elif event is InputEventScreenDrag:
@@ -263,7 +306,7 @@ func _update_hover(position: Vector2) -> void:
 	var key := "close" if CLOSE_RECT.has_point(position) else ""
 	if key.is_empty():
 		for index in range(items.size()):
-			if _item_rect(index).has_point(position):
+			if _item_visible(items[index]) and _item_rect(index).has_point(position):
 				key = "item:%d" % index
 				break
 	if key == _hover_key:
@@ -273,9 +316,18 @@ func _update_hover(position: Vector2) -> void:
 		Audio.play_sfx(3)
 
 
+func _click_shop(position: Vector2) -> void:
+	if _max_scroll_row() > 0 and PREVIOUS_RECT.has_point(position):
+		_scroll_by(-1)
+	elif _max_scroll_row() > 0 and NEXT_RECT.has_point(position):
+		_scroll_by(1)
+	else:
+		_click_item(position)
+
+
 func _click_item(position: Vector2) -> void:
 	for index in range(items.size()):
-		if not _item_rect(index).has_point(position):
+		if not _item_visible(items[index]) or not _item_rect(index).has_point(position):
 			continue
 		if selected_index != index:
 			selected_index = index

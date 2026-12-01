@@ -540,8 +540,9 @@ func _draw_engines() -> void:
 			Vector2(1, 1), Color(1, 1, 1, 0.72))
 		var flame := HangarAssets.texture(119, controller.state.time_frames % 8)
 		if flame != null:
+			# Le sprite d'origine pointe vers la gauche ; le tourner vers l'arrière.
 			_draw_texture_centered(flame, screen + Vector2(0, 16).rotated(controller.ship.rotation),
-				controller.ship.rotation, Vector2(0.7, 0.7), Color(1, 1, 1, 0.55))
+				controller.ship.rotation - PI / 2.0, Vector2(0.7, 0.7), Color(1, 1, 1, 0.55))
 
 
 func _draw_module(module: GameShipModule) -> void:

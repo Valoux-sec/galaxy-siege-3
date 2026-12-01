@@ -83,7 +83,8 @@ func _draw_hud() -> void:
 	_draw_crystals()
 	_draw_fuel()
 	_draw_back_button()
-	_draw_joystick()
+	if OS.has_feature("mobile"):
+		_draw_joystick()
 	_draw_objective_pointer()
 
 
@@ -91,8 +92,8 @@ func _draw_crystals() -> void:
 	var icon := HangarAssets.texture(CRYSTAL_TEXTURE)
 	if icon != null:
 		_draw_centered(icon, Vector2(750, 18), 0.0, Vector2.ONE, Color(1, 1, 1, 0.95))
-	draw_string(HangarAssets.font(), Vector2(758, 23),
-		str(controller.crystals_display()), HORIZONTAL_ALIGNMENT_CENTER, 48, 13,
+	draw_string(HangarAssets.font(), Vector2(735, 23),
+		str(controller.crystals_display()), HORIZONTAL_ALIGNMENT_RIGHT, 62, 13,
 		Color(0.6, 0.74, 1.0, 1.0))
 
 

@@ -315,8 +315,8 @@ func _draw_top_bar() -> void:
 	draw_string(font_asset, Vector2(485, 36),
 		"%d/%d" % [int(totals["modules"]), state.port_size],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, text_color)
-	draw_string(font_asset, Vector2(712, 36), str(state.crystals),
-		HORIZONTAL_ALIGNMENT_CENTER, 90, 14, Color("#ffe6a0"))
+	draw_string(font_asset, Vector2(735, 28), str(state.crystals),
+		HORIZONTAL_ALIGNMENT_RIGHT, 62, 13, Color("#ffe6a0"))
 	var planet_name := MapModel.generate_name(
 		state.current_level.x * 17 + state.current_level.y * 1825 + 266226)
 	if state.current_level.x > 0:

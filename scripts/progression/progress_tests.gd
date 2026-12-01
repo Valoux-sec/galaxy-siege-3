@@ -33,6 +33,7 @@ func run() -> Dictionary:
 	_test_level_rewards()
 	_test_awards()
 	_test_economy()
+	_test_shop_layout()
 	_test_resources_and_containers()
 	_test_achievements()
 	_test_unlock_rules()
@@ -300,6 +301,42 @@ func _test_economy() -> void:
 	_check("achat premium refusé sans IAP", not bool(premium.get("ok", false)))
 	_check("cristaux premium inchangés", state.crystals == 1000)
 	_check("module non débloqué refusé", not bool(state.buy_module(30, 1).get("ok", false)))
+	_end()
+
+
+func _test_shop_layout() -> void:
+	_start("shop layout")
+	var state := _state()
+	state.crystals = 10000
+	for type_id in [5, 10, 15, 20, 30]:
+		for level in range(1, 11):
+			if not ProgressRules.is_unlocked(state, type_id, level):
+				state.unlocked_modules.append([type_id, level])
+	var shop := ShopOverlay.new()
+	shop.set_state(state)
+	_check("boutique défilable si nombreuses rangées", shop._max_scroll_row() > 0)
+	var first: Dictionary = shop.items[0]
+	var first_position := shop._item_rect(0).get_center()
+	shop._click_shop(first_position)
+	_check("première carte sélectionnée", shop.selected_index == 0)
+	var price := int(first["price"])
+	var count := state.modules.size()
+	shop._click_shop(first_position)
+	_check("achat débite le prix et ajoute le module",
+		state.crystals == 10000 - price and state.modules.size() == count + 1)
+	shop._scroll_by(999)
+	_check("défilement borné", shop._scroll_row == shop._max_scroll_row())
+	_check("première carte masquée", not shop._item_visible(first))
+	var last_index := shop.items.size() - 1
+	var last: Dictionary = shop.items[last_index]
+	var last_rect := shop._item_rect(last_index)
+	_check("dernière carte visible au-dessus des messages", shop._item_visible(last) \
+		and last_rect.end.y <= ShopOverlay.PREVIOUS_RECT.position.y)
+	shop._click_shop(last_rect.get_center())
+	_check("dernière carte sélectionnable", shop.selected_index == last_index)
+	shop._click_shop(ShopOverlay.PREVIOUS_RECT.get_center())
+	_check("retour vers la rangée précédente", shop._scroll_row == shop._max_scroll_row() - 1)
+	shop.free()
 	_end()
 
 
