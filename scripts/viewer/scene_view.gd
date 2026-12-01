@@ -1,0 +1,190 @@
+extends Control
+class_name SceneView
+## Rendu fidèle d'une scène de données dans un Control de 820 x 480.
+##
+## Règles reprises du viewer HTML et vérifiées dans MSprite.as / MFillSprite.as :
+## - texture centrée sur l'origine du nœud, décalée de -mid ;
+## - taille naturelle de la frame (les PNG FFDec sont recadrés) ;
+## - MFillSprite : UV répétés x_repeat/y_repeat sur la surface ;
+## - scaleX/scaleY seulement (`scale` est redondant) ;
+## - libReference : on dessine les enfants de l'objet référencé ;
+## - `fader` ignoré (voile de transition) ;
+## - ancrage des MTextField (le texte n'est pas rendu à l'étape 1).
+
+const TEXT_COLOR := Color("#c86bd8")
+
+var scene_name := ""
+var _scene: Dictionary = {}
+var _texture_cache: Dictionary = {}
+var _missing_textures: Dictionary = {}
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = Vector2(App.STAGE_SIZE)
+	size = Vector2(App.STAGE_SIZE)
+
+
+func set_scene(name: String) -> void:
+	scene_name = name
+	_scene = DataStore.get_scene(name)
+	if _scene.is_empty():
+		push_warning("[SceneView] scène inconnue : %s" % name)
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	var stage_size := Vector2(App.STAGE_SIZE)
+
+	if _scene.is_empty():
+		draw_rect(Rect2(Vector2.ZERO, stage_size), Color8(48, 8, 8))
+		return
+
+	var scene_attrs := _dict(_scene.get("attrs", {}))
+	draw_rect(Rect2(Vector2.ZERO, stage_size), _background_color(scene_attrs))
+	_draw_node(_scene, Transform2D.IDENTITY, 1.0, {})
+
+
+func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: float,
+		seen_objects: Dictionary) -> void:
+	var attrs := _dict(node.get("attrs", {}))
+	if attrs.get("visible", true) == false:
+		return
+	# Voile de fondu plein écran : masquerait la scène au premier rendu.
+	if str(attrs.get("name", "")).to_lower() == "fader":
+		return
+
+	var scale_x := _number(attrs.get("scaleX", 1.0), 1.0)
+	var scale_y := _number(attrs.get("scaleY", 1.0), 1.0)
+	if absf(scale_x) < 0.00001 or absf(scale_y) < 0.00001:
+		return
+
+	var local := Transform2D(
+		_number(attrs.get("r", 0.0)),
+		Vector2(scale_x, scale_y),
+		0.0,
+		Vector2(_number(attrs.get("x", 0.0)), _number(attrs.get("y", 0.0))))
+	var transform := parent_transform * local
+	var alpha := clampf(parent_alpha * _number(attrs.get("alpha", 1.0), 1.0), 0.0, 1.0)
+	if alpha <= 0.001:
+		return
+
+	draw_set_transform_matrix(transform)
+
+	var drawn := false
+	if attrs.has("animation"):
+		drawn = _draw_animation(attrs, alpha)
+	if not drawn and attrs.has("libReference"):
+		drawn = _draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects)
+	# Les MTextField ne sont pas dessinés à l'étape 1 (police bitmap + contenu
+	# dynamique). Leur échelle 32/16 est une métrique de glyphes, pas un
+	# agrandissement d'objet.
+
+	for child_value in _array(node.get("children", [])):
+		_draw_node(_dict(child_value), transform, alpha, seen_objects)
+
+
+func _draw_animation(attrs: Dictionary, alpha: float) -> bool:
+	var texture_id := int(attrs.get("animation", -1))
+	var texture_data := DataStore.get_texture(texture_id)
+	if texture_data.is_empty():
+		return false
+	var sprite := _dict(texture_data.get("sprite", {}))
+	if sprite.is_empty() or int(sprite.get("frames", 0)) <= 0:
+		return false
+
+	var texture := _texture_for(sprite, int(attrs.get("frame", 0)))
+	if texture == null:
+		return false
+
+	var rect := _dict(texture_data.get("rect", {}))
+	var mid := _dict(texture_data.get("mid", {}))
+	var width := _number(rect.get("w", texture.get_width()), float(texture.get_width()))
+	var height := _number(rect.get("h", texture.get_height()), float(texture.get_height()))
+	var offset := Vector2(-_number(mid.get("x", 0.0)), -_number(mid.get("y", 0.0)))
+
+	if attrs.has("x_repeat") or attrs.has("y_repeat"):
+		var repeat_x := maxf(1.0, _number(attrs.get("x_repeat", 1.0), 1.0))
+		var repeat_y := maxf(1.0, _number(attrs.get("y_repeat", 1.0), 1.0))
+		var tile_width := width / repeat_x
+		var tile_height := height / repeat_y
+		var columns := mini(int(ceilf(repeat_x)), 64)
+		var rows := mini(int(ceilf(repeat_y)), 64)
+		for column in range(columns):
+			for row in range(rows):
+				var position := offset + Vector2(
+					-width / 2.0 + column * tile_width,
+					-height / 2.0 + row * tile_height)
+				draw_texture_rect(texture, Rect2(position, Vector2(tile_width, tile_height)),
+					false, Color(1, 1, 1, alpha))
+	else:
+		var natural := texture.get_size()
+		var position := offset - natural / 2.0
+		draw_texture_rect(texture, Rect2(position, natural), false, Color(1, 1, 1, alpha))
+	return true
+
+
+func _draw_reference(ref: String, transform: Transform2D, alpha: float,
+		seen_objects: Dictionary) -> bool:
+	if seen_objects.has(ref):
+		return false
+	var object := DataStore.get_object(ref)
+	if object.is_empty():
+		return false
+	seen_objects[ref] = true
+	for child_value in _array(object.get("children", [])):
+		_draw_node(_dict(child_value), transform, alpha, seen_objects)
+	seen_objects.erase(ref)
+	return true
+
+
+func _texture_for(sprite: Dictionary, frame: int) -> Texture2D:
+	var frame_count := int(sprite.get("frames", 0))
+	if frame_count <= 0:
+		return null
+	var index := clampi(frame, 0, frame_count - 1) + 1
+	var directory := str(sprite.get("dir", ""))
+	var path := "%s/%s/%d.png" % [App.SPRITE_DIR, directory, index]
+
+	if _texture_cache.has(path):
+		return _texture_cache[path] as Texture2D
+
+	var texture: Texture2D = null
+	var absolute := App.absolute_path(path)
+	var image := Image.load_from_file(absolute)
+	if image != null and not image.is_empty():
+		texture = ImageTexture.create_from_image(image)
+	else:
+		if not _missing_textures.has(path):
+			push_warning("[SceneView] PNG manquant : %s" % path)
+			_missing_textures[path] = true
+	_texture_cache[path] = texture
+	return texture
+
+
+func _background_color(attrs: Dictionary) -> Color:
+	if attrs.has("bgR") and attrs.has("bgG") and attrs.has("bgB"):
+		return Color8(
+			_clamp_byte(_number(attrs["bgR"])),
+			_clamp_byte(_number(attrs["bgG"])),
+			_clamp_byte(_number(attrs["bgB"])))
+	return Color.BLACK
+
+
+func _clamp_byte(value: float) -> int:
+	return clampi(int(round(clampf(value, 0.0, 1.0) * 255.0)), 0, 255)
+
+
+func _number(value: Variant, fallback: float = 0.0) -> float:
+	if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
+		return float(value)
+	return fallback
+
+
+func _dict(value: Variant) -> Dictionary:
+	return value if typeof(value) == TYPE_DICTIONARY else {}
+
+
+func _array(value: Variant) -> Array:
+	return value if typeof(value) == TYPE_ARRAY else []

@@ -1,0 +1,32 @@
+; Engine configuration — Galaxy Siege 3 reconstruction
+; Étape 1 : viewer de référence, aucune logique de gameplay.
+config_version=5
+
+[application]
+
+config/name="Galaxy Siege 3 — Reconstruction"
+config/description="Viewer de référence des 11 scènes extraites de l'APK (étape 1)."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+App="*res://scripts/autoload/app.gd"
+DataStore="*res://scripts/autoload/data_store.gd"
+Router="*res://scripts/autoload/router.gd"
+
+[display]
+
+window/size/viewport_width=820
+window/size/viewport_height=480
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="disabled"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_2d=0
+textures/default_filters/use_nearest_mipmap_filter=false

@@ -1,0 +1,111 @@
+{
+ "thresholds": {
+  "meanAbs": 2.0,
+  "pctOver16": 1.5
+ },
+ "referenceDir": "docs\\renders\\reference",
+ "godotDir": "docs\\renders\\godot",
+ "scenes": {
+  "hangar": {
+   "meanAbs": 0.4143,
+   "pctOver8": 1.851,
+   "pctOver16": 0.404,
+   "maxChannel": 255,
+   "reference": "docs\\renders\\reference\\hangar.png",
+   "rendered": "docs\\renders\\godot\\hangar.png",
+   "ok": true
+  },
+  "mapScene": {
+   "meanAbs": 0.4221,
+   "pctOver8": 1.461,
+   "pctOver16": 0.094,
+   "maxChannel": 178,
+   "reference": "docs\\renders\\reference\\mapScene.png",
+   "rendered": "docs\\renders\\godot\\mapScene.png",
+   "ok": true
+  },
+  "trophyRoom": {
+   "meanAbs": 0.3433,
+   "pctOver8": 1.016,
+   "pctOver16": 0.332,
+   "maxChannel": 52,
+   "reference": "docs\\renders\\reference\\trophyRoom.png",
+   "rendered": "docs\\renders\\godot\\trophyRoom.png",
+   "ok": true
+  },
+  "shop": {
+   "meanAbs": 0.3903,
+   "pctOver8": 1.892,
+   "pctOver16": 0.48,
+   "maxChannel": 255,
+   "reference": "docs\\renders\\reference\\shop.png",
+   "rendered": "docs\\renders\\godot\\shop.png",
+   "ok": true
+  },
+  "settings": {
+   "meanAbs": 0.3668,
+   "pctOver8": 1.73,
+   "pctOver16": 0.282,
+   "maxChannel": 54,
+   "reference": "docs\\renders\\reference\\settings.png",
+   "rendered": "docs\\renders\\godot\\settings.png",
+   "ok": true
+  },
+  "level1": {
+   "meanAbs": 0.302,
+   "pctOver8": 1.671,
+   "pctOver16": 0.365,
+   "maxChannel": 156,
+   "reference": "docs\\renders\\reference\\level1.png",
+   "rendered": "docs\\renders\\godot\\level1.png",
+   "ok": true
+  },
+  "mainMenu": {
+   "meanAbs": 0.1126,
+   "pctOver8": 0.582,
+   "pctOver16": 0.314,
+   "maxChannel": 156,
+   "reference": "docs\\renders\\reference\\mainMenu.png",
+   "rendered": "docs\\renders\\godot\\mainMenu.png",
+   "ok": true
+  },
+  "winroom": {
+   "meanAbs": 0.1464,
+   "pctOver8": 0.167,
+   "pctOver16": 0.165,
+   "maxChannel": 133,
+   "reference": "docs\\renders\\reference\\winroom.png",
+   "rendered": "docs\\renders\\godot\\winroom.png",
+   "ok": true
+  },
+  "details": {
+   "meanAbs": 0.4941,
+   "pctOver8": 1.981,
+   "pctOver16": 0.34,
+   "maxChannel": 62,
+   "reference": "docs\\renders\\reference\\details.png",
+   "rendered": "docs\\renders\\godot\\details.png",
+   "ok": true
+  },
+  "recordsRoom": {
+   "meanAbs": 0.1918,
+   "pctOver8": 0.375,
+   "pctOver16": 0.317,
+   "maxChannel": 134,
+   "reference": "docs\\renders\\reference\\recordsRoom.png",
+   "rendered": "docs\\renders\\godot\\recordsRoom.png",
+   "ok": true
+  },
+  "craft": {
+   "meanAbs": 0.3652,
+   "pctOver8": 1.66,
+   "pctOver16": 0.66,
+   "maxChannel": 255,
+   "reference": "docs\\renders\\reference\\craft.png",
+   "rendered": "docs\\renders\\godot\\craft.png",
+   "ok": true
+  }
+ },
+ "ok": true,
+ "errors": []
+}

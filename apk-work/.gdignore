@@ -1,0 +1,2 @@
+# Empêche Godot d'importer les 1 400 assets extraits (PNG/SVG/MP3).
+# Les PNG restent lisibles par Image.load_from_file() pour le viewer.

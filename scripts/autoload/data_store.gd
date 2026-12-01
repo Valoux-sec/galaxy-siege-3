@@ -1,0 +1,246 @@
+extends Node
+## Chargement et validation centralisés des 12 fichiers JSON de Data/.
+##
+## Aucune donnée n'est modifiée : le store est en lecture seule. Les erreurs
+## structurelles sont remontées dans `errors`, les écarts connus (HISTORY,
+## textures sans sprite, RNG non validé) dans `warnings`.
+
+signal data_loaded
+signal data_failed(errors: PackedStringArray)
+
+const FILES := {
+	"manifest": "res://Data/manifest.json",
+	"class_registry": "res://Data/class_registry.json",
+	"scenes": "res://Data/scenes.json",
+	"objects": "res://Data/objects.json",
+	"textures": "res://Data/textures.json",
+	"symbols": "res://Data/symbols.json",
+	"sounds": "res://Data/sounds.json",
+	"fonts": "res://Data/fonts.json",
+	"texts": "res://Data/texts.json",
+	"modules": "res://Data/modules.json",
+	"enemies": "res://Data/enemies.json",
+	"levels": "res://Data/levels.json",
+}
+
+var data: Dictionary = {}
+var errors: PackedStringArray = PackedStringArray()
+var warnings: PackedStringArray = PackedStringArray()
+var counts: Dictionary = {}
+var loaded := false
+
+
+func _ready() -> void:
+	load_all()
+
+
+func load_all() -> bool:
+	data.clear()
+	errors.clear()
+	warnings.clear()
+	counts.clear()
+
+	for key in FILES.keys():
+		_load_file(str(key), str(FILES[key]))
+
+	loaded = errors.is_empty()
+	if loaded:
+		_validate()
+		loaded = errors.is_empty()
+
+	if loaded:
+		print("[DataStore] %d fichiers JSON chargés." % data.size())
+		for warning in warnings:
+			print("[DataStore] avertissement : %s" % warning)
+		data_loaded.emit()
+	else:
+		for error in errors:
+			push_error("[DataStore] " + error)
+		data_failed.emit(errors)
+	return loaded
+
+
+func _load_file(key: String, path: String) -> void:
+	if not FileAccess.file_exists(path):
+		errors.append("%s introuvable (%s)" % [key, path])
+		return
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		errors.append("%s illisible (%s, erreur %d)" % [key, path, FileAccess.get_open_error()])
+		return
+	var text := file.get_as_text()
+	file.close()
+
+	var json := JSON.new()
+	var parse_error := json.parse(text)
+	if parse_error != OK:
+		errors.append("%s : JSON invalide ligne %d (%s)" % [
+			key, json.get_error_line(), json.get_error_message()])
+		return
+	if typeof(json.data) != TYPE_DICTIONARY:
+		errors.append("%s : racine JSON inattendue (type %d)" % [key, typeof(json.data)])
+		return
+	data[key] = json.data
+
+
+func _validate() -> void:
+	var manifest := _dict("manifest")
+	var expected := _dict_from(manifest.get("counts", {}))
+
+	var scenes := _dict_from(_dict("scenes").get("scenes", {}))
+	var objects := _dict_from(_dict("objects").get("objects", {}))
+	var textures := _dict_from(_dict("textures").get("textures", {}))
+	var symbols := _array_from(_dict("symbols").get("symbols", []))
+	var sounds := _array_from(_dict("sounds").get("sounds", []))
+	var fonts := _array_from(_dict("fonts").get("fonts", []))
+	var modules := _dict_from(_dict("modules").get("types", {}))
+	var languages := _dict_from(_dict("texts").get("languages", {}))
+	var levels := _dict("levels")
+	var enemies := _dict("enemies")
+
+	var with_sprite := 0
+	for texture_value in textures.values():
+		var texture := _dict_from(texture_value)
+		if typeof(texture.get("sprite", null)) == TYPE_DICTIONARY:
+			with_sprite += 1
+
+	counts = {
+		"files": data.size(),
+		"scenes": scenes.size(),
+		"objects": objects.size(),
+		"textures": textures.size(),
+		"texturesWithSprite": with_sprite,
+		"symbols": symbols.size(),
+		"sounds": sounds.size(),
+		"fonts": fonts.size(),
+		"modules": modules.size(),
+		"textsDefault": _dict_from(languages.get("default", {})).size(),
+		"textsRu": _dict_from(languages.get("ru", {})).size(),
+	}
+
+	_check_equal("fichiers JSON", counts["files"], 12)
+	_check_equal("scènes", counts["scenes"], int(expected.get("scenes", -1)))
+	_check_equal("objets", counts["objects"], int(expected.get("objects", -1)))
+	_check_equal("textures", counts["textures"], int(expected.get("textures", -1)))
+	_check_equal("textures liées", counts["texturesWithSprite"],
+		int(expected.get("texturesWithSprite", -1)))
+	_check_equal("symboles", counts["symbols"], int(expected.get("symbols", -1)))
+	_check_equal("sons", counts["sounds"], int(expected.get("sounds", -1)))
+	_check_equal("polices", counts["fonts"], int(expected.get("fonts", -1)))
+	_check_equal("modules", counts["modules"], int(expected.get("modules", -1)))
+
+	var expected_texts := _dict_from(expected.get("textKeys", {}))
+	_check_equal("textes EN", counts["textsDefault"], int(expected_texts.get("default", -1)))
+	_check_equal("textes RU", counts["textsRu"], int(expected_texts.get("ru", -1)))
+
+	if int(levels.get("count", -1)) != 128:
+		errors.append("levels.count : %s (attendu 128)" % str(levels.get("count")))
+	if _dict_from(enemies.get("sizes", {})).size() != 3:
+		errors.append("enemies.sizes : 3 tailles attendues")
+	if scenes.is_empty():
+		errors.append("scenes.scenes est vide")
+	if objects.is_empty():
+		errors.append("objects.objects est vide")
+
+	# Références d'objets et animations utilisées.
+	var object_refs := {}
+	var animations := {}
+	for scene_value in scenes.values():
+		_scan(_dict_from(scene_value), object_refs, animations)
+	for object_value in objects.values():
+		_scan(_dict_from(object_value), object_refs, animations)
+
+	var missing_refs := 0
+	for ref in object_refs.keys():
+		if not objects.has(ref):
+			missing_refs += 1
+	if missing_refs > 0:
+		errors.append("%d libReference non résolues" % missing_refs)
+	counts["unresolvedReferences"] = missing_refs
+
+	var animations_without_sprite := 0
+	for animation_id in animations.keys():
+		var texture := _dict_from(textures.get(str(animation_id), {}))
+		if typeof(texture.get("sprite", null)) != TYPE_DICTIONARY:
+			animations_without_sprite += 1
+	counts["animationsWithoutSprite"] = animations_without_sprite
+	counts["usedAnimations"] = animations.size()
+
+	warnings.append("402 entrées HISTORY:* exclues (états d'undo de l'éditeur).")
+	warnings.append("%d textures sans sprite (NoImagePic x2, InG_resur_ fuel)." %
+		(textures.size() - with_sprite))
+	warnings.append("RNG AS3 non validé : variantes A/B dans docs/module_stats.json.")
+	warnings.append("Viewer statique : textes, tuiles et assemblages runtime non rendus.")
+
+
+func _scan(node: Dictionary, refs: Dictionary, animations: Dictionary) -> void:
+	var attrs := _dict_from(node.get("attrs", {}))
+	if attrs.has("libReference"):
+		refs[str(attrs["libReference"])] = true
+	if attrs.has("animation"):
+		animations[int(attrs["animation"])] = true
+	for child in _array_from(node.get("children", [])):
+		_scan(_dict_from(child), refs, animations)
+
+
+func _check_equal(label: String, actual: int, expected: int) -> void:
+	if expected >= 0 and actual != expected:
+		errors.append("%s : %d (attendu %d)" % [label, actual, expected])
+
+
+# --- Accès en lecture -------------------------------------------------------
+
+func scene_names() -> Array:
+	return _dict_from(_dict("scenes").get("scenes", {})).keys()
+
+
+func get_scene(scene_name: String) -> Dictionary:
+	return _dict_from(_dict_from(_dict("scenes").get("scenes", {})).get(scene_name, {}))
+
+
+func get_object(ref: String) -> Dictionary:
+	return _dict_from(_dict_from(_dict("objects").get("objects", {})).get(ref, {}))
+
+
+func get_texture(texture_id: int) -> Dictionary:
+	return _dict_from(_dict_from(_dict("textures").get("textures", {})).get(str(texture_id), {}))
+
+
+func get_text(key: String, language: String = "default") -> String:
+	var languages := _dict_from(_dict("texts").get("languages", {}))
+	var entries := _dict_from(languages.get(language, {}))
+	return str(entries.get(key, ""))
+
+
+func get_module(type_id: int) -> Dictionary:
+	return _dict_from(_dict_from(_dict("modules").get("types", {})).get(str(type_id), {}))
+
+
+func report() -> Dictionary:
+	return {
+		"ok": errors.is_empty(),
+		"errors": _to_array(errors),
+		"warnings": _to_array(warnings),
+		"counts": counts,
+		"scenes": scene_names(),
+		"jsonFiles": data.keys(),
+	}
+
+
+func _to_array(values: PackedStringArray) -> Array:
+	var result: Array = []
+	for value in values:
+		result.append(value)
+	return result
+
+
+func _dict(key: String) -> Dictionary:
+	return _dict_from(data.get(key, {}))
+
+
+func _dict_from(value: Variant) -> Dictionary:
+	return value if typeof(value) == TYPE_DICTIONARY else {}
+
+
+func _array_from(value: Variant) -> Array:
+	return value if typeof(value) == TYPE_ARRAY else []

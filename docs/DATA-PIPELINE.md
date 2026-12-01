@@ -64,7 +64,7 @@ sur les mêmes entrées produisent des fichiers identiques.
   `scale` est une propriété uniforme redondante : ne pas la multiplier avec
   `scaleX/scaleY` (4 nœuds divergent dans les scènes).
 - **Textes** : les `MTextField` ne sont pas rendus (police bitmap + contenu
-  dynamique) ; seuls leurs ancrages sont marqués. Le contenu est dans `texts.json`.
+  dynamique). Le contenu est dans `texts.json`.
 - **Sons** : 62 fichiers (18 musiques, 44 effets), liés par le nom de classe.
 
 ## Rendu de contrôle

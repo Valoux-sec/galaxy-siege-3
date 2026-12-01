@@ -1,0 +1,51 @@
+extends Node
+## Constantes globales et options de ligne de commande.
+##
+## Le viewport de référence du jeu est 820 x 480 (comme le SWF d'origine).
+## Les rendus de contrôle utilisent un SubViewport de cette taille exacte.
+
+const STAGE_SIZE := Vector2i(820, 480)
+const STAGE_RECT := Rect2(0, 0, 820, 480)
+const DATA_DIR := "res://Data"
+const SPRITE_DIR := "res://apk-work/decompiled/sprites"
+const VERSION := "0.1.0-step1"
+const DEFAULT_LANGUAGE := "default"
+
+var verify_mode := false
+var render_all := false
+var render_output := "docs/renders/godot"
+var capture_ui := ""
+var startup_scene := ""
+
+
+func _ready() -> void:
+	_parse_args(OS.get_cmdline_user_args())
+	print("[App] Galaxy Siege 3 — étape 1 — Godot %s" % Engine.get_version_info()["string"])
+	if verify_mode:
+		print("[App] mode vérification des données")
+	if render_all:
+		print("[App] mode rendu de référence -> %s" % render_output)
+
+
+func _parse_args(args: PackedStringArray) -> void:
+	for arg in args:
+		if arg == "--verify-data":
+			verify_mode = true
+		elif arg.begins_with("--render-all"):
+			render_all = true
+			var parts := arg.split("=", true, 1)
+			if parts.size() == 2 and not parts[1].is_empty():
+				render_output = parts[1]
+		elif arg.begins_with("--scene="):
+			startup_scene = arg.substr("--scene=".length())
+		elif arg.begins_with("--capture-ui="):
+			capture_ui = arg.substr("--capture-ui=".length())
+
+
+func absolute_path(path: String) -> String:
+	## Convertit un chemin projet (res://, relatif) en chemin disque.
+	if path.begins_with("res://") or path.begins_with("user://"):
+		return ProjectSettings.globalize_path(path)
+	if path.is_absolute_path():
+		return path
+	return ProjectSettings.globalize_path("res://" + path)

@@ -83,6 +83,22 @@
     border-radius: 4px; color: #ffc9c9; max-width: 760px;
   }
   .error code { color: #fff; background: #000; padding: 1px 5px; border-radius: 3px; }
+  /* Mode capture de référence : seulement la scène, en 820 x 480 exact. */
+  body.render-mode { width: 820px; height: 480px; overflow: hidden; }
+  body.render-mode header,
+  body.render-mode aside,
+  body.render-mode .toolbar,
+  body.render-mode .legend,
+  body.render-mode #error { display: none !important; }
+  body.render-mode main { display: block; height: 480px; }
+  body.render-mode .stage-wrap { display: block; height: 480px; }
+  body.render-mode .canvas-box {
+    display: block; padding: 0; margin: 0; height: 480px; overflow: hidden;
+  }
+  body.render-mode canvas {
+    width: 820px; height: 480px; max-width: none;
+    border: 0; border-radius: 0; display: block;
+  }
 </style>
 </head>
 <body>
@@ -110,8 +126,7 @@
     <div class="canvas-box"><canvas id="stage" width="820" height="480"></canvas></div>
     <div class="legend">
       <b>Images</b> : textures d'origine (image <code>frame</code>, sinon la première).
-      <b>Croix</b> : nœud sans texture (texte, bouton, logique). <b>Pointillés</b> : contours.
-      Les textes dynamiques ne sont pas rendus : seuls leurs ancrages le sont.
+      <b>Pointillés</b> : contours. Les textes dynamiques ne sont pas rendus.
     </div>
   </section>
   <aside>
@@ -125,6 +140,8 @@
 <script>
 (() => {
   "use strict";
+  const renderMode = new URLSearchParams(location.search).get("render") === "1";
+  if (renderMode) document.body.classList.add("render-mode");
   const STAGE_W = 820, STAGE_H = 480;
   const $ = (id) => document.getElementById(id);
   const canvas = $("stage");
@@ -323,24 +340,6 @@
     for (const child of node.children || []) drawNode(child, seen);
   }
 
-  function drawTextMarker(attrs, scale) {
-    const size = 6 / scale;
-    ctx.strokeStyle = "#c86bd8";
-    ctx.lineWidth = 1 / scale;
-    ctx.beginPath();
-    ctx.moveTo(-size, 0); ctx.lineTo(size, 0);
-    ctx.moveTo(0, -size); ctx.lineTo(0, size);
-    ctx.stroke();
-    if (opts.labels) {
-      const label = attrs.translatableID || attrs.text || attrs.name;
-      if (label) {
-        ctx.fillStyle = "#e6b7f2";
-        ctx.font = `${8 / scale}px ui-monospace, monospace`;
-        ctx.fillText(String(label).slice(0, 24), size + 2 / scale, 3 / scale);
-      }
-    }
-  }
-
   function drawMarker(node, t) {
     const scale = Math.sqrt(Math.abs(t.sx * t.sy)) || 1;
     if (opts.outline) {
@@ -377,7 +376,6 @@
     let drawn = false;
     if (a.animation != null) drawn = drawTexture(node);
     if (!drawn && a.libReference) drawn = drawReference(node, seen);
-    if (!drawn && node.classId === 4) drawTextMarker(a, Math.sqrt(Math.abs(t.sx * t.sy)) || 1);
 
     drawChildren(node, seen);
     if (opts.outline || opts.labels) drawMarker(node, t);

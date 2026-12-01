@@ -1,0 +1,27 @@
+# Godot 4
+.godot/
+*.translation
+# Métadonnées d'import régénérées par l'éditeur (les assets restent versionnés)
+*.import
+
+# Moteur portable local (non versionné)
+tools/godot/
+
+# Exports et builds
+build/
+Build/
+Export/
+Exports/
+export_credentials.cfg
+
+# Binaires produits
+*.exe
+*.apk
+*.aab
+*.pck
+*.zip
+
+# Journaux / OS
+*.log
+.DS_Store
+Thumbs.db
