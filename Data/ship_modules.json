@@ -1,0 +1,1165 @@
+{
+ "schema": "gs3.ship-modules/1",
+ "source": {
+  "modules": "Data/modules.json",
+  "levels": "docs/module_stats.json#stats.<type>.B",
+  "growth": "Player.initModilesTable / ParametersSet.getValues"
+ },
+ "variant": "B",
+ "calculated": true,
+ "warning": "Niveau 1 certain. Niveaux 2-10 calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
+ "grid": {
+  "width": 9,
+  "height": 5,
+  "cellPixels": 50,
+  "portSizeDefault": 13,
+  "portSizeMax": 45
+ },
+ "typeOrder": [
+  0,
+  1,
+  2,
+  3,
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  36,
+  40,
+  50,
+  55,
+  56,
+  57
+ ],
+ "types": {
+  "0": {
+   "nameKey": "CABIN",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 45,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 182,
+    "animSpeed": 0.02,
+    "controll": 1
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 45,
+     "HP": 25
+    },
+    "2": {
+     "price": 75,
+     "HP": 49
+    },
+    "3": {
+     "price": 105,
+     "HP": 98
+    },
+    "4": {
+     "price": 150,
+     "HP": 195
+    },
+    "5": {
+     "price": 210,
+     "HP": 388
+    },
+    "6": {
+     "price": 285,
+     "HP": 770
+    },
+    "7": {
+     "price": 375,
+     "HP": 1530
+    },
+    "8": {
+     "price": 480,
+     "HP": 3038
+    },
+    "9": {
+     "price": 600,
+     "HP": 6032
+    },
+    "10": {
+     "price": 735,
+     "HP": 11976
+    }
+   }
+  },
+  "1": {
+   "nameKey": "CABIN_1",
+   "premium": true,
+   "crafted": false,
+   "price": {
+    "start": 5,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 196,
+    "animSpeed": 0.021,
+    "controll": 1
+   },
+   "effects": {
+    "premiumOnly": true
+   },
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": true,
+   "levels": {
+    "1": {
+     "price": 5,
+     "HP": 7
+    },
+    "2": {
+     "price": 8,
+     "HP": 13
+    },
+    "3": {
+     "price": 11,
+     "HP": 27
+    },
+    "4": {
+     "price": 16,
+     "HP": 54
+    },
+    "5": {
+     "price": 23,
+     "HP": 108
+    },
+    "6": {
+     "price": 31,
+     "HP": 215
+    },
+    "7": {
+     "price": 41,
+     "HP": 428
+    },
+    "8": {
+     "price": 53,
+     "HP": 850
+    },
+    "9": {
+     "price": 66,
+     "HP": 1689
+    },
+    "10": {
+     "price": 81,
+     "HP": 3353
+    }
+   }
+  },
+  "2": {
+   "nameKey": "CABIN_2",
+   "premium": true,
+   "crafted": false,
+   "price": {
+    "start": 5,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 197,
+    "animSpeed": 0.022,
+    "controll": 1
+   },
+   "effects": {
+    "premiumOnly": true
+   },
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": true,
+   "levels": {
+    "1": {
+     "price": 5,
+     "HP": 8
+    },
+    "2": {
+     "price": 8,
+     "HP": 15
+    },
+    "3": {
+     "price": 11,
+     "HP": 31
+    },
+    "4": {
+     "price": 16,
+     "HP": 62
+    },
+    "5": {
+     "price": 23,
+     "HP": 124
+    },
+    "6": {
+     "price": 31,
+     "HP": 246
+    },
+    "7": {
+     "price": 41,
+     "HP": 489
+    },
+    "8": {
+     "price": 53,
+     "HP": 972
+    },
+    "9": {
+     "price": 66,
+     "HP": 1930
+    },
+    "10": {
+     "price": 81,
+     "HP": 3832
+    }
+   }
+  },
+  "3": {
+   "nameKey": "CABIN_3",
+   "premium": true,
+   "crafted": false,
+   "price": {
+    "start": 5,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 198,
+    "animSpeed": 0.023,
+    "controll": 1
+   },
+   "effects": {
+    "premiumOnly": true
+   },
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": true,
+   "levels": {
+    "1": {
+     "price": 5,
+     "HP": 6
+    },
+    "2": {
+     "price": 8,
+     "HP": 11
+    },
+    "3": {
+     "price": 11,
+     "HP": 23
+    },
+    "4": {
+     "price": 16,
+     "HP": 46
+    },
+    "5": {
+     "price": 23,
+     "HP": 93
+    },
+    "6": {
+     "price": 31,
+     "HP": 185
+    },
+    "7": {
+     "price": 41,
+     "HP": 367
+    },
+    "8": {
+     "price": 53,
+     "HP": 729
+    },
+    "9": {
+     "price": 66,
+     "HP": 1447
+    },
+    "10": {
+     "price": 81,
+     "HP": 2874
+    }
+   }
+  },
+  "5": {
+   "nameKey": "FUEL",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 3,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 51,
+    "detailAnimation": 54
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": true,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 3,
+     "fuel": 5,
+     "HP": 4
+    },
+    "2": {
+     "price": 5,
+     "fuel": 7,
+     "HP": 5
+    },
+    "3": {
+     "price": 7,
+     "fuel": 9,
+     "HP": 7
+    },
+    "4": {
+     "price": 10,
+     "fuel": 19,
+     "HP": 7
+    },
+    "5": {
+     "price": 14,
+     "fuel": 39,
+     "HP": 7
+    },
+    "6": {
+     "price": 19,
+     "fuel": 55,
+     "HP": 11
+    },
+    "7": {
+     "price": 25,
+     "fuel": 77,
+     "HP": 15
+    },
+    "8": {
+     "price": 32,
+     "fuel": 154,
+     "HP": 15
+    },
+    "9": {
+     "price": 40,
+     "fuel": 217,
+     "HP": 22
+    },
+    "10": {
+     "price": 49,
+     "fuel": 306,
+     "HP": 31
+    }
+   }
+  },
+  "10": {
+   "nameKey": "RIFFLE",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 3,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 44,
+    "gunTexture": 37,
+    "bulletType": 0,
+    "isShooter": true
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": true,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 3,
+     "HP": 12,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "2": {
+     "price": 5,
+     "HP": 12,
+     "delay": 59,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "3": {
+     "price": 7,
+     "HP": 16,
+     "delay": 39,
+     "bulletsCount": 2,
+     "damage": 1,
+     "range": 135
+    },
+    "4": {
+     "price": 10,
+     "HP": 16,
+     "delay": 25,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 135
+    },
+    "5": {
+     "price": 14,
+     "HP": 23,
+     "delay": 25,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 165
+    },
+    "6": {
+     "price": 19,
+     "HP": 23,
+     "delay": 17,
+     "bulletsCount": 3,
+     "damage": 1,
+     "range": 165
+    },
+    "7": {
+     "price": 25,
+     "HP": 23,
+     "delay": 11,
+     "bulletsCount": 4,
+     "damage": 1,
+     "range": 165
+    },
+    "8": {
+     "price": 32,
+     "HP": 33,
+     "delay": 8,
+     "bulletsCount": 4,
+     "damage": 1,
+     "range": 165
+    },
+    "9": {
+     "price": 40,
+     "HP": 47,
+     "delay": 8,
+     "bulletsCount": 4,
+     "damage": 2,
+     "range": 165
+    },
+    "10": {
+     "price": 49,
+     "HP": 47,
+     "delay": 8,
+     "bulletsCount": 5,
+     "damage": 3,
+     "range": 165
+    }
+   }
+  },
+  "15": {
+   "nameKey": "LASER",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 5,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 44,
+    "gunTexture": 39,
+    "bulletType": 1,
+    "isShooter": true
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": true,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 5,
+     "range": 210,
+     "damage": 1,
+     "delay": 90,
+     "HP": 5
+    },
+    "2": {
+     "price": 8,
+     "range": 240,
+     "damage": 1,
+     "delay": 90,
+     "HP": 5
+    },
+    "3": {
+     "price": 11,
+     "range": 270,
+     "damage": 1,
+     "delay": 90,
+     "HP": 5
+    },
+    "4": {
+     "price": 16,
+     "range": 300,
+     "damage": 1,
+     "delay": 59,
+     "HP": 5
+    },
+    "5": {
+     "price": 23,
+     "range": 330,
+     "damage": 1,
+     "delay": 39,
+     "HP": 5
+    },
+    "6": {
+     "price": 31,
+     "range": 330,
+     "damage": 2,
+     "delay": 39,
+     "HP": 7
+    },
+    "7": {
+     "price": 41,
+     "range": 330,
+     "damage": 2,
+     "delay": 25,
+     "HP": 9
+    },
+    "8": {
+     "price": 53,
+     "range": 330,
+     "damage": 5,
+     "delay": 25,
+     "HP": 9
+    },
+    "9": {
+     "price": 66,
+     "range": 360,
+     "damage": 5,
+     "delay": 17,
+     "HP": 9
+    },
+    "10": {
+     "price": 81,
+     "range": 390,
+     "damage": 5,
+     "delay": 17,
+     "HP": 13
+    }
+   }
+  },
+  "20": {
+   "nameKey": "SHIELD",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 5,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 51,
+    "detailAnimation": 52
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 5,
+     "HP": 25,
+     "range": 40
+    },
+    "2": {
+     "price": 8,
+     "HP": 25,
+     "range": 60
+    },
+    "3": {
+     "price": 11,
+     "HP": 34,
+     "range": 70
+    },
+    "4": {
+     "price": 16,
+     "HP": 46,
+     "range": 80
+    },
+    "5": {
+     "price": 23,
+     "HP": 87,
+     "range": 80
+    },
+    "6": {
+     "price": 31,
+     "HP": 163,
+     "range": 80
+    },
+    "7": {
+     "price": 41,
+     "HP": 224,
+     "range": 90
+    },
+    "8": {
+     "price": 53,
+     "HP": 306,
+     "range": 100
+    },
+    "9": {
+     "price": 66,
+     "HP": 419,
+     "range": 110
+    },
+    "10": {
+     "price": 81,
+     "HP": 574,
+     "range": 120
+    }
+   }
+  },
+  "25": {
+   "nameKey": "GRABBER",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 8,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 44
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": true,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 8,
+     "capacity": 6,
+     "range": 90,
+     "HP": 5
+    },
+    "2": {
+     "price": 13,
+     "capacity": 12,
+     "range": 160,
+     "HP": 5
+    },
+    "3": {
+     "price": 18,
+     "capacity": 24,
+     "range": 230,
+     "HP": 5
+    },
+    "4": {
+     "price": 26,
+     "capacity": 49,
+     "range": 300,
+     "HP": 5
+    },
+    "5": {
+     "price": 37,
+     "capacity": 100,
+     "range": 370,
+     "HP": 5
+    },
+    "6": {
+     "price": 50,
+     "capacity": 203,
+     "range": 440,
+     "HP": 5
+    },
+    "7": {
+     "price": 66,
+     "capacity": 410,
+     "range": 510,
+     "HP": 5
+    },
+    "8": {
+     "price": 85,
+     "capacity": 830,
+     "range": 580,
+     "HP": 5
+    },
+    "9": {
+     "price": 106,
+     "capacity": 1679,
+     "range": 650,
+     "HP": 5
+    },
+    "10": {
+     "price": 130,
+     "capacity": 3397,
+     "range": 720,
+     "HP": 5
+    }
+   }
+  },
+  "30": {
+   "nameKey": "ROCKET",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 7,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 44,
+    "gunTexture": 34,
+    "bulletName": "rocket",
+    "isShooter": true
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 7,
+     "damage": 6,
+     "HP": 5,
+     "range": 150,
+     "delay": 250
+    },
+    "2": {
+     "price": 11,
+     "damage": 8,
+     "HP": 7,
+     "range": 150,
+     "delay": 250
+    },
+    "3": {
+     "price": 16,
+     "damage": 11,
+     "HP": 9,
+     "range": 150,
+     "delay": 250
+    },
+    "4": {
+     "price": 23,
+     "damage": 11,
+     "HP": 13,
+     "range": 180,
+     "delay": 250
+    },
+    "5": {
+     "price": 32,
+     "damage": 16,
+     "HP": 19,
+     "range": 180,
+     "delay": 250
+    },
+    "6": {
+     "price": 44,
+     "damage": 23,
+     "HP": 27,
+     "range": 180,
+     "delay": 250
+    },
+    "7": {
+     "price": 58,
+     "damage": 33,
+     "HP": 39,
+     "range": 180,
+     "delay": 250
+    },
+    "8": {
+     "price": 74,
+     "damage": 66,
+     "HP": 39,
+     "range": 180,
+     "delay": 250
+    },
+    "9": {
+     "price": 93,
+     "damage": 93,
+     "HP": 39,
+     "range": 210,
+     "delay": 250
+    },
+    "10": {
+     "price": 114,
+     "damage": 93,
+     "HP": 77,
+     "range": 210,
+     "delay": 250
+    }
+   }
+  },
+  "35": {
+   "nameKey": "ALIENGUN",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 14,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 55,
+    "gunTexture": 41,
+    "bulletType": 4,
+    "isShooter": true
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 14,
+     "HP": 10,
+     "delay": 90,
+     "bulletsCount": 2,
+     "damage": 2,
+     "range": 180
+    },
+    "2": {
+     "price": 23,
+     "HP": 10,
+     "delay": 59,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    },
+    "3": {
+     "price": 32,
+     "HP": 14,
+     "delay": 39,
+     "bulletsCount": 3,
+     "damage": 2,
+     "range": 180
+    },
+    "4": {
+     "price": 46,
+     "HP": 19,
+     "delay": 39,
+     "bulletsCount": 4,
+     "damage": 2,
+     "range": 180
+    },
+    "5": {
+     "price": 65,
+     "HP": 19,
+     "delay": 25,
+     "bulletsCount": 4,
+     "damage": 2,
+     "range": 180
+    },
+    "6": {
+     "price": 88,
+     "HP": 19,
+     "delay": 17,
+     "bulletsCount": 4,
+     "damage": 3,
+     "range": 180
+    },
+    "7": {
+     "price": 116,
+     "HP": 19,
+     "delay": 17,
+     "bulletsCount": 5,
+     "damage": 5,
+     "range": 180
+    },
+    "8": {
+     "price": 149,
+     "HP": 27,
+     "delay": 11,
+     "bulletsCount": 5,
+     "damage": 5,
+     "range": 180
+    },
+    "9": {
+     "price": 186,
+     "HP": 27,
+     "delay": 11,
+     "bulletsCount": 5,
+     "damage": 11,
+     "range": 180
+    },
+    "10": {
+     "price": 228,
+     "HP": 39,
+     "delay": 11,
+     "bulletsCount": 6,
+     "damage": 11,
+     "range": 180
+    }
+   }
+  },
+  "36": {
+   "nameKey": "PLASMA",
+   "premium": true,
+   "crafted": false,
+   "price": {
+    "start": 14,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 44,
+    "gunTexture": 163,
+    "bulletType": 5,
+    "isShooter": true
+   },
+   "effects": {
+    "premiumOnly": true
+   },
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": true,
+   "levels": {
+    "1": {
+     "price": 14,
+     "damage": 10,
+     "range": 220,
+     "HP": 20,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "2": {
+     "price": 23,
+     "damage": 14,
+     "range": 220,
+     "HP": 28,
+     "delay": 70,
+     "bulletsCount": 2
+    },
+    "3": {
+     "price": 32,
+     "damage": 14,
+     "range": 220,
+     "HP": 39,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "4": {
+     "price": 46,
+     "damage": 14,
+     "range": 220,
+     "HP": 78,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "5": {
+     "price": 65,
+     "damage": 19,
+     "range": 220,
+     "HP": 111,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "6": {
+     "price": 88,
+     "damage": 27,
+     "range": 220,
+     "HP": 156,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "7": {
+     "price": 116,
+     "damage": 27,
+     "range": 250,
+     "HP": 220,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "8": {
+     "price": 149,
+     "damage": 39,
+     "range": 280,
+     "HP": 220,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "9": {
+     "price": 186,
+     "damage": 55,
+     "range": 280,
+     "HP": 310,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "10": {
+     "price": 228,
+     "damage": 55,
+     "range": 310,
+     "HP": 437,
+     "delay": 46,
+     "bulletsCount": 2
+    }
+   }
+  },
+  "40": {
+   "nameKey": "SHIELD2",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 90,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 51,
+    "detailAnimation": 138
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 90,
+     "HP": 600,
+     "range": 80
+    },
+    "2": {
+     "price": 150,
+     "HP": 600,
+     "range": 100
+    },
+    "3": {
+     "price": 210,
+     "HP": 820,
+     "range": 110
+    },
+    "4": {
+     "price": 300,
+     "HP": 1536,
+     "range": 110
+    },
+    "5": {
+     "price": 420,
+     "HP": 2101,
+     "range": 120
+    },
+    "6": {
+     "price": 570,
+     "HP": 3934,
+     "range": 120
+    },
+    "7": {
+     "price": 750,
+     "HP": 5382,
+     "range": 130
+    },
+    "8": {
+     "price": 960,
+     "HP": 10074,
+     "range": 130
+    },
+    "9": {
+     "price": 1200,
+     "HP": 13782,
+     "range": 140
+    },
+    "10": {
+     "price": 1470,
+     "HP": 25796,
+     "range": 140
+    }
+   }
+  },
+  "50": {
+   "nameKey": "CRAFTED",
+   "premium": false,
+   "crafted": true,
+   "price": null,
+   "visual": {
+    "animation": 44,
+    "gunTexture": 45,
+    "bulletType": 0,
+    "isShooter": true
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {}
+  },
+  "55": {
+   "nameKey": "NUKE",
+   "premium": false,
+   "crafted": false,
+   "price": null,
+   "visual": {
+    "animation": 44,
+    "button": "mod_nuke"
+   },
+   "effects": {},
+   "special": {
+    "button": true,
+    "priceByLevel": [
+     100,
+     300,
+     600
+    ],
+    "HP": 20
+   },
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {}
+  },
+  "56": {
+   "nameKey": "HEAL",
+   "premium": false,
+   "crafted": false,
+   "price": null,
+   "visual": {
+    "animation": 44,
+    "button": "mod_heal"
+   },
+   "effects": {},
+   "special": {
+    "button": true,
+    "priceFormula": "50 * (int(level*level) / 2 + 1)",
+    "HP": 15
+   },
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {}
+  },
+  "57": {
+   "nameKey": "CALL",
+   "premium": false,
+   "crafted": false,
+   "price": null,
+   "visual": {
+    "animation": 44,
+    "button": "mod_call"
+   },
+   "effects": {},
+   "special": {
+    "button": true,
+    "priceByLevel": [
+     100,
+     300,
+     600
+    ],
+    "HP": "10 * level"
+   },
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {}
+  }
+ }
+}

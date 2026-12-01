@@ -1,0 +1,573 @@
+class_name HangarOverlay
+extends Control
+## Couche interactive du hangar : grille, modules, glisser-déposer, sélection
+## et informations. Le décor statique (planètes, boutons, panneaux) est rendu
+## en dessous par le SceneView de l'étape 1.
+
+signal state_changed
+signal selection_changed(module_id: String)
+
+const GRID_ORIGIN := Vector2(278, 110)
+const CELL := 50.0
+const GRID_RECT := Rect2(253, 85, 450, 250)
+const DRAG_THRESHOLD := 7.0
+const STORE_COLUMNS := 4
+
+var state: ShipState = null
+var selected_id := ""
+var drag_id := ""
+var press_id := ""
+var press_position := Vector2.ZERO
+var drag_position := Vector2.ZERO
+var mouse_position := Vector2.ZERO
+var mouse_inside := false
+var _touch_active := false
+var _flash_cells: Array = []
+var _flash_timer := 0.0
+var _status_message := ""
+var _status_timer := 0.0
+var _status_error := false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL
+	mouse_entered.connect(_mouse_entered)
+	mouse_exited.connect(_mouse_exited)
+	set_process(true)
+	queue_redraw()
+
+
+func set_state(value: ShipState, select_id: String = "") -> void:
+	state = value
+	selected_id = select_id if value != null and value.get_module(select_id) != null else ""
+	drag_id = ""
+	press_id = ""
+	_flash_cells.clear()
+	_flash_timer = 0.0
+	_status_message = ""
+	_status_timer = 0.0
+	queue_redraw()
+
+
+func set_selected(module_id: String) -> void:
+	selected_id = module_id if state != null and state.get_module(module_id) != null else ""
+	queue_redraw()
+
+
+func selected_module() -> ShipModule:
+	if state == null or selected_id.is_empty():
+		return null
+	return state.get_module(selected_id)
+
+
+func _process(delta: float) -> void:
+	if _flash_timer > 0.0:
+		_flash_timer = maxf(0.0, _flash_timer - delta)
+		queue_redraw()
+	if _status_timer > 0.0:
+		_status_timer = maxf(0.0, _status_timer - delta)
+		if _status_timer == 0.0:
+			_status_message = ""
+			queue_redraw()
+
+
+func _draw() -> void:
+	_draw_cells()
+	_draw_links()
+	_draw_store_modules()
+	_draw_ship_modules()
+	_draw_drag()
+	_draw_range_circle()
+	_draw_highlights()
+	_draw_top_bar()
+	_draw_description()
+	_draw_flash()
+
+
+# --- Géométrie et dessin ----------------------------------------------------
+
+func cell_center(cell: Vector2i) -> Vector2:
+	return GRID_ORIGIN + Vector2(cell.x * CELL, cell.y * CELL)
+
+
+func cell_at(point: Vector2) -> Vector2i:
+	var local := point - GRID_ORIGIN
+	return Vector2i(floori(local.x / CELL), floori(local.y / CELL))
+
+
+func point_in_grid(point: Vector2) -> bool:
+	return GRID_RECT.has_point(point)
+
+
+func _draw_cells() -> void:
+	if state == null:
+		return
+	for row in range(ShipGrid.HEIGHT):
+		for column in range(ShipGrid.WIDTH):
+			var cell := Vector2i(column, row)
+			var center := cell_center(cell)
+			var unlocked := state.cell_is_unlocked(cell)
+			var texture := HangarAssets.texture(69 if unlocked else 70, 0)
+			if texture != null:
+				var size := texture.get_size()
+				var modulate := Color(1, 1, 1, 0.78 if unlocked else 0.38)
+				draw_set_transform(center, 0.0, Vector2.ONE)
+				draw_texture_rect(texture, Rect2(-size / 2.0, size), false, modulate)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			if not unlocked:
+				draw_line(center + Vector2(-9, -9), center + Vector2(9, 9),
+					Color(0.75, 0.83, 0.78, 0.28), 1.0)
+				draw_line(center + Vector2(-9, 9), center + Vector2(9, -9),
+					Color(0.75, 0.83, 0.78, 0.28), 1.0)
+	if point_in_grid(mouse_position):
+		var hover := cell_at(mouse_position)
+		if state.cell_is_unlocked(hover):
+			draw_rect(Rect2(cell_center(hover) - Vector2(24, 24), Vector2(48, 48)),
+				Color(0.34, 0.9, 0.65, 0.45), false, 1.0)
+
+
+func _draw_links() -> void:
+	if state == null:
+		return
+	var occupied := state.grid.occupied_cells()
+	for row in range(ShipGrid.HEIGHT):
+		for column in range(ShipGrid.WIDTH):
+			var cell := Vector2i(column, row)
+			if occupied.has(cell):
+				continue
+			var code := 0
+			if occupied.has(cell + Vector2i.RIGHT):
+				code += 1
+			if occupied.has(cell + Vector2i.UP):
+				code += 2
+			if occupied.has(cell + Vector2i.LEFT):
+				code += 4
+			if occupied.has(cell + Vector2i.DOWN):
+				code += 8
+			if code <= 2 or code == 4 or code == 8:
+				continue
+			var frame := code - 3
+			if code == 9 and occupied.has(cell + Vector2i.RIGHT) and occupied.has(cell + Vector2i.DOWN):
+				frame = 5
+			elif code == 12 and occupied.has(cell + Vector2i.LEFT) and occupied.has(cell + Vector2i.DOWN):
+				frame = 1
+			var texture := HangarAssets.texture(53, frame)
+			if texture == null:
+				continue
+			var center := cell_center(cell)
+			var size := texture.get_size()
+			draw_set_transform(center, 0.0, Vector2.ONE)
+			draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
+				Color(1, 1, 1, 0.70))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_store_modules() -> void:
+	if state == null:
+		return
+	var store := _visible_store_modules()
+	for index in range(store.size()):
+		var module: ShipModule = store[index]
+		var center := _store_position(index, store.size())
+		_draw_module(module, center, false)
+
+
+func _draw_ship_modules() -> void:
+	if state == null:
+		return
+	for module in state.get_ship_modules():
+		if module.id == drag_id:
+			continue
+		_draw_module(module, cell_center(module.cell), false)
+
+
+func _draw_module(module: ShipModule, center: Vector2, ghost: bool) -> void:
+	var layers := HangarAssets.module_layers(module)
+	var alpha := 0.72 if ghost else 1.0
+	for value in layers:
+		var layer: Dictionary = value
+		var texture: Texture2D = layer.get("texture", null)
+		if texture == null:
+			continue
+		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
+		var rotation := float(layer.get("rotation", 0.0))
+		var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
+		var size := texture.get_size()
+		draw_set_transform(center + offset, rotation, scale_value)
+		draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
+			Color(1, 1, 1, alpha))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_drag() -> void:
+	if state == null or drag_id.is_empty():
+		return
+	var module := state.get_module(drag_id)
+	if module == null:
+		return
+	var center := drag_position
+	if point_in_grid(drag_position):
+		center = cell_center(cell_at(drag_position))
+	_draw_module(module, center, true)
+	if point_in_grid(drag_position):
+		var cell := cell_at(drag_position)
+		var ok := _can_preview(module, cell)
+		var color := Color(0.32, 0.95, 0.56, 0.72) if ok else Color(1.0, 0.32, 0.28, 0.78)
+		draw_rect(Rect2(cell_center(cell) - Vector2(24, 24), Vector2(48, 48)),
+			color, false, 2.0)
+		if not ok:
+			draw_line(cell_center(cell) + Vector2(-15, -15),
+				cell_center(cell) + Vector2(15, 15), color, 2.0)
+			draw_line(cell_center(cell) + Vector2(-15, 15),
+				cell_center(cell) + Vector2(15, -15), color, 2.0)
+
+
+func _can_preview(module: ShipModule, cell: Vector2i) -> bool:
+	if state == null or module == null:
+		return false
+	var check := state.grid.can_place(cell, module.footprint, module.rotation,
+		module.id, module.allowed_rotations)
+	if not bool(check.get("ok", false)):
+		return false
+	for value in check.get("cells", []):
+		if not state.cell_is_unlocked(value):
+			return false
+	return true
+
+
+func _draw_range_circle() -> void:
+	var module := selected_module()
+	if module == null or module.location != "ship":
+		return
+	var range_value := float(module.stat("range", 0))
+	if range_value <= 0.0:
+		return
+	draw_arc(cell_center(module.cell), range_value, 0.0, TAU, 96,
+		Color(0.24, 0.86, 0.68, 0.16), 1.0, true)
+
+
+func _draw_highlights() -> void:
+	if state == null:
+		return
+	var hover_id := _module_at(mouse_position) if mouse_inside and drag_id.is_empty() else ""
+	for module in state.get_ship_modules():
+		if module.id == drag_id:
+			continue
+		var center := cell_center(module.cell)
+		if module.id == selected_id:
+			_draw_highlight(center, 0.92)
+		elif module.id == hover_id:
+			_draw_highlight(center, 0.42)
+	var store := _visible_store_modules()
+	for index in range(store.size()):
+		var module: ShipModule = store[index]
+		var center := _store_position(index, store.size())
+		if module.id == selected_id:
+			_draw_highlight(center, 0.92)
+		elif module.id == hover_id:
+			_draw_highlight(center, 0.42)
+
+
+func _draw_highlight(center: Vector2, alpha: float) -> void:
+	var texture := HangarAssets.texture(75, 0)
+	if texture == null:
+		draw_rect(Rect2(center - Vector2(27, 27), Vector2(54, 54)),
+			Color(0.36, 0.95, 0.68, alpha * 0.45), false, 2.0)
+		return
+	var size := texture.get_size()
+	draw_set_transform(center, 0.0, Vector2.ONE)
+	draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
+		Color(1, 1, 1, alpha))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_top_bar() -> void:
+	if state == null:
+		return
+	var font_asset := HangarAssets.font()
+	var totals := state.totals()
+	var text_color := Color("#e4f1fb")
+	draw_string(font_asset, Vector2(310, 36), str(int(totals["fuel"])),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, text_color)
+	draw_string(font_asset, Vector2(399, 36), str(int(totals["capacity"])),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, text_color)
+	draw_string(font_asset, Vector2(485, 36),
+		"%d/%d" % [int(totals["modules"]), state.port_size],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, text_color)
+	draw_string(font_asset, Vector2(712, 36), str(state.crystals),
+		HORIZONTAL_ALIGNMENT_CENTER, 90, 14, Color("#ffe6a0"))
+	draw_string(font_asset, Vector2(310, 68), "Archinix (2)",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.66, 0.82, 0.70, 0.9))
+	draw_string(font_asset, Vector2(712, 438), "LAUNCH",
+		HORIZONTAL_ALIGNMENT_CENTER, 90, 12, Color(1, 0.92, 0.72, 0.82))
+
+
+func _draw_description() -> void:
+	if state == null:
+		return
+	var font_asset := HangarAssets.font()
+	# DescriptionFrame est placé à (179, 433) dans la scène d'origine ; seuls
+	# ses textes sont ancrés dans le panneau visible (x 190..450, y 400..480).
+	var panel_x := 188.0
+	var panel_y := 404.0
+	var module := selected_module()
+	var values_rows := 0
+	if module != null:
+		var title := DataStore.get_text(module.name_key, "default")
+		if title.is_empty():
+			title = module.name_key
+		var prefix := "★ " if module.premium else ""
+		draw_string(font_asset, Vector2(panel_x, panel_y),
+			"%s%s  ·  niveau %d" % [prefix, title, module.level],
+			HORIZONTAL_ALIGNMENT_LEFT, 255, 12, Color("#f2e6ff"))
+		var values: Array = []
+		values.append(["Prix", str(module.price)])
+		values.append(["PV", str(int(module.stat("HP", 0)))])
+		if int(module.stat("damage", 0)) > 0:
+			values.append(["Dégâts", str(int(module.stat("damage", 0)))])
+		if int(module.stat("range", 0)) > 0:
+			values.append(["Portée", str(int(module.stat("range", 0)))])
+		if int(module.stat("capacity", 0)) > 0:
+			values.append(["Capacité", str(int(module.stat("capacity", 0)))])
+		if int(module.stat("fuel", 0)) > 0:
+			values.append(["Carburant", str(int(module.stat("fuel", 0)))])
+		if float(module.stat("delay", 0)) > 0:
+			values.append(["Recharge", "%.2f s" % (float(module.stat("delay")) / 60.0)])
+		var index := 0
+		for pair in values:
+			var column := index % 3
+			var row := index / 3
+			draw_string(font_asset, Vector2(panel_x + column * 84, panel_y + 17 + row * 15),
+				"%s : %s" % [pair[0], pair[1]], HORIZONTAL_ALIGNMENT_LEFT, 82,
+				9, Color(0.83, 0.92, 0.97, 0.9))
+			index += 1
+		values_rows = maxi(1, int(ceil(float(values.size()) / 3.0)))
+		if _status_message.is_empty():
+			draw_string(font_asset, Vector2(panel_x, panel_y + 17 + values_rows * 15),
+				"Cliquez-glissez  ·  Suppr. pour retirer",
+				HORIZONTAL_ALIGNMENT_LEFT, 255, 9, Color(0.52, 0.66, 0.72, 0.8))
+	if not _status_message.is_empty():
+		var color := Color(1.0, 0.58, 0.48, 0.95) if _status_error \
+			else Color(0.54, 0.97, 0.72, 0.95)
+		draw_string(font_asset, Vector2(panel_x, panel_y + 17 + values_rows * 15 + 15),
+			_status_message, HORIZONTAL_ALIGNMENT_LEFT, 255, 9, color)
+
+
+func _draw_flash() -> void:
+	if _flash_timer <= 0.0:
+		return
+	var alpha := clampf(_flash_timer / 1.1, 0.0, 1.0) * 0.7
+	for value in _flash_cells:
+		var cell: Vector2i = value
+		draw_rect(Rect2(cell_center(cell) - Vector2(24, 24), Vector2(48, 48)),
+			Color(1.0, 0.22, 0.18, alpha), false, 2.0)
+
+
+# --- Entrée et mutations ---------------------------------------------------
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if _touch_active:
+			return
+		var mouse_event := event as InputEventMouseButton
+		if mouse_event.button_index != MOUSE_BUTTON_LEFT:
+			if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_RIGHT:
+				_cancel_drag()
+			return
+		if mouse_event.pressed:
+			_begin_press(mouse_event.position)
+		else:
+			_end_press(mouse_event.position)
+		accept_event()
+	elif event is InputEventMouseMotion:
+		if _touch_active:
+			return
+		var motion := event as InputEventMouseMotion
+		_move_pointer(motion.position)
+		accept_event()
+	elif event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		_touch_active = true
+		if touch.pressed:
+			_begin_press(touch.position)
+		else:
+			_end_press(touch.position)
+		accept_event()
+	elif event is InputEventScreenDrag:
+		var touch_drag := event as InputEventScreenDrag
+		_touch_active = true
+		_move_pointer(touch_drag.position)
+		accept_event()
+	elif event is InputEventKey:
+		var key := event as InputEventKey
+		if not key.pressed or key.echo:
+			return
+		if key.keycode == KEY_ESCAPE:
+			_cancel_drag()
+			accept_event()
+		elif key.keycode == KEY_DELETE or key.keycode == KEY_BACKSPACE:
+			_remove_selected()
+			accept_event()
+
+
+func _begin_press(position: Vector2) -> void:
+	grab_focus()
+	mouse_position = position
+	mouse_inside = true
+	var module_id := _module_at(position)
+	if module_id.is_empty():
+		selected_id = ""
+		selection_changed.emit("")
+		press_id = ""
+		queue_redraw()
+		return
+	selected_id = module_id
+	press_id = module_id
+	press_position = position
+	drag_id = ""
+	selection_changed.emit(module_id)
+	queue_redraw()
+
+
+func _move_pointer(position: Vector2) -> void:
+	mouse_position = position
+	mouse_inside = point_in_grid(position) or Rect2(0, 0, 260, 380).has_point(position)
+	if press_id.is_empty():
+		queue_redraw()
+		return
+	if drag_id.is_empty() and position.distance_to(press_position) >= DRAG_THRESHOLD:
+		drag_id = press_id
+		drag_position = position
+	elif not drag_id.is_empty():
+		drag_position = position
+	queue_redraw()
+
+
+func _end_press(position: Vector2) -> void:
+	mouse_position = position
+	if drag_id.is_empty():
+		press_id = ""
+		queue_redraw()
+		return
+	var module := state.get_module(drag_id) if state != null else null
+	if module == null:
+		_cancel_drag()
+		return
+	var result: Dictionary
+	if point_in_grid(position):
+		var target := cell_at(position)
+		if module.location == "store":
+			result = state.place_from_store(module.id, target, module.rotation)
+		else:
+			result = state.move_module(module.id, target, module.rotation)
+	else:
+		if module.location == "ship":
+			result = state.remove_to_store(module.id)
+		else:
+			result = {"ok": true, "ignored": true}
+	if bool(result.get("ok", false)):
+		if not bool(result.get("ignored", false)):
+			_status_message = str(result.get("message", ""))
+			_status_error = false
+			_status_timer = 2.5
+			state_changed.emit()
+	else:
+		_flash_result(module, str(result.get("reason", "Placement impossible.")))
+	selected_id = module.id
+	drag_id = ""
+	press_id = ""
+	queue_redraw()
+
+
+func _cancel_drag() -> void:
+	press_id = ""
+	drag_id = ""
+	queue_redraw()
+
+
+func _remove_selected() -> void:
+	if state == null or selected_id.is_empty():
+		return
+	var module := state.get_module(selected_id)
+	if module == null:
+		return
+	if module.location != "ship":
+		_status_message = "Ce module est déjà dans le stock."
+		_status_error = true
+		_status_timer = 2.5
+		queue_redraw()
+		return
+	var result := state.remove_to_store(selected_id)
+	if bool(result.get("ok", false)):
+		_status_message = str(result.get("message", "Module retiré."))
+		_status_error = false
+		_status_timer = 2.5
+		state_changed.emit()
+	else:
+		_flash_result(module, str(result.get("reason", "Retrait impossible.")))
+	queue_redraw()
+
+
+func _flash_result(module: ShipModule, reason: String) -> void:
+	_status_message = reason
+	_status_error = true
+	_status_timer = 4.0
+	_flash_cells.clear()
+	_flash_cells.append(module.cell)
+	_flash_timer = 1.1
+	queue_redraw()
+
+
+func _module_at(point: Vector2) -> String:
+	if state == null:
+		return ""
+	var best_id := ""
+	var best_distance := 34.0
+	for module in state.get_ship_modules():
+		if module.id == drag_id:
+			continue
+		var distance := point.distance_to(cell_center(module.cell))
+		if distance < best_distance:
+			best_distance = distance
+			best_id = module.id
+	var store := _visible_store_modules()
+	for index in range(store.size()):
+		var module: ShipModule = store[index]
+		var distance := point.distance_to(_store_position(index, store.size()))
+		if distance < best_distance:
+			best_distance = distance
+			best_id = module.id
+	return best_id
+
+
+func _visible_store_modules() -> Array:
+	var result: Array = []
+	if state == null:
+		return result
+	for module in state.get_store_modules():
+		if module.id != drag_id:
+			result.append(module)
+	return result
+
+
+func _store_position(index: int, count: int) -> Vector2:
+	# Acceptor.realignAll() pour `defaultAcceptor` : 4 colonnes, 50 px,
+	# origine (-71, -135) relative au panneau (100, 190).
+	var rows := maxi(1, int(ceil(float(count) / float(STORE_COLUMNS))))
+	var spacing_y := 50.0
+	if rows > 1:
+		spacing_y = minf(50.0, float(328 - 50) / float(rows - 1))
+	var column := index % STORE_COLUMNS
+	var row := index / STORE_COLUMNS
+	return Vector2(29 + column * 50, 55 + row * spacing_y)
+
+
+func _mouse_entered() -> void:
+	mouse_inside = true
+
+
+func _mouse_exited() -> void:
+	mouse_inside = false
+	if drag_id.is_empty():
+		queue_redraw()

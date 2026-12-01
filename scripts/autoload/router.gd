@@ -12,6 +12,7 @@ const ROUTES := {
 	"viewer": "res://scenes/viewer.tscn",
 	"render": "res://scenes/render.tscn",
 	"generators": "res://scenes/generator_lab.tscn",
+	"hangar": "res://scenes/hangar.tscn",
 }
 
 var current_route := ""

@@ -1,0 +1,139 @@
+extends Node
+## Tests d'intégration de la couche interactive du hangar.
+##
+## Ils passent par les mêmes gestionnaires que la souris et le tactile
+## (`_begin_press` / `_move_pointer` / `_end_press`) sans dépendre du rendu.
+## Lancer :
+##   godot --headless --path . -- --verify-hangar-ui
+
+var _overlay: HangarOverlay
+var _state: ShipState
+var _checks := 0
+var _failures := 0
+var _cases: Array = []
+var _current := ""
+
+
+func _ready() -> void:
+	_run()
+
+
+func _check(label: String, condition: bool, detail: String = "") -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+		_cases.append({"case": _current, "label": label, "ok": false, "detail": detail})
+		push_error("[HangarUI] %s : %s %s" % [_current, label, detail])
+
+
+func _start(name: String) -> void:
+	_current = name
+
+
+func _drag(from: Vector2, to: Vector2) -> void:
+	_overlay.call("_begin_press", from)
+	_overlay.call("_move_pointer", to)
+	_overlay.call("_end_press", to)
+
+
+func _run() -> void:
+	var catalog := ModuleCatalog.new()
+	_state = ShipState.create_default(catalog)
+	_overlay = HangarOverlay.new()
+	_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(_overlay)
+	_overlay.set_state(_state, "")
+	await get_tree().process_frame
+
+	_start("glisser stock vers grille")
+	var rifle := _store_module(10)
+	_check("riffle présent dans le stock", rifle != null)
+	if rifle != null:
+		var source := _overlay.call("_store_position", 0, _state.get_store_modules().size()) as Vector2
+		_drag(source, _overlay.call("cell_center", Vector2i(3, 2)))
+		var moved := _state.get_module(rifle.id)
+		_check("riffle installé", moved != null and moved.location == "ship")
+		_check("case cible", moved != null and moved.cell == Vector2i(3, 2),
+			str(moved.cell) if moved != null else "module absent")
+		_check("compteur vaisseau", _state.get_ship_modules().size() == 4)
+
+	_start("refus d'une case verrouillée")
+	if rifle != null:
+		_drag(_overlay.call("cell_center", Vector2i(3, 2)),
+			_overlay.call("cell_center", Vector2i(0, 0)))
+		var refused := _state.get_module(rifle.id)
+		_check("module non déplacé", refused != null and refused.cell == Vector2i(3, 2))
+		_check("retour visuel d'erreur", not (_overlay.get("_flash_cells") as Array).is_empty())
+		_check("message d'erreur", not str(_overlay.get("_status_message")).is_empty())
+
+	_start("retour au stock")
+	if rifle != null:
+		_drag(_overlay.call("cell_center", Vector2i(3, 2)), Vector2(29, 55))
+		var stored := _state.get_module(rifle.id)
+		_check("riffle revenu au stock", stored != null and stored.location == "store")
+		_check("compteur vaisseau après retrait", _state.get_ship_modules().size() == 3)
+
+	_start("refus d'une case occupée")
+	var grabber := _store_module(25)
+	if grabber != null:
+		var index := _store_index(grabber.id)
+		var source := _overlay.call("_store_position", index, _state.get_store_modules().size()) as Vector2
+		_drag(source, _overlay.call("cell_center", Vector2i(4, 2)))
+		var still := _state.get_module(grabber.id)
+		_check("grabber non installé", still != null and still.location == "store")
+		_check("collision signalée", not (_overlay.get("_flash_cells") as Array).is_empty())
+
+	_start("sélection et module obligatoire")
+	_overlay.call("_begin_press", _overlay.call("cell_center", Vector2i(4, 2)))
+	_overlay.call("_end_press", _overlay.call("cell_center", Vector2i(4, 2)))
+	var cabin := _state.get_module(str(_overlay.get("selected_id")))
+	_check("cabine sélectionnée", cabin != null and cabin.type_id == 0)
+	_overlay.call("_remove_selected")
+	var cabin_after := _state.get_module(cabin.id) if cabin != null else null
+	_check("cabine conservée sur le vaisseau", cabin_after != null and cabin_after.location == "ship")
+	if cabin_after != null:
+		_check("cabine toujours en (4,2)", cabin_after.cell == Vector2i(4, 2))
+
+	_start("glisser un module installé")
+	if rifle != null:
+		var rifle_now := _state.get_module(rifle.id)
+		_check("riffle dans le stock avant déplacement", rifle_now != null and rifle_now.location == "store")
+		var source_again := _overlay.call("_store_position", _store_index(rifle.id),
+			_state.get_store_modules().size()) as Vector2
+		_drag(source_again, _overlay.call("cell_center", Vector2i(5, 2)))
+		var installed := _state.get_module(rifle.id)
+		_check("riffle installé en (5,2)", installed != null and installed.cell == Vector2i(5, 2))
+		if installed != null:
+			_drag(_overlay.call("cell_center", Vector2i(5, 2)),
+				_overlay.call("cell_center", Vector2i(3, 2)))
+			var moved_again := _state.get_module(rifle.id)
+			_check("riffle déplacé en (3,2)", moved_again != null and moved_again.cell == Vector2i(3, 2))
+
+	var report := {
+		"ok": _failures == 0,
+		"checks": _checks,
+		"failures": _failures,
+		"failureDetails": _cases,
+	}
+	var output := App.absolute_path("docs/renders/hangar/hangar-ui-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	print("HANGAR_UI_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _store_module(type_id: int) -> ShipModule:
+	for module in _state.get_store_modules():
+		if module.type_id == type_id:
+			return module
+	return null
+
+
+func _store_index(module_id: String) -> int:
+	for index in range(_state.get_store_modules().size()):
+		if _state.get_store_modules()[index].id == module_id:
+			return index
+	return 0

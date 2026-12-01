@@ -1,0 +1,122 @@
+extends Control
+## Écran de hangar Godot : décor statique de l'étape 1 + couche interactive.
+##
+## L'écran est volontairement isolé du Router et du DataStore : il reçoit un
+## ShipState, le rend, et sauvegarde cet état. Les futures scènes de niveau
+## pourront lire `state.get_configuration()` sans passer par cette interface.
+
+const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
+const SAVE_PATH := "user://galaxy_siege_ship.json"
+
+var state: ShipState
+var overlay: HangarOverlay
+var _stage: Control
+var _base_view: Control
+var _render_mode := false
+var _configured := false
+var _save_path := SAVE_PATH
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build()
+	resized.connect(_layout_stage)
+	_layout_stage()
+
+
+func _build() -> void:
+	var background := ColorRect.new()
+	background.color = Color("#0b0e14")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
+	_stage = Control.new()
+	_stage.custom_minimum_size = Vector2(App.STAGE_SIZE)
+	_stage.size = Vector2(App.STAGE_SIZE)
+	_stage.clip_contents = true
+	add_child(_stage)
+
+	var frame := ColorRect.new()
+	frame.color = Color("#263042")
+	frame.position = Vector2(-2, -2)
+	frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
+	_stage.add_child(frame)
+
+	_base_view = BASE_SCENE.new()
+	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_base_view.call("set_scene", "hangar")
+	_stage.add_child(_base_view)
+
+	overlay = HangarOverlay.new()
+	overlay.size = Vector2(App.STAGE_SIZE)
+	overlay.custom_minimum_size = Vector2(App.STAGE_SIZE)
+	overlay.position = Vector2.ZERO
+	overlay.state_changed.connect(_on_state_changed)
+	_stage.add_child(overlay)
+
+
+func setup(params: Dictionary) -> void:
+	if not _configured:
+		_configure(params)
+
+
+func _configure(params: Dictionary) -> void:
+	_configured = true
+	_render_mode = bool(params.get("renderMode", false))
+	if params.has("savePath"):
+		_save_path = str(params["savePath"])
+	var catalog := ModuleCatalog.new()
+	if not catalog.loaded:
+		push_error("[Hangar] catalogue indisponible : %s" % catalog.error)
+		state = ShipState.new(catalog)
+	elif params.has("state") and params["state"] is ShipState:
+		state = params["state"]
+	elif bool(params.get("demo", false)):
+		state = ShipState.create_demo(catalog)
+	else:
+		state = ShipState.new(catalog)
+		if not _render_mode:
+			state.load_from_file(_save_path)
+		if state.modules.is_empty():
+			state = ShipState.create_default(catalog)
+	overlay.set_state(state, str(params.get("selected", "")))
+	queue_redraw()
+
+
+func _layout_stage() -> void:
+	if _stage == null:
+		return
+	_stage.position = Vector2(
+		floorf((size.x - App.STAGE_SIZE.x) / 2.0),
+		floorf((size.y - App.STAGE_SIZE.y) / 2.0))
+
+
+func _on_state_changed() -> void:
+	if _render_mode or state == null:
+		return
+	if not state.save_to_file(_save_path):
+		push_warning("[Hangar] sauvegarde impossible : %s" % state.error)
+
+
+func set_preview_state(value: ShipState, selected: String = "") -> void:
+	state = value
+	_render_mode = true
+	_configured = true
+	if overlay != null:
+		overlay.set_state(value, selected)
+
+
+func get_state() -> ShipState:
+	return state
+
+
+func reset_preview_default() -> void:
+	set_preview_state(ShipState.create_default(), "")
+
+
+func reset_preview_demo() -> void:
+	set_preview_state(ShipState.create_demo(), "")
+
+
+func reset_preview_catalog() -> void:
+	set_preview_state(ShipState.create_catalog_demo(), "")

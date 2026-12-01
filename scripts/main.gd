@@ -3,6 +3,9 @@ extends Control
 
 const RENDER_SCENE := preload("res://scenes/render.tscn")
 const GENERATOR_BATCH := preload("res://scripts/generators/generator_batch.gd")
+const SHIP_TESTS := preload("res://scripts/ship/ship_tests.gd")
+const HANGAR_RENDERER := preload("res://scripts/hangar/hangar_renderer.gd")
+const HANGAR_INTERACTION_TESTS := preload("res://scripts/hangar/hangar_interaction_tests.gd")
 
 
 func _ready() -> void:
@@ -12,6 +15,18 @@ func _ready() -> void:
 
 	if App.verify_generators:
 		_verify_generators_and_quit()
+		return
+
+	if App.verify_ship:
+		_verify_ship_and_quit()
+		return
+
+	if App.verify_hangar_ui:
+		add_child(HANGAR_INTERACTION_TESTS.new())
+		return
+
+	if App.render_hangar:
+		add_child(HANGAR_RENDERER.new())
 		return
 
 	if App.render_generators:
@@ -31,6 +46,12 @@ func _ready() -> void:
 		return
 
 	Router.set_host($ScreenHost)
+	if App.hangar:
+		if not Router.goto("hangar", {"demo": App.hangar_demo}):
+			push_error("[Main] impossible d'ouvrir le hangar")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
 	if App.generator_lab:
 		if not Router.goto("generators"):
 			push_error("[Main] impossible d'ouvrir le laboratoire")
@@ -51,6 +72,18 @@ func _verify_and_quit() -> void:
 	var report := DataStore.report()
 	print("DATA_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if bool(report["ok"]) else 1)
+
+
+func _verify_ship_and_quit() -> void:
+	var report := SHIP_TESTS.new().run()
+	var output := App.absolute_path("docs/renders/hangar/verify-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false))
+		file.close()
+	print("SHIP_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 
 func _verify_generators_and_quit() -> void:

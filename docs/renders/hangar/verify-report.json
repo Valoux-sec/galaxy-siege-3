@@ -1,0 +1,74 @@
+{
+  "ok": true,
+  "checked": 160,
+  "failures": 0,
+  "failureDetails": [],
+  "cases": {
+    "catalogue 17 types": {
+      "checks": 65,
+      "failures": 0
+    },
+    "placement simple": {
+      "checks": 9,
+      "failures": 0
+    },
+    "multi-cases et orientations": {
+      "checks": 11,
+      "failures": 0
+    },
+    "déplacement et collisions": {
+      "checks": 10,
+      "failures": 0
+    },
+    "retrait et modules obligatoires": {
+      "checks": 8,
+      "failures": 0
+    },
+    "limites 9x5": {
+      "checks": 11,
+      "failures": 0
+    },
+    "17 types": {
+      "checks": 23,
+      "failures": 0
+    },
+    "sauvegarde et rechargement": {
+      "checks": 14,
+      "failures": 0
+    },
+    "règles d'orientation": {
+      "checks": 5,
+      "failures": 0
+    },
+    "reproductibilité": {
+      "checks": 4,
+      "failures": 0
+    }
+  },
+  "catalog": {
+    "ok": true,
+    "types": 17,
+    "typeIds": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      36,
+      40,
+      50,
+      55,
+      56,
+      57
+    ],
+    "calculatedLevels": true,
+    "warning": "Niveau 1 certain. Niveaux 2-10 calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
+    "error": ""
+  }
+}

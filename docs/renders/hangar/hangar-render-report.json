@@ -1,0 +1,86 @@
+{
+  "ok": true,
+  "viewport": [
+    820,
+    480
+  ],
+  "configurations": [
+    {
+      "name": "hangar-default",
+      "modules": 3,
+      "stored": 2,
+      "valid": true,
+      "portSize": 13,
+      "totals": {
+        "modules": 3,
+        "cabins": 1,
+        "fuel": 5,
+        "capacity": 6,
+        "control": 1,
+        "fireRateBonus": 0,
+        "shieldBonus": 0,
+        "speedMultiplier": 1.0
+      }
+    },
+    {
+      "name": "hangar-demo",
+      "modules": 10,
+      "stored": 4,
+      "valid": true,
+      "portSize": 13,
+      "totals": {
+        "modules": 10,
+        "cabins": 1,
+        "fuel": 5,
+        "capacity": 6,
+        "control": 1,
+        "fireRateBonus": 0,
+        "shieldBonus": 0,
+        "speedMultiplier": 1.0
+      }
+    },
+    {
+      "name": "hangar-catalogue",
+      "modules": 17,
+      "stored": 0,
+      "valid": true,
+      "portSize": 45,
+      "totals": {
+        "modules": 17,
+        "cabins": 4,
+        "fuel": 5,
+        "capacity": 6,
+        "control": 4,
+        "fireRateBonus": 1,
+        "shieldBonus": 1,
+        "speedMultiplier": 1.3
+      }
+    }
+  ],
+  "catalog": {
+    "ok": true,
+    "types": 17,
+    "typeIds": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      36,
+      40,
+      50,
+      55,
+      56,
+      57
+    ],
+    "calculatedLevels": true,
+    "warning": "Niveau 1 certain. Niveaux 2-10 calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
+    "error": ""
+  }
+}

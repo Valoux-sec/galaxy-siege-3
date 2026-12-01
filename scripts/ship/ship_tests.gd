@@ -1,0 +1,356 @@
+class_name ShipTests
+extends RefCounted
+## Tests déterministes du noyau vaisseau, indépendants de l'interface.
+##
+## La pièce multi-cases `TEST_BULKHEAD_2X1` est une fixture de test explicite :
+## ce n'est pas un module du catalogue et elle n'est jamais proposée au joueur.
+## Tous les modules du jeu original sont des acceptors 1 x 1.
+
+const TEST_PORT_SIZE := 45
+const TEST_BULKHEAD := "TEST_BULKHEAD_2X1"
+
+var checks: Array = []
+var failures: Array = []
+var catalog: ModuleCatalog
+var _case := ""
+var _case_checks := 0
+
+
+func run() -> Dictionary:
+	catalog = ModuleCatalog.new()
+	if not catalog.loaded:
+		_check("catalogue chargé", false, catalog.error)
+		return _report()
+	_test_catalog()
+	_test_simple_placement()
+	_test_multi_cell_geometry()
+	_test_move_and_collisions()
+	_test_remove_and_mandatory_modules()
+	_test_limits_and_edges()
+	_test_all_seventeen_types()
+	_test_serialization_and_as3()
+	_test_orientation_rules()
+	_test_reproducibility()
+	return _report()
+
+
+func _start(case_name: String) -> void:
+	_case = case_name
+	_case_checks = 0
+
+
+func _end() -> void:
+	checks.append({"case": _case, "checks": _case_checks, "ok": true})
+
+
+func _check(label: String, condition: bool, detail: String = "") -> void:
+	_case_checks += 1
+	var entry := {"case": _case, "label": label, "ok": condition}
+	if not detail.is_empty():
+		entry["detail"] = detail
+	checks.append(entry)
+	if not condition:
+		failures.append(entry)
+
+
+func _test_catalog() -> void:
+	_start("catalogue 17 types")
+	_check("catalogue chargé", catalog.loaded, catalog.error)
+	_check("17 types", catalog.type_order.size() == 17, str(catalog.type_order))
+	_check("ordre original", catalog.type_order == [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57],
+		str(catalog.type_order))
+	var crafted := {"R": 2, "G": 3, "B": 4}
+	for type_id in catalog.type_order:
+		var module := catalog.make_module(int(type_id), 1, "store", Vector2i(-1, -1), 0, crafted)
+		_check("type %d instanciable" % type_id, module != null)
+		if module != null:
+			_check("type %d empreinte 1x1" % type_id, module.footprint == Vector2i.ONE,
+				str(module.footprint))
+			_check("type %d orientation 0" % type_id, module.allowed_rotations == [0],
+				str(module.allowed_rotations))
+	_check("niveau 1 RIFFLE exact", _stats_int(10, 1, "HP") == 12)
+	_check("niveau 1 FUEL exact", _stats_int(5, 1, "fuel") == 5)
+	_check("niveau 1 SHIELD exact", _stats_int(20, 1, "range") == 40)
+	_check("niveau 1 SHIELD2 exact", _stats_int(40, 1, "HP") == 600)
+	_check("niveau 1 GRABBER exact", _stats_int(25, 1, "capacity") == 6)
+	_check("niveau 1 PLASMA exact", _stats_int(36, 1, "damage") == 10)
+	_check("NUKE niveau 1", _stats_int(55, 1, "price") == 100 and _stats_int(55, 1, "HP") == 20)
+	_check("HEAL niveau 1", _stats_int(56, 1, "price") == 75 and _stats_int(56, 1, "HP") == 15)
+	_check("CALL niveau 1", _stats_int(57, 1, "price") == 100 and _stats_int(57, 1, "HP") == 10)
+	_check("CRAFTED calculé", _stats_int(50, 1, "price") == 36 and _stats_int(50, 1, "damage") == 3,
+		str(catalog.stats_for(50, 1, crafted)))
+	_end()
+
+
+func _test_simple_placement() -> void:
+	_start("placement simple")
+	var state := ShipState.create_default(catalog)
+	_check("état de départ valide", state.is_valid(), str(state.validate_ship()))
+	var rifle := _first_store_of_type(state, 10)
+	_check("RIFFLE dans le stock", rifle != null)
+	if rifle == null:
+		_end()
+		return
+	var before := state.get_ship_modules().size()
+	var result := state.place_from_store(rifle.id, Vector2i(3, 2))
+	_check("placement accepté", bool(result.get("ok", false)), str(result))
+	_check("module sur le vaisseau", rifle.location == "ship")
+	_check("cellule enregistrée", rifle.cell == Vector2i(3, 2), str(rifle.cell))
+	_check("compteur +1", state.get_ship_modules().size() == before + 1)
+	_check("occupation", state.grid.module_at(Vector2i(3, 2)) == rifle.id)
+	_check("totaux capacité", int(state.totals()["capacity"]) == 6)
+	_end()
+
+
+func _test_multi_cell_geometry() -> void:
+	_start("multi-cases et orientations")
+	var grid := ShipGrid.new()
+	var allowed := [0, 90]
+	var placed := grid.place("bulk", Vector2i(0, 0), Vector2i(2, 1), 0, allowed)
+	_check("2x1 posé", bool(placed.get("ok", false)), str(placed))
+	_check("deux cases occupées", grid.cells_of("bulk").size() == 2, str(grid.cells_of("bulk")))
+	_check("occupation case 1", grid.module_at(Vector2i(1, 0)) == "bulk")
+	var collision := grid.place("other", Vector2i(1, 0), Vector2i.ONE, 0, [0])
+	_check("collision détectée", str(collision.get("code", "")) == "collision", str(collision))
+	var turned := grid.place("vertical", Vector2i(8, 0), Vector2i(2, 1), 90, allowed)
+	_check("rotation 90 change l'empreinte", bool(turned.get("ok", false)), str(turned))
+	_check("empreinte résolue 1x2", grid.placement("vertical").get("resolvedFootprint") == Vector2i(1, 2),
+		str(grid.placement("vertical")))
+	var outside := grid.place("outside", Vector2i(8, 4), Vector2i(2, 1), 0, allowed)
+	_check("hors grille refusé", str(outside.get("code", "")) == "bounds", str(outside))
+	var bad_rotation := grid.place("bad", Vector2i(0, 3), Vector2i.ONE, 45, allowed)
+	_check("rotation non orthogonale refusée", str(bad_rotation.get("code", "")) == "rotation",
+		str(bad_rotation))
+	var forbidden := grid.place("forbidden", Vector2i(0, 4), Vector2i.ONE, 180, [0])
+	_check("orientation non autorisée refusée", str(forbidden.get("code", "")) == "orientation",
+		str(forbidden))
+	_check("fixture de test non catalogue", catalog.has_type(-999) == false and TEST_BULKHEAD.begins_with("TEST_"))
+	_end()
+
+
+func _test_move_and_collisions() -> void:
+	_start("déplacement et collisions")
+	var state := ShipState.create_default(catalog)
+	var rifle := _first_store_of_type(state, 10)
+	var placed := state.place_from_store(rifle.id, Vector2i(3, 4))
+	_check("installation", bool(placed.get("ok", false)), str(placed))
+	var collision := state.move_module(rifle.id, Vector2i(4, 2))
+	_check("collision avec cabine refusée", str(collision.get("code", "")) == "collision", str(collision))
+	_check("position conservée après refus", rifle.cell == Vector2i(3, 4), str(rifle.cell))
+	var moved := state.move_module(rifle.id, Vector2i(2, 4))
+	_check("déplacement accepté", bool(moved.get("ok", false)), str(moved))
+	_check("nouvelle cellule", rifle.cell == Vector2i(2, 4), str(rifle.cell))
+	_check("ancienne cellule libre", state.grid.module_at(Vector2i(3, 4)) == "")
+	_check("nouvelle occupation", state.grid.module_at(Vector2i(2, 4)) == rifle.id)
+	var out := state.move_module(rifle.id, Vector2i(-1, 2))
+	_check("déplacement hors grille refusé", str(out.get("code", "")) == "bounds", str(out))
+	_check("position conservée après hors grille", rifle.cell == Vector2i(2, 4), str(rifle.cell))
+	_end()
+
+
+func _test_remove_and_mandatory_modules() -> void:
+	_start("retrait et modules obligatoires")
+	var state := ShipState.create_default(catalog)
+	var rifle := _first_store_of_type(state, 10)
+	state.place_from_store(rifle.id, Vector2i(3, 4))
+	var removed := state.remove_to_store(rifle.id)
+	_check("retrait accepté", bool(removed.get("ok", false)), str(removed))
+	_check("module dans le stock", rifle.location == "store")
+	_check("case libérée", state.grid.module_at(Vector2i(3, 4)) == "")
+	var cabin := _first_ship_of_type(state, 0)
+	_check("cabine présente", cabin != null)
+	if cabin != null:
+		var refused := state.remove_to_store(cabin.id)
+		_check("retrait dernière cabine refusé", str(refused.get("code", "")) == "no_cabin",
+			str(refused))
+		_check("cabine toujours sur le vaisseau", cabin.location == "ship")
+	var fuel := _first_ship_of_type(state, 5)
+	if fuel != null:
+		var fuel_refused := state.remove_to_store(fuel.id)
+		_check("retrait dernier carburant refusé", str(fuel_refused.get("code", "")) == "no_fuel",
+			str(fuel_refused))
+	_end()
+
+
+func _test_limits_and_edges() -> void:
+	_start("limites 9x5")
+	var state := ShipState.create_default(catalog)
+	var rifle := _first_store_of_type(state, 10)
+	var locked := state.place_from_store(rifle.id, Vector2i(0, 0))
+	_check("case verrouillée refusée", str(locked.get("code", "")) == "locked", str(locked))
+	var outside := state.place_from_store(rifle.id, Vector2i(9, 0))
+	_check("colonne 9 hors grille", str(outside.get("code", "")) == "bounds", str(outside))
+	_check("port 13 = 13 cases", _unlocked_count(state) == 13, str(_unlocked_count(state)))
+	state.port_size = 45
+	_check("port 45 = 45 cases", _unlocked_count(state) == 45, str(_unlocked_count(state)))
+	var full := ShipState.new(catalog)
+	full.port_size = 45
+	var types := [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57]
+	var index := 0
+	for row in range(ShipGrid.HEIGHT):
+		for column in range(ShipGrid.WIDTH):
+			var type_id := int(types[index % types.size()])
+			var crafted := {"R": 1, "G": 1, "B": 1}
+			var module := full.add_module(type_id, 1, "ship", Vector2i(column, row), 0, crafted)
+			if module == null:
+				break
+			index += 1
+	_check("45 modules placés", full.get_ship_modules().size() == 45,
+		str(full.get_ship_modules().size()))
+	_check("grille pleine", full.grid.is_full())
+	var extra := full.add_module(10, 1, "store")
+	var extra_result := full.place_from_store(extra.id, Vector2i(0, 0))
+	_check("46e module refusé", str(extra_result.get("code", "")) == "collision", str(extra_result))
+	_check("cellule coin haut-gauche", full.cell_is_unlocked(Vector2i(0, 0)))
+	_check("cellule coin bas-droit", full.cell_is_unlocked(Vector2i(8, 4)))
+	_check("cellule hors grille", not full.cell_is_unlocked(Vector2i(9, 4)))
+	_end()
+
+
+func _test_all_seventeen_types() -> void:
+	_start("17 types")
+	var state := ShipState.create_catalog_demo(catalog)
+	_check("état catalogue valide", state.is_valid(), str(state.error))
+	_check("17 modules sur le vaisseau", state.get_ship_modules().size() == 17,
+		str(state.get_ship_modules().size()))
+	var found: Dictionary = {}
+	for module in state.get_ship_modules():
+		found[module.type_id] = true
+	for type_id in catalog.type_order:
+		_check("type %d présent" % type_id, found.has(type_id))
+	_check("port 45", state.port_size == 45)
+	_check("configuration 17 entrées", state.get_configuration()["modules"].size() == 17)
+	_check("types uniques", found.size() == 17, str(found.size()))
+	_end()
+
+
+func _test_serialization_and_as3() -> void:
+	_start("sauvegarde et rechargement")
+	var state := ShipState.create_default(catalog)
+	var rifle := _first_store_of_type(state, 10)
+	state.place_from_store(rifle.id, Vector2i(3, 4))
+	var json := state.to_json()
+	var restored := ShipState.new(catalog)
+	var loaded := restored.from_dict(JSON.parse_string(json))
+	_check("JSON relu", loaded, restored.error)
+	_check("JSON identique", json == restored.to_json(), "sérialisation non stable")
+	_check("mêmes modules", restored.get_ship_modules().size() == state.get_ship_modules().size())
+	_check("même cellule", restored.get_module(rifle.id).cell == Vector2i(3, 4))
+	var path := "user://ship_test.json"
+	_check("écriture fichier", state.save_to_file(path), state.error)
+	var from_file := ShipState.new(catalog)
+	_check("lecture fichier", from_file.load_from_file(path), from_file.error)
+	_check("mêmes types après fichier", _type_multiset(from_file) == _type_multiset(state))
+	_check("fichier nettoyé", DirAccess.remove_absolute(App.absolute_path(path)) == OK or
+		not FileAccess.file_exists(path))
+	var as3 := state.export_as3_ship()
+	_check("format AS3 non vide", not as3.is_empty(), as3)
+	var imported := ShipState.new(catalog)
+	_check("import AS3", imported.import_as3_ship(as3), imported.error)
+	_check("mêmes cellules AS3", _cells(imported) == _cells(state), as3)
+	var crafted_state := ShipState.new(catalog)
+	crafted_state.port_size = 45
+	var crafted := crafted_state.add_module(50, 1, "ship", Vector2i(2, 2), 0,
+		{"damage": 3, "range": 170, "bulletsCount": 4, "HP": 23, "price": 36})
+	crafted_state.add_module(0, 1, "ship", Vector2i(3, 2))
+	crafted_state.add_module(5, 1, "ship", Vector2i(4, 2))
+	crafted_state.add_module(25, 1, "ship", Vector2i(5, 2))
+	var crafted_as3 := crafted_state.export_as3_ship()
+	var crafted_import := ShipState.new(catalog)
+	_check("import AS3 fabriqué", crafted_import.import_as3_ship(crafted_as3), crafted_import.error)
+	_check("stats fabriquées conservées", crafted_import.get_module("m1").stat("range") == 170,
+		crafted_as3)
+	_end()
+
+
+func _test_orientation_rules() -> void:
+	_start("règles d'orientation")
+	var grid := ShipGrid.new()
+	var check := grid.can_place(Vector2i(0, 0), Vector2i.ONE, 90, "", [0])
+	_check("module original non rotatif", str(check.get("code", "")) == "orientation", str(check))
+	var test_check := grid.can_place(Vector2i(0, 0), Vector2i(2, 1), 90, "", [0, 90])
+	_check("fixture 2x1 rotative", bool(test_check.get("ok", false)), str(test_check))
+	_check("empreinte 2x1 devient 1x2",
+		test_check.get("resolvedFootprint") == Vector2i(1, 2), str(test_check))
+	_check("rotation 180 non autorisée pour la fixture",
+		str(grid.can_place(Vector2i(0, 0), Vector2i(2, 1), 180, "", [0, 90]).get("code", "")) ==
+		"orientation")
+	_end()
+
+
+func _test_reproducibility() -> void:
+	_start("reproductibilité")
+	var a := ShipState.create_default(catalog)
+	var b := ShipState.create_default(catalog)
+	var rifle_a := _first_store_of_type(a, 10)
+	var rifle_b := _first_store_of_type(b, 10)
+	var result_a := a.place_from_store(rifle_a.id, Vector2i(3, 4))
+	var result_b := b.place_from_store(rifle_b.id, Vector2i(3, 4))
+	_check("mêmes opérations", bool(result_a.get("ok", false)) == bool(result_b.get("ok", false)))
+	_check("même JSON", a.to_json() == b.to_json())
+	_check("même configuration", JSON.stringify(a.get_configuration()) ==
+		JSON.stringify(b.get_configuration()))
+	_end()
+
+
+func _first_store_of_type(state: ShipState, type_id: int) -> ShipModule:
+	for module in state.get_store_modules():
+		if module.type_id == type_id:
+			return module
+	return null
+
+
+func _first_ship_of_type(state: ShipState, type_id: int) -> ShipModule:
+	for module in state.get_ship_modules():
+		if module.type_id == type_id:
+			return module
+	return null
+
+
+func _stats_int(type_id: int, level: int, key: String) -> int:
+	var stats := catalog.stats_for(type_id, level, {"R": 2, "G": 3, "B": 4})
+	return int(stats.get(key, -999))
+
+
+func _unlocked_count(state: ShipState) -> int:
+	var count := 0
+	for row in range(ShipGrid.HEIGHT):
+		for column in range(ShipGrid.WIDTH):
+			if state.cell_is_unlocked(Vector2i(column, row)):
+				count += 1
+	return count
+
+
+func _type_multiset(state: ShipState) -> Dictionary:
+	var result: Dictionary = {}
+	for module in state.modules.values():
+		var key := "%d:%d" % [module.type_id, module.level]
+		result[key] = int(result.get(key, 0)) + 1
+	return result
+
+
+func _cells(state: ShipState) -> Array:
+	var result: Array = []
+	for module in state.get_ship_modules():
+		result.append("%d,%d:%d" % [module.cell.x, module.cell.y, module.type_id])
+	result.sort()
+	return result
+
+
+func _report() -> Dictionary:
+	var cases: Dictionary = {}
+	for entry in checks:
+		var case_name := str(entry.get("case", ""))
+		if not cases.has(case_name):
+			cases[case_name] = {"checks": 0, "failures": 0}
+		cases[case_name]["checks"] = int(cases[case_name]["checks"]) + 1
+		if not bool(entry.get("ok", false)):
+			cases[case_name]["failures"] = int(cases[case_name]["failures"]) + 1
+	return {
+		"ok": failures.is_empty(),
+		"checked": checks.size(),
+		"failures": failures.size(),
+		"failureDetails": failures,
+		"cases": cases,
+		"catalog": catalog.report() if catalog != null else {},
+	}

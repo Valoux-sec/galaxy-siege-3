@@ -8,7 +8,7 @@ const STAGE_SIZE := Vector2i(820, 480)
 const STAGE_RECT := Rect2(0, 0, 820, 480)
 const DATA_DIR := "res://Data"
 const SPRITE_DIR := "res://apk-work/decompiled/sprites"
-const VERSION := "0.2.0-step2"
+const VERSION := "0.3.0-step3"
 const DEFAULT_LANGUAGE := "default"
 
 var verify_mode := false
@@ -20,11 +20,17 @@ var generator_lab := false
 var render_generators := false
 var generator_output := "docs/renders/generators"
 var verify_generators := false
+var hangar := false
+var hangar_demo := false
+var verify_ship := false
+var verify_hangar_ui := false
+var render_hangar := false
+var hangar_output := "docs/renders/hangar"
 
 
 func _ready() -> void:
 	_parse_args(OS.get_cmdline_user_args())
-	print("[App] Galaxy Siege 3 — étape 2 — Godot %s" % Engine.get_version_info()["string"])
+	print("[App] Galaxy Siege 3 — étape 3 — Godot %s" % Engine.get_version_info()["string"])
 	if verify_mode:
 		print("[App] mode vérification des données")
 	if render_all:
@@ -53,6 +59,20 @@ func _parse_args(args: PackedStringArray) -> void:
 			var parts := arg.split("=", true, 1)
 			if parts.size() == 2 and not parts[1].is_empty():
 				generator_output = parts[1]
+		elif arg == "--hangar":
+			hangar = true
+		elif arg == "--hangar-demo":
+			hangar = true
+			hangar_demo = true
+		elif arg == "--verify-ship":
+			verify_ship = true
+		elif arg == "--verify-hangar-ui":
+			verify_hangar_ui = true
+		elif arg.begins_with("--render-hangar"):
+			render_hangar = true
+			var hangar_parts := arg.split("=", true, 1)
+			if hangar_parts.size() == 2 and not hangar_parts[1].is_empty():
+				hangar_output = hangar_parts[1]
 
 
 func absolute_path(path: String) -> String:
