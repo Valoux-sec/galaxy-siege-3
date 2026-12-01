@@ -94,13 +94,16 @@ func _find_closest_module(context: Dictionary) -> ShipModuleTarget:
 	return best
 
 
-func _take_target(module: ShipModuleTarget, _context: Dictionary) -> void:
+func _take_target(module: ShipModuleTarget, context: Dictionary) -> void:
 	if module == null:
 		return
 	target = module
 	phase = 1
 	head_visible = false
 	visual_frame = 0
+	var targeted: Callable = context.get("spy_target", Callable())
+	if targeted.is_valid():
+		targeted.call()
 
 
 func _attach(context: Dictionary) -> void:

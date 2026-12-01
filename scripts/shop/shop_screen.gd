@@ -71,6 +71,7 @@ func setup(params: Dictionary) -> void:
 		elif state.modules.is_empty():
 			state = ShipState.create_default(catalog)
 	overlay.set_state(state)
+	Audio.enter_scene("shop")
 	queue_redraw()
 
 

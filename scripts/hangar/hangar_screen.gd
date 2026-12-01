@@ -55,6 +55,7 @@ func _build() -> void:
 	overlay.launch_requested.connect(_on_launch_requested)
 	overlay.map_requested.connect(_on_map_requested)
 	overlay.shop_requested.connect(_on_shop_requested)
+	overlay.settings_requested.connect(_on_settings_requested)
 	_stage.add_child(overlay)
 
 
@@ -83,6 +84,7 @@ func _configure(params: Dictionary) -> void:
 		if state.modules.is_empty():
 			state = ShipState.create_default(catalog)
 	overlay.set_state(state, str(params.get("selected", "")))
+	Audio.enter_scene("hangar")
 	queue_redraw()
 
 
@@ -135,6 +137,13 @@ func _on_shop_requested() -> void:
 		return
 	state.save_to_file(_save_path)
 	Router.goto("shop", {"state": state})
+
+
+func _on_settings_requested() -> void:
+	if _render_mode or state == null:
+		return
+	state.save_to_file(_save_path)
+	Router.goto("settings", {"state": state})
 
 
 func set_preview_state(value: ShipState, selected: String = "") -> void:

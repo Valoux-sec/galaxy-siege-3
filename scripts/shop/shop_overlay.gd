@@ -24,6 +24,9 @@ var status := ""
 var status_error := false
 var _status_timer := 0.0
 var _touch_active := false
+var _hover_key := ""
+var _success_index := -1
+var _success_timer := 0.0
 
 
 func _ready() -> void:
@@ -94,6 +97,9 @@ func _process(delta: float) -> void:
 		if _status_timer == 0.0:
 			status = ""
 		queue_redraw()
+	if _success_timer > 0.0:
+		_success_timer = maxf(0.0, _success_timer - delta)
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -148,6 +154,8 @@ func _draw_item(item: Dictionary, index: int) -> void:
 	var rect := _item_rect(index)
 	var hovered := rect.has_point(mouse_position)
 	var selected := index == selected_index
+	if index == _success_index and _success_timer > 0.0:
+		draw_rect(rect.grow(3.0), Color(0.45, 1.0, 0.7, _success_timer * 0.6), true)
 	var background := Color(0.07, 0.12, 0.18, 0.88)
 	if selected:
 		background = Color(0.12, 0.24, 0.25, 0.94)
@@ -207,6 +215,7 @@ func _gui_input(event: InputEvent) -> void:
 		if _touch_active:
 			return
 		mouse_position = (event as InputEventMouseMotion).position
+		_update_hover(mouse_position)
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
@@ -218,6 +227,7 @@ func _gui_input(event: InputEvent) -> void:
 		if mouse.pressed:
 			mouse_position = mouse.position
 			if CLOSE_RECT.has_point(mouse.position):
+				Audio.play_sfx(2)
 				back_requested.emit()
 			else:
 				_click_item(mouse.position)
@@ -229,6 +239,7 @@ func _gui_input(event: InputEvent) -> void:
 		if touch.pressed:
 			mouse_position = touch.position
 			if CLOSE_RECT.has_point(touch.position):
+				Audio.play_sfx(2)
 				back_requested.emit()
 			else:
 				_click_item(touch.position)
@@ -243,8 +254,23 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventKey:
 		var key := event as InputEventKey
 		if key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
+			Audio.play_sfx(2)
 			back_requested.emit()
 			accept_event()
+
+
+func _update_hover(position: Vector2) -> void:
+	var key := "close" if CLOSE_RECT.has_point(position) else ""
+	if key.is_empty():
+		for index in range(items.size()):
+			if _item_rect(index).has_point(position):
+				key = "item:%d" % index
+				break
+	if key == _hover_key:
+		return
+	_hover_key = key
+	if not key.is_empty():
+		Audio.play_sfx(3)
 
 
 func _click_item(position: Vector2) -> void:
@@ -254,12 +280,14 @@ func _click_item(position: Vector2) -> void:
 		if selected_index != index:
 			selected_index = index
 			status = ""
+			Audio.play_sfx(2)
 			return
 		var item: Dictionary = items[index]
 		if bool(item["premium"]):
 			status = "Achat premium indisponible sans IAP."
 			status_error = true
 			_status_timer = 3.0
+			Audio.play_sfx(15)
 			return
 		var result := state.buy_module(int(item["type"]), int(item["level"]))
 		if not bool(result.get("ok", false)):
@@ -267,9 +295,13 @@ func _click_item(position: Vector2) -> void:
 				if str(result.get("reason", "")) == "NOCRYSTALS" \
 				else str(result.get("reason", "Achat impossible"))
 			status_error = true
+			Audio.play_sfx(15)
 		else:
 			status = "Module acheté : %s" % str(item["name"])
 			status_error = false
+			_success_index = index
+			_success_timer = 0.6
+			Audio.play_sfx(18)
 			state_changed.emit()
 		_status_timer = 3.0
 

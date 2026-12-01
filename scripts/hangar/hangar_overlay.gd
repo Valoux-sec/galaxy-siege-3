@@ -9,10 +9,12 @@ signal selection_changed(module_id: String)
 signal launch_requested
 signal map_requested
 signal shop_requested
+signal settings_requested
 
 const LAUNCH_RECT := Rect2(714, 394, 90, 56)
 const MAP_RECT := Rect2(554, 415, 62, 52)
 const SHOP_RECT := Rect2(623, 415, 62, 52)
+const SETTINGS_RECT := Rect2(486, 415, 62, 52)
 const SELL_RECT := Rect2(462, 401, 112, 24)
 const CONTAINER_RECT := Rect2(78, 318, 150, 22)
 
@@ -34,8 +36,10 @@ var _touch_active := false
 var _launch_down := false
 var _map_down := false
 var _shop_down := false
+var _settings_down := false
 var _sell_down := false
 var _container_down := false
+var _hover_key := ""
 var _flash_cells: Array = []
 var _flash_timer := 0.0
 var _status_message := ""
@@ -97,6 +101,7 @@ func _draw() -> void:
 	_draw_top_bar()
 	_draw_description()
 	_draw_containers()
+	_draw_hover_highlight()
 	_draw_flash()
 
 
@@ -452,6 +457,7 @@ func _begin_press(position: Vector2) -> void:
 	grab_focus()
 	mouse_position = position
 	mouse_inside = true
+	_update_hover(position)
 	if LAUNCH_RECT.has_point(position):
 		_launch_down = true
 		press_id = ""
@@ -466,6 +472,12 @@ func _begin_press(position: Vector2) -> void:
 		return
 	if SHOP_RECT.has_point(position):
 		_shop_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
+	if SETTINGS_RECT.has_point(position):
+		_settings_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
@@ -493,13 +505,56 @@ func _begin_press(position: Vector2) -> void:
 	press_id = module_id
 	press_position = position
 	drag_id = ""
+	Audio.play_sfx(21)
 	selection_changed.emit(module_id)
 	queue_redraw()
+
+
+func _update_hover(position: Vector2) -> void:
+	var key := ""
+	if LAUNCH_RECT.has_point(position):
+		key = "launch"
+	elif MAP_RECT.has_point(position):
+		key = "map"
+	elif SHOP_RECT.has_point(position):
+		key = "shop"
+	elif SETTINGS_RECT.has_point(position):
+		key = "settings"
+	elif CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
+		key = "containers"
+	elif SELL_RECT.has_point(position) and selected_module() != null:
+		key = "sell"
+	if key != _hover_key:
+		_hover_key = key
+		if not key.is_empty():
+			Audio.play_sfx(3)
+
+
+func _draw_hover_highlight() -> void:
+	if _hover_key.is_empty():
+		return
+	var rect := Rect2()
+	match _hover_key:
+		"launch":
+			rect = LAUNCH_RECT
+		"map":
+			rect = MAP_RECT
+		"shop":
+			rect = SHOP_RECT
+		"settings":
+			rect = SETTINGS_RECT
+		"containers":
+			rect = CONTAINER_RECT
+		"sell":
+			rect = SELL_RECT
+	if rect.size.x > 0.0:
+		draw_rect(rect, Color(0.36, 0.95, 0.72, 0.35), false, 1.5)
 
 
 func _move_pointer(position: Vector2) -> void:
 	mouse_position = position
 	mouse_inside = point_in_grid(position) or Rect2(0, 0, 260, 380).has_point(position)
+	_update_hover(position)
 	if press_id.is_empty():
 		queue_redraw()
 		return
@@ -517,6 +572,7 @@ func _end_press(position: Vector2) -> void:
 		var launch := LAUNCH_RECT.has_point(position)
 		_launch_down = false
 		if launch:
+			Audio.play_sfx(42)
 			launch_requested.emit()
 		queue_redraw()
 		return
@@ -524,6 +580,7 @@ func _end_press(position: Vector2) -> void:
 		var open_map := MAP_RECT.has_point(position)
 		_map_down = false
 		if open_map:
+			Audio.play_sfx(2)
 			map_requested.emit()
 		queue_redraw()
 		return
@@ -531,7 +588,16 @@ func _end_press(position: Vector2) -> void:
 		var open_shop := SHOP_RECT.has_point(position)
 		_shop_down = false
 		if open_shop:
+			Audio.play_sfx(2)
 			shop_requested.emit()
+		queue_redraw()
+		return
+	if _settings_down:
+		var open_settings := SETTINGS_RECT.has_point(position)
+		_settings_down = false
+		if open_settings:
+			Audio.play_sfx(2)
+			settings_requested.emit()
 		queue_redraw()
 		return
 	if _container_down:
@@ -573,8 +639,10 @@ func _end_press(position: Vector2) -> void:
 			_status_message = str(result.get("message", ""))
 			_status_error = false
 			_status_timer = 2.5
+			Audio.play_sfx(19)
 			state_changed.emit()
 	else:
+		Audio.play_sfx(20)
 		_flash_result(module, str(result.get("reason", "Placement impossible.")))
 	selected_id = module.id
 	drag_id = ""
@@ -610,6 +678,7 @@ func _cancel_drag() -> void:
 	_launch_down = false
 	_map_down = false
 	_shop_down = false
+	_settings_down = false
 	_sell_down = false
 	queue_redraw()
 
@@ -625,6 +694,7 @@ func _sell_selected() -> void:
 		_status_message = "Vendu : +%d cristaux" % int(result.get("refund", 0))
 		_status_error = false
 		_status_timer = 2.5
+		Audio.play_sfx(18)
 		selected_id = ""
 		selection_changed.emit("")
 		state_changed.emit()
@@ -632,6 +702,7 @@ func _sell_selected() -> void:
 		_status_message = str(result.get("reason", "Revente impossible"))
 		_status_error = true
 		_status_timer = 2.5
+		Audio.play_sfx(15)
 	queue_redraw()
 
 
@@ -718,5 +789,6 @@ func _mouse_entered() -> void:
 
 func _mouse_exited() -> void:
 	mouse_inside = false
+	_hover_key = ""
 	if drag_id.is_empty():
 		queue_redraw()

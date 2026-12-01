@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "step": "7",
+  "checks": 84,
+  "failures": 0,
+  "cases": [
+    {
+      "case": "inventory",
+      "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "catalog",
+      "checks": 6,
+      "ok": true
+    },
+    {
+      "case": "scene-music",
+      "checks": 7,
+      "ok": true
+    },
+    {
+      "case": "boss-music",
+      "checks": 9,
+      "ok": true
+    },
+    {
+      "case": "gameplay-mapping",
+      "checks": 12,
+      "ok": true
+    },
+    {
+      "case": "ui-mapping",
+      "checks": 14,
+      "ok": true
+    },
+    {
+      "case": "audio-manager",
+      "checks": 16,
+      "ok": true
+    },
+    {
+      "case": "gameplay-audio",
+      "checks": 12,
+      "ok": true
+    }
+  ],
+  "failed": []
+}

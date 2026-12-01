@@ -1,0 +1,119 @@
+extends Control
+## Écran de réglages (route `settings`), reconstruit depuis SettingsScene.as.
+##
+## Le décor, la musique 40 et les boutons music/fx proviennent de la scène
+## extraite. Les volumes sont appliqués immédiatement par l'autoload Audio et
+## sauvegardés avec les clés MUSVOL/FXVOL/MUSENABLED/FXENABLED de l'APK.
+
+const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
+const SAVE_PATH := "user://galaxy_siege_ship.json"
+
+var state: ShipState = null
+var overlay: SettingsOverlay = null
+var _stage: Control = null
+var _base_view: Control = null
+var _render_mode := false
+var _configured := false
+var _save_path := SAVE_PATH
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build()
+	resized.connect(_layout_stage)
+	_layout_stage()
+
+
+func _build() -> void:
+	var background := ColorRect.new()
+	background.color = Color("#080c14")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
+	_stage = Control.new()
+	_stage.custom_minimum_size = Vector2(App.STAGE_SIZE)
+	_stage.size = Vector2(App.STAGE_SIZE)
+	_stage.clip_contents = true
+	add_child(_stage)
+
+	var frame := ColorRect.new()
+	frame.color = Color("#263042")
+	frame.position = Vector2(-2, -2)
+	frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
+	_stage.add_child(frame)
+
+	_base_view = BASE_SCENE.new()
+	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_base_view.call("set_scene", "settings")
+	_base_view.call("set_hidden_names", PackedStringArray([
+		"fxButton", "musicButton", "title", "homeBtn", "contBtn", "resetBtn",
+	]))
+	_stage.add_child(_base_view)
+
+	overlay = SettingsOverlay.new()
+	overlay.size = Vector2(App.STAGE_SIZE)
+	overlay.custom_minimum_size = Vector2(App.STAGE_SIZE)
+	overlay.position = Vector2.ZERO
+	overlay.back_requested.connect(_on_back_requested)
+	overlay.reset_requested.connect(_on_reset_requested)
+	_stage.add_child(overlay)
+
+
+func setup(params: Dictionary) -> void:
+	if _configured:
+		return
+	_configured = true
+	_render_mode = bool(params.get("renderMode", false))
+	if params.has("savePath"):
+		_save_path = str(params["savePath"])
+	if params.has("state") and params["state"] is ShipState:
+		state = params["state"]
+	else:
+		var catalog := ModuleCatalog.new()
+		state = ShipState.new(catalog)
+		if not state.load_from_file(_save_path) or state.modules.is_empty():
+			state = ShipState.create_default(catalog)
+	Audio.enter_scene("settings")
+	queue_redraw()
+
+
+func _layout_stage() -> void:
+	if _stage == null:
+		return
+	var scale_factor := minf(size.x / float(App.STAGE_SIZE.x),
+		size.y / float(App.STAGE_SIZE.y))
+	scale_factor = maxf(0.1, scale_factor)
+	_stage.scale = Vector2(scale_factor, scale_factor)
+	_stage.position = Vector2(
+		floorf((size.x - App.STAGE_SIZE.x * scale_factor) / 2.0),
+		floorf((size.y - App.STAGE_SIZE.y * scale_factor) / 2.0))
+
+
+func _on_back_requested() -> void:
+	if _render_mode:
+		return
+	if state != null:
+		state.save_to_file(_save_path)
+	Router.goto("hangar", {"state": state})
+
+
+func _on_reset_requested() -> void:
+	if _render_mode:
+		return
+	Audio.reset_settings()
+	var catalog := ModuleCatalog.new()
+	var fresh := ShipState.create_default(catalog)
+	if not fresh.save_to_file(_save_path):
+		push_warning("[Settings] réinitialisation non sauvegardée : %s" % fresh.error)
+	state = fresh
+	Router.goto("hangar", {"state": fresh})
+
+
+func set_preview_state(value: ShipState) -> void:
+	state = value
+	_render_mode = true
+	_configured = true
+
+
+func get_state() -> ShipState:
+	return state

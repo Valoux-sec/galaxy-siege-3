@@ -30,6 +30,7 @@ var mouse_position := Vector2.ZERO
 var reward_options: Array = []
 var reward_error := ""
 var _flash := 0.0
+var _fuel_alert_timer := 0.0
 
 
 func _ready() -> void:
@@ -54,8 +55,15 @@ func set_reward_error(message: String) -> void:
 	queue_redraw()
 
 
+func show_fuel_alert() -> void:
+	_fuel_alert_timer = 4.0
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
 	_flash += delta
+	if _fuel_alert_timer > 0.0:
+		_fuel_alert_timer = maxf(0.0, _fuel_alert_timer - delta)
 	if controller != null:
 		queue_redraw()
 
@@ -65,6 +73,8 @@ func _draw() -> void:
 		return
 	_draw_hud()
 	_draw_wave_banner()
+	if _fuel_alert_timer > 0.0:
+		_draw_fuel_alert()
 	if controller.state.is_finished():
 		_draw_end_panel()
 
@@ -119,12 +129,27 @@ func _draw_fuel() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.55, 0.3, alpha))
 
 
+func _draw_fuel_alert() -> void:
+	var alpha := minf(1.0, _fuel_alert_timer / 0.4)
+	draw_rect(Rect2(190, 158, 440, 84), Color(0.04, 0.07, 0.1, 0.94 * alpha), true)
+	draw_rect(Rect2(190, 158, 440, 84), Color(1.0, 0.48, 0.3, 0.65 * alpha), false, 1.0)
+	draw_string(HangarAssets.font(), Vector2(206, 180),
+		DataStore.get_text("MECHANIC", "default"), HORIZONTAL_ALIGNMENT_LEFT, 408, 14,
+		Color(1.0, 0.78, 0.48, alpha))
+	draw_multiline_string(HangarAssets.font(), Vector2(206, 202),
+		DataStore.get_text("MECHANIC_F", "default"), HORIZONTAL_ALIGNMENT_LEFT, 408, 11, 2,
+		Color(0.9, 0.9, 0.86, alpha))
+
+
 func _draw_back_button() -> void:
 	var texture := HangarAssets.texture(BACK_TEXTURE)
 	if texture == null:
 		return
 	var hovered := BACK_RECT.has_point(mouse_position)
-	_draw_centered(texture, BACK_RECT.get_center(), 0.0, Vector2.ONE,
+	if hovered:
+		draw_circle(BACK_RECT.get_center(), 29.0, Color(0.32, 0.9, 0.7, 0.25))
+	_draw_centered(texture, BACK_RECT.get_center(), 0.0,
+		Vector2.ONE * (1.06 if hovered else 1.0),
 		Color(1, 1, 1, 1.0 if hovered else 0.82))
 
 
@@ -205,14 +230,23 @@ func _draw_end_panel() -> void:
 	else:
 		var button := HangarAssets.texture(BUTTON_TEXTURE)
 		if button != null:
-			_draw_centered(button, END_BUTTON_RECT.get_center(), 0.0, Vector2.ONE,
-				Color(1, 1, 1, 0.92))
+			var hovered := END_BUTTON_RECT.has_point(mouse_position)
+			if hovered:
+				draw_rect(END_BUTTON_RECT.grow(3.0), Color(0.35, 1.0, 0.7, 0.35), true)
+			_draw_centered(button, END_BUTTON_RECT.get_center(), 0.0,
+				Vector2.ONE * (1.05 if hovered else 1.0),
+				Color(1, 1, 1, 1.0 if hovered else 0.92))
 
 
 func _draw_reward_choice(index: int, option: Dictionary) -> void:
 	var rect: Rect2 = REWARD_RECTS[index]
+	var hovered := rect.has_point(mouse_position)
+	var pulse := 0.5 + 0.25 * sin(_flash * 6.0 + float(index))
+	if hovered:
+		draw_rect(rect.grow(3.0), Color(0.35, 1.0, 0.7, 0.3), true)
 	draw_rect(rect, Color(0.09, 0.16, 0.2, 0.92), true)
-	draw_rect(rect, Color(0.3, 0.92, 0.68, 0.55), false, 1.0)
+	draw_rect(rect, Color(0.3, 0.92, 0.68, 0.95 if hovered else pulse * 0.7), false,
+		2.0 if hovered else 1.0)
 	var type_id := int(option.get("type", -1))
 	var level := int(option.get("level", 1))
 	var title := ProgressRules.module_name(type_id, level)

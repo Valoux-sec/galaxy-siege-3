@@ -38,6 +38,7 @@ var taker: Dictionary = {}
 var rng: AS3Random = null
 var events: Array = []
 var attack_events: Array = []
+var audio_events: Array = []
 var explosions: Array = []
 var damage_callback: Callable
 var shoot_callback: Callable
@@ -67,6 +68,7 @@ func setup(config_value: EnemyLevelConfig, heart_target: ObjectiveTarget) -> voi
 	taker = {}
 	events.clear()
 	attack_events.clear()
+	audio_events.clear()
 	explosions.clear()
 	rng = AS3Random.new(int(config.seed_value) + 911)
 	for value in plan.get("parts", []):
@@ -85,6 +87,7 @@ func setup(config_value: EnemyLevelConfig, heart_target: ObjectiveTarget) -> voi
 
 
 func update(frame: int, context: Dictionary) -> void:
+	audio_events.clear()
 	module_targets = context.get("module_targets", [])
 	damage_callback = context.get("damage_module", Callable())
 	shoot_callback = context.get("shoot", Callable())
@@ -147,6 +150,7 @@ func activate(frame: int) -> void:
 		"parts": parts.size(), "interior": plan.get("interior", ""),
 	})
 	attack_events.append({"type": "boss_activated", "frame": frame})
+	audio_events.append({"id": 52 + randi() % 3, "volume": 1.0})
 
 
 func heartbeat_ratio() -> float:
@@ -240,6 +244,7 @@ func _build_hazards() -> void:
 			"timer": 30,
 			"firing": false,
 			"damageDelay": 0,
+			"soundDelay": 16,
 			"length": 440.0,
 			"dark": false,
 		})
@@ -274,6 +279,8 @@ func _update_beams(frame: int) -> void:
 			beam["damageDelay"] = mini(4, 20 - level_number)
 			attack_events.append({
 				"type": "beam_hit", "frame": frame, "target": target.module_id})
+			audio_events.append({"id": 29 + randi() % 3,
+				"volume": minf(1.0, 0.3 + float(amount) / 7.0)})
 
 
 func _update_rays(frame: int) -> void:
@@ -288,7 +295,12 @@ func _update_rays(frame: int) -> void:
 				ray["firing"] = true
 				ray["timer"] = 200
 		if not bool(ray["firing"]):
+			ray["soundDelay"] = 16
 			continue
+		ray["soundDelay"] = int(ray.get("soundDelay", 16)) - 1
+		if int(ray["soundDelay"]) <= 0:
+			ray["soundDelay"] = 16
+			audio_events.append({"id": 28, "volume": 0.6})
 		var start: Vector2 = ray["start"]
 		var endpoint := start + Vector2(cos(float(ray["angle"])),
 			sin(float(ray["angle"]))) * float(ray["length"])
@@ -336,6 +348,7 @@ func _update_taker(frame: int) -> void:
 			taker["position"] = target.position
 			attack_events.append({"type": "taker_grabbed", "frame": frame,
 				"target": target.module_id})
+			audio_events.append({"id": 35, "volume": 0.9})
 		else:
 			# Accélération vers la cible (approximation de xSpeed += delta/40).
 			taker["position"] = (taker["position"] as Vector2) + delta.normalized() * 8.0
@@ -432,6 +445,7 @@ func _defeat() -> void:
 		"position": [heart.position.x, heart.position.y],
 	})
 	attack_events.append({"type": "boss_destroyed", "frame": -1})
+	audio_events.append({"id": 51, "volume": 1.0})
 
 
 func active_part_count() -> int:

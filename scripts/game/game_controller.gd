@@ -39,6 +39,7 @@ var pointer := Vector2.ZERO
 var pointer_down := false
 var module_hit_events: Array = []
 var objective_events: Array = []
+var audio_events: Array = []
 var title := ""
 
 
@@ -72,6 +73,7 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	pointer_down = false
 	module_hit_events.clear()
 	objective_events.clear()
+	audio_events.clear()
 	title = "SECTEUR %02d" % state.level_number
 	state.phase_changed.connect(_on_state_phase)
 	if autostart:
@@ -130,12 +132,17 @@ func _input_from_pointer() -> Dictionary:
 func step() -> void:
 	if not state.is_playing():
 		return
+	audio_events.clear()
 	state.time_frames += 1
 	input = key_input.duplicate()
 	var pointer_input := _input_from_pointer()
 	for key in pointer_input.keys():
 		input[key] = true
 	ship.step(state, level, camera, input)
+	# Ship.as : alerte unique lorsque le carburant atteint zéro.
+	if ship.current_fuel <= 0.0 and not ship.fuel_alerted:
+		ship.fuel_alerted = true
+		audio_events.append({"id": 25, "volume": 1.0})
 	# Le cœur s'éveille à moins de 500 x 300 px, avant les IA ennemies.
 	var activated := objective.update_activation(ship.position, state.time_frames)
 	if activated:
@@ -171,6 +178,7 @@ func _resolve_objective() -> void:
 		enemies.finish_boss()
 	projectiles.effects.append(GameEffect.create_explosion(objective.position, 2.0))
 	objective_events.append({"type": "destroyed", "frame": state.time_frames})
+	audio_events.append({"id": 50, "volume": 1.0, "delay": 0.65})
 	state.win(true)
 
 
@@ -229,11 +237,29 @@ func _clamp_camera() -> void:
 func damage_ship_module(module_id: String, amount: int) -> Dictionary:
 	var module := ship.module_by_id(module_id)
 	var result := health.damage_module(ship, module, amount, state)
-	if bool(result.get("destroyed", false)):
+	if module == null:
+		return result
+	var applied := int(result.get("applied", 0))
+	var destroyed := bool(result.get("destroyed", false))
+	if applied > 0 and destroyed:
+		# Module.onDie : explosion du module puis son 37 ; l'alerte 25 suit
+		# la destruction de la dernière cabine.
+		audio_events.append({"id": 37, "volume": 1.0})
 		var drops := result.get("drops", []) as Array
 		if not drops.is_empty():
 			environment.drop_items(drops, module.position)
-		projectiles.effects.append(GameEffect.create_explosion(module.position, 0.8))
+		projectiles.effects.append(GameEffect.create_module_explosion(module.position))
+		if module.fuel > 0 or module.control > 0:
+			projectiles.effects.append(GameEffect.create_module_fire(module.position))
+	elif applied > 0:
+		if module.type_id in [20, 40]:
+			audio_events.append({"id": 33 + randi() % 2, "volume": 1.0})
+			projectiles.effects.append(GameEffect.create_shield_hit(
+				module.position, float(module.stat("range", 32))))
+		else:
+			audio_events.append({"id": 35 + randi() % 2, "volume": 1.0})
+	if bool(result.get("gameOver", false)):
+		audio_events.append({"id": 25, "volume": 1.0})
 	return result
 
 

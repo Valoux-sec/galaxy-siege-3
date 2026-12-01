@@ -98,6 +98,8 @@ func update(targets: Array) -> void:
 				hits.append({
 					"target": value.target.id,
 					"damage": before,
+					"kind": value.kind,
+					"ownerType": value.owner_type,
 					"position": [value.position.x, value.position.y],
 				})
 		else:

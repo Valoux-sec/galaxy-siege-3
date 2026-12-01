@@ -334,7 +334,7 @@ func _gui_input(event: InputEvent) -> void:
 		if _press_key == "map":
 			if motion.position.distance_to(_press_position) > NODE_RADIUS:
 				_dragging = true
-		hover_key = _node_at_point(motion.position).get("key", "")
+		_set_hover_key(str(_node_at_point(motion.position).get("key", "")))
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
@@ -363,7 +363,7 @@ func _gui_input(event: InputEvent) -> void:
 		mouse_inside = true
 		if _press_key == "map" and drag.position.distance_to(_press_position) > NODE_RADIUS:
 			_dragging = true
-		hover_key = _node_at_point(drag.position).get("key", "")
+		_set_hover_key(str(_node_at_point(drag.position).get("key", "")))
 		queue_redraw()
 		accept_event()
 	elif event is InputEventKey:
@@ -374,7 +374,10 @@ func _gui_input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				if show_info:
 					show_info = false
+					Audio.set_modal(false)
+					Audio.play_sfx(2)
 				else:
+					Audio.play_sfx(2)
 					_cancel()
 			KEY_LEFT:
 				set_shift(shift_x - 1)
@@ -390,23 +393,29 @@ func _begin_press(position: Vector2) -> void:
 	mouse_position = position
 	if show_info:
 		show_info = false
+		Audio.set_modal(false)
+		Audio.play_sfx(2)
 		queue_redraw()
 		return
 	var visible_buttons := button_visibility()
 	if bool(visible_buttons["ok"]) and OK_RECT.has_point(position):
 		_press_key = "ok"
+		Audio.play_sfx(2)
 		return
 	if bool(visible_buttons["info"]) and INFO_RECT.has_point(position):
 		_press_key = "info"
+		Audio.play_sfx(2)
 		return
 	if bool(visible_buttons["cancel"]) and CANCEL_RECT.has_point(position):
 		_press_key = "cancel"
+		Audio.play_sfx(2)
 		return
 	var node := _node_at_point(position)
 	if not node.is_empty():
 		selected_key = str(node["key"])
 		_press_key = "node"
 		_press_position = position
+		Audio.play_sfx(2)
 		queue_redraw()
 		return
 	_press_key = "map"
@@ -427,6 +436,7 @@ func _end_press(position: Vector2) -> void:
 		"info":
 			if INFO_RECT.has_point(position):
 				show_info = true
+				Audio.set_modal(true)
 		"cancel":
 			if CANCEL_RECT.has_point(position):
 				_cancel()
@@ -457,12 +467,21 @@ func _node_at_point(position: Vector2) -> Dictionary:
 	return best
 
 
+func _set_hover_key(key: String) -> void:
+	if key == hover_key:
+		return
+	hover_key = key
+	if not key.is_empty():
+		Audio.play_sfx(3)
+
+
 func _confirm() -> void:
 	var node := selected_node()
 	if node.is_empty() or not bool(node["available"]):
 		return
 	if state == null:
 		return
+	Audio.play_sfx(27)
 	state.current_level = Vector2i(int(node["level"]), int(node["yLevel"]))
 	state_changed.emit()
 	launch_requested.emit(state.current_level.x, state.current_level.y)

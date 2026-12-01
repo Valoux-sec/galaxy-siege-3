@@ -12,6 +12,7 @@ const ENEMY_TESTS := preload("res://scripts/game/enemy_tests.gd")
 const ENEMY_RENDERER := preload("res://scripts/game/enemy_renderer.gd")
 const PROGRESS_TESTS := preload("res://scripts/progression/progress_tests.gd")
 const PROGRESS_RENDERER := preload("res://scripts/progression/progress_renderer.gd")
+const AUDIO_TESTS := preload("res://scripts/audio/audio_tests.gd")
 
 
 func _ready() -> void:
@@ -41,6 +42,10 @@ func _ready() -> void:
 
 	if App.verify_progress:
 		_verify_progress_and_quit()
+		return
+
+	if App.verify_audio:
+		_verify_audio_and_quit()
 		return
 
 	if App.render_progress:
@@ -85,6 +90,12 @@ func _ready() -> void:
 	if App.shop:
 		if not Router.goto("shop"):
 			push_error("[Main] impossible d'ouvrir la boutique")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
+	if App.settings:
+		if not Router.goto("settings"):
+			push_error("[Main] impossible d'ouvrir les réglages")
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
@@ -155,6 +166,18 @@ func _verify_enemies_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("ENEMY_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
+
+
+func _verify_audio_and_quit() -> void:
+	var report := AUDIO_TESTS.new().run()
+	var output := App.absolute_path("docs/renders/audio/verify-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	print("AUDIO_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 

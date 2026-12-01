@@ -33,6 +33,8 @@ var _outcome_claimed := false
 var _loot_applied := false
 var _metadata_applied := false
 var _leaving := false
+var _ui_hover := ""
+var _boss_music_started := false
 
 
 func _ready() -> void:
@@ -127,11 +129,17 @@ func setup(params: Dictionary) -> void:
 			# Hangar.launch incrémente triesCounter avant de sauvegarder.
 			_profile.mark_try()
 			_save_profile()
+	Audio.enter_scene("game")
 	view.set_controller(controller)
 	ui.set_controller(controller)
 	controller.phase_changed.connect(_on_phase_changed)
 	_accumulator = 0.0
 	queue_redraw()
+
+
+func _exit_tree() -> void:
+	if not _render_mode:
+		Audio.stop_music()
 
 
 func _process(delta: float) -> void:
@@ -149,6 +157,7 @@ func _process(delta: float) -> void:
 	var steps := 0
 	while _accumulator >= FIXED_STEP and steps < MAX_CATCHUP:
 		controller.step()
+		_consume_audio()
 		_accumulator -= FIXED_STEP
 		steps += 1
 	if steps == MAX_CATCHUP:
@@ -159,6 +168,7 @@ func _handle_keyboard_state() -> void:
 	var escape_now := Input.is_key_pressed(KEY_ESCAPE)
 	if escape_now and not _escape_down:
 		_escape_down = true
+		Audio.play_sfx(2)
 		_return_to_hangar()
 		return
 	if not escape_now:
@@ -169,7 +179,9 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		_mouse_position = motion.position
-		ui.mouse_position = _to_stage(motion.position)
+		var stage_position := _to_stage(motion.position)
+		ui.mouse_position = stage_position
+		_update_ui_hover(stage_position)
 		accept_event()
 	elif event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
@@ -203,9 +215,11 @@ func _begin_pointer(stage_position: Vector2) -> void:
 					_claim_reward(index)
 					return
 		if GameUI.END_BUTTON_RECT.has_point(stage_position):
+			Audio.play_sfx(2)
 			_return_to_hangar()
 		return
 	if GameUI.BACK_RECT.has_point(stage_position):
+		Audio.play_sfx(2)
 		_return_to_hangar()
 		return
 	controller.set_pointer(stage_position, true)
@@ -223,17 +237,95 @@ func _to_stage(global_position: Vector2) -> Vector2:
 	return (global_position - _stage.position) / _stage.scale.x
 
 
+func _update_ui_hover(stage_position: Vector2) -> void:
+	var key := ""
+	if controller == null:
+		return
+	if GameUI.BACK_RECT.has_point(stage_position):
+		key = "back"
+	elif controller.state.is_finished():
+		if controller.state.phase == GameState.Phase.WON:
+			for index in range(GameUI.REWARD_RECTS.size()):
+				if GameUI.REWARD_RECTS[index].has_point(stage_position):
+					key = "reward:%d" % index
+					break
+		if key.is_empty() and GameUI.END_BUTTON_RECT.has_point(stage_position):
+			key = "end"
+	if key == _ui_hover:
+		return
+	_ui_hover = key
+	if not key.is_empty():
+		Audio.play_sfx(3)
+
+
+func _consume_audio() -> void:
+	if _render_mode or controller == null:
+		return
+	# AlienHeart.init : l'intro de boss ne démarre qu'à l'activation réelle
+	# de la base (started == 2), pas dès la simple détection du cœur.
+	if controller.enemies.boss.phase == 2 and not _boss_music_started:
+		_boss_music_started = true
+		Audio.play_music(AudioCatalog.boss_intro(controller.state.level_number),
+			AudioCatalog.BOSS_LOOP_ID, 1.0, true)
+	for cue in controller.audio_events:
+		_play_cue(cue)
+		if int((cue as Dictionary).get("id", 0)) == 25 and controller.ship.current_fuel <= 0.0:
+			ui.show_fuel_alert()
+	for cue in controller.enemies.audio_events:
+		_play_cue(cue)
+	for pickup in controller.environment.pickup_events:
+		var kind := str((pickup as Dictionary).get("kind", ""))
+		Audio.play_sfx(14 if kind == "res_C" else 17)
+	for shot in controller.weapons.shot_events:
+		var entry := shot as Dictionary
+		var type_id := int(entry.get("type", 0))
+		var damage := int(entry.get("damage", 1))
+		var ids := AudioCatalog.weapon_sound_ids(type_id)
+		Audio.play_sfx_variant(ids, AudioCatalog.weapon_volume(type_id, damage))
+		if type_id != 30:
+			var module := controller.ship.module_by_id(str(entry.get("module", "")))
+			if module != null and module.gun != null:
+				controller.projectiles.effects.append(GameEffect.create_muzzle(
+					module.gun.muzzle_position(), float(entry.get("angle", 0.0)),
+					damage, int(entry.get("bulletType", 0))))
+	for hit in controller.projectiles.hits:
+		var info := hit as Dictionary
+		if str(info.get("kind", "")) == "rocket":
+			Audio.play_sfx_variant([43, 44], minf(0.7,
+				0.3 + float(info.get("damage", 1)) / 10.0))
+
+
+func _play_cue(cue: Variant) -> void:
+	if typeof(cue) != TYPE_DICTIONARY:
+		return
+	var entry := cue as Dictionary
+	var id := int(entry.get("id", 0))
+	var volume := float(entry.get("volume", 1.0))
+	var delay := float(entry.get("delay", 0.0))
+	if delay > 0.0:
+		Audio.schedule_sfx(id, delay, volume)
+	else:
+		Audio.play_sfx(id, volume)
+
+
 func advance_frames(count: int) -> void:
 	if controller == null:
 		return
 	for _index in range(count):
 		controller.step()
+		_consume_audio()
 	view.queue_redraw()
 	ui.queue_redraw()
 
 
 func _on_phase_changed(phase: int) -> void:
 	queue_redraw()
+	if not _render_mode:
+		if phase == GameState.Phase.WON:
+			# GameplayScene.playWinMusic : Mus_win ne boucle pas.
+			Audio.play_music(AudioCatalog.WIN_MUSIC_ID, 0, 1.0, true)
+		elif phase == GameState.Phase.LOST:
+			Audio.stop_music()
 	if phase == GameState.Phase.WON or phase == GameState.Phase.LOST:
 		controller.set_input({})
 		controller.set_pointer(Vector2.ZERO, false)
@@ -253,6 +345,7 @@ func _on_phase_changed(phase: int) -> void:
 func _claim_reward(index: int) -> void:
 	if _outcome_claimed or controller == null or _profile == null:
 		return
+	Audio.play_sfx(2)
 	var chosen: Dictionary = {}
 	if index >= 0 and index < _reward_options.size():
 		chosen = _reward_options[index]
@@ -325,6 +418,8 @@ func _leave_game() -> void:
 	if _leaving:
 		return
 	_leaving = true
+	if not _render_mode:
+		Audio.stop_music()
 	controller.set_pointer(Vector2.ZERO, false)
 	controller.set_input({})
 	var state: ShipState = controller.ship.source_state if controller != null else null

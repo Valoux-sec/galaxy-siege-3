@@ -15,6 +15,7 @@ const ROUTES := {
 	"hangar": "res://scenes/hangar.tscn",
 	"map": "res://scenes/map.tscn",
 	"shop": "res://scenes/shop.tscn",
+	"settings": "res://scenes/settings.tscn",
 	"game": "res://scenes/game.tscn",
 }
 
@@ -23,6 +24,8 @@ var current_screen: Node = null
 var history: Array[String] = []
 
 var _host: Node = null
+var _transition: ColorRect = null
+var _transition_token := 0
 
 
 func set_host(host: Node) -> void:
@@ -55,6 +58,7 @@ func goto(route: String, params: Dictionary = {}) -> bool:
 	if screen.has_method("setup"):
 		screen.call("setup", params)
 
+	_play_transition()
 	route_changed.emit(route, params)
 	return true
 
@@ -65,6 +69,30 @@ func back() -> bool:
 	history.pop_back()
 	var previous := str(history.pop_back())
 	return goto(previous)
+
+
+func _play_transition() -> void:
+	if _host == null or not (_host is Control):
+		return
+	if _transition == null:
+		_transition = ColorRect.new()
+		_transition.color = Color(0.015, 0.02, 0.035, 1.0)
+		_transition.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_transition.z_index = 1000
+		(_host as Control).add_child(_transition)
+		_transition.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# L'APK utilise un voile de fondu entre les scènes. On conserve le même
+	# principe sans retarder le changement d'écran demandé par le routeur.
+	_transition_token += 1
+	var token := _transition_token
+	_transition.visible = true
+	_transition.modulate.a = 1.0
+	_transition.move_to_front()
+	var tween := _transition.create_tween()
+	tween.tween_property(_transition, "modulate:a", 0.0, 0.28)
+	tween.tween_callback(func() -> void:
+		if token == _transition_token:
+			_transition.visible = false)
 
 
 func _fail(route: String, reason: String) -> void:

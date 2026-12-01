@@ -29,6 +29,7 @@ var enemy_projectiles: Array = []
 var events: Array = []
 var hit_events: Array = []
 var drop_events: Array = []
+var audio_events: Array = []
 var wave_banner := ""
 var wave_banner_frames := 0
 var camera := Vector2.ZERO
@@ -79,6 +80,7 @@ func setup(level_data: Dictionary, ship_ref: ShipController,
 	events.clear()
 	hit_events.clear()
 	drop_events.clear()
+	audio_events.clear()
 	wave_banner = ""
 	wave_banner_frames = 0
 	score = 0
@@ -116,6 +118,7 @@ func set_camera(value: Vector2) -> void:
 func update(frame: int) -> void:
 	if not _setup_done:
 		return
+	audio_events.clear()
 	wave_banner = waves.wave_banner
 	wave_banner_frames = waves.banner_frames
 	for target in module_targets:
@@ -128,6 +131,8 @@ func update(frame: int) -> void:
 	wave_banner_frames = waves.banner_frames
 	var context := _context(frame)
 	boss.update(frame, context)
+	for cue in boss.audio_events:
+		audio_events.append(cue)
 	# Les œufs et tourelles peuvent avoir créé des unités : on parcourt une copie.
 	for value in enemies.duplicate():
 		var enemy := value as EnemyAlien
@@ -164,6 +169,7 @@ func _context(frame: int) -> Dictionary:
 		"scream": _scream,
 		"spawn_small": _spawn_small_from_boss,
 		"spy_attached": _on_spy_attached,
+		"spy_target": _on_spy_target,
 	}
 
 
@@ -348,6 +354,11 @@ func _scream(at: Vector2) -> void:
 
 func _on_spy_attached(module_id: String) -> void:
 	events.append({"type": "spy_attached", "target": module_id})
+	audio_events.append({"id": 35 + randi() % 2, "volume": 0.8})
+
+
+func _on_spy_target() -> void:
+	audio_events.append({"id": 59, "volume": 0.5})
 
 
 func _cleanup_dead(frame: int) -> void:
@@ -367,9 +378,12 @@ func _cleanup_dead(frame: int) -> void:
 				"position": [enemy.position.x, enemy.position.y],
 				"frame": frame,
 			})
+			var death_id := AudioCatalog.enemy_death_sound(enemy.profile_id, enemy.bounds)
+			audio_events.append({"id": death_id,
+				"volume": minf(1.0, 0.5 + randf() * 0.5)})
 			if projectiles != null:
-				projectiles.effects.append(GameEffect.create_explosion(enemy.position,
-					1.2 if enemy.size >= 64 else 0.8))
+				projectiles.effects.append(GameEffect.create_enemy_explosion(
+					enemy.position, death_id != 47))
 		enemies.erase(enemy)
 		if weapons != null:
 			weapons.targets.erase(enemy)
@@ -382,10 +396,11 @@ func _cleanup_dead(frame: int) -> void:
 			destroyed_total += 1
 			if projectiles != null:
 				for index in range(3):
-					projectiles.effects.append(GameEffect.create_explosion(
-						spy.position + Vector2(index - 1, 0) * 4.0, 0.6))
+					projectiles.effects.append(GameEffect.create_enemy_explosion(
+						spy.position + Vector2(index - 1, 0) * 4.0, true))
 			events.append({"type": "spy_destroyed",
 				"position": [spy.position.x, spy.position.y]})
+			audio_events.append({"id": 48, "volume": 0.7})
 		spies.erase(spy)
 		if weapons != null:
 			weapons.targets.erase(spy)
@@ -394,7 +409,7 @@ func _cleanup_dead(frame: int) -> void:
 		if part != null and part.dead and not part.death_processed:
 			part.death_processed = true
 			if projectiles != null:
-				projectiles.effects.append(GameEffect.create_explosion(part.position, 1.0))
+				projectiles.effects.append(GameEffect.create_enemy_explosion(part.position, true))
 			events.append({"type": "boss_part_destroyed",
 				"profile": part.profile_id, "position": [part.position.x, part.position.y]})
 			if weapons != null:
@@ -434,6 +449,10 @@ func camera_lock() -> Dictionary:
 func finish_boss() -> void:
 	if boss != null and not boss.defeated:
 		boss._defeat()
+		# Le cue 51 est créé par _defeat après la copie des cues du boss dans
+		# update() : on le remonte pour que l'écran de partie le consomme.
+		for cue in boss.audio_events:
+			audio_events.append(cue)
 
 
 func debug_activate_boss() -> void:

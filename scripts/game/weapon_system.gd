@@ -90,6 +90,7 @@ func _shoot(module: GameShipModule) -> void:
 		"angle": gun.angle,
 		"target": gun.target.id,
 		"projectile": projectile.kind,
+		"bulletType": module.bullet_type,
 		"cooldown": module.current_delay,
 	})
 
