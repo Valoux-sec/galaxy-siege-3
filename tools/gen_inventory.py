@@ -50,7 +50,7 @@ add("")
 add("| Fichier | Taille | Contenu |")
 add("| --- | --- | --- |")
 DESCRIPTIONS = {
-    'greest': 'Registre des textures (206 entrées : id, classe, rect)',
+    'greest': 'Registre des textures (205 entrées : id, classe, rect)',
     'sounds': 'Registre des sons (62 entrées id → classe)',
     'text': 'Localisation EN + RU (140 clés)',
     'fonts': 'Définition des 2 polices bitmap (155 et 189 glyphes)',

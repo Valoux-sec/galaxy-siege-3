@@ -18,7 +18,7 @@ Données d'éditeur extraites (`DefineBinaryData`) :
 
 | Fichier | Taille | Contenu |
 | --- | --- | --- |
-| `1_greest_xml.bin` | 15276 o | Registre des textures (206 entrées : id, classe, rect) |
+| `1_greest_xml.bin` | 15276 o | Registre des textures (205 entrées : id, classe, rect) |
 | `2_sounds_xml.bin` | 1925 o | Registre des sons (62 entrées id → classe) |
 | `3_text_txt$871d3ce712c07a9ee787650276490bf72107348574.bin` | 11978 o | Localisation EN + RU (140 clés) |
 | `4_fonts_xml.bin` | 25546 o | Définition des 2 polices bitmap (155 et 189 glyphes) |

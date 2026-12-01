@@ -299,7 +299,12 @@
         }
       }
     } else {
-      ctx.drawImage(image, ox - r.w / 2, oy - r.h / 2, r.w, r.h);
+      // FFDec exporte les frames recadrees sur leur contenu : on garde la
+      // taille naturelle (pas d'etirement) et on centre, comme le fait le
+      // moteur pour la cellule d'atlas.
+      const dw = image.naturalWidth;
+      const dh = image.naturalHeight;
+      ctx.drawImage(image, ox - dw / 2, oy - dh / 2, dw, dh);
     }
     return true;
   }
@@ -356,6 +361,9 @@
   function drawNode(node, seen) {
     const a = node.attrs;
     if (a.visible === false) return;
+    // `fader` est un voile plein ecran (alpha 0.95 ici) pilote par le code de
+    // transition : il masque toute la scene au premier rendu.
+    if (String(a.name || "").toLowerCase() === "fader") return;
     const t = nodeTransform(node);
     if (t.sx === 0 || t.sy === 0) return;
     ctx.save();

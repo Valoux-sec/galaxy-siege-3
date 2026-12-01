@@ -22,14 +22,14 @@ Trois constats changent radicalement l'approche par rapport à la « première v
    projet Godot de zéro** et réutiliser ses données uniquement comme repère.
 2. **Les graphismes du jeu original sont générés au runtime**, pas seulement pré-dessinés : les armes, les
    modules et les aliens sont assemblés procéduralement (spikes, yeux, mâchoires, mains, matrices de
-   couleur) à partir de ~206 textures de base. Reproduire « les mêmes vaisseaux et les mêmes ennemis »
+   couleur) à partir de 205 textures de base. Reproduire « les mêmes vaisseaux et les mêmes ennemis »
    impose de **porter le générateur de textures**, pas juste de copier des PNG.
 3. **La progression est un générateur déterministe de 128 niveaux** (X = 0…127), pas une liste de niveaux
    dessinés. La fidélité dépend donc d'un **RNG reproduit au bit près** (LCG maison
    `r = r*1500130885 + 1645853339 >> 6`), seul point réellement incertain à ce stade (§8.1).
 
 État des ressources : **62 sons, 2 polices TTF, 289 symboles, 766 images de sprites (105 animés),
-679 formes vectorielles, 206 textures, 127 objets, 11 scènes complètes, 140 clés de texte EN + RU**.
+679 formes vectorielles, 205 textures, 127 objets, 11 scènes complètes, 140 clés de texte EN + RU**.
 Aucun son, aucune police et aucune interface n'existent aujourd'hui dans le dépôt.
 
 ---
@@ -48,7 +48,7 @@ Inventaire détaillé, ligne par ligne : **`docs/ASSET-INVENTORY.md`** (génér�
 | Bitmaps | 2 (`147.png`, `331.jpg`) | `apk-work/decompiled/images/` | originaux |
 | Sons / musiques | 62 MP3 | `apk-work/decompiled/sounds/` | originaux |
 | Polices | `Days.ttf`, `Walibi0615.ttf` | `apk-work/extract/data/fonts/` | TTF originaux |
-| Registre de textures | 206 entrées (id, classe, rect) | `1_greest_xml.bin` | données d'éditeur |
+| Registre de textures | 205 entrées (id, classe, rect) | `1_greest_xml.bin` | données d'éditeur |
 | Définitions d'objets | 127 objets | `8_objects_xml.bin` | données d'éditeur |
 | Scènes complètes | 11 scènes, 413 nœuds | `5_scenes_xml…bin` (985 Ko) | **layouts exacts** |
 | Textes | 140 clés EN + section RU | `3_text_txt…bin` | originaux |
@@ -166,7 +166,7 @@ armes), (d) la *progression/sauvegarde*. C'est exactement ce que propose la §6.
 | --- | --- |
 | `5_scenes_xml` | 11 scènes : arbre complet (classe, position, échelle, animation, texte, musique, couleur de fond). C'est le **layout exact de chaque écran**, y compris le HUD de jeu. |
 | `8_objects_xml` | 127 objets : valeurs par défaut (HP, bounds, animation, delay, taille) — ex. `lair_h` HP 25 / bounds 17, `lair_e` HP 13 / delay 169, `lair_b` HP 20 / bounds 25. |
-| `1_greest_xml` | 206 textures : id, classe source, largeur/hauteur, point milieu. |
+| `1_greest_xml` | 205 textures : id, classe source, largeur/hauteur, point milieu. |
 | `4_fonts_xml` | Glyphes (l, r, t, b normalisés) pour 2 polices. |
 | `3_text_txt` | 140 clés : noms de modules, descriptions, UI, achievements. EN par défaut + RU. |
 | `2_sounds_xml` | 62 sons, id → classe (`Snd_gun1` = 22, `Mus_hangar` = 11, etc.). |
@@ -265,9 +265,10 @@ tirent seules, la caméra suit avec inertie, les aliens arrivent par vagues depu
 **Croissance des statistiques** — algorithmique, pas une formule simple :
 `ParametersSet.getValues()` boucle `niveau−1` fois, effectue **2 pas aléatoires** par niveau sur des
 `ParameterRange` (ordre d'avancement dépendant de l'ordre des setters), avec
-`stepMul = 1 + 0,209·k ± 0,2·k` et un tirage `fortune` par paramètre ; le prix suit en plus
-`priceStep(level)` = `+ startLevel·max(2,level)/3`, avec un minimum `+3·priceStep`. Le tout est amorcé par
-`Random.seed(type·12567)` : **les stats sont déterministes et propres à chaque type**.
+un facteur fixe `1 + 0,409·k` (`stepMin + stepRange`) appliqué quand le tirage `fortune` du paramètre
+réussit. Le prix, lui, **n'est pas dans `all`** (`setPrice()` ne fait pas `all.push`) : il ne subit aucun
+pas aléatoire et ne croît que par `priceStep(level)` = `+ startLevel·max(2,level)/3`. Le tout est amorcé
+par `Random.seed(type·12567)` : **les stats sont déterministes et propres à chaque type**.
 Table calculée (niveaux 1-10) : `docs/MODULE-TABLE.md` — à valider contre l'affichage du hangar (§8.1).
 
 **Combat** (`Unit`, `Gun`, `Bullet`)
@@ -470,7 +471,7 @@ Godot/                                   (nouveau projet, dossier galaxy-siege-3
 │   ├── scenes/           # 11 layouts convertis (positions, tailles, animations)
 │   ├── texts.json        # 140 clés EN/RU
 │   ├── sounds.json       # id → ressource
-│   ├── textures.json     # 206 enregistrements greest
+│   ├── textures.json     # 205 enregistrements greest
 │   ├── achievements.json
 │   └── balance/          # table calculée des stats par niveau (validation)
 ├── Scenes/
@@ -691,7 +692,7 @@ python tools/compute_module_stats.py # docs/MODULE-TABLE.md + docs/module_stats.
 - `docs/MODULE-TABLE.md` — table des stats par niveau (calculée).
 - `docs/module_stats.json` — variantes RNG A/B pour validation.
 - `apk-work/extract/data/` — les 8 blobs, 2 TTF, `symbols.csv`.
-- `apk-work/decompiled/` — 427 scripts, 766 sprites, 679 SVG, 62 MP3.
+- `apk-work/decompiled/` — 427 scripts, 423 sprites (766 images), 679 SVG, 62 MP3.
 
 ### C. Correspondance écran → scène → musique
 
