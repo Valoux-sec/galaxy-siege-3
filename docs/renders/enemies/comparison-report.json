@@ -1,0 +1,174 @@
+{
+  "reference": "docs\\renders\\reference\\level1.png",
+  "referenceIsStaticViewer": true,
+  "comparableToGameplayVideo": false,
+  "ok": true,
+  "notes": [
+    "Aucune vidéo de gameplay originale n'est disponible.",
+    "La référence statique ne contient ni ennemis, ni vagues, ni boss.",
+    "Les captures sont des états déterministes du portage Godot.",
+    "Les timings et trajectoires sont vérifiés par enemy_tests.gd, pas par pixel."
+  ],
+  "captures": {
+    "aliens-sizes": {
+      "description": "Trois tailles d'Alien et grand alien avec ses mains",
+      "rendered": "docs\\renders\\enemies\\aliens-sizes.png",
+      "image": [
+        820,
+        480
+      ],
+      "level": 0,
+      "phase": "playing",
+      "camera": [
+        58.0,
+        943.743591308594
+      ],
+      "enemyCount": 3,
+      "bossParts": 0
+    },
+    "wave-formation": {
+      "description": "Formation de vague contrôlée",
+      "rendered": "docs\\renders\\enemies\\wave-formation.png",
+      "image": [
+        820,
+        480
+      ],
+      "level": 0,
+      "phase": "playing",
+      "camera": [
+        58.0,
+        1052.73400878906
+      ],
+      "enemyCount": 10,
+      "bossParts": 0
+    },
+    "spy": {
+      "description": "AlienSpy en approche",
+      "rendered": "docs\\renders\\enemies\\spy.png",
+      "image": [
+        820,
+        480
+      ],
+      "level": 0,
+      "phase": "playing",
+      "camera": [
+        58.0,
+        984.533325195313
+      ],
+      "enemyCount": 0,
+      "bossParts": 0
+    },
+    "boss-niveau0": {
+      "description": "Cœur et faisceaux, niveau 0",
+      "rendered": "docs\\renders\\enemies\\boss-niveau0.png",
+      "image": [
+        820,
+        480
+      ],
+      "level": 0,
+      "phase": "playing",
+      "camera": [
+        58.0,
+        785.0
+      ],
+      "enemyCount": 0,
+      "bossParts": 0
+    },
+    "boss-niveau4": {
+      "description": "Base avec parties, niveau 4",
+      "rendered": "docs\\renders\\enemies\\boss-niveau4.png",
+      "image": [
+        820,
+        480
+      ],
+      "level": 4,
+      "phase": "playing",
+      "camera": [
+        58.0,
+        785.0
+      ],
+      "enemyCount": 0,
+      "bossParts": 4
+    },
+    "boss-niveau30": {
+      "description": "Base complète, niveau 30",
+      "rendered": "docs\\renders\\enemies\\boss-niveau30.png",
+      "image": [
+        820,
+        480
+      ],
+      "level": 30,
+      "phase": "playing",
+      "camera": [
+        150.0,
+        785.0
+      ],
+      "enemyCount": 0,
+      "bossParts": 17
+    },
+    "boss-niveau127": {
+      "description": "Base maximale, niveau 127",
+      "rendered": "docs\\renders\\enemies\\boss-niveau127.png",
+      "image": [
+        820,
+        480
+      ],
+      "level": 127,
+      "phase": "playing",
+      "camera": [
+        275.0,
+        785.0
+      ],
+      "enemyCount": 0,
+      "bossParts": 32
+    },
+    "beams": {
+      "description": "AlienBeamer du cœur",
+      "rendered": "docs\\renders\\enemies\\beams.png",
+      "image": [
+        820,
+        480
+      ],
+      "level": 0,
+      "phase": "playing",
+      "camera": [
+        58.0,
+        785.0
+      ],
+      "enemyCount": 0,
+      "bossParts": 0
+    },
+    "base-rays": {
+      "description": "AlienBaseRay latéral",
+      "rendered": "docs\\renders\\enemies\\base-rays.png",
+      "image": [
+        820,
+        480
+      ],
+      "level": 7,
+      "phase": "playing",
+      "camera": [
+        75.0,
+        785.0
+      ],
+      "enemyCount": 0,
+      "bossParts": 6
+    },
+    "boss-destruction": {
+      "description": "Destruction du cœur et explosions",
+      "rendered": "docs\\renders\\enemies\\boss-destruction.png",
+      "image": [
+        820,
+        480
+      ],
+      "level": 30,
+      "phase": "playing",
+      "camera": [
+        150.0,
+        785.0
+      ],
+      "enemyCount": 0,
+      "bossParts": 17
+    }
+  }
+}

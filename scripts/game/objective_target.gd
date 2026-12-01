@@ -1,13 +1,12 @@
 class_name ObjectiveTarget
 extends CombatTarget
-## Objectif de niveau de l'étape 4 : le cœur alien isolé.
+## Objectif de niveau : le cœur alien (`AlienHeart`, objet `lair_h`).
 ##
-## Le cœur complet (`AlienHeart`, `AlienBaseGenerator`, tourelles et cœur de
-## base) appartient à l'étape 5. On reprend ici uniquement les données de
-## l'objet `lair_h` (HP 25, bounds 17) et sa règle d'activation observée dans
-## AlienHeart.updateLogic : il ne devient une cible que lorsque le vaisseau
-## est à moins de 500 px en X et 300 px en Y. La base, les tirs du boss et le
-## verrouillage de caméra ne sont pas implémentés.
+## Il conserve HP 25, bounds 17 et la règle d'activation d'AlienHeart.updateLogic :
+## il ne devient une cible que lorsque le vaisseau est à moins de 500 px en X
+## et 300 px en Y. Depuis l'étape 5, `BossController` garde `active=false`
+## pendant le verrou d'écran de vague et active les parties de la base ;
+## `EnemySystem` et `EnemyRenderer` utilisent le même objectif.
 
 const HEART_HP := 25
 const HEART_BOUNDS := 17.0

@@ -24,6 +24,8 @@ var crystals_collected := 0
 var resources_collected: Dictionary = {}
 var modules_lost := 0
 var objective_destroyed := false
+var score := 0
+var enemies_destroyed := 0
 var rng: AS3Random = AS3Random.new(0)
 
 
@@ -40,6 +42,8 @@ func configure(level: Dictionary, seed_value: int, reward: int) -> void:
 	resources_collected.clear()
 	modules_lost = 0
 	objective_destroyed = false
+	score = 0
+	enemies_destroyed = 0
 	rng.set_seed(seed_value)
 
 
@@ -115,4 +119,6 @@ func snapshot() -> Dictionary:
 		"resourcesCollected": resources_collected.duplicate(true),
 		"modulesLost": modules_lost,
 		"objectiveDestroyed": objective_destroyed,
+		"score": score,
+		"enemiesDestroyed": enemies_destroyed,
 	}

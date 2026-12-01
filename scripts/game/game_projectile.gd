@@ -29,6 +29,7 @@ var lifetime := 0
 var finished := false
 var owner_type := 0
 var owner_id := ""
+var is_enemy := false
 
 
 func setup_bullet(origin: Vector2, angle: float, damage_value: int,
@@ -57,6 +58,27 @@ func setup_bullet(origin: Vector2, angle: float, damage_value: int,
 		velocity *= 2.0
 		position += velocity * 3.0
 		previous_position = position
+
+
+func setup_enemy(origin: Vector2, angle: float, damage_value: int,
+		bullet_type_value: int, target_ref: CombatTarget) -> void:
+	kind = "enemy_bullet"
+	is_enemy = true
+	position = origin
+	previous_position = origin
+	damage = maxi(1, damage_value)
+	bullet_type = bullet_type_value
+	target = target_ref
+	owner_type = -1
+	owner_id = "enemy"
+	speed = 5.0
+	velocity = Vector2(cos(angle), sin(angle)) * speed
+	scale = 0.2 + sqrt(float(damage)) * 0.4
+	rotation = angle
+	alpha = 1.0
+	lifetime = 0
+	finished = false
+	redirects = 0
 
 
 func setup_rocket(origin: Vector2, angle: float, damage_value: int,
@@ -175,4 +197,5 @@ func to_dict() -> Dictionary:
 		"redirects": redirects,
 		"alpha": alpha,
 		"ownerType": owner_type,
+		"enemy": is_enemy,
 	}

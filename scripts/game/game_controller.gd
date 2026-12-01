@@ -8,9 +8,9 @@ extends RefCounted
 ## - la caméra est bornée par `boundLeft/Right/Up/Down` ;
 ## - une seule cabine détruite en dernier provoque la défaite ;
 ## - la destruction du cœur alien provoque la victoire.
-## Les ennemis, vagues et base alien restent hors périmètre (étape 5) : le
-## registre de cibles et les méthodes publiques de dégâts sont les interfaces
-## prévues pour les recevoir.
+## Depuis l'étape 5, `EnemySystem` exécute les vagues, les aliens, les espions
+## et la base-boss dans la même boucle fixe. Les projectiles ennemis réutilisent
+## `ProjectileSystem` et les cibles sont les modules de l'étape 4.
 
 signal phase_changed(phase: int)
 signal objective_activated
@@ -29,6 +29,7 @@ var collisions: CollisionSystem = CollisionSystem.new()
 var health: HealthSystem = HealthSystem.new()
 var environment: EnvironmentController = EnvironmentController.new()
 var objective: ObjectiveTarget = ObjectiveTarget.new()
+var enemies: EnemySystem = EnemySystem.new()
 
 var camera := Vector2.ZERO
 var camera_speed := Vector2.ZERO
@@ -61,8 +62,10 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	objective.setup(level.lair_position())
 	projectiles.setup(level.terrain.world_size())
 	weapons.setup(ship, projectiles)
-	weapons.register_target(objective)
 	environment.setup(level_data, level.terrain)
+	enemies.setup(level_data, ship, projectiles, health, state, environment,
+		objective, weapons, Callable(self, "damage_ship_module"))
+	weapons.register_target(objective)
 	camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
 	camera_speed = Vector2.ZERO
 	_clamp_camera()
@@ -133,15 +136,19 @@ func step() -> void:
 	for key in pointer_input.keys():
 		input[key] = true
 	ship.step(state, level, camera, input)
-	weapons.update(state.time_frames)
-	projectiles.update(weapons.targets)
-	_resolve_projectile_hits()
-	health.regen_shields(ship, state.time_frames)
-	environment.update(ship, state)
+	# Le cœur s'éveille à moins de 500 x 300 px, avant les IA ennemies.
 	var activated := objective.update_activation(ship.position, state.time_frames)
 	if activated:
 		objective_events.append({"type": "activated", "frame": state.time_frames})
 		objective_activated.emit()
+	enemies.set_camera(camera)
+	enemies.update(state.time_frames)
+	weapons.update(state.time_frames)
+	projectiles.update(weapons.targets)
+	_resolve_projectile_hits()
+	enemies.post_projectiles(state.time_frames)
+	health.regen_shields(ship, state.time_frames)
+	environment.update(ship, state)
 	_resolve_objective()
 	_update_camera()
 
@@ -160,12 +167,30 @@ func _resolve_objective() -> void:
 	if objective.hp > 0 or state.is_finished():
 		return
 	objective.active = false
+	if enemies != null:
+		enemies.finish_boss()
 	projectiles.effects.append(GameEffect.create_explosion(objective.position, 2.0))
 	objective_events.append({"type": "destroyed", "frame": state.time_frames})
 	state.win(true)
 
 
 func _update_camera() -> void:
+	# AlienHeart.updateLogic : après l'éveil, `lockScreenCounter = 56120` et la
+	# caméra est déplacée directement vers le cœur (375, 40). On conserve ce
+	# verrou tant que la base est active.
+	if enemies != null:
+		var lock := enemies.camera_lock()
+		if bool(lock.get("locked", false)):
+			var target: Vector2 = lock.get("target", camera)
+			# AlienHeart : tant que |écart| > 5, mainLayer avance d'un pixel
+			# par axe et par frame. Ce n'est pas un lerp.
+			if absf(target.x - camera.x) > 5.0:
+				camera.x += signf(target.x - camera.x)
+			if absf(target.y - camera.y) > 5.0:
+				camera.y += signf(target.y - camera.y)
+			camera_speed = Vector2.ZERO
+			_clamp_camera()
+			return
 	# GameplayScene.update (lignes 754-757) : `layer` de Flash est l'opposé
 	# de notre caméra. L'erreur est donc ajoutée ici, et la caméra ne peut
 	# monter que vers le haut du niveau comme `ySpeed >= 0` dans l'original.
@@ -243,6 +268,7 @@ func snapshot() -> Dictionary:
 		"weaponSummary": weapons.summary(),
 		"projectiles": projectiles.summary(),
 		"environment": environment.summary(),
+		"enemies": enemies.summary(),
 		"moduleHits": module_hit_events.size(),
 		"objectiveEvents": objective_events.duplicate(true),
 	}
@@ -263,11 +289,21 @@ func debug_activate_objective() -> void:
 	objective.activated = true
 	objective.active = true
 	objective.activation_frame = state.time_frames
+	# Hors jeu, le test/capture ne doit pas attendre le verrou de vague :
+	# on force la phase active du cœur, comme un joueur déjà sur place.
+	if enemies != null and enemies.boss != null and not enemies.boss.defeated:
+		enemies.debug_activate_boss()
+
+
+func debug_activate_boss() -> void:
+	debug_activate_objective()
 
 
 func debug_destroy_objective() -> void:
 	debug_activate_objective()
 	objective.take_damage(objective.max_hp)
+	if enemies != null:
+		enemies.finish_boss()
 	_resolve_objective()
 
 

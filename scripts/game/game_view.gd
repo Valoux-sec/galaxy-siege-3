@@ -48,7 +48,9 @@ func _draw() -> void:
 	_draw_background()
 	_draw_terrain()
 	_draw_resources()
+	_draw_boss_background()
 	_draw_objective()
+	_draw_enemies()
 	_draw_ship()
 	_draw_projectiles()
 	_draw_effects()
@@ -230,7 +232,8 @@ func _draw_objective() -> void:
 	var screen := target.position - controller.camera
 	if screen.x < -120 or screen.y < -120 or screen.x > 940 or screen.y > 600:
 		return
-	var pulse := 1.0 + sin(_planet_phase * 3.0 + float(controller.state.time_frames) * 0.05) * 0.06
+	var boss_pulse := controller.enemies.boss.heart_pulse if controller.enemies != null else 1.0
+	var pulse := boss_pulse * (1.0 + sin(_planet_phase * 3.0 + float(controller.state.time_frames) * 0.05) * 0.04)
 	var alpha := 0.95 if target.activated else 0.48
 	var scale_value := pulse * (1.0 if target.activated else 0.75)
 	for texture_id in [117, 118]:
@@ -250,6 +253,201 @@ func _draw_objective() -> void:
 		var ratio := target.health_ratio()
 		draw_rect(Rect2(screen.x - 30, screen.y - 48, 60, 4), Color(0, 0, 0, 0.55))
 		draw_rect(Rect2(screen.x - 30, screen.y - 48, 60 * ratio, 4), Color(0.95, 0.2, 0.25, 0.9))
+
+
+# --- Ennemis et base ---------------------------------------------------------
+
+func _draw_boss_background() -> void:
+	if controller.enemies == null or controller.enemies.boss == null:
+		return
+	var boss := controller.enemies.boss
+	if boss.plan.is_empty():
+		return
+	var camera := controller.camera
+	var heart := boss.heart
+	if heart == null:
+		return
+	var center := heart.position - camera
+	# Conduits et parois ajoutés par AlienBaseGenerator.addSides/addLairObj.
+	for value in boss.plan.get("sideParts", []):
+		var side := value as Dictionary
+		var offset_value := side.get("offset", [0, 0]) as Array
+		var offset := Vector2(float(offset_value[0]), float(offset_value[1]))
+		var texture := HangarAssets.texture(127)
+		if texture != null:
+			var at := center + offset
+			_draw_texture_centered(texture, at, 0.0, Vector2.ONE,
+				Color(0.62, 0.38, 0.52, 0.88))
+	for value in boss.parts:
+		var part := value as BossPart
+		if part == null or part.dead:
+			continue
+		var pipe := HangarAssets.texture(126)
+		if pipe != null:
+			_draw_texture_centered(pipe, part.position - camera, 0.0,
+				Vector2.ONE, Color(0.38, 0.22, 0.32, 0.8))
+
+
+func _draw_enemies() -> void:
+	if controller.enemies == null:
+		return
+	var camera := controller.camera
+	# Partie statique de la base.
+	for value in controller.enemies.boss.parts:
+		var part := value as BossPart
+		if part == null or part.dead:
+			continue
+		var profile := controller.enemies.database.get_profile(part.profile_id)
+		if profile.is_empty():
+			continue
+		var screen := part.position - camera
+		if screen.x < -100 or screen.y < -100 or screen.x > 920 or screen.y > 600:
+			continue
+		var texture_id := int(profile.get("texture", 0))
+		var frames := maxi(1, int(profile.get("frames", 1)))
+		var frame := 0
+		if frames > 1 and (part.damage_flash > 0.0
+				or controller.enemies.boss.parts_frame2 > 0):
+			frame = 1
+		var texture := HangarAssets.texture(texture_id, frame)
+		if texture == null:
+			continue
+		var tint := Color(1, 0.55, 0.55) if part.damage_flash > 0.0 else Color(1, 1, 1, 0.94)
+		_draw_texture_centered(texture, screen, part.rotation, Vector2.ONE, tint)
+		_draw_enemy_health(part, screen)
+	# Aliens mobiles.
+	for value in controller.enemies.enemies:
+		var alien := value as EnemyAlien
+		if alien == null or not alien.alive():
+			continue
+		var screen := alien.position - camera
+		if screen.x < -100 or screen.y < -100 or screen.x > 920 or screen.y > 540:
+			continue
+		_draw_alien(alien, screen)
+	# Espions.
+	for value in controller.enemies.spies:
+		var spy := value as EnemySpy
+		if spy == null or not spy.alive():
+			continue
+		var screen := spy.position - camera
+		var texture_id := 186
+		if spy.phase == 2:
+			texture_id = 187
+		var texture := HangarAssets.texture(texture_id)
+		if texture != null:
+			_draw_texture_centered(texture, screen, spy.rotation, Vector2.ONE,
+				Color(1, 0.62, 0.8, 0.96))
+		if spy.phase == 1:
+			var head := HangarAssets.texture(188)
+			if head != null:
+				_draw_texture_centered(head, screen + Vector2(0, -18), 0.0,
+					Vector2.ONE, Color(1, 0.7, 0.9, 0.9))
+	# Faisceaux, rayons et bras ravisseur.
+	_draw_boss_hazards()
+
+
+func _draw_alien(alien: EnemyAlien, screen: Vector2) -> void:
+	var profile := controller.enemies.database.get_profile(alien.profile_id)
+	var texture_id := int(profile.get("texture", 33))
+	var frames := maxi(1, int(profile.get("frames", 2)))
+	var frame := clampi(alien.visual_frame, 0, frames - 1)
+	var texture := HangarAssets.texture(texture_id, frame)
+	if texture == null:
+		return
+	var tint := Color(1, 0.5, 0.5) if alien.damage_flash > 0.0 else Color.WHITE
+	_draw_texture_centered(texture, screen, alien.rotation,
+		Vector2.ONE * alien.visual_scale, tint)
+	if alien.size >= 64:
+		# AlienPart : bras (42) et mains (40) du grand alien.
+		var hand := HangarAssets.texture(40, 0)
+		var neck := HangarAssets.texture(42, 0)
+		for side in [-1.0, 1.0]:
+			var angle: float = alien.rotation + float(side) * 0.55
+			if neck != null:
+				_draw_texture_centered(neck, screen
+					+ Vector2(cos(angle), sin(angle)) * 17.0, angle,
+					Vector2(0.9, 0.9), tint)
+			if hand != null:
+				_draw_texture_centered(hand, screen
+					+ Vector2(cos(angle), sin(angle)) * 32.0, angle,
+					Vector2(0.85, 0.85), tint)
+	_draw_enemy_health(alien, screen)
+	if alien.is_shooter:
+		var marker := HangarAssets.texture(87, 0)
+		if marker != null:
+			_draw_texture_centered(marker, screen + Vector2(0, -alien.bounds - 6),
+				0.0, Vector2(0.35, 0.35), Color(1, 0.4, 0.35, 0.7))
+
+
+func _draw_enemy_health(enemy: EnemyBase, screen: Vector2) -> void:
+	if enemy.max_hp <= 1 or enemy.hp >= enemy.max_hp:
+		return
+	var ratio := clampf(float(enemy.hp) / float(enemy.max_hp), 0.0, 1.0)
+	var width := 26.0 if enemy.size < 8 else 38.0
+	draw_rect(Rect2(screen.x - width / 2.0, screen.y - enemy.bounds - 10, width, 3),
+		Color(0, 0, 0, 0.65))
+	draw_rect(Rect2(screen.x - width / 2.0, screen.y - enemy.bounds - 10, width * ratio, 3),
+		Color(1, 0.28, 0.28, 0.95))
+
+
+func _draw_boss_hazards() -> void:
+	var boss := controller.enemies.boss
+	var camera := controller.camera
+	for value in boss.beams:
+		var beam := value as Dictionary
+		if not beam.has("end"):
+			continue
+		var start: Vector2 = beam["mount"] - camera
+		var end: Vector2 = beam["end"] - camera
+		var direction := start.direction_to(end)
+		var length := start.distance_to(end)
+		var texture := HangarAssets.texture(83)
+		if texture != null:
+			var midpoint := (start + end) / 2.0
+			draw_set_transform(midpoint, direction.angle(),
+				Vector2(length / 16.0, 1.2))
+			draw_texture_rect(texture, Rect2(-texture.get_size() / 2.0,
+				texture.get_size()), false, Color(1, 0.3, 0.35, 0.68))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		draw_circle(end, 4.0, Color(1, 0.55, 0.45, 0.8))
+	for value in boss.rays:
+		var ray := value as Dictionary
+		if not bool(ray.get("firing", false)) or not ray.has("end"):
+			continue
+		var start: Vector2 = ray["start"] - camera
+		var end: Vector2 = ray["end"] - camera
+		var direction := start.direction_to(end)
+		var texture := HangarAssets.texture(124)
+		if texture != null:
+			draw_set_transform((start + end) / 2.0, direction.angle(),
+				Vector2(start.distance_to(end) / 128.0, 0.8))
+			draw_texture_rect(texture, Rect2(-texture.get_size() / 2.0,
+				texture.get_size()), false, Color(1, 0.38, 0.3, 0.72))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var end_texture := HangarAssets.texture(125)
+		if end_texture != null:
+			_draw_texture_centered(end_texture, end, 0.0, Vector2(0.7, 0.7),
+				Color(1, 0.55, 0.35, 0.8))
+	if not boss.taker.is_empty() and str(boss.taker.get("state", "idle")) != "idle":
+		var taker_position: Vector2 = boss.taker.get("position", boss.heart.position) - camera
+		var taker_texture := HangarAssets.texture(183)
+		if taker_texture != null:
+			_draw_texture_centered(taker_texture, taker_position, 0.0,
+				Vector2.ONE, Color(1, 0.55, 0.75, 0.92))
+		var link_texture := HangarAssets.texture(184)
+		if link_texture != null and str(boss.taker.get("state", "idle")) in ["drag", "retreat"]:
+			var link_start := boss.heart.position - camera
+			var direction := link_start.direction_to(taker_position)
+			draw_set_transform((link_start + taker_position) / 2.0, direction.angle(),
+				Vector2(link_start.distance_to(taker_position) / 118.0, 1.0))
+			draw_texture_rect(link_texture, Rect2(-link_texture.get_size() / 2.0,
+				link_texture.get_size()), false, Color(1, 0.5, 0.7, 0.7))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for explosion_value in boss.explosions:
+		var explosion := explosion_value as Dictionary
+		var at: Vector2 = explosion.get("position", boss.heart.position) - camera
+		draw_circle(at, 9.0, Color(1, 0.35, 0.2, 0.65))
+		draw_circle(at, 4.0, Color(1, 0.85, 0.45, 0.9))
 
 
 # --- Vaisseau ----------------------------------------------------------------
@@ -427,8 +625,9 @@ func _draw_projectiles() -> void:
 				var stretch := projectile.stretch
 				draw_set_transform(screen, projectile.rotation,
 					Vector2(projectile.scale * stretch, projectile.scale))
-				draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
-					Color(1, 1, 1, projectile.alpha))
+				var tint := Color(1, 0.62, 0.52, projectile.alpha) if projectile.is_enemy \
+					else Color(1, 1, 1, projectile.alpha)
+				draw_texture_rect(texture, Rect2(-size / 2.0, size), false, tint)
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

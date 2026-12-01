@@ -12,6 +12,7 @@ var projectiles: Array = []
 var effects: Array = []
 var hits: Array = []
 var shots := 0
+var enemy_shots := 0
 var created_total := 0
 var removed_total := 0
 var world_size := Vector2(900, 2100)
@@ -24,6 +25,7 @@ func setup(size_value: Vector2) -> void:
 	effects.clear()
 	hits.clear()
 	shots = 0
+	enemy_shots = 0
 	created_total = 0
 	removed_total = 0
 	spawns_by_type.clear()
@@ -49,6 +51,19 @@ func spawn_weapon_projectile(module: GameShipModule, origin: Vector2, angle: flo
 	created_total += 1
 	var type_key := str(module.type_id)
 	spawns_by_type[type_key] = int(spawns_by_type.get(type_key, 0)) + 1
+	return projectile
+
+
+func spawn_enemy_projectile(origin: Vector2, angle: float, damage_value: int,
+		bullet_type_value: int, target: CombatTarget) -> GameProjectile:
+	if projectiles.size() >= MAX_PROJECTILES:
+		return null
+	var projectile := GameProjectile.new()
+	projectile.setup_enemy(origin, angle, damage_value, bullet_type_value, target)
+	projectiles.append(projectile)
+	enemy_shots += 1
+	created_total += 1
+	spawns_by_type["enemy"] = int(spawns_by_type.get("enemy", 0)) + 1
 	return projectile
 
 
@@ -128,6 +143,7 @@ func summary() -> Dictionary:
 		"created": created_total,
 		"removed": removed_total,
 		"shots": shots,
+		"enemyShots": enemy_shots,
 		"effects": effects.size(),
 		"byType": spawns_by_type.duplicate(true),
 		"cap": MAX_PROJECTILES,

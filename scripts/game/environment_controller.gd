@@ -186,6 +186,16 @@ func _remove_resource(node: ResourceNode) -> void:
 		resources.remove_at(index)
 
 
+func spawn_enemy_drop(kind: String, at: Vector2, velocity: Vector2) -> ResourceNode:
+	# Alien.onDie : les ressources apparaissent avec une vitesse aléatoire.
+	var node := ResourceNode.new()
+	node.setup(kind, at)
+	node.state = "moving"
+	node.velocity = velocity
+	resources.append(node)
+	return node
+
+
 func drop_items(kind_list: Array, at: Vector2) -> Array:
 	var added: Array = []
 	for kind in kind_list:

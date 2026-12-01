@@ -8,6 +8,8 @@ const HANGAR_RENDERER := preload("res://scripts/hangar/hangar_renderer.gd")
 const HANGAR_INTERACTION_TESTS := preload("res://scripts/hangar/hangar_interaction_tests.gd")
 const GAME_TESTS := preload("res://scripts/game/game_tests.gd")
 const GAME_RENDERER := preload("res://scripts/game/game_renderer.gd")
+const ENEMY_TESTS := preload("res://scripts/game/enemy_tests.gd")
+const ENEMY_RENDERER := preload("res://scripts/game/enemy_renderer.gd")
 
 
 func _ready() -> void:
@@ -31,8 +33,16 @@ func _ready() -> void:
 		_verify_game_and_quit()
 		return
 
+	if App.verify_enemies:
+		_verify_enemies_and_quit()
+		return
+
 	if App.render_game:
 		add_child(GAME_RENDERER.new())
+		return
+
+	if App.render_enemies:
+		add_child(ENEMY_RENDERER.new())
 		return
 
 	if App.render_hangar:
@@ -111,6 +121,18 @@ func _verify_game_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("GAME_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
+
+
+func _verify_enemies_and_quit() -> void:
+	var report := ENEMY_TESTS.new().run()
+	var output := App.absolute_path("docs/renders/enemies/verify-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	print("ENEMY_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 

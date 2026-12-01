@@ -1,0 +1,70 @@
+{
+  "version": "0.5.0-step5",
+  "cases": 12,
+  "checks": 247,
+  "failures": 0,
+  "failureDetails": [],
+  "caseResults": [
+    {
+      "case": "inventaire des ennemis",
+      "checks": 29,
+      "ok": true
+    },
+    {
+      "case": "configuration Galaxy et AlienSettings",
+      "checks": 43,
+      "ok": true
+    },
+    {
+      "case": "vagues et apparitions",
+      "checks": 16,
+      "ok": true
+    },
+    {
+      "case": "déplacements et comportements Alien",
+      "checks": 16,
+      "ok": true
+    },
+    {
+      "case": "espion alien",
+      "checks": 11,
+      "ok": true
+    },
+    {
+      "case": "base-boss et phases",
+      "checks": 36,
+      "ok": true
+    },
+    {
+      "case": "attaques de la base",
+      "checks": 12,
+      "ok": true
+    },
+    {
+      "case": "projectiles ennemis",
+      "checks": 11,
+      "ok": true
+    },
+    {
+      "case": "cycle de vie et performances",
+      "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "plusieurs niveaux et configurations",
+      "checks": 30,
+      "ok": true
+    },
+    {
+      "case": "ressources graphiques ennemies",
+      "checks": 29,
+      "ok": true
+    },
+    {
+      "case": "déterminisme et répétabilité",
+      "checks": 6,
+      "ok": true
+    }
+  ],
+  "ok": true
+}

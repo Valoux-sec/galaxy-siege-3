@@ -51,6 +51,7 @@ func _draw() -> void:
 	if controller == null:
 		return
 	_draw_hud()
+	_draw_wave_banner()
 	if controller.state.is_finished():
 		_draw_end_panel()
 
@@ -70,6 +71,17 @@ func _draw_crystals() -> void:
 	draw_string(HangarAssets.font(), Vector2(758, 23),
 		str(controller.crystals_display()), HORIZONTAL_ALIGNMENT_CENTER, 48, 13,
 		Color(0.6, 0.74, 1.0, 1.0))
+
+
+func _draw_wave_banner() -> void:
+	if controller.enemies == null:
+		return
+	if controller.enemies.wave_banner_frames <= 0:
+		return
+	var alpha := minf(1.0, float(controller.enemies.wave_banner_frames) / 30.0)
+	draw_string(HangarAssets.font(), Vector2(410, 94),
+		controller.enemies.wave_banner, HORIZONTAL_ALIGNMENT_CENTER, 220, 15,
+		Color(1, 0.62, 0.5, alpha))
 
 
 func _draw_fuel() -> void:
