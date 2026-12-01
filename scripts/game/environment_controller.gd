@@ -1,0 +1,232 @@
+class_name EnvironmentController
+extends RefCounted
+## Environnement du niveau : ressources, ramassage et décor mobile.
+##
+## La génération reprend Galaxy.generateResources / generatePermanentResources :
+##   6 ressources au niveau 0, 16 avant le niveau 4, 90 ensuite ;
+##   3 % de cristaux rares, conteneur avec 28 % de chance après le niveau 1 ;
+##   `min(4, niveau / 2)` réservoirs de carburant.
+## Les positions sont déterministes (le RNG est seedé avec `seed + 77`) afin
+## que les tests et les captures soient reproductibles. L'original utilise
+## `Math.random()` pour quelques placements ; cette différence est documentée.
+
+const TAKER_SPEED := 1.9
+const PICKUP_DISTANCE := 13.0
+const SCAN_INTERVAL := 15
+
+var level: Dictionary = {}
+var terrain: TerrainGenerator = null
+var resources: Array = []
+var rng: AS3Random = AS3Random.new(0)
+var scan_delays: Dictionary = {}
+var crystals_collected := 0
+var resources_stored := 0
+var fuel_collected := 0
+var pickup_events: Array = []
+
+
+func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator) -> void:
+	level = level_ref
+	terrain = terrain_ref
+	resources.clear()
+	scan_delays.clear()
+	crystals_collected = 0
+	resources_stored = 0
+	fuel_collected = 0
+	pickup_events.clear()
+	var seed_value := int(level.get("seed", 0))
+	rng.set_seed(seed_value + 77)
+	_generate_resources(int(level.get("number", 0)))
+
+
+func _generate_resources(level_number: int) -> void:
+	var base_count := 6
+	if level_number >= 4:
+		base_count = 90
+	elif level_number >= 1:
+		base_count = 16
+	if level_number > 1 and rng.rnd() > 0.72:
+		_add_resource("res_cont")
+	for _index in range(base_count):
+		_add_resource(_random_crystal_kind())
+	if level_number > 3:
+		for kind in ["res_G", "res_R", "res_B"]:
+			if rng.g() % 2 > 0:
+				_add_resource(kind)
+	var fuel_count := mini(4, int(level_number / 2.0))
+	for _index in range(fuel_count):
+		_add_resource("res_f")
+
+
+func _random_crystal_kind() -> String:
+	if rng.rnd() > 0.03:
+		return "res_C"
+	match rng.g() % 3:
+		0:
+			return "res_R"
+		1:
+			return "res_G"
+	return "res_B"
+
+
+func _add_resource(kind: String) -> void:
+	var at := _find_open_position()
+	if at.x < 0.0:
+		return
+	var node := ResourceNode.new()
+	node.setup(kind, at)
+	resources.append(node)
+
+
+func _find_open_position() -> Vector2:
+	var width := int(level.get("width", 18))
+	var height := int(level.get("height", 42))
+	var y := (rng.rnd() * float(height - 20) + 12.0) * 50.0
+	var direction := 50.0 if (rng.g() & 1) == 0 else -50.0
+	if rng.g() % 2 == 0:
+		direction *= 2.0
+	var x := width * 25.0
+	var guard := 0
+	while guard < 400:
+		if x < 50.0 or x > float(width * 50 - 50):
+			break
+		if terrain == null or not terrain.is_ground_world(Vector2(x, y)):
+			break
+		x += direction
+		guard += 1
+	x -= direction
+	if terrain != null and terrain.is_ground_world(Vector2(x, y)):
+		# Repli déterministe : chercher une case libre autour de la position.
+		for attempt in range(80):
+			var cell_x := (int(x / 50.0) + attempt * 7) % width
+			var cell_y := (int(y / 50.0) + attempt * 11) % height
+			if not terrain.is_ground_cell(cell_x, cell_y):
+				return terrain.cell_center(cell_x, cell_y)
+		return Vector2(-1, -1)
+	return Vector2(
+		clampf(x + rng.rnd() * 50.0 - 25.0, 25.0, float(width * 50 - 25)),
+		clampf(y + rng.rnd() * 50.0 - 25.0, 25.0, float(height * 50 - 25)))
+
+
+func update(ship: ShipController, state: GameState) -> void:
+	pickup_events.clear()
+	for value in resources:
+		var node := value as ResourceNode
+		if node == null:
+			continue
+		node.bob_phase += 0.08
+		if node.state == "moving":
+			node.position += node.velocity
+			node.velocity *= 0.96
+			if node.velocity.length_squared() < 0.0001:
+				node.state = "idle"
+		elif node.state == "tractor":
+			var module := ship.module_by_id(node.module_id)
+			if module == null or not module.alive or module.current_loading >= module.capacity:
+				node.state = "idle"
+				node.module_id = ""
+				continue
+			var direction := node.position.direction_to(module.position)
+			node.position += direction * TAKER_SPEED
+			if node.position.distance_to(module.position) < PICKUP_DISTANCE:
+				_collect(node, module, ship, state)
+	for value in ship.grabbers():
+		var module := value as GameShipModule
+		if module == null or module.current_loading >= module.capacity:
+			continue
+		var delay := int(scan_delays.get(module.id, 0))
+		if delay > 0:
+			scan_delays[module.id] = delay - 1
+			continue
+		scan_delays[module.id] = SCAN_INTERVAL
+		var target := _nearest_resource(module.position, module.weapon_range)
+		if target != null:
+			target.state = "tractor"
+			target.module_id = module.id
+
+
+func _nearest_resource(from: Vector2, radius: float) -> ResourceNode:
+	var best: ResourceNode = null
+	var best_distance := radius * radius
+	for value in resources:
+		var node := value as ResourceNode
+		if node == null or node.state != "idle":
+			continue
+		var distance := from.distance_squared_to(node.position)
+		if distance <= best_distance:
+			best_distance = distance
+			best = node
+	return best
+
+
+func _collect(node: ResourceNode, module: GameShipModule, ship: ShipController,
+		state: GameState) -> void:
+	if node.kind == "res_f":
+		ship.add_to_fuel(2.0)
+		fuel_collected += 1
+		state.register_collected("res_f")
+		pickup_events.append({"kind": node.kind, "module": module.id, "fuel": 2.0})
+		_remove_resource(node)
+		return
+	module.loaded_items.append(node.kind)
+	module.current_loading += 1
+	resources_stored += 1
+	if node.kind == "res_C":
+		crystals_collected += 1
+		state.crystals_collected += 1
+	state.register_collected(node.kind)
+	pickup_events.append({"kind": node.kind, "module": module.id, "stored": true})
+	_remove_resource(node)
+	node.state = "collected"
+
+
+func _remove_resource(node: ResourceNode) -> void:
+	var index := resources.find(node)
+	if index >= 0:
+		resources.remove_at(index)
+
+
+func drop_items(kind_list: Array, at: Vector2) -> Array:
+	var added: Array = []
+	for kind in kind_list:
+		var node := ResourceNode.new()
+		node.setup(str(kind), at + Vector2(rng.rnd() * 30.0 - 15.0, rng.rnd() * 30.0 - 15.0))
+		node.state = "moving"
+		node.velocity = Vector2(rng.rnd() * 6.0 - 3.0, rng.rnd() * 6.0 - 3.0)
+		resources.append(node)
+		added.append(node)
+	return added
+
+
+func resource_count(kind: String = "") -> int:
+	if kind.is_empty():
+		return resources.size()
+	var count := 0
+	for value in resources:
+		if (value as ResourceNode).kind == kind:
+			count += 1
+	return count
+
+
+func nearby_resources(camera: Vector2, viewport: Vector2, margin: float = 80.0) -> Array:
+	var result: Array = []
+	var view := Rect2(camera - Vector2(margin, margin), viewport + Vector2(margin * 2.0, margin * 2.0))
+	for value in resources:
+		var node := value as ResourceNode
+		if view.has_point(node.position):
+			result.append(node)
+	return result
+
+
+func summary() -> Dictionary:
+	var kinds: Dictionary = {}
+	for value in resources:
+		var node := value as ResourceNode
+		kinds[node.kind] = int(kinds.get(node.kind, 0)) + 1
+	return {
+		"resources": resources.size(),
+		"kinds": kinds,
+		"crystalsCollected": crystals_collected,
+		"stored": resources_stored,
+		"fuelCollected": fuel_collected,
+	}

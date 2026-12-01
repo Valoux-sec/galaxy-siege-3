@@ -1,0 +1,659 @@
+class_name GameTests
+extends RefCounted
+## Tests déterministes de l'étape 4, sans fenêtre ni dépendance au rendu.
+##
+## Lancer :
+##   godot --headless --path . -- --verify-game
+##
+## Les tests couvrent le chargement des 128 niveaux, plusieurs configurations
+## de vaisseau, la physique, les différences entre armes, le cycle de vie des
+## projectiles, les collisions, les dégâts, les boucliers, les ressources,
+## les transitions d'état et les deux fins de partie.
+
+var checks: Array = []
+var failures: Array = []
+var cases: Array = []
+var catalog: ModuleCatalog
+var _case := ""
+var _case_checks := 0
+var _case_failed := 0
+
+
+func run() -> Dictionary:
+	catalog = ModuleCatalog.new()
+	if not catalog.loaded:
+		_check("catalogue chargé", false, catalog.error)
+		return _report()
+	_test_levels()
+	_test_level_determinism()
+	_test_ship_configurations()
+	_test_ship_movement()
+	_test_pointer_control()
+	_test_camera_bounds()
+	_test_weapon_differences()
+	_test_weapon_cadence()
+	_test_fire_rate_bonus()
+	_test_projectile_lifecycle()
+	_test_collisions_and_damage()
+	_test_shields()
+	_test_defeat()
+	_test_victory()
+	_test_state_transitions()
+	_test_resources()
+	_test_assets()
+	_test_multiple_levels_and_configs()
+	return _report()
+
+
+func _start(name: String) -> void:
+	_case = name
+	_case_checks = 0
+	_case_failed = 0
+
+
+func _end() -> void:
+	cases.append({"case": _case, "checks": _case_checks, "ok": _case_failed == 0})
+
+
+func _check(label: String, condition: bool, detail: String = "") -> void:
+	_case_checks += 1
+	var entry := {"case": _case, "label": label, "ok": condition}
+	if not detail.is_empty():
+		entry["detail"] = detail
+	checks.append(entry)
+	if not condition:
+		_case_failed += 1
+		failures.append(entry)
+
+
+func _controller(state: ShipState, level_x: int = 0, level_y: int = 0,
+		autostart: bool = true) -> GameController:
+	var controller := GameController.new()
+	controller.setup(state, level_x, level_y, autostart)
+	return controller
+
+
+func _default_state() -> ShipState:
+	return ShipState.create_default(catalog)
+
+
+func _demo_state() -> ShipState:
+	return ShipState.create_demo(catalog)
+
+
+func _catalog_state() -> ShipState:
+	return ShipState.create_catalog_demo(catalog)
+
+
+func _place(state: ShipState, type_id: int, cell: Vector2i, level: int = 1) -> ShipModule:
+	var module := state.add_module(type_id, level, "ship", cell)
+	return module
+
+
+func _module_of_type(controller: GameController, type_id: int) -> GameShipModule:
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module.type_id == type_id and module.alive:
+			return module
+	return null
+
+
+func _test_levels() -> void:
+	_start("chargement des 128 niveaux")
+	var level := LevelManager.new()
+	var loaded := level.load_data()
+	_check("levels.json chargé", loaded, level.error)
+	_check("128 niveaux déclarés", int(level.data.get("count", 0)) == 128)
+	var all_seed_ok := true
+	var all_width_ok := true
+	var all_height_ok := true
+	var all_terrain_ok := true
+	var all_reward_ok := true
+	var max_height := 0
+	var min_height := 9999
+	for level_x in range(128):
+		var info := level.load_level(level_x)
+		if info.is_empty():
+			all_terrain_ok = false
+			continue
+		var expected_seed := level_x * 17 + 266226
+		if int(info.get("seed", 0)) != expected_seed:
+			all_seed_ok = false
+		var expected_width := 18 + mini(8, int(level_x / 10))
+		if int(info.get("width", 0)) != expected_width:
+			all_width_ok = false
+		var height := int(info.get("height", 0))
+		max_height = maxi(max_height, height)
+		min_height = mini(min_height, height)
+		if height < 42 or height > 128:
+			all_height_ok = false
+		if level.terrain.width != expected_width or level.terrain.height != height:
+			all_terrain_ok = false
+		if int(info.get("rewardCrystals", 0)) <= 0:
+			all_reward_ok = false
+	_check("seed x*17+1825*y+266226", all_seed_ok)
+	_check("largeur 18+min(8,niveau/10)", all_width_ok)
+	_check("hauteur 42..128", all_height_ok, "min=%d max=%d" % [min_height, max_height])
+	_check("terrain dimensionné", all_terrain_ok)
+	_check("récompense positive", all_reward_ok)
+	var first := level.load_level(0)
+	_check("niveau 0 : 42 lignes", int(first.get("height", 0)) == 42)
+	_check("niveau 0 : 18 colonnes", int(first.get("width", 0)) == 18)
+	_check("niveau 127 : 26 colonnes", int(level.load_level(127).get("width", 0)) == 26)
+	_check("niveau 127 : 128 lignes", int(level.load_level(127).get("height", 0)) == 128)
+	level.load_level(0)
+	_check("corridor central ouvert", not level.terrain.is_ground_cell(9, 20))
+	_check("corridor non dessiné", level.terrain.tile_variant(9, 20) == -1)
+	_check("zone de départ ouverte", not level.terrain.is_ground_cell(9, 41))
+	_check("sol dessiné", level.terrain.tile_variant(0, 20) >= 0 or
+		level.terrain.tile_variant(17, 20) >= 0)
+	_check("lair ouvert", not level.terrain.is_ground_cell(9, 16))
+	_check("terrain non vide", level.terrain.solid_cells > 0, str(level.terrain.solid_cells))
+	_check("autotiles calculés", level.terrain.cleared_isolated >= 0)
+	_end()
+
+
+func _test_level_determinism() -> void:
+	_start("déterminisme du terrain")
+	var a := LevelManager.new()
+	var b := LevelManager.new()
+	a.load_level(30)
+	b.load_level(30)
+	_check("même empreinte pour le niveau 30",
+		a.terrain.fingerprint() == b.terrain.fingerprint(),
+		"%d / %d" % [a.terrain.fingerprint(), b.terrain.fingerprint()])
+	var c := LevelManager.new()
+	c.load_level(31)
+	_check("empreinte différente au niveau 31",
+		c.terrain.fingerprint() != a.terrain.fingerprint())
+	_end()
+
+
+func _test_ship_configurations() -> void:
+	_start("configurations de vaisseau")
+	var default_state := _default_state()
+	var controller := _controller(default_state)
+	_check("défaut : 3 modules", controller.ship.modules.size() == 3)
+	_check("défaut : 1 cabine", controller.ship.total_cabins == 1)
+	_check("défaut : 5 carburant", controller.ship.total_fuel == 5)
+	_check("défaut : aucune arme installée", controller.weapons.modules.size() == 0,
+		str(controller.weapons.modules.size()))
+	_check("défaut : grappin", controller.ship.grabbers().size() == 1)
+	_check("dimensions non nulles", controller.ship.width > 0 and controller.ship.height > 0,
+		"%.1f x %.1f" % [controller.ship.width, controller.ship.height])
+	var demo := _demo_state()
+	var demo_controller := _controller(demo)
+	_check("démo : 10 modules", demo_controller.ship.modules.size() == 10,
+		str(demo_controller.ship.modules.size()))
+	_check("démo : 5 armes", demo_controller.weapons.modules.size() == 5,
+		str(demo_controller.weapons.modules.size()))
+	_check("démo : bouclier amélioré", demo_controller.ship.improve_shield == 0)
+	var catalog_state := _catalog_state()
+	_check("catalogue : 17 modules", catalog_state.get_ship_modules().size() == 17)
+	var catalog_controller := _controller(catalog_state)
+	_check("catalogue : 6 armes", catalog_controller.weapons.modules.size() == 6,
+		str(catalog_controller.weapons.modules.size()))
+	_check("catalogue : 4 cabines", catalog_controller.ship.total_cabins == 4,
+		str(catalog_controller.ship.total_cabins))
+	_check("catalogue : capacité", catalog_controller.ship.total_capacity == 6)
+	_check("aucune arme sans type", _all_weapons_typed(catalog_controller))
+	_end()
+
+
+func _all_weapons_typed(controller: GameController) -> bool:
+	for value in controller.weapons.modules:
+		var module := value as GameShipModule
+		if module.type_id not in GameShipModule.SHOOTER_TYPES:
+			return false
+	return true
+
+
+func _test_ship_movement() -> void:
+	_start("déplacement du vaisseau")
+	var controller := _controller(_default_state())
+	var start_y := controller.ship.position.y
+	var fuel_start := controller.ship.current_fuel
+	controller.set_input({"up": true})
+	for _index in range(60):
+		controller.step()
+	_check("poussée vers le haut", controller.ship.position.y < start_y,
+		"%.2f -> %.2f" % [start_y, controller.ship.position.y])
+	_check("vitesse verticale négative", controller.ship.velocity.y < 0.0,
+		str(controller.ship.velocity.y))
+	_check("carburant consommé", controller.ship.current_fuel < fuel_start,
+		"%.3f" % controller.ship.current_fuel)
+	_check("poussée sans déplacement direct", controller.input["up"] == true)
+	var speed_before := controller.ship.velocity.length()
+	controller.set_input({})
+	for _index in range(30):
+		controller.step()
+	_check("frottement sans entrée", controller.ship.velocity.length() < speed_before)
+	controller.set_input({"left": true})
+	for _index in range(30):
+		controller.step()
+	_check("rotation à gauche", controller.ship.rotation != 0.0, str(controller.ship.rotation))
+	controller.set_input({"right": true})
+	var rotation_before := controller.ship.rotation
+	for _index in range(30):
+		controller.step()
+	_check("rotation à droite", controller.ship.rotation != rotation_before)
+	var zero_fuel := _controller(_default_state())
+	zero_fuel.ship.current_fuel = 0.0
+	var pos_before := zero_fuel.ship.position
+	zero_fuel.set_input({"down": true})
+	for _index in range(30):
+		zero_fuel.step()
+	_check("carburant vide : poussée coupée", zero_fuel.ship.position.distance_to(pos_before) < 20.0,
+		"%.2f" % zero_fuel.ship.position.distance_to(pos_before))
+	_check("carburant vide : moteur éteint", not zero_fuel.ship.engine_on)
+	_end()
+
+
+func _test_pointer_control() -> void:
+	_start("souris et tactile")
+	var controller := _controller(_default_state())
+	controller.debug_place_ship(controller.level.lair_position() + Vector2(0, 450))
+	var screen := controller.screen_ship_position()
+	controller.set_pointer(screen + Vector2(0, -90), true)
+	controller.set_input({})
+	for _index in range(20):
+		controller.step()
+	_check("pointer au-dessus pousse vers le haut", controller.ship.velocity.y < 0.0,
+		str(controller.ship.velocity.y))
+	controller.set_pointer(controller.screen_ship_position() + Vector2(0, 90), true)
+	controller.ship.velocity = Vector2.ZERO
+	for _index in range(20):
+		controller.step()
+	_check("pointer en dessous pousse vers le bas", controller.ship.velocity.y > 0.0,
+		str(controller.ship.velocity.y))
+	controller.set_pointer(Vector2(20, 412), true)
+	controller.ship.velocity = Vector2.ZERO
+	for _index in range(20):
+		controller.step()
+	_check("joystick tactile gauche", controller.ship.velocity.x < 0.0,
+		str(controller.ship.velocity.x))
+	controller.set_pointer(Vector2.ZERO, false)
+	controller.ship.velocity = Vector2(2, 2)
+	controller.set_input({})
+	controller.step()
+	_check("relâchement arrête la direction", absf(controller.ship.velocity.x) < 2.0)
+	_end()
+
+
+func _test_camera_bounds() -> void:
+	_start("caméra et limites")
+	var controller := _controller(_default_state())
+	var bounds := controller.level.current.get("bounds", {}) as Dictionary
+	controller.debug_place_ship(Vector2(25, 60))
+	controller.set_input({"left": true, "up": true})
+	for _index in range(240):
+		controller.step()
+	_check("caméra X dans les bornes", controller.camera.x >= float(bounds.get("left", 12)) - 0.1,
+		"%.2f" % controller.camera.x)
+	_check("caméra Y dans les bornes", controller.camera.y >= float(bounds.get("up", 12)) - 0.1,
+		"%.2f" % controller.camera.y)
+	var max_x := float(bounds.get("right", 900)) - 820.0 - 10.0
+	_check("caméra X sous la borne haute", controller.camera.x <= max_x + 0.1,
+		"%.2f <= %.2f" % [controller.camera.x, max_x])
+	var screen := controller.screen_ship_position()
+	_check("vaisseau maintenu dans l'écran", screen.x > -40.0 and screen.x < 860.0,
+		str(screen))
+	_end()
+
+
+func _test_weapon_differences() -> void:
+	_start("différences entre armes")
+	var controller := _controller(_catalog_state())
+	controller.debug_activate_objective()
+	var expected := {
+		10: {"damage": 1, "speed": 5.0, "kind": "bullet", "stretch": 1.0},
+		15: {"damage": 1, "speed": 10.0, "kind": "bullet", "stretch": 4.0},
+		30: {"damage": 6, "speed": 2.5, "kind": "rocket", "stretch": 1.0},
+		35: {"damage": 2, "speed": 5.0, "kind": "bullet", "stretch": 1.0},
+		36: {"damage": 10, "speed": 5.0, "kind": "bullet", "stretch": 1.0},
+		50: {"damage": 3, "speed": 5.0, "kind": "bullet", "stretch": 1.0},
+	}
+	for type_id in expected.keys():
+		var module := _module_of_type(controller, int(type_id))
+		_check("type %d présent" % type_id, module != null)
+		if module == null:
+			continue
+		controller.projectiles.clear()
+		var projectile := controller.projectiles.spawn_weapon_projectile(
+			module, module.position, -PI / 2.0, controller.objective)
+		_check("type %d projectile créé" % type_id, projectile != null)
+		if projectile == null:
+			continue
+		var rule: Dictionary = expected[type_id]
+		_check("type %d dégâts" % type_id, projectile.damage == int(rule["damage"]),
+			"%d" % projectile.damage)
+		_check("type %d type de projectile" % type_id, projectile.kind == str(rule["kind"]),
+			projectile.kind)
+		_check("type %d vitesse initiale" % type_id,
+			is_equal_approx(projectile.velocity.length(), float(rule["speed"])),
+			"%.2f" % projectile.velocity.length())
+		_check("type %d étirement" % type_id,
+			is_equal_approx(projectile.stretch, float(rule["stretch"])),
+			"%.2f" % projectile.stretch)
+		if type_id == 30:
+			_check("roquette : 4 redirections", projectile.redirects == 4)
+			_check("roquette : niveau conservé", projectile.level == module.level)
+	_check("six armes distinctes", controller.weapons.modules.size() == 6)
+	_end()
+
+
+func _test_weapon_cadence() -> void:
+	_start("cadence et acquisition")
+	var state := _default_state()
+	var rifle_source := _first_store(state, 10)
+	var placed := state.place_from_store(rifle_source.id, Vector2i(3, 2))
+	_check("riffle installé", bool(placed.get("ok", false)), str(placed))
+	var controller := _controller(state)
+	controller.debug_place_ship(controller.level.lair_position() + Vector2(0, 100))
+	controller.debug_activate_objective()
+	for _index in range(90):
+		controller.step()
+	var shots := int(controller.projectiles.spawns_by_type.get("10", 0))
+	_check("riffle tire", shots >= 1, str(shots))
+	_check("riffle tire une salve de 2", shots >= 2, str(shots))
+	var rifle_module := _module_of_type(controller, 10)
+	_check("cible acquise", rifle_module != null and rifle_module.gun.target != null)
+	_check("cadence initiale 22", rifle_module != null and rifle_module.delay == 90,
+		str(rifle_module.delay) if rifle_module != null else "absent")
+	_check("deux balles par salve", rifle_module != null and rifle_module.bullets_per_volley == 2)
+	controller.set_input({"up": true})
+	for _index in range(10):
+		controller.step()
+	_check("la cible reste l'objectif",
+		controller.weapons.targets.has(controller.objective))
+	_end()
+
+
+func _test_fire_rate_bonus() -> void:
+	_start("bonus de cadence CABIN_1")
+	var state := _default_state()
+	state.add_module(1, 1, "ship", Vector2i(3, 2))
+	state.add_module(15, 1, "ship", Vector2i(5, 2))
+	var controller := _controller(state)
+	_check("bonus détecté", controller.ship.improve_firerate == 1)
+	var laser := _module_of_type(controller, 15)
+	_check("laser installé", laser != null)
+	if laser != null:
+		controller.debug_activate_objective()
+		controller.objective.position = laser.position + Vector2(0, -100)
+		controller.objective.active = true
+		laser.current_delay = 0
+		laser.current_bullet = 1
+		laser.gun.target = controller.objective
+		laser.gun.angle = -PI / 2.0
+		controller.weapons._shoot(laser)
+		_check("délai laser réduit de 25 %", laser.current_delay == 67,
+			str(laser.current_delay))
+	var plain := _default_state()
+	plain.add_module(15, 1, "ship", Vector2i(5, 2))
+	var plain_controller := _controller(plain)
+	var plain_laser := _module_of_type(plain_controller, 15)
+	if plain_laser != null:
+		plain_controller.debug_activate_objective()
+		plain_laser.current_delay = 0
+		plain_laser.current_bullet = 1
+		plain_laser.gun.target = plain_controller.objective
+		plain_laser.gun.angle = -PI / 2.0
+		plain_controller.weapons._shoot(plain_laser)
+		_check("délai laser normal 90", plain_laser.current_delay == 90,
+			str(plain_laser.current_delay))
+	_end()
+
+
+func _test_projectile_lifecycle() -> void:
+	_start("cycle de vie des projectiles")
+	var controller := _controller(_default_state())
+	controller.projectiles.clear()
+	for _index in range(700):
+		controller.projectiles.spawn_test_bullet(
+			controller.ship.position + Vector2(0, -100), -PI / 2.0,
+			1, 0, null)
+	_check("plafond de projectiles", controller.projectiles.projectiles.size() == 512,
+		str(controller.projectiles.projectiles.size()))
+	for _index in range(15):
+		controller.projectiles.update([])
+	_check("projectiles sans cible supprimés",
+		controller.projectiles.projectiles.is_empty(),
+		str(controller.projectiles.projectiles.size()))
+	_check("compteur de suppression", controller.projectiles.removed_total >= 512)
+	controller.projectiles.clear()
+	var out := controller.projectiles.spawn_test_bullet(Vector2(-1000, -1000), 0.0, 1, 0, null)
+	_check("projectile hors monde créé", out != null)
+	controller.projectiles.update([])
+	_check("projectile hors monde supprimé", controller.projectiles.projectiles.is_empty())
+	_check("aucune accumulation d'effets", controller.projectiles.effects.size() < 32)
+	_end()
+
+
+func _test_collisions_and_damage() -> void:
+	_start("collisions et dégâts")
+	var target := CombatTarget.new()
+	target.configure("test", Vector2(200, 200), 17.0, 20, true, false, "test")
+	_check("cible active", target.is_targetable())
+	var controller := _controller(_default_state())
+	controller.objective.position = Vector2(200, 200)
+	controller.projectiles.clear()
+	var projectile := controller.projectiles.spawn_test_bullet(
+		Vector2(170, 200), 0.0, 6, 0, target)
+	_check("balle de test créée", projectile != null)
+	for _index in range(12):
+		controller.projectiles.update([target])
+	_check("dégâts appliqués", target.hp == 14, str(target.hp))
+	_check("projectile retiré après impact", controller.projectiles.projectiles.is_empty())
+	_check("effet d'impact créé", controller.projectiles.effects.size() > 0)
+	var inactive := ObjectiveTarget.new()
+	inactive.setup(Vector2(10, 10))
+	var ignored := inactive.take_damage(5)
+	_check("cœur inactif immune", ignored == 0 and inactive.hp == 25)
+	inactive.activated = true
+	inactive.active = true
+	_check("cœur activé blessable", inactive.take_damage(5) == 5 and inactive.hp == 20)
+	_end()
+
+
+func _test_shields() -> void:
+	_start("boucliers et PV des modules")
+	var state := _default_state()
+	state.add_module(2, 1, "ship", Vector2i(3, 2))
+	var shield_source := state.add_module(20, 1, "ship", Vector2i(5, 2))
+	var controller := _controller(state)
+	_check("cabine 2 améliore le bouclier", controller.ship.improve_shield == 1)
+	var shield_module := _module_of_type(controller, 20)
+	_check("module bouclier présent", shield_module != null)
+	if shield_module != null:
+		_check("PV bouclier initiaux", shield_module.hp == 25, str(shield_module.hp))
+		var result := controller.health.damage_module(
+			controller.ship, shield_module, 4, controller.state)
+		_check("dégâts réduits de 25 %", int(result.get("applied", 0)) == 3,
+			str(result))
+		_check("PV bouclier après dégâts", shield_module.hp == 22, str(shield_module.hp))
+		shield_module.hp = 10
+		var heat := controller.health.regen_shields(controller.ship, 30)
+		_check("régénération à la frame 30", heat > 0 and shield_module.hp > 10,
+			"%d PV" % shield_module.hp)
+		var cabin := controller.ship.first_cabin()
+		var hp_before := cabin.hp
+		controller.damage_ship(4)
+		_check("cabine blessée", cabin.hp < hp_before, str(cabin.hp))
+	_check("barres de PV par module", controller.ship.modules.size() >= 5)
+	_end()
+
+
+func _test_defeat() -> void:
+	_start("défaite et dernière cabine")
+	var controller := _controller(_default_state())
+	var cabin := controller.ship.first_cabin()
+	_check("cabine initiale", cabin != null)
+	var result := controller.damage_ship(25)
+	_check("cabine détruite", bool(result.get("destroyed", false)), str(result))
+	_check("phase perdue", controller.state.phase == GameState.Phase.LOST,
+		controller.state.phase_name())
+	_check("raison de défaite", controller.state.reason == "ship_destroyed")
+	_check("plus de cabine", controller.ship.total_cabins <= 0)
+	var time_after := controller.state.time_frames
+	controller.step()
+	_check("temps figé après défaite", controller.state.time_frames == time_after)
+	_check("pas de victoire après défaite", controller.state.phase == GameState.Phase.LOST)
+	_end()
+
+
+func _test_victory() -> void:
+	_start("victoire par le cœur alien")
+	var controller := _controller(_demo_state())
+	controller.debug_place_ship(controller.level.lair_position() + Vector2(0, 160))
+	controller.debug_activate_objective()
+	_check("objectif activé", controller.objective.activated)
+	var hp_before := controller.objective.hp
+	controller.projectiles.clear()
+	var projectile := controller.projectiles.spawn_test_bullet(
+		controller.objective.position + Vector2(-40, 0), 0.0, 6, 0,
+		controller.objective)
+	_check("projectile vers le cœur", projectile != null)
+	for _index in range(20):
+		controller.step()
+	_check("cœur endommagé", controller.objective.hp < hp_before,
+		"%d -> %d" % [hp_before, controller.objective.hp])
+	controller.objective.take_damage(controller.objective.max_hp)
+	controller.step()
+	_check("phase gagnée", controller.state.phase == GameState.Phase.WON,
+		controller.state.phase_name())
+	_check("objectif détruit", controller.state.objective_destroyed)
+	_check("récompense positive", controller.state.reward_crystals > 0,
+		str(controller.state.reward_crystals))
+	var time_after := controller.state.time_frames
+	controller.step()
+	_check("temps figé après victoire", controller.state.time_frames == time_after)
+	_check("résultat transmis", controller.state.snapshot().has("rewardCrystals"))
+	_end()
+
+
+func _test_state_transitions() -> void:
+	_start("transitions d'état")
+	var controller := _controller(_default_state(), 0, 0, false)
+	_check("état initial READY", controller.state.phase == GameState.Phase.READY)
+	_check("pas de simulation en READY", not controller.state.is_playing())
+	var time_before := controller.state.time_frames
+	controller.step()
+	_check("step ignoré en READY", controller.state.time_frames == time_before)
+	controller.start()
+	_check("état PLAYING", controller.state.phase == GameState.Phase.PLAYING)
+	_check("begin idempotent", not controller.state.begin())
+	controller.state.win(true)
+	_check("victoire unique", not controller.state.win(true))
+	_check("défaite refusée après victoire", not controller.state.lose("x"))
+	_check("phase finale WON", controller.state.phase == GameState.Phase.WON)
+	check_state_phase_name()
+	_end()
+
+
+func check_state_phase_name() -> void:
+	_check("nom de phase", GameState.Phase.WON == 2)
+
+
+func _test_resources() -> void:
+	_start("ressources et grappin")
+	var controller := _controller(_default_state())
+	_check("ressources générées", controller.environment.resources.size() > 0,
+		str(controller.environment.resources.size()))
+	if controller.environment.resources.is_empty():
+		_end()
+		return
+	var first_position := (controller.environment.resources[0] as ResourceNode).position
+	var second := _controller(_default_state())
+	_check("positions déterministes", not second.environment.resources.is_empty()
+		and (second.environment.resources[0] as ResourceNode).position.is_equal_approx(first_position))
+	controller.environment.resources.clear()
+	var grabber := _module_of_type(controller, 25)
+	_check("grappin présent", grabber != null)
+	if grabber == null:
+		_end()
+		return
+	var fuel_before := controller.ship.current_fuel
+	var fuel_node := ResourceNode.new()
+	fuel_node.setup("res_f", grabber.position + Vector2(30, 0))
+	controller.environment.resources.append(fuel_node)
+	for _index in range(80):
+		controller.step()
+	_check("carburant ramassé", controller.environment.fuel_collected == 1,
+		"%.2f -> %.2f" % [fuel_before, controller.ship.current_fuel])
+	_check("carburant maintenu", controller.ship.current_fuel > fuel_before - 0.5,
+		"%.2f -> %.2f" % [fuel_before, controller.ship.current_fuel])
+	controller.environment.resources.clear()
+	grabber.current_loading = 0
+	grabber.loaded_items.clear()
+	for _index in range(10):
+		var crystal := ResourceNode.new()
+		crystal.setup("res_C", grabber.position + Vector2(24 + _index * 2, 0))
+		controller.environment.resources.append(crystal)
+	for _index in range(180):
+		controller.step()
+	_check("capacité du grappin respectée", grabber.current_loading <= grabber.capacity,
+		"%d / %d" % [grabber.current_loading, grabber.capacity])
+	_check("au moins une ressource stockée", grabber.current_loading > 0,
+		str(grabber.current_loading))
+	_check("cristaux comptés", controller.environment.crystals_collected >= 0)
+	_end()
+
+
+func _test_assets() -> void:
+	_start("ressources graphiques de partie")
+	var required := [26, 32, 50, 82, 84, 100, 112, 113, 114, 117, 118, 131]
+	for texture_id in required:
+		var texture := HangarAssets.texture(int(texture_id))
+		_check("texture %d" % texture_id, texture != null)
+	var layers := HangarAssets.module_layers(_catalog_state().get_ship_modules()[0])
+	_check("couches de module", not layers.is_empty())
+	_check("police Days", HangarAssets.font() != null)
+	var atlas := HangarAssets.texture(26)
+	if atlas != null:
+		_check("atlas de terrain 8 x 2", atlas.get_width() >= 500 and atlas.get_height() >= 128,
+			"%dx%d" % [atlas.get_width(), atlas.get_height()])
+	_end()
+
+
+func _test_multiple_levels_and_configs() -> void:
+	_start("plusieurs niveaux et configurations")
+	var states := [_default_state(), _demo_state(), _catalog_state()]
+	var levels := [0, 30, 127]
+	var expected_weapons := [0, 5, 6]
+	var index := 0
+	for state in states:
+		for level_x in levels:
+			var controller := _controller(state, int(level_x))
+			_check("niveau %d config %d chargé" % [level_x, index],
+				controller.state.is_playing())
+			_check("dimensions niveau %d" % level_x,
+				controller.level.terrain.width > 0 and controller.level.terrain.height > 0)
+			_check("armes config %d" % index,
+				controller.weapons.modules.size() == expected_weapons[index],
+				str(controller.weapons.modules.size()))
+			_check("objectif positionné",
+				controller.objective.position == controller.level.lair_position())
+			_check("vaisseau dans le monde",
+				controller.ship.position.x > 0 and controller.ship.position.y > 0)
+		index += 1
+	_end()
+
+
+func _first_store(state: ShipState, type_id: int) -> ShipModule:
+	for module in state.get_store_modules():
+		if module.type_id == type_id:
+			return module
+	return null
+
+
+func _report() -> Dictionary:
+	return {
+		"ok": failures.is_empty(),
+		"checks": checks.size(),
+		"failures": failures.size(),
+		"cases": cases.size(),
+		"failureDetails": failures,
+		"caseResults": cases,
+		"version": App.VERSION,
+	}

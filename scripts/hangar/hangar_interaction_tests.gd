@@ -3,8 +3,11 @@ extends Node
 ##
 ## Ils passent par les mêmes gestionnaires que la souris et le tactile
 ## (`_begin_press` / `_move_pointer` / `_end_press`) sans dépendre du rendu.
+## Le dernier cas clique sur LAUNCH et vérifie la route `game`.
 ## Lancer :
 ##   godot --headless --path . -- --verify-hangar-ui
+
+const HANGAR_SCREEN := preload("res://scripts/hangar/hangar_screen.gd")
 
 var _overlay: HangarOverlay
 var _state: ShipState
@@ -108,6 +111,49 @@ func _run() -> void:
 				_overlay.call("cell_center", Vector2i(3, 2)))
 			var moved_again := _state.get_module(rifle.id)
 			_check("riffle déplacé en (3,2)", moved_again != null and moved_again.cell == Vector2i(3, 2))
+
+	_start("bouton LAUNCH")
+	var launch_events: Array = []
+	_overlay.launch_requested.connect(func() -> void: launch_events.append(true))
+	var selected_before := str(_overlay.get("selected_id"))
+	_overlay.call("_begin_press", Vector2(757, 422))
+	_overlay.call("_end_press", Vector2(757, 422))
+	_check("clic LAUNCH émet launch_requested", launch_events.size() == 1,
+		str(launch_events.size()))
+	_check("clic LAUNCH ne sélectionne pas de module",
+		str(_overlay.get("selected_id")) == selected_before)
+	_overlay.call("_begin_press", Vector2(757, 422))
+	_overlay.call("_end_press", Vector2(650, 380))
+	_check("relâchement hors bouton sans lancement", launch_events.size() == 1,
+		str(launch_events.size()))
+
+	_start("lancement vers la route game")
+	var host := Control.new()
+	host.size = Vector2(App.STAGE_SIZE)
+	add_child(host)
+	Router.set_host(host)
+	var hangar: Control = HANGAR_SCREEN.new()
+	hangar.size = Vector2(App.STAGE_SIZE)
+	host.add_child(hangar)
+	hangar.call("setup", {"demo": true, "savePath": "user://game_launch_test.json"})
+	await get_tree().process_frame
+	var launch_overlay := hangar.get("overlay") as HangarOverlay
+	var launched: Array = []
+	launch_overlay.launch_requested.connect(func() -> void: launched.append(true))
+	launch_overlay.call("_begin_press", Vector2(757, 422))
+	launch_overlay.call("_end_press", Vector2(757, 422))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("signal du bouton reçu", launched.size() == 1, str(launched.size()))
+	_check("route game active", Router.current_route == "game", Router.current_route)
+	var game := Router.current_screen as GameScreen
+	_check("écran de jeu instancié", game != null)
+	if game != null:
+		_check("partie démarrée", game.controller != null and game.controller.state.is_playing())
+		_check("configuration transmise", game.controller.ship.modules.size() == 10,
+			str(game.controller.ship.modules.size()) if game.controller != null else "absent")
+		_check("armes initialisées", game.controller.weapons.modules.size() == 5,
+			str(game.controller.weapons.modules.size()) if game.controller != null else "absent")
 
 	var report := {
 		"ok": _failures == 0,

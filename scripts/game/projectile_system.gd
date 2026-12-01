@@ -1,0 +1,134 @@
+class_name ProjectileSystem
+extends RefCounted
+## Création, déplacement et destruction des projectiles.
+##
+## Le pool est représenté par un tableau compact : les projectiles terminés
+## sont retirés en fin de frame. Un plafond dur (512) protège la mémoire même
+## si une configuration extrême tirait davantage de projectiles simultanés.
+
+const MAX_PROJECTILES := 512
+
+var projectiles: Array = []
+var effects: Array = []
+var hits: Array = []
+var shots := 0
+var created_total := 0
+var removed_total := 0
+var world_size := Vector2(900, 2100)
+var spawns_by_type: Dictionary = {}
+
+
+func setup(size_value: Vector2) -> void:
+	world_size = size_value
+	projectiles.clear()
+	effects.clear()
+	hits.clear()
+	shots = 0
+	created_total = 0
+	removed_total = 0
+	spawns_by_type.clear()
+
+
+func spawn_weapon_projectile(module: GameShipModule, origin: Vector2, angle: float,
+		target: CombatTarget) -> GameProjectile:
+	if module == null or not module.can_shoot():
+		return null
+	if projectiles.size() >= MAX_PROJECTILES:
+		return null
+	var projectile: GameProjectile
+	if module.type_id == 30:
+		projectile = GameProjectile.new()
+		projectile.setup_rocket(origin, angle, module.damage, module.level, target,
+			module, world_size)
+	else:
+		projectile = GameProjectile.new()
+		projectile.setup_bullet(origin, angle, module.damage, module.bullet_type,
+			target, module, world_size)
+	projectiles.append(projectile)
+	shots += 1
+	created_total += 1
+	var type_key := str(module.type_id)
+	spawns_by_type[type_key] = int(spawns_by_type.get(type_key, 0)) + 1
+	return projectile
+
+
+func spawn_test_bullet(origin: Vector2, angle: float, damage_value: int,
+		bullet_type: int, target: CombatTarget) -> GameProjectile:
+	# Outil de test/rendu : même chemin de données qu'un tir normal.
+	if projectiles.size() >= MAX_PROJECTILES:
+		return null
+	var owner := GameShipModule.new()
+	owner.type_id = 10
+	owner.id = "test"
+	var projectile := GameProjectile.new()
+	projectile.setup_bullet(origin, angle, damage_value, bullet_type, target, owner, world_size)
+	projectiles.append(projectile)
+	created_total += 1
+	return projectile
+
+
+func update(targets: Array) -> void:
+	hits.clear()
+	var kept: Array = []
+	for projectile in projectiles:
+		var value := projectile as GameProjectile
+		if value == null or value.finished:
+			removed_total += 1
+			continue
+		var before := value.damage
+		value.update_logic(world_size, targets, effects)
+		if value.finished:
+			removed_total += 1
+			if value.target != null:
+				hits.append({
+					"target": value.target.id,
+					"damage": before,
+					"position": [value.position.x, value.position.y],
+				})
+		else:
+			kept.append(value)
+	projectiles = kept
+	var kept_effects: Array = []
+	for effect in effects:
+		var value := effect as GameEffect
+		if value == null:
+			continue
+		value.update()
+		if not value.finished:
+			kept_effects.append(value)
+	effects = kept_effects
+
+
+func clear() -> void:
+	removed_total += projectiles.size()
+	projectiles.clear()
+	effects.clear()
+	hits.clear()
+
+
+func count_by_kind(kind_value: String) -> int:
+	var count := 0
+	for projectile in projectiles:
+		if (projectile as GameProjectile).kind == kind_value:
+			count += 1
+	return count
+
+
+func count_by_owner(type_value: int) -> int:
+	var count := 0
+	for projectile in projectiles:
+		if (projectile as GameProjectile).owner_type == type_value:
+			count += 1
+	return count
+
+
+func summary() -> Dictionary:
+	return {
+		"active": projectiles.size(),
+		"created": created_total,
+		"removed": removed_total,
+		"shots": shots,
+		"effects": effects.size(),
+		"byType": spawns_by_type.duplicate(true),
+		"cap": MAX_PROJECTILES,
+	}

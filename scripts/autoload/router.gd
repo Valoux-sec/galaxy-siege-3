@@ -13,6 +13,7 @@ const ROUTES := {
 	"render": "res://scenes/render.tscn",
 	"generators": "res://scenes/generator_lab.tscn",
 	"hangar": "res://scenes/hangar.tscn",
+	"game": "res://scenes/game.tscn",
 }
 
 var current_route := ""

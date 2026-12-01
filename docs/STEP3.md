@@ -374,8 +374,10 @@ mêmes états produisent les mêmes PNG (aucun aléatoire dans le rendu du hanga
   ultérieure.
 - La référence visuelle ne contient pas le runtime : les captures comparent
   donc le décor et documentent les zones ajoutées.
-- Le bouton `LAUNCH` et les boutons de navigation sont présents visuellement
-  mais ne changent pas de scène dans cette étape.
+- À l'étape 3, le bouton `LAUNCH` et les boutons de navigation étaient
+  présents visuellement mais ne changeaient pas de scène. L'étape 4 câble
+  désormais `LAUNCH` vers la route `game` ; les autres boutons restent hors
+  périmètre.
 
 ## 10. Arrêt
 

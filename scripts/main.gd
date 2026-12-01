@@ -6,6 +6,8 @@ const GENERATOR_BATCH := preload("res://scripts/generators/generator_batch.gd")
 const SHIP_TESTS := preload("res://scripts/ship/ship_tests.gd")
 const HANGAR_RENDERER := preload("res://scripts/hangar/hangar_renderer.gd")
 const HANGAR_INTERACTION_TESTS := preload("res://scripts/hangar/hangar_interaction_tests.gd")
+const GAME_TESTS := preload("res://scripts/game/game_tests.gd")
+const GAME_RENDERER := preload("res://scripts/game/game_renderer.gd")
 
 
 func _ready() -> void:
@@ -23,6 +25,14 @@ func _ready() -> void:
 
 	if App.verify_hangar_ui:
 		add_child(HANGAR_INTERACTION_TESTS.new())
+		return
+
+	if App.verify_game:
+		_verify_game_and_quit()
+		return
+
+	if App.render_game:
+		add_child(GAME_RENDERER.new())
 		return
 
 	if App.render_hangar:
@@ -46,6 +56,12 @@ func _ready() -> void:
 		return
 
 	Router.set_host($ScreenHost)
+	if App.game:
+		if not Router.goto("game", {"demo": App.game_demo, "level": App.game_level}):
+			push_error("[Main] impossible d'ouvrir la partie")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
 	if App.hangar:
 		if not Router.goto("hangar", {"demo": App.hangar_demo}):
 			push_error("[Main] impossible d'ouvrir le hangar")
@@ -83,6 +99,18 @@ func _verify_ship_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false))
 		file.close()
 	print("SHIP_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
+
+
+func _verify_game_and_quit() -> void:
+	var report := GAME_TESTS.new().run()
+	var output := App.absolute_path("docs/renders/game/verify-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	print("GAME_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 

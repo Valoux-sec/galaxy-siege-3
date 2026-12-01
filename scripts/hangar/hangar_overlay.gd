@@ -6,6 +6,9 @@ extends Control
 
 signal state_changed
 signal selection_changed(module_id: String)
+signal launch_requested
+
+const LAUNCH_RECT := Rect2(714, 394, 90, 56)
 
 const GRID_ORIGIN := Vector2(278, 110)
 const CELL := 50.0
@@ -22,6 +25,7 @@ var drag_position := Vector2.ZERO
 var mouse_position := Vector2.ZERO
 var mouse_inside := false
 var _touch_active := false
+var _launch_down := false
 var _flash_cells: Array = []
 var _flash_timer := 0.0
 var _status_message := ""
@@ -415,6 +419,12 @@ func _begin_press(position: Vector2) -> void:
 	grab_focus()
 	mouse_position = position
 	mouse_inside = true
+	if LAUNCH_RECT.has_point(position):
+		_launch_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
 	var module_id := _module_at(position)
 	if module_id.is_empty():
 		selected_id = ""
@@ -446,6 +456,13 @@ func _move_pointer(position: Vector2) -> void:
 
 func _end_press(position: Vector2) -> void:
 	mouse_position = position
+	if _launch_down:
+		var launch := LAUNCH_RECT.has_point(position)
+		_launch_down = false
+		if launch:
+			launch_requested.emit()
+		queue_redraw()
+		return
 	if drag_id.is_empty():
 		press_id = ""
 		queue_redraw()
@@ -483,6 +500,7 @@ func _end_press(position: Vector2) -> void:
 func _cancel_drag() -> void:
 	press_id = ""
 	drag_id = ""
+	_launch_down = false
 	queue_redraw()
 
 

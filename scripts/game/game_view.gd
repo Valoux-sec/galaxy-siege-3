@@ -1,0 +1,469 @@
+class_name GameView
+extends Control
+## Rendu du monde de jeu : décor, terrain, vaisseau, projectiles et ressources.
+##
+## Toutes les images proviennent de l'APK via `HangarAssets.texture` ; les
+## modules réutilisent les textures générées à l'étape 2. Le rendu est séparé de
+## la simulation : `GameView` ne modifie jamais l'état du contrôleur.
+
+const CELL := 50.0
+const TILE_DRAW := 64.0
+
+var controller: GameController = null
+var show_debug := false
+var _planets: Array = []
+var _planet_seed := -1
+var _planet_phase := 0.0
+var _space_texture: Texture2D = null
+var _space_texture_seed := -1
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = Vector2(App.STAGE_SIZE)
+	size = Vector2(App.STAGE_SIZE)
+	set_process(true)
+
+
+func set_controller(value: GameController) -> void:
+	controller = value
+	_planet_seed = -1
+	_space_texture = null
+	_space_texture_seed = -1
+	if controller != null:
+		_ensure_planets()
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_planet_phase += delta
+	if controller != null:
+		queue_redraw()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE)), Color("03060d"))
+	if controller == null:
+		return
+	_draw_background()
+	_draw_terrain()
+	_draw_resources()
+	_draw_objective()
+	_draw_ship()
+	_draw_projectiles()
+	_draw_effects()
+	if show_debug:
+		_draw_debug_grid()
+
+
+# --- Décor ------------------------------------------------------------------
+
+func _draw_background() -> void:
+	var camera := controller.camera
+	_draw_space_layer(camera * 0.018, 258.0)
+	_ensure_planets()
+	for value in _planets:
+		var planet := value as Dictionary
+		var base := planet["base"] as Vector2
+		var scale_value := float(planet["scale"])
+		var size := (planet["size"] as Vector2) * scale_value
+		var drift := camera * 0.18
+		var position := _wrap_screen(base - drift, size)
+		var texture := HangarAssets.texture(int(planet["texture"]))
+		if texture != null:
+			var tint: Color = planet["tint"]
+			_draw_texture_centered(texture, position, 0.0,
+				Vector2(scale_value, scale_value), tint)
+	# Bande de sol lointaine : `bgGround` est une texture 1 x 1 teintée dans
+	# Background/Galaxy. On garde son défilement vertical d'origine.
+	var ground_y := fposmod(camera.y * 0.8, 600.0) + 540.0
+	if ground_y < 520.0:
+		draw_rect(Rect2(0, ground_y, 820, 480 - ground_y + 40),
+			Color(0.08, 0.11, 0.13, 0.34))
+
+
+func _draw_space_layer(offset: Vector2, tile_size: float) -> void:
+	_ensure_space_texture()
+	if _space_texture == null:
+		return
+	var start_x := -fposmod(offset.x, tile_size)
+	var start_y := -fposmod(offset.y, tile_size)
+	var columns := int(ceil(820.0 / tile_size)) + 1
+	var rows := int(ceil(480.0 / tile_size)) + 1
+	for column in range(columns):
+		for row in range(rows):
+			draw_texture_rect(_space_texture,
+				Rect2(start_x + column * tile_size, start_y + row * tile_size,
+					tile_size, tile_size), false, Color.WHITE)
+
+
+func _ensure_space_texture() -> void:
+	if controller == null:
+		return
+	var seed_value := int(controller.state.seed)
+	if _space_texture != null and _space_texture_seed == seed_value:
+		return
+	_space_texture_seed = seed_value
+	var source := HangarAssets.texture(25)
+	if source == null:
+		_space_texture = null
+		return
+	var image := source.get_image()
+	if image == null or image.is_empty():
+		_space_texture = null
+		return
+	image = image.duplicate()
+	if image.is_compressed():
+		image.decompress()
+	var rng := AS3Random.new(seed_value)
+	var space_r := float(rng.g() % 40 + 20) / 255.0
+	var space_g := float(rng.g() % 24 + 12) / 255.0
+	var space_b := float(rng.g() % 40 + 20) / 255.0
+	# Background.createBGtextures applique cette ColorMatrix à Space_StarB :
+	# la teinte de fond devient la couleur d'espace et les étoiles restent
+	# blanches. On reproduit la même opération par pixel une seule fois.
+	for y in range(image.get_height()):
+		for x in range(image.get_width()):
+			var color := image.get_pixel(x, y)
+			var base := color.r + color.g
+			image.set_pixel(x, y, Color(
+				clampf(base + space_r, 0.0, 1.0),
+				clampf(base + space_g, 0.0, 1.0),
+				clampf(base + space_b, 0.0, 1.0), color.a))
+	_space_texture = ImageTexture.create_from_image(image)
+
+
+func _ensure_planets() -> void:
+	if controller == null:
+		return
+	var seed_value := int(controller.state.seed) + 1332
+	if _planet_seed == seed_value:
+		return
+	_planet_seed = seed_value
+	_planets.clear()
+	var rng := AS3Random.new(seed_value)
+	for index in range(5):
+		var texture_id := 28 + index % 3
+		var data := DataStore.get_texture(texture_id)
+		var sprite := data.get("sprite", {}) as Dictionary
+		var directory := str(sprite.get("dir", ""))
+		var path := "%s/%s/1.png" % [App.SPRITE_DIR, directory]
+		var image := Image.load_from_file(App.absolute_path(path))
+		var natural := Vector2(110, 110)
+		if image != null and not image.is_empty():
+			natural = Vector2(image.get_width(), image.get_height())
+		var color_value := Color(
+			0.45 + rng.rnd() * 0.5,
+			0.38 + rng.rnd() * 0.45,
+			0.55 + rng.rnd() * 0.45,
+			0.34)
+		_planets.append({
+			"texture": texture_id,
+			"base": Vector2(float(rng.g() % 820), float(rng.g() % 480)),
+			"scale": 0.3 + rng.rnd() * 0.75,
+			"size": natural,
+			"tint": color_value,
+		})
+
+
+func _wrap_screen(position: Vector2, size: Vector2) -> Vector2:
+	var margin := maxf(size.x, size.y) * 0.5 + 20.0
+	var x := fposmod(position.x + margin, 820.0 + margin * 2.0) - margin
+	var y := fposmod(position.y + margin, 480.0 + margin * 2.0) - margin
+	return Vector2(x, y)
+
+
+# --- Terrain et ressources ---------------------------------------------------
+
+func _draw_terrain() -> void:
+	var terrain := controller.level.terrain
+	if terrain == null:
+		return
+	var atlas := HangarAssets.texture(26)
+	if atlas == null:
+		return
+	var source_w := atlas.get_width() / 8.0
+	var source_h := atlas.get_height() / 2.0
+	var camera := controller.camera
+	var min_x := maxi(0, int(floor(camera.x / CELL)) - 1)
+	var max_x := mini(terrain.width - 1, int(floor((camera.x + 820.0) / CELL)) + 1)
+	var min_y := maxi(0, int(floor(camera.y / CELL)) - 1)
+	var max_y := mini(terrain.height - 1, int(floor((camera.y + 480.0) / CELL)) + 1)
+	for cell_x in range(min_x, max_x + 1):
+		for cell_y in range(min_y, max_y + 1):
+			var variant := terrain.tile_variant(cell_x, cell_y)
+			if variant < 0 or variant >= 255:
+				continue
+			var frame := clampi(variant, 0, 15)
+			var source := Rect2(
+				float(frame % 8) * source_w,
+				float(frame / 8) * source_h,
+				source_w, source_h)
+			var center := terrain.cell_center(cell_x, cell_y) - camera
+			draw_texture_rect_region(atlas,
+				Rect2(center - Vector2(TILE_DRAW / 2.0, TILE_DRAW / 2.0),
+					Vector2(TILE_DRAW, TILE_DRAW)), source)
+
+
+func _draw_resources() -> void:
+	var camera := controller.camera
+	for value in controller.environment.resources:
+		var node := value as ResourceNode
+		if node == null:
+			continue
+		var world := node.position + Vector2(0, sin(node.bob_phase) * 2.5)
+		var screen := world - camera
+		if screen.x < -50 or screen.y < -50 or screen.x > 870 or screen.y > 530:
+			continue
+		var texture := HangarAssets.texture(ResourceNode.texture_id(node.kind))
+		if texture == null:
+			continue
+		var scale_value := 0.75 if node.kind == "res_cont" else 0.9
+		_draw_texture_centered(texture, screen, 0.0,
+			Vector2(scale_value, scale_value), Color(1, 1, 1, 0.92))
+
+
+func _draw_objective() -> void:
+	var target := controller.objective
+	if target == null:
+		return
+	var screen := target.position - controller.camera
+	if screen.x < -120 or screen.y < -120 or screen.x > 940 or screen.y > 600:
+		return
+	var pulse := 1.0 + sin(_planet_phase * 3.0 + float(controller.state.time_frames) * 0.05) * 0.06
+	var alpha := 0.95 if target.activated else 0.48
+	var scale_value := pulse * (1.0 if target.activated else 0.75)
+	for texture_id in [117, 118]:
+		var texture := HangarAssets.texture(texture_id)
+		if texture == null:
+			continue
+		var frame := 0
+		if controller.state.is_playing():
+			var frames_data := DataStore.get_texture(texture_id)
+			var sprite := frames_data.get("sprite", {}) as Dictionary
+			var frames := maxi(1, int(sprite.get("frames", 1)))
+			frame = int(controller.state.time_frames / 8) % frames
+		var selected := HangarAssets.texture(texture_id, frame)
+		_draw_texture_centered(selected if selected != null else texture, screen, 0.0,
+			Vector2(scale_value, scale_value), Color(1, 1, 1, alpha))
+	if target.activated and target.hp > 0:
+		var ratio := target.health_ratio()
+		draw_rect(Rect2(screen.x - 30, screen.y - 48, 60, 4), Color(0, 0, 0, 0.55))
+		draw_rect(Rect2(screen.x - 30, screen.y - 48, 60 * ratio, 4), Color(0.95, 0.2, 0.25, 0.9))
+
+
+# --- Vaisseau ----------------------------------------------------------------
+
+func _draw_ship() -> void:
+	if controller.ship == null:
+		return
+	_draw_links()
+	_draw_engines()
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module == null:
+			continue
+		if not module.alive:
+			_draw_dead_module(module)
+			continue
+		_draw_module(module)
+
+
+func _draw_links() -> void:
+	var ship := controller.ship
+	var occupied := {}
+	for module in ship.modules:
+		occupied[module.cell] = module
+	var center_shift := _ship_center_shift()
+	for cell_y in range(-2, 3):
+		for cell_x in range(-4, 5):
+			var cell := Vector2i(cell_x + 4, cell_y + 2)
+			if occupied.has(cell):
+				continue
+			var code := 0
+			if occupied.has(cell + Vector2i.RIGHT):
+				code += 1
+			if occupied.has(cell + Vector2i.UP):
+				code += 2
+			if occupied.has(cell + Vector2i.LEFT):
+				code += 4
+			if occupied.has(cell + Vector2i.DOWN):
+				code += 8
+			if code <= 2 or code == 4 or code == 8:
+				continue
+			var frame := code - 3
+			if code == 9 and occupied.has(cell + Vector2i.RIGHT) and occupied.has(cell + Vector2i.DOWN):
+				frame = 5
+			elif code == 12 and occupied.has(cell + Vector2i.LEFT) and occupied.has(cell + Vector2i.DOWN):
+				frame = 1
+			var texture := HangarAssets.texture(53, frame)
+			if texture == null:
+				continue
+			var local := Vector2(cell_x * 50.0, cell_y * 50.0) + center_shift
+			var world := ship.position + local.rotated(ship.rotation)
+			_draw_texture_centered(texture, world - controller.camera,
+				ship.rotation, Vector2.ONE, Color(1, 1, 1, 0.72))
+
+
+func _ship_center_shift() -> Vector2:
+	var min_x := INF
+	var max_x := -INF
+	var min_y := INF
+	var max_y := -INF
+	for module in controller.ship.modules:
+		var raw := Vector2((module.cell.x - 4) * 50.0, (module.cell.y - 2) * 50.0)
+		min_x = minf(min_x, raw.x)
+		max_x = maxf(max_x, raw.x)
+		min_y = minf(min_y, raw.y)
+		max_y = maxf(max_y, raw.y)
+	if min_x == INF:
+		return Vector2.ZERO
+	return Vector2(-(max_x + min_x) / 2.0, -(max_y + min_y) / 2.0)
+
+
+func _draw_engines() -> void:
+	if not controller.ship.engine_on:
+		return
+	var bottom_modules: Array = []
+	for module in controller.ship.modules:
+		var current := module as GameShipModule
+		var has_below := false
+		for other in controller.ship.modules:
+			var candidate := other as GameShipModule
+			if candidate.cell == current.cell + Vector2i.DOWN:
+				has_below = true
+				break
+		if not has_below:
+			bottom_modules.append(current)
+	for value in bottom_modules:
+		var module := value as GameShipModule
+		var texture := HangarAssets.texture(79)
+		if texture == null:
+			continue
+		var offset := Vector2(0, 28).rotated(controller.ship.rotation)
+		var screen := module.position + offset - controller.camera
+		_draw_texture_centered(texture, screen, controller.ship.rotation,
+			Vector2(1, 1), Color(1, 1, 1, 0.72))
+		var flame := HangarAssets.texture(119, controller.state.time_frames % 8)
+		if flame != null:
+			_draw_texture_centered(flame, screen + Vector2(0, 16).rotated(controller.ship.rotation),
+				controller.ship.rotation, Vector2(0.7, 0.7), Color(1, 1, 1, 0.55))
+
+
+func _draw_module(module: GameShipModule) -> void:
+	var layers := HangarAssets.module_layers(module.source)
+	var screen := module.position - controller.camera
+	var tint := Color(1, 1, 1, 1)
+	if module.damage_flash > 0.0:
+		tint = Color(1, 0.52, 0.52, 1)
+	var weapon_angle := module.gun.angle if module.is_shooter and module.gun != null else controller.ship.rotation
+	for value in layers:
+		var layer := value as Dictionary
+		var texture := layer.get("texture", null) as Texture2D
+		if texture == null:
+			continue
+		var offset := layer.get("offset", Vector2.ZERO) as Vector2
+		var rotation := float(layer.get("rotation", 0.0))
+		var scale_value := layer.get("scale", Vector2.ONE) as Vector2
+		# La dernière couche ajoutée par HangarAssets est la barre de PV ;
+		# on la remplace par une barre dynamique.
+		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
+			continue
+		if module.is_shooter:
+			_draw_texture_centered(texture, screen + offset.rotated(weapon_angle),
+				weapon_angle, scale_value, tint)
+		else:
+			_draw_texture_centered(texture, screen + offset.rotated(controller.ship.rotation),
+				rotation + controller.ship.rotation, scale_value, tint)
+	_draw_module_health(module, screen)
+
+
+func _draw_dead_module(module: GameShipModule) -> void:
+	var texture := HangarAssets.texture(81, 0)
+	if texture == null:
+		return
+	var age := controller.state.time_frames - module.death_frame
+	var frame := clampi(int(age / 8), 0, 3)
+	var selected := HangarAssets.texture(81, frame)
+	_draw_texture_centered(selected if selected != null else texture,
+		module.position - controller.camera, controller.ship.rotation,
+		Vector2(0.92, 0.92), Color(0.5, 0.45, 0.45, 0.75))
+
+
+func _draw_module_health(module: GameShipModule, screen: Vector2) -> void:
+	var ratio := module.health_ratio()
+	if ratio >= 0.999:
+		return
+	var frame := clampi(int(ratio * 4.999), 0, 4)
+	var texture := HangarAssets.texture(84, frame)
+	if texture == null:
+		draw_rect(Rect2(screen.x - 2, screen.y - 18, 4, 14 * ratio), Color(0.75, 0.2, 0.2, 0.9))
+		return
+	var natural := texture.get_size()
+	var position := screen + Vector2(-18, (ratio - 1.0) * 12.0).rotated(controller.ship.rotation)
+	_draw_texture_centered(texture, position, controller.ship.rotation,
+		Vector2(1, ratio * 1.5), Color(1, 1, 1, 0.88))
+
+
+func _draw_projectiles() -> void:
+	for value in controller.projectiles.projectiles:
+		var projectile := value as GameProjectile
+		if projectile == null:
+			continue
+		var screen := projectile.position - controller.camera
+		if screen.x < -30 or screen.y < -30 or screen.x > 850 or screen.y > 510:
+			continue
+		if projectile.kind == "rocket":
+			var frame := clampi((projectile.level - 1) * 2, 0, 17)
+			var texture := HangarAssets.texture(50, frame)
+			if texture != null:
+				_draw_texture_centered(texture, screen, projectile.rotation,
+					Vector2(projectile.scale, projectile.scale),
+					Color(1, 1, 1, projectile.alpha))
+		else:
+			var texture := HangarAssets.texture(82, clampi(projectile.bullet_type, 0, 17))
+			if texture != null:
+				var size := texture.get_size()
+				var stretch := projectile.stretch
+				draw_set_transform(screen, projectile.rotation,
+					Vector2(projectile.scale * stretch, projectile.scale))
+				draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
+					Color(1, 1, 1, projectile.alpha))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_effects() -> void:
+	for value in controller.projectiles.effects:
+		var effect := value as GameEffect
+		if effect == null:
+			continue
+		var screen := effect.position - controller.camera
+		if screen.x < -80 or screen.y < -80 or screen.x > 900 or screen.y > 560:
+			continue
+		var texture_id := effect.texture_id
+		var frame := clampi(int(effect.frame), 0, effect.frame_count - 1)
+		var texture := HangarAssets.texture(texture_id, frame)
+		if texture == null:
+			continue
+		_draw_texture_centered(texture, screen, effect.rotation,
+			Vector2(effect.scale, effect.scale), Color(1, 1, 1, effect.alpha))
+
+
+func _draw_debug_grid() -> void:
+	var camera := controller.camera
+	draw_rect(Rect2(0, 0, 820, 480), Color(0.1, 0.8, 0.5, 0.35), false, 1.0)
+	draw_string(HangarAssets.font(), Vector2(8, 16),
+		"dbg ship %.0f,%.0f cam %.0f,%.0f proj %d" % [
+			controller.ship.position.x, controller.ship.position.y,
+			camera.x, camera.y, controller.projectiles.projectiles.size()],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.6, 1, 0.7))
+
+
+func _draw_texture_centered(texture: Texture2D, at: Vector2, rotation: float,
+		scale_value: Vector2, tint: Color) -> void:
+	if texture == null:
+		return
+	var natural := texture.get_size()
+	draw_set_transform(at, rotation, scale_value)
+	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

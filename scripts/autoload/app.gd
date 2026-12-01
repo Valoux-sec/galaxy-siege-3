@@ -8,7 +8,7 @@ const STAGE_SIZE := Vector2i(820, 480)
 const STAGE_RECT := Rect2(0, 0, 820, 480)
 const DATA_DIR := "res://Data"
 const SPRITE_DIR := "res://apk-work/decompiled/sprites"
-const VERSION := "0.3.0-step3"
+const VERSION := "0.4.0-step4"
 const DEFAULT_LANGUAGE := "default"
 
 var verify_mode := false
@@ -26,11 +26,17 @@ var verify_ship := false
 var verify_hangar_ui := false
 var render_hangar := false
 var hangar_output := "docs/renders/hangar"
+var game := false
+var game_demo := false
+var game_level := 0
+var verify_game := false
+var render_game := false
+var game_output := "docs/renders/game"
 
 
 func _ready() -> void:
 	_parse_args(OS.get_cmdline_user_args())
-	print("[App] Galaxy Siege 3 — étape 3 — Godot %s" % Engine.get_version_info()["string"])
+	print("[App] Galaxy Siege 3 — étape 4 — Godot %s" % Engine.get_version_info()["string"])
 	if verify_mode:
 		print("[App] mode vérification des données")
 	if render_all:
@@ -73,6 +79,21 @@ func _parse_args(args: PackedStringArray) -> void:
 			var hangar_parts := arg.split("=", true, 1)
 			if hangar_parts.size() == 2 and not hangar_parts[1].is_empty():
 				hangar_output = hangar_parts[1]
+		elif arg == "--game":
+			game = true
+		elif arg == "--game-demo":
+			game = true
+			game_demo = true
+		elif arg.begins_with("--game-level="):
+			game = true
+			game_level = clampi(int(arg.substr("--game-level=".length())), 0, 127)
+		elif arg == "--verify-game":
+			verify_game = true
+		elif arg.begins_with("--render-game"):
+			render_game = true
+			var game_parts := arg.split("=", true, 1)
+			if game_parts.size() == 2 and not game_parts[1].is_empty():
+				game_output = game_parts[1]
 
 
 func absolute_path(path: String) -> String:

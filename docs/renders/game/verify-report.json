@@ -1,0 +1,100 @@
+{
+  "ok": true,
+  "checks": 214,
+  "failures": 0,
+  "cases": 18,
+  "failureDetails": [],
+  "caseResults": [
+    {
+      "case": "chargement des 128 niveaux",
+      "checks": 18,
+      "ok": true
+    },
+    {
+      "case": "déterminisme du terrain",
+      "checks": 2,
+      "ok": true
+    },
+    {
+      "case": "configurations de vaisseau",
+      "checks": 14,
+      "ok": true
+    },
+    {
+      "case": "déplacement du vaisseau",
+      "checks": 9,
+      "ok": true
+    },
+    {
+      "case": "souris et tactile",
+      "checks": 4,
+      "ok": true
+    },
+    {
+      "case": "caméra et limites",
+      "checks": 4,
+      "ok": true
+    },
+    {
+      "case": "différences entre armes",
+      "checks": 39,
+      "ok": true
+    },
+    {
+      "case": "cadence et acquisition",
+      "checks": 7,
+      "ok": true
+    },
+    {
+      "case": "bonus de cadence CABIN_1",
+      "checks": 4,
+      "ok": true
+    },
+    {
+      "case": "cycle de vie des projectiles",
+      "checks": 6,
+      "ok": true
+    },
+    {
+      "case": "collisions et dégâts",
+      "checks": 7,
+      "ok": true
+    },
+    {
+      "case": "boucliers et PV des modules",
+      "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "défaite et dernière cabine",
+      "checks": 7,
+      "ok": true
+    },
+    {
+      "case": "victoire par le cœur alien",
+      "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "transitions d'état",
+      "checks": 9,
+      "ok": true
+    },
+    {
+      "case": "ressources et grappin",
+      "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "ressources graphiques de partie",
+      "checks": 15,
+      "ok": true
+    },
+    {
+      "case": "plusieurs niveaux et configurations",
+      "checks": 45,
+      "ok": true
+    }
+  ],
+  "version": "0.4.0-step4"
+}

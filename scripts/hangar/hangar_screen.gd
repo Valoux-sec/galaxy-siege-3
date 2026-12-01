@@ -1,9 +1,9 @@
 extends Control
 ## Écran de hangar Godot : décor statique de l'étape 1 + couche interactive.
 ##
-## L'écran est volontairement isolé du Router et du DataStore : il reçoit un
-## ShipState, le rend, et sauvegarde cet état. Les futures scènes de niveau
-## pourront lire `state.get_configuration()` sans passer par cette interface.
+## L'écran reçoit un ShipState, le rend et sauvegarde cet état. Seul le
+## lancement délègue au Router, après validation du vaisseau ; le reste du
+## hangar ne dépend ni du Router ni du DataStore.
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := "user://galaxy_siege_ship.json"
@@ -52,6 +52,7 @@ func _build() -> void:
 	overlay.custom_minimum_size = Vector2(App.STAGE_SIZE)
 	overlay.position = Vector2.ZERO
 	overlay.state_changed.connect(_on_state_changed)
+	overlay.launch_requested.connect(_on_launch_requested)
 	_stage.add_child(overlay)
 
 
@@ -96,6 +97,17 @@ func _on_state_changed() -> void:
 		return
 	if not state.save_to_file(_save_path):
 		push_warning("[Hangar] sauvegarde impossible : %s" % state.error)
+
+
+func _on_launch_requested() -> void:
+	if _render_mode or state == null:
+		return
+	var validation := state.validate_ship()
+	if not bool(validation.get("ok", false)):
+		push_warning("[Hangar] lancement refusé : %s" % str(validation.get("reason", "")))
+		return
+	state.save_to_file(_save_path)
+	Router.goto("game", {"state": state})
 
 
 func set_preview_state(value: ShipState, selected: String = "") -> void:

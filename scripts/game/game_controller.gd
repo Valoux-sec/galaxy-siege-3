@@ -1,0 +1,278 @@
+class_name GameController
+extends RefCounted
+## Orchestrateur d'une partie : chargement, boucle fixe, caméra et transitions.
+##
+## Reprend GameplayScene.update :
+## - la caméra suit le vaisseau avec inertie (facteurs 1/90 puis 0.7) ;
+## - la cible verticale de la caméra est 300 px, l'horizontale 375 px ;
+## - la caméra est bornée par `boundLeft/Right/Up/Down` ;
+## - une seule cabine détruite en dernier provoque la défaite ;
+## - la destruction du cœur alien provoque la victoire.
+## Les ennemis, vagues et base alien restent hors périmètre (étape 5) : le
+## registre de cibles et les méthodes publiques de dégâts sont les interfaces
+## prévues pour les recevoir.
+
+signal phase_changed(phase: int)
+signal objective_activated
+
+const FIXED_STEP := 1.0 / 60.0
+const CAMERA_TARGET := Vector2(375, 300)
+const CAMERA_START_Y := 240.0
+const SCREEN_SIZE := Vector2(820, 480)
+
+var state: GameState = GameState.new()
+var level: LevelManager = LevelManager.new()
+var ship: ShipController = ShipController.new()
+var weapons: WeaponSystem = WeaponSystem.new()
+var projectiles: ProjectileSystem = ProjectileSystem.new()
+var collisions: CollisionSystem = CollisionSystem.new()
+var health: HealthSystem = HealthSystem.new()
+var environment: EnvironmentController = EnvironmentController.new()
+var objective: ObjectiveTarget = ObjectiveTarget.new()
+
+var camera := Vector2.ZERO
+var camera_speed := Vector2.ZERO
+var input: Dictionary = {"up": false, "down": false, "left": false, "right": false}
+var key_input: Dictionary = {"up": false, "down": false, "left": false, "right": false}
+var pointer := Vector2.ZERO
+var pointer_down := false
+var module_hit_events: Array = []
+var objective_events: Array = []
+var title := ""
+
+
+func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
+		autostart: bool = true) -> bool:
+	if ship_state == null:
+		return false
+	if not level.load_data():
+		return false
+	var level_data := level.load_level(level_x, level_y)
+	if level_data.is_empty():
+		return false
+	level_x = int(level_data.get("x", level_x))
+	state = GameState.new()
+	state.configure(level_data, int(level_data.get("seed", 0)),
+		int(level_data.get("rewardCrystals", 0)))
+	ship.setup(ship_state)
+	ship.position = level.ship_start(ship.height)
+	ship.update_module_positions()
+	ship.current_fuel = float(ship.total_fuel)
+	objective.setup(level.lair_position())
+	projectiles.setup(level.terrain.world_size())
+	weapons.setup(ship, projectiles)
+	weapons.register_target(objective)
+	environment.setup(level_data, level.terrain)
+	camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
+	camera_speed = Vector2.ZERO
+	_clamp_camera()
+	pointer_down = false
+	module_hit_events.clear()
+	objective_events.clear()
+	title = "SECTEUR %02d" % state.level_number
+	state.phase_changed.connect(_on_state_phase)
+	if autostart:
+		start()
+	return true
+
+
+func start() -> void:
+	if state.begin():
+		camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
+		_clamp_camera()
+
+
+func _on_state_phase(phase: int) -> void:
+	phase_changed.emit(phase)
+
+
+func set_input(value: Dictionary) -> void:
+	for key in ["up", "down", "left", "right"]:
+		key_input[key] = bool(value.get(key, false))
+	input = key_input.duplicate()
+
+
+func set_pointer(value: Vector2, down: bool) -> void:
+	pointer = value
+	pointer_down = down
+
+
+func _input_from_pointer() -> Dictionary:
+	if not pointer_down:
+		return {}
+	var result := {}
+	var screen_ship := ship.screen_position(camera)
+	if pointer.x < 210.0 and pointer.y > 330.0:
+		# Zone du joystick tactile de UIpanel (70, 412), rect 140 x 125.
+		var delta := pointer - Vector2(70, 412)
+		if delta.length() > 18.0:
+			if absf(delta.x) > absf(delta.y) * 0.5:
+				result["right" if delta.x > 0 else "left"] = true
+			if absf(delta.y) > absf(delta.x) * 0.5:
+				result["down" if delta.y > 0 else "up"] = true
+		return result
+	# GameplayScene.update : la souris maintient une direction par rapport au
+	# vaisseau, avec une zone morte de 20 px.
+	if pointer.y < screen_ship.y - 20.0:
+		result["up"] = true
+	elif pointer.y > screen_ship.y + 20.0:
+		result["down"] = true
+	if pointer.x < screen_ship.x - 20.0:
+		result["left"] = true
+	elif pointer.x > screen_ship.x + 20.0:
+		result["right"] = true
+	return result
+
+
+func step() -> void:
+	if not state.is_playing():
+		return
+	state.time_frames += 1
+	input = key_input.duplicate()
+	var pointer_input := _input_from_pointer()
+	for key in pointer_input.keys():
+		input[key] = true
+	ship.step(state, level, camera, input)
+	weapons.update(state.time_frames)
+	projectiles.update(weapons.targets)
+	_resolve_projectile_hits()
+	health.regen_shields(ship, state.time_frames)
+	environment.update(ship, state)
+	var activated := objective.update_activation(ship.position, state.time_frames)
+	if activated:
+		objective_events.append({"type": "activated", "frame": state.time_frames})
+		objective_activated.emit()
+	_resolve_objective()
+	_update_camera()
+
+
+func _resolve_projectile_hits() -> void:
+	for hit in projectiles.hits:
+		var entry := hit as Dictionary
+		module_hit_events.append(entry)
+	if objective.hp <= 0 and objective.activated:
+		_resolve_objective()
+
+
+func _resolve_objective() -> void:
+	if not objective.activated:
+		return
+	if objective.hp > 0 or state.is_finished():
+		return
+	objective.active = false
+	projectiles.effects.append(GameEffect.create_explosion(objective.position, 2.0))
+	objective_events.append({"type": "destroyed", "frame": state.time_frames})
+	state.win(true)
+
+
+func _update_camera() -> void:
+	# GameplayScene.update (lignes 754-757) : `layer` de Flash est l'opposé
+	# de notre caméra. L'erreur est donc ajoutée ici, et la caméra ne peut
+	# monter que vers le haut du niveau comme `ySpeed >= 0` dans l'original.
+	var screen_ship := ship.position - camera
+	camera_speed.x += (screen_ship.x + ship.velocity.x * 100.0 - CAMERA_TARGET.x) / 90.0
+	camera_speed.y += (screen_ship.y + ship.velocity.y * 100.0 - CAMERA_TARGET.y) / 90.0
+	camera_speed *= 0.7
+	if camera_speed.y > 0.0:
+		camera_speed.y = 0.0
+	camera += camera_speed
+	_clamp_camera()
+
+
+func _clamp_camera() -> void:
+	var bounds := level.current.get("bounds", {}) as Dictionary
+	var min_x := float(bounds.get("left", 12))
+	var max_x := float(bounds.get("right", 900)) - SCREEN_SIZE.x - 10.0
+	var min_y := float(bounds.get("up", 12))
+	var max_y := float(bounds.get("down", 2100)) - SCREEN_SIZE.y
+	if max_x < min_x:
+		max_x = min_x
+	if max_y < min_y:
+		max_y = min_y
+	camera.x = clampf(camera.x, min_x, max_x)
+	camera.y = clampf(camera.y, min_y, max_y)
+	if camera.y <= min_y and camera_speed.y < 0.0:
+		camera_speed.y = 0.0
+	elif camera.y >= max_y and camera_speed.y > 0.0:
+		camera_speed.y = 0.0
+	if camera.x <= min_x and camera_speed.x < 0.0:
+		camera_speed.x = 0.0
+	elif camera.x >= max_x and camera_speed.x > 0.0:
+		camera_speed.x = 0.0
+
+
+func damage_ship_module(module_id: String, amount: int) -> Dictionary:
+	var module := ship.module_by_id(module_id)
+	var result := health.damage_module(ship, module, amount, state)
+	if bool(result.get("destroyed", false)):
+		var drops := result.get("drops", []) as Array
+		if not drops.is_empty():
+			environment.drop_items(drops, module.position)
+		projectiles.effects.append(GameEffect.create_explosion(module.position, 0.8))
+	return result
+
+
+func damage_ship(amount: int) -> Dictionary:
+	return health.damage_ship_test(ship, state, amount)
+
+
+func add_external_target(target: CombatTarget) -> void:
+	weapons.register_target(target)
+
+
+func screen_ship_position() -> Vector2:
+	return ship.screen_position(camera)
+
+
+func objective_screen_position() -> Vector2:
+	return objective.position - camera
+
+
+func crystals_display() -> int:
+	var base := ship.source_state.crystals if ship.source_state != null else 0
+	return base + environment.crystals_collected
+
+
+func snapshot() -> Dictionary:
+	return {
+		"state": state.snapshot(),
+		"level": level.current.duplicate(true),
+		"ship": ship.to_dict(),
+		"camera": [camera.x, camera.y],
+		"objective": objective.to_dict(),
+		"weaponSummary": weapons.summary(),
+		"projectiles": projectiles.summary(),
+		"environment": environment.summary(),
+		"moduleHits": module_hit_events.size(),
+		"objectiveEvents": objective_events.duplicate(true),
+	}
+
+
+# --- Outils explicites de test et de capture --------------------------------
+
+func debug_place_ship(at: Vector2) -> void:
+	ship.position = at
+	ship.velocity = Vector2.ZERO
+	ship.update_module_positions()
+	camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
+	camera_speed = Vector2.ZERO
+	_clamp_camera()
+
+
+func debug_activate_objective() -> void:
+	objective.activated = true
+	objective.active = true
+	objective.activation_frame = state.time_frames
+
+
+func debug_destroy_objective() -> void:
+	debug_activate_objective()
+	objective.take_damage(objective.max_hp)
+	_resolve_objective()
+
+
+func debug_lose() -> void:
+	if state.is_playing():
+		health.destroy_cabins(ship, state)
+		if not state.is_finished():
+			state.lose("debug_ship_destroyed")

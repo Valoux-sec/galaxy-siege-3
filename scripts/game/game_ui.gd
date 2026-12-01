@@ -1,0 +1,191 @@
+class_name GameUI
+extends Control
+## Interface de partie et écrans de fin.
+##
+## Le HUD reprend les éléments réellement présents dans l'objet `UIpanel` de la
+## scène `level1` : compteur de cristaux (750/18), bouton retour (780/447),
+## jauge de carburant (801/386, 801/400, 804/383) et joystick (70/412).
+## La vie n'est PAS une barre globale dans l'original : chaque module porte sa
+## barre de PV, dessinée par GameView. Les boucliers sont des modules et sont
+## donc représentés par leurs propres PV.
+##
+## Le panneau de victoire complet (`win_panel`, récompenses de modules et
+## économie) appartient à l'étape 6. L'écran ci-dessous affiche les résultats
+## de la partie avec les textes originaux `COMPLETE` / `LOSE`.
+
+const BACK_RECT := Rect2(748, 421, 64, 52)
+const END_BUTTON_RECT := Rect2(318, 310, 114, 52)
+const POINTER_TEXTURE := 98
+const CRYSTAL_TEXTURE := 131
+const BACK_TEXTURE := 100
+const JOYSTICK_TEXTURE := 32
+const FUEL_TOP := 114
+const FUEL_BAR := 112
+const FUEL_CAP := 113
+const BUTTON_TEXTURE := 144
+
+var controller: GameController = null
+var mouse_position := Vector2.ZERO
+var _flash := 0.0
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = Vector2(App.STAGE_SIZE)
+	size = Vector2(App.STAGE_SIZE)
+	set_process(true)
+
+
+func set_controller(value: GameController) -> void:
+	controller = value
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_flash += delta
+	if controller != null:
+		queue_redraw()
+
+
+func _draw() -> void:
+	if controller == null:
+		return
+	_draw_hud()
+	if controller.state.is_finished():
+		_draw_end_panel()
+
+
+func _draw_hud() -> void:
+	_draw_crystals()
+	_draw_fuel()
+	_draw_back_button()
+	_draw_joystick()
+	_draw_objective_pointer()
+
+
+func _draw_crystals() -> void:
+	var icon := HangarAssets.texture(CRYSTAL_TEXTURE)
+	if icon != null:
+		_draw_centered(icon, Vector2(750, 18), 0.0, Vector2.ONE, Color(1, 1, 1, 0.95))
+	draw_string(HangarAssets.font(), Vector2(758, 23),
+		str(controller.crystals_display()), HORIZONTAL_ALIGNMENT_CENTER, 48, 13,
+		Color(0.6, 0.74, 1.0, 1.0))
+
+
+func _draw_fuel() -> void:
+	var ship := controller.ship
+	var total := float(maxi(1, ship.total_fuel))
+	var ratio := clampf(ship.current_fuel / total, 0.0, 1.0)
+	var top := HangarAssets.texture(FUEL_TOP, controller.state.time_frames / 5 % 8)
+	var bar := HangarAssets.texture(FUEL_BAR)
+	var cap := HangarAssets.texture(FUEL_CAP)
+	if ratio > 0.0:
+		if top != null:
+			_draw_centered(top, Vector2(801, 412.0 - 58.0 * ratio), 0.0,
+				Vector2(1, minf(1.0, ratio * 10.0)), Color(1, 1, 1, 1))
+		if bar != null:
+			_draw_centered(bar, Vector2(801, 412.0 - 27.0 * ratio), 0.0,
+				Vector2(1, 13.5 * ratio), Color(1, 1, 1, 0.9))
+	if cap != null:
+		_draw_centered(cap, Vector2(804, 383), 0.0, Vector2.ONE, Color(1, 1, 1, 1))
+	if ratio < 0.18:
+		var alpha := 0.35 + 0.35 * sin(_flash * 7.0)
+		draw_string(HangarAssets.font(), Vector2(782, 430), "FUEL",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.55, 0.3, alpha))
+
+
+func _draw_back_button() -> void:
+	var texture := HangarAssets.texture(BACK_TEXTURE)
+	if texture == null:
+		return
+	var hovered := BACK_RECT.has_point(mouse_position)
+	_draw_centered(texture, BACK_RECT.get_center(), 0.0, Vector2.ONE,
+		Color(1, 1, 1, 1.0 if hovered else 0.82))
+
+
+func _draw_joystick() -> void:
+	var texture := HangarAssets.texture(JOYSTICK_TEXTURE)
+	if texture == null:
+		return
+	var tint := Color(1, 1, 1, 1.0)
+	var center := Vector2(70, 412)
+	_draw_centered(texture, center, 0.0, Vector2.ONE, tint)
+	if controller.pointer_down and controller.pointer.x < 210.0 and controller.pointer.y > 330.0:
+		var offset := (controller.pointer - center).limit_length(46.0)
+		draw_circle(center + offset, 14, Color(0.4, 0.92, 0.7, 0.42))
+		draw_arc(center + offset, 14, 0.0, TAU, 24, Color(0.7, 1, 0.85, 0.9), 1.5)
+
+
+func _draw_objective_pointer() -> void:
+	var objective := controller.objective
+	if objective.activated and objective.hp <= 0:
+		return
+	var screen := objective.position - controller.camera
+	var direction := (screen - Vector2(410, 240))
+	if direction.length_squared() < 0.001:
+		direction = Vector2.UP
+	var inside := screen.x > 30 and screen.x < 790 and screen.y > 40 and screen.y < 430
+	var marker := screen if inside else Vector2(410, 240) + direction.normalized() * 190.0
+	marker.x = clampf(marker.x, 30, 790)
+	marker.y = clampf(marker.y, 42, 426)
+	var texture := HangarAssets.texture(POINTER_TEXTURE)
+	if texture != null:
+		_draw_centered(texture, marker, direction.angle(),
+			Vector2(0.75, 0.75), Color(1, 0.45, 0.38, 0.74))
+	var distance := int(controller.ship.position.distance_to(objective.position) / 50.0)
+	draw_string(HangarAssets.font(), marker + Vector2(-18, 30), str(distance),
+		HORIZONTAL_ALIGNMENT_CENTER, 36, 10, Color(1, 0.76, 0.62, 0.82))
+
+
+func _draw_end_panel() -> void:
+	draw_rect(Rect2(0, 0, 820, 480), Color(0.015, 0.025, 0.045, 0.82))
+	draw_rect(Rect2(226, 96, 368, 286), Color(0.055, 0.075, 0.11, 0.98))
+	draw_rect(Rect2(226, 96, 368, 286), Color(0.22, 0.68, 0.62, 0.55), false, 1.5)
+	var won := controller.state.phase == GameState.Phase.WON
+	var title := "MISSION COMPLETE" if won else "LOSE"
+	var title_color := Color(0.55, 1.0, 0.78) if won else Color(1.0, 0.44, 0.4)
+	draw_string(HangarAssets.font(), Vector2(250, 153), title,
+		HORIZONTAL_ALIGNMENT_CENTER, 320, 27, title_color)
+	draw_string(HangarAssets.font(), Vector2(260, 181),
+		"SECTEUR %02d  ·  %s" % [controller.state.level_number, _format_time()],
+		HORIZONTAL_ALIGNMENT_CENTER, 300, 11, Color(0.65, 0.78, 0.88, 0.9))
+	var fill := HangarAssets.texture(5)
+	if fill != null and won:
+		draw_texture_rect(fill, Rect2(294, 196, 232, 1), false,
+			Color(0.3, 1, 0.65, 0.35))
+	var alive := controller.ship.alive_modules().size()
+	var lines := [
+		"Modules : %d / %d" % [alive, controller.ship.modules.size()],
+		"Ressources récupérées : %d" % controller.environment.resources_stored,
+		"Cristaux : %d" % controller.crystals_display(),
+	]
+	if won:
+		lines.append("Récompense : %d cristaux" % controller.state.reward_crystals)
+		lines.append("Cœur alien détruit")
+	else:
+		lines.append("Dernière cabine détruite")
+	var index := 0
+	for line in lines:
+		draw_string(HangarAssets.font(), Vector2(260, 220 + index * 17), line,
+			HORIZONTAL_ALIGNMENT_CENTER, 300, 11, Color(0.82, 0.9, 0.95, 0.92))
+		index += 1
+	var button := HangarAssets.texture(BUTTON_TEXTURE)
+	if button != null:
+		_draw_centered(button, END_BUTTON_RECT.get_center(), 0.0, Vector2.ONE,
+			Color(1, 1, 1, 0.92))
+
+
+
+func _format_time() -> String:
+	var seconds := int(controller.state.time_frames / 60.0)
+	return "%02d:%02d" % [seconds / 60, seconds % 60]
+
+
+func _draw_centered(texture: Texture2D, at: Vector2, rotation: float,
+		scale_value: Vector2, tint: Color) -> void:
+	if texture == null:
+		return
+	var natural := texture.get_size()
+	draw_set_transform(at, rotation, scale_value)
+	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
