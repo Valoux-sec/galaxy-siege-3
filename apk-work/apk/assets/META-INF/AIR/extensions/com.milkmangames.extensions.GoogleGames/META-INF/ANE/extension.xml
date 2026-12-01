@@ -1,0 +1,27 @@
+<extension xmlns="http://ns.adobe.com/air/extension/4.0">
+	<id>com.milkmangames.extensions.GoogleGames</id>
+	<versionNumber>2</versionNumber>
+	<platforms>
+
+		<platform name="Android-ARM">
+	      <applicationDeployment>
+	       <nativeLibrary>GoogleGamesAPI.jar</nativeLibrary>
+	        <initializer>com.milkmangames.extensions.android.googlegames.GPGExtension</initializer>
+	        <finalizer>com.milkmangames.extensions.android.googlegames.GPGExtension</finalizer>
+	      </applicationDeployment>
+	    </platform>
+		
+		<platform name="Android-x86">
+	      <applicationDeployment>
+	       <nativeLibrary>GoogleGamesAPI.jar</nativeLibrary>
+	        <initializer>com.milkmangames.extensions.android.googlegames.GPGExtension</initializer>
+	        <finalizer>com.milkmangames.extensions.android.googlegames.GPGExtension</finalizer>
+	      </applicationDeployment>
+	    </platform>
+	  
+		<platform name="default"> 
+	      <applicationDeployment>
+	      </applicationDeployment>
+		</platform> 
+	  </platforms>
+	</extension>

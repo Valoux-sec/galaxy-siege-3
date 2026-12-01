@@ -1,0 +1,2464 @@
+Manifest-Version: 1.0
+Created-By: 1.7.0_80 (Oracle Corporation)
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_text_dark_pressed.
+ 9.png
+SHA1-Digest: Db3E0/I85K9Aik2yJ4X1dDP3Wq0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/base_strings.x
+ ml
+SHA1-Digest: oruZZXkSmRCk/xdS5hlZspushLg=
+
+Name: res/drawable-tvdpi-v4/common_full_open_on_phone.png
+SHA1-Digest: fm65CjIYrxzo5trca/tBMhA4rAA=
+
+Name: res/drawable-xxxhdpi-v4/icon.png
+SHA1-Digest: WLTVZGSC7e2bSL/cVhwWlP3Pzfk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/base_colors.xm
+ l
+SHA1-Digest: SUooWgcr6xFuXVXtHf03FZRycVU=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_icon_dark_focused.
+ 9.png
+SHA1-Digest: j7yZZ/F8sa0O1mSNZOn3/+sY6/w=
+
+Name: res/layout/place_autocomplete_item_powered_by_google.xml
+SHA1-Digest: fh6Ptcf8He5am/yJ39ZodtQnyDQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/places
+ _ic_search.png
+SHA1-Digest: WOiQxhuFjRUSfy9989b9yaD1MdU=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_icon_light_focused.9.png
+SHA1-Digest: dZ/s+jwKmQ7mIBYYoQ+vA0HS4Uw=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_icon_light_normal.9.png
+SHA1-Digest: 0oknjWP40NS+Fw2aCnJLWfDggB0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_text_light_normal.9.png
+SHA1-Digest: /S5Mc/eSZSaEJbHDuBKPe5FOSc0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/ic_plu
+ sone_small_off_client.png
+SHA1-Digest: fXS04DKnmE8iiqjgvFkERo6bYiA=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_text_light_focused.9.png
+SHA1-Digest: Di4k0kl6N0Ktbnkf2tsGnG5vLUU=
+
+Name: res/drawable/common_plus_signin_btn_icon_dark.xml
+SHA1-Digest: E5MDiLrcs+5xUdup1ZAARn6F9nw=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/ic_plus
+ one_standard_off_client.png
+SHA1-Digest: VrBW/ECPGH0I3BWPENgjSE07OEs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_text_light_pressed.9.png
+SHA1-Digest: FuBFuutTnCsvMLyj3qVdrbAX1cA=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_icon_light_disabl
+ ed.9.png
+SHA1-Digest: V3e9Fl537skkuNM50YXSITM9hP4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/ic_plu
+ sone_standard_off_client.png
+SHA1-Digest: FdKM5SAbfb3YxQ7ky0oZh8Q6eAI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_text_light_focused.9.png
+SHA1-Digest: wOldKWVafodm53kgCW2iD6Smbq4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/ic_plu
+ sone_tall_off_client.png
+SHA1-Digest: vDV2ogN2AMbNAAGx9E3jIvjog5E=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.RateB
+ ox/docs/com.milkmangames.nativeextensions.events.xml
+SHA1-Digest: 0gna0jbImQasPCIGPgHnWYrf0bg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable/common_plus_
+ signin_btn_icon_dark.xml
+SHA1-Digest: 2org5vhWGyTyU5f372zDwWp+otA=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_text_dark_focused
+ .9.png
+SHA1-Digest: CV8Ik+WFQXcc1niyHIXxYl8tisY=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_text_dark_focused.9.png
+SHA1-Digest: psIBKLcFSvVKUoEZyJTIfozdVSQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_text_light_normal.9.png
+SHA1-Digest: RPfjrGkzbSQl3fs5cP0ArNdNhQI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_icon_light_disabled.9.png
+SHA1-Digest: 7EwB69KizH0xQun+geAm0zPI+wI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_text_dark_focused.9.png
+SHA1-Digest: v6d1lQmnWT/1Z6sldSqiNiBT5iE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/color/common_google_s
+ ignin_btn_text_dark.xml
+SHA1-Digest: QyxmYbIVsNjvFf95LlKD+S0OaYI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_icon_dark_disabled.9.png
+SHA1-Digest: D//oUuf8UHaBULA59ooFIvbhdoU=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_icon_light_pressed
+ .9.png
+SHA1-Digest: ZMtmrzjlmaCBpNosky35qEt53Qg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_icon_light_disabled.9.png
+SHA1-Digest: V+t5GEXe9ql3qh78OOZ7eWF3KXM=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_text_light_disable
+ d.9.png
+SHA1-Digest: vNxXOzwznLbYLSfXG3WlM/0KYJA=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_icon_dark_focused.9
+ .png
+SHA1-Digest: g9Bbv40uPuSTZer4YyaZ+oFfe7I=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_text_dark_pressed.
+ 9.png
+SHA1-Digest: q0cFR5EsIwskfG/BKnFT3jGVHFk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/wallet_strings
+ .xml
+SHA1-Digest: J/HRypFrdhWgfGkNO/WheF7DFPQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/places
+ _ic_clear.png
+SHA1-Digest: yv8jTGIPTM0YGsJQj+erOXH4yAs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_text_dark_pressed.9.png
+SHA1-Digest: HYfQPLpqMN/aWi+lo1v8ngzC+L0=
+
+Name: res/drawable/common_google_signin_btn_text_light.xml
+SHA1-Digest: SzxOfYuf1Pek5lJEJpqhvkP2bFo=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/cast_
+ ic_notification_1.png
+SHA1-Digest: a3wa9KcWubLyuLMmGVm+DhsDJiA=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_text_light_focused.9.png
+SHA1-Digest: APRqAjCwaSiKedoxRXZmIuWJOOI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/cast_i
+ c_notification_on.png
+SHA1-Digest: wu9IdTy/iCqR6wuP5Tj2ld9Auxg=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_text_dark_disable
+ d.9.png
+SHA1-Digest: g7vlOkIy7bifcSi/ufPpklDNnnI=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_icon_light_normal.9
+ .png
+SHA1-Digest: JufUEiVSWvBstaJD1wOyOhFO3H4=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_icon_light_pressed.9
+ .png
+SHA1-Digest: XrmBoIp+l4DXPZ0gqTFJsM4lY+Y=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eGames/META-INF/ANE/Android-ARM/library.swf
+SHA1-Digest: P/VrwugxfcemmM3FZiae0STCjYk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_text_dark_pressed.9.png
+SHA1-Digest: SoWeo4ZjKNj6aZVvMOiZpU8pOyo=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/color/common_plus_sig
+ nin_btn_text_light.xml
+SHA1-Digest: If0c7FwZdz61JLxO4PxB74ycnE0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/powere
+ d_by_google_light.png
+SHA1-Digest: NCBoYP/4PEi+m5BEMaamFoW/WIs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_icon_dark_focused.9.png
+SHA1-Digest: rnB+Y2mJqL+GcMiO3cnu/1I322M=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_icon_dark_disabled.9.png
+SHA1-Digest: 27G/bYopUVrae3fg5uRM1YGxPd8=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_icon_dark_disabl
+ ed.9.png
+SHA1-Digest: aXB1WZ3yQ8Bcndz7Mq9HySre+70=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_text_dark_focused.9.png
+SHA1-Digest: ER08z6piftuR6W9QJ9sqqo4CJyY=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_text_light_focused
+ .9.png
+SHA1-Digest: 5RQPCePq8Rl74qF3CZVtMT63Chc=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_text_light_focuse
+ d.9.png
+SHA1-Digest: Mov7e4t+igz68pMs9Fp8jW0ElF4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/place
+ s_ic_clear.png
+SHA1-Digest: xHEY26Tk/wGR3xhOEWUPFPLvVfY=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_text_dark_pressed.
+ 9.png
+SHA1-Digest: 1UB6PKVRdqcEFc5qAOfH4P8Ubq8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/powered
+ _by_google_light.png
+SHA1-Digest: GilH2f1yZsgIRm0ekdK+tZfbN48=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_icon_light_pressed.9.png
+SHA1-Digest: 8PmDckVuAw+stz4zQPmCs1mIPYg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/place
+ s_ic_search.png
+SHA1-Digest: 9BeADKEyr6ET88Sa9i3NATBVzh0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/catalog.xml
+SHA1-Digest: 42WBGo7Xft1gllt3yI4rmvPm77g=
+
+Name: res/mipmap-xhdpi-v4/ouya_icon.png
+SHA1-Digest: YDf6pJ52AbUlsvunI9NAEA9o5rk=
+
+Name: res/mipmap-hdpi-v4/icon.png
+SHA1-Digest: EFSVRurWYZl4nREcCc0XXu+yqug=
+
+Name: res/drawable-mdpi-v4/places_ic_search.png
+SHA1-Digest: ltXcTjGpVoYJXTjm2PsHymQNVCM=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_text_dark_disabled
+ .9.png
+SHA1-Digest: lbX57R0TzlcHAkHT3GttS2+bT5w=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_icon_dark_normal.9.p
+ ng
+SHA1-Digest: 7RjDA/sMM7gEvXA3odKiR3cNzC4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/places_
+ ic_search.png
+SHA1-Digest: wBapo3JscTV3zHUEGYXX23FVvqg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_text_dark_focused.9.png
+SHA1-Digest: yG4AaBQrnjGupnusBS7G60f2P40=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_text_dark_pressed
+ .9.png
+SHA1-Digest: Z47Ytqk1ljeVWpMZQ9eu2WmC2h4=
+
+Name: res/mipmap-ldpi-v4/icon.png
+SHA1-Digest: 9judHAlRtWAK+ch/Px1H4F0hWeM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/cast_ic
+ _notification_1.png
+SHA1-Digest: O5hrKhoGL9raY/eGig57mT8FyPI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_icon_light_pressed.9.png
+SHA1-Digest: 5Wi1m/0ZzgpQzd6vzdDKyzYge94=
+
+Name: res/drawable-xxhdpi-v4/common_full_open_on_phone.png
+SHA1-Digest: fm65CjIYrxzo5trca/tBMhA4rAA=
+
+Name: assets/META-INF/AIR/application.xml
+SHA1-Digest: 84AK9vPw1YpxaaJAaFnc/4d176k=
+
+Name: res/drawable-hdpi-v4/ic_plusone_small_off_client.png
+SHA1-Digest: +MXoS6atuMMcHxqY84uj7+vXdxU=
+
+Name: res/drawable/common_google_signin_btn_icon_light.xml
+SHA1-Digest: DHFcHIczsQyJUt/TUKcgkZGwQgE=
+
+Name: res/drawable/common_google_signin_btn_icon_dark.xml
+SHA1-Digest: 4d+0A/udU0j4E8TqlGkVxyNrTCY=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/ic_plus
+ one_medium_off_client.png
+SHA1-Digest: aNbJl9ahMS6S8UKcc8Drl3ms+2c=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _full_open_on_phone.png
+SHA1-Digest: C+6iNXFArs9I2MuS6gXB+W5zwiM=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_icon_light_pressed.
+ 9.png
+SHA1-Digest: Zyi6To6kJnH3exYAOLpKlL+cGHo=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_icon_dark_disable
+ d.9.png
+SHA1-Digest: FCJwIKpdmnC2D0QlHLYZp0ia32s=
+
+Name: res/raw/rgba8888
+SHA1-Digest: 2jmj7l5rSw0yVb/vlWAYkK/YBwk=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_text_light_pressed
+ .9.png
+SHA1-Digest: V+V8E37HNDjRmskOAKfkKn8Lk9E=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_text_dark_pressed.9.png
+SHA1-Digest: MKTfviFlXmUj4ENumVMJHmbMQHQ=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_icon_dark_normal.9
+ .png
+SHA1-Digest: b9G5LhyMfLbYSUqr6XnKfPsGw70=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/cast_ic
+ _notification_1.png
+SHA1-Digest: HCL4r9lxaAE82ZYF5qnVcQq14GI=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_text_light_disable
+ d.9.png
+SHA1-Digest: MELhZ5xGLo3hOMEE/RoSVTp7GOM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/cast_ic
+ _notification_0.png
+SHA1-Digest: bFpLCVHO6jDrrS3gaWzxWP2gpaE=
+
+Name: res/layout/expandable_multiple_chooser_row.xml
+SHA1-Digest: P9jEYg5M8k2bUkYENldaKX4aIx0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_icon_dark_disabled.9.png
+SHA1-Digest: +bGGEBBt+whKeGpLEvZuwJLktrE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/places_
+ ic_clear.png
+SHA1-Digest: 37TdU8QEU0X1MDGTbBpE2/2UA0U=
+
+Name: res/drawable-xxhdpi-v4/ic_plusone_tall_off_client.png
+SHA1-Digest: QV7x7B+MXuoMh/A/Uz8+W34MQl4=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_text_light_pressed.9
+ .png
+SHA1-Digest: S7BGmC/x4n0JqE/psPHV9r6tWaU=
+
+Name: res/layout-v17/place_autocomplete_item_powered_by_google.xml
+SHA1-Digest: aYMrQyH9sx881V3AlajJynwBLqc=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_text_dark_focused.9.
+ png
+SHA1-Digest: RVa9IkEjxUeHHKOcVDTkEjM/VYY=
+
+Name: res/drawable-xhdpi-v4/icon.png
+SHA1-Digest: hxbqSGIyhWNwlLIZWKL5V6U3JUQ=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_text_light_disable
+ d.9.png
+SHA1-Digest: OA0Fce69H4xvHHf2U1Bxe3VntiA=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/ic_plu
+ sone_medium_off_client.png
+SHA1-Digest: PoINFKIuXVoW30pA5p8wRNMRkm4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_text_dark_normal.9.png
+SHA1-Digest: uWKWkMUcdVr5O798TOPPhWJySPQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_text_dark_disabled.9.png
+SHA1-Digest: JF0hTrNQpfPzsudIHKwvY4qd62g=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_text_light_pressed.9.png
+SHA1-Digest: 5w3Nwaa+sOqVmtSyfgVi6HmP8aM=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_text_dark_pressed.9
+ .png
+SHA1-Digest: gAl9VS7mTjmwrIPqeGGik64tgiU=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_icon_dark_focused.9.png
+SHA1-Digest: Laaq7iH77ByDQjfwQshkyXJ53is=
+
+Name: assets/icons/icon_40.png
+SHA1-Digest: RRF7ND/WBK7kwyW+zUW7OPJmm5E=
+
+Name: res/color/common_google_signin_btn_text_dark.xml
+SHA1-Digest: 7M4LW9T6TUfEN2IcMZkHRlIe8wg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/library.swf
+SHA1-Digest: rbWJDplx3R1npzQgSbOKGJ52nDs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.RateB
+ ox/META-INF/ANE/extension.xml
+SHA1-Digest: 1jE3jZa8xmyr/M6kqAgzSMO9TjI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_text_dark_pressed.9.png
+SHA1-Digest: uzKFNBgP82+ADU+Pw5IChBc275k=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/auth_strings.x
+ ml
+SHA1-Digest: iB908/EzRDnl11rnSXvtmCBtBF8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/platform.xml
+SHA1-Digest: 2Ik4c+2P1ibyqTaEpdjoTarqtSU=
+
+Name: res/raw/gtm_analytics
+SHA1-Digest: z4lph6xlv9ztpVWW3QM9h7QjqS0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_text_light_normal.9.png
+SHA1-Digest: QwyCgxklSgW5pspvpF6PnNSEYu0=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_icon_dark_focused
+ .9.png
+SHA1-Digest: QhblL08oyN92zNVtsDOLZH6Ol2o=
+
+Name: res/drawable-xxhdpi-v4/places_ic_clear.png
+SHA1-Digest: YhtSJOfsDVT4+2eJzBuPJcP3dkM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/ic_plus
+ one_medium_off_client.png
+SHA1-Digest: KoRBA5Geg06Ln65UERmwIBkkmeY=
+
+Name: res/drawable-xxhdpi-v4/ic_plusone_small_off_client.png
+SHA1-Digest: Lr1rT77u4xVy62jD1bXjSVwID+s=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_text_dark_focused.9.png
+SHA1-Digest: YgkugTY4qgs95PshVMf4NWP9p/k=
+
+Name: res/drawable-xhdpi-v4/cast_ic_notification_2.png
+SHA1-Digest: G5pKKYoJ7WGAwzal73k1kq84A6Q=
+
+Name: res/drawable-hdpi-v4/cast_ic_notification_1.png
+SHA1-Digest: IZABWNeFixuFHduFhifmqsyNgsM=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_text_dark_normal
+ .9.png
+SHA1-Digest: QLaJ/RR4JVfoHBH6pJAPN0/FEdE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_text_light_disabled.9.png
+SHA1-Digest: k2qWpkEB0eDM05YWiwidX1O4pd0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_text_light_disabled.9.png
+SHA1-Digest: 1aB9NxDuLBKdxx41EU0ANvqqWzc=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_icon_dark_pressed.9.png
+SHA1-Digest: HJlxzRZyy6rYyLOHBV0sA+Wq/Tw=
+
+Name: res/drawable-hdpi-v4/ic_plusone_tall_off_client.png
+SHA1-Digest: z6yGTaD724TNXrFIrfkVmeIslyQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_text_dark_focused.9.png
+SHA1-Digest: p424yNkWgE9HYwS7ecKTloX94n0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/places_
+ ic_clear.png
+SHA1-Digest: 02iq3GkydRAihLsMM5uh0lNDFs4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/cast_ic
+ _notification_2.png
+SHA1-Digest: grGHTvVjtCYg0j5UuK0UOOA44WI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Andro
+ idIAB/docs/packages.dita
+SHA1-Digest: jIxCcBjTpBYYC3FNVYHrltwoZl8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_text_dark_pressed.9.png
+SHA1-Digest: ItwWDViFzsJ+UZUJrTY9WHpmFd8=
+
+Name: res/drawable-xhdpi-v4/ouya_icon.png
+SHA1-Digest: lBdDKlflgsODpRToCNUMAAagS48=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_icon_dark_normal.9.png
+SHA1-Digest: yWPZV5C3Dw4lUY8AyMbokNmnJvY=
+
+Name: res/drawable-xxhdpi-v4/places_ic_search.png
+SHA1-Digest: V7WizbLDjbp6hGhLXzIHuKi+3AM=
+
+Name: res/drawable/air_72px_mobile_eula.png
+SHA1-Digest: 9MOqUE6m6bqlLb54/RUCOvCMUh0=
+
+Name: res/drawable/cast_ic_notification_connecting.xml
+SHA1-Digest: 7LWFIi8uVHFHuDFR41IvXmWShFA=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_icon_light_normal.9.png
+SHA1-Digest: nDYYehZSDlxfzOg1aXQL4yanuqo=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_icon_light_normal.
+ 9.png
+SHA1-Digest: pcfLWB2i3LHPCG6bzpaMRe4X7YE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_icon_dark_focused.9.png
+SHA1-Digest: plzyO/9WjkZAEiVq1cCfEPIHDL8=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_text_dark_normal.9
+ .png
+SHA1-Digest: XwI93Zyt8z66HPZuqkd2z20Acik=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_text_light_normal.9.png
+SHA1-Digest: MOKs3fqurp0PVTP+fqBOK6b+Kwk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/common_attrs.x
+ ml
+SHA1-Digest: KFcwfV7YI9Z4FC2MxeA98wX6mpo=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_text_light_disab
+ led.9.png
+SHA1-Digest: MgWZDNe7Li5Ae6XULZm4fW9SlGo=
+
+Name: res/drawable-xhdpi-v4/cast_ic_notification_on.png
+SHA1-Digest: XgPcGzEEe+lLtUcp1fLm8Y+QEH8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_text_light_pressed.9.png
+SHA1-Digest: PuhvWesnhTT2opHAx+u5KcRuN7k=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_icon_dark_normal.9.png
+SHA1-Digest: bplftv3wPHPPXHgsR3TYK44jniA=
+
+Name: res/layout/place_autocomplete_fragment.xml
+SHA1-Digest: GoXIXNTZr0qbop8kRfpJtDXm99w=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_icon_dark_pressed.9.png
+SHA1-Digest: obyXj6gxw0tEX3PQo3v77X8AXsw=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_icon_light_disabled.9.png
+SHA1-Digest: Rdl3qzO5wOJL68/pqyVmxqs6u/E=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_text_light_focused
+ .9.png
+SHA1-Digest: Fmdv64WR0w5E3YOtYN8+JWDueMM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_text_dark_focused.9.png
+SHA1-Digest: 6Rebs4oD3XdKZwVDAsZCvo2JlW8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/power
+ ed_by_google_light.png
+SHA1-Digest: nbEMmHJ2P5xQd5iPmN+s4GUPPCc=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_text_light_normal
+ .9.png
+SHA1-Digest: k7C84umF+x66K16LsV/cXJzekzY=
+
+Name: res/layout-v17/place_autocomplete_item_prediction.xml
+SHA1-Digest: qSVWr+8EguOaglNWoww6+bCkb6Q=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable/common_plus_
+ signin_btn_text_light.xml
+SHA1-Digest: OMufZXQZSBpkj7dhEYmqsKhzyxs=
+
+Name: lib/armeabi-v7a/libCore.so
+SHA1-Digest: 1fqps3OI0kgeWuSSlos1M6M1i/I=
+
+Name: res/drawable-xxxhdpi-v4/places_ic_clear.png
+SHA1-Digest: WRK0KPfF6lr+bLywmQ5zE9onSj0=
+
+Name: assets/icons/icon_200.png
+SHA1-Digest: 1/Pg3tEuAiDhzp1cfu6FsT0PLeU=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/admob_strings.
+ xml
+SHA1-Digest: 2xLLCoI0JxesRXI3Z+5ptVaIv4A=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_text_light_normal.9.
+ png
+SHA1-Digest: 0XGvp5l2+zBNBYcTregeDkW5n6M=
+
+Name: res/drawable-hdpi-v4/cast_ic_notification_0.png
+SHA1-Digest: ZaVaecb4EdyLVI/4Nbl4eyLjP6I=
+
+Name: res/drawable-xxhdpi-v4/cast_ic_notification_1.png
+SHA1-Digest: SqgRqZbdGBJEu7lUHm42hHynn0g=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_text_dark_disabled.9.png
+SHA1-Digest: 7KaDju5ZtTQYVrrFDSfvaWjgOvo=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_text_dark_pressed.9.png
+SHA1-Digest: QUhAVOjAqDi8vJn1hjV+acRNKe8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.RateB
+ ox/docs/packages.dita
+SHA1-Digest: N+XK+GZbaDfQkX2PTisem08NDQ0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Andro
+ idIAB/META-INF/ANE/Android-ARM/library.swf
+SHA1-Digest: kzRkobYVLH8eFln2AYeOMCGgEUA=
+
+Name: res/layout/place_autocomplete_item_prediction.xml
+SHA1-Digest: +gD20960BOiI82iNYHEuDwbYP4U=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_text_dark_focused.9.png
+SHA1-Digest: YfBkb8rAa4tgNW+XGM4WcXB8TMs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/color/wallet_secondar
+ y_text_holo_dark.xml
+SHA1-Digest: kLFyuvgzvXfd0GEvo7FKhJ5bMNg=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_text_dark_focused.
+ 9.png
+SHA1-Digest: bsuJ3x0h9Vy2WYkakqFGmv2azPE=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_text_dark_disabl
+ ed.9.png
+SHA1-Digest: H/FphPQvP7MRDwA9c33JDKyJVtY=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_text_light_disabled.9.png
+SHA1-Digest: tosiwyJh8EQE2sna/Gw0f1Usr5I=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_text_light_press
+ ed.9.png
+SHA1-Digest: MTe7g8pRIuxRlzCJPLaJYqof918=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_text_light_pressed.
+ 9.png
+SHA1-Digest: diQbfYJVTQiDXKYZp5gbrMVuavg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_icon_light_disabled.9.png
+SHA1-Digest: unjbPItOsMb8ct2WApSqmUu4/1E=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_icon_light_pressed.
+ 9.png
+SHA1-Digest: HYSFO/45bXSikIT8hJhcrpz8rpg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_text_light_focused.9.png
+SHA1-Digest: 71ekz9QCgpifPaovoYEDX6VzUeA=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_text_light_normal.9.png
+SHA1-Digest: UqTynVccEtHG866KFnzOSmRzrn8=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_text_dark_disabled
+ .9.png
+SHA1-Digest: Db9O/OPoWTXYL7sBk/ND4aU7ECs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxxhdpi/powe
+ red_by_google_light.png
+SHA1-Digest: tUtlZYxMEJQFu09vo0inh7ylVkc=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_text_light_disabled.
+ 9.png
+SHA1-Digest: WGcnpc6vFQVhtpH6x9CkYH9aOkk=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_text_light_norma
+ l.9.png
+SHA1-Digest: 9ErjVJ3tFSuieqHPojxTfrN1icY=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_icon_dark_disabled.
+ 9.png
+SHA1-Digest: SxzbrhMDgVzskbp28auW5k28VgE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/layout/place_autocomp
+ lete_item_powered_by_google.xml
+SHA1-Digest: uH/F9psEfvxpK5tqvJzsvazdJ1g=
+
+Name: res/layout/place_autocomplete_progress.xml
+SHA1-Digest: I/SwH8DxmEJXNoA74PjOvnAJ8vI=
+
+Name: AndroidManifest.xml
+SHA1-Digest: V3crMeC7EaYi7ZP7rAcvgDfNi6M=
+
+Name: res/drawable-xxhdpi-v4/cast_ic_notification_2.png
+SHA1-Digest: teBQMTLQ/q/Yidfi4Cg0oE9uP40=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_icon_light_disabled.9.png
+SHA1-Digest: JHZtGr4CF/xocBDWrF9JYVzOqRA=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable/common_googl
+ e_signin_btn_text_dark.xml
+SHA1-Digest: 6vP9FdBpNmz/nhx4SSFiS8SBN3A=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/cast_strings.x
+ ml
+SHA1-Digest: 6yNyYODCXPSQ/YuDeNVPMrLpIus=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/docs/com.milkmangames.nativeextensions.xml
+SHA1-Digest: U50mVzUvJPxXp5tpHlExChyHE5A=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_text_light_disabled.9.png
+SHA1-Digest: DpRmiOmAgxCxflAF13oF2z5HSHo=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_icon_dark_pressed
+ .9.png
+SHA1-Digest: yL3BEjoZFVrHSDq3W5KlS0UBvSI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_icon_light_disabled.9.png
+SHA1-Digest: 3kdZem8mCJLoHliPPs5/rbzsETg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ ic_googleplayservices.png
+SHA1-Digest: qA3JTz1pgHDJrOtQJ8W2d7MJB2Q=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/powered
+ _by_google_light.png
+SHA1-Digest: 9PRaWXILnWN7Hn4O1Xg+6EiHKH8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/powered
+ _by_google_dark.png
+SHA1-Digest: JkOtSNZXdZ+3KNrhSr3vOOhwIy0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_text_dark_pressed.9.png
+SHA1-Digest: O9kDI5ltEmPXXpJQOu2X2gqImfc=
+
+Name: res/raw/adobelogo.gif
+SHA1-Digest: cp6EzjLDVdzLOD69uttcA3OnzH8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_icon_dark_focused.9.png
+SHA1-Digest: SUVSeZmT6aD+xEqVypMjT8fJc90=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eGames/docs/com.milkmangames.nativeextensions.xml
+SHA1-Digest: V7exr4Ei87SnRhr5FKEAnpi/2a4=
+
+Name: res/mipmap-xxhdpi-v4/icon.png
+SHA1-Digest: gN568rEY44K0TE9nCvtaelxTu7U=
+
+Name: res/layout/activity_static_page.xml
+SHA1-Digest: rUWaIAQxOiTa5Y1sonw2W/wAr1o=
+
+Name: classes.dex
+SHA1-Digest: RSW57ttQ8HXRezda8HqEIWkpacc=
+
+Name: res/drawable-hdpi-v4/home.png
+SHA1-Digest: A+rx8jiuPWqssDz0rtsU3PWl3CA=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_icon_dark_focused.9.
+ png
+SHA1-Digest: UJ2iPflY9t0Dr4AJ0/OjxaKTDUI=
+
+Name: res/drawable-xhdpi-v4/cast_ic_notification_0.png
+SHA1-Digest: NdAtcTnm3TY7+YElBEehPwq2kh8=
+
+Name: res/drawable-xxhdpi-v4/powered_by_google_light.png
+SHA1-Digest: qPv+ndd7WyyByj65QJdigkXUnyc=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_icon_dark_disabled.9.png
+SHA1-Digest: zD86JVvz3ryOwjQcDHcmg22Q/U0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/cast_i
+ c_notification_2.png
+SHA1-Digest: vQuo8zaLj/mUb+vIUp1BuA7Jo00=
+
+Name: res/layout/expandable_chooser_row.xml
+SHA1-Digest: 8j/4mRiL9Fqm6xrQWLdtuvrLPq8=
+
+Name: res/drawable-xxxhdpi-v4/powered_by_google_dark.png
+SHA1-Digest: EfOIarswSOko4de//2CMheMHxQI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/cast_i
+ c_notification_1.png
+SHA1-Digest: pRrLsRiJcbXkREmyzO6+2x9MH5o=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_text_dark_disabled.9.png
+SHA1-Digest: O58vXvMyMgtKbyLM1p7tiRv2SUk=
+
+Name: assets/icons/icon_80.png
+SHA1-Digest: JIWZd4O/ZnXP30VJ1tuCcpwlSyo=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_icon_dark_disabled.9.png
+SHA1-Digest: nHfuXFhvVquejeWVLCz2xYagPB8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_text_dark_disabled.9.png
+SHA1-Digest: A1qgcaQZTdEB/ksaUhFd7vJDXBM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/ic_plus
+ one_tall_off_client.png
+SHA1-Digest: 9AignKi6ytSVcrt+Ate39+jAGi0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/color/common_google_s
+ ignin_btn_text_light.xml
+SHA1-Digest: ZVBlaQDRN8IKN1rEkr6l9bP7Au0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_icon_dark_pressed.9.png
+SHA1-Digest: zqw31bwk+JPRHuZ65wLRvMA/65A=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/ic_plus
+ one_standard_off_client.png
+SHA1-Digest: QBEieZONz+uBKR1XmuOP5Zy5YOg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_text_dark_pressed.9.png
+SHA1-Digest: VPsL+957R0OFwPPYKm7AuXih+ds=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_text_light_focused.9
+ .png
+SHA1-Digest: PV/xEP2jsnjPYAHcwAgaODmqtpI=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_text_light_normal.9.
+ png
+SHA1-Digest: h63kL/ee7jcnYESbCTus9XXRx1Q=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_icon_dark_normal.9.png
+SHA1-Digest: lDeTMhaTkoxSrVS7AIfsYHkx2hU=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_text_light_pressed.9
+ .png
+SHA1-Digest: l7PopPLLNxyFbMitYJ9mVYDpNSY=
+
+Name: res/layout-v21/place_autocomplete_progress.xml
+SHA1-Digest: vS9G45QS9B/Ca0mlthyDmpx/chs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_icon_light_disabled.9.png
+SHA1-Digest: ish+VmhDg/2nPIPXomvVmCICUhE=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_icon_light_disabl
+ ed.9.png
+SHA1-Digest: oBlp8PMfj0zb1FgTgNVF1aqOIsk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eGames/META-INF/ANE/extension.xml
+SHA1-Digest: clxpo5PgFrAD/ZyfaJtJ5M92hfQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable/common_plus_
+ signin_btn_text_dark.xml
+SHA1-Digest: q3uS7H4pcRh37EMXGkXMfqHQm3c=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_text_dark_disabled.9
+ .png
+SHA1-Digest: zApEdBv8BYnpOXP+zFBDGdRu+/4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_icon_dark_normal.9.png
+SHA1-Digest: SRX7kfyv1NLqQBaCIvyZ5d2VDXE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_icon_light_pressed.9.png
+SHA1-Digest: h38e+Pu1OiYwsQoBuXIanb5ElpA=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Andro
+ idIAB/library.swf
+SHA1-Digest: kzRkobYVLH8eFln2AYeOMCGgEUA=
+
+Name: res/drawable-xhdpi-v4/cast_ic_notification_1.png
+SHA1-Digest: FpRAuj+axrxPqJd+dZnOvP7n8Xs=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_text_light_disabled
+ .9.png
+SHA1-Digest: vVY149DSe1nA95vNidcXSqAmfQk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_icon_light_pressed.9.png
+SHA1-Digest: LvOMQ4jokGELXGG/hLdxMVmiB6M=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_text_dark_disabled.9.png
+SHA1-Digest: 7ui1yk6f/ZlPWFKruPHL93eSSMI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_text_light_focused.9.png
+SHA1-Digest: U2+RKEdiF3gxklYrIH2rJe5O7Ug=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/color/wallet_primary_
+ text_holo_light.xml
+SHA1-Digest: OVNZwuIFRv6wZ/9+Vd5ZtLSCPWM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/ic_pl
+ usone_standard_off_client.png
+SHA1-Digest: PVA5x3XEpdKL1LC+Kbf4Y1EdB8Q=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_icon_light_focused.9.png
+SHA1-Digest: xTEigzHRvfZ7GUxZTMv0boXwjIc=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxxhdpi/plac
+ es_ic_clear.png
+SHA1-Digest: h0qTdRUtItgEjhY5gy4U05jX18g=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_icon_light_normal.9.png
+SHA1-Digest: xtnjM7G1i6gitYbinsrxQJjW+HA=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_text_light_normal.
+ 9.png
+SHA1-Digest: Ra4eTkxw6C0Ko+LOGB0p3ZqoN6U=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_icon_dark_pressed.
+ 9.png
+SHA1-Digest: wS37sQ1iqwlX3I1H0gfiVZZzEFE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_text_light_pressed.9.png
+SHA1-Digest: uRmT0nGyxHJbha+H0wiOOU3XxRA=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_icon_dark_pressed.
+ 9.png
+SHA1-Digest: qRnIWPOu/MJDV1VVJTM7qf+WQdo=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_text_dark_normal.9
+ .png
+SHA1-Digest: 14wVmY91B9E8I9zTfuLye4BPBoQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxxhdpi/plac
+ es_ic_search.png
+SHA1-Digest: c34Kpm8+nKnnEhMUP70Wrl3VPAk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_icon_light_disabled.9.png
+SHA1-Digest: Ih3jBt1hTGdhZu81rhW7kCQBrNI=
+
+Name: res/drawable-xxhdpi-v4/ic_plusone_medium_off_client.png
+SHA1-Digest: gYO3j5LmBkgXdp/IHUPrr1NsIss=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_text_dark_normal.9.png
+SHA1-Digest: zYQRm7Jx2nmNTd6tbisbsb09nnU=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_icon_light_disabled.
+ 9.png
+SHA1-Digest: z93nQbTcdJzSklS7iGUuhDeIHOo=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_text_dark_disabled.9.png
+SHA1-Digest: H28IQYvb9rFX9m6RpkVhgRZwCak=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_icon_dark_focused.9.png
+SHA1-Digest: rZ60GCMYMHIcsTPS8ibp6ErpVaA=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_icon_light_disabled
+ .9.png
+SHA1-Digest: 5nCYJ/E6AQWtveuxD/i0s7coNM8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values-v11/appinvite_
+ styles.xml
+SHA1-Digest: XFH5haUGmOWO1cMS7O0XCNONowA=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _full_open_on_phone.png
+SHA1-Digest: C+6iNXFArs9I2MuS6gXB+W5zwiM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/cast_ids.xml
+SHA1-Digest: tOJKSw1VkRsuNyQ0ilXC77WsYxk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_icon_light_disabled.9.png
+SHA1-Digest: qQF+RhLSH2XTPk08yJuVSdGJlow=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_icon_dark_disabled
+ .9.png
+SHA1-Digest: KFMFQ3Xyx9ZfPf2w1XN1esJ6xBo=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_text_dark_pressed.9
+ .png
+SHA1-Digest: bPIR+bzHSEQjXYgmHAGRZl9NdA8=
+
+Name: res/layout/multiple_file_selection_panel.xml
+SHA1-Digest: CQfQIVraBUGQ+aNkz7hlqnGLY5Y=
+
+Name: res/drawable-mdpi-v4/ic_plusone_small_off_client.png
+SHA1-Digest: DlvYU2E1FscxNKfQZJltxmHLGSw=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_icon_dark_pressed.9.png
+SHA1-Digest: zYnKG1D3YEf+P8NKPG6pLX9R+sE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_text_dark_disabled.9.png
+SHA1-Digest: u9691/icAHQKJoei9bk/A5p1CN0=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_icon_light_focused.
+ 9.png
+SHA1-Digest: I1IRlGjEcgjhZKkU5Vn67PUH7Cw=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_text_light_focused.9.png
+SHA1-Digest: T942zgAmWm2B+/V1BX/7FklnPiI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_text_light_pressed.9.png
+SHA1-Digest: y1LjIAbmWCYIF+d/LG5O/KcJs/o=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/cast_ic
+ _notification_on.png
+SHA1-Digest: TL8nwZugB4nzfeXXNaTwvhFImYk=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_text_light_disabl
+ ed.9.png
+SHA1-Digest: 57iMngghSSeK35fXJXF7KvHkbIg=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_icon_light_focuse
+ d.9.png
+SHA1-Digest: wH9NqhUoynB+06TpE7dSH9LjsF8=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_icon_light_disable
+ d.9.png
+SHA1-Digest: 8u0bUjTRiItNNOSuXFHtlEn/gS0=
+
+Name: res/drawable-hdpi-v4/powered_by_google_dark.png
+SHA1-Digest: 27ev28fJrz0U5Li84Idu/Go1MWA=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_icon_dark_normal.9
+ .png
+SHA1-Digest: JDzNmSQOxAZBWcmjJOsDVymadjg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_icon_light_pressed.9.png
+SHA1-Digest: stGaeqPERcOBPgs1m3szz4Tf9Kg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_icon_dark_focused.9.png
+SHA1-Digest: iM5zgb/cPS2X5fS2sdL74+Dp0Eg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_icon_light_pressed.9.png
+SHA1-Digest: vYQOT3i10T5APCUyA3T5+9hjFc4=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_icon_dark_normal.9.
+ png
+SHA1-Digest: hC9eYfkTxFG5E7FNn9FYJyIbjtY=
+
+Name: res/drawable-mdpi-v4/ic_plusone_tall_off_client.png
+SHA1-Digest: SQEZAdwkba0EmrQH7lrE5UvQbOY=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_icon_light_focused.9
+ .png
+SHA1-Digest: q6+o48jhXC+TMKcqk5W7+OtvtIw=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_icon_light_focused.
+ 9.png
+SHA1-Digest: gDfO2BJhINbCrtqH7ecNWVqSB5Y=
+
+Name: res/drawable-xxxhdpi-v4/places_ic_search.png
+SHA1-Digest: bisArpkgwL/wyaCIw/0fkZpzA/A=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/wallet_styles.
+ xml
+SHA1-Digest: cv7veBjYuKh99VpUvusz6U0EpGU=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_icon_dark_disabled
+ .9.png
+SHA1-Digest: fXt8H+5IDSXHVBgahCLOjtKPYVM=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_icon_light_normal.9.
+ png
+SHA1-Digest: cUP3wfTBOm2iRPm68ZpVEWwViyM=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_text_dark_focused.9.
+ png
+SHA1-Digest: gUARhQPoNmY5cTFr4KaKKpjxH+Q=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_icon_dark_focused.9.png
+SHA1-Digest: dFi5XvE35Km6GqaMb7f4Bpt0QM4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_icon_light_normal.9.png
+SHA1-Digest: UbwlHYZZWayk6nISlK6Plt0ff90=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/maps_attrs.xml
+SHA1-Digest: cRwLdEZ57RlSpB5EMH5PSDV0zZo=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_text_light_focused.9
+ .png
+SHA1-Digest: bcEBIbjyJupOxsg94AVIsTCCniA=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_icon_dark_pressed.9.png
+SHA1-Digest: nOeH9h71PD6a/zcwcCnGW2Z06wo=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_text_dark_focused.9
+ .png
+SHA1-Digest: wmYpNZ7LcNPy1wGwewdBupID2eg=
+
+Name: assets/icons/icon_36.png
+SHA1-Digest: P3GVXciiotBzhdDzkQZg7fQN3nM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable/common_googl
+ e_signin_btn_icon_dark.xml
+SHA1-Digest: V/Qi04T5ZF2IXiMnHHL2K+aZbuc=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/ic_pl
+ usone_medium_off_client.png
+SHA1-Digest: V/jTGxr6E+NFImzKNcRfJte2Un8=
+
+Name: res/drawable-hdpi-v4/places_ic_search.png
+SHA1-Digest: 9I1VMt3XW9tpO4ZQOHzq4O9Js/4=
+
+Name: res/raw/icon.jpg
+SHA1-Digest: nANfJreZj8IRns9AUf6IHMlN50E=
+
+Name: res/drawable-xxhdpi-v4/cast_ic_notification_0.png
+SHA1-Digest: vDaciCVYabglumaSaLMmtc7KLcI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_text_dark_normal.9.png
+SHA1-Digest: 5wjMxZptmCRZ2joeX1n0QoAZo88=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_text_light_presse
+ d.9.png
+SHA1-Digest: iKeRseeuZ8eGfMtiOdsYH60Ndr0=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_icon_light_disabled.
+ 9.png
+SHA1-Digest: 3naMCHOP+RpRdxe44anyWz+40jg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_icon_light_disabled.9.png
+SHA1-Digest: 7DBrrXSENV8rr72cTk7o1hIbueE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/cast_ic
+ _notification_0.png
+SHA1-Digest: DJT5d7EiugBU6md6eek08PJllWc=
+
+Name: res/drawable/common_google_signin_btn_text_dark.xml
+SHA1-Digest: WOhftyfNuajxVvgIobgImkEWdkQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_text_light_disabled.9.png
+SHA1-Digest: 47oayQk9D+lA70Gh3ospL6A+Fv4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_icon_light_normal.9.png
+SHA1-Digest: savlPGuSN/0MouZDBGWbTcuECNk=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_icon_light_focused
+ .9.png
+SHA1-Digest: Noiywwn1pSf8ayhUks4dryxUEdM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_text_dark_disabled.9.png
+SHA1-Digest: M1nhZ7i3txPcIz74LXJb8oyyl8I=
+
+Name: res/drawable-mdpi-v4/ic_plusone_standard_off_client.png
+SHA1-Digest: GsTS92Bzo8Jz4sL5ZnEMP1NxOWU=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_text_dark_normal.9.png
+SHA1-Digest: RzCECr1psOjGpthmQ/AQ5cQuj0k=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_icon_dark_disabled.9.png
+SHA1-Digest: FrQtpNb7GKt3d8tagNfEWv3rM5M=
+
+Name: res/drawable-xhdpi-v4/ic_plusone_small_off_client.png
+SHA1-Digest: YuvS0g8OAihHUGzRzhMkQbYVIFQ=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_icon_dark_pressed
+ .9.png
+SHA1-Digest: rPoNTKtGAWrgl3m/Kj+2adm8lRE=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_text_dark_normal.
+ 9.png
+SHA1-Digest: avqP5Jr+JRygbHxllR1AQbtpb+g=
+
+Name: res/drawable-xxhdpi-v4/ic_plusone_standard_off_client.png
+SHA1-Digest: hGxYtyNOqukCwnfK4rrBM7qS1nc=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_text_light_focused.9.png
+SHA1-Digest: F7orpzCTfbYpbmB9dmOqX5oUWc8=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_icon_dark_disabled.9
+ .png
+SHA1-Digest: nyApScQS8pTVj6pveaNl6tdTXNY=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/common_strings
+ .xml
+SHA1-Digest: uvUf6ArGBnZijRRHsPuUeB9BQrM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_icon_light_normal.9.png
+SHA1-Digest: R3bNmufmDTDuwuBCqlKIhp0Syl0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_text_dark_disabled.9.png
+SHA1-Digest: 429DNvknepDoJb6JeVKq9CfG68g=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/location_color
+ s.xml
+SHA1-Digest: ex/8VNMf1NmEyyZ81xWYr/eOgxM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/appinvite_styl
+ es.xml
+SHA1-Digest: tqhooiUGKS/TflBjSp6ODKTPppE=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_icon_dark_disabled.
+ 9.png
+SHA1-Digest: 5ULio28PxdZWy3qe1zggId/KHoU=
+
+Name: res/drawable-hdpi-v4/common_ic_googleplayservices.png
+SHA1-Digest: lA5x0AVs/scv9cFuTFOJpyLVdR8=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_text_light_pressed
+ .9.png
+SHA1-Digest: StQSehtOA5sc/D7y/PEZK/Wt+Q8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/ic_plus
+ one_small_off_client.png
+SHA1-Digest: 3zXJ+5vlwfu0se4r6xt0nDWVJyc=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_text_dark_normal.9.png
+SHA1-Digest: 94n3TtDhCyC853lPauHRXOIG3wY=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_icon_dark_normal
+ .9.png
+SHA1-Digest: /qyna22b0UfuR1r/ko6aN1OcROY=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_text_dark_focused.
+ 9.png
+SHA1-Digest: 628GS5HVvwduvmssmZehy2yxrVY=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_icon_light_normal
+ .9.png
+SHA1-Digest: HihHAcXSJV42NtJ0bX0aNnjGTg0=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_icon_dark_focused.9.
+ png
+SHA1-Digest: gouuiXIHTtS+PfIvYfOcWh+8urU=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable/common_googl
+ e_signin_btn_icon_light.xml
+SHA1-Digest: 7MhVkKDqlL5Oy/1wUQfJoB3mimk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/power
+ ed_by_google_dark.png
+SHA1-Digest: 2up09D1HhaZ5Gl2YE+NLXn7lHdI=
+
+Name: assets/icons/icon_50.png
+SHA1-Digest: nUaSFe15j9zyBPDLXANO+qknTw8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_icon_light_pressed.9.png
+SHA1-Digest: FCvrDEHinFERrUYyByKc6KTMdjw=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_icon_light_normal.9
+ .png
+SHA1-Digest: 8ms2/Gwd1Au7bTnSJKr/88YbDFs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/cast_ic
+ _notification_on.png
+SHA1-Digest: 1takrLidMCJfVHQe4IcuXaqYL9M=
+
+Name: assets/icons/icon_100.png
+SHA1-Digest: ccmDuH4dFmUhz1H6Yc67IsyJxxI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/location_strin
+ gs.xml
+SHA1-Digest: hbaSAmA/6Z+//z2TUpYtCOrwJIQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/layout/place_autocomp
+ lete_fragment.xml
+SHA1-Digest: JWT3KolqOW1AeRL1njQWEw9Qp6s=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_icon_light_focused.9.png
+SHA1-Digest: Z+vUfSjpkNYwm4bc6c+ww6cEu8U=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_icon_dark_disabled.9
+ .png
+SHA1-Digest: 8V1R7TgGYVuEAY/mXhp/b1ASyQw=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_icon_dark_focused.9.png
+SHA1-Digest: Zh6LsvMmD7Z+77dXVnMXsJcAdxY=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_text_light_normal.
+ 9.png
+SHA1-Digest: vKOIeJu8N7w/3us3rCupC1YrXlY=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxxhdpi/powe
+ red_by_google_dark.png
+SHA1-Digest: 6xW2UmYaeVu/zxd3kUMQ6aLAxXw=
+
+Name: res/drawable-mdpi-v4/ic_plusone_medium_off_client.png
+SHA1-Digest: NjY9PbXV5NKkWR6Gw1AcVPip0is=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/location_dimen
+ s.xml
+SHA1-Digest: +ko6xt8+1WDz8Iw68Uda1G+B+Ow=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/layout/place_autocomp
+ lete_item_prediction.xml
+SHA1-Digest: +NdoVcxCwD6HSxxw9QKvqe65sJ8=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_text_light_normal.
+ 9.png
+SHA1-Digest: 62jHkBhV7jXriKj/W/yJiLfJyV8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eGames/library.swf
+SHA1-Digest: P/VrwugxfcemmM3FZiae0STCjYk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_icon_light_normal.9.png
+SHA1-Digest: 97XXEl9s+vYCUKSwpzjAQ8oIL+8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_icon_dark_pressed.9.png
+SHA1-Digest: WSi3NDpv7CjbksiR1k5991ubsAQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_icon_dark_normal.9.png
+SHA1-Digest: lRhiK82Z+q8UGZUgwIgOrf5vjtE=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_icon_light_presse
+ d.9.png
+SHA1-Digest: xZRteKqA5SUTkatnOvxZNLFrzEc=
+
+Name: res/drawable-tvdpi-v4/ic_plusone_standard_off_client.png
+SHA1-Digest: YEFVlKZ9K2ratbVOnhEhJOrSJ6g=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_text_dark_normal.9.png
+SHA1-Digest: 38r3FP3oItp8mgTdfAk3h4uIB18=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Andro
+ idIAB/docs/com.milkmangames.nativeextensions.android.events.xml
+SHA1-Digest: 6T2XF4N+Txshh6pZ9ZzCETPnQV4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_icon_light_focused.9.png
+SHA1-Digest: hDwPFbiJYe7ugFIYTj4WoWZZcn4=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_text_dark_presse
+ d.9.png
+SHA1-Digest: eKq/DqDx4HHKIqyqalzgBgMY2ww=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_text_light_normal.9.png
+SHA1-Digest: 6cmhvshVaIR6Jrz6LUqTvWl3bS8=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_icon_light_normal.
+ 9.png
+SHA1-Digest: 6Pq7qZSGdt9stwD1tInhj7/fbaw=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_text_dark_disabled.
+ 9.png
+SHA1-Digest: Na25VCdVW0mBCJFiK9l0T8K9Kok=
+
+Name: res/drawable-xhdpi-v4/common_full_open_on_phone.png
+SHA1-Digest: fm65CjIYrxzo5trca/tBMhA4rAA=
+
+Name: res/drawable/common_plus_signin_btn_icon_light.xml
+SHA1-Digest: /tN9RocOv4dH8vlSM0o19coasKQ=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_text_light_focused
+ .9.png
+SHA1-Digest: McAG+fXzx98US1ehEBVWZHn2S58=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_icon_dark_disabled.9.png
+SHA1-Digest: RQPBfGnGNN7m2ymbJdHbs/Moj4s=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_icon_dark_presse
+ d.9.png
+SHA1-Digest: KGZqA8v1blu83UKCPQIpVppD77g=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eGames/catalog.xml
+SHA1-Digest: hFbl402cJKRXJLNYMGClHELoEUY=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_text_dark_normal.
+ 9.png
+SHA1-Digest: 3nHHOx4Vw4u+yiVOznvG9WTYtN4=
+
+Name: res/drawable-mdpi-v4/powered_by_google_light.png
+SHA1-Digest: bDgY/IKFtIkt6nOvADw/VV1U0M0=
+
+Name: res/mipmap-mdpi-v4/icon.png
+SHA1-Digest: 9judHAlRtWAK+ch/Px1H4F0hWeM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_text_light_pressed.9.png
+SHA1-Digest: 04tc/CDLNcZ6F60S+SVEtFPA71g=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_text_dark_disabled.9.png
+SHA1-Digest: j1dJ8rIwtIfpkVT9Dbonvd5PALo=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_icon_dark_disabled
+ .9.png
+SHA1-Digest: XDsh/LanVTEuOq61G/pr8afDNcQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/ic_plus
+ one_tall_off_client.png
+SHA1-Digest: bWKkeM2p5YmvRWle+m3wpt+4rV0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_icon_light_focused.9.png
+SHA1-Digest: ylrKS+SLxLbEIRm0THxJFh8hVZU=
+
+Name: res/drawable-hdpi-v4/common_full_open_on_phone.png
+SHA1-Digest: fm65CjIYrxzo5trca/tBMhA4rAA=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_text_dark_disabled.
+ 9.png
+SHA1-Digest: pH7l/Ar84MmQB+PJJ0dCud81jHY=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_icon_dark_pressed.9.
+ png
+SHA1-Digest: i0LeSbdyYp1ZulCXHCRYoaLdlos=
+
+Name: res/drawable-hdpi-v4/powered_by_google_light.png
+SHA1-Digest: 8uDmvI7iV3RkzeRN2IkBUwDRcrE=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_text_dark_pressed.9.
+ png
+SHA1-Digest: xtR3NHWSNkEMMafGNqcNPAcHmyQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_text_dark_normal.9.png
+SHA1-Digest: olvSpOPqjONhEa/5v2cRcrzwMFs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/library.swf
+SHA1-Digest: rbWJDplx3R1npzQgSbOKGJ52nDs=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_icon_dark_pressed.9
+ .png
+SHA1-Digest: hjwIOG0wAgs/EyaKLEk3IEfQjNw=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_text_light_focus
+ ed.9.png
+SHA1-Digest: MsjQKJJjntrrfNU5RsAgfUMVa5E=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_icon_light_pressed.9.png
+SHA1-Digest: Lt8FnzAuK1qHUuE/FMkuYJYncto=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_text_dark_focused.9
+ .png
+SHA1-Digest: 6Zbj/q38zK2z57i4NSx7oRdxSTg=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_icon_light_focus
+ ed.9.png
+SHA1-Digest: fSKfwmTDps0Gx/v1URClHqLtpeU=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_icon_dark_disabled.9.png
+SHA1-Digest: dBzQWMo+LvcXnXtldmZyXG0IAIQ=
+
+Name: res/color/wallet_secondary_text_holo_dark.xml
+SHA1-Digest: g5YnqbGX+b2lOClhGjlVXnqbP8U=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_text_dark_pressed.9.
+ png
+SHA1-Digest: DuaqFAiz1kirAaves6m3QbjZxnU=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_text_dark_focused
+ .9.png
+SHA1-Digest: CwLpF6gHJrQo6gTPRqT06kVXvzE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_text_light_focused.9.png
+SHA1-Digest: kKhMqt7r3coMivecPsfbJGZ0l88=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_text_light_normal.9.png
+SHA1-Digest: 2fFlOGYsZv2dqVEHco7UTMwtJoU=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_icon_dark_pressed.9
+ .png
+SHA1-Digest: kdj/oCkmhiJpcMKJir06MRZjXKo=
+
+Name: res/xml/provider_paths.xml
+SHA1-Digest: Tv5w5/LchGvun/DE3cEpEMnhS2k=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_icon_light_focused.9.png
+SHA1-Digest: jEKThRBVhlsTY61ZEeuD31x8yxY=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_text_light_pressed.9.png
+SHA1-Digest: h0+evhjfFUiaoEIDcRMqX1ohrT8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/ic_plu
+ sone_medium_off_client.png
+SHA1-Digest: I45FbUMzHKywynxMbTrr+kyL1+U=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_icon_light_press
+ ed.9.png
+SHA1-Digest: fcRHSznS0klBue7f/7VPl7CCnTM=
+
+Name: res/drawable/common_plus_signin_btn_text_dark.xml
+SHA1-Digest: ruJ/7zl28iKEDADig2IEGeWuv1s=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.RateB
+ ox/META-INF/ANE/Android-ARM/library.swf
+SHA1-Digest: LmGbGUYWPiAOxz00i/e9jc+2a00=
+
+Name: res/drawable-hdpi-v4/ic_plusone_standard_off_client.png
+SHA1-Digest: VhRogc4R8Yr/iiRD/yykj9BKqk4=
+
+Name: assets/icons/icon_144.png
+SHA1-Digest: q731xwuRT6RDHp+4UXbpmKkb9ic=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_text_light_pressed.9.png
+SHA1-Digest: +4UVR/nvzwNGKg4FSsOZYjSyYjw=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/layout/place_autocomp
+ lete_progress.xml
+SHA1-Digest: n+yQtoU/LV/e8KweSDdjTED4ols=
+
+Name: res/drawable/common_plus_signin_btn_text_light.xml
+SHA1-Digest: sXO1cud8SNriWKcMRo/wXeEmxZs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values-v21/appinvite_
+ styles.xml
+SHA1-Digest: JRudqKm6mwI7JAV0aR9RsLeMDlg=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_icon_dark_focused.
+ 9.png
+SHA1-Digest: T9DtQx4gw7FhUbS8BqoxFj/Zj+M=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_text_dark_pressed.9.png
+SHA1-Digest: 0g9wtYUiaIGDThSvJo0mMscXeB8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_icon_dark_normal.9.png
+SHA1-Digest: IG0IO1OcAmceSaJyTH7PbfogdtM=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_text_dark_normal.9.
+ png
+SHA1-Digest: 57JFccC+FllUUf6hz2a6VQ67KKU=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/base_attrs.xml
+SHA1-Digest: JxdvJ66N8DUEiwQlFKQfpiN1r18=
+
+Name: res/drawable-xxhdpi-v4/cast_ic_notification_on.png
+SHA1-Digest: 9Inb5P4iJBVlCL0O1oPDzdDOI2Q=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/docs/packages.dita
+SHA1-Digest: +FYc25gnB9A4H4FdeKEvc8tPkiE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/layout-v21/place_auto
+ complete_fragment.xml
+SHA1-Digest: OAuqx9aa1KrZnS2Zyzqr206M7lk=
+
+Name: assets/Executorandroid.swf
+SHA1-Digest: wl5c8BVXv11sA/27OmAmMcG2ljQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_text_light_normal.9.png
+SHA1-Digest: vmExWgBcocFGUrdwLoJBPFX8q4M=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/cast_ic
+ _notification_2.png
+SHA1-Digest: zPk/oMFxRrhsecuU/mpyMNkzqc0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_icon_light_focused.9.png
+SHA1-Digest: K1EwqXQdJaBxkQRP/3xfmLDk12Q=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/version.xml
+SHA1-Digest: 48ZXQDToxM5iPwAG7SJa5evw/sQ=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_icon_dark_normal.9.p
+ ng
+SHA1-Digest: uJLxwYql9Vov6GZ6GNnwf/ktTzU=
+
+Name: res/drawable-mdpi-v4/cast_ic_notification_1.png
+SHA1-Digest: uKjy3icAwgNrSX+rC27uyDn9DRI=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_icon_dark_focuse
+ d.9.png
+SHA1-Digest: v7E+sVjDZj4YAbkrcIsc9DfkvVk=
+
+Name: res/drawable/mp_warning_32x32_n.png
+SHA1-Digest: eCFwTk+zmvIeM+w4WQEnsknkfNI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_text_dark_pressed.9.png
+SHA1-Digest: Nv/hC9VZNaMKix9rBVnKMDyvRrM=
+
+Name: res/drawable-xhdpi-v4/ic_plusone_medium_off_client.png
+SHA1-Digest: q6jQidgK9UdUYU5UYJX6hPbbXOM=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_icon_dark_pressed.9.
+ png
+SHA1-Digest: lZmFfj1bZJ1EjqTkz+72Qp41lbY=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eGames/docs/packages.dita
+SHA1-Digest: N+XK+GZbaDfQkX2PTisem08NDQ0=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_icon_light_normal.9.
+ png
+SHA1-Digest: KbDsyz4UoY+5XwKMkvp4WzJXLvs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.RateB
+ ox/library.swf
+SHA1-Digest: LmGbGUYWPiAOxz00i/e9jc+2a00=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_icon_light_focused
+ .9.png
+SHA1-Digest: jnZIdcnxgCJJF3Tx6HwINRnvzE4=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_text_dark_focuse
+ d.9.png
+SHA1-Digest: F3hXDXY0VbI9vUOZxAuZk9MAVPs=
+
+Name: assets/icons/icon_58.png
+SHA1-Digest: qQsnJEqYv1Jxt0uI5bl7Yf9CwKA=
+
+Name: res/drawable-mdpi-v4/cast_ic_notification_2.png
+SHA1-Digest: taRSYLBzGbfn0woTXTpsfJrRM9Y=
+
+Name: res/layout-v21/place_autocomplete_fragment.xml
+SHA1-Digest: oHb3WrNcgl586Fr7oLmi7D90a/0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_text_light_disabled.9.png
+SHA1-Digest: ZKgTqTpDj4MsGFRuLzkLfklEDf8=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_text_light_disabl
+ ed.9.png
+SHA1-Digest: FcDGU/nNS6XDsXmwlksqjH9Av/A=
+
+Name: res/drawable-mdpi-v4/common_full_open_on_phone.png
+SHA1-Digest: DlSdUluqAd3gPUdga8dDDY6Rzpw=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_icon_light_presse
+ d.9.png
+SHA1-Digest: t1GO7BQ2t2TM/8HpppXRZkTS6Nk=
+
+Name: res/drawable-xxxhdpi-v4/powered_by_google_light.png
+SHA1-Digest: R0v4ifY08EfU/HY8lx0KmrqGAUE=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_icon_dark_focused
+ .9.png
+SHA1-Digest: SOhR5GCOUqe70TYRd9VxgT/ZUIg=
+
+Name: res/drawable-mdpi-v4/powered_by_google_dark.png
+SHA1-Digest: 3JkxKKVvicAvOJFG9/qEb+kVtT8=
+
+Name: res/drawable-hdpi-v4/ic_plusone_medium_off_client.png
+SHA1-Digest: Qt6sVzAEEKilEQe9vyt8o/vXVH8=
+
+Name: res/drawable-hdpi-v4/places_ic_clear.png
+SHA1-Digest: kpJS+q0FoJZ6lE2QGLeA06aXUEM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_icon_dark_normal.9.png
+SHA1-Digest: wYMvrVZssApYkGbw1OkXGg2hDbI=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_text_dark_normal.9.p
+ ng
+SHA1-Digest: efcXn+MWJD2u0Q3uHaRU9RMPN6I=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable/common_plus_
+ signin_btn_icon_light.xml
+SHA1-Digest: pmC14OCWSG7xvm3xiz/YTI0rHF4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/ic_plu
+ sone_small_off_client.png
+SHA1-Digest: nn4AdYmai9nCToSrjYZvKd4M0Mw=
+
+Name: res/drawable-tvdpi-v4/ic_plusone_tall_off_client.png
+SHA1-Digest: 9JX8Vhjlc878Um33DOdhDt+1SiU=
+
+Name: res/drawable-hdpi-v4/cast_ic_notification_on.png
+SHA1-Digest: wV7DZH8MieTkLhcwt33N+CplH48=
+
+Name: res/drawable-tvdpi-v4/ic_plusone_medium_off_client.png
+SHA1-Digest: CrzNd5x90p8KNOfKUZlSrqMgRgk=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_text_light_pressed
+ .9.png
+SHA1-Digest: l4hOf2PQjAma4dDfgcEDCthD1Ng=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/admob_ads_attr
+ s.xml
+SHA1-Digest: ahiZqMsoEcnaPCo8MH1V161oZZo=
+
+Name: res/drawable-xhdpi-v4/places_ic_search.png
+SHA1-Digest: QGJpBp1N/X4JN8ky6ExbScx1/lQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/cast_
+ ic_notification_2.png
+SHA1-Digest: O1PMZtiSeNPjhPDQ4LKKw/jgCrs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_text_light_disabled.9.png
+SHA1-Digest: ZYERJldeP7mc+w4V10sWgmFBqcE=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_icon_light_pressed
+ .9.png
+SHA1-Digest: tcKpnutDtq0cLY89MOMNYq63koY=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_text_dark_normal.9.
+ png
+SHA1-Digest: KmRgCE2pkarLqkOjyq52yd0eAQg=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_icon_dark_normal.
+ 9.png
+SHA1-Digest: XbL4/EexL9SEOLYsDUq4L+HrkKw=
+
+Name: assets/icons/icon_96.png
+SHA1-Digest: ZMZCSo4+oHv+5KLlxOeigmU1pH4=
+
+Name: res/drawable-mdpi-v4/common_plus_signin_btn_text_dark_normal.9.p
+ ng
+SHA1-Digest: b/MBtkVraSlGuf6/a1BEQPcASVc=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/cast_
+ ic_notification_0.png
+SHA1-Digest: 7LcgsNZlcjfOLhZy/unxIYpbP1c=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_text_light_pressed.
+ 9.png
+SHA1-Digest: VxbqcCy4zOZOm9wmjU1xl2m8VSs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_icon_dark_focused.9.png
+SHA1-Digest: opZNjThg+J0dX3gbhFYC5DYy7jc=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_text_light_normal
+ .9.png
+SHA1-Digest: M9Wh+ra0liqJvKmo4aS1r5iTurE=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_icon_light_disab
+ led.9.png
+SHA1-Digest: 58Og/fmpU60HQnWtVOw7395bTkw=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_icon_dark_normal.9.
+ png
+SHA1-Digest: l5UsEBUhulJfrH0u/jDnuRagz8Y=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/extension.xml
+SHA1-Digest: nhd2OJ/BhESfuV+mrWOPJdwSz5I=
+
+Name: res/mipmap-xxxhdpi-v4/icon.png
+SHA1-Digest: YDf6pJ52AbUlsvunI9NAEA9o5rk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_text_light_pressed.9.png
+SHA1-Digest: 63oK+lza/AbdmcyV8iRftaFtMzQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_text_light_disabled.9.png
+SHA1-Digest: aMaNIL6DrFHWAWZdeuuChlxY2nI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_text_light_focused.9.png
+SHA1-Digest: dSwkKIpLovyvBGNeWgWnZ7KcOb8=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_icon_light_focused.9
+ .png
+SHA1-Digest: 4nKDKRBgH+e1A8REAXCDk2dwGN4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_icon_light_focused.9.png
+SHA1-Digest: 3jCZjAkhImkrdtyohPZiHBDXyZ4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/places_
+ ic_search.png
+SHA1-Digest: URQpCqa9RHA0PpU4yHtUdLdsFac=
+
+Name: lib/armeabi-v7a/libysshared.so
+SHA1-Digest: 9PuU4TCBHVyTZ9HMDlzHyLI0OLg=
+
+Name: res/raw/startga.html
+SHA1-Digest: 0Gq1U1c1hFbPzb+UHZ8RaIpUnts=
+
+Name: res/drawable-xhdpi-v4/ic_plusone_tall_off_client.png
+SHA1-Digest: Tg8rG9qS6C3GGXqnPIbwhnHcScE=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_text_dark_disable
+ d.9.png
+SHA1-Digest: lWGz9pmUk6lcLBiS+tgQY4zTp6M=
+
+Name: resources.arsc
+SHA1-Digest: eXlsmLfm2+l1j+IdEmvQOBj4jXU=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/color/common_plus_sig
+ nin_btn_text_dark.xml
+SHA1-Digest: uDJ1DSw49WbcT8DWs+EG9YY634c=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_icon_light_pressed.9
+ .png
+SHA1-Digest: MSekFwfAH+Ru7Vag7PTkEKJxXag=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_icon_light_disabled
+ .9.png
+SHA1-Digest: 4d4nhetJRBlL/dbIf16J2bmAKXQ=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_icon_light_pressed
+ .9.png
+SHA1-Digest: fPmD5X73y/qXCvJ2Cqvt4E3OU6w=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_text_light_disabled.9.png
+SHA1-Digest: 43WFxbk0O1ivWDM9DN0RNjGM27k=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_text_light_focused.
+ 9.png
+SHA1-Digest: bdc6AfF9Y6gjaLQ44Qo9/ckSFTg=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_text_light_normal.9
+ .png
+SHA1-Digest: yuZeAfGsUi4cP2+smTcmgw37FsQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_icon_dark_pressed.9.png
+SHA1-Digest: VrqwnshnW+4+pNHsXP4JjBw+qe4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_icon_dark_normal.9.png
+SHA1-Digest: /9FEn9VLsOBVY2ofv0k/RQ7Ii+o=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Andro
+ idIAB/catalog.xml
+SHA1-Digest: 5h7OzzWGc2krFbtCZYobXMcHdkk=
+
+Name: res/drawable-tvdpi-v4/ic_plusone_small_off_client.png
+SHA1-Digest: bANUipRjmNIjOK7kpTC0SWcFOEo=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_icon_dark_focused.
+ 9.png
+SHA1-Digest: qA/4ONLw1TOTY4TCDzak63ZZC8I=
+
+Name: res/drawable-xxhdpi-v4/powered_by_google_dark.png
+SHA1-Digest: /W4OrfwNPOg1Z7GUGETUjg0F3Ec=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_icon_light_pressed.9.png
+SHA1-Digest: wQlf1IpaInxCNqZnnT1ftA1TXk8=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_icon_dark_focused.9
+ .png
+SHA1-Digest: n/OhqNOwPpNBz+kml3paiDzbQN4=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_icon_light_disable
+ d.9.png
+SHA1-Digest: /9TedBWY3hVupugid7vn6Iby41w=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/ic_plu
+ sone_tall_off_client.png
+SHA1-Digest: 6istCsd739n5ruq5MFQ99XPEPiM=
+
+Name: res/drawable-mdpi-v4/cast_ic_notification_0.png
+SHA1-Digest: 0Cng5QrTduZJVhpbcaHOqr+J4ec=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/powere
+ d_by_google_dark.png
+SHA1-Digest: f/5mVqRLHV5GmzQrM/W9s1v1Vag=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_icon_dark_disabled.9.png
+SHA1-Digest: Nyolmst9FTs68s0tR2GIFmQaJa0=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_text_light_presse
+ d.9.png
+SHA1-Digest: Fj65pApS3DHAIYkMNsn4lY2X67A=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Andro
+ idIAB/META-INF/ANE/extension.xml
+SHA1-Digest: 5mA7D42g5p74BWHLrjwIfUplQuM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_icon_light_normal.9.png
+SHA1-Digest: hXRPjH5pCFI4n7yPV2TraxSSrz0=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_text_dark_pressed
+ .9.png
+SHA1-Digest: /rLvGJWRMzs/wIv5GeH9XfiN9xI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_icon_dark_normal.9.png
+SHA1-Digest: BQiI4UzRX2OLYop4sYwirHG6o4w=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_text_dark_focused.9.png
+SHA1-Digest: kKRTvONxRBxtODiAmx92XMEFaMs=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ plus_signin_btn_icon_light_normal.9.png
+SHA1-Digest: aPEODOWFKpZwybXtFF/NDFtfwWE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.RateB
+ ox/catalog.xml
+SHA1-Digest: YaCExlYZruEXyp7n1Op8zdbKxXU=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_text_light_disabled.
+ 9.png
+SHA1-Digest: /mcQ+wxoSg/zcV54gyn3BpoXrzo=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_icon_light_focused.9.png
+SHA1-Digest: GGlV+Bb6x3jQJOAO8uBO4riBO9g=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_text_dark_normal.9.png
+SHA1-Digest: BX4I/Zt3tOZd74ZWG8nbjOdY07Y=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_icon_dark_normal.9
+ .png
+SHA1-Digest: Yaaajh0AXbmjLJOiDxeNBheKc8U=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/cast_i
+ c_notification_0.png
+SHA1-Digest: jrJav3oD6CEkaILTbX4AyIQBK/o=
+
+Name: res/drawable-xhdpi-v4/common_plus_signin_btn_text_light_disabled
+ .9.png
+SHA1-Digest: 8wNKLbzUS7lbl9b2IuvrE4Jx9g0=
+
+Name: res/layout/ssl_certificate_warning.xml
+SHA1-Digest: a72aoud0PSVh4VD1idwJiLXM10Q=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_icon_dark_disabled.9.png
+SHA1-Digest: LyF6BsQjB7A2ww46YHeObbuM2Ls=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/raw/gtm_analytics
+SHA1-Digest: z4lph6xlv9ztpVWW3QM9h7QjqS0=
+
+Name: res/mipmap-xhdpi-v4/icon.png
+SHA1-Digest: GzssiE0W/bJzmXMlL6WvKf9D6sQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.RateB
+ ox/docs/com.milkmangames.nativeextensions.xml
+SHA1-Digest: 2LMYBO1akqmiX+7q7awroQIQPjM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _google_signin_btn_icon_dark_focused.9.png
+SHA1-Digest: yIqHD8WcnolrIxhLNA6T+pmyubw=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ full_open_on_phone.png
+SHA1-Digest: HKe/M+pGznXZGaWJgcbQhtJF9go=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_text_dark_normal.9.png
+SHA1-Digest: +DPUCDSuQt4t6e6Kf77+3ZnrTt8=
+
+Name: res/raw/debuginfo
+SHA1-Digest: 2jmj7l5rSw0yVb/vlWAYkK/YBwk=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_text_dark_focused.
+ 9.png
+SHA1-Digest: XwOTmsZb60c94bqfKQQU9nykmZY=
+
+Name: res/color/common_plus_signin_btn_text_dark.xml
+SHA1-Digest: CXChbb1weo3tN5F4zRDkwwF0Zls=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_text_dark_normal.9
+ .png
+SHA1-Digest: BtBZbFT3VPvi+qaEJu0REVsW9GQ=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable/cast_ic_noti
+ fication_connecting.xml
+SHA1-Digest: kkWRuVjUIuJy8aFZpjKRF82UaRU=
+
+Name: res/drawable-xxhdpi-v4/common_plus_signin_btn_text_dark_disabled
+ .9.png
+SHA1-Digest: TtmWXD986AoFdKhBNk0FmSmNm/M=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_icon_light_focuse
+ d.9.png
+SHA1-Digest: mv8tFWFlPbEvYNQAUNQUjt/TtC8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ full_open_on_phone.png
+SHA1-Digest: C+6iNXFArs9I2MuS6gXB+W5zwiM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_icon_dark_pressed.9.png
+SHA1-Digest: BOAHlsj8f6mRkncDOO6bbjo3Mtg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/ic_plus
+ one_small_off_client.png
+SHA1-Digest: u0C9B0prE7LOVJSE/MXr8daVpp8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/ic_plu
+ sone_standard_off_client.png
+SHA1-Digest: 4dxGEYL5vz7JubbA89rqKMhybiI=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/ic_pl
+ usone_small_off_client.png
+SHA1-Digest: hwE+hXUu+OSqi35pm5xSW//a38I=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_icon_dark_disable
+ d.9.png
+SHA1-Digest: 8RhCMjluPXRIovky5gX1EUZxhuk=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Andro
+ idIAB/docs/com.milkmangames.nativeextensions.android.xml
+SHA1-Digest: F5M/vzv2EINvhoiMb7pOUQ18Q0k=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_text_light_normal.9.png
+SHA1-Digest: XT30Pg2bQmSSUigNvFtZ/cpJKz8=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_text_dark_normal.9.png
+SHA1-Digest: 1fLGeXGePwPOIkgHnigwzW9lKmw=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ google_signin_btn_icon_light_focused.9.png
+SHA1-Digest: h9uszzXp7yfgoV6EBR2L0Z6pvk8=
+
+Name: res/drawable-xhdpi-v4/ic_plusone_standard_off_client.png
+SHA1-Digest: hCVNMkzKzAMD4/EBoF/XaeXZCtU=
+
+Name: res/layout/main.xml
+SHA1-Digest: fTl7XMQ0LjrJ2GmW6IHN/57Vca8=
+
+Name: res/color/common_plus_signin_btn_text_light.xml
+SHA1-Digest: sywQwUL1T6SjlAkucbSsRQtJaeU=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_text_light_normal.9.png
+SHA1-Digest: DBoRcz6a3b/PZORMUjcvMg2XVh0=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_text_light_focuse
+ d.9.png
+SHA1-Digest: 8Ke+1JXQA0It3wEkoFRsVgE+KUI=
+
+Name: res/drawable-mdpi-v4/cast_ic_notification_on.png
+SHA1-Digest: lQ+My8WrDYX8OkUePiXTQP4uouM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/ic_pl
+ usone_tall_off_client.png
+SHA1-Digest: VM4uh6R/1KcPlTvmVWJ7YwTLYcU=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_icon_light_normal.
+ 9.png
+SHA1-Digest: yvIm6PBIMaQeXjG9OhXxxQ9BlU0=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable/common_googl
+ e_signin_btn_text_light.xml
+SHA1-Digest: EJtlf5eQcJsrXdbGdyB4HD5BK7M=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-tvdpi/common
+ _plus_signin_btn_icon_dark_pressed.9.png
+SHA1-Digest: c/FtOWbIef9KJRIU5xEA/BG8kss=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eGames/docs/com.milkmangames.nativeextensions.events.xml
+SHA1-Digest: d6cuCV+S004KcYoUoUJD2eJYzFM=
+
+Name: res/drawable-xhdpi-v4/common_google_signin_btn_icon_dark_normal.
+ 9.png
+SHA1-Digest: Hb6MgqhWpoOmdUTygaGRcKTLi3c=
+
+Name: res/drawable-mdpi-v4/common_google_signin_btn_icon_light_focused
+ .9.png
+SHA1-Digest: cv9bJFQpCgaU++Q3+0Wh+QsBEMc=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _plus_signin_btn_text_light_disabled.9.png
+SHA1-Digest: NDaJsw4ydMZccGRKykFmLouRUN4=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_text_light_pressed.9.png
+SHA1-Digest: v6nbQMPEWTHfml6CEq8RgxQBNuA=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xhdpi/common
+ _google_signin_btn_icon_dark_normal.9.png
+SHA1-Digest: NkLKHp7uso/+S0vWZmuOcwygasc=
+
+Name: res/drawable-xhdpi-v4/powered_by_google_dark.png
+SHA1-Digest: H4m9INwiVT3tDIr+pZo6bFYPNds=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/wallet_attrs.x
+ ml
+SHA1-Digest: ohJd7JPVo6ndMRwjRhqDqYnxyws=
+
+Name: res/drawable-hdpi-v4/common_plus_signin_btn_text_dark_disabled.9
+ .png
+SHA1-Digest: IBv9V0zAVm/zCmY4uH0ewXdE7Wg=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/admob_iap_styl
+ e.xml
+SHA1-Digest: h0J+R/Gqqi/z9Etz/nIXsafZvS0=
+
+Name: lib/armeabi-v7a/libc++_shared.so
+SHA1-Digest: sTMG68kOInIMDEqtvUQAsHDnEEE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_full_open_on_phone.png
+SHA1-Digest: C+6iNXFArs9I2MuS6gXB+W5zwiM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/powered
+ _by_google_dark.png
+SHA1-Digest: d+8ETxJdR0vrGp0AOqcI/dYgowE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-mdpi/common_
+ plus_signin_btn_text_light_focused.9.png
+SHA1-Digest: PP9kjo7e/EzPa3V8L5iPnQFBYTw=
+
+Name: res/drawable-mdpi-v4/places_ic_clear.png
+SHA1-Digest: VB3yY3fyZNOmAjrElcIMWTiR0CE=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_icon_dark_pressed.9.png
+SHA1-Digest: x/JPYBkL1zn2Y56Jjxm8BlyTITw=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_text_light_normal.9
+ .png
+SHA1-Digest: sZqby4MusXZehKQm40YSWVA9Q64=
+
+Name: res/drawable-tvdpi-v4/common_plus_signin_btn_text_light_focused.
+ 9.png
+SHA1-Digest: PD6LFbYDHkwrXUCeFX8KBjf6IpI=
+
+Name: res/drawable-xhdpi-v4/powered_by_google_light.png
+SHA1-Digest: w4uBqOV5VG3drNpzqcACg51uKa4=
+
+Name: res/color/common_google_signin_btn_text_light.xml
+SHA1-Digest: dE+jxgLSELsl9teaRckImOxHB10=
+
+Name: res/drawable-xxhdpi-v4/common_google_signin_btn_icon_light_norma
+ l.9.png
+SHA1-Digest: GFBU1MtrxnqiFzu1VUviSJcYiI0=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_icon_dark_pressed.
+ 9.png
+SHA1-Digest: 2phsQPMXg+pfp1ogpbFp5OMTCSM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/cast_
+ ic_notification_on.png
+SHA1-Digest: J0yByG3/CvZJtWfD0aCaV6KJyvI=
+
+Name: res/drawable-tvdpi-v4/common_google_signin_btn_icon_light_normal
+ .9.png
+SHA1-Digest: 9lQucCLcqs7Ycf0nkxJyqo7Szuc=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-hdpi/common_
+ google_signin_btn_icon_light_normal.9.png
+SHA1-Digest: L8iq/He/MPU8RWM5o7bPqcm9V+Q=
+
+Name: res/drawable-hdpi-v4/cast_ic_notification_2.png
+SHA1-Digest: UqHApvWonUM6gfOLdX0I2vr6xDY=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/values/wallet_colors.
+ xml
+SHA1-Digest: 1mvSscqp3HaBHcMiL5UyI7yj8pI=
+
+Name: res/color/wallet_primary_text_holo_light.xml
+SHA1-Digest: McfmofZue8GdllcHC0LLV3UrkgM=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_plus_signin_btn_text_dark_focused.9.png
+SHA1-Digest: oN424LRWtnnS1EEUvAEq75mfjsY=
+
+Name: assets/META-INF/AIR/extensions/com.milkmangames.extensions.Googl
+ eServices/META-INF/ANE/Android-ARM/google-res-8/drawable-xxhdpi/commo
+ n_google_signin_btn_icon_light_pressed.9.png
+SHA1-Digest: iExTNtedOe/2O9VxAJgUnRumBwQ=
+
+Name: res/drawable-xhdpi-v4/places_ic_clear.png
+SHA1-Digest: +4I2joqKoC9LvV4lRpsWwwfZF9Y=
+
+Name: res/drawable-hdpi-v4/common_google_signin_btn_icon_light_disable
+ d.9.png
+SHA1-Digest: e5sAcvCut6H6EMW0EnTfHFeDLt4=
+

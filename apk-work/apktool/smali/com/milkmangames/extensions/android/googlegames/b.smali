@@ -1,0 +1,48 @@
+.class final Lcom/milkmangames/extensions/android/googlegames/b;
+.super Lcom/milkmangames/extensions/android/googlegames/w;
+
+
+# instance fields
+.field final synthetic a:Lcom/milkmangames/extensions/android/googlegames/a;
+
+
+# direct methods
+.method constructor <init>(Lcom/milkmangames/extensions/android/googlegames/a;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/milkmangames/extensions/android/googlegames/b;->a:Lcom/milkmangames/extensions/android/googlegames/a;
+
+    invoke-direct {p0, p1}, Lcom/milkmangames/extensions/android/googlegames/w;-><init>(Lcom/milkmangames/extensions/android/googlegames/a;)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method protected final a([Lcom/adobe/fre/FREObject;)Lcom/adobe/fre/FREObject;
+    .locals 3
+
+    const/4 v0, 0x0
+
+    aget-object v0, p1, v0
+
+    invoke-virtual {v0}, Lcom/adobe/fre/FREObject;->getAsInt()I
+
+    move-result v0
+
+    const/4 v1, 0x1
+
+    aget-object v1, p1, v1
+
+    invoke-virtual {v1}, Lcom/adobe/fre/FREObject;->getAsBool()Z
+
+    move-result v1
+
+    iget-object v2, p0, Lcom/milkmangames/extensions/android/googlegames/b;->a:Lcom/milkmangames/extensions/android/googlegames/a;
+
+    invoke-virtual {v2, v0, v1}, Lcom/milkmangames/extensions/android/googlegames/a;->a(IZ)V
+
+    const/4 v0, 0x0
+
+    return-object v0
+.end method

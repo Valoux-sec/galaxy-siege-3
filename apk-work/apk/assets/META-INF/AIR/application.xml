@@ -1,0 +1,131 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<application xmlns="http://ns.adobe.com/air/application/31.0">
+  <id>com.myplayyard.gs3</id>
+  <supportedProfiles>mobileDevice</supportedProfiles>
+  <filename>Executorandroid</filename>
+  <name>Galaxy siege 3</name>
+  <versionNumber>1.1.0</versionNumber>
+  <versionLabel>v1.1.0</versionLabel>
+   <android>
+    <manifestAdditions><![CDATA[
+	<manifest android:installLocation="auto">
+	<uses-sdk android:minSdkVersion="9" android:targetSdkVersion="26" />
+	
+	<!--
+	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+	<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+	
+	-->
+
+	
+	<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+	
+	
+	<uses-permission android:name="com.android.vending.BILLING" />
+	<uses-feature android:required="true" android:name="android.hardware.touchscreen.multitouch" />
+	<application>
+		
+		
+		<!-- ======================= Google games ================================================-->
+		<meta-data android:name="com.google.android.gms.games.APP_ID" android:value="\ 130856664331" />
+		<meta-data android:name="com.google.android.gms.version" android:value="4452000" />
+		
+		
+		
+		<!-- ======================= Analytics ================================================
+		<service android:name="com.google.analytics.tracking.android.CampaignTrackingService" />
+		<receiver android:name="com.google.analytics.tracking.android.CampaignTrackingReceiver" android:exported="true">
+			<intent-filter>
+				<action android:name="com.android.vending.INSTALL_REFERRER" />
+			</intent-filter>
+		</receiver>-->
+		
+		<!-- ========================== AdMob =======================================================
+		<activity android:name="com.google.android.gms.ads.AdActivity"
+		android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
+		android:theme="@android:style/Theme.Translucent.NoTitleBar"/>-->
+		
+		
+	</application>
+</manifest>]]></manifestAdditions>
+  </android>
+  <iPhone>
+    <InfoAdditions><![CDATA[<key>UIStatusBarStyle</key>
+<string>UIStatusBarStyleBlackOpaque</string>
+<key>UIRequiresPersistentWiFi</key>
+<string>NO</string>
+<key>UIPrerenderedIcon</key>
+<true />
+<key>UIDeviceFamily</key>
+<array>
+	<!-- iPhone support -->
+	<string>1</string>
+	<!-- iPad support -->
+	<string>2</string>
+</array>]]></InfoAdditions>
+    <requestedDisplayResolution>high</requestedDisplayResolution>
+  </iPhone>
+  <initialWindow>
+    <title>Executor_android</title>
+    <content>Executorandroid.swf</content>
+    <visible>true</visible>
+    <fullScreen>true</fullScreen>
+    <renderMode>direct</renderMode>
+    <systemChrome>standard</systemChrome>
+    <resizable>false</resizable>
+    <minimizable>false</minimizable>
+    <maximizable>false</maximizable>
+    <aspectRatio>landscape</aspectRatio>
+    <autoOrients>true</autoOrients>
+  </initialWindow>
+  <icon>
+    <image48x48>icons/icon_48.png</image48x48>
+    <image57x57>icons/icon_57.png</image57x57>
+    <image72x72>icons/icon_72.png</image72x72>
+    <image114x114>icons/icon_114.png</image114x114>
+    <image512x512>icons/icon_512.png</image512x512>
+    <image29x29>icons/icon_29.png</image29x29>
+    <image120x120>icons/icon_120.png</image120x120>
+    <image76x76>icons/icon_76.png</image76x76>
+    <image152x152>icons/icon_152.png</image152x152>
+  </icon>
+  <!--
+		 AIR options:
+		 http://livedocs.adobe.com/flex/3/html/File_formats_1.html#1043413
+		
+		 AIR mobile options:
+		 http://help.adobe.com/en_US/air/build/WSfffb011ac560372f-5d0f4f25128cc9cd0cb-7ffe.html
+
+		 Android manifest documentation:
+		 http://developer.android.com/guide/topics/manifest/manifest-intro.html
+	-->
+  <extensions>
+	<!--
+	
+	
+	<extensionID>com.milkmangames.extensions.AdMob</extensionID>
+	 <extensionID>com.milkmangames.extensions.GAnalytics</extensionID>-->
+	<extensionID>com.milkmangames.extensions.GoogleGames</extensionID>
+   
+	<!--  
+	 
+	<extensionID>co.enhance.airconnector</extensionID>
+	  -->
+	 <extensionID>com.milkmangames.extensions.AndroidIAB</extensionID>
+    <extensionID>com.milkmangames.extensions.GoogleServices</extensionID>
+	
+   
+	
+    <extensionID>com.milkmangames.extensions.RateBox</extensionID>
+
+	<!-- 
+  
+   <extensionID>com.milkmangames.extensions.GoViral</extensionID>
+    <extensionID>com.milkmangames.extensions.StoreKit</extensionID>
+    <extensionID>com.milkmangames.extensions.GameCenter</extensionID>
+   -->
+	
+  </extensions>
+</application>
