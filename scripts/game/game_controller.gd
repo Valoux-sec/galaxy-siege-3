@@ -255,7 +255,7 @@ func damage_ship_module(module_id: String, amount: int) -> Dictionary:
 		if module.type_id in [20, 40]:
 			audio_events.append({"id": 33 + randi() % 2, "volume": 1.0})
 			projectiles.effects.append(GameEffect.create_shield_hit(
-				module.position, float(module.stat("range", 32))))
+				module.position, float(module.weapon_range)))
 		else:
 			audio_events.append({"id": 35 + randi() % 2, "volume": 1.0})
 	if bool(result.get("gameOver", false)):
@@ -265,6 +265,32 @@ func damage_ship_module(module_id: String, amount: int) -> Dictionary:
 
 func damage_ship(amount: int) -> Dictionary:
 	return health.damage_ship_test(ship, state, amount)
+
+
+func cleanup() -> void:
+	## Libère les références croisées à la fermeture de l'écran de jeu.
+	## Les modules et leurs tourelles forment un cycle RefCounted ; sans cette
+	## coupure, chaque session laisserait ses modules vivants jusqu'au processus.
+	if state != null:
+		var callback := Callable(self, "_on_state_phase")
+		if state.phase_changed.is_connected(callback):
+			state.phase_changed.disconnect(callback)
+	if ship != null:
+		for value in ship.modules:
+			var module := value as GameShipModule
+			if module != null:
+				module.release()
+		ship.modules.clear()
+	state = null
+	ship = null
+	weapons = null
+	projectiles = null
+	collisions = null
+	health = null
+	environment = null
+	objective = null
+	enemies = null
+	level = null
 
 
 func add_external_target(target: CombatTarget) -> void:

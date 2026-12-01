@@ -418,13 +418,15 @@ func load_from_file(path: String) -> bool:
 		var file := FileAccess.open(candidate, FileAccess.READ)
 		if file == null:
 			continue
-		var parsed: Variant = JSON.parse_string(file.get_as_text())
+		var json_text := file.get_as_text()
+		var parsed: Variant = JSON.parse_string(json_text)
 		file.close()
 		if typeof(parsed) != TYPE_DICTIONARY:
 			continue
 		if from_dict(parsed):
 			if candidate != path:
 				push_warning("[ShipState] sauvegarde principale restaurée depuis .bak")
+				_rewrite_recovered_save(path, json_text)
 			error = ""
 			return true
 	if not had_candidate:
@@ -432,6 +434,26 @@ func load_from_file(path: String) -> bool:
 	elif error.is_empty():
 		error = "sauvegarde JSON invalide"
 	return false
+
+
+func _rewrite_recovered_save(path: String, json_text: String) -> void:
+	## Le secours est valide mais le fichier principal ne l'est pas. On le
+	## reconstruit sans passer par save_to_file(), qui remplacerait justement
+	## le .bak par le fichier corrompu. Une coupure laisse le .bak intact.
+	var temporary := path + ".tmp"
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null:
+		push_warning("[ShipState] réparation impossible : écriture temporaire")
+		return
+	file.store_string(json_text)
+	file.flush()
+	file.close()
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	var rename_error := DirAccess.rename_absolute(temporary, path)
+	if rename_error != OK:
+		push_warning("[ShipState] réparation impossible : %s" % error_string(rename_error))
+		DirAccess.remove_absolute(temporary)
 
 
 func save_to_file(path: String) -> bool:

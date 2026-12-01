@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 214,
+  "checks": 216,
   "failures": 0,
   "cases": 18,
   "failureDetails": [],
@@ -62,7 +62,7 @@
     },
     {
       "case": "boucliers et PV des modules",
-      "checks": 8,
+      "checks": 10,
       "ok": true
     },
     {
@@ -96,5 +96,5 @@
       "ok": true
     }
   ],
-  "version": "0.8.0-step8"
+  "version": "0.9.0-step9"
 }

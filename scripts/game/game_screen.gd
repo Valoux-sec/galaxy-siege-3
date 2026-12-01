@@ -140,6 +140,9 @@ func setup(params: Dictionary) -> void:
 func _exit_tree() -> void:
 	if not _render_mode:
 		Audio.stop_music()
+	if controller != null:
+		controller.cleanup()
+		controller = null
 
 
 func _process(delta: float) -> void:

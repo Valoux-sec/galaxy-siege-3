@@ -109,6 +109,18 @@ func tick_visual() -> void:
 	damage_flash = maxf(0.0, damage_flash - 0.08)
 
 
+func release() -> void:
+	## Coupe le cycle GameShipModule <-> GameGun et détache la source de
+	## sauvegarde. Appelé à la fermeture d'une partie, pas pendant le combat.
+	if gun != null:
+		gun.target = null
+		gun.module = null
+		gun = null
+	loaded_items.clear()
+	source = null
+	alive = false
+
+
 func reset_cooldown() -> void:
 	current_delay = int(delay / 4.0)
 	current_bullet = bullets_per_volley

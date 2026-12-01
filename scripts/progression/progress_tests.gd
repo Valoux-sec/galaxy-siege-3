@@ -413,6 +413,14 @@ func _test_save_roundtrip() -> void:
 	var recovered := ShipState.new(catalog)
 	_check("secours .bak relu", recovered.load_from_file(TEST_SAVE), recovered.error)
 	_check("cristaux du secours", recovered.crystals == 1234)
+	var repaired_text := ""
+	var repaired_file := FileAccess.open(TEST_SAVE, FileAccess.READ)
+	if repaired_file != null:
+		repaired_text = repaired_file.get_as_text()
+		repaired_file.close()
+	var repaired_json: Variant = JSON.parse_string(repaired_text)
+	_check("principal réparé après .bak", typeof(repaired_json) == TYPE_DICTIONARY)
+	_check("secours conservé après réparation", FileAccess.file_exists(TEST_SAVE + ".bak"))
 	_remove_test_save()
 	_end()
 

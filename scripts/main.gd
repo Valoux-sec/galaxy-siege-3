@@ -17,6 +17,7 @@ const ENEMY_RENDERER := preload("res://scripts/game/enemy_renderer.gd")
 const PROGRESS_TESTS := preload("res://scripts/progression/progress_tests.gd")
 const PROGRESS_RENDERER := preload("res://scripts/progression/progress_renderer.gd")
 const AUDIO_TESTS := preload("res://scripts/audio/audio_tests.gd")
+const LEVEL_AUDIT := preload("res://scripts/audit/level_audit.gd")
 const BACK_DEBOUNCE_MSEC := 250
 
 var _last_back_msec := -100000
@@ -58,6 +59,10 @@ func _ready() -> void:
 
 	if App.verify_audio:
 		_verify_audio_and_quit()
+		return
+
+	if App.audit_levels:
+		_audit_levels_and_quit()
 		return
 
 	if App.render_progress:
@@ -285,6 +290,25 @@ func _verify_generators_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false))
 		file.close()
 	print("GENERATOR_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
+
+
+func _audit_levels_and_quit() -> void:
+	var report := LEVEL_AUDIT.new().run()
+	var output := App.absolute_path("docs/audit/levels.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	var summary := {
+		"ok": bool(report.get("ok", false)),
+		"levelsAudited": int(report.get("levelsAudited", 0)),
+		"levelsOk": int(report.get("levelsOk", 0)),
+		"failureCount": (report.get("failures", []) as Array).size(),
+		"version": str(report.get("version", "")),
+	}
+	print("LEVEL_AUDIT_REPORT " + JSON.stringify(summary))
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 

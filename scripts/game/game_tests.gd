@@ -472,6 +472,12 @@ func _test_shields() -> void:
 		_check("dégâts réduits de 25 %", int(result.get("applied", 0)) == 3,
 			str(result))
 		_check("PV bouclier après dégâts", shield_module.hp == 22, str(shield_module.hp))
+		var effects_before := controller.projectiles.effects.size()
+		var via_controller := controller.damage_ship_module(shield_module.id, 4)
+		_check("impact bouclier via contrôleur",
+			int(via_controller.get("applied", 0)) == 3, str(via_controller))
+		_check("effet de bouclier créé",
+			controller.projectiles.effects.size() > effects_before)
 		shield_module.hp = 10
 		var heat := controller.health.regen_shields(controller.ship, 30)
 		_check("régénération à la frame 30", heat > 0 and shield_module.hp > 10,
