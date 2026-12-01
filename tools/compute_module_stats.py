@@ -34,6 +34,9 @@ def main():
               "`ToInt32`, conforme à la spécification AS3). La variante A (repli modulo 2³²) est "
               "conservée dans `docs/module_stats.json` (clés `A` / `B`) pour comparaison.")
     md.append("")
+    md.append("Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute pas "
+              "`price` à `all`, il ne croît que par `priceStep()` (addition de `start * max(2, niveau) / 3`).")
+    md.append("")
     for type_id, spec in MODULE_SPEC.items():
         md.append(f"## {spec['nameKey']} (type `{type_id}`)")
         md.append("")
@@ -42,6 +45,7 @@ def main():
             md.append("_Module spécial : prix/PV définis par `Module.updateView()`._")
             md.append("")
             continue
+        cols = ["price"] + cols
         md.append("| niveau | " + " | ".join(cols) + " |")
         md.append("| --- | " + " | ".join("---" for _ in cols) + " |")
         for level in range(1, 11):

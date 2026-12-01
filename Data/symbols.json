@@ -1,0 +1,2610 @@
+{
+ "symbols": [
+  {
+   "id": 0,
+   "name": "Main_exec",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1,
+   "name": "greest_xml$4299e5cfe167b7e0fb09d578496c3d4f-759035856",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 2,
+   "name": "sounds_xml$d6faadf90f64c3e245061d8e25e53d6d-872783080",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 3,
+   "name": "text_txt$871d3ce712c07a9ee787650276490bf72107348574",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 4,
+   "name": "fonts_xml$6621ce66d93b23d8e1d68e130f07c19b-1011145268",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 5,
+   "name": "scenes_xml$f6e4eeb8d3542f419db7ddb86f0dfa1a1515526845",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 6,
+   "name": "reflections_xml$0599d97da7954da1002fa9b7b3c5687c159118304",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 7,
+   "name": "classes_xml$10a7c61359104881a2b8143b6b04d30b-1694924958",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 8,
+   "name": "objects_xml$5c782672c9eee9129042b27800cb9019-544045732",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 13,
+   "name": "A_easy",
+   "spriteDir": "DefineSprite_13_A_easy",
+   "frames": 1,
+   "size": [
+    126,
+    126
+   ]
+  },
+  {
+   "id": 21,
+   "name": "A_hard",
+   "spriteDir": "DefineSprite_21_A_hard",
+   "frames": 1,
+   "size": [
+    142,
+    142
+   ]
+  },
+  {
+   "id": 24,
+   "name": "A_mid_1",
+   "spriteDir": "DefineSprite_24_A_mid_1",
+   "frames": 1,
+   "size": [
+    126,
+    126
+   ]
+  },
+  {
+   "id": 27,
+   "name": "A_mid_2",
+   "spriteDir": "DefineSprite_27_A_mid_2",
+   "frames": 1,
+   "size": [
+    126,
+    126
+   ]
+  },
+  {
+   "id": 30,
+   "name": "A_mid_3",
+   "spriteDir": "DefineSprite_30_A_mid_3",
+   "frames": 1,
+   "size": [
+    126,
+    126
+   ]
+  },
+  {
+   "id": 39,
+   "name": "Btn_back",
+   "spriteDir": "DefineSprite_39_Btn_back",
+   "frames": 2,
+   "size": [
+    70,
+    60
+   ]
+  },
+  {
+   "id": 48,
+   "name": "Btn_craft",
+   "spriteDir": "DefineSprite_48_Btn_craft",
+   "frames": 2,
+   "size": [
+    70,
+    60
+   ]
+  },
+  {
+   "id": 54,
+   "name": "Btn_launch",
+   "spriteDir": "DefineSprite_54_Btn_launch",
+   "frames": 2,
+   "size": [
+    118,
+    118
+   ]
+  },
+  {
+   "id": 57,
+   "name": "Btn_map",
+   "spriteDir": "DefineSprite_57_Btn_map",
+   "frames": 2,
+   "size": [
+    70,
+    60
+   ]
+  },
+  {
+   "id": 60,
+   "name": "Btn_settings",
+   "spriteDir": "DefineSprite_60_Btn_settings",
+   "frames": 2,
+   "size": [
+    70,
+    60
+   ]
+  },
+  {
+   "id": 63,
+   "name": "Btn_shop",
+   "spriteDir": "DefineSprite_63_Btn_shop",
+   "frames": 2,
+   "size": [
+    70,
+    60
+   ]
+  },
+  {
+   "id": 66,
+   "name": "Btn_view",
+   "spriteDir": "DefineSprite_66_Btn_view",
+   "frames": 2,
+   "size": [
+    70,
+    60
+   ]
+  },
+  {
+   "id": 71,
+   "name": "Help_hand",
+   "spriteDir": "DefineSprite_71_Help_hand",
+   "frames": 2,
+   "size": [
+    50,
+    61
+   ]
+  },
+  {
+   "id": 78,
+   "name": "Pic_a_closed",
+   "spriteDir": "DefineSprite_78_Pic_a_closed",
+   "frames": 2,
+   "size": [
+    129,
+    126
+   ]
+  },
+  {
+   "id": 80,
+   "name": "Pic_achi_bg",
+   "spriteDir": "DefineSprite_80_Pic_achi_bg",
+   "frames": 1,
+   "size": [
+    128,
+    128
+   ]
+  },
+  {
+   "id": 82,
+   "name": "Pic_alertPointer",
+   "spriteDir": "DefineSprite_82_Pic_alertPointer",
+   "frames": 1,
+   "size": [
+    31,
+    22
+   ]
+  },
+  {
+   "id": 89,
+   "name": "Pic_arrow_btn",
+   "spriteDir": "DefineSprite_89_Pic_arrow_btn",
+   "frames": 1,
+   "size": [
+    62,
+    62
+   ]
+  },
+  {
+   "id": 92,
+   "name": "Pic_button",
+   "spriteDir": "DefineSprite_92_Pic_button",
+   "frames": 2,
+   "size": [
+    255,
+    63
+   ]
+  },
+  {
+   "id": 95,
+   "name": "Pic_close_btn",
+   "spriteDir": "DefineSprite_95_Pic_close_btn",
+   "frames": 2,
+   "size": [
+    70,
+    60
+   ]
+  },
+  {
+   "id": 103,
+   "name": "Pic_contBtn",
+   "spriteDir": "DefineSprite_103_Pic_contBtn",
+   "frames": 1,
+   "size": [
+    74,
+    74
+   ]
+  },
+  {
+   "id": 105,
+   "name": "Pic_fill_black",
+   "spriteDir": "DefineSprite_105_Pic_fill_black",
+   "frames": 1,
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "id": 107,
+   "name": "Pic_fill_blue",
+   "spriteDir": "DefineSprite_107_Pic_fill_blue",
+   "frames": 1,
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "id": 111,
+   "name": "Pic_fx_btn",
+   "spriteDir": "DefineSprite_111_Pic_fx_btn",
+   "frames": 4,
+   "size": [
+    74,
+    74
+   ]
+  },
+  {
+   "id": 114,
+   "name": "Pic_homeBtn",
+   "spriteDir": "DefineSprite_114_Pic_homeBtn",
+   "frames": 1,
+   "size": [
+    74,
+    74
+   ]
+  },
+  {
+   "id": 121,
+   "name": "Pic_mus_btn",
+   "spriteDir": "DefineSprite_121_Pic_mus_btn",
+   "frames": 4,
+   "size": [
+    74,
+    74
+   ]
+  },
+  {
+   "id": 124,
+   "name": "Pic_ok_btn",
+   "spriteDir": "DefineSprite_124_Pic_ok_btn",
+   "frames": 2,
+   "size": [
+    70,
+    60
+   ]
+  },
+  {
+   "id": 127,
+   "name": "Pic_panel",
+   "spriteDir": "DefineSprite_127_Pic_panel",
+   "frames": 1,
+   "size": [
+    62,
+    63
+   ]
+  },
+  {
+   "id": 130,
+   "name": "Pic_play_btn",
+   "spriteDir": "DefineSprite_130_Pic_play_btn",
+   "frames": 1,
+   "size": [
+    124,
+    124
+   ]
+  },
+  {
+   "id": 136,
+   "name": "Pic_recPlace",
+   "spriteDir": "DefineSprite_136_Pic_recPlace",
+   "frames": 3,
+   "size": [
+    46,
+    44
+   ]
+  },
+  {
+   "id": 139,
+   "name": "Pic_replay_btn",
+   "spriteDir": "DefineSprite_139_Pic_replay_btn",
+   "frames": 1,
+   "size": [
+    74,
+    74
+   ]
+  },
+  {
+   "id": 142,
+   "name": "Pic_scores_btn",
+   "spriteDir": "DefineSprite_142_Pic_scores_btn",
+   "frames": 1,
+   "size": [
+    62,
+    62
+   ]
+  },
+  {
+   "id": 144,
+   "name": "Pic_selectCorner",
+   "spriteDir": "DefineSprite_144_Pic_selectCorner",
+   "frames": 1,
+   "size": [
+    16,
+    16
+   ]
+  },
+  {
+   "id": 146,
+   "name": "Pic_shader_black",
+   "spriteDir": "DefineSprite_146_Pic_shader_black",
+   "frames": 1,
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "id": 149,
+   "name": "Pic_sponsorLogo",
+   "spriteDir": "DefineSprite_149_Pic_sponsorLogo",
+   "frames": 1,
+   "size": [
+    256,
+    64
+   ]
+  },
+  {
+   "id": 151,
+   "name": "Pic_tooltip",
+   "spriteDir": "DefineSprite_151_Pic_tooltip",
+   "frames": 1,
+   "size": [
+    62,
+    63
+   ]
+  },
+  {
+   "id": 154,
+   "name": "Pic_trophy_btn",
+   "spriteDir": "DefineSprite_154_Pic_trophy_btn",
+   "frames": 1,
+   "size": [
+    70,
+    69
+   ]
+  },
+  {
+   "id": 156,
+   "name": "UI_colorpicker",
+   "spriteDir": "DefineSprite_156_UI_colorpicker",
+   "frames": 1,
+   "size": [
+    128,
+    2
+   ]
+  },
+  {
+   "id": 160,
+   "name": "UI_joystick",
+   "spriteDir": "DefineSprite_160_UI_joystick",
+   "frames": 1,
+   "size": [
+    128,
+    128
+   ]
+  },
+  {
+   "id": 165,
+   "name": "UI_menuBtn",
+   "spriteDir": "DefineSprite_165_UI_menuBtn",
+   "frames": 1,
+   "size": [
+    42,
+    42
+   ]
+  },
+  {
+   "id": 169,
+   "name": "UI_resume",
+   "spriteDir": "DefineSprite_169_UI_resume",
+   "frames": 1,
+   "size": [
+    207,
+    207
+   ]
+  },
+  {
+   "id": 171,
+   "name": "UI_upg_movie",
+   "spriteDir": "DefineSprite_171_UI_upg_movie",
+   "frames": 1,
+   "size": [
+    28,
+    29
+   ]
+  },
+  {
+   "id": 176,
+   "name": "Font_clip",
+   "spriteDir": "DefineSprite_176_Font_clip",
+   "frames": 1,
+   "size": [
+    515,
+    294
+   ]
+  },
+  {
+   "id": 181,
+   "name": "Font_clip_title",
+   "spriteDir": "DefineSprite_181_Font_clip_title",
+   "frames": 1,
+   "size": [
+    1025,
+    456
+   ]
+  },
+  {
+   "id": 183,
+   "name": "Alien_spy_head",
+   "spriteDir": "DefineSprite_183_Alien_spy_head",
+   "frames": 1,
+   "size": [
+    51,
+    19
+   ]
+  },
+  {
+   "id": 184,
+   "name": "BGG_1",
+   "spriteDir": "DefineSprite_184_BGG_1",
+   "frames": 1,
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "id": 204,
+   "name": "Bullet_1",
+   "spriteDir": "DefineSprite_204_Bullet_1",
+   "frames": 18,
+   "size": [
+    9,
+    8
+   ]
+  },
+  {
+   "id": 223,
+   "name": "Bullet_beam",
+   "spriteDir": "DefineSprite_223_Bullet_beam",
+   "frames": 18,
+   "size": [
+    31,
+    17
+   ]
+  },
+  {
+   "id": 226,
+   "name": "Bullet_shoot",
+   "spriteDir": "DefineSprite_226_Bullet_shoot",
+   "frames": 2,
+   "size": [
+    17,
+    17
+   ]
+  },
+  {
+   "id": 245,
+   "name": "Enemy_b",
+   "spriteDir": "DefineSprite_245_Enemy_b",
+   "frames": 2,
+   "size": [
+    63,
+    57
+   ]
+  },
+  {
+   "id": 280,
+   "name": "_enemy_hand",
+   "spriteDir": "DefineSprite_280__enemy_hand",
+   "frames": 11,
+   "size": [
+    33,
+    32
+   ]
+  },
+  {
+   "id": 281,
+   "name": "Enemy_hand",
+   "spriteDir": "DefineSprite_281_Enemy_hand",
+   "frames": 2,
+   "size": [
+    33,
+    32
+   ]
+  },
+  {
+   "id": 282,
+   "name": "Enemy_m",
+   "spriteDir": "DefineSprite_282_Enemy_m",
+   "frames": 2,
+   "size": [
+    59,
+    40
+   ]
+  },
+  {
+   "id": 293,
+   "name": "_enemy_neck",
+   "spriteDir": "DefineSprite_293__enemy_neck",
+   "frames": 10,
+   "size": [
+    61,
+    31
+   ]
+  },
+  {
+   "id": 294,
+   "name": "Enemy_neck",
+   "spriteDir": "DefineSprite_294_Enemy_neck",
+   "frames": 1,
+   "size": [
+    61,
+    31
+   ]
+  },
+  {
+   "id": 303,
+   "name": "Enemy_s",
+   "spriteDir": "DefineSprite_303_Enemy_s",
+   "frames": 2,
+   "size": [
+    29,
+    25
+   ]
+  },
+  {
+   "id": 312,
+   "name": "Exposion_big_g",
+   "spriteDir": "DefineSprite_312_Exposion_big_g",
+   "frames": 8,
+   "size": [
+    68,
+    67
+   ]
+  },
+  {
+   "id": 314,
+   "name": "Friend_arm",
+   "spriteDir": "DefineSprite_314_Friend_arm",
+   "frames": 1,
+   "size": [
+    12,
+    13
+   ]
+  },
+  {
+   "id": 316,
+   "name": "Friend_arm2",
+   "spriteDir": "DefineSprite_316_Friend_arm2",
+   "frames": 1,
+   "size": [
+    32,
+    13
+   ]
+  },
+  {
+   "id": 318,
+   "name": "Friend_body",
+   "spriteDir": "DefineSprite_318_Friend_body",
+   "frames": 1,
+   "size": [
+    23,
+    30
+   ]
+  },
+  {
+   "id": 320,
+   "name": "Friend_hand",
+   "spriteDir": "DefineSprite_320_Friend_hand",
+   "frames": 1,
+   "size": [
+    13,
+    18
+   ]
+  },
+  {
+   "id": 322,
+   "name": "Friend_leg",
+   "spriteDir": "DefineSprite_322_Friend_leg",
+   "frames": 1,
+   "size": [
+    23,
+    16
+   ]
+  },
+  {
+   "id": 326,
+   "name": "GA_cell",
+   "spriteDir": "DefineSprite_326_GA_cell",
+   "frames": 1,
+   "size": [
+    58,
+    58
+   ]
+  },
+  {
+   "id": 328,
+   "name": "GA_groundPart",
+   "spriteDir": "DefineSprite_328_GA_groundPart",
+   "frames": 1,
+   "size": [
+    29,
+    29
+   ]
+  },
+  {
+   "id": 330,
+   "name": "GA_lockedCell",
+   "spriteDir": "DefineSprite_330_GA_lockedCell",
+   "frames": 1,
+   "size": [
+    45,
+    45
+   ]
+  },
+  {
+   "id": 333,
+   "name": "GA_noise",
+   "spriteDir": "DefineSprite_333_GA_noise",
+   "frames": 1,
+   "size": [
+    64,
+    64
+   ]
+  },
+  {
+   "id": 365,
+   "name": "GA_storagePanel",
+   "spriteDir": "DefineSprite_365_GA_storagePanel",
+   "frames": 1,
+   "size": [
+    296,
+    360
+   ]
+  },
+  {
+   "id": 367,
+   "name": "Help_circle_g",
+   "spriteDir": "DefineSprite_367_Help_circle_g",
+   "frames": 1,
+   "size": [
+    98,
+    14
+   ]
+  },
+  {
+   "id": 369,
+   "name": "Help_circle_r",
+   "spriteDir": "DefineSprite_369_Help_circle_r",
+   "frames": 1,
+   "size": [
+    98,
+    14
+   ]
+  },
+  {
+   "id": 371,
+   "name": "Help_circle_w",
+   "spriteDir": "DefineSprite_371_Help_circle_w",
+   "frames": 1,
+   "size": [
+    98,
+    14
+   ]
+  },
+  {
+   "id": 374,
+   "name": "Lair_egg",
+   "spriteDir": "DefineSprite_374_Lair_egg",
+   "frames": 2,
+   "size": [
+    48,
+    46
+   ]
+  },
+  {
+   "id": 377,
+   "name": "Lair_eye",
+   "spriteDir": "DefineSprite_377_Lair_eye",
+   "frames": 2,
+   "size": [
+    63,
+    53
+   ]
+  },
+  {
+   "id": 379,
+   "name": "Lair_link",
+   "spriteDir": "DefineSprite_379_Lair_link",
+   "frames": 1,
+   "size": [
+    124,
+    29
+   ]
+  },
+  {
+   "id": 381,
+   "name": "Lair_past",
+   "spriteDir": "DefineSprite_381_Lair_past",
+   "frames": 1,
+   "size": [
+    61,
+    61
+   ]
+  },
+  {
+   "id": 384,
+   "name": "Lair_pipes",
+   "spriteDir": "DefineSprite_384_Lair_pipes",
+   "frames": 2,
+   "size": [
+    63,
+    31
+   ]
+  },
+  {
+   "id": 388,
+   "name": "Lair_pipes2",
+   "spriteDir": "DefineSprite_388_Lair_pipes2",
+   "frames": 1,
+   "size": [
+    64,
+    63
+   ]
+  },
+  {
+   "id": 390,
+   "name": "Lair_pipesS",
+   "spriteDir": "DefineSprite_390_Lair_pipesS",
+   "frames": 1,
+   "size": [
+    29,
+    57
+   ]
+  },
+  {
+   "id": 392,
+   "name": "Lair_shield",
+   "spriteDir": "DefineSprite_392_Lair_shield",
+   "frames": 1,
+   "size": [
+    63,
+    63
+   ]
+  },
+  {
+   "id": 394,
+   "name": "Lair_shoot",
+   "spriteDir": "DefineSprite_394_Lair_shoot",
+   "frames": 1,
+   "size": [
+    39,
+    43
+   ]
+  },
+  {
+   "id": 398,
+   "name": "Lair_t_bot",
+   "spriteDir": "DefineSprite_398_Lair_t_bot",
+   "frames": 1,
+   "size": [
+    46,
+    47
+   ]
+  },
+  {
+   "id": 401,
+   "name": "Lair_tp",
+   "spriteDir": "DefineSprite_401_Lair_tp",
+   "frames": 1,
+   "size": [
+    62,
+    42
+   ]
+  },
+  {
+   "id": 404,
+   "name": "ModuleT_aliengun",
+   "spriteDir": "DefineSprite_404_ModuleT_aliengun",
+   "frames": 11,
+   "size": [
+    24,
+    15
+   ]
+  },
+  {
+   "id": 407,
+   "name": "ModuleT_cabin",
+   "spriteDir": "DefineSprite_407_ModuleT_cabin",
+   "frames": 1,
+   "size": [
+    38,
+    30
+   ]
+  },
+  {
+   "id": 410,
+   "name": "ModuleT_fuel",
+   "spriteDir": "DefineSprite_410_ModuleT_fuel",
+   "frames": 1,
+   "size": [
+    27,
+    22
+   ]
+  },
+  {
+   "id": 413,
+   "name": "ModuleT_laser",
+   "spriteDir": "DefineSprite_413_ModuleT_laser",
+   "frames": 1,
+   "size": [
+    27,
+    13
+   ]
+  },
+  {
+   "id": 417,
+   "name": "ModuleT_plasma",
+   "spriteDir": "DefineSprite_417_ModuleT_plasma",
+   "frames": 1,
+   "size": [
+    26,
+    15
+   ]
+  },
+  {
+   "id": 421,
+   "name": "ModuleT_rifle",
+   "spriteDir": "DefineSprite_421_ModuleT_rifle",
+   "frames": 1,
+   "size": [
+    24,
+    16
+   ]
+  },
+  {
+   "id": 425,
+   "name": "ModuleT_rocket",
+   "spriteDir": "DefineSprite_425_ModuleT_rocket",
+   "frames": 1,
+   "size": [
+    24,
+    22
+   ]
+  },
+  {
+   "id": 428,
+   "name": "ModuleT_shield",
+   "spriteDir": "DefineSprite_428_ModuleT_shield",
+   "frames": 1,
+   "size": [
+    25,
+    25
+   ]
+  },
+  {
+   "id": 431,
+   "name": "ModuleT_shield2",
+   "spriteDir": "DefineSprite_431_ModuleT_shield2",
+   "frames": 1,
+   "size": [
+    25,
+    25
+   ]
+  },
+  {
+   "id": 435,
+   "name": "_hp_back_bg",
+   "spriteDir": "DefineSprite_435__hp_back_bg",
+   "frames": 1,
+   "size": [
+    5,
+    22
+   ]
+  },
+  {
+   "id": 437,
+   "name": "Module_alienBase",
+   "spriteDir": "DefineSprite_437_Module_alienBase",
+   "frames": 1,
+   "size": [
+    53,
+    53
+   ]
+  },
+  {
+   "id": 439,
+   "name": "Module_base",
+   "spriteDir": "DefineSprite_439_Module_base",
+   "frames": 1,
+   "size": [
+    52,
+    50
+   ]
+  },
+  {
+   "id": 465,
+   "name": "Module_baseC",
+   "spriteDir": "DefineSprite_465_Module_baseC",
+   "frames": 15,
+   "size": [
+    65,
+    63
+   ]
+  },
+  {
+   "id": 467,
+   "name": "Module_base_c",
+   "spriteDir": "DefineSprite_467_Module_base_c",
+   "frames": 1,
+   "size": [
+    52,
+    50
+   ]
+  },
+  {
+   "id": 469,
+   "name": "Module_btn_c",
+   "spriteDir": "DefineSprite_469_Module_btn_c",
+   "frames": 1,
+   "size": [
+    52,
+    50
+   ]
+  },
+  {
+   "id": 473,
+   "name": "Module_btn_call",
+   "spriteDir": "DefineSprite_473_Module_btn_call",
+   "frames": 2,
+   "size": [
+    41,
+    41
+   ]
+  },
+  {
+   "id": 475,
+   "name": "Module_btn_heal",
+   "spriteDir": "DefineSprite_475_Module_btn_heal",
+   "frames": 2,
+   "size": [
+    41,
+    41
+   ]
+  },
+  {
+   "id": 477,
+   "name": "Module_btn_nuke",
+   "spriteDir": "DefineSprite_477_Module_btn_nuke",
+   "frames": 2,
+   "size": [
+    41,
+    41
+   ]
+  },
+  {
+   "id": 486,
+   "name": "Module_dead",
+   "spriteDir": "DefineSprite_486_Module_dead",
+   "frames": 4,
+   "size": [
+    53,
+    50
+   ]
+  },
+  {
+   "id": 488,
+   "name": "_module_fire",
+   "spriteDir": "DefineSprite_488__module_fire",
+   "frames": 1,
+   "size": [
+    15,
+    6
+   ]
+  },
+  {
+   "id": 489,
+   "name": "Module_eng_fire",
+   "spriteDir": "DefineSprite_489_Module_eng_fire",
+   "frames": 1,
+   "size": [
+    25,
+    29
+   ]
+  },
+  {
+   "id": 493,
+   "name": "Module_gun",
+   "spriteDir": "DefineSprite_493_Module_gun",
+   "frames": 1,
+   "size": [
+    24,
+    16
+   ]
+  },
+  {
+   "id": 496,
+   "name": "Module_rock",
+   "spriteDir": "DefineSprite_496_Module_rock",
+   "frames": 1,
+   "size": [
+    20,
+    8
+   ]
+  },
+  {
+   "id": 498,
+   "name": "Module_shield_f",
+   "spriteDir": "DefineSprite_498_Module_shield_f",
+   "frames": 1,
+   "size": [
+    16,
+    64
+   ]
+  },
+  {
+   "id": 500,
+   "name": "Pic_add",
+   "spriteDir": "DefineSprite_500_Pic_add",
+   "frames": 1,
+   "size": [
+    14,
+    14
+   ]
+  },
+  {
+   "id": 503,
+   "name": "Pic_alienTaker",
+   "spriteDir": "DefineSprite_503_Pic_alienTaker",
+   "frames": 2,
+   "size": [
+    61,
+    61
+   ]
+  },
+  {
+   "id": 505,
+   "name": "Pic_cristal",
+   "spriteDir": "DefineSprite_505_Pic_cristal",
+   "frames": 1,
+   "size": [
+    23,
+    21
+   ]
+  },
+  {
+   "id": 514,
+   "name": "Pic_expl_s",
+   "spriteDir": "DefineSprite_514_Pic_expl_s",
+   "frames": 8,
+   "size": [
+    67,
+    67
+   ]
+  },
+  {
+   "id": 525,
+   "name": "Pic_explod_small",
+   "spriteDir": "DefineSprite_525_Pic_explod_small",
+   "frames": 6,
+   "size": [
+    45,
+    43
+   ]
+  },
+  {
+   "id": 536,
+   "name": "Pic_explodeMod",
+   "spriteDir": "DefineSprite_536_Pic_explodeMod",
+   "frames": 10,
+   "size": [
+    63,
+    60
+   ]
+  },
+  {
+   "id": 541,
+   "name": "Pic_fire",
+   "spriteDir": "DefineSprite_541_Pic_fire",
+   "frames": 3,
+   "size": [
+    64,
+    64
+   ]
+  },
+  {
+   "id": 543,
+   "name": "Pic_flash",
+   "spriteDir": "DefineSprite_543_Pic_flash",
+   "frames": 1,
+   "size": [
+    128,
+    16
+   ]
+  },
+  {
+   "id": 545,
+   "name": "Pic_flashMid",
+   "spriteDir": "DefineSprite_545_Pic_flashMid",
+   "frames": 1,
+   "size": [
+    64,
+    64
+   ]
+  },
+  {
+   "id": 547,
+   "name": "Pic_grid",
+   "spriteDir": "DefineSprite_547_Pic_grid",
+   "frames": 1,
+   "size": [
+    67,
+    67
+   ]
+  },
+  {
+   "id": 553,
+   "name": "Pic_hpBar",
+   "spriteDir": "DefineSprite_553_Pic_hpBar",
+   "frames": 5,
+   "size": [
+    3,
+    14
+   ]
+  },
+  {
+   "id": 555,
+   "name": "Pic_lock",
+   "spriteDir": "DefineSprite_555_Pic_lock",
+   "frames": 1,
+   "size": [
+    26,
+    32
+   ]
+  },
+  {
+   "id": 558,
+   "name": "Pic_mapItems",
+   "spriteDir": "DefineSprite_558_Pic_mapItems",
+   "frames": 2,
+   "size": [
+    58,
+    63
+   ]
+  },
+  {
+   "id": 560,
+   "name": "Pic_mapLine",
+   "spriteDir": "DefineSprite_560_Pic_mapLine",
+   "frames": 1,
+   "size": [
+    58,
+    2
+   ]
+  },
+  {
+   "id": 568,
+   "name": "Pic_mapStar",
+   "spriteDir": "DefineSprite_568_Pic_mapStar",
+   "frames": 7,
+   "size": [
+    63,
+    63
+   ]
+  },
+  {
+   "id": 570,
+   "name": "Pic_meleBeam",
+   "spriteDir": "DefineSprite_570_Pic_meleBeam",
+   "frames": 1,
+   "size": [
+    16,
+    8
+   ]
+  },
+  {
+   "id": 572,
+   "name": "Pic_ringWhite",
+   "spriteDir": "DefineSprite_572_Pic_ringWhite",
+   "frames": 1,
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "id": 573,
+   "name": "Pic_ringRed",
+   "spriteDir": "DefineSprite_573_Pic_ringRed",
+   "frames": 1,
+   "size": [
+    64,
+    64
+   ]
+  },
+  {
+   "id": 575,
+   "name": "Pic_spy_fly",
+   "spriteDir": "DefineSprite_575_Pic_spy_fly",
+   "frames": 1,
+   "size": [
+    128,
+    19
+   ]
+  },
+  {
+   "id": 577,
+   "name": "Pic_spy_in",
+   "spriteDir": "DefineSprite_577_Pic_spy_in",
+   "frames": 1,
+   "size": [
+    61,
+    58
+   ]
+  },
+  {
+   "id": 581,
+   "name": "_pic_zub",
+   "spriteDir": "DefineSprite_581__pic_zub",
+   "frames": 3,
+   "size": [
+    64,
+    17
+   ]
+  },
+  {
+   "id": 582,
+   "name": "Pic_zub",
+   "spriteDir": "DefineSprite_582_Pic_zub",
+   "frames": 1,
+   "size": [
+    64,
+    17
+   ]
+  },
+  {
+   "id": 584,
+   "name": "Res_container",
+   "spriteDir": "DefineSprite_584_Res_container",
+   "frames": 1,
+   "size": [
+    57,
+    54
+   ]
+  },
+  {
+   "id": 586,
+   "name": "Res_container_o",
+   "spriteDir": "DefineSprite_586_Res_container_o",
+   "frames": 1,
+   "size": [
+    49,
+    42
+   ]
+  },
+  {
+   "id": 593,
+   "name": "Ship_droid_1",
+   "spriteDir": "DefineSprite_593_Ship_droid_1",
+   "frames": 3,
+   "size": [
+    33,
+    33
+   ]
+  },
+  {
+   "id": 602,
+   "name": "Ship_eff_razryad",
+   "spriteDir": "DefineSprite_602_Ship_eff_razryad",
+   "frames": 8,
+   "size": [
+    50,
+    52
+   ]
+  },
+  {
+   "id": 606,
+   "name": "Ship_engine",
+   "spriteDir": "DefineSprite_606_Ship_engine",
+   "frames": 1,
+   "size": [
+    8,
+    32
+   ]
+  },
+  {
+   "id": 608,
+   "name": "Ship_magnet",
+   "spriteDir": "DefineSprite_608_Ship_magnet",
+   "frames": 1,
+   "size": [
+    26,
+    26
+   ]
+  },
+  {
+   "id": 612,
+   "name": "Ship_zahvat",
+   "spriteDir": "DefineSprite_612_Ship_zahvat",
+   "frames": 2,
+   "size": [
+    20,
+    26
+   ]
+  },
+  {
+   "id": 614,
+   "name": "Ship_zahvat_line",
+   "spriteDir": "DefineSprite_614_Ship_zahvat_line",
+   "frames": 1,
+   "size": [
+    8,
+    6
+   ]
+  },
+  {
+   "id": 620,
+   "name": "Shop_price_crystal",
+   "spriteDir": "DefineSprite_620_Shop_price_crystal",
+   "frames": 2,
+   "size": [
+    61,
+    21
+   ]
+  },
+  {
+   "id": 626,
+   "name": "Space_StarB_pic",
+   "spriteDir": "DefineSprite_626_Space_StarB_pic",
+   "frames": 1,
+   "size": [
+    258,
+    258
+   ]
+  },
+  {
+   "id": 628,
+   "name": "Space_StarF_pic",
+   "spriteDir": "DefineSprite_628_Space_StarF_pic",
+   "frames": 1,
+   "size": [
+    250,
+    246
+   ]
+  },
+  {
+   "id": 630,
+   "name": "Space_p1",
+   "spriteDir": "DefineSprite_630_Space_p1",
+   "frames": 1,
+   "size": [
+    182,
+    119
+   ]
+  },
+  {
+   "id": 632,
+   "name": "Space_p2",
+   "spriteDir": "DefineSprite_632_Space_p2",
+   "frames": 1,
+   "size": [
+    119,
+    119
+   ]
+  },
+  {
+   "id": 634,
+   "name": "Space_p3",
+   "spriteDir": "DefineSprite_634_Space_p3",
+   "frames": 1,
+   "size": [
+    122,
+    119
+   ]
+  },
+  {
+   "id": 655,
+   "name": "Tiles_s1",
+   "spriteDir": "DefineSprite_655_Tiles_s1",
+   "frames": 1,
+   "size": [
+    509,
+    128
+   ]
+  },
+  {
+   "id": 684,
+   "name": "Tiles_s2",
+   "spriteDir": "DefineSprite_684_Tiles_s2",
+   "frames": 1,
+   "size": [
+    500,
+    130
+   ]
+  },
+  {
+   "id": 706,
+   "name": "Tiles_s3",
+   "spriteDir": "DefineSprite_706_Tiles_s3",
+   "frames": 1,
+   "size": [
+    503,
+    131
+   ]
+  },
+  {
+   "id": 724,
+   "name": "Tiles_s4",
+   "spriteDir": "DefineSprite_724_Tiles_s4",
+   "frames": 1,
+   "size": [
+    503,
+    118
+   ]
+  },
+  {
+   "id": 729,
+   "name": "UI_coin",
+   "spriteDir": "DefineSprite_729_UI_coin",
+   "frames": 4,
+   "size": [
+    15,
+    13
+   ]
+  },
+  {
+   "id": 731,
+   "name": "UI_cryst_bg",
+   "spriteDir": "DefineSprite_731_UI_cryst_bg",
+   "frames": 1,
+   "size": [
+    123,
+    26
+   ]
+  },
+  {
+   "id": 752,
+   "name": "UI_descriptinPanel",
+   "spriteDir": "DefineSprite_752_UI_descriptinPanel",
+   "frames": 1,
+   "size": [
+    351,
+    106
+   ]
+  },
+  {
+   "id": 755,
+   "name": "UI_eng_portr",
+   "spriteDir": "DefineSprite_755_UI_eng_portr",
+   "frames": 1,
+   "size": [
+    58,
+    80
+   ]
+  },
+  {
+   "id": 757,
+   "name": "UI_fuelBar",
+   "spriteDir": "DefineSprite_757_UI_fuelBar",
+   "frames": 1,
+   "size": [
+    16,
+    4
+   ]
+  },
+  {
+   "id": 759,
+   "name": "UI_fuelOuter",
+   "spriteDir": "DefineSprite_759_UI_fuelOuter",
+   "frames": 1,
+   "size": [
+    30,
+    63
+   ]
+  },
+  {
+   "id": 764,
+   "name": "UI_fuelTop",
+   "spriteDir": "DefineSprite_764_UI_fuelTop",
+   "frames": 8,
+   "size": [
+    76,
+    10
+   ]
+  },
+  {
+   "id": 767,
+   "name": "UI_hang_portr",
+   "spriteDir": "DefineSprite_767_UI_hang_portr",
+   "frames": 1,
+   "size": [
+    58,
+    80
+   ]
+  },
+  {
+   "id": 770,
+   "name": "UI_map_portr",
+   "spriteDir": "DefineSprite_770_UI_map_portr",
+   "frames": 1,
+   "size": [
+    59,
+    80
+   ]
+  },
+  {
+   "id": 773,
+   "name": "UI_mech_portr",
+   "spriteDir": "DefineSprite_773_UI_mech_portr",
+   "frames": 1,
+   "size": [
+    58,
+    80
+   ]
+  },
+  {
+   "id": 775,
+   "name": "UI_module_hl",
+   "spriteDir": "DefineSprite_775_UI_module_hl",
+   "frames": 1,
+   "size": [
+    56,
+    56
+   ]
+  },
+  {
+   "id": 777,
+   "name": "UI_new",
+   "spriteDir": "DefineSprite_777_UI_new",
+   "frames": 1,
+   "size": [
+    31,
+    15
+   ]
+  },
+  {
+   "id": 780,
+   "name": "UI_shipPoint",
+   "spriteDir": "DefineSprite_780_UI_shipPoint",
+   "frames": 1,
+   "size": [
+    31,
+    30
+   ]
+  },
+  {
+   "id": 783,
+   "name": "UI_shop_portr",
+   "spriteDir": "DefineSprite_783_UI_shop_portr",
+   "frames": 1,
+   "size": [
+    58,
+    80
+   ]
+  },
+  {
+   "id": 785,
+   "name": "UI_targBad",
+   "spriteDir": "DefineSprite_785_UI_targBad",
+   "frames": 1,
+   "size": [
+    15,
+    31
+   ]
+  },
+  {
+   "id": 787,
+   "name": "UI_targGood",
+   "spriteDir": "DefineSprite_787_UI_targGood",
+   "frames": 1,
+   "size": [
+    15,
+    31
+   ]
+  },
+  {
+   "id": 790,
+   "name": "UI_trash",
+   "spriteDir": "DefineSprite_790_UI_trash",
+   "frames": 1,
+   "size": [
+    40,
+    40
+   ]
+  },
+  {
+   "id": 792,
+   "name": "UI_trashFrame",
+   "spriteDir": "DefineSprite_792_UI_trashFrame",
+   "frames": 1,
+   "size": [
+    56,
+    56
+   ]
+  },
+  {
+   "id": 812,
+   "name": "_Lair_eye",
+   "spriteDir": "DefineSprite_812__Lair_eye",
+   "frames": 16,
+   "size": [
+    77,
+    81
+   ]
+  },
+  {
+   "id": 820,
+   "name": "_Lair_past",
+   "spriteDir": "DefineSprite_820__Lair_past",
+   "frames": 8,
+   "size": [
+    64,
+    64
+   ]
+  },
+  {
+   "id": 826,
+   "name": "_alien_details1",
+   "spriteDir": "DefineSprite_826__alien_details1",
+   "frames": 5,
+   "size": [
+    18,
+    12
+   ]
+  },
+  {
+   "id": 834,
+   "name": "_bg_grounds",
+   "spriteDir": "DefineSprite_834__bg_grounds",
+   "frames": 4,
+   "size": [
+    518,
+    112
+   ]
+  },
+  {
+   "id": 874,
+   "name": "_enemy_eye",
+   "spriteDir": "DefineSprite_874__enemy_eye",
+   "frames": 13,
+   "size": [
+    10,
+    13
+   ]
+  },
+  {
+   "id": 912,
+   "name": "_enemy_jaws",
+   "spriteDir": "DefineSprite_912__enemy_jaws",
+   "frames": 14,
+   "size": [
+    14,
+    16
+   ]
+  },
+  {
+   "id": 937,
+   "name": "_enemy_spike",
+   "spriteDir": "DefineSprite_937__enemy_spike",
+   "frames": 20,
+   "size": [
+    36,
+    21
+   ]
+  },
+  {
+   "id": 939,
+   "name": "_module_base2",
+   "spriteDir": "DefineSprite_939__module_base2",
+   "frames": 1,
+   "size": [
+    52,
+    50
+   ]
+  },
+  {
+   "id": 946,
+   "name": "_rocket_details",
+   "spriteDir": "DefineSprite_946__rocket_details",
+   "frames": 6,
+   "size": [
+    13,
+    11
+   ]
+  },
+  {
+   "id": 972,
+   "name": "_ship_detail_s",
+   "spriteDir": "DefineSprite_972__ship_detail_s",
+   "frames": 25,
+   "size": [
+    23,
+    16
+   ]
+  },
+  {
+   "id": 979,
+   "name": "BG_mainMenu",
+   "spriteDir": "DefineSprite_979_BG_mainMenu",
+   "frames": 1,
+   "size": [
+    1190,
+    699
+   ]
+  },
+  {
+   "id": 981,
+   "name": "BG_theend",
+   "spriteDir": "DefineSprite_981_BG_theend",
+   "frames": 1,
+   "size": [
+    817,
+    485
+   ]
+  },
+  {
+   "id": 983,
+   "name": "Letter_3",
+   "spriteDir": "DefineSprite_983_Letter_3",
+   "frames": 1,
+   "size": [
+    65,
+    165
+   ]
+  },
+  {
+   "id": 985,
+   "name": "Letter_A",
+   "spriteDir": "DefineSprite_985_Letter_A",
+   "frames": 1,
+   "size": [
+    39,
+    37
+   ]
+  },
+  {
+   "id": 987,
+   "name": "Letter_A2",
+   "spriteDir": "DefineSprite_987_Letter_A2",
+   "frames": 1,
+   "size": [
+    39,
+    37
+   ]
+  },
+  {
+   "id": 989,
+   "name": "Letter_E",
+   "spriteDir": "DefineSprite_989_Letter_E",
+   "frames": 1,
+   "size": [
+    37,
+    71
+   ]
+  },
+  {
+   "id": 990,
+   "name": "Letter_E2",
+   "spriteDir": "DefineSprite_990_Letter_E2",
+   "frames": 1,
+   "size": [
+    37,
+    71
+   ]
+  },
+  {
+   "id": 992,
+   "name": "Letter_G",
+   "spriteDir": "DefineSprite_992_Letter_G",
+   "frames": 1,
+   "size": [
+    40,
+    37
+   ]
+  },
+  {
+   "id": 994,
+   "name": "Letter_G2",
+   "spriteDir": "DefineSprite_994_Letter_G2",
+   "frames": 1,
+   "size": [
+    49,
+    74
+   ]
+  },
+  {
+   "id": 996,
+   "name": "Letter_I",
+   "spriteDir": "DefineSprite_996_Letter_I",
+   "frames": 1,
+   "size": [
+    9,
+    71
+   ]
+  },
+  {
+   "id": 998,
+   "name": "Letter_L",
+   "spriteDir": "DefineSprite_998_Letter_L",
+   "frames": 1,
+   "size": [
+    40,
+    37
+   ]
+  },
+  {
+   "id": 1000,
+   "name": "Letter_S",
+   "spriteDir": "DefineSprite_1000_Letter_S",
+   "frames": 1,
+   "size": [
+    40,
+    74
+   ]
+  },
+  {
+   "id": 1002,
+   "name": "Letter_X",
+   "spriteDir": "DefineSprite_1002_Letter_X",
+   "frames": 1,
+   "size": [
+    48,
+    71
+   ]
+  },
+  {
+   "id": 1004,
+   "name": "Letter_Y",
+   "spriteDir": "DefineSprite_1004_Letter_Y",
+   "frames": 1,
+   "size": [
+    47,
+    71
+   ]
+  },
+  {
+   "id": 1006,
+   "name": "Pic_btn_lvl",
+   "spriteDir": "DefineSprite_1006_Pic_btn_lvl",
+   "frames": 1,
+   "size": [
+    15,
+    15
+   ]
+  },
+  {
+   "id": 1007,
+   "name": "Pic_btn_lvl2",
+   "spriteDir": "DefineSprite_1007_Pic_btn_lvl2",
+   "frames": 1,
+   "size": [
+    31,
+    15
+   ]
+  },
+  {
+   "id": 1015,
+   "name": "Pic_cab_p1",
+   "spriteDir": "DefineSprite_1015_Pic_cab_p1",
+   "frames": 2,
+   "size": [
+    70,
+    70
+   ]
+  },
+  {
+   "id": 1023,
+   "name": "Pic_cab_p2",
+   "spriteDir": "DefineSprite_1023_Pic_cab_p2",
+   "frames": 2,
+   "size": [
+    69,
+    68
+   ]
+  },
+  {
+   "id": 1030,
+   "name": "Pic_cab_p3",
+   "spriteDir": "DefineSprite_1030_Pic_cab_p3",
+   "frames": 2,
+   "size": [
+    67,
+    66
+   ]
+  },
+  {
+   "id": 1032,
+   "name": "Pic_craft_b",
+   "spriteDir": "DefineSprite_1032_Pic_craft_b",
+   "frames": 1,
+   "size": [
+    175,
+    52
+   ]
+  },
+  {
+   "id": 1034,
+   "name": "Pic_craft_h1",
+   "spriteDir": "DefineSprite_1034_Pic_craft_h1",
+   "frames": 1,
+   "size": [
+    86,
+    20
+   ]
+  },
+  {
+   "id": 1036,
+   "name": "Pic_craft_h2",
+   "spriteDir": "DefineSprite_1036_Pic_craft_h2",
+   "frames": 1,
+   "size": [
+    56,
+    21
+   ]
+  },
+  {
+   "id": 1038,
+   "name": "Pic_craft_h3",
+   "spriteDir": "DefineSprite_1038_Pic_craft_h3",
+   "frames": 1,
+   "size": [
+    78,
+    38
+   ]
+  },
+  {
+   "id": 1055,
+   "name": "Pic_cry_b1",
+   "spriteDir": "DefineSprite_1055_Pic_cry_b1",
+   "frames": 1,
+   "size": [
+    233,
+    151
+   ]
+  },
+  {
+   "id": 1059,
+   "name": "Pic_cry_b2",
+   "spriteDir": "DefineSprite_1059_Pic_cry_b2",
+   "frames": 1,
+   "size": [
+    233,
+    163
+   ]
+  },
+  {
+   "id": 1062,
+   "name": "Pic_cry_b3",
+   "spriteDir": "DefineSprite_1062_Pic_cry_b3",
+   "frames": 1,
+   "size": [
+    233,
+    149
+   ]
+  },
+  {
+   "id": 1065,
+   "name": "Pic_cry_b4",
+   "spriteDir": "DefineSprite_1065_Pic_cry_b4",
+   "frames": 1,
+   "size": [
+    233,
+    167
+   ]
+  },
+  {
+   "id": 1072,
+   "name": "Pic_groundDestroy",
+   "spriteDir": "DefineSprite_1072_Pic_groundDestroy",
+   "frames": 6,
+   "size": [
+    62,
+    62
+   ]
+  },
+  {
+   "id": 1074,
+   "name": "Pic_people",
+   "spriteDir": "DefineSprite_1074_Pic_people",
+   "frames": 1,
+   "size": [
+    5,
+    9
+   ]
+  },
+  {
+   "id": 1076,
+   "name": "UI_cryG",
+   "spriteDir": "DefineSprite_1076_UI_cryG",
+   "frames": 1,
+   "size": [
+    61,
+    61
+   ]
+  },
+  {
+   "id": 1077,
+   "name": "Res_B",
+   "spriteDir": "DefineSprite_1077_Res_B",
+   "frames": 1,
+   "size": [
+    31,
+    31
+   ]
+  },
+  {
+   "id": 1079,
+   "name": "UI_cryY",
+   "spriteDir": "DefineSprite_1079_UI_cryY",
+   "frames": 1,
+   "size": [
+    61,
+    51
+   ]
+  },
+  {
+   "id": 1080,
+   "name": "Res_G",
+   "spriteDir": "DefineSprite_1080_Res_G",
+   "frames": 1,
+   "size": [
+    31,
+    26
+   ]
+  },
+  {
+   "id": 1082,
+   "name": "UI_cryR",
+   "spriteDir": "DefineSprite_1082_UI_cryR",
+   "frames": 1,
+   "size": [
+    60,
+    60
+   ]
+  },
+  {
+   "id": 1083,
+   "name": "Res_R",
+   "spriteDir": "DefineSprite_1083_Res_R",
+   "frames": 1,
+   "size": [
+    30,
+    30
+   ]
+  },
+  {
+   "id": 1090,
+   "name": "Ship_cab1",
+   "spriteDir": "DefineSprite_1090_Ship_cab1",
+   "frames": 2,
+   "size": [
+    63,
+    61
+   ]
+  },
+  {
+   "id": 1093,
+   "name": "UI_capacityIcon",
+   "spriteDir": "DefineSprite_1093_UI_capacityIcon",
+   "frames": 1,
+   "size": [
+    29,
+    25
+   ]
+  },
+  {
+   "id": 1096,
+   "name": "UI_fuelIcon",
+   "spriteDir": "DefineSprite_1096_UI_fuelIcon",
+   "frames": 1,
+   "size": [
+    21,
+    25
+   ]
+  },
+  {
+   "id": 1103,
+   "name": "UI_m_settings",
+   "spriteDir": "DefineSprite_1103_UI_m_settings",
+   "frames": 1,
+   "size": [
+    66,
+    66
+   ]
+  },
+  {
+   "id": 1106,
+   "name": "UI_mm_info",
+   "spriteDir": "DefineSprite_1106_UI_mm_info",
+   "frames": 1,
+   "size": [
+    66,
+    99
+   ]
+  },
+  {
+   "id": 1108,
+   "name": "UI_pilotsIcon",
+   "spriteDir": "DefineSprite_1108_UI_pilotsIcon",
+   "frames": 1,
+   "size": [
+    30,
+    25
+   ]
+  },
+  {
+   "id": 1110,
+   "name": "UI_planetIcon",
+   "spriteDir": "DefineSprite_1110_UI_planetIcon",
+   "frames": 1,
+   "size": [
+    22,
+    22
+   ]
+  },
+  {
+   "id": 1114,
+   "name": "UI_playBtn",
+   "spriteDir": "DefineSprite_1114_UI_playBtn",
+   "frames": 1,
+   "size": [
+    95,
+    95
+   ]
+  },
+  {
+   "id": 1116,
+   "name": "UI_title",
+   "spriteDir": "DefineSprite_1116_UI_title",
+   "frames": 1,
+   "size": [
+    441,
+    122
+   ]
+  },
+  {
+   "id": 1118,
+   "name": "UI_titlePic",
+   "spriteDir": "DefineSprite_1118_UI_titlePic",
+   "frames": 1,
+   "size": [
+    252,
+    62
+   ]
+  },
+  {
+   "id": 1119,
+   "name": "And_alert",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1120,
+   "name": "Mus_boss",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1121,
+   "name": "Mus_boss1_i",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1122,
+   "name": "Mus_boss2_i",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1123,
+   "name": "Mus_boss3_i",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1124,
+   "name": "Mus_f3",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1125,
+   "name": "Mus_f3_2_i",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1126,
+   "name": "Mus_f3_i",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1127,
+   "name": "Mus_fn3",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1128,
+   "name": "Mus_fn3_i",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1129,
+   "name": "Mus_fn3_i2",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1130,
+   "name": "Mus_hangar",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1131,
+   "name": "Mus_map",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1132,
+   "name": "Mus_preview",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1133,
+   "name": "Mus_settings",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1134,
+   "name": "Mus_shop",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1135,
+   "name": "Mus_title",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1136,
+   "name": "Mus_title_i",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1137,
+   "name": "Mus_win",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1138,
+   "name": "Snd_achive",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1139,
+   "name": "Snd_bosDie",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1140,
+   "name": "Snd_boss1",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1141,
+   "name": "Snd_boss2",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1142,
+   "name": "Snd_boss3",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1143,
+   "name": "Snd_bosskill",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1144,
+   "name": "Snd_call",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1145,
+   "name": "Snd_click",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1146,
+   "name": "Snd_clickNO",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1147,
+   "name": "Snd_coins",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1148,
+   "name": "Snd_crystal",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1149,
+   "name": "Snd_flyto",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1150,
+   "name": "Snd_gun1",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1151,
+   "name": "Snd_gun2",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1152,
+   "name": "Snd_gun3",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1153,
+   "name": "Snd_heal",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1154,
+   "name": "Snd_jumpFly",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1155,
+   "name": "Snd_laser",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1156,
+   "name": "Snd_laser1",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1157,
+   "name": "Snd_launch",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1158,
+   "name": "Snd_mele1",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1159,
+   "name": "Snd_mele2",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1160,
+   "name": "Snd_mele3",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1161,
+   "name": "Snd_modExp",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1162,
+   "name": "Snd_modPlace",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1163,
+   "name": "Snd_modUp",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1164,
+   "name": "Snd_modWrong",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1165,
+   "name": "Snd_nuke",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1166,
+   "name": "Snd_over",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1167,
+   "name": "Snd_pickup",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1168,
+   "name": "Snd_ray",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1169,
+   "name": "Snd_rock_2",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1170,
+   "name": "Snd_rock_exp1",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1171,
+   "name": "Snd_rock_l1",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1172,
+   "name": "Snd_rock_l2",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1173,
+   "name": "Snd_shield1",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1174,
+   "name": "Snd_shield2",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1175,
+   "name": "Snd_slug1",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1176,
+   "name": "Snd_slug2",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1177,
+   "name": "Snd_slugExp_1",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1178,
+   "name": "Snd_slugExp_2",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1179,
+   "name": "Snd_slugExp_3",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1180,
+   "name": "Snd_teleport",
+   "spriteDir": null,
+   "frames": 0
+  },
+  {
+   "id": 1182,
+   "name": "SplashClass",
+   "spriteDir": "DefineSprite_1182_SplashClass",
+   "frames": 1,
+   "size": [
+    750,
+    480
+   ]
+  }
+ ]
+}

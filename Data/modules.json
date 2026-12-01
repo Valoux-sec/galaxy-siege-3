@@ -1,0 +1,790 @@
+{
+ "types": {
+  "10": {
+   "type": 10,
+   "nameKey": "RIFFLE",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "gunTexture": 37,
+    "bulletType": 0,
+    "isShooter": true
+   },
+   "effects": {},
+   "price": {
+    "start": 3,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 12,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "delay",
+     "start": 90,
+     "fortune": 0.5,
+     "stepMin": 0.82713,
+     "stepRange": -0.166667,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": 8
+    },
+    {
+     "key": "bulletsCount",
+     "start": 2,
+     "fortune": 0.3,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 1,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "damage",
+     "start": 1,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "range",
+     "start": 135,
+     "fortune": 0.35,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 30,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "15": {
+   "type": 15,
+   "nameKey": "LASER",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "gunTexture": 39,
+    "bulletType": 1,
+    "isShooter": true
+   },
+   "effects": {},
+   "price": {
+    "start": 5,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "range",
+     "start": 210,
+     "fortune": 0.35,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 30,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "damage",
+     "start": 1,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "delay",
+     "start": 90,
+     "fortune": 0.5,
+     "stepMin": 0.82713,
+     "stepRange": -0.166667,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": 8
+    },
+    {
+     "key": "HP",
+     "start": 5,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "30": {
+   "type": 30,
+   "nameKey": "ROCKET",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "gunTexture": 34,
+    "bulletName": "rocket",
+    "isShooter": true
+   },
+   "effects": {},
+   "price": {
+    "start": 7,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "damage",
+     "start": 6,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "HP",
+     "start": 5,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "range",
+     "start": 150,
+     "fortune": 0.5,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 30,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "delay",
+     "start": 250,
+     "fortune": 0.3,
+     "stepMin": 0.888573,
+     "stepRange": -0.107143,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": 8
+    }
+   ]
+  },
+  "0": {
+   "type": 0,
+   "nameKey": "CABIN",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 182,
+    "animSpeed": 0.02,
+    "controll": 1
+   },
+   "effects": {},
+   "price": {
+    "start": 45,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 25,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "1": {
+   "type": 1,
+   "nameKey": "CABIN_1",
+   "premium": true,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 196,
+    "animSpeed": 0.021,
+    "controll": 1
+   },
+   "effects": {
+    "premiumOnly": true
+   },
+   "price": {
+    "start": 5,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 7,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "2": {
+   "type": 2,
+   "nameKey": "CABIN_2",
+   "premium": true,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 197,
+    "animSpeed": 0.022,
+    "controll": 1
+   },
+   "effects": {
+    "premiumOnly": true
+   },
+   "price": {
+    "start": 5,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 8,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "3": {
+   "type": 3,
+   "nameKey": "CABIN_3",
+   "premium": true,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 198,
+    "animSpeed": 0.023,
+    "controll": 1
+   },
+   "effects": {
+    "premiumOnly": true
+   },
+   "price": {
+    "start": 5,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 6,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "5": {
+   "type": 5,
+   "nameKey": "FUEL",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 51,
+    "detailAnimation": 54
+   },
+   "effects": {},
+   "price": {
+    "start": 3,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "fuel",
+     "start": 5,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "HP",
+     "start": 4,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "20": {
+   "type": 20,
+   "nameKey": "SHIELD",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 51,
+    "detailAnimation": 52
+   },
+   "effects": {},
+   "price": {
+    "start": 5,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 25,
+     "fortune": 0.5,
+     "stepMin": 1.1881,
+     "stepRange": 0.18,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "range",
+     "start": 40,
+     "fortune": 0.55,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 10,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "40": {
+   "type": 40,
+   "nameKey": "SHIELD2",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 51,
+    "detailAnimation": 138
+   },
+   "effects": {},
+   "price": {
+    "start": 90,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 600,
+     "fortune": 0.5,
+     "stepMin": 1.1881,
+     "stepRange": 0.18,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "range",
+     "start": 80,
+     "fortune": 0.5,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 10,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "25": {
+   "type": 25,
+   "nameKey": "GRABBER",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44
+   },
+   "effects": {},
+   "price": {
+    "start": 8,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "capacity",
+     "start": 6,
+     "fortune": 1.0,
+     "stepMin": 1.5225,
+     "stepRange": 0.5,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "range",
+     "start": 90,
+     "fortune": 1.0,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 70,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "HP",
+     "start": 5,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "35": {
+   "type": 35,
+   "nameKey": "ALIENGUN",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 55,
+    "gunTexture": 41,
+    "bulletType": 4,
+    "isShooter": true
+   },
+   "effects": {},
+   "price": {
+    "start": 14,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 10,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "delay",
+     "start": 90,
+     "fortune": 0.5,
+     "stepMin": 0.82713,
+     "stepRange": -0.166667,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": 8
+    },
+    {
+     "key": "bulletsCount",
+     "start": 2,
+     "fortune": 0.3,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 1,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "damage",
+     "start": 2,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "range",
+     "start": 180,
+     "fortune": 0.35,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 30,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "36": {
+   "type": 36,
+   "nameKey": "PLASMA",
+   "premium": true,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "gunTexture": 163,
+    "bulletType": 5,
+    "isShooter": true
+   },
+   "effects": {
+    "premiumOnly": true
+   },
+   "price": {
+    "start": 14,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "damage",
+     "start": 10,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "range",
+     "start": 220,
+     "fortune": 0.5,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 30,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "HP",
+     "start": 20,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "delay",
+     "start": 70,
+     "fortune": 0.5,
+     "stepMin": 0.82713,
+     "stepRange": -0.166667,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": 8
+    },
+    {
+     "key": "bulletsCount",
+     "start": 2,
+     "fortune": 0.3,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 1,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "50": {
+   "type": 50,
+   "nameKey": "CRAFTED",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "gunTexture": 45,
+    "bulletType": 0,
+    "isShooter": true
+   },
+   "effects": {},
+   "price": null,
+   "parameters": [],
+   "crafted": true
+  },
+  "55": {
+   "type": 55,
+   "nameKey": "NUKE",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "button": "mod_nuke"
+   },
+   "effects": {},
+   "price": null,
+   "parameters": [],
+   "special": {
+    "button": true,
+    "priceByLevel": [
+     100,
+     300,
+     600
+    ],
+    "HP": 20
+   }
+  },
+  "56": {
+   "type": 56,
+   "nameKey": "HEAL",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "button": "mod_heal"
+   },
+   "effects": {},
+   "price": null,
+   "parameters": [],
+   "special": {
+    "button": true,
+    "priceFormula": "50 * (int(level*level) / 2 + 1)",
+    "HP": 15
+   }
+  },
+  "57": {
+   "type": 57,
+   "nameKey": "CALL",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "button": "mod_call"
+   },
+   "effects": {},
+   "price": null,
+   "parameters": [],
+   "special": {
+    "button": true,
+    "priceByLevel": [
+     100,
+     300,
+     600
+    ],
+    "HP": "10 * level"
+   }
+  }
+ },
+ "startingUnlocks": [
+  [
+   5,
+   1
+  ],
+  [
+   10,
+   1
+  ],
+  [
+   15,
+   1
+  ],
+  [
+   25,
+   1
+  ]
+ ],
+ "premiumUnlocks": [
+  [
+   36,
+   1
+  ],
+  [
+   36,
+   3
+  ],
+  [
+   36,
+   5
+  ],
+  [
+   36,
+   10
+  ],
+  [
+   1,
+   5
+  ],
+  [
+   2,
+   5
+  ],
+  [
+   3,
+   5
+  ]
+ ],
+ "premiumPricesUsdByLevel": [
+  0,
+  0.99,
+  0.99,
+  1.99,
+  1.99,
+  2.99,
+  2.99,
+  2.99,
+  2.99,
+  2.99,
+  3.99,
+  3.99,
+  3.99,
+  3.99
+ ],
+ "purchaseModel": "none — achats integres exclus du remake",
+ "crafted": {
+  "type": 50,
+  "levelFormula": "R + G + B - 2",
+  "damage": "R + 1",
+  "range": "95 + 25 * G",
+  "bulletsCount": "B",
+  "HP": "5 + 2 * (R + G + B)",
+  "price": "4 * (R + G + B)",
+  "engineersUsed": "R + G + B"
+ },
+ "notes": {
+  "growth": "ParametersSet.getValues(): 2 pas aleatoires par niveau, amorce par type*12567",
+  "order": "l'ordre des parametres est celui de `all` (determinant pour les pas)",
+  "premium": "types 1, 2, 3 et 36 : debloques par achat integre dans l'original"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "sizes": {
+  "small": {
+   "waveSize": 1,
+   "sprite": "alien_L",
+   "bounds": 15
+  },
+  "middle": {
+   "waveSize": 8,
+   "sprite": "alien_M",
+   "bounds": 24
+  },
+  "big": {
+   "waveSize": 64,
+   "sprite": "alien_B",
+   "bounds": 35
+  }
+ },
+ "generation": {
+  "wavePower": {
+   "base": 0.05,
+   "random": 0.3
+  },
+  "waveFrequency": {
+   "base": 0.02,
+   "random": 0.2
+  },
+  "hp": {
+   "perWavePower": 1,
+   "sizeDivisor": 2,
+   "minSizeFactor": 1
+  },
+  "range": {
+   "shooter": 80,
+   "melee": 50
+  },
+  "shooterChance": 0.5,
+  "kamikazeChance": 0.5,
+  "damage": 1,
+  "baseDelay": 180,
+  "delayMultiplierPerStep": 0.95,
+  "speed": 0.05,
+  "attackSpeed": 0.05,
+  "modifierCount": {
+   "levelDivisor": 5
+  },
+  "modifiers": {
+   "damage": 1,
+   "range": 10,
+   "rangeMax": 250,
+   "speed": 0.02,
+   "delayMultiplier": 0.95,
+   "attackSpeed": 0.1
+  },
+  "big": {
+   "rangeBonus": 30,
+   "damageBase": 6,
+   "damageLevelDivisor": 4
+  },
+  "kamikazeDamageMultiplier": 2,
+  "sizeSpeedDivisor": {
+   "sqrt": true,
+   "divisor": 2,
+   "min": 1
+  },
+  "melee": {
+   "launchSpeedMultiplier": 30,
+   "friction": 0.95
+  }
+ },
+ "waveSpawning": {
+  "enemyCap": 130,
+  "waveCount": {
+   "base": 2,
+   "random": 2
+  },
+  "wavePowerShare": 0.28,
+  "spawnOrderByDistance": true,
+  "composition": {
+   "bigCost": 16,
+   "middleCost": 4,
+   "smallCost": 1
+  }
+ }
+}

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaxy Siege 3 — rendu de contrôle des données</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131822;
+    --line: #263042;
+    --text: #d7deea;
+    --muted: #8b97ab;
+    --accent: #57d2c4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column;
+    height: 100vh; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+    padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  header h1 { font-size: 15px; margin: 0; letter-spacing: .2px; }
+  header .stats { color: var(--muted); font-size: 12px; }
+  header .stats b { color: var(--text); font-weight: 600; }
+  main { flex: 1; display: grid; grid-template-columns: 290px minmax(0, 1fr) 300px; min-height: 0; }
+  aside { overflow: auto; background: var(--panel); }
+  aside:first-child { border-right: 1px solid var(--line); }
+  aside:last-child { border-left: 1px solid var(--line); }
+  aside h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .09em;
+    color: var(--muted); margin: 14px 14px 6px;
+  }
+  .scenes { display: flex; flex-direction: column; gap: 2px; padding: 0 8px 8px; }
+  .scenes button {
+    display: flex; justify-content: space-between; gap: 8px;
+    background: transparent; color: var(--text); border: 1px solid transparent;
+    border-radius: 4px; padding: 5px 8px; font: inherit; text-align: left; cursor: pointer;
+  }
+  .scenes button:hover { background: #1a2230; }
+  .scenes button.on { background: #173432; border-color: #2c6c66; }
+  .scenes button span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tree { padding: 0 8px 24px; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+  .tree div {
+    padding: 1px 6px; border-radius: 3px; cursor: pointer;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #aeb9c9;
+  }
+  .tree div:hover { background: #1a2230; }
+  .tree div.on { background: #3a2c12; color: #ffd9a0; }
+  .tree .cls { color: #6f8fb8; }
+  .tree .anim { color: var(--accent); }
+  .stage-wrap { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .toolbar {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 8px 12px; border-bottom: 1px solid var(--line); background: #10151e;
+  }
+  .toolbar label { display: flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; }
+  .toolbar input { accent-color: var(--accent); }
+  .toolbar .scene-name { color: var(--accent); font-weight: 600; margin-right: auto; }
+  .canvas-box {
+    flex: 1; min-height: 0; overflow: auto; padding: 16px;
+    display: flex; align-items: flex-start; justify-content: center;
+  }
+  canvas {
+    width: 100%; max-width: 984px; aspect-ratio: 820 / 480; height: auto;
+    background: #000; border: 1px solid #2b3648; border-radius: 3px;
+  }
+  .legend { color: var(--muted); font-size: 11px; padding: 0 16px 12px; }
+  .legend b { color: var(--text); font-weight: 600; }
+  .attrs { padding: 0 12px 24px; }
+  .attrs pre, #sceneAttrs {
+    margin: 0; padding: 10px; background: #0d1219; border: 1px solid var(--line);
+    border-radius: 4px; font-size: 11px; overflow: auto; max-height: 45vh; color: #c8d3e2;
+  }
+  #sceneAttrs { margin: 0 12px 24px; max-height: 20vh; }
+  .error {
+    margin: 24px; padding: 14px 16px; border: 1px solid #7a3b3b; background: #2a1414;
+    border-radius: 4px; color: #ffc9c9; max-width: 760px;
+  }
+  .error code { color: #fff; background: #000; padding: 1px 5px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Galaxy Siege 3 — rendu de contrôle</h1>
+  <div class="stats">
+    <b>11</b> scènes nommées · <b>202</b>/<b>205</b> textures reliées à un sprite
+    · scènes <code>HISTORY:*</code> exclues
+  </div>
+</header>
+<main>
+  <aside>
+    <h2>Scènes</h2>
+    <div class="scenes" id="scenes"></div>
+    <h2>Nœuds</h2>
+    <div class="tree" id="tree"></div>
+  </aside>
+  <section class="stage-wrap">
+    <div class="toolbar">
+      <span class="scene-name" id="sceneName">—</span>
+      <label><input type="checkbox" id="opt-outline"> contours</label>
+      <label><input type="checkbox" id="opt-labels"> noms</label>
+      <label><input type="checkbox" id="opt-grid"> grille 50 px</label>
+    </div>
+    <div class="canvas-box"><canvas id="stage" width="820" height="480"></canvas></div>
+    <div class="legend">
+      <b>Images</b> : textures d'origine (image <code>frame</code>, sinon la première).
+      <b>Croix</b> : nœud sans texture (texte, bouton, logique). <b>Pointillés</b> : contours.
+      Les textes dynamiques ne sont pas rendus : seuls leurs ancrages le sont.
+    </div>
+  </section>
+  <aside>
+    <h2>Attributs du nœud</h2>
+    <div class="attrs"><pre id="attrs">Sélectionnez un nœud dans l'arbre.</pre></div>
+    <h2>Scène</h2>
+    <pre id="sceneAttrs"></pre>
+  </aside>
+</main>
+<div class="error" id="error" hidden></div>
+<script>
+(() => {
+  "use strict";
+  const STAGE_W = 820, STAGE_H = 480;
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("stage");
+  const ctx = canvas.getContext("2d");
+  const opts = { outline: false, labels: false, grid: false };
+  const images = new Map();
+  let DATA = null;
+  let sceneName = null;
+  let selected = null;
+  let selectedMatrix = null;
+
+  function fail(message, detail) {
+    const box = $("error");
+    box.hidden = false;
+    box.innerHTML = message + (detail ? `<br><br><code>${detail}</code>` : "");
+  }
+
+  async function load() {
+    try {
+      const [scenes, textures, objects] = await Promise.all([
+        fetch("../scenes.json").then((r) => r.json()),
+        fetch("../textures.json").then((r) => r.json()),
+        fetch("../objects.json").then((r) => r.json()),
+      ]);
+      DATA = { scenes, textures, objects };
+      buildSceneList();
+      const requested = new URLSearchParams(location.search).get("scene");
+      const first = scenes.scenes[requested] ? requested : Object.keys(scenes.scenes)[0];
+      buildTree(selectScene(first));
+    } catch (error) {
+      fail("Impossible de charger les données. Ouvrez cette page via un serveur local " +
+           "lancé à la racine du projet, pas en <code>file://</code>.", String(error));
+    }
+  }
+
+  function countNodes(node) {
+    return 1 + (node.children || []).reduce((sum, child) => sum + countNodes(child), 0);
+  }
+
+  function buildSceneList() {
+    const holder = $("scenes");
+    holder.innerHTML = "";
+    for (const [name, scene] of Object.entries(DATA.scenes.scenes)) {
+      const button = document.createElement("button");
+      button.dataset.scene = name;
+      button.innerHTML = `<span>${name}</span><span>${countNodes(scene)}</span>`;
+      button.addEventListener("click", () => {
+        selected = null;
+        $("attrs").textContent = "Sélectionnez un nœud dans l'arbre.";
+        buildTree(selectScene(name));
+      });
+      holder.appendChild(button);
+    }
+  }
+
+  function selectScene(name) {
+    sceneName = name;
+    for (const button of document.querySelectorAll(".scenes button")) {
+      button.classList.toggle("on", button.dataset.scene === name);
+    }
+    const scene = DATA.scenes.scenes[name];
+    $("sceneName").textContent = `${name} · ${countNodes(scene)} nœuds`;
+    const attrs = { ...scene.attrs };
+    attrs.music = [attrs.music_intro, attrs.music_loop].filter((v) => v != null).join(" / ") || null;
+    $("sceneAttrs").textContent = JSON.stringify(attrs, null, 1);
+    loadImages(scene).then(() => {
+      if (sceneName === name) draw();
+    });
+    return scene;
+  }
+
+  function buildTree(scene) {
+    const holder = $("tree");
+    holder.innerHTML = "";
+    const walk = (node, depth) => {
+      const row = document.createElement("div");
+      row.style.paddingLeft = `${6 + depth * 12}px`;
+      const label = node.name || node.key || node.attrs.name || "";
+      const anim = node.attrs.animation != null ? ` #${node.attrs.animation}` : "";
+      row.innerHTML = `<span class="cls">${node.class}</span>${label ? " " + label : ""}` +
+        (anim ? `<span class="anim">${anim}</span>` : "");
+      row.title = JSON.stringify(node.attrs);
+      row.addEventListener("click", () => {
+        selected = node;
+        for (const other of holder.children) other.classList.remove("on");
+        row.classList.add("on");
+        $("attrs").textContent = JSON.stringify(
+          { class: node.class, classId: node.classId, key: node.key, attrs: node.attrs }, null, 1);
+        draw();
+      });
+      holder.appendChild(row);
+      (node.children || []).forEach((child) => walk(child, depth + 1));
+    };
+    walk(scene, 0);
+  }
+
+  function nodeTransform(node) {
+    const a = node.attrs;
+    return {
+      x: a.x ?? 0,
+      y: a.y ?? 0,
+      r: a.r ?? 0,
+      // `scale` est une propriete uniforme redondante : la transformation
+      // Flash effective est scaleX/scaleY. Ne pas multiplier les deux.
+      sx: a.scaleX ?? a.scale ?? 1,
+      sy: a.scaleY ?? a.scale ?? 1,
+      alpha: a.alpha ?? 1,
+    };
+  }
+
+  function collectTextures(node, out, seenObjects, depth = 0) {
+    if (depth > 12) return;
+    if (node.attrs.animation != null) out.add(node.attrs.animation);
+    const ref = node.attrs.libReference;
+    if (ref && DATA.objects.objects[ref] && !seenObjects.has(ref)) {
+      seenObjects.add(ref);
+      collectTextures(DATA.objects.objects[ref], out, seenObjects, depth + 1);
+    }
+    (node.children || []).forEach((child) => collectTextures(child, out, seenObjects, depth + 1));
+  }
+
+  function spriteUrl(tex, frame) {
+    const count = tex.sprite.frames || 1;
+    const index = Math.max(0, Math.min(frame | 0, count - 1)) + 1;
+    return `/apk-work/decompiled/sprites/${tex.sprite.dir}/${index}.png`;
+  }
+
+  function loadImages(scene) {
+    const used = new Set();
+    collectTextures(scene, used, new Set());
+    const jobs = [];
+    for (const id of used) {
+      const tex = DATA.textures.textures[id];
+      if (!tex || !tex.sprite) continue;
+      for (let frame = 0; frame < (tex.sprite.frames || 1); frame++) {
+        const url = spriteUrl(tex, frame);
+        if (images.has(url)) continue;
+        const image = new Image();
+        const promise = new Promise((resolve) => {
+          image.onload = resolve;
+          image.onerror = resolve;
+        });
+        image.src = url;
+        images.set(url, image);
+        jobs.push(promise);
+      }
+    }
+    return Promise.all(jobs);
+  }
+
+  function drawTexture(node) {
+    const a = node.attrs;
+    const tex = DATA.textures.textures[a.animation];
+    if (!tex || !tex.sprite) return false;
+    const url = spriteUrl(tex, a.frame ?? 0);
+    const image = images.get(url);
+    if (!image || !image.complete || !image.naturalWidth) return false;
+    const r = tex.rect;
+    // Moteur : quad [-1,1] projete sur `w_Global = scaleX * textureW`
+    // (textureW = largeur/2), centre sur (x, y), decale de `mid`. Les
+    // textures sont donc dessinees centrees, pas a `rect.x/rect.y`.
+    const ox = -(tex.mid?.x ?? 0);
+    const oy = -(tex.mid?.y ?? 0);
+    if (a.x_repeat != null || a.y_repeat != null) {
+      const rx = Math.max(1, a.x_repeat ?? 1);
+      const ry = Math.max(1, a.y_repeat ?? 1);
+      const tw = r.w / rx;
+      const th = r.h / ry;
+      for (let i = 0; i < Math.ceil(rx); i++) {
+        for (let j = 0; j < Math.ceil(ry); j++) {
+          ctx.drawImage(image, ox - r.w / 2 + i * tw, oy - r.h / 2 + j * th, tw, th);
+        }
+      }
+    } else {
+      ctx.drawImage(image, ox - r.w / 2, oy - r.h / 2, r.w, r.h);
+    }
+    return true;
+  }
+
+  function drawReference(node, seen) {
+    const ref = node.attrs.libReference;
+    const object = DATA.objects.objects[ref];
+    if (!object || seen.has(ref)) return false;
+    seen.add(ref);
+    drawChildren(object, seen);
+    seen.delete(ref);
+    return true;
+  }
+
+  function drawChildren(node, seen) {
+    for (const child of node.children || []) drawNode(child, seen);
+  }
+
+  function drawTextMarker(attrs, scale) {
+    const size = 6 / scale;
+    ctx.strokeStyle = "#c86bd8";
+    ctx.lineWidth = 1 / scale;
+    ctx.beginPath();
+    ctx.moveTo(-size, 0); ctx.lineTo(size, 0);
+    ctx.moveTo(0, -size); ctx.lineTo(0, size);
+    ctx.stroke();
+    if (opts.labels) {
+      const label = attrs.translatableID || attrs.text || attrs.name;
+      if (label) {
+        ctx.fillStyle = "#e6b7f2";
+        ctx.font = `${8 / scale}px ui-monospace, monospace`;
+        ctx.fillText(String(label).slice(0, 24), size + 2 / scale, 3 / scale);
+      }
+    }
+  }
+
+  function drawMarker(node, t) {
+    const scale = Math.sqrt(Math.abs(t.sx * t.sy)) || 1;
+    if (opts.outline) {
+      ctx.strokeStyle = "rgba(120, 200, 255, .55)";
+      ctx.lineWidth = 1 / scale;
+      ctx.setLineDash([3 / scale, 3 / scale]);
+      ctx.strokeRect(-2 / scale, -2 / scale, 4 / scale, 4 / scale);
+      ctx.setLineDash([]);
+    }
+    if (opts.labels) {
+      const label = node.name || node.key || node.attrs.name || node.class;
+      ctx.fillStyle = "rgba(160, 210, 255, .9)";
+      ctx.font = `${7 / scale}px ui-monospace, monospace`;
+      ctx.fillText(String(label).slice(0, 22), 4 / scale, -4 / scale);
+    }
+  }
+
+  function drawNode(node, seen) {
+    const a = node.attrs;
+    if (a.visible === false) return;
+    const t = nodeTransform(node);
+    if (t.sx === 0 || t.sy === 0) return;
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    if (t.r) ctx.rotate(t.r);
+    ctx.scale(t.sx, t.sy);
+    ctx.globalAlpha *= t.alpha;
+
+    if (node === selected) selectedMatrix = ctx.getTransform();
+
+    let drawn = false;
+    if (a.animation != null) drawn = drawTexture(node);
+    if (!drawn && a.libReference) drawn = drawReference(node, seen);
+    if (!drawn && node.classId === 4) drawTextMarker(a, Math.sqrt(Math.abs(t.sx * t.sy)) || 1);
+
+    drawChildren(node, seen);
+    if (opts.outline || opts.labels) drawMarker(node, t);
+    ctx.restore();
+  }
+
+  function drawSelection() {
+    if (!selectedMatrix) return;
+    const point = selectedMatrix.transformPoint(new DOMPoint(0, 0));
+    ctx.save();
+    ctx.strokeStyle = "#ffb454";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(point.x, point.y, 9, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(point.x - 14, point.y); ctx.lineTo(point.x + 14, point.y);
+    ctx.moveTo(point.x, point.y - 14); ctx.lineTo(point.x, point.y + 14);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    selectedMatrix = null;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, STAGE_W, STAGE_H);
+
+    const scene = DATA.scenes.scenes[sceneName];
+    if (!scene) return;
+    const a = scene.attrs;
+    if ([a.bgR, a.bgG, a.bgB].every((v) => v != null)) {
+      const rgb = [a.bgR, a.bgG, a.bgB].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255));
+      ctx.fillStyle = `rgb(${rgb.join(",")})`;
+    } else {
+      ctx.fillStyle = "#000";
+    }
+    ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+
+    if (opts.grid) {
+      ctx.strokeStyle = "rgba(87, 210, 196, .18)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= STAGE_W; x += 50) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, STAGE_H); }
+      for (let y = 0; y <= STAGE_H; y += 50) { ctx.moveTo(0, y + .5); ctx.lineTo(STAGE_W, y + .5); }
+      ctx.stroke();
+    }
+
+    drawNode(scene, new Set());
+    if (selected) drawSelection();
+  }
+
+  for (const [name, id] of [["outline", "opt-outline"], ["labels", "opt-labels"], ["grid", "opt-grid"]]) {
+    $(id).addEventListener("change", (event) => {
+      opts[name] = event.target.checked;
+      draw();
+    });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+{
+ "generator": "tools/convert_apk.py",
+ "inputs": {
+  "apk": {
+   "file": "galaxy-siege-3.apk",
+   "sha256": "d4ae69073b832fca04c5911858b3b122bba469dcae4968a358395499575e06c7",
+   "bytes": 20469242
+  },
+  "swf": {
+   "file": "apk-work\\apk\\assets\\Executorandroid.swf",
+   "sha256": "cbe477b84aa0ca69d44b2c6e379a4cdf90268579dc3d5987455059d41ad2b1d5",
+   "bytes": 9175039
+  }
+ },
+ "counts": {
+  "scenes": 11,
+  "historyEntriesExcluded": 402,
+  "objects": 127,
+  "textures": 205,
+  "texturesWithSprite": 202,
+  "symbols": 289,
+  "sounds": 62,
+  "fonts": 2,
+  "textKeys": {
+   "default": 140,
+   "ru": 140
+  },
+  "modules": 17
+ },
+ "outputs": {
+  "registry": {
+   "file": "class_registry.json",
+   "bytes": 2623,
+   "sha256": "21f00e9390950f60a84bae9f39feabc5aab0f3cf41e0251846e012bec32da2a1"
+  },
+  "scenes": {
+   "file": "scenes.json",
+   "bytes": 169790,
+   "sha256": "04428536dab6464d49db4dfb103250ead0748f05e9461cf8fdf16e01001bb2d8"
+  },
+  "objects": {
+   "file": "objects.json",
+   "bytes": 254949,
+   "sha256": "6fa9579e12930fec6b4fe22a88f046f652be768ee875713c7565c24feb9a9cf6"
+  },
+  "textures": {
+   "file": "textures.json",
+   "bytes": 63377,
+   "sha256": "eca6b861ba55871a3270dc60199d1433109d3066e5439d0dc34f3f11a396240b"
+  },
+  "symbols": {
+   "file": "symbols.json",
+   "bytes": 40933,
+   "sha256": "467fcf99a16c83c83ace842b2c7bea07b81e44d716f3a1d09f98458af822ec2e"
+  },
+  "sounds": {
+   "file": "sounds.json",
+   "bytes": 9129,
+   "sha256": "83258818316ecfda667f24b35efd52574ce0475e96ca57fd3dbfd0e0f4ee0912"
+  },
+  "fonts": {
+   "file": "fonts.json",
+   "bytes": 258,
+   "sha256": "4892bff5d660eb1fc302666fa802b54a8f265de958b767bb933fbd4e79207e39"
+  },
+  "texts": {
+   "file": "texts.json",
+   "bytes": 13584,
+   "sha256": "e6f31cfb46997fd524793d8082ff6df68ddf5d0ec1f9fc9a7d3b9b9abbde1a7f"
+  },
+  "modules": {
+   "file": "modules.json",
+   "bytes": 14996,
+   "sha256": "e43d44613ce1811b6675855dd3ab155dfe7ecb1d225c4e802475f7fcc4ee9bfc"
+  },
+  "enemies": {
+   "file": "enemies.json",
+   "bytes": 1437,
+   "sha256": "0832c76daceaf24686c2d5f871036a1a14930587191d2abe9ecc65711b3afe62"
+  },
+  "levels": {
+   "file": "levels.json",
+   "bytes": 3813,
+   "sha256": "2f6faaaac12ac033c82a07a7c8201e97b83fbbcd47b2a8c71e8fe366c6bdec52"
+  },
+  "viewer": {
+   "file": "control/index.html",
+   "bytes": 16326,
+   "sha256": "d5b56cd99219d5ade937b635612c8abcacb3abfab57b8a6a893c61905bd77bf7"
+  }
+ },
+ "notes": [
+  "Donnees issues de l'APK 1.1.0 (Adobe AIR) : aucune valeur inventee.",
+  "Les scènes HISTORY:* (états d'undo de l'éditeur) sont exclues.",
+  "Les achats intégrés sont exclus : modules premium documentés, acquisition non définie.",
+  "Rendu de contrôle : lancer un serveur local à la racine (python -m http.server)."
+ ]
+}

@@ -1,0 +1,500 @@
+{
+ "sounds": [
+  {
+   "index": 1,
+   "name": "Snd_achive",
+   "charId": 1138,
+   "file": "1138_Snd_achive.mp3",
+   "bytes": 16790,
+   "music": false
+  },
+  {
+   "index": 2,
+   "name": "Snd_click",
+   "charId": 1145,
+   "file": "1145_Snd_click.mp3",
+   "bytes": 3650,
+   "music": false
+  },
+  {
+   "index": 3,
+   "name": "Snd_over",
+   "charId": 1166,
+   "file": "1166_Snd_over.mp3",
+   "bytes": 2920,
+   "music": false
+  },
+  {
+   "index": 4,
+   "name": "Mus_title",
+   "charId": 1135,
+   "file": "1135_Mus_title.mp3",
+   "bytes": 996815,
+   "music": true
+  },
+  {
+   "index": 5,
+   "name": "Mus_title_i",
+   "charId": 1136,
+   "file": "1136_Mus_title_i.mp3",
+   "bytes": 367555,
+   "music": true
+  },
+  {
+   "index": 6,
+   "name": "Mus_boss",
+   "charId": 1120,
+   "file": "1120_Mus_boss.mp3",
+   "bytes": 387630,
+   "music": true
+  },
+  {
+   "index": 7,
+   "name": "Mus_boss1_i",
+   "charId": 1121,
+   "file": "1121_Mus_boss1_i.mp3",
+   "bytes": 60225,
+   "music": true
+  },
+  {
+   "index": 8,
+   "name": "Mus_f3",
+   "charId": 1124,
+   "file": "1124_Mus_f3.mp3",
+   "bytes": 859575,
+   "music": true
+  },
+  {
+   "index": 9,
+   "name": "Mus_f3_i",
+   "charId": 1126,
+   "file": "1126_Mus_f3_i.mp3",
+   "bytes": 457345,
+   "music": true
+  },
+  {
+   "index": 10,
+   "name": "Mus_win",
+   "charId": 1137,
+   "file": "1137_Mus_win.mp3",
+   "bytes": 104755,
+   "music": true
+  },
+  {
+   "index": 11,
+   "name": "Mus_hangar",
+   "charId": 1130,
+   "file": "1130_Mus_hangar.mp3",
+   "bytes": 223015,
+   "music": true
+  },
+  {
+   "index": 12,
+   "name": "Mus_map",
+   "charId": 1131,
+   "file": "1131_Mus_map.mp3",
+   "bytes": 228125,
+   "music": true
+  },
+  {
+   "index": 13,
+   "name": "Mus_shop",
+   "charId": 1134,
+   "file": "1134_Mus_shop.mp3",
+   "bytes": 259150,
+   "music": true
+  },
+  {
+   "index": 14,
+   "name": "Snd_crystal",
+   "charId": 1148,
+   "file": "1148_Snd_crystal.mp3",
+   "bytes": 2920,
+   "music": false
+  },
+  {
+   "index": 15,
+   "name": "Snd_clickNO",
+   "charId": 1146,
+   "file": "1146_Snd_clickNO.mp3",
+   "bytes": 4745,
+   "music": false
+  },
+  {
+   "index": 16,
+   "name": "Snd_laser",
+   "charId": 1155,
+   "file": "1155_Snd_laser.mp3",
+   "bytes": 6570,
+   "music": false
+  },
+  {
+   "index": 17,
+   "name": "Snd_pickup",
+   "charId": 1167,
+   "file": "1167_Snd_pickup.mp3",
+   "bytes": 7665,
+   "music": false
+  },
+  {
+   "index": 18,
+   "name": "Snd_coins",
+   "charId": 1147,
+   "file": "1147_Snd_coins.mp3",
+   "bytes": 9490,
+   "music": false
+  },
+  {
+   "index": 19,
+   "name": "Snd_modPlace",
+   "charId": 1162,
+   "file": "1162_Snd_modPlace.mp3",
+   "bytes": 9490,
+   "music": false
+  },
+  {
+   "index": 20,
+   "name": "Snd_modWrong",
+   "charId": 1164,
+   "file": "1164_Snd_modWrong.mp3",
+   "bytes": 2920,
+   "music": false
+  },
+  {
+   "index": 21,
+   "name": "Snd_modUp",
+   "charId": 1163,
+   "file": "1163_Snd_modUp.mp3",
+   "bytes": 7300,
+   "music": false
+  },
+  {
+   "index": 22,
+   "name": "Snd_gun1",
+   "charId": 1150,
+   "file": "1150_Snd_gun1.mp3",
+   "bytes": 4745,
+   "music": false
+  },
+  {
+   "index": 23,
+   "name": "Snd_gun2",
+   "charId": 1151,
+   "file": "1151_Snd_gun2.mp3",
+   "bytes": 3285,
+   "music": false
+  },
+  {
+   "index": 24,
+   "name": "Snd_gun3",
+   "charId": 1152,
+   "file": "1152_Snd_gun3.mp3",
+   "bytes": 3650,
+   "music": false
+  },
+  {
+   "index": 25,
+   "name": "And_alert",
+   "charId": 1119,
+   "file": "1119_And_alert.mp3",
+   "bytes": 48180,
+   "music": false
+  },
+  {
+   "index": 26,
+   "name": "Snd_nuke",
+   "charId": 1165,
+   "file": "1165_Snd_nuke.mp3",
+   "bytes": 32485,
+   "music": false
+  },
+  {
+   "index": 27,
+   "name": "Snd_flyto",
+   "charId": 1149,
+   "file": "1149_Snd_flyto.mp3",
+   "bytes": 25550,
+   "music": false
+  },
+  {
+   "index": 28,
+   "name": "Snd_ray",
+   "charId": 1168,
+   "file": "1168_Snd_ray.mp3",
+   "bytes": 10950,
+   "music": false
+  },
+  {
+   "index": 29,
+   "name": "Snd_mele1",
+   "charId": 1158,
+   "file": "1158_Snd_mele1.mp3",
+   "bytes": 6935,
+   "music": false
+  },
+  {
+   "index": 30,
+   "name": "Snd_mele2",
+   "charId": 1159,
+   "file": "1159_Snd_mele2.mp3",
+   "bytes": 9855,
+   "music": false
+  },
+  {
+   "index": 31,
+   "name": "Snd_mele3",
+   "charId": 1160,
+   "file": "1160_Snd_mele3.mp3",
+   "bytes": 9490,
+   "music": false
+  },
+  {
+   "index": 32,
+   "name": "Snd_laser1",
+   "charId": 1156,
+   "file": "1156_Snd_laser1.mp3",
+   "bytes": 6205,
+   "music": false
+  },
+  {
+   "index": 33,
+   "name": "Snd_shield1",
+   "charId": 1173,
+   "file": "1173_Snd_shield1.mp3",
+   "bytes": 2920,
+   "music": false
+  },
+  {
+   "index": 34,
+   "name": "Snd_shield2",
+   "charId": 1174,
+   "file": "1174_Snd_shield2.mp3",
+   "bytes": 3650,
+   "music": false
+  },
+  {
+   "index": 35,
+   "name": "Snd_slug1",
+   "charId": 1175,
+   "file": "1175_Snd_slug1.mp3",
+   "bytes": 4745,
+   "music": false
+  },
+  {
+   "index": 36,
+   "name": "Snd_slug2",
+   "charId": 1176,
+   "file": "1176_Snd_slug2.mp3",
+   "bytes": 5475,
+   "music": false
+  },
+  {
+   "index": 37,
+   "name": "Snd_modExp",
+   "charId": 1161,
+   "file": "1161_Snd_modExp.mp3",
+   "bytes": 11680,
+   "music": false
+  },
+  {
+   "index": 38,
+   "name": "Snd_heal",
+   "charId": 1153,
+   "file": "1153_Snd_heal.mp3",
+   "bytes": 28470,
+   "music": false
+  },
+  {
+   "index": 39,
+   "name": "Snd_teleport",
+   "charId": 1180,
+   "file": "1180_Snd_teleport.mp3",
+   "bytes": 24090,
+   "music": false
+  },
+  {
+   "index": 40,
+   "name": "Mus_settings",
+   "charId": 1133,
+   "file": "1133_Mus_settings.mp3",
+   "bytes": 115705,
+   "music": true
+  },
+  {
+   "index": 41,
+   "name": "Mus_preview",
+   "charId": 1132,
+   "file": "1132_Mus_preview.mp3",
+   "bytes": 178120,
+   "music": true
+  },
+  {
+   "index": 42,
+   "name": "Snd_launch",
+   "charId": 1157,
+   "file": "1157_Snd_launch.mp3",
+   "bytes": 66065,
+   "music": false
+  },
+  {
+   "index": 43,
+   "name": "Snd_rock_2",
+   "charId": 1169,
+   "file": "1169_Snd_rock_2.mp3",
+   "bytes": 25915,
+   "music": false
+  },
+  {
+   "index": 44,
+   "name": "Snd_rock_exp1",
+   "charId": 1170,
+   "file": "1170_Snd_rock_exp1.mp3",
+   "bytes": 25915,
+   "music": false
+  },
+  {
+   "index": 45,
+   "name": "Snd_rock_l1",
+   "charId": 1171,
+   "file": "1171_Snd_rock_l1.mp3",
+   "bytes": 14965,
+   "music": false
+  },
+  {
+   "index": 46,
+   "name": "Snd_rock_l2",
+   "charId": 1172,
+   "file": "1172_Snd_rock_l2.mp3",
+   "bytes": 25550,
+   "music": false
+  },
+  {
+   "index": 47,
+   "name": "Snd_slugExp_1",
+   "charId": 1177,
+   "file": "1177_Snd_slugExp_1.mp3",
+   "bytes": 5475,
+   "music": false
+  },
+  {
+   "index": 48,
+   "name": "Snd_slugExp_2",
+   "charId": 1178,
+   "file": "1178_Snd_slugExp_2.mp3",
+   "bytes": 14965,
+   "music": false
+  },
+  {
+   "index": 49,
+   "name": "Snd_slugExp_3",
+   "charId": 1179,
+   "file": "1179_Snd_slugExp_3.mp3",
+   "bytes": 16060,
+   "music": false
+  },
+  {
+   "index": 50,
+   "name": "Snd_bosDie",
+   "charId": 1139,
+   "file": "1139_Snd_bosDie.mp3",
+   "bytes": 66795,
+   "music": false
+  },
+  {
+   "index": 51,
+   "name": "Snd_bosskill",
+   "charId": 1143,
+   "file": "1143_Snd_bosskill.mp3",
+   "bytes": 27010,
+   "music": false
+  },
+  {
+   "index": 52,
+   "name": "Snd_boss1",
+   "charId": 1140,
+   "file": "1140_Snd_boss1.mp3",
+   "bytes": 32485,
+   "music": false
+  },
+  {
+   "index": 53,
+   "name": "Snd_boss2",
+   "charId": 1141,
+   "file": "1141_Snd_boss2.mp3",
+   "bytes": 29200,
+   "music": false
+  },
+  {
+   "index": 54,
+   "name": "Snd_boss3",
+   "charId": 1142,
+   "file": "1142_Snd_boss3.mp3",
+   "bytes": 72270,
+   "music": false
+  },
+  {
+   "index": 55,
+   "name": "Mus_boss2_i",
+   "charId": 1122,
+   "file": "1122_Mus_boss2_i.mp3",
+   "bytes": 118990,
+   "music": true
+  },
+  {
+   "index": 56,
+   "name": "Snd_call",
+   "charId": 1144,
+   "file": "1144_Snd_call.mp3",
+   "bytes": 78475,
+   "music": false
+  },
+  {
+   "index": 57,
+   "name": "Mus_boss3_i",
+   "charId": 1123,
+   "file": "1123_Mus_boss3_i.mp3",
+   "bytes": 79570,
+   "music": true
+  },
+  {
+   "index": 58,
+   "name": "Mus_f3_2_i",
+   "charId": 1125,
+   "file": "1125_Mus_f3_2_i.mp3",
+   "bytes": 430335,
+   "music": true
+  },
+  {
+   "index": 59,
+   "name": "Snd_jumpFly",
+   "charId": 1154,
+   "file": "1154_Snd_jumpFly.mp3",
+   "bytes": 3328,
+   "music": false
+  },
+  {
+   "index": 60,
+   "name": "Mus_fn3",
+   "charId": 1127,
+   "file": "1127_Mus_fn3.mp3",
+   "bytes": 798255,
+   "music": true
+  },
+  {
+   "index": 61,
+   "name": "Mus_fn3_i",
+   "charId": 1128,
+   "file": "1128_Mus_fn3_i.mp3",
+   "bytes": 166075,
+   "music": true
+  },
+  {
+   "index": 62,
+   "name": "Mus_fn3_i2",
+   "charId": 1129,
+   "file": "1129_Mus_fn3_i2.mp3",
+   "bytes": 221190,
+   "music": true
+  }
+ ]
+}
