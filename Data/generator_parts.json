@@ -1,0 +1,3463 @@
+{
+ "generator": "tools/build_generator_assets.py",
+ "source": "apk-work/apk/assets/Executorandroid.swf",
+ "note": "Origines calculées depuis les SVG de frames FFDec. childCalls = nombre de <use> directs dans la frame 1 ; il correspond aux appels Random.g() de génération des enfants.",
+ "baseTextures": {
+  "33": {
+   "name": "Enemy_s",
+   "charId": 303,
+   "dir": "DefineSprite_303_Enemy_s",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": 0,
+    "y": 0
+   },
+   "childCalls": 2,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      29,
+      25
+     ],
+     "origin": [
+      19.55,
+      19.5
+     ],
+     "svgSize": [
+      28.3,
+      25.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -19.55,
+      -19.5
+     ],
+     "childCalls": 2
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      29,
+      25
+     ],
+     "origin": [
+      19.55,
+      19.5
+     ],
+     "svgSize": [
+      28.3,
+      25.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -19.55,
+      -19.5
+     ],
+     "childCalls": 2
+    }
+   ]
+  },
+  "34": {
+   "name": "ModuleT_rocket",
+   "charId": 425,
+   "dir": "DefineSprite_425_ModuleT_rocket",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": -2,
+    "y": 0
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      24,
+      22
+     ],
+     "origin": [
+      20.7,
+      21.25
+     ],
+     "svgSize": [
+      23.3,
+      21.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.7,
+      -21.25
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "36": {
+   "name": "Enemy_m",
+   "charId": 282,
+   "dir": "DefineSprite_282_Enemy_m",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "mid": {
+    "x": 0,
+    "y": 0
+   },
+   "childCalls": 2,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      59,
+      40
+     ],
+     "origin": [
+      32.1,
+      44.45
+     ],
+     "svgSize": [
+      59.0,
+      39.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -32.1,
+      -44.45
+     ],
+     "childCalls": 2
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      59,
+      40
+     ],
+     "origin": [
+      32.1,
+      44.45
+     ],
+     "svgSize": [
+      59.0,
+      39.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -32.1,
+      -44.45
+     ],
+     "childCalls": 2
+    }
+   ]
+  },
+  "37": {
+   "name": "ModuleT_rifle",
+   "charId": 421,
+   "dir": "DefineSprite_421_ModuleT_rifle",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": -4,
+    "y": 0
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      24,
+      16
+     ],
+     "origin": [
+      20.65,
+      24.0
+     ],
+     "svgSize": [
+      23.55,
+      16.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.65,
+      -24.0
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "38": {
+   "name": "Enemy_b",
+   "charId": 245,
+   "dir": "DefineSprite_245_Enemy_b",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 128
+   },
+   "mid": {
+    "x": 0,
+    "y": 0
+   },
+   "childCalls": 2,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      63,
+      57
+     ],
+     "origin": [
+      29.95,
+      35.6
+     ],
+     "svgSize": [
+      62.95,
+      56.75
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -29.95,
+      -35.6
+     ],
+     "childCalls": 2
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      63,
+      57
+     ],
+     "origin": [
+      29.95,
+      35.6
+     ],
+     "svgSize": [
+      62.95,
+      56.75
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -29.95,
+      -35.6
+     ],
+     "childCalls": 2
+    }
+   ]
+  },
+  "39": {
+   "name": "ModuleT_laser",
+   "charId": 413,
+   "dir": "DefineSprite_413_ModuleT_laser",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": -6,
+    "y": 0
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      27,
+      13
+     ],
+     "origin": [
+      18.5,
+      25.8
+     ],
+     "svgSize": [
+      27.0,
+      12.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -18.5,
+      -25.8
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "41": {
+   "name": "ModuleT_aliengun",
+   "charId": 404,
+   "dir": "DefineSprite_404_ModuleT_aliengun",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": -5,
+    "y": 0
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 3,
+     "file": "3.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 4,
+     "file": "4.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 5,
+     "file": "5.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 6,
+     "file": "6.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 7,
+     "file": "7.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 8,
+     "file": "8.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 9,
+     "file": "9.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 10,
+     "file": "10.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 11,
+     "file": "11.png",
+     "size": [
+      24,
+      15
+     ],
+     "origin": [
+      20.3,
+      24.5
+     ],
+     "svgSize": [
+      23.7,
+      15.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.3,
+      -24.5
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "45": {
+   "name": "Module_gun",
+   "charId": 493,
+   "dir": "DefineSprite_493_Module_gun",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": -3,
+    "y": 0
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      24,
+      16
+     ],
+     "origin": [
+      20.65,
+      24.45
+     ],
+     "svgSize": [
+      23.45,
+      15.1
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -20.65,
+      -24.45
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "50": {
+   "name": "Module_rock",
+   "charId": 496,
+   "dir": "DefineSprite_496_Module_rock",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 32
+   },
+   "mid": {
+    "x": 35,
+    "y": -99
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      20,
+      8
+     ],
+     "origin": [
+      25.55,
+      12.5
+     ],
+     "svgSize": [
+      19.95,
+      7.1
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -25.55,
+      -12.5
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "51": {
+   "name": "ModuleT_cabin",
+   "charId": 407,
+   "dir": "DefineSprite_407_ModuleT_cabin",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": 0,
+    "y": 0
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      38,
+      30
+     ],
+     "origin": [
+      13.15,
+      17.15
+     ],
+     "svgSize": [
+      37.05,
+      29.65
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -13.15,
+      -17.15
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "52": {
+   "name": "ModuleT_shield",
+   "charId": 428,
+   "dir": "DefineSprite_428_ModuleT_shield",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": 0,
+    "y": 0
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      25,
+      25
+     ],
+     "origin": [
+      19.65,
+      19.65
+     ],
+     "svgSize": [
+      24.7,
+      24.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -19.65,
+      -19.65
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "54": {
+   "name": "ModuleT_fuel",
+   "charId": 410,
+   "dir": "DefineSprite_410_ModuleT_fuel",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": 0,
+    "y": 0
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      27,
+      22
+     ],
+     "origin": [
+      18.75,
+      21.05
+     ],
+     "svgSize": [
+      26.25,
+      21.9
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -18.75,
+      -21.05
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "138": {
+   "name": "ModuleT_shield2",
+   "charId": 431,
+   "dir": "DefineSprite_431_ModuleT_shield2",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": 0,
+    "y": 0
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      25,
+      25
+     ],
+     "origin": [
+      19.65,
+      19.65
+     ],
+     "svgSize": [
+      24.7,
+      24.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -19.65,
+      -19.65
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "163": {
+   "name": "ModuleT_plasma",
+   "charId": 417,
+   "dir": "DefineSprite_417_ModuleT_plasma",
+   "rect": {
+    "x": 0,
+    "y": 0,
+    "w": 64,
+    "h": 64
+   },
+   "mid": {
+    "x": -4,
+    "y": 0
+   },
+   "childCalls": 1,
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      26,
+      15
+     ],
+     "origin": [
+      18.85,
+      24.6
+     ],
+     "svgSize": [
+      25.15,
+      14.8
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -18.85,
+      -24.6
+     ],
+     "childCalls": 1
+    }
+   ]
+  }
+ },
+ "parts": {
+  "_ship_detail_s": {
+   "id": 972,
+   "name": "_ship_detail_s",
+   "dir": "DefineSprite_972__ship_detail_s",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 3,
+     "file": "3.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 4,
+     "file": "4.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 5,
+     "file": "5.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 6,
+     "file": "6.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 7,
+     "file": "7.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 8,
+     "file": "8.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 9,
+     "file": "9.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 10,
+     "file": "10.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 11,
+     "file": "11.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 12,
+     "file": "12.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 13,
+     "file": "13.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 14,
+     "file": "14.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 15,
+     "file": "15.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 16,
+     "file": "16.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 17,
+     "file": "17.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 18,
+     "file": "18.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 19,
+     "file": "19.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 20,
+     "file": "20.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 21,
+     "file": "21.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 22,
+     "file": "22.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 23,
+     "file": "23.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 24,
+     "file": "24.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 25,
+     "file": "25.png",
+     "size": [
+      23,
+      16
+     ],
+     "origin": [
+      -10.2,
+      -10.5
+     ],
+     "svgSize": [
+      22.25,
+      15.5
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      10.2,
+      10.5
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "_rocket_details": {
+   "id": 946,
+   "name": "_rocket_details",
+   "dir": "DefineSprite_946__rocket_details",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      13,
+      11
+     ],
+     "origin": [
+      -6.55,
+      -2.3
+     ],
+     "svgSize": [
+      12.7,
+      10.85
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.55,
+      2.3
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      13,
+      11
+     ],
+     "origin": [
+      -6.55,
+      -2.3
+     ],
+     "svgSize": [
+      12.7,
+      10.85
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.55,
+      2.3
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 3,
+     "file": "3.png",
+     "size": [
+      13,
+      11
+     ],
+     "origin": [
+      -6.55,
+      -2.3
+     ],
+     "svgSize": [
+      12.7,
+      10.85
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.55,
+      2.3
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 4,
+     "file": "4.png",
+     "size": [
+      13,
+      11
+     ],
+     "origin": [
+      -6.55,
+      -2.3
+     ],
+     "svgSize": [
+      12.7,
+      10.85
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.55,
+      2.3
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 5,
+     "file": "5.png",
+     "size": [
+      13,
+      11
+     ],
+     "origin": [
+      -6.55,
+      -2.3
+     ],
+     "svgSize": [
+      12.7,
+      10.85
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.55,
+      2.3
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 6,
+     "file": "6.png",
+     "size": [
+      13,
+      11
+     ],
+     "origin": [
+      -6.55,
+      -2.3
+     ],
+     "svgSize": [
+      12.7,
+      10.85
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.55,
+      2.3
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "_alien_details1": {
+   "id": 826,
+   "name": "_alien_details1",
+   "dir": "DefineSprite_826__alien_details1",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      18,
+      12
+     ],
+     "origin": [
+      -6.3,
+      -7.8
+     ],
+     "svgSize": [
+      17.3,
+      12.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.3,
+      7.8
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      18,
+      12
+     ],
+     "origin": [
+      -6.3,
+      -7.8
+     ],
+     "svgSize": [
+      17.3,
+      12.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.3,
+      7.8
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 3,
+     "file": "3.png",
+     "size": [
+      18,
+      12
+     ],
+     "origin": [
+      -6.3,
+      -7.8
+     ],
+     "svgSize": [
+      17.3,
+      12.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.3,
+      7.8
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 4,
+     "file": "4.png",
+     "size": [
+      18,
+      12
+     ],
+     "origin": [
+      -6.3,
+      -7.8
+     ],
+     "svgSize": [
+      17.3,
+      12.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.3,
+      7.8
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 5,
+     "file": "5.png",
+     "size": [
+      18,
+      12
+     ],
+     "origin": [
+      -6.3,
+      -7.8
+     ],
+     "svgSize": [
+      17.3,
+      12.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.3,
+      7.8
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "_enemy_spike": {
+   "id": 937,
+   "name": "_enemy_spike",
+   "dir": "DefineSprite_937__enemy_spike",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 3,
+     "file": "3.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 4,
+     "file": "4.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 5,
+     "file": "5.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 6,
+     "file": "6.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 7,
+     "file": "7.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 8,
+     "file": "8.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 9,
+     "file": "9.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 10,
+     "file": "10.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 11,
+     "file": "11.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 12,
+     "file": "12.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 13,
+     "file": "13.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 14,
+     "file": "14.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 15,
+     "file": "15.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 16,
+     "file": "16.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 17,
+     "file": "17.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 18,
+     "file": "18.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 19,
+     "file": "19.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 20,
+     "file": "20.png",
+     "size": [
+      36,
+      21
+     ],
+     "origin": [
+      -15.55,
+      -9.4
+     ],
+     "svgSize": [
+      35.25,
+      20.4
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.55,
+      9.4
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "_enemy_eye": {
+   "id": 874,
+   "name": "_enemy_eye",
+   "dir": "DefineSprite_874__enemy_eye",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 3,
+     "file": "3.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 4,
+     "file": "4.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 5,
+     "file": "5.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 6,
+     "file": "6.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 7,
+     "file": "7.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 8,
+     "file": "8.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 9,
+     "file": "9.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 10,
+     "file": "10.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 11,
+     "file": "11.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 12,
+     "file": "12.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 13,
+     "file": "13.png",
+     "size": [
+      10,
+      13
+     ],
+     "origin": [
+      -5.2,
+      -6.5
+     ],
+     "svgSize": [
+      9.8,
+      13.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      5.2,
+      6.5
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "_enemy_jaws": {
+   "id": 912,
+   "name": "_enemy_jaws",
+   "dir": "DefineSprite_912__enemy_jaws",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 3,
+     "file": "3.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 4,
+     "file": "4.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 5,
+     "file": "5.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 6,
+     "file": "6.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 7,
+     "file": "7.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 8,
+     "file": "8.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 9,
+     "file": "9.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 10,
+     "file": "10.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 11,
+     "file": "11.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 12,
+     "file": "12.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 13,
+     "file": "13.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 14,
+     "file": "14.png",
+     "size": [
+      14,
+      16
+     ],
+     "origin": [
+      -6.9,
+      -8.1
+     ],
+     "svgSize": [
+      13.25,
+      15.7
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      6.9,
+      8.1
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "_enemy_hand": {
+   "id": 280,
+   "name": "_enemy_hand",
+   "dir": "DefineSprite_280__enemy_hand",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 2,
+     "file": "2.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 3,
+     "file": "3.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 4,
+     "file": "4.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 5,
+     "file": "5.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 6,
+     "file": "6.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 7,
+     "file": "7.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 8,
+     "file": "8.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 9,
+     "file": "9.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 10,
+     "file": "10.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    },
+    {
+     "frame": 11,
+     "file": "11.png",
+     "size": [
+      33,
+      32
+     ],
+     "origin": [
+      -0.45,
+      -0.4
+     ],
+     "svgSize": [
+      32.2,
+      31.05
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.45,
+      0.4
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "_enemy_neck": {
+   "id": 294,
+   "name": "_enemy_neck",
+   "dir": "DefineSprite_293__enemy_neck",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      61,
+      31
+     ],
+     "origin": [
+      -0.8,
+      -5.2
+     ],
+     "svgSize": [
+      60.65,
+      30.25
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      0.8,
+      5.2
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "_module_base2": {
+   "id": 939,
+   "name": "_module_base2",
+   "dir": "DefineSprite_939__module_base2",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      52,
+      50
+     ],
+     "origin": [
+      6.0,
+      7.0
+     ],
+     "svgSize": [
+      52.0,
+      50.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -6.0,
+      -7.0
+     ],
+     "childCalls": 2
+    }
+   ]
+  },
+  "_module_fire": {
+   "id": 488,
+   "name": "_module_fire",
+   "dir": "DefineSprite_488__module_fire",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      15,
+      6
+     ],
+     "origin": [
+      -15.0,
+      -2.95
+     ],
+     "svgSize": [
+      15.0,
+      5.85
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      15.0,
+      2.95
+     ],
+     "childCalls": 1
+    }
+   ]
+  },
+  "_hp_back_bg": {
+   "id": 435,
+   "name": "_hp_back_bg",
+   "dir": "DefineSprite_435__hp_back_bg",
+   "frames": [
+    {
+     "frame": 1,
+     "file": "1.png",
+     "size": [
+      5,
+      22
+     ],
+     "origin": [
+      10.0,
+      21.0
+     ],
+     "svgSize": [
+      5.0,
+      22.0
+     ],
+     "matrix": [
+      1.0,
+      0.0,
+      0.0,
+      1.0,
+      -10.0,
+      -21.0
+     ],
+     "childCalls": 1
+    }
+   ]
+  }
+ }
+}

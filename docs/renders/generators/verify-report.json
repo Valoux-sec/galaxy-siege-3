@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "checked": 72,
+  "failures": [],
+  "seedCount": 12,
+  "categories": [
+    "gun",
+    "module",
+    "rocket",
+    "alien"
+  ],
+  "seedSensitivity": {
+    "ok": true,
+    "probes": [
+      {
+        "category": "gun",
+        "differs": true,
+        "seeds": [
+          7,
+          42
+        ]
+      },
+      {
+        "category": "module",
+        "differs": true,
+        "seeds": [
+          7,
+          42
+        ]
+      },
+      {
+        "category": "rocket",
+        "differs": true,
+        "seeds": [
+          7,
+          42
+        ]
+      },
+      {
+        "category": "alien",
+        "differs": true,
+        "seeds": [
+          7,
+          42
+        ]
+      }
+    ]
+  }
+}

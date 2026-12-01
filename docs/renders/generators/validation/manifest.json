@@ -1,0 +1,2397 @@
+{
+  "generator": "GeneratorBatch.render_validation",
+  "seedCount": 12,
+  "entries": 72,
+  "failures": 0,
+  "output": "docs/renders/generators/validation",
+  "files": [
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 7,
+      "level": 1,
+      "base": 39,
+      "module": false,
+      "mirror": false,
+      "details": 8,
+      "shootPoint": 15.0,
+      "midPoint": 6.36,
+      "baseScale": 1.06,
+      "palette": "laser",
+      "category": "gun",
+      "label": "laser",
+      "index": 0,
+      "path": "docs/renders/generators/validation/00_gun_laser_seed7_l1.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.1665,
+        "meanAlpha": 0.1446,
+        "uniqueColors": 410,
+        "bbox": [
+          13,
+          23,
+          38,
+          21
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 42,
+      "level": 2,
+      "base": 37,
+      "module": false,
+      "mirror": false,
+      "details": 16,
+      "shootPoint": 17.0,
+      "midPoint": 4.48,
+      "baseScale": 1.12,
+      "palette": "rifle",
+      "category": "gun",
+      "label": "rifle",
+      "index": 1,
+      "path": "docs/renders/generators/validation/01_gun_rifle_seed42_l2.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.2153,
+        "meanAlpha": 0.1937,
+        "uniqueColors": 492,
+        "bbox": [
+          16,
+          18,
+          38,
+          29
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 99,
+      "level": 3,
+      "base": 41,
+      "module": false,
+      "mirror": false,
+      "details": 8,
+      "shootPoint": 19.0,
+      "midPoint": 5.9,
+      "baseScale": 1.18,
+      "palette": "alien",
+      "category": "gun",
+      "label": "alien",
+      "index": 2,
+      "path": "docs/renders/generators/validation/02_gun_alien_seed99_l3.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.208,
+        "meanAlpha": 0.1805,
+        "uniqueColors": 463,
+        "bbox": [
+          23,
+          21,
+          39,
+          28
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 123,
+      "level": 4,
+      "base": 163,
+      "module": false,
+      "mirror": false,
+      "details": 12,
+      "shootPoint": 14.0,
+      "midPoint": 4.96,
+      "baseScale": 1.24,
+      "palette": "plasma",
+      "category": "gun",
+      "label": "plasma",
+      "index": 3,
+      "path": "docs/renders/generators/validation/03_gun_plasma_seed123_l4.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.2454,
+        "meanAlpha": 0.2184,
+        "uniqueColors": 579,
+        "bbox": [
+          18,
+          21,
+          40,
+          31
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 777,
+      "level": 5,
+      "base": 34,
+      "module": false,
+      "mirror": false,
+      "details": 18,
+      "shootPoint": 23.0,
+      "midPoint": 2.6,
+      "baseScale": 1.3,
+      "palette": "rocket_launcher",
+      "category": "gun",
+      "label": "rocket_launcher",
+      "index": 4,
+      "path": "docs/renders/generators/validation/04_gun_rocket_launcher_seed777_l5.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.3389,
+        "meanAlpha": 0.3096,
+        "uniqueColors": 666,
+        "bbox": [
+          17,
+          22,
+          47,
+          37
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 1337,
+      "level": 1,
+      "base": 45,
+      "module": false,
+      "mirror": false,
+      "details": 6,
+      "shootPoint": 14.0,
+      "midPoint": 3.18,
+      "baseScale": 1.06,
+      "palette": "custom",
+      "category": "gun",
+      "label": "crafted",
+      "index": 5,
+      "path": "docs/renders/generators/validation/05_gun_crafted_seed1337_l1.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.1599,
+        "meanAlpha": 0.1406,
+        "uniqueColors": 338,
+        "bbox": [
+          19,
+          22,
+          36,
+          22
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 2221,
+      "level": 2,
+      "base": 39,
+      "module": false,
+      "mirror": false,
+      "details": 12,
+      "shootPoint": 15.0,
+      "midPoint": 6.72,
+      "baseScale": 1.12,
+      "palette": "laser",
+      "category": "gun",
+      "label": "laser",
+      "index": 6,
+      "path": "docs/renders/generators/validation/06_gun_laser_seed2221_l2.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.1704,
+        "meanAlpha": 0.1492,
+        "uniqueColors": 442,
+        "bbox": [
+          19,
+          23,
+          35,
+          23
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 7960,
+      "level": 3,
+      "base": 37,
+      "module": false,
+      "mirror": false,
+      "details": 8,
+      "shootPoint": 19.0,
+      "midPoint": 4.72,
+      "baseScale": 1.18,
+      "palette": "rifle",
+      "category": "gun",
+      "label": "rifle",
+      "index": 7,
+      "path": "docs/renders/generators/validation/07_gun_rifle_seed7960_l3.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.2246,
+        "meanAlpha": 0.204,
+        "uniqueColors": 520,
+        "bbox": [
+          19,
+          22,
+          41,
+          28
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 8099,
+      "level": 4,
+      "base": 41,
+      "module": false,
+      "mirror": false,
+      "details": 18,
+      "shootPoint": 9.0,
+      "midPoint": 6.2,
+      "baseScale": 1.24,
+      "palette": "alien",
+      "category": "gun",
+      "label": "alien",
+      "index": 8,
+      "path": "docs/renders/generators/validation/08_gun_alien_seed8099_l4.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.2417,
+        "meanAlpha": 0.2112,
+        "uniqueColors": 498,
+        "bbox": [
+          20,
+          19,
+          38,
+          33
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 92173,
+      "level": 5,
+      "base": 163,
+      "module": false,
+      "mirror": false,
+      "details": 14,
+      "shootPoint": 31.0,
+      "midPoint": 5.2,
+      "baseScale": 1.3,
+      "palette": "plasma",
+      "category": "gun",
+      "label": "plasma",
+      "index": 9,
+      "path": "docs/renders/generators/validation/09_gun_plasma_seed92173_l5.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.3906,
+        "meanAlpha": 0.3547,
+        "uniqueColors": 769,
+        "bbox": [
+          0,
+          19,
+          64,
+          35
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 54330,
+      "level": 1,
+      "base": 34,
+      "module": false,
+      "mirror": false,
+      "details": 6,
+      "shootPoint": 12.0,
+      "midPoint": 2.12,
+      "baseScale": 1.06,
+      "palette": "rocket_launcher",
+      "category": "gun",
+      "label": "rocket_launcher",
+      "index": 10,
+      "path": "docs/renders/generators/validation/10_gun_rocket_launcher_seed54330_l1.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.1875,
+        "meanAlpha": 0.1673,
+        "uniqueColors": 464,
+        "bbox": [
+          19,
+          20,
+          31,
+          28
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 266226,
+      "level": 2,
+      "base": 45,
+      "module": false,
+      "mirror": false,
+      "details": 6,
+      "shootPoint": 17.0,
+      "midPoint": 3.36,
+      "baseScale": 1.12,
+      "palette": "custom",
+      "category": "gun",
+      "label": "crafted",
+      "index": 11,
+      "path": "docs/renders/generators/validation/11_gun_crafted_seed266226_l2.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.1917,
+        "meanAlpha": 0.1715,
+        "uniqueColors": 413,
+        "bbox": [
+          12,
+          22,
+          41,
+          25
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 7,
+      "level": 1,
+      "base": 51,
+      "module": true,
+      "mirror": false,
+      "details": 4,
+      "shootPoint": 20.0,
+      "midPoint": 0.0,
+      "baseScale": 1.05,
+      "palette": "cabin",
+      "category": "module",
+      "label": "cabin",
+      "index": 0,
+      "path": "docs/renders/generators/validation/00_module_cabin_seed7_l1.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6138,
+        "meanAlpha": 0.5957,
+        "uniqueColors": 1095,
+        "bbox": [
+          6,
+          7,
+          52,
+          50
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 42,
+      "level": 2,
+      "base": 52,
+      "module": true,
+      "mirror": true,
+      "details": 12,
+      "shootPoint": 0.0,
+      "midPoint": 0.0,
+      "baseScale": 1.14,
+      "palette": "shield",
+      "category": "module",
+      "label": "shield",
+      "index": 1,
+      "path": "docs/renders/generators/validation/01_module_shield_seed42_l2.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6167,
+        "meanAlpha": 0.5964,
+        "uniqueColors": 986,
+        "bbox": [
+          6,
+          7,
+          52,
+          50
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 99,
+      "level": 3,
+      "base": 138,
+      "module": true,
+      "mirror": true,
+      "details": 16,
+      "shootPoint": 0.0,
+      "midPoint": 0.0,
+      "baseScale": 1.21,
+      "palette": "shield2",
+      "category": "module",
+      "label": "shield2",
+      "index": 2,
+      "path": "docs/renders/generators/validation/02_module_shield2_seed99_l3.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6143,
+        "meanAlpha": 0.5965,
+        "uniqueColors": 1284,
+        "bbox": [
+          6,
+          7,
+          52,
+          50
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 123,
+      "level": 4,
+      "base": 54,
+      "module": true,
+      "mirror": true,
+      "details": 20,
+      "shootPoint": 0.0,
+      "midPoint": 0.0,
+      "baseScale": 1.28,
+      "palette": "fuel",
+      "category": "module",
+      "label": "fuel",
+      "index": 3,
+      "path": "docs/renders/generators/validation/03_module_fuel_seed123_l4.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6411,
+        "meanAlpha": 0.6187,
+        "uniqueColors": 1018,
+        "bbox": [
+          4,
+          7,
+          56,
+          51
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 777,
+      "level": 1,
+      "base": 51,
+      "module": true,
+      "mirror": false,
+      "details": 4,
+      "shootPoint": 20.0,
+      "midPoint": 0.0,
+      "baseScale": 1.05,
+      "palette": "cabin",
+      "category": "module",
+      "label": "cabin",
+      "index": 4,
+      "path": "docs/renders/generators/validation/04_module_cabin_seed777_l1.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6138,
+        "meanAlpha": 0.5957,
+        "uniqueColors": 1039,
+        "bbox": [
+          6,
+          7,
+          52,
+          50
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 1337,
+      "level": 2,
+      "base": 52,
+      "module": true,
+      "mirror": true,
+      "details": 12,
+      "shootPoint": 0.0,
+      "midPoint": 0.0,
+      "baseScale": 1.14,
+      "palette": "shield",
+      "category": "module",
+      "label": "shield",
+      "index": 5,
+      "path": "docs/renders/generators/validation/05_module_shield_seed1337_l2.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6138,
+        "meanAlpha": 0.5948,
+        "uniqueColors": 1027,
+        "bbox": [
+          6,
+          7,
+          52,
+          50
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 2221,
+      "level": 3,
+      "base": 138,
+      "module": true,
+      "mirror": true,
+      "details": 16,
+      "shootPoint": 0.0,
+      "midPoint": 0.0,
+      "baseScale": 1.21,
+      "palette": "shield2",
+      "category": "module",
+      "label": "shield2",
+      "index": 6,
+      "path": "docs/renders/generators/validation/06_module_shield2_seed2221_l3.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6162,
+        "meanAlpha": 0.5973,
+        "uniqueColors": 1301,
+        "bbox": [
+          6,
+          7,
+          52,
+          50
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 7960,
+      "level": 4,
+      "base": 54,
+      "module": true,
+      "mirror": true,
+      "details": 20,
+      "shootPoint": 0.0,
+      "midPoint": 0.0,
+      "baseScale": 1.28,
+      "palette": "fuel",
+      "category": "module",
+      "label": "fuel",
+      "index": 7,
+      "path": "docs/renders/generators/validation/07_module_fuel_seed7960_l4.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6306,
+        "meanAlpha": 0.6105,
+        "uniqueColors": 904,
+        "bbox": [
+          6,
+          7,
+          54,
+          51
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 8099,
+      "level": 1,
+      "base": 51,
+      "module": true,
+      "mirror": false,
+      "details": 6,
+      "shootPoint": 20.0,
+      "midPoint": 0.0,
+      "baseScale": 1.05,
+      "palette": "cabin",
+      "category": "module",
+      "label": "cabin",
+      "index": 8,
+      "path": "docs/renders/generators/validation/08_module_cabin_seed8099_l1.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6138,
+        "meanAlpha": 0.5957,
+        "uniqueColors": 1019,
+        "bbox": [
+          6,
+          7,
+          52,
+          50
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 92173,
+      "level": 2,
+      "base": 52,
+      "module": true,
+      "mirror": true,
+      "details": 12,
+      "shootPoint": 0.0,
+      "midPoint": 0.0,
+      "baseScale": 1.14,
+      "palette": "shield",
+      "category": "module",
+      "label": "shield",
+      "index": 9,
+      "path": "docs/renders/generators/validation/09_module_shield_seed92173_l2.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6138,
+        "meanAlpha": 0.5949,
+        "uniqueColors": 1036,
+        "bbox": [
+          6,
+          7,
+          52,
+          50
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 54330,
+      "level": 3,
+      "base": 138,
+      "module": true,
+      "mirror": true,
+      "details": 16,
+      "shootPoint": 0.0,
+      "midPoint": 0.0,
+      "baseScale": 1.21,
+      "palette": "shield2",
+      "category": "module",
+      "label": "shield2",
+      "index": 10,
+      "path": "docs/renders/generators/validation/10_module_shield2_seed54330_l3.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6245,
+        "meanAlpha": 0.6026,
+        "uniqueColors": 1230,
+        "bbox": [
+          5,
+          7,
+          54,
+          50
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 266226,
+      "level": 4,
+      "base": 54,
+      "module": true,
+      "mirror": true,
+      "details": 20,
+      "shootPoint": 0.0,
+      "midPoint": 0.0,
+      "baseScale": 1.28,
+      "palette": "fuel",
+      "category": "module",
+      "label": "fuel",
+      "index": 11,
+      "path": "docs/renders/generators/validation/11_module_fuel_seed266226_l4.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.6331,
+        "meanAlpha": 0.6117,
+        "uniqueColors": 888,
+        "bbox": [
+          6,
+          7,
+          54,
+          51
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 7,
+      "level": 0,
+      "base": 50,
+      "details": 2,
+      "baseScale": 1.0,
+      "category": "rocket",
+      "label": "rocket",
+      "index": 0,
+      "path": "docs/renders/generators/validation/00_rocket_rocket_seed7_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.2271,
+        "meanAlpha": 0.1661,
+        "uniqueColors": 222,
+        "bbox": [
+          19,
+          6,
+          28,
+          20
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 42,
+      "level": 1,
+      "base": 50,
+      "details": 2,
+      "baseScale": 1.08,
+      "category": "rocket",
+      "label": "rocket_fire",
+      "index": 1,
+      "path": "docs/renders/generators/validation/01_rocket_rocket_fire_seed42_l1.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.2168,
+        "meanAlpha": 0.1726,
+        "uniqueColors": 321,
+        "bbox": [
+          9,
+          6,
+          42,
+          20
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 99,
+      "level": 2,
+      "base": 50,
+      "details": 4,
+      "baseScale": 1.16,
+      "category": "rocket",
+      "label": "rocket",
+      "index": 2,
+      "path": "docs/renders/generators/validation/02_rocket_rocket_seed99_l2.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.3384,
+        "meanAlpha": 0.2483,
+        "uniqueColors": 332,
+        "bbox": [
+          19,
+          3,
+          35,
+          26
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 123,
+      "level": 3,
+      "base": 50,
+      "details": 4,
+      "baseScale": 1.24,
+      "category": "rocket",
+      "label": "rocket_fire",
+      "index": 3,
+      "path": "docs/renders/generators/validation/03_rocket_rocket_fire_seed123_l3.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.2993,
+        "meanAlpha": 0.2595,
+        "uniqueColors": 404,
+        "bbox": [
+          5,
+          7,
+          53,
+          20
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 777,
+      "level": 4,
+      "base": 50,
+      "details": 6,
+      "baseScale": 1.32,
+      "category": "rocket",
+      "label": "rocket",
+      "index": 4,
+      "path": "docs/renders/generators/validation/04_rocket_rocket_seed777_l4.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.4233,
+        "meanAlpha": 0.3236,
+        "uniqueColors": 481,
+        "bbox": [
+          17,
+          5,
+          45,
+          25
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 1337,
+      "level": 5,
+      "base": 50,
+      "details": 6,
+      "baseScale": 1.4,
+      "category": "rocket",
+      "label": "rocket_fire",
+      "index": 5,
+      "path": "docs/renders/generators/validation/05_rocket_rocket_fire_seed1337_l5.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.4565,
+        "meanAlpha": 0.3902,
+        "uniqueColors": 540,
+        "bbox": [
+          2,
+          0,
+          62,
+          32
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 2221,
+      "level": 6,
+      "base": 50,
+      "details": 8,
+      "baseScale": 1.48,
+      "category": "rocket",
+      "label": "rocket",
+      "index": 6,
+      "path": "docs/renders/generators/validation/06_rocket_rocket_seed2221_l6.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.4688,
+        "meanAlpha": 0.3754,
+        "uniqueColors": 507,
+        "bbox": [
+          15,
+          4,
+          49,
+          28
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 7960,
+      "level": 7,
+      "base": 50,
+      "details": 8,
+      "baseScale": 1.56,
+      "category": "rocket",
+      "label": "rocket_fire",
+      "index": 7,
+      "path": "docs/renders/generators/validation/07_rocket_rocket_fire_seed7960_l7.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.4712,
+        "meanAlpha": 0.4093,
+        "uniqueColors": 596,
+        "bbox": [
+          0,
+          2,
+          64,
+          30
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 8099,
+      "level": 8,
+      "base": 50,
+      "details": 10,
+      "baseScale": 1.64,
+      "category": "rocket",
+      "label": "rocket",
+      "index": 8,
+      "path": "docs/renders/generators/validation/08_rocket_rocket_seed8099_l8.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.4492,
+        "meanAlpha": 0.3616,
+        "uniqueColors": 468,
+        "bbox": [
+          15,
+          5,
+          49,
+          27
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 92173,
+      "level": 9,
+      "base": 50,
+      "details": 10,
+      "baseScale": 1.72,
+      "category": "rocket",
+      "label": "rocket_fire",
+      "index": 9,
+      "path": "docs/renders/generators/validation/09_rocket_rocket_fire_seed92173_l9.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.4766,
+        "meanAlpha": 0.4142,
+        "uniqueColors": 565,
+        "bbox": [
+          0,
+          0,
+          64,
+          32
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 54330,
+      "level": 0,
+      "base": 50,
+      "details": 2,
+      "baseScale": 1.0,
+      "category": "rocket",
+      "label": "rocket",
+      "index": 10,
+      "path": "docs/renders/generators/validation/10_rocket_rocket_seed54330_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.2295,
+        "meanAlpha": 0.1737,
+        "uniqueColors": 223,
+        "bbox": [
+          20,
+          6,
+          27,
+          20
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 32,
+      "seed": 266226,
+      "level": 1,
+      "base": 50,
+      "details": 2,
+      "baseScale": 1.08,
+      "category": "rocket",
+      "label": "rocket_fire",
+      "index": 11,
+      "path": "docs/renders/generators/validation/11_rocket_rocket_fire_seed266226_l1.png",
+      "metrics": {
+        "width": 64,
+        "height": 32,
+        "coverage": 0.2314,
+        "meanAlpha": 0.1937,
+        "uniqueColors": 308,
+        "bbox": [
+          9,
+          6,
+          42,
+          20
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 7,
+      "paletteSeed": 99,
+      "eyesSeed": 123,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 20,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 42.3236198425293,
+      "eyeY": 30.0799999237061,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 0,
+      "path": "docs/renders/generators/validation/00_alien_small_seed7_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.5635,
+        "meanAlpha": 0.5145,
+        "uniqueColors": 725,
+        "bbox": [
+          4,
+          0,
+          51,
+          64
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 7,
+      "paletteSeed": 99,
+      "eyesSeed": 123,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 24,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 84.6472396850586,
+      "eyeY": 39.6028137207031,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 1,
+      "path": "docs/renders/generators/validation/01_alien_middle_seed7_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.2976,
+        "meanAlpha": 0.2709,
+        "uniqueColors": 1339,
+        "bbox": [
+          5,
+          21,
+          89,
+          86
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 7,
+      "paletteSeed": 99,
+      "eyesSeed": 123,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 34,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 64.9648208618164,
+      "eyeY": 45.0444221496582,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 2,
+      "path": "docs/renders/generators/validation/02_alien_big_seed7_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.4325,
+        "meanAlpha": 0.4007,
+        "uniqueColors": 1870,
+        "bbox": [
+          0,
+          10,
+          99,
+          108
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 42,
+      "paletteSeed": 7960,
+      "eyesSeed": 54330,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 18,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 14.3437185287476,
+      "eyeY": 15.7202005386353,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 3,
+      "path": "docs/renders/generators/validation/03_alien_small_seed42_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.498,
+        "meanAlpha": 0.4605,
+        "uniqueColors": 787,
+        "bbox": [
+          0,
+          1,
+          49,
+          62
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 42,
+      "paletteSeed": 7960,
+      "eyesSeed": 54330,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 22,
+      "jaws": 1,
+      "eyes": 2,
+      "eyeX": 71.1397018432617,
+      "eyeY": 45.6490440368652,
+      "jawPosition": [
+        77.9487457275391,
+        64.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 4,
+      "path": "docs/renders/generators/validation/04_alien_middle_seed42_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.2258,
+        "meanAlpha": 0.2087,
+        "uniqueColors": 1244,
+        "bbox": [
+          17,
+          25,
+          75,
+          78
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 42,
+      "paletteSeed": 7960,
+      "eyesSeed": 54330,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 28,
+      "jaws": 1,
+      "eyes": 2,
+      "eyeX": 46.4402008056641,
+      "eyeY": 32.6496467590332,
+      "jawPosition": [
+        53.2492446899414,
+        64.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 5,
+      "path": "docs/renders/generators/validation/05_alien_big_seed42_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.3673,
+        "meanAlpha": 0.3422,
+        "uniqueColors": 1792,
+        "bbox": [
+          10,
+          14,
+          97,
+          100
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 99,
+      "paletteSeed": 7,
+      "eyesSeed": 1337,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 12,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 26.5005016326904,
+      "eyeY": 29.9288444519043,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 6,
+      "path": "docs/renders/generators/validation/06_alien_small_seed99_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.5156,
+        "meanAlpha": 0.4758,
+        "uniqueColors": 700,
+        "bbox": [
+          0,
+          2,
+          46,
+          60
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 99,
+      "paletteSeed": 7,
+      "eyesSeed": 1337,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 18,
+      "jaws": 1,
+      "eyes": 2,
+      "eyeX": 69.5959777832031,
+      "eyeY": 26.9057292938232,
+      "jawPosition": [
+        79.2693481445313,
+        64.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 7,
+      "path": "docs/renders/generators/validation/07_alien_middle_seed99_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.2542,
+        "meanAlpha": 0.235,
+        "uniqueColors": 1169,
+        "bbox": [
+          12,
+          22,
+          73,
+          84
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 99,
+      "paletteSeed": 7,
+      "eyesSeed": 1337,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 26,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 67.280403137207,
+      "eyeY": 33.556583404541,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 8,
+      "path": "docs/renders/generators/validation/08_alien_big_seed99_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.4077,
+        "meanAlpha": 0.3697,
+        "uniqueColors": 1469,
+        "bbox": [
+          0,
+          1,
+          86,
+          126
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 123,
+      "paletteSeed": 1337,
+      "eyesSeed": 7,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 12,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 32.8683433532715,
+      "eyeY": 27.3591957092285,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 9,
+      "path": "docs/renders/generators/validation/09_alien_small_seed123_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.4082,
+        "meanAlpha": 0.3709,
+        "uniqueColors": 608,
+        "bbox": [
+          12,
+          1,
+          36,
+          62
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 123,
+      "paletteSeed": 1337,
+      "eyesSeed": 7,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 20,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 77.3145751953125,
+      "eyeY": 42.3236198425293,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 10,
+      "path": "docs/renders/generators/validation/10_alien_middle_seed123_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.2359,
+        "meanAlpha": 0.2127,
+        "uniqueColors": 1087,
+        "bbox": [
+          22,
+          14,
+          63,
+          100
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 123,
+      "paletteSeed": 1337,
+      "eyesSeed": 7,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 28,
+      "jaws": 1,
+      "eyes": 2,
+      "eyeX": 70.7537689208984,
+      "eyeY": 43.8351745605469,
+      "jawPosition": [
+        81.180908203125,
+        64.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 11,
+      "path": "docs/renders/generators/validation/11_alien_big_seed123_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.3829,
+        "meanAlpha": 0.3482,
+        "uniqueColors": 1829,
+        "bbox": [
+          13,
+          4,
+          75,
+          120
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 777,
+      "paletteSeed": 54330,
+      "eyesSeed": 7960,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 10,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 17.4311561584473,
+      "eyeY": 26.4522609710693,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 12,
+      "path": "docs/renders/generators/validation/12_alien_small_seed777_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.3259,
+        "meanAlpha": 0.2988,
+        "uniqueColors": 534,
+        "bbox": [
+          13,
+          5,
+          33,
+          54
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 777,
+      "paletteSeed": 54330,
+      "eyesSeed": 7960,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 14,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 47.2120590209961,
+      "eyeY": 53.2068328857422,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 13,
+      "path": "docs/renders/generators/validation/13_alien_middle_seed777_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.1897,
+        "meanAlpha": 0.1775,
+        "uniqueColors": 916,
+        "bbox": [
+          36,
+          24,
+          49,
+          80
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 777,
+      "paletteSeed": 54330,
+      "eyesSeed": 7960,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 18,
+      "jaws": 1,
+      "eyes": 2,
+      "eyeX": 57.6321601867676,
+      "eyeY": 52.6022109985352,
+      "jawPosition": [
+        70.4713592529297,
+        64.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 14,
+      "path": "docs/renders/generators/validation/14_alien_big_seed777_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.3597,
+        "meanAlpha": 0.3338,
+        "uniqueColors": 1713,
+        "bbox": [
+          20,
+          3,
+          77,
+          122
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 1337,
+      "paletteSeed": 123,
+      "eyesSeed": 99,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 12,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 29.3949756622314,
+      "eyeY": 27.8126640319824,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 15,
+      "path": "docs/renders/generators/validation/15_alien_small_seed1337_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.3669,
+        "meanAlpha": 0.326,
+        "uniqueColors": 593,
+        "bbox": [
+          9,
+          2,
+          43,
+          60
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 1337,
+      "paletteSeed": 123,
+      "eyesSeed": 99,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 24,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 83.103515625,
+      "eyeY": 45.0444221496582,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 16,
+      "path": "docs/renders/generators/validation/16_alien_middle_seed1337_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.2386,
+        "meanAlpha": 0.2116,
+        "uniqueColors": 1295,
+        "bbox": [
+          20,
+          11,
+          71,
+          106
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 1337,
+      "paletteSeed": 123,
+      "eyesSeed": 99,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 28,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 69.2100524902344,
+      "eyeY": 58.9507522583008,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 17,
+      "path": "docs/renders/generators/validation/17_alien_big_seed1337_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.3979,
+        "meanAlpha": 0.3601,
+        "uniqueColors": 2072,
+        "bbox": [
+          14,
+          4,
+          82,
+          120
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 2221,
+      "paletteSeed": 8099,
+      "eyesSeed": 92173,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 14,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 33.2542724609375,
+      "eyeY": 18.4410057067871,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 18,
+      "path": "docs/renders/generators/validation/18_alien_small_seed2221_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.4692,
+        "meanAlpha": 0.4164,
+        "uniqueColors": 657,
+        "bbox": [
+          5,
+          3,
+          52,
+          58
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 2221,
+      "paletteSeed": 8099,
+      "eyesSeed": 92173,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 18,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 68.0522613525391,
+      "eyeY": 55.9276390075684,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 19,
+      "path": "docs/renders/generators/validation/19_alien_middle_seed2221_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.2236,
+        "meanAlpha": 0.1985,
+        "uniqueColors": 1070,
+        "bbox": [
+          28,
+          26,
+          68,
+          76
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 2221,
+      "paletteSeed": 8099,
+      "eyesSeed": 92173,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 24,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 95.4532699584961,
+      "eyeY": 36.8820114135742,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 20,
+      "path": "docs/renders/generators/validation/20_alien_big_seed2221_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.3408,
+        "meanAlpha": 0.3092,
+        "uniqueColors": 1419,
+        "bbox": [
+          22,
+          17,
+          80,
+          94
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 7960,
+      "paletteSeed": 42,
+      "eyesSeed": 777,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 6,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 23.220100402832,
+      "eyeY": 28.1149749755859,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 21,
+      "path": "docs/renders/generators/validation/21_alien_small_seed7960_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.3015,
+        "meanAlpha": 0.2699,
+        "uniqueColors": 399,
+        "bbox": [
+          15,
+          9,
+          36,
+          46
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 7960,
+      "paletteSeed": 42,
+      "eyesSeed": 777,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 12,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 73.0693435668945,
+      "eyeY": 58.3461303710938,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 22,
+      "path": "docs/renders/generators/validation/22_alien_middle_seed7960_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.1725,
+        "meanAlpha": 0.1581,
+        "uniqueColors": 883,
+        "bbox": [
+          30,
+          33,
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 7960,
+      "paletteSeed": 42,
+      "eyesSeed": 777,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 16,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 73.0693435668945,
+      "eyeY": 58.3461303710938,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 23,
+      "path": "docs/renders/generators/validation/23_alien_big_seed7960_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.2859,
+        "meanAlpha": 0.2623,
+        "uniqueColors": 1397,
+        "bbox": [
+          18,
+          17,
+          89,
+          94
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 8099,
+      "paletteSeed": 2221,
+      "eyesSeed": 266226,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 14,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 39.4291458129883,
+      "eyeY": 27.5103511810303,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 24,
+      "path": "docs/renders/generators/validation/24_alien_small_seed8099_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.426,
+        "meanAlpha": 0.3912,
+        "uniqueColors": 622,
+        "bbox": [
+          0,
+          8,
+          46,
+          48
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 8099,
+      "paletteSeed": 2221,
+      "eyesSeed": 266226,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 22,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 58.7899513244629,
+      "eyeY": 45.3467330932617,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 25,
+      "path": "docs/renders/generators/validation/25_alien_middle_seed8099_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.2216,
+        "meanAlpha": 0.2053,
+        "uniqueColors": 983,
+        "bbox": [
+          18,
+          23,
+          67,
+          82
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 8099,
+      "paletteSeed": 2221,
+      "eyesSeed": 266226,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 30,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 45.668342590332,
+      "eyeY": 53.8114585876465,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 26,
+      "path": "docs/renders/generators/validation/26_alien_big_seed8099_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.3389,
+        "meanAlpha": 0.3163,
+        "uniqueColors": 1502,
+        "bbox": [
+          18,
+          0,
+          68,
+          128
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 92173,
+      "paletteSeed": 266226,
+      "eyesSeed": 2221,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 12,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 41.5517578125,
+      "eyeY": 22.2199001312256,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 27,
+      "path": "docs/renders/generators/validation/27_alien_small_seed92173_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.4214,
+        "meanAlpha": 0.3889,
+        "uniqueColors": 681,
+        "bbox": [
+          7,
+          0,
+          40,
+          64
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 92173,
+      "paletteSeed": 266226,
+      "eyesSeed": 2221,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 18,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 72.6834182739258,
+      "eyeY": 31.7427139282227,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 28,
+      "path": "docs/renders/generators/validation/28_alien_middle_seed92173_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.2296,
+        "meanAlpha": 0.2128,
+        "uniqueColors": 1186,
+        "bbox": [
+          25,
+          21,
+          60,
+          86
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 92173,
+      "paletteSeed": 266226,
+      "eyesSeed": 2221,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 26,
+      "jaws": 1,
+      "eyes": 2,
+      "eyeX": 45.668342590332,
+      "eyeY": 58.3461303710938,
+      "jawPosition": [
+        70.4170837402344,
+        64.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 29,
+      "path": "docs/renders/generators/validation/29_alien_big_seed92173_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.3707,
+        "meanAlpha": 0.3438,
+        "uniqueColors": 1979,
+        "bbox": [
+          15,
+          13,
+          72,
+          102
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 54330,
+      "paletteSeed": 777,
+      "eyesSeed": 42,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 16,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 33.6402015686035,
+      "eyeY": 19.9525623321533,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 30,
+      "path": "docs/renders/generators/validation/30_alien_small_seed54330_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.5076,
+        "meanAlpha": 0.4686,
+        "uniqueColors": 634,
+        "bbox": [
+          3,
+          0,
+          43,
+          64
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 54330,
+      "paletteSeed": 777,
+      "eyesSeed": 42,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 22,
+      "jaws": 1,
+      "eyes": 2,
+      "eyeX": 56.8603019714355,
+      "eyeY": 52.9045219421387,
+      "jawPosition": [
+        77.2371826171875,
+        64.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 31,
+      "path": "docs/renders/generators/validation/31_alien_middle_seed54330_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.2441,
+        "meanAlpha": 0.2262,
+        "uniqueColors": 1103,
+        "bbox": [
+          20,
+          22,
+          70,
+          84
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 54330,
+      "paletteSeed": 777,
+      "eyesSeed": 42,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 26,
+      "jaws": 1,
+      "eyes": 2,
+      "eyeX": 58.4040184020996,
+      "eyeY": 57.7415084838867,
+      "jawPosition": [
+        68.3788909912109,
+        64.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 32,
+      "path": "docs/renders/generators/validation/32_alien_big_seed54330_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.3996,
+        "meanAlpha": 0.3709,
+        "uniqueColors": 1632,
+        "bbox": [
+          15,
+          0,
+          80,
+          128
+        ]
+      }
+    },
+    {
+      "width": 64,
+      "height": 64,
+      "seed": 266226,
+      "paletteSeed": 92173,
+      "eyesSeed": 8099,
+      "size": 2,
+      "sizeLabel": "small",
+      "base": 33,
+      "spikes": 12,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 35.3768844604492,
+      "eyeY": 15.4178895950317,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "small",
+      "index": 33,
+      "path": "docs/renders/generators/validation/33_alien_small_seed266226_l0.png",
+      "metrics": {
+        "width": 64,
+        "height": 64,
+        "coverage": 0.4436,
+        "meanAlpha": 0.407,
+        "uniqueColors": 447,
+        "bbox": [
+          8,
+          0,
+          38,
+          64
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 266226,
+      "paletteSeed": 92173,
+      "eyesSeed": 8099,
+      "size": 3,
+      "sizeLabel": "middle",
+      "base": 36,
+      "spikes": 16,
+      "jaws": 0,
+      "eyes": 2,
+      "eyeX": 80.0160827636719,
+      "eyeY": 56.5322608947754,
+      "jawPosition": [
+        0.0,
+        0.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "middle",
+      "index": 34,
+      "path": "docs/renders/generators/validation/34_alien_middle_seed266226_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.194,
+        "meanAlpha": 0.1824,
+        "uniqueColors": 647,
+        "bbox": [
+          30,
+          25,
+          55,
+          78
+        ]
+      }
+    },
+    {
+      "width": 128,
+      "height": 128,
+      "seed": 266226,
+      "paletteSeed": 92173,
+      "eyesSeed": 8099,
+      "size": 4,
+      "sizeLabel": "big",
+      "base": 38,
+      "spikes": 22,
+      "jaws": 1,
+      "eyes": 2,
+      "eyeX": 57.6321601867676,
+      "eyeY": 25.9987945556641,
+      "jawPosition": [
+        65.0442199707031,
+        64.0
+      ],
+      "attackPoint": -4.0,
+      "category": "alien",
+      "label": "big",
+      "index": 35,
+      "path": "docs/renders/generators/validation/35_alien_big_seed266226_l0.png",
+      "metrics": {
+        "width": 128,
+        "height": 128,
+        "coverage": 0.3279,
+        "meanAlpha": 0.3078,
+        "uniqueColors": 939,
+        "bbox": [
+          18,
+          5,
+          68,
+          118
+        ]
+      }
+    }
+  ]
+}

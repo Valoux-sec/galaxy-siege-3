@@ -2,11 +2,27 @@ extends Control
 ## Point d'entrée : vérification des données, rendu CLI, ou viewer interactif.
 
 const RENDER_SCENE := preload("res://scenes/render.tscn")
+const GENERATOR_BATCH := preload("res://scripts/generators/generator_batch.gd")
 
 
 func _ready() -> void:
 	if App.verify_mode:
 		_verify_and_quit()
+		return
+
+	if App.verify_generators:
+		_verify_generators_and_quit()
+		return
+
+	if App.render_generators:
+		var report := GENERATOR_BATCH.render_validation(App.generator_output)
+		print("GENERATOR_RENDER " + JSON.stringify({
+			"ok": int(report.get("failures", 1)) == 0,
+			"entries": int(report.get("entries", 0)),
+			"failures": int(report.get("failures", 0)),
+			"output": str(report.get("output", "")),
+		}))
+		get_tree().quit(0 if int(report.get("failures", 1)) == 0 else 1)
 		return
 
 	if App.render_all:
@@ -15,6 +31,12 @@ func _ready() -> void:
 		return
 
 	Router.set_host($ScreenHost)
+	if App.generator_lab:
+		if not Router.goto("generators"):
+			push_error("[Main] impossible d'ouvrir le laboratoire")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
 	var params: Dictionary = {}
 	if not App.startup_scene.is_empty():
 		params["scene"] = App.startup_scene
@@ -29,6 +51,18 @@ func _verify_and_quit() -> void:
 	var report := DataStore.report()
 	print("DATA_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if bool(report["ok"]) else 1)
+
+
+func _verify_generators_and_quit() -> void:
+	var report := GENERATOR_BATCH.verify()
+	var output := App.absolute_path("docs/renders/generators/verify-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false))
+		file.close()
+	print("GENERATOR_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 
 func _capture_ui() -> void:

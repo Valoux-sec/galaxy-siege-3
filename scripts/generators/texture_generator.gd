@@ -1,0 +1,506 @@
+class_name TextureGenerator
+extends RefCounted
+## Portage des générateurs de textures AS3 (étape 2).
+##
+## Sources :
+## - Player.getGunTextureFrame / generateGun (Player.as) ;
+## - Player.getModuleFrame (Player.as) ;
+## - Player.generateRocket / recreateTextures (Player.as) ;
+## - Galaxy.generateAlien / generateAlienBody (Galaxy.as).
+##
+## Ce sont des générateurs par ASSEMBLAGE de symboles vectoriels (base + détails
+## + glow + matrice de couleur), pas des générateurs de bruit. Les images de
+## base et de détails sont les rendus FFDec des symboles d'origine. Les appels
+## Random.g() des enfants de la base sont consommés pour conserver la séquence
+## du générateur ; les variantes de frame internes à la base restent une limite
+## documentée (les PNG exportés sont aplatis).
+
+const AS3R := preload("res://scripts/generators/as3_random.gd")
+const OPS := preload("res://scripts/generators/image_ops.gd")
+const PALETTES := preload("res://scripts/generators/palettes.gd")
+
+const GUN_SPECS := {
+	34: {"detail": "_ship_detail_s", "color": "rocket_launcher", "body": 0.06,
+		"mirror": false, "border": 1, "module": false},
+	37: {"detail": "_ship_detail_s", "color": "rifle", "body": 0.06,
+		"mirror": false, "border": 1, "module": false},
+	39: {"detail": "_ship_detail_s", "color": "laser", "body": 0.06,
+		"mirror": false, "border": 1, "module": false},
+	41: {"detail": "_alien_details1", "color": "alien", "body": 0.06,
+		"mirror": false, "border": 1, "module": false},
+	45: {"detail": "_ship_detail_s", "color": "custom", "body": 0.06,
+		"mirror": false, "border": 1, "module": false},
+	163: {"detail": "_ship_detail_s", "color": "plasma", "body": 0.06,
+		"mirror": false, "border": 1, "module": false},
+	51: {"detail": "_ship_detail_s", "color": "cabin", "body": 0.05,
+		"mirror": false, "border": 1, "module": true},
+	52: {"detail": "_ship_detail_s", "color": "shield", "body": 0.07,
+		"mirror": true, "border": 1, "module": true},
+	54: {"detail": "_ship_detail_s", "color": "fuel", "body": 0.07,
+		"mirror": true, "border": 1, "module": true},
+	138: {"detail": "_ship_detail_s", "color": "shield2", "body": 0.07,
+		"mirror": true, "border": 1, "module": true},
+}
+
+const ALIEN_SPECS := {
+	2: {"base": 33, "size": 2, "label": "small"},
+	3: {"base": 36, "size": 3, "label": "middle"},
+	4: {"base": 38, "size": 4, "label": "big"},
+}
+
+
+static func generate_gun(base_image: int, seed: int, level: int) -> Dictionary:
+	if not GUN_SPECS.has(base_image):
+		return {}
+	var spec := _dict(GUN_SPECS[base_image])
+	# getGunTextureFrame : Random.seed(param2), generateGun(..., 0.06, false).
+	return _generate_turret(base_image, seed, level, spec, false)
+
+
+static func generate_module(base_image: int, seed: int, level: int) -> Dictionary:
+	if not GUN_SPECS.has(base_image):
+		return {}
+	var spec := _dict(GUN_SPECS[base_image])
+	if not bool(spec.get("module", false)):
+		return {}
+	# getModuleFrame : Random.seed(param2 + param3), generateGun(..., 0.05/0.07,
+	# mirror, ...), puis moduleBaseClip + hpBarBG.
+	return _generate_turret(base_image, seed, level, spec, true)
+
+
+static func _generate_turret(base_image: int, seed: int, level: int, spec: Dictionary,
+		module_mode: bool) -> Dictionary:
+	var base_meta := GeneratorAssets.base_meta(base_image)
+	if base_meta.is_empty():
+		return {}
+	var base_image_data := GeneratorAssets.base_frame(base_image, 1)
+	if base_image_data == null:
+		return {}
+	var rect := _dict(base_meta.get("rect", {}))
+	var width := int(rect.get("w", 64))
+	var height := int(rect.get("h", 64))
+	var base_layer := OPS.canvas(width, height)
+	var base_scale := 1.0 + float(mini(level, 11)) * float(spec.get("body", 0.06))
+	var anchor := GeneratorAssets.frame_origin(base_meta, 1)
+	OPS.blit(base_layer, base_image_data, Vector2.ZERO, anchor,
+		Vector2(base_scale, base_scale), 0.0, 1.0)
+
+	var rng := AS3R.new(seed + (level if module_mode else 0))
+	_consume_base_children(rng, base_meta)
+	var rows := mini(level + 1, 11)
+	if level > 11:
+		rng.set_seed(rng.g() + level * 17)
+		rows = 11
+
+	var bounds := _scan_bounds(base_layer, int(height / 2.0))
+	# generateGun : _loc28_ = first + 1, _loc22_ = last - 1.
+	var left := float(bounds.x + 1)
+	var right := float(bounds.y - 1)
+	if right < left:
+		left = 0.0
+		right = float(width - 1)
+	var mirror := bool(spec.get("mirror", false))
+	var detail_count := _draw_gun_details(base_layer, base_image_data, base_meta, spec, rng,
+		level, width, height, left, right, mirror)
+
+	# getModuleFrame ajoute hpBarBG à la texture générée, avant le filtre.
+	if module_mode:
+		_add_part(base_layer, "_hp_back_bg", 1)
+
+	var palette := PALETTES.for_module(str(spec.get("color", ""))) if module_mode \
+		else PALETTES.for_gun(str(spec.get("color", "")))
+	var generated := OPS.filter(base_layer, palette, int(spec.get("border", 2)))
+
+	var output := generated
+	if module_mode:
+		output = OPS.canvas(width, height)
+		var module_base := GeneratorAssets.part_meta("_module_base2")
+		var module_base_image := GeneratorAssets.part_frame("_module_base2", 1)
+		if module_base_image != null:
+			OPS.blit(output, module_base_image, Vector2.ZERO,
+				GeneratorAssets.frame_origin(module_base, 1), Vector2.ONE, 0.0, 1.0)
+		OPS.blit(output, generated, Vector2.ZERO, Vector2.ZERO,
+			Vector2.ONE, 0.0, 1.0)
+
+	var mid_data := _dict(base_meta.get("mid", {}))
+	var mid_x := float(mid_data.get("x", 0.0))
+	var mid_point := 0.0
+	if absf(mid_x) > 0.00001:
+		mid_point = -mid_x * base_scale
+	var shoot_point := 0.0
+	if not mirror:
+		shoot_point = right - float(width) / 2.0
+
+	return {
+		"image": output,
+		"width": width,
+		"height": height,
+		"seed": seed,
+		"level": level,
+		"base": base_image,
+		"module": module_mode,
+		"mirror": mirror,
+		"details": detail_count,
+		"shootPoint": shoot_point,
+		"midPoint": mid_point,
+		"baseScale": base_scale,
+		"palette": str(spec.get("color", "")),
+	}
+
+
+static func _draw_gun_details(layer: Image, base_layer: Image, base_meta: Dictionary,
+		spec: Dictionary, rng: AS3R, level: int, width: int, height: int,
+		left: float, right: float, mirror: bool) -> int:
+	var part_name := str(spec.get("detail", "_ship_detail_s"))
+	var part_meta := GeneratorAssets.part_meta(part_name)
+	var frame_count := GeneratorAssets.frame_count(part_meta)
+	if frame_count <= 0:
+		return 0
+	var anchor := GeneratorAssets.frame_origin(part_meta, 1)
+	var body_factor := float(spec.get("body", 0.06))
+	var rows := mini(level + 1, 11)
+	var total := 0
+	var center_y := float(height) / 2.0
+
+	for _row in range(rows):
+		var count := 1
+		if not mirror:
+			var raw := rng.g() % 50
+			count = 1 + int(raw * raw / 833.0)
+		var scale_y := (0.9 + rng.rnd() * 0.2) * (1.0 + float(mini(level, 11)) * body_factor / 5.0)
+		var scale_x := scale_y
+		var angle := rng.rnd() * 20.0 + 5.0
+		var angle_step := -9.0 + rng.rnd() * 4.0
+		var x := left + rng.rnd() * maxf(0.0, right - left)
+		var x_step := 3.0 + rng.rnd() * 6.0
+		var frame_seed := rng.g()
+
+		var remaining := count
+		while remaining > 0:
+			var detail_frame := frame_seed % frame_count + 1
+			var detail := GeneratorAssets.part_frame(part_name, detail_frame)
+			if detail == null:
+				break
+			var upper_y := center_y
+			var lower_y := center_y
+			var guard := 0
+			while OPS.alpha_at(base_layer, x, upper_y) > 0.0 and guard < 512:
+				lower_y -= 1.0
+				upper_y += 1.0
+				guard += 1
+
+			# _loc23_ (scaleY négatif, rotation +angle), puis _loc25_.
+			OPS.blit(layer, detail, Vector2(x, upper_y), anchor,
+				Vector2(scale_x, -scale_y), deg_to_rad(angle), 1.0)
+			OPS.blit(layer, detail, Vector2(x, lower_y), anchor,
+				Vector2(scale_x, scale_y), deg_to_rad(-angle), 1.0)
+			total += 2
+
+			if mirror:
+				var mirror_x := float(width) - x
+				# _loc8_ (haut) : scaleX -, scaleY -, rotation -angle.
+				OPS.blit(layer, detail, Vector2(mirror_x, upper_y), anchor,
+					Vector2(-scale_x, -scale_y), deg_to_rad(-angle), 1.0)
+				# _loc6_ (bas) : scaleX -, scaleY +, rotation +angle.
+				OPS.blit(layer, detail, Vector2(mirror_x, lower_y), anchor,
+					Vector2(-scale_x, scale_y), deg_to_rad(angle), 1.0)
+				total += 2
+
+			scale_y *= 0.9
+			angle += angle_step
+			x += x_step * scale_y
+			if x > right:
+				break
+			remaining -= 1
+	return total
+
+
+static func generate_rocket(level: int, seed: int, with_fire: bool = false) -> Dictionary:
+	var base_id := 50
+	var base_meta := GeneratorAssets.base_meta(base_id)
+	var base_image_data := GeneratorAssets.base_frame(base_id, 1)
+	if base_meta.is_empty() or base_image_data == null:
+		return {}
+	var rect := _dict(base_meta.get("rect", {}))
+	var width := int(rect.get("w", 64))
+	var height := int(rect.get("h", 32))
+	var base_scale := 1.0 + float(mini(level, 11)) * 0.08
+	var base_layer := OPS.canvas(width, height)
+	var base_anchor := GeneratorAssets.frame_origin(base_meta, 1)
+	OPS.blit(base_layer, base_image_data, Vector2.ZERO, base_anchor,
+		Vector2(base_scale, base_scale), 0.0, 1.0)
+
+	var rng := AS3R.new(seed)
+	# generateRocket ne randomise pas les enfants de la base (contrairement à
+	# generateGun/generateAlien) : ne pas consommer d'appel RNG ici.
+	var rows := int(level / 2.0) + 1
+	if level > 11:
+		rng.set_seed(rng.g() + level * 17)
+		rows = 11
+	rows = mini(rows, 11)
+
+	var part_meta := GeneratorAssets.part_meta("_rocket_details")
+	var frame_count := GeneratorAssets.frame_count(part_meta)
+	var anchor := GeneratorAssets.frame_origin(part_meta, 1)
+	# _loc4_.scaleX vaut 1 : la portée des détails n'utilise pas l'échelle du
+	# corps (_loc7_.scaleX), contrairement au placement du feu.
+	var left := -6.0 + float(width) / 2.0
+	var right := 7.0 + float(width) / 2.0
+	var center_y := float(height) / 2.0
+	var details := 0
+	for _row in range(rows):
+		var scale := 0.8 + rng.rnd() * 0.2 * base_scale
+		var angle := rng.rnd() * 10.0
+		var x := left + rng.rnd() * maxf(0.0, right - left)
+		var frame_seed := rng.g()
+		var detail_frame := frame_seed % frame_count + 1
+		var detail := GeneratorAssets.part_frame("_rocket_details", detail_frame)
+		if detail == null:
+			continue
+		var upper_y := center_y
+		var lower_y := center_y
+		var guard := 0
+		while OPS.alpha_at(base_layer, x, upper_y) > 0.0 and guard < 512:
+			lower_y -= 1.0
+			upper_y += 1.0
+			guard += 1
+		# L'ordre AS3 est : haut (scaleY -), bas (scaleY +).
+		OPS.blit(base_layer, detail, Vector2(x, upper_y), anchor,
+			Vector2(scale, -scale), deg_to_rad(angle), 1.0)
+		OPS.blit(base_layer, detail, Vector2(x, lower_y), anchor,
+			Vector2(scale, scale), deg_to_rad(-angle), 1.0)
+		details += 2
+		# generateRocket ne fait qu'une paire de détails par rangée.
+
+	var filtered := _filter_rocket(base_layer, PALETTES.ROCKET.duplicate())
+	var fire_image: Image = null
+	if with_fire:
+		# recreateTextures : le tableau [moduleFireClip, _loc3_] dessine le feu
+		# SANS filtre, puis la roquette avec le filtre normal (pas de shadow).
+		fire_image = OPS.canvas(width, height)
+		var fire := GeneratorAssets.part_frame("_module_fire", 1)
+		var fire_meta := GeneratorAssets.part_meta("_module_fire")
+		if fire != null:
+			var fire_anchor := GeneratorAssets.frame_origin(fire_meta, 1)
+			OPS.blit(fire_image, fire,
+				Vector2(float(width) / 2.0 - 7.0 * base_scale, center_y),
+				fire_anchor, Vector2(base_scale, base_scale), 0.0, 1.0)
+		var normal := OPS.filter(base_layer, PALETTES.ROCKET.duplicate(), 2)
+		OPS.blit(fire_image, normal, Vector2.ZERO, Vector2.ZERO,
+			Vector2.ONE, 0.0, 1.0)
+
+	return {
+		"image": fire_image if with_fire else filtered,
+		"baseImage": filtered,
+		"width": width,
+		"height": height,
+		"seed": seed,
+		"level": level,
+		"base": base_id,
+		"details": details,
+		"baseScale": base_scale,
+	}
+
+
+static func generate_alien(size: int, seed: int, palette_seed: int = -1,
+		eyes_seed: int = -1) -> Dictionary:
+	if not ALIEN_SPECS.has(size):
+		return {}
+	var spec := _dict(ALIEN_SPECS[size])
+	var base_id := int(spec.get("base", 33))
+	var base_meta := GeneratorAssets.base_meta(base_id)
+	var base_image_data := GeneratorAssets.base_frame(base_id, 1)
+	if base_meta.is_empty() or base_image_data == null:
+		return {}
+	var rect := _dict(base_meta.get("rect", {}))
+	var width := int(rect.get("w", 64))
+	var height := int(rect.get("h", 64))
+	var base_layer := OPS.canvas(width, height)
+	OPS.blit(base_layer, base_image_data, Vector2.ZERO,
+		GeneratorAssets.frame_origin(base_meta, 1), Vector2.ONE, 0.0, 1.0)
+
+	var rng := AS3R.new(seed)
+	# Galaxy.generateAlienBody reçoit _loc10_ = Random.g() (frame des yeux) en
+	# param3 ; generateAlien ne tire PAS ce g() lui-même. Pour un appel
+	# autonome, on dérive une valeur déterministe sans toucher au flux spikes.
+	var eye_frame_seed := eyes_seed
+	if eye_frame_seed < 0:
+		eye_frame_seed = AS3R.new(seed ^ 0x5F3759DF).g()
+	_consume_base_children(rng, base_meta)
+
+	var size_factor := float(int(spec.get("size", 2)) - 2) + 1.0
+	var spike_rows := int(spec.get("size", 2)) * 2
+	if (rng.g() & 0x7F) < 60:
+		spike_rows -= 1
+	var spike_count := _draw_alien_spikes(base_layer, width, height, size_factor, rng,
+		spike_rows)
+
+	var eye_parts := _place_alien_eyes(base_layer, width, height, eye_frame_seed, rng)
+	var jaws := 0
+	var jaw_position := Vector2.ZERO
+	if int(spec.get("size", 2)) > 2 and (rng.g() & 1) != 0:
+		var jaw_frame := rng.g() % GeneratorAssets.frame_count(
+			GeneratorAssets.part_meta("_enemy_jaws")) + 1
+		var jaw := GeneratorAssets.part_frame("_enemy_jaws", jaw_frame)
+		var jaw_anchor := GeneratorAssets.frame_origin(
+			GeneratorAssets.part_meta("_enemy_jaws"), 1)
+		if jaw != null:
+			var jx := 0.0
+			var jy := float(height) / 2.0
+			var guard := 0
+			while OPS.alpha_at(base_layer, jx, jy) <= 0.0 and guard < 30:
+				jx = eye_parts.x + 5.0 + rng.rnd() * 30.0
+				guard += 1
+			if guard < 30:
+				jaw_position = Vector2(jx, jy)
+				OPS.blit(base_layer, jaw, jaw_position, jaw_anchor,
+					Vector2.ONE, 0.0, 1.0)
+				jaws = 1
+
+	var palette := PALETTES.alien(palette_seed if palette_seed >= 0 else seed)
+	var filtered := OPS.filter(base_layer, palette, 2)
+	var attack_point := _attack_point(filtered)
+	return {
+		"image": filtered,
+		"width": width,
+		"height": height,
+		"seed": seed,
+		"paletteSeed": palette_seed if palette_seed >= 0 else seed,
+		"eyesSeed": eye_frame_seed,
+		"size": size,
+		"sizeLabel": str(spec.get("label", "")),
+		"base": base_id,
+		"spikes": spike_count,
+		"jaws": jaws,
+		"eyes": 2,
+		"eyeX": eye_parts.x,
+		"eyeY": eye_parts.y,
+		"jawPosition": [jaw_position.x, jaw_position.y],
+		"attackPoint": attack_point,
+	}
+
+
+static func _draw_alien_spikes(layer: Image, width: int, height: int, size_factor: float,
+		rng: AS3R, rows: int) -> int:
+	var part_meta := GeneratorAssets.part_meta("_enemy_spike")
+	var frame_count := GeneratorAssets.frame_count(part_meta)
+	var anchor := GeneratorAssets.frame_origin(part_meta, 1)
+	var total := 0
+	for _row in range(rows):
+		var raw := rng.g() % 50
+		var count := 1 + int(raw * raw / 833.0)
+		var scale := 0.7 + rng.rnd() * 0.3 * size_factor
+		var angle := (rng.rnd() * 0.8 + 0.2) * PI
+		var angle_step := 0.2 + rng.rnd() * 0.4
+		var frame_seed := rng.g()
+		var remaining := count
+		while remaining > 0:
+			var detail := GeneratorAssets.part_frame("_enemy_spike",
+				frame_seed % frame_count + 1)
+			if detail == null:
+				break
+			var upper := Vector2(float(width) / 2.0, float(width) / 2.0)
+			var lower := upper
+			var dx := cos(angle)
+			var dy := -sin(angle)
+			var guard := 0
+			while OPS.alpha_at(layer, upper.x, upper.y) > 0.0 and guard < 512:
+				lower.x += dx
+				lower.y += dy
+				upper.x += dx
+				upper.y -= dy
+				guard += 1
+			OPS.blit(layer, detail, upper, anchor,
+				Vector2(scale, -scale), rad_to_deg(angle), 1.0)
+			OPS.blit(layer, detail, lower, anchor,
+				Vector2(scale, scale), rad_to_deg(-angle), 1.0)
+			total += 2
+			scale *= 0.9
+			angle += angle_step
+			remaining -= 1
+	return total
+
+
+static func _place_alien_eyes(layer: Image, width: int, height: int, eyes_seed: int,
+		rng: AS3R) -> Vector2:
+	var frame_count := GeneratorAssets.frame_count(GeneratorAssets.part_meta("_enemy_eye"))
+	var frame := eyes_seed % frame_count + 1
+	var eye := GeneratorAssets.part_frame("_enemy_eye", frame)
+	if eye == null:
+		return Vector2.ZERO
+	var anchor := GeneratorAssets.frame_origin(GeneratorAssets.part_meta("_enemy_eye"), 1)
+	var scale := 0.8 + rng.rnd() * 0.2
+	var angle := -0.2 + rng.rnd() * 0.4
+	var x := 0.0
+	var y := 0.0
+	var guard := 0
+	while OPS.alpha_at(layer, x + 1.0, y) <= 0.0 and guard < 256:
+		x = float(width) * (0.2 + rng.rnd() * 0.6)
+		y = float(height) * (rng.rnd() * 0.47)
+		guard += 1
+	# _loc11_ (scaleY +, rotation +angle) puis _loc14_ (scaleY -, rotation -angle).
+	OPS.blit(layer, eye, Vector2(x, float(height) - y), anchor,
+		Vector2(scale, scale), rad_to_deg(angle), 1.0)
+	OPS.blit(layer, eye, Vector2(x, y), anchor,
+		Vector2(scale, -scale), rad_to_deg(-angle), 1.0)
+	return Vector2(x, y)
+
+
+static func _filter_rocket(image: Image, matrix: Array) -> Image:
+	## aplyColorsToTexture(..., param10=true) pour generateRocket : deux copies
+	## bordées à (-4,-2) et (-4,+2), filtre d'ombre (alpha * 0.5), puis copie
+	## normale bordée. Le GlowFilter Flash reste approximé par OPS.glow_under.
+	var shadow := OPS.canvas(image.get_width(), image.get_height())
+	var left := OPS.filter(image, matrix.duplicate(), 1)
+	var right := OPS.filter(image, matrix.duplicate(), 1)
+	OPS.blit(shadow, left, Vector2(-4, -2), Vector2.ZERO, Vector2.ONE, 0.0, 1.0)
+	OPS.blit(shadow, right, Vector2(-4, 2), Vector2.ZERO, Vector2.ONE, 0.0, 1.0)
+	# shadowFilter Flash : matrice ne gardant que alpha * 0.5.
+	for y in range(shadow.get_height()):
+		for x in range(shadow.get_width()):
+			var color := shadow.get_pixel(x, y)
+			if color.a > 0.0:
+				shadow.set_pixel(x, y, Color(color.r, color.g, color.b, color.a * 0.5))
+	OPS.blit(shadow, OPS.filter(image, matrix.duplicate(), 2), Vector2.ZERO,
+		Vector2.ZERO, Vector2.ONE, 0.0, 1.0)
+	return shadow
+
+
+static func _attack_point(image: Image) -> float:
+	var y := int(image.get_height() / 2.0)
+	var x := int(image.get_width() / 2.0)
+	while x < image.get_width() and image.get_pixel(x, y).a <= 0.0:
+		x += 1
+	return float(x) - 4.0 - float(image.get_width()) / 2.0
+
+
+static func _scan_bounds(image: Image, y: int) -> Vector2i:
+	if y < 0 or y >= image.get_height():
+		return Vector2i(-1, -1)
+	var first := -1
+	var last := -1
+	for x in range(image.get_width()):
+		if image.get_pixel(x, y).a > 0.0:
+			if first < 0:
+				first = x
+			last = x
+	return Vector2i(first, last)
+
+
+static func _consume_base_children(rng: AS3R, base_meta: Dictionary) -> void:
+	var calls := int(base_meta.get("childCalls", 0))
+	for _i in range(calls):
+		rng.g()
+
+
+static func _add_part(layer: Image, part_name: String, frame: int) -> void:
+	var metadata := GeneratorAssets.part_meta(part_name)
+	var image := GeneratorAssets.part_frame(part_name, frame)
+	if image == null:
+		return
+	OPS.blit(layer, image, Vector2.ZERO, GeneratorAssets.frame_origin(metadata, frame),
+		Vector2.ONE, 0.0, 1.0)
+
+
+static func _dict(value: Variant) -> Dictionary:
+	return value if typeof(value) == TYPE_DICTIONARY else {}

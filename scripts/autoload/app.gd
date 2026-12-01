@@ -8,7 +8,7 @@ const STAGE_SIZE := Vector2i(820, 480)
 const STAGE_RECT := Rect2(0, 0, 820, 480)
 const DATA_DIR := "res://Data"
 const SPRITE_DIR := "res://apk-work/decompiled/sprites"
-const VERSION := "0.1.0-step1"
+const VERSION := "0.2.0-step2"
 const DEFAULT_LANGUAGE := "default"
 
 var verify_mode := false
@@ -16,11 +16,15 @@ var render_all := false
 var render_output := "docs/renders/godot"
 var capture_ui := ""
 var startup_scene := ""
+var generator_lab := false
+var render_generators := false
+var generator_output := "docs/renders/generators"
+var verify_generators := false
 
 
 func _ready() -> void:
 	_parse_args(OS.get_cmdline_user_args())
-	print("[App] Galaxy Siege 3 — étape 1 — Godot %s" % Engine.get_version_info()["string"])
+	print("[App] Galaxy Siege 3 — étape 2 — Godot %s" % Engine.get_version_info()["string"])
 	if verify_mode:
 		print("[App] mode vérification des données")
 	if render_all:
@@ -40,6 +44,15 @@ func _parse_args(args: PackedStringArray) -> void:
 			startup_scene = arg.substr("--scene=".length())
 		elif arg.begins_with("--capture-ui="):
 			capture_ui = arg.substr("--capture-ui=".length())
+		elif arg == "--generator-lab":
+			generator_lab = true
+		elif arg == "--verify-generators":
+			verify_generators = true
+		elif arg.begins_with("--render-generators"):
+			render_generators = true
+			var parts := arg.split("=", true, 1)
+			if parts.size() == 2 and not parts[1].is_empty():
+				generator_output = parts[1]
 
 
 func absolute_path(path: String) -> String:
