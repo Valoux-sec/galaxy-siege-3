@@ -377,14 +377,20 @@ func _draw_alien(alien: EnemyAlien, screen: Vector2) -> void:
 	var texture_id := int(profile.get("texture", 33))
 	var frames := maxi(1, int(profile.get("frames", 2)))
 	var frame := clampi(alien.visual_frame, 0, frames - 1)
-	var texture := HangarAssets.texture(texture_id, frame)
+	# Galaxy.recreateTextures régénère le corps de chaque niveau ; les
+	# textures 33/36/38 ne servent plus que de secours.
+	var texture := alien.appearance.get("texture", null) as Texture2D
+	if texture == null:
+		texture = HangarAssets.texture(texture_id, frame)
 	if texture == null:
 		return
 	var tint := Color(1, 0.5, 0.5) if alien.damage_flash > 0.0 else Color.WHITE
 	_draw_texture_centered(texture, screen, alien.rotation,
 		Vector2.ONE * alien.visual_scale, tint)
 	if alien.size >= 64:
-		# AlienPart : bras (42) et mains (40) du grand alien.
+		# AlienPart : bras (42) et mains (40) du grand alien, recolorés par
+		# la matrice du niveau comme aplyColorsToTexture dans l'original.
+		var part_tint: Color = alien.appearance.get("tint", Color.WHITE) as Color
 		var hand := HangarAssets.texture(40, 0)
 		var neck := HangarAssets.texture(42, 0)
 		for side in [-1.0, 1.0]:
@@ -392,11 +398,11 @@ func _draw_alien(alien: EnemyAlien, screen: Vector2) -> void:
 			if neck != null:
 				_draw_texture_centered(neck, screen
 					+ Vector2(cos(angle), sin(angle)) * 17.0, angle,
-					Vector2(0.9, 0.9), tint)
+					Vector2(0.9, 0.9), tint * part_tint)
 			if hand != null:
 				_draw_texture_centered(hand, screen
 					+ Vector2(cos(angle), sin(angle)) * 32.0, angle,
-					Vector2(0.85, 0.85), tint)
+					Vector2(0.85, 0.85), tint * part_tint)
 	_draw_enemy_health(alien, screen)
 	if alien.is_shooter:
 		var marker := HangarAssets.texture(87, 0)
@@ -624,7 +630,9 @@ func _draw_engines() -> void:
 		# hautes que la base standard) : le réacteur doit rester visible
 		# juste sous le module, avant la flamme.
 		var bottom := _module_visual_bottom(module)
-		var offset := Vector2(0, bottom + 3.0).rotated(ship_rotation)
+		# Le réacteur se cale juste sous la coque : la plaque dépassait de
+		# 3 px vers le bas, la flamme suivait d'autant.
+		var offset := Vector2(0, bottom - 2.0).rotated(ship_rotation)
 		var screen := module.position + offset - controller.camera
 		# Le réacteur d'origine est une plaque verticale placée derrière le
 		# module ; comme le vaisseau vole vers le haut, elle devient
@@ -747,8 +755,9 @@ func _draw_projectiles() -> void:
 		if screen.x < -30 or screen.y < -30 or screen.x > 850 or screen.y > 510:
 			continue
 		if projectile.kind == "rocket":
-			var frame := clampi((projectile.level - 1) * 2, 0, 17)
-			var texture := HangarAssets.texture(50, frame)
+			# Rocket.frame = (niveau - 1) * 2 + 1 : l'image avec feu de la
+			# séquence générée. L'art contient déjà l'échelle du niveau.
+			var texture := HangarAssets.rocket_art(projectile.level, true)
 			if texture != null:
 				_draw_texture_centered(texture, screen, projectile.rotation,
 					Vector2(projectile.scale, projectile.scale),

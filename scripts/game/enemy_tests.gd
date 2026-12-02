@@ -28,6 +28,10 @@ func run() -> Dictionary:
 	_test_projectiles()
 	_test_lifecycle()
 	_test_levels_and_configs()
+	_test_level_formulas()
+	_test_wave_side_order()
+	_test_boss_reference()
+	_test_appearances()
 	_test_assets()
 	_test_determinism()
 	return {
@@ -152,7 +156,9 @@ func _test_configuration() -> void:
 	_check("waveFrequ borne", float(s0.get("waveFrequ", 0)) >= 0.02)
 	_check("vitesse minimale", float(s0.get("speed", 0)) >= 0.02)
 	_check("cadence minimale", float(s0.get("attackSpeed", 0)) >= 0.04)
-	_check("attackPoint = bounds", float(s0.get("attackPoint", 0)) == 15.0)
+	# recreateTextures remplace attackPoint par celui du corps généré.
+	_check("attackPoint = apparence générée",
+		float(s0.get("attackPoint", -1)) == float(c0.appearance_for("small").get("attackPoint", -2)))
 	_check("taille settings", int(s0.get("size", 0)) == 1)
 	_check("bulletType 2..17", c0.bullet_type >= 2 and c0.bullet_type <= 17,
 		str(c0.bullet_type))
@@ -292,6 +298,14 @@ func _test_aliens() -> void:
 		_check(size_id + " même classe", other != null and other.as3_class == "gameObjects.Alien")
 		_check(size_id + " taille", other.size == int(profile_value.get("size", 0)))
 	_check("grands bras documentés", db.get_profile("alien_big").get("parts") == [40, 42])
+	# Galaxy.recreateTextures : le corps dessiné est celui du niveau.
+	var configured := _controller(30)
+	var generated := configured.enemies.config.appearance_for("small")
+	var decorated := configured.enemies.spawn_alien(db.get_profile("alien_small"),
+		configured.enemies.config.settings_for("small"), Vector2(300, 300))
+	_check("apparence du niveau transmise", decorated != null
+		and decorated.appearance.get("texture") != null
+		and decorated.appearance.get("texture") == generated.get("texture"))
 	_end()
 
 
@@ -578,6 +592,332 @@ func _test_levels_and_configs() -> void:
 		str(c4.enemies.boss.parts.size()))
 	_check("ciblage du cœur enregistré", c4.weapons.targets.has(c4.objective))
 	_end()
+
+
+func _test_level_formulas() -> void:
+	_start("formules AS3 des 128 niveaux")
+	var levels := LevelManager.new()
+	var all_three := 0
+	var halved_levels := 0
+	for level_x in range(128):
+		var data := levels.load_level(level_x)
+		var config := EnemyLevelConfig.new()
+		if not config.configure(data, db):
+			_check("niveau %d configuré" % level_x, false, config.error)
+			continue
+		var reference := _reference_presence(config.seed_value, level_x)
+		_check("niveau %d présence AS3" % level_x,
+			JSON.stringify(config.presence) == JSON.stringify(reference), str(config.presence))
+		var full_power := 26 + level_x * 20
+		var halved: bool = config.galaxy_power == int(float(full_power) / 2.0)
+		_check("niveau %d puissance 26+20×niveau" % level_x,
+			config.galaxy_power == (int(float(full_power) / 2.0) if halved else full_power),
+			str(config.galaxy_power))
+		# `Math.random() % niveau > 40` ne peut être vrai qu'au-delà du niveau 40.
+		if level_x <= 40:
+			_check("niveau %d jamais halved" % level_x, not halved)
+		if bool(config.presence["small"]) and bool(config.presence["middle"]) \
+				and bool(config.presence["big"]):
+			all_three += 1
+		var decision := AS3Random.new(config.seed_value + EnemyLevelConfig.HALVE_SEED_OFFSET)
+		_check("niveau %d décision de halving" % level_x,
+			halved == (decision.rnd() * float(level_x) > 40.0))
+		if halved:
+			halved_levels += 1
+			for key in config.settings:
+				var size_value := int((config.settings[key] as Dictionary).get("size", 1))
+				_check("niveau %d %s PV doublés" % [level_x, key],
+					int((config.settings[key] as Dictionary).get("hp", 0))
+					== _reference_hp(level_x, size_value) * 2)
+	# La division entière AS3 laisse les trois tailles sur 77 niveaux ; un
+	# compteur flottant n'en laisse que 74.
+	_check("77 niveaux avec les trois tailles", all_three == 77, str(all_three))
+	var level_30 := EnemyLevelConfig.new()
+	level_30.configure(levels.load_level(30), db)
+	_check("niveau 30 : trois tailles présentes",
+		bool(level_30.presence["small"]) and bool(level_30.presence["middle"])
+		and bool(level_30.presence["big"]), str(level_30.presence))
+	_check("niveaux halved au-delà du niveau 40", halved_levels > 0
+		and halved_levels <= 87, str(halved_levels))
+	_end()
+
+
+func _reference_presence(seed_value: int, level_number: int) -> Dictionary:
+	var rng := AS3Random.new(seed_value)
+	var presence := {"small": true, "middle": true, "big": true}
+	if level_number >= 4:
+		# Galaxy.generate : `_loc8_` est un int, donc count²/18 est tronqué.
+		var count := int(rng.g() & 7)
+		count = int(count * count / 18.0)
+		while count > 0:
+			var roll := rng.g() & 0x7F
+			if roll < 42:
+				presence["small"] = false
+			elif roll < 84:
+				presence["middle"] = false
+			else:
+				presence["big"] = false
+			count -= 1
+	elif level_number >= 2:
+		presence["big"] = false
+	else:
+		presence["big"] = false
+		presence["middle"] = false
+	return presence
+
+
+func _reference_hp(level_number: int, size_value: int) -> int:
+	var multiplier := 1 + mini(int(level_number / 10.0), 3)
+	return int(multiplier * maxf(1.0, float(size_value) / 2.0))
+
+
+func _test_wave_side_order() -> void:
+	_start("ordre des tirages de côté")
+	var levels := LevelManager.new()
+	for level_x in [4, 30, 45, 127]:
+		var config := EnemyLevelConfig.new()
+		if not config.configure(levels.load_level(level_x), db):
+			_check("niveau %d configuré" % level_x, false, config.error)
+			continue
+		var rng := AS3Random.new(config.seed_value + 44)
+		var count := int(2 + rng.rnd() * 2.0)
+		_check("niveau %d nombre de vagues" % level_x, count == config.waves.size(),
+			str(config.waves.size()))
+		# Wave.init compose dans l'ordre des positions décroissantes, puis trie.
+		var ordered := config.waves.duplicate()
+		ordered.sort_custom(func(first: Dictionary, second: Dictionary) -> bool:
+			return float(first.get("trigger", 0)) > float(second.get("trigger", 0)))
+		for index in range(mini(count, ordered.size())):
+			# Wave.init tire la position de la vague avant sa composition.
+			rng.rnd()
+			var wave := ordered[index] as Dictionary
+			var reference := _reference_wave(int(wave.get("power", 0)), config.presence, rng)
+			_check("niveau %d vague %d composition AS3" % [level_x, index + 1],
+				JSON.stringify(_wave_counts(wave)) == JSON.stringify(_wave_counts(reference)))
+			# Wave.as tire bigSide, puis smallSide, puis midSide.
+			_check("niveau %d vague %d côtés AS3" % [level_x, index + 1],
+				int(wave.get("bigSide", -1)) == int(reference["bigSide"])
+				and int(wave.get("smallSide", -1)) == int(reference["smallSide"])
+				and int(wave.get("middleSide", -1)) == int(reference["middleSide"]))
+		var global_reference := _reference_wave(
+			int(config.global_wave.get("power", 0)), config.presence, rng)
+		_check("niveau %d côtés de la vague globale AS3" % level_x,
+			int(config.global_wave.get("bigSide", -1)) == int(global_reference["bigSide"])
+			and int(config.global_wave.get("smallSide", -1)) == int(global_reference["smallSide"])
+			and int(config.global_wave.get("middleSide", -1)) == int(global_reference["middleSide"]))
+	_end()
+
+
+func _reference_wave(power: int, presence: Dictionary, rng: AS3Random) -> Dictionary:
+	var remaining := maxi(0, power)
+	var big := 0
+	var middle := 0
+	var small := 0
+	if bool(presence["big"]):
+		big = int(round(rng.rnd() * (float(remaining) / 16.0)))
+		remaining -= big * 16
+	if bool(presence["middle"]):
+		middle = int(round(rng.rnd() * (float(remaining) / 4.0)))
+		remaining -= middle * 4
+	if bool(presence["small"]):
+		small = int(round(rng.rnd() * float(remaining)))
+		remaining -= small
+	if bool(presence["small"]):
+		small += int(ceil(float(remaining)))
+	elif bool(presence["middle"]):
+		middle += int(ceil(float(remaining) / 4.0))
+	elif bool(presence["big"]):
+		big += int(ceil(float(remaining) / 16.0))
+	return {
+		"big": big, "middle": middle, "small": small,
+		"bigSide": rng.g(), "smallSide": rng.g(), "middleSide": rng.g(),
+	}
+
+
+func _wave_counts(wave: Dictionary) -> Dictionary:
+	return {
+		"big": int(wave.get("big", 0)),
+		"middle": int(wave.get("middle", 0)),
+		"small": int(wave.get("small", 0)),
+	}
+
+
+func _test_boss_reference() -> void:
+	_start("base-boss comparée à AlienBaseGenerator")
+	var levels := LevelManager.new()
+	for level_x in [3, 17, 30, 45, 64, 127]:
+		var config := EnemyLevelConfig.new()
+		if not config.configure(levels.load_level(level_x), db):
+			_check("niveau %d configuré" % level_x, false, config.error)
+			continue
+		var reference := _reference_boss(config.seed_value, level_x)
+		var parts: Array = config.boss.get("parts", [])
+		_check("niveau %d nombre de parties" % level_x,
+			parts.size() == (reference["parts"] as Array).size(),
+			"%d != %d" % [parts.size(), (reference["parts"] as Array).size()])
+		var same := true
+		for index in range(mini(parts.size(), (reference["parts"] as Array).size())):
+			var actual := parts[index] as Dictionary
+			var expected := (reference["parts"] as Array)[index] as Dictionary
+			if str(actual.get("profile", "")) != str(expected.get("profile", "")) \
+					or not _same_offsets(actual.get("offset", []), expected.get("offset", [])):
+				same = false
+		_check("niveau %d parties AS3" % level_x, same)
+		_check("niveau %d côtés AS3" % level_x,
+			_same_sides(config.boss.get("sideParts", []), reference["sideParts"]))
+		_check("niveau %d blocs de base" % level_x,
+			int(config.boss.get("baseBlocks", -1)) == int(reference["baseBlocks"]))
+	_end()
+
+
+func _same_offsets(a: Variant, b: Variant) -> bool:
+	var left := a as Array
+	var right := b as Array
+	if left.size() != right.size():
+		return false
+	for index in range(left.size()):
+		if absf(float(left[index]) - float(right[index])) > 0.001:
+			return false
+	return true
+
+
+func _same_sides(a: Variant, b: Variant) -> bool:
+	var left := a as Array
+	var right := b as Array
+	if left.size() != right.size():
+		return false
+	for index in range(left.size()):
+		var first := left[index] as Dictionary
+		var second := right[index] as Dictionary
+		if str(first.get("side", "")) != str(second.get("side", "")) \
+				or not _same_offsets(first.get("offset", []), second.get("offset", [])) \
+				or absf(float(first.get("scaleX", 1)) - float(second.get("scaleX", 1))) > 0.001:
+			return false
+	return true
+
+
+func _reference_boss(seed_value: int, level_number: int) -> Dictionary:
+	var rng := AS3Random.new(seed_value)
+	# generateBaseHere : `_loc10_` est un int, chaque ajout est tronqué.
+	var count_parts := -1.0
+	count_parts = float(int(count_parts + minf(float(level_number) / 2.0, 5.0)))
+	count_parts = float(int(count_parts + minf(float(level_number) / 8.0, 5.0)))
+	count_parts = float(int(count_parts + minf(float(level_number) / 16.0, 5.0)))
+	count_parts = float(int(count_parts + minf(float(level_number) / 32.0, 5.0)))
+	var rolls: Array = []
+	var base_blocks := 0
+	var remaining := int(count_parts)
+	while remaining > 0:
+		var roll := rng.g() & 0xFF
+		if roll < 50:
+			rolls.append("lair_egg")
+		elif roll < 170:
+			rolls.append("lair_shoot")
+		else:
+			base_blocks += 1
+		remaining -= 1
+	if level_number > 1:
+		rolls.insert(rng.g() % (rolls.size() + 1), "lair_shoot")
+	var queue: Array = []
+	for index in range(rolls.size() - 1, -1, -1):
+		queue.append(rolls[index])
+	for _index in range(base_blocks):
+		queue.append("lair_base")
+	var parts: Array = []
+	var sides: Array = []
+	var cur_x := 1
+	var cur_y := 0
+	var latest_x := 0
+	var latest_y := 0
+	var eyes_defined := false
+	for part_id in queue:
+		parts.append({"profile": str(part_id), "offset": [cur_x * 60, cur_y * 55]})
+		if cur_x != 0:
+			parts.append({"profile": str(part_id), "offset": [-cur_x * 60, cur_y * 55]})
+		if latest_y != cur_y:
+			_reference_side(sides, latest_x, latest_y, rng, eyes_defined)
+			eyes_defined = true
+			latest_y = cur_y
+		latest_x = cur_x
+		cur_x += 1
+		if cur_x > 2 + rng.g() % mini(6, 2 + int(level_number / 8.0)):
+			cur_x = 0
+			cur_y += 1
+	_reference_side(sides, latest_x, latest_y, rng, eyes_defined)
+	return {"parts": parts, "sideParts": sides, "baseBlocks": base_blocks}
+
+
+func _reference_side(sides: Array, latest_x: int, latest_y: int,
+		rng: AS3Random, eyes_defined: bool) -> void:
+	# addSides() : eyeLX vaut NaN au premier appel, donc aucun rnd() consommé.
+	if eyes_defined:
+		rng.rnd()
+	sides.append({"side": "left", "offset": [-latest_x * 60 - 45, latest_y * 55],
+		"scaleX": 1})
+	sides.append({"side": "right", "offset": [latest_x * 60 + 45, latest_y * 55],
+		"scaleX": -1})
+
+
+func _test_appearances() -> void:
+	_start("apparences des aliens par niveau")
+	var levels := LevelManager.new()
+	var fixed_textures := {"small": 33, "middle": 36, "big": 38}
+	var first_images := {}
+	for level_x in [4, 30, 45, 127]:
+		var config := EnemyLevelConfig.new()
+		if not config.configure(levels.load_level(level_x), db):
+			_check("niveau %d configuré" % level_x, false, config.error)
+			continue
+		var expected_eyes := _reference_eyes_seed(config.seed_value)
+		for key in ["small", "middle", "big"]:
+			var appearance: Dictionary = config.appearance_for(key)
+			if not bool(config.presence.get(key, false)):
+				_check("niveau %d %s sans apparence" % [level_x, key], appearance.is_empty())
+				continue
+			var texture := appearance.get("texture", null) as Texture2D
+			_check("niveau %d %s texture générée" % [level_x, key], texture != null)
+			if texture == null:
+				continue
+			_check("niveau %d %s frame des yeux AS3" % [level_x, key],
+				int(appearance.get("eyesSeed", -1)) == expected_eyes)
+			var settings := config.settings_for(key)
+			_check("niveau %d %s attackPoint de l'apparence" % [level_x, key],
+				float(settings.get("attackPoint", -1))
+				== float(appearance.get("attackPoint", -2)))
+			var image := texture.get_image()
+			var fixed := HangarAssets.texture(int(fixed_textures[key]), 0)
+			_check("niveau %d %s corps régénéré" % [level_x, key],
+				image != null and fixed != null
+				and image.get_data() != fixed.get_image().get_data())
+			var signature := image.get_data() if image != null else PackedByteArray()
+			if first_images.has(key):
+				_check("niveau %d %s apparence propre au niveau" % [level_x, key],
+					first_images[key] != signature)
+			else:
+				first_images[key] = signature
+	var data := levels.load_level(30)
+	var a := EnemyLevelConfig.new()
+	var b := EnemyLevelConfig.new()
+	a.configure(data, db)
+	b.configure(data, db)
+	var image_a := (a.appearance_for("small").get("texture", null) as Texture2D)
+	var image_b := (b.appearance_for("small").get("texture", null) as Texture2D)
+	_check("même seed = même apparence", image_a != null and image_b != null
+		and image_a.get_image().get_data() == image_b.get_image().get_data())
+	_end()
+
+
+func _reference_eyes_seed(seed_value: int) -> int:
+	# recreateTextures : 6 rnd() (matrice de fond), 1 g() (tileset),
+	# 6 rnd() (aliensColor), 1 g() (handFrame du cou), puis _loc10_.
+	var rng := AS3Random.new(seed_value + EnemyLevelConfig.TEXTURE_SEED_OFFSET)
+	for _index in range(6):
+		rng.rnd()
+	rng.g()
+	for _index in range(6):
+		rng.rnd()
+	rng.g()
+	return rng.g()
 
 
 func _test_assets() -> void:

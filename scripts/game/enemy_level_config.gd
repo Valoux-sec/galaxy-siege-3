@@ -12,6 +12,15 @@ extends RefCounted
 
 const ENEMY_CAP := 130
 const WAVE_POWER_SHARE := 0.28
+## Galaxy.generate teste `Math.random() % level > 40`, non seedé ; on le rend
+## déterministe avec un flux séparé pour ne pas décaler Random.seed(SEED).
+const HALVE_SEED_OFFSET := 9187
+## Galaxy.recreateTextures resème Random avec SEED + 1332.
+const TEXTURE_SEED_OFFSET := 1332
+## generateAlienBody : 33/36/38 avec la taille 2/3/4 du profil.
+const APPEARANCE_SIZES := {"small": 2, "middle": 3, "big": 4}
+## AlienSettings.size des trois profils (alien_small/middle/big).
+const SETTINGS_KEYS := {1: "small", 8: "middle", 64: "big"}
 
 var level_data: Dictionary = {}
 var database: EnemyDatabase = null
@@ -29,6 +38,9 @@ var resource_spawn_quantity := 6
 var waves: Array = []
 var global_wave: Dictionary = {}
 var boss: Dictionary = {}
+## Apparence générée par niveau (recreateTextures / generateAlienBody).
+## Chaque taille présente reçoit sa texture, sa teinte et son attackPoint.
+var appearances: Dictionary = {}
 var error := ""
 
 
@@ -57,6 +69,7 @@ func configure(data: Dictionary, db: EnemyDatabase) -> bool:
 	global_target_speed2 = 0.00203 + rng.rnd() * 0.002
 	if (rng.g() & 1) == 0:
 		global_target_speed1 *= -1.0
+	_apply_halving()
 	if level_number == 0:
 		resource_spawn_quantity = 6
 	elif level_number < 4:
@@ -65,6 +78,7 @@ func configure(data: Dictionary, db: EnemyDatabase) -> bool:
 		resource_spawn_quantity = 90
 	_build_waves()
 	_build_boss()
+	_build_appearances()
 	error = ""
 	return true
 
@@ -72,10 +86,12 @@ func configure(data: Dictionary, db: EnemyDatabase) -> bool:
 func _presence(rng: AS3Random) -> void:
 	presence = {"small": true, "middle": true, "big": true}
 	if level_number >= 4:
-		var count := float(int(rng.g() & 7))
-		count = count * count / 18.0
-		# Galaxy.generate : `_loc8_` reste un Number et la boucle teste > 0.
-		while count > 0.0:
+		# Galaxy.generate : `_loc8_` est un int, la division est donc
+		# tronquée (`_loc8_ = _loc8_ / 18`). Un compteur flottant ajoute des
+		# itérations et retire des tailles que l'original conserve.
+		var count := int(rng.g() & 7)
+		count = int(count * count / 18.0)
+		while count > 0:
 			var roll := rng.g() & 0x7F
 			if roll < 42:
 				presence["small"] = false
@@ -83,12 +99,30 @@ func _presence(rng: AS3Random) -> void:
 				presence["middle"] = false
 			else:
 				presence["big"] = false
-			count -= 1.0
+			count -= 1
 	elif level_number >= 2:
 		presence["big"] = false
 	else:
 		presence["big"] = false
 		presence["middle"] = false
+
+
+func _apply_halving() -> void:
+	# Galaxy.generate : `if(Math.random() % _loc6_ > 40)`. Le modulo reste
+	# dans [0, niveau), donc seuls les niveaux > 40 peuvent être concernés.
+	# `Math.random()` n'est pas seedé ; un flux dédié le rend reproductible.
+	var table := AS3Random.new(seed_value + HALVE_SEED_OFFSET)
+	if table.rnd() * float(level_number) <= 40.0:
+		return
+	galaxy_power = int(float(galaxy_power) / 2.0)
+	for key in settings:
+		_multiply_settings(settings[key] as Dictionary, 2)
+
+
+func _multiply_settings(settings_ref: Dictionary, factor: int) -> void:
+	# AlienSettings.multiply : seuls damage et HP sont doublés.
+	settings_ref["damage"] = int(settings_ref.get("damage", 1)) * factor
+	settings_ref["hp"] = int(settings_ref.get("hp", 1)) * factor
 
 
 func _make_settings(size_value: int, profile: Dictionary, rng: AS3Random) -> Dictionary:
@@ -197,9 +231,11 @@ func _composition(power: int, rng: AS3Random) -> Dictionary:
 		"big": int(counts["big"]),
 		"middle": int(counts["middle"]),
 		"small": int(counts["small"]),
+		# Wave.as tire bigSide, puis smallSide, puis midSide : l'ordre
+		# conditionne les apparitions et tous les tirages suivants.
 		"bigSide": rng.g(),
-		"middleSide": rng.g(),
 		"smallSide": rng.g(),
+		"middleSide": rng.g(),
 	}
 
 
@@ -242,6 +278,7 @@ func _build_boss() -> void:
 	var cur_y := 0
 	var latest_x := 0
 	var latest_y := 0
+	var eyes_defined := false
 	for part_id in ordered:
 		_add_boss_part(parts, str(part_id), cur_x, cur_y, latest_x, latest_y)
 		if cur_x != 0:
@@ -249,7 +286,8 @@ func _build_boss() -> void:
 		if cur_y != latest_y:
 			# addSides() est appelé après l'ajout de la partie qui ouvre
 			# une nouvelle rangée, avec latestLayerX/Y de la rangée précédente.
-			_append_side(side_parts, latest_x, latest_y, rng)
+			_append_side(side_parts, latest_x, latest_y, rng, eyes_defined)
+			eyes_defined = true
 			latest_y = cur_y
 		latest_x = cur_x
 		cur_x += 1
@@ -258,7 +296,7 @@ func _build_boss() -> void:
 			cur_x = 0
 			cur_y += 1
 	# addSides() final de generateBaseHere.
-	_append_side(side_parts, latest_x, latest_y, rng)
+	_append_side(side_parts, latest_x, latest_y, rng, eyes_defined)
 	var interior_count := mini(6, 3 + int(level_number / 3.0))
 	var interior_index := level_number % interior_count
 	var interior := "lair_i_p2"
@@ -331,14 +369,75 @@ func _add_boss_part(parts: Array, profile_id: String, cell_x: int, cell_y: int,
 
 
 func _append_side(side_parts: Array, latest_x: int, latest_y: int,
-		rng: AS3Random) -> void:
-	# addSides() tire Random.rnd() pour le choix des yeux ; ce tirage
-	# influence les largeurs de rangée suivantes.
-	rng.rnd()
+		rng: AS3Random, eyes_defined: bool) -> void:
+	# addSides() : `if(isNaN(eyeLX) || Random.rnd() > 0.5)`. Le premier appel
+	# part de eyeLX = NaN et ne consomme donc aucun tirage ; les suivants en
+	# consomment un, ce qui décale les largeurs de rangée.
+	if eyes_defined:
+		rng.rnd()
 	side_parts.append({
-		"side": "left", "offset": [-latest_x * 60 - 45, latest_y * 55]})
+		"side": "left", "offset": [-latest_x * 60 - 45, latest_y * 55],
+		"scaleX": 1})
 	side_parts.append({
-		"side": "right", "offset": [latest_x * 60 + 45, latest_y * 55]})
+		"side": "right", "offset": [latest_x * 60 + 45, latest_y * 55],
+		"scaleX": -1})
+
+
+func _build_appearances() -> void:
+	## Galaxy.recreateTextures : Random.seed(SEED + 1332), deux matrices de
+	## couleur à 6 rnd(), le tileset puis le cou entre elles, et enfin le
+	## tirage `_loc10_` (frame des yeux) partagé par les trois corps.
+	appearances.clear()
+	var palette: Array = GeneratorPalettes.alien(seed_value)
+	var rng := AS3Random.new(seed_value + TEXTURE_SEED_OFFSET)
+	for _index in range(6):
+		rng.rnd()
+	rng.g()
+	for _index in range(6):
+		rng.rnd()
+	rng.g()
+	var eyes_seed := rng.g()
+	for key in ["small", "middle", "big"]:
+		if not bool(presence.get(key, false)):
+			continue
+		var size_value := int(APPEARANCE_SIZES[key])
+		var body := TextureGenerator.generate_alien(size_value, seed_value,
+			seed_value, eyes_seed, rng)
+		var image: Image = body.get("image", null)
+		if image == null:
+			continue
+		var attack_point := float(body.get("attackPoint", 15.0))
+		appearances[key] = {
+			"size": size_value,
+			"texture": ImageTexture.create_from_image(image),
+			"attackPoint": attack_point,
+			"tint": _palette_tint(palette),
+			"eyesSeed": eyes_seed,
+		}
+		# recreateTextures affecte aussi Alien.settings*.attackPoint.
+		if settings.has(key):
+			(settings[key] as Dictionary)["attackPoint"] = attack_point
+
+
+func _palette_tint(palette: Array) -> Color:
+	## Approximation de la ColorMatrixFilter appliquée aux cous (42) et mains
+	## (40) du grand alien : seul un modulate par niveau est appliqué à l'écran.
+	if palette.size() < 20:
+		return Color.WHITE
+	return Color(
+		clampf(float(palette[0]) + 0.2, 0.0, 1.0),
+		clampf(float(palette[6]) + 0.2, 0.0, 1.0),
+		clampf(float(palette[12]) + 0.2, 0.0, 1.0))
+
+
+func appearance_for_size(size_value: int) -> Dictionary:
+	## `size_value` est l'AlienSettings.size (1, 8 ou 64), pas la taille du
+	## corps généré (2, 3 ou 4).
+	return appearance_for(str(SETTINGS_KEYS.get(size_value, "")))
+
+
+func appearance_for(wave_key: String) -> Dictionary:
+	return appearances.get(wave_key, {}) as Dictionary
 
 
 func settings_for(wave_key: String) -> Dictionary:
@@ -360,5 +459,6 @@ func summary() -> Dictionary:
 		"waves": waves.duplicate(true),
 		"globalWave": global_wave.duplicate(true),
 		"boss": boss.duplicate(true),
+		"appearances": appearances.duplicate(),
 		"error": error,
 	}

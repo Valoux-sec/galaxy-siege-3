@@ -100,8 +100,11 @@ static func create_muzzle(at: Vector2, angle: float, damage: int,
 	var effect := GameEffect.new()
 	effect.position = at
 	effect.texture_id = 87
+	# Gun.fire : `fire.frame = module.bulletType` ; Bullet_shoot n'a que deux
+	# images, donc la frame affichée suit la parité du type de balle.
+	effect.frame = float(bullet_type % 2)
 	effect.frame_count = 2
-	effect.frame_speed = 0.8
+	effect.frame_speed = 0.0
 	effect.max_life = 0.14
 	effect.scale = (0.2 + sqrt(float(maxi(1, damage))) * 0.4) * 2.0
 	effect.rotation = angle

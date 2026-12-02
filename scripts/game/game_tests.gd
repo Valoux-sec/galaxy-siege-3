@@ -671,6 +671,50 @@ func _test_assets() -> void:
 		if bool(layer.get("weapon", false)):
 			horizontal_gun = is_zero_approx(float(layer.get("rotation", 0.0)))
 	_check("canon horizontal dans le hangar", horizontal_gun)
+	# Module.getNew tourne chaque module de -90° : le hangar applique la même
+	# rotation que la vue en vol.
+	_check("rotation des modules du hangar",
+		is_equal_approx(HangarAssets.MODULE_ART_ROTATION, -PI / 2.0)
+		and is_equal_approx(HangarAssets.MODULE_ART_ROTATION, GameView.MODULE_ART_ROTATION))
+	var pose := HangarAssets.layer_pose(Vector2(0, 10), 0.5)
+	_check("couche tournée avec le module",
+		(pose["offset"] as Vector2).is_equal_approx(Vector2(10, 0))
+		and is_equal_approx(float(pose["rotation"]), -PI / 2.0 + 0.5))
+	# Réacteurs : Ship.addEngine pose la plaque 79 à midX -27 et la flamme
+	# 119 à midX -43, enfants du module ; le port remonte les deux de 3 px.
+	_check("plaque de réacteur", HangarAssets.texture(79) != null)
+	_check("flamme de réacteur", HangarAssets.texture(119) != null)
+	_check("offsets du réacteur",
+		HangarAssets.ENGINE_PLATE_OFFSET.is_equal_approx(Vector2(-24, 0))
+		and HangarAssets.ENGINE_FLAME_OFFSET.is_equal_approx(Vector2(-40, 0)))
+	# Module.updateView : le type 35 utilise la coque 55, pas la base 44.
+	var alien_gun := catalog.make_module(35, 1)
+	var alien_layers := HangarAssets.module_layers(alien_gun)
+	var alien_base: Texture2D = null
+	for value in alien_layers:
+		var layer := value as Dictionary
+		if not bool(layer.get("weapon", false)) and not bool(layer.get("grabber", false)):
+			alien_base = layer.get("texture", null)
+			break
+	var hull_texture := HangarAssets.texture(55)
+	_check("coque ALIENGUN 55", alien_base != null and hull_texture != null
+		and alien_base.get_image().get_data() == hull_texture.get_image().get_data())
+	# Type 30 : la roquette du module est l'image paire générée.
+	var rocket_module := catalog.make_module(30, 2)
+	var rocket_layers := HangarAssets.module_layers(rocket_module)
+	var rocket_module_texture := HangarAssets.rocket_art(2, false)
+	var rocket_layer_found := false
+	for value in rocket_layers:
+		var layer := value as Dictionary
+		var layer_texture := layer.get("texture", null) as Texture2D
+		if (rocket_module_texture != null and layer_texture != null
+				and layer_texture.get_image().get_data() == rocket_module_texture.get_image().get_data()):
+			rocket_layer_found = true
+	_check("roquette générée sur le module", rocket_layer_found)
+	var static_rocket := HangarAssets.texture(50, (2 - 1) * 2)
+	_check("roquette détachée de la texture fixe", static_rocket != null
+		and rocket_module_texture != null
+		and static_rocket.get_image().get_data() != rocket_module_texture.get_image().get_data())
 	# Au repos, la pince reste fixe au module ; le câble n'est dessiné que
 	# lorsqu'une ressource est tractée (couche `grabber` + texture 109).
 	var grabber := catalog.make_module(25, 1)
@@ -682,6 +726,24 @@ func _test_assets() -> void:
 			claw_texture = layer.get("texture", null)
 	_check("pince du grappin au repos", claw_texture != null)
 	_check("fil du grappin disponible", HangarAssets.texture(109) != null)
+	# Rocket.frame = (niveau - 1) * 2 + 1 : le projectile prend l'image avec
+	# feu et n'ajoute pas l'échelle du niveau déjà comprise dans l'art.
+	var rocket_art := HangarAssets.rocket_art(3, true)
+	var rocket_body := HangarAssets.rocket_art(3, false)
+	_check("image de roquette avec feu", rocket_art != null and rocket_body != null
+		and rocket_art.get_image().get_data() != rocket_body.get_image().get_data())
+	var rocket_owner := _module_of_type(_controller(_catalog_state()), 30)
+	_check("module roquette en jeu", rocket_owner != null)
+	if rocket_owner != null:
+		var rocket_projectile := GameProjectile.new()
+		rocket_projectile.setup_rocket(Vector2.ZERO, 0.0, 6, 3, null, rocket_owner,
+			Vector2(800, 600))
+		_check("roquette non redimensionnée", is_equal_approx(rocket_projectile.scale, 1.0))
+	# Gun.fire : `fire.frame = module.bulletType` sur les deux images de 87.
+	_check("feu de bouche pair", is_zero_approx(GameEffect.create_muzzle(
+		Vector2.ZERO, 0.0, 5, 2).frame))
+	_check("feu de bouche impair", is_equal_approx(GameEffect.create_muzzle(
+		Vector2.ZERO, 0.0, 5, 3).frame, 1.0))
 	_check("police Days", HangarAssets.font() != null)
 	var atlas := HangarAssets.texture(26)
 	if atlas != null:

@@ -12,9 +12,18 @@ const FONT_PATH := "res://assets/fonts/172_Days.ttf"
 # tandis que les données d'origine pointent vers le sprite FFDec 52 x 50.
 const BASE_OVERRIDE_PATH := "res://assets/sprites/base.png"
 const BASE_TEXTURE_SIZE := Vector2i(52, 50)
+## Module.getNew fixe `r = 4.71238898` sur chaque module : le hangar doit
+## tourner l'art exactement comme le jeu (GameView.MODULE_ART_ROTATION).
+const MODULE_ART_ROTATION := -PI / 2.0
+## Ship.addEngine : plaque 79 à midX -27, flamme 119 à midX -43. Le port
+## remonte les deux de 3 px : le réacteur pendait sous la coque.
+const ENGINE_PLATE_OFFSET := Vector2(-24, 0)
+const ENGINE_FLAME_OFFSET := Vector2(-40, 0)
 
 static var _textures: Dictionary = {}
 static var _generated: Dictionary = {}
+# Player.recreateTextures : dix roquettes générées à la suite avec Random.seed(7).
+static var _rocket_art: Array = []
 static var _font: FontFile = null
 static var _font_attempted := false
 static var _base_override: Texture2D = null
@@ -87,6 +96,44 @@ static func _base_scale_for(base_texture: Texture2D) -> Vector2:
 	return Vector2(float(BASE_TEXTURE_SIZE.x), float(BASE_TEXTURE_SIZE.y)) / size
 
 
+static func layer_pose(offset: Vector2, rotation: float) -> Dictionary:
+	## Position et rotation d'une couche dans le repère du module tourné.
+	return {
+		"offset": offset.rotated(MODULE_ART_ROTATION),
+		"rotation": MODULE_ART_ROTATION + rotation,
+	}
+
+
+static func rocket_art(level: int, with_fire: bool) -> Texture2D:
+	## Rocket.frame = (niveau - 1) * 2 + 1 pour le projectile (avec feu) ; le
+	## module du hangar utilise l'image paire, sans feu.
+	var frames := _rocket_frames()
+	if frames.is_empty():
+		return null
+	var key := "rocket:%d:%s" % [level, with_fire]
+	if _textures.has(key):
+		return _textures[key] as Texture2D
+	var entry: Dictionary = frames[clampi(level - 1, 0, frames.size() - 1)]
+	var image: Image = entry.get("image" if with_fire else "baseImage", null)
+	if image == null:
+		return null
+	var result := ImageTexture.create_from_image(image)
+	_textures[key] = result
+	return result
+
+
+static func _rocket_frames() -> Array:
+	if not _rocket_art.is_empty():
+		return _rocket_art
+	var rng := AS3Random.new(7)
+	for index in range(10):
+		var generated := TG.generate_rocket(index, 7, true, rng)
+		if generated.is_empty():
+			break
+		_rocket_art.append(generated)
+	return _rocket_art
+
+
 static func font() -> Font:
 	if not _font_attempted:
 		_font_attempted = true
@@ -130,7 +177,11 @@ static func module_layers(module: ShipModule) -> Array:
 		25:
 			_add_module_base(layers)
 			_add_grabber(layers, module)
-		10, 15, 30, 35, 36, 50:
+		35:
+			# Module.updateView : animation = 55 (Module_alienBase).
+			_add_module_base(layers, 55)
+			_add_gun(layers, module, generated_key)
+		10, 15, 30, 36, 50:
 			_add_module_base(layers)
 			_add_gun(layers, module, generated_key)
 		55, 56, 57:
@@ -149,8 +200,8 @@ static func module_layers(module: ShipModule) -> Array:
 	return layers
 
 
-static func _add_module_base(layers: Array) -> void:
-	var base_texture := texture(44, 0)
+static func _add_module_base(layers: Array, base_id: int = 44) -> void:
+	var base_texture := texture(base_id, 0)
 	if base_texture == null:
 		return
 	# La texture source peut être bien plus grande que la cellule 52×50 ;
@@ -190,8 +241,9 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 	_add(layers, _image_texture("%s:gun:%d" % [generated_key, base_id], image),
 		Vector2.ZERO, 0.0, Vector2.ONE, true)
 	if module.type_id == 30:
-		var rocket_frame := (module.level - 1) * 2
-		var rocket := texture(50, rocket_frame)
+		# Gun.updtaeView : rocketHolder.frame = (niveau - 1) * 2, image paire
+		# (sans feu) de la séquence générée par Player.recreateTextures.
+		var rocket := rocket_art(module.level, false)
 		if rocket != null:
 			# La roquette est enfant du canon dans Gun.as : elle vise avec lui.
 			_add(layers, rocket, Vector2.ZERO, 0.0, Vector2.ONE, true)

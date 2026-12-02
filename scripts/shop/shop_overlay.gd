@@ -214,8 +214,11 @@ func _draw_item(item: Dictionary, index: int) -> void:
 			if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
 				continue
 			var size := texture.get_size()
-			draw_set_transform(rect.get_center() + Vector2(0, -12) + offset * 0.48,
-				float(layer.get("rotation", 0.0)), Vector2(0.48, 0.48) * scale_value)
+			# Module.getNew tourne le module de -90°, y compris dans la boutique.
+			var pose := HangarAssets.layer_pose(offset, float(layer.get("rotation", 0.0)))
+			draw_set_transform(rect.get_center() + Vector2(0, -12)
+				+ (pose["offset"] as Vector2) * 0.48,
+				float(pose["rotation"]), Vector2(0.48, 0.48) * scale_value)
 			draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 				Color(1, 1, 1, 0.95))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

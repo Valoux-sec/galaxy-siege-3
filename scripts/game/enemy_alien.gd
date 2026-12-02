@@ -16,6 +16,9 @@ var attack_distance := 0.0
 var rotation_speed := 0.0
 var rng: AS3Random = null
 var target: ShipModuleTarget = null
+## Apparence du niveau (Galaxy.recreateTextures / generateAlienBody) :
+## {"texture", "attackPoint", "tint", "size"}. Vide = textures fixes.
+var appearance: Dictionary = {}
 
 
 func setup_alien(profile: Dictionary, settings: Dictionary, at: Vector2,

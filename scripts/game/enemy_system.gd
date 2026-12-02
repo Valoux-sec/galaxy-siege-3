@@ -221,6 +221,7 @@ func spawn_alien(profile: Dictionary, settings: Dictionary, at: Vector2,
 	var spawn_rng := rng_override if rng_override != null else rng
 	var alien := EnemyAlien.new()
 	alien.setup_alien(profile, settings, at, spawn_rng, spawned_total)
+	alien.appearance = config.appearance_for_size(alien.size)
 	enemies.append(alien)
 	spawned_total += 1
 	if weapons != null:
@@ -254,6 +255,7 @@ func _spawn_small_from_boss(at: Vector2, rotation_value: float) -> EnemyAlien:
 	var spawn_at := at + Vector2(cos(rotation_value), sin(rotation_value)) * 34.0
 	var alien := EnemyAlien.new()
 	alien.setup_alien(profile, settings, spawn_at, spawn_rng, spawned_total)
+	alien.appearance = config.appearance_for_size(alien.size)
 	alien.velocity = Vector2(cos(rotation_value) * 2.0 + spawn_rng.rnd() - 0.5,
 		sin(rotation_value) * 2.0 + spawn_rng.rnd() - 0.5)
 	enemies.append(alien)

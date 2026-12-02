@@ -215,7 +215,8 @@ static func _draw_gun_details(layer: Image, base_layer: Image, base_meta: Dictio
 	return total
 
 
-static func generate_rocket(level: int, seed: int, with_fire: bool = false) -> Dictionary:
+static func generate_rocket(level: int, seed: int, with_fire: bool = false,
+		rng_override: AS3Random = null) -> Dictionary:
 	var base_id := 50
 	var base_meta := GeneratorAssets.base_meta(base_id)
 	var base_image_data := GeneratorAssets.base_frame(base_id, 1)
@@ -230,7 +231,9 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false) -> D
 	OPS.blit(base_layer, base_image_data, Vector2.ZERO, base_anchor,
 		Vector2(base_scale, base_scale), 0.0, 1.0)
 
-	var rng := AS3R.new(seed)
+	# Player.recreateTextures enchaîne les dix generateRocket sur le même flux
+	# Random.seed(7) : rng_override transmet l'état courant.
+	var rng: AS3Random = rng_override if rng_override != null else AS3R.new(seed)
 	# generateRocket ne randomise pas les enfants de la base (contrairement à
 	# generateGun/generateAlien) : ne pas consommer d'appel RNG ici.
 	var rows := int(level / 2.0) + 1
@@ -303,7 +306,7 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false) -> D
 
 
 static func generate_alien(size: int, seed: int, palette_seed: int = -1,
-		eyes_seed: int = -1) -> Dictionary:
+		eyes_seed: int = -1, rng_override: AS3Random = null) -> Dictionary:
 	if not ALIEN_SPECS.has(size):
 		return {}
 	var spec := _dict(ALIEN_SPECS[size])
@@ -319,7 +322,9 @@ static func generate_alien(size: int, seed: int, palette_seed: int = -1,
 	OPS.blit(base_layer, base_image_data, Vector2.ZERO,
 		GeneratorAssets.frame_origin(base_meta, 1), Vector2.ONE, 0.0, 1.0)
 
-	var rng := AS3R.new(seed)
+	# Galaxy.enchaines les trois generateAlienBody sur le même flux Random :
+	# rng_override transmet l'état courant, sinon le corps repart de `seed`.
+	var rng: AS3Random = rng_override if rng_override != null else AS3R.new(seed)
 	# Galaxy.generateAlienBody reçoit _loc10_ = Random.g() (frame des yeux) en
 	# param3 ; generateAlien ne tire PAS ce g() lui-même. Pour un appel
 	# autonome, on dérive une valeur déterministe sans toucher au flux spikes.

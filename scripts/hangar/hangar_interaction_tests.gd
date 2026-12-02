@@ -189,6 +189,20 @@ func _run() -> void:
 				_check("niveau choisi débloqué", ProgressRules.is_unlocked(profile,
 					int(choice["type"]), int(choice["level"])))
 
+	_start("réacteurs et orientation du hangar")
+	# Module.getNew : `r = 4.71238898`, identique à la vue en vol.
+	_check("modules tournés de -90°",
+		is_equal_approx(HangarAssets.MODULE_ART_ROTATION, -PI / 2.0)
+		and is_equal_approx(HangarAssets.MODULE_ART_ROTATION, GameView.MODULE_ART_ROTATION))
+	_check("textures de réacteur", HangarAssets.texture(79) != null
+		and HangarAssets.texture(119) != null)
+	var engines: Array = _overlay.call("_engine_module_ids")
+	_check("au plus deux réacteurs", engines.size() <= 2, str(engines.size()))
+	for module_id in engines:
+		var module: ShipModule = _state.get_module(str(module_id))
+		_check("réacteur sur un module du bas", module != null
+			and _state.grid.module_at(module.cell + Vector2i.DOWN).is_empty())
+
 	var report := {
 		"ok": _failures == 0,
 		"checks": _checks,

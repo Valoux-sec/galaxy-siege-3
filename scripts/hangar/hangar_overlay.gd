@@ -197,15 +197,60 @@ func _draw_store_modules() -> void:
 func _draw_ship_modules() -> void:
 	if state == null:
 		return
+	var engines := _engine_module_ids()
 	for module in state.get_ship_modules():
 		if module.id == drag_id:
 			continue
-		_draw_module(module, cell_center(module.cell), false)
+		_draw_module(module, cell_center(module.cell), false, engines.has(module.id))
 
 
-func _draw_module(module: ShipModule, center: Vector2, ghost: bool) -> void:
+func _engine_module_ids() -> Array:
+	## Ship.addEngines : modules sans voisin sous eux, puis seuls le plus à
+	## gauche et le plus à droite reçoivent un réacteur.
+	var candidates: Array = []
+	for module in state.get_ship_modules():
+		if state.grid.module_at(module.cell + Vector2i.DOWN).is_empty():
+			candidates.append(module)
+	candidates.sort_custom(func(a: ShipModule, b: ShipModule) -> bool:
+		return a.cell.x < b.cell.x)
+	if candidates.size() > 2:
+		candidates = [candidates[0], candidates[candidates.size() - 1]]
+	var result: Array = []
+	for module in candidates:
+		result.append((module as ShipModule).id)
+	return result
+
+
+func _draw_engine(center: Vector2) -> void:
+	var root := HangarAssets.MODULE_ART_ROTATION
+	var plate := HangarAssets.texture(79, 0)
+	if plate != null:
+		var size := plate.get_size()
+		draw_set_transform(center + HangarAssets.ENGINE_PLATE_OFFSET.rotated(root),
+			root, Vector2.ONE)
+		draw_texture_rect(plate, Rect2(-size / 2.0, size), false, Color(1, 1, 1, 0.85))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Flamme au repos : l'objet `engine` la laisse visible dans le hangar,
+	# avec le scaleX haut du tween (0,99).
+	var flame := HangarAssets.texture(119, 0)
+	if flame == null:
+		return
+	var flame_size := flame.get_size()
+	draw_set_transform(center + HangarAssets.ENGINE_FLAME_OFFSET.rotated(root),
+		root, Vector2(0.99, 1))
+	draw_texture_rect(flame, Rect2(-flame_size / 2.0, flame_size), false,
+		Color(1, 1, 1, 0.7))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_module(module: ShipModule, center: Vector2, ghost: bool,
+		with_engine: bool = false) -> void:
 	var layers := HangarAssets.module_layers(module)
 	var alpha := 0.72 if ghost else 1.0
+	# Module.getNew tourne le module de -90° : l'art et les offsets des couches
+	# suivent la même rotation qu'en vol (HangarAssets.layer_pose).
+	if with_engine:
+		_draw_engine(center)
 	for value in layers:
 		var layer: Dictionary = value
 		var texture: Texture2D = layer.get("texture", null)
@@ -215,7 +260,9 @@ func _draw_module(module: ShipModule, center: Vector2, ghost: bool) -> void:
 		var rotation := float(layer.get("rotation", 0.0))
 		var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
 		var size := texture.get_size()
-		draw_set_transform(center + offset, rotation, scale_value)
+		var pose := HangarAssets.layer_pose(offset, rotation)
+		draw_set_transform(center + (pose["offset"] as Vector2), float(pose["rotation"]),
+			scale_value)
 		draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 			Color(1, 1, 1, alpha))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
