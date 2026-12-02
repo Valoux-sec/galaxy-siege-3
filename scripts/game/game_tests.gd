@@ -489,6 +489,24 @@ func _test_shields() -> void:
 		_check("régénération à la frame 30", heat > 0 and shield_module.hp > 10,
 			"%d PV" % shield_module.hp)
 		var cabin := controller.ship.first_cabin()
+		var shield_hp_before := shield_module.hp
+		var cabin_hp_before := cabin.hp
+		# Une balle ennemie tire sur le bouclier : elle doit s'arrêter sur son
+		# rayon de collision et consommer ses PV, pas ceux de la cabine.
+		controller.projectiles.clear()
+		var enemy_bullet := controller.projectiles.spawn_enemy_projectile(
+			shield_module.position + Vector2(0, -120), PI / 2.0, 3, 0, shield_target)
+		_check("balle ennemie sur le bouclier créée", enemy_bullet != null)
+		for _step in range(30):
+			controller.projectiles.update([shield_target])
+			if controller.projectiles.projectiles.is_empty():
+				break
+		_check("balle ennemie absorbée par le bouclier",
+			shield_module.hp < shield_hp_before and cabin.hp == cabin_hp_before,
+			"bouclier %d/%d, cabine %d/%d" % [shield_module.hp,
+				shield_hp_before, cabin.hp, cabin_hp_before])
+		_check("balle ennemie retirée après impact",
+			controller.projectiles.projectiles.is_empty())
 		var hp_before := cabin.hp
 		controller.damage_ship(4)
 		_check("cabine blessée", cabin.hp < hp_before, str(cabin.hp))
@@ -620,6 +638,15 @@ func _test_assets() -> void:
 		_check("texture %d" % texture_id, texture != null)
 	var layers := HangarAssets.module_layers(_catalog_state().get_ship_modules()[0])
 	_check("couches de module", not layers.is_empty())
+	# `base.png` est la base personnalisée du dépôt ; elle doit remplacer le
+	# sprite FFDec 52 x 50 sans changer la géométrie des modules.
+	var base_texture := HangarAssets.texture(44)
+	var base_image := base_texture.get_image() if base_texture != null else null
+	var original_base := Image.load_from_file(App.absolute_path(
+		"res://assets/sprites/decompiled/DefineSprite_439_Module_base/1.png"))
+	_check("base de module personnalisée", base_image != null
+		and base_texture.get_size() == Vector2(52, 50) and original_base != null
+		and base_image.get_data() != original_base.get_data())
 	# La tourelle est une couche distincte : le châssis ne vise pas avec elle.
 	var shooter_layers := HangarAssets.module_layers(catalog.make_module(10, 1))
 	var weapon_layers := 0
@@ -637,15 +664,17 @@ func _test_assets() -> void:
 		if bool(layer.get("weapon", false)):
 			horizontal_gun = is_zero_approx(float(layer.get("rotation", 0.0)))
 	_check("canon horizontal dans le hangar", horizontal_gun)
-	# Le grappin utilise deux images de pince ; la composition ne doit plus
-	# être figée par le cache des modules statiques.
+	# Au repos, la pince reste fixe au module ; le câble n'est dessiné que
+	# lorsqu'une ressource est tractée (couche `grabber` + texture 109).
 	var grabber := catalog.make_module(25, 1)
-	var grabber_idle := HangarAssets.module_layers(grabber, 0.0)
-	var grabber_moving := HangarAssets.module_layers(grabber, 0.2)
-	var claw_idle: Texture2D = (grabber_idle[1] as Dictionary).get("texture", null)
-	var claw_moving: Texture2D = (grabber_moving[1] as Dictionary).get("texture", null)
-	_check("pinces animées", claw_idle != null and claw_moving != null
-		and claw_idle != claw_moving)
+	var grabber_layers := HangarAssets.module_layers(grabber)
+	var claw_texture: Texture2D = null
+	for value in grabber_layers:
+		var layer := value as Dictionary
+		if bool(layer.get("grabber", false)):
+			claw_texture = layer.get("texture", null)
+	_check("pince du grappin au repos", claw_texture != null)
+	_check("fil du grappin disponible", HangarAssets.texture(109) != null)
 	_check("police Days", HangarAssets.font() != null)
 	var atlas := HangarAssets.texture(26)
 	if atlas != null:

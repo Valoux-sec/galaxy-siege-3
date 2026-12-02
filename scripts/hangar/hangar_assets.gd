@@ -8,17 +8,28 @@ extends RefCounted
 
 const TG := preload("res://scripts/generators/texture_generator.gd")
 const FONT_PATH := "res://assets/fonts/172_Days.ttf"
+# Base de module personnalisée : le fichier source est le grand PNG du dépôt,
+# tandis que les données d'origine pointent vers le sprite FFDec 52 x 50.
+const BASE_OVERRIDE_PATH := "res://assets/sprites/base.png"
+const BASE_TEXTURE_SIZE := Vector2i(52, 50)
 
 static var _textures: Dictionary = {}
 static var _generated: Dictionary = {}
 static var _font: FontFile = null
 static var _font_attempted := false
+static var _base_override: Texture2D = null
+static var _base_override_attempted := false
 
 
 static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 	var key := "%d:%d" % [animation_id, frame]
 	if _textures.has(key):
 		return _textures[key] as Texture2D
+	if animation_id == 44 and frame == 0:
+		var base_override := _base_override_texture()
+		if base_override != null:
+			_textures[key] = base_override
+			return base_override
 	var data := DataStore.get_texture(animation_id)
 	var sprite := _dict(data.get("sprite", {}))
 	if sprite.is_empty() or int(sprite.get("frames", 0)) <= 0:
@@ -34,6 +45,32 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 	return image_texture
 
 
+static func _base_override_texture() -> Texture2D:
+	if _base_override_attempted:
+		return _base_override
+	_base_override_attempted = true
+	var image: Image = null
+	# En développement, lire le PNG source évite de dépendre du cache .ctex
+	# s'il n'a pas encore été réimporté. Dans un export, le fichier source
+	# n'est pas dans le PCK : on retombe sur la texture importée.
+	var absolute := App.absolute_path(BASE_OVERRIDE_PATH)
+	if FileAccess.file_exists(absolute):
+		image = Image.load_from_file(absolute)
+	if image == null or image.is_empty():
+		var imported := App.load_texture(BASE_OVERRIDE_PATH)
+		if imported != null:
+			image = imported.get_image()
+	if image == null or image.is_empty():
+		return null
+	image = image.duplicate()
+	if image.is_compressed():
+		image.decompress()
+	if image.get_size() != BASE_TEXTURE_SIZE:
+		image.resize(BASE_TEXTURE_SIZE.x, BASE_TEXTURE_SIZE.y, Image.INTERPOLATE_LANCZOS)
+	_base_override = ImageTexture.create_from_image(image)
+	return _base_override
+
+
 static func font() -> Font:
 	if not _font_attempted:
 		_font_attempted = true
@@ -45,13 +82,11 @@ static func font() -> Font:
 	return ThemeDB.fallback_font
 
 
-static func module_layers(module: ShipModule, time: float = 0.0) -> Array:
+static func module_layers(module: ShipModule) -> Array:
 	if module == null:
 		return []
 	var generated_key := _generated_key(module)
-	# Les grappins ont une animation (pinces ouvertes/fermées, drones) : leur
-	# composition dépend de l'instant et ne peut pas être mise en cache.
-	if module.type_id != 25 and _generated.has(generated_key):
+	if _generated.has(generated_key):
 		return (_generated[generated_key] as Array).duplicate()
 	var layers: Array = []
 	match module.type_id:
@@ -78,7 +113,7 @@ static func module_layers(module: ShipModule, time: float = 0.0) -> Array:
 				_add(layers, _image_texture("%s:%d" % [generated_key, base_id], image))
 		25:
 			_add(layers, texture(44, 0))
-			_add_grabber(layers, module, time)
+			_add_grabber(layers, module)
 		10, 15, 30, 35, 36, 50:
 			_add(layers, texture(44, 0))
 			_add_gun(layers, module, generated_key)
@@ -94,8 +129,7 @@ static func module_layers(module: ShipModule, time: float = 0.0) -> Array:
 			_add(layers, texture(44, 0))
 	# Module.updateView ajoute toujours la barre de PV, pleine dans le hangar.
 	_add(layers, texture(84, 4), Vector2(-18, 0), 0.0, Vector2(1, 1.5))
-	if module.type_id != 25:
-		_generated[generated_key] = layers.duplicate()
+	_generated[generated_key] = layers.duplicate()
 	return layers
 
 
@@ -138,28 +172,31 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 			_add(layers, rocket, Vector2.ZERO, 0.0, Vector2.ONE, true)
 
 
-static func _add_grabber(layers: Array, module: ShipModule, time: float) -> void:
-	# 6 images par seconde : assez pour voir les pinces s'ouvrir et se refermer.
-	var frame := int(floor(time * 6.0))
+static func _add_grabber(layers: Array, module: ShipModule) -> void:
+	# Au repos, la pince reste au module. En vol, GameView masque ces couches
+	# et dessine le câble avec la pince à son extrémité (taker de l'original).
 	match module.level:
 		1:
-			_add(layers, texture(108, posmod(frame, 2)))
+			_add(layers, texture(108, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)
 		2:
-			_add(layers, texture(107, posmod(frame, 3)))
+			_add(layers, texture(107, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)
 		3:
-			_add(layers, texture(107, posmod(frame, 3)), Vector2(-6, 9))
-			_add(layers, texture(107, posmod(frame, 3)), Vector2(6, -9))
+			_add(layers, texture(107, 0), Vector2(-6, 9), 0.0, Vector2.ONE, false, true)
+			_add(layers, texture(107, 0), Vector2(6, -9), 0.0, Vector2.ONE, false, true)
 		_:
-			_add(layers, texture(132, 0))
+			_add(layers, texture(132, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)
 
 
 static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO,
 		rotation: float = 0.0, scale: Vector2 = Vector2.ONE,
-		weapon: bool = false) -> void:
+		weapon: bool = false, grabber: bool = false) -> void:
 	if value == null:
 		return
-	layers.append({"texture": value, "offset": offset, "rotation": rotation,
-		"scale": scale, "weapon": weapon})
+	var layer := {"texture": value, "offset": offset, "rotation": rotation,
+		"scale": scale, "weapon": weapon}
+	if grabber:
+		layer["grabber"] = true
+	layers.append(layer)
 
 
 static func _image_texture(key: String, image: Image) -> Texture2D:

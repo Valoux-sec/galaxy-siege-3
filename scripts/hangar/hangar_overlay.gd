@@ -88,9 +88,6 @@ func _process(delta: float) -> void:
 		if _status_timer == 0.0:
 			_status_message = ""
 			queue_redraw()
-	# Les pinces du grappin et les drones ont une animation continuée.
-	if _has_animated_module():
-		queue_redraw()
 
 
 func _draw() -> void:
@@ -206,7 +203,7 @@ func _draw_ship_modules() -> void:
 
 
 func _draw_module(module: ShipModule, center: Vector2, ghost: bool) -> void:
-	var layers := HangarAssets.module_layers(module, Time.get_ticks_msec() / 1000.0)
+	var layers := HangarAssets.module_layers(module)
 	var alpha := 0.72 if ghost else 1.0
 	for value in layers:
 		var layer: Dictionary = value
@@ -244,16 +241,6 @@ func _draw_drag() -> void:
 				cell_center(cell) + Vector2(15, 15), color, 2.0)
 			draw_line(cell_center(cell) + Vector2(-15, 15),
 				cell_center(cell) + Vector2(15, -15), color, 2.0)
-
-
-func _has_animated_module() -> bool:
-	if state == null:
-		return false
-	for value in state.modules.values():
-		var module := value as ShipModule
-		if module != null and module.type_id == 25:
-			return true
-	return false
 
 
 func _can_preview(module: ShipModule, cell: Vector2i) -> bool:
