@@ -1,0 +1,15 @@
+package
+{
+   import flash.display.MovieClip;
+   
+   [Embed(source="/_assets/assets.swf", symbol="symbol800")]
+   public dynamic class Ship_antenna extends MovieClip
+   {
+      
+      public function Ship_antenna()
+      {
+         super();
+      }
+   }
+}
+

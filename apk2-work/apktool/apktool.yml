@@ -1,0 +1,27 @@
+version: 3.0.3
+apkFileName: galaxy-siege-2.apk
+usesFramework:
+  ids:
+  - 1
+sdkInfo:
+  minSdkVersion: 9
+  targetSdkVersion: 28
+versionInfo:
+  versionCode: 1002025
+  versionName: v1.2.25
+resourcesInfo:
+  packageId: 127
+  keepRawValues: true
+doNotCompress:
+- gif
+- png
+- assets/META-INF/AIR/extensions/com.milkmangames.extensions.AndroidIAB/META-INF/ANE/Android-ARM/library.swf
+- assets/META-INF/AIR/extensions/com.milkmangames.extensions.AndroidIAB/library.swf
+- assets/META-INF/AIR/extensions/com.milkmangames.extensions.GoogleGames/META-INF/ANE/Android-ARM/library.swf
+- assets/META-INF/AIR/extensions/com.milkmangames.extensions.GoogleGames/library.swf
+- assets/META-INF/AIR/extensions/com.milkmangames.extensions.GoogleServices/META-INF/ANE/Android-ARM/library.swf
+- assets/META-INF/AIR/extensions/com.milkmangames.extensions.GoogleServices/library.swf
+- assets/META-INF/AIR/extensions/com.milkmangames.extensions.RateBox/META-INF/ANE/Android-ARM/library.swf
+- assets/META-INF/AIR/extensions/com.milkmangames.extensions.RateBox/library.swf
+- res/raw/debuginfo
+- res/raw/rgba8888

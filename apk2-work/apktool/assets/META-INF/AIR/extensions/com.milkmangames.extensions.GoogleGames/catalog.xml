@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding ="utf-8"?>
+<swc xmlns="http://www.adobe.com/flash/swccatalog/9">
+  <versions>
+    <swc version="1.2" />
+    <flex version="4.6.0" build="23201" minimumSupportedVersion="3.0.0" />
+  </versions>
+  <features>
+    <feature-script-deps />
+    <feature-files />
+  </features>
+  <libraries>
+    <library path="library.swf">
+      <script name="com/milkmangames/nativeextensions/events/GoogleGamesEvent" mod="1460086427687" signatureChecksum="1052588213" >
+        <def id="com.milkmangames.nativeextensions.events:GoogleGamesEvent" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGLeaderboard" type="s" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGScore" type="s" /> 
+        <dep id="__AS3__.vec:Vector" type="s" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGAchievement" type="s" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="flash.events:Event" type="i" /> 
+      </script>
+      <script name="com/milkmangames/nativeextensions/GPGAchievementType" mod="1369691361335" signatureChecksum="1238315988" >
+        <def id="com.milkmangames.nativeextensions:GPGAchievementType" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="Object" type="i" /> 
+      </script>
+      <script name="com/milkmangames/nativeextensions/GPGLeaderboard" mod="1369691148111" signatureChecksum="453263150" >
+        <def id="com.milkmangames.nativeextensions:GPGLeaderboard" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="Object" type="i" /> 
+      </script>
+      <script name="com/milkmangames/nativeextensions/GPGScore" mod="1460086401585" signatureChecksum="2771941881" >
+        <def id="com.milkmangames.nativeextensions:GPGScore" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="Object" type="i" /> 
+      </script>
+      <script name="com/milkmangames/nativeextensions/GPGAchievement" mod="1369691546053" signatureChecksum="3464849253" >
+        <def id="com.milkmangames.nativeextensions:GPGAchievement" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="Object" type="i" /> 
+      </script>
+      <script name="com/milkmangames/nativeextensions/GPGScoreOrder" mod="1369691129439" signatureChecksum="298268235" >
+        <def id="com.milkmangames.nativeextensions:GPGScoreOrder" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="Object" type="i" /> 
+      </script>
+      <script name="com/milkmangames/nativeextensions/GPGTimeSpan" mod="1369689682786" signatureChecksum="879573134" >
+        <def id="com.milkmangames.nativeextensions:GPGTimeSpan" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="Object" type="i" /> 
+      </script>
+      <script name="com/milkmangames/nativeextensions/GPGAchievementState" mod="1369691297279" signatureChecksum="3733208181" >
+        <def id="com.milkmangames.nativeextensions:GPGAchievementState" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="Object" type="i" /> 
+      </script>
+      <script name="com/milkmangames/nativeextensions/GoogleGames" mod="1460086353680" signatureChecksum="2468987688" >
+        <def id="com.milkmangames.nativeextensions:GoogleGames" /> 
+        <dep id="ArgumentError" type="e" /> 
+        <dep id="Math" type="e" /> 
+        <dep id="flash.external:ExtensionContext" type="e" /> 
+        <dep id="Error" type="e" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGLeaderboardCollection" type="e" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGLeaderboard" type="e" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGScore" type="e" /> 
+        <dep id="Date" type="e" /> 
+        <dep id="__AS3__.vec:Vector" type="e" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGTimeSpan" type="e" /> 
+        <dep id="flash.events:StatusEvent" type="e" /> 
+        <dep id="flash.utils:getDefinitionByName" type="e" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGAchievement" type="e" /> 
+        <dep id="com.milkmangames.nativeextensions.events:GoogleGamesEvent" type="e" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGLeaderboard" type="s" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGScore" type="s" /> 
+        <dep id="Date" type="s" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGTimeSpan" type="s" /> 
+        <dep id="flash.events:StatusEvent" type="s" /> 
+        <dep id="flash.external:ExtensionContext" type="s" /> 
+        <dep id="com.milkmangames.nativeextensions:GPGAchievement" type="s" /> 
+        <dep id="com.milkmangames.nativeextensions.events:GoogleGamesEvent" type="s" /> 
+        <dep id="Error" type="s" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="flash.events:EventDispatcher" type="i" /> 
+      </script>
+      <script name="_d168fb7c4d9c12d194bbba61546f8a90a883dbc6f1d37d074709f769957ba536_flash_display_Sprite" mod="1462484235076" signatureChecksum="2416999011" >
+        <def id="_d168fb7c4d9c12d194bbba61546f8a90a883dbc6f1d37d074709f769957ba536_flash_display_Sprite" /> 
+        <dep id="flash.system:Security" type="e" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="flash.display:Sprite" type="i" /> 
+      </script>
+      <script name="com/milkmangames/nativeextensions/GPGLeaderboardCollection" mod="1428617782038" signatureChecksum="763311137" >
+        <def id="com.milkmangames.nativeextensions:GPGLeaderboardCollection" /> 
+        <dep id="AS3" type="n" /> 
+        <dep id="Object" type="i" /> 
+      </script>
+      <digests>
+        <digest type="SHA-256" signed="false" value="e5febb988eee7b4b2954b9a20d5d54752ddd84f9d4b9c4a8e8405d4f6acd8e53"   />
+      </digests>
+    </library>
+  </libraries>
+  <files>
+  </files>
+</swc>
