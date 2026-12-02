@@ -28,6 +28,9 @@ var _space_texture_seed := -1
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# La base de module est un PNG haute résolution réduit au dessin : les
+	# mipmaps évitent le scintillement lors de cette réduction.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
 	set_process(true)

@@ -65,10 +65,26 @@ static func _base_override_texture() -> Texture2D:
 	image = image.duplicate()
 	if image.is_compressed():
 		image.decompress()
-	if image.get_size() != BASE_TEXTURE_SIZE:
-		image.resize(BASE_TEXTURE_SIZE.x, BASE_TEXTURE_SIZE.y, Image.INTERPOLATE_LANCZOS)
+	# La texture reste en haute résolution ; c'est la couche de dessin qui
+	# l'échelle à 52×50. Les mipmaps évitent l'aliasing de cette réduction.
+	if not image.has_mipmaps():
+		image.generate_mipmaps()
 	_base_override = ImageTexture.create_from_image(image)
 	return _base_override
+
+
+static func base_draw_scale() -> Vector2:
+	var base_texture := texture(44, 0)
+	return _base_scale_for(base_texture)
+
+
+static func _base_scale_for(base_texture: Texture2D) -> Vector2:
+	if base_texture == null:
+		return Vector2.ONE
+	var size := base_texture.get_size()
+	if size.x <= 0.0 or size.y <= 0.0:
+		return Vector2.ONE
+	return Vector2(float(BASE_TEXTURE_SIZE.x), float(BASE_TEXTURE_SIZE.y)) / size
 
 
 static func font() -> Font:
@@ -112,10 +128,10 @@ static func module_layers(module: ShipModule) -> Array:
 			if image != null:
 				_add(layers, _image_texture("%s:%d" % [generated_key, base_id], image))
 		25:
-			_add(layers, texture(44, 0))
+			_add_module_base(layers)
 			_add_grabber(layers, module)
 		10, 15, 30, 35, 36, 50:
-			_add(layers, texture(44, 0))
+			_add_module_base(layers)
 			_add_gun(layers, module, generated_key)
 		55, 56, 57:
 			_add(layers, texture(154, 0))
@@ -126,11 +142,20 @@ static func module_layers(module: ShipModule) -> Array:
 				button_texture = 160
 			_add(layers, texture(button_texture, 0))
 		_:
-			_add(layers, texture(44, 0))
+			_add_module_base(layers)
 	# Module.updateView ajoute toujours la barre de PV, pleine dans le hangar.
 	_add(layers, texture(84, 4), Vector2(-18, 0), 0.0, Vector2(1, 1.5))
 	_generated[generated_key] = layers.duplicate()
 	return layers
+
+
+static func _add_module_base(layers: Array) -> void:
+	var base_texture := texture(44, 0)
+	if base_texture == null:
+		return
+	# La texture source peut être bien plus grande que la cellule 52×50 ;
+	# l'échelle garde la même empreinte sans réduire le PNG en mémoire.
+	_add(layers, base_texture, Vector2.ZERO, 0.0, _base_scale_for(base_texture))
 
 
 static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -> void:

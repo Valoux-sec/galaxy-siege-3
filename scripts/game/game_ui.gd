@@ -35,6 +35,7 @@ var _fuel_alert_timer := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
 	set_process(true)
@@ -267,8 +268,9 @@ func _draw_reward_choice(index: int, option: Dictionary) -> void:
 			if texture == null:
 				continue
 			var texture_size := texture.get_size()
+			var layer_scale: Vector2 = layer.get("scale", Vector2.ONE)
 			draw_set_transform(rect.position + Vector2(rect.size.x - 28, 17),
-				float(layer.get("rotation", 0.0)), Vector2(0.42, 0.42))
+				float(layer.get("rotation", 0.0)), Vector2(0.42, 0.42) * layer_scale)
 			draw_texture_rect(texture, Rect2(-texture_size / 2.0, texture_size), false,
 				Color(1, 1, 1, 0.95))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

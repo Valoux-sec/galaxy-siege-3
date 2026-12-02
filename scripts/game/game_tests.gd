@@ -642,13 +642,20 @@ func _test_assets() -> void:
 	# sprite FFDec 52 x 50 sans changer la géométrie des modules.
 	var base_texture := HangarAssets.texture(44)
 	var base_image := base_texture.get_image() if base_texture != null else null
+	var base_size := base_texture.get_size() if base_texture != null else Vector2.ZERO
 	var original_base := Image.load_from_file(App.absolute_path(
 		"res://assets/sprites/decompiled/DefineSprite_439_Module_base/1.png"))
 	_check("base de module personnalisée", base_image != null
-		and base_texture.get_size() == Vector2(52, 50) and original_base != null
+		and base_size.x > 52.0 and base_size.y > 50.0 and original_base != null
 		and base_image.get_data() != original_base.get_data())
+	_check("base dessinée à l'échelle du module",
+		(base_size * HangarAssets.base_draw_scale()).is_equal_approx(Vector2(52, 50)),
+		"%s × %s" % [base_size, HangarAssets.base_draw_scale()])
 	# La tourelle est une couche distincte : le châssis ne vise pas avec elle.
 	var shooter_layers := HangarAssets.module_layers(catalog.make_module(10, 1))
+	var base_layer_scale: Vector2 = (shooter_layers[0] as Dictionary).get("scale", Vector2.ONE)
+	_check("échelle de base dans les couches",
+		base_layer_scale.is_equal_approx(HangarAssets.base_draw_scale()))
 	var weapon_layers := 0
 	var chassis_layers := 0
 	for value in shooter_layers:
