@@ -614,6 +614,17 @@ func _test_assets() -> void:
 		_check("texture %d" % texture_id, texture != null)
 	var layers := HangarAssets.module_layers(_catalog_state().get_ship_modules()[0])
 	_check("couches de module", not layers.is_empty())
+	# La tourelle est une couche distincte : le châssis ne vise pas avec elle.
+	var shooter_layers := HangarAssets.module_layers(catalog.make_module(10, 1))
+	var weapon_layers := 0
+	var chassis_layers := 0
+	for value in shooter_layers:
+		if bool((value as Dictionary).get("weapon", false)):
+			weapon_layers += 1
+		else:
+			chassis_layers += 1
+	_check("tourelle séparée du châssis", weapon_layers == 1 and chassis_layers >= 2,
+		"%d arme / %d châssis" % [weapon_layers, chassis_layers])
 	_check("police Days", HangarAssets.font() != null)
 	var atlas := HangarAssets.texture(26)
 	if atlas != null:

@@ -227,9 +227,18 @@ func _draw_focus() -> void:
 		draw_arc(center, 30, 0.0, TAU, 32, Color(0.55, 1, 0.8, 0.6), 1.0)
 		return
 	var half := texture.get_size() / 2.0
-	for corner in [Vector2(-18, -18), Vector2(18, -18), Vector2(-18, 18), Vector2(18, 18)]:
-		var target: Vector2 = center + corner
-		draw_set_transform(target, 0.0, Vector2.ONE)
+	# Pic_selectCorner est un coin en L orienté vers le bas-droite. Chaque
+	# coin du cadre doit recevoir un quart de tour de plus pour refermer le
+	# rectangle autour de la planète.
+	var corners := [
+		[Vector2(-18, -18), 0.0],
+		[Vector2(18, -18), PI / 2.0],
+		[Vector2(18, 18), PI],
+		[Vector2(-18, 18), -PI / 2.0],
+	]
+	for corner in corners:
+		var target: Vector2 = center + (corner[0] as Vector2)
+		draw_set_transform(target, float(corner[1]), Vector2.ONE)
 		draw_texture_rect(texture, Rect2(-half, texture.get_size()), false,
 			Color(0.55, 1, 0.8, 0.85))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

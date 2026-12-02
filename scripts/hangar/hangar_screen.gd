@@ -45,6 +45,12 @@ func _build() -> void:
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "hangar")
+	# Les mains d'aide du SWF (glisser, lancer, boutique) ne sont pas des
+	# éléments du décor : les tutoriels originaux les retirent après la
+	# première action, ce que la reconstruction ne rejoue pas.
+	_base_view.call("set_hidden_names", PackedStringArray([
+		"dragHelp", "launchHelp", "shopAlert",
+	]))
 	_stage.add_child(_base_view)
 
 	overlay = HangarOverlay.new()

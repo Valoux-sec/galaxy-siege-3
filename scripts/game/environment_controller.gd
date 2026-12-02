@@ -174,6 +174,11 @@ func _collect(node: ResourceNode, module: GameShipModule, ship: ShipController,
 	if node.kind == "res_C":
 		crystals_collected += 1
 		state.crystals_collected += 1
+		# Module.loadResource : un cristal courant crédite immédiatement la
+		# monnaie du hangar (les cristaux de couleur, eux, restent dans le
+		# grappin et sont appliqués au retour via loaded_items).
+		if ship.source_state != null:
+			ship.source_state.crystals += 1
 	state.register_collected(node.kind)
 	pickup_events.append({"kind": node.kind, "module": module.id, "stored": true})
 	_remove_resource(node)

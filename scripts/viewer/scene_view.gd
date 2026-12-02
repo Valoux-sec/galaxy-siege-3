@@ -12,6 +12,12 @@ class_name SceneView
 ## - ancrage des MTextField (le texte n'est pas rendu à l'étape 1).
 
 const TEXT_COLOR := Color("#c86bd8")
+## Le portrait du DescriptionFrame est extrait à gauche du panneau (x = -135
+## depuis descFrame) alors que la fenêtre du cadre se trouve à x = -54.
+## `noice` est le bruit de transition qui recouvre le portrait à l'apparition :
+## une scène statique doit montrer l'état final, portrait net dans son cadre.
+const DESC_PORTRAIT_OFFSET := Vector2(81, 9)
+const DESC_PORTRAIT_SCALE := 0.85
 
 var scene_name := ""
 var hidden_names: PackedStringArray = []
@@ -75,17 +81,26 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 	# Voile de fondu plein écran : masquerait la scène au premier rendu.
 	if str(attrs.get("name", "")).to_lower() == "fader":
 		return
+	# Bruit de transition du DescriptionFrame : il ne doit pas rester affiché
+	# une fois le panneau ouvert.
+	if node_name == "noice":
+		return
 
 	var scale_x := _number(attrs.get("scaleX", 1.0), 1.0)
 	var scale_y := _number(attrs.get("scaleY", 1.0), 1.0)
 	if absf(scale_x) < 0.00001 or absf(scale_y) < 0.00001:
 		return
 
+	var local_position := Vector2(_number(attrs.get("x", 0.0)), _number(attrs.get("y", 0.0)))
+	var local_scale := Vector2(scale_x, scale_y)
+	if node_name == "image" and parent_path.ends_with("descFrame"):
+		local_position += DESC_PORTRAIT_OFFSET
+		local_scale *= DESC_PORTRAIT_SCALE
 	var local := Transform2D(
 		_number(attrs.get("r", 0.0)),
-		Vector2(scale_x, scale_y),
+		local_scale,
 		0.0,
-		Vector2(_number(attrs.get("x", 0.0)), _number(attrs.get("y", 0.0))))
+		local_position)
 	var transform := parent_transform * local
 	var alpha := clampf(parent_alpha * _number(attrs.get("alpha", 1.0), 1.0), 0.0, 1.0)
 	if alpha <= 0.001:

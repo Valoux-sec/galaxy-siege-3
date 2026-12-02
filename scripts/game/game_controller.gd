@@ -306,8 +306,11 @@ func objective_screen_position() -> Vector2:
 
 
 func crystals_display() -> int:
-	var base := ship.source_state.crystals if ship.source_state != null else 0
-	return base + environment.crystals_collected
+	# Les cristaux courants sont déjà crédités au profil au ramassage ;
+	# ajouter `environment.crystals_collected` les compterait deux fois.
+	if ship.source_state == null:
+		return environment.crystals_collected
+	return ship.source_state.crystals
 
 
 func snapshot() -> Dictionary:

@@ -346,6 +346,12 @@ func _test_boss_structure() -> void:
 	var target: Vector2 = controller.enemies.camera_lock().get("target", Vector2.ZERO)
 	var expected := controller.objective.position - Vector2(375, 40)
 	_check("cadrage cœur", target.is_equal_approx(expected), str(target))
+	# La barre de vie doit rester dans l'écran malgré le cadrage du cœur à 40 px
+	# du haut : elle est dessinée sous le sprite.
+	var stage := Rect2(Vector2.ZERO, Vector2(820, 480))
+	var bar := GameView.boss_bar_rect(Vector2(375, 40))
+	_check("barre de vie du boss à l'écran", stage.encloses(bar), str(bar))
+	_check("barre de vie sous le cœur", bar.position.y > 40.0, str(bar))
 	# Niveau 30 : parties, tourelles et œufs.
 	var high := _controller(30)
 	_check("base niveau 30 peuplée", high.enemies.boss.parts.size() >= 1,

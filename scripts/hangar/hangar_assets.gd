@@ -124,12 +124,13 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 	if image == null:
 		return
 	_add(layers, _image_texture("%s:gun:%d" % [generated_key, base_id], image),
-		Vector2.ZERO, -PI / 2.0)
+		Vector2.ZERO, -PI / 2.0, Vector2.ONE, true)
 	if module.type_id == 30:
 		var rocket_frame := (module.level - 1) * 2
 		var rocket := texture(50, rocket_frame)
 		if rocket != null:
-			_add(layers, rocket)
+			# La roquette est enfant du canon dans Gun.as : elle vise avec lui.
+			_add(layers, rocket, Vector2.ZERO, 0.0, Vector2.ONE, true)
 
 
 static func _add_grabber(layers: Array, module: ShipModule) -> void:
@@ -146,10 +147,12 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 
 
 static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO,
-		rotation: float = 0.0, scale: Vector2 = Vector2.ONE) -> void:
+		rotation: float = 0.0, scale: Vector2 = Vector2.ONE,
+		weapon: bool = false) -> void:
 	if value == null:
 		return
-	layers.append({"texture": value, "offset": offset, "rotation": rotation, "scale": scale})
+	layers.append({"texture": value, "offset": offset, "rotation": rotation,
+		"scale": scale, "weapon": weapon})
 
 
 static func _image_texture(key: String, image: Image) -> Texture2D:

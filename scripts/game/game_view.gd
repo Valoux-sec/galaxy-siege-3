@@ -8,6 +8,14 @@ extends Control
 
 const CELL := 50.0
 const TILE_DRAW := 64.0
+## Les sprites de modules viennent du jeu d'origine, où le vaisseau pointe
+## vers la droite. En jeu il pointe vers le haut : on compense d'un quart de
+## tour vers la gauche. Les flammes ont déjà leur propre compensation.
+const MODULE_ART_ROTATION := -PI / 2.0
+## Barre de vie du cœur alien. La caméra du boss cadre le cœur à (375, 40) :
+## la barre est placée sous le sprite, sinon elle sort de l'écran par le haut.
+const BOSS_BAR_SIZE := Vector2(120.0, 7.0)
+const BOSS_BAR_OFFSET := Vector2(0.0, 40.0)
 
 var controller: GameController = null
 var show_debug := false
@@ -51,6 +59,7 @@ func _draw() -> void:
 	_draw_boss_background()
 	_draw_objective()
 	_draw_enemies()
+	_draw_boss_health()
 	_draw_ship()
 	_draw_projectiles()
 	_draw_effects()
@@ -245,10 +254,28 @@ func _draw_objective() -> void:
 		var selected := HangarAssets.texture(texture_id, frame)
 		_draw_texture_centered(selected if selected != null else texture, screen, 0.0,
 			Vector2(scale_value, scale_value), Color(1, 1, 1, alpha))
-	if target.activated and target.hp > 0:
-		var ratio := target.health_ratio()
-		draw_rect(Rect2(screen.x - 30, screen.y - 48, 60, 4), Color(0, 0, 0, 0.55))
-		draw_rect(Rect2(screen.x - 30, screen.y - 48, 60 * ratio, 4), Color(0.95, 0.2, 0.25, 0.9))
+
+
+func _draw_boss_health() -> void:
+	## Barre de vie affichée pendant le combat contre la base-boss, sous le
+	## cœur. Dessinée après les parties pour rester lisible par-dessus.
+	var target := controller.objective
+	if target == null or not target.activated or target.hp <= 0:
+		return
+	var screen := target.position - controller.camera
+	if screen.x < -160.0 or screen.y < -160.0 or screen.x > 980.0 or screen.y > 640.0:
+		return
+	var rect := boss_bar_rect(screen)
+	var ratio := target.health_ratio()
+	draw_rect(rect.grow(1.0), Color(0, 0, 0, 0.7))
+	draw_rect(rect, Color(0.12, 0.04, 0.06, 0.9))
+	draw_rect(Rect2(rect.position, Vector2(rect.size.x * ratio, rect.size.y)),
+		Color(0.95, 0.2, 0.25, 0.95))
+
+
+static func boss_bar_rect(screen_position: Vector2) -> Rect2:
+	return Rect2(screen_position + BOSS_BAR_OFFSET
+		- Vector2(BOSS_BAR_SIZE.x / 2.0, 0.0), BOSS_BAR_SIZE)
 
 
 # --- Ennemis et base ---------------------------------------------------------
@@ -534,15 +561,48 @@ func _draw_engines() -> void:
 		var texture := HangarAssets.texture(79)
 		if texture == null:
 			continue
-		var offset := Vector2(0, 28).rotated(controller.ship.rotation)
+		var ship_rotation := controller.ship.rotation
+		# Le bas du module dépend de sa texture (les cabines sont plus
+		# hautes que la base standard) : le réacteur doit rester visible
+		# juste sous le module, avant la flamme.
+		var bottom := _module_visual_bottom(module)
+		var offset := Vector2(0, bottom + 2.0).rotated(ship_rotation)
 		var screen := module.position + offset - controller.camera
-		_draw_texture_centered(texture, screen, controller.ship.rotation,
+		# Le réacteur d'origine est une plaque verticale placée derrière le
+		# module ; comme le vaisseau vole vers le haut, elle devient
+		# horizontale et s'intercale entre le module et la flamme.
+		_draw_texture_centered(texture, screen, ship_rotation + MODULE_ART_ROTATION,
 			Vector2(1, 1), Color(1, 1, 1, 0.72))
 		var flame := HangarAssets.texture(119, controller.state.time_frames % 8)
 		if flame != null:
 			# Le sprite d'origine pointe vers la gauche ; le tourner vers l'arrière.
-			_draw_texture_centered(flame, screen + Vector2(0, 16).rotated(controller.ship.rotation),
-				controller.ship.rotation - PI / 2.0, Vector2(0.7, 0.7), Color(1, 1, 1, 0.55))
+			_draw_texture_centered(flame, screen + Vector2(0, 16).rotated(ship_rotation),
+				ship_rotation + MODULE_ART_ROTATION, Vector2(0.7, 0.7), Color(1, 1, 1, 0.55))
+
+
+func _module_visual_bottom(module: GameShipModule) -> float:
+	var bottom := 25.0
+	for value in HangarAssets.module_layers(module.source):
+		var layer := value as Dictionary
+		var texture := layer.get("texture", null) as Texture2D
+		if texture == null:
+			continue
+		var offset := layer.get("offset", Vector2.ZERO) as Vector2
+		var scale_value := layer.get("scale", Vector2.ONE) as Vector2
+		# La barre de PV est dessinée séparément et ne fait pas partie du module.
+		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
+			continue
+		var source_rotation := float(layer.get("rotation", 0.0))
+		# Les canons (rotation -90° dans les couches) dépassent du châssis ;
+		# le réacteur se cale sur la coque, pas sur le canon.
+		if is_equal_approx(source_rotation, -PI / 2.0):
+			continue
+		var layer_rotation := source_rotation + MODULE_ART_ROTATION
+		var size := texture.get_size()
+		var half_height := (absf(sin(layer_rotation)) * size.x * scale_value.x \
+			+ absf(cos(layer_rotation)) * size.y * scale_value.y) * 0.5
+		bottom = maxf(bottom, offset.rotated(MODULE_ART_ROTATION).y + half_height)
+	return bottom
 
 
 func _draw_module(module: GameShipModule) -> void:
@@ -551,7 +611,8 @@ func _draw_module(module: GameShipModule) -> void:
 	var tint := Color(1, 1, 1, 1)
 	if module.damage_flash > 0.0:
 		tint = Color(1, 0.52, 0.52, 1)
-	var weapon_angle := module.gun.angle if module.is_shooter and module.gun != null else controller.ship.rotation
+	var weapon_angle := module.gun.angle if module.is_shooter and module.gun != null else 0.0
+	var art_rotation := controller.ship.rotation + MODULE_ART_ROTATION
 	for value in layers:
 		var layer := value as Dictionary
 		var texture := layer.get("texture", null) as Texture2D
@@ -564,12 +625,14 @@ func _draw_module(module: GameShipModule) -> void:
 		# on la remplace par une barre dynamique.
 		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
 			continue
-		if module.is_shooter:
+		# Le châssis du module reste solidaire du vaisseau : seule la tourelle
+		# (couche marquée `weapon`) suit l'angle de visée du canon.
+		if module.is_shooter and bool(layer.get("weapon", false)):
 			_draw_texture_centered(texture, screen + offset.rotated(weapon_angle),
 				weapon_angle, scale_value, tint)
 		else:
-			_draw_texture_centered(texture, screen + offset.rotated(controller.ship.rotation),
-				rotation + controller.ship.rotation, scale_value, tint)
+			_draw_texture_centered(texture, screen + offset.rotated(art_rotation),
+				rotation + art_rotation, scale_value, tint)
 	_draw_module_health(module, screen)
 
 
@@ -581,7 +644,8 @@ func _draw_dead_module(module: GameShipModule) -> void:
 	var frame := clampi(int(age / 8), 0, 3)
 	var selected := HangarAssets.texture(81, frame)
 	_draw_texture_centered(selected if selected != null else texture,
-		module.position - controller.camera, controller.ship.rotation,
+		module.position - controller.camera,
+		controller.ship.rotation + MODULE_ART_ROTATION,
 		Vector2(0.92, 0.92), Color(0.5, 0.45, 0.45, 0.75))
 
 
