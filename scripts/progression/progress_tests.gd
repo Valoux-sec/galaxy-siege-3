@@ -39,6 +39,7 @@ func run() -> Dictionary:
 	_test_unlock_rules()
 	_test_save_roundtrip()
 	_test_save_validation()
+	_test_unreadable_saves()
 	return _report()
 
 
@@ -63,8 +64,81 @@ func _check(label: String, condition: bool, detail: String = "") -> void:
 		failures.append(entry)
 
 
+const UNREADABLE_SAVE := "user://step6_unreadable_test.json"
+
+
 func _state() -> ShipState:
 	return ShipState.create_default(catalog)
+
+
+func _remove_unreadable_save() -> void:
+	for suffix in ["", ".bak", ".tmp", ".corrupt", ".bak.corrupt"]:
+		var absolute := ProjectSettings.globalize_path(UNREADABLE_SAVE + str(suffix))
+		if FileAccess.file_exists(absolute):
+			DirAccess.remove_absolute(absolute)
+
+
+func _file_text(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return ""
+	var text := file.get_as_text()
+	file.close()
+	return text
+
+
+func _test_unreadable_saves() -> void:
+	## Sauvegarde principale ET secours illisibles : rien ne doit être écrasé.
+	_start("unreadable-saves")
+	_remove_unreadable_save()
+	for suffix in ["", ".bak"]:
+		var file := FileAccess.open(UNREADABLE_SAVE + str(suffix), FileAccess.WRITE)
+		if file != null:
+			file.store_string("{copie illisible %s" % str(suffix))
+			file.close()
+	var main_before := _file_text(UNREADABLE_SAVE)
+	var backup_before := _file_text(UNREADABLE_SAVE + ".bak")
+	var state := _state()
+	_check("les deux copies illisibles sont refusées", not state.load_from_file(UNREADABLE_SAVE))
+	_check("chemin protégé après échec de lecture", ShipState.is_save_protected(UNREADABLE_SAVE))
+	_check("écriture refusée sur sauvegarde illisible", not state.save_to_file(UNREADABLE_SAVE))
+	_check("fichier principal intact", _file_text(UNREADABLE_SAVE) == main_before)
+	_check("secours intact", _file_text(UNREADABLE_SAVE + ".bak") == backup_before)
+	var other := _state()
+	_check("autre profil refusé aussi", not other.save_to_file(UNREADABLE_SAVE))
+	_check("aucune écriture temporaire", not FileAccess.file_exists(UNREADABLE_SAVE + ".tmp"))
+	_check("réinitialisation explicite acceptée", state.save_to_file(UNREADABLE_SAVE, true))
+	_check("fichiers illisibles archivés", FileAccess.file_exists(UNREADABLE_SAVE + ".corrupt") \
+		and FileAccess.file_exists(UNREADABLE_SAVE + ".bak.corrupt"))
+	var archived := _file_text(UNREADABLE_SAVE + ".corrupt")
+	_check("archive du fichier principal intacte", archived == main_before)
+	_check("protection levée après archivage", not ShipState.is_save_protected(UNREADABLE_SAVE))
+	# Un secours lisible seul doit toujours restaurer le profil sans le perdre.
+	_remove_unreadable_save()
+	var valid := _state()
+	valid.crystals = 4321
+	_check("préparation du secours", valid.save_to_file(UNREADABLE_SAVE), valid.error)
+	_check("secours créé par la seconde écriture",
+		valid.save_to_file(UNREADABLE_SAVE) and FileAccess.file_exists(UNREADABLE_SAVE + ".bak"))
+	var broken := FileAccess.open(UNREADABLE_SAVE, FileAccess.WRITE)
+	if broken != null:
+		broken.store_string("{principal tronqué")
+		broken.close()
+	var recovered := _state()
+	_check("secours lisible restauré", recovered.load_from_file(UNREADABLE_SAVE), recovered.error)
+	_check("cristaux du secours relus", recovered.crystals == 4321)
+	_check("protection levée après restauration", not ShipState.is_save_protected(UNREADABLE_SAVE))
+	_check("réparation acceptée après restauration", recovered.save_to_file(UNREADABLE_SAVE), recovered.error)
+	## Le profil réel n'est jamais écrit par une suite de vérification.
+	var profile_before := _file_text(ShipState.PROFILE_PATH)
+	var guard := _state()
+	_check("mode test actif pour la vérification", App.test_mode)
+	_check("écriture du profil réel refusée", not guard.save_to_file(ShipState.PROFILE_PATH))
+	_check("profil réel inchangé", _file_text(ShipState.PROFILE_PATH) == profile_before)
+	_remove_unreadable_save()
+	_end()
 
 
 func _test_initial_state() -> void:
@@ -245,7 +319,21 @@ func _test_awards() -> void:
 	var low := ProgressRules.award_choices(state_low, 0, 42, 2)
 	for award in low:
 		_check("limite minLevel respectée", int(award["type"]) != 25 and int(award["type"]) != 40)
-	_check("gain de récompense", _grant_first(state, first))
+	var first_award: Dictionary = first[0]
+	var award_type := int(first_award["type"])
+	var award_level := int(first_award["level"])
+	var stock_before := state.get_store_modules().size()
+	var granted := state.grant_award(award_type, award_level)
+	_check("récompense acceptée", bool(granted.get("ok", false)), str(granted))
+	_check("amélioration débloquée",
+		ProgressRules.is_unlocked(state, award_type, award_level))
+	_check("aucun module offert (unlockModule de l'APK)",
+		state.get_store_modules().size() == stock_before,
+		"%d modules" % state.get_store_modules().size())
+	var again := state.grant_award(award_type, award_level)
+	_check("amélioration déjà débloquée sans effet", bool(again.get("ok", false)) \
+		and not bool(again.get("unlocked", true)) \
+		and state.get_store_modules().size() == stock_before)
 	_end()
 
 
@@ -254,16 +342,6 @@ func _awards_have_no_premium(awards: Array) -> bool:
 		if ProgressRules.is_premium_type(int(award["type"])):
 			return false
 	return true
-
-
-func _grant_first(state: ShipState, awards: Array) -> bool:
-	if awards.is_empty():
-		return false
-	var before := state.get_store_modules().size()
-	var award: Dictionary = awards[0]
-	var result := state.grant_award(int(award["type"]), int(award["level"]))
-	return bool(result.get("ok", false)) and state.get_store_modules().size() == before + 1 \
-		and ProgressRules.is_unlocked(state, int(award["type"]), int(award["level"]))
 
 
 func _test_economy() -> void:

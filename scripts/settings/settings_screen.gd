@@ -6,7 +6,7 @@ extends Control
 ## sauvegardés avec les clés MUSVOL/FXVOL/MUSENABLED/FXENABLED de l'APK.
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
-const SAVE_PATH := "user://galaxy_siege_ship.json"
+const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState = null
 var overlay: SettingsOverlay = null
@@ -117,7 +117,9 @@ func _on_reset_requested() -> void:
 	Audio.reset_settings()
 	var catalog := ModuleCatalog.new()
 	var fresh := ShipState.create_default(catalog)
-	if not fresh.save_to_file(_save_path):
+	# Réinitialisation explicitement demandée : les fichiers illisibles sont
+	# d'abord archivés en `.corrupt` plutôt que perdus définitivement.
+	if not fresh.save_to_file(_save_path, true):
 		push_warning("[Settings] réinitialisation non sauvegardée : %s" % fresh.error)
 	state = fresh
 	Router.goto(_return_route, {"state": fresh})

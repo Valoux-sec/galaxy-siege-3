@@ -9,7 +9,7 @@ extends Control
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const OVERLAY := preload("res://scripts/menu/main_menu_overlay.gd")
-const SAVE_PATH := "user://galaxy_siege_ship.json"
+const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState = null
 var overlay = null
@@ -72,7 +72,13 @@ func setup(params: Dictionary) -> void:
 		var catalog := ModuleCatalog.new()
 		state = ShipState.new(catalog)
 		if not state.load_from_file(_save_path) or state.modules.is_empty():
+			var load_error := state.error
+			var preserved := FileAccess.file_exists(_save_path) \
+				or FileAccess.file_exists(_save_path + ".bak")
 			state = ShipState.create_default(catalog)
+			if preserved and not _render_mode:
+				push_warning("[MainMenu] sauvegarde conservée : %s" % load_error)
+				overlay.set_notice("Sauvegarde illisible : conservée, non remplacée")
 	overlay.set_state(state)
 	Audio.enter_scene("mainMenu")
 	queue_redraw()
@@ -93,8 +99,9 @@ func _layout_stage() -> void:
 func _on_continue_requested() -> void:
 	if _render_mode or state == null:
 		return
-	state.save_to_file(_save_path)
-	Router.goto("hangar", {"state": state})
+	if not state.save_to_file(_save_path):
+		push_warning("[MainMenu] sauvegarde impossible : %s" % state.error)
+	Router.goto(continue_route(), {"state": state, "savePath": _save_path})
 
 
 func _on_settings_requested() -> void:
@@ -127,6 +134,7 @@ func get_state() -> ShipState:
 
 
 func continue_route() -> String:
-	## MainMenu.as -> GameplayScene.continueGame : le hangar reste le point
-	## d'entrée ; la carte est ouverte depuis le hangar si nécessaire.
+	## Une victoire interrompue doit rouvrir les choix avant toute autre partie.
+	if state != null and not state.pending_reward.is_empty():
+		return "game"
 	return "hangar"

@@ -226,9 +226,6 @@ func _draw_end_panel() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, 316, 10, Color(0.7, 0.96, 0.82, 0.9))
 		for choice_index in range(mini(reward_options.size(), REWARD_RECTS.size())):
 			_draw_reward_choice(choice_index, reward_options[choice_index])
-	elif won and not reward_error.is_empty():
-		draw_string(HangarAssets.font(), Vector2(252, 292), reward_error,
-			HORIZONTAL_ALIGNMENT_LEFT, 316, 10, Color(1.0, 0.62, 0.45, 0.9))
 	else:
 		var button := HangarAssets.texture(BUTTON_TEXTURE)
 		if button != null:
@@ -238,6 +235,9 @@ func _draw_end_panel() -> void:
 			_draw_centered(button, END_BUTTON_RECT.get_center(), 0.0,
 				Vector2.ONE * (1.05 if hovered else 1.0),
 				Color(1, 1, 1, 1.0 if hovered else 0.92))
+	if won and not reward_error.is_empty():
+		draw_string(HangarAssets.font(), Vector2(252, 393), reward_error,
+			HORIZONTAL_ALIGNMENT_LEFT, 316, 9, Color(1.0, 0.62, 0.45, 0.9))
 
 
 func _draw_reward_choice(index: int, option: Dictionary) -> void:

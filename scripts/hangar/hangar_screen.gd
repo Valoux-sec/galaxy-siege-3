@@ -6,7 +6,7 @@ extends Control
 ## hangar ne dépend ni du Router ni du DataStore.
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
-const SAVE_PATH := "user://galaxy_siege_ship.json"
+const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState
 var overlay: HangarOverlay
@@ -123,6 +123,12 @@ func handle_app_pause() -> void:
 func _on_launch_requested() -> void:
 	if _render_mode or state == null:
 		return
+	if not state.pending_reward.is_empty():
+		Router.goto("game", {"state": state, "savePath": _save_path})
+		return
+	if state.is_level_completed(state.current_level.x, state.current_level.y):
+		Router.goto("map", {"state": state, "savePath": _save_path})
+		return
 	var validation := state.validate_ship()
 	if not bool(validation.get("ok", false)):
 		push_warning("[Hangar] lancement refusé : %s" % str(validation.get("reason", "")))
@@ -132,6 +138,7 @@ func _on_launch_requested() -> void:
 		"state": state,
 		"level": state.current_level.x,
 		"levelY": state.current_level.y,
+		"savePath": _save_path,
 		"returnRoute": "hangar",
 	})
 

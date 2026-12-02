@@ -23,6 +23,7 @@ var _hover_key := ""
 var _pressed_key := ""
 var _touch_active := false
 var _status_timer := 0.0
+var notice := ""
 
 
 func _ready() -> void:
@@ -34,6 +35,11 @@ func _ready() -> void:
 
 func set_state(value: ShipState) -> void:
 	state = value
+	queue_redraw()
+
+
+func set_notice(text: String) -> void:
+	notice = text
 	queue_redraw()
 
 
@@ -58,8 +64,13 @@ func _draw() -> void:
 			"%s %d / %d" % [DataStore.get_text("LEVEL", "default"),
 				state.current_level.x + 1, ProgressRules.FINAL_LEVEL + 1],
 			HORIZONTAL_ALIGNMENT_LEFT, 300, 11, Color(0.72, 0.84, 0.94, 0.82))
+	var message_y := 467
+	if not notice.is_empty():
+		draw_string(font, Vector2(36, 467), notice,
+			HORIZONTAL_ALIGNMENT_LEFT, 520, 9, Color(1.0, 0.58, 0.44, 0.95))
+		message_y = 478
 	if _status_timer > 0.0:
-		draw_string(font, Vector2(36, 467),
+		draw_string(font, Vector2(36, message_y),
 			"Classement Google Play non disponible dans cette reconstruction",
 			HORIZONTAL_ALIGNMENT_LEFT, 520, 9, Color(1.0, 0.72, 0.52, 0.9))
 

@@ -177,14 +177,15 @@ func _run() -> void:
 			if choices.size() >= 2:
 				var choice: Dictionary = choices[1]
 				var profile := game.controller.ship.source_state
-				var before := profile.modules.size()
+				var before := profile.get_store_modules().size()
 				var touch := InputEventScreenTouch.new()
 				touch.pressed = true
 				touch.position = stage.get_global_transform_with_canvas() * GameUI.REWARD_RECTS[1].get_center()
 				get_viewport().push_input(touch, true)
 				_check("seconde récompense validée", bool(game.get("_outcome_claimed")))
-				_check("module choisi ajouté au stock", profile.modules.size() == before + 1 \
-					and _contains_module(profile, int(choice["type"]), int(choice["level"])))
+				# LevelCongrats ne fait qu'unlockModule : le module reste à acheter.
+				_check("aucun module offert par la victoire",
+					profile.get_store_modules().size() == before)
 				_check("niveau choisi débloqué", ProgressRules.is_unlocked(profile,
 					int(choice["type"]), int(choice["level"])))
 

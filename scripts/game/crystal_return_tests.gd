@@ -1,0 +1,335 @@
+extends Node
+## Vérifie les cristaux en partie et leur sauvegarde au retour au hangar.
+## Lancer : godot --headless --path . res://scenes/crystal_return_tests.tscn
+
+const TEST_ROOT := "res://.crystal-return-test-%d"
+
+var checks := 0
+var failures: Array[String] = []
+var test_dir := ""
+var host: Control
+var catalog: ModuleCatalog
+
+
+func _ready() -> void:
+	call_deferred("_run")
+
+
+func _check(label: String, condition: bool) -> void:
+	checks += 1
+	if not condition:
+		failures.append(label)
+		push_error("[CrystalReturn] " + label)
+
+
+func _run() -> void:
+	test_dir = TEST_ROOT % Time.get_ticks_usec()
+	if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(test_dir)):
+		push_error("[CrystalReturn] répertoire de test déjà présent")
+		get_tree().quit(1)
+		return
+	var error := DirAccess.make_dir_absolute(ProjectSettings.globalize_path(test_dir))
+	if error != OK:
+		push_error("[CrystalReturn] création du profil isolé impossible : %s" % error_string(error))
+		get_tree().quit(1)
+		return
+	catalog = ModuleCatalog.new()
+	_check("catalogue disponible", catalog.loaded)
+	if not catalog.loaded:
+		_finish()
+		return
+	host = Control.new()
+	host.size = Vector2(App.STAGE_SIZE)
+	add_child(host)
+	Router.set_host(host)
+	for scenario in ["intact", "lost", "recovered", "victory", "defeat"]:
+		await _test_return(scenario)
+	await _test_crew_generation()
+	await _test_crew_recovery()
+	await _finish()
+
+
+func _test_return(scenario: String) -> void:
+	var path := test_dir.path_join(scenario + ".json")
+	var profile := ShipState.create_default(catalog)
+	profile.crystals = 10
+	# Deux grappins permettent de vérifier la récupération après destruction.
+	var extra_grabber: ShipModule = null
+	for module in profile.get_store_modules():
+		if module.type_id == 25:
+			extra_grabber = module
+			break
+	_check(scenario + ": grappin supplémentaire disponible", extra_grabber != null)
+	if extra_grabber == null:
+		return
+	var placement := profile.place_from_store(extra_grabber.id, Vector2i(3, 2))
+	_check(scenario + ": deuxième grappin installé", bool(placement.get("ok", false)))
+	if not bool(placement.get("ok", false)):
+		return
+	if not Router.goto("game", {"state": profile, "savePath": path, "returnRoute": "hangar"}):
+		_check(scenario + ": lancement du jeu", false)
+		return
+	var game := Router.current_screen as GameScreen
+	if game == null or game.controller == null:
+		_check(scenario + ": contrôleur disponible", false)
+		return
+	game.set_process(false)
+	var controller := game.controller
+	controller.environment.resources.clear()
+	var grabbers := controller.ship.grabbers()
+	_check(scenario + ": deux grappins actifs", grabbers.size() == 2)
+	if grabbers.size() != 2:
+		return
+	var first := grabbers[0] as GameShipModule
+	var second := grabbers[1] as GameShipModule
+	_collect(controller, first, "res_C")
+	_collect(controller, first, "res_C")
+	_collect(controller, first, "res_R")
+	_collect(controller, second, "res_C")
+	_check(scenario + ": compteur au ramassage", controller.crystals_display() == 13)
+	_check(scenario + ": solde non crédité deux fois en vol", profile.crystals == 10)
+	if scenario in ["lost", "recovered"]:
+		var result := controller.damage_ship_module(first.id, first.hp)
+		_check(scenario + ": grappin détruit", bool(result.get("destroyed", false)))
+		_check(scenario + ": seuls ses cristaux sont retirés", controller.crystals_display() == 11 \
+			and controller.environment.crystals_collected == 1 and controller.state.crystals_collected == 1)
+		var dropped := result.get("drops", []) as Array
+		_check(scenario + ": cristaux et ressource colorée lâchés", dropped.count("res_C") == 2 \
+			and dropped.count("res_R") == 1)
+		controller.damage_ship_module(first.id, 1)
+		_check(scenario + ": destruction répétée sans double retrait", controller.crystals_display() == 11)
+		if scenario == "recovered":
+			var recovered: ResourceNode = null
+			for node in controller.environment.resources:
+				if node.kind == "res_C" and node.state == "moving":
+					recovered = node
+					break
+			_check(scenario + ": cristal lâché récupérable", recovered != null)
+			if recovered != null:
+				recovered.state = "tractor"
+				recovered.module_id = second.id
+				recovered.position = second.position
+				controller.environment.update(controller.ship, controller.state)
+				_check(scenario + ": compteur après récupération", controller.crystals_display() == 12)
+	var expected := 13
+	if scenario == "lost":
+		expected = 11
+	elif scenario == "recovered":
+		expected = 12
+	if scenario == "victory":
+		controller.state.win()
+		var reward := controller.state.reward_crystals
+		var options: Array = game.get("_reward_options")
+		_check(scenario + ": choix de récompense disponible", not options.is_empty())
+		if options.is_empty():
+			return
+		expected += reward
+		game.call("_claim_reward", 0)
+	elif scenario == "defeat":
+		controller.state.lose("test")
+		game.call("_return_to_hangar")
+	else:
+		game.call("_return_to_hangar")
+	# Un second appel ne doit pas créditer une deuxième fois le chargement.
+	game.call("_apply_loot")
+	_check(scenario + ": crédit exact et unique", profile.crystals == expected)
+	_check(scenario + ": compteur cohérent pendant la transition", controller.crystals_display() == expected)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(scenario + ": retour au hangar", Router.current_route == "hangar")
+	_check(scenario + ": chemin isolé transmis", Router.current_screen != null \
+		and str(Router.current_screen.get("_save_path")) == path)
+	var reloaded := ShipState.new(catalog)
+	_check(scenario + ": profil isolé relu", reloaded.load_from_file(path))
+	_check(scenario + ": solde sauvegardé", reloaded.crystals == expected)
+	_check(scenario + ": cristal coloré inchangé par le correctif", reloaded.crystals_r \
+		== (1 if scenario in ["lost", "recovered"] else 2))
+
+
+func _test_crew_generation() -> void:
+	var profile := ShipState.create_default(catalog)
+	var saw_pilot := false
+	var saw_engineer := false
+	var saw_both := false
+	for level_number in range(0, 32):
+		var seed_value := level_number * 17 + 266226
+		var level := {"number": level_number, "x": level_number, "y": 0,
+			"seed": seed_value, "width": 18, "height": 42}
+		var expected_pilot := 0
+		var expected_engineer := 0
+		if level_number > 1:
+			var rng: AS3Random = MapModel.generate_name_with_state(seed_value)["rng"]
+			expected_engineer = int(rng.rnd() + 0.33)
+			expected_pilot = int(rng.rnd() + 0.7)
+		var environment := EnvironmentController.new()
+		environment.setup(level, null, profile)
+		var actual_pilot := environment.resource_count("res_aust")
+		var actual_engineer := environment.resource_count("res_enginer")
+		_check("génération équipage niveau %d selon tirages APK" % level_number,
+			actual_pilot == expected_pilot and actual_engineer == expected_engineer)
+		saw_pilot = saw_pilot or actual_pilot == 1
+		saw_engineer = saw_engineer or actual_engineer == 1
+		saw_both = saw_both or (actual_pilot == 1 and actual_engineer == 1)
+		profile.port_size = 44
+		profile.engineers = 39
+		environment.setup(level, null, profile)
+		_check("une place restante par catégorie niveau %d" % level_number,
+			environment.resource_count("res_aust") == expected_pilot \
+			and environment.resource_count("res_enginer") == expected_engineer)
+		profile.port_size = 45
+		profile.engineers = 40
+		environment.setup(level, null, profile)
+		_check("plafonds port et ingénieurs niveau %d" % level_number,
+			environment.resource_count("res_aust") == 0 and environment.resource_count("res_enginer") == 0)
+		profile.port_size = 13
+		profile.engineers = 3
+	_check("au moins un pilote généré", saw_pilot)
+	_check("au moins un ingénieur généré", saw_engineer)
+	_check("un niveau propose les deux personnages", saw_both)
+	var old_save := profile.to_dict()
+	old_save.erase("levelResources")
+	var legacy := ShipState.new(catalog)
+	_check("ancienne sauvegarde acceptée", legacy.from_dict(old_save) and legacy.level_resources.is_empty())
+	var boundary := ShipState.create_default(catalog)
+	boundary.port_size = 44
+	boundary.engineers = 39
+	boundary.containers = [-20, -30]
+	var pilot_open := boundary.open_container()
+	var engineer_open := boundary.open_container()
+	_check("ouverture aux plafonds : port 45 et ingénieurs 40", bool(pilot_open.get("ok", false)) \
+		and bool(engineer_open.get("ok", false)) and boundary.port_size == 45 \
+		and boundary.engineers == 40 and bool(boundary.achievements.get("BUILD45", false)))
+	var corrupt := profile.to_dict()
+	corrupt["levelResources"] = {"2:0": [{"kind": "res_aust", "x": "invalide", "y": 5}]}
+	_check("ressources corrompues refusées transactionnellement", not legacy.from_dict(corrupt) \
+		and legacy.level_resources.is_empty() and legacy.port_size == 13)
+
+
+func _test_crew_recovery() -> void:
+	var path := test_dir.path_join("crew.json")
+	var profile := ShipState.create_default(catalog)
+	var level_number := -1
+	for candidate in range(2, 32):
+		var rng: AS3Random = MapModel.generate_name_with_state(candidate * 17 + 266226)["rng"]
+		if int(rng.rnd() + 0.33) == 1 and int(rng.rnd() + 0.7) == 1:
+			level_number = candidate
+			break
+	_check("niveau test avec pilote et ingénieur", level_number >= 2)
+	if level_number < 2:
+		return
+	_check("lancement du niveau équipage", Router.goto("game", {
+		"state": profile, "savePath": path, "level": level_number, "returnRoute": "hangar"}))
+	var game := Router.current_screen as GameScreen
+	if game == null or game.controller == null:
+		_check("contrôleur équipage disponible", false)
+		return
+	game.set_process(false)
+	var controller := game.controller
+	_check("personnages présents en partie", controller.environment.resource_count("res_aust") == 1 \
+		and controller.environment.resource_count("res_enginer") == 1)
+	var pilot: ResourceNode = null
+	var engineer: ResourceNode = null
+	for node in controller.environment.resources:
+		if node.kind == "res_aust":
+			pilot = node
+		elif node.kind == "res_enginer":
+			engineer = node
+	if pilot == null or engineer == null:
+		return
+	var engineer_position := engineer.position
+	var grabber := controller.ship.grabbers()[0] as GameShipModule
+	pilot.state = "tractor"
+	pilot.module_id = grabber.id
+	pilot.position = grabber.position
+	controller.environment.update(controller.ship, controller.state)
+	_check("pilote chargé dans le grappin", grabber.loaded_items.has("res_aust"))
+	game.call("_return_to_hangar")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var loaded := ShipState.new(catalog)
+	_check("relecture après retour", loaded.load_from_file(path))
+	_check("pilote transformé en conteneur", loaded.containers == [-20])
+	_check("ressources restantes sauvegardées", loaded.level_resources.has("%d:0" % level_number))
+	_check("relancement du niveau sauvegardé", Router.goto("game", {
+		"state": loaded, "savePath": path, "level": level_number, "returnRoute": "hangar"}))
+	game = Router.current_screen as GameScreen
+	if game == null or game.controller == null:
+		_check("contrôleur de reprise disponible", false)
+		return
+	game.set_process(false)
+	controller = game.controller
+	_check("pilote récupéré ne réapparaît pas", controller.environment.resource_count("res_aust") == 0)
+	_check("ingénieur non récupéré conservé", controller.environment.resource_count("res_enginer") == 1)
+	engineer = null
+	for node in controller.environment.resources:
+		if node.kind == "res_enginer":
+			engineer = node
+			break
+	if engineer == null:
+		return
+	_check("position de l'ingénieur conservée", engineer.position.is_equal_approx(engineer_position))
+	grabber = controller.ship.grabbers()[0] as GameShipModule
+	engineer.state = "tractor"
+	engineer.module_id = grabber.id
+	engineer.position = grabber.position
+	controller.environment.update(controller.ship, controller.state)
+	_check("ingénieur chargé dans le grappin", grabber.loaded_items.has("res_enginer"))
+	controller.state.lose("test")
+	game.call("_return_to_hangar")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var hangar := Router.current_screen
+	_check("retour au hangar après défaite", Router.current_route == "hangar" and hangar != null)
+	_check("deux conteneurs après sauvetage", loaded.containers == [-20, -30])
+	if hangar == null:
+		return
+	var overlay := hangar.get("overlay") as HangarOverlay
+	overlay.call("_open_container")
+	_check("pilote agrandit le port dans le hangar", loaded.port_size == 14 and loaded.containers == [-30])
+	var after_pilot := ShipState.new(catalog)
+	_check("agrandissement sauvegardé par le hangar", after_pilot.load_from_file(path) \
+		and after_pilot.port_size == 14 and after_pilot.containers == [-30])
+	overlay.call("_open_container")
+	_check("ingénieur recruté dans le hangar", loaded.engineers == 4 and loaded.containers.is_empty())
+	var after_engineer := ShipState.new(catalog)
+	_check("recrutement sauvegardé par le hangar", after_engineer.load_from_file(path) \
+		and after_engineer.engineers == 4 and after_engineer.port_size == 14 \
+		and after_engineer.containers.is_empty())
+	_check("les deux sauvetages comptabilisés", after_engineer.achievement_progress("SAVE20") == 2)
+	_check("nouvelle reprise sans recréation", Router.goto("game", {
+		"state": after_engineer, "savePath": path, "level": level_number}))
+	game = Router.current_screen as GameScreen
+	if game != null and game.controller != null:
+		game.set_process(false)
+		_check("aucun personnage ne réapparaît", game.controller.environment.resource_count("res_aust") == 0 \
+			and game.controller.environment.resource_count("res_enginer") == 0)
+		game.controller.state.win()
+		_check("victoire efface les ressources sauvegardées", not after_engineer.level_resources.has("%d:0" % level_number))
+
+
+func _collect(controller: GameController, module: GameShipModule, kind: String) -> void:
+	var resource := ResourceNode.new()
+	resource.setup(kind, module.position)
+	resource.state = "tractor"
+	resource.module_id = module.id
+	controller.environment.resources.append(resource)
+	controller.environment.update(controller.ship, controller.state)
+
+
+func _finish() -> void:
+	if Router.current_screen != null:
+		Router.current_screen.queue_free()
+		Router.current_screen = null
+	Audio.stop_music()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for scenario in ["intact", "lost", "recovered", "victory", "defeat", "crew"]:
+		for suffix in [".json", ".json.tmp", ".json.bak"]:
+			var file := ProjectSettings.globalize_path(test_dir.path_join(scenario + suffix))
+			if FileAccess.file_exists(file):
+				var error := DirAccess.remove_absolute(file)
+				_check("nettoyage " + scenario + suffix, error == OK)
+	var removal := DirAccess.remove_absolute(ProjectSettings.globalize_path(test_dir))
+	_check("nettoyage du répertoire de test", removal == OK)
+	print("CRYSTAL_RETURN_REPORT ", JSON.stringify({"checks": checks, "failures": failures}))
+	get_tree().quit(0 if failures.is_empty() else 1)

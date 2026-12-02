@@ -11,7 +11,7 @@ extends Control
 ## Aucun de ces chemins ne déplace directement le vaisseau : tous alimentent
 ## les mêmes entrées de poussée que Ship.as.
 
-const SAVE_PATH := "user://galaxy_siege_ship.json"
+const SAVE_PATH := ShipState.PROFILE_PATH
 const FIXED_STEP := 1.0 / 60.0
 const MAX_CATCHUP := 6
 
@@ -36,6 +36,7 @@ var _leaving := false
 var _ui_hover := ""
 var _boss_music_started := false
 var _completed_final := false
+var _victory_saved := false
 
 
 func _ready() -> void:
@@ -117,11 +118,14 @@ func setup(params: Dictionary) -> void:
 				state = ShipState.create_default(catalog)
 			if state.modules.is_empty():
 				state = ShipState.create_default(catalog)
-		if not params.has("level"):
+		if not state.pending_reward.is_empty():
+			level_x = int(state.pending_reward["levelX"])
+			level_y = int(state.pending_reward["levelY"])
+		elif not params.has("level"):
 			level_x = state.current_level.x
 			level_y = state.current_level.y
 		controller = GameController.new()
-		if not controller.setup(state, level_x, level_y):
+		if not controller.setup(state, level_x, level_y, state.pending_reward.is_empty()):
 			push_error("[Game] chargement impossible : %s" % controller.level.error)
 			return
 	_profile = controller.ship.source_state
@@ -129,7 +133,7 @@ func setup(params: Dictionary) -> void:
 		# GameplayScene.currentLevelX/Y : le niveau lancé devient le point
 		# courant, y compris lorsqu'on rejoue une étoile accessible.
 		_profile.current_level = Vector2i(level_x, level_y)
-		if not _render_mode:
+		if not _render_mode and _profile.pending_reward.is_empty():
 			# Hangar.launch incrémente triesCounter avant de sauvegarder.
 			_profile.mark_try()
 			_save_profile()
@@ -137,6 +141,8 @@ func setup(params: Dictionary) -> void:
 	view.set_controller(controller)
 	ui.set_controller(controller)
 	controller.phase_changed.connect(_on_phase_changed)
+	if _profile != null and not _profile.pending_reward.is_empty():
+		_restore_pending_reward()
 	_accumulator = 0.0
 	queue_redraw()
 
@@ -216,11 +222,14 @@ func _begin_pointer(stage_position: Vector2) -> void:
 	if controller == null:
 		return
 	if controller.state.is_finished():
-		if controller.state.phase == GameState.Phase.WON and not _reward_options.is_empty():
-			for index in range(GameUI.REWARD_RECTS.size()):
+		if controller.state.phase == GameState.Phase.WON:
+			for index in range(mini(_reward_options.size(), GameUI.REWARD_RECTS.size())):
 				if GameUI.REWARD_RECTS[index].has_point(stage_position):
 					_claim_reward(index)
 					return
+			if _reward_options.is_empty() and GameUI.END_BUTTON_RECT.has_point(stage_position):
+				_claim_reward(-1)
+			return
 		if GameUI.END_BUTTON_RECT.has_point(stage_position):
 			Audio.play_sfx(2)
 			_return_to_hangar()
@@ -248,16 +257,18 @@ func _update_ui_hover(stage_position: Vector2) -> void:
 	var key := ""
 	if controller == null:
 		return
-	if GameUI.BACK_RECT.has_point(stage_position):
-		key = "back"
-	elif controller.state.is_finished():
+	if controller.state.is_finished():
 		if controller.state.phase == GameState.Phase.WON:
-			for index in range(GameUI.REWARD_RECTS.size()):
+			for index in range(mini(_reward_options.size(), GameUI.REWARD_RECTS.size())):
 				if GameUI.REWARD_RECTS[index].has_point(stage_position):
 					key = "reward:%d" % index
 					break
-		if key.is_empty() and GameUI.END_BUTTON_RECT.has_point(stage_position):
+			if _reward_options.is_empty() and GameUI.END_BUTTON_RECT.has_point(stage_position):
+				key = "end"
+		elif GameUI.END_BUTTON_RECT.has_point(stage_position):
 			key = "end"
+	elif GameUI.BACK_RECT.has_point(stage_position):
+		key = "back"
 	if key == _ui_hover:
 		return
 	_ui_hover = key
@@ -337,39 +348,72 @@ func _on_phase_changed(phase: int) -> void:
 		controller.set_input({})
 		controller.set_pointer(Vector2.ZERO, false)
 	if phase == GameState.Phase.WON and _profile != null:
-		# GameplayScene.win -> completeLevel : la progression est écrite avant
-		# le panneau de récompense ; les cristaux ne le sont qu'à la validation.
 		if _profile.give_achievement("KILL3BOSS"):
 			Audio.play_sfx(1)
 		_completed_final = controller.state.level_x >= ProgressRules.FINAL_LEVEL
 		_apply_game_metadata()
 		_profile.complete_level(controller.state.level_x, controller.state.level_y)
-		_save_profile()
 		_reward_options = ProgressRules.award_choices(
 			_profile, controller.state.level_number, controller.state.seed, 2)
+		# Sauvegarder le butin et les choix avec la victoire avant toute sélection.
+		_apply_loot()
+		_profile.pending_reward = {
+			"levelX": controller.state.level_x,
+			"levelY": controller.state.level_y,
+			"crystals": controller.state.reward_crystals,
+			"options": _reward_options.duplicate(true),
+			"returnRoute": _return_route,
+		}
 		ui.set_reward_options(_reward_options)
-		if _reward_options.is_empty():
-			ui.set_reward_error("Aucune amélioration disponible")
+		_victory_saved = _save_profile()
+		if not _victory_saved:
+			ui.set_reward_error("Sauvegarde impossible : réessayez le choix.")
+
+
+func _restore_pending_reward() -> void:
+	var pending := _profile.pending_reward
+	_return_route = str(pending["returnRoute"])
+	_completed_final = int(pending["levelX"]) >= ProgressRules.FINAL_LEVEL
+	_reward_options = (pending["options"] as Array).duplicate(true)
+	controller.state.phase = GameState.Phase.WON
+	controller.state.reason = "objective_destroyed"
+	controller.state.objective_destroyed = true
+	controller.state.reward_crystals = int(pending["crystals"])
+	_loot_applied = true
+	_metadata_applied = true
+	_victory_saved = true
+	ui.set_reward_options(_reward_options)
 
 
 func _claim_reward(index: int) -> void:
-	if _outcome_claimed or controller == null or _profile == null:
+	if _outcome_claimed or controller == null or _profile == null \
+			or _profile.pending_reward.is_empty():
 		return
+	if not ((index >= 0 and index < _reward_options.size()) \
+			or (index == -1 and _reward_options.is_empty())):
+		return
+	if not _victory_saved:
+		_victory_saved = _save_profile()
+		if not _victory_saved:
+			ui.set_reward_error("Sauvegarde impossible : réessayez le choix.")
+			return
 	Audio.play_sfx(2)
-	var chosen: Dictionary = {}
-	if index >= 0 and index < _reward_options.size():
-		chosen = _reward_options[index]
-	if not chosen.is_empty():
+	var before := _profile.to_dict()
+	if index >= 0:
+		var chosen: Dictionary = _reward_options[index]
 		var granted := _profile.grant_award(int(chosen.get("type", -1)),
 			int(chosen.get("level", 1)))
 		if not bool(granted.get("ok", false)):
 			ui.set_reward_error("Récompense impossible : %s" % str(granted.get("reason", "")))
 			return
-	_apply_game_metadata()
+	_profile.crystals += int(_profile.pending_reward["crystals"])
+	_profile.pending_reward.clear()
+	if not _save_profile():
+		if not _profile.from_dict(before):
+			push_error("[Game] restauration de la récompense impossible : %s" % _profile.error)
+		ui.set_reward_error("Sauvegarde impossible : réessayez le choix.")
+		return
 	_outcome_claimed = true
-	_profile.crystals += controller.state.reward_crystals
-	_apply_loot()
-	_save_profile()
 	_leave_game()
 
 
@@ -395,14 +439,22 @@ func _apply_loot() -> void:
 		for kind in module.loaded_items:
 			items.append(str(kind))
 		module.loaded_items.clear()
+	# Les cristaux ordinaires sont comptés en partie, mais ne sont crédités
+	# qu'au retour ; les ressources tombées ne figurent plus dans les modules.
+	_profile.crystals += items.count("res_C")
+	controller.environment.crystals_collected = 0
 	_profile.apply_collected_resources(items)
 
 
-func _save_profile() -> void:
-	if _render_mode or _profile == null:
-		return
+func _save_profile() -> bool:
+	if _profile == null:
+		return false
+	if _render_mode:
+		return true
 	if not _profile.save_to_file(_save_path):
 		push_warning("[Game] sauvegarde impossible : %s" % _profile.error)
+		return false
+	return true
 
 
 func handle_back() -> bool:
@@ -424,17 +476,17 @@ func _return_to_hangar() -> void:
 	if controller == null:
 		return
 	if controller.state.phase == GameState.Phase.WON and not _outcome_claimed:
-		# Quitter une victoire sans cliquer une récompense ne doit pas perdre
-		# les cristaux : l'original exige winOkClick, on choisit la première
-		# amélioration disponible pour conserver la transaction.
-		if not _reward_options.is_empty():
-			_claim_reward(0)
-			return
-		_apply_game_metadata()
-		_outcome_claimed = true
-		_profile.crystals += controller.state.reward_crystals
+		if _reward_options.is_empty():
+			_claim_reward(-1)
+		else:
+			ui.set_reward_error("Choisissez une amélioration pour continuer.")
+		return
 	_apply_game_metadata()
 	_apply_loot()
+	if not _render_mode and _profile != null and controller.state.level_number != 0 \
+			and controller.state.phase != GameState.Phase.WON:
+		var key := "%d:%d" % [controller.state.level_x, controller.state.level_y]
+		_profile.level_resources[key] = controller.environment.snapshot_resources()
 	_save_profile()
 	_leave_game()
 
@@ -459,8 +511,8 @@ func _leave_game() -> void:
 func _deferred_return(state: ShipState, route: String = "hangar") -> void:
 	if Router != null and Router.has_method("goto"):
 		if route == "winroom":
-			Router.goto("winroom", {"state": state})
+			Router.goto("winroom", {"state": state, "savePath": _save_path})
 		elif route == "map":
-			Router.goto("map", {"state": state})
+			Router.goto("map", {"state": state, "savePath": _save_path})
 		else:
-			Router.goto("hangar", {"state": state})
+			Router.goto("hangar", {"state": state, "savePath": _save_path})

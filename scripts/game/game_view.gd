@@ -632,7 +632,7 @@ func _draw_engines() -> void:
 		_draw_texture_centered(texture, screen, ship_rotation + MODULE_ART_ROTATION,
 			Vector2(1, 1), Color(1, 1, 1, 1))
 		var flame := HangarAssets.texture(119)
-		if flame == null or controller.current_fuel <= 0.0:
+		if flame == null or controller.ship.current_fuel <= 0.0:
 			continue
 		# Tween de l'objet `engine` d'origine : scaleX de la flamme entre
 		# 0,58 et 0,99 en environ une seconde. Un déphasage par module évite

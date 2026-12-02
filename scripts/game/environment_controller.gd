@@ -6,6 +6,8 @@ extends RefCounted
 ##   6 ressources au niveau 0, 16 avant le niveau 4, 90 ensuite ;
 ##   3 % de cristaux rares, conteneur avec 28 % de chance après le niveau 1 ;
 ##   `min(4, niveau / 2)` réservoirs de carburant.
+## Les pilotes et ingénieurs suivent le tirage de Galaxy.generate après
+## generateName, puis les ressources restantes sont reprises entre tentatives.
 ## Les positions sont déterministes (le RNG est seedé avec `seed + 77`) afin
 ## que les tests et les captures soient reproductibles. L'original utilise
 ## `Math.random()` pour quelques placements ; cette différence est documentée.
@@ -25,7 +27,7 @@ var fuel_collected := 0
 var pickup_events: Array = []
 
 
-func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator) -> void:
+func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipState = null) -> void:
 	level = level_ref
 	terrain = terrain_ref
 	resources.clear()
@@ -36,10 +38,20 @@ func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator) -> void:
 	pickup_events.clear()
 	var seed_value := int(level.get("seed", 0))
 	rng.set_seed(seed_value + 77)
-	_generate_resources(int(level.get("number", 0)))
+	var saved: Variant = null
+	if profile != null:
+		saved = profile.level_resources.get("%d:%d" % [int(level.get("x", 0)), int(level.get("y", 0))], null)
+	if saved is Array:
+		for entry in saved:
+			var node := ResourceNode.new()
+			node.setup(str(entry["kind"]), Vector2(float(entry["x"]), float(entry["y"])))
+			resources.append(node)
+	else:
+		_generate_resources(int(level.get("number", 0)), profile)
+	_generate_fuel(int(level.get("number", 0)))
 
 
-func _generate_resources(level_number: int) -> void:
+func _generate_resources(level_number: int, profile: ShipState) -> void:
 	var base_count := 6
 	if level_number >= 4:
 		base_count = 90
@@ -53,6 +65,19 @@ func _generate_resources(level_number: int) -> void:
 		for kind in ["res_G", "res_R", "res_B"]:
 			if rng.g() % 2 > 0:
 				_add_resource(kind)
+	if level_number > 1 and profile != null:
+		# Galaxy.generateName réinitialise Random avec seed + 444. Ses appels
+		# précèdent les tirages (convertis en int AS3, donc zéro ou un).
+		var crew_rng: AS3Random = MapModel.generate_name_with_state(int(level.get("seed", 0)))["rng"]
+		var engineers_count := mini(int(crew_rng.rnd() + 0.33), maxi(0, 40 - profile.engineers))
+		var pilots_count := mini(int(crew_rng.rnd() + 0.7), maxi(0, 45 - profile.port_size))
+		for _index in range(engineers_count):
+			_add_resource("res_enginer")
+		for _index in range(pilots_count):
+			_add_resource("res_aust")
+
+
+func _generate_fuel(level_number: int) -> void:
 	var fuel_count := mini(4, int(level_number / 2.0))
 	for _index in range(fuel_count):
 		_add_resource("res_f")
@@ -174,11 +199,9 @@ func _collect(node: ResourceNode, module: GameShipModule, ship: ShipController,
 	if node.kind == "res_C":
 		crystals_collected += 1
 		state.crystals_collected += 1
-		# Module.loadResource : un cristal courant crédite immédiatement la
-		# monnaie du hangar (les cristaux de couleur, eux, restent dans le
-		# grappin et sont appliqués au retour via loaded_items).
-		if ship.source_state != null:
-			ship.source_state.crystals += 1
+		# Module.loadResource ne crédite `Hangar.crystals` que pour une
+		# ressource sans nom ; les cristaux restent donc dans le grappin et
+		# sont appliqués au retour via loaded_items (GameplayScene.winOkClick).
 	state.register_collected(node.kind)
 	pickup_events.append({"kind": node.kind, "module": module.id, "stored": true})
 	_remove_resource(node)
@@ -211,6 +234,17 @@ func drop_items(kind_list: Array, at: Vector2) -> Array:
 		resources.append(node)
 		added.append(node)
 	return added
+
+
+func snapshot_resources() -> Array:
+	## Resource.all dans GameplayScene.saveLevel : ce qui reste sur la carte,
+	## y compris les objets lâchés ou en cours d'attraction, pas le chargement.
+	var result: Array = []
+	for value in resources:
+		var node := value as ResourceNode
+		if node != null and node.state != "collected":
+			result.append({"kind": node.kind, "x": node.position.x, "y": node.position.y})
+	return result
 
 
 func resource_count(kind: String = "") -> int:

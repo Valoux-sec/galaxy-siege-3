@@ -7,7 +7,7 @@ extends Control
 ## disponible (niveau non terminé et maxCompleted >= niveau - 1).
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
-const SAVE_PATH := "user://galaxy_siege_ship.json"
+const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState = null
 var overlay: MapOverlay = null
@@ -104,6 +104,9 @@ func _on_state_changed() -> void:
 func _on_launch_requested(level_x: int, level_y: int) -> void:
 	if _render_mode or state == null:
 		return
+	if not state.pending_reward.is_empty():
+		Router.goto("game", {"state": state, "savePath": _save_path})
+		return
 	if not state.level_available(level_x, level_y):
 		return
 	state.current_level = Vector2i(level_x, level_y)
@@ -113,6 +116,7 @@ func _on_launch_requested(level_x: int, level_y: int) -> void:
 		"state": state,
 		"level": level_x,
 		"levelY": level_y,
+		"savePath": _save_path,
 		"returnRoute": "map",
 	})
 
@@ -122,7 +126,7 @@ func _on_back_requested() -> void:
 		return
 	if state != null:
 		state.save_to_file(_save_path)
-	Router.goto("hangar", {"state": state})
+	Router.goto("hangar", {"state": state, "savePath": _save_path})
 
 
 func handle_back() -> bool:

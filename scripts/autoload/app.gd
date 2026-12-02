@@ -11,6 +11,9 @@ const SPRITE_DIR := "res://assets/sprites/decompiled"
 const VERSION := "0.10.0-step10"
 const DEFAULT_LANGUAGE := "default"
 
+## Vrai pendant les suites --verify-* : les écrans ne doivent jamais écrire
+## dans le profil réel du joueur (`user://galaxy_siege_ship.json`).
+var test_mode := false
 var verify_mode := false
 var viewer := false
 var render_all := false
@@ -61,6 +64,8 @@ func _ready() -> void:
 
 func _parse_args(args: PackedStringArray) -> void:
 	for arg in args:
+		if arg.begins_with("--verify-"):
+			test_mode = true
 		if arg == "--verify-data":
 			verify_mode = true
 		elif arg == "--viewer":
