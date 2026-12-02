@@ -24,7 +24,6 @@ signing.env
 
 # Binaires produits
 *.exe
-*.apk
 *.aab
 *.pck
 *.zip
