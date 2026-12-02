@@ -725,10 +725,15 @@ func _draw_dead_module(module: GameShipModule) -> void:
 	var age := controller.state.time_frames - module.death_frame
 	var frame := clampi(int(age / 8), 0, 3)
 	var selected := HangarAssets.texture(81, frame)
-	_draw_texture_centered(selected if selected != null else texture,
+	if selected == null:
+		selected = texture
+	# dead.png est en haute résolution : l'échelle du dessin la ramène à
+	# l'empreinte 53 x 50 de Module_dead (puis au 0,92 d'origine).
+	_draw_texture_centered(selected,
 		module.position - controller.camera,
 		controller.ship.rotation + MODULE_ART_ROTATION,
-		Vector2(0.92, 0.92), Color(0.5, 0.45, 0.45, 0.75))
+		HangarAssets.dead_draw_scale() * 0.92,
+		Color(0.5, 0.45, 0.45, 0.75))
 
 
 func _draw_module_health(module: GameShipModule, screen: Vector2) -> void:

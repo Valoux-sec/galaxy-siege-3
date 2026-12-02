@@ -651,6 +651,18 @@ func _test_assets() -> void:
 	_check("base dessinée à l'échelle du module",
 		(base_size * HangarAssets.base_draw_scale()).is_equal_approx(Vector2(52, 50)),
 		"%s × %s" % [base_size, HangarAssets.base_draw_scale()])
+	# `dead.png` remplace de la même façon le sprite du module détruit ; il est
+	# appliqué à toutes les images de la séquence Module_dead.
+	var dead_texture := HangarAssets.texture(81)
+	var dead_size := dead_texture.get_size() if dead_texture != null else Vector2.ZERO
+	var original_dead := Image.load_from_file(App.absolute_path(
+		"res://assets/sprites/decompiled/DefineSprite_486_Module_dead/1.png"))
+	_check("module détruit personnalisé", dead_texture != null
+		and dead_size.x > 53.0 and dead_size.y > 50.0 and original_dead != null
+		and dead_texture.get_image().get_data() != original_dead.get_data())
+	_check("module détruit dessiné à l'échelle du sprite",
+		(dead_size * HangarAssets.dead_draw_scale()).is_equal_approx(Vector2(53, 50)),
+		"%s × %s" % [dead_size, HangarAssets.dead_draw_scale()])
 	# La tourelle est une couche distincte : le châssis ne vise pas avec elle.
 	var shooter_layers := HangarAssets.module_layers(catalog.make_module(10, 1))
 	var base_layer_scale: Vector2 = (shooter_layers[0] as Dictionary).get("scale", Vector2.ONE)

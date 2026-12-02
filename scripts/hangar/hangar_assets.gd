@@ -12,6 +12,10 @@ const FONT_PATH := "res://assets/fonts/172_Days.ttf"
 # tandis que les données d'origine pointent vers le sprite FFDec 52 x 50.
 const BASE_OVERRIDE_PATH := "res://assets/sprites/base.png"
 const BASE_TEXTURE_SIZE := Vector2i(52, 50)
+# Module détruit personnalisé : le grand PNG du dépôt remplace le sprite FFDec
+# Module_dead (53 x 50). L'art fourni est la première image de la séquence.
+const DEAD_OVERRIDE_PATH := "res://assets/sprites/dead.png"
+const DEAD_TEXTURE_SIZE := Vector2i(53, 50)
 ## Module.getNew fixe `r = 4.71238898` sur chaque module : le hangar doit
 ## tourner l'art exactement comme le jeu (GameView.MODULE_ART_ROTATION).
 const MODULE_ART_ROTATION := -PI / 2.0
@@ -28,6 +32,8 @@ static var _font: FontFile = null
 static var _font_attempted := false
 static var _base_override: Texture2D = null
 static var _base_override_attempted := false
+static var _dead_override: Texture2D = null
+static var _dead_override_attempted := false
 
 
 static func texture(animation_id: int, frame: int = 0) -> Texture2D:
@@ -39,6 +45,13 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 		if base_override != null:
 			_textures[key] = base_override
 			return base_override
+	# Module_dead n'a qu'une image upscalée : elle sert pour les quatre images
+	# de la séquence de destruction.
+	if animation_id == 81:
+		var dead_override := _dead_override_texture()
+		if dead_override != null:
+			_textures[key] = dead_override
+			return dead_override
 	var data := DataStore.get_texture(animation_id)
 	var sprite := _dict(data.get("sprite", {}))
 	if sprite.is_empty() or int(sprite.get("frames", 0)) <= 0:
@@ -58,15 +71,32 @@ static func _base_override_texture() -> Texture2D:
 	if _base_override_attempted:
 		return _base_override
 	_base_override_attempted = true
+	var image := _override_image(BASE_OVERRIDE_PATH)
+	if image != null:
+		_base_override = ImageTexture.create_from_image(image)
+	return _base_override
+
+
+static func _dead_override_texture() -> Texture2D:
+	if _dead_override_attempted:
+		return _dead_override
+	_dead_override_attempted = true
+	var image := _override_image(DEAD_OVERRIDE_PATH)
+	if image != null:
+		_dead_override = ImageTexture.create_from_image(image)
+	return _dead_override
+
+
+static func _override_image(path: String) -> Image:
 	var image: Image = null
 	# En développement, lire le PNG source évite de dépendre du cache .ctex
 	# s'il n'a pas encore été réimporté. Dans un export, le fichier source
 	# n'est pas dans le PCK : on retombe sur la texture importée.
-	var absolute := App.absolute_path(BASE_OVERRIDE_PATH)
+	var absolute := App.absolute_path(path)
 	if FileAccess.file_exists(absolute):
 		image = Image.load_from_file(absolute)
 	if image == null or image.is_empty():
-		var imported := App.load_texture(BASE_OVERRIDE_PATH)
+		var imported := App.load_texture(path)
 		if imported != null:
 			image = imported.get_image()
 	if image == null or image.is_empty():
@@ -75,11 +105,10 @@ static func _base_override_texture() -> Texture2D:
 	if image.is_compressed():
 		image.decompress()
 	# La texture reste en haute résolution ; c'est la couche de dessin qui
-	# l'échelle à 52×50. Les mipmaps évitent l'aliasing de cette réduction.
+	# l'échelle à la taille du sprite. Les mipmaps évitent l'aliasing.
 	if not image.has_mipmaps():
 		image.generate_mipmaps()
-	_base_override = ImageTexture.create_from_image(image)
-	return _base_override
+	return image
 
 
 static func base_draw_scale() -> Vector2:
@@ -88,12 +117,20 @@ static func base_draw_scale() -> Vector2:
 
 
 static func _base_scale_for(base_texture: Texture2D) -> Vector2:
-	if base_texture == null:
+	return _texture_scale(base_texture, BASE_TEXTURE_SIZE)
+
+
+static func dead_draw_scale() -> Vector2:
+	return _texture_scale(texture(81, 0), DEAD_TEXTURE_SIZE)
+
+
+static func _texture_scale(value: Texture2D, target: Vector2i) -> Vector2:
+	if value == null:
 		return Vector2.ONE
-	var size := base_texture.get_size()
+	var size := value.get_size()
 	if size.x <= 0.0 or size.y <= 0.0:
 		return Vector2.ONE
-	return Vector2(float(BASE_TEXTURE_SIZE.x), float(BASE_TEXTURE_SIZE.y)) / size
+	return Vector2(float(target.x), float(target.y)) / size
 
 
 static func layer_pose(offset: Vector2, rotation: float) -> Dictionary:
