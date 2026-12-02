@@ -16,6 +16,12 @@ const BASE_TEXTURE_SIZE := Vector2i(52, 50)
 # Module_dead (53 x 50). L'art fourni est la première image de la séquence.
 const DEAD_OVERRIDE_PATH := "res://assets/sprites/dead.png"
 const DEAD_TEXTURE_SIZE := Vector2i(53, 50)
+# Cabine personnalisée : le PNG du dépôt est droit, alors que le sprite FFDec est
+# tourné de -90° par Module.getNew ; on compense et on le ramène à la zone
+# utile du sprite (54 x 53 dans une cellule de 63 x 61).
+const CABIN_OVERRIDE_PATH := "res://assets/sprites/cockpit.png"
+const CABIN_TEXTURE_SIZE := Vector2i(54, 53)
+const CABIN_ART_ROTATION := PI / 2.0
 ## Module.getNew fixe `r = 4.71238898` sur chaque module : le hangar doit
 ## tourner l'art exactement comme le jeu (GameView.MODULE_ART_ROTATION).
 const MODULE_ART_ROTATION := -PI / 2.0
@@ -34,6 +40,8 @@ static var _base_override: Texture2D = null
 static var _base_override_attempted := false
 static var _dead_override: Texture2D = null
 static var _dead_override_attempted := false
+static var _cabin_override: Texture2D = null
+static var _cabin_override_attempted := false
 
 
 static func texture(animation_id: int, frame: int = 0) -> Texture2D:
@@ -45,6 +53,11 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 		if base_override != null:
 			_textures[key] = base_override
 			return base_override
+	if animation_id == 182 and frame == 0:
+		var cabin_override := _cabin_override_texture()
+		if cabin_override != null:
+			_textures[key] = cabin_override
+			return cabin_override
 	# Module_dead n'a qu'une image upscalée : elle sert pour les quatre images
 	# de la séquence de destruction.
 	if animation_id == 81:
@@ -87,7 +100,17 @@ static func _dead_override_texture() -> Texture2D:
 	return _dead_override
 
 
-static func _override_image(path: String) -> Image:
+static func _cabin_override_texture() -> Texture2D:
+	if _cabin_override_attempted:
+		return _cabin_override
+	_cabin_override_attempted = true
+	var image := _override_image(CABIN_OVERRIDE_PATH, true)
+	if image != null:
+		_cabin_override = ImageTexture.create_from_image(image)
+	return _cabin_override
+
+
+static func _override_image(path: String, trim := false) -> Image:
 	var image: Image = null
 	# En développement, lire le PNG source évite de dépendre du cache .ctex
 	# s'il n'a pas encore été réimporté. Dans un export, le fichier source
@@ -104,6 +127,12 @@ static func _override_image(path: String) -> Image:
 	image = image.duplicate()
 	if image.is_compressed():
 		image.decompress()
+	# Le PNG de la cabine garde une marge transparente : on ne garde que la
+	# zone utile pour la caler sur celle du sprite FFDec.
+	if trim:
+		var used := image.get_used_rect()
+		if used.size.x > 0 and used.size.y > 0:
+			image = image.get_region(used)
 	# La texture reste en haute résolution ; c'est la couche de dessin qui
 	# l'échelle à la taille du sprite. Les mipmaps évitent l'aliasing.
 	if not image.has_mipmaps():
@@ -111,13 +140,16 @@ static func _override_image(path: String) -> Image:
 	return image
 
 
-static func base_draw_scale() -> Vector2:
-	var base_texture := texture(44, 0)
-	return _base_scale_for(base_texture)
-
-
 static func _base_scale_for(base_texture: Texture2D) -> Vector2:
 	return _texture_scale(base_texture, BASE_TEXTURE_SIZE)
+
+
+static func base_draw_scale() -> Vector2:
+	return _base_scale_for(texture(44, 0))
+
+
+static func cabin_draw_scale() -> Vector2:
+	return _texture_scale(texture(182, 0), CABIN_TEXTURE_SIZE)
 
 
 static func dead_draw_scale() -> Vector2:
@@ -191,7 +223,9 @@ static func module_layers(module: ShipModule) -> Array:
 	var layers: Array = []
 	match module.type_id:
 		0:
-			_add(layers, texture(182, 0))
+			# Cabine personnalisée : art droit, réduit à la zone utile du sprite.
+			_add(layers, texture(182, 0), Vector2.ZERO, CABIN_ART_ROTATION,
+				cabin_draw_scale())
 		1:
 			_add(layers, texture(196, 0))
 		2:
@@ -207,9 +241,12 @@ static func module_layers(module: ShipModule) -> Array:
 			elif module.type_id == 40:
 				base_id = 138
 				seed = 33
-			var result := TG.generate_module(base_id, seed, module.level)
+			# Le générateur ne fournit que le réservoir/bouclier : le cadre est
+			# la base de module personnalisée, comme pour les autres modules.
+			var result := TG.generate_module_content(base_id, seed, module.level)
 			var image: Image = result.get("image", null)
 			if image != null:
+				_add_module_base(layers)
 				_add(layers, _image_texture("%s:%d" % [generated_key, base_id], image))
 		25:
 			_add_module_base(layers)

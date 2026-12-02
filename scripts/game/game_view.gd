@@ -28,8 +28,8 @@ var _space_texture_seed := -1
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# La base de module est un PNG haute résolution réduit au dessin : les
-	# mipmaps évitent le scintillement lors de cette réduction.
+	# La base, la cabine et le module détruit sont des PNG haute résolution
+	# réduits au dessin : les mipmaps évitent le scintillement.
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
@@ -503,36 +503,39 @@ func _draw_ship() -> void:
 
 
 func _draw_grabbers() -> void:
+	# Taker.as : la pince sort ouverte jusqu'à la ressource, se referme, puis
+	# la ramène au module ; le fil suit l'extrémité de la pince. TakerMagnet
+	# (niveau 4+) reste fixe sur le module : ses couches statiques suffisent.
 	for value in controller.ship.grabbers():
 		var module := value as GameShipModule
-		var target := _grabber_target(module)
-		if target == null:
+		if module == null or module.level >= 4:
 			continue
-		var module_screen := module.position - controller.camera
-		var target_screen := target.position \
-			+ Vector2(0, sin(target.bob_phase) * 2.5) - controller.camera
-		var delta := target_screen - module_screen
-		var distance := delta.length()
-		var cable := HangarAssets.texture(109)
-		if cable != null and distance > 1.0:
-			# Taker.as : le segment 8 x 6 est étiré de distance / 8 et centré
-			# entre le module et la pince.
-			_draw_texture_centered(cable, (module_screen + target_screen) * 0.5,
-				delta.angle(), Vector2(distance / 8.0, 1.0), Color(1, 1, 1, 0.95))
-		var claw := _grabber_claw_texture(module.level, distance < 14.0)
-		if claw != null:
-			_draw_texture_centered(claw, target_screen, delta.angle(),
-				Vector2.ONE, Color(1, 1, 1, 1))
-
-
-func _grabber_target(module: GameShipModule) -> ResourceNode:
-	if module == null or not module.is_grabber():
-		return null
-	for value in controller.environment.resources:
-		var node := value as ResourceNode
-		if node != null and node.state == "tractor" and node.module_id == module.id:
-			return node
-	return null
+		var entries := controller.environment.taker_entries(module.id)
+		var art_rotation := controller.ship.rotation + MODULE_ART_ROTATION
+		for value_entry in entries:
+			var taker := value_entry as Dictionary
+			var phase := str(taker.get("phase", "idle"))
+			if phase == "idle":
+				continue
+			var offset := taker.get("offset", Vector2.ZERO) as Vector2
+			var base_screen := module.position + offset.rotated(art_rotation) \
+				- controller.camera
+			var claw_screen := (taker.get("pos", module.position) as Vector2) \
+				- controller.camera
+			var delta := claw_screen - base_screen
+			var distance := delta.length()
+			var angle := delta.angle() if distance > 1.0 else art_rotation
+			var cable := HangarAssets.texture(109)
+			if cable != null and distance > 1.0:
+				# Le segment 8 x 8 est étiré de distance / 8 et centré entre
+				# l'origine du fil et la pince.
+				_draw_texture_centered(cable, (base_screen + claw_screen) * 0.5,
+					angle, Vector2(distance / 8.0, 1.0), Color(1, 1, 1, 0.95))
+			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
+			var claw := _grabber_claw_texture(module.level, phase == "retract")
+			if claw != null:
+				_draw_texture_centered(claw, claw_screen, angle,
+					Vector2.ONE, Color(1, 1, 1, 1))
 
 
 func _grabber_claw_texture(level_value: int, closed: bool) -> Texture2D:
@@ -683,10 +686,9 @@ func _module_visual_bottom(module: GameShipModule) -> float:
 
 func _draw_module(module: GameShipModule) -> void:
 	var layers := HangarAssets.module_layers(module.source)
-	# Quand une ressource est tractée, la pince quitte le module : les
-	# couches statiques du grappin sont remplacées par le câble et la pince
-	# dessinés dans `_draw_grabbers`.
-	var grabber_target := _grabber_target(module) if module.type_id == 25 else null
+	# Quand une pince est sortie, sa couche statique est remplacée par le fil
+	# et la pince dessinés dans `_draw_grabbers`.
+	var grabber_index := 0
 	var screen := module.position - controller.camera
 	var tint := Color(1, 1, 1, 1)
 	if module.damage_flash > 0.0:
@@ -701,8 +703,11 @@ func _draw_module(module: GameShipModule) -> void:
 		var offset := layer.get("offset", Vector2.ZERO) as Vector2
 		var rotation := float(layer.get("rotation", 0.0))
 		var scale_value := layer.get("scale", Vector2.ONE) as Vector2
-		if grabber_target != null and bool(layer.get("grabber", false)):
-			continue
+		if bool(layer.get("grabber", false)):
+			var is_out := controller.environment.taker_out(module, grabber_index)
+			grabber_index += 1
+			if is_out:
+				continue
 		# La dernière couche ajoutée par HangarAssets est la barre de PV ;
 		# on la remplace par une barre dynamique.
 		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):

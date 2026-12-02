@@ -651,6 +651,40 @@ func _test_assets() -> void:
 	_check("base dessinée à l'échelle du module",
 		(base_size * HangarAssets.base_draw_scale()).is_equal_approx(Vector2(52, 50)),
 		"%s × %s" % [base_size, HangarAssets.base_draw_scale()])
+	# Réservoir/bouclier de haut niveau : leur art généré grossit avec le
+	# niveau, mais aplyColorsToTexture le découpe à la texture module 52 x 50.
+	# Il reste donc cadré sur la base, sans décalage.
+	for type_id in [5, 20, 40]:
+		var high_module := catalog.make_module(type_id, 10)
+		var high_layers := HangarAssets.module_layers(high_module)
+		var content: Texture2D = null
+		var content_offset := Vector2.ZERO
+		if high_layers.size() > 1:
+			var content_layer := high_layers[1] as Dictionary
+			content = content_layer.get("texture", null)
+			content_offset = content_layer.get("offset", Vector2.ZERO)
+		_check("module %d niveau 10 cadré dans la base" % type_id,
+			content != null and content.get_size().is_equal_approx(Vector2(52, 50))
+			and content_offset == Vector2.ZERO,
+			"%s @ %s" % [content.get_size() if content != null else "aucune",
+				content_offset])
+	# `cockpit.png` remplace la cabine 182 : PNG droit (la rotation du sprite
+	# APK est compensée), réduit à la zone utile 54 x 53 du sprite.
+	var cabin_texture := HangarAssets.texture(182)
+	var cabin_size := cabin_texture.get_size() if cabin_texture != null else Vector2.ZERO
+	var original_cabin := Image.load_from_file(App.absolute_path(
+		"res://assets/sprites/decompiled/DefineSprite_1090_Ship_cab1/1.png"))
+	_check("cabine personnalisée", cabin_texture != null
+		and cabin_size.x > 63.0 and cabin_size.y > 61.0 and original_cabin != null)
+	_check("cabine dessinée à l'échelle du sprite",
+		(cabin_size * HangarAssets.cabin_draw_scale()).is_equal_approx(Vector2(54, 53)),
+		"%s × %s" % [cabin_size, HangarAssets.cabin_draw_scale()])
+	var cabin_layers := HangarAssets.module_layers(catalog.make_module(0, 1))
+	var cabin_layer: Dictionary = cabin_layers[0] as Dictionary if not cabin_layers.is_empty() else {}
+	_check("cabine droite dans le hangar", not cabin_layer.is_empty()
+		and cabin_layer.get("texture", null) == cabin_texture
+		and is_zero_approx(HangarAssets.MODULE_ART_ROTATION
+			+ float(cabin_layer.get("rotation", 0.0))))
 	# `dead.png` remplace de la même façon le sprite du module détruit ; il est
 	# appliqué à toutes les images de la séquence Module_dead.
 	var dead_texture := HangarAssets.texture(81)

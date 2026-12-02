@@ -143,6 +143,15 @@ func _draw_cells() -> void:
 					Color(0.75, 0.83, 0.78, 0.28), 1.0)
 	if point_in_grid(mouse_position):
 		var hover := cell_at(mouse_position)
+		# L'art d'un module déborde de sa case : quand la souris est sur ce
+		# débordement, cell_at() renvoie la case voisine et le carré de survol
+		# se décalait du cadre vert. On suit la case du module survolé.
+		if drag_id.is_empty():
+			var hover_id := _module_at(mouse_position)
+			var hover_module: ShipModule = state.get_module(hover_id) \
+				if not hover_id.is_empty() else null
+			if hover_module != null:
+				hover = hover_module.cell
 		if state.cell_is_unlocked(hover):
 			draw_rect(Rect2(cell_center(hover) - Vector2(24, 24), Vector2(48, 48)),
 				Color(0.34, 0.9, 0.65, 0.45), false, 1.0)

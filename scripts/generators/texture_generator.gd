@@ -58,18 +58,31 @@ static func generate_gun(base_image: int, seed: int, level: int) -> Dictionary:
 
 
 static func generate_module(base_image: int, seed: int, level: int) -> Dictionary:
+	## getModuleFrame : animation 51 complète, cadre `_module_base2` compris.
+	return _generate_module(base_image, seed, level, true)
+
+
+static func generate_module_content(base_image: int, seed: int, level: int) -> Dictionary:
+	## Contenu seul, découpé à la texture module 52 x 50 comme
+	## `aplyColorsToTexture` : le port dessine par-dessus la base du dépôt
+	## (`base.png`) à la place du cadre d'origine.
+	return _generate_module(base_image, seed, level, false)
+
+
+static func _generate_module(base_image: int, seed: int, level: int,
+		with_frame: bool) -> Dictionary:
 	if not GUN_SPECS.has(base_image):
 		return {}
 	var spec := _dict(GUN_SPECS[base_image])
 	if not bool(spec.get("module", false)):
 		return {}
-	# getModuleFrame : Random.seed(param2 + param3), generateGun(..., 0.05/0.07,
-	# mirror, ...), puis moduleBaseClip + hpBarBG.
-	return _generate_turret(base_image, seed, level, spec, true)
+	# Random.seed(param2 + param3), generateGun(..., 0.05/0.07, mirror, ...),
+	# puis moduleBaseClip + hpBarBG.
+	return _generate_turret(base_image, seed, level, spec, true, with_frame)
 
 
 static func _generate_turret(base_image: int, seed: int, level: int, spec: Dictionary,
-		module_mode: bool) -> Dictionary:
+		module_mode: bool, with_frame := true) -> Dictionary:
 	var base_meta := GeneratorAssets.base_meta(base_image)
 	if base_meta.is_empty():
 		return {}
@@ -103,8 +116,9 @@ static func _generate_turret(base_image: int, seed: int, level: int, spec: Dicti
 	var detail_count := _draw_gun_details(base_layer, base_image_data, base_meta, spec, rng,
 		level, width, height, left, right, mirror)
 
-	# getModuleFrame ajoute hpBarBG à la texture générée, avant le filtre.
-	if module_mode:
+	# getModuleFrame ajoute hpBarBG à la texture générée, avant le filtre ; le
+	# contenu seul s'en passe, `module_layers` ajoutant déjà la barre de PV.
+	if module_mode and with_frame:
 		_add_part(base_layer, "_hp_back_bg", 1)
 
 	var palette := PALETTES.for_module(str(spec.get("color", ""))) if module_mode \
@@ -113,14 +127,24 @@ static func _generate_turret(base_image: int, seed: int, level: int, spec: Dicti
 
 	var output := generated
 	if module_mode:
-		output = OPS.canvas(width, height)
 		var module_base := GeneratorAssets.part_meta("_module_base2")
 		var module_base_image := GeneratorAssets.part_frame("_module_base2", 1)
-		if module_base_image != null:
-			OPS.blit(output, module_base_image, Vector2.ZERO,
-				GeneratorAssets.frame_origin(module_base, 1), Vector2.ONE, 0.0, 1.0)
-		OPS.blit(output, generated, Vector2.ZERO, Vector2.ZERO,
-			Vector2.ONE, 0.0, 1.0)
+		if module_base_image == null:
+			return {}
+		var frame_anchor := GeneratorAssets.frame_origin(module_base, 1)
+		if with_frame:
+			output = OPS.canvas(width, height)
+			OPS.blit(output, module_base_image, Vector2.ZERO, frame_anchor,
+				Vector2.ONE, 0.0, 1.0)
+			OPS.blit(output, generated, Vector2.ZERO, Vector2.ZERO,
+				Vector2.ONE, 0.0, 1.0)
+		else:
+			# aplyColorsToTexture dessine cadre et art dans la texture module 51
+			# (52 x 50) : l'art, qui déborde du canevas 64 x 64 aux niveaux
+			# élevés, y est découpé sur la zone exacte de la base.
+			output = generated.get_region(Rect2i(int(-frame_anchor.x),
+				int(-frame_anchor.y), module_base_image.get_width(),
+				module_base_image.get_height()))
 
 	var mid_data := _dict(base_meta.get("mid", {}))
 	var mid_x := float(mid_data.get("x", 0.0))
