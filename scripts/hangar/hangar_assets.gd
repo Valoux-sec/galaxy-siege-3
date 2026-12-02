@@ -45,11 +45,13 @@ static func font() -> Font:
 	return ThemeDB.fallback_font
 
 
-static func module_layers(module: ShipModule) -> Array:
+static func module_layers(module: ShipModule, time: float = 0.0) -> Array:
 	if module == null:
 		return []
 	var generated_key := _generated_key(module)
-	if _generated.has(generated_key):
+	# Les grappins ont une animation (pinces ouvertes/fermées, drones) : leur
+	# composition dépend de l'instant et ne peut pas être mise en cache.
+	if module.type_id != 25 and _generated.has(generated_key):
 		return (_generated[generated_key] as Array).duplicate()
 	var layers: Array = []
 	match module.type_id:
@@ -76,7 +78,7 @@ static func module_layers(module: ShipModule) -> Array:
 				_add(layers, _image_texture("%s:%d" % [generated_key, base_id], image))
 		25:
 			_add(layers, texture(44, 0))
-			_add_grabber(layers, module)
+			_add_grabber(layers, module, time)
 		10, 15, 30, 35, 36, 50:
 			_add(layers, texture(44, 0))
 			_add_gun(layers, module, generated_key)
@@ -92,7 +94,8 @@ static func module_layers(module: ShipModule) -> Array:
 			_add(layers, texture(44, 0))
 	# Module.updateView ajoute toujours la barre de PV, pleine dans le hangar.
 	_add(layers, texture(84, 4), Vector2(-18, 0), 0.0, Vector2(1, 1.5))
-	_generated[generated_key] = layers.duplicate()
+	if module.type_id != 25:
+		_generated[generated_key] = layers.duplicate()
 	return layers
 
 
@@ -123,8 +126,10 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 	var image: Image = result.get("image", null)
 	if image == null:
 		return
+	# Le canon est dessiné vers la droite, comme le châssis dans le hangar.
+	# En vol, la couche `weapon` suit l'angle de visée, pas cette rotation.
 	_add(layers, _image_texture("%s:gun:%d" % [generated_key, base_id], image),
-		Vector2.ZERO, -PI / 2.0, Vector2.ONE, true)
+		Vector2.ZERO, 0.0, Vector2.ONE, true)
 	if module.type_id == 30:
 		var rocket_frame := (module.level - 1) * 2
 		var rocket := texture(50, rocket_frame)
@@ -133,15 +138,17 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 			_add(layers, rocket, Vector2.ZERO, 0.0, Vector2.ONE, true)
 
 
-static func _add_grabber(layers: Array, module: ShipModule) -> void:
+static func _add_grabber(layers: Array, module: ShipModule, time: float) -> void:
+	# 6 images par seconde : assez pour voir les pinces s'ouvrir et se refermer.
+	var frame := int(floor(time * 6.0))
 	match module.level:
 		1:
-			_add(layers, texture(108, 0))
+			_add(layers, texture(108, posmod(frame, 2)))
 		2:
-			_add(layers, texture(107, 0))
+			_add(layers, texture(107, posmod(frame, 3)))
 		3:
-			_add(layers, texture(107, 0), Vector2(-6, 9))
-			_add(layers, texture(107, 0), Vector2(6, -9))
+			_add(layers, texture(107, posmod(frame, 3)), Vector2(-6, 9))
+			_add(layers, texture(107, posmod(frame, 3)), Vector2(6, -9))
 		_:
 			_add(layers, texture(132, 0))
 

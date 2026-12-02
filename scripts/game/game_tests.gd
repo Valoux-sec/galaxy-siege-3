@@ -467,6 +467,12 @@ func _test_shields() -> void:
 	_check("module bouclier présent", shield_module != null)
 	if shield_module != null:
 		_check("PV bouclier initiaux", shield_module.hp == 25, str(shield_module.hp))
+		var shield_target := controller.enemies.module_targets_by_id.get(
+			shield_module.id) as ShipModuleTarget
+		_check("rayon de collision du bouclier", shield_target != null
+			and is_equal_approx(shield_target.bounds, shield_module.weapon_range)
+			and shield_target.bounds > ShipModuleTarget.DEFAULT_BOUNDS,
+			"%s px" % (shield_target.bounds if shield_target != null else -1.0))
 		var result := controller.health.damage_module(
 			controller.ship, shield_module, 4, controller.state)
 		_check("dégâts réduits de 25 %", int(result.get("applied", 0)) == 3,
@@ -625,6 +631,21 @@ func _test_assets() -> void:
 			chassis_layers += 1
 	_check("tourelle séparée du châssis", weapon_layers == 1 and chassis_layers >= 2,
 		"%d arme / %d châssis" % [weapon_layers, chassis_layers])
+	var horizontal_gun := false
+	for value in shooter_layers:
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			horizontal_gun = is_zero_approx(float(layer.get("rotation", 0.0)))
+	_check("canon horizontal dans le hangar", horizontal_gun)
+	# Le grappin utilise deux images de pince ; la composition ne doit plus
+	# être figée par le cache des modules statiques.
+	var grabber := catalog.make_module(25, 1)
+	var grabber_idle := HangarAssets.module_layers(grabber, 0.0)
+	var grabber_moving := HangarAssets.module_layers(grabber, 0.2)
+	var claw_idle: Texture2D = (grabber_idle[1] as Dictionary).get("texture", null)
+	var claw_moving: Texture2D = (grabber_moving[1] as Dictionary).get("texture", null)
+	_check("pinces animées", claw_idle != null and claw_moving != null
+		and claw_idle != claw_moving)
 	_check("police Days", HangarAssets.font() != null)
 	var atlas := HangarAssets.texture(26)
 	if atlas != null:
