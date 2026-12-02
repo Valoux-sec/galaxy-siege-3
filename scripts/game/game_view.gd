@@ -543,8 +543,11 @@ func _ship_center_shift() -> Vector2:
 
 
 func _draw_engines() -> void:
-	if not controller.ship.engine_on:
-		return
+	# Les réacteurs restent visibles à l'arrêt : `engine_on` ne sert qu'à
+	# accentuer la poussée. L'original ne masque que les flammes, et
+	# seulement quand le carburant est épuisé.
+	var thrusting := controller.ship.engine_on
+	var frames := float(controller.state.time_frames)
 	var bottom_modules: Array = []
 	for module in controller.ship.modules:
 		var current := module as GameShipModule
@@ -556,8 +559,14 @@ func _draw_engines() -> void:
 				break
 		if not has_below:
 			bottom_modules.append(current)
-	for value in bottom_modules:
-		var module := value as GameShipModule
+	# L'original ne pose que deux réacteurs, aux extrémités de la rangée
+	# inférieure (ou un seul si le vaisseau n'a qu'un module en bas).
+	bottom_modules.sort_custom(func(a: GameShipModule, b: GameShipModule) -> bool:
+		return a.position.x < b.position.x)
+	if bottom_modules.size() > 2:
+		bottom_modules = [bottom_modules[0], bottom_modules[-1]]
+	for index in range(bottom_modules.size()):
+		var module := bottom_modules[index] as GameShipModule
 		var texture := HangarAssets.texture(79)
 		if texture == null:
 			continue
@@ -566,18 +575,28 @@ func _draw_engines() -> void:
 		# hautes que la base standard) : le réacteur doit rester visible
 		# juste sous le module, avant la flamme.
 		var bottom := _module_visual_bottom(module)
-		var offset := Vector2(0, bottom + 2.0).rotated(ship_rotation)
+		var offset := Vector2(0, bottom + 3.0).rotated(ship_rotation)
 		var screen := module.position + offset - controller.camera
 		# Le réacteur d'origine est une plaque verticale placée derrière le
 		# module ; comme le vaisseau vole vers le haut, elle devient
 		# horizontale et s'intercale entre le module et la flamme.
 		_draw_texture_centered(texture, screen, ship_rotation + MODULE_ART_ROTATION,
-			Vector2(1, 1), Color(1, 1, 1, 0.72))
-		var flame := HangarAssets.texture(119, controller.state.time_frames % 8)
-		if flame != null:
-			# Le sprite d'origine pointe vers la gauche ; le tourner vers l'arrière.
-			_draw_texture_centered(flame, screen + Vector2(0, 16).rotated(ship_rotation),
-				ship_rotation + MODULE_ART_ROTATION, Vector2(0.7, 0.7), Color(1, 1, 1, 0.55))
+			Vector2(1, 1), Color(1, 1, 1, 1))
+		var flame := HangarAssets.texture(119)
+		if flame == null or controller.current_fuel <= 0.0:
+			continue
+		# Tween de l'objet `engine` d'origine : scaleX de la flamme entre
+		# 0,58 et 0,99 en environ une seconde. Un déphasage par module évite
+		# que tous les réacteurs pulsent exactement ensemble.
+		var pulse := 0.78 + 0.20 * sin(frames * 0.11 + float(index) * 1.7)
+		var strength := 1.0 if thrusting else 0.92
+		# Le sprite d'origine pointe vers la gauche ; le tourner vers l'arrière.
+		# L'écart de 16 px entre la plaque et la flamme vient de l'objet
+		# `engine` d'origine (midX -27 pour la plaque, -43 pour la flamme).
+		_draw_texture_centered(flame,
+			screen + Vector2(0, 16.0).rotated(ship_rotation),
+			ship_rotation + MODULE_ART_ROTATION,
+			Vector2(pulse * strength, strength), Color(1, 1, 1, 1))
 
 
 func _module_visual_bottom(module: GameShipModule) -> float:
@@ -592,11 +611,11 @@ func _module_visual_bottom(module: GameShipModule) -> float:
 		# La barre de PV est dessinée séparément et ne fait pas partie du module.
 		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
 			continue
-		var source_rotation := float(layer.get("rotation", 0.0))
-		# Les canons (rotation -90° dans les couches) dépassent du châssis ;
-		# le réacteur se cale sur la coque, pas sur le canon.
-		if is_equal_approx(source_rotation, -PI / 2.0):
+		# Les canons dépassent du châssis ; le réacteur se cale sur la coque,
+		# pas sur la tourelle (la couche porte désormais l'angle de visée).
+		if bool(layer.get("weapon", false)):
 			continue
+		var source_rotation := float(layer.get("rotation", 0.0))
 		var layer_rotation := source_rotation + MODULE_ART_ROTATION
 		var size := texture.get_size()
 		var half_height := (absf(sin(layer_rotation)) * size.x * scale_value.x \
@@ -606,7 +625,9 @@ func _module_visual_bottom(module: GameShipModule) -> float:
 
 
 func _draw_module(module: GameShipModule) -> void:
-	var layers := HangarAssets.module_layers(module.source)
+	# Même horloge que les animations de jeu (60 pas par seconde).
+	var layers := HangarAssets.module_layers(module.source,
+		float(controller.state.time_frames) / 60.0)
 	var screen := module.position - controller.camera
 	var tint := Color(1, 1, 1, 1)
 	if module.damage_flash > 0.0:

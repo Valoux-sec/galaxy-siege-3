@@ -7,6 +7,8 @@ extends CombatTarget
 ## GameShipModule ni HealthSystem. Le callback applique les dégâts réels et
 ## renvoie le résultat de `HealthSystem.damage_module`.
 
+const DEFAULT_BOUNDS := 22.0
+
 var module: GameShipModule = null
 var module_id := ""
 var hurt_callback: Callable
@@ -17,7 +19,7 @@ func setup(value: GameShipModule, callback: Callable) -> void:
 	module_id = value.id if value != null else ""
 	hurt_callback = callback
 	configure(module_id, value.position if value != null else Vector2.ZERO,
-		22.0, value.hp if value != null else 1, false, false, "ship_module")
+		_target_bounds(), value.hp if value != null else 1, false, false, "ship_module")
 	active = module != null and module.alive
 
 
@@ -26,10 +28,19 @@ func sync() -> void:
 		active = false
 		return
 	position = module.position
-	bounds = 22.0
+	bounds = _target_bounds()
 	max_hp = maxi(1, module.max_hp)
 	hp = module.hp
 	active = module.alive and hp > 0
+
+
+func _target_bounds() -> float:
+	# Module.as : `bounds = range` pour SHIELD (20) et SHIELD2 (40). Le
+	# bouclier est donc une cible ronde de 40 à 140 px de rayon selon le
+	# niveau, et les ennemis le visent avant les modules plus petits.
+	if module != null and module.is_shield:
+		return maxf(DEFAULT_BOUNDS, module.weapon_range)
+	return DEFAULT_BOUNDS
 
 
 func is_targetable() -> bool:
