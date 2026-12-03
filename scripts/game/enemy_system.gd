@@ -296,12 +296,18 @@ func _spawn_level_spies() -> void:
 
 
 func _damage_module_target(target: ShipModuleTarget, amount: int,
-		_impulse: Vector2) -> Dictionary:
+		impulse: Vector2) -> Dictionary:
 	if target == null or target.module == null or not target.is_targetable():
 		return {"applied": 0, "destroyed": false, "gameOver": false, "drops": []}
+	var hit_direction := Vector2.UP
+	if impulse.length_squared() > 0.0001:
+		# `impulse` suit le déplacement de l'attaquant vers le module : la
+		# direction module -> attaquant est son opposé.
+		hit_direction = -impulse.normalized()
+		target.set_hit_direction(impulse)
 	var callback: Callable = target.hurt_callback
 	if callback.is_valid():
-		var result: Variant = callback.call(target.module_id, amount)
+		var result: Variant = callback.call(target.module_id, amount, hit_direction)
 		if typeof(result) == TYPE_DICTIONARY:
 			var data := result as Dictionary
 			hit_events.append({

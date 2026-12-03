@@ -390,7 +390,7 @@ func _draw_description() -> void:
 	var font_asset := HangarAssets.font()
 	# DescriptionFrame est placé à (179, 433) dans la scène d'origine ; seuls
 	# ses textes sont ancrés dans le panneau visible (x 190..450, y 400..480).
-	var panel_x := 188.0
+	var panel_x := 203.0
 	var panel_y := 404.0
 	var module := selected_module()
 	var values_rows := 0

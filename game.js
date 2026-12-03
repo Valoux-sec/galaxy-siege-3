@@ -579,25 +579,54 @@ function drawShip(g, mods, x, y, rot, s, t, stats, showFlames) {
     drawModuleShape(g, m, mx, my, s, (m.aim || 0) - rot, 1);
   }
 
-  // bouclier
+  // bouclier : champ de force animé autour du vaisseau
   if (stats && stats.shieldHp > 0 && game.shieldHp > 0) {
     const ratio = clamp(game.shieldHp / stats.shieldHp, 0, 1);
     let rad = 40;
     for (const m of mods) {
       rad = Math.max(rad, Math.hypot((m.cx - OCX) * CELL, (m.cy - OCY) * CELL));
     }
-    rad = (rad + 34) * s;
-    g.globalAlpha = 0.10 + 0.18 * ratio;
+    // Pulsation lente ; un bouclier abîmé respire plus fort.
+    const breathe = 1 + (0.02 + 0.03 * (1 - ratio)) * Math.sin(t * 0.07);
+    rad = (rad + 34) * s * breathe;
+    g.globalAlpha = 0.08 + 0.16 * ratio;
     g.fillStyle = '#6fd0ff';
     g.beginPath();
     g.arc(0, 0, rad, 0, Math.PI * 2);
     g.fill();
-    g.globalAlpha = 0.5 + 0.3 * ratio;
+    g.globalAlpha = 0.42 + 0.32 * ratio;
     g.strokeStyle = '#9beeff';
     g.lineWidth = 2 * s;
     g.beginPath();
     g.arc(0, 0, rad, 0, Math.PI * 2);
     g.stroke();
+
+    // Segments Module_shield_f (arc tourné vers +x) répartis sur l'anneau.
+    const arcImg = IMG['shield_front'];
+    if (arcImg) {
+      const segs = rad > 70 ? 18 : 14;
+      const tangent = (Math.PI * 2 * rad) / segs;
+      const segH = Math.max(7, tangent * 1.35);
+      const segW = segH * 0.25;
+      const spin = t * 0.012;
+      for (let i = 0; i < segs; i++) {
+        const ang = (i / segs) * Math.PI * 2 + spin;
+        const shimmer = 0.65 + 0.35 * Math.sin(t * 0.11 + i * 2.1);
+        g.save();
+        g.translate(Math.cos(ang) * rad, Math.sin(ang) * rad);
+        g.rotate(ang);
+        g.globalAlpha = (0.18 + 0.4 * ratio) * shimmer;
+        g.drawImage(arcImg, -segW / 2, -segH / 2, segW, segH);
+        g.restore();
+      }
+      // Balayage brillant qui parcourt le champ.
+      g.globalAlpha = 0.18 + 0.3 * ratio;
+      g.strokeStyle = '#dff8ff';
+      g.lineWidth = 2.5 * s;
+      g.beginPath();
+      g.arc(0, 0, rad * 0.985, spin * 1.8, spin * 1.8 + Math.PI * 0.55);
+      g.stroke();
+    }
     g.globalAlpha = 1;
   }
 

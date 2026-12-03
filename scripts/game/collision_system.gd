@@ -40,6 +40,8 @@ static func apply_projectile_damage(projectile, target: CombatTarget, effects: A
 		return false
 	if not target.is_targetable():
 		return false
+	if target.has_method("set_hit_direction"):
+		target.set_hit_direction(projectile.velocity)
 	var applied := target.take_damage(int(projectile.damage))
 	if applied <= 0:
 		return false

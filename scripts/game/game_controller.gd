@@ -234,7 +234,8 @@ func _clamp_camera() -> void:
 		camera_speed.x = 0.0
 
 
-func damage_ship_module(module_id: String, amount: int) -> Dictionary:
+func damage_ship_module(module_id: String, amount: int,
+		direction: Vector2 = Vector2.UP) -> Dictionary:
 	var module := ship.module_by_id(module_id)
 	var result := health.damage_module(ship, module, amount, state)
 	if module == null:
@@ -260,7 +261,7 @@ func damage_ship_module(module_id: String, amount: int) -> Dictionary:
 		if module.type_id in [20, 40]:
 			audio_events.append({"id": 33 + randi() % 2, "volume": 1.0})
 			projectiles.effects.append(GameEffect.create_shield_hit(
-				module.position, float(module.weapon_range)))
+				module.position, float(module.weapon_range), direction))
 		else:
 			audio_events.append({"id": 35 + randi() % 2, "volume": 1.0})
 	if bool(result.get("gameOver", false)):

@@ -63,6 +63,9 @@ func _draw() -> void:
 	_draw_enemies()
 	_draw_boss_health()
 	_draw_ship_body()
+	# Le champ de force reste au-dessus de la coque, mais assez transparent
+	# pour laisser lire les modules.
+	_draw_shield_fields()
 	# GameplayScene.spawnResource ajoute chaque ressource à `mainLayer` après
 	# le vaisseau : elles doivent donc passer au-dessus de la coque et des
 	# modules, notamment pendant le tractage.
@@ -505,6 +508,59 @@ func _draw_ship_body() -> void:
 		_draw_module(module)
 
 
+func _draw_shield_fields() -> void:
+	## Champ de force permanent des modules 20/40. Il réutilise l'arc
+	## `Module_shield_f` (111) de l'APK, répété autour du rayon de protection :
+	## la texture regarde vers +x, chaque segment est donc tourné vers
+	## l'extérieur. La pulsation et le scintillement suivent les frames de
+	## simulation, ce qui rend l'animation reproductible dans les rendus.
+	if controller == null or controller.ship == null:
+		return
+	var frames := float(controller.state.time_frames)
+	var texture := HangarAssets.texture(111)
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module == null or not module.alive or not module.is_shield:
+			continue
+		var ratio := clampf(float(module.hp) / float(maxi(1, module.max_hp)), 0.0, 1.0)
+		if ratio <= 0.001:
+			continue
+		var center := module.position - controller.camera
+		var radius := maxf(module.weapon_range, 24.0)
+		if center.x < -radius - 40.0 or center.y < -radius - 40.0 \
+				or center.x > 860.0 + radius or center.y > 520.0 + radius:
+			continue
+		var phase := float(module.cell.x) * 0.9 + float(module.cell.y) * 1.7
+		# Un bouclier abîmé respire plus vite et plus fort.
+		var breathe := 1.0 + (0.022 + 0.025 * (1.0 - ratio)) \
+			* sin(frames * 0.075 + phase)
+		var field_radius := radius * breathe
+		# Voile intérieur : deux disques légers donnent l'épaisseur du champ
+		# sans masquer les modules.
+		draw_circle(center, field_radius,
+			Color(0.32, 0.66, 1.0, 0.028 + 0.045 * ratio), true, -1.0, true)
+		draw_circle(center, field_radius * 0.78,
+			Color(0.22, 0.5, 0.95, 0.02 + 0.03 * ratio), true, -1.0, true)
+		if texture != null:
+			var segments := 12 if radius < 60.0 else 16
+			var tangent := TAU * field_radius / float(segments)
+			var segment_scale := clampf(tangent / 64.0 * 1.25, 0.18, 0.9)
+			var spin := frames * 0.009
+			var base_alpha := 0.18 + 0.42 * ratio
+			for index in range(segments):
+				var angle := TAU * float(index) / float(segments) + spin
+				var at := center + Vector2.RIGHT.rotated(angle) * field_radius
+				var shimmer := 0.7 + 0.3 * sin(frames * 0.11 \
+					+ float(index) * 2.1 + phase)
+				_draw_texture_centered(texture, at, angle,
+					Vector2(segment_scale, segment_scale),
+					Color(0.62, 0.88, 1.0, base_alpha * shimmer))
+		# Balayage brillant : un arc partiel tourne lentement autour du champ.
+		var sweep := fposmod(frames * 0.02 + phase, TAU)
+		draw_arc(center, field_radius * 0.985, sweep, sweep + PI * 0.7, 24,
+			Color(0.78, 0.95, 1.0, 0.10 + 0.22 * ratio), 1.5, true)
+
+
 func _draw_grabbers() -> void:
 	if controller.ship == null:
 		return
@@ -804,7 +860,9 @@ func _draw_effects() -> void:
 		if texture == null:
 			continue
 		_draw_texture_centered(texture, screen, effect.rotation,
-			Vector2(effect.scale, effect.scale), Color(1, 1, 1, effect.alpha))
+			Vector2(effect.scale * effect.scale_x, effect.scale * effect.scale_y),
+			Color(effect.tint.r, effect.tint.g, effect.tint.b,
+				effect.alpha * effect.tint.a))
 
 
 func _draw_debug_grid() -> void:

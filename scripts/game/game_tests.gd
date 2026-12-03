@@ -484,6 +484,29 @@ func _test_shields() -> void:
 			int(via_controller.get("applied", 0)) == 3, str(via_controller))
 		_check("effet de bouclier créé",
 			controller.projectiles.effects.size() > effects_before)
+		var shield_arc := GameEffect.create_shield_hit(Vector2(100, 200), 40.0)
+		_check("arc de bouclier tourné vers la gauche de 90°",
+			is_equal_approx(shield_arc.rotation, GameEffect.SHIELD_ARC_ROTATION)
+			and is_equal_approx(shield_arc.rotation, -PI / 2.0))
+		_check("arc de bouclier placé sur le rayon",
+			shield_arc.position.is_equal_approx(Vector2(100, 160)),
+			str(shield_arc.position))
+		var aimed_arc := GameEffect.create_shield_hit(
+			Vector2(100, 200), 40.0, Vector2.RIGHT)
+		_check("arc de bouclier orienté vers l'attaquant",
+			is_equal_approx(aimed_arc.rotation, 0.0)
+			and aimed_arc.position.is_equal_approx(Vector2(140, 200)),
+			"rotation %.2f, %s" % [aimed_arc.rotation, aimed_arc.position])
+		var arc_position := shield_arc.position
+		shield_arc.update()
+		_check("arc de bouclier animé (midX et contraction)",
+			not shield_arc.position.is_equal_approx(arc_position)
+			and shield_arc.scale_x < 1.0 and shield_arc.scale_y < 1.0,
+			"%s -> %s, %.3f x %.3f" % [arc_position, shield_arc.position,
+				shield_arc.scale_x, shield_arc.scale_y])
+		for _step in range(21):
+			shield_arc.update()
+		_check("arc de bouclier retiré après 21 frames", shield_arc.finished)
 		shield_module.hp = 10
 		var heat := controller.health.regen_shields(controller.ship, 30)
 		_check("régénération à la frame 30", heat > 0 and shield_module.hp > 10,
@@ -688,15 +711,25 @@ func _test_assets() -> void:
 	# `dead.png` remplace de la même façon le sprite du module détruit ; il est
 	# appliqué à toutes les images de la séquence Module_dead.
 	var dead_texture := HangarAssets.texture(81)
+	var dead_source := Image.load_from_file(App.absolute_path(
+		HangarAssets.DEAD_OVERRIDE_PATH))
 	var dead_size := dead_texture.get_size() if dead_texture != null else Vector2.ZERO
 	var original_dead := Image.load_from_file(App.absolute_path(
 		"res://assets/sprites/decompiled/DefineSprite_486_Module_dead/1.png"))
+	_check("module détruit chargé depuis dead.png", dead_texture != null
+		and dead_source != null
+		and dead_size == Vector2(dead_source.get_size()))
 	_check("module détruit personnalisé", dead_texture != null
 		and dead_size.x > 53.0 and dead_size.y > 50.0 and original_dead != null
 		and dead_texture.get_image().get_data() != original_dead.get_data())
 	_check("module détruit dessiné à l'échelle du sprite",
 		(dead_size * HangarAssets.dead_draw_scale()).is_equal_approx(Vector2(53, 50)),
 		"%s × %s" % [dead_size, HangarAssets.dead_draw_scale()])
+	var dead_frames_ok := true
+	for frame in range(4):
+		if HangarAssets.texture(81, frame) != dead_texture:
+			dead_frames_ok = false
+	_check("module détruit sur les quatre frames", dead_frames_ok)
 	# La tourelle est une couche distincte : le châssis ne vise pas avec elle.
 	var shooter_layers := HangarAssets.module_layers(catalog.make_module(10, 1))
 	var base_layer_scale: Vector2 = (shooter_layers[0] as Dictionary).get("scale", Vector2.ONE)
