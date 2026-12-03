@@ -280,8 +280,9 @@ Table calculée (niveaux 1-10) : `docs/MODULE-TABLE.md` — à valider contre l'
   la plus proche) ; 10 frames entre deux balles, puis `delay`.
 - Projectiles : vitesse 5 (laser ×2, décalé de 3 pas, `scaleX ×4`), échelle `0,2 + √dégâts×0,4` ;
   la balle **poursuit** sa cible (réorientation à chaque frame) et explose sur `bounds²`.
-- Bouclier : régénération `min(5, HP/20)` toutes les 60 frames quand `time % 60 == 30`. Aucune absorption
-  globale trouvée dans le code : l'arc `shield_f` est visuel (§8.3).
+- Bouclier : régénération `min(5, HP/20)` toutes les 60 frames quand `time % 60 == 30`. L'APK ne montre
+  aucune absorption globale dans le code ; le joueur a confirmé en jeu que **tout le rond** du champ bloque
+  et renvoie les tirs (§8.3), et cette règle est implémentée dans le port.
 - Boss : `heart` PV = `25 + 25 × niveau`, bounds 17 ; parties `lair_e/s` 13 PV + niveau×13 ;
   dégâts des parties = `1 + niveau/10` ; verrouillage caméra dès 500×300 px ; musique boss
   (intro 7/55/57, boucle 6) ; à la mort : ~11 explosions, panneau de victoire, récompense.
@@ -634,8 +635,10 @@ Ordre imposé : 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. Les étapes 5
 2. **Statistiques exactes par niveau** : découlent de (1) ; la table `docs/MODULE-TABLE.md` est marquée
    « calculée, à vérifier ». Les PV/prix de niveau 1 sont certains.
 3. **Rôle réel du module bouclier (type 20/40).** Le code ne montre qu'une régénération de ses propres PV
-   et l'affichage d'un arc ; aucune absorption globale. À confirmer en jeu (le comportement perçu par le
-   joueur est la référence, pas ma lecture).
+   et l'affichage d'un arc ; aucune absorption globale. **Confirmé par le joueur le 3 décembre 2026** : le
+   comportement perçu est que le rond entier bloque les lasers et les renvoie, pas seulement quand un tir
+   vise le bouclier. Le port applique donc cette règle (blocage sur le cercle, renvoi vers l'extérieur,
+   dégâts encaissés par le bouclier) et non la lecture littérale de l'APK.
 4. **Sort des modules détruits en cas de défaite** (perte définitive ? réparation gratuite ?) : dépend de
    l'état de `playerStore` sauvegardé ; à vérifier sur appareil avant de figer.
 5. **Valeurs de `premPrices` vs prix réels du store** : les libellés IAP (0,99-3,99 $) sont dans le code,

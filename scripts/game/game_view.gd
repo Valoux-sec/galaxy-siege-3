@@ -526,7 +526,7 @@ func _draw_shield_fields() -> void:
 		if ratio <= 0.001:
 			continue
 		var center := module.position - controller.camera
-		var radius := maxf(module.weapon_range, 24.0)
+		var radius := module.shield_field_radius()
 		if center.x < -radius - 40.0 or center.y < -radius - 40.0 \
 				or center.x > 860.0 + radius or center.y > 520.0 + radius:
 			continue

@@ -512,24 +512,119 @@ func _test_shields() -> void:
 		_check("régénération à la frame 30", heat > 0 and shield_module.hp > 10,
 			"%d PV" % shield_module.hp)
 		var cabin := controller.ship.first_cabin()
-		var shield_hp_before := shield_module.hp
 		var cabin_hp_before := cabin.hp
-		# Une balle ennemie tire sur le bouclier : elle doit s'arrêter sur son
-		# rayon de collision et consommer ses PV, pas ceux de la cabine.
+		# Le champ de force couvre tout le disque : un tir ennemi qui entre
+		# dans le rond est arrêté sur le cercle puis renvoyé vers l'extérieur,
+		# et c'est le bouclier qui encaisse, pas le module visé.
 		controller.projectiles.clear()
 		var enemy_bullet := controller.projectiles.spawn_enemy_projectile(
-			shield_module.position + Vector2(0, -120), PI / 2.0, 3, 0, shield_target)
+			shield_module.position + Vector2(0, -120), PI / 2.0, 4, 0, shield_target)
 		_check("balle ennemie sur le bouclier créée", enemy_bullet != null)
-		for _step in range(30):
-			controller.projectiles.update([shield_target])
-			if controller.projectiles.projectiles.is_empty():
-				break
-		_check("balle ennemie absorbée par le bouclier",
-			shield_module.hp < shield_hp_before and cabin.hp == cabin_hp_before,
-			"bouclier %d/%d, cabine %d/%d" % [shield_module.hp,
-				shield_hp_before, cabin.hp, cabin_hp_before])
-		_check("balle ennemie retirée après impact",
-			controller.projectiles.projectiles.is_empty())
+		if enemy_bullet != null:
+			var shield_hp_before := shield_module.hp
+			for _step in range(40):
+				controller.projectiles.update([shield_target], [shield_target])
+				if enemy_bullet.reflected:
+					break
+			_check("balle ennemie bloquée par le champ", enemy_bullet.reflected)
+			_check("blocage attribué au bon bouclier",
+				enemy_bullet.deflected_by == shield_module.id,
+				enemy_bullet.deflected_by)
+			_check("balle renvoyée hors du rond",
+				enemy_bullet.velocity.y < 0.0
+				and is_equal_approx(enemy_bullet.position.distance_to(
+					shield_module.position), shield_target.bounds + 0.5),
+				"%s / %s" % [enemy_bullet.position, enemy_bullet.velocity])
+			_check("PV du bouclier consommés par le blocage",
+				shield_module.hp < shield_hp_before, str(shield_module.hp))
+			_check("cabine intacte derrière le champ",
+				cabin.hp == cabin_hp_before,
+				"%d/%d" % [cabin.hp, cabin_hp_before])
+			_check("balle conservée après le blocage",
+				not controller.projectiles.projectiles.is_empty())
+			var shield_hp_after_block := shield_module.hp
+			for _step in range(20):
+				controller.projectiles.update([shield_target], [shield_target])
+			_check("même tir non bloqué deux fois",
+				shield_module.hp == shield_hp_after_block,
+				str(shield_module.hp))
+		# Un tir qui vise un autre module mais traverse le rond est
+		# intercepté : le grappin voisin reste intact.
+		var grabbers := controller.ship.grabbers()
+		var grabber: GameShipModule = null
+		if not grabbers.is_empty():
+			grabber = grabbers[0] as GameShipModule
+		var grabber_target: ShipModuleTarget = null
+		if grabber != null:
+			grabber_target = controller.enemies.module_targets_by_id.get(
+				grabber.id) as ShipModuleTarget
+		_check("cible grappin disponible", grabber_target != null)
+		if grabber != null and grabber_target != null:
+			controller.projectiles.clear()
+			var origin := shield_module.position + Vector2(0, -150)
+			var crossing := controller.projectiles.spawn_enemy_projectile(
+				origin, (grabber.position - origin).angle(), 4, 0, grabber_target)
+			_check("tir vers un autre module créé", crossing != null)
+			if crossing != null:
+				var grabber_hp := grabber.hp
+				var field_hp := shield_module.hp
+				for _step in range(60):
+					controller.projectiles.update([grabber_target], [shield_target])
+					if crossing.reflected:
+						break
+				_check("tir vers un autre module intercepté", crossing.reflected)
+				_check("grappin protégé par le rond", grabber.hp == grabber_hp,
+					"%d -> %d" % [grabber_hp, grabber.hp])
+				_check("bouclier blessé à la place du grappin",
+					shield_module.hp < field_hp, str(shield_module.hp))
+			# Contrôle : un tir qui passe à côté du rond touche le module.
+			controller.projectiles.clear()
+			var side := controller.projectiles.spawn_enemy_projectile(
+				grabber.position + Vector2(-200, 0), 0.0, 2, 0, grabber_target)
+			_check("tir hors du rond créé", side != null)
+			if side != null:
+				var grabber_hp_before := grabber.hp
+				for _step in range(60):
+					controller.projectiles.update([grabber_target], [shield_target])
+					if controller.projectiles.projectiles.is_empty():
+						break
+				_check("tir hors du rond touche le grappin",
+					grabber.hp < grabber_hp_before,
+					"%d -> %d" % [grabber_hp_before, grabber.hp])
+		# Un tir du joueur n'est pas intercepté par son propre champ.
+		controller.projectiles.clear()
+		var friendly := controller.projectiles.spawn_test_bullet(
+			shield_module.position + Vector2(0, -120), PI / 2.0, 4, 0, shield_target)
+		_check("tir joueur vers le bouclier créé", friendly != null)
+		if friendly != null:
+			var shield_hp := shield_module.hp
+			for _step in range(40):
+				controller.projectiles.update([shield_target], [shield_target])
+				if controller.projectiles.projectiles.is_empty():
+					break
+			_check("tir joueur non bloqué par le champ", not friendly.reflected)
+			_check("tir joueur touche le bouclier",
+				shield_module.hp < shield_hp, str(shield_module.hp))
+		# Un bouclier détruit ne bloque plus : le champ disparaît avec lui.
+		controller.projectiles.clear()
+		controller.damage_ship_module(shield_module.id, 100)
+		shield_target.sync()
+		_check("bouclier détruit", not shield_target.is_targetable())
+		if grabber != null and grabber_target != null:
+			var broken_origin := shield_module.position + Vector2(0, -150)
+			var through := controller.projectiles.spawn_enemy_projectile(
+				broken_origin, (grabber.position - broken_origin).angle(), 2, 0,
+				grabber_target)
+			_check("tir après destruction créé", through != null)
+			if through != null:
+				var grabber_hp := grabber.hp
+				for _step in range(60):
+					controller.projectiles.update([grabber_target], [shield_target])
+					if controller.projectiles.projectiles.is_empty():
+						break
+				_check("champ mort ne bloque plus", not through.reflected)
+				_check("grappin touché sans champ", grabber.hp < grabber_hp,
+					"%d -> %d" % [grabber_hp, grabber.hp])
 		var hp_before := cabin.hp
 		controller.damage_ship(4)
 		_check("cabine blessée", cabin.hp < hp_before, str(cabin.hp))

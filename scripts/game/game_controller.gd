@@ -151,7 +151,10 @@ func step() -> void:
 	enemies.set_camera(camera)
 	enemies.update(state.time_frames)
 	weapons.update(state.time_frames)
-	projectiles.update(weapons.targets)
+	# Le champ de force des boucliers est vérifié avant les modules : un tir
+	# ennemi qui entre dans le rond est bloqué et renvoyé, même s'il visait
+	# une autre pièce.
+	projectiles.update(weapons.targets, enemies.shield_fields)
 	_resolve_projectile_hits()
 	enemies.post_projectiles(state.time_frames)
 	health.regen_shields(ship, state.time_frames)

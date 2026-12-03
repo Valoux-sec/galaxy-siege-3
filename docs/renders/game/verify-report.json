@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 257,
+  "checks": 276,
   "failures": 0,
   "cases": 18,
   "failureDetails": [],
@@ -62,7 +62,7 @@
     },
     {
       "case": "boucliers et PV des modules",
-      "checks": 19,
+      "checks": 38,
       "ok": true
     },
     {

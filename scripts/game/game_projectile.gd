@@ -6,7 +6,9 @@ extends RefCounted
 ##   cible meurt ;
 ## - laser (frame 1) : vitesse 10, étirement x4, décalage de 3 pas ;
 ## - roquette : vitesse initiale 2,5 (composantes sin/cos comme Rocket.as),
-##   accélération vers 8 par pas de 0,2, quatre redirections, cône d'explosion.
+##   accélération vers 8 par pas de 0,2, quatre redirections, cône d'explosion ;
+## - champ de force : un tir ennemi qui entre dans le rond d'un bouclier 20/40
+##   est arrêté sur le cercle puis renvoyé vers l'extérieur.
 
 const MAX_REDIRECTS := 4
 const WORLD_MARGIN := 400.0
@@ -30,6 +32,10 @@ var finished := false
 var owner_type := 0
 var owner_id := ""
 var is_enemy := false
+## `reflected` : le tir a été bloqué par un champ de force et ne poursuit plus
+## de cible ; `deflected_by` garde l'identifiant du bouclier touché.
+var reflected := false
+var deflected_by := ""
 
 
 func setup_bullet(origin: Vector2, angle: float, damage_value: int,
@@ -105,9 +111,15 @@ func setup_rocket(origin: Vector2, angle: float, damage_value: int,
 	finished = false
 
 
-func update_logic(world_size: Vector2, targets: Array, effects: Array) -> void:
+func update_logic(world_size: Vector2, targets: Array, effects: Array,
+		shields: Array = []) -> void:
 	previous_position = position
 	lifetime += 1
+	if is_enemy and not reflected and not shields.is_empty():
+		# Champ de force : le tir est arrêté sur le cercle du bouclier puis
+		# renvoyé, au lieu de traverser le rond pour atteindre son module.
+		if _block_on_shields(shields):
+			return
 	if kind == "rocket":
 		_update_rocket(world_size, targets, effects)
 	else:
@@ -124,10 +136,12 @@ func _update_bullet(world_size: Vector2, targets: Array, effects: Array) -> void
 		rotation = direction.angle()
 	else:
 		target = null
-		alpha -= 0.1
-		if alpha <= 0.0:
-			finished = true
-			return
+		# Un tir renvoyé reste visible (et inoffensif) jusqu'à sortir du monde.
+		if not reflected:
+			alpha -= 0.1
+			if alpha <= 0.0:
+				finished = true
+				return
 	position += velocity
 	_check_bounds(world_size)
 
@@ -158,6 +172,81 @@ func _update_rocket(world_size: Vector2, targets: Array, effects: Array) -> void
 			return
 	position += velocity
 	_check_bounds(world_size)
+
+
+func _block_on_shields(shields: Array) -> bool:
+	## Module.damageIt : le champ de force de l'APK est un simple arc visuel.
+	## Le joueur a confirmé le comportement perçu : le rond entier bloque le
+	## tir et le renvoie, même quand le tir visait un autre module. On garde
+	## donc l'arc `shield_f`, le son et les PV du bouclier, mais sur la surface
+	## du disque plutôt qu'au centre du module.
+	var step := velocity
+	if step.length_squared() <= 0.000001:
+		return false
+	var next := position + step
+	var best_field: CombatTarget = null
+	var best_point := position
+	var best_normal := Vector2.ZERO
+	var best_distance := INF
+	for value in shields:
+		var field := value as CombatTarget
+		if field == null or not field.is_targetable():
+			continue
+		var radius := field.bounds
+		if radius <= 0.0:
+			continue
+		var center := field.position
+		if step.dot(center - position) <= 0.0:
+			# Le tir s'éloigne déjà du champ : il ne peut pas y entrer.
+			continue
+		var entry := CollisionSystem.segment_circle_entry(position, next, center, radius)
+		if not bool(entry.get("hit", false)):
+			continue
+		var point: Vector2 = entry.get("point", position)
+		var distance := position.distance_squared_to(point)
+		if distance < best_distance:
+			best_distance = distance
+			best_field = field
+			best_point = point
+			var normal := point - center
+			if normal.length_squared() <= 0.000001:
+				normal = position - center
+			if normal.length_squared() <= 0.000001:
+				normal = Vector2.UP
+			best_normal = normal.normalized()
+	if best_field == null:
+		return false
+	return _deflect_on_field(best_field, best_point, best_normal)
+
+
+func _deflect_on_field(field: CombatTarget, contact: Vector2,
+		normal: Vector2) -> bool:
+	var incoming := velocity
+	var axis := normal.normalized()
+	if axis.length_squared() <= 0.000001:
+		axis = (contact - field.position).normalized()
+	if axis.length_squared() <= 0.000001:
+		return false
+	var outgoing := CollisionSystem.reflect_direction(incoming, axis)
+	if outgoing.length_squared() <= 0.000001 or outgoing.dot(axis) <= 0.0:
+		outgoing = axis
+	outgoing = outgoing.normalized()
+	var length := maxf(incoming.length(), 0.001)
+	position = field.position + axis * (field.bounds + 0.5)
+	previous_position = position
+	velocity = outgoing * length
+	rotation = velocity.angle()
+	target = null
+	redirects = 0
+	reflected = true
+	deflected_by = field.id
+	# Module.damageIt : le callback du module crée l'arc `shield_f` et joue
+	# le son d'impact. `set_hit_direction(-axis)` donne `hurt_direction =
+	# axis`, donc l'arc est posé sur le rayon, du côté du point de contact.
+	if field.has_method("set_hit_direction"):
+		field.call("set_hit_direction", -axis)
+	field.take_damage(damage)
+	return true
 
 
 func _find_redirection_target(targets: Array) -> CombatTarget:
@@ -200,4 +289,6 @@ func to_dict() -> Dictionary:
 		"alpha": alpha,
 		"ownerType": owner_type,
 		"enemy": is_enemy,
+		"reflected": reflected,
+		"deflectedBy": deflected_by,
 	}

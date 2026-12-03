@@ -25,6 +25,8 @@ var enemies: Array = []
 var spies: Array = []
 var module_targets: Array = []
 var module_targets_by_id: Dictionary = {}
+## Champs de force 20/40 déjà filtrés : évite une allocation par frame.
+var shield_fields: Array = []
 var enemy_projectiles: Array = []
 var events: Array = []
 var hit_events: Array = []
@@ -76,6 +78,7 @@ func setup(level_data: Dictionary, ship_ref: ShipController,
 	spies.clear()
 	module_targets.clear()
 	module_targets_by_id.clear()
+	shield_fields.clear()
 	enemy_projectiles.clear()
 	events.clear()
 	hit_events.clear()
@@ -109,6 +112,8 @@ func _build_module_targets(callback: Callable) -> void:
 		target.setup(module, callback)
 		module_targets.append(target)
 		module_targets_by_id[module.id] = target
+		if module.is_shield:
+			shield_fields.append(target)
 
 
 func set_camera(value: Vector2) -> void:

@@ -35,6 +35,36 @@ static func segment_hits_ground(start: Vector2, end: Vector2, terrain: TerrainGe
 	return false
 
 
+static func segment_circle_entry(start: Vector2, end: Vector2, center: Vector2,
+		radius: float) -> Dictionary:
+	## Entrée d'un segment dans un disque. Renvoie `{"hit": bool, "point": ...}`
+	## avec le point exact sur le cercle ; si le segment part déjà de
+	## l'intérieur, le point renvoyé est sa position de départ.
+	var delta := end - start
+	var offset := start - center
+	if delta.length_squared() <= 0.000001:
+		return {"hit": false, "point": start}
+	var outside := offset.length_squared() - radius * radius
+	if outside <= 0.0:
+		return {"hit": true, "point": start}
+	var b := 2.0 * offset.dot(delta)
+	var discriminant := b * b - 4.0 * delta.length_squared() * outside
+	if discriminant < 0.0:
+		return {"hit": false, "point": start}
+	var root := (-b - sqrt(discriminant)) / (2.0 * delta.length_squared())
+	if root < 0.0 or root > 1.0:
+		return {"hit": false, "point": start}
+	return {"hit": true, "point": start + delta * root}
+
+
+static func reflect_direction(direction: Vector2, normal: Vector2) -> Vector2:
+	## Réflexion d'une direction sur la normale extérieure du champ.
+	if direction.length_squared() <= 0.000001 or normal.length_squared() <= 0.000001:
+		return direction
+	var axis := normal.normalized()
+	return direction - 2.0 * direction.dot(axis) * axis
+
+
 static func apply_projectile_damage(projectile, target: CombatTarget, effects: Array) -> bool:
 	if projectile == null or target == null:
 		return false

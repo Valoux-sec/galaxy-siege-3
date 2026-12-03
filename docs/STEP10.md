@@ -102,6 +102,27 @@ invalide, un JSON invalide et le maintien de l'état antérieur.
   automatique, `showAnimationSound`) ne sont pas rejouées ; l'écran et les
   interactions de base le sont.
 
+### 2.6 Champ de force des boucliers (3 décembre 2026)
+
+Le joueur a confirmé le comportement perçu en jeu : le **rond entier** du
+bouclier (types 20/40) bloque les tirs et les renvoie, et pas seulement
+quand un tir vise le module. `GameProjectile` intercepte donc tout projectile
+ennemi qui entre dans le disque, le place sur le cercle, inverse sa vitesse
+vers l'extérieur et le laisse s'éloigner ; le bouclier encaisse les dégâts par
+son propre `ShipModuleTarget` (réduction des cabines 2 comprise), ce qui
+consomme ses PV et déclenche l'arc `shield_f` du côté de l'attaquant ainsi que
+le son d'impact. Un tir déjà renvoyé n'est plus bloqué, et un tir qui passe à
+côté du rond touche normalement son module. Le rayon est celui du rendu
+(`shield_field_radius`, plancher 24 px), donc l'écran ne peut pas afficher un
+champ plus petit ou plus grand que la zone réellement bloquante.
+
+Les rayons de boss et les aliens accrocheurs (`AlienSpy`) ne sont pas des
+projectiles et ne sont pas interceptés par le champ.
+
+Contrôles après ce correctif : `--verify-game` **276 / 276** et
+`--verify-enemies` **876 / 876**, 0 échec. Le tableau du § 3 reste la photo
+du 1er décembre (216 et 247 contrôles).
+
 ## 3. Vérifications réellement exécutées
 
 | Contrôle | Résultat |
