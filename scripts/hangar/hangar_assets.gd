@@ -278,12 +278,33 @@ static func _add_module_base(layers: Array, base_id: int = 44) -> void:
 	var base_texture := texture(base_id, 0)
 	if base_texture == null:
 		return
-	# La texture source peut être bien plus grande que la cellule 52×50 ;
-	# l'échelle garde la même empreinte sans réduire le PNG en mémoire.
-	_add(layers, base_texture, Vector2.ZERO, 0.0, _base_scale_for(base_texture))
+	# La base personnalisée 44 est le grand PNG du dépôt : elle est ramenée à
+	# l'empreinte FFDec 52×50. La coque ALIENGUN 55 est déjà au format du
+	# sprite d'origine (53×53) et ne doit pas subir cette réduction.
+	var draw_scale := _base_scale_for(base_texture) if base_id == 44 else Vector2.ONE
+	_add(layers, base_texture, Vector2.ZERO, 0.0, draw_scale)
 
 
-static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -> void:
+static func gun_metrics(module: ShipModule) -> Dictionary:
+	## Valeurs de Gun.updtaeView : `midX` décale le centre de la texture du
+	## canon, et `shootPoint` inclut ce même décalage. Les deux sont exprimés
+	## dans le repère local du canon, orienté vers la droite.
+	var spec := _gun_spec(module)
+	if spec.is_empty():
+		return {}
+	var result := TG.generate_gun(int(spec["base"]), int(spec["seed"]), module.level)
+	if result.is_empty():
+		return {}
+	var mid_point := float(result.get("midPoint", 0.0))
+	return {
+		"midPoint": mid_point,
+		"shootPoint": float(result.get("shootPoint", 0.0)) + mid_point,
+	}
+
+
+static func _gun_spec(module: ShipModule) -> Dictionary:
+	if module == null:
+		return {}
 	var base_id := 37
 	var seed := 53
 	match module.type_id:
@@ -306,14 +327,25 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 		10:
 			base_id = 37
 			seed = 2221 if module.level == 2 else 53
-	var result := TG.generate_gun(base_id, seed, module.level)
+	return {"base": base_id, "seed": seed}
+
+
+static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -> void:
+	var spec := _gun_spec(module)
+	if spec.is_empty():
+		return
+	var base_id := int(spec["base"])
+	var result := TG.generate_gun(base_id, int(spec["seed"]), module.level)
 	var image: Image = result.get("image", null)
 	if image == null:
 		return
 	# Le canon est dessiné vers la droite, comme le châssis dans le hangar.
 	# En vol, la couche `weapon` suit l'angle de visée, pas cette rotation.
+	# Gun.update place le centre de la texture à `module + midX` : sans ce
+	# décalage, la tourelle paraît légèrement en arrière du châssis.
+	var mid_point := float(result.get("midPoint", 0.0))
 	_add(layers, _image_texture("%s:gun:%d" % [generated_key, base_id], image),
-		Vector2.ZERO, 0.0, Vector2.ONE, true)
+		Vector2(mid_point, 0), 0.0, Vector2.ONE, true)
 	if module.type_id == 30:
 		# Gun.updtaeView : rocketHolder.frame = (niveau - 1) * 2, image paire
 		# (sans feu) de la séquence générée par Player.recreateTextures.

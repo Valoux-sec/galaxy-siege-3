@@ -58,12 +58,18 @@ func _draw() -> void:
 		return
 	_draw_background()
 	_draw_terrain()
-	_draw_resources()
 	_draw_boss_background()
 	_draw_objective()
 	_draw_enemies()
 	_draw_boss_health()
-	_draw_ship()
+	_draw_ship_body()
+	# GameplayScene.spawnResource ajoute chaque ressource à `mainLayer` après
+	# le vaisseau : elles doivent donc passer au-dessus de la coque et des
+	# modules, notamment pendant le tractage.
+	_draw_resources()
+	# Taker.as ajoute la cible comme enfant de la pince ; le câble et la pince
+	# restent ainsi au-dessus de l'objet tenu.
+	_draw_grabbers()
 	_draw_projectiles()
 	_draw_effects()
 	if show_debug:
@@ -484,7 +490,7 @@ func _draw_boss_hazards() -> void:
 
 # --- Vaisseau ----------------------------------------------------------------
 
-func _draw_ship() -> void:
+func _draw_ship_body() -> void:
 	if controller.ship == null:
 		return
 	_draw_links()
@@ -497,12 +503,11 @@ func _draw_ship() -> void:
 			_draw_dead_module(module)
 			continue
 		_draw_module(module)
-	# Les grappins tendent leur câble par-dessus le vaisseau jusqu'à la
-	# ressource tractée, avec la pince à l'extrémité.
-	_draw_grabbers()
 
 
 func _draw_grabbers() -> void:
+	if controller.ship == null:
+		return
 	# Taker.as : la pince sort ouverte jusqu'à la ressource, se referme, puis
 	# la ramène au module ; le fil suit l'extrémité de la pince. TakerMagnet
 	# (niveau 4+) reste fixe sur le module : ses couches statiques suffisent.

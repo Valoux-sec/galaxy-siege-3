@@ -712,11 +712,20 @@ func _test_assets() -> void:
 	_check("tourelle séparée du châssis", weapon_layers == 1 and chassis_layers >= 2,
 		"%d arme / %d châssis" % [weapon_layers, chassis_layers])
 	var horizontal_gun := false
+	var weapon_offset := Vector2.ZERO
 	for value in shooter_layers:
 		var layer := value as Dictionary
 		if bool(layer.get("weapon", false)):
 			horizontal_gun = is_zero_approx(float(layer.get("rotation", 0.0)))
+			weapon_offset = layer.get("offset", Vector2.ZERO)
 	_check("canon horizontal dans le hangar", horizontal_gun)
+	# Gun.update centre la texture sur `module + midX` : le canon généré doit
+	# conserver ce pivot au lieu d'être dessiné exactement au centre du module.
+	var rifle_metrics := HangarAssets.gun_metrics(catalog.make_module(10, 1))
+	var rifle_mid := float(rifle_metrics.get("midPoint", 0.0))
+	_check("pivot du canon", rifle_mid > 0.0
+		and weapon_offset.is_equal_approx(Vector2(rifle_mid, 0.0)),
+		"%s / %s" % [weapon_offset, rifle_metrics])
 	# Module.getNew tourne chaque module de -90° : le hangar applique la même
 	# rotation que la vue en vol.
 	_check("rotation des modules du hangar",
@@ -737,14 +746,18 @@ func _test_assets() -> void:
 	var alien_gun := catalog.make_module(35, 1)
 	var alien_layers := HangarAssets.module_layers(alien_gun)
 	var alien_base: Texture2D = null
+	var alien_base_scale := Vector2.ZERO
 	for value in alien_layers:
 		var layer := value as Dictionary
 		if not bool(layer.get("weapon", false)) and not bool(layer.get("grabber", false)):
 			alien_base = layer.get("texture", null)
+			alien_base_scale = layer.get("scale", Vector2.ONE)
 			break
 	var hull_texture := HangarAssets.texture(55)
 	_check("coque ALIENGUN 55", alien_base != null and hull_texture != null
 		and alien_base.get_image().get_data() == hull_texture.get_image().get_data())
+	_check("coque ALIENGUN à l'échelle d'origine",
+		alien_base_scale.is_equal_approx(Vector2.ONE), str(alien_base_scale))
 	# Type 30 : la roquette du module est l'image paire générée.
 	var rocket_module := catalog.make_module(30, 2)
 	var rocket_layers := HangarAssets.module_layers(rocket_module)

@@ -5,8 +5,8 @@ extends RefCounted
 ## `rotationSpeed = 0.07` (0.035 pour les roquettes), cible acquise par
 ## Module.updateLogic toutes les 16 frames (`GameplayScene.time & 0x0F == 6`),
 ## tir uniquement si l'angle restant est inférieur ou égal à la vitesse de
-## rotation. Le point de sortie est approximé à 28 px car les métriques exactes
-## de `Player.allShootPoints` dépendent des textures générées au runtime.
+## rotation. Le point de sortie vient des métriques de `getGunTextureFrame` ;
+## 28 px ne sert que de repli si le générateur n'est pas disponible.
 
 const DEFAULT_ROTATION_SPEED := 0.07
 const ROCKET_ROTATION_SPEED := 0.035
@@ -27,6 +27,12 @@ func setup(value: GameShipModule) -> void:
 	angle = -PI / 2.0
 	rotation_speed = ROCKET_ROTATION_SPEED if module.type_id == 30 else DEFAULT_ROTATION_SPEED
 	shoot_point = 0.0 if module.type_id == 30 else SHOOT_POINT
+	# Gun.updtaeView reprend allShootPoints + midX du générateur. Le point de
+	# sortie dépend donc du canon dessiné, pas d'une constante commune.
+	if module.type_id != 30:
+		var metrics := HangarAssets.gun_metrics(module.source)
+		if not metrics.is_empty():
+			shoot_point = float(metrics.get("shootPoint", shoot_point))
 	target = null
 	recoil = 0.0
 	recoil_speed = 0.0
