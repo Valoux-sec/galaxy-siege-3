@@ -28,6 +28,9 @@ var errors: PackedStringArray = PackedStringArray()
 var warnings: PackedStringArray = PackedStringArray()
 var counts: Dictionary = {}
 var loaded := false
+## Langue runtime appliquée aux appels existants à `get_text(..., "default")`.
+## Les données restent intactes : seule la clé de langue lue varie.
+var active_language := "default"
 
 
 func _ready() -> void:
@@ -206,10 +209,23 @@ func get_texture(texture_id: int) -> Dictionary:
 	return _dict_from(_dict_from(_dict("textures").get("textures", {})).get(str(texture_id), {}))
 
 
+func set_active_language(language: String) -> bool:
+	var languages := _dict_from(_dict("texts").get("languages", {}))
+	if not languages.has(language):
+		return false
+	active_language = language
+	return true
+
+
 func get_text(key: String, language: String = "default") -> String:
 	var languages := _dict_from(_dict("texts").get("languages", {}))
-	var entries := _dict_from(languages.get(language, {}))
-	return str(entries.get(key, ""))
+	var requested := active_language if language == "default" else language
+	var entries := _dict_from(languages.get(requested, {}))
+	if entries.has(key):
+		return str(entries[key])
+	# Les données de l'APK garantissent l'anglais ; le repli conserve une UI
+	# lisible si un futur pack de langue est incomplet.
+	return str(_dict_from(languages.get("default", {})).get(key, ""))
 
 
 func get_module(type_id: int) -> Dictionary:

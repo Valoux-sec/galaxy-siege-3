@@ -23,6 +23,7 @@ config/windows_native_icon="res://assets/icons/icon.ico"
 
 App="*res://scripts/autoload/app.gd"
 DataStore="*res://scripts/autoload/data_store.gd"
+Localizer="*res://scripts/autoload/localizer.gd"
 GeneratorAssets="*res://scripts/autoload/generator_assets.gd"
 Router="*res://scripts/autoload/router.gd"
 Audio="*res://scripts/autoload/audio.gd"
