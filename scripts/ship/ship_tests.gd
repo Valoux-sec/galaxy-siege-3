@@ -2,18 +2,13 @@ class_name ShipTests
 extends RefCounted
 ## Tests déterministes du noyau vaisseau, indépendants de l'interface.
 ##
-## La pièce multi-cases `TEST_BULKHEAD_2X1` est une fixture de test explicite :
-## ce n'est pas un module du catalogue et elle n'est jamais proposée au joueur.
-## Tous les modules du jeu original sont des acceptors 1 x 1.
-
-const TEST_PORT_SIZE := 45
-const TEST_BULKHEAD := "TEST_BULKHEAD_2X1"
+## Tous les modules du jeu original sont des acceptors 1 x 1 ; les scénarios
+## multi-cases utilisent des identifiants de fixture locaux à la grille.
 
 var checks: Array = []
 var failures: Array = []
 var catalog: ModuleCatalog
 var _case := ""
-var _case_checks := 0
 
 
 func run() -> Dictionary:
@@ -25,6 +20,7 @@ func run() -> Dictionary:
 	_test_simple_placement()
 	_test_multi_cell_geometry()
 	_test_move_and_collisions()
+	_test_module_swap()
 	_test_remove_and_mandatory_modules()
 	_test_limits_and_edges()
 	_test_all_seventeen_types()
@@ -36,15 +32,9 @@ func run() -> Dictionary:
 
 func _start(case_name: String) -> void:
 	_case = case_name
-	_case_checks = 0
-
-
-func _end() -> void:
-	checks.append({"case": _case, "checks": _case_checks, "ok": true})
 
 
 func _check(label: String, condition: bool, detail: String = "") -> void:
-	_case_checks += 1
 	var entry := {"case": _case, "label": label, "ok": condition}
 	if not detail.is_empty():
 		entry["detail"] = detail
@@ -79,7 +69,8 @@ func _test_catalog() -> void:
 	_check("CALL niveau 1", _stats_int(57, 1, "price") == 100 and _stats_int(57, 1, "HP") == 10)
 	_check("CRAFTED calculé", _stats_int(50, 1, "price") == 36 and _stats_int(50, 1, "damage") == 3,
 		str(catalog.stats_for(50, 1, crafted)))
-	_end()
+	_check("CRAFTED recharge 90 frames", _stats_int(50, 1, "delay") == 90,
+		str(catalog.stats_for(50, 1, crafted)))
 
 
 func _test_simple_placement() -> void:
@@ -89,7 +80,6 @@ func _test_simple_placement() -> void:
 	var rifle := _first_store_of_type(state, 10)
 	_check("RIFFLE dans le stock", rifle != null)
 	if rifle == null:
-		_end()
 		return
 	var before := state.get_ship_modules().size()
 	var result := state.place_from_store(rifle.id, Vector2i(3, 2))
@@ -99,7 +89,6 @@ func _test_simple_placement() -> void:
 	_check("compteur +1", state.get_ship_modules().size() == before + 1)
 	_check("occupation", state.grid.module_at(Vector2i(3, 2)) == rifle.id)
 	_check("totaux capacité", int(state.totals()["capacity"]) == 6)
-	_end()
 
 
 func _test_multi_cell_geometry() -> void:
@@ -124,8 +113,46 @@ func _test_multi_cell_geometry() -> void:
 	var forbidden := grid.place("forbidden", Vector2i(0, 4), Vector2i.ONE, 180, [0])
 	_check("orientation non autorisée refusée", str(forbidden.get("code", "")) == "orientation",
 		str(forbidden))
-	_check("fixture de test non catalogue", catalog.has_type(-999) == false and TEST_BULKHEAD.begins_with("TEST_"))
-	_end()
+	var cross := grid.place("cross", Vector2i(4, 2), Vector2i(1, 2), 0, allowed)
+	_check("fixture 1x2 posée", bool(cross.get("ok", false)), str(cross))
+	var swap_preview := grid.can_swap("bulk", "cross")
+	_check("échange multi-cases accepté", bool(swap_preview.get("ok", false)),
+		str(swap_preview))
+	_check("empreintes croisées", swap_preview.get("firstCells") == [Vector2i(4, 2),
+		Vector2i(5, 2)] and swap_preview.get("secondCells") == [Vector2i(0, 0),
+		Vector2i(0, 1)], str(swap_preview))
+	var swapped := grid.swap("bulk", "cross")
+	_check("échange multi-cases appliqué", bool(swapped.get("ok", false)), str(swapped))
+	_check("origines échangées", grid.placement("bulk").get("cell") == Vector2i(4, 2)
+		and grid.placement("cross").get("cell") == Vector2i(0, 0),
+		"%s / %s" % [grid.placement("bulk"), grid.placement("cross")])
+	_check("cases des deux empreintes échangées",
+		grid.cells_of("bulk") == [Vector2i(4, 2), Vector2i(5, 2)]
+		and grid.cells_of("cross") == [Vector2i(0, 0), Vector2i(0, 1)],
+		"%s / %s" % [grid.cells_of("bulk"), grid.cells_of("cross")])
+	_check("anciennes cases libérées", grid.module_at(Vector2i(1, 0)) == ""
+		and grid.module_at(Vector2i(4, 3)) == "")
+	_check("nouvelles cases occupées", grid.module_at(Vector2i(5, 2)) == "bulk"
+		and grid.module_at(Vector2i(0, 1)) == "cross")
+	var bounds_grid := ShipGrid.new()
+	bounds_grid.place("wide", Vector2i(0, 0), Vector2i(2, 1), 0, allowed)
+	bounds_grid.place("edge", Vector2i(8, 0), Vector2i.ONE, 0, [0])
+	var bounds_swap := bounds_grid.can_swap("wide", "edge")
+	_check("échange hors grille refusé", str(bounds_swap.get("code", "")) == "bounds",
+		str(bounds_swap))
+	_check("grille inchangée après refus hors grille",
+		bounds_grid.placement("wide").get("cell") == Vector2i(0, 0)
+		and bounds_grid.placement("edge").get("cell") == Vector2i(8, 0))
+	var collision_grid := ShipGrid.new()
+	collision_grid.place("wide", Vector2i(0, 0), Vector2i(2, 1), 0, allowed)
+	collision_grid.place("target", Vector2i(5, 0), Vector2i.ONE, 0, [0])
+	collision_grid.place("blocker", Vector2i(6, 0), Vector2i.ONE, 0, [0])
+	var blocked_swap := collision_grid.can_swap("wide", "target")
+	_check("échange avec une tierce collision refusé",
+		str(blocked_swap.get("code", "")) == "collision", str(blocked_swap))
+	_check("grille inchangée après collision",
+		collision_grid.placement("wide").get("cell") == Vector2i(0, 0)
+		and collision_grid.placement("target").get("cell") == Vector2i(5, 0))
 
 
 func _test_move_and_collisions() -> void:
@@ -145,7 +172,91 @@ func _test_move_and_collisions() -> void:
 	var out := state.move_module(rifle.id, Vector2i(-1, 2))
 	_check("déplacement hors grille refusé", str(out.get("code", "")) == "bounds", str(out))
 	_check("position conservée après hors grille", rifle.cell == Vector2i(2, 4), str(rifle.cell))
-	_end()
+
+
+func _test_module_swap() -> void:
+	_start("échange de modules")
+	var state := ShipState.create_default(catalog)
+	var rifle := _first_store_of_type(state, 10)
+	var store_grabber := _first_store_of_type(state, 25)
+	var ship_grabber := _first_ship_of_type(state, 25)
+	var cabin := _first_ship_of_type(state, 0)
+	var fuel := _first_ship_of_type(state, 5)
+	_check("modules du scénario présents", rifle != null and store_grabber != null
+		and ship_grabber != null and cabin != null and fuel != null)
+	if rifle == null or store_grabber == null or ship_grabber == null \
+			or cabin == null or fuel == null:
+		return
+	var capacity_preview := state.can_swap_modules(rifle.id, ship_grabber.id)
+	_check("échange qui retirerait la capacité refusé",
+		str(capacity_preview.get("code", "")) == "no_capacity", str(capacity_preview))
+	var capacity_swap := state.swap_modules(rifle.id, ship_grabber.id)
+	_check("refus capacité sans mutation", not bool(capacity_swap.get("ok", false))
+		and rifle.location == "store" and ship_grabber.location == "ship"
+		and ship_grabber.cell == Vector2i(4, 3)
+		and state.grid.module_at(Vector2i(4, 3)) == ship_grabber.id, str(capacity_swap))
+	var fuel_preview := state.can_swap_modules(rifle.id, fuel.id)
+	_check("échange qui retirerait le carburant refusé",
+		str(fuel_preview.get("code", "")) == "no_fuel", str(fuel_preview))
+	var fuel_swap := state.swap_modules(rifle.id, fuel.id)
+	_check("refus carburant sans mutation", not bool(fuel_swap.get("ok", false))
+		and rifle.location == "store" and fuel.location == "ship"
+		and fuel.cell == Vector2i(4, 4)
+		and state.grid.module_at(Vector2i(4, 4)) == fuel.id, str(fuel_swap))
+	state.place_from_store(rifle.id, Vector2i(3, 4))
+	var rifle_cell := rifle.cell
+	var grabber_cell := ship_grabber.cell
+	var preview_ship := state.can_swap_modules(rifle.id, ship_grabber.id)
+	_check("aperçu échange entre deux modules placés", bool(preview_ship.get("ok", false))
+		and preview_ship.get("cells", []).size() == 2, str(preview_ship))
+	var ship_swap := state.swap_modules(rifle.id, ship_grabber.id)
+	_check("échange entre deux modules placés", bool(ship_swap.get("ok", false))
+		and ship_swap.get("cells", []).size() == 2, str(ship_swap))
+	_check("rifle sur la case du grabber", rifle.cell == grabber_cell, str(rifle.cell))
+	_check("grabber sur la case du rifle", ship_grabber.cell == rifle_cell,
+		str(ship_grabber.cell))
+	_check("les deux restent sur le vaisseau", rifle.location == "ship"
+		and ship_grabber.location == "ship")
+	_check("compteur inchangé après échange", state.get_ship_modules().size() == 4,
+		str(state.get_ship_modules().size()))
+	_check("occupation échangée", state.grid.module_at(rifle_cell) == ship_grabber.id
+		and state.grid.module_at(grabber_cell) == rifle.id)
+	_check("vaisseau valide après échange", state.is_valid())
+	_check("totaux conservés après échange placé",
+		_vitals(state) == {"cabins": 1, "fuel": 5, "capacity": 6}, str(_vitals(state)))
+	var preview_store := state.can_swap_modules(store_grabber.id, rifle.id)
+	_check("aperçu stock vers module installé", bool(preview_store.get("ok", false)),
+		str(preview_store))
+	var store_swap := state.swap_modules(store_grabber.id, rifle.id)
+	_check("échange stock vers module installé", bool(store_swap.get("ok", false))
+		and store_swap.get("cells", []).size() == 1, str(store_swap))
+	_check("grabber du stock installé", store_grabber.location == "ship"
+		and store_grabber.cell == grabber_cell, str(store_grabber.cell))
+	_check("rifle renvoyé au stock", rifle.location == "store"
+		and rifle.cell == Vector2i(-1, -1), str(rifle.cell))
+	_check("occupation après échange stock", state.grid.module_at(grabber_cell) == store_grabber.id
+		and state.grid.module_at(rifle_cell) == ship_grabber.id)
+	_check("compteur inchangé après échange stock", state.get_ship_modules().size() == 4,
+		str(state.get_ship_modules().size()))
+	_check("vaisseau valide après échange stock", state.is_valid())
+	_check("capacité ajoutée après échange stock",
+		_vitals(state) == {"cabins": 1, "fuel": 5, "capacity": 12}, str(_vitals(state)))
+	var preview_cabin := state.can_swap_modules(rifle.id, cabin.id)
+	_check("échange qui retirerait la cabine refusé", not bool(preview_cabin.get("ok", false))
+		and str(preview_cabin.get("code", "")) == "no_cabin", str(preview_cabin))
+	var cabin_swap := state.swap_modules(rifle.id, cabin.id)
+	_check("échange cabine refusé sans mutation", not bool(cabin_swap.get("ok", false))
+		and cabin.location == "ship" and cabin.cell == Vector2i(4, 2)
+		and rifle.location == "store" and state.grid.module_at(Vector2i(4, 2)) == cabin.id,
+		str(cabin_swap))
+	var cabin_fuel := state.swap_modules(cabin.id, fuel.id)
+	_check("échange entre cabine et carburant accepté", bool(cabin_fuel.get("ok", false)),
+		str(cabin_fuel))
+	_check("cabine et carburant ont échangé leurs cases", cabin.cell == Vector2i(4, 4)
+		and fuel.cell == Vector2i(4, 2), "%s / %s" % [cabin.cell, fuel.cell])
+	_check("vaisseau valide après échange cabine", state.is_valid())
+	_check("totaux conservés après échange cabine",
+		_vitals(state) == {"cabins": 1, "fuel": 5, "capacity": 12}, str(_vitals(state)))
 
 
 func _test_remove_and_mandatory_modules() -> void:
@@ -169,7 +280,6 @@ func _test_remove_and_mandatory_modules() -> void:
 		var fuel_refused := state.remove_to_store(fuel.id)
 		_check("retrait dernier carburant refusé", str(fuel_refused.get("code", "")) == "no_fuel",
 			str(fuel_refused))
-	_end()
 
 
 func _test_limits_and_edges() -> void:
@@ -204,7 +314,6 @@ func _test_limits_and_edges() -> void:
 	_check("cellule coin haut-gauche", full.cell_is_unlocked(Vector2i(0, 0)))
 	_check("cellule coin bas-droit", full.cell_is_unlocked(Vector2i(8, 4)))
 	_check("cellule hors grille", not full.cell_is_unlocked(Vector2i(9, 4)))
-	_end()
 
 
 func _test_all_seventeen_types() -> void:
@@ -221,7 +330,6 @@ func _test_all_seventeen_types() -> void:
 	_check("port 45", state.port_size == 45)
 	_check("configuration 17 entrées", state.get_configuration()["modules"].size() == 17)
 	_check("types uniques", found.size() == 17, str(found.size()))
-	_end()
 
 
 func _test_serialization_and_as3() -> void:
@@ -260,7 +368,8 @@ func _test_serialization_and_as3() -> void:
 	_check("import AS3 fabriqué", crafted_import.import_as3_ship(crafted_as3), crafted_import.error)
 	_check("stats fabriquées conservées", crafted_import.get_module("m1").stat("range") == 170,
 		crafted_as3)
-	_end()
+	_check("recharge reconstruite à l'import",
+		crafted_import.get_module("m1").stat("delay") == 90, crafted_as3)
 
 
 func _test_orientation_rules() -> void:
@@ -275,7 +384,6 @@ func _test_orientation_rules() -> void:
 	_check("rotation 180 non autorisée pour la fixture",
 		str(grid.can_place(Vector2i(0, 0), Vector2i(2, 1), 180, "", [0, 90]).get("code", "")) ==
 		"orientation")
-	_end()
 
 
 func _test_reproducibility() -> void:
@@ -290,7 +398,6 @@ func _test_reproducibility() -> void:
 	_check("même JSON", a.to_json() == b.to_json())
 	_check("même configuration", JSON.stringify(a.get_configuration()) ==
 		JSON.stringify(b.get_configuration()))
-	_end()
 
 
 func _first_store_of_type(state: ShipState, type_id: int) -> ShipModule:
@@ -310,6 +417,15 @@ func _first_ship_of_type(state: ShipState, type_id: int) -> ShipModule:
 func _stats_int(type_id: int, level: int, key: String) -> int:
 	var stats := catalog.stats_for(type_id, level, {"R": 2, "G": 3, "B": 4})
 	return int(stats.get(key, -999))
+
+
+func _vitals(state: ShipState) -> Dictionary:
+	var totals := state.totals()
+	return {
+		"cabins": int(totals.get("cabins", 0)),
+		"fuel": int(totals.get("fuel", 0)),
+		"capacity": int(totals.get("capacity", 0)),
+	}
 
 
 func _unlocked_count(state: ShipState) -> int:

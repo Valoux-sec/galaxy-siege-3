@@ -10,6 +10,9 @@ extends RefCounted
 const DATA_PATH := "res://Data/ship_modules.json"
 const EXPECTED_TYPES := [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57]
 const PORT_SIZE_DEFAULT := 13
+## `Module.updateView` initialise `delay` à 90 avant son switch ; le type 50
+## (`CRAFTED`) ne le remplace pas.
+const CRAFTED_DELAY := 90
 
 var types: Dictionary = {}
 var type_order: Array = []
@@ -155,6 +158,7 @@ func _crafted_stats(crafted: Dictionary) -> Dictionary:
 			"damage": int(crafted.get("damage", 0)),
 			"range": int(crafted.get("range", 0)),
 			"bulletsCount": int(crafted.get("bulletsCount", 0)),
+			"delay": _crafted_delay(crafted),
 			"control": 0,
 			"fuel": 0,
 			"capacity": 0,
@@ -172,11 +176,20 @@ func _crafted_stats(crafted: Dictionary) -> Dictionary:
 		"damage": red + 1,
 		"range": 95 + 25 * green,
 		"bulletsCount": blue,
+		"delay": _crafted_delay(crafted),
 		"control": 0,
 		"fuel": 0,
 		"capacity": 0,
 		"engineersUsed": total,
 	}
+
+
+func _crafted_delay(crafted: Dictionary) -> int:
+	# `Module.updateView` initialise `delay` à 90 avant le switch et le cas 50
+	# ne le remplace pas. Une sauvegarde AS3 ne conserve pas cette valeur :
+	# elle est donc reconstruite, comme les autres champs dérivés.
+	var delay := int(crafted.get("delay", CRAFTED_DELAY))
+	return delay if delay > 0 else CRAFTED_DELAY
 
 
 func level_data(type_id: int, level: int) -> Dictionary:

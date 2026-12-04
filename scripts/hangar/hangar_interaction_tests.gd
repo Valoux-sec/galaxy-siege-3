@@ -76,15 +76,21 @@ func _run() -> void:
 		_check("riffle revenu au stock", stored != null and stored.location == "store")
 		_check("compteur vaisseau après retrait", _state.get_ship_modules().size() == 3)
 
-	_start("refus d'une case occupée")
+	_start("refus de remplacer la cabine")
 	var grabber := _store_module(25)
+	_check("grabber présent pour le refus", grabber != null)
 	if grabber != null:
 		var index := _store_index(grabber.id)
 		var source := _overlay.call("_store_position", index, _state.get_store_modules().size()) as Vector2
 		_drag(source, _overlay.call("cell_center", Vector2i(4, 2)))
 		var still := _state.get_module(grabber.id)
 		_check("grabber non installé", still != null and still.location == "store")
-		_check("collision signalée", not (_overlay.get("_flash_cells") as Array).is_empty())
+		_check("refus pour la cabine",
+			str(_overlay.get("_status_message")).contains("cabine"),
+			str(_overlay.get("_status_message")))
+		_check("flash sur la case cible",
+			(_overlay.get("_flash_cells") as Array) == [Vector2i(4, 2)],
+			str(_overlay.get("_flash_cells")))
 
 	_start("sélection et module obligatoire")
 	_overlay.call("_begin_press", _overlay.call("cell_center", Vector2i(4, 2)))
@@ -111,6 +117,57 @@ func _run() -> void:
 				_overlay.call("cell_center", Vector2i(3, 2)))
 			var moved_again := _state.get_module(rifle.id)
 			_check("riffle déplacé en (3,2)", moved_again != null and moved_again.cell == Vector2i(3, 2))
+
+	_start("échange entre deux modules placés")
+	var swap_events: Array = []
+	_overlay.state_changed.connect(func() -> void: swap_events.append(true))
+	_check("modules présents pour l'échange placé", rifle != null and grabber != null)
+	if rifle != null and grabber != null:
+		var swap_target := _state.find_ship_module_at(Vector2i(4, 3))
+		_check("cible installée pour l'échange", swap_target != null)
+		_check("aperçu échange placé accepté",
+			bool(_overlay.call("_can_preview", rifle, Vector2i(4, 3))))
+		_check("aperçu échange cabine refusé",
+			not bool(_overlay.call("_can_preview", grabber, Vector2i(4, 2))))
+		_drag(_overlay.call("cell_center", Vector2i(3, 2)),
+			_overlay.call("cell_center", Vector2i(4, 3)))
+		var swapped_rifle := _state.get_module(rifle.id)
+		var swapped_target := _state.get_module(swap_target.id) if swap_target != null else null
+		_check("rifle échangé sur la case cible", swapped_rifle != null
+			and swapped_rifle.cell == Vector2i(4, 3), str(swapped_rifle.cell)
+			if swapped_rifle != null else "module absent")
+		_check("module cible échangé sur l'ancienne case", swapped_target != null
+			and swapped_target.cell == Vector2i(3, 2), str(swapped_target.cell)
+			if swapped_target != null else "module absent")
+		_check("les deux modules restent installés", swapped_rifle != null
+			and swapped_target != null and swapped_rifle.location == "ship"
+			and swapped_target.location == "ship")
+		_check("compteur inchangé après échange", _state.get_ship_modules().size() == 4,
+			str(_state.get_ship_modules().size()))
+		_check("message d'échange", str(_overlay.get("_status_message")) == "Modules échangés.",
+			str(_overlay.get("_status_message")))
+		_check("sélection conservée après échange",
+			str(_overlay.get("selected_id")) == rifle.id, str(_overlay.get("selected_id")))
+		_check("premier échange signalé", swap_events.size() == 1, str(swap_events.size()))
+
+	_start("échange stock vers module installé")
+	_check("modules présents pour l'échange stock", rifle != null and grabber != null)
+	if rifle != null and grabber != null:
+		var store_source := _overlay.call("_store_position", _store_index(grabber.id),
+			_state.get_store_modules().size()) as Vector2
+		_drag(store_source, _overlay.call("cell_center", Vector2i(4, 3)))
+		var store_installed := _state.get_module(grabber.id)
+		var swap_stored := _state.get_module(rifle.id)
+		_check("module du stock installé sur la case cible", store_installed != null
+			and store_installed.location == "ship" and store_installed.cell == Vector2i(4, 3))
+		_check("module ciblé renvoyé au stock", swap_stored != null
+			and swap_stored.location == "store" and swap_stored.cell == Vector2i(-1, -1))
+		_check("occupation de la case cible", _state.grid.module_at(Vector2i(4, 3)) == grabber.id)
+		_check("compteur inchangé après échange stock", _state.get_ship_modules().size() == 4,
+			str(_state.get_ship_modules().size()))
+		_check("sélection conservée après échange stock",
+			str(_overlay.get("selected_id")) == grabber.id, str(_overlay.get("selected_id")))
+		_check("second échange signalé", swap_events.size() == 2, str(swap_events.size()))
 
 	_start("bouton LAUNCH")
 	var launch_events: Array = []
@@ -196,13 +253,29 @@ func _run() -> void:
 		and is_equal_approx(HangarAssets.MODULE_ART_ROTATION, GameView.MODULE_ART_ROTATION))
 	_check("textures de réacteur", HangarAssets.texture(79) != null
 		and HangarAssets.texture(119) != null)
-	var engines: Array = _overlay.call("_engine_module_ids")
-	_check("au moins un réacteur", engines.size() >= 1, str(engines.size()))
-	_check("au plus deux réacteurs", engines.size() <= 2, str(engines.size()))
+	var engine_state := ShipState.create_catalog_demo(catalog)
+	var engine_expected: Array = []
+	for module in engine_state.get_ship_modules():
+		if engine_state.grid.module_at(module.cell + Vector2i.DOWN).is_empty():
+			engine_expected.append(module.id)
+	_check("plusieurs réacteurs attendus", engine_expected.size() > 2,
+		str(engine_expected.size()))
+	var engine_overlay := HangarOverlay.new()
+	engine_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(engine_overlay)
+	engine_overlay.set_state(engine_state, "")
+	var engines: Array = engine_overlay.call("_engine_module_ids")
+	var sorted_engines := engines.duplicate()
+	sorted_engines.sort()
+	var sorted_expected := engine_expected.duplicate()
+	sorted_expected.sort()
+	_check("un réacteur par module du bas", sorted_engines == sorted_expected,
+		"%s / %s" % [engines, engine_expected])
 	for module_id in engines:
-		var module: ShipModule = _state.get_module(str(module_id))
+		var module: ShipModule = engine_state.get_module(str(module_id))
 		_check("réacteur sur un module du bas", module != null
-			and _state.grid.module_at(module.cell + Vector2i.DOWN).is_empty())
+			and engine_state.grid.module_at(module.cell + Vector2i.DOWN).is_empty())
+	engine_overlay.queue_free()
 	# Flammes : la timeline `engine.f.tl` tourne dans le hangar de l'original ;
 	# elle doit s'animer, rester collée à la buse et se figer en mode rendu pour
 	# garder les captures reproductibles.
@@ -214,10 +287,11 @@ func _run() -> void:
 	_check("flamme du hangar animée",
 		is_equal_approx(rest_flame.x, 0.99) and is_equal_approx(deep_flame.x, 0.58),
 		"%s / %s" % [rest_flame, deep_flame])
-	_check("flamme du hangar collée à la buse",
-		is_equal_approx(rest_flame.y, HangarAssets.flame_offset(0.99))
-		and is_equal_approx(deep_flame.y, HangarAssets.flame_offset(deep_flame.x))
-		and deep_flame.y < rest_flame.y, "%s / %s" % [rest_flame, deep_flame])
+	# `y` est le centre de la flamme par rapport au module : il doit avancer
+	# vers la buse quand la flamme se rétracte. Le contact lui-même est mesuré
+	# dans `game_tests` (bord de l'art + demi-plaque).
+	_check("flamme du hangar avance vers la buse",
+		deep_flame.y > rest_flame.y, "%s / %s" % [rest_flame, deep_flame])
 	_overlay.call("_process", 0.5)
 	_check("flamme du hangar avance avec le temps",
 		is_equal_approx(float(_overlay.get("flame_clock")), 0.5 + 29.0 / 60.0),
@@ -238,7 +312,6 @@ func _run() -> void:
 		bool(_overlay.call("is_frozen_at", 29.0))
 		and not bool(_overlay.call("is_frozen_at", 0.0))
 		and is_equal_approx(pulse_flame.x, 0.58)
-		and is_equal_approx(pulse_flame.y, HangarAssets.flame_offset(0.58))
 		and not pulse_flame.is_equal_approx(frozen_flame),
 		"%s / %s" % [pulse_flame, frozen_flame])
 	_overlay.call("_process", 1.0)
@@ -470,6 +543,53 @@ func _run() -> void:
 		if FileAccess.file_exists(modules_path):
 			DirAccess.remove_absolute(modules_path)
 
+	_start("échange sauvegardé par l'écran")
+	var screen_state := ShipState.create_default()
+	var screen_rifle := _store_module_in(screen_state, 10)
+	var screen_grabber := _store_module_in(screen_state, 25)
+	_check("modules présents pour la sauvegarde",
+		screen_rifle != null and screen_grabber != null)
+	if screen_rifle != null and screen_grabber != null:
+		var screen_path := "user://hangar_swap_screen_test.json"
+		var save_hangar: Control = HANGAR_SCREEN.new()
+		save_hangar.size = Vector2(App.STAGE_SIZE)
+		host.add_child(save_hangar)
+		save_hangar.call("setup", {"state": screen_state, "savePath": screen_path})
+		await get_tree().process_frame
+		var save_overlay := save_hangar.get("overlay") as HangarOverlay
+		var install_cell := save_overlay.call("cell_center", Vector2i(3, 2)) as Vector2
+		var install_source := save_overlay.call("_store_position",
+			_store_index_in(screen_state, screen_rifle.id),
+			screen_state.get_store_modules().size()) as Vector2
+		save_overlay.call("_begin_press", install_source)
+		save_overlay.call("_move_pointer", install_cell)
+		save_overlay.call("_end_press", install_cell)
+		var swap_source := save_overlay.call("_store_position",
+			_store_index_in(screen_state, screen_grabber.id),
+			screen_state.get_store_modules().size()) as Vector2
+		save_overlay.call("_begin_press", swap_source)
+		save_overlay.call("_move_pointer", install_cell)
+		save_overlay.call("_end_press", install_cell)
+		var screen_installed := screen_state.get_module(screen_grabber.id)
+		var screen_stored := screen_state.get_module(screen_rifle.id)
+		_check("échange effectué par l'écran", screen_installed != null
+			and screen_installed.location == "ship" and screen_installed.cell == Vector2i(3, 2)
+			and screen_stored != null and screen_stored.location == "store")
+		var saved_screen := ShipState.new()
+		_check("écran : sauvegarde relue", saved_screen.load_from_file(screen_path),
+			saved_screen.error)
+		var saved_screen_grabber := saved_screen.get_module(screen_grabber.id)
+		var saved_screen_rifle := saved_screen.get_module(screen_rifle.id)
+		_check("écran : échange présent dans le fichier", saved_screen_grabber != null
+			and saved_screen_grabber.location == "ship"
+			and saved_screen_grabber.cell == Vector2i(3, 2)
+			and saved_screen_rifle != null and saved_screen_rifle.location == "store")
+		for suffix in ["", ".bak", ".tmp"]:
+			var screen_file := App.absolute_path(screen_path + suffix)
+			if FileAccess.file_exists(screen_file):
+				DirAccess.remove_absolute(screen_file)
+		save_hangar.queue_free()
+
 	var report := {
 		"ok": _failures == 0,
 		"checks": _checks,
@@ -525,14 +645,22 @@ func _contains_module(state: ShipState, type_id: int, level: int) -> bool:
 
 
 func _store_module(type_id: int) -> ShipModule:
-	for module in _state.get_store_modules():
+	return _store_module_in(_state, type_id)
+
+
+func _store_module_in(state: ShipState, type_id: int) -> ShipModule:
+	for module in state.get_store_modules():
 		if module.type_id == type_id:
 			return module
 	return null
 
 
 func _store_index(module_id: String) -> int:
-	for index in range(_state.get_store_modules().size()):
-		if _state.get_store_modules()[index].id == module_id:
+	return _store_index_in(_state, module_id)
+
+
+func _store_index_in(state: ShipState, module_id: String) -> int:
+	for index in range(state.get_store_modules().size()):
+		if state.get_store_modules()[index].id == module_id:
 			return index
 	return 0

@@ -35,6 +35,9 @@ func run() -> Dictionary:
 	_test_economy()
 	_test_craft()
 	_test_shop_layout()
+	_test_shop_input()
+	_test_shop_sell()
+	_test_shop_scene_input()
 	_test_resources_and_containers()
 	_test_achievements()
 	_test_unlock_rules()
@@ -398,6 +401,7 @@ func _test_craft() -> void:
 		_check("dégâts R+1", int(preview.stat("damage", 0)) == 3)
 		_check("portée 95+25G", int(preview.stat("range", 0)) == 170)
 		_check("balles B", int(preview.stat("bulletsCount", 0)) == 1)
+		_check("recharge 90 frames", int(preview.stat("delay", 0)) == 90)
 		_check("PV 5+2(R+G+B)", int(preview.stat("HP", 0)) == 17)
 		_check("prix 4(R+G+B)", preview.price == 24 and int(preview.stat("price", 0)) == 24)
 		_check("ingénieurs utilisés", int(preview.stat("engineersUsed", 0)) == 6)
@@ -433,6 +437,7 @@ func _test_craft() -> void:
 		_check("statistiques fabriquées", int(module.stat("damage", 0)) == 3
 			and int(module.stat("range", 0)) == 145
 			and int(module.stat("bulletsCount", 0)) == 2
+			and int(module.stat("delay", 0)) == 90
 			and int(module.stat("HP", 0)) == 17)
 	_check("module hors du vaisseau", state.get_ship_modules().size() == 3)
 	_check("deuxième fabrication", bool(state.craft_module(2, 2, 2).get("ok", false)))
@@ -500,13 +505,51 @@ func _test_shop_layout() -> void:
 	_check("boutique défilable si nombreuses rangées", shop._max_scroll_row() > 0)
 	var first: Dictionary = shop.items[0]
 	var first_position := shop._item_rect(0).get_center()
-	shop._click_shop(first_position)
+	var first_price := int(first["price"])
+	var crystals_before := state.crystals
+	var modules_before := state.modules.size()
+	var store_before := state.get_store_modules().size()
+	var owned_before := shop._inventory_modules().size()
+	_check("cible de dépôt couvre le titre de l'inventaire",
+		ShopOverlay.INVENTORY_RECT.has_point(Vector2(12, 22)))
+	_check("inventaire aligné sur les modules possédés",
+		owned_before == state.modules.size())
+	shop._begin_press(first_position)
+	shop._end_press(first_position)
 	_check("première carte sélectionnée", shop.selected_index == 0)
-	var price := int(first["price"])
-	var count := state.modules.size()
-	shop._click_shop(first_position)
-	_check("achat débite le prix et ajoute le module",
-		state.crystals == 10000 - price and state.modules.size() == count + 1)
+	_check("un clic sélectionne sans acheter",
+		state.crystals == crystals_before and state.modules.size() == modules_before)
+	shop._begin_press(first_position)
+	shop._move_pointer(Vector2(650, 200), true)
+	shop._end_press(Vector2(650, 200))
+	_check("dépôt hors de l'inventaire sans achat",
+		state.crystals == crystals_before and state.modules.size() == modules_before
+		and shop.status.contains("inventaire"))
+	var inventory_target := ShopOverlay.INVENTORY_RECT.get_center()
+	shop._begin_press(first_position)
+	shop._move_pointer(inventory_target, true)
+	_check("glissement de la carte actif", shop.drag_index == 0)
+	shop._end_press(inventory_target)
+	_check("achat par glissement dans l'inventaire",
+		state.crystals == crystals_before - first_price
+		and state.modules.size() == modules_before + 1)
+	_check("module ajouté à l'inventaire",
+		state.get_store_modules().size() == store_before + 1)
+	_check("inventaire du shop mis à jour",
+		shop._inventory_modules().size() == owned_before + 1)
+	var second_position := shop._item_rect(1).get_center()
+	var crystals_after_drag := state.crystals
+	var modules_after_drag := state.modules.size()
+	shop._begin_press(second_position)
+	shop._end_press(second_position)
+	_check("un clic sélectionne la deuxième carte sans acheter",
+		shop.selected_index == 1 and state.crystals == crystals_after_drag
+		and state.modules.size() == modules_after_drag)
+	shop._begin_press(second_position)
+	shop._end_press(second_position)
+	_check("un second clic ne remplace pas le glissement",
+		shop.selected_index == 1 and state.crystals == crystals_after_drag
+		and state.modules.size() == modules_after_drag)
 	shop._scroll_by(999)
 	_check("défilement borné", shop._scroll_row == shop._max_scroll_row())
 	_check("première carte masquée", not shop._item_visible(first))
@@ -515,11 +558,412 @@ func _test_shop_layout() -> void:
 	var last_rect := shop._item_rect(last_index)
 	_check("dernière carte visible au-dessus des messages", shop._item_visible(last) \
 		and last_rect.end.y <= ShopOverlay.PREVIOUS_RECT.position.y)
-	shop._click_shop(last_rect.get_center())
+	shop._begin_press(last_rect.get_center())
+	shop._end_press(last_rect.get_center())
 	_check("dernière carte sélectionnable", shop.selected_index == last_index)
-	shop._click_shop(ShopOverlay.PREVIOUS_RECT.get_center())
+	shop._begin_press(ShopOverlay.PREVIOUS_RECT.get_center())
+	shop._end_press(ShopOverlay.PREVIOUS_RECT.get_center())
 	_check("retour vers la rangée précédente", shop._scroll_row == shop._max_scroll_row() - 1)
+	var premium_index := -1
+	for index in range(shop.items.size()):
+		if bool(shop.items[index]["premium"]):
+			premium_index = index
+			break
+	if premium_index >= 0:
+		var premium_store := state.get_store_modules().size()
+		_check("dépôt premium signalé", shop._drop_hint(premium_index) == "Premium indisponible")
+		shop._purchase_item(premium_index)
+		_check("module premium refusé dans la boutique",
+			state.get_store_modules().size() == premium_store)
+	for _index in range(30):
+		state.add_module(10, 1, "store")
+	var all_store := state.get_store_modules()
+	shop.set_state(state)
+	var visible := shop._inventory_visible_modules()
+	_check("inventaire plafonné aux modules récents",
+		visible.size() == ShopOverlay.INVENTORY_COLUMNS * ShopOverlay.INVENTORY_VISIBLE_ROWS
+		and visible[visible.size() - 1].id == all_store[all_store.size() - 1].id)
+	var inventory_scroll := shop._inventory_max_scroll_row()
+	_check("inventaire défilable au-delà de 24 modules", inventory_scroll > 0)
+	var arrow_down := InputEventMouseButton.new()
+	arrow_down.button_index = MOUSE_BUTTON_LEFT
+	arrow_down.pressed = true
+	arrow_down.position = ShopOverlay.INVENTORY_PREV_RECT.get_center()
+	shop._gui_input(arrow_down)
+	arrow_down.pressed = false
+	shop._gui_input(arrow_down)
+	_check("la flèche précédente défile l'inventaire",
+		shop._inventory_scroll_row == inventory_scroll - 1)
+	arrow_down.pressed = true
+	arrow_down.position = ShopOverlay.INVENTORY_NEXT_RECT.get_center()
+	shop._gui_input(arrow_down)
+	arrow_down.pressed = false
+	shop._gui_input(arrow_down)
+	_check("la flèche suivante défile l'inventaire",
+		shop._inventory_scroll_row == inventory_scroll)
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.position = ShopOverlay.INVENTORY_RECT.get_center()
+	shop._gui_input(wheel)
+	_check("la molette défile l'inventaire", shop._inventory_scroll_row == inventory_scroll - 1)
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	shop._gui_input(wheel)
+	_check("la molette revient à la page récente", shop._inventory_scroll_row == inventory_scroll)
+	var all_inventory := shop._inventory_modules()
+	shop._scroll_inventory_by(-inventory_scroll)
+	var first_page := shop._inventory_visible_modules()
+	_check("les anciens modules restent accessibles par défilement",
+		first_page.size() == ShopOverlay.INVENTORY_COLUMNS * ShopOverlay.INVENTORY_VISIBLE_ROWS
+		and first_page[0].id == all_inventory[0].id)
+	var oldest_hit := shop._inventory_module_at(shop._inventory_slot_center(0))
+	_check("le hit-test suit la page d'inventaire",
+		oldest_hit != null and oldest_hit.id == all_inventory[0].id)
+	var oldest_before := state.modules.size()
+	var oldest_crystals := state.crystals
+	shop._begin_press(shop._inventory_slot_center(0))
+	shop._move_pointer(ShopOverlay.SELL_RECT.get_center(), true)
+	shop._end_press(ShopOverlay.SELL_RECT.get_center())
+	_check("vente d'un ancien module après défilement",
+		state.modules.size() == oldest_before - 1 and state.crystals > oldest_crystals)
 	shop.free()
+	var poor := _state()
+	poor.crystals = 0
+	var poor_shop := ShopOverlay.new()
+	poor_shop.set_state(poor)
+	var poor_store := poor.get_store_modules().size()
+	var poor_position := poor_shop._item_rect(0).get_center()
+	_check("dépôt sans cristaux signalé",
+		poor_shop._drop_hint(0) == "Cristaux insuffisants")
+	poor_shop._begin_press(poor_position)
+	poor_shop._move_pointer(ShopOverlay.INVENTORY_RECT.get_center(), true)
+	poor_shop._end_press(ShopOverlay.INVENTORY_RECT.get_center())
+	_check("glissement refusé sans cristaux",
+		poor.get_store_modules().size() == poor_store)
+	poor_shop.free()
+	_end()
+
+
+func _test_shop_input() -> void:
+	_start("shop input")
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		_check("arbre de scène disponible", false)
+		_end()
+		return
+	var host := Control.new()
+	host.size = Vector2(App.STAGE_SIZE)
+	host.visible = false
+	tree.root.add_child(host)
+	var state := _state()
+	state.crystals = 10000
+	var shop := ShopOverlay.new()
+	shop.size = Vector2(App.STAGE_SIZE)
+	host.add_child(shop)
+	shop.set_state(state)
+	var start := shop._item_rect(0).get_center()
+	var target := ShopOverlay.INVENTORY_RECT.get_center()
+	var before := state.get_store_modules().size()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = start
+	shop._gui_input(press)
+	var motion := InputEventMouseMotion.new()
+	motion.position = target
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	shop._gui_input(motion)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = target
+	shop._gui_input(release)
+	_check("glissement souris via gui_input achète",
+		state.get_store_modules().size() == before + 1)
+	var after_mouse := state.get_store_modules().size()
+	shop._begin_press(start)
+	shop._move_pointer(target, true)
+	_check("glissement actif avant sortie", shop.drag_index == 0)
+	shop._notification(Control.NOTIFICATION_MOUSE_EXIT)
+	_check("sortie de souris annule le glissement", shop.drag_index == -1
+		and state.get_store_modules().size() == after_mouse)
+	shop._begin_press(start)
+	shop._move_pointer(target, true)
+	shop._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check("perte de focus annule le glissement", shop.drag_index == -1
+		and state.get_store_modules().size() == after_mouse)
+	var touch_state := _state()
+	touch_state.crystals = 10000
+	var touch_shop := ShopOverlay.new()
+	touch_shop.size = Vector2(App.STAGE_SIZE)
+	host.add_child(touch_shop)
+	touch_shop.set_state(touch_state)
+	var touch_start := touch_shop._item_rect(0).get_center()
+	var touch_before := touch_state.get_store_modules().size()
+	var down := InputEventScreenTouch.new()
+	down.index = 0
+	down.pressed = true
+	down.position = touch_start
+	touch_shop._gui_input(down)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 0
+	drag.position = target
+	drag.relative = target - touch_start
+	touch_shop._gui_input(drag)
+	var up := InputEventScreenTouch.new()
+	up.index = 0
+	up.pressed = false
+	up.position = target
+	touch_shop._gui_input(up)
+	_check("glissement tactile via gui_input achète",
+		touch_state.get_store_modules().size() == touch_before + 1)
+	_check("souris réactivée après le tactile", not touch_shop._touch_active)
+	var touch_before_cancel := touch_state.get_store_modules().size()
+	touch_shop._gui_input(down)
+	touch_shop._gui_input(drag)
+	touch_shop._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_check("perte de focus annule aussi le tactile",
+		not touch_shop._touch_active and touch_shop.drag_index == -1
+		and touch_state.get_store_modules().size() == touch_before_cancel)
+	var mouse_after_touch := InputEventMouseButton.new()
+	mouse_after_touch.button_index = MOUSE_BUTTON_LEFT
+	mouse_after_touch.pressed = true
+	mouse_after_touch.position = touch_shop._item_rect(1).get_center()
+	touch_shop._gui_input(mouse_after_touch)
+	_check("souris utilisable après annulation tactile",
+		touch_shop.selected_index == 1)
+	mouse_after_touch.pressed = false
+	touch_shop._gui_input(mouse_after_touch)
+	tree.root.remove_child(host)
+	host.free()
+	_end()
+
+
+func _test_shop_sell() -> void:
+	_start("shop sell")
+	var state := _state()
+	state.crystals = 100
+	var shop := ShopOverlay.new()
+	shop.set_state(state)
+	var visible := shop._inventory_visible_modules()
+	if visible.is_empty():
+		_check("module à vendre disponible", false)
+		shop.free()
+		_end()
+		return
+	var module: ShipModule = visible[0]
+	var refund := ProgressRules.sell_price(module.price)
+	var total_before := state.modules.size()
+	var crystals_before := state.crystals
+	var start := shop._inventory_slot_center(0)
+	var target := ShopOverlay.SELL_RECT.get_center()
+	shop._begin_press(start)
+	shop._end_press(start)
+	_check("un clic dans l'inventaire ne vend pas",
+		state.modules.size() == total_before and state.crystals == crystals_before)
+	shop._begin_press(start)
+	shop._move_pointer(Vector2(300, 120), true)
+	shop._end_press(Vector2(300, 120))
+	_check("un dépôt hors de l'encart ne vend pas",
+		state.modules.size() == total_before and state.crystals == crystals_before
+		and shop.status.contains("VENDRE"))
+	shop._begin_press(start)
+	shop._move_pointer(target, true)
+	_check("glissement d'un module possédé actif",
+		shop._inventory_drag_id == module.id)
+	shop._end_press(target)
+	_check("vente par glissement dans l'encart",
+		state.modules.size() == total_before - 1
+		and state.crystals == crystals_before + refund)
+	_check("statut de revente affiché", shop.status.contains("Vendu"))
+	var vital: ShipModule = state.get_ship_modules()[0]
+	var vital_preview := shop._sell_preview(vital.id)
+	_check("module vital non vendable",
+		not bool(vital_preview.get("ok", true))
+		and str(vital_preview.get("reason", "")).contains("Vaisseau"))
+	shop.free()
+	var target_state := _state()
+	target_state.crystals = 10000
+	var target_shop := ShopOverlay.new()
+	target_shop.set_state(target_state)
+	var target_before := target_state.get_store_modules().size()
+	var target_start := target_shop._item_rect(0).get_center()
+	target_shop._begin_press(target_start)
+	target_shop._move_pointer(ShopOverlay.SELL_RECT.get_center(), true)
+	target_shop._end_press(ShopOverlay.SELL_RECT.get_center())
+	_check("une carte de boutique déposée sur VENDRE achète",
+		target_state.get_store_modules().size() == target_before + 1)
+	target_shop.free()
+	var premium_state := _state()
+	var premium_shop := ShopOverlay.new()
+	premium_shop.set_state(premium_state)
+	var premium_item: Dictionary = {}
+	for item in premium_shop.items:
+		if bool(item["premium"]):
+			premium_item = item
+			break
+	var premium_module: ShipModule = premium_state.add_module(
+		int(premium_item.get("type", -1)), int(premium_item.get("level", 1)), "store")
+	_check("module premium de test ajouté", premium_module != null)
+	if premium_module != null:
+		premium_shop.set_state(premium_state)
+		var premium_visible := premium_shop._inventory_visible_modules()
+		var premium_slot := -1
+		for index in range(premium_visible.size()):
+			if premium_visible[index].id == premium_module.id:
+				premium_slot = index
+				break
+		var premium_before := premium_state.modules.size()
+		if premium_slot >= 0:
+			premium_shop._begin_press(premium_shop._inventory_slot_center(premium_slot))
+			premium_shop._move_pointer(ShopOverlay.SELL_RECT.get_center(), true)
+			premium_shop._end_press(ShopOverlay.SELL_RECT.get_center())
+		_check("module premium non vendable",
+			premium_state.modules.size() == premium_before
+			and premium_shop.status.contains("Premium"))
+	premium_shop.free()
+	var equipped_state := _state()
+	var equipped_shop := ShopOverlay.new()
+	var equipped_module: ShipModule = null
+	for cell in [Vector2i(3, 3), Vector2i(4, 1), Vector2i(3, 2), Vector2i(5, 2)]:
+		equipped_module = equipped_state.add_module(10, 1, "ship", cell)
+		if equipped_module != null:
+			break
+	_check("module équipé de test ajouté", equipped_module != null)
+	if equipped_module != null:
+		equipped_shop.set_state(equipped_state)
+		var equipped_visible := equipped_shop._inventory_visible_modules()
+		var equipped_slot := -1
+		for index in range(equipped_visible.size()):
+			if equipped_visible[index].id == equipped_module.id:
+				equipped_slot = index
+				break
+		var equipped_before := equipped_state.modules.size()
+		var equipped_crystals := equipped_state.crystals
+		if equipped_slot >= 0:
+			equipped_shop._begin_press(equipped_shop._inventory_slot_center(equipped_slot))
+			equipped_shop._move_pointer(ShopOverlay.SELL_RECT.get_center(), true)
+			equipped_shop._end_press(ShopOverlay.SELL_RECT.get_center())
+		_check("vente d'un module équipé valide",
+			equipped_state.modules.size() == equipped_before - 1
+			and equipped_state.is_valid()
+			and equipped_state.crystals > equipped_crystals)
+	equipped_shop.free()
+	var touch_state := _state()
+	var touch_shop := ShopOverlay.new()
+	touch_shop.set_state(touch_state)
+	var touch_module: ShipModule = touch_shop._inventory_visible_modules()[0]
+	var touch_before := touch_state.modules.size()
+	var touch_start := touch_shop._inventory_slot_center(0)
+	var touch_down := InputEventScreenTouch.new()
+	touch_down.index = 0
+	touch_down.pressed = true
+	touch_down.position = touch_start
+	touch_shop._gui_input(touch_down)
+	var touch_drag := InputEventScreenDrag.new()
+	touch_drag.index = 0
+	touch_drag.position = ShopOverlay.SELL_RECT.get_center()
+	touch_drag.relative = touch_drag.position - touch_start
+	touch_shop._gui_input(touch_drag)
+	_check("glissement tactile vers VENDRE actif",
+		touch_shop._inventory_drag_id == touch_module.id)
+	var touch_up := InputEventScreenTouch.new()
+	touch_up.index = 0
+	touch_up.pressed = false
+	touch_up.position = ShopOverlay.SELL_RECT.get_center()
+	touch_shop._gui_input(touch_up)
+	_check("vente tactile dans l'encart", touch_state.modules.size() == touch_before - 1)
+	touch_shop.free()
+	_end()
+
+
+func _test_shop_scene_input() -> void:
+	_start("shop scene input")
+	var tree := Engine.get_main_loop() as SceneTree
+	var packed := load("res://scenes/shop.tscn") as PackedScene
+	if tree == null or packed == null:
+		_check("scène boutique disponible", false)
+		_end()
+		return
+	var host := Control.new()
+	host.size = Vector2(App.STAGE_SIZE)
+	var old_window_size := tree.root.size
+	tree.root.size = Vector2i(App.STAGE_SIZE)
+	var parent: Node = tree.current_scene if tree.current_scene != null \
+		else (tree.root.get_child(0) if tree.root.get_child_count() > 0 else tree.root)
+	parent.add_child(host)
+	var screen := packed.instantiate() as Control
+	screen.size = Vector2(App.STAGE_SIZE)
+	host.add_child(screen)
+	if screen.get("overlay") == null:
+		## `_ready` peut être différé d'une frame hors d'une scène principale :
+		## construire explicitement le décor et la couche interactive.
+		screen.call("_build")
+		screen.call("_layout_stage")
+	parent.move_child(host, parent.get_child_count() - 1)
+	var state := _state()
+	state.crystals = 10000
+	screen.call("setup", {"renderMode": true, "state": state})
+	var overlay := screen.get("overlay") as ShopOverlay
+	var stage := screen.get("_stage") as Control
+	if overlay == null or stage == null:
+		_check("overlay boutique disponible", false)
+		parent.remove_child(host)
+		host.free()
+		tree.root.size = old_window_size
+		_end()
+		return
+	_check("scène boutique à l'échelle 1", stage.scale.is_equal_approx(Vector2.ONE)
+		and stage.position.is_equal_approx(Vector2.ZERO))
+	var start := overlay._item_rect(0).get_center()
+	var target := ShopOverlay.INVENTORY_RECT.get_center()
+	var before := state.get_store_modules().size()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = start
+	tree.root.push_input(press, true)
+	_check("pression transmise à la boutique", overlay.selected_index == 0)
+	var motion := InputEventMouseMotion.new()
+	motion.position = target
+	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+	tree.root.push_input(motion, true)
+	_check("glissement transmis à la boutique", overlay.drag_index == 0)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.position = target
+	tree.root.push_input(release, true)
+	_check("glissement réel dans ShopScreen achète",
+		state.get_store_modules().size() == before + 1)
+	var bought: ShipModule = state.get_store_modules()[state.get_store_modules().size() - 1]
+	var inventory := overlay._inventory_modules()
+	var bought_slot := inventory.find(bought)
+	_check("module acheté visible dans l'inventaire de la scène", bought_slot >= 0)
+	if bought_slot >= 0:
+		var crystals_after_buy := state.crystals
+		var sell_start := overlay._inventory_slot_center(bought_slot)
+		var sell_target := ShopOverlay.SELL_RECT.get_center()
+		var sell_press := InputEventMouseButton.new()
+		sell_press.button_index = MOUSE_BUTTON_LEFT
+		sell_press.pressed = true
+		sell_press.position = sell_start
+		tree.root.push_input(sell_press, true)
+		var sell_motion := InputEventMouseMotion.new()
+		sell_motion.position = sell_target
+		sell_motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+		tree.root.push_input(sell_motion, true)
+		var sell_release := InputEventMouseButton.new()
+		sell_release.button_index = MOUSE_BUTTON_LEFT
+		sell_release.pressed = false
+		sell_release.position = sell_target
+		tree.root.push_input(sell_release, true)
+		_check("glissement réel dans ShopScreen vend",
+			state.get_store_modules().size() == before
+			and state.crystals > crystals_after_buy)
+	parent.remove_child(host)
+	host.free()
+	tree.root.size = old_window_size
 	_end()
 
 

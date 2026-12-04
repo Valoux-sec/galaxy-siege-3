@@ -149,9 +149,10 @@ construit sur la scène extraite (`Data/scenes.json`, 91 nœuds) :
   95+25G, B, 5+2(R+G+B), 4(R+G+B))` à alpha 0,5 au-dessus de la plateforme,
   cercle de portée et `DescriptionFrame` : panneau `UI_descriptinPanel` à
   (259, 434), portrait `UI_eng_portr` à (44, 422) échelle 1, titre
-  `<nom> (level N)` et quatre lignes `txt1..4` (prix, PV, dégâts, portée) aux
-  quatre coins du panneau. Les messages (`FlyText`) s'affichent au-dessus du
-  bouton cliqué.
+  `<nom> (level N)`, quatre lignes `txt1..4` (prix, PV, dégâts, portée) aux
+  quatre coins du panneau et `txt5` pour la recharge. Le type 50 conserve le
+  `delay` de 90 frames de `Module.updateView`, soit `Recharge : 1.50 s`.
+  Les messages (`FlyText`) s'affichent au-dessus du bouton cliqué.
 - `ShipState.craft_preview()` / `craft_module()` portent les formules et les
   contrôles : `NEED_R*` pour une couleur manquante, limite d'ingénieurs,
   cristaux disponibles, module type 50 rangé dans le stock, cristaux débités
@@ -314,6 +315,61 @@ Fichiers : `scripts/viewer/module_lab.gd`, `scenes/module_lab.tscn`,
 (`--module-lab`, `--render-modules`, `--verify-modules`), `router.gd` (route
 `modules`), `main.gd` (mode rendu, suite, ouverture), `hangar_assets.gd`
 (`draw_layers`).
+
+### 2.10 Tourelle LASER niveau 1 HD (4 décembre 2026)
+
+Demande : « J't'ai mis newmodelelaserniveau1hd.png pour le remplacer au
+niveau 1 des tourelles, adapte les animations, sa position et les tirs ainsi
+que l'origine du tir ». Le LASER du joueur (type 15) garde son canon généré
+aux niveaux 2 à 10 ; seul le niveau 1 reçoit le PNG fourni
+(`assets/sprites/newmodelelaserniveau1hd.png`, 746 × 373, zone dense
+699 × 327, 703 × 367 avec le halo).
+
+Le modèle est une couche `weapon` unique, dessinée à la place du canon
+`TextureGenerator` :
+
+- largeur visible ramenée à **60 px** (échelle 0,08535), soit environ 31 px
+  avec le halo. Le carter fait environ 26 px et tient dans la cellule de
+  50 px ; le canon de 46 px dépasse volontairement, comme les canons générés
+  de niveau élevé ;
+- pivot source à **x = 196**, au centre de masse du carter (mesuré sur l'art),
+  et non au centre du PNG qui contient tout le canon à droite. Le décalage de
+  couche résultant est `(15,11 ; 0,21)` px : le carter tourne autour du module,
+  le canon dépasse de 46,0 px et la crosse recule de 14,0 px ;
+- `HangarAssets.gun_metrics()` renvoie ce `midPoint` et ce `shootPoint`
+  mesurés sur les pixels opaques, donc `GameGun` place la bouche et le feu de
+  bouche (3 px devant) au bout du nouveau canon. La rotation de visée, le recul
+  `GameGun.recoil` et l'échelle de la couche restent les mécanismes existants ;
+  aucun autre type ni niveau n'est modifié ;
+- le LASER HD ne reprend pas le pré-roulement de trois pas de `Bullet.as` :
+  son centre est avancé de `demi-longueur - 1 pas`, donc le premier pas de
+  simulation de 10 px place exactement la queue du trait (long de 21,6 px)
+  sur la bouche, au lieu des 19 px de vide laissés par l'ancien décalage. Le
+  calcul suit l'échelle du projectile, donc reste valable si les dégâts font
+  varier la longueur du trait. Les LASER des niveaux 2 à 10 gardent le
+  comportement d'origine ;
+- le même `module_layers()` alimente le hangar, la boutique, l'atelier de
+  craft, l'atelier des modules, les icônes de récompense et la vue en vol,
+  donc le remplacement est identique partout. Les icônes de récompense
+  appliquent désormais aussi l'offset de couche, sans quoi le canon HD
+  dépassait de leur cadre, et n'affichent plus la barre de PV statique comme
+  la boutique et la vue en vol ;
+- le PNG est lu directement en développement et via la texture importée dans
+  un export, comme `base.png` et `cockpit.png`. Son fichier `.import` est
+  explicitement livré avec lui (exception dans `.gitignore`) pour qu'un
+  checkout propre dispose de la texture sans repasser par l'éditeur.
+
+Contrôles : `--verify-game` (contrôles ajoutés : chargement du PNG, largeur
+visible, pivot, couche et échelle, bouche mesurée sur l'art et sur un bord
+visible indépendant, point de sortie runtime, feu de bouche, non-régression
+des LASER 2 et 10 et des autres armes, pré-avance d'un pas, orientation et
+queue du trait sur la bouche après le premier pas),
+`--verify-hangar-ui`
+**120 / 120**, `--verify-modules` **43 / 43**, `--verify-enemies`
+**884 / 884** et `--verify-screens` **26 / 26**. Le pivot x = 196 a été
+vérifié sur un agrandissement du PNG avec repère (carter centré, canon à
+l'avant) ; aucune capture de partie réelle avec un tir joueur actif n'a été
+produite, le renderer nécessitant une fenêtre.
 
 ## 3. Vérifications réellement exécutées
 

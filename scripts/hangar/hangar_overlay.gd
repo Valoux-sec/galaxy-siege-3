@@ -261,16 +261,13 @@ func _draw_ship_modules() -> void:
 
 
 func _engine_module_ids() -> Array:
-	## Ship.addEngines : modules sans voisin sous eux, puis seuls le plus à
-	## gauche et le plus à droite reçoivent un réacteur.
+	## L'original ne pose que deux réacteurs aux extrémités de la rangée
+	## inférieure. Ici, chaque module sans voisin directement en dessous en
+	## reçoit un, pour que la rangée du bas soit équipée sur toute sa largeur.
 	var candidates: Array = []
 	for module in state.get_ship_modules():
 		if state.grid.module_at(module.cell + Vector2i.DOWN).is_empty():
 			candidates.append(module)
-	candidates.sort_custom(func(a: ShipModule, b: ShipModule) -> bool:
-		return a.cell.x < b.cell.x)
-	if candidates.size() > 2:
-		candidates = [candidates[0], candidates[candidates.size() - 1]]
 	var result: Array = []
 	for module in candidates:
 		result.append((module as ShipModule).id)
@@ -300,11 +297,11 @@ func flame_frames() -> float:
 
 func flame_pose() -> Vector2:
 	## Pose de la flamme : `x` = scaleX de la timeline `engine.f.tl` ; `y` =
-	## écart entre les centres de la plaque et de la flamme pour que son bord
-	## visible y reste collé. Toujours calculée depuis `flame_clock`, même figé,
-	## pour qu'une capture puisse viser une frame de pulsation précise.
+	## centre de la flamme sur l'axe de poussée, par rapport au centre du
+	## module. Toujours calculée depuis `flame_clock`, même figé, pour qu'une
+	## capture puisse viser une frame précise.
 	var scale_x := HangarAssets.flame_scale_x(flame_frames())
-	return Vector2(scale_x, HangarAssets.flame_offset(scale_x))
+	return Vector2(scale_x, HangarAssets.flame_center_x(scale_x))
 
 
 func is_frozen_at(frames: float) -> bool:
@@ -329,9 +326,9 @@ func _draw_engine(center: Vector2) -> void:
 	if flame == null:
 		return
 	var flame_size := flame.get_size()
-	var flame_scale := flame_pose().x
-	draw_set_transform(center + HangarAssets.flame_center_offset(flame_scale).rotated(root),
-		root, Vector2(flame_scale, 1))
+	var pose := flame_pose()
+	draw_set_transform(center + Vector2(pose.y, 0).rotated(root),
+		root, Vector2(pose.x, 1))
 	draw_texture_rect(flame, Rect2(-flame_size / 2.0, flame_size), false,
 		Color(1, 1, 1, 1))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -373,6 +370,9 @@ func _draw_drag() -> void:
 func _can_preview(module: ShipModule, cell: Vector2i) -> bool:
 	if state == null or module == null:
 		return false
+	var occupant := state.find_ship_module_at(cell)
+	if occupant != null and occupant.id != module.id:
+		return bool(state.can_swap_modules(module.id, occupant.id).get("ok", false))
 	var check := state.grid.can_place(cell, module.footprint, module.rotation,
 		module.id, module.allowed_rotations)
 	if not bool(check.get("ok", false)):
@@ -811,9 +811,13 @@ func _end_press(position: Vector2) -> void:
 		_cancel_drag()
 		return
 	var result: Dictionary
+	var target := Vector2i(-1, -1)
 	if point_in_grid(position):
-		var target := cell_at(position)
-		if module.location == "store":
+		target = cell_at(position)
+		var occupant := state.find_ship_module_at(target)
+		if occupant != null and occupant.id != module.id:
+			result = state.swap_modules(module.id, occupant.id)
+		elif module.location == "store":
 			result = state.place_from_store(module.id, target, module.rotation)
 		else:
 			result = state.move_module(module.id, target, module.rotation)
@@ -831,7 +835,7 @@ func _end_press(position: Vector2) -> void:
 			state_changed.emit()
 	else:
 		Audio.play_sfx(20)
-		_flash_result(module, str(result.get("reason", "Placement impossible.")))
+		_flash_result(module, str(result.get("reason", "Placement impossible.")), target)
 	selected_id = module.id
 	drag_id = ""
 	press_id = ""
@@ -929,12 +933,13 @@ func _remove_selected() -> void:
 	queue_redraw()
 
 
-func _flash_result(module: ShipModule, reason: String) -> void:
+func _flash_result(module: ShipModule, reason: String, target: Vector2i = Vector2i(-1, -1)) -> void:
 	_status_message = reason
 	_status_error = true
 	_status_timer = 4.0
 	_flash_cells.clear()
-	_flash_cells.append(module.cell)
+	var cell := target if state != null and state.grid.in_bounds(target) else module.cell
+	_flash_cells.append(cell)
 	_flash_timer = 1.1
 	queue_redraw()
 

@@ -51,11 +51,13 @@ const MESSAGE_POSITION := Vector2(375, 160)
 const ENGINEERS_POSITION := Vector2(468, 438)
 ## DescriptionFrame : panneau (179, 433) + (80, 1) et portrait (125, 431).
 ## `descFrame` (179, 433) : panneau (80, 1), portrait `image` (-135, -11),
-## titre (24, -29) et lignes `txt1..4` aux quatre coins du panneau.
+## titre (24, -29), lignes `txt1..4` aux quatre coins du panneau et `txt5`
+## sous elles pour la recharge du module fabriqué.
 const DESC_PANEL_POSITION := Vector2(259, 434)
 const DESC_PORTRAIT_POSITION := Vector2(44, 422)
 const DESC_PORTRAIT_SCALE := 1.0
-const DESC_LINES := [Vector2(90, 422), Vector2(218, 422), Vector2(90, 437), Vector2(218, 437)]
+const DESC_LINES := [Vector2(90, 422), Vector2(218, 422), Vector2(90, 437), Vector2(218, 437),
+	Vector2(90, 452)]
 const DESC_TEXT_COLOR := Color(0.85, 0.93, 0.97, 0.94)
 
 const ROW_ORDER := ["G", "R", "B"]
@@ -387,6 +389,24 @@ func _draw_message() -> void:
 		y += 12.0
 
 
+func description_lines() -> Array:
+	## Lignes de `Module.getDescText()` affichées par l'atelier. Le type 50 n'a
+	## ni capacité ni carburant ; sa recharge de 90 frames vaut 1.50 s.
+	var module := preview_module()
+	if module == null:
+		return []
+	var lines: Array = [
+		"Prix : %d" % module.price,
+		"PV : %d" % int(module.stat("HP", 0)),
+		"Dégâts : %d" % int(module.stat("damage", 0)),
+		"Portée : %d" % int(module.stat("range", 0)),
+	]
+	var delay := int(module.stat("delay", 0))
+	if delay > 0:
+		lines.append("Recharge : %.2f s" % (float(delay) / 60.0))
+	return lines
+
+
 func _draw_description() -> void:
 	var module := preview_module()
 	if module == null:
@@ -406,8 +426,8 @@ func _draw_description() -> void:
 			false, Color(1, 1, 1, 0.95))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var font_asset := HangarAssets.font()
-	# Module.getTitle : `<nom> <LEVEL_D>` ; les quatre lignes de getDescText
-	# occupent les coins du panneau (txt5 ne sert qu'aux modules plus longs).
+	# Module.getTitle : `<nom> <LEVEL_D>` ; les lignes de getDescText occupent
+	# les quatre coins du panneau puis la cinquième ligne, sous les autres.
 	var title := DataStore.get_text(module.name_key, "default")
 	if title.is_empty():
 		title = module.name_key
@@ -417,13 +437,8 @@ func _draw_description() -> void:
 	draw_string(font_asset, Vector2(75, 408),
 		"%s %s" % [title, level_text.replace("%", str(module.level))],
 		HORIZONTAL_ALIGNMENT_CENTER, 256.0, 11, Color("#f2e6ff"))
-	var lines: Array = [
-		"Prix : %d" % module.price,
-		"PV : %d" % int(module.stat("HP", 0)),
-		"Dégâts : %d" % int(module.stat("damage", 0)),
-		"Portée : %d" % int(module.stat("range", 0)),
-	]
-	for index in lines.size():
+	var lines := description_lines()
+	for index in mini(lines.size(), DESC_LINES.size()):
 		var position: Vector2 = DESC_LINES[index]
 		draw_string(font_asset, position, str(lines[index]),
 			HORIZONTAL_ALIGNMENT_LEFT, 120.0, 9, DESC_TEXT_COLOR)

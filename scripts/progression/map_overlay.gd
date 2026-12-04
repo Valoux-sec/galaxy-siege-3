@@ -17,17 +17,20 @@ const INFO_RECT := Rect2(362, 412, 62, 52)
 const INFO_CLOSE_RECT := Rect2(646, 116, 88, 34)
 const CLICK_THRESHOLD := 8.0
 const NODE_RADIUS := 30.0
-## Glissement : la carte suit le doigt 1:1, poursuit sur son élan puis se
-## recale sur la colonne la plus proche. MapScene.as faisait défiler `layer`
-## avec `xSpeed`/`ySpeed` et changeait de colonne tous les 210 px.
+## Glissement : la carte suit le doigt 1:1, poursuit sur son élan et reste
+## là où le joueur la laisse. Le prochain passage par le menu repart de la
+## planète courante (`set_state`), sans conserver le déplacement précédent.
+## MapScene.as faisait défiler `layer` avec `xSpeed`/`ySpeed` et changeait de
+## colonne tous les 210 px.
 const PAN_FRICTION := 4.5
 const PAN_MIN_SPEED := 45.0
 ## Plafond de vitesse : un geste d'une frame ne doit pas envoyer la carte à
 ## plusieurs centaines de pixels par seconde.
 const PAN_MAX_SPEED := 2200.0
-## Course verticale : la carte se laisse tirer un peu, puis revient en place.
-const PAN_VERTICAL := 90.0
-const PAN_SETTLE := 18.0
+## Course verticale : assez large pour cadrer la planète courante, y compris
+## sur les rangées extrêmes de la fenêtre de cinq lignes. Le relâchement ne
+## ramène pas la carte au centre.
+const PAN_VERTICAL := 400.0
 ## MapScene.as : `grid.x_shift += layer.xSpeed / -128`. Le décalage visuel
 ## va dans le même sens que la carte ; à 64 px par tuile, cela fait un
 ## demi-pixel de grille par pixel de carte.
@@ -52,6 +55,9 @@ var _panning := false
 var _pan_last := Vector2.ZERO
 var _pan_velocity := Vector2.ZERO
 var _last_motion := 0.0
+## Position de repos de la vue sur la planète courante. Elle peut être non
+## nulle : la planète n'est pas forcément au pixel central de sa colonne.
+var _home_offset := Vector2.ZERO
 ## Dernière planète décrite : MapScene.as laisse `descFrame` affiché pendant
 ## le défilement, même quand l'étoile sort de la fenêtre.
 var _described: Dictionary = {}
@@ -73,19 +79,37 @@ func _ready() -> void:
 
 func set_state(value: ShipState) -> void:
 	state = value
-	shift_x = clampi(state.current_level.x if state != null else 0, 0, ProgressRules.FINAL_LEVEL)
-	view_offset = Vector2.ZERO
-	set_grid_shift(Vector2.ZERO)
 	_described = {}
-	_panning = false
-	_pan_velocity = Vector2.ZERO
-	_rebuild()
-	_choose_default()
+	_recenter_on_current(true)
 	queue_redraw()
 	# Sans focus, les flèches ne font rien : la carte doit pouvoir se déplacer
 	# au clavier dès son ouverture, sans clic préalable.
 	if is_inside_tree():
 		grab_focus.call_deferred()
+
+
+func _recenter_on_current(reset_selection := false) -> void:
+	## Replace la colonne sur la planète courante et remet la vue à son point
+	## de repos. Appelé à l'ouverture, par Échap/Annuler et à la réouverture :
+	## le pan libre n'est jamais conservé d'une visite à l'autre.
+	_panning = false
+	_pan_velocity = Vector2.ZERO
+	var current_x := state.current_level.x if state != null else shift_x
+	shift_x = clampi(current_x, 0, ProgressRules.FINAL_LEVEL)
+	_rebuild()
+	view_offset = Vector2.ZERO
+	var current := _node_at_level(current_x, state.current_level.y) if state != null else {}
+	if not current.is_empty():
+		view_offset = MapModel.CENTER - Vector2(float(current["x"]), float(current["y"]))
+	_clamp_view()
+	_home_offset = view_offset
+	set_grid_shift(Vector2.ZERO)
+	if reset_selection:
+		selected_key = ""
+	if selected_node().is_empty():
+		selected_key = ""
+		_choose_default()
+	queue_redraw()
 
 
 func set_shift(value: int) -> void:
@@ -189,7 +213,6 @@ func _process(delta: float) -> void:
 			_clamp_view()
 		else:
 			_pan_velocity = Vector2.ZERO
-			_settle_view(delta)
 		_advance_grid_shift(before)
 	queue_redraw()
 
@@ -272,31 +295,6 @@ func _clamp_view() -> void:
 	if shift_x >= ProgressRules.FINAL_LEVEL and view_offset.x < 0.0:
 		view_offset.x = 0.0
 	view_offset.y = clampf(view_offset.y, -PAN_VERTICAL, PAN_VERTICAL)
-
-
-func _settle_view(delta: float) -> void:
-	# Au repos, la colonne la plus proche reprend sa place : au-delà d'une
-	# demi-colonne on bascule sur la voisine, puis on revient doucement à zéro.
-	if view_offset.x > MapModel.X_STEP / 2.0:
-		var before := shift_x
-		set_shift(shift_x - 1)
-		if shift_x != before:
-			view_offset.x -= MapModel.X_STEP
-	elif view_offset.x < -MapModel.X_STEP / 2.0:
-		var before := shift_x
-		set_shift(shift_x + 1)
-		if shift_x != before:
-			view_offset.x += MapModel.X_STEP
-	if is_zero_approx(view_offset.x) and is_zero_approx(view_offset.y):
-		view_offset = Vector2.ZERO
-		return
-	var weight := minf(1.0, delta * PAN_SETTLE)
-	view_offset.x = lerpf(view_offset.x, 0.0, weight)
-	view_offset.y = lerpf(view_offset.y, 0.0, weight)
-	if absf(view_offset.x) < 0.5:
-		view_offset.x = 0.0
-	if absf(view_offset.y) < 0.5:
-		view_offset.y = 0.0
 
 
 # --- Dessin -----------------------------------------------------------------
@@ -456,8 +454,13 @@ func button_visibility() -> Dictionary:
 		"ok": not node.is_empty() and bool(node["available"]),
 		"info": not node.is_empty() and not bool(node["completed"]),
 		"cancel": shift_x != 0 \
-			or not state.is_level_completed(state.current_level.x, state.current_level.y),
+			or not state.is_level_completed(state.current_level.x, state.current_level.y) \
+			or _panning or not _is_at_home(),
 	}
+
+
+func _is_at_home() -> bool:
+	return view_offset.distance_to(_home_offset) <= 0.5
 
 
 func _draw_buttons() -> void:
@@ -763,14 +766,11 @@ func _confirm() -> void:
 
 
 func _cancel() -> void:
-	# Esc recale d'abord la carte (le glissement en cours se résorbe tout seul),
-	# puis sort au second appui.
-	if not view_offset.is_zero_approx():
-		_panning = false
-		_pan_velocity = Vector2.ZERO
-		return
-	if shift_x != (state.current_level.x if state != null else shift_x):
-		_shift_user(state.current_level.x)
-		_choose_default()
+	# Esc ramène d'abord la vue sur la planète courante, puis sort au second
+	# appui. Le recentrage est explicite : un simple relâchement de glissement
+	# ne déplace plus la carte.
+	var current_x := state.current_level.x if state != null else shift_x
+	if _panning or shift_x != current_x or not _is_at_home():
+		_recenter_on_current()
 		return
 	back_requested.emit()

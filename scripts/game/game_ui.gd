@@ -269,8 +269,18 @@ func _draw_reward_choice(index: int, option: Dictionary) -> void:
 				continue
 			var texture_size := texture.get_size()
 			var layer_scale: Vector2 = layer.get("scale", Vector2.ONE)
-			draw_set_transform(rect.position + Vector2(rect.size.x - 28, 17),
-				float(layer.get("rotation", 0.0)), Vector2(0.42, 0.42) * layer_scale)
+			var icon_offset: Vector2 = layer.get("offset", Vector2.ZERO)
+			# Comme la boutique et la vue en vol, la carte de récompense
+			# n'affiche pas la barre de PV statique du module.
+			if icon_offset == Vector2(-18, 0) and layer_scale == Vector2(1, 1.5):
+				continue
+			var icon_scale := 0.42
+			# Dans cette carte, les modules sont dessinés à plat (sans la
+			# rotation -90° du hangar) : l'offset de couche suit donc le même
+			# repère. Sans lui, le canon HD dépassait à gauche de son icône.
+			draw_set_transform(rect.position + Vector2(rect.size.x - 28, 17)
+				+ icon_offset * icon_scale, float(layer.get("rotation", 0.0)),
+				Vector2(icon_scale, icon_scale) * layer_scale)
 			draw_texture_rect(texture, Rect2(-texture_size / 2.0, texture_size), false,
 				Color(1, 1, 1, 0.95))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

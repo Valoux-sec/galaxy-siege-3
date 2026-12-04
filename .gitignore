@@ -3,6 +3,9 @@
 *.translation
 # Métadonnées d'import régénérées par l'éditeur (les assets restent versionnés)
 *.import
+# L'import de la tourelle LASER HD est livré avec son PNG pour que l'export
+# dispose de la texture même sans passage préalable par l'éditeur.
+!assets/sprites/newmodelelaserniveau1hd.png.import
 
 # Moteur portable local (non versionné)
 tools/godot/

@@ -109,6 +109,64 @@ func remove(id: String) -> bool:
 	return true
 
 
+func can_swap(first_id: String, second_id: String) -> Dictionary:
+	## Échange les origines de deux modules. Les empreintes et rotations sont
+	## conservées : chaque module doit pouvoir occuper la case de l'autre sans
+	## collision avec les modules restants ni entre les deux empreintes.
+	if first_id == second_id:
+		return _failure("same", "Modules identiques.")
+	if not placements.has(first_id) or not placements.has(second_id):
+		return _failure("missing", "Module absent de la grille.")
+	var first: Dictionary = placements[first_id]
+	var second: Dictionary = placements[second_id]
+	var first_cell: Vector2i = first["cell"]
+	var second_cell: Vector2i = second["cell"]
+	var first_footprint: Vector2i = first["footprint"]
+	var second_footprint: Vector2i = second["footprint"]
+	var first_cells := cells_for(second_cell, first_footprint, int(first["rotation"]))
+	var second_cells := cells_for(first_cell, second_footprint, int(second["rotation"]))
+	for value in first_cells + second_cells:
+		var cell: Vector2i = value
+		if not in_bounds(cell):
+			return _failure("bounds", "Placement hors de la grille.")
+	var occupied := {}
+	for id in placements.keys():
+		if id == first_id or id == second_id:
+			continue
+		for value in placements[id].get("cells", []):
+			occupied[value] = true
+	var swapped := {}
+	for value in first_cells:
+		var cell: Vector2i = value
+		if occupied.has(cell):
+			return _failure("collision", "Cette case est déjà occupée.")
+		swapped[cell] = first_id
+	for value in second_cells:
+		var cell: Vector2i = value
+		if occupied.has(cell) or swapped.has(cell):
+			return _failure("collision", "Cette case est déjà occupée.")
+	return {
+		"ok": true,
+		"firstCells": first_cells,
+		"secondCells": second_cells,
+	}
+
+
+func swap(first_id: String, second_id: String) -> Dictionary:
+	var check := can_swap(first_id, second_id)
+	if not bool(check.get("ok", false)):
+		return check
+	var first: Dictionary = placements[first_id]
+	var second: Dictionary = placements[second_id]
+	var first_cell: Vector2i = first["cell"]
+	var second_cell: Vector2i = second["cell"]
+	first["cell"] = second_cell
+	first["cells"] = check["firstCells"]
+	second["cell"] = first_cell
+	second["cells"] = check["secondCells"]
+	return check
+
+
 func placement(id: String) -> Dictionary:
 	var value: Variant = placements.get(id, {})
 	return value if typeof(value) == TYPE_DICTIONARY else {}

@@ -662,31 +662,35 @@ func _ship_center_shift() -> Vector2:
 	return Vector2(-(max_x + min_x) / 2.0, -(max_y + min_y) / 2.0)
 
 
-func _draw_engines() -> void:
-	# Les réacteurs restent visibles à l'arrêt : `engine_on` ne sert qu'à
-	# accentuer la poussée. L'original ne masque que les flammes, et
-	# seulement quand le carburant est épuisé.
-	var thrusting := controller.ship.engine_on
-	var frames := float(controller.state.time_frames)
+static func engine_modules(modules: Array) -> Array:
+	## Chaque module sans voisin directement en dessous reçoit un réacteur.
+	## L'original n'en posait que deux aux extrémités ; on équipe ici toute la
+	## rangée inférieure pour rester cohérent avec le hangar.
 	var bottom_modules: Array = []
-	for module in controller.ship.modules:
-		var current := module as GameShipModule
+	for value in modules:
+		var current := value as GameShipModule
+		if current == null:
+			continue
 		var has_below := false
-		for other in controller.ship.modules:
+		for other in modules:
 			var candidate := other as GameShipModule
-			if candidate.cell == current.cell + Vector2i.DOWN:
+			if candidate != null and candidate.cell == current.cell + Vector2i.DOWN:
 				has_below = true
 				break
 		if not has_below:
 			bottom_modules.append(current)
-	# L'original ne pose que deux réacteurs, aux extrémités de la rangée
-	# inférieure (ou un seul si le vaisseau n'a qu'un module en bas).
 	bottom_modules.sort_custom(func(a: GameShipModule, b: GameShipModule) -> bool:
 		return a.position.x < b.position.x)
-	if bottom_modules.size() > 2:
-		bottom_modules = [bottom_modules[0], bottom_modules[-1]]
-	for index in range(bottom_modules.size()):
-		var module := bottom_modules[index] as GameShipModule
+	return bottom_modules
+
+
+func _draw_engines() -> void:
+	# Les réacteurs restent visibles à l'arrêt. Le port ne masque que les
+	# flammes, et seulement quand le carburant est épuisé.
+	var frames := float(controller.state.time_frames)
+	var bottom_modules := engine_modules(controller.ship.modules)
+	for value in bottom_modules:
+		var module := value as GameShipModule
 		var texture := HangarAssets.texture(79)
 		if texture == null:
 			continue
@@ -713,14 +717,11 @@ func _draw_engines() -> void:
 		# mesure qu'elle raccourcit, pour que son bord visible reste collé au
 		# réacteur. Tous les réacteurs partagent le cycle du vaisseau.
 		var flame_scale := HangarAssets.flame_scale_x(frames)
-		# `engine_on` ne rallonge jamais la flamme (elle se décollerait de la
-		# buse) : la poussée ne joue que sur son épaisseur.
-		var strength := 1.0 if thrusting else 0.92
 		# Le sprite d'origine pointe vers la gauche ; le tourner vers l'arrière.
 		_draw_texture_centered(flame,
 			screen + Vector2(0, HangarAssets.flame_offset(flame_scale)).rotated(ship_rotation),
 			ship_rotation + MODULE_ART_ROTATION,
-			Vector2(flame_scale, strength),
+			Vector2(flame_scale, 1),
 			Color(1, 1, 1, 1))
 
 

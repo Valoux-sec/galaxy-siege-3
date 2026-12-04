@@ -144,6 +144,9 @@ func _test_craft() -> void:
 		var preview = overlay.call("preview_module")
 		_check("aperçu du type 50", preview != null and preview.type_id == 50
 			and preview.level == 1)
+		var description: Array = overlay.call("description_lines")
+		_check("recharge dans la description", description.size() == 5
+			and description.has("Recharge : 1.50 s"), str(description))
 		var count := state.get_store_modules().size()
 		var result: Dictionary = overlay.call("craft")
 		_check("fabrication acceptée", bool(result.get("ok", false)))

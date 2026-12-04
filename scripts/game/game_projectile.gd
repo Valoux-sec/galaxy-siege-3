@@ -4,7 +4,8 @@ extends RefCounted
 ##
 ## - balle standard : vitesse 5, poursuite de la cible, alpha -0.1 quand la
 ##   cible meurt ;
-## - laser (frame 1) : vitesse 10, étirement x4, décalage de 3 pas ;
+## - laser (frame 1) : vitesse 10, étirement x4, décalage de 3 pas (supprimé
+##   pour le canon HD du LASER niveau 1, afin d'aligner la queue sur la bouche) ;
 ## - roquette : vitesse initiale 2,5 (composantes sin/cos comme Rocket.as),
 ##   accélération vers 8 par pas de 0,2, quatre redirections, cône d'explosion ;
 ## - champ de force : un tir ennemi qui entre dans le rond d'un bouclier 20/40
@@ -12,6 +13,10 @@ extends RefCounted
 
 const MAX_REDIRECTS := 4
 const WORLD_MARGIN := 400.0
+## Largeur de l'image 82 frame 1 (`Bullet_1`, 9 x 8) : elle sert à placer la
+## queue du trait sur la bouche quand le canon HD est plus long que la
+## distance de pré-roulement d'origine.
+const LASER_BEAM_WIDTH := 9.0
 
 var kind := "bullet"
 var position := Vector2.ZERO
@@ -40,7 +45,7 @@ var deflected_by := ""
 
 func setup_bullet(origin: Vector2, angle: float, damage_value: int,
 		bullet_type_value: int, target_ref: CombatTarget, owner_module: GameShipModule,
-		world_size: Vector2) -> void:
+		world_size: Vector2, align_tail_to_muzzle := false) -> void:
 	kind = "bullet"
 	position = origin
 	previous_position = origin
@@ -62,7 +67,17 @@ func setup_bullet(origin: Vector2, angle: float, damage_value: int,
 		stretch = 4.0
 		speed *= 2.0
 		velocity *= 2.0
-		position += velocity * 3.0
+		# Le LASER niveau 1 HD a un canon beaucoup plus long : le
+		# pré-roulement d'origine laisserait un vide entre la bouche et la
+		# queue du trait. On avance le centre de la demi-longueur du trait
+		# moins le premier pas de simulation, pour que ce pas place
+		# exactement la queue sur la bouche, quelle que soit l'échelle du
+		# projectile.
+		var advance := 3.0
+		if align_tail_to_muzzle:
+			var half_length := laser_beam_half_length(scale, stretch)
+			advance = maxf(0.0, half_length / speed - 1.0)
+		position += velocity * advance
 		previous_position = position
 
 
@@ -224,6 +239,11 @@ func _find_redirection_target(targets: Array) -> CombatTarget:
 			best_distance = distance
 			best = candidate
 	return best
+
+
+static func laser_beam_half_length(scale_value: float, stretch_value: float) -> float:
+	## Demi-longueur visible du trait laser, dans le repère du projectile.
+	return LASER_BEAM_WIDTH * scale_value * stretch_value * 0.5
 
 
 func _check_bounds(world_size: Vector2) -> void:

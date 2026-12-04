@@ -210,6 +210,124 @@ func move_module(id: String, cell: Vector2i, rotation: int = 0) -> Dictionary:
 	return _relocate(module, cell, rotation, false)
 
 
+func can_swap_modules(first_id: String, second_id: String) -> Dictionary:
+	## Aperçu d'un échange : soit deux modules déjà placés échangent leurs
+	## cases, soit un module du stock prend la case d'un module installé qui
+	## repart au stock. Le vaisseau doit rester valide après l'opération.
+	if first_id == second_id:
+		return _failure("same", "Modules identiques.")
+	var first := get_module(first_id)
+	var second := get_module(second_id)
+	if first == null or second == null:
+		return _failure("missing", "Module introuvable.")
+	if first.location == "ship" and second.location == "ship":
+		var geometry := grid.can_swap(first.id, second.id)
+		if not bool(geometry.get("ok", false)):
+			return geometry
+		for value in geometry.get("firstCells", []) + geometry.get("secondCells", []):
+			var cell: Vector2i = value
+			if not cell_is_unlocked(cell):
+				return _failure("locked", "Cette case n'est pas encore débloquée (port %d)." % port_size)
+		var valid := validate_ship()
+		if not bool(valid.get("ok", false)):
+			return valid
+		return {"ok": true, "cells": geometry.get("firstCells", [])
+			+ geometry.get("secondCells", [])}
+	if first.location == "store" and second.location == "store":
+		return _failure("both_in_store", "Les deux modules sont déjà dans le stock.")
+	if first.location != "ship" and first.location != "store":
+		return _failure("invalid", "Emplacement de module inconnu.")
+	if second.location != "ship" and second.location != "store":
+		return _failure("invalid", "Emplacement de module inconnu.")
+	var store_module: ShipModule = first if first.location == "store" else second
+	var ship_module: ShipModule = first if first.location == "ship" else second
+	var check := _validate_placement(store_module, ship_module.cell,
+		store_module.rotation, ship_module.id)
+	if not bool(check.get("ok", false)):
+		return check
+	var current := totals()
+	var adjusted := {
+		"cabins": int(current["cabins"]) - int(ship_module.stat("control", 0)) \
+			+ int(store_module.stat("control", 0)),
+		"fuel": int(current["fuel"]) - int(ship_module.stat("fuel", 0)) \
+			+ int(store_module.stat("fuel", 0)),
+		"capacity": int(current["capacity"]) - int(ship_module.stat("capacity", 0)) \
+			+ int(store_module.stat("capacity", 0)),
+	}
+	var valid := _validate_vital_totals(adjusted)
+	if not bool(valid.get("ok", false)):
+		return valid
+	return {"ok": true, "cells": check.get("cells", [])}
+
+
+func swap_modules(first_id: String, second_id: String) -> Dictionary:
+	## Échange transactionnel : en cas d'échec, les deux modules et la grille
+	## retrouvent exactement leur état précédent.
+	var preview := can_swap_modules(first_id, second_id)
+	if not bool(preview.get("ok", false)):
+		return preview
+	var first := get_module(first_id)
+	var second := get_module(second_id)
+	if first == null or second == null:
+		return _failure("missing", "Module introuvable.")
+	if first.location == "ship" and second.location == "ship":
+		return _swap_ship_modules(first, second)
+	var store_module: ShipModule = first if first.location == "store" else second
+	var ship_module: ShipModule = first if first.location == "ship" else second
+	return _swap_store_module(store_module, ship_module)
+
+
+func _swap_ship_modules(first: ShipModule, second: ShipModule) -> Dictionary:
+	var first_cell := first.cell
+	var second_cell := second.cell
+	var swapped := grid.swap(first.id, second.id)
+	if not bool(swapped.get("ok", false)):
+		return swapped
+	first.cell = second_cell
+	second.cell = first_cell
+	var valid := validate_ship()
+	if not bool(valid.get("ok", false)):
+		first.cell = first_cell
+		second.cell = second_cell
+		grid.swap(first.id, second.id)
+		return valid
+	return {"ok": true, "cells": swapped.get("firstCells", [])
+		+ swapped.get("secondCells", []), "message": "Modules échangés."}
+
+
+func _swap_store_module(store_module: ShipModule, ship_module: ShipModule) -> Dictionary:
+	var ship_cell := ship_module.cell
+	var ship_rotation := ship_module.rotation
+	var store_cell := store_module.cell
+	var store_rotation := store_module.rotation
+	grid.remove(ship_module.id)
+	var placed := grid.place(store_module.id, ship_cell, store_module.footprint,
+		store_rotation, store_module.allowed_rotations)
+	if not bool(placed.get("ok", false)):
+		grid.place(ship_module.id, ship_cell, ship_module.footprint,
+			ship_rotation, ship_module.allowed_rotations)
+		return placed
+	store_module.location = "ship"
+	store_module.cell = ship_cell
+	store_module.rotation = int(placed.get("rotation", store_rotation))
+	ship_module.location = "store"
+	ship_module.cell = Vector2i(-1, -1)
+	ship_module.rotation = 0
+	var valid := validate_ship()
+	if not bool(valid.get("ok", false)):
+		grid.remove(store_module.id)
+		store_module.location = "store"
+		store_module.cell = store_cell
+		store_module.rotation = store_rotation
+		ship_module.location = "ship"
+		ship_module.cell = ship_cell
+		ship_module.rotation = ship_rotation
+		grid.place(ship_module.id, ship_cell, ship_module.footprint,
+			ship_rotation, ship_module.allowed_rotations)
+		return valid
+	return {"ok": true, "cells": placed.get("cells", []), "message": "Modules échangés."}
+
+
 func remove_to_store(id: String) -> Dictionary:
 	var module := get_module(id)
 	if module == null:
@@ -232,17 +350,25 @@ func remove_to_store(id: String) -> Dictionary:
 	return {"ok": true, "cells": [], "message": "Module déplacé vers le stock."}
 
 
+func _validate_placement(module: ShipModule, cell: Vector2i, rotation: int,
+		ignore_id: String = "") -> Dictionary:
+	var check := grid.can_place(cell, module.footprint, rotation, ignore_id,
+		module.allowed_rotations)
+	if not bool(check.get("ok", false)):
+		return check
+	for value in check.get("cells", []):
+		if not cell_is_unlocked(value):
+			return _failure("locked", "Cette case n'est pas encore débloquée (port %d)." % port_size)
+	return check
+
+
 func _relocate(module: ShipModule, cell: Vector2i, rotation: int, from_store: bool) -> Dictionary:
 	var old_location := module.location
 	var old_cell := module.cell
 	var old_rotation := module.rotation
-	var check := grid.can_place(cell, module.footprint, rotation, module.id,
-		module.allowed_rotations)
+	var check := _validate_placement(module, cell, rotation, module.id)
 	if not bool(check.get("ok", false)):
-		return _failure(str(check.get("code", "invalid")), str(check.get("reason", "Placement impossible.")))
-	for value in check.get("cells", []):
-		if not cell_is_unlocked(value):
-			return _failure("locked", "Cette case n'est pas encore débloquée (port %d)." % port_size)
+		return check
 	var placed := grid.place(module.id, cell, module.footprint, rotation,
 		module.allowed_rotations)
 	if not bool(placed.get("ok", false)):
@@ -269,7 +395,10 @@ func _relocate(module: ShipModule, cell: Vector2i, rotation: int, from_store: bo
 
 
 func validate_ship() -> Dictionary:
-	var totals_data := totals()
+	return _validate_vital_totals(totals())
+
+
+func _validate_vital_totals(totals_data: Dictionary) -> Dictionary:
 	if int(totals_data.get("cabins", 0)) <= 0:
 		return {"ok": false, "code": "no_cabin", "reason": "Le vaisseau doit garder une cabine."}
 	if int(totals_data.get("fuel", 0)) <= 0:

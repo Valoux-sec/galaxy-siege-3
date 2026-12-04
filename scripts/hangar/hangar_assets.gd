@@ -22,25 +22,33 @@ const DEAD_TEXTURE_SIZE := Vector2i(53, 50)
 const CABIN_OVERRIDE_PATH := "res://assets/sprites/cockpit.png"
 const CABIN_TEXTURE_SIZE := Vector2i(54, 53)
 const CABIN_ART_ROTATION := PI / 2.0
+# Tourelle LASER niveau 1 : modèle HD fourni par le joueur. Le PNG regarde
+# vers la droite, comme les canons générés, mais son pivot est le centre de
+# masse du carter, pas le centre de l'image : le canon occupe toute la moitié
+# droite. On garde donc un point de pivot explicite (centroïde mesuré sur
+# l'art, x = 196) pour que la rotation, le recul et le point de sortie restent
+# solidaires du châssis. Le carter tient dans la cellule ; le long canon
+# dépasse volontairement, comme les canons générés de niveau élevé.
+const LASER_L1_OVERRIDE_PATH := "res://assets/sprites/newmodelelaserniveau1hd.png"
+const LASER_L1_VISIBLE_WIDTH := 60.0
+const LASER_L1_PIVOT_X := 196.0
 ## Module.getNew fixe `r = 4.71238898` sur chaque module : le hangar doit
 ## tourner l'art exactement comme le jeu (GameView.MODULE_ART_ROTATION).
 const MODULE_ART_ROTATION := -PI / 2.0
 ## Ship.addEngine : plaque 79 à midX -27, flamme 119 à midX -43. Le port
 ## remonte les deux de 3 px : le réacteur pendait sous la coque.
 ## La plaque `Ship_engine` (8 x 32) fait 4 px le long de l'axe de poussée, et
-## l'art de la flamme `Module_eng_fire` occupe 23 des 25 px de sa texture :
-## dessinée centrée, son bord visible côté buse est à 10,5 px de son centre.
-## L'original compensait la rétraction avec `midX` (-43 -> -38) pour garder la
-## flamme collée à la buse ; on cale directement ce bord sur celui de la
-## plaque, ce qui donne le contact à toutes les frames.
+## l'art visible de la flamme `Module_eng_fire` occupe 24 des 25 colonnes de
+## sa texture : son bord visible (dernière colonne alpha > 0,05) est à 11,5 px
+## du centre. L'original compensait la rétraction avec `midX` (-43 -> -38) pour
+## garder la flamme collée à la buse ; on cale directement ce bord sur celui
+## de la plaque, ce qui donne le contact à toutes les frames.
 const FLAME_PLATE_HALF := 4.0
-const FLAME_ART_HALF := 10.5
+const FLAME_ART_HALF := 11.5
 const ENGINE_PLATE_OFFSET := Vector2(-24, 0)
-const ENGINE_FLAME_OFFSET := Vector2(-24.0 - (FLAME_PLATE_HALF + FLAME_ART_HALF * 0.99), 0)
 ## Timeline de la flamme (`Data/objects.json`, objet `engine`, enfant `f`) :
 ## sept keyframes linéaires sur 59 frames, puis bouclage. La pulsation est
-## asymétrique (deux creux par cycle, 0,8 puis 0,58) et `midX` remonte de 5 px
-## quand la flamme se rétracte, pour que l'attache reste sur la buse.
+## asymétrique (deux creux par cycle, 0,8 puis 0,58).
 const FLAME_CYCLE := 59.0
 const FLAME_SCALE_KEYS := [
 	Vector2(0.0, 0.99), Vector2(10.0, 0.8), Vector2(20.0, 0.99),
@@ -61,6 +69,9 @@ static var _dead_override: Texture2D = null
 static var _dead_override_attempted := false
 static var _cabin_override: Texture2D = null
 static var _cabin_override_attempted := false
+static var _laser_l1_override: Texture2D = null
+static var _laser_l1_override_attempted := false
+static var _laser_l1_metrics: Dictionary = {}
 
 
 static func flame_scale_x(frame: float) -> float:
@@ -74,11 +85,10 @@ static func flame_offset(scale_x: float) -> float:
 	return FLAME_PLATE_HALF + FLAME_ART_HALF * scale_x
 
 
-static func flame_center_offset(scale_x: float) -> Vector2:
-	## Centre de la flamme par rapport à celui du module : son bord visible reste
-	## collé à la plaque à toutes les frames (`ENGINE_FLAME_OFFSET` = pose de la
-	## frame 0, où la flamme est à son maximum).
-	return Vector2(ENGINE_PLATE_OFFSET.x - flame_offset(scale_x), 0)
+static func flame_center_x(scale_x: float) -> float:
+	## Centre de la flamme sur l'axe de poussée, par rapport au centre du
+	## module : son bord visible reste collé à la plaque à toutes les frames.
+	return ENGINE_PLATE_OFFSET.x - flame_offset(scale_x)
 
 
 static func _flame_key(keys: Array, frame: float) -> float:
@@ -155,6 +165,58 @@ static func _cabin_override_texture() -> Texture2D:
 	if image != null:
 		_cabin_override = ImageTexture.create_from_image(image)
 	return _cabin_override
+
+
+static func laser_l1_texture() -> Texture2D:
+	## Art HD de la tourelle LASER de niveau 1. Le chargement direct du PNG
+	## évite de dépendre du cache .ctex en développement ; l'export retombe sur
+	## la texture importée, comme pour la base et la cabine personnalisées.
+	if _laser_l1_override_attempted:
+		return _laser_l1_override
+	_laser_l1_override_attempted = true
+	var image := _override_image(LASER_L1_OVERRIDE_PATH)
+	if image != null:
+		_laser_l1_override = ImageTexture.create_from_image(image)
+	return _laser_l1_override
+
+
+static func laser_l1_metrics() -> Dictionary:
+	## Géométrie de la tourelle HD, exprimée dans le repère du canon orienté
+	## vers la droite : `layerOffset` place le pivot sur le module,
+	## `muzzle` donne la distance du bout du canon et `rear` l'arrière de la
+	## coque. Les valeurs sont déduites des pixels opaques du PNG, pas d'une
+	## constante qui pourrait diverger de l'image livrée.
+	if not _laser_l1_metrics.is_empty():
+		return _laser_l1_metrics.duplicate()
+	var texture := laser_l1_texture()
+	if texture == null:
+		return {}
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return {}
+	var used := image.get_used_rect()
+	if used.size.x <= 0 or used.size.y <= 0:
+		return {}
+	var scale_value := LASER_L1_VISIBLE_WIDTH / float(used.size.x)
+	var pivot := Vector2(LASER_L1_PIVOT_X, used.get_center().y)
+	var center := Vector2(texture.get_width(), texture.get_height()) * 0.5
+	var layer_offset := (center - pivot) * scale_value
+	_laser_l1_metrics = {
+		"texture": texture,
+		"used": used,
+		"pivot": pivot,
+		"scale": scale_value,
+		"layerOffset": layer_offset,
+		"muzzle": (used.end.x - pivot.x) * scale_value,
+		"rear": (used.position.x - pivot.x) * scale_value,
+		"visibleWidth": float(used.size.x) * scale_value,
+		"visibleHeight": float(used.size.y) * scale_value,
+	}
+	return _laser_l1_metrics.duplicate()
+
+
+static func uses_laser_l1_art(module: ShipModule) -> bool:
+	return module != null and module.type_id == 15 and module.level == 1
 
 
 static func _override_image(path: String, trim := false) -> Image:
@@ -360,6 +422,13 @@ static func gun_metrics(module: ShipModule) -> Dictionary:
 	## Valeurs de Gun.updtaeView : `midX` décale le centre de la texture du
 	## canon, et `shootPoint` inclut ce même décalage. Les deux sont exprimés
 	## dans le repère local du canon, orienté vers la droite.
+	if uses_laser_l1_art(module):
+		var hd_metrics := laser_l1_metrics()
+		if not hd_metrics.is_empty():
+			return {
+				"midPoint": (hd_metrics["layerOffset"] as Vector2).x,
+				"shootPoint": float(hd_metrics["muzzle"]),
+			}
 	var spec := _gun_spec(module)
 	if spec.is_empty():
 		return {}
@@ -402,6 +471,15 @@ static func _gun_spec(module: ShipModule) -> Dictionary:
 
 
 static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -> void:
+	if uses_laser_l1_art(module):
+		var hd_metrics := laser_l1_metrics()
+		if not hd_metrics.is_empty():
+			# Le pivot du PNG est déjà placé sur le module par `layerOffset` ;
+			# le dessin garde la rotation de visée du canon en vol.
+			var hd_scale := Vector2.ONE * float(hd_metrics["scale"])
+			_add(layers, hd_metrics["texture"], hd_metrics["layerOffset"],
+				0.0, hd_scale, true)
+			return
 	var spec := _gun_spec(module)
 	if spec.is_empty():
 		return

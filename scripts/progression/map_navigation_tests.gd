@@ -38,6 +38,9 @@ func _run() -> void:
 		Router.set_host(host)
 		await _test_map_pan()
 		await _test_planet_click()
+		await _test_map_reopen()
+		await _test_map_edges()
+		await _test_cancel_button()
 	await _finish()
 
 
@@ -109,13 +112,8 @@ func _free_point(overlay: MapOverlay) -> Vector2:
 	return Vector2(410, 60)
 
 
-func _settle_wait(overlay: MapOverlay) -> bool:
-	## Attend la fin de l'élan et du recalage (borné à deux secondes).
-	for _index in range(40):
-		await get_tree().create_timer(0.05).timeout
-		if overlay.view_offset.is_zero_approx():
-			return true
-	return false
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
 
 
 func _vertical_pair(overlay: MapOverlay) -> Array:
@@ -157,6 +155,7 @@ func _test_map_pan() -> void:
 	_check("overlay de carte présent (déplacement)", overlay != null)
 	if overlay == null:
 		return
+	var home := overlay.view_offset
 	_check("grille de fond immobile à l'ouverture", overlay.grid_shift.is_zero_approx(),
 		str(overlay.grid_shift))
 	await get_tree().process_frame
@@ -200,7 +199,8 @@ func _test_map_pan() -> void:
 	await get_tree().process_frame
 	_key(KEY_ESCAPE)
 	await get_tree().process_frame
-	_check("Échap recale la carte", overlay.shift_x == start_shift, str(overlay.shift_x))
+	_check("Échap recale la carte", overlay.shift_x == start_shift
+		and overlay.view_offset.distance_to(home) <= 0.5, str(overlay.view_offset))
 	_check("Échap recale la grille", overlay.grid_shift.is_zero_approx(),
 		str(overlay.grid_shift))
 	# Panneau d'information modal : la molette ne déplace pas la carte dessous.
@@ -255,7 +255,8 @@ func _test_map_pan() -> void:
 	var origin := _free_point(overlay)
 	_press(focus * origin)
 	_drag_to(focus * (origin + Vector2(-30, 0)))
-	_check("la carte suit le doigt", is_equal_approx(overlay.view_offset.x, -30.0),
+	_check("la carte suit le doigt",
+		is_equal_approx(overlay.view_offset.x, home.x - 30.0),
 		str(overlay.view_offset))
 	_check("aucune colonne sautée à 30 px", overlay.shift_x == start_shift)
 	_check("la grille suit le glissement en parallaxe",
@@ -266,30 +267,33 @@ func _test_map_pan() -> void:
 	_check("le décalage atteint le rendu de la grille",
 		is_equal_approx(rendered_shift.x, fposmod(-30.0 / 128.0, 1.0)),
 		str(rendered_shift))
-	# Une pause avant de lâcher annule l'élan : on vérifie le recalage seul.
+	# Une pause avant de lâcher annule l'élan : la carte doit rester là où le
+	# joueur l'a laissée, sans revenir au centre de la colonne.
 	await get_tree().create_timer(0.12).timeout
 	_release(focus * (origin + Vector2(-30, 0)))
-	_check("la carte se recale au repos", await _settle_wait(overlay),
-		str(overlay.view_offset))
-	_check("la grille revient au repos avec la carte", overlay.grid_shift.is_zero_approx(),
-		str(overlay.grid_shift))
+	await _wait(0.3)
+	_check("la carte reste où le joueur la laisse",
+		is_equal_approx(overlay.view_offset.x, home.x - 30.0), str(overlay.view_offset))
+	_check("la grille reste solidaire du déplacement",
+		is_equal_approx(overlay.grid_shift.x, -30.0 / 128.0), str(overlay.grid_shift))
 	if base_view != null:
-		_check("la grille revient au tracé statique des captures",
-			not base_view.fill_shifts.has("grid"), str(base_view.fill_shifts))
-	# Le glissement vertical suit aussi le doigt, puis revient en place.
+		_check("la grille reste décalée dans le rendu",
+			base_view.fill_shifts.has("grid"), str(base_view.fill_shifts))
+	# Le glissement vertical suit aussi le doigt et reste en place.
 	origin = _free_point(overlay)
 	_press(focus * origin)
 	_drag_to(focus * (origin + Vector2(0, -40)))
 	_check("la carte suit le doigt verticalement",
-		is_equal_approx(overlay.view_offset.y, -40.0), str(overlay.view_offset))
+		is_equal_approx(overlay.view_offset.y, home.y - 40.0), str(overlay.view_offset))
 	_check("la grille suit le glissement vertical en parallaxe",
 		is_equal_approx(overlay.grid_shift.y, -40.0 / 128.0), str(overlay.grid_shift))
 	await get_tree().create_timer(0.12).timeout
 	_release(focus * (origin + Vector2(0, -40)))
-	_check("la carte se recale verticalement", await _settle_wait(overlay),
-		str(overlay.view_offset))
-	_check("la grille revient au repos verticalement", overlay.grid_shift.is_zero_approx(),
-		str(overlay.grid_shift))
+	await _wait(0.3)
+	_check("la carte reste décalée verticalement",
+		is_equal_approx(overlay.view_offset.y, home.y - 40.0), str(overlay.view_offset))
+	_check("la grille reste décalée verticalement",
+		is_equal_approx(overlay.grid_shift.y, -40.0 / 128.0), str(overlay.grid_shift))
 	# Clic sur une planète : la zone sensible suit le décalage de la carte.
 	var target := {}
 	for value in overlay.model.get("nodes", []):
@@ -306,14 +310,18 @@ func _test_map_pan() -> void:
 	# Glissement amorcé sur une planète : la carte doit suivre quand même.
 	if not target.is_empty():
 		var planet_point := Vector2(float(target["x"]), float(target["y"])) + overlay.view_offset
+		var planet_before := overlay.view_offset
 		_press(focus * planet_point)
 		_drag_to(focus * (planet_point + Vector2(-50, 0)))
 		_check("glissement amorcé sur une planète",
-			is_equal_approx(overlay.view_offset.x, -50.0), str(overlay.view_offset))
+			is_equal_approx(overlay.view_offset.x, planet_before.x - 50.0),
+			str(overlay.view_offset))
 		await get_tree().create_timer(0.12).timeout
 		_release(focus * (planet_point + Vector2(-50, 0)))
-		_check("la carte revient en place après un glissement sur planète",
-			await _settle_wait(overlay), str(overlay.view_offset))
+		await _wait(0.3)
+		_check("la carte reste déplacée après un glissement sur planète",
+			is_equal_approx(overlay.view_offset.x, planet_before.x - 50.0),
+			str(overlay.view_offset))
 	# Appuyer sur une planète ne la sélectionne qu'au relâchement : un
 	# glissement amorcé dessus ne change pas la planète décrite.
 	var other := {}
@@ -334,6 +342,7 @@ func _test_map_pan() -> void:
 	# Un seul geste traverse une colonne entière, sans sauter de sélection.
 	var kept_key := overlay.selected_key
 	var described_before := str(overlay.described_node().get("key", ""))
+	var gesture_grid_before := overlay.grid_shift
 	origin = _free_point(overlay)
 	_press(focus * origin)
 	for step in range(1, 9):
@@ -349,11 +358,13 @@ func _test_map_pan() -> void:
 	_check("description conservée pendant le défilement",
 		str(overlay.described_node().get("key", "")) == described_before,
 		"%s / %s" % [overlay.described_node().get("key", ""), described_before])
-	_check("colonne recollée après l'élan", await _settle_wait(overlay),
-		str(overlay.view_offset))
-	_check("la grille avance d'une colonne en parallaxe",
-		is_equal_approx(overlay.grid_shift.x, -210.0 / 128.0), str(overlay.grid_shift))
-	# Élan : un geste rapide continue sur sa lancée, puis se recale.
+	await _wait(0.3)
+	_check("la carte ne revient pas à la position d'arrivée après un grand geste",
+		not is_equal_approx(overlay.view_offset.x, home.x), str(overlay.view_offset))
+	_check("la grille suit tout le grand geste en parallaxe",
+		is_equal_approx(overlay.grid_shift.x, gesture_grid_before.x - 240.0 / 128.0),
+		str(overlay.grid_shift))
+	# Élan : un geste rapide continue sur sa lancée, sans revenir au centre.
 	var fling_shift := overlay.shift_x
 	origin = _free_point(overlay)
 	_press(focus * origin)
@@ -365,10 +376,18 @@ func _test_map_pan() -> void:
 	_check("l'élan continue de faire défiler la grille dans le sens du geste",
 		overlay.grid_shift.x < fling_grid.x - 1.0 / 128.0,
 		"%s / %s" % [fling_grid, overlay.grid_shift])
-	_check("la carte se recale après un geste rapide", await _settle_wait(overlay),
-		str(overlay.view_offset))
 	_check("un geste rapide fait défiler la carte", overlay.shift_x != fling_shift,
 		"%d -> %d" % [fling_shift, overlay.shift_x])
+	await _wait(0.6)
+	_check("la carte ne se recentre pas après un geste rapide",
+		not overlay.view_offset.is_zero_approx(), str(overlay.view_offset))
+	# Échap recentre explicitement la vue sur la planète courante.
+	_key(KEY_ESCAPE)
+	await get_tree().process_frame
+	_check("Échap recentre la carte sur la planète courante",
+		overlay.shift_x == start_shift
+		and overlay.view_offset.distance_to(home) <= 0.5,
+		"%d / %s" % [overlay.shift_x, overlay.view_offset])
 	# Un toucher puis une souris : la souris reprend la main, sinon clic et
 	# molette resteraient morts sur un portable tactile.
 	origin = _free_point(overlay)
@@ -383,17 +402,20 @@ func _test_map_pan() -> void:
 	mouse_move.position = focus * (origin + Vector2(-40, 0))
 	get_viewport().push_input(mouse_move, true)
 	_check("la souris reprend la main après un toucher",
-		is_equal_approx(overlay.view_offset.x, -40.0), str(overlay.view_offset))
+		is_equal_approx(overlay.view_offset.x, home.x - 40.0), str(overlay.view_offset))
+	await get_tree().create_timer(0.12).timeout
 	var mouse_release := InputEventMouseButton.new()
 	mouse_release.button_index = MOUSE_BUTTON_LEFT
 	mouse_release.pressed = false
 	mouse_release.position = focus * (origin + Vector2(-40, 0))
 	get_viewport().push_input(mouse_release, true)
-	_check("relâchement souris : carte recalée", await _settle_wait(overlay),
-		str(overlay.view_offset))
+	await _wait(0.3)
+	_check("relâchement souris : la carte reste déplacée",
+		is_equal_approx(overlay.view_offset.x, home.x - 40.0), str(overlay.view_offset))
 	# Bords de la carte : aucune colonne fantôme avant 0 ni après 127.
 	overlay.set_shift(start_shift)
 	overlay.set_grid_shift(Vector2.ZERO)
+	overlay.view_offset = Vector2.ZERO
 	await get_tree().process_frame
 	_check("retour à la colonne de départ", overlay.shift_x == start_shift, str(overlay.shift_x))
 	origin = _free_point(overlay)
@@ -450,7 +472,8 @@ func _test_planet_click() -> void:
 	if target.is_empty():
 		return
 	var focus := overlay.get_global_transform_with_canvas()
-	_touch(focus * Vector2(float(target["x"]), float(target["y"])))
+	var target_point := Vector2(float(target["x"]), float(target["y"])) + overlay.view_offset
+	_touch(focus * target_point)
 	await get_tree().process_frame
 	_check("planète sélectionnée par le clic",
 		overlay.selected_key == str(target["key"]),
@@ -472,6 +495,164 @@ func _test_planet_click() -> void:
 	_check("niveau courant mémorisé",
 		profile.current_level == Vector2i(int(target["level"]), int(target["yLevel"])),
 		str(profile.current_level))
+
+
+func _test_map_reopen() -> void:
+	var path := test_dir.path_join("reopen.json")
+	var profile := ShipState.create_default(catalog)
+	profile.completed_levels["0:0"] = true
+	profile.current_level = Vector2i(1, 1)
+	_check("carte rouverte pour le retour",
+		Router.goto("map", {"state": profile, "savePath": path}))
+	await get_tree().process_frame
+	var screen := Router.current_screen
+	var overlay: MapOverlay = screen.get("overlay") if screen != null else null
+	_check("overlay présent à la réouverture", overlay != null)
+	if overlay == null:
+		return
+	var current := overlay._node_at_level(1, 1)
+	_check("planète d'arrivée présente", not current.is_empty())
+	var home := overlay.view_offset
+	var current_point := Vector2(float(current.get("x", 0.0)), float(current.get("y", 0.0))) + home
+	_check("planète d'arrivée cadrée au centre",
+		is_equal_approx(current_point.x, MapModel.CENTER.x)
+		and current_point.distance_to(MapModel.CENTER) <= 1.0,
+		str(current_point))
+	_check("planète d'arrivée sélectionnée",
+		overlay.selected_key == MapModel.node_key(1, 1), overlay.selected_key)
+	_check("ouverture sur la colonne d'arrivée", overlay.shift_x == 1,
+		str(overlay.shift_x))
+	var focus := overlay.get_global_transform_with_canvas()
+	var origin := _free_point(overlay)
+	_press(focus * origin)
+	_drag_to(focus * (origin + Vector2(-70, 0)))
+	_check("déplacement libre dans la carte",
+		is_equal_approx(overlay.view_offset.x, home.x - 70.0), str(overlay.view_offset))
+	await get_tree().create_timer(0.12).timeout
+	_release(focus * (origin + Vector2(-70, 0)))
+	await _wait(0.3)
+	_check("le déplacement reste visible dans la session",
+		is_equal_approx(overlay.view_offset.x, home.x - 70.0), str(overlay.view_offset))
+	# Quitter puis revenir : la nouvelle ouverture repart de la planète où le
+	# joueur est arrivé, pas de la dernière position consultée.
+	_check("sortie de la carte",
+		Router.goto("hangar", {"state": profile, "savePath": path}))
+	await get_tree().process_frame
+	_check("retour vers la carte",
+		Router.goto("map", {"state": profile, "savePath": path}))
+	await get_tree().process_frame
+	var reopened_screen := Router.current_screen
+	var reopened: MapOverlay = reopened_screen.get("overlay") \
+		if reopened_screen != null else null
+	_check("overlay présent après le retour", reopened != null)
+	if reopened != null:
+		var reopened_home := reopened._home_offset
+		var reopened_current := reopened._node_at_level(1, 1)
+		var reopened_point := Vector2(float(reopened_current.get("x", 0.0)),
+			float(reopened_current.get("y", 0.0))) + reopened_home
+		_check("retour sur la planète d'arrivée",
+			reopened.shift_x == 1
+			and reopened_home.distance_to(home) <= 0.01,
+			"%d / %s" % [reopened.shift_x, reopened.view_offset])
+		_check("planète d'arrivée recadrée après le retour",
+			is_equal_approx(reopened_point.x, MapModel.CENTER.x)
+			and reopened_point.distance_to(MapModel.CENTER) <= 1.0,
+			str(reopened_point))
+		_check("sélection remise sur la planète d'arrivée",
+			reopened.selected_key == MapModel.node_key(1, 1), reopened.selected_key)
+		_check("déplacement précédent non conservé",
+			reopened.grid_shift.is_zero_approx(), str(reopened.grid_shift))
+
+
+func _test_map_edges() -> void:
+	var first_profile := ShipState.create_default(catalog)
+	first_profile.current_level = Vector2i(0, 0)
+	first_profile.completed_levels["0:0"] = true
+	_check("carte ouverte au bord 0",
+		Router.goto("map", {"state": first_profile, "savePath": test_dir.path_join("edge-0.json")}))
+	await get_tree().process_frame
+	var first_screen := Router.current_screen
+	var first_overlay: MapOverlay = first_screen.get("overlay") \
+		if first_screen != null else null
+	_check("overlay au bord 0", first_overlay != null)
+	if first_overlay != null:
+		_check_edge_planet("bord 0", first_overlay, 0, 0)
+	var final_profile := ShipState.create_default(catalog)
+	var final_model := MapModel.build(final_profile, ProgressRules.FINAL_LEVEL)
+	var final_row := -999
+	for value in final_model.get("nodes", []):
+		var node: Dictionary = value
+		if int(node["level"]) == ProgressRules.FINAL_LEVEL and bool(node["isMid"]):
+			final_row = int(node["yLevel"])
+			break
+	_check("planète finale présente", final_row != -999, str(final_row))
+	if final_row == -999:
+		return
+	final_profile.current_level = Vector2i(ProgressRules.FINAL_LEVEL, final_row)
+	final_profile.completed_levels["%d:%d" % [ProgressRules.FINAL_LEVEL, final_row]] = true
+	_check("carte ouverte au bord 127",
+		Router.goto("map", {"state": final_profile,
+			"savePath": test_dir.path_join("edge-127.json")}))
+	await get_tree().process_frame
+	var final_screen := Router.current_screen
+	var final_overlay: MapOverlay = final_screen.get("overlay") \
+		if final_screen != null else null
+	_check("overlay au bord 127", final_overlay != null)
+	if final_overlay != null:
+		_check_edge_planet("bord 127", final_overlay, ProgressRules.FINAL_LEVEL, final_row)
+
+
+func _check_edge_planet(label: String, overlay: MapOverlay, level_x: int, level_y: int) -> void:
+	var node := overlay._node_at_level(level_x, level_y)
+	_check("%s : planète présente" % label, not node.is_empty())
+	if node.is_empty():
+		return
+	_check("%s : planète d'arrivée marquée courante" % label,
+		bool(node.get("current", false)), str(node.get("current", false)))
+	_check("%s : une planète reste sélectionnée" % label,
+		not overlay.selected_node().is_empty(), overlay.selected_key)
+	var point := Vector2(float(node["x"]), float(node["y"])) + overlay.view_offset
+	_check("%s : planète visible" % label,
+		point.x >= 0.0 and point.x <= App.STAGE_SIZE.x
+		and point.y >= 0.0 and point.y <= App.STAGE_SIZE.y, str(point))
+	_check("%s : planète proche du centre" % label,
+		absf(point.x - MapModel.CENTER.x) <= 70.0
+		and absf(point.y - MapModel.CENTER.y) <= 1.0, str(point))
+
+
+func _test_cancel_button() -> void:
+	var path := test_dir.path_join("cancel.json")
+	var profile := ShipState.create_default(catalog)
+	profile.completed_levels["0:0"] = true
+	profile.current_level = Vector2i(0, 0)
+	_check("carte ouverte pour Annuler",
+		Router.goto("map", {"state": profile, "savePath": path}))
+	await get_tree().process_frame
+	var screen := Router.current_screen
+	var overlay: MapOverlay = screen.get("overlay") if screen != null else null
+	_check("overlay présent pour Annuler", overlay != null)
+	if overlay == null:
+		return
+	_check("Annuler caché sans déplacement",
+		not bool(overlay.button_visibility()["cancel"]))
+	var focus := overlay.get_global_transform_with_canvas()
+	var origin := _free_point(overlay)
+	_press(focus * origin)
+	_drag_to(focus * (origin + Vector2(-40, 0)))
+	await get_tree().create_timer(0.12).timeout
+	_release(focus * (origin + Vector2(-40, 0)))
+	_check("Annuler visible après un déplacement",
+		bool(overlay.button_visibility()["cancel"]))
+	_touch(focus * MapOverlay.CANCEL_RECT.get_center())
+	await get_tree().process_frame
+	_check("Annuler recentre la carte",
+		overlay.shift_x == 0
+		and overlay.view_offset.distance_to(overlay._home_offset) <= 0.5,
+		"%d / %s" % [overlay.shift_x, overlay.view_offset])
+	_check("Annuler disparaît une fois la carte recalée",
+		not bool(overlay.button_visibility()["cancel"]))
+	_check("Annuler ne quitte pas la carte au premier appui",
+		Router.current_route == "map", Router.current_route)
 
 
 func _finish() -> void:

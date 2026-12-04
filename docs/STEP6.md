@@ -50,10 +50,15 @@ Chaque niveau possède un nom déterministe généré par les listes `GALAXY_S`,
 - Le vaisseau est placé sur le niveau courant ; le vaisseau statique de la
   scène extraite est masqué pour éviter un doublon fixe.
 - Un clic sélectionne une étoile. La carte se déplace en la faisant glisser
-  (souris ou tactile) : elle suit le doigt, poursuit sur son élan et se recale
-  sur la colonne la plus proche, en traversant plusieurs colonnes si le geste
-  est long. Les flèches gauche/droite et la molette déplacent d'une colonne ;
-  le focus clavier est acquis dès l'ouverture de la carte.
+  (souris ou tactile) : elle suit le doigt, poursuit sur son élan et reste
+  là où le joueur la relâche, en traversant plusieurs colonnes si le geste est
+  long. Les flèches gauche/droite et la molette déplacent d'une colonne ; le
+  focus clavier est acquis dès l'ouverture de la carte. Échap/Annuler recentre
+  la vue sur la planète courante avant de quitter la carte.
+- À chaque ouverture ou réouverture du menu, la vue repart de la planète où
+  le joueur est arrivé (niveau courant), et non de la dernière position
+  consultée. Elle la cadre au centre quand les bords de la carte le permettent
+  et la garde visible aux extrémités.
 - La sélection et la description restent celles de la dernière planète
   cliquée pendant le défilement, comme `descFrame` dans `MapScene.as`.
 - Le bouton vert (OK) n'est actif que pour une étoile disponible ; le bouton

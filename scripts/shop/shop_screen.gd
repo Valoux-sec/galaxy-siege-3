@@ -5,6 +5,10 @@ extends Control
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
+## `highlight` : copie statique du cadre de sélection de ShopItem.as
+## (UI_module_hl, 56 x 56, à 212, 330). L'overlay dessine sa propre sélection ;
+## laisser le décor la dessiner fige un carré vert à gauche des modules.
+const HIDDEN_BASE_NAMES := ["highlight"]
 
 var state: ShipState = null
 var overlay: ShopOverlay = null
@@ -43,6 +47,7 @@ func _build() -> void:
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "shop")
+	_base_view.call("set_hidden_names", PackedStringArray(HIDDEN_BASE_NAMES))
 	_stage.add_child(_base_view)
 
 	overlay = ShopOverlay.new()

@@ -42,6 +42,7 @@ func run() -> Dictionary:
 	_test_resources()
 	_test_container_supply()
 	_test_assets()
+	_test_laser_l1_model()
 	_test_multiple_levels_and_configs()
 	return _report()
 
@@ -1034,41 +1035,75 @@ func _test_assets() -> void:
 		and is_equal_approx(float(pose["rotation"]), -PI / 2.0 + 0.5))
 	# Réacteurs : Ship.addEngine pose la plaque 79 à midX -27 et la flamme
 	# 119 à midX -43, enfants du module ; le port remonte les deux de 3 px.
-	_check("plaque de réacteur", HangarAssets.texture(79) != null)
-	_check("flamme de réacteur", HangarAssets.texture(119) != null)
+	var plate_texture := HangarAssets.texture(79)
+	_check("plaque de réacteur", plate_texture != null
+		and is_equal_approx(plate_texture.get_width() / 2.0,
+			HangarAssets.FLAME_PLATE_HALF))
 	# La flamme 119 est dessinée centrée sur sa texture : son bord visible côté
-	# buse tombe à 10,5 px de son centre (l'art occupe 23 des 25 px), et la
-	# plaque fait 4 px le long de l'axe. Le port cale ce bord sur celui de la
-	# plaque, ce que l'original obtenait avec `midX` (-43 -> -38).
+	# buse tombe à 11,5 px de son centre, et la plaque fait 4 px le long de
+	# l'axe. Le port cale ce bord sur celui de la plaque, ce que l'original
+	# compensait avec `midX` (-43 -> -38).
 	_check("offsets du réacteur",
 		HangarAssets.ENGINE_PLATE_OFFSET.is_equal_approx(Vector2(-24, 0))
-		and HangarAssets.ENGINE_FLAME_OFFSET.is_equal_approx(
-			Vector2(-24.0 - HangarAssets.flame_offset(0.99), 0)))
+		and is_equal_approx(HangarAssets.flame_center_x(0.99), -39.385)
+		and is_equal_approx(HangarAssets.flame_center_x(0.58), -34.67),
+		"%s / %.3f / %.3f" % [HangarAssets.ENGINE_PLATE_OFFSET,
+			HangarAssets.flame_center_x(0.99),
+			HangarAssets.flame_center_x(0.58)])
+	# Vérifie la mesure de l'art plutôt que de répéter la constante : la
+	# texture 25 x 29 a une dernière colonne presque transparente (alpha 2/255).
+	# Avec le seuil 0,05, le bord visible est le bord droit de la colonne 23,
+	# soit 11,5 px du centre (25 / 2 - 1).
+	var flame_texture := HangarAssets.texture(119)
+	var flame_image: Image = null
+	if flame_texture != null:
+		flame_image = flame_texture.get_image()
+	var flame_edge := -1
+	var measured_half := 0.0
+	if flame_image != null:
+		for x in range(flame_image.get_width()):
+			for y in range(flame_image.get_height()):
+				if flame_image.get_pixel(x, y).a > 0.05:
+					flame_edge = x
+		measured_half = float(flame_edge + 1) - flame_image.get_width() / 2.0
+	_check("demi-largeur visible de la flamme",
+		flame_image != null and flame_edge == 23
+		and is_equal_approx(measured_half, HangarAssets.FLAME_ART_HALF),
+		"bord %d / %.3f px / constante %.3f" % [flame_edge, measured_half,
+			HangarAssets.FLAME_ART_HALF])
 	# Timeline `engine.f.tl` : pulsation asymétrique (creux à 0,8 puis 0,58).
 	_check("flamme au repos", is_equal_approx(HangarAssets.flame_scale_x(0.0), 0.99))
 	_check("flamme à mi-pulsation",
 		is_equal_approx(HangarAssets.flame_scale_x(10.0), 0.8)
 		and is_equal_approx(HangarAssets.flame_scale_x(5.0), 0.895))
 	_check("flamme rétractée", is_equal_approx(HangarAssets.flame_scale_x(29.0), 0.58))
-	# Le bord visible de la flamme doit toucher la plaque à toutes les frames
-	# (mesures littérales : 4 px de demi-plaque, 10,5 px de demi-art).
-	var flame_gap := 0.0
-	for step in range(60):
-		var frame_scale := HangarAssets.flame_scale_x(float(step))
-		flame_gap = maxf(flame_gap,
-			HangarAssets.flame_offset(frame_scale) - 10.5 * frame_scale - 4.0)
-	_check("flamme collée à la buse", is_zero_approx(flame_gap),
-		"écart max %.3f px" % flame_gap)
-	_check("flamme qui se rapproche en se rétractant",
-		HangarAssets.flame_offset(HangarAssets.flame_scale_x(29.0))
-			< HangarAssets.flame_offset(HangarAssets.flame_scale_x(10.0))
-		and HangarAssets.flame_offset(HangarAssets.flame_scale_x(10.0))
-			< HangarAssets.flame_offset(HangarAssets.flame_scale_x(0.0)))
 	_check("flamme bouclée",
 		is_equal_approx(HangarAssets.flame_scale_x(59.0), HangarAssets.flame_scale_x(0.0))
 		and is_equal_approx(HangarAssets.flame_scale_x(118.0), HangarAssets.flame_scale_x(0.0)))
 	_check("pulsation asymétrique", HangarAssets.flame_scale_x(20.0) > 0.9
 		and HangarAssets.flame_scale_x(38.0) > 0.95)
+	# Tous les modules sans voisin en dessous reçoivent un réacteur : la
+	# configuration complète ne doit pas se limiter aux deux extrémités.
+	var engine_controller := _controller(_catalog_state())
+	var expected_engine_ids: Array = []
+	for value in engine_controller.ship.modules:
+		var engine_module := value as GameShipModule
+		var has_below := false
+		for other in engine_controller.ship.modules:
+			var candidate := other as GameShipModule
+			if candidate.cell == engine_module.cell + Vector2i.DOWN:
+				has_below = true
+				break
+		if not has_below:
+			expected_engine_ids.append(engine_module.id)
+	var engine_ids: Array = []
+	for value in GameView.engine_modules(engine_controller.ship.modules):
+		engine_ids.append((value as GameShipModule).id)
+	engine_ids.sort()
+	expected_engine_ids.sort()
+	_check("réacteurs sur tous les modules du bas en vol",
+		engine_ids == expected_engine_ids and expected_engine_ids.size() > 2,
+		"%s / %s" % [engine_ids, expected_engine_ids])
 	# Module.updateView : le type 35 utilise la coque 55, pas la base 44.
 	var alien_gun := catalog.make_module(35, 1)
 	var alien_layers := HangarAssets.module_layers(alien_gun)
@@ -1181,6 +1216,174 @@ func _test_assets() -> void:
 	if atlas != null:
 		_check("atlas de terrain 8 x 2", atlas.get_width() >= 500 and atlas.get_height() >= 128,
 			"%dx%d" % [atlas.get_width(), atlas.get_height()])
+	_end()
+
+
+func _test_laser_l1_model() -> void:
+	_start("tourelle laser niveau 1 HD")
+	var texture := HangarAssets.laser_l1_texture()
+	_check("modèle HD chargé", texture != null)
+	if texture == null:
+		_end()
+		return
+	var metrics := HangarAssets.laser_l1_metrics()
+	var used: Rect2 = metrics.get("used", Rect2())
+	var scale_value := float(metrics.get("scale", 0.0))
+	var layer_offset: Vector2 = metrics.get("layerOffset", Vector2.ZERO)
+	var visible_width := float(used.size.x) * scale_value
+	_check("largeur du modèle calée sur la cellule",
+		visible_width >= 59.5 and visible_width <= 60.5, "%.2f px" % visible_width)
+	var pivot: Vector2 = metrics.get("pivot", Vector2.ZERO)
+	_check("pivot au centre du carter HD",
+		absf(pivot.x - 196.0) <= 1.0 and absf(layer_offset.y) < 0.5,
+		"pivot %s / offset %s" % [pivot, layer_offset])
+	_check("dépassement avant et arrière du canon HD",
+		float(metrics.get("muzzle", 0.0)) >= 45.5
+		and float(metrics.get("muzzle", 0.0)) <= 46.5
+		and float(metrics.get("rear", 0.0)) >= -14.5
+		and float(metrics.get("rear", 0.0)) <= -13.5,
+		"bouche %.2f / arrière %.2f" % [metrics.get("muzzle", 0.0),
+			metrics.get("rear", 0.0)])
+	var level1 := catalog.make_module(15, 1)
+	var hd_layer: Dictionary = {}
+	for value in HangarAssets.module_layers(level1):
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			hd_layer = layer
+	_check("tourelle HD dans les couches", not hd_layer.is_empty())
+	_check("texture HD utilisée par le niveau 1",
+		hd_layer.get("texture", null) == texture)
+	_check("position de la tourelle HD",
+		(hd_layer.get("offset", Vector2.ZERO) as Vector2).is_equal_approx(layer_offset)
+		and (hd_layer.get("scale", Vector2.ONE) as Vector2).is_equal_approx(
+			Vector2.ONE * scale_value),
+		"%s / %s" % [hd_layer.get("offset", Vector2.ZERO),
+			hd_layer.get("scale", Vector2.ONE)])
+	# Le bout du canon est le bord droit des pixels opaques, projeté depuis le
+	# pivot. C'est ce point que le feu de bouche et le projectile doivent viser.
+	var art_muzzle := layer_offset.x \
+		+ (used.end.x - float(texture.get_width()) / 2.0) * scale_value
+	var metric_muzzle := float(metrics.get("muzzle", -1.0))
+	_check("bouche mesurée sur l'art",
+		is_equal_approx(art_muzzle, metric_muzzle),
+		"%.2f / %.2f" % [art_muzzle, metric_muzzle])
+	# Mesure indépendante : bord droit des pixels réellement visibles, sans
+	# réutiliser le rectangle `used` ni l'algorithme des métriques.
+	var image := texture.get_image()
+	var right_edge := -1
+	if image != null:
+		for x in range(image.get_width() - 1, -1, -1):
+			for y in range(image.get_height()):
+				if image.get_pixel(x, y).a > 0.05:
+					right_edge = x
+					break
+			if right_edge >= 0:
+				break
+	var measured_edge := layer_offset.x \
+		+ (float(right_edge) + 0.5 - float(texture.get_width()) / 2.0) * scale_value
+	_check("bouche au bord visible indépendant",
+		right_edge > 0 and absf(measured_edge - metric_muzzle) <= 0.6,
+		"bord %d, %.2f / %.2f" % [right_edge, measured_edge, metric_muzzle])
+	var runtime := GameShipModule.new()
+	runtime.setup(level1)
+	runtime.position = Vector2(120, 200)
+	runtime.gun.angle = -PI / 2.0
+	_check("point de sortie du canon HD",
+		is_equal_approx(runtime.gun.shoot_point, metric_muzzle),
+		"%.2f" % runtime.gun.shoot_point)
+	var muzzle := runtime.gun.muzzle_position()
+	_check("bouche au bout du canon HD",
+		muzzle.is_equal_approx(Vector2(120, 200 - metric_muzzle)), str(muzzle))
+	_check("feu de bouche devant le canon HD",
+		runtime.gun.flash_position().is_equal_approx(
+			muzzle + Vector2(0, -GameGun.FLASH_OFFSET)),
+		str(runtime.gun.flash_position()))
+	# Le remplacement ne doit toucher que le LASER de niveau 1.
+	for level in [2, 5]:
+		var other := catalog.make_module(15, level)
+		var other_texture: Texture2D = null
+		for value in HangarAssets.module_layers(other):
+			var layer := value as Dictionary
+			if bool(layer.get("weapon", false)):
+				other_texture = layer.get("texture", null)
+		_check("laser niveau %d conserve son canon généré" % level,
+			other_texture != null and other_texture != texture)
+	var rifle_texture: Texture2D = null
+	for value in HangarAssets.module_layers(catalog.make_module(10, 1)):
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			rifle_texture = layer.get("texture", null)
+	_check("autres armes inchangées",
+		rifle_texture != null and rifle_texture != texture)
+	# Tir réel : le LASER HD ne reprend pas le pré-roulement de trois pas de
+	# Bullet.as. Après le premier pas de simulation, la queue du trait doit
+	# tomber sur la bouche du canon ; on la mesure depuis la position et la
+	# demi-longueur réelles du projectile, pas depuis une constante de test.
+	var state := _default_state()
+	state.add_module(15, 1, "ship", Vector2i(3, 2))
+	var controller := _controller(state)
+	var laser := _module_of_type(controller, 15)
+	_check("laser niveau 1 en jeu", laser != null)
+	if laser != null:
+		controller.debug_activate_objective()
+		controller.objective.position = laser.position + Vector2(0, -120)
+		controller.objective.active = true
+		laser.current_delay = 0
+		laser.current_bullet = 1
+		laser.gun.angle = -PI / 2.0
+		laser.gun.target = controller.objective
+		var origin := laser.gun.muzzle_position()
+		controller.weapons._shoot(laser)
+		_check("tir HD émis", controller.weapons.shot_events.size() == 1)
+		var projectile: GameProjectile = null
+		if not controller.projectiles.projectiles.is_empty():
+			projectile = controller.projectiles.projectiles.back() as GameProjectile
+		_check("projectile HD créé", projectile != null)
+		if projectile != null:
+			_check("orientation du tir HD",
+				projectile.velocity.is_equal_approx(Vector2(0, -10.0)),
+				str(projectile.velocity))
+			var half_length := GameProjectile.laser_beam_half_length(
+				projectile.scale, projectile.stretch)
+			var direction := projectile.velocity.normalized()
+			var spawn_tail := projectile.position - direction * half_length
+			# La création compense le premier pas : à cet instant la queue est
+			# encore un pas en arrière, puis le pas suivant la pose sur la bouche.
+			var expected_spawn_tail := origin - direction * projectile.velocity.length()
+			_check("pré-avance du trait pour le premier pas",
+				spawn_tail.distance_to(expected_spawn_tail) <= 0.1,
+				"queue %s / attendu %s" % [spawn_tail, expected_spawn_tail])
+			# Le contrôleur simule un pas juste après la création : c'est cet
+			# état qui est dessiné à l'écran.
+			controller.projectiles.update([], [])
+			var tail := projectile.position - direction * half_length
+			_check("queue du laser sur la bouche HD",
+				tail.distance_to(origin) <= 0.1,
+				"queue %s / bouche %s" % [tail, origin])
+	# Les niveaux suivants gardent le pré-roulement de trois pas de Bullet.as.
+	for other_level in [2, 10]:
+		var other_state := _default_state()
+		other_state.add_module(15, other_level, "ship", Vector2i(3, 2))
+		var other_controller := _controller(other_state)
+		var other_laser := _module_of_type(other_controller, 15)
+		var kept_advance := other_laser != null
+		if other_laser != null:
+			other_controller.debug_activate_objective()
+			other_controller.objective.position = other_laser.position + Vector2(0, -120)
+			other_controller.objective.active = true
+			other_laser.current_delay = 0
+			other_laser.current_bullet = 1
+			other_laser.gun.angle = -PI / 2.0
+			other_laser.gun.target = other_controller.objective
+			var other_origin := other_laser.gun.muzzle_position()
+			other_controller.weapons._shoot(other_laser)
+			if not other_controller.projectiles.projectiles.is_empty():
+				var other_projectile: GameProjectile = \
+					other_controller.projectiles.projectiles.back() as GameProjectile
+				kept_advance = other_projectile.position.distance_to(
+					other_origin + Vector2(0, -30.0)) <= 0.01
+		_check("laser niveau %d conserve le pré-roulement" % other_level,
+			kept_advance, "position inattendue")
 	_end()
 
 
