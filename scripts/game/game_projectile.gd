@@ -175,58 +175,24 @@ func _update_rocket(world_size: Vector2, targets: Array, effects: Array) -> void
 
 
 func _block_on_shields(shields: Array) -> bool:
-	## Module.damageIt : le champ de force de l'APK est un simple arc visuel.
-	## Le joueur a confirmé le comportement perçu : le rond entier bloque le
-	## tir et le renvoie, même quand le tir visait un autre module. On garde
-	## donc l'arc `shield_f`, le son et les PV du bouclier, mais sur la surface
-	## du disque plutôt qu'au centre du module.
+	## Le champ couvre tout le disque (20/40) : le tir est arrêté sur le
+	## cercle et renvoyé, et c'est le bouclier qui encaisse les dégâts.
 	var step := velocity
 	if step.length_squared() <= 0.000001:
 		return false
-	var next := position + step
-	var best_field: CombatTarget = null
-	var best_point := position
-	var best_normal := Vector2.ZERO
-	var best_distance := INF
-	for value in shields:
-		var field := value as CombatTarget
-		if field == null or not field.is_targetable():
-			continue
-		var radius := field.bounds
-		if radius <= 0.0:
-			continue
-		var center := field.position
-		if step.dot(center - position) <= 0.0:
-			# Le tir s'éloigne déjà du champ : il ne peut pas y entrer.
-			continue
-		var entry := CollisionSystem.segment_circle_entry(position, next, center, radius)
-		if not bool(entry.get("hit", false)):
-			continue
-		var point: Vector2 = entry.get("point", position)
-		var distance := position.distance_squared_to(point)
-		if distance < best_distance:
-			best_distance = distance
-			best_field = field
-			best_point = point
-			var normal := point - center
-			if normal.length_squared() <= 0.000001:
-				normal = position - center
-			if normal.length_squared() <= 0.000001:
-				normal = Vector2.UP
-			best_normal = normal.normalized()
-	if best_field == null:
+	var blocker := CollisionSystem.field_entry(position, position + step, shields)
+	if blocker.is_empty():
 		return false
-	return _deflect_on_field(best_field, best_point, best_normal)
+	var field := blocker["target"] as CombatTarget
+	if field == null:
+		return false
+	var normal: Vector2 = blocker["normal"]
+	return _deflect_on_field(field, normal)
 
 
-func _deflect_on_field(field: CombatTarget, contact: Vector2,
-		normal: Vector2) -> bool:
+func _deflect_on_field(field: CombatTarget, normal: Vector2) -> bool:
 	var incoming := velocity
-	var axis := normal.normalized()
-	if axis.length_squared() <= 0.000001:
-		axis = (contact - field.position).normalized()
-	if axis.length_squared() <= 0.000001:
-		return false
+	var axis := normal
 	var outgoing := CollisionSystem.reflect_direction(incoming, axis)
 	if outgoing.length_squared() <= 0.000001 or outgoing.dot(axis) <= 0.0:
 		outgoing = axis

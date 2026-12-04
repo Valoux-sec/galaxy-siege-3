@@ -98,6 +98,17 @@ func _module_of_type(controller: GameController, type_id: int) -> GameShipModule
 	return null
 
 
+func _shield_arc(controller: GameController, at: Vector2) -> GameEffect:
+	## Dernier arc `shield_f` créé au module `at` (le blocage en ajoute un).
+	for index in range(controller.projectiles.effects.size() - 1, -1, -1):
+		var effect := controller.projectiles.effects[index] as GameEffect
+		if effect == null or effect.timeline_kind != "shield_f":
+			continue
+		if effect.anchor.distance_to(at) < 0.5:
+			return effect
+	return null
+
+
 func _test_levels() -> void:
 	_start("chargement des 128 niveaux")
 	var level := LevelManager.new()
@@ -416,7 +427,7 @@ func _test_projectile_lifecycle() -> void:
 	_check("plafond de projectiles", controller.projectiles.projectiles.size() == 512,
 		str(controller.projectiles.projectiles.size()))
 	for _index in range(15):
-		controller.projectiles.update([])
+		controller.projectiles.update([], [])
 	_check("projectiles sans cible supprimés",
 		controller.projectiles.projectiles.is_empty(),
 		str(controller.projectiles.projectiles.size()))
@@ -424,7 +435,7 @@ func _test_projectile_lifecycle() -> void:
 	controller.projectiles.clear()
 	var out := controller.projectiles.spawn_test_bullet(Vector2(-1000, -1000), 0.0, 1, 0, null)
 	_check("projectile hors monde créé", out != null)
-	controller.projectiles.update([])
+	controller.projectiles.update([], [])
 	_check("projectile hors monde supprimé", controller.projectiles.projectiles.is_empty())
 	_check("aucune accumulation d'effets", controller.projectiles.effects.size() < 32)
 	_end()
@@ -442,7 +453,7 @@ func _test_collisions_and_damage() -> void:
 		Vector2(170, 200), 0.0, 6, 0, target)
 	_check("balle de test créée", projectile != null)
 	for _index in range(12):
-		controller.projectiles.update([target])
+		controller.projectiles.update([target], [])
 	_check("dégâts appliqués", target.hp == 14, str(target.hp))
 	_check("projectile retiré après impact", controller.projectiles.projectiles.is_empty())
 	_check("effet d'impact créé", controller.projectiles.effects.size() > 0)
@@ -591,20 +602,55 @@ func _test_shields() -> void:
 				_check("tir hors du rond touche le grappin",
 					grabber.hp < grabber_hp_before,
 					"%d -> %d" % [grabber_hp_before, grabber.hp])
+		# Un tir qui entre de biais dans le rond est bloqué au contact.
+		controller.projectiles.clear()
+		var oblique_origin := shield_module.position + Vector2(-90, -90)
+		var oblique_aim := shield_module.position + Vector2(20, 0)
+		var oblique := controller.projectiles.spawn_enemy_projectile(
+			oblique_origin, (oblique_aim - oblique_origin).angle(), 3, 0, shield_target)
+		_check("tir oblique créé", oblique != null)
+		if oblique != null:
+			for _step in range(40):
+				controller.projectiles.update([shield_target], [shield_target])
+				if oblique.reflected:
+					break
+			_check("tir oblique bloqué par le champ", oblique.reflected)
+			_check("contact oblique sur le cercle", is_equal_approx(
+				oblique.position.distance_to(shield_module.position),
+				shield_target.bounds + 0.5), "%s" % oblique.position)
+			var arc := _shield_arc(controller, shield_module.position)
+			var contact_normal := (oblique.position - shield_module.position).normalized()
+			_check("arc de bouclier au point de contact",
+				arc != null
+				and arc.anchor.distance_to(shield_module.position) < 0.5
+				and arc.direction.dot(contact_normal) > 0.99,
+				str(arc.direction) if arc != null else "aucun arc")
 		# Un tir du joueur n'est pas intercepté par son propre champ.
 		controller.projectiles.clear()
 		var friendly := controller.projectiles.spawn_test_bullet(
-			shield_module.position + Vector2(0, -120), PI / 2.0, 4, 0, shield_target)
+			shield_module.position + Vector2(0, -120), PI / 2.0, 1, 0, shield_target)
 		_check("tir joueur vers le bouclier créé", friendly != null)
 		if friendly != null:
-			var shield_hp := shield_module.hp
+			var friendly_shield_hp := shield_module.hp
 			for _step in range(40):
 				controller.projectiles.update([shield_target], [shield_target])
 				if controller.projectiles.projectiles.is_empty():
 					break
 			_check("tir joueur non bloqué par le champ", not friendly.reflected)
 			_check("tir joueur touche le bouclier",
-				shield_module.hp < shield_hp, str(shield_module.hp))
+				shield_module.hp < friendly_shield_hp, str(shield_module.hp))
+		controller.projectiles.clear()
+		var step_bullet := controller.projectiles.spawn_enemy_projectile(
+			shield_module.position + Vector2(0, -140), PI / 2.0, 2, 0, shield_target)
+		_check("tir du pas de jeu créé", step_bullet != null)
+		if step_bullet != null:
+			var step_hp := shield_module.hp
+			for _index in range(50):
+				controller.step()
+				if step_bullet.reflected:
+					break
+			_check("pas de jeu : tir bloqué", step_bullet.reflected)
+			_check("pas de jeu : bouclier blessé", shield_module.hp < step_hp)
 		# Un bouclier détruit ne bloque plus : le champ disparaît avec lui.
 		controller.projectiles.clear()
 		controller.damage_ship_module(shield_module.id, 100)
@@ -613,7 +659,7 @@ func _test_shields() -> void:
 		if grabber != null and grabber_target != null:
 			var broken_origin := shield_module.position + Vector2(0, -150)
 			var through := controller.projectiles.spawn_enemy_projectile(
-				broken_origin, (grabber.position - broken_origin).angle(), 2, 0,
+				broken_origin, (grabber.position - broken_origin).angle(), 1, 0,
 				grabber_target)
 			_check("tir après destruction créé", through != null)
 			if through != null:

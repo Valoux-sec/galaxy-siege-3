@@ -282,7 +282,8 @@ Table calculée (niveaux 1-10) : `docs/MODULE-TABLE.md` — à valider contre l'
   la balle **poursuit** sa cible (réorientation à chaque frame) et explose sur `bounds²`.
 - Bouclier : régénération `min(5, HP/20)` toutes les 60 frames quand `time % 60 == 30`. L'APK ne montre
   aucune absorption globale dans le code ; le joueur a confirmé en jeu que **tout le rond** du champ bloque
-  et renvoie les tirs (§8.3), et cette règle est implémentée dans le port.
+  et renvoie les tirs (§8.3) ; projectiles et rayons de la base sont bloqués, et cette règle
+  est implémentée dans le port.
 - Boss : `heart` PV = `25 + 25 × niveau`, bounds 17 ; parties `lair_e/s` 13 PV + niveau×13 ;
   dégâts des parties = `1 + niveau/10` ; verrouillage caméra dès 500×300 px ; musique boss
   (intro 7/55/57, boucle 6) ; à la mort : ~11 explosions, panneau de victoire, récompense.

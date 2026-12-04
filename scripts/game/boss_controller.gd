@@ -43,6 +43,9 @@ var explosions: Array = []
 var damage_callback: Callable
 var shoot_callback: Callable
 var module_targets: Array = []
+## Champs de force 20/40 lus dans le contexte : ils arrêtent aussi les
+## rayons de la base, comme les projectiles.
+var shield_fields: Array = []
 var level_number := 0
 
 
@@ -89,6 +92,7 @@ func setup(config_value: EnemyLevelConfig, heart_target: ObjectiveTarget) -> voi
 func update(frame: int, context: Dictionary) -> void:
 	audio_events.clear()
 	module_targets = context.get("module_targets", [])
+	shield_fields = context.get("shields", [])
 	damage_callback = context.get("damage_module", Callable())
 	shoot_callback = context.get("shoot", Callable())
 	if heart == null:
@@ -266,9 +270,22 @@ func _update_beams(frame: int) -> void:
 		var mount: Vector2 = beam["mount"]
 		var endpoint := mount + Vector2(cos(float(beam["angle"])),
 			sin(float(beam["angle"]))) * float(beam["length"])
-		beam["end"] = endpoint
+		var blocker := _shield_blocking(mount, endpoint)
+		beam["end"] = blocker.get("point", endpoint)
 		if int(beam["damageDelay"]) > 0:
 			beam["damageDelay"] = int(beam["damageDelay"]) - 1
+			continue
+		if not blocker.is_empty():
+			# Le champ arrête le rayon : le bouclier encaisse.
+			var field := blocker["target"] as CombatTarget
+			if field != null and damage_callback.is_valid():
+				var amount := 1 + int(float(level_number) / 3.0)
+				damage_callback.call(field, amount, Vector2.ZERO)
+				beam["damageDelay"] = mini(4, 20 - level_number)
+				attack_events.append({
+					"type": "beam_hit", "frame": frame, "target": field.id})
+				audio_events.append({"id": 29 + randi() % 3,
+					"volume": minf(1.0, 0.3 + float(amount) / 7.0)})
 			continue
 		var target := _closest_module(endpoint, 30.0)
 		if target != null and damage_callback.is_valid():
@@ -304,9 +321,20 @@ func _update_rays(frame: int) -> void:
 		var start: Vector2 = ray["start"]
 		var endpoint := start + Vector2(cos(float(ray["angle"])),
 			sin(float(ray["angle"]))) * float(ray["length"])
-		ray["end"] = endpoint
+		var blocker := _shield_blocking(start, endpoint)
+		ray["end"] = blocker.get("point", endpoint)
 		ray["damageDelay"] = int(ray["damageDelay"]) - 1
 		if int(ray["damageDelay"]) > 0:
+			continue
+		if not blocker.is_empty():
+			# Le champ arrête le rayon : le bouclier encaisse.
+			var field := blocker["target"] as CombatTarget
+			if field != null and damage_callback.is_valid():
+				var amount := 1 + int(level_number / 5.0)
+				damage_callback.call(field, amount, Vector2.ZERO)
+				ray["damageDelay"] = 16
+				attack_events.append({
+					"type": "ray_hit", "frame": frame, "target": field.id})
 			continue
 		var target := _closest_to_segment(start, endpoint, 25.0)
 		if target != null and damage_callback.is_valid():
@@ -316,6 +344,15 @@ func _update_rays(frame: int) -> void:
 			ray["damageDelay"] = 16
 			attack_events.append({
 				"type": "ray_hit", "frame": frame, "target": target.module_id})
+
+
+func _shield_blocking(start: Vector2, end: Vector2) -> Dictionary:
+	## Champ de force des boucliers 20/40 : un rayon de la base qui entre
+	## dans le rond est arrêté sur le cercle et c'est le bouclier qui
+	## encaisse, pas le module situé derrière.
+	if shield_fields.is_empty():
+		return {}
+	return CollisionSystem.field_entry(start, end, shield_fields)
 
 
 func _update_taker(frame: int) -> void:

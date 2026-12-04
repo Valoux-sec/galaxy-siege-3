@@ -151,11 +151,18 @@ func update(frame: int) -> void:
 	_cleanup_dead(frame)
 
 
+func sync_module_targets() -> void:
+	## Recale les cibles sur les positions et PV courants des modules. Le pas
+	## de jeu l'appelle avant les projectiles, pour que le disque visé coïncide
+	## avec le cercle dessiné, puis après les dégâts.
+	for target in module_targets:
+		(target as ShipModuleTarget).sync()
+
+
 func post_projectiles(frame: int) -> void:
 	# Les projectiles du joueur ont appliqué leurs dégâts entre-temps.
 	_cleanup_dead(frame)
-	for target in module_targets:
-		(target as ShipModuleTarget).sync()
+	sync_module_targets()
 	if boss.defeated and objective.hp <= 0:
 		objective.active = false
 
@@ -166,6 +173,7 @@ func _context(frame: int) -> Dictionary:
 		"global_target": global_target,
 		"camera": camera,
 		"module_targets": module_targets,
+		"shields": shield_fields,
 		"population": _population(),
 		"screen_lock": waves.camera_lock_frames,
 		"damage_module": _damage_module_target,

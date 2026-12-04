@@ -47,8 +47,8 @@ func _target_bounds() -> float:
 	# bouclier est donc une cible ronde de 40 à 140 px de rayon selon le
 	# niveau, et les ennemis le visent avant les modules plus petits.
 	if module != null and module.is_shield:
-		# `shield_field_radius` a déjà un plancher de 24 px : le disque visé
-		# par les ennemis et le champ dessiné sont la même zone.
+		# Le disque visé par les ennemis et le champ dessiné sont la même
+		# zone : le rayon suit la portée des armes du module.
 		return module.shield_field_radius()
 	return DEFAULT_BOUNDS
 

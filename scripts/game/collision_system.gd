@@ -57,6 +57,37 @@ static func segment_circle_entry(start: Vector2, end: Vector2, center: Vector2,
 	return {"hit": true, "point": start + delta * root}
 
 
+static func field_entry(start: Vector2, end: Vector2, fields: Array) -> Dictionary:
+	## Premier bouclier 20/40 dont le disque est croisé par le segment.
+	## Renvoie `{"target", "point", "normal"}` : la cible, le point d'entrée
+	## sur le cercle et la normale extérieure, ou un dictionnaire vide.
+	var step := end - start
+	if step.length_squared() <= 0.000001:
+		return {}
+	var best := {}
+	var best_distance := INF
+	for value in fields:
+		var field := value as CombatTarget
+		if field == null or not field.is_targetable():
+			continue
+		var radius := field.bounds
+		if radius <= 0.0:
+			continue
+		if step.dot(field.position - start) <= 0.0:
+			# Le tir s'éloigne déjà du champ : il ne peut pas y entrer.
+			continue
+		var entry := segment_circle_entry(start, end, field.position, radius)
+		if not bool(entry.get("hit", false)):
+			continue
+		var point: Vector2 = entry.get("point", start)
+		var distance := start.distance_squared_to(point)
+		if distance < best_distance:
+			best_distance = distance
+			best = {"target": field, "point": point,
+				"normal": (point - field.position).normalized()}
+	return best
+
+
 static func reflect_direction(direction: Vector2, normal: Vector2) -> Vector2:
 	## Réflexion d'une direction sur la normale extérieure du champ.
 	if direction.length_squared() <= 0.000001 or normal.length_squared() <= 0.000001:

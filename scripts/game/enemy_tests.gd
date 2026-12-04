@@ -445,6 +445,36 @@ func _test_boss_attacks() -> void:
 	_check("faisceau blesse un module", module_target.module.hp < module_hp,
 		"%d -> %d" % [module_hp, module_target.module.hp])
 	_check("délai faisceau", int(beam.get("damageDelay", 0)) >= 1)
+	# Champ de force : un rayon de la base qui entre dans le rond est arrêté.
+	var shield_state := _state()
+	shield_state.add_module(20, 1, "ship", Vector2i(5, 2))
+	var field_controller := _controller(0, shield_state)
+	field_controller.debug_activate_boss()
+	var field_boss := field_controller.enemies.boss
+	var field: ShipModuleTarget = null
+	if not field_controller.enemies.shield_fields.is_empty():
+		field = field_controller.enemies.shield_fields[0] as ShipModuleTarget
+	_check("champ de force de la base", field != null)
+	if field != null:
+		var field_module := field.module
+		var cabin := field_controller.ship.first_cabin()
+		var cabin_hp := cabin.hp
+		field_boss._update_beams(0)
+		var field_beam := field_boss.beams[0] as Dictionary
+		var field_endpoint: Vector2 = field_beam.get("end", Vector2.ZERO)
+		field_controller.ship.position = field_endpoint - field_module.local_offset
+		field_controller.ship.update_module_positions()
+		for value in field_controller.enemies.module_targets:
+			(value as ShipModuleTarget).sync()
+		field_beam["damageDelay"] = 0
+		var field_hp := field_module.hp
+		field_boss.update(1, field_controller.enemies._context(1))
+		_check("faisceau arrêté par le champ", field_module.hp < field_hp,
+			"%d -> %d" % [field_hp, field_module.hp])
+		_check("cabine intacte derrière le champ", cabin.hp == cabin_hp)
+		_check("faisceau coupé sur le cercle",
+			(field_beam["end"] as Vector2).distance_to(field_module.position)
+				<= field.bounds + 0.5)
 	# Rayon : côté 4. On cherche un niveau qui utilise cette variante.
 	var ray_controller: GameController = null
 	var ray_level := -1
@@ -506,7 +536,8 @@ func _test_projectiles() -> void:
 	_check("cible module", projectile.target == module_target)
 	var enemy_count := controller.projectiles.count_by_kind("enemy_bullet")
 	_check("comptage projectiles ennemis", enemy_count >= 1)
-	controller.projectiles.update(controller.weapons.targets)
+	controller.projectiles.update(controller.weapons.targets,
+		controller.enemies.shield_fields)
 	_check("module endommagé par tir ennemi", module_target.module.hp < hp_before,
 		"%d -> %d" % [hp_before, module_target.module.hp])
 	_check("résumé inclut les tirs ennemis", int(controller.projectiles.summary().get("enemyShots", 0)) >= 1)
@@ -519,7 +550,8 @@ func _test_projectiles() -> void:
 	var bullet := controller.projectiles.spawn_test_bullet(
 		alien.position, 0.0, 1, 0, alien)
 	_check("balle joueur", bullet != null and not bullet.is_enemy)
-	controller.projectiles.update(controller.weapons.targets)
+	controller.projectiles.update(controller.weapons.targets,
+		controller.enemies.shield_fields)
 	_check("alien touché", alien.dead or alien.velocity != velocity_before)
 	controller.enemies.post_projectiles(1)
 	_check("score alien", controller.state.score >= 1)

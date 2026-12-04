@@ -10,7 +10,6 @@ extends RefCounted
 const SHOOTER_TYPES := [10, 15, 30, 35, 36, 50]
 const CABIN_TYPES := [0, 1, 2, 3]
 const SHIELD_TYPES := [20, 40]
-const MIN_SHIELD_FIELD := 24.0
 
 var source: ShipModule = null
 var id := ""
@@ -97,13 +96,12 @@ func is_fuel() -> bool:
 
 
 func shield_field_radius() -> float:
-	## Rayon du champ de force des modules 20/40 : l'arc `Module_shield_f`
-	## tourne à `range` du module, avec un plancher de 24 px. Le rendu et la
-	## collision utilisent la même valeur, donc le rond dessiné est exactement
-	## la zone qui bloque les tirs.
+	## Rayon du champ de force des modules 20/40 : la portée des armes, qui
+	## est aussi `bounds` dans `ShipModuleTarget`. Le rendu et la collision
+	## lisent cette même valeur, donc le rond dessiné est la zone qui bloque.
 	if not is_shield:
 		return 0.0
-	return maxf(weapon_range, MIN_SHIELD_FIELD)
+	return weapon_range
 
 
 func take_raw_damage(amount: int) -> int:

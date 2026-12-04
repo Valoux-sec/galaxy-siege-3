@@ -82,7 +82,7 @@ func spawn_test_bullet(origin: Vector2, angle: float, damage_value: int,
 	return projectile
 
 
-func update(targets: Array, shields: Array = []) -> void:
+func update(targets: Array, shields: Array) -> void:
 	## `shields` : champs de force des modules 20/40 (ShipModuleTarget). Un tir
 	## ennemi qui entre dans le rond est bloqué sur le cercle puis renvoyé.
 	hits.clear()
