@@ -9,7 +9,10 @@ const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 ## Les mains d'aide du SWF (glisser, lancer, boutique) ne sont pas des éléments
 ## du décor. `labBtn` est ajouté dynamiquement selon Hangar.labIsVisible.
-const HIDDEN_BASE_NAMES := ["dragHelp", "launchHelp", "shopAlert"]
+## `highlight` : Hangar.as masque cette copie statique (UI_module_hl, 56 x 56,
+## alpha 0.51, à 218, 329) et la déplace sur le module survolé ; laisser le
+## décor la dessiner fige un carré vert en bas à gauche du hangar.
+const HIDDEN_BASE_NAMES := ["dragHelp", "launchHelp", "shopAlert", "highlight"]
 
 var state: ShipState
 var overlay: HangarOverlay
