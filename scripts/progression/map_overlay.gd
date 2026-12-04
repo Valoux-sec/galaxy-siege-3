@@ -173,7 +173,7 @@ func _now() -> float:
 
 func _maybe_start_pan(position: Vector2) -> void:
 	## Un glissement commencé sur une planète bascule en déplacement de carte :
-	## le clic a déjà sélectionné l'étoile, mais rien ne doit être confirmé.
+	## la sélection se fait au relâchement, donc rien n'est confirmé.
 	if _panning or _press_key != "node":
 		return
 	if position.distance_to(_press_position) <= CLICK_THRESHOLD:
@@ -491,6 +491,10 @@ func _gui_input(event: InputEvent) -> void:
 		var mouse := event as InputEventMouseButton
 		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,
 				MOUSE_BUTTON_WHEEL_DOWN]:
+			# Le panneau d'information est modal : la molette ne fait rien tant
+			# qu'il est ouvert.
+			if show_info:
+				return
 			# Molette : une colonne par cran, comme le défilement de la boutique.
 			var direction := -1 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1
 			set_shift(shift_x + direction)
@@ -527,6 +531,12 @@ func _gui_input(event: InputEvent) -> void:
 		var key := event as InputEventKey
 		if not key.pressed or key.echo:
 			return
+		# Le panneau d'information est modal : les touches de la carte ne font
+		# rien tant qu'il est ouvert (ESC le ferme, F11 reste au plein écran).
+		if show_info and key.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN,
+				KEY_ENTER, KEY_KP_ENTER]:
+			accept_event()
+			return
 		# Seules les touches traitées sont consommées : F11 et Alt+Entrée
 		# (plein écran, `main.gd`) doivent continuer à passer.
 		var handled := true
@@ -543,6 +553,10 @@ func _gui_input(event: InputEvent) -> void:
 				set_shift(shift_x - 1)
 			KEY_RIGHT:
 				set_shift(shift_x + 1)
+			KEY_UP:
+				_select_vertical(-1)
+			KEY_DOWN:
+				_select_vertical(1)
 			KEY_ENTER, KEY_KP_ENTER:
 				_confirm()
 			_:
@@ -645,6 +659,33 @@ func _set_hover_key(key: String) -> void:
 		Audio.play_sfx(3)
 
 
+func _select_vertical(direction: int) -> void:
+	## Flèches haut/bas : planète la plus proche dans la colonne décrite, pour
+	## parcourir la carte sans souris (les flèches gauche/droite changent de
+	## colonne, les leurres d'une colonne restant cliquables).
+	var node := described_node()
+	if node.is_empty() or direction == 0:
+		return
+	var best := {}
+	var best_distance := INF
+	for value in model.get("nodes", []):
+		var candidate: Dictionary = value
+		if int(candidate["level"]) != int(node["level"]):
+			continue
+		var delta_y := float(candidate["y"]) - float(node["y"])
+		if (direction < 0 and delta_y >= -1.0) or (direction > 0 and delta_y <= 1.0):
+			continue
+		var distance := absf(delta_y) + absf(float(candidate["x"]) - float(node["x"])) * 0.25
+		if distance < best_distance:
+			best_distance = distance
+			best = candidate
+	if best.is_empty():
+		return
+	_select(best)
+	Audio.play_sfx(3)
+	queue_redraw()
+
+
 func _confirm() -> void:
 	var node := described_node()
 	if node.is_empty() or not bool(node["available"]):
@@ -658,6 +699,11 @@ func _confirm() -> void:
 
 
 func _cancel() -> void:
+	# Esc recentre d'abord la carte (colonne et glissement en cours), puis sort.
+	if not view_offset.is_zero_approx():
+		view_offset = Vector2.ZERO
+		_pan_velocity = Vector2.ZERO
+		return
 	if shift_x != (state.current_level.x if state != null else shift_x):
 		set_shift(state.current_level.x)
 		_choose_default()
