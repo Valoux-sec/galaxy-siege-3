@@ -834,6 +834,11 @@ func _load_pending_reward(raw: Variant) -> bool:
 			or int(pending["crystals"]) < 0:
 		error = "récompense en attente hors limites"
 		return false
+	if pending.has("stored") and (
+			typeof(pending["stored"]) not in [TYPE_INT, TYPE_FLOAT]
+			or int(pending["stored"]) < 0):
+		error = "compteur de butin en attente invalide"
+		return false
 	if typeof(pending.get("options")) != TYPE_ARRAY or (pending["options"] as Array).size() > 2:
 		error = "choix de récompense invalides"
 		return false

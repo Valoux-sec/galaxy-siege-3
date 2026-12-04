@@ -46,6 +46,7 @@ func _run() -> void:
 	for scenario in ["intact", "lost", "recovered", "victory", "defeat"]:
 		await _test_return(scenario)
 	await _test_victory_leftovers()
+	await _test_victory_after_drop()
 	await _test_crew_generation()
 	await _test_crew_recovery()
 	await _finish()
@@ -174,22 +175,31 @@ func _test_victory_leftovers() -> void:
 		elif index == 1:
 			node.state = "tractor"
 		controller.environment.resources.append(node)
+	var grabbers := controller.ship.grabbers()
+	_check("butin restant : grappin disponible", not grabbers.is_empty())
+	if grabbers.is_empty():
+		return
+	_collect(controller, grabbers[0] as GameShipModule, "res_B")
+	_check("butin restant : chargement compté",
+		controller.environment.resources_stored == 1,
+		str(controller.environment.resources_stored))
 	var reward := controller.state.reward_crystals
 	controller.state.win()
 	_check("butin restant : res_C crédités", profile.crystals == 7, str(profile.crystals))
 	_check("butin restant : R/G/B crédités", profile.crystals_r == 2
-		and profile.crystals_g == 2 and profile.crystals_b == 2)
+		and profile.crystals_g == 2 and profile.crystals_b == 3)
 	_check("butin restant : conteneurs crédités", profile.containers.size() == 3
 		and profile.containers.count(-20) == 1 and profile.containers.count(-30) == 1)
 	_check("butin restant : sauvetages comptés",
 		profile.achievement_progress("SAVE20") == 2,
 		str(profile.achievement_progress("SAVE20")))
 	_check("butin restant : carburant non stocké",
-		controller.environment.resources_stored == 8,
+		controller.environment.resources_stored == 9,
 		str(controller.environment.resources_stored))
 	game.call("_apply_loot")
 	_check("butin restant : pas de double crédit", profile.crystals == 7
-		and profile.crystals_r == 2 and profile.containers.size() == 3)
+		and profile.crystals_r == 2 and profile.containers.size() == 3
+		and controller.environment.resources_stored == 9)
 	_check("butin restant : niveau non rejouable avec les restes",
 		not profile.level_resources.has("0:0"))
 	game.call("_claim_reward", 0)
@@ -201,10 +211,65 @@ func _test_victory_leftovers() -> void:
 	_check("butin restant : crédit persisté", reloaded.crystals == 7 + reward,
 		"%d != %d" % [reloaded.crystals, 7 + reward])
 	_check("butin restant : couleurs persistées", reloaded.crystals_r == 2
-		and reloaded.crystals_g == 2 and reloaded.crystals_b == 2)
+		and reloaded.crystals_g == 2 and reloaded.crystals_b == 3)
 	_check("butin restant : conteneurs persistés", reloaded.containers.size() == 3)
 	_check("butin restant : niveau terminé", reloaded.is_level_completed(0, 0))
 	_check("butin restant : restes non sauvegardés",
+		not reloaded.level_resources.has("0:0"))
+
+
+func _test_victory_after_drop() -> void:
+	## Un grappin détruit relâche son chargement ; la victoire le récupère
+	## sans le compter deux fois dans le panneau.
+	var path := test_dir.path_join("dropped.json")
+	var profile := ShipState.create_default(catalog)
+	profile.crystals = 5
+	if not Router.goto("game", {"state": profile, "savePath": path, "returnRoute": "hangar"}):
+		_check("grappin détruit : lancement du jeu", false)
+		return
+	var game := Router.current_screen as GameScreen
+	if game == null or game.controller == null:
+		_check("grappin détruit : contrôleur disponible", false)
+		return
+	game.set_process(false)
+	var controller := game.controller
+	controller.environment.resources.clear()
+	var grabbers := controller.ship.grabbers()
+	_check("grappin détruit : grappin disponible", not grabbers.is_empty())
+	if grabbers.is_empty():
+		return
+	var grabber := grabbers[0] as GameShipModule
+	_collect(controller, grabber, "res_C")
+	_collect(controller, grabber, "res_C")
+	_collect(controller, grabber, "res_R")
+	_check("grappin détruit : butin stocké",
+		controller.environment.resources_stored == 3,
+		str(controller.environment.resources_stored))
+	var result := controller.damage_ship_module(grabber.id, grabber.hp)
+	_check("grappin détruit : destruction", bool(result.get("destroyed", false)))
+	_check("grappin détruit : compteur décrémenté",
+		controller.environment.resources_stored == 0,
+		str(controller.environment.resources_stored))
+	var reward := controller.state.reward_crystals
+	controller.state.win()
+	_check("grappin détruit : restes crédités", profile.crystals == 7
+		and profile.crystals_r == 2,
+		"%d / %d" % [profile.crystals, profile.crystals_r])
+	_check("grappin détruit : total exact",
+		controller.environment.resources_stored == 3,
+		str(controller.environment.resources_stored))
+	_check("grappin détruit : affichage exact", controller.crystals_display() == 7,
+		str(controller.crystals_display()))
+	game.call("_apply_loot")
+	_check("grappin détruit : pas de double crédit", profile.crystals == 7
+		and controller.environment.resources_stored == 3)
+	game.call("_claim_reward", 0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var reloaded := ShipState.new(catalog)
+	_check("grappin détruit : profil relu", reloaded.load_from_file(path))
+	_check("grappin détruit : crédit persisté", reloaded.crystals == 7 + reward)
+	_check("grappin détruit : restes non sauvegardés",
 		not reloaded.level_resources.has("0:0"))
 
 
@@ -385,7 +450,7 @@ func _finish() -> void:
 	Audio.stop_music()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	for scenario in ["intact", "lost", "recovered", "victory", "defeat", "crew", "leftovers"]:
+	for scenario in ["intact", "lost", "recovered", "victory", "defeat", "crew", "leftovers", "dropped"]:
 		for suffix in [".json", ".json.tmp", ".json.bak"]:
 			var file := ProjectSettings.globalize_path(test_dir.path_join(scenario + suffix))
 			if FileAccess.file_exists(file):

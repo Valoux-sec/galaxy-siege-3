@@ -260,6 +260,8 @@ func damage_ship_module(module_id: String, amount: int,
 			var dropped_crystals := drops.count("res_C")
 			environment.crystals_collected -= dropped_crystals
 			state.crystals_collected -= dropped_crystals
+			# Le chargement n'est plus stocké tant qu'il reste au sol.
+			environment.unstore_items(drops.size())
 			environment.drop_items(drops, module.position)
 		projectiles.effects.append(GameEffect.create_module_explosion(module.position))
 		if module.fuel > 0 or module.control > 0:

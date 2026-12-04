@@ -129,12 +129,16 @@ dans les limites.
 - `res_aust` ajoute le conteneur pilote `-20` (port +1) et `res_enginer` le
   conteneur ingénieur `-30` (ingénieur +1).
 - `res_C` n'a aucune branche dans `Resource.as` ; il est crédité en cristaux
-  ordinaires au retour par `GameScreen._apply_loot`.
+  ordinaires par `GameScreen._apply_loot`, à la victoire ou au retour.
 - À la victoire, les matériaux encore sur la planète (cristaux, R/G/B,
   conteneurs, pilotes, ingénieurs) sont ajoutés au butin, en plus de ceux
   chargés dans les grappins ; le carburant restant n'est pas conservé car il
   est propre au niveau. L'APK sauvegardait ces restes pour une reprise, mais
   ne les créditait pas.
+- Le compteur `resources_stored` est décrémenté quand un grappin détruit
+  relâche son chargement, puis les restes sont recomptés à la victoire. Le
+  total est aussi conservé dans la récompense en attente pour rester exact
+  après un redémarrage avant le choix.
 - Les conteneurs sont ouverts depuis le hangar par un bouton
   `CONTENEURS xN` ; un conteneur de module utilise le tirage d'amélioration,
   faute de type explicite dans les données de conteneur.

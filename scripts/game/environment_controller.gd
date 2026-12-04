@@ -406,28 +406,45 @@ func drop_items(kind_list: Array, at: Vector2) -> Array:
 	return added
 
 
+func remaining_resources(include_fuel: bool = false) -> Array:
+	## Ressources encore sur la carte, y compris les objets lâchés ou en cours
+	## d'attraction. Le carburant est exclu par défaut : il est propre au
+	## niveau et le vaisseau repart plein au suivant.
+	var result: Array = []
+	for value in resources:
+		var node := value as ResourceNode
+		if node == null or node.state == "collected":
+			continue
+		if node.kind == "res_f" and not include_fuel:
+			continue
+		result.append(node)
+	return result
+
+
 func snapshot_resources() -> Array:
 	## Resource.all dans GameplayScene.saveLevel : ce qui reste sur la carte,
-	## y compris les objets lâchés ou en cours d'attraction, pas le chargement.
+	## carburant compris, pas le chargement.
 	var result: Array = []
-	for value in resources:
+	for value in remaining_resources(true):
 		var node := value as ResourceNode
-		if node != null and node.state != "collected":
-			result.append({"kind": node.kind, "x": node.position.x, "y": node.position.y})
+		result.append({"kind": node.kind, "x": node.position.x, "y": node.position.y})
 	return result
 
 
-func remaining_items() -> Array:
-	## Matériaux encore sur la planète au moment de la victoire. Le carburant
-	## est exclu : il est propre au niveau et le vaisseau repart plein au
-	## suivant. Les ressources lâchées ou en cours d'attraction comptent.
+func claim_remaining_items() -> Array:
+	## Matériaux récupérés à la victoire : l'environnement les compte dans
+	## resources_stored et renvoie leurs kinds pour le crédit au profil.
 	var result: Array = []
-	for value in resources:
-		var node := value as ResourceNode
-		if node == null or node.state == "collected" or node.kind == "res_f":
-			continue
-		result.append(node.kind)
+	for value in remaining_resources():
+		result.append((value as ResourceNode).kind)
+	resources_stored += result.size()
 	return result
+
+
+func unstore_items(count: int) -> void:
+	## Un grappin détruit relâche son chargement : ces objets ne sont plus
+	## stockés et seront recomptés seulement s'ils sont récupérés ou gagnés.
+	resources_stored = maxi(0, resources_stored - count)
 
 
 func resource_count(kind: String = "") -> int:

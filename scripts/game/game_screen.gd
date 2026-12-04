@@ -368,6 +368,7 @@ func _on_phase_changed(phase: int) -> void:
 			"crystals": controller.state.reward_crystals,
 			"options": _reward_options.duplicate(true),
 			"returnRoute": _return_route,
+			"stored": controller.environment.resources_stored,
 		}
 		ui.set_reward_options(_reward_options)
 		_victory_saved = _save_profile()
@@ -384,6 +385,9 @@ func _restore_pending_reward() -> void:
 	controller.state.reason = "objective_destroyed"
 	controller.state.objective_destroyed = true
 	controller.state.reward_crystals = int(pending["crystals"])
+	# Le panneau doit retrouver le total de la victoire, même si l'environnement
+	# vient d'être régénéré et a remis son compteur à zéro.
+	controller.environment.resources_stored = maxi(0, int(pending.get("stored", 0)))
 	_loot_applied = true
 	_metadata_applied = true
 	_victory_saved = true
@@ -448,11 +452,11 @@ func _apply_loot() -> void:
 	# terminer le niveau les perd définitivement. L'APK les sauvegardait pour
 	# une reprise, mais ne les créditait jamais.
 	if controller.state.phase == GameState.Phase.WON:
-		var leftovers: Array = controller.environment.remaining_items()
-		items.append_array(leftovers)
-		controller.environment.resources_stored += leftovers.size()
-	# Les cristaux ordinaires sont comptés en partie, mais ne sont crédités
-	# qu'au retour ; les ressources tombées ne figurent plus dans les modules.
+		# L'environnement compte aussi ces restes dans resources_stored.
+		items.append_array(controller.environment.claim_remaining_items())
+	# Les cristaux ordinaires sont comptés en partie, puis crédités avec le
+	# butin à la victoire ou au retour ; les ressources tombées ne figurent
+	# plus dans les modules.
 	_profile.crystals += items.count("res_C")
 	controller.environment.crystals_collected = 0
 	_profile.apply_collected_resources(items)
