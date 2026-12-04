@@ -98,6 +98,17 @@ func _module_of_type(controller: GameController, type_id: int) -> GameShipModule
 	return null
 
 
+func _shield_arc(controller: GameController, at: Vector2) -> GameEffect:
+	## Dernier arc `shield_f` créé au module `at` (le blocage en ajoute un).
+	for index in range(controller.projectiles.effects.size() - 1, -1, -1):
+		var effect := controller.projectiles.effects[index] as GameEffect
+		if effect == null or effect.timeline_kind != "shield_f":
+			continue
+		if effect.anchor.distance_to(at) < 0.5:
+			return effect
+	return null
+
+
 func _test_levels() -> void:
 	_start("chargement des 128 niveaux")
 	var level := LevelManager.new()
@@ -339,6 +350,60 @@ func _test_weapon_differences() -> void:
 			_check("roquette : 4 redirections", projectile.redirects == 4)
 			_check("roquette : niveau conservé", projectile.level == module.level)
 	_check("six armes distinctes", controller.weapons.modules.size() == 6)
+	# Gun.updtaeView : `fire.midX = 3` n'est jamais écrasé (l'AS3 n'appelle pas
+	# `getMidpointFromTexture`), le feu est donc 3 px devant la sortie de balle.
+	var laser_module := _module_of_type(controller, 15)
+	var plasma_module := _module_of_type(controller, 36)
+	var rocket_module := _module_of_type(controller, 30)
+	_check("tourelles laser, plasma et roquette en jeu",
+		laser_module != null and plasma_module != null and rocket_module != null)
+	if laser_module != null:
+		var laser_gun := laser_module.gun
+		laser_gun.angle = -PI / 2.0
+		var flash_gap := laser_gun.flash_position() - laser_gun.muzzle_position()
+		_check("feu de bouche 3 px devant la bouche",
+			flash_gap.is_equal_approx(Vector2(0, -GameGun.FLASH_OFFSET)), str(flash_gap))
+		# Gun.shoot : `midXspeed = backforce`, le canon recule puis revient.
+		laser_gun.recoil = 0.0
+		laser_gun.recoil_speed = 0.0
+		laser_gun.kick()
+		for _index in range(4):
+			laser_gun.update_recoil()
+		_check("canon reculé après le tir", laser_gun.recoil < -0.5,
+			str(laser_gun.recoil))
+		for _index in range(40):
+			laser_gun.update_recoil()
+		_check("canon revenu au repos", absf(laser_gun.recoil) < 0.5,
+			str(laser_gun.recoil))
+	if plasma_module != null:
+		# `backforce = -min(8, sqrt(damage))` : plus l'arme frappe fort, plus
+		# elle recule (le plasma, 10 dégâts, donne -sqrt(10)).
+		plasma_module.gun.recoil = 0.0
+		plasma_module.gun.recoil_speed = 0.0
+		plasma_module.gun.kick()
+		_check("recul proportionnel aux dégâts (plasma)",
+			is_equal_approx(plasma_module.gun.recoil_speed, -sqrt(10.0)),
+			str(plasma_module.gun.recoil_speed))
+	if rocket_module != null:
+		# Gun.as : type 30 → `backforce = -1` ; l'enfant `rocket`, placé en
+		# (0,0), ne subit pas `midX` : la roquette ne recule pas à l'écran.
+		rocket_module.gun.recoil = 0.0
+		rocket_module.gun.recoil_speed = 0.0
+		rocket_module.gun.kick()
+		_check("recul fixe de la roquette",
+			is_equal_approx(rocket_module.gun.recoil_speed, -1.0),
+			str(rocket_module.gun.recoil_speed))
+		var rocket_layers := HangarAssets.module_layers(catalog.make_module(30, 1))
+		var rocket_flagged := 0
+		var turret_layers := 0
+		for value in rocket_layers:
+			if bool((value as Dictionary).get("rocket", false)):
+				rocket_flagged += 1
+			elif bool((value as Dictionary).get("weapon", false)):
+				turret_layers += 1
+		_check("seule la roquette est marquée non reculée",
+			rocket_flagged == 1 and turret_layers == 1,
+			"%d roquette / %d tourelle" % [rocket_flagged, turret_layers])
 	_end()
 
 
@@ -416,7 +481,7 @@ func _test_projectile_lifecycle() -> void:
 	_check("plafond de projectiles", controller.projectiles.projectiles.size() == 512,
 		str(controller.projectiles.projectiles.size()))
 	for _index in range(15):
-		controller.projectiles.update([])
+		controller.projectiles.update([], [])
 	_check("projectiles sans cible supprimés",
 		controller.projectiles.projectiles.is_empty(),
 		str(controller.projectiles.projectiles.size()))
@@ -424,7 +489,7 @@ func _test_projectile_lifecycle() -> void:
 	controller.projectiles.clear()
 	var out := controller.projectiles.spawn_test_bullet(Vector2(-1000, -1000), 0.0, 1, 0, null)
 	_check("projectile hors monde créé", out != null)
-	controller.projectiles.update([])
+	controller.projectiles.update([], [])
 	_check("projectile hors monde supprimé", controller.projectiles.projectiles.is_empty())
 	_check("aucune accumulation d'effets", controller.projectiles.effects.size() < 32)
 	_end()
@@ -442,7 +507,7 @@ func _test_collisions_and_damage() -> void:
 		Vector2(170, 200), 0.0, 6, 0, target)
 	_check("balle de test créée", projectile != null)
 	for _index in range(12):
-		controller.projectiles.update([target])
+		controller.projectiles.update([target], [])
 	_check("dégâts appliqués", target.hp == 14, str(target.hp))
 	_check("projectile retiré après impact", controller.projectiles.projectiles.is_empty())
 	_check("effet d'impact créé", controller.projectiles.effects.size() > 0)
@@ -484,29 +549,182 @@ func _test_shields() -> void:
 			int(via_controller.get("applied", 0)) == 3, str(via_controller))
 		_check("effet de bouclier créé",
 			controller.projectiles.effects.size() > effects_before)
+		var shield_arc := GameEffect.create_shield_hit(Vector2(100, 200), 40.0)
+		_check("arc de bouclier tourné vers la gauche de 90°",
+			is_equal_approx(shield_arc.rotation, GameEffect.SHIELD_ARC_ROTATION)
+			and is_equal_approx(shield_arc.rotation, -PI / 2.0))
+		_check("arc de bouclier placé sur le rayon",
+			shield_arc.position.is_equal_approx(Vector2(100, 160)),
+			str(shield_arc.position))
+		var aimed_arc := GameEffect.create_shield_hit(
+			Vector2(100, 200), 40.0, Vector2.RIGHT)
+		_check("arc de bouclier orienté vers l'attaquant",
+			is_equal_approx(aimed_arc.rotation, 0.0)
+			and aimed_arc.position.is_equal_approx(Vector2(140, 200)),
+			"rotation %.2f, %s" % [aimed_arc.rotation, aimed_arc.position])
+		var arc_position := shield_arc.position
+		shield_arc.update()
+		_check("arc de bouclier animé (midX et contraction)",
+			not shield_arc.position.is_equal_approx(arc_position)
+			and shield_arc.scale_x < 1.0 and shield_arc.scale_y < 1.0,
+			"%s -> %s, %.3f x %.3f" % [arc_position, shield_arc.position,
+				shield_arc.scale_x, shield_arc.scale_y])
+		for _step in range(21):
+			shield_arc.update()
+		_check("arc de bouclier retiré après 21 frames", shield_arc.finished)
 		shield_module.hp = 10
 		var heat := controller.health.regen_shields(controller.ship, 30)
 		_check("régénération à la frame 30", heat > 0 and shield_module.hp > 10,
 			"%d PV" % shield_module.hp)
 		var cabin := controller.ship.first_cabin()
-		var shield_hp_before := shield_module.hp
 		var cabin_hp_before := cabin.hp
-		# Une balle ennemie tire sur le bouclier : elle doit s'arrêter sur son
-		# rayon de collision et consommer ses PV, pas ceux de la cabine.
+		# Le champ de force couvre tout le disque : un tir ennemi qui entre
+		# dans le rond est arrêté sur le cercle puis renvoyé vers l'extérieur,
+		# et c'est le bouclier qui encaisse, pas le module visé.
 		controller.projectiles.clear()
 		var enemy_bullet := controller.projectiles.spawn_enemy_projectile(
-			shield_module.position + Vector2(0, -120), PI / 2.0, 3, 0, shield_target)
+			shield_module.position + Vector2(0, -120), PI / 2.0, 4, 0, shield_target)
 		_check("balle ennemie sur le bouclier créée", enemy_bullet != null)
-		for _step in range(30):
-			controller.projectiles.update([shield_target])
-			if controller.projectiles.projectiles.is_empty():
-				break
-		_check("balle ennemie absorbée par le bouclier",
-			shield_module.hp < shield_hp_before and cabin.hp == cabin_hp_before,
-			"bouclier %d/%d, cabine %d/%d" % [shield_module.hp,
-				shield_hp_before, cabin.hp, cabin_hp_before])
-		_check("balle ennemie retirée après impact",
-			controller.projectiles.projectiles.is_empty())
+		if enemy_bullet != null:
+			var shield_hp_before := shield_module.hp
+			for _step in range(40):
+				controller.projectiles.update([shield_target], [shield_target])
+				if enemy_bullet.reflected:
+					break
+			_check("balle ennemie bloquée par le champ", enemy_bullet.reflected)
+			_check("blocage attribué au bon bouclier",
+				enemy_bullet.deflected_by == shield_module.id,
+				enemy_bullet.deflected_by)
+			_check("balle renvoyée hors du rond",
+				enemy_bullet.velocity.y < 0.0
+				and is_equal_approx(enemy_bullet.position.distance_to(
+					shield_module.position), shield_target.bounds + 0.5),
+				"%s / %s" % [enemy_bullet.position, enemy_bullet.velocity])
+			_check("PV du bouclier consommés par le blocage",
+				shield_module.hp < shield_hp_before, str(shield_module.hp))
+			_check("cabine intacte derrière le champ",
+				cabin.hp == cabin_hp_before,
+				"%d/%d" % [cabin.hp, cabin_hp_before])
+			_check("balle conservée après le blocage",
+				not controller.projectiles.projectiles.is_empty())
+			var shield_hp_after_block := shield_module.hp
+			for _step in range(20):
+				controller.projectiles.update([shield_target], [shield_target])
+			_check("même tir non bloqué deux fois",
+				shield_module.hp == shield_hp_after_block,
+				str(shield_module.hp))
+		# Un tir qui vise un autre module mais traverse le rond est
+		# intercepté : le grappin voisin reste intact.
+		var grabbers := controller.ship.grabbers()
+		var grabber: GameShipModule = null
+		if not grabbers.is_empty():
+			grabber = grabbers[0] as GameShipModule
+		var grabber_target: ShipModuleTarget = null
+		if grabber != null:
+			grabber_target = controller.enemies.module_targets_by_id.get(
+				grabber.id) as ShipModuleTarget
+		_check("cible grappin disponible", grabber_target != null)
+		if grabber != null and grabber_target != null:
+			controller.projectiles.clear()
+			var origin := shield_module.position + Vector2(0, -150)
+			var crossing := controller.projectiles.spawn_enemy_projectile(
+				origin, (grabber.position - origin).angle(), 4, 0, grabber_target)
+			_check("tir vers un autre module créé", crossing != null)
+			if crossing != null:
+				var grabber_hp := grabber.hp
+				var field_hp := shield_module.hp
+				for _step in range(60):
+					controller.projectiles.update([grabber_target], [shield_target])
+					if crossing.reflected:
+						break
+				_check("tir vers un autre module intercepté", crossing.reflected)
+				_check("grappin protégé par le rond", grabber.hp == grabber_hp,
+					"%d -> %d" % [grabber_hp, grabber.hp])
+				_check("bouclier blessé à la place du grappin",
+					shield_module.hp < field_hp, str(shield_module.hp))
+			# Contrôle : un tir qui passe à côté du rond touche le module.
+			controller.projectiles.clear()
+			var side := controller.projectiles.spawn_enemy_projectile(
+				grabber.position + Vector2(-200, 0), 0.0, 2, 0, grabber_target)
+			_check("tir hors du rond créé", side != null)
+			if side != null:
+				var grabber_hp_before := grabber.hp
+				for _step in range(60):
+					controller.projectiles.update([grabber_target], [shield_target])
+					if controller.projectiles.projectiles.is_empty():
+						break
+				_check("tir hors du rond touche le grappin",
+					grabber.hp < grabber_hp_before,
+					"%d -> %d" % [grabber_hp_before, grabber.hp])
+		# Un tir qui entre de biais dans le rond est bloqué au contact.
+		controller.projectiles.clear()
+		var oblique_origin := shield_module.position + Vector2(-90, -90)
+		var oblique_aim := shield_module.position + Vector2(20, 0)
+		var oblique := controller.projectiles.spawn_enemy_projectile(
+			oblique_origin, (oblique_aim - oblique_origin).angle(), 3, 0, shield_target)
+		_check("tir oblique créé", oblique != null)
+		if oblique != null:
+			for _step in range(40):
+				controller.projectiles.update([shield_target], [shield_target])
+				if oblique.reflected:
+					break
+			_check("tir oblique bloqué par le champ", oblique.reflected)
+			_check("contact oblique sur le cercle", is_equal_approx(
+				oblique.position.distance_to(shield_module.position),
+				shield_target.bounds + 0.5), "%s" % oblique.position)
+			var arc := _shield_arc(controller, shield_module.position)
+			var contact_normal := (oblique.position - shield_module.position).normalized()
+			_check("arc de bouclier au point de contact",
+				arc != null
+				and arc.anchor.distance_to(shield_module.position) < 0.5
+				and arc.direction.dot(contact_normal) > 0.99,
+				str(arc.direction) if arc != null else "aucun arc")
+		# Un tir du joueur n'est pas intercepté par son propre champ.
+		controller.projectiles.clear()
+		var friendly := controller.projectiles.spawn_test_bullet(
+			shield_module.position + Vector2(0, -120), PI / 2.0, 1, 0, shield_target)
+		_check("tir joueur vers le bouclier créé", friendly != null)
+		if friendly != null:
+			var friendly_shield_hp := shield_module.hp
+			for _step in range(40):
+				controller.projectiles.update([shield_target], [shield_target])
+				if controller.projectiles.projectiles.is_empty():
+					break
+			_check("tir joueur non bloqué par le champ", not friendly.reflected)
+			_check("tir joueur touche le bouclier",
+				shield_module.hp < friendly_shield_hp, str(shield_module.hp))
+		controller.projectiles.clear()
+		var step_bullet := controller.projectiles.spawn_enemy_projectile(
+			shield_module.position + Vector2(0, -140), PI / 2.0, 2, 0, shield_target)
+		_check("tir du pas de jeu créé", step_bullet != null)
+		if step_bullet != null:
+			var step_hp := shield_module.hp
+			for _index in range(50):
+				controller.step()
+				if step_bullet.reflected:
+					break
+			_check("pas de jeu : tir bloqué", step_bullet.reflected)
+			_check("pas de jeu : bouclier blessé", shield_module.hp < step_hp)
+		# Un bouclier détruit ne bloque plus : le champ disparaît avec lui.
+		controller.projectiles.clear()
+		controller.damage_ship_module(shield_module.id, 100)
+		shield_target.sync()
+		_check("bouclier détruit", not shield_target.is_targetable())
+		if grabber != null and grabber_target != null:
+			var broken_origin := shield_module.position + Vector2(0, -150)
+			var through := controller.projectiles.spawn_enemy_projectile(
+				broken_origin, (grabber.position - broken_origin).angle(), 1, 0,
+				grabber_target)
+			_check("tir après destruction créé", through != null)
+			if through != null:
+				var grabber_hp := grabber.hp
+				for _step in range(60):
+					controller.projectiles.update([grabber_target], [shield_target])
+					if controller.projectiles.projectiles.is_empty():
+						break
+				_check("champ mort ne bloque plus", not through.reflected)
+				_check("grappin touché sans champ", grabber.hp < grabber_hp,
+					"%d -> %d" % [grabber_hp, grabber.hp])
 		var hp_before := cabin.hp
 		controller.damage_ship(4)
 		_check("cabine blessée", cabin.hp < hp_before, str(cabin.hp))
@@ -651,23 +869,67 @@ func _test_assets() -> void:
 	_check("base dessinée à l'échelle du module",
 		(base_size * HangarAssets.base_draw_scale()).is_equal_approx(Vector2(52, 50)),
 		"%s × %s" % [base_size, HangarAssets.base_draw_scale()])
+	# Réservoir/bouclier de haut niveau : leur art généré grossit avec le
+	# niveau, mais aplyColorsToTexture le découpe à la texture module 52 x 50.
+	# Il reste donc cadré sur la base, sans décalage.
+	for type_id in [5, 20, 40]:
+		var high_module := catalog.make_module(type_id, 10)
+		var high_layers := HangarAssets.module_layers(high_module)
+		var content: Texture2D = null
+		var content_offset := Vector2.ZERO
+		if high_layers.size() > 1:
+			var content_layer := high_layers[1] as Dictionary
+			content = content_layer.get("texture", null)
+			content_offset = content_layer.get("offset", Vector2.ZERO)
+		_check("module %d niveau 10 cadré dans la base" % type_id,
+			content != null and content.get_size().is_equal_approx(Vector2(52, 50))
+			and content_offset == Vector2.ZERO,
+			"%s @ %s" % [content.get_size() if content != null else "aucune",
+				content_offset])
+	# `cockpit.png` remplace la cabine 182 : PNG droit (la rotation du sprite
+	# APK est compensée), réduit à la zone utile 54 x 53 du sprite.
+	var cabin_texture := HangarAssets.texture(182)
+	var cabin_size := cabin_texture.get_size() if cabin_texture != null else Vector2.ZERO
+	var original_cabin := Image.load_from_file(App.absolute_path(
+		"res://assets/sprites/decompiled/DefineSprite_1090_Ship_cab1/1.png"))
+	_check("cabine personnalisée", cabin_texture != null
+		and cabin_size.x > 63.0 and cabin_size.y > 61.0 and original_cabin != null)
+	_check("cabine dessinée à l'échelle du sprite",
+		(cabin_size * HangarAssets.cabin_draw_scale()).is_equal_approx(Vector2(54, 53)),
+		"%s × %s" % [cabin_size, HangarAssets.cabin_draw_scale()])
+	var cabin_layers := HangarAssets.module_layers(catalog.make_module(0, 1))
+	var cabin_layer: Dictionary = cabin_layers[0] as Dictionary if not cabin_layers.is_empty() else {}
+	_check("cabine droite dans le hangar", not cabin_layer.is_empty()
+		and cabin_layer.get("texture", null) == cabin_texture
+		and is_zero_approx(HangarAssets.MODULE_ART_ROTATION
+			+ float(cabin_layer.get("rotation", 0.0))))
+	# `dead.png` remplace de la même façon le sprite du module détruit ; il est
+	# appliqué à toutes les images de la séquence Module_dead.
+	var dead_texture := HangarAssets.texture(81)
+	var dead_source := Image.load_from_file(App.absolute_path(
+		HangarAssets.DEAD_OVERRIDE_PATH))
+	var dead_size := dead_texture.get_size() if dead_texture != null else Vector2.ZERO
+	var original_dead := Image.load_from_file(App.absolute_path(
+		"res://assets/sprites/decompiled/DefineSprite_486_Module_dead/1.png"))
+	_check("module détruit chargé depuis dead.png", dead_texture != null
+		and dead_source != null
+		and dead_size == Vector2(dead_source.get_size()))
+	_check("module détruit personnalisé", dead_texture != null
+		and dead_size.x > 53.0 and dead_size.y > 50.0 and original_dead != null
+		and dead_texture.get_image().get_data() != original_dead.get_data())
+	_check("module détruit dessiné à l'échelle du sprite",
+		(dead_size * HangarAssets.dead_draw_scale()).is_equal_approx(Vector2(53, 50)),
+		"%s × %s" % [dead_size, HangarAssets.dead_draw_scale()])
+	var dead_frames_ok := true
+	for frame in range(4):
+		if HangarAssets.texture(81, frame) != dead_texture:
+			dead_frames_ok = false
+	_check("module détruit sur les quatre frames", dead_frames_ok)
 	# La tourelle est une couche distincte : le châssis ne vise pas avec elle.
 	var shooter_layers := HangarAssets.module_layers(catalog.make_module(10, 1))
 	var base_layer_scale: Vector2 = (shooter_layers[0] as Dictionary).get("scale", Vector2.ONE)
 	_check("échelle de base dans les couches",
 		base_layer_scale.is_equal_approx(HangarAssets.base_draw_scale()))
-	# ALIENGUN : coque dédiée 55 (Module_alienBase), puis canon généré 41.
-	var alien_gun := HangarAssets.module_layers(catalog.make_module(35, 1))
-	_check("coque ALIENGUN dédiée", alien_gun.size() >= 3
-		and (alien_gun[0] as Dictionary).get("texture", null) == HangarAssets.texture(55),
-		str(alien_gun.size()))
-	var rocket_texture := HangarAssets.rocket_art(1, false)
-	_check("roquette générée pour le module", rocket_texture != null
-		and rocket_texture.get_size() == Vector2(64, 32),
-		str(rocket_texture.get_size()) if rocket_texture != null else "absente")
-	var muzzle_fire := GameEffect.create_muzzle(Vector2.ZERO, 0.0, 1, 4)
-	_check("frame de bouche selon bulletType", muzzle_fire.frame == 1.0,
-		str(muzzle_fire.frame))
 	var weapon_layers := 0
 	var chassis_layers := 0
 	for value in shooter_layers:
@@ -678,27 +940,68 @@ func _test_assets() -> void:
 	_check("tourelle séparée du châssis", weapon_layers == 1 and chassis_layers >= 2,
 		"%d arme / %d châssis" % [weapon_layers, chassis_layers])
 	var horizontal_gun := false
+	var weapon_offset := Vector2.ZERO
 	for value in shooter_layers:
 		var layer := value as Dictionary
 		if bool(layer.get("weapon", false)):
 			horizontal_gun = is_zero_approx(float(layer.get("rotation", 0.0)))
-	_check("canon solidaire du module", horizontal_gun)
-	# Gun.updtaeView : la tourelle se dessine décalée du `midX` renvoyé par le
-	# générateur ; la couche porte ce décalage pour que le hangar et le vol
-	# placent la tourelle au même endroit.
-	var gun_mid := float(HangarAssets.gun_metrics(catalog.make_module(10, 1))
-		.get("midPoint", 0.0))
-	var accurate_gun := false
-	for value in shooter_layers:
+			weapon_offset = layer.get("offset", Vector2.ZERO)
+	_check("canon horizontal dans le hangar", horizontal_gun)
+	# Gun.update centre la texture sur `module + midX` : le canon généré doit
+	# conserver ce pivot au lieu d'être dessiné exactement au centre du module.
+	var rifle_metrics := HangarAssets.gun_metrics(catalog.make_module(10, 1))
+	var rifle_mid := float(rifle_metrics.get("midPoint", 0.0))
+	_check("pivot du canon", rifle_mid > 0.0
+		and weapon_offset.is_equal_approx(Vector2(rifle_mid, 0.0)),
+		"%s / %s" % [weapon_offset, rifle_metrics])
+	# Module.getNew tourne chaque module de -90° : le hangar applique la même
+	# rotation que la vue en vol.
+	_check("rotation des modules du hangar",
+		is_equal_approx(HangarAssets.MODULE_ART_ROTATION, -PI / 2.0)
+		and is_equal_approx(HangarAssets.MODULE_ART_ROTATION, GameView.MODULE_ART_ROTATION))
+	var pose := HangarAssets.layer_pose(Vector2(0, 10), 0.5)
+	_check("couche tournée avec le module",
+		(pose["offset"] as Vector2).is_equal_approx(Vector2(10, 0))
+		and is_equal_approx(float(pose["rotation"]), -PI / 2.0 + 0.5))
+	# Réacteurs : Ship.addEngine pose la plaque 79 à midX -27 et la flamme
+	# 119 à midX -43, enfants du module ; le port remonte les deux de 3 px.
+	_check("plaque de réacteur", HangarAssets.texture(79) != null)
+	_check("flamme de réacteur", HangarAssets.texture(119) != null)
+	_check("offsets du réacteur",
+		HangarAssets.ENGINE_PLATE_OFFSET.is_equal_approx(Vector2(-24, 0))
+		and HangarAssets.ENGINE_FLAME_OFFSET.is_equal_approx(Vector2(-40, 0)))
+	# Module.updateView : le type 35 utilise la coque 55, pas la base 44.
+	var alien_gun := catalog.make_module(35, 1)
+	var alien_layers := HangarAssets.module_layers(alien_gun)
+	var alien_base: Texture2D = null
+	var alien_base_scale := Vector2.ZERO
+	for value in alien_layers:
 		var layer := value as Dictionary
-		if bool(layer.get("weapon", false)):
-			accurate_gun = (layer.get("offset", Vector2.ZERO) as Vector2) \
-				.is_equal_approx(Vector2(gun_mid, 0.0))
-	_check("tourelle décalée du midX du canon", accurate_gun, str(gun_mid))
-	_check("rotation racine du hangar alignée sur le jeu",
-		is_equal_approx(HangarAssets.MODULE_ART_ROTATION, -PI / 2.0))
-	_check("texture du réacteur chargée", HangarAssets.texture(79) != null)
-	_check("texture de flamme chargée", HangarAssets.texture(119) != null)
+		if not bool(layer.get("weapon", false)) and not bool(layer.get("grabber", false)):
+			alien_base = layer.get("texture", null)
+			alien_base_scale = layer.get("scale", Vector2.ONE)
+			break
+	var hull_texture := HangarAssets.texture(55)
+	_check("coque ALIENGUN 55", alien_base != null and hull_texture != null
+		and alien_base.get_image().get_data() == hull_texture.get_image().get_data())
+	_check("coque ALIENGUN à l'échelle d'origine",
+		alien_base_scale.is_equal_approx(Vector2.ONE), str(alien_base_scale))
+	# Type 30 : la roquette du module est l'image paire générée.
+	var rocket_module := catalog.make_module(30, 2)
+	var rocket_layers := HangarAssets.module_layers(rocket_module)
+	var rocket_module_texture := HangarAssets.rocket_art(2, false)
+	var rocket_layer_found := false
+	for value in rocket_layers:
+		var layer := value as Dictionary
+		var layer_texture := layer.get("texture", null) as Texture2D
+		if (rocket_module_texture != null and layer_texture != null
+				and layer_texture.get_image().get_data() == rocket_module_texture.get_image().get_data()):
+			rocket_layer_found = true
+	_check("roquette générée sur le module", rocket_layer_found)
+	var static_rocket := HangarAssets.texture(50, (2 - 1) * 2)
+	_check("roquette détachée de la texture fixe", static_rocket != null
+		and rocket_module_texture != null
+		and static_rocket.get_image().get_data() != rocket_module_texture.get_image().get_data())
 	# Au repos, la pince reste fixe au module ; le câble n'est dessiné que
 	# lorsqu'une ressource est tractée (couche `grabber` + texture 109).
 	var grabber := catalog.make_module(25, 1)
@@ -710,6 +1013,70 @@ func _test_assets() -> void:
 			claw_texture = layer.get("texture", null)
 	_check("pince du grappin au repos", claw_texture != null)
 	_check("fil du grappin disponible", HangarAssets.texture(109) != null)
+	# Rocket.frame = (niveau - 1) * 2 + 1 : le projectile prend l'image avec
+	# feu et n'ajoute pas l'échelle du niveau déjà comprise dans l'art.
+	var rocket_art := HangarAssets.rocket_art(3, true)
+	var rocket_body := HangarAssets.rocket_art(3, false)
+	_check("image de roquette avec feu", rocket_art != null and rocket_body != null
+		and rocket_art.get_image().get_data() != rocket_body.get_image().get_data())
+	var rocket_owner := _module_of_type(_controller(_catalog_state()), 30)
+	_check("module roquette en jeu", rocket_owner != null)
+	if rocket_owner != null:
+		var rocket_projectile := GameProjectile.new()
+		rocket_projectile.setup_rocket(Vector2.ZERO, 0.0, 6, 3, null, rocket_owner,
+			Vector2(800, 600))
+		_check("roquette non redimensionnée", is_equal_approx(rocket_projectile.scale, 1.0))
+	# Gun.fire : `fire.frame = module.bulletType` sur les deux images de 87.
+	_check("feu de bouche pair", is_zero_approx(GameEffect.create_muzzle(
+		Vector2.ZERO, 0.0, 5, 2).frame))
+	_check("feu de bouche impair", is_equal_approx(GameEffect.create_muzzle(
+		Vector2.ZERO, 0.0, 5, 3).frame, 1.0))
+	# generateGun met l'enfant `body` à l'échelle autour de son point
+	# d'enregistrement (32,32) : l'art du canon reste centré dans la texture à
+	# tous les niveaux. Sinon le canon dérive de 9,6 px au niveau 5 et le point
+	# de sortie tombe à côté : le feu de bouche flotte devant la tourelle.
+	# `shootPoint = right - width / 2` sur le canon dessiné ; avant le correctif
+	# d'ancrage, le niveau 5 donnait 31 px (bord de la texture), hors de l'art.
+	var laser_gun_l5: Dictionary = {}
+	for level in [1, 5, 11]:
+		var gun := TextureGenerator.generate_gun(39, 7960, level)
+		var gun_image: Image = gun.get("image", null)
+		_check("canon laser niveau %d généré" % level, gun_image != null)
+		if gun_image == null:
+			continue
+		_check("point de sortie du canon laser niveau %d" % level,
+			is_equal_approx(float(gun.get("shootPoint", -1.0)),
+				{1: 13.0, 5: 16.0, 11: 21.0}[level]),
+			str(gun.get("shootPoint", "aucun")))
+		if level > 1:
+			# À faible échelle l'art dissymétrique ne distingue pas les deux
+			# ancrages (centre de bbox 30,0 après correctif contre 31,9 avant) ;
+			# les niveaux élevés, eux, sont sans ambiguïté (37,5 avant au 5).
+			var bounds := _opaque_bounds(gun_image)
+			var centre := bounds.get_center()
+			var target := Vector2(gun_image.get_width(), gun_image.get_height()) / 2.0
+			_check("canon laser niveau %d centré" % level,
+				absf(centre.x - target.x) <= 3.0 and absf(centre.y - target.y) <= 3.0,
+				"%s vs %s" % [centre, target])
+		if level == 5:
+			laser_gun_l5 = gun
+	if not laser_gun_l5.is_empty():
+		var laser_image: Image = laser_gun_l5.get("image")
+		var laser_bounds := _opaque_bounds(laser_image)
+		# Le feu de bouche doit rester posé sur l'art dessiné, pas au-delà du
+		# bord de la texture.
+		var muzzle_x := float(laser_image.get_width()) / 2.0 \
+			+ float(laser_gun_l5.get("shootPoint", 0.0))
+		_check("feu de bouche sur le canon (niveau 5)",
+			muzzle_x <= laser_bounds.end.x - 2.0 and muzzle_x >= laser_bounds.get_center().x,
+			"feu %.1f, art %.1f..%.1f" % [muzzle_x, laser_bounds.position.x,
+				laser_bounds.end.x])
+	# La roquette suit la même règle de mise à l'échelle (`body` en 31,16).
+	var rockets := 0
+	for level in [1, 5, 11]:
+		if HangarAssets.rocket_art(level, false) != null:
+			rockets += 1
+	_check("roquettes générées aux niveaux 1/5/11", rockets == 3, str(rockets))
 	_check("police Days", HangarAssets.font() != null)
 	var atlas := HangarAssets.texture(26)
 	if atlas != null:
@@ -740,6 +1107,23 @@ func _test_multiple_levels_and_configs() -> void:
 				controller.ship.position.x > 0 and controller.ship.position.y > 0)
 		index += 1
 	_end()
+
+
+func _opaque_bounds(image: Image) -> Rect2:
+	var min_x := image.get_width()
+	var min_y := image.get_height()
+	var max_x := -1
+	var max_y := -1
+	for x in range(image.get_width()):
+		for y in range(image.get_height()):
+			if image.get_pixel(x, y).a > 0.0:
+				min_x = mini(min_x, x)
+				max_x = maxi(max_x, x)
+				min_y = mini(min_y, y)
+				max_y = maxi(max_y, y)
+	if max_x < 0:
+		return Rect2()
+	return Rect2(Vector2(min_x, min_y), Vector2(max_x - min_x + 1, max_y - min_y + 1))
 
 
 func _first_store(state: ShipState, type_id: int) -> ShipModule:

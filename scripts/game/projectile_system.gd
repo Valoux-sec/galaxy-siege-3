@@ -82,7 +82,9 @@ func spawn_test_bullet(origin: Vector2, angle: float, damage_value: int,
 	return projectile
 
 
-func update(targets: Array) -> void:
+func update(targets: Array, shields: Array) -> void:
+	## `shields` : champs de force des modules 20/40 (ShipModuleTarget). Un tir
+	## ennemi qui entre dans le rond est bloqué sur le cercle puis renvoyé.
 	hits.clear()
 	var kept: Array = []
 	for projectile in projectiles:
@@ -91,7 +93,7 @@ func update(targets: Array) -> void:
 			removed_total += 1
 			continue
 		var before := value.damage
-		value.update_logic(world_size, targets, effects)
+		value.update_logic(world_size, targets, effects, shields)
 		if value.finished:
 			removed_total += 1
 			if value.target != null:

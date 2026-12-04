@@ -12,6 +12,8 @@ const DEFAULT_BOUNDS := 22.0
 var module: GameShipModule = null
 var module_id := ""
 var hurt_callback: Callable
+## Direction module -> attaquant, utilisée par l'arc `shield_f`.
+var hurt_direction := Vector2.UP
 
 
 func setup(value: GameShipModule, callback: Callable) -> void:
@@ -21,6 +23,12 @@ func setup(value: GameShipModule, callback: Callable) -> void:
 	configure(module_id, value.position if value != null else Vector2.ZERO,
 		_target_bounds(), value.hp if value != null else 1, false, false, "ship_module")
 	active = module != null and module.alive
+
+
+func set_hit_direction(projectile_velocity: Vector2) -> void:
+	## Le projectile va vers le module : l'attaquant est à l'opposé.
+	if projectile_velocity.length_squared() > 0.0001:
+		hurt_direction = -projectile_velocity.normalized()
 
 
 func sync() -> void:
@@ -39,7 +47,9 @@ func _target_bounds() -> float:
 	# bouclier est donc une cible ronde de 40 à 140 px de rayon selon le
 	# niveau, et les ennemis le visent avant les modules plus petits.
 	if module != null and module.is_shield:
-		return maxf(DEFAULT_BOUNDS, module.weapon_range)
+		# Le disque visé par les ennemis et le champ dessiné sont la même
+		# zone : le rayon suit la portée des armes du module.
+		return module.shield_field_radius()
 	return DEFAULT_BOUNDS
 
 
@@ -56,7 +66,7 @@ func take_damage(amount: int) -> int:
 		return 0
 	var applied := maxi(0, amount)
 	if hurt_callback.is_valid():
-		var result: Variant = hurt_callback.call(module_id, applied)
+		var result: Variant = hurt_callback.call(module_id, applied, hurt_direction)
 		if typeof(result) == TYPE_DICTIONARY:
 			applied = int((result as Dictionary).get("applied", applied))
 	sync()

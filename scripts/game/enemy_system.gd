@@ -25,6 +25,8 @@ var enemies: Array = []
 var spies: Array = []
 var module_targets: Array = []
 var module_targets_by_id: Dictionary = {}
+## Champs de force 20/40 déjà filtrés : évite une allocation par frame.
+var shield_fields: Array = []
 var enemy_projectiles: Array = []
 var events: Array = []
 var hit_events: Array = []
@@ -76,6 +78,7 @@ func setup(level_data: Dictionary, ship_ref: ShipController,
 	spies.clear()
 	module_targets.clear()
 	module_targets_by_id.clear()
+	shield_fields.clear()
 	enemy_projectiles.clear()
 	events.clear()
 	hit_events.clear()
@@ -109,6 +112,8 @@ func _build_module_targets(callback: Callable) -> void:
 		target.setup(module, callback)
 		module_targets.append(target)
 		module_targets_by_id[module.id] = target
+		if module.is_shield:
+			shield_fields.append(target)
 
 
 func set_camera(value: Vector2) -> void:
@@ -146,11 +151,18 @@ func update(frame: int) -> void:
 	_cleanup_dead(frame)
 
 
+func sync_module_targets() -> void:
+	## Recale les cibles sur les positions et PV courants des modules. Le pas
+	## de jeu l'appelle avant les projectiles, pour que le disque visé coïncide
+	## avec le cercle dessiné, puis après les dégâts.
+	for target in module_targets:
+		(target as ShipModuleTarget).sync()
+
+
 func post_projectiles(frame: int) -> void:
 	# Les projectiles du joueur ont appliqué leurs dégâts entre-temps.
 	_cleanup_dead(frame)
-	for target in module_targets:
-		(target as ShipModuleTarget).sync()
+	sync_module_targets()
 	if boss.defeated and objective.hp <= 0:
 		objective.active = false
 
@@ -161,6 +173,7 @@ func _context(frame: int) -> Dictionary:
 		"global_target": global_target,
 		"camera": camera,
 		"module_targets": module_targets,
+		"shields": shield_fields,
 		"population": _population(),
 		"screen_lock": waves.camera_lock_frames,
 		"damage_module": _damage_module_target,
@@ -219,10 +232,9 @@ func spawn_alien(profile: Dictionary, settings: Dictionary, at: Vector2,
 	if _population() >= EnemyLevelConfig.ENEMY_CAP:
 		return null
 	var spawn_rng := rng_override if rng_override != null else rng
-	var wave_key := str(profile.get("waveKey", "small"))
 	var alien := EnemyAlien.new()
-	alien.setup_alien(profile, settings, at, spawn_rng, spawned_total,
-		config.appearance_for(wave_key))
+	alien.setup_alien(profile, settings, at, spawn_rng, spawned_total)
+	alien.appearance = config.appearance_for_size(alien.size)
 	enemies.append(alien)
 	spawned_total += 1
 	if weapons != null:
@@ -255,8 +267,8 @@ func _spawn_small_from_boss(at: Vector2, rotation_value: float) -> EnemyAlien:
 	var spawn_rng := waves.active_spawn_rng if waves.active_spawn_rng != null else rng
 	var spawn_at := at + Vector2(cos(rotation_value), sin(rotation_value)) * 34.0
 	var alien := EnemyAlien.new()
-	alien.setup_alien(profile, settings, spawn_at, spawn_rng, spawned_total,
-		config.appearance_for("small"))
+	alien.setup_alien(profile, settings, spawn_at, spawn_rng, spawned_total)
+	alien.appearance = config.appearance_for_size(alien.size)
 	alien.velocity = Vector2(cos(rotation_value) * 2.0 + spawn_rng.rnd() - 0.5,
 		sin(rotation_value) * 2.0 + spawn_rng.rnd() - 0.5)
 	enemies.append(alien)
@@ -297,12 +309,18 @@ func _spawn_level_spies() -> void:
 
 
 func _damage_module_target(target: ShipModuleTarget, amount: int,
-		_impulse: Vector2) -> Dictionary:
+		impulse: Vector2) -> Dictionary:
 	if target == null or target.module == null or not target.is_targetable():
 		return {"applied": 0, "destroyed": false, "gameOver": false, "drops": []}
+	var hit_direction := Vector2.UP
+	if impulse.length_squared() > 0.0001:
+		# `impulse` suit le déplacement de l'attaquant vers le module : la
+		# direction module -> attaquant est son opposé.
+		hit_direction = -impulse.normalized()
+		target.set_hit_direction(impulse)
 	var callback: Callable = target.hurt_callback
 	if callback.is_valid():
-		var result: Variant = callback.call(target.module_id, amount)
+		var result: Variant = callback.call(target.module_id, amount, hit_direction)
 		if typeof(result) == TYPE_DICTIONARY:
 			var data := result as Dictionary
 			hit_events.append({

@@ -102,7 +102,223 @@ invalide, un JSON invalide et le maintien de l'état antérieur.
   automatique, `showAnimationSound`) ne sont pas rejouées ; l'écran et les
   interactions de base le sont.
 
+### 2.6 Champ de force des boucliers (3 décembre 2026)
+
+Le joueur a confirmé le comportement perçu en jeu : le **rond entier** du
+bouclier (types 20/40) bloque les tirs et les renvoie, et pas seulement
+quand un tir vise le module. `GameProjectile` intercepte donc tout projectile
+ennemi qui entre dans le disque, le place sur le cercle, inverse sa vitesse
+vers l'extérieur et le laisse s'éloigner ; le bouclier encaisse les dégâts par
+son propre `ShipModuleTarget` (réduction des cabines 2 comprise), ce qui
+consomme ses PV et déclenche l'arc `shield_f` du côté de l'attaquant ainsi que
+le son d'impact. Un tir déjà renvoyé n'est plus bloqué, et un tir qui passe à
+côté du rond touche normalement son module. Le rayon est celui du rendu
+(`shield_field_radius`), donc l'écran ne peut pas afficher un champ plus petit
+ou plus grand que la zone réellement bloquante.
+
+Les rayons et faisceaux de la base alien (`BossController`) sont eux aussi
+arrêtés sur le cercle : `_shield_blocking` coupe l'extrémité dessinée au point
+d'entrée et c'est le bouclier qui encaisse. Les aliens accrocheurs
+(`AlienSpy`) ne sont pas des projectiles et ne sont pas interceptés.
+
+Contrôles après ce correctif : `--verify-game` **300 / 300**, `--verify-enemies`
+**884 / 884** et `--verify-ship` **160 / 160**, 0 échec. Le tableau du § 3 reste la photo
+du 1er décembre (216 et 247 contrôles).
+
+### 2.7 Écran atelier `craft` (3 décembre 2026)
+
+La route `craft` était déclarée depuis l'étape 1 mais sa scène n'existait pas :
+le bouton `Btn_craft` du hangar ne menait nulle part. L'écran est maintenant
+construit sur la scène extraite (`Data/scenes.json`, 91 nœuds) :
+
+- `scenes/craft.tscn` + `scripts/craft/craft_screen.gd` — décor `craft`,
+  musique 13, sauvegarde du profil et retour au hangar. La scène est
+  `isScrollable` : ses données portent le décalage de la dernière session
+  (`x=-275, y=101`), que `SceneView.set_root_position_override()` remet à
+  l'origine pour afficher l'atelier entier. L'option `--craft` ouvre l'écran
+  directement.
+- `scripts/craft/craft_overlay.gd` — les trois cristaux de la colonne droite
+  (`addG/R/B`, 685 × 139/232/325) ajoutent, les cristaux alloués sur la
+  plateforme (`removeG/R/B`, 299/375/450 × 322) retirent, boutons OK et
+  retour d'origine. `crystallsG/R/B` (686 × 161/254/347) donnent les
+  cristaux restants, `crystallsGa/Ra/Ba` (300/375/450 × 332) les alloués,
+  `ingeners R+G+B/engineers`, messages `NEED_RC/NEED_GC/NEED_BC` et alerte
+  d'ingénieurs. Le survol cerne le bouton (les états `over` des `MButton`
+  ne sont pas animés).
+- L'aperçu reprend `updateModule()` : `Module.getNew(50, R+G+B−2, …, R+1,
+  95+25G, B, 5+2(R+G+B), 4(R+G+B))` à alpha 0,5 au-dessus de la plateforme,
+  cercle de portée et `DescriptionFrame` : panneau `UI_descriptinPanel` à
+  (259, 434), portrait `UI_eng_portr` à (44, 422) échelle 1, titre
+  `<nom> (level N)` et quatre lignes `txt1..4` (prix, PV, dégâts, portée) aux
+  quatre coins du panneau. Les messages (`FlyText`) s'affichent au-dessus du
+  bouton cliqué.
+- `ShipState.craft_preview()` / `craft_module()` portent les formules et les
+  contrôles : `NEED_R*` pour une couleur manquante, limite d'ingénieurs,
+  cristaux disponibles, module type 50 rangé dans le stock, cristaux débités
+  et répartition remise à zéro. `ModuleCatalog.make_module()` accepte
+  désormais un type 50 de niveau supérieur à 10 (jusqu'à 37), sans quoi la
+  fabrication et la relecture d'une sauvegarde échouaient au-delà de douze
+  cristaux.
+- Le bouton atelier du hangar (`labBtn`, `Btn_craft` à 654,388) n'apparaît que
+  si `engineers > 3` (`Hangar.labIsVisible`), y compris après l'ouverture d'un
+  conteneur d'ingénieur ; il ouvre `craft` avec l'état courant.
+
+La limite `max(1,R) + max(1,G) + max(1,B) < engineers` est celle de
+`CraftRoom.canIncrease`, évaluée **avant** l'incrément : une couleur encore à
+zéro est toujours ajoutable (elle ne change pas la somme `max(1,·)`) et la
+distribution atteignable plafonne à `R+G+B == engineers`. La fabrication
+refuse au-delà, ainsi que les cristaux manquants, et un `+` grisé (plus de
+cristal de cette couleur) ne fait plus rien.
+
+Contrôles : `--verify-progress` **217 / 217** (cas `craft`, 37 contrôles,
+dont une fabrication de niveau 37 relue depuis une sauvegarde),
+`--verify-hangar-ui` **62 / 62** (répartition, limite, alerte, aperçu,
+fabrication, cristaux épuisés, bouton du hangar masqué/visible, route
+`craft`) et `--verify-screens` **26 / 26** (route, scène, écran, état
+conservé). Captures locales de l'écran vide et de l'aperçu inspectées :
+machine, cristaux des deux colonnes, panneau de description, boutons
+OK/retour, `showCrystalsShop` intacts et compteurs alignés sur la scène.
+
+Écarts assumés : la fabrication est immédiate (le module rejoint le stock au
+clic sur OK) au lieu de rejouer les ~200 frames de rayons et flashs de
+`CraftRoom.update()` ; les animations `animR/G/B`, `t1/t2`, `lh/rh` et
+`flash1/2` ne sont pas rejouées. La confirmation de fabrication est un
+`FlyText` (« Homemade gun · niveau N → stock ») au-dessus de OK, alors que
+l'AS3 envoie le module vers `defaultAcceptor` sans texte ; l'alerte
+d'ingénieurs (`enginersAlert`) devient un flash orange du compteur. L'anneau de portée `circle` (huit
+`Help_circle_g` sans position dans les données extraites) est masqué et
+redessiné en arc continu à l'échelle de la portée, au lieu d'être mis à
+l'échelle par `circle.scale = range / 125`. Les trois `showCrystalsShop`
+(603 × 122/208/308, achat de cristaux intégré à la plateforme) ne sont pas
+portés : ils répondent par « Boutique de cristaux non disponible ». Le
+module fabriqué rejoint directement le stock, sans l'animation de vol vers
+`defaultAcceptor` (le clip `A` à 477,400).
+
+### 2.8 Origine du tir des tourelles laser (3 décembre 2026)
+
+Signalement en jeu : « quand un laser est tiré d'une tourelle, l'animation de
+l'origine du tir n'est pas bien placée ». Le feu de bouche `Bullet_shoot`
+(texture 87) était bien créé au point de sortie du canon, mais ce point était
+faux pour les niveaux supérieurs, et le canon lui-même ne pointait plus au bon
+endroit dans son cadre :
+
+- `TextureGenerator` appliquait l'échelle de niveau de la base
+  (`1 + min(level, 11) × 0,06`) **autour de l'origine du symbole**. Dans
+  `Player.generateGun`, c'est l'enfant `body` qui est mis à l'échelle, autour
+  de **son** point d'enregistrement (32,32 pour une texture 64 × 64, relevé
+  dans le SVG de frame). L'art dérivait donc vers le bas-droite à chaque
+  niveau : 3,8 px au niveau 2, 9,6 px au niveau 5, 21 px au niveau 11.
+- Le balayage du point de sortie se fait sur la ligne médiane du canevas
+  (`height / 2`). Au niveau 5, l'art décalé sortait de cette ligne : aucun
+  pixel trouvé, `_scan_bounds` renvoyait (−1,−1) et le repli prenait
+  `right = width − 1`, soit un point de sortie de **31 px** (le bord de la
+  texture) au lieu de ~16 px (le bout du canon). Le feu apparaissait 15 px
+  devant la tourelle, en plein vide, sur les six lasers de niveau 4-5 du
+  profil.
+
+Correctif : `bodyOrigin` est extrait par `tools/build_generator_assets.py` et
+stocké dans `Data/generator_parts.json` ; `_place_base()` place la base à
+`bodyOrigin + (origin − bodyOrigin) × bodyScale`, pour `_generate_turret`
+(armes **et** modules) comme pour `generate_rocket`. L'art reste centré à
+tous les niveaux, la ligne médiane traverse de nouveau le canon et
+`shootPoint` retombe sur son extrémité (38,8 → 23,8 px pour un laser de
+niveau 5, 21,36 → 19,36 au niveau 1) ; la roquette n'est plus rognée par le
+canevas à partir du niveau 5. Effet de bord voulu : le contenu généré des
+réservoirs et boucliers se replace aussi (6,7 px au niveau 3, jusqu'à 22 px
+au niveau 10 pour une base de module à 7 % par niveau), centré dans son
+cadre comme dans l'AS3.
+
+Deux écarts du feu de bouche ont été corrigés dans la même passe :
+`Gun.updtaeView` place `fire` à `midX = 3` (l'AS3 n'appelle jamais
+`getMidpointFromTexture`, le décalage n'est donc jamais écrasé) et
+`Gun.shoot` donne au canon une impulsion de recul `−min(8, √dégâts)` —
+`−1` pour la roquette ; sa couche `rocket` (enfant `rocket` en (0,0) dans
+`Gun.as`, marquée par `HangarAssets._add_rocket_child`) ne subit pas
+`midX`, contrairement à sa tourelle 34. Le port dessine désormais ce recul
+(`GameGun.recoil` appliqué à la couche `weapon` de `GameView._draw_module`,
+le feu restant au point de sortie statique) et n'ajoute plus le facteur
+`1,15` inventé à l'étape 7 sur le feu laser. Les deux ailerons de roquette
+étaient en outre dessinés avec les `scaleY` inversés haut/bas par rapport à
+`Player.generateRocket` : ils sont maintenant miroités du bon côté
+(`down_y`/`up_y`).
+
+Contrôles : `--verify-game` **300 / 300** (17 contrôles ajoutés : canon laser
+centré aux niveaux 5/11, canon laser généré aux niveaux 1/5/11, point de
+sortie exact aux niveaux 1/5/11, feu de bouche sur l'art au niveau 5,
+décalage de 3 px du feu, recul puis retour du canon, impulsion plasma
+proportionnelle aux dégâts, recul fixe de la roquette et couche roquette
+non reculée, tourelles laser/plasma/roquette en jeu, roquettes générées aux
+niveaux 1/5/11), `--verify-progress` **217 / 217**,
+`--verify-hangar-ui` **62 / 62**, `--verify-screens` **26 / 26**,
+`--verify-ship` **160 / 160**, `--verify-generators` **72 / 72** et le jeu de
+validation régénéré (72 PNG, `validation-report.json` sans échec ; les
+valeurs de `STEP2` §8.2 sont à jour). Captures locales du vaisseau réel
+avant/après inspectées (laser de niveau 5 du profil, tir vertical) : canon
+recentré dans son cadre et feu posé sur le bout du canon.
+
+### 2.9 Atelier d'inspection des modules (4 décembre 2026)
+
+Demande : « une scène dans un truc à part où je vois absolument tous les
+modules pour voir s'ils sont bien mis ». Nouvelle scène
+`scenes/module_lab.tscn` (route `modules`, option `--module-lab`), hors du
+parcours de jeu.
+
+Elle affiche **tous les modules du catalogue** en une grille, un type par
+ligne et un niveau par colonne, et les dessine exactement comme le hangar :
+`HangarAssets.module_layers()` + `layer_pose()` (rotation −90° de
+`Module.getNew`, offsets des couches compris), avec derrière chaque module la
+case `Module_base` (texture 69) à l'échelle 1:1 et à l'alpha 0,78 du hangar —
+la référence de placement du hangar. La colonne de droite agrandit le module survolé (×3, damier, croix
+de centrage) avec son nom localisé, son type, ses niveaux disponibles, son
+nombre de couches et la taille d'art réellement dessinée.
+
+Couverture : 17 types × niveaux 1 à 10, soit **156 modules** et 439 couches.
+Les types 55 (`ATOMIC BOMB`) et 57 (`SUPPORT CALL`) n'existent qu'aux niveaux
+1-3 (`priceByLevel`). Le type 50 (`Homemade gun`) est fabriqué : l'atelier
+montre ses dix premiers niveaux avec `R = niveau, G = B = 1`, donc
+`Module.getNew(50, R + G + B − 2)` ; au-delà l'échelle de base sature
+(niveau 11) et seuls les détails varient avec les statistiques, une
+énumération exhaustive des allocations n'aurait donc pas de fin.
+
+L'énumération, la génération et le contrôle vivent dans
+`scripts/viewer/module_lab_data.gd` (partagés par la scène, le rendu et les
+tests) ; la composition des couches est `HangarAssets.draw_layers()`, appelée
+aussi par le hangar et l'atelier de craft pour qu'ils ne divergent pas.
+
+Commandes :
+
+- `godot --path . -- --module-lab` (ou `Router.goto("modules")`) ;
+- `godot --path . -- --render-modules=docs/renders/modules` : capture
+  `module-lab.png` (1280 × 1420, toutes les lignes visibles dans un
+  SubViewport plus haut que la fenêtre) et `module-lab-report.json` ; en
+  `--headless`, le rapport est écrit et l'image sautée (pas de renderer) ;
+- `--module-lab --capture-ui=…` pour une capture de la fenêtre réelle
+  (1280 × 720, grille défilante) ; la génération y est synchrone, sinon la
+  capture tombait au milieu des lignes encore vides ;
+- `--verify-modules` : contrôle headless (`docs/renders/modules/verify-report.json`).
+
+Le rapport du rendu exige la génération terminée, 17 types, 156 modules, 439
+couches et aucun art manquant ; `--verify-modules` va plus loin : 17 types
+ayant chacun des modules, niveaux exacts par type (1-3 pour 55 et 57, 1-10
+sinon), **chaque couche avec une texture non nulle**, puis le rapport de
+l'écran lui-même (43 contrôles : survol, clic, case vide et sortie envoyés au
+signal `gui_input` de la grille, sans souris système). Résultat : `ok: true`,
+156 modules, 439 couches, 0 art manquant ; image de contrôle inspectée
+(toutes les lignes remplies, cases alignées, aperçu ×3 correct).
+
+![Atelier des modules](renders/modules/module-lab.png)
+
+Fichiers : `scripts/viewer/module_lab.gd`, `scenes/module_lab.tscn`,
+`scripts/viewer/module_lab_renderer.gd`, `scripts/viewer/module_lab_data.gd`,
+`scripts/viewer/module_lab_tests.gd`, `docs/renders/modules/` ; `app.gd`
+(`--module-lab`, `--render-modules`, `--verify-modules`), `router.gd` (route
+`modules`), `main.gd` (mode rendu, suite, ouverture), `hangar_assets.gd`
+(`draw_layers`).
+
 ## 3. Vérifications réellement exécutées
+
+Photo du 1er décembre, avant les étapes 7 à 10 ; les chiffres courants sont
+dans les notes des § 2.6 à 2.9 et dans `docs/TECHNICAL.md` (§ 4).
 
 | Contrôle | Résultat |
 | --- | ---: |
@@ -195,6 +411,9 @@ fonctionnel.
 13. `GlowFilter` Flash est approximé par shader.
 14. Trois textures sans sprite et une animation sans sprite restent des
     avertissements de données non bloquants.
+15. L'atelier (`craft`) ajoute le module au stock dès le clic sur OK : les
+    ~200 frames de rayons et flashs de `CraftRoom.update()` ne sont pas
+    rejouées, pas plus que `animR/G/B` et `t1/t2`.
 
 ### Validation impossible dans cet environnement
 

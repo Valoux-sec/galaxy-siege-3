@@ -63,7 +63,7 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	objective.setup(level.lair_position())
 	projectiles.setup(level.terrain.world_size())
 	weapons.setup(ship, projectiles)
-	environment.setup(level_data, level.terrain)
+	environment.setup(level_data, level.terrain, ship_state)
 	enemies.setup(level_data, ship, projectiles, health, state, environment,
 		objective, weapons, Callable(self, "damage_ship_module"))
 	weapons.register_target(objective)
@@ -149,9 +149,16 @@ func step() -> void:
 		objective_events.append({"type": "activated", "frame": state.time_frames})
 		objective_activated.emit()
 	enemies.set_camera(camera)
+	# Les cibles sont recalées avant le contexte : les disques de collision des
+	# boucliers sont ceux de cette frame, comme les cercles dessinés.
+	enemies.sync_module_targets()
 	enemies.update(state.time_frames)
 	weapons.update(state.time_frames)
-	projectiles.update(weapons.targets)
+	# Le champ de force des boucliers est vérifié avant les modules : un tir
+	# ennemi qui entre dans le rond est bloqué et renvoyé, même s'il visait
+	# une autre pièce. Les cibles ont été recalées avant le contexte, donc le
+	# disque de collision est le cercle dessiné à cette frame.
+	projectiles.update(weapons.targets, enemies.shield_fields)
 	_resolve_projectile_hits()
 	enemies.post_projectiles(state.time_frames)
 	health.regen_shields(ship, state.time_frames)
@@ -234,7 +241,8 @@ func _clamp_camera() -> void:
 		camera_speed.x = 0.0
 
 
-func damage_ship_module(module_id: String, amount: int) -> Dictionary:
+func damage_ship_module(module_id: String, amount: int,
+		direction: Vector2 = Vector2.UP) -> Dictionary:
 	var module := ship.module_by_id(module_id)
 	var result := health.damage_module(ship, module, amount, state)
 	if module == null:
@@ -247,6 +255,11 @@ func damage_ship_module(module_id: String, amount: int) -> Dictionary:
 		audio_events.append({"id": 37, "volume": 1.0})
 		var drops := result.get("drops", []) as Array
 		if not drops.is_empty():
+			# Module.dropAllResources : les cristaux perdus ne comptent plus
+			# tant qu'un autre grappin ne les a pas récupérés.
+			var dropped_crystals := drops.count("res_C")
+			environment.crystals_collected -= dropped_crystals
+			state.crystals_collected -= dropped_crystals
 			environment.drop_items(drops, module.position)
 		projectiles.effects.append(GameEffect.create_module_explosion(module.position))
 		if module.fuel > 0 or module.control > 0:
@@ -255,7 +268,7 @@ func damage_ship_module(module_id: String, amount: int) -> Dictionary:
 		if module.type_id in [20, 40]:
 			audio_events.append({"id": 33 + randi() % 2, "volume": 1.0})
 			projectiles.effects.append(GameEffect.create_shield_hit(
-				module.position, float(module.weapon_range)))
+				module.position, float(module.weapon_range), direction))
 		else:
 			audio_events.append({"id": 35 + randi() % 2, "volume": 1.0})
 	if bool(result.get("gameOver", false)):
@@ -306,11 +319,12 @@ func objective_screen_position() -> Vector2:
 
 
 func crystals_display() -> int:
-	# Les cristaux courants sont déjà crédités au profil au ramassage ;
-	# ajouter `environment.crystals_collected` les compterait deux fois.
+	# Les cristaux ne sont crédités au profil qu'au retour (loadResource de
+	# l'original ne touche pas Hangar.crystals pour une ressource nommée) :
+	# l'affichage additionne donc le butin encore dans les grappins.
 	if ship.source_state == null:
 		return environment.crystals_collected
-	return ship.source_state.crystals
+	return ship.source_state.crystals + environment.crystals_collected
 
 
 func snapshot() -> Dictionary:

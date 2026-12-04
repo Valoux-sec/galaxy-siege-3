@@ -119,10 +119,13 @@ GODOT="tools/godot/Godot_v4.7.2-stable_win64_console.exe"
 "$GODOT" --headless --path . -- --verify-generators
 "$GODOT" --headless --path . -- --verify-progress
 "$GODOT" --headless --path . -- --verify-screens
+"$GODOT" --headless --path . -- --verify-modules
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
-Résultat de référence : **972 vérifications logiques, 0 échec**, plus
+Résultat de référence (4 décembre 2026) : **1 848 vérifications logiques,
+0 échec** — ship 160, hangar-ui 62, game 300, enemies 884, audio 84,
+generators 72, progress 217, screens 26, modules 43 —, plus
 **128/128 niveaux** (**1 408** contrôles d'audit) et **11/11** scènes
 statiques sous les seuils. Les rapports sont écrits dans
 `docs/renders/*/verify-report.json` et `docs/audit/levels.json`.

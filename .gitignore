@@ -16,6 +16,7 @@ export_credentials.cfg
 # Template Android généré depuis les templates d'export Godot (volumineux)
 android/build/
 android/.gradle/
+apk3-work/
 
 # Secrets de signature : jamais versionnés
 *.keystore
@@ -27,6 +28,9 @@ signing.env
 *.aab
 *.pck
 *.zip
+
+# APK de référence Space Arena (non versionné)
+/Space_Arena-3.35.0.apk
 
 # Journaux / OS
 *.log

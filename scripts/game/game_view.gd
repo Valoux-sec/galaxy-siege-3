@@ -28,8 +28,8 @@ var _space_texture_seed := -1
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# La base de module est un PNG haute résolution réduit au dessin : les
-	# mipmaps évitent le scintillement lors de cette réduction.
+	# La base, la cabine et le module détruit sont des PNG haute résolution
+	# réduits au dessin : les mipmaps évitent le scintillement.
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
@@ -58,12 +58,21 @@ func _draw() -> void:
 		return
 	_draw_background()
 	_draw_terrain()
-	_draw_resources()
 	_draw_boss_background()
 	_draw_objective()
 	_draw_enemies()
 	_draw_boss_health()
-	_draw_ship()
+	_draw_ship_body()
+	# Le champ de force reste au-dessus de la coque, mais assez transparent
+	# pour laisser lire les modules.
+	_draw_shield_fields()
+	# GameplayScene.spawnResource ajoute chaque ressource à `mainLayer` après
+	# le vaisseau : elles doivent donc passer au-dessus de la coque et des
+	# modules, notamment pendant le tractage.
+	_draw_resources()
+	# Taker.as ajoute la cible comme enfant de la pince ; le câble et la pince
+	# restent ainsi au-dessus de l'objet tenu.
+	_draw_grabbers()
 	_draw_projectiles()
 	_draw_effects()
 	if show_debug:
@@ -302,10 +311,7 @@ func _draw_boss_background() -> void:
 		var texture := HangarAssets.texture(127)
 		if texture != null:
 			var at := center + offset
-			# addSides : le côté droit est le miroir du gauche.
-			var scale_x := float(side.get("scaleX",
-				-1.0 if str(side.get("side", "")) == "right" else 1.0))
-			_draw_texture_centered(texture, at, 0.0, Vector2(scale_x, 1.0),
+			_draw_texture_centered(texture, at, 0.0, Vector2.ONE,
 				Color(0.62, 0.38, 0.52, 0.88))
 	for value in boss.parts:
 		var part := value as BossPart
@@ -376,14 +382,14 @@ func _draw_enemies() -> void:
 
 
 func _draw_alien(alien: EnemyAlien, screen: Vector2) -> void:
-	# Le corps est régénéré par niveau (couleurs, épines, yeux, mâchoire).
-	# La texture fixe ne sert que de repli si la génération a échoué.
-	var texture: Texture2D = alien.body_texture
+	var profile := controller.enemies.database.get_profile(alien.profile_id)
+	var texture_id := int(profile.get("texture", 33))
+	var frames := maxi(1, int(profile.get("frames", 2)))
+	var frame := clampi(alien.visual_frame, 0, frames - 1)
+	# Galaxy.recreateTextures régénère le corps de chaque niveau ; les
+	# textures 33/36/38 ne servent plus que de secours.
+	var texture := alien.appearance.get("texture", null) as Texture2D
 	if texture == null:
-		var profile := controller.enemies.database.get_profile(alien.profile_id)
-		var texture_id := int(profile.get("texture", 33))
-		var frames := maxi(1, int(profile.get("frames", 2)))
-		var frame := clampi(alien.visual_frame, 0, frames - 1)
 		texture = HangarAssets.texture(texture_id, frame)
 	if texture == null:
 		return
@@ -391,24 +397,21 @@ func _draw_alien(alien: EnemyAlien, screen: Vector2) -> void:
 	_draw_texture_centered(texture, screen, alien.rotation,
 		Vector2.ONE * alien.visual_scale, tint)
 	if alien.size >= 64:
-		# AlienPart : bras (42) et mains (40) du grand alien, recolorés
-		# avec la palette du niveau comme dans recreateTextures.
-		var hand := alien.hand_texture
-		if hand == null:
-			hand = HangarAssets.texture(40, 0)
-		var neck := alien.neck_texture
-		if neck == null:
-			neck = HangarAssets.texture(42, 0)
+		# AlienPart : bras (42) et mains (40) du grand alien, recolorés par
+		# la matrice du niveau comme aplyColorsToTexture dans l'original.
+		var part_tint: Color = alien.appearance.get("tint", Color.WHITE) as Color
+		var hand := HangarAssets.texture(40, 0)
+		var neck := HangarAssets.texture(42, 0)
 		for side in [-1.0, 1.0]:
 			var angle: float = alien.rotation + float(side) * 0.55
 			if neck != null:
 				_draw_texture_centered(neck, screen
 					+ Vector2(cos(angle), sin(angle)) * 17.0, angle,
-					Vector2(0.9, 0.9), tint)
+					Vector2(0.9, 0.9), tint * part_tint)
 			if hand != null:
 				_draw_texture_centered(hand, screen
 					+ Vector2(cos(angle), sin(angle)) * 32.0, angle,
-					Vector2(0.85, 0.85), tint)
+					Vector2(0.85, 0.85), tint * part_tint)
 	_draw_enemy_health(alien, screen)
 	if alien.is_shooter:
 		var marker := HangarAssets.texture(87, 0)
@@ -490,7 +493,7 @@ func _draw_boss_hazards() -> void:
 
 # --- Vaisseau ----------------------------------------------------------------
 
-func _draw_ship() -> void:
+func _draw_ship_body() -> void:
 	if controller.ship == null:
 		return
 	_draw_links()
@@ -503,42 +506,97 @@ func _draw_ship() -> void:
 			_draw_dead_module(module)
 			continue
 		_draw_module(module)
-	# Les grappins tendent leur câble par-dessus le vaisseau jusqu'à la
-	# ressource tractée, avec la pince à l'extrémité.
-	_draw_grabbers()
+
+
+func _draw_shield_fields() -> void:
+	## Champ de force permanent des modules 20/40. Il réutilise l'arc
+	## `Module_shield_f` (111) de l'APK, répété autour du rayon de protection :
+	## la texture regarde vers +x, chaque segment est donc tourné vers
+	## l'extérieur. La pulsation et le scintillement suivent les frames de
+	## simulation, ce qui rend l'animation reproductible dans les rendus.
+	if controller == null or controller.ship == null:
+		return
+	var frames := float(controller.state.time_frames)
+	var texture := HangarAssets.texture(111)
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module == null or not module.alive or not module.is_shield:
+			continue
+		var ratio := clampf(float(module.hp) / float(maxi(1, module.max_hp)), 0.0, 1.0)
+		if ratio <= 0.001:
+			continue
+		var center := module.position - controller.camera
+		var radius := module.shield_field_radius()
+		if center.x < -radius - 40.0 or center.y < -radius - 40.0 \
+				or center.x > 860.0 + radius or center.y > 520.0 + radius:
+			continue
+		var phase := float(module.cell.x) * 0.9 + float(module.cell.y) * 1.7
+		# Un bouclier abîmé respire plus vite et plus fort.
+		var breathe := 1.0 + (0.022 + 0.025 * (1.0 - ratio)) \
+			* sin(frames * 0.075 + phase)
+		var field_radius := radius * breathe
+		# Voile intérieur : deux disques légers donnent l'épaisseur du champ
+		# sans masquer les modules.
+		draw_circle(center, field_radius,
+			Color(0.32, 0.66, 1.0, 0.028 + 0.045 * ratio), true, -1.0, true)
+		draw_circle(center, field_radius * 0.78,
+			Color(0.22, 0.5, 0.95, 0.02 + 0.03 * ratio), true, -1.0, true)
+		if texture != null:
+			var segments := 12 if radius < 60.0 else 16
+			var tangent := TAU * field_radius / float(segments)
+			var segment_scale := clampf(tangent / 64.0 * 1.25, 0.18, 0.9)
+			var spin := frames * 0.009
+			var base_alpha := 0.18 + 0.42 * ratio
+			for index in range(segments):
+				var angle := TAU * float(index) / float(segments) + spin
+				var at := center + Vector2.RIGHT.rotated(angle) * field_radius
+				var shimmer := 0.7 + 0.3 * sin(frames * 0.11 \
+					+ float(index) * 2.1 + phase)
+				_draw_texture_centered(texture, at, angle,
+					Vector2(segment_scale, segment_scale),
+					Color(0.62, 0.88, 1.0, base_alpha * shimmer))
+		# Balayage brillant : un arc partiel tourne lentement autour du champ.
+		var sweep := fposmod(frames * 0.02 + phase, TAU)
+		draw_arc(center, field_radius * 0.985, sweep, sweep + PI * 0.7, 24,
+			Color(0.78, 0.95, 1.0, 0.10 + 0.22 * ratio), 1.5, true)
 
 
 func _draw_grabbers() -> void:
+	if controller.ship == null:
+		return
+	# Taker.as : la pince sort ouverte jusqu'à la ressource, se referme, puis
+	# la ramène au module ; le fil suit l'extrémité de la pince. TakerMagnet
+	# (niveau 4+) reste fixe sur le module : ses couches statiques suffisent.
 	for value in controller.ship.grabbers():
 		var module := value as GameShipModule
-		var target := _grabber_target(module)
-		if target == null:
+		if module == null or module.level >= 4:
 			continue
-		var module_screen := module.position - controller.camera
-		var target_screen := target.position \
-			+ Vector2(0, sin(target.bob_phase) * 2.5) - controller.camera
-		var delta := target_screen - module_screen
-		var distance := delta.length()
-		var cable := HangarAssets.texture(109)
-		if cable != null and distance > 1.0:
-			# Taker.as : le segment 8 x 6 est étiré de distance / 8 et centré
-			# entre le module et la pince.
-			_draw_texture_centered(cable, (module_screen + target_screen) * 0.5,
-				delta.angle(), Vector2(distance / 8.0, 1.0), Color(1, 1, 1, 0.95))
-		var claw := _grabber_claw_texture(module.level, distance < 14.0)
-		if claw != null:
-			_draw_texture_centered(claw, target_screen, delta.angle(),
-				Vector2.ONE, Color(1, 1, 1, 1))
-
-
-func _grabber_target(module: GameShipModule) -> ResourceNode:
-	if module == null or not module.is_grabber():
-		return null
-	for value in controller.environment.resources:
-		var node := value as ResourceNode
-		if node != null and node.state == "tractor" and node.module_id == module.id:
-			return node
-	return null
+		var entries := controller.environment.taker_entries(module.id)
+		var art_rotation := controller.ship.rotation + MODULE_ART_ROTATION
+		for value_entry in entries:
+			var taker := value_entry as Dictionary
+			var phase := str(taker.get("phase", "idle"))
+			if phase == "idle":
+				continue
+			var offset := taker.get("offset", Vector2.ZERO) as Vector2
+			var base_screen := module.position + offset.rotated(art_rotation) \
+				- controller.camera
+			var claw_screen := (taker.get("pos", module.position) as Vector2) \
+				- controller.camera
+			var delta := claw_screen - base_screen
+			var distance := delta.length()
+			var angle := delta.angle() if distance > 1.0 else art_rotation
+			var cable := HangarAssets.texture(109)
+			if cable != null and distance > 1.0:
+				# Le segment 8 x 8 est étiré de distance / 8 et centré entre
+				# l'origine du fil et la pince.
+				_draw_texture_centered(cable, (base_screen + claw_screen) * 0.5,
+					angle, Vector2(distance / 8.0, 1.0), Color(1, 1, 1, 0.95))
+			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
+			var claw := _grabber_claw_texture(module.level, phase == "retract")
+			if claw != null:
+				_draw_texture_centered(claw, claw_screen, angle,
+					Vector2.ONE, Color(1, 1, 1, 1))
 
 
 func _grabber_claw_texture(level_value: int, closed: bool) -> Texture2D:
@@ -636,7 +694,9 @@ func _draw_engines() -> void:
 		# hautes que la base standard) : le réacteur doit rester visible
 		# juste sous le module, avant la flamme.
 		var bottom := _module_visual_bottom(module)
-		var offset := Vector2(0, bottom + 3.0).rotated(ship_rotation)
+		# Le réacteur se cale juste sous la coque : la plaque dépassait de
+		# 3 px vers le bas, la flamme suivait d'autant.
+		var offset := Vector2(0, bottom - 2.0).rotated(ship_rotation)
 		var screen := module.position + offset - controller.camera
 		# Le réacteur d'origine est une plaque verticale placée derrière le
 		# module ; comme le vaisseau vole vers le haut, elle devient
@@ -687,10 +747,9 @@ func _module_visual_bottom(module: GameShipModule) -> float:
 
 func _draw_module(module: GameShipModule) -> void:
 	var layers := HangarAssets.module_layers(module.source)
-	# Quand une ressource est tractée, la pince quitte le module : les
-	# couches statiques du grappin sont remplacées par le câble et la pince
-	# dessinés dans `_draw_grabbers`.
-	var grabber_target := _grabber_target(module) if module.type_id == 25 else null
+	# Quand une pince est sortie, sa couche statique est remplacée par le fil
+	# et la pince dessinés dans `_draw_grabbers`.
+	var grabber_index := 0
 	var screen := module.position - controller.camera
 	var tint := Color(1, 1, 1, 1)
 	if module.damage_flash > 0.0:
@@ -705,8 +764,11 @@ func _draw_module(module: GameShipModule) -> void:
 		var offset := layer.get("offset", Vector2.ZERO) as Vector2
 		var rotation := float(layer.get("rotation", 0.0))
 		var scale_value := layer.get("scale", Vector2.ONE) as Vector2
-		if grabber_target != null and bool(layer.get("grabber", false)):
-			continue
+		if bool(layer.get("grabber", false)):
+			var is_out := controller.environment.taker_out(module, grabber_index)
+			grabber_index += 1
+			if is_out:
+				continue
 		# La dernière couche ajoutée par HangarAssets est la barre de PV ;
 		# on la remplace par une barre dynamique.
 		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
@@ -714,7 +776,15 @@ func _draw_module(module: GameShipModule) -> void:
 		# Le châssis du module reste solidaire du vaisseau : seule la tourelle
 		# (couche marquée `weapon`) suit l'angle de visée du canon.
 		if module.is_shooter and bool(layer.get("weapon", false)):
-			_draw_texture_centered(texture, screen + offset.rotated(weapon_angle),
+			# Gun.update : `midX` recule de `backforce` au tir puis revient ; le
+			# feu de bouche, lui, reste au point de sortie statique. L'enfant
+			# `rocket` du lance-roquettes (placé en (0,0) dans Gun.as) ne subit
+			# pas ce recul.
+			var recoil := 0.0
+			if module.gun != null and not bool(layer.get("rocket", false)):
+				recoil = module.gun.recoil
+			var weapon_offset := offset + Vector2(recoil, 0.0)
+			_draw_texture_centered(texture, screen + weapon_offset.rotated(weapon_angle),
 				weapon_angle, scale_value, tint)
 		else:
 			_draw_texture_centered(texture, screen + offset.rotated(art_rotation),
@@ -729,10 +799,15 @@ func _draw_dead_module(module: GameShipModule) -> void:
 	var age := controller.state.time_frames - module.death_frame
 	var frame := clampi(int(age / 8), 0, 3)
 	var selected := HangarAssets.texture(81, frame)
-	_draw_texture_centered(selected if selected != null else texture,
+	if selected == null:
+		selected = texture
+	# dead.png est en haute résolution : l'échelle du dessin la ramène à
+	# l'empreinte 53 x 50 de Module_dead (puis au 0,92 d'origine).
+	_draw_texture_centered(selected,
 		module.position - controller.camera,
 		controller.ship.rotation + MODULE_ART_ROTATION,
-		Vector2(0.92, 0.92), Color(0.5, 0.45, 0.45, 0.75))
+		HangarAssets.dead_draw_scale() * 0.92,
+		Color(0.5, 0.45, 0.45, 0.75))
 
 
 func _draw_module_health(module: GameShipModule, screen: Vector2) -> void:
@@ -759,10 +834,9 @@ func _draw_projectiles() -> void:
 		if screen.x < -30 or screen.y < -30 or screen.x > 850 or screen.y > 510:
 			continue
 		if projectile.kind == "rocket":
-			# Rocket.init : frame impaire de l'animation 50, avec le feu.
+			# Rocket.frame = (niveau - 1) * 2 + 1 : l'image avec feu de la
+			# séquence générée. L'art contient déjà l'échelle du niveau.
 			var texture := HangarAssets.rocket_art(projectile.level, true)
-			if texture == null:
-				texture = HangarAssets.texture(50, 0)
 			if texture != null:
 				_draw_texture_centered(texture, screen, projectile.rotation,
 					Vector2(projectile.scale, projectile.scale),
@@ -794,7 +868,9 @@ func _draw_effects() -> void:
 		if texture == null:
 			continue
 		_draw_texture_centered(texture, screen, effect.rotation,
-			Vector2(effect.scale, effect.scale), Color(1, 1, 1, effect.alpha))
+			Vector2(effect.scale * effect.scale_x, effect.scale * effect.scale_y),
+			Color(effect.tint.r, effect.tint.g, effect.tint.b,
+				effect.alpha * effect.tint.a))
 
 
 func _draw_debug_grid() -> void:

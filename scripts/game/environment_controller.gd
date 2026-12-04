@@ -6,6 +6,8 @@ extends RefCounted
 ##   6 ressources au niveau 0, 16 avant le niveau 4, 90 ensuite ;
 ##   3 % de cristaux rares, conteneur avec 28 % de chance après le niveau 1 ;
 ##   `min(4, niveau / 2)` réservoirs de carburant.
+## Les pilotes et ingénieurs suivent le tirage de Galaxy.generate après
+## generateName, puis les ressources restantes sont reprises entre tentatives.
 ## Les positions sont déterministes (le RNG est seedé avec `seed + 77`) afin
 ## que les tests et les captures soient reproductibles. L'original utilise
 ## `Math.random()` pour quelques placements ; cette différence est documentée.
@@ -13,33 +15,55 @@ extends RefCounted
 const TAKER_SPEED := 1.9
 const PICKUP_DISTANCE := 13.0
 const SCAN_INTERVAL := 15
+# Taker2 (niveaux 2-3) : rotation progressive et vitesse accumulée.
+const TAKER2_TURN := 0.08
+const TAKER2_ACCEL := 0.13
+const TAKER2_DRAG := 0.95
+# Taker.update : fermeture à moins de 13 px, retour au module à moins de 8 px.
+const TAKER_GRAB_DISTANCE := 13.0
+const TAKER_RETURN_DISTANCE := 8.0
+# Taker : la ressource tenue est placée à x = 15 dans la pince.
+const TAKER_HOLD_OFFSET := 15.0
+# TakerMagnet : aspiration à 2,5 px par image dans le rayon du module.
+const MAGNET_SPEED := 2.5
 
 var level: Dictionary = {}
 var terrain: TerrainGenerator = null
 var resources: Array = []
 var rng: AS3Random = AS3Random.new(0)
-var scan_delays: Dictionary = {}
+# module.id -> tableau de pinces (niveau 3 : deux pinces, Module.as).
+var takers: Dictionary = {}
 var crystals_collected := 0
 var resources_stored := 0
 var fuel_collected := 0
 var pickup_events: Array = []
 
 
-func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator) -> void:
+func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipState = null) -> void:
 	level = level_ref
 	terrain = terrain_ref
 	resources.clear()
-	scan_delays.clear()
+	takers.clear()
 	crystals_collected = 0
 	resources_stored = 0
 	fuel_collected = 0
 	pickup_events.clear()
 	var seed_value := int(level.get("seed", 0))
 	rng.set_seed(seed_value + 77)
-	_generate_resources(int(level.get("number", 0)))
+	var saved: Variant = null
+	if profile != null:
+		saved = profile.level_resources.get("%d:%d" % [int(level.get("x", 0)), int(level.get("y", 0))], null)
+	if saved is Array:
+		for entry in saved:
+			var node := ResourceNode.new()
+			node.setup(str(entry["kind"]), Vector2(float(entry["x"]), float(entry["y"])))
+			resources.append(node)
+	else:
+		_generate_resources(int(level.get("number", 0)), profile)
+	_generate_fuel(int(level.get("number", 0)))
 
 
-func _generate_resources(level_number: int) -> void:
+func _generate_resources(level_number: int, profile: ShipState) -> void:
 	var base_count := 6
 	if level_number >= 4:
 		base_count = 90
@@ -53,6 +77,19 @@ func _generate_resources(level_number: int) -> void:
 		for kind in ["res_G", "res_R", "res_B"]:
 			if rng.g() % 2 > 0:
 				_add_resource(kind)
+	if level_number > 1 and profile != null:
+		# Galaxy.generateName réinitialise Random avec seed + 444. Ses appels
+		# précèdent les tirages (convertis en int AS3, donc zéro ou un).
+		var crew_rng: AS3Random = MapModel.generate_name_with_state(int(level.get("seed", 0)))["rng"]
+		var engineers_count := mini(int(crew_rng.rnd() + 0.33), maxi(0, 40 - profile.engineers))
+		var pilots_count := mini(int(crew_rng.rnd() + 0.7), maxi(0, 45 - profile.port_size))
+		for _index in range(engineers_count):
+			_add_resource("res_enginer")
+		for _index in range(pilots_count):
+			_add_resource("res_aust")
+
+
+func _generate_fuel(level_number: int) -> void:
 	var fuel_count := mini(4, int(level_number / 2.0))
 	for _index in range(fuel_count):
 		_add_resource("res_f")
@@ -110,6 +147,14 @@ func _find_open_position() -> Vector2:
 
 func update(ship: ShipController, state: GameState) -> void:
 	pickup_events.clear()
+	for value in ship.grabbers():
+		var module := value as GameShipModule
+		if module == null or not module.alive:
+			continue
+		if module.level >= 4:
+			_update_magnet(module, ship, state)
+		else:
+			_update_takers(module, ship, state)
 	for value in resources:
 		var node := value as ResourceNode
 		if node == null:
@@ -126,23 +171,173 @@ func update(ship: ShipController, state: GameState) -> void:
 				node.state = "idle"
 				node.module_id = ""
 				continue
+			if _taker_carries(module, node):
+				# Taker.as : la ressource est tenue par la pince, c'est elle qui
+				# la ramène jusqu'au module.
+				continue
+			# Ressource forcée en tractage sans pince (import, sauvegarde) :
+			# elle rejoint le module comme auparavant.
 			var direction := node.position.direction_to(module.position)
 			node.position += direction * TAKER_SPEED
 			if node.position.distance_to(module.position) < PICKUP_DISTANCE:
 				_collect(node, module, ship, state)
-	for value in ship.grabbers():
-		var module := value as GameShipModule
-		if module == null or module.current_loading >= module.capacity:
+
+
+func taker_entries(module_id: String) -> Array:
+	return takers.get(module_id, [])
+
+
+func taker_out(module: GameShipModule, index: int) -> bool:
+	## La pince d'indice `index` a quitté le module (sortie ou retour).
+	if module == null:
+		return false
+	var entries := taker_entries(module.id)
+	if index < 0 or index >= entries.size():
+		return false
+	return str((entries[index] as Dictionary).get("phase", "idle")) != "idle"
+
+
+func _taker_offsets(level_value: int) -> Array:
+	# Module.as : niveau 3 = deux pinces à (-6, 9) et (6, -9).
+	if level_value == 3:
+		return [Vector2(-6, 9), Vector2(6, -9)]
+	return [Vector2.ZERO]
+
+
+func _ensure_takers(module: GameShipModule, ship: ShipController) -> Array:
+	var entries: Array = takers.get(module.id, [])
+	var offsets := _taker_offsets(module.level)
+	if entries.size() == offsets.size():
+		return entries
+	entries.clear()
+	var rotation := ship.rotation + HangarAssets.MODULE_ART_ROTATION
+	for offset in offsets:
+		entries.append({
+			"offset": offset,
+			"pos": module.position + (offset as Vector2).rotated(rotation),
+			"phase": "idle",
+			"node": null,
+			"angle": 0.0,
+			"speed": Vector2.ZERO,
+			"delay": 0,
+		})
+	takers[module.id] = entries
+	return entries
+
+
+func _taker_carries(module: GameShipModule, node: ResourceNode) -> bool:
+	for value in taker_entries(module.id):
+		if (value as Dictionary).get("node") == node:
+			return true
+	return false
+
+
+func _update_takers(module: GameShipModule, ship: ShipController, state: GameState) -> void:
+	## Taker.update : la pince sort jusqu'à la ressource, se referme dessus,
+	## puis la ramène à l'origine du fil avant de chercher une autre cible.
+	var entries := _ensure_takers(module, ship)
+	var art_rotation := ship.rotation + HangarAssets.MODULE_ART_ROTATION
+	for value in entries:
+		var taker := value as Dictionary
+		var base := module.position + (taker["offset"] as Vector2).rotated(art_rotation)
+		var node := taker.get("node") as ResourceNode
+		if node != null and not resources.has(node):
+			taker["node"] = null
+			taker["phase"] = "idle"
+			node = null
+		var phase := str(taker.get("phase", "idle"))
+		if phase == "idle":
+			var delay := int(taker.get("delay", 0))
+			if delay > 0:
+				taker["delay"] = delay - 1
+			elif module.current_loading < module.capacity:
+				var target := _nearest_resource(base, module.weapon_range)
+				if target != null:
+					target.state = "tractor"
+					target.module_id = module.id
+					taker["node"] = target
+					taker["phase"] = "extend"
+					taker["angle"] = (target.position - base).angle()
+					taker["speed"] = Vector2.ZERO
+					taker["pos"] = base
+					taker["delay"] = SCAN_INTERVAL
+			if str(taker.get("phase", "idle")) == "idle":
+				taker["pos"] = base
+				taker["speed"] = Vector2.ZERO
 			continue
-		var delay := int(scan_delays.get(module.id, 0))
-		if delay > 0:
-			scan_delays[module.id] = delay - 1
+		var pos := taker["pos"] as Vector2
+		if phase == "extend":
+			# La pince avance ouverte ; Taker2 (niveaux 2-3) glisse avec son
+			# inertie d'origine.
+			if module.level <= 1:
+				pos = pos.move_toward(node.position, TAKER_SPEED)
+			else:
+				pos = _taker2_step(taker, pos, node.position)
+			taker["pos"] = pos
+			if pos.distance_to(node.position) < TAKER_GRAB_DISTANCE:
+				taker["phase"] = "retract"
+				taker["speed"] = Vector2.ZERO
 			continue
-		scan_delays[module.id] = SCAN_INTERVAL
-		var target := _nearest_resource(module.position, module.weapon_range)
-		if target != null:
-			target.state = "tractor"
-			target.module_id = module.id
+		# Retour : elle se referme et ramène l'objet vers la base du fil.
+		if module.level <= 1:
+			pos = pos.move_toward(base, TAKER_SPEED)
+		else:
+			pos = _taker2_step(taker, pos, base)
+		taker["pos"] = pos
+		if pos.distance_to(base) < TAKER_RETURN_DISTANCE:
+			if module.current_loading < module.capacity:
+				_collect(node, module, ship, state)
+			else:
+				node.state = "idle"
+				node.module_id = ""
+			taker["node"] = null
+			taker["phase"] = "idle"
+			taker["pos"] = base
+			taker["speed"] = Vector2.ZERO
+			taker["delay"] = SCAN_INTERVAL
+			continue
+		var direction := pos - base
+		direction = direction.normalized() if direction.length() > 0.01 else Vector2.RIGHT
+		node.position = pos + direction * TAKER_HOLD_OFFSET
+
+
+func _taker2_step(taker: Dictionary, pos: Vector2, destination: Vector2) -> Vector2:
+	var angle := float(taker.get("angle", 0.0))
+	var speed := taker.get("speed", Vector2.ZERO) as Vector2
+	angle = _step_angle(angle, (destination - pos).angle(), TAKER2_TURN)
+	speed += Vector2(cos(angle), sin(angle)) * TAKER2_ACCEL
+	speed *= TAKER2_DRAG
+	taker["angle"] = angle
+	taker["speed"] = speed
+	return pos + speed
+
+
+static func _step_angle(current: float, target: float, step: float) -> float:
+	return current + clampf(wrapf(target - current, -PI, PI), -step, step)
+
+
+func _update_magnet(module: GameShipModule, ship: ShipController, state: GameState) -> void:
+	## TakerMagnet : la pince reste sur le module et attire les ressources de
+	## son rayon ; elles sont collectées à moins de 13 px.
+	if module.current_loading >= module.capacity:
+		return
+	var collected: Array = []
+	for value in resources:
+		var node := value as ResourceNode
+		if node == null or node.state != "idle":
+			continue
+		var delta := module.position - node.position
+		var distance := delta.length()
+		if distance > module.weapon_range or distance < 0.001:
+			continue
+		if distance < TAKER_GRAB_DISTANCE:
+			collected.append(node)
+		else:
+			node.position += delta / distance * MAGNET_SPEED
+	for node_value in collected:
+		if module.current_loading >= module.capacity:
+			break
+		_collect(node_value as ResourceNode, module, ship, state)
 
 
 func _nearest_resource(from: Vector2, radius: float) -> ResourceNode:
@@ -174,11 +369,9 @@ func _collect(node: ResourceNode, module: GameShipModule, ship: ShipController,
 	if node.kind == "res_C":
 		crystals_collected += 1
 		state.crystals_collected += 1
-		# Module.loadResource : un cristal courant crédite immédiatement la
-		# monnaie du hangar (les cristaux de couleur, eux, restent dans le
-		# grappin et sont appliqués au retour via loaded_items).
-		if ship.source_state != null:
-			ship.source_state.crystals += 1
+		# Module.loadResource ne crédite `Hangar.crystals` que pour une
+		# ressource sans nom ; les cristaux restent donc dans le grappin et
+		# sont appliqués au retour via loaded_items (GameplayScene.winOkClick).
 	state.register_collected(node.kind)
 	pickup_events.append({"kind": node.kind, "module": module.id, "stored": true})
 	_remove_resource(node)
@@ -211,6 +404,17 @@ func drop_items(kind_list: Array, at: Vector2) -> Array:
 		resources.append(node)
 		added.append(node)
 	return added
+
+
+func snapshot_resources() -> Array:
+	## Resource.all dans GameplayScene.saveLevel : ce qui reste sur la carte,
+	## y compris les objets lâchés ou en cours d'attraction, pas le chargement.
+	var result: Array = []
+	for value in resources:
+		var node := value as ResourceNode
+		if node != null and node.state != "collected":
+			result.append({"kind": node.kind, "x": node.position.x, "y": node.position.y})
+	return result
 
 
 func resource_count(kind: String = "") -> int:

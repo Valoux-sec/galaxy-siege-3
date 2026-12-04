@@ -1,7 +1,7 @@
 {
   "version": "0.10.0-step10",
-  "cases": 13,
-  "checks": 280,
+  "cases": 16,
+  "checks": 884,
   "failures": 0,
   "failureDetails": [],
   "caseResults": [
@@ -12,12 +12,7 @@
     },
     {
       "case": "configuration Galaxy et AlienSettings",
-      "checks": 64,
-      "ok": true
-    },
-    {
-      "case": "formules AS3 des 128 niveaux",
-      "checks": 10,
+      "checks": 43,
       "ok": true
     },
     {
@@ -27,7 +22,7 @@
     },
     {
       "case": "déplacements et comportements Alien",
-      "checks": 16,
+      "checks": 17,
       "ok": true
     },
     {
@@ -42,7 +37,7 @@
     },
     {
       "case": "attaques de la base",
-      "checks": 12,
+      "checks": 20,
       "ok": true
     },
     {
@@ -58,6 +53,26 @@
     {
       "case": "plusieurs niveaux et configurations",
       "checks": 30,
+      "ok": true
+    },
+    {
+      "case": "formules AS3 des 128 niveaux",
+      "checks": 532,
+      "ok": true
+    },
+    {
+      "case": "ordre des tirages de côté",
+      "checks": 32,
+      "ok": true
+    },
+    {
+      "case": "base-boss comparée à AlienBaseGenerator",
+      "checks": 24,
+      "ok": true
+    },
+    {
+      "case": "apparences des aliens par niveau",
+      "checks": 38,
       "ok": true
     },
     {

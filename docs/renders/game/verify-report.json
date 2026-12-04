@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 234,
+  "checks": 300,
   "failures": 0,
   "cases": 18,
   "failureDetails": [],
@@ -37,7 +37,7 @@
     },
     {
       "case": "différences entre armes",
-      "checks": 39,
+      "checks": 46,
       "ok": true
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "case": "boucliers et PV des modules",
-      "checks": 14,
+      "checks": 45,
       "ok": true
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "case": "ressources graphiques de partie",
-      "checks": 29,
+      "checks": 57,
       "ok": true
     },
     {

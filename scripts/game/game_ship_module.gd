@@ -95,6 +95,15 @@ func is_fuel() -> bool:
 	return type_id == 5
 
 
+func shield_field_radius() -> float:
+	## Rayon du champ de force des modules 20/40 : la portée des armes, qui
+	## est aussi `bounds` dans `ShipModuleTarget`. Le rendu et la collision
+	## lisent cette même valeur, donc le rond dessiné est la zone qui bloque.
+	if not is_shield:
+		return 0.0
+	return weapon_range
+
+
 func take_raw_damage(amount: int) -> int:
 	if not alive or amount <= 0:
 		return 0

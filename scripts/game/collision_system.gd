@@ -35,11 +35,74 @@ static func segment_hits_ground(start: Vector2, end: Vector2, terrain: TerrainGe
 	return false
 
 
+static func segment_circle_entry(start: Vector2, end: Vector2, center: Vector2,
+		radius: float) -> Dictionary:
+	## Entrée d'un segment dans un disque. Renvoie `{"hit": bool, "point": ...}`
+	## avec le point exact sur le cercle ; si le segment part déjà de
+	## l'intérieur, le point renvoyé est sa position de départ.
+	var delta := end - start
+	var offset := start - center
+	if delta.length_squared() <= 0.000001:
+		return {"hit": false, "point": start}
+	var outside := offset.length_squared() - radius * radius
+	if outside <= 0.0:
+		return {"hit": true, "point": start}
+	var b := 2.0 * offset.dot(delta)
+	var discriminant := b * b - 4.0 * delta.length_squared() * outside
+	if discriminant < 0.0:
+		return {"hit": false, "point": start}
+	var root := (-b - sqrt(discriminant)) / (2.0 * delta.length_squared())
+	if root < 0.0 or root > 1.0:
+		return {"hit": false, "point": start}
+	return {"hit": true, "point": start + delta * root}
+
+
+static func field_entry(start: Vector2, end: Vector2, fields: Array) -> Dictionary:
+	## Premier bouclier 20/40 dont le disque est croisé par le segment.
+	## Renvoie `{"target", "point", "normal"}` : la cible, le point d'entrée
+	## sur le cercle et la normale extérieure, ou un dictionnaire vide.
+	var step := end - start
+	if step.length_squared() <= 0.000001:
+		return {}
+	var best := {}
+	var best_distance := INF
+	for value in fields:
+		var field := value as CombatTarget
+		if field == null or not field.is_targetable():
+			continue
+		var radius := field.bounds
+		if radius <= 0.0:
+			continue
+		if step.dot(field.position - start) <= 0.0:
+			# Le tir s'éloigne déjà du champ : il ne peut pas y entrer.
+			continue
+		var entry := segment_circle_entry(start, end, field.position, radius)
+		if not bool(entry.get("hit", false)):
+			continue
+		var point: Vector2 = entry.get("point", start)
+		var distance := start.distance_squared_to(point)
+		if distance < best_distance:
+			best_distance = distance
+			best = {"target": field, "point": point,
+				"normal": (point - field.position).normalized()}
+	return best
+
+
+static func reflect_direction(direction: Vector2, normal: Vector2) -> Vector2:
+	## Réflexion d'une direction sur la normale extérieure du champ.
+	if direction.length_squared() <= 0.000001 or normal.length_squared() <= 0.000001:
+		return direction
+	var axis := normal.normalized()
+	return direction - 2.0 * direction.dot(axis) * axis
+
+
 static func apply_projectile_damage(projectile, target: CombatTarget, effects: Array) -> bool:
 	if projectile == null or target == null:
 		return false
 	if not target.is_targetable():
 		return false
+	if target.has_method("set_hit_direction"):
+		target.set_hit_direction(projectile.velocity)
 	var applied := target.take_damage(int(projectile.damage))
 	if applied <= 0:
 		return false

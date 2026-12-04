@@ -15,9 +15,18 @@ var frame_speed := 0.25
 var life := 0.0
 var max_life := 2.0
 var scale := 1.0
+var scale_x := 1.0
+var scale_y := 1.0
 var rotation := 0.0
 var alpha := 1.0
+var tint := Color.WHITE
 var finished := false
+## Animation `shield_f` : l'arc reste accroché à `anchor`, tourné vers
+## `direction`, et oscille sur `radius` comme le `midX` d'origine.
+var timeline_kind := ""
+var anchor := Vector2.ZERO
+var direction := Vector2.UP
+var radius := 32.0
 
 
 static func create_hit(at: Vector2, damage: int, direction: Vector2) -> GameEffect:
@@ -82,15 +91,40 @@ static func create_module_fire(at: Vector2) -> GameEffect:
 	return effect
 
 
-static func create_shield_hit(at: Vector2, radius: float = 32.0) -> GameEffect:
+const SHIELD_ARC_ROTATION := -PI / 2.0
+## `shield_f` appelle `this.remove` à la frame 21, soit 0,35 s à 60 fps.
+const SHIELD_F_FRAMES := 21.0
+
+
+static func create_shield_hit(at: Vector2, radius: float = 32.0,
+		direction: Vector2 = Vector2.UP) -> GameEffect:
 	## Module.damageIt : shield_f (111) pour les modules 20/40.
+	##
+	## L'original place l'arc au centre du module, le tourne vers l'attaquant
+	## (`r = atan2(attacker - module)`) puis anime `midX` entre 57 et 53.
+	## On conserve l'orientation, le va-et-vient sur le rayon et la
+	## contraction de l'arc pendant 21 frames. La direction par défaut est le
+	## haut, ce qui reproduit le placement historique quand l'attaquant n'est
+	## pas connu.
 	var effect := GameEffect.new()
-	effect.position = at
+	var aimed := direction
+	if aimed.length_squared() < 0.0001:
+		aimed = Vector2.UP
+	aimed = aimed.normalized()
+	effect.timeline_kind = "shield_f"
+	effect.anchor = at
+	effect.direction = aimed
+	effect.radius = maxf(radius, 8.0)
+	effect.rotation = aimed.angle()
+	effect.position = at + aimed * effect.radius
 	effect.texture_id = 111
 	effect.frame_count = 1
 	effect.frame_speed = 0.0
-	effect.max_life = 0.35
-	effect.scale = clampf(radius / 64.0, 0.35, 1.6)
+	effect.max_life = SHIELD_F_FRAMES / 60.0
+	# `scale = range / 64` dans Module.as, puis la timeline applique 0,5 sur
+	# scaleX/scaleY : pour un rayon de 40 l'arc final mesure 5 x 20 px.
+	effect.scale = clampf(radius / 64.0, 0.35, 1.6) * 0.5
+	effect.tint = Color(0.66, 0.88, 1.0, 1.0)
 	return effect
 
 
@@ -100,25 +134,44 @@ static func create_muzzle(at: Vector2, angle: float, damage: int,
 	var effect := GameEffect.new()
 	effect.position = at
 	effect.texture_id = 87
+	# Gun.fire : `fire.frame = module.bulletType` ; Bullet_shoot n'a que deux
+	# images, donc la frame affichée suit la parité du type de balle.
+	effect.frame = float(bullet_type % 2)
 	effect.frame_count = 2
-	# Gun.fire : fire.frame = module.bulletType. L'animation 87 ne possède
-	# que deux images ; MSprite affiche la dernière au-delà. Le feu de bouche
-	# reste sur cette frame (animSpeed nul dans Gun.as).
-	effect.frame = float(clampi(bullet_type, 0, 1))
 	effect.frame_speed = 0.0
 	effect.max_life = 0.14
 	effect.scale = (0.2 + sqrt(float(maxi(1, damage))) * 0.4) * 2.0
 	effect.rotation = angle
-	if bullet_type == 1:
-		effect.scale *= 1.15
 	return effect
 
 
 func update() -> void:
 	life += 1.0 / 60.0
-	frame += frame_speed
-	position += velocity
-	velocity *= 0.94
-	alpha = clampf(1.0 - life / maxf(max_life, 0.001), 0.0, 1.0)
+	if timeline_kind == "shield_f":
+		_update_shield_f()
+	else:
+		frame += frame_speed
+		position += velocity
+		velocity *= 0.94
+		alpha = clampf(1.0 - life / maxf(max_life, 0.001), 0.0, 1.0)
 	if life >= max_life or frame >= float(frame_count):
 		finished = true
+
+
+func _update_shield_f() -> void:
+	## Timeline d'origine : midX 57,53,57,54,57,55,57,56,57 aux frames
+	## 0,3,6...21 ; scaleX 0,5 -> 0,45 ; scaleY 0,5 -> 0,4 ; alpha 1 puis
+	## retrait à la frame 21. Un sinus de période 6 frames reproduit le
+	## va-et-vient ; le fondu final n'existe pas dans l'AS3 mais évite le
+	## clignotement sec de la dernière image.
+	var progress := clampf(life / maxf(max_life, 0.001), 0.0, 1.0)
+	var age := life * 60.0
+	var wobble := sin(age * TAU / 6.0) * 0.035
+	position = anchor + direction * (radius * (1.0 + wobble))
+	rotation = direction.angle() + wobble * 0.22
+	scale_x = lerpf(1.0, 0.9, progress)
+	scale_y = lerpf(1.0, 0.8, progress)
+	if progress < 0.82:
+		alpha = 1.0
+	else:
+		alpha = clampf((1.0 - progress) / 0.18, 0.0, 1.0)

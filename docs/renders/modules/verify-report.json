@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "version": "0.10.0-step10",
+  "checks": 43,
+  "failures": [],
+  "cases": [
+    {
+      "case": "catalogue",
+      "checks": 6,
+      "ok": true
+    },
+    {
+      "case": "niveaux",
+      "checks": 18,
+      "ok": true
+    },
+    {
+      "case": "écran",
+      "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "interaction",
+      "checks": 11,
+      "ok": true
+    }
+  ]
+}
