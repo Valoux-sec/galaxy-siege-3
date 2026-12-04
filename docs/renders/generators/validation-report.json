@@ -34,15 +34,15 @@
       ],
       "distinctSeedCount": 12,
       "distinctImages": 12,
-      "coverageMin": 0.1531,
-      "coverageMax": 0.384,
-      "colorsMin": 340,
-      "colorsMax": 771,
+      "coverageMin": 0.1416,
+      "coverageMax": 0.301,
+      "colorsMin": 286,
+      "colorsMax": 627,
       "bboxUnion": [
-        0,
-        18,
-        64,
-        59
+        7,
+        17,
+        57,
+        49
       ]
     },
     "module": {
@@ -64,14 +64,14 @@
       "distinctSeedCount": 12,
       "distinctImages": 12,
       "coverageMin": 0.6123,
-      "coverageMax": 0.637,
-      "colorsMin": 889,
-      "colorsMax": 1302,
+      "coverageMax": 0.6162,
+      "colorsMin": 896,
+      "colorsMax": 1173,
       "bboxUnion": [
-        4,
+        6,
         7,
-        60,
-        58
+        58,
+        57
       ]
     },
     "rocket": {
@@ -92,14 +92,14 @@
       ],
       "distinctSeedCount": 12,
       "distinctImages": 12,
-      "coverageMin": 0.2104,
-      "coverageMax": 0.4717,
-      "colorsMin": 224,
-      "colorsMax": 598,
+      "coverageMin": 0.1826,
+      "coverageMax": 0.5259,
+      "colorsMin": 219,
+      "colorsMax": 641,
       "bboxUnion": [
         0,
         0,
-        64,
+        58,
         32
       ]
     },
@@ -123,8 +123,8 @@
       "distinctImages": 36,
       "coverageMin": 0.1691,
       "coverageMax": 0.5503,
-      "colorsMin": 400,
-      "colorsMax": 2074,
+      "colorsMin": 381,
+      "colorsMax": 2019,
       "bboxUnion": [
         0,
         0,

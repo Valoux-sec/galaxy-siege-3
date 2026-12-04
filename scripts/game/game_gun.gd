@@ -11,6 +11,10 @@ extends RefCounted
 const DEFAULT_ROTATION_SPEED := 0.07
 const ROCKET_ROTATION_SPEED := 0.035
 const SHOOT_POINT := 28.0
+# Gun.updtaeView : `fire.midX = 3`. `getMidpointFromTexture` n'est jamais
+# appelé dans l'AS3, donc l'image 87 est bien dessinée 3 px plus loin que le
+# point de sortie de la balle (qui, lui, reste à `shootPoint`).
+const FLASH_OFFSET := 3.0
 
 var module: GameShipModule = null
 var angle := -PI / 2.0
@@ -67,9 +71,19 @@ func muzzle_position() -> Vector2:
 	return module.position + Vector2(cos(angle), sin(angle)) * shoot_point
 
 
+func flash_position() -> Vector2:
+	## Position du feu de bouche `Bullet_shoot` (texture 87).
+	return muzzle_position() + Vector2(cos(angle), sin(angle)) * FLASH_OFFSET
+
+
 func kick() -> void:
-	recoil = 5.0
-	recoil_speed = 0.0
+	# Gun.shoot : `midXspeed = backforce` (impulsion, pas déplacement) et
+	# `midXt = midX` (0). Le canon recule de quelques pixels puis revient ;
+	# la roquette (type 30) a un recul fixe de 1 px.
+	var backforce := -1.0
+	if module != null and module.type_id != 30:
+		backforce = -minf(8.0, sqrt(float(maxi(1, module.damage))))
+	recoil_speed = backforce
 	shots += 1
 
 

@@ -142,8 +142,6 @@ static func create_muzzle(at: Vector2, angle: float, damage: int,
 	effect.max_life = 0.14
 	effect.scale = (0.2 + sqrt(float(maxi(1, damage))) * 0.4) * 2.0
 	effect.rotation = angle
-	if bullet_type == 1:
-		effect.scale *= 1.15
 	return effect
 
 

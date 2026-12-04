@@ -173,6 +173,30 @@ static func layer_pose(offset: Vector2, rotation: float) -> Dictionary:
 	}
 
 
+static func draw_layers(canvas: CanvasItem, center: Vector2, layers: Array,
+		factor: float = 1.0, alpha: float = 1.0) -> void:
+	## Dessine les couches d'un module autour de `center` à l'échelle `factor`
+	## (offsets compris), même règle que Module.getNew : rotation -90° puis
+	## décalage de couche tourné. Utilisé par le hangar, l'atelier de craft et
+	## l'atelier d'inspection, pour qu'ils ne puissent pas diverger.
+	for value in layers:
+		if typeof(value) != TYPE_DICTIONARY:
+			continue
+		var layer: Dictionary = value
+		var texture: Texture2D = layer.get("texture", null)
+		if texture == null:
+			continue
+		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
+		var scale_value: Vector2 = layer.get("scale", Vector2.ONE) * factor
+		var pose := layer_pose(offset, float(layer.get("rotation", 0.0)))
+		var size := texture.get_size()
+		canvas.draw_set_transform(center + (pose["offset"] as Vector2) * factor,
+			float(pose["rotation"]), scale_value)
+		canvas.draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
+			Color(1, 1, 1, alpha))
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 static func rocket_art(level: int, with_fire: bool) -> Texture2D:
 	## Rocket.frame = (niveau - 1) * 2 + 1 pour le projectile (avec feu) ; le
 	## module du hangar utilise l'image paire, sans feu.
@@ -351,8 +375,15 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 		# (sans feu) de la séquence générée par Player.recreateTextures.
 		var rocket := rocket_art(module.level, false)
 		if rocket != null:
-			# La roquette est enfant du canon dans Gun.as : elle vise avec lui.
-			_add(layers, rocket, Vector2.ZERO, 0.0, Vector2.ONE, true)
+			# La roquette est enfant du canon dans Gun.as : elle vise avec lui
+			# mais ne subit pas `midX` (contrairement à la tourelle 34).
+			_add_rocket_child(layers, rocket)
+
+
+static func _add_rocket_child(layers: Array, rocket: Texture2D) -> void:
+	## Enfant `rocket` du lance-roquettes : couche `weapon` marquée `rocket` pour
+	## que GameView ne lui applique pas le recul du canon.
+	_add(layers, rocket, Vector2.ZERO, 0.0, Vector2.ONE, true, false, true)
 
 
 static func _add_grabber(layers: Array, module: ShipModule) -> void:
@@ -372,13 +403,16 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 
 static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO,
 		rotation: float = 0.0, scale: Vector2 = Vector2.ONE,
-		weapon: bool = false, grabber: bool = false) -> void:
+		weapon: bool = false, grabber: bool = false,
+		rocket: bool = false) -> void:
 	if value == null:
 		return
 	var layer := {"texture": value, "offset": offset, "rotation": rotation,
 		"scale": scale, "weapon": weapon}
 	if grabber:
 		layer["grabber"] = true
+	if rocket:
+		layer["rocket"] = true
 	layers.append(layer)
 
 

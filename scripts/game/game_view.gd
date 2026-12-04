@@ -776,7 +776,15 @@ func _draw_module(module: GameShipModule) -> void:
 		# Le châssis du module reste solidaire du vaisseau : seule la tourelle
 		# (couche marquée `weapon`) suit l'angle de visée du canon.
 		if module.is_shooter and bool(layer.get("weapon", false)):
-			_draw_texture_centered(texture, screen + offset.rotated(weapon_angle),
+			# Gun.update : `midX` recule de `backforce` au tir puis revient ; le
+			# feu de bouche, lui, reste au point de sortie statique. L'enfant
+			# `rocket` du lance-roquettes (placé en (0,0) dans Gun.as) ne subit
+			# pas ce recul.
+			var recoil := 0.0
+			if module.gun != null and not bool(layer.get("rocket", false)):
+				recoil = module.gun.recoil
+			var weapon_offset := offset + Vector2(recoil, 0.0)
+			_draw_texture_centered(texture, screen + weapon_offset.rotated(weapon_angle),
 				weapon_angle, scale_value, tint)
 		else:
 			_draw_texture_centered(texture, screen + offset.rotated(art_rotation),

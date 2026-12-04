@@ -350,6 +350,60 @@ func _test_weapon_differences() -> void:
 			_check("roquette : 4 redirections", projectile.redirects == 4)
 			_check("roquette : niveau conservé", projectile.level == module.level)
 	_check("six armes distinctes", controller.weapons.modules.size() == 6)
+	# Gun.updtaeView : `fire.midX = 3` n'est jamais écrasé (l'AS3 n'appelle pas
+	# `getMidpointFromTexture`), le feu est donc 3 px devant la sortie de balle.
+	var laser_module := _module_of_type(controller, 15)
+	var plasma_module := _module_of_type(controller, 36)
+	var rocket_module := _module_of_type(controller, 30)
+	_check("tourelles laser, plasma et roquette en jeu",
+		laser_module != null and plasma_module != null and rocket_module != null)
+	if laser_module != null:
+		var laser_gun := laser_module.gun
+		laser_gun.angle = -PI / 2.0
+		var flash_gap := laser_gun.flash_position() - laser_gun.muzzle_position()
+		_check("feu de bouche 3 px devant la bouche",
+			flash_gap.is_equal_approx(Vector2(0, -GameGun.FLASH_OFFSET)), str(flash_gap))
+		# Gun.shoot : `midXspeed = backforce`, le canon recule puis revient.
+		laser_gun.recoil = 0.0
+		laser_gun.recoil_speed = 0.0
+		laser_gun.kick()
+		for _index in range(4):
+			laser_gun.update_recoil()
+		_check("canon reculé après le tir", laser_gun.recoil < -0.5,
+			str(laser_gun.recoil))
+		for _index in range(40):
+			laser_gun.update_recoil()
+		_check("canon revenu au repos", absf(laser_gun.recoil) < 0.5,
+			str(laser_gun.recoil))
+	if plasma_module != null:
+		# `backforce = -min(8, sqrt(damage))` : plus l'arme frappe fort, plus
+		# elle recule (le plasma, 10 dégâts, donne -sqrt(10)).
+		plasma_module.gun.recoil = 0.0
+		plasma_module.gun.recoil_speed = 0.0
+		plasma_module.gun.kick()
+		_check("recul proportionnel aux dégâts (plasma)",
+			is_equal_approx(plasma_module.gun.recoil_speed, -sqrt(10.0)),
+			str(plasma_module.gun.recoil_speed))
+	if rocket_module != null:
+		# Gun.as : type 30 → `backforce = -1` ; l'enfant `rocket`, placé en
+		# (0,0), ne subit pas `midX` : la roquette ne recule pas à l'écran.
+		rocket_module.gun.recoil = 0.0
+		rocket_module.gun.recoil_speed = 0.0
+		rocket_module.gun.kick()
+		_check("recul fixe de la roquette",
+			is_equal_approx(rocket_module.gun.recoil_speed, -1.0),
+			str(rocket_module.gun.recoil_speed))
+		var rocket_layers := HangarAssets.module_layers(catalog.make_module(30, 1))
+		var rocket_flagged := 0
+		var turret_layers := 0
+		for value in rocket_layers:
+			if bool((value as Dictionary).get("rocket", false)):
+				rocket_flagged += 1
+			elif bool((value as Dictionary).get("weapon", false)):
+				turret_layers += 1
+		_check("seule la roquette est marquée non reculée",
+			rocket_flagged == 1 and turret_layers == 1,
+			"%d roquette / %d tourelle" % [rocket_flagged, turret_layers])
 	_end()
 
 
@@ -977,6 +1031,52 @@ func _test_assets() -> void:
 		Vector2.ZERO, 0.0, 5, 2).frame))
 	_check("feu de bouche impair", is_equal_approx(GameEffect.create_muzzle(
 		Vector2.ZERO, 0.0, 5, 3).frame, 1.0))
+	# generateGun met l'enfant `body` à l'échelle autour de son point
+	# d'enregistrement (32,32) : l'art du canon reste centré dans la texture à
+	# tous les niveaux. Sinon le canon dérive de 9,6 px au niveau 5 et le point
+	# de sortie tombe à côté : le feu de bouche flotte devant la tourelle.
+	# `shootPoint = right - width / 2` sur le canon dessiné ; avant le correctif
+	# d'ancrage, le niveau 5 donnait 31 px (bord de la texture), hors de l'art.
+	var laser_gun_l5: Dictionary = {}
+	for level in [1, 5, 11]:
+		var gun := TextureGenerator.generate_gun(39, 7960, level)
+		var gun_image: Image = gun.get("image", null)
+		_check("canon laser niveau %d généré" % level, gun_image != null)
+		if gun_image == null:
+			continue
+		_check("point de sortie du canon laser niveau %d" % level,
+			is_equal_approx(float(gun.get("shootPoint", -1.0)),
+				{1: 13.0, 5: 16.0, 11: 21.0}[level]),
+			str(gun.get("shootPoint", "aucun")))
+		if level > 1:
+			# À faible échelle l'art dissymétrique ne distingue pas les deux
+			# ancrages (centre de bbox 30,0 après correctif contre 31,9 avant) ;
+			# les niveaux élevés, eux, sont sans ambiguïté (37,5 avant au 5).
+			var bounds := _opaque_bounds(gun_image)
+			var centre := bounds.get_center()
+			var target := Vector2(gun_image.get_width(), gun_image.get_height()) / 2.0
+			_check("canon laser niveau %d centré" % level,
+				absf(centre.x - target.x) <= 3.0 and absf(centre.y - target.y) <= 3.0,
+				"%s vs %s" % [centre, target])
+		if level == 5:
+			laser_gun_l5 = gun
+	if not laser_gun_l5.is_empty():
+		var laser_image: Image = laser_gun_l5.get("image")
+		var laser_bounds := _opaque_bounds(laser_image)
+		# Le feu de bouche doit rester posé sur l'art dessiné, pas au-delà du
+		# bord de la texture.
+		var muzzle_x := float(laser_image.get_width()) / 2.0 \
+			+ float(laser_gun_l5.get("shootPoint", 0.0))
+		_check("feu de bouche sur le canon (niveau 5)",
+			muzzle_x <= laser_bounds.end.x - 2.0 and muzzle_x >= laser_bounds.get_center().x,
+			"feu %.1f, art %.1f..%.1f" % [muzzle_x, laser_bounds.position.x,
+				laser_bounds.end.x])
+	# La roquette suit la même règle de mise à l'échelle (`body` en 31,16).
+	var rockets := 0
+	for level in [1, 5, 11]:
+		if HangarAssets.rocket_art(level, false) != null:
+			rockets += 1
+	_check("roquettes générées aux niveaux 1/5/11", rockets == 3, str(rockets))
 	_check("police Days", HangarAssets.font() != null)
 	var atlas := HangarAssets.texture(26)
 	if atlas != null:
@@ -1007,6 +1107,23 @@ func _test_multiple_levels_and_configs() -> void:
 				controller.ship.position.x > 0 and controller.ship.position.y > 0)
 		index += 1
 	_end()
+
+
+func _opaque_bounds(image: Image) -> Rect2:
+	var min_x := image.get_width()
+	var min_y := image.get_height()
+	var max_x := -1
+	var max_y := -1
+	for x in range(image.get_width()):
+		for y in range(image.get_height()):
+			if image.get_pixel(x, y).a > 0.0:
+				min_x = mini(min_x, x)
+				max_x = maxi(max_x, x)
+				min_y = mini(min_y, y)
+				max_y = maxi(max_y, y)
+	if max_x < 0:
+		return Rect2()
+	return Rect2(Vector2(min_x, min_y), Vector2(max_x - min_x + 1, max_y - min_y + 1))
 
 
 func _first_store(state: ShipState, type_id: int) -> ShipModule:

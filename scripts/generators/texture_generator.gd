@@ -94,9 +94,7 @@ static func _generate_turret(base_image: int, seed: int, level: int, spec: Dicti
 	var height := int(rect.get("h", 64))
 	var base_layer := OPS.canvas(width, height)
 	var base_scale := 1.0 + float(mini(level, 11)) * float(spec.get("body", 0.06))
-	var anchor := GeneratorAssets.frame_origin(base_meta, 1)
-	OPS.blit(base_layer, base_image_data, Vector2.ZERO, anchor,
-		Vector2(base_scale, base_scale), 0.0, 1.0)
+	_place_base(base_layer, base_image_data, base_meta, base_scale, width, height)
 
 	var rng := AS3R.new(seed + (level if module_mode else 0))
 	_consume_base_children(rng, base_meta)
@@ -205,28 +203,29 @@ static func _draw_gun_details(layer: Image, base_layer: Image, base_meta: Dictio
 			var detail := GeneratorAssets.part_frame(part_name, detail_frame)
 			if detail == null:
 				break
-			var upper_y := center_y
-			var lower_y := center_y
+			# Le balayage AS3 échantillonne le détail qui descend (`down_y`).
+			var down_y := center_y
+			var up_y := center_y
 			var guard := 0
-			while OPS.alpha_at(base_layer, x, upper_y) > 0.0 and guard < 512:
-				lower_y -= 1.0
-				upper_y += 1.0
+			while OPS.alpha_at(base_layer, x, down_y) > 0.0 and guard < 512:
+				up_y -= 1.0
+				down_y += 1.0
 				guard += 1
 
-			# _loc23_ (scaleY négatif, rotation +angle), puis _loc25_.
-			OPS.blit(layer, detail, Vector2(x, upper_y), anchor,
+			# _loc23_ (descend, scaleY négatif, rotation +angle), puis _loc25_.
+			OPS.blit(layer, detail, Vector2(x, down_y), anchor,
 				Vector2(scale_x, -scale_y), deg_to_rad(angle), 1.0)
-			OPS.blit(layer, detail, Vector2(x, lower_y), anchor,
+			OPS.blit(layer, detail, Vector2(x, up_y), anchor,
 				Vector2(scale_x, scale_y), deg_to_rad(-angle), 1.0)
 			total += 2
 
 			if mirror:
 				var mirror_x := float(width) - x
-				# _loc8_ (haut) : scaleX -, scaleY -, rotation -angle.
-				OPS.blit(layer, detail, Vector2(mirror_x, upper_y), anchor,
+				# _loc8_ (descend) : scaleX -, scaleY -, rotation -angle.
+				OPS.blit(layer, detail, Vector2(mirror_x, down_y), anchor,
 					Vector2(-scale_x, -scale_y), deg_to_rad(-angle), 1.0)
-				# _loc6_ (bas) : scaleX -, scaleY +, rotation +angle.
-				OPS.blit(layer, detail, Vector2(mirror_x, lower_y), anchor,
+				# _loc6_ (monte) : scaleX -, scaleY +, rotation +angle.
+				OPS.blit(layer, detail, Vector2(mirror_x, up_y), anchor,
 					Vector2(-scale_x, scale_y), deg_to_rad(angle), 1.0)
 				total += 2
 
@@ -251,9 +250,7 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false,
 	var height := int(rect.get("h", 32))
 	var base_scale := 1.0 + float(mini(level, 11)) * 0.08
 	var base_layer := OPS.canvas(width, height)
-	var base_anchor := GeneratorAssets.frame_origin(base_meta, 1)
-	OPS.blit(base_layer, base_image_data, Vector2.ZERO, base_anchor,
-		Vector2(base_scale, base_scale), 0.0, 1.0)
+	_place_base(base_layer, base_image_data, base_meta, base_scale, width, height)
 
 	# Player.recreateTextures enchaîne les dix generateRocket sur le même flux
 	# Random.seed(7) : rng_override transmet l'état courant.
@@ -284,18 +281,19 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false,
 		var detail := GeneratorAssets.part_frame("_rocket_details", detail_frame)
 		if detail == null:
 			continue
-		var upper_y := center_y
-		var lower_y := center_y
+		var down_y := center_y
+		var up_y := center_y
 		var guard := 0
-		while OPS.alpha_at(base_layer, x, upper_y) > 0.0 and guard < 512:
-			lower_y -= 1.0
-			upper_y += 1.0
+		while OPS.alpha_at(base_layer, x, down_y) > 0.0 and guard < 512:
+			up_y -= 1.0
+			down_y += 1.0
 			guard += 1
-		# L'ordre AS3 est : haut (scaleY -), bas (scaleY +).
-		OPS.blit(base_layer, detail, Vector2(x, upper_y), anchor,
-			Vector2(scale, -scale), deg_to_rad(angle), 1.0)
-		OPS.blit(base_layer, detail, Vector2(x, lower_y), anchor,
-			Vector2(scale, scale), deg_to_rad(-angle), 1.0)
+		# L'ordre AS3 est : premier détail vers le bas (scaleY +), second vers le
+		# haut (scaleY -, miroir vertical).
+		OPS.blit(base_layer, detail, Vector2(x, down_y), anchor,
+			Vector2(scale, scale), deg_to_rad(angle), 1.0)
+		OPS.blit(base_layer, detail, Vector2(x, up_y), anchor,
+			Vector2(scale, -scale), deg_to_rad(-angle), 1.0)
 		details += 2
 		# generateRocket ne fait qu'une paire de détails par rangée.
 
@@ -501,6 +499,30 @@ static func _attack_point(image: Image) -> float:
 	while x < image.get_width() and image.get_pixel(x, y).a <= 0.0:
 		x += 1
 	return float(x) - 4.0 - float(image.get_width()) / 2.0
+
+
+static func _place_base(layer: Image, image: Image, metadata: Dictionary,
+		scale_factor: float, width: int, height: int) -> void:
+	## generateGun/generateModule/generateRocket ne changent que l'échelle de
+	## l'enfant `body` de la base, autour de son point d'enregistrement
+	## (`bodyOrigin` : 32,32 dans une texture 64 x 64, 31,16 dans celle de la
+	## roquette). Autour de l'origine du symbole, l'art dérive de plusieurs
+	## pixels aux niveaux élevés ; pour une tourelle, le balayage du point de
+	## sortie tombe alors à côté du canon (feu de bouche flottant).
+	var body_origin := _body_origin(metadata, width, height)
+	var frame_position := -GeneratorAssets.frame_origin(metadata, 1)
+	OPS.blit(layer, image, body_origin + (frame_position - body_origin) * scale_factor,
+		Vector2.ZERO, Vector2(scale_factor, scale_factor), 0.0, 1.0)
+
+
+static func _body_origin(metadata: Dictionary, width: int, height: int) -> Vector2:
+	## Point d'enregistrement du <use id="body"> de la base dans le repère de
+	## la texture (SVG de frame FFDec) ; à défaut, le centre du canevas.
+	var value: Variant = metadata.get("bodyOrigin", null)
+	if typeof(value) == TYPE_ARRAY and (value as Array).size() >= 2:
+		var entries := value as Array
+		return Vector2(float(entries[0]), float(entries[1]))
+	return Vector2(float(width) / 2.0, float(height) / 2.0)
 
 
 static func _scan_bounds(image: Image, y: int) -> Vector2i:

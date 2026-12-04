@@ -162,6 +162,14 @@ les planches `parts-*.png` ont été inspectées après correction.
 pour consommer les appels `Random.g()` que `generateGun` et `generateAlien`
 font sur chaque enfant de la base, avant de générer les détails.
 
+`bodyOrigin` est le point d'enregistrement du `<use id="body">` de la frame 1,
+relevé dans le même SVG (`matrix(…, tx, ty)`). `generateGun`,
+`generateModule` et `generateRocket` ne changent que l'échelle de cet enfant :
+la mise à l'échelle doit donc se faire autour de `bodyOrigin`, sinon l'art
+dérive de plusieurs pixels vers les niveaux élevés (9,6 px au niveau 5 pour le
+laser) et le balayage de `shootPoint` sur la ligne médiane tombe à côté du
+canon.
+
 ### 4.2 Limite d'assemblage des bases
 
 L'original construit la base comme un MovieClip dont les enfants sont remis à
@@ -202,13 +210,21 @@ Enchaînement exact de `generateGun` :
 1. `Random.seed(seed)` est fait par l'appelant.
 2. Pour chaque enfant MovieClip de la base : `gotoAndStop(1 + g() % totalFrames)`.
    Le port consomme un `g()` par `childCalls`.
-3. `body.scaleX = body.scaleY = 1 + min(level, 11) * facteur`.
+3. `body.scaleX = body.scaleY = 1 + min(level, 11) * facteur`, appliqué
+   **autour du point d'enregistrement de l'enfant `body`** (`bodyOrigin` :
+   (32,32) pour un canevas 64 × 64, (31,16) pour la roquette 64 × 32), pas
+   autour de l'origine du symbole. L'art du canon reste ainsi centré dans la
+   texture à tous les niveaux.
 4. `rows = level + 1`; si `level > 11` :
    `Random.seed(Random.g() + level * 17)` et `rows = 11`.
 5. `midPoint = -MT.midX[base] * bodyScale` si la valeur existe, sinon 0.
-6. Rendu de la base dans un canvas `rect.width × rect.height`.
+6. Rendu de la base dans un canvas `rect.width × rect.height` : la base
+   aplatie est placée à `bodyOrigin + (origin − bodyOrigin) × bodyScale`,
+   où `origin` est la position de la frame dans le repère du symbole.
 7. Scan de la ligne `height / 2` : première et dernière colonnes opaques,
-   puis `left = first + 1`, `right = last - 1`.
+   puis `left = first + 1`, `right = last - 1`. Si la ligne est vide, le port
+   reprend l'ancien repli `left = 0`, `right = width - 1` ; l'art étant
+   centré (étape 3), aucun canon livré ne le déclenche.
 8. `shootPoint = right - rect.width / 2` (hors mode miroir).
 9. Pour chaque rangée :
    - `count = 1` si miroir, sinon
@@ -452,10 +468,10 @@ Rapport `docs/renders/generators/validation-report.json` :
 
 | Catégorie | Entrées | Seeds | Images distinctes | Couverture alpha | Couleurs visibles | Canvas |
 | --- | ---: | ---: | ---: | --- | --- | --- |
-| Armes | 12 | 12 | 12 | 0.153 – 0.384 | 340 – 771 | 64 × 64 |
-| Modules | 12 | 12 | 12 | 0.612 – 0.637 | 889 – 1302 | 64 × 64 |
-| Roquettes | 12 | 12 | 12 | 0.210 – 0.472 | 224 – 598 | 64 × 32 |
-| Aliens | 36 | 12 | 36 | 0.169 – 0.550 | 400 – 2074 | 64/128 |
+| Armes | 12 | 12 | 12 | 0.1416 – 0.3010 | 286 – 627 | 64 × 64 |
+| Modules | 12 | 12 | 12 | 0.6123 – 0.6162 | 896 – 1173 | 64 × 64 |
+| Roquettes | 12 | 12 | 12 | 0.2104 – 0.4717 | 219 – 590 | 64 × 32 |
+| Aliens | 36 | 12 | 36 | 0.1691 – 0.5503 | 381 – 2019 | 64/128 |
 
 Les bboxes et couvertures sont cohérentes avec les pièces de départ et les
 transformations (pas d'image vide, pas de débordement systématique). Les
