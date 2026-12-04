@@ -12,6 +12,9 @@ const FONT_PATH := "res://assets/fonts/172_Days.ttf"
 # tandis que les données d'origine pointent vers le sprite FFDec 52 x 50.
 const BASE_OVERRIDE_PATH := "res://assets/sprites/base.png"
 const BASE_TEXTURE_SIZE := Vector2i(52, 50)
+# Module.getNew applique cette rotation racine aux modules du hangar. Le jeu
+# utilise la même valeur : l'orientation du hangar doit donc être identique.
+const MODULE_ART_ROTATION := -PI / 2.0
 
 static var _textures: Dictionary = {}
 static var _generated: Dictionary = {}
@@ -130,7 +133,12 @@ static func module_layers(module: ShipModule) -> Array:
 		25:
 			_add_module_base(layers)
 			_add_grabber(layers, module)
-		10, 15, 30, 35, 36, 50:
+		35:
+			# Module.updateView : ALIENGUN utilise animation 55
+			# (Module_alienBase), pas la coque standard 44.
+			_add(layers, texture(55, 0))
+			_add_gun(layers, module, generated_key)
+		10, 15, 30, 36, 50:
 			_add_module_base(layers)
 			_add_gun(layers, module, generated_key)
 		55, 56, 57:
@@ -185,16 +193,35 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 	var image: Image = result.get("image", null)
 	if image == null:
 		return
-	# Le canon est dessiné vers la droite, comme le châssis dans le hangar.
-	# En vol, la couche `weapon` suit l'angle de visée, pas cette rotation.
+	# Le canon est dessiné vers la droite dans le repère du module. Le hangar
+	# et le jeu appliquent tous deux la rotation racine -90° pour le pointer
+	# vers le haut. En vol, la couche `weapon` suit ensuite l'angle de visée.
+	# Contrairement à Gun.as (qui compense `Player.allMidPoints`), le générateur
+	# place déjà le point d'enregistrement au centre du bitmap : tourelle et
+	# roquette se dessinent donc sans décalage, comme les autres couches.
 	_add(layers, _image_texture("%s:gun:%d" % [generated_key, base_id], image),
 		Vector2.ZERO, 0.0, Vector2.ONE, true)
 	if module.type_id == 30:
-		var rocket_frame := (module.level - 1) * 2
-		var rocket := texture(50, rocket_frame)
+		# recreateTextures fabrique les frames paires (sans feu) de
+		# l'animation 50 ; Gun.rocketHolder utilise (level - 1) * 2.
+		var rocket := rocket_texture(module.level, false)
 		if rocket != null:
 			# La roquette est enfant du canon dans Gun.as : elle vise avec lui.
 			_add(layers, rocket, Vector2.ZERO, 0.0, Vector2.ONE, true)
+
+
+static func rocket_texture(level: int, with_fire: bool = false) -> Texture2D:
+	## Rocket.init affiche la frame impaire générée (avec feu) ; le module
+	## affiche la frame paire (sans feu). Le générateur reprend la séquence
+	## Random.seed(7) de Player.recreateTextures.
+	var key := "rocket:%d:%s" % [level, "fire" if with_fire else "dry"]
+	if _textures.has(key):
+		return _textures[key] as Texture2D
+	var result := TG.generate_rocket_for_level(level, with_fire)
+	var image: Image = result.get("image", null)
+	var value := _image_texture(key, image)
+	_textures[key] = value
+	return value
 
 
 static func _add_grabber(layers: Array, module: ShipModule) -> void:

@@ -101,7 +101,11 @@ static func create_muzzle(at: Vector2, angle: float, damage: int,
 	effect.position = at
 	effect.texture_id = 87
 	effect.frame_count = 2
-	effect.frame_speed = 0.8
+	# Gun.fire : fire.frame = module.bulletType. L'animation 87 ne possède
+	# que deux images ; MSprite affiche la dernière au-delà. Le feu de bouche
+	# reste sur cette frame (animSpeed nul dans Gun.as).
+	effect.frame = float(clampi(bullet_type, 0, 1))
+	effect.frame_speed = 0.0
 	effect.max_life = 0.14
 	effect.scale = (0.2 + sqrt(float(maxi(1, damage))) * 0.4) * 2.0
 	effect.rotation = angle

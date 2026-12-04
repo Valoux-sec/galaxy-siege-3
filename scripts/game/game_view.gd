@@ -302,7 +302,10 @@ func _draw_boss_background() -> void:
 		var texture := HangarAssets.texture(127)
 		if texture != null:
 			var at := center + offset
-			_draw_texture_centered(texture, at, 0.0, Vector2.ONE,
+			# addSides : le côté droit est le miroir du gauche.
+			var scale_x := float(side.get("scaleX",
+				-1.0 if str(side.get("side", "")) == "right" else 1.0))
+			_draw_texture_centered(texture, at, 0.0, Vector2(scale_x, 1.0),
 				Color(0.62, 0.38, 0.52, 0.88))
 	for value in boss.parts:
 		var part := value as BossPart
@@ -373,20 +376,29 @@ func _draw_enemies() -> void:
 
 
 func _draw_alien(alien: EnemyAlien, screen: Vector2) -> void:
-	var profile := controller.enemies.database.get_profile(alien.profile_id)
-	var texture_id := int(profile.get("texture", 33))
-	var frames := maxi(1, int(profile.get("frames", 2)))
-	var frame := clampi(alien.visual_frame, 0, frames - 1)
-	var texture := HangarAssets.texture(texture_id, frame)
+	# Le corps est régénéré par niveau (couleurs, épines, yeux, mâchoire).
+	# La texture fixe ne sert que de repli si la génération a échoué.
+	var texture: Texture2D = alien.body_texture
+	if texture == null:
+		var profile := controller.enemies.database.get_profile(alien.profile_id)
+		var texture_id := int(profile.get("texture", 33))
+		var frames := maxi(1, int(profile.get("frames", 2)))
+		var frame := clampi(alien.visual_frame, 0, frames - 1)
+		texture = HangarAssets.texture(texture_id, frame)
 	if texture == null:
 		return
 	var tint := Color(1, 0.5, 0.5) if alien.damage_flash > 0.0 else Color.WHITE
 	_draw_texture_centered(texture, screen, alien.rotation,
 		Vector2.ONE * alien.visual_scale, tint)
 	if alien.size >= 64:
-		# AlienPart : bras (42) et mains (40) du grand alien.
-		var hand := HangarAssets.texture(40, 0)
-		var neck := HangarAssets.texture(42, 0)
+		# AlienPart : bras (42) et mains (40) du grand alien, recolorés
+		# avec la palette du niveau comme dans recreateTextures.
+		var hand := alien.hand_texture
+		if hand == null:
+			hand = HangarAssets.texture(40, 0)
+		var neck := alien.neck_texture
+		if neck == null:
+			neck = HangarAssets.texture(42, 0)
 		for side in [-1.0, 1.0]:
 			var angle: float = alien.rotation + float(side) * 0.55
 			if neck != null:
@@ -632,7 +644,7 @@ func _draw_engines() -> void:
 		_draw_texture_centered(texture, screen, ship_rotation + MODULE_ART_ROTATION,
 			Vector2(1, 1), Color(1, 1, 1, 1))
 		var flame := HangarAssets.texture(119)
-		if flame == null or controller.current_fuel <= 0.0:
+		if flame == null or controller.ship.current_fuel <= 0.0:
 			continue
 		# Tween de l'objet `engine` d'origine : scaleX de la flamme entre
 		# 0,58 et 0,99 en environ une seconde. Un déphasage par module évite
@@ -747,8 +759,10 @@ func _draw_projectiles() -> void:
 		if screen.x < -30 or screen.y < -30 or screen.x > 850 or screen.y > 510:
 			continue
 		if projectile.kind == "rocket":
-			var frame := clampi((projectile.level - 1) * 2, 0, 17)
-			var texture := HangarAssets.texture(50, frame)
+			# Rocket.init : frame impaire de l'animation 50, avec le feu.
+			var texture := HangarAssets.rocket_texture(projectile.level, true)
+			if texture == null:
+				texture = HangarAssets.texture(50, 0)
 			if texture != null:
 				_draw_texture_centered(texture, screen, projectile.rotation,
 					Vector2(projectile.scale, projectile.scale),

@@ -219,8 +219,10 @@ func spawn_alien(profile: Dictionary, settings: Dictionary, at: Vector2,
 	if _population() >= EnemyLevelConfig.ENEMY_CAP:
 		return null
 	var spawn_rng := rng_override if rng_override != null else rng
+	var wave_key := str(profile.get("waveKey", "small"))
 	var alien := EnemyAlien.new()
-	alien.setup_alien(profile, settings, at, spawn_rng, spawned_total)
+	alien.setup_alien(profile, settings, at, spawn_rng, spawned_total,
+		config.appearance_for(wave_key))
 	enemies.append(alien)
 	spawned_total += 1
 	if weapons != null:
@@ -253,7 +255,8 @@ func _spawn_small_from_boss(at: Vector2, rotation_value: float) -> EnemyAlien:
 	var spawn_rng := waves.active_spawn_rng if waves.active_spawn_rng != null else rng
 	var spawn_at := at + Vector2(cos(rotation_value), sin(rotation_value)) * 34.0
 	var alien := EnemyAlien.new()
-	alien.setup_alien(profile, settings, spawn_at, spawn_rng, spawned_total)
+	alien.setup_alien(profile, settings, spawn_at, spawn_rng, spawned_total,
+		config.appearance_for("small"))
 	alien.velocity = Vector2(cos(rotation_value) * 2.0 + spawn_rng.rnd() - 0.5,
 		sin(rotation_value) * 2.0 + spawn_rng.rnd() - 0.5)
 	enemies.append(alien)

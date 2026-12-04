@@ -1,7 +1,7 @@
 {
   "version": "0.10.0-step10",
-  "cases": 12,
-  "checks": 247,
+  "cases": 13,
+  "checks": 280,
   "failures": 0,
   "failureDetails": [],
   "caseResults": [
@@ -12,7 +12,12 @@
     },
     {
       "case": "configuration Galaxy et AlienSettings",
-      "checks": 43,
+      "checks": 64,
+      "ok": true
+    },
+    {
+      "case": "formules AS3 des 128 niveaux",
+      "checks": 10,
       "ok": true
     },
     {
@@ -32,7 +37,7 @@
     },
     {
       "case": "base-boss et phases",
-      "checks": 36,
+      "checks": 38,
       "ok": true
     },
     {

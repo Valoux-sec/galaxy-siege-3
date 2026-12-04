@@ -97,7 +97,9 @@ func setup_rocket(origin: Vector2, angle: float, damage_value: int,
 	# Rocket.init utilise sin pour X et cos pour Y, contrairement aux balles.
 	velocity = Vector2(sin(angle), cos(angle)) * speed
 	rotation = angle
-	scale = 1.0 + float(level - 1) * 0.08
+	# La texture générée de l'animation 50 contient déjà le corps agrandi
+	# pour ce niveau (Player.recreateTextures) ; ne pas le remettre à l'échelle.
+	scale = 1.0
 	alpha = 1.0
 	lifetime = 0
 	finished = false

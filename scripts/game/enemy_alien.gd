@@ -16,11 +16,17 @@ var attack_distance := 0.0
 var rotation_speed := 0.0
 var rng: AS3Random = null
 var target: ShipModuleTarget = null
+var body_texture: Texture2D = null
+var hand_texture: Texture2D = null
+var neck_texture: Texture2D = null
 
 
 func setup_alien(profile: Dictionary, settings: Dictionary, at: Vector2,
-		seed_rng: AS3Random, spawn_index: int = 0) -> void:
+		seed_rng: AS3Random, spawn_index: int = 0, appearance: Dictionary = {}) -> void:
 	setup_from_profile(profile, at, int(settings.get("hp", 1)))
+	body_texture = appearance.get("texture", null) as Texture2D
+	hand_texture = appearance.get("handTexture", null) as Texture2D
+	neck_texture = appearance.get("neckTexture", null) as Texture2D
 	wave_power = float(settings.get("wavePower", 0.07))
 	wave_frequency = float(settings.get("waveFrequ", 0.1))
 	speed = float(settings.get("speed", 0.2))

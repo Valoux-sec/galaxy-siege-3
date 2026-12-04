@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 216,
+  "checks": 234,
   "failures": 0,
   "cases": 18,
   "failureDetails": [],
@@ -62,7 +62,7 @@
     },
     {
       "case": "boucliers et PV des modules",
-      "checks": 10,
+      "checks": 14,
       "ok": true
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "case": "ressources graphiques de partie",
-      "checks": 15,
+      "checks": 29,
       "ok": true
     },
     {

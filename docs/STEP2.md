@@ -70,7 +70,7 @@ Player.recreateTextures
 
 Galaxy.recreateTextures(seed)
   -> Random.seed(seed + 1332)
-  -> 6 × rnd() (matrice de fond), 1 × g() (tileset), 9 × rnd() (aliensColor)
+  -> 6 × rnd() (matrice de fond), 1 × g() (tileset), 6 × rnd() (aliensColor)
   -> generateAlienBody(eyeSeed, baseAlien, aliensColor, taille)
        -> generateAlien(baseAlien, taille, eyeSeed)
        -> colors border 2, frame 0 puis frame 1
@@ -319,11 +319,11 @@ Enchaînement :
    position à partir de `eye.x + 5 + rnd()*30` sur la ligne médiane, 30 essais
    maximum. La mâchoire est ajoutée **avant** les yeux, comme dans l'original.
 8. `aliensColor` : `Random.seed(seedPalette + 1332)`, 6 `rnd()`, 1 `g()`, puis
-   9 `rnd()` pour les trois lignes de la matrice
+   6 `rnd()` pour les trois lignes de la matrice
    `[rnd*0.7, rnd*0.7+0.2, 1, 0, 0]`.
 9. `aplyColorsToTexture(base, aliensColor, 2, 0, ...)`, puis calcul de
-   `attackPoint` sur l'image finale : depuis le centre, on avance jusqu'au
-   premier pixel opaque, puis `x - 4 - width/2`.
+   `attackPoint` sur l'image finale : depuis le centre, on avance tant que le
+   pixel est opaque, puis `x - 4 - width/2`.
 
 Les aliens sont rendus en **64 × 64** (taille 2) ou **128 × 128** (tailles 3/4).
 

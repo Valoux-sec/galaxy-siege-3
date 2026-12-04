@@ -20,6 +20,7 @@ func run() -> Dictionary:
 	catalog = ModuleCatalog.new()
 	_test_inventory()
 	_test_configuration()
+	_test_all_level_formulas()
 	_test_waves()
 	_test_aliens()
 	_test_spy()
@@ -115,7 +116,7 @@ func _test_inventory() -> void:
 func _test_configuration() -> void:
 	_start("configuration Galaxy et AlienSettings")
 	var configurations := {}
-	for level_x in [0, 1, 2, 4, 30, 127]:
+	for level_x in [0, 1, 2, 4, 7, 18, 30, 40, 45, 64, 127]:
 		var level := LevelManager.new()
 		var data := level.load_level(level_x)
 		var config := EnemyLevelConfig.new()
@@ -125,12 +126,43 @@ func _test_configuration() -> void:
 	var c1 := configurations[1] as EnemyLevelConfig
 	var c2 := configurations[2] as EnemyLevelConfig
 	var c30 := configurations[30] as EnemyLevelConfig
+	var c7 := configurations[7] as EnemyLevelConfig
+	var c18 := configurations[18] as EnemyLevelConfig
+	var c40 := configurations[40] as EnemyLevelConfig
+	var c45 := configurations[45] as EnemyLevelConfig
+	var c64 := configurations[64] as EnemyLevelConfig
 	_check("niveau 0 : petit seulement", bool(c0.presence["small"])
 		and not bool(c0.presence["middle"]) and not bool(c0.presence["big"]))
 	_check("niveau 1 : petit seulement", bool(c1.presence["small"])
 		and not bool(c1.presence["middle"]) and not bool(c1.presence["big"]))
 	_check("niveau 2 : grand absent", not bool(c2.presence["big"]))
 	_check("niveau 2 : moyen présent", bool(c2.presence["middle"]))
+	_check("niveau 7 : trois tailles présentes", bool(c7.presence["small"])
+		and bool(c7.presence["middle"]) and bool(c7.presence["big"]))
+	_check("niveau 18 : petit absent, grand présent", not bool(c18.presence["small"])
+		and bool(c18.presence["middle"]) and bool(c18.presence["big"]))
+	_check("niveau 30 : trois tailles présentes", bool(c30.presence["small"])
+		and bool(c30.presence["middle"]) and bool(c30.presence["big"]))
+	_check("niveau 40 : grand absent", bool(c40.presence["small"])
+		and bool(c40.presence["middle"]) and not bool(c40.presence["big"]))
+	_check("niveau 45 : puissance divisée", c45.halve_power
+		and is_equal_approx(c45.galaxy_power, float(26 + 45 * 20) / 2.0),
+		str(c45.galaxy_power))
+	var s45 := c45.settings_for("small")
+	_check("niveau 45 : PV et dégâts doublés", int(s45.get("hp", 0)) % 2 == 0
+		and int(s45.get("damage", 1)) % 2 == 0)
+	# Wave.as : bigSide, puis smallSide, puis midSide. Le test fige les
+	# tirages du niveau 30 (seed 266736) pour détecter un ordre inversé.
+	var wave0 := c30.waves[0] as Dictionary
+	_check("ordre des côtés de vague", int(wave0.get("bigSide", 0)) == 3241
+		and int(wave0.get("smallSide", 0)) == 1272
+		and int(wave0.get("middleSide", 0)) == 2512, str(wave0))
+	# addSides() initial ne tire pas Random.rnd() ; le niveau 64 a assez de
+	# rangées pour que ce tirage change la structure de la base.
+	_check("structure de base alien", (c64.boss.get("parts", []) as Array).size() == 29
+		and (c64.boss.get("sideParts", []) as Array).size() == 8,
+		"parts=%d sides=%d" % [(c64.boss.get("parts", []) as Array).size(),
+			(c64.boss.get("sideParts", []) as Array).size()])
 	_check("niveau 30 : petites settings", c30.settings.has("small"))
 	_check("niveau 30 : aucune erreur", c30.error.is_empty(), c30.error)
 	var s0 := c0.settings_for("small")
@@ -152,7 +184,42 @@ func _test_configuration() -> void:
 	_check("waveFrequ borne", float(s0.get("waveFrequ", 0)) >= 0.02)
 	_check("vitesse minimale", float(s0.get("speed", 0)) >= 0.02)
 	_check("cadence minimale", float(s0.get("attackSpeed", 0)) >= 0.04)
-	_check("attackPoint = bounds", float(s0.get("attackPoint", 0)) == 15.0)
+	var small_appearance := c0.appearance_for("small")
+	_check("attackPoint généré", float(s0.get("attackPoint", 0))
+		== float(int(small_appearance.get("attackPoint", 0)))
+		and float(s0.get("attackPoint", 0)) != 15.0, str(s0.get("attackPoint")))
+	_check("apparence alien générée", small_appearance.get("texture") != null)
+	_check("attackPoint = apparence", is_equal_approx(float(s0.get("attackPoint", 0)),
+		float(small_appearance.get("attackPoint", 0))))
+	var appearance_seeds_c0 := _reference_appearance_seeds(int(c0.seed_value))
+	_check("flux cou/yeux niveau 0", int(small_appearance.get("neckSeed", -1))
+		== int(appearance_seeds_c0.get("neck", -2))
+		and int(small_appearance.get("eyesSeed", -1))
+		== int(appearance_seeds_c0.get("eyes", -2)), str(appearance_seeds_c0))
+	var other_appearance := c7.appearance_for("small")
+	_check("apparences différentes par niveau", small_appearance.get("texture") != null
+		and other_appearance.get("texture") != null
+		and (small_appearance["texture"] as Texture2D).get_image().get_data()
+			!= (other_appearance["texture"] as Texture2D).get_image().get_data())
+	var appearance_seeds_c7 := _reference_appearance_seeds(int(c7.seed_value))
+	var c7_middle := c7.appearance_for("middle")
+	var c7_big := c7.appearance_for("big")
+	_check("apparences des trois tailles", other_appearance.get("texture") != null
+		and c7_middle.get("texture") != null and c7_big.get("texture") != null)
+	_check("flux cou/yeux niveau 7", int(other_appearance.get("neckSeed", -1))
+		== int(appearance_seeds_c7.get("neck", -2))
+		and int(other_appearance.get("eyesSeed", -1))
+		== int(appearance_seeds_c7.get("eyes", -2))
+		and int(c7_big.get("eyesSeed", -1)) == int(appearance_seeds_c7.get("eyes", -2)))
+	_check("main du grand alien tirée", c7_big.has("handSeed")
+		and c7_big.get("handTexture") != null)
+	var c7_small_size := (other_appearance["texture"] as Texture2D).get_size()
+	var c7_middle_size := (c7_middle["texture"] as Texture2D).get_size()
+	var c7_big_size := (c7_big["texture"] as Texture2D).get_size()
+	_check("tailles des corps générés", c7_small_size == Vector2(64, 64)
+		and c7_middle_size == Vector2(128, 128)
+		and c7_big_size == Vector2(128, 128),
+		"%s %s %s" % [c7_small_size, c7_middle_size, c7_big_size])
 	_check("taille settings", int(s0.get("size", 0)) == 1)
 	_check("bulletType 2..17", c0.bullet_type >= 2 and c0.bullet_type <= 17,
 		str(c0.bullet_type))
@@ -182,6 +249,275 @@ func _test_configuration() -> void:
 	_check("même seed = même plan", duplicate.summary()["waves"] == c30.summary()["waves"])
 	_check("même seed = même boss", duplicate.summary()["boss"] == c30.summary()["boss"])
 	_end()
+
+
+func _test_all_level_formulas() -> void:
+	_start("formules AS3 des 128 niveaux")
+	var level_manager := LevelManager.new()
+	var presence_mismatches: Array = []
+	var base_power_mismatches: Array = []
+	var halving_mismatches: Array = []
+	var power_mismatches: Array = []
+	var multiply_mismatches: Array = []
+	var boss_part_mismatches: Array = []
+	var boss_side_mismatches: Array = []
+	var boss_variant_mismatches: Array = []
+	var all_three := 0
+	var checked := 0
+	for level_x in range(128):
+		var data := level_manager.load_level(level_x)
+		if data.is_empty():
+			presence_mismatches.append("%d: données absentes" % level_x)
+			continue
+		var seed_value := int(data.get("seed", 0))
+		var raw := EnemyLevelConfig.new()
+		var scaled := EnemyLevelConfig.new()
+		var raw_ok := raw.configure(data, db, false, false)
+		var scaled_ok := scaled.configure(data, db, false, true)
+		if not raw_ok or not scaled_ok:
+			presence_mismatches.append("%d: configuration en échec" % level_x)
+			continue
+		checked += 1
+
+		var expected_presence := _reference_presence(level_x, seed_value)
+		var presence_ok := bool(raw.presence["small"]) == bool(expected_presence["small"])
+		presence_ok = presence_ok and bool(raw.presence["middle"]) == bool(expected_presence["middle"])
+		presence_ok = presence_ok and bool(raw.presence["big"]) == bool(expected_presence["big"])
+		if not presence_ok:
+			presence_mismatches.append("%d: %s != %s" % [level_x, raw.presence, expected_presence])
+		if bool(raw.presence["small"]) and bool(raw.presence["middle"]) and bool(raw.presence["big"]):
+			all_three += 1
+
+		var base_power := float(26 + level_x * 20)
+		if not is_equal_approx(float(raw.galaxy_power), base_power):
+			base_power_mismatches.append("%d: %.1f != %.1f" % [level_x,
+				float(raw.galaxy_power), base_power])
+
+		var should_halve := _reference_halves_power(level_x, seed_value)
+		if bool(raw.halve_power) or (bool(scaled.halve_power) != should_halve):
+			halving_mismatches.append("%d: %s attendu" % [level_x, should_halve])
+		var expected_power := base_power / (2.0 if should_halve else 1.0)
+		if not is_equal_approx(float(scaled.galaxy_power), expected_power):
+			power_mismatches.append("%d: %.1f != %.1f" % [level_x,
+				float(scaled.galaxy_power), expected_power])
+
+		var factor := 2 if should_halve else 1
+		for key in raw.settings:
+			if not scaled.settings.has(key):
+				multiply_mismatches.append("%d: setting %s absent" % [level_x, key])
+				continue
+			var raw_entry := raw.settings[key] as Dictionary
+			var scaled_entry := scaled.settings[key] as Dictionary
+			if int(scaled_entry.get("damage", 0)) != int(raw_entry.get("damage", 0)) * factor \
+					or int(scaled_entry.get("hp", 0)) != int(raw_entry.get("hp", 0)) * factor:
+				multiply_mismatches.append("%d: setting %s" % [level_x, key])
+		if raw.settings.size() != scaled.settings.size():
+			multiply_mismatches.append("%d: nombre de settings" % level_x)
+
+		# Même comparaison pour la base : parties, miroirs et variantes.
+		var expected_boss := _reference_boss(level_x)
+		var actual_parts := raw.boss.get("parts", []) as Array
+		var expected_parts := expected_boss.get("parts", []) as Array
+		if _boss_part_signature(actual_parts) != _boss_part_signature(expected_parts):
+			boss_part_mismatches.append("%d: %d/%d parties" % [level_x,
+				actual_parts.size(), expected_parts.size()])
+		var actual_sides := raw.boss.get("sideParts", []) as Array
+		var expected_sides := expected_boss.get("sideParts", []) as Array
+		if _boss_side_signature(actual_sides) != _boss_side_signature(expected_sides):
+			boss_side_mismatches.append("%d: %d/%d côtés" % [level_x,
+				actual_sides.size(), expected_sides.size()])
+		if int(raw.boss.get("baseBlocks", -1)) != int(expected_boss.get("baseBlocks", -2)) \
+				or str(raw.boss.get("interior", "")) != str(expected_boss.get("interior", "x")) \
+				or str(raw.boss.get("sideKey", "")) != str(expected_boss.get("sideKey", "x")) \
+				or int(raw.boss.get("rngState", -1)) != int(expected_boss.get("rngState", -2)):
+			boss_variant_mismatches.append("%d" % level_x)
+
+	_check("128 niveaux comparés", checked == 128, str(checked))
+	_check("présence des 128 niveaux = formule AS3",
+		presence_mismatches.is_empty(), _mismatch_detail(presence_mismatches))
+	_check("77 niveaux avec les trois tailles", all_three == 77, str(all_three))
+	_check("puissance de base = 26 + 20 × niveau",
+		base_power_mismatches.is_empty(), _mismatch_detail(base_power_mismatches))
+	_check("halving déterministe > 40", halving_mismatches.is_empty(),
+		_mismatch_detail(halving_mismatches))
+	_check("galaxyPower = base / 2 si halved", power_mismatches.is_empty(),
+		_mismatch_detail(power_mismatches))
+	_check("multiply(2) sur PV et dégâts", multiply_mismatches.is_empty(),
+		_mismatch_detail(multiply_mismatches))
+	_check("parties des bases = AlienBaseGenerator",
+		boss_part_mismatches.is_empty(), _mismatch_detail(boss_part_mismatches))
+	_check("côtés des bases = AlienBaseGenerator",
+		boss_side_mismatches.is_empty(), _mismatch_detail(boss_side_mismatches))
+	_check("variantes intérieures des bases", boss_variant_mismatches.is_empty(),
+		_mismatch_detail(boss_variant_mismatches))
+	_end()
+
+
+func _reference_appearance_seeds(seed_value: int) -> Dictionary:
+	# Galaxy.recreateTextures : 6 rnd() de décor, 1 g() de tileset, 6 rnd()
+	# de aliensColor, puis g() du cou et g() des yeux.
+	var rng := AS3Random.new(seed_value + 1332)
+	for _index in range(6):
+		rng.rnd()
+	rng.g()
+	for _index in range(6):
+		rng.rnd()
+	return {"neck": rng.g(), "eyes": rng.g()}
+
+
+func _reference_boss(level_x: int) -> Dictionary:
+	# Modèle indépendant de AlienBaseGenerator.generateBaseHere pour les
+	# 128 niveaux principaux (y = 0). Il ne cherche pas le terrain : il fige
+	# les 128 positions de la lair utilisées par les niveaux.
+	var rng := AS3Random.new(level_x * 17 + 266226)
+	var count_parts := -1
+	count_parts += mini(int(level_x / 2.0), 5)
+	count_parts += mini(int(level_x / 8.0), 5)
+	count_parts += mini(int(level_x / 16.0), 5)
+	count_parts += mini(int(level_x / 32.0), 5)
+	var stack_parts: Array = []
+	var base_blocks := 0
+	for _index in range(maxi(0, count_parts)):
+		var roll := rng.g() & 0xFF
+		if roll < 50:
+			stack_parts.append("lair_egg")
+		elif roll < 170:
+			stack_parts.append("lair_shoot")
+		else:
+			base_blocks += 1
+	if level_x > 1:
+		stack_parts.insert(rng.g() % (stack_parts.size() + 1), "lair_shoot")
+	var ordered: Array = []
+	for index in range(stack_parts.size() - 1, -1, -1):
+		ordered.append(stack_parts[index])
+	for _index in range(base_blocks):
+		ordered.append("lair_base")
+	var parts: Array = []
+	var sides: Array = []
+	var cur_x := 1
+	var cur_y := 0
+	var latest_x := 0
+	var latest_y := 0
+	var first_side := true
+	for profile_id in ordered:
+		parts.append({"profile": profile_id,
+			"offset": [float(cur_x * 60), float(cur_y * 55)]})
+		if cur_x != 0:
+			parts.append({"profile": profile_id,
+				"offset": [float(-cur_x * 60), float(cur_y * 55)]})
+		if cur_y != latest_y:
+			first_side = _reference_add_side(sides, latest_x, latest_y, rng, first_side)
+			latest_y = cur_y
+		latest_x = cur_x
+		cur_x += 1
+		var row_limit := 2 + rng.g() % maxi(1, mini(6, 2 + int(level_x / 8.0)))
+		if cur_x > row_limit:
+			cur_x = 0
+			cur_y += 1
+	first_side = _reference_add_side(sides, latest_x, latest_y, rng, first_side)
+	var interior_count := mini(6, 3 + int(level_x / 3.0))
+	var interior_index := level_x % interior_count
+	var interior := "lair_i_p2"
+	match interior_index:
+		0:
+			interior = "lair_i_p2"
+		1:
+			interior = "lair_i_t"
+		2:
+			interior = "lair_i_p"
+		3:
+			interior = "lair_i_p3"
+		4:
+			interior = "lair_i_p4"
+		_:
+			interior = "lair_i_p5"
+	var side_count := mini(5, 2 + int(level_x / 3.0))
+	var side_index := level_x % side_count
+	var side_key := ""
+	match side_index:
+		1:
+			side_key = "2"
+		2:
+			side_key = "3"
+		3:
+			side_key = "4"
+		4:
+			side_key = "5"
+	return {"parts": parts, "sideParts": sides, "baseBlocks": base_blocks,
+		"interior": interior, "sideKey": side_key, "rngState": rng.state}
+
+
+func _reference_add_side(sides: Array, latest_x: int, latest_y: int,
+		rng: AS3Random, first_side: bool) -> bool:
+	if not first_side:
+		rng.rnd()
+	sides.append({"side": "left", "offset": [-latest_x * 60 - 45, latest_y * 55],
+		"scaleX": 1.0})
+	sides.append({"side": "right", "offset": [latest_x * 60 + 45, latest_y * 55],
+		"scaleX": -1.0})
+	return false
+
+
+func _boss_part_signature(parts: Array) -> Array:
+	var result: Array = []
+	for value in parts:
+		var entry := value as Dictionary
+		var offset := entry.get("offset", [0, 0]) as Array
+		result.append("%s@%s,%s" % [str(entry.get("profile", "")),
+			str(offset[0] if offset.size() > 0 else 0),
+			str(offset[1] if offset.size() > 1 else 0)])
+	return result
+
+
+func _boss_side_signature(sides: Array) -> Array:
+	var result: Array = []
+	for value in sides:
+		var entry := value as Dictionary
+		var offset := entry.get("offset", [0, 0]) as Array
+		result.append("%s@%s,%s sx=%s" % [str(entry.get("side", "")),
+			str(offset[0] if offset.size() > 0 else 0),
+			str(offset[1] if offset.size() > 1 else 0), str(entry.get("scaleX", 1.0))])
+	return result
+
+
+func _reference_presence(level_x: int, seed_value: int) -> Dictionary:
+	var expected := {"small": true, "middle": true, "big": true}
+	var rng := AS3Random.new(seed_value)
+	if level_x >= 4:
+		var count := int(rng.g() & 7)
+		count = int(count * count / 18.0)
+		while count > 0:
+			var roll := rng.g() & 0x7F
+			if roll < 42:
+				expected["small"] = false
+			elif roll < 84:
+				expected["middle"] = false
+			else:
+				expected["big"] = false
+			count -= 1
+	elif level_x >= 2:
+		expected["big"] = false
+	else:
+		expected["big"] = false
+		expected["middle"] = false
+	return expected
+
+
+func _reference_halves_power(level_x: int, seed_value: int) -> bool:
+	# Référence indépendante de l'intention déterministe du halving : le
+	# `Math.random() % level > 40` AS3 est impossible, on teste la formule
+	# `rnd() * level > 40` avec le décalage de flux séparé.
+	if level_x <= 0:
+		return false
+	var rng := AS3Random.new(seed_value + 0x51ED)
+	return rng.rnd() * float(level_x) > 40.0
+
+
+func _mismatch_detail(mismatches: Array) -> String:
+	if mismatches.is_empty():
+		return "0 écart"
+	var count := mini(5, mismatches.size())
+	return "%d écarts : %s" % [mismatches.size(), str(mismatches.slice(0, count))]
 
 
 func _test_waves() -> void:

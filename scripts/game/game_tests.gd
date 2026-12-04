@@ -656,6 +656,18 @@ func _test_assets() -> void:
 	var base_layer_scale: Vector2 = (shooter_layers[0] as Dictionary).get("scale", Vector2.ONE)
 	_check("échelle de base dans les couches",
 		base_layer_scale.is_equal_approx(HangarAssets.base_draw_scale()))
+	# ALIENGUN : coque dédiée 55 (Module_alienBase), puis canon généré 41.
+	var alien_gun := HangarAssets.module_layers(catalog.make_module(35, 1))
+	_check("coque ALIENGUN dédiée", alien_gun.size() >= 3
+		and (alien_gun[0] as Dictionary).get("texture", null) == HangarAssets.texture(55),
+		str(alien_gun.size()))
+	var rocket_texture := HangarAssets.rocket_texture(1, false)
+	_check("roquette générée pour le module", rocket_texture != null
+		and rocket_texture.get_size() == Vector2(64, 32),
+		str(rocket_texture.get_size()) if rocket_texture != null else "absente")
+	var muzzle_fire := GameEffect.create_muzzle(Vector2.ZERO, 0.0, 1, 4)
+	_check("frame de bouche selon bulletType", muzzle_fire.frame == 1.0,
+		str(muzzle_fire.frame))
 	var weapon_layers := 0
 	var chassis_layers := 0
 	for value in shooter_layers:
@@ -670,7 +682,19 @@ func _test_assets() -> void:
 		var layer := value as Dictionary
 		if bool(layer.get("weapon", false)):
 			horizontal_gun = is_zero_approx(float(layer.get("rotation", 0.0)))
-	_check("canon horizontal dans le hangar", horizontal_gun)
+	_check("canon solidaire du module", horizontal_gun)
+	# Le générateur centre le point d'enregistrement de la tourelle sur le
+	# bitmap : la couche se dessine exactement au centre du module.
+	var centered_gun := false
+	for value in shooter_layers:
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			centered_gun = (layer.get("offset", Vector2.ZERO) as Vector2).is_zero_approx()
+	_check("tourelle centrée sur le module", centered_gun)
+	_check("rotation racine du hangar alignée sur le jeu",
+		is_equal_approx(HangarAssets.MODULE_ART_ROTATION, -PI / 2.0))
+	_check("texture du réacteur chargée", HangarAssets.texture(79) != null)
+	_check("texture de flamme chargée", HangarAssets.texture(119) != null)
 	# Au repos, la pince reste fixe au module ; le câble n'est dessiné que
 	# lorsqu'une ressource est tractée (couche `grabber` + texture 109).
 	var grabber := catalog.make_module(25, 1)

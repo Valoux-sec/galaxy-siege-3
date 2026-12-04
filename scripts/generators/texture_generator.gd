@@ -215,7 +215,22 @@ static func _draw_gun_details(layer: Image, base_layer: Image, base_meta: Dictio
 	return total
 
 
-static func generate_rocket(level: int, seed: int, with_fire: bool = false) -> Dictionary:
+static func generate_rocket_for_level(level: int, with_fire: bool = false) -> Dictionary:
+	## Player.recreateTextures : Random.seed(7), puis un generateRocket par
+	## index 0..9, sur le MÊME flux. La frame paire est la roquette nue,
+	## la frame impaire ajoute _module_fire. `Gun.rocketHolder` et Rocket.init
+	## utilisent (level - 1) * 2 (+1 avec feu), donc l'index visuel est level-1.
+	var visual_level := clampi(level - 1, 0, 9)
+	var rng := AS3R.new(7)
+	var result: Dictionary = {}
+	for current_level in range(visual_level + 1):
+		result = generate_rocket(current_level, 7,
+			with_fire and current_level == visual_level, rng)
+	return result
+
+
+static func generate_rocket(level: int, seed: int, with_fire: bool = false,
+		shared_rng: AS3R = null) -> Dictionary:
 	var base_id := 50
 	var base_meta := GeneratorAssets.base_meta(base_id)
 	var base_image_data := GeneratorAssets.base_frame(base_id, 1)
@@ -230,7 +245,7 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false) -> D
 	OPS.blit(base_layer, base_image_data, Vector2.ZERO, base_anchor,
 		Vector2(base_scale, base_scale), 0.0, 1.0)
 
-	var rng := AS3R.new(seed)
+	var rng := shared_rng if shared_rng != null else AS3R.new(seed)
 	# generateRocket ne randomise pas les enfants de la base (contrairement à
 	# generateGun/generateAlien) : ne pas consommer d'appel RNG ici.
 	var rows := int(level / 2.0) + 1
@@ -303,7 +318,7 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false) -> D
 
 
 static func generate_alien(size: int, seed: int, palette_seed: int = -1,
-		eyes_seed: int = -1) -> Dictionary:
+		eyes_seed: int = -1, shared_rng: AS3R = null) -> Dictionary:
 	if not ALIEN_SPECS.has(size):
 		return {}
 	var spec := _dict(ALIEN_SPECS[size])
@@ -319,7 +334,9 @@ static func generate_alien(size: int, seed: int, palette_seed: int = -1,
 	OPS.blit(base_layer, base_image_data, Vector2.ZERO,
 		GeneratorAssets.frame_origin(base_meta, 1), Vector2.ONE, 0.0, 1.0)
 
-	var rng := AS3R.new(seed)
+	# recreateTextures appelle generateAlienBody trois fois de suite sur le
+	# MÊME Random : le corps suivant reprend l'état laissé par le précédent.
+	var rng := shared_rng if shared_rng != null else AS3R.new(seed)
 	# Galaxy.generateAlienBody reçoit _loc10_ = Random.g() (frame des yeux) en
 	# param3 ; generateAlien ne tire PAS ce g() lui-même. Pour un appel
 	# autonome, on dérive une valeur déterministe sans toucher au flux spikes.
@@ -466,10 +483,27 @@ static func _filter_rocket(image: Image, matrix: Array) -> Image:
 	return shadow
 
 
+static func recolor_alien_part(texture: Texture2D, palette_seed: int,
+		border: int = 2) -> Image:
+	## aplyColorsToTexture(40/42, aliensColor, 2, ...) : les mains et cous du
+	## grand alien sont recolorés par niveau comme le corps.
+	if texture == null:
+		return null
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return null
+	image = image.duplicate()
+	if image.is_compressed():
+		image.decompress()
+	return OPS.filter(image, PALETTES.alien(palette_seed), border)
+
+
 static func _attack_point(image: Image) -> float:
+	# Galaxy.aplyColorsToTexture : part du centre et avance tant que le pixel
+	# est opaque, puis `x - 4 - width/2`.
 	var y := int(image.get_height() / 2.0)
 	var x := int(image.get_width() / 2.0)
-	while x < image.get_width() and image.get_pixel(x, y).a <= 0.0:
+	while x < image.get_width() and image.get_pixel(x, y).a > 0.0:
 		x += 1
 	return float(x) - 4.0 - float(image.get_width()) / 2.0
 
