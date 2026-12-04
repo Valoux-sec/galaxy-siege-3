@@ -45,6 +45,7 @@ func _run() -> void:
 	await _capture_boss(catalog, 127, "boss-niveau127")
 	await _capture_beam(catalog)
 	await _capture_ray(catalog)
+	await _capture_shield_rays(catalog)
 	await _capture_destruction(catalog)
 
 	var report := {
@@ -205,6 +206,44 @@ func _capture_ray(catalog: ModuleCatalog) -> void:
 		ray["damageDelay"] = 0
 	boss._update_rays(2)
 	await _capture(screen, "base-rays", "AlienBaseRay de la variante latérale 4")
+	_dispose(screen)
+
+
+func _capture_shield_rays(catalog: ModuleCatalog) -> void:
+	## Bouclier du vaisseau (type 20) et rayons du boss dans le même cadre :
+	## les aliens et les tirs du vaisseau restent visibles autour, pour
+	## contrôler que les deux apports cohabitent à l'écran.
+	var level_x := -1
+	for candidate_level in range(4, 60):
+		var probe := _new_screen(ShipState.create_default(catalog), candidate_level)
+		var has_rays := int(probe.controller.enemies.boss.plan.get("rayCount", 0)) > 0
+		_dispose(probe)
+		if has_rays:
+			level_x = candidate_level
+			break
+	if level_x < 0:
+		push_error("[EnemyRender] aucun niveau avec rayons pour le bouclier")
+		_failures += 1
+		return
+	# `create_demo` porte déjà le bouclier 20 (5, 2) et le laser 15 (3, 2) :
+	# le champ de force et les tirs sont donc visibles sans placement manuel.
+	var state := ShipState.create_demo(catalog)
+	var screen := _new_screen(state, level_x)
+	_center(screen, Vector2(0, 170))
+	screen.controller.debug_activate_boss()
+	screen.controller.debug_activate_objective()
+	screen.controller.camera = screen.controller.objective.position - Vector2(375, 40)
+	screen.controller.camera_speed = Vector2.ZERO
+	var boss := screen.controller.enemies.boss
+	boss._update_rays(1)
+	for ray_value in boss.rays:
+		var ray := ray_value as Dictionary
+		ray["firing"] = true
+		ray["timer"] = 160
+		ray["damageDelay"] = 0
+	screen.advance_frames(40)
+	boss._update_rays(2)
+	await _capture(screen, "shield-rays", "Bouclier type 20 du vaisseau et rayons du boss, aliens et tirs")
 	_dispose(screen)
 
 

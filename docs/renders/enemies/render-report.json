@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "version": "0.5.0-step5",
+  "version": "0.10.0-step10",
   "viewport": [
     820,
     480
@@ -233,7 +233,7 @@
               "hp": 1,
               "range": 50,
               "delay": 171,
-              "attackPoint": 15.0
+              "attackPoint": -4.0
             }
           },
           "bulletType": 4,
@@ -246,8 +246,8 @@
               "middle": 0,
               "small": 3,
               "bigSide": 804,
-              "middleSide": 826,
-              "smallSide": 2368,
+              "smallSide": 826,
+              "middleSide": 2368,
               "kind": "local",
               "trigger": 465.452261306533,
               "power": 3,
@@ -259,8 +259,8 @@
               "middle": 0,
               "small": 5,
               "bigSide": 572626,
-              "middleSide": 466,
-              "smallSide": 546,
+              "smallSide": 466,
+              "middleSide": 546,
               "kind": "local",
               "trigger": 881.909547738694,
               "power": 5,
@@ -272,8 +272,8 @@
               "middle": 0,
               "small": 7,
               "bigSide": 570006,
-              "middleSide": 569041,
-              "smallSide": 3830,
+              "smallSide": 569041,
+              "middleSide": 3830,
               "kind": "local",
               "trigger": 1192.8391959799,
               "power": 7,
@@ -286,8 +286,8 @@
             "middle": 0,
             "small": 11,
             "bigSide": 570450,
-            "middleSide": 570511,
-            "smallSide": 571772,
+            "smallSide": 570511,
+            "middleSide": 571772,
             "kind": "global",
             "trigger": 150.0,
             "power": 11,
@@ -303,14 +303,16 @@
                 "offset": [
                   -45,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   45,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -323,6 +325,15 @@
             "damage": 1,
             "heartHp": 25,
             "heartBounds": 17.0
+          },
+          "appearances": {
+            "small": {
+              "size": 2,
+              "texture": "():<ImageTexture#-9223371923323353459>",
+              "attackPoint": -4.0,
+              "tint": "(0.5834, 0.8714, 1.0, 1.0)",
+              "eyesSeed": 571920
+            }
           },
           "error": ""
         },
@@ -469,8 +480,8 @@
             "middle": 0,
             "small": 11,
             "bigSide": 570450,
-            "middleSide": 570511,
-            "smallSide": 571772,
+            "smallSide": 570511,
+            "middleSide": 571772,
             "kind": "global",
             "trigger": 1000000000.0,
             "power": 11,
@@ -523,14 +534,16 @@
                 "offset": [
                   -45,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   45,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -803,7 +816,7 @@
               "hp": 1,
               "range": 50,
               "delay": 171,
-              "attackPoint": 15.0
+              "attackPoint": -4.0
             }
           },
           "bulletType": 4,
@@ -816,8 +829,8 @@
               "middle": 0,
               "small": 3,
               "bigSide": 804,
-              "middleSide": 826,
-              "smallSide": 2368,
+              "smallSide": 826,
+              "middleSide": 2368,
               "kind": "local",
               "trigger": 465.452261306533,
               "power": 3,
@@ -829,8 +842,8 @@
               "middle": 0,
               "small": 5,
               "bigSide": 572626,
-              "middleSide": 466,
-              "smallSide": 546,
+              "smallSide": 466,
+              "middleSide": 546,
               "kind": "local",
               "trigger": 881.909547738694,
               "power": 5,
@@ -842,8 +855,8 @@
               "middle": 0,
               "small": 7,
               "bigSide": 570006,
-              "middleSide": 569041,
-              "smallSide": 3830,
+              "smallSide": 569041,
+              "middleSide": 3830,
               "kind": "local",
               "trigger": 1192.8391959799,
               "power": 7,
@@ -856,8 +869,8 @@
             "middle": 0,
             "small": 11,
             "bigSide": 570450,
-            "middleSide": 570511,
-            "smallSide": 571772,
+            "smallSide": 570511,
+            "middleSide": 571772,
             "kind": "global",
             "trigger": 150.0,
             "power": 11,
@@ -873,14 +886,16 @@
                 "offset": [
                   -45,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   45,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -893,6 +908,15 @@
             "damage": 1,
             "heartHp": 25,
             "heartBounds": 17.0
+          },
+          "appearances": {
+            "small": {
+              "size": 2,
+              "texture": "():<ImageTexture#-9223371903257802993>",
+              "attackPoint": -4.0,
+              "tint": "(0.5834, 0.8714, 1.0, 1.0)",
+              "eyesSeed": 571920
+            }
           },
           "error": ""
         },
@@ -1326,8 +1350,8 @@
             "middle": 0,
             "small": 11,
             "bigSide": 570450,
-            "middleSide": 570511,
-            "smallSide": 571772,
+            "smallSide": 570511,
+            "middleSide": 571772,
             "kind": "global",
             "trigger": 1000000000.0,
             "power": 11,
@@ -1380,14 +1404,16 @@
                 "offset": [
                   -45,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   45,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -1660,7 +1686,7 @@
               "hp": 1,
               "range": 50,
               "delay": 171,
-              "attackPoint": 15.0
+              "attackPoint": -4.0
             }
           },
           "bulletType": 4,
@@ -1673,8 +1699,8 @@
               "middle": 0,
               "small": 3,
               "bigSide": 804,
-              "middleSide": 826,
-              "smallSide": 2368,
+              "smallSide": 826,
+              "middleSide": 2368,
               "kind": "local",
               "trigger": 465.452261306533,
               "power": 3,
@@ -1686,8 +1712,8 @@
               "middle": 0,
               "small": 5,
               "bigSide": 572626,
-              "middleSide": 466,
-              "smallSide": 546,
+              "smallSide": 466,
+              "middleSide": 546,
               "kind": "local",
               "trigger": 881.909547738694,
               "power": 5,
@@ -1699,8 +1725,8 @@
               "middle": 0,
               "small": 7,
               "bigSide": 570006,
-              "middleSide": 569041,
-              "smallSide": 3830,
+              "smallSide": 569041,
+              "middleSide": 3830,
               "kind": "local",
               "trigger": 1192.8391959799,
               "power": 7,
@@ -1713,8 +1739,8 @@
             "middle": 0,
             "small": 11,
             "bigSide": 570450,
-            "middleSide": 570511,
-            "smallSide": 571772,
+            "smallSide": 570511,
+            "middleSide": 571772,
             "kind": "global",
             "trigger": 150.0,
             "power": 11,
@@ -1730,14 +1756,16 @@
                 "offset": [
                   -45,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   45,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -1750,6 +1778,15 @@
             "damage": 1,
             "heartHp": 25,
             "heartBounds": 17.0
+          },
+          "appearances": {
+            "small": {
+              "size": 2,
+              "texture": "():<ImageTexture#-9223371900154018238>",
+              "attackPoint": -4.0,
+              "tint": "(0.5834, 0.8714, 1.0, 1.0)",
+              "eyesSeed": 571920
+            }
           },
           "error": ""
         },
@@ -1812,8 +1849,8 @@
             "middle": 0,
             "small": 11,
             "bigSide": 570450,
-            "middleSide": 570511,
-            "smallSide": 571772,
+            "smallSide": 570511,
+            "middleSide": 571772,
             "kind": "global",
             "trigger": 1000000000.0,
             "power": 11,
@@ -1866,14 +1903,16 @@
                 "offset": [
                   -45,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   45,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -2146,7 +2185,7 @@
               "hp": 1,
               "range": 50,
               "delay": 171,
-              "attackPoint": 15.0
+              "attackPoint": -4.0
             }
           },
           "bulletType": 4,
@@ -2159,8 +2198,8 @@
               "middle": 0,
               "small": 3,
               "bigSide": 804,
-              "middleSide": 826,
-              "smallSide": 2368,
+              "smallSide": 826,
+              "middleSide": 2368,
               "kind": "local",
               "trigger": 465.452261306533,
               "power": 3,
@@ -2172,8 +2211,8 @@
               "middle": 0,
               "small": 5,
               "bigSide": 572626,
-              "middleSide": 466,
-              "smallSide": 546,
+              "smallSide": 466,
+              "middleSide": 546,
               "kind": "local",
               "trigger": 881.909547738694,
               "power": 5,
@@ -2185,8 +2224,8 @@
               "middle": 0,
               "small": 7,
               "bigSide": 570006,
-              "middleSide": 569041,
-              "smallSide": 3830,
+              "smallSide": 569041,
+              "middleSide": 3830,
               "kind": "local",
               "trigger": 1192.8391959799,
               "power": 7,
@@ -2199,8 +2238,8 @@
             "middle": 0,
             "small": 11,
             "bigSide": 570450,
-            "middleSide": 570511,
-            "smallSide": 571772,
+            "smallSide": 570511,
+            "middleSide": 571772,
             "kind": "global",
             "trigger": 150.0,
             "power": 11,
@@ -2216,14 +2255,16 @@
                 "offset": [
                   -45,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   45,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -2236,6 +2277,15 @@
             "damage": 1,
             "heartHp": 25,
             "heartBounds": 17.0
+          },
+          "appearances": {
+            "small": {
+              "size": 2,
+              "texture": "():<ImageTexture#-9223371895808719062>",
+              "attackPoint": -4.0,
+              "tint": "(0.5834, 0.8714, 1.0, 1.0)",
+              "eyesSeed": 571920
+            }
           },
           "error": ""
         },
@@ -2257,8 +2307,8 @@
             "middle": 0,
             "small": 11,
             "bigSide": 570450,
-            "middleSide": 570511,
-            "smallSide": 571772,
+            "smallSide": 570511,
+            "middleSide": 571772,
             "kind": "global",
             "trigger": 1000000000.0,
             "power": 11,
@@ -2311,14 +2361,16 @@
                 "offset": [
                   -45,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   45,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -2593,36 +2645,36 @@
           "settings": {
             "small": {
               "size": 1,
-              "wavePower": 0.26105527638191,
-              "waveFrequ": 0.107437185929648,
+              "wavePower": 0.0967336683417085,
+              "waveFrequ": 0.16070351758794,
               "damage": 2,
               "speed": 0.05,
-              "attackSpeed": 0.1,
+              "attackSpeed": 0.2,
               "isShoot": false,
               "isCamicadze": false,
               "hp": 1,
-              "range": 60,
+              "range": 50,
               "delay": 180,
-              "attackPoint": 15.0
+              "attackPoint": -4.0
             },
             "big": {
               "size": 64,
-              "wavePower": 0.0605527638190955,
-              "waveFrequ": 0.0291206030150754,
+              "wavePower": 0.187185929648241,
+              "waveFrequ": 0.00675879396984925,
               "damage": 10,
               "speed": 0.0225,
               "attackSpeed": 0.04,
-              "isShoot": true,
+              "isShoot": false,
               "isCamicadze": false,
               "hp": 32,
-              "range": 140,
+              "range": 110,
               "delay": 162,
-              "attackPoint": 35.0
+              "attackPoint": -4.0
             }
           },
-          "bulletType": 12,
-          "globalTargetSpeed1": 0.0102110552763819,
-          "globalTargetSpeed2": 0.00317572864321608,
+          "bulletType": 13,
+          "globalTargetSpeed1": -0.00964824120603015,
+          "globalTargetSpeed2": 0.00313552763819095,
           "resourceSpawnQuantity": 90,
           "waves": [
             {
@@ -2630,8 +2682,8 @@
               "middle": 0,
               "small": 15,
               "bigSide": 49,
-              "middleSide": 1997,
-              "smallSide": 570114,
+              "smallSide": 1997,
+              "middleSide": 570114,
               "kind": "local",
               "trigger": 721.809045226131,
               "power": 15,
@@ -2643,8 +2695,8 @@
               "middle": 0,
               "small": 21,
               "bigSide": 336,
-              "middleSide": 4051,
-              "smallSide": 4102,
+              "smallSide": 4051,
+              "middleSide": 4102,
               "kind": "local",
               "trigger": 1433.96984924623,
               "power": 21,
@@ -2656,8 +2708,8 @@
               "middle": 0,
               "small": -3,
               "bigSide": 1688,
-              "middleSide": 1204,
-              "smallSide": 572236,
+              "smallSide": 1204,
+              "middleSide": 572236,
               "kind": "local",
               "trigger": 1880.8040201005,
               "power": 29,
@@ -2670,8 +2722,8 @@
             "middle": 0,
             "small": 9,
             "bigSide": 4045,
-            "middleSide": 572733,
-            "smallSide": 571990,
+            "smallSide": 572733,
+            "middleSide": 571990,
             "kind": "global",
             "trigger": 240.0,
             "power": 41,
@@ -2724,14 +2776,16 @@
                 "offset": [
                   -165,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   165,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -2744,6 +2798,22 @@
             "damage": 1,
             "heartHp": 25,
             "heartBounds": 17.0
+          },
+          "appearances": {
+            "small": {
+              "size": 2,
+              "texture": "():<ImageTexture#-9223371887705323635>",
+              "attackPoint": -4.0,
+              "tint": "(0.6327, 0.5407, 1.0, 1.0)",
+              "eyesSeed": 569475
+            },
+            "big": {
+              "size": 4,
+              "texture": "():<ImageTexture#-9223371886681913458>",
+              "attackPoint": -4.0,
+              "tint": "(0.6327, 0.5407, 1.0, 1.0)",
+              "eyesSeed": 569475
+            }
           },
           "error": ""
         },
@@ -2806,8 +2876,8 @@
             "middle": 0,
             "small": 9,
             "bigSide": 4045,
-            "middleSide": 572733,
-            "smallSide": 571990,
+            "smallSide": 572733,
+            "middleSide": 571990,
             "kind": "global",
             "trigger": 1000000000.0,
             "power": 41,
@@ -3038,14 +3108,16 @@
                 "offset": [
                   -165,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   165,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -3313,92 +3385,92 @@
           "galaxySize": 5800.0,
           "galaxyPower": 626,
           "presence": {
-            "small": false,
+            "small": true,
             "middle": true,
             "big": true
           },
           "settings": {
             "small": {
               "size": 1,
-              "wavePower": 0.176633165829146,
-              "waveFrequ": 0.19286432160804,
-              "damage": 1,
+              "wavePower": 0.0620603015075377,
+              "waveFrequ": 0.104422110552764,
+              "damage": 4,
               "speed": 0.09,
-              "attackSpeed": 0.44,
+              "attackSpeed": 0.34,
               "isShoot": false,
-              "isCamicadze": false,
+              "isCamicadze": true,
               "hp": 4,
               "range": 70,
               "delay": 180,
-              "attackPoint": 15.0
+              "attackPoint": -4.0
             },
             "middle": {
               "size": 8,
-              "wavePower": 0.291206030150754,
-              "waveFrequ": 0.0454111792138898,
-              "damage": 4,
-              "speed": 0.0636396103067893,
-              "attackSpeed": 0.240416305603426,
+              "wavePower": 0.259547738693467,
+              "waveFrequ": 0.127847748678854,
+              "damage": 3,
+              "speed": 0.0777817459305202,
+              "attackSpeed": 0.254558441227157,
               "isShoot": false,
               "isCamicadze": false,
               "hp": 16,
               "range": 50,
               "delay": 162,
-              "attackPoint": 24.0
+              "attackPoint": -4.0
             },
             "big": {
               "size": 64,
-              "wavePower": 0.301758793969849,
-              "waveFrequ": 0.0243467336683417,
+              "wavePower": 0.0575376884422111,
+              "waveFrequ": 0.0469597989949749,
               "damage": 17,
               "speed": 0.0275,
-              "attackSpeed": 0.14,
+              "attackSpeed": 0.165,
               "isShoot": true,
               "isCamicadze": false,
               "hp": 128,
               "range": 110,
-              "delay": 146,
-              "attackPoint": 35.0
+              "delay": 154,
+              "attackPoint": -4.0
             }
           },
-          "bulletType": 16,
-          "globalTargetSpeed1": -0.00928643216080402,
-          "globalTargetSpeed2": 0.00226115577889447,
+          "bulletType": 10,
+          "globalTargetSpeed1": 0.0113366834170854,
+          "globalTargetSpeed2": 0.00267321608040201,
           "resourceSpawnQuantity": 90,
           "waves": [
             {
-              "big": 6,
-              "middle": -1,
-              "small": 0,
-              "bigSide": 571561,
-              "middleSide": 572059,
-              "smallSide": 2795,
+              "big": 5,
+              "middle": 1,
+              "small": 7,
+              "bigSide": 3241,
+              "smallSide": 1272,
+              "middleSide": 2512,
               "kind": "local",
-              "trigger": 1455.82914572864,
+              "trigger": 1983.36683417085,
               "power": 91,
               "seed": 0,
               "number": 1
             },
             {
-              "big": 4,
-              "middle": 16,
-              "small": 0,
-              "bigSide": 1477,
-              "middleSide": 571832,
-              "smallSide": 810,
+              "big": 8,
+              "middle": 0,
+              "small": -2,
+              "bigSide": 810,
+              "smallSide": 572802,
+              "middleSide": 568795,
               "kind": "local",
-              "trigger": 3176.88442211055,
+              "trigger": 3217.68844221106,
               "power": 126,
               "seed": 0,
               "number": 2
             },
             {
               "big": 10,
-              "middle": 4,
-              "small": 0,
-              "bigSide": 570029,
-              "middleSide": 572601,
+              "middle": 2,
+              "small": 7,
+              "bigSide": 572601,
               "smallSide": 571664,
+              "middleSide": 570095,
               "kind": "local",
               "trigger": 4431.60804020101,
               "power": 175,
@@ -3407,12 +3479,12 @@
             }
           ],
           "globalWave": {
-            "big": 3,
-            "middle": 47,
-            "small": 0,
-            "bigSide": 2512,
-            "middleSide": 376,
-            "smallSide": 570508,
+            "big": 13,
+            "middle": 4,
+            "small": 10,
+            "bigSide": 4234,
+            "smallSide": 572149,
+            "middleSide": 571866,
             "kind": "global",
             "trigger": 580.0,
             "power": 234,
@@ -3582,28 +3654,32 @@
                 "offset": [
                   -285,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   285,
                   0
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
                   -285,
                   55
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   285,
                   55
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 2,
@@ -3616,6 +3692,29 @@
             "damage": 4,
             "heartHp": 25,
             "heartBounds": 17.0
+          },
+          "appearances": {
+            "small": {
+              "size": 2,
+              "texture": "():<ImageTexture#-9223371880424012299>",
+              "attackPoint": -4.0,
+              "tint": "(0.7945, 0.4211, 1.0, 1.0)",
+              "eyesSeed": 568873
+            },
+            "middle": {
+              "size": 3,
+              "texture": "():<ImageTexture#-9223371879115389184>",
+              "attackPoint": -4.0,
+              "tint": "(0.7945, 0.4211, 1.0, 1.0)",
+              "eyesSeed": 568873
+            },
+            "big": {
+              "size": 4,
+              "texture": "():<ImageTexture#-9223371878712736193>",
+              "attackPoint": -4.0,
+              "tint": "(0.7945, 0.4211, 1.0, 1.0)",
+              "eyesSeed": 568873
+            }
           },
           "error": ""
         },
@@ -3643,7 +3742,7 @@
               843.0
             ],
             "target": "m1",
-            "bulletType": 16
+            "bulletType": 10
           },
           {
             "type": "spy_destroyed",
@@ -3657,12 +3756,12 @@
         "waves": {
           "localWaves": [],
           "globalWave": {
-            "big": 3,
-            "middle": 47,
-            "small": 0,
-            "bigSide": 2512,
-            "middleSide": 376,
-            "smallSide": 570508,
+            "big": 13,
+            "middle": 4,
+            "small": 10,
+            "bigSide": 4234,
+            "smallSide": 572149,
+            "middleSide": 571866,
             "kind": "global",
             "trigger": 1000000000.0,
             "power": 234,
@@ -3672,7 +3771,7 @@
           "nextLocal": 0,
           "activeWave": {},
           "remaining": 0,
-          "globalRemaining": 50,
+          "globalRemaining": 27,
           "globalStarted": false,
           "banner": "",
           "spawned": 0,
@@ -4465,28 +4564,32 @@
                 "offset": [
                   -285,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   285,
                   0
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
                   -285,
                   55
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   285,
                   55
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 2,
@@ -4758,7 +4861,7 @@
           "level": 127,
           "seed": 268385,
           "galaxySize": 5800.0,
-          "galaxyPower": 2566,
+          "galaxyPower": 1283,
           "presence": {
             "small": false,
             "middle": true,
@@ -4767,88 +4870,88 @@
           "settings": {
             "small": {
               "size": 1,
-              "wavePower": 0.270100502512563,
-              "waveFrequ": 0.0782914572864322,
-              "damage": 12,
+              "wavePower": 0.164572864321608,
+              "waveFrequ": 0.166733668341709,
+              "damage": 24,
               "speed": 0.13,
-              "attackSpeed": 0.78,
+              "attackSpeed": 0.88,
               "isShoot": false,
               "isCamicadze": true,
-              "hp": 4,
-              "range": 90,
+              "hp": 8,
+              "range": 80,
               "delay": 119,
               "attackPoint": 15.0
             },
             "middle": {
               "size": 8,
-              "wavePower": 0.35,
-              "waveFrequ": 0.0709949421512926,
-              "damage": 3,
+              "wavePower": 0.0665829145728643,
+              "waveFrequ": 0.15556349186104,
+              "damage": 8,
               "speed": 0.106066017177982,
               "attackSpeed": 0.707106781186547,
               "isShoot": false,
               "isCamicadze": false,
-              "hp": 16,
-              "range": 130,
+              "hp": 32,
+              "range": 120,
               "delay": 132,
-              "attackPoint": 24.0
+              "attackPoint": -4.0
             }
           },
-          "bulletType": 10,
-          "globalTargetSpeed1": -0.00944723618090452,
-          "globalTargetSpeed2": 0.00244206030150754,
+          "bulletType": 2,
+          "globalTargetSpeed1": 0.008,
+          "globalTargetSpeed2": 0.00275361809045226,
           "resourceSpawnQuantity": 90,
           "waves": [
             {
               "big": 0,
-              "middle": 93,
+              "middle": 47,
               "small": 0,
               "bigSide": 568881,
-              "middleSide": 569058,
-              "smallSide": 2557,
+              "smallSide": 569058,
+              "middleSide": 2557,
               "kind": "local",
               "trigger": 1621.95979899498,
-              "power": 372,
+              "power": 186,
               "seed": 0,
               "number": 1
             },
             {
               "big": 0,
-              "middle": 130,
+              "middle": 65,
               "small": 0,
               "bigSide": 3339,
-              "middleSide": 3794,
-              "smallSide": 569647,
+              "smallSide": 3794,
+              "middleSide": 569647,
               "kind": "local",
               "trigger": 3211.85929648241,
-              "power": 517,
+              "power": 258,
               "seed": 0,
               "number": 2
             },
             {
               "big": 0,
-              "middle": 180,
+              "middle": 90,
               "small": 0,
               "bigSide": 568735,
-              "middleSide": 2666,
-              "smallSide": 572920,
+              "smallSide": 2666,
+              "middleSide": 572920,
               "kind": "local",
               "trigger": 4670.60301507538,
-              "power": 718,
+              "power": 359,
               "seed": 0,
               "number": 3
             }
           ],
           "globalWave": {
             "big": 0,
-            "middle": 240,
+            "middle": 120,
             "small": 0,
             "bigSide": 571058,
-            "middleSide": 572381,
-            "smallSide": 3226,
+            "smallSide": 572381,
+            "middleSide": 3226,
             "kind": "global",
             "trigger": 580.0,
-            "power": 959,
+            "power": 480,
             "seed": 0,
             "number": 0
           },
@@ -5002,6 +5105,24 @@
               {
                 "profile": "lair_shoot",
                 "offset": [
+                  180.0,
+                  110.0
+                ],
+                "hp": 1664,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  -180.0,
+                  110.0
+                ],
+                "hp": 1664,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
                   0.0,
                   165.0
                 ],
@@ -5045,13 +5166,13 @@
                 "role": "boss_shooter"
               },
               {
-                "profile": "lair_shoot",
+                "profile": "lair_base",
                 "offset": [
                   0.0,
                   220.0
                 ],
-                "hp": 1664,
-                "role": "boss_shooter"
+                "hp": 2560,
+                "role": "boss_block"
               },
               {
                 "profile": "lair_base",
@@ -5124,24 +5245,6 @@
                 ],
                 "hp": 2560,
                 "role": "boss_block"
-              },
-              {
-                "profile": "lair_base",
-                "offset": [
-                  300.0,
-                  220.0
-                ],
-                "hp": 2560,
-                "role": "boss_block"
-              },
-              {
-                "profile": "lair_base",
-                "offset": [
-                  -300.0,
-                  220.0
-                ],
-                "hp": 2560,
-                "role": "boss_block"
               }
             ],
             "sideParts": [
@@ -5150,70 +5253,80 @@
                 "offset": [
                   -165,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   165,
                   0
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
                   -225,
                   55
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   225,
                   55
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
-                  -165,
+                  -225,
                   110
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
-                  165,
+                  225,
                   110
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
                   -165,
                   165
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   165,
                   165
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
-                  -345,
+                  -285,
                   220
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
-                  345,
+                  285,
                   220
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 5,
@@ -5226,6 +5339,15 @@
             "damage": 13,
             "heartHp": 25,
             "heartBounds": 17.0
+          },
+          "appearances": {
+            "middle": {
+              "size": 3,
+              "texture": "():<ImageTexture#-9223371871867631753>",
+              "attackPoint": -4.0,
+              "tint": "(0.2633, 0.4422, 1.0, 1.0)",
+              "eyesSeed": 572246
+            }
           },
           "error": ""
         },
@@ -5270,11 +5392,11 @@
           {
             "type": "enemy_shot",
             "position": [
-              770.0,
+              710.0,
               1008.0
             ],
-            "target": "m7",
-            "bulletType": 10
+            "target": "m6",
+            "bulletType": 2
           }
         ],
         "hits": [],
@@ -5282,21 +5404,21 @@
           "localWaves": [],
           "globalWave": {
             "big": 0,
-            "middle": 240,
+            "middle": 120,
             "small": 0,
             "bigSide": 571058,
-            "middleSide": 572381,
-            "smallSide": 3226,
+            "smallSide": 572381,
+            "middleSide": 3226,
             "kind": "global",
             "trigger": 1000000000.0,
-            "power": 959,
+            "power": 480,
             "seed": 0,
             "number": 0
           },
           "nextLocal": 0,
           "activeWave": {},
           "remaining": 0,
-          "globalRemaining": 240,
+          "globalRemaining": 120,
           "globalStarted": false,
           "banner": "",
           "spawned": 0,
@@ -5889,6 +6011,76 @@
               "id": "lair_shoot",
               "kind": "boss_shooter",
               "position": [
+                830.0,
+                935.0
+              ],
+              "bounds": 17.0,
+              "hp": 1664,
+              "maxHp": 1664,
+              "active": true,
+              "targetable": true,
+              "profile": "lair_shoot",
+              "as3": "gameObjects.AlienShootLair",
+              "role": "boss_shooter",
+              "size": 17,
+              "velocity": [
+                0.0,
+                0.0
+              ],
+              "rotation": 1.5707963267949,
+              "shooter": false,
+              "kamikaze": false,
+              "damage": 1,
+              "delay": 140,
+              "currentDelay": 0,
+              "age": 6,
+              "awake": true,
+              "offset": [
+                180.0,
+                110.0
+              ],
+              "attackDelay": 130,
+              "level": 127
+            },
+            {
+              "id": "lair_shoot",
+              "kind": "boss_shooter",
+              "position": [
+                470.0,
+                935.0
+              ],
+              "bounds": 17.0,
+              "hp": 1664,
+              "maxHp": 1664,
+              "active": true,
+              "targetable": true,
+              "profile": "lair_shoot",
+              "as3": "gameObjects.AlienShootLair",
+              "role": "boss_shooter",
+              "size": 17,
+              "velocity": [
+                0.0,
+                0.0
+              ],
+              "rotation": 1.5707963267949,
+              "shooter": false,
+              "kamikaze": false,
+              "damage": 1,
+              "delay": 140,
+              "currentDelay": 0,
+              "age": 6,
+              "awake": true,
+              "offset": [
+                -180.0,
+                110.0
+              ],
+              "attackDelay": 60,
+              "level": 127
+            },
+            {
+              "id": "lair_shoot",
+              "kind": "boss_shooter",
+              "position": [
                 650.0,
                 990.0
               ],
@@ -5915,76 +6107,6 @@
               "awake": true,
               "offset": [
                 0.0,
-                165.0
-              ],
-              "attackDelay": 130,
-              "level": 127
-            },
-            {
-              "id": "lair_shoot",
-              "kind": "boss_shooter",
-              "position": [
-                710.0,
-                990.0
-              ],
-              "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
-              "active": true,
-              "targetable": true,
-              "profile": "lair_shoot",
-              "as3": "gameObjects.AlienShootLair",
-              "role": "boss_shooter",
-              "size": 17,
-              "velocity": [
-                0.0,
-                0.0
-              ],
-              "rotation": 1.5707963267949,
-              "shooter": false,
-              "kamikaze": false,
-              "damage": 1,
-              "delay": 140,
-              "currentDelay": 0,
-              "age": 6,
-              "awake": true,
-              "offset": [
-                60.0,
-                165.0
-              ],
-              "attackDelay": 60,
-              "level": 127
-            },
-            {
-              "id": "lair_shoot",
-              "kind": "boss_shooter",
-              "position": [
-                590.0,
-                990.0
-              ],
-              "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
-              "active": true,
-              "targetable": true,
-              "profile": "lair_shoot",
-              "as3": "gameObjects.AlienShootLair",
-              "role": "boss_shooter",
-              "size": 17,
-              "velocity": [
-                0.0,
-                0.0
-              ],
-              "rotation": 1.5707963267949,
-              "shooter": false,
-              "kamikaze": false,
-              "damage": 1,
-              "delay": 140,
-              "currentDelay": 0,
-              "age": 6,
-              "awake": true,
-              "offset": [
-                -60.0,
                 165.0
               ],
               "attackDelay": 15,
@@ -5994,6 +6116,76 @@
               "id": "lair_shoot",
               "kind": "boss_shooter",
               "position": [
+                710.0,
+                990.0
+              ],
+              "bounds": 17.0,
+              "hp": 1664,
+              "maxHp": 1664,
+              "active": true,
+              "targetable": true,
+              "profile": "lair_shoot",
+              "as3": "gameObjects.AlienShootLair",
+              "role": "boss_shooter",
+              "size": 17,
+              "velocity": [
+                0.0,
+                0.0
+              ],
+              "rotation": 1.5707963267949,
+              "shooter": false,
+              "kamikaze": false,
+              "damage": 1,
+              "delay": 140,
+              "currentDelay": 0,
+              "age": 6,
+              "awake": true,
+              "offset": [
+                60.0,
+                165.0
+              ],
+              "attackDelay": 145,
+              "level": 127
+            },
+            {
+              "id": "lair_shoot",
+              "kind": "boss_shooter",
+              "position": [
+                590.0,
+                990.0
+              ],
+              "bounds": 17.0,
+              "hp": 1664,
+              "maxHp": 1664,
+              "active": true,
+              "targetable": true,
+              "profile": "lair_shoot",
+              "as3": "gameObjects.AlienShootLair",
+              "role": "boss_shooter",
+              "size": 17,
+              "velocity": [
+                0.0,
+                0.0
+              ],
+              "rotation": 1.5707963267949,
+              "shooter": false,
+              "kamikaze": false,
+              "damage": 1,
+              "delay": 140,
+              "currentDelay": 0,
+              "age": 6,
+              "awake": true,
+              "offset": [
+                -60.0,
+                165.0
+              ],
+              "attackDelay": 100,
+              "level": 127
+            },
+            {
+              "id": "lair_shoot",
+              "kind": "boss_shooter",
+              "position": [
                 770.0,
                 990.0
               ],
@@ -6022,7 +6214,7 @@
                 120.0,
                 165.0
               ],
-              "attackDelay": 145,
+              "attackDelay": 105,
               "level": 127
             },
             {
@@ -6057,25 +6249,25 @@
                 -120.0,
                 165.0
               ],
-              "attackDelay": 100,
+              "attackDelay": 130,
               "level": 127
             },
             {
-              "id": "lair_shoot",
-              "kind": "boss_shooter",
+              "id": "lair_base",
+              "kind": "boss_block",
               "position": [
                 650.0,
                 1045.0
               ],
-              "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "bounds": 25.0,
+              "hp": 2560,
+              "maxHp": 2560,
               "active": true,
               "targetable": true,
-              "profile": "lair_shoot",
-              "as3": "gameObjects.AlienShootLair",
-              "role": "boss_shooter",
-              "size": 17,
+              "profile": "lair_base",
+              "as3": "gameObjects.AlienBaseUnit",
+              "role": "boss_block",
+              "size": 28,
               "velocity": [
                 0.0,
                 0.0
@@ -6083,8 +6275,8 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
-              "damage": 1,
-              "delay": 140,
+              "damage": 0,
+              "delay": 1000,
               "currentDelay": 0,
               "age": 6,
               "awake": true,
@@ -6092,7 +6284,7 @@
                 0.0,
                 220.0
               ],
-              "attackDelay": 105,
+              "attackDelay": 783,
               "level": 127
             },
             {
@@ -6127,7 +6319,7 @@
                 60.0,
                 220.0
               ],
-              "attackDelay": 974,
+              "attackDelay": 160,
               "level": 127
             },
             {
@@ -6162,7 +6354,7 @@
                 -60.0,
                 220.0
               ],
-              "attackDelay": 783,
+              "attackDelay": 703,
               "level": 127
             },
             {
@@ -6197,7 +6389,7 @@
                 120.0,
                 220.0
               ],
-              "attackDelay": 160,
+              "attackDelay": 884,
               "level": 127
             },
             {
@@ -6232,7 +6424,7 @@
                 -120.0,
                 220.0
               ],
-              "attackDelay": 703,
+              "attackDelay": 276,
               "level": 127
             },
             {
@@ -6267,7 +6459,7 @@
                 180.0,
                 220.0
               ],
-              "attackDelay": 884,
+              "attackDelay": 341,
               "level": 127
             },
             {
@@ -6302,7 +6494,7 @@
                 -180.0,
                 220.0
               ],
-              "attackDelay": 276,
+              "attackDelay": 728,
               "level": 127
             },
             {
@@ -6337,7 +6529,7 @@
                 240.0,
                 220.0
               ],
-              "attackDelay": 341,
+              "attackDelay": 10,
               "level": 127
             },
             {
@@ -6370,76 +6562,6 @@
               "awake": true,
               "offset": [
                 -240.0,
-                220.0
-              ],
-              "attackDelay": 728,
-              "level": 127
-            },
-            {
-              "id": "lair_base",
-              "kind": "boss_block",
-              "position": [
-                950.0,
-                1045.0
-              ],
-              "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
-              "active": true,
-              "targetable": true,
-              "profile": "lair_base",
-              "as3": "gameObjects.AlienBaseUnit",
-              "role": "boss_block",
-              "size": 28,
-              "velocity": [
-                0.0,
-                0.0
-              ],
-              "rotation": 1.5707963267949,
-              "shooter": false,
-              "kamikaze": false,
-              "damage": 0,
-              "delay": 1000,
-              "currentDelay": 0,
-              "age": 6,
-              "awake": true,
-              "offset": [
-                300.0,
-                220.0
-              ],
-              "attackDelay": 10,
-              "level": 127
-            },
-            {
-              "id": "lair_base",
-              "kind": "boss_block",
-              "position": [
-                350.0,
-                1045.0
-              ],
-              "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
-              "active": true,
-              "targetable": true,
-              "profile": "lair_base",
-              "as3": "gameObjects.AlienBaseUnit",
-              "role": "boss_block",
-              "size": 28,
-              "velocity": [
-                0.0,
-                0.0
-              ],
-              "rotation": 1.5707963267949,
-              "shooter": false,
-              "kamikaze": false,
-              "damage": 0,
-              "delay": 1000,
-              "currentDelay": 0,
-              "age": 6,
-              "awake": true,
-              "offset": [
-                -300.0,
                 220.0
               ],
               "attackDelay": 673,
@@ -6608,6 +6730,24 @@
               {
                 "profile": "lair_shoot",
                 "offset": [
+                  180.0,
+                  110.0
+                ],
+                "hp": 1664,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  -180.0,
+                  110.0
+                ],
+                "hp": 1664,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
                   0.0,
                   165.0
                 ],
@@ -6651,13 +6791,13 @@
                 "role": "boss_shooter"
               },
               {
-                "profile": "lair_shoot",
+                "profile": "lair_base",
                 "offset": [
                   0.0,
                   220.0
                 ],
-                "hp": 1664,
-                "role": "boss_shooter"
+                "hp": 2560,
+                "role": "boss_block"
               },
               {
                 "profile": "lair_base",
@@ -6730,24 +6870,6 @@
                 ],
                 "hp": 2560,
                 "role": "boss_block"
-              },
-              {
-                "profile": "lair_base",
-                "offset": [
-                  300.0,
-                  220.0
-                ],
-                "hp": 2560,
-                "role": "boss_block"
-              },
-              {
-                "profile": "lair_base",
-                "offset": [
-                  -300.0,
-                  220.0
-                ],
-                "hp": 2560,
-                "role": "boss_block"
               }
             ],
             "sideParts": [
@@ -6756,70 +6878,80 @@
                 "offset": [
                   -165,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   165,
                   0
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
                   -225,
                   55
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   225,
                   55
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
-                  -165,
+                  -225,
                   110
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
-                  165,
+                  225,
                   110
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
                   -165,
                   165
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   165,
                   165
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
-                  -345,
+                  -285,
                   220
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
-                  345,
+                  285,
                   220
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 5,
@@ -6855,7 +6987,7 @@
               "type": "lair_shot",
               "frame": 2,
               "part": "lair_shoot",
-              "target": "m7"
+              "target": "m6"
             }
           ]
         },
@@ -7110,7 +7242,7 @@
               "hp": 1,
               "range": 50,
               "delay": 171,
-              "attackPoint": 15.0
+              "attackPoint": -4.0
             }
           },
           "bulletType": 4,
@@ -7123,8 +7255,8 @@
               "middle": 0,
               "small": 3,
               "bigSide": 804,
-              "middleSide": 826,
-              "smallSide": 2368,
+              "smallSide": 826,
+              "middleSide": 2368,
               "kind": "local",
               "trigger": 465.452261306533,
               "power": 3,
@@ -7136,8 +7268,8 @@
               "middle": 0,
               "small": 5,
               "bigSide": 572626,
-              "middleSide": 466,
-              "smallSide": 546,
+              "smallSide": 466,
+              "middleSide": 546,
               "kind": "local",
               "trigger": 881.909547738694,
               "power": 5,
@@ -7149,8 +7281,8 @@
               "middle": 0,
               "small": 7,
               "bigSide": 570006,
-              "middleSide": 569041,
-              "smallSide": 3830,
+              "smallSide": 569041,
+              "middleSide": 3830,
               "kind": "local",
               "trigger": 1192.8391959799,
               "power": 7,
@@ -7163,8 +7295,8 @@
             "middle": 0,
             "small": 11,
             "bigSide": 570450,
-            "middleSide": 570511,
-            "smallSide": 571772,
+            "smallSide": 570511,
+            "middleSide": 571772,
             "kind": "global",
             "trigger": 150.0,
             "power": 11,
@@ -7180,14 +7312,16 @@
                 "offset": [
                   -45,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   45,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -7200,6 +7334,15 @@
             "damage": 1,
             "heartHp": 25,
             "heartBounds": 17.0
+          },
+          "appearances": {
+            "small": {
+              "size": 2,
+              "texture": "():<ImageTexture#-9223371867572664804>",
+              "attackPoint": -4.0,
+              "tint": "(0.5834, 0.8714, 1.0, 1.0)",
+              "eyesSeed": 571920
+            }
           },
           "error": ""
         },
@@ -7221,8 +7364,8 @@
             "middle": 0,
             "small": 11,
             "bigSide": 570450,
-            "middleSide": 570511,
-            "smallSide": 571772,
+            "smallSide": 570511,
+            "middleSide": 571772,
             "kind": "global",
             "trigger": 1000000000.0,
             "power": 11,
@@ -7275,14 +7418,16 @@
                 "offset": [
                   -45,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   45,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -7550,79 +7695,79 @@
           "galaxySize": 3200.0,
           "galaxyPower": 166,
           "presence": {
-            "small": false,
+            "small": true,
             "middle": true,
             "big": true
           },
           "settings": {
             "small": {
               "size": 1,
-              "wavePower": 0.217336683417085,
-              "waveFrequ": 0.184824120603015,
-              "damage": 2,
-              "speed": 0.07,
-              "attackSpeed": 0.12,
+              "wavePower": 0.343969849246231,
+              "waveFrequ": 0.131557788944724,
+              "damage": 4,
+              "speed": 0.05,
+              "attackSpeed": 0.1,
               "isShoot": false,
-              "isCamicadze": false,
+              "isCamicadze": true,
               "hp": 1,
               "range": 50,
-              "delay": 171,
-              "attackPoint": 15.0
+              "delay": 162,
+              "attackPoint": -4.0
             },
             "middle": {
               "size": 8,
-              "wavePower": 0.0560301507537688,
-              "waveFrequ": 0.0759695627224542,
+              "wavePower": 0.316834170854271,
+              "waveFrequ": 0.016984775950109,
               "damage": 2,
               "speed": 0.0353553390593274,
               "attackSpeed": 0.14142135623731,
               "isShoot": true,
               "isCamicadze": false,
               "hp": 4,
-              "range": 90,
-              "delay": 162,
-              "attackPoint": 24.0
+              "range": 80,
+              "delay": 154,
+              "attackPoint": -4.0
             },
             "big": {
               "size": 64,
-              "wavePower": 0.340954773869347,
-              "waveFrequ": 0.019070351758794,
+              "wavePower": 0.0590452261306533,
+              "waveFrequ": 0.0534924623115578,
               "damage": 8,
               "speed": 0.02,
               "attackSpeed": 0.125,
-              "isShoot": true,
+              "isShoot": false,
               "isCamicadze": false,
               "hp": 32,
-              "range": 140,
+              "range": 110,
               "delay": 154,
-              "attackPoint": 35.0
+              "attackPoint": -4.0
             }
           },
-          "bulletType": 9,
-          "globalTargetSpeed1": -0.0106532663316583,
-          "globalTargetSpeed2": 0.0033264824120603,
+          "bulletType": 6,
+          "globalTargetSpeed1": 0.011035175879397,
+          "globalTargetSpeed2": 0.00335663316582915,
           "resourceSpawnQuantity": 90,
           "waves": [
             {
               "big": 2,
-              "middle": 1,
-              "small": 0,
-              "bigSide": 3845,
-              "middleSide": 569814,
-              "smallSide": 3973,
+              "middle": 0,
+              "small": 1,
+              "bigSide": 3973,
+              "smallSide": 2067,
+              "middleSide": 3142,
               "kind": "local",
-              "trigger": 1356.11390284757,
+              "trigger": 1303.04857621441,
               "power": 33,
               "seed": 0,
               "number": 1
             },
             {
               "big": 1,
-              "middle": 8,
-              "small": 0,
-              "bigSide": 1349,
-              "middleSide": 572473,
+              "middle": 0,
+              "small": 30,
+              "bigSide": 572473,
               "smallSide": 571174,
+              "middleSide": 1380,
               "kind": "local",
               "trigger": 2270.01675041876,
               "power": 46,
@@ -7631,12 +7776,12 @@
             }
           ],
           "globalWave": {
-            "big": 2,
-            "middle": 14,
-            "small": 0,
-            "bigSide": 1534,
-            "middleSide": 569215,
-            "smallSide": 3721,
+            "big": 4,
+            "middle": 0,
+            "small": 23,
+            "bigSide": 3303,
+            "smallSide": 572322,
+            "middleSide": 2617,
             "kind": "global",
             "trigger": 320.0,
             "power": 87,
@@ -7707,14 +7852,16 @@
                 "offset": [
                   -225,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   225,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -7727,6 +7874,29 @@
             "damage": 1,
             "heartHp": 25,
             "heartBounds": 17.0
+          },
+          "appearances": {
+            "small": {
+              "size": 2,
+              "texture": "():<ImageTexture#-9223371847205123899>",
+              "attackPoint": -4.0,
+              "tint": "(0.5342, 0.8467, 1.0, 1.0)",
+              "eyesSeed": 570313
+            },
+            "middle": {
+              "size": 3,
+              "texture": "():<ImageTexture#-9223371847087683385>",
+              "attackPoint": -4.0,
+              "tint": "(0.5342, 0.8467, 1.0, 1.0)",
+              "eyesSeed": 570313
+            },
+            "big": {
+              "size": 4,
+              "texture": "():<ImageTexture#-9223371846970242874>",
+              "attackPoint": -4.0,
+              "tint": "(0.5342, 0.8467, 1.0, 1.0)",
+              "eyesSeed": 570313
+            }
           },
           "error": ""
         },
@@ -7785,12 +7955,12 @@
         "waves": {
           "localWaves": [],
           "globalWave": {
-            "big": 2,
-            "middle": 14,
-            "small": 0,
-            "bigSide": 1534,
-            "middleSide": 569215,
-            "smallSide": 3721,
+            "big": 4,
+            "middle": 0,
+            "small": 23,
+            "bigSide": 3303,
+            "smallSide": 572322,
+            "middleSide": 2617,
             "kind": "global",
             "trigger": 1000000000.0,
             "power": 87,
@@ -7800,7 +7970,7 @@
           "nextLocal": 0,
           "activeWave": {},
           "remaining": 0,
-          "globalRemaining": 16,
+          "globalRemaining": 27,
           "globalStarted": false,
           "banner": "",
           "spawned": 0,
@@ -8109,14 +8279,16 @@
                 "offset": [
                   -225,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   225,
                   0
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 0,
@@ -8147,6 +8319,1023 @@
             {
               "type": "boss_activated",
               "frame": 0
+            }
+          ]
+        },
+        "cameraLock": {
+          "locked": true,
+          "target": "(75.0, 785.0)"
+        },
+        "waveBanner": "",
+        "waveBannerFrames": 0,
+        "error": ""
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": true,
+        "targetable": true,
+        "activated": true,
+        "activationFrame": 0
+      }
+    },
+    {
+      "name": "shield-rays",
+      "file": "shield-rays.png",
+      "description": "Bouclier type 20 du vaisseau et rayons du boss, aliens et tirs",
+      "level": 7,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        785.0
+      ],
+      "enemies": {
+        "database": {
+          "ok": true,
+          "error": "",
+          "count": 14,
+          "profiles": [
+            {
+              "id": "alien_big",
+              "label": "Alien grand",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "alien",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "exact",
+              "source": "AlienSettings.init(64, niveau, hpMultiplier)",
+              "note": ""
+            },
+            {
+              "id": "alien_middle",
+              "label": "Alien moyen",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "alien",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "exact",
+              "source": "AlienSettings.init(8, niveau, hpMultiplier)",
+              "note": ""
+            },
+            {
+              "id": "alien_small",
+              "label": "Alien petit",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "alien",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "exact",
+              "source": "AlienSettings.init(1, niveau, hpMultiplier)",
+              "note": ""
+            },
+            {
+              "id": "alien_spy",
+              "label": "Espion alien",
+              "as3": "gameObjects.AlienSpy",
+              "object": "alien_spy",
+              "role": "spy",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 5,
+              "certainty": "formula",
+              "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
+              "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "lair_base",
+              "label": "Bloc de base",
+              "as3": "gameObjects.AlienBaseUnit",
+              "object": "lair_b",
+              "role": "boss_block",
+              "size": 28,
+              "bounds": 25.0,
+              "hpBase": 20,
+              "certainty": "exact",
+              "source": "lair_b + AlienBaseUnit",
+              "note": ""
+            },
+            {
+              "id": "lair_beamer",
+              "label": "Faisceau mobile",
+              "as3": "gameObjects.AlienBeamer",
+              "object": "beamM",
+              "role": "boss_beam",
+              "size": 0,
+              "bounds": 0.0,
+              "hpBase": 0,
+              "certainty": "exact",
+              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "note": ""
+            },
+            {
+              "id": "lair_egg",
+              "label": "Œuf alien",
+              "as3": "gameObjects.AlienEgg",
+              "object": "lair_e",
+              "role": "boss_egg",
+              "size": 17,
+              "bounds": 17.0,
+              "hpBase": 13,
+              "certainty": "exact",
+              "source": "lair_e + AlienEgg",
+              "note": ""
+            },
+            {
+              "id": "lair_hand",
+              "label": "Main alien",
+              "as3": "gameObjects.AlienPart",
+              "object": "enemyHand_",
+              "role": "decor",
+              "size": 0,
+              "bounds": 0.0,
+              "hpBase": 0,
+              "certainty": "exact",
+              "source": "AlienPart / Enemy_hand, composition d'alien_B",
+              "note": ""
+            },
+            {
+              "id": "lair_heart",
+              "label": "Cœur alien",
+              "as3": "gameObjects.AlienHeart",
+              "object": "lair_h",
+              "role": "boss_heart",
+              "size": 17,
+              "bounds": 17.0,
+              "hpBase": 25,
+              "certainty": "exact",
+              "source": "lair_h : HP 25, bounds 17",
+              "note": ""
+            },
+            {
+              "id": "lair_pipes",
+              "label": "Conduits de base",
+              "as3": "engine.MSprite",
+              "object": "lair_c",
+              "role": "decor",
+              "size": 0,
+              "bounds": 0.0,
+              "hpBase": 0,
+              "certainty": "exact",
+              "source": "AlienBaseGenerator.addLairObj",
+              "note": ""
+            },
+            {
+              "id": "lair_ray",
+              "label": "Rayon de base",
+              "as3": "gameObjects.AlienBaseRay",
+              "object": "lair_i_er4",
+              "role": "boss_ray",
+              "size": 0,
+              "bounds": 0.0,
+              "hpBase": 0,
+              "certainty": "exact",
+              "source": "AlienBaseRay.update : 44 pas de 10 px, rayon 25",
+              "note": ""
+            },
+            {
+              "id": "lair_shoot",
+              "label": "Tourelle alien",
+              "as3": "gameObjects.AlienShootLair",
+              "object": "lair_s",
+              "role": "boss_shooter",
+              "size": 17,
+              "bounds": 17.0,
+              "hpBase": 13,
+              "certainty": "exact",
+              "source": "lair_s + AlienShootLair.baseShoot",
+              "note": ""
+            },
+            {
+              "id": "lair_side",
+              "label": "Paroi de base",
+              "as3": "engine.MSprite",
+              "object": "lair_",
+              "role": "decor",
+              "size": 0,
+              "bounds": 0.0,
+              "hpBase": 0,
+              "certainty": "exact",
+              "source": "AlienBaseGenerator.addSides",
+              "note": ""
+            },
+            {
+              "id": "lair_taker",
+              "label": "Bras ravisseur",
+              "as3": "gameObjects.AlieBaseTaker",
+              "object": "lair_i_t",
+              "role": "boss_taker",
+              "size": 0,
+              "bounds": 0.0,
+              "hpBase": 0,
+              "certainty": "exact",
+              "source": "AlieBaseTaker.update",
+              "note": ""
+            }
+          ]
+        },
+        "config": {
+          "level": 7,
+          "seed": 266345,
+          "galaxySize": 3200.0,
+          "galaxyPower": 166,
+          "presence": {
+            "small": true,
+            "middle": true,
+            "big": true
+          },
+          "settings": {
+            "small": {
+              "size": 1,
+              "wavePower": 0.343969849246231,
+              "waveFrequ": 0.131557788944724,
+              "damage": 4,
+              "speed": 0.05,
+              "attackSpeed": 0.1,
+              "isShoot": false,
+              "isCamicadze": true,
+              "hp": 1,
+              "range": 50,
+              "delay": 162,
+              "attackPoint": -4.0
+            },
+            "middle": {
+              "size": 8,
+              "wavePower": 0.316834170854271,
+              "waveFrequ": 0.016984775950109,
+              "damage": 2,
+              "speed": 0.0353553390593274,
+              "attackSpeed": 0.14142135623731,
+              "isShoot": true,
+              "isCamicadze": false,
+              "hp": 4,
+              "range": 80,
+              "delay": 154,
+              "attackPoint": -4.0
+            },
+            "big": {
+              "size": 64,
+              "wavePower": 0.0590452261306533,
+              "waveFrequ": 0.0534924623115578,
+              "damage": 8,
+              "speed": 0.02,
+              "attackSpeed": 0.125,
+              "isShoot": false,
+              "isCamicadze": false,
+              "hp": 32,
+              "range": 110,
+              "delay": 154,
+              "attackPoint": -4.0
+            }
+          },
+          "bulletType": 6,
+          "globalTargetSpeed1": 0.011035175879397,
+          "globalTargetSpeed2": 0.00335663316582915,
+          "resourceSpawnQuantity": 90,
+          "waves": [
+            {
+              "big": 2,
+              "middle": 0,
+              "small": 1,
+              "bigSide": 3973,
+              "smallSide": 2067,
+              "middleSide": 3142,
+              "kind": "local",
+              "trigger": 1303.04857621441,
+              "power": 33,
+              "seed": 0,
+              "number": 1
+            },
+            {
+              "big": 1,
+              "middle": 0,
+              "small": 30,
+              "bigSide": 572473,
+              "smallSide": 571174,
+              "middleSide": 1380,
+              "kind": "local",
+              "trigger": 2270.01675041876,
+              "power": 46,
+              "seed": 0,
+              "number": 2
+            }
+          ],
+          "globalWave": {
+            "big": 4,
+            "middle": 0,
+            "small": 23,
+            "bigSide": 3303,
+            "smallSide": 572322,
+            "middleSide": 2617,
+            "kind": "global",
+            "trigger": 320.0,
+            "power": 87,
+            "seed": 0,
+            "number": 0
+          },
+          "boss": {
+            "heart": "(450.0, 825.0)",
+            "parts": [
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  60.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  -60.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  120.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  -120.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  180.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  -180.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              }
+            ],
+            "sideParts": [
+              {
+                "side": "left",
+                "offset": [
+                  -225,
+                  0
+                ],
+                "scaleX": 1
+              },
+              {
+                "side": "right",
+                "offset": [
+                  225,
+                  0
+                ],
+                "scaleX": -1
+              }
+            ],
+            "baseBlocks": 0,
+            "rowLimit": 4,
+            "interior": "lair_i_p",
+            "sideKey": "4",
+            "beamCount": 4,
+            "taker": false,
+            "rayCount": 2,
+            "damage": 1,
+            "heartHp": 25,
+            "heartBounds": 17.0
+          },
+          "appearances": {
+            "small": {
+              "size": 2,
+              "texture": "():<ImageTexture#-9223371828062320846>",
+              "attackPoint": -4.0,
+              "tint": "(0.5342, 0.8467, 1.0, 1.0)",
+              "eyesSeed": 570313
+            },
+            "middle": {
+              "size": 3,
+              "texture": "():<ImageTexture#-9223371827944880195>",
+              "attackPoint": -4.0,
+              "tint": "(0.5342, 0.8467, 1.0, 1.0)",
+              "eyesSeed": 570313
+            },
+            "big": {
+              "size": 4,
+              "texture": "():<ImageTexture#-9223371827827439747>",
+              "attackPoint": -4.0,
+              "tint": "(0.5342, 0.8467, 1.0, 1.0)",
+              "eyesSeed": 570313
+            }
+          },
+          "error": ""
+        },
+        "enemies": [],
+        "spies": [
+          {
+            "id": "alien_spy",
+            "kind": "spy",
+            "position": [
+              50.0,
+              1225.0
+            ],
+            "bounds": 15.0,
+            "hp": 8,
+            "maxHp": 8,
+            "active": true,
+            "targetable": true,
+            "profile": "alien_spy",
+            "as3": "gameObjects.AlienSpy",
+            "role": "spy",
+            "size": 1,
+            "velocity": [
+              0.0,
+              0.0
+            ],
+            "rotation": 0.0,
+            "shooter": false,
+            "kamikaze": false,
+            "damage": 0,
+            "delay": 0,
+            "currentDelay": 0,
+            "age": 40,
+            "phase": 0,
+            "target": "",
+            "headVisible": true,
+            "attachedFrames": 0
+          }
+        ],
+        "enemyCount": 0,
+        "spyCount": 1,
+        "population": 7,
+        "spawned": 1,
+        "destroyed": 0,
+        "score": 0,
+        "dropped": 0,
+        "events": [
+          {
+            "type": "spy_spawned",
+            "position": [
+              50.0,
+              1225.0
+            ]
+          },
+          {
+            "type": "enemy_shot",
+            "position": [
+              270.0,
+              843.0
+            ],
+            "target": "m6",
+            "bulletType": 6
+          }
+        ],
+        "hits": [
+          {
+            "target": "m7",
+            "amount": 3,
+            "destroyed": false
+          },
+          {
+            "target": "m8",
+            "amount": 2,
+            "destroyed": false
+          },
+          {
+            "target": "m11",
+            "amount": 2,
+            "destroyed": false
+          },
+          {
+            "target": "m7",
+            "amount": 3,
+            "destroyed": false
+          },
+          {
+            "target": "m7",
+            "amount": 3,
+            "destroyed": false
+          },
+          {
+            "target": "m7",
+            "amount": 3,
+            "destroyed": false
+          },
+          {
+            "target": "m8",
+            "amount": 2,
+            "destroyed": false
+          },
+          {
+            "target": "m11",
+            "amount": 2,
+            "destroyed": false
+          },
+          {
+            "target": "m7",
+            "amount": 3,
+            "destroyed": false
+          },
+          {
+            "target": "m7",
+            "amount": 3,
+            "destroyed": false
+          },
+          {
+            "target": "m7",
+            "amount": 3,
+            "destroyed": false
+          },
+          {
+            "target": "m8",
+            "amount": 2,
+            "destroyed": true
+          },
+          {
+            "target": "m11",
+            "amount": 2,
+            "destroyed": false
+          },
+          {
+            "target": "m7",
+            "amount": 3,
+            "destroyed": false
+          }
+        ],
+        "waves": {
+          "localWaves": [],
+          "globalWave": {
+            "big": 4,
+            "middle": 0,
+            "small": 23,
+            "bigSide": 3303,
+            "smallSide": 572322,
+            "middleSide": 2617,
+            "kind": "global",
+            "trigger": 1000000000.0,
+            "power": 87,
+            "seed": 0,
+            "number": 0
+          },
+          "nextLocal": 0,
+          "activeWave": {},
+          "remaining": 0,
+          "globalRemaining": 27,
+          "globalStarted": false,
+          "banner": "",
+          "spawned": 0,
+          "localSpawned": 0,
+          "globalSpawned": 0,
+          "globalPos": 320.0,
+          "events": []
+        },
+        "boss": {
+          "phase": "active",
+          "started": 2,
+          "defeated": false,
+          "heart": {
+            "id": "alien_heart",
+            "kind": "alien_heart",
+            "position": [
+              450.0,
+              825.0
+            ],
+            "bounds": 17.0,
+            "hp": 25,
+            "maxHp": 25,
+            "active": true,
+            "targetable": true,
+            "activated": true,
+            "activationFrame": 0
+          },
+          "parts": [
+            {
+              "id": "lair_shoot",
+              "kind": "boss_shooter",
+              "position": [
+                510.0,
+                825.0
+              ],
+              "bounds": 17.0,
+              "hp": 104,
+              "maxHp": 104,
+              "active": true,
+              "targetable": true,
+              "profile": "lair_shoot",
+              "as3": "gameObjects.AlienShootLair",
+              "role": "boss_shooter",
+              "size": 17,
+              "velocity": [
+                0.0,
+                0.0
+              ],
+              "rotation": 1.5707963267949,
+              "shooter": false,
+              "kamikaze": false,
+              "damage": 1,
+              "delay": 140,
+              "currentDelay": 0,
+              "age": 40,
+              "awake": true,
+              "offset": [
+                60.0,
+                0.0
+              ],
+              "attackDelay": 16,
+              "level": 7
+            },
+            {
+              "id": "lair_shoot",
+              "kind": "boss_shooter",
+              "position": [
+                390.0,
+                825.0
+              ],
+              "bounds": 17.0,
+              "hp": 103,
+              "maxHp": 104,
+              "active": true,
+              "targetable": true,
+              "profile": "lair_shoot",
+              "as3": "gameObjects.AlienShootLair",
+              "role": "boss_shooter",
+              "size": 17,
+              "velocity": [
+                0.0,
+                0.0
+              ],
+              "rotation": 1.5707963267949,
+              "shooter": false,
+              "kamikaze": false,
+              "damage": 1,
+              "delay": 140,
+              "currentDelay": 0,
+              "age": 40,
+              "awake": true,
+              "offset": [
+                -60.0,
+                0.0
+              ],
+              "attackDelay": 15,
+              "level": 7
+            },
+            {
+              "id": "lair_shoot",
+              "kind": "boss_shooter",
+              "position": [
+                570.0,
+                825.0
+              ],
+              "bounds": 17.0,
+              "hp": 104,
+              "maxHp": 104,
+              "active": true,
+              "targetable": true,
+              "profile": "lair_shoot",
+              "as3": "gameObjects.AlienShootLair",
+              "role": "boss_shooter",
+              "size": 17,
+              "velocity": [
+                0.0,
+                0.0
+              ],
+              "rotation": 1.5707963267949,
+              "shooter": false,
+              "kamikaze": false,
+              "damage": 1,
+              "delay": 140,
+              "currentDelay": 0,
+              "age": 40,
+              "awake": true,
+              "offset": [
+                120.0,
+                0.0
+              ],
+              "attackDelay": 25,
+              "level": 7
+            },
+            {
+              "id": "lair_shoot",
+              "kind": "boss_shooter",
+              "position": [
+                330.0,
+                825.0
+              ],
+              "bounds": 17.0,
+              "hp": 104,
+              "maxHp": 104,
+              "active": true,
+              "targetable": true,
+              "profile": "lair_shoot",
+              "as3": "gameObjects.AlienShootLair",
+              "role": "boss_shooter",
+              "size": 17,
+              "velocity": [
+                0.0,
+                0.0
+              ],
+              "rotation": 1.5707963267949,
+              "shooter": false,
+              "kamikaze": false,
+              "damage": 1,
+              "delay": 140,
+              "currentDelay": 0,
+              "age": 40,
+              "awake": true,
+              "offset": [
+                -120.0,
+                0.0
+              ],
+              "attackDelay": 73,
+              "level": 7
+            },
+            {
+              "id": "lair_shoot",
+              "kind": "boss_shooter",
+              "position": [
+                630.0,
+                825.0
+              ],
+              "bounds": 17.0,
+              "hp": 104,
+              "maxHp": 104,
+              "active": true,
+              "targetable": true,
+              "profile": "lair_shoot",
+              "as3": "gameObjects.AlienShootLair",
+              "role": "boss_shooter",
+              "size": 17,
+              "velocity": [
+                0.0,
+                0.0
+              ],
+              "rotation": 1.5707963267949,
+              "shooter": false,
+              "kamikaze": false,
+              "damage": 1,
+              "delay": 140,
+              "currentDelay": 0,
+              "age": 40,
+              "awake": true,
+              "offset": [
+                180.0,
+                0.0
+              ],
+              "attackDelay": 52,
+              "level": 7
+            },
+            {
+              "id": "lair_shoot",
+              "kind": "boss_shooter",
+              "position": [
+                270.0,
+                825.0
+              ],
+              "bounds": 17.0,
+              "hp": 104,
+              "maxHp": 104,
+              "active": true,
+              "targetable": true,
+              "profile": "lair_shoot",
+              "as3": "gameObjects.AlienShootLair",
+              "role": "boss_shooter",
+              "size": 17,
+              "velocity": [
+                0.0,
+                0.0
+              ],
+              "rotation": 1.5707963267949,
+              "shooter": false,
+              "kamikaze": false,
+              "damage": 1,
+              "delay": 140,
+              "currentDelay": 0,
+              "age": 40,
+              "awake": true,
+              "offset": [
+                -180.0,
+                0.0
+              ],
+              "attackDelay": 123,
+              "level": 7
+            }
+          ],
+          "partCount": 6,
+          "activeParts": 6,
+          "beams": 4,
+          "rays": 2,
+          "taker": {},
+          "plan": {
+            "heart": "(450.0, 825.0)",
+            "parts": [
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  60.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  -60.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  120.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  -120.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  180.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              },
+              {
+                "profile": "lair_shoot",
+                "offset": [
+                  -180.0,
+                  0.0
+                ],
+                "hp": 104,
+                "role": "boss_shooter"
+              }
+            ],
+            "sideParts": [
+              {
+                "side": "left",
+                "offset": [
+                  -225,
+                  0
+                ],
+                "scaleX": 1
+              },
+              {
+                "side": "right",
+                "offset": [
+                  225,
+                  0
+                ],
+                "scaleX": -1
+              }
+            ],
+            "baseBlocks": 0,
+            "rowLimit": 4,
+            "interior": "lair_i_p",
+            "sideKey": "4",
+            "beamCount": 4,
+            "taker": false,
+            "rayCount": 2,
+            "damage": 1,
+            "heartHp": 25,
+            "heartBounds": 17.0
+          },
+          "beamFrequency": 210.0,
+          "heartPulse": 1.0,
+          "heartDelay": 40,
+          "beamPhase": 0,
+          "partsFrame2": 0,
+          "events": [
+            {
+              "type": "boss_activated",
+              "frame": 0,
+              "parts": 6,
+              "interior": "lair_i_p"
+            }
+          ],
+          "attackEvents": [
+            {
+              "type": "boss_activated",
+              "frame": 0
+            },
+            {
+              "type": "beam_hit",
+              "frame": 1,
+              "target": "m7"
+            },
+            {
+              "type": "ray_hit",
+              "frame": 1,
+              "target": "m8"
+            },
+            {
+              "type": "ray_hit",
+              "frame": 1,
+              "target": "m11"
+            },
+            {
+              "type": "beam_hit",
+              "frame": 6,
+              "target": "m7"
+            },
+            {
+              "type": "beam_hit",
+              "frame": 11,
+              "target": "m7"
+            },
+            {
+              "type": "lair_shot",
+              "frame": 14,
+              "part": "lair_shoot",
+              "target": "m6"
+            },
+            {
+              "type": "beam_hit",
+              "frame": 16,
+              "target": "m7"
+            },
+            {
+              "type": "ray_hit",
+              "frame": 17,
+              "target": "m8"
+            },
+            {
+              "type": "ray_hit",
+              "frame": 17,
+              "target": "m11"
+            },
+            {
+              "type": "beam_hit",
+              "frame": 21,
+              "target": "m7"
+            },
+            {
+              "type": "beam_hit",
+              "frame": 26,
+              "target": "m7"
+            },
+            {
+              "type": "beam_hit",
+              "frame": 31,
+              "target": "m7"
+            },
+            {
+              "type": "ray_hit",
+              "frame": 33,
+              "target": "m8"
+            },
+            {
+              "type": "ray_hit",
+              "frame": 33,
+              "target": "m11"
+            },
+            {
+              "type": "beam_hit",
+              "frame": 36,
+              "target": "m7"
             }
           ]
         },
@@ -8384,92 +9573,92 @@
           "galaxySize": 5800.0,
           "galaxyPower": 626,
           "presence": {
-            "small": false,
+            "small": true,
             "middle": true,
             "big": true
           },
           "settings": {
             "small": {
               "size": 1,
-              "wavePower": 0.176633165829146,
-              "waveFrequ": 0.19286432160804,
-              "damage": 1,
+              "wavePower": 0.0620603015075377,
+              "waveFrequ": 0.104422110552764,
+              "damage": 4,
               "speed": 0.09,
-              "attackSpeed": 0.44,
+              "attackSpeed": 0.34,
               "isShoot": false,
-              "isCamicadze": false,
+              "isCamicadze": true,
               "hp": 4,
               "range": 70,
               "delay": 180,
-              "attackPoint": 15.0
+              "attackPoint": -4.0
             },
             "middle": {
               "size": 8,
-              "wavePower": 0.291206030150754,
-              "waveFrequ": 0.0454111792138898,
-              "damage": 4,
-              "speed": 0.0636396103067893,
-              "attackSpeed": 0.240416305603426,
+              "wavePower": 0.259547738693467,
+              "waveFrequ": 0.127847748678854,
+              "damage": 3,
+              "speed": 0.0777817459305202,
+              "attackSpeed": 0.254558441227157,
               "isShoot": false,
               "isCamicadze": false,
               "hp": 16,
               "range": 50,
               "delay": 162,
-              "attackPoint": 24.0
+              "attackPoint": -4.0
             },
             "big": {
               "size": 64,
-              "wavePower": 0.301758793969849,
-              "waveFrequ": 0.0243467336683417,
+              "wavePower": 0.0575376884422111,
+              "waveFrequ": 0.0469597989949749,
               "damage": 17,
               "speed": 0.0275,
-              "attackSpeed": 0.14,
+              "attackSpeed": 0.165,
               "isShoot": true,
               "isCamicadze": false,
               "hp": 128,
               "range": 110,
-              "delay": 146,
-              "attackPoint": 35.0
+              "delay": 154,
+              "attackPoint": -4.0
             }
           },
-          "bulletType": 16,
-          "globalTargetSpeed1": -0.00928643216080402,
-          "globalTargetSpeed2": 0.00226115577889447,
+          "bulletType": 10,
+          "globalTargetSpeed1": 0.0113366834170854,
+          "globalTargetSpeed2": 0.00267321608040201,
           "resourceSpawnQuantity": 90,
           "waves": [
             {
-              "big": 6,
-              "middle": -1,
-              "small": 0,
-              "bigSide": 571561,
-              "middleSide": 572059,
-              "smallSide": 2795,
+              "big": 5,
+              "middle": 1,
+              "small": 7,
+              "bigSide": 3241,
+              "smallSide": 1272,
+              "middleSide": 2512,
               "kind": "local",
-              "trigger": 1455.82914572864,
+              "trigger": 1983.36683417085,
               "power": 91,
               "seed": 0,
               "number": 1
             },
             {
-              "big": 4,
-              "middle": 16,
-              "small": 0,
-              "bigSide": 1477,
-              "middleSide": 571832,
-              "smallSide": 810,
+              "big": 8,
+              "middle": 0,
+              "small": -2,
+              "bigSide": 810,
+              "smallSide": 572802,
+              "middleSide": 568795,
               "kind": "local",
-              "trigger": 3176.88442211055,
+              "trigger": 3217.68844221106,
               "power": 126,
               "seed": 0,
               "number": 2
             },
             {
               "big": 10,
-              "middle": 4,
-              "small": 0,
-              "bigSide": 570029,
-              "middleSide": 572601,
+              "middle": 2,
+              "small": 7,
+              "bigSide": 572601,
               "smallSide": 571664,
+              "middleSide": 570095,
               "kind": "local",
               "trigger": 4431.60804020101,
               "power": 175,
@@ -8478,12 +9667,12 @@
             }
           ],
           "globalWave": {
-            "big": 3,
-            "middle": 47,
-            "small": 0,
-            "bigSide": 2512,
-            "middleSide": 376,
-            "smallSide": 570508,
+            "big": 13,
+            "middle": 4,
+            "small": 10,
+            "bigSide": 4234,
+            "smallSide": 572149,
+            "middleSide": 571866,
             "kind": "global",
             "trigger": 580.0,
             "power": 234,
@@ -8653,28 +9842,32 @@
                 "offset": [
                   -285,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   285,
                   0
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
                   -285,
                   55
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   285,
                   55
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 2,
@@ -8687,6 +9880,29 @@
             "damage": 4,
             "heartHp": 25,
             "heartBounds": 17.0
+          },
+          "appearances": {
+            "small": {
+              "size": 2,
+              "texture": "():<ImageTexture#-9223371821301102494>",
+              "attackPoint": -4.0,
+              "tint": "(0.7945, 0.4211, 1.0, 1.0)",
+              "eyesSeed": 568873
+            },
+            "middle": {
+              "size": 3,
+              "texture": "():<ImageTexture#-9223371821183661988>",
+              "attackPoint": -4.0,
+              "tint": "(0.7945, 0.4211, 1.0, 1.0)",
+              "eyesSeed": 568873
+            },
+            "big": {
+              "size": 4,
+              "texture": "():<ImageTexture#-9223371821066221491>",
+              "attackPoint": -4.0,
+              "tint": "(0.7945, 0.4211, 1.0, 1.0)",
+              "eyesSeed": 568873
+            }
           },
           "error": ""
         },
@@ -8745,12 +9961,12 @@
         "waves": {
           "localWaves": [],
           "globalWave": {
-            "big": 3,
-            "middle": 47,
-            "small": 0,
-            "bigSide": 2512,
-            "middleSide": 376,
-            "smallSide": 570508,
+            "big": 13,
+            "middle": 4,
+            "small": 10,
+            "bigSide": 4234,
+            "smallSide": 572149,
+            "middleSide": 571866,
             "kind": "global",
             "trigger": 1000000000.0,
             "power": 234,
@@ -8760,7 +9976,7 @@
           "nextLocal": 0,
           "activeWave": {},
           "remaining": 0,
-          "globalRemaining": 50,
+          "globalRemaining": 27,
           "globalStarted": false,
           "banner": "",
           "spawned": 0,
@@ -9553,28 +10769,32 @@
                 "offset": [
                   -285,
                   0
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   285,
                   0
-                ]
+                ],
+                "scaleX": -1
               },
               {
                 "side": "left",
                 "offset": [
                   -285,
                   55
-                ]
+                ],
+                "scaleX": 1
               },
               {
                 "side": "right",
                 "offset": [
                   285,
                   55
-                ]
+                ],
+                "scaleX": -1
               }
             ],
             "baseBlocks": 2,
