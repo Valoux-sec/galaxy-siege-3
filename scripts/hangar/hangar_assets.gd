@@ -29,6 +29,21 @@ const MODULE_ART_ROTATION := -PI / 2.0
 ## remonte les deux de 3 px : le réacteur pendait sous la coque.
 const ENGINE_PLATE_OFFSET := Vector2(-24, 0)
 const ENGINE_FLAME_OFFSET := Vector2(-40, 0)
+## Timeline de la flamme (`Data/objects.json`, objet `engine`, enfant `f`) :
+## sept keyframes linéaires sur 59 frames, puis bouclage. La pulsation est
+## asymétrique (deux creux par cycle, 0,8 puis 0,58) et `midX` remonte de 5 px
+## quand la flamme se rétracte, pour que l'attache reste sur la buse.
+const FLAME_CYCLE := 59.0
+const FLAME_SCALE_KEYS := [
+	Vector2(0.0, 0.99), Vector2(10.0, 0.8), Vector2(20.0, 0.99),
+	Vector2(29.0, 0.58), Vector2(38.0, 0.99), Vector2(49.0, 0.8),
+	Vector2(59.0, 0.99),
+]
+const FLAME_MID_KEYS := [
+	Vector2(0.0, -43.0), Vector2(10.0, -40.0), Vector2(20.0, -43.0),
+	Vector2(29.0, -38.0), Vector2(38.0, -43.0), Vector2(49.0, -40.0),
+	Vector2(59.0, -43.0),
+]
 
 static var _textures: Dictionary = {}
 static var _generated: Dictionary = {}
@@ -42,6 +57,25 @@ static var _dead_override: Texture2D = null
 static var _dead_override_attempted := false
 static var _cabin_override: Texture2D = null
 static var _cabin_override_attempted := false
+
+
+static func flame_scale_x(frame: float) -> float:
+	return _flame_key(FLAME_SCALE_KEYS, frame)
+
+
+static func flame_gap_shift(frame: float) -> float:
+	## `midX + 43` : 0 au repos, 5 px vers la buse quand la flamme se rétracte.
+	return _flame_key(FLAME_MID_KEYS, frame) + 43.0
+
+
+static func _flame_key(keys: Array, frame: float) -> float:
+	var phase := fposmod(frame, FLAME_CYCLE)
+	for index in range(keys.size() - 1):
+		var current: Vector2 = keys[index]
+		var next: Vector2 = keys[index + 1]
+		if phase < next.x:
+			return lerpf(current.y, next.y, (phase - current.x) / (next.x - current.x))
+	return float((keys[keys.size() - 1] as Vector2).y)
 
 
 static func texture(animation_id: int, frame: int = 0) -> Texture2D:

@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "version": "0.6.0-step6",
+  "version": "0.10.0-step10",
   "viewport": [
     820,
     480
@@ -299,15 +299,15 @@
         "withTarget": 2,
         "ready": 3,
         "shots": 0,
-        "acquisitions": 6
+        "acquisitions": 5
       },
       "projectiles": {
-        "active": 0,
+        "active": 1,
         "created": 4,
-        "removed": 4,
+        "removed": 3,
         "shots": 4,
         "enemyShots": 0,
-        "effects": 1,
+        "effects": 0,
         "byType": {
           "15": 2,
           "36": 2
@@ -315,9 +315,9 @@
         "cap": 512
       },
       "environment": {
-        "resources": 7,
+        "resources": 6,
         "kinds": {
-          "res_C": 7
+          "res_C": 6
         },
         "crystalsCollected": 1,
         "stored": 1,
@@ -555,12 +555,12 @@
         "cap": 512
       },
       "environment": {
-        "resources": 5,
+        "resources": 6,
         "kinds": {
-          "res_C": 5
+          "res_C": 6
         },
-        "crystalsCollected": 2,
-        "stored": 2,
+        "crystalsCollected": 1,
+        "stored": 1,
         "fuelCollected": 0
       }
     },
@@ -784,15 +784,16 @@
         "removed": 0,
         "shots": 0,
         "enemyShots": 0,
-        "effects": 0,
+        "effects": 3,
         "byType": {},
         "cap": 512
       },
       "environment": {
-        "resources": 95,
+        "resources": 96,
         "kinds": {
           "res_C": 89,
           "res_G": 2,
+          "res_enginer": 1,
           "res_f": 4
         },
         "crystalsCollected": 0,
@@ -864,7 +865,7 @@
         "removed": 1,
         "shots": 1,
         "enemyShots": 9,
-        "effects": 0,
+        "effects": 1,
         "byType": {
           "enemy": 9,
           "15": 1
@@ -872,15 +873,15 @@
         "cap": 512
       },
       "environment": {
-        "resources": 94,
+        "resources": 95,
         "kinds": {
-          "res_C": 86,
+          "res_C": 87,
           "res_B": 3,
           "res_G": 1,
           "res_f": 4
         },
-        "crystalsCollected": 1,
-        "stored": 1,
+        "crystalsCollected": 0,
+        "stored": 0,
         "fuelCollected": 0
       }
     }

@@ -970,6 +970,20 @@ func _test_assets() -> void:
 	_check("offsets du réacteur",
 		HangarAssets.ENGINE_PLATE_OFFSET.is_equal_approx(Vector2(-24, 0))
 		and HangarAssets.ENGINE_FLAME_OFFSET.is_equal_approx(Vector2(-40, 0)))
+	# Timeline `engine.f.tl` : pulsation asymétrique (creux à 0,8 puis 0,58) et
+	# `midX` qui remonte de 5 px quand la flamme se rétracte.
+	_check("flamme au repos", is_equal_approx(HangarAssets.flame_scale_x(0.0), 0.99)
+		and is_zero_approx(HangarAssets.flame_gap_shift(0.0)))
+	_check("flamme à mi-pulsation",
+		is_equal_approx(HangarAssets.flame_scale_x(10.0), 0.8)
+		and is_equal_approx(HangarAssets.flame_scale_x(5.0), 0.895))
+	_check("flamme rétractée", is_equal_approx(HangarAssets.flame_scale_x(29.0), 0.58)
+		and is_equal_approx(HangarAssets.flame_gap_shift(29.0), 5.0))
+	_check("flamme bouclée",
+		is_equal_approx(HangarAssets.flame_scale_x(59.0), HangarAssets.flame_scale_x(0.0))
+		and is_equal_approx(HangarAssets.flame_scale_x(118.0), HangarAssets.flame_scale_x(0.0)))
+	_check("pulsation asymétrique", HangarAssets.flame_scale_x(20.0) > 0.9
+		and HangarAssets.flame_scale_x(38.0) > 0.95)
 	# Module.updateView : le type 35 utilise la coque 55, pas la base 44.
 	var alien_gun := catalog.make_module(35, 1)
 	var alien_layers := HangarAssets.module_layers(alien_gun)

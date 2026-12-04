@@ -706,18 +706,20 @@ func _draw_engines() -> void:
 		var flame := HangarAssets.texture(119)
 		if flame == null or controller.ship.current_fuel <= 0.0:
 			continue
-		# Tween de l'objet `engine` d'origine : scaleX de la flamme entre
-		# 0,58 et 0,99 en environ une seconde. Un déphasage par module évite
-		# que tous les réacteurs pulsent exactement ensemble.
-		var pulse := 0.78 + 0.20 * sin(frames * 0.11 + float(index) * 1.7)
+		# Timeline de l'objet `engine` d'origine (`engine.f.tl`) : 0,99 -> 0,8 ->
+		# 0,99 -> 0,58 -> 0,99 sur 59 frames, et `midX` qui remonte avec la
+		# rétraction : la flamme se rétracte vers la buse au lieu de rétrécir
+		# sur place. Tous les réacteurs partagent le cycle du vaisseau.
 		var strength := 1.0 if thrusting else 0.92
 		# Le sprite d'origine pointe vers la gauche ; le tourner vers l'arrière.
 		# L'écart de 16 px entre la plaque et la flamme vient de l'objet
 		# `engine` d'origine (midX -27 pour la plaque, -43 pour la flamme).
 		_draw_texture_centered(flame,
-			screen + Vector2(0, 16.0).rotated(ship_rotation),
+			screen + Vector2(0, 16.0 - HangarAssets.flame_gap_shift(frames))
+				.rotated(ship_rotation),
 			ship_rotation + MODULE_ART_ROTATION,
-			Vector2(pulse * strength, strength), Color(1, 1, 1, 1))
+			Vector2(HangarAssets.flame_scale_x(frames) * strength, strength),
+			Color(1, 1, 1, 1))
 
 
 func _module_visual_bottom(module: GameShipModule) -> float:
