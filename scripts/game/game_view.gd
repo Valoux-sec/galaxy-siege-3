@@ -21,7 +21,7 @@ var controller: GameController = null
 var show_debug := false
 var _planets: Array = []
 var _planet_seed := -1
-var _planet_phase := 0.0
+
 var _space_texture: Texture2D = null
 var _space_texture_seed := -1
 
@@ -46,8 +46,9 @@ func set_controller(value: GameController) -> void:
 	queue_redraw()
 
 
-func _process(delta: float) -> void:
-	_planet_phase += delta
+func _process(_delta: float) -> void:
+	## Rien d'animé ici ne dépend de l'horloge murale : pulsations et flammes
+	## suivent `state.time_frames`, donc un rendu hors écran est reproductible.
 	if controller != null:
 		queue_redraw()
 
@@ -250,7 +251,7 @@ func _draw_objective() -> void:
 	if screen.x < -120 or screen.y < -120 or screen.x > 940 or screen.y > 600:
 		return
 	var boss_pulse := controller.enemies.boss.heart_pulse if controller.enemies != null else 1.0
-	var pulse := boss_pulse * (1.0 + sin(_planet_phase * 3.0 + float(controller.state.time_frames) * 0.05) * 0.04)
+	var pulse := boss_pulse * (1.0 + sin(float(controller.state.time_frames) * 0.1) * 0.04)
 	var alpha := 0.95 if target.activated else 0.48
 	var scale_value := pulse * (1.0 if target.activated else 0.75)
 	for texture_id in [117, 118]:

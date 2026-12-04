@@ -205,9 +205,18 @@ func _capture_level127(catalog: ModuleCatalog) -> void:
 
 
 func _capture(screen: GameScreen, name: String, description: String) -> void:
+	# La vue ne lit que `state.time_frames` (flammes, pulsations) : le figer
+	# pendant l'attente suffit à rendre les PNG reproductibles. S'il bougeait
+	# ici, un rendu en mode `_render_mode` avancerait le jeu et les captures
+	# diffèreraient d'une exécution à l'autre.
+	var frozen_frames: int = screen.controller.state.time_frames
 	for _index in range(4):
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
+	if screen.controller.state.time_frames != frozen_frames:
+		push_error("[GameRender] time_frames avancé pendant le rendu de %s (%d -> %d)" %
+			[name, frozen_frames, screen.controller.state.time_frames])
+		_failures += 1
 	var image := _viewport.get_texture().get_image()
 	if image == null or image.is_empty():
 		push_error("[GameRender] image vide : %s" % name)
