@@ -1,5 +1,5 @@
 extends Node
-## Exécuter avec : godot --headless --path . res://scenes/reward_recovery_tests.tscn
+## Lancer : godot --headless --path . -- --verify-reward-recovery
 
 var test_dir := ""
 var catalog: ModuleCatalog
@@ -216,5 +216,12 @@ func _finish() -> void:
 			if FileAccess.file_exists(path):
 				_check("suppression fichier isolé", DirAccess.remove_absolute(path) == OK)
 	_check("suppression répertoire isolé", DirAccess.remove_absolute(ProjectSettings.globalize_path(test_dir)) == OK)
-	print("REWARD_RECOVERY_REPORT ", JSON.stringify({"checks": checks, "failures": failures}))
+	var report := {"checks": checks, "failures": failures, "ok": failures.is_empty()}
+	var output := App.absolute_path("docs/renders/progress/reward-recovery-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var report_file := FileAccess.open(output, FileAccess.WRITE)
+	if report_file != null:
+		report_file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		report_file.close()
+	print("REWARD_RECOVERY_REPORT ", JSON.stringify(report))
 	get_tree().quit(0 if failures.is_empty() else 1)

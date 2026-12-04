@@ -25,6 +25,8 @@ var module_lab := false
 var render_modules := false
 var verify_modules := false
 var verify_map_nav := false
+var verify_crystal_return := false
+var verify_reward_recovery := false
 var module_output := "docs/renders/modules"
 var render_generators := false
 var generator_output := "docs/renders/generators"
@@ -154,6 +156,10 @@ func _parse_args(args: PackedStringArray) -> void:
 			verify_modules = true
 		elif arg == "--verify-map-nav":
 			verify_map_nav = true
+		elif arg == "--verify-crystal-return":
+			verify_crystal_return = true
+		elif arg == "--verify-reward-recovery":
+			verify_reward_recovery = true
 		elif arg == "--verify-audio":
 			verify_audio = true
 		elif arg.begins_with("--render-progress"):

@@ -1,6 +1,6 @@
 extends Node
 ## Vérifie les cristaux en partie et leur sauvegarde au retour au hangar.
-## Lancer : godot --headless --path . res://scenes/crystal_return_tests.tscn
+## Lancer : godot --headless --path . -- --verify-crystal-return
 
 const TEST_ROOT := "res://.crystal-return-test-%d"
 
@@ -331,5 +331,12 @@ func _finish() -> void:
 				_check("nettoyage " + scenario + suffix, error == OK)
 	var removal := DirAccess.remove_absolute(ProjectSettings.globalize_path(test_dir))
 	_check("nettoyage du répertoire de test", removal == OK)
-	print("CRYSTAL_RETURN_REPORT ", JSON.stringify({"checks": checks, "failures": failures}))
+	var report := {"checks": checks, "failures": failures, "ok": failures.is_empty()}
+	var output := App.absolute_path("docs/renders/progress/crystal-return-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var report_file := FileAccess.open(output, FileAccess.WRITE)
+	if report_file != null:
+		report_file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		report_file.close()
+	print("CRYSTAL_RETURN_REPORT ", JSON.stringify(report))
 	get_tree().quit(0 if failures.is_empty() else 1)

@@ -22,6 +22,8 @@ const AUDIO_TESTS := preload("res://scripts/audio/audio_tests.gd")
 const LEVEL_AUDIT := preload("res://scripts/audit/level_audit.gd")
 const MENU_TESTS := preload("res://scripts/menu/menu_tests.gd")
 const MAP_NAVIGATION_TESTS := preload("res://scripts/progression/map_navigation_tests.gd")
+const CRYSTAL_RETURN_TESTS := preload("res://scripts/game/crystal_return_tests.gd")
+const REWARD_RECOVERY_TESTS := preload("res://scripts/game/reward_recovery_tests.gd")
 const BACK_DEBOUNCE_MSEC := 250
 
 var _last_back_msec := -100000
@@ -54,6 +56,17 @@ func _ready() -> void:
 		## (rapport puis `quit`) : on l'instancie dans l'arbre et on la laisse
 		## dérouler son `_run` asynchrone.
 		add_child(MAP_NAVIGATION_TESTS.new())
+		return
+
+	if App.verify_crystal_return:
+		## Retour au hangar en partie (cristaux, victoire, défaite, équipage) :
+		## suite asynchrone qui écrit ses rapport puis quitte.
+		add_child(CRYSTAL_RETURN_TESTS.new())
+		return
+
+	if App.verify_reward_recovery:
+		## Récupération des récompenses non encaissées : même schéma.
+		add_child(REWARD_RECOVERY_TESTS.new())
 		return
 
 	if App.verify_game:
