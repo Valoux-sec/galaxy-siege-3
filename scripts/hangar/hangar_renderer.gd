@@ -37,10 +37,15 @@ func _run() -> void:
 	await get_tree().process_frame
 
 	var catalog := ModuleCatalog.new()
+	# `hangar-craft-button` : quatre ingénieurs, donc `labBtn` visible dans le
+	# décor (les autres configurations restent à trois, atelier masqué).
+	var lab_state := ShipState.create_demo(catalog)
+	lab_state.engineers = 4
 	var configs: Array = [
 		{"name": "hangar-default", "state": ShipState.create_default(catalog), "selected": ""},
 		{"name": "hangar-demo", "state": ShipState.create_demo(catalog), "selected": ""},
 		{"name": "hangar-catalogue", "state": ShipState.create_catalog_demo(catalog), "selected": ""},
+		{"name": "hangar-craft-button", "state": lab_state, "selected": ""},
 	]
 	for config in configs:
 		var state: ShipState = config["state"]

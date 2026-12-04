@@ -55,6 +55,23 @@
         "shieldBonus": 1,
         "speedMultiplier": 1.3
       }
+    },
+    {
+      "name": "hangar-craft-button",
+      "modules": 10,
+      "stored": 4,
+      "valid": true,
+      "portSize": 13,
+      "totals": {
+        "modules": 10,
+        "cabins": 1,
+        "fuel": 5,
+        "capacity": 6,
+        "control": 1,
+        "fireRateBonus": 0,
+        "shieldBonus": 0,
+        "speedMultiplier": 1.0
+      }
     }
   ],
   "catalog": {

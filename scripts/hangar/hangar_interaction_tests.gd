@@ -314,6 +314,13 @@ func _run() -> void:
 	var lab_view: Node = lab_hangar.get("_base_view")
 	var hidden_names: Variant = lab_view.get("hidden_names")
 	_check("bouton atelier visible dans le décor", not hidden_names.has("labBtn"))
+	var lab_button := _lab_button_attrs()
+	_check("bouton atelier présent dans la scène", not lab_button.is_empty())
+	_check("icône du bouton atelier", int(lab_button.get("animation", 0)) == 143,
+		str(lab_button.get("animation")))
+	var drawn_lab := _button_rect(lab_button)
+	_check("zone cliquable sur le bouton dessiné", drawn_lab == HangarOverlay.LAB_RECT,
+		"%s vs %s" % [drawn_lab, HangarOverlay.LAB_RECT])
 	lab_state.engineers = 3
 	lab_hangar.call("_refresh_lab_button")
 	hidden_names = lab_view.get("hidden_names")
@@ -368,6 +375,37 @@ func _run() -> void:
 		file.close()
 	print("HANGAR_UI_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _lab_button_attrs() -> Dictionary:
+	## Bouton `labBtn` du décor : un MMovieClip qui porte un MButton
+	## (animation 143 = `Btn_craft`). C'est lui que `_refresh_lab_button`
+	## montre ou cache, et il doit correspondre à `LAB_RECT`.
+	var clip := _find_scene_node(DataStore.get_scene("hangar"), "labBtn")
+	var children: Array = clip.get("children", [])
+	if children.is_empty():
+		return {}
+	return children[0].get("attrs", {})
+
+
+func _find_scene_node(node: Dictionary, name: String) -> Dictionary:
+	if str(node.get("attrs", {}).get("name", "")) == name:
+		return node
+	for child in node.get("children", []):
+		var found := _find_scene_node(child, name)
+		if not found.is_empty():
+			return found
+	return {}
+
+
+func _button_rect(attrs: Dictionary) -> Rect2:
+	## `rect` de MButton : "xDyDwDh" relatif à l'origine du bouton (x, y).
+	var box := str(attrs.get("rect", "")).split("d")
+	if box.size() != 4:
+		return Rect2()
+	return Rect2(float(attrs.get("x", 0.0)) + float(box[0]),
+		float(attrs.get("y", 0.0)) + float(box[1]),
+		float(box[2]), float(box[3]))
 
 
 func _contains_module(state: ShipState, type_id: int, level: int) -> bool:

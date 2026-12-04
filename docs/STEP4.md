@@ -369,7 +369,7 @@ Résultats :
 | `--verify-generators` | 72 textures, 0 échec |
 | `--render-game` | 11 captures 820 × 480, 0 échec |
 | `--render-all` | 11 scènes, 0 échec |
-| `--render-hangar` | 3 captures, 0 échec |
+| `--render-hangar` | 4 captures, 0 échec |
 | `compare_renders.py` | OK |
 | `compare_hangar.py` | OK, 3 configurations |
 | `compare_game.py` | planche et rapport produits |
