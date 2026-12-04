@@ -224,7 +224,8 @@ et les captures reproductibles.
 
 - 6 ressources au niveau 0, 16 avant le niveau 4, 90 ensuite ;
 - 3 % de cristaux rares ;
-- un conteneur avec 28 % de chance après le niveau 1 ;
+- un conteneur garanti par planète neuve, plus 28 % de chance d'un second
+  après le niveau 1 ;
 - `min(4, niveau / 2)` réservoirs de carburant.
 
 Le grappin balaie toutes les 15 frames dans sa portée, tracte la ressource à

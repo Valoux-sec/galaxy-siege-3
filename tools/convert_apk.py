@@ -330,6 +330,7 @@ def gameplay_data() -> dict:
                 "resourceKinds": ["res_C", "res_R", "res_G", "res_B"],
                 "rareCrystalChance": 0.03,
                 "fuelDrops": "min(4, level/2)",
+                "guaranteedContainers": 1,
                 "containerChance": 0.28,
             },
             "progression": {
@@ -380,7 +381,8 @@ def gameplay_data() -> dict:
                     "crystals", "crystalsR", "crystalsG", "crystalsB", "portSize",
                     "engineers", "level.x", "level.y", "completed.x", "completed.y",
                     "maxCompleted", "ship", "store", "unlocked", "containers",
-                    "premium", "seen", "achievements", "tries", "score", "levels",
+                    "containerTaken", "premium", "seen", "achievements", "tries",
+                    "score", "levels",
                 ],
                 "originalSharedObjectKeys": {
                     "crystals": "crystals", "crystalsR": "crystalsR",

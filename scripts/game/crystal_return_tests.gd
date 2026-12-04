@@ -192,6 +192,8 @@ func _test_victory_leftovers() -> void:
 		and profile.crystals_g == 2 and profile.crystals_b == 3)
 	_check("butin restant : conteneurs crédités", profile.containers.size() == 3
 		and profile.containers.count(-20) == 1 and profile.containers.count(-30) == 1)
+	_check("butin restant : caisse garantie marquée",
+		profile.is_container_taken(0, 0))
 	_check("butin restant : sauvetages comptés",
 		profile.achievement_progress("SAVE20") == 2,
 		str(profile.achievement_progress("SAVE20")))
@@ -214,7 +216,8 @@ func _test_victory_leftovers() -> void:
 		"%d != %d" % [reloaded.crystals, 7 + reward])
 	_check("butin restant : couleurs persistées", reloaded.crystals_r == 2
 		and reloaded.crystals_g == 2 and reloaded.crystals_b == 3)
-	_check("butin restant : conteneurs persistés", reloaded.containers.size() == 3)
+	_check("butin restant : conteneurs persistés", reloaded.containers.size() == 3
+		and reloaded.is_container_taken(0, 0))
 	_check("butin restant : niveau terminé", reloaded.is_level_completed(0, 0))
 	_check("butin restant : restes non sauvegardés",
 		not reloaded.level_resources.has("0:0"))

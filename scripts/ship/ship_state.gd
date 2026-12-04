@@ -24,6 +24,8 @@ const PORT_ORDER := [
 ]
 
 const PROFILE_PATH := "user://galaxy_siege_ship.json"
+const CONTAINER_KEY_MIN_Y := -2
+const CONTAINER_KEY_MAX_Y := 2
 ## Chemins dont la sauvegarde principale et le secours sont illisibles : toute
 ## écriture est refusée pour ne pas remplacer des fichiers encore récupérables.
 static var _protected_saves: Dictionary = {}
@@ -47,6 +49,10 @@ var completed_level := Vector2i(-1, 0)
 var max_completed_level := 0
 var completed_levels: Dictionary = {}
 var level_resources: Dictionary = {}
+## Caisse de boss déjà ramassée, par planète (`x:y`). Reprend
+## `MapSelector.containerTaked` : elle est sauvée avec le profil pour ne
+## jamais être régénérée à l'infini en rejouant une planète terminée.
+var container_taken: Dictionary = {}
 var unlocked_modules: Array = []
 var containers: Array = []
 var achievements: Dictionary = {}
@@ -361,6 +367,7 @@ func to_dict() -> Dictionary:
 		"maxCompleted": max_completed_level,
 		"levels": completed_levels.duplicate(true),
 		"levelResources": level_resources.duplicate(true),
+		"containerTaken": container_taken.duplicate(true),
 		"unlockedModules": unlocked_modules.duplicate(true),
 		"containers": containers.duplicate(),
 		"achievements": achievements.duplicate(true),
@@ -400,6 +407,13 @@ func _from_dict_in_place(data: Dictionary) -> bool:
 	_load_progress(data)
 	if not _load_pending_reward(data.get("pendingReward", {})):
 		return false
+	var has_container_taken := data.has("containerTaken")
+	if not _load_container_taken(data.get("containerTaken", {})):
+		return false
+	if not has_container_taken:
+		# Profil antérieur au correctif : une caisse garantie manquait sur
+		# chaque planète déjà terminée. Une seule migration le répare.
+		_migrate_missing_containers()
 	if not _load_level_resources(data.get("levelResources", {})):
 		return false
 	var raw_entries: Variant = data.get("modules", [])
@@ -471,6 +485,7 @@ func _adopt(candidate: ShipState) -> void:
 	max_completed_level = candidate.max_completed_level
 	completed_levels = candidate.completed_levels
 	level_resources = candidate.level_resources.duplicate(true)
+	container_taken = candidate.container_taken.duplicate(true)
 	unlocked_modules = candidate.unlocked_modules
 	containers = candidate.containers
 	achievements = candidate.achievements
@@ -487,8 +502,9 @@ func load_from_file(path: String) -> bool:
 	## du fichier temporaire, le fichier principal peut manquer ou être
 	## incomplet. `.bak` est alors le dernier profil complet connu.
 	var candidates: Array = [path]
-	if FileAccess.file_exists(path + ".bak"):
-		candidates.append(path + ".bak")
+	for suffix in [".tmp", ".prev", ".bak", ".old"]:
+		if FileAccess.file_exists(path + suffix):
+			candidates.append(path + suffix)
 	var had_candidate := false
 	for candidate_value in candidates:
 		var candidate := str(candidate_value)
@@ -504,9 +520,14 @@ func load_from_file(path: String) -> bool:
 		if typeof(parsed) != TYPE_DICTIONARY:
 			continue
 		if from_dict(parsed):
+			var migrated := not (parsed as Dictionary).has("containerTaken")
 			if candidate != path:
 				push_warning("[ShipState] sauvegarde principale restaurée depuis .bak")
-				_rewrite_recovered_save(path, json_text)
+				_persist_migrated_profile(path)
+			elif migrated:
+				# La migration des caisses est écrite tout de suite : fermer
+				# avant la première sauvegarde ne peut pas la rejouer.
+				_persist_migrated_profile(path)
 			_protected_saves.erase(_save_key(path))
 			error = ""
 			return true
@@ -548,27 +569,58 @@ static func protected_save_paths() -> Array:
 	return _protected_saves.keys()
 
 
-func _rewrite_recovered_save(path: String, json_text: String) -> void:
-	## Le secours est valide mais le fichier principal ne l'est pas. On le
-	## reconstruit sans passer par save_to_file(), qui remplacerait justement
-	## le .bak par le fichier corrompu. Une coupure laisse le .bak intact.
+func _persist_migrated_profile(path: String) -> void:
+	## Une migration doit être écrite dans les deux copies : sinon un repli
+	## sur un .bak antérieur rejouerait le crédit des caisses. Le secours
+	## n'est remplacé qu'après le succès du fichier principal.
 	if App.test_mode and _save_key(path) == _save_key(PROFILE_PATH):
 		push_warning("[ShipState] profil réel non réparé en mode test")
 		return
+	var json_text := to_json() + "\n"
+	if not _rewrite_recovered_save(path, json_text):
+		return
+	if not _rewrite_recovered_save(path + ".bak", json_text):
+		push_warning("[ShipState] migration : secours non réécrit")
+		return
+	if FileAccess.file_exists(path + ".old"):
+		DirAccess.remove_absolute(path + ".old")
+
+
+func _rewrite_recovered_save(path: String, json_text: String) -> bool:
+	## Remplace une copie sans supprimer l'ancienne avant le renommage : une
+	## coupure laisse soit l'ancienne copie, soit la nouvelle, jamais un trou.
+	if App.test_mode and _save_key(path) == _save_key(PROFILE_PATH):
+		push_warning("[ShipState] profil réel non réparé en mode test")
+		return false
 	var temporary := path + ".tmp"
+	## `.prev` est l'archive interne du writer ; `.old` reste un candidat de
+	## récupération et ne doit jamais être supprimé avant le succès final.
+	var previous := path + ".prev"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		push_warning("[ShipState] réparation impossible : écriture temporaire")
-		return
+		return false
 	file.store_string(json_text)
 	file.flush()
 	file.close()
+	if FileAccess.file_exists(previous):
+		DirAccess.remove_absolute(previous)
 	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(path)
+		var archive_error := DirAccess.rename_absolute(path, previous)
+		if archive_error != OK:
+			push_warning("[ShipState] réparation impossible : %s" % error_string(archive_error))
+			DirAccess.remove_absolute(temporary)
+			return false
 	var rename_error := DirAccess.rename_absolute(temporary, path)
 	if rename_error != OK:
+		if FileAccess.file_exists(previous):
+			DirAccess.rename_absolute(previous, path)
 		push_warning("[ShipState] réparation impossible : %s" % error_string(rename_error))
 		DirAccess.remove_absolute(temporary)
+		return false
+	if FileAccess.file_exists(previous):
+		DirAccess.remove_absolute(previous)
+	return true
 
 
 func save_to_file(path: String, force := false) -> bool:
@@ -719,6 +771,7 @@ func _reset_progress() -> void:
 	max_completed_level = 0
 	completed_levels.clear()
 	level_resources.clear()
+	container_taken.clear()
 	unlocked_modules.clear()
 	for pair in ProgressRules.starting_unlocked():
 		unlocked_modules.append(pair.duplicate())
@@ -790,6 +843,73 @@ func _load_progress(data: Dictionary) -> void:
 				achievement_target(str(key)))
 	tries = maxi(0, int(data.get("tries", 0)))
 	score = maxi(0, int(data.get("score", 0)))
+
+
+func _load_container_taken(raw: Variant) -> bool:
+	## Sauvegardes antérieures : le champ absent vaut aucune caisse prise.
+	container_taken.clear()
+	if typeof(raw) != TYPE_DICTIONARY:
+		error = "caisses de niveau invalides"
+		return false
+	var saved := raw as Dictionary
+	for key in saved.keys():
+		if typeof(saved[key]) != TYPE_BOOL:
+			error = "caisse de niveau invalide : %s" % key
+			return false
+		if _parse_level_key(str(key)).x < 0:
+			error = "coordonnées de caisse invalides : %s" % key
+			return false
+		container_taken[str(key)] = bool(saved[key])
+	return true
+
+
+func _parse_level_key(key: String) -> Vector2i:
+	## Clé canonique `x:y` d'une planète. Vector2i(-1, -1) signale une clé
+	## malformée, hors planète ou hors des rangées visibles de la carte.
+	var parts := key.split(":", true)
+	if parts.size() != 2:
+		return Vector2i(-1, -1)
+	if str(int(parts[0])) != parts[0] or str(int(parts[1])) != parts[1]:
+		return Vector2i(-1, -1)
+	var level_x := int(parts[0])
+	var level_y := int(parts[1])
+	if level_x < 0 or level_x > ProgressRules.FINAL_LEVEL:
+		return Vector2i(-1, -1)
+	if level_y < CONTAINER_KEY_MIN_Y or level_y > CONTAINER_KEY_MAX_Y:
+		return Vector2i(-1, -1)
+	return Vector2i(level_x, level_y)
+
+
+func _migrate_missing_containers() -> void:
+	## Un profil sans `containerTaken` n'a jamais reçu la caisse garantie.
+	## On en crédite une par planète terminée, puis on marque toutes ces
+	## planètes pour que la migration ne se répète jamais.
+	for key in completed_levels.keys():
+		var coords := _parse_level_key(str(key))
+		if coords.x < 0:
+			continue
+		if is_container_taken(coords.x, coords.y):
+			continue
+		container_taken[_level_key(coords.x, coords.y)] = true
+		containers.append(container_value_for_level(coords.x))
+
+
+func is_container_taken(level_x: int, level_y: int) -> bool:
+	if _parse_level_key(_level_key(level_x, level_y)).x < 0:
+		return false
+	return bool(container_taken.get(_level_key(level_x, level_y), false))
+
+
+func mark_container_taken(level_x: int, level_y: int) -> bool:
+	## Conainer.onTake : la caisse de boss est marquée dès qu'elle est
+	## ramassée. Une seconde prise sur la même planète ne fait rien.
+	var key := _level_key(level_x, level_y)
+	if _parse_level_key(key).x < 0:
+		return false
+	if bool(container_taken.get(key, false)):
+		return false
+	container_taken[key] = true
+	return true
 
 
 func _load_level_resources(raw: Variant) -> bool:
@@ -885,8 +1005,14 @@ func mark_try() -> void:
 	tries += 1
 
 
+func container_value_for_level(level_x: int) -> int:
+	## Même valeur qu'un conteneur ramassé sur cette planète ; la migration
+	## et le ramassage normal doivent rester alignés.
+	return maxi(1, int(float(level_x) / 3.0) + 1)
+
+
 func add_container(value: int = -1) -> void:
-	containers.append(value if value != -1 else int(current_level.x / 3.0) + 1)
+	containers.append(value if value != -1 else container_value_for_level(current_level.x))
 
 
 func apply_collected_resources(items: Array) -> Dictionary:

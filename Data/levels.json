@@ -80,6 +80,7 @@
   ],
   "rareCrystalChance": 0.03,
   "fuelDrops": "min(4, level/2)",
+  "guaranteedContainers": 1,
   "containerChance": 0.28
  },
  "progression": {
@@ -230,6 +231,7 @@
    "store",
    "unlocked",
    "containers",
+   "containerTaken",
    "premium",
    "seen",
    "achievements",

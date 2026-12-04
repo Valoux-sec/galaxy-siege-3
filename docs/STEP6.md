@@ -128,6 +128,11 @@ dans les limites.
 - `res_cont` ajoute un conteneur de module de niveau `niveau/3 + 1`.
 - `res_aust` ajoute le conteneur pilote `-20` (port +1) et `res_enginer` le
   conteneur ingénieur `-30` (ingénieur +1).
+- Une caisse de boss est garantie sur chaque planète neuve, plus 28 % de chance
+  d'une seconde après le niveau 1. La prise est sauvée dans `containerTaken`
+  pour ne pas régénérer la caisse garantie en rejouant une planète. Une
+  sauvegarde antérieure reçoit une fois une caisse par planète terminée, puis
+  le profil migré et son `.bak` sont réécrits immédiatement.
 - `res_C` n'a aucune branche dans `Resource.as` ; il est crédité en cristaux
   ordinaires par `GameScreen._apply_loot`, à la victoire ou au retour.
 - À la victoire, les matériaux encore sur la planète (cristaux, R/G/B,
