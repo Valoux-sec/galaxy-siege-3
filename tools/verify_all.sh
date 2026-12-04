@@ -9,10 +9,15 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 2
 TIMEOUT="${VERIFY_TIMEOUT:-300}"
 
-# La liste vient des flags `--verify-*` réellement déclarés par App.parse_args :
-# un nouveau flag est pris en compte sans toucher à ce script.
+# Les suites viennent des littéraux `"--verify-…"` de App._parse_args
+# (commentaires exclus). Couvre `arg == "--verify-x"`, `begins_with("--verify-x=")`
+# et une future table `match` ; un flag construit dynamiquement n'en sort aucun
+# et le script s'arrête au lieu de tourner à vide.
 APP="$ROOT/scripts/autoload/app.gd"
-SUITES="$(grep -oE '"--verify-[a-z0-9-]+"' "$APP" | tr -d '"' | sed 's/\-\-verify-//' | sort -u)"
+SUITES="$(grep -vE '^[[:space:]]*#' "$APP" \
+	| grep -oE '"--verify-[A-Za-z0-9._-]+' \
+	| sed 's/^"--verify-//' \
+	| sort -u)"
 if [ -z "$SUITES" ]; then
 	echo "Aucun flag --verify-* trouvé dans $APP" >&2
 	exit 2
@@ -30,19 +35,20 @@ failed=""
 cleanup() { [ -n "$failed" ] || rm -rf "$DIR"; }
 trap cleanup EXIT
 
-set -- $SUITES
-total=$#
+# Ordre alphabétique : stable et sans entretien, chaque suite restant sous la
+# minute le tri « rapides d'abord » n'apportait rien.
+suites=($SUITES)
 statuses=()
-echo "$total suites · godot : $GODOT"
+echo "${#suites[@]} suites · godot : $GODOT"
 
-for suite in $SUITES; do
+for suite in "${suites[@]}"; do
 	log="$DIR/$suite.log"
 	start=$SECONDS
 	timeout "$TIMEOUT" "$GODOT" --headless --path "$ROOT" -- "--verify-$suite" >"$log" 2>&1
 	code=$?
 	elapsed=$((SECONDS - start))
 	# Ligne de synthèse de la suite (« X_REPORT {...} »), tronquée.
-	info="$(tr -d '\r' <"$log" | grep -aoE '[A-Z_]*(REPORT|VERIFY) \{.*' | head -1 | cut -c1-100)"
+	info="$(grep -aoE '[A-Z_]*(REPORT|VERIFY) \{.*' -m1 "$log" | cut -c1-100 | tr -d '\r')"
 
 	if [ "$code" -eq 0 ]; then
 		printf '  OK    %-26s %3ss  %s\n' "--verify-$suite" "$elapsed" "$info"
@@ -65,7 +71,7 @@ for status in "${statuses[@]}"; do
 done
 echo
 if [ -n "$failed" ]; then
-	echo "Arrêt sur $failed : ${#statuses[@]}/$total suites exécutées, journal dans $DIR"
+	echo "Arrêt sur $failed : ${#statuses[@]}/${#suites[@]} suites exécutées, journal dans $DIR"
 	exit 1
 fi
-echo "Toutes les suites passent ($total/$total)."
+echo "Toutes les suites passent (${#suites[@]}/${#suites[@]})."
