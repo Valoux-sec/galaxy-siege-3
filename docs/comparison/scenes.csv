@@ -1,6 +1,6 @@
 scene,noeuds,route_actuelle,statut,ecarts
 hangar,68,hangar,porté (interactif),"Grille, modules, drag & drop, achat/vente, conteneurs, port, ingénieurs, atelier et boutique ; tutoriels masqués, décors animés partiels."
-mapScene,32,map,porté (interactif),"128 nœuds, verrous, étoiles, liens, déplacement ; bouton info masqué, écran details absent, parallaxe d'origine non rejouée."
+mapScene,32,map,porté (interactif),"128 niveaux, étoiles, verrous, liens, navigation et parallaxe de grille ; bouton info ouvrant un panneau local, écran details absent."
 trophyRoom,37,trophies,porté (interactif),"5 trophées, compteurs, textes, défilement ; notifications animées et records Google Play absents."
 shop,51,shop,porté (partiel),"Achats en cristaux, groupes, vente depuis le hangar ; IAP premium et packs de cristaux absents."
 settings,16,settings,porté,"Volumes musique/FX, retour, confirmation de remise à zéro ; pas de sélecteur de langue."

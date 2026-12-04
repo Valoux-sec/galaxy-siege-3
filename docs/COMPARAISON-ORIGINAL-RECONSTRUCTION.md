@@ -1,6 +1,6 @@
 # Galaxy Siege 3 — comparaison exhaustive de l'APK décompilé et de la reconstruction Godot
 
-**État de référence :** 4 décembre 2026, commit `c19a63d9` (« Scale support wing gear by module level »).
+**État de référence :** 4 décembre 2026, commit `ff5bad02` (merge de la correction des caisses et du rendu de la carte).
 **Original :** APK Android décompilé, 427 classes AS3, 11 scènes, 127 objets, 205 textures, 289 symboles, 62 sons, 2 polices, 140 textes EN + 140 textes RU, 128 niveaux, 17 types de modules, 5 trophées.
 **Reconstruction :** projet Godot 4.7.2, version `0.10.0`, export Windows et Android.
 
@@ -16,7 +16,7 @@
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests passent** : 2 224 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
+- **Les suites de tests passent** : 2 312 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -68,7 +68,7 @@ Ce n'est pas un pourcentage unique de « fidélité ». Un même jeu peut avoir 
 ### 1.3 Limites de cette passe
 
 - **Aucune exécution de l'APK original** sur appareil ou émulateur dans cette passe. La comparaison est statique (AS3 + assets + données) et dynamique côté reconstruction (tests).
-- **Aucune vérification visuelle en jeu** : le rendu headless `--render-game` se bloque sans `frame_post_draw` ; aucun écran n'a été ouvert dans un navigateur ou une fenêtre pour cette passe. Les rapports de `docs/renders/` sont historiques et n'ont pas été régénérés.
+- **Aucune vérification visuelle en jeu** : le rendu headless `--render-game` se bloque sans `frame_post_draw` ; aucun écran n'a été ouvert dans un navigateur ou une fenêtre pour cette passe. Les captures et rendus de `docs/renders/` sont historiques ; seuls les rapports de vérification ont été réécrits par cette passe (voir §13.3).
 - **Aucun test Android réel** : l'APK/AAB existe, mais tactile, cycle de vie, achats et performances sur appareil ne sont pas validés.
 - **IAP/Google Play non reproductibles** : l'absence de compte, de produits et de service de facturation interdit un test de bout en bout.
 - **Pas d'A/B audio/vidéo** avec l'original : les durées, volumes et timings sont comparés au code, pas à l'oreille.
@@ -142,7 +142,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 |---|---:|---|---|---|
 | `mainMenu` | 16 | `main_menu` | porté (partiel) | Logo/letters non animés ; classement indisponible ; textes en TTF |
 | `hangar` | 68 | `hangar` | porté (interactif) | Tutoriels masqués ; décors animés partiels ; bouton `MODULES` ajouté (outil) |
-| `mapScene` | 32 | `map` | porté (interactif) | `details` absent ; info/parallaxe d'origine non rejoués |
+| `mapScene` | 32 | `map` | porté (interactif) | `details` absent (panneau local à la place) ; animations de carte simplifiées |
 | `shop` | 51 | `shop` | porté (partiel) | IAP premium, packs de cristaux et `Coin.spawn` absents |
 | `craft` | 91 | `craft` | porté (simplifié) | Animation d'ouverture/transitions non rejouées |
 | `trophyRoom` | 37 | `trophies` | porté (interactif) | Notification animée et records Google Play absents |
@@ -186,11 +186,11 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** 32 nœuds. 128 niveaux, étoiles, verrous, liens, sélection, déplacement, transitions, musique 12, écran `details` pour la fiche de planète.
 
-**Reconstruction.** `MapScreen` + `MapOverlay` + `MapModel` : 128 nœuds, disponibilité `!terminé && maxCompleted >= niveau-1`, étoiles, verrous, liens, navigation clavier/souris/tactile, musique 12. L'écran `details` est absent ; le bouton d'information ne peut donc pas ouvrir la fiche originale.
+**Reconstruction.** `MapScreen` + `MapOverlay` + `MapModel` : 128 nœuds, disponibilité `!terminé && maxCompleted >= niveau-1`, étoiles, verrous, liens, navigation clavier/souris/tactile, musique 12. La parallaxe de grille reprend la formule de `MapScene` (`grid.x_shift += layer.xSpeed / -128`) et suit le déplacement de la carte, y compris au clavier et à la molette. L'écran `details` est absent : le bouton d'information ouvre un panneau local (nom, danger, arrière-plan vidéo, niveau) à la place de la fiche originale.
 
 **Écarts.**
-- `details` absent : pas de fiche de planète ni de musique 41.
-- Parallaxe et animations de la carte non rejouées à l'identique.
+- `details` absent : pas de fiche de planète ni de musique 41 ; le panneau local n'en est qu'un substitut.
+- La parallaxe de grille suit la formule d'origine, mais les autres animations de la carte restent simplifiées.
 - Les noms de planètes sont générés par la formule actuelle ; il n'y a pas de table de noms séparée.
 
 #### 3.2.4 Boutique (`shop` → `shop`)
@@ -324,6 +324,17 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 | Récompense de niveau | `10 + rng % 7 + niveau/2 + niveau/10` | `level_reward()` identique |
 | Revente | `floor(prix/2+0,6)` | identique |
 | Conteneur positif | module du niveau indiqué via tirage | `open_container()` + `roll_award` |
+| Caisse de boss | 1 tirage à 28 % si niveau > 1 | 1 garantie par planète + le tirage à 28 % |
+| Butin resté au sol à la victoire | sauvegardé en `_rs`, jamais crédité | récupéré et crédité à la victoire |
+
+**Écarts volontaires sur les ressources.**
+- **Caisse garantie.** `Galaxy.generateResources` ne place qu'un conteneur, à 28 % et seulement au-delà du niveau 1 : environ trois planètes sur quatre n'en avaient aucun. La reconstruction en garantit une par planète (`guaranteedContainers: 1` dans `Data/levels.json`) en plus du tirage d'origine.
+- **Ordre du RNG.** La caisse garantie est ajoutée après les tirages d'origine (conteneur à 28 %, cristaux, équipage, carburant) : la séquence seedée de `Galaxy.generateResources` reste intacte et seule la caisse supplémentaire consomme les valeurs suivantes.
+- **Migration.** La prise est retenue dans `containerTaken` pour ne pas régénérer la caisse en rejouant la planète ; un profil antérieur reçoit une fois une caisse par planète terminée.
+- **Butin de victoire.** L'APK écrit les ressources restées au sol dans `<niveau>_rs` et les restitue à la reprise, sans jamais les créditer au profil ; la reconstruction les récupère et les crédite (`claim_remaining_items`).
+- **Cristaux de module.** Les cristaux libérés par la destruction d'un module redeviennent ramassables dans les deux versions.
+
+Ces choix sont documentés dans `docs/STEP6.md`.
 
 **Écart : `Coin.spawn`.** L'original fait apparaître quatre pièces après un achat/vente ; la reconstruction ne le fait pas. C'est cosmétique, mais visible.
 
@@ -367,7 +378,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 - 128 niveaux, graine de base `266226`, dimensions/corridor par niveau, ressources, vagues, parties de boss et test de victoire par projectile. `docs/audit/levels.csv` contient les 128 lignes.
 - `TerrainGenerator` utilise un bruit **fBm** (valeur + octaves, fréquence 1/19) et un hash de graine. L'original utilise `BitmapData.perlinNoise` de Flash. Le résultat est jouable et audité, mais **pas identique pixel à pixel**.
 - `AS3Random` est une variante B du RNG AS3, validée par les tests de la reconstruction ; elle n'a pas été comparée à toutes les sorties Flash.
-- La caméra, le corridor, les ressources et les vagues sont couverts par `--audit-levels` (128/128) et `--verify-map-nav` (47).
+- La caméra, le corridor, les ressources et les vagues sont couverts par `--audit-levels` (128/128) et `--verify-map-nav` (66).
 
 ### 4.6 Entrées, pause et quitter
 
@@ -735,7 +746,7 @@ Le profil de vaisseau est un JSON unique, `user://galaxy_siege_ship.json`, avec 
 | `portSize`, `crystals`, `crystalsR/G/B`, `engineers` | Économie |
 | `level`, `completed`, `maxCompleted`, `levels` | Progression |
 | `levelResources`, `pendingReward` | Ressources et récompense en attente |
-| `unlockedModules`, `containers` | Déblocages et conteneurs |
+| `unlockedModules`, `containers`, `containerTaken` | Déblocages, conteneurs et caisses garanties déjà prises |
 | `achievements`, `achievementCounts` | Trophées |
 | `tries`, `score` | Statistiques |
 | `modules` | Type, niveau, cellule, rotation, stats, emplacement |
@@ -826,20 +837,20 @@ L'APK/AAB est un build Godot déclaré signé (`package/signed=true`), en mode i
 |---|---:|---|
 | `--verify-ship` | 160 | grille, modules, sauvegarde, économie |
 | `--verify-hangar-ui` | 89 | zones, drag & drop, boutons, description |
-| `--verify-game` | 341 | boucle de niveau, combat, récompenses, modules 55/56/57 |
+| `--verify-game` | 352 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57 |
 | `--verify-enemies` | 884 | formules, vagues, boss, espion, ciblage |
 | `--verify-audio` | 85 | catalogue, musiques de scène, mappings ; pas la couverture de chaque ID |
 | `--verify-generators` | 72 | textures, aliens, modules, roquettes |
-| `--verify-progress` | 217 | récompenses, trophées, déblocages, économie |
+| `--verify-progress` | 237 | récompenses, trophées, déblocages, économie, migration des caisses |
 | `--verify-screens` | 26 | routes, scènes, transitions |
 | `--verify-modules` | 43 | types, niveaux, boutons, stats |
-| `--verify-map-nav` | 47 | 128 nœuds, verrous, liens, navigation |
-| `--verify-crystal-return` | 209 | retour des cristaux, collecte, application |
-| `--verify-reward-recovery` | 51 | récompense en attente, reprise, choix |
+| `--verify-map-nav` | 66 | 128 nœuds, verrous, liens, navigation, parallaxe |
+| `--verify-crystal-return` | 244 | retour des cristaux, collecte, butin resté au sol |
+| `--verify-reward-recovery` | 54 | récompense en attente, reprise, choix |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **2 224** | **0 échec** |
+| **Total** | **2 312** | **0 échec** |
 
-`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 224.
+`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 312.
 
 ### 13.2 Données et niveaux
 
@@ -854,7 +865,7 @@ L'APK/AAB est un build Godot déclaré signé (`package/signed=true`), en mode i
 - **Pas de test IAP/Google Play** : produits et services absents.
 - **Pas d'A/B audio/vidéo** avec l'original ; 6 IDs du catalogue restent hors circuit (39, 41, 58, 60–62).
 - **Pas de test de la sauvegarde originale** : le format SharedObject n'est pas importé.
-- Les rapports de `docs/renders/` sont historiques ; ils ne sont pas régénérés et ne valent pas validation de la version courante.
+- Les captures et rendus de `docs/renders/` datent de passes antérieures et n'ont pas été inspectés visuellement ; les rapports `verify-report.json` et leurs compteurs ont, eux, été réécrits par `tools/verify_all.sh` dans cette passe.
 
 ### 13.4 Commandes
 
@@ -866,8 +877,8 @@ L'APK/AAB est un build Godot déclaré signé (`package/signed=true`), en mode i
 ./tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-data
 ./tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --audit-levels
 
-# Toutes les suites dérivées
-bash tools/verify_all.sh
+# Toutes les suites dérivées (le script exige le binaire Godot)
+GODOT=tools/godot/Godot_v4.7.2-stable_win64_console.exe bash tools/verify_all.sh
 ```
 
 ---
@@ -920,6 +931,7 @@ bash tools/verify_all.sh
 - [`docs/STEP7.md`](STEP7.md) : table audio historique et usages.
 - [`docs/STEP6.md`](STEP6.md) : progression et récompenses.
 - [`docs/MODULE-TABLE.md`](MODULE-TABLE.md) : table détaillée des statistiques de modules.
+- `assets/sprites/newmodelelaserniveau1hd.png` : rendu HD du module laser, suivi par Git mais référencé par aucun code ; il ne change pas le rendu actuel.
 
 ### 15.3 Régénérer les CSV
 
@@ -938,9 +950,10 @@ Plusieurs documents d'étapes contiennent des affirmations qui ne correspondent 
 | Document | Affirmation périmée | État au 4 décembre 2026 |
 |---|---|---|
 | `STEP10` §2.5 / §2.7 | Dit `craft` non reconstruit, puis décrit l'écran `craft` | `scenes/craft.tscn`, `CraftScreen`, `CraftOverlay` existent et sont routés ; les deux passages de `STEP10` se contredisent |
-| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 224 contrôles ; voir §13 |
+| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 312 contrôles ; voir §13 |
 | `STEP6`/`TECHNICAL` | Le plafond 10 n'est pas relié à `UPGRADE20` | Les docs listent le trophée niveau 20 sans signaler que le catalogue Godot s'arrête à 10 ; conséquence à documenter |
 | `STEP9` §4 | Dit `mainMenu`, `winroom`, `trophyRoom` et `craft` absents | Ces écrans existent ; seuls `details` et `records` restent absents |
+| `STEP10` §2.7 | `--verify-game` **341 / 341** | Compteur de l'étape 10 ; la suite courante en compte **352** (voir §13) |
 
 **Règle de lecture.** Pour l'état fonctionnel, ce document et le code priment sur les récits d'étapes. Pour les formules et l'extraction, `AUDIT.md` et les JSON restent la référence.
 
@@ -948,7 +961,7 @@ Plusieurs documents d'étapes contiennent des affirmations qui ne correspondent 
 
 ## 17. Conclusion
 
-La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 224 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
+La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 312 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
 
 Mais elle n'est pas **fidèle au pixel ni au service près** : les deux écrans manquants, `UPGRADE20`, le niveau 20 des armes, la langue, les timelines, les textes bitmap, les tutoriels, la pause, la notification de trophée, le son 41, l'IAP et le reset final sont des écarts réels. Les classer comme « porté », « partiel » ou « absent » selon le système est plus honnête qu'un pourcentage global.
 

@@ -50,8 +50,8 @@ absent/non conforme, **NV** non vérifiable.
 | F22 | Victoire par destruction du cœur | 8 contrôles, audit par projectile réel sur 128 niveaux | **C** (condition) / **P** (parcours manuel) |
 | F23 | Défaite par destruction du vaisseau | 7 contrôles défaite et dernière cabine | **C** |
 | F24 | Boutique et catégories | capture réelle, tests de prix/vente | **P** (premium non achetable) |
-| F25 | Réglages audio et retour | route, capture, 84 contrôles audio, `returnRoute` | **P** (boutons non cliqués manuellement) |
-| F26 | Audio : 62 MP3, musiques, effets, volumes | 84 contrôles, catalogue et associations AS3 | **P** (pas d'écoute intégrale) |
+| F25 | Réglages audio et retour | route, capture, 85 contrôles audio, `returnRoute` | **P** (boutons non cliqués manuellement) |
+| F26 | Audio : 62 MP3, musiques, effets, volumes | 85 contrôles, catalogue et associations AS3 | **P** (pas d'écoute intégrale) |
 | F27 | Graphismes, animations, effets | 11 comparaisons statiques, 766 PNG, captures | **P** (runtime non comparé image par image) |
 | F28 | HUD de partie | captures jeu, contrôles de ressources graphiques | **P** |
 | F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, 18 contrôles | **P** (animations/notifications absentes) |

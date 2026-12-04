@@ -120,12 +120,16 @@ GODOT="tools/godot/Godot_v4.7.2-stable_win64_console.exe"
 "$GODOT" --headless --path . -- --verify-progress
 "$GODOT" --headless --path . -- --verify-screens
 "$GODOT" --headless --path . -- --verify-modules
+"$GODOT" --headless --path . -- --verify-map-nav
+"$GODOT" --headless --path . -- --verify-crystal-return
+"$GODOT" --headless --path . -- --verify-reward-recovery
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
-Résultat de référence (4 décembre 2026) : **1 917 vérifications logiques,
-0 échec** — ship 160, hangar-ui 89, game 341, enemies 884, audio 85,
-generators 72, progress 217, screens 26, modules 43 —, plus
+Résultat de référence (4 décembre 2026) : **2 312 vérifications logiques,
+0 échec** — ship 160, hangar-ui 89, game 352, enemies 884, audio 85,
+generators 72, progress 237, screens 26, modules 43, map-nav 66,
+crystal-return 244, reward-recovery 54 —, plus
 **128/128 niveaux** (**1 408** contrôles d'audit) et **11/11** scènes
 statiques sous les seuils. Les rapports sont écrits dans
 `docs/renders/*/verify-report.json` et `docs/audit/levels.json`.

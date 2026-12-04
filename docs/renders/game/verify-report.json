@@ -1,13 +1,13 @@
 {
   "ok": true,
-  "checks": 341,
+  "checks": 352,
   "failures": 0,
-  "cases": 19,
+  "cases": 20,
   "failureDetails": [],
   "caseResults": [
     {
       "case": "chargement des 128 niveaux",
-      "checks": 18,
+      "checks": 19,
       "ok": true
     },
     {
@@ -88,6 +88,11 @@
     {
       "case": "ressources et grappin",
       "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "conteneurs par niveau",
+      "checks": 10,
       "ok": true
     },
     {

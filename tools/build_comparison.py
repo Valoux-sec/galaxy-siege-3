@@ -44,6 +44,10 @@ def text(key: str, language: str = "default") -> str:
 # ---------------------------------------------------------------------------
 # Les classes de logique sont nommées une par une. Les classes d'assets
 # (symboles FFDec) sont regroupées par préfixe, avec le même statut de rendu.
+# Une seule description pour la scène carte : CORE_CLASSES et SCENES la
+# partagent, sinon les deux copies divergent à la première évolution.
+MAP_SCENE_NOTE = ("128 niveaux, étoiles, verrous, liens, navigation et parallaxe de grille ; "
+                  "bouton info ouvrant un panneau local, écran details absent.")
 CORE_CLASSES = {
     # gameObjects/scenes
     "CraftRoom": ("Scène", "partiel", "CraftScreen / CraftOverlay",
@@ -55,7 +59,7 @@ CORE_CLASSES = {
     "MainMenu": ("Scène", "partiel", "MainMenuScreen / MainMenuOverlay",
                  "Continuer, trophées, réglages, classement Google Play (indisponible) ; logo animé non rejoué."),
     "MapScene": ("Scène", "partiel", "MapScreen / MapOverlay / MapModel",
-                 "128 niveaux, étoiles, verrous, liens, navigation ; écran details absent, parallaxe d'origine non rejouée."),
+                 MAP_SCENE_NOTE),
     "PlanetDetails": ("Scène", "absent", "aucun",
                       "La route `details` existe mais `scenes/details.tscn` est absente ; musique 41 et objets associés non utilisés."),
     "SettingsScene": ("Scène", "porté", "SettingsScreen / SettingsOverlay",
@@ -545,8 +549,7 @@ def build_objects() -> list[list]:
 SCENES = {
     "hangar": ("hangar", "porté (interactif)",
                "Grille, modules, drag & drop, achat/vente, conteneurs, port, ingénieurs, atelier et boutique ; tutoriels masqués, décors animés partiels."),
-    "mapScene": ("map", "porté (interactif)",
-                 "128 nœuds, verrous, étoiles, liens, déplacement ; bouton info masqué, écran details absent, parallaxe d'origine non rejouée."),
+    "mapScene": ("map", "porté (interactif)", MAP_SCENE_NOTE),
     "trophyRoom": ("trophies", "porté (interactif)",
                    "5 trophées, compteurs, textes, défilement ; notifications animées et records Google Play absents."),
     "shop": ("shop", "porté (partiel)",

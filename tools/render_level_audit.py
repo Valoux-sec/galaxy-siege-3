@@ -55,6 +55,7 @@ def main() -> None:
         "complet. **Présence** : S = petit, M = moyen, B = grand ; `---` signifie",
         "qu'aucune taille n'est active dans `Galaxy.generate`.",
         "",
+        f"- Version : **{data.get('version', '—')}**",
         f"- Niveaux audités : **{data['levelsAudited']}**",
         f"- Niveaux conformes à l'audit automatisé : **{data['levelsOk']}**",
         f"- Échecs : **{len(data['failures'])}**",

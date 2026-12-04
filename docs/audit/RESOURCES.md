@@ -62,7 +62,7 @@ niveau statique**, pas les animations.
 ## 3. Audio : les 62 MP3
 
 `Data/sounds.json` contient 62 entrées : **18 musiques** et **44 effets**.
-`--verify-audio` effectue 84 contrôles (inventaire, catalogue, musiques de
+`--verify-audio` effectue 85 contrôles (inventaire, catalogue, musiques de
 scène, boss, mappings gameplay/UI, gestionnaire et audio de partie), sans
 échec. Les 62 fichiers sont présents et importables. L'écoute physique de
 chaque piste n'a pas été réalisée.

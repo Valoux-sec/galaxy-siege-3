@@ -311,9 +311,10 @@ Table calculée (niveaux 1-10) : `docs/MODULE-TABLE.md` — à valider contre l'
   couloir central dégagé en bas ; spawn du vaisseau en `W×25, H×50 − hauteur`, base alien en `W×25, 825`.
 - Autotile : bitmask 4 voisins (1/2/4/8) → 16 variantes, 4 tilesets (`Tiles_s1..s4`) choisis par le seed ;
   cellules isolées remplacées aléatoirement par la variante 15.
-- Ressources : cristaux (3 couleurs, 3 % de rares), carburant `min(4, niveau/2)`, une caisse
-  garantie par planète neuve + 28 % d'une seconde si niveau > 1, ingénieurs et pilotes
-  (1 par unité, plafonnés par `40 − stock` et `45 − portSize`).
+- Ressources : cristaux (3 couleurs, 3 % de rares), carburant `min(4, niveau/2)`, un conteneur
+  à 28 % si niveau > 1, ingénieurs et pilotes (1 par unité, plafonnés par `40 − stock` et
+  `45 − portSize`). La reconstruction garantit en plus une caisse par planète et retient la
+  prise dans `containerTaken` : voir [`COMPARAISON-ORIGINAL-RECONSTRUCTION.md`](COMPARAISON-ORIGINAL-RECONSTRUCTION.md) §4.3.
 - Graine : `seed = x·17 + y·1825 + 266226` (`levelNum = x`).
 
 **Progression** — 128 niveaux (x 0…127), 3 rangées par colonne (Y = `3·x mod 5 − 2` ± 1). Un niveau est
