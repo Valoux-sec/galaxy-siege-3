@@ -795,23 +795,29 @@ func _open_container() -> void:
 		return
 	var lab_before := lab_visible()
 	var result := state.open_container()
-	if bool(result.get("ok", false)):
-		_status_error = false
-		_status_message = "Conteneur ouvert : " + str(result.get("kind", ""))
-		if str(result.get("kind", "")) == "module":
-			_status_message = "Module %d niveau %d ajouté au stock" % [
-				int(result.get("type", 0)), int(result.get("level", 1))]
-		elif str(result.get("kind", "")) == "port":
-			_status_message = "Port étendu à %d" % int(result.get("portSize", 0))
-		elif str(result.get("kind", "")) == "engineer":
-			_status_message = "Ingénieur recruté (%d)" % int(result.get("engineers", 0))
-		state_changed.emit()
-	else:
-		_status_error = true
-		_status_message = str(result.get("reason", "Ouverture impossible."))
+	var opened := bool(result.get("ok", false))
+	_status_error = not opened
 	_status_timer = 2.5
-	if bool(result.get("ok", false)) and lab_visible() and not lab_before:
+	if not opened:
+		_status_message = str(result.get("reason", "Ouverture impossible."))
+	elif lab_visible() and not lab_before:
+		# Le bouton atelier vient d'apparaître : `announce_lab_unlock` est alors
+		# le seul à écrire le message (et à armer le cadre animé).
 		announce_lab_unlock()
+	else:
+		var kind := str(result.get("kind", ""))
+		match kind:
+			"module":
+				_status_message = "Module %d niveau %d ajouté au stock" % [
+					int(result.get("type", 0)), int(result.get("level", 1))]
+			"port":
+				_status_message = "Port étendu à %d" % int(result.get("portSize", 0))
+			"engineer":
+				_status_message = "Ingénieur recruté (%d)" % int(result.get("engineers", 0))
+			_:
+				_status_message = "Conteneur ouvert : " + kind
+	if opened:
+		state_changed.emit()
 	queue_redraw()
 
 
