@@ -7,9 +7,16 @@
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 2
-# Suites rapides d'abord : une régression évidente s'arrête avant les longues.
-SUITES="data generators ship hangar-ui screens modules audio map-nav progress crystal-return reward-recovery game enemies"
 TIMEOUT="${VERIFY_TIMEOUT:-300}"
+
+# La liste vient des flags `--verify-*` réellement déclarés par App.parse_args :
+# un nouveau flag est pris en compte sans toucher à ce script.
+APP="$ROOT/scripts/autoload/app.gd"
+SUITES="$(grep -oE '"--verify-[a-z0-9-]+"' "$APP" | tr -d '"' | sed 's/\-\-verify-//' | sort -u)"
+if [ -z "$SUITES" ]; then
+	echo "Aucun flag --verify-* trouvé dans $APP" >&2
+	exit 2
+fi
 
 GODOT="${GODOT:-$(command -v godot || ls /c/Users/*/Downloads/Godot_v*-stable_win64.exe/Godot_v*-stable_win64_console.exe 2>/dev/null | head -1)}"
 if [ ! -x "$GODOT" ]; then
@@ -38,10 +45,10 @@ for suite in $SUITES; do
 	info="$(tr -d '\r' <"$log" | grep -aoE '[A-Z_]*(REPORT|VERIFY) \{.*' | head -1 | cut -c1-100)"
 
 	if [ "$code" -eq 0 ]; then
-		printf '  OK    %-22s %3ss  %s\n' "--verify-$suite" "$elapsed" "$info"
+		printf '  OK    %-26s %3ss  %s\n' "--verify-$suite" "$elapsed" "$info"
 		statuses+=("$suite:OK")
 	else
-		printf '  ÉCHEC %-22s %3ss  code %s\n' "--verify-$suite" "$elapsed" "$code"
+		printf '  ÉCHEC %-26s %3ss  code %s\n' "--verify-$suite" "$elapsed" "$code"
 		statuses+=("$suite:ÉCHEC")
 		echo
 		echo "--- journal de $log ---"
@@ -54,7 +61,7 @@ done
 echo
 echo "===== Récapitulatif ====="
 for status in "${statuses[@]}"; do
-	printf '  %-24s %s\n' "--verify-${status%%:*}" "${status#*:}"
+	printf '  %-26s %s\n' "--verify-${status%%:*}" "${status#*:}"
 done
 echo
 if [ -n "$failed" ]; then
