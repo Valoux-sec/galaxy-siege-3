@@ -1,0 +1,428 @@
+fichier,package,classe,categorie,statut,equivalent_godot,note
+_alien_details1.as,,_alien_details1,Asset généré,porté (généré),TextureGenerator,Détails d'alien.
+_bg_grounds.as,,_bg_grounds,Asset décor,partiel,GameView,Sol/décor généré ; répétition d'origine non identique.
+_enemy_eye.as,,_enemy_eye,Asset ennemi,porté (généré),EnemyRenderer / TextureGenerator,Membres et détails d'alien générés.
+_enemy_hand.as,,_enemy_hand,Asset ennemi,porté (généré),EnemyRenderer / TextureGenerator,Membres et détails d'alien générés.
+_enemy_jaws.as,,_enemy_jaws,Asset ennemi,porté (généré),EnemyRenderer / TextureGenerator,Membres et détails d'alien générés.
+_enemy_neck.as,,_enemy_neck,Asset ennemi,porté (généré),EnemyRenderer / TextureGenerator,Membres et détails d'alien générés.
+_enemy_spike.as,,_enemy_spike,Asset ennemi,porté (généré),EnemyRenderer / TextureGenerator,Membres et détails d'alien générés.
+_hp_back_bg.as,,_hp_back_bg,Asset,asset importé,SceneView / overlays,Symbole FFDec extrait ; usage graphique selon la scène qui le référence.
+_Lair_eye.as,,_Lair_eye,Asset boss,porté (partiel),BossRenderer,Pièces internes du boss.
+_Lair_past.as,,_Lair_past,Asset boss,porté (partiel),BossRenderer,Pièces internes du boss.
+_module_base2.as,,_module_base2,Asset généré,porté (généré),TextureGenerator,Détails de module.
+_module_fire.as,,_module_fire,Asset généré,porté (généré),TextureGenerator,Détails de module.
+_pic_zub.as,,_pic_zub,Asset UI,asset importé,HangarAssets,Image d'interface.
+_rocket_details.as,,_rocket_details,Asset généré,porté (généré),TextureGenerator,Détails de roquette.
+_ship_detail_s.as,,_ship_detail_s,Asset généré,porté (généré),HangarAssets,Détail du vaisseau.
+A_easy.as,,A_easy,Asset ennemi,asset importé,EnemyRenderer,Variantes de difficulté/visuel d'alien.
+A_hard.as,,A_hard,Asset ennemi,asset importé,EnemyRenderer,Variantes de difficulté/visuel d'alien.
+A_mid_1.as,,A_mid_1,Asset ennemi,asset importé,EnemyRenderer,Variantes de difficulté/visuel d'alien.
+A_mid_2.as,,A_mid_2,Asset ennemi,asset importé,EnemyRenderer,Variantes de difficulté/visuel d'alien.
+A_mid_3.as,,A_mid_3,Asset ennemi,asset importé,EnemyRenderer,Variantes de difficulté/visuel d'alien.
+Alien_spy_head.as,,Alien_spy_head,Asset ennemi,porté (généré),EnemySpy,Tête de l'espion (texture 188).
+AlienSettings.as,,AlienSettings,Ennemis,porté,EnemyLevelConfig / EnemyDatabase,Paramètres de difficulté et modificateurs par niveau.
+And_alert.as,,And_alert,Asset,asset importé,SceneView / overlays,Symbole FFDec extrait ; usage graphique selon la scène qui le référence.
+AwardRecord.as,,AwardRecord,Progression,porté,ProgressRules,"Table des récompenses, fortunes, tirages et exclusion du premier type."
+BG_mainMenu.as,,BG_mainMenu,Asset décor,asset importé,SceneView / GameView,Fond de scène.
+BG_theend.as,,BG_theend,Asset décor,asset importé,SceneView / GameView,Fond de scène.
+BGG_1.as,,BGG_1,Asset décor,asset importé,SceneView / GameView,Fond de scène.
+Btn_back.as,,Btn_back,Asset UI,asset importé,overlays,Bouton de scène ; zone cliquable reconstruite.
+Btn_craft.as,,Btn_craft,Asset UI,asset importé,overlays,Bouton de scène ; zone cliquable reconstruite.
+Btn_launch.as,,Btn_launch,Asset UI,asset importé,overlays,Bouton de scène ; zone cliquable reconstruite.
+Btn_map.as,,Btn_map,Asset UI,asset importé,overlays,Bouton de scène ; zone cliquable reconstruite.
+Btn_settings.as,,Btn_settings,Asset UI,asset importé,overlays,Bouton de scène ; zone cliquable reconstruite.
+Btn_shop.as,,Btn_shop,Asset UI,asset importé,overlays,Bouton de scène ; zone cliquable reconstruite.
+Btn_view.as,,Btn_view,Asset UI,asset importé,overlays,Bouton de scène ; zone cliquable reconstruite.
+Bullet_1.as,,Bullet_1,Asset combat,asset importé,GameProjectile / GameEffect,Balles et flash de tir.
+Bullet_beam.as,,Bullet_beam,Asset combat,asset importé,GameProjectile / GameEffect,Balles et flash de tir.
+Bullet_shoot.as,,Bullet_shoot,Asset combat,asset importé,GameProjectile / GameEffect,Balles et flash de tir.
+classes_xml.as,,classes_xml,Données,converti,Data/*.json,Blob de données extrait ; les HISTORY ne sont pas du contenu de jeu.
+Enemy_b.as,,Enemy_b,Asset ennemi,porté (généré),EnemyRenderer,Corps d'alien ; textures d'origine.
+Enemy_hand.as,,Enemy_hand,Asset ennemi,porté (généré),EnemyRenderer,Corps d'alien ; textures d'origine.
+Enemy_m.as,,Enemy_m,Asset ennemi,porté (généré),EnemyRenderer,Corps d'alien ; textures d'origine.
+Enemy_neck.as,,Enemy_neck,Asset ennemi,porté (généré),EnemyRenderer,Corps d'alien ; textures d'origine.
+Enemy_s.as,,Enemy_s,Asset ennemi,porté (généré),EnemyRenderer,Corps d'alien ; textures d'origine.
+engine/achievements/AchievementButton.as,engine.achievements,AchievementButton,Succès,porté,ShipState / TrophyOverlay,"Compteurs, seuils et validation ; envoi Google Play absent."
+engine/achievements/DescriptionPane.as,engine.achievements,DescriptionPane,Succès/UI,partiel,TrophyOverlay,Panneau de description dessiné ; MTextField et animations non repris.
+engine/achievements/MScrollLayer.as,engine.achievements,MScrollLayer,Succès/UI,porté,TrophyOverlay,Défilement horizontal des trophées.
+engine/achievements/MSelectionHighlighter.as,engine.achievements,MSelectionHighlighter,Succès/UI,porté,TrophyOverlay,Sélection et surbrillance des cartes.
+engine/achievements/Notify.as,engine.achievements,Notify,UI,absent,aucun,Notification de trophée avec animation et clic vers trophyRoom non reconstruite.
+engine/achievements/RecordsRoom.as,engine.achievements,RecordsRoom,Records,absent,aucun,Écran records Google Play absent ; route `records` sans scène.
+engine/achievements/SubmitDialogue.as,engine.achievements,SubmitDialogue,Records,absent,aucun,Dialogue de soumission du pseudo/score absent.
+engine/achievements/TrophyRoom.as,engine.achievements,TrophyRoom,Succès,porté,TrophyScreen / TrophyOverlay,"Cinq trophées, compteurs, textes et défilement ; animation de notification absente."
+engine/ads/AdMobManager.as,engine.ads,AdMobManager,Plateforme/publicité,hors périmètre,aucun,"AdMob, IAP, Google Play, analytics, Facebook : services absents ou non reproductibles."
+engine/ads/FacebookMobile.as,engine.ads,FacebookMobile,Plateforme/publicité,hors périmètre,aucun,"AdMob, IAP, Google Play, analytics, Facebook : services absents ou non reproductibles."
+engine/ads/GoogleAnality.as,engine.ads,GoogleAnality,Plateforme/publicité,hors périmètre,aucun,"AdMob, IAP, Google Play, analytics, Facebook : services absents ou non reproductibles."
+engine/ads/HiscoreManager.as,engine.ads,HiscoreManager,Plateforme/publicité,hors périmètre,aucun,"AdMob, IAP, Google Play, analytics, Facebook : services absents ou non reproductibles."
+engine/ads/InAppPurc.as,engine.ads,InAppPurc,Plateforme/publicité,hors périmètre,aucun,"AdMob, IAP, Google Play, analytics, Facebook : services absents ou non reproductibles."
+engine/ads/RateBoxManager.as,engine.ads,RateBoxManager,Plateforme/publicité,hors périmètre,aucun,"AdMob, IAP, Google Play, analytics, Facebook : services absents ou non reproductibles."
+engine/com/adobe/utils/AGALMiniAssembler.as,engine.com.adobe.utils,AGALMiniAssembler,Tiers/plateforme,remplacé,aucun,Bibliothèque tierce du runtime Flash ; sans équivalent direct.
+engine/Context.as,engine,Context,Moteur AS3,remplacé,Godot 4,Runtime Flash remplacé ; le comportement utile est reproduit dans les scripts Godot.
+engine/FlyText.as,engine,FlyText,UI,partiel,GameUI / GameEffect,Textes flottants de dégâts/ressources ; rendu simplifié.
+engine/Lib.as,engine,Lib,Moteur,remplacé,DataStore / SceneView,Chargement des scènes/objets remplacé par les JSON et SceneView.
+engine/MButton.as,engine,MButton,UI,remplacé,Overlays / Control,Boutons reconstruits par rectangles et dessin custom.
+engine/MDisplayObject.as,engine,MDisplayObject,Moteur,remplacé,CanvasItem,Affichage Flash remplacé par CanvasItem.
+engine/MDisplayObjectContainer.as,engine,MDisplayObjectContainer,Moteur,remplacé,Node,Conteneur Flash remplacé par Node.
+engine/MEngine.as,engine,MEngine,Moteur,remplacé,App / main.gd,"Boucle, scène et services Flash remplacés."
+engine/MFillSprite.as,engine,MFillSprite,Moteur,remplacé,SceneView,Remplissage répété pris en charge par SceneView.
+engine/MJoystick.as,engine,MJoystick,Entrées,partiel,GameScreen,Joystick tactile reconstruit ; sensibilité/zone morte à vérifier sur appareil.
+engine/MMovieClip.as,engine,MMovieClip,Moteur,partiel,SceneView / AnimationPlayer,Première frame des scènes dessinée ; timelines non évaluées.
+engine/MReference.as,engine,MReference,Moteur,remplacé,SceneView,Références d'objets résolues par `libReference`.
+engine/MScene.as,engine,MScene,Moteur,remplacé,Control / Screens,Scènes Flash remplacées par des scènes Godot.
+engine/MSlice9.as,engine,MSlice9,Moteur,partiel,SceneView / overlays,Découpe 9 zones non généralisée ; les panneaux sont dessinés autrement.
+engine/MSprite.as,engine,MSprite,Moteur,remplacé,Node2D / Control / GameEffect,Sprite Flash remplacé par le rendu Godot.
+engine/MStage.as,engine,MStage,Moteur,remplacé,Router / App,Changement de scène et transitions remplacés.
+engine/MTextField.as,engine,MTextField,Texte,absent,draw_string,Les champs texte bitmap de l'original ne sont pas dessinés par SceneView.
+engine/MTexture.as,engine,MTexture,Rendu,remplacé,TextureGenerator,Texture procédurale Flash remplacée par Image/ImageTexture.
+engine/MTile8x8.as,engine,MTile8x8,Moteur,remplacé,TerrainGenerator,Tuiles de terrain générées en Godot.
+engine/MTileGrid.as,engine,MTileGrid,Moteur,remplacé,TerrainGenerator,Grille de tuiles remplacée.
+engine/reest/GreestRecord.as,engine.reest,GreestRecord,Moteur,remplacé,DataStore,Enregistrement de scène remplacé.
+engine/reest/Reest.as,engine.reest,Reest,Moteur,remplacé,DataStore,Enregistrement de scène remplacé.
+engine/reest/Reests.as,engine.reest,Reests,Moteur,remplacé,DataStore,Registre de scènes remplacé par DataStore.
+engine/SoftwareR.as,engine,SoftwareR,Moteur,remplacé,RenderingServer / draw_*,Rendu logiciel Flash remplacé par le rendu Godot.
+engine/sound/Music.as,engine.sound,Music,Audio,porté,Audio,"Musique d'intro/boucle, volume et changement de scène."
+engine/sound/Sounder.as,engine.sound,Sounder,Audio,porté,Audio,"Canaux d'effets, volume et son par identifiant."
+engine/sound/SoundVols.as,engine.sound,SoundVols,Audio/options,porté,Audio,Volumes et activation musique/FX persistés.
+engine/system/Base64.as,engine.system,Base64,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/call.as,engine.system,call,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/formatPoints.as,engine.system,formatPoints,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/formatTime.as,engine.system,formatTime,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/getNextPowerOfTwo.as,engine.system,getNextPowerOfTwo,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/getObjectByName.as,engine.system,getObjectByName,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/Keys.as,engine.system,Keys,Entrées,porté,GameScreen / overlays,"Clavier, clic, échappement et suppression."
+engine/system/MLocale.as,engine.system,MLocale,Texte,partiel,DataStore / Localizer,"Tables EN/RU chargées ; aucun écran ne change de langue, interface surtout français/anglais."
+engine/system/MT.as,engine.system,MT,Rendu,remplacé,TextureGenerator,Utilitaires de texture Flash remplacés.
+engine/system/randItem.as,engine.system,randItem,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/randItemRemove.as,engine.system,randItemRemove,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/ReflectionField.as,engine.system,ReflectionField,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/ReflectionRecord.as,engine.system,ReflectionRecord,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/Settings.as,engine.system,Settings,Sauvegarde/options,remplacé,ShipState / Audio / Localizer,SharedObject remplacé par un JSON transactionnel ; clés d'origine converties.
+engine/system/stepTo.as,engine.system,stepTo,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/stepToR.as,engine.system,stepToR,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/StringBuilder.as,engine.system,StringBuilder,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/SureQuesion.as,engine.system,SureQuesion,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
+engine/system/text/CharData.as,engine.system.text,CharData,Texte/police,partiel,DataStore / Localizer / HangarAssets.font,Texte bitmap d'origine non rendu ; TTF et textes ajoutés par les overlays.
+engine/system/text/MFont.as,engine.system.text,MFont,Texte,partiel,HangarAssets.font,Police Days utilisée en TTF ; Walibi0615 non copiée.
+engine/system/TouchPoint.as,engine.system,TouchPoint,Entrées,porté,GameScreen,Touches/pointeurs et glisser-déposer.
+engine/TextureCreator.as,engine,TextureCreator,Rendu,remplacé,TextureGenerator,Création de textures réécrite en GDScript.
+engine/triggers/TriggerIfMobile.as,engine.triggers,TriggerIfMobile,Timelines AS3,partiel,SceneView / overlays,Triggers de scène non simulés ; animations statiques ou ciblées.
+engine/triggers/TriggerRemove.as,engine.triggers,TriggerRemove,Timelines AS3,partiel,SceneView / overlays,Triggers de scène non simulés ; animations statiques ou ciblées.
+engine/triggers/TriggerTime.as,engine.triggers,TriggerTime,Timelines AS3,partiel,SceneView / overlays,Triggers de scène non simulés ; animations statiques ou ciblées.
+engine/tween/HideTween.as,engine.tween,HideTween,Timelines AS3,partiel,SceneView / overlays,Timelines non évaluées ; quelques animations ciblées reconstruites à la main.
+engine/tween/TimeLineField.as,engine.tween,TimeLineField,Timelines AS3,partiel,SceneView / overlays,Timelines non évaluées ; quelques animations ciblées reconstruites à la main.
+engine/tween/TimelineKeyframe.as,engine.tween,TimelineKeyframe,Timelines AS3,partiel,SceneView / overlays,Timelines non évaluées ; quelques animations ciblées reconstruites à la main.
+engine/tween/TryasTween.as,engine.tween,TryasTween,Timelines AS3,partiel,SceneView / overlays,Timelines non évaluées ; quelques animations ciblées reconstruites à la main.
+engine/uk/co/bigroom/utils/ObjectPool.as,engine.uk.co.bigroom.utils,ObjectPool,Tiers/plateforme,remplacé,aucun,Bibliothèque tierce du runtime Flash ; sans équivalent direct.
+Exposion_big_g.as,,Exposion_big_g,Asset effet,porté (partiel),GameEffect,Grande explosion ; animation d'origine simplifiée.
+Font_clip.as,,Font_clip,Asset UI,asset importé,HangarAssets.font,Clip de police ; texte rendu en TTF.
+Font_clip_title.as,,Font_clip_title,Asset UI,asset importé,HangarAssets.font,Clip de police ; texte rendu en TTF.
+fonts_xml.as,,fonts_xml,Données,converti,Data/*.json,Blob de données extrait ; les HISTORY ne sont pas du contenu de jeu.
+Friend_arm.as,,Friend_arm,Asset généré,porté (généré),TextureGenerator,Pièces du vaisseau ami.
+Friend_arm2.as,,Friend_arm2,Asset généré,porté (généré),TextureGenerator,Pièces du vaisseau ami.
+Friend_body.as,,Friend_body,Asset généré,porté (généré),TextureGenerator,Pièces du vaisseau ami.
+Friend_hand.as,,Friend_hand,Asset généré,porté (généré),TextureGenerator,Pièces du vaisseau ami.
+Friend_leg.as,,Friend_leg,Asset généré,porté (généré),TextureGenerator,Pièces du vaisseau ami.
+GA_cell.as,,GA_cell,Asset UI,asset importé,HangarOverlay / CraftScreen,"Cellules, bruit et panneaux de grille."
+GA_groundPart.as,,GA_groundPart,Asset UI,asset importé,HangarOverlay / CraftScreen,"Cellules, bruit et panneaux de grille."
+GA_lockedCell.as,,GA_lockedCell,Asset UI,asset importé,HangarOverlay / CraftScreen,"Cellules, bruit et panneaux de grille."
+GA_noise.as,,GA_noise,Asset UI,asset importé,HangarOverlay / CraftScreen,"Cellules, bruit et panneaux de grille."
+GA_storagePanel.as,,GA_storagePanel,Asset UI,asset importé,HangarOverlay / CraftScreen,"Cellules, bruit et panneaux de grille."
+Galaxy.as,,Galaxy,Jeu,partiel,LevelManager / EnemySystem / EnvironmentController / GameView,"Monde, vagues, terrain, caméra et ressources répartis dans plusieurs scripts ; certains effets de scène restent approximés."
+gameObjects/Acceptor.as,gameObjects,Acceptor,Hangar,porté,HangarOverlay / ShipGrid / ShipState,"Dépôt, déplacement, refus et revente à floor(prix/2+0,6) ; effet `Coin.spawn()` non repris."
+gameObjects/AlieBaseTaker.as,gameObjects,AlieBaseTaker,Boss,porté,BossController / BossTaker,"Bras alien, accroche et destruction ; effets de débris `LosedDetail` simplifiés."
+gameObjects/Alien.as,gameObjects,Alien,Ennemis,porté,EnemyAlien / EnemySystem,"Trois tailles, parenté, tirs, kamikazes, modificateurs et mort ; rendu par textures d'origine."
+gameObjects/AlienBaseItem.as,gameObjects,AlienBaseItem,Boss,porté,BossPart,"Blocs de la base, PV et destruction ; débris non simulés comme `LosedDetail`."
+gameObjects/AlienBaseRay.as,gameObjects,AlienBaseRay,Boss,porté,BossController,Rayon de la base alien et collisions ; son 28.
+gameObjects/AlienBaseUnit.as,gameObjects,AlienBaseUnit,Boss,porté,BossPart,Unité statique de la base ; partie du réseau de cibles.
+gameObjects/AlienBeamer.as,gameObjects,AlienBeamer,Boss,porté,BossController / BossPart,Faisceau et impact au corps à corps ; sons 29–31.
+gameObjects/AlienEgg.as,gameObjects,AlienEgg,Boss,porté,BossController,Œufs et éclosions ; état de partie et dégâts.
+gameObjects/AlienHeart.as,gameObjects,AlienHeart,Boss,porté,BossController / ObjectiveTarget,"Cœur, phases, musique d'intro, mort et trophée KILL3BOSS ; couches décoratives partielles."
+gameObjects/AlienPart.as,gameObjects,AlienPart,Boss,partiel,BossRenderer,Bras/mains décoratifs et certaines animations ; toutes les pièces ne sont pas reconstruites.
+gameObjects/AlienShootLair.as,gameObjects,AlienShootLair,Boss,porté,BossController,Tourelles de la base et tirs ; ciblage et PV.
+gameObjects/AlienSpy.as,gameObjects,AlienSpy,Ennemis,porté,EnemySpy,"Espion, vol, accroche et mort ; texture du crâne 188."
+gameObjects/Background.as,gameObjects,Background,Décor,partiel,GameView / Background,"Planètes, étoiles et sol générés ; les timelines de la scène d'origine ne sont pas rejouées."
+gameObjects/Bubble.as,gameObjects,Bubble,Tutoriel/UI,absent,aucun,"Bulle d'aide de l'original ; les tutoriels du hangar sont masqués (`dragHelp`, `launchHelp`)."
+gameObjects/Bullet.as,gameObjects,Bullet,Combat,porté,GameProjectile,"Balles standard, laser, plasma, roquettes et autoguidage."
+gameObjects/Coin.as,gameObjects,Coin,Effets/UI,partiel,GameEffect,Gerbe de pièces après achat/vente : non reprise ; les ressources ont leur propre effet de collecte.
+gameObjects/ColorPicker.as,gameObjects,ColorPicker,Rendu,partiel,TextureGenerator,Couleurs aléatoires des vaisseaux amis/ennemis ; la matrice de couleur AS3 n'est pas reproduite à l'identique.
+gameObjects/DescriptionFrame.as,gameObjects,DescriptionFrame,UI,partiel,HangarOverlay / GameUI,"Panneau et portrait dessinés ; textes ajoutés en TTF, pas avec les MTextField d'origine."
+gameObjects/Flash.as,gameObjects,Flash,Transition,partiel,Router,Fondu de transition reconstruit ; timings et masques d'origine non rejoués.
+gameObjects/Generator.as,gameObjects,Generator,Génération,remplacé,TextureGenerator / GeneratorAssets,Génération procédurale des modules/aliens ; algorithme et rendu réécrits.
+gameObjects/Gun.as,gameObjects,Gun,Combat,porté,GameGun / WeaponSystem,"Cadence, portée, projectiles, recul et sons par type."
+gameObjects/LevelBar.as,gameObjects,LevelBar,HUD,porté,GameUI,"Barres de carburant/PV et clignotement bas ; dessin custom, pas le clip AS3."
+gameObjects/LevelCongrats.as,gameObjects,LevelCongrats,Progression,partiel,GameUI / RewardRecovery,"Deux choix de récompense, exclusion du premier type, achat ultérieur ; panneau et animation non identiques."
+gameObjects/LevelSelector.as,gameObjects,LevelSelector,Carte,porté,MapOverlay / MapModel,"Disponibilité `!terminé && maxCompleted >= niveau-1`, étoiles et verrous."
+gameObjects/LogoAligner.as,gameObjects,LogoAligner,UI,partiel,MainMenuScreen,Logo statique ; alignement/animation de l'original non rejoué.
+gameObjects/LookAt.as,gameObjects,LookAt,Rendu,partiel,BossRenderer / HangarAssets,Orientation de pièces ; certaines utilisations décoratives ne sont pas reprises.
+gameObjects/LosedDetail.as,gameObjects,LosedDetail,Effets,partiel,GameEffect,Explosions et débris simplifiés ; les morceaux qui tombent de l'original ne sont pas tous simulés.
+gameObjects/MapStar.as,gameObjects,MapStar,Carte,porté,MapOverlay,Étoiles de progression et animation de sélection.
+gameObjects/MMovieClipDelayed.as,gameObjects,MMovieClipDelayed,Moteur,remplacé,Godot AnimationPlayer/Tween,Helper de clip retardé du moteur Flash ; remplacé par le rendu Godot.
+gameObjects/Module.as,gameObjects,Module,Vaisseau,porté,ShipModule / GameShipModule,"17 types, stats par niveau, achats, dégâts, boutons 55/56/57 et art généré."
+gameObjects/NuclearExplode.as,gameObjects,NuclearExplode,Modules,porté,NuclearBlast,"Explosion nucléaire, dégâts, terrain creusé et son 26 ; anneau dessiné, textures 124/125."
+gameObjects/Resource.as,gameObjects,Resource,Ressources,porté,ResourceNode / EnvironmentController,"R/G/B, carburant, conteneurs, aust/ingénieur et application au profil."
+gameObjects/Resurce2.as,gameObjects,Resurce2,Ressources,porté,ResourceNode / GameView,Variante visuelle des ressources ; collecte et attraction.
+gameObjects/Rocket.as,gameObjects,Rocket,Combat,porté,GameProjectile,"Roquette, explosion, dégâts de zone et sons 43–46."
+gameObjects/scenes/CraftRoom.as,gameObjects.scenes,CraftRoom,Scène,partiel,CraftScreen / CraftOverlay,"Répartition R/G/B, limite ingénieurs, fabrication et retrait des cristaux ; animation de 200 frames non rejouée."
+gameObjects/scenes/GameplayScene.as,gameObjects.scenes,GameplayScene,Scène,porté,GameController / GameScreen,"Boucle de niveau, ressources, vagues, boss, récompenses et sauvegarde ; HUD reconstruit, pas la timeline AS3."
+gameObjects/scenes/Hangar.as,gameObjects.scenes,Hangar,Scène,partiel,HangarScreen / HangarOverlay / ShipState,"Grille 9×5, glisser-déposer, achat/vente, conteneurs, port et ingénieurs ; tutoriels et animations de décor absents."
+gameObjects/scenes/MainMenu.as,gameObjects.scenes,MainMenu,Scène,partiel,MainMenuScreen / MainMenuOverlay,"Continuer, trophées, réglages, classement Google Play (indisponible) ; logo animé non rejoué."
+gameObjects/scenes/MapScene.as,gameObjects.scenes,MapScene,Scène,partiel,MapScreen / MapOverlay / MapModel,"128 niveaux, étoiles, verrous, liens, navigation ; écran details absent, parallaxe d'origine non rejouée."
+gameObjects/scenes/PlanetDetails.as,gameObjects.scenes,PlanetDetails,Scène,absent,aucun,La route `details` existe mais `scenes/details.tscn` est absente ; musique 41 et objets associés non utilisés.
+gameObjects/scenes/SettingsScene.as,gameObjects.scenes,SettingsScene,Scène,porté,SettingsScreen / SettingsOverlay,"Volume musique/FX, retour, confirmation de remise à zéro ; pas de sélecteur de langue."
+gameObjects/scenes/WinRoom.as,gameObjects.scenes,WinRoom,Scène,partiel,WinRoomScreen / WinRoomOverlay,"Écran final et trophée WINNER ; l'original appelle `GameplayScene.reset()` (effacement du profil), la reconstruction conserve la sauvegarde."
+gameObjects/Ship.as,gameObjects,Ship,Vaisseau,porté,ShipController / ShipState,"Modules, moteurs, carburant, vitesse, dégâts et validation du vaisseau."
+gameObjects/ShipWave.as,gameObjects,ShipWave,Modules,porté,RepairWave,"Vague de réparation du module 56, soin et son 38."
+gameObjects/ShopItem.as,gameObjects,ShopItem,Boutique,partiel,ShopScreen / ShopOverlay,"Groupes, prix cristaux et achat ; IAP premium et packs de cristaux absents, `Coin.spawn` non repris."
+gameObjects/StaticUnit.as,gameObjects,StaticUnit,Boss,porté,BossPart,Bloc statique de la base ; cible et destruction.
+gameObjects/Taker.as,gameObjects,Taker,Ressources,porté,EnvironmentController,Grappin/attraction des ressources ; portée et capacité.
+gameObjects/Taker2.as,gameObjects,Taker2,Ressources,porté,EnvironmentController,Variante du grappin ; collecte et liens.
+gameObjects/TakerMagnet.as,gameObjects,TakerMagnet,Ressources,porté,EnvironmentController,Aimant de ressources ; rayon et attraction.
+gameObjects/TargetPointer.as,gameObjects,TargetPointer,HUD,porté,GameUI,Pointeurs bon/mauvais et ciblage ; dessin custom.
+GameObjectsSWC.as,,GameObjectsSWC,Bibliothèque,remplacé,SceneView / DataStore,Bibliothèque de symboles Flash ; remplacée par les JSON et textures.
+generators/AlienBaseGenerator.as,generators,AlienBaseGenerator,Boss,porté,BossController,"Assemblage de la base alien, cœurs, tourelles, œufs et takers."
+generators/MapGenerator.as,generators,MapGenerator,Génération,partiel,LevelManager / TerrainGenerator,"128 niveaux et terrain ; bruit fBm Godot au lieu du Perlin Flash, RNG AS3 variante B non validée."
+greest_xml.as,,greest_xml,Données,converti,Data/*.json,Blob de données extrait ; les HISTORY ne sont pas du contenu de jeu.
+Help_circle_g.as,,Help_circle_g,Asset UI,asset importé,overlays,Aides visuelles ; tutoriels non reconstruits.
+Help_circle_r.as,,Help_circle_r,Asset UI,asset importé,overlays,Aides visuelles ; tutoriels non reconstruits.
+Help_circle_w.as,,Help_circle_w,Asset UI,asset importé,overlays,Aides visuelles ; tutoriels non reconstruits.
+Help_hand.as,,Help_hand,Asset UI,asset importé,overlays,Aides visuelles ; tutoriels non reconstruits.
+Lair_egg.as,,Lair_egg,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Lair_eye.as,,Lair_eye,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Lair_link.as,,Lair_link,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Lair_past.as,,Lair_past,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Lair_pipes.as,,Lair_pipes,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Lair_pipes2.as,,Lair_pipes2,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Lair_pipesS.as,,Lair_pipesS,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Lair_shield.as,,Lair_shield,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Lair_shoot.as,,Lair_shoot,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Lair_t_bot.as,,Lair_t_bot,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Lair_tp.as,,Lair_tp,Asset boss,porté (partiel),BossRenderer,Pièces de la base alien rendues ; certaines animations décoratives manquent.
+Letter_3.as,,Letter_3,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_A.as,,Letter_A,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_A2.as,,Letter_A2,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_E.as,,Letter_E,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_E2.as,,Letter_E2,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_G.as,,Letter_G,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_G2.as,,Letter_G2,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_I.as,,Letter_I,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_L.as,,Letter_L,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_S.as,,Letter_S,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_X.as,,Letter_X,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Letter_Y.as,,Letter_Y,Asset UI,partiel,MainMenuScreen,Lettres du logo ; animation d'apparition non rejouée.
+Main_exec.as,,Main_exec,Point d'entrée,porté,main.gd / App,"Lancement, CLI, écrans et suites de vérification."
+Module_alienBase.as,,Module_alienBase,Asset,asset importé,SceneView / overlays,Symbole FFDec extrait ; usage graphique selon la scène qui le référence.
+Module_base.as,,Module_base,Asset généré,porté (généré),TextureGenerator / HangarAssets,Base de module générée.
+Module_base_c.as,,Module_base_c,Asset généré,porté (généré),TextureGenerator / HangarAssets,Base de module générée.
+Module_baseC.as,,Module_baseC,Asset généré,porté (généré),TextureGenerator / HangarAssets,Base de module générée.
+Module_btn_c.as,,Module_btn_c,Asset UI,asset importé,HangarOverlay / GameUI,Bouton de module ; zone cliquable reconstruite.
+Module_btn_call.as,,Module_btn_call,Asset UI,asset importé,HangarOverlay / GameUI,Bouton de module ; zone cliquable reconstruite.
+Module_btn_heal.as,,Module_btn_heal,Asset UI,asset importé,HangarOverlay / GameUI,Bouton de module ; zone cliquable reconstruite.
+Module_btn_nuke.as,,Module_btn_nuke,Asset UI,asset importé,HangarOverlay / GameUI,Bouton de module ; zone cliquable reconstruite.
+Module_dead.as,,Module_dead,Asset généré,partiel,GameEffect,Module détruit ; explosion simplifiée.
+Module_eng_fire.as,,Module_eng_fire,Asset généré,partiel,GameEffect,Flamme de module ; effet simplifié.
+Module_gun.as,,Module_gun,Asset généré,porté (généré),TextureGenerator,Canon de module généré.
+Module_rock.as,,Module_rock,Asset généré,porté (généré),TextureGenerator,Rocher de module généré.
+Module_shield_f.as,,Module_shield_f,Asset généré,porté (généré),GameEffect,Arc de bouclier 111 ; animation courte reconstruite.
+ModuleT_aliengun.as,,ModuleT_aliengun,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.
+ModuleT_cabin.as,,ModuleT_cabin,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.
+ModuleT_fuel.as,,ModuleT_fuel,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.
+ModuleT_laser.as,,ModuleT_laser,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.
+ModuleT_plasma.as,,ModuleT_plasma,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.
+ModuleT_rifle.as,,ModuleT_rifle,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.
+ModuleT_rocket.as,,ModuleT_rocket,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.
+ModuleT_shield.as,,ModuleT_shield,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.
+ModuleT_shield2.as,,ModuleT_shield2,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.
+Mus_boss.as,,Mus_boss,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_boss1_i.as,,Mus_boss1_i,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_boss2_i.as,,Mus_boss2_i,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_boss3_i.as,,Mus_boss3_i,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_f3.as,,Mus_f3,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_f3_2_i.as,,Mus_f3_2_i,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_f3_i.as,,Mus_f3_i,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_fn3.as,,Mus_fn3,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_fn3_i.as,,Mus_fn3_i,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_fn3_i2.as,,Mus_fn3_i2,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_hangar.as,,Mus_hangar,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_map.as,,Mus_map,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_preview.as,,Mus_preview,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_settings.as,,Mus_settings,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_shop.as,,Mus_shop,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_title.as,,Mus_title,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_title_i.as,,Mus_title_i,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+Mus_win.as,,Mus_win,Audio,importé,AudioCatalog / Audio,Musique extraite et importée ; intro/boucle.
+mx/core/ByteArrayAsset.as,mx.core,ByteArrayAsset,Tiers/plateforme,remplacé,aucun,Bibliothèque tierce du runtime Flash ; sans équivalent direct.
+Node.as,,Node,Moteur,remplacé,Godot Node,Nœud de base du moteur Flash ; remplacé par l'arbre Godot.
+objects_xml.as,,objects_xml,Données,converti,Data/*.json,Blob de données extrait ; les HISTORY ne sont pas du contenu de jeu.
+ParameterRange.as,,ParameterRange,Données,porté,tools/compute_module_stats.py / Data/ship_modules.json,"Calcul des statistiques hors runtime, données validées."
+ParametersSet.as,,ParametersSet,Données,porté,tools/compute_module_stats.py / Data/ship_modules.json,Agrégation des paramètres de module hors runtime.
+Pic_a_closed.as,,Pic_a_closed,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_achi_bg.as,,Pic_achi_bg,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_add.as,,Pic_add,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_alertPointer.as,,Pic_alertPointer,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_alienTaker.as,,Pic_alienTaker,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_arrow_btn.as,,Pic_arrow_btn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_btn_lvl.as,,Pic_btn_lvl,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_btn_lvl2.as,,Pic_btn_lvl2,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_button.as,,Pic_button,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_cab_p1.as,,Pic_cab_p1,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_cab_p2.as,,Pic_cab_p2,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_cab_p3.as,,Pic_cab_p3,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_close_btn.as,,Pic_close_btn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_contBtn.as,,Pic_contBtn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_craft_b.as,,Pic_craft_b,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_craft_h1.as,,Pic_craft_h1,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_craft_h2.as,,Pic_craft_h2,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_craft_h3.as,,Pic_craft_h3,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_cristal.as,,Pic_cristal,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_cry_b1.as,,Pic_cry_b1,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_cry_b2.as,,Pic_cry_b2,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_cry_b3.as,,Pic_cry_b3,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_cry_b4.as,,Pic_cry_b4,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_expl_s.as,,Pic_expl_s,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_explod_small.as,,Pic_explod_small,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_explodeMod.as,,Pic_explodeMod,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_fill_black.as,,Pic_fill_black,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_fill_blue.as,,Pic_fill_blue,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_fire.as,,Pic_fire,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_flash.as,,Pic_flash,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_flashMid.as,,Pic_flashMid,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_fx_btn.as,,Pic_fx_btn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_grid.as,,Pic_grid,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_groundDestroy.as,,Pic_groundDestroy,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_homeBtn.as,,Pic_homeBtn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_hpBar.as,,Pic_hpBar,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_lock.as,,Pic_lock,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_mapItems.as,,Pic_mapItems,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_mapLine.as,,Pic_mapLine,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_mapStar.as,,Pic_mapStar,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_meleBeam.as,,Pic_meleBeam,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_mus_btn.as,,Pic_mus_btn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_ok_btn.as,,Pic_ok_btn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_panel.as,,Pic_panel,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_people.as,,Pic_people,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_play_btn.as,,Pic_play_btn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_recPlace.as,,Pic_recPlace,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_replay_btn.as,,Pic_replay_btn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_ringRed.as,,Pic_ringRed,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_ringWhite.as,,Pic_ringWhite,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_scores_btn.as,,Pic_scores_btn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_selectCorner.as,,Pic_selectCorner,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_shader_black.as,,Pic_shader_black,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_sponsorLogo.as,,Pic_sponsorLogo,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_spy_fly.as,,Pic_spy_fly,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_spy_in.as,,Pic_spy_in,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_tooltip.as,,Pic_tooltip,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_trophy_btn.as,,Pic_trophy_btn,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Pic_zub.as,,Pic_zub,Asset UI,asset importé,SceneView / overlays,Image d'interface ; les animations de clip ne sont pas toutes rejouées.
+Player.as,,Player,Rendu,partiel,TextureGenerator / HangarAssets,"Art du vaisseau, modules et couleurs ; génération réécrite, pas le rendu vectoriel Flash."
+Random.as,,Random,Moteur,porté,AS3Random,RNG compatible AS3 (variante B) ; validée sur les cas de test mais pas contre toutes les sorties Flash.
+reflections_xml$0599d97da7954da1002fa9b7b3c5687c159118304.as,,reflections_xml,Données,converti,Data/*.json,Blob de données extrait ; les HISTORY ne sont pas du contenu de jeu.
+Res_B.as,,Res_B,Asset ressource,asset importé,ResourceNode / GameView,Visuel de ressource ; collecte fonctionnelle.
+Res_container.as,,Res_container,Asset ressource,asset importé,ResourceNode / GameView,Visuel de ressource ; collecte fonctionnelle.
+Res_container_o.as,,Res_container_o,Asset ressource,asset importé,ResourceNode / GameView,Visuel de ressource ; collecte fonctionnelle.
+Res_G.as,,Res_G,Asset ressource,asset importé,ResourceNode / GameView,Visuel de ressource ; collecte fonctionnelle.
+Res_R.as,,Res_R,Asset ressource,asset importé,ResourceNode / GameView,Visuel de ressource ; collecte fonctionnelle.
+scenes_xml$f6e4eeb8d3542f419db7ddb86f0dfa1a1515526845.as,,scenes_xml,Données,converti,Data/*.json,Blob de données extrait ; les HISTORY ne sont pas du contenu de jeu.
+Ship_cab1.as,,Ship_cab1,Asset généré,porté (généré),TextureGenerator / HangarAssets,"Pièces de vaisseau générées (cabine, moteur, aimant, grappin)."
+Ship_droid_1.as,,Ship_droid_1,Asset généré,porté (généré),TextureGenerator / HangarAssets,"Pièces de vaisseau générées (cabine, moteur, aimant, grappin)."
+Ship_eff_razryad.as,,Ship_eff_razryad,Asset généré,porté (généré),TextureGenerator / HangarAssets,"Pièces de vaisseau générées (cabine, moteur, aimant, grappin)."
+Ship_engine.as,,Ship_engine,Asset généré,porté (généré),TextureGenerator / HangarAssets,"Pièces de vaisseau générées (cabine, moteur, aimant, grappin)."
+Ship_magnet.as,,Ship_magnet,Asset généré,porté (généré),TextureGenerator / HangarAssets,"Pièces de vaisseau générées (cabine, moteur, aimant, grappin)."
+Ship_zahvat.as,,Ship_zahvat,Asset généré,porté (généré),TextureGenerator / HangarAssets,"Pièces de vaisseau générées (cabine, moteur, aimant, grappin)."
+Ship_zahvat_line.as,,Ship_zahvat_line,Asset généré,porté (généré),TextureGenerator / HangarAssets,"Pièces de vaisseau générées (cabine, moteur, aimant, grappin)."
+Shop_price_crystal.as,,Shop_price_crystal,Boutique,porté,ShopOverlay,Prix en cristaux et affichage ; IAP hors périmètre.
+Snd_achive.as,,Snd_achive,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_bosDie.as,,Snd_bosDie,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_boss1.as,,Snd_boss1,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_boss2.as,,Snd_boss2,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_boss3.as,,Snd_boss3,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_bosskill.as,,Snd_bosskill,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_call.as,,Snd_call,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_click.as,,Snd_click,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_clickNO.as,,Snd_clickNO,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_coins.as,,Snd_coins,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_crystal.as,,Snd_crystal,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_flyto.as,,Snd_flyto,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_gun1.as,,Snd_gun1,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_gun2.as,,Snd_gun2,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_gun3.as,,Snd_gun3,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_heal.as,,Snd_heal,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_jumpFly.as,,Snd_jumpFly,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_laser.as,,Snd_laser,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_laser1.as,,Snd_laser1,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_launch.as,,Snd_launch,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_mele1.as,,Snd_mele1,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_mele2.as,,Snd_mele2,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_mele3.as,,Snd_mele3,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_modExp.as,,Snd_modExp,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_modPlace.as,,Snd_modPlace,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_modUp.as,,Snd_modUp,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_modWrong.as,,Snd_modWrong,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_nuke.as,,Snd_nuke,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_over.as,,Snd_over,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_pickup.as,,Snd_pickup,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_ray.as,,Snd_ray,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_rock_2.as,,Snd_rock_2,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_rock_exp1.as,,Snd_rock_exp1,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_rock_l1.as,,Snd_rock_l1,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_rock_l2.as,,Snd_rock_l2,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_shield1.as,,Snd_shield1,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_shield2.as,,Snd_shield2,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_slug1.as,,Snd_slug1,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_slug2.as,,Snd_slug2,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_slugExp_1.as,,Snd_slugExp_1,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_slugExp_2.as,,Snd_slugExp_2,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_slugExp_3.as,,Snd_slugExp_3,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+Snd_teleport.as,,Snd_teleport,Audio,importé,AudioCatalog / Audio,MP3 extrait et importé ; lecture selon les identifiants du catalogue.
+sounds_xml.as,,sounds_xml,Données,converti,Data/*.json,Blob de données extrait ; les HISTORY ne sont pas du contenu de jeu.
+Space_p1.as,,Space_p1,Asset décor,asset importé,GameView,Fond spatial ; parallaxe d'origine non identique.
+Space_p2.as,,Space_p2,Asset décor,asset importé,GameView,Fond spatial ; parallaxe d'origine non identique.
+Space_p3.as,,Space_p3,Asset décor,asset importé,GameView,Fond spatial ; parallaxe d'origine non identique.
+Space_StarB_pic.as,,Space_StarB_pic,Asset décor,asset importé,GameView,Fond spatial ; parallaxe d'origine non identique.
+Space_StarF_pic.as,,Space_StarF_pic,Asset décor,asset importé,GameView,Fond spatial ; parallaxe d'origine non identique.
+SplashClass.as,,SplashClass,Asset UI,absent,aucun,Écran de démarrage/splash non reconstruit.
+Star.as,,Star,Décor,partiel,GameView,Étoiles de fond ; animation de particules de l'original non toutes rejouées.
+text_txt$871d3ce712c07a9ee787650276490bf72107348574.as,,text_txt,Données,converti,Data/*.json,Blob de données extrait ; les HISTORY ne sont pas du contenu de jeu.
+TileGridProcessor.as,,TileGridProcessor,Génération,porté,TerrainGenerator,Découpe du terrain en cellules et collisions ; bruit différent.
+Tiles_s1.as,,Tiles_s1,Asset décor,asset importé,TerrainGenerator / GameView,Tuiles de sol ; découpe et rendu propres à Godot.
+Tiles_s2.as,,Tiles_s2,Asset décor,asset importé,TerrainGenerator / GameView,Tuiles de sol ; découpe et rendu propres à Godot.
+Tiles_s3.as,,Tiles_s3,Asset décor,asset importé,TerrainGenerator / GameView,Tuiles de sol ; découpe et rendu propres à Godot.
+Tiles_s4.as,,Tiles_s4,Asset décor,asset importé,TerrainGenerator / GameView,Tuiles de sol ; découpe et rendu propres à Godot.
+UI_capacityIcon.as,,UI_capacityIcon,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_coin.as,,UI_coin,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_colorpicker.as,,UI_colorpicker,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_cryG.as,,UI_cryG,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_cryR.as,,UI_cryR,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_cryst_bg.as,,UI_cryst_bg,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_cryY.as,,UI_cryY,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_descriptinPanel.as,,UI_descriptinPanel,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_eng_portr.as,,UI_eng_portr,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_fuelBar.as,,UI_fuelBar,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_fuelIcon.as,,UI_fuelIcon,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_fuelOuter.as,,UI_fuelOuter,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_fuelTop.as,,UI_fuelTop,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_hang_portr.as,,UI_hang_portr,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_joystick.as,,UI_joystick,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_m_settings.as,,UI_m_settings,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_map_portr.as,,UI_map_portr,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_mech_portr.as,,UI_mech_portr,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_menuBtn.as,,UI_menuBtn,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_mm_info.as,,UI_mm_info,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_module_hl.as,,UI_module_hl,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_new.as,,UI_new,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_pilotsIcon.as,,UI_pilotsIcon,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_planetIcon.as,,UI_planetIcon,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_playBtn.as,,UI_playBtn,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_resume.as,,UI_resume,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_shipPoint.as,,UI_shipPoint,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_shop_portr.as,,UI_shop_portr,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_targBad.as,,UI_targBad,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_targGood.as,,UI_targGood,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_title.as,,UI_title,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_titlePic.as,,UI_titlePic,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_trash.as,,UI_trash,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_trashFrame.as,,UI_trashFrame,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+UI_upg_movie.as,,UI_upg_movie,Asset UI,asset importé,SceneView / overlays,Élément d'interface ; texte souvent redessiné en TTF.
+Unit.as,,Unit,Combat,partiel,EnemyBase / CombatTarget / GameShipModule,Base commune des unités découpée entre plusieurs classes ; certaines propriétés décoratives ne sont pas reprises.
+Wave.as,,Wave,Vagues,porté,WaveManager,"Vagues locales/globale, seeds, composition et plafond d'ennemis."
+§InG_resur_ fuel§.as,,§InG_resur_ fuel§,Asset,asset importé,SceneView / overlays,Symbole FFDec extrait ; usage graphique selon la scène qui le référence.

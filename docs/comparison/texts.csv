@@ -1,0 +1,204 @@
+cle,en,ru
+AG_BUILD45,for building maximal size space-port,"за постройку взлетной площадки
+максимального размера"
+AG_KILL3BOSS,for killing 3 bosses,за убийство 3 боссов
+AG_SAVE20,for saving 10 astronauts,за спасение 10 космонавтов
+AG_UPGRADE20,for upgrade weapon 10 level,за улучшение оружия до 10 уровня
+AG_WINNER,for win all levels,"выдан за прохождение
+всех уровней"
+ALIENGUN,ALIEN GUN,ОРУЖИЕ ЧУЖИХ
+ALIEN_B,QUEEN,КОРОЛЕВА РОЯ
+ALIEN_M,GUARDIAN,СТРАЖ
+ALIEN_S,WHELP,ДЕТЕНЫШ
+AN_BUILD45,build maximal size space-port,"постройте взлетную площадку
+максимлаьного размера"
+AN_KILL3BOSS,kill 3 bosses,убейте 3 босса
+AN_SAVE20,save 10 astronauts,спасите 10 космонавтов
+AN_UPGRADE20,upgrade weapon 10 level,улучшите оружие до 10 уровня
+AN_WINNER,win all levels,Пройдите все уровни
+ARHVIDEON,archived video №,архивный видеофайл №
+A_BUILD45,Builder,Строитель
+A_KILL3BOSS,Hunter,Охотник
+A_SAVE20,Rescuer,Спасатель
+A_UPGRADE20,Huge gun,Супер пушка
+A_WINNER,Free the galaxy,Кубок победителя
+BUTTONIZED,(activatable by push),(активируется нажатием)
+BUY,BUY,Купить
+CABIN,CABIN,КАБИНА
+CABIN_1,GATOR,Алигатор
+CABIN_1_EXD,"Increases fire-rate
+of whole ship by 25%","Увеличивает скорострельность
+всего корабля на 25%"
+CABIN_2,BISON,БИЗОН
+CABIN_2_EXD,Reduces damage by 25%,Снижает урон на 25%
+CABIN_3,Guepard,Гепард
+CABIN_3_EXD,"Increases ship's speed
+by 30%","Увеличивает скорость
+корабля на 30%"
+CALL,SUPPORT CALL,ВЫЗОВ ПОДДЕРЖКИ
+CAPACITY:,Capacity:,Вместимость:
+CLICKHERE,click here,кликните здесь
+CLICKTOC,(click to continue),(кликните для продолжения)
+CLICKTOSPAWN,Click to spawn,Кликните чтобы появиться
+COMPLETE,MISSION COMPLETE,МИССИЯ ВЫПОЛНЕНА
+COMPLETED,cleared,Освобождено
+CONGRATULATIONS,CONGRATULATIONS!,ПОЗДРАВЛЯЕМ!
+CONTINUE,CONTINUE,Продолжить
+CONTROLL:,Controll:,Контроль:
+CRAFTED,Homemade gun,Самодельная пушка
+CRYSTTAKED,Captured:,Захвачено:
+CRYST_B,"Crystals
+of speed","Кристаллы
+скорости"
+CRYST_G,"Crystals
+of range","Кристаллы
+дальности"
+CRYST_R,"Crystals
+of damage","Кристаллы
+урона"
+CURRENTCOUNT:,current count:,текущее количество:
+DAMAGE,damage,урон
+DAMAGE:,Damage:,Урон:
+DANGER,danger,опасность
+DANGERLEVEL,danger level,уровень опасности
+EWERYTIME,Ewerytime,За все время
+FINDEDENGINER,SAVED ENGINER,СПАСЕННЫЙ ИНЖЕНЕР
+FINDEDENGINER_T1,I'm ready to work,Я готов работать
+FINDEDENGINER_T2,"in your laboratory.
+Thank you picked me up.","в вашей лаборатории.
+Спасибо что подобрали меня."
+FINDEDPILOT,PORT ENGINER,ИНЖЕНЕР КОСМОПОРТА
+FINDEDPILOT_T1,"Good news, sir!",Отличные новости сэр!
+FINDEDPILOT_T2,"we have expanded
+launch pad.","Мы расширили
+взлетную площадку."
+FORTODAY,Today,За день
+FUEL,FUEL TANK,ТОПЛИВНЫЙ БАК
+FUEL:,Fuel:,Топливо:
+GALAXYFREE,Galaxy is saved,Галактика очищена
+GALAXY_E,"LEE,IN,DOR,TOR,US,IS,ID,NIX,OS,ISEE,MAN,RAR,ENT,UM,UKS,ROD,VIS,ASS,LIT,KSI,KEES,ON,ACK,BEES,DEES,BEES,DNAR,DA,ROOM,DOBE,RIS,DORA,NIS,NICK,GON,BAR,VIE,CUS,PUS,MUS,LIY,REET,RG,DR,GR,BR,KL,SK,D,DJ,TR,SHAR,RACH,DAR,KR,PHEEL,BANE,LUS,ZAR,PZ,ZR,PCH,KCH,TS,RC,LC,MN,NT","ЛИ,ИН,ДОР,ТОР,УС,ИС,ИД,НИКС,ОС,ИСИ,МЭН,РЭР,ЭНТ,УМ,УКС,РОД,ВИС,АС,ЛИТ,КСИ,КИС,ОН,АК,БИЗ,ДИС,БИС,ДНА,ДА,РУМ,ДОБ,РИС,ДОРА,НИС,НИК,ГОН,БАР,ВИЙ,КУС,ПУС,МУС,ЛИЙ,РИТ,РГ,ДР,ГР,ВР,КЛ,СК,Д,ДЖ,ТР,ХАР,РАХ,ДАР,КР,ФЕЛЬ,БАН,ЛУС,ЗАР,РЗ,ЗР,РХ,КХ,ТС,РК,ЛК,МН,НТ"
+GALAXY_GL,"U,E,A,O,I,AE,AI","У,Е,А,О,И,Э,АИ"
+GALAXY_M,"TO,NO,MO,MU,KU,RU,SI,LE,CI,DU,IP,PI,DE,ME,KE,LU,SU","ТО,НО,МО,МУ,КУ,РУ,СИ,ЛЕ,ЦИ,ДУ,ИП,ПИ,ДЕ,МЕ,КЕ,ЛУ,СУ"
+GALAXY_S,"PRO,ANTI,ADO,U,A,PRE,PAN,LE,ALI,GA,TOR,ZE,AU,MEGA,SUPER,IZU,CU,FO,T,R,BY,NAR,S,X,Z,E,JU,POLY,MONO,TERR,PROTO,IZU,PER,MER,TAU,ALFA,BETA,GAMM,PERI,ROBO,CYBER,MINI,MINNI,MIKKY,MAC,ROC,HYPER,QUASI,CRYO,NEE,ZER,MINO,NEO,ULTRA,DYNO,UNDER,ARСHY,ARCH","ПРО,АНТИ,АДО,У,А,ПРЕ,ПАН,ЛЕ,АЛИ,ГА,ТОР,ЗЕ,АУ,МЕГА,СУПЕР,ИЗУ,КУ,ФО,Т,Р,БИ,НАР,С,КС,З,Э,Ю,ПОЛИ,МОНО,ТЕРР,ПРОТО,ИЗУ,ПЕР,МЭР,ТАУ,АЛЬФА,БЕТА,ГАММ,ПЕРИ,РОБО,КИБЕР,МИНИ,МИННИ,МИККИ,МАК,РОК,ГИПЕР,КВАЗИ,КРИО,НИ,ЗЕР,МИНО,НЕО,УЛЬТРА,ДИНО,АНДЕР,АРХИ,АРХ"
+GALAXY_SO,"K,N,G,Z,V,P,R,L,D,S,M,T,B,BR,DR,GR,","К,Н,Г,З,В,П,Р,Л,Д,С,М,Т,Б,БР,ДР,ГР,"
+GRABBER,GRABBER,ХВАТАТЕЛЬ
+G_PLACE,square,квадрат
+HEAL,REPAIR MODULE,РЕМОНТНЫЙ МОДУЛЬ
+HEALTH,health,здоровье
+HISCORES,HISCORES,РЕКОРДЫ
+HP:,HP:,Здоровье:
+INGENERS,"Ingeners
+involved:","Инженеров
+задействовано:"
+KAMIKADZE,bomder,смертник
+LASER,LASER,ЛАЗЕР
+LAUNCH,LAUNCH,ПУСК
+LEVEL,Level,Уровень
+LEVEL_D,(level %),(уровень %)
+LIVERS,OCCUPANTS:,ОБИТАТЕЛИ:
+LOSE,LOSE,Проиграл
+MAINMENU,MAIN MENU,ГЛАВНОЕ МЕНЮ
+MECHANIC,FLIGHT MECHANIC,БОРТМЕХАНИК
+MECHANIC_F,"Fuel is over!
+
+Evacuation is required.","Топливо закончилось!
+
+Необходима эвакуация."
+MELE,infighter,боец ближнего боя
+MOREGAMES,More games,Еще игры
+NEED_BC,"Add
+yellow
+crystals","Добавьте
+желтых
+кристаллов"
+NEED_GC,"Add
+blue
+crystals","Добавьте
+голубых
+кристаллов"
+NEED_RC,"Add
+red
+crystals","Добавьте
+красных
+кристаллов"
+NEWGAME,New game,Новая игра
+NO,NO,Нет
+NOCRYSTALS,Not enough crystals,Недостаточно кристаллов
+NOCRYSTALS_M,"do you want to get
+more crystals?","Хотите получить
+больше кристаллов?"
+NUKE,ATOMIC BOMB,АТОМНАЯ БОМБА
+OK,OK,Ок
+OPENEDTECH,Choose upgrade,Выберите улучшение
+PAUSE,PAUSE,ПАУЗА
+PLASMA,PLASMAGUN,ПЛАЗМОПУШКА
+PLAY,PLAY,ИГРАТЬ
+PLEASEWAIT,Connecting...,Подключение...
+PREMIUM,"PREMIUM MODULES
+(remove ads)","ЭКСКЛЮЗИВНЫЕ МОДУЛИ
+(удаляет рекламу)"
+PRICE:,Price:,Цена:
+PURCHERROR,"Make sure that you
+have a network
+connection","Убедитесь
+что вы подключены
+к сети."
+PURCHERROR_T,REQUEST ERROR,ОШИБКА ЗАПРОСА
+PURCHOK,"Thank you,
+purchase successful.","Спасибо,
+покупка успешно совершена."
+PURCHOK_T,Purchase complete,Покупка совершена
+QUIT,QUIT,ВЫХОД
+RANGE:,Range:,Дальность:
+RATEAPP,"If you like this game, please rate it!","Если вам нравится эта игра, пожалуйста оцените её."
+RATEAPP_T,Rate This Game,Оцените Эту Игру
+RATEL,Ask Me Later,Оценить Позже
+RATEN,Rate Now,Оценить сейчас
+RATENR,Don't ask again,Не спрашивать
+RELOAD:,Reloading:,Перезарядка:
+REPAIRPURCHS,"repair
+purchases","восстановить
+покупки"
+REPAIRUNIT,repair half of HP for all modules,восст. пол. здоровья всех модулей
+RESET,"reset
+data","сброс
+игры"
+RESTREP,"Restore
+purchases","Восстановить
+покупки"
+RIFFLE,RIFFLE GUN,ПУЛЕМЕТ
+ROCKET,ROCKET LAUNCHER,РАКЕТЫ
+SERVICES,SERVICE,СЕРВИС
+SETTINGS,SETTINGS,НАСТРОЙКИ
+SHIELD,SHIELD,ЩИТ
+SHIELD2,PROTOSHIELD,ПРОТОЩИТ
+SHOOTER,shooter,стрелок
+SITELOCK_TEXT,"Click 'OK' button
+to play the game on another website.","Кликните кнопку 'ок'
+чтобы играть на другом веб-сайте."
+SITELOCK_TITLE,"This website is not allowed
+to display this game","Игра не может правильно работать
+на этом веб-сайте."
+SUREENEW_TEXT,(saved game will be deleted),(сохраненная игра будет потеряна)
+SUREENEW_TITLE,Are you sure?,Вы уверены?
+SUREEXIT_TEXT,you want to quit?,хотите покинуть игру?
+SUREEXIT_TITLE,Are you sure,Вы действительно
+TECHTOOPEN,Technology opens:,Открывает технологии:
+THANKSFP,Thank you for playing!,"Спасибо, что прошли до конца."
+TIME:,Time:,Время:
+TITLE,Super game,Супер игра
+TRASH,"Drag
+module here
+to sell for 50%","Перетащите сюда
+чтобы продать
+за 50%"
+TRASH2,"Drag
+module here
+to sell for % crystalls","Перетащите сюда
+чтобы продать
+за % кристаллов"
+TROPHYROOM,Trophies,Награды
+WAVE,WAVE,ВОЛНА
+WEAPONS,WEAPONS,ОРУЖИЕ
+WIN,WIN!,Победа!
+YES,YES,Да

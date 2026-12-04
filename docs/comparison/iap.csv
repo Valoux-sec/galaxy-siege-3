@@ -1,0 +1,15 @@
+produit,type_module,niveau,prix,categorie,statut,note
+PLASMA1,36,1,"0,99 $ (premPrices[1])",module,absent,Achat IAP non implémenté ; le module reste visible dans la boutique premium.
+PLASMA3,36,3,"1,99 $ (premPrices[3])",module,absent,Achat IAP non implémenté.
+PLASMA5,36,5,"2,99 $ (premPrices[5])",module,absent,Achat IAP non implémenté.
+PLASMA10,36,10,"3,99 $ (premPrices[10])",module,absent,Achat IAP non implémenté.
+CABIN_15,1,5,"2,99 $ (premPrices[5])",module,absent,Cabine premium ; achat IAP non implémenté.
+CABIN_25,2,5,"2,99 $ (premPrices[5])",module,absent,Cabine premium ; achat IAP non implémenté.
+CABIN_35,3,5,"2,99 $ (premPrices[5])",module,absent,Cabine premium ; achat IAP non implémenté.
+CRYST_1,—,—,prix Play Store non extrait,cristaux,absent,100 cristaux + 10 R/G/B ; pack non implémenté.
+CRYST_2,—,—,prix Play Store non extrait,cristaux,absent,250 cristaux + 25 R/G/B ; pack non implémenté.
+CRYST_3,—,—,prix Play Store non extrait,cristaux,absent,700 cristaux + 70 R/G/B ; pack non implémenté.
+CRYST_4,—,—,prix Play Store non extrait,cristaux,absent,2000 cristaux + 200 R/G/B ; pack non implémenté.
+Google Play Jeux,—,—,—,classement/succès,absent,"HiscoreManager, RecordsRoom et SubmitDialogue non portés."
+AdMob,—,—,—,publicité,hors périmètre,Publicité désactivée/non reproductible ; aucune pub dans la reconstruction.
+RateBox / Facebook / Analytics,—,—,—,services,hors périmètre,"RateBoxManager, FacebookMobile et GoogleAnality absents."
