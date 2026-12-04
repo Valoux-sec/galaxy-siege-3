@@ -447,6 +447,21 @@ func unstore_items(count: int) -> void:
 	resources_stored = maxi(0, resources_stored - count)
 
 
+func release_loaded_items(kind_list: Array, at: Vector2,
+		state: GameState = null) -> Array:
+	## Un grappin détruit relâche son chargement. Les cristaux quittent le
+	## compteur de partie, le butin stocké est décrémenté et les ressources
+	## redeviennent ramassables au sol.
+	if kind_list.is_empty():
+		return []
+	var dropped_crystals := kind_list.count("res_C")
+	crystals_collected -= dropped_crystals
+	if state != null:
+		state.crystals_collected -= dropped_crystals
+	unstore_items(kind_list.size())
+	return drop_items(kind_list, at)
+
+
 func resource_count(kind: String = "") -> int:
 	if kind.is_empty():
 		return resources.size()

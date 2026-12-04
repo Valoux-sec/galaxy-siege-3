@@ -99,6 +99,8 @@ func _test_return(scenario: String) -> void:
 		var dropped := result.get("drops", []) as Array
 		_check(scenario + ": cristaux et ressource colorée lâchés", dropped.count("res_C") == 2 \
 			and dropped.count("res_R") == 1)
+		_check(scenario + ": butin stocké décrémenté après destruction",
+			controller.environment.resources_stored == 1)
 		controller.damage_ship_module(first.id, 1)
 		_check(scenario + ": destruction répétée sans double retrait", controller.crystals_display() == 11)
 		if scenario == "recovered":
@@ -245,7 +247,14 @@ func _test_victory_after_drop() -> void:
 	_check("grappin détruit : butin stocké",
 		controller.environment.resources_stored == 3,
 		str(controller.environment.resources_stored))
-	var result := controller.damage_ship_module(grabber.id, grabber.hp)
+	var target := controller.enemies.module_targets_by_id.get(grabber.id) as ShipModuleTarget
+	_check("grappin détruit : cible ennemie disponible", target != null)
+	if target == null:
+		return
+	# Force le fallback d'EnemySystem, qui ne passe pas par le callback du
+	# contrôleur : c'est le second chemin de destruction d'un grappin.
+	target.hurt_callback = Callable()
+	var result := controller.enemies._damage_module_target(target, grabber.hp, Vector2.UP)
 	_check("grappin détruit : destruction", bool(result.get("destroyed", false)))
 	_check("grappin détruit : compteur décrémenté",
 		controller.environment.resources_stored == 0,

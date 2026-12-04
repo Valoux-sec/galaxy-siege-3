@@ -138,7 +138,9 @@ dans les limites.
 - Le compteur `resources_stored` est décrémenté quand un grappin détruit
   relâche son chargement, puis les restes sont recomptés à la victoire. Le
   total est aussi conservé dans la récompense en attente pour rester exact
-  après un redémarrage avant le choix.
+  après un redémarrage avant le choix. Une récompense en attente créée avant
+  l'ajout de ce champ reste chargeable, mais son panneau affiche 0 : l'ancien
+  total ne peut pas être reconstitué.
 - Les conteneurs sont ouverts depuis le hangar par un bouton
   `CONTENEURS xN` ; un conteneur de module utilise le tirage d'amélioration,
   faute de type explicite dans les données de conteneur.

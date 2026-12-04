@@ -257,12 +257,7 @@ func damage_ship_module(module_id: String, amount: int,
 		if not drops.is_empty():
 			# Module.dropAllResources : les cristaux perdus ne comptent plus
 			# tant qu'un autre grappin ne les a pas récupérés.
-			var dropped_crystals := drops.count("res_C")
-			environment.crystals_collected -= dropped_crystals
-			state.crystals_collected -= dropped_crystals
-			# Le chargement n'est plus stocké tant qu'il reste au sol.
-			environment.unstore_items(drops.size())
-			environment.drop_items(drops, module.position)
+			environment.release_loaded_items(drops, module.position, state)
 		projectiles.effects.append(GameEffect.create_module_explosion(module.position))
 		if module.fuel > 0 or module.control > 0:
 			projectiles.effects.append(GameEffect.create_module_fire(module.position))
@@ -321,9 +316,10 @@ func objective_screen_position() -> Vector2:
 
 
 func crystals_display() -> int:
-	# Les cristaux ne sont crédités au profil qu'au retour (loadResource de
-	# l'original ne touche pas Hangar.crystals pour une ressource nommée) :
-	# l'affichage additionne donc le butin encore dans les grappins.
+	# Les cristaux sont crédités au profil avec le butin à la victoire ou au
+	# retour (loadResource de l'original ne touche pas Hangar.crystals pour une
+	# ressource nommée) : l'affichage additionne donc le butin encore dans les
+	# grappins.
 	if ship.source_state == null:
 		return environment.crystals_collected
 	return ship.source_state.crystals + environment.crystals_collected
