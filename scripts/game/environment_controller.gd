@@ -417,6 +417,19 @@ func snapshot_resources() -> Array:
 	return result
 
 
+func remaining_items() -> Array:
+	## Matériaux encore sur la planète au moment de la victoire. Le carburant
+	## est exclu : il est propre au niveau et le vaisseau repart plein au
+	## suivant. Les ressources lâchées ou en cours d'attraction comptent.
+	var result: Array = []
+	for value in resources:
+		var node := value as ResourceNode
+		if node == null or node.state == "collected" or node.kind == "res_f":
+			continue
+		result.append(node.kind)
+	return result
+
+
 func resource_count(kind: String = "") -> int:
 	if kind.is_empty():
 		return resources.size()

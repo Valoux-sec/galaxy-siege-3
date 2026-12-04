@@ -141,6 +141,8 @@ func _test_single_choice() -> void:
 	var game := _start_game(profile, path)
 	if game == null or game.controller == null:
 		return
+	# Isole le scénario du butin restant sur la planète.
+	game.controller.environment.resources.clear()
 	game.controller.state.win()
 	var options: Array = game.get("_reward_options")
 	_check("une seule option affichée", options.size() == 1)
@@ -166,6 +168,8 @@ func _test_no_choice() -> void:
 	var game := _start_game(profile, path)
 	if game == null or game.controller == null:
 		return
+	# Isole le scénario du butin restant sur la planète.
+	game.controller.environment.resources.clear()
 	var reward := game.controller.state.reward_crystals
 	game.controller.state.win()
 	_check("aucune option disponible", (game.get("_reward_options") as Array).is_empty())

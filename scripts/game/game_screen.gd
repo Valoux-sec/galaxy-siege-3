@@ -444,6 +444,13 @@ func _apply_loot() -> void:
 		for kind in module.loaded_items:
 			items.append(str(kind))
 		module.loaded_items.clear()
+	# Une victoire récupère aussi les matériaux restés au sol : sans cela,
+	# terminer le niveau les perd définitivement. L'APK les sauvegardait pour
+	# une reprise, mais ne les créditait jamais.
+	if controller.state.phase == GameState.Phase.WON:
+		var leftovers: Array = controller.environment.remaining_items()
+		items.append_array(leftovers)
+		controller.environment.resources_stored += leftovers.size()
 	# Les cristaux ordinaires sont comptés en partie, mais ne sont crédités
 	# qu'au retour ; les ressources tombées ne figurent plus dans les modules.
 	_profile.crystals += items.count("res_C")
