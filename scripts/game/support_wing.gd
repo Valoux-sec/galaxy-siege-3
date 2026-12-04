@@ -15,7 +15,9 @@ const EXIT_FRAMES := 120
 const FORMATION_OFFSETS := [
 	Vector2(-50, 0), Vector2(0, -50), Vector2(50, 0), Vector2(0, 50),
 ]
-const MODULE_LEVEL := 3
+## supportShip_1/2/3 embarquent des modules de niveau 3, 8 et 10 (16 pour
+## les tourelles du 3, au-delà du catalogue calculé plafonné à 10).
+const GEAR_LEVELS := [3, 8, 10]
 const TARGET_SCAN_MASK := 0x0F
 const TARGET_SCAN_VALUE := 6
 
@@ -52,12 +54,13 @@ func setup(module_level: int, at: Vector2, ship: ShipController,
 	# reste à droite. Ce décalage reproduit leurs trois points d'entrée.
 	target_offset = Vector2([-60.0, 0.0, 60.0][level - 1], -110.0)
 	center = at + Vector2(0, 220)
+	var gear_level: int = GEAR_LEVELS[level - 1]
 	velocity = Vector2(0, -2)
 	if catalog == null:
 		return
 	var wing_id := _next_wing
 	_next_wing += 1
-	var shield_source := catalog.make_module(40, MODULE_LEVEL)
+	var shield_source := catalog.make_module(40, gear_level)
 	if shield_source != null:
 		shield_source.id = "support_%d_shield" % wing_id
 		shield_unit = GameShipModule.new()
@@ -65,7 +68,7 @@ func setup(module_level: int, at: Vector2, ship: ShipController,
 		shield_unit.position = center
 		units.append(shield_unit)
 	for index in range(FORMATION_OFFSETS.size()):
-		var source := catalog.make_module(35, MODULE_LEVEL)
+		var source := catalog.make_module(35, gear_level)
 		if source == null:
 			continue
 		source.id = "support_%d_gun_%d" % [wing_id, index]

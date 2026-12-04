@@ -336,7 +336,8 @@ dans les données extraites : le niveau 3 prolonge la série à 44 frames et
   (`sound = 38`) est joué une fois. Aucun module n'est sursoigné.
 - **SUPPORT CALL (57)** — `mod_call` appelle `GameplayScene.callSupport()`.
   `SupportWing` reprend la formation de `supportShip_1/2/3` : un bouclier 40 et
-  quatre tourelles ALIENGUN 35 de niveau 3 aux quatre points cardinaux. Elle
+  quatre tourelles ALIENGUN 35 aux quatre points cardinaux, de niveau 3, 8 ou
+  10 selon le niveau du module appelant. Elle
   entre par le bas, se place au-dessus du vaisseau (décalage gauche, centre ou
   droite selon le niveau du module), tire automatiquement sur les ennemis à
   portée, puis repart au bout de 25 s. Le son est le 56. Comme dans l'AS3, les
@@ -353,7 +354,10 @@ bouger le vaisseau. Les sons déclenchés hors pas de jeu passent par une file
 Écarts assumés : le niveau 3 de la bombe est une extrapolation de la série
 (l'objet `nuclear3` est absent) ; la trajectoire du vaisseau support est une
 approche guidée (entrée par le bas, tenue au-dessus du vaisseau, sortie
-verticale) au lieu des timelines `supportShip_1/2/3` ; le champ du bouclier du
+verticale) au lieu des timelines `supportShip_1/2/3` ; la formation est
+ramenée à cinq modules (les deux ROCKET du niveau 2, la seconde escouade et
+les tourelles de niveau 16 du niveau 3 sont omises, le catalogue plafonnant
+les niveaux à 10) ; le champ du bouclier du
 support est dessiné mais n'intercepte pas les tirs, comme dans l'original où
 les aliens ne le visent pas. Les particules `nuclear` (124/125) sont
 approximées par l'anneau, le cœur et les arcs dessinés.
