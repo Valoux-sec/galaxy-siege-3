@@ -72,6 +72,7 @@ func load_level(level_x: int, level_y: int = 0) -> Dictionary:
 		float(_dict(data.get("lair", {})).get("y", 825)))
 	var reward_seed := AS3Random.new(seed_value)
 	var reward := 10 + reward_seed.g() % 7 + int(level_x / 2.0) + int(level_x / 10.0)
+	var rewards := _dict(data.get("rewards", {}))
 	var definition := {
 		"x": level_x,
 		"y": level_y,
@@ -89,6 +90,8 @@ func load_level(level_x: int, level_y: int = 0) -> Dictionary:
 		"shipStart": [ship_start.x, ship_start.y],
 		"lair": [lair.x, lair.y],
 		"rewardCrystals": reward,
+		"guaranteedContainers": maxi(0, int(rewards.get("guaranteedContainers", 1))),
+		"containerChance": clampf(float(rewards.get("containerChance", 0.28)), 0.0, 1.0),
 		"terrain": level_terrain.summary(),
 	}
 	level_cache[cache_key] = definition.duplicate(true)

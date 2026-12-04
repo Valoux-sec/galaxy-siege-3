@@ -4,7 +4,8 @@ extends RefCounted
 ##
 ## La génération reprend Galaxy.generateResources / generatePermanentResources :
 ##   6 ressources au niveau 0, 16 avant le niveau 4, 90 ensuite ;
-##   3 % de cristaux rares, conteneur avec 28 % de chance après le niveau 1 ;
+##   3 % de cristaux rares, un conteneur garanti par planète neuve et 28 %
+##   de chance d'un second après le niveau 1 ;
 ##   `min(4, niveau / 2)` réservoirs de carburant.
 ## Les pilotes et ingénieurs suivent le tirage de Galaxy.generate après
 ## generateName, puis les ressources restantes sont reprises entre tentatives.
@@ -37,11 +38,14 @@ var crystals_collected := 0
 var resources_stored := 0
 var fuel_collected := 0
 var pickup_events: Array = []
+## Propriétaire de `container_taken` et des stocks du hangar.
+var source_state: ShipState = null
 
 
 func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipState = null) -> void:
 	level = level_ref
 	terrain = terrain_ref
+	source_state = profile
 	resources.clear()
 	takers.clear()
 	crystals_collected = 0
@@ -58,6 +62,9 @@ func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipSt
 			var node := ResourceNode.new()
 			node.setup(str(entry["kind"]), Vector2(float(entry["x"]), float(entry["y"])))
 			resources.append(node)
+		# Une sauvegarde antérieure à la caisse garantie n'en contient
+		# aucune : on en ajoute une seule, sans toucher aux suivantes.
+		_ensure_guaranteed_containers(profile, true)
 	else:
 		_generate_resources(int(level.get("number", 0)), profile)
 	_generate_fuel(int(level.get("number", 0)))
@@ -69,7 +76,11 @@ func _generate_resources(level_number: int, profile: ShipState) -> void:
 		base_count = 90
 	elif level_number >= 1:
 		base_count = 16
-	if level_number > 1 and rng.rnd() > 0.72:
+	# MapGeneretor.addContainerSpawn : un conteneur de boss est garanti sur
+	# chaque planète, une seule fois, en plus du tirage d'origine. Sans lui,
+	# 3 niveaux sur 4 environ ne fournissaient aucune caisse.
+	_ensure_guaranteed_containers(profile, false)
+	if level_number > 1 and rng.rnd() < float(level.get("containerChance", 0.28)):
 		_add_resource("res_cont")
 	for _index in range(base_count):
 		_add_resource(_random_crystal_kind())
@@ -95,6 +106,18 @@ func _generate_fuel(level_number: int) -> void:
 		_add_resource("res_f")
 
 
+func _ensure_guaranteed_containers(profile: ShipState, restored: bool) -> void:
+	var level_x := int(level.get("x", 0))
+	var level_y := int(level.get("y", 0))
+	if profile != null and profile.is_container_taken(level_x, level_y):
+		return
+	var guaranteed := maxi(0, int(level.get("guaranteedContainers", 1)))
+	if restored:
+		guaranteed = maxi(0, guaranteed - resource_count("res_cont"))
+	for _index in range(guaranteed):
+		_add_resource("res_cont", true)
+
+
 func _random_crystal_kind() -> String:
 	if rng.rnd() > 0.03:
 		return "res_C"
@@ -106,8 +129,35 @@ func _random_crystal_kind() -> String:
 	return "res_B"
 
 
-func _add_resource(kind: String) -> void:
+func _find_any_ground_position() -> Vector2:
+	## Dernier recours réservé aux caisses garanties : un balayage complet
+	## évite de perdre la récompense promise sur une carte très remplie.
+	if terrain == null:
+		return Vector2(-1, -1)
+	var width := int(level.get("width", 18))
+	var height := int(level.get("height", 42))
+	for cell_y in range(height):
+		for cell_x in range(width):
+			if terrain.is_ground_cell(cell_x, cell_y):
+				var at := terrain.cell_center(cell_x, cell_y)
+				if _position_is_free(at):
+					return at
+	return Vector2(-1, -1)
+
+
+func _position_is_free(at: Vector2) -> bool:
+	## Le placement normal évite déjà le terrain ; ce contrôle protège le
+	## repli d'une caisse garantie contre le chevauchement d'un autre butin.
+	for node in resources:
+		if (node as ResourceNode).position.distance_to(at) < 24.0:
+			return false
+	return true
+
+
+func _add_resource(kind: String, guaranteed: bool = false) -> void:
 	var at := _find_open_position()
+	if at.x < 0.0 and guaranteed:
+		at = _find_any_ground_position()
 	if at.x < 0.0:
 		return
 	var node := ResourceNode.new()
@@ -363,6 +413,10 @@ func _collect(node: ResourceNode, module: GameShipModule, ship: ShipController,
 		pickup_events.append({"kind": node.kind, "module": module.id, "fuel": 2.0})
 		_remove_resource(node)
 		return
+	if node.kind == "res_cont" and source_state != null:
+		# Conainer.onTake : la caisse est marquée au ramassage, pas à
+		# l'ouverture. Une planète terminée ne peut plus en régénérer.
+		source_state.mark_container_taken(int(level.get("x", 0)), int(level.get("y", 0)))
 	module.loaded_items.append(node.kind)
 	module.current_loading += 1
 	resources_stored += 1
@@ -406,15 +460,66 @@ func drop_items(kind_list: Array, at: Vector2) -> Array:
 	return added
 
 
-func snapshot_resources() -> Array:
-	## Resource.all dans GameplayScene.saveLevel : ce qui reste sur la carte,
-	## y compris les objets lâchés ou en cours d'attraction, pas le chargement.
+func remaining_resources(include_fuel: bool = false) -> Array:
+	## Ressources encore sur la carte, y compris les objets lâchés ou en cours
+	## d'attraction. Le carburant est exclu par défaut : il est propre au
+	## niveau et le vaisseau repart plein au suivant.
 	var result: Array = []
 	for value in resources:
 		var node := value as ResourceNode
-		if node != null and node.state != "collected":
-			result.append({"kind": node.kind, "x": node.position.x, "y": node.position.y})
+		if node == null or node.state == "collected":
+			continue
+		if node.kind == "res_f" and not include_fuel:
+			continue
+		result.append(node)
 	return result
+
+
+func snapshot_resources() -> Array:
+	## Resource.all dans GameplayScene.saveLevel : ce qui reste sur la carte,
+	## carburant compris, pas le chargement.
+	var result: Array = []
+	for value in remaining_resources(true):
+		var node := value as ResourceNode
+		result.append({"kind": node.kind, "x": node.position.x, "y": node.position.y})
+	return result
+
+
+func claim_remaining_items() -> Array:
+	## Matériaux récupérés à la victoire : l'environnement les compte dans
+	## resources_stored et renvoie leurs kinds pour le crédit au profil.
+	var result: Array = []
+	for value in remaining_resources():
+		var node := value as ResourceNode
+		result.append(node.kind)
+		if node.kind == "res_cont" and source_state != null:
+			# La caisse restante est créditée au butin : elle doit aussi
+			# être marquée comme prise, sinon un rejeu en redonnerait une.
+			source_state.mark_container_taken(int(level.get("x", 0)),
+				int(level.get("y", 0)))
+	resources_stored += result.size()
+	return result
+
+
+func unstore_items(count: int) -> void:
+	## Un grappin détruit relâche son chargement : ces objets ne sont plus
+	## stockés et seront recomptés seulement s'ils sont récupérés ou gagnés.
+	resources_stored = maxi(0, resources_stored - count)
+
+
+func release_loaded_items(kind_list: Array, at: Vector2,
+		state: GameState = null) -> Array:
+	## Un grappin détruit relâche son chargement. Les cristaux quittent le
+	## compteur de partie, le butin stocké est décrémenté et les ressources
+	## redeviennent ramassables au sol.
+	if kind_list.is_empty():
+		return []
+	var dropped_crystals := kind_list.count("res_C")
+	crystals_collected -= dropped_crystals
+	if state != null:
+		state.crystals_collected -= dropped_crystals
+	unstore_items(kind_list.size())
+	return drop_items(kind_list, at)
 
 
 func resource_count(kind: String = "") -> int:

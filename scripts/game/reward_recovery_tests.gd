@@ -83,6 +83,8 @@ func _test_recovery() -> void:
 	var persisted := _read(path)
 	_check("victoire enregistrée avant sélection", persisted.is_level_completed(0, 0))
 	_check("butin sauvegardé avec la victoire", persisted.crystals == 11)
+	_check("compteur de butin sauvegardé avec la récompense",
+		int(persisted.pending_reward.get("stored", -1)) == 1)
 	_check("récompense et choix conservés", int(persisted.pending_reward.get("crystals", -1)) == reward \
 		and persisted.pending_reward.get("options", []) == expected_choices)
 	# Simule une fermeture brutale : aucune méthode de retour ou de sélection.
@@ -101,6 +103,10 @@ func _test_recovery() -> void:
 	game.set_process(false)
 	_check("choix identiques après redémarrage", game.get("_reward_options") == expected_choices)
 	_check("tentatives non incrémentées à la reprise", game.controller.ship.source_state.tries == persisted.tries)
+	_check("compteur de butin restauré",
+		game.controller.environment.resources_stored == 1)
+	_check("butin non recrédité au redémarrage",
+		game.controller.ship.source_state.crystals == 11)
 	game.call("_return_to_hangar")
 	_check("retour ne choisit pas automatiquement", not bool(game.get("_outcome_claimed")) \
 		and not game.controller.ship.source_state.pending_reward.is_empty())
@@ -141,6 +147,8 @@ func _test_single_choice() -> void:
 	var game := _start_game(profile, path)
 	if game == null or game.controller == null:
 		return
+	# Isole le scénario du butin restant sur la planète.
+	game.controller.environment.resources.clear()
 	game.controller.state.win()
 	var options: Array = game.get("_reward_options")
 	_check("une seule option affichée", options.size() == 1)
@@ -166,6 +174,8 @@ func _test_no_choice() -> void:
 	var game := _start_game(profile, path)
 	if game == null or game.controller == null:
 		return
+	# Isole le scénario du butin restant sur la planète.
+	game.controller.environment.resources.clear()
 	var reward := game.controller.state.reward_crystals
 	game.controller.state.win()
 	_check("aucune option disponible", (game.get("_reward_options") as Array).is_empty())

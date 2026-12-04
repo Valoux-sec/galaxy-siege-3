@@ -41,6 +41,7 @@ func run() -> Dictionary:
 	_test_victory()
 	_test_state_transitions()
 	_test_resources()
+	_test_container_supply()
 	_test_assets()
 	_test_multiple_levels_and_configs()
 	return _report()
@@ -121,6 +122,7 @@ func _test_levels() -> void:
 	var all_height_ok := true
 	var all_terrain_ok := true
 	var all_reward_ok := true
+	var all_container_ok := true
 	var max_height := 0
 	var min_height := 9999
 	for level_x in range(128):
@@ -143,11 +145,15 @@ func _test_levels() -> void:
 			all_terrain_ok = false
 		if int(info.get("rewardCrystals", 0)) <= 0:
 			all_reward_ok = false
+		if int(info.get("guaranteedContainers", 0)) < 1 \
+				or not is_equal_approx(float(info.get("containerChance", 0.0)), 0.28):
+			all_container_ok = false
 	_check("seed x*17+1825*y+266226", all_seed_ok)
 	_check("largeur 18+min(8,niveau/10)", all_width_ok)
 	_check("hauteur 42..128", all_height_ok, "min=%d max=%d" % [min_height, max_height])
 	_check("terrain dimensionné", all_terrain_ok)
 	_check("récompense positive", all_reward_ok)
+	_check("une caisse garantie et un bonus possibles", all_container_ok)
 	var first := level.load_level(0)
 	_check("niveau 0 : 42 lignes", int(first.get("height", 0)) == 42)
 	_check("niveau 0 : 18 colonnes", int(first.get("width", 0)) == 18)
@@ -931,6 +937,69 @@ func _test_state_transitions() -> void:
 
 func check_state_phase_name() -> void:
 	_check("nom de phase", GameState.Phase.WON == 2)
+
+
+func _test_container_supply() -> void:
+	_start("conteneurs par niveau")
+	var profile := _default_state()
+	var controller := _controller(profile)
+	var container_count := controller.environment.resource_count("res_cont")
+	_check("au moins un conteneur garanti par niveau", container_count >= 1,
+		str(container_count))
+	var level_two := _controller(_default_state(), 2)
+	var level_two_count := level_two.environment.resource_count("res_cont")
+	_check("niveau 2 : caisse garantie et second tirage",
+		level_two_count >= 1 and level_two_count <= 2, str(level_two_count))
+	var sample_ok := true
+	for level_x in [0, 1, 2, 4, 42, 127]:
+		var sample := _controller(_default_state(), level_x)
+		if sample.environment.resource_count("res_cont") < 1:
+			sample_ok = false
+	_check("caisse garantie sur un échantillon de niveaux", sample_ok)
+	var forced_level := level_two.environment.level.duplicate(true)
+	forced_level["containerChance"] = 1.0
+	var forced_env := EnvironmentController.new()
+	forced_env.setup(forced_level, level_two.environment.terrain, _default_state())
+	_check("second tirage garanti à 100 %",
+		forced_env.resource_count("res_cont") == 2,
+		str(forced_env.resource_count("res_cont")))
+	var without_bonus := level_two.environment.level.duplicate(true)
+	without_bonus["containerChance"] = 0.0
+	var without_bonus_env := EnvironmentController.new()
+	without_bonus_env.setup(without_bonus, level_two.environment.terrain, _default_state())
+	_check("pas de second tirage à 0 %",
+		without_bonus_env.resource_count("res_cont") == 1,
+		str(without_bonus_env.resource_count("res_cont")))
+	var snapshot := controller.environment.snapshot_resources()
+	profile.level_resources["0:0"] = snapshot
+	var restored := _controller(profile)
+	_check("conteneur restauré exactement",
+		restored.environment.resource_count("res_cont") == container_count,
+		"%d != %d" % [restored.environment.resource_count("res_cont"), container_count])
+	_check("ressources restaurées sans régénération",
+		JSON.stringify(restored.environment.snapshot_resources())
+			== JSON.stringify(snapshot))
+	var node: ResourceNode = null
+	for value in restored.environment.resources:
+		if (value as ResourceNode).kind == "res_cont":
+			node = value
+			break
+	var grabber := _module_of_type(restored, 25)
+	if node != null and grabber != null:
+		restored.environment._collect(node, grabber, restored.ship, restored.state)
+	_check("caisse marquée au ramassage", profile.is_container_taken(0, 0))
+	profile.level_resources.erase("0:0")
+	var replay := _controller(profile)
+	_check("caisse garantie non rejouable",
+		replay.environment.resource_count("res_cont") == 0,
+		str(replay.environment.resource_count("res_cont")))
+	var legacy := _default_state()
+	legacy.level_resources["0:0"] = [{"kind": "res_C", "x": 120.0, "y": 120.0}]
+	var migrated := _controller(legacy)
+	_check("ancienne sauvegarde : caisse garantie ajoutée",
+		migrated.environment.resource_count("res_cont") == 1,
+		str(migrated.environment.resource_count("res_cont")))
+	_end()
 
 
 func _test_resources() -> void:

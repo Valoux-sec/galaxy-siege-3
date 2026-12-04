@@ -22,6 +22,10 @@ const DESC_PORTRAIT_SCALE := 0.85
 var scene_name := ""
 var hidden_names: PackedStringArray = []
 var hidden_paths: PackedStringArray = []
+## Décalage des remplissages `MFillSprite`, en tours de texture. La carte
+## s'en sert pour le parallaxe de sa grille ; à zéro, le tracé historique est
+## conservé pour que les captures restent identiques.
+var fill_shifts: Dictionary = {}
 ## Certaines scènes conservent dans leurs données le décalage de défilement de
 ## la dernière session (`craft` : x=-275, y=101). Un écran qui doit afficher la
 ## scène entière peut forcer la position de sa racine.
@@ -40,6 +44,7 @@ func _ready() -> void:
 
 func set_scene(name: String) -> void:
 	scene_name = name
+	fill_shifts.clear()
 	_scene = DataStore.get_scene(name)
 	if _scene.is_empty():
 		push_warning("[SceneView] scène inconnue : %s" % name)
@@ -64,6 +69,25 @@ func set_hidden_paths(paths: PackedStringArray) -> void:
 	## Le chemin hiérarchique permet de masquer uniquement la rangée de
 	## trophées sans effacer le fond de la DescriptionPane qui porte le même nom.
 	hidden_paths = paths
+	queue_redraw()
+
+
+func set_fill_shift(name: String, shift: Vector2) -> void:
+	## Déplace le motif d'un MFillSprite sans déplacer son rectangle. `shift`
+	## est exprimé en tours de texture, comme les `x_shift`/`y_shift` AS3.
+	if name.is_empty():
+		return
+	var wrapped := Vector2(fposmod(shift.x, 1.0), fposmod(shift.y, 1.0))
+	if wrapped.is_zero_approx():
+		if not fill_shifts.has(name):
+			return
+		fill_shifts.erase(name)
+	else:
+		if fill_shifts.has(name):
+			var previous: Vector2 = fill_shifts[name]
+			if previous.is_equal_approx(wrapped):
+				return
+		fill_shifts[name] = wrapped
 	queue_redraw()
 
 
@@ -132,7 +156,7 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 
 	var drawn := false
 	if attrs.has("animation"):
-		drawn = _draw_animation(attrs, alpha)
+		drawn = _draw_animation(attrs, alpha, node_name)
 	if not drawn and attrs.has("libReference"):
 		drawn = _draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects)
 	# Les MTextField ne sont pas dessinés à l'étape 1 (police bitmap + contenu
@@ -143,7 +167,7 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 		_draw_node(_dict(child_value), transform, alpha, seen_objects, node_path)
 
 
-func _draw_animation(attrs: Dictionary, alpha: float) -> bool:
+func _draw_animation(attrs: Dictionary, alpha: float, node_name: String = "") -> bool:
 	var texture_id := int(attrs.get("animation", -1))
 	var texture_data := DataStore.get_texture(texture_id)
 	if texture_data.is_empty():
@@ -169,18 +193,54 @@ func _draw_animation(attrs: Dictionary, alpha: float) -> bool:
 		var tile_height := height / repeat_y
 		var columns := mini(int(ceilf(repeat_x)), 64)
 		var rows := mini(int(ceilf(repeat_y)), 64)
-		for column in range(columns):
-			for row in range(rows):
-				var position := offset + Vector2(
-					-width / 2.0 + column * tile_width,
-					-height / 2.0 + row * tile_height)
-				draw_texture_rect(texture, Rect2(position, Vector2(tile_width, tile_height)),
-					false, Color(1, 1, 1, alpha))
+		var shift := Vector2.ZERO
+		if not node_name.is_empty() and fill_shifts.has(node_name):
+			shift = fill_shifts[node_name]
+		if not shift.is_zero_approx():
+			_draw_shifted_fill(texture, offset, width, height, columns, rows,
+				tile_width, tile_height, shift, alpha)
+		else:
+			for column in range(columns):
+				for row in range(rows):
+					var position := offset + Vector2(
+						-width / 2.0 + column * tile_width,
+						-height / 2.0 + row * tile_height)
+					draw_texture_rect(texture, Rect2(position, Vector2(tile_width, tile_height)),
+						false, Color(1, 1, 1, alpha))
 	else:
 		var natural := texture.get_size()
 		var position := offset - natural / 2.0
 		draw_texture_rect(texture, Rect2(position, natural), false, Color(1, 1, 1, alpha))
 	return true
+
+
+func _draw_shifted_fill(texture: Texture2D, offset: Vector2, width: float,
+		height: float, columns: int, rows: int, tile_width: float, tile_height: float,
+		shift: Vector2, alpha: float) -> void:
+	## Remplit le même champ de tuiles que le tracé statique, mais décalé et
+	## clippé aux bords du champ. Une tuile supplémentaire de chaque côté
+	## garantit qu'aucun trou n'apparaît pendant le défilement.
+	var origin := offset + Vector2(-width / 2.0, -height / 2.0)
+	var field := Rect2(origin, Vector2(columns * tile_width, rows * tile_height))
+	var tile_shift := Vector2(shift.x * tile_width, shift.y * tile_height)
+	var texture_size := texture.get_size()
+	var tint := Color(1, 1, 1, alpha)
+	for column in range(-1, columns + 1):
+		for row in range(-1, rows + 1):
+			var destination := Rect2(
+				origin + Vector2(column * tile_width, row * tile_height) + tile_shift,
+				Vector2(tile_width, tile_height))
+			var clipped := destination.intersection(field)
+			if clipped.size.x <= 0.001 or clipped.size.y <= 0.001:
+				continue
+			var region_position := Vector2(
+				(clipped.position.x - destination.position.x) / tile_width * texture_size.x,
+				(clipped.position.y - destination.position.y) / tile_height * texture_size.y)
+			var region_size := Vector2(
+				clipped.size.x / tile_width * texture_size.x,
+				clipped.size.y / tile_height * texture_size.y)
+			draw_texture_rect_region(texture, clipped,
+				Rect2(region_position, region_size), tint)
 
 
 func _draw_reference(ref: String, transform: Transform2D, alpha: float,

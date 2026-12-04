@@ -68,7 +68,7 @@ Chaque niveau possède un nom déterministe généré par les listes `GALAXY_S`,
 - Une validation écrit le niveau courant, sauvegarde et ouvre le `hangar`,
   qui lance `game` avec ce niveau ; la fin de partie revient au hangar.
 
-Captures : `docs/renders/progress/map-start.png`,
+Captures : `docs/renders/progress/map-start.png`, `map-parallax.png`,
 `map-level30.png`, `map-level100.png`, `map-final.png`.
 
 ## 3. Progression
@@ -128,7 +128,24 @@ dans les limites.
 - `res_cont` ajoute un conteneur de module de niveau `niveau/3 + 1`.
 - `res_aust` ajoute le conteneur pilote `-20` (port +1) et `res_enginer` le
   conteneur ingénieur `-30` (ingénieur +1).
-- `res_C` n'a aucune branche dans `Resource.as` : il est volontairement ignoré.
+- Une caisse de boss est garantie sur chaque planète neuve, plus 28 % de chance
+  d'une seconde après le niveau 1. La prise est sauvée dans `containerTaken`
+  pour ne pas régénérer la caisse garantie en rejouant une planète. Une
+  sauvegarde antérieure reçoit une fois une caisse par planète terminée, puis
+  le profil migré et son `.bak` sont réécrits immédiatement.
+- `res_C` n'a aucune branche dans `Resource.as` ; il est crédité en cristaux
+  ordinaires par `GameScreen._apply_loot`, à la victoire ou au retour.
+- À la victoire, les matériaux encore sur la planète (cristaux, R/G/B,
+  conteneurs, pilotes, ingénieurs) sont ajoutés au butin, en plus de ceux
+  chargés dans les grappins ; le carburant restant n'est pas conservé car il
+  est propre au niveau. L'APK sauvegardait ces restes pour une reprise, mais
+  ne les créditait pas.
+- Le compteur `resources_stored` est décrémenté quand un grappin détruit
+  relâche son chargement, puis les restes sont recomptés à la victoire. Le
+  total est aussi conservé dans la récompense en attente pour rester exact
+  après un redémarrage avant le choix. Une récompense en attente créée avant
+  l'ajout de ce champ reste chargeable, mais son panneau affiche 0 : l'ancien
+  total ne peut pas être reconstitué.
 - Les conteneurs sont ouverts depuis le hangar par un bouton
   `CONTENEURS xN` ; un conteneur de module utilise le tirage d'amélioration,
   faute de type explicite dans les données de conteneur.
@@ -220,8 +237,9 @@ tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --render-progress=
 tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --render-game=docs/renders/game
 ```
 
-Le renderer a produit 5 captures de progression et 11 captures de jeu, sans
-échec. Les captures carte, boutique et victoire ont été inspectées visuellement.
+Le renderer a produit 6 captures de progression et 11 captures de jeu, sans
+échec. Les captures carte, parallaxe, boutique et victoire ont été inspectées
+visuellement.
 
 ## 8. Limites et incertitudes
 
@@ -240,9 +258,13 @@ et ne doivent pas être présentés comme validés :
    sur appareil. Le test des modules signale toujours cet écart de référence.
 5. **Interface** : les positions des nouveaux overlays sont calées sur les
    scènes extraites et les captures, mais ne sont pas un pixel-diff. La carte
-   défile en continu, mais sa grille de fond reste fixe (l'AS3 la décalait
-   d'un parallaxe `x_shift`) et le débattement vertical est borné à ±90 px,
-   avec retour en place au relâchement.
+   défile en continu et sa grille de fond suit le glissement avec le
+   parallaxe de l'AS3 (`x_shift += xSpeed / -128`, soit un demi-pixel de
+   grille par pixel de carte) ; le débattement vertical reste borné à ±90 px,
+   avec retour en place au relâchement. Aux bords horizontaux, la carte et la
+   grille s'arrêtent net, alors que `MScrollLayer` laissait un dépassement
+   élastique dans l'AS3. Les captures au repos partent d'un décalage nul ;
+   `map-parallax` fixe un décalage constant, indépendant du temps.
 6. **Langues** : les textes EN/RU extraits sont disponibles dans les données ;
    l'interface de cette étape utilise le jeu de textes par défaut. Aucun
    sélecteur de langue n'a été ajouté.

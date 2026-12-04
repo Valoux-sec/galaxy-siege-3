@@ -157,6 +157,13 @@ func _test_map_pan() -> void:
 	_check("overlay de carte présent (déplacement)", overlay != null)
 	if overlay == null:
 		return
+	_check("grille de fond immobile à l'ouverture", overlay.grid_shift.is_zero_approx(),
+		str(overlay.grid_shift))
+	await get_tree().process_frame
+	_check("grille de fond stable sans glissement", overlay.grid_shift.is_zero_approx(),
+		str(overlay.grid_shift))
+	var base_view := screen.get("_base_view") as SceneView
+	_check("scène de fond de la carte présente", base_view != null)
 	var focus := overlay.get_global_transform_with_canvas()
 	await get_tree().process_frame
 	# Sans focus, les flèches n'atteignent jamais _gui_input : la carte doit
@@ -167,19 +174,35 @@ func _test_map_pan() -> void:
 	await get_tree().process_frame
 	_check("flèche droite décale d'une colonne", overlay.shift_x == start_shift + 1,
 		"%d -> %d" % [start_shift, overlay.shift_x])
+	_check("flèche droite entraîne la grille",
+		is_equal_approx(overlay.grid_shift.x, -210.0 / 128.0), str(overlay.grid_shift))
 	_key(KEY_LEFT)
 	await get_tree().process_frame
 	_check("flèche gauche revient en arrière", overlay.shift_x == start_shift,
 		str(overlay.shift_x))
+	_check("flèche gauche ramène la grille", overlay.grid_shift.is_zero_approx(),
+		str(overlay.grid_shift))
 	# Molette : une colonne par cran, comme dans la boutique.
 	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	await get_tree().process_frame
 	_check("molette vers le bas avance d'une colonne", overlay.shift_x == start_shift + 1,
 		str(overlay.shift_x))
+	_check("molette vers le bas entraîne la grille",
+		is_equal_approx(overlay.grid_shift.x, -210.0 / 128.0), str(overlay.grid_shift))
 	_wheel(MOUSE_BUTTON_WHEEL_UP)
 	await get_tree().process_frame
 	_check("molette vers le haut recule d'une colonne", overlay.shift_x == start_shift,
 		str(overlay.shift_x))
+	_check("molette vers le haut ramène la grille", overlay.grid_shift.is_zero_approx(),
+		str(overlay.grid_shift))
+	# Échap/Annuler : la carte revient à la colonne courante, la grille aussi.
+	_key(KEY_RIGHT)
+	await get_tree().process_frame
+	_key(KEY_ESCAPE)
+	await get_tree().process_frame
+	_check("Échap recale la carte", overlay.shift_x == start_shift, str(overlay.shift_x))
+	_check("Échap recale la grille", overlay.grid_shift.is_zero_approx(),
+		str(overlay.grid_shift))
 	# Panneau d'information modal : la molette ne déplace pas la carte dessous.
 	overlay.show_info = true
 	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
@@ -235,21 +258,38 @@ func _test_map_pan() -> void:
 	_check("la carte suit le doigt", is_equal_approx(overlay.view_offset.x, -30.0),
 		str(overlay.view_offset))
 	_check("aucune colonne sautée à 30 px", overlay.shift_x == start_shift)
+	_check("la grille suit le glissement en parallaxe",
+		is_equal_approx(overlay.grid_shift.x, -30.0 / 128.0), str(overlay.grid_shift))
+	var rendered_shift := Vector2.ZERO
+	if base_view != null and base_view.fill_shifts.has("grid"):
+		rendered_shift = base_view.fill_shifts["grid"]
+	_check("le décalage atteint le rendu de la grille",
+		is_equal_approx(rendered_shift.x, fposmod(-30.0 / 128.0, 1.0)),
+		str(rendered_shift))
 	# Une pause avant de lâcher annule l'élan : on vérifie le recalage seul.
 	await get_tree().create_timer(0.12).timeout
 	_release(focus * (origin + Vector2(-30, 0)))
 	_check("la carte se recale au repos", await _settle_wait(overlay),
 		str(overlay.view_offset))
+	_check("la grille revient au repos avec la carte", overlay.grid_shift.is_zero_approx(),
+		str(overlay.grid_shift))
+	if base_view != null:
+		_check("la grille revient au tracé statique des captures",
+			not base_view.fill_shifts.has("grid"), str(base_view.fill_shifts))
 	# Le glissement vertical suit aussi le doigt, puis revient en place.
 	origin = _free_point(overlay)
 	_press(focus * origin)
 	_drag_to(focus * (origin + Vector2(0, -40)))
 	_check("la carte suit le doigt verticalement",
 		is_equal_approx(overlay.view_offset.y, -40.0), str(overlay.view_offset))
+	_check("la grille suit le glissement vertical en parallaxe",
+		is_equal_approx(overlay.grid_shift.y, -40.0 / 128.0), str(overlay.grid_shift))
 	await get_tree().create_timer(0.12).timeout
 	_release(focus * (origin + Vector2(0, -40)))
 	_check("la carte se recale verticalement", await _settle_wait(overlay),
 		str(overlay.view_offset))
+	_check("la grille revient au repos verticalement", overlay.grid_shift.is_zero_approx(),
+		str(overlay.grid_shift))
 	# Clic sur une planète : la zone sensible suit le décalage de la carte.
 	var target := {}
 	for value in overlay.model.get("nodes", []):
@@ -311,12 +351,20 @@ func _test_map_pan() -> void:
 		"%s / %s" % [overlay.described_node().get("key", ""), described_before])
 	_check("colonne recollée après l'élan", await _settle_wait(overlay),
 		str(overlay.view_offset))
+	_check("la grille avance d'une colonne en parallaxe",
+		is_equal_approx(overlay.grid_shift.x, -210.0 / 128.0), str(overlay.grid_shift))
 	# Élan : un geste rapide continue sur sa lancée, puis se recale.
 	var fling_shift := overlay.shift_x
 	origin = _free_point(overlay)
 	_press(focus * origin)
 	_drag_to(focus * (origin + Vector2(-90, 0)))
+	var fling_grid := overlay.grid_shift
 	_release(focus * (origin + Vector2(-90, 0)))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("l'élan continue de faire défiler la grille dans le sens du geste",
+		overlay.grid_shift.x < fling_grid.x - 1.0 / 128.0,
+		"%s / %s" % [fling_grid, overlay.grid_shift])
 	_check("la carte se recale après un geste rapide", await _settle_wait(overlay),
 		str(overlay.view_offset))
 	_check("un geste rapide fait défiler la carte", overlay.shift_x != fling_shift,
@@ -345,6 +393,7 @@ func _test_map_pan() -> void:
 		str(overlay.view_offset))
 	# Bords de la carte : aucune colonne fantôme avant 0 ni après 127.
 	overlay.set_shift(start_shift)
+	overlay.set_grid_shift(Vector2.ZERO)
 	await get_tree().process_frame
 	_check("retour à la colonne de départ", overlay.shift_x == start_shift, str(overlay.shift_x))
 	origin = _free_point(overlay)
@@ -353,10 +402,13 @@ func _test_map_pan() -> void:
 	_check("pas de colonne avant le niveau 0",
 		overlay.shift_x == start_shift and is_zero_approx(overlay.view_offset.x),
 		"%d / %s" % [overlay.shift_x, overlay.view_offset])
+	_check("la grille ne défile pas avant le niveau 0", overlay.grid_shift.is_zero_approx(),
+		str(overlay.grid_shift))
 	await get_tree().create_timer(0.12).timeout
 	_release(focus * (origin + Vector2(60, 0)))
 	await get_tree().create_timer(0.25).timeout
 	overlay.set_shift(ProgressRules.FINAL_LEVEL)
+	overlay.set_grid_shift(Vector2.ZERO)
 	await get_tree().process_frame
 	origin = _free_point(overlay)
 	_press(focus * origin)
@@ -364,6 +416,8 @@ func _test_map_pan() -> void:
 	_check("pas de colonne après le niveau 127",
 		overlay.shift_x == ProgressRules.FINAL_LEVEL and is_zero_approx(overlay.view_offset.x),
 		"%d / %s" % [overlay.shift_x, overlay.view_offset])
+	_check("la grille ne défile pas après le niveau 127", overlay.grid_shift.is_zero_approx(),
+		str(overlay.grid_shift))
 	await get_tree().create_timer(0.12).timeout
 	_release(focus * (origin + Vector2(-60, 0)))
 	await get_tree().create_timer(0.25).timeout

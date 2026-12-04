@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "version": "0.6.0-step6",
+  "version": "0.10.0-step10",
   "viewport": [
     820,
     480
@@ -8,31 +8,37 @@
   "captures": [
     {
       "name": "map-start",
-      "path": "M:/Projets/galaxy-siege-3/docs/renders/progress/map-start.png",
+      "path": "docs/renders/progress/map-start.png",
+      "width": 820,
+      "height": 480
+    },
+    {
+      "name": "map-parallax",
+      "path": "docs/renders/progress/map-parallax.png",
       "width": 820,
       "height": 480
     },
     {
       "name": "map-level30",
-      "path": "M:/Projets/galaxy-siege-3/docs/renders/progress/map-level30.png",
+      "path": "docs/renders/progress/map-level30.png",
       "width": 820,
       "height": 480
     },
     {
       "name": "map-level100",
-      "path": "M:/Projets/galaxy-siege-3/docs/renders/progress/map-level100.png",
+      "path": "docs/renders/progress/map-level100.png",
       "width": 820,
       "height": 480
     },
     {
       "name": "map-final",
-      "path": "M:/Projets/galaxy-siege-3/docs/renders/progress/map-final.png",
+      "path": "docs/renders/progress/map-final.png",
       "width": 820,
       "height": 480
     },
     {
       "name": "shop",
-      "path": "M:/Projets/galaxy-siege-3/docs/renders/progress/shop.png",
+      "path": "docs/renders/progress/shop.png",
       "width": 820,
       "height": 480
     }

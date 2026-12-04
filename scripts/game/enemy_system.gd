@@ -328,11 +328,17 @@ func _damage_module_target(target: ShipModuleTarget, amount: int,
 				"destroyed": bool(data.get("destroyed", false))})
 			target.sync()
 			return data
-	health.damage_module(ship, target.module, amount, state)
-	hit_events.append({"target": target.module_id, "amount": amount,
-		"destroyed": not target.module.alive})
+	var result := health.damage_module(ship, target.module, amount, state)
+	var drops := result.get("drops", []) as Array
+	if not drops.is_empty() and environment != null:
+		# Même traitement que GameController.damage_ship_module : le
+		# chargement relâché n'est plus stocké et redevient ramassable.
+		environment.release_loaded_items(drops, target.module.position, state)
+	hit_events.append({"target": target.module_id,
+		"amount": int(result.get("applied", amount)),
+		"destroyed": bool(result.get("destroyed", false))})
 	target.sync()
-	return {"applied": amount, "destroyed": not target.module.alive}
+	return result
 
 
 func _shoot_enemy(_owner: Variant, origin: Vector2, angle: float, damage: int,
