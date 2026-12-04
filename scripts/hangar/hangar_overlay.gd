@@ -59,10 +59,11 @@ var _flash_timer := 0.0
 var _lab_flash_timer := 0.0
 var _status_message := ""
 var _status_timer := 0.0
-## Flammes de réacteur : l'objet `engine` de l'original garde son clip dans le
-## hangar, donc la timeline `engine.f.tl` y tourne. En mode rendu elle est figée
-## pour que les captures restent reproductibles au pixel près.
-var flame_animated := true
+## Le temps du hangar (flamme des réacteurs, éclats, messages) s'écoule en jeu :
+## l'objet `engine` de l'original garde son clip dans le hangar, donc la timeline
+## `engine.f.tl` y tourne. En mode rendu il est figé pour que les captures
+## restent reproductibles au pixel près.
+var time_frozen := false
 var flame_clock := 0.0
 var _status_error := false
 
@@ -118,9 +119,7 @@ func announce_lab_unlock() -> void:
 
 
 func _process(delta: float) -> void:
-	# Mode rendu : le temps du hangar est figé (flamme, éclats, messages) pour
-	# que les captures restent reproductibles au pixel près.
-	if not flame_animated:
+	if time_frozen:
 		return
 	flame_clock += delta
 	queue_redraw()
@@ -279,26 +278,22 @@ func _engine_module_ids() -> Array:
 
 
 func set_render_mode(value: bool) -> void:
-	## Captures reproductibles : la flamme reste sur la pose de la frame 0.
-	flame_animated = not value
-	if not flame_animated:
+	## Captures reproductibles : le temps du hangar se fige, flamme comprise.
+	time_frozen = value
+	if time_frozen:
 		flame_clock = 0.0
 	queue_redraw()
 
 
-func reactor_flame_pose() -> Dictionary:
-	## Pose courante de la flamme : la timeline de `engine.f.tl` avance à
-	## 60 images par seconde, comme `MEngine.fps` en vol ; son bord visible
-	## reste collé à la plaque et le centre se rapproche quand elle se rétracte.
+func flame_pose() -> Vector2:
+	## Pose de la flamme : `x` = scaleX de la timeline `engine.f.tl`, qui avance
+	## à 60 images par seconde (`MEngine.fps`) ; `y` = écart entre les centres de
+	## la plaque et de la flamme pour que son bord visible y reste collé.
 	var frames := 0.0
-	if flame_animated:
+	if not time_frozen:
 		frames = fposmod(flame_clock * 60.0, HangarAssets.FLAME_CYCLE)
 	var scale_x := HangarAssets.flame_scale_x(frames)
-	return {
-		"frames": frames,
-		"scaleX": scale_x,
-		"offset": HangarAssets.flame_offset(scale_x),
-	}
+	return Vector2(scale_x, HangarAssets.flame_offset(scale_x))
 
 
 func _draw_engine(center: Vector2) -> void:
@@ -316,13 +311,11 @@ func _draw_engine(center: Vector2) -> void:
 	if flame == null:
 		return
 	var flame_size := flame.get_size()
-	var pose := reactor_flame_pose()
-	var flame_scale := float(pose["scaleX"])
-	var flame_position := Vector2(HangarAssets.ENGINE_PLATE_OFFSET.x - float(pose["offset"]), 0)
-	draw_set_transform(center + flame_position.rotated(root), root,
-		Vector2(flame_scale, 1))
+	var flame_scale := flame_pose().x
+	draw_set_transform(center + HangarAssets.flame_center_offset(flame_scale).rotated(root),
+		root, Vector2(flame_scale, 1))
 	draw_texture_rect(flame, Rect2(-flame_size / 2.0, flame_size), false,
-		Color(1, 1, 1, 0.7))
+		Color(1, 1, 1, 1))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

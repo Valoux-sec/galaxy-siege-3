@@ -47,15 +47,22 @@ func _run() -> void:
 		{"name": "hangar-catalogue", "state": ShipState.create_catalog_demo(catalog), "selected": ""},
 		{"name": "hangar-craft-button", "state": lab_state, "selected": ""},
 	]
+	var frozen_failures: Array = []
 	for config in configs:
 		var state: ShipState = config["state"]
 		var selected := _selected_for(str(config["name"]), state)
 		screen.call("set_preview_state", state, selected)
+		var interactive: Node = screen.get("overlay")
 		if str(config["name"]) == "hangar-craft-button":
 			# Reproduit le retour visuel du déblocage (message + cadre animé).
-			var overlay: Node = screen.get("overlay")
-			if overlay != null:
-				overlay.call("announce_lab_unlock")
+			if interactive != null:
+				interactive.call("announce_lab_unlock")
+		# Les captures doivent être reproductibles : si l'horloge du hangar
+		# tournait, chaque rendu donnerait une flamme et un cadre différents.
+		if interactive == null or not bool(interactive.get("time_frozen")) \
+				or not is_zero_approx(float(interactive.get("flame_clock"))):
+			frozen_failures.append(str(config["name"]))
+			push_error("[HangarRender] temps du hangar non figé : %s" % config["name"])
 		await get_tree().process_frame
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -74,7 +81,8 @@ func _run() -> void:
 			config["name"], path, image.get_width(), image.get_height()])
 
 	var report := {
-		"ok": true,
+		"ok": frozen_failures.is_empty(),
+		"frozenFailures": frozen_failures,
 		"viewport": [App.STAGE_SIZE.x, App.STAGE_SIZE.y],
 		"configurations": [],
 		"catalog": catalog.report(),
@@ -95,7 +103,7 @@ func _run() -> void:
 		file.store_string(JSON.stringify(report, "  ", false))
 		file.close()
 	print("HANGAR_RENDER_REPORT " + JSON.stringify(report))
-	get_tree().quit(0)
+	get_tree().quit(0 if frozen_failures.is_empty() else 1)
 
 
 func _selected_for(name: String, state: ShipState) -> String:

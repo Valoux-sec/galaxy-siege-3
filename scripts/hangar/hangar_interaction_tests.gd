@@ -207,37 +207,57 @@ func _run() -> void:
 	# garder les captures reproductibles.
 	_overlay.set_render_mode(false)
 	_overlay.flame_clock = 0.0
-	var rest_flame: Dictionary = _overlay.call("reactor_flame_pose")
-	_overlay.flame_clock = 10.0 / 60.0
-	var mid_flame: Dictionary = _overlay.call("reactor_flame_pose")
+	var rest_flame := _overlay.call("flame_pose") as Vector2
 	_overlay.flame_clock = 29.0 / 60.0
-	var deep_flame: Dictionary = _overlay.call("reactor_flame_pose")
+	var deep_flame := _overlay.call("flame_pose") as Vector2
 	_check("flamme du hangar animée",
-		is_equal_approx(float(rest_flame["scaleX"]), 0.99)
-		and is_equal_approx(float(mid_flame["scaleX"]), 0.8)
-		and is_equal_approx(float(deep_flame["scaleX"]), 0.58),
-		"%s / %s / %s" % [rest_flame["scaleX"], mid_flame["scaleX"],
-			deep_flame["scaleX"]])
+		is_equal_approx(rest_flame.x, 0.99) and is_equal_approx(deep_flame.x, 0.58),
+		"%s / %s" % [rest_flame, deep_flame])
 	_check("flamme du hangar collée à la buse",
-		is_equal_approx(float(rest_flame["offset"]), HangarAssets.flame_offset(0.99))
-		and float(deep_flame["offset"]) < float(rest_flame["offset"]),
-		"%s / %s" % [rest_flame["offset"], deep_flame["offset"]])
+		is_equal_approx(rest_flame.y, HangarAssets.flame_offset(0.99))
+		and is_equal_approx(deep_flame.y, HangarAssets.flame_offset(deep_flame.x))
+		and deep_flame.y < rest_flame.y, "%s / %s" % [rest_flame, deep_flame])
 	_overlay.call("_process", 0.5)
 	_check("flamme du hangar avance avec le temps",
 		is_equal_approx(float(_overlay.get("flame_clock")), 0.5 + 29.0 / 60.0),
 		str(_overlay.get("flame_clock")))
 	_overlay.set_render_mode(true)
 	_overlay.flame_clock = 7.0
-	var frozen_flame: Dictionary = _overlay.call("reactor_flame_pose")
-	_check("flamme figée en mode rendu", not bool(_overlay.get("flame_animated"))
-		and float(frozen_flame["frames"]) == 0.0
-		and is_equal_approx(float(frozen_flame["scaleX"]), 0.99), str(frozen_flame))
+	var frozen_flame := _overlay.call("flame_pose") as Vector2
+	_check("flamme figée en mode rendu", bool(_overlay.get("time_frozen"))
+		and frozen_flame.is_equal_approx(rest_flame), "%s / %s" % [frozen_flame, rest_flame])
 	_overlay.call("_process", 1.0)
 	_check("horloge du hangar figée en mode rendu",
 		is_equal_approx(float(_overlay.get("flame_clock")), 7.0),
 		str(_overlay.get("flame_clock")))
 	_overlay.set_render_mode(false)
 	_overlay.flame_clock = 0.0
+	# Le gel vient de l'écran, pas d'un réglage manuel : sans ce câblage, une
+	# régression rendrait les captures instables sans qu'aucun test ne bronche.
+	var render_host := Control.new()
+	render_host.size = Vector2(App.STAGE_SIZE)
+	add_child(render_host)
+	var render_screen: Control = HANGAR_SCREEN.new()
+	render_screen.size = Vector2(App.STAGE_SIZE)
+	render_host.add_child(render_screen)
+	render_screen.call("setup", {"renderMode": true})
+	var render_overlay := render_screen.get("overlay") as HangarOverlay
+	_check("écran de rendu fige les flammes", render_overlay != null
+		and render_overlay.time_frozen and is_zero_approx(render_overlay.flame_clock))
+	var demo_host := Control.new()
+	demo_host.size = Vector2(App.STAGE_SIZE)
+	add_child(demo_host)
+	var demo_screen: Control = HANGAR_SCREEN.new()
+	demo_screen.size = Vector2(App.STAGE_SIZE)
+	demo_host.add_child(demo_screen)
+	demo_screen.call("setup", {"demo": true, "savePath": "user://hangar_flame_test.json"})
+	var demo_overlay := demo_screen.get("overlay") as HangarOverlay
+	_check("hangar joué anime les flammes", demo_overlay != null
+		and not demo_overlay.time_frozen)
+	if demo_overlay != null:
+		demo_screen.call("set_preview_state", _state, "")
+		_check("aperçu des rendus fige les flammes", demo_overlay.time_frozen
+			and is_zero_approx(demo_overlay.flame_clock))
 
 	_start("atelier : répartition et fabrication")
 	_state.engineers = 4

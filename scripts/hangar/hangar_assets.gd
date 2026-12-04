@@ -74,6 +74,13 @@ static func flame_offset(scale_x: float) -> float:
 	return FLAME_PLATE_HALF + FLAME_ART_HALF * scale_x
 
 
+static func flame_center_offset(scale_x: float) -> Vector2:
+	## Centre de la flamme par rapport à celui du module : son bord visible reste
+	## collé à la plaque à toutes les frames (`ENGINE_FLAME_OFFSET` = pose de la
+	## frame 0, où la flamme est à son maximum).
+	return Vector2(ENGINE_PLATE_OFFSET.x - flame_offset(scale_x), 0)
+
+
 static func _flame_key(keys: Array, frame: float) -> float:
 	var phase := fposmod(frame, FLAME_CYCLE)
 	for index in range(keys.size() - 1):
