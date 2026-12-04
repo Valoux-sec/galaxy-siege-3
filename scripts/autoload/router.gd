@@ -18,6 +18,7 @@ const ROUTES := {
 	"viewer": "res://scenes/viewer.tscn",
 	"render": "res://scenes/render.tscn",
 	"generators": "res://scenes/generator_lab.tscn",
+	"modules": "res://scenes/module_lab.tscn",
 	"hangar": "res://scenes/hangar.tscn",
 	"map": "res://scenes/map.tscn",
 	"shop": "res://scenes/shop.tscn",

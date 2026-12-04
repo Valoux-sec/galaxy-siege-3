@@ -9,6 +9,8 @@ const RENDER_SCENE := preload("res://scenes/render.tscn")
 const GENERATOR_BATCH := preload("res://scripts/generators/generator_batch.gd")
 const SHIP_TESTS := preload("res://scripts/ship/ship_tests.gd")
 const HANGAR_RENDERER := preload("res://scripts/hangar/hangar_renderer.gd")
+const MODULE_LAB_RENDERER := preload("res://scripts/viewer/module_lab_renderer.gd")
+const MODULE_LAB_TESTS := preload("res://scripts/viewer/module_lab_tests.gd")
 const HANGAR_INTERACTION_TESTS := preload("res://scripts/hangar/hangar_interaction_tests.gd")
 const GAME_TESTS := preload("res://scripts/game/game_tests.gd")
 const GAME_RENDERER := preload("res://scripts/game/game_renderer.gd")
@@ -86,6 +88,14 @@ func _ready() -> void:
 		add_child(HANGAR_RENDERER.new())
 		return
 
+	if App.render_modules:
+		add_child(MODULE_LAB_RENDERER.new())
+		return
+
+	if App.verify_modules:
+		_verify_modules_and_quit()
+		return
+
 	if App.render_generators:
 		var report := GENERATOR_BATCH.render_validation(App.generator_output)
 		print("GENERATOR_RENDER " + JSON.stringify({
@@ -112,6 +122,12 @@ func _ready() -> void:
 	if App.shop:
 		if not Router.goto("shop"):
 			push_error("[Main] impossible d'ouvrir la boutique")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
+	if App.craft:
+		if not Router.goto("craft"):
+			push_error("[Main] impossible d'ouvrir l'atelier")
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
@@ -154,6 +170,12 @@ func _ready() -> void:
 	if App.generator_lab:
 		if not Router.goto("generators"):
 			push_error("[Main] impossible d'ouvrir le laboratoire")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
+	if App.module_lab:
+		if not Router.goto("modules"):
+			push_error("[Main] impossible d'ouvrir l'atelier des modules")
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
@@ -313,6 +335,18 @@ func _verify_screens_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("SCREEN_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
+
+
+func _verify_modules_and_quit() -> void:
+	var report := MODULE_LAB_TESTS.new().run()
+	var output := App.absolute_path("docs/renders/modules/verify-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	print("MODULE_VERIFY " + JSON.stringify(report))
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 
