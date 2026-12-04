@@ -41,8 +41,13 @@ func _run() -> void:
 	# décor (les autres configurations restent à trois, atelier masqué).
 	var lab_state := ShipState.create_demo(catalog)
 	lab_state.engineers = 4
+	var default_state := ShipState.create_default(catalog)
 	var configs: Array = [
-		{"name": "hangar-default", "state": ShipState.create_default(catalog), "selected": ""},
+		{"name": "hangar-default", "state": default_state, "selected": ""},
+		# Même état que `hangar-default`, flamme figée à mi-pulsation : prouve que
+		# le mode rendu peut viser une autre pose sans laisser filer le temps.
+		{"name": "hangar-flame-pulse", "state": default_state, "selected": "",
+			"flameFrames": 29.0},
 		{"name": "hangar-demo", "state": ShipState.create_demo(catalog), "selected": ""},
 		{"name": "hangar-catalogue", "state": ShipState.create_catalog_demo(catalog), "selected": ""},
 		{"name": "hangar-craft-button", "state": lab_state, "selected": ""},
@@ -57,17 +62,21 @@ func _run() -> void:
 			# Reproduit le retour visuel du déblocage (message + cadre animé).
 			if interactive != null:
 				interactive.call("announce_lab_unlock")
-		# Les captures doivent être reproductibles : si l'horloge du hangar
-		# tournait, chaque rendu donnerait une flamme et un cadre différents.
-		if interactive == null or not bool(interactive.get("time_frozen")) \
-				or not is_zero_approx(float(interactive.get("flame_clock"))):
-			frozen_failures.append(str(config["name"]))
-			push_error("[HangarRender] temps du hangar non figé : %s" % config["name"])
+		if config.has("flameFrames") and interactive != null:
+			interactive.call("freeze_flame", float(config["flameFrames"]))
 		await get_tree().process_frame
 		await get_tree().process_frame
 		await get_tree().process_frame
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
+		# Les captures doivent être reproductibles : si l'horloge du hangar
+		# tournait, chaque rendu donnerait une flamme et un cadre différents.
+		# Contrôle après les attentes, juste avant la capture, pour qu'aucun
+		# `_process` tardif ne sépare la vérification de l'image enregistrée.
+		var expected_frame := float(config.get("flameFrames", 0.0))
+		if interactive == null or not bool(interactive.call("is_frozen_at", expected_frame)):
+			frozen_failures.append(str(config["name"]))
+			push_error("[HangarRender] temps du hangar non figé : %s" % config["name"])
 		var image := viewport.get_texture().get_image()
 		if image == null or image.is_empty():
 			push_error("[HangarRender] image vide : %s" % config["name"])
@@ -80,9 +89,13 @@ func _run() -> void:
 		print("[HangarRender] %s -> %s (%dx%d)" % [
 			config["name"], path, image.get_width(), image.get_height()])
 
+	var flame_pulse := _flame_pulse_difference(output_dir)
+	if int(flame_pulse.get("changedPixels", 0)) <= 0:
+		push_error("[HangarRender] capture de pulsation identique à la pose de repos")
 	var report := {
-		"ok": frozen_failures.is_empty(),
+		"ok": frozen_failures.is_empty() and int(flame_pulse.get("changedPixels", 0)) > 0,
 		"frozenFailures": frozen_failures,
+		"flamePulse": flame_pulse,
 		"viewport": [App.STAGE_SIZE.x, App.STAGE_SIZE.y],
 		"configurations": [],
 		"catalog": catalog.report(),
@@ -103,7 +116,55 @@ func _run() -> void:
 		file.store_string(JSON.stringify(report, "  ", false))
 		file.close()
 	print("HANGAR_RENDER_REPORT " + JSON.stringify(report))
-	get_tree().quit(0 if frozen_failures.is_empty() else 1)
+	get_tree().quit(0 if bool(report["ok"]) else 1)
+
+
+func _flame_pulse_difference(output_dir: String) -> Dictionary:
+	## `hangar-flame-pulse` reprend l'état de `hangar-default` : seuls les pixels
+	## de la flamme doivent changer. Le compte et la boîte englobante prouvent
+	## que la pose de pulsation est réellement rendue, et non recopiée du repos.
+	var rest := _load_image(output_dir.path_join("hangar-default.png"))
+	var pulse := _load_image(output_dir.path_join("hangar-flame-pulse.png"))
+	if rest == null or pulse == null or rest.get_size() != pulse.get_size():
+		return {"changedPixels": -1, "totalPixels": 0, "bounds": []}
+	var rest_data := rest.get_data()
+	var pulse_data := pulse.get_data()
+	if rest.get_format() != pulse.get_format():
+		return {"changedPixels": -1, "totalPixels": 0, "bounds": []}
+	var width := rest.get_width()
+	var height := rest.get_height()
+	var changed := 0
+	var min_x := width
+	var min_y := height
+	var max_x := -1
+	var max_y := -1
+	for index in range(0, rest_data.size(), 4):
+		if rest_data[index] == pulse_data[index] \
+				and rest_data[index + 1] == pulse_data[index + 1] \
+				and rest_data[index + 2] == pulse_data[index + 2] \
+				and rest_data[index + 3] == pulse_data[index + 3]:
+			continue
+		changed += 1
+		var pixel := index / 4
+		var x := pixel % width
+		var y := pixel / width
+		min_x = mini(min_x, x)
+		min_y = mini(min_y, y)
+		max_x = maxi(max_x, x)
+		max_y = maxi(max_y, y)
+	var bounds: Array = []
+	if changed > 0:
+		bounds = [min_x, min_y, max_x - min_x + 1, max_y - min_y + 1]
+	return {"changedPixels": changed, "totalPixels": width * height, "bounds": bounds}
+
+
+func _load_image(path: String) -> Image:
+	if not FileAccess.file_exists(path):
+		return null
+	var image := Image.load_from_file(path)
+	if image == null or image.is_empty():
+		return null
+	return image
 
 
 func _selected_for(name: String, state: ShipState) -> String:

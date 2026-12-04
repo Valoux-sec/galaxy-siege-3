@@ -1,6 +1,16 @@
 {
   "ok": true,
   "frozenFailures": [],
+  "flamePulse": {
+    "changedPixels": 385,
+    "totalPixels": 393600,
+    "bounds": [
+      463,
+      336,
+      29,
+      25
+    ]
+  },
   "viewport": [
     820,
     480
@@ -8,6 +18,23 @@
   "configurations": [
     {
       "name": "hangar-default",
+      "modules": 3,
+      "stored": 2,
+      "valid": true,
+      "portSize": 13,
+      "totals": {
+        "modules": 3,
+        "cabins": 1,
+        "fuel": 5,
+        "capacity": 6,
+        "control": 1,
+        "fireRateBonus": 0,
+        "shieldBonus": 0,
+        "speedMultiplier": 1.0
+      }
+    },
+    {
+      "name": "hangar-flame-pulse",
       "modules": 3,
       "stored": 2,
       "valid": true,

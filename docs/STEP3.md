@@ -17,7 +17,7 @@ vagues, les boss, la progression globale et l'économie complète.
 | Placement / déplacement / retrait | fonctionnels | `ShipState`, tests noyau et UI |
 | 17 types de modules | chargés | `Data/ship_modules.json`, catalogue |
 | Hangar Godot | rendu | `docs/renders/hangar/hangar-default.png` |
-| Interactions souris | fonctionnelles | `hangar_interaction_tests.gd`, 17 contrôles |
+| Interactions souris | fonctionnelles | `hangar_interaction_tests.gd`, 89 contrôles |
 | Architecture tactile | préparée | `InputEventScreenTouch` / `InputEventScreenDrag` |
 | Sauvegarde / rechargement | fonctionnels | `ShipState.save_to_file` / `load_from_file` |
 | Tests automatisés | OK | `--verify-ship`, `--verify-hangar-ui` |
@@ -257,6 +257,8 @@ par-dessus, aux coordonnées extraites du XML de scène :
 - cases : textures FFDec 69/70, avec croix sur les cases verrouillées ;
 - modules : textures FFDec pour cabines/liens/boutons, générateurs de l'étape
   2 pour carburant, boucliers et armes ;
+- réacteurs : plaque 79 et flamme 119 sur les modules du bas, flamme animée à
+  60 im/s (`engine.f.tl`) et collée à la buse ;
 - stock : 4 colonnes, origine `defaultAcceptor` + `realignAll` ;
 - description : titre, prix, PV, dégâts, portée, capacité, carburant, recharge ;
 - cercle de portée : affiché pour un module sélectionné qui a une portée ;
@@ -291,7 +293,9 @@ pas.
   de sélection) ne sont pas reproduites ; le panneau et le cadre sont statiques ;
 - le son de sélection/placement n'est pas joué ;
 - le survol et le glisser sont fonctionnels, mais les animations de module
-  (`Module.updateView` frame par frame) ne sont pas jouées ;
+  (`Module.updateView` frame par frame) ne sont pas jouées ; seule la flamme
+  des réacteurs (`engine.f.tl`) tourne, à 60 im/s comme `MEngine.fps`, et se
+  fige en mode rendu pour garder les captures reproductibles ;
 - la corbeille originale qui revend un module à moitié prix est remplacée par
   un retour au stock, l'économie étant hors périmètre ;
 - les boutons de navigation du décor (shop, labo, carte, launch) sont visibles
@@ -329,9 +333,13 @@ python tools/validate_generators.py
 Résultats :
 
 - noyau : **160 contrôles, 0 échec**, 10 catégories ;
-- UI : **17 contrôles, 0 échec** (stock → grille, case verrouillée, collision,
-  retour au stock, sélection, module obligatoire, déplacement) ;
-- rendus : 3 configurations 820 × 480, 3/10/17 modules, toutes valides ;
+- UI : **89 contrôles, 0 échec** (stock → grille, case verrouillée, collision,
+  retour au stock, sélection, module obligatoire, déplacement, flammes des
+  réacteurs animées puis figées en mode rendu) ;
+- rendus : 5 configurations 820 × 480, 3/10/17 modules, toutes valides ; la
+  capture `hangar-flame-pulse` reprend l'état de `hangar-default` avec la
+  flamme figée à la frame 29 (385 pixels différents, boîte 29 × 25 autour du
+  réacteur) ;
 - étape 1 : 12 JSON OK, 11 scènes rendues, `compare_renders.py` OK ;
 - étape 2 : 72 textures générées, `validate_generators.py` OK, seeds sensibles ;
 - comparaison hangar : 3 configurations OK hors overlay.
@@ -349,8 +357,13 @@ Les tests noyau couvrent explicitement :
 9. les 17 types ;
 10. cas limites 9 × 5 et port 45.
 
-La reproductibilité est vérifiée par les tests et par `--render-hangar` : les
-mêmes états produisent les mêmes PNG (aucun aléatoire dans le rendu du hangar).
+La reproductibilité est vérifiée par les tests et par `--render-hangar` : deux
+rendus successifs produisent des PNG identiques octet pour octet (aucun
+aléatoire dans le rendu du hangar). En mode rendu, le temps du hangar est figé
+(`time_frozen`) et la flamme peut être calée sur une frame précise
+(`freeze_flame`) ; le renderer échoue si une capture n'est pas figée sur la
+frame attendue, et `hangar-render-report.json` consigne la différence pixel
+entre la pose de repos et la pulsation.
 
 ## 8. Incertitudes restantes
 
@@ -362,7 +375,7 @@ mêmes états produisent les mêmes PNG (aucun aléatoire dans le rendu du hanga
 | Connexité | non requise par `shipIsWrong()` | ne pas l'ajouter sans preuve ; le diagnostic reste séparé |
 | Description | contenu exact des lignes `getDescText()` à tous les niveaux | extraire les textes localisés et comparer au panneau original |
 | Économie/corbeille | hors périmètre | étape ultérieure, avec les règles de `Acceptor.accept("trash")` |
-| Animations/sons | non reproduits | relever les timings dans le SWF et les ajouter sans modifier le noyau |
+| Animations/sons | flamme des réacteurs animée ; apparitions et sons non reproduits | relever les timings restants dans le SWF et les ajouter sans modifier le noyau |
 
 ## 9. Limites de l'étape
 

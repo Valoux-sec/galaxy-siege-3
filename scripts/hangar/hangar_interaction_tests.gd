@@ -197,6 +197,7 @@ func _run() -> void:
 	_check("textures de réacteur", HangarAssets.texture(79) != null
 		and HangarAssets.texture(119) != null)
 	var engines: Array = _overlay.call("_engine_module_ids")
+	_check("au moins un réacteur", engines.size() >= 1, str(engines.size()))
 	_check("au plus deux réacteurs", engines.size() <= 2, str(engines.size()))
 	for module_id in engines:
 		var module: ShipModule = _state.get_module(str(module_id))
@@ -222,14 +223,30 @@ func _run() -> void:
 		is_equal_approx(float(_overlay.get("flame_clock")), 0.5 + 29.0 / 60.0),
 		str(_overlay.get("flame_clock")))
 	_overlay.set_render_mode(true)
-	_overlay.flame_clock = 7.0
-	var frozen_flame := _overlay.call("flame_pose") as Vector2
-	_check("flamme figée en mode rendu", bool(_overlay.get("time_frozen"))
-		and frozen_flame.is_equal_approx(rest_flame), "%s / %s" % [frozen_flame, rest_flame])
 	_overlay.call("_process", 1.0)
+	var frozen_flame := _overlay.call("flame_pose") as Vector2
+	_check("flamme figée en mode rendu", bool(_overlay.call("is_frozen_at", 0.0))
+		and frozen_flame.is_equal_approx(rest_flame), "%s / %s" % [frozen_flame, rest_flame])
 	_check("horloge du hangar figée en mode rendu",
-		is_equal_approx(float(_overlay.get("flame_clock")), 7.0),
+		is_zero_approx(float(_overlay.get("flame_clock"))),
 		str(_overlay.get("flame_clock")))
+	# Une capture de pulsation doit pouvoir viser une frame précise : la pose
+	# est alors calculée depuis l'horloge figée, pas forcément la frame 0.
+	_overlay.call("freeze_flame", 29.0)
+	var pulse_flame := _overlay.call("flame_pose") as Vector2
+	_check("pose figée sur une frame de pulsation",
+		bool(_overlay.call("is_frozen_at", 29.0))
+		and not bool(_overlay.call("is_frozen_at", 0.0))
+		and is_equal_approx(pulse_flame.x, 0.58)
+		and is_equal_approx(pulse_flame.y, HangarAssets.flame_offset(0.58))
+		and not pulse_flame.is_equal_approx(frozen_flame),
+		"%s / %s" % [pulse_flame, frozen_flame])
+	_overlay.call("_process", 1.0)
+	_check("pulsation figée stable",
+		bool(_overlay.call("is_frozen_at", 29.0)), str(_overlay.get("flame_clock")))
+	_overlay.call("set_render_mode", true)
+	_check("le mode rendu ramène la flamme au repos",
+		bool(_overlay.call("is_frozen_at", 0.0)), str(_overlay.get("flame_clock")))
 	_overlay.set_render_mode(false)
 	_overlay.flame_clock = 0.0
 	# Le gel vient de l'écran, pas d'un réglage manuel : sans ce câblage, une

@@ -285,15 +285,33 @@ func set_render_mode(value: bool) -> void:
 	queue_redraw()
 
 
+func freeze_flame(frames: float) -> void:
+	## Mode rendu : horloge arrêtée sur une frame précise de `engine.f.tl`.
+	## Une capture peut ainsi viser une pose de pulsation sans temps qui court.
+	time_frozen = true
+	flame_clock = fposmod(frames, HangarAssets.FLAME_CYCLE) / 60.0
+	queue_redraw()
+
+
+func flame_frames() -> float:
+	## Frame courante de la timeline, à 60 images par seconde (`MEngine.fps`).
+	return fposmod(flame_clock * 60.0, HangarAssets.FLAME_CYCLE)
+
+
 func flame_pose() -> Vector2:
-	## Pose de la flamme : `x` = scaleX de la timeline `engine.f.tl`, qui avance
-	## à 60 images par seconde (`MEngine.fps`) ; `y` = écart entre les centres de
-	## la plaque et de la flamme pour que son bord visible y reste collé.
-	var frames := 0.0
-	if not time_frozen:
-		frames = fposmod(flame_clock * 60.0, HangarAssets.FLAME_CYCLE)
-	var scale_x := HangarAssets.flame_scale_x(frames)
+	## Pose de la flamme : `x` = scaleX de la timeline `engine.f.tl` ; `y` =
+	## écart entre les centres de la plaque et de la flamme pour que son bord
+	## visible y reste collé. Toujours calculée depuis `flame_clock`, même figé,
+	## pour qu'une capture puisse viser une frame de pulsation précise.
+	var scale_x := HangarAssets.flame_scale_x(flame_frames())
 	return Vector2(scale_x, HangarAssets.flame_offset(scale_x))
+
+
+func is_frozen_at(frames: float) -> bool:
+	## Vrai si le temps est arrêté sur cette frame de la flamme : le renderer
+	## contrôle l'état réellement dessiné sans relire deux champs séparés.
+	return time_frozen and is_equal_approx(flame_frames(),
+		fposmod(frames, HangarAssets.FLAME_CYCLE))
 
 
 func _draw_engine(center: Vector2) -> void:
