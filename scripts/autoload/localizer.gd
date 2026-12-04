@@ -9,7 +9,7 @@ signal language_changed(language: String)
 
 const SETTINGS_PATH := "user://galaxy_siege_locale.json"
 const DEFAULT_LANGUAGE := "default"
-const SUPPORTED := PackedStringArray(["default", "ru"])
+const SUPPORTED: Array[String] = ["default", "ru"]
 
 var language := DEFAULT_LANGUAGE
 
@@ -22,7 +22,7 @@ func _ready() -> void:
 	if FileAccess.file_exists(SETTINGS_PATH):
 		var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
 		if file != null:
-			var parsed := JSON.parse_string(file.get_as_text())
+			var parsed: Variant = JSON.parse_string(file.get_as_text())
 			file.close()
 			if typeof(parsed) == TYPE_DICTIONARY:
 				stored = str((parsed as Dictionary).get("language", DEFAULT_LANGUAGE))
