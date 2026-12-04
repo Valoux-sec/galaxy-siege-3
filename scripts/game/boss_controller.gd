@@ -276,14 +276,11 @@ func _update_beams(frame: int) -> void:
 			beam["damageDelay"] = int(beam["damageDelay"]) - 1
 			continue
 		if not blocker.is_empty():
-			# Le champ arrête le rayon : le bouclier encaisse.
-			var field := blocker["target"] as CombatTarget
-			if field != null and damage_callback.is_valid():
-				var amount := 1 + int(float(level_number) / 3.0)
-				damage_callback.call(field, amount, Vector2.ZERO)
+			# Le champ arrête le faisceau : le bouclier encaisse, et l'arc au
+			# contact regarde la monture du faisceau.
+			var amount := 1 + int(float(level_number) / 3.0)
+			if _hit_shield(mount, blocker, amount, frame, "beam_hit"):
 				beam["damageDelay"] = mini(4, 20 - level_number)
-				attack_events.append({
-					"type": "beam_hit", "frame": frame, "target": field.id})
 				audio_events.append({"id": 29 + randi() % 3,
 					"volume": minf(1.0, 0.3 + float(amount) / 7.0)})
 			continue
@@ -327,14 +324,11 @@ func _update_rays(frame: int) -> void:
 		if int(ray["damageDelay"]) > 0:
 			continue
 		if not blocker.is_empty():
-			# Le champ arrête le rayon : le bouclier encaisse.
-			var field := blocker["target"] as CombatTarget
-			if field != null and damage_callback.is_valid():
-				var amount := 1 + int(level_number / 5.0)
-				damage_callback.call(field, amount, Vector2.ZERO)
+			# Le champ arrête le rayon : le bouclier encaisse, et l'arc au
+			# contact regarde le départ du rayon.
+			var amount := 1 + int(level_number / 5.0)
+			if _hit_shield(start, blocker, amount, frame, "ray_hit"):
 				ray["damageDelay"] = 16
-				attack_events.append({
-					"type": "ray_hit", "frame": frame, "target": field.id})
 			continue
 		var target := _closest_to_segment(start, endpoint, 25.0)
 		if target != null and damage_callback.is_valid():
@@ -350,9 +344,23 @@ func _shield_blocking(start: Vector2, end: Vector2) -> Dictionary:
 	## Champ de force des boucliers 20/40 : un rayon de la base qui entre
 	## dans le rond est arrêté sur le cercle et c'est le bouclier qui
 	## encaisse, pas le module situé derrière.
-	if shield_fields.is_empty():
-		return {}
 	return CollisionSystem.field_entry(start, end, shield_fields)
+
+
+func _hit_shield(start: Vector2, blocker: Dictionary, amount: int, frame: int,
+		kind: String) -> bool:
+	## Fait encaisser le bouclier à la place du module, avec l'arc au contact
+	## tourné vers l'attaquant (par défaut `_damage_module_target` le dessine
+	## vers le haut). Retourne faux si le champ n'est plus ciblable.
+	var field := blocker["target"] as CombatTarget
+	if field == null or not damage_callback.is_valid():
+		return false
+	var direction := start - field.position
+	if direction.length_squared() <= 0.000001:
+		direction = Vector2.UP
+	damage_callback.call(field, amount, direction.normalized())
+	attack_events.append({"type": kind, "frame": frame, "target": field.id})
+	return true
 
 
 func _update_taker(frame: int) -> void:

@@ -1,7 +1,7 @@
 {
   "version": "0.10.0-step10",
   "cases": 16,
-  "checks": 880,
+  "checks": 883,
   "failures": 0,
   "failureDetails": [],
   "caseResults": [
@@ -37,7 +37,7 @@
     },
     {
       "case": "attaques de la base",
-      "checks": 16,
+      "checks": 19,
       "ok": true
     },
     {

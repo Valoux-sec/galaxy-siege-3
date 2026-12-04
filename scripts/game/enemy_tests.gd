@@ -495,6 +495,41 @@ func _test_boss_attacks() -> void:
 		ray["damageDelay"] = 0
 		ray_controller.enemies.boss._update_rays(2)
 		_check("rayon en tir", bool(ray.get("firing", false)))
+	# Rayon de la base arrêté par le champ de force d'un bouclier type 20.
+	var ray_guard_state := _state()
+	ray_guard_state.add_module(20, 1, "ship", Vector2i(5, 2))
+	var ray_guard := _controller(ray_level, ray_guard_state)
+	ray_guard.debug_activate_boss()
+	# `update` arme le `damage_callback` ; les rayons sont ensuite pilotés seuls.
+	ray_guard.enemies.boss.update(1, ray_guard.enemies._context(1))
+	ray_guard.enemies.boss._update_rays(1)
+	var guard_field: ShipModuleTarget = null
+	if not ray_guard.enemies.shield_fields.is_empty():
+		guard_field = ray_guard.enemies.shield_fields[0] as ShipModuleTarget
+	_check("champ de force du vaisseau rayon", guard_field != null)
+	if guard_field != null and not ray_guard.enemies.boss.rays.is_empty():
+		var guard_ray := ray_guard.enemies.boss.rays[0] as Dictionary
+		guard_ray["firing"] = true
+		guard_ray["timer"] = 100
+		guard_ray["damageDelay"] = 0
+		ray_guard.enemies.boss._update_rays(2)
+		var path_start: Vector2 = guard_ray["start"]
+		var path_end: Vector2 = guard_ray["end"]
+		var guard_module := guard_field.module
+		# Le bouclier est placé au milieu du rayon : il doit l'arrêter là.
+		ray_guard.ship.position = (path_start + path_end) / 2.0 \
+			- guard_module.local_offset
+		ray_guard.ship.update_module_positions()
+		for value in ray_guard.enemies.module_targets:
+			(value as ShipModuleTarget).sync()
+		guard_ray["damageDelay"] = 0
+		var guard_hp := guard_module.hp
+		ray_guard.enemies.boss._update_rays(3)
+		_check("rayon arrêté par le champ", guard_module.hp < guard_hp,
+			"%d -> %d" % [guard_hp, guard_module.hp])
+		_check("rayon coupé sur le cercle",
+			(guard_ray["end"] as Vector2).distance_to(guard_module.position)
+				<= guard_field.bounds + 0.5)
 	# Bras ravisseur niveau 1.
 	var taker_controller := _controller(1)
 	taker_controller.debug_activate_boss()

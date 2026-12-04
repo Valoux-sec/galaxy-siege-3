@@ -177,10 +177,7 @@ func _update_rocket(world_size: Vector2, targets: Array, effects: Array) -> void
 func _block_on_shields(shields: Array) -> bool:
 	## Le champ couvre tout le disque (20/40) : le tir est arrêté sur le
 	## cercle et renvoyé, et c'est le bouclier qui encaisse les dégâts.
-	var step := velocity
-	if step.length_squared() <= 0.000001:
-		return false
-	var blocker := CollisionSystem.field_entry(position, position + step, shields)
+	var blocker := CollisionSystem.field_entry(position, position + velocity, shields)
 	if blocker.is_empty():
 		return false
 	var field := blocker["target"] as CombatTarget

@@ -149,6 +149,9 @@ func step() -> void:
 		objective_events.append({"type": "activated", "frame": state.time_frames})
 		objective_activated.emit()
 	enemies.set_camera(camera)
+	# Les cibles sont recalées avant le contexte : les disques de collision des
+	# boucliers sont ceux de cette frame, comme les cercles dessinés.
+	enemies.sync_module_targets()
 	enemies.update(state.time_frames)
 	weapons.update(state.time_frames)
 	# Le champ de force des boucliers est vérifié avant les modules : un tir
