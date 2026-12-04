@@ -708,18 +708,19 @@ func _draw_engines() -> void:
 		if flame == null or controller.ship.current_fuel <= 0.0:
 			continue
 		# Timeline de l'objet `engine` d'origine (`engine.f.tl`) : 0,99 -> 0,8 ->
-		# 0,99 -> 0,58 -> 0,99 sur 59 frames, et `midX` qui remonte avec la
-		# rétraction : la flamme se rétracte vers la buse au lieu de rétrécir
-		# sur place. Tous les réacteurs partagent le cycle du vaisseau.
+		# 0,99 -> 0,58 -> 0,99 sur 59 frames. La flamme se rétracte vers la buse
+		# au lieu de rétrécir sur place : son centre se rapproche de la plaque à
+		# mesure qu'elle raccourcit, pour que son bord visible reste collé au
+		# réacteur. Tous les réacteurs partagent le cycle du vaisseau.
+		var flame_scale := HangarAssets.flame_scale_x(frames)
+		# `engine_on` ne rallonge jamais la flamme (elle se décollerait de la
+		# buse) : la poussée ne joue que sur son épaisseur.
 		var strength := 1.0 if thrusting else 0.92
 		# Le sprite d'origine pointe vers la gauche ; le tourner vers l'arrière.
-		# L'écart de 16 px entre la plaque et la flamme vient de l'objet
-		# `engine` d'origine (midX -27 pour la plaque, -43 pour la flamme).
 		_draw_texture_centered(flame,
-			screen + Vector2(0, 16.0 - HangarAssets.flame_gap_shift(frames))
-				.rotated(ship_rotation),
+			screen + Vector2(0, HangarAssets.flame_offset(flame_scale)).rotated(ship_rotation),
 			ship_rotation + MODULE_ART_ROTATION,
-			Vector2(HangarAssets.flame_scale_x(frames) * strength, strength),
+			Vector2(flame_scale, strength),
 			Color(1, 1, 1, 1))
 
 

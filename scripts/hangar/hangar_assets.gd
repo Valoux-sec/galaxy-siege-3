@@ -27,8 +27,16 @@ const CABIN_ART_ROTATION := PI / 2.0
 const MODULE_ART_ROTATION := -PI / 2.0
 ## Ship.addEngine : plaque 79 à midX -27, flamme 119 à midX -43. Le port
 ## remonte les deux de 3 px : le réacteur pendait sous la coque.
+## La plaque `Ship_engine` (8 x 32) fait 4 px le long de l'axe de poussée, et
+## l'art de la flamme `Module_eng_fire` occupe 23 des 25 px de sa texture :
+## dessinée centrée, son bord visible côté buse est à 10,5 px de son centre.
+## L'original compensait la rétraction avec `midX` (-43 -> -38) pour garder la
+## flamme collée à la buse ; on cale directement ce bord sur celui de la
+## plaque, ce qui donne le contact à toutes les frames.
+const FLAME_PLATE_HALF := 4.0
+const FLAME_ART_HALF := 10.5
 const ENGINE_PLATE_OFFSET := Vector2(-24, 0)
-const ENGINE_FLAME_OFFSET := Vector2(-40, 0)
+const ENGINE_FLAME_OFFSET := Vector2(-24.0 - (FLAME_PLATE_HALF + FLAME_ART_HALF * 0.99), 0)
 ## Timeline de la flamme (`Data/objects.json`, objet `engine`, enfant `f`) :
 ## sept keyframes linéaires sur 59 frames, puis bouclage. La pulsation est
 ## asymétrique (deux creux par cycle, 0,8 puis 0,58) et `midX` remonte de 5 px
@@ -39,11 +47,7 @@ const FLAME_SCALE_KEYS := [
 	Vector2(29.0, 0.58), Vector2(38.0, 0.99), Vector2(49.0, 0.8),
 	Vector2(59.0, 0.99),
 ]
-const FLAME_MID_KEYS := [
-	Vector2(0.0, -43.0), Vector2(10.0, -40.0), Vector2(20.0, -43.0),
-	Vector2(29.0, -38.0), Vector2(38.0, -43.0), Vector2(49.0, -40.0),
-	Vector2(59.0, -43.0),
-]
+
 
 static var _textures: Dictionary = {}
 static var _generated: Dictionary = {}
@@ -63,9 +67,11 @@ static func flame_scale_x(frame: float) -> float:
 	return _flame_key(FLAME_SCALE_KEYS, frame)
 
 
-static func flame_gap_shift(frame: float) -> float:
-	## `midX + 43` : 0 au repos, 5 px vers la buse quand la flamme se rétracte.
-	return _flame_key(FLAME_MID_KEYS, frame) + 43.0
+static func flame_offset(scale_x: float) -> float:
+	## Distance entre le centre de la plaque et celui de la flamme pour que le
+	## bord visible de la flamme touche la plaque : plus elle se rétracte, plus
+	## elle se rapproche de la buse au lieu de rétrécir sur place.
+	return FLAME_PLATE_HALF + FLAME_ART_HALF * scale_x
 
 
 static func _flame_key(keys: Array, frame: float) -> float:

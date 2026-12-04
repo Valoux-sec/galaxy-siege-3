@@ -967,18 +967,34 @@ func _test_assets() -> void:
 	# 119 à midX -43, enfants du module ; le port remonte les deux de 3 px.
 	_check("plaque de réacteur", HangarAssets.texture(79) != null)
 	_check("flamme de réacteur", HangarAssets.texture(119) != null)
+	# La flamme 119 est dessinée centrée sur sa texture : son bord visible côté
+	# buse tombe à 10,5 px de son centre (l'art occupe 23 des 25 px), et la
+	# plaque fait 4 px le long de l'axe. Le port cale ce bord sur celui de la
+	# plaque, ce que l'original obtenait avec `midX` (-43 -> -38).
 	_check("offsets du réacteur",
 		HangarAssets.ENGINE_PLATE_OFFSET.is_equal_approx(Vector2(-24, 0))
-		and HangarAssets.ENGINE_FLAME_OFFSET.is_equal_approx(Vector2(-40, 0)))
-	# Timeline `engine.f.tl` : pulsation asymétrique (creux à 0,8 puis 0,58) et
-	# `midX` qui remonte de 5 px quand la flamme se rétracte.
-	_check("flamme au repos", is_equal_approx(HangarAssets.flame_scale_x(0.0), 0.99)
-		and is_zero_approx(HangarAssets.flame_gap_shift(0.0)))
+		and HangarAssets.ENGINE_FLAME_OFFSET.is_equal_approx(
+			Vector2(-24.0 - HangarAssets.flame_offset(0.99), 0)))
+	# Timeline `engine.f.tl` : pulsation asymétrique (creux à 0,8 puis 0,58).
+	_check("flamme au repos", is_equal_approx(HangarAssets.flame_scale_x(0.0), 0.99))
 	_check("flamme à mi-pulsation",
 		is_equal_approx(HangarAssets.flame_scale_x(10.0), 0.8)
 		and is_equal_approx(HangarAssets.flame_scale_x(5.0), 0.895))
-	_check("flamme rétractée", is_equal_approx(HangarAssets.flame_scale_x(29.0), 0.58)
-		and is_equal_approx(HangarAssets.flame_gap_shift(29.0), 5.0))
+	_check("flamme rétractée", is_equal_approx(HangarAssets.flame_scale_x(29.0), 0.58))
+	# Le bord visible de la flamme doit toucher la plaque à toutes les frames
+	# (mesures littérales : 4 px de demi-plaque, 10,5 px de demi-art).
+	var flame_gap := 0.0
+	for step in range(60):
+		var frame_scale := HangarAssets.flame_scale_x(float(step))
+		flame_gap = maxf(flame_gap,
+			HangarAssets.flame_offset(frame_scale) - 10.5 * frame_scale - 4.0)
+	_check("flamme collée à la buse", is_zero_approx(flame_gap),
+		"écart max %.3f px" % flame_gap)
+	_check("flamme qui se rapproche en se rétractant",
+		HangarAssets.flame_offset(HangarAssets.flame_scale_x(29.0))
+			< HangarAssets.flame_offset(HangarAssets.flame_scale_x(10.0))
+		and HangarAssets.flame_offset(HangarAssets.flame_scale_x(10.0))
+			< HangarAssets.flame_offset(HangarAssets.flame_scale_x(0.0)))
 	_check("flamme bouclée",
 		is_equal_approx(HangarAssets.flame_scale_x(59.0), HangarAssets.flame_scale_x(0.0))
 		and is_equal_approx(HangarAssets.flame_scale_x(118.0), HangarAssets.flame_scale_x(0.0)))
