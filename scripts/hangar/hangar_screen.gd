@@ -66,6 +66,7 @@ func _build() -> void:
 	overlay.shop_requested.connect(_on_shop_requested)
 	overlay.settings_requested.connect(_on_settings_requested)
 	overlay.craft_requested.connect(_on_craft_requested)
+	overlay.modules_requested.connect(_on_modules_requested)
 	_stage.add_child(overlay)
 
 
@@ -189,6 +190,15 @@ func _on_craft_requested() -> void:
 		return
 	state.save_to_file(_save_path)
 	Router.goto("craft", {"state": state, "savePath": _save_path})
+
+
+func _on_modules_requested() -> void:
+	## Inspection des modules (`--module-lab`) : outil hors partie, on sauvegarde
+	## la progression avant de quitter le hangar.
+	if _render_mode or state == null:
+		return
+	state.save_to_file(_save_path)
+	Router.goto("modules")
 
 
 func handle_back() -> bool:

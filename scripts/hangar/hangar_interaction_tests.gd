@@ -288,6 +288,20 @@ func _run() -> void:
 	_overlay.call("_end_press", HangarOverlay.LAB_RECT.get_center())
 	_check("bouton atelier actif", craft_events.size() == 1, str(craft_events.size()))
 
+	_start("inspection des modules : bouton du hangar")
+	var module_events: Array = []
+	_overlay.modules_requested.connect(func() -> void: module_events.append(true))
+	_check("zones des deux boutons disjointes",
+		not HangarOverlay.MODULES_RECT.intersects(HangarOverlay.LAB_RECT))
+	_overlay.call("_begin_press", HangarOverlay.LAB_RECT.get_center())
+	_overlay.call("_end_press", HangarOverlay.LAB_RECT.get_center())
+	_check("le bouton LAB n'ouvre pas l'inspection", module_events.is_empty(),
+		str(module_events.size()))
+	_overlay.call("_begin_press", HangarOverlay.MODULES_RECT.get_center())
+	_overlay.call("_end_press", HangarOverlay.MODULES_RECT.get_center())
+	_check("bouton inspection actif", module_events.size() == 1,
+		str(module_events.size()))
+
 	_start("atelier : entrée depuis le hangar")
 	var lab_state := ShipState.create_default()
 	lab_state.engineers = 4
@@ -318,6 +332,27 @@ func _run() -> void:
 		var path := ProjectSettings.globalize_path("user://craft_route_test.json" + suffix)
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
+
+	_start("inspection des modules : entrée depuis le hangar")
+	var modules_hangar: Control = HANGAR_SCREEN.new()
+	modules_hangar.size = Vector2(App.STAGE_SIZE)
+	host.add_child(modules_hangar)
+	modules_hangar.call("setup", {"state": lab_state,
+		"savePath": "user://modules_route_test.json"})
+	await get_tree().process_frame
+	var modules_overlay := modules_hangar.get("overlay") as HangarOverlay
+	modules_overlay.call("_begin_press", HangarOverlay.MODULES_RECT.get_center())
+	modules_overlay.call("_end_press", HangarOverlay.MODULES_RECT.get_center())
+	await get_tree().process_frame
+	_check("route modules active", Router.current_route == "modules", Router.current_route)
+	_check("écran d'inspection instancié", Router.current_screen != null \
+		and Router.current_screen.scene_file_path == "res://scenes/module_lab.tscn",
+		str(Router.current_screen))
+	for suffix in ["", ".bak", ".tmp"]:
+		var modules_path := ProjectSettings.globalize_path(
+			"user://modules_route_test.json" + suffix)
+		if FileAccess.file_exists(modules_path):
+			DirAccess.remove_absolute(modules_path)
 
 	var report := {
 		"ok": _failures == 0,

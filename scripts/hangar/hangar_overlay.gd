@@ -11,6 +11,7 @@ signal map_requested
 signal shop_requested
 signal settings_requested
 signal craft_requested
+signal modules_requested
 
 ## `go` (757, 422, rect 90 x 78), `mapScene`/`shop`/`settings` (585/654/516, 441).
 const LAUNCH_RECT := Rect2(712, 383, 90, 78)
@@ -21,6 +22,9 @@ const SETTINGS_RECT := Rect2(485, 415, 60, 52)
 ## n'apparaît que si `engineers > 3` (Hangar.labIsVisible) ; la zone s'arrête
 ## au-dessus du bouton boutique (415).
 const LAB_RECT := Rect2(623, 362, 60, 52)
+## Bouton d'inspection des modules (route `modules`), dessiné par l'overlay
+## au-dessus du bouton carte : il ne touche pas `LAB_RECT` (atelier craft).
+const MODULES_RECT := Rect2(554, 362, 60, 52)
 const SELL_RECT := Rect2(462, 401, 112, 24)
 const CONTAINER_RECT := Rect2(78, 318, 150, 22)
 
@@ -44,6 +48,7 @@ var _map_down := false
 var _shop_down := false
 var _settings_down := false
 var _lab_down := false
+var _modules_down := false
 var _sell_down := false
 var _container_down := false
 var _hover_key := ""
@@ -114,6 +119,7 @@ func _draw() -> void:
 	_draw_top_bar()
 	_draw_description()
 	_draw_containers()
+	_draw_modules_button()
 	_draw_hover_highlight()
 	_draw_flash()
 
@@ -450,6 +456,19 @@ func _draw_containers() -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, 138, 9, Color(0.68, 0.94, 0.82, 0.95))
 
 
+func _draw_modules_button() -> void:
+	## Entrée du hangar vers l'atelier d'inspection des modules : le bouton est
+	## dessiné ici plutôt que dans la scène, pour rester à côté du bouton LAB
+	## (`LAB_RECT`) sans modifier le décor statique.
+	draw_rect(MODULES_RECT, Color(0.05, 0.12, 0.18, 0.92), true)
+	draw_rect(MODULES_RECT, Color(0.35, 0.75, 0.75, 0.6), false, 1.5)
+	var font_asset := HangarAssets.font()
+	if font_asset != null:
+		draw_string(font_asset, MODULES_RECT.position + Vector2(0, 32), "MODULES",
+			HORIZONTAL_ALIGNMENT_CENTER, MODULES_RECT.size.x, 9,
+			Color(0.66, 0.9, 0.9, 0.9))
+
+
 func _draw_flash() -> void:
 	if _flash_timer <= 0.0:
 		return
@@ -542,6 +561,12 @@ func _begin_press(position: Vector2) -> void:
 		drag_id = ""
 		queue_redraw()
 		return
+	if MODULES_RECT.has_point(position):
+		_modules_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
 	if CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
 		_container_down = true
 		press_id = ""
@@ -582,6 +607,8 @@ func _update_hover(position: Vector2) -> void:
 		key = "settings"
 	elif lab_visible() and LAB_RECT.has_point(position):
 		key = "craft"
+	elif MODULES_RECT.has_point(position):
+		key = "modules"
 	elif CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
 		key = "containers"
 	elif SELL_RECT.has_point(position) and selected_module() != null:
@@ -607,6 +634,8 @@ func _draw_hover_highlight() -> void:
 			rect = SETTINGS_RECT
 		"craft":
 			rect = LAB_RECT
+		"modules":
+			rect = MODULES_RECT
 		"containers":
 			rect = CONTAINER_RECT
 		"sell":
@@ -670,6 +699,14 @@ func _end_press(position: Vector2) -> void:
 		if open_craft:
 			Audio.play_sfx(2)
 			craft_requested.emit()
+		queue_redraw()
+		return
+	if _modules_down:
+		var open_modules := MODULES_RECT.has_point(position)
+		_modules_down = false
+		if open_modules:
+			Audio.play_sfx(2)
+			modules_requested.emit()
 		queue_redraw()
 		return
 	if _container_down:
@@ -752,6 +789,7 @@ func _cancel_drag() -> void:
 	_shop_down = false
 	_settings_down = false
 	_lab_down = false
+	_modules_down = false
 	_sell_down = false
 	_container_down = false
 	queue_redraw()
