@@ -21,6 +21,7 @@ const PROGRESS_RENDERER := preload("res://scripts/progression/progress_renderer.
 const AUDIO_TESTS := preload("res://scripts/audio/audio_tests.gd")
 const LEVEL_AUDIT := preload("res://scripts/audit/level_audit.gd")
 const MENU_TESTS := preload("res://scripts/menu/menu_tests.gd")
+const MAP_NAVIGATION_TESTS := preload("res://scripts/progression/map_navigation_tests.gd")
 const BACK_DEBOUNCE_MSEC := 250
 
 var _last_back_msec := -100000
@@ -46,6 +47,13 @@ func _ready() -> void:
 
 	if App.verify_hangar_ui:
 		add_child(HANGAR_INTERACTION_TESTS.new())
+		return
+
+	if App.verify_map_nav:
+		## La suite carte -> hangar pilote de vrais clics et se termine seule
+		## (rapport puis `quit`) : on l'instancie dans l'arbre et on la laisse
+		## dérouler son `_run` asynchrone.
+		add_child(MAP_NAVIGATION_TESTS.new())
 		return
 
 	if App.verify_game:

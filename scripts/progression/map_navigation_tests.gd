@@ -2,7 +2,7 @@ extends Node
 ## Vérifie la sortie de l'écran carte par de vrais événements de clic : taper
 ## une planète disponible puis le bouton OK doit ouvrir le hangar (et non la
 ## partie), en transmettant le profil et le `savePath`.
-## Lancer : godot --headless --path . res://scenes/map_navigation_tests.tscn
+## Lancer : godot --headless --path . -- --verify-map-nav
 
 const TEST_ROOT := "user://map-navigation-test-%d"
 
@@ -100,5 +100,11 @@ func _test_planet_click() -> void:
 
 func _finish() -> void:
 	var report := {"checks": checks, "failures": failures, "ok": failures.is_empty()}
+	var output := App.absolute_path("docs/renders/progress/map-navigation-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
 	print("MAP_NAVIGATION_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if failures.is_empty() else 1)

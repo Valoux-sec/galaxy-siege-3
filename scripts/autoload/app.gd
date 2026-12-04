@@ -24,6 +24,7 @@ var generator_lab := false
 var module_lab := false
 var render_modules := false
 var verify_modules := false
+var verify_map_nav := false
 var module_output := "docs/renders/modules"
 var render_generators := false
 var generator_output := "docs/renders/generators"
@@ -151,6 +152,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			verify_screens = true
 		elif arg == "--verify-modules":
 			verify_modules = true
+		elif arg == "--verify-map-nav":
+			verify_map_nav = true
 		elif arg == "--verify-audio":
 			verify_audio = true
 		elif arg.begins_with("--render-progress"):
