@@ -78,7 +78,10 @@ func make_module(type_id: int, level: int = 1, location: String = "store",
 		crafted: Dictionary = {}) -> ShipModule:
 	if not has_type(type_id):
 		return null
-	if level < 1 or level > 10:
+	# Les modules fabriqués (type 50) dépassent le niveau 10 : CraftRoom.as crée
+	# `Module.getNew(50, R+G+B-2, ...)`, soit jusqu'au niveau 37 avec 39
+	# ingénieurs. Leurs statistiques viennent de R/G/B, jamais du niveau.
+	if level < 1 or (type_id != 50 and level > 10):
 		return null
 	var data := get_type(type_id)
 	var stats := stats_for(type_id, level, crafted)

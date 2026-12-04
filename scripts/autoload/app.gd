@@ -21,6 +21,10 @@ var render_output := "docs/renders/godot"
 var capture_ui := ""
 var startup_scene := ""
 var generator_lab := false
+var module_lab := false
+var render_modules := false
+var verify_modules := false
+var module_output := "docs/renders/modules"
 var render_generators := false
 var generator_output := "docs/renders/generators"
 var verify_generators := false
@@ -42,6 +46,7 @@ var render_enemies := false
 var enemy_output := "docs/renders/enemies"
 var map := false
 var shop := false
+var craft := false
 var verify_progress := false
 var render_progress := false
 var settings := false
@@ -81,6 +86,13 @@ func _parse_args(args: PackedStringArray) -> void:
 			capture_ui = arg.substr("--capture-ui=".length())
 		elif arg == "--generator-lab":
 			generator_lab = true
+		elif arg == "--module-lab":
+			module_lab = true
+		elif arg.begins_with("--render-modules"):
+			render_modules = true
+			var module_parts := arg.split("=", true, 1)
+			if module_parts.size() == 2 and not module_parts[1].is_empty():
+				module_output = module_parts[1]
 		elif arg == "--verify-generators":
 			verify_generators = true
 		elif arg == "--audit-levels":
@@ -123,6 +135,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			map = true
 		elif arg == "--shop":
 			shop = true
+		elif arg == "--craft":
+			craft = true
 		elif arg == "--verify-progress":
 			verify_progress = true
 		elif arg == "--settings":
@@ -135,6 +149,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			winroom = true
 		elif arg == "--verify-screens":
 			verify_screens = true
+		elif arg == "--verify-modules":
+			verify_modules = true
 		elif arg == "--verify-audio":
 			verify_audio = true
 		elif arg.begins_with("--render-progress"):

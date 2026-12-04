@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 149,
+  "checks": 217,
   "failures": [],
   "cases": [
     {
@@ -36,12 +36,22 @@
     },
     {
       "case": "awards",
-      "checks": 9,
+      "checks": 12,
       "ok": true
     },
     {
       "case": "economy",
       "checks": 16,
+      "ok": true
+    },
+    {
+      "case": "craft",
+      "checks": 37,
+      "ok": true
+    },
+    {
+      "case": "shop layout",
+      "checks": 8,
       "ok": true
     },
     {
@@ -67,6 +77,11 @@
     {
       "case": "save-validation",
       "checks": 6,
+      "ok": true
+    },
+    {
+      "case": "unreadable-saves",
+      "checks": 20,
       "ok": true
     }
   ]

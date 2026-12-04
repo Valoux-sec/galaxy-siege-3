@@ -7,6 +7,9 @@ extends Control
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
+## Les mains d'aide du SWF (glisser, lancer, boutique) ne sont pas des éléments
+## du décor. `labBtn` est ajouté dynamiquement selon Hangar.labIsVisible.
+const HIDDEN_BASE_NAMES := ["dragHelp", "launchHelp", "shopAlert"]
 
 var state: ShipState
 var overlay: HangarOverlay
@@ -45,12 +48,9 @@ func _build() -> void:
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "hangar")
-	# Les mains d'aide du SWF (glisser, lancer, boutique) ne sont pas des
-	# éléments du décor : les tutoriels originaux les retirent après la
-	# première action, ce que la reconstruction ne rejoue pas.
-	_base_view.call("set_hidden_names", PackedStringArray([
-		"dragHelp", "launchHelp", "shopAlert",
-	]))
+	# Les tutoriels originaux retirent les mains d'aide après la première
+	# action, ce que la reconstruction ne rejoue pas.
+	_base_view.call("set_hidden_names", PackedStringArray(HIDDEN_BASE_NAMES))
 	_stage.add_child(_base_view)
 
 	overlay = HangarOverlay.new()
@@ -62,6 +62,7 @@ func _build() -> void:
 	overlay.map_requested.connect(_on_map_requested)
 	overlay.shop_requested.connect(_on_shop_requested)
 	overlay.settings_requested.connect(_on_settings_requested)
+	overlay.craft_requested.connect(_on_craft_requested)
 	_stage.add_child(overlay)
 
 
@@ -90,6 +91,7 @@ func _configure(params: Dictionary) -> void:
 		if state.modules.is_empty():
 			state = ShipState.create_default(catalog)
 	overlay.set_state(state, str(params.get("selected", "")))
+	_refresh_lab_button()
 	Audio.enter_scene("hangar")
 	queue_redraw()
 
@@ -109,10 +111,25 @@ func _layout_stage() -> void:
 
 
 func _on_state_changed() -> void:
+	if state != null:
+		_refresh_lab_button()
 	if _render_mode or state == null:
 		return
 	if not state.save_to_file(_save_path):
 		push_warning("[Hangar] sauvegarde impossible : %s" % state.error)
+
+
+func _refresh_lab_button() -> void:
+	## Hangar.refresh : `labBtn.visible = labIsVisible()`. Un conteneur
+	## d'ingénieur peut faire apparaître l'atelier en cours de partie.
+	if _base_view == null:
+		return
+	var hidden := PackedStringArray(HIDDEN_BASE_NAMES)
+	if not overlay.lab_visible():
+		hidden.append("labBtn")
+	if _base_view.get("hidden_names") == hidden:
+		return
+	_base_view.call("set_hidden_names", hidden)
 
 
 func handle_app_pause() -> void:
@@ -164,6 +181,13 @@ func _on_settings_requested() -> void:
 	Router.goto("settings", {"state": state, "returnRoute": "hangar"})
 
 
+func _on_craft_requested() -> void:
+	if _render_mode or state == null or not overlay.lab_visible():
+		return
+	state.save_to_file(_save_path)
+	Router.goto("craft", {"state": state, "savePath": _save_path})
+
+
 func handle_back() -> bool:
 	## Depuis l'ajout de mainMenu, le retour quitte le hangar vers le menu au
 	## lieu de fermer directement l'application.
@@ -180,6 +204,7 @@ func set_preview_state(value: ShipState, selected: String = "") -> void:
 	_configured = true
 	if overlay != null:
 		overlay.set_state(value, selected)
+		_refresh_lab_button()
 
 
 func get_state() -> ShipState:

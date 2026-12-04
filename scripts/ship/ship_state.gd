@@ -962,6 +962,57 @@ func buy_module(type_id: int, level: int) -> Dictionary:
 	return {"ok": true, "price": price, "moduleId": module.id, "crystals": crystals}
 
 
+func craft_preview(red: int, green: int, blue: int) -> ShipModule:
+	## Aperçu de CraftRoom.updateModule :
+	## `Module.getNew(50, R+G+B-2, 0, 0, R+1, 95+25G, B, 5+2(R+G+B), 4(R+G+B))`.
+	## Aucun état n'est modifié ; il faut au moins un cristal de chaque couleur.
+	if catalog == null or red <= 0 or green <= 0 or blue <= 0:
+		return null
+	return catalog.make_module(50, red + green + blue - 2, "store", Vector2i(-1, -1),
+		0, {"R": red, "G": green, "B": blue})
+
+
+func craft_module(red: int, green: int, blue: int) -> Dictionary:
+	## CraftRoom.go() : fabrique le module type 50 puis le range dans le stock.
+	##
+	## La limite d'ingénieurs de CraftRoom.canIncrease est évaluée AVANT chaque
+	## incrément : `max(1,R) + max(1,G) + max(1,B) < engineers`. Avec R/G/B >= 1
+	## chaque cristal compte pour un ingénieur, donc une répartition atteignable
+	## ne dépasse jamais `engineers` ; la fabrication refuse au-delà.
+	if red <= 0:
+		return {"ok": false, "reason": "NEED_RC"}
+	if green <= 0:
+		return {"ok": false, "reason": "NEED_GC"}
+	if blue <= 0:
+		return {"ok": false, "reason": "NEED_BC"}
+	var total := red + green + blue
+	if total > engineers:
+		return {"ok": false, "reason": "INGENERS", "total": total, "engineers": engineers}
+	if red > crystals_r or green > crystals_g or blue > crystals_b:
+		return {"ok": false, "reason": "NOCRYSTALS", "total": total}
+	var preview := craft_preview(red, green, blue)
+	if preview == null:
+		return {"ok": false, "reason": error if not error.is_empty() else "module impossible"}
+	var module := add_module(50, preview.level, "store", Vector2i(-1, -1), 0,
+		{"R": red, "G": green, "B": blue})
+	if module == null:
+		return {"ok": false, "reason": error}
+	crystals_r -= red
+	crystals_g -= green
+	crystals_b -= blue
+	return {
+		"ok": true,
+		"moduleId": module.id,
+		"level": module.level,
+		"price": module.price,
+		"stats": module.stats.duplicate(true),
+		"engineersUsed": total,
+		"crystalsR": crystals_r,
+		"crystalsG": crystals_g,
+		"crystalsB": crystals_b,
+	}
+
+
 func sell_module(id: String) -> Dictionary:
 	## Acceptor : floor(prix / 2 + 0,6), jamais pour un module premium.
 	var module := get_module(id)

@@ -33,6 +33,7 @@ func run() -> Dictionary:
 	_test_level_rewards()
 	_test_awards()
 	_test_economy()
+	_test_craft()
 	_test_shop_layout()
 	_test_resources_and_containers()
 	_test_achievements()
@@ -379,6 +380,109 @@ func _test_economy() -> void:
 	_check("achat premium refusé sans IAP", not bool(premium.get("ok", false)))
 	_check("cristaux premium inchangés", state.crystals == 1000)
 	_check("module non débloqué refusé", not bool(state.buy_module(30, 1).get("ok", false)))
+	_end()
+
+
+func _test_craft() -> void:
+	_start("craft")
+	var state := _state()
+	state.engineers = 6
+	state.crystals_r = 5
+	state.crystals_g = 5
+	state.crystals_b = 5
+	var preview := state.craft_preview(2, 3, 1)
+	_check("aperçu type 50", preview != null and preview.type_id == 50)
+	if preview != null:
+		_check("niveau R+G+B-2", preview.level == 4, str(preview.level))
+		_check("dégâts R+1", int(preview.stat("damage", 0)) == 3)
+		_check("portée 95+25G", int(preview.stat("range", 0)) == 170)
+		_check("balles B", int(preview.stat("bulletsCount", 0)) == 1)
+		_check("PV 5+2(R+G+B)", int(preview.stat("HP", 0)) == 17)
+		_check("prix 4(R+G+B)", preview.price == 24 and int(preview.stat("price", 0)) == 24)
+		_check("ingénieurs utilisés", int(preview.stat("engineersUsed", 0)) == 6)
+		_check("répartition conservée", int(preview.crafted.get("R", 0)) == 2
+			and int(preview.crafted.get("G", 0)) == 3
+			and int(preview.crafted.get("B", 0)) == 1)
+	_check("aperçu sans les trois couleurs", state.craft_preview(0, 3, 1) == null
+		and state.craft_preview(2, 0, 1) == null and state.craft_preview(2, 3, 0) == null)
+	_check("couleur R manquante", str(state.craft_module(0, 1, 1).get("reason", "")) == "NEED_RC")
+	_check("couleur G manquante", str(state.craft_module(1, 0, 1).get("reason", "")) == "NEED_GC")
+	_check("couleur B manquante", str(state.craft_module(1, 1, 0).get("reason", "")) == "NEED_BC")
+	# Limite d'ingénieurs : max(1,R)+max(1,G)+max(1,B) < engineers avant l'ajout.
+	_check("limite d'ingénieurs", str(state.craft_module(3, 2, 2).get("reason", "")) == "INGENERS")
+	state.crystals_r = 3
+	var module_count := state.modules.size()
+	var refined := state.craft_module(4, 1, 1)
+	_check("cristaux insuffisants", not bool(refined.get("ok", false))
+		and str(refined.get("reason", "")) == "NOCRYSTALS", str(refined))
+	_check("aucun module créé sans cristaux", state.modules.size() == module_count)
+	_check("aucun cristal débité sans craft", state.crystals_r == 3
+		and state.crystals_g == 5 and state.crystals_b == 5)
+	state.crystals_r = 5
+	var crafted := state.craft_module(2, 2, 2)
+	_check("fabrication acceptée", bool(crafted.get("ok", false)), str(crafted))
+	_check("niveau 4", int(crafted.get("level", 0)) == 4)
+	_check("prix 24", int(crafted.get("price", 0)) == 24)
+	_check("cristaux débités", state.crystals_r == 3 and state.crystals_g == 3
+		and state.crystals_b == 3)
+	var module := state.get_module(str(crafted.get("moduleId", "")))
+	_check("module dans le stock", module != null and module.location == "store"
+		and module.type_id == 50 and module.level == 4)
+	if module != null:
+		_check("statistiques fabriquées", int(module.stat("damage", 0)) == 3
+			and int(module.stat("range", 0)) == 145
+			and int(module.stat("bulletsCount", 0)) == 2
+			and int(module.stat("HP", 0)) == 17)
+	_check("module hors du vaisseau", state.get_ship_modules().size() == 3)
+	_check("deuxième fabrication", bool(state.craft_module(2, 2, 2).get("ok", false)))
+	_check("cristaux épuisés après trois fabrications",
+		bool(state.craft_module(1, 1, 1).get("ok", false))
+		and state.crystals_r == 0 and state.crystals_g == 0 and state.crystals_b == 0)
+	_check("trois modules fabriqués au stock", state.get_store_modules().size() == 5,
+		str(state.get_store_modules().size()))
+	# Type 50 hors catalogue 1..10 : CraftRoom.as n'a pas de plafond de niveau.
+	var big := _state()
+	big.engineers = 16
+	big.crystals_r = 6
+	big.crystals_g = 6
+	big.crystals_b = 6
+	var deep := big.craft_module(5, 5, 5)
+	_check("niveau 13 accepté", bool(deep.get("ok", false))
+		and int(deep.get("level", 0)) == 13, str(deep))
+	var deep_module := big.get_module(str(deep.get("moduleId", "")))
+	_check("module niveau 13 au stock", deep_module != null and deep_module.level == 13
+		and int(deep_module.stat("range", 0)) == 220
+		and int(deep_module.stat("HP", 0)) == 35)
+	_remove_test_save()
+	_check("sauvegarde du module fabriqué", big.save_to_file(TEST_SAVE), big.error)
+	var loaded_state := ShipState.new(catalog)
+	_check("relecture du module fabriqué", loaded_state.load_from_file(TEST_SAVE),
+		loaded_state.error)
+	var reloaded: ShipModule = loaded_state.get_module(str(deep.get("moduleId", "")))
+	_check("niveau 13 relu", reloaded != null and reloaded.level == 13
+		and int(reloaded.stat("range", 0)) == 220 and int(reloaded.stat("HP", 0)) == 35)
+	_remove_test_save()
+	# 39 cristaux : niveau 37, le plafond de CraftRoom.as (R+G+B-2).
+	var huge := _state()
+	huge.engineers = 40
+	huge.crystals_r = 15
+	huge.crystals_g = 15
+	huge.crystals_b = 15
+	var peak := huge.craft_module(13, 13, 13)
+	_check("niveau 37 accepté", bool(peak.get("ok", false))
+		and int(peak.get("level", 0)) == 37, str(peak))
+	_check("cristaux restants du niveau 37", huge.crystals_r == 2
+		and huge.crystals_g == 2 and huge.crystals_b == 2)
+	_check("sauvegarde du niveau 37", huge.save_to_file(TEST_SAVE), huge.error)
+	var peak_state := ShipState.new(catalog)
+	_check("relecture du niveau 37", peak_state.load_from_file(TEST_SAVE),
+		peak_state.error)
+	var peak_module: ShipModule = peak_state.get_module(str(peak.get("moduleId", "")))
+	_check("niveau 37 relu", peak_module != null and peak_module.level == 37
+		and int(peak_module.stat("range", 0)) == 420
+		and int(peak_module.stat("HP", 0)) == 83
+		and int(peak_module.stat("engineersUsed", 0)) == 39)
+	_remove_test_save()
 	_end()
 
 

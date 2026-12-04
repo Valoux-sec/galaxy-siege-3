@@ -10,11 +10,17 @@ signal launch_requested
 signal map_requested
 signal shop_requested
 signal settings_requested
+signal craft_requested
 
-const LAUNCH_RECT := Rect2(714, 394, 90, 56)
-const MAP_RECT := Rect2(554, 415, 62, 52)
-const SHOP_RECT := Rect2(623, 415, 62, 52)
-const SETTINGS_RECT := Rect2(486, 415, 62, 52)
+## `go` (757, 422, rect 90 x 78), `mapScene`/`shop`/`settings` (585/654/516, 441).
+const LAUNCH_RECT := Rect2(712, 383, 90, 78)
+const MAP_RECT := Rect2(554, 415, 60, 52)
+const SHOP_RECT := Rect2(623, 415, 60, 52)
+const SETTINGS_RECT := Rect2(485, 415, 60, 52)
+## `labBtn` de la scène : bouton `Btn_craft` (654, 388, rect 60 x 52). Il
+## n'apparaît que si `engineers > 3` (Hangar.labIsVisible) ; la zone s'arrête
+## au-dessus du bouton boutique (415).
+const LAB_RECT := Rect2(623, 362, 60, 52)
 const SELL_RECT := Rect2(462, 401, 112, 24)
 const CONTAINER_RECT := Rect2(78, 318, 150, 22)
 
@@ -37,6 +43,7 @@ var _launch_down := false
 var _map_down := false
 var _shop_down := false
 var _settings_down := false
+var _lab_down := false
 var _sell_down := false
 var _container_down := false
 var _hover_key := ""
@@ -78,6 +85,11 @@ func selected_module() -> ShipModule:
 	if state == null or selected_id.is_empty():
 		return null
 	return state.get_module(selected_id)
+
+
+func lab_visible() -> bool:
+	## Hangar.labIsVisible : l'atelier s'ouvre à partir de quatre ingénieurs.
+	return state != null and state.engineers > 3
 
 
 func _process(delta: float) -> void:
@@ -255,26 +267,11 @@ func _draw_engine(center: Vector2) -> void:
 func _draw_module(module: ShipModule, center: Vector2, ghost: bool,
 		with_engine: bool = false) -> void:
 	var layers := HangarAssets.module_layers(module)
-	var alpha := 0.72 if ghost else 1.0
 	# Module.getNew tourne le module de -90° : l'art et les offsets des couches
 	# suivent la même rotation qu'en vol (HangarAssets.layer_pose).
 	if with_engine:
 		_draw_engine(center)
-	for value in layers:
-		var layer: Dictionary = value
-		var texture: Texture2D = layer.get("texture", null)
-		if texture == null:
-			continue
-		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
-		var rotation := float(layer.get("rotation", 0.0))
-		var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
-		var size := texture.get_size()
-		var pose := HangarAssets.layer_pose(offset, rotation)
-		draw_set_transform(center + (pose["offset"] as Vector2), float(pose["rotation"]),
-			scale_value)
-		draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
-			Color(1, 1, 1, alpha))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	HangarAssets.draw_layers(self, center, layers, 1.0, 0.72 if ghost else 1.0)
 
 
 func _draw_drag() -> void:
@@ -539,6 +536,12 @@ func _begin_press(position: Vector2) -> void:
 		drag_id = ""
 		queue_redraw()
 		return
+	if lab_visible() and LAB_RECT.has_point(position):
+		_lab_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
 	if CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
 		_container_down = true
 		press_id = ""
@@ -577,6 +580,8 @@ func _update_hover(position: Vector2) -> void:
 		key = "shop"
 	elif SETTINGS_RECT.has_point(position):
 		key = "settings"
+	elif lab_visible() and LAB_RECT.has_point(position):
+		key = "craft"
 	elif CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
 		key = "containers"
 	elif SELL_RECT.has_point(position) and selected_module() != null:
@@ -600,6 +605,8 @@ func _draw_hover_highlight() -> void:
 			rect = SHOP_RECT
 		"settings":
 			rect = SETTINGS_RECT
+		"craft":
+			rect = LAB_RECT
 		"containers":
 			rect = CONTAINER_RECT
 		"sell":
@@ -655,6 +662,14 @@ func _end_press(position: Vector2) -> void:
 		if open_settings:
 			Audio.play_sfx(2)
 			settings_requested.emit()
+		queue_redraw()
+		return
+	if _lab_down:
+		var open_craft := LAB_RECT.has_point(position) and lab_visible()
+		_lab_down = false
+		if open_craft:
+			Audio.play_sfx(2)
+			craft_requested.emit()
 		queue_redraw()
 		return
 	if _container_down:
@@ -736,6 +751,7 @@ func _cancel_drag() -> void:
 	_map_down = false
 	_shop_down = false
 	_settings_down = false
+	_lab_down = false
 	_sell_down = false
 	_container_down = false
 	queue_redraw()
