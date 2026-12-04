@@ -49,8 +49,13 @@ Chaque niveau possède un nom déterministe généré par les listes `GALAXY_S`,
 - La carte s'ouvre au niveau courant du profil.
 - Le vaisseau est placé sur le niveau courant ; le vaisseau statique de la
   scène extraite est masqué pour éviter un doublon fixe.
-- Un clic sélectionne une étoile ; un glissement horizontal ou les flèches
-  gauche/droite déplacent la fenêtre d'une colonne.
+- Un clic sélectionne une étoile. La carte se déplace en la faisant glisser
+  (souris ou tactile) : elle suit le doigt, poursuit sur son élan et se recale
+  sur la colonne la plus proche, en traversant plusieurs colonnes si le geste
+  est long. Les flèches gauche/droite et la molette déplacent d'une colonne ;
+  le focus clavier est acquis dès l'ouverture de la carte.
+- La sélection et la description restent celles de la dernière planète
+  cliquée pendant le défilement, comme `descFrame` dans `MapScene.as`.
 - Le bouton vert (OK) n'est actif que pour une étoile disponible ; le bouton
   d'information n'apparaît pas pour une étoile terminée ; le bouton rouge
   annule le déplacement, puis quitte la carte si la fenêtre est déjà sur le
@@ -234,9 +239,10 @@ et ne doivent pas être présentés comme validés :
 4. **RNG AS3** : les variantes A/B du débordement uint ne sont pas confirmées
    sur appareil. Le test des modules signale toujours cet écart de référence.
 5. **Interface** : les positions des nouveaux overlays sont calées sur les
-   scènes extraites et les captures, mais ne sont pas un pixel-diff. Le
-   déplacement de carte se fait par pas d'une colonne, non par un scroll
-   continu comme le `scrollLayer` original.
+   scènes extraites et les captures, mais ne sont pas un pixel-diff. La carte
+   défile en continu, mais sa grille de fond reste fixe (l'AS3 la décalait
+   d'un parallaxe `x_shift`) et le débattement vertical est borné à ±90 px,
+   avec retour en place au relâchement.
 6. **Langues** : les textes EN/RU extraits sont disponibles dans les données ;
    l'interface de cette étape utilise le jeu de textes par défaut. Aucun
    sélecteur de langue n'a été ajouté.

@@ -403,7 +403,9 @@ func _draw_description() -> void:
 func button_visibility() -> Dictionary:
 	if state == null:
 		return {"ok": false, "info": false, "cancel": false}
-	var node := selected_node()
+	# Mêmes boutons que la description : MapScene.as ne les recalcule que dans
+	# `describe`, ils restent donc ceux de la dernière planète décrite.
+	var node := described_node()
 	return {
 		"ok": not node.is_empty() and bool(node["available"]),
 		"info": not node.is_empty() and not bool(node["completed"]),
@@ -433,7 +435,7 @@ func _draw_button(rect: Rect2, texture_id: int, visible_button: bool) -> void:
 
 
 func _draw_info_panel() -> void:
-	var node := selected_node()
+	var node := described_node()
 	if node.is_empty():
 		return
 	draw_rect(Rect2(0, 0, 820, 480), Color(0.01, 0.02, 0.04, 0.8))
@@ -487,6 +489,13 @@ func _gui_input(event: InputEvent) -> void:
 		if _touch_active:
 			return
 		var mouse := event as InputEventMouseButton
+		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,
+				MOUSE_BUTTON_WHEEL_DOWN]:
+			# Molette : une colonne par cran, comme le défilement de la boutique.
+			var direction := -1 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1
+			set_shift(shift_x + direction)
+			accept_event()
+			return
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if mouse.pressed:
@@ -518,6 +527,9 @@ func _gui_input(event: InputEvent) -> void:
 		var key := event as InputEventKey
 		if not key.pressed or key.echo:
 			return
+		# Seules les touches traitées sont consommées : F11 et Alt+Entrée
+		# (plein écran, `main.gd`) doivent continuer à passer.
+		var handled := true
 		match key.keycode:
 			KEY_ESCAPE:
 				if show_info:
@@ -533,7 +545,10 @@ func _gui_input(event: InputEvent) -> void:
 				set_shift(shift_x + 1)
 			KEY_ENTER, KEY_KP_ENTER:
 				_confirm()
-		accept_event()
+			_:
+				handled = false
+		if handled:
+			accept_event()
 
 
 func _begin_press(position: Vector2) -> void:
@@ -560,7 +575,8 @@ func _begin_press(position: Vector2) -> void:
 		return
 	var node := _node_at_point(position)
 	if not node.is_empty():
-		_select(node)
+		# La sélection se fait au relâchement : un glissement amorcé sur une
+		# planète ne doit pas changer la planète décrite (MapScene.planetClick).
 		_press_key = "node"
 		_press_position = position
 		Audio.play_sfx(2)
@@ -630,7 +646,7 @@ func _set_hover_key(key: String) -> void:
 
 
 func _confirm() -> void:
-	var node := selected_node()
+	var node := described_node()
 	if node.is_empty() or not bool(node["available"]):
 		return
 	if state == null:

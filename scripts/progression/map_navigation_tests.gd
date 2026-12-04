@@ -80,6 +80,14 @@ func _key(code: int) -> void:
 	get_viewport().push_input(event)
 
 
+func _wheel(button: int) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
+	event.position = Vector2(400, 300)
+	get_viewport().push_input(event, true)
+
+
 func _free_point(overlay: MapOverlay) -> Vector2:
 	## Point de carte loin des planètes et des boutons, pour démarrer un
 	## glissement sans sélectionner ni confirmer quoi que ce soit.
@@ -136,6 +144,15 @@ func _test_map_pan() -> void:
 	await get_tree().process_frame
 	_check("flèche gauche revient en arrière", overlay.shift_x == start_shift,
 		str(overlay.shift_x))
+	# Molette : une colonne par cran, comme dans la boutique.
+	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	await get_tree().process_frame
+	_check("molette vers le bas avance d'une colonne", overlay.shift_x == start_shift + 1,
+		str(overlay.shift_x))
+	_wheel(MOUSE_BUTTON_WHEEL_UP)
+	await get_tree().process_frame
+	_check("molette vers le haut recule d'une colonne", overlay.shift_x == start_shift,
+		str(overlay.shift_x))
 	# Glissement : la carte suit le doigt sans seuil ni saut de colonne.
 	var origin := _free_point(overlay)
 	_press(focus * origin)
@@ -185,8 +202,26 @@ func _test_map_pan() -> void:
 		await get_tree().create_timer(0.3).timeout
 		_check("la carte revient en place après un glissement sur planète",
 			is_zero_approx(overlay.view_offset.x), str(overlay.view_offset))
+	# Appuyer sur une planète ne la sélectionne qu'au relâchement : un
+	# glissement amorcé dessus ne change pas la planète décrite.
+	var other := {}
+	for value in overlay.model.get("nodes", []):
+		var node: Dictionary = value
+		if str(node["key"]) != overlay.selected_key:
+			other = node
+			break
+	if not other.is_empty():
+		var other_point := Vector2(float(other["x"]), float(other["y"])) + overlay.view_offset
+		var pressed_key := overlay.selected_key
+		_press(focus * other_point)
+		_check("un appui ne sélectionne pas encore",
+			overlay.selected_key == pressed_key, overlay.selected_key)
+		_release(focus * other_point)
+		_check("le relâchement sélectionne la planète",
+			overlay.selected_key == str(other["key"]), overlay.selected_key)
 	# Un seul geste traverse une colonne entière, sans sauter de sélection.
 	var kept_key := overlay.selected_key
+	var described_before := str(overlay.described_node().get("key", ""))
 	origin = _free_point(overlay)
 	_press(focus * origin)
 	for step in range(1, 9):
@@ -200,8 +235,8 @@ func _test_map_pan() -> void:
 	# Le cadre de description garde la dernière planète décrite même quand sa
 	# colonne sort de la fenêtre (MapScene.as ne vide pas descFrame).
 	_check("description conservée pendant le défilement",
-		not overlay.described_node().is_empty(),
-		str(overlay.described_node().get("key", "")))
+		str(overlay.described_node().get("key", "")) == described_before,
+		"%s / %s" % [overlay.described_node().get("key", ""), described_before])
 	await get_tree().create_timer(0.4).timeout
 	_check("colonne recollée après l'élan", is_zero_approx(overlay.view_offset.x),
 		str(overlay.view_offset))
