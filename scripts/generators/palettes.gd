@@ -88,7 +88,7 @@ static func for_module(name: String) -> Array:
 
 static func alien(galaxy_seed: int) -> Array:
 	## Galaxy.recreateTextures : Random.seed(SEED + 1332), puis 6 rnd() pour
-	## la matrice de fond, 1 g() pour le tileset, puis 6 rnd() pour aliensColor.
+	## la matrice de fond, 1 g() pour le tileset, puis 9 rnd() pour aliensColor.
 	var rng := AS3R.new(galaxy_seed + 1332)
 	for _i in range(6):
 		rng.rnd()

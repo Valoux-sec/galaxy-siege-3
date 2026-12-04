@@ -33,13 +33,14 @@ func run() -> Dictionary:
 	_test_level_rewards()
 	_test_awards()
 	_test_economy()
+	_test_craft()
 	_test_shop_layout()
-	_test_craft_room()
 	_test_resources_and_containers()
 	_test_achievements()
 	_test_unlock_rules()
 	_test_save_roundtrip()
 	_test_save_validation()
+	_test_unreadable_saves()
 	return _report()
 
 
@@ -64,8 +65,81 @@ func _check(label: String, condition: bool, detail: String = "") -> void:
 		failures.append(entry)
 
 
+const UNREADABLE_SAVE := "user://step6_unreadable_test.json"
+
+
 func _state() -> ShipState:
 	return ShipState.create_default(catalog)
+
+
+func _remove_unreadable_save() -> void:
+	for suffix in ["", ".bak", ".tmp", ".corrupt", ".bak.corrupt"]:
+		var absolute := ProjectSettings.globalize_path(UNREADABLE_SAVE + str(suffix))
+		if FileAccess.file_exists(absolute):
+			DirAccess.remove_absolute(absolute)
+
+
+func _file_text(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return ""
+	var text := file.get_as_text()
+	file.close()
+	return text
+
+
+func _test_unreadable_saves() -> void:
+	## Sauvegarde principale ET secours illisibles : rien ne doit être écrasé.
+	_start("unreadable-saves")
+	_remove_unreadable_save()
+	for suffix in ["", ".bak"]:
+		var file := FileAccess.open(UNREADABLE_SAVE + str(suffix), FileAccess.WRITE)
+		if file != null:
+			file.store_string("{copie illisible %s" % str(suffix))
+			file.close()
+	var main_before := _file_text(UNREADABLE_SAVE)
+	var backup_before := _file_text(UNREADABLE_SAVE + ".bak")
+	var state := _state()
+	_check("les deux copies illisibles sont refusées", not state.load_from_file(UNREADABLE_SAVE))
+	_check("chemin protégé après échec de lecture", ShipState.is_save_protected(UNREADABLE_SAVE))
+	_check("écriture refusée sur sauvegarde illisible", not state.save_to_file(UNREADABLE_SAVE))
+	_check("fichier principal intact", _file_text(UNREADABLE_SAVE) == main_before)
+	_check("secours intact", _file_text(UNREADABLE_SAVE + ".bak") == backup_before)
+	var other := _state()
+	_check("autre profil refusé aussi", not other.save_to_file(UNREADABLE_SAVE))
+	_check("aucune écriture temporaire", not FileAccess.file_exists(UNREADABLE_SAVE + ".tmp"))
+	_check("réinitialisation explicite acceptée", state.save_to_file(UNREADABLE_SAVE, true))
+	_check("fichiers illisibles archivés", FileAccess.file_exists(UNREADABLE_SAVE + ".corrupt") \
+		and FileAccess.file_exists(UNREADABLE_SAVE + ".bak.corrupt"))
+	var archived := _file_text(UNREADABLE_SAVE + ".corrupt")
+	_check("archive du fichier principal intacte", archived == main_before)
+	_check("protection levée après archivage", not ShipState.is_save_protected(UNREADABLE_SAVE))
+	# Un secours lisible seul doit toujours restaurer le profil sans le perdre.
+	_remove_unreadable_save()
+	var valid := _state()
+	valid.crystals = 4321
+	_check("préparation du secours", valid.save_to_file(UNREADABLE_SAVE), valid.error)
+	_check("secours créé par la seconde écriture",
+		valid.save_to_file(UNREADABLE_SAVE) and FileAccess.file_exists(UNREADABLE_SAVE + ".bak"))
+	var broken := FileAccess.open(UNREADABLE_SAVE, FileAccess.WRITE)
+	if broken != null:
+		broken.store_string("{principal tronqué")
+		broken.close()
+	var recovered := _state()
+	_check("secours lisible restauré", recovered.load_from_file(UNREADABLE_SAVE), recovered.error)
+	_check("cristaux du secours relus", recovered.crystals == 4321)
+	_check("protection levée après restauration", not ShipState.is_save_protected(UNREADABLE_SAVE))
+	_check("réparation acceptée après restauration", recovered.save_to_file(UNREADABLE_SAVE), recovered.error)
+	## Le profil réel n'est jamais écrit par une suite de vérification.
+	var profile_before := _file_text(ShipState.PROFILE_PATH)
+	var guard := _state()
+	_check("mode test actif pour la vérification", App.test_mode)
+	_check("écriture du profil réel refusée", not guard.save_to_file(ShipState.PROFILE_PATH))
+	_check("profil réel inchangé", _file_text(ShipState.PROFILE_PATH) == profile_before)
+	_remove_unreadable_save()
+	_end()
 
 
 func _test_initial_state() -> void:
@@ -246,7 +320,21 @@ func _test_awards() -> void:
 	var low := ProgressRules.award_choices(state_low, 0, 42, 2)
 	for award in low:
 		_check("limite minLevel respectée", int(award["type"]) != 25 and int(award["type"]) != 40)
-	_check("gain de récompense", _grant_first(state, first))
+	var first_award: Dictionary = first[0]
+	var award_type := int(first_award["type"])
+	var award_level := int(first_award["level"])
+	var stock_before := state.get_store_modules().size()
+	var granted := state.grant_award(award_type, award_level)
+	_check("récompense acceptée", bool(granted.get("ok", false)), str(granted))
+	_check("amélioration débloquée",
+		ProgressRules.is_unlocked(state, award_type, award_level))
+	_check("aucun module offert (unlockModule de l'APK)",
+		state.get_store_modules().size() == stock_before,
+		"%d modules" % state.get_store_modules().size())
+	var again := state.grant_award(award_type, award_level)
+	_check("amélioration déjà débloquée sans effet", bool(again.get("ok", false)) \
+		and not bool(again.get("unlocked", true)) \
+		and state.get_store_modules().size() == stock_before)
 	_end()
 
 
@@ -255,16 +343,6 @@ func _awards_have_no_premium(awards: Array) -> bool:
 		if ProgressRules.is_premium_type(int(award["type"])):
 			return false
 	return true
-
-
-func _grant_first(state: ShipState, awards: Array) -> bool:
-	if awards.is_empty():
-		return false
-	var before := state.get_store_modules().size()
-	var award: Dictionary = awards[0]
-	var result := state.grant_award(int(award["type"]), int(award["level"]))
-	return bool(result.get("ok", false)) and state.get_store_modules().size() == before + 1 \
-		and ProgressRules.is_unlocked(state, int(award["type"]), int(award["level"]))
 
 
 func _test_economy() -> void:
@@ -305,6 +383,109 @@ func _test_economy() -> void:
 	_end()
 
 
+func _test_craft() -> void:
+	_start("craft")
+	var state := _state()
+	state.engineers = 6
+	state.crystals_r = 5
+	state.crystals_g = 5
+	state.crystals_b = 5
+	var preview := state.craft_preview(2, 3, 1)
+	_check("aperçu type 50", preview != null and preview.type_id == 50)
+	if preview != null:
+		_check("niveau R+G+B-2", preview.level == 4, str(preview.level))
+		_check("dégâts R+1", int(preview.stat("damage", 0)) == 3)
+		_check("portée 95+25G", int(preview.stat("range", 0)) == 170)
+		_check("balles B", int(preview.stat("bulletsCount", 0)) == 1)
+		_check("PV 5+2(R+G+B)", int(preview.stat("HP", 0)) == 17)
+		_check("prix 4(R+G+B)", preview.price == 24 and int(preview.stat("price", 0)) == 24)
+		_check("ingénieurs utilisés", int(preview.stat("engineersUsed", 0)) == 6)
+		_check("répartition conservée", int(preview.crafted.get("R", 0)) == 2
+			and int(preview.crafted.get("G", 0)) == 3
+			and int(preview.crafted.get("B", 0)) == 1)
+	_check("aperçu sans les trois couleurs", state.craft_preview(0, 3, 1) == null
+		and state.craft_preview(2, 0, 1) == null and state.craft_preview(2, 3, 0) == null)
+	_check("couleur R manquante", str(state.craft_module(0, 1, 1).get("reason", "")) == "NEED_RC")
+	_check("couleur G manquante", str(state.craft_module(1, 0, 1).get("reason", "")) == "NEED_GC")
+	_check("couleur B manquante", str(state.craft_module(1, 1, 0).get("reason", "")) == "NEED_BC")
+	# Limite d'ingénieurs : max(1,R)+max(1,G)+max(1,B) < engineers avant l'ajout.
+	_check("limite d'ingénieurs", str(state.craft_module(3, 2, 2).get("reason", "")) == "INGENERS")
+	state.crystals_r = 3
+	var module_count := state.modules.size()
+	var refined := state.craft_module(4, 1, 1)
+	_check("cristaux insuffisants", not bool(refined.get("ok", false))
+		and str(refined.get("reason", "")) == "NOCRYSTALS", str(refined))
+	_check("aucun module créé sans cristaux", state.modules.size() == module_count)
+	_check("aucun cristal débité sans craft", state.crystals_r == 3
+		and state.crystals_g == 5 and state.crystals_b == 5)
+	state.crystals_r = 5
+	var crafted := state.craft_module(2, 2, 2)
+	_check("fabrication acceptée", bool(crafted.get("ok", false)), str(crafted))
+	_check("niveau 4", int(crafted.get("level", 0)) == 4)
+	_check("prix 24", int(crafted.get("price", 0)) == 24)
+	_check("cristaux débités", state.crystals_r == 3 and state.crystals_g == 3
+		and state.crystals_b == 3)
+	var module := state.get_module(str(crafted.get("moduleId", "")))
+	_check("module dans le stock", module != null and module.location == "store"
+		and module.type_id == 50 and module.level == 4)
+	if module != null:
+		_check("statistiques fabriquées", int(module.stat("damage", 0)) == 3
+			and int(module.stat("range", 0)) == 145
+			and int(module.stat("bulletsCount", 0)) == 2
+			and int(module.stat("HP", 0)) == 17)
+	_check("module hors du vaisseau", state.get_ship_modules().size() == 3)
+	_check("deuxième fabrication", bool(state.craft_module(2, 2, 2).get("ok", false)))
+	_check("cristaux épuisés après trois fabrications",
+		bool(state.craft_module(1, 1, 1).get("ok", false))
+		and state.crystals_r == 0 and state.crystals_g == 0 and state.crystals_b == 0)
+	_check("trois modules fabriqués au stock", state.get_store_modules().size() == 5,
+		str(state.get_store_modules().size()))
+	# Type 50 hors catalogue 1..10 : CraftRoom.as n'a pas de plafond de niveau.
+	var big := _state()
+	big.engineers = 16
+	big.crystals_r = 6
+	big.crystals_g = 6
+	big.crystals_b = 6
+	var deep := big.craft_module(5, 5, 5)
+	_check("niveau 13 accepté", bool(deep.get("ok", false))
+		and int(deep.get("level", 0)) == 13, str(deep))
+	var deep_module := big.get_module(str(deep.get("moduleId", "")))
+	_check("module niveau 13 au stock", deep_module != null and deep_module.level == 13
+		and int(deep_module.stat("range", 0)) == 220
+		and int(deep_module.stat("HP", 0)) == 35)
+	_remove_test_save()
+	_check("sauvegarde du module fabriqué", big.save_to_file(TEST_SAVE), big.error)
+	var loaded_state := ShipState.new(catalog)
+	_check("relecture du module fabriqué", loaded_state.load_from_file(TEST_SAVE),
+		loaded_state.error)
+	var reloaded: ShipModule = loaded_state.get_module(str(deep.get("moduleId", "")))
+	_check("niveau 13 relu", reloaded != null and reloaded.level == 13
+		and int(reloaded.stat("range", 0)) == 220 and int(reloaded.stat("HP", 0)) == 35)
+	_remove_test_save()
+	# 39 cristaux : niveau 37, le plafond de CraftRoom.as (R+G+B-2).
+	var huge := _state()
+	huge.engineers = 40
+	huge.crystals_r = 15
+	huge.crystals_g = 15
+	huge.crystals_b = 15
+	var peak := huge.craft_module(13, 13, 13)
+	_check("niveau 37 accepté", bool(peak.get("ok", false))
+		and int(peak.get("level", 0)) == 37, str(peak))
+	_check("cristaux restants du niveau 37", huge.crystals_r == 2
+		and huge.crystals_g == 2 and huge.crystals_b == 2)
+	_check("sauvegarde du niveau 37", huge.save_to_file(TEST_SAVE), huge.error)
+	var peak_state := ShipState.new(catalog)
+	_check("relecture du niveau 37", peak_state.load_from_file(TEST_SAVE),
+		peak_state.error)
+	var peak_module: ShipModule = peak_state.get_module(str(peak.get("moduleId", "")))
+	_check("niveau 37 relu", peak_module != null and peak_module.level == 37
+		and int(peak_module.stat("range", 0)) == 420
+		and int(peak_module.stat("HP", 0)) == 83
+		and int(peak_module.stat("engineersUsed", 0)) == 39)
+	_remove_test_save()
+	_end()
+
+
 func _test_shop_layout() -> void:
 	_start("shop layout")
 	var state := _state()
@@ -338,60 +519,6 @@ func _test_shop_layout() -> void:
 	shop._click_shop(ShopOverlay.PREVIOUS_RECT.get_center())
 	_check("retour vers la rangée précédente", shop._scroll_row == shop._max_scroll_row() - 1)
 	shop.free()
-	_end()
-
-
-func _test_craft_room() -> void:
-	_start("atelier")
-	var state := _state()
-	var store_before := state.get_store_modules().size()
-	# CraftRoom.getErrorMessage : les trois couleurs sont obligatoires.
-	_check("atelier sans rouge refusé",
-		str(state.craft_module(0, 1, 1).get("reason", "")) == "NEED_RC")
-	_check("atelier sans vert refusé",
-		str(state.craft_module(1, 0, 1).get("reason", "")) == "NEED_GC")
-	_check("atelier sans bleu refusé",
-		str(state.craft_module(1, 1, 0).get("reason", "")) == "NEED_BC")
-	state.crystals_r = 4
-	state.crystals_g = 4
-	state.crystals_b = 4
-	# canIncrease : un cristal par ingénieur ; le profil de départ en a 3.
-	_check("atelier au-delà des ingénieurs refusé",
-		not bool(state.craft_module(2, 1, 1).get("ok", true)))
-	var result := state.craft_module(1, 1, 1)
-	_check("fabrication acceptée", bool(result.get("ok", false)), str(result))
-	_check("cristaux consommés", state.crystals_r == 3 and state.crystals_g == 3
-		and state.crystals_b == 3)
-	var crafted: ShipModule = null
-	for module in state.get_store_modules():
-		if module.type_id == 50:
-			crafted = module
-	_check("module fabriqué dans le stock", crafted != null
-		and state.get_store_modules().size() == store_before + 1)
-	if crafted != null:
-		_check("niveau R+G+B-2", crafted.level == 1)
-		_check("dégâts R+1", int(crafted.stat("damage", 0)) == 2)
-		_check("portée 95+25G", int(crafted.stat("range", 0)) == 120)
-		_check("balles B", int(crafted.stat("bulletsCount", 0)) == 1)
-		_check("PV 5+2(R+G+B)", int(crafted.stat("HP", 0)) == 11)
-		_check("prix 4(R+G+B)", crafted.price == 12)
-		_check("recette conservée", int(crafted.crafted.get("R", 0)) == 1)
-	state.crystals_r = 0
-	state.crystals_g = 0
-	state.crystals_b = 0
-	_check("cristaux insuffisants refusés",
-		str(state.craft_module(1, 1, 1).get("reason", "")) == "NOCRYSTALS")
-	state.crystals_r = 6
-	state.crystals_g = 6
-	state.crystals_b = 6
-	state.engineers = 6
-	_check("fabrication niveau 4", bool(state.craft_module(2, 2, 2).get("ok", false)))
-	state.engineers = 20
-	state.crystals_r = 20
-	state.crystals_g = 20
-	state.crystals_b = 20
-	_check("niveau plafonné au catalogue",
-		not bool(state.craft_module(5, 5, 5).get("ok", true)))
 	_end()
 
 

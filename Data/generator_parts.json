@@ -1,7 +1,7 @@
 {
  "generator": "tools/build_generator_assets.py",
  "source": "apk-work/apk/assets/Executorandroid.swf",
- "note": "Origines calculées depuis les SVG de frames FFDec. childCalls = nombre de <use> directs dans la frame 1 ; il correspond aux appels Random.g() de génération des enfants.",
+ "note": "Origines calculées depuis les SVG de frames FFDec. childCalls = nombre de <use> directs dans la frame 1 ; il correspond aux appels Random.g() de génération des enfants. bodyOrigin = point d'enregistrement du <use id=\"body\"> : generateGun/generateModule/generateRocket mettent le corps à l'échelle autour de ce point, pas autour de l'origine du symbole.",
  "baseTextures": {
   "33": {
    "name": "Enemy_s",
@@ -112,6 +112,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    32.0,
+    32.0
    ]
   },
   "36": {
@@ -223,6 +227,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    32.0,
+    32.0
    ]
   },
   "38": {
@@ -334,6 +342,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    32.0,
+    32.0
    ]
   },
   "41": {
@@ -627,6 +639,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    32.0,
+    32.0
    ]
   },
   "45": {
@@ -670,6 +686,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    32.0,
+    32.0
    ]
   },
   "50": {
@@ -713,6 +733,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    31.0,
+    16.0
    ]
   },
   "51": {
@@ -756,6 +780,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    32.0,
+    32.0
    ]
   },
   "52": {
@@ -799,6 +827,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    32.0,
+    32.0
    ]
   },
   "54": {
@@ -842,6 +874,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    32.0,
+    32.0
    ]
   },
   "138": {
@@ -885,6 +921,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    32.0,
+    32.0
    ]
   },
   "163": {
@@ -928,6 +968,10 @@
      ],
      "childCalls": 1
     }
+   ],
+   "bodyOrigin": [
+    32.0,
+    32.0
    ]
   }
  },

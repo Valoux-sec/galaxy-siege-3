@@ -22,6 +22,11 @@ const DESC_PORTRAIT_SCALE := 0.85
 var scene_name := ""
 var hidden_names: PackedStringArray = []
 var hidden_paths: PackedStringArray = []
+## Certaines scènes conservent dans leurs données le décalage de défilement de
+## la dernière session (`craft` : x=-275, y=101). Un écran qui doit afficher la
+## scène entière peut forcer la position de sa racine.
+var root_position_override_enabled := false
+var root_position_override := Vector2.ZERO
 var _scene: Dictionary = {}
 var _texture_cache: Dictionary = {}
 var _missing_textures: Dictionary = {}
@@ -46,6 +51,14 @@ func set_hidden_names(names: PackedStringArray) -> void:
 	queue_redraw()
 
 
+func set_root_position_override(position: Vector2) -> void:
+	## `craft` est `isScrollable` : sa racine porte le décalage de la dernière
+	## session, qui sortirait la moitié de l'atelier de l'écran.
+	root_position_override_enabled = true
+	root_position_override = position
+	queue_redraw()
+
+
 func set_hidden_paths(paths: PackedStringArray) -> void:
 	## Certaines scènes réutilisent un même nom (`container` dans trophyRoom).
 	## Le chemin hiérarchique permet de masquer uniquement la rangée de
@@ -64,7 +77,16 @@ func _draw() -> void:
 
 	var scene_attrs := _dict(_scene.get("attrs", {}))
 	draw_rect(Rect2(Vector2.ZERO, stage_size), _background_color(scene_attrs))
-	_draw_node(_scene, Transform2D.IDENTITY, 1.0, {}, "")
+	var scene_to_draw := _scene
+	if root_position_override_enabled:
+		# Copie locale : l'override ne déplace que la racine de la scène,
+		# jamais les racines des objets dessinés par libReference.
+		scene_to_draw = _scene.duplicate(true)
+		var root_attrs := _dict(scene_to_draw.get("attrs", {}))
+		root_attrs["x"] = root_position_override.x
+		root_attrs["y"] = root_position_override.y
+		scene_to_draw["attrs"] = root_attrs
+	_draw_node(scene_to_draw, Transform2D.IDENTITY, 1.0, {}, "")
 
 
 func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: float,

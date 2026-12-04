@@ -1,57 +1,84 @@
 class_name CraftOverlay
 extends Control
-## Atelier (route `craft`), d'après CraftRoom.as.
+## Couche interactive de l'atelier (`CraftRoom.as`).
 ##
-## Le décor (machine, bras, panneau du stock, DescriptionFrame, boutons) est
-## rendu par le SceneView de l'étape 1 ; cette couche gère la répartition des
-## cristaux R/G/B entre les ingénieurs, l'aperçu du module et la fabrication.
+## Répartition des cristaux R/G/B dans la limite des ingénieurs, aperçu du
+## module type 50 et fabrication vers le stock. Les zones cliquables reprennent
+## les boutons de la scène `craft` : les trois cristaux de la colonne droite
+## (`addG/R/B`), les cristaux alloués sur la plateforme (`removeG/R/B`), puis OK
+## et retour en bas à droite. Les `showCrystalsShop` (achat de cristaux) ne
+## sont pas portés et répondent par un message.
 ##
-## Règles reprises de l'original :
-## - un cristal alloué occupe un ingénieur : `R+G+B <= engineers` ;
-## - il faut au moins un cristal de chaque couleur (NEED_RC/NEED_GC/NEED_BC) ;
-## - module type 50, niveau `R+G+B-2`, dégâts `R+1`, portée `95+25G`, balles `B`,
-##   PV `5+2(R+G+B)`, prix `4(R+G+B)` (voir ModuleCatalog._crafted_stats) ;
-## - la fabrication consomme les cristaux et dépose le module dans le stock.
+## Règles de l'original :
+## - CraftRoom.canIncrease : une couleur à zéro est toujours ajoutable (elle ne
+##   change pas la somme `max(1,R) + max(1,G) + max(1,B)`), sinon
+##   `max(1,R) + max(1,G) + max(1,B) < engineers` ;
+## - addR/G/B refuse un cristal manquant (ShopItem.showNoEnoughtCrystals) ;
+## - removeR/G/B ne descend jamais sous 1 ;
+## - updateModule n'affiche l'aperçu que si R, G et B valent au moins 1.
 
 signal state_changed
 signal back_requested
 
-## Boutons de la scène `craft` (scenes.json) : rectangles des MButton.
-const PLUS_G := Rect2(652, 113, 66, 52)
-const PLUS_R := Rect2(652, 206, 66, 52)
-const PLUS_B := Rect2(652, 299, 66, 52)
-const MINUS_G := Rect2(266, 284, 66, 64)
-const MINUS_R := Rect2(342, 284, 66, 64)
-const MINUS_B := Rect2(417, 284, 66, 64)
-const GO_RECT := Rect2(678, 415, 60, 52)
-const CLOSE_RECT := Rect2(750, 415, 60, 52)
+## `addG/addR/addB` : les cristaux de la colonne droite (MButton anim
+## 145/146/147), rect (-33, -26, 66, 52) autour de (685, 139/232/325).
+const ADD_RECTS := {
+	"G": Rect2(652, 113, 66, 52),
+	"R": Rect2(652, 206, 66, 52),
+	"B": Rect2(652, 299, 66, 52),
+}
+## `removeG/removeR/removeB` : les cristaux alloués sur la plateforme
+## (299/375/450, 322), rect (-33, -38, 66, 64).
+const REMOVE_RECTS := {
+	"G": Rect2(266, 284, 66, 64),
+	"R": Rect2(342, 284, 66, 64),
+	"B": Rect2(417, 284, 66, 64),
+}
+## `go` et `closeCurrentScene` : (709, 441) et (781, 441), rect 60 x 52.
+const OK_RECT := Rect2(678, 415, 60, 52)
+const BACK_RECT := Rect2(750, 415, 60, 52)
+## `showCrystalsShop` (achat de cristaux intégré à la plateforme) :
+## (621, 146/232/332), rect (-18, -24, 38, 44).
+const SHOP_RECTS := {
+	"G": Rect2(603, 122, 38, 44),
+	"R": Rect2(603, 208, 38, 44),
+	"B": Rect2(603, 308, 38, 44),
+}
+## `platform` (375, 235) + `container` (0, -55) : module d'aperçu.
+const PREVIEW_POSITION := Vector2(375, 180)
+## `platform` + `message` (0, -75) : messages NEED_*.
+const MESSAGE_POSITION := Vector2(375, 160)
+const ENGINEERS_POSITION := Vector2(468, 438)
+## DescriptionFrame : panneau (179, 433) + (80, 1) et portrait (125, 431).
+## `descFrame` (179, 433) : panneau (80, 1), portrait `image` (-135, -11),
+## titre (24, -29) et lignes `txt1..4` aux quatre coins du panneau.
+const DESC_PANEL_POSITION := Vector2(259, 434)
+const DESC_PORTRAIT_POSITION := Vector2(44, 422)
+const DESC_PORTRAIT_SCALE := 1.0
+const DESC_LINES := [Vector2(90, 422), Vector2(218, 422), Vector2(90, 437), Vector2(218, 437)]
+const DESC_TEXT_COLOR := Color(0.85, 0.93, 0.97, 0.94)
 
-## `platform` est à (375, 235) ; `container` et `circle` à y -55/-56.
-const MACHINE_CENTER := Vector2(375, 179)
-## Le DescriptionFrame d'origine (179, 433) est encombré par le décor du stock
-## et les cristaux de la machine ; le panneau du module est donc dessiné dans
-## le quartier libre à droite, sous les boutons.
-const PANEL_X := 470.0
-const PANEL_Y := 408.0
-const CRAFT_DURATION := 2.0
-
-const RED := Color(1.0, 0.42, 0.38)
-const GREEN := Color(0.46, 0.95, 0.55)
-const BLUE := Color(0.48, 0.7, 1.0)
+const ROW_ORDER := ["G", "R", "B"]
+## `crystallsG/R/B` : cristaux restants, à gauche de chaque cristal d'ajout.
+const REMAINING_Y := {"G": 161.0, "R": 254.0, "B": 347.0}
+## `crystallsGa/Ra/Ba` : cristaux alloués, sur la plateforme.
+const SLOT_X := {"G": 300.0, "R": 375.0, "B": 450.0}
 
 var state: ShipState = null
-var catalog: ModuleCatalog = null
 var red := 0
 var green := 0
 var blue := 0
-var status := ""
-var status_error := false
 var mouse_position := Vector2.ZERO
+var status_message := ""
+var status_error := false
+
+var _alert_timer := 0.0
+## FlyText : messages éphémères au-dessus du bouton cliqué.
+var _fly_texts: Array = []
+var _down_key := ""
 var _hover_key := ""
 var _touch_active := false
-var _playing := false
-var _play_time := 0.0
-var _play_phase := 0.0
+var _preview: ShipModule = null
 
 
 func _ready() -> void:
@@ -64,113 +91,68 @@ func _ready() -> void:
 
 func set_state(value: ShipState) -> void:
 	state = value
-	catalog = value.catalog if value != null else ModuleCatalog.new()
+	clear_allocation()
+	status_message = ""
+	status_error = false
+	_alert_timer = 0.0
+	_fly_texts.clear()
+	_down_key = ""
+	_hover_key = ""
+	queue_redraw()
+
+
+func clear_allocation() -> void:
+	## CraftRoom.reset() : la répartition repart de zéro à chaque entrée et
+	## après chaque fabrication.
 	red = 0
 	green = 0
 	blue = 0
-	status = ""
-	status_error = false
-	_playing = false
-	_play_time = 0.0
+	_refresh_preview()
 	queue_redraw()
 
 
-func _process(delta: float) -> void:
-	if not _playing:
-		return
-	_play_time += delta
-	_play_phase += delta
-	queue_redraw()
-	if _play_time >= CRAFT_DURATION:
-		_finish_craft()
+func _refresh_preview() -> void:
+	## L'aperçu ne dépend que de la répartition : il est reconstruit quand elle
+	## change, pas à chaque image.
+	_preview = state.craft_preview(red, green, blue) if state != null else null
 
 
-# --- Contrôles -------------------------------------------------------------
-
-func _allocated_total() -> int:
+func total() -> int:
 	return red + green + blue
 
 
-func _can_increase(count: int) -> bool:
-	## CraftRoom.canIncrease : max(1,R)+max(1,G)+max(1,B) < engineers, donc
-	## l'ajout reste refusé tant que le total dépasserait les ingénieurs.
-	if count == 0:
-		return true
-	if state == null:
-		return false
-	return maxi(1, red) + maxi(1, green) + maxi(1, blue) < state.engineers
-
-
-func _available(color: String) -> int:
-	if state == null:
-		return 0
-	match color:
-		"R":
-			return state.crystals_r
-		"G":
-			return state.crystals_g
-		_:
-			return state.crystals_b
-
-
-func _selected(color: String) -> int:
+func color_value(color: String) -> int:
 	match color:
 		"R":
 			return red
 		"G":
 			return green
-		_:
+		"B":
 			return blue
+	return 0
 
 
-func _add(color: String) -> void:
-	if _playing or state == null:
-		return
-	var current := _selected(color)
-	if not _can_increase(current):
-		status = "Plus d'ingénieur disponible (%d)" % state.engineers
-		status_error = true
-		Audio.play_sfx(15)
-		queue_redraw()
-		return
-	if current >= _available(color):
-		status = DataStore.get_text("NOCRYSTALS", "default")
-		status_error = true
-		Audio.play_sfx(15)
-		queue_redraw()
-		return
-	match color:
-		"R":
-			red += 1
-		"G":
-			green += 1
-		_:
-			blue += 1
-	status = ""
-	Audio.play_sfx(2)
-	queue_redraw()
+func remaining(color: String) -> int:
+	## Cristaux encore disponibles pour cette couleur (crystallsR/G/B).
+	if state == null:
+		return 0
+	return maxi(0, _crystals(color) - color_value(color))
 
 
-func _remove(color: String) -> void:
-	if _playing:
-		return
-	match color:
-		"R":
-			if red > 1:
-				red -= 1
-		"G":
-			if green > 1:
-				green -= 1
-		_:
-			if blue > 1:
-				blue -= 1
-	Audio.play_sfx(2)
-	status = ""
-	queue_redraw()
+func can_increase(color: String) -> bool:
+	if state == null:
+		return false
+	if color_value(color) == 0:
+		return true
+	return maxi(1, red) + maxi(1, green) + maxi(1, blue) < state.engineers
 
 
-func _craft_error() -> String:
-	## CraftRoom.getErrorMessage : la première couleur manquante bloque.
+func can_decrease(color: String) -> bool:
+	return color_value(color) > 1
+
+
+func error_key() -> String:
+	## CraftRoom.getErrorMessage, dans le même ordre.
 	if red <= 0:
 		return "NEED_RC"
 	if green <= 0:
@@ -181,245 +163,286 @@ func _craft_error() -> String:
 
 
 func preview_module() -> ShipModule:
-	if catalog == null:
-		return null
-	if red <= 0 or green <= 0 or blue <= 0:
-		return null
-	var level := _allocated_total() - 2
-	if level < 1 or level > ProgressRules.CATALOG_MAX_LEVEL:
-		return null
-	return catalog.make_module(50, level, "store", Vector2i(-1, -1), 0,
-		{"R": red, "G": green, "B": blue})
+	return _preview
 
 
-func request_craft() -> void:
-	## CraftRoom.go : vérifie, puis lance la séquence de fabrication.
-	if _playing or state == null:
-		return
-	var message := _craft_error()
-	if not message.is_empty():
-		status = DataStore.get_text(message, "default").replace("\n", " ")
-		status_error = true
-		Audio.play_sfx(15)
-		queue_redraw()
-		return
-	if preview_module() == null:
-		status = "Niveau maximal de l'atelier atteint (%d cristaux)" \
-			% ProgressRules.CATALOG_MAX_LEVEL
-		status_error = true
-		Audio.play_sfx(15)
-		queue_redraw()
-		return
-	_playing = true
-	_play_time = 0.0
-	_play_phase = 0.0
-	status = ""
-	status_error = false
-	Audio.play_sfx(28)
-	queue_redraw()
-
-
-func _finish_craft() -> void:
-	_playing = false
+func add(color: String) -> bool:
+	## CraftRoom.addR/addG/addB.
 	if state == null:
-		return
-	var result := state.craft_module(red, green, blue)
-	if bool(result.get("ok", false)):
-		status = "Module fabriqué : niveau %d (stock)" % int(result.get("level", 0))
-		status_error = false
-		red = 0
-		green = 0
-		blue = 0
-		Audio.play_sfx(18)
-		state_changed.emit()
-	else:
-		status = str(result.get("reason", "Fabrication impossible"))
-		status_error = true
+		return false
+	if not can_increase(color):
+		_alert()
+		return false
+	if remaining(color) <= 0:
+		_status(DataStore.get_text("NOCRYSTALS", "default"), true,
+			(ADD_RECTS[color] as Rect2).get_center())
 		Audio.play_sfx(15)
+		return false
+	_set_color(color, color_value(color) + 1)
+	_refresh_preview()
 	queue_redraw()
+	return true
+
+
+func remove(color: String) -> bool:
+	## CraftRoom.removeR/removeG/removeB : jamais sous un cristal.
+	if not can_decrease(color):
+		return false
+	_set_color(color, color_value(color) - 1)
+	_refresh_preview()
+	queue_redraw()
+	return true
+
+
+func craft() -> Dictionary:
+	## CraftRoom.go() : la fabrication range le module type 50 dans le stock.
+	if state == null:
+		return {"ok": false, "reason": "no_state"}
+	var result := state.craft_module(red, green, blue)
+	var reason := str(result.get("reason", ""))
+	if not bool(result.get("ok", false)):
+		if reason == "INGENERS":
+			_alert()
+		else:
+			var text := DataStore.get_text(reason, "default")
+			_status(text if not text.is_empty() else reason, true,
+				OK_RECT.get_center())
+			Audio.play_sfx(15)
+		return result
+	var title := DataStore.get_text("CRAFTED", "default")
+	if title.is_empty():
+		title = "CRAFTED"
+	_status("%s · niveau %d → stock" % [title, int(result.get("level", 1))],
+		false, OK_RECT.get_center())
+	Audio.play_sfx(18)
+	clear_allocation()
+	state_changed.emit()
+	return result
+
+
+func _set_color(color: String, value: int) -> void:
+	match color:
+		"R":
+			red = value
+		"G":
+			green = value
+		"B":
+			blue = value
+
+
+func _crystals(color: String) -> int:
+	if state == null:
+		return 0
+	match color:
+		"R":
+			return state.crystals_r
+		"G":
+			return state.crystals_g
+		"B":
+			return state.crystals_b
+	return 0
+
+
+func _alert() -> void:
+	## `enginersAlert` : la limite d'ingénieurs est atteinte.
+	_alert_timer = 0.7
+	Audio.play_sfx(15)
+	queue_redraw()
+
+
+func _status(text: String, is_error: bool, position: Vector2) -> void:
+	## FlyText.flyText : le message NEED_* reste sur une ligne, au-dessus du
+	## bouton cliqué.
+	status_message = text.replace("\n", " ")
+	status_error = is_error
+	_fly_texts.append({
+		"text": status_message,
+		"position": position,
+		"timer": 0.9,
+		"error": is_error,
+	})
+	if _fly_texts.size() > 4:
+		_fly_texts.pop_front()
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	var active := false
+	if _alert_timer > 0.0:
+		_alert_timer = maxf(0.0, _alert_timer - delta)
+		active = true
+	var index := _fly_texts.size() - 1
+	while index >= 0:
+		var entry: Dictionary = _fly_texts[index]
+		entry["timer"] = float(entry["timer"]) - delta
+		if float(entry["timer"]) <= 0.0:
+			_fly_texts.remove_at(index)
+		else:
+			active = true
+		index -= 1
+	if active:
+		queue_redraw()
 
 
 # --- Dessin ----------------------------------------------------------------
 
 func _draw() -> void:
-	_draw_crystal_stock()
-	_draw_allocation()
-	_draw_controls()
-	_draw_machine()
-	_draw_engineers()
-	_draw_description()
-	_draw_button_hint()
-
-
-func _draw_crystal_stock() -> void:
-	var font := HangarAssets.font()
-	for entry in [["G", PLUS_G, GREEN], ["R", PLUS_R, RED], ["B", PLUS_B, BLUE]]:
-		var key: String = entry[0]
-		var rect: Rect2 = entry[1]
-		var color: Color = entry[2]
-		draw_string(font, Vector2(rect.position.x + 4, rect.position.y + 38),
-			"x%d" % _available(key), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 8, 11,
-			color)
-		if rect.has_point(mouse_position) and not _playing:
-			draw_rect(rect, Color(1, 1, 1, 0.07), true)
-
-
-func _draw_allocation() -> void:
-	var font := HangarAssets.font()
-	for entry in [["G", MINUS_G, 300.0, GREEN], ["R", MINUS_R, 375.0, RED], ["B", MINUS_B, 450.0, BLUE]]:
-		var key: String = entry[0]
-		var rect: Rect2 = entry[1]
-		var label_x: float = entry[2]
-		var color: Color = entry[3]
-		var amount := _selected(key)
-		draw_string(font, Vector2(label_x - 20, 352), "x%d" % amount,
-			HORIZONTAL_ALIGNMENT_CENTER, 40, 12, color)
-		draw_string(font, Vector2(rect.position.x + 4, rect.position.y + 22), key,
-			HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 8, 10, color)
-		if rect.has_point(mouse_position) and not _playing:
-			draw_rect(rect, Color(1, 1, 1, 0.07), true)
-
-
-func _draw_controls() -> void:
-	## Les MButton 145/146/147 (et leurs "-") sont des animations de la scène
-	## d'origine : le rendu statique les laisse invisibles sur le fond bleu, on
-	## redessine donc des pastilles cliquables aux mêmes positions.
-	var font := HangarAssets.font()
-	for entry in [[PLUS_G, GREEN, "+"], [PLUS_R, RED, "+"], [PLUS_B, BLUE, "+"],
-			[MINUS_G, GREEN, "-"], [MINUS_R, RED, "-"], [MINUS_B, BLUE, "-"]]:
-		var rect: Rect2 = entry[0]
-		var color: Color = entry[1]
-		var glyph: String = entry[2]
-		var center := rect.get_center()
-		var radius := 20.0
-		var hovered := rect.has_point(mouse_position) and not _playing
-		draw_circle(center, radius, Color(0.03, 0.07, 0.12, 0.82))
-		draw_circle(center, radius, Color(color.r, color.g, color.b,
-			0.95 if hovered else 0.6), false, 2.0, true)
-		draw_string(font, center + Vector2(-radius, 8), glyph, HORIZONTAL_ALIGNMENT_CENTER,
-			radius * 2.0, 16 if glyph == "+" else 18,
-			Color(color.r, color.g, color.b, 1.0 if hovered else 0.9))
-
-
-func _draw_machine() -> void:
-	var font := HangarAssets.font()
-	var message := _craft_error()
-	if not message.is_empty() and not _playing:
-		draw_string(font, Vector2(275, 158), DataStore.get_text(message, "default").replace("\n", " "),
-			HORIZONTAL_ALIGNMENT_CENTER, 200, 10, Color(1.0, 0.78, 0.45, 0.9))
+	if state == null:
 		return
+	_draw_preview()
+	_draw_remaining_counts()
+	_draw_allocation_counts()
+	_draw_engineers()
+	_draw_message()
+	_draw_description()
+	_draw_fly_texts()
+	_draw_hover()
+
+
+func _draw_preview() -> void:
 	var module := preview_module()
 	if module == null:
 		return
 	var range_value := float(module.stat("range", 0))
 	if range_value > 0.0:
-		var color := Color(0.42, 0.95, 0.82)
-		draw_arc(MACHINE_CENTER, range_value, 0.0, TAU, 96, Color(0, 0, 0, 0.30), 4.0, true)
-		draw_arc(MACHINE_CENTER, range_value, 0.0, TAU, 96,
-			Color(color.r, color.g, color.b, 0.62), 2.0, true)
-	var alpha := 0.55
-	if _playing:
-		# tnt/phase de CraftRoom.update : le module s'opacifie, tremble, puis
-		# la machine clignote jusqu'à la fin de la fabrication.
-		var progress := clampf(_play_time / CRAFT_DURATION, 0.0, 1.0)
-		alpha = lerpf(0.55, 1.0, clampf(progress * 2.5, 0.0, 1.0))
-		var pulse := absf(sin(_play_phase * 18.0))
-		for side in [-1.0, 1.0]:
-			var direction := Vector2(side, sin(_play_phase * 26.0) * 0.35).normalized()
-			draw_line(MACHINE_CENTER, MACHINE_CENTER + direction * (range_value + 40.0),
-				Color(1.0, 0.95, 0.7, 0.25 + pulse * 0.35), 2.0, true)
-		draw_circle(MACHINE_CENTER, 34.0 + pulse * 12.0,
-			Color(1.0, 0.92, 0.6, 0.10 + pulse * 0.18))
-	var center := MACHINE_CENTER
-	if _playing:
-		var jitter := 2.0
-		center += Vector2(randf() * 2.0 - 1.0, randf() * 2.0 - 1.0) * jitter
-	_draw_module(module, center, alpha)
-	if not _playing:
-		draw_string(font, Vector2(275, 372),
-			DataStore.get_text("CRAFTED", "default"), HORIZONTAL_ALIGNMENT_CENTER,
-			200, 9, Color(0.8, 0.9, 0.86, 0.8))
+		draw_arc(PREVIEW_POSITION, range_value, 0.0, TAU, 96,
+			Color(0.24, 0.86, 0.68, 0.16), 1.0, true)
+	# Module.getNew place le module à alpha 0.5 dans CraftRoom.updateModule.
+	HangarAssets.draw_layers(self, PREVIEW_POSITION,
+		HangarAssets.module_layers(module), 1.0, 0.5)
 
 
-func _draw_module(module: ShipModule, center: Vector2, alpha: float) -> void:
-	var layers := HangarAssets.module_layers(module)
-	var art_rotation := HangarAssets.MODULE_ART_ROTATION
-	for value in layers:
-		var layer: Dictionary = value
-		var texture: Texture2D = layer.get("texture", null)
-		if texture == null:
-			continue
-		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
-		var size := texture.get_size()
-		draw_set_transform(center + offset.rotated(art_rotation),
-			float(layer.get("rotation", 0.0)) + art_rotation,
-			layer.get("scale", Vector2.ONE))
-		draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
-			Color(1, 1, 1, alpha))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+func _draw_fly_texts() -> void:
+	## `FlyText` : le texte monte et s'efface au-dessus du bouton cliqué.
+	var font_asset := HangarAssets.font()
+	for entry in _fly_texts:
+		var timer := float(entry["timer"])
+		var position: Vector2 = entry["position"]
+		var color := Color(1.0, 0.55, 0.45, minf(1.0, timer * 1.6)) \
+			if bool(entry.get("error", true)) \
+			else Color(0.55, 0.98, 0.72, minf(1.0, timer * 1.6))
+		var text := str(entry["text"])
+		var baseline := position + Vector2(-100.0, -30.0 - (0.9 - timer) * 24.0)
+		draw_string(font_asset, baseline + Vector2(1, 1), text,
+			HORIZONTAL_ALIGNMENT_CENTER, 200.0, 9, Color(0, 0, 0, 0.7))
+		draw_string(font_asset, baseline, text,
+			HORIZONTAL_ALIGNMENT_CENTER, 200.0, 9, color)
+
+
+func _draw_counter(text: String, position: Vector2, alignment: int, width: float,
+		alpha: float = 0.95) -> void:
+	## Champs `crystalls*` (bordure alpha 0,46/0,53) : texte clair et ombre.
+	var font_asset := HangarAssets.font()
+	draw_string(font_asset, position + Vector2(1, 1), text, alignment, width, 9,
+		Color(0, 0, 0, 0.75 * alpha))
+	draw_string(font_asset, position, text, alignment, width, 9,
+		Color(1, 1, 1, alpha))
+
+
+func _draw_remaining_counts() -> void:
+	## `crystallsG/R/B` : `x(cristaux restants)`, à gauche du cristal d'ajout.
+	for color in ROW_ORDER:
+		var y: float = REMAINING_Y[color]
+		_draw_counter("x%d" % remaining(color), Vector2(669, y + 4.0),
+			HORIZONTAL_ALIGNMENT_LEFT, 48.0)
+
+
+func _draw_allocation_counts() -> void:
+	## `crystallsGa/Ra/Ba` : `x(cristaux alloués)`, sur la plateforme.
+	for color in ROW_ORDER:
+		var x: float = SLOT_X[color]
+		_draw_counter("x%d" % color_value(color), Vector2(x - 24.0, 336.0),
+			HORIZONTAL_ALIGNMENT_CENTER, 48.0)
 
 
 func _draw_engineers() -> void:
-	var font := HangarAssets.font()
 	var label := DataStore.get_text("INGENERS", "default").replace("\n", " ")
-	# Colonne de droite, sous le bouton +B : la zone du DescriptionFrame est
-	# occupée par le panneau du module et la ligne d'allocation.
-	draw_string(font, Vector2(470, 370), label, HORIZONTAL_ALIGNMENT_LEFT, 230, 9,
-		Color(0.72, 0.88, 0.82, 0.9))
-	var used := _allocated_total()
-	var total := state.engineers if state != null else 0
-	var color := Color(0.92, 0.98, 0.9) if used <= total else Color(1.0, 0.5, 0.42)
-	draw_string(font, Vector2(470, 387), "%d/%d" % [used, total],
-		HORIZONTAL_ALIGNMENT_LEFT, 60, 13, color)
+	if label.is_empty():
+		label = "Ingeners involved:"
+	if _alert_timer > 0.0:
+		_draw_counter("%s %d/%d" % [label, total(), state.engineers],
+			Vector2(ENGINEERS_POSITION.x - 70.0, ENGINEERS_POSITION.y + 4.0),
+			HORIZONTAL_ALIGNMENT_CENTER, 140.0, 0.98)
+		draw_rect(Rect2(ENGINEERS_POSITION.x - 70.0, ENGINEERS_POSITION.y - 8.0,
+			140.0, 16.0), Color(1.0, 0.42, 0.32, 0.22), true)
+	else:
+		_draw_counter("%s %d/%d" % [label, total(), state.engineers],
+			Vector2(ENGINEERS_POSITION.x - 70.0, ENGINEERS_POSITION.y + 4.0),
+			HORIZONTAL_ALIGNMENT_CENTER, 140.0, 0.56)
+
+
+func _draw_message() -> void:
+	var key := error_key()
+	if key.is_empty():
+		return
+	var text := DataStore.get_text(key, "default")
+	if text.is_empty():
+		return
+	var lines := text.split("\n")
+	var font_asset := HangarAssets.font()
+	var y := MESSAGE_POSITION.y - (lines.size() - 1) * 6.0
+	for line in lines:
+		draw_string(font_asset, Vector2(MESSAGE_POSITION.x - 80.0, y), line,
+			HORIZONTAL_ALIGNMENT_CENTER, 160.0, 9, Color(1.0, 0.74, 0.46, 0.95))
+		y += 12.0
 
 
 func _draw_description() -> void:
-	var font := HangarAssets.font()
 	var module := preview_module()
-	if not status.is_empty():
-		var color := Color(1.0, 0.58, 0.48, 0.95) if status_error \
-			else Color(0.54, 0.97, 0.72, 0.95)
-		draw_string(font, Vector2(PANEL_X, PANEL_Y + 60), status,
-			HORIZONTAL_ALIGNMENT_LEFT, 240, 9, color)
 	if module == null:
-		draw_string(font, Vector2(PANEL_X, PANEL_Y),
-			"Répartissez au moins un cristal\nde chaque couleur",
-			HORIZONTAL_ALIGNMENT_LEFT, 210, 10, Color(0.72, 0.86, 0.9, 0.9))
 		return
+	var panel := HangarAssets.texture(77)
+	if panel != null:
+		var panel_size := panel.get_size()
+		draw_texture_rect(panel,
+			Rect2(DESC_PANEL_POSITION - panel_size / 2.0, panel_size), false,
+			Color(1, 1, 1, 0.95))
+	var portrait := HangarAssets.texture(156)
+	if portrait != null:
+		var portrait_size := portrait.get_size()
+		draw_set_transform(DESC_PORTRAIT_POSITION, 0.0,
+			Vector2(DESC_PORTRAIT_SCALE, DESC_PORTRAIT_SCALE))
+		draw_texture_rect(portrait, Rect2(-portrait_size / 2.0, portrait_size),
+			false, Color(1, 1, 1, 0.95))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var font_asset := HangarAssets.font()
+	# Module.getTitle : `<nom> <LEVEL_D>` ; les quatre lignes de getDescText
+	# occupent les coins du panneau (txt5 ne sert qu'aux modules plus longs).
 	var title := DataStore.get_text(module.name_key, "default")
 	if title.is_empty():
 		title = module.name_key
-	draw_string(font, Vector2(PANEL_X, PANEL_Y),
-		"%s  ·  niveau %d" % [title, module.level],
-		HORIZONTAL_ALIGNMENT_LEFT, 210, 12, Color("#86ffe0"))
-	var values: Array = [
-		["Prix", str(module.price)],
-		["PV", str(int(module.stat("HP", 0)))],
-		["Dégâts", str(int(module.stat("damage", 0)))],
-		["Portée", str(int(module.stat("range", 0)))],
-		["Balles", str(int(module.stat("bulletsCount", 0)))],
+	var level_text := DataStore.get_text("LEVEL_D", "default")
+	if level_text.is_empty():
+		level_text = "(level %)"
+	draw_string(font_asset, Vector2(75, 408),
+		"%s %s" % [title, level_text.replace("%", str(module.level))],
+		HORIZONTAL_ALIGNMENT_CENTER, 256.0, 11, Color("#f2e6ff"))
+	var lines: Array = [
+		"Prix : %d" % module.price,
+		"PV : %d" % int(module.stat("HP", 0)),
+		"Dégâts : %d" % int(module.stat("damage", 0)),
+		"Portée : %d" % int(module.stat("range", 0)),
 	]
-	var index := 0
-	for pair in values:
-		var column := index % 3
-		var row := index / 3
-		draw_string(font, Vector2(PANEL_X + column * 72, PANEL_Y + 16 + row * 15),
-			"%s : %s" % [pair[0], pair[1]], HORIZONTAL_ALIGNMENT_LEFT, 70, 9,
-			Color(0.83, 0.92, 0.97, 0.95))
-		index += 1
-	draw_string(font, Vector2(PANEL_X, PANEL_Y + 16 + 2 * 15),
-		"Un cristal par ingénieur",
-		HORIZONTAL_ALIGNMENT_LEFT, 210, 8, Color(0.6, 0.76, 0.84, 0.85))
+	for index in lines.size():
+		var position: Vector2 = DESC_LINES[index]
+		draw_string(font_asset, position, str(lines[index]),
+			HORIZONTAL_ALIGNMENT_LEFT, 120.0, 9, DESC_TEXT_COLOR)
 
 
-func _draw_button_hint() -> void:
-	if GO_RECT.has_point(mouse_position) and not _playing:
-		draw_rect(GO_RECT, Color(0.36, 0.95, 0.72, 0.16), true)
-	if CLOSE_RECT.has_point(mouse_position):
-		draw_rect(CLOSE_RECT, Color(1, 1, 1, 0.08), true)
-	if _playing:
-		draw_string(HangarAssets.font(), Vector2(275, 460), "Fabrication en cours…",
-			HORIZONTAL_ALIGNMENT_CENTER, 200, 9, Color(1.0, 0.9, 0.6, 0.9))
+func _draw_hover() -> void:
+	var rect := Rect2()
+	if _hover_key == "ok":
+		rect = OK_RECT
+	elif _hover_key == "back":
+		rect = BACK_RECT
+	elif _hover_key.begins_with("add:"):
+		rect = ADD_RECTS[_hover_key.substr(4)]
+	elif _hover_key.begins_with("remove:"):
+		rect = REMOVE_RECTS[_hover_key.substr(7)]
+	elif _hover_key.begins_with("shop:"):
+		rect = SHOP_RECTS[_hover_key.substr(5)]
+	if rect.size.x > 0.0:
+		draw_rect(rect, Color(0.36, 0.95, 0.72, 0.4), false, 1.5)
 
 
 # --- Entrée ----------------------------------------------------------------
@@ -439,15 +462,17 @@ func _gui_input(event: InputEvent) -> void:
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if mouse.pressed:
-			mouse_position = mouse.position
-			_click(mouse.position)
+			_begin_press(mouse.position)
+		else:
+			_end_press(mouse.position)
 		accept_event()
 	elif event is InputEventScreenTouch:
 		_touch_active = true
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
-			mouse_position = touch.position
-			_click(touch.position)
+			_begin_press(touch.position)
+		else:
+			_end_press(touch.position)
 		accept_event()
 	elif event is InputEventScreenDrag:
 		_touch_active = true
@@ -462,37 +487,64 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+func _begin_press(position: Vector2) -> void:
+	grab_focus()
+	mouse_position = position
+	_down_key = _hit_key(position)
+	_update_hover()
+	queue_redraw()
+
+
+func _end_press(position: Vector2) -> void:
+	mouse_position = position
+	var key := _hit_key(position)
+	var down := _down_key
+	_down_key = ""
+	if not key.is_empty() and key == down:
+		_activate(key)
+	queue_redraw()
+
+
+func _hit_key(position: Vector2) -> String:
+	if OK_RECT.has_point(position):
+		return "ok"
+	if BACK_RECT.has_point(position):
+		return "back"
+	for color in ROW_ORDER:
+		if (ADD_RECTS[color] as Rect2).has_point(position):
+			return "add:" + str(color)
+		if can_decrease(color) and (REMOVE_RECTS[color] as Rect2).has_point(position):
+			return "remove:" + color
+		if (SHOP_RECTS[color] as Rect2).has_point(position):
+			return "shop:" + str(color)
+	return ""
+
+
+func _activate(key: String) -> void:
+	match key:
+		"ok":
+			craft()
+		"back":
+			Audio.play_sfx(2)
+			back_requested.emit()
+		_:
+			var parts := key.split(":")
+			if parts.size() != 2:
+				return
+			if parts[0] == "add":
+				add(parts[1])
+			elif parts[0] == "remove":
+				remove(parts[1])
+			elif parts[0] == "shop":
+				# ShopItem.showCrystalsShop : achat intégré, non porté.
+				_status("Boutique de cristaux non disponible", true,
+					(SHOP_RECTS[parts[1]] as Rect2).get_center())
+
+
 func _update_hover() -> void:
-	var key := ""
-	for entry in [["go", GO_RECT], ["close", CLOSE_RECT], ["plusG", PLUS_G],
-			["plusR", PLUS_R], ["plusB", PLUS_B], ["minusG", MINUS_G],
-			["minusR", MINUS_R], ["minusB", MINUS_B]]:
-		if (entry[1] as Rect2).has_point(mouse_position):
-			key = str(entry[0])
-			break
+	var key := _hit_key(mouse_position)
 	if key == _hover_key:
 		return
 	_hover_key = key
 	if not key.is_empty():
 		Audio.play_sfx(3)
-
-
-func _click(position: Vector2) -> void:
-	if CLOSE_RECT.has_point(position):
-		Audio.play_sfx(2)
-		back_requested.emit()
-	elif GO_RECT.has_point(position):
-		request_craft()
-	elif PLUS_G.has_point(position):
-		_add("G")
-	elif PLUS_R.has_point(position):
-		_add("R")
-	elif PLUS_B.has_point(position):
-		_add("B")
-	elif MINUS_G.has_point(position):
-		_remove("G")
-	elif MINUS_R.has_point(position):
-		_remove("R")
-	elif MINUS_B.has_point(position):
-		_remove("B")
-	queue_redraw()

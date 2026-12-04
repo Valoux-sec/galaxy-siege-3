@@ -23,6 +23,11 @@ const PORT_ORDER := [
 	[29, 16, 10, 4, 1, 5, 11, 17, 30],
 ]
 
+const PROFILE_PATH := "user://galaxy_siege_ship.json"
+## Chemins dont la sauvegarde principale et le secours sont illisibles : toute
+## écriture est refusée pour ne pas remplacer des fichiers encore récupérables.
+static var _protected_saves: Dictionary = {}
+
 var catalog: ModuleCatalog
 var grid := ShipGrid.new()
 var modules: Dictionary = {}
@@ -41,12 +46,14 @@ var current_level := Vector2i.ZERO
 var completed_level := Vector2i(-1, 0)
 var max_completed_level := 0
 var completed_levels: Dictionary = {}
+var level_resources: Dictionary = {}
 var unlocked_modules: Array = []
 var containers: Array = []
 var achievements: Dictionary = {}
 var achievement_counts: Dictionary = {}
 var tries := 0
 var score := 0
+var pending_reward: Dictionary = {}
 var award_rng: AS3Random = AS3Random.new(0)
 
 
@@ -353,12 +360,14 @@ func to_dict() -> Dictionary:
 		"completed": {"x": completed_level.x, "y": completed_level.y},
 		"maxCompleted": max_completed_level,
 		"levels": completed_levels.duplicate(true),
+		"levelResources": level_resources.duplicate(true),
 		"unlockedModules": unlocked_modules.duplicate(true),
 		"containers": containers.duplicate(),
 		"achievements": achievements.duplicate(true),
 		"achievementCounts": achievement_counts.duplicate(true),
 		"tries": tries,
 		"score": score,
+		"pendingReward": pending_reward.duplicate(true),
 		"nextId": next_id,
 		"modules": entries,
 	}
@@ -389,6 +398,10 @@ func _from_dict_in_place(data: Dictionary) -> bool:
 	port_size = clampi(int(data.get("portSize", 13)), 1, 45)
 	crystals = maxi(0, int(data.get("crystals", 0)))
 	_load_progress(data)
+	if not _load_pending_reward(data.get("pendingReward", {})):
+		return false
+	if not _load_level_resources(data.get("levelResources", {})):
+		return false
 	var raw_entries: Variant = data.get("modules", [])
 	if typeof(raw_entries) != TYPE_ARRAY:
 		error = "liste de modules invalide"
@@ -457,12 +470,14 @@ func _adopt(candidate: ShipState) -> void:
 	completed_level = candidate.completed_level
 	max_completed_level = candidate.max_completed_level
 	completed_levels = candidate.completed_levels
+	level_resources = candidate.level_resources.duplicate(true)
 	unlocked_modules = candidate.unlocked_modules
 	containers = candidate.containers
 	achievements = candidate.achievements
 	achievement_counts = candidate.achievement_counts
 	tries = candidate.tries
 	score = candidate.score
+	pending_reward = candidate.pending_reward.duplicate(true)
 	award_rng = candidate.award_rng
 	next_id = candidate.next_id
 
@@ -492,19 +507,54 @@ func load_from_file(path: String) -> bool:
 			if candidate != path:
 				push_warning("[ShipState] sauvegarde principale restaurée depuis .bak")
 				_rewrite_recovered_save(path, json_text)
+			_protected_saves.erase(_save_key(path))
 			error = ""
 			return true
 	if not had_candidate:
 		error = "sauvegarde absente"
-	elif error.is_empty():
-		error = "sauvegarde JSON invalide"
+		return false
+	# Les deux copies existent mais aucune n'est exploitable : les protéger
+	# plutôt que laisser un profil neuf les remplacer au prochain passage.
+	_protected_saves[_save_key(path)] = true
+	if error.is_empty():
+		error = "sauvegarde illisible : fichiers conservés"
+	else:
+		error = "sauvegarde illisible (%s) : fichiers conservés" % error
 	return false
+
+
+static func _save_key(path: String) -> String:
+	## Comparaison de chemins indépendante du séparateur et de la casse Windows.
+	if path.begins_with("user://") or path.begins_with("res://"):
+		return ProjectSettings.globalize_path(path).to_lower()
+	if path.is_absolute_path():
+		return path.to_lower()
+	return ProjectSettings.globalize_path("res://" + path).to_lower()
+
+
+static func is_save_protected(path: String) -> bool:
+	## Une protection devient caduque si l'utilisateur ou un test supprime les
+	## deux fichiers : un nouveau profil peut alors être enregistré.
+	var key := _save_key(path)
+	if not _protected_saves.has(key):
+		return false
+	if not FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".bak"):
+		_protected_saves.erase(key)
+		return false
+	return true
+
+
+static func protected_save_paths() -> Array:
+	return _protected_saves.keys()
 
 
 func _rewrite_recovered_save(path: String, json_text: String) -> void:
 	## Le secours est valide mais le fichier principal ne l'est pas. On le
 	## reconstruit sans passer par save_to_file(), qui remplacerait justement
 	## le .bak par le fichier corrompu. Une coupure laisse le .bak intact.
+	if App.test_mode and _save_key(path) == _save_key(PROFILE_PATH):
+		push_warning("[ShipState] profil réel non réparé en mode test")
+		return
 	var temporary := path + ".tmp"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
@@ -521,9 +571,18 @@ func _rewrite_recovered_save(path: String, json_text: String) -> void:
 		DirAccess.remove_absolute(temporary)
 
 
-func save_to_file(path: String) -> bool:
+func save_to_file(path: String, force := false) -> bool:
 	## Écriture atomique : le JSON complet est d'abord écrit dans `.tmp`, puis
 	## remplacé. Une fermeture pendant l'écriture ne peut pas tronquer le profil.
+	if App.test_mode and _save_key(path) == _save_key(PROFILE_PATH):
+		error = "écriture du profil réel interdite pendant les tests"
+		return false
+	if is_save_protected(path):
+		if not force:
+			error = "sauvegarde illisible conservée : écriture refusée"
+			return false
+		_archive_unreadable(path)
+		_protected_saves.erase(_save_key(path))
 	var absolute := App.absolute_path(path)
 	var directory := absolute.get_base_dir()
 	if not directory.is_empty():
@@ -554,6 +613,28 @@ func save_to_file(path: String) -> bool:
 	# Le .bak reste en place : il sert de secours si le fichier principal
 	# devient illisible après une fermeture brutale.
 	return true
+
+func _archive_unreadable(path: String) -> void:
+	## Réinitialisation explicitement demandée : on garde une copie des fichiers
+	## illisibles avant que l'écriture atomique ne les remplace.
+	for source_value in [path, path + ".bak"]:
+		var source := str(source_value)
+		if not FileAccess.file_exists(source):
+			continue
+		var target := source + ".corrupt"
+		if FileAccess.file_exists(target):
+			continue
+		var input := FileAccess.open(source, FileAccess.READ)
+		if input == null:
+			continue
+		var content := input.get_as_text()
+		input.close()
+		var output := FileAccess.open(target, FileAccess.WRITE)
+		if output == null:
+			continue
+		output.store_string(content)
+		output.flush()
+		output.close()
 
 
 func export_as3_ship() -> String:
@@ -637,6 +718,7 @@ func _reset_progress() -> void:
 	completed_level = Vector2i(-1, 0)
 	max_completed_level = 0
 	completed_levels.clear()
+	level_resources.clear()
 	unlocked_modules.clear()
 	for pair in ProgressRules.starting_unlocked():
 		unlocked_modules.append(pair.duplicate())
@@ -645,6 +727,7 @@ func _reset_progress() -> void:
 	achievement_counts.clear()
 	tries = 0
 	score = 0
+	pending_reward.clear()
 	award_rng = AS3Random.new(0)
 
 
@@ -709,6 +792,68 @@ func _load_progress(data: Dictionary) -> void:
 	score = maxi(0, int(data.get("score", 0)))
 
 
+func _load_level_resources(raw: Variant) -> bool:
+	if typeof(raw) != TYPE_DICTIONARY:
+		error = "ressources de niveau invalides"
+		return false
+	var saved := raw as Dictionary
+	for key in saved:
+		if typeof(saved[key]) != TYPE_ARRAY:
+			error = "liste de ressources invalide"
+			return false
+		for value in saved[key]:
+			if typeof(value) != TYPE_DICTIONARY:
+				error = "ressource invalide"
+				return false
+			var entry := value as Dictionary
+			if typeof(entry.get("kind")) != TYPE_STRING \
+					or str(entry["kind"]) not in ["res_C", "res_R", "res_G", "res_B", "res_f", "res_cont", "res_aust", "res_enginer"]:
+				error = "type de ressource invalide"
+				return false
+			for coordinate in ["x", "y"]:
+				if typeof(entry.get(coordinate)) not in [TYPE_INT, TYPE_FLOAT] \
+						or not is_finite(float(entry[coordinate])):
+					error = "position de ressource invalide"
+					return false
+	level_resources = saved.duplicate(true)
+	return true
+
+
+func _load_pending_reward(raw: Variant) -> bool:
+	if typeof(raw) != TYPE_DICTIONARY:
+		error = "récompense en attente invalide"
+		return false
+	var pending := raw as Dictionary
+	if pending.is_empty():
+		return true
+	for key in ["levelX", "levelY", "crystals"]:
+		if not pending.has(key) or typeof(pending[key]) not in [TYPE_INT, TYPE_FLOAT]:
+			error = "récompense en attente invalide : %s" % key
+			return false
+	if int(pending["levelX"]) < 0 or int(pending["levelX"]) > ProgressRules.FINAL_LEVEL \
+			or int(pending["crystals"]) < 0:
+		error = "récompense en attente hors limites"
+		return false
+	if typeof(pending.get("options")) != TYPE_ARRAY or (pending["options"] as Array).size() > 2:
+		error = "choix de récompense invalides"
+		return false
+	if str(pending.get("returnRoute", "")) not in ["hangar", "map"]:
+		error = "destination de récompense invalide"
+		return false
+	for value in pending["options"]:
+		if typeof(value) != TYPE_DICTIONARY:
+			error = "choix de récompense invalide"
+			return false
+		var choice := value as Dictionary
+		if typeof(choice.get("type")) not in [TYPE_INT, TYPE_FLOAT] \
+				or typeof(choice.get("level")) not in [TYPE_INT, TYPE_FLOAT] \
+				or catalog.make_module(int(choice["type"]), int(choice["level"])) == null:
+			error = "module de récompense invalide"
+			return false
+	pending_reward = pending.duplicate(true)
+	return true
+
+
 func is_level_completed(level_x: int, level_y: int) -> bool:
 	return bool(completed_levels.get(_level_key(level_x, level_y), false))
 
@@ -723,6 +868,7 @@ func complete_level(level_x: int, level_y: int) -> bool:
 	if level_x < 0 or level_x > ProgressRules.FINAL_LEVEL:
 		return false
 	var key := _level_key(level_x, level_y)
+	level_resources.erase(key)
 	var first_time := not completed_levels.has(key)
 	completed_levels[key] = true
 	completed_level = Vector2i(level_x, level_y)
@@ -816,9 +962,23 @@ func buy_module(type_id: int, level: int) -> Dictionary:
 	return {"ok": true, "price": price, "moduleId": module.id, "crystals": crystals}
 
 
+func craft_preview(red: int, green: int, blue: int) -> ShipModule:
+	## Aperçu de CraftRoom.updateModule :
+	## `Module.getNew(50, R+G+B-2, 0, 0, R+1, 95+25G, B, 5+2(R+G+B), 4(R+G+B))`.
+	## Aucun état n'est modifié ; il faut au moins un cristal de chaque couleur.
+	if catalog == null or red <= 0 or green <= 0 or blue <= 0:
+		return null
+	return catalog.make_module(50, red + green + blue - 2, "store", Vector2i(-1, -1),
+		0, {"R": red, "G": green, "B": blue})
+
+
 func craft_module(red: int, green: int, blue: int) -> Dictionary:
-	## CraftRoom.go : un cristal R/G/B par ingénieur occupé, module type 50 dans
-	## le stock. Les statistiques viennent de ModuleCatalog._crafted_stats.
+	## CraftRoom.go() : fabrique le module type 50 puis le range dans le stock.
+	##
+	## La limite d'ingénieurs de CraftRoom.canIncrease est évaluée AVANT chaque
+	## incrément : `max(1,R) + max(1,G) + max(1,B) < engineers`. Avec R/G/B >= 1
+	## chaque cristal compte pour un ingénieur, donc une répartition atteignable
+	## ne dépasse jamais `engineers` ; la fabrication refuse au-delà.
 	if red <= 0:
 		return {"ok": false, "reason": "NEED_RC"}
 	if green <= 0:
@@ -827,21 +987,30 @@ func craft_module(red: int, green: int, blue: int) -> Dictionary:
 		return {"ok": false, "reason": "NEED_BC"}
 	var total := red + green + blue
 	if total > engineers:
-		return {"ok": false, "reason": "pas assez d'ingénieurs (%d/%d)" % [total, engineers]}
+		return {"ok": false, "reason": "INGENERS", "total": total, "engineers": engineers}
 	if red > crystals_r or green > crystals_g or blue > crystals_b:
-		return {"ok": false, "reason": "NOCRYSTALS"}
-	var level := total - 2
-	if level < 1 or level > ProgressRules.CATALOG_MAX_LEVEL:
-		return {"ok": false, "reason": "niveau maximal de l'atelier atteint"}
-	var module := add_module(50, level, "store", Vector2i(-1, -1), 0,
+		return {"ok": false, "reason": "NOCRYSTALS", "total": total}
+	var preview := craft_preview(red, green, blue)
+	if preview == null:
+		return {"ok": false, "reason": error if not error.is_empty() else "module impossible"}
+	var module := add_module(50, preview.level, "store", Vector2i(-1, -1), 0,
 		{"R": red, "G": green, "B": blue})
 	if module == null:
 		return {"ok": false, "reason": error}
 	crystals_r -= red
 	crystals_g -= green
 	crystals_b -= blue
-	return {"ok": true, "moduleId": module.id, "level": level,
-		"crystalsR": crystals_r, "crystalsG": crystals_g, "crystalsB": crystals_b}
+	return {
+		"ok": true,
+		"moduleId": module.id,
+		"level": module.level,
+		"price": module.price,
+		"stats": module.stats.duplicate(true),
+		"engineersUsed": total,
+		"crystalsR": crystals_r,
+		"crystalsG": crystals_g,
+		"crystalsB": crystals_b,
+	}
 
 
 func sell_module(id: String) -> Dictionary:
@@ -873,15 +1042,17 @@ func sell_module(id: String) -> Dictionary:
 
 
 func grant_award(type_id: int, level: int) -> Dictionary:
+	## LevelCongrats.selectAvard : Hangar.unlockModule(type, niveau) seulement,
+	## puis UPGRADE20 au niveau 20. Aucun Module.getNew / attachModule :
+	## la victoire débloque l'amélioration, le joueur doit encore l'acheter.
 	if type_id < 0 or level < 1:
 		return {"ok": false, "reason": "récompense invalide"}
-	var module := add_module(type_id, level, "store")
-	if module == null:
-		return {"ok": false, "reason": error}
-	ProgressRules.unlock_module(self, type_id, level)
+	if catalog.make_module(type_id, level) == null:
+		return {"ok": false, "reason": "récompense absente du catalogue"}
+	var unlocked := ProgressRules.unlock_module(self, type_id, level)
 	if level == 20:
 		give_achievement("UPGRADE20")
-	return {"ok": true, "moduleId": module.id}
+	return {"ok": true, "type": type_id, "level": level, "unlocked": unlocked}
 
 
 func achievement_target(name: String) -> int:

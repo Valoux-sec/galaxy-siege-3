@@ -6,11 +6,12 @@ extends RefCounted
 ## profil réel. Les contrôles portent sur le chargement des routes, la
 ## conservation de l'état, les cinq trophées et la validation de WINNER.
 
-const ROUTES := ["main_menu", "trophies", "winroom"]
+const ROUTES := ["main_menu", "trophies", "winroom", "craft"]
 const SCENES := {
 	"main_menu": "res://scenes/main_menu.tscn",
 	"trophies": "res://scenes/trophies.tscn",
 	"winroom": "res://scenes/winroom.tscn",
+	"craft": "res://scenes/craft.tscn",
 }
 
 var checks: Array = []
@@ -26,6 +27,7 @@ func run() -> Dictionary:
 	_test_main_menu()
 	_test_trophies()
 	_test_winroom()
+	_test_craft()
 	return {
 		"ok": failures.is_empty(),
 		"version": App.VERSION,
@@ -116,6 +118,38 @@ func _test_winroom() -> void:
 		return
 	_check("WINNER validé", bool(state.achievements.get("WINNER", false)))
 	_check("overlay présent", screen.get("overlay") != null)
+	_release(screen)
+	_end()
+
+
+func _test_craft() -> void:
+	_start("craft")
+	var state := ShipState.create_default()
+	state.engineers = 4
+	state.crystals_r = 2
+	state.crystals_g = 2
+	state.crystals_b = 2
+	var screen := _instantiate("craft", state)
+	if screen == null:
+		_check("écran construit", false)
+		_end()
+		return
+	_check("état conservé", screen.call("get_state") == state)
+	var overlay = screen.get("overlay")
+	_check("couche atelier présente", overlay != null)
+	if overlay != null:
+		overlay.call("add", "R")
+		overlay.call("add", "G")
+		overlay.call("add", "B")
+		var preview = overlay.call("preview_module")
+		_check("aperçu du type 50", preview != null and preview.type_id == 50
+			and preview.level == 1)
+		var count := state.get_store_modules().size()
+		var result: Dictionary = overlay.call("craft")
+		_check("fabrication acceptée", bool(result.get("ok", false)))
+		_check("module ajouté au stock", state.get_store_modules().size() == count + 1)
+		_check("cristaux débités", state.crystals_r == 1 and state.crystals_g == 1
+			and state.crystals_b == 1)
 	_release(screen)
 	_end()
 

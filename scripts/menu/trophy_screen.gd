@@ -7,7 +7,7 @@ extends Control
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const OVERLAY := preload("res://scripts/menu/trophy_overlay.gd")
-const SAVE_PATH := "user://galaxy_siege_ship.json"
+const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState = null
 var overlay = null

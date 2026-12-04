@@ -43,12 +43,15 @@ var _music_settings_paused := false
 var _focus_paused := false
 var _scene_generation := 0
 var _settings_path := SETTINGS_PATH
+var _remove_test_settings := false
 var _music_bus_index := -1
 var _sfx_bus_index := -1
 var _ready_done := false
 
 
 func _exit_tree() -> void:
+	if _remove_test_settings and FileAccess.file_exists(_settings_path):
+		DirAccess.remove_absolute(_settings_path)
 	for value in _music_tweens.values():
 		var tween := value as Tween
 		if tween != null:
@@ -68,6 +71,12 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if App.test_mode:
+		# Les suites de vérification ne doivent pas modifier les réglages audio
+		# réels du joueur, ni en dépendre : chemin isolé, supprimé en sortie.
+		_settings_path = OS.get_temp_dir().path_join(
+			"galaxy_siege_audio_test_%d.json" % OS.get_process_id())
+		_remove_test_settings = true
 	_music_bus_index = _ensure_bus(MUSIC_BUS)
 	_sfx_bus_index = _ensure_bus(SFX_BUS)
 	_load_settings()
@@ -465,6 +474,9 @@ func _load_settings() -> void:
 
 func _save_settings() -> void:
 	if not _ready_done:
+		return
+	if App.test_mode:
+		# Aucune suite de vérification n'écrit dans les réglages réels.
 		return
 	var file := FileAccess.open(_settings_path, FileAccess.WRITE)
 	if file == null:

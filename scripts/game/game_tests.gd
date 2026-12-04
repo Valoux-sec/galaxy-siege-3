@@ -661,7 +661,7 @@ func _test_assets() -> void:
 	_check("coque ALIENGUN dédiée", alien_gun.size() >= 3
 		and (alien_gun[0] as Dictionary).get("texture", null) == HangarAssets.texture(55),
 		str(alien_gun.size()))
-	var rocket_texture := HangarAssets.rocket_texture(1, false)
+	var rocket_texture := HangarAssets.rocket_art(1, false)
 	_check("roquette générée pour le module", rocket_texture != null
 		and rocket_texture.get_size() == Vector2(64, 32),
 		str(rocket_texture.get_size()) if rocket_texture != null else "absente")
@@ -683,14 +683,18 @@ func _test_assets() -> void:
 		if bool(layer.get("weapon", false)):
 			horizontal_gun = is_zero_approx(float(layer.get("rotation", 0.0)))
 	_check("canon solidaire du module", horizontal_gun)
-	# Le générateur centre le point d'enregistrement de la tourelle sur le
-	# bitmap : la couche se dessine exactement au centre du module.
-	var centered_gun := false
+	# Gun.updtaeView : la tourelle se dessine décalée du `midX` renvoyé par le
+	# générateur ; la couche porte ce décalage pour que le hangar et le vol
+	# placent la tourelle au même endroit.
+	var gun_mid := float(HangarAssets.gun_metrics(catalog.make_module(10, 1))
+		.get("midPoint", 0.0))
+	var accurate_gun := false
 	for value in shooter_layers:
 		var layer := value as Dictionary
 		if bool(layer.get("weapon", false)):
-			centered_gun = (layer.get("offset", Vector2.ZERO) as Vector2).is_zero_approx()
-	_check("tourelle centrée sur le module", centered_gun)
+			accurate_gun = (layer.get("offset", Vector2.ZERO) as Vector2) \
+				.is_equal_approx(Vector2(gun_mid, 0.0))
+	_check("tourelle décalée du midX du canon", accurate_gun, str(gun_mid))
 	_check("rotation racine du hangar alignée sur le jeu",
 		is_equal_approx(HangarAssets.MODULE_ART_ROTATION, -PI / 2.0))
 	_check("texture du réacteur chargée", HangarAssets.texture(79) != null)

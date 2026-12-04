@@ -760,7 +760,7 @@ func _draw_projectiles() -> void:
 			continue
 		if projectile.kind == "rocket":
 			# Rocket.init : frame impaire de l'animation 50, avec le feu.
-			var texture := HangarAssets.rocket_texture(projectile.level, true)
+			var texture := HangarAssets.rocket_art(projectile.level, true)
 			if texture == null:
 				texture = HangarAssets.texture(50, 0)
 			if texture != null:

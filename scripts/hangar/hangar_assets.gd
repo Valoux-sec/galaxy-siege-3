@@ -12,16 +12,36 @@ const FONT_PATH := "res://assets/fonts/172_Days.ttf"
 # tandis que les données d'origine pointent vers le sprite FFDec 52 x 50.
 const BASE_OVERRIDE_PATH := "res://assets/sprites/base.png"
 const BASE_TEXTURE_SIZE := Vector2i(52, 50)
-# Module.getNew applique cette rotation racine aux modules du hangar. Le jeu
-# utilise la même valeur : l'orientation du hangar doit donc être identique.
+# Module détruit personnalisé : le grand PNG du dépôt remplace le sprite FFDec
+# Module_dead (53 x 50). L'art fourni est la première image de la séquence.
+const DEAD_OVERRIDE_PATH := "res://assets/sprites/dead.png"
+const DEAD_TEXTURE_SIZE := Vector2i(53, 50)
+# Cabine personnalisée : le PNG du dépôt est droit, alors que le sprite FFDec est
+# tourné de -90° par Module.getNew ; on compense et on le ramène à la zone
+# utile du sprite (54 x 53 dans une cellule de 63 x 61).
+const CABIN_OVERRIDE_PATH := "res://assets/sprites/cockpit.png"
+const CABIN_TEXTURE_SIZE := Vector2i(54, 53)
+const CABIN_ART_ROTATION := PI / 2.0
+## Module.getNew fixe `r = 4.71238898` sur chaque module : le hangar doit
+## tourner l'art exactement comme le jeu (GameView.MODULE_ART_ROTATION).
 const MODULE_ART_ROTATION := -PI / 2.0
+## Ship.addEngine : plaque 79 à midX -27, flamme 119 à midX -43. Le port
+## remonte les deux de 3 px : le réacteur pendait sous la coque.
+const ENGINE_PLATE_OFFSET := Vector2(-24, 0)
+const ENGINE_FLAME_OFFSET := Vector2(-40, 0)
 
 static var _textures: Dictionary = {}
 static var _generated: Dictionary = {}
+# Player.recreateTextures : dix roquettes générées à la suite avec Random.seed(7).
+static var _rocket_art: Array = []
 static var _font: FontFile = null
 static var _font_attempted := false
 static var _base_override: Texture2D = null
 static var _base_override_attempted := false
+static var _dead_override: Texture2D = null
+static var _dead_override_attempted := false
+static var _cabin_override: Texture2D = null
+static var _cabin_override_attempted := false
 
 
 static func texture(animation_id: int, frame: int = 0) -> Texture2D:
@@ -33,6 +53,18 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 		if base_override != null:
 			_textures[key] = base_override
 			return base_override
+	if animation_id == 182 and frame == 0:
+		var cabin_override := _cabin_override_texture()
+		if cabin_override != null:
+			_textures[key] = cabin_override
+			return cabin_override
+	# Module_dead n'a qu'une image upscalée : elle sert pour les quatre images
+	# de la séquence de destruction.
+	if animation_id == 81:
+		var dead_override := _dead_override_texture()
+		if dead_override != null:
+			_textures[key] = dead_override
+			return dead_override
 	var data := DataStore.get_texture(animation_id)
 	var sprite := _dict(data.get("sprite", {}))
 	if sprite.is_empty() or int(sprite.get("frames", 0)) <= 0:
@@ -52,15 +84,42 @@ static func _base_override_texture() -> Texture2D:
 	if _base_override_attempted:
 		return _base_override
 	_base_override_attempted = true
+	var image := _override_image(BASE_OVERRIDE_PATH)
+	if image != null:
+		_base_override = ImageTexture.create_from_image(image)
+	return _base_override
+
+
+static func _dead_override_texture() -> Texture2D:
+	if _dead_override_attempted:
+		return _dead_override
+	_dead_override_attempted = true
+	var image := _override_image(DEAD_OVERRIDE_PATH)
+	if image != null:
+		_dead_override = ImageTexture.create_from_image(image)
+	return _dead_override
+
+
+static func _cabin_override_texture() -> Texture2D:
+	if _cabin_override_attempted:
+		return _cabin_override
+	_cabin_override_attempted = true
+	var image := _override_image(CABIN_OVERRIDE_PATH, true)
+	if image != null:
+		_cabin_override = ImageTexture.create_from_image(image)
+	return _cabin_override
+
+
+static func _override_image(path: String, trim := false) -> Image:
 	var image: Image = null
 	# En développement, lire le PNG source évite de dépendre du cache .ctex
 	# s'il n'a pas encore été réimporté. Dans un export, le fichier source
 	# n'est pas dans le PCK : on retombe sur la texture importée.
-	var absolute := App.absolute_path(BASE_OVERRIDE_PATH)
+	var absolute := App.absolute_path(path)
 	if FileAccess.file_exists(absolute):
 		image = Image.load_from_file(absolute)
 	if image == null or image.is_empty():
-		var imported := App.load_texture(BASE_OVERRIDE_PATH)
+		var imported := App.load_texture(path)
 		if imported != null:
 			image = imported.get_image()
 	if image == null or image.is_empty():
@@ -68,26 +127,104 @@ static func _base_override_texture() -> Texture2D:
 	image = image.duplicate()
 	if image.is_compressed():
 		image.decompress()
+	# Le PNG de la cabine garde une marge transparente : on ne garde que la
+	# zone utile pour la caler sur celle du sprite FFDec.
+	if trim:
+		var used := image.get_used_rect()
+		if used.size.x > 0 and used.size.y > 0:
+			image = image.get_region(used)
 	# La texture reste en haute résolution ; c'est la couche de dessin qui
-	# l'échelle à 52×50. Les mipmaps évitent l'aliasing de cette réduction.
+	# l'échelle à la taille du sprite. Les mipmaps évitent l'aliasing.
 	if not image.has_mipmaps():
 		image.generate_mipmaps()
-	_base_override = ImageTexture.create_from_image(image)
-	return _base_override
-
-
-static func base_draw_scale() -> Vector2:
-	var base_texture := texture(44, 0)
-	return _base_scale_for(base_texture)
+	return image
 
 
 static func _base_scale_for(base_texture: Texture2D) -> Vector2:
-	if base_texture == null:
+	return _texture_scale(base_texture, BASE_TEXTURE_SIZE)
+
+
+static func base_draw_scale() -> Vector2:
+	return _base_scale_for(texture(44, 0))
+
+
+static func cabin_draw_scale() -> Vector2:
+	return _texture_scale(texture(182, 0), CABIN_TEXTURE_SIZE)
+
+
+static func dead_draw_scale() -> Vector2:
+	return _texture_scale(texture(81, 0), DEAD_TEXTURE_SIZE)
+
+
+static func _texture_scale(value: Texture2D, target: Vector2i) -> Vector2:
+	if value == null:
 		return Vector2.ONE
-	var size := base_texture.get_size()
+	var size := value.get_size()
 	if size.x <= 0.0 or size.y <= 0.0:
 		return Vector2.ONE
-	return Vector2(float(BASE_TEXTURE_SIZE.x), float(BASE_TEXTURE_SIZE.y)) / size
+	return Vector2(float(target.x), float(target.y)) / size
+
+
+static func layer_pose(offset: Vector2, rotation: float) -> Dictionary:
+	## Position et rotation d'une couche dans le repère du module tourné.
+	return {
+		"offset": offset.rotated(MODULE_ART_ROTATION),
+		"rotation": MODULE_ART_ROTATION + rotation,
+	}
+
+
+static func draw_layers(canvas: CanvasItem, center: Vector2, layers: Array,
+		factor: float = 1.0, alpha: float = 1.0) -> void:
+	## Dessine les couches d'un module autour de `center` à l'échelle `factor`
+	## (offsets compris), même règle que Module.getNew : rotation -90° puis
+	## décalage de couche tourné. Utilisé par le hangar, l'atelier de craft et
+	## l'atelier d'inspection, pour qu'ils ne puissent pas diverger.
+	for value in layers:
+		if typeof(value) != TYPE_DICTIONARY:
+			continue
+		var layer: Dictionary = value
+		var texture: Texture2D = layer.get("texture", null)
+		if texture == null:
+			continue
+		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
+		var scale_value: Vector2 = layer.get("scale", Vector2.ONE) * factor
+		var pose := layer_pose(offset, float(layer.get("rotation", 0.0)))
+		var size := texture.get_size()
+		canvas.draw_set_transform(center + (pose["offset"] as Vector2) * factor,
+			float(pose["rotation"]), scale_value)
+		canvas.draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
+			Color(1, 1, 1, alpha))
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+static func rocket_art(level: int, with_fire: bool) -> Texture2D:
+	## Rocket.frame = (niveau - 1) * 2 + 1 pour le projectile (avec feu) ; le
+	## module du hangar utilise l'image paire, sans feu.
+	var frames := _rocket_frames()
+	if frames.is_empty():
+		return null
+	var key := "rocket:%d:%s" % [level, with_fire]
+	if _textures.has(key):
+		return _textures[key] as Texture2D
+	var entry: Dictionary = frames[clampi(level - 1, 0, frames.size() - 1)]
+	var image: Image = entry.get("image" if with_fire else "baseImage", null)
+	if image == null:
+		return null
+	var result := ImageTexture.create_from_image(image)
+	_textures[key] = result
+	return result
+
+
+static func _rocket_frames() -> Array:
+	if not _rocket_art.is_empty():
+		return _rocket_art
+	var rng := AS3Random.new(7)
+	for index in range(10):
+		var generated := TG.generate_rocket(index, 7, true, rng)
+		if generated.is_empty():
+			break
+		_rocket_art.append(generated)
+	return _rocket_art
 
 
 static func font() -> Font:
@@ -110,7 +247,9 @@ static func module_layers(module: ShipModule) -> Array:
 	var layers: Array = []
 	match module.type_id:
 		0:
-			_add(layers, texture(182, 0))
+			# Cabine personnalisée : art droit, réduit à la zone utile du sprite.
+			_add(layers, texture(182, 0), Vector2.ZERO, CABIN_ART_ROTATION,
+				cabin_draw_scale())
 		1:
 			_add(layers, texture(196, 0))
 		2:
@@ -126,17 +265,19 @@ static func module_layers(module: ShipModule) -> Array:
 			elif module.type_id == 40:
 				base_id = 138
 				seed = 33
-			var result := TG.generate_module(base_id, seed, module.level)
+			# Le générateur ne fournit que le réservoir/bouclier : le cadre est
+			# la base de module personnalisée, comme pour les autres modules.
+			var result := TG.generate_module_content(base_id, seed, module.level)
 			var image: Image = result.get("image", null)
 			if image != null:
+				_add_module_base(layers)
 				_add(layers, _image_texture("%s:%d" % [generated_key, base_id], image))
 		25:
 			_add_module_base(layers)
 			_add_grabber(layers, module)
 		35:
-			# Module.updateView : ALIENGUN utilise animation 55
-			# (Module_alienBase), pas la coque standard 44.
-			_add(layers, texture(55, 0))
+			# Module.updateView : animation = 55 (Module_alienBase).
+			_add_module_base(layers, 55)
 			_add_gun(layers, module, generated_key)
 		10, 15, 30, 36, 50:
 			_add_module_base(layers)
@@ -157,16 +298,37 @@ static func module_layers(module: ShipModule) -> Array:
 	return layers
 
 
-static func _add_module_base(layers: Array) -> void:
-	var base_texture := texture(44, 0)
+static func _add_module_base(layers: Array, base_id: int = 44) -> void:
+	var base_texture := texture(base_id, 0)
 	if base_texture == null:
 		return
-	# La texture source peut être bien plus grande que la cellule 52×50 ;
-	# l'échelle garde la même empreinte sans réduire le PNG en mémoire.
-	_add(layers, base_texture, Vector2.ZERO, 0.0, _base_scale_for(base_texture))
+	# La base personnalisée 44 est le grand PNG du dépôt : elle est ramenée à
+	# l'empreinte FFDec 52×50. La coque ALIENGUN 55 est déjà au format du
+	# sprite d'origine (53×53) et ne doit pas subir cette réduction.
+	var draw_scale := _base_scale_for(base_texture) if base_id == 44 else Vector2.ONE
+	_add(layers, base_texture, Vector2.ZERO, 0.0, draw_scale)
 
 
-static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -> void:
+static func gun_metrics(module: ShipModule) -> Dictionary:
+	## Valeurs de Gun.updtaeView : `midX` décale le centre de la texture du
+	## canon, et `shootPoint` inclut ce même décalage. Les deux sont exprimés
+	## dans le repère local du canon, orienté vers la droite.
+	var spec := _gun_spec(module)
+	if spec.is_empty():
+		return {}
+	var result := TG.generate_gun(int(spec["base"]), int(spec["seed"]), module.level)
+	if result.is_empty():
+		return {}
+	var mid_point := float(result.get("midPoint", 0.0))
+	return {
+		"midPoint": mid_point,
+		"shootPoint": float(result.get("shootPoint", 0.0)) + mid_point,
+	}
+
+
+static func _gun_spec(module: ShipModule) -> Dictionary:
+	if module == null:
+		return {}
 	var base_id := 37
 	var seed := 53
 	match module.type_id:
@@ -189,39 +351,39 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 		10:
 			base_id = 37
 			seed = 2221 if module.level == 2 else 53
-	var result := TG.generate_gun(base_id, seed, module.level)
+	return {"base": base_id, "seed": seed}
+
+
+static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -> void:
+	var spec := _gun_spec(module)
+	if spec.is_empty():
+		return
+	var base_id := int(spec["base"])
+	var result := TG.generate_gun(base_id, int(spec["seed"]), module.level)
 	var image: Image = result.get("image", null)
 	if image == null:
 		return
-	# Le canon est dessiné vers la droite dans le repère du module. Le hangar
-	# et le jeu appliquent tous deux la rotation racine -90° pour le pointer
-	# vers le haut. En vol, la couche `weapon` suit ensuite l'angle de visée.
-	# Contrairement à Gun.as (qui compense `Player.allMidPoints`), le générateur
-	# place déjà le point d'enregistrement au centre du bitmap : tourelle et
-	# roquette se dessinent donc sans décalage, comme les autres couches.
+	# Le canon est dessiné vers la droite, comme le châssis dans le hangar.
+	# En vol, la couche `weapon` suit l'angle de visée, pas cette rotation.
+	# Gun.update place le centre de la texture à `module + midX` : sans ce
+	# décalage, la tourelle paraît légèrement en arrière du châssis.
+	var mid_point := float(result.get("midPoint", 0.0))
 	_add(layers, _image_texture("%s:gun:%d" % [generated_key, base_id], image),
-		Vector2.ZERO, 0.0, Vector2.ONE, true)
+		Vector2(mid_point, 0), 0.0, Vector2.ONE, true)
 	if module.type_id == 30:
-		# recreateTextures fabrique les frames paires (sans feu) de
-		# l'animation 50 ; Gun.rocketHolder utilise (level - 1) * 2.
-		var rocket := rocket_texture(module.level, false)
+		# Gun.updtaeView : rocketHolder.frame = (niveau - 1) * 2, image paire
+		# (sans feu) de la séquence générée par Player.recreateTextures.
+		var rocket := rocket_art(module.level, false)
 		if rocket != null:
-			# La roquette est enfant du canon dans Gun.as : elle vise avec lui.
-			_add(layers, rocket, Vector2.ZERO, 0.0, Vector2.ONE, true)
+			# La roquette est enfant du canon dans Gun.as : elle vise avec lui
+			# mais ne subit pas `midX` (contrairement à la tourelle 34).
+			_add_rocket_child(layers, rocket)
 
 
-static func rocket_texture(level: int, with_fire: bool = false) -> Texture2D:
-	## Rocket.init affiche la frame impaire générée (avec feu) ; le module
-	## affiche la frame paire (sans feu). Le générateur reprend la séquence
-	## Random.seed(7) de Player.recreateTextures.
-	var key := "rocket:%d:%s" % [level, "fire" if with_fire else "dry"]
-	if _textures.has(key):
-		return _textures[key] as Texture2D
-	var result := TG.generate_rocket_for_level(level, with_fire)
-	var image: Image = result.get("image", null)
-	var value := _image_texture(key, image)
-	_textures[key] = value
-	return value
+static func _add_rocket_child(layers: Array, rocket: Texture2D) -> void:
+	## Enfant `rocket` du lance-roquettes : couche `weapon` marquée `rocket` pour
+	## que GameView ne lui applique pas le recul du canon.
+	_add(layers, rocket, Vector2.ZERO, 0.0, Vector2.ONE, true, false, true)
 
 
 static func _add_grabber(layers: Array, module: ShipModule) -> void:
@@ -241,13 +403,16 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 
 static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO,
 		rotation: float = 0.0, scale: Vector2 = Vector2.ONE,
-		weapon: bool = false, grabber: bool = false) -> void:
+		weapon: bool = false, grabber: bool = false,
+		rocket: bool = false) -> void:
 	if value == null:
 		return
 	var layer := {"texture": value, "offset": offset, "rotation": rotation,
 		"scale": scale, "weapon": weapon}
 	if grabber:
 		layer["grabber"] = true
+	if rocket:
+		layer["rocket"] = true
 	layers.append(layer)
 
 

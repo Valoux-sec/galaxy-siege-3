@@ -1,10 +1,18 @@
 extends Control
-## Écran de l'atelier (route `craft`) : décor `craft` extrait et layer
-## interactif CraftOverlay. La fabrication consomme les cristaux R/G/B du
-## profil et dépose le module type 50 dans le stock, comme CraftRoom.as.
+## Écran atelier (route `craft`) : décor craft extrait, répartition des cristaux
+## R/G/B dans la limite des ingénieurs, aperçu du module type 50 et fabrication
+## vers le stock.
+##
+## La scène `craft` est `isScrollable` : ses données portent le décalage de
+## défilement de la dernière session (x = -275, y = 101). L'écran force donc la
+## racine du décor à l'origine, sinon la moitié de l'atelier sortirait du stage.
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
-const SAVE_PATH := "user://galaxy_siege_ship.json"
+const SAVE_PATH := ShipState.PROFILE_PATH
+## Éléments dynamiques repris par la couche interactive : le cadre de
+## description n'apparaît qu'avec un aperçu, l'alerte d'ingénieurs et les
+## éclairs de fabrication sont pilotés par CraftOverlay.
+const HIDDEN_NODES := ["descFrame", "enginersAlert", "circle", "flash1", "flash2"]
 
 var state: ShipState = null
 var overlay: CraftOverlay = null
@@ -43,13 +51,8 @@ func _build() -> void:
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "craft")
-	# Les éléments dynamiques de CraftRoom (anneau de portée, flashs, alerte
-	# d'ingénieurs) sont redessinés par l'overlay : les copies statiques
-	# resteraient figées par-dessus.
-	_base_view.call("set_hidden_names", PackedStringArray([
-		"circle", "flash1", "flash2", "container", "moduleCont",
-		"message", "enginersAlert", "enginers",
-	]))
+	_base_view.call("set_root_position_override", Vector2.ZERO)
+	_base_view.call("set_hidden_names", PackedStringArray(HIDDEN_NODES))
 	_stage.add_child(_base_view)
 
 	overlay = CraftOverlay.new()
@@ -95,6 +98,8 @@ func _layout_stage() -> void:
 
 
 func _on_state_changed() -> void:
+	## Hangar.save() après la fabrication : le module et les cristaux débités
+	## sont persistés avant de revenir au hangar.
 	if _render_mode or state == null:
 		return
 	if not state.save_to_file(_save_path):
@@ -119,14 +124,6 @@ func handle_back() -> bool:
 func handle_app_pause() -> void:
 	if not _render_mode and state != null:
 		state.save_to_file(_save_path)
-
-
-func set_preview_state(value: ShipState) -> void:
-	state = value
-	_render_mode = true
-	_configured = true
-	if overlay != null:
-		overlay.set_state(value)
 
 
 func get_state() -> ShipState:

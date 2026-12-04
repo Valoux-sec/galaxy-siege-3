@@ -58,18 +58,31 @@ static func generate_gun(base_image: int, seed: int, level: int) -> Dictionary:
 
 
 static func generate_module(base_image: int, seed: int, level: int) -> Dictionary:
+	## getModuleFrame : animation 51 complète, cadre `_module_base2` compris.
+	return _generate_module(base_image, seed, level, true)
+
+
+static func generate_module_content(base_image: int, seed: int, level: int) -> Dictionary:
+	## Contenu seul, découpé à la texture module 52 x 50 comme
+	## `aplyColorsToTexture` : le port dessine par-dessus la base du dépôt
+	## (`base.png`) à la place du cadre d'origine.
+	return _generate_module(base_image, seed, level, false)
+
+
+static func _generate_module(base_image: int, seed: int, level: int,
+		with_frame: bool) -> Dictionary:
 	if not GUN_SPECS.has(base_image):
 		return {}
 	var spec := _dict(GUN_SPECS[base_image])
 	if not bool(spec.get("module", false)):
 		return {}
-	# getModuleFrame : Random.seed(param2 + param3), generateGun(..., 0.05/0.07,
-	# mirror, ...), puis moduleBaseClip + hpBarBG.
-	return _generate_turret(base_image, seed, level, spec, true)
+	# Random.seed(param2 + param3), generateGun(..., 0.05/0.07, mirror, ...),
+	# puis moduleBaseClip + hpBarBG.
+	return _generate_turret(base_image, seed, level, spec, true, with_frame)
 
 
 static func _generate_turret(base_image: int, seed: int, level: int, spec: Dictionary,
-		module_mode: bool) -> Dictionary:
+		module_mode: bool, with_frame := true) -> Dictionary:
 	var base_meta := GeneratorAssets.base_meta(base_image)
 	if base_meta.is_empty():
 		return {}
@@ -81,9 +94,7 @@ static func _generate_turret(base_image: int, seed: int, level: int, spec: Dicti
 	var height := int(rect.get("h", 64))
 	var base_layer := OPS.canvas(width, height)
 	var base_scale := 1.0 + float(mini(level, 11)) * float(spec.get("body", 0.06))
-	var anchor := GeneratorAssets.frame_origin(base_meta, 1)
-	OPS.blit(base_layer, base_image_data, Vector2.ZERO, anchor,
-		Vector2(base_scale, base_scale), 0.0, 1.0)
+	_place_base(base_layer, base_image_data, base_meta, base_scale, width, height)
 
 	var rng := AS3R.new(seed + (level if module_mode else 0))
 	_consume_base_children(rng, base_meta)
@@ -103,8 +114,9 @@ static func _generate_turret(base_image: int, seed: int, level: int, spec: Dicti
 	var detail_count := _draw_gun_details(base_layer, base_image_data, base_meta, spec, rng,
 		level, width, height, left, right, mirror)
 
-	# getModuleFrame ajoute hpBarBG à la texture générée, avant le filtre.
-	if module_mode:
+	# getModuleFrame ajoute hpBarBG à la texture générée, avant le filtre ; le
+	# contenu seul s'en passe, `module_layers` ajoutant déjà la barre de PV.
+	if module_mode and with_frame:
 		_add_part(base_layer, "_hp_back_bg", 1)
 
 	var palette := PALETTES.for_module(str(spec.get("color", ""))) if module_mode \
@@ -113,14 +125,24 @@ static func _generate_turret(base_image: int, seed: int, level: int, spec: Dicti
 
 	var output := generated
 	if module_mode:
-		output = OPS.canvas(width, height)
 		var module_base := GeneratorAssets.part_meta("_module_base2")
 		var module_base_image := GeneratorAssets.part_frame("_module_base2", 1)
-		if module_base_image != null:
-			OPS.blit(output, module_base_image, Vector2.ZERO,
-				GeneratorAssets.frame_origin(module_base, 1), Vector2.ONE, 0.0, 1.0)
-		OPS.blit(output, generated, Vector2.ZERO, Vector2.ZERO,
-			Vector2.ONE, 0.0, 1.0)
+		if module_base_image == null:
+			return {}
+		var frame_anchor := GeneratorAssets.frame_origin(module_base, 1)
+		if with_frame:
+			output = OPS.canvas(width, height)
+			OPS.blit(output, module_base_image, Vector2.ZERO, frame_anchor,
+				Vector2.ONE, 0.0, 1.0)
+			OPS.blit(output, generated, Vector2.ZERO, Vector2.ZERO,
+				Vector2.ONE, 0.0, 1.0)
+		else:
+			# aplyColorsToTexture dessine cadre et art dans la texture module 51
+			# (52 x 50) : l'art, qui déborde du canevas 64 x 64 aux niveaux
+			# élevés, y est découpé sur la zone exacte de la base.
+			output = generated.get_region(Rect2i(int(-frame_anchor.x),
+				int(-frame_anchor.y), module_base_image.get_width(),
+				module_base_image.get_height()))
 
 	var mid_data := _dict(base_meta.get("mid", {}))
 	var mid_x := float(mid_data.get("x", 0.0))
@@ -181,28 +203,29 @@ static func _draw_gun_details(layer: Image, base_layer: Image, base_meta: Dictio
 			var detail := GeneratorAssets.part_frame(part_name, detail_frame)
 			if detail == null:
 				break
-			var upper_y := center_y
-			var lower_y := center_y
+			# Le balayage AS3 échantillonne le détail qui descend (`down_y`).
+			var down_y := center_y
+			var up_y := center_y
 			var guard := 0
-			while OPS.alpha_at(base_layer, x, upper_y) > 0.0 and guard < 512:
-				lower_y -= 1.0
-				upper_y += 1.0
+			while OPS.alpha_at(base_layer, x, down_y) > 0.0 and guard < 512:
+				up_y -= 1.0
+				down_y += 1.0
 				guard += 1
 
-			# _loc23_ (scaleY négatif, rotation +angle), puis _loc25_.
-			OPS.blit(layer, detail, Vector2(x, upper_y), anchor,
+			# _loc23_ (descend, scaleY négatif, rotation +angle), puis _loc25_.
+			OPS.blit(layer, detail, Vector2(x, down_y), anchor,
 				Vector2(scale_x, -scale_y), deg_to_rad(angle), 1.0)
-			OPS.blit(layer, detail, Vector2(x, lower_y), anchor,
+			OPS.blit(layer, detail, Vector2(x, up_y), anchor,
 				Vector2(scale_x, scale_y), deg_to_rad(-angle), 1.0)
 			total += 2
 
 			if mirror:
 				var mirror_x := float(width) - x
-				# _loc8_ (haut) : scaleX -, scaleY -, rotation -angle.
-				OPS.blit(layer, detail, Vector2(mirror_x, upper_y), anchor,
+				# _loc8_ (descend) : scaleX -, scaleY -, rotation -angle.
+				OPS.blit(layer, detail, Vector2(mirror_x, down_y), anchor,
 					Vector2(-scale_x, -scale_y), deg_to_rad(-angle), 1.0)
-				# _loc6_ (bas) : scaleX -, scaleY +, rotation +angle.
-				OPS.blit(layer, detail, Vector2(mirror_x, lower_y), anchor,
+				# _loc6_ (monte) : scaleX -, scaleY +, rotation +angle.
+				OPS.blit(layer, detail, Vector2(mirror_x, up_y), anchor,
 					Vector2(-scale_x, scale_y), deg_to_rad(angle), 1.0)
 				total += 2
 
@@ -215,22 +238,8 @@ static func _draw_gun_details(layer: Image, base_layer: Image, base_meta: Dictio
 	return total
 
 
-static func generate_rocket_for_level(level: int, with_fire: bool = false) -> Dictionary:
-	## Player.recreateTextures : Random.seed(7), puis un generateRocket par
-	## index 0..9, sur le MÊME flux. La frame paire est la roquette nue,
-	## la frame impaire ajoute _module_fire. `Gun.rocketHolder` et Rocket.init
-	## utilisent (level - 1) * 2 (+1 avec feu), donc l'index visuel est level-1.
-	var visual_level := clampi(level - 1, 0, 9)
-	var rng := AS3R.new(7)
-	var result: Dictionary = {}
-	for current_level in range(visual_level + 1):
-		result = generate_rocket(current_level, 7,
-			with_fire and current_level == visual_level, rng)
-	return result
-
-
 static func generate_rocket(level: int, seed: int, with_fire: bool = false,
-		shared_rng: AS3R = null) -> Dictionary:
+		rng_override: AS3Random = null) -> Dictionary:
 	var base_id := 50
 	var base_meta := GeneratorAssets.base_meta(base_id)
 	var base_image_data := GeneratorAssets.base_frame(base_id, 1)
@@ -241,11 +250,11 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false,
 	var height := int(rect.get("h", 32))
 	var base_scale := 1.0 + float(mini(level, 11)) * 0.08
 	var base_layer := OPS.canvas(width, height)
-	var base_anchor := GeneratorAssets.frame_origin(base_meta, 1)
-	OPS.blit(base_layer, base_image_data, Vector2.ZERO, base_anchor,
-		Vector2(base_scale, base_scale), 0.0, 1.0)
+	_place_base(base_layer, base_image_data, base_meta, base_scale, width, height)
 
-	var rng := shared_rng if shared_rng != null else AS3R.new(seed)
+	# Player.recreateTextures enchaîne les dix generateRocket sur le même flux
+	# Random.seed(7) : rng_override transmet l'état courant.
+	var rng: AS3Random = rng_override if rng_override != null else AS3R.new(seed)
 	# generateRocket ne randomise pas les enfants de la base (contrairement à
 	# generateGun/generateAlien) : ne pas consommer d'appel RNG ici.
 	var rows := int(level / 2.0) + 1
@@ -272,18 +281,19 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false,
 		var detail := GeneratorAssets.part_frame("_rocket_details", detail_frame)
 		if detail == null:
 			continue
-		var upper_y := center_y
-		var lower_y := center_y
+		var down_y := center_y
+		var up_y := center_y
 		var guard := 0
-		while OPS.alpha_at(base_layer, x, upper_y) > 0.0 and guard < 512:
-			lower_y -= 1.0
-			upper_y += 1.0
+		while OPS.alpha_at(base_layer, x, down_y) > 0.0 and guard < 512:
+			up_y -= 1.0
+			down_y += 1.0
 			guard += 1
-		# L'ordre AS3 est : haut (scaleY -), bas (scaleY +).
-		OPS.blit(base_layer, detail, Vector2(x, upper_y), anchor,
-			Vector2(scale, -scale), deg_to_rad(angle), 1.0)
-		OPS.blit(base_layer, detail, Vector2(x, lower_y), anchor,
-			Vector2(scale, scale), deg_to_rad(-angle), 1.0)
+		# L'ordre AS3 est : premier détail vers le bas (scaleY +), second vers le
+		# haut (scaleY -, miroir vertical).
+		OPS.blit(base_layer, detail, Vector2(x, down_y), anchor,
+			Vector2(scale, scale), deg_to_rad(angle), 1.0)
+		OPS.blit(base_layer, detail, Vector2(x, up_y), anchor,
+			Vector2(scale, -scale), deg_to_rad(-angle), 1.0)
 		details += 2
 		# generateRocket ne fait qu'une paire de détails par rangée.
 
@@ -318,7 +328,7 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false,
 
 
 static func generate_alien(size: int, seed: int, palette_seed: int = -1,
-		eyes_seed: int = -1, shared_rng: AS3R = null) -> Dictionary:
+		eyes_seed: int = -1, rng_override: AS3Random = null) -> Dictionary:
 	if not ALIEN_SPECS.has(size):
 		return {}
 	var spec := _dict(ALIEN_SPECS[size])
@@ -334,9 +344,9 @@ static func generate_alien(size: int, seed: int, palette_seed: int = -1,
 	OPS.blit(base_layer, base_image_data, Vector2.ZERO,
 		GeneratorAssets.frame_origin(base_meta, 1), Vector2.ONE, 0.0, 1.0)
 
-	# recreateTextures appelle generateAlienBody trois fois de suite sur le
-	# MÊME Random : le corps suivant reprend l'état laissé par le précédent.
-	var rng := shared_rng if shared_rng != null else AS3R.new(seed)
+	# Galaxy.enchaines les trois generateAlienBody sur le même flux Random :
+	# rng_override transmet l'état courant, sinon le corps repart de `seed`.
+	var rng: AS3Random = rng_override if rng_override != null else AS3R.new(seed)
 	# Galaxy.generateAlienBody reçoit _loc10_ = Random.g() (frame des yeux) en
 	# param3 ; generateAlien ne tire PAS ce g() lui-même. Pour un appel
 	# autonome, on dérive une valeur déterministe sans toucher au flux spikes.
@@ -483,29 +493,36 @@ static func _filter_rocket(image: Image, matrix: Array) -> Image:
 	return shadow
 
 
-static func recolor_alien_part(texture: Texture2D, palette_seed: int,
-		border: int = 2) -> Image:
-	## aplyColorsToTexture(40/42, aliensColor, 2, ...) : les mains et cous du
-	## grand alien sont recolorés par niveau comme le corps.
-	if texture == null:
-		return null
-	var image := texture.get_image()
-	if image == null or image.is_empty():
-		return null
-	image = image.duplicate()
-	if image.is_compressed():
-		image.decompress()
-	return OPS.filter(image, PALETTES.alien(palette_seed), border)
-
-
 static func _attack_point(image: Image) -> float:
-	# Galaxy.aplyColorsToTexture : part du centre et avance tant que le pixel
-	# est opaque, puis `x - 4 - width/2`.
 	var y := int(image.get_height() / 2.0)
 	var x := int(image.get_width() / 2.0)
-	while x < image.get_width() and image.get_pixel(x, y).a > 0.0:
+	while x < image.get_width() and image.get_pixel(x, y).a <= 0.0:
 		x += 1
 	return float(x) - 4.0 - float(image.get_width()) / 2.0
+
+
+static func _place_base(layer: Image, image: Image, metadata: Dictionary,
+		scale_factor: float, width: int, height: int) -> void:
+	## generateGun/generateModule/generateRocket ne changent que l'échelle de
+	## l'enfant `body` de la base, autour de son point d'enregistrement
+	## (`bodyOrigin` : 32,32 dans une texture 64 x 64, 31,16 dans celle de la
+	## roquette). Autour de l'origine du symbole, l'art dérive de plusieurs
+	## pixels aux niveaux élevés ; pour une tourelle, le balayage du point de
+	## sortie tombe alors à côté du canon (feu de bouche flottant).
+	var body_origin := _body_origin(metadata, width, height)
+	var frame_position := -GeneratorAssets.frame_origin(metadata, 1)
+	OPS.blit(layer, image, body_origin + (frame_position - body_origin) * scale_factor,
+		Vector2.ZERO, Vector2(scale_factor, scale_factor), 0.0, 1.0)
+
+
+static func _body_origin(metadata: Dictionary, width: int, height: int) -> Vector2:
+	## Point d'enregistrement du <use id="body"> de la base dans le repère de
+	## la texture (SVG de frame FFDec) ; à défaut, le centre du canevas.
+	var value: Variant = metadata.get("bodyOrigin", null)
+	if typeof(value) == TYPE_ARRAY and (value as Array).size() >= 2:
+		var entries := value as Array
+		return Vector2(float(entries[0]), float(entries[1]))
+	return Vector2(float(width) / 2.0, float(height) / 2.0)
 
 
 static func _scan_bounds(image: Image, y: int) -> Vector2i:
@@ -538,3 +555,18 @@ static func _add_part(layer: Image, part_name: String, frame: int) -> void:
 
 static func _dict(value: Variant) -> Dictionary:
 	return value if typeof(value) == TYPE_DICTIONARY else {}
+
+
+static func recolor_alien_part(texture: Texture2D, palette_seed: int,
+		border: int = 2) -> Image:
+	## aplyColorsToTexture(40/42, aliensColor, 2, ...) : les mains et cous du
+	## grand alien sont recolorés par niveau comme le corps.
+	if texture == null:
+		return null
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return null
+	image = image.duplicate()
+	if image.is_compressed():
+		image.decompress()
+	return OPS.filter(image, PALETTES.alien(palette_seed), border)

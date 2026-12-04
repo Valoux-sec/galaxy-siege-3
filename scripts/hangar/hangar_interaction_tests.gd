@@ -112,42 +112,6 @@ func _run() -> void:
 			var moved_again := _state.get_module(rifle.id)
 			_check("riffle déplacé en (3,2)", moved_again != null and moved_again.cell == Vector2i(3, 2))
 
-	_start("bouton atelier")
-	var craft_events: Array = []
-	_overlay.craft_requested.connect(func() -> void: craft_events.append(true))
-	_overlay.call("_begin_press", Vector2(650, 388))
-	_overlay.call("_end_press", Vector2(650, 388))
-	_check("clic Btn_craft émet craft_requested", craft_events.size() == 1,
-		str(craft_events.size()))
-
-	_start("atelier : répartition et fabrication")
-	var craft_state := ShipState.create_default(catalog)
-	craft_state.crystals_r = 5
-	craft_state.crystals_g = 5
-	craft_state.crystals_b = 5
-	craft_state.engineers = 6
-	var craft := CraftOverlay.new()
-	craft.size = Vector2(App.STAGE_SIZE)
-	add_child(craft)
-	craft.set_state(craft_state)
-	await get_tree().process_frame
-	craft.call("_click", CraftOverlay.PLUS_R.get_center())
-	craft.call("_click", CraftOverlay.PLUS_G.get_center())
-	craft.call("_click", CraftOverlay.PLUS_B.get_center())
-	_check("un cristal de chaque couleur alloué", int(craft.get("red")) == 1
-		and int(craft.get("green")) == 1 and int(craft.get("blue")) == 1)
-	var preview := craft.preview_module()
-	_check("aperçu au niveau R+G+B-2", preview != null and preview.level == 1)
-	craft.call("request_craft")
-	craft.set("_play_time", CraftOverlay.CRAFT_DURATION)
-	craft.call("_process", 0.0)
-	_check("fabrication terminée", not bool(craft.get("_playing")))
-	_check("module fabriqué ajouté au stock", _contains_module(craft_state, 50, 1))
-	_check("cristaux débités", craft_state.crystals_r == 4
-		and craft_state.crystals_g == 4 and craft_state.crystals_b == 4)
-	_check("répartition remise à zéro", int(craft.get("red")) == 0
-		and int(craft.get("green")) == 0 and int(craft.get("blue")) == 0)
-
 	_start("bouton LAUNCH")
 	var launch_events: Array = []
 	_overlay.launch_requested.connect(func() -> void: launch_events.append(true))
@@ -213,16 +177,147 @@ func _run() -> void:
 			if choices.size() >= 2:
 				var choice: Dictionary = choices[1]
 				var profile := game.controller.ship.source_state
-				var before := profile.modules.size()
+				var before := profile.get_store_modules().size()
 				var touch := InputEventScreenTouch.new()
 				touch.pressed = true
 				touch.position = stage.get_global_transform_with_canvas() * GameUI.REWARD_RECTS[1].get_center()
 				get_viewport().push_input(touch, true)
 				_check("seconde récompense validée", bool(game.get("_outcome_claimed")))
-				_check("module choisi ajouté au stock", profile.modules.size() == before + 1 \
-					and _contains_module(profile, int(choice["type"]), int(choice["level"])))
+				# LevelCongrats ne fait qu'unlockModule : le module reste à acheter.
+				_check("aucun module offert par la victoire",
+					profile.get_store_modules().size() == before)
 				_check("niveau choisi débloqué", ProgressRules.is_unlocked(profile,
 					int(choice["type"]), int(choice["level"])))
+
+	_start("réacteurs et orientation du hangar")
+	# Module.getNew : `r = 4.71238898`, identique à la vue en vol.
+	_check("modules tournés de -90°",
+		is_equal_approx(HangarAssets.MODULE_ART_ROTATION, -PI / 2.0)
+		and is_equal_approx(HangarAssets.MODULE_ART_ROTATION, GameView.MODULE_ART_ROTATION))
+	_check("textures de réacteur", HangarAssets.texture(79) != null
+		and HangarAssets.texture(119) != null)
+	var engines: Array = _overlay.call("_engine_module_ids")
+	_check("au plus deux réacteurs", engines.size() <= 2, str(engines.size()))
+	for module_id in engines:
+		var module: ShipModule = _state.get_module(str(module_id))
+		_check("réacteur sur un module du bas", module != null
+			and _state.grid.module_at(module.cell + Vector2i.DOWN).is_empty())
+
+	_start("atelier : répartition et fabrication")
+	_state.engineers = 4
+	_state.crystals_r = 2
+	_state.crystals_g = 2
+	_state.crystals_b = 2
+	var craft := CraftOverlay.new()
+	craft.size = Vector2(App.STAGE_SIZE)
+	add_child(craft)
+	craft.set_state(_state)
+	_check("répartition initiale vide", craft.red == 0 and craft.green == 0 and craft.blue == 0)
+	_check("ajout libre quand la couleur est à zéro", craft.can_increase("R"))
+	craft.call("_begin_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
+	craft.call("_end_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
+	_check("cristal R alloué", craft.red == 1)
+	_check("aperçu incomplet", craft.preview_module() == null and craft.error_key() == "NEED_GC")
+	for color in ["G", "B"]:
+		var add_rect: Rect2 = CraftOverlay.ADD_RECTS[color]
+		craft.call("_begin_press", add_rect.get_center())
+		craft.call("_end_press", add_rect.get_center())
+	_check("un cristal de chaque couleur", craft.red == 1 and craft.green == 1
+		and craft.blue == 1)
+	var preview: ShipModule = craft.preview_module()
+	_check("aperçu type 50 niveau 1", preview != null and preview.type_id == 50
+		and preview.level == 1)
+	craft.call("_begin_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
+	craft.call("_end_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
+	_check("second cristal R accepté", craft.red == 2)
+	_check("limite d'ingénieurs atteinte", not craft.can_increase("R"))
+	craft.call("_begin_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
+	craft.call("_end_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
+	_check("troisième cristal R refusé", craft.red == 2)
+	_check("alerte ingénieurs", float(craft.get("_alert_timer")) > 0.0)
+	craft.call("_begin_press", (CraftOverlay.REMOVE_RECTS["R"] as Rect2).get_center())
+	craft.call("_end_press", (CraftOverlay.REMOVE_RECTS["R"] as Rect2).get_center())
+	_check("cristal R retiré", craft.red == 1)
+	_check("retrait impossible sous un cristal", not craft.remove("R") and craft.red == 1)
+	var store_before := _state.get_store_modules().size()
+	var ok_center := CraftOverlay.OK_RECT.get_center()
+	craft.call("_begin_press", ok_center)
+	craft.call("_end_press", ok_center)
+	var crafted_module: ShipModule = _state.get_store_modules().back()
+	_check("module type 50 dans le stock",
+		_state.get_store_modules().size() == store_before + 1
+		and crafted_module.type_id == 50 and crafted_module.level == 1)
+	_check("cristaux débités", _state.crystals_r == 1 and _state.crystals_g == 1
+		and _state.crystals_b == 1)
+	_check("répartition remise à zéro", craft.red == 0 and craft.green == 0
+		and craft.blue == 0)
+	craft.call("_begin_press", ok_center)
+	craft.call("_end_press", ok_center)
+	_check("fabrication sans répartition refusée",
+		_state.get_store_modules().size() == store_before + 1
+		and craft.error_key() == "NEED_RC")
+	var dry_state := ShipState.create_default()
+	dry_state.engineers = 4
+	dry_state.crystals_r = 1
+	var dry := CraftOverlay.new()
+	dry.size = Vector2(App.STAGE_SIZE)
+	add_child(dry)
+	dry.set_state(dry_state)
+	dry.call("add", "R")
+	dry.call("add", "R")
+	_check("cristaux épuisés refusés", dry.red == 1
+		and dry.status_message == DataStore.get_text("NOCRYSTALS"))
+	dry.queue_free()
+	var backs: Array = []
+	craft.back_requested.connect(func() -> void: backs.append(true))
+	craft.call("_begin_press", CraftOverlay.BACK_RECT.get_center())
+	craft.call("_end_press", CraftOverlay.BACK_RECT.get_center())
+	_check("retour vers le hangar", backs.size() == 1)
+	craft.queue_free()
+
+	_start("atelier : bouton du hangar")
+	var craft_events: Array = []
+	_overlay.craft_requested.connect(func() -> void: craft_events.append(true))
+	_state.engineers = 3
+	_overlay.set_state(_state)
+	_overlay.call("_begin_press", HangarOverlay.LAB_RECT.get_center())
+	_overlay.call("_end_press", HangarOverlay.LAB_RECT.get_center())
+	_check("bouton masqué avec trois ingénieurs", craft_events.is_empty())
+	_state.engineers = 4
+	_overlay.call("_begin_press", HangarOverlay.LAB_RECT.get_center())
+	_overlay.call("_end_press", HangarOverlay.LAB_RECT.get_center())
+	_check("bouton atelier actif", craft_events.size() == 1, str(craft_events.size()))
+
+	_start("atelier : entrée depuis le hangar")
+	var lab_state := ShipState.create_default()
+	lab_state.engineers = 4
+	var lab_hangar: Control = HANGAR_SCREEN.new()
+	lab_hangar.size = Vector2(App.STAGE_SIZE)
+	host.add_child(lab_hangar)
+	lab_hangar.call("setup", {"state": lab_state, "savePath": "user://craft_route_test.json"})
+	await get_tree().process_frame
+	var lab_overlay := lab_hangar.get("overlay") as HangarOverlay
+	var lab_view: Node = lab_hangar.get("_base_view")
+	var hidden_names: Variant = lab_view.get("hidden_names")
+	_check("bouton atelier visible dans le décor", not hidden_names.has("labBtn"))
+	lab_state.engineers = 3
+	lab_hangar.call("_refresh_lab_button")
+	hidden_names = lab_view.get("hidden_names")
+	_check("bouton atelier masqué dans le décor", hidden_names.has("labBtn"))
+	lab_state.engineers = 4
+	lab_hangar.call("_refresh_lab_button")
+	lab_overlay.call("_begin_press", HangarOverlay.LAB_RECT.get_center())
+	lab_overlay.call("_end_press", HangarOverlay.LAB_RECT.get_center())
+	await get_tree().process_frame
+	_check("route craft active", Router.current_route == "craft", Router.current_route)
+	var craft_screen := Router.current_screen
+	_check("écran atelier instancié", craft_screen != null and craft_screen.get("overlay") != null)
+	_check("état de l'atelier transmis", craft_screen != null
+		and craft_screen.call("get_state") == lab_state)
+	for suffix in ["", ".bak", ".tmp"]:
+		var path := ProjectSettings.globalize_path("user://craft_route_test.json" + suffix)
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 
 	var report := {
 		"ok": _failures == 0,
