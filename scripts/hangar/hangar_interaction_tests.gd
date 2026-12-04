@@ -202,6 +202,42 @@ func _run() -> void:
 		var module: ShipModule = _state.get_module(str(module_id))
 		_check("réacteur sur un module du bas", module != null
 			and _state.grid.module_at(module.cell + Vector2i.DOWN).is_empty())
+	# Flammes : la timeline `engine.f.tl` tourne dans le hangar de l'original ;
+	# elle doit s'animer, rester collée à la buse et se figer en mode rendu pour
+	# garder les captures reproductibles.
+	_overlay.set_render_mode(false)
+	_overlay.flame_clock = 0.0
+	var rest_flame: Dictionary = _overlay.call("reactor_flame_pose")
+	_overlay.flame_clock = 10.0 / 60.0
+	var mid_flame: Dictionary = _overlay.call("reactor_flame_pose")
+	_overlay.flame_clock = 29.0 / 60.0
+	var deep_flame: Dictionary = _overlay.call("reactor_flame_pose")
+	_check("flamme du hangar animée",
+		is_equal_approx(float(rest_flame["scaleX"]), 0.99)
+		and is_equal_approx(float(mid_flame["scaleX"]), 0.8)
+		and is_equal_approx(float(deep_flame["scaleX"]), 0.58),
+		"%s / %s / %s" % [rest_flame["scaleX"], mid_flame["scaleX"],
+			deep_flame["scaleX"]])
+	_check("flamme du hangar collée à la buse",
+		is_equal_approx(float(rest_flame["offset"]), HangarAssets.flame_offset(0.99))
+		and float(deep_flame["offset"]) < float(rest_flame["offset"]),
+		"%s / %s" % [rest_flame["offset"], deep_flame["offset"]])
+	_overlay.call("_process", 0.5)
+	_check("flamme du hangar avance avec le temps",
+		is_equal_approx(float(_overlay.get("flame_clock")), 0.5 + 29.0 / 60.0),
+		str(_overlay.get("flame_clock")))
+	_overlay.set_render_mode(true)
+	_overlay.flame_clock = 7.0
+	var frozen_flame: Dictionary = _overlay.call("reactor_flame_pose")
+	_check("flamme figée en mode rendu", not bool(_overlay.get("flame_animated"))
+		and float(frozen_flame["frames"]) == 0.0
+		and is_equal_approx(float(frozen_flame["scaleX"]), 0.99), str(frozen_flame))
+	_overlay.call("_process", 1.0)
+	_check("horloge du hangar figée en mode rendu",
+		is_equal_approx(float(_overlay.get("flame_clock")), 7.0),
+		str(_overlay.get("flame_clock")))
+	_overlay.set_render_mode(false)
+	_overlay.flame_clock = 0.0
 
 	_start("atelier : répartition et fabrication")
 	_state.engineers = 4

@@ -95,6 +95,7 @@ func _configure(params: Dictionary) -> void:
 		if state.modules.is_empty():
 			state = ShipState.create_default(catalog)
 	overlay.set_state(state, str(params.get("selected", "")))
+	overlay.set_render_mode(_render_mode)
 	_refresh_lab_button()
 	Audio.enter_scene("hangar")
 	queue_redraw()
@@ -217,6 +218,8 @@ func set_preview_state(value: ShipState, selected: String = "") -> void:
 	_configured = true
 	if overlay != null:
 		overlay.set_state(value, selected)
+		# Aperçu des rendus : flammes figées sur la pose de la frame 0.
+		overlay.set_render_mode(true)
 		_refresh_lab_button()
 
 

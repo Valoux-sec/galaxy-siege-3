@@ -59,6 +59,11 @@ var _flash_timer := 0.0
 var _lab_flash_timer := 0.0
 var _status_message := ""
 var _status_timer := 0.0
+## Flammes de réacteur : l'objet `engine` de l'original garde son clip dans le
+## hangar, donc la timeline `engine.f.tl` y tourne. En mode rendu elle est figée
+## pour que les captures restent reproductibles au pixel près.
+var flame_animated := true
+var flame_clock := 0.0
 var _status_error := false
 
 
@@ -113,6 +118,12 @@ func announce_lab_unlock() -> void:
 
 
 func _process(delta: float) -> void:
+	# Mode rendu : le temps du hangar est figé (flamme, éclats, messages) pour
+	# que les captures restent reproductibles au pixel près.
+	if not flame_animated:
+		return
+	flame_clock += delta
+	queue_redraw()
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
 		queue_redraw()
@@ -267,6 +278,29 @@ func _engine_module_ids() -> Array:
 	return result
 
 
+func set_render_mode(value: bool) -> void:
+	## Captures reproductibles : la flamme reste sur la pose de la frame 0.
+	flame_animated = not value
+	if not flame_animated:
+		flame_clock = 0.0
+	queue_redraw()
+
+
+func reactor_flame_pose() -> Dictionary:
+	## Pose courante de la flamme : la timeline de `engine.f.tl` avance à
+	## 60 images par seconde, comme `MEngine.fps` en vol ; son bord visible
+	## reste collé à la plaque et le centre se rapproche quand elle se rétracte.
+	var frames := 0.0
+	if flame_animated:
+		frames = fposmod(flame_clock * 60.0, HangarAssets.FLAME_CYCLE)
+	var scale_x := HangarAssets.flame_scale_x(frames)
+	return {
+		"frames": frames,
+		"scaleX": scale_x,
+		"offset": HangarAssets.flame_offset(scale_x),
+	}
+
+
 func _draw_engine(center: Vector2) -> void:
 	var root := HangarAssets.MODULE_ART_ROTATION
 	var plate := HangarAssets.texture(79, 0)
@@ -276,14 +310,17 @@ func _draw_engine(center: Vector2) -> void:
 			root, Vector2.ONE)
 		draw_texture_rect(plate, Rect2(-size / 2.0, size), false, Color(1, 1, 1, 0.85))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# Flamme au repos : l'objet `engine` la laisse visible dans le hangar,
-	# avec le scaleX haut du tween (0,99).
+	# Flamme : la timeline `engine.f.tl` tourne dans le hangar, avec le même
+	# calage que la vue en vol (bord visible collé à la plaque).
 	var flame := HangarAssets.texture(119, 0)
 	if flame == null:
 		return
 	var flame_size := flame.get_size()
-	draw_set_transform(center + HangarAssets.ENGINE_FLAME_OFFSET.rotated(root),
-		root, Vector2(0.99, 1))
+	var pose := reactor_flame_pose()
+	var flame_scale := float(pose["scaleX"])
+	var flame_position := Vector2(HangarAssets.ENGINE_PLATE_OFFSET.x - float(pose["offset"]), 0)
+	draw_set_transform(center + flame_position.rotated(root), root,
+		Vector2(flame_scale, 1))
 	draw_texture_rect(flame, Rect2(-flame_size / 2.0, flame_size), false,
 		Color(1, 1, 1, 0.7))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
