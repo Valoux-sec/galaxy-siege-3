@@ -10,6 +10,10 @@ extends RefCounted
 const SHOOTER_TYPES := [10, 15, 30, 35, 36, 50]
 const CABIN_TYPES := [0, 1, 2, 3]
 const SHIELD_TYPES := [20, 40]
+## Module.updateView : les types 55/56/57 portent un bouton `mod_*` cliquable
+## (41 x 41, centré sur le module) au lieu d'une arme.
+const BUTTON_TYPES := [55, 56, 57]
+const BUTTON_RADIUS := 21.0
 
 var source: ShipModule = null
 var id := ""
@@ -34,6 +38,8 @@ var current_delay := 22
 var bullet_type := 0
 var is_shooter := false
 var is_shield := false
+var is_button := false
+var button_used := false
 var control := 0
 var fuel := 0
 var capacity := 0
@@ -61,6 +67,8 @@ func setup(module: ShipModule) -> void:
 	capacity = int(module.stat("capacity", 0))
 	is_shooter = type_id in SHOOTER_TYPES
 	is_shield = type_id in SHIELD_TYPES
+	is_button = type_id in BUTTON_TYPES
+	button_used = false
 	match type_id:
 		15:
 			bullet_type = 1
@@ -93,6 +101,15 @@ func is_grabber() -> bool:
 
 func is_fuel() -> bool:
 	return type_id == 5
+
+
+func can_use_button() -> bool:
+	return is_button and alive and not button_used
+
+
+func button_hit(world_position: Vector2) -> bool:
+	return can_use_button() \
+		and position.distance_to(world_position) <= BUTTON_RADIUS
 
 
 func shield_field_radius() -> float:
@@ -145,6 +162,7 @@ func to_dict() -> Dictionary:
 		"maxHp": max_hp,
 		"alive": alive,
 		"damage": damage,
+		"buttonUsed": button_used,
 		"range": weapon_range,
 		"delay": delay,
 		"gunAngle": gun.angle if gun != null else 0.0,

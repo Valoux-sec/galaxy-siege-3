@@ -130,8 +130,12 @@ func _test_catalog() -> void:
 	_check("tous les identifiants ont un nom", _all_named())
 	_check("musiques et effets forment une partition",
 		_partition_ok(), "doublons ou identifiant hors 1..62")
-	_check("les sons incertains restent documentés", int(statuses.get("uncertain", 0)) >= 2,
+	_check("les sons incertains restent documentés", int(statuses.get("uncertain", 0)) >= 1,
 		JSON.stringify(statuses))
+	_check("bombe atomique, soin et appel confirmés",
+		Catalog.usage_status(26) == "confirmed"
+		and Catalog.usage_status(38) == "confirmed"
+		and Catalog.usage_status(56) == "confirmed")
 	_end()
 
 
