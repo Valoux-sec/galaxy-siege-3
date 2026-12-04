@@ -77,6 +77,17 @@ func _controller(level_x: int = 0, state: ShipState = null) -> GameController:
 	return controller
 
 
+func _last_shield_arc(controller: GameController, at: Vector2) -> GameEffect:
+	## Dernier arc `shield_f` créé au module `at` (le blocage en ajoute un).
+	for index in range(controller.projectiles.effects.size() - 1, -1, -1):
+		var effect := controller.projectiles.effects[index] as GameEffect
+		if effect == null or effect.timeline_kind != "shield_f":
+			continue
+		if effect.anchor.distance_to(at) < 0.5:
+			return effect
+	return null
+
+
 func _test_inventory() -> void:
 	_start("inventaire des ennemis")
 	_check("base chargée", db != null and db.loaded)
@@ -530,6 +541,12 @@ func _test_boss_attacks() -> void:
 		_check("rayon coupé sur le cercle",
 			(guard_ray["end"] as Vector2).distance_to(guard_module.position)
 				<= guard_field.bounds + 0.5)
+		# L'arc au contact regarde le départ du rayon, pas le haut par défaut.
+		var guard_arc := _last_shield_arc(ray_guard, guard_module.position)
+		var toward_ray := (path_start - guard_module.position).normalized()
+		_check("arc au contact vers le rayon", guard_arc != null
+			and guard_arc.direction.dot(toward_ray) > 0.99,
+			str(guard_arc.direction if guard_arc != null else Vector2.ZERO))
 	# Bras ravisseur niveau 1.
 	var taker_controller := _controller(1)
 	taker_controller.debug_activate_boss()

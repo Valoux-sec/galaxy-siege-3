@@ -349,16 +349,15 @@ func _shield_blocking(start: Vector2, end: Vector2) -> Dictionary:
 
 func _hit_shield(start: Vector2, blocker: Dictionary, amount: int, frame: int,
 		kind: String) -> bool:
-	## Fait encaisser le bouclier à la place du module, avec l'arc au contact
-	## tourné vers l'attaquant (par défaut `_damage_module_target` le dessine
-	## vers le haut). Retourne faux si le champ n'est plus ciblable.
+	## Fait encaisser le bouclier à la place du module. `impulse` suit
+	## l'attaquant vers le module (comme `_damage_module_target`) :
+	## `create_shield_hit` en tire la direction module -> attaquant et pose
+	## l'arc au contact de ce côté. Retourne faux si le champ n'est plus
+	## ciblable.
 	var field := blocker["target"] as CombatTarget
 	if field == null or not damage_callback.is_valid():
 		return false
-	var direction := start - field.position
-	if direction.length_squared() <= 0.000001:
-		direction = Vector2.UP
-	damage_callback.call(field, amount, direction.normalized())
+	damage_callback.call(field, amount, field.position - start)
 	attack_events.append({"type": kind, "frame": frame, "target": field.id})
 	return true
 

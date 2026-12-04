@@ -122,7 +122,7 @@ d'entrée et c'est le bouclier qui encaisse. Les aliens accrocheurs
 (`AlienSpy`) ne sont pas des projectiles et ne sont pas interceptés.
 
 Contrôles après ce correctif : `--verify-game` **300 / 300**, `--verify-enemies`
-**883 / 883** et `--verify-ship` **160 / 160**, 0 échec. Le tableau du § 3 reste la photo
+**884 / 884** et `--verify-ship` **160 / 160**, 0 échec. Le tableau du § 3 reste la photo
 du 1er décembre (216 et 247 contrôles).
 
 ### 2.7 Écran atelier `craft` (3 décembre 2026)

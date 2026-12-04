@@ -156,9 +156,8 @@ func step() -> void:
 	weapons.update(state.time_frames)
 	# Le champ de force des boucliers est vérifié avant les modules : un tir
 	# ennemi qui entre dans le rond est bloqué et renvoyé, même s'il visait
-	# une autre pièce. Les cibles sont recalées d'abord pour que le disque de
-	# collision coïncide avec le cercle dessiné à cette frame.
-	enemies.sync_module_targets()
+	# une autre pièce. Les cibles ont été recalées avant le contexte, donc le
+	# disque de collision est le cercle dessiné à cette frame.
 	projectiles.update(weapons.targets, enemies.shield_fields)
 	_resolve_projectile_hits()
 	enemies.post_projectiles(state.time_frames)
