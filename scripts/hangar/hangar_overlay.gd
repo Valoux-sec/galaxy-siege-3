@@ -27,6 +27,8 @@ const LAB_RECT := Rect2(623, 362, 60, 52)
 const MODULES_RECT := Rect2(554, 362, 60, 52)
 const SELL_RECT := Rect2(462, 401, 112, 24)
 const CONTAINER_RECT := Rect2(78, 318, 150, 22)
+## Durée du rappel visuel sur l'atelier quand il vient d'être débloqué.
+const LAB_FLASH_DURATION := 3.0
 
 const GRID_ORIGIN := Vector2(278, 110)
 const CELL := 50.0
@@ -54,6 +56,7 @@ var _container_down := false
 var _hover_key := ""
 var _flash_cells: Array = []
 var _flash_timer := 0.0
+var _lab_flash_timer := 0.0
 var _status_message := ""
 var _status_timer := 0.0
 var _status_error := false
@@ -97,9 +100,24 @@ func lab_visible() -> bool:
 	return state != null and state.engineers > 3
 
 
+func announce_lab_unlock() -> void:
+	## Le bouton atelier vient d'apparaître dans le décor : message explicite et
+	## cadre animé sur `LAB_RECT` (`_draw_lab_flash`), pour qu'il ne passe pas
+	## inaperçu au milieu de l'écran du hangar.
+	_lab_flash_timer = LAB_FLASH_DURATION
+	_status_error = false
+	_status_message = "Ingénieur recruté (%d) — atelier débloqué" % (
+		state.engineers if state != null else 0)
+	_status_timer = 4.0
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
+		queue_redraw()
+	if _lab_flash_timer > 0.0:
+		_lab_flash_timer = maxf(0.0, _lab_flash_timer - delta)
 		queue_redraw()
 	if _status_timer > 0.0:
 		_status_timer = maxf(0.0, _status_timer - delta)
@@ -120,6 +138,7 @@ func _draw() -> void:
 	_draw_description()
 	_draw_containers()
 	_draw_modules_button()
+	_draw_lab_flash()
 	_draw_hover_highlight()
 	_draw_flash()
 
@@ -469,6 +488,18 @@ func _draw_modules_button() -> void:
 			Color(0.66, 0.9, 0.9, 0.9))
 
 
+func _draw_lab_flash() -> void:
+	## Le bouton atelier apparaît dans le décor (`labBtn`) dès quatre
+	## ingénieurs : un cadre animé et le message de `announce_lab_unlock`
+	## évitent que le joueur le découvre par hasard.
+	if _lab_flash_timer <= 0.0:
+		return
+	var alpha := clampf(_lab_flash_timer / LAB_FLASH_DURATION, 0.0, 1.0)
+	draw_rect(LAB_RECT, Color(0.36, 0.95, 0.72, 0.18 * alpha), true)
+	draw_rect(LAB_RECT.grow(2.0), Color(0.36, 0.95, 0.72, 0.45 + 0.45 * alpha),
+		false, 2.0)
+
+
 func _draw_flash() -> void:
 	if _flash_timer <= 0.0:
 		return
@@ -762,6 +793,7 @@ func _end_press(position: Vector2) -> void:
 func _open_container() -> void:
 	if state == null:
 		return
+	var lab_before := lab_visible()
 	var result := state.open_container()
 	if bool(result.get("ok", false)):
 		_status_error = false
@@ -778,6 +810,8 @@ func _open_container() -> void:
 		_status_error = true
 		_status_message = str(result.get("reason", "Ouverture impossible."))
 	_status_timer = 2.5
+	if bool(result.get("ok", false)) and lab_visible() and not lab_before:
+		announce_lab_unlock()
 	queue_redraw()
 
 

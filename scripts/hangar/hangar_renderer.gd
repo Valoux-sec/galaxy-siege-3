@@ -51,6 +51,11 @@ func _run() -> void:
 		var state: ShipState = config["state"]
 		var selected := _selected_for(str(config["name"]), state)
 		screen.call("set_preview_state", state, selected)
+		if str(config["name"]) == "hangar-craft-button":
+			# Reproduit le retour visuel du déblocage (message + cadre animé).
+			var overlay: Node = screen.get("overlay")
+			if overlay != null:
+				overlay.call("announce_lab_unlock")
 		await get_tree().process_frame
 		await get_tree().process_frame
 		await get_tree().process_frame

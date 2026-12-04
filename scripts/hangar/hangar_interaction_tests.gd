@@ -288,6 +288,42 @@ func _run() -> void:
 	_overlay.call("_end_press", HangarOverlay.LAB_RECT.get_center())
 	_check("bouton atelier actif", craft_events.size() == 1, str(craft_events.size()))
 
+	_start("atelier : retour visuel au déblocage")
+	var unlock_state := ShipState.create_default()
+	unlock_state.engineers = 3
+	unlock_state.containers.append(-30)
+	var unlock_overlay := HangarOverlay.new()
+	unlock_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(unlock_overlay)
+	unlock_overlay.set_state(unlock_state, "")
+	_check("atelier fermé à trois ingénieurs", not unlock_overlay.lab_visible())
+	unlock_overlay.call("_open_container")
+	_check("quatre ingénieurs après le conteneur", unlock_state.engineers == 4,
+		str(unlock_state.engineers))
+	_check("message de déblocage",
+		str(unlock_overlay.get("_status_message")).contains("atelier"),
+		str(unlock_overlay.get("_status_message")))
+	_check("cadre animé sur le bouton atelier",
+		float(unlock_overlay.get("_lab_flash_timer")) > 0.0)
+	unlock_overlay.call("_process", HangarOverlay.LAB_FLASH_DURATION + 0.1)
+	_check("cadre éteint après le délai",
+		is_zero_approx(float(unlock_overlay.get("_lab_flash_timer"))))
+	var again_state := ShipState.create_default()
+	again_state.engineers = 4
+	again_state.containers.append(-30)
+	var again_overlay := HangarOverlay.new()
+	again_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(again_overlay)
+	again_overlay.set_state(again_state, "")
+	again_overlay.call("_open_container")
+	_check("pas de cadre quand l'atelier est déjà ouvert",
+		is_zero_approx(float(again_overlay.get("_lab_flash_timer"))))
+	_check("message d'ingénieur simple",
+		str(again_overlay.get("_status_message")) == "Ingénieur recruté (5)",
+		str(again_overlay.get("_status_message")))
+	unlock_overlay.queue_free()
+	again_overlay.queue_free()
+
 	_start("inspection des modules : bouton du hangar")
 	var module_events: Array = []
 	_overlay.modules_requested.connect(func() -> void: module_events.append(true))
