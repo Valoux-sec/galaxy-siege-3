@@ -58,6 +58,7 @@ func _build() -> void:
 	overlay.state_changed.connect(_on_state_changed)
 	overlay.launch_requested.connect(_on_launch_requested)
 	overlay.back_requested.connect(_on_back_requested)
+	overlay.grid_shift_changed.connect(_on_grid_shift_changed)
 	_stage.add_child(overlay)
 
 
@@ -99,6 +100,11 @@ func _on_state_changed() -> void:
 		return
 	if not state.save_to_file(_save_path):
 		push_warning("[Map] sauvegarde impossible : %s" % state.error)
+
+
+func _on_grid_shift_changed(value: Vector2) -> void:
+	if _base_view != null:
+		_base_view.call("set_fill_shift", MapOverlay.GRID_NODE, value)
 
 
 func _on_launch_requested(level_x: int, level_y: int) -> void:
@@ -149,6 +155,12 @@ func set_preview_state(value: ShipState) -> void:
 func set_preview_shift(value: int) -> void:
 	if overlay != null:
 		overlay.set_shift(value)
+
+
+func set_preview_grid_shift(value: Vector2) -> void:
+	## Décalage fixe pour un rendu reproductible du parallaxe.
+	if overlay != null:
+		overlay.set_grid_shift(value)
 
 
 func get_state() -> ShipState:

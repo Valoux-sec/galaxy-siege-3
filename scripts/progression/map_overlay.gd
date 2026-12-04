@@ -7,6 +7,9 @@ extends Control
 signal state_changed
 signal launch_requested(level_x: int, level_y: int)
 signal back_requested
+## Décalage visuel signé de la grille de fond, en tours de texture. Le rendu
+## ramène chaque axe dans [0, 1) ; la valeur peut donc dépasser ces bornes.
+signal grid_shift_changed(value: Vector2)
 
 const OK_RECT := Rect2(672, 414, 62, 52)
 const CANCEL_RECT := Rect2(746, 414, 62, 52)
@@ -25,6 +28,11 @@ const PAN_MAX_SPEED := 2200.0
 ## Course verticale : la carte se laisse tirer un peu, puis revient en place.
 const PAN_VERTICAL := 90.0
 const PAN_SETTLE := 18.0
+## MapScene.as : `grid.x_shift += layer.xSpeed / -128`. Le décalage visuel
+## va dans le même sens que la carte ; à 64 px par tuile, cela fait un
+## demi-pixel de grille par pixel de carte.
+const GRID_PARALLAX_DIVISOR := 128.0
+const GRID_NODE := "grid"
 
 var state: ShipState = null
 var shift_x := 0
@@ -35,6 +43,7 @@ var mouse_position := Vector2.ZERO
 var mouse_inside := false
 var show_info := false
 var view_offset := Vector2.ZERO
+var grid_shift := Vector2.ZERO
 var _press_position := Vector2.ZERO
 var _press_key := ""
 var _touch_active := false
@@ -66,6 +75,7 @@ func set_state(value: ShipState) -> void:
 	state = value
 	shift_x = clampi(state.current_level.x if state != null else 0, 0, ProgressRules.FINAL_LEVEL)
 	view_offset = Vector2.ZERO
+	set_grid_shift(Vector2.ZERO)
 	_described = {}
 	_panning = false
 	_pan_velocity = Vector2.ZERO
@@ -86,6 +96,21 @@ func set_shift(value: int) -> void:
 	if selected_key.is_empty():
 		_choose_default()
 	queue_redraw()
+
+
+func set_grid_shift(value: Vector2) -> void:
+	## Décalage forcé, utilisé par les rendus reproductibles. Le déplacement
+	## normal passe par `_advance_grid_shift` pour rester solidaire de la carte.
+	grid_shift = value
+	grid_shift_changed.emit(grid_shift)
+
+
+func _shift_user(value: int) -> void:
+	## Flèches, molette et Échap/Annuler : la carte saute d'une colonne, mais la
+	## grille doit suivre ce déplacement visuel comme elle suit un glissement.
+	var before := _scroll_position()
+	set_shift(value)
+	_advance_grid_shift(before)
 
 
 func _rebuild() -> void:
@@ -156,6 +181,7 @@ func selected_node() -> Dictionary:
 func _process(delta: float) -> void:
 	_time += delta
 	if not _panning:
+		var before := _scroll_position()
 		if _pan_velocity.length() > PAN_MIN_SPEED:
 			view_offset += _pan_velocity * delta
 			_pan_velocity *= exp(-PAN_FRICTION * delta)
@@ -164,6 +190,7 @@ func _process(delta: float) -> void:
 		else:
 			_pan_velocity = Vector2.ZERO
 			_settle_view(delta)
+		_advance_grid_shift(before)
 	queue_redraw()
 
 
@@ -197,9 +224,11 @@ func _pan_step(position: Vector2) -> void:
 		clampf(lerpf(_pan_velocity.x, measured.x, 0.5), -PAN_MAX_SPEED, PAN_MAX_SPEED),
 		clampf(lerpf(_pan_velocity.y, measured.y, 0.5), -PAN_MAX_SPEED, PAN_MAX_SPEED))
 	_last_motion = now
+	var before := _scroll_position()
 	view_offset += step
 	_wrap_view()
 	_clamp_view()
+	_advance_grid_shift(before)
 
 
 func _wrap_view() -> void:
@@ -218,6 +247,22 @@ func _wrap_view() -> void:
 		if shift_x == before:
 			break
 		view_offset.x -= MapModel.X_STEP
+
+
+func _scroll_position() -> Vector2:
+	## Position visuelle continue de la carte : stable quand une colonne est
+	## recollée, car `set_shift` compense alors `view_offset` de X_STEP.
+	return Vector2(view_offset.x - float(shift_x) * MapModel.X_STEP, view_offset.y)
+
+
+func _advance_grid_shift(before: Vector2) -> void:
+	var delta := _scroll_position() - before
+	if delta.is_zero_approx():
+		return
+	grid_shift += delta / GRID_PARALLAX_DIVISOR
+	if grid_shift.is_zero_approx():
+		grid_shift = Vector2.ZERO
+	grid_shift_changed.emit(grid_shift)
 
 
 func _clamp_view() -> void:
@@ -499,7 +544,7 @@ func _gui_input(event: InputEvent) -> void:
 				return
 			# Molette : une colonne par cran, comme le défilement de la boutique.
 			var direction := -1 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1
-			set_shift(shift_x + direction)
+			_shift_user(shift_x + direction)
 			accept_event()
 			return
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
@@ -552,9 +597,9 @@ func _gui_input(event: InputEvent) -> void:
 					Audio.play_sfx(2)
 					_cancel()
 			KEY_LEFT:
-				set_shift(shift_x - 1)
+				_shift_user(shift_x - 1)
 			KEY_RIGHT:
-				set_shift(shift_x + 1)
+				_shift_user(shift_x + 1)
 			KEY_UP:
 				_select_vertical(-1)
 			KEY_DOWN:
@@ -725,7 +770,7 @@ func _cancel() -> void:
 		_pan_velocity = Vector2.ZERO
 		return
 	if shift_x != (state.current_level.x if state != null else shift_x):
-		set_shift(state.current_level.x)
+		_shift_user(state.current_level.x)
 		_choose_default()
 		return
 	back_requested.emit()

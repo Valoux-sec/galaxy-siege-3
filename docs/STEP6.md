@@ -68,7 +68,7 @@ Chaque niveau possède un nom déterministe généré par les listes `GALAXY_S`,
 - Une validation écrit le niveau courant, sauvegarde et ouvre le `hangar`,
   qui lance `game` avec ce niveau ; la fin de partie revient au hangar.
 
-Captures : `docs/renders/progress/map-start.png`,
+Captures : `docs/renders/progress/map-start.png`, `map-parallax.png`,
 `map-level30.png`, `map-level100.png`, `map-final.png`.
 
 ## 3. Progression
@@ -232,8 +232,9 @@ tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --render-progress=
 tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --render-game=docs/renders/game
 ```
 
-Le renderer a produit 5 captures de progression et 11 captures de jeu, sans
-échec. Les captures carte, boutique et victoire ont été inspectées visuellement.
+Le renderer a produit 6 captures de progression et 11 captures de jeu, sans
+échec. Les captures carte, parallaxe, boutique et victoire ont été inspectées
+visuellement.
 
 ## 8. Limites et incertitudes
 
@@ -252,9 +253,13 @@ et ne doivent pas être présentés comme validés :
    sur appareil. Le test des modules signale toujours cet écart de référence.
 5. **Interface** : les positions des nouveaux overlays sont calées sur les
    scènes extraites et les captures, mais ne sont pas un pixel-diff. La carte
-   défile en continu, mais sa grille de fond reste fixe (l'AS3 la décalait
-   d'un parallaxe `x_shift`) et le débattement vertical est borné à ±90 px,
-   avec retour en place au relâchement.
+   défile en continu et sa grille de fond suit le glissement avec le
+   parallaxe de l'AS3 (`x_shift += xSpeed / -128`, soit un demi-pixel de
+   grille par pixel de carte) ; le débattement vertical reste borné à ±90 px,
+   avec retour en place au relâchement. Aux bords horizontaux, la carte et la
+   grille s'arrêtent net, alors que `MScrollLayer` laissait un dépassement
+   élastique dans l'AS3. Les captures au repos partent d'un décalage nul ;
+   `map-parallax` fixe un décalage constant, indépendant du temps.
 6. **Langues** : les textes EN/RU extraits sont disponibles dans les données ;
    l'interface de cette étape utilise le jeu de textes par défaut. Aucun
    sélecteur de langue n'a été ajouté.

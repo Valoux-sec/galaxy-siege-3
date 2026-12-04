@@ -1,7 +1,7 @@
 extends Node
-## Captures de contrôle de l'étape 6 : carte (début, progression, fin) et
-## boutique. Lancer sans --headless pour que RenderingServer.frame_post_draw
-## produise les PNG :
+## Captures de contrôle de l'étape 6 : carte (début, parallaxe, progression,
+## fin) et boutique. Lancer sans --headless pour que
+## RenderingServer.frame_post_draw produise les PNG :
 ##   godot --path . -- --render-progress=docs/renders/progress
 
 const MAP_SCENE := preload("res://scenes/map.tscn")
@@ -39,6 +39,12 @@ func _run() -> void:
 
 	var start := ShipState.create_default(catalog)
 	await _capture_map("map-start", start)
+	# Décalage fixe : couvre le tracé non nul sans dépendre du temps ni d'un
+	# glissement réel.
+	await _capture_map("map-parallax", start, Vector2(0.37, 0.62))
+	if not _images_differ("map-start", "map-parallax"):
+		push_error("[ProgressRender] map-parallax est identique à map-start")
+		_failures += 1
 
 	var early := ShipState.create_default(catalog)
 	_complete_until(early, 29)
@@ -104,7 +110,8 @@ func _mid_position(state: ShipState, level_x: int) -> Vector2i:
 	return Vector2i(level_x, int(node.get("yLevel", 0)))
 
 
-func _capture_map(name: String, state: ShipState) -> void:
+func _capture_map(name: String, state: ShipState,
+		grid_shift: Vector2 = Vector2.ZERO) -> void:
 	var screen := MAP_SCENE.instantiate() as Control
 	_viewport.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -112,6 +119,7 @@ func _capture_map(name: String, state: ShipState) -> void:
 	screen.call("setup", {"renderMode": true})
 	screen.call("set_preview_state", state)
 	screen.call("set_preview_shift", state.current_level.x)
+	screen.call("set_preview_grid_shift", grid_shift)
 	await _save(name)
 	_viewport.remove_child(screen)
 	screen.queue_free()
@@ -127,6 +135,20 @@ func _capture_shop(name: String, state: ShipState) -> void:
 	await _save(name)
 	_viewport.remove_child(screen)
 	screen.queue_free()
+
+
+func _images_differ(first: String, second: String) -> bool:
+	## Une grille non décalée rendrait les deux captures identiques : c'est le
+	## seul oracle automatique du tracé non nul.
+	var first_image := Image.new()
+	var second_image := Image.new()
+	if first_image.load(output_dir.path_join("%s.png" % first)) != OK:
+		return false
+	if second_image.load(output_dir.path_join("%s.png" % second)) != OK:
+		return false
+	if first_image.get_size() != second_image.get_size():
+		return false
+	return first_image.get_data() != second_image.get_data()
 
 
 func _save(name: String) -> void:
@@ -145,9 +167,13 @@ func _save(name: String) -> void:
 		push_error("[ProgressRender] écriture impossible : %s" % path)
 		_failures += 1
 		return
+	var report_path := path.replace("\\", "/")
+	var project_root := ProjectSettings.globalize_path("res://").replace("\\", "/")
+	if report_path.begins_with(project_root):
+		report_path = report_path.trim_prefix(project_root)
 	_captures.append({
 		"name": name,
-		"path": path,
+		"path": report_path,
 		"width": image.get_width(),
 		"height": image.get_height(),
 	})
