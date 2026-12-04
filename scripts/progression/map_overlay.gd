@@ -12,9 +12,19 @@ const OK_RECT := Rect2(672, 414, 62, 52)
 const CANCEL_RECT := Rect2(746, 414, 62, 52)
 const INFO_RECT := Rect2(362, 412, 62, 52)
 const INFO_CLOSE_RECT := Rect2(646, 116, 88, 34)
-const PAN_THRESHOLD := 70.0
 const CLICK_THRESHOLD := 8.0
 const NODE_RADIUS := 30.0
+## Glissement : la carte suit le doigt 1:1, poursuit sur son élan puis se
+## recale sur la colonne la plus proche. MapScene.as faisait défiler `layer`
+## avec `xSpeed`/`ySpeed` et changeait de colonne tous les 210 px.
+const PAN_FRICTION := 4.5
+const PAN_MIN_SPEED := 45.0
+## Plafond de vitesse : un geste d'une frame ne doit pas envoyer la carte à
+## plusieurs centaines de pixels par seconde.
+const PAN_MAX_SPEED := 2200.0
+## Course verticale : la carte se laisse tirer un peu, puis revient en place.
+const PAN_VERTICAL := 90.0
+const PAN_SETTLE := 18.0
 
 var state: ShipState = null
 var shift_x := 0
@@ -24,11 +34,18 @@ var hover_key := ""
 var mouse_position := Vector2.ZERO
 var mouse_inside := false
 var show_info := false
+var view_offset := Vector2.ZERO
 var _press_position := Vector2.ZERO
 var _press_key := ""
-var _dragging := false
 var _touch_active := false
 var _time := 0.0
+var _panning := false
+var _pan_last := Vector2.ZERO
+var _pan_velocity := Vector2.ZERO
+var _last_motion := 0.0
+## Dernière planète décrite : MapScene.as laisse `descFrame` affiché pendant
+## le défilement, même quand l'étoile sort de la fenêtre.
+var _described: Dictionary = {}
 
 
 func _ready() -> void:
@@ -48,15 +65,25 @@ func _ready() -> void:
 func set_state(value: ShipState) -> void:
 	state = value
 	shift_x = clampi(state.current_level.x if state != null else 0, 0, ProgressRules.FINAL_LEVEL)
+	view_offset = Vector2.ZERO
+	_described = {}
+	_panning = false
+	_pan_velocity = Vector2.ZERO
 	_rebuild()
 	_choose_default()
 	queue_redraw()
+	# Sans focus, les flèches ne font rien : la carte doit pouvoir se déplacer
+	# au clavier dès son ouverture, sans clic préalable.
+	if is_inside_tree():
+		grab_focus.call_deferred()
 
 
 func set_shift(value: int) -> void:
 	shift_x = clampi(value, 0, ProgressRules.FINAL_LEVEL)
 	_rebuild()
-	if _node_by_key(selected_key).is_empty():
+	# La sélection est conservée même quand sa colonne sort de la fenêtre : elle
+	# revient avec elle, au lieu de sauter sur une autre planète en glissant.
+	if selected_key.is_empty():
 		_choose_default()
 	queue_redraw()
 
@@ -71,16 +98,29 @@ func _choose_default() -> void:
 		return
 	var current := _node_at_level(state.current_level.x, state.current_level.y)
 	if not current.is_empty() and bool(current["available"]):
-		selected_key = str(current["key"])
+		_select(current)
 		return
 	var available := _first_available()
 	if not available.is_empty():
-		selected_key = str(available["key"])
+		_select(available)
 		return
 	if not current.is_empty():
-		selected_key = str(current["key"])
+		_select(current)
 		return
 	selected_key = ""
+
+
+func _select(node: Dictionary) -> void:
+	selected_key = str(node["key"])
+	_described = node
+
+
+func described_node() -> Dictionary:
+	## Planète décrite : la sélection si elle est à l'écran, sinon la dernière
+	## planète décrite (le cadre de description reste rempli pendant le
+	## défilement, comme dans MapScene.as).
+	var node := selected_node()
+	return node if not node.is_empty() else _described
 
 
 func _first_available() -> Dictionary:
@@ -115,7 +155,103 @@ func selected_node() -> Dictionary:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if not _panning:
+		if _pan_velocity.length() > PAN_MIN_SPEED:
+			view_offset += _pan_velocity * delta
+			_pan_velocity *= exp(-PAN_FRICTION * delta)
+			_wrap_view()
+			_clamp_view()
+		else:
+			_pan_velocity = Vector2.ZERO
+			_settle_view(delta)
 	queue_redraw()
+
+
+func _now() -> float:
+	return float(Time.get_ticks_msec()) / 1000.0
+
+
+func _maybe_start_pan(position: Vector2) -> void:
+	## Un glissement commencé sur une planète bascule en déplacement de carte :
+	## le clic a déjà sélectionné l'étoile, mais rien ne doit être confirmé.
+	if _panning or _press_key != "node":
+		return
+	if position.distance_to(_press_position) <= CLICK_THRESHOLD:
+		return
+	_press_key = ""
+	_panning = true
+	_pan_last = _press_position
+	_pan_velocity = Vector2.ZERO
+	_last_motion = _now()
+
+
+func _pan_step(position: Vector2) -> void:
+	var step := position - _pan_last
+	_pan_last = position
+	if step.is_zero_approx():
+		return
+	var now := _now()
+	var elapsed := maxf(0.008, now - _last_motion)
+	var measured := step / elapsed
+	_pan_velocity = Vector2(
+		clampf(lerpf(_pan_velocity.x, measured.x, 0.5), -PAN_MAX_SPEED, PAN_MAX_SPEED),
+		clampf(lerpf(_pan_velocity.y, measured.y, 0.5), -PAN_MAX_SPEED, PAN_MAX_SPEED))
+	_last_motion = now
+	view_offset += step
+	_wrap_view()
+	_clamp_view()
+
+
+func _wrap_view() -> void:
+	# Une colonne entière est traversée : on décale la fenêtre du modèle et on
+	# compense `view_offset` de la même distance pour que rien ne saute à
+	# l'écran (MapScene.as `while layer.x < -210`).
+	while view_offset.x <= -MapModel.X_STEP:
+		var before := shift_x
+		set_shift(shift_x + 1)
+		if shift_x == before:
+			break
+		view_offset.x += MapModel.X_STEP
+	while view_offset.x >= MapModel.X_STEP:
+		var before := shift_x
+		set_shift(shift_x - 1)
+		if shift_x == before:
+			break
+		view_offset.x -= MapModel.X_STEP
+
+
+func _clamp_view() -> void:
+	# Bords de la carte : aucune colonne au-delà du niveau 0 ni du 127.
+	if shift_x <= 0 and view_offset.x > 0.0:
+		view_offset.x = 0.0
+	if shift_x >= ProgressRules.FINAL_LEVEL and view_offset.x < 0.0:
+		view_offset.x = 0.0
+	view_offset.y = clampf(view_offset.y, -PAN_VERTICAL, PAN_VERTICAL)
+
+
+func _settle_view(delta: float) -> void:
+	# Au repos, la colonne la plus proche reprend sa place : au-delà d'une
+	# demi-colonne on bascule sur la voisine, puis on revient doucement à zéro.
+	if view_offset.x > MapModel.X_STEP / 2.0:
+		var before := shift_x
+		set_shift(shift_x - 1)
+		if shift_x != before:
+			view_offset.x -= MapModel.X_STEP
+	elif view_offset.x < -MapModel.X_STEP / 2.0:
+		var before := shift_x
+		set_shift(shift_x + 1)
+		if shift_x != before:
+			view_offset.x += MapModel.X_STEP
+	if is_zero_approx(view_offset.x) and is_zero_approx(view_offset.y):
+		view_offset = Vector2.ZERO
+		return
+	var weight := minf(1.0, delta * PAN_SETTLE)
+	view_offset.x = lerpf(view_offset.x, 0.0, weight)
+	view_offset.y = lerpf(view_offset.y, 0.0, weight)
+	if absf(view_offset.x) < 0.5:
+		view_offset.x = 0.0
+	if absf(view_offset.y) < 0.5:
+		view_offset.y = 0.0
 
 
 # --- Dessin -----------------------------------------------------------------
@@ -138,7 +274,7 @@ func _draw_decorations() -> void:
 	for value in model.get("decorations", []):
 		var item: Dictionary = value
 		var size := texture.get_size()
-		draw_set_transform(Vector2(float(item["x"]), float(item["y"])),
+		draw_set_transform(Vector2(float(item["x"]), float(item["y"])) + view_offset,
 			float(item["rotation"]), Vector2.ONE * float(item["scale"]))
 		draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 			Color(1, 1, 1, 0.62))
@@ -153,7 +289,7 @@ func _draw_links() -> void:
 		var link: Dictionary = value
 		var size := texture.get_size()
 		var link_scale := float(link["scaleX"])
-		draw_set_transform(Vector2(float(link["x"]), float(link["y"])),
+		draw_set_transform(Vector2(float(link["x"]), float(link["y"])) + view_offset,
 			float(link["rotation"]), Vector2(link_scale, 1.0))
 		draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 			Color(0.5, 0.72, 0.9, 0.5))
@@ -169,7 +305,7 @@ func _draw_nodes() -> void:
 		return
 	for value in model.get("nodes", []):
 		var node: Dictionary = value
-		var center := Vector2(float(node["x"]), float(node["y"]))
+		var center := Vector2(float(node["x"]), float(node["y"])) + view_offset
 		var planet_scale := float(node["planetScale"])
 		var modulate := Color(1, 1, 1, 1)
 		if bool(node["locked"]):
@@ -221,7 +357,7 @@ func _draw_focus() -> void:
 	var node := selected_node()
 	if node.is_empty():
 		return
-	var center := Vector2(float(node["x"]), float(node["y"]))
+	var center := Vector2(float(node["x"]), float(node["y"])) + view_offset
 	var texture := HangarAssets.texture(12, 0)
 	if texture == null:
 		draw_arc(center, 30, 0.0, TAU, 32, Color(0.55, 1, 0.8, 0.6), 1.0)
@@ -245,7 +381,7 @@ func _draw_focus() -> void:
 
 
 func _draw_description() -> void:
-	var node := selected_node()
+	var node := described_node()
 	var font := HangarAssets.font()
 	if node.is_empty():
 		return
@@ -340,10 +476,11 @@ func _gui_input(event: InputEvent) -> void:
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		mouse_inside = true
-		if _press_key == "map":
-			if motion.position.distance_to(_press_position) > NODE_RADIUS:
-				_dragging = true
-		_set_hover_key(str(_node_at_point(motion.position).get("key", "")))
+		_maybe_start_pan(motion.position)
+		if _panning:
+			_pan_step(motion.position)
+		else:
+			_set_hover_key(str(_node_at_point(motion.position).get("key", "")))
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
@@ -370,9 +507,11 @@ func _gui_input(event: InputEvent) -> void:
 		var drag := event as InputEventScreenDrag
 		mouse_position = drag.position
 		mouse_inside = true
-		if _press_key == "map" and drag.position.distance_to(_press_position) > NODE_RADIUS:
-			_dragging = true
-		_set_hover_key(str(_node_at_point(drag.position).get("key", "")))
+		_maybe_start_pan(drag.position)
+		if _panning:
+			_pan_step(drag.position)
+		else:
+			_set_hover_key(str(_node_at_point(drag.position).get("key", "")))
 		queue_redraw()
 		accept_event()
 	elif event is InputEventKey:
@@ -421,21 +560,32 @@ func _begin_press(position: Vector2) -> void:
 		return
 	var node := _node_at_point(position)
 	if not node.is_empty():
-		selected_key = str(node["key"])
+		_select(node)
 		_press_key = "node"
 		_press_position = position
 		Audio.play_sfx(2)
 		queue_redraw()
 		return
-	_press_key = "map"
+	_press_key = ""
 	_press_position = position
-	_dragging = false
+	_panning = true
+	_pan_last = position
+	_pan_velocity = Vector2.ZERO
+	_last_motion = _now()
 
 
 func _end_press(position: Vector2) -> void:
 	mouse_position = position
 	var pressed := _press_key
 	_press_key = ""
+	if _panning:
+		# Le glissement peut avoir commencé sur une planète (`_press_key` déjà
+		# vidé) : c'est `_panning` qui porte l'état, pas la touche pressée.
+		_panning = false
+		# Un appui immobile ne doit pas partir en glissement : l'élan ne compte
+		# que si le doigt bougeait encore à l'instant du relâchement.
+		if _now() - _last_motion > 0.08:
+			_pan_velocity = Vector2.ZERO
 	if show_info:
 		return
 	match pressed:
@@ -453,12 +603,7 @@ func _end_press(position: Vector2) -> void:
 			if position.distance_to(_press_position) <= CLICK_THRESHOLD:
 				var node := _node_at_point(position)
 				if not node.is_empty():
-					selected_key = str(node["key"])
-		"map":
-			var delta := position.x - _press_position.x
-			if absf(delta) >= PAN_THRESHOLD:
-				set_shift(shift_x - int(signf(delta)))
-	_dragging = false
+					_select(node)
 	queue_redraw()
 
 
@@ -467,7 +612,7 @@ func _node_at_point(position: Vector2) -> Dictionary:
 	var best_distance := INF
 	for value in model.get("nodes", []):
 		var node: Dictionary = value
-		var center := Vector2(float(node["x"]), float(node["y"]))
+		var center := Vector2(float(node["x"]), float(node["y"])) + view_offset
 		var radius := maxf(18.0, NODE_RADIUS * float(node["planetScale"]))
 		var distance := position.distance_to(center)
 		if distance <= radius and distance < best_distance:
