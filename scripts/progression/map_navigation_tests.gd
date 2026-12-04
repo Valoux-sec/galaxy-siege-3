@@ -216,6 +216,18 @@ func _test_map_pan() -> void:
 			"%s / %s" % [overlay.selected_key, second["key"]])
 	overlay.set_shift(start_shift)
 	await get_tree().process_frame
+	# Après un défilement au-delà de la fenêtre, les flèches repartent d'une
+	# planète visible au lieu de rester sans effet.
+	overlay.set_shift(start_shift + 12)
+	await get_tree().process_frame
+	_check("sélection hors fenêtre après défilement",
+		overlay.selected_node().is_empty(), overlay.selected_key)
+	_key(KEY_DOWN)
+	await get_tree().process_frame
+	_check("flèche haut/bas repart d'une planète visible",
+		not overlay.selected_node().is_empty(), overlay.selected_key)
+	overlay.set_shift(start_shift)
+	await get_tree().process_frame
 	# Glissement : la carte suit le doigt sans seuil ni saut de colonne.
 	var origin := _free_point(overlay)
 	_press(focus * origin)
@@ -309,6 +321,28 @@ func _test_map_pan() -> void:
 		str(overlay.view_offset))
 	_check("un geste rapide fait défiler la carte", overlay.shift_x != fling_shift,
 		"%d -> %d" % [fling_shift, overlay.shift_x])
+	# Un toucher puis une souris : la souris reprend la main, sinon clic et
+	# molette resteraient morts sur un portable tactile.
+	origin = _free_point(overlay)
+	_press(focus * origin)
+	_release(focus * origin)
+	var mouse_press := InputEventMouseButton.new()
+	mouse_press.button_index = MOUSE_BUTTON_LEFT
+	mouse_press.pressed = true
+	mouse_press.position = focus * origin
+	get_viewport().push_input(mouse_press, true)
+	var mouse_move := InputEventMouseMotion.new()
+	mouse_move.position = focus * (origin + Vector2(-40, 0))
+	get_viewport().push_input(mouse_move, true)
+	_check("la souris reprend la main après un toucher",
+		is_equal_approx(overlay.view_offset.x, -40.0), str(overlay.view_offset))
+	var mouse_release := InputEventMouseButton.new()
+	mouse_release.button_index = MOUSE_BUTTON_LEFT
+	mouse_release.pressed = false
+	mouse_release.position = focus * (origin + Vector2(-40, 0))
+	get_viewport().push_input(mouse_release, true)
+	_check("relâchement souris : carte recalée", await _settle_wait(overlay),
+		str(overlay.view_offset))
 	# Bords de la carte : aucune colonne fantôme avant 0 ni après 127.
 	overlay.set_shift(start_shift)
 	await get_tree().process_frame

@@ -403,9 +403,10 @@ func _draw_description() -> void:
 func button_visibility() -> Dictionary:
 	if state == null:
 		return {"ok": false, "info": false, "cancel": false}
-	# Mêmes boutons que la description : MapScene.as ne les recalcule que dans
-	# `describe`, ils restent donc ceux de la dernière planète décrite.
-	var node := described_node()
+	# Les boutons suivent la sélection (donc une planète visible) : le cadre de
+	# description garde la dernière planète décrite, mais on ne peut pas lancer
+	# une étoile qui a quitté la fenêtre.
+	var node := selected_node()
 	return {
 		"ok": not node.is_empty() and bool(node["available"]),
 		"info": not node.is_empty() and not bool(node["completed"]),
@@ -435,7 +436,7 @@ func _draw_button(rect: Rect2, texture_id: int, visible_button: bool) -> void:
 
 
 func _draw_info_panel() -> void:
-	var node := described_node()
+	var node := selected_node()
 	if node.is_empty():
 		return
 	draw_rect(Rect2(0, 0, 820, 480), Color(0.01, 0.02, 0.04, 0.8))
@@ -473,8 +474,10 @@ func _hex_seed(value: int) -> String:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		if _touch_active:
-			return
+		# `pointing/emulate_mouse_from_touch` est désactivé : une vraie souris
+		# reprend la main après un toucher, sinon clic et molette resteraient
+		# morts pour toute la session sur un portable tactile.
+		_touch_active = false
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		mouse_inside = true
@@ -486,8 +489,7 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
-		if _touch_active:
-			return
+		_touch_active = false
 		var mouse := event as InputEventMouseButton
 		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,
 				MOUSE_BUTTON_WHEEL_DOWN]:
@@ -659,11 +661,28 @@ func _set_hover_key(key: String) -> void:
 		Audio.play_sfx(3)
 
 
+func _window_mid() -> Dictionary:
+	## Étoile centrale de la colonne affichée (MapScene.availableLevel).
+	for value in model.get("nodes", []):
+		var candidate: Dictionary = value
+		if bool(candidate["isMid"]) and int(candidate["level"]) == shift_x:
+			return candidate
+	return {}
+
+
 func _select_vertical(direction: int) -> void:
-	## Flèches haut/bas : planète la plus proche dans la colonne décrite, pour
+	## Flèches haut/bas : planète la plus proche dans la colonne sélectionnée, pour
 	## parcourir la carte sans souris (les flèches gauche/droite changent de
 	## colonne, les leurres d'une colonne restant cliquables).
-	var node := described_node()
+	var node := selected_node()
+	if node.is_empty():
+		# Sélection sortie de la fenêtre après un défilement : on repart de
+		# l'étoile centrale de la colonne affichée, sinon les flèches
+		# resteraient sans effet.
+		node = _window_mid()
+	if node.is_empty():
+		_choose_default()
+		node = selected_node()
 	if node.is_empty() or direction == 0:
 		return
 	var best := {}
@@ -687,7 +706,7 @@ func _select_vertical(direction: int) -> void:
 
 
 func _confirm() -> void:
-	var node := described_node()
+	var node := selected_node()
 	if node.is_empty() or not bool(node["available"]):
 		return
 	if state == null:
@@ -699,9 +718,10 @@ func _confirm() -> void:
 
 
 func _cancel() -> void:
-	# Esc recentre d'abord la carte (colonne et glissement en cours), puis sort.
+	# Esc recale d'abord la carte (le glissement en cours se résorbe tout seul),
+	# puis sort au second appui.
 	if not view_offset.is_zero_approx():
-		view_offset = Vector2.ZERO
+		_panning = false
 		_pan_velocity = Vector2.ZERO
 		return
 	if shift_x != (state.current_level.x if state != null else shift_x):
