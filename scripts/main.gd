@@ -115,6 +115,12 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
+	if App.craft:
+		if not Router.goto("craft"):
+			push_error("[Main] impossible d'ouvrir l'atelier")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
 	if App.settings:
 		if not Router.goto("settings"):
 			push_error("[Main] impossible d'ouvrir les réglages")

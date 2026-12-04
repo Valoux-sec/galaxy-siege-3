@@ -112,6 +112,42 @@ func _run() -> void:
 			var moved_again := _state.get_module(rifle.id)
 			_check("riffle déplacé en (3,2)", moved_again != null and moved_again.cell == Vector2i(3, 2))
 
+	_start("bouton atelier")
+	var craft_events: Array = []
+	_overlay.craft_requested.connect(func() -> void: craft_events.append(true))
+	_overlay.call("_begin_press", Vector2(650, 388))
+	_overlay.call("_end_press", Vector2(650, 388))
+	_check("clic Btn_craft émet craft_requested", craft_events.size() == 1,
+		str(craft_events.size()))
+
+	_start("atelier : répartition et fabrication")
+	var craft_state := ShipState.create_default(catalog)
+	craft_state.crystals_r = 5
+	craft_state.crystals_g = 5
+	craft_state.crystals_b = 5
+	craft_state.engineers = 6
+	var craft := CraftOverlay.new()
+	craft.size = Vector2(App.STAGE_SIZE)
+	add_child(craft)
+	craft.set_state(craft_state)
+	await get_tree().process_frame
+	craft.call("_click", CraftOverlay.PLUS_R.get_center())
+	craft.call("_click", CraftOverlay.PLUS_G.get_center())
+	craft.call("_click", CraftOverlay.PLUS_B.get_center())
+	_check("un cristal de chaque couleur alloué", int(craft.get("red")) == 1
+		and int(craft.get("green")) == 1 and int(craft.get("blue")) == 1)
+	var preview := craft.preview_module()
+	_check("aperçu au niveau R+G+B-2", preview != null and preview.level == 1)
+	craft.call("request_craft")
+	craft.set("_play_time", CraftOverlay.CRAFT_DURATION)
+	craft.call("_process", 0.0)
+	_check("fabrication terminée", not bool(craft.get("_playing")))
+	_check("module fabriqué ajouté au stock", _contains_module(craft_state, 50, 1))
+	_check("cristaux débités", craft_state.crystals_r == 4
+		and craft_state.crystals_g == 4 and craft_state.crystals_b == 4)
+	_check("répartition remise à zéro", int(craft.get("red")) == 0
+		and int(craft.get("green")) == 0 and int(craft.get("blue")) == 0)
+
 	_start("bouton LAUNCH")
 	var launch_events: Array = []
 	_overlay.launch_requested.connect(func() -> void: launch_events.append(true))

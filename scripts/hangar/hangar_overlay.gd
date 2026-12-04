@@ -9,11 +9,14 @@ signal selection_changed(module_id: String)
 signal launch_requested
 signal map_requested
 signal shop_requested
+signal craft_requested
 signal settings_requested
 
 const LAUNCH_RECT := Rect2(714, 394, 90, 56)
 const MAP_RECT := Rect2(554, 415, 62, 52)
 const SHOP_RECT := Rect2(623, 415, 62, 52)
+## Btn_craft de la scène hangar : showItSceneNow craft (654, 388).
+const CRAFT_RECT := Rect2(623, 362, 60, 52)
 const SETTINGS_RECT := Rect2(486, 415, 62, 52)
 const SELL_RECT := Rect2(462, 401, 112, 24)
 const CONTAINER_RECT := Rect2(78, 318, 150, 22)
@@ -23,6 +26,11 @@ const CELL := 50.0
 const GRID_RECT := Rect2(253, 85, 450, 250)
 const DRAG_THRESHOLD := 7.0
 const STORE_COLUMNS := 4
+## Cadre de survol/sélection fourni par l'utilisateur (résolution libre, redessiné
+## à SELECTION_FRAME_SIZE). Il remplace la texture d'origine 75, qui reste le
+## repli tant que le fichier n'est pas présent.
+const SELECTION_FRAME_PATH := "res://assets/sprites/selection_outline.png"
+const SELECTION_FRAME_SIZE := 54.0
 
 var state: ShipState = null
 var selected_id := ""
@@ -36,6 +44,7 @@ var _touch_active := false
 var _launch_down := false
 var _map_down := false
 var _shop_down := false
+var _craft_down := false
 var _settings_down := false
 var _sell_down := false
 var _container_down := false
@@ -45,6 +54,8 @@ var _flash_timer := 0.0
 var _status_message := ""
 var _status_timer := 0.0
 var _status_error := false
+var _selection_frame: Texture2D = null
+var _selection_frame_loaded := false
 
 
 func _ready() -> void:
@@ -94,10 +105,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	_draw_cells()
 	_draw_links()
+	# Sous les modules : la portée ne doit pas teinter le vaisseau ni le stock.
+	_draw_range_circle()
 	_draw_store_modules()
 	_draw_ship_modules()
 	_draw_drag()
-	_draw_range_circle()
 	_draw_highlights()
 	_draw_top_bar()
 	_draw_description()
@@ -141,9 +153,12 @@ func _draw_cells() -> void:
 					Color(0.75, 0.83, 0.78, 0.28), 1.0)
 				draw_line(center + Vector2(-9, 9), center + Vector2(9, -9),
 					Color(0.75, 0.83, 0.78, 0.28), 1.0)
+	# Le rectangle de cellule ne sert que sur une case libre : dès qu'une case
+	# porte un module, seul le cadre de survol de `_draw_highlights` est tracé
+	# (sinon les coins du module laissent voir un second contour).
 	if point_in_grid(mouse_position):
 		var hover := cell_at(mouse_position)
-		if state.cell_is_unlocked(hover):
+		if state.cell_is_unlocked(hover) and not state.grid.occupied_cells().has(hover):
 			draw_rect(Rect2(cell_center(hover) - Vector2(24, 24), Vector2(48, 48)),
 				Color(0.34, 0.9, 0.65, 0.45), false, 1.0)
 
@@ -197,10 +212,53 @@ func _draw_store_modules() -> void:
 func _draw_ship_modules() -> void:
 	if state == null:
 		return
+	# `Ship.rebuildLinks` ajoute les réacteurs aux modules du bas, y compris
+	# dans le hangar. Ils restent derrière les modules, comme dans l'original.
+	_draw_hangar_engines()
 	for module in state.get_ship_modules():
 		if module.id == drag_id:
 			continue
 		_draw_module(module, cell_center(module.cell), false)
+
+
+func _draw_hangar_engines() -> void:
+	var plate := HangarAssets.texture(79)
+	if plate == null:
+		return
+	var flame := HangarAssets.texture(119)
+	var modules := state.get_ship_modules()
+	var occupied := state.grid.occupied_cells()
+	var bottoms: Array = []
+	for module in modules:
+		var has_below := false
+		for value in state.grid.cells_of(module.id):
+			var below: Vector2i = value + Vector2i.DOWN
+			if occupied.has(below) and str(occupied[below]) != module.id:
+				has_below = true
+				break
+		if not has_below:
+			bottoms.append(module)
+	bottoms.sort_custom(func(a: ShipModule, b: ShipModule) -> bool:
+		return a.cell.x < b.cell.x)
+	if bottoms.size() > 2:
+		bottoms = [bottoms[0], bottoms[-1]]
+	var art_rotation := HangarAssets.MODULE_ART_ROTATION
+	for module in bottoms:
+		var center := cell_center(module.cell)
+		# Objet `engine` d'origine : plaque à midX -27, flamme à -43.
+		var plate_center := center + Vector2(-27, 0).rotated(art_rotation)
+		_draw_engine_texture(plate, plate_center, art_rotation, Vector2.ONE)
+		if flame != null:
+			var flame_center := center + Vector2(-43, 0).rotated(art_rotation)
+			_draw_engine_texture(flame, flame_center, art_rotation, Vector2(0.9, 1))
+
+
+func _draw_engine_texture(texture: Texture2D, center: Vector2,
+		rotation: float, scale_value: Vector2) -> void:
+	var size := texture.get_size()
+	draw_set_transform(center, rotation, scale_value)
+	draw_texture_rect(texture, Rect2(-size / 2.0, size), false, Color(1, 1, 1, 1))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_module(module: ShipModule, center: Vector2, ghost: bool) -> void:
@@ -215,7 +273,11 @@ func _draw_module(module: ShipModule, center: Vector2, ghost: bool) -> void:
 		var rotation := float(layer.get("rotation", 0.0))
 		var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
 		var size := texture.get_size()
-		draw_set_transform(center + offset, rotation, scale_value)
+		# Module.getNew : les modules du hangar ont la même rotation racine
+		# que ceux du jeu. Les offsets tournent avec le module.
+		var art_rotation := HangarAssets.MODULE_ART_ROTATION
+		draw_set_transform(center + offset.rotated(art_rotation),
+			rotation + art_rotation, scale_value)
 		draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 			Color(1, 1, 1, alpha))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -264,14 +326,32 @@ func _draw_range_circle() -> void:
 	var range_value := float(module.stat("range", 0))
 	if range_value <= 0.0:
 		return
-	draw_arc(cell_center(module.cell), range_value, 0.0, TAU, 96,
-		Color(0.24, 0.86, 0.68, 0.16), 1.0, true)
+	# Portée lisible : disque teinté + anneau clair ourlé de sombre, au lieu du
+	# simple trait à 16 % d'opacité qui se perdait sur le fond du hangar.
+	var center := cell_center(module.cell)
+	var color := Color(0.34, 0.98, 0.78)
+	draw_circle(center, range_value, Color(color.r, color.g, color.b, 0.12))
+	draw_arc(center, range_value, 0.0, TAU, 96, Color(0, 0, 0, 0.38), 4.0, true)
+	draw_arc(center, range_value, 0.0, TAU, 96, Color(color.r, color.g, color.b, 0.85),
+		2.5, true)
+	draw_arc(center, maxf(1.0, range_value - 3.0), 0.0, TAU, 96,
+		Color(1, 1, 1, 0.30), 1.0, true)
+
+
+func _hover_module_id() -> String:
+	## Sur la grille, c'est la cellule survolée qui décide : le rayon de
+	## `_module_at` laissait les coins de cellule sans cadre ni rectangle.
+	if point_in_grid(mouse_position):
+		var cell_id := state.grid.module_at(cell_at(mouse_position))
+		if not cell_id.is_empty():
+			return cell_id
+	return _module_at(mouse_position)
 
 
 func _draw_highlights() -> void:
 	if state == null:
 		return
-	var hover_id := _module_at(mouse_position) if mouse_inside and drag_id.is_empty() else ""
+	var hover_id := _hover_module_id() if mouse_inside and drag_id.is_empty() else ""
 	for module in state.get_ship_modules():
 		if module.id == drag_id:
 			continue
@@ -279,7 +359,7 @@ func _draw_highlights() -> void:
 		if module.id == selected_id:
 			_draw_highlight(center, 0.92)
 		elif module.id == hover_id:
-			_draw_highlight(center, 0.42)
+			_draw_highlight(center, 0.7)
 	var store := _visible_store_modules()
 	for index in range(store.size()):
 		var module: ShipModule = store[index]
@@ -287,17 +367,30 @@ func _draw_highlights() -> void:
 		if module.id == selected_id:
 			_draw_highlight(center, 0.92)
 		elif module.id == hover_id:
-			_draw_highlight(center, 0.42)
+			_draw_highlight(center, 0.7)
+
+
+func _selection_texture() -> Texture2D:
+	if not _selection_frame_loaded:
+		_selection_frame_loaded = true
+		if FileAccess.file_exists(SELECTION_FRAME_PATH):
+			_selection_frame = load(SELECTION_FRAME_PATH) as Texture2D
+	return _selection_frame if _selection_frame != null else HangarAssets.texture(75, 0)
 
 
 func _draw_highlight(center: Vector2, alpha: float) -> void:
-	var texture := HangarAssets.texture(75, 0)
+	var texture := _selection_texture()
 	if texture == null:
 		draw_rect(Rect2(center - Vector2(27, 27), Vector2(54, 54)),
 			Color(0.36, 0.95, 0.68, alpha * 0.45), false, 2.0)
 		return
 	var size := texture.get_size()
-	draw_set_transform(center, 0.0, Vector2.ONE)
+	var scale_value := Vector2.ONE
+	# Le cadre fourni est en haute résolution : on le ramène à l'empreinte d'une
+	# cellule. La texture d'origine 75 est déjà à l'échelle (64 x 64).
+	if _selection_frame != null and size.x > 0.0 and size.y > 0.0:
+		scale_value = Vector2(SELECTION_FRAME_SIZE, SELECTION_FRAME_SIZE) / size
+	draw_set_transform(center, 0.0, scale_value)
 	draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 		Color(1, 1, 1, alpha))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -332,9 +425,9 @@ func _draw_description() -> void:
 	if state == null:
 		return
 	var font_asset := HangarAssets.font()
-	# DescriptionFrame est placé à (179, 433) dans la scène d'origine ; seuls
-	# ses textes sont ancrés dans le panneau visible (x 190..450, y 400..480).
-	var panel_x := 188.0
+	# DescriptionFrame est placé à (179, 433) dans la scène d'origine ; le titre
+	# est à x + 24, soit 203, dans le panneau visible (x 190..450, y 400..480).
+	var panel_x := 203.0
 	var panel_y := 404.0
 	var module := selected_module()
 	var values_rows := 0
@@ -477,6 +570,12 @@ func _begin_press(position: Vector2) -> void:
 		drag_id = ""
 		queue_redraw()
 		return
+	if CRAFT_RECT.has_point(position):
+		_craft_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
 	if SETTINGS_RECT.has_point(position):
 		_settings_down = true
 		press_id = ""
@@ -519,6 +618,8 @@ func _update_hover(position: Vector2) -> void:
 		key = "map"
 	elif SHOP_RECT.has_point(position):
 		key = "shop"
+	elif CRAFT_RECT.has_point(position):
+		key = "craft"
 	elif SETTINGS_RECT.has_point(position):
 		key = "settings"
 	elif CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
@@ -542,6 +643,8 @@ func _draw_hover_highlight() -> void:
 			rect = MAP_RECT
 		"shop":
 			rect = SHOP_RECT
+		"craft":
+			rect = CRAFT_RECT
 		"settings":
 			rect = SETTINGS_RECT
 		"containers":
@@ -591,6 +694,14 @@ func _end_press(position: Vector2) -> void:
 		if open_shop:
 			Audio.play_sfx(2)
 			shop_requested.emit()
+		queue_redraw()
+		return
+	if _craft_down:
+		var open_craft := CRAFT_RECT.has_point(position)
+		_craft_down = false
+		if open_craft:
+			Audio.play_sfx(2)
+			craft_requested.emit()
 		queue_redraw()
 		return
 	if _settings_down:
@@ -679,6 +790,7 @@ func _cancel_drag() -> void:
 	_launch_down = false
 	_map_down = false
 	_shop_down = false
+	_craft_down = false
 	_settings_down = false
 	_sell_down = false
 	_container_down = false

@@ -18,6 +18,7 @@ const ROUTES := {
 	"hangar": "res://scenes/hangar.tscn",
 	"map": "res://scenes/map.tscn",
 	"shop": "res://scenes/shop.tscn",
+	"craft": "res://scenes/craft.tscn",
 	"settings": "res://scenes/settings.tscn",
 	"game": "res://scenes/game.tscn",
 }

@@ -34,6 +34,7 @@ func run() -> Dictionary:
 	_test_awards()
 	_test_economy()
 	_test_shop_layout()
+	_test_craft_room()
 	_test_resources_and_containers()
 	_test_achievements()
 	_test_unlock_rules()
@@ -337,6 +338,60 @@ func _test_shop_layout() -> void:
 	shop._click_shop(ShopOverlay.PREVIOUS_RECT.get_center())
 	_check("retour vers la rangée précédente", shop._scroll_row == shop._max_scroll_row() - 1)
 	shop.free()
+	_end()
+
+
+func _test_craft_room() -> void:
+	_start("atelier")
+	var state := _state()
+	var store_before := state.get_store_modules().size()
+	# CraftRoom.getErrorMessage : les trois couleurs sont obligatoires.
+	_check("atelier sans rouge refusé",
+		str(state.craft_module(0, 1, 1).get("reason", "")) == "NEED_RC")
+	_check("atelier sans vert refusé",
+		str(state.craft_module(1, 0, 1).get("reason", "")) == "NEED_GC")
+	_check("atelier sans bleu refusé",
+		str(state.craft_module(1, 1, 0).get("reason", "")) == "NEED_BC")
+	state.crystals_r = 4
+	state.crystals_g = 4
+	state.crystals_b = 4
+	# canIncrease : un cristal par ingénieur ; le profil de départ en a 3.
+	_check("atelier au-delà des ingénieurs refusé",
+		not bool(state.craft_module(2, 1, 1).get("ok", true)))
+	var result := state.craft_module(1, 1, 1)
+	_check("fabrication acceptée", bool(result.get("ok", false)), str(result))
+	_check("cristaux consommés", state.crystals_r == 3 and state.crystals_g == 3
+		and state.crystals_b == 3)
+	var crafted: ShipModule = null
+	for module in state.get_store_modules():
+		if module.type_id == 50:
+			crafted = module
+	_check("module fabriqué dans le stock", crafted != null
+		and state.get_store_modules().size() == store_before + 1)
+	if crafted != null:
+		_check("niveau R+G+B-2", crafted.level == 1)
+		_check("dégâts R+1", int(crafted.stat("damage", 0)) == 2)
+		_check("portée 95+25G", int(crafted.stat("range", 0)) == 120)
+		_check("balles B", int(crafted.stat("bulletsCount", 0)) == 1)
+		_check("PV 5+2(R+G+B)", int(crafted.stat("HP", 0)) == 11)
+		_check("prix 4(R+G+B)", crafted.price == 12)
+		_check("recette conservée", int(crafted.crafted.get("R", 0)) == 1)
+	state.crystals_r = 0
+	state.crystals_g = 0
+	state.crystals_b = 0
+	_check("cristaux insuffisants refusés",
+		str(state.craft_module(1, 1, 1).get("reason", "")) == "NOCRYSTALS")
+	state.crystals_r = 6
+	state.crystals_g = 6
+	state.crystals_b = 6
+	state.engineers = 6
+	_check("fabrication niveau 4", bool(state.craft_module(2, 2, 2).get("ok", false)))
+	state.engineers = 20
+	state.crystals_r = 20
+	state.crystals_g = 20
+	state.crystals_b = 20
+	_check("niveau plafonné au catalogue",
+		not bool(state.craft_module(5, 5, 5).get("ok", true)))
 	_end()
 
 

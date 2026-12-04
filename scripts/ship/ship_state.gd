@@ -816,6 +816,34 @@ func buy_module(type_id: int, level: int) -> Dictionary:
 	return {"ok": true, "price": price, "moduleId": module.id, "crystals": crystals}
 
 
+func craft_module(red: int, green: int, blue: int) -> Dictionary:
+	## CraftRoom.go : un cristal R/G/B par ingénieur occupé, module type 50 dans
+	## le stock. Les statistiques viennent de ModuleCatalog._crafted_stats.
+	if red <= 0:
+		return {"ok": false, "reason": "NEED_RC"}
+	if green <= 0:
+		return {"ok": false, "reason": "NEED_GC"}
+	if blue <= 0:
+		return {"ok": false, "reason": "NEED_BC"}
+	var total := red + green + blue
+	if total > engineers:
+		return {"ok": false, "reason": "pas assez d'ingénieurs (%d/%d)" % [total, engineers]}
+	if red > crystals_r or green > crystals_g or blue > crystals_b:
+		return {"ok": false, "reason": "NOCRYSTALS"}
+	var level := total - 2
+	if level < 1 or level > ProgressRules.CATALOG_MAX_LEVEL:
+		return {"ok": false, "reason": "niveau maximal de l'atelier atteint"}
+	var module := add_module(50, level, "store", Vector2i(-1, -1), 0,
+		{"R": red, "G": green, "B": blue})
+	if module == null:
+		return {"ok": false, "reason": error}
+	crystals_r -= red
+	crystals_g -= green
+	crystals_b -= blue
+	return {"ok": true, "moduleId": module.id, "level": level,
+		"crystalsR": crystals_r, "crystalsG": crystals_g, "crystalsB": crystals_b}
+
+
 func sell_module(id: String) -> Dictionary:
 	## Acceptor : floor(prix / 2 + 0,6), jamais pour un module premium.
 	var module := get_module(id)

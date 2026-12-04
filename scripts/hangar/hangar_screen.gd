@@ -50,6 +50,10 @@ func _build() -> void:
 	# première action, ce que la reconstruction ne rejoue pas.
 	_base_view.call("set_hidden_names", PackedStringArray([
 		"dragHelp", "launchHelp", "shopAlert",
+		# Hangar.as masque `highlight` et le déplace sur le module survolé ;
+		# HangarOverlay redessine ce survol, la copie statique resterait donc
+		# figée au-dessus du DescriptionFrame.
+		"highlight",
 	]))
 	_stage.add_child(_base_view)
 
@@ -61,6 +65,7 @@ func _build() -> void:
 	overlay.launch_requested.connect(_on_launch_requested)
 	overlay.map_requested.connect(_on_map_requested)
 	overlay.shop_requested.connect(_on_shop_requested)
+	overlay.craft_requested.connect(_on_craft_requested)
 	overlay.settings_requested.connect(_on_settings_requested)
 	_stage.add_child(overlay)
 
@@ -148,6 +153,13 @@ func _on_shop_requested() -> void:
 		return
 	state.save_to_file(_save_path)
 	Router.goto("shop", {"state": state})
+
+
+func _on_craft_requested() -> void:
+	if _render_mode or state == null:
+		return
+	state.save_to_file(_save_path)
+	Router.goto("craft", {"state": state})
 
 
 func _on_settings_requested() -> void:

@@ -39,6 +39,7 @@ var render_enemies := false
 var enemy_output := "docs/renders/enemies"
 var map := false
 var shop := false
+var craft := false
 var verify_progress := false
 var render_progress := false
 var settings := false
@@ -118,6 +119,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			map = true
 		elif arg == "--shop":
 			shop = true
+		elif arg == "--craft":
+			craft = true
 		elif arg == "--verify-progress":
 			verify_progress = true
 		elif arg == "--settings":
