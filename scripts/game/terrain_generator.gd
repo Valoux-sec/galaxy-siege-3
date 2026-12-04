@@ -28,6 +28,8 @@ var ground: Array = []
 var tiles: Array = []
 var solid_cells := 0
 var cleared_isolated := 0
+## Cases dont le masque d'autotile doit être recalculé après un creux.
+var _dirty_cells: Dictionary = {}
 var octaves := 5
 var noise_seed := 0
 var rng: AS3Random = AS3Random.new(0)
@@ -172,6 +174,71 @@ func is_ground_cell(cell_x: int, cell_y: int) -> bool:
 	if not _inside(cell_x, cell_y):
 		return false
 	return int(ground[cell_x][cell_y]) != 0
+
+
+func clear_world_cell(world_position: Vector2) -> bool:
+	## Galaxy.clearTile : creuse une case du terrain. Utilisé par l'onde de
+	## l'ATOMIC BOMB, qui retire aussi les variantes isolées autour du cratère.
+	if world_position.x < 0.0 or world_position.y < 0.0:
+		return false
+	var cell_x := int(world_position.x / float(CELL))
+	var cell_y := int(world_position.y / float(CELL))
+	if not is_ground_cell(cell_x, cell_y):
+		return false
+	ground[cell_x][cell_y] = 0
+	tiles[cell_x][cell_y] = 255
+	solid_cells = maxi(0, solid_cells - 1)
+	_mark_dirty_around(cell_x, cell_y)
+	return true
+
+
+func refresh_dirty_tiles() -> void:
+	## Recalcule les variantes d'autotile autour des cases creusées. Deux
+	## passes suffisent : la seconde traite les voisins devenus isolés par la
+	## première.
+	for _pass in range(2):
+		if _dirty_cells.is_empty():
+			return
+		var keys := _dirty_cells.keys()
+		_dirty_cells.clear()
+		for key in keys:
+			var cell: Vector2i = key
+			_refresh_cell_variant(cell.x, cell.y)
+
+
+func _mark_dirty_around(cell_x: int, cell_y: int) -> void:
+	for offset_x in range(-1, 2):
+		for offset_y in range(-1, 2):
+			var x := cell_x + offset_x
+			var y := cell_y + offset_y
+			if _inside(x, y):
+				_dirty_cells[Vector2i(x, y)] = true
+
+
+func _refresh_cell_variant(cell_x: int, cell_y: int) -> void:
+	if not _inside(cell_x, cell_y):
+		return
+	if not is_ground_cell(cell_x, cell_y):
+		tiles[cell_x][cell_y] = 255
+		return
+	var code := 0
+	if not is_ground_cell(cell_x + 1, cell_y):
+		code += 1
+	if not is_ground_cell(cell_x, cell_y - 1):
+		code += 2
+	if not is_ground_cell(cell_x - 1, cell_y):
+		code += 4
+	if not is_ground_cell(cell_x, cell_y + 1):
+		code += 8
+	if code == 15:
+		# Galaxy.refreshMapTileView retire les cases isolées, y compris
+		# celles qui viennent d'être laissées seules par le cratère.
+		ground[cell_x][cell_y] = 0
+		tiles[cell_x][cell_y] = 255
+		solid_cells = maxi(0, solid_cells - 1)
+		_mark_dirty_around(cell_x, cell_y)
+		return
+	tiles[cell_x][cell_y] = code
 
 
 func is_ground_world(world_position: Vector2) -> bool:

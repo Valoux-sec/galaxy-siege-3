@@ -315,6 +315,57 @@ Fichiers : `scripts/viewer/module_lab.gd`, `scenes/module_lab.tscn`,
 `modules`), `main.gd` (mode rendu, suite, ouverture), `hangar_assets.gd`
 (`draw_layers`).
 
+### 2.10 Modules à bouton : bombe atomique, réparation, appel support (4 décembre 2026)
+
+Les trois modules du catalogue qui portent un bouton (`special.button`) étaient
+rendus mais inutilisables : le bouton restait une image, et aucun effet n'était
+branché. Ils sont maintenant fonctionnels, en suivant les trois chemins AS3 :
+
+- **ATOMIC BOMB (55)** — `mod_nuke` appelle `NuclearExplode.explode()`.
+  `NuclearBlast` reprend l'onde de l'objet `nuclear`/`nuclear2` :
+  `100 + phase x 20` px sur 20 frames (niveau 1) ou 32 frames (niveau 2),
+  `damage = 1` ou `2` appliqué **à chaque frame** à toute unité hostile dans le
+disque, avec recul `direction x damage / size`. L'objet `nuclear3` n'existe pas
+dans les données extraites : le niveau 3 prolonge la série à 44 frames et
+3 dégâts. L'anneau creuse le terrain comme `Galaxy.clearTile` (échantillonnage
+`5 / phase` rad, recalcul des autotiles autour du cratère). Le son est le 26.
+- **REPAIR MODULE (56)** — `mod_heal` appelle `ShipWave.spawnWave
+  ("eff_healWave")`. `RepairWave` part du module, avance de 5 px par frame et
+  soigne chaque module vivant une fois de `min(HP, HP actuel + HP / 2)`, puis
+  pose l'éclair `eff_e` (texture 159) sur le module atteint. Le son de l'objet
+  (`sound = 38`) est joué une fois. Aucun module n'est sursoigné.
+- **SUPPORT CALL (57)** — `mod_call` appelle `GameplayScene.callSupport()`.
+  `SupportWing` reprend la formation de `supportShip_1/2/3` : un bouclier 40 et
+  quatre tourelles ALIENGUN 35 de niveau 3 aux quatre points cardinaux. Elle
+  entre par le bas, se place au-dessus du vaisseau (décalage gauche, centre ou
+  droite selon le niveau du module), tire automatiquement sur les ennemis à
+  portée, puis repart au bout de 25 s. Le son est le 56. Comme dans l'AS3, les
+  aliens ne ciblent pas les modules du support : la formation est invulnérable.
+
+Le bouton lui-même reprend `Module.addBtn` : texture 155/158/160 centrée sur le
+module, pastille de niveau `mod_btnlvl2/3` pour les niveaux 2-3, et **usage
+unique** — `Module.buttonPressed` retire le bouton, le module et ses PV
+restent. `GameScreen._begin_pointer` teste le bouton en coordonnées monde avant
+de convertir le clic en ordre de déplacement : appuyer sur une bombe ne fait pas
+bouger le vaisseau. Les sons déclenchés hors pas de jeu passent par une file
+`queued_audio`, consommée au début du pas suivant.
+
+Écarts assumés : le niveau 3 de la bombe est une extrapolation de la série
+(l'objet `nuclear3` est absent) ; la trajectoire du vaisseau support est une
+approche guidée (entrée par le bas, tenue au-dessus du vaisseau, sortie
+verticale) au lieu des timelines `supportShip_1/2/3` ; le champ du bouclier du
+support est dessiné mais n'intercepte pas les tirs, comme dans l'original où
+les aliens ne le visent pas. Les particules `nuclear` (124/125) sont
+approximées par l'anneau, le cœur et les arcs dessinés.
+
+Contrôles : `--verify-game` **341 / 341** (34 contrôles pour les trois modules :
+clic sur le bouton et clic à côté, couche d'art, consommation et
+non-réutilisation, dégâts/recul/onde de la bombe, soin plafonné et fin de vague
+de réparation, formation de cinq modules, tirs automatiques et retrait du
+support, cratère dans le terrain), `--verify-audio` **85 / 85** (26, 38 et 56 passent de
+`confirmed-unreachable`/`uncertain` à `confirmed`). Les autres suites restent
+vertes (détail au § 3 et dans `docs/TECHNICAL.md`).
+
 ## 3. Vérifications réellement exécutées
 
 Photo du 1er décembre, avant les étapes 7 à 10 ; les chiffres courants sont

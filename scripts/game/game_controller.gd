@@ -40,6 +40,14 @@ var pointer_down := false
 var module_hit_events: Array = []
 var objective_events: Array = []
 var audio_events: Array = []
+## Sons produits hors pas de jeu (clic sur un bouton de module) : ils sont
+## recopiés dans `audio_events` au début du pas suivant, avant que l'écran ne
+## les consomme, au lieu d'être effacés par `audio_events.clear()`.
+var queued_audio: Array = []
+var nuclear_blasts: Array = []
+var repair_waves: Array = []
+var support_wings: Array = []
+var special_events: Array = []
 var title := ""
 
 
@@ -74,6 +82,13 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	module_hit_events.clear()
 	objective_events.clear()
 	audio_events.clear()
+	queued_audio.clear()
+	nuclear_blasts.clear()
+	repair_waves.clear()
+	for wing in support_wings:
+		(wing as SupportWing).release()
+	support_wings.clear()
+	special_events.clear()
 	title = "SECTEUR %02d" % state.level_number
 	state.phase_changed.connect(_on_state_phase)
 	if autostart:
@@ -133,6 +148,9 @@ func step() -> void:
 	if not state.is_playing():
 		return
 	audio_events.clear()
+	for cue in queued_audio:
+		audio_events.append(cue)
+	queued_audio.clear()
 	state.time_frames += 1
 	input = key_input.duplicate()
 	var pointer_input := _input_from_pointer()
@@ -160,6 +178,10 @@ func step() -> void:
 	# disque de collision est le cercle dessiné à cette frame.
 	projectiles.update(weapons.targets, enemies.shield_fields)
 	_resolve_projectile_hits()
+	# Bombes, vagues de réparation et vaisseaux support agissent après les
+	# projectiles mais avant le nettoyage des ennemis, pour que les morts de
+	# l'onde atomique soient comptées dans la même frame.
+	_update_special_modules()
 	enemies.post_projectiles(state.time_frames)
 	health.regen_shields(ship, state.time_frames)
 	environment.update(ship, state)
@@ -241,6 +263,105 @@ func _clamp_camera() -> void:
 		camera_speed.x = 0.0
 
 
+# --- Modules à bouton (55/56/57) -------------------------------------------
+
+func pressed_module_button(world_position: Vector2) -> GameShipModule:
+	## Bouton `mod_*` dessiné au centre du module (Module.addBtn). Le test est
+	## fait en coordonnées monde, avant que le clic ne devienne un ordre de
+	## déplacement du vaisseau.
+	if ship == null:
+		return null
+	for index in range(ship.modules.size() - 1, -1, -1):
+		var module := ship.modules[index] as GameShipModule
+		if module != null and module.button_hit(world_position):
+			return module
+	return null
+
+
+func activate_module_button(module_id: String) -> Dictionary:
+	## Appuie sur le bouton d'un module 55/56/57. Le bouton est à usage unique
+	## (`Module.buttonPressed` retire le bouton) ; le module et ses PV restent.
+	if state == null or not state.is_playing():
+		return {"ok": false, "reason": "not_playing"}
+	var module := ship.module_by_id(module_id)
+	if module == null or not module.alive:
+		return {"ok": false, "reason": "missing"}
+	if not module.is_button:
+		return {"ok": false, "reason": "not_button"}
+	if module.button_used:
+		return {"ok": false, "reason": "used"}
+	module.button_used = true
+	var result := {"ok": true, "type": module.type_id,
+		"module": module.id, "frame": state.time_frames}
+	match module.type_id:
+		55:
+			var blast := NuclearBlast.new()
+			blast.setup(module.position, module.level)
+			nuclear_blasts.append(blast)
+			result["sound"] = 26
+			result["damage"] = blast.damage
+			result["radiusFrames"] = blast.radius_frames
+		56:
+			var wave := RepairWave.new()
+			wave.setup(module.position)
+			repair_waves.append(wave)
+			result["sound"] = 38
+		57:
+			var wing := SupportWing.new()
+			var catalog: ModuleCatalog = null
+			if ship.source_state != null:
+				catalog = ship.source_state.catalog
+			wing.setup(module.level, module.position, ship, projectiles, catalog)
+			support_wings.append(wing)
+			for index in range(6):
+				projectiles.effects.append(GameEffect.create_support_streak(
+					module.position, TAU * float(index) / 6.0))
+			result["sound"] = 56
+			result["units"] = wing.units.size()
+	special_events.append(result.duplicate())
+	if result.has("sound"):
+		queued_audio.append({"id": int(result["sound"]), "volume": 1.0})
+	return result
+
+
+func _update_special_modules() -> void:
+	for value in nuclear_blasts.duplicate():
+		var blast := value as NuclearBlast
+		if blast == null:
+			nuclear_blasts.erase(value)
+			continue
+		blast.update(enemies.enemies, enemies.spies, enemies.boss.parts,
+			level.terrain)
+		if blast.finished:
+			nuclear_blasts.erase(blast)
+	for value in repair_waves.duplicate():
+		var wave := value as RepairWave
+		if wave == null:
+			repair_waves.erase(value)
+			continue
+		wave.update(ship, projectiles.effects)
+		if wave.finished:
+			repair_waves.erase(wave)
+	for value in support_wings.duplicate():
+		var wing := value as SupportWing
+		if wing == null:
+			support_wings.erase(value)
+			continue
+		wing.update(state.time_frames, ship.position, weapons.targets)
+		for shot in wing.shot_events:
+			var entry := shot as Dictionary
+			var damage := int(entry.get("damage", 1))
+			var muzzle: Vector2 = entry.get("position", wing.center)
+			audio_events.append({"id": 16,
+				"volume": AudioCatalog.weapon_volume(35, damage)})
+			projectiles.effects.append(GameEffect.create_muzzle(
+				muzzle, float(entry.get("angle", 0.0)),
+				damage, int(entry.get("bulletType", 4))))
+		if wing.finished:
+			wing.release()
+			support_wings.erase(wing)
+
+
 func damage_ship_module(module_id: String, amount: int,
 		direction: Vector2 = Vector2.UP) -> Dictionary:
 	var module := ship.module_by_id(module_id)
@@ -294,6 +415,13 @@ func cleanup() -> void:
 			if module != null:
 				module.release()
 		ship.modules.clear()
+	nuclear_blasts.clear()
+	repair_waves.clear()
+	for wing in support_wings:
+		(wing as SupportWing).release()
+	support_wings.clear()
+	queued_audio.clear()
+	special_events.clear()
 	state = null
 	ship = null
 	weapons = null
@@ -340,6 +468,25 @@ func snapshot() -> Dictionary:
 		"enemies": enemies.summary(),
 		"moduleHits": module_hit_events.size(),
 		"objectiveEvents": objective_events.duplicate(true),
+		"special": special_summary(),
+	}
+
+
+func special_summary() -> Dictionary:
+	var blasts: Array = []
+	for value in nuclear_blasts:
+		blasts.append((value as NuclearBlast).summary())
+	var waves: Array = []
+	for value in repair_waves:
+		waves.append((value as RepairWave).summary())
+	var wings: Array = []
+	for value in support_wings:
+		wings.append((value as SupportWing).summary())
+	return {
+		"blasts": blasts,
+		"repairWaves": waves,
+		"supportWings": wings,
+		"events": special_events.duplicate(true),
 	}
 
 

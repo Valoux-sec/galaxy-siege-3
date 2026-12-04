@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 300,
+  "checks": 341,
   "failures": 0,
-  "cases": 18,
+  "cases": 19,
   "failureDetails": [],
   "caseResults": [
     {
@@ -66,6 +66,11 @@
       "ok": true
     },
     {
+      "case": "modules à bouton 55/56/57",
+      "checks": 34,
+      "ok": true
+    },
+    {
       "case": "défaite et dernière cabine",
       "checks": 7,
       "ok": true
@@ -87,7 +92,7 @@
     },
     {
       "case": "ressources graphiques de partie",
-      "checks": 57,
+      "checks": 64,
       "ok": true
     },
     {

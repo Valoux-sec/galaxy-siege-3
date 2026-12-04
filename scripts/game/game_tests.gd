@@ -36,6 +36,7 @@ func run() -> Dictionary:
 	_test_projectile_lifecycle()
 	_test_collisions_and_damage()
 	_test_shields()
+	_test_special_modules()
 	_test_defeat()
 	_test_victory()
 	_test_state_transitions()
@@ -730,6 +731,135 @@ func _test_shields() -> void:
 		_check("cabine blessée", cabin.hp < hp_before, str(cabin.hp))
 	_check("barres de PV par module", controller.ship.modules.size() >= 5)
 	_end()
+
+
+func _test_special_modules() -> void:
+	_start("modules à bouton 55/56/57")
+	var state := _default_state()
+	var nuke_source := _place(state, 55, Vector2i(3, 2))
+	var heal_source := _place(state, 56, Vector2i(5, 2))
+	var call_source := _place(state, 57, Vector2i(3, 3))
+	_check("boutons installés sur le vaisseau", nuke_source != null
+		and heal_source != null and call_source != null)
+	var controller := _controller(state)
+	var nuke := _module_of_type(controller, 55)
+	var heal := _module_of_type(controller, 56)
+	var call := _module_of_type(controller, 57)
+	_check("modules à bouton présents", nuke != null and heal != null and call != null)
+	if nuke == null or heal == null or call == null:
+		_end()
+		return
+	_check("types 55/56/57 marqués boutons", nuke.is_button
+		and heal.is_button and call.is_button)
+	_check("couche de bouton dans l'art", _button_layer_count(nuke) == 1
+		and _button_layer_count(heal) == 1 and _button_layer_count(call) == 1)
+	_check("clic sur le bouton détecté",
+		controller.pressed_module_button(nuke.position) == nuke)
+	_check("clic hors du bouton ignoré",
+		controller.pressed_module_button(nuke.position + Vector2(160, 0)) == null)
+
+	# ATOMIC BOMB : dégâts répétés dans l'onde et recul des ennemis.
+	var enemy := controller.enemies.debug_spawn_wave_at(
+		"small", nuke.position + Vector2(70, 0))
+	_check("ennemi de test créé", enemy != null)
+	var enemy_hp := enemy.hp if enemy != null else 0
+	var blast_result := controller.activate_module_button(nuke.id)
+	_check("bombe atomique activée", bool(blast_result.get("ok", false)))
+	_check("son 26 associé", int(blast_result.get("sound", 0)) == 26)
+	_check("une onde atomique active", controller.nuclear_blasts.size() == 1)
+	_check("bouton bombe consommé", nuke.button_used)
+	_check("bouton bombe non réutilisable",
+		not bool(controller.activate_module_button(nuke.id).get("ok", true)))
+	for _index in range(10):
+		controller.step()
+	var enemy_hp_after := enemy.hp if enemy != null else -1
+	_check("ennemi touché par l'onde",
+		enemy != null and (enemy_hp_after < enemy_hp or not enemy.alive()),
+		"%d -> %d" % [enemy_hp, enemy_hp_after])
+	_check("ennemi repoussé par l'onde",
+		enemy != null and enemy.velocity.length() > 0.0001,
+		str(enemy.velocity if enemy != null else Vector2.ZERO))
+	_check("onde toujours active", controller.nuclear_blasts.size() == 1)
+	for _index in range(30):
+		controller.step()
+	_check("onde atomique terminée", controller.nuclear_blasts.is_empty())
+
+	# REPAIR MODULE : moitié des PV maximaux, plafonnée, pour chaque module.
+	var cabin := controller.ship.first_cabin()
+	cabin.hp = 1
+	var expected_cabin := mini(cabin.max_hp,
+		int(floor(1.0 + float(cabin.max_hp) * 0.5)))
+	var repair_result := controller.activate_module_button(heal.id)
+	_check("vague de réparation activée",
+		bool(repair_result.get("ok", false)))
+	_check("son 38 associé", int(repair_result.get("sound", 0)) == 38)
+	_check("vague de réparation active", controller.repair_waves.size() == 1)
+	_check("bouton réparation consommé", heal.button_used)
+	for _index in range(40):
+		controller.step()
+	_check("cabine réparée de la moitié", cabin.hp == expected_cabin,
+		"%d / %d" % [cabin.hp, expected_cabin])
+	var overhealed := false
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module.alive and module.hp > module.max_hp:
+			overhealed = true
+	_check("aucun module sursoigné", not overhealed)
+	_check("vague de réparation terminée", controller.repair_waves.is_empty())
+
+	# SUPPORT CALL : formation de cinq modules, tirs automatiques, retrait.
+	var call_result := controller.activate_module_button(call.id)
+	_check("appel support activé", bool(call_result.get("ok", false)))
+	_check("son 56 associé", int(call_result.get("sound", 0)) == 56)
+	_check("formation de cinq modules", int(call_result.get("units", 0)) == 5)
+	_check("bouton appel consommé", call.button_used)
+	var wing: SupportWing = null
+	if not controller.support_wings.is_empty():
+		wing = controller.support_wings[0] as SupportWing
+	_check("vaisseau support présent", wing != null and wing.units.size() == 5)
+	if wing != null:
+		_check("quatre tourelles support", wing.guns.size() == 4)
+		var support_target := controller.enemies.debug_spawn_wave_at(
+			"small", controller.ship.position + Vector2(0, -250))
+		_check("cible du support créée", support_target != null)
+		for _index in range(180):
+			controller.step()
+		_check("le support tire sur les ennemis", wing.shots_fired > 0,
+			str(wing.shots_fired))
+		wing.exit_frames = SupportWing.EXIT_FRAMES
+		controller.step()
+		_check("le support repart après son service",
+			controller.support_wings.is_empty())
+
+	# Terrain : l'anneau de la bombe creuse bien une case, comme Galaxy.clearTile.
+	var terrain := controller.level.terrain
+	var crater_cell := Vector2i(-1, -1)
+	for cell_x in range(terrain.width):
+		for cell_y in range(int(terrain.height / 2.0), terrain.height):
+			if terrain.is_ground_cell(cell_x, cell_y):
+				crater_cell = Vector2i(cell_x, cell_y)
+				break
+		if crater_cell.x >= 0:
+			break
+	_check("cellule de terrain pour le cratère", crater_cell.x >= 0)
+	if crater_cell.x >= 0:
+		var crater_blast := NuclearBlast.new()
+		crater_blast.setup(terrain.cell_center(crater_cell.x, crater_cell.y), 1)
+		crater_blast.update([], [], [], terrain)
+		_check("la bombe creuse le terrain",
+			not terrain.is_ground_cell(crater_cell.x, crater_cell.y))
+	_end()
+
+
+func _button_layer_count(module: GameShipModule) -> int:
+	if module == null:
+		return 0
+	var count := 0
+	for value in HangarAssets.module_layers(module.source):
+		var layer := value as Dictionary
+		if bool(layer.get("button", false)):
+			count += 1
+	return count
 
 
 func _test_defeat() -> void:
