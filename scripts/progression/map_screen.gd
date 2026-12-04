@@ -109,12 +109,10 @@ func _on_launch_requested(level_x: int, level_y: int) -> void:
 	state.current_level = Vector2i(level_x, level_y)
 	if not state.save_to_file(_save_path):
 		push_warning("[Map] sauvegarde impossible : %s" % state.error)
-	Router.goto("game", {
-		"state": state,
-		"level": level_x,
-		"levelY": level_y,
-		"returnRoute": "map",
-	})
+	# La sélection d'une planète ne lance pas la partie directement : le joueur
+	# passe toujours par le hangar, qui démarre le niveau courant avec LAUNCH.
+	# La fin de partie revient elle aussi au hangar, jamais à la carte.
+	Router.goto("hangar", {"state": state})
 
 
 func _on_back_requested() -> void:

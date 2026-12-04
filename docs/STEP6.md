@@ -60,8 +60,8 @@ Chaque niveau possède un nom déterministe généré par les listes `GALAXY_S`,
   étoile centrale disponible. Les branches restent cliquables si elles sont
   disponibles, mais ne servent pas de sélection par défaut, comme
   `MapScene.availableLevel`.
-- Une validation écrit le niveau courant, incrémente `triesCounter`, sauvegarde
-  et lance `game` avec `returnRoute = "map"`.
+- Une validation écrit le niveau courant, sauvegarde et ouvre le `hangar`,
+  qui lance `game` avec ce niveau ; la fin de partie revient au hangar.
 
 Captures : `docs/renders/progress/map-start.png`,
 `map-level30.png`, `map-level100.png`, `map-final.png`.

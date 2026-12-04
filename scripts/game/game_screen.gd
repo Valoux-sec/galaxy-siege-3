@@ -26,7 +26,6 @@ var _accumulator := 0.0
 var _escape_down := false
 var _mouse_position := Vector2.ZERO
 var _save_path := SAVE_PATH
-var _return_route := "hangar"
 var _profile: ShipState = null
 var _reward_options: Array = []
 var _outcome_claimed := false
@@ -97,7 +96,8 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
-	_return_route = str(params.get("returnRoute", "hangar"))
+	# Quelle que soit l'origine du lancement (carte ou hangar), la fin de partie
+	# ramène au hangar ; seule la dernière planète ouvre la winroom.
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	var level_x := int(params.get("level", 0))
@@ -450,9 +450,7 @@ func _leave_game() -> void:
 	var state: ShipState = null
 	if controller != null and controller.ship != null:
 		state = controller.ship.source_state
-	var route := _return_route
-	if _completed_final:
-		route = "winroom"
+	var route := "winroom" if _completed_final else "hangar"
 	call_deferred("_deferred_return", state, route)
 
 
@@ -460,7 +458,5 @@ func _deferred_return(state: ShipState, route: String = "hangar") -> void:
 	if Router != null and Router.has_method("goto"):
 		if route == "winroom":
 			Router.goto("winroom", {"state": state})
-		elif route == "map":
-			Router.goto("map", {"state": state})
 		else:
 			Router.goto("hangar", {"state": state})
