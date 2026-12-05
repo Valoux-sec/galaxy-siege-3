@@ -10,10 +10,10 @@ grappins non commitées. L'exécutable Windows a été reconstruit avec Godot
 
 | Fichier | Taille | SHA-256 |
 | --- | ---: | --- |
-| `build/windows/GalaxySiege3.exe` | 125 479 448 o | `21a5e3fe4a913c29a56f487108c6c51dd52447f786b000839480c41f0bdf3b10` |
+| `build/windows/GalaxySiege3.exe` | 125 478 616 o | `310684e92fcc20da1b065c7b129f7cffbd7b4c542391895c5d707e697e72674a` |
 
-Ce build inclut les corrections de grappins non commitées au-dessus de
-`5e767933`, puis fusion de `origin/main`. Contrôles de la passe du
+Ce build inclut les corrections de grappins et le checkup du commit
+`39a55d3e`, sur `origin/main` `6c414323`. Contrôles de la passe du
 5 décembre 2026 : **2 639 / 2 639** sur les 13 suites, **128/128 niveaux**
 (1 408 contrôles), export
 Windows code 0. Sur le binaire packagé : `--version` répond 4.7.2,

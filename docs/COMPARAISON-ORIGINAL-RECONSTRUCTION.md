@@ -1,7 +1,6 @@
 # Galaxy Siege 3 — comparaison exhaustive de l'APK décompilé et de la reconstruction Godot
 
-**État de référence :** 5 décembre 2026 ; code HEAD `9ebd3f91` (fusion des apports laser), binaire Windows
-`f18b78e`. La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
+**État de référence :** 5 décembre 2026 ; code HEAD `39a55d3e` (grappins + checkup, sur `origin/main` `6c414323`), binaire Windows reconstruit (hash dans `docs/audit/RELEASE.md`). La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
 les sections historiques sont signalées lorsqu'elles diffèrent.
 **Original :** APK Android décompilé, 427 classes AS3, 11 scènes, 127 objets, 205 textures, 289 symboles, 62 sons, 2 polices, 140 textes EN + 140 textes RU, 128 niveaux, 17 types de modules, 5 trophées.
 **Reconstruction :** projet Godot 4.7.2, version `0.10.0`, export Windows et Android.
@@ -802,7 +801,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 
 | Fichier | Taille | Date | État |
 |---|---:|---|---|
-| `build/windows/GalaxySiege3.exe` | 125 479 448 o | 5 décembre 2026 | reconstruit ; `--version` 4.7.2, `--verify-data` 12 JSON, `--verify-screens` 32/32 ; hash dans `docs/audit/RELEASE.md` |
+| `build/windows/GalaxySiege3.exe` | 125 478 616 o | 5 décembre 2026 | reconstruit ; `--version` 4.7.2, `--verify-data` 12 JSON, `--verify-screens` 32/32 ; hash dans `docs/audit/RELEASE.md` |
 | `build/android/GalaxySiege3-0.10.0.apk` | 165 013 263 o | 5 décembre 2026 | construit, signature v2 vérifiée, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0-debug.apk` | 178 207 956 o | 5 décembre 2026 | construit, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | 1er décembre 2026 | historique, absent du dossier |
