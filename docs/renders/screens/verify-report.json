@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 26,
+  "checks": 27,
   "failures": [],
   "cases": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "case": "craft",
-      "checks": 6,
+      "checks": 7,
       "ok": true
     }
   ]

@@ -57,6 +57,7 @@ func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipSt
 	var saved: Variant = null
 	if profile != null:
 		saved = profile.level_resources.get("%d:%d" % [int(level.get("x", 0)), int(level.get("y", 0))], null)
+	var restored := false
 	if saved is Array:
 		for entry in saved:
 			var node := ResourceNode.new()
@@ -64,10 +65,14 @@ func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipSt
 			resources.append(node)
 		# Une sauvegarde antérieure à la caisse garantie n'en contient
 		# aucune : on en ajoute une seule, sans toucher aux suivantes.
-		_ensure_guaranteed_containers(profile, true)
+		restored = true
 	else:
 		_generate_resources(int(level.get("number", 0)), profile)
 	_generate_fuel(int(level.get("number", 0)))
+	# Ajoutée après les tirages d'origine (conteneur, cristaux, équipage,
+	# carburant) : la séquence seedée de Galaxy.generateResources reste donc
+	# intacte et la caisse n'utilise que les valeurs suivantes du RNG.
+	_ensure_guaranteed_containers(profile, restored)
 
 
 func _generate_resources(level_number: int, profile: ShipState) -> void:
@@ -76,10 +81,6 @@ func _generate_resources(level_number: int, profile: ShipState) -> void:
 		base_count = 90
 	elif level_number >= 1:
 		base_count = 16
-	# MapGeneretor.addContainerSpawn : un conteneur de boss est garanti sur
-	# chaque planète, une seule fois, en plus du tirage d'origine. Sans lui,
-	# 3 niveaux sur 4 environ ne fournissaient aucune caisse.
-	_ensure_guaranteed_containers(profile, false)
 	if level_number > 1 and rng.rnd() < float(level.get("containerChance", 0.28)):
 		_add_resource("res_cont")
 	for _index in range(base_count):

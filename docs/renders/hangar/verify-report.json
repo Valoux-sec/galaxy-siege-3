@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checked": 160,
+  "checked": 191,
   "failures": 0,
   "failureDetails": [],
   "cases": {
@@ -9,27 +9,31 @@
       "failures": 0
     },
     "placement simple": {
-      "checks": 9,
-      "failures": 0
-    },
-    "multi-cases et orientations": {
-      "checks": 11,
-      "failures": 0
-    },
-    "déplacement et collisions": {
-      "checks": 10,
-      "failures": 0
-    },
-    "retrait et modules obligatoires": {
       "checks": 8,
       "failures": 0
     },
+    "multi-cases et orientations": {
+      "checks": 21,
+      "failures": 0
+    },
+    "déplacement et collisions": {
+      "checks": 9,
+      "failures": 0
+    },
+    "échange de modules": {
+      "checks": 28,
+      "failures": 0
+    },
+    "retrait et modules obligatoires": {
+      "checks": 7,
+      "failures": 0
+    },
     "limites 9x5": {
-      "checks": 11,
+      "checks": 10,
       "failures": 0
     },
     "17 types": {
-      "checks": 23,
+      "checks": 22,
       "failures": 0
     },
     "sauvegarde et rechargement": {
@@ -37,11 +41,11 @@
       "failures": 0
     },
     "règles d'orientation": {
-      "checks": 5,
+      "checks": 4,
       "failures": 0
     },
     "reproductibilité": {
-      "checks": 4,
+      "checks": 3,
       "failures": 0
     }
   },

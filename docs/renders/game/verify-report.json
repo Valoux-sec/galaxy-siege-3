@@ -1,13 +1,13 @@
 {
   "ok": true,
-  "checks": 300,
+  "checks": 374,
   "failures": 0,
-  "cases": 18,
+  "cases": 21,
   "failureDetails": [],
   "caseResults": [
     {
       "case": "chargement des 128 niveaux",
-      "checks": 18,
+      "checks": 19,
       "ok": true
     },
     {
@@ -66,6 +66,11 @@
       "ok": true
     },
     {
+      "case": "modules à bouton 55/56/57",
+      "checks": 34,
+      "ok": true
+    },
+    {
       "case": "défaite et dernière cabine",
       "checks": 7,
       "ok": true
@@ -86,8 +91,18 @@
       "ok": true
     },
     {
+      "case": "conteneurs par niveau",
+      "checks": 10,
+      "ok": true
+    },
+    {
       "case": "ressources graphiques de partie",
-      "checks": 57,
+      "checks": 63,
+      "ok": true
+    },
+    {
+      "case": "tourelle laser niveau 1 HD",
+      "checks": 23,
       "ok": true
     },
     {

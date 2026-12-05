@@ -1,0 +1,6 @@
+nom,description,cible,declencheur,statut,note
+KILL3BOSS,Tuer 3 boss,3,3 boss,porté,Compteur et validation ; pas d'envoi Google Play.
+SAVE20,Sauver 20 ressources ?,10,10 ressources aust/enginer,porté,Le nom dit 20 mais `countToGive` vaut 10 dans trophyRoom ; conforme à l'APK.
+BUILD45,Étendre le port à 45,1,port 45,porté,"Débloqué à portSize 45, butée actuelle."
+UPGRADE20,Améliorer un module au niveau 20,1,niveau 20,inatteignable,"Le catalogue Godot plafonne à 10 ; `grant_award` refuse le niveau 20, donc le trophée ne peut jamais être validé."
+WINNER,Terminer le jeu,1,niveau 127,porté,"Validé dans winroom ; l'original efface ensuite le profil, pas la reconstruction."

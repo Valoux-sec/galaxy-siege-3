@@ -398,7 +398,8 @@ static func module_layers(module: ShipModule) -> Array:
 				button_texture = 158
 			elif module.type_id == 57:
 				button_texture = 160
-			_add(layers, texture(button_texture, 0))
+			_add(layers, texture(button_texture, 0), Vector2.ZERO, 0.0,
+				Vector2.ONE, false, false, false, true)
 		_:
 			_add_module_base(layers)
 	# Module.updateView ajoute toujours la barre de PV, pleine dans le hangar.
@@ -529,7 +530,7 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO,
 		rotation: float = 0.0, scale: Vector2 = Vector2.ONE,
 		weapon: bool = false, grabber: bool = false,
-		rocket: bool = false) -> void:
+		rocket: bool = false, button: bool = false) -> void:
 	if value == null:
 		return
 	var layer := {"texture": value, "offset": offset, "rotation": rotation,
@@ -538,6 +539,8 @@ static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO
 		layer["grabber"] = true
 	if rocket:
 		layer["rocket"] = true
+	if button:
+		layer["button"] = true
 	layers.append(layer)
 
 

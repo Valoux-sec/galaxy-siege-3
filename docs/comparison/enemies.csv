@@ -1,0 +1,15 @@
+profil,taille_role,classe_as3,role,bounds,pv,statut,ecarts
+alien_L,petit,Alien.as,"Ennemi de base, tir ou kamikaze",15,"généré par vague (puissance, taille)",porté,"Comportement, tirs et mort ; rendu par textures."
+alien_M,moyen,Alien.as,"Ennemi intermédiaire, portée accrue",24,"généré par vague (puissance, taille)",porté,"Comportement, tirs et mort."
+alien_B,grand,Alien.as,"Ennemi lourd, plus de PV et de dégâts",35,"généré par vague (puissance, taille)",porté,"Comportement, tirs et mort."
+alien_d,divers,Alien.as,Variante d'alien (décor/level design),—,—,porté,Texture et apparition selon les niveaux.
+alien_spy,espion,AlienSpy.as,Espion volant qui s'accroche aux modules,—,configuré par niveau,porté,"Vol, accroche, dégâts et mort."
+lair_h,cœur,AlienHeart.as,"Cœur du boss, objectif final",—,phases et PV de la base,porté,"Phases, musique, mort et KILL3BOSS ; couches décoratives partielles."
+lair_e,œuf,AlienEgg.as,Œufs qui produisent des aliens,—,configuré par niveau,porté,Éclosion et dégâts.
+lair_s,tourelle,AlienShootLair.as,Tourelle de la base alien,—,configuré par niveau,porté,Tirs et destruction.
+lair_b,bloc,AlienBaseUnit.as / AlienBaseItem.as,Blocs structurels de la base,—,PV de base,porté,Destruction et débris simplifiés.
+beamM,faisceau,AlienBeamer.as,Faisceau/attaque de contact,—,configuré par niveau,porté,Collisions et sons 29–31.
+lair_link / ray,rayon,AlienBaseRay.as,Rayon de la base alien,—,configuré par niveau,porté,Dégâts et son 28.
+taker,accroche,AlieBaseTaker.as,Bras/taker de la base,—,PV de base,porté,Accroche et destruction ; débris partiels.
+enemyHand_*,membres,AlienPart.as,Membres décoratifs du boss,—,—,partiel,Certaines pièces/animations ne sont pas reconstruites.
+lair_i_* / lair_c / lair_,décor,AlienBaseItem.as / objets,"Pipes, yeux, éléments de décor",—,—,partiel,Rendu statique ou partiel ; toutes les animations de la base ne sont pas rejouées.

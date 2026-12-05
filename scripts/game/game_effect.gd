@@ -128,6 +128,37 @@ static func create_shield_hit(at: Vector2, radius: float = 32.0,
 	return effect
 
 
+static func create_heal_spark(at: Vector2) -> GameEffect:
+	## `eff_e` (Ship_eff_razryad, texture 159) : huit images jouées sur 24
+	## frames, posées sur chaque module atteint par la vague de réparation.
+	var effect := GameEffect.new()
+	effect.position = at
+	effect.texture_id = 159
+	effect.frame_count = 8
+	effect.frame_speed = 0.22
+	effect.max_life = 0.55
+	effect.scale = 0.8
+	effect.rotation = fposmod(at.x * 0.7 + at.y * 0.3, TAU)
+	effect.tint = Color(0.62, 1.0, 0.82, 0.95)
+	return effect
+
+
+static func create_support_streak(at: Vector2, angle: float) -> GameEffect:
+	## `supportShip_w` : six arcs `Help_circle_w` (74) qui s'écartent du
+	## module appelant, puis s'effacent.
+	var effect := GameEffect.new()
+	effect.position = at + Vector2.RIGHT.rotated(angle) * 10.0
+	effect.velocity = Vector2.RIGHT.rotated(angle) * 260.0
+	effect.texture_id = 74
+	effect.frame_count = 1
+	effect.frame_speed = 0.0
+	effect.max_life = 0.5
+	effect.scale = 1.0
+	effect.rotation = angle + PI / 2.0
+	effect.tint = Color(0.72, 1.0, 0.86, 0.9)
+	return effect
+
+
 static func create_muzzle(at: Vector2, angle: float, damage: int,
 		bullet_type: int = 0) -> GameEffect:
 	## Gun.fire : animation 87, deux images, échelle 2*(0.2 + sqrt(dégâts)*0.4).

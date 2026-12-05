@@ -67,6 +67,7 @@ func _draw() -> void:
 	# Le champ de force reste au-dessus de la coque, mais assez transparent
 	# pour laisser lire les modules.
 	_draw_shield_fields()
+	_draw_support_wings()
 	# GameplayScene.spawnResource ajoute chaque ressource à `mainLayer` après
 	# le vaisseau : elles doivent donc passer au-dessus de la coque et des
 	# modules, notamment pendant le tractage.
@@ -75,6 +76,7 @@ func _draw() -> void:
 	# restent ainsi au-dessus de l'objet tenu.
 	_draw_grabbers()
 	_draw_projectiles()
+	_draw_special_waves()
 	_draw_effects()
 	if show_debug:
 		_draw_debug_grid()
@@ -562,6 +564,83 @@ func _draw_shield_fields() -> void:
 			Color(0.78, 0.95, 1.0, 0.10 + 0.22 * ratio), 1.5, true)
 
 
+func _draw_support_wings() -> void:
+	if controller == null:
+		return
+	for value in controller.support_wings:
+		var wing := value as SupportWing
+		if wing == null:
+			continue
+		# Champ du bouclier du support : même rond que les modules 40, mais
+		# teinté allié et sans collision (les aliens ne ciblent pas le
+		# support, comme dans l'AS3).
+		if wing.shield_unit != null and wing.shield_unit.alive:
+			var shield_screen := wing.shield_unit.position - controller.camera
+			var radius := wing.shield_radius()
+			draw_circle(shield_screen, radius,
+				Color(0.35, 0.95, 0.7, 0.05), true, -1.0, true)
+			draw_arc(shield_screen, radius, 0.0, TAU, 40,
+				Color(0.55, 1.0, 0.8, 0.35), 1.5, true)
+		for unit_value in wing.units:
+			var module := unit_value as GameShipModule
+			if module == null:
+				continue
+			var screen := module.position - controller.camera
+			if screen.x < -70 or screen.y < -70 or screen.x > 890 or screen.y > 550:
+				continue
+			var art_rotation := MODULE_ART_ROTATION
+			for layer_value in HangarAssets.module_layers(module.source):
+				var layer := layer_value as Dictionary
+				var texture := layer.get("texture", null) as Texture2D
+				if texture == null:
+					continue
+				var offset := layer.get("offset", Vector2.ZERO) as Vector2
+				var scale_value := layer.get("scale", Vector2.ONE) as Vector2
+				if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
+					continue
+				if module.is_shooter and bool(layer.get("weapon", false)) \
+						and module.gun != null:
+					var weapon_angle := module.gun.angle
+					_draw_texture_centered(texture,
+						screen + offset.rotated(weapon_angle), weapon_angle,
+						scale_value, Color(0.72, 1.0, 0.86, 0.96))
+				else:
+					var rotation := float(layer.get("rotation", 0.0)) + art_rotation
+					_draw_texture_centered(texture, screen + offset.rotated(art_rotation),
+						rotation, scale_value, Color(0.72, 1.0, 0.86, 0.96))
+
+
+func _draw_special_waves() -> void:
+	if controller == null:
+		return
+	var frames := float(controller.state.time_frames)
+	for value in controller.nuclear_blasts:
+		var blast := value as NuclearBlast
+		if blast == null:
+			continue
+		var screen := blast.position - controller.camera
+		var radius := blast.blast_radius()
+		var fade := 1.0 - blast.progress()
+		# Pic blanc au centre, puis anneau orange et onde de choc.
+		draw_circle(screen, radius,
+			Color(1.0, 0.78, 0.45, 0.06 * fade), true, -1.0, true)
+		draw_arc(screen, radius, 0.0, TAU, 64,
+			Color(1.0, 0.72, 0.35, 0.85 * fade), 3.0, true)
+		draw_arc(screen, radius * 0.92, 0.0, TAU, 48,
+			Color(1.0, 0.95, 0.7, 0.35 * fade), 1.5, true)
+		var core := 26.0 + float(blast.phase) * 6.0
+		draw_circle(screen, core, Color(1.0, 0.97, 0.82, 0.8 * fade),
+			true, -1.0, true)
+	var pulse := 0.6 + 0.4 * sin(frames * 0.2)
+	for value in controller.repair_waves:
+		var wave := value as RepairWave
+		if wave == null:
+			continue
+		var screen := wave.center - controller.camera
+		draw_arc(screen, wave.radius(), 0.0, TAU, 56,
+			Color(0.55, 1.0, 0.78, 0.5 * pulse), 2.0, true)
+
+
 func _draw_grabbers() -> void:
 	if controller.ship == null:
 		return
@@ -777,6 +856,10 @@ func _draw_module(module: GameShipModule) -> void:
 		# La dernière couche ajoutée par HangarAssets est la barre de PV ;
 		# on la remplace par une barre dynamique.
 		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
+			continue
+		# Module.buttonPressed : le bouton 55/56/57 disparaît après usage,
+		# le module et sa barre de PV restent.
+		if module.button_used and bool(layer.get("button", false)):
 			continue
 		# Le châssis du module reste solidaire du vaisseau : seule la tourelle
 		# (couche marquée `weapon`) suit l'angle de visée du canon.

@@ -243,6 +243,14 @@ func _begin_pointer(stage_position: Vector2) -> void:
 		Audio.play_sfx(2)
 		_return_to_hangar()
 		return
+	# Module.addBtn : les boutons 55/56/57 sont des MButton posés au centre du
+	# module. Le clic les active et ne devient pas un ordre de déplacement ;
+	# le son est mis en file et joué au pas suivant.
+	var pressed := controller.pressed_module_button(
+		stage_position + controller.camera)
+	if pressed != null:
+		controller.activate_module_button(pressed.id)
+		return
 	controller.set_pointer(stage_position, true)
 
 

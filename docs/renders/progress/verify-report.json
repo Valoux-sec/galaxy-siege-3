@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 217,
+  "checks": 287,
   "failures": [],
   "cases": [
     {
@@ -46,12 +46,27 @@
     },
     {
       "case": "craft",
-      "checks": 37,
+      "checks": 38,
       "ok": true
     },
     {
       "case": "shop layout",
+      "checks": 30,
+      "ok": true
+    },
+    {
+      "case": "shop input",
       "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "shop sell",
+      "checks": 13,
+      "ok": true
+    },
+    {
+      "case": "shop scene input",
+      "checks": 6,
       "ok": true
     },
     {
@@ -70,13 +85,18 @@
       "ok": true
     },
     {
+      "case": "container-migration",
+      "checks": 14,
+      "ok": true
+    },
+    {
       "case": "save",
-      "checks": 25,
+      "checks": 26,
       "ok": true
     },
     {
       "case": "save-validation",
-      "checks": 6,
+      "checks": 11,
       "ok": true
     },
     {
