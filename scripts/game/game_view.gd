@@ -62,6 +62,9 @@ func _draw() -> void:
 	_draw_boss_background()
 	_draw_objective()
 	_draw_enemies()
+	# AlieBaseTaker est un enfant de la base ajouté après le cœur : le bras
+	# passe donc au-dessus du cœur et des aliens, sous la barre de vie.
+	_draw_boss_taker()
 	_draw_boss_health()
 	_draw_ship_body()
 	# Le champ de force reste au-dessus de la coque, mais assez transparent
@@ -472,18 +475,19 @@ func _draw_boss_hazards() -> void:
 		if end_texture != null:
 			_draw_texture_centered(end_texture, end, 0.0, Vector2(0.7, 0.7),
 				Color(1, 0.55, 0.35, 0.8))
-	if not boss.taker.is_empty() and str(boss.taker.get("state", "idle")) != "idle":
-		var taker_position: Vector2 = boss.taker.get("position", boss.heart.position) - camera
-		var taker_texture := HangarAssets.texture(183)
-		if taker_texture != null:
-			_draw_texture_centered(taker_texture, taker_position, 0.0,
-				Vector2.ONE, Color(1, 0.55, 0.75, 0.92))
+	if not boss.taker.is_empty():
+		# AlieBaseTaker : le lien est un enfant de la base, dessiné derrière
+		# le cœur, à chaque image et même au repos.
 		var link_texture := HangarAssets.texture(184)
-		if link_texture != null and str(boss.taker.get("state", "idle")) in ["drag", "retreat"]:
-			var link_start := boss.heart.position - camera
-			var direction := link_start.direction_to(taker_position)
-			draw_set_transform((link_start + taker_position) / 2.0, direction.angle(),
-				Vector2(link_start.distance_to(taker_position) / 118.0, 1.0))
+		var arm_position: Vector2 = boss.taker.get("position", boss.heart.position)
+		var link_position: Vector2 = boss.taker.get("origin",
+			boss.heart.position + Vector2(0, -40))
+		if link_texture != null:
+			var metrics := BossController.link_metrics(link_position - camera,
+				arm_position - camera)
+			var center: Vector2 = metrics["position"]
+			var link_scale: Vector2 = metrics["scale"]
+			draw_set_transform(center, float(metrics["rotation"]), link_scale)
 			draw_texture_rect(link_texture, Rect2(-link_texture.get_size() / 2.0,
 				link_texture.get_size()), false, Color(1, 0.5, 0.7, 0.7))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -492,6 +496,27 @@ func _draw_boss_hazards() -> void:
 		var at: Vector2 = explosion.get("position", boss.heart.position) - camera
 		draw_circle(at, 9.0, Color(1, 0.35, 0.2, 0.65))
 		draw_circle(at, 4.0, Color(1, 0.85, 0.45, 0.9))
+
+
+func _draw_boss_taker() -> void:
+	var boss := controller.enemies.boss
+	if boss == null or boss.taker.is_empty():
+		return
+	var camera := controller.camera
+	var taker_position: Vector2 = boss.taker.get("position", boss.heart.position)
+	# AlieBaseTaker : `midY = -22` pendant la saisie décale le dessin de la
+	# pince au-dessus du module, dont les mâchoires refermées occupent le haut.
+	# La valeur n'est réinitialisée qu'à la fin de la retraite.
+	if str(boss.taker.get("state", "")) in ["drag", "retreat"]:
+		taker_position += Vector2(0, -22)
+	# La pince suit `r` (oscillation devant la bouche puis module saisi).
+	var taker_texture := HangarAssets.texture(183, int(boss.taker.get("frame", 0)))
+	if taker_texture == null:
+		taker_texture = HangarAssets.texture(183)
+	if taker_texture != null:
+		_draw_texture_centered(taker_texture, taker_position - camera,
+			float(boss.taker.get("rotation", 0.0)), Vector2.ONE,
+			Color(1, 0.55, 0.75, 0.92))
 
 
 # --- Vaisseau ----------------------------------------------------------------
@@ -666,6 +691,10 @@ func _draw_grabbers() -> void:
 			var delta := claw_screen - base_screen
 			var distance := delta.length()
 			var angle := delta.angle() if distance > 1.0 else art_rotation
+			# Taker oriente sa pince avec `r`, l'angle de déplacement, et non
+			# avec la corde du fil : Taker2 peut donc viser légèrement à côté
+			# de son câble pendant une trajectoire incurvée.
+			var heading := float(taker.get("heading", 0.0)) + art_rotation
 			var cable := HangarAssets.texture(109)
 			if cable != null and distance > 1.0:
 				# Le segment 8 x 8 est étiré de distance / 8 et centré entre
@@ -675,7 +704,7 @@ func _draw_grabbers() -> void:
 			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
 			var claw := _grabber_claw_texture(module.level, phase == "retract")
 			if claw != null:
-				_draw_texture_centered(claw, claw_screen, angle,
+				_draw_texture_centered(claw, claw_screen, heading,
 					Vector2.ONE, Color(1, 1, 1, 1))
 
 

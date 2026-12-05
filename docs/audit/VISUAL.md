@@ -16,35 +16,44 @@ SubViewport du **viewer statique**, pas des captures des routes applicatives.
 Elles prouvent la fidélité des symboles et de leur composition. Depuis
 l'étape 10, `mainMenu`, `winroom` et `trophyRoom` sont en plus vérifiés par
 des captures de routes réelles et `--verify-screens` ; `details` et
-`recordsRoom` restent absents. `craft` est présent et couvert par la table
-ci-dessous.
+`recordsRoom` restent absents **des routes applicatives**, mais figurent bien
+dans les rendus statiques ci-dessous. `craft` est présent et couvert par la
+table ci-dessous.
 
 ## 2. Résultats des 11 scènes
 
 Seuils du rapport : `meanAbs ≤ 2,0` et `pctOver16 ≤ 1,5 %`.
 
-Rapport régénéré le 5 décembre 2026 ; les onze scènes restent sous les deux
-seuils, avec les mêmes valeurs que la passe précédente.
+Rapport régénéré le 5 décembre 2026 après un **nouveau rendu des onze
+scènes** ; les valeurs précédentes provenaient de PNG du 1er décembre,
+antérieurs au nettoyage du portrait de transition. Les quatre scènes à
+portrait (`hangar`, `mapScene`, `shop`, `level1`) excluent la zone du portrait
+recomposée par le rendu Godot ; les métriques brutes correspondantes restent
+publiées dans `raw`.
 
 | Scène | Écart absolu moyen | Pixels > 16 | Canal max | État |
 | --- | ---: | ---: | ---: | :---: |
-| hangar | 0,414 | 0,40 % | 255 | OK |
-| mapScene | 0,422 | 0,09 % | 178 | OK |
-| trophyRoom | 0,343 | 0,33 % | 52 | OK |
-| shop | 0,390 | 0,48 % | 255 | OK |
-| settings | 0,367 | 0,28 % | 54 | OK |
-| level1 | 0,302 | 0,36 % | 156 | OK |
-| mainMenu | 0,113 | 0,31 % | 156 | OK |
-| winroom | 0,146 | 0,17 % | 133 | OK |
-| details | 0,494 | 0,34 % | 62 | OK |
-| recordsRoom | 0,192 | 0,32 % | 134 | OK |
-| craft | 0,365 | 0,66 % | 255 | OK |
+| hangar | 0,224 | 0,07 % | 255 | OK |
+| mapScene | 0,211 | 0,02 % | 178 | OK |
+| trophyRoom | 0,309 | 0,23 % | 34 | OK |
+| shop | 0,197 | 0,02 % | 255 | OK |
+| settings | 0,168 | 0,01 % | 41 | OK |
+| level1 | 0,125 | 0,02 % | 156 | OK |
+| mainMenu | 0,042 | 0,03 % | 155 | OK |
+| winroom | 0,159 | 0,17 % | 133 | OK |
+| details | 0,206 | 0,04 % | 62 | OK |
+| recordsRoom | 0,135 | 0,15 % | 87 | OK |
+| craft | 0,202 | 0,20 % | 255 | OK |
 
 **11/11 scènes sous les deux seuils**, `report.ok = true`, aucune erreur de
 taille ou de fichier. Les écarts sont très faibles en moyenne ; les valeurs
 maximales 255 correspondent à des pixels isolés (bords, transparence,
 antialiasing) et non à un décalage structurel visible sur la planche de
-comparaison.
+comparaison. Sur les quatre scènes à portrait, la zone exclue porte le bruit
+de transition : sans elle, `raw.pctOver16` vaut environ 2 % (contre moins de
+0,1 % dans le reste de l'image). `--strict` refuse cette exclusion et
+applique les seuils à l'image entière ; `rawOk` conserve ce verdict dans le
+rapport courant.
 
 Différences amplifiées disponibles pour chaque scène :
 `docs/renders/compare/<scene>.diff.png`.

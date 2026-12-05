@@ -20,7 +20,9 @@ const SCAN_INTERVAL := 15
 const TAKER2_TURN := 0.08
 const TAKER2_ACCEL := 0.13
 const TAKER2_DRAG := 0.95
-# Taker.update : fermeture à moins de 13 px, retour au module à moins de 8 px.
+# Taker.update : fermeture à moins de 13 px sur chaque axe, retour au
+# module à moins de 8 px sur chaque axe. L'original teste des écarts
+# absolus, pas une distance euclidienne.
 const TAKER_GRAB_DISTANCE := 13.0
 const TAKER_RETURN_DISTANCE := 8.0
 # Taker : la ressource tenue est placée à x = 15 dans la pince.
@@ -260,16 +262,22 @@ func _ensure_takers(module: GameShipModule, ship: ShipController) -> Array:
 	if entries.size() == offsets.size():
 		return entries
 	entries.clear()
-	var rotation := ship.rotation + HangarAssets.MODULE_ART_ROTATION
+	var art_rotation := ship.rotation + HangarAssets.MODULE_ART_ROTATION
 	for offset in offsets:
+		# `local` est la position de la pince dans le repère du module
+		# (comme l'enfant Taker de Module.as). Elle suit donc le vaisseau
+		# automatiquement ; `pos` n'est qu'un cache monde pour le rendu.
+		var local: Vector2 = offset
 		entries.append({
-			"offset": offset,
-			"pos": module.position + (offset as Vector2).rotated(rotation),
+			"offset": local,
+			"local": local,
+			"pos": module.position + local.rotated(art_rotation),
 			"phase": "idle",
 			"node": null,
-			"angle": 0.0,
+			"heading": 0.0,
 			"speed": Vector2.ZERO,
 			"delay": 0,
+			"hold": 0,
 		})
 	takers[module.id] = entries
 	return entries
@@ -284,82 +292,136 @@ func _taker_carries(module: GameShipModule, node: ResourceNode) -> bool:
 
 func _update_takers(module: GameShipModule, ship: ShipController, state: GameState) -> void:
 	## Taker.update : la pince sort jusqu'à la ressource, se referme dessus,
-	## puis la ramène à l'origine du fil avant de chercher une autre cible.
+	## puis la ramène au module avant de chercher une autre cible. Comme dans
+	## l'original, la pince est un enfant du module : sa position est stockée
+	## dans le repère du module, donc elle suit translation et rotation du
+	## vaisseau sans dérive du fil.
 	var entries := _ensure_takers(module, ship)
 	var art_rotation := ship.rotation + HangarAssets.MODULE_ART_ROTATION
+	# Taker2.goOnProcess/goBackProcess retirent la vitesse du vaisseau : la
+	# pince traîne derrière le module. On l'exprime dans le repère du module.
+	var ship_step := ship.velocity.rotated(-art_rotation)
 	for value in entries:
 		var taker := value as Dictionary
-		var base := module.position + (taker["offset"] as Vector2).rotated(art_rotation)
+		var base_local := taker["offset"] as Vector2
+		var local := taker["local"] as Vector2
 		var node := taker.get("node") as ResourceNode
 		if node != null and not resources.has(node):
 			taker["node"] = null
 			taker["phase"] = "idle"
 			node = null
 		var phase := str(taker.get("phase", "idle"))
+		if phase != "idle" and node == null:
+			taker["phase"] = "idle"
+			phase = "idle"
 		if phase == "idle":
+			# Au repos, Taker.update replace la pince sur `module + base`.
+			local = base_local
+			taker["speed"] = Vector2.ZERO
 			var delay := int(taker.get("delay", 0))
 			if delay > 0:
 				taker["delay"] = delay - 1
 			elif module.current_loading < module.capacity:
+				var base := module.position + base_local.rotated(art_rotation)
 				var target := _nearest_resource(base, module.weapon_range)
 				if target != null:
 					target.state = "tractor"
 					target.module_id = module.id
 					taker["node"] = target
 					taker["phase"] = "extend"
-					taker["angle"] = (target.position - base).angle()
+					taker["heading"] = 0.0
 					taker["speed"] = Vector2.ZERO
-					taker["pos"] = base
 					taker["delay"] = SCAN_INTERVAL
-			if str(taker.get("phase", "idle")) == "idle":
-				taker["pos"] = base
-				taker["speed"] = Vector2.ZERO
+			taker["local"] = local
+			taker["pos"] = module.position + local.rotated(art_rotation)
 			continue
-		var pos := taker["pos"] as Vector2
 		if phase == "extend":
+			var target_world := node.position
+			var target_local := (target_world - module.position).rotated(-art_rotation)
 			# La pince avance ouverte ; Taker2 (niveaux 2-3) glisse avec son
-			# inertie d'origine.
+			# inertie d'origine. `heading` est l'angle local de `r`, utilisé
+			# pour orienter la pince vers là où elle va.
 			if module.level <= 1:
-				pos = pos.move_toward(node.position, TAKER_SPEED)
+				var delta := target_local - local
+				var distance := delta.length()
+				if distance > 0.01:
+					taker["heading"] = delta.angle()
+					distance = minf(distance, TAKER_SPEED)
+					local += delta.normalized() * distance
 			else:
-				pos = _taker2_step(taker, pos, node.position)
-			taker["pos"] = pos
-			if pos.distance_to(node.position) < TAKER_GRAB_DISTANCE:
+				local = _taker2_step(taker, local, target_local, ship_step)
+			var world := module.position + local.rotated(art_rotation)
+			taker["local"] = local
+			taker["pos"] = world
+			if absf(world.x - target_world.x) < TAKER_GRAB_DISTANCE \
+					and absf(world.y - target_world.y) < TAKER_GRAB_DISTANCE:
 				taker["phase"] = "retract"
+				taker["hold"] = 15
 				taker["speed"] = Vector2.ZERO
 			continue
-		# Retour : elle se referme et ramène l'objet vers la base du fil.
+		# Taker.update : dans la branche `taked`, currentDelay (15) s'écoule
+		# avant le retour ; la pince garde la ressource sans bouger.
+		var hold := int(taker.get("hold", 0))
+		if hold > 0:
+			# La ressource reste dans la pince pendant la pause : elle suit
+			# la translation du vaisseau comme la pince.
+			taker["hold"] = hold - 1
+			var held_world := module.position + local.rotated(art_rotation)
+			taker["local"] = local
+			taker["pos"] = held_world
+			if node != null:
+				var held_heading := float(taker.get("heading", 0.0)) + art_rotation
+				node.position = held_world + Vector2(cos(held_heading),
+					sin(held_heading)) * TAKER_HOLD_OFFSET
+			continue
 		if module.level <= 1:
-			pos = pos.move_toward(base, TAKER_SPEED)
-		else:
-			pos = _taker2_step(taker, pos, base)
-		taker["pos"] = pos
-		if pos.distance_to(base) < TAKER_RETURN_DISTANCE:
-			if module.current_loading < module.capacity:
-				_collect(node, module, ship, state)
+			var back := -local
+			var distance := back.length()
+			if distance <= TAKER_SPEED:
+				local = Vector2.ZERO
 			else:
+				local += back / distance * TAKER_SPEED
+			taker["heading"] = local.angle() if local.length() > 0.01 else 0.0
+		else:
+			local = _taker2_step(taker, local, Vector2.ZERO, ship_step)
+		var world := module.position + local.rotated(art_rotation)
+		taker["local"] = local
+		taker["pos"] = world
+		if absf(world.x - module.position.x) < TAKER_RETURN_DISTANCE \
+				and absf(world.y - module.position.y) < TAKER_RETURN_DISTANCE:
+			if node != null and module.current_loading < module.capacity:
+				_collect(node, module, ship, state)
+			elif node != null:
 				node.state = "idle"
 				node.module_id = ""
 			taker["node"] = null
 			taker["phase"] = "idle"
-			taker["pos"] = base
+			taker["local"] = base_local
+			taker["pos"] = module.position + base_local.rotated(art_rotation)
+			taker["heading"] = 0.0
 			taker["speed"] = Vector2.ZERO
 			taker["delay"] = SCAN_INTERVAL
 			continue
-		var direction := pos - base
-		direction = direction.normalized() if direction.length() > 0.01 else Vector2.RIGHT
-		node.position = pos + direction * TAKER_HOLD_OFFSET
+		if node != null:
+			# Taker place la ressource à x = 15 dans la pince : elle suit
+			# l'orientation de la pince (r), pas le fil.
+			var heading := float(taker.get("heading", 0.0)) + art_rotation
+			node.position = world + Vector2(cos(heading), sin(heading)) * TAKER_HOLD_OFFSET
 
 
-func _taker2_step(taker: Dictionary, pos: Vector2, destination: Vector2) -> Vector2:
-	var angle := float(taker.get("angle", 0.0))
+func _taker2_step(taker: Dictionary, local: Vector2, destination: Vector2,
+		ship_step: Vector2) -> Vector2:
+	## Taker2.goOnProcess/goBackProcess : la pince subit d'abord le
+	## déplacement du vaisseau, puis braque et accélère avec inertie.
+	local -= ship_step
+	var heading := float(taker.get("heading", 0.0))
 	var speed := taker.get("speed", Vector2.ZERO) as Vector2
-	angle = _step_angle(angle, (destination - pos).angle(), TAKER2_TURN)
-	speed += Vector2(cos(angle), sin(angle)) * TAKER2_ACCEL
+	heading = _step_angle(heading, (destination - local).angle(), TAKER2_TURN)
+	speed += Vector2(cos(heading), sin(heading)) * TAKER2_ACCEL
 	speed *= TAKER2_DRAG
-	taker["angle"] = angle
+	taker["heading"] = heading
 	taker["speed"] = speed
-	return pos + speed
+	return local + speed
 
 
 static func _step_angle(current: float, target: float, step: float) -> float:

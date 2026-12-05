@@ -172,6 +172,9 @@ func _context(frame: int) -> Dictionary:
 		"frame": frame,
 		"global_target": global_target,
 		"camera": camera,
+		# `target.r_Global` d'AlieBaseTaker : modules et vaisseau tournent
+		# ensemble, sans rotation propre.
+		"ship_rotation": ship.rotation if ship != null else 0.0,
 		"module_targets": module_targets,
 		"shields": shield_fields,
 		"population": _population(),

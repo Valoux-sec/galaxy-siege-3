@@ -73,7 +73,7 @@ des approximations et des validations impossibles dans cet environnement.
 ## 5. Stabilité
 
 **Windows :** pas de crash observé pendant les lancements de validation, les
-captures et l'audit. Les suites logiques passent (2 528/2 528) et l'audit des
+captures et l'audit. Les suites logiques passent (2 639/2 639) et l'audit des
 niveaux est propre. Les avertissements ObjectDB des suites de test sont
 documentés et ne touchent pas l'audit des 128 niveaux.
 

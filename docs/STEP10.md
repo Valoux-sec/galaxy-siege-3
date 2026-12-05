@@ -469,7 +469,7 @@ l'atelier des modules, les icônes de récompense et la vue en vol.
   réelle (`ProjectileSystem`), au lieu du pré-roulement de trois pas de
   `Bullet.as` ; les niveaux 6 à 10 gardent ce pré-roulement.
 
-Contrôles : `--verify-game` **474 / 474**. Les cas « tourelle laser niveau 2 »
+Contrôles : `--verify-game` **480 / 480**. Les cas « tourelle laser niveau 2 »
 à « niveau 5 » comptent 19 contrôles chacun (chargement du PNG, bornes de
 l'art, hauteur visible de ~30 px, pivot, bouche et arrière, bouche mesurée
 indépendamment sur un bord opaque, couche et échelle, bornes identiques via la
@@ -503,7 +503,7 @@ et le niveau 3 n'a demandé aucune branche supplémentaire.
   `uses_laser_override_art()` / `laser_override_metrics()`, donc seul le niveau
   3 change ; son projectile aligne aussi la queue du trait sur la bouche réelle.
 
-Contrôles : `--verify-game` **474 / 474**, dont un cas « tourelle laser niveau
+Contrôles : `--verify-game` **480 / 480**, dont un cas « tourelle laser niveau
 3 » de 19 contrôles (chargement, bornes de l'art, hauteur visible, pivot, bouche et
 arrière, mesure indépendante du bord, couche et échelle, point de sortie,
 queue du trait après un pas, et bornes identiques via la texture importée —
@@ -530,7 +530,7 @@ Demande : « Je t'ai mis les tourelles 4 et 5 ». Les deux PNG
 - les cinq niveaux fournis partagent les mêmes fonctions (`laser_art_texture`,
   `laser_art_metrics`), les mêmes caches et le même alignement de faisceau.
 
-Contrôles : `--verify-game` **474 / 474**. Les cas « tourelle laser niveau 2 »
+Contrôles : `--verify-game` **480 / 480**. Les cas « tourelle laser niveau 2 »
 à « niveau 5 » utilisent un contrôle paramétré unique (19 contrôles chacun :
 bornes, hauteur visible, pivot, bouche, mesure indépendante, couche, texture
 importée, tir, queue du trait, cinq images distinctes et canon généré du

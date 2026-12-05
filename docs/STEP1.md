@@ -88,7 +88,7 @@ tools/.gdignore               exclut les outils du scan Godot
 | Chargement JSON | `--headless -- --verify-data` | **OK**, 12/12 fichiers, 0 erreur |
 | Rendu des scènes | `--render-all` | **11/11**, PNG 820 × 480, 0 erreur de script |
 | Références HTML | `capture_references.py` | **11/11**, PNG 820 × 480 |
-| Comparaison | `compare_renders.py` | **11/11 OK** |
+| Comparaison | `compare_renders.py` | **11/11 OK** (4 zones portrait exclues, `raw` conservé) |
 | Démarrage UI | `--capture-ui` | **OK**, 1280 × 720, route `viewer` |
 
 Compteurs chargés : 11 scènes, 127 objets, 205 textures (202 liées),

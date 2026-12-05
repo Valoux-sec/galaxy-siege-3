@@ -438,7 +438,7 @@ seulement `GalaxySiege3.exe` dans un dossier vide.
 - [x] fenêtre et plein écran testés par captures ;
 - [x] cinq écrans parcourus par captures (hangar, jeu, carte, boutique,
       réglages) ;
-- [x] 935 vérifications logiques sans échec (photo de l'étape 8 ; état courant : 2 528) ;
+- [x] 935 vérifications logiques sans échec (photo de l'étape 8 ; état courant : 2 639) ;
 - [x] sauvegarde, secours `.bak` et profil neuf testés sous Windows ;
 - [x] APK compilé, signé, manifeste et assets vérifiés ;
 - [x] AAB compilé, signé et validé par `bundletool` ;

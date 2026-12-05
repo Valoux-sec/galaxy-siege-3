@@ -553,6 +553,7 @@ func _test_boss_attacks() -> void:
 	_check("bras ravisseur présent", not taker_controller.enemies.boss.taker.is_empty())
 	var taker := taker_controller.enemies.boss.taker
 	taker["timer"] = 0
+	taker_controller.ship.rotation = 0.5
 	for _index in range(800):
 		taker_controller.enemies.boss.update(_index + 1,
 			taker_controller.enemies._context(_index + 1))
@@ -560,6 +561,49 @@ func _test_boss_attacks() -> void:
 			break
 	_check("bras détruit un module",
 		_has_event(taker_controller.enemies.boss.attack_events, "taker_destroyed"))
+	_check("bras orienté avec le vaisseau",
+		is_equal_approx(float(taker.get("rotation", 0.0)), 0.5 + PI / 2.0),
+		"%.3f" % float(taker.get("rotation", 0.0)))
+	for _index in range(19):
+		taker_controller.enemies.boss.update(_index + 1,
+			taker_controller.enemies._context(_index + 1))
+	_check("retraite encore active à 19 frames",
+		str(taker.get("state", "")) == "retreat", str(taker.get("state", "")))
+	taker_controller.enemies.boss.update(20,
+		taker_controller.enemies._context(20))
+	_check("retraite terminée à 20 frames",
+		str(taker.get("state", "")) == "idle", str(taker.get("state", "")))
+	# AlieBaseTaker : lien permanent vers la bouche et orientation `r`.
+	var link_controller := _controller(1)
+	link_controller.debug_activate_boss()
+	var arm := link_controller.enemies.boss.taker
+	_check("bras ravisseur relié à la base",
+		arm.has("origin") and arm.has("rotation") and arm.has("velocity"))
+	var arm_start: Vector2 = arm.get("position", Vector2.ZERO)
+	var arm_origin: Vector2 = arm.get("origin", Vector2.ZERO)
+	_check("pince du bras à l'origine de la base",
+		arm_start.distance_to(link_controller.enemies.boss.heart.position) < 0.01,
+		str(arm_start))
+	_check("ancre du lien au-dessus de la base",
+		arm_origin.distance_to(link_controller.enemies.boss.heart.position
+			+ Vector2(0, -40)) < 0.01, str(arm_origin))
+	var rotation_start := float(arm.get("rotation", 0.0))
+	for index in range(30):
+		link_controller.enemies.boss.update(index + 1,
+			link_controller.enemies._context(index + 1))
+	var arm_end: Vector2 = arm.get("position", Vector2.ZERO)
+	_check("bras ravisseur ondule au repos", arm_end.distance_to(arm_start) > 0.5,
+		"%s -> %s" % [arm_start, arm_end])
+	_check("lien du bras visible au repos", arm_origin.distance_to(arm_end) > 60.0,
+		"%.1f px" % arm_origin.distance_to(arm_end))
+	_check("bras ravisseur orienté par r",
+		not is_equal_approx(float(arm.get("rotation", 0.0)), rotation_start),
+		"%.4f" % float(arm.get("rotation", 0.0)))
+	var link := BossController.link_metrics(arm.get("origin", Vector2.ZERO),
+		arm_end)
+	var link_scale: Vector2 = link["scale"]
+	_check("lien du bras aminci en s'allongeant",
+		is_equal_approx(link_scale.y, 1.0 / (0.1 + link_scale.x)), str(link_scale))
 	# Fréquence cardiaque dépendante des PV.
 	var heart_controller := _controller(0)
 	heart_controller.debug_activate_boss()

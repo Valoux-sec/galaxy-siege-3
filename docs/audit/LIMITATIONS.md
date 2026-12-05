@@ -76,26 +76,31 @@ test en validation.
 
 ## 6. Avertissements techniques de sortie
 
-33. `--verify-game` signale 212 instances ObjectDB et 5 ressources à la
-    sortie, `--verify-audio` 97 instances et 5 ressources, provenant des
-    contrôleurs et fixtures des suites.
-34. `--verify-screens` signale 6 instances ObjectDB, écrans de test libérés
-    par `free()`.
+33. `--verify-game` signale 247 instances ObjectDB et 8 ressources à la
+    sortie, ainsi qu'une allocation RID `DummyTexture` ; `--verify-audio`
+    97 instances et 5 ressources, provenant des contrôleurs et fixtures des
+    suites.
+34. `--verify-screens` ne signale plus d'instance ObjectDB : les écrans de
+    test sont libérés par `free()`.
 35. Certains lancements hangar/jeu ont déjà signalé 2 instances ObjectDB ;
     aucune fuite longue durée n'a été mesurée.
 36. Les tests headless ne mesurent ni FPS ni mémoire.
-37. Les scripts de test sont préchargés par `main.gd` et compilés dans les
+37. La comparaison statique exclut 3,9 à 4,7 % de l'image sur les quatre
+    scènes à portrait (`hangar`, `mapScene`, `shop`, `level1`) ; `raw` et
+    `rawOk` conservent l'écart (~2 % de pixels > 16), mais aucun test ne
+    valide le visage ou le cadre dans cette zone.
+38. Les scripts de test sont préchargés par `main.gd` et compilés dans les
     exports de release ; ils ne sont pas exposés dans l'interface, mais
     alourdissent le paquet.
 
 ## 7. Différences Windows / Android
 
-38. La version Android n'a pas été exécutée : aucune conclusion sur la
+39. La version Android n'a pas été exécutée : aucune conclusion sur la
     stabilité, le tactile, l'orientation ou la mémoire ne peut être tirée de
     la version Windows.
-39. Les contrôles tactiles sont dessinés et testés en logique, mais leur
+40. Les contrôles tactiles sont dessinés et testés en logique, mais leur
     comportement sur un écran tactile réel est inconnu.
-40. L'APK (et l'AAB historique) a une identité de test ; l'installation et la
+41. L'APK (et l'AAB historique) a une identité de test ; l'installation et la
     mise à jour d'une version de production ne sont pas validées.
 
 ## 8. Conséquence

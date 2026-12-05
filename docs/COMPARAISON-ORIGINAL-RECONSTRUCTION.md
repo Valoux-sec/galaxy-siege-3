@@ -18,7 +18,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests passent** : 2 623 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
+- **Les suites de tests passent** : 2 639 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -304,7 +304,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** Trois tailles d'aliens (`bounds` 15/24/35, tailles de vague 1/8/64), apparition par vagues locales/globale, plafond de 130 ennemis, chances de tireur/kamikaze 0,5, portée 80/50, dégâts 1, délai 180 × 0,95^étape, vitesse 0,05, modificateurs par niveau, espion, base alien avec cœur, œufs, tourelles, blocs, rayons, takers et membres.
 
-**Reconstruction.** `EnemySystem`, `EnemyAlien`, `EnemySpy`, `WaveManager`, `BossController`, `BossPart`, `BossTaker`, `GameProjectile`, `GameGun`. Les formules de PV, de portée, de délai, de composition et de vagues sont reprises ; les tests `--verify-enemies` couvrent 884 contrôles.
+**Reconstruction.** `EnemySystem`, `EnemyAlien`, `EnemySpy`, `WaveManager`, `BossController`, `BossPart`, `BossTaker`, `GameProjectile`, `GameGun`. Les formules de PV, de portée, de délai, de composition et de vagues sont reprises ; les tests `--verify-enemies` couvrent 894 contrôles.
 
 **Écarts.**
 - Trajectoires et timings de certains boss approximés.
@@ -466,7 +466,7 @@ Les produits premium de l'APK :
 ### 6.2 Formules de génération
 
 - **Tailles de vague** : petite 1, moyenne 8, grande 64.
-- **PV** : fonction de la puissance de vague, du diviseur de taille et d'un minimum ; les tests `--verify-enemies` couvrent 884 contrôles.
+- **PV** : fonction de la puissance de vague, du diviseur de taille et d'un minimum ; les tests `--verify-enemies` couvrent 894 contrôles.
 - **Comportement** : chance de tireur 0,5 ; chance de kamikaze 0,5 ; portée tireur 80, mêlée 50 ; dégâts 1 ; délai de base 180 × 0,95^étape ; vitesse 0,05 ; multiplicateur de dégâts kamikaze 2.
 - **Modificateurs par niveau** : dégâts +1, portée +10 (max 250), vitesse +0,02, délai ×0,95, vitesse d'attaque +0,1 ; nombre de modificateurs = niveau / 5.
 - **Composition** : coût grand 16, moyen 4, petit 1 ; plafond 130 ennemis ; 2–4 vagues ; part de puissance 0,28 ; apparition par distance.
@@ -802,7 +802,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 
 | Fichier | Taille | Date | État |
 |---|---:|---|---|
-| `build/windows/GalaxySiege3.exe` | 124 268 632 o | 5 décembre 2026 | reconstruit, contrôlé en `--version` et `--verify-data` |
+| `build/windows/GalaxySiege3.exe` | 125 479 448 o | 5 décembre 2026 | reconstruit ; `--version` 4.7.2, `--verify-data` 12 JSON, `--verify-screens` 32/32 ; hash dans `docs/audit/RELEASE.md` |
 | `build/android/GalaxySiege3-0.10.0.apk` | 165 013 263 o | 5 décembre 2026 | construit, signature v2 vérifiée, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0-debug.apk` | 178 207 956 o | 5 décembre 2026 | construit, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | 1er décembre 2026 | historique, absent du dossier |
@@ -848,8 +848,8 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 |---|---:|---|
 | `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
 | `--verify-hangar-ui` | 134 | zones, drag & drop, boutons, description |
-| `--verify-game` | 474 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57 |
-| `--verify-enemies` | 884 | formules, vagues, boss, espion, ciblage |
+| `--verify-game` | 480 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57 |
+| `--verify-enemies` | 894 | formules, vagues, boss, espion, ciblage |
 | `--verify-audio` | 105 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
 | `--verify-generators` | 72 | textures, aliens, modules, roquettes |
 | `--verify-progress` | 267 | récompenses, trophées, déblocages, économie, validation des caisses |
@@ -859,24 +859,25 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | `--verify-crystal-return` | 258 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 54 | récompense en attente, reprise, choix |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **2 623** | **0 échec** |
+| **Total** | **2 639** | **0 échec** |
 
-`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 623.
+`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 639.
 
 ### 13.2 Données et niveaux
 
 - `--verify-data` : 12 JSON chargés par `DataStore` (14 fichiers présents dans `Data/`), 127 objets, 11 scènes, 62 sons, 205 textures, 289 symboles, 17 modules, 140 textes EN + 140 RU, 0 référence non résolue.
-- `--audit-levels` : `{"levelsAudited":128,"levelsOk":128,"failureCount":0}`.
+- `--audit-levels` : **128/128** niveaux, **1 408** contrôles, `failures: []` dans `docs/audit/levels.json` (le rapport imprimé ajoute `failureCount: 0`).
 - Les 128 lignes détaillées (graine, dimensions, récompense, vagues, ennemis, boss, ressources, corridor, victoire) sont dans `docs/audit/levels.csv`.
+- `--render-all` puis `tools/compare_renders.py` (5 décembre 2026) : 11 PNG 820 × 480 régénérés, **11/11** sous les seuils. Les zones de portrait de `hangar`, `mapScene`, `shop` et `level1` sont exclues : le rendu Godot masque le bruit de transition `noice` et replace le portrait net, tandis que la référence fige ce bruit ; les métriques brutes restent dans `raw`/`rawOk`, et `--strict` permet de comparer l'image entière.
 
 ### 13.3 Ce que ces tests ne prouvent pas
 
-- **Pas de validation visuelle** : le rendu headless `--render-game` se bloque sans `frame_post_draw` ; aucun écran n'a été inspecté dans cette passe. Les tests vérifient des données et des états, pas des pixels.
+- **Validation visuelle partielle** : les 11 rendus statiques ont été régénérés et comparés le 5 décembre 2026, mais les captures de routes applicatives ne couvrent pas chaque écran et le rendu headless `--render-game` se bloque sans `frame_post_draw`. Les tests vérifient des données et des états, pas le comportement en jeu.
 - **Pas de test Android** : aucun appareil, aucun émulateur, aucun test tactile/cycle de vie/performance.
 - **Pas de test IAP/Google Play** : produits et services absents.
 - **Pas d'A/B audio/vidéo** avec l'original ; 3 IDs restent non câblés (39, 41, 62), les variantes de niveau 58/60/61 étant désormais jouées.
 - **Pas de test de la sauvegarde originale** : le format SharedObject n'est pas importé.
-- Les captures et rendus de `docs/renders/` datent de passes antérieures et n'ont pas été inspectés visuellement ; les rapports `verify-report.json` et leurs compteurs ont, eux, été réécrits par `tools/verify_all.sh` dans cette passe.
+- Les captures applicatives de `docs/renders/captures/` datent de passes antérieures ; les rendus statiques et leurs rapports ont été régénérés le 5 décembre 2026, et les `verify-report.json` réécrits par `tools/verify_all.sh` dans cette passe.
 
 ### 13.4 Commandes
 
@@ -889,6 +890,11 @@ GODOT="${GODOT:-godot}"
 # Données et niveaux
 "$GODOT" --headless --path . -- --verify-data
 "$GODOT" --headless --path . -- --audit-levels
+
+# Rendus statiques et comparaison (fenêtre Godot, pas de --headless)
+"$GODOT" --path . -- --render-all=docs/renders/godot
+python tools/compare_renders.py          # ou : py tools/compare_renders.py
+python tools/compare_renders.py --strict # image entière, sans zone portrait
 
 # Toutes les suites dérivées (Godot est auto-détecté par le script)
 bash tools/verify_all.sh
@@ -963,14 +969,14 @@ Plusieurs documents d'étapes contiennent des affirmations qui ne correspondent 
 | Document | Affirmation périmée | État au 5 décembre 2026 |
 |---|---|---|
 | `STEP10` §2.5 / §2.7 | Avant mise à jour, disait `craft` non reconstruit, puis décrivait l'écran `craft` | `scenes/craft.tscn`, `CraftScreen`, `CraftOverlay` existent et sont routés ; la contradiction a été supprimée, `craft` est décrit au §2.7 |
-| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 623 contrôles ; voir §13 |
+| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 639 contrôles ; voir §13 |
 | `TECHNICAL.md` | Le plafond 10 n'est pas relié à `UPGRADE20` | `STEP6` et `GAMEPLAY` signalent déjà que les niveaux 11–20 ne sont pas proposés ; `TECHNICAL` liste le trophée sans ce lien. Conséquence à documenter dans `TECHNICAL` |
 | `STEP9` §4 | Dit `mainMenu`, `winroom`, `trophyRoom` et `craft` absents | Ces écrans existent ; seuls `details` et `records` restent absents |
 | `AUDIT.md` §3.1 | Annonce `NEW GAME` → confirmation → hangar | `MainMenu.as` ne définit aucune action de nouvelle partie ; les quatre actions de `Data/scenes.json` sont `continueGame`, `moreGames`, `settings` et `trophyRoom`. La reconstruction ne manque donc pas ce bouton |
 | `AUDIT.md` §3.2 | Affirme que le vaisseau doit être **connexe** | `Hangar.shipIsWrong` ne vérifie que capacité, cabines et carburant ; la connexité est un diagnostic visuel, non bloquant. La §4 sur la version HTML5 est correcte : `game.js` vérifiait bien la connexité. |
 | `STEP7`, `STEP10`, `audit/RESOURCES.md`, `audit/LIMITATIONS.md`, `audit/ANOMALIES.md`, `audit/BALANCE.md`, `audit/STEP10-REGISTRY.md` | 26/56 inatteignables, 58/60/61/62 inutilisés, `craft` absent | 26/56 sont joués par les modules 55/57 ; 58/60/61 sont désormais joués selon `niveau % 3` ; seul 62 est inutilisé ; `craft` existe et est routé |
 | `audit/FUNCTIONS.md`, `audit/VISUAL.md` | `craft` absent | `scenes/craft.tscn`, `CraftScreen` et `CraftOverlay` existent ; l'écran est fonctionnel mais simplifié |
-| `STEP10` §2.7 | Ancien compteur `--verify-game` **341 / 341** | `STEP10` indique désormais **374 / 374** ; la suite courante en compte **474** (voir §13) |
+| `STEP10` §2.7 | Ancien compteur `--verify-game` **341 / 341** | `STEP10` indique désormais **374 / 374** ; la suite courante en compte **480** (voir §13) |
 
 **Règle de lecture.** Pour l'état fonctionnel, ce document et le code priment sur les récits d'étapes. Pour les formules et l'extraction, `AUDIT.md` et les JSON restent la référence.
 
@@ -993,7 +999,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 623 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
+La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 639 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
 
 Mais elle n'est pas **fidèle au pixel ni au service près** : les deux écrans manquants, `UPGRADE20`, le niveau 20 des armes, la langue, les timelines, les textes bitmap, les tutoriels, la pause, la notification de trophée, le son 41, l'IAP et le reset final sont des écarts réels. Les classer comme « porté », « partiel » ou « absent » selon le système est plus honnête qu'un pourcentage global.
 

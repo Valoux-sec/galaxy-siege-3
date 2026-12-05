@@ -13,7 +13,7 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 - **Cause** : `GameController.damage_ship_module()` appelait `module.stat()`,
   méthode de `ShipModule` absente du module runtime.
 - **Correction** : `float(module.weapon_range)`.
-- **Validation actuelle** : `--verify-game` 433/433 ; l'erreur n'apparaît plus.
+- **Validation actuelle** : `--verify-game` 480/480 ; l'erreur n'apparaît plus.
 
 ### ANO-02 — Principal corrompu après restauration `.bak`
 
@@ -59,7 +59,7 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 | ANO-R06 | Terrain, RNG, trajectoires de boss et glow approximés | P2 | ouvert | preuves AS3 insuffisantes pour une identité exacte |
 | ANO-R07 | Aucun test Android physique/émulateur | P1 (validation) | bloqué | pas d'appareil, pas d'émulateur, hyperviseur absent |
 | ANO-R08 | 2 sons incomplets (1, 41), 1 incertain (39), 1 inutilisé (62) | P3 | documenté | conservation des ressources ; 26/38/56 et 58/60/61 joués |
-| ANO-R09 | Avertissements ObjectDB des suites de test | P3 | documenté | 212 `--verify-game`, 97 `--verify-audio`, 6 `--verify-screens` ; audit propre |
+| ANO-R09 | Avertissements ObjectDB des suites de test | P3 | documenté | 247 `--verify-game`, 97 `--verify-audio`, 1 RID `DummyTexture` ; `--verify-screens` propre ; audit propre |
 | ANO-R10 | Session humaine complète non jouée | P2 (validation) | non fait | aucune automatisation ne remplace un parcours |
 | ANO-R11 | Pas de vidéo originale de gameplay | P2 (validation) | bloqué | comparaison temporelle impossible |
 | ANO-R12 | FPS/mémoire/chauffe non instrumentés | P3 | non fait | nécessite profiler/appareil |

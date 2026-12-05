@@ -17,19 +17,19 @@ les données extraites ; les résultats sont ceux de `--verify-game`,
 | Dégâts et boucliers | `Unit.damageIt`, `Module.onDie` | 10 contrôles boucliers/PV | Conforme (logique) |
 | Modules détruits | retrait des cabines, carburant, drops | contrôles de destruction et défaite | Conforme (logique) |
 | Dernière cabine | `goHome()` / défaite | 7 contrôles de défaite | Conforme (logique) |
-| Aliens trois tailles | `Alien.as`, `AlienSettings.as` | 884 contrôles ennemis | Partiel (timings non comparés) |
+| Aliens trois tailles | `Alien.as`, `AlienSettings.as` | 894 contrôles ennemis | Partiel (timings non comparés) |
 | Espion | `AlienSpy.as` | 11 contrôles | Conforme (règles) |
 | Vagues et plafond | `Wave.as`, `Galaxy.generate` | 16 contrôles, 128 configurations | Conforme (configuration) |
-| Base-boss | `AlienBaseGenerator.as`, `AlienHeart.as` | 36 contrôles boss, 12 attaques | Partiel (visuel/trajectoires) |
+| Base-boss | `AlienBaseGenerator.as`, `AlienHeart.as` | 36 contrôles boss, 30 attaques | Partiel (visuel/trajectoires) |
 | Faisceaux/rayons/bras | classes AS3 de la base | contrôles et captures | Partiel (trajectoires approximées) |
-| Ressources/grappin | `Module`/`Resource` | 8 contrôles | Partiel (conteneurs incertains) |
+| Ressources/grappin | `Module`/`Resource` | 12 contrôles | Partiel (conteneurs incertains) |
 | Récompenses | `AwardRecord`, `winOkClick` | 3 contrôles récompenses, 8 victoire | Partiel (choix non cliqué manuellement) |
 | Victoire | cœur détruit et phase `WON` | audit par projectile sur 128 niveaux | Conforme (condition) / Partiel (parcours) |
 | Défaite | plus de cabine vivante | 7 contrôles | Conforme |
 
-Total : **433 contrôles jeu**, **884 contrôles ennemis**, **267 contrôles
-progression**, **27 contrôles écran**, **1 408 contrôles d'audit de niveau**.
-Aucun échec dans les suites finales (2 528 vérifications logiques au total,
+Total : **480 contrôles jeu**, **894 contrôles ennemis**, **267 contrôles
+progression**, **32 contrôles écran**, **1 408 contrôles d'audit de niveau**.
+Aucun échec dans les suites finales (2 639 vérifications logiques au total,
 instantané de la version auditée).
 
 ## 2. Scénario de combat

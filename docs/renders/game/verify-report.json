@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 474,
+  "checks": 480,
   "failures": 0,
   "cases": 26,
   "failureDetails": [],
@@ -87,7 +87,7 @@
     },
     {
       "case": "ressources et grappin",
-      "checks": 8,
+      "checks": 14,
       "ok": true
     },
     {

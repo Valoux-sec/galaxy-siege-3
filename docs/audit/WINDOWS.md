@@ -79,8 +79,10 @@ Les constats sont limités à :
 - code 0 pour tous les lancements de validation ;
 - aucune erreur de script dans les captures finales ;
 - parfois 2 instances ObjectDB à la sortie d'un lancement hangar/jeu ;
-- 212 instances ObjectDB et 5 ressources dans `--verify-game`, 97 et 5 dans
-  `--verify-audio`, 6 dans `--verify-screens`, provenant des fixtures de test.
+- 247 instances ObjectDB et 8 ressources dans `--verify-game`, plus 1 RID
+  `DummyTexture` ; 97 instances et 5 ressources dans `--verify-audio` ;
+  `--verify-screens` ne signale plus de fuite. Ces avertissements proviennent
+  des fixtures de test.
 
 L'audit `--audit-levels` se termine proprement et ne reproduit pas ces
 avertissements.

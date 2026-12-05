@@ -232,7 +232,7 @@ Résultats :
 | `verify-generators` | 72 contrôles, 0 échec |
 | `verify-map-nav` | 106 contrôles, 0 échec |
 
-Ces chiffres sont l'instantané des tests de l'étape 6 ; les suites actuelles totalisent 2 582 contrôles (voir `TECHNICAL.md`).
+Ces chiffres sont l'instantané des tests de l'étape 6 ; les suites actuelles totalisent 2 639 contrôles (voir `TECHNICAL.md`).
 
 `verify-progress` couvre notamment :
 

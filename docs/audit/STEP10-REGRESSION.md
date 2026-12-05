@@ -5,7 +5,7 @@ racine du projet avec Git Bash et le binaire Godot 4.7.2 fourni.
 
 > **Photo historique de l'étape 10.** Les compteurs de ce rapport (972) ne
 > sont pas l'état courant ; voir `TECHNICAL.md` §4 et
-> `COMPARAISON-ORIGINAL-RECONSTRUCTION.md` §13 pour les 2 582 contrôles
+> `COMPARAISON-ORIGINAL-RECONSTRUCTION.md` §13 pour les 2 598 contrôles
 > actuels.
 
 ```bash

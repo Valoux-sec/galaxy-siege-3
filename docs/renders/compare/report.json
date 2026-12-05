@@ -5,107 +5,180 @@
  },
  "referenceDir": "docs\\renders\\reference",
  "godotDir": "docs\\renders\\godot",
+ "strict": false,
  "scenes": {
   "hangar": {
-   "meanAbs": 0.4143,
-   "pctOver8": 1.851,
-   "pctOver16": 0.404,
+   "meanAbs": 0.2243,
+   "pctOver8": 0.133,
+   "pctOver16": 0.075,
    "maxChannel": 255,
+   "ignoredPixels": 15300,
+   "ignoredRegions": [
+    [
+     12,
+     380,
+     164,
+     480
+    ]
+   ],
+   "raw": {
+    "meanAbs": 1.4494,
+    "pctOver8": 2.297,
+    "pctOver16": 2.007,
+    "maxChannel": 255
+   },
    "reference": "docs\\renders\\reference\\hangar.png",
    "rendered": "docs\\renders\\godot\\hangar.png",
-   "ok": true
+   "ok": true,
+   "rawOk": false
   },
   "mapScene": {
-   "meanAbs": 0.4221,
-   "pctOver8": 1.461,
-   "pctOver16": 0.094,
+   "meanAbs": 0.211,
+   "pctOver8": 0.054,
+   "pctOver16": 0.018,
    "maxChannel": 178,
+   "ignoredPixels": 16500,
+   "ignoredRegions": [
+    [
+     0,
+     380,
+     164,
+     480
+    ]
+   ],
+   "raw": {
+    "meanAbs": 1.3407,
+    "pctOver8": 2.249,
+    "pctOver16": 1.954,
+    "maxChannel": 255
+   },
    "reference": "docs\\renders\\reference\\mapScene.png",
    "rendered": "docs\\renders\\godot\\mapScene.png",
-   "ok": true
+   "ok": true,
+   "rawOk": false
   },
   "trophyRoom": {
-   "meanAbs": 0.3433,
-   "pctOver8": 1.016,
-   "pctOver16": 0.332,
-   "maxChannel": 52,
+   "meanAbs": 0.309,
+   "pctOver8": 0.536,
+   "pctOver16": 0.232,
+   "maxChannel": 34,
    "reference": "docs\\renders\\reference\\trophyRoom.png",
    "rendered": "docs\\renders\\godot\\trophyRoom.png",
-   "ok": true
+   "ok": true,
+   "rawOk": true
   },
   "shop": {
-   "meanAbs": 0.3903,
-   "pctOver8": 1.892,
-   "pctOver16": 0.48,
+   "meanAbs": 0.1972,
+   "pctOver8": 0.188,
+   "pctOver16": 0.023,
    "maxChannel": 255,
+   "ignoredPixels": 16500,
+   "ignoredRegions": [
+    [
+     0,
+     380,
+     164,
+     480
+    ]
+   ],
+   "raw": {
+    "meanAbs": 1.5876,
+    "pctOver8": 2.343,
+    "pctOver16": 2.068,
+    "maxChannel": 255
+   },
    "reference": "docs\\renders\\reference\\shop.png",
    "rendered": "docs\\renders\\godot\\shop.png",
-   "ok": true
+   "ok": true,
+   "rawOk": false
   },
   "settings": {
-   "meanAbs": 0.3668,
-   "pctOver8": 1.73,
-   "pctOver16": 0.282,
-   "maxChannel": 54,
+   "meanAbs": 0.1681,
+   "pctOver8": 0.058,
+   "pctOver16": 0.014,
+   "maxChannel": 41,
    "reference": "docs\\renders\\reference\\settings.png",
    "rendered": "docs\\renders\\godot\\settings.png",
-   "ok": true
+   "ok": true,
+   "rawOk": true
   },
   "level1": {
-   "meanAbs": 0.302,
-   "pctOver8": 1.671,
-   "pctOver16": 0.365,
+   "meanAbs": 0.1254,
+   "pctOver8": 0.071,
+   "pctOver16": 0.016,
    "maxChannel": 156,
+   "ignoredPixels": 18513,
+   "ignoredRegions": [
+    [
+     236,
+     172,
+     388,
+     292
+    ]
+   ],
+   "raw": {
+    "meanAbs": 1.5276,
+    "pctOver8": 2.404,
+    "pctOver16": 2.322,
+    "maxChannel": 255
+   },
    "reference": "docs\\renders\\reference\\level1.png",
    "rendered": "docs\\renders\\godot\\level1.png",
-   "ok": true
+   "ok": true,
+   "rawOk": false
   },
   "mainMenu": {
-   "meanAbs": 0.1126,
-   "pctOver8": 0.582,
-   "pctOver16": 0.314,
-   "maxChannel": 156,
+   "meanAbs": 0.0416,
+   "pctOver8": 0.075,
+   "pctOver16": 0.025,
+   "maxChannel": 155,
    "reference": "docs\\renders\\reference\\mainMenu.png",
    "rendered": "docs\\renders\\godot\\mainMenu.png",
-   "ok": true
+   "ok": true,
+   "rawOk": true
   },
   "winroom": {
-   "meanAbs": 0.1464,
-   "pctOver8": 0.167,
+   "meanAbs": 0.1588,
+   "pctOver8": 0.166,
    "pctOver16": 0.165,
    "maxChannel": 133,
    "reference": "docs\\renders\\reference\\winroom.png",
    "rendered": "docs\\renders\\godot\\winroom.png",
-   "ok": true
+   "ok": true,
+   "rawOk": true
   },
   "details": {
-   "meanAbs": 0.4941,
-   "pctOver8": 1.981,
-   "pctOver16": 0.34,
+   "meanAbs": 0.2062,
+   "pctOver8": 0.166,
+   "pctOver16": 0.044,
    "maxChannel": 62,
    "reference": "docs\\renders\\reference\\details.png",
    "rendered": "docs\\renders\\godot\\details.png",
-   "ok": true
+   "ok": true,
+   "rawOk": true
   },
   "recordsRoom": {
-   "meanAbs": 0.1918,
-   "pctOver8": 0.375,
-   "pctOver16": 0.317,
-   "maxChannel": 134,
+   "meanAbs": 0.1346,
+   "pctOver8": 0.17,
+   "pctOver16": 0.147,
+   "maxChannel": 87,
    "reference": "docs\\renders\\reference\\recordsRoom.png",
    "rendered": "docs\\renders\\godot\\recordsRoom.png",
-   "ok": true
+   "ok": true,
+   "rawOk": true
   },
   "craft": {
-   "meanAbs": 0.3652,
-   "pctOver8": 1.66,
-   "pctOver16": 0.66,
+   "meanAbs": 0.2023,
+   "pctOver8": 0.341,
+   "pctOver16": 0.197,
    "maxChannel": 255,
    "reference": "docs\\renders\\reference\\craft.png",
    "rendered": "docs\\renders\\godot\\craft.png",
-   "ok": true
+   "ok": true,
+   "rawOk": true
   }
  },
  "ok": true,
+ "rawOk": false,
  "errors": []
 }

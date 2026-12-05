@@ -1169,6 +1169,113 @@ func _test_resources() -> void:
 	_check("au moins une ressource stockée", grabber.current_loading > 0,
 		str(grabber.current_loading))
 	_check("cristaux comptés", controller.environment.crystals_collected >= 0)
+	# La pince est un enfant du module : elle doit suivre le vaisseau, sinon
+	# le fil s'allonge démesurément et la collecte ne se termine jamais.
+	controller.environment.resources.clear()
+	grabber.current_loading = 0
+	grabber.loaded_items.clear()
+	var carried := ResourceNode.new()
+	carried.setup("res_C", grabber.position + Vector2(40, 0))
+	controller.environment.resources.append(carried)
+	for value in controller.environment.taker_entries(grabber.id):
+		(value as Dictionary)["delay"] = 0
+	for _index in range(6):
+		controller.environment.update(controller.ship, controller.state)
+	var entries := controller.environment.taker_entries(grabber.id)
+	var claw_before := grabber.position
+	if not entries.is_empty():
+		claw_before = (entries[0] as Dictionary).get("pos", grabber.position)
+	var module_before := grabber.position
+	controller.ship.position += Vector2(0, -30)
+	controller.ship.update_module_positions()
+	controller.environment.update(controller.ship, controller.state)
+	var claw_after := grabber.position
+	if not entries.is_empty():
+		claw_after = (entries[0] as Dictionary).get("pos", grabber.position)
+	var ship_step := grabber.position - module_before
+	_check("grappin solidaire du vaisseau en vol",
+		not entries.is_empty()
+		and (claw_after - claw_before).distance_to(ship_step) <= 2.0,
+		str((claw_after - claw_before) - ship_step))
+	# `r` oriente la pince vers sa cible depuis sa position courante.
+	controller.environment.resources.clear()
+	grabber.current_loading = 0
+	grabber.loaded_items.clear()
+	var oriented := ResourceNode.new()
+	oriented.setup("res_C", grabber.position + Vector2(60, 0))
+	controller.environment.resources.append(oriented)
+	for value in controller.environment.taker_entries(grabber.id):
+		(value as Dictionary)["delay"] = 0
+	for _index in range(4):
+		controller.environment.update(controller.ship, controller.state)
+	entries = controller.environment.taker_entries(grabber.id)
+	var art_rotation := controller.ship.rotation + HangarAssets.MODULE_ART_ROTATION
+	var claw_world := grabber.position
+	if not entries.is_empty():
+		claw_world = (entries[0] as Dictionary).get("pos", grabber.position)
+	var expected_heading := (oriented.position - claw_world).rotated(
+		-art_rotation).angle()
+	_check("pince orientée vers sa cible", not entries.is_empty()
+		and absf(wrapf(float((entries[0] as Dictionary).get("heading", 0.0))
+			- expected_heading, -PI, PI)) < 0.1,
+		str((entries[0] as Dictionary).get("heading", 0.0) if not entries.is_empty() else 0.0))
+	# Taker.update garde la ressource 15 frames dans la pince fermée avant
+	# d'entamer le retour.
+	controller.environment.resources.clear()
+	grabber.current_loading = 0
+	grabber.loaded_items.clear()
+	var held := ResourceNode.new()
+	held.setup("res_C", grabber.position + Vector2(-30, 0))
+	controller.environment.resources.append(held)
+	for value in controller.environment.taker_entries(grabber.id):
+		(value as Dictionary)["delay"] = 0
+	var grabbed := false
+	for _index in range(30):
+		controller.environment.update(controller.ship, controller.state)
+		if str((entries[0] as Dictionary).get("phase", "")) == "retract":
+			grabbed = true
+			break
+	var still := 0
+	for _index in range(15):
+		var before_hold: Vector2 = (entries[0] as Dictionary).get("pos", grabber.position)
+		controller.environment.update(controller.ship, controller.state)
+		if (entries[0] as Dictionary).get("pos", grabber.position).distance_to(
+				before_hold) < 0.01:
+			still += 1
+	_check("pince immobile 15 frames", grabbed and still == 15
+		and str((entries[0] as Dictionary).get("phase", "")) == "retract", str(still))
+	var hold_position: Vector2 = (entries[0] as Dictionary).get("pos", grabber.position)
+	controller.environment.update(controller.ship, controller.state)
+	_check("pince repart après la pause", str((entries[0] as Dictionary).get(
+		"phase", "")) == "retract" and (entries[0] as Dictionary).get("pos",
+		grabber.position).distance_to(hold_position) > 0.5)
+	# Taker2 (niveaux 2-3) : inertie (soustraction de la vitesse vaisseau)
+	# puis collecte, même en vol.
+	grabber.level = 2
+	controller.environment.resources.clear()
+	grabber.current_loading = 0
+	grabber.loaded_items.clear()
+	var swept := ResourceNode.new()
+	swept.setup("res_C", grabber.position + Vector2(30, 0))
+	controller.environment.resources.append(swept)
+	for value in controller.environment.taker_entries(grabber.id):
+		(value as Dictionary)["delay"] = 0
+	controller.ship.velocity = Vector2(1, 0)
+	var max_speed := 0.0
+	for _index in range(8):
+		controller.ship.position += Vector2(1, 0)
+		controller.ship.update_module_positions()
+		controller.environment.update(controller.ship, controller.state)
+		max_speed = maxf(max_speed, ((entries[0] as Dictionary).get(
+			"speed", Vector2.ZERO) as Vector2).length())
+	_check("Taker2 inertiel", max_speed > 0.2, "%.2f" % max_speed)
+	for _index in range(160):
+		controller.environment.update(controller.ship, controller.state)
+		if not controller.environment.resources.has(swept):
+			break
+	_check("Taker2 collecte en vol",
+		not controller.environment.resources.has(swept)
+		and grabber.current_loading > 0)
 	_end()
 
 

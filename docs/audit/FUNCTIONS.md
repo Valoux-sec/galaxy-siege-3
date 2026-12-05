@@ -32,12 +32,12 @@ absent/non conforme, **NV** non vérifiable.
 | F04 | Carte, sélection et retour | 106 contrôles `--verify-map-nav`, captures carte, audit des 128 nœuds | **C** (logique) |
 | F05 | 128 niveaux : chargement et configuration | `--audit-levels` 128/128, 1 408 contrôles | **P** (pas de partie manuelle par niveau) |
 | F06 | Progression, déblocages, étoiles | 267 contrôles `--verify-progress`, 128 niveaux modélisés | **C** |
-| F07 | Combat complet d'une mission | 433 contrôles `--verify-game`, tests d'états | **P** (pas de session intégrale) |
+| F07 | Combat complet d'une mission | 480 contrôles `--verify-game`, tests d'états | **P** (pas de session intégrale) |
 | F08 | Physique du vaisseau, carburant, bords | 9 contrôles de déplacement, 4 caméra/limites | **C** |
 | F09 | Armes, cadence, ciblage, améliorations | 39 contrôles d'armes, 7 cadence, 4 bonus cabine | **P** |
 | F10 | Collisions, dégâts, projectiles | 7 collisions, 10 boucliers/PV, régression d'impact bouclier | **C** (logique) |
 | F11 | Modules, destruction, dernière cabine, défaite | 7 contrôles de défaite, tests de dégâts | **C** |
-| F12 | Ennemis petits/moyens/grands | 884 contrôles ennemis, captures de tailles | **P** (timings/animations non comparés) |
+| F12 | Ennemis petits/moyens/grands | 894 contrôles ennemis, captures de tailles | **P** (timings/animations non comparés) |
 | F13 | Espion alien | 11 contrôles dédiés | **C** (règles) |
 | F14 | Vagues, apparitions, plafond | 16 contrôles vagues, configurations des 128 niveaux | **C** (configuration) |
 | F15 | Base-boss, phases, tourelles, faisceaux, rayons | 36 contrôles boss, 12 attaques, captures | **P** (intérieurs/trajectoires approximés) |
@@ -74,7 +74,7 @@ absent/non conforme, **NV** non vérifiable.
 | `mapScene` | fonctionnel | route, modèle de carte, captures |
 | `shop` | fonctionnel pour les modules standards | route, capture, tests économie |
 | `settings` | fonctionnel | route, capture, contrôles audio, `returnRoute` |
-| `level1` / jeu | fonctionnel | route, captures, 433 contrôles |
+| `level1` / jeu | fonctionnel | route, captures, 480 contrôles |
 | `trophyRoom` | fonctionnel | route, 5 trophées, capture, 18 contrôles |
 | `winroom` | fonctionnel | route, capture, `WINNER` |
 | `viewer` | outil de rendu, pas un écran de jeu | route de développement |

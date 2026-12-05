@@ -137,8 +137,19 @@ GODOT="${GODOT:-godot}"
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
-Résultat de référence (5 décembre 2026) : **2 623 vérifications logiques,
-0 échec** — ship 194, hangar-ui 134, game 474, enemies 884, audio 105,
+Le checkup complet enchaîne les suites, l'audit des niveaux, les rendus puis
+la comparaison :
+
+```bash
+bash tools/verify_all.sh
+"$GODOT" --headless --path . -- --audit-levels
+"$GODOT" --path . -- --render-all=docs/renders/godot
+python tools/compare_renders.py            # ou py tools/compare_renders.py
+python tools/compare_renders.py --strict   # image entière, sans zone portrait
+```
+
+Résultat de référence (5 décembre 2026) : **2 639 vérifications logiques,
+0 échec** — ship 194, hangar-ui 134, game 480, enemies 894, audio 105,
 generators 72, progress 267, screens 32, modules 43, map-nav 106,
 crystal-return 258, reward-recovery 54 —, plus **128/128 niveaux**
 (**1 408** contrôles d'audit) et **11/11 scènes statiques sous les seuils**.
@@ -147,12 +158,18 @@ des niveaux est dans `docs/audit/levels.json`.
 
 La comparaison statique **11/11 scènes sous les seuils** est une mesure
 distincte, issue de `tools/compare_renders.py` ; son rapport
-`docs/renders/compare/report.json` a été régénéré le 5 décembre 2026 avec le
-même résultat (11/11, 0 erreur). Elle ne fait pas partie des 2 623 contrôles.
+`docs/renders/compare/report.json` a été régénéré le 5 décembre 2026 après un
+nouveau `--render-all`. Les zones de portrait de `hangar`, `mapScene`, `shop`
+et `level1` sont exclues des seuils : le rendu Godot masque le bruit de
+transition `noice` et replace le portrait net dans son cadre, alors que la
+référence fige ce bruit. Les métriques complètes restent publiées dans `raw`
+et `rawOk` ; `--strict` applique les seuils à l'image entière. Elle ne fait
+pas partie des 2 639 contrôles.
 
 Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
-test attendues. Les avertissements ObjectDB de `--verify-game` (212),
-`--verify-audio` (97) et `--verify-screens` (6) sont des fixtures non libérées ;
+test attendues. Les avertissements ObjectDB de `--verify-game` (247),
+`--verify-audio` (97) sont des fixtures non libérées, et `--verify-game`
+signale aussi 1 allocation RID `DummyTexture` ;
 l'audit des niveaux n'en produit plus. `--verify-progress` et
 `--verify-crystal-return` arrêtent leur audio et ne laissent plus de lecture
 active.

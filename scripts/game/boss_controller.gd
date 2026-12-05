@@ -47,6 +47,8 @@ var module_targets: Array = []
 ## rayons de la base, comme les projectiles.
 var shield_fields: Array = []
 var level_number := 0
+## Rotation monde du vaisseau pour `target.r_Global` (AlieBaseTaker).
+var ship_rotation := 0.0
 
 
 func setup(config_value: EnemyLevelConfig, heart_target: ObjectiveTarget) -> void:
@@ -126,6 +128,7 @@ func update(frame: int, context: Dictionary) -> void:
 	var ratio := heartbeat_ratio()
 	beam_frequency = ratio * ratio * 200.0 + 10.0
 	_update_heart_pulse()
+	ship_rotation = float(context.get("ship_rotation", 0.0))
 	_update_parts(frame, context)
 	_update_beams(frame)
 	_update_rays(frame)
@@ -253,11 +256,19 @@ func _build_hazards() -> void:
 			"dark": false,
 		})
 	if bool(plan.get("taker", false)):
-		taker = {
+		# AlieBaseTaker : la pince oscille autour de la bouche de la base
+		# (phaseX/phaseY), puis poursuit sa cible avec l'inertie d'origine
+		# (xSpeed += (cible - x) / 40 ; xSpeed *= 0.8).
+							taker = {
 			"state": "idle", "timer": 70 + int(rng.g() % 80),
 			"target": null, "progress": 0.0,
-			"origin": heart_position + Vector2(0, 30),
-			"position": heart_position + Vector2(0, 30),
+			# AlieBaseTaker : la pince démarre à (0,0) et le lien s'ancre à
+			# (0,-40) dans le repère de la base.
+			"origin": heart_position + Vector2(0, -40),
+			"position": heart_position,
+			"velocity": Vector2.ZERO,
+			"rotation": 0.0, "frame": 0,
+			"phaseX": rng.rnd() * TAU, "phaseY": rng.rnd() * TAU,
 		}
 
 
@@ -366,43 +377,58 @@ func _update_taker(frame: int) -> void:
 	if taker.is_empty():
 		return
 	var state := str(taker.get("state", "idle"))
+	var position := taker.get("position", heart.position) as Vector2
+	var desired := position
 	if state == "idle":
 		taker["timer"] = int(taker["timer"]) - 1
 		if int(taker["timer"]) <= 0:
 			var target := _closest_module(heart.position, 2000.0)
 			if target == null:
 				taker["timer"] = 90
-				return
-			taker["target"] = target
-			taker["state"] = "approach"
-			taker["progress"] = 0.0
-			attack_events.append({
-				"type": "taker_lock", "frame": frame, "target": target.module_id})
+			else:
+				taker["target"] = target
+				taker["state"] = "approach"
+				taker["progress"] = 0.0
+				attack_events.append({
+					"type": "taker_lock", "frame": frame, "target": target.module_id})
+		# AlieBaseTaker.phase 0 : la pince ondule devant la bouche.
+		var phase_x := wrapf(float(taker.get("phaseX", 0.0)) + 0.04, 0.0, TAU)
+		var phase_y := wrapf(float(taker.get("phaseY", 0.0)) + 0.026, 0.0, TAU)
+		taker["phaseX"] = phase_x
+		taker["phaseY"] = phase_y
+		taker["rotation"] = sin(phase_x) / 4.0
+		desired = heart.position + Vector2(sin(phase_x) * 50.0,
+			40.0 + sin(phase_y) * 20.0)
 	elif state == "approach":
 		var target := taker.get("target") as ShipModuleTarget
 		if target == null or not target.is_targetable():
 			taker["state"] = "idle"
 			taker["timer"] = 90
 			return
-		var delta := target.position - (taker["position"] as Vector2)
-		if delta.length() <= 14.0:
+		desired = target.position
+		if absf(position.x - target.position.x) < 14.0 \
+				and absf(position.y - target.position.y) < 14.0:
 			# AlieBaseTaker.phase 1 : accroche à moins de 14 px, delay=130.
 			taker["state"] = "drag"
 			taker["timer"] = 130
 			taker["position"] = target.position
+			taker["velocity"] = Vector2.ZERO
+			taker["rotation"] = ship_rotation + PI / 2.0
+			taker["frame"] = 1
 			attack_events.append({"type": "taker_grabbed", "frame": frame,
 				"target": target.module_id})
 			audio_events.append({"id": 35, "volume": 0.9})
-		else:
-			# Accélération vers la cible (approximation de xSpeed += delta/40).
-			taker["position"] = (taker["position"] as Vector2) + delta.normalized() * 8.0
+			return
 	elif state == "drag":
 		var target := taker.get("target") as ShipModuleTarget
 		if target == null or not target.is_targetable():
 			taker["state"] = "idle"
 			taker["timer"] = 90
 			return
+		# La pince reste collée au module saisi et s'oriente avec le vaisseau.
 		taker["position"] = target.position
+		taker["velocity"] = Vector2.ZERO
+		taker["rotation"] = ship_rotation + PI / 2.0
 		taker["timer"] = int(taker["timer"]) - 1
 		if int(taker["timer"]) == 20:
 			# AlieBaseTaker : le module est détruit à delay 20.
@@ -412,16 +438,40 @@ func _update_taker(frame: int) -> void:
 			attack_events.append({
 				"type": "taker_destroyed", "frame": frame,
 				"target": target.module_id})
+			# `delay` conserve sa valeur (20) en phase 3 : la retraite dure les
+			# 19 frames restantes, pas 70.
 			taker["state"] = "retreat"
-			taker["timer"] = 70
-			taker["position"] = target.position + Vector2(0, -20)
+			taker["timer"] = 20
+			taker["velocity"] = Vector2(0, -20)
+			taker["position"] = target.position
+		return
 	elif state == "retreat":
 		taker["timer"] = int(taker["timer"]) - 1
+		desired = heart.position + Vector2(0, 50)
 		if int(taker["timer"]) <= 0:
 			taker["state"] = "idle"
 			taker["timer"] = maxi(70, 300 - level_number * 12)
 			taker["target"] = null
-			taker["position"] = taker.get("origin", heart.position + Vector2(0, 30))
+			taker["frame"] = 0
+	# Intégration inertielle d'AlieBaseTaker, appliquée à toutes les phases
+	# sauf la saisie (qui colle la pince au module).
+	var velocity := taker.get("velocity", Vector2.ZERO) as Vector2
+	velocity += (desired - position) / 40.0
+	velocity *= 0.8
+	taker["velocity"] = velocity
+	taker["position"] = position + velocity
+
+
+static func link_metrics(anchor: Vector2, arm: Vector2) -> Dictionary:
+	## AlieBaseTaker.linkPonts : le lien est centré entre la bouche et la
+	## pince, étiré sur la longueur, et aminci quand il s'allonge.
+	var delta := arm - anchor
+	var scale_x := delta.length() / 118.0
+	return {
+		"position": (anchor + arm) * 0.5,
+		"rotation": delta.angle() if delta.length() > 0.001 else 0.0,
+		"scale": Vector2(scale_x, 1.0 / (0.1 + scale_x)),
+	}
 
 
 func _closest_module(from: Vector2, radius: float) -> ShipModuleTarget:

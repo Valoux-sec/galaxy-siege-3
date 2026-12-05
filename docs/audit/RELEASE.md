@@ -2,21 +2,27 @@
 
 ## Build de maintenance du 5 décembre 2026
 
-`main` a été republié après la fusion de la recharge des modules craftés et de
-la tourelle LASER HD. L'exécutable Windows a été reconstruit avec Godot
+Le build de maintenance a été reconstruit après la fusion de la recharge des
+modules craftés et de la tourelle LASER HD, depuis la branche
+`freebuff/obtenir-un-ex-cutable-pour-jouer-sur-pc` avec les corrections de
+grappins non commitées. L'exécutable Windows a été reconstruit avec Godot
 4.7.2.stable.official.ed1daf0bf :
 
 | Fichier | Taille | SHA-256 |
 | --- | ---: | --- |
-| `build/windows/GalaxySiege3.exe` | 124 268 632 o | `ab57ffe1ee5d33cecf5d329a67aa87ee77c27537a66a44e98047319d83808cc1` |
+| `build/windows/GalaxySiege3.exe` | 125 479 448 o | `21a5e3fe4a913c29a56f487108c6c51dd52447f786b000839480c41f0bdf3b10` |
 
-Contrôles de cette version : `--verify-game` **374 / 374**,
-`--verify-hangar-ui` **120 / 120**, `--verify-modules` **43 / 43**,
-`--verify-screens` **27 / 27**, `--verify-ship` **191 / 191** et
-`--verify-progress` **287 / 287**. L'exécutable a été contrôlé en `--version`
-et `--verify-data` (12 JSON, 0 référence non résolue). Les métadonnées locales
-sont dans `build/BUILD-INFO.txt` et `build/SHA256SUMS.txt`. Ces compteurs
-sont ceux de ce build de maintenance daté, pas ceux des suites courantes.
+Ce build inclut les corrections de grappins non commitées au-dessus de
+`5e767933`, puis fusion de `origin/main`. Contrôles de la passe du
+5 décembre 2026 : **2 639 / 2 639** sur les 13 suites, **128/128 niveaux**
+(1 408 contrôles), export
+Windows code 0. Sur le binaire packagé : `--version` répond 4.7.2,
+`--verify-data` charge 12 JSON (0 référence non résolue) et
+`--verify-screens` passe **32/32**, code 0.
+Les métadonnées locales sont dans `build/BUILD-INFO.txt` et
+`build/SHA256SUMS.txt`. Le parcours visuel menu → hangar du binaire n'a pas
+été rejoué dans cette passe ; il reste couvert par `--verify-screens` et les
+captures antérieures.
 
 Dans une passe Android distincte, l'APK release a également été régénéré le
 5 décembre 2026, avec un APK debug ; aucun AAB n'a été produit :
@@ -35,15 +41,16 @@ Godot 4.7.2.stable.official.ed1daf0bf.
 
 | Plateforme | Fichier | Taille | SHA-256 |
 | --- | --- | ---: | --- |
-| Windows x86_64 | `build/windows/GalaxySiege3.exe` (remplacé le 5 décembre 2026) | 120 953 976 o | `79b7905b517ba05848b88580f851d333ade426652337aa115e1c0e464c232964` |
+| Windows x86_64 (artefact historique, remplacé sur place) | `build/windows/GalaxySiege3.exe` | 120 953 976 o | `79b7905b517ba05848b88580f851d333ade426652337aa115e1c0e464c232964` |
 | Android APK (remplacé le 5 décembre 2026) | `build/android/GalaxySiege3-0.10.0.apk` | 161 775 388 o | `ad56fee1caf8a7eea4ef1780ac9b9ff16c550d9acabb6f72966c22b831e73b1e` |
 | Android AAB (absent du dossier) | `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
 
 Les sources du 1er décembre 2026 correspondaient à ces artefacts. L'exe Windows
-est autonome (PCK intégré). Les fichiers Windows et APK de cette ligne ont été
-remplacés le 5 décembre 2026 ; l'AAB n'est plus présent dans `build/android/`.
-`build/` n'est pas versionné ; les hashes ci-dessus sont ceux de la livraison
-locale historique.
+est autonome (PCK intégré). Les artefacts Windows et APK de cette ligne ont été
+remplacés sur place le 5 décembre 2026 ; leurs hashes restent conservés comme
+référence historique, et l'AAB n'est plus présent dans `build/android/`.
+`build/` n'est pas versionné ; le build courant et son hash sont dans le
+premier tableau de ce document.
 
 ## 2. Métadonnées
 
@@ -97,10 +104,10 @@ dette technique documentée, pas la présence des dossiers de développement.
 
 | Contrôle | Résultat |
 | --- | --- |
-| Suites logiques courantes | **2 528 / 2 528, 0 échec** — passe complète du 5 décembre 2026, 13/13 suites (voir `TECHNICAL.md` §4) |
+| Suites logiques courantes | **2 639 / 2 639, 0 échec** — passe complète du 5 décembre 2026, 13/13 suites (voir `TECHNICAL.md` §4) |
 | Audit des 128 niveaux | **128/128, 1 408 contrôles, 0 échec** |
-| Scènes statiques | **11/11** sous seuils — `docs/renders/compare/report.json` régénéré le 5 décembre 2026 ; mesure distincte des suites logiques |
-| Windows | lancements code 0, menu/trophées/winroom, 3 résolutions |
+| Scènes statiques | **11/11** sous seuils — 11 rendus régénérés puis comparés le 5 décembre 2026 ; 4 zones portrait exclues des seuils, métriques brutes dans `raw` ; mesure distincte des suites logiques |
+| Windows | binaire courant : `--verify-screens` 32/32 (menu, trophées, winroom, craft) et `--verify-data` code 0 ; parcours visuel et 3 résolutions de la passe antérieure, non rejoués ici |
 | Sauvegarde Windows | JSON valide, profil neuf, corruption `.bak` récupérée |
 | APK release/debug | contrôles statiques et signatures OK ; AAB historique absent |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
