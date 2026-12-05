@@ -22,27 +22,38 @@ const DEAD_TEXTURE_SIZE := Vector2i(53, 50)
 const CABIN_OVERRIDE_PATH := "res://assets/sprites/cockpit.png"
 const CABIN_TEXTURE_SIZE := Vector2i(54, 53)
 const CABIN_ART_ROTATION := PI / 2.0
-# Tourelle LASER niveau 1 : modèle HD fourni par le joueur. Le PNG regarde
+# Tourelles LASER fournies par le joueur, par niveau. Chaque PNG regarde
 # vers la droite, comme les canons générés, mais son pivot est le centre de
 # masse du carter, pas le centre de l'image : le canon occupe toute la moitié
-# droite. On garde donc un point de pivot explicite (centroïde mesuré sur
-# l'art, x = 196) pour que la rotation, le recul et le point de sortie restent
-# solidaires du châssis. Le carter tient dans la cellule ; le long canon
-# dépasse volontairement, comme les canons générés de niveau élevé.
-const LASER_L1_OVERRIDE_PATH := "res://assets/sprites/newmodelelaserniveau1hd.png"
-const LASER_L1_VISIBLE_WIDTH := 60.0
-const LASER_L1_PIVOT_X := 196.0
-# Tourelle LASER niveau 2 : même principe que le niveau 1, avec le PNG fourni
-# pour le niveau 2 (1440 x 720). Le carter occupe la moitié gauche et le canon
-# la moitié droite ; le pivot est le centre de masse du carter (x = 378),
-# mesuré sur l'art comme pour le niveau 1. Le fichier contient un petit trait
-# blanc isolé au bord droit : `get_used_rect` irait jusqu'à 1440 et la bouche serait
-# mesurée 62 px source trop loin, d'où le filtre des colonnes trop fines. À
-# 60 px de large, l'empreinte reste celle du niveau 1 (bouche ~45,7 px,
-# arrière ~-14,3 px) : seul l'art change.
-const LASER_L2_OVERRIDE_PATH := "res://assets/sprites/laserniveau2.png"
-const LASER_L2_VISIBLE_WIDTH := 60.0
-const LASER_L2_PIVOT_X := 378.0
+# droite. On garde donc un pivot explicite par niveau, mesuré sur l'art, pour
+# que la rotation, le recul et le point de sortie restent solidaires du
+# châssis. Le carter tient dans la cellule ; le long canon dépasse
+# volontairement, comme les canons générés de niveau élevé. Les PNG des
+# niveaux 2 et 3 sont en 1440 x 720 (le niveau 1 est le même dessin en
+# 746 x 373) ; la même largeur visible de 60 px leur donne la même empreinte
+# que le niveau 1 : bouche ~45,7 px, arrière ~-14,3 px. Le niveau 1 n'a pas de
+# pixel isolé ; les niveaux 2 et 3 passent par le rectangle dense, sinon un
+# reflet du bord droit déplacerait la bouche.
+const LASER_OVERRIDES := {
+	1: {
+		"path": "res://assets/sprites/newmodelelaserniveau1hd.png",
+		"visibleWidth": 60.0,
+		"pivotX": 196.0,
+		"dense": false,
+	},
+	2: {
+		"path": "res://assets/sprites/laserniveau2.png",
+		"visibleWidth": 60.0,
+		"pivotX": 378.0,
+		"dense": true,
+	},
+	3: {
+		"path": "res://assets/sprites/laserniveau3.png",
+		"visibleWidth": 60.0,
+		"pivotX": 397.0,
+		"dense": true,
+	},
+}
 ## Nombre minimal de pixels opaques pour retenir une colonne ou une ligne de
 ## l'art fourni : écarte les reflets et pixels isolés du bord du PNG.
 const LASER_DENSE_MIN_PIXELS := 8
@@ -83,12 +94,9 @@ static var _dead_override: Texture2D = null
 static var _dead_override_attempted := false
 static var _cabin_override: Texture2D = null
 static var _cabin_override_attempted := false
-static var _laser_l1_override: Texture2D = null
-static var _laser_l1_override_attempted := false
-static var _laser_l1_metrics: Dictionary = {}
-static var _laser_l2_override: Texture2D = null
-static var _laser_l2_override_attempted := false
-static var _laser_l2_metrics: Dictionary = {}
+static var _laser_textures: Dictionary = {}
+static var _laser_texture_attempted: Dictionary = {}
+static var _laser_metrics_cache: Dictionary = {}
 
 
 static func flame_scale_x(frame: float) -> float:
@@ -185,44 +193,65 @@ static func _cabin_override_texture() -> Texture2D:
 
 
 static func laser_l1_texture() -> Texture2D:
-	## Art HD de la tourelle LASER de niveau 1. Le chargement direct du PNG
-	## évite de dépendre du cache .ctex en développement ; l'export retombe sur
-	## la texture importée, comme pour la base et la cabine personnalisées.
-	if _laser_l1_override_attempted:
-		return _laser_l1_override
-	_laser_l1_override_attempted = true
-	var image := _override_image(LASER_L1_OVERRIDE_PATH)
-	if image != null:
-		_laser_l1_override = ImageTexture.create_from_image(image)
-	return _laser_l1_override
+	return _laser_texture(1)
 
 
 static func laser_l2_texture() -> Texture2D:
-	## Art de la tourelle LASER de niveau 2. Même chargement que le niveau 1 :
-	## PNG direct en développement, texture importée dans un export.
-	if _laser_l2_override_attempted:
-		return _laser_l2_override
-	_laser_l2_override_attempted = true
-	var image := _override_image(LASER_L2_OVERRIDE_PATH)
-	if image != null:
-		_laser_l2_override = ImageTexture.create_from_image(image)
-	return _laser_l2_override
+	return _laser_texture(2)
+
+
+static func laser_l3_texture() -> Texture2D:
+	return _laser_texture(3)
 
 
 static func laser_l1_metrics() -> Dictionary:
-	if not _laser_l1_metrics.is_empty():
-		return _laser_l1_metrics.duplicate()
-	_laser_l1_metrics = _laser_metrics(laser_l1_texture(), LASER_L1_VISIBLE_WIDTH,
-		LASER_L1_PIVOT_X, false)
-	return _laser_l1_metrics.duplicate()
+	return _laser_metrics_for(1)
 
 
 static func laser_l2_metrics() -> Dictionary:
-	if not _laser_l2_metrics.is_empty():
-		return _laser_l2_metrics.duplicate()
-	_laser_l2_metrics = _laser_metrics(laser_l2_texture(), LASER_L2_VISIBLE_WIDTH,
-		LASER_L2_PIVOT_X, true)
-	return _laser_l2_metrics.duplicate()
+	return _laser_metrics_for(2)
+
+
+static func laser_l3_metrics() -> Dictionary:
+	return _laser_metrics_for(3)
+
+
+static func _laser_spec(level: int) -> Dictionary:
+	var value: Variant = LASER_OVERRIDES.get(level, {})
+	return value if typeof(value) == TYPE_DICTIONARY else {}
+
+
+static func _laser_texture(level: int) -> Texture2D:
+	## Art fourni d'un niveau. Le chargement direct du PNG évite de dépendre du
+	## cache .ctex en développement ; l'export retombe sur la texture importée,
+	## comme pour la base et la cabine personnalisées.
+	if _laser_textures.has(level):
+		return _laser_textures[level] as Texture2D
+	if _laser_texture_attempted.has(level):
+		return null
+	_laser_texture_attempted[level] = true
+	var spec := _laser_spec(level)
+	if spec.is_empty():
+		return null
+	var image := _override_image(str(spec["path"]))
+	var texture: Texture2D = null
+	if image != null:
+		texture = ImageTexture.create_from_image(image)
+	_laser_textures[level] = texture
+	return texture
+
+
+static func _laser_metrics_for(level: int) -> Dictionary:
+	if _laser_metrics_cache.has(level):
+		return (_laser_metrics_cache[level] as Dictionary).duplicate()
+	var spec := _laser_spec(level)
+	if spec.is_empty():
+		return {}
+	var metrics := _laser_metrics(_laser_texture(level),
+		float(spec["visibleWidth"]), float(spec["pivotX"]), bool(spec["dense"]))
+	if not metrics.is_empty():
+		_laser_metrics_cache[level] = metrics
+	return metrics.duplicate()
 
 
 static func _laser_metrics(texture: Texture2D, visible_width: float,
@@ -303,21 +332,17 @@ static func _dense_used_rect(image: Image,
 
 
 static func uses_laser_override_art(module: ShipModule) -> bool:
-	## Les niveaux 1 et 2 du LASER ont chacun un art fourni par le joueur.
+	## Les niveaux du tableau LASER_OVERRIDES ont chacun un art fourni.
 	return module != null and module.type_id == 15 \
-		and (module.level == 1 or module.level == 2)
+		and LASER_OVERRIDES.has(module.level)
 
 
 static func laser_override_metrics(module: ShipModule) -> Dictionary:
 	## Métriques de l'art fourni pour ce niveau du LASER, vides pour les
-	## niveaux 3 à 10 qui gardent le canon généré.
+	## niveaux 4 à 10 qui gardent le canon généré.
 	if module == null or module.type_id != 15:
 		return {}
-	if module.level == 1:
-		return laser_l1_metrics()
-	if module.level == 2:
-		return laser_l2_metrics()
-	return {}
+	return _laser_metrics_for(module.level)
 
 
 static func _override_image(path: String, trim := false) -> Image:

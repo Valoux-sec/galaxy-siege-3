@@ -7,6 +7,7 @@
 # que l'export dispose des textures même sans passage préalable par l'éditeur.
 !assets/sprites/newmodelelaserniveau1hd.png.import
 !assets/sprites/laserniveau2.png.import
+!assets/sprites/laserniveau3.png.import
 
 # Moteur portable local (non versionné)
 tools/godot/
