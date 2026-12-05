@@ -1,6 +1,6 @@
 # Versions finales compilées
 
-## Build de maintenance du 4 décembre 2026
+## Build de maintenance du 5 décembre 2026
 
 `main` a été republié après la fusion de la recharge des modules craftés et de
 la tourelle LASER HD. L'exécutable Windows a été reconstruit avec Godot
@@ -27,13 +27,15 @@ Godot 4.7.2.stable.official.ed1daf0bf.
 
 | Plateforme | Fichier | Taille | SHA-256 |
 | --- | --- | ---: | --- |
-| Windows x86_64 | `build/windows/GalaxySiege3.exe` | 120 953 976 o | `79b7905b517ba05848b88580f851d333ade426652337aa115e1c0e464c232964` |
+| Windows x86_64 | `build/windows/GalaxySiege3.exe` (remplacé le 5 décembre 2026) | 120 953 976 o | `79b7905b517ba05848b88580f851d333ade426652337aa115e1c0e464c232964` |
 | Android APK | `build/android/GalaxySiege3-0.10.0.apk` | 161 775 388 o | `ad56fee1caf8a7eea4ef1780ac9b9ff16c550d9acabb6f72966c22b831e73b1e` |
 | Android AAB | `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
 
-Les sources du 1er décembre 2026 correspondaient à ces artefacts. L'exe Windows est
-autonome (PCK intégré). `build/` n'est pas versionné ; les hashes ci-dessus
-sont ceux de la livraison locale.
+Les sources du 1er décembre 2026 correspondaient à ces artefacts. L'exe Windows
+est autonome (PCK intégré). Le fichier Windows de cette ligne a été remplacé le
+5 décembre 2026 ; les APK/AAB ne sont plus présents dans `build/android/`.
+`build/` n'est pas versionné ; les hashes ci-dessus sont ceux de la livraison
+locale historique.
 
 ## 2. Métadonnées
 

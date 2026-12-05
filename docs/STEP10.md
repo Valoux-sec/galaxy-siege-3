@@ -471,6 +471,11 @@ de description et l'écran final. L'état **déverrouillé** d'un trophée n'a p
 
 ## 4. Versions consolidées
 
+Le tableau ci-dessous est le **build historique du 1er décembre 2026**. Le
+build de maintenance courant (Windows, 5 décembre 2026), sa taille et son
+SHA-256 sont dans [`docs/audit/RELEASE.md`](audit/RELEASE.md). `build/` n'est
+pas versionné.
+
 | Artefact | Taille | SHA-256 |
 | --- | ---: | --- |
 | `build/windows/GalaxySiege3.exe` | 120 953 976 o | `79b7905b517ba05848b88580f851d333ade426652337aa115e1c0e464c232964` |

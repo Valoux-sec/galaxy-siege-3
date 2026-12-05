@@ -46,9 +46,9 @@ docs/                         documentation et rapports de validation
 `winroom`, plus `viewer`, `render` et `generators` pour les outils.
 
 Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
-`--trophies`, `--winroom`, `--map`, `--shop`, `--settings` et `--game`
-permettent de cibler un écran. Les écrans `details`, `recordsRoom` et `craft`
-restent absents.
+`--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--game` et
+`--craft` permettent de cibler un écran. Les routes `details` et `recordsRoom`
+existent, mais ne disposent pas d'un drapeau de démarrage dédié.
 
 ## 2. Systèmes de jeu
 
@@ -126,9 +126,9 @@ GODOT="tools/godot/Godot_v4.7.2-stable_win64_console.exe"
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
-Résultat de référence (4 décembre 2026) : **2 312 vérifications logiques,
-0 échec** — ship 160, hangar-ui 89, game 352, enemies 884, audio 85,
-generators 72, progress 237, screens 26, modules 43, map-nav 66,
+Résultat de référence (5 décembre 2026) : **2 447 vérifications logiques,
+0 échec** — ship 191, hangar-ui 120, game 374, enemies 884, audio 85,
+generators 72, progress 287, screens 27, modules 43, map-nav 66,
 crystal-return 244, reward-recovery 54 —, plus
 **128/128 niveaux** (**1 408** contrôles d'audit) et **11/11** scènes
 statiques sous les seuils. Les rapports sont écrits dans
