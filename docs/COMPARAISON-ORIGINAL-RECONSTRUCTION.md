@@ -1,6 +1,6 @@
 # Galaxy Siege 3 — comparaison exhaustive de l'APK décompilé et de la reconstruction Godot
 
-**État de référence :** 5 décembre 2026 ; code HEAD `ea097f09`, binaire Windows
+**État de référence :** 5 décembre 2026 ; code HEAD `9ebd3f91` (fusion des apports laser), binaire Windows
 `f18b78e`. La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
 les sections historiques sont signalées lorsqu'elles diffèrent.
 **Original :** APK Android décompilé, 427 classes AS3, 11 scènes, 127 objets, 205 textures, 289 symboles, 62 sons, 2 polices, 140 textes EN + 140 textes RU, 128 niveaux, 17 types de modules, 5 trophées.
