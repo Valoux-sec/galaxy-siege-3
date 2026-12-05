@@ -44,9 +44,11 @@ func spawn_weapon_projectile(module: GameShipModule, origin: Vector2, angle: flo
 			module, world_size)
 	else:
 		projectile = GameProjectile.new()
-		# Le canon HD du LASER niveau 1 est plus long que le pré-roulement
-		# Bullet.as : on aligne la queue du trait sur sa bouche réelle.
-		var align_tail := module.type_id == 15 and module.level == 1
+		# Les canons fournis des LASER niveaux 1 et 2 sont plus longs que le
+		# pré-roulement Bullet.as : on aligne la queue du trait sur la bouche
+		# réelle de l'art, quel que soit le niveau.
+		var align_tail := module.source != null \
+			and HangarAssets.uses_laser_override_art(module.source)
 		projectile.setup_bullet(origin, angle, module.damage, module.bullet_type,
 			target, module, world_size, align_tail)
 	projectiles.append(projectile)
