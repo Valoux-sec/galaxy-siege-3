@@ -27,7 +27,7 @@ les données extraites ; les résultats sont ceux de `--verify-game`,
 | Victoire | cœur détruit et phase `WON` | audit par projectile sur 128 niveaux | Conforme (condition) / Partiel (parcours) |
 | Défaite | plus de cabine vivante | 7 contrôles | Conforme |
 
-Total : **398 contrôles jeu**, **884 contrôles ennemis**, **267 contrôles
+Total : **433 contrôles jeu**, **884 contrôles ennemis**, **267 contrôles
 progression**, **27 contrôles écran**, **1 408 contrôles d'audit de niveau**.
 Aucun échec dans les suites finales (2 528 vérifications logiques au total,
 instantané de la version auditée).

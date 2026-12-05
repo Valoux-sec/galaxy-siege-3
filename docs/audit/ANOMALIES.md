@@ -13,7 +13,7 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 - **Cause** : `GameController.damage_ship_module()` appelait `module.stat()`,
   méthode de `ShipModule` absente du module runtime.
 - **Correction** : `float(module.weapon_range)`.
-- **Validation actuelle** : `--verify-game` 398/398 ; l'erreur n'apparaît plus.
+- **Validation actuelle** : `--verify-game` 433/433 ; l'erreur n'apparaît plus.
 
 ### ANO-02 — Principal corrompu après restauration `.bak`
 

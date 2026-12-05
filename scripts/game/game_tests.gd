@@ -47,6 +47,8 @@ func run() -> Dictionary:
 	_test_container_persistence()
 	_test_assets()
 	_test_laser_l1_model()
+	_test_laser_l2_model()
+	_test_laser_l3_model()
 	_test_multiple_levels_and_configs()
 	return _report()
 
@@ -1540,8 +1542,10 @@ func _test_laser_l1_model() -> void:
 		runtime.gun.flash_position().is_equal_approx(
 			muzzle + Vector2(0, -GameGun.FLASH_OFFSET)),
 		str(runtime.gun.flash_position()))
-	# Le remplacement ne doit toucher que le LASER de niveau 1.
-	for level in [2, 5]:
+	# Le remplacement ne doit toucher que le LASER de niveau 1 : les niveaux 4
+	# à 10 gardent le canon généré (les niveaux 2 et 3 ont leur propre art,
+	# testé à part).
+	for level in [4, 5]:
 		var other := catalog.make_module(15, level)
 		var other_texture: Texture2D = null
 		for value in HangarAssets.module_layers(other):
@@ -1603,7 +1607,7 @@ func _test_laser_l1_model() -> void:
 				tail.distance_to(origin) <= 0.1,
 				"queue %s / bouche %s" % [tail, origin])
 	# Les niveaux suivants gardent le pré-roulement de trois pas de Bullet.as.
-	for other_level in [2, 10]:
+	for other_level in [4, 10]:
 		var other_state := _default_state()
 		other_state.add_module(15, other_level, "ship", Vector2i(3, 2))
 		var other_controller := _controller(other_state)
@@ -1626,6 +1630,268 @@ func _test_laser_l1_model() -> void:
 					other_origin + Vector2(0, -30.0)) <= 0.01
 		_check("laser niveau %d conserve le pré-roulement" % other_level,
 			kept_advance, "position inattendue")
+	_end()
+
+
+func _test_laser_l2_model() -> void:
+	_start("tourelle laser niveau 2")
+	var texture := HangarAssets.laser_l2_texture()
+	_check("modèle du niveau 2 chargé", texture != null)
+	if texture == null:
+		_end()
+		return
+	var metrics := HangarAssets.laser_l2_metrics()
+	var used: Rect2 = metrics.get("used", Rect2())
+	var scale_value := float(metrics.get("scale", 0.0))
+	var layer_offset: Vector2 = metrics.get("layerOffset", Vector2.ZERO)
+	_check("largeur du modèle du niveau 2 calée sur la cellule",
+		is_equal_approx(float(used.size.x) * scale_value, 60.0),
+		"%.2f px" % (float(used.size.x) * scale_value))
+	# Le PNG traîne un petit trait blanc isolé au bord droit : sans le filtre
+	# des colonnes trop fines, `used` irait jusqu'à 1440 et la bouche serait
+	# 62 px source trop loin.
+	_check("pixels isolés écartés de l'art du niveau 2",
+		used.position.x >= 60.0 and used.end.x >= 1370.0
+		and used.end.x <= 1380.0
+		and used.end.x < float(texture.get_width()) - 8.0,
+		"art %.1f..%.1f sur %d" % [used.position.x, used.end.x,
+			texture.get_width()])
+	var pivot: Vector2 = metrics.get("pivot", Vector2.ZERO)
+	_check("pivot au centre du carter du niveau 2",
+		absf(pivot.x - 378.0) <= 1.0 and absf(layer_offset.y) < 1.5,
+		"pivot %s / offset %s" % [pivot, layer_offset])
+	var muzzle_metric := float(metrics.get("muzzle", 0.0))
+	_check("empreinte du canon du niveau 2",
+		muzzle_metric >= 45.0 and muzzle_metric <= 46.5
+		and float(metrics.get("rear", 0.0)) >= -15.0
+		and float(metrics.get("rear", 0.0)) <= -13.5,
+		"bouche %.2f / arrière %.2f" % [muzzle_metric,
+			metrics.get("rear", 0.0)])
+	var level2 := catalog.make_module(15, 2)
+	var l2_layer: Dictionary = {}
+	for value in HangarAssets.module_layers(level2):
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			l2_layer = layer
+	_check("tourelle du niveau 2 dans les couches", not l2_layer.is_empty())
+	_check("texture du niveau 2 utilisée par le niveau 2",
+		l2_layer.get("texture", null) == texture)
+	_check("position de la tourelle du niveau 2",
+		(l2_layer.get("offset", Vector2.ZERO) as Vector2).is_equal_approx(layer_offset)
+		and (l2_layer.get("scale", Vector2.ONE) as Vector2).is_equal_approx(
+			Vector2.ONE * scale_value),
+		"%s / %s" % [l2_layer.get("offset", Vector2.ZERO),
+			l2_layer.get("scale", Vector2.ONE)])
+	# Mesure indépendante de la bouche : dernier bord droit portant au moins
+	# 8 pixels franchement opaques, sans réutiliser `_dense_used_rect` ni son
+	# seuil. C'est ce bord que le faisceau et le feu de bouche doivent viser.
+	var image := texture.get_image()
+	var solid_right := -1
+	if image != null:
+		for x in range(image.get_width() - 1, -1, -1):
+			var opaque := 0
+			for y in range(image.get_height()):
+				if image.get_pixel(x, y).a > 0.5:
+					opaque += 1
+			if opaque >= 8:
+				solid_right = x
+				break
+	var measured_edge := layer_offset.x \
+		+ (float(solid_right) + 0.5 - float(texture.get_width()) / 2.0) * scale_value
+	_check("bouche au bord visible indépendant du niveau 2",
+		solid_right >= 1370 and absf(measured_edge - muzzle_metric) <= 0.6,
+		"bord %d, %.2f / %.2f" % [solid_right, measured_edge, muzzle_metric])
+	var level1_texture: Texture2D = null
+	for value in HangarAssets.module_layers(catalog.make_module(15, 1)):
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			level1_texture = layer.get("texture", null)
+	var level4_texture: Texture2D = null
+	for value in HangarAssets.module_layers(catalog.make_module(15, 4)):
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			level4_texture = layer.get("texture", null)
+	var level3_texture: Texture2D = null
+	for value in HangarAssets.module_layers(catalog.make_module(15, 3)):
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			level3_texture = layer.get("texture", null)
+	_check("niveau 1 garde son propre art",
+		level1_texture != null
+		and level1_texture == HangarAssets.laser_l1_texture()
+		and level1_texture != texture)
+	_check("niveau 3 a son propre art",
+		level3_texture == HangarAssets.laser_l3_texture()
+		and level3_texture != texture and level3_texture != level1_texture)
+	_check("niveau 4 garde son canon généré",
+		level4_texture != null and level4_texture != texture
+		and level4_texture != level1_texture
+		and level4_texture != level3_texture)
+	var runtime := GameShipModule.new()
+	runtime.setup(level2)
+	runtime.position = Vector2(120, 200)
+	runtime.gun.angle = -PI / 2.0
+	_check("point de sortie du canon du niveau 2",
+		is_equal_approx(runtime.gun.shoot_point, muzzle_metric),
+		"%.2f / %.2f" % [runtime.gun.shoot_point, muzzle_metric])
+	var muzzle := runtime.gun.muzzle_position()
+	_check("bouche au bout du canon du niveau 2",
+		muzzle.is_equal_approx(Vector2(120, 200 - muzzle_metric)), str(muzzle))
+	# Tir réel : comme le niveau 1, la queue du trait tombe sur la bouche
+	# après le premier pas de simulation.
+	var state := _default_state()
+	state.add_module(15, 2, "ship", Vector2i(3, 2))
+	var controller := _controller(state)
+	var laser := _module_of_type(controller, 15)
+	_check("laser niveau 2 en jeu", laser != null)
+	if laser != null:
+		controller.debug_activate_objective()
+		controller.objective.position = laser.position + Vector2(0, -120)
+		controller.objective.active = true
+		laser.current_delay = 0
+		laser.current_bullet = 1
+		laser.gun.angle = -PI / 2.0
+		laser.gun.target = controller.objective
+		var origin := laser.gun.muzzle_position()
+		controller.weapons._shoot(laser)
+		_check("tir du niveau 2 émis", controller.weapons.shot_events.size() == 1)
+		var projectile: GameProjectile = null
+		if not controller.projectiles.projectiles.is_empty():
+			projectile = controller.projectiles.projectiles.back() as GameProjectile
+		_check("projectile du niveau 2 créé", projectile != null)
+		if projectile != null:
+			var half_length := GameProjectile.laser_beam_half_length(
+				projectile.scale, projectile.stretch)
+			var direction := projectile.velocity.normalized()
+			controller.projectiles.update([], [])
+			var tail := projectile.position - direction * half_length
+			_check("queue du laser du niveau 2 sur la bouche",
+				tail.distance_to(origin) <= 0.1,
+				"queue %s / bouche %s" % [tail, origin])
+	_end()
+
+
+func _test_laser_l3_model() -> void:
+	_start("tourelle laser niveau 3")
+	var texture := HangarAssets.laser_l3_texture()
+	_check("modèle du niveau 3 chargé", texture != null)
+	if texture == null:
+		_end()
+		return
+	var metrics := HangarAssets.laser_l3_metrics()
+	var used: Rect2 = metrics.get("used", Rect2())
+	var scale_value := float(metrics.get("scale", 0.0))
+	var layer_offset: Vector2 = metrics.get("layerOffset", Vector2.ZERO)
+	_check("largeur du modèle du niveau 3 calée sur la cellule",
+		is_equal_approx(float(used.size.x) * scale_value, 60.0),
+		"%.2f px" % (float(used.size.x) * scale_value))
+	# Ce PNG n'a pas de pixel isolé : le rectangle dense doit retrouver
+	# exactement les bornes de l'art (97..1360, 25..640).
+	_check("bornes de l'art du niveau 3",
+		absf(used.position.x - 97.0) <= 1.0 and absf(used.position.y - 25.0) <= 1.0
+		and absf(used.end.x - 1360.0) <= 1.0 and absf(used.end.y - 640.0) <= 1.0,
+		"art %.1f..%.1f x %.1f..%.1f" % [used.position.x, used.end.x,
+			used.position.y, used.end.y])
+	var pivot: Vector2 = metrics.get("pivot", Vector2.ZERO)
+	_check("pivot au centre du carter du niveau 3",
+		absf(pivot.x - 397.0) <= 1.0 and absf(layer_offset.y) < 1.5,
+		"pivot %s / offset %s" % [pivot, layer_offset])
+	var muzzle_metric := float(metrics.get("muzzle", 0.0))
+	_check("empreinte du canon du niveau 3",
+		muzzle_metric >= 45.0 and muzzle_metric <= 46.5
+		and float(metrics.get("rear", 0.0)) >= -15.0
+		and float(metrics.get("rear", 0.0)) <= -13.5,
+		"bouche %.2f / arrière %.2f" % [muzzle_metric,
+			metrics.get("rear", 0.0)])
+	var level3 := catalog.make_module(15, 3)
+	var l3_layer: Dictionary = {}
+	for value in HangarAssets.module_layers(level3):
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			l3_layer = layer
+	_check("tourelle du niveau 3 dans les couches", not l3_layer.is_empty())
+	_check("texture du niveau 3 utilisée par le niveau 3",
+		l3_layer.get("texture", null) == texture)
+	_check("position de la tourelle du niveau 3",
+		(l3_layer.get("offset", Vector2.ZERO) as Vector2).is_equal_approx(layer_offset)
+		and (l3_layer.get("scale", Vector2.ONE) as Vector2).is_equal_approx(
+			Vector2.ONE * scale_value),
+		"%s / %s" % [l3_layer.get("offset", Vector2.ZERO),
+			l3_layer.get("scale", Vector2.ONE)])
+	# Mesure indépendante de la bouche, même règle que le niveau 2 : dernier
+	# bord droit portant au moins 8 pixels franchement opaques.
+	var image := texture.get_image()
+	var solid_right := -1
+	if image != null:
+		for x in range(image.get_width() - 1, -1, -1):
+			var opaque := 0
+			for y in range(image.get_height()):
+				if image.get_pixel(x, y).a > 0.5:
+					opaque += 1
+			if opaque >= 8:
+				solid_right = x
+				break
+	var measured_edge := layer_offset.x \
+		+ (float(solid_right) + 0.5 - float(texture.get_width()) / 2.0) * scale_value
+	_check("bouche au bord visible indépendant du niveau 3",
+		solid_right >= 1350 and absf(measured_edge - muzzle_metric) <= 0.6,
+		"bord %d, %.2f / %.2f" % [solid_right, measured_edge, muzzle_metric])
+	var level2_texture: Texture2D = null
+	for value in HangarAssets.module_layers(catalog.make_module(15, 2)):
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			level2_texture = layer.get("texture", null)
+	var level4_texture: Texture2D = null
+	for value in HangarAssets.module_layers(catalog.make_module(15, 4)):
+		var layer := value as Dictionary
+		if bool(layer.get("weapon", false)):
+			level4_texture = layer.get("texture", null)
+	_check("niveau 2 garde son propre art",
+		level2_texture == HangarAssets.laser_l2_texture()
+		and level2_texture != texture)
+	_check("niveau 4 garde son canon généré",
+		level4_texture != null and level4_texture != texture
+		and level4_texture != level2_texture)
+	var runtime := GameShipModule.new()
+	runtime.setup(level3)
+	runtime.position = Vector2(120, 200)
+	runtime.gun.angle = -PI / 2.0
+	_check("point de sortie du canon du niveau 3",
+		is_equal_approx(runtime.gun.shoot_point, muzzle_metric),
+		"%.2f / %.2f" % [runtime.gun.shoot_point, muzzle_metric])
+	var muzzle := runtime.gun.muzzle_position()
+	_check("bouche au bout du canon du niveau 3",
+		muzzle.is_equal_approx(Vector2(120, 200 - muzzle_metric)), str(muzzle))
+	# Tir réel : la queue du trait tombe sur la bouche après le premier pas.
+	var state := _default_state()
+	state.add_module(15, 3, "ship", Vector2i(3, 2))
+	var controller := _controller(state)
+	var laser := _module_of_type(controller, 15)
+	_check("laser niveau 3 en jeu", laser != null)
+	if laser != null:
+		controller.debug_activate_objective()
+		controller.objective.position = laser.position + Vector2(0, -120)
+		controller.objective.active = true
+		laser.current_delay = 0
+		laser.current_bullet = 1
+		laser.gun.angle = -PI / 2.0
+		laser.gun.target = controller.objective
+		var origin := laser.gun.muzzle_position()
+		controller.weapons._shoot(laser)
+		_check("tir du niveau 3 émis", controller.weapons.shot_events.size() == 1)
+		var projectile: GameProjectile = null
+		if not controller.projectiles.projectiles.is_empty():
+			projectile = controller.projectiles.projectiles.back() as GameProjectile
+		_check("projectile du niveau 3 créé", projectile != null)
+		if projectile != null:
+			var half_length := GameProjectile.laser_beam_half_length(
+				projectile.scale, projectile.stretch)
+			var direction := projectile.velocity.normalized()
+			controller.projectiles.update([], [])
+			var tail := projectile.position - direction * half_length
+			_check("queue du laser du niveau 3 sur la bouche",
+				tail.distance_to(origin) <= 0.1,
+				"queue %s / bouche %s" % [tail, origin])
 	_end()
 
 

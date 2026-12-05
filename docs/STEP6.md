@@ -227,7 +227,7 @@ Résultats :
 | `verify-data` | 12 fichiers JSON valides, 0 erreur |
 | `verify-ship` | 191 contrôles, 0 échec |
 | `verify-hangar-ui` | 120 contrôles, 0 échec |
-| `verify-game` | 398 contrôles, 0 échec |
+| `verify-game` | 433 contrôles, 0 échec |
 | `verify-enemies` | 884 contrôles, 0 échec |
 | `verify-generators` | 72 contrôles, 0 échec |
 | `verify-map-nav` | 106 contrôles, 0 échec |
