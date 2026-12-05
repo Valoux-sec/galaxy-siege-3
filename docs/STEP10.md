@@ -2,6 +2,9 @@
 
 **Version consolidée : `0.10.0-step10`** — Godot 4.7.2.stable — 1er décembre 2026.
 
+> Les compteurs de cette étape sont un instantané daté ; les suites courantes
+> sont plus étendues (voir `TECHNICAL.md`).
+
 ## 1. Objet et méthode
 
 Cette étape ne part pas du principe que les validations précédentes étaient
@@ -95,7 +98,7 @@ invalide, un JSON invalide et le maintien de l'état antérieur.
   il est validé au gain, ce qui revient au même tant que le cœur est
   l'objectif de chaque niveau. La dépendance exacte à l'événement est notée
   dans le registre.
-- **`details`, `recordsRoom`, `craft`** restent non reconstruits.
+- **`details` et `recordsRoom`** restent non reconstruits ; `craft` est décrit ci-dessous.
 - **IAP**, classement Google Play, paquets de cristaux et niveaux de modules
   11–20 restent hors périmètre.
 - Les animations de notification de trophée (toile d'étoiles, défilement
@@ -148,7 +151,7 @@ construit sur la scène extraite (`Data/scenes.json`, 91 nœuds) :
 - L'aperçu reprend `updateModule()` : `Module.getNew(50, R+G+B−2, …, R+1,
   95+25G, B, 5+2(R+G+B), 4(R+G+B))` à alpha 0,5 au-dessus de la plateforme,
   cercle de portée et `DescriptionFrame` : panneau `UI_descriptinPanel` à
-  (259, 434), portrait `UI_eng_portr` à (44, 422) échelle 1, titre
+  (259, 414), portrait `UI_eng_portr` à (44, 402) échelle 1, titre
   `<nom> (level N)`, quatre lignes `txt1..4` (prix, PV, dégâts, portée) aux
   quatre coins du panneau et `txt5` pour la recharge. Le type 50 conserve le
   `delay` de 90 frames de `Module.updateView`, soit `Recharge : 1.50 s`.
@@ -172,13 +175,20 @@ refuse au-delà, ainsi que les cristaux manquants, et un `+` grisé (plus de
 cristal de cette couleur) ne fait plus rien.
 
 Contrôles : `--verify-progress` **217 / 217** (cas `craft`, 37 contrôles,
-dont une fabrication de niveau 37 relue depuis une sauvegarde),
-`--verify-hangar-ui` **62 / 62** (répartition, limite, alerte, aperçu,
-fabrication, cristaux épuisés, bouton du hangar masqué/visible, route
-`craft`) et `--verify-screens` **26 / 26** (route, scène, écran, état
-conservé). Captures locales de l'écran vide et de l'aperçu inspectées :
-machine, cristaux des deux colonnes, panneau de description, boutons
-OK/retour, `showCrystalsShop` intacts et compteurs alignés sur la scène.
+ dont une fabrication de niveau 37 relue depuis une sauvegarde),
+`--verify-hangar-ui` **134 / 134** (répartition, limite, alerte, aperçu,
+fabrication, cristaux épuisés, commandes, description et compteur dans
+l'écran, bouton du hangar masqué/visible, route `craft`) et
+`--verify-screens` **32 / 32** (route, scène, écran, état conservé, panneau
+de stock coupé masqué). Captures locales de l'écran vide et de
+l'aperçu inspectées : machine, cristaux des deux colonnes, panneau de
+description, boutons OK/retour, `showCrystalsShop` intacts et compteurs
+alignés sur la scène.
+
+Mise en page : le panneau de stock `defaultAcceptor` (x=-127, coupé par le
+bord gauche) est masqué, le panneau de description est remonté de 20 px pour
+que son bord bas reste dans le stage, et le compteur d'ingénieurs est décalé
+à x=520 pour ne pas passer sous ce panneau.
 
 Écarts assumés : la fabrication est immédiate (le module rejoint le stock au
 clic sur OK) au lieu de rejouer les ~200 frames de rayons et flashs de
@@ -188,8 +198,9 @@ clic sur OK) au lieu de rejouer les ~200 frames de rayons et flashs de
 l'AS3 envoie le module vers `defaultAcceptor` sans texte ; l'alerte
 d'ingénieurs (`enginersAlert`) devient un flash orange du compteur. L'anneau de portée `circle` (huit
 `Help_circle_g` sans position dans les données extraites) est masqué et
-redessiné en arc continu à l'échelle de la portée, au lieu d'être mis à
-l'échelle par `circle.scale = range / 125`. Les trois `showCrystalsShop`
+redessiné en arc continu, avec un rayon borné à 150 px pour rester dans le
+stage (la portée exacte reste affichée dans la description), au lieu d'être
+mis à l'échelle par `circle.scale = range / 125`. Les trois `showCrystalsShop`
 (603 × 122/208/308, achat de cristaux intégré à la plateforme) ne sont pas
 portés : ils répondent par « Boutique de cristaux non disponible ». Le
 module fabriqué rejoint directement le stock, sans l'animation de vol vers
@@ -548,21 +559,22 @@ dans les notes des § 2.6 à 2.9 et dans `docs/TECHNICAL.md` (§ 4).
 | Comparaison statique | **11 / 11 scènes** sous les seuils |
 | Windows 0.10.0 | exe lancé, menu par défaut, 8 routes capturées |
 | Résolutions Windows | 1280×720, 800×600, 1920×1080 |
-| Android | APK/AAB construits et contrôlés statiquement ; **aucune exécution** |
+| Android | Photo du 1er décembre : APK/AAB construits et contrôlés statiquement ; **aucune exécution** ; voir `audit/RELEASE.md` pour l'APK courant |
 
-Les deux erreurs `Parse JSON failed` de `--verify-progress` sont produites par
+Les cinq erreurs `Parse JSON failed` de `--verify-progress` sont produites par
 les tests de corruption et attendues. Les avertissements ObjectDB de
-`--verify-game` (161) et `--verify-screens` (6) proviennent des fixtures de
-test ; l'audit des 128 niveaux se termine sans fuite.
+`--verify-game` (212), `--verify-audio` (52) et `--verify-screens` (6)
+proviennent des fixtures de test ; l'audit des 128 niveaux se termine sans
+fuite.
 
 ### Captures inspectées
 
 - `docs/renders/step10/main-menu.png`
 - `docs/renders/step10/trophies.png`
 - `docs/renders/step10/winroom.png`
-- captures du binaire dans `build/validation/` : menu aux trois résolutions,
-  démarrage par défaut, hangar, carte, boutique, réglages, jeu, trophées et
-  `winroom`.
+- captures versionnées du binaire dans `docs/audit/captures/step10/` : menu aux
+  trois résolutions, démarrage par défaut, hangar, carte, boutique, réglages,
+  jeu, trophées et `winroom`.
 
 Les captures montrent le menu complet, les quatre boutons, les cinq trophées
 (dont quatre visibles et le cinquième accessible par défilement), le panneau
@@ -594,16 +606,17 @@ L'APK et l'AAB sont signés avec la clé de **test**
 (SHA-256 `dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30`).
 Ce n'est pas une identité de production Google Play.
 
-Les anciennes versions 0.9.0 sont conservées (`GalaxySiege3-0.9.0.exe`,
-`GalaxySiege3-0.9.0.apk`, `GalaxySiege3-0.9.0.aab`) pour revenir à un état
-fonctionnel.
+À la date de cette étape, les anciennes versions 0.9.0 étaient conservées
+(`GalaxySiege3-0.9.0.exe`, `GalaxySiege3-0.9.0.apk`, `GalaxySiege3-0.9.0.aab`).
+Elles ne sont plus présentes dans le dossier courant ; voir
+[`audit/RELEASE.md`](audit/RELEASE.md) pour l'état des artefacts.
 
 ## 5. Différences restantes avec l'original
 
 ### Différences fonctionnelles
 
-1. `details`, `recordsRoom` et `craft` ne sont pas reconstruits ; `mainMenu`,
-   `trophyRoom` et `winroom` le sont désormais.
+1. `details` et `recordsRoom` ne sont pas reconstruits ; `mainMenu`,
+   `trophyRoom`, `winroom` et `craft` le sont désormais.
 2. Le `reset` final de `GameplayScene` n'est pas appliqué par `winroom`.
 3. IAP, paquets de cristaux, publicité récompensée et classement Google Play
    sont absents ou remplacés par une explication honnête.
@@ -638,7 +651,7 @@ fonctionnel.
   mémoire, chauffe et performances ne sont pas testés.
 - Aucune vidéo originale de gameplay : timings, difficulté et trajectoires ne
   peuvent pas être comparés temporellement.
-- Aucune écoute intégrale des 62 MP3 ; 9 sons restent non exercés.
+- Aucune écoute intégrale des 62 MP3 ; 2 sons restent incomplets (1, 41), 39 incertain et 62 inutilisé ; 58/60/61 sont joués selon `niveau % 3`.
 - Pas de session humaine complète ni de 128 parties manuelles.
 - Pas de profilage FPS/mémoire Windows ou Android.
 

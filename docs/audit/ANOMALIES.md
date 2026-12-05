@@ -13,7 +13,7 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 - **Cause** : `GameController.damage_ship_module()` appelait `module.stat()`,
   méthode de `ShipModule` absente du module runtime.
 - **Correction** : `float(module.weapon_range)`.
-- **Validation actuelle** : `--verify-game` 216/216 ; l'erreur n'apparaît plus.
+- **Validation actuelle** : `--verify-game` 433/433 ; l'erreur n'apparaît plus.
 
 ### ANO-02 — Principal corrompu après restauration `.bak`
 
@@ -22,7 +22,7 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
   principal restait corrompu et la récupération se répétait.
 - **Correction** : `_rewrite_recovered_save()` réécrit le principal via `.tmp`
   sans supprimer le `.bak`.
-- **Validation actuelle** : `--verify-progress` 149/149, corruption réelle et
+- **Validation actuelle** : `--verify-progress` 267/267, corruption réelle et
   secours conservé.
 
 ### ANO-03 — Cycles de références dans l'audit des niveaux
@@ -37,7 +37,7 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 
 | ID | Priorité | Anomalie | Correction | Preuve |
 | --- | :---: | --- | --- | --- |
-| STEP10-01 | P1 | `SAVE20` validé au premier sauvetage | compteur et seuil 10 | 149 contrôles de progression, 0/10 à 9, 10/10 au dixième |
+| STEP10-01 | P1 | `SAVE20` validé au premier sauvetage | compteur et seuil 10 | 267 contrôles de progression, 0/10 à 9, 10/10 au dixième |
 | STEP10-02 | P1 | Profil partiellement chargé si un module invalide suit des modules valides | `from_dict` construit et valide un candidat avant adoption | module inconnu et cellule invalide refusés, état conservé |
 | STEP10-03 | P2 | `KILL3BOSS` et `WINNER` non raccordés | victoire de niveau et ouverture de `winroom` | seuils 3/3 et `WINNER` testés |
 | STEP10-04 | P2 | `mainMenu`, `trophyRoom`, `winroom` absents | trois scènes et trois routes | 18 contrôles d'écran, captures |
@@ -51,19 +51,19 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 
 | ID | Problème / différence | Priorité | État | Justification ou prochaine action |
 | --- | --- | :---: | --- | --- |
-| ANO-R01 | `details`, `recordsRoom`, `craft` absents | P2 | ouvert | systèmes non reconstruits ; ne pas ajouter un décor seul |
+| ANO-R01 | `details`, `recordsRoom` absents | P2 | ouvert | systèmes non reconstruits ; ne pas ajouter un décor seul |
 | ANO-R02 | Modules premium et paquets de cristaux absents | P2 | ouvert | IAP Google/Apple non reproductible localement |
 | ANO-R03 | Niveaux de modules 11–20 non proposés | P2 | ouvert | catalogue plafonné à 10 ; données de récompense à étendre |
 | ANO-R04 | Animations de trophées/notifications absentes | P3 | partiel | écran et compteurs fonctionnels ; auto-scroll, étoiles et son non rejoués |
 | ANO-R05 | Langue EN/RU non sélectionnable | P3 | ouvert | textes présents, sélecteur absent |
 | ANO-R06 | Terrain, RNG, trajectoires de boss et glow approximés | P2 | ouvert | preuves AS3 insuffisantes pour une identité exacte |
 | ANO-R07 | Aucun test Android physique/émulateur | P1 (validation) | bloqué | pas d'appareil, pas d'émulateur, hyperviseur absent |
-| ANO-R08 | 9 sons non exercés (3 inatteignables, 2 incertains, 4 inutilisés) | P3 | documenté | conservation des ressources |
-| ANO-R09 | Avertissements ObjectDB des suites de test | P3 | documenté | 161 `--verify-game`, 6 `--verify-screens` ; audit propre |
+| ANO-R08 | 2 sons incomplets (1, 41), 1 incertain (39), 1 inutilisé (62) | P3 | documenté | conservation des ressources ; 26/38/56 et 58/60/61 joués |
+| ANO-R09 | Avertissements ObjectDB des suites de test | P3 | documenté | 212 `--verify-game`, 97 `--verify-audio`, 6 `--verify-screens` ; audit propre |
 | ANO-R10 | Session humaine complète non jouée | P2 (validation) | non fait | aucune automatisation ne remplace un parcours |
 | ANO-R11 | Pas de vidéo originale de gameplay | P2 (validation) | bloqué | comparaison temporelle impossible |
 | ANO-R12 | FPS/mémoire/chauffe non instrumentés | P3 | non fait | nécessite profiler/appareil |
-| ANO-R13 | Exe non signé, APK/AAB avec clé de test | P3 | documenté | pas de certificat de production fourni |
+| ANO-R13 | Exe non signé, APK release/debug avec clé de test ; AAB historique absent | P3 | documenté | pas de certificat de production fourni |
 | ANO-R14 | `GameplayScene.reset()` final absent de `winroom` | P2 | ouvert | l'AS3 efface la progression de partie ; décision destructive à expliciter |
 | ANO-R15 | Scripts de test compilés dans les exports | P3 | documenté | `main.gd` les précharge ; build release séparé recommandé |
 

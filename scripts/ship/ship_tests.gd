@@ -25,6 +25,7 @@ func run() -> Dictionary:
 	_test_limits_and_edges()
 	_test_all_seventeen_types()
 	_test_serialization_and_as3()
+	_test_level_resource_isolation()
 	_test_orientation_rules()
 	_test_reproducibility()
 	return _report()
@@ -384,6 +385,30 @@ func _test_orientation_rules() -> void:
 	_check("rotation 180 non autorisée pour la fixture",
 		str(grid.can_place(Vector2i(0, 0), Vector2i(2, 1), 180, "", [0, 90]).get("code", "")) ==
 		"orientation")
+
+
+func _test_level_resource_isolation() -> void:
+	## Le profil ne doit partager aucun tableau ni dictionnaire avec les
+	## appelants : une mutation locale ne peut pas corrompre la sauvegarde.
+	_start("isolation des ressources de niveau")
+	var state := ShipState.create_default(catalog)
+	var entries := [{"kind": "res_C", "x": 10.0, "y": 20.0}]
+	state.store_level_resources(3, -1, entries)
+	(entries[0] as Dictionary)["x"] = 99.0
+	var stored: Variant = state.saved_level_resources(3, -1)
+	var write_ok := stored is Array
+	if write_ok:
+		write_ok = float((stored[0] as Dictionary)["x"]) == 10.0
+	_check("écriture copiée", write_ok, str(stored))
+	if stored is Array:
+		(stored[0] as Dictionary)["y"] = 99.0
+	var reread: Variant = state.saved_level_resources(3, -1)
+	var read_ok := reread is Array
+	if read_ok:
+		read_ok = float((reread[0] as Dictionary)["y"]) == 20.0
+	_check("lecture copiée", read_ok, str(reread))
+	_check("absence de clé", not state.has_level_resources(3, 0) \
+		and state.saved_level_resources(3, 0) == null)
 
 
 func _test_reproducibility() -> void:

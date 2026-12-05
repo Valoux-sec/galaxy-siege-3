@@ -43,3 +43,4 @@ signing.env
 *.log
 .DS_Store
 Thumbs.db
+*.apk

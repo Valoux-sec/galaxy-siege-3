@@ -43,6 +43,11 @@ L'audit `--verify-data` charge les 12 fichiers JSON de `Data/` :
   variantes A/B du RNG AS3 à confirmer sur appareil, et limites du viewer
   statique.
 
+> **Photo historique de l'étape 8.** Les compteurs ci-dessous (935) ne sont
+> pas l'état courant ; voir `TECHNICAL.md` §4 et
+> `COMPARAISON-ORIGINAL-RECONSTRUCTION.md` §13 pour les 2 528 contrôles
+> actuels.
+
 La suite logique complète a été rejouée après les changements d'export :
 
 | Commande | Résultat |
@@ -143,7 +148,8 @@ suites `--verify-hangar-ui`, `--verify-game`, `--verify-enemies` et
 piloté au clavier : le mode plein écran a été vérifié au lancement avec
 `--fullscreen`.
 
-Captures conservées localement dans `build/validation/` :
+Captures conservées localement dans `build/validation/` à la date de l'étape
+(ce dossier n'est plus présent dans le dépôt courant) :
 `windows-standalone.png` (fenêtré), `windows-fullscreen.png`,
 `windows-hangar.png`, `windows-game.png`, `windows-map.png`,
 `windows-shop.png`, `windows-settings.png`, `windows-corrupt-save.png`,
@@ -388,7 +394,7 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 export GRADLE_OPTS="-Dorg.gradle.daemon=false"
 
-GODOT="tools/godot/Godot_v4.7.2-stable_win64_console.exe"
+GODOT="${GODOT:-godot}"
 
 "$GODOT" --headless --language en --path . \
   --export-release "Windows Desktop" build/windows/GalaxySiege3.exe
@@ -432,7 +438,7 @@ seulement `GalaxySiege3.exe` dans un dossier vide.
 - [x] fenêtre et plein écran testés par captures ;
 - [x] cinq écrans parcourus par captures (hangar, jeu, carte, boutique,
       réglages) ;
-- [x] 935 vérifications logiques sans échec ;
+- [x] 935 vérifications logiques sans échec (photo de l'étape 8 ; état courant : 2 528) ;
 - [x] sauvegarde, secours `.bak` et profil neuf testés sous Windows ;
 - [x] APK compilé, signé, manifeste et assets vérifiés ;
 - [x] AAB compilé, signé et validé par `bundletool` ;

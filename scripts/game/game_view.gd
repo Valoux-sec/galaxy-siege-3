@@ -763,9 +763,17 @@ static func engine_modules(modules: Array) -> Array:
 	return bottom_modules
 
 
+static func engine_flame_visible(ship: ShipController) -> bool:
+	## `Ship.update` appelle `disableEngines()` à chaque frame et
+	## `enableEngines()` seulement sur une commande ; la flamme suit cet état.
+	## Le carburant est vérifié aussi : un réservoir peut être détruit entre deux
+	## frames, après que `step()` a allumé le moteur.
+	return ship != null and ship.engine_on and ship.current_fuel > 0.0
+
+
 func _draw_engines() -> void:
-	# Les réacteurs restent visibles à l'arrêt. Le port ne masque que les
-	# flammes, et seulement quand le carburant est épuisé.
+	# La plaque du réacteur reste visible à l'arrêt ; la flamme n'apparaît
+	# que pendant une commande de déplacement (`engine_on`), comme dans l'AS3.
 	var frames := float(controller.state.time_frames)
 	var bottom_modules := engine_modules(controller.ship.modules)
 	for value in bottom_modules:
@@ -788,7 +796,7 @@ func _draw_engines() -> void:
 		_draw_texture_centered(texture, screen, ship_rotation + MODULE_ART_ROTATION,
 			Vector2(1, 1), Color(1, 1, 1, 1))
 		var flame := HangarAssets.texture(119)
-		if flame == null or controller.ship.current_fuel <= 0.0:
+		if flame == null or not engine_flame_visible(controller.ship):
 			continue
 		# Timeline de l'objet `engine` d'origine (`engine.f.tl`) : 0,99 -> 0,8 ->
 		# 0,99 -> 0,58 -> 0,99 sur 59 frames. La flamme se rétracte vers la buse

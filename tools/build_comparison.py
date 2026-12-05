@@ -766,14 +766,18 @@ AUDIO_USAGE_RE = re.compile(
 # IDs effectivement atteignables par le code Godot : appels directs,
 # musiques de scène, armes, morts d'ennemis, modules à bouton et surtout
 # `audio_events` de GameController / BossController / EnemySystem.
-# Seuls 39 (incertain), 41 (details absent) et 58/60/61/62 (inutilisés)
-# restent hors circuit.
-CURRENT_PLAYED = set(range(1, 63)) - {39, 41, 58, 60, 61, 62}
+# Restent hors circuit : 39 (incertain), 41 (details absent) et 62
+# (aucune référence dans l'APK).
+CURRENT_PLAYED = set(range(1, 63)) - {39, 41, 62}
 CURRENT_AUDIO = {
     1: "joué à l'obtention de WINNER et à la sélection d'une carte",
     26: "module 55 (Nuke)",
     38: "module 56 (Heal)",
     56: "module 57 (Call)",
+    58: "joué par GameScreen : variante de niveau (niveau % 3 = 2, intro)",
+    60: "joué par GameScreen : variante de niveau (niveau % 3 = 1, boucle)",
+    61: "joué par GameScreen : variante de niveau (niveau % 3 = 1, intro)",
+    62: "inutilisé : aucune référence dans l'APK",
 }
 
 

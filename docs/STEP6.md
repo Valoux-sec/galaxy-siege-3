@@ -1,5 +1,9 @@
 # Étape 6 — Progression, carte et économie
 
+> Journal historique. Les commandes ci-dessous utilisent `$GODOT` ; définissez-le
+> avec `GODOT="${GODOT:-godot}"` ou le chemin complet du binaire console.
+> Les compteurs de tests cités sont ceux de l'étape, pas ceux des suites actuelles.
+
 Cette étape reconstruit la carte des 128 niveaux, la progression persistante et
 l'économie du jeu à partir des scripts et des données extraits de l'APK. Le
 projet reste en Godot 4.7.2, en 820 × 480, et les étapes 1 à 5 restent
@@ -205,14 +209,14 @@ Captures : `docs/renders/progress/shop.png`, `docs/renders/game/victory.png`.
 ## 7. Tests exécutés
 
 ```bash
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-progress
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-data
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-ship
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-hangar-ui
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-game
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-enemies
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-generators
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-map-nav
+"$GODOT" --headless --path . -- --verify-progress
+"$GODOT" --headless --path . -- --verify-data
+"$GODOT" --headless --path . -- --verify-ship
+"$GODOT" --headless --path . -- --verify-hangar-ui
+"$GODOT" --headless --path . -- --verify-game
+"$GODOT" --headless --path . -- --verify-enemies
+"$GODOT" --headless --path . -- --verify-generators
+"$GODOT" --headless --path . -- --verify-map-nav
 ```
 
 Résultats :
@@ -228,6 +232,8 @@ Résultats :
 | `verify-generators` | 72 contrôles, 0 échec |
 | `verify-map-nav` | 106 contrôles, 0 échec |
 
+Ces chiffres sont l'instantané des tests de l'étape 6 ; les suites actuelles totalisent 2 582 contrôles (voir `TECHNICAL.md`).
+
 `verify-progress` couvre notamment :
 
 - la disponibilité initiale, les 128 niveaux et le niveau final ;
@@ -242,8 +248,8 @@ Résultats :
 Rendus :
 
 ```bash
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --render-progress=docs/renders/progress
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --render-game=docs/renders/game
+"$GODOT" --path . -- --render-progress=docs/renders/progress
+"$GODOT" --path . -- --render-game=docs/renders/game
 ```
 
 Le renderer a produit 6 captures de progression et 11 captures de jeu, sans

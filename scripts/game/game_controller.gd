@@ -103,6 +103,11 @@ func start() -> void:
 
 
 func _on_state_phase(phase: int) -> void:
+	# `step()` s'arrête dès que la partie est finie : sans cette remise à zéro,
+	# une commande maintenue au moment de la victoire ou de la défaite laisserait
+	# la flamme allumée derrière le panneau de fin.
+	if ship != null and (phase == GameState.Phase.WON or phase == GameState.Phase.LOST):
+		ship.disable_engines()
 	phase_changed.emit(phase)
 
 

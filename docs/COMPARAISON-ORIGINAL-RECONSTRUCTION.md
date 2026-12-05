@@ -1,6 +1,8 @@
 # Galaxy Siege 3 — comparaison exhaustive de l'APK décompilé et de la reconstruction Godot
 
-**État de référence :** 4 décembre 2026, commit `ff5bad02` (merge de la correction des caisses et du rendu de la carte).
+**État de référence :** 5 décembre 2026 ; code HEAD `9ebd3f91` (fusion des apports laser), binaire Windows
+`f18b78e`. La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
+les sections historiques sont signalées lorsqu'elles diffèrent.
 **Original :** APK Android décompilé, 427 classes AS3, 11 scènes, 127 objets, 205 textures, 289 symboles, 62 sons, 2 polices, 140 textes EN + 140 textes RU, 128 niveaux, 17 types de modules, 5 trophées.
 **Reconstruction :** projet Godot 4.7.2, version `0.10.0`, export Windows et Android.
 
@@ -16,7 +18,7 @@
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests passent** : 2 581 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
+- **Les suites de tests passent** : 2 582 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -31,10 +33,10 @@
 | 7 | **Tutoriels, pause et notification de trophée absents** | `dragHelp`, `launchHelp`, `shopAlert`, `bubble`, `pauseLabel`, `notify` ne sont pas reconstruits ; le retour quitte le niveau au lieu d'ouvrir une pause. | Élevé pour l'UX |
 | 8 | **`WinRoom` ne reproduit pas le reset original** | L'original appelle `GameplayScene.reset()` (`Settings.clearAll`, `Hangar.reset`) ; la reconstruction conserve le profil et revient au menu. | Élevé, choix de robustesse à assumer |
 | 9 | **Effets et débris simplifiés** | Explosions, `LosedDetail`, `Coin.spawn`, `scream` et plusieurs particules sont approximés ou absents. | Moyen |
-| 10 | **Son 1 sans animation, son 41 absent** | 56 IDs référencés, 6 non référencés (39, 41, 58, 60–62). Le son 1 est joué à l'obtention de `WINNER` et à la sélection d'une carte, mais la notification animée n'existe pas ; le son 41 dépend de `details`. | Moyen |
+| 10 | **Son 1 sans animation, son 41 absent** | 59 IDs câblés, 3 non câblés (39, 41, 62). Le son 1 est joué à l'obtention de `WINNER` et à la sélection d'une carte, mais la notification animée n'existe pas ; le son 41 dépend de `details` ; 58/60/61 sont désormais joués par `GameScreen` selon `niveau % 3` ; seul 62 est réellement inutilisé. | Moyen |
 | 11 | **Sauvegarde non compatible SharedObject** | Format JSON `gs3.ship/1` avec `.tmp/.bak`, plus robuste mais non importable directement depuis l'APK. | Moyen |
 | 12 | **Terrain et RNG approximés** | Bruit fBm Godot au lieu du `perlinNoise` Flash ; RNG AS3 variante B validée sur tests, pas contre toutes les sorties Flash. | Moyen |
-| 13 | **Android non exécuté sur appareil** | APK/AAB construits, mais aucun test réel de tactile, IAP, cycle de vie ou performance. | Risque de validation |
+| 13 | **Android non exécuté sur appareil** | APK release/debug construits ; l'AAB historique n'est plus présent. Aucun test réel de tactile, IAP, cycle de vie ou performance. | Risque de validation |
 | 14 | **Atelier sans animation d'origine** | La fabrication fonctionne (R/G/B, ingénieurs, formules), mais la présentation animée de `CraftRoom` n'est pas rejouée. | Moyen |
 
 ### 0.3 Ce que ce document n'est pas
@@ -69,7 +71,7 @@ Ce n'est pas un pourcentage unique de « fidélité ». Un même jeu peut avoir 
 
 - **Aucune exécution de l'APK original** sur appareil ou émulateur dans cette passe. La comparaison est statique (AS3 + assets + données) et dynamique côté reconstruction (tests).
 - **Aucune vérification visuelle en jeu** : le rendu headless `--render-game` se bloque sans `frame_post_draw` ; aucun écran n'a été ouvert dans un navigateur ou une fenêtre pour cette passe. Les captures et rendus de `docs/renders/` sont historiques ; seuls les rapports de vérification ont été réécrits par cette passe (voir §13.3).
-- **Aucun test Android réel** : l'APK/AAB existe, mais tactile, cycle de vie, achats et performances sur appareil ne sont pas validés.
+- **Aucun test Android réel** : l'APK existe, mais tactile, cycle de vie, achats et performances sur appareil ne sont pas validés.
 - **IAP/Google Play non reproductibles** : l'absence de compte, de produits et de service de facturation interdit un test de bout en bout.
 - **Pas d'A/B audio/vidéo** avec l'original : les durées, volumes et timings sont comparés au code, pas à l'oreille.
 
@@ -88,7 +90,7 @@ Ce n'est pas un pourcentage unique de « fidélité ». Un même jeu peut avoir 
 | Symboles FFDec | 289 | 289 extraits | Liste complète en annexe |
 | Frames PNG | 766 PNG / 423 dossiers | 803 PNG dans `assets/sprites` | Les 803 incluent les textures générées |
 | SVG | 679 | 0 chargé par Godot | Le rendu utilise les PNG ; les SVG ne sont pas utilisés au runtime |
-| Sons | 62 (18 musiques, 44 effets) | 62 importés | 56 IDs référencés, 6 non référencés ; son 1 joué sans animation |
+| Sons | 62 (18 musiques, 44 effets) | 62 importés | 59 IDs câblés, 3 non câblés ; 58/60/61 joués selon `niveau % 3`, son 1 joué sans animation |
 | Polices | 2 (`Days`, `Walibi0615`) | 1 (`172_Days.ttf`) | `179_Walibi0615.ttf` non copiée |
 | Textes | 140 EN + 140 RU | 140 + 140 chargés | Aucun sélecteur de langue |
 | Niveaux | 128 | 128 | Audit 128/128 |
@@ -248,9 +250,9 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 #### 3.2.8 Jeu (`level1` → `game`)
 
-**Original.** 28 nœuds de HUD + monde. Caméra, terrain, vagues, ennemis, boss, ressources, modules, armes, carburant, bosses, récompenses, `pauseLabel`, `win_panel`, `TargetPointer`, musique 8/9, sons.
+**Original.** 28 nœuds de HUD + monde. Caméra, terrain, vagues, ennemis, boss, ressources, modules, armes, carburant, bosses, récompenses, `pauseLabel`, `win_panel`, `TargetPointer`, musiques 9/8, 61/60 ou 58/8 selon le niveau, sons.
 
-**Reconstruction.** `game.tscn` + `GameController`, `GameView`, `GameScreen`, `GameUI`, `WaveManager`, `EnemySystem`, `BossController`, `TerrainGenerator`, `ResourceNode`, `GameShipModule` : niveau complet, 17 modules, 55/56/57, boss, ressources, terrain, récompenses, sauvegarde. Le HUD est reconstruit avec les textures d'origine et des textes TTF. `handle_back` renvoie au hangar ; la mise en pause Android sauvegarde le profil mais n'affiche pas de menu de pause.
+**Reconstruction.** `game.tscn` + `GameController`, `GameView`, `GameScreen`, `GameUI`, `WaveManager`, `EnemySystem`, `BossController`, `TerrainGenerator`, `ResourceNode`, `GameShipModule` : niveau complet, 17 modules, 55/56/57, boss, ressources, terrain, récompenses, sauvegarde. Le HUD est reconstruit avec les textures d'origine et des textes TTF. La musique de niveau suit `niveau % 3` : 9/8 pour 0, 61/60 pour 1 et 58/8 pour 2. `handle_back` renvoie au hangar ; la mise en pause Android sauvegarde le profil mais n'affiche pas de menu de pause.
 
 **Écarts.**
 - Pas d'écran `pauseLabel` ; le retour quitte le niveau.
@@ -543,7 +545,7 @@ Voir le tableau §5.3. En résumé :
 
 ---
 
-## 8. Audio : 62 sons, 56 IDs référencés, 6 non référencés
+## 8. Audio : 62 sons, 59 IDs câblés, 3 non câblés
 
 ### 8.1 Volumétrie
 
@@ -555,14 +557,16 @@ Voir le tableau §5.3. En résumé :
 
 ### 8.2 Statuts du catalogue
 
+Les statuts décrivent l'usage dans l'APK, pas la lecture effective par Godot ; celle-ci est indiquée séparément ci-dessous.
+
 | Statut | IDs | Sens |
 |---|---:|---|
-| `confirmed` | 56 | usage identifié dans l'APK |
-| `confirmed-unreachable` | 1 | usage identifié mais animation/écran non reconstruit |
+| `confirmed` | 59 | usage identifié dans l'APK |
+| `confirmed-unreachable` | 1 | usage identifié mais non restitué : 1 (notification) |
 | `uncertain` | 39 | aucun appel identifié ; nom seul |
-| `unused` | 58, 60, 61, 62 | aucune référence dans l'APK |
+| `unused` | 62 | aucune référence dans l'APK |
 
-**Lecture actuelle :** 56 IDs sont référencés par le code Godot ; 6 ne le sont pas (39, 41, 58, 60, 61, 62). Les IDs 25, 28–31, 33–37, 43–44, 50–54 et 59 sont bien câblés via les `audio_events` de `GameController`, `BossController` et `EnemySystem`, et les roquettes 43/44 via `GameScreen._consume_audio()` ; les compter comme « non référencés » serait faux. Le son 1 est joué à l'obtention de `WINNER` et à la sélection d'une carte de trophée, mais **la notification animée d'origine n'existe pas**.
+**Lecture actuelle :** 59 IDs sont câblés dans le code Godot ; 3 ne le sont pas (39, 41, 62). Les IDs 25, 28–31, 33–37, 43–44, 50–54 et 59 sont bien câblés via les `audio_events` de `GameController`, `BossController` et `EnemySystem`, et les roquettes 43/44 via `GameScreen._consume_audio()` ; les compter comme « non référencés » serait faux. Le son 1 est joué à l'obtention de `WINNER` et à la sélection d'une carte de trophée, mais **la notification animée d'origine n'existe pas**. Les IDs 58/60/61 sont joués par `GameScreen` selon `niveau % 3` (9/8 pour 0, 61/60 pour 1, 58/8 pour 2). Le 62 est le seul ID sans référence dans l'APK.
 
 ### 8.3 Exceptions à connaître
 
@@ -574,7 +578,8 @@ Voir le tableau §5.3. En résumé :
 | 39 | Téléportation (aucun appel identifié) | non joué ; incertain |
 | 41 | Musique de `details` | non joué ; écran absent |
 | 56 | Appel du vaisseau support | joué par le module 57 |
-| 58, 60, 61, 62 | Musiques alternatives `f3_2`/`fn3` | non jouées ; inutilisées dans l'APK |
+| 58, 60, 61 | Musiques de niveau `f3_2`/`fn3` (`GameplayScene.as:654-670`) | joués par `GameScreen` selon `niveau % 3` (9/8, 61/60, 58/8) |
+| 62 | `fn3` intro 2 | non jouée ; seule musique sans référence dans l'APK |
 
 ### 8.4 Musique par scène
 
@@ -588,16 +593,18 @@ Voir le tableau §5.3. En résumé :
 | `settings` | 0 | 40 |
 | `craft` | 0 | 13 |
 | `details` | 0 | 41 (absent) |
-| `level1`/`game` | 9 | 8 |
+| `level1`/`game` | 9 (variantes 61/58) | 8 (variantes 60/8) |
 | `winroom` | 5 | 4 |
 | Boss | 7/55/57 selon niveau | 6 |
+
+La reconstruction applique les trois variantes via `GameScreen` : 9/8 pour `niveau % 3 = 0`, 61/60 pour 1 et 58/8 pour 2.
 
 ### 8.5 Ce qui n'est pas vérifié
 
 - Aucune écoute A/B avec l'APK original dans cette passe.
 - Les volumes, les fondus, les durées et les transitions intro/boucle sont comparés au code, pas mesurés à l'oreille.
 - Le son 1 est fonctionnel, mais l'animation de notification d'origine n'est pas reconstruite.
-- Les 6 IDs hors circuit (39, 41, 58, 60–62) ne sont pas couverts par un test de lecture ; les 85 contrôles audio portent sur le catalogue et les mappings.
+- Les 3 IDs non câblés (39, 41, 62) ne sont pas couverts par un test de lecture ; 58/60/61 sont désormais testés et 62 est inutilisé. Les 105 contrôles audio portent sur le catalogue, les variantes de niveau et les mappings.
 
 La table complète des 62 lignes est dans `docs/comparison/sounds.csv`.
 
@@ -665,7 +672,7 @@ La liste complète des 127 objets avec catégorie et statut est dans `docs/compa
 - 62 MP3 dans `assets/audio`, un par identifiant ;
 - 18 musiques, 44 effets ;
 - les imports `.import` sont générés par Godot ;
-- 56 IDs référencés, 6 non référencés (voir §8) ;
+- 59 IDs câblés, 3 non câblés ; 58/60/61 joués selon `niveau % 3`, 62 inutilisé (voir §8) ;
 - aucun test d'écoute comparatif.
 
 ---
@@ -787,17 +794,18 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 | Multijoueur | non (classement seulement) | non |
 | Cloud | non | non |
 | Export Windows | — | `GalaxySiege3.exe`, x86_64, PCK embarqué |
-| Export Android | APK/AAB AIR | APK/AAB Godot, minSdk 24, targetSdk 36, armv7 + arm64 |
-| Signature Android | build original | `package/signed=true` (clé non vérifiée) |
+| Export Android | APK/AAB AIR | APK Godot (release et debug), minSdk 24, targetSdk 36, armv7 + arm64 ; AAB historique absent |
+| Signature Android | build original | APK Signature Scheme v2, certificat de test vérifié |
 | Version | — | `0.10.0` |
 
-### 12.2 Builds présents
+### 12.2 Builds et artefact historique
 
 | Fichier | Taille | Date | État |
 |---|---:|---|---|
-| `GalaxySiege3.exe` | 113 Mo | 3 décembre 2026 | construit, non relancé pour cette passe |
-| `build/android/GalaxySiege3-0.10.0.apk` | 155 Mo | 1er décembre 2026 | construit, non exécuté sur appareil |
-| `build/android/GalaxySiege3-0.10.0.aab` | 62 Mo | 1er décembre 2026 | construit, non publié |
+| `build/windows/GalaxySiege3.exe` | 124 268 632 o | 5 décembre 2026 | reconstruit, contrôlé en `--version` et `--verify-data` |
+| `build/android/GalaxySiege3-0.10.0.apk` | 165 013 263 o | 5 décembre 2026 | construit, signature v2 vérifiée, non exécuté sur appareil |
+| `build/android/GalaxySiege3-0.10.0-debug.apk` | 178 207 956 o | 5 décembre 2026 | construit, non exécuté sur appareil |
+| `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | 1er décembre 2026 | historique, absent du dossier |
 
 ### 12.3 Manifeste Android
 
@@ -828,7 +836,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 
 ### 12.5 Android : construit mais non validé
 
-L'APK/AAB est un build Godot déclaré signé (`package/signed=true`), en mode immersif, avec les architectures `armeabi-v7a` et `arm64-v8a` ; la clé utilisée n'a pas été vérifiée. **Aucun appareil ou émulateur n'a été utilisé dans cette passe** : le tactile, le cycle de vie, les performances, les permissions et l'absence d'IAP ne sont pas validés en conditions réelles. Un build qui existe n'est pas un build qui fonctionne.
+L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, avec les architectures `armeabi-v7a` et `arm64-v8a`. La signature v2 de l'APK release et son certificat de test ont été vérifiés ; l'AAB historique n'est plus présent. **Aucun appareil ou émulateur n'a été utilisé dans cette passe** : le tactile, le cycle de vie, les performances, les permissions et l'absence d'IAP ne sont pas validés en conditions réelles. Un build qui existe n'est pas un build qui fonctionne.
 
 ---
 
@@ -838,22 +846,22 @@ L'APK/AAB est un build Godot déclaré signé (`package/signed=true`), en mode i
 
 | Suite | Contrôles | Couverture |
 |---|---:|---|
-| `--verify-ship` | 191 | grille, modules, sauvegarde, économie |
-| `--verify-hangar-ui` | 120 | zones, drag & drop, boutons, description |
-| `--verify-game` | 474 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57 |
+| `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
+| `--verify-hangar-ui` | 134 | zones, drag & drop, boutons, description |
+| `--verify-game` | 433 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57 |
 | `--verify-enemies` | 884 | formules, vagues, boss, espion, ciblage |
-| `--verify-audio` | 85 | catalogue, musiques de scène, mappings ; pas la couverture de chaque ID |
+| `--verify-audio` | 105 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
 | `--verify-generators` | 72 | textures, aliens, modules, roquettes |
 | `--verify-progress` | 267 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 27 | routes, scènes, transitions |
+| `--verify-screens` | 32 | routes, scènes, transitions |
 | `--verify-modules` | 43 | types, niveaux, boutons, stats |
 | `--verify-map-nav` | 106 | 128 nœuds, verrous, liens, navigation, parallaxe |
 | `--verify-crystal-return` | 258 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 54 | récompense en attente, reprise, choix |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **2 581** | **0 échec** |
+| **Total** | **2 582** | **0 échec** |
 
-`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 581.
+`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 582.
 
 ### 13.2 Données et niveaux
 
@@ -866,22 +874,24 @@ L'APK/AAB est un build Godot déclaré signé (`package/signed=true`), en mode i
 - **Pas de validation visuelle** : le rendu headless `--render-game` se bloque sans `frame_post_draw` ; aucun écran n'a été inspecté dans cette passe. Les tests vérifient des données et des états, pas des pixels.
 - **Pas de test Android** : aucun appareil, aucun émulateur, aucun test tactile/cycle de vie/performance.
 - **Pas de test IAP/Google Play** : produits et services absents.
-- **Pas d'A/B audio/vidéo** avec l'original ; 6 IDs du catalogue restent hors circuit (39, 41, 58, 60–62).
+- **Pas d'A/B audio/vidéo** avec l'original ; 3 IDs restent non câblés (39, 41, 62), les variantes de niveau 58/60/61 étant désormais jouées.
 - **Pas de test de la sauvegarde originale** : le format SharedObject n'est pas importé.
 - Les captures et rendus de `docs/renders/` datent de passes antérieures et n'ont pas été inspectés visuellement ; les rapports `verify-report.json` et leurs compteurs ont, eux, été réécrits par `tools/verify_all.sh` dans cette passe.
 
 ### 13.4 Commandes
 
 ```bash
+GODOT="${GODOT:-godot}"
+
 # Une suite
-./tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-game
+"$GODOT" --headless --path . -- --verify-game
 
 # Données et niveaux
-./tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-data
-./tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --audit-levels
+"$GODOT" --headless --path . -- --verify-data
+"$GODOT" --headless --path . -- --audit-levels
 
-# Toutes les suites dérivées (le script exige le binaire Godot)
-GODOT=tools/godot/Godot_v4.7.2-stable_win64_console.exe bash tools/verify_all.sh
+# Toutes les suites dérivées (Godot est auto-détecté par le script)
+bash tools/verify_all.sh
 ```
 
 ---
@@ -952,19 +962,38 @@ Plusieurs documents d'étapes contiennent des affirmations qui ne correspondent 
 
 | Document | Affirmation périmée | État au 5 décembre 2026 |
 |---|---|---|
-| `STEP10` §2.5 / §2.7 | Dit `craft` non reconstruit, puis décrit l'écran `craft` | `scenes/craft.tscn`, `CraftScreen`, `CraftOverlay` existent et sont routés ; les deux passages de `STEP10` se contredisent |
-| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 581 contrôles ; voir §13 |
-| `STEP6`/`TECHNICAL` | Le plafond 10 n'est pas relié à `UPGRADE20` | Les docs listent le trophée niveau 20 sans signaler que le catalogue Godot s'arrête à 10 ; conséquence à documenter |
+| `STEP10` §2.5 / §2.7 | Avant mise à jour, disait `craft` non reconstruit, puis décrivait l'écran `craft` | `scenes/craft.tscn`, `CraftScreen`, `CraftOverlay` existent et sont routés ; la contradiction a été supprimée, `craft` est décrit au §2.7 |
+| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 582 contrôles ; voir §13 |
+| `TECHNICAL.md` | Le plafond 10 n'est pas relié à `UPGRADE20` | `STEP6` et `GAMEPLAY` signalent déjà que les niveaux 11–20 ne sont pas proposés ; `TECHNICAL` liste le trophée sans ce lien. Conséquence à documenter dans `TECHNICAL` |
 | `STEP9` §4 | Dit `mainMenu`, `winroom`, `trophyRoom` et `craft` absents | Ces écrans existent ; seuls `details` et `records` restent absents |
-| `STEP10` §2.7 | `--verify-game` **341 / 341** | Compteur de l'étape 10 ; la suite courante en compte **474** (voir §13) |
+| `AUDIT.md` §3.1 | Annonce `NEW GAME` → confirmation → hangar | `MainMenu.as` ne définit aucune action de nouvelle partie ; les quatre actions de `Data/scenes.json` sont `continueGame`, `moreGames`, `settings` et `trophyRoom`. La reconstruction ne manque donc pas ce bouton |
+| `AUDIT.md` §3.2 | Affirme que le vaisseau doit être **connexe** | `Hangar.shipIsWrong` ne vérifie que capacité, cabines et carburant ; la connexité est un diagnostic visuel, non bloquant. La §4 sur la version HTML5 est correcte : `game.js` vérifiait bien la connexité. |
+| `STEP7`, `STEP10`, `audit/RESOURCES.md`, `audit/LIMITATIONS.md`, `audit/ANOMALIES.md`, `audit/BALANCE.md`, `audit/STEP10-REGISTRY.md` | 26/56 inatteignables, 58/60/61/62 inutilisés, `craft` absent | 26/56 sont joués par les modules 55/57 ; 58/60/61 sont désormais joués selon `niveau % 3` ; seul 62 est inutilisé ; `craft` existe et est routé |
+| `audit/FUNCTIONS.md`, `audit/VISUAL.md` | `craft` absent | `scenes/craft.tscn`, `CraftScreen` et `CraftOverlay` existent ; l'écran est fonctionnel mais simplifié |
+| `STEP10` §2.7 | Ancien compteur `--verify-game` **341 / 341** | `STEP10` indique désormais **374 / 374** ; la suite courante en compte **433** (voir §13) |
 
 **Règle de lecture.** Pour l'état fonctionnel, ce document et le code priment sur les récits d'étapes. Pour les formules et l'extraction, `AUDIT.md` et les JSON restent la référence.
 
 ---
 
-## 17. Conclusion
+## 17. Écarts non assumés confirmés par la revue
 
-La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 581 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
+Cette passe a confronté les affirmations du document aux sources AS3 et au code GDScript. Les points suivants étaient encore mal qualifiés :
+
+| # | Écart | Preuve | État dans la reconstruction |
+|---:|---|---|---|
+| 1 | **Variantes musicales de niveau** | `GameplayScene.as:654-670` : `niveau % 3 = 0 → 9/8`, `1 → 61/60`, `2 → 58/8` | **Corrigé le 5 décembre 2026 :** `GameScreen` appelle `Audio.enter_level(controller.state.level_number)`, qui résout la paire via `AudioCatalog.level_music`. Les IDs 58/60/61 sont désormais joués et testés par `--verify-audio`. |
+| 2 | **`NEW GAME` dans le menu principal** | `MainMenu.as` ne définit aucune action de nouvelle partie ; les quatre actions de `mainMenu` sont `continueGame`, `moreGames`, `settings` et `trophyRoom` | La reconstruction n'a pas de bouton `NEW GAME` et cela correspond à l'original. L'affirmation de `AUDIT.md` était un faux écart. |
+| 3 | **Connexité obligatoire du vaisseau** | `Hangar.shipIsWrong()` (`Hangar.as:913-928`) ne teste que `TOTAL_CAPACITY`, `TOTAL_CABINS` et `TOTAL_FUEL` | `ShipState.validate_ship()` applique les mêmes trois seuils ; `is_ship_connected()` reste un diagnostic visuel. L'affirmation de `AUDIT.md` était fausse. |
+| 4 | **Documents d'audit périmés** | Modules 55/57 et écran `craft` présents dans le code ; 26/56 joués ; 58/60/61 désormais câblés | `STEP7`, `STEP10`, `RESOURCES.md`, `LIMITATIONS.md`, `FUNCTIONS.md`, `VISUAL.md`, `ANOMALIES.md`, `BALANCE.md` et `STEP10-REGISTRY.md` contenaient encore l'état de l'étape 10. Le tableau §16 les corrige ; ils ne doivent plus servir de référence fonctionnelle. |
+
+**Décision de cette passe.** La revue initiale n'avait modifié aucun gameplay ; elle a documenté les variantes manquantes dans le catalogue (`USAGE`) et les annexes. Elles ont depuis été câblées dans `GameScreen` et couvertes par `--verify-audio` (voir §17.1).
+
+---
+
+## 18. Conclusion
+
+La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 582 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
 
 Mais elle n'est pas **fidèle au pixel ni au service près** : les deux écrans manquants, `UPGRADE20`, le niveau 20 des armes, la langue, les timelines, les textes bitmap, les tutoriels, la pause, la notification de trophée, le son 41, l'IAP et le reset final sont des écarts réels. Les classer comme « porté », « partiel » ou « absent » selon le système est plus honnête qu'un pourcentage global.
 

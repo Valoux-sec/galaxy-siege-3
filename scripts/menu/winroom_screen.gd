@@ -1,4 +1,5 @@
 extends Control
+const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Écran final `winroom`, atteint après la victoire du niveau 127.
 ##
 ## WinRoom.as valide le trophée WINNER à l'affichage puis ferme toutes les
@@ -74,13 +75,7 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	var scale_factor := minf(size.x / float(App.STAGE_SIZE.x),
-		size.y / float(App.STAGE_SIZE.y))
-	scale_factor = maxf(0.1, scale_factor)
-	_stage.scale = Vector2(scale_factor, scale_factor)
-	_stage.position = Vector2(
-		floorf((size.x - App.STAGE_SIZE.x * scale_factor) / 2.0),
-		floorf((size.y - App.STAGE_SIZE.y * scale_factor) / 2.0))
+	STAGE_LAYOUT.apply(_stage, size)
 
 
 func _on_close_requested() -> void:

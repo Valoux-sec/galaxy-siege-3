@@ -58,9 +58,9 @@ La liste détaillée, les priorités et les preuves figurent dans
 
 ## 4. Différences importantes non résolues
 
-- écrans `mainMenu`, `winroom`, `trophyRoom`, `details`, `recordsRoom` et
-  `craft` absents de l'application (des symboles statiques existent, mais ils
-  ne constituent pas des écrans fonctionnels) ;
+- écrans `details` et `recordsRoom` absents de l'application (des symboles
+  statiques existent, mais ils ne constituent pas des écrans fonctionnels) ;
+  `mainMenu`, `winroom`, `trophyRoom` et `craft` sont désormais routés.
 - modules premium visibles mais non achetables, paquets de cristaux absents ;
 - niveaux de modules plafonnés à 10 alors que les récompenses originales
   mentionnent `maxLevel = 20` ;

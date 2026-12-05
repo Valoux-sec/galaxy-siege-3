@@ -48,6 +48,41 @@ func _run() -> void:
 	_overlay.set_state(_state, "")
 	await get_tree().process_frame
 
+	_start("inventaire dans l'HUD")
+	var layout_state := ShipState.create_demo(catalog)
+	var layout_count := layout_state.get_store_modules().size()
+	var layout_inside := layout_count == 4
+	var layout_half := HangarOverlay.STORE_ART_HALF
+	for count in [4, 12, 40]:
+		for index in range(count):
+			var center := _overlay.call("_store_position", index, count) as Vector2
+			var bounds := Rect2(center - Vector2(layout_half, layout_half),
+				Vector2(layout_half * 2.0, layout_half * 2.0))
+			if not HangarOverlay.STORE_HUD_RECT.encloses(bounds):
+				layout_inside = false
+	_check("modules du stock de 4 à 40 dans l'HUD (sprite 64)", layout_inside)
+	var layout_overlay := HangarOverlay.new()
+	layout_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(layout_overlay)
+	layout_overlay.set_state(layout_state, "")
+	var store_clip := layout_overlay.get("_store_clip") as Control
+	var store_layer := layout_overlay.get("_store_layer") as Control
+	_check("stock découpé au panneau de l'HUD", store_clip != null and store_layer != null
+		and store_clip.clip_contents
+		and store_clip.position == HangarOverlay.STORE_HUD_RECT.position
+		and store_clip.size == HangarOverlay.STORE_HUD_RECT.size
+		and store_layer.get_parent() == store_clip)
+	var fourth: ShipModule = layout_state.get_store_modules()[3]
+	var fourth_source := layout_overlay.call("_store_position", 3, layout_count) as Vector2
+	var fourth_target := layout_overlay.call("cell_center", Vector2i(3, 4)) as Vector2
+	layout_overlay.call("_begin_press", fourth_source)
+	layout_overlay.call("_move_pointer", fourth_target)
+	layout_overlay.call("_end_press", fourth_target)
+	var fourth_moved := layout_state.get_module(fourth.id) if fourth != null else null
+	_check("module de la deuxième ligne du stock déplaçable", fourth_moved != null
+		and fourth_moved.location == "ship" and fourth_moved.cell == Vector2i(3, 4))
+	layout_overlay.queue_free()
+
 	_start("glisser stock vers grille")
 	var rifle := _store_module(10)
 	_check("riffle présent dans le stock", rifle != null)
@@ -71,7 +106,9 @@ func _run() -> void:
 
 	_start("retour au stock")
 	if rifle != null:
-		_drag(_overlay.call("cell_center", Vector2i(3, 2)), Vector2(29, 55))
+		var stock_return := _overlay.call("_store_position", 0,
+			_state.get_store_modules().size()) as Vector2
+		_drag(_overlay.call("cell_center", Vector2i(3, 2)), stock_return)
 		var stored := _state.get_module(rifle.id)
 		_check("riffle revenu au stock", stored != null and stored.location == "store")
 		_check("compteur vaisseau après retrait", _state.get_ship_modules().size() == 3)
@@ -206,6 +243,34 @@ func _run() -> void:
 	var game := Router.current_screen as GameScreen
 	_check("écran de jeu instancié", game != null)
 	if game != null:
+		var game_stage := game.get("_stage") as Control
+		var previous_size := game.size
+		game.size = Vector2(1920, 1111)
+		game.call("_layout_stage")
+		_check("1920x1111 remplit la fenêtre", is_zero_approx(game_stage.position.x)
+			and is_equal_approx(game_stage.size.x * game_stage.scale.x, 1920.0)
+			and is_equal_approx(game_stage.size.y * game_stage.scale.y, 1111.0))
+		_check("étirement horizontal limité", game_stage.scale.x > game_stage.scale.y)
+		var stage_point := Vector2(410, 240)
+		var screen_point := game_stage.position + stage_point * game_stage.scale
+		_check("pointeur remappé sous étirement",
+			(game.call("_to_stage", screen_point) as Vector2).is_equal_approx(stage_point))
+		# Événement réel dans la fenêtre redimensionnée, pas seulement l'appel
+		# direct : vérifie que `_gui_input` reçoit les coordonnées attendues.
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.position = game_stage.get_global_transform_with_canvas() * Vector2(400, 200)
+		get_viewport().push_input(click, true)
+		_check("clic réel sous étirement", game.controller.pointer_down)
+		click = InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = false
+		click.position = game_stage.get_global_transform_with_canvas() * Vector2(400, 200)
+		get_viewport().push_input(click, true)
+		_check("relâchement réel sous étirement", not game.controller.pointer_down)
+		game.size = previous_size
+		game.call("_layout_stage")
 		_check("partie démarrée", game.controller != null and game.controller.state.is_playing())
 		_check("configuration transmise", game.controller.ship.modules.size() == 10,
 			str(game.controller.ship.modules.size()) if game.controller != null else "absent")
@@ -358,6 +423,40 @@ func _run() -> void:
 	craft.size = Vector2(App.STAGE_SIZE)
 	add_child(craft)
 	craft.set_state(_state)
+	var stage_rect := Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE))
+	var command_rects: Array = [CraftOverlay.OK_RECT, CraftOverlay.BACK_RECT]
+	command_rects.append_array(CraftOverlay.ADD_RECTS.values())
+	command_rects.append_array(CraftOverlay.REMOVE_RECTS.values())
+	command_rects.append_array(CraftOverlay.SHOP_RECTS.values())
+	var commands_inside := true
+	for rect_value in command_rects:
+		if not stage_rect.encloses(rect_value):
+			commands_inside = false
+	_check("commandes de l'atelier dans l'écran", commands_inside)
+	var panel_texture := HangarAssets.texture(77)
+	var portrait_texture := HangarAssets.texture(156)
+	var description_inside := panel_texture != null and portrait_texture != null
+	var panel_rect := Rect2()
+	if description_inside:
+		var panel_size := panel_texture.get_size()
+		var portrait_size := portrait_texture.get_size()
+		panel_rect = Rect2(CraftOverlay.DESC_PANEL_POSITION - panel_size / 2.0, panel_size)
+		description_inside = stage_rect.encloses(panel_rect) \
+			and stage_rect.encloses(Rect2(
+				CraftOverlay.DESC_PORTRAIT_POSITION - portrait_size / 2.0, portrait_size))
+	_check("description de l'atelier dans l'écran", description_inside)
+	var engineers_rect := Rect2(CraftOverlay.ENGINEERS_POSITION - Vector2(70, 8),
+		Vector2(140, 16))
+	_check("compteur d'ingénieurs dans l'écran", stage_rect.encloses(engineers_rect))
+	_check("compteur d'ingénieurs hors de la description",
+		not panel_rect.intersects(engineers_rect))
+	var radius := CraftOverlay.MAX_PREVIEW_RANGE
+	_check("cercle de portée borné dans l'écran", stage_rect.encloses(Rect2(
+		CraftOverlay.PREVIEW_POSITION - Vector2(radius, radius),
+		Vector2(radius * 2.0, radius * 2.0))))
+	_check("portée visuelle exacte puis bornée",
+		is_equal_approx(craft.preview_range_radius(120.0), 120.0)
+			and is_equal_approx(craft.preview_range_radius(420.0), radius))
 	_check("répartition initiale vide", craft.red == 0 and craft.green == 0 and craft.blue == 0)
 	_check("ajout libre quand la couleur est à zéro", craft.can_increase("R"))
 	craft.call("_begin_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())

@@ -136,6 +136,11 @@ func _test_catalog() -> void:
 		Catalog.usage_status(26) == "confirmed"
 		and Catalog.usage_status(38) == "confirmed"
 		and Catalog.usage_status(56) == "confirmed")
+	_check("variantes de niveau 58/60/61 câblées",
+		Catalog.usage_status(58) == "confirmed"
+		and Catalog.usage_status(60) == "confirmed"
+		and Catalog.usage_status(61) == "confirmed")
+	_check("62 seule musique inutilisée", Catalog.usage_status(62) == "unused")
 	_end()
 
 
@@ -190,12 +195,55 @@ func _test_scene_music() -> void:
 		if int(attrs.get("music_loop", -1)) == int(music.get("loop", -2)):
 			scene_attrs += 1
 	_check("les valeurs viennent de Data/scenes.json", scene_attrs == 5)
-	_check("route game associée à level1",
-		Catalog.scene_music("game") == Catalog.scene_music("level1"))
+	_check("route game sans variante implicite",
+		Catalog.scene_music("game").is_empty())
 	_check("musique de hangar = 11", int(Catalog.scene_music("hangar")["loop"]) == 11)
 	_check("musique de boutique = 13", int(Catalog.scene_music("shop")["loop"]) == 13)
 	_check("musique de réglages = 40", int(Catalog.scene_music("settings")["loop"]) == 40)
 	_check("aucune musique inventée pour recordsRoom", Catalog.scene_music("recordsRoom").is_empty())
+	var level_expected := {
+		0: [9, 8], 1: [61, 60], 2: [58, 8],
+		3: [9, 8], 4: [61, 60], 5: [58, 8],
+	}
+	var level_mismatches: Array = []
+	for level in level_expected.keys():
+		var level_music := Catalog.level_music(int(level))
+		var pair: Array = level_expected[level]
+		if int(level_music.get("intro", -1)) != int(pair[0]) \
+				or int(level_music.get("loop", -1)) != int(pair[1]):
+			level_mismatches.append(level)
+	_check("variantes musicales de niveau conformes à niveau % 3",
+		level_mismatches.is_empty(), JSON.stringify(level_mismatches))
+	for level in [0, 1, 2]:
+		var pair: Array = level_expected[level]
+		Audio.enter_level(level)
+		_check("game niveau %d applique la musique %d/%d" % [level, pair[0], pair[1]],
+			Audio.current_music_ids() == pair, JSON.stringify(Audio.current_music_ids()))
+		var intro_stream := Audio.current_music_stream()
+		_check("game niveau %d charge l'intro %d" % [level, pair[0]],
+			intro_stream != null and intro_stream.get_length() > 0.05
+			and Audio.current_music_phase() == "intro")
+		# Simule la fin de l'intro sans attendre la durée réelle en headless.
+		Audio._on_music_finished(Audio._active_music_player())
+		var loop_stream := Audio.current_music_stream()
+		_check("game niveau %d passe à la boucle %d" % [level, pair[1]],
+			Audio.current_music_ids() == pair and Audio.current_music_phase() == "loop"
+			and loop_stream != null and loop_stream.get_length() > 0.05)
+		Audio.stop_music(false)
+	# Intégration réelle : GameScreen.setup doit transmettre la variante au
+	# gestionnaire pour les trois positions du cycle, pas seulement le catalogue.
+	for level in [0, 1, 2]:
+		var pair: Array = level_expected[level]
+		var screen := GameScreen.new()
+		screen._build()
+		var controller := GameController.new()
+		controller.setup(ShipState.create_demo(ModuleCatalog.new()), level, 0, true)
+		screen.setup({"controller": controller, "level": level, "renderMode": true})
+		_check("GameScreen niveau %d applique et charge %d/%d" % [level, pair[0], pair[1]],
+			Audio.current_music_ids() == pair and Audio.current_music_stream() != null,
+			JSON.stringify(Audio.current_music_ids()))
+		screen.free()
+		Audio.stop_music(false)
 	_end()
 
 
@@ -284,7 +332,14 @@ func _test_audio_manager() -> void:
 	Audio.play_sfx(23)
 	_check("deux effets différents ont deux canaux",
 		Audio.sfx_player_count() <= baseline_players + 2)
+	Audio.stop_all_sfx()
+	_check("arrêt ciblé d'un effet", Audio.play_sfx(22))
+	Audio.stop_sfx(22)
+	_check("effet ciblé libéré", Audio.active_sfx_count() == 0)
+	_check("effets de combat actifs avant transition",
+		Audio.play_sfx(22) and Audio.play_sfx(23))
 	Audio.enter_scene("mapScene")
+	_check("effets de combat arrêtés à la transition", Audio.active_sfx_count() == 0)
 	_check("musique de scène chargée", Audio.current_music_ids() == [0, 12],
 		JSON.stringify(Audio.current_music_ids()))
 	_check("phase intro/boucle cohérente", Audio.current_music_phase() in ["intro", "loop", ""])
@@ -302,6 +357,16 @@ func _test_audio_manager() -> void:
 	Audio._on_music_finished(Audio._active_music_player())
 	_check("musique de victoire non bouclée libérée",
 		Audio.current_music_phase().is_empty() and Audio.current_music_ids().is_empty())
+	Audio.stop_music(false)
+	# Fondu croisé : avancer le tween permet de vérifier la libération sans
+	# attendre FADE_TIME en temps réel.
+	Audio.play_music(9, 8, 1.0, true)
+	var fading_player := Audio._active_music_player()
+	Audio.play_music(0, 12, 1.0, true)
+	var fade_tween := Audio._music_tweens.get(fading_player) as Tween
+	if fade_tween != null:
+		fade_tween.custom_step(Audio.FADE_TIME + 0.1)
+	_check("ancien lecteur de fondu libéré", fading_player.stream == null)
 	Audio.stop_music(false)
 	Audio.apply_settings(_original_settings)
 	_end()

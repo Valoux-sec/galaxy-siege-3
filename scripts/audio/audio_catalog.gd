@@ -20,12 +20,9 @@ const FX_IDS := [1, 2, 3, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
 const BOSS_LOOP_ID := 6
 const BOSS_INTROS := [7, 55, 57]
 const WIN_MUSIC_ID := 10
-const LEVEL_INTRO_ID := 9
-const LEVEL_LOOP_ID := 8
-
 ## Attributs `music_intro`, `music_loop` et `music_volume` de Data/scenes.json.
-## Les routes de l'application sont ajoutées à la fin : `game` correspond à
-## `level1`, seule scène de niveau utilisée par la reconstruction.
+## La route `game` n'est pas une scène AS3 : elle est résolue séparément par
+## `Audio.enter_level()`, jamais par un repli de `scene_music`.
 const SCENE_MUSIC := {
 	"hangar": {"intro": 0, "loop": 11, "volume": 1.0},
 	"mapScene": {"intro": 0, "loop": 12, "volume": 1.0},
@@ -37,7 +34,6 @@ const SCENE_MUSIC := {
 	"mainMenu": {"intro": 5, "loop": 4, "volume": 1.0},
 	"winroom": {"intro": 5, "loop": 4, "volume": 1.0},
 	"level1": {"intro": 9, "loop": 8, "volume": 1.0},
-	"game": {"intro": 9, "loop": 8, "volume": 1.0},
 }
 
 ## Utilisation documentée de chaque identifiant. Les identifiants absents de
@@ -158,14 +154,14 @@ const USAGE := {
 		"evidence": "GameplayScene.as:568-572 ; module CALL (57) simulé"},
 	57: {"label": "Musique de boss 3 (intro, niveau % 3 = 2)", "status": "confirmed",
 		"evidence": "AlienHeart.as:100-110"},
-	58: {"label": "Musique alternative f3_2", "status": "unused",
-		"evidence": "Aucun appel Music.playMusic(58, ...) ni attribut de scène"},
+	58: {"label": "Musique de niveau f3_2 (intro, niveau % 3 = 2)", "status": "confirmed",
+		"evidence": "GameplayScene.as:654-670 ; GameScreen.setup via AudioCatalog.level_music"},
 	59: {"label": "Espion verrouille une cible", "status": "confirmed",
 		"evidence": "AlienSpy.as:137"},
-	60: {"label": "Musique alternative fn3", "status": "unused",
-		"evidence": "Aucun appel Music.playMusic(60, ...) ni attribut de scène"},
-	61: {"label": "Musique alternative fn3 intro", "status": "unused",
-		"evidence": "Aucun appel Music.playMusic(61, ...) ni attribut de scène"},
+	60: {"label": "Musique de niveau fn3 (boucle, niveau % 3 = 1)", "status": "confirmed",
+		"evidence": "GameplayScene.as:654-670 ; GameScreen.setup via AudioCatalog.level_music"},
+	61: {"label": "Musique de niveau fn3 (intro, niveau % 3 = 1)", "status": "confirmed",
+		"evidence": "GameplayScene.as:654-670 ; GameScreen.setup via AudioCatalog.level_music"},
 	62: {"label": "Musique alternative fn3 intro 2", "status": "unused",
 		"evidence": "Aucun appel Music.playMusic(62, ...) ni attribut de scène"},
 }
@@ -194,9 +190,27 @@ static func is_music(index: int) -> bool:
 
 
 static func scene_music(scene_key: String) -> Dictionary:
+	if scene_key == "game":
+		# Pas de variante implicite : `enter_level` est le seul chemin qui
+		# connaît le niveau. Un appel direct arrête la musique au lieu de
+		# jouer silencieusement 9/8 pour un niveau 1 ou 2.
+		return {}
 	if not SCENE_MUSIC.has(scene_key):
 		return {}
 	return (SCENE_MUSIC[scene_key] as Dictionary).duplicate(true)
+
+
+## GameplayScene.onShow : `getCurrentLevelNum() % 3` choisit la paire
+## intro/boucle du niveau. `level_number` est 0-based, comme dans l'AS3.
+static func level_music(level_number: int) -> Dictionary:
+	match posmod(level_number, 3):
+		1:
+			return {"intro": 61, "loop": 60, "volume": 1.0}
+		2:
+			return {"intro": 58, "loop": 8, "volume": 1.0}
+		_:
+			# La scène `level1` est la source AS3 de la paire 9/8.
+			return (SCENE_MUSIC["level1"] as Dictionary).duplicate(true)
 
 
 static func boss_intro(level_number: int) -> int:

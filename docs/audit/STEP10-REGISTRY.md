@@ -27,7 +27,7 @@ Catégories : **B** bloquant, **D** différence importante avec l'original,
 
 | ID | Cat. | Description | Emplacement | État | Preuve / justification | Suite recommandée |
 | --- | :---: | --- | --- | --- | --- | --- |
-| STEP10-R01 | D | `details`, `recordsRoom`, `craft` absents | aucune scène | non reconstruits | symboles et classes existent ; systèmes associés non portés | reconstruire avec leurs données, pas seulement le décor |
+| STEP10-R01 | D | `details`, `recordsRoom` absents | aucune scène | non reconstruits | symboles et classes existent ; systèmes associés non portés ; `craft` est présent | reconstruire avec leurs données, pas seulement le décor |
 | STEP10-R02 | D | `GameplayScene.reset()` absent après `winroom` | `winroom_screen.gd` | profil conservé | `WinRoom.as` appelle `GameplayScene.reset()` ; `Settings.clearAll()` vide les réglages non permanents, les trophées permanents survivent | décider explicitement du reset destructif, puis tester effacement et conservation des trophées |
 | STEP10-R03 | D | `KILL3BOSS` non lié à un signal de destruction du cœur | `game_screen.gd` | validé au gain | `AlienHeart.onDie` ; tous les niveaux ont un cœur, donc équivalence en jeu normal | exposer `boss_defeated` et déplacer le gain dans ce chemin |
 | STEP10-R04 | D | IAP, cristaux premium, publicité récompensée | boutique / menu | absents | dépendances Google Play/Apple non reproductibles | décision produit ; ne pas simuler un achat |
@@ -48,7 +48,7 @@ attendues et suivies d'un chargement sain.
 
 1. **Avant une diffusion plus large** : décider du reset final, brancher
    `KILL3BOSS` sur la destruction du cœur, valider Android sur appareil.
-2. **Parité fonctionnelle** : `details`, `recordsRoom`, `craft`, IAP,
+2. **Parité fonctionnelle** : `details`, `recordsRoom`, IAP,
    modules 11–20, langues.
 3. **Fidélité visuelle/audio** : animations de trophées, transitions,
    trajectoires de boss, comparaison temporelle avec une vidéo originale.

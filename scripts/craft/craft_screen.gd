@@ -1,4 +1,5 @@
 extends Control
+const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Écran atelier (route `craft`) : décor craft extrait, répartition des cristaux
 ## R/G/B dans la limite des ingénieurs, aperçu du module type 50 et fabrication
 ## vers le stock.
@@ -11,8 +12,12 @@ const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 ## Éléments dynamiques repris par la couche interactive : le cadre de
 ## description n'apparaît qu'avec un aperçu, l'alerte d'ingénieurs et les
-## éclairs de fabrication sont pilotés par CraftOverlay.
-const HIDDEN_NODES := ["descFrame", "enginersAlert", "circle", "flash1", "flash2"]
+## éclairs de fabrication sont pilotés par CraftOverlay. Le panneau de stock
+## `defaultAcceptor` commence à x=-127 dans la scène et serait coupé par le
+## bord gauche : il n'est pas utilisé par l'atelier, qui range directement le
+## module fabriqué dans le stock du hangar.
+const HIDDEN_NODES := ["descFrame", "defaultAcceptor", "enginersAlert", "circle",
+	"flash1", "flash2"]
 
 var state: ShipState = null
 var overlay: CraftOverlay = null
@@ -88,13 +93,7 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	var scale_factor := minf(size.x / float(App.STAGE_SIZE.x),
-		size.y / float(App.STAGE_SIZE.y))
-	scale_factor = maxf(0.1, scale_factor)
-	_stage.scale = Vector2(scale_factor, scale_factor)
-	_stage.position = Vector2(
-		floorf((size.x - App.STAGE_SIZE.x * scale_factor) / 2.0),
-		floorf((size.y - App.STAGE_SIZE.y * scale_factor) / 2.0))
+	STAGE_LAYOUT.apply(_stage, size)
 
 
 func _on_state_changed() -> void:

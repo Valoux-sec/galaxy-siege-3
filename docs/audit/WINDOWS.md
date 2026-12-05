@@ -10,9 +10,10 @@ Version **0.10.0-step10**, Godot 4.7.2.stable, Windows x86_64.
   `%LOCALAPPDATA%\Temp\gs3_step10_profile`, via la variable `APPDATA`, pour
   ne pas utiliser la sauvegarde réelle de l'utilisateur.
 - Captures produites par les modes CLI, pas par un pilotage synthétique de la
-  souris ou du clavier. Les fichiers sont dans `build/validation/` (non
-  versionnés) ; les copies de référence des trois nouveaux écrans sont dans
-  `docs/renders/step10/`.
+  souris ou du clavier. Les captures versionnées sont dans
+  `docs/audit/captures/step10/` ; les copies de travail de
+  `build/validation/` ne sont pas conservées. Les copies de référence des
+  trois nouveaux écrans sont dans `docs/renders/step10/`.
 
 ## 2. Résultats
 
@@ -37,9 +38,14 @@ Version **0.10.0-step10**, Godot 4.7.2.stable, Windows x86_64.
 Le séparateur `--` est nécessaire devant les arguments utilisateur d'un
 exécutable exporté. Sans lui, Godot ne transmet pas les options au jeu.
 
-Les captures du menu aux trois résolutions ont été inspectées : le stage
-820×480 est agrandi uniformément et centré, avec des bandes noires sur les
-formats non 16:9. Aucun débordement de bouton n'a été observé.
+Au lancement normal, la fenêtre s'ouvre agrandie sur ordinateur ; les modes
+CLI et les captures conservent leur résolution. Les captures des neuf écrans à
+1280×720 et du menu aux trois résolutions ont été inspectées. Le stage 820×480
+remplit désormais toute la largeur : sur 1280×720, 1920×1080 et la
+fenêtre maximisée 1920×1111, il occupe aussi toute la hauteur avec un
+étirement horizontal d'au plus 8 % ; sur 800×600 (4:3), la largeur est pleine
+et les bandes restent en haut et en bas, proportions conservées. Aucun débordement
+de bouton n'a été observé.
 
 ## 3. Sauvegardes
 
@@ -54,7 +60,7 @@ Sur le profil isolé :
 
 La lecture transactionnelle de `ShipState` refuse par ailleurs un module
 inconnu ou une cellule invalide sans modifier le profil en mémoire. Ces cas
-sont couverts par `--verify-progress` (149 contrôles).
+sont couverts par `--verify-progress` (267 contrôles).
 
 ## 4. Contrôles et périphériques
 
@@ -73,8 +79,8 @@ Les constats sont limités à :
 - code 0 pour tous les lancements de validation ;
 - aucune erreur de script dans les captures finales ;
 - parfois 2 instances ObjectDB à la sortie d'un lancement hangar/jeu ;
-- 161 instances ObjectDB dans `--verify-game` et 6 dans `--verify-screens`,
-  provenant des fixtures de test.
+- 212 instances ObjectDB et 5 ressources dans `--verify-game`, 97 et 5 dans
+  `--verify-audio`, 6 dans `--verify-screens`, provenant des fixtures de test.
 
 L'audit `--audit-levels` se termine proprement et ne reproduit pas ces
 avertissements.

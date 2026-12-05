@@ -20,7 +20,7 @@ l'APK extrait. La scène reste en 820 × 480, agrandie uniformément par
 | Armes | `gameObjects/Gun.as`, `Rocket.as` | sons de tir, roquettes, explosions |
 | Modules | `gameObjects/Module.as` | impacts bouclier/module, destruction, pickups, alerte carburant |
 | Ennemis | `Alien.as`, `AlienSpy.as`, `AlienBeamer.as` | morts, accroche, impacts, rayons |
-| Effets | `Data/animations.json`, `Data/textures.json` | images d'explosion, de tir et de bouclier, frames et vitesses |
+| Effets | `Data/textures.json`, `Data/symbols.json` | images d'explosion, de tir et de bouclier, frames et vitesses |
 | Interface | `MButton.as`, `Hangar.as`, `MapScene.as`, `ShopItem.as` | clics, survols, placement, achat/vente, transition de carte, lancement |
 
 Les MP3 extraits ont été copiés dans `assets/audio/` parce que `apk-work/`
@@ -32,15 +32,15 @@ est exclu de l'import Godot. Le catalogue ne référence jamais directement
 - **62 fichiers MP3**, tous importés par Godot.
 - **18 musiques** (`music: true`) : 4–13, 40, 41, 55, 57, 58, 60, 61, 62.
 - **44 effets** : les 44 autres identifiants.
-- **53 usages confirmés** par l'APK, dont **50 déclenchés** dans les écrans
-  actuellement reconstruits (4/5 et 41 correspondent à des écrans absents).
-- **3 confirmés mais inatteignables** : 1 (trophée), 26 (module nucléaire),
-  56 (module d'appel), faute de fonctionnalité correspondante dans les étapes
-  précédentes.
-- **2 incertains** : 38 (soin) et 39 (téléportation), sans appel identifié
-  dans les scripts extraits.
-- **4 inutilisés** : 58, 60, 61, 62, sans appel `Music.playMusic` ni attribut
-  de scène.
+- **59 IDs joués** dans la reconstruction actuelle.
+- **1 confirmé non joué** : 41 (`details` absent).
+- Les 58/60/61 sont joués par `GameScreen` selon `niveau % 3` (variantes AS3).
+- **1 incertain** : 39 (téléportation), sans appel identifié dans les scripts
+  extraits.
+- **1 inutilisé** : 62, sans appel `Music.playMusic` ni attribut de scène.
+
+Le son 1 est joué à la sélection d'une carte et à l'obtention de `WINNER`,
+mais sans l'animation de notification d'origine.
 
 L'identifiant est l'index de `Data/sounds.json`, pas le `charId` du fichier.
 Cette distinction est essentielle : `1138_Snd_achive.mp3` porte le `charId`
@@ -80,7 +80,7 @@ par simple ressemblance de nom.
 | 23 | `1151_Snd_gun2.mp3` | `Snd_gun2` | Effet | Tir standard 2 | Confirmé | Gun.as:262 (tirage 22 + random*3) |
 | 24 | `1152_Snd_gun3.mp3` | `Snd_gun3` | Effet | Tir standard 3 | Confirmé | Gun.as:262 (tirage 22 + random*3) |
 | 25 | `1119_And_alert.mp3` | `And_alert` | Effet | Alerte carburant / fin de partie | Confirmé | Ship.as:520 ; Module.as:454 |
-| 26 | `1165_Snd_nuke.mp3` | `Snd_nuke` | Effet | Explosion nucléaire | Confirmé (inatteignable) | NuclearExplode.as:43 ; module NUKE (55) non simulé |
+| 26 | `1165_Snd_nuke.mp3` | `Snd_nuke` | Effet | Explosion nucléaire | Confirmé | NuclearExplode.as:43 ; module NUKE (55) simulé |
 | 27 | `1149_Snd_flyto.mp3` | `Snd_flyto` | Effet | Transition de la carte | Confirmé | MapScene.as:196 |
 | 28 | `1168_Snd_ray.mp3` | `Snd_ray` | Effet | Rayon de la base alien | Confirmé | AlienBaseRay.as:97 ; CraftRoom.as:446 |
 | 29 | `1158_Snd_mele1.mp3` | `Snd_mele1` | Effet | Impact au corps à corps 1 | Confirmé | AlienBeamer.as:59 (tirage 29 + random*3) |
@@ -92,7 +92,7 @@ par simple ressemblance de nom.
 | 35 | `1175_Snd_slug1.mp3` | `Snd_slug1` | Effet | Impact module 1 / accroche alien | Confirmé | Module.as:490 ; AlienSpy.as:83 ; AlieBaseTaker.as:100 |
 | 36 | `1176_Snd_slug2.mp3` | `Snd_slug2` | Effet | Impact module 2 / accroche alien | Confirmé | Module.as:490 ; AlienSpy.as:83 |
 | 37 | `1161_Snd_modExp.mp3` | `Snd_modExp` | Effet | Module détruit | Confirmé | Module.as:442 Sounder.snd(37) |
-| 38 | `1153_Snd_heal.mp3` | `Snd_heal` | Effet | Soin (module HEAL non simulé) | Incertain | Aucun appel Sounder.snd(38) trouvé ; nom Snd_heal |
+| 38 | `1153_Snd_heal.mp3` | `Snd_heal` | Effet | Soin (module HEAL) | Confirmé | module HEAL (56) simulé ; son 38 |
 | 39 | `1180_Snd_teleport.mp3` | `Snd_teleport` | Effet | Téléportation (aucun appel identifié) | Incertain | Aucun appel Sounder.snd(39) trouvé ; nom Snd_teleport |
 | 40 | `1133_Mus_settings.mp3` | `Mus_settings` | Musique | Musique des réglages | Confirmé | settings music_loop=40 (scenes.json) |
 | 41 | `1132_Mus_preview.mp3` | `Mus_preview` | Musique | Musique de l'écran de détails | Confirmé | details music_loop=41 (scenes.json) |
@@ -110,12 +110,12 @@ par simple ressemblance de nom.
 | 53 | `1141_Snd_boss2.mp3` | `Snd_boss2` | Effet | Cri du boss 2 | Confirmé | AlienHeart.as:35 (tirage 52 + random*3) |
 | 54 | `1142_Snd_boss3.mp3` | `Snd_boss3` | Effet | Cri du boss 3 | Confirmé | AlienHeart.as:35 (tirage 52 + random*3) |
 | 55 | `1122_Mus_boss2_i.mp3` | `Mus_boss2_i` | Musique | Musique de boss 2 (intro, niveau % 3 = 1) | Confirmé | AlienHeart.as:100-110 |
-| 56 | `1144_Snd_call.mp3` | `Snd_call` | Effet | Appel du vaisseau support | Confirmé (inatteignable) | GameplayScene.as:568-572 ; module CALL (57) non simulé |
+| 56 | `1144_Snd_call.mp3` | `Snd_call` | Effet | Appel du vaisseau support | Confirmé | GameplayScene.as:568-572 ; module CALL (57) simulé |
 | 57 | `1123_Mus_boss3_i.mp3` | `Mus_boss3_i` | Musique | Musique de boss 3 (intro, niveau % 3 = 2) | Confirmé | AlienHeart.as:100-110 |
-| 58 | `1125_Mus_f3_2_i.mp3` | `Mus_f3_2_i` | Musique | Musique alternative f3_2 | Inutilisé | Aucun appel Music.playMusic(58, ...) ni attribut de scène |
+| 58 | `1125_Mus_f3_2_i.mp3` | `Mus_f3_2_i` | Musique | Intro de niveau f3_2 (niveau % 3 = 2) | Confirmé (câblé) | GameplayScene.as:654-670 ; joué par GameScreen |
 | 59 | `1154_Snd_jumpFly.mp3` | `Snd_jumpFly` | Effet | Espion verrouille une cible | Confirmé | AlienSpy.as:137 |
-| 60 | `1127_Mus_fn3.mp3` | `Mus_fn3` | Musique | Musique alternative fn3 | Inutilisé | Aucun appel Music.playMusic(60, ...) ni attribut de scène |
-| 61 | `1128_Mus_fn3_i.mp3` | `Mus_fn3_i` | Musique | Musique alternative fn3 intro | Inutilisé | Aucun appel Music.playMusic(61, ...) ni attribut de scène |
+| 60 | `1127_Mus_fn3.mp3` | `Mus_fn3` | Musique | Boucle de niveau fn3 (niveau % 3 = 1) | Confirmé (câblé) | GameplayScene.as:654-670 ; joué par GameScreen |
+| 61 | `1128_Mus_fn3_i.mp3` | `Mus_fn3_i` | Musique | Intro de niveau fn3 (niveau % 3 = 1) | Confirmé (câblé) | GameplayScene.as:654-670 ; joué par GameScreen |
 | 62 | `1129_Mus_fn3_i2.mp3` | `Mus_fn3_i2` | Musique | Musique alternative fn3 intro 2 | Inutilisé | Aucun appel Music.playMusic(62, ...) ni attribut de scène |
 ## 3. Architecture audio
 
@@ -125,8 +125,8 @@ Classe de données partagée par le gestionnaire, l'interface et les tests :
 
 - `MUSIC_IDS`, `FX_IDS`, `SOUND_COUNT` ;
 - `SCENE_MUSIC` : hangar 11, carte 12, boutique/trophées/atelier 13,
-  réglages 40, détails 41, menu/winroom intro 5 → boucle 4,
-  niveau 1 intro 9 → boucle 8 ;
+  réglages 40, détails 41, menu/winroom intro 5 → boucle 4, `level1` 9/8 ;
+- `level_music` : niveau 9/8, 61/60 ou 58/8 selon `niveau % 3` ;
 - `BOSS_INTROS = [7, 55, 57]`, `BOSS_LOOP_ID = 6`, `WIN_MUSIC_ID = 10` ;
 - tables des armes, ennemis et du volume de chaque effet ;
 - `USAGE` : libellé, statut et preuve pour chacun des 62 identifiants.
@@ -147,7 +147,8 @@ Autoload `Audio`, chargé après `Router` :
   boucle par le signal `finished` ;
 - **transitions** : `enter_scene` applique le volume de scène et démarre
   l'intro ou la boucle ; hors partie, il coupe les effets de combat de l'écran
-  précédent tout en laissant finir les clics et survols ; `play_music` force
+  précédent tout en laissant finir les clics et survols ; `enter_level`
+  choisit explicitement la variante de niveau ; `play_music` force
   l'intro du boss depuis sa position initiale quand la base s'active ;
   `stop_music` fait un fondu de 0,35 s ;
 - **volumes** : bus `Music` et `SFX` séparés, volume par effet et par musique
@@ -174,7 +175,7 @@ musique si l'écran est remplacé sans passer par le bouton retour.
 | Réglages | — | 40 | 1,00 |
 | Détails | — | 41 | 1,00 |
 | Menu / winroom | 5 | 4 | 1,00 |
-| Niveau 1 / partie | 9 | 8 | 1,00 |
+| Niveau (`niveau % 3` = 0 / 1 / 2) | 9 / 61 / 58 | 8 / 60 / 8 | 1,00 |
 | Boss | 7, 55 ou 57 | 6 | 1,00 |
 | Victoire | — | 10 (non bouclée) | 1,00 |
 
@@ -228,7 +229,10 @@ l'écran `settings` :
 La réinitialisation remet aussi les volumes et les interrupteurs audio à leurs
 valeurs par défaut et sauvegarde le fichier de réglages.
 
-## 6. Tests et validation
+## 6. Tests et validation (passe historique)
+
+Les compteurs de cette section sont ceux de la passe step 7 ; l'état courant
+(2 528 vérifications, audio 105) est dans `TECHNICAL.md`.
 
 Commandes exécutées sous Windows, en headless, avec Godot 4.7.2 :
 
@@ -275,12 +279,13 @@ identifiants et les transitions, pas le rendu audio réel sur haut-parleurs.
 1. **Comparaison A/B avec l'APK** : aucun enregistrement audio de l'APK
    n'a été fourni pour une comparaison spectrale ou une écoute synchronisée
    image par image. Les affectations viennent des scripts et des données.
-2. **Sons non déclenchés** : 1 (trophée), 26 (nucléaire), 56 (appel) sont
-   documentés mais inatteignables ; 38/39 restent incertains ; 58/60/61/62
-   ne sont appelés nulle part dans l'APK extrait.
-3. **Menu principal, winroom, trophées et atelier** ne sont pas des écrans de
-   la reconstruction. Les musiques 4/5, 41, 58 et 60–62 sont donc cataloguées
-   et importées, mais pas jouées dans une session actuelle.
+2. **Sons non restitués** : 1 (notification) et 41 (`details`) sont documentés
+   mais incomplets ; 26/38/56 sont joués par les modules 55/56/57 ; 58/60/61
+   sont joués selon `niveau % 3` ; 39 reste incertain ; 62 est inutilisé.
+3. **Menu principal, winroom, trophées et atelier** sont des écrans de la
+   reconstruction. Les musiques 4/5, 41, 58, 60 et 61 sont cataloguées et
+   importées ; 58/60/61 sont jouées par `GameScreen`, 41 ne l'est pas et 62
+   n'est référencée nulle part.
 4. **Boss** : `bossSound()` est déclenché à l'activation ; le son 50 est
    planifié avec un léger décalage et le son 51 à la mort. Les timings exacts
    de la séquence `AlienHeart` n'ont pas pu être mesurés sur l'APK.

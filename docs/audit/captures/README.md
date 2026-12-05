@@ -18,8 +18,9 @@ Les captures `step10/` ont été produites avec l'exécutable Windows
 | `game.png` | `--game`, profil isolé |
 | `recovery-hangar.png` | hangar après corruption du JSON principal et récupération `.bak` |
 
-Les captures 0.9.0 restent dans les fichiers historiques de ce dossier. Les
-copies de travail non versionnées sont dans `build/validation/`.
+Les captures 0.9.0 restent dans les fichiers historiques de ce dossier
+(`windows-*-090.png`). Les copies de travail de `build/validation/` ne sont
+pas conservées ; les captures versionnées de l'étape 10 sont dans `step10/`.
 
 Les captures prouvent l'affichage et l'absence de crash au moment du rendu ;
 elles ne remplacent ni un parcours manuel, ni un test tactile Android, ni une

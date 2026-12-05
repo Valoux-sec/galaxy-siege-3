@@ -15,12 +15,16 @@ enregistrées dans `docs/renders/compare/`.
 SubViewport du **viewer statique**, pas des captures des routes applicatives.
 Elles prouvent la fidélité des symboles et de leur composition. Depuis
 l'étape 10, `mainMenu`, `winroom` et `trophyRoom` sont en plus vérifiés par
-des captures de routes réelles et `--verify-screens` ; `details`,
-`recordsRoom` et `craft` restent absents.
+des captures de routes réelles et `--verify-screens` ; `details` et
+`recordsRoom` restent absents. `craft` est présent et couvert par la table
+ci-dessous.
 
 ## 2. Résultats des 11 scènes
 
 Seuils du rapport : `meanAbs ≤ 2,0` et `pctOver16 ≤ 1,5 %`.
+
+Rapport régénéré le 5 décembre 2026 ; les onze scènes restent sous les deux
+seuils, avec les mêmes valeurs que la passe précédente.
 
 | Scène | Écart absolu moyen | Pixels > 16 | Canal max | État |
 | --- | ---: | ---: | ---: | :---: |

@@ -28,6 +28,7 @@ scripts/
   generators/                 génération procédurale de vaisseau/ennemis
   audit/                      outil d'audit des 128 niveaux
   settings/                   réglages
+  ui/                         cadrage partagé des écrans
 tools/                        extraction, rendus, comparaisons, exports
 docs/                         documentation et rapports de validation
 ```
@@ -75,6 +76,12 @@ Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
   décor original via `SceneView` et ajoutent une couche interactive/
   description. `SceneView.set_hidden_paths()` masque un nœud par chemin
   hiérarchique lorsque deux nœuds partagent le même nom.
+- **Cadrage** : `StageLayout.apply()` remplit toute la largeur de la fenêtre
+  sur les formats proches du stage (16:9, fenêtre Windows maximisée) avec un
+  étirement horizontal d'au plus 8 %, sans rogner le haut ni le bas ; les
+  formats plus étroits (16:10, 4:3) conservent les proportions avec la largeur
+  pleine et des bandes en haut et en bas ; l'ultra-large revient aux
+  proportions.
 
 ### Trophées
 
@@ -111,7 +118,8 @@ produisent les assets procéduraux. Les données sources ne sont pas supprimées
 Depuis la racine, avec Git Bash :
 
 ```bash
-GODOT="${GODOT:-/c/Users/valen/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe}"
+# Godot 4.7.x dans le PATH, ou chemin complet vers le binaire console.
+GODOT="${GODOT:-godot}"
 
 "$GODOT" --headless --path . -- --verify-data
 "$GODOT" --headless --path . -- --verify-ship
@@ -129,18 +137,25 @@ GODOT="${GODOT:-/c/Users/valen/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
-Résultat de référence (5 décembre 2026) : **2 581 vérifications logiques,
-0 échec** — ship 191, hangar-ui 120, game 474, enemies 884, audio 85,
-generators 72, progress 267, screens 27, modules 43, map-nav 106,
-crystal-return 258, reward-recovery 54 —, plus
-**128/128 niveaux** (**1 408** contrôles d'audit) et **11/11** scènes
-statiques sous les seuils. Les rapports sont écrits dans
-`docs/renders/*/verify-report.json` et `docs/audit/levels.json`.
+Résultat de référence (5 décembre 2026) : **2 582 vérifications logiques,
+0 échec** — ship 194, hangar-ui 134, game 433, enemies 884, audio 105,
+generators 72, progress 267, screens 32, modules 43, map-nav 106,
+crystal-return 258, reward-recovery 54 —, plus **128/128 niveaux**
+(**1 408** contrôles d'audit) et **11/11 scènes statiques sous les seuils**.
+Les rapports des suites sont dans `docs/renders/**/*-report.json` ; l'audit
+des niveaux est dans `docs/audit/levels.json`.
 
-Les deux `Parse JSON failed` de `--verify-progress` sont des corruptions de
-test attendues. Les avertissements ObjectDB de `--verify-game` (161) et
-`--verify-screens` (6) sont des fixtures non libérées ; l'audit des niveaux
-n'en produit plus.
+La comparaison statique **11/11 scènes sous les seuils** est une mesure
+distincte, issue de `tools/compare_renders.py` ; son rapport
+`docs/renders/compare/report.json` a été régénéré le 5 décembre 2026 avec le
+même résultat (11/11, 0 erreur). Elle ne fait pas partie des 2 582 contrôles.
+
+Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
+test attendues. Les avertissements ObjectDB de `--verify-game` (212),
+`--verify-audio` (97) et `--verify-screens` (6) sont des fixtures non libérées ;
+l'audit des niveaux n'en produit plus. `--verify-progress` et
+`--verify-crystal-return` arrêtent leur audio et ne laissent plus de lecture
+active.
 
 ## 5. Exports
 

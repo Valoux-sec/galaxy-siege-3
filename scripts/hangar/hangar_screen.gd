@@ -1,4 +1,5 @@
 extends Control
+const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Écran de hangar Godot : décor statique de l'étape 1 + couche interactive.
 ##
 ## L'écran reçoit un ShipState, le rend et sauvegarde cet état. Seul le
@@ -104,15 +105,7 @@ func _configure(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	# Le même cadrage que GameScreen : le stage 820 × 480 est agrandi
-	# uniformément, sans déformer les proportions, sur Windows comme Android.
-	var scale_factor := minf(size.x / float(App.STAGE_SIZE.x),
-		size.y / float(App.STAGE_SIZE.y))
-	scale_factor = maxf(0.1, scale_factor)
-	_stage.scale = Vector2(scale_factor, scale_factor)
-	_stage.position = Vector2(
-		floorf((size.x - App.STAGE_SIZE.x * scale_factor) / 2.0),
-		floorf((size.y - App.STAGE_SIZE.y * scale_factor) / 2.0))
+	STAGE_LAYOUT.apply(_stage, size)
 
 
 func _on_state_changed() -> void:

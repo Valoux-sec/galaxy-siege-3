@@ -80,8 +80,8 @@
   },
   "levels": {
    "file": "levels.json",
-   "bytes": 3813,
-   "sha256": "2f6faaaac12ac033c82a07a7c8201e97b83fbbcd47b2a8c71e8fe366c6bdec52"
+   "bytes": 3865,
+   "sha256": "94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470"
   },
   "viewer": {
    "file": "control/index.html",

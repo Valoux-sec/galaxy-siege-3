@@ -17,7 +17,7 @@ les données extraites ; les résultats sont ceux de `--verify-game`,
 | Dégâts et boucliers | `Unit.damageIt`, `Module.onDie` | 10 contrôles boucliers/PV | Conforme (logique) |
 | Modules détruits | retrait des cabines, carburant, drops | contrôles de destruction et défaite | Conforme (logique) |
 | Dernière cabine | `goHome()` / défaite | 7 contrôles de défaite | Conforme (logique) |
-| Aliens trois tailles | `Alien.as`, `AlienSettings.as` | 247 contrôles ennemis | Partiel (timings non comparés) |
+| Aliens trois tailles | `Alien.as`, `AlienSettings.as` | 884 contrôles ennemis | Partiel (timings non comparés) |
 | Espion | `AlienSpy.as` | 11 contrôles | Conforme (règles) |
 | Vagues et plafond | `Wave.as`, `Galaxy.generate` | 16 contrôles, 128 configurations | Conforme (configuration) |
 | Base-boss | `AlienBaseGenerator.as`, `AlienHeart.as` | 36 contrôles boss, 12 attaques | Partiel (visuel/trajectoires) |
@@ -27,9 +27,10 @@ les données extraites ; les résultats sont ceux de `--verify-game`,
 | Victoire | cœur détruit et phase `WON` | audit par projectile sur 128 niveaux | Conforme (condition) / Partiel (parcours) |
 | Défaite | plus de cabine vivante | 7 contrôles | Conforme |
 
-Total : **216 contrôles jeu**, **247 contrôles ennemis**, **149 contrôles
-progression**, **18 contrôles écran**, **1 408 contrôles d'audit de niveau**.
-Aucun échec dans les suites finales (972 vérifications logiques au total).
+Total : **433 contrôles jeu**, **884 contrôles ennemis**, **267 contrôles
+progression**, **27 contrôles écran**, **1 408 contrôles d'audit de niveau**.
+Aucun échec dans les suites finales (2 528 vérifications logiques au total,
+instantané de la version auditée).
 
 ## 2. Scénario de combat
 
@@ -79,8 +80,8 @@ ne prouve pas leur équilibre sur une partie longue.
 - **Modules** : seuls les niveaux 1–10 sont proposés ; les niveaux 11–20 ne
   sont pas inventés.
 - **Premium/IAP** : les cartes premium sont visibles mais non achetables.
-- **Écrans de fin** : `winroom` et le reset final original sont absents ; le
-  niveau 127 revient à la carte.
+- **Écrans de fin** : `winroom` existe, mais le reset final original
+  (`GameplayScene.reset()`) n'est pas appliqué ; le niveau 127 revient à la carte.
 - **Navigation carte** : déplacement par pas d'une colonne, pas le scroll
   continu du `scrollLayer` original.
 

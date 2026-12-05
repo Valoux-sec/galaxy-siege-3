@@ -46,7 +46,7 @@ var current_level := Vector2i.ZERO
 var completed_level := Vector2i(-1, 0)
 var max_completed_level := 0
 var completed_levels: Dictionary = {}
-var level_resources: Dictionary = {}
+var _level_resources: Dictionary = {}
 var unlocked_modules: Array = []
 var containers: Array = []
 var achievements: Dictionary = {}
@@ -489,7 +489,7 @@ func to_dict() -> Dictionary:
 		"completed": {"x": completed_level.x, "y": completed_level.y},
 		"maxCompleted": max_completed_level,
 		"levels": completed_levels.duplicate(true),
-		"levelResources": level_resources.duplicate(true),
+		"levelResources": _level_resources.duplicate(true),
 		"unlockedModules": unlocked_modules.duplicate(true),
 		"containers": containers.duplicate(),
 		"achievements": achievements.duplicate(true),
@@ -599,7 +599,7 @@ func _adopt(candidate: ShipState) -> void:
 	completed_level = candidate.completed_level
 	max_completed_level = candidate.max_completed_level
 	completed_levels = candidate.completed_levels
-	level_resources = candidate.level_resources.duplicate(true)
+	_level_resources = candidate._level_resources.duplicate(true)
 	unlocked_modules = candidate.unlocked_modules
 	containers = candidate.containers
 	achievements = candidate.achievements
@@ -876,7 +876,7 @@ func _reset_progress() -> void:
 	completed_level = Vector2i(-1, 0)
 	max_completed_level = 0
 	completed_levels.clear()
-	level_resources.clear()
+	_level_resources.clear()
 	unlocked_modules.clear()
 	for pair in ProgressRules.starting_unlocked():
 		unlocked_modules.append(pair.duplicate())
@@ -973,7 +973,7 @@ func _load_level_resources(raw: Variant) -> bool:
 						or not is_finite(float(entry[coordinate])):
 					error = "position de ressource invalide"
 					return false
-	level_resources = saved.duplicate(true)
+	_level_resources = saved.duplicate(true)
 	return true
 
 
@@ -1021,14 +1021,28 @@ func is_level_completed(level_x: int, level_y: int) -> bool:
 	return bool(completed_levels.get(_level_key(level_x, level_y), false))
 
 
+func has_level_resources(level_x: int, level_y: int) -> bool:
+	return _level_resources.has(_level_key(level_x, level_y))
+
+
+func has_any_level_resources() -> bool:
+	return not _level_resources.is_empty()
+
+
 func saved_level_resources(level_x: int, level_y: int) -> Variant:
 	## Instantané des ressources au sol de cette planète, ou null si elle
-	## n'a jamais été quittée en cours de partie.
-	return level_resources.get(_level_key(level_x, level_y), null)
+	## n'a jamais été quittée en cours de partie. La copie protège l'état
+	## sauvegardé des mutations faites par l'appelant.
+	var saved: Variant = _level_resources.get(_level_key(level_x, level_y), null)
+	if saved is Array:
+		return (saved as Array).duplicate(true)
+	return null
 
 
 func store_level_resources(level_x: int, level_y: int, entries: Array) -> void:
-	level_resources[_level_key(level_x, level_y)] = entries
+	## L'appelant garde la propriété de son tableau : le profil en conserve
+	## une copie indépendante.
+	_level_resources[_level_key(level_x, level_y)] = entries.duplicate(true)
 
 
 func level_available(level_x: int, level_y: int = 0) -> bool:
@@ -1041,7 +1055,7 @@ func complete_level(level_x: int, level_y: int) -> bool:
 	if level_x < 0 or level_x > ProgressRules.FINAL_LEVEL:
 		return false
 	var key := _level_key(level_x, level_y)
-	level_resources.erase(key)
+	_level_resources.erase(key)
 	var first_time := not completed_levels.has(key)
 	completed_levels[key] = true
 	completed_level = Vector2i(level_x, level_y)

@@ -1,5 +1,8 @@
 # Étape 2 — Générateurs de textures
 
+> Journal historique. Les commandes ci-dessous utilisent `$GODOT` ; définissez-le
+> avec `GODOT="${GODOT:-godot}"` ou le chemin complet du binaire console.
+
 Statut : **implémentés, reproductibles et documentés**. Les quatre générateurs
 procéduraux identifiés dans le SWF sont portés en GDScript et exécutables sans
 gameplay : armes/tourelles, modules, roquettes (base + feu) et aliens. Le jeu de
@@ -407,7 +410,7 @@ dans un canvas neuf.
 ### Atelier interactif
 
 ```bash
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --generator-lab
+"$GODOT" --path . -- --generator-lab
 ```
 
 La route `generators` est aussi disponible via `Router.goto("generators")`.
@@ -428,10 +431,10 @@ La capture de contrôle est
 ```bash
 # Test GDScript : 72 entrées, deux générations identiques, dimensions, alpha,
 # sensibilité à la seed. Écrit verify-report.json.
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-generators
+"$GODOT" --headless --path . -- --verify-generators
 
 # Rendu des 72 PNG + manifest.json (headless OK).
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- \
+"$GODOT" --headless --path . -- \
   --render-generators=docs/renders/generators/validation
 
 # Planches de contrôle (Pillow).

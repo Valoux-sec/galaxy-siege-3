@@ -1,6 +1,7 @@
 # Bilan général de la reconstruction
 
-Version auditée : **0.10.0-step10** (Godot 4.7.2.stable, 1er décembre 2026).
+Version auditée : **0.10.0-step10** (Godot 4.7.2.stable, build du 1er décembre
+2026) ; état des vérifications au 5 décembre 2026.
 
 ## 1. Verdict
 
@@ -57,7 +58,7 @@ des approximations et des validations impossibles dans cet environnement.
 
 ## 4. Différences restantes
 
-- `details`, `recordsRoom` et `craft` ne sont pas reconstruits ;
+- `details` et `recordsRoom` ne sont pas reconstruits ; `craft` existe et est fonctionnel ;
 - `GameplayScene.reset()` final n'est pas appliqué après `winroom` ;
 - IAP, paquets de cristaux et classement Google Play absents ;
 - niveaux de modules 11–20 non proposés ;
@@ -72,13 +73,13 @@ des approximations et des validations impossibles dans cet environnement.
 ## 5. Stabilité
 
 **Windows :** pas de crash observé pendant les lancements de validation, les
-captures et l'audit. Les suites logiques passent (972/972) et l'audit des
+captures et l'audit. Les suites logiques passent (2 528/2 528) et l'audit des
 niveaux est propre. Les avertissements ObjectDB des suites de test sont
 documentés et ne touchent pas l'audit des 128 niveaux.
 
 **Android :** aucun crash observé ne peut être affirmé, car aucun lancement
-n'a eu lieu. Le paquet est cohérent, signé avec une clé de test et validé par
-`aapt`, `apksigner` et `bundletool`.
+n'a eu lieu. L'APK est cohérent, signé avec une clé de test et validé par
+`aapt` et `apksigner` ; l'AAB historique avait été validé par `bundletool`.
 
 ## 6. Impossible à vérifier ici
 
@@ -88,7 +89,8 @@ n'a eu lieu. Le paquet est cohérent, signé avec une clé de test et validé pa
 - comparaison temporelle avec une vidéo de gameplay originale ;
 - écoute intégrale des 62 MP3 ;
 - comportement d'une manette Windows ;
-- compatibilité Play Store d'un AAB signé avec une clé de test.
+- absence d'AAB courant et compatibilité Play Store non testée ; l'AAB
+  historique signé avec une clé de test n'est plus présent.
 
 ## 7. Critères de validation
 
@@ -101,7 +103,7 @@ n'a eu lieu. Le paquet est cohérent, signé avec une clé de test et validé pa
 | 128 niveaux revérifiés | **Oui automatisé** (1 408 contrôles), pas manuellement |
 | Versions Windows/Android retestées | Windows **oui** ; Android **statique seulement** |
 | Aucun défaut bloquant connu | **Aucun P0 Windows** ; Android inconnu |
-| Documentation à jour | **Oui** |
+| Documentation à jour | **Partiellement** ; écarts et documents historiques signalés dans la comparaison |
 | Version stable de référence créée | **Oui**, `0.10.0-step10` |
 
 ## 8. Travaux recommandés
@@ -112,7 +114,7 @@ n'a eu lieu. Le paquet est cohérent, signé avec une clé de test et validé pa
    résultat actuel est équivalent.
 3. Valider Android sur appareil réel : installation, tactile, orientation,
    arrière-plan, reprise, `.bak`, mémoire.
-4. Reconstruire `details`, `recordsRoom` et `craft`, puis l'IAP et les modules
+4. Reconstruire `details` et `recordsRoom`, puis l'IAP et les modules
    11–20 si une parité complète est exigée.
 5. Produire un build de release sans scripts de test et une signature de
    production.

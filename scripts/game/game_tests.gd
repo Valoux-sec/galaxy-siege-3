@@ -255,12 +255,15 @@ func _test_ship_movement() -> void:
 		str(controller.ship.velocity.y))
 	_check("carburant consommé", controller.ship.current_fuel < fuel_start,
 		"%.3f" % controller.ship.current_fuel)
-	_check("poussée sans déplacement direct", controller.input["up"] == true)
+	_check("poussée et flamme allumée",
+		controller.input["up"] == true and GameView.engine_flame_visible(controller.ship))
 	var speed_before := controller.ship.velocity.length()
 	controller.set_input({})
 	for _index in range(30):
 		controller.step()
-	_check("frottement sans entrée", controller.ship.velocity.length() < speed_before)
+	_check("arrêt sans commande : flamme masquée",
+		controller.ship.velocity.length() < speed_before
+		and not GameView.engine_flame_visible(controller.ship))
 	controller.set_input({"left": true})
 	for _index in range(30):
 		controller.step()
@@ -278,7 +281,8 @@ func _test_ship_movement() -> void:
 		zero_fuel.step()
 	_check("carburant vide : poussée coupée", zero_fuel.ship.position.distance_to(pos_before) < 20.0,
 		"%.2f" % zero_fuel.ship.position.distance_to(pos_before))
-	_check("carburant vide : moteur éteint", not zero_fuel.ship.engine_on)
+	_check("carburant vide : moteur éteint",
+		not zero_fuel.ship.engine_on and not GameView.engine_flame_visible(zero_fuel.ship))
 	_end()
 
 
@@ -291,7 +295,8 @@ func _test_pointer_control() -> void:
 	controller.set_input({})
 	for _index in range(20):
 		controller.step()
-	_check("pointer au-dessus pousse vers le haut", controller.ship.velocity.y < 0.0,
+	_check("pointer au-dessus pousse vers le haut", controller.ship.velocity.y < 0.0
+		and GameView.engine_flame_visible(controller.ship),
 		str(controller.ship.velocity.y))
 	controller.set_pointer(controller.screen_ship_position() + Vector2(0, 90), true)
 	controller.ship.velocity = Vector2.ZERO
@@ -309,7 +314,8 @@ func _test_pointer_control() -> void:
 	controller.ship.velocity = Vector2(2, 2)
 	controller.set_input({})
 	controller.step()
-	_check("relâchement arrête la direction", absf(controller.ship.velocity.x) < 2.0)
+	_check("relâchement arrête la direction", absf(controller.ship.velocity.x) < 2.0
+		and not GameView.engine_flame_visible(controller.ship))
 	_end()
 
 
@@ -888,9 +894,12 @@ func _test_defeat() -> void:
 	var controller := _controller(_default_state())
 	var cabin := controller.ship.first_cabin()
 	_check("cabine initiale", cabin != null)
+	controller.set_input({"up": true})
+	controller.step()
 	var result := controller.damage_ship(25)
 	_check("cabine détruite", bool(result.get("destroyed", false)), str(result))
-	_check("phase perdue", controller.state.phase == GameState.Phase.LOST,
+	_check("phase perdue", controller.state.phase == GameState.Phase.LOST
+		and not GameView.engine_flame_visible(controller.ship),
 		controller.state.phase_name())
 	_check("raison de défaite", controller.state.reason == "ship_destroyed")
 	_check("plus de cabine", controller.ship.total_cabins <= 0)
@@ -917,9 +926,12 @@ func _test_victory() -> void:
 		controller.step()
 	_check("cœur endommagé", controller.objective.hp < hp_before,
 		"%d -> %d" % [hp_before, controller.objective.hp])
+	controller.set_input({"up": true})
+	controller.step()
 	controller.objective.take_damage(controller.objective.max_hp)
 	controller.step()
-	_check("phase gagnée", controller.state.phase == GameState.Phase.WON,
+	_check("phase gagnée", controller.state.phase == GameState.Phase.WON
+		and not GameView.engine_flame_visible(controller.ship),
 		controller.state.phase_name())
 	_check("objectif détruit", controller.state.objective_destroyed)
 	_check("récompense positive", controller.state.reward_crystals > 0,
@@ -1016,9 +1028,9 @@ func _test_container_persistence() -> void:
 		_check("profil rechargé après la prise %s" % picked_label,
 			loaded.load_from_file(CONTAINER_TEST_SAVE), loaded.error)
 		_check("ressources restantes sauvegardées avec la prise %s" % picked_label,
-			loaded.level_resources.has("2:0"))
+			loaded.has_level_resources(2, 0))
 		_check("instantané complet sauvegardé après la prise %s" % picked_label,
-			JSON.stringify(loaded.level_resources.get("2:0", []))
+			JSON.stringify(loaded.saved_level_resources(2, 0))
 				== JSON.stringify(expected_snapshot))
 		var reloaded_environment := EnvironmentController.new()
 		reloaded_environment.setup(level_data, terrain, loaded)
@@ -1072,7 +1084,7 @@ func _test_container_supply() -> void:
 		without_bonus_env.resource_count("res_cont") == 1,
 		str(without_bonus_env.resource_count("res_cont")))
 	var snapshot := controller.environment.snapshot_resources()
-	profile.level_resources["0:0"] = snapshot
+	profile.store_level_resources(0, 0, snapshot)
 	var restored := _controller(profile)
 	_check("conteneur restauré exactement",
 		restored.environment.resource_count("res_cont") == container_count,
@@ -1089,10 +1101,12 @@ func _test_container_supply() -> void:
 	if node != null and grabber != null:
 		restored.environment._collect(node, grabber, restored.ship, restored.state)
 	var remaining_kinds: Array = []
-	for entry in profile.level_resources.get("0:0", []):
-		remaining_kinds.append(str((entry as Dictionary).get("kind", "")))
+	var restored_snapshot: Variant = profile.saved_level_resources(0, 0)
+	if restored_snapshot is Array:
+		for entry in restored_snapshot:
+			remaining_kinds.append(str((entry as Dictionary).get("kind", "")))
 	_check("caisse retirée de l'instantané au ramassage",
-		profile.level_resources.has("0:0") and not remaining_kinds.has("res_cont"),
+		profile.has_level_resources(0, 0) and not remaining_kinds.has("res_cont"),
 		str(remaining_kinds))
 	var paused := _controller(profile)
 	_check("niveau 0 : reprise sans caisse régénérée",
@@ -1104,7 +1118,7 @@ func _test_container_supply() -> void:
 		replay.environment.resource_count("res_cont") == 0,
 		str(replay.environment.resource_count("res_cont")))
 	var legacy := _default_state()
-	legacy.level_resources["0:0"] = [{"kind": "res_C", "x": 120.0, "y": 120.0}]
+	legacy.store_level_resources(0, 0, [{"kind": "res_C", "x": 120.0, "y": 120.0}])
 	var resumed := _controller(legacy)
 	_check("ancienne sauvegarde : aucun rattrapage de caisse",
 		resumed.environment.resource_count("res_cont") == 0,

@@ -1,5 +1,8 @@
 # Étape 3 — Vaisseau, grille de modules et hangar
 
+> Journal historique. Les commandes ci-dessous utilisent `$GODOT` ; définissez-le
+> avec `GODOT="${GODOT:-godot}"` ou le chemin complet du binaire console.
+
 Statut : **terminée, testée et rendue**. Le hangar Godot reprend la grille
 9 × 5, les 17 types de modules, le stock initial et les règles de validation du
 code AS3 décompilé. Les interactions souris et les événements tactiles sont
@@ -17,7 +20,7 @@ vagues, les boss, la progression globale et l'économie complète.
 | Placement / déplacement / retrait | fonctionnels | `ShipState`, tests noyau et UI |
 | 17 types de modules | chargés | `Data/ship_modules.json`, catalogue |
 | Hangar Godot | rendu | `docs/renders/hangar/hangar-default.png` |
-| Interactions souris | fonctionnelles | `hangar_interaction_tests.gd`, 89 contrôles |
+| Interactions souris | fonctionnelles | `hangar_interaction_tests.gd`, 129 contrôles |
 | Architecture tactile | préparée | `InputEventScreenTouch` / `InputEventScreenDrag` |
 | Sauvegarde / rechargement | fonctionnels | `ShipState.save_to_file` / `load_from_file` |
 | Tests automatisés | OK | `--verify-ship`, `--verify-hangar-ui` |
@@ -259,7 +262,8 @@ par-dessus, aux coordonnées extraites du XML de scène :
   2 pour carburant, boucliers et armes ;
 - réacteurs : plaque 79 et flamme 119 sur les modules du bas, flamme animée à
   60 im/s (`engine.f.tl`) et collée à la buse ;
-- stock : 4 colonnes, origine `defaultAcceptor` + `realignAll` ;
+- stock : 3 colonnes de 50 px, origine x = 32 px dans le panneau visible,
+  couche découpée à `STORE_HUD_RECT` pour qu'aucun module ne déborde ;
 - description : titre, prix, PV, dégâts, portée, capacité, carburant, recharge ;
 - cercle de portée : affiché pour un module sélectionné qui a une portée ;
 - sélection : cadre 75, glisser-déposer, aperçu valide/invalide, flash rouge.
@@ -308,7 +312,7 @@ pas.
 Commandes exécutées :
 
 ```bash
-GODOT=tools/godot/Godot_v4.7.2-stable_win64_console.exe
+GODOT="${GODOT:-godot}"
 
 # Noyau : placements, collisions, limites, rotations, sauvegarde, 17 types
 $GODOT --headless --path . -- --verify-ship
@@ -333,7 +337,7 @@ python tools/validate_generators.py
 Résultats :
 
 - noyau : **160 contrôles, 0 échec**, 10 catégories ;
-- UI : **89 contrôles, 0 échec** (stock → grille, case verrouillée, collision,
+- UI : **129 contrôles, 0 échec** (stock → grille, case verrouillée, collision,
   retour au stock, sélection, module obligatoire, déplacement, flammes des
   réacteurs animées puis figées en mode rendu) ;
 - rendus : 5 configurations 820 × 480, 3/10/17 modules, toutes valides ; la

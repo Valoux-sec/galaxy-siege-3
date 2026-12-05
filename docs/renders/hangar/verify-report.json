@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checked": 191,
+  "checked": 194,
   "failures": 0,
   "failureDetails": [],
   "cases": {
@@ -38,6 +38,10 @@
     },
     "sauvegarde et rechargement": {
       "checks": 14,
+      "failures": 0
+    },
+    "isolation des ressources de niveau": {
+      "checks": 3,
       "failures": 0
     },
     "règles d'orientation": {
