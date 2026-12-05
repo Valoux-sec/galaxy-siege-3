@@ -29,11 +29,11 @@ const CABIN_ART_ROTATION := PI / 2.0
 # que la rotation, le recul et le point de sortie restent solidaires du
 # châssis. Le carter tient dans la cellule ; le long canon dépasse
 # volontairement, comme les canons générés de niveau élevé. Les PNG des
-# niveaux 2 et 3 sont en 1440 x 720 (le niveau 1 est le même dessin en
-# 746 x 373) ; la même largeur visible de 60 px leur donne la même empreinte
+# niveaux 2 à 5 font 1440 x 720 ou 1376 x 768 (le niveau 1 est le même dessin
+# en 746 x 373) ; la même largeur visible de 60 px leur donne la même empreinte
 # que le niveau 1 : bouche ~45,7 px, arrière ~-14,3 px. Le niveau 1 n'a pas de
-# pixel isolé ; les niveaux 2 et 3 passent par le rectangle dense, sinon un
-# reflet du bord droit déplacerait la bouche.
+# pixel isolé ; les autres passent par le rectangle dense, sinon un reflet du
+# bord droit déplacerait la bouche.
 const LASER_OVERRIDES := {
 	1: {
 		"path": "res://assets/sprites/newmodelelaserniveau1hd.png",
@@ -51,6 +51,18 @@ const LASER_OVERRIDES := {
 		"path": "res://assets/sprites/laserniveau3.png",
 		"visibleWidth": 60.0,
 		"pivotX": 397.0,
+		"dense": true,
+	},
+	4: {
+		"path": "res://assets/sprites/laserniveau4.png",
+		"visibleWidth": 60.0,
+		"pivotX": 365.0,
+		"dense": true,
+	},
+	5: {
+		"path": "res://assets/sprites/laserniveau5.png",
+		"visibleWidth": 60.0,
+		"pivotX": 366.0,
 		"dense": true,
 	},
 }
@@ -192,28 +204,12 @@ static func _cabin_override_texture() -> Texture2D:
 	return _cabin_override
 
 
-static func laser_l1_texture() -> Texture2D:
-	return _laser_texture(1)
+static func laser_art_texture(level: int) -> Texture2D:
+	return _laser_texture(level)
 
 
-static func laser_l2_texture() -> Texture2D:
-	return _laser_texture(2)
-
-
-static func laser_l3_texture() -> Texture2D:
-	return _laser_texture(3)
-
-
-static func laser_l1_metrics() -> Dictionary:
-	return _laser_metrics_for(1)
-
-
-static func laser_l2_metrics() -> Dictionary:
-	return _laser_metrics_for(2)
-
-
-static func laser_l3_metrics() -> Dictionary:
-	return _laser_metrics_for(3)
+static func laser_art_metrics(level: int) -> Dictionary:
+	return _laser_metrics_for(level)
 
 
 static func _laser_spec(level: int) -> Dictionary:
@@ -339,7 +335,7 @@ static func uses_laser_override_art(module: ShipModule) -> bool:
 
 static func laser_override_metrics(module: ShipModule) -> Dictionary:
 	## Métriques de l'art fourni pour ce niveau du LASER, vides pour les
-	## niveaux 4 à 10 qui gardent le canon généré.
+	## niveaux 6 à 10 qui gardent le canon généré.
 	if module == null or module.type_id != 15:
 		return {}
 	return _laser_metrics_for(module.level)

@@ -129,8 +129,8 @@ GODOT="${GODOT:-/c/Users/valen/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
-Résultat de référence (5 décembre 2026) : **2 540 vérifications logiques,
-0 échec** — ship 191, hangar-ui 120, game 433, enemies 884, audio 85,
+Résultat de référence (5 décembre 2026) : **2 581 vérifications logiques,
+0 échec** — ship 191, hangar-ui 120, game 474, enemies 884, audio 85,
 generators 72, progress 267, screens 27, modules 43, map-nav 106,
 crystal-return 258, reward-recovery 54 —, plus
 **128/128 niveaux** (**1 408** contrôles d'audit) et **11/11** scènes

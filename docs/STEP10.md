@@ -321,8 +321,8 @@ Fichiers : `scripts/viewer/module_lab.gd`, `scenes/module_lab.tscn`,
 Demande : « J't'ai mis newmodelelaserniveau1hd.png pour le remplacer au
 niveau 1 des tourelles, adapte les animations, sa position et les tirs ainsi
 que l'origine du tir ». Le LASER du joueur (type 15) garde son canon généré
-aux niveaux 4 à 10 ; les niveaux 1, 2 et 3 reçoivent chacun le PNG fourni
-(§ 2.10, § 2.12 et § 2.13)
+aux niveaux 6 à 10 ; les niveaux 1 à 5 reçoivent chacun le PNG fourni
+(§ 2.12 à § 2.14)
 (`assets/sprites/newmodelelaserniveau1hd.png`, 746 × 373, zone dense
 699 × 327, 703 × 367 avec le halo).
 
@@ -347,9 +347,9 @@ Le modèle est une couche `weapon` unique, dessinée à la place du canon
   simulation de 10 px place exactement la queue du trait (long de 21,6 px)
   sur la bouche, au lieu des 19 px de vide laissés par l'ancien décalage. Le
   calcul suit l'échelle du projectile, donc reste valable si les dégâts font
-  varier la longueur du trait. Les LASER des niveaux 4 à 10 gardent le
-  comportement d'origine ; les niveaux 2 et 3 suivent la même règle que le
-  niveau 1 avec leur propre art (§ 2.12 et § 2.13) ;
+  varier la longueur du trait. Les LASER des niveaux 6 à 10 gardent le
+  comportement d'origine ; les niveaux 2 à 5 suivent la même règle que le
+  niveau 1 avec leur propre art (§ 2.12 à § 2.14) ;
 - le même `module_layers()` alimente le hangar, la boutique, l'atelier de
   craft, l'atelier des modules, les icônes de récompense et la vue en vol,
   donc le remplacement est identique partout. Les icônes de récompense
@@ -364,7 +364,7 @@ Le modèle est une couche `weapon` unique, dessinée à la place du canon
 Contrôles : `--verify-game` (contrôles ajoutés : chargement du PNG, largeur
 visible, pivot, couche et échelle, bouche mesurée sur l'art et sur un bord
 visible indépendant, point de sortie runtime, feu de bouche, non-régression
-des LASER 4 et 10 et des autres armes, pré-avance d'un pas, orientation et
+des LASER 6 et 10 et des autres armes, pré-avance d'un pas, orientation et
 queue du trait sur la bouche après le premier pas),
 `--verify-hangar-ui`
 **120 / 120**, `--verify-modules` **43 / 43**, `--verify-enemies`
@@ -451,20 +451,21 @@ l'atelier des modules, les icônes de récompense et la vue en vol.
   colonnes et lignes qui portent moins de 8 pixels opaques
   (`LASER_DENSE_MIN_PIXELS`) ; le niveau 1 garde son `get_used_rect` d'origine ;
 - `gun_metrics()` et la couche de dessin passent par
-  `uses_laser_override_art()` et `laser_override_metrics()` : niveaux 1 à 3
-  fournis, niveaux 4 à 10 générés. Le hangar, les icônes et la vue en vol ne
+  `uses_laser_override_art()` et `laser_override_metrics()` : niveaux 1 à 5
+  fournis, niveaux 6 à 10 générés. Le hangar, les icônes et la vue en vol ne
   peuvent pas diverger ;
 - le projectile du niveau 2 aligne lui aussi la queue du trait sur la bouche
   réelle (`ProjectileSystem`), au lieu du pré-roulement de trois pas de
-  `Bullet.as` ; les niveaux 4 à 10 gardent ce pré-roulement.
+  `Bullet.as` ; les niveaux 6 à 10 gardent ce pré-roulement.
 
-Contrôles : `--verify-game` **433 / 433**. Le cas « tourelle laser niveau 2 »
-compte 18 contrôles (chargement du PNG, largeur de 60 px, filtre des pixels
-isolés, pivot, bouche et arrière, bouche mesurée indépendamment sur un bord
-opaque, couche et échelle, non-régression des niveaux 1 et 3 et du canon généré
-du niveau 4, point de sortie runtime, queue du trait sur la bouche après un
-pas) ; le cas du niveau 1 vérifie désormais que les niveaux 4 et 10 gardent
-leur canon et leur pré-roulement. Le PNG et son `.import` sont versionnés avec
+Contrôles : `--verify-game` **474 / 474**. Les cas « tourelle laser niveau 2 »
+à « niveau 5 » comptent 19 contrôles chacun (chargement du PNG, bornes de
+l'art, largeur de 60 px, pivot, bouche et arrière, bouche mesurée
+indépendamment sur un bord opaque, couche et échelle, bornes identiques via la
+texture importée, point de sortie runtime, queue du trait sur la bouche après
+un pas, cinq arts distincts et canon généré du niveau 6) ; le cas du niveau 1
+vérifie désormais que les niveaux 6 et 10 gardent leur canon et leur
+pré-roulement. Le PNG et son `.import` sont versionnés avec
 le code (exception dans `.gitignore`), comme ceux du niveau 1 ; sans l'art, le
 niveau 2 retomberait sur son canon généré.
 
@@ -475,28 +476,55 @@ du LASER reçoit `assets/sprites/laserniveau3.png` (1440 × 720) par le même
 chemin que les niveaux 1 et 2. Le tableau `LASER_OVERRIDES` remplace les
 constantes séparées : chaque niveau y déclare son PNG, sa largeur visible, son
 pivot et l'usage du rectangle dense, et les caches de texture et de métriques
-sont indexés par niveau. Les trois tourelles partagent donc un seul mécanisme,
+sont indexés par niveau. Les cinq tourelles partagent donc un seul mécanisme,
 et le niveau 3 n'a demandé aucune branche supplémentaire.
 
 - largeur visible **60 px** (échelle 0,04751), bouche à 45,75 px, arrière à
   −14,25 px, hauteur visible 29,2 px : la même empreinte que les niveaux 1 et
-  2, malgré un dessin plus large (zone utile 1263 × 615, x 97..1360, y 25..640) ;
+  2, avec une zone utile un peu plus étroite que celle du niveau 2
+  (1263 × 615 contre 1312 × 638, x 97..1360, y 25..640) ;
 - pivot source à **x = 397**, choisi pour retrouver exactement cette empreinte
   (canon de 45,75 px et crosse de −14,25 px, comme les deux niveaux précédents),
-  d'où un décalage de couche de `(15,35 ; 1,31)` px ;
+  d'où un décalage de couche de `(15,34 ; 1,31)` px ;
 - aucun pixel isolé dans ce PNG : le rectangle dense retrouve les bornes de
   l'art (le filtre reste appliqué, sans effet ici) ;
 - `gun_metrics()`, les icônes, le hangar et la vue en vol passent toujours par
   `uses_laser_override_art()` / `laser_override_metrics()`, donc seul le niveau
   3 change ; son projectile aligne aussi la queue du trait sur la bouche réelle.
 
-Contrôles : `--verify-game` **433 / 433**, dont un cas « tourelle laser niveau
-3 » de 17 contrôles (chargement, bornes de l'art, largeur, pivot, bouche et
-arrière, mesure indépendante du bord, couche et échelle, non-régression des
-niveaux 2 et 4, point de sortie, queue du trait après un pas). Le cas du niveau
-2 vérifie en plus que le niveau 3 a son propre art et que le niveau 4 garde son
-canon généré. Le PNG est versionné ; son `.import`, nouveau, est livré avec
-lui (exception dans `.gitignore`).
+Contrôles : `--verify-game` **474 / 474**, dont un cas « tourelle laser niveau
+3 » de 19 contrôles (chargement, bornes de l'art, largeur, pivot, bouche et
+arrière, mesure indépendante du bord, couche et échelle, point de sortie,
+queue du trait après un pas, et bornes identiques via la texture importée —
+chemin export `CompressedTexture2D` → `get_image()` → rectangle dense). Les cas
+des niveaux 2 à 5 partagent le même contrôle paramétré : il vérifie que les
+cinq tourelles ont chacune leur art et que le niveau 6 garde son canon généré.
+Le PNG et son `.import` sont versionnés (exception dans `.gitignore`).
+
+### 2.14 Tourelles LASER niveaux 4 et 5 (5 décembre 2026)
+
+Demande : « Je t'ai mis les tourelles 4 et 5 ». Les deux PNG
+(`laserniveau4.png` et `laserniveau5.png`, 1376 × 768) rejoignent le tableau
+`LASER_OVERRIDES` ; aucune branche nouvelle n'a été nécessaire.
+
+- niveau 4 : zone utile **1263 × 638** (x 65..1328, y 26..664), échelle
+  0,04751, pivot **x = 365**, bouche 45,75 px, arrière −14,25 px, hauteur
+  visible 30,3 px (le carter est un peu plus haut que les autres) ;
+- niveau 5 : zone utile **1263 × 615** (x 65..1328, y 49..664), échelle
+  0,04751, pivot **x = 366**, bouche 45,70 px, arrière −14,30 px, hauteur
+  visible 29,2 px ;
+- les deux PNG n'ont pas de pixel isolé ; le rectangle dense retrouve leurs
+  bornes exactes, sans décalage. Les pivots sont choisis pour conserver
+  l'empreinte des niveaux 1 à 3 (canon ~45,7 px, crosse ~−14,3 px) ;
+- les cinq niveaux fournis partagent les mêmes fonctions (`laser_art_texture`,
+  `laser_art_metrics`), les mêmes caches et le même alignement de faisceau.
+
+Contrôles : `--verify-game` **474 / 474**. Les cas « tourelle laser niveau 2 »
+à « niveau 5 » utilisent un contrôle paramétré unique (19 contrôles chacun :
+bornes, largeur, pivot, bouche, mesure indépendante, couche, texture importée,
+tir, queue du trait, cinq arts distincts et canon généré du niveau 6) ; le cas
+du niveau 1 reste détaillé à part. Les PNG et leurs `.import` générés sont
+prêts ; `.gitignore` les autorise explicitement.
 
 ## 3. Vérifications réellement exécutées
 

@@ -44,7 +44,7 @@ func spawn_weapon_projectile(module: GameShipModule, origin: Vector2, angle: flo
 			module, world_size)
 	else:
 		projectile = GameProjectile.new()
-		# Les canons fournis des LASER niveaux 1 et 2 sont plus longs que le
+		# Les canons fournis des LASER niveaux 1 à 5 sont plus longs que le
 		# pré-roulement Bullet.as : on aligne la queue du trait sur la bouche
 		# réelle de l'art, quel que soit le niveau.
 		var align_tail := module.source != null \
