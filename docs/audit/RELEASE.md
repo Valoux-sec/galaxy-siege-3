@@ -5,7 +5,7 @@
 Le build de maintenance a été reconstruit après la fusion de la recharge des
 modules craftés et de la tourelle LASER HD, depuis la branche
 `freebuff/obtenir-un-ex-cutable-pour-jouer-sur-pc` avec les corrections de
-grappins non commitées. L'exécutable Windows a été reconstruit avec Godot
+grappins du commit `39a55d3e`. L'exécutable Windows a été reconstruit avec Godot
 4.7.2.stable.official.ed1daf0bf :
 
 | Fichier | Taille | SHA-256 |
