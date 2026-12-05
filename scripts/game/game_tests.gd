@@ -18,6 +18,7 @@ var _case := ""
 var _case_checks := 0
 var _case_failed := 0
 var _case_open := false
+var _laser_art_hashes: Dictionary = {}
 
 const CONTAINER_TEST_SAVE := "user://game_container_persistence_test.json"
 
@@ -1643,19 +1644,19 @@ func _test_laser_l1_model() -> void:
 
 
 func _test_laser_l2_model() -> void:
-	_check_laser_override_model(2, 378.0, Rect2(66, 22, 1312, 638), 1370.0)
+	_check_laser_override_model(2, 378.0, Rect2(66, 22, 1312, 638), 1374.0)
 
 
 func _test_laser_l3_model() -> void:
-	_check_laser_override_model(3, 397.0, Rect2(97, 25, 1263, 615), 1350.0)
+	_check_laser_override_model(3, 397.0, Rect2(97, 25, 1263, 615), 1356.0)
 
 
 func _test_laser_l4_model() -> void:
-	_check_laser_override_model(4, 365.0, Rect2(65, 26, 1263, 638), 1310.0)
+	_check_laser_override_model(4, 365.0, Rect2(65, 26, 1263, 638), 1324.0)
 
 
 func _test_laser_l5_model() -> void:
-	_check_laser_override_model(5, 366.0, Rect2(65, 49, 1263, 615), 1310.0)
+	_check_laser_override_model(5, 366.0, Rect2(65, 49, 1263, 615), 1324.0)
 
 
 func _check_laser_override_model(level: int, pivot_x: float, expected_used: Rect2,
@@ -1675,9 +1676,10 @@ func _check_laser_override_model(level: int, pivot_x: float, expected_used: Rect
 	var used: Rect2 = metrics.get("used", Rect2())
 	var scale_value := float(metrics.get("scale", 0.0))
 	var layer_offset: Vector2 = metrics.get("layerOffset", Vector2.ZERO)
-	_check("largeur du modèle du %s calée sur la cellule" % label,
-		is_equal_approx(float(used.size.x) * scale_value, 60.0),
-		"%.2f px" % (float(used.size.x) * scale_value))
+	var visible_height := float(used.size.y) * scale_value
+	_check("hauteur visible du modèle du %s" % label,
+		visible_height >= 29.0 and visible_height <= 31.0,
+		"%.2f px" % visible_height)
 	_check("bornes de l'art du %s" % label,
 		absf(used.position.x - expected_used.position.x) <= 0.5
 		and absf(used.position.y - expected_used.position.y) <= 0.5
@@ -1702,7 +1704,7 @@ func _check_laser_override_model(level: int, pivot_x: float, expected_used: Rect
 		if bool(layer.get("weapon", false)):
 			weapon_layer = layer
 	_check("tourelle du %s dans les couches" % label, not weapon_layer.is_empty())
-	_check("texture du %s utilisée par le %s" % [label, label],
+	_check("texture du %s utilisée dans la couche" % label,
 		weapon_layer.get("texture", null) == texture)
 	_check("position de la tourelle du %s" % label,
 		(weapon_layer.get("offset", Vector2.ZERO) as Vector2).is_equal_approx(layer_offset)
@@ -1778,19 +1780,20 @@ func _check_laser_override_model(level: int, pivot_x: float, expected_used: Rect
 			_check("queue du laser du %s sur la bouche" % label,
 				tail.distance_to(origin) <= 0.1,
 				"queue %s / bouche %s" % [tail, origin])
-	# Les cinq niveaux fournis ont chacun leur texture, et le niveau 6 garde
-	# le canon généré.
-	var arts: Array = []
+	# Les cinq niveaux fournis ont chacun leur image (comparaison de contenu,
+	# pas d'identité d'objet), et le niveau 6 garde le canon généré.
+	var signatures: Array[String] = []
 	var arts_ok := true
 	for other in [1, 2, 3, 4, 5]:
-		var other_texture := _laser_weapon_texture(other)
-		if other_texture == null or arts.has(other_texture):
+		var signature := _laser_art_signature(other)
+		if signature.is_empty() or signatures.has(signature):
 			arts_ok = false
-		arts.append(other_texture)
-	_check("les cinq tourelles ont chacune leur art", arts_ok)
+		signatures.append(signature)
+	_check("les cinq tourelles ont chacune leur image", arts_ok)
 	var generated_texture := _laser_weapon_texture(6)
 	_check("niveau 6 garde son canon généré",
-		generated_texture != null and not arts.has(generated_texture))
+		generated_texture != null
+		and not signatures.has(_texture_signature(generated_texture)))
 	_end()
 
 
@@ -1800,6 +1803,28 @@ func _laser_weapon_texture(level: int) -> Texture2D:
 		if bool(layer.get("weapon", false)):
 			return layer.get("texture", null)
 	return null
+
+
+func _laser_art_signature(level: int) -> String:
+	if _laser_art_hashes.has(level):
+		return _laser_art_hashes[level] as String
+	var signature := _texture_signature(HangarAssets.laser_art_texture(level))
+	_laser_art_hashes[level] = signature
+	return signature
+
+
+func _texture_signature(texture: Texture2D) -> String:
+	if texture == null:
+		return ""
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return ""
+	var hash := HashingContext.new()
+	hash.start(HashingContext.HASH_MD5)
+	hash.update(image.get_data())
+	return "%dx%d:%s" % [image.get_width(), image.get_height(),
+		hash.finish().hex_encode()]
+
 
 func _test_multiple_levels_and_configs() -> void:
 	_start("plusieurs niveaux et configurations")

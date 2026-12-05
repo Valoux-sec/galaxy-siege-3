@@ -471,10 +471,10 @@ l'atelier des modules, les icônes de récompense et la vue en vol.
 
 Contrôles : `--verify-game` **474 / 474**. Les cas « tourelle laser niveau 2 »
 à « niveau 5 » comptent 19 contrôles chacun (chargement du PNG, bornes de
-l'art, largeur de 60 px, pivot, bouche et arrière, bouche mesurée
+l'art, hauteur visible de ~30 px, pivot, bouche et arrière, bouche mesurée
 indépendamment sur un bord opaque, couche et échelle, bornes identiques via la
 texture importée, point de sortie runtime, queue du trait sur la bouche après
-un pas, cinq arts distincts et canon généré du niveau 6) ; le cas du niveau 1
+un pas, cinq images distinctes et canon généré du niveau 6) ; le cas du niveau 1
 vérifie désormais que les niveaux 6 et 10 gardent leur canon et leur
 pré-roulement. Le PNG et son `.import` sont versionnés avec
 le code (exception dans `.gitignore`), comme ceux du niveau 1 ; sans l'art, le
@@ -504,7 +504,7 @@ et le niveau 3 n'a demandé aucune branche supplémentaire.
   3 change ; son projectile aligne aussi la queue du trait sur la bouche réelle.
 
 Contrôles : `--verify-game` **474 / 474**, dont un cas « tourelle laser niveau
-3 » de 19 contrôles (chargement, bornes de l'art, largeur, pivot, bouche et
+3 » de 19 contrôles (chargement, bornes de l'art, hauteur visible, pivot, bouche et
 arrière, mesure indépendante du bord, couche et échelle, point de sortie,
 queue du trait après un pas, et bornes identiques via la texture importée —
 chemin export `CompressedTexture2D` → `get_image()` → rectangle dense). Les cas
@@ -532,10 +532,11 @@ Demande : « Je t'ai mis les tourelles 4 et 5 ». Les deux PNG
 
 Contrôles : `--verify-game` **474 / 474**. Les cas « tourelle laser niveau 2 »
 à « niveau 5 » utilisent un contrôle paramétré unique (19 contrôles chacun :
-bornes, largeur, pivot, bouche, mesure indépendante, couche, texture importée,
-tir, queue du trait, cinq arts distincts et canon généré du niveau 6) ; le cas
-du niveau 1 reste détaillé à part. Les PNG et leurs `.import` générés sont
-prêts ; `.gitignore` les autorise explicitement.
+bornes, hauteur visible, pivot, bouche, mesure indépendante, couche, texture
+importée, tir, queue du trait, cinq images distinctes et canon généré du
+niveau 6) ; le cas
+du niveau 1 reste détaillé à part. Les PNG et leurs `.import` sont versionnés
+(exception dans `.gitignore`).
 
 ## 3. Vérifications réellement exécutées
 

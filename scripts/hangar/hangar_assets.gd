@@ -204,20 +204,12 @@ static func _cabin_override_texture() -> Texture2D:
 	return _cabin_override
 
 
-static func laser_art_texture(level: int) -> Texture2D:
-	return _laser_texture(level)
-
-
-static func laser_art_metrics(level: int) -> Dictionary:
-	return _laser_metrics_for(level)
-
-
 static func _laser_spec(level: int) -> Dictionary:
 	var value: Variant = LASER_OVERRIDES.get(level, {})
 	return value if typeof(value) == TYPE_DICTIONARY else {}
 
 
-static func _laser_texture(level: int) -> Texture2D:
+static func laser_art_texture(level: int) -> Texture2D:
 	## Art fourni d'un niveau. Le chargement direct du PNG évite de dépendre du
 	## cache .ctex en développement ; l'export retombe sur la texture importée,
 	## comme pour la base et la cabine personnalisées.
@@ -237,13 +229,13 @@ static func _laser_texture(level: int) -> Texture2D:
 	return texture
 
 
-static func _laser_metrics_for(level: int) -> Dictionary:
+static func laser_art_metrics(level: int) -> Dictionary:
 	if _laser_metrics_cache.has(level):
 		return (_laser_metrics_cache[level] as Dictionary).duplicate()
 	var spec := _laser_spec(level)
 	if spec.is_empty():
 		return {}
-	var metrics := _laser_metrics(_laser_texture(level),
+	var metrics := _laser_metrics(laser_art_texture(level),
 		float(spec["visibleWidth"]), float(spec["pivotX"]), bool(spec["dense"]))
 	if not metrics.is_empty():
 		_laser_metrics_cache[level] = metrics
@@ -338,7 +330,7 @@ static func laser_override_metrics(module: ShipModule) -> Dictionary:
 	## niveaux 6 à 10 qui gardent le canon généré.
 	if module == null or module.type_id != 15:
 		return {}
-	return _laser_metrics_for(module.level)
+	return laser_art_metrics(module.level)
 
 
 static func _override_image(path: String, trim := false) -> Image:

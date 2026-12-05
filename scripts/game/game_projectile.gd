@@ -5,7 +5,8 @@ extends RefCounted
 ## - balle standard : vitesse 5, poursuite de la cible, alpha -0.1 quand la
 ##   cible meurt ;
 ## - laser (frame 1) : vitesse 10, étirement x4, décalage de 3 pas (supprimé
-##   pour le canon HD du LASER niveau 1, afin d'aligner la queue sur la bouche) ;
+##   pour les canons HD fournis des niveaux 1 à 5, afin d'aligner la queue sur
+##   la bouche) ;
 ## - roquette : vitesse initiale 2,5 (composantes sin/cos comme Rocket.as),
 ##   accélération vers 8 par pas de 0,2, quatre redirections, cône d'explosion ;
 ## - champ de force : un tir ennemi qui entre dans le rond d'un bouclier 20/40
@@ -67,7 +68,7 @@ func setup_bullet(origin: Vector2, angle: float, damage_value: int,
 		stretch = 4.0
 		speed *= 2.0
 		velocity *= 2.0
-		# Le LASER niveau 1 HD a un canon beaucoup plus long : le
+		# Les LASER HD fournis (niveaux 1 à 5) ont un canon beaucoup plus long : le
 		# pré-roulement d'origine laisserait un vide entre la bouche et la
 		# queue du trait. On avance le centre de la demi-longueur du trait
 		# moins le premier pas de simulation, pour que ce pas place

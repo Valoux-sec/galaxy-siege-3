@@ -137,8 +137,8 @@ GODOT="${GODOT:-godot}"
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
-Résultat de référence (5 décembre 2026) : **2 582 vérifications logiques,
-0 échec** — ship 194, hangar-ui 134, game 433, enemies 884, audio 105,
+Résultat de référence (5 décembre 2026) : **2 623 vérifications logiques,
+0 échec** — ship 194, hangar-ui 134, game 474, enemies 884, audio 105,
 generators 72, progress 267, screens 32, modules 43, map-nav 106,
 crystal-return 258, reward-recovery 54 —, plus **128/128 niveaux**
 (**1 408** contrôles d'audit) et **11/11 scènes statiques sous les seuils**.
@@ -148,7 +148,7 @@ des niveaux est dans `docs/audit/levels.json`.
 La comparaison statique **11/11 scènes sous les seuils** est une mesure
 distincte, issue de `tools/compare_renders.py` ; son rapport
 `docs/renders/compare/report.json` a été régénéré le 5 décembre 2026 avec le
-même résultat (11/11, 0 erreur). Elle ne fait pas partie des 2 582 contrôles.
+même résultat (11/11, 0 erreur). Elle ne fait pas partie des 2 623 contrôles.
 
 Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
 test attendues. Les avertissements ObjectDB de `--verify-game` (212),
