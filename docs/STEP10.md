@@ -366,7 +366,7 @@ des LASER 2 et 10 et des autres armes, pré-avance d'un pas, orientation et
 queue du trait sur la bouche après le premier pas),
 `--verify-hangar-ui`
 **120 / 120**, `--verify-modules` **43 / 43**, `--verify-enemies`
-**884 / 884** et `--verify-screens` **26 / 26**. Le pivot x = 196 a été
+**884 / 884** et `--verify-screens` **27 / 27**. Le pivot x = 196 a été
 vérifié sur un agrandissement du PNG avec repère (carter centré, canon à
 l'avant) ; aucune capture de partie réelle avec un tir joueur actif n'a été
 produite, le renderer nécessitant une fenêtre.
@@ -417,7 +417,7 @@ support est dessiné mais n'intercepte pas les tirs, comme dans l'original où
 les aliens ne le visent pas. Les particules `nuclear` (124/125) sont
 approximées par l'anneau, le cœur et les arcs dessinés.
 
-Contrôles : `--verify-game` **341 / 341** (34 contrôles pour les trois modules :
+Contrôles : `--verify-game` **374 / 374** (34 contrôles pour les trois modules :
 clic sur le bouton et clic à côté, couche d'art, consommation et
 non-réutilisation, dégâts/recul/onde de la bombe, soin plafonné et fin de vague
 de réparation, formation de cinq modules, tirs automatiques et retrait du

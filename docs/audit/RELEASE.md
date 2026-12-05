@@ -1,9 +1,29 @@
 # Versions finales compilées
 
-Version de livraison : **0.10.0-step10** — compilée le 1er décembre 2026 avec
-Godot 4.7.2.stable.official.ed1daf0bf.
+## Build de maintenance du 4 décembre 2026
+
+`main` a été republié après la fusion de la recharge des modules craftés et de
+la tourelle LASER HD. L'exécutable Windows a été reconstruit avec Godot
+4.7.2.stable.official.ed1daf0bf :
+
+| Fichier | Taille | SHA-256 |
+| --- | ---: | --- |
+| `build/windows/GalaxySiege3.exe` | 124 268 632 o | `ab57ffe1ee5d33cecf5d329a67aa87ee77c27537a66a44e98047319d83808cc1` |
+
+Contrôles de cette version : `--verify-game` **374 / 374**,
+`--verify-hangar-ui` **120 / 120**, `--verify-modules` **43 / 43**,
+`--verify-screens` **27 / 27**, `--verify-ship` **191 / 191** et
+`--verify-progress` **287 / 287**. L'exécutable a été contrôlé en `--version`
+et `--verify-data` (12 JSON, 0 référence non résolue). Les métadonnées locales
+sont dans `build/BUILD-INFO.txt` et `build/SHA256SUMS.txt`.
+
+Les APK/AAB n'ont pas été régénérés pour ce build de maintenance ; le tableau
+ci-dessous décrit le build historique du 1er décembre 2026.
 
 ## 1. Artefacts
+
+Build historique : **0.10.0-step10** — compilé le 1er décembre 2026 avec
+Godot 4.7.2.stable.official.ed1daf0bf.
 
 | Plateforme | Fichier | Taille | SHA-256 |
 | --- | --- | ---: | --- |
@@ -11,7 +31,7 @@ Godot 4.7.2.stable.official.ed1daf0bf.
 | Android APK | `build/android/GalaxySiege3-0.10.0.apk` | 161 775 388 o | `ad56fee1caf8a7eea4ef1780ac9b9ff16c550d9acabb6f72966c22b831e73b1e` |
 | Android AAB | `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
 
-Les sources de ce dépôt correspondent à ces artefacts. L'exe Windows est
+Les sources du 1er décembre 2026 correspondaient à ces artefacts. L'exe Windows est
 autonome (PCK intégré). `build/` n'est pas versionné ; les hashes ci-dessus
 sont ceux de la livraison locale.
 
