@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 398,
+  "checks": 433,
   "failures": 0,
-  "cases": 22,
+  "cases": 24,
   "failureDetails": [],
   "caseResults": [
     {
@@ -108,6 +108,16 @@
     {
       "case": "tourelle laser niveau 1 HD",
       "checks": 23,
+      "ok": true
+    },
+    {
+      "case": "tourelle laser niveau 2",
+      "checks": 18,
+      "ok": true
+    },
+    {
+      "case": "tourelle laser niveau 3",
+      "checks": 17,
       "ok": true
     },
     {
