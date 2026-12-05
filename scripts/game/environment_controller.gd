@@ -38,7 +38,7 @@ var crystals_collected := 0
 var resources_stored := 0
 var fuel_collected := 0
 var pickup_events: Array = []
-## Propriétaire de `container_taken` et des stocks du hangar.
+## Propriétaire des stocks du hangar et des ressources sauvegardées.
 var source_state: ShipState = null
 
 
@@ -53,26 +53,26 @@ func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipSt
 	fuel_collected = 0
 	pickup_events.clear()
 	var seed_value := int(level.get("seed", 0))
+	var level_x := int(level.get("x", 0))
+	var level_y := int(level.get("y", 0))
 	rng.set_seed(seed_value + 77)
 	var saved: Variant = null
 	if profile != null:
-		saved = profile.level_resources.get("%d:%d" % [int(level.get("x", 0)), int(level.get("y", 0))], null)
-	var restored := false
+		saved = profile.saved_level_resources(level_x, level_y)
 	if saved is Array:
+		# L'instantané est complet, carburant compris : le régénérer
+		# ajouterait des ressources à chaque reprise.
 		for entry in saved:
 			var node := ResourceNode.new()
 			node.setup(str(entry["kind"]), Vector2(float(entry["x"]), float(entry["y"])))
 			resources.append(node)
-		# Une sauvegarde antérieure à la caisse garantie n'en contient
-		# aucune : on en ajoute une seule, sans toucher aux suivantes.
-		restored = true
 	else:
 		_generate_resources(int(level.get("number", 0)), profile)
-	_generate_fuel(int(level.get("number", 0)))
-	# Ajoutée après les tirages d'origine (conteneur, cristaux, équipage,
-	# carburant) : la séquence seedée de Galaxy.generateResources reste donc
-	# intacte et la caisse n'utilise que les valeurs suivantes du RNG.
-	_ensure_guaranteed_containers(profile, restored)
+		_generate_fuel(int(level.get("number", 0)))
+		# Ajoutée après les tirages d'origine (conteneur, cristaux, équipage,
+		# carburant) : la séquence seedée de Galaxy.generateResources reste
+		# intacte et la caisse n'utilise que les valeurs suivantes du RNG.
+		_ensure_guaranteed_containers(profile, level_x, level_y)
 
 
 func _generate_resources(level_number: int, profile: ShipState) -> void:
@@ -107,15 +107,14 @@ func _generate_fuel(level_number: int) -> void:
 		_add_resource("res_f")
 
 
-func _ensure_guaranteed_containers(profile: ShipState, restored: bool) -> void:
-	var level_x := int(level.get("x", 0))
-	var level_y := int(level.get("y", 0))
-	if profile != null and profile.is_container_taken(level_x, level_y):
+func _ensure_guaranteed_containers(profile: ShipState, level_x: int,
+		level_y: int) -> void:
+	## Une planète terminée a déjà livré ses caisses au butin : elle n'en
+	## reçoit plus de garantie. Hors victoire, l'instantané des ressources
+	## suffit à savoir si celle de la visite précédente a été prise.
+	if profile != null and profile.is_level_completed(level_x, level_y):
 		return
-	var guaranteed := maxi(0, int(level.get("guaranteedContainers", 1)))
-	if restored:
-		guaranteed = maxi(0, guaranteed - resource_count("res_cont"))
-	for _index in range(guaranteed):
+	for _index in range(maxi(0, int(level.get("guaranteedContainers", 1)))):
 		_add_resource("res_cont", true)
 
 
@@ -155,9 +154,9 @@ func _position_is_free(at: Vector2) -> bool:
 	return true
 
 
-func _add_resource(kind: String, guaranteed: bool = false) -> void:
+func _add_resource(kind: String, force_place: bool = false) -> void:
 	var at := _find_open_position()
-	if at.x < 0.0 and guaranteed:
+	if at.x < 0.0 and force_place:
 		at = _find_any_ground_position()
 	if at.x < 0.0:
 		return
@@ -414,10 +413,6 @@ func _collect(node: ResourceNode, module: GameShipModule, ship: ShipController,
 		pickup_events.append({"kind": node.kind, "module": module.id, "fuel": 2.0})
 		_remove_resource(node)
 		return
-	if node.kind == "res_cont" and source_state != null:
-		# Conainer.onTake : la caisse est marquée au ramassage, pas à
-		# l'ouverture. Une planète terminée ne peut plus en régénérer.
-		source_state.mark_container_taken(int(level.get("x", 0)), int(level.get("y", 0)))
 	module.loaded_items.append(node.kind)
 	module.current_loading += 1
 	resources_stored += 1
@@ -433,10 +428,24 @@ func _collect(node: ResourceNode, module: GameShipModule, ship: ShipController,
 	node.state = "collected"
 
 
+func persist_level_resources() -> void:
+	## La sauvegarde du profil peut survenir pendant une partie (pause
+	## Android, retour au hangar). On fige les ressources restantes à chaque
+	## retrait ou dépôt : au rechargement, elles sont restaurées à leur
+	## position exacte au lieu d'être régénérées.
+	if source_state == null:
+		return
+	source_state.store_level_resources(int(level.get("x", 0)),
+		int(level.get("y", 0)), snapshot_resources())
+
+
 func _remove_resource(node: ResourceNode) -> void:
 	var index := resources.find(node)
 	if index >= 0:
 		resources.remove_at(index)
+	# Toute ressource retirée (caisse, cristal, carburant) doit disparaître de
+	# l'instantané, sinon une sauvegarde de pause la ferait réapparaître.
+	persist_level_resources()
 
 
 func spawn_enemy_drop(kind: String, at: Vector2, velocity: Vector2) -> ResourceNode:
@@ -446,6 +455,8 @@ func spawn_enemy_drop(kind: String, at: Vector2, velocity: Vector2) -> ResourceN
 	node.state = "moving"
 	node.velocity = velocity
 	resources.append(node)
+	# Le butin tombé avant la pause doit aussi survivre au rechargement.
+	persist_level_resources()
 	return node
 
 
@@ -493,11 +504,6 @@ func claim_remaining_items() -> Array:
 	for value in remaining_resources():
 		var node := value as ResourceNode
 		result.append(node.kind)
-		if node.kind == "res_cont" and source_state != null:
-			# La caisse restante est créditée au butin : elle doit aussi
-			# être marquée comme prise, sinon un rejeu en redonnerait une.
-			source_state.mark_container_taken(int(level.get("x", 0)),
-				int(level.get("y", 0)))
 	resources_stored += result.size()
 	return result
 
@@ -520,7 +526,11 @@ func release_loaded_items(kind_list: Array, at: Vector2,
 	if state != null:
 		state.crystals_collected -= dropped_crystals
 	unstore_items(kind_list.size())
-	return drop_items(kind_list, at)
+	var dropped := drop_items(kind_list, at)
+	# Le butin relâché redevient ramassable : on rafraîchit l'instantané
+	# immédiatement, sinon il disparaîtrait au prochain rechargement.
+	persist_level_resources()
+	return dropped
 
 
 func resource_count(kind: String = "") -> int:

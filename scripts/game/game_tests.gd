@@ -18,6 +18,8 @@ var _case := ""
 var _case_checks := 0
 var _case_failed := 0
 
+const CONTAINER_TEST_SAVE := "user://game_container_persistence_test.json"
+
 
 func run() -> Dictionary:
 	catalog = ModuleCatalog.new()
@@ -42,6 +44,7 @@ func run() -> Dictionary:
 	_test_state_transitions()
 	_test_resources()
 	_test_container_supply()
+	_test_container_persistence()
 	_test_assets()
 	_test_laser_l1_model()
 	_test_multiple_levels_and_configs()
@@ -940,6 +943,92 @@ func check_state_phase_name() -> void:
 	_check("nom de phase", GameState.Phase.WON == 2)
 
 
+func _container_nodes(environment: EnvironmentController) -> Array:
+	var result: Array = []
+	for value in environment.resources:
+		var node := value as ResourceNode
+		if node != null and node.kind == "res_cont":
+			result.append(node)
+	return result
+
+
+func _remove_container_test_save() -> void:
+	for suffix in ["", ".tmp", ".prev", ".bak"]:
+		var absolute := App.absolute_path(CONTAINER_TEST_SAVE + suffix)
+		if FileAccess.file_exists(absolute):
+			DirAccess.remove_absolute(absolute)
+
+
+func _test_container_persistence() -> void:
+	## Une planète forcée à deux caisses : on ramasse chacune à son tour, on
+	## sauvegarde le profil et on recharge. L’autre caisse doit rester au même
+	## endroit, sans régénération, quel que soit l’ordre de ramassage.
+	_start("caisses garanties et aléatoires après sauvegarde")
+	var base := _controller(_default_state(), 2)
+	var level_data := base.environment.level.duplicate(true)
+	level_data["containerChance"] = 1.0
+	var terrain := base.environment.terrain
+	var grabber := _module_of_type(base, 25)
+	_check("grappin disponible pour le test des caisses", grabber != null)
+	if grabber == null:
+		_end()
+		return
+	for pick_index in range(2):
+		var profile := _default_state()
+		grabber.loaded_items.clear()
+		grabber.current_loading = 0
+		var environment := EnvironmentController.new()
+		environment.setup(level_data, terrain, profile)
+		var crates := _container_nodes(environment)
+		_check("niveau 2 forcé : deux caisses", crates.size() == 2, str(crates.size()))
+		if crates.size() != 2:
+			continue
+		var picked := crates[pick_index] as ResourceNode
+		var survivor := crates[1 - pick_index] as ResourceNode
+		var picked_label := "première" if pick_index == 0 else "seconde"
+		var survivor_label := "seconde" if pick_index == 0 else "première"
+		var expected_position := survivor.position
+		picked.state = "tractor"
+		picked.module_id = grabber.id
+		picked.position = grabber.position
+		environment.update(base.ship, base.state)
+		_check("%s prise : une seule caisse restante" % picked_label,
+			environment.resource_count("res_cont") == 1,
+			str(environment.resource_count("res_cont")))
+		_check("%s chargée dans le grappin" % picked_label,
+			grabber.loaded_items.has("res_cont"))
+		var expected_snapshot := environment.snapshot_resources()
+		_remove_container_test_save()
+		_check("profil sauvegardé après la prise %s" % picked_label,
+			profile.save_to_file(CONTAINER_TEST_SAVE), profile.error)
+		var loaded := ShipState.new(catalog)
+		_check("profil rechargé après la prise %s" % picked_label,
+			loaded.load_from_file(CONTAINER_TEST_SAVE), loaded.error)
+		_check("ressources restantes sauvegardées avec la prise %s" % picked_label,
+			loaded.level_resources.has("2:0"))
+		_check("instantané complet sauvegardé après la prise %s" % picked_label,
+			JSON.stringify(loaded.level_resources.get("2:0", []))
+				== JSON.stringify(expected_snapshot))
+		var reloaded_environment := EnvironmentController.new()
+		reloaded_environment.setup(level_data, terrain, loaded)
+		var remaining := _container_nodes(reloaded_environment)
+		_check("%s restante disponible après rechargement" % survivor_label,
+			remaining.size() == 1, str(remaining.size()))
+		if remaining.size() == 1:
+			_check("%s restante au même endroit" % survivor_label,
+				(remaining[0] as ResourceNode).position.is_equal_approx(expected_position),
+				"%s != %s" % [str((remaining[0] as ResourceNode).position),
+					str(expected_position)])
+		_check("instantané complet restauré après la prise %s" % picked_label,
+			JSON.stringify(reloaded_environment.snapshot_resources())
+				== JSON.stringify(expected_snapshot))
+		_check("aucune caisse régénérée après la prise %s" % picked_label,
+			reloaded_environment.resource_count("res_cont") == 1,
+			str(reloaded_environment.resource_count("res_cont")))
+	_remove_container_test_save()
+	_end()
+
+
 func _test_container_supply() -> void:
 	_start("conteneurs par niveau")
 	var profile := _default_state()
@@ -988,18 +1077,27 @@ func _test_container_supply() -> void:
 	var grabber := _module_of_type(restored, 25)
 	if node != null and grabber != null:
 		restored.environment._collect(node, grabber, restored.ship, restored.state)
-	_check("caisse marquée au ramassage", profile.is_container_taken(0, 0))
-	profile.level_resources.erase("0:0")
+	var remaining_kinds: Array = []
+	for entry in profile.level_resources.get("0:0", []):
+		remaining_kinds.append(str((entry as Dictionary).get("kind", "")))
+	_check("caisse retirée de l'instantané au ramassage",
+		profile.level_resources.has("0:0") and not remaining_kinds.has("res_cont"),
+		str(remaining_kinds))
+	var paused := _controller(profile)
+	_check("niveau 0 : reprise sans caisse régénérée",
+		paused.environment.resource_count("res_cont") == 0,
+		str(paused.environment.resource_count("res_cont")))
+	profile.complete_level(0, 0)
 	var replay := _controller(profile)
-	_check("caisse garantie non rejouable",
+	_check("caisse garantie non rejouable après victoire",
 		replay.environment.resource_count("res_cont") == 0,
 		str(replay.environment.resource_count("res_cont")))
 	var legacy := _default_state()
 	legacy.level_resources["0:0"] = [{"kind": "res_C", "x": 120.0, "y": 120.0}]
-	var migrated := _controller(legacy)
-	_check("ancienne sauvegarde : caisse garantie ajoutée",
-		migrated.environment.resource_count("res_cont") == 1,
-		str(migrated.environment.resource_count("res_cont")))
+	var resumed := _controller(legacy)
+	_check("ancienne sauvegarde : aucun rattrapage de caisse",
+		resumed.environment.resource_count("res_cont") == 0,
+		str(resumed.environment.resource_count("res_cont")))
 	_end()
 
 

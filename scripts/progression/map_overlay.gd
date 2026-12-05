@@ -772,5 +772,11 @@ func _cancel() -> void:
 	var current_x := state.current_level.x if state != null else shift_x
 	if _panning or shift_x != current_x or not _is_at_home():
 		_recenter_on_current()
+		# MapScene.cancel() recentre puis décrit la planète courante, même si
+		# elle est terminée et n'est donc pas la sélection par défaut.
+		var current := _node_at_level(state.current_level.x, state.current_level.y) \
+			if state != null else {}
+		if not current.is_empty():
+			_select(current)
 		return
 	back_requested.emit()

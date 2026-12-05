@@ -507,10 +507,8 @@ func _return_to_hangar() -> void:
 		return
 	_apply_game_metadata()
 	_apply_loot()
-	if not _render_mode and _profile != null and controller.state.level_number != 0 \
-			and controller.state.phase != GameState.Phase.WON:
-		var key := "%d:%d" % [controller.state.level_x, controller.state.level_y]
-		_profile.level_resources[key] = controller.environment.snapshot_resources()
+	if not _render_mode and _profile != null and controller.state.phase != GameState.Phase.WON:
+		controller.environment.persist_level_resources()
 	_save_profile()
 	_leave_game()
 

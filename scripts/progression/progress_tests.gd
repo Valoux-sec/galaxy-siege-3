@@ -41,7 +41,6 @@ func run() -> Dictionary:
 	_test_resources_and_containers()
 	_test_achievements()
 	_test_unlock_rules()
-	_test_container_migration()
 	_test_save_roundtrip()
 	_test_save_validation()
 	_test_unreadable_saves()
@@ -1057,112 +1056,6 @@ func _test_unlock_rules() -> void:
 	_end()
 
 
-func _test_container_migration() -> void:
-	_start("container-migration")
-	var state := _state()
-	state.completed_levels.clear()
-	for level_x in range(4):
-		state.completed_levels["%d:0" % level_x] = true
-	state.containers = [3]
-	var legacy := state.to_dict()
-	legacy.erase("containerTaken")
-	var loaded := ShipState.new(catalog)
-	_check("ancien profil relu", loaded.from_dict(legacy), loaded.error)
-	_check("quatre caisses rattrapées", loaded.containers.size() == 5,
-		str(loaded.containers.size()))
-	var all_marked := true
-	for level_x in range(4):
-		all_marked = all_marked and loaded.is_container_taken(level_x, 0)
-	_check("planètes terminées marquées", all_marked)
-	_check("seconde lecture sans doublon", loaded.from_dict(loaded.to_dict())
-		and loaded.containers.size() == 5, str(loaded.containers.size()))
-	var marked := _state()
-	marked.completed_levels.clear()
-	marked.completed_levels["0:0"] = true
-	marked.completed_levels["1:0"] = true
-	marked.containers = [3]
-	marked.mark_container_taken(0, 0)
-	var marked_loaded := ShipState.new(catalog)
-	_check("profil à jour sans rattrapage",
-		marked_loaded.from_dict(marked.to_dict()) and marked_loaded.containers == [3],
-		str(marked_loaded.containers))
-	_remove_test_save()
-	var bak_state := _state()
-	bak_state.completed_levels.clear()
-	bak_state.completed_levels["0:0"] = true
-	bak_state.containers = [3]
-	var bak_json := bak_state.to_dict()
-	bak_json.erase("containerTaken")
-	var bak_file := FileAccess.open(TEST_SAVE + ".bak", FileAccess.WRITE)
-	if bak_file != null:
-		bak_file.store_string(JSON.stringify(bak_json) + "\n")
-		bak_file.close()
-	var repaired := ShipState.new(catalog)
-	_check("ancien .bak relu", repaired.load_from_file(TEST_SAVE), repaired.error)
-	_check("caisse du .bak rattrapée", repaired.containers.size() == 2,
-		str(repaired.containers.size()))
-	var repaired_text := ""
-	var repaired_file := FileAccess.open(TEST_SAVE, FileAccess.READ)
-	if repaired_file != null:
-		repaired_text = repaired_file.get_as_text()
-		repaired_file.close()
-	var repaired_json: Variant = JSON.parse_string(repaired_text)
-	_check("migration .bak écrite", typeof(repaired_json) == TYPE_DICTIONARY
-		and (repaired_json as Dictionary).has("containerTaken"))
-	var reloaded := ShipState.new(catalog)
-	_check("migration .bak non rejouée", reloaded.load_from_file(TEST_SAVE)
-		and reloaded.containers.size() == 2, str(reloaded.containers.size()))
-	# Sauvegarde principale et secours tous deux antérieurs au correctif :
-	# la migration doit mettre à jour les deux copies pour qu'un repli
-	# ultérieur ne crédite pas une seconde fois les mêmes planètes.
-	_remove_test_save()
-	var stale := _state()
-	stale.completed_levels.clear()
-	stale.completed_levels["0:0"] = true
-	stale.containers = [3]
-	var stale_json := stale.to_dict()
-	stale_json.erase("containerTaken")
-	for target in [TEST_SAVE, TEST_SAVE + ".bak"]:
-		var output := FileAccess.open(target, FileAccess.WRITE)
-		if output != null:
-			output.store_string(JSON.stringify(stale_json) + "\n")
-			output.close()
-	var both := ShipState.new(catalog)
-	_check("ancien profil principal relu", both.load_from_file(TEST_SAVE), both.error)
-	_check("caisse du profil principal rattrapée", both.containers.size() == 2,
-		str(both.containers.size()))
-	var updated_backup: Variant = null
-	var backup_file := FileAccess.open(TEST_SAVE + ".bak", FileAccess.READ)
-	if backup_file != null:
-		updated_backup = JSON.parse_string(backup_file.get_as_text())
-		backup_file.close()
-	_check("secours migré en même temps", typeof(updated_backup) == TYPE_DICTIONARY
-		and (updated_backup as Dictionary).has("containerTaken")
-		and (updated_backup as Dictionary).get("containers", []).size() == 2)
-	DirAccess.remove_absolute(App.absolute_path(TEST_SAVE))
-	var fallback := ShipState.new(catalog)
-	_check("repli sur le secours migré sans doublon",
-		fallback.load_from_file(TEST_SAVE) and fallback.containers.size() == 2,
-		str(fallback.containers.size()))
-	# Une coupure entre les deux renommages peut laisser le profil dans .old.
-	_remove_test_save()
-	var old_state := _state()
-	old_state.completed_levels.clear()
-	old_state.completed_levels["0:0"] = true
-	old_state.containers = [3]
-	var old_json := old_state.to_dict()
-	old_json.erase("containerTaken")
-	var old_file := FileAccess.open(TEST_SAVE + ".old", FileAccess.WRITE)
-	if old_file != null:
-		old_file.store_string(JSON.stringify(old_json) + "\n")
-		old_file.close()
-	var recovered_old := ShipState.new(catalog)
-	_check("profil récupéré depuis .old", recovered_old.load_from_file(TEST_SAVE)
-		and recovered_old.containers.size() == 2, str(recovered_old.containers.size()))
-	_remove_test_save()
-	_end()
-
-
 func _test_save_roundtrip() -> void:
 	_start("save")
 	_remove_test_save()
@@ -1181,7 +1074,6 @@ func _test_save_roundtrip() -> void:
 	state.tries = 5
 	state.score = 9001
 	state.containers = [4, -20, -30]
-	state.mark_container_taken(1, -1)
 	state.achievements["TEST"] = true
 	state.give_achievement("KILL3BOSS", 2)
 	var bought := state.buy_module(10, 2)
@@ -1200,8 +1092,6 @@ func _test_save_roundtrip() -> void:
 	_check("maxCompleted conservé", loaded.max_completed_level == 1)
 	_check("compteurs conservés", loaded.tries == 5 and loaded.score == 9001)
 	_check("conteneurs conservés", loaded.containers == [4, -20, -30])
-	_check("caisse prise conservée", loaded.is_container_taken(1, -1)
-		and not loaded.is_container_taken(1, 0))
 	_check("compteur de trophée conservé", loaded.achievement_progress("KILL3BOSS") == 2)
 	_check("trophée booléen conservé", bool(loaded.achievements.get("TEST", false)))
 	_check("déblocages conservés", ProgressRules.is_unlocked(loaded, 10, 2))
@@ -1257,25 +1147,13 @@ func _test_save_validation() -> void:
 	_check("coordonnées invalides refusées", not state.from_dict(bad_cell))
 	_check("profil toujours intact après coordonnées invalides",
 		state.is_valid() and state.modules.size() == 5)
-	var bad_container := state.to_dict()
-	bad_container["containerTaken"] = {"1:0": "oui"}
-	_check("caisse invalide refusée", not state.from_dict(bad_container))
-	_check("profil toujours intact après caisse invalide",
-		state.is_valid() and state.container_taken.is_empty())
-	var bad_key := state.to_dict()
-	bad_key["containerTaken"] = {"pas-une-cle": true}
-	_check("clé de caisse malformée refusée", not state.from_dict(bad_key))
-	bad_key["containerTaken"] = {"1:3": true}
-	_check("coordonnée de caisse hors carte refusée", not state.from_dict(bad_key))
-	_check("profil toujours intact après clé invalide",
-		state.is_valid() and state.container_taken.is_empty())
 	_remove_test_save()
 	_end()
 
 
 func _remove_test_save() -> void:
 	var absolute := App.absolute_path(TEST_SAVE)
-	for suffix in ["", ".tmp", ".prev", ".bak", ".old"]:
+	for suffix in ["", ".tmp", ".prev", ".bak"]:
 		if FileAccess.file_exists(absolute + suffix):
 			DirAccess.remove_absolute(absolute + suffix)
 

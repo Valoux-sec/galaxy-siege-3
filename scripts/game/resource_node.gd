@@ -48,12 +48,3 @@ func setup(kind_value: String, at: Vector2) -> void:
 
 func is_available() -> bool:
 	return state == "idle" or state == "tractor"
-
-
-func to_dict() -> Dictionary:
-	return {
-		"kind": kind,
-		"position": [position.x, position.y],
-		"state": state,
-		"module": module_id,
-	}

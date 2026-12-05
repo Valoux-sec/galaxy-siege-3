@@ -649,6 +649,11 @@ func _test_cancel_button() -> void:
 		overlay.shift_x == 0
 		and overlay.view_offset.distance_to(overlay._home_offset) <= 0.5,
 		"%d / %s" % [overlay.shift_x, overlay.view_offset])
+	_check("Annuler sélectionne la planète courante",
+		overlay.selected_key == MapModel.node_key(0, 0), overlay.selected_key)
+	_check("Annuler décrit la planète courante",
+		str(overlay.described_node().get("key", "")) == MapModel.node_key(0, 0),
+		str(overlay.described_node().get("key", "")))
 	_check("Annuler disparaît une fois la carte recalée",
 		not bool(overlay.button_visibility()["cancel"]))
 	_check("Annuler ne quitte pas la carte au premier appui",

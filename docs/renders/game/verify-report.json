@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 374,
+  "checks": 398,
   "failures": 0,
-  "cases": 21,
+  "cases": 22,
   "failureDetails": [],
   "caseResults": [
     {
@@ -92,7 +92,12 @@
     },
     {
       "case": "conteneurs par niveau",
-      "checks": 10,
+      "checks": 11,
+      "ok": true
+    },
+    {
+      "case": "caisses garanties et aléatoires après sauvegarde",
+      "checks": 23,
       "ok": true
     },
     {

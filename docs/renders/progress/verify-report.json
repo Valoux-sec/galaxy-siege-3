@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 287,
+  "checks": 267,
   "failures": [],
   "cases": [
     {
@@ -85,18 +85,13 @@
       "ok": true
     },
     {
-      "case": "container-migration",
-      "checks": 14,
-      "ok": true
-    },
-    {
       "case": "save",
-      "checks": 26,
+      "checks": 25,
       "ok": true
     },
     {
       "case": "save-validation",
-      "checks": 11,
+      "checks": 6,
       "ok": true
     },
     {

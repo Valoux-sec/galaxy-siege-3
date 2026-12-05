@@ -111,7 +111,7 @@ produisent les assets procéduraux. Les données sources ne sont pas supprimées
 Depuis la racine, avec Git Bash :
 
 ```bash
-GODOT="tools/godot/Godot_v4.7.2-stable_win64_console.exe"
+GODOT="${GODOT:-/c/Users/valen/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe}"
 
 "$GODOT" --headless --path . -- --verify-data
 "$GODOT" --headless --path . -- --verify-ship
@@ -129,10 +129,10 @@ GODOT="tools/godot/Godot_v4.7.2-stable_win64_console.exe"
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
-Résultat de référence (5 décembre 2026) : **2 447 vérifications logiques,
-0 échec** — ship 191, hangar-ui 120, game 374, enemies 884, audio 85,
-generators 72, progress 287, screens 27, modules 43, map-nav 66,
-crystal-return 244, reward-recovery 54 —, plus
+Résultat de référence (5 décembre 2026) : **2 505 vérifications logiques,
+0 échec** — ship 191, hangar-ui 120, game 398, enemies 884, audio 85,
+generators 72, progress 267, screens 27, modules 43, map-nav 106,
+crystal-return 258, reward-recovery 54 —, plus
 **128/128 niveaux** (**1 408** contrôles d'audit) et **11/11** scènes
 statiques sous les seuils. Les rapports sont écrits dans
 `docs/renders/*/verify-report.json` et `docs/audit/levels.json`.
@@ -159,28 +159,34 @@ fonctionnalité accessible par l'interface.
 
 ### Android
 
-Prérequis : JDK 21, Android SDK platform 36/build-tools 36.1.0, modèles Godot
-Android. Variables de signature à fournir par l'utilisateur (ne jamais les
-committer) :
+Prérequis installés localement : Temurin JDK 21, Android SDK platform
+36/build-tools 36.1.0, platform-tools et modèle de build Android de Godot.
+Les variables utilisateur sont persistées ; redémarrer Godot après leur
+création pour que l'éditeur les voie. Ne jamais committer le keystore ni son
+mot de passe :
 
 ```bash
-export JAVA_HOME="/c/Program Files/Java/jdk-21"
+export JAVA_HOME="$LOCALAPPDATA/Android/jdk-21"
 export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 export GRADLE_OPTS="-Dorg.gradle.daemon=false"
-export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="/chemin/absolu/keystore"
-export GODOT_ANDROID_KEYSTORE_RELEASE_USER="alias"
-export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="mot-de-passe"
+export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$LOCALAPPDATA/Android/keystores/galaxy-siege-release.keystore"
+export GODOT_ANDROID_KEYSTORE_RELEASE_USER="galaxysiege"
+export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$LOCALAPPDATA/Android/keystores/galaxy-siege-release-password.txt")"
 
 "$GODOT" --headless --path . \
   --export-release "Android APK" build/android/GalaxySiege3-0.10.0.apk
 "$GODOT" --headless --path . \
-  --export-release "Android AAB" build/android/GalaxySiege3-0.10.0.aab
+  --export-debug "Android APK" build/android/GalaxySiege3-0.10.0-debug.apk
 ```
 
 `GRADLE_OPTS` sans daemon est nécessaire pour que Godot rende la main après
-`[DONE] export`. La validation a utilisé une clé de **test** (DN
-`CN=Galaxy Siege 3 Reconstruction`), pas une identité de production.
+`[DONE] export`. La validation a utilisé une clé de **test locale** (DN
+`CN=Galaxy Siege 3 Reconstruction`), pas une identité de production. Le
+keystore et le mot de passe sont dans
+`%LOCALAPPDATA%\Android\keystores` ; les sauvegarder pour pouvoir signer les
+mises à jour. Le mot de passe est aussi dans les variables d'environnement
+utilisateur, et non dans ce dépôt.
 
 Contrôles :
 
@@ -190,18 +196,17 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
   build/android/GalaxySiege3-0.10.0.apk
 "$ANDROID_HOME/build-tools/36.1.0/apksigner.bat" verify --verbose --print-certs \
   build/android/GalaxySiege3-0.10.0.apk
-java -jar "$LOCALAPPDATA/Temp/godot_export_setup/bundletool.jar" \
-  validate --bundle=build/android/GalaxySiege3-0.10.0.aab
-"/c/Program Files/Java/jdk-21/bin/jarsigner" -verify \
-  build/android/GalaxySiege3-0.10.0.aab
 ```
 
-L'APK contient **804 `.ctex`** et `assets/Data/levels.json` avec le SHA-256
-source :
+Les deux APK contiennent **808 `.ctex`** et `assets/Data/levels.json` avec le
+SHA-256 source :
 
 ```
-2f6faaaac12ac033c82a07a7c8201e97b83fbbcd47b2a8c71e8fe366c6bdec52
+94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470
 ```
+
+Les empreintes des deux APK et de la clé de test sont consignées dans
+`build/android/BUILD-INFO.txt` et `build/android/SHA256SUMS.txt`.
 
 ## 6. Qualité et dettes techniques
 

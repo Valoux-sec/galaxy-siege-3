@@ -313,8 +313,9 @@ Table calculée (niveaux 1-10) : `docs/MODULE-TABLE.md` — à valider contre l'
   cellules isolées remplacées aléatoirement par la variante 15.
 - Ressources : cristaux (3 couleurs, 3 % de rares), carburant `min(4, niveau/2)`, un conteneur
   à 28 % si niveau > 1, ingénieurs et pilotes (1 par unité, plafonnés par `40 − stock` et
-  `45 − portSize`). La reconstruction garantit en plus une caisse par planète et retient la
-  prise dans `containerTaken` : voir [`COMPARAISON-ORIGINAL-RECONSTRUCTION.md`](COMPARAISON-ORIGINAL-RECONSTRUCTION.md) §4.3.
+  `45 − portSize`). La reconstruction garantit en plus une caisse par planète ; l'instantané
+  des ressources et l'état terminé de la planète évitent de la régénérer : voir
+  [`COMPARAISON-ORIGINAL-RECONSTRUCTION.md`](COMPARAISON-ORIGINAL-RECONSTRUCTION.md) §4.3.
 - Graine : `seed = x·17 + y·1825 + 266226` (`levelNum = x`).
 
 **Progression** — 128 niveaux (x 0…127), 3 rangées par colonne (Y = `3·x mod 5 − 2` ± 1). Un niveau est

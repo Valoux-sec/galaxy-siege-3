@@ -134,10 +134,12 @@ dans les limites.
 - `res_aust` ajoute le conteneur pilote `-20` (port +1) et `res_enginer` le
   conteneur ingénieur `-30` (ingénieur +1).
 - Une caisse de boss est garantie sur chaque planète neuve, plus 28 % de chance
-  d'une seconde après le niveau 1. La prise est sauvée dans `containerTaken`
-  pour ne pas régénérer la caisse garantie en rejouant une planète. Une
-  sauvegarde antérieure reçoit une fois une caisse par planète terminée, puis
-  le profil migré et son `.bak` sont réécrits immédiatement.
+  d'une seconde après le niveau 1. Les ressources restant au sol sont figées
+  dans `levelResources` à chaque retrait ou dépôt, niveau 0 compris : une
+  sauvegarde/relecture restaure exactement cet instantané sans en régénérer.
+  Une planète terminée ne reçoit plus de caisse garantie, mais conserve le
+  tirage aléatoire d'origine. Aucun conteneur n'est crédité rétroactivement à
+  un ancien profil.
 - `res_C` n'a aucune branche dans `Resource.as` ; il est crédité en cristaux
   ordinaires par `GameScreen._apply_loot`, à la victoire ou au retour.
 - À la victoire, les matériaux encore sur la planète (cristaux, R/G/B,
@@ -210,19 +212,21 @@ tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verif
 tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-game
 tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-enemies
 tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-generators
+tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-map-nav
 ```
 
 Résultats :
 
 | Suite | Résultat |
 | --- | --- |
-| `verify-progress` | **132 contrôles, 0 échec**, 12 cas |
+| `verify-progress` | **267 contrôles, 0 échec**, 19 cas |
 | `verify-data` | 12 fichiers JSON valides, 0 erreur |
-| `verify-ship` | 160 contrôles, 0 échec |
-| `verify-hangar-ui` | 26 contrôles, 0 échec |
-| `verify-game` | 214 contrôles, 0 échec |
-| `verify-enemies` | 247 contrôles, 0 échec |
+| `verify-ship` | 191 contrôles, 0 échec |
+| `verify-hangar-ui` | 120 contrôles, 0 échec |
+| `verify-game` | 398 contrôles, 0 échec |
+| `verify-enemies` | 884 contrôles, 0 échec |
 | `verify-generators` | 72 contrôles, 0 échec |
+| `verify-map-nav` | 106 contrôles, 0 échec |
 
 `verify-progress` couvre notamment :
 
@@ -265,8 +269,8 @@ et ne doivent pas être présentés comme validés :
    scènes extraites et les captures, mais ne sont pas un pixel-diff. La carte
    défile en continu et sa grille de fond suit le glissement avec le
    parallaxe de l'AS3 (`x_shift += xSpeed / -128`, soit un demi-pixel de
-   grille par pixel de carte) ; le débattement vertical reste borné à ±90 px,
-   avec retour en place au relâchement. Aux bords horizontaux, la carte et la
+   grille par pixel de carte) ; le débattement vertical est borné à ±400 px,
+   sans retour automatique au relâchement. Aux bords horizontaux, la carte et la
    grille s'arrêtent net, alors que `MScrollLayer` laissait un dépassement
    élastique dans l'AS3. Les captures au repos partent d'un décalage nul ;
    `map-parallax` fixe un décalage constant, indépendant du temps.

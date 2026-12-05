@@ -49,6 +49,7 @@ func _run() -> void:
 	await _test_victory_after_drop()
 	await _test_crew_generation()
 	await _test_crew_recovery()
+	await _test_container_persistence_flow()
 	await _finish()
 
 
@@ -192,8 +193,6 @@ func _test_victory_leftovers() -> void:
 		and profile.crystals_g == 2 and profile.crystals_b == 3)
 	_check("butin restant : conteneurs crédités", profile.containers.size() == 3
 		and profile.containers.count(-20) == 1 and profile.containers.count(-30) == 1)
-	_check("butin restant : caisse garantie marquée",
-		profile.is_container_taken(0, 0))
 	_check("butin restant : sauvetages comptés",
 		profile.achievement_progress("SAVE20") == 2,
 		str(profile.achievement_progress("SAVE20")))
@@ -216,8 +215,7 @@ func _test_victory_leftovers() -> void:
 		"%d != %d" % [reloaded.crystals, 7 + reward])
 	_check("butin restant : couleurs persistées", reloaded.crystals_r == 2
 		and reloaded.crystals_g == 2 and reloaded.crystals_b == 3)
-	_check("butin restant : conteneurs persistés", reloaded.containers.size() == 3
-		and reloaded.is_container_taken(0, 0))
+	_check("butin restant : conteneurs persistés", reloaded.containers.size() == 3)
 	_check("butin restant : niveau terminé", reloaded.is_level_completed(0, 0))
 	_check("butin restant : restes non sauvegardés",
 		not reloaded.level_resources.has("0:0"))
@@ -446,6 +444,97 @@ func _test_crew_recovery() -> void:
 		_check("victoire efface les ressources sauvegardées", not after_engineer.level_resources.has("%d:0" % level_number))
 
 
+func _test_container_persistence_flow() -> void:
+	## Parcours réel : GameController forcé à deux caisses, ramassage par la
+	## mise à jour du grappin, sauvegarde de pause, rechargement et reprise.
+	var path := test_dir.path_join("containers.json")
+	var profile := ShipState.create_default(catalog)
+	var controller := GameController.new()
+	var setup_ok := controller.setup(profile, 2)
+	_check("caisses : contrôleur initialisé", setup_ok, controller.level.error)
+	if not setup_ok:
+		return
+	var level_data := controller.environment.level.duplicate(true)
+	level_data["containerChance"] = 1.0
+	controller.environment.setup(level_data, controller.environment.terrain, profile)
+	var crates: Array = []
+	for value in controller.environment.resources:
+		var node := value as ResourceNode
+		if node != null and node.kind == "res_cont":
+			crates.append(node)
+	_check("caisses : deux caisses présentes", crates.size() == 2, str(crates.size()))
+	if crates.size() != 2:
+		return
+	var picked := crates[0] as ResourceNode
+	var survivor := crates[1] as ResourceNode
+	var expected_position := survivor.position
+	if not Router.goto("game", {"state": profile, "savePath": path, "level": 2,
+			"controller": controller, "returnRoute": "hangar"}):
+		_check("caisses : lancement du jeu", false)
+		return
+	var game := Router.current_screen as GameScreen
+	if game == null or game.controller == null:
+		_check("caisses : écran de jeu disponible", false)
+		return
+	game.set_process(false)
+	var grabber := controller.ship.grabbers()[0] as GameShipModule
+	if grabber == null:
+		_check("caisses : grappin disponible", false)
+		return
+	picked.state = "tractor"
+	picked.module_id = grabber.id
+	picked.position = grabber.position
+	controller.environment.update(controller.ship, controller.state)
+	_check("caisses : caisse ramassée", grabber.loaded_items.has("res_cont"))
+	_check("caisses : autre caisse encore au sol", controller.environment.resource_count("res_cont") == 1)
+	var crystal: ResourceNode = null
+	for value in controller.environment.resources:
+		var node := value as ResourceNode
+		if node != null and node.kind == "res_C":
+			crystal = node
+			break
+	_check("caisses : cristal disponible", crystal != null)
+	if crystal != null:
+		crystal.state = "tractor"
+		crystal.module_id = grabber.id
+		crystal.position = grabber.position
+		controller.environment.update(controller.ship, controller.state)
+	_check("caisses : cristal normal ramassé après la caisse", grabber.loaded_items.has("res_C"))
+	var spawned := controller.environment.spawn_enemy_drop("res_C",
+		grabber.position + Vector2(120.0, 0.0), Vector2(1.0, 0.0))
+	_check("caisses : butin d'ennemi apparu", spawned != null)
+	var expected_snapshot := controller.environment.snapshot_resources()
+	game.call("handle_app_pause")
+	var loaded := ShipState.new(catalog)
+	_check("caisses : profil relu après sauvegarde de pause", loaded.load_from_file(path), loaded.error)
+	_check("caisses : ressources sauvegardées",
+		JSON.stringify(loaded.level_resources.get("2:0", []))
+			== JSON.stringify(expected_snapshot))
+	if not Router.goto("game", {"state": loaded, "savePath": path, "level": 2}):
+		_check("caisses : reprise du jeu", false)
+		return
+	var resumed := Router.current_screen as GameScreen
+	if resumed == null or resumed.controller == null:
+		_check("caisses : contrôleur de reprise disponible", false)
+		return
+	resumed.set_process(false)
+	_check("caisses : instantané complet restauré",
+		JSON.stringify(resumed.controller.environment.snapshot_resources())
+			== JSON.stringify(expected_snapshot))
+	var remaining: ResourceNode = null
+	for value in resumed.controller.environment.resources:
+		var node := value as ResourceNode
+		if node != null and node.kind == "res_cont":
+			remaining = node
+	_check("caisses : autre caisse restaurée", remaining != null)
+	if remaining != null:
+		_check("caisses : autre caisse à sa position", remaining.position.is_equal_approx(expected_position),
+			"%s != %s" % [str(remaining.position), str(expected_position)])
+	_check("caisses : aucune caisse régénérée",
+		resumed.controller.environment.resource_count("res_cont") == 1,
+		str(resumed.controller.environment.resource_count("res_cont")))
+
+
 func _collect(controller: GameController, module: GameShipModule, kind: String) -> void:
 	var resource := ResourceNode.new()
 	resource.setup(kind, module.position)
@@ -462,7 +551,7 @@ func _finish() -> void:
 	Audio.stop_music()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	for scenario in ["intact", "lost", "recovered", "victory", "defeat", "crew", "leftovers", "dropped"]:
+	for scenario in ["intact", "lost", "recovered", "victory", "defeat", "crew", "leftovers", "dropped", "containers"]:
 		for suffix in [".json", ".json.tmp", ".json.bak"]:
 			var file := ProjectSettings.globalize_path(test_dir.path_join(scenario + suffix))
 			if FileAccess.file_exists(file):
