@@ -6,6 +6,7 @@ extends RefCounted
 ## profil réel. Les contrôles portent sur le chargement des routes, la
 ## conservation de l'état, les cinq trophées et la validation de WINNER.
 
+const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const ROUTES := ["main_menu", "trophies", "winroom", "craft"]
 const SCENES := {
 	"main_menu": "res://scenes/main_menu.tscn",
@@ -24,6 +25,7 @@ var _case_failed := 0
 
 func run() -> Dictionary:
 	_test_routes()
+	_test_layout()
 	_test_main_menu()
 	_test_trophies()
 	_test_winroom()
@@ -66,6 +68,33 @@ func _test_routes() -> void:
 			ResourceLoader.exists(str(SCENES[route])))
 	var pack := load(str(SCENES["main_menu"])) as PackedScene
 	_check("menu principal instanciable", pack != null)
+	_end()
+
+
+func _test_layout() -> void:
+	## Le stage doit remplir la largeur sur les formats proches, sans rogner le
+	## contenu ; les formats très différents conservent leurs proportions.
+	_start("layout")
+	var stage := Control.new()
+	stage.size = Vector2(App.STAGE_SIZE)
+	STAGE_LAYOUT.apply(stage, Vector2(1280, 720))
+	_check("16:9 remplit toute la fenêtre", stage.position.is_zero_approx()
+		and is_equal_approx(stage.size.x * stage.scale.x, 1280.0)
+		and is_equal_approx(stage.size.y * stage.scale.y, 720.0))
+	STAGE_LAYOUT.apply(stage, Vector2(1920, 1111))
+	_check("fenêtre maximisée réelle remplie", stage.position.is_zero_approx()
+		and stage.scale.x > stage.scale.y
+		and is_equal_approx(stage.size.x * stage.scale.x, 1920.0)
+		and is_equal_approx(stage.size.y * stage.scale.y, 1111.0))
+	STAGE_LAYOUT.apply(stage, Vector2(1536, 960))
+	_check("16:10 remplit la largeur sans étirer", is_zero_approx(stage.position.x)
+		and stage.scale.is_equal_approx(Vector2.ONE * stage.scale.x)
+		and is_equal_approx(stage.size.x * stage.scale.x, 1536.0),
+		"%s / %s / %.2f" % [stage.position, stage.scale, stage.size.x * stage.scale.x])
+	STAGE_LAYOUT.apply(stage, Vector2(3440, 1440))
+	_check("ultra-large conserve les proportions",
+		stage.scale.is_equal_approx(Vector2.ONE * stage.scale.x))
+	stage.free()
 	_end()
 
 
@@ -135,6 +164,10 @@ func _test_craft() -> void:
 		_end()
 		return
 	_check("état conservé", screen.call("get_state") == state)
+	var base_view = screen.get("_base_view")
+	var hidden_names: PackedStringArray = base_view.get("hidden_names") \
+		if base_view != null else PackedStringArray()
+	_check("panneau de stock coupé masqué", hidden_names.has("defaultAcceptor"))
 	var overlay = screen.get("overlay")
 	_check("couche atelier présente", overlay != null)
 	if overlay != null:

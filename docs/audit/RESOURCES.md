@@ -14,11 +14,11 @@ Version **0.10.0-step10**. Sources : `Data/*.json`, `assets/`, inventaire
 | Objets | 127 | registre chargé |
 | Animations utilisées | 156 | références résolues |
 | Sons / musiques MP3 | 62 | 18 musiques + 44 effets |
-| Polices TTF | 2 | importées |
+| Polices TTF | 2 définitions, 1 importée | `Data/fonts.json` ; seule `172_Days.ttf` est copiée dans `assets/fonts/` |
 | Modules | 17 types | catalogue chargé |
 
 Les 766 PNG sont copiés vers `assets/sprites/decompiled/` par
-`tools/sync_export_assets.py` avant l'export ; l'APK final contient **804
+`tools/sync_export_assets.py` avant l'export ; l'APK final contient **808
 fichiers `.ctex`** (sprites, icônes et ressources associées).
 
 ## 2. Couverture graphique
@@ -62,24 +62,26 @@ niveau statique**, pas les animations.
 ## 3. Audio : les 62 MP3
 
 `Data/sounds.json` contient 62 entrées : **18 musiques** et **44 effets**.
-`--verify-audio` effectue 85 contrôles (inventaire, catalogue, musiques de
-scène, boss, mappings gameplay/UI, gestionnaire et audio de partie), sans
-échec. Les 62 fichiers sont présents et importables. L'écoute physique de
+`--verify-audio` effectue 105 contrôles (inventaire, catalogue, musiques de
+scène, variantes de niveau, boss, mappings gameplay/UI, gestionnaire et audio
+de partie), sans échec. Les 62 fichiers sont présents et importables. L'écoute physique de
 chaque piste n'a pas été réalisée.
 
 ### 3.1 Statuts d'utilisation
 
+Les statuts du catalogue ne se confondent pas avec les IDs réellement joués :
+59 IDs sont joués, tandis que 39, 41 et 62 ne le sont pas.
+
 | Statut | Nombre | Identifiants / justification |
 | --- | ---: | --- |
-| Confirmés et déclenchés | **53** | musiques de scènes, boss, tirs, impacts, modules, UI, victoire/défaite |
-| Confirmés mais inatteignables | **3** | 1 trophée (écran absent), 26 explosion nucléaire (module 55 non simulé), 56 appel du support (module 57 non simulé) |
-| Incertains | **2** | 38 soin, 39 téléportation : aucun appel `Sounder.snd()` identifié |
-| Inutilisés | **4** | 58, 60, 61, 62 : aucune musique de scène ni appel `Music.playMusic()` |
+| Confirmés (`confirmed`) | **59** | musiques de scènes, boss, 58/60/61 selon le niveau, tirs, impacts, modules 55/56/57, UI, victoire/défaite |
+| Confirmé, inatteignable (`confirmed-unreachable`) | **1** | 1 : notification de trophée, jouée sans animation dédiée |
+| Incertains (`uncertain`) | **1** | 39 téléportation : aucun appel `Sounder.snd()` identifié |
+| Inutilisés (`unused`) | **1** | 62 : aucune musique de scène ni appel `Music.playMusic()` |
 
-Les 4 musiques inutilisées sont `1125_Mus_f3_2_i.mp3`,
-`1127_Mus_fn3.mp3`, `1128_Mus_fn3_i.mp3` et `1129_Mus_fn3_i2.mp3`. Leur
-absence d'appel est justifiée par l'analyse AS3 ; elles ne sont pas jouées
-arbitrairement.
+La seule musique inutilisée est `1129_Mus_fn3_i2.mp3` (62). Les pistes 58,
+60 et 61 sont jouées par `GameScreen` selon `niveau % 3`, conformément à
+`GameplayScene.as`.
 
 ### 3.2 Boucles, volumes et superpositions
 
@@ -92,15 +94,15 @@ frame) ; les superpositions normales de musique et d'effets restent possibles.
 Aucune coupure ou superposition anormale n'a été constatée par les tests
 automatiques, mais cela ne remplace pas une écoute.
 
-Les pistes 58 et 60–62 restent dans les assets pour préserver l'original ; les
-pistes 1, 26 et 56 restent également, bien que leurs fonctionnalités ne soient
-pas accessibles.
+Les pistes 58/60/61 sont désormais jouées par `GameScreen` ; 26 et 56 sont
+joués par les modules 55/57, et 1 est joué à la sélection d'un trophée. Les
+IDs 39, 41 et 62 restent les trois seuls non joués.
 
 ## 4. Ce qui manque ou reste incertain
 
 - trois textures sans sprite (emplacements/libellé) ;
 - 261 frames de clips non utilisées par le jeu actuel, conservées ;
 - animations de boss et effets runtime partiellement reproduits ;
-- 9 sons non exercés (3 inatteignables, 2 incertains, 4 inutilisés) ;
+- 2 sons incomplets (1 notification, 41 `details`), 1 incertain (39), 1 inutilisé (62) ;
 - écoute et mesure de volume non réalisées ;
 - aucun test Android audio (pas d'appareil).

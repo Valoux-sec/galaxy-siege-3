@@ -21,9 +21,19 @@ var _case_failed := 0
 
 
 func run() -> Dictionary:
+	## La suite ne vérifie pas l'audio : couper les lectures évite de laisser
+	## des MP3 de fixtures actifs à la sortie du processus.
+	var fx_before := Audio.fx_enabled
+	var music_before := Audio.music_enabled
+	Audio.fx_enabled = false
+	Audio.music_enabled = false
+	Audio.stop_all_sfx()
+	Audio.stop_music(false)
 	catalog = ModuleCatalog.new()
 	if not catalog.loaded:
 		_check("catalogue chargé", false, catalog.error)
+		Audio.fx_enabled = fx_before
+		Audio.music_enabled = music_before
 		return _report()
 	_test_initial_state()
 	_test_availability_and_128_levels()
@@ -44,6 +54,8 @@ func run() -> Dictionary:
 	_test_save_roundtrip()
 	_test_save_validation()
 	_test_unreadable_saves()
+	Audio.fx_enabled = fx_before
+	Audio.music_enabled = music_before
 	return _report()
 
 
@@ -892,7 +904,6 @@ func _test_shop_scene_input() -> void:
 		else (tree.root.get_child(0) if tree.root.get_child_count() > 0 else tree.root)
 	parent.add_child(host)
 	var screen := packed.instantiate() as Control
-	screen.size = Vector2(App.STAGE_SIZE)
 	host.add_child(screen)
 	if screen.get("overlay") == null:
 		## `_ready` peut être différé d'une frame hors d'une scène principale :

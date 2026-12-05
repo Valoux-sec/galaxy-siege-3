@@ -16,8 +16,9 @@ test en validation.
    mais l'APK n'a pas été rejoué sur un appareil de référence.
 4. **Écoute audio** : les 62 MP3 sont présents et catalogués, mais aucune
    écoute intégrale ni mesure de volume/boucle n'a été faite.
-5. **Signature de production** : APK/AAB utilisent un certificat de test
-   `CN=Galaxy Siege 3 Reconstruction`; l'exe Windows n'est pas signé.
+5. **Signature de production** : l'APK release/debug (et l'AAB historique)
+   utilise un certificat de test `CN=Galaxy Siege 3 Reconstruction` ; l'exe
+   Windows n'est pas signé.
 
 ## 2. Tests non réalisés
 
@@ -36,8 +37,8 @@ test en validation.
 
 ## 3. Différences fonctionnelles avec l'original
 
-12. `details`, `recordsRoom` et `craft` absents ; `mainMenu`, `trophyRoom` et
-    `winroom` sont désormais routés.
+12. `details` et `recordsRoom` absents ; `mainMenu`, `trophyRoom`, `winroom` et
+    `craft` sont désormais routés.
 13. `GameplayScene.reset()` final absent : la progression de partie est
     conservée après `winroom`, alors que l'AS3 la vide.
 14. IAP et paquets de cristaux absents ; modules premium visibles mais non
@@ -66,16 +67,18 @@ test en validation.
 
 ## 5. Audio non exercé
 
-29. 3 sons confirmés mais inatteignables : 1 (trophée), 26 (nucléaire),
-    56 (appel).
-30. 2 sons incertains : 38 (soin), 39 (téléportation).
-31. 4 musiques inutilisées : 58, 60, 61, 62.
+29. 2 sons confirmés mais incomplets : 1 (animation de trophée absente) et
+    41 (`details` absent).
+30. 1 son incertain : 39 (téléportation).
+31. 1 musique inutilisée : 62 ; 58/60/61 sont désormais câblées dans
+    `GameScreen` selon `niveau % 3`.
 32. Aucune preuve d'absence de coupure/superposition anormale à l'oreille.
 
 ## 6. Avertissements techniques de sortie
 
-33. `--verify-game` signale 161 instances ObjectDB et 5 ressources à la
-    sortie, provenant des contrôleurs de la suite.
+33. `--verify-game` signale 212 instances ObjectDB et 5 ressources à la
+    sortie, `--verify-audio` 97 instances et 5 ressources, provenant des
+    contrôleurs et fixtures des suites.
 34. `--verify-screens` signale 6 instances ObjectDB, écrans de test libérés
     par `free()`.
 35. Certains lancements hangar/jeu ont déjà signalé 2 instances ObjectDB ;
@@ -92,8 +95,8 @@ test en validation.
     la version Windows.
 39. Les contrôles tactiles sont dessinés et testés en logique, mais leur
     comportement sur un écran tactile réel est inconnu.
-40. L'APK/AAB a une identité de test ; l'installation et la mise à jour d'une
-    version de production ne sont pas validées.
+40. L'APK (et l'AAB historique) a une identité de test ; l'installation et la
+    mise à jour d'une version de production ne sont pas validées.
 
 ## 8. Conséquence
 

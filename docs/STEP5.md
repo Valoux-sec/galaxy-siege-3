@@ -1,5 +1,8 @@
 # Étape 5 — Ennemis, vagues et base-boss
 
+> Journal historique. Les commandes ci-dessous utilisent `$GODOT` ; définissez-le
+> avec `GODOT="${GODOT:-godot}"` ou le chemin complet du binaire console.
+
 Statut : **implémentée, intégrée, testée, rendue et reproductible**. Cette étape
 reconstitue les aliens de vague, l'espion, les vagues, la base alien complète,
 ses tourelles, œufs, faisceaux, rayons, bras ravisseur et le cœur. L'étape 6
@@ -299,7 +302,7 @@ Modifiés :
 Commande :
 
 ```bash
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-enemies
+"$GODOT" --headless --path . -- --verify-enemies
 ```
 
 Résultat :
@@ -393,10 +396,10 @@ n'est implémenté. L'étape 6 ne doit pas commencer sans validation explicite.
 
 ```bash
 # tests
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-enemies
+"$GODOT" --headless --path . -- --verify-enemies
 
 # captures (une fenêtre Godot est nécessaire pour le rendu)
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --render-enemies
+"$GODOT" --path . -- --render-enemies
 
 # planche
 python tools/compare_enemies.py

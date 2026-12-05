@@ -34,7 +34,37 @@ const GRID_ORIGIN := Vector2(278, 110)
 const CELL := 50.0
 const GRID_RECT := Rect2(253, 85, 450, 250)
 const DRAG_THRESHOLD := 7.0
-const STORE_COLUMNS := 4
+## L'Acceptor d'origine accepte 4 colonnes dans un rectangle de 200 px, mais
+## le panneau visible du hangar s'arrête vers x=180 : la 4e colonne dessinait
+## son module hors de l'HUD. On garde le pas de 50 px, on décale l'origine à
+## x=32 pour la marge d'un sprite 64 et on passe à 3 colonnes.
+const STORE_COLUMNS := 3
+## Zone visible du panneau d'inventaire (bordures comprises), pour les tests
+## de débordement.
+const STORE_HUD_RECT := Rect2(0, 18, 180, 347)
+## Le plus grand sprite de module est un carré de 64 x 64 : on garde 32 px
+## de marge autour de chaque centre du stock, même pour les canons générés.
+## Les canons de haut niveau sont décalés par leur `midPoint` ; la couche de
+## découpe ci-dessous arrête donc aussi tout art qui dépasserait encore.
+const STORE_ART_HALF := 32.0
+
+
+class StoreLayer extends Control:
+	## Peintre séparé : le parent `clip_contents` découpe ce nœud à l'HUD, ce
+	## qu'un `_draw` direct sur HangarOverlay ne permettrait pas.
+	var painter: Callable = Callable()
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_process(true)
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		if painter.is_valid():
+			painter.call(self)
+
 
 var state: ShipState = null
 var selected_id := ""
@@ -66,6 +96,8 @@ var _status_timer := 0.0
 var time_frozen := false
 var flame_clock := 0.0
 var _status_error := false
+var _store_clip: Control = null
+var _store_layer: StoreLayer = null
 
 
 func _ready() -> void:
@@ -74,8 +106,31 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_entered.connect(_mouse_entered)
 	mouse_exited.connect(_mouse_exited)
+	_build_store_layer()
 	set_process(true)
 	queue_redraw()
+
+
+func _build_store_layer() -> void:
+	## Le stock est dessiné sous l'overlay, dans un contrôle qui coupe ses
+	## débordements au panneau : même un canon décalé ne peut pas sortir de
+	## l'inventaire. `show_behind_parent` laisse le fantôme de glisser au-dessus.
+	_store_clip = Control.new()
+	_store_clip.name = "StoreClip"
+	_store_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_store_clip.clip_contents = true
+	_store_clip.show_behind_parent = true
+	_store_clip.position = STORE_HUD_RECT.position
+	_store_clip.size = STORE_HUD_RECT.size
+	add_child(_store_clip)
+	_store_layer = StoreLayer.new()
+	_store_layer.name = "StoreLayer"
+	_store_layer.painter = _draw_store_layer
+	# Le peintre utilise les coordonnées absolues du hangar ; le clip, lui,
+	# commence sous le bord supérieur du panneau.
+	_store_layer.position = -STORE_HUD_RECT.position
+	_store_layer.size = STORE_HUD_RECT.size
+	_store_clip.add_child(_store_layer)
 
 
 func set_state(value: ShipState, select_id: String = "") -> void:
@@ -139,7 +194,6 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	_draw_cells()
 	_draw_links()
-	_draw_store_modules()
 	_draw_ship_modules()
 	_draw_drag()
 	_draw_range_circle()
@@ -240,14 +294,19 @@ func _draw_links() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-func _draw_store_modules() -> void:
+func _draw_store_layer(canvas: CanvasItem) -> void:
+	_draw_store_modules(canvas)
+	_draw_store_highlights(canvas)
+
+
+func _draw_store_modules(canvas: CanvasItem) -> void:
 	if state == null:
 		return
 	var store := _visible_store_modules()
 	for index in range(store.size()):
 		var module: ShipModule = store[index]
 		var center := _store_position(index, store.size())
-		_draw_module(module, center, false)
+		_draw_module(module, center, false, canvas)
 
 
 func _draw_ship_modules() -> void:
@@ -257,7 +316,8 @@ func _draw_ship_modules() -> void:
 	for module in state.get_ship_modules():
 		if module.id == drag_id:
 			continue
-		_draw_module(module, cell_center(module.cell), false, engines.has(module.id))
+		_draw_module(module, cell_center(module.cell), false, self,
+			engines.has(module.id))
 
 
 func _engine_module_ids() -> Array:
@@ -311,15 +371,16 @@ func is_frozen_at(frames: float) -> bool:
 		fposmod(frames, HangarAssets.FLAME_CYCLE))
 
 
-func _draw_engine(center: Vector2) -> void:
+func _draw_engine(center: Vector2, canvas: CanvasItem) -> void:
 	var root := HangarAssets.MODULE_ART_ROTATION
 	var plate := HangarAssets.texture(79, 0)
 	if plate != null:
 		var size := plate.get_size()
-		draw_set_transform(center + HangarAssets.ENGINE_PLATE_OFFSET.rotated(root),
+		canvas.draw_set_transform(center + HangarAssets.ENGINE_PLATE_OFFSET.rotated(root),
 			root, Vector2.ONE)
-		draw_texture_rect(plate, Rect2(-size / 2.0, size), false, Color(1, 1, 1, 0.85))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		canvas.draw_texture_rect(plate, Rect2(-size / 2.0, size), false,
+			Color(1, 1, 1, 0.85))
+		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Flamme : la timeline `engine.f.tl` tourne dans le hangar, avec le même
 	# calage que la vue en vol (bord visible collé à la plaque).
 	var flame := HangarAssets.texture(119, 0)
@@ -327,21 +388,21 @@ func _draw_engine(center: Vector2) -> void:
 		return
 	var flame_size := flame.get_size()
 	var pose := flame_pose()
-	draw_set_transform(center + Vector2(pose.y, 0).rotated(root),
+	canvas.draw_set_transform(center + Vector2(pose.y, 0).rotated(root),
 		root, Vector2(pose.x, 1))
-	draw_texture_rect(flame, Rect2(-flame_size / 2.0, flame_size), false,
+	canvas.draw_texture_rect(flame, Rect2(-flame_size / 2.0, flame_size), false,
 		Color(1, 1, 1, 1))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_module(module: ShipModule, center: Vector2, ghost: bool,
-		with_engine: bool = false) -> void:
+		canvas: CanvasItem, with_engine: bool = false) -> void:
 	var layers := HangarAssets.module_layers(module)
 	# Module.getNew tourne le module de -90° : l'art et les offsets des couches
 	# suivent la même rotation qu'en vol (HangarAssets.layer_pose).
 	if with_engine:
-		_draw_engine(center)
-	HangarAssets.draw_layers(self, center, layers, 1.0, 0.72 if ghost else 1.0)
+		_draw_engine(center, canvas)
+	HangarAssets.draw_layers(canvas, center, layers, 1.0, 0.72 if ghost else 1.0)
 
 
 func _draw_drag() -> void:
@@ -353,7 +414,7 @@ func _draw_drag() -> void:
 	var center := drag_position
 	if point_in_grid(drag_position):
 		center = cell_center(cell_at(drag_position))
-	_draw_module(module, center, true)
+	_draw_module(module, center, true, self)
 	if point_in_grid(drag_position):
 		var cell := cell_at(drag_position)
 		var ok := _can_preview(module, cell)
@@ -403,30 +464,36 @@ func _draw_highlights() -> void:
 			continue
 		var center := cell_center(module.cell)
 		if module.id == selected_id:
-			_draw_highlight(center, 0.92)
+			_draw_highlight(center, 0.92, self)
 		elif module.id == hover_id:
-			_draw_highlight(center, 0.42)
+			_draw_highlight(center, 0.42, self)
+
+
+func _draw_store_highlights(canvas: CanvasItem) -> void:
+	if state == null:
+		return
+	var hover_id := _module_at(mouse_position) if mouse_inside and drag_id.is_empty() else ""
 	var store := _visible_store_modules()
 	for index in range(store.size()):
 		var module: ShipModule = store[index]
 		var center := _store_position(index, store.size())
 		if module.id == selected_id:
-			_draw_highlight(center, 0.92)
+			_draw_highlight(center, 0.92, canvas)
 		elif module.id == hover_id:
-			_draw_highlight(center, 0.42)
+			_draw_highlight(center, 0.42, canvas)
 
 
-func _draw_highlight(center: Vector2, alpha: float) -> void:
+func _draw_highlight(center: Vector2, alpha: float, canvas: CanvasItem) -> void:
 	var texture := HangarAssets.texture(75, 0)
 	if texture == null:
-		draw_rect(Rect2(center - Vector2(27, 27), Vector2(54, 54)),
+		canvas.draw_rect(Rect2(center - Vector2(27, 27), Vector2(54, 54)),
 			Color(0.36, 0.95, 0.68, alpha * 0.45), false, 2.0)
 		return
 	var size := texture.get_size()
-	draw_set_transform(center, 0.0, Vector2.ONE)
-	draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
+	canvas.draw_set_transform(center, 0.0, Vector2.ONE)
+	canvas.draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 		Color(1, 1, 1, alpha))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_top_bar() -> void:
@@ -977,15 +1044,17 @@ func _visible_store_modules() -> Array:
 
 
 func _store_position(index: int, count: int) -> Vector2:
-	# Acceptor.realignAll() pour `defaultAcceptor` : 4 colonnes, 50 px,
-	# origine (-71, -135) relative au panneau (100, 190).
+	# Acceptor.realignAll() pour `defaultAcceptor` : pas de 50 px, 3 colonnes
+	# pour rester dans le panneau visible. Le x est décalé de 29 à 32 px pour
+	# laisser la demi-largeur d'un sprite 64 x 64 dans l'HUD.
 	var rows := maxi(1, int(ceil(float(count) / float(STORE_COLUMNS))))
 	var spacing_y := 50.0
 	if rows > 1:
 		spacing_y = minf(50.0, float(328 - 50) / float(rows - 1))
 	var column := index % STORE_COLUMNS
 	var row := index / STORE_COLUMNS
-	return Vector2(29 + column * 50, 55 + row * spacing_y)
+	return Vector2(STORE_HUD_RECT.position.x + STORE_ART_HALF + column * 50,
+		55 + row * spacing_y)
 
 
 func _mouse_entered() -> void:

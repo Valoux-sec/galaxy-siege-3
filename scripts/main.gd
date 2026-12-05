@@ -78,7 +78,9 @@ func _ready() -> void:
 		return
 
 	if App.verify_progress:
-		_verify_progress_and_quit()
+		## Après `_ready`, l'arbre n'est plus en cours de construction : les
+		## fixtures de la suite peuvent ajouter et retirer leurs noeuds.
+		call_deferred("_verify_progress_and_quit")
 		return
 
 	if App.verify_audio:
@@ -211,6 +213,12 @@ func _ready() -> void:
 		return
 	# Exécution normale : MainMenu.as est le premier écran ; Continuer ouvre le
 	# hangar avec la sauvegarde, ou une progression neuve si elle est absente.
+	# Sur ordinateur, ouvrir la fenêtre agrandie : le cadrage remplit alors
+	# l'écran au lieu de rester une fenêtre 1280 x 720. Les modes CLI et les
+	# captures gardent leur résolution demandée.
+	if OS.has_feature("pc") and App.capture_ui.is_empty() \
+			and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
 	if not Router.goto("main_menu"):
 		push_error("[Main] impossible d'ouvrir le menu principal")
 
@@ -344,6 +352,14 @@ func _verify_progress_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("PROGRESS_REPORT " + JSON.stringify(report))
+	## Les fixtures de boutique déclenchent de vrais effets audio : on les
+	## arrête avant `quit` pour ne pas laisser de lectures en cours.
+	Audio.stop_all_sfx()
+	Audio.stop_music(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	## Laisse au serveur audio le temps de relâcher les lectures arrêtées.
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 

@@ -58,14 +58,9 @@ func _exit_tree() -> void:
 			tween.kill()
 	_music_tweens.clear()
 	for value in _sfx_players.values():
-		var player := value as AudioStreamPlayer
-		if player == null:
-			continue
-		player.stop()
-		player.stream = null
+		_release_sfx_player(value as AudioStreamPlayer)
 	for player in _music_players:
-		player.stop()
-		player.stream = null
+		_release_music_player(player)
 	_stream_cache.clear()
 
 
@@ -148,16 +143,28 @@ func schedule_sfx(index: int, delay: float, volume: float = 1.0) -> void:
 
 
 func stop_sfx(index: int) -> void:
-	var player := _sfx_players.get(index, null) as AudioStreamPlayer
-	if player != null and player.playing:
-		player.stop()
+	_release_sfx_player(_sfx_players.get(index, null) as AudioStreamPlayer)
 
 
 func stop_all_sfx() -> void:
 	for value in _sfx_players.values():
-		var player := value as AudioStreamPlayer
-		if player != null:
-			player.stop()
+		_release_sfx_player(value as AudioStreamPlayer)
+
+
+func _release_sfx_player(player: AudioStreamPlayer) -> void:
+	if player == null:
+		return
+	player.stop()
+	## Relâche le flux MP3 : un simple `stop` laisse la lecture référencée
+	## jusqu'à la frame suivante, voire jusqu'à la fin du processus.
+	player.stream = null
+
+
+func _release_music_player(player: AudioStreamPlayer) -> void:
+	if player == null:
+		return
+	player.stop()
+	player.stream = null
 
 
 func _stop_combat_sfx() -> void:
@@ -167,9 +174,7 @@ func _stop_combat_sfx() -> void:
 	for key in _sfx_players.keys():
 		if int(key) in [2, 3, 15]:
 			continue
-		var player := _sfx_players[key] as AudioStreamPlayer
-		if player != null:
-			player.stop()
+		stop_sfx(int(key))
 
 
 func active_sfx_count() -> int:
@@ -199,6 +204,16 @@ func _sfx_player(index: int) -> AudioStreamPlayer:
 # --- Musiques ---------------------------------------------------------------
 
 func enter_scene(scene_key: String) -> void:
+	_enter_scene(scene_key, Catalog.scene_music(scene_key))
+
+
+## Entrée explicite en partie : la variante de niveau est toujours fournie
+## par le catalogue, jamais par un appelant qui pourrait oublier le niveau.
+func enter_level(level_number: int) -> void:
+	_enter_scene("game", Catalog.level_music(level_number))
+
+
+func _enter_scene(scene_key: String, music: Dictionary) -> void:
 	_scene_generation += 1
 	# Un effet de combat ou d'interface ne doit pas survivre au changement
 	# d'écran. Le lancement de mission (42) et la transition carte -> partie
@@ -206,7 +221,6 @@ func enter_scene(scene_key: String) -> void:
 	if scene_key != "game":
 		_stop_combat_sfx()
 	set_modal(false)
-	var music := Catalog.scene_music(scene_key)
 	if music.is_empty():
 		stop_music()
 		return
@@ -234,7 +248,7 @@ func play_music(intro_id: int, loop_id: int, scene_volume: float = 1.0,
 		if old_player.playing:
 			_fade_out_music(old_player)
 		else:
-			old_player.stop()
+			_release_music_player(old_player)
 	var player := _next_music_player()
 	_kill_music_tween(player)
 	if player.playing or player.stream != null:
@@ -276,9 +290,9 @@ func stop_music(fade: bool = true) -> void:
 			tween.tween_property(player, "volume_db", -60.0, FADE_TIME)
 			tween.tween_callback(func() -> void:
 				_music_tweens.erase(player)
-				player.stop())
+				_release_music_player(player))
 		else:
-			player.stop()
+			_release_music_player(player)
 
 
 func current_music_ids() -> Array[int]:
@@ -287,6 +301,11 @@ func current_music_ids() -> Array[int]:
 
 func current_music_phase() -> String:
 	return _music_phase
+
+
+func current_music_stream() -> AudioStream:
+	var player := _active_music_player()
+	return player.stream if player != null else null
 
 
 func music_is_playing() -> bool:
@@ -377,7 +396,7 @@ func _fade_out_music(player: AudioStreamPlayer) -> void:
 	tween.tween_callback(func() -> void:
 		_music_tweens.erase(player)
 		if player != _active_music_player():
-			player.stop())
+			_release_music_player(player))
 
 
 func _kill_music_tween(player: AudioStreamPlayer) -> void:

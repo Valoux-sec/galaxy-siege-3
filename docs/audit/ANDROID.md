@@ -8,16 +8,18 @@ tests d'exécution, qui sont absents.
 
 | Artefact | Version | Taille | Signature |
 | --- | --- | ---: | --- |
-| `build/android/GalaxySiege3-0.10.0.apk` | 0.10.0 (`versionCode 1000`) | 161 775 388 o | APK Signature Scheme v2, certificat de test |
-| `build/android/GalaxySiege3-0.10.0.aab` | 0.10.0 (`versionCode 1000`) | 64 030 157 o | JAR/AAB signé avec le même certificat |
+| `build/android/GalaxySiege3-0.10.0.apk` | 0.10.0 (`versionCode 1000`) | 165 013 263 o | APK Signature Scheme v2, certificat de test |
+| `build/android/GalaxySiege3-0.10.0-debug.apk` | 0.10.0 (`versionCode 1000`) | 178 207 956 o | APK Signature Scheme v2, clé debug Godot |
+| AAB historique du 1er décembre | 0.10.0 (`versionCode 1000`) | 64 030 157 o | absent du dossier depuis le build du 5 décembre |
 
 Package : `com.myplayyard.gs3.reconstruction`. Certificat
-`CN=Galaxy Siege 3 Reconstruction, OU=Build, O=MyPlayYard, L=Local, ST=Local,
-C=FR`, SHA-256
-`dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30`.
+`CN=Galaxy Siege 3 Reconstruction, O=MyPlayYard, C=FR`, SHA-256
+`777cb3ce08e6590b95586f08c04b99b960be58ab8e0c1d6f93410f2971554eb1`.
 C'est une **clé de test Android**, pas une identité de production Google Play.
-Les deux paquets peuvent être installés/testés localement, mais l'AAB n'est pas
-publiable en l'état.
+Chacun des deux APK peut être installé/testé localement ; ils ne peuvent pas
+être installés simultanément, car leurs signatures diffèrent. L'AAB historique
+n'est plus présent dans `build/android/` ; aucun AAB n'a été produit pour le
+build du 5 décembre 2026.
 
 ## 2. Contrôles statiques effectués
 
@@ -29,12 +31,12 @@ publiable en l'état.
 | Orientation | `screenOrientation=0xb` (paysage utilisateur) |
 | Sauvegarde Android | `allowBackup=false` |
 | Permissions demandées | aucune permission dangereuse demandée (`dump permissions` vide) |
-| Ressources | **804 fichiers `.ctex`** |
-| Données de niveaux | `assets/Data/levels.json`, SHA-256 identique à la source |
+| Ressources | **808 fichiers `.ctex`** |
+| Données de niveaux | `assets/Data/levels.json`, SHA-256 `94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470`, identique à la source |
 | Captures/build/docs dans l'APK | absents |
 | `apksigner verify` | v2 valide, 1 signataire |
-| `bundletool validate` | code 0 |
-| `jarsigner -verify` | signature vérifiée, certificat auto-signé, pas d'horodatage |
+| `bundletool validate` | code 0 pour l'AAB historique, aujourd'hui absent |
+| `jarsigner -verify` | signature de l'AAB historique vérifiée, certificat auto-signé, pas d'horodatage |
 
 Le manifeste contient aussi le receiver AndroidX `ProfileInstallReceiver`
 protégé par `android.permission.DUMP` ; ce n'est pas une permission demandée
@@ -77,10 +79,11 @@ mais son exécution dans le wrapper Android n'est pas prouvée.
 
 ## 5. Conclusion Android
 
-**Version Android : non vérifiée en exécution.** L'APK et l'AAB sont
+**Version Android : non vérifiée en exécution.** Les APK release et debug sont
 construits, cohérents, signés avec une clé de test et contiennent les bonnes
-données. Cela ne permet pas de déclarer l'application stable, tactile ou
-compatible avec les tailles d'écran demandées.
+données. L'AAB historique n'est plus présent et aucun AAB n'a été produit pour
+le build du 5 décembre. Cela ne permet pas de déclarer l'application stable,
+tactile ou compatible avec les tailles d'écran demandées.
 
 Pour poursuivre, il faut un appareil Android réel (ou un émulateur avec
 virtualisation active) et exécuter : installation propre, lancement, paysage,

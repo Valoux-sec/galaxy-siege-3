@@ -54,7 +54,7 @@ func setup(value: ShipState) -> void:
 	recalc_stats()
 	current_fuel = float(total_fuel)
 	initial_fuel_set = true
-	engine_on = false
+	disable_engines()
 
 
 func _layout_modules() -> void:
@@ -114,8 +114,15 @@ func update_module_positions() -> void:
 		module.position = position + module.local_offset.rotated(rotation)
 
 
-func step(state: GameState, level: LevelManager, camera: Vector2, input: Dictionary) -> void:
+func disable_engines() -> void:
+	## `Ship.update` coupe les moteurs à chaque frame ; la fin de partie doit
+	## aussi les couper immédiatement, sans attendre un `step()` qui n'aura
+	## plus lieu.
 	engine_on = false
+
+
+func step(state: GameState, level: LevelManager, camera: Vector2, input: Dictionary) -> void:
+	disable_engines()
 	var thrust := false
 	if current_fuel > 0.0:
 		if bool(input.get("down", false)):

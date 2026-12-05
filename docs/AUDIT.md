@@ -200,7 +200,9 @@ une (§6.6) sans changer les données conservées.
 ```
 mainMenu (16 nœuds, musique 4)
  ├─ CONTINUE → hangar
- └─ NEW GAME → confirmation → hangar
+ ├─ Trophées → trophyRoom
+ ├─ Réglages → settings
+ └─ moreGames → classement Google Play (absent)
 hangar (68 nœuds, musique 11)         ← écran central, on y revient toujours
  ├─ Btn_map    → mapScene (32, musique 12)
  │                └─ planète → details (58, musique 41) / ok → level1
@@ -209,21 +211,22 @@ hangar (68 nœuds, musique 11)         ← écran central, on y revient toujours
  ├─ labBtn     → atelier de fabrication
  ├─ Btn_settings → settings (16, musique 40)
  ├─ Btn_view   → trophyRoom (37) / recordsRoom (22)
- └─ Btn_launch → level1 (28 nœuds, musique boucle 8 / intro 9-61-58)
+ └─ Btn_launch → level1 (28 nœuds, musiques 9/8, 61/60 ou 58/8 selon le niveau)
                   ├─ victoire → win_panel → hangar (+ carte si niveau déjà fini)
                   ├─ boss tué → MISSION COMPLETE → win_panel
                   └─ défaite (plus de cabine) → hangar
 winroom (9) — écran de fin après le niveau 127
 ```
 
-Aucun écran n'est un placeholder : chacun a son layout, ses animations et sa musique dans les données.
+Le `MainMenu.as` original ne définit pas de bouton `NEW GAME` : la remise à zéro est déclenchée par `WinRoom` (voir `docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md` §3.2.9). Aucun écran n'est un placeholder : chacun a son layout, ses animations et sa musique dans les données.
 
 ### 3.2 Boucle de jeu
 
 Grille du vaisseau **9 × 5 cases de 50 px**, centre (4,2) ; les cases sont débloquées par `portSize`
-selon un ordre précis (tableau `p` de `Hangar`, 45 cases max). Le vaisseau doit être **connexe** et
-contenir au moins une cabine, un réservoir et une capacité > 0, sinon le placement est refusé
-(`shipIsWrong`). On glisse les modules depuis le stock vers le port, on les revend à moitié prix
+selon un ordre précis (tableau `p` de `Hangar`, 45 cases max). Le vaisseau doit contenir au moins
+une cabine, un réservoir et une capacité > 0, sinon le placement est refusé (`shipIsWrong`). La
+connexité n'est pas testée par cette fonction ; elle n'est qu'un diagnostic visuel. On glisse les
+modules depuis le stock vers le port, on les revend à moitié prix
 (`TRASH2`), on lance la mission.
 
 En mission : le vaisseau est poussé par la physique (pas de déplacement direct), les tourelles visent et
@@ -620,8 +623,8 @@ arrière-plan, deux builds reproductibles.
 
 ### Étape 9 — Validation de fidélité (en continu, +3-4 j)
 Comparaison systématique avec l'original : tableau de contrôle (vitesses, cadences, dégâts, prix,
-récompenses, durées de niveau, positions d'UI, sons). Document `docs/FIDELITY-CHECKLIST.md` rempli
-au fur et à mesure ; tout écart corrigé ou documenté.
+récompenses, durées de niveau, positions d'UI, sons). Le suivi est tenu dans
+`docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md` ; tout écart corrigé ou documenté.
 
 Ordre imposé : 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. Les étapes 5 et 6 peuvent partiellement se chevaucher
 (le boss ne dépend pas de la carte).
@@ -648,8 +651,9 @@ Ordre imposé : 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. Les étapes 5
 5. **Valeurs de `premPrices` vs prix réels du store** : les libellés IAP (0,99-3,99 $) sont dans le code,
    mais les prix affichés venaient de Google Play. Sans objet si l'IAP est exclu.
 6. **Textes RU** : présents mais non vérifiés visuellement (police cyrillique dans `Walibi0615` ?).
-7. **Aspect « plein écran » sur Android** : `autoOrients` + `landscape` dans l'APK, mais l'implémentation
-   exacte du letterboxing AIR (`sizeMultiplier`) doit être reproduite (choix : `keep` + barres noires).
+7. **Aspect « plein écran » sur Android** : `autoOrients` + `landscape` dans l'APK. Le choix initial
+   était `keep` + barres noires ; le port remplit désormais toute la largeur via `StageLayout`, avec
+   proportions conservées sur les formats très éloignés (voir `docs/audit/WINDOWS.md`).
 8. **Contenu coupé / non utilisé** : `UI_joystick`, `Lair_egg`, `AlienBeamer`, `nuclear2`, `recordsRoom`
    semblent partiellement inutilisés ; ne pas les inventer dans le jeu, mais les conserver.
 9. **Version du jeu** : l'APK est 1.1.0 ; s'il existe des mises à jour avec des niveaux ou modules

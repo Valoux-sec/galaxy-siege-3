@@ -9,6 +9,8 @@ var failures: Array[String] = []
 var test_dir := ""
 var host: Control
 var catalog: ModuleCatalog
+var _fx_before := true
+var _music_before := true
 
 
 func _ready() -> void:
@@ -24,6 +26,14 @@ func _check(label: String, condition: bool, detail: String = "") -> void:
 
 
 func _run() -> void:
+	## Scénarios de progression, pas d'audio : aucune lecture de fixture ne
+	## doit rester référencée après `quit`.
+	_fx_before = Audio.fx_enabled
+	_music_before = Audio.music_enabled
+	Audio.fx_enabled = false
+	Audio.music_enabled = false
+	Audio.stop_all_sfx()
+	Audio.stop_music(false)
 	test_dir = TEST_ROOT % Time.get_ticks_usec()
 	if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(test_dir)):
 		push_error("[CrystalReturn] répertoire de test déjà présent")
@@ -204,7 +214,7 @@ func _test_victory_leftovers() -> void:
 		and profile.crystals_r == 2 and profile.containers.size() == 3
 		and controller.environment.resources_stored == 9)
 	_check("butin restant : niveau non rejouable avec les restes",
-		not profile.level_resources.has("0:0"))
+		not profile.has_level_resources(0, 0))
 	game.call("_claim_reward", 0)
 	_check("butin restant : récompense validée", bool(game.get("_outcome_claimed")))
 	await get_tree().process_frame
@@ -218,7 +228,7 @@ func _test_victory_leftovers() -> void:
 	_check("butin restant : conteneurs persistés", reloaded.containers.size() == 3)
 	_check("butin restant : niveau terminé", reloaded.is_level_completed(0, 0))
 	_check("butin restant : restes non sauvegardés",
-		not reloaded.level_resources.has("0:0"))
+		not reloaded.has_level_resources(0, 0))
 
 
 func _test_victory_after_drop() -> void:
@@ -280,7 +290,7 @@ func _test_victory_after_drop() -> void:
 	_check("grappin détruit : profil relu", reloaded.load_from_file(path))
 	_check("grappin détruit : crédit persisté", reloaded.crystals == 7 + reward)
 	_check("grappin détruit : restes non sauvegardés",
-		not reloaded.level_resources.has("0:0"))
+		not reloaded.has_level_resources(0, 0))
 
 
 func _test_crew_generation() -> void:
@@ -326,7 +336,8 @@ func _test_crew_generation() -> void:
 	var old_save := profile.to_dict()
 	old_save.erase("levelResources")
 	var legacy := ShipState.new(catalog)
-	_check("ancienne sauvegarde acceptée", legacy.from_dict(old_save) and legacy.level_resources.is_empty())
+	_check("ancienne sauvegarde acceptée", legacy.from_dict(old_save) \
+		and not legacy.has_any_level_resources())
 	var boundary := ShipState.create_default(catalog)
 	boundary.port_size = 44
 	boundary.engineers = 39
@@ -339,7 +350,7 @@ func _test_crew_generation() -> void:
 	var corrupt := profile.to_dict()
 	corrupt["levelResources"] = {"2:0": [{"kind": "res_aust", "x": "invalide", "y": 5}]}
 	_check("ressources corrompues refusées transactionnellement", not legacy.from_dict(corrupt) \
-		and legacy.level_resources.is_empty() and legacy.port_size == 13)
+		and not legacy.has_any_level_resources() and legacy.port_size == 13)
 
 
 func _test_crew_recovery() -> void:
@@ -386,7 +397,7 @@ func _test_crew_recovery() -> void:
 	var loaded := ShipState.new(catalog)
 	_check("relecture après retour", loaded.load_from_file(path))
 	_check("pilote transformé en conteneur", loaded.containers == [-20])
-	_check("ressources restantes sauvegardées", loaded.level_resources.has("%d:0" % level_number))
+	_check("ressources restantes sauvegardées", loaded.has_level_resources(level_number, 0))
 	_check("relancement du niveau sauvegardé", Router.goto("game", {
 		"state": loaded, "savePath": path, "level": level_number, "returnRoute": "hangar"}))
 	game = Router.current_screen as GameScreen
@@ -441,7 +452,8 @@ func _test_crew_recovery() -> void:
 		_check("aucun personnage ne réapparaît", game.controller.environment.resource_count("res_aust") == 0 \
 			and game.controller.environment.resource_count("res_enginer") == 0)
 		game.controller.state.win()
-		_check("victoire efface les ressources sauvegardées", not after_engineer.level_resources.has("%d:0" % level_number))
+		_check("victoire efface les ressources sauvegardées",
+			not after_engineer.has_level_resources(level_number, 0))
 
 
 func _test_container_persistence_flow() -> void:
@@ -508,7 +520,7 @@ func _test_container_persistence_flow() -> void:
 	var loaded := ShipState.new(catalog)
 	_check("caisses : profil relu après sauvegarde de pause", loaded.load_from_file(path), loaded.error)
 	_check("caisses : ressources sauvegardées",
-		JSON.stringify(loaded.level_resources.get("2:0", []))
+		JSON.stringify(loaded.saved_level_resources(2, 0))
 			== JSON.stringify(expected_snapshot))
 	if not Router.goto("game", {"state": loaded, "savePath": path, "level": 2}):
 		_check("caisses : reprise du jeu", false)
@@ -548,9 +560,14 @@ func _finish() -> void:
 	if Router.current_screen != null:
 		Router.current_screen.queue_free()
 		Router.current_screen = null
-	Audio.stop_music()
+	Audio.stop_music(false)
+	Audio.stop_all_sfx()
+	Audio.fx_enabled = _fx_before
+	Audio.music_enabled = _music_before
 	await get_tree().process_frame
 	await get_tree().process_frame
+	## Laisse au serveur audio le temps de relâcher les lectures arrêtées.
+	await get_tree().create_timer(0.2).timeout
 	for scenario in ["intact", "lost", "recovered", "victory", "defeat", "crew", "leftovers", "dropped", "containers"]:
 		for suffix in [".json", ".json.tmp", ".json.bak"]:
 			var file := ProjectSettings.globalize_path(test_dir.path_join(scenario + suffix))

@@ -1,5 +1,8 @@
 # Étape 4 — Boucle de jeu et moteur de gameplay
 
+> Journal historique. Les commandes ci-dessous utilisent `$GODOT` ; définissez-le
+> avec `GODOT="${GODOT:-godot}"` ou le chemin complet du binaire console.
+
 Statut : **terminée, testée, rendue et reproductible**. Le jeu charge les
 niveaux de `Data/levels.json`, construit le vaisseau depuis la configuration de
 l'étape 3, simule le déplacement, les armes, les projectiles, les collisions,
@@ -332,7 +335,7 @@ les points d'entrée nécessaires sont présents.
 Commandes exécutées :
 
 ```bash
-GODOT=tools/godot/Godot_v4.7.2-stable_win64_console.exe
+GODOT="${GODOT:-godot}"
 
 # Jeu : niveaux, armes, collisions, PV, ressources, transitions, fins
 $GODOT --headless --path . -- --verify-game
@@ -471,13 +474,13 @@ contrôlées par les tests et par la lecture de `UIpanel` dans les données.
 
 ```bash
 # Partie avec la configuration sauvegardée, ou le vaisseau par défaut
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --game
+"$GODOT" --path . -- --game
 
 # Partie de démonstration (10 modules, 5 armes)
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --game-demo
+"$GODOT" --path . -- --game-demo
 
 # Niveau précis (0 à 127)
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --game-level=30
+"$GODOT" --path . -- --game-level=30
 ```
 
 Depuis le hangar, le bouton `LAUNCH` valide le vaisseau, sauvegarde

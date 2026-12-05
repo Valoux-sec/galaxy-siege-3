@@ -1,7 +1,7 @@
 {
   "ok": true,
   "step": "7",
-  "checks": 85,
+  "checks": 105,
   "failures": 0,
   "cases": [
     {
@@ -11,12 +11,12 @@
     },
     {
       "case": "catalog",
-      "checks": 7,
+      "checks": 9,
       "ok": true
     },
     {
       "case": "scene-music",
-      "checks": 7,
+      "checks": 20,
       "ok": true
     },
     {
@@ -36,7 +36,7 @@
     },
     {
       "case": "audio-manager",
-      "checks": 16,
+      "checks": 21,
       "ok": true
     },
     {

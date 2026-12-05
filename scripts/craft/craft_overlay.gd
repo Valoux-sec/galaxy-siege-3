@@ -46,18 +46,26 @@ const SHOP_RECTS := {
 }
 ## `platform` (375, 235) + `container` (0, -55) : module d'aperçu.
 const PREVIEW_POSITION := Vector2(375, 180)
+## La portée réelle peut monter à 420 px avec 40 ingénieurs : l'anneau dessiné
+## est borné pour ne jamais sortir du stage. La valeur exacte reste dans la
+## ligne « Portée » de la description.
+const MAX_PREVIEW_RANGE := 150.0
 ## `platform` + `message` (0, -75) : messages NEED_*.
 const MESSAGE_POSITION := Vector2(375, 160)
-const ENGINEERS_POSITION := Vector2(468, 438)
+## Décalé à droite du panneau de description (qui monte jusqu'à x=434) pour
+## que le compteur et son alerte restent entièrement lisibles.
+const ENGINEERS_POSITION := Vector2(520, 438)
 ## DescriptionFrame : panneau (179, 433) + (80, 1) et portrait (125, 431).
 ## `descFrame` (179, 433) : panneau (80, 1), portrait `image` (-135, -11),
 ## titre (24, -29), lignes `txt1..4` aux quatre coins du panneau et `txt5`
-## sous elles pour la recharge du module fabriqué.
-const DESC_PANEL_POSITION := Vector2(259, 434)
-const DESC_PORTRAIT_POSITION := Vector2(44, 422)
+## sous elles pour la recharge du module fabriqué. Le panneau de 351 x 106
+## descendait sous le stage (bas à 487) : l'ensemble est remonté de 20 px pour
+## rester entièrement visible, sans toucher aux boutons de retrait (bas 348).
+const DESC_PANEL_POSITION := Vector2(259, 414)
+const DESC_PORTRAIT_POSITION := Vector2(44, 402)
 const DESC_PORTRAIT_SCALE := 1.0
-const DESC_LINES := [Vector2(90, 422), Vector2(218, 422), Vector2(90, 437), Vector2(218, 437),
-	Vector2(90, 452)]
+const DESC_LINES := [Vector2(90, 402), Vector2(218, 402), Vector2(90, 417), Vector2(218, 417),
+	Vector2(90, 432)]
 const DESC_TEXT_COLOR := Color(0.85, 0.93, 0.97, 0.94)
 
 const ROW_ORDER := ["G", "R", "B"]
@@ -301,13 +309,19 @@ func _draw() -> void:
 	_draw_hover()
 
 
+func preview_range_radius(range_value: float) -> float:
+	## Rayon effectivement dessiné : les portées normales sont conservées, les
+	## très grandes portées saturent au bord du stage.
+	return clampf(range_value, 0.0, MAX_PREVIEW_RANGE)
+
+
 func _draw_preview() -> void:
 	var module := preview_module()
 	if module == null:
 		return
 	var range_value := float(module.stat("range", 0))
 	if range_value > 0.0:
-		draw_arc(PREVIEW_POSITION, range_value, 0.0, TAU, 96,
+		draw_arc(PREVIEW_POSITION, preview_range_radius(range_value), 0.0, TAU, 96,
 			Color(0.24, 0.86, 0.68, 0.16), 1.0, true)
 	# Module.getNew place le module à alpha 0.5 dans CraftRoom.updateModule.
 	HangarAssets.draw_layers(self, PREVIEW_POSITION,
@@ -434,7 +448,7 @@ func _draw_description() -> void:
 	var level_text := DataStore.get_text("LEVEL_D", "default")
 	if level_text.is_empty():
 		level_text = "(level %)"
-	draw_string(font_asset, Vector2(75, 408),
+	draw_string(font_asset, Vector2(75, 388),
 		"%s %s" % [title, level_text.replace("%", str(module.level))],
 		HORIZONTAL_ALIGNMENT_CENTER, 256.0, 11, Color("#f2e6ff"))
 	var lines := description_lines()

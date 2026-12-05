@@ -1,10 +1,12 @@
 class_name GameScreen
 extends Control
+const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Écran de jeu interactif, route `game`.
 ##
-## La scène de référence est `level1` (820 x 480) mais le jeu est centré et mis
-## à l'échelle uniformément pour conserver les proportions sur toute fenêtre.
-## Les commandes sont :
+## La scène de référence est `level1` (820 x 480) ; elle est cadrée par
+## `StageLayout` : toute la largeur de la fenêtre est utilisée, avec un
+## étirement horizontal d'au plus 8 % sur les formats proches du 16:9 et des
+## proportions conservées sur les formats plus éloignés. Les commandes sont :
 ##   - clavier : flèches ou ZQSD/WASD ;
 ##   - souris : maintenir le bouton, direction par rapport au vaisseau ;
 ##   - tactile : même règle, ou joystick en bas à gauche.
@@ -87,13 +89,7 @@ func _build() -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	var available := size
-	var scale_factor := minf(available.x / App.STAGE_SIZE.x, available.y / App.STAGE_SIZE.y)
-	scale_factor = maxf(0.1, scale_factor)
-	_stage.scale = Vector2(scale_factor, scale_factor)
-	_stage.position = Vector2(
-		floorf((available.x - App.STAGE_SIZE.x * scale_factor) / 2.0),
-		floorf((available.y - App.STAGE_SIZE.y * scale_factor) / 2.0))
+	STAGE_LAYOUT.apply(_stage, size)
 
 
 func setup(params: Dictionary) -> void:
@@ -142,7 +138,9 @@ func setup(params: Dictionary) -> void:
 			# Hangar.launch incrémente triesCounter avant de sauvegarder.
 			_profile.mark_try()
 			_save_profile()
-	Audio.enter_scene("game")
+	# GameplayScene.onShow : la scène de niveau choisit sa musique selon
+	# `getCurrentLevelNum() % 3` (9/8, 61/60 ou 58/8).
+	Audio.enter_level(controller.state.level_number)
 	view.set_controller(controller)
 	ui.set_controller(controller)
 	controller.phase_changed.connect(_on_phase_changed)
@@ -261,9 +259,10 @@ func _end_pointer(stage_position: Vector2) -> void:
 
 
 func _to_stage(global_position: Vector2) -> Vector2:
-	if _stage == null or _stage.scale.x <= 0.0:
+	if _stage == null or _stage.scale.x <= 0.0 or _stage.scale.y <= 0.0:
 		return global_position
-	return (global_position - _stage.position) / _stage.scale.x
+	var local := global_position - _stage.position
+	return Vector2(local.x / _stage.scale.x, local.y / _stage.scale.y)
 
 
 func _update_ui_hover(stage_position: Vector2) -> void:

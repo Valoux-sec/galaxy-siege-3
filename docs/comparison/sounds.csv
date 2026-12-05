@@ -56,8 +56,8 @@ id,classe,fichier,type,usage_original,statut_catalogue,lecture_actuelle
 55,Mus_boss2_i,1122_Mus_boss2_i.mp3,musique,"Musique de boss 2 (intro, niveau % 3 = 1)",confirmed,référencé
 56,Snd_call,1144_Snd_call.mp3,effet,Appel du vaisseau support,confirmed,module 57 (Call)
 57,Mus_boss3_i,1123_Mus_boss3_i.mp3,musique,"Musique de boss 3 (intro, niveau % 3 = 2)",confirmed,référencé
-58,Mus_f3_2_i,1125_Mus_f3_2_i.mp3,musique,Musique alternative f3_2,unused,non référencé statiquement
+58,Mus_f3_2_i,1125_Mus_f3_2_i.mp3,musique,"Musique de niveau f3_2 (intro, niveau % 3 = 2)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 2, intro)"
 59,Snd_jumpFly,1154_Snd_jumpFly.mp3,effet,Espion verrouille une cible,confirmed,référencé
-60,Mus_fn3,1127_Mus_fn3.mp3,musique,Musique alternative fn3,unused,non référencé statiquement
-61,Mus_fn3_i,1128_Mus_fn3_i.mp3,musique,Musique alternative fn3 intro,unused,non référencé statiquement
-62,Mus_fn3_i2,1129_Mus_fn3_i2.mp3,musique,Musique alternative fn3 intro 2,unused,non référencé statiquement
+60,Mus_fn3,1127_Mus_fn3.mp3,musique,"Musique de niveau fn3 (boucle, niveau % 3 = 1)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 1, boucle)"
+61,Mus_fn3_i,1128_Mus_fn3_i.mp3,musique,"Musique de niveau fn3 (intro, niveau % 3 = 1)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 1, intro)"
+62,Mus_fn3_i2,1129_Mus_fn3_i2.mp3,musique,Musique alternative fn3 intro 2,unused,inutilisé : aucune référence dans l'APK

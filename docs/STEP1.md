@@ -1,5 +1,8 @@
 # Étape 1 — Projet Godot 4 et viewer de référence
 
+> Journal historique. Les commandes ci-dessous utilisent `$GODOT` ; définissez-le
+> avec `GODOT="${GODOT:-godot}"` ou le chemin complet du binaire console.
+
 Statut : **terminée et exécutable**. Le projet démarre dans Godot 4.7.2, charge
 les 12 JSON, affiche les 11 scènes à leur géométrie d'origine et produit des
 rendus 820 × 480 comparables automatiquement aux captures du viewer HTML.
@@ -11,20 +14,21 @@ cette étape.
 
 ```bash
 # Viewer interactif (fenêtre 1280 x 720, scène 820 x 480)
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path .
+"$GODOT" --path .
 
 # Vérification stricte des 12 JSON (code de sortie 0/1)
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verify-data
+"$GODOT" --headless --path . -- --verify-data
 
 # Rendu des 11 scènes en PNG 820 x 480
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --render-all=docs/renders/godot
+"$GODOT" --path . -- --render-all=docs/renders/godot
 
 # Capture de l'interface complète (preuve de démarrage)
-tools/godot/Godot_v4.7.2-stable_win64_console.exe --path . -- --capture-ui=docs/renders/viewer-ui.png --scene=hangar
+"$GODOT" --path . -- --capture-ui=docs/renders/viewer-ui.png --scene=hangar
 ```
 
-Le binaire Godot portable est dans `tools/godot/` et n'est pas versionné
-(`.gitignore`). Le projet s'ouvre aussi avec une installation Godot 4.x standard.
+Le binaire Godot portable peut être placé dans `tools/godot/` (non versionné,
+`.gitignore`) ou désigné par `$GODOT`. Le projet s'ouvre aussi avec une
+installation Godot 4.x standard.
 
 ## Architecture
 

@@ -3,8 +3,13 @@
 Version 0.10.0-step10. Les commandes ci-dessous ont été exécutées depuis la
 racine du projet avec Git Bash et le binaire Godot 4.7.2 fourni.
 
+> **Photo historique de l'étape 10.** Les compteurs de ce rapport (972) ne
+> sont pas l'état courant ; voir `TECHNICAL.md` §4 et
+> `COMPARAISON-ORIGINAL-RECONSTRUCTION.md` §13 pour les 2 547 contrôles
+> actuels.
+
 ```bash
-GODOT="tools/godot/Godot_v4.7.2-stable_win64_console.exe"
+GODOT="${GODOT:-godot}"
 ```
 
 ## 1. Suites logiques
@@ -22,13 +27,14 @@ GODOT="tools/godot/Godot_v4.7.2-stable_win64_console.exe"
 | `--verify-screens` | 18 | 0 | trois routes, menu, trophées, `winroom` |
 | **Total** | **972** | **0** | plus le contrôle des 12 JSON |
 
-`--verify-progress` écrit deux `ERROR: Parse JSON failed` : ce sont les
+`--verify-progress` écrit cinq `ERROR: Parse JSON failed` : ce sont les
 fixtures de corruption intentionnelle. Le code de sortie reste 0 et le rapport
 `docs/renders/progress/verify-report.json` indique `"ok": true`.
 
 Avertissements de sortie connus, non comptés comme échecs :
 
-- `--verify-game` : 161 instances ObjectDB et 5 ressources, fixtures de test ;
+- `--verify-game` : 212 instances ObjectDB et 5 ressources, fixtures de test ;
+- `--verify-audio` : 52 instances ObjectDB et 5 ressources, fixtures audio ;
 - `--verify-screens` : 6 instances ObjectDB, écrans libérés avec `free()`.
 
 ## 2. Niveaux
@@ -66,8 +72,10 @@ Le séparateur `--` est nécessaire pour les arguments utilisateur d'un
 exécutable exporté ; sans lui, Godot les ignore.
 
 Résolutions vérifiées sur le menu : **1280×720**, **800×600**,
-**1920×1080**. Le stage 820×480 est agrandi uniformément et centré ; les
-bandes noires des formats non 16:9 sont attendues.
+**1920×1080**. À l'époque de cette photo, le stage 820×480 était agrandi
+uniformément et centré. Depuis le 5 décembre 2026, `StageLayout` remplit toute
+la largeur sur les formats proches du 16:9 ; voir `docs/audit/WINDOWS.md` et
+`docs/TECHNICAL.md` §2.
 
 Propriétés du fichier :
 
@@ -76,8 +84,9 @@ FileVersion    0.10.0.0
 ProductVersion 0.10.0.0
 ```
 
-Les anciennes captures 0.9 restent dans `build/validation/` sous leurs noms
-d'origine ; les nouvelles sont suffixées `-010`.
+Les anciennes captures 0.9 versionnées sont dans `docs/audit/captures/` sous
+les noms `windows-*-090.png` ; les captures de travail de `build/validation/`
+ne sont pas conservées.
 
 ## 5. Android — contrôles statiques
 
