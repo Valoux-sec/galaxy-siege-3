@@ -1,6 +1,7 @@
 # Documentation technique — Galaxy Siege 3
 
-Version `0.10.0-step10`, Godot 4.7.2.stable, 1er décembre 2026.
+Version `0.10.0-step10`, Godot 4.7.2.stable — documentation mise à jour le
+5 décembre 2026.
 
 ## 1. Architecture
 
@@ -43,12 +44,14 @@ docs/                         documentation et rapports de validation
 ### Écrans routés
 
 `main_menu`, `hangar`, `map`, `shop`, `settings`, `game`, `trophies`,
-`winroom`, plus `viewer`, `render` et `generators` pour les outils.
+`winroom` et `craft`. `modules` est un laboratoire d'inspection ; `viewer`,
+`render` et `generators` servent aux outils. Les routes `details` et `records`
+sont déclarées, mais leurs scènes `details.tscn` et `records.tscn` sont
+absentes et elles n'ont pas de drapeau de démarrage dédié.
 
 Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
 `--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--game` et
-`--craft` permettent de cibler un écran. Les routes `details` et `recordsRoom`
-existent, mais ne disposent pas d'un drapeau de démarrage dédié.
+`--craft` permettent de cibler un écran.
 
 ## 2. Systèmes de jeu
 
