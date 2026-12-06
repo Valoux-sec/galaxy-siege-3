@@ -7,6 +7,8 @@ extends Control
 ## bouton maison et le bouton continuer ferment la scène ; le bouton rejouer
 ## demande la confirmation originale avant d'effacer la partie.
 
+const Localizer := preload("res://scripts/autoload/localizer.gd")
+
 signal back_requested
 signal reset_requested
 
@@ -15,6 +17,7 @@ const FX_RECT := Rect2(528, 188, 64, 64)
 const HOME_RECT := Rect2(228, 188, 64, 64)
 const RESET_RECT := Rect2(330, 190, 60, 60)
 const CONT_RECT := Rect2(740, 397, 64, 64)
+const LANG_RECT := Rect2(630, 188, 64, 64)
 const MUSIC_TEXTURE := 9
 const FX_TEXTURE := 7
 const HOME_TEXTURE := 175
@@ -57,6 +60,7 @@ func _draw() -> void:
 	_draw_button("home", HOME_RECT, HOME_POSITION, HOME_TEXTURE, 0)
 	_draw_button("reset", RESET_RECT, RESET_POSITION, RESET_TEXTURE, 0)
 	_draw_button("continue", CONT_RECT, CONT_POSITION, CONT_TEXTURE, 0)
+	_draw_lang_button()
 	if show_confirm:
 		_draw_confirm()
 
@@ -83,6 +87,20 @@ func _draw_button(key: String, rect: Rect2, at: Vector2, texture_id: int, frame:
 	draw_set_transform(at, 0.0, Vector2.ONE * scale_value)
 	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_lang_button() -> void:
+	var lang := "EN" if Localizer.language == "default" else "RU"
+	var hovered := _hover_key == "lang"
+	var scale_value := 1.08 if hovered else 1.0
+	var tint := Color(1, 1, 1, 1.0 if hovered else 0.88)
+	if hovered:
+		var pulse := 0.28 + 0.12 * sin(_time * 7.0)
+		draw_circle(Vector2(662, 220), 37.0 * scale_value, Color(0.3, 0.92, 0.72, pulse))
+	var font := HangarAssets.font()
+	draw_string(font, Vector2(626, 205), lang,
+		HORIZONTAL_ALIGNMENT_CENTER, 72, 14,
+		Color(0.86, 0.94, 1.0, 1.0 if hovered else 0.88))
 
 
 func _draw_confirm() -> void:
@@ -183,6 +201,8 @@ func _key_at(position: Vector2) -> String:
 		return "continue"
 	if RESET_RECT.has_point(position):
 		return "reset"
+	if LANG_RECT.has_point(position):
+		return "lang"
 	return ""
 
 
@@ -217,6 +237,9 @@ func _end_press(position: Vector2) -> void:
 		"no":
 			show_confirm = false
 			_hover_key = ""
+		"lang":
+			Localizer.cycle_language()
+			Audio.play_sfx(2)
 	queue_redraw()
 
 

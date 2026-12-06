@@ -7,15 +7,19 @@ extends Control
 ## (673/431). Les icônes sont déjà dessinées par la scène ; cette couche ajoute
 ## les zones de clic, les libellés et le retour visuel du survol.
 
+const Localizer := preload("res://scripts/autoload/localizer.gd")
+
 signal continue_requested
 signal settings_requested
 signal trophies_requested
 signal leaderboard_requested
+signal language_toggled
 
 const CONTINUE_RECT := Rect2(711, 367, 96, 96)
 const TROPHY_RECT := Rect2(486, 404, 58, 52)
 const SETTINGS_RECT := Rect2(566, 404, 58, 52)
 const INFO_RECT := Rect2(642, 404, 58, 52)
+const LANG_RECT := Rect2(732, 24, 58, 52)
 
 var state: ShipState = null
 var mouse_position := Vector2.ZERO
@@ -59,6 +63,7 @@ func _draw() -> void:
 	_draw_label(font, TROPHY_RECT, "trophies", DataStore.get_text("TROPHYROOM", "default"))
 	_draw_label(font, SETTINGS_RECT, "settings", DataStore.get_text("SETTINGS", "default"))
 	_draw_label(font, INFO_RECT, "info", DataStore.get_text("MOREGAMES", "default"))
+	_draw_lang_button(font)
 	if state != null:
 		draw_string(font, Vector2(36, 448),
 			"%s %d / %d" % [DataStore.get_text("LEVEL", "default"),
@@ -82,6 +87,17 @@ func _draw_label(font: Font, rect: Rect2, key: String, label: String) -> void:
 			Color(0.32, 0.92, 0.72, 0.24))
 	draw_string(font, Vector2(rect.position.x - 24, rect.position.y - 12),
 		label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + 48, 9,
+		Color(0.86, 0.94, 1.0, 0.94 if hovered else 0.72))
+
+
+func _draw_lang_button(font: Font) -> void:
+	var lang := "EN" if Localizer.language == "default" else "RU"
+	var hovered := _hover_key == "lang"
+	if hovered:
+		draw_circle(LANG_RECT.get_center(), LANG_RECT.size.y * 0.62,
+			Color(0.32, 0.92, 0.72, 0.24))
+	draw_string(font, Vector2(LANG_RECT.position.x - 24, LANG_RECT.position.y - 12),
+		lang, HORIZONTAL_ALIGNMENT_CENTER, LANG_RECT.size.x + 48, 11,
 		Color(0.86, 0.94, 1.0, 0.94 if hovered else 0.72))
 
 
@@ -141,6 +157,8 @@ func _key_at(position: Vector2) -> String:
 		return "settings"
 	if INFO_RECT.has_point(position):
 		return "info"
+	if LANG_RECT.has_point(position):
+		return "lang"
 	return ""
 
 
@@ -168,4 +186,8 @@ func _end_press(position: Vector2) -> void:
 		"info":
 			_status_timer = 3.0
 			leaderboard_requested.emit()
+		"lang":
+			Localizer.cycle_language()
+			language_toggled.emit()
+			Audio.play_sfx(2)
 	queue_redraw()
