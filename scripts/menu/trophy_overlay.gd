@@ -34,6 +34,7 @@ const CORNER_TEXTURE := 12
 const AUTO_SCROLL_SPEED := 20.0  # px/sec
 const AUTO_SCROLL_DELAY := 3.0   # sec avant de commencer
 const AUTO_SCROLL_PAUSE := 2.0   # sec pause à chaque trophée
+const AUTO_SCROLL_USER_COOLDOWN := 8.0  # sec après interaction utilisateur avant reprise auto-scroll
 
 # Particules étoiles (toile d'étoiles)
 const STAR_COUNT := 20
@@ -54,6 +55,7 @@ var _auto_scroll_dir := 1.0
 var _auto_scroll_paused := false
 var _auto_scroll_pause_timer := 0.0
 var _last_card_index := -1
+var _auto_scroll_user_cooldown := 0.0  # temps restant avant reprise auto-scroll après interaction
 
 # Particules étoiles
 var _stars: Array[Dictionary] = []
@@ -120,8 +122,12 @@ func set_state(value: ShipState) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	
+	# User interaction cooldown (prevents auto-scroll from resuming immediately after manual scroll)
+	if _auto_scroll_user_cooldown > 0.0:
+		_auto_scroll_user_cooldown = maxf(0.0, _auto_scroll_user_cooldown - delta)
+	
 	# Auto-scroll
-	if state != null and not _auto_scroll_paused:
+	if state != null and not _auto_scroll_paused and _auto_scroll_user_cooldown <= 0.0:
 		_auto_scroll_timer += delta
 		if _auto_scroll_timer >= AUTO_SCROLL_DELAY:
 			scroll_x += _auto_scroll_dir * AUTO_SCROLL_SPEED * delta
@@ -410,9 +416,10 @@ func _end_press(position: Vector2) -> void:
 
 
 func _reset_auto_scroll() -> void:
-	_auto_scroll_paused = false
+	_auto_scroll_paused = true
 	_auto_scroll_timer = 0.0
 	_auto_scroll_pause_timer = 0.0
+	_auto_scroll_user_cooldown = AUTO_SCROLL_USER_COOLDOWN
 
 
 func _scroll(delta: float) -> void:

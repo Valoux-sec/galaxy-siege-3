@@ -21,7 +21,7 @@ const CORRIDOR_HALF := 4
 const START_ROW := 4
 
 # Table de permutation standard de Ken Perlin (identique à Flash / GPU Gems 2)
-static const PERLIN_PERMUTATION := [
+const PERLIN_PERMUTATION := [
 	151, 160, 137, 91, 90, 15, 131, 13, 201, 95, 96, 53, 194, 233, 7, 225,
 	140, 36, 103, 30, 69, 142, 8, 99, 37, 240, 21, 10, 23, 190, 6, 148,
 	247, 120, 234, 75, 0, 26, 197, 62, 94, 252, 219, 203, 117, 35, 11, 32,
@@ -50,7 +50,7 @@ static func _init_perm_doubled() -> void:
 			_PERM_DOUBLED[i] = PERLIN_PERMUTATION[i % 256]
 
 # Vecteurs de gradient 2D (12 directions, sélectionnés par hash & 0xF)
-static const PERLIN_GRAD2 := [
+const PERLIN_GRAD2 := [
 	Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1),
 	Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1),
 	Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1),
@@ -84,8 +84,8 @@ func generate(level_number: int, seed_value: int) -> void:
 	ground.clear()
 	tiles.clear()
 	for x in range(width):
-		ground.append(PackedByteArray())
-		tiles.append(PackedByteArray())
+		ground.append([])
+		tiles.append([])
 		ground[x].resize(height)
 		tiles[x].resize(height)
 		for y in range(height):
@@ -108,7 +108,8 @@ func _height_for_level(level_number: int, rng_ref: AS3Random) -> int:
 
 
 func _is_ground_sample(x: int, y: int) -> bool:
-	var value := _fbm(float(x), float(y), octaves, noise_seed)
+	# Perlin retourne [-1, 1] ; Flash stocke BitmapData.perlinNoise en 0..1.
+	var value := _fbm(float(x), float(y), octaves, noise_seed) * 0.5 + 0.5
 	var quantized := int(value * 255.0) / 16
 	var mid := width / 2
 	var edge := maxi(absi(x - mid), -y + 11)
@@ -131,23 +132,23 @@ func _fbm(x: float, y: float, octave_count: int, sample_seed: int) -> float:
 
 func _perlin_noise_2d(x: float, y: float, sample_seed: int) -> float:
 	# Permutation offset par la seed (comme Flash qui utilise randomSeed)
+	# Flash BitmapData.perlinNoise utilise randomSeed pour décaler l'index dans la permutation
 	var seed_offset := sample_seed & 0xFF
 	
 	var X := int(floor(x)) & 255
 	var Y := int(floor(y)) & 255
-	var xf := x - floor(x)
-	var yf := y - floor(y)
+	var xf: float = x - floorf(x)
+	var yf: float = y - floorf(y)
 	
 	# Fade curve améliorée (quintic) : 6t^5 - 15t^4 + 10t^3
 	var u := _fade(xf)
 	var v := _fade(yf)
 	
-	# 4 coins de la cellule
-	# h = perm[perm[X + dx] + Y + dy] + seed_offset
-	var aa := _PERM_DOUBLED[_PERM_DOUBLED[X] + Y] + seed_offset
-	var ab := _PERM_DOUBLED[_PERM_DOUBLED[X] + Y + 1] + seed_offset
-	var ba := _PERM_DOUBLED[_PERM_DOUBLED[X + 1] + Y] + seed_offset
-	var bb := _PERM_DOUBLED[_PERM_DOUBLED[X + 1] + Y + 1] + seed_offset
+	# 4 coins de la cellule - seed_offset décale l'index dans la permutation (comme Flash)
+	var aa: int = int(_PERM_DOUBLED[int(_PERM_DOUBLED[X]) + Y + seed_offset])
+	var ab: int = int(_PERM_DOUBLED[int(_PERM_DOUBLED[X]) + Y + 1 + seed_offset])
+	var ba: int = int(_PERM_DOUBLED[int(_PERM_DOUBLED[X + 1]) + Y + seed_offset])
+	var bb: int = int(_PERM_DOUBLED[int(_PERM_DOUBLED[X + 1]) + Y + 1 + seed_offset])
 	
 	# Produits scalaires avec les gradients
 	var grad_aa := _grad2d(aa, xf, yf)
@@ -168,7 +169,7 @@ func _fade(t: float) -> float:
 
 func _grad2d(hash_val: int, x: float, y: float) -> float:
 	# 12 gradients 2D, sélectionnés par les 4 bits de poids faible
-	var g := PERLIN_GRAD2[hash_val & 0xF]
+	var g: Vector2 = PERLIN_GRAD2[hash_val & 0xF]
 	return g.x * x + g.y * y
 
 

@@ -44,6 +44,8 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	set_process(true)
 	queue_redraw()
+	# Écouter les changements de langue pour rafraîchir l'UI
+	Localizer.language_changed.connect(_on_language_changed)
 
 
 func _process(delta: float) -> void:
@@ -268,3 +270,7 @@ func _toggle_fx() -> void:
 func preview_click(position: Vector2) -> void:
 	_begin_press(position)
 	_end_press(position)
+
+
+func _on_language_changed(language: String) -> void:
+	queue_redraw()

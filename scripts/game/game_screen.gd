@@ -163,6 +163,9 @@ func _exit_tree() -> void:
 	if controller != null:
 		controller.cleanup()
 		controller = null
+	if effects_node != null:
+		effects_node.clear()
+		effects_node = null
 
 
 func _process(delta: float) -> void:
@@ -373,6 +376,9 @@ func _on_phase_changed(phase: int) -> void:
 		if phase == GameState.Phase.WON:
 			# GameplayScene.playWinMusic : Mus_win ne boucle pas.
 			Audio.play_music(AudioCatalog.WIN_MUSIC_ID, 0, 1.0, true)
+			# Reset win panel animation time for new victory
+			if ui != null:
+				ui.reset_win_time()
 		elif phase == GameState.Phase.LOST:
 			Audio.stop_music()
 	if phase == GameState.Phase.WON or phase == GameState.Phase.LOST:

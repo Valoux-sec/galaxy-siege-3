@@ -35,6 +35,8 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
+	# Écouter les changements de langue pour rafraîchir l'UI
+	Localizer.language_changed.connect(_on_language_changed)
 
 
 func set_state(value: ShipState) -> void:
@@ -49,6 +51,10 @@ func set_notice(text: String) -> void:
 
 func button_rects() -> Array:
 	return [CONTINUE_RECT, TROPHY_RECT, SETTINGS_RECT, INFO_RECT]
+
+
+func _on_language_changed(language: String) -> void:
+	queue_redraw()
 
 
 func _process(delta: float) -> void:

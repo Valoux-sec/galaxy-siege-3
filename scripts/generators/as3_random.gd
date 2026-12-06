@@ -44,6 +44,7 @@ func _next_state() -> void:
 		product = (state * 1500130885 + 1645853339) & 0xFFFFFFFF
 	else:
 		# Variante B : produit 64 bits puis ToInt32 (sémantique Number/ToInt32)
+		# Note: state max 0xFFFFFFFF, product max ≈ 6.44e18 < 2^63-1 (9.22e18), tient en i64 signé
 		product = state * 1500130885 + 1645853339
 	
 	var unsigned := product & 0xFFFFFFFF

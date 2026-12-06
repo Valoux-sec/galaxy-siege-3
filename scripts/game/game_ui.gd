@@ -82,6 +82,10 @@ func set_reward_error(message: String) -> void:
 	queue_redraw()
 
 
+func reset_win_time() -> void:
+	_win_time = 0.0
+
+
 func show_fuel_alert() -> void:
 	_fuel_alert_timer = 4.0
 	queue_redraw()

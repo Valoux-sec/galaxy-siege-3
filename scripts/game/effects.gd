@@ -8,7 +8,7 @@ extends Node
 ## - Scream : cri de mort des aliens (particules + son)
 
 const COIN_ANIMATION := 130
-const LOSED_DETAIL_ANIMATIONS := [90, 91, 92]  # exp_s, etc.
+const LOSED_DETAIL_ANIMATIONS := [90, 91, 92]  # exp_s, exp_m, exp_l
 const SCREAM_ANIMATIONS := [122, 123, 124]    # à vérifier
 
 signal coin_spawned(position: Vector2, kind: String)
@@ -30,7 +30,7 @@ func _process(delta: float) -> void:
 	# Update coins
 	for i in _coins.size() - 1 downto 0:
 		var coin := _coins[i]
-		coin["velocity"].y += 9.8 * delta  # gravité
+		coin["velocity"].y += 450.0 * delta  # gravité en pixels/s² (≈ 9.8 * 46 pour échelle pixel)
 		coin["position"] += coin["velocity"] * delta
 		coin["rotation"] += coin["rot_speed"] * delta
 		coin["life"] -= delta
@@ -100,7 +100,7 @@ func spawn_scream(at: Vector2) -> void:
 			"color": _scream_color(rng),
 			"size": 4 + rng.rnd() * 6,
 		})
-	Audio.play_sfx(80)  # son de cri (à confirmer)
+	Audio.play_sfx(37)  # Snd_slugExp_1 - son d'explosion alien pour cri de mort
 
 
 func _scream_color(rng: AS3Random) -> Color:
@@ -141,3 +141,9 @@ func _draw() -> void:
 	for scream in _screams:
 		draw_circle(scream["position"], scream["size"],
 			Color(scream["color"].r, scream["color"].g, scream["color"].b, scream["life"] / 1.2))
+
+
+func clear() -> void:
+	_coins.clear()
+	_losed_details.clear()
+	_screams.clear()
