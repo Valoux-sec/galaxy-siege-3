@@ -82,8 +82,12 @@ func _on_close_requested() -> void:
 	if _render_mode:
 		return
 	if state != null:
+		# Comportement original : GameplayScene.reset() efface la progression
+		# de partie (cristaux, niveaux complétés, modules débloqués, etc.)
+		# mais conserve le vaisseau. Le trophée WINNER reste validé.
+		state._reset_progress()
 		state.save_to_file(_save_path)
-	Router.goto("main_menu")
+	Router.goto("hangar", {"state": state})
 
 
 func handle_back() -> bool:
