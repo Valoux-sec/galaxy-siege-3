@@ -2,9 +2,8 @@ class_name HangarOverlay
 extends Control
 ## Couche interactive du hangar : grille, modules, glisser-déposer, sélection
 ## et informations. Le décor statique (planètes, vaisseau vide) reste rendu en
-## dessous par le SceneView ; le HUD du SWF (panneaux, compteurs, boutons) est
-## masqué et redessiné ici en vectoriel : panneaux arrondis, icônes dessinées
-## et textes TTF, sans agrandir les bitmaps d'origine.
+## dessous par le SceneView ; le HUD utilise maintenant les composants Retro UI
+## (DesignSystem) pour une cohérence visuelle retro-gaming HD.
 
 signal state_changed
 signal selection_changed(module_id: String)
@@ -14,6 +13,9 @@ signal shop_requested
 signal settings_requested
 signal craft_requested
 signal modules_requested
+
+const RETRO_UI := preload("res://scripts/ui/components/_init.gd")
+const DESIGN := preload("res://scripts/ui/design_system.gd")
 
 ## `go` (757, 422) : le bouton HD est un cercle de 90 px centré sur `go` ; la
 ## zone cliquable couvre tout le cercle (l'ancien MButton faisait 78 px de
@@ -167,6 +169,7 @@ var _store_clip: Control = null
 var _store_layer: StoreLayer = null
 ## Styles vectoriels réutilisés d'une frame à l'autre (fond, bordure, rayon).
 var _styles: Dictionary = {}
+var _control_buttons: Array = []
 
 
 func _ready() -> void:
@@ -176,6 +179,7 @@ func _ready() -> void:
 	mouse_entered.connect(_mouse_entered)
 	mouse_exited.connect(_mouse_exited)
 	_build_store_layer()
+	_build_retro_ui()
 	set_process(true)
 	queue_redraw()
 
@@ -202,6 +206,160 @@ func _build_store_layer() -> void:
 	_store_clip.add_child(_store_layer)
 
 
+func _build_retro_ui() -> void:
+	## Crée les composants Retro UI pour le HUD
+	
+	# Top Bar Panel (carburant, capacité, crew, vaisseau, planète, cristaux)
+	var top_bar = RETRO_UI.create_panel("TOP BAR", 1)
+	top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top_bar.size = Vector2(size.x, 44)
+	add_child(top_bar)
+	
+	# Description Panel
+	var desc_panel = RETRO_UI.create_panel("DESCRIPTION", 0)
+	desc_panel.position = DESCRIPTION_RECT.position
+	desc_panel.size = DESCRIPTION_RECT.size
+	add_child(desc_panel)
+	
+	# Sell Panel
+	var sell_panel = RETRO_UI.create_panel("SELL", 0)
+	sell_panel.position = SELL_RECT.position
+	sell_panel.size = SELL_RECT.size
+	add_child(sell_panel)
+	
+	# Container Panel
+	var container_panel = RETRO_UI.create_panel("CONTAINERS", 0)
+	container_panel.position = CONTAINER_RECT.position
+	container_panel.size = CONTAINER_RECT.size
+	add_child(container_panel)
+	
+	# Stock Panel (dans le clip)
+	var stock_panel = RETRO_UI.create_panel("STOCK", 1)
+	stock_panel.size = STOCK_PANEL_RECT.size
+	stock_panel.position = STOCK_PANEL_RECT.position
+	_store_clip.add_child(stock_panel)
+	
+	# Launch Button (cercle) - utilise un Control personnalisé
+	var launch_btn = Control.new()
+	launch_btn.name = "LaunchButton"
+	launch_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	launch_btn.focus_mode = Control.FOCUS_ALL
+	launch_btn.custom_minimum_size = LAUNCH_RECT.size
+	launch_btn.size = LAUNCH_RECT.size
+	launch_btn.position = LAUNCH_RECT.position
+	launch_btn.connect("gui_input", _on_launch_gui_input)
+	add_child(launch_btn)
+	
+	# Control Buttons (Settings, Shop, Map, Modules, Lab)
+	_create_control_buttons()
+	
+	# Ship Level Chip
+	var ship_level_chip = Control.new()
+	ship_level_chip.name = "ShipLevelChip"
+	ship_level_chip.custom_minimum_size = SHIP_LEVEL_RECT.size
+	ship_level_chip.size = SHIP_LEVEL_RECT.size
+	ship_level_chip.position = SHIP_LEVEL_RECT.position
+	ship_level_chip.connect("gui_input", _on_ship_level_gui_input)
+	add_child(ship_level_chip)
+	
+	# Ship Upgrade Button
+	var upgrade_btn = RETRO_UI.create_button("AMÉLIORER", 0, 1)  # PRIMARY, NORMAL
+	upgrade_btn.custom_minimum_size = SHIP_UPGRADE_RECT.size
+	upgrade_btn.size = SHIP_UPGRADE_RECT.size
+	upgrade_btn.position = SHIP_UPGRADE_RECT.position
+	upgrade_btn.pressed_signal.connect(_upgrade_ship)
+	upgrade_btn.disabled = true
+	add_child(upgrade_btn)
+
+
+func _create_control_buttons() -> void:
+	_control_buttons = []
+	var buttons_data := [
+		{"rect": SETTINGS_RECT, "key": "settings", "icon": "settings", "label": "RÉGLAGES", "signal": "settings_requested"},
+		{"rect": SHOP_RECT, "key": "shop", "icon": "shop", "label": "BOUTIQUE", "signal": "shop_requested"},
+		{"rect": MAP_RECT, "key": "map", "icon": "map", "label": "CARTE", "signal": "map_requested"},
+		{"rect": MODULES_RECT, "key": "modules", "icon": "modules", "label": "MODULES", "signal": "modules_requested"},
+	]
+	
+	for data in buttons_data:
+		var btn := RETRO_UI.create_button(data.label, 3, 1)  # GHOST variant
+		btn.custom_minimum_size = data.rect.size
+		btn.size = data.rect.size
+		btn.position = data.rect.position
+		btn.pressed_signal.connect(get(data.signal).emit)
+		add_child(btn)
+		_control_buttons.append({"btn": btn, "key": data.key, "rect": data.rect})
+	
+	# Lab Button (conditionally visible)
+	var lab_btn := RETRO_UI.create_button("ATELIER", 3, 1)
+	lab_btn.custom_minimum_size = LAB_RECT.size
+	lab_btn.size = LAB_RECT.size
+	lab_btn.position = LAB_RECT.position
+	lab_btn.pressed_signal.connect(_open_craft)
+	lab_btn.visible = false
+	add_child(lab_btn)
+	_control_buttons.append({"btn": lab_btn, "key": "craft", "rect": LAB_RECT})
+
+
+func _update_retro_ui() -> void:
+	if state == null:
+		return
+	
+	# Ship Upgrade Button
+	var upgrade_btn := get_node_or_null("ShipUpgradeButton") as RetroButton
+	if upgrade_btn != null:
+		var preview := state.ship_upgrade_preview()
+		var enabled := bool(preview.get("ok", false))
+		upgrade_btn.disabled = not enabled
+		if state.ship_level >= ShipState.MAX_SHIP_LEVEL:
+			upgrade_btn.text = "MAX"
+		else:
+			upgrade_btn.text = "AMÉLIORER"
+	
+	# Lab Button visibility
+	if _control_buttons != null and _control_buttons.size() >= 5:
+		_control_buttons[4].btn.visible = lab_visible()
+		if lab_visible():
+			_control_buttons[4].btn.text = "ATELIER"
+
+
+func _on_launch_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			Audio.play_sfx(2)
+		elif get_rect().has_point(event.position):
+			Audio.play_sfx(42)
+			launch_requested.emit()
+
+
+func _on_ship_level_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		Audio.play_sfx(2)
+
+
+func _upgrade_ship() -> void:
+	if state == null:
+		return
+	var result := state.upgrade_ship()
+	var ok := bool(result.get("ok", false))
+	_status_error = not ok
+	_status_timer = 3.5
+	if ok:
+		var cost := int(result.get("cost", 0))
+		var paid := " (-%d cristaux)" % cost
+		_status_message = "Vaisseau NIV. %d : %d modules renforcés%s" % [
+			int(result.get("level", state.ship_level)), int(result.get("modules", 0)), paid]
+		Audio.play_sfx(18)
+		state_changed.emit()
+	else:
+		_status_message = str(result.get("reason", "Amélioration impossible."))
+		if _status_message.to_lower().contains("cristaux insuffisants"):
+			_status_message += " — renforce les modules installés"
+	
+	_update_retro_ui()
+	queue_redraw()
+
+
 func set_state(value: ShipState, select_id: String = "") -> void:
 	state = value
 	selected_id = select_id if value != null and value.get_module(select_id) != null else ""
@@ -211,6 +369,12 @@ func set_state(value: ShipState, select_id: String = "") -> void:
 	_flash_timer = 0.0
 	_status_message = ""
 	_status_timer = 0.0
+	
+	# Mettre à jour la visibilité du bouton Lab
+	if _control_buttons != null and _control_buttons.size() >= 5:
+		_control_buttons[4].btn.visible = lab_visible()
+	
+	_update_retro_ui()
 	queue_redraw()
 
 
@@ -294,18 +458,16 @@ func _process(delta: float) -> void:
 	if time_frozen:
 		return
 	flame_clock += delta
-	queue_redraw()
+	_update_retro_ui()
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
-		queue_redraw()
 	if _lab_flash_timer > 0.0:
 		_lab_flash_timer = maxf(0.0, _lab_flash_timer - delta)
-		queue_redraw()
 	if _status_timer > 0.0:
 		_status_timer = maxf(0.0, _status_timer - delta)
 		if _status_timer == 0.0:
 			_status_message = ""
-			queue_redraw()
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -324,6 +486,9 @@ func _draw() -> void:
 	_draw_containers()
 	_draw_lab_flash()
 	_draw_flash()
+	
+	# Overlay CRT (scanlines + vignette) - Retro UI
+	DESIGN.draw_crt_overlay(self, size)
 
 
 # --- Géométrie et dessin ----------------------------------------------------
