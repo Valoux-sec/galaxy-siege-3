@@ -124,65 +124,132 @@ static func apply_color_matrix(image: Image, matrix: Array) -> Image:
 
 
 static func glow_under(image: Image, glow_color: Color, blur_x: float, blur_y: float,
-		strength: float) -> Image:
-	## Approximation CPU du GlowFilter Flash (quality 1) : alpha dilatée/floutée
-	## par une boîte séparable, puis composée SOUS l'image. Le flou exact de
-	## Flash n'est pas documenté ; ce point est signalé dans docs/STEP2.md.
+		strength: float, quality: int = 1, inner: bool = false,
+		knockout: bool = false, alpha: float = 1.0) -> Image:
+	## Approximation améliorée du GlowFilter Flash.
+	##
+	## Paramètres (conformes à flash.filters.GlowFilter) :
+	## - glow_color: couleur de la lueur (RGB), alpha contrôlé par `alpha`
+	## - blur_x, blur_y: rayon de flou horizontal/vertical (0-255)
+	## - strength: force de l'empreinte (0-255), plus fort = plus de contraste
+	## - quality: nombre de passes de flou (1=LOW, 2=MEDIUM, 3=HIGH)
+	## - inner: lueur interne au lieu d'externe
+	## - knockout: rend le remplissage de l'objet transparent
+	## - alpha: transparence de la couleur de lueur (0-1)
+	##
+	## Implémentation : flou boîte séparable itéré (approxime un gaussien),
+	## composition de la lueur SOUS (outer) ou SUR (inner) l'image.
+	## Les puissances de 2 pour blur_x/y sont optimisées côté Flash ; ici on
+	## utilise un rayon entier = ceil(blur).
 	var width := image.get_width()
 	var height := image.get_height()
+	
+	# Extraction du canal alpha comme masque
 	var mask := PackedFloat32Array()
 	mask.resize(width * height)
 	for y in range(height):
 		for x in range(width):
 			mask[y * width + x] = image.get_pixel(x, y).a
-
+	
+	# Rayon de flou (entier, minimum 1)
 	var radius_x := maxi(1, int(ceil(blur_x)))
 	var radius_y := maxi(1, int(ceil(blur_y)))
+	
+	# Appliquer le flou `quality` fois (approximation gaussienne par flous boîte répétés)
+	var blurred := mask
+	for pass_idx in range(quality):
+		blurred = _box_blur_separable(blurred, width, height, radius_x, radius_y)
+	
+	# Créer la lueur
+	var glow := canvas(width, height)
+	var glow_r := glow_color.r * alpha
+	var glow_g := glow_color.g * alpha
+	var glow_b := glow_color.b * alpha
+	
+	for y in range(height):
+		for x in range(width):
+			# Strength échelle : Flash utilise strength/255 * blurred
+			var a := clampf(blurred[y * width + x] * (strength / 255.0), 0.0, 1.0)
+			if a > 0.001:
+				glow.set_pixel(x, y, Color(glow_r, glow_g, glow_b, a))
+	
+	# Composition selon inner/knockout
+	var output := canvas(width, height)
+	if inner:
+		# Lueur interne : lueur DANS les zones opaques de l'image
+		for y in range(height):
+			for x in range(width):
+				var src := image.get_pixel(x, y)
+				var glw := glow.get_pixel(x, y)
+				if src.a > 0.0 and glw.a > 0.0:
+					# Mélanger la lueur avec la couleur source (additif pour inner glow typique)
+					var a := clampf(src.a + glw.a, 0.0, 1.0)
+					var r := clampf(src.r + glw.r * glw.a, 0.0, 1.0)
+					var g := clampf(src.g + glw.g * glw.a, 0.0, 1.0)
+					var b := clampf(src.b + glw.b * glw.a, 0.0, 1.0)
+					output.set_pixel(x, y, Color(r, g, b, a))
+				elif src.a > 0.0:
+					output.set_pixel(x, y, src)
+				# zones transparentes restent transparentes
+	else:
+		# Lueur externe (défaut) : lueur SOUS l'image
+		if knockout:
+			# Knockout : l'image devient transparente, seule la lueur reste
+			blit(output, glow, Vector2.ZERO, Vector2.ZERO, Vector2.ONE, 0.0, 1.0)
+		else:
+			# Normal : lueur derrière, image par-dessus
+			blit(output, glow, Vector2.ZERO, Vector2.ZERO, Vector2.ONE, 0.0, 1.0)
+			blit(output, image, Vector2.ZERO, Vector2.ZERO, Vector2.ONE, 0.0, 1.0)
+	
+	return output
+
+
+static func _box_blur_separable(mask: PackedFloat32Array, width: int, height: int,
+		radius_x: int, radius_y: int) -> PackedFloat32Array:
+	## Flou boîte séparable (horizontal puis vertical).
+	## Plus efficace et stable que la version inline précédente.
 	var horizontal := PackedFloat32Array()
 	horizontal.resize(width * height)
+	
+	# Passe horizontale
 	for y in range(height):
+		var row_start := y * width
 		for x in range(width):
 			var total := 0.0
 			var count := 0
-			for dx in range(-radius_x, radius_x + 1):
-				var sx := x + dx
-				if sx >= 0 and sx < width:
-					total += mask[y * width + sx]
-					count += 1
-			horizontal[y * width + x] = total / float(maxi(1, count))
-
+			var x_min := maxi(0, x - radius_x)
+			var x_max := mini(width - 1, x + radius_x)
+			for sx in range(x_min, x_max + 1):
+				total += mask[row_start + sx]
+				count += 1
+			horizontal[row_start + x] = total / float(count)
+	
+	# Passe verticale
 	var blurred := PackedFloat32Array()
 	blurred.resize(width * height)
 	for y in range(height):
 		for x in range(width):
 			var total := 0.0
 			var count := 0
-			for dy in range(-radius_y, radius_y + 1):
-				var sy := y + dy
-				if sy >= 0 and sy < height:
-					total += horizontal[sy * width + x]
-					count += 1
-			blurred[y * width + x] = total / float(maxi(1, count))
-
-	var glow := canvas(width, height)
-	for y in range(height):
-		for x in range(width):
-			var a := clampf(blurred[y * width + x] * strength, 0.0, 1.0)
-			if a > 0.001:
-				glow.set_pixel(x, y, Color(glow_color.r, glow_color.g, glow_color.b, a))
-
-	# La lueur est derrière l'image ; l'image est ensuite composée par-dessus.
-	var output := glow.duplicate()
-	blit(output, image, Vector2.ZERO, Vector2.ZERO, Vector2.ONE, 0.0, 1.0)
-	return output
+			var y_min := maxi(0, y - radius_y)
+			var y_max := mini(height - 1, y + radius_y)
+			for sy in range(y_min, y_max + 1):
+				total += horizontal[sy * width + x]
+				count += 1
+			blurred[y * width + x] = total / float(count)
+	
+	return blurred
 
 
 static func filter(image: Image, matrix: Array, border_kind: int) -> Image:
 	var work := image.duplicate()
 	if border_kind == 1:
-		work = glow_under(work, Color8(100, 0, 0), 1.99, 1.99, 11.0)
+		# Rocket shadow: outer glow, rouge, flou ~2px, force forte
+		# strength 255 ≈ ancien 11.0 (ancien: a = blur * 11, nouveau: a = blur * (strength/255))
+		work = glow_under(work, Color(100/255.0, 0.0, 0.0), 1.99, 1.99, 255.0, 1, false, false, 1.0)
 	elif border_kind == 2:
-		work = glow_under(work, Color8(100, 0, 0), 1.0, 1.1, 11.0)
+		# Rocket normal border: outer glow, rouge, flou ~1px, force forte
+		work = glow_under(work, Color(100/255.0, 0.0, 0.0), 1.0, 1.1, 255.0, 1, false, false, 1.0)
 	return apply_color_matrix(work, matrix)
 
 

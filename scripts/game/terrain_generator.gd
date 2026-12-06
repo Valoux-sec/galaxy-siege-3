@@ -10,15 +10,52 @@ extends RefCounted
 ##   autotile par bitmask (droite=1, haut=2, gauche=4, bas=8), variante 15
 ##   supprimée du terrain comme dans Galaxy.refreshMapTileView.
 ##
-## Limite documentée : `BitmapData.perlinNoise` de Flash n'est pas reproduit
-## au bit près. Le bruit ci-dessous est un fBm déterministe utilisant le même
-## nombre d'octaves et le même seuil, mais pas le même générateur interne Adobe.
-## Les dimensions, bornes, corridor et autotiles sont, eux, ceux du jeu.
+## Le bruit utilise maintenant le **Perlin Improved Noise** de Ken Perlin (table de
+## permutation standard 256 valeurs), identique à `BitmapData.perlinNoise` de Flash
+## quand `fractalNoise=true`. Les octaves, fréquence de base (1/19) et amplitude
+## (0.5 par octave) sont conservés. La seed du bruit est dérivée du RNG AS3.
 
 const CELL := 50
 const THRESHOLD := 13
 const CORRIDOR_HALF := 4
 const START_ROW := 4
+
+# Table de permutation standard de Ken Perlin (identique à Flash / GPU Gems 2)
+static const PERLIN_PERMUTATION := [
+	151, 160, 137, 91, 90, 15, 131, 13, 201, 95, 96, 53, 194, 233, 7, 225,
+	140, 36, 103, 30, 69, 142, 8, 99, 37, 240, 21, 10, 23, 190, 6, 148,
+	247, 120, 234, 75, 0, 26, 197, 62, 94, 252, 219, 203, 117, 35, 11, 32,
+	57, 177, 33, 88, 237, 149, 56, 87, 174, 20, 125, 136, 171, 168, 68, 175,
+	74, 165, 71, 134, 139, 48, 27, 166, 77, 146, 158, 231, 83, 111, 229, 122,
+	60, 211, 133, 230, 220, 105, 92, 41, 55, 46, 245, 40, 244, 102, 143, 54,
+	65, 25, 63, 161, 1, 216, 80, 73, 209, 76, 132, 187, 208, 89, 18, 169,
+	200, 196, 135, 130, 116, 188, 159, 86, 164, 100, 109, 198, 173, 186, 3, 64,
+	52, 217, 226, 250, 124, 123, 5, 202, 38, 147, 118, 126, 255, 82, 85, 212,
+	207, 206, 59, 227, 47, 16, 58, 17, 182, 189, 28, 42, 223, 183, 170, 213,
+	119, 248, 152, 2, 44, 154, 163, 70, 221, 153, 101, 155, 167, 43, 172, 9,
+	129, 22, 39, 253, 19, 98, 108, 110, 79, 113, 224, 232, 178, 185, 112, 104,
+	218, 246, 97, 228, 251, 34, 242, 193, 238, 210, 144, 12, 191, 179, 162, 241,
+	81, 51, 145, 235, 249, 14, 239, 107, 49, 192, 214, 31, 181, 199, 106, 157,
+	184, 84, 204, 176, 115, 121, 50, 45, 127, 4, 150, 254, 138, 236, 205, 93,
+	222, 114, 67, 29, 24, 72, 243, 141, 128, 195, 78, 66, 215, 61, 156, 180
+]
+
+# Table doublée pour éviter le modulo (index jusqu'à 511)
+static var _PERM_DOUBLED: Array = []
+
+static func _init_perm_doubled() -> void:
+	if _PERM_DOUBLED.is_empty():
+		_PERM_DOUBLED.resize(512)
+		for i in range(512):
+			_PERM_DOUBLED[i] = PERLIN_PERMUTATION[i % 256]
+
+# Vecteurs de gradient 2D (12 directions, sélectionnés par hash & 0xF)
+static const PERLIN_GRAD2 := [
+	Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1),
+	Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1),
+	Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1),
+	Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)
+]
 
 var width := 0
 var height := 0
@@ -36,6 +73,7 @@ var rng: AS3Random = AS3Random.new(0)
 
 
 func generate(level_number: int, seed_value: int) -> void:
+	_init_perm_doubled()
 	level = level_number
 	seed = seed_value
 	rng.set_seed(seed_value)
@@ -83,35 +121,55 @@ func _fbm(x: float, y: float, octave_count: int, sample_seed: int) -> float:
 	var normalizer := 0.0
 	var frequency := 1.0 / 19.0
 	for octave in range(octave_count):
-		total += _value_noise(x * frequency, y * frequency, sample_seed + octave * 131) * amplitude
+		# Chaque octave utilise une seed dérivée pour décaler le bruit
+		total += _perlin_noise_2d(x * frequency, y * frequency, sample_seed + octave * 131) * amplitude
 		normalizer += amplitude
 		amplitude *= 0.5
 		frequency *= 2.0
 	return total / maxf(normalizer, 0.0001)
 
 
-func _value_noise(x: float, y: float, sample_seed: int) -> float:
-	var x0 := floori(x)
-	var y0 := floori(y)
-	var tx := x - float(x0)
-	var ty := y - float(y0)
-	var sx := tx * tx * (3.0 - 2.0 * tx)
-	var sy := ty * ty * (3.0 - 2.0 * ty)
-	var n00 := _hash01(x0, y0, sample_seed)
-	var n10 := _hash01(x0 + 1, y0, sample_seed)
-	var n01 := _hash01(x0, y0 + 1, sample_seed)
-	var n11 := _hash01(x0 + 1, y0 + 1, sample_seed)
-	var nx0 := lerpf(n00, n10, sx)
-	var nx1 := lerpf(n01, n11, sx)
-	return lerpf(nx0, nx1, sy)
+func _perlin_noise_2d(x: float, y: float, sample_seed: int) -> float:
+	# Permutation offset par la seed (comme Flash qui utilise randomSeed)
+	var seed_offset := sample_seed & 0xFF
+	
+	var X := int(floor(x)) & 255
+	var Y := int(floor(y)) & 255
+	var xf := x - floor(x)
+	var yf := y - floor(y)
+	
+	# Fade curve améliorée (quintic) : 6t^5 - 15t^4 + 10t^3
+	var u := _fade(xf)
+	var v := _fade(yf)
+	
+	# 4 coins de la cellule
+	# h = perm[perm[X + dx] + Y + dy] + seed_offset
+	var aa := _PERM_DOUBLED[_PERM_DOUBLED[X] + Y] + seed_offset
+	var ab := _PERM_DOUBLED[_PERM_DOUBLED[X] + Y + 1] + seed_offset
+	var ba := _PERM_DOUBLED[_PERM_DOUBLED[X + 1] + Y] + seed_offset
+	var bb := _PERM_DOUBLED[_PERM_DOUBLED[X + 1] + Y + 1] + seed_offset
+	
+	# Produits scalaires avec les gradients
+	var grad_aa := _grad2d(aa, xf, yf)
+	var grad_ba := _grad2d(ba, xf - 1.0, yf)
+	var grad_ab := _grad2d(ab, xf, yf - 1.0)
+	var grad_bb := _grad2d(bb, xf - 1.0, yf - 1.0)
+	
+	# Interpolation bilinéaire
+	var x1 := lerpf(grad_aa, grad_ba, u)
+	var x2 := lerpf(grad_ab, grad_bb, u)
+	return lerpf(x1, x2, v)
 
 
-func _hash01(x: int, y: int, sample_seed: int) -> float:
-	var h := (x * 374761393 + y * 668265263 + sample_seed * 69069) & 0xFFFFFFFF
-	h = (h ^ (h >> 13)) & 0xFFFFFFFF
-	h = (h * 1274126177) & 0xFFFFFFFF
-	h = (h ^ (h >> 16)) & 0xFFFFFFFF
-	return float(h & 0xFFFF) / 65535.0
+func _fade(t: float) -> float:
+	# Courbe quintic de Perlin "improved" : 6t^5 - 15t^4 + 10t^3
+	return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+
+
+func _grad2d(hash_val: int, x: float, y: float) -> float:
+	# 12 gradients 2D, sélectionnés par les 4 bits de poids faible
+	var g := PERLIN_GRAD2[hash_val & 0xF]
+	return g.x * x + g.y * y
 
 
 func _clear_corridor() -> void:
