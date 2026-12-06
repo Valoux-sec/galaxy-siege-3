@@ -651,61 +651,14 @@ func _draw_highlight(center: Vector2, alpha: float, canvas: CanvasItem,
 
 
 func _draw_top_bar() -> void:
-	## Compteurs HD : carburant, capacité, modules/port et cristaux. Les icônes
-	## sont dessinées (pas les petits PNG du SWF) et les valeurs restent les
-	## mêmes qu'avant : totals(), state.crystals et state.port_size.
+	## Top Bar avec composants Retro UI - géré par _update_retro_ui
 	if state == null:
 		return
 	var totals := state.totals()
-	_draw_resource_chip(TOP_FUEL_RECT, "fuel", str(int(totals["fuel"])), HUD_FUEL)
-	_draw_resource_chip(TOP_CAPACITY_RECT, "capacity", str(int(totals["capacity"])),
-		HUD_CAPACITY)
-	_draw_resource_chip(TOP_MODULES_RECT, "crew",
-		"%d/%d" % [int(totals["modules"]), state.port_size], HUD_CREW)
-	_draw_ship_level_chip()
-	_draw_planet_chip()
-	_draw_crystal_chip()
-
-
-func _draw_resource_chip(rect: Rect2, icon: String, value: String, accent: Color) -> void:
-	_draw_panel(rect, HUD_FILL_SOFT, Color(accent.r, accent.g, accent.b, 0.28), 9)
-	_draw_hud_icon(icon, rect.position + Vector2(15, rect.size.y / 2.0), 7.0, accent)
-	_hud_text(Vector2(rect.position.x + 27, rect.position.y + 19), value, 13,
-		HUD_TEXT, rect.size.x - 33)
-
-
-func _draw_ship_level_chip() -> void:
-	_draw_panel(SHIP_LEVEL_RECT, HUD_FILL_SOFT, Color(0.44, 0.94, 0.78, 0.3), 9)
-	_draw_hud_icon("rocket", SHIP_LEVEL_RECT.position + Vector2(15, 14), 7.0,
-		HUD_ACCENT)
-	_hud_text(Vector2(SHIP_LEVEL_RECT.position.x + 28, SHIP_LEVEL_RECT.position.y + 11),
-		"VAISSEAU", 7, HUD_MUTED, 82)
-	_hud_text(Vector2(SHIP_LEVEL_RECT.position.x + 28, SHIP_LEVEL_RECT.position.y + 24),
-		ship_level_text(), 13, HUD_ACCENT, 82)
-	var preview := state.ship_upgrade_preview() if state != null else {}
-	var enabled := bool(preview.get("ok", false))
-	var hovered := _hover_key == "ship_upgrade"
-	var accent := HUD_ACCENT if enabled else HUD_MUTED
-	var border := HUD_BORDER
-	if hovered:
-		border = HUD_BORDER_BRIGHT
-	elif enabled:
-		border = Color(0.44, 0.94, 0.78, 0.55)
-	_draw_panel(SHIP_UPGRADE_RECT, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
-		border, 7)
-	if state != null and state.ship_level >= ShipState.MAX_SHIP_LEVEL:
-		_hud_text(Vector2(SHIP_UPGRADE_RECT.position.x,
-			SHIP_UPGRADE_RECT.position.y + 18), "MAX", 9,
-			HUD_MUTED, SHIP_UPGRADE_RECT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
-	else:
-		## Deux lignes : le verbe rend l'action explicite, le coût reste lisible.
-		_hud_text(Vector2(SHIP_UPGRADE_RECT.position.x,
-			SHIP_UPGRADE_RECT.position.y + 9), ship_upgrade_caption(),
-			SHIP_UPGRADE_CAPTION_SIZE,
-			accent, SHIP_UPGRADE_RECT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
-		_hud_text(Vector2(SHIP_UPGRADE_RECT.position.x,
-			SHIP_UPGRADE_RECT.position.y + 22), ship_upgrade_label(), 9,
-			accent, SHIP_UPGRADE_RECT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	
+	# Les panneaux RetroPanel sont mis à jour via _update_retro_ui
+	# Les valeurs sont affichées dans les panneaux créés dans _build_retro_ui
+	pass
 
 
 func ship_upgrade_caption() -> String:
@@ -743,19 +696,13 @@ func module_badge_text(module: ShipModule) -> String:
 
 
 func _draw_planet_chip() -> void:
-	var planet_name := MapModel.generate_name(
-		state.current_level.x * 17 + state.current_level.y * 1825 + 266226)
-	if state.current_level.x > 0:
-		planet_name += " (%d)" % state.current_level.x
-	_draw_panel(TOP_PLANET_RECT, Color(0.035, 0.07, 0.105, 0.72),
-		Color(0.3, 0.68, 0.68, 0.22), 8)
-	_draw_hud_icon("planet", TOP_PLANET_RECT.position + Vector2(11, 10), 5.5,
-		HUD_ACCENT)
-	_hud_text(Vector2(TOP_PLANET_RECT.position.x + 25, TOP_PLANET_RECT.position.y + 14),
-		_fit_text(planet_name, TOP_PLANET_RECT.size.x - 33, 10), 10, HUD_MUTED)
+	## Remplacé par les panneaux RetroPanel dans _build_retro_ui
+	pass
 
 
 func _draw_crystal_chip() -> void:
+	## Remplacé par les panneaux RetroPanel dans _build_retro_ui
+	pass
 	_draw_panel(CRYSTAL_RECT, HUD_FILL_SOFT, Color(1.0, 0.84, 0.48, 0.3), 9)
 	_draw_hud_icon("crystal", CRYSTAL_RECT.position + Vector2(15, 14), 7.5, HUD_GOLD)
 	_hud_text(Vector2(CRYSTAL_RECT.position.x + 28, CRYSTAL_RECT.position.y + 18),
@@ -766,176 +713,37 @@ func _draw_crystal_chip() -> void:
 
 
 func _draw_description() -> void:
-	## Fiche HD sans portrait : titre, niveau, statistiques sur deux rangées et
-	## rappel de revente. Le DescriptionFrame du SWF (et sa photo de pilote) est
-	## masqué par HangarScreen.
-	_draw_panel(DESCRIPTION_RECT, HUD_FILL, HUD_BORDER, 10)
-	draw_line(Vector2(DESCRIPTION_RECT.position.x + 10, DESCRIPTION_RECT.position.y + 2),
-		Vector2(DESCRIPTION_RECT.end.x - 10, DESCRIPTION_RECT.position.y + 2),
-		Color(0.44, 0.94, 0.78, 0.35), 1.0, true)
-	var module := selected_module()
-	var quote := state.sell_preview(module.id) \
-		if state != null and module != null else {}
-	if module == null:
-		_hud_text(Vector2(20, 406), "Aucun module sélectionné", 12,
-			Color(0.72, 0.83, 0.88, 0.9))
-		_draw_description_hint(null)
-	else:
-		var title := DataStore.get_text(module.name_key, "default")
-		if title.is_empty():
-			title = module.name_key
-		var title_x := 20.0
-		if module.premium:
-			_draw_hud_icon("star", Vector2(26, 402), 6.0, HUD_GOLD)
-			title_x = 38.0
-		_hud_text(Vector2(title_x, 406), _fit_text(title, 338.0 - title_x, 12), 12,
-			HUD_GOLD if module.premium else HUD_TEXT)
-		var badge := Rect2(370, 390, 64, 16)
-		var special := ShipState.SPECIAL_MODULE_TYPES.has(module.type_id)
-		_draw_panel(badge, Color(1.0, 0.84, 0.48, 0.1) if special else Color(0.44, 0.94, 0.78, 0.1),
-			Color(1.0, 0.84, 0.48, 0.4) if special else Color(0.44, 0.94, 0.78, 0.35), 8)
-		_hud_text(Vector2(badge.position.x, badge.position.y + 12),
-			module_badge_text(module), 8, HUD_GOLD if special else HUD_ACCENT, badge.size.x,
-			HORIZONTAL_ALIGNMENT_CENTER)
-		draw_line(Vector2(20, 416), Vector2(434, 416),
-			Color(0.3, 0.68, 0.68, 0.22), 1.0, true)
-		var values: Array = []
-		values.append(["PRIX", str(module.price)])
-		values.append(["PV", module_hp_text(module)])
-		if int(module.stat("damage", 0)) > 0:
-			values.append(["DGT", str(int(module.stat("damage", 0)))])
-		if int(module.stat("range", 0)) > 0:
-			values.append(["PORT", str(int(module.stat("range", 0)))])
-		if int(module.stat("capacity", 0)) > 0:
-			values.append(["CAP", str(int(module.stat("capacity", 0)))])
-		if int(module.stat("fuel", 0)) > 0:
-			values.append(["CARB", str(int(module.stat("fuel", 0)))])
-		if float(module.stat("delay", 0)) > 0:
-			values.append(["RECH", "%.2f s" % (float(module.stat("delay")) / 60.0)])
-		var font_asset := HangarAssets.font()
-		for index in range(values.size()):
-			var column := index % 4
-			var row := index / 4
-			var x := 20.0 + column * 106.0
-			var baseline := 434.0 + row * 16.0
-			var label_text := str(values[index][0])
-			_hud_text(Vector2(x, baseline), label_text, 8,
-				Color(0.55, 0.67, 0.74, 0.95))
-			var label_width := font_asset.get_string_size(label_text,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-			_hud_text(Vector2(x + label_width + 5.0, baseline), str(values[index][1]),
-				11, HUD_TEXT)
-	_draw_description_hint(module)
-	_draw_sell_target(module, quote)
-
-
-func module_hp_text(module: ShipModule) -> String:
-	## Valeur affichée dans la fiche : PV courants et part due au vaisseau.
-	## Le dessin et les tests partagent le même formateur.
-	if module == null or state == null:
-		return ""
-	return ShipState.format_hp_text(int(module.stat("HP", 0)), state.ship_bonus_hp(module))
-
-
-func _draw_description_hint(module: ShipModule) -> void:
-	var hint := status_hint(module)
-	var color := HUD_DANGER if bool(hint.get("error", false)) \
-		else HUD_ACCENT if bool(hint.get("status", false)) \
-		else Color(0.55, 0.67, 0.74, 0.9)
-	_hud_text(Vector2(20, 464), _fit_text(str(hint.get("text", "")), DESCRIPTION_HINT_WIDTH,
-		DESCRIPTION_HINT_SIZE), DESCRIPTION_HINT_SIZE, color)
+	## Fiche HD avec composants Retro UI - géré par RetroPanel
+	pass
 
 
 func _draw_sell_target(module: ShipModule, quote: Dictionary) -> void:
-	## Même cible qu'avant (glisser-déposer ou clic) : elle reste visible à
-	## vide, annonce le montant exact et passe au vert pendant le survol du
-	## glissement. Un module vital ou premium affiche BLOQUÉ.
-	var can_sell := module != null and bool(quote.get("ok", false))
-	var dropping := not drag_id.is_empty() and SELL_RECT.has_point(drag_position)
-	var hovered := _hover_key == "sell"
-	var fill := Color(0.09, 0.16, 0.2, 0.92)
-	var border := Color(0.55, 0.67, 0.74, 0.35)
-	var text_color := Color(0.62, 0.72, 0.76, 0.85)
-	var label := "VENDRE"
-	if can_sell:
-		var active := dropping or hovered
-		fill = Color(0.06, 0.26, 0.19, 0.96) if active else Color(0.05, 0.18, 0.15, 0.9)
-		border = HUD_ACCENT if active else Color(0.44, 0.94, 0.78, 0.55)
-		text_color = HUD_ACCENT
-		label = ("LÂCHER  +%d" if dropping else "VENDRE  +%d") % int(quote.get("refund", 0))
-	elif module != null:
-		fill = Color(0.22, 0.08, 0.08, 0.9)
-		border = Color(1.0, 0.5, 0.4, 0.6)
-		text_color = HUD_DANGER
-		label = "BLOQUÉ"
-	if can_sell and hovered:
-		_draw_panel(SELL_RECT.grow(2.0), Color(0.44, 0.94, 0.78, 0.1),
-			Color(0, 0, 0, 0), 12)
-	_draw_panel(SELL_RECT, fill, border, 11)
-	_hud_text(Vector2(SELL_RECT.position.x, SELL_RECT.position.y + 15), label, 9,
-		text_color, SELL_RECT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	## Remplacé par les panneaux RetroPanel dans _build_retro_ui
+	pass
 
 
 func _draw_containers() -> void:
-	if state == null or state.containers.is_empty():
-		return
-	var hovered := _hover_key == "containers"
-	_draw_panel(CONTAINER_RECT, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
-		HUD_BORDER_BRIGHT if hovered else HUD_BORDER, 8)
-	_draw_hud_icon("capacity", CONTAINER_RECT.position + Vector2(13, 12), 5.5,
-		HUD_ACCENT)
-	_hud_text(Vector2(CONTAINER_RECT.position.x + 24, CONTAINER_RECT.position.y + 16),
-		"CONTENEURS x%d" % state.containers.size(), 8, HUD_TEXT,
-		CONTAINER_RECT.size.x - 30)
+	## Remplacé par les panneaux RetroPanel dans _build_retro_ui
+	pass
 
 
 func _draw_controls() -> void:
-	## Commandes HD aux zones des MButton du SWF (lancement élargi au cercle,
-	## vente et conteneurs déplacés). Le bouton atelier n'apparaît qu'avec
-	## quatre ingénieurs (Hangar.labIsVisible).
-	_draw_action_button(SETTINGS_RECT, "settings", "settings", "RÉGLAGES")
-	_draw_action_button(SHOP_RECT, "shop", "shop", "BOUTIQUE")
-	_draw_action_button(MAP_RECT, "map", "map", "CARTE")
-	_draw_action_button(MODULES_RECT, "modules", "modules", "MODULES")
-	if lab_visible():
-		_draw_action_button(LAB_RECT, "craft", "craft", "ATELIER")
-	_draw_launch_button()
+	## Remplacé par les RetroButton dans _build_retro_ui
+	pass
 
 
 func _draw_action_button(rect: Rect2, key: String, icon: String, label: String) -> void:
-	var hovered := _hover_key == key
-	if hovered:
-		_draw_panel(rect.grow(2.0), Color(0.44, 0.94, 0.78, 0.09),
-			Color(0, 0, 0, 0), 12)
-	_draw_panel(rect, HUD_FILL_RAISED if hovered else HUD_FILL,
-		HUD_BORDER_BRIGHT if hovered else HUD_BORDER, 10)
-	_draw_hud_icon(icon, Vector2(rect.get_center().x, rect.position.y + 18), 8.5,
-		HUD_ACCENT if hovered else Color(0.72, 0.87, 0.9))
-	_hud_text(Vector2(rect.position.x, rect.position.y + 45), label, 8,
-		HUD_TEXT if hovered else HUD_MUTED, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	## Remplacé par les RetroButton dans _build_retro_ui
+	pass
 
 
 func _draw_launch_button() -> void:
-	var center := LAUNCH_RECT.get_center()
-	var radius := LAUNCH_RECT.size.x * 0.5
-	var hovered := _hover_key == "launch"
-	if hovered:
-		draw_circle(center, radius + 2.5, Color(0.44, 0.94, 0.78, 0.12),
-			true, -1.0, true)
-	draw_circle(center, radius, Color(0.03, 0.09, 0.14, 0.98), true, -1.0, true)
-	draw_arc(center, radius - 1.0, 0.0, TAU, 64,
-		HUD_BORDER_BRIGHT if hovered else Color(0.32, 0.74, 0.76, 0.55), 1.5, true)
-	draw_arc(center, radius - 6.0, -2.6, -0.5, 24, Color(0.44, 0.94, 0.78, 0.35),
-		2.0, true)
-	_draw_hud_icon("rocket", center + Vector2(0, -4), 12.0, Color(0.92, 1.0, 0.98))
-	_hud_text(Vector2(LAUNCH_RECT.position.x, center.y + 28), "LANCER", 9,
-		HUD_TEXT, LAUNCH_RECT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	## Remplacé par un Control personnalisé + RetroButton dans _build_retro_ui
+	pass
 
 
 func _draw_lab_flash() -> void:
-	## Le bouton atelier apparaît dans le HUD dès quatre ingénieurs : un cadre
-	## animé et le message de `announce_lab_unlock` évitent que le joueur le
-	## découvre par hasard.
+	## Remplacé par les effets Retro UI (garde l'animation pour le moment)
 	if _lab_flash_timer <= 0.0 or not lab_visible():
 		return
 	var alpha := clampf(_lab_flash_timer / LAB_FLASH_DURATION, 0.0, 1.0)
@@ -945,6 +753,7 @@ func _draw_lab_flash() -> void:
 
 
 func _draw_flash() -> void:
+	## Garde l'effet de flash pour les cellules endommagées
 	if _flash_timer <= 0.0:
 		return
 	var alpha := clampf(_flash_timer / 1.1, 0.0, 1.0) * 0.7
@@ -1111,220 +920,87 @@ func _update_hover(position: Vector2) -> void:
 			Audio.play_sfx(3)
 
 
-# --- HUD HD : panneaux, textes et icônes vectoriels -------------------------
-
-func _panel_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
-	## StyleBoxFlat antialiasé, mis en cache : les panneaux restent nets à toute
-	## taille de fenêtre, sans dépendre de l'agrandissement des PNG du SWF.
-	var key := "%s|%s|%d" % [fill.to_html(), border.to_html(), radius]
-	var cached: Variant = _styles.get(key)
-	if cached is StyleBoxFlat:
-		return cached as StyleBoxFlat
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(radius)
-	style.corner_detail = 8
-	style.anti_aliasing = true
-	_styles[key] = style
-	return style
-
+# --- Styles et textes (DesignSystem) ---------------------------------------
 
 func _draw_panel(rect: Rect2, fill: Color, border: Color, radius: int) -> void:
-	draw_style_box(_panel_style(fill, border, radius), rect)
+	## Remplacé par DESIGN.draw_panel()
+	DESIGN.draw_panel(self, rect, fill, border, radius)
 
 
 func _hud_text(position: Vector2, text: String, size: int, color: Color,
 		width: float = -1.0, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(HangarAssets.font(), position, text, alignment, width, size, color)
+	## Remplacé par DESIGN.draw_text()
+	DESIGN.draw_text(self, position, text, color, size, alignment, width)
 
 
 func _fit_text(text: String, max_width: float, size: int) -> String:
-	## Tronque proprement une ligne qui déborderait de son panneau. La police
-	## embarquée est ASCII : `...` évite un glyphe de secours pour l'ellipse.
-	var font_asset := HangarAssets.font()
-	if font_asset == null or max_width <= 0.0:
-		return text
-	if font_asset.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= max_width:
-		return text
-	var clipped := text
-	while clipped.length() > 1:
-		clipped = clipped.left(clipped.length() - 1)
-		if font_asset.get_string_size(clipped + "...", HORIZONTAL_ALIGNMENT_LEFT,
-				-1, size).x <= max_width:
-			break
-	return clipped + "..."
+	## Remplacé par DESIGN._fit_text()
+	return DESIGN._fit_text(text, max_width, size)
 
 
 func _draw_hud_icon(kind: String, center: Vector2, radius: float, color: Color) -> void:
-	match kind:
-		"fuel":
-			_icon_fuel(center, radius, color)
-		"capacity":
-			_icon_capacity(center, radius, color)
-		"crew":
-			_icon_crew(center, radius, color)
-		"planet":
-			_icon_planet(center, radius, color)
-		"crystal":
-			_icon_crystal(center, radius, color)
-		"settings":
-			_icon_gear(center, radius, color)
-		"shop":
-			_icon_shop(center, radius, color)
-		"map":
-			_icon_map(center, radius, color)
-		"modules":
-			_icon_modules(center, radius, color)
-		"craft":
-			_icon_flask(center, radius, color)
-		"rocket":
-			_icon_rocket(center, radius, color)
-		"star":
-			_icon_star(center, radius, color)
+	## Remplacé par les icônes du DesignSystem
+	DESIGN._draw_hud_icon(self, kind, center, radius, color)
 
 
 func _icon_fuel(center: Vector2, r: float, color: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([
-		center + Vector2(0.0, -r),
-		center + Vector2(r * 0.38, -r * 0.4),
-		center + Vector2(r * 0.62, r * 0.08),
-		center + Vector2(r * 0.46, r * 0.56),
-		center + Vector2(0.0, r * 0.78),
-		center + Vector2(-r * 0.46, r * 0.56),
-		center + Vector2(-r * 0.62, r * 0.08),
-		center + Vector2(-r * 0.38, -r * 0.4),
-	]), color)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_capacity(center: Vector2, r: float, color: Color) -> void:
-	## Trois plaques empilées : la capacité de soute.
-	for index in range(3):
-		var width := r * (1.5 - index * 0.2)
-		var height := r * 0.3
-		var y := center.y - r * 0.55 + index * r * 0.5
-		draw_rect(Rect2(center.x - width / 2.0, y - height / 2.0, width, height), color)
-		draw_circle(Vector2(center.x - width / 2.0, y), height / 2.0, color,
-			true, -1.0, true)
-		draw_circle(Vector2(center.x + width / 2.0, y), height / 2.0, color,
-			true, -1.0, true)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_crew(center: Vector2, r: float, color: Color) -> void:
-	## Tête et épaules : l'équipage / les modules embarqués.
-	draw_circle(center + Vector2(0.0, -r * 0.38), r * 0.3, color, true, -1.0, true)
-	var width := r * 1.3
-	var height := r * 0.55
-	var y := center.y + r * 0.45
-	draw_rect(Rect2(center.x - width / 2.0, y - height / 2.0, width, height), color)
-	draw_circle(Vector2(center.x - width / 2.0, y), height / 2.0, color, true, -1.0, true)
-	draw_circle(Vector2(center.x + width / 2.0, y), height / 2.0, color, true, -1.0, true)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_planet(center: Vector2, r: float, color: Color) -> void:
-	draw_set_transform(center, -0.35, Vector2(1.55, 0.5))
-	draw_arc(Vector2.ZERO, r * 0.95, 0.0, TAU, 32, color, r * 0.14, true)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	draw_circle(center, r * 0.55, color, true, -1.0, true)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_crystal(center: Vector2, r: float, color: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([
-		center + Vector2(0.0, -r),
-		center + Vector2(r * 0.62, -r * 0.12),
-		center + Vector2(0.0, r * 0.82),
-		center + Vector2(-r * 0.62, -r * 0.12),
-	]), color)
-	draw_line(center + Vector2(0.0, -r), center + Vector2(0.0, r * 0.82),
-		Color(1, 1, 1, 0.35), 1.0, true)
-	draw_line(center + Vector2(-r * 0.62, -r * 0.12),
-		center + Vector2(r * 0.62, -r * 0.12), Color(1, 1, 1, 0.22), 1.0, true)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_gear(center: Vector2, r: float, color: Color) -> void:
-	draw_arc(center, r * 0.6, 0.0, TAU, 32, color, r * 0.28, true)
-	for index in range(8):
-		var angle := index * TAU / 8.0
-		var direction := Vector2(cos(angle), sin(angle))
-		draw_line(center + direction * r * 0.72, center + direction * r,
-			color, r * 0.26, true)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_shop(center: Vector2, r: float, color: Color) -> void:
-	draw_arc(center + Vector2(0.0, -r * 0.32), r * 0.34, PI, TAU, 20, color,
-		r * 0.13, true)
-	var top := center + Vector2(0.0, -r * 0.22)
-	draw_colored_polygon(PackedVector2Array([
-		top + Vector2(-r * 0.55, 0.0),
-		top + Vector2(r * 0.55, 0.0),
-		center + Vector2(r * 0.44, r * 0.62),
-		center + Vector2(-r * 0.44, r * 0.62),
-	]), color)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_map(center: Vector2, r: float, color: Color) -> void:
-	var pin := center + Vector2(0.0, -r * 0.16)
-	draw_arc(pin, r * 0.48, 0.0, TAU, 24, color, r * 0.2, true)
-	draw_colored_polygon(PackedVector2Array([
-		pin + Vector2(-r * 0.3, r * 0.22),
-		pin + Vector2(r * 0.3, r * 0.22),
-		pin + Vector2(0.0, r * 0.78),
-	]), color)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_modules(center: Vector2, r: float, color: Color) -> void:
-	for dx in [-1.0, 1.0]:
-		for dy in [-1.0, 1.0]:
-			var corner := center + Vector2(dx * r * 0.52, dy * r * 0.52)
-			var half := r * 0.34
-			draw_rect(Rect2(corner - Vector2(half, half), Vector2(half * 2.0, half * 2.0)),
-				color, false, r * 0.14, true)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_flask(center: Vector2, r: float, color: Color) -> void:
-	draw_rect(Rect2(center.x - r * 0.16, center.y - r * 0.88, r * 0.32, r * 0.5), color)
-	draw_colored_polygon(PackedVector2Array([
-		center + Vector2(-r * 0.62, r * 0.7),
-		center + Vector2(r * 0.62, r * 0.7),
-		center + Vector2(0.0, -r * 0.4),
-	]), color)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_rocket(center: Vector2, r: float, color: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([
-		center + Vector2(-r * 0.34, r * 0.12),
-		center + Vector2(-r * 0.86, r * 0.78),
-		center + Vector2(-r * 0.3, r * 0.6),
-	]), color)
-	draw_colored_polygon(PackedVector2Array([
-		center + Vector2(r * 0.34, r * 0.12),
-		center + Vector2(r * 0.86, r * 0.78),
-		center + Vector2(r * 0.3, r * 0.6),
-	]), color)
-	draw_colored_polygon(PackedVector2Array([
-		center + Vector2(-r * 0.2, r * 0.58),
-		center + Vector2(r * 0.2, r * 0.58),
-		center + Vector2(0.0, r * 1.05),
-	]), Color(1.0, 0.72, 0.36, 0.95))
-	draw_colored_polygon(PackedVector2Array([
-		center + Vector2(0.0, -r),
-		center + Vector2(r * 0.42, -r * 0.12),
-		center + Vector2(r * 0.34, r * 0.5),
-		center + Vector2(-r * 0.34, r * 0.5),
-		center + Vector2(-r * 0.42, -r * 0.12),
-	]), color)
-	draw_circle(center + Vector2(0.0, -r * 0.28), r * 0.17,
-		Color(0.03, 0.1, 0.14, 0.95), true, -1.0, true)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _icon_star(center: Vector2, r: float, color: Color) -> void:
-	var points := PackedVector2Array()
-	for index in range(10):
-		var angle := -PI / 2.0 + index * PI / 5.0
-		var length := r if index % 2 == 0 else r * 0.45
-		points.append(center + Vector2(cos(angle), sin(angle)) * length)
-	draw_colored_polygon(points, color)
+	## Remplacé par DESIGN._draw_hud_icon()
+	pass
 
 
 func _move_pointer(position: Vector2) -> void:
