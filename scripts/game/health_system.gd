@@ -17,18 +17,18 @@ const SHIELD_REGEN_TYPES := [20, 40]
 func damage_module(ship: ShipController, module: GameShipModule, amount: int,
 		state: GameState) -> Dictionary:
 	if ship == null or module == null or not module.alive or amount <= 0:
-		return {"applied": 0, "destroyed": false, "gameOver": false, "drops": []}
+		return {"applied": 0, "destroyed": false, "gameOver": false, "drops": [], "position": Vector2.ZERO}
 	var applied := amount
 	if ship.improve_shield > 0:
 		if amount <= 1:
 			if state.rng.rnd() < 0.25:
-				return {"applied": 0, "destroyed": false, "gameOver": false, "drops": []}
+				return {"applied": 0, "destroyed": false, "gameOver": false, "drops": [], "position": Vector2.ZERO}
 		else:
 			applied = int(float(amount) - float(amount) / 4.0 * float(ship.improve_shield))
 			applied = maxi(1, applied)
 	module.take_raw_damage(applied)
 	if module.alive:
-		return {"applied": applied, "destroyed": false, "gameOver": false, "drops": []}
+		return {"applied": applied, "destroyed": false, "gameOver": false, "drops": [], "position": Vector2.ZERO}
 
 	state.modules_lost += 1
 	module.death_frame = state.time_frames
@@ -47,11 +47,14 @@ func damage_module(ship: ShipController, module: GameShipModule, amount: int,
 	var game_over := ship.total_cabins <= 0
 	if game_over:
 		state.lose("ship_destroyed")
+	# Return position for LosedDetail effect
+	var mod_pos := module.get_world_position(ship.position)
 	return {
 		"applied": applied,
 		"destroyed": true,
 		"gameOver": game_over,
 		"drops": drops,
+		"position": mod_pos,
 	}
 
 

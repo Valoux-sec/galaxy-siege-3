@@ -30,6 +30,7 @@ var health: HealthSystem = HealthSystem.new()
 var environment: EnvironmentController = EnvironmentController.new()
 var objective: ObjectiveTarget = ObjectiveTarget.new()
 var enemies: EnemySystem = EnemySystem.new()
+var effects: Effects = Effects.new()
 
 var camera := Vector2.ZERO
 var camera_speed := Vector2.ZERO
@@ -387,6 +388,9 @@ func damage_ship_module(module_id: String, amount: int,
 		projectiles.effects.append(GameEffect.create_module_explosion(module.position))
 		if module.fuel > 0 or module.control > 0:
 			projectiles.effects.append(GameEffect.create_module_fire(module.position))
+		# LosedDetail : effet visuel de perte
+		if effects != null:
+			effects.spawn_losed_detail(module.position)
 	elif applied > 0:
 		if module.type_id in [20, 40]:
 			audio_events.append({"id": 33 + randi() % 2, "volume": 1.0})

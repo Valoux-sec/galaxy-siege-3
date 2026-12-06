@@ -20,6 +20,7 @@ const MAX_CATCHUP := 6
 var controller: GameController = null
 var view: GameView = null
 var ui: GameUI = null
+var effects_node: Effects = null
 var _stage: Control = null
 var _background: ColorRect = null
 var _render_mode := false
@@ -84,6 +85,10 @@ func _build() -> void:
 	ui.position = Vector2.ZERO
 	ui.size = Vector2(App.STAGE_SIZE)
 	_stage.add_child(ui)
+	
+	# Effects system (Coin.spawn, LosedDetail, Scream)
+	effects_node = Effects.new()
+	_stage.add_child(effects_node)
 
 
 func _layout_stage() -> void:
@@ -143,6 +148,8 @@ func setup(params: Dictionary) -> void:
 	Audio.enter_level(controller.state.level_number)
 	view.set_controller(controller)
 	ui.set_controller(controller)
+	# Connect Effects node to controller
+	controller.effects = effects_node
 	controller.phase_changed.connect(_on_phase_changed)
 	if _profile != null and not _profile.pending_reward.is_empty():
 		_restore_pending_reward()

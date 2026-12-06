@@ -372,6 +372,9 @@ func _melee_effect(at: Vector2, angle: float, damage: int) -> void:
 
 func _scream(at: Vector2) -> void:
 	events.append({"type": "scream", "position": [at.x, at.y]})
+	# Spawn visual scream particles via Effects system
+	if effects != null:
+		effects.spawn_scream(at)
 	for value in enemies:
 		var other := value as EnemyAlien
 		if other == null or other.size >= 2:
@@ -463,6 +466,9 @@ func _drop_enemy_resources(enemy: EnemyBase) -> void:
 					kind = "res_B"
 		var velocity := Vector2(rng.rnd() * 6.0 - 3.0, rng.rnd() * 6.0 - 3.0)
 		environment.spawn_enemy_drop(kind, enemy.position, velocity)
+		# Spawn Coin.spawn visual effect
+		if effects != null:
+			effects.spawn_coin(enemy.position, kind, velocity)
 		dropped_total += 1
 		drop_events.append({"kind": kind, "position": [enemy.position.x, enemy.position.y]})
 		count -= 90
