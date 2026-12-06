@@ -147,11 +147,6 @@ func set_preview_state(value: ShipState) -> void:
 		overlay.set_state(value)
 
 
-func set_preview_shift(value: int) -> void:
-	if overlay != null:
-		overlay.set_shift(value)
-
-
 func set_preview_grid_shift(value: Vector2) -> void:
 	## Décalage fixe pour un rendu reproductible du parallaxe.
 	if overlay != null:

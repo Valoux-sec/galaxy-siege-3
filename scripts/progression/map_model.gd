@@ -2,35 +2,44 @@ class_name MapModel
 extends RefCounted
 ## Reconstruction déterministe de MapScene.rebuildMap / addPlanet.
 ##
-## La carte n'affiche qu'une fenêtre de 9 colonnes sur 5 lignes autour du
-## niveau courant. Chaque niveau X possède une étoile centrale (`isMid`) ;
-## les autres branches sont des leurres ou des décorations. Les liens et les
-## positions viennent de MapScene.setXY / LevelSelector.init.
+## La carte complète (128 niveaux × 5 lignes) est générée une seule fois.
+## Le défilement est continu sur toute la largeur (0 à 127 * X_STEP).
+## Chaque niveau X possède une étoile centrale (`isMid`) ; les autres branches
+## sont des leurres ou des décorations. Les liens et les positions viennent de
+## MapScene.setXY / LevelSelector.init.
 
 const X_STEP := 210.0
 const Y_STEP := 120.0
 const CENTER := Vector2(410, 240)
-const VISIBLE_COLUMNS := 4
+const TOTAL_LEVELS := 128
 const VISIBLE_ROWS := 2
+const MAP_WIDTH := TOTAL_LEVELS * X_STEP  # 26880.0
 
 static var _name_data: Dictionary = {}
 
 
-static func build(state, shift_x: int) -> Dictionary:
+static func build(state) -> Dictionary:
+	## Génère la carte complète (128 colonnes × 5 lignes) en une fois.
+	## Appelé une seule fois à l'ouverture de l'écran.
 	var nodes: Array = []
 	var decorations: Array = []
 	var links: Array = []
-	var visible_xs: Array = []
-	for relative_x in range(-VISIBLE_COLUMNS, VISIBLE_COLUMNS + 1):
-		var level_x := shift_x + relative_x
-		visible_xs.append(level_x)
-		for relative_y in range(-VISIBLE_ROWS, VISIBLE_ROWS + 1):
-			var level_y := relative_y
-			var result := _build_cell(state, level_x, level_y, relative_x)
+	
+	# Générer tous les nœuds (128 niveaux × 5 lignes = 640 positions)
+	for level_x in range(TOTAL_LEVELS):
+		var rng_col := AS3Random.new(level_x * 17 + 266226)
+		var center_row := (rng_col.hash(level_x) * 3) % 5 - 2
+		if level_x == 0:
+			center_row = 0
+		
+		for level_y in range(-VISIBLE_ROWS, VISIBLE_ROWS + 1):
+			var result := _build_cell(state, level_x, level_y, level_x, center_row)
 			if result.has("node"):
 				nodes.append(result["node"])
 			elif result.has("decoration"):
 				decorations.append(result["decoration"])
+	
+	# Générer les liens entre nœuds adjacents
 	for index in range(nodes.size() - 1, -1, -1):
 		var node: Dictionary = nodes[index]
 		for other_index in range(index - 1, -1, -1):
@@ -52,12 +61,12 @@ static func build(state, shift_x: int) -> Dictionary:
 				"rotation": atan2(by - ay, bx - ax),
 				"scaleX": maxf(0.05, (length - 50.0 * scale_a - 50.0 * scale_b) / 64.0),
 			})
+	
 	return {
-		"shiftX": shift_x,
 		"nodes": nodes,
 		"decorations": decorations,
 		"links": links,
-		"visibleXs": visible_xs,
+		"mapWidth": MAP_WIDTH,
 	}
 
 
@@ -73,22 +82,19 @@ static func node_key(level_x: int, level_y: int) -> String:
 	return "%d:%d" % [level_x, level_y]
 
 
-static func _build_cell(state, level_x: int, level_y: int, relative_x: int) -> Dictionary:
+static func _build_cell(state, level_x: int, level_y: int, col_index: int, center_row: int) -> Dictionary:
 	var rng := AS3Random.new(0)
-	var center_row := (rng.hash(level_x) * 3) % 5 - 2
-	if level_x == 0:
-		center_row = 0
 	var is_mid := center_row == level_y
 	rng.set_seed(level_x * 3 + level_y * 2375)
 	var decoration := false
-	if absi(level_x) > 127 or level_x < 0 or absi(level_y - center_row) > 1:
+	if level_x < 0 or level_x >= TOTAL_LEVELS or absi(level_y - center_row) > 1:
 		decoration = true
 	elif not is_mid:
 		if level_x < 2:
 			decoration = true
 		else:
 			decoration = (rng.g() & 0xFF) < 100
-	var placed := _position_and_rng(level_x, level_y, relative_x)
+	var placed := _position_and_rng(level_x, level_y, col_index)
 	var position: Vector2 = placed["position"]
 	var position_rng: AS3Random = placed["rng"]
 	if decoration:
@@ -131,16 +137,16 @@ static func _build_cell(state, level_x: int, level_y: int, relative_x: int) -> D
 	}}
 
 
-static func _position_and_rng(level_x: int, level_y: int, relative_x: int) -> Dictionary:
+static func _position_and_rng(level_x: int, level_y: int, col_index: int) -> Dictionary:
 	# MapScene.setXY : Random.seed(xyToSeed(x,y)), puis trois hash et deux g.
-	# `relative_x` est la colonne écran ; `level_x` la coordonnée sauvegardée.
+	# `col_index` est l'index absolu de la colonne (0-127).
 	var rng := AS3Random.new(level_x * 17 + level_y * 1825 + 266226)
 	var hash_sum := rng.hash(level_x + 1) % 280 \
 		+ rng.hash(level_x + 2) % 280 + rng.hash(level_x) % 280
 	var y_offset := int(float(hash_sum) / 3.0 - 140.0)
 	return {
 		"position": Vector2(
-			CENTER.x + relative_x * X_STEP + rng.g() % 140 - 70,
+			CENTER.x + col_index * X_STEP + rng.g() % 140 - 70,
 			CENTER.y + level_y * Y_STEP + y_offset + rng.g() % 40 - 20),
 		"rng": rng,
 	}

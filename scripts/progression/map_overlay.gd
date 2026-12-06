@@ -3,6 +3,10 @@ extends Control
 ## Couche interactive de mapScene : étoiles, liens, sélection, description et
 ## confirmation. Le décor statique (fond, grille, cadre de description) reste
 ## rendu par SceneView ; cette couche reprend les comportements de MapScene.as.
+##
+## DÉFILEMENT CONTINU : plus de navigation par colonnes discrètes.
+## La carte est une surface continue de 128 * 210 = 26880 px.
+## view_offset.x va de 0 à MAP_WIDTH (centré sur l'écran : -410 à MAP_WIDTH-410).
 
 signal state_changed
 signal launch_requested(level_x: int, level_y: int)
@@ -20,16 +24,13 @@ const NODE_RADIUS := 30.0
 ## Glissement : la carte suit le doigt 1:1, poursuit sur son élan et reste
 ## là où le joueur la laisse. Le prochain passage par le menu repart de la
 ## planète courante (`set_state`), sans conserver le déplacement précédent.
-## MapScene.as faisait défiler `layer` avec `xSpeed`/`ySpeed` et changeait de
-## colonne tous les 210 px.
 const PAN_FRICTION := 4.5
 const PAN_MIN_SPEED := 45.0
 ## Plafond de vitesse : un geste d'une frame ne doit pas envoyer la carte à
 ## plusieurs centaines de pixels par seconde.
 const PAN_MAX_SPEED := 2200.0
 ## Course verticale : assez large pour cadrer la planète courante, y compris
-## sur les rangées extrêmes de la fenêtre de cinq lignes. Le relâchement ne
-## ramène pas la carte au centre.
+## sur les rangées extrêmes. Le relâchement ne ramène pas la carte au centre.
 const PAN_VERTICAL := 400.0
 ## MapScene.as : `grid.x_shift += layer.xSpeed / -128`. Le décalage visuel
 ## va dans le même sens que la carte ; à 64 px par tuile, cela fait un
@@ -37,8 +38,14 @@ const PAN_VERTICAL := 400.0
 const GRID_PARALLAX_DIVISOR := 128.0
 const GRID_NODE := "grid"
 
+# Défilement continu : pas de colonnes discrètes
+const MAP_MODEL := preload("res://scripts/progression/map_model.gd")
+const MAP_WIDTH := MAP_MODEL.MAP_WIDTH  # 26880.0
+const SCREEN_CENTER_X := 410.0
+const KEY_SCROLL_SPEED := 60.0   # px par appui flèche gauche/droite
+const WHEEL_SCROLL_SPEED := 120.0  # px par cran de molette
+
 var state: ShipState = null
-var shift_x := 0
 var selected_key := ""
 var model: Dictionary = {}
 var hover_key := ""
@@ -55,10 +62,9 @@ var _panning := false
 var _pan_last := Vector2.ZERO
 var _pan_velocity := Vector2.ZERO
 var _last_motion := 0.0
-## Position de repos de la vue sur la planète courante. Elle peut être non
-## nulle : la planète n'est pas forcément au pixel central de sa colonne.
+## Position de repos de la vue sur la planète courante.
 var _home_offset := Vector2.ZERO
-## Dernière planète décrite : MapScene.as laisse `descFrame` affiché pendant
+## Dernière planète décrite : le cadre de description reste rempli pendant
 ## le défilement, même quand l'étoile sort de la fenêtre.
 var _described: Dictionary = {}
 
@@ -80,6 +86,8 @@ func _ready() -> void:
 func set_state(value: ShipState) -> void:
 	state = value
 	_described = {}
+	# Générer la carte complète une seule fois
+	model = MapModel.build(state)
 	_recenter_on_current(true)
 	queue_redraw()
 	# Sans focus, les flèches ne font rien : la carte doit pouvoir se déplacer
@@ -89,18 +97,16 @@ func set_state(value: ShipState) -> void:
 
 
 func _recenter_on_current(reset_selection := false) -> void:
-	## Replace la colonne sur la planète courante et remet la vue à son point
-	## de repos. Appelé à l'ouverture, par Échap/Annuler et à la réouverture :
-	## le pan libre n'est jamais conservé d'une visite à l'autre.
+	## Centre la vue sur la planète courante (défilement continu).
 	_panning = false
 	_pan_velocity = Vector2.ZERO
-	var current_x := state.current_level.x if state != null else shift_x
-	shift_x = clampi(current_x, 0, ProgressRules.FINAL_LEVEL)
-	_rebuild()
-	view_offset = Vector2.ZERO
+	var current_x := state.current_level.x if state != null else 0
 	var current := _node_at_level(current_x, state.current_level.y) if state != null else {}
 	if not current.is_empty():
+		# Centrer l'étoile au milieu de l'écran
 		view_offset = MapModel.CENTER - Vector2(float(current["x"]), float(current["y"]))
+	else:
+		view_offset = Vector2.ZERO
 	_clamp_view()
 	_home_offset = view_offset
 	set_grid_shift(Vector2.ZERO)
@@ -112,16 +118,6 @@ func _recenter_on_current(reset_selection := false) -> void:
 	queue_redraw()
 
 
-func set_shift(value: int) -> void:
-	shift_x = clampi(value, 0, ProgressRules.FINAL_LEVEL)
-	_rebuild()
-	# La sélection est conservée même quand sa colonne sort de la fenêtre : elle
-	# revient avec elle, au lieu de sauter sur une autre planète en glissant.
-	if selected_key.is_empty():
-		_choose_default()
-	queue_redraw()
-
-
 func set_grid_shift(value: Vector2) -> void:
 	## Décalage forcé, utilisé par les rendus reproductibles. Le déplacement
 	## normal passe par `_advance_grid_shift` pour rester solidaire de la carte.
@@ -129,16 +125,13 @@ func set_grid_shift(value: Vector2) -> void:
 	grid_shift_changed.emit(grid_shift)
 
 
-func _shift_user(value: int) -> void:
-	## Flèches, molette et Échap/Annuler : la carte saute d'une colonne, mais la
-	## grille doit suivre ce déplacement visuel comme elle suit un glissement.
+func _scroll_continuous(delta_x: float) -> void:
+	## Défilement continu horizontal (flèches, molette, drag).
 	var before := _scroll_position()
-	set_shift(value)
+	view_offset.x += delta_x
+	_clamp_view()
 	_advance_grid_shift(before)
-
-
-func _rebuild() -> void:
-	model = MapModel.build(state, shift_x)
+	queue_redraw()
 
 
 func _choose_default() -> void:
@@ -209,7 +202,6 @@ func _process(delta: float) -> void:
 		if _pan_velocity.length() > PAN_MIN_SPEED:
 			view_offset += _pan_velocity * delta
 			_pan_velocity *= exp(-PAN_FRICTION * delta)
-			_wrap_view()
 			_clamp_view()
 		else:
 			_pan_velocity = Vector2.ZERO
@@ -254,28 +246,9 @@ func _pan_step(position: Vector2) -> void:
 	_advance_grid_shift(before)
 
 
-func _wrap_view() -> void:
-	# Une colonne entière est traversée : on décale la fenêtre du modèle et on
-	# compense `view_offset` de la même distance pour que rien ne saute à
-	# l'écran (MapScene.as `while layer.x < -210`).
-	while view_offset.x <= -MapModel.X_STEP:
-		var before := shift_x
-		set_shift(shift_x + 1)
-		if shift_x == before:
-			break
-		view_offset.x += MapModel.X_STEP
-	while view_offset.x >= MapModel.X_STEP:
-		var before := shift_x
-		set_shift(shift_x - 1)
-		if shift_x == before:
-			break
-		view_offset.x -= MapModel.X_STEP
-
-
 func _scroll_position() -> Vector2:
-	## Position visuelle continue de la carte : stable quand une colonne est
-	## recollée, car `set_shift` compense alors `view_offset` de X_STEP.
-	return Vector2(view_offset.x - float(shift_x) * MapModel.X_STEP, view_offset.y)
+	## Position visuelle continue de la carte (centre de l'écran en coordonnées monde).
+	return view_offset + MapModel.CENTER
 
 
 func _advance_grid_shift(before: Vector2) -> void:
@@ -289,11 +262,10 @@ func _advance_grid_shift(before: Vector2) -> void:
 
 
 func _clamp_view() -> void:
-	# Bords de la carte : aucune colonne au-delà du niveau 0 ni du 127.
-	if shift_x <= 0 and view_offset.x > 0.0:
-		view_offset.x = 0.0
-	if shift_x >= ProgressRules.FINAL_LEVEL and view_offset.x < 0.0:
-		view_offset.x = 0.0
+	# Bords de la carte continue : 0 à MAP_WIDTH (centré : -SCREEN_CENTER_X à MAP_WIDTH - SCREEN_CENTER_X)
+	var min_x := -SCREEN_CENTER_X
+	var max_x := MAP_WIDTH - SCREEN_CENTER_X
+	view_offset.x = clampf(view_offset.x, min_x, max_x)
 	view_offset.y = clampf(view_offset.y, -PAN_VERTICAL, PAN_VERTICAL)
 
 
@@ -450,10 +422,12 @@ func button_visibility() -> Dictionary:
 	# description garde la dernière planète décrite, mais on ne peut pas lancer
 	# une étoile qui a quitté la fenêtre.
 	var node := selected_node()
+	var current_x := state.current_level.x if state != null else 0
+	var at_start := abs(view_offset.x - (-SCREEN_CENTER_X)) <= 1.0
 	return {
 		"ok": not node.is_empty() and bool(node["available"]),
 		"info": not node.is_empty() and not bool(node["completed"]),
-		"cancel": shift_x != 0 \
+		"cancel": not at_start \
 			or not state.is_level_completed(state.current_level.x, state.current_level.y) \
 			or _panning or not _is_at_home(),
 	}
@@ -545,9 +519,9 @@ func _gui_input(event: InputEvent) -> void:
 			# qu'il est ouvert.
 			if show_info:
 				return
-			# Molette : une colonne par cran, comme le défilement de la boutique.
-			var direction := -1 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1
-			_shift_user(shift_x + direction)
+			# Molette : défilement continu (120 px par cran).
+			var direction := -1.0 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0
+			_scroll_continuous(direction * WHEEL_SCROLL_SPEED)
 			accept_event()
 			return
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
@@ -600,9 +574,9 @@ func _gui_input(event: InputEvent) -> void:
 					Audio.play_sfx(2)
 					_cancel()
 			KEY_LEFT:
-				_shift_user(shift_x - 1)
+				_scroll_continuous(-KEY_SCROLL_SPEED)
 			KEY_RIGHT:
-				_shift_user(shift_x + 1)
+				_scroll_continuous(KEY_SCROLL_SPEED)
 			KEY_UP:
 				_select_vertical(-1)
 			KEY_DOWN:
@@ -710,12 +684,19 @@ func _set_hover_key(key: String) -> void:
 
 
 func _window_mid() -> Dictionary:
-	## Étoile centrale de la colonne affichée (MapScene.availableLevel).
+	## Étoile centrale la plus proche du centre de l'écran (défilement continu).
+	var screen_center_world := view_offset + MapModel.CENTER
+	var best := {}
+	var best_dist := INF
 	for value in model.get("nodes", []):
 		var candidate: Dictionary = value
-		if bool(candidate["isMid"]) and int(candidate["level"]) == shift_x:
-			return candidate
-	return {}
+		if not bool(candidate["isMid"]):
+			continue
+		var dist := abs(float(candidate["x"]) - screen_center_world.x)
+		if dist < best_dist:
+			best_dist = dist
+			best = candidate
+	return best
 
 
 func _select_vertical(direction: int) -> void:
@@ -769,12 +750,12 @@ func _cancel() -> void:
 	# Esc ramène d'abord la vue sur la planète courante, puis sort au second
 	# appui. Le recentrage est explicite : un simple relâchement de glissement
 	# ne déplace plus la carte.
-	var current_x := state.current_level.x if state != null else shift_x
-	if _panning or shift_x != current_x or not _is_at_home():
+	if _panning or not _is_at_home():
 		_recenter_on_current()
 		# MapScene.cancel() recentre puis décrit la planète courante, même si
 		# elle est terminée et n'est donc pas la sélection par défaut.
-		var current := _node_at_level(state.current_level.x, state.current_level.y) \
+		var current_x := state.current_level.x if state != null else 0
+		var current := _node_at_level(current_x, state.current_level.y) \
 			if state != null else {}
 		if not current.is_empty():
 			_select(current)
