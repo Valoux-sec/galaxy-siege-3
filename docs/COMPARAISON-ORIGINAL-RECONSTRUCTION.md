@@ -808,7 +808,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 
 | Fichier | Taille | Date | État |
 |---|---:|---|---|
-| `build/windows/GalaxySiege3.exe` | 126 123 328 o | 6 décembre 2026 | reconstruit avec le fond d'accueil fourni et sans repli ; `--version` 4.7.2, `--verify-data` 12 JSON, `--verify-screens` 42/42 (éditeur et binaire) ; captures 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 ; hash `129c19b33d02265d8a340b73023b5b25a271e9425caa727f221f1687c31601af` |
+| `build/windows/GalaxySiege3.exe` | 131 765 448 o | 6 décembre 2026 | build courant avec les tourelles Riffle ; `--version` 4.7.2, `--verify-game` 526/526 et `--verify-hangar-ui` 274/274 (éditeur et binaire), cas Riffle 15/15 sur binaire isolé ; `--verify-data` 12 JSON, `--verify-screens` 42/42 et captures 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 sur le build précédent (126 123 328 o, hash `129c19b3…`, remplacé) ; hash `963dbdeca51e65c51d3adf4599bb5f8e7f92e9655a4bfc514096a59eaafa670f` |
 | `build/android/GalaxySiege3-0.10.0.apk` | 165 013 263 o | 5 décembre 2026 | construit, signature v2 vérifiée, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0-debug.apk` | 178 207 956 o | 5 décembre 2026 | construit, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0.aab` (courant) | 68 482 592 o | 5 décembre 2026 | signé, `jarsigner` et `bundletool validate` code 0 ; non exécuté |
