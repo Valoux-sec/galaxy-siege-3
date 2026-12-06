@@ -46,6 +46,7 @@ const BORDER_WIDTH := 1.0                   # 1px only
 const BUTTON_HEIGHT := 28
 const BUTTON_PADDING_X := 16
 const PANEL_PADDING := 12
+const FONT_PATH := "res://assets/fonts/172_Days.ttf"
 
 # Variantes bouton
 enum ButtonVariant { PRIMARY, SECONDARY, ACCENT, GHOST, DANGER }
@@ -226,6 +227,169 @@ static func draw_text(canvas: CanvasItem, pos: Vector2, text: String, color: Col
 	if font == null:
 		return
 	canvas.draw_string(font, pos, text, align, max_width, font_size, color)
+
+
+static func _draw_hud_icon(canvas: CanvasItem, kind: String, center: Vector2, radius: float, color: Color) -> void:
+	## Dessine les icônes HUD vectorielles (style retro-gaming)
+	match kind:
+		"fuel":
+			_icon_fuel(canvas, center, radius, color)
+		"capacity":
+			_icon_capacity(canvas, center, radius, color)
+		"crew":
+			_icon_crew(canvas, center, radius, color)
+		"planet":
+			_icon_planet(canvas, center, radius, color)
+		"crystal":
+			_icon_crystal(canvas, center, radius, color)
+		"settings":
+			_icon_gear(canvas, center, radius, color)
+		"shop":
+			_icon_shop(canvas, center, radius, color)
+		"map":
+			_icon_map(canvas, center, radius, color)
+		"modules":
+			_icon_modules(canvas, center, radius, color)
+		"craft":
+			_icon_flask(canvas, center, radius, color)
+		"rocket":
+			_icon_rocket(canvas, center, radius, color)
+		"star":
+			_icon_star(canvas, center, radius, color)
+
+
+static func _icon_fuel(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	draw_colored_polygon(canvas, PackedVector2Array([
+		center + Vector2(0.0, -r),
+		center + Vector2(r * 0.38, -r * 0.4),
+		center + Vector2(r * 0.62, r * 0.08),
+		center + Vector2(r * 0.46, r * 0.56),
+		center + Vector2(0.0, r * 0.78),
+		center + Vector2(-r * 0.46, r * 0.56),
+		center + Vector2(-r * 0.62, r * 0.08),
+		center + Vector2(-r * 0.38, -r * 0.4),
+	]), color)
+
+
+static func _icon_capacity(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	## Trois plaques empilées : la capacité de soute.
+	for index in range(3):
+		var width := r * (1.5 - index * 0.2)
+		var height := r * 0.3
+		var y := center.y - r * 0.55 + index * r * 0.5
+		draw_rect(canvas, Rect2(center.x - width / 2.0, y - height / 2.0, width, height), color)
+		draw_circle(canvas, Vector2(center.x - width / 2.0, y), height / 2.0, color, true, -1.0, true)
+		draw_circle(canvas, Vector2(center.x + width / 2.0, y), height / 2.0, color, true, -1.0, true)
+
+
+static func _icon_crew(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	## Tête et épaules : l'équipage / les modules embarqués.
+	draw_circle(canvas, center + Vector2(0.0, -r * 0.38), r * 0.3, color, true, -1.0, true)
+	var width := r * 1.3
+	var height := r * 0.55
+	var y := center.y + r * 0.45
+	draw_rect(canvas, Rect2(center.x - width / 2.0, y - height / 2.0, width, height), color)
+	draw_circle(canvas, Vector2(center.x - width / 2.0, y), height / 2.0, color, true, -1.0, true)
+	draw_circle(canvas, Vector2(center.x + width / 2.0, y), height / 2.0, color, true, -1.0, true)
+
+
+static func _icon_planet(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	draw_set_transform(canvas, center, -0.35, Vector2(1.55, 0.5))
+	draw_arc(canvas, Vector2.ZERO, r * 0.95, 0.0, TAU, 32, color, r * 0.14, true)
+	draw_set_transform(canvas, Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_circle(canvas, center, r * 0.55, color, true, -1.0, true)
+
+
+static func _icon_crystal(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	draw_colored_polygon(canvas, PackedVector2Array([
+		center + Vector2(0.0, -r),
+		center + Vector2(r * 0.62, -r * 0.12),
+		center + Vector2(0.0, r * 0.82),
+		center + Vector2(-r * 0.62, -r * 0.12),
+	]), color)
+	draw_line(canvas, center + Vector2(0.0, -r), center + Vector2(0.0, r * 0.82), Color(1, 1, 1, 0.35), 1.0, true)
+	draw_line(canvas, center + Vector2(-r * 0.62, -r * 0.12), center + Vector2(r * 0.62, -r * 0.12), Color(1, 1, 1, 0.22), 1.0, true)
+
+
+static func _icon_gear(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	draw_arc(canvas, center, r * 0.6, 0.0, TAU, 32, color, r * 0.28, true)
+	for index in range(8):
+		var angle := index * TAU / 8.0
+		var direction := Vector2(cos(angle), sin(angle))
+		draw_line(canvas, center + direction * r * 0.72, center + direction * r, color, r * 0.26, true)
+
+
+static func _icon_shop(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	draw_arc(canvas, center + Vector2(0.0, -r * 0.32), r * 0.34, PI, TAU, 20, color, r * 0.13, true)
+	var top := center + Vector2(0.0, -r * 0.22)
+	draw_colored_polygon(canvas, PackedVector2Array([
+		top + Vector2(-r * 0.55, 0.0),
+		top + Vector2(r * 0.55, 0.0),
+		center + Vector2(r * 0.44, r * 0.62),
+		center + Vector2(-r * 0.44, r * 0.62),
+	]), color)
+
+
+static func _icon_map(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	var pin := center + Vector2(0.0, -r * 0.16)
+	draw_arc(canvas, pin, r * 0.48, 0.0, TAU, 24, color, r * 0.2, true)
+	draw_colored_polygon(canvas, PackedVector2Array([
+		pin + Vector2(-r * 0.3, r * 0.22),
+		pin + Vector2(r * 0.3, r * 0.22),
+		pin + Vector2(0.0, r * 0.78),
+	]), color)
+
+
+static func _icon_modules(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	for dx in [-1.0, 1.0]:
+		for dy in [-1.0, 1.0]:
+			var corner := center + Vector2(dx * r * 0.52, dy * r * 0.52)
+			var half := r * 0.34
+			draw_rect(canvas, Rect2(corner - Vector2(half, half), Vector2(half * 2.0, half * 2.0)), color, false, r * 0.14, true)
+
+
+static func _icon_flask(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	draw_rect(canvas, Rect2(center.x - r * 0.16, center.y - r * 0.88, r * 0.32, r * 0.5), color)
+	draw_colored_polygon(canvas, PackedVector2Array([
+		center + Vector2(-r * 0.62, r * 0.7),
+		center + Vector2(r * 0.62, r * 0.7),
+		center + Vector2(0.0, -r * 0.4),
+	]), color)
+
+
+static func _icon_rocket(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	draw_colored_polygon(canvas, PackedVector2Array([
+		center + Vector2(-r * 0.34, r * 0.12),
+		center + Vector2(-r * 0.86, r * 0.78),
+		center + Vector2(-r * 0.3, r * 0.6),
+	]), color)
+	draw_colored_polygon(canvas, PackedVector2Array([
+		center + Vector2(r * 0.34, r * 0.12),
+		center + Vector2(r * 0.86, r * 0.78),
+		center + Vector2(r * 0.3, r * 0.6),
+	]), color)
+	draw_colored_polygon(canvas, PackedVector2Array([
+		center + Vector2(-r * 0.2, r * 0.58),
+		center + Vector2(r * 0.2, r * 0.58),
+		center + Vector2(0.0, r * 1.05),
+	]), Color(1.0, 0.72, 0.36, 0.95))
+	draw_colored_polygon(canvas, PackedVector2Array([
+		center + Vector2(0.0, -r),
+		center + Vector2(r * 0.42, -r * 0.12),
+		center + Vector2(r * 0.34, r * 0.5),
+		center + Vector2(-r * 0.34, r * 0.5),
+		center + Vector2(-r * 0.42, -r * 0.12),
+	]), color)
+	draw_circle(canvas, center + Vector2(0.0, -r * 0.28), r * 0.17, Color(0.03, 0.1, 0.14, 0.95), true, -1.0, true)
+
+
+static func _icon_star(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+	var points := PackedVector2Array()
+	for index in range(10):
+		var angle := -PI / 2.0 + index * PI / 5.0
+		var length := r if index % 2 == 0 else r * 0.45
+		points.append(center + Vector2(cos(angle), sin(angle)) * length)
+	draw_colored_polygon(canvas, points, color)
 
 
 static func draw_crt_overlay(canvas: CanvasItem, viewport_size: Vector2) -> void:
