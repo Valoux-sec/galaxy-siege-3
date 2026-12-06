@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid://b4k9xqj2vz8y2]
+
+[ext_resource type="Script" path="res://scripts/menu/records_screen.gd" id="1_records"]
+
+[node name="RecordsScreen" type="Control"]
+script = ExtResource("1_records")

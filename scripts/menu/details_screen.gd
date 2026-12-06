@@ -1,0 +1,106 @@
+extends Control
+const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
+## Écran `details` (PlanetDetails), route `details`.
+##
+## Affiche la fiche de planète avec décor extrait. Musique 41.
+## Bouton retour pour revenir au menu/carte.
+
+const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
+const OVERLAY := preload("res://scripts/menu/details_overlay.gd")
+const SAVE_PATH := ShipState.PROFILE_PATH
+
+var state: ShipState = null
+var overlay = null
+var _stage: Control = null
+var _base_view: Control = null
+var _render_mode := false
+var _configured := false
+var _save_path := SAVE_PATH
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build()
+	resized.connect(_layout_stage)
+	_layout_stage()
+
+
+func _build() -> void:
+	var background := ColorRect.new()
+	background.color = Color("#080c14")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
+	_stage = Control.new()
+	_stage.custom_minimum_size = Vector2(App.STAGE_SIZE)
+	_stage.size = Vector2(App.STAGE_SIZE)
+	_stage.clip_contents = true
+	add_child(_stage)
+
+	_base_view = BASE_SCENE.new()
+	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_base_view.call("set_scene", "details")
+	_stage.add_child(_base_view)
+
+	overlay = OVERLAY.new()
+	overlay.position = Vector2.ZERO
+	overlay.size = Vector2(App.STAGE_SIZE)
+	overlay.back_requested.connect(_on_back_requested)
+	_stage.add_child(overlay)
+
+	Audio.enter_scene("details")
+
+
+func setup(params: Dictionary) -> void:
+	if _configured:
+		return
+	_configured = true
+	_render_mode = bool(params.get("renderMode", false))
+	if params.has("savePath"):
+		_save_path = str(params["savePath"])
+	if params.has("state") and params["state"] is ShipState:
+		state = params["state"]
+	else:
+		var catalog := ModuleCatalog.new()
+		state = ShipState.new(catalog)
+		if not state.load_from_file(_save_path) or state.modules.is_empty():
+			state = ShipState.create_default(catalog)
+	queue_redraw()
+
+
+func _layout_stage() -> void:
+	if _stage == null:
+		return
+	STAGE_LAYOUT.apply(_stage, size)
+
+
+func _on_back_requested() -> void:
+	if _render_mode:
+		return
+	if state != null:
+		state.save_to_file(_save_path)
+	Router.goto("map", {"state": state})
+
+
+func handle_back() -> bool:
+	if _render_mode:
+		return false
+	_on_back_requested()
+	return true
+
+
+func handle_app_pause() -> void:
+	if not _render_mode and state != null:
+		state.save_to_file(_save_path)
+
+
+func set_preview_state(value: ShipState) -> void:
+	state = value
+	_render_mode = true
+	_configured = true
+	if overlay != null:
+		overlay.set_state(value)
+
+
+func get_state() -> ShipState:
+	return state

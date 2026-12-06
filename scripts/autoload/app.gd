@@ -58,6 +58,8 @@ var progress_output := "docs/renders/progress"
 var main_menu := false
 var trophies := false
 var winroom := false
+var details := false
+var records := false
 var verify_screens := false
 
 
