@@ -6,6 +6,8 @@ extends RefCounted
 ## une cabine, du carburant et de la capacité. La connexité est calculée pour
 ## l'affichage, mais n'est PAS une condition de validation dans le code AS3.
 
+signal achievement_earned(name: String)
+
 const SCHEMA := "gs3.ship/1"
 ## Le catalogue normal s'arrête au niveau 10 ; un module fabriqué (type 50) est
 ## hors de cette échelle mais reçoit le bonus de résistance du vaisseau.
@@ -1426,6 +1428,7 @@ func give_achievement(name: String, amount: int = 1) -> bool:
 	if count < target:
 		return false
 	achievements[name] = true
+	achievement_earned.emit(name)
 	return true
 
 

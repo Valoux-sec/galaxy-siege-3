@@ -67,6 +67,8 @@ func setup(params: Dictionary) -> void:
 		if not state.load_from_file(_save_path) or state.modules.is_empty():
 			state = ShipState.create_default(catalog)
 	overlay.set_state(state)
+	if state != null and not _render_mode:
+		state.achievement_earned.connect(_on_achievement_earned)
 	Audio.enter_scene("trophyRoom")
 	queue_redraw()
 
@@ -113,3 +115,8 @@ func set_scroll(value: float) -> void:
 
 func get_state() -> ShipState:
 	return state
+
+
+func _on_achievement_earned(name: String) -> void:
+	if overlay != null:
+		overlay.show_trophy_achieved(name)

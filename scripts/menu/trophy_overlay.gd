@@ -6,6 +6,9 @@ extends Control
 ## Data/scenes.json. La scène originale est rendue par SceneView ; ce contrôle
 ## remplace seulement la rangée et la DescriptionPane, car leur état dépend de
 ## la sauvegarde (obtenu ou non, compteur courant).
+##
+## Animations originales : auto-scroll horizontal, étoiles (toile d'étoiles),
+## son de révélation (sound 1), notification (Notify).
 
 signal close_requested
 
@@ -27,6 +30,16 @@ const TROPHIES := [
 const LOCKED_TEXTURE := 21
 const CORNER_TEXTURE := 12
 
+# Auto-scroll
+const AUTO_SCROLL_SPEED := 20.0  # px/sec
+const AUTO_SCROLL_DELAY := 3.0   # sec avant de commencer
+const AUTO_SCROLL_PAUSE := 2.0   # sec pause à chaque trophée
+
+# Particules étoiles (toile d'étoiles)
+const STAR_COUNT := 20
+const STAR_LIFETIME := 2.0
+const STAR_MAX_SPEED := 120.0
+
 var state: ShipState = null
 var selected_name := ""
 var scroll_x := 0.0
@@ -35,23 +48,134 @@ var _hover_key := ""
 var _pressed_key := ""
 var _touch_active := false
 
+# Auto-scroll
+var _auto_scroll_timer := 0.0
+var _auto_scroll_dir := 1.0
+var _auto_scroll_paused := false
+var _auto_scroll_pause_timer := 0.0
+var _last_card_index := -1
+
+# Particules étoiles
+var _stars: Array[Dictionary] = []
+var _time := 0.0
+
+# Notify
+var _notify: Notify = null
+var _just_achieved: String = ""
+
+const NotifyScript := preload("res://scripts/ui/notify.gd")
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
+	
+	# Notify pour les animations de trophée
+	_notify = NotifyScript.new()
+	_notify.finished.connect(_on_notify_finished)
+	add_child(_notify)
+	
+	_init_stars()
+
+
+func _init_stars() -> void:
+	_stars.clear()
+	for i in range(STAR_COUNT):
+		_stars.append({
+			"x": randf_range(0.0, 820.0),
+			"y": randf_range(0.0, 480.0),
+			"vx": randf_range(-STAR_MAX_SPEED, STAR_MAX_SPEED),
+			"vy": randf_range(-STAR_MAX_SPEED, STAR_MAX_SPEED),
+			"life": STAR_LIFETIME,
+			"max_life": STAR_LIFETIME,
+			"size": randf_range(2.0, 5.0),
+			"color": _star_color()
+		})
+
+
+func _star_color() -> Color:
+	var colors := [
+		Color(1.0, 0.95, 0.5, 1.0),
+		Color(1.0, 0.85, 0.2, 1.0),
+		Color(1.0, 1.0, 0.9, 1.0),
+		Color(1.0, 0.7, 0.1, 1.0),
+	]
+	return colors[randi() % colors.size()]
 
 
 func set_state(value: ShipState) -> void:
 	state = value
 	selected_name = ""
+	_just_achieved = ""
 	if value != null:
 		for entry in TROPHIES:
 			if bool(value.achievements.get(str(entry["name"]), false)):
 				selected_name = str(entry["name"])
 				break
 	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	
+	# Auto-scroll
+	if state != null and not _auto_scroll_paused:
+		_auto_scroll_timer += delta
+		if _auto_scroll_timer >= AUTO_SCROLL_DELAY:
+			scroll_x += _auto_scroll_dir * AUTO_SCROLL_SPEED * delta
+			scroll_x = clampf(scroll_x, SCROLL_MIN, SCROLL_MAX)
+			# Pause at each trophy
+			var current_card := _card_at_scroll_center()
+			if current_card != _last_card_index and current_card >= 0:
+				_auto_scroll_paused = true
+				_auto_scroll_pause_timer = 0.0
+				_last_card_index = current_card
+			# Reverse at edges
+			if scroll_x >= SCROLL_MAX:
+				_auto_scroll_dir = -1.0
+				_auto_scroll_paused = true
+				_auto_scroll_pause_timer = 0.0
+			elif scroll_x <= SCROLL_MIN:
+				_auto_scroll_dir = 1.0
+				_auto_scroll_paused = true
+				_auto_scroll_pause_timer = 0.0
+	elif _auto_scroll_paused:
+		_auto_scroll_pause_timer += delta
+		if _auto_scroll_pause_timer >= AUTO_SCROLL_PAUSE:
+			_auto_scroll_paused = false
+			_auto_scroll_timer = 0.0
+	
+	# Update stars
+	for star in _stars:
+		star["x"] += star["vx"] * delta
+		star["y"] += star["vy"] * delta
+		star["life"] -= delta
+		if star["life"] <= 0:
+			star["x"] = randf_range(0.0, 820.0)
+			star["y"] = randf_range(0.0, 480.0)
+			star["vx"] = randf_range(-STAR_MAX_SPEED, STAR_MAX_SPEED)
+			star["vy"] = randf_range(-STAR_MAX_SPEED, STAR_MAX_SPEED)
+			star["life"] = STAR_LIFETIME
+			star["max_life"] = STAR_LIFETIME
+			star["size"] = randf_range(2.0, 5.0)
+			star["color"] = _star_color()
+	
+	queue_redraw()
+
+
+func _card_at_scroll_center() -> int:
+	# Retourne l'index du trophée le plus proche du centre visible (410px)
+	var best_idx := -1
+	var best_dist := 1000.0
+	for i, entry in enumerate(TROPHIES):
+		var center_x := float(entry["x"]) - scroll_x
+		var dist := abs(center_x - 410.0)
+		if dist < best_dist:
+			best_dist = dist
+			best_idx = i
+	return best_idx
 
 
 func set_scroll(value: float) -> void:
@@ -71,11 +195,19 @@ func card_center(entry: Dictionary) -> Vector2:
 
 
 func _draw() -> void:
+	_draw_stars()
 	_draw_title()
 	_draw_trophies()
 	_draw_description()
 	_draw_close()
 	_draw_arrows()
+
+
+func _draw_stars() -> void:
+	for star in _stars:
+		var alpha := star["life"] / star["max_life"]
+		draw_circle(Vector2(star["x"], star["y"]), star["size"],
+			Color(star["color"].r, star["color"].g, star["color"].b, alpha))
 
 
 func _draw_title() -> void:
@@ -266,8 +398,10 @@ func _end_press(position: Vector2) -> void:
 			close_requested.emit()
 		"left":
 			_scroll(-80.0)
+			_reset_auto_scroll()
 		"right":
 			_scroll(80.0)
+			_reset_auto_scroll()
 		_:
 			if pressed.begins_with("card:"):
 				selected_name = pressed.substr("card:".length())
@@ -275,7 +409,30 @@ func _end_press(position: Vector2) -> void:
 	queue_redraw()
 
 
+func _reset_auto_scroll() -> void:
+	_auto_scroll_paused = false
+	_auto_scroll_timer = 0.0
+	_auto_scroll_pause_timer = 0.0
+
+
 func _scroll(delta: float) -> void:
 	set_scroll(scroll_x + delta)
 	if not _hover_key.is_empty() and _hover_key.begins_with("card:"):
 		_hover_key = ""
+	_reset_auto_scroll()
+
+
+func show_trophy_achieved(name: String) -> void:
+	# Appelé quand un trophée vient d'être obtenu
+	if _notify == null:
+		return
+	var title := DataStore.get_text("A_" + name, "default")
+	var detail := DataStore.get_text("AG_" + name, "default")
+	detail = detail.replace("%", str(ShipState.ACHIEVEMENT_TARGETS.get(name, 1)))
+	_notify.show(title, detail, Vector2(410, 300))
+	Audio.play_sfx(1)  # Son de révélation (sound 1)
+
+
+func _on_notify_finished() -> void:
+	# Notification terminée
+	pass
