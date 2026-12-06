@@ -1,6 +1,6 @@
 # Galaxy Siege 3 — comparaison exhaustive de l'APK décompilé et de la reconstruction Godot
 
-**État de référence :** 5 décembre 2026 ; code `39a55d3e` (grappins + checkup ; les commits de docs ultérieurs ne changent pas le code, sur `origin/main` `6c414323`), binaire Windows reconstruit (hash dans `docs/audit/RELEASE.md`). La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
+**État de référence :** 6 décembre 2026 ; code `3aa6f704` + modifications locales (fond d'accueil obligatoire, repli retiré ; les autres modifications préexistantes de l'arbre — vaisseau, hangar, jeu — sont incluses), binaire Windows reconstruit (hash dans `docs/audit/RELEASE.md`). La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
 les sections historiques sont signalées lorsqu'elles diffèrent.
 **Original :** APK Android décompilé, 427 classes AS3, 11 scènes, 127 objets, 205 textures, 289 symboles, 62 sons, 2 polices, 140 textes EN + 140 textes RU, 128 niveaux, 17 types de modules, 5 trophées.
 **Reconstruction :** projet Godot 4.7.2, version `0.10.0`, export Windows et Android.
@@ -17,7 +17,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests passent** : 2 639 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
+- **Les suites de tests passent** : 2 855 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -35,7 +35,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 | 10 | **Son 1 sans animation, son 41 absent** | 59 IDs câblés, 3 non câblés (39, 41, 62). Le son 1 est joué à l'obtention de `WINNER` et à la sélection d'une carte, mais la notification animée n'existe pas ; le son 41 dépend de `details` ; 58/60/61 sont désormais joués par `GameScreen` selon `niveau % 3` ; seul 62 est réellement inutilisé. | Moyen |
 | 11 | **Sauvegarde non compatible SharedObject** | Format JSON `gs3.ship/1` avec `.tmp/.bak`, plus robuste mais non importable directement depuis l'APK. | Moyen |
 | 12 | **Terrain et RNG approximés** | Bruit fBm Godot au lieu du `perlinNoise` Flash ; RNG AS3 variante B validée sur tests, pas contre toutes les sorties Flash. | Moyen |
-| 13 | **Android non exécuté sur appareil** | APK release/debug construits ; l'AAB historique n'est plus présent. Aucun test réel de tactile, IAP, cycle de vie ou performance. | Risque de validation |
+| 13 | **Android non exécuté sur appareil** | APK release/debug et AAB signé construits ; l'AAB historique n'est plus conservé. Aucun test réel de tactile, IAP, cycle de vie ou performance. | Risque de validation |
 | 14 | **Atelier sans animation d'origine** | La fabrication fonctionne (R/G/B, ingénieurs, formules), mais la présentation animée de `CraftRoom` n'est pas rejouée. | Moyen |
 
 ### 0.3 Ce que ce document n'est pas
@@ -69,7 +69,7 @@ Ce n'est pas un pourcentage unique de « fidélité ». Un même jeu peut avoir 
 ### 1.3 Limites de cette passe
 
 - **Aucune exécution de l'APK original** sur appareil ou émulateur dans cette passe. La comparaison est statique (AS3 + assets + données) et dynamique côté reconstruction (tests).
-- **Aucune vérification visuelle en jeu** : le rendu headless `--render-game` se bloque sans `frame_post_draw` ; aucun écran n'a été ouvert dans un navigateur ou une fenêtre pour cette passe. Les captures et rendus de `docs/renders/` sont historiques ; seuls les rapports de vérification ont été réécrits par cette passe (voir §13.3).
+- **Validation visuelle du menu seulement** : le menu principal a été lancé et capturé le 6 décembre 2026 dans l'éditeur (1280 × 720) et dans le binaire (1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111) ; il affiche bien le fond fourni. Le rendu headless `--render-game` se bloque sans `frame_post_draw` et les autres écrans n'ont pas été ouverts dans une fenêtre pour cette passe. Les captures et rendus de `docs/renders/` sont historiques ; seuls les rapports de vérification ont été réécrits par cette passe (voir §13.3).
 - **Aucun test Android réel** : l'APK existe, mais tactile, cycle de vie, achats et performances sur appareil ne sont pas validés.
 - **IAP/Google Play non reproductibles** : l'absence de compte, de produits et de service de facturation interdit un test de bout en bout.
 - **Pas d'A/B audio/vidéo** avec l'original : les durées, volumes et timings sont comparés au code, pas à l'oreille.
@@ -142,7 +142,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 | Scène originale | Nœuds | Route actuelle | État | Écart principal |
 |---|---:|---|---|---|
 | `mainMenu` | 16 | `main_menu` | porté (partiel) | Logo/letters non animés ; classement indisponible ; textes en TTF |
-| `hangar` | 68 | `hangar` | porté (interactif) | Tutoriels masqués ; décors animés partiels ; bouton `MODULES` ajouté (outil) |
+| `hangar` | 68 | `hangar` | porté (interactif) | Tutoriels masqués ; HUD HD vectoriel sans portrait ; bouton `MODULES` ajouté (outil) |
 | `mapScene` | 32 | `map` | porté (interactif) | `details` absent (panneau local à la place) ; animations de carte simplifiées |
 | `shop` | 51 | `shop` | porté (partiel) | IAP premium, packs de cristaux et `Coin.spawn` absents |
 | `craft` | 91 | `craft` | porté (simplifié) | Animation d'ouverture/transitions non rejouées |
@@ -161,7 +161,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** 16 nœuds. Boutons `play`/continuer, trophées, réglages et `moreGames` (qui appelle `HiscoreManager.showLeaderboard`). Logo animé par les classes `Letter_*` (`MainMenu.remakeTitle`), fond, `fader`, achats IAP, analytics.
 
-**Reconstruction.** `SceneView` dessine la scène statique ; `MainMenuOverlay` ajoute quatre zones : continuer, trophées, réglages et information. `Continue` charge le profil, `Trophées` ouvre `trophies`, `Réglages` ouvre `settings`. Le bouton information affiche « Classement Google Play non disponible dans cette reconstruction ». Un compteur de niveau est ajouté en bas.
+**Reconstruction.** `SceneView` dessine la scène statique ; `MainMenuOverlay` ajoute quatre zones : continuer, trophées, réglages et information. `Continue` charge le profil, `Trophées` ouvre `trophies`, `Réglages` ouvre `settings`. Le bouton information affiche « Classement Google Play non disponible dans cette reconstruction ». Un compteur de niveau est ajouté en bas. Le menu affiche `assets/sprites/fonddujeu.png` en couverture plein écran derrière le logo et les boutons ; ce fond est obligatoire et le décor `BG_mainMenu` d'origine est toujours masqué.
 
 **Écarts.**
 - Le logo et les lettres ne sont pas animés.
@@ -174,14 +174,15 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** 68 nœuds. Grille 9×5, port de 13 cases au départ, deux modules au stock (Riffle, Grabber), cabine + grappin + réservoir sur le vaisseau. Glisser-déposer, achat/vente, conteneurs, extension du port, ingénieurs, atelier débloqué à partir de 4 ingénieurs, tutoriels `dragHelp`/`launchHelp`, flamme de réacteur animée, décors et boutons.
 
-**Reconstruction.** `SceneView` + `HangarOverlay` ; grille, modules, drag & drop, sélection, description, vente, conteneurs, port, ingénieurs, boutique, carte, réglages, atelier et lancement. La flamme est animée par une horloge custom (`HangarAssets.flame_scale_x`). Les nœuds `dragHelp`, `launchHelp`, `shopAlert` et `highlight` sont explicitement masqués (`HIDDEN_BASE_NAMES`) : les trois premiers sont des aides, le dernier une surbrillance statique. Un bouton `MODULES` ouvre le laboratoire d'inspection (`module_lab`), qui n'existe pas dans l'original.
+**Reconstruction.** `SceneView` + `HangarOverlay` ; grille, modules, drag & drop, sélection, description, vente, conteneurs, port, ingénieurs, boutique, carte, réglages, atelier et lancement. La flamme est animée par une horloge custom (`HangarAssets.flame_scale_x`). Les nœuds `dragHelp` et `launchHelp` (aides), `shopAlert` (alerte de boutique, non reprise en HD) et `highlight` (surbrillance statique) sont explicitement masqués (`HIDDEN_BASE_NAMES`). Le HUD statique du SWF est également retiré : panneau de stock, cadre de description et son portrait de pilote, compteurs et boutons sont masqués (`HIDDEN_BASE_NAMES` + `HIDDEN_BASE_ANIMATIONS`), puis redessinés par `HangarOverlay` en vectoriel (panneaux `StyleBoxFlat` antialiasés, icônes dessinées, textes TTF), dans des zones proches de celles du SWF : lancement élargi au cercle, cible `VENDRE` et bouton conteneurs déplacés. Le « + » de cristaux (IAP) n'est pas repris. La fiche de module n'a plus de photo et la cible `VENDRE` est déplacée au-dessus des commandes pour ne plus les recouvrir. Un bouton `MODULES` ouvre le laboratoire d'inspection (`module_lab`), qui n'existe pas dans l'original.
 
 **Écarts.**
 - Tutoriels et aides contextuelles absents.
 - Animations de décor (hors flamme) non rejouées ; la flamme est une approximation, pas la timeline `engine.f.tl`.
 - Bouton `MODULES` supplémentaire (outil de développement).
+- Niveau global du vaisseau (`shipLevel`) : le vaisseau possède sa propre progression, indépendante des modules. Le bouton de la pastille affiche le coût fixe en cristaux du palier suivant (80 à 1 400) pour les niveaux 2 à 10. Les modules standards sous ce niveau sont alignés ; ceux qui sont déjà au-dessus conservent leur niveau. **Tous** les modules installés reçoivent un bonus de PV, y compris ceux au-dessus du vaisseau. Les modules fabriqués ou à bouton affichent un badge `FABRIQUÉ`/`SPÉCIAL` et gardent leur niveau propre. Ce mécanisme n'existe pas dans l'original.
 - Achats premium impossibles ; pas d'effet `Coin.spawn` après achat/vente.
-- Textes et panneaux redessinés en TTF.
+- HUD redessiné en vectoriel (panneaux, icônes, textes TTF) et portrait de pilote retiré : écart visuel volontaire avec les bitmaps du SWF.
 
 #### 3.2.3 Carte (`mapScene` → `map`)
 
@@ -198,7 +199,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** 51 nœuds. Trois groupes (armes, services, premium), achats en cristaux, prix en `$` pour les modules premium, packs `CRYST_1` à `CRYST_4`, aide, `Coin.spawn`, IAP.
 
-**Reconstruction.** `ShopScreen` + `ShopOverlay` : groupes `WEAPONS`, `SERVICES`, `PREMIUM`, achat en cristaux, débit, vente depuis le hangar, défilement. Les modules premium sont affichés avec `$` mais un clic répond « Achat premium indisponible sans IAP ». Les paires premium figurent dans `starting_unlocked` (visibles), mais **aucun module premium n'est ajouté au stock** : sans IAP, ils sont inaccessibles.
+**Reconstruction.** `ShopScreen` + `ShopOverlay` : groupes `WEAPONS`, `SERVICES`, `PREMIUM`, achat en cristaux, débit, vente depuis le hangar, défilement. La grille reprend la géométrie de `ShopItem.as` (5 colonnes à partir de x = 300, pas de 95, module de 62 px, prix puis `buyButton`) ; le bouton `ACHETER` achète, le clic sur la carte remplit le panneau de description et le glissement vers l'inventaire reste une seconde voie. La zone rouge `trash` du décor sert à la revente, comme dans l'original. Les modules premium sont affichés avec `$` mais répondent « Achat premium indisponible sans IAP ». Les paires premium figurent dans `starting_unlocked` (visibles), mais **aucun module premium n'est ajouté au stock** : sans IAP, ils sont inaccessibles.
 
 **Écarts.**
 - Aucun IAP, aucun pack de cristaux.
@@ -291,13 +292,15 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 | Modules sur le vaisseau | Cabine, Grabber, Fuel | ajoutés aux cellules (4,2), (4,3), (4,4) | identique |
 | Validation | au moins 1 cabine, 1 carburant, 1 capacité | `validate_ship()` | identique |
 | Connexité | non exigée par `Hangar.shipIsWrong` | calculée pour l'affichage, non bloquante | identique |
-| Revente | `floor(prix / 2 + 0,6)`, jamais premium | `sell_price()` + refus premium | identique |
+| Revente | `floor(prix / 2 + 0,6)`, jamais premium | `sell_price()` + refus premium, remboursement plafonné au prix payé (`paidPrice`) | proche : le plafond évite que l'alignement des modules par le vaisseau crée de la valeur |
 | Rotation | modules d'une case, rotation 0 | `allowed_rotations` à 0 | identique pour le catalogue actuel |
 | Achat premium | IAP `$` | refusé sans IAP | écart de service |
 
 **Modules de départ et économie.** Le profil démarre avec 0 cristal, 1 cristal R/G/B et 3 ingénieurs. Les deux modules au stock et les trois modules du vaisseau sont placés par `ShipState.create_default`. Le joueur peut déplacer, retirer, vendre, acheter et ouvrir des conteneurs.
 
 **Écart volontaire : bouton `MODULES`.** Le hangar expose un bouton `MODULES` qui ouvre le laboratoire d'inspection. Ce n'est pas un écran original ; c'est un outil de développement ajouté à l'interface. Il devrait être masqué dans une build de production si l'on veut une interface strictement fidèle.
+
+**Écart volontaire : niveau global du vaisseau.** `ShipState.ship_level` est une progression propre, indépendante du niveau des modules installés. La pastille `VAISSEAU NIV. X` et son bouton demandent un coût fixe en cristaux : 80 pour le niveau 2, puis 140, 230, 340, 480, 650, 850, 1 080 et 1 400 pour le niveau 10, soit 5 250 cristaux du niveau 2 au niveau 10. Ce montant est volontairement supérieur au set de départ monté au niveau 10 (3 747 cristaux) et représente environ 40 % du set standard complet (12 969). Ce coût ne dépend jamais des modules installés ; il limite fortement le contournement de l'économie, sans interdire au vaisseau de servir de voie de progression alternative. L'amélioration aligne les modules standards **sous** le niveau du vaisseau ; un module déjà au-dessus conserve son niveau et n'est jamais rétrogradé, mais reçoit lui aussi le bonus de PV du vaisseau. Les modules fabriqués (50) et à bouton (55/56/57) ne suivent pas l'échelle standard : leur fiche affiche `FABRIQUÉ` ou `SPÉCIAL`, mais leur résistance reçoit le même bonus. Le bonus est calculé depuis les PV de base du niveau propre de chaque module, à raison d'environ 10 % par niveau de vaisseau, et se réapplique sans cumul. Le niveau est sauvegardé (`shipLevel`) ; une ancienne sauvegarde sans ce champ démarre au niveau 1 et ne déduit plus rien du niveau des modules. Pour que les résistances progressent réellement, `ModuleCatalog` applique un plancher de PV de 10 % du HP de base par niveau (minimum 1) lorsque le catalogue calculé stagne ; le prix payé (`paidPrice`) reste distinct du prix courant pour que la revente ne crée pas de cristaux.
 
 ### 4.2 Combat, ennemis et boss
 
@@ -322,8 +325,8 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 | Conteneurs | `res_cont`, `res_aust`, `res_enginer` | mêmes types, `containers` |
 | `res_aust` | conteneur -20 + `SAVE20` | `add_container(-20)` + trophée |
 | `res_enginer` | conteneur -30 + `SAVE20` | `add_container(-30)` + trophée |
-| Récompense de niveau | `10 + rng % 7 + niveau/2 + niveau/10` | `level_reward()` identique |
-| Revente | `floor(prix/2+0,6)` | identique |
+| Récompense de niveau | `10 + rng % 7 + niveau/2 + niveau/10` | `level_reward()` boostée ×1,6 (équilibrage) |
+| Revente | `floor(prix/2+0,6)` | `sell_price()`, plafonné au prix payé |
 | Conteneur positif | module du niveau indiqué via tirage | `open_container()` + `roll_award` |
 | Caisse de boss | 1 tirage à 28 % si niveau > 1 | 1 garantie par planète + le tirage à 28 % |
 | Butin resté au sol à la victoire | sauvegardé en `_rs`, jamais crédité | récupéré et crédité à la victoire |
@@ -350,7 +353,7 @@ Ces choix sont documentés dans `docs/STEP6.md`.
 | Type | Max original | Min niveau | Fortune | Max reconstruction | État |
 |---|---:|---:|---:|---:|---|
 | 5 Fuel | 10 | 0 | 0,5 | 10 | OK |
-| 25 Grabber | 3 | 7 | 0,11 | 3 | OK |
+| 25 Grabber | 3 | 7 | 0,11 | **10** | étendu (min 0, fortune 0,5) |
 | 15 Laser | 20 | -2 | 1,0 | **10** | plafonné |
 | 10 Riffle | 20 | -2 | 1,0 | **10** | plafonné |
 | 30 Rocket | 20 | -2 | 1,0 | **10** | plafonné |
@@ -361,6 +364,8 @@ Ces choix sont documentés dans `docs/STEP6.md`.
 | 56 Heal | 1 | 11 | 0,1 | 1 | OK |
 
 **Le plafond de 10.** `ProgressRules.CATALOG_MAX_LEVEL = 10` ; `award_candidates` fait `min(maxLevel, 10)`. Les types 15/10/30 ne peuvent donc jamais atteindre 20, et `grant_award(..., 20)` échoue car `catalog.make_module(type, 20)` renvoie `null` (le catalogue n'a que 10 niveaux). **`UPGRADE20` est inatteignable.** C'est le défaut de progression le plus net.
+
+**Équilibrage volontaire du grappin.** L'APK plafonnait le grappin au niveau 3 et ne le proposait qu'à partir du niveau 7, alors que le catalogue extrait contient ses niveaux 1 à 10. La reconstruction relève le plafond à 10 et, à la première victoire d'un niveau sur deux, débloque automatiquement le niveau suivant du grappin (il reste à acheter) sans consommer une des deux propositions aléatoires ; l'écran de victoire l'annonce. Les autres types gardent donc leurs deux tirages. La récompense de victoire est également boostée (voir §7.2) pour que les modules débloqués soient achetables sans accumuler plusieurs niveaux.
 
 **Trophées.**
 
@@ -500,8 +505,9 @@ La base alien est reconstruite comme un ensemble de cibles : cœur, œufs, toure
 ### 7.2 Prix et formules
 
 - **Prix des modules** : `start` du niveau 1, croissance additive `start × max(2, niveau) / 3`. Le pas aléatoire de `setPrice()` n'est pas ajouté à `all` : il n'y a donc pas de hasard de prix dans l'original.
-- **Revente** : `floor(prix / 2 + 0,6)`, jamais pour un premium.
-- **Récompense de niveau** : `10 + (RNG.g() % 7) + floor(niveau / 2) + floor(niveau / 10)`.
+- **Revente** : `floor(prix / 2 + 0,6)`, jamais pour un premium ; le remboursement est plafonné au prix réellement payé (`paidPrice`) pour qu'un alignement de modules par le vaisseau ne crée pas de cristaux.
+- **Niveau du vaisseau** : progression propre, indépendante des modules. Les niveaux 2 à 10 coûtent 80, 140, 230, 340, 480, 650, 850, 1 080 et 1 400 cristaux, toujours indépendamment des modules installés. Le bouton de la pastille affiche le coût du palier suivant et le débite à la montée. Les modules standards sous le niveau sont alignés ; ceux qui sont au-dessus conservent leur niveau. Tous les modules installés reçoivent un bonus de PV d'environ 10 % par niveau de vaisseau, calculé depuis leur base et sans cumul ; la fiche affiche par exemple `PV 25 (+3 vaisseau)`.
+- **Récompense de niveau** : `16 + (RNG.g() % 8) + niveau + floor(niveau / 10)`, soit environ 1,6× la formule d'origine (équilibrage de progression).
 - **Conteneurs** : `-30` = ingénieur, `-20` = extension du port, valeur positive = module du niveau indiqué via le tirage de récompense. `-20` et `-30` donnent aussi `SAVE20`.
 - **Port** : 45 maximum ; `BUILD45` à 45.
 - **Carburant** : +5 par Fuel au niveau 1, davantage aux niveaux suivants.
@@ -755,7 +761,8 @@ Le profil de vaisseau est un JSON unique, `user://galaxy_siege_ship.json`, avec 
 | `unlockedModules`, `containers` | Déblocages et conteneurs |
 | `achievements`, `achievementCounts` | Trophées |
 | `tries`, `score` | Statistiques |
-| `modules` | Type, niveau, cellule, rotation, stats, emplacement |
+| `shipLevel` | Niveau propre du vaisseau, indépendant des modules |
+| `modules` | Type, niveau, cellule, rotation, stats, emplacement, prix payé (`paidPrice`) |
 | `nextId` | Identifiant suivant |
 
 Le champ original `containerTaken` n'est pas écrit : `levelResources` et `completed`
@@ -793,7 +800,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 | Multijoueur | non (classement seulement) | non |
 | Cloud | non | non |
 | Export Windows | — | `GalaxySiege3.exe`, x86_64, PCK embarqué |
-| Export Android | APK/AAB AIR | APK Godot (release et debug), minSdk 24, targetSdk 36, armv7 + arm64 ; AAB historique absent |
+| Export Android | APK/AAB AIR | APK Godot (release et debug) et AAB signé, minSdk 24, targetSdk 36, armv7 + arm64 ; AAB historique absent |
 | Signature Android | build original | APK Signature Scheme v2, certificat de test vérifié |
 | Version | — | `0.10.0` |
 
@@ -801,10 +808,11 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 
 | Fichier | Taille | Date | État |
 |---|---:|---|---|
-| `build/windows/GalaxySiege3.exe` | 125 478 616 o | 5 décembre 2026 | reconstruit ; `--version` 4.7.2, `--verify-data` 12 JSON, `--verify-screens` 32/32 ; hash dans `docs/audit/RELEASE.md` |
+| `build/windows/GalaxySiege3.exe` | 126 123 328 o | 6 décembre 2026 | reconstruit avec le fond d'accueil fourni et sans repli ; `--version` 4.7.2, `--verify-data` 12 JSON, `--verify-screens` 42/42 (éditeur et binaire) ; captures 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 ; hash `129c19b33d02265d8a340b73023b5b25a271e9425caa727f221f1687c31601af` |
 | `build/android/GalaxySiege3-0.10.0.apk` | 165 013 263 o | 5 décembre 2026 | construit, signature v2 vérifiée, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0-debug.apk` | 178 207 956 o | 5 décembre 2026 | construit, non exécuté sur appareil |
-| `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | 1er décembre 2026 | historique, absent du dossier |
+| `build/android/GalaxySiege3-0.10.0.aab` (courant) | 68 482 592 o | 5 décembre 2026 | signé, `jarsigner` et `bundletool validate` code 0 ; non exécuté |
+| `build/android/GalaxySiege3-0.10.0.aab` (historique) | 64 030 157 o | 1er décembre 2026 | absent du dossier |
 
 ### 12.3 Manifeste Android
 
@@ -835,7 +843,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 
 ### 12.5 Android : construit mais non validé
 
-L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, avec les architectures `armeabi-v7a` et `arm64-v8a`. La signature v2 de l'APK release et son certificat de test ont été vérifiés ; l'AAB historique n'est plus présent. **Aucun appareil ou émulateur n'a été utilisé dans cette passe** : le tactile, le cycle de vie, les performances, les permissions et l'absence d'IAP ne sont pas validés en conditions réelles. Un build qui existe n'est pas un build qui fonctionne.
+L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, avec les architectures `armeabi-v7a` et `arm64-v8a`. La signature v2 de l'APK release et son certificat de test ont été vérifiés ; l'AAB courant est signé et validé structurellement, tandis que l'AAB historique n'est plus conservé. **Aucun appareil ou émulateur n'a été utilisé dans cette passe** : le tactile, le cycle de vie, les performances, les permissions et l'absence d'IAP ne sont pas validés en conditions réelles. Un build qui existe n'est pas un build qui fonctionne.
 
 ---
 
@@ -846,21 +854,21 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | Suite | Contrôles | Couverture |
 |---|---:|---|
 | `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
-| `--verify-hangar-ui` | 134 | zones, drag & drop, boutons, description |
-| `--verify-game` | 480 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57 |
+| `--verify-hangar-ui` | 269 | zones, drag & drop, boutons, description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser |
+| `--verify-game` | 526 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
 | `--verify-enemies` | 894 | formules, vagues, boss, espion, ciblage |
 | `--verify-audio` | 105 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
 | `--verify-generators` | 72 | textures, aliens, modules, roquettes |
-| `--verify-progress` | 267 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 32 | routes, scènes, transitions |
+| `--verify-progress` | 291 | récompenses, trophées, déblocages, économie, validation des caisses |
+| `--verify-screens` | 42 | routes, scènes, transitions, fond d'accueil |
 | `--verify-modules` | 43 | types, niveaux, boutons, stats |
 | `--verify-map-nav` | 106 | 128 nœuds, verrous, liens, navigation, parallaxe |
 | `--verify-crystal-return` | 258 | retour des cristaux, collecte, butin resté au sol |
-| `--verify-reward-recovery` | 54 | récompense en attente, reprise, choix |
+| `--verify-reward-recovery` | 55 | récompense en attente, reprise, choix |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **2 639** | **0 échec** |
+| **Total** | **2 855** | **0 échec** |
 
-`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 639.
+`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 855.
 
 ### 13.2 Données et niveaux
 
@@ -871,7 +879,7 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 
 ### 13.3 Ce que ces tests ne prouvent pas
 
-- **Validation visuelle partielle** : les 11 rendus statiques ont été régénérés et comparés le 5 décembre 2026, mais les captures de routes applicatives ne couvrent pas chaque écran et le rendu headless `--render-game` se bloque sans `frame_post_draw`. Les tests vérifient des données et des états, pas le comportement en jeu.
+- **Validation visuelle du menu seulement** : le menu principal a été capturé le 6 décembre 2026 (1280 × 720 dans l'éditeur ; 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 dans le binaire) ; les autres écrans ne sont pas couverts. Les 11 rendus statiques ont été régénérés et comparés le 5 décembre 2026, mais les captures de routes applicatives ne couvrent pas chaque écran et le rendu headless `--render-game` se bloque sans `frame_post_draw`. Les tests vérifient des données et des états, pas le comportement en jeu.
 - **Pas de test Android** : aucun appareil, aucun émulateur, aucun test tactile/cycle de vie/performance.
 - **Pas de test IAP/Google Play** : produits et services absents.
 - **Pas d'A/B audio/vidéo** avec l'original ; 3 IDs restent non câblés (39, 41, 62), les variantes de niveau 58/60/61 étant désormais jouées.
@@ -949,7 +957,7 @@ bash tools/verify_all.sh
 - [`docs/STEP7.md`](STEP7.md) : table audio historique et usages.
 - [`docs/STEP6.md`](STEP6.md) : progression et récompenses.
 - [`docs/MODULE-TABLE.md`](MODULE-TABLE.md) : table détaillée des statistiques de modules.
-- `assets/sprites/newmodelelaserniveau1hd.png` et `assets/sprites/laserniveau2.png` à `laserniveau5.png` : tourelles LASER HD des niveaux 1 à 5, livrées avec leur `.import` et branchées dans `HangarAssets` (rendu, boutique, ateliers, icônes et vue en vol). Les niveaux 6 à 10 gardent leur canon généré.
+- `assets/sprites/newmodelelaserniveau1hd.png` et `assets/sprites/laserniveau2.png` à `laserniveau5.png` : tourelles HD des niveaux 1 à 5, livrées avec leur `.import` et branchées dans `HangarAssets` (rendu, boutique, ateliers, icônes et vue en vol). Elles équipent le Riffle et le Laser, les deux armes à tir direct ; les niveaux 6 à 10 gardent leur canon généré. Les deux armes partagent la tourelle par niveau mais conservent leurs statistiques, leur cadence et leurs projectiles propres.
 
 ### 15.3 Régénérer les CSV
 
@@ -968,14 +976,14 @@ Plusieurs documents d'étapes contiennent des affirmations qui ne correspondent 
 | Document | Affirmation périmée | État au 5 décembre 2026 |
 |---|---|---|
 | `STEP10` §2.5 / §2.7 | Avant mise à jour, disait `craft` non reconstruit, puis décrivait l'écran `craft` | `scenes/craft.tscn`, `CraftScreen`, `CraftOverlay` existent et sont routés ; la contradiction a été supprimée, `craft` est décrit au §2.7 |
-| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 639 contrôles ; voir §13 |
+| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 855 contrôles ; voir §13 |
 | `TECHNICAL.md` | Le plafond 10 n'est pas relié à `UPGRADE20` | `STEP6` et `GAMEPLAY` signalent déjà que les niveaux 11–20 ne sont pas proposés ; `TECHNICAL` liste le trophée sans ce lien. Conséquence à documenter dans `TECHNICAL` |
 | `STEP9` §4 | Dit `mainMenu`, `winroom`, `trophyRoom` et `craft` absents | Ces écrans existent ; seuls `details` et `records` restent absents |
 | `AUDIT.md` §3.1 | Annonce `NEW GAME` → confirmation → hangar | `MainMenu.as` ne définit aucune action de nouvelle partie ; les quatre actions de `Data/scenes.json` sont `continueGame`, `moreGames`, `settings` et `trophyRoom`. La reconstruction ne manque donc pas ce bouton |
 | `AUDIT.md` §3.2 | Affirme que le vaisseau doit être **connexe** | `Hangar.shipIsWrong` ne vérifie que capacité, cabines et carburant ; la connexité est un diagnostic visuel, non bloquant. La §4 sur la version HTML5 est correcte : `game.js` vérifiait bien la connexité. |
 | `STEP7`, `STEP10`, `audit/RESOURCES.md`, `audit/LIMITATIONS.md`, `audit/ANOMALIES.md`, `audit/BALANCE.md`, `audit/STEP10-REGISTRY.md` | 26/56 inatteignables, 58/60/61/62 inutilisés, `craft` absent | 26/56 sont joués par les modules 55/57 ; 58/60/61 sont désormais joués selon `niveau % 3` ; seul 62 est inutilisé ; `craft` existe et est routé |
 | `audit/FUNCTIONS.md`, `audit/VISUAL.md` | `craft` absent | `scenes/craft.tscn`, `CraftScreen` et `CraftOverlay` existent ; l'écran est fonctionnel mais simplifié |
-| `STEP10` §2.7 | Ancien compteur `--verify-game` **341 / 341** | `STEP10` indique désormais **374 / 374** ; la suite courante en compte **480** (voir §13) |
+| `STEP10` §2.7 | Ancien compteur `--verify-game` **341 / 341** | `STEP10` indique désormais **480 / 480** ; la suite courante en compte **526** (voir §13) |
 
 **Règle de lecture.** Pour l'état fonctionnel, ce document et le code priment sur les récits d'étapes. Pour les formules et l'extraction, `AUDIT.md` et les JSON restent la référence.
 
@@ -998,7 +1006,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 639 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
+La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 855 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
 
 Mais elle n'est pas **fidèle au pixel ni au service près** : les deux écrans manquants, `UPGRADE20`, le niveau 20 des armes, la langue, les timelines, les textes bitmap, les tutoriels, la pause, la notification de trophée, le son 41, l'IAP et le reset final sont des écarts réels. Les classer comme « porté », « partiel » ou « absent » selon le système est plus honnête qu'un pourcentage global.
 

@@ -11,11 +11,19 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const OVERLAY := preload("res://scripts/menu/main_menu_overlay.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
+## Fond d'accueil fourni : obligatoire, affiché en couverture plein écran.
+## Le décor BG_mainMenu d'origine est toujours masqué derrière lui.
+const BACKDROP_PATH := "res://assets/sprites/fonddujeu.png"
+## Animation 168 de `mainMenu` : le fond spatial d'origine, toujours masqué.
+const BACKDROP_ANIMATION := 168
 
 var state: ShipState = null
 var overlay = null
 var _stage: Control = null
 var _base_view: Control = null
+var _background: ColorRect = null
+var _frame: ColorRect = null
+var _backdrop: TextureRect = null
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
@@ -29,10 +37,10 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var background := ColorRect.new()
-	background.color = Color("#080c14")
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
+	_background = ColorRect.new()
+	_background.color = Color("#080c14")
+	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_background)
 
 	_stage = Control.new()
 	_stage.custom_minimum_size = Vector2(App.STAGE_SIZE)
@@ -40,11 +48,11 @@ func _build() -> void:
 	_stage.clip_contents = true
 	add_child(_stage)
 
-	var frame := ColorRect.new()
-	frame.color = Color("#263042")
-	frame.position = Vector2(-2, -2)
-	frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
-	_stage.add_child(frame)
+	_frame = ColorRect.new()
+	_frame.color = Color("#263042")
+	_frame.position = Vector2(-2, -2)
+	_frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
+	_stage.add_child(_frame)
 
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -58,6 +66,53 @@ func _build() -> void:
 	overlay.settings_requested.connect(_on_settings_requested)
 	overlay.trophies_requested.connect(_on_trophies_requested)
 	_stage.add_child(overlay)
+	_apply_backdrop(_read_backdrop_texture())
+
+
+func _read_backdrop_texture() -> Texture2D:
+	## L'asset importé est la voie normale ; le décodage direct couvre une
+	## exécution depuis les sources avant la première importation Godot.
+	if ResourceLoader.exists(BACKDROP_PATH):
+		var resource := ResourceLoader.load(BACKDROP_PATH, "",
+			ResourceLoader.CACHE_MODE_IGNORE)
+		if resource is Texture2D:
+			return resource as Texture2D
+	if FileAccess.file_exists(BACKDROP_PATH):
+		var image := Image.load_from_file(BACKDROP_PATH)
+		if image != null and not image.is_empty():
+			return ImageTexture.create_from_image(image)
+	return null
+
+
+func _apply_backdrop(texture: Texture2D) -> void:
+	## Active le fond plein écran derrière le logo et les boutons. Le décor
+	## d'origine est masqué sans condition : le fond fourni est la référence.
+	if _backdrop == null:
+		_backdrop = TextureRect.new()
+		_backdrop.name = "Backdrop"
+		_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		## Toute la fenêtre, même hors du stage 16:9 : le cadre et la couleur de
+		## fond de SceneView sont retirés pour laisser voir l'image.
+		_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		## Couverture centrée : l'image remplit l'écran sans être déformée ;
+		## les bords excédentaires sont rognés si le rapport diffère.
+		_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		add_child(_backdrop)
+		## Juste derrière le stage (donc derrière le logo et les boutons), mais
+		## devant le ColorRect de lettrage : sinon ce rectangle opaque masque
+		## l'image sur les bandes latérales.
+		move_child(_backdrop, _stage.get_index())
+	_backdrop.texture = texture
+	## Anchors pleine fenêtre : le TextureRect prend la taille du menu et suit
+	## ses redimensionnements. Ne pas forcer `size` ici, sinon Godot écrase
+	## la taille après `_ready` et signale des ancres opposées inégales.
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _frame != null:
+		_frame.visible = false
+	if _base_view != null:
+		_base_view.draw_background_color = false
+		_base_view.set_hidden_animations(PackedInt32Array([BACKDROP_ANIMATION]))
+	queue_redraw()
 
 
 func setup(params: Dictionary) -> void:

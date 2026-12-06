@@ -1,7 +1,7 @@
 # Index des livrables d'audit
 
 Version consolidée : **0.10.0-step10** — Godot 4.7.2.stable — build du
-1er décembre 2026 ; index et vérifications mis à jour le 5 décembre 2026.
+1er décembre 2026 ; index et vérifications mis à jour le 6 décembre 2026 (fond d'accueil).
 
 Cette index couvre la revisite finale. Les rapports `FUNCTIONS.md`,
 `GAMEPLAY.md`, `VISUAL.md`, `RESOURCES.md`, `WINDOWS.md` et `ANDROID.md` ont

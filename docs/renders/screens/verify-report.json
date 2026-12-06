@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 32,
+  "checks": 42,
   "failures": [],
   "cases": [
     {
@@ -17,6 +17,11 @@
     {
       "case": "main-menu",
       "checks": 4,
+      "ok": true
+    },
+    {
+      "case": "main-menu backdrop",
+      "checks": 10,
       "ok": true
     },
     {

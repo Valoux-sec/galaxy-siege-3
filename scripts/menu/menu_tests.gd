@@ -27,6 +27,7 @@ func run() -> Dictionary:
 	_test_routes()
 	_test_layout()
 	_test_main_menu()
+	_test_main_menu_backdrop()
 	_test_trophies()
 	_test_winroom()
 	_test_craft()
@@ -111,6 +112,61 @@ func _test_main_menu() -> void:
 	_check("overlay présent", screen.get("overlay") != null)
 	_check("quatre boutons", screen.get("overlay") != null
 		and _overlay_rects(screen.get("overlay")))
+	_release(screen)
+	_end()
+
+
+func _test_main_menu_backdrop() -> void:
+	## Le fond fourni est obligatoire : il est chargé, couvre l'écran sans
+	## déformation et masque toujours le décor BG_mainMenu d'origine.
+	_start("main-menu backdrop")
+	var path := "res://assets/sprites/fonddujeu.png"
+	_check("fond d'accueil présent",
+		ResourceLoader.exists(path) or FileAccess.file_exists(path), path)
+	var state := ShipState.create_default()
+	var screen := _instantiate("main_menu", state)
+	if screen == null:
+		_check("écran construit", false)
+		_end()
+		return
+	var background := screen.get("_background") as ColorRect
+	var frame := screen.get("_frame") as ColorRect
+	var base_view = screen.get("_base_view")
+	var backdrop := screen.get("_backdrop") as TextureRect
+	var texture: Texture2D = backdrop.texture if backdrop != null else null
+	_check("fond chargé", texture != null)
+	if texture != null:
+		var source := Vector2(texture.get_width(), texture.get_height())
+		_check("fond non vide", source.x > 0.0 and source.y > 0.0, str(source))
+		_check("fond plein écran", backdrop != null
+			and backdrop.anchor_left == 0.0 and backdrop.anchor_top == 0.0
+			and backdrop.anchor_right == 1.0 and backdrop.anchor_bottom == 1.0
+			and is_zero_approx(backdrop.offset_right)
+			and is_zero_approx(backdrop.offset_bottom))
+		## Ces deux propriétés sont la garantie de cadrage : l'image remplit la
+		## fenêtre en conservant son rapport, quitte à rogner les bords.
+		_check("couverture sans déformation", backdrop != null
+			and backdrop.expand_mode == TextureRect.EXPAND_IGNORE_SIZE
+			and backdrop.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+		var stage := screen.get("_stage") as Control
+		_check("fond derrière le logo et les boutons",
+			stage != null and background != null
+			and backdrop.get_index() > background.get_index()
+			and backdrop.get_index() < stage.get_index())
+		var cover := _cover_size(source, Vector2(1280, 720))
+		_check("couverture 16:9 sans déformation",
+			is_equal_approx(cover.x / source.x, cover.y / source.y)
+			and cover.x >= 1280.0 and cover.y >= 720.0,
+			str(cover))
+	_check("ancien décor masqué", frame != null and not frame.visible
+		and base_view != null and not bool(base_view.get("draw_background_color")))
+	_check("animation de fond d'origine masquée", base_view != null
+		and (base_view.get("hidden_animations") as PackedInt32Array).has(168))
+	## L'identifiant masqué doit bien être l'animation du fond BG_mainMenu,
+	## pas un autre nœud de la scène qui changerait avec les données.
+	var menu_scene := DataStore.get_scene("mainMenu")
+	var bg_animation := _find_animation_by_texture(menu_scene, "BG_mainMenu")
+	_check("animation du fond BG_mainMenu identifiée", bg_animation == 168)
 	_release(screen)
 	_end()
 
@@ -205,6 +261,27 @@ func _instantiate(route: String, state: ShipState) -> Node:
 		"savePath": "user://step10_menu_test.json",
 	})
 	return screen
+
+
+func _find_animation_by_texture(node: Dictionary, texture_name: String) -> int:
+	var attrs: Dictionary = node.get("attrs", {})
+	if attrs.has("animation"):
+		var texture := DataStore.get_texture(int(attrs["animation"]))
+		if str(texture.get("name", "")) == texture_name:
+			return int(attrs["animation"])
+	for child in node.get("children", []):
+		var found := _find_animation_by_texture(child as Dictionary, texture_name)
+		if found >= 0:
+			return found
+	return -1
+
+
+func _cover_size(source: Vector2, target: Vector2) -> Vector2:
+	## Taille affichée par STRETCH_KEEP_ASPECT_COVERED : le plus grand facteur
+	## qui remplit la cible, sans changer le rapport de l'image.
+	if source.x <= 0.0 or source.y <= 0.0:
+		return Vector2.ZERO
+	return source * maxf(target.x / source.x, target.y / source.y)
 
 
 func _overlay_rects(overlay) -> bool:

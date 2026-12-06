@@ -1,5 +1,22 @@
 # Versions finales compilées
 
+## Build du 6 décembre 2026 — fond d'accueil
+
+Reconstruit depuis `3aa6f704` avec les modifications locales (fond d'accueil
+`assets/sprites/fonddujeu.png` obligatoire, repli vers `BG_mainMenu` retiré) et
+les modifications préexistantes de l'arbre (vaisseau, hangar, jeu), incluses
+dans le binaire,
+Godot 4.7.2.stable.official.ed1daf0bf, preset Windows Desktop :
+
+| Fichier | Taille | SHA-256 |
+| --- | ---: | --- |
+| `build/windows/GalaxySiege3.exe` | 126 123 328 o | `129c19b33d02265d8a340b73023b5b25a271e9425caa727f221f1687c31601af` |
+
+Contrôles de cette passe : `--verify-screens` **42/42**, code 0, dans l'éditeur
+et dans le binaire exporté, sans instance ObjectDB à la sortie. La capture
+`--main-menu` du binaire montre le fond fourni en couverture plein écran
+derrière le logo et les boutons en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111. Les autres suites n'ont pas été rejouées ; le menu n'y participe pas.
+
 ## Build de maintenance du 5 décembre 2026
 
 Le build de maintenance a été reconstruit après la fusion de la recharge des
@@ -25,12 +42,13 @@ Les métadonnées locales sont dans `build/BUILD-INFO.txt` et
 captures antérieures.
 
 Dans une passe Android distincte, l'APK release a également été régénéré le
-5 décembre 2026, avec un APK debug ; aucun AAB n'a été produit :
+5 décembre 2026, avec un APK debug et un AAB signé :
 
 | Fichier | Taille | SHA-256 |
 | --- | ---: | --- |
 | `build/android/GalaxySiege3-0.10.0.apk` | 165 013 263 o | `842be5821458010fe5cb334151c8c382a423d472516bf42e2b55294aceef42cb` |
 | `build/android/GalaxySiege3-0.10.0-debug.apk` | 178 207 956 o | `c2579693f0ac05952a96b76fab8f7dfe0e41c1c4a09bc1974131aeabdeaeda86` |
+| `build/android/GalaxySiege3-0.10.0.aab` | 68 482 592 o | `49024630574f4dcb0011036afaf758726508cb064c3145ed5b0e61997b3992e4` |
 
 Le tableau ci-dessous décrit le build historique du 1er décembre 2026.
 
@@ -48,7 +66,8 @@ Godot 4.7.2.stable.official.ed1daf0bf.
 Les sources du 1er décembre 2026 correspondaient à ces artefacts. L'exe Windows
 est autonome (PCK intégré). Les artefacts Windows et APK de cette ligne ont été
 remplacés sur place le 5 décembre 2026 ; leurs hashes restent conservés comme
-référence historique, et l'AAB n'est plus présent dans `build/android/`.
+référence historique. L'AAB historique du 1er décembre n'est plus conservé,
+tandis que l'AAB courant du 5 décembre est présent dans `build/android/`.
 `build/` n'est pas versionné ; le build courant et son hash sont dans le
 premier tableau de ce document.
 
@@ -78,6 +97,8 @@ premier tableau de ce document.
   `777cb3ce08e6590b95586f08c04b99b960be58ab8e0c1d6f93410f2971554eb1`
 - certificat historique du 1er décembre :
   `dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30`
+- AAB courant : JAR signé (`jarsigner -verify` code 0), `bundletool validate`
+  code 0, même certificat de test ; non soumis à Google Play
 - AAB historique : `bundletool validate` code 0, `jarsigner -verify` code 0 ;
   fichier actuellement absent
 
@@ -104,12 +125,12 @@ dette technique documentée, pas la présence des dossiers de développement.
 
 | Contrôle | Résultat |
 | --- | --- |
-| Suites logiques courantes | **2 639 / 2 639, 0 échec** — passe complète du 5 décembre 2026, 13/13 suites (voir `TECHNICAL.md` §4) |
+| Suites logiques courantes | **2 855 / 2 855, 0 échec** — total des suites listées dans `COMPARAISON` §13 ; seuls les écrans ont été rejoués le 6 décembre 2026 (42/42) ; les autres compteurs proviennent des passes antérieures documentées (photo du 5 décembre : 2 639, voir `TECHNICAL.md` §4) |
 | Audit des 128 niveaux | **128/128, 1 408 contrôles, 0 échec** |
 | Scènes statiques | **11/11** sous seuils — 11 rendus régénérés puis comparés le 5 décembre 2026 ; 4 zones portrait exclues des seuils, métriques brutes dans `raw` ; mesure distincte des suites logiques |
-| Windows | binaire courant : `--verify-screens` 32/32 (menu, trophées, winroom, craft) et `--verify-data` code 0 ; parcours visuel et 3 résolutions de la passe antérieure, non rejoués ici |
+| Windows | binaire courant : `--verify-screens` 42/42 (menu, fond d'accueil, trophées, winroom, craft) et `--verify-data` code 0 ; capture réelle du menu (binaire) vérifiée en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 |
 | Sauvegarde Windows | JSON valide, profil neuf, corruption `.bak` récupérée |
-| APK release/debug | contrôles statiques et signatures OK ; AAB historique absent |
+| APK release/debug + AAB | contrôles statiques et signatures OK ; AAB courant validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
 La ligne « Suites logiques courantes » décrit l'état courant du dépôt, pas

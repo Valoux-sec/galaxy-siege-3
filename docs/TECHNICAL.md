@@ -164,7 +164,7 @@ et `level1` sont exclues des seuils : le rendu Godot masque le bruit de
 transition `noice` et replace le portrait net dans son cadre, alors que la
 référence fige ce bruit. Les métriques complètes restent publiées dans `raw`
 et `rawOk` ; `--strict` applique les seuils à l'image entière. Elle ne fait
-pas partie des 2 639 contrôles.
+pas partie des 2 639 contrôles. Le total des suites listées dans COMPARAISON §13 est **2 855** (hangar 269, game 526, progress 291, screens 42, reward-recovery 55 ; les autres compteurs proviennent de passes antérieures documentées) ; les 2 639 ci-dessus sont la photo du 5 décembre et seuls les écrans ont été rejoués le 6 décembre 2026 (42/42).
 
 Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
 test attendues. Les avertissements ObjectDB de `--verify-game` (247),
@@ -210,7 +210,17 @@ export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$LOCALAPPDATA/Android/key
   --export-release "Android APK" build/android/GalaxySiege3-0.10.0.apk
 "$GODOT" --headless --path . \
   --export-debug "Android APK" build/android/GalaxySiege3-0.10.0-debug.apk
+"$GODOT" --headless --path . \
+  --export-release "Android AAB" build/android/GalaxySiege3-0.10.0.aab
 ```
+
+L'AAB signé utilise le même keystore release. Si Gradle échoue sur
+`android/build/res/*.webp.import`, créer `android/build/.gdignore` et supprimer
+les fichiers `.import` générés dans `android/build` : Godot ne doit pas importer
+le template Android. Ces fichiers sont locaux et ignorés par Git. Le script
+`tools/export_android_aab.sh` applique ces préparatifs, lit le mot de passe
+hors dépôt et lance l'export ; passer `GODOT=/chemin/vers/godot` si Godot n'est
+pas dans le `PATH`.
 
 `GRADLE_OPTS` sans daemon est nécessaire pour que Godot rende la main après
 `[DONE] export`. La validation a utilisé une clé de **test locale** (DN
@@ -231,13 +241,13 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 ```
 
 Les deux APK contiennent **808 `.ctex`** et `assets/Data/levels.json` avec le
-SHA-256 source :
+SHA-256 source ; l'AAB courant en contient 812 :
 
 ```
 94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470
 ```
 
-Les empreintes des deux APK et de la clé de test sont consignées dans
+Les empreintes des deux APK, de l'AAB et de la clé de test sont consignées dans
 `build/android/BUILD-INFO.txt` et `build/android/SHA256SUMS.txt`.
 
 ## 6. Qualité et dettes techniques
