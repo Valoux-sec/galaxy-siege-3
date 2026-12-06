@@ -383,7 +383,8 @@ func _run() -> void:
 				var before := profile.get_store_modules().size()
 				var touch := InputEventScreenTouch.new()
 				touch.pressed = true
-				touch.position = stage.get_global_transform_with_canvas() * GameUI.REWARD_RECTS[1].get_center()
+				var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
+				touch.position = stage.get_global_transform_with_canvas() * btn_right_rect.get_center()
 				get_viewport().push_input(touch, true)
 				_check("seconde récompense validée", bool(game.get("_outcome_claimed")))
 				# LevelCongrats ne fait qu'unlockModule : le module reste à acheter.

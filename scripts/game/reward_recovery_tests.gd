@@ -126,7 +126,8 @@ func _test_recovery() -> void:
 	_check("échec d'écriture : choix conservé sur disque", not after_failure.pending_reward.is_empty() \
 		and after_failure.crystals == 11)
 	game.set("_save_path", path)
-	game.call("_begin_pointer", GameUI.REWARD_RECTS[1].get_center())
+	var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
+	game.call("_begin_pointer", btn_right_rect.get_center())
 	var selected := game.controller.ship.source_state
 	_check("second choix sélectionné", bool(game.get("_outcome_claimed")))
 	_check("récompense créditée une fois", selected.crystals == 11 + reward)
@@ -157,14 +158,17 @@ func _test_single_choice() -> void:
 	_check("une seule option affichée", options.size() == 1)
 	if options.size() != 1:
 		return
-	game.call("_update_ui_hover", GameUI.REWARD_RECTS[1].get_center())
+	var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
+	game.call("_update_ui_hover", btn_right_rect.get_center())
 	_check("aucun survol sur le choix invisible", str(game.get("_ui_hover")) == "")
-	game.call("_begin_pointer", GameUI.REWARD_RECTS[1].get_center())
+	var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
+	game.call("_begin_pointer", btn_right_rect.get_center())
 	_check("clic invisible ignoré", not bool(game.get("_outcome_claimed")) \
 		and not profile.pending_reward.is_empty())
 	game.call("_claim_reward", 1)
 	_check("index inexistant refusé", not bool(game.get("_outcome_claimed")))
-	game.call("_begin_pointer", GameUI.REWARD_RECTS[0].get_center())
+	var btn_left_rect := Rect2(GameUI.WIN_REWARD_BTN_LEFT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
+	game.call("_begin_pointer", btn_left_rect.get_center())
 	_check("choix visible accepté", bool(game.get("_outcome_claimed")))
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -195,7 +199,7 @@ func _test_no_choice() -> void:
 	if game == null:
 		return
 	game.set_process(false)
-	game.call("_begin_pointer", GameUI.END_BUTTON_RECT.get_center())
+	game.call("_begin_pointer", GameUI.WIN_OK_RECT.get_center())
 	_check("validation sans option", bool(game.get("_outcome_claimed")))
 	_check("cristaux reçus sans option", profile.crystals == reward and profile.pending_reward.is_empty())
 	await get_tree().process_frame

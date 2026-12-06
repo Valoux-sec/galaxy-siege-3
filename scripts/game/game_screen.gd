@@ -226,14 +226,22 @@ func _begin_pointer(stage_position: Vector2) -> void:
 		return
 	if controller.state.is_finished():
 		if controller.state.phase == GameState.Phase.WON:
-			for index in range(mini(_reward_options.size(), GameUI.REWARD_RECTS.size())):
-				if GameUI.REWARD_RECTS[index].has_point(stage_position):
-					_claim_reward(index)
+			# LevelCongrats reward buttons (left/right)
+			if _reward_options.size() > 0:
+				var btn_left_rect := Rect2(GameUI.WIN_REWARD_BTN_LEFT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
+				if btn_left_rect.has_point(stage_position):
+					_claim_reward(0)
 					return
-			if _reward_options.is_empty() and GameUI.END_BUTTON_RECT.has_point(stage_position):
-				_claim_reward(-1)
-			return
-		if GameUI.END_BUTTON_RECT.has_point(stage_position):
+			if _reward_options.size() > 1:
+				var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
+				if btn_right_rect.has_point(stage_position):
+					_claim_reward(1)
+					return
+			if _reward_options.is_empty():
+				if GameUI.WIN_OK_RECT.has_point(stage_position):
+					_claim_reward(-1)
+					return
+		if GameUI.WIN_OK_RECT.has_point(stage_position):
 			Audio.play_sfx(2)
 			_return_to_hangar()
 		return
@@ -271,13 +279,17 @@ func _update_ui_hover(stage_position: Vector2) -> void:
 		return
 	if controller.state.is_finished():
 		if controller.state.phase == GameState.Phase.WON:
-			for index in range(mini(_reward_options.size(), GameUI.REWARD_RECTS.size())):
-				if GameUI.REWARD_RECTS[index].has_point(stage_position):
-					key = "reward:%d" % index
-					break
-			if _reward_options.is_empty() and GameUI.END_BUTTON_RECT.has_point(stage_position):
+			if _reward_options.size() > 0:
+				var btn_left_rect := Rect2(GameUI.WIN_REWARD_BTN_LEFT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
+				if btn_left_rect.has_point(stage_position):
+					key = "reward:0"
+			if _reward_options.size() > 1:
+				var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
+				if btn_right_rect.has_point(stage_position):
+					key = "reward:1"
+			if _reward_options.is_empty() and GameUI.WIN_OK_RECT.has_point(stage_position):
 				key = "end"
-		elif GameUI.END_BUTTON_RECT.has_point(stage_position):
+		elif GameUI.WIN_OK_RECT.has_point(stage_position):
 			key = "end"
 	elif GameUI.BACK_RECT.has_point(stage_position):
 		key = "back"
