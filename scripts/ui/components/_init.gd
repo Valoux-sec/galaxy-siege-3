@@ -18,7 +18,7 @@ static func create_button(text: String = "", variant: int = 0, size: int = 1) ->
 	var btn := BUTTON.new()
 	btn.text = text
 	btn.variant = variant
-	btn.size = size
+	btn.size_enum = size
 	return btn
 
 

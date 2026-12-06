@@ -24,58 +24,61 @@ func _ready() -> void:
 	set_process(true)
 
 
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_FOCUS_ENTER:
+			_focused = true
+			queue_redraw()
+		NOTIFICATION_FOCUS_EXIT:
+			_focused = false
+			queue_redraw()
+
+
 func _process(delta: float) -> void:
 	var target := 1.0 if (_hovered or _focused) else 0.0
-	_anim_progress = lerp(_anim_progress, target, delta * 10.0)
+	_anim_progress = lerpf(_anim_progress, target, delta * 10.0)
 	queue_redraw()
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		_hovered = get_rect().has_point(event.position)
-		queue_redraw()
-	elif event is InputEventFocus:
-		_focused := event.is_focused()
+		_hovered = Rect2(Vector2.ZERO, size).has_point(event.position)
 		queue_redraw()
 
 
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	var font := DesignSystem.get_font()
-	
-	# Couleurs selon variante
-	var (bg, border, accent) := _get_colors()
-	
-	# Fond
-	draw_rect(Rect2(Vector2.ZERO, size), bg)
-	
-	# Bordure 1px
-	draw_rect(Rect2(Vector2.ZERO, size), border, false, DESIGN.BORDER_WIDTH)
-	
-	# Coins d'accent (4px) avec animation
+	var colors := _get_colors()
+	var bg: Color = colors[0]
+	var border: Color = colors[1]
+	var accent: Color = colors[2]
+
+	draw_rect(rect, bg)
+	draw_rect(rect, border, false, DESIGN.BORDER_WIDTH)
+
+	# Coins d'accent avec animation
 	if show_corners:
-		var corner_alpha := 0.5 + 0.5 * _anim_progress
 		var corner_size := 6.0
 		var corner_col := Color(accent.r, accent.g, accent.b, 0.4 + 0.6 * _anim_progress)
-		
 		draw_rect(Rect2(Vector2.ZERO, Vector2(corner_size, corner_size)), corner_col)
 		draw_rect(Rect2(Vector2(size.x - corner_size, 0), Vector2(corner_size, corner_size)), corner_col)
 		draw_rect(Rect2(Vector2(0, size.y - corner_size), Vector2(corner_size, corner_size)), corner_col)
 		draw_rect(Rect2(size - Vector2(corner_size, corner_size), Vector2(corner_size, corner_size)), corner_col)
-	
+
 	# Titre
 	if not title.is_empty() and font != null:
 		var title_pos := Vector2(DESIGN.PANEL_PADDING, DESIGN.PANEL_PADDING + DESIGN.FONT_MEDIUM * 0.35)
-		draw_string(DesignSystem.get_font(), title_pos, title, DESIGN.FG_ACCENT, HORIZONTAL_ALIGNMENT_LEFT, -1, DESIGN.FONT_MEDIUM)
+		draw_string(font, title_pos, title, HORIZONTAL_ALIGNMENT_LEFT, -1, DESIGN.FONT_MEDIUM, DESIGN.FG_ACCENT)
 
 
 func _get_colors() -> Array:
 	match variant:
-		1: # HIGHLIGHTED
+		1:  # HIGHLIGHTED
 			return [DESIGN.BG_PANEL_HOVER, DESIGN.FG_SECONDARY, DESIGN.FG_SECONDARY]
-		2: # FOCUSED
+		2:  # FOCUSED
 			return [Color("#121a2e"), DESIGN.FG_PRIMARY, DESIGN.FG_PRIMARY]
-		3: # ERROR
+		3:  # ERROR
 			return [Color("#1a0808"), DESIGN.FG_DANGER, DESIGN.FG_DANGER]
 	return [DESIGN.BG_PANEL, DESIGN.BORDER_DIM, DESIGN.FG_ACCENT]
 
