@@ -11,7 +11,20 @@ const FONT_PATH := "res://assets/fonts/172_Days.ttf"
 # Base de module personnalisée : le fichier source est le grand PNG du dépôt,
 # tandis que les données d'origine pointent vers le sprite FFDec 52 x 50.
 const BASE_OVERRIDE_PATH := "res://assets/sprites/base.png"
+const BASE_LEVEL_PATH := "res://assets/sprites/baseniveau%d.png"
+const BASE_LEVEL_MIN := 2
+const BASE_LEVEL_MAX := 10
 const BASE_TEXTURE_SIZE := Vector2i(52, 50)
+# Les châssis 2 à 10 sont affichés à 3× dans l'atelier des modules : on
+# les garde à 3× l'empreinte FFDec (156×150) avec mipmaps, et le hangar
+# les réduit à 52×50 au dessin.
+const BASE_LEVEL_TEXTURE_SIZE := Vector2i(156, 150)
+# Coque alien fournie : le PNG 1024×1024 remplace le sprite FFDec
+# Module_alienBase 53×53. Comme les châssis 44, elle est gardée à 3×
+# (159×159) avec mipmaps et dessinée à 53×53.
+const ALIEN_BASE_OVERRIDE_PATH := "res://assets/sprites/basealien.png"
+const ALIEN_BASE_TEXTURE_SIZE := Vector2i(53, 53)
+const ALIEN_BASE_CACHE_SIZE := ALIEN_BASE_TEXTURE_SIZE * 3
 # Module détruit personnalisé : le grand PNG du dépôt remplace le sprite FFDec
 # Module_dead (53 x 50). L'art fourni est la première image de la séquence.
 const DEAD_OVERRIDE_PATH := "res://assets/sprites/dead.png"
@@ -137,6 +150,9 @@ static var _font: FontFile = null
 static var _font_attempted := false
 static var _base_override: Texture2D = null
 static var _base_override_attempted := false
+static var _level_bases: Dictionary = {}
+static var _alien_base_override: Texture2D = null
+static var _alien_base_attempted := false
 static var _dead_override: Texture2D = null
 static var _dead_override_attempted := false
 static var _cabin_override: Texture2D = null
@@ -182,6 +198,11 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 		if base_override != null:
 			_textures[key] = base_override
 			return base_override
+	if animation_id == 55 and frame == 0:
+		var alien_base_override := _alien_base_override_texture()
+		if alien_base_override != null:
+			_textures[key] = alien_base_override
+			return alien_base_override
 	if animation_id == 182 and frame == 0:
 		var cabin_override := _cabin_override_texture()
 		if cabin_override != null:
@@ -217,6 +238,45 @@ static func _base_override_texture() -> Texture2D:
 	if image != null:
 		_base_override = ImageTexture.create_from_image(image)
 	return _base_override
+
+
+static func _alien_base_override_texture() -> Texture2D:
+	if _alien_base_attempted:
+		return _alien_base_override
+	_alien_base_attempted = true
+	# Pas de mipmaps sur la source 1024×1024 : elles seraient jetées par le
+	# redimensionnement. On les génère une fois la coque à sa taille finale.
+	var image := _override_image(ALIEN_BASE_OVERRIDE_PATH, false, false)
+	if image != null:
+		if image.get_size() != ALIEN_BASE_CACHE_SIZE:
+			image.resize(ALIEN_BASE_CACHE_SIZE.x, ALIEN_BASE_CACHE_SIZE.y,
+				Image.INTERPOLATE_LANCZOS)
+		image.generate_mipmaps()
+		_alien_base_override = ImageTexture.create_from_image(image)
+	return _alien_base_override
+
+
+static func _level_base_texture(level: int) -> Texture2D:
+	## Châssis fourni pour les niveaux 2 à 10 ; le niveau 1 garde base.png.
+	## Les modules fabriqués (type 50) montent au niveau 37 : faute d'art
+	## au-delà de 10, ils gardent le châssis du niveau 10.
+	if level < BASE_LEVEL_MIN:
+		return _base_override_texture()
+	var index := clampi(level, BASE_LEVEL_MIN, BASE_LEVEL_MAX)
+	if _level_bases.has(index):
+		return _level_bases[index] as Texture2D
+	# Pas de mipmaps sur la source 970×970 : elles seraient jetées par le
+	# redimensionnement. On les génère une fois la texture à sa taille finale.
+	var image := _override_image(BASE_LEVEL_PATH % index, false, false)
+	var base: Texture2D = null
+	if image != null:
+		if image.get_size() != BASE_LEVEL_TEXTURE_SIZE:
+			image.resize(BASE_LEVEL_TEXTURE_SIZE.x, BASE_LEVEL_TEXTURE_SIZE.y,
+				Image.INTERPOLATE_LANCZOS)
+		image.generate_mipmaps()
+		base = ImageTexture.create_from_image(image)
+	_level_bases[index] = base
+	return base
 
 
 static func _dead_override_texture() -> Texture2D:
@@ -379,7 +439,7 @@ static func hd_turret_override_metrics(module: ShipModule) -> Dictionary:
 	return hd_turret_art_metrics(module.type_id, module.level)
 
 
-static func _override_image(path: String, trim := false) -> Image:
+static func _override_image(path: String, trim := false, mipmaps := true) -> Image:
 	var image: Image = null
 	# En développement, lire le PNG source évite de dépendre du cache .ctex
 	# s'il n'a pas encore été réimporté. Dans un export, le fichier source
@@ -403,8 +463,9 @@ static func _override_image(path: String, trim := false) -> Image:
 		if used.size.x > 0 and used.size.y > 0:
 			image = image.get_region(used)
 	# La texture reste en haute résolution ; c'est la couche de dessin qui
-	# l'échelle à la taille du sprite. Les mipmaps évitent l'aliasing.
-	if not image.has_mipmaps():
+	# l'échelle à la taille du sprite. Les mipmaps évitent l'aliasing ; les
+	# châssis par niveau, réduits après chargement, les demandent plus tard.
+	if mipmaps and not image.has_mipmaps():
 		image.generate_mipmaps()
 	return image
 
@@ -539,17 +600,17 @@ static func module_layers(module: ShipModule) -> Array:
 			var result := TG.generate_module_content(base_id, seed, module.level)
 			var image: Image = result.get("image", null)
 			if image != null:
-				_add_module_base(layers)
+				_add_module_base(layers, module.level)
 				_add(layers, _image_texture("%s:%d" % [generated_key, base_id], image))
 		25:
-			_add_module_base(layers)
+			_add_module_base(layers, module.level)
 			_add_grabber(layers, module)
 		35:
 			# Module.updateView : animation = 55 (Module_alienBase).
-			_add_module_base(layers, 55)
+			_add_module_base(layers, module.level, 55)
 			_add_gun(layers, module, generated_key)
 		10, 15, 30, 36, 50:
-			_add_module_base(layers)
+			_add_module_base(layers, module.level)
 			_add_gun(layers, module, generated_key)
 		55, 56, 57:
 			_add(layers, texture(154, 0))
@@ -561,21 +622,31 @@ static func module_layers(module: ShipModule) -> Array:
 			_add(layers, texture(button_texture, 0), Vector2.ZERO, 0.0,
 				Vector2.ONE, false, false, false, true)
 		_:
-			_add_module_base(layers)
+			_add_module_base(layers, module.level)
 	# Module.updateView ajoute toujours la barre de PV, pleine dans le hangar.
 	_add(layers, texture(84, 4), Vector2(-18, 0), 0.0, Vector2(1, 1.5))
 	_generated[generated_key] = layers.duplicate()
 	return layers
 
 
-static func _add_module_base(layers: Array, base_id: int = 44) -> void:
-	var base_texture := texture(base_id, 0)
+static func _add_module_base(layers: Array, level: int = 1, base_id: int = 44) -> void:
+	var base_texture: Texture2D = null
+	var draw_scale := Vector2.ONE
+	if base_id == 44:
+		base_texture = _level_base_texture(level)
+		if base_texture == null:
+			base_texture = texture(44, 0)
+		draw_scale = _base_scale_for(base_texture)
+	elif base_id == 55:
+		base_texture = texture(55, 0)
+		draw_scale = _texture_scale(base_texture, ALIEN_BASE_TEXTURE_SIZE)
+	else:
+		base_texture = texture(base_id, 0)
 	if base_texture == null:
 		return
-	# La base personnalisée 44 est le grand PNG du dépôt : elle est ramenée à
-	# l'empreinte FFDec 52×50. La coque ALIENGUN 55 est déjà au format du
-	# sprite d'origine (53×53) et ne doit pas subir cette réduction.
-	var draw_scale := _base_scale_for(base_texture) if base_id == 44 else Vector2.ONE
+	# Les châssis 44 sont réduits à 156×150 puis ramenés à 52×50 ; la coque
+	# alien 55 est réduite à 159×159 puis ramenée à 53×53. Les autres bases
+	# gardent le format du sprite d'origine.
 	_add(layers, base_texture, Vector2.ZERO, 0.0, draw_scale)
 
 

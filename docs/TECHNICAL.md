@@ -164,7 +164,7 @@ et `level1` sont exclues des seuils : le rendu Godot masque le bruit de
 transition `noice` et replace le portrait net dans son cadre, alors que la
 référence fige ce bruit. Les métriques complètes restent publiées dans `raw`
 et `rawOk` ; `--strict` applique les seuils à l'image entière. Elle ne fait
-pas partie des 2 639 contrôles. Le total des suites listées dans COMPARAISON §13 est **2 860** (hangar 274, game 526, progress 291, screens 42, reward-recovery 55 ; les autres compteurs proviennent de passes antérieures documentées) ; les 2 639 ci-dessus sont la photo du 5 décembre, et le 6 décembre 2026 ont été rejoués les écrans (42/42), le jeu (526/526) et le hangar (274/274).
+pas partie des 2 639 contrôles. Le total des suites listées dans COMPARAISON §13 est **2 860** (hangar 274, game 528, progress 291, screens 40, reward-recovery 55 ; les autres compteurs proviennent de passes antérieures documentées) ; les 2 639 ci-dessus sont la photo du 5 décembre, et le 6 décembre 2026 ont été rejoués les écrans (40 contrôles, 5 échecs menu/trophées hors châssis), le jeu (528/528) et le hangar (274/274).
 
 Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
 test attendues. Les avertissements ObjectDB de `--verify-game` (247),

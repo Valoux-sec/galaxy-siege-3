@@ -175,6 +175,11 @@ Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute 
 
 ## ALIENGUN (type `35`)
 
+La coque `Module_alienBase` (animation 55) utilise `assets/sprites/basealien.png` :
+réduite à 159×159 avec mipmaps, elle est dessinée à 53×53. Le type 35 n'est pas
+une récompense (`AwardRecord.all` ne le liste pas) : il équipe les quatre
+tourelles du module SUPPORT CALL 57.
+
 | niveau | price | HP | delay | bulletsCount | damage | range |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 14 | 10 | 90 | 2 | 2 | 180 |

@@ -444,7 +444,7 @@ vertes (détail au § 3 et dans `docs/TECHNICAL.md`).
 > commune (`HD_TURRET_*`, `uses_hd_turret_art`, `hd_turret_override_metrics`) :
 > 60 px visibles, bouche ~46 px et arrière ~-14 px, avec un pivot propre à
 > chaque PNG (239 px sur les Riffle 1024×1024). Les compteurs 480/480 sont
-> ceux de l'étape 10, la suite courante en compte 526.
+> ceux de l'étape 10, la suite courante en compte 528.
 
 ### 2.12 Tourelle LASER niveau 2 (5 décembre 2026)
 

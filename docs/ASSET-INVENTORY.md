@@ -515,7 +515,8 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 
 | fichier | dimensions |
 | --- | --- |
-| `alien_base.png` | 53×53 |
+| `alien_base.png` | 53×53 (source FFDec historique, non rendue) |
+| `basealien.png` | 1024×1024 (coque alien fournie, dessinée à 53×53) |
 | `alien_head.png` | 51×19 |
 | `aliengun.png` | 24×15 |
 | `base.png` | 52×50 |

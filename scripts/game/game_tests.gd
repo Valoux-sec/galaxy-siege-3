@@ -1436,15 +1436,58 @@ func _test_assets() -> void:
 		var high_layers := HangarAssets.module_layers(high_module)
 		var content: Texture2D = null
 		var content_offset := Vector2.ZERO
+		var base: Texture2D = null
+		var base_scale := Vector2.ONE
+		if not high_layers.is_empty():
+			base = (high_layers[0] as Dictionary).get("texture", null)
+			base_scale = (high_layers[0] as Dictionary).get("scale", Vector2.ONE)
 		if high_layers.size() > 1:
 			var content_layer := high_layers[1] as Dictionary
 			content = content_layer.get("texture", null)
 			content_offset = content_layer.get("offset", Vector2.ZERO)
 		_check("module %d niveau 10 cadré dans la base" % type_id,
 			content != null and content.get_size().is_equal_approx(Vector2(52, 50))
-			and content_offset == Vector2.ZERO,
-			"%s @ %s" % [content.get_size() if content != null else "aucune",
-				content_offset])
+			and content_offset == Vector2.ZERO
+			and base != null
+			and base.get_size().is_equal_approx(Vector2(156, 150))
+			and (base.get_size() * base_scale).is_equal_approx(Vector2(52, 50)),
+			"%s @ %s / base %s × %s" % [
+				content.get_size() if content != null else "aucune",
+				content_offset, base.get_size() if base != null else "aucune",
+				base_scale])
+	# Chaque châssis 2 à 10 doit être la source de son niveau, réduite à 3×
+	# l'empreinte FFDec ; le niveau 1 garde base.png.
+	var chassis_ok := (HangarAssets.BASE_LEVEL_MIN == 2
+		and HangarAssets.BASE_LEVEL_MAX == 10
+		and HangarAssets.BASE_LEVEL_MAX - HangarAssets.BASE_LEVEL_MIN + 1 == 9
+		and HangarAssets.BASE_LEVEL_TEXTURE_SIZE == HangarAssets.BASE_TEXTURE_SIZE * 3
+		and HangarAssets._level_base_texture(1) == HangarAssets.texture(44))
+	var chassis_detail := ""
+	for level in range(HangarAssets.BASE_LEVEL_MIN, HangarAssets.BASE_LEVEL_MAX + 1):
+		var chassis_path := HangarAssets.BASE_LEVEL_PATH % level
+		var chassis := HangarAssets._level_base_texture(level)
+		var expected := Image.load_from_file(App.absolute_path(chassis_path))
+		if expected != null:
+			expected.resize(156, 150, Image.INTERPOLATE_LANCZOS)
+		var loaded := chassis.get_image() if chassis != null else null
+		var matches := (chassis != null and expected != null
+			and chassis.get_size().is_equal_approx(Vector2(156, 150))
+			and loaded != null and loaded.has_mipmaps()
+			and _image_pixels(loaded, HangarAssets.BASE_LEVEL_TEXTURE_SIZE) == _image_pixels(expected, HangarAssets.BASE_LEVEL_TEXTURE_SIZE))
+		if not matches and chassis_detail.is_empty():
+			chassis_detail = "niveau %d" % level
+		chassis_ok = chassis_ok and matches
+	_check("châssis niveaux 2 à 10 conformes à leur source (156×150)",
+		chassis_ok, chassis_detail)
+	var crafted := catalog.make_module(50, 37, "store", Vector2i(-1, -1), 0,
+		{"damage": 1, "range": 1, "bulletsCount": 1})
+	var crafted_layers := HangarAssets.module_layers(crafted)
+	var crafted_base: Dictionary = (crafted_layers[0] as Dictionary) if not crafted_layers.is_empty() else {}
+	var crafted_texture: Texture2D = crafted_base.get("texture", null)
+	var crafted_scale: Vector2 = crafted_base.get("scale", Vector2.ONE)
+	_check("module type 50 niveau 37 : châssis du niveau 10",
+		crafted_texture != null and crafted_texture == HangarAssets._level_base_texture(10)
+		and (crafted_texture.get_size() * crafted_scale).is_equal_approx(Vector2(52, 50)))
 	# `cockpit.png` remplace la cabine 182 : PNG droit (la rotation du sprite
 	# APK est compensée), réduit à la zone utile 54 x 53 du sprite.
 	var cabin_texture := HangarAssets.texture(182)
@@ -1611,10 +1654,33 @@ func _test_assets() -> void:
 			alien_base_scale = layer.get("scale", Vector2.ONE)
 			break
 	var hull_texture := HangarAssets.texture(55)
-	_check("coque ALIENGUN 55", alien_base != null and hull_texture != null
-		and alien_base.get_image().get_data() == hull_texture.get_image().get_data())
-	_check("coque ALIENGUN à l'échelle d'origine",
-		alien_base_scale.is_equal_approx(Vector2.ONE), str(alien_base_scale))
+	# Même chargeur que le rendu : dans un export, il retombe sur la texture
+	# importée du PCK au lieu de chercher le PNG sur le disque.
+	var alien_source := HangarAssets._override_image(
+		HangarAssets.ALIEN_BASE_OVERRIDE_PATH, false, false)
+	var alien_source_size := alien_source.get_size() if alien_source != null else Vector2i.ZERO
+	if alien_source != null:
+		alien_source.resize(HangarAssets.ALIEN_BASE_CACHE_SIZE.x,
+			HangarAssets.ALIEN_BASE_CACHE_SIZE.y, Image.INTERPOLATE_LANCZOS)
+	var alien_image := hull_texture.get_image() if hull_texture != null else null
+	_check("coque ALIENGUN 55 fournie par basealien.png",
+		alien_base != null and hull_texture != null and alien_image != null
+		and alien_base.get_image().get_data() == alien_image.get_data()
+		and hull_texture.get_size().is_equal_approx(
+			Vector2(HangarAssets.ALIEN_BASE_CACHE_SIZE))
+		and HangarAssets.ALIEN_BASE_TEXTURE_SIZE == Vector2i(53, 53)
+		and HangarAssets.ALIEN_BASE_CACHE_SIZE == Vector2i(159, 159)
+		and alien_source_size == Vector2i(1024, 1024)
+		and alien_image.has_mipmaps()
+		and _image_pixels(alien_image, HangarAssets.ALIEN_BASE_CACHE_SIZE)
+			== _image_pixels(alien_source, HangarAssets.ALIEN_BASE_CACHE_SIZE),
+		"%s × %s / source %s" % [
+			hull_texture.get_size() if hull_texture != null else "aucune",
+			alien_base_scale, alien_source_size])
+	_check("coque ALIENGUN dessinée à 53×53",
+		alien_base != null
+		and (alien_base.get_size() * alien_base_scale).is_equal_approx(
+			Vector2(HangarAssets.ALIEN_BASE_TEXTURE_SIZE)))
 	# Type 30 : la roquette du module est l'image paire générée.
 	var rocket_module := catalog.make_module(30, 2)
 	var rocket_layers := HangarAssets.module_layers(rocket_module)
@@ -2225,3 +2291,12 @@ func _report() -> Dictionary:
 		"caseResults": cases,
 		"version": App.VERSION,
 	}
+
+
+func _image_pixels(image: Image, size: Vector2i) -> PackedByteArray:
+	## Pixels du niveau 0 d'une texture RGBA8, sans ses mipmaps.
+	if image == null:
+		return PackedByteArray()
+	var byte_count := size.x * size.y * 4
+	var data := image.get_data()
+	return data.slice(0, mini(byte_count, data.size()))

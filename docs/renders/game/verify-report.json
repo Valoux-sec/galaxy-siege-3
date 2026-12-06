@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 526,
+  "checks": 528,
   "failures": 0,
   "cases": 28,
   "failureDetails": [],
@@ -102,7 +102,7 @@
     },
     {
       "case": "ressources graphiques de partie",
-      "checks": 63,
+      "checks": 65,
       "ok": true
     },
     {

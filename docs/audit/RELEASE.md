@@ -4,28 +4,36 @@
 > `build/` est ignoré par Git et peut être absent d'un checkout propre. Les
 > tailles et hashes documentent les passes de build, pas le contenu du dépôt.
 
-## Build du 6 décembre 2026 — tourelles Riffle
+## Build du 6 décembre 2026 — châssis de module par niveau
 
-Reconstruit depuis `6477ff04` avec les modifications locales (fond d'accueil,
-hangar, vaisseau, jeu, bouton AMÉLIORER et tourelles Riffle `riffle1.png` à
-`riffle5.png`), Godot 4.7.2.stable.official.ed1daf0bf, preset Windows Desktop :
+Réexporté depuis l'arbre courant (HEAD `77ffe19c` + correctifs locaux non commités : `TerrainGenerator`, châssis de module par niveau) avec les modifications locales (fond d'accueil,
+hangar, vaisseau, jeu, bouton AMÉLIORER, tourelles Riffle `riffle1.png` à
+`riffle5.png` et châssis `baseniveau2.png` à `baseniveau10.png`), Godot 4.7.2.stable.official.ed1daf0bf, preset Windows Desktop :
 
 | Fichier | Taille | SHA-256 |
 | --- | ---: | --- |
-| `build/windows/GalaxySiege3.exe` | 131 765 448 o | `963dbdeca51e65c51d3adf4599bb5f8e7f92e9655a4bfc514096a59eaafa670f` |
+| `GalaxySiege3.exe` (racine du projet) | 132 867 072 o | `d365a9339288da911e664e6dce24f8aa69d4d74ef8924ac300737f6e158bbfdb` |
 
-Contrôles de cette passe : `--verify-game` **526/526**, code 0, et
+Build réexporté après l'intégration des châssis par niveau : le niveau 1 conserve `base.png`, les châssis 44 des modules de niveau 2 à 10 utilisent `baseniveauN.png` (les cabines 0–3, la coque alien 55 et les modules à bouton 55–57 gardent leur art), réduits à 156×150 (3× l'empreinte 52×50) au chargement avec mipmaps ; le hangar les ramène à 52×50 et l'atelier des modules les affiche à 3×. Les modules fabriqués (type 50), qui montent au niveau 37, gardent le châssis du niveau 10. Le build précédent 132 858 688 o / `8f970db…` est remplacé.
+
+> **Après ce build** : la coque alien 55 est remplacée dans les sources par
+> `assets/sprites/basealien.png` (réduite à 159×159 avec mipmaps, dessinée à
+> 53×53). Le binaire de cette section ne contient pas encore ce remplacement ;
+> il faudra le réexporter quand l'arbre courant sera de nouveau compilable.
+> Le binaire actuellement à la racine (126 784 632 o, SHA-256
+> `93d9e371f70cb0f2af0f0bfef23ffb6b7250b956ddd0f466c32250a35328b131`) est un
+> build plus récent mais cassé (`reward_recovery_tests.gd` ne se parse pas) :
+> ne pas s'en servir comme référence.
+
+Contrôles de cette passe : `--verify-game` **528/528**, code 0, et
 `--verify-hangar-ui` **274/274**, code 0, dans l'éditeur et sur le binaire
-placé dans le dossier du projet. Le cas `riffle : tourelles HD niveaux 1 à 5`
-passe **15/15** sur le binaire lancé dans un dossier isolé, sans sources à
-côté : les cinq PNG sont bien embarqués dans le PCK. Dans ce dossier isolé,
-quatre contrôles de `ressources graphiques de partie` relisent les PNG sources
-(base, cabine, dead.png) et ne peuvent pas s'exécuter ; ils passent dans le
-dossier du projet, et le jeu charge ses textures depuis le PCK. Les rendus
-`docs/renders/game/weapon-rifle.png` et
-`docs/renders/hangar/hangar-default.png` montrent la tourelle rouge du Riffle.
-Les métadonnées locales sont dans `build/BUILD-INFO.txt` et
-`build/SHA256SUMS.txt`.
+`GalaxySiege3.exe` de la racine. Le châssis niveau 10 est bien chargé
+(`baseniveau10.png`, 970×970 réduit à 156×150 avec mipmaps) ; les neuf châssis 2 à 10 sont contrôlés à l'échelle 3× (conformité à leur source vérifiée dans l'éditeur), et le niveau 37 est ramené au châssis 10. Le contrôle des châssis a été renforcé après l'export (comparaison des neuf textures chargées à leur source réduite, module type 50 niveau 37 passé par `module_layers`) : il passe dans l'éditeur, 528/528, comme la variante précédente sur le binaire.
+Les logs sont dans `build/logs/export-windows-base10-cache-20261206-203035.log`,
+`build/logs/hangar-exe-base10-cache-20261206-203126.log`,
+`build/logs/game-exe-base10-cache-20261206-203126.log` et
+`build/logs/modules-exe-base10-cache-20261206-203126.log`. Le rendu de contrôle
+niveau 10 est dans `build/renders/base10-fuel/` (non versionné).
 
 ## Build précédent du 6 décembre 2026 — fond d'accueil (remplacé)
 
@@ -153,10 +161,10 @@ dette technique documentée, pas la présence des dossiers de développement.
 
 | Contrôle | Résultat |
 | --- | --- |
-| Suites logiques courantes | **2 860 / 2 860, 0 échec** — total des suites listées dans `COMPARAISON` §13 ; `--verify-game` 526/526 et `--verify-hangar-ui` 274/274 rejoués le 6 décembre 2026 sur le binaire Riffle ; les autres compteurs proviennent des passes antérieures documentées (photo du 5 décembre : 2 639, voir `TECHNICAL.md` §4) |
+| Suites logiques courantes | **2 860 contrôles, 5 échecs** — total exécuté des suites listées dans `COMPARAISON` §13 (screens 40 ; 42 nominal) ; les 5 échecs sont dans menu/trophées, hors châssis, chantier utilisateur en cours ; `--verify-game` 528/528, `--verify-hangar-ui` 274/274, `--verify-modules` 43/43 et `--verify-ship` 194/194 rejoués sur le binaire ; les autres compteurs proviennent des passes antérieures documentées (photo du 5 décembre : 2 639, voir `TECHNICAL.md` §4) |
 | Audit des 128 niveaux | **128/128, 1 408 contrôles, 0 échec** |
 | Scènes statiques | **11/11** sous seuils — 11 rendus régénérés puis comparés le 5 décembre 2026 ; 4 zones portrait exclues des seuils, métriques brutes dans `raw` ; mesure distincte des suites logiques |
-| Windows | binaire courant : `--verify-game` 526/526 et `--verify-hangar-ui` 274/274, code 0 ; `--verify-screens` 42/42 (menu, fond d'accueil, trophées, winroom, craft) et `--verify-data` code 0 sur le build du fond d'accueil, non rejoués sur ce binaire ; capture réelle du menu vérifiée en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 |
+| Windows | binaire courant : `--verify-game` 528/528, `--verify-hangar-ui` 274/274, `--verify-modules` 43/43 et `--verify-ship` 194/194, code 0 ; `--verify-data` 12 JSON, 0 référence non résolue ; `--verify-screens` rejoué sur ce binaire : 40 contrôles, 5 échecs menu/trophées hors châssis (chantier utilisateur en cours, à qualifier) ; capture réelle du menu vérifiée en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 |
 | Sauvegarde Windows | JSON valide, profil neuf, corruption `.bak` récupérée |
 | APK release/debug + AAB | contrôles statiques et signatures OK ; AAB courant validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |

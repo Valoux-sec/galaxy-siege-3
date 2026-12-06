@@ -1,6 +1,6 @@
 # Galaxy Siege 3 — comparaison exhaustive de l'APK décompilé et de la reconstruction Godot
 
-**État de référence :** 6 décembre 2026 ; code `6477ff04` + modifications locales (fond d'accueil obligatoire, repli retiré, tourelles Riffle 1 à 5 ; les autres modifications préexistantes de l'arbre — vaisseau, hangar, jeu — sont incluses), binaire Windows reconstruit (hash dans `docs/audit/RELEASE.md`). La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
+**État de référence :** 6 décembre 2026 ; code `77ffe19c` + correctif `TerrainGenerator` et modifications locales (fond d'accueil obligatoire, repli retiré, tourelles Riffle 1 à 5, châssis de module par niveau 2 à 10 ; les autres modifications préexistantes de l'arbre — vaisseau, hangar, jeu — sont incluses), binaire Windows reconstruit (hash dans `docs/audit/RELEASE.md`). La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
 les sections historiques sont signalées lorsqu'elles diffèrent.
 **Original :** APK Android décompilé, 427 classes AS3, 11 scènes, 127 objets, 205 textures, 289 symboles, 62 sons, 2 polices, 140 textes EN + 140 textes RU, 128 niveaux, 17 types de modules, 5 trophées.
 **Reconstruction :** projet Godot 4.7.2, version `0.10.0`, export Windows et Android.
@@ -17,7 +17,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests passent** : 2 860 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
+- **Les suites de tests** : 2 860 contrôles logiques, 5 échecs localisés dans l'écran menu/trophées (hors châssis, chantier utilisateur en cours), le reste vert ; 128/128 niveaux audités. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -34,7 +34,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 | 9 | **Effets et débris simplifiés** | Explosions, `LosedDetail`, `Coin.spawn`, `scream` et plusieurs particules sont approximés ou absents. | Moyen |
 | 10 | **Son 1 sans animation, son 41 absent** | 59 IDs câblés, 3 non câblés (39, 41, 62). Le son 1 est joué à l'obtention de `WINNER` et à la sélection d'une carte, mais la notification animée n'existe pas ; le son 41 dépend de `details` ; 58/60/61 sont désormais joués par `GameScreen` selon `niveau % 3` ; seul 62 est réellement inutilisé. | Moyen |
 | 11 | **Sauvegarde non compatible SharedObject** | Format JSON `gs3.ship/1` avec `.tmp/.bak`, plus robuste mais non importable directement depuis l'APK. | Moyen |
-| 12 | **Terrain et RNG approximés** | Bruit fBm Godot au lieu du `perlinNoise` Flash ; RNG AS3 variante B validée sur tests, pas contre toutes les sorties Flash. | Moyen |
+| 12 | **Terrain et RNG approximés** | Bruit fBm Perlin Godot au lieu du `perlinNoise` Flash ; RNG AS3 variante B validée sur tests, pas contre toutes les sorties Flash. | Moyen |
 | 13 | **Android non exécuté sur appareil** | APK release/debug et AAB signé construits ; l'AAB historique n'est plus conservé. Aucun test réel de tactile, IAP, cycle de vie ou performance. | Risque de validation |
 | 14 | **Atelier sans animation d'origine** | La fabrication fonctionne (R/G/B, ingénieurs, formules), mais la présentation animée de `CraftRoom` n'est pas rejouée. | Moyen |
 
@@ -382,7 +382,7 @@ Ces choix sont documentés dans `docs/STEP6.md`.
 ### 4.5 Terrain, niveaux et caméra
 
 - 128 niveaux, graine de base `266226`, dimensions/corridor par niveau, ressources, vagues, parties de boss et test de victoire par projectile. `docs/audit/levels.csv` contient les 128 lignes.
-- `TerrainGenerator` utilise un bruit **fBm** (valeur + octaves, fréquence 1/19) et un hash de graine. L'original utilise `BitmapData.perlinNoise` de Flash. Le résultat est jouable et audité, mais **pas identique pixel à pixel**.
+- `TerrainGenerator` utilise un **fBm Perlin** (table de permutation standard, octaves, fréquence 1/19, sortie normalisée 0..1) dérivé de la graine AS3. L'original utilise `BitmapData.perlinNoise` de Flash ; le résultat reste jouable et audité, mais **pas identique pixel à pixel**.
 - `AS3Random` est une variante B du RNG AS3, validée par les tests de la reconstruction ; elle n'a pas été comparée à toutes les sorties Flash.
 - La caméra, le corridor, les ressources et les vagues sont couverts par `--audit-levels` (128/128) et `--verify-map-nav` (106).
 
@@ -808,7 +808,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 
 | Fichier | Taille | Date | État |
 |---|---:|---|---|
-| `build/windows/GalaxySiege3.exe` | 131 765 448 o | 6 décembre 2026 | build courant avec les tourelles Riffle ; `--version` 4.7.2, `--verify-game` 526/526 et `--verify-hangar-ui` 274/274 (éditeur et binaire), cas Riffle 15/15 sur binaire isolé ; `--verify-data` 12 JSON, `--verify-screens` 42/42 et captures 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 sur le build précédent (126 123 328 o, hash `129c19b3…`, remplacé) ; hash `963dbdeca51e65c51d3adf4599bb5f8e7f92e9655a4bfc514096a59eaafa670f` |
+| `GalaxySiege3.exe` (racine) | 132 867 072 o | 6 décembre 2026 | build courant avec les châssis de module par niveau (châssis 44 : `base.png` niveau 1, `baseniveau2..10.png` niveaux 2 à 10, réduits à 156×150 au chargement) ; `--verify-game` 528/528 et `--verify-hangar-ui` 274/274 (éditeur et binaire), neuf châssis contrôlés à l'échelle 3× (conformité à la source vérifiée dans l'éditeur), niveau 37 ramené au châssis 10 ; build précédent 132 858 688 o / `8f970db…` remplacé ; hash `d365a9339288da911e664e6dce24f8aa69d4d74ef8924ac300737f6e158bbfdb` |
 | `build/android/GalaxySiege3-0.10.0.apk` | 165 013 263 o | 5 décembre 2026 | construit, signature v2 vérifiée, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0-debug.apk` | 178 207 956 o | 5 décembre 2026 | construit, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0.aab` (courant) | 68 482 592 o | 5 décembre 2026 | signé, `jarsigner` et `bundletool validate` code 0 ; non exécuté |
@@ -855,18 +855,18 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 |---|---:|---|
 | `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
 | `--verify-hangar-ui` | 274 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser |
-| `--verify-game` | 526 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
+| `--verify-game` | 528 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
 | `--verify-enemies` | 894 | formules, vagues, boss, espion, ciblage |
 | `--verify-audio` | 105 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
 | `--verify-generators` | 72 | textures, aliens, modules, roquettes |
 | `--verify-progress` | 291 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 42 | routes, scènes, transitions, fond d'accueil |
+| `--verify-screens` | 40 | routes, scènes, transitions, fond d'accueil ; 5 échecs menu/trophées |
 | `--verify-modules` | 43 | types, niveaux, boutons, stats |
 | `--verify-map-nav` | 106 | 128 nœuds, verrous, liens, navigation, parallaxe |
 | `--verify-crystal-return` | 258 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 55 | récompense en attente, reprise, choix |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **2 860** | **0 échec** |
+| **Total** | **2 860** | **5 échecs menu/trophées** |
 
 `--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 860.
 
@@ -925,7 +925,7 @@ bash tools/verify_all.sh
 | **P1** | Effets/débris/pièces | Ajouter `Coin.spawn`, `LosedDetail`, `scream`, particules manquantes |
 | **P1** | Audio 1/41 | Reconstruire la notification (son 1) et `details` (son 41) ; les autres IDs, y compris impacts, boss et roquettes, sont câblés |
 | **P1** | Atelier | Rejouer l'animation d'ouverture ou l'assumer |
-| **P2** | Terrain/RNG | Comparer `perlinNoise` Flash et fBm Godot, valider le RNG sur des sorties de référence |
+| **P2** | Terrain/RNG | Comparer `perlinNoise` Flash et fBm Perlin Godot, valider le RNG sur des sorties de référence |
 | **P2** | Sauvegarde | Écrire un convertisseur SharedObject → JSON, ou documenter l'incompatibilité |
 | **P2** | Android | Tester sur appareil : tactile, pause, reprise, performance, taille ; le package `com.myplayyard.gs3.reconstruction` est distinct, donc pas de mise à jour ni de migration des achats |
 | **P2** | Interface | Masquer le bouton `MODULES` (outil) dans une build de production |
@@ -983,7 +983,7 @@ Plusieurs documents d'étapes contiennent des affirmations qui ne correspondent 
 | `AUDIT.md` §3.2 | Affirme que le vaisseau doit être **connexe** | `Hangar.shipIsWrong` ne vérifie que capacité, cabines et carburant ; la connexité est un diagnostic visuel, non bloquant. La §4 sur la version HTML5 est correcte : `game.js` vérifiait bien la connexité. |
 | `STEP7`, `STEP10`, `audit/RESOURCES.md`, `audit/LIMITATIONS.md`, `audit/ANOMALIES.md`, `audit/BALANCE.md`, `audit/STEP10-REGISTRY.md` | 26/56 inatteignables, 58/60/61/62 inutilisés, `craft` absent | 26/56 sont joués par les modules 55/57 ; 58/60/61 sont désormais joués selon `niveau % 3` ; seul 62 est inutilisé ; `craft` existe et est routé |
 | `audit/FUNCTIONS.md`, `audit/VISUAL.md` | `craft` absent | `scenes/craft.tscn`, `CraftScreen` et `CraftOverlay` existent ; l'écran est fonctionnel mais simplifié |
-| `STEP10` §2.7 | Ancien compteur `--verify-game` **341 / 341** | `STEP10` indique désormais **480 / 480** ; la suite courante en compte **526** (voir §13) |
+| `STEP10` §2.7 | Ancien compteur `--verify-game` **341 / 341** | `STEP10` indique désormais **480 / 480** ; la suite courante en compte **528** (voir §13) |
 
 **Règle de lecture.** Pour l'état fonctionnel, ce document et le code priment sur les récits d'étapes. Pour les formules et l'extraction, `AUDIT.md` et les JSON restent la référence.
 
@@ -1006,7 +1006,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 860 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
+La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 860 contrôles, avec 5 échecs menu/trophées. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
 
 Mais elle n'est pas **fidèle au pixel ni au service près** : les deux écrans manquants, `UPGRADE20`, le niveau 20 des armes, la langue, les timelines, les textes bitmap, les tutoriels, la pause, la notification de trophée, le son 41, l'IAP et le reset final sont des écarts réels. Les classer comme « porté », « partiel » ou « absent » selon le système est plus honnête qu'un pourcentage global.
 
