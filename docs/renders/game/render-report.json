@@ -75,9 +75,10 @@
         "cap": 512
       },
       "environment": {
-        "resources": 6,
+        "resources": 7,
         "kinds": {
-          "res_C": 6
+          "res_C": 6,
+          "res_cont": 1
         },
         "crystalsCollected": 0,
         "stored": 0,
@@ -153,9 +154,10 @@
         "cap": 512
       },
       "environment": {
-        "resources": 6,
+        "resources": 7,
         "kinds": {
-          "res_C": 6
+          "res_C": 6,
+          "res_cont": 1
         },
         "crystalsCollected": 0,
         "stored": 0,
@@ -234,9 +236,10 @@
         "cap": 512
       },
       "environment": {
-        "resources": 6,
+        "resources": 7,
         "kinds": {
-          "res_C": 6
+          "res_C": 6,
+          "res_cont": 1
         },
         "crystalsCollected": 1,
         "stored": 1,
@@ -315,9 +318,10 @@
         "cap": 512
       },
       "environment": {
-        "resources": 6,
+        "resources": 7,
         "kinds": {
-          "res_C": 6
+          "res_C": 6,
+          "res_cont": 1
         },
         "crystalsCollected": 1,
         "stored": 1,
@@ -395,9 +399,10 @@
         "cap": 512
       },
       "environment": {
-        "resources": 5,
+        "resources": 6,
         "kinds": {
-          "res_C": 5
+          "res_C": 5,
+          "res_cont": 1
         },
         "crystalsCollected": 1,
         "stored": 1,
@@ -475,12 +480,13 @@
         "cap": 512
       },
       "environment": {
-        "resources": 5,
+        "resources": 7,
         "kinds": {
-          "res_C": 5
+          "res_C": 6,
+          "res_cont": 1
         },
-        "crystalsCollected": 2,
-        "stored": 2,
+        "crystalsCollected": 1,
+        "stored": 1,
         "fuelCollected": 0
       }
     },
@@ -555,9 +561,10 @@
         "cap": 512
       },
       "environment": {
-        "resources": 6,
+        "resources": 7,
         "kinds": {
-          "res_C": 6
+          "res_C": 6,
+          "res_cont": 1
         },
         "crystalsCollected": 1,
         "stored": 1,
@@ -633,12 +640,13 @@
         "cap": 512
       },
       "environment": {
-        "resources": 6,
+        "resources": 7,
         "kinds": {
-          "res_C": 6
+          "res_C": 6,
+          "res_cont": 1
         },
         "crystalsCollected": 0,
-        "stored": 6,
+        "stored": 7,
         "fuelCollected": 0
       }
     },
@@ -711,9 +719,10 @@
         "cap": 512
       },
       "environment": {
-        "resources": 6,
+        "resources": 7,
         "kinds": {
-          "res_C": 6
+          "res_C": 6,
+          "res_cont": 1
         },
         "crystalsCollected": 0,
         "stored": 0,
@@ -789,12 +798,13 @@
         "cap": 512
       },
       "environment": {
-        "resources": 96,
+        "resources": 97,
         "kinds": {
           "res_C": 89,
           "res_G": 2,
           "res_enginer": 1,
-          "res_f": 4
+          "res_f": 4,
+          "res_cont": 1
         },
         "crystalsCollected": 0,
         "stored": 0,
@@ -873,12 +883,13 @@
         "cap": 512
       },
       "environment": {
-        "resources": 95,
+        "resources": 96,
         "kinds": {
           "res_C": 87,
           "res_B": 3,
           "res_G": 1,
-          "res_f": 4
+          "res_f": 4,
+          "res_cont": 1
         },
         "crystalsCollected": 0,
         "stored": 0,

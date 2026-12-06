@@ -82,6 +82,9 @@ func _test_recovery() -> void:
 	var expected_choices: Variant = JSON.parse_string(JSON.stringify(initial_choices))
 	var persisted := _read(path)
 	_check("victoire enregistrée avant sélection", persisted.is_level_completed(0, 0))
+	_check("grappin 2 débloqué avec la victoire",
+		ProgressRules.is_unlocked(persisted, 25, 2)
+		and int(persisted.pending_reward.get("grabber", 0)) == 2)
 	_check("butin sauvegardé avec la victoire", persisted.crystals == 11)
 	_check("compteur de butin sauvegardé avec la récompense",
 		int(persisted.pending_reward.get("stored", -1)) == 1)
@@ -143,7 +146,7 @@ func _test_recovery() -> void:
 func _test_single_choice() -> void:
 	var path := test_dir.path_join("single.json")
 	var profile := ShipState.create_default(catalog)
-	profile.unlocked_modules = [[5, 10], [10, 10], [15, 10], [20, 10], [25, 3], [30, 9], [40, 10], [55, 2], [56, 1], [57, 3]]
+	profile.unlocked_modules = [[5, 10], [10, 10], [15, 10], [20, 10], [25, 10], [30, 9], [40, 10], [55, 2], [56, 1], [57, 3]]
 	var game := _start_game(profile, path)
 	if game == null or game.controller == null:
 		return
@@ -170,7 +173,7 @@ func _test_single_choice() -> void:
 func _test_no_choice() -> void:
 	var path := test_dir.path_join("empty.json")
 	var profile := ShipState.create_default(catalog)
-	profile.unlocked_modules = [[5, 10], [10, 10], [15, 10], [20, 10], [25, 3], [30, 10], [40, 10], [55, 2], [56, 1], [57, 3]]
+	profile.unlocked_modules = [[5, 10], [10, 10], [15, 10], [20, 10], [25, 10], [30, 10], [40, 10], [55, 2], [56, 1], [57, 3]]
 	var game := _start_game(profile, path)
 	if game == null or game.controller == null:
 		return

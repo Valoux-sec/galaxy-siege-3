@@ -42,6 +42,12 @@ func _run() -> void:
 	var lab_state := ShipState.create_demo(catalog)
 	lab_state.engineers = 4
 	var default_state := ShipState.create_default(catalog)
+	# Fiche vide + statut temporaire : vérifie la ligne d'information quand
+	# aucune sélection n'existe (vente confirmée, conteneur, atelier).
+	var notice_state := ShipState.create_default(catalog)
+	notice_state.engineers = 4
+	notice_state.containers.append(10)
+	notice_state.containers.append(-30)
 	var configs: Array = [
 		{"name": "hangar-default", "state": default_state, "selected": ""},
 		# Même état que `hangar-default`, flamme figée à mi-pulsation : prouve que
@@ -51,13 +57,18 @@ func _run() -> void:
 		{"name": "hangar-demo", "state": ShipState.create_demo(catalog), "selected": ""},
 		{"name": "hangar-catalogue", "state": ShipState.create_catalog_demo(catalog), "selected": ""},
 		{"name": "hangar-craft-button", "state": lab_state, "selected": ""},
+		{"name": "hangar-no-selection", "state": notice_state, "selected": ""},
 	]
 	var frozen_failures: Array = []
 	for config in configs:
 		var state: ShipState = config["state"]
 		var selected := _selected_for(str(config["name"]), state)
+		if str(config["name"]) == "hangar-no-selection":
+			selected = ""
 		screen.call("set_preview_state", state, selected)
 		var interactive: Node = screen.get("overlay")
+		if str(config["name"]) == "hangar-no-selection" and interactive != null:
+			interactive.call("announce_lab_unlock")
 		if str(config["name"]) == "hangar-craft-button":
 			# Reproduit le retour visuel du déblocage (message + cadre animé).
 			if interactive != null:

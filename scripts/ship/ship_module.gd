@@ -17,6 +17,10 @@ var footprint := Vector2i.ONE
 var allowed_rotations: Array = [0]
 var stats: Dictionary = {}
 var price := 0
+## Prix réellement payé (ou valeur d'origine) : la synchronisation du vaisseau
+## peut augmenter `price`, mais la revente reste plafonnée à cette valeur pour
+## ne pas créer de cristaux gratuits.
+var paid_price := 0
 var name_key := ""
 var premium := false
 var crafted: Dictionary = {}
@@ -36,6 +40,7 @@ func duplicate_instance() -> ShipModule:
 	copy.allowed_rotations = allowed_rotations.duplicate()
 	copy.stats = stats.duplicate(true)
 	copy.price = price
+	copy.paid_price = paid_price
 	copy.name_key = name_key
 	copy.premium = premium
 	copy.crafted = crafted.duplicate(true)
@@ -63,6 +68,7 @@ func to_dict() -> Dictionary:
 		"footprint": [footprint.x, footprint.y],
 		"stats": stats.duplicate(true),
 		"price": price,
+		"paidPrice": paid_price,
 		"nameKey": name_key,
 		"premium": premium,
 		"crafted": crafted.duplicate(true),

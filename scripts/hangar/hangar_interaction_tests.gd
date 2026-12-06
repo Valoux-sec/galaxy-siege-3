@@ -48,23 +48,104 @@ func _run() -> void:
 	_overlay.set_state(_state, "")
 	await get_tree().process_frame
 
+	_start("HUD HD")
+	var hud_stage := Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE))
+	_check("fiche de description dans l'écran",
+		hud_stage.encloses(HangarOverlay.DESCRIPTION_RECT))
+	_check("panneau de stock dans l'écran",
+		hud_stage.encloses(HangarOverlay.STOCK_PANEL_RECT))
+	_check("cible VENDRE dans l'écran", hud_stage.encloses(HangarOverlay.SELL_RECT))
+	_check("bouton conteneurs dans le panneau de stock",
+		HangarOverlay.STOCK_PANEL_RECT.encloses(HangarOverlay.CONTAINER_RECT))
+	_check("compteurs du haut dans l'écran",
+		hud_stage.encloses(HangarOverlay.TOP_FUEL_RECT)
+		and hud_stage.encloses(HangarOverlay.TOP_CAPACITY_RECT)
+		and hud_stage.encloses(HangarOverlay.TOP_MODULES_RECT)
+		and hud_stage.encloses(HangarOverlay.SHIP_LEVEL_RECT)
+		and hud_stage.encloses(HangarOverlay.TOP_PLANET_RECT)
+		and hud_stage.encloses(HangarOverlay.CRYSTAL_RECT))
+	_check("compteurs du haut séparés",
+		not HangarOverlay.TOP_FUEL_RECT.intersects(HangarOverlay.TOP_CAPACITY_RECT)
+		and not HangarOverlay.TOP_CAPACITY_RECT.intersects(HangarOverlay.TOP_MODULES_RECT)
+		and not HangarOverlay.TOP_MODULES_RECT.intersects(HangarOverlay.SHIP_LEVEL_RECT)
+		and not HangarOverlay.SHIP_LEVEL_RECT.intersects(HangarOverlay.CRYSTAL_RECT)
+		and not HangarOverlay.TOP_MODULES_RECT.intersects(HangarOverlay.CRYSTAL_RECT))
+	_check("cible VENDRE sans recouvrement des commandes",
+		not HangarOverlay.SELL_RECT.intersects(HangarOverlay.SETTINGS_RECT)
+		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.SHOP_RECT)
+		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.MAP_RECT)
+		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.MODULES_RECT)
+		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.LAB_RECT)
+		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.DESCRIPTION_RECT))
+	_check("HUD hors de la grille",
+		not HangarOverlay.DESCRIPTION_RECT.intersects(HangarOverlay.GRID_RECT)
+		and not HangarOverlay.STOCK_PANEL_RECT.intersects(HangarOverlay.GRID_RECT)
+		and not HangarOverlay.MODULES_RECT.intersects(HangarOverlay.GRID_RECT))
+	_check("en-tête du stock au-dessus de la première rangée",
+		HangarOverlay.STORE_TOP_Y - HangarOverlay.STORE_ART_MAX_HALF >= 47.0)
+
 	_start("inventaire dans l'HUD")
 	var layout_state := ShipState.create_demo(catalog)
 	var layout_count := layout_state.get_store_modules().size()
 	var layout_inside := layout_count == 4
 	var layout_half := HangarOverlay.STORE_ART_HALF
-	for count in [4, 12, 40]:
+	var visual_half := HangarOverlay.STORE_ART_MAX_HALF
+	var visual_inside := true
+	var visual_inset := true
+	for count in [4, 12, 18, 24, 40]:
 		for index in range(count):
 			var center := _overlay.call("_store_position", index, count) as Vector2
 			var bounds := Rect2(center - Vector2(layout_half, layout_half),
 				Vector2(layout_half * 2.0, layout_half * 2.0))
 			if not HangarOverlay.STORE_HUD_RECT.encloses(bounds):
 				layout_inside = false
+			var visual := Rect2(center - Vector2(visual_half, visual_half),
+				Vector2(visual_half * 2.0, visual_half * 2.0))
+			if not HangarOverlay.STORE_HUD_RECT.encloses(visual):
+				visual_inside = false
+			if visual.position.x < 6.0:
+				visual_inset = false
 	_check("modules du stock de 4 à 40 dans l'HUD (sprite 64)", layout_inside)
+	_check("art du stock réduit, dans l'HUD et hors du bord gauche",
+		visual_inside and visual_inset)
 	var layout_overlay := HangarOverlay.new()
 	layout_overlay.size = Vector2(App.STAGE_SIZE)
 	add_child(layout_overlay)
 	layout_overlay.set_state(layout_state, "")
+	var full_store_ok := true
+	var frame_ok := true
+	for has_containers in [false, true]:
+		layout_state.containers.clear()
+		if has_containers:
+			layout_state.containers.append("test")
+		var limit := HangarOverlay.STORE_HUD_RECT.end.y
+		if has_containers:
+			limit = HangarOverlay.CONTAINER_RECT.position.y
+		for count in [18, 24, 40]:
+			var scale := float(layout_overlay.call("store_art_scale", count))
+			var spacing := float(layout_overlay.call("_store_spacing", count))
+			var half := HangarOverlay.STORE_ART_HALF * scale
+			var frame := float(layout_overlay.call("store_frame_scale", count))
+			if 54.0 * frame > spacing - 0.5:
+				frame_ok = false
+			var previous_row_y := -1.0
+			for index in range(count):
+				var center := layout_overlay.call("_store_position", index, count) as Vector2
+				if center.y + half > limit:
+					full_store_ok = false
+				if index % HangarOverlay.STORE_COLUMNS == 0:
+					if previous_row_y >= 0.0 and center.y - previous_row_y < half * 2.0:
+						full_store_ok = false
+					previous_row_y = center.y
+	layout_state.containers.clear()
+	var dense_scale := float(layout_overlay.call("store_art_scale", 24))
+	var normal_scale := float(layout_overlay.call("store_art_scale", 12))
+	_check("stock plein : 18/24/40 modules sans chevauchement, dans le panneau",
+		full_store_ok)
+	_check("cadre de sélection du stock contenu entre les rangées", frame_ok)
+	_check("art du stock réduit encore quand les rangées se resserrent",
+		dense_scale < normal_scale
+		and dense_scale >= HangarOverlay.STORE_MIN_ART_SCALE)
 	var store_clip := layout_overlay.get("_store_clip") as Control
 	var store_layer := layout_overlay.get("_store_layer") as Control
 	_check("stock découpé au panneau de l'HUD", store_clip != null and store_layer != null
@@ -533,6 +614,27 @@ func _run() -> void:
 	_overlay.call("_end_press", HangarOverlay.LAB_RECT.get_center())
 	_check("bouton atelier actif", craft_events.size() == 1, str(craft_events.size()))
 
+	_start("description : aide sans sélection")
+	var plain_overlay := HangarOverlay.new()
+	plain_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(plain_overlay)
+	plain_overlay.set_state(ShipState.create_default(), "")
+	var plain_hint := plain_overlay.call("status_hint", null) as Dictionary
+	_check("fiche vide : consigne d'amélioration du vaisseau",
+		str(plain_hint.get("text", "")).contains("AMÉLIORER LE VAISSEAU")
+		and str(plain_hint.get("text", "")).contains("renforce tous les modules"),
+		str(plain_hint))
+	var cta_text := str(plain_hint.get("text", ""))
+	var cta_fitted := str(plain_overlay.call("_fit_text", cta_text,
+		HangarOverlay.DESCRIPTION_HINT_WIDTH, HangarOverlay.DESCRIPTION_HINT_SIZE))
+	_check("fiche vide : consigne entièrement lisible",
+		cta_fitted == cta_text, cta_fitted)
+	var fitted := str(plain_overlay.call("_fit_text",
+		"Module expérimental à très longue portée", 34, 9))
+	_check("troncature ASCII", fitted.ends_with("...") and not fitted.contains("…"),
+		fitted)
+	plain_overlay.free()
+
 	_start("atelier : retour visuel au déblocage")
 	var unlock_state := ShipState.create_default()
 	unlock_state.engineers = 3
@@ -542,12 +644,19 @@ func _run() -> void:
 	add_child(unlock_overlay)
 	unlock_overlay.set_state(unlock_state, "")
 	_check("atelier fermé à trois ingénieurs", not unlock_overlay.lab_visible())
-	unlock_overlay.call("_open_container")
+	unlock_overlay.call("_begin_press", HangarOverlay.CONTAINER_RECT.get_center())
+	unlock_overlay.call("_end_press", HangarOverlay.CONTAINER_RECT.get_center())
 	_check("quatre ingénieurs après le conteneur", unlock_state.engineers == 4,
 		str(unlock_state.engineers))
+	_check("conteneur ouvert par le bouton HD",
+		unlock_state.engineers == 4 and unlock_state.containers.is_empty(),
+		str(unlock_state.containers))
 	_check("message de déblocage",
 		str(unlock_overlay.get("_status_message")).contains("atelier"),
 		str(unlock_overlay.get("_status_message")))
+	var unlock_hint := unlock_overlay.call("status_hint", null) as Dictionary
+	_check("statut de déblocage lisible sans sélection",
+		str(unlock_hint.get("text", "")).contains("atelier"), str(unlock_hint))
 	_check("cadre animé sur le bouton atelier",
 		float(unlock_overlay.get("_lab_flash_timer")) > 0.0)
 	unlock_overlay.call("_process", HangarOverlay.LAB_FLASH_DURATION + 0.1)
@@ -594,20 +703,24 @@ func _run() -> void:
 	var lab_overlay := lab_hangar.get("overlay") as HangarOverlay
 	var lab_view: Node = lab_hangar.get("_base_view")
 	var hidden_names: Variant = lab_view.get("hidden_names")
-	_check("bouton atelier visible dans le décor", not hidden_names.has("labBtn"))
-	var lab_button := _lab_button_attrs()
-	_check("bouton atelier présent dans la scène", not lab_button.is_empty())
-	_check("icône du bouton atelier", int(lab_button.get("animation", 0)) == 143,
-		str(lab_button.get("animation")))
-	var drawn_lab := _button_rect(lab_button)
-	_check("zone cliquable sur le bouton dessiné", drawn_lab == HangarOverlay.LAB_RECT,
-		"%s vs %s" % [drawn_lab, HangarOverlay.LAB_RECT])
+	_check("HUD HD : portrait et cadre de description masqués",
+		hidden_names.has("descFrame") and hidden_names.has("defaultAcceptor"))
+	var hidden_animations: Variant = lab_view.get("hidden_animations")
+	_check("HUD HD : boutons et icônes statiques masqués",
+		hidden_animations.has(101) and hidden_animations.has(102)
+		and hidden_animations.has(103) and hidden_animations.has(104)
+		and hidden_animations.has(131) and hidden_animations.has(148)
+		and hidden_animations.has(149) and hidden_animations.has(150)
+		and hidden_animations.has(185) and hidden_animations.has(203))
+	_check("bouton atelier statique remplacé par le HUD", hidden_names.has("labBtn"))
+	_check("bouton atelier HD visible à quatre ingénieurs", lab_overlay.lab_visible())
 	lab_state.engineers = 3
-	lab_hangar.call("_refresh_lab_button")
+	lab_hangar.call("_apply_base_hud_mask")
 	hidden_names = lab_view.get("hidden_names")
-	_check("bouton atelier masqué dans le décor", hidden_names.has("labBtn"))
+	_check("bouton atelier HD masqué à trois ingénieurs",
+		not lab_overlay.lab_visible() and hidden_names.has("labBtn"))
 	lab_state.engineers = 4
-	lab_hangar.call("_refresh_lab_button")
+	lab_hangar.call("_apply_base_hud_mask")
 	lab_overlay.call("_begin_press", HangarOverlay.LAB_RECT.get_center())
 	lab_overlay.call("_end_press", HangarOverlay.LAB_RECT.get_center())
 	await get_tree().process_frame
@@ -689,6 +802,640 @@ func _run() -> void:
 				DirAccess.remove_absolute(screen_file)
 		save_hangar.queue_free()
 
+	_start("vente")
+	var sell_state := ShipState.create_demo(catalog)
+	var sell_overlay := HangarOverlay.new()
+	sell_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(sell_overlay)
+	sell_overlay.set_state(sell_state, "")
+	var sell_module := _store_module_in(sell_state, 10)
+	_check("module du stock disponible pour la vente", sell_module != null)
+	if sell_module != null:
+		var sell_refund := ProgressRules.sell_price(sell_module.price)
+		var sell_crystals := sell_state.crystals
+		var hint := str(sell_overlay.call("sell_hint", sell_module))
+		_check("description : montant de revente",
+			hint.contains("+%d" % sell_refund), hint)
+		var sell_source := sell_overlay.call("_store_position",
+			_store_index_in(sell_state, sell_module.id),
+			sell_state.get_store_modules().size()) as Vector2
+		sell_overlay.call("_begin_press", sell_source)
+		sell_overlay.call("_move_pointer", HangarOverlay.SELL_RECT.get_center())
+		_check("glissement vers VENDRE actif",
+			sell_overlay.drag_id == sell_module.id, sell_overlay.drag_id)
+		sell_overlay.call("_end_press", HangarOverlay.SELL_RECT.get_center())
+		_check("revente par glissement",
+			sell_state.get_module(sell_module.id) == null
+			and sell_state.crystals == sell_crystals + sell_refund)
+		_check("statut de revente affiché",
+			str(sell_overlay.get("_status_message")).contains("Vendu"))
+		var empty_status := sell_overlay.call("status_hint", null) as Dictionary
+		_check("statut de revente lisible sans sélection",
+			str(empty_status.get("text", "")).contains("Vendu"), str(empty_status))
+	var vital_cabin: ShipModule = null
+	for value in sell_state.get_ship_modules():
+		if (value as ShipModule).type_id == 0:
+			vital_cabin = value
+			break
+	_check("cabine présente pour le refus de vente", vital_cabin != null)
+	if vital_cabin != null:
+		var vital_crystals := sell_state.crystals
+		var vital_center := sell_overlay.call("cell_center", vital_cabin.cell) as Vector2
+		sell_overlay.call("_begin_press", vital_center)
+		sell_overlay.call("_move_pointer", HangarOverlay.SELL_RECT.get_center())
+		sell_overlay.call("_end_press", HangarOverlay.SELL_RECT.get_center())
+		_check("module vital refusé à la revente",
+			sell_state.get_module(vital_cabin.id) != null
+			and sell_state.crystals == vital_crystals)
+		_check("refus de revente expliqué",
+			not str(sell_overlay.get("_status_message")).is_empty()
+			and bool(sell_overlay.get("_status_error")))
+		var vital_hint := str(sell_overlay.call("sell_hint", vital_cabin))
+		_check("module vital : pas de montant",
+			not vital_hint.contains("+"), vital_hint)
+		_check("module vital : raison annoncée",
+			vital_hint.to_lower().contains("vaisseau")
+			or vital_hint.to_lower().contains("cabine"), vital_hint)
+		var vital_before_click := sell_state.crystals
+		sell_overlay.call("_begin_press", HangarOverlay.SELL_RECT.get_center())
+		_check("module vital : cible de vente inactive",
+			not bool(sell_overlay.get("_sell_down")))
+		sell_overlay.call("_end_press", HangarOverlay.SELL_RECT.get_center())
+		_check("module vital : clic sans revente",
+			sell_state.crystals == vital_before_click
+			and sell_state.get_module(vital_cabin.id) != null)
+	var premium_module := sell_state.add_module(36, 1, "store")
+	_check("module premium ajouté", premium_module != null)
+	if premium_module != null:
+		var premium_hint := str(sell_overlay.call("sell_hint", premium_module))
+		_check("premium : refus annoncé",
+			premium_hint.to_lower().contains("premium"), premium_hint)
+		var premium_source := sell_overlay.call("_store_position",
+			_store_index_in(sell_state, premium_module.id),
+			sell_state.get_store_modules().size()) as Vector2
+		sell_overlay.call("_begin_press", premium_source)
+		_check("premium : module sélectionné",
+			sell_overlay.selected_id == premium_module.id)
+		_check("nouvelle sélection efface le statut",
+			str(sell_overlay.get("_status_message")).is_empty())
+		var premium_crystals := sell_state.crystals
+		sell_overlay.call("_begin_press", HangarOverlay.SELL_RECT.get_center())
+		_check("premium : cible de vente inactive",
+			not bool(sell_overlay.get("_sell_down")))
+		sell_overlay.call("_end_press", HangarOverlay.SELL_RECT.get_center())
+		_check("premium : non vendu",
+			sell_state.get_module(premium_module.id) != null
+			and sell_state.crystals == premium_crystals)
+	var click_module := _store_module_in(sell_state, 25)
+	if click_module != null:
+		var click_refund := ProgressRules.sell_price(click_module.price)
+		var click_crystals := sell_state.crystals
+		var click_source := sell_overlay.call("_store_position",
+			_store_index_in(sell_state, click_module.id),
+			sell_state.get_store_modules().size()) as Vector2
+		sell_overlay.call("_begin_press", click_source)
+		sell_overlay.call("_end_press", click_source)
+		sell_overlay.call("_begin_press", HangarOverlay.SELL_RECT.get_center())
+		sell_overlay.call("_end_press", HangarOverlay.SELL_RECT.get_center())
+		_check("bouton VENDRE : module sélectionné vendu",
+			sell_state.get_module(click_module.id) == null
+			and sell_state.crystals == click_crystals + click_refund)
+	var ship_module: ShipModule = null
+	for value in sell_state.get_ship_modules():
+		if (value as ShipModule).type_id == 15:
+			ship_module = value
+			break
+	_check("module équipé vendable présent", ship_module != null)
+	if ship_module != null:
+		var ship_refund := ProgressRules.sell_price(ship_module.price)
+		var ship_crystals := sell_state.crystals
+		var ship_center := sell_overlay.call("cell_center", ship_module.cell) as Vector2
+		sell_overlay.call("_begin_press", ship_center)
+		sell_overlay.call("_move_pointer", HangarOverlay.SELL_RECT.get_center())
+		sell_overlay.call("_end_press", HangarOverlay.SELL_RECT.get_center())
+		_check("revente d'un module équipé valide",
+			sell_state.get_module(ship_module.id) == null
+			and sell_state.crystals == ship_crystals + ship_refund)
+		_check("vaisseau toujours valide après revente", sell_state.is_valid())
+	sell_overlay.free()
+
+	_start("riffle : tourelles HD")
+	var rifle_l1 := catalog.make_module(10, 1)
+	var rifle_l6 := catalog.make_module(10, 6)
+	_check("riffle niveau 1 : art HD", HangarAssets.uses_hd_turret_art(rifle_l1))
+	var rifle_metrics := HangarAssets.hd_turret_override_metrics(rifle_l1)
+	_check("riffle HD : bouche du canon",
+		float(rifle_metrics.get("muzzle", 0.0)) >= 45.0
+		and float(rifle_metrics.get("muzzle", 0.0)) <= 46.5,
+		str(rifle_metrics.get("muzzle", 0.0)))
+	_check("riffle niveaux 6+ : canon généré",
+		rifle_l6 != null and not HangarAssets.uses_hd_turret_art(rifle_l6))
+	var rifle_hd_layer: Dictionary = {}
+	for value in HangarAssets.module_layers(rifle_l1):
+		if typeof(value) == TYPE_DICTIONARY and bool((value as Dictionary).get("weapon", false)):
+			rifle_hd_layer = value
+	var rifle_texture := rifle_hd_layer.get("texture", null) as Texture2D
+	_check("riffle : couche canon HD riffle1.png",
+		rifle_texture != null and rifle_texture.get_width() == 1024
+		and rifle_texture == HangarAssets.hd_turret_art_texture(10, 1),
+		"%dx%d" % [rifle_texture.get_width(), rifle_texture.get_height()]
+		if rifle_texture != null else "absente")
+	var laser_l1 := catalog.make_module(15, 1)
+	_check("laser : art HD",
+		laser_l1 != null and HangarAssets.uses_hd_turret_art(laser_l1))
+	var laser_texture: Texture2D = null
+	for value in HangarAssets.module_layers(laser_l1):
+		if typeof(value) == TYPE_DICTIONARY and bool((value as Dictionary).get("weapon", false)):
+			laser_texture = (value as Dictionary).get("texture", null) as Texture2D
+	_check("laser : tourelle HD distincte du riffle",
+		laser_texture != null and rifle_texture != null
+		and laser_texture != rifle_texture
+		and laser_texture == HangarAssets.hd_turret_art_texture(15, 1))
+
+	_start("niveau global du vaisseau")
+	var level_state := ShipState.create_default(catalog)
+	_check("vaisseau niveau 1 au départ", level_state.ship_level == 1)
+	var max_state := ShipState.create_default(catalog)
+	max_state.ship_level = ShipState.MAX_SHIP_LEVEL
+	var max_preview := max_state.ship_upgrade_preview()
+	_check("niveau maximal : amélioration refusée",
+		not bool(max_preview.get("ok", false)), str(max_preview))
+	var max_overlay := HangarOverlay.new()
+	max_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(max_overlay)
+	max_overlay.set_state(max_state, "")
+	_check("bouton : MAX affiché", max_overlay.ship_upgrade_label() == "MAX",
+		max_overlay.ship_upgrade_label())
+	max_overlay.call("_begin_press", HangarOverlay.SHIP_UPGRADE_RECT.get_center())
+	max_overlay.call("_end_press", HangarOverlay.SHIP_UPGRADE_RECT.get_center())
+	_check("niveau maximal : message affiché",
+		max_state.ship_level == ShipState.MAX_SHIP_LEVEL
+		and str(max_overlay.status_hint(null).get("text", "")).contains("maximal"),
+		str(max_overlay.status_hint(null).get("text", "")))
+	max_overlay.set("_status_message", "")
+	var max_chip_point := HangarOverlay.SHIP_LEVEL_RECT.position + Vector2(24, 14)
+	max_overlay.call("_begin_press", max_chip_point)
+	max_overlay.call("_end_press", max_chip_point)
+	var max_chip_hint := max_overlay.status_hint(null)
+	_check("pastille au niveau max : clic entier sans changement",
+		max_state.ship_level == ShipState.MAX_SHIP_LEVEL
+		and bool(max_chip_hint.get("error", false))
+		and str(max_chip_hint.get("text", "")).contains("maximal"),
+		str(max_chip_hint))
+	max_overlay.free()
+	var level_two := level_state.add_module(10, 2, "store")
+	var install_two := level_state.place_from_store(level_two.id, Vector2i(3, 2))
+	_check("module niveau 2 installé", bool(install_two.get("ok", false)),
+		str(install_two))
+	_check("installer un module niveau 2 ne monte pas le vaisseau",
+		level_state.ship_level == 1, str(level_state.ship_level))
+	var level_overlay := HangarOverlay.new()
+	level_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(level_overlay)
+	level_overlay.set_state(level_state, "")
+	_check("pastille : niveau 1 affiché",
+		level_overlay.ship_level_text() == "NIV. 1", level_overlay.ship_level_text())
+	_check("bouton : coût du niveau 2 affiché",
+		level_overlay.ship_upgrade_label() == "+80", level_overlay.ship_upgrade_label())
+	_check("bouton : libellé AMÉLIORER",
+		level_overlay.ship_upgrade_caption() == "AMÉLIORER",
+		level_overlay.ship_upgrade_caption())
+	var caption_width := HangarAssets.font().get_string_size(
+		level_overlay.ship_upgrade_caption(), HORIZONTAL_ALIGNMENT_LEFT, -1,
+		HangarOverlay.SHIP_UPGRADE_CAPTION_SIZE).x
+	_check("bouton : libellé non rogné",
+		caption_width <= HangarOverlay.SHIP_UPGRADE_RECT.size.x,
+		"%.1f px" % caption_width)
+	level_overlay.call("_update_hover", HangarOverlay.SHIP_UPGRADE_RECT.get_center())
+	var poor_hint := level_overlay.status_hint(null)
+	_check("bouton + : cristaux insuffisants au niveau 1",
+		str(poor_hint.get("text", "")).contains("Cristaux insuffisants")
+		and str(poor_hint.get("text", "")).contains("renforce les modules"),
+		str(poor_hint.get("text", "")))
+	var refusal_hp := int((level_state.get_ship_modules()[0] as ShipModule).stat("HP", 0))
+	var upgrade_press := InputEventMouseButton.new()
+	upgrade_press.button_index = MOUSE_BUTTON_LEFT
+	upgrade_press.pressed = true
+	upgrade_press.position = HangarOverlay.SHIP_UPGRADE_RECT.get_center()
+	level_overlay.call("_gui_input", upgrade_press)
+	var upgrade_release := upgrade_press.duplicate() as InputEventMouseButton
+	upgrade_release.pressed = false
+	level_overlay.call("_gui_input", upgrade_release)
+	_check("bouton + : refus sans mutation au niveau 1",
+		level_state.ship_level == 1 and level_state.crystals == 0
+		and int((level_state.get_ship_modules()[0] as ShipModule).stat("HP", 0)) == refusal_hp,
+		str(level_state.crystals))
+	level_state.crystals = 1000
+	level_overlay.set("_status_message", "")
+	level_overlay.call("_update_hover", HangarOverlay.SHIP_UPGRADE_RECT.get_center())
+	var upgrade_hint := level_overlay.status_hint(null)
+	_check("bouton + : coût du niveau 2 annoncé",
+		str(upgrade_hint.get("text", "")).contains("Améliorer le vaisseau")
+		and str(upgrade_hint.get("text", "")).contains("80 cristaux")
+		and str(upgrade_hint.get("text", "")).contains("renforce les modules"),
+		str(upgrade_hint.get("text", "")))
+	level_overlay.call("_gui_input", upgrade_press)
+	level_overlay.call("_gui_input", upgrade_release)
+	_check("bouton + : vaisseau niveau 2", level_state.ship_level == 2,
+		str(level_state.ship_level))
+	_check("coût du niveau 2 débité", level_state.crystals == 920,
+		str(level_state.crystals))
+	_check("pastille : niveau 2 affiché",
+		level_overlay.ship_level_text() == "NIV. 2", level_overlay.ship_level_text())
+	_check("bouton : coût du niveau 3 affiché",
+		level_overlay.ship_upgrade_label() == "+140", level_overlay.ship_upgrade_label())
+	level_overlay.set("_status_message", "")
+	level_overlay.call("_update_hover", HangarOverlay.SHIP_LEVEL_RECT.get_center())
+	var level_hint := level_overlay.status_hint(null)
+	_check("pastille : règle expliquée",
+		str(level_hint.get("text", "")).contains("AMÉLIORER")
+		and str(level_hint.get("text", "")).contains("sans rétrograder"),
+		str(level_hint.get("text", "")))
+	var chip_state := ShipState.create_default(catalog)
+	chip_state.crystals = 80
+	var chip_overlay := HangarOverlay.new()
+	chip_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(chip_overlay)
+	chip_overlay.set_state(chip_state, "")
+	var chip_point := HangarOverlay.SHIP_LEVEL_RECT.position + Vector2(24, 14)
+	var chip_press := InputEventMouseButton.new()
+	chip_press.button_index = MOUSE_BUTTON_LEFT
+	chip_press.pressed = true
+	chip_press.position = chip_point
+	chip_overlay.call("_gui_input", chip_press)
+	var chip_release := chip_press.duplicate() as InputEventMouseButton
+	chip_release.pressed = false
+	chip_overlay.call("_gui_input", chip_release)
+	_check("pastille entière : clic hors du bouton améliore le vaisseau",
+		chip_state.ship_level == 2 and chip_state.crystals == 0,
+		"niv=%d cristaux=%d" % [chip_state.ship_level, chip_state.crystals])
+	chip_overlay.free()
+	level_overlay.free()
+	var no_module_cost := ShipState.create_default(catalog).ship_upgrade_cost(3)
+	_check("coût indépendant des modules installés",
+		no_module_cost == 140 and level_state.ship_upgrade_cost(3) == no_module_cost)
+	var all_level_two := true
+	for value in level_state.get_ship_modules():
+		var installed := value as ShipModule
+		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level != 2:
+			all_level_two = false
+	_check("tous les modules standards installés au niveau 2", all_level_two)
+	var cabin_two: ShipModule = null
+	var fuel_two: ShipModule = null
+	for value in level_state.get_ship_modules():
+		var installed := value as ShipModule
+		if installed.type_id == 0:
+			cabin_two = installed
+		elif installed.type_id == 5:
+			fuel_two = installed
+	_check("cabine niveau 2", cabin_two != null and cabin_two.level == 2)
+	_check("PV de la cabine renforcés",
+		cabin_two != null and int(cabin_two.stat("HP", 0))
+		> int(catalog.stats_for(0, 2).get("HP", 0))
+		and int(cabin_two.stat("HP", 0)) > int(catalog.stats_for(0, 1).get("HP", 0)))
+	_check("bonus vaisseau visible pour la cabine",
+		cabin_two != null and level_state.ship_bonus_hp(cabin_two) > 0)
+	var fiche_two := HangarOverlay.new()
+	fiche_two.set_state(level_state, cabin_two.id if cabin_two != null else "")
+	_check("fiche niveau 2 : PV et bonus vaisseau",
+		cabin_two != null and fiche_two.module_hp_text(cabin_two) == "54 (+5 vaisseau)",
+		fiche_two.module_hp_text(cabin_two) if cabin_two != null else "cabine absente")
+	fiche_two.free()
+	_check("PV du réservoir renforcés",
+		fuel_two != null and int(fuel_two.stat("HP", 0))
+		> int(catalog.stats_for(5, 1).get("HP", 0)))
+	var all_resisted := true
+	for value in level_state.get_ship_modules():
+		var installed := value as ShipModule
+		var base := int(catalog.stats_for(installed.type_id, installed.level,
+			installed.crafted).get("HP", 0))
+		var step := maxi(1, int(round(float(base) * 0.1)))
+		if int(installed.stat("HP", 0)) != base + step:
+			all_resisted = false
+	_check("tous les modules reçoivent le bonus de résistance", all_resisted)
+	var store_keeps_level := true
+	for value in level_state.get_store_modules():
+		if (value as ShipModule).level != 1:
+			store_keeps_level = false
+	_check("le stock garde son niveau", store_keeps_level)
+	var low_module := level_state.add_module(25, 1, "store")
+	var install_low := level_state.place_from_store(low_module.id, Vector2i(5, 2))
+	_check("module niveau 1 installé sur un vaisseau niveau 2",
+		bool(install_low.get("ok", false)), str(install_low))
+	_check("module aligné sur le niveau du vaisseau",
+		low_module.level == 2 and int(low_module.stat("HP", 0))
+		> int(catalog.stats_for(25, 2).get("HP", 0)))
+	var level_three := level_state.add_module(10, 3, "store")
+	var install_three := level_state.place_from_store(level_three.id, Vector2i(3, 3))
+	_check("module niveau 3 installé", bool(install_three.get("ok", false)),
+		str(install_three))
+	_check("module niveau 3 conservé au-dessus du vaisseau",
+		level_state.ship_level == 2 and level_three.level == 3)
+	var high_hp_two := int(level_three.stat("HP", 0))
+	_check("module au-dessus du vaisseau renforcé",
+		high_hp_two > int(catalog.stats_for(10, 3).get("HP", 0)))
+	var paid_overlay := HangarOverlay.new()
+	paid_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(paid_overlay)
+	paid_overlay.set_state(level_state, "")
+	var paid_press := InputEventMouseButton.new()
+	paid_press.button_index = MOUSE_BUTTON_LEFT
+	paid_press.pressed = true
+	paid_press.position = HangarOverlay.SHIP_UPGRADE_RECT.get_center()
+	paid_overlay.call("_gui_input", paid_press)
+	var paid_release := paid_press.duplicate() as InputEventMouseButton
+	paid_release.pressed = false
+	paid_overlay.call("_gui_input", paid_release)
+	_check("bouton + : vaisseau niveau 3",
+		level_state.ship_level == 3, str(level_state.ship_level))
+	_check("bouton + : message de débit affiché",
+		str(paid_overlay.status_hint(null).get("text", "")).contains("-140 cristaux"),
+		str(paid_overlay.status_hint(null).get("text", "")))
+	paid_overlay.set_state(level_state, cabin_two.id if cabin_two != null else "")
+	_check("fiche niveau 3 : PV et bonus vaisseau",
+		cabin_two != null and paid_overlay.module_hp_text(cabin_two) == "118 (+20 vaisseau)",
+		paid_overlay.module_hp_text(cabin_two) if cabin_two != null else "cabine absente")
+	paid_overlay.free()
+	_check("coût du niveau 3 débité", level_state.crystals == 780,
+		str(level_state.crystals))
+	_check("module au-dessus : bonus augmenté sans baisse",
+		level_three.level == 3 and int(level_three.stat("HP", 0)) > high_hp_two)
+	var all_level_three := true
+	for value in level_state.get_ship_modules():
+		var installed := value as ShipModule
+		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level != 3:
+			all_level_three = false
+	_check("tous les modules standards installés au niveau 3", all_level_three)
+	var crafted := level_state.add_module(50, 5, "store", Vector2i(-1, -1), 0,
+		{"R": 2, "G": 3, "B": 4})
+	var install_crafted := level_state.place_from_store(crafted.id, Vector2i(5, 3))
+	_check("module fabriqué installé", bool(install_crafted.get("ok", false)),
+		str(install_crafted))
+	_check("module fabriqué hors échelle du vaisseau",
+		level_state.ship_level == 3 and crafted.level == 5)
+	var badge_overlay := HangarOverlay.new()
+	badge_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(badge_overlay)
+	badge_overlay.set_state(level_state, crafted.id)
+	_check("module fabriqué : badge FABRIQUÉ",
+		badge_overlay.module_badge_text(crafted) == "FABRIQUÉ",
+		badge_overlay.module_badge_text(crafted))
+	var exported_crafted_hp := -1
+	for raw in level_state.export_as3_ship().split("#"):
+		var fields := raw.split(",")
+		if fields.size() >= 7 and int(fields[0]) == 50:
+			exported_crafted_hp = int(fields[5])
+			break
+	_check("export AS3 : PV de base du module fabriqué",
+		exported_crafted_hp == int(catalog.stats_for(50, 5, crafted.crafted).get("HP", -1))
+		and exported_crafted_hp != int(crafted.stat("HP", 0)), str(exported_crafted_hp))
+	var imported_state := ShipState.new(catalog)
+	_check("import AS3 du vaisseau", imported_state.import_as3_ship(level_state.export_as3_ship()))
+	var imported_crafted: ShipModule = null
+	for value in imported_state.get_ship_modules():
+		var installed := value as ShipModule
+		if installed.type_id == 50:
+			imported_crafted = installed
+	_check("import AS3 : module fabriqué conservé",
+		imported_crafted != null and imported_crafted.level == 5)
+	var imported_base_hp := int(catalog.stats_for(50, 5, crafted.crafted).get("HP", 0))
+	var imported_step := maxi(1, int(round(float(imported_base_hp) * 0.1)))
+	imported_state.crystals = 220
+	imported_state.upgrade_ship()
+	imported_state.upgrade_ship()
+	_check("import AS3 : bonus réappliqué après montée",
+		imported_state.ship_level == 3 and imported_crafted != null
+		and int(imported_crafted.stat("HP", 0)) == imported_base_hp + 2 * imported_step
+		and imported_state.crystals == 0)
+	var nuke := level_state.add_module(55, 3, "store")
+	var install_nuke := level_state.place_from_store(nuke.id, Vector2i(3, 4))
+	_check("module à bouton installé", bool(install_nuke.get("ok", false)),
+		str(install_nuke))
+	_check("module à bouton hors échelle du vaisseau",
+		level_state.ship_level == 3 and nuke.level == 3)
+	_check("module à bouton : badge SPÉCIAL",
+		badge_overlay.module_badge_text(nuke) == "SPÉCIAL",
+		badge_overlay.module_badge_text(nuke))
+	var nuke_hp_three := int(nuke.stat("HP", 0))
+	var swap_store := level_state.add_module(15, 1, "store")
+	var swap_in := level_state.swap_modules(level_three.id, swap_store.id)
+	_check("échange stock/vaisseau : module renforcé",
+		bool(swap_in.get("ok", false)) and swap_store.location == "ship"
+		and swap_store.level == 3 and level_state.ship_bonus_hp(swap_store) > 0)
+	_check("échange vaisseau/stock : bonus retiré",
+		level_three.location == "store" and level_state.ship_bonus_hp(level_three) == 0)
+	var swap_back := level_state.swap_modules(level_three.id, swap_store.id)
+	_check("échange retour : module de nouveau renforcé",
+		bool(swap_back.get("ok", false)) and level_three.location == "ship"
+		and level_state.ship_bonus_hp(level_three) > 0)
+	level_state.remove_to_store(level_three.id)
+	_check("retirer un module ne baisse pas le vaisseau", level_state.ship_level == 3)
+	_check("stock : bonus de vaisseau retiré",
+		level_three.location == "store" and int(level_three.stat("HP", 0))
+		== int(catalog.stats_for(10, 3).get("HP", 0))
+		and level_state.ship_bonus_hp(level_three) == 0)
+	var level_five := level_state.add_module(10, 5, "store")
+	var install_five := level_state.place_from_store(level_five.id, Vector2i(3, 3))
+	_check("module niveau 5 installé", bool(install_five.get("ok", false)),
+		str(install_five))
+	_check("module niveau 5 conservé au-dessus du vaisseau",
+		level_state.ship_level == 3 and level_five.level == 5)
+	var high_hp_three := int(level_five.stat("HP", 0))
+	_check("module niveau 5 renforcé",
+		high_hp_three > int(catalog.stats_for(10, 5).get("HP", 0)))
+	var upgrade_four := level_state.upgrade_ship()
+	_check("bouton + : vaisseau niveau 4", bool(upgrade_four.get("ok", false))
+		and level_state.ship_level == 4, str(upgrade_four))
+	_check("coût du niveau 4 débité", int(upgrade_four.get("cost", 0)) == 230
+		and level_state.crystals == 550, str(level_state.crystals))
+	var all_level_four := true
+	for value in level_state.get_ship_modules():
+		var installed := value as ShipModule
+		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level < 4:
+			all_level_four = false
+	_check("tous les modules standards au moins au niveau 4", all_level_four)
+	_check("module à bouton inchangé au niveau 4", nuke.level == 3)
+	_check("module fabriqué renforcé par le vaisseau",
+		int(crafted.stat("HP", 0)) > int(catalog.stats_for(50, crafted.level,
+			crafted.crafted).get("HP", 0)))
+	_check("module à bouton renforcé par le vaisseau",
+		int(nuke.stat("HP", 0)) > int(catalog.stats_for(55, nuke.level).get("HP", 0)))
+	_check("module à bouton : bonus augmenté sans cumul",
+		nuke.level == 3 and int(nuke.stat("HP", 0)) > nuke_hp_three)
+	_check("module niveau 5 : bonus augmenté au niveau 4",
+		level_five.level == 5 and int(level_five.stat("HP", 0)) > high_hp_three)
+	var high_save := level_state.to_dict()
+	var high_loaded := ShipState.new(catalog)
+	_check("sauvegarde d'un module au-dessus du vaisseau", high_loaded.from_dict(high_save))
+	var high_copy := high_loaded.get_module(level_five.id)
+	var high_base := int(catalog.stats_for(10, 5).get("HP", 0))
+	var high_step := maxi(1, int(round(float(high_base) * 0.1)))
+	_check("module au-dessus rechargé sans baisse",
+		high_copy != null and high_loaded.ship_level == 4 and high_copy.level == 5
+		and int(high_copy.stat("HP", 0)) == high_base + 3 * high_step,
+		str(high_copy.stat("HP", 0)) if high_copy != null else "absent")
+	badge_overlay.free()
+	var high_hp_four := int(level_five.stat("HP", 0))
+	var upgrade_five := level_state.upgrade_ship()
+	_check("bouton + : vaisseau niveau 5", bool(upgrade_five.get("ok", false))
+		and level_state.ship_level == 5, str(upgrade_five))
+	_check("coût du niveau 5 débité", int(upgrade_five.get("cost", 0)) == 340
+		and level_state.crystals == 210, str(level_state.crystals))
+	_check("module rattrapé : niveau conservé et PV sans baisse",
+		level_five.level == 5 and int(level_five.stat("HP", 0)) > high_hp_four)
+	var all_level_five := true
+	for value in level_state.get_ship_modules():
+		var installed := value as ShipModule
+		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level < 5:
+			all_level_five = false
+	_check("tous les modules standards au moins au niveau 5", all_level_five)
+	var high_state := ShipState.create_default(catalog)
+	var high_rifle := high_state.add_module(10, 1, "store")
+	var high_place := high_state.place_from_store(high_rifle.id, Vector2i(3, 2))
+	_check("voie alternative : riffle niveau 1 installé",
+		bool(high_place.get("ok", false)), str(high_place))
+	var level_ten_unlocked := false
+	for pair in high_state.unlocked_modules:
+		if int(pair[0]) == 10 and int(pair[1]) >= 10:
+			level_ten_unlocked = true
+	_check("voie alternative : niveau 10 non débloqué", not level_ten_unlocked)
+	high_state.crystals = 5250
+	var high_costs := [80, 140, 230, 340, 480, 650, 850, 1080, 1400]
+	var high_walk_ok := true
+	var high_spent := 0
+	for index in range(high_costs.size()):
+		var high_result := high_state.upgrade_ship()
+		high_spent += high_costs[index]
+		if not bool(high_result.get("ok", false)) \
+				or high_state.ship_level != index + 2 \
+				or int(high_result.get("cost", 0)) != high_costs[index] \
+				or high_state.crystals != 5250 - high_spent:
+			high_walk_ok = false
+	_check("paliers 2 à 10 : coûts exacts", high_walk_ok, str(high_state.crystals))
+	_check("paliers 2 à 10 : total 5 250", high_state.ship_level == 10
+		and high_state.crystals == 0
+		and not bool(high_state.ship_upgrade_preview().get("ok", false)))
+	var all_high := high_rifle.level == 10
+	for value in high_state.get_ship_modules():
+		var installed := value as ShipModule
+		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level != 10:
+			all_high = false
+	_check("voie alternative : modules standards alignés au niveau 10", all_high)
+	var top_label_state := ShipState.create_default(catalog)
+	top_label_state.ship_level = 9
+	var top_label_overlay := HangarOverlay.new()
+	top_label_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(top_label_overlay)
+	top_label_overlay.set_state(top_label_state, "")
+	_check("bouton : coût haut affiché", top_label_overlay.ship_upgrade_label() == "+1400",
+		top_label_overlay.ship_upgrade_label())
+	top_label_overlay.free()
+	level_state.remove_to_store(level_five.id)
+	var spare_laser := level_state.add_module(15, 1, "store")
+	var install_spare := level_state.place_from_store(spare_laser.id, Vector2i(3, 3))
+	_check("module bas niveau installé après amélioration",
+		bool(install_spare.get("ok", false)) and spare_laser.level == 5, str(install_spare))
+	_check("prix payé distinct du prix courant",
+		spare_laser.paid_price == 5 and spare_laser.price
+		== int(catalog.stats_for(15, 5).get("price", -1)),
+		"%d/%d" % [spare_laser.paid_price, spare_laser.price])
+	var spare_refund := int(level_state.sell_preview(spare_laser.id).get("refund", -1))
+	_check("revente sans valeur gratuite",
+		spare_refund == ProgressRules.sell_price(5), str(spare_refund))
+	var roundtrip := ShipState.new(catalog)
+	_check("sauvegarde du niveau et du prix payé", roundtrip.from_dict(level_state.to_dict()))
+	var spare_copy := roundtrip.get_module(spare_laser.id)
+	_check("prix payé conservé après sauvegarde",
+		spare_copy != null and spare_copy.level == 5 and spare_copy.paid_price == 5
+		and roundtrip.ship_level == 5 and roundtrip.crystals == 210,
+		str(spare_copy.paid_price if spare_copy != null else -1))
+	var level_hp_grows := true
+	for type_id in catalog.type_order:
+		if int(type_id) == 50:
+			continue
+		for level in range(2, 11):
+			var current_stats := catalog.stats_for(int(type_id), level)
+			if current_stats.is_empty():
+				break
+			var previous := int(catalog.stats_for(int(type_id), level - 1).get("HP", -1))
+			var current := int(current_stats.get("HP", -1))
+			if current <= previous:
+				level_hp_grows = false
+	_check("PV croissants à chaque niveau pour tous les types", level_hp_grows)
+	var saved_level := level_state.to_dict()
+	_check("niveau sauvegardé", int(saved_level.get("shipLevel", 0)) == 5)
+	var loaded_level := ShipState.new(catalog)
+	_check("sauvegarde de niveau relue", loaded_level.from_dict(saved_level))
+	var loaded_aligned := loaded_level.ship_level == 5
+	for value in loaded_level.get_ship_modules():
+		var installed := value as ShipModule
+		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level < 5:
+			loaded_aligned = false
+	_check("modules alignés après rechargement", loaded_aligned)
+	_start("sauvegarde de l'écran après achat payant")
+	var economy_state := ShipState.create_default(catalog)
+	economy_state.crystals = 200
+	var economy_path := "user://hangar_ship_upgrade_test.json"
+	for suffix in ["", ".bak", ".tmp"]:
+		var stale := App.absolute_path(economy_path + suffix)
+		if FileAccess.file_exists(stale):
+			DirAccess.remove_absolute(stale)
+	var economy_hangar: Control = HANGAR_SCREEN.new()
+	economy_hangar.size = Vector2(App.STAGE_SIZE)
+	add_child(economy_hangar)
+	economy_hangar.call("setup", {"state": economy_state, "savePath": economy_path})
+	await get_tree().process_frame
+	var economy_overlay := economy_hangar.get("overlay") as HangarOverlay
+	var economy_press := InputEventMouseButton.new()
+	economy_press.button_index = MOUSE_BUTTON_LEFT
+	economy_press.pressed = true
+	economy_press.position = HangarOverlay.SHIP_UPGRADE_RECT.get_center()
+	economy_overlay.call("_gui_input", economy_press)
+	var economy_release := economy_press.duplicate() as InputEventMouseButton
+	economy_release.pressed = false
+	economy_overlay.call("_gui_input", economy_release)
+	_check("écran : achat payant appliqué",
+		economy_state.ship_level == 2 and economy_state.crystals == 120,
+		str(economy_state.crystals))
+	var economy_reloaded := ShipState.new(catalog)
+	_check("écran : sauvegarde relue", economy_reloaded.load_from_file(economy_path),
+		economy_reloaded.error)
+	_check("écran : niveau et solde persistés",
+		economy_reloaded.ship_level == 2 and economy_reloaded.crystals == 120,
+		"%d/%d" % [economy_reloaded.ship_level, economy_reloaded.crystals])
+	for suffix in ["", ".bak", ".tmp"]:
+		var saved := App.absolute_path(economy_path + suffix)
+		if FileAccess.file_exists(saved):
+			DirAccess.remove_absolute(saved)
+	economy_hangar.queue_free()
+	var old_level := saved_level.duplicate(true)
+	old_level.erase("shipLevel")
+	for entry in old_level.get("modules", []):
+		if str(entry.get("location", "")) == "ship" \
+				and not ShipState.SPECIAL_MODULE_TYPES.has(int(entry.get("type", -1))):
+			entry["level"] = 1
+			entry.erase("paidPrice")
+			break
+	var old_loaded := ShipState.new(catalog)
+	_check("ancienne sauvegarde relue", old_loaded.from_dict(old_level))
+	var old_derived := false
+	for value in old_loaded.get_ship_modules():
+		var installed := value as ShipModule
+		if installed.level == 1:
+			old_derived = true
+	_check("ancienne sauvegarde : pas de niveau déduit des modules",
+		old_loaded.ship_level == 1 and old_derived)
+	var legacy_value_ok := true
+	for entry in old_level.get("modules", []):
+		if str(entry.get("location", "")) != "ship" or int(entry.get("level", 0)) != 1:
+			continue
+		var legacy_module := old_loaded.get_module(str(entry.get("id", "")))
+		if legacy_module == null:
+			continue
+		legacy_value_ok = legacy_module.paid_price == int(catalog.stats_for(
+			int(entry.get("type", -1)), 1).get("price", -1))
+	_check("ancienne sauvegarde : valeur de revente d'origine", legacy_value_ok)
+
 	var report := {
 		"ok": _failures == 0,
 		"checks": _checks,
@@ -703,37 +1450,6 @@ func _run() -> void:
 		file.close()
 	print("HANGAR_UI_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if _failures == 0 else 1)
-
-
-func _lab_button_attrs() -> Dictionary:
-	## Bouton `labBtn` du décor : un MMovieClip qui porte un MButton
-	## (animation 143 = `Btn_craft`). C'est lui que `_refresh_lab_button`
-	## montre ou cache, et il doit correspondre à `LAB_RECT`.
-	var clip := _find_scene_node(DataStore.get_scene("hangar"), "labBtn")
-	var children: Array = clip.get("children", [])
-	if children.is_empty():
-		return {}
-	return children[0].get("attrs", {})
-
-
-func _find_scene_node(node: Dictionary, name: String) -> Dictionary:
-	if str(node.get("attrs", {}).get("name", "")) == name:
-		return node
-	for child in node.get("children", []):
-		var found := _find_scene_node(child, name)
-		if not found.is_empty():
-			return found
-	return {}
-
-
-func _button_rect(attrs: Dictionary) -> Rect2:
-	## `rect` de MButton : "xDyDwDh" relatif à l'origine du bouton (x, y).
-	var box := str(attrs.get("rect", "")).split("d")
-	if box.size() != 4:
-		return Rect2()
-	return Rect2(float(attrs.get("x", 0.0)) + float(box[0]),
-		float(attrs.get("y", 0.0)) + float(box[1]),
-		float(box[2]), float(box[3]))
 
 
 func _contains_module(state: ShipState, type_id: int, level: int) -> bool:

@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 480,
+  "checks": 526,
   "failures": 0,
-  "cases": 26,
+  "cases": 28,
   "failureDetails": [],
   "caseResults": [
     {
@@ -17,7 +17,7 @@
     },
     {
       "case": "configurations de vaisseau",
-      "checks": 14,
+      "checks": 36,
       "ok": true
     },
     {
@@ -107,7 +107,7 @@
     },
     {
       "case": "tourelle laser niveau 1 HD",
-      "checks": 23,
+      "checks": 24,
       "ok": true
     },
     {
@@ -128,6 +128,16 @@
     {
       "case": "tourelle laser niveau 5",
       "checks": 19,
+      "ok": true
+    },
+    {
+      "case": "riffle : bouche HD en jeu",
+      "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "riffle : tourelles HD niveaux 1 à 5",
+      "checks": 15,
       "ok": true
     },
     {

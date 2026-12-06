@@ -68,12 +68,12 @@ func setup_bullet(origin: Vector2, angle: float, damage_value: int,
 		stretch = 4.0
 		speed *= 2.0
 		velocity *= 2.0
-		# Les LASER HD fournis (niveaux 1 à 5) ont un canon beaucoup plus long : le
-		# pré-roulement d'origine laisserait un vide entre la bouche et la
-		# queue du trait. On avance le centre de la demi-longueur du trait
-		# moins le premier pas de simulation, pour que ce pas place
-		# exactement la queue sur la bouche, quelle que soit l'échelle du
-		# projectile.
+		# Les tourelles HD du Laser (niveaux 1 à 5) ont un canon beaucoup plus
+		# long : le pré-roulement d'origine laisserait un vide
+		# entre la bouche et la queue du trait. On avance le centre de la
+		# demi-longueur du trait moins le premier pas de simulation, pour que
+		# ce pas place exactement la queue sur la bouche, quelle que soit
+		# l'échelle du projectile.
 		var advance := 3.0
 		if align_tail_to_muzzle:
 			var half_length := laser_beam_half_length(scale, stretch)

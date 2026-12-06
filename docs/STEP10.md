@@ -438,6 +438,14 @@ support, cratère dans le terrain), `--verify-audio` **85 / 85** (26, 38 et 56 p
 `confirmed-unreachable`/`uncertain` à `confirmed`). Les autres suites restent
 vertes (détail au § 3 et dans `docs/TECHNICAL.md`).
 
+> **Mise à jour Riffle (6 décembre 2026)** : le Riffle niveaux 1 à 5 a
+> désormais ses propres tourelles (`riffle1.png` à `riffle5.png`) ; les cinq
+> tourelles laser décrites ici restent réservées au Laser. La géométrie est
+> commune (`HD_TURRET_*`, `uses_hd_turret_art`, `hd_turret_override_metrics`) :
+> 60 px visibles, bouche ~46 px et arrière ~-14 px, avec un pivot propre à
+> chaque PNG (239 px sur les Riffle 1024×1024). Les compteurs 480/480 sont
+> ceux de l'étape 10, la suite courante en compte 526.
+
 ### 2.12 Tourelle LASER niveau 2 (5 décembre 2026)
 
 Demande : « Ok, je t'ai mis laserniveau2.png, intègre le comme le premier laser
@@ -460,9 +468,9 @@ l'atelier des modules, les icônes de récompense et la vue en vol.
   transparent : `get_used_rect` irait jusqu'à x = 1440 et la bouche serait
   mesurée 62 px source trop loin. La géométrie du niveau 2 écarte donc les
   colonnes et lignes qui portent moins de 8 pixels opaques
-  (`LASER_DENSE_MIN_PIXELS`) ; le niveau 1 garde son `get_used_rect` d'origine ;
+  (`HD_TURRET_DENSE_MIN_PIXELS`) ; le niveau 1 garde son `get_used_rect` d'origine ;
 - `gun_metrics()` et la couche de dessin passent par
-  `uses_laser_override_art()` et `laser_override_metrics()` : niveaux 1 à 5
+  `uses_hd_turret_art()` et `hd_turret_override_metrics()` : niveaux 1 à 5
   fournis, niveaux 6 à 10 générés. Le hangar, les icônes et la vue en vol ne
   peuvent pas diverger ;
 - le projectile du niveau 2 aligne lui aussi la queue du trait sur la bouche
@@ -484,7 +492,7 @@ niveau 2 retomberait sur son canon généré.
 
 Demande : « je t'ai mis une tourelle de niveau 3 aussi ( laser ) ». Le niveau 3
 du LASER reçoit `assets/sprites/laserniveau3.png` (1440 × 720) par le même
-chemin que les niveaux 1 et 2. Le tableau `LASER_OVERRIDES` remplace les
+chemin que les niveaux 1 et 2. Le tableau `HD_TURRET_OVERRIDES` remplace les
 constantes séparées : chaque niveau y déclare son PNG, sa largeur visible, son
 pivot et l'usage du rectangle dense, et les caches de texture et de métriques
 sont indexés par niveau. Les cinq tourelles partagent donc un seul mécanisme,
@@ -500,7 +508,7 @@ et le niveau 3 n'a demandé aucune branche supplémentaire.
 - aucun pixel isolé dans ce PNG : le rectangle dense retrouve les bornes de
   l'art (le filtre reste appliqué, sans effet ici) ;
 - `gun_metrics()`, les icônes, le hangar et la vue en vol passent toujours par
-  `uses_laser_override_art()` / `laser_override_metrics()`, donc seul le niveau
+  `uses_hd_turret_art()` / `hd_turret_override_metrics()`, donc seul le niveau
   3 change ; son projectile aligne aussi la queue du trait sur la bouche réelle.
 
 Contrôles : `--verify-game` **480 / 480**, dont un cas « tourelle laser niveau
@@ -516,7 +524,7 @@ Le PNG et son `.import` sont versionnés (exception dans `.gitignore`).
 
 Demande : « Je t'ai mis les tourelles 4 et 5 ». Les deux PNG
 (`laserniveau4.png` et `laserniveau5.png`, 1376 × 768) rejoignent le tableau
-`LASER_OVERRIDES` ; aucune branche nouvelle n'a été nécessaire.
+`HD_TURRET_OVERRIDES` ; aucune branche nouvelle n'a été nécessaire.
 
 - niveau 4 : zone utile **1263 × 638** (x 65..1328, y 26..664), échelle
   0,04751, pivot **x = 365**, bouche 45,75 px, arrière −14,25 px, hauteur
@@ -527,8 +535,8 @@ Demande : « Je t'ai mis les tourelles 4 et 5 ». Les deux PNG
 - les deux PNG n'ont pas de pixel isolé ; le rectangle dense retrouve leurs
   bornes exactes, sans décalage. Les pivots sont choisis pour conserver
   l'empreinte des niveaux 1 à 3 (canon ~45,7 px, crosse ~−14,3 px) ;
-- les cinq niveaux fournis partagent les mêmes fonctions (`laser_art_texture`,
-  `laser_art_metrics`), les mêmes caches et le même alignement de faisceau.
+- les cinq niveaux fournis partagent les mêmes fonctions (`hd_turret_art_texture`,
+  `hd_turret_art_metrics`), les mêmes caches et le même alignement de faisceau.
 
 Contrôles : `--verify-game` **480 / 480**. Les cas « tourelle laser niveau 2 »
 à « niveau 5 » utilisent un contrôle paramétré unique (19 contrôles chacun :

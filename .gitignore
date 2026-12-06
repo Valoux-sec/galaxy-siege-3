@@ -10,6 +10,12 @@
 !assets/sprites/laserniveau3.png.import
 !assets/sprites/laserniveau4.png.import
 !assets/sprites/laserniveau5.png.import
+# Même règle pour les cinq tourelles Riffle fournies.
+!assets/sprites/riffle1.png.import
+!assets/sprites/riffle2.png.import
+!assets/sprites/riffle3.png.import
+!assets/sprites/riffle4.png.import
+!assets/sprites/riffle5.png.import
 
 # Moteur portable local (non versionné)
 tools/godot/

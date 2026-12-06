@@ -70,8 +70,7 @@ func load_level(level_x: int, level_y: int = 0) -> Dictionary:
 	var lair := Vector2(
 		width * 25,
 		float(_dict(data.get("lair", {})).get("y", 825)))
-	var reward_seed := AS3Random.new(seed_value)
-	var reward := 10 + reward_seed.g() % 7 + int(level_x / 2.0) + int(level_x / 10.0)
+	var reward := ProgressRules.level_reward(seed_value, level_x)
 	var rewards := _dict(data.get("rewards", {}))
 	var definition := {
 		"x": level_x,

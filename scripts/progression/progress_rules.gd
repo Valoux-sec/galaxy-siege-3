@@ -21,10 +21,23 @@ const MAX_PORT_SIZE := 45
 const CATALOG_MAX_LEVEL := 10
 const SELL_COEFFICIENT := 0.5
 
-## AwardRecord.as, dans l'ordre exact du tableau `all`.
+## Équilibrage de progression (écarts volontaires, pas des valeurs de l'APK) :
+## grappin proposé dès la première victoire, jusqu'au niveau 10 du catalogue,
+## une victoire sur deux ; récompense de victoire environ ×1,6.
+const GRABBER_TYPE := 25
+const GRABBER_FORTUNE := 0.5
+const GRABBER_EVERY := 2
+const REWARD_BASE := 16
+const REWARD_SPREAD := 8
+
+## AwardRecord.as, dans l'ordre exact du tableau `all`, avec un équilibrage
+## volontaire du grappin : le catalogue contient ses niveaux 1 à 10 et, à la
+## première victoire d'un niveau sur deux, `auto_unlock_grabber` débloque le
+## niveau suivant sans consommer une des deux propositions aléatoires.
 const AWARDS := [
 	{"type": 5, "maxLevel": 10, "minLimit": 0, "fortune": 0.5},
-	{"type": 25, "maxLevel": 3, "minLimit": 7, "fortune": 0.11},
+	{"type": GRABBER_TYPE, "maxLevel": CATALOG_MAX_LEVEL, "minLimit": 0,
+		"fortune": GRABBER_FORTUNE},
 	{"type": 15, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
 	{"type": 10, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
 	{"type": 30, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
@@ -77,8 +90,11 @@ static func module_name(type_id: int, level: int) -> String:
 
 static func level_reward(seed_value: int, level_x: int) -> int:
 	# Galaxy.genarateAward : 10 + Random.g() % 7 + niveau / 2 + niveau / 10.
+	# Équilibrage volontaire : environ 1,6× l'original, pour que le joueur
+	# puisse acheter les améliorations débloquées sans attendre plusieurs
+	# victoires (16 + g%8 + niveau + niveau/10).
 	var rng := AS3Random.new(seed_value)
-	return 10 + rng.g() % 7 + int(level_x / 2.0) + int(level_x / 10.0)
+	return REWARD_BASE + rng.g() % REWARD_SPREAD + level_x + int(level_x / 10.0)
 
 
 static func max_unlocked(state, type_id: int) -> int:
@@ -196,6 +212,23 @@ static func award_choices(state, level_number: int, seed_value: int,
 		result.append(award)
 		excluded = int(award["type"])
 	return result
+
+
+static func auto_unlock_grabber(state, first_clear: bool = true) -> int:
+	## Équilibrage : à la première victoire d'un niveau sur deux, le prochain
+	## niveau du grappin est débloqué (il reste à acheter). Le déblocage ne
+	## prend aucune des deux propositions aléatoires, donc les autres types
+	## gardent leur rythme d'origine. Rejouer un niveau déjà terminé ne
+	## redébloque rien.
+	if state == null or not first_clear:
+		return 0
+	if state.completed_levels.size() % GRABBER_EVERY == 0:
+		return 0
+	var current := max_unlocked(state, GRABBER_TYPE)
+	if current >= CATALOG_MAX_LEVEL:
+		return 0
+	var level := current + 1
+	return level if unlock_module(state, GRABBER_TYPE, level) else 0
 
 
 static func map_label(level_x: int, y: int) -> String:

@@ -213,7 +213,14 @@ func _draw_end_panel() -> void:
 	]
 	if won:
 		lines.append("Récompense : %d cristaux" % controller.state.reward_crystals)
-		lines.append("Cœur alien détruit")
+		var grabber_level := 0
+		if controller.ship.source_state != null:
+			grabber_level = int(controller.ship.source_state.pending_reward.get("grabber", 0))
+		if grabber_level > 0:
+			lines.append("%s %d débloqué (à acheter)" % [
+				ProgressRules.module_name(25, 0), grabber_level])
+		else:
+			lines.append("Cœur alien détruit")
 	else:
 		lines.append("Dernière cabine détruite")
 	var index := 0

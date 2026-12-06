@@ -299,18 +299,23 @@ func _test_level_rewards() -> void:
 		_check("données de niveaux", false, manager.error)
 		_end()
 		return
-	var mismatches := 0
-	for level_x in range(128):
-		var info := manager.load_level(level_x, 0)
-		var expected := int(info.get("rewardCrystals", -1))
-		var actual := ProgressRules.level_reward(int(info.get("seed", 0)), level_x)
-		if expected != actual:
-			mismatches += 1
-	_check("128 récompenses identiques au niveau", mismatches == 0, "écarts : %d" % mismatches)
+	var info := manager.load_level(0, 0)
 	var explicit := ProgressRules.level_reward(266226, 0)
-	_check("récompense niveau 0 = 10 + g%7", explicit >= 10 and explicit <= 16, str(explicit))
+	_check("récompense du niveau 0 câblée",
+		int(info.get("rewardCrystals", -1)) == explicit,
+		str(info.get("rewardCrystals", -1)))
+	_check("récompense niveau 0 = 16 + g%8 + 0 + 0", explicit == 21, str(explicit))
+	_check("récompense niveau 50 = 76",
+		ProgressRules.level_reward(266226, 50) == 76,
+		str(ProgressRules.level_reward(266226, 50)))
 	_check("récompense croît avec le niveau", ProgressRules.level_reward(266226, 100) \
 		> ProgressRules.level_reward(266226, 1))
+	# Minimum garanti par la nouvelle courbe : 16 + 17 + 18 = 51 cristaux,
+	# soit deux fois le prix du grappin niveau 4 (26).
+	var earned := 0
+	for level_x in range(3):
+		earned += ProgressRules.level_reward(266226 + level_x * 17, level_x)
+	_check("trois victoires financent le grappin niveau 4", earned >= 51, str(earned))
 	_end()
 
 
@@ -331,10 +336,30 @@ func _test_awards() -> void:
 	state_high.completed_levels["127:0"] = true
 	var late := ProgressRules.award_choices(state_high, 60, 42, 2)
 	_check("tirages tardifs disponibles", late.size() >= 1)
+	var auto_four := ProgressRules.auto_unlock_grabber(state_high)
+	_check("grappin niveau 4 débloqué une victoire sur deux",
+		auto_four == 4 and ProgressRules.is_unlocked(state_high, 25, 4),
+		str(auto_four))
+	var state_even := _state()
+	state_even.completed_levels["0:0"] = true
+	state_even.completed_levels["1:0"] = true
+	_check("pas de déblocage à la victoire suivante",
+		ProgressRules.auto_unlock_grabber(state_even) == 0)
+	var replay := _state()
+	replay.completed_levels["0:0"] = true
+	_check("rejeu : aucun déblocage de grappin",
+		ProgressRules.auto_unlock_grabber(replay, false) == 0)
 	var state_low := _state()
+	state_low.completed_levels["0:0"] = true
 	var low := ProgressRules.award_choices(state_low, 0, 42, 2)
+	var low_types: Array = []
 	for award in low:
-		_check("limite minLevel respectée", int(award["type"]) != 25 and int(award["type"]) != 40)
+		low_types.append(int(award["type"]))
+	_check("type 40 toujours réservé", not low_types.has(40), str(low_types))
+	var auto_low := ProgressRules.auto_unlock_grabber(state_low)
+	_check("grappin niveau 2 débloqué à la première victoire",
+		auto_low == 2 and ProgressRules.is_unlocked(state_low, 25, 2),
+		str(auto_low))
 	var first_award: Dictionary = first[0]
 	var award_type := int(first_award["type"])
 	var award_level := int(first_award["level"])
@@ -350,6 +375,25 @@ func _test_awards() -> void:
 	_check("amélioration déjà débloquée sans effet", bool(again.get("ok", false)) \
 		and not bool(again.get("unlocked", true)) \
 		and state.get_store_modules().size() == stock_before)
+	var deep := _state()
+	ProgressRules.unlock_module(deep, 25, 9)
+	deep.completed_levels["8:0"] = true
+	var auto_ten := ProgressRules.auto_unlock_grabber(deep)
+	_check("grappin niveau 10 débloqué",
+		auto_ten == 10 and ProgressRules.is_unlocked(deep, 25, 10), str(auto_ten))
+	_check("grappin maxé sans nouveau déblocage",
+		ProgressRules.auto_unlock_grabber(deep) == 0)
+	deep.pending_reward = {
+		"levelX": 9, "levelY": 0, "crystals": 12,
+		"options": [{"type": 25, "level": 10}],
+		"returnRoute": "map", "stored": 0, "grabber": 10,
+	}
+	var reloaded := ShipState.new(catalog)
+	var restored := reloaded.from_dict(deep.to_dict())
+	var saved_options: Array = reloaded.pending_reward.get("options", [])
+	_check("récompense grappin 10 relue", restored and saved_options.size() == 1 \
+		and int((saved_options[0] as Dictionary).get("level", 0)) == 10 \
+		and int(reloaded.pending_reward.get("grabber", 0)) == 10)
 	_end()
 
 
@@ -514,6 +558,7 @@ func _test_shop_layout() -> void:
 	var shop := ShopOverlay.new()
 	shop.set_state(state)
 	_check("boutique défilable si nombreuses rangées", shop._max_scroll_row() > 0)
+	_check("le dégradé signale la suite en haut de liste", shop._has_more_below())
 	var first: Dictionary = shop.items[0]
 	var first_position := shop._item_rect(0).get_center()
 	var first_price := int(first["price"])
@@ -563,12 +608,28 @@ func _test_shop_layout() -> void:
 		and state.modules.size() == modules_after_drag)
 	shop._scroll_by(999)
 	_check("défilement borné", shop._scroll_row == shop._max_scroll_row())
+	_check("le dégradé s'efface en bas de liste", not shop._has_more_below())
+	var track_x := ShopOverlay.SCROLL_TRACK_RECT.position.x + 2.0
+	var track_press := InputEventMouseButton.new()
+	track_press.button_index = MOUSE_BUTTON_LEFT
+	track_press.pressed = true
+	track_press.position = Vector2(track_x, ShopOverlay.SCROLL_TRACK_RECT.get_center().y)
+	shop._gui_input(track_press)
+	track_press.pressed = false
+	shop._gui_input(track_press)
+	_check("la piste de défilement ramène au milieu",
+		shop._scroll_row > 0 and shop._scroll_row < shop._max_scroll_row())
+	shop._begin_press(Vector2(track_x, ShopOverlay.SCROLL_TRACK_RECT.position.y + 2.0))
+	shop._move_pointer(Vector2(track_x, ShopOverlay.SCROLL_TRACK_RECT.end.y - 2.0), true)
+	shop._end_press(Vector2(track_x, ShopOverlay.SCROLL_TRACK_RECT.end.y - 2.0))
+	_check("le pouce de défilement atteint le bas",
+		shop._scroll_row == shop._max_scroll_row())
 	_check("première carte masquée", not shop._item_visible(first))
 	var last_index := shop.items.size() - 1
 	var last: Dictionary = shop.items[last_index]
 	var last_rect := shop._item_rect(last_index)
-	_check("dernière carte visible au-dessus des messages", shop._item_visible(last) \
-		and last_rect.end.y <= ShopOverlay.PREVIOUS_RECT.position.y)
+	_check("dernière carte visible dans la fenêtre", shop._item_visible(last) \
+		and last_rect.end.y <= ShopOverlay.SHOP_VIEW_RECT.end.y)
 	shop._begin_press(last_rect.get_center())
 	shop._end_press(last_rect.get_center())
 	_check("dernière carte sélectionnable", shop.selected_index == last_index)
@@ -586,6 +647,13 @@ func _test_shop_layout() -> void:
 		shop._purchase_item(premium_index)
 		_check("module premium refusé dans la boutique",
 			state.get_store_modules().size() == premium_store)
+		shop._scroll_by(999)
+		var premium_button := shop._buy_rect(premium_index).get_center()
+		shop._begin_press(premium_button)
+		shop._end_press(premium_button)
+		_check("bouton PREMIUM refusé",
+			state.get_store_modules().size() == premium_store
+			and shop.status.to_lower().contains("premium"))
 	for _index in range(30):
 		state.add_module(10, 1, "store")
 	var all_store := state.get_store_modules()
@@ -633,10 +701,36 @@ func _test_shop_layout() -> void:
 	var oldest_before := state.modules.size()
 	var oldest_crystals := state.crystals
 	shop._begin_press(shop._inventory_slot_center(0))
-	shop._move_pointer(ShopOverlay.SELL_RECT.get_center(), true)
-	shop._end_press(ShopOverlay.SELL_RECT.get_center())
+	shop._move_pointer(ShopOverlay.TRASH_RECT.get_center(), true)
+	shop._end_press(ShopOverlay.TRASH_RECT.get_center())
 	_check("vente d'un ancien module après défilement",
 		state.modules.size() == oldest_before - 1 and state.crystals > oldest_crystals)
+	# Dernier groupe à trois rangées : le bas de liste doit montrer la dernière
+	# carte entière, prix et bouton compris.
+	var deep := _state()
+	for pair in [[36, 2], [36, 4], [36, 6], [36, 7], [36, 8], [36, 9]]:
+		if not ProgressRules.is_unlocked(deep, int(pair[0]), int(pair[1])):
+			deep.unlocked_modules.append(pair)
+	var deep_shop := ShopOverlay.new()
+	deep_shop.set_state(deep)
+	deep_shop._scroll_by(999)
+	var deep_last: Dictionary = deep_shop.items[deep_shop.items.size() - 1]
+	var deep_index := int(deep_last["index"])
+	var deep_button := deep_shop._buy_rect(deep_index)
+	_check("dernière rangée atteignable en bas de liste",
+		deep_shop._item_visible(deep_last)
+		and deep_button.end.y <= ShopOverlay.SHOP_VIEW_RECT.end.y)
+	deep_shop.free()
+	var advanced := _state()
+	ProgressRules.unlock_module(advanced, 25, 4)
+	var advanced_shop := ShopOverlay.new()
+	advanced_shop.set_state(advanced)
+	var advanced_found := false
+	for item in advanced_shop.items:
+		if int(item["type"]) == 25 and int(item["level"]) == 4:
+			advanced_found = true
+	_check("grappin niveau 4 en vente", advanced_found)
+	advanced_shop.free()
 	shop.free()
 	var poor := _state()
 	poor.crystals = 0
@@ -651,6 +745,12 @@ func _test_shop_layout() -> void:
 	poor_shop._end_press(ShopOverlay.INVENTORY_RECT.get_center())
 	_check("glissement refusé sans cristaux",
 		poor.get_store_modules().size() == poor_store)
+	var poor_button := poor_shop._buy_rect(0).get_center()
+	poor_shop._begin_press(poor_button)
+	poor_shop._end_press(poor_button)
+	_check("bouton ACHETER sans cristaux refusé",
+		poor.get_store_modules().size() == poor_store
+		and poor_shop.status.contains("Cristaux"))
 	poor_shop.free()
 	_end()
 
@@ -728,6 +828,35 @@ func _test_shop_input() -> void:
 	touch_shop._gui_input(up)
 	_check("glissement tactile via gui_input achète",
 		touch_state.get_store_modules().size() == touch_before + 1)
+	var swipe_state := _state()
+	swipe_state.crystals = 10000
+	var swipe_shop := ShopOverlay.new()
+	swipe_shop.size = Vector2(App.STAGE_SIZE)
+	host.add_child(swipe_shop)
+	swipe_shop.set_state(swipe_state)
+	var swipe_start := swipe_shop._item_rect(0).get_center()
+	var swipe_before := swipe_state.get_store_modules().size()
+	var swipe_down := InputEventScreenTouch.new()
+	swipe_down.index = 0
+	swipe_down.pressed = true
+	swipe_down.position = swipe_start
+	swipe_shop._gui_input(swipe_down)
+	var swipe_drag := InputEventScreenDrag.new()
+	swipe_drag.index = 0
+	swipe_drag.position = swipe_start + Vector2(0, -70)
+	swipe_drag.relative = Vector2(0, -70)
+	swipe_shop._gui_input(swipe_drag)
+	_check("glissement tactile vertical défile la boutique",
+		swipe_shop._scroll_row > 0
+		and swipe_state.get_store_modules().size() == swipe_before)
+	var swipe_up := InputEventScreenTouch.new()
+	swipe_up.index = 0
+	swipe_up.pressed = false
+	swipe_up.position = swipe_start + Vector2(0, -70)
+	swipe_shop._gui_input(swipe_up)
+	_check("le glissement tactile vertical n'achète pas",
+		swipe_state.get_store_modules().size() == swipe_before)
+	swipe_shop.free()
 	_check("souris réactivée après le tactile", not touch_shop._touch_active)
 	var touch_before_cancel := touch_state.get_store_modules().size()
 	touch_shop._gui_input(down)
@@ -767,11 +896,17 @@ func _test_shop_sell() -> void:
 	var total_before := state.modules.size()
 	var crystals_before := state.crystals
 	var start := shop._inventory_slot_center(0)
-	var target := ShopOverlay.SELL_RECT.get_center()
+	var target := ShopOverlay.TRASH_RECT.get_center()
 	shop._begin_press(start)
 	shop._end_press(start)
 	_check("un clic dans l'inventaire ne vend pas",
 		state.modules.size() == total_before and state.crystals == crystals_before)
+	shop._begin_press(start)
+	_check("module d'inventaire décrit pour la vente",
+		shop._focus_inventory_module() == module)
+	_check("revente annoncée dès la sélection",
+		int(shop.trash_preview().get("refund", -1)) == refund)
+	shop._end_press(start)
 	shop._begin_press(start)
 	shop._move_pointer(Vector2(300, 120), true)
 	shop._end_press(Vector2(300, 120))
@@ -791,7 +926,15 @@ func _test_shop_sell() -> void:
 	var vital_preview := shop._sell_preview(vital.id)
 	_check("module vital non vendable",
 		not bool(vital_preview.get("ok", true))
-		and str(vital_preview.get("reason", "")).contains("Vaisseau"))
+		and str(vital_preview.get("reason", "")).to_lower().contains("vaisseau"))
+	shop._inventory_selected_id = vital.id
+	shop.selected_index = -1
+	var vital_hint := shop._inventory_hint(vital)
+	_check("module vital : pas d'invitation à vendre",
+		not vital_hint.contains("Vendre"), vital_hint)
+	_check("module vital : aperçu de vente refusé",
+		not bool(shop.trash_preview().get("ok", true)))
+	shop._inventory_selected_id = ""
 	shop.free()
 	var target_state := _state()
 	target_state.crystals = 10000
@@ -800,11 +943,32 @@ func _test_shop_sell() -> void:
 	var target_before := target_state.get_store_modules().size()
 	var target_start := target_shop._item_rect(0).get_center()
 	target_shop._begin_press(target_start)
-	target_shop._move_pointer(ShopOverlay.SELL_RECT.get_center(), true)
-	target_shop._end_press(ShopOverlay.SELL_RECT.get_center())
-	_check("une carte de boutique déposée sur VENDRE achète",
-		target_state.get_store_modules().size() == target_before + 1)
+	target_shop._move_pointer(ShopOverlay.TRASH_RECT.get_center(), true)
+	target_shop._end_press(ShopOverlay.TRASH_RECT.get_center())
+	_check("une carte de boutique déposée sur VENDRE n'achète pas",
+		target_state.get_store_modules().size() == target_before
+		and target_shop.status.contains("inventaire"))
 	target_shop.free()
+	var click_state := _state()
+	click_state.crystals = 10000
+	var click_shop := ShopOverlay.new()
+	click_shop.set_state(click_state)
+	var click_modules := click_state.modules.size()
+	var click_crystals := click_state.crystals
+	var click_price := int(click_shop.items[0]["price"])
+	var click_point := click_shop._buy_rect(0).get_center()
+	click_shop._begin_press(click_point)
+	click_shop._end_press(click_point)
+	_check("bouton ACHETER : achat au relâchement",
+		click_state.modules.size() == click_modules + 1
+		and click_state.crystals == click_crystals - click_price)
+	var click_modules_after := click_state.modules.size()
+	click_shop._begin_press(click_shop._buy_rect(0).get_center())
+	click_shop._move_pointer(Vector2(600, 200), true)
+	click_shop._end_press(Vector2(600, 200))
+	_check("un glissement depuis ACHETER n'achète pas",
+		click_state.modules.size() == click_modules_after)
+	click_shop.free()
 	var premium_state := _state()
 	var premium_shop := ShopOverlay.new()
 	premium_shop.set_state(premium_state)
@@ -827,8 +991,8 @@ func _test_shop_sell() -> void:
 		var premium_before := premium_state.modules.size()
 		if premium_slot >= 0:
 			premium_shop._begin_press(premium_shop._inventory_slot_center(premium_slot))
-			premium_shop._move_pointer(ShopOverlay.SELL_RECT.get_center(), true)
-			premium_shop._end_press(ShopOverlay.SELL_RECT.get_center())
+			premium_shop._move_pointer(ShopOverlay.TRASH_RECT.get_center(), true)
+			premium_shop._end_press(ShopOverlay.TRASH_RECT.get_center())
 		_check("module premium non vendable",
 			premium_state.modules.size() == premium_before
 			and premium_shop.status.contains("Premium"))
@@ -853,8 +1017,8 @@ func _test_shop_sell() -> void:
 		var equipped_crystals := equipped_state.crystals
 		if equipped_slot >= 0:
 			equipped_shop._begin_press(equipped_shop._inventory_slot_center(equipped_slot))
-			equipped_shop._move_pointer(ShopOverlay.SELL_RECT.get_center(), true)
-			equipped_shop._end_press(ShopOverlay.SELL_RECT.get_center())
+			equipped_shop._move_pointer(ShopOverlay.TRASH_RECT.get_center(), true)
+			equipped_shop._end_press(ShopOverlay.TRASH_RECT.get_center())
 		_check("vente d'un module équipé valide",
 			equipped_state.modules.size() == equipped_before - 1
 			and equipped_state.is_valid()
@@ -873,7 +1037,7 @@ func _test_shop_sell() -> void:
 	touch_shop._gui_input(touch_down)
 	var touch_drag := InputEventScreenDrag.new()
 	touch_drag.index = 0
-	touch_drag.position = ShopOverlay.SELL_RECT.get_center()
+	touch_drag.position = ShopOverlay.TRASH_RECT.get_center()
 	touch_drag.relative = touch_drag.position - touch_start
 	touch_shop._gui_input(touch_drag)
 	_check("glissement tactile vers VENDRE actif",
@@ -881,7 +1045,7 @@ func _test_shop_sell() -> void:
 	var touch_up := InputEventScreenTouch.new()
 	touch_up.index = 0
 	touch_up.pressed = false
-	touch_up.position = ShopOverlay.SELL_RECT.get_center()
+	touch_up.position = ShopOverlay.TRASH_RECT.get_center()
 	touch_shop._gui_input(touch_up)
 	_check("vente tactile dans l'encart", touch_state.modules.size() == touch_before - 1)
 	touch_shop.free()
@@ -953,7 +1117,7 @@ func _test_shop_scene_input() -> void:
 	if bought_slot >= 0:
 		var crystals_after_buy := state.crystals
 		var sell_start := overlay._inventory_slot_center(bought_slot)
-		var sell_target := ShopOverlay.SELL_RECT.get_center()
+		var sell_target := ShopOverlay.TRASH_RECT.get_center()
 		var sell_press := InputEventMouseButton.new()
 		sell_press.button_index = MOUSE_BUTTON_LEFT
 		sell_press.pressed = true

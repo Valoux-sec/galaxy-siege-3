@@ -16,8 +16,8 @@ test en validation.
    mais l'APK n'a pas été rejoué sur un appareil de référence.
 4. **Écoute audio** : les 62 MP3 sont présents et catalogués, mais aucune
    écoute intégrale ni mesure de volume/boucle n'a été faite.
-5. **Signature de production** : l'APK release/debug (et l'AAB historique)
-   utilise un certificat de test `CN=Galaxy Siege 3 Reconstruction` ; l'exe
+5. **Signature de production** : l'APK release/debug et l'AAB courant
+   utilisent un certificat de test `CN=Galaxy Siege 3 Reconstruction` ; l'exe
    Windows n'est pas signé.
 
 ## 2. Tests non réalisés
@@ -32,8 +32,8 @@ test en validation.
    gamepad testé.
 10. **Performances** : FPS, mémoire, CPU/GPU, chauffe et batterie non
     instrumentés, sur Windows comme sur Android.
-11. **Validation Play Store** : l'AAB n'a pas été soumis ; signature sans
-    horodatage.
+11. **Validation Play Store** : l'AAB courant n'a pas été soumis ; signature
+    sans horodatage.
 
 ## 3. Différences fonctionnelles avec l'original
 
@@ -100,7 +100,7 @@ test en validation.
     la version Windows.
 40. Les contrôles tactiles sont dessinés et testés en logique, mais leur
     comportement sur un écran tactile réel est inconnu.
-41. L'APK (et l'AAB historique) a une identité de test ; l'installation et la
+41. L'APK et l'AAB courant ont une identité de test ; l'installation et la
     mise à jour d'une version de production ne sont pas validées.
 
 ## 8. Conséquence

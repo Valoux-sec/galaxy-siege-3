@@ -63,7 +63,7 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 | ANO-R10 | Session humaine complète non jouée | P2 (validation) | non fait | aucune automatisation ne remplace un parcours |
 | ANO-R11 | Pas de vidéo originale de gameplay | P2 (validation) | bloqué | comparaison temporelle impossible |
 | ANO-R12 | FPS/mémoire/chauffe non instrumentés | P3 | non fait | nécessite profiler/appareil |
-| ANO-R13 | Exe non signé, APK release/debug avec clé de test ; AAB historique absent | P3 | documenté | pas de certificat de production fourni |
+| ANO-R13 | Exe non signé, APK release/debug et AAB courant avec clé de test | P3 | documenté | pas de certificat de production fourni |
 | ANO-R14 | `GameplayScene.reset()` final absent de `winroom` | P2 | ouvert | l'AS3 efface la progression de partie ; décision destructive à expliciter |
 | ANO-R15 | Scripts de test compilés dans les exports | P3 | documenté | `main.gd` les précharge ; build release séparé recommandé |
 

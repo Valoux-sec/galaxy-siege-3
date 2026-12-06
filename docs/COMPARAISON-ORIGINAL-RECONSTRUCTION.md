@@ -1,6 +1,6 @@
 # Galaxy Siege 3 — comparaison exhaustive de l'APK décompilé et de la reconstruction Godot
 
-**État de référence :** 6 décembre 2026 ; code `3aa6f704` + modifications locales (fond d'accueil obligatoire, repli retiré ; les autres modifications préexistantes de l'arbre — vaisseau, hangar, jeu — sont incluses), binaire Windows reconstruit (hash dans `docs/audit/RELEASE.md`). La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
+**État de référence :** 6 décembre 2026 ; code `6477ff04` + modifications locales (fond d'accueil obligatoire, repli retiré, tourelles Riffle 1 à 5 ; les autres modifications préexistantes de l'arbre — vaisseau, hangar, jeu — sont incluses), binaire Windows reconstruit (hash dans `docs/audit/RELEASE.md`). La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
 les sections historiques sont signalées lorsqu'elles diffèrent.
 **Original :** APK Android décompilé, 427 classes AS3, 11 scènes, 127 objets, 205 textures, 289 symboles, 62 sons, 2 polices, 140 textes EN + 140 textes RU, 128 niveaux, 17 types de modules, 5 trophées.
 **Reconstruction :** projet Godot 4.7.2, version `0.10.0`, export Windows et Android.
@@ -17,7 +17,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests passent** : 2 855 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
+- **Les suites de tests passent** : 2 860 contrôles logiques, 0 échec, plus 128/128 niveaux audités. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -854,7 +854,7 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | Suite | Contrôles | Couverture |
 |---|---:|---|
 | `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
-| `--verify-hangar-ui` | 269 | zones, drag & drop, boutons, description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser |
+| `--verify-hangar-ui` | 274 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser |
 | `--verify-game` | 526 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
 | `--verify-enemies` | 894 | formules, vagues, boss, espion, ciblage |
 | `--verify-audio` | 105 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
@@ -866,9 +866,9 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | `--verify-crystal-return` | 258 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 55 | récompense en attente, reprise, choix |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **2 855** | **0 échec** |
+| **Total** | **2 860** | **0 échec** |
 
-`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 855.
+`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 860.
 
 ### 13.2 Données et niveaux
 
@@ -957,7 +957,7 @@ bash tools/verify_all.sh
 - [`docs/STEP7.md`](STEP7.md) : table audio historique et usages.
 - [`docs/STEP6.md`](STEP6.md) : progression et récompenses.
 - [`docs/MODULE-TABLE.md`](MODULE-TABLE.md) : table détaillée des statistiques de modules.
-- `assets/sprites/newmodelelaserniveau1hd.png` et `assets/sprites/laserniveau2.png` à `laserniveau5.png` : tourelles HD des niveaux 1 à 5, livrées avec leur `.import` et branchées dans `HangarAssets` (rendu, boutique, ateliers, icônes et vue en vol). Elles équipent le Riffle et le Laser, les deux armes à tir direct ; les niveaux 6 à 10 gardent leur canon généré. Les deux armes partagent la tourelle par niveau mais conservent leurs statistiques, leur cadence et leurs projectiles propres.
+- `assets/sprites/newmodelelaserniveau1hd.png` et `assets/sprites/laserniveau2.png` à `laserniveau5.png` : tourelles HD du Laser aux niveaux 1 à 5 ; `assets/sprites/riffle1.png` à `riffle5.png` : tourelles HD du Riffle aux mêmes niveaux. Chaque PNG est livré avec son `.import` et branché dans `HangarAssets` (rendu, boutique, ateliers, icônes et vue en vol). Les deux armes à tir direct ont désormais leur propre art ; les niveaux 6 à 10 gardent leur canon généré. Chacune conserve ses statistiques, sa cadence et ses projectiles propres.
 
 ### 15.3 Régénérer les CSV
 
@@ -976,7 +976,7 @@ Plusieurs documents d'étapes contiennent des affirmations qui ne correspondent 
 | Document | Affirmation périmée | État au 5 décembre 2026 |
 |---|---|---|
 | `STEP10` §2.5 / §2.7 | Avant mise à jour, disait `craft` non reconstruit, puis décrivait l'écran `craft` | `scenes/craft.tscn`, `CraftScreen`, `CraftOverlay` existent et sont routés ; la contradiction a été supprimée, `craft` est décrit au §2.7 |
-| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 855 contrôles ; voir §13 |
+| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 860 contrôles ; voir §13 |
 | `TECHNICAL.md` | Le plafond 10 n'est pas relié à `UPGRADE20` | `STEP6` et `GAMEPLAY` signalent déjà que les niveaux 11–20 ne sont pas proposés ; `TECHNICAL` liste le trophée sans ce lien. Conséquence à documenter dans `TECHNICAL` |
 | `STEP9` §4 | Dit `mainMenu`, `winroom`, `trophyRoom` et `craft` absents | Ces écrans existent ; seuls `details` et `records` restent absents |
 | `AUDIT.md` §3.1 | Annonce `NEW GAME` → confirmation → hangar | `MainMenu.as` ne définit aucune action de nouvelle partie ; les quatre actions de `Data/scenes.json` sont `continueGame`, `moreGames`, `settings` et `trophyRoom`. La reconstruction ne manque donc pas ce bouton |
@@ -1006,7 +1006,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 855 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
+La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 860 contrôles verts. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
 
 Mais elle n'est pas **fidèle au pixel ni au service près** : les deux écrans manquants, `UPGRADE20`, le niveau 20 des armes, la langue, les timelines, les textes bitmap, les tutoriels, la pause, la notification de trophée, le son 41, l'IAP et le reset final sont des écarts réels. Les classer comme « porté », « partiel » ou « absent » selon le système est plus honnête qu'un pourcentage global.
 

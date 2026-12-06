@@ -22,53 +22,88 @@ const DEAD_TEXTURE_SIZE := Vector2i(53, 50)
 const CABIN_OVERRIDE_PATH := "res://assets/sprites/cockpit.png"
 const CABIN_TEXTURE_SIZE := Vector2i(54, 53)
 const CABIN_ART_ROTATION := PI / 2.0
-# Tourelles LASER fournies par le joueur, par niveau. Chaque PNG regarde
-# vers la droite, comme les canons générés, mais son pivot est le centre de
-# masse du carter, pas le centre de l'image : le canon occupe toute la moitié
-# droite. On garde donc un pivot explicite par niveau, mesuré sur l'art, pour
-# que la rotation, le recul et le point de sortie restent solidaires du
-# châssis. Le carter tient dans la cellule ; le long canon dépasse
-# volontairement, comme les canons générés de niveau élevé. Les PNG des
-# niveaux 2 à 5 font 1440 x 720 ou 1376 x 768 (le niveau 1 est le même dessin
-# en 746 x 373) ; la même largeur visible de 60 px leur donne la même empreinte
-# que le niveau 1 : bouche ~45,7 px, arrière ~-14,3 px. Le niveau 1 n'a pas de
-# pixel isolé ; les autres passent par le rectangle dense, sinon un reflet du
-# bord droit déplacerait la bouche.
-const LASER_OVERRIDES := {
-	1: {
-		"path": "res://assets/sprites/newmodelelaserniveau1hd.png",
-		"visibleWidth": 60.0,
-		"pivotX": 196.0,
-		"dense": false,
+# Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
+# Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
+# garde newmodelelaserniveau1hd.png puis laserniveau2..5.png. Les deux armes
+# à tir direct partagent la même empreinte : 60 px visibles, bouche ~46 px,
+# arrière ~-14 px. Chaque PNG regarde vers la droite, comme les canons
+# générés, et son pivot est le centre de masse du
+# carter, pas le centre de l'image. On garde donc un pivot explicite par
+# niveau, mesuré sur l'art, pour que la rotation, le recul et le point de
+# sortie restent solidaires du châssis. L'art du Riffle touche les deux bords
+# du PNG 1024 x 1024 : son pivot est à 239 px, ce qui redonne exactement la
+# bouche et l'arrière du Laser. Les PNG laser des niveaux 2 à 5 font
+# 1440 x 720 ou 1376 x 768 (le niveau 1 est le même dessin en 746 x 373).
+# Les niveaux 6 à 10 gardent l'art généré.
+const HD_TURRET_OVERRIDES := {
+	10: {
+		1: {
+			"path": "res://assets/sprites/riffle1.png",
+			"visibleWidth": 60.0,
+			"pivotX": 239.0,
+			"dense": false,
+		},
+		2: {
+			"path": "res://assets/sprites/riffle2.png",
+			"visibleWidth": 60.0,
+			"pivotX": 239.0,
+			"dense": false,
+		},
+		3: {
+			"path": "res://assets/sprites/riffle3.png",
+			"visibleWidth": 60.0,
+			"pivotX": 239.0,
+			"dense": false,
+		},
+		4: {
+			"path": "res://assets/sprites/riffle4.png",
+			"visibleWidth": 60.0,
+			"pivotX": 239.0,
+			"dense": false,
+		},
+		5: {
+			"path": "res://assets/sprites/riffle5.png",
+			"visibleWidth": 60.0,
+			"pivotX": 239.0,
+			"dense": false,
+		},
 	},
-	2: {
-		"path": "res://assets/sprites/laserniveau2.png",
-		"visibleWidth": 60.0,
-		"pivotX": 378.0,
-		"dense": true,
-	},
-	3: {
-		"path": "res://assets/sprites/laserniveau3.png",
-		"visibleWidth": 60.0,
-		"pivotX": 397.0,
-		"dense": true,
-	},
-	4: {
-		"path": "res://assets/sprites/laserniveau4.png",
-		"visibleWidth": 60.0,
-		"pivotX": 365.0,
-		"dense": true,
-	},
-	5: {
-		"path": "res://assets/sprites/laserniveau5.png",
-		"visibleWidth": 60.0,
-		"pivotX": 366.0,
-		"dense": true,
+	15: {
+		1: {
+			"path": "res://assets/sprites/newmodelelaserniveau1hd.png",
+			"visibleWidth": 60.0,
+			"pivotX": 196.0,
+			"dense": false,
+		},
+		2: {
+			"path": "res://assets/sprites/laserniveau2.png",
+			"visibleWidth": 60.0,
+			"pivotX": 378.0,
+			"dense": true,
+		},
+		3: {
+			"path": "res://assets/sprites/laserniveau3.png",
+			"visibleWidth": 60.0,
+			"pivotX": 397.0,
+			"dense": true,
+		},
+		4: {
+			"path": "res://assets/sprites/laserniveau4.png",
+			"visibleWidth": 60.0,
+			"pivotX": 365.0,
+			"dense": true,
+		},
+		5: {
+			"path": "res://assets/sprites/laserniveau5.png",
+			"visibleWidth": 60.0,
+			"pivotX": 366.0,
+			"dense": true,
+		},
 	},
 }
 ## Nombre minimal de pixels opaques pour retenir une colonne ou une ligne de
 ## l'art fourni : écarte les reflets et pixels isolés du bord du PNG.
-const LASER_DENSE_MIN_PIXELS := 8
+const HD_TURRET_DENSE_MIN_PIXELS := 8
 ## Module.getNew fixe `r = 4.71238898` sur chaque module : le hangar doit
 ## tourner l'art exactement comme le jeu (GameView.MODULE_ART_ROTATION).
 const MODULE_ART_ROTATION := -PI / 2.0
@@ -106,9 +141,9 @@ static var _dead_override: Texture2D = null
 static var _dead_override_attempted := false
 static var _cabin_override: Texture2D = null
 static var _cabin_override_attempted := false
-static var _laser_textures: Dictionary = {}
-static var _laser_texture_attempted: Dictionary = {}
-static var _laser_metrics_cache: Dictionary = {}
+static var _hd_turret_textures: Dictionary = {}
+static var _hd_turret_texture_attempted: Dictionary = {}
+static var _hd_turret_metrics_cache: Dictionary = {}
 
 
 static func flame_scale_x(frame: float) -> float:
@@ -204,45 +239,55 @@ static func _cabin_override_texture() -> Texture2D:
 	return _cabin_override
 
 
-static func _laser_spec(level: int) -> Dictionary:
-	var value: Variant = LASER_OVERRIDES.get(level, {})
+static func _hd_turret_spec(type_id: int, level: int) -> Dictionary:
+	var by_level: Variant = HD_TURRET_OVERRIDES.get(type_id, {})
+	if typeof(by_level) != TYPE_DICTIONARY:
+		return {}
+	var value: Variant = (by_level as Dictionary).get(level, {})
 	return value if typeof(value) == TYPE_DICTIONARY else {}
 
 
-static func laser_art_texture(level: int) -> Texture2D:
-	## Art fourni d'un niveau. Le chargement direct du PNG évite de dépendre du
-	## cache .ctex en développement ; l'export retombe sur la texture importée,
-	## comme pour la base et la cabine personnalisées.
-	if _laser_textures.has(level):
-		return _laser_textures[level] as Texture2D
-	if _laser_texture_attempted.has(level):
+static func hd_turret_art_path(type_id: int, level: int) -> String:
+	## Chemin du PNG fourni pour une arme et un niveau (vide si aucun).
+	return str(_hd_turret_spec(type_id, level).get("path", ""))
+
+
+static func hd_turret_art_texture(type_id: int, level: int) -> Texture2D:
+	## Art fourni d'un niveau pour une arme. Le chargement direct du PNG évite
+	## de dépendre du cache .ctex en développement ; l'export retombe sur la
+	## texture importée, comme pour la base et la cabine personnalisées.
+	var key := "%d:%d" % [type_id, level]
+	if _hd_turret_textures.has(key):
+		return _hd_turret_textures[key] as Texture2D
+	if _hd_turret_texture_attempted.has(key):
 		return null
-	_laser_texture_attempted[level] = true
-	var spec := _laser_spec(level)
+	_hd_turret_texture_attempted[key] = true
+	var spec := _hd_turret_spec(type_id, level)
 	if spec.is_empty():
 		return null
 	var image := _override_image(str(spec["path"]))
 	var texture: Texture2D = null
 	if image != null:
 		texture = ImageTexture.create_from_image(image)
-	_laser_textures[level] = texture
+	_hd_turret_textures[key] = texture
 	return texture
 
 
-static func laser_art_metrics(level: int) -> Dictionary:
-	if _laser_metrics_cache.has(level):
-		return (_laser_metrics_cache[level] as Dictionary).duplicate()
-	var spec := _laser_spec(level)
+static func hd_turret_art_metrics(type_id: int, level: int) -> Dictionary:
+	var key := "%d:%d" % [type_id, level]
+	if _hd_turret_metrics_cache.has(key):
+		return (_hd_turret_metrics_cache[key] as Dictionary).duplicate()
+	var spec := _hd_turret_spec(type_id, level)
 	if spec.is_empty():
 		return {}
-	var metrics := _laser_metrics(laser_art_texture(level),
+	var metrics := _hd_turret_metrics(hd_turret_art_texture(type_id, level),
 		float(spec["visibleWidth"]), float(spec["pivotX"]), bool(spec["dense"]))
 	if not metrics.is_empty():
-		_laser_metrics_cache[level] = metrics
+		_hd_turret_metrics_cache[key] = metrics
 	return metrics.duplicate()
 
 
-static func _laser_metrics(texture: Texture2D, visible_width: float,
+static func _hd_turret_metrics(texture: Texture2D, visible_width: float,
 		pivot_x: float, dense: bool) -> Dictionary:
 	## Géométrie d'une tourelle fournie, exprimée dans le repère du canon
 	## orienté vers la droite : `layerOffset` place le pivot sur le module,
@@ -275,7 +320,7 @@ static func _laser_metrics(texture: Texture2D, visible_width: float,
 
 
 static func _dense_used_rect(image: Image,
-		min_pixels: int = LASER_DENSE_MIN_PIXELS) -> Rect2i:
+		min_pixels: int = HD_TURRET_DENSE_MIN_PIXELS) -> Rect2i:
 	## Rectangle des pixels opaques en écartant les colonnes et les lignes qui
 	## n'en portent pas au moins `min_pixels` : un reflet isolé ne doit pas
 	## déplacer la bouche ni l'échelle de l'art.
@@ -319,18 +364,19 @@ static func _dense_used_rect(image: Image,
 	return Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
 
 
-static func uses_laser_override_art(module: ShipModule) -> bool:
-	## Les niveaux du tableau LASER_OVERRIDES ont chacun un art fourni.
-	return module != null and module.type_id == 15 \
-		and LASER_OVERRIDES.has(module.level)
+static func uses_hd_turret_art(module: ShipModule) -> bool:
+	## Chaque arme à tir direct a ses propres PNG aux niveaux 1 à 5 : le Riffle
+	## utilise riffle1..5.png, le Laser ses cinq images laser. Les niveaux 6 à
+	## 10 gardent le canon généré.
+	return module != null and not _hd_turret_spec(module.type_id, module.level).is_empty()
 
 
-static func laser_override_metrics(module: ShipModule) -> Dictionary:
-	## Métriques de l'art fourni pour ce niveau du LASER, vides pour les
-	## niveaux 6 à 10 qui gardent le canon généré.
-	if module == null or module.type_id != 15:
+static func hd_turret_override_metrics(module: ShipModule) -> Dictionary:
+	## Géométrie de l'art fourni pour ce niveau, vide aux niveaux 6 à 10 qui
+	## gardent le canon généré.
+	if not uses_hd_turret_art(module):
 		return {}
-	return laser_art_metrics(module.level)
+	return hd_turret_art_metrics(module.type_id, module.level)
 
 
 static func _override_image(path: String, trim := false) -> Image:
@@ -537,8 +583,8 @@ static func gun_metrics(module: ShipModule) -> Dictionary:
 	## Valeurs de Gun.updtaeView : `midX` décale le centre de la texture du
 	## canon, et `shootPoint` inclut ce même décalage. Les deux sont exprimés
 	## dans le repère local du canon, orienté vers la droite.
-	if uses_laser_override_art(module):
-		var hd_metrics := laser_override_metrics(module)
+	if uses_hd_turret_art(module):
+		var hd_metrics := hd_turret_override_metrics(module)
 		if not hd_metrics.is_empty():
 			return {
 				"midPoint": (hd_metrics["layerOffset"] as Vector2).x,
@@ -586,8 +632,8 @@ static func _gun_spec(module: ShipModule) -> Dictionary:
 
 
 static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -> void:
-	if uses_laser_override_art(module):
-		var hd_metrics := laser_override_metrics(module)
+	if uses_hd_turret_art(module):
+		var hd_metrics := hd_turret_override_metrics(module)
 		if not hd_metrics.is_empty():
 			# Le pivot du PNG est déjà placé sur le module par `layerOffset` ;
 			# le dessin garde la rotation de visée du canon en vol.

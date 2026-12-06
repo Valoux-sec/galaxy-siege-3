@@ -1,37 +1,84 @@
 class_name ShopOverlay
 extends Control
-## Boutique fidèle aux transactions de ShopItem.as : les modules proposés sont
-## exactement ceux de UNLOCKEDMODULES, le prix est celui du catalogue et les
-## cristaux sont débités à l'achat. L'achat se fait en glissant la carte dans
-## l'inventaire de gauche ; les modules premium nécessitent un achat intégré à
-## l'application et restent visibles mais non achetables sans IAP.
+## Boutique des modules.
+##
+## Géométrie reprise de ShopItem.as : cinq colonnes de 62 px à partir de
+## x = 300 (pas de 95), carte = module 62 x 62, prix sous le module, bouton
+## d'achat dessous, groupes empilés et défilement vertical. L'inventaire de
+## gauche est le `defaultAcceptor` du décor ; la zone VENDRE est le panneau
+## rouge `trash`, comme dans l'original.
+##
+## Achat : bouton ACHETER de la carte, ou glissement de la carte dans
+## l'inventaire. Revente : glissement d'un module de l'inventaire sur VENDRE.
+## Les modules premium restent visibles mais exigent un achat intégré absent.
 
 signal state_changed
 signal back_requested
 
 const CLOSE_RECT := Rect2(738, 423, 62, 52)
-const CARD_SIZE := Vector2(70, 66)
-const ORIGIN := Vector2(292, 58)
-const COLUMN_STEP := 88.0
-const ROW_STEP := 76.0
-const COLUMNS := 4
-const VISIBLE_ROWS := 4
-const PREVIOUS_RECT := Rect2(595, 362, 55, 25)
-const NEXT_RECT := Rect2(658, 362, 55, 25)
+## Fenêtre de défilement des cartes ; la description et VENDRE restent fixes.
+const SHOP_VIEW_RECT := Rect2(216, 50, 512, 338)
+const GRID_LEFT := 269.0
+const COLUMN_STEP := 95.0
+const COLUMNS := 5
+const CARD_SIZE := Vector2(62, 97)
+const TILE_HEIGHT := 56.0
+const PRICE_TOP := 56.0
+const PRICE_HEIGHT := 15.0
+const BUY_TOP := 73.0
+const BUY_HEIGHT := 24.0
+const ROW_PITCH := 104.0
+const GROUP_HEADER_HEIGHT := 22.0
+const GROUP_GAP := 8.0
+## Pagination placée avant le bouton « + » du décor (671, 23, 38 x 44),
+## qu'elle chevauchait auparavant.
+const PREVIOUS_RECT := Rect2(586, 27, 26, 18)
+const NEXT_RECT := Rect2(616, 27, 26, 18)
+## Un pas de glissement tactile = un cran de rangée.
+const TOUCH_SCROLL_STEP := 40.0
+const SCROLL_TRACK_RECT := Rect2(716, 54, 4, 330)
 ## `defaultAcceptor` de la scène d'origine : le panneau de gauche, où sont
 ## rangés les modules achetés (rect source -96,-160,200,328 autour de 100,190).
-## La cible couvre le panneau dessiné, titre compris.
 const INVENTORY_RECT := Rect2(0, 18, 204, 340)
 const INVENTORY_COLUMNS := 4
-const INVENTORY_VISIBLE_ROWS := 6
-const INVENTORY_CELL_STEP := 48.0
-## Encart de revente, dans le bas du panneau d'inventaire. Il est distinct de
-## l'achat : il est masqué pendant le glissement d'une carte de boutique, qui
-## peut être déposée sur tout le panneau.
-const SELL_RECT := Rect2(8, 316, 188, 34)
-const INVENTORY_PREV_RECT := Rect2(166, 20, 16, 16)
-const INVENTORY_NEXT_RECT := Rect2(184, 20, 16, 16)
+const INVENTORY_VISIBLE_ROWS := 5
+## Le panneau visible du décor s'arrête vers x = 180 : quatre colonnes de
+## 40 px à partir de x = 8 tiennent dans la coque, contrairement à des cases
+## de 48 px qui débordaient sur la bordure métallique.
+const INVENTORY_SLOT := 40.0
+const INVENTORY_CELL_STEP := 44.0
+const INVENTORY_GRID_LEFT := 8.0
+const INVENTORY_GRID_TOP := 54.0
+const INVENTORY_PREV_RECT := Rect2(8, 286, 20, 18)
+const INVENTORY_NEXT_RECT := Rect2(156, 286, 20, 18)
+## `trash` de la scène : le panneau rouge du bas, où l'original revend les
+## modules déposés.
+const TRASH_RECT := Rect2(421, 396, 188, 68)
 const DRAG_THRESHOLD := 7.0
+
+const COLOR_TITLE := Color(0.86, 0.93, 0.97, 1.0)
+const COLOR_MUTED := Color(0.5, 0.65, 0.72, 0.9)
+const COLOR_ACCENT := Color(0.29, 0.89, 0.77, 1.0)
+const COLOR_GOLD := Color(1.0, 0.85, 0.54, 1.0)
+const COLOR_DANGER := Color(1.0, 0.45, 0.38, 1.0)
+const COLOR_CARD := Color(0.043, 0.078, 0.114, 0.94)
+const COLOR_TILE := Color(0.055, 0.1, 0.14, 0.97)
+const COLOR_BORDER := Color(0.13, 0.25, 0.3, 0.9)
+
+
+class ShopLayer extends Control:
+	## Peintre séparé : le parent `clip_contents` découpe la grille à la
+	## fenêtre de défilement, ce qu'un `_draw` direct sur ShopOverlay ne
+	## permettrait pas (les cartes passeraient sur la description).
+	var painter: Callable = Callable()
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		if painter.is_valid():
+			painter.call(self)
+
 
 var state: ShipState = null
 var catalog: ModuleCatalog = null
@@ -40,32 +87,67 @@ var selected_index := -1
 var mouse_position := Vector2.ZERO
 var status := ""
 var status_error := false
+var drag_index := -1
 var _status_timer := 0.0
 var _touch_active := false
+var _touch_scroll_pending := false
+var _touch_scroll_active := false
+var _touch_scroll_was_active := false
+var _touch_scroll_start := Vector2.ZERO
+var _touch_scroll_last := 0.0
+var _touch_scroll_accum := 0.0
+var _scroll_drag_active := false
 var _hover_key := ""
 var _success_index := -1
 var _success_timer := 0.0
 var _scroll_row := 0
-var _row_count := 0
-var drag_index := -1
+var _rows: Array = []
+var _headers: Array = []
+## Positions de défilement : débuts de rangées, puis le bas exact du contenu.
+var _stops: Array = []
+var _content_height := 0.0
 var _drag_active := false
 var _press_index := -1
+var _press_buy_index := -1
 var _press_position := Vector2.ZERO
 var _inventory_press_id := ""
 var _inventory_drag_id := ""
+var _inventory_selected_id := ""
 var _inventory_scroll_row := 0
+var _inventory_flash_id := ""
+var _inventory_flash_timer := 0.0
+var _view: ShopLayer = null
+var _drag_layer: ShopLayer = null
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_build_layers()
 	set_process(true)
 	queue_redraw()
 
 
+func _build_layers() -> void:
+	_view = ShopLayer.new()
+	_view.name = "ShopView"
+	_view.position = SHOP_VIEW_RECT.position
+	_view.size = SHOP_VIEW_RECT.size
+	_view.clip_contents = true
+	_view.painter = _paint_shop
+	add_child(_view)
+
+	_drag_layer = ShopLayer.new()
+	_drag_layer.name = "ShopDrag"
+	_drag_layer.size = Vector2(App.STAGE_SIZE)
+	_drag_layer.painter = _paint_overlay
+	add_child(_drag_layer)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_hover_key = ""
 		_cancel_drag()
 
 
@@ -74,16 +156,29 @@ func set_state(value: ShipState) -> void:
 	catalog = value.catalog if value != null else ModuleCatalog.new()
 	_scroll_row = 0
 	_inventory_scroll_row = 0
+	_inventory_selected_id = ""
+	_touch_scroll_pending = false
+	_touch_scroll_active = false
+	_touch_scroll_was_active = false
+	_scroll_drag_active = false
+	selected_index = -1
 	_cancel_drag()
 	_refresh()
+	# Sélection initiale : le panneau de description annonce tout de suite le
+	# premier module plutôt que de rester vide.
+	selected_index = 0 if not items.is_empty() else -1
 	_inventory_scroll_row = _inventory_max_scroll_row()
-	queue_redraw()
+	_redraw()
 
 
 func _refresh() -> void:
 	items.clear()
-	_row_count = 0
+	_rows.clear()
+	_headers.clear()
+	_stops.clear()
+	_content_height = 0.0
 	if state == null:
+		_stops.append(0.0)
 		return
 	var pairs: Array = state.unlocked_modules.duplicate(true)
 	pairs.sort_custom(func(a: Array, b: Array) -> bool:
@@ -100,7 +195,8 @@ func _refresh() -> void:
 		if data.is_empty():
 			continue
 		var premium := ProgressRules.is_premium_type(type_id)
-		var group := "PREMIUM" if premium else ("WEAPONS" if type_id in [10, 15, 30, 35, 36, 50] else "SERVICES")
+		var group := "PREMIUM" if premium \
+			else ("WEAPONS" if type_id in [10, 15, 30, 35, 36, 50] else "SERVICES")
 		var type_data := catalog.get_type(type_id)
 		var short_name := DataStore.get_text(str(type_data.get("nameKey", "")), "default")
 		if short_name.is_empty():
@@ -113,73 +209,631 @@ func _refresh() -> void:
 			"name": ProgressRules.module_name(type_id, level),
 			"shortName": short_name,
 			"group": group,
+			"art": catalog.make_module(type_id, level, "store"),
 		})
-	var row := 0
+	var content := 0.0
 	for group in ["WEAPONS", "SERVICES", "PREMIUM"]:
 		var entries: Array = groups[group]
 		if entries.is_empty():
 			continue
-		var start_row := row
-		for index in range(entries.size()):
-			var item: Dictionary = entries[index]
-			item["row"] = row + index / COLUMNS
-			item["column"] = index % COLUMNS
-			item["groupRow"] = start_row
-			items.append(item)
-		row += int(ceil(float(entries.size()) / COLUMNS))
-	_row_count = row
+		_headers.append({"group": group, "y": content})
+		_rows.append({"y": content, "height": GROUP_HEADER_HEIGHT})
+		content += GROUP_HEADER_HEIGHT
+		var card_rows := int(ceil(float(entries.size()) / COLUMNS))
+		for row in range(card_rows):
+			_rows.append({"y": content + row * ROW_PITCH, "height": CARD_SIZE.y})
+			for column in range(COLUMNS):
+				var offset := row * COLUMNS + column
+				if offset >= entries.size():
+					break
+				var item: Dictionary = entries[offset]
+				item["column"] = column
+				item["contentY"] = content + row * ROW_PITCH
+				item["index"] = items.size()
+				items.append(item)
+		content += card_rows * ROW_PITCH + GROUP_GAP
+	_content_height = content
+	_build_scroll_stops()
 	_scroll_row = clampi(_scroll_row, 0, _max_scroll_row())
+	_inventory_scroll_row = clampi(_inventory_scroll_row, 0, _inventory_max_scroll_row())
+
+
+func _redraw() -> void:
+	queue_redraw()
+	if _view != null:
+		_view.queue_redraw()
+	if _drag_layer != null:
+		_drag_layer.queue_redraw()
 
 
 func _process(delta: float) -> void:
+	## Les couches ne se redessinent plus à chaque frame : seules les
+	## animations en cours demandent un rafraîchissement.
+	var animated := false
 	if _status_timer > 0.0:
 		_status_timer = maxf(0.0, _status_timer - delta)
 		if _status_timer == 0.0:
 			status = ""
-		queue_redraw()
+		animated = true
 	if _success_timer > 0.0:
 		_success_timer = maxf(0.0, _success_timer - delta)
-		queue_redraw()
+		animated = true
+	if _inventory_flash_timer > 0.0:
+		_inventory_flash_timer = maxf(0.0, _inventory_flash_timer - delta)
+		animated = true
+	if animated:
+		_redraw()
+
+
+func _set_status(message: String, is_error: bool, duration: float = 3.0) -> void:
+	status = message
+	status_error = is_error
+	_status_timer = duration
+	_redraw()
+
+
+# ---------------------------------------------------------------- dessin
 
 
 func _draw() -> void:
 	_draw_header()
 	_draw_inventory()
-	var current_group := ""
-	for index in range(items.size()):
-		var item: Dictionary = items[index]
-		if not _item_visible(item):
-			continue
-		var group := str(item["group"])
-		if group != current_group:
-			current_group = group
-			_draw_group_label(group, maxi(int(item["groupRow"]), _scroll_row))
-		_draw_item(item, index)
-	_draw_drag_card()
-	_draw_inventory_drag()
 	_draw_scroll_controls()
+	_draw_scroll_track()
 	_draw_description()
-	if _status_timer > 0.0 and not status.is_empty():
-		var color := Color(1.0, 0.45, 0.38, 0.95) if status_error else Color(0.48, 1.0, 0.66, 0.95)
-		draw_string(HangarAssets.font(), Vector2(292, 380), status,
-			HORIZONTAL_ALIGNMENT_LEFT, 288, 10, color)
+	_draw_trash()
 	if CLOSE_RECT.has_point(mouse_position):
 		draw_rect(CLOSE_RECT, Color(1, 1, 1, 0.08), true)
 
 
+func _text(canvas: CanvasItem, position: Vector2, value: String, size: int,
+		color: Color, width: float = -1.0,
+		align: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	canvas.draw_string(HangarAssets.font(), position, value, align, width, size, color)
+
+
 func _draw_header() -> void:
-	var font := HangarAssets.font()
+	var crystals := state.crystals if state != null else 0
+	_text(self, Vector2(GRID_LEFT, 40), "MODULES", 16, COLOR_TITLE, 200)
+	draw_line(Vector2(GRID_LEFT, 47), Vector2(GRID_LEFT + 4.0 * COLUMN_STEP
+		+ CARD_SIZE.x, 47), Color(0.14, 0.3, 0.34, 0.55), 1.0)
 	# Le fond du compteur de cristaux est déjà dessiné par la scène de base.
-	draw_string(font, Vector2(735, 28), str(state.crystals if state != null else 0),
-		HORIZONTAL_ALIGNMENT_RIGHT, 62, 13, Color(1.0, 0.9, 0.62, 0.95))
-	draw_string(font, Vector2(300, 36), "MODULES",
-		HORIZONTAL_ALIGNMENT_LEFT, 240, 18, Color(0.82, 0.9, 1.0, 0.95))
+	_text(self, Vector2(735, 28), str(crystals), 13, COLOR_GOLD, 62,
+		HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func _draw_scroll_controls() -> void:
+	var maximum := _max_scroll_row()
+	if maximum == 0:
+		return
+	for control in [[PREVIOUS_RECT, "^", _scroll_row > 0],
+			[NEXT_RECT, "v", _scroll_row < maximum]]:
+		var rect: Rect2 = control[0]
+		var enabled: bool = control[2]
+		var hovered := rect.has_point(mouse_position)
+		var fill := Color(0.05, 0.1, 0.13, 0.94)
+		if hovered and enabled:
+			fill = Color(0.08, 0.17, 0.2, 0.98)
+		draw_rect(rect, fill, true)
+		draw_rect(rect, Color(0.25, 0.88, 0.76, 0.75 if enabled else 0.2), false, 1.0)
+		_text(self, rect.position + Vector2(0, 14), str(control[1]), 11,
+			Color(0.78, 1.0, 0.94, 0.95 if enabled else 0.28),
+			rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _scroll_track_hit_rect() -> Rect2:
+	## La piste fait 4 px de large : la zone de clic est élargie à 16 px pour
+	## rester attrapable à la souris comme au doigt.
+	return Rect2(SCROLL_TRACK_RECT.position.x - 6.0, SCROLL_TRACK_RECT.position.y,
+		SCROLL_TRACK_RECT.size.x + 12.0, SCROLL_TRACK_RECT.size.y)
+
+
+func _scroll_thumb_rect() -> Rect2:
+	var height := maxf(28.0, SCROLL_TRACK_RECT.size.y * SHOP_VIEW_RECT.size.y
+		/ maxf(_content_height, 1.0))
+	var ratio := clampf(_scroll_offset() / _max_scroll_px(), 0.0, 1.0)
+	var y := SCROLL_TRACK_RECT.position.y + ratio * (SCROLL_TRACK_RECT.size.y - height)
+	return Rect2(SCROLL_TRACK_RECT.position.x, y, SCROLL_TRACK_RECT.size.x, height)
+
+
+func _draw_scroll_track() -> void:
+	if _max_scroll_row() == 0 or _max_scroll_px() <= 0.0:
+		return
+	var hot := _scroll_track_hit_rect().has_point(mouse_position)
+	draw_rect(SCROLL_TRACK_RECT, Color(0.06, 0.12, 0.15, 0.95), true)
+	draw_rect(_scroll_thumb_rect(),
+		Color(0.26, 0.62, 0.68, 1.0 if hot else 0.9), true)
+
+
+func _scroll_to_track(y: float) -> void:
+	var thumb := _scroll_thumb_rect()
+	var travel := maxf(1.0, SCROLL_TRACK_RECT.size.y - thumb.size.y)
+	var ratio := clampf((y - SCROLL_TRACK_RECT.position.y - thumb.size.y * 0.5)
+		/ travel, 0.0, 1.0)
+	_scroll_row = int(round(ratio * _max_scroll_row()))
+	_redraw()
+
+
+func _scrollbar_press(position: Vector2) -> bool:
+	if _max_scroll_row() == 0 or not _scroll_track_hit_rect().has_point(position):
+		return false
+	_scroll_drag_active = true
+	_scroll_to_track(position.y)
+	return true
+
+
+func _paint_shop(canvas: CanvasItem) -> void:
+	var scroll := _scroll_offset()
+	for value in _headers:
+		var header: Dictionary = value
+		var y := float(header["y"]) - scroll
+		if y < -GROUP_HEADER_HEIGHT or y > SHOP_VIEW_RECT.size.y:
+			continue
+		_paint_group_header(canvas, str(header["group"]), y)
+	for index in range(items.size()):
+		var item: Dictionary = items[index]
+		if not _item_visible(item):
+			continue
+		var local := _item_rect(index).position - SHOP_VIEW_RECT.position
+		var hovered := SHOP_VIEW_RECT.has_point(mouse_position) \
+			and _item_rect(index).has_point(mouse_position) \
+			and not _drag_active and _inventory_drag_id.is_empty()
+		_paint_card(canvas, item, Rect2(local, CARD_SIZE), index == selected_index,
+			hovered)
+	# Un dégradé au bas de la fenêtre signale la suite : la rangée suivante est
+	# volontairement coupée, comme dans une liste défilante, mais sans arête nette.
+	# En bas de liste, il disparaît pour ne pas assombrir le dernier bouton.
+	if _has_more_below():
+		for step in range(22):
+			var alpha := 0.02 + 0.045 * step
+			canvas.draw_rect(Rect2(0.0, SHOP_VIEW_RECT.size.y - 44.0 + step * 2.0,
+				495.0, 2.0), Color(0.01, 0.025, 0.045, alpha), true)
+
+
+func _paint_group_header(canvas: CanvasItem, group: String, y: float) -> void:
+	var baseline := y + 15.0
+	var center := GRID_LEFT + 2.0 * COLUMN_STEP + CARD_SIZE.x / 2.0 - SHOP_VIEW_RECT.position.x
+	var width := 150.0
+	_text(canvas, Vector2(center - width / 2.0, baseline), group, 13,
+		Color(0.58, 0.88, 0.9, 0.95), width, HORIZONTAL_ALIGNMENT_CENTER)
+	var label_width := HangarAssets.font().get_string_size(group,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var gap := label_width / 2.0 + 12.0
+	var left_start := GRID_LEFT - SHOP_VIEW_RECT.position.x
+	var right_end := GRID_LEFT + 4.0 * COLUMN_STEP + CARD_SIZE.x - SHOP_VIEW_RECT.position.x
+	canvas.draw_line(Vector2(left_start, baseline - 5.0),
+		Vector2(center - gap, baseline - 5.0), Color(0.12, 0.3, 0.34, 0.75), 1.0)
+	canvas.draw_line(Vector2(center + gap, baseline - 5.0),
+		Vector2(right_end, baseline - 5.0), Color(0.12, 0.3, 0.34, 0.75), 1.0)
+
+
+func _paint_card(canvas: CanvasItem, item: Dictionary, rect: Rect2, selected: bool,
+		hovered: bool, alpha: float = 1.0) -> void:
+	var premium := bool(item.get("premium", false))
+	var price := int(item.get("price", 0))
+	var affordable := state != null and not premium and state.crystals >= price
+	var buy_rect := Rect2(rect.position + Vector2(0, BUY_TOP),
+		Vector2(rect.size.x, BUY_HEIGHT))
+	var buy_hovered := hovered and buy_rect.has_point(mouse_position)
+
+	canvas.draw_rect(Rect2(rect.position + Vector2(0, 2), rect.size),
+		Color(0, 0, 0, 0.3 * alpha), true)
+	canvas.draw_rect(rect, Color(COLOR_CARD.r, COLOR_CARD.g, COLOR_CARD.b,
+		COLOR_CARD.a * alpha), true)
+	canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, TILE_HEIGHT)),
+		Color(COLOR_TILE.r, COLOR_TILE.g, COLOR_TILE.b, COLOR_TILE.a * alpha), true)
+	canvas.draw_line(rect.position + Vector2(1, 1),
+		rect.position + Vector2(rect.size.x - 1, 1), Color(1, 1, 1, 0.05 * alpha), 1.0)
+
+	var art: ShipModule = item.get("art") as ShipModule
+	_draw_module_art_on(canvas, art, rect.position + Vector2(rect.size.x / 2.0, 28.0),
+		0.78, alpha)
+	if premium:
+		canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)),
+			Color(0.85, 0.7, 0.35, 0.8 * alpha), true)
+
+	# Nom du module : dégradé au bas de la vignette, pour ne pas trancher l'art.
+	for step in range(4):
+		canvas.draw_rect(Rect2(rect.position + Vector2(0, TILE_HEIGHT - 15.0 + step * 4.0),
+			Vector2(rect.size.x, 4.0)),
+			Color(0.015, 0.04, 0.06, (0.35 + 0.17 * step) * alpha), true)
+	_text(canvas, rect.position + Vector2(2, TILE_HEIGHT - 4.0),
+		str(item.get("shortName", "")).to_upper(), 7,
+		Color(0.78, 0.9, 0.97, 0.95 * alpha), rect.size.x - 4,
+		HORIZONTAL_ALIGNMENT_CENTER)
+
+	# Niveau, en pastille sur la vignette.
+	canvas.draw_rect(Rect2(rect.position + Vector2(3, 3), Vector2(21, 11)),
+		Color(0.02, 0.06, 0.09, 0.82 * alpha), true)
+	canvas.draw_rect(Rect2(rect.position + Vector2(3, 3), Vector2(21, 11)),
+		Color(0.18, 0.45, 0.45, 0.7 * alpha), false, 1.0)
+	_text(canvas, rect.position + Vector2(3, 12), "N%d" % int(item.get("level", 1)),
+		8, Color(0.6, 0.92, 0.86, 0.95 * alpha), 21, HORIZONTAL_ALIGNMENT_CENTER)
+
+	# Prix, sur le bandeau du bas.
+	var price_rect := Rect2(rect.position + Vector2(0, PRICE_TOP),
+		Vector2(rect.size.x, PRICE_HEIGHT))
+	canvas.draw_rect(price_rect, Color(0.02, 0.05, 0.08, 0.95 * alpha), true)
+	canvas.draw_line(price_rect.position, price_rect.position + Vector2(rect.size.x, 0),
+		Color(0.14, 0.3, 0.35, 0.8 * alpha), 1.0)
+	if premium:
+		_text(canvas, price_rect.position + Vector2(0, 11), "$", 9,
+			Color(COLOR_GOLD.r, COLOR_GOLD.g, COLOR_GOLD.b, alpha), rect.size.x,
+			HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		_draw_gem(canvas, price_rect.position + Vector2(10, 7.5), 3.6,
+			Color(0.45, 0.86, 1.0, alpha))
+		_text(canvas, price_rect.position + Vector2(16, 11), str(price), 9,
+			Color(1.0, 0.87, 0.6, alpha))
+
+	# Bouton d'achat.
+	var fill := Color(0.06, 0.2, 0.16, 0.95 * alpha)
+	var edge := Color(0.25, 0.83, 0.6, 0.9 * alpha)
+	var label := "ACHETER"
+	var label_color := Color(0.74, 1.0, 0.89, alpha)
+	if buy_hovered and affordable:
+		fill = Color(0.08, 0.3, 0.23, 0.98 * alpha)
+		edge = Color(0.36, 0.96, 0.73, alpha)
+	elif premium:
+		fill = Color(0.18, 0.15, 0.08, 0.95 * alpha)
+		edge = Color(0.62, 0.51, 0.26, 0.9 * alpha)
+		label = "PREMIUM"
+		label_color = Color(0.95, 0.83, 0.55, alpha)
+	elif not affordable:
+		fill = Color(0.08, 0.11, 0.14, 0.92 * alpha)
+		edge = Color(0.2, 0.27, 0.31, 0.9 * alpha)
+		label_color = Color(0.44, 0.53, 0.6, alpha)
+		if buy_hovered:
+			fill = Color(0.12, 0.16, 0.2, 0.95 * alpha)
+	canvas.draw_rect(buy_rect, fill, true)
+	canvas.draw_rect(buy_rect, edge, false, 1.0)
+	_text(canvas, buy_rect.position + Vector2(0, 16), label, 8, label_color,
+		buy_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+
+	var border := Color(COLOR_BORDER.r, COLOR_BORDER.g, COLOR_BORDER.b,
+		COLOR_BORDER.a * alpha)
+	if selected:
+		border = Color(COLOR_ACCENT.r, COLOR_ACCENT.g, COLOR_ACCENT.b, alpha)
+	elif hovered:
+		border = Color(0.3, 0.62, 0.68, 0.95 * alpha)
+	canvas.draw_rect(rect, border, false, 1.5 if selected else 1.0)
+
+	var index := int(item.get("index", -1))
+	if index == _success_index and _success_timer > 0.0:
+		canvas.draw_rect(rect, Color(0.45, 1.0, 0.7, _success_timer * 0.5), true)
+
+
+func _draw_gem(canvas: CanvasItem, center: Vector2, radius: float, color: Color) -> void:
+	canvas.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(-radius, 0),
+		center + Vector2(0, -radius * 1.35),
+		center + Vector2(radius, 0),
+		center + Vector2(0, radius * 1.35),
+	]), color)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(-radius, 0),
+		center + Vector2(0, radius * 1.35),
+		center + Vector2(0, 0),
+	]), Color(1, 1, 1, color.a * 0.35))
+
+
+func _paint_overlay(canvas: CanvasItem) -> void:
+	_paint_drag(canvas)
+	_paint_toast(canvas)
+
+
+func _paint_drag(canvas: CanvasItem) -> void:
+	if _drag_active and drag_index >= 0 and drag_index < items.size():
+		var item: Dictionary = items[drag_index]
+		var rect := Rect2(mouse_position - CARD_SIZE / 2.0, CARD_SIZE)
+		_paint_card(canvas, item, rect, false, false, 0.95)
+		var edge := COLOR_ACCENT if _drop_is_valid(drag_index) else COLOR_DANGER
+		canvas.draw_rect(rect.grow(1.5), edge, false, 2.0)
+		return
+	if _inventory_drag_id.is_empty() or state == null:
+		return
+	var module := state.get_module(_inventory_drag_id)
+	if module == null:
+		return
+	_draw_module_art_on(canvas, module, mouse_position, 0.72, 0.95)
+	var preview := _sell_preview(_inventory_drag_id)
+	var color := COLOR_ACCENT if bool(preview.get("ok", false)) else COLOR_DANGER
+	canvas.draw_string(HangarAssets.font(), mouse_position + Vector2(-80, -40),
+		"VENDRE" if bool(preview.get("ok", false)) else str(preview.get("reason", "")),
+		HORIZONTAL_ALIGNMENT_CENTER, 160, 9, color)
+
+
+func _draw_inventory() -> void:
+	if state == null:
+		return
+	var store := _inventory_modules()
+	var dragging := _drag_active and drag_index >= 0 and drag_index < items.size()
+	var valid := dragging and _drop_is_valid(drag_index)
+	var edge := Color(0.34, 0.95, 0.67, 0.85) if valid \
+		else Color(1.0, 0.43, 0.36, 0.9)
+	if dragging:
+		var hovered := INVENTORY_RECT.has_point(mouse_position)
+		draw_rect(INVENTORY_RECT, Color(0.28, 0.9, 0.58, 0.12 if valid else 0.09), true)
+		draw_rect(INVENTORY_RECT, edge, false, 2.0 if hovered else 1.0)
+		_text(self, Vector2(12, 36), _drop_hint(drag_index), 9, edge, 180)
+	else:
+		_text(self, Vector2(12, 36), "INVENTAIRE", 10,
+			Color(0.64, 0.86, 0.82, 0.95), 120)
+		_text(self, Vector2(96, 36), str(store.size()), 10, COLOR_GOLD, 68,
+			HORIZONTAL_ALIGNMENT_RIGHT)
+	draw_line(Vector2(12, 42), Vector2(168, 42), Color(0.16, 0.38, 0.4, 0.7), 1.0)
+
+	var visible := _inventory_visible_modules(store)
+	var hovered_module := _inventory_hover_module()
+	for index in range(visible.size()):
+		var module: ShipModule = visible[index]
+		var rect := _inventory_slot_rect(index)
+		var selected := module.id == _inventory_selected_id
+		var hover := hovered_module != null and hovered_module.id == module.id
+		draw_rect(rect, Color(0.03, 0.06, 0.09, 0.62), true)
+		var slot_edge := Color(0.1, 0.2, 0.24, 0.9)
+		if selected:
+			slot_edge = COLOR_ACCENT
+		elif hover:
+			slot_edge = Color(0.3, 0.62, 0.68, 0.9)
+		draw_rect(rect, slot_edge, false, 1.0)
+		if dragging and INVENTORY_RECT.has_point(mouse_position):
+			draw_rect(rect.grow(-1.0), Color(0.32, 0.95, 0.6, 0.08), true)
+		if module.location == "ship":
+			draw_circle(rect.position + Vector2(rect.size.x - 7.0, 7.0), 2.4,
+				Color(0.35, 0.8, 0.95, 0.9))
+		if module.id == _inventory_drag_id:
+			continue
+		_draw_module_art_on(self, module, rect.get_center(), 0.54)
+		if module.id == _inventory_flash_id and _inventory_flash_timer > 0.0:
+			draw_rect(rect.grow(1.0), Color(0.4, 1.0, 0.7, _inventory_flash_timer), false,
+				2.0)
+	_draw_inventory_scroll()
+	_draw_inventory_hint(hovered_module)
+
+
+func _draw_inventory_scroll() -> void:
+	var maximum := _inventory_max_scroll_row()
+	if maximum == 0:
+		return
+	for control in [[INVENTORY_PREV_RECT, "^", _inventory_scroll_row > 0],
+			[INVENTORY_NEXT_RECT, "v", _inventory_scroll_row < maximum]]:
+		var rect: Rect2 = control[0]
+		var enabled: bool = control[2]
+		draw_rect(rect, Color(0.09, 0.16, 0.2, 0.9), true)
+		draw_rect(rect, Color(0.32, 0.8, 0.72, 0.6 if enabled else 0.2), false, 1.0)
+		_text(self, rect.position + Vector2(0, 13), str(control[1]), 9,
+			Color(0.8, 0.95, 0.9, 0.95 if enabled else 0.3), rect.size.x,
+			HORIZONTAL_ALIGNMENT_CENTER)
+	_text(self, Vector2(32, 300), "%d / %d" % [_inventory_scroll_row + 1, maximum + 1],
+		9, COLOR_MUTED, 120, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _draw_inventory_hint(hovered_module: ShipModule) -> void:
+	var text := ""
+	var color := COLOR_MUTED
+	if not _inventory_drag_id.is_empty():
+		text = "Relâchez sur VENDRE"
+		color = COLOR_GOLD
+	else:
+		var module := hovered_module
+		if module == null and not _inventory_selected_id.is_empty():
+			module = state.get_module(_inventory_selected_id)
+		if module != null:
+			var title := DataStore.get_text(module.name_key, "default")
+			if title.is_empty():
+				title = module.name_key
+			text = "%s%s  ·  N%d" % ["Équipé · " if module.location == "ship" else "",
+				title, module.level]
+		else:
+			text = "Glissez un module vers VENDRE"
+	_text(self, Vector2(12, 332), text, 8, color, 164)
+
+
+func _draw_description() -> void:
+	var item := _focus_shop_item()
+	var module := _focus_inventory_module()
+	if not item.is_empty():
+		var title := "%s%s  ·  Niv. %d" % [
+			"★ " if bool(item.get("premium", false)) else "",
+			str(item.get("shortName", "")), int(item.get("level", 1))]
+		_text(self, Vector2(196, 410), title, 11, Color(0.93, 0.87, 1.0, 0.98), 210)
+		_draw_values(_shop_values(item))
+		_draw_hint(_shop_hint(item))
+		return
+	if module != null:
+		var title := DataStore.get_text(module.name_key, "default")
+		if title.is_empty():
+			title = module.name_key
+		_text(self, Vector2(196, 410), "%s%s  ·  Niv. %d" % [
+			"★ " if module.premium else "", title, module.level], 11,
+			Color(0.93, 0.87, 1.0, 0.98), 210)
+		_draw_values(_module_values(module))
+		_draw_hint(_inventory_hint(module))
+		return
+	_text(self, Vector2(196, 410), "Sélectionnez un module", 10,
+		Color(0.58, 0.72, 0.8, 0.85), 210)
+	_text(self, Vector2(196, 430), "ACHETER ou glisser dans l'inventaire",
+		9, COLOR_MUTED, 210)
+
+
+func _draw_values(values: Array) -> void:
+	for index in range(values.size()):
+		var column := index % 3
+		var row := index / 3
+		var pair: Array = values[index]
+		_text(self, Vector2(196 + column * 71, 425 + row * 13),
+			"%s %s" % [pair[0], pair[1]], 9, Color(0.8, 0.89, 0.94, 0.92), 69)
+
+
+func _draw_hint(value: String) -> void:
+	_text(self, Vector2(196, 455), value, 9, COLOR_MUTED, 212)
+
+
+func _paint_toast(canvas: CanvasItem) -> void:
+	## Retour d'achat ou de refus, au-dessus de la grille : le joueur voit la
+	## réponse sans quitter la carte qu'il vient de cliquer.
+	if _status_timer <= 0.0 or status.is_empty():
+		return
+	var fade := clampf(_status_timer / 0.35, 0.0, 1.0)
+	var rect := Rect2(290, 350, 400, 26)
+	var color := COLOR_DANGER if status_error else Color(0.4, 1.0, 0.7, 1.0)
+	canvas.draw_rect(rect, Color(0.015, 0.04, 0.06, 0.92 * fade), true)
+	canvas.draw_rect(rect, Color(color.r, color.g, color.b, 0.85 * fade), false, 1.0)
+	canvas.draw_string(HangarAssets.font(), rect.position + Vector2(0, 17), status,
+		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 9,
+		Color(color.r, color.g, color.b, 0.98 * fade))
+
+
+func trash_preview() -> Dictionary:
+	## Aperçu de la revente : dès qu'un module d'inventaire est sélectionné, le
+	## panneau VENDRE annonce son montant exact, comme `TRASH2` dans
+	## `descModule` de l'original. Pendant le glissement, c'est le module
+	## réellement saisi qui compte.
+	var focus_id := _inventory_drag_id
+	if focus_id.is_empty():
+		focus_id = _inventory_selected_id
+	if focus_id.is_empty():
+		return {}
+	return _sell_preview(focus_id)
+
+
+func _draw_trash() -> void:
+	var font := HangarAssets.font()
+	var dragging := not _inventory_drag_id.is_empty()
+	var preview := trash_preview()
+	var focused := not preview.is_empty()
+	var valid := bool(preview.get("ok", false))
+	var edge := COLOR_ACCENT if valid else COLOR_DANGER
+	if dragging:
+		draw_rect(TRASH_RECT, Color(0.3, 0.95, 0.6, 0.12) if valid
+			else Color(1.0, 0.4, 0.3, 0.1), true)
+		draw_rect(TRASH_RECT, edge, false, 2.0)
+	elif focused:
+		## Sélection au repos : un liseré discret annonce la cible sans imiter
+		## l'état actif d'un glissement en cours.
+		draw_rect(TRASH_RECT, edge, false, 1.0)
+	draw_string(font, TRASH_RECT.position + Vector2(0, 20), "VENDRE",
+		HORIZONTAL_ALIGNMENT_CENTER, TRASH_RECT.size.x, 12,
+		Color(1.0, 0.86, 0.68, 0.96))
+	if focused:
+		if valid:
+			draw_string(font, TRASH_RECT.position + Vector2(0, 41),
+				"Vendre +%d" % int(preview.get("refund", 0)),
+				HORIZONTAL_ALIGNMENT_CENTER, TRASH_RECT.size.x, 10, edge)
+			draw_string(font, TRASH_RECT.position + Vector2(0, 55),
+				"Relâchez ici" if dragging else "Glissez vers VENDRE",
+				HORIZONTAL_ALIGNMENT_CENTER, TRASH_RECT.size.x, 8,
+				Color(0.75, 0.85, 0.88, 0.8))
+		else:
+			## La raison détaillée est dans la description (plus large) : ici on
+			## évite d'inviter à un geste qui sera refusé.
+			draw_string(font, TRASH_RECT.position + Vector2(0, 41),
+				"Vente impossible", HORIZONTAL_ALIGNMENT_CENTER,
+				TRASH_RECT.size.x, 10, edge)
+			draw_string(font, TRASH_RECT.position + Vector2(0, 55),
+				"Voir la description", HORIZONTAL_ALIGNMENT_CENTER,
+				TRASH_RECT.size.x, 8, Color(0.75, 0.85, 0.88, 0.8))
+	else:
+		draw_string(font, TRASH_RECT.position + Vector2(0, 39),
+			"Glissez un module de l'inventaire", HORIZONTAL_ALIGNMENT_CENTER,
+			TRASH_RECT.size.x, 8, Color(0.62, 0.76, 0.8, 0.8))
+		draw_string(font, TRASH_RECT.position + Vector2(0, 53),
+			"Revente : moitié du prix", HORIZONTAL_ALIGNMENT_CENTER,
+			TRASH_RECT.size.x, 8, Color(0.52, 0.66, 0.7, 0.7))
+
+
+func _draw_module_art_on(canvas: CanvasItem, module: ShipModule, center: Vector2,
+		art_scale: float, alpha: float = 1.0) -> void:
+	if module == null:
+		return
+	var layers: Array = []
+	for value in HangarAssets.module_layers(module):
+		if typeof(value) != TYPE_DICTIONARY:
+			continue
+		var layer: Dictionary = value
+		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
+		var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
+		# La barre de vie du hangar n'est pas une partie de l'icône boutique.
+		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
+			continue
+		layers.append(layer)
+	HangarAssets.draw_layers(canvas, center, layers, art_scale, alpha)
+
+
+# ------------------------------------------------------------- description
+
+
+func _focus_shop_item() -> Dictionary:
+	if selected_index >= 0 and selected_index < items.size():
+		return items[selected_index]
+	return {}
+
+
+func _focus_inventory_module() -> ShipModule:
+	if state == null or _inventory_selected_id.is_empty():
+		return null
+	return state.get_module(_inventory_selected_id)
+
+
+func _shop_values(item: Dictionary) -> Array:
+	var values: Array = []
+	if bool(item.get("premium", false)):
+		values.append(["Prix", "$"])
+	else:
+		values.append(["Prix", str(int(item.get("price", 0)))])
+	var art: ShipModule = item.get("art") as ShipModule
+	if art != null:
+		_append_stats(values, art)
+	return values.slice(0, 6)
+
+
+func _module_values(module: ShipModule) -> Array:
+	var values: Array = []
+	var quote := state.sell_preview(module.id) if state != null else {}
+	var refund := int(quote.get("refund", ProgressRules.sell_price(
+		module.paid_price if module.paid_price > 0 else module.price)))
+	values.append(["Valeur", str(refund)])
+	_append_stats(values, module)
+	return values.slice(0, 6)
+
+
+func _append_stats(values: Array, module: ShipModule) -> void:
+	values.append(["PV", str(int(module.stat("HP", 0)))])
+	if int(module.stat("damage", 0)) > 0:
+		values.append(["Dégâts", str(int(module.stat("damage", 0)))])
+	if int(module.stat("range", 0)) > 0:
+		values.append(["Portée", str(int(module.stat("range", 0)))])
+	if float(module.stat("delay", 0)) > 0:
+		values.append(["Recharge", "%.2f s" % (float(module.stat("delay")) / 60.0)])
+	if int(module.stat("capacity", 0)) > 0:
+		values.append(["Capacité", str(int(module.stat("capacity", 0)))])
+	if int(module.stat("fuel", 0)) > 0:
+		values.append(["Carburant", str(int(module.stat("fuel", 0)))])
+
+
+func _shop_hint(item: Dictionary) -> String:
+	if bool(item.get("premium", false)):
+		return "Achat intégré indisponible"
+	if state == null or state.crystals < int(item.get("price", 0)):
+		return "Cristaux insuffisants : %d requis" % int(item.get("price", 0))
+	return "ACHETER  ·  ou glisser vers l'inventaire"
+
+
+func _inventory_hint(module: ShipModule) -> String:
+	var preview := _sell_preview(module.id)
+	if not bool(preview.get("ok", false)):
+		return str(preview.get("reason", "Revente impossible"))
+	return "Vendre +%d  ·  glissez vers VENDRE" % int(preview.get("refund", 0))
+
+
+# --------------------------------------------------------------- inventaire
 
 
 func _inventory_modules() -> Array:
-	## Tout ce que le joueur possède, équipé ou au stock : c'est l'inventaire
-	## visible à gauche. Les achats récents sont ajoutés au stock et arrivent
-	## donc en fin de liste grâce à leur identifiant croissant.
+	## Tout ce que le joueur possède, équipé ou au stock : l'inventaire du
+	## shop montre les deux, avec un point sur les modules équipés. Les achats
+	## récents arrivent en fin de liste grâce à leur identifiant croissant.
 	if state == null:
 		return []
 	var result: Array = []
@@ -193,8 +847,6 @@ func _inventory_modules() -> Array:
 
 
 func _inventory_visible_modules(modules: Array = []) -> Array:
-	## Le panneau garde une grille de six rangées, mais l'inventaire peut
-	## défiler : tous les modules possédés restent donc vendables.
 	var store := modules if not modules.is_empty() else _inventory_modules()
 	var max_slots := INVENTORY_COLUMNS * INVENTORY_VISIBLE_ROWS
 	if store.size() <= max_slots:
@@ -212,200 +864,115 @@ func _inventory_max_scroll_row() -> int:
 func _scroll_inventory_by(rows: int) -> void:
 	_inventory_scroll_row = clampi(_inventory_scroll_row + rows, 0,
 		_inventory_max_scroll_row())
-	queue_redraw()
+	_redraw()
+
+
+func _inventory_slot_rect(index: int) -> Rect2:
+	var column := index % INVENTORY_COLUMNS
+	var row := index / INVENTORY_COLUMNS
+	return Rect2(INVENTORY_GRID_LEFT + column * INVENTORY_CELL_STEP,
+		INVENTORY_GRID_TOP + row * INVENTORY_CELL_STEP, INVENTORY_SLOT,
+		INVENTORY_SLOT)
 
 
 func _inventory_slot_center(index: int) -> Vector2:
-	var column := index % INVENTORY_COLUMNS
-	var row := index / INVENTORY_COLUMNS
-	return INVENTORY_RECT.position + Vector2(
-		29.0 + column * INVENTORY_CELL_STEP,
-		34.0 + row * INVENTORY_CELL_STEP)
+	return _inventory_slot_rect(index).get_center()
 
 
-func _draw_inventory() -> void:
-	if state == null:
-		return
-	var font := HangarAssets.font()
-	var store := _inventory_modules()
-	var dragging := _drag_active and drag_index >= 0 and drag_index < items.size()
-	var valid := dragging and _drop_is_valid(drag_index)
-	var edge := Color(0.34, 0.95, 0.67, 0.85) if valid \
-		else Color(1.0, 0.43, 0.36, 0.9)
-	if dragging:
-		draw_string(font, Vector2(12, 22), _drop_hint(drag_index),
-			HORIZONTAL_ALIGNMENT_LEFT, 188, 9, edge)
-	else:
-		var page := ""
-		var max_row := _inventory_max_scroll_row()
-		if max_row > 0:
-			page = "  %d/%d" % [_inventory_scroll_row + 1, max_row + 1]
-		draw_string(font, Vector2(12, 22), "INVENTAIRE  %d%s" % [store.size(), page],
-			HORIZONTAL_ALIGNMENT_LEFT, 188, 9, Color(0.64, 0.86, 0.82, 0.9))
-	if dragging:
-		var hovered := INVENTORY_RECT.has_point(mouse_position)
-		var fill := Color(0.28, 0.9, 0.58, 0.13 if valid else 0.10)
-		draw_rect(INVENTORY_RECT, fill, true)
-		draw_rect(INVENTORY_RECT, edge, false, 2.0 if hovered else 1.0)
-	var visible := _inventory_visible_modules(store)
+func _inventory_hover_module() -> ShipModule:
+	if state == null or _drag_active or not _inventory_drag_id.is_empty():
+		return null
+	if not INVENTORY_RECT.has_point(mouse_position):
+		return null
+	return _inventory_module_at(mouse_position)
+
+
+func _inventory_module_at(position: Vector2) -> ShipModule:
+	var visible := _inventory_visible_modules()
 	for index in range(visible.size()):
-		var center := _inventory_slot_center(index)
-		if dragging and INVENTORY_RECT.has_point(mouse_position):
-			draw_rect(Rect2(center - Vector2(23, 23), Vector2(46, 46)),
-				Color(0.32, 0.95, 0.6, 0.16), true)
-		if visible[index].id == _inventory_drag_id:
-			continue
-		_draw_module_art(visible[index], center, 0.58)
-	_draw_inventory_scroll()
-	_draw_sell_box()
+		if _inventory_slot_rect(index).has_point(position):
+			return visible[index] as ShipModule
+	return null
 
 
-func _draw_inventory_scroll() -> void:
-	if _inventory_max_scroll_row() == 0:
+# -------------------------------------------------------------- défilement
+
+
+func _max_scroll_px() -> float:
+	return maxf(0.0, _content_height - SHOP_VIEW_RECT.size.y)
+
+
+func _build_scroll_stops() -> void:
+	## Une position par début de rangée, plus le bas exact du contenu : la
+	## dernière rangée reste entièrement atteignable, même quand elle commence
+	## sous le bas de la fenêtre.
+	_stops.clear()
+	var maximum := _max_scroll_px()
+	if maximum <= 0.01:
+		_stops.append(0.0)
 		return
-	var font := HangarAssets.font()
-	for value in [[INVENTORY_PREV_RECT, "^", _inventory_scroll_row > 0],
-			[INVENTORY_NEXT_RECT, "v", _inventory_scroll_row < _inventory_max_scroll_row()]]:
-		var rect: Rect2 = value[0]
-		var enabled: bool = value[2]
-		draw_rect(rect, Color(0.09, 0.16, 0.2, 0.9), true)
-		draw_rect(rect, Color(0.32, 0.8, 0.72, 0.6 if enabled else 0.2), false, 1.0)
-		draw_string(font, rect.position + Vector2(0, 12), str(value[1]),
-			HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 9,
-			Color(0.8, 0.95, 0.9, 0.95 if enabled else 0.3))
+	for row in _rows:
+		var y := float(row["y"])
+		if y < maximum - 0.01:
+			_stops.append(y)
+	_stops.append(maximum)
 
 
-func _draw_sell_box() -> void:
-	if _drag_active:
-		## Pendant l'achat, tout le panneau est une cible de dépôt : l'encart de
-		## revente ne doit pas suggérer qu'une carte de boutique s'y vend.
-		return
-	var font := HangarAssets.font()
-	var active := not _inventory_drag_id.is_empty()
-	var preview := _sell_preview(_inventory_drag_id) if active else {}
-	var valid := bool(preview.get("ok", false))
-	var hovered := SELL_RECT.has_point(mouse_position)
-	var edge := Color(0.9, 0.65, 0.35, 0.55)
-	var fill := Color(0.12, 0.16, 0.2, 0.78)
-	var text := "VENDRE  ·  glissez un module ici"
-	var text_color := Color(1.0, 0.88, 0.62, 0.95)
-	if active:
-		edge = Color(0.34, 0.95, 0.67, 0.9) if valid \
-			else Color(1.0, 0.43, 0.36, 0.9)
-		fill = Color(0.28, 0.9, 0.58, 0.13) if valid \
-			else Color(1.0, 0.43, 0.36, 0.1)
-		text = "Vendre +%d" % int(preview.get("refund", 0)) if valid \
-			else str(preview.get("reason", "Revente impossible"))
-		text_color = edge
-	elif hovered:
-		edge = Color(0.9, 0.65, 0.35, 0.9)
-	draw_rect(SELL_RECT, fill, true)
-	draw_rect(SELL_RECT, edge, false, 1.0)
-	draw_string(font, SELL_RECT.position + Vector2(0, 22), text,
-		HORIZONTAL_ALIGNMENT_CENTER, SELL_RECT.size.x, 9, text_color)
-
-
-func _draw_inventory_drag() -> void:
-	if _inventory_drag_id.is_empty() or state == null:
-		return
-	var module := state.get_module(_inventory_drag_id)
-	if module == null:
-		return
-	_draw_module_art(module, mouse_position, 0.58, 0.92)
-
-
-func _draw_module_art(module: ShipModule, center: Vector2, art_scale: float,
-		alpha: float = 0.95) -> void:
-	if module == null:
-		return
-	var layers: Array = []
-	for value in HangarAssets.module_layers(module):
-		if typeof(value) != TYPE_DICTIONARY:
-			continue
-		var layer: Dictionary = value
-		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
-		var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
-		# La barre de vie du hangar n'est pas une partie de l'icône boutique.
-		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
-			continue
-		layers.append(layer)
-	HangarAssets.draw_layers(self, center, layers, art_scale, alpha)
-
-
-func _draw_group_label(group: String, row: int) -> void:
-	var position := Vector2(226, ORIGIN.y + (row - _scroll_row) * ROW_STEP + 30)
-	draw_string(HangarAssets.font(), position, group,
-		HORIZONTAL_ALIGNMENT_LEFT, 60, 9, Color(0.62, 0.85, 0.88, 0.85))
+func _scroll_offset() -> float:
+	if _stops.is_empty():
+		return 0.0
+	return float(_stops[clampi(_scroll_row, 0, _stops.size() - 1)])
 
 
 func _max_scroll_row() -> int:
-	return maxi(0, _row_count - VISIBLE_ROWS)
+	return maxi(0, _stops.size() - 1)
 
 
-func _item_visible(item: Dictionary) -> bool:
-	var row := int(item["row"])
-	return row >= _scroll_row and row < _scroll_row + VISIBLE_ROWS
+func _has_more_below() -> bool:
+	## Vrai tant qu'il reste du contenu sous la fenêtre : c'est ce qui justifie
+	## le dégradé du bas. À l'arrêt final, le dégradé s'efface.
+	return _max_scroll_px() - _scroll_offset() > 1.0
 
 
 func _scroll_by(rows: int) -> void:
 	_scroll_row = clampi(_scroll_row + rows, 0, _max_scroll_row())
-	queue_redraw()
-
-
-func _draw_scroll_controls() -> void:
-	if _max_scroll_row() == 0:
-		return
-	for control in [[PREVIOUS_RECT, "<", _scroll_row > 0],
-			[NEXT_RECT, ">", _scroll_row < _max_scroll_row()]]:
-		var rect: Rect2 = control[0]
-		var enabled: bool = control[2]
-		draw_rect(rect, Color(0.09, 0.16, 0.2, 0.92), true)
-		draw_rect(rect, Color(0.32, 0.8, 0.72, 0.7 if enabled else 0.25), false)
-		draw_string(HangarAssets.font(), rect.position + Vector2(0, 18), str(control[1]),
-			HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 13,
-			Color(0.8, 0.95, 0.9, 0.95 if enabled else 0.3))
+	_redraw()
 
 
 func _item_rect(index: int) -> Rect2:
 	if index < 0 or index >= items.size():
 		return Rect2()
 	var item: Dictionary = items[index]
-	return Rect2(ORIGIN + Vector2(
-		float(item["column"]) * COLUMN_STEP,
-		(float(item["row"]) - _scroll_row) * ROW_STEP), CARD_SIZE)
+	return Rect2(Vector2(GRID_LEFT + float(item["column"]) * COLUMN_STEP,
+		SHOP_VIEW_RECT.position.y + float(item["contentY"]) - _scroll_offset()),
+		CARD_SIZE)
 
 
-func _draw_item(item: Dictionary, index: int) -> void:
+func _item_visible(item: Dictionary) -> bool:
+	var index := int(item.get("index", -1))
+	if index < 0:
+		return false
 	var rect := _item_rect(index)
-	var hovered := rect.has_point(mouse_position)
-	var selected := index == selected_index
-	if index == _success_index and _success_timer > 0.0:
-		draw_rect(rect.grow(3.0), Color(0.45, 1.0, 0.7, _success_timer * 0.6), true)
-	var background := Color(0.07, 0.12, 0.18, 0.88)
-	if selected:
-		background = Color(0.12, 0.24, 0.25, 0.94)
-	elif hovered:
-		background = Color(0.1, 0.17, 0.23, 0.94)
-	draw_rect(rect, background, true)
-	draw_rect(rect, Color(0.32, 0.8, 0.72, 0.7 if selected else 0.3), false, 1.0)
-	_draw_card_content(item, rect)
+	return rect.end.y > SHOP_VIEW_RECT.position.y \
+		and rect.position.y < SHOP_VIEW_RECT.end.y
 
 
-func _draw_card_content(item: Dictionary, rect: Rect2, alpha: float = 1.0) -> void:
-	var type_id := int(item["type"])
-	var level := int(item["level"])
-	var module := catalog.make_module(type_id, level, "store")
-	_draw_module_art(module, rect.get_center() + Vector2(0, -12), 0.48, alpha)
-	draw_string(HangarAssets.font(), rect.position + Vector2(2, 53),
-		str(item["shortName"]), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 4, 7,
-		Color(0.82, 0.92, 1.0, 0.9 * alpha))
-	draw_string(HangarAssets.font(), rect.position + Vector2(3, 10),
-		"L%d" % int(item["level"]), HORIZONTAL_ALIGNMENT_LEFT, 20, 8,
-		Color(0.62, 0.86, 0.78, 0.9 * alpha))
-	var price_text := "$" if bool(item["premium"]) else str(item["price"])
-	draw_string(HangarAssets.font(), rect.position + Vector2(2, 64),
-		price_text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 4, 9,
-		Color(1.0, 0.85, 0.55, 0.95 * alpha))
+func _buy_rect(index: int) -> Rect2:
+	var rect := _item_rect(index)
+	return Rect2(rect.position + Vector2(0, BUY_TOP),
+		Vector2(rect.size.x, BUY_HEIGHT))
+
+
+func _item_at(position: Vector2) -> int:
+	if not SHOP_VIEW_RECT.has_point(position):
+		return -1
+	for index in range(items.size()):
+		if _item_visible(items[index]) and _item_rect(index).has_point(position):
+			return index
+	return -1
+
+
+# ------------------------------------------------------------------ achat
 
 
 func _drop_is_valid(index: int) -> bool:
@@ -426,23 +993,38 @@ func _drop_hint(index: int) -> String:
 	return "Déposer pour acheter"
 
 
+func _purchase_item(index: int) -> void:
+	if state == null or index < 0 or index >= items.size():
+		return
+	selected_index = index
+	_inventory_selected_id = ""
+	var item: Dictionary = items[index]
+	if bool(item["premium"]):
+		_set_status("Achat premium indisponible sans IAP.", true)
+		Audio.play_sfx(15)
+		return
+	var result := state.buy_module(int(item["type"]), int(item["level"]))
+	if not bool(result.get("ok", false)):
+		if str(result.get("reason", "")) == "NOCRYSTALS":
+			_set_status("Cristaux insuffisants : %d requis" % int(item["price"]), true)
+		else:
+			_set_status(str(result.get("reason", "Achat impossible")), true)
+		Audio.play_sfx(15)
+		return
+	_set_status("%s acheté" % str(item["shortName"]), false)
+	_success_index = index
+	_success_timer = 0.7
+	Audio.play_sfx(18)
+	_inventory_scroll_row = _inventory_max_scroll_row()
+	_inventory_flash_id = str(result.get("moduleId", ""))
+	_inventory_flash_timer = 1.0
+	state_changed.emit()
+
+
 func _sell_preview(module_id: String) -> Dictionary:
 	if state == null or module_id.is_empty():
 		return {"ok": false, "reason": ""}
-	var module := state.get_module(module_id)
-	if module == null:
-		return {"ok": false, "reason": "Module introuvable"}
-	if module.premium or ProgressRules.is_premium_type(module.type_id):
-		return {"ok": false, "reason": "Premium non revendable"}
-	if module.location == "ship":
-		## Acceptor vérifie le vaisseau après retrait : une cabine, du carburant
-		## et de la capacité doivent subsister.
-		var totals := state.totals()
-		if int(totals["cabins"]) - int(module.stat("control", 0)) <= 0 \
-				or int(totals["fuel"]) - int(module.stat("fuel", 0)) <= 0 \
-				or int(totals["capacity"]) - int(module.stat("capacity", 0)) <= 0:
-			return {"ok": false, "reason": "Vaisseau invalide"}
-	return {"ok": true, "refund": ProgressRules.sell_price(module.price)}
+	return state.sell_preview(module_id)
 
 
 func _sell_module(module_id: String) -> void:
@@ -450,57 +1032,23 @@ func _sell_module(module_id: String) -> void:
 		return
 	var preview := _sell_preview(module_id)
 	if not bool(preview.get("ok", false)):
-		status = str(preview.get("reason", "Revente impossible"))
-		status_error = true
-		_status_timer = 3.0
+		_set_status(str(preview.get("reason", "Revente impossible")), true)
 		Audio.play_sfx(15)
-		queue_redraw()
 		return
 	var result := state.sell_module(module_id)
 	if bool(result.get("ok", false)):
-		status = "Vendu : +%d cristaux" % int(result.get("refund", 0))
-		status_error = false
-		_status_timer = 3.0
+		_set_status("Vendu : +%d cristaux" % int(result.get("refund", 0)), false)
 		Audio.play_sfx(18)
+		if _inventory_selected_id == module_id:
+			_inventory_selected_id = ""
 		_inventory_scroll_row = mini(_inventory_scroll_row, _inventory_max_scroll_row())
 		state_changed.emit()
 	else:
-		status = str(result.get("reason", "Revente impossible"))
-		status_error = true
-		_status_timer = 3.0
+		_set_status(str(result.get("reason", "Revente impossible")), true)
 		Audio.play_sfx(15)
-	queue_redraw()
 
 
-func _draw_drag_card() -> void:
-	if not _drag_active or drag_index < 0 or drag_index >= items.size():
-		return
-	var item: Dictionary = items[drag_index]
-	var rect := Rect2(mouse_position - CARD_SIZE / 2.0, CARD_SIZE)
-	var edge := Color(0.34, 0.95, 0.67, 0.9) if _drop_is_valid(drag_index) \
-		else Color(1.0, 0.43, 0.36, 0.9)
-	draw_rect(rect, Color(0.07, 0.12, 0.18, 0.92), true)
-	draw_rect(rect, edge, false, 2.0)
-	_draw_card_content(item, rect, 0.92)
-
-
-func _draw_description() -> void:
-	if selected_index < 0 or selected_index >= items.size():
-		draw_string(HangarAssets.font(), Vector2(196, 408),
-			"Sélectionnez un module", HORIZONTAL_ALIGNMENT_LEFT, 300, 10,
-			Color(0.55, 0.7, 0.8, 0.8))
-		return
-	var item: Dictionary = items[selected_index]
-	var title := str(item["name"])
-	draw_string(HangarAssets.font(), Vector2(196, 407), title,
-		HORIZONTAL_ALIGNMENT_LEFT, 210, 11, Color(0.9, 0.82, 1.0, 0.96))
-	var price := "$" if bool(item["premium"]) else "%d cristaux" % int(item["price"])
-	draw_string(HangarAssets.font(), Vector2(196, 425), price,
-		HORIZONTAL_ALIGNMENT_LEFT, 210, 10, Color(1.0, 0.86, 0.6, 0.9))
-	var hint := "Achat intégré indisponible" if bool(item["premium"]) \
-		else "Glissez vers l'inventaire à gauche"
-	draw_string(HangarAssets.font(), Vector2(196, 443), hint,
-		HORIZONTAL_ALIGNMENT_LEFT, 210, 9, Color(0.6, 0.76, 0.84, 0.85))
+# ------------------------------------------------------------------ entrée
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -514,11 +1062,13 @@ func _gui_input(event: InputEvent) -> void:
 		if _touch_active:
 			return
 		var mouse := event as InputEventMouseButton
-		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,
+				MOUSE_BUTTON_WHEEL_DOWN]:
+			var step := -1 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1
 			if INVENTORY_RECT.has_point(mouse.position):
-				_scroll_inventory_by(-1 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
-			else:
-				_scroll_by(-1 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+				_scroll_inventory_by(step)
+			elif SHOP_VIEW_RECT.has_point(mouse.position):
+				_scroll_by(step)
 			accept_event()
 			return
 		if mouse.button_index == MOUSE_BUTTON_RIGHT:
@@ -536,20 +1086,43 @@ func _gui_input(event: InputEvent) -> void:
 		_touch_active = true
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
+			if SHOP_VIEW_RECT.has_point(touch.position):
+				_touch_scroll_pending = true
+				_touch_scroll_start = touch.position
+				_touch_scroll_last = touch.position.y
+				_touch_scroll_accum = 0.0
 			_begin_press(touch.position)
 		else:
-			_end_press(touch.position)
+			var scrolled := _touch_scroll_active or _touch_scroll_was_active
+			_touch_scroll_pending = false
+			_touch_scroll_active = false
+			_touch_scroll_was_active = false
+			if scrolled:
+				## Le geste était un défilement : il ne sélectionne ni n'achète.
+				_drag_active = false
+				drag_index = -1
+				_press_index = -1
+				_press_buy_index = -1
+				_redraw()
+			else:
+				_end_press(touch.position)
 			_touch_active = false
 		accept_event()
 	elif event is InputEventScreenDrag:
-		_touch_active = true
 		var drag := event as InputEventScreenDrag
+		if _scroll_drag_active:
+			_touch_active = true
+			_scroll_to_track(drag.position.y)
+			accept_event()
+			return
+		_touch_scroll(drag.position)
+		_touch_active = true
 		_move_pointer(drag.position, true)
 		accept_event()
 	elif event is InputEventKey:
 		var key := event as InputEventKey
 		if key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
-			if _drag_active or _press_index >= 0:
+			if _drag_active or _press_index >= 0 or not _inventory_drag_id.is_empty():
 				_cancel_drag()
 			else:
 				Audio.play_sfx(2)
@@ -557,22 +1130,62 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+func _touch_scroll(position: Vector2) -> void:
+	## Sur la grille, un glissement vertical fait défiler la liste ; un
+	## glissement plutôt horizontal continue de porter la carte (achat ou
+	## dépôt), comme à la souris.
+	if not _touch_scroll_pending or _max_scroll_row() == 0:
+		return
+	var dx := position.x - _touch_scroll_start.x
+	var dy := position.y - _touch_scroll_start.y
+	if not _touch_scroll_active:
+		if absf(dy) < 14.0:
+			return
+		if absf(dy) <= absf(dx) * 1.25:
+			_touch_scroll_pending = false
+			return
+		## Le doigt quitte le geste d'achat : on abandonne la carte sans
+		## passer par `_cancel_drag()`, qui couperait aussi le défilement.
+		_drag_active = false
+		drag_index = -1
+		_press_index = -1
+		_press_buy_index = -1
+		_hover_key = ""
+		_touch_active = true
+		_touch_scroll_active = true
+		_touch_scroll_was_active = true
+		_touch_scroll_accum = 0.0
+		_touch_scroll_last = _touch_scroll_start.y
+	_touch_scroll_accum += position.y - _touch_scroll_last
+	_touch_scroll_last = position.y
+	while absf(_touch_scroll_accum) >= TOUCH_SCROLL_STEP:
+		if _touch_scroll_accum > 0.0:
+			_scroll_by(-1)
+			_touch_scroll_accum -= TOUCH_SCROLL_STEP
+		else:
+			_scroll_by(1)
+			_touch_scroll_accum += TOUCH_SCROLL_STEP
+
+
 func _begin_press(position: Vector2) -> void:
 	mouse_position = position
 	_update_hover(position)
 	_press_index = -1
+	_press_buy_index = -1
+	_press_position = position
 	_inventory_press_id = ""
 	_inventory_drag_id = ""
 	if CLOSE_RECT.has_point(position):
 		Audio.play_sfx(2)
 		back_requested.emit()
-		queue_redraw()
 		return
 	if _max_scroll_row() > 0 and PREVIOUS_RECT.has_point(position):
 		_scroll_by(-1)
 		return
 	if _max_scroll_row() > 0 and NEXT_RECT.has_point(position):
 		_scroll_by(1)
+		return
+	if _scrollbar_press(position):
 		return
 	if _inventory_max_scroll_row() > 0 and INVENTORY_PREV_RECT.has_point(position):
 		_scroll_inventory_by(-1)
@@ -581,139 +1194,109 @@ func _begin_press(position: Vector2) -> void:
 		_scroll_inventory_by(1)
 		return
 	var index := _item_at(position)
-	_press_index = index
-	_press_position = position
-	if index >= 0 and index != selected_index:
+	if index >= 0:
+		_press_index = index
+		_press_buy_index = index if _buy_rect(index).has_point(position) else -1
 		selected_index = index
+		_inventory_selected_id = ""
 		status = ""
 		Audio.play_sfx(2)
-		_hover_key = "item:%d" % index
-	elif index < 0:
-		var module := _inventory_module_at(position)
-		if module != null:
-			_inventory_press_id = module.id
-			status = ""
-			Audio.play_sfx(2)
-	queue_redraw()
+		_redraw()
+		return
+	var module := _inventory_module_at(position)
+	if module != null:
+		_inventory_press_id = module.id
+		_inventory_selected_id = module.id
+		selected_index = -1
+		status = ""
+		Audio.play_sfx(2)
+	_redraw()
 
 
 func _move_pointer(position: Vector2, pressed: bool) -> void:
 	mouse_position = position
-	if _drag_active:
-		queue_redraw()
+	if _scroll_drag_active and pressed:
+		_scroll_to_track(position.y)
 		return
-	if not _inventory_drag_id.is_empty():
-		queue_redraw()
+	if _drag_active or not _inventory_drag_id.is_empty():
+		_redraw()
 		return
 	if _press_index >= 0 and pressed \
 			and position.distance_to(_press_position) >= DRAG_THRESHOLD:
 		drag_index = _press_index
 		_drag_active = true
+		_press_buy_index = -1
 		_hover_key = ""
-		queue_redraw()
+		_redraw()
 		return
 	if not _inventory_press_id.is_empty() and pressed \
 			and position.distance_to(_press_position) >= DRAG_THRESHOLD:
 		_inventory_drag_id = _inventory_press_id
 		_hover_key = ""
-		queue_redraw()
+		_redraw()
 		return
 	if not pressed:
 		_update_hover(position)
-		queue_redraw()
+		_redraw()
 
 
 func _end_press(position: Vector2) -> void:
 	mouse_position = position
+	_scroll_drag_active = false
 	var dragged := drag_index
 	var was_drag := _drag_active
 	var inventory_dragged := _inventory_drag_id
+	var press_index := _press_index
+	var press_buy := _press_buy_index
 	var dropped := was_drag and dragged >= 0 and INVENTORY_RECT.has_point(position)
 	_drag_active = false
 	drag_index = -1
 	_press_index = -1
+	_press_buy_index = -1
 	_inventory_press_id = ""
 	_inventory_drag_id = ""
 	if not inventory_dragged.is_empty():
-		if SELL_RECT.has_point(position):
+		if TRASH_RECT.has_point(position):
 			_sell_module(inventory_dragged)
 		else:
-			status = "Déposez le module dans l'encart VENDRE."
-			status_error = true
-			_status_timer = 2.0
+			_set_status("Déposez le module dans la zone VENDRE.", true, 2.0)
 	elif dropped:
 		_purchase_item(dragged)
 	elif was_drag:
-		status = "Déposez le module dans l'inventaire à gauche."
-		status_error = true
-		_status_timer = 2.0
-	queue_redraw()
+		_set_status("Déposez la carte dans l'inventaire à gauche.", true, 2.0)
+	elif press_buy >= 0 and press_buy == press_index \
+			and _buy_rect(press_buy).has_point(position):
+		_purchase_item(press_buy)
+	_redraw()
 
 
 func _cancel_drag() -> void:
 	drag_index = -1
 	_drag_active = false
 	_press_index = -1
+	_press_buy_index = -1
 	_inventory_press_id = ""
 	_inventory_drag_id = ""
+	_scroll_drag_active = false
 	_touch_active = false
-	queue_redraw()
-
-
-func _inventory_module_at(position: Vector2) -> ShipModule:
-	var visible := _inventory_visible_modules()
-	for index in range(visible.size()):
-		var center := _inventory_slot_center(index)
-		if Rect2(center - Vector2(24, 24), Vector2(48, 48)).has_point(position):
-			return visible[index] as ShipModule
-	return null
-
-
-func _item_at(position: Vector2) -> int:
-	for index in range(items.size()):
-		if _item_visible(items[index]) and _item_rect(index).has_point(position):
-			return index
-	return -1
+	_touch_scroll_pending = false
+	_touch_scroll_active = false
+	_touch_scroll_was_active = false
+	_redraw()
 
 
 func _update_hover(position: Vector2) -> void:
 	var key := "close" if CLOSE_RECT.has_point(position) else ""
-	if key.is_empty():
-		for index in range(items.size()):
-			if _item_visible(items[index]) and _item_rect(index).has_point(position):
-				key = "item:%d" % index
-				break
+	if key.is_empty() and SHOP_VIEW_RECT.has_point(position):
+		var index := _item_at(position)
+		if index >= 0:
+			key = "item:%d" % index
+	if key.is_empty() and INVENTORY_RECT.has_point(position):
+		var module := _inventory_module_at(position)
+		if module != null:
+			key = "inv:" + module.id
 	if key == _hover_key:
 		return
 	_hover_key = key
 	if not key.is_empty():
 		Audio.play_sfx(3)
-
-
-func _purchase_item(index: int) -> void:
-	if state == null or index < 0 or index >= items.size():
-		return
-	selected_index = index
-	var item: Dictionary = items[index]
-	if bool(item["premium"]):
-		status = "Achat premium indisponible sans IAP."
-		status_error = true
-		_status_timer = 3.0
-		Audio.play_sfx(15)
-		return
-	var result := state.buy_module(int(item["type"]), int(item["level"]))
-	if not bool(result.get("ok", false)):
-		status = DataStore.get_text("NOCRYSTALS", "default") \
-			if str(result.get("reason", "")) == "NOCRYSTALS" \
-			else str(result.get("reason", "Achat impossible"))
-		status_error = true
-		Audio.play_sfx(15)
-	else:
-		status = "Module acheté : %s" % str(item["name"])
-		status_error = false
-		_success_index = index
-		_success_timer = 0.6
-		Audio.play_sfx(18)
-		_inventory_scroll_row = _inventory_max_scroll_row()
-		state_changed.emit()
-	_status_timer = 3.0

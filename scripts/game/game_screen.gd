@@ -364,7 +364,9 @@ func _on_phase_changed(phase: int) -> void:
 			Audio.play_sfx(1)
 		_completed_final = controller.state.level_x >= ProgressRules.FINAL_LEVEL
 		_apply_game_metadata()
-		_profile.complete_level(controller.state.level_x, controller.state.level_y)
+		var first_clear := _profile.complete_level(controller.state.level_x,
+			controller.state.level_y)
+		var grabber_unlocked := ProgressRules.auto_unlock_grabber(_profile, first_clear)
 		_reward_options = ProgressRules.award_choices(
 			_profile, controller.state.level_number, controller.state.seed, 2)
 		# Sauvegarder le butin et les choix avec la victoire avant toute sélection.
@@ -374,6 +376,7 @@ func _on_phase_changed(phase: int) -> void:
 			"levelY": controller.state.level_y,
 			"crystals": controller.state.reward_crystals,
 			"options": _reward_options.duplicate(true),
+			"grabber": grabber_unlocked,
 			"returnRoute": _return_route,
 			"stored": controller.environment.resources_stored,
 		}

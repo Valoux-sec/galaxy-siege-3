@@ -1,7 +1,35 @@
 # Versions finales compilées
 
-## Build du 6 décembre 2026 — fond d'accueil
+> Les chemins `build/...` désignent des productions locales non versionnées ;
+> `build/` est ignoré par Git et peut être absent d'un checkout propre. Les
+> tailles et hashes documentent les passes de build, pas le contenu du dépôt.
 
+## Build du 6 décembre 2026 — tourelles Riffle
+
+Reconstruit depuis `6477ff04` avec les modifications locales (fond d'accueil,
+hangar, vaisseau, jeu, bouton AMÉLIORER et tourelles Riffle `riffle1.png` à
+`riffle5.png`), Godot 4.7.2.stable.official.ed1daf0bf, preset Windows Desktop :
+
+| Fichier | Taille | SHA-256 |
+| --- | ---: | --- |
+| `build/windows/GalaxySiege3.exe` | 131 765 448 o | `963dbdeca51e65c51d3adf4599bb5f8e7f92e9655a4bfc514096a59eaafa670f` |
+
+Contrôles de cette passe : `--verify-game` **526/526**, code 0, et
+`--verify-hangar-ui` **274/274**, code 0, dans l'éditeur et sur le binaire
+placé dans le dossier du projet. Le cas `riffle : tourelles HD niveaux 1 à 5`
+passe **15/15** sur le binaire lancé dans un dossier isolé, sans sources à
+côté : les cinq PNG sont bien embarqués dans le PCK. Dans ce dossier isolé,
+quatre contrôles de `ressources graphiques de partie` relisent les PNG sources
+(base, cabine, dead.png) et ne peuvent pas s'exécuter ; ils passent dans le
+dossier du projet, et le jeu charge ses textures depuis le PCK. Les rendus
+`docs/renders/game/weapon-rifle.png` et
+`docs/renders/hangar/hangar-default.png` montrent la tourelle rouge du Riffle.
+Les métadonnées locales sont dans `build/BUILD-INFO.txt` et
+`build/SHA256SUMS.txt`.
+
+## Build précédent du 6 décembre 2026 — fond d'accueil (remplacé)
+
+Ce build a été remplacé sur place par celui ci-dessus.
 Reconstruit depuis `3aa6f704` avec les modifications locales (fond d'accueil
 `assets/sprites/fonddujeu.png` obligatoire, repli vers `BG_mainMenu` retiré) et
 les modifications préexistantes de l'arbre (vaisseau, hangar, jeu), incluses
@@ -67,9 +95,9 @@ Les sources du 1er décembre 2026 correspondaient à ces artefacts. L'exe Window
 est autonome (PCK intégré). Les artefacts Windows et APK de cette ligne ont été
 remplacés sur place le 5 décembre 2026 ; leurs hashes restent conservés comme
 référence historique. L'AAB historique du 1er décembre n'est plus conservé,
-tandis que l'AAB courant du 5 décembre est présent dans `build/android/`.
-`build/` n'est pas versionné ; le build courant et son hash sont dans le
-premier tableau de ce document.
+tandis que l'AAB courant du 5 décembre a été produit localement dans
+`build/android/` (non versionné). `build/` n'est pas versionné ; le build
+courant et son hash sont dans le premier tableau de ce document.
 
 ## 2. Métadonnées
 
@@ -125,10 +153,10 @@ dette technique documentée, pas la présence des dossiers de développement.
 
 | Contrôle | Résultat |
 | --- | --- |
-| Suites logiques courantes | **2 855 / 2 855, 0 échec** — total des suites listées dans `COMPARAISON` §13 ; seuls les écrans ont été rejoués le 6 décembre 2026 (42/42) ; les autres compteurs proviennent des passes antérieures documentées (photo du 5 décembre : 2 639, voir `TECHNICAL.md` §4) |
+| Suites logiques courantes | **2 860 / 2 860, 0 échec** — total des suites listées dans `COMPARAISON` §13 ; `--verify-game` 526/526 et `--verify-hangar-ui` 274/274 rejoués le 6 décembre 2026 sur le binaire Riffle ; les autres compteurs proviennent des passes antérieures documentées (photo du 5 décembre : 2 639, voir `TECHNICAL.md` §4) |
 | Audit des 128 niveaux | **128/128, 1 408 contrôles, 0 échec** |
 | Scènes statiques | **11/11** sous seuils — 11 rendus régénérés puis comparés le 5 décembre 2026 ; 4 zones portrait exclues des seuils, métriques brutes dans `raw` ; mesure distincte des suites logiques |
-| Windows | binaire courant : `--verify-screens` 42/42 (menu, fond d'accueil, trophées, winroom, craft) et `--verify-data` code 0 ; capture réelle du menu (binaire) vérifiée en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 |
+| Windows | binaire courant : `--verify-game` 526/526 et `--verify-hangar-ui` 274/274, code 0 ; `--verify-screens` 42/42 (menu, fond d'accueil, trophées, winroom, craft) et `--verify-data` code 0 sur le build du fond d'accueil, non rejoués sur ce binaire ; capture réelle du menu vérifiée en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 |
 | Sauvegarde Windows | JSON valide, profil neuf, corruption `.bak` récupérée |
 | APK release/debug + AAB | contrôles statiques et signatures OK ; AAB courant validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |

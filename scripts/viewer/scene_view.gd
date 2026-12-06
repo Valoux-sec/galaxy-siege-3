@@ -22,6 +22,10 @@ const DESC_PORTRAIT_SCALE := 0.85
 var scene_name := ""
 var hidden_names: PackedStringArray = []
 var hidden_paths: PackedStringArray = []
+## Certains éléments du décor n'ont pas de nom (boutons, icônes de compteur) :
+## on les masque par leur identifiant d'animation. Un écran qui redessine son
+## propre HUD peut ainsi retirer les bitmaps statiques qu'il remplace.
+var hidden_animations: PackedInt32Array = []
 ## Décalage des remplissages `MFillSprite`, en tours de texture. La carte
 ## s'en sert pour le parallaxe de sa grille ; à zéro, le tracé historique est
 ## conservé pour que les captures restent identiques.
@@ -31,6 +35,11 @@ var fill_shifts: Dictionary = {}
 ## scène entière peut forcer la position de sa racine.
 var root_position_override_enabled := false
 var root_position_override := Vector2.ZERO
+## Un écran qui fournit son propre fond plein écran (menu principal) désactive
+## la couleur de fond de la scène ; l'image de fond éventuelle se masque avec
+## `hidden_animations`, sans toucher au logo ni aux boutons dessinés par le
+## même SceneView.
+var draw_background_color := true
 var _scene: Dictionary = {}
 var _texture_cache: Dictionary = {}
 var _missing_textures: Dictionary = {}
@@ -61,6 +70,13 @@ func set_root_position_override(position: Vector2) -> void:
 	## session, qui sortirait la moitié de l'atelier de l'écran.
 	root_position_override_enabled = true
 	root_position_override = position
+	queue_redraw()
+
+
+func set_hidden_animations(ids: PackedInt32Array) -> void:
+	if hidden_animations == ids:
+		return
+	hidden_animations = ids
 	queue_redraw()
 
 
@@ -100,7 +116,8 @@ func _draw() -> void:
 		return
 
 	var scene_attrs := _dict(_scene.get("attrs", {}))
-	draw_rect(Rect2(Vector2.ZERO, stage_size), _background_color(scene_attrs))
+	if draw_background_color:
+		draw_rect(Rect2(Vector2.ZERO, stage_size), _background_color(scene_attrs))
 	var scene_to_draw := _scene
 	if root_position_override_enabled:
 		# Copie locale : l'override ne déplace que la racine de la scène,
@@ -123,6 +140,9 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 	if not hidden_names.is_empty() and hidden_names.has(str(attrs.get("name", ""))):
 		return
 	if not hidden_paths.is_empty() and hidden_paths.has(node_path):
+		return
+	if not hidden_animations.is_empty() and attrs.has("animation") \
+			and hidden_animations.has(int(attrs["animation"])):
 		return
 	# Voile de fondu plein écran : masquerait la scène au premier rendu.
 	if str(attrs.get("name", "")).to_lower() == "fader":

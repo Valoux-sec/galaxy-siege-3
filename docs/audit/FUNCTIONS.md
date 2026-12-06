@@ -61,7 +61,7 @@ absent/non conforme, **NV** non vérifiable.
 | F33 | `details`, `recordsRoom` | aucun écran fonctionnel | **NC** |
 | F34 | Session de jeu complète, du lancement à la fin | non jouée manuellement | **NV** |
 | F35 | Version Windows installable et stable | exe autonome, lancements de validation, 0 crash observé | **P** (pas de test longue durée/FPS) |
-| F36 | Version Android installable et tactile | APK release/debug construits ; AAB historique absent ; aucun appareil/émulateur | **NV** |
+| F36 | Version Android installable et tactile | APK release/debug et AAB signé construits ; aucun appareil/émulateur | **NV** |
 | F37 | Contrôles clavier/souris/tactile | entrées unifiées, tests souris/tactile headless | **P** Windows / **NV** Android physique |
 | F38 | Performance, mémoire, consommation | aucune instrumentation FPS/mémoire ; avertissements de sortie de test | **NV** |
 

@@ -98,6 +98,7 @@ func make_module(type_id: int, level: int = 1, location: String = "store",
 	module.rotation = rotation
 	module.stats = stats
 	module.price = int(stats.get("price", 0))
+	module.paid_price = module.price
 	module.name_key = str(data.get("nameKey", str(type_id)))
 	module.premium = bool(data.get("premium", false))
 	module.crafted = crafted.duplicate(true)
@@ -117,33 +118,51 @@ func stats_for(type_id: int, level: int, crafted: Dictionary = {}) -> Dictionary
 	var data := get_type(type_id)
 	if type_id == 50:
 		return _crafted_stats(crafted)
+	var stats: Dictionary = {}
 	if type_id == 55:
 		var prices: Array = _dict(data.get("special", {})).get("priceByLevel", [])
 		if level > prices.size():
 			return {}
-		return {"price": int(prices[level - 1]), "HP": 20}
-	if type_id == 56:
+		stats = {"price": int(prices[level - 1]), "HP": 20}
+	elif type_id == 56:
 		# AS3 divise des Number : 1²/2 + 1 = 1,5, et `price` (int) reçoit 75.
-		return {"price": int(50.0 * (float(int(level * level)) / 2.0 + 1.0)), "HP": 15}
-	if type_id == 57:
+		stats = {"price": int(50.0 * (float(int(level * level)) / 2.0 + 1.0)), "HP": 15}
+	elif type_id == 57:
 		var prices_call: Array = _dict(data.get("special", {})).get("priceByLevel", [])
 		if level > prices_call.size():
 			return {}
-		return {"price": int(prices_call[level - 1]), "HP": 10 * level}
-	var levels := _dict(data.get("levels", {}))
-	var raw: Variant = levels.get(str(level), {})
-	if typeof(raw) != TYPE_DICTIONARY:
-		return {}
-	var stats: Dictionary = (raw as Dictionary).duplicate(true)
-	# Champs dérivés de Module.updateView(), absents des paramètres aléatoires.
-	if type_id >= 0 and type_id <= 3:
-		stats["control"] = 1
-	if type_id == 25:
-		stats["delay"] = 30
-	if not stats.has("fuel"):
-		stats["fuel"] = 0
-	if not stats.has("capacity"):
-		stats["capacity"] = 0
+		stats = {"price": int(prices_call[level - 1]), "HP": 10 * level}
+	else:
+		var levels := _dict(data.get("levels", {}))
+		var raw: Variant = levels.get(str(level), {})
+		if typeof(raw) != TYPE_DICTIONARY:
+			return {}
+		stats = (raw as Dictionary).duplicate(true)
+		# Champs dérivés de Module.updateView(), absents des paramètres aléatoires.
+		if type_id >= 0 and type_id <= 3:
+			stats["control"] = 1
+		if type_id == 25:
+			stats["delay"] = 30
+		if not stats.has("fuel"):
+			stats["fuel"] = 0
+		if not stats.has("capacity"):
+			stats["capacity"] = 0
+	return _with_hp_progression(type_id, level, stats)
+
+
+func _with_hp_progression(type_id: int, level: int, stats: Dictionary) -> Dictionary:
+	## Les paramètres aléatoires d'origine donnent parfois le même HP à deux
+	## niveaux (Riffle 1 et 2, Laser 1 à 5, grappin à tous les niveaux). Le
+	## niveau global du vaisseau doit pourtant renforcer chaque module : on
+	## garantit donc au moins 10 % du HP de base (arrondi, minimum 1) par niveau,
+	## sans jamais diminuer la valeur du catalogue. Le module fabriqué (type 50)
+	## garde ses statistiques R/G/B, qui ne dépendent pas du niveau.
+	if level <= 1 or not stats.has("HP"):
+		return stats
+	var base_hp := int(stats_for(type_id, 1).get("HP", int(stats["HP"])))
+	var previous_hp := int(stats_for(type_id, level - 1).get("HP", base_hp))
+	var step := maxi(1, int(round(float(base_hp) * 0.1)))
+	stats["HP"] = maxi(int(stats["HP"]), previous_hp + step)
 	return stats
 
 

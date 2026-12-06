@@ -111,25 +111,47 @@ dans les limites.
 - `LevelCongrats` est reproduit par deux propositions de modules ; le joueur
   n'en choisit qu'une.
 - Les cristaux de récompense valent
-  `10 + g%7 + niveau/2 + niveau/10` avec la graine du niveau, et ne sont
+  `16 + g%8 + niveau + niveau/10` avec la graine du niveau, et ne sont
   crédités qu'à la validation du panneau (ou à la sortie d'une victoire, pour
-  ne pas perdre la transaction).
+  ne pas perdre la transaction). C'est un équilibrage volontaire : environ
+  1,6× la formule d'origine, pour acheter les améliorations sans attendre
+  plusieurs victoires.
 - Le tirage des améliorations reproduit `AwardRecord` : liste triée par
   fortune croissante, tirage biaisé carré, second type différent du premier.
   L'arrondi hors tableau est borné au dernier élément au lieu de provoquer
   l'erreur AS3.
+- Équilibrage volontaire du grappin : ses niveaux 4 à 10 sont désormais
+  proposés (le catalogue contient leurs statistiques). À la première victoire
+  d'un niveau sur deux, `auto_unlock_grabber` débloque le niveau suivant du
+  grappin (il reste à acheter) sans consommer une des deux propositions
+  aléatoires ; le panneau de victoire l'annonce et les deux tirages restent
+  disponibles pour les autres types. L'APK plafonnait le grappin au niveau 3
+  et ne le proposait qu'à partir du niveau 7.
 
 ### Boutique et revente
 
 - Les modules sont regroupés `WEAPONS`, `SERVICES`, `PREMIUM`, aux prix du
   catalogue.
-- Un premier clic sélectionne une carte ; un second clic achète (ou affiche
-  `NOCRYSTALS`). Le prix exact est débité et le module est ajouté au stock.
+- Un clic sélectionne une carte et l'annonce dans le panneau de description
+  (prix, PV, dégâts, portée, recharge) ; le bouton `ACHETER` de la carte achète,
+  comme le `buyButton` de `ShopItem.as`. Le prix exact est débité et le module
+  est ajouté au stock.
+- Glisser une carte dans l'inventaire achète aussi ; un dépôt hors de
+  l'inventaire est refusé avec un message.
 - Les modules premium restent visibles mais ne sont pas achetables : le
   service IAP de l'APK n'est pas reproductible localement.
-- La revente vaut `floor(prix/2 + 0,6)` ; les modules premium ne sont pas
-  revendables. Un module placé ne peut être vendu que si le vaisseau reste
-  valide.
+- La revente se fait vers le panneau rouge `VENDRE` du décor : glisser un
+  module de l'inventaire jusque sur la zone. Elle vaut `floor(prix/2 + 0,6)` ;
+  les modules premium ne sont pas revendables. Un module placé ne peut être
+  vendu que si le vaisseau reste valide. L'inventaire liste tout ce que le
+  joueur possède et marque d'un point bleu les modules équipés.
+- Dès qu'un module d'inventaire est sélectionné, sa description et le panneau
+  `VENDRE` annoncent le montant exact de la revente ; pendant le glissement,
+  le panneau passe à « Relâchez ici » pour confirmer la cible. Pour un module
+  premium ou vital, la description annonce la raison du refus et le panneau
+  affiche « Vente impossible » au lieu d'inviter à un geste refusé. Dans le
+  hangar, la cible `VENDRE` reste visible à vide et affiche `BLOQUÉ` pour un
+  module qui ne peut pas être revendu.
 
 ### Ressources et conteneurs
 
@@ -198,6 +220,10 @@ interne du projet, pas d'une copie octet pour octet des `Settings` Android
 - `scenes/shop.tscn` superpose le décor `shop` extrait et `ShopOverlay`.
 - Le hangar reçoit les boutons carte/boutique, la vente du module sélectionné,
   le nom de planète avec son numéro et l'ouverture des conteneurs.
+- Le HUD du hangar est redessiné en vectoriel (panneaux, compteurs, boutons,
+  icônes et fiche de module) ; le portrait de pilote et les cadres statiques du
+  SWF sont masqués. La cible `VENDRE` est déplacée au-dessus des commandes
+  pour ne plus les recouvrir.
 - Le panneau de victoire affiche les ressources, les cristaux, la récompense
   et les deux choix de module ; il a été agrandi pour éviter le chevauchement
   avec « Cœur alien détruit ».

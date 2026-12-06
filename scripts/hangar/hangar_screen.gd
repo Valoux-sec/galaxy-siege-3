@@ -9,11 +9,25 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 ## Les mains d'aide du SWF (glisser, lancer, boutique) ne sont pas des éléments
-## du décor. `labBtn` est ajouté dynamiquement selon Hangar.labIsVisible.
-## `highlight` : Hangar.as masque cette copie statique (UI_module_hl, 56 x 56,
-## alpha 0.51, à 218, 329) et la déplace sur le module survolé ; laisser le
-## décor la dessiner fige un carré vert en bas à gauche du hangar.
-const HIDDEN_BASE_NAMES := ["dragHelp", "launchHelp", "shopAlert", "highlight"]
+## du décor. `highlight` : Hangar.as masque cette copie statique (UI_module_hl,
+## 56 x 56, alpha 0.51, à 218, 329) et la déplace sur le module survolé ; laisser
+## le décor la dessiner fige un carré vert en bas à gauche du hangar.
+##
+## Le HUD statique du SWF est masqué et redessiné en HD par HangarOverlay :
+## panneau de stock, cadre de description (et son portrait de pilote), compteurs,
+## boutons, cible de cristaux et bouton de lancement. Les noms couvrent les
+## nœuds nommés ; `HIDDEN_BASE_ANIMATIONS` retire les boutons et icônes sans nom.
+## `shopAlert` (alerte de boutique) et `Pic_add` (203, « + » de cristaux lié à
+## l'IAP) restent sans équivalent HD : le bouton BOUTIQUE est dessiné sans
+## badge, et les cristaux s'affichent sans bouton d'achat.
+const HIDDEN_BASE_NAMES := [
+	"dragHelp", "launchHelp", "shopAlert", "highlight",
+	"defaultAcceptor", "descFrame", "fuelCounter", "capacityCounter",
+	"controlCounter", "crystallsCounter", "planetName", "mapBtn", "labBtn",
+]
+## 101 lancement, 102/103/104 carte/réglages/boutique, 131 fond des cristaux,
+## 148/149/150/185 icônes capacité/carburant/pilotes/planète, 203 bouton `+`.
+const HIDDEN_BASE_ANIMATIONS := [101, 102, 103, 104, 131, 148, 149, 150, 185, 203]
 
 var state: ShipState
 var overlay: HangarOverlay
@@ -53,9 +67,10 @@ func _build() -> void:
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "hangar")
 	# Les tutoriels originaux retirent les mains d'aide après la première
-	# action, ce que la reconstruction ne rejoue pas.
-	_base_view.call("set_hidden_names", PackedStringArray(HIDDEN_BASE_NAMES))
+	# action, ce que la reconstruction ne rejoue pas. Le HUD statique est
+	# remplacé par le dessin HD de l'overlay.
 	_stage.add_child(_base_view)
+	_apply_base_hud_mask()
 
 	overlay = HangarOverlay.new()
 	overlay.size = Vector2(App.STAGE_SIZE)
@@ -97,7 +112,7 @@ func _configure(params: Dictionary) -> void:
 			state = ShipState.create_default(catalog)
 	overlay.set_state(state, str(params.get("selected", "")))
 	overlay.set_render_mode(_render_mode)
-	_refresh_lab_button()
+	_apply_base_hud_mask()
 	Audio.enter_scene("hangar")
 	queue_redraw()
 
@@ -109,25 +124,26 @@ func _layout_stage() -> void:
 
 
 func _on_state_changed() -> void:
-	if state != null:
-		_refresh_lab_button()
 	if _render_mode or state == null:
 		return
 	if not state.save_to_file(_save_path):
 		push_warning("[Hangar] sauvegarde impossible : %s" % state.error)
 
 
-func _refresh_lab_button() -> void:
-	## Hangar.refresh : `labBtn.visible = labIsVisible()`. Un conteneur
-	## d'ingénieur peut faire apparaître l'atelier en cours de partie.
+func _apply_base_hud_mask() -> void:
+	## Masque une fois le HUD statique du SWF : le HUD HD dessine ses propres
+	## panneaux, compteurs, boutons et son bouton atelier (visible seulement à
+	## partir de quatre ingénieurs). Idempotent, pour les reconfigurations et
+	## les tests qui remettent les noms cachés à zéro.
 	if _base_view == null:
 		return
 	var hidden := PackedStringArray(HIDDEN_BASE_NAMES)
-	if not overlay.lab_visible():
-		hidden.append("labBtn")
-	if _base_view.get("hidden_names") == hidden:
+	var animations := PackedInt32Array(HIDDEN_BASE_ANIMATIONS)
+	if _base_view.get("hidden_names") == hidden \
+			and _base_view.get("hidden_animations") == animations:
 		return
 	_base_view.call("set_hidden_names", hidden)
+	_base_view.call("set_hidden_animations", animations)
 
 
 func handle_app_pause() -> void:
@@ -213,7 +229,7 @@ func set_preview_state(value: ShipState, selected: String = "") -> void:
 		overlay.set_state(value, selected)
 		# Aperçu des rendus : flammes figées sur la pose de la frame 0.
 		overlay.set_render_mode(true)
-		_refresh_lab_button()
+		_apply_base_hud_mask()
 
 
 func get_state() -> ShipState:
