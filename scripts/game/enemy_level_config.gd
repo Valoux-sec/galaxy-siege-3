@@ -155,15 +155,19 @@ func _make_settings(size_value: int, profile: Dictionary, rng: AS3Random) -> Dic
 	var modifier_count := float(level_number) / 5.0 + sqrt(float(size_value))
 	var base_delay := 180.0
 	# AlienSettings : `_loc6_` est un Number ; 2.8 produit 3 modifications.
-	while modifier_count > 0.0:
+	# Borne dure sur le nombre de tirages : aucun tirage ne doit pouvoir faire
+	# tourner la boucle indéfiniment si le RNG rend toujours la branche 1.
+	var max_modifiers := int(ceil(modifier_count)) + 64
+	while modifier_count > 0.0 and max_modifiers > 0:
+		max_modifiers -= 1
 		match rng.g() % 5:
 			0:
 				result["damage"] = int(result["damage"]) + 1
 			1:
 				if int(result["range"]) < 250:
 					result["range"] = int(result["range"]) + 10
-				else:
-					modifier_count += 1.0
+				# range déjà au plafond : la modification est consommée sans
+				# rien changer, elle ne rend pas son jeton à la boucle.
 			2:
 				result["speed"] = float(result["speed"]) + 0.02
 			3:

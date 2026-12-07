@@ -327,13 +327,18 @@ func _damage_module_target(target: ShipModuleTarget, amount: int,
 	var callback: Callable = target.hurt_callback
 	if callback.is_valid():
 		var result: Variant = callback.call(target.module_id, amount, hit_direction)
-		if typeof(result) == TYPE_DICTIONARY:
-			var data := result as Dictionary
-			hit_events.append({
-				"target": target.module_id, "amount": int(data.get("applied", 0)),
-				"destroyed": bool(data.get("destroyed", false))})
-			target.sync()
-			return data
+		if typeof(result) != TYPE_DICTIONARY:
+			# Contrat rompu : on prévient et on SORT. Retomber sur le second
+			# chemin appliquerait les dégâts deux fois au même module.
+			push_error("[EnemySystem] hurt_callback a renvoyé un %d au lieu d'un Dictionary" % typeof(result))
+			return {"applied": 0, "destroyed": false, "gameOver": false,
+				"drops": [], "ignored": true}
+		var data := result as Dictionary
+		hit_events.append({
+			"target": target.module_id, "amount": int(data.get("applied", 0)),
+			"destroyed": bool(data.get("destroyed", false))})
+		target.sync()
+		return data
 	var result := health.damage_module(ship, target.module, amount, state)
 	var drops := result.get("drops", []) as Array
 	if not drops.is_empty() and environment != null:
@@ -390,7 +395,8 @@ func _scream(at: Vector2) -> void:
 
 func _on_spy_attached(module_id: String) -> void:
 	events.append({"type": "spy_attached", "target": module_id})
-	audio_events.append({"id": 35 + randi() % 2, "volume": 0.8})
+	var spy_roll := maxi(0, rng.g() % 2)
+	audio_events.append({"id": (35 + spy_roll) as int, "volume": 0.8})
 
 
 func _on_spy_target() -> void:
@@ -415,8 +421,9 @@ func _cleanup_dead(frame: int) -> void:
 				"frame": frame,
 			})
 			var death_id := AudioCatalog.enemy_death_sound(enemy.profile_id, enemy.bounds)
+			var death_volume := clampf(0.5 + float(rng.rnd()) * 0.5, 0.0, 1.0)
 			audio_events.append({"id": death_id,
-				"volume": minf(1.0, 0.5 + randf() * 0.5)})
+				"volume": minf(1.0, death_volume)})
 			if projectiles != null:
 				projectiles.effects.append(GameEffect.create_enemy_explosion(
 					enemy.position, death_id != 47))

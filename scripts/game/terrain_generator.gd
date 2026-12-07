@@ -144,11 +144,13 @@ func _perlin_noise_2d(x: float, y: float, sample_seed: int) -> float:
 	var u := _fade(xf)
 	var v := _fade(yf)
 	
-	# 4 coins de la cellule - seed_offset décale l'index dans la permutation (comme Flash)
-	var aa: int = int(_PERM_DOUBLED[int(_PERM_DOUBLED[X]) + Y + seed_offset])
-	var ab: int = int(_PERM_DOUBLED[int(_PERM_DOUBLED[X]) + Y + 1 + seed_offset])
-	var ba: int = int(_PERM_DOUBLED[int(_PERM_DOUBLED[X + 1]) + Y + seed_offset])
-	var bb: int = int(_PERM_DOUBLED[int(_PERM_DOUBLED[X + 1]) + Y + 1 + seed_offset])
+	# 4 coins de la cellule - seed_offset décale l'index dans la permutation (comme Flash).
+	# Le masque est indispensable : _PERM_DOUBLED a 512 entrées et
+	# perm[X] + Y + seed_offset peut atteindre 255 + 255 + 255 = 765.
+	var aa: int = int(_PERM_DOUBLED[(int(_PERM_DOUBLED[X]) + Y + seed_offset) & 511])
+	var ab: int = int(_PERM_DOUBLED[(int(_PERM_DOUBLED[X]) + Y + 1 + seed_offset) & 511])
+	var ba: int = int(_PERM_DOUBLED[(int(_PERM_DOUBLED[X + 1]) + Y + seed_offset) & 511])
+	var bb: int = int(_PERM_DOUBLED[(int(_PERM_DOUBLED[X + 1]) + Y + 1 + seed_offset) & 511])
 	
 	# Produits scalaires avec les gradients
 	var grad_aa := _grad2d(aa, xf, yf)

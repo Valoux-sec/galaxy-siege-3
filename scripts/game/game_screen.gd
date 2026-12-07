@@ -162,6 +162,12 @@ func _exit_tree() -> void:
 	if not _render_mode:
 		Audio.stop_music()
 	if controller != null:
+		# GameController.cleanup() déconnecte `state.phase_changed` mais pas
+		# `controller.phase_changed` : couper la connexion inverse ici sinon
+		# le contrôleur garde une référence vers un écran en voie de destruction.
+		var phase_cb := Callable(self, "_on_phase_changed")
+		if controller.phase_changed.is_connected(phase_cb):
+			controller.phase_changed.disconnect(phase_cb)
 		controller.cleanup()
 		controller = null
 	if effects_node != null:

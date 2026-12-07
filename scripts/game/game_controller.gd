@@ -393,12 +393,14 @@ func damage_ship_module(module_id: String, amount: int,
 		if effects != null:
 			effects.spawn_losed_detail(module.position)
 	elif applied > 0:
+		var shield_roll := maxi(0, state.rng.g() % 2)
+		var hull_roll := maxi(0, state.rng.g() % 2)
 		if module.type_id in [20, 40]:
-			audio_events.append({"id": 33 + randi() % 2, "volume": 1.0})
+			audio_events.append({"id": (33 + shield_roll) as int, "volume": 1.0})
 			projectiles.effects.append(GameEffect.create_shield_hit(
 				module.position, float(module.weapon_range), direction))
 		else:
-			audio_events.append({"id": 35 + randi() % 2, "volume": 1.0})
+			audio_events.append({"id": (35 + hull_roll) as int, "volume": 1.0})
 	if bool(result.get("gameOver", false)):
 		audio_events.append({"id": 25, "volume": 1.0})
 	return result
@@ -439,6 +441,13 @@ func cleanup() -> void:
 	objective = null
 	enemies = null
 	level = null
+	# Détacher le système d'effets : le nœud est libéré par l'écran juste après.
+	effects = null
+	module_hit_events.clear()
+	objective_events.clear()
+	audio_events.clear()
+	input = {"up": false, "down": false, "left": false, "right": false}
+	key_input = {"up": false, "down": false, "left": false, "right": false}
 
 
 func add_external_target(target: CombatTarget) -> void:

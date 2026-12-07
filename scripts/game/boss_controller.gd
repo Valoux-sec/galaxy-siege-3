@@ -157,13 +157,25 @@ func activate(frame: int) -> void:
 		"parts": parts.size(), "interior": plan.get("interior", ""),
 	})
 	attack_events.append({"type": "boss_activated", "frame": frame})
-	audio_events.append({"id": 52 + randi() % 3, "volume": 1.0})
+	audio_events.append({"id": _activate_sound_id(), "volume": 1.0})
 
 
 func heartbeat_ratio() -> float:
 	if heart == null:
 		return 0.0
 	return clampf(float(heart.hp) / float(maxi(1, heart.max_hp)), 0.0, 1.0)
+
+
+func _beam_sound_id() -> int:
+	## Identifiant sonore déterministe via rng (remplace 29 + randi() % 3).
+	var roll := maxi(0, rng.g() % 3)
+	return (29 + roll) as int
+
+
+func _activate_sound_id() -> int:
+	## Identifiant sonore déterministe via rng (remplace 52 + randi() % 3).
+	var roll := maxi(0, rng.g() % 3)
+	return (52 + roll) as int
 
 
 func _update_heart_pulse() -> void:
@@ -291,21 +303,27 @@ func _update_beams(frame: int) -> void:
 			# contact regarde la monture du faisceau.
 			var amount := 1 + int(float(level_number) / 3.0)
 			if _hit_shield(mount, blocker, amount, frame, "beam_hit"):
-				beam["damageDelay"] = mini(4, 20 - level_number)
-				audio_events.append({"id": 29 + randi() % 3,
-					"volume": minf(1.0, 0.3 + float(amount) / 7.0)})
+				# maxi(0, ...) : au-delà du niveau 20 la formule AS3 devient
+				# négative, et un délai négatif ignorait toute recharge.
+				beam["damageDelay"] = maxi(0, mini(4, 20 - level_number))
+				var hit_volume := minf(1.0, 0.3 + float(amount) / 7.0)
+				audio_events.append({
+					"id": _beam_sound_id(),
+					"volume": hit_volume,
+				})
 			continue
 		var target := _closest_module(endpoint, 30.0)
 		if target != null and damage_callback.is_valid():
 			# AlienBeamer.damage += level / 3 ; délai après impact
-			# min(4, 20 - niveau), soit 4 dès le niveau 1.
+			# max(0, min(4, 20 - niveau)), soit 4 dès le niveau 1.
 			var amount := 1 + int(float(level_number) / 3.0)
 			damage_callback.call(target, amount, Vector2.ZERO)
-			beam["damageDelay"] = mini(4, 20 - level_number)
+			beam["damageDelay"] = maxi(0, mini(4, 20 - level_number))
 			attack_events.append({
 				"type": "beam_hit", "frame": frame, "target": target.module_id})
-			audio_events.append({"id": 29 + randi() % 3,
-				"volume": minf(1.0, 0.3 + float(amount) / 7.0)})
+			var hit_volume := minf(1.0, 0.3 + float(amount) / 7.0)
+			audio_events.append({"id": _beam_sound_id(),
+				"volume": hit_volume})
 
 
 func _update_rays(frame: int) -> void:

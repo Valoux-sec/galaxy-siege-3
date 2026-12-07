@@ -30,7 +30,9 @@ func _process(delta: float) -> void:
 	# Update coins
 	for i in range(_coins.size() - 1, -1, -1):
 		var coin: Dictionary = _coins[i]
-		coin["velocity"].y += 450.0 * delta  # gravité en pixels/s² (≈ 9.8 * 46 pour échelle pixel)
+		var fall: Vector2 = coin["velocity"]
+		fall.y += 450.0 * delta  # gravité en pixels/s² (≈ 9.8 * 46 pour échelle pixel)
+		coin["velocity"] = fall
 		coin["position"] += coin["velocity"] * delta
 		coin["rotation"] += coin["rot_speed"] * delta
 		coin["life"] -= delta
