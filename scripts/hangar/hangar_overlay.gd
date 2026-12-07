@@ -56,6 +56,15 @@ const DESCRIPTION_HINT_WIDTH := 410.0
 const DESCRIPTION_HINT_SIZE := 9
 const TOP_PLANET_RECT := Rect2(288, 44, 190, 20)
 const CRYSTAL_RECT := Rect2(684, 10, 126, 28)
+## Libellé et valeur sur deux lignes, comme la pastille VAISSEAU. La valeur
+## reste exacte tant qu'elle tient à sa taille pleine (9 chiffres).
+const CRYSTAL_LABEL_OFFSET := Vector2(28, 11)
+const CRYSTAL_LABEL_SIZE := 7
+const CRYSTAL_VALUE_OFFSET := Vector2(28, 24)
+const CRYSTAL_VALUE_SIZE := 13
+## Paliers du format compact : billion, milliard, million.
+const CRYSTAL_COMPACT_UNITS := [[1_000_000_000_000, "Bi"], [1_000_000_000, "Md"],
+	[1_000_000, "M"]]
 ## Durée du rappel visuel sur l'atelier quand il vient d'être débloqué.
 const LAB_FLASH_DURATION := 3.0
 
@@ -765,13 +774,56 @@ func _draw_planet_chip() -> void:
 
 
 func _draw_crystal_chip() -> void:
+	## Deux lignes comme la pastille VAISSEAU : sur une seule, le compteur à
+	## huit chiffres recouvrait « CRISTAUX ». La valeur reste exacte et pleine
+	## taille tant qu'elle tient dans la pastille.
 	_draw_panel(CRYSTAL_RECT, HUD_FILL_SOFT, Color(1.0, 0.84, 0.48, 0.3), 9)
 	_draw_hud_icon("crystal", CRYSTAL_RECT.position + Vector2(15, 14), 7.5, HUD_GOLD)
-	_hud_text(Vector2(CRYSTAL_RECT.position.x + 28, CRYSTAL_RECT.position.y + 18),
-		"CRISTAUX", 8, Color(1.0, 0.84, 0.48, 0.6), 62)
-	_hud_text(Vector2(CRYSTAL_RECT.position.x + 28, CRYSTAL_RECT.position.y + 19),
-		str(state.crystals), 13, HUD_GOLD, CRYSTAL_RECT.size.x - 36,
-		HORIZONTAL_ALIGNMENT_RIGHT)
+	_hud_text(CRYSTAL_RECT.position + CRYSTAL_LABEL_OFFSET,
+		"CRISTAUX", CRYSTAL_LABEL_SIZE, Color(1.0, 0.84, 0.48, 0.6),
+		CRYSTAL_RECT.size.x - 33)
+	_hud_text(CRYSTAL_RECT.position + CRYSTAL_VALUE_OFFSET,
+		crystal_counter_text(), CRYSTAL_VALUE_SIZE, HUD_GOLD,
+		CRYSTAL_RECT.size.x - 36, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func crystal_counter_text() -> String:
+	## Le compteur exact mesure 77 px pour 8 chiffres et 87 px pour 9 dans les
+	## 90 px disponibles. Au-delà, le format compact évite de recouvrir l'icône;
+	## les paliers restent lisibles et la valeur exacte reste dans la sauvegarde.
+	if state == null:
+		return "0"
+	var exact := str(state.crystals)
+	var font_asset := HangarAssets.font()
+	if font_asset == null:
+		return exact
+	var value_width := CRYSTAL_RECT.size.x - 36.0
+	var exact_width := font_asset.get_string_size(exact, HORIZONTAL_ALIGNMENT_LEFT,
+		-1, CRYSTAL_VALUE_SIZE).x
+	if exact_width <= value_width:
+		return exact
+	return _compact_crystals(state.crystals)
+
+
+func _compact_crystals(value: int) -> String:
+	## Suffixes français : M (million), Md (milliard), Bi (billion). Un seul
+	## chiffre après la virgule suffit à garder un ordre de grandeur lisible.
+	## Si cet arrondi donne 1000,0, on monte d'un palier : 999 999 999 999
+	## s'affiche « 1 Bi », jamais « 1000 Md ».
+	var amount := absi(value)
+	var sign_prefix := "-" if value < 0 else ""
+	for index in range(CRYSTAL_COMPACT_UNITS.size()):
+		var threshold: int = CRYSTAL_COMPACT_UNITS[index][0]
+		if amount < threshold:
+			continue
+		var text := "%.1f" % (float(amount) / float(threshold))
+		var suffix: String = str(CRYSTAL_COMPACT_UNITS[index][1])
+		if text.begins_with("1000") and index > 0:
+			var bigger: int = CRYSTAL_COMPACT_UNITS[index - 1][0]
+			text = "%.1f" % (float(amount) / float(bigger))
+			suffix = str(CRYSTAL_COMPACT_UNITS[index - 1][1])
+		return sign_prefix + text.replace(".", ",").trim_suffix(",0") + " " + suffix
+	return str(value)
 
 
 func _draw_description() -> void:

@@ -70,6 +70,28 @@ func _run() -> void:
 		and not HangarOverlay.TOP_MODULES_RECT.intersects(HangarOverlay.SHIP_LEVEL_RECT)
 		and not HangarOverlay.SHIP_LEVEL_RECT.intersects(HangarOverlay.CRYSTAL_RECT)
 		and not HangarOverlay.TOP_MODULES_RECT.intersects(HangarOverlay.CRYSTAL_RECT))
+	_start("compteur de cristaux")
+	var crystal_font := HangarAssets.font()
+	var crystal_value_width := HangarOverlay.CRYSTAL_RECT.size.x - 36.0
+	var exact_nine := crystal_font.get_string_size("999999999", HORIZONTAL_ALIGNMENT_LEFT,
+		-1, HangarOverlay.CRYSTAL_VALUE_SIZE).x
+	_check("compteur cristaux : 9 chiffres tiennent à taille pleine",
+		exact_nine <= crystal_value_width)
+	_check("libellé CRISTAUX au-dessus du compteur",
+		HangarOverlay.CRYSTAL_VALUE_OFFSET.y - HangarOverlay.CRYSTAL_LABEL_OFFSET.y
+			>= HangarOverlay.CRYSTAL_LABEL_SIZE)
+	var original_crystals := _state.crystals
+	_state.crystals = 12_345_678_901
+	var compact := str(_overlay.call("crystal_counter_text"))
+	_state.crystals = original_crystals
+	var compact_width := crystal_font.get_string_size(compact, HORIZONTAL_ALIGNMENT_LEFT,
+		-1, HangarOverlay.CRYSTAL_VALUE_SIZE).x
+	_check("compteur cristaux : 11 chiffres compactés dans la pastille",
+		compact.ends_with(" Md") and compact_width <= crystal_value_width)
+	_state.crystals = 999_999_999_999
+	var promoted := str(_overlay.call("crystal_counter_text"))
+	_state.crystals = original_crystals
+	_check("compteur cristaux : arrondi au palier supérieur", promoted == "1 Bi")
 	_check("cible VENDRE sans recouvrement des commandes",
 		not HangarOverlay.SELL_RECT.intersects(HangarOverlay.SETTINGS_RECT)
 		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.SHOP_RECT)
