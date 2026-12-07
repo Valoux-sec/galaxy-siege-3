@@ -31,6 +31,7 @@ func _ready() -> void:
 	_slide_offset = 100.0
 	_alpha = 0.0
 	_phase = 0
+	visible = false
 
 
 func _process(delta: float) -> void:
@@ -168,6 +169,7 @@ static func spawn(message: String, toast_type: int = 0, duration: float = 3.0,
 	toast.mouse_filter = Control.MOUSE_FILTER_PASS
 	layer.add_child(toast)
 	toast.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	toast.visible = true
 	return toast
 
 
