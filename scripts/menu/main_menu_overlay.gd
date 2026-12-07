@@ -7,8 +7,6 @@ extends Control
 ## (673/431). Les icônes sont déjà dessinées par la scène ; cette couche ajoute
 ## les zones de clic, les libellés et le retour visuel du survol.
 
-const Localizer := preload("res://scripts/autoload/localizer.gd")
-
 signal continue_requested
 signal settings_requested
 signal trophies_requested
