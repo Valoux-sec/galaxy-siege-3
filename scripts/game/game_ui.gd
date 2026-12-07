@@ -31,6 +31,7 @@ const WIN_OK_POS := Vector2(375, 336)
 const WIN_OK_RECT := Rect2(345, 310, 60, 52)
 const WIN_REWARD_BTN_LEFT := Vector2(250, 336)
 const WIN_REWARD_BTN_RIGHT := Vector2(500, 336)
+const REWARD_RECTS := [Rect2(252, 314, 316, 32), Rect2(252, 350, 316, 32)]
 const WIN_REWARD_BTN_RECT_SIZE := Vector2(60, 52)
 const WIN_MODULE_LEFT_POS := Vector2(200, 266)
 const WIN_MODULE_RIGHT_POS := Vector2(450, 266)
@@ -318,7 +319,7 @@ func _draw_win_reward_slot(index: int, module_pos: Vector2, arrow_pos: Vector2,
 	## - Flèche (animation 1) à arrow_pos
 	## - Highlight pulsé (animation 1) à highlight_pos
 	## - Bouton de choix (animation 144) à btn_pos
-	var option := reward_options[index]
+	var option: Dictionary = reward_options[index]
 	var hovered_btn := Rect2(btn_pos - WIN_REWARD_BTN_RECT_SIZE / 2.0, WIN_REWARD_BTN_RECT_SIZE).has_point(mouse_position)
 	
 	# Module preview (comme mb1/mb2 dans win_panel)
@@ -327,7 +328,8 @@ func _draw_win_reward_slot(index: int, module_pos: Vector2, arrow_pos: Vector2,
 	if controller != null and controller.ship.source_state != null:
 		var module := controller.ship.source_state.catalog.make_module(type_id, level)
 		if module != null:
-			for value in HangarAssets.module_layers(module):
+			for value in HangarAssets.module_layers(module,
+					controller.ship.source_state.ship_level):
 				var layer: Dictionary = value
 				var texture: Texture2D = layer.get("texture", null)
 				if texture == null:
@@ -383,36 +385,6 @@ func _draw_win_reward_slot(index: int, module_pos: Vector2, arrow_pos: Vector2,
 	draw_string(font, btn_pos + Vector2(-90, 69),
 		"Niveau %d" % level, HORIZONTAL_ALIGNMENT_CENTER, 180, 8,
 		Color(0.58, 0.82, 0.74, 0.9))
-		var title_tex := HangarAssets.texture(WIN_TITLE_ANIM)
-		if title_tex != null:
-			var size := title_tex.get_size()
-			draw_set_transform(WIN_TITLE_POS, 0.0, Vector2(64.0, 32.0))
-			draw_texture_rect(title_tex, Rect2(-size / 2.0, size), false,
-				Color(1.0, 0.44, 0.4, 1.0))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		
-		draw_string(font, Vector2(260, 181),
-			"SECTEUR %02d  ·  %s" % [controller.state.level_number, _format_time()],
-			HORIZONTAL_ALIGNMENT_CENTER, 300, 11, Color(0.65, 0.78, 0.88, 0.9))
-		
-		var lines := [
-			"Dernière cabine détruite",
-		]
-		var index := 0
-		for line in lines:
-			draw_string(font, Vector2(260, 220 + index * 17), line,
-				HORIZONTAL_ALIGNMENT_CENTER, 300, 11, Color(0.82, 0.9, 0.95, 0.92))
-			index += 1
-		
-		# Bouton OK centré
-		var btn_tex := HangarAssets.texture(WIN_BTN_ANIM)
-		if btn_tex != null:
-			var hovered := WIN_OK_RECT.has_point(mouse_position)
-			if hovered:
-				draw_rect(WIN_OK_RECT.grow(3.0), Color(0.35, 1.0, 0.7, 0.35), true)
-			_draw_centered(btn_tex, WIN_OK_RECT.get_center(), 0.0,
-				Vector2.ONE * (1.05 if hovered else 1.0),
-				Color(1, 1, 1, 1.0 if hovered else 0.92))
 
 
 func _draw_reward_choice(index: int, option: Dictionary) -> void:
@@ -437,7 +409,8 @@ func _draw_reward_choice(index: int, option: Dictionary) -> void:
 	if controller != null and controller.ship.source_state != null:
 		module = controller.ship.source_state.catalog.make_module(type_id, level)
 	if module != null:
-		for value in HangarAssets.module_layers(module):
+		for value in HangarAssets.module_layers(module,
+				controller.ship.source_state.ship_level):
 			var layer: Dictionary = value
 			var texture: Texture2D = layer.get("texture", null)
 			if texture == null:

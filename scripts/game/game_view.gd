@@ -26,6 +26,15 @@ var _space_texture: Texture2D = null
 var _space_texture_seed := -1
 
 
+func _base_level() -> int:
+	## Niveau global du vaisseau : le châssis des modules le suit, pas leur
+	## niveau propre (comme le hangar et la boutique).
+	if controller != null and controller.ship != null \
+			and controller.ship.source_state != null:
+		return controller.ship.source_state.ship_level
+	return -1
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# La base, la cabine et le module détruit sont des PNG haute résolution
@@ -614,7 +623,7 @@ func _draw_support_wings() -> void:
 			if screen.x < -70 or screen.y < -70 or screen.x > 890 or screen.y > 550:
 				continue
 			var art_rotation := MODULE_ART_ROTATION
-			for layer_value in HangarAssets.module_layers(module.source):
+			for layer_value in HangarAssets.module_layers(module.source, _base_level()):
 				var layer := layer_value as Dictionary
 				var texture := layer.get("texture", null) as Texture2D
 				if texture == null:
@@ -843,7 +852,7 @@ func _draw_engines() -> void:
 
 func _module_visual_bottom(module: GameShipModule) -> float:
 	var bottom := 25.0
-	for value in HangarAssets.module_layers(module.source):
+	for value in HangarAssets.module_layers(module.source, _base_level()):
 		var layer := value as Dictionary
 		var texture := layer.get("texture", null) as Texture2D
 		if texture == null:
@@ -867,7 +876,7 @@ func _module_visual_bottom(module: GameShipModule) -> float:
 
 
 func _draw_module(module: GameShipModule) -> void:
-	var layers := HangarAssets.module_layers(module.source)
+	var layers := HangarAssets.module_layers(module.source, _base_level())
 	# Quand une pince est sortie, sa couche statique est remplacée par le fil
 	# et la pince dessinés dans `_draw_grabbers`.
 	var grabber_index := 0

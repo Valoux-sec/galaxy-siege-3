@@ -37,13 +37,16 @@ const CABIN_TEXTURE_SIZE := Vector2i(54, 53)
 const CABIN_ART_ROTATION := PI / 2.0
 # Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
 # Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
-# garde newmodelelaserniveau1hd.png puis laserniveau2..5.png. Les deux armes
-# à tir direct partagent la même empreinte : 60 px visibles, bouche ~46 px,
+# garde newmodelelaserniveau1hd.png puis laserniveau2..5.png ; l'ALIENGUN
+# (type 35) reprend aliengun1.png au niveau 1, ses niveaux suivants gardant le
+# canon généré. Ces armes à tir direct partagent la même empreinte :
+# 60 px visibles, bouche ~46 px,
 # arrière ~-14 px. Chaque PNG regarde vers la droite, comme les canons
 # générés, et son pivot est le centre de masse du
 # carter, pas le centre de l'image. On garde donc un pivot explicite par
-# niveau, mesuré sur l'art, pour que la rotation, le recul et le point de
-# sortie restent solidaires du châssis. L'art du Riffle touche les deux bords
+# niveau, mesuré sur l'art — ou déduit de son empreinte quand le PNG touche
+# les deux bords — pour que la rotation, le recul et le point de sortie
+# restent solidaires du châssis. L'art du Riffle touche les deux bords
 # du PNG 1024 x 1024 : son pivot est à 239 px, ce qui redonne exactement la
 # bouche et l'arrière du Laser. Les PNG laser des niveaux 2 à 5 font
 # 1440 x 720 ou 1376 x 768 (le niveau 1 est le même dessin en 746 x 373).
@@ -111,6 +114,17 @@ const HD_TURRET_OVERRIDES := {
 			"visibleWidth": 60.0,
 			"pivotX": 366.0,
 			"dense": true,
+		},
+	},
+	35: {
+		# L'art touche les deux bords de son PNG 1024 x 1024 (1007 px utiles) :
+		# le pivot est à 235 px pour redonner la bouche à 46 px et l'arrière à
+		# -14 px, comme le Riffle et le Laser.
+		1: {
+			"path": "res://assets/sprites/aliengun1.png",
+			"visibleWidth": 60.0,
+			"pivotX": 235.0,
+			"dense": false,
 		},
 	},
 }
@@ -425,9 +439,8 @@ static func _dense_used_rect(image: Image,
 
 
 static func uses_hd_turret_art(module: ShipModule) -> bool:
-	## Chaque arme à tir direct a ses propres PNG aux niveaux 1 à 5 : le Riffle
-	## utilise riffle1..5.png, le Laser ses cinq images laser. Les niveaux 6 à
-	## 10 gardent le canon généré.
+	## Le Riffle et le Laser ont leurs propres PNG aux niveaux 1 à 5, l'ALIENGUN
+	## au niveau 1. Les autres niveaux et armes gardent le canon généré.
 	return module != null and not _hd_turret_spec(module.type_id, module.level).is_empty()
 
 
@@ -568,10 +581,17 @@ static func font() -> Font:
 	return ThemeDB.fallback_font
 
 
-static func module_layers(module: ShipModule) -> Array:
+static func module_layers(module: ShipModule, base_level: int = -1) -> Array:
+	## `base_level` = niveau global du vaisseau (`ShipState.ship_level`).
+	## Le châssis (baseniveau2..10.png) suit le niveau du VAISSEAU, pas le
+	## niveau propre du module : améliorer le vaisseau change toutes les bases
+	## installées sans rétrograder ni monter les modules eux-mêmes.
+	## -1 = compatibilité ascendante : on retombe sur le niveau du module.
 	if module == null:
 		return []
-	var generated_key := _generated_key(module)
+	if base_level < 0:
+		base_level = module.level
+	var generated_key := _generated_key(module, base_level)
 	if _generated.has(generated_key):
 		return (_generated[generated_key] as Array).duplicate()
 	var layers: Array = []
@@ -600,17 +620,17 @@ static func module_layers(module: ShipModule) -> Array:
 			var result := TG.generate_module_content(base_id, seed, module.level)
 			var image: Image = result.get("image", null)
 			if image != null:
-				_add_module_base(layers, module.level)
+				_add_module_base(layers, base_level)
 				_add(layers, _image_texture("%s:%d" % [generated_key, base_id], image))
 		25:
-			_add_module_base(layers, module.level)
+			_add_module_base(layers, base_level)
 			_add_grabber(layers, module)
 		35:
 			# Module.updateView : animation = 55 (Module_alienBase).
-			_add_module_base(layers, module.level, 55)
+			_add_module_base(layers, base_level, 55)
 			_add_gun(layers, module, generated_key)
 		10, 15, 30, 36, 50:
-			_add_module_base(layers, module.level)
+			_add_module_base(layers, base_level)
 			_add_gun(layers, module, generated_key)
 		55, 56, 57:
 			_add(layers, texture(154, 0))
@@ -622,7 +642,7 @@ static func module_layers(module: ShipModule) -> Array:
 			_add(layers, texture(button_texture, 0), Vector2.ZERO, 0.0,
 				Vector2.ONE, false, false, false, true)
 		_:
-			_add_module_base(layers, module.level)
+			_add_module_base(layers, base_level)
 	# Module.updateView ajoute toujours la barre de PV, pleine dans le hangar.
 	_add(layers, texture(84, 4), Vector2(-18, 0), 0.0, Vector2(1, 1.5))
 	_generated[generated_key] = layers.duplicate()
@@ -786,10 +806,13 @@ static func _image_texture(key: String, image: Image) -> Texture2D:
 	return value
 
 
-static func _generated_key(module: ShipModule) -> String:
-	return "%d:%d:%d:%d:%d" % [
+static func _generated_key(module: ShipModule, base_level: int = -1) -> String:
+	## `base_level` fait partie de la clé : deux modules identiques montés sur
+	## des vaisseaux de niveaux différents ont des châssis différents.
+	return "%d:%d:%d:%d:%d:%d" % [
 		module.type_id, module.level, int(module.stat("damage", 0)),
 		int(module.stat("range", 0)), int(module.stat("bulletsCount", 0)),
+		base_level,
 	]
 
 

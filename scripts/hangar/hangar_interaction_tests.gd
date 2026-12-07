@@ -956,6 +956,31 @@ func _run() -> void:
 	_start("niveau global du vaisseau")
 	var level_state := ShipState.create_default(catalog)
 	_check("vaisseau niveau 1 au départ", level_state.ship_level == 1)
+	# La base (châssis) suit le niveau du VAISSEAU, pas celui du module :
+	# un même module niveau 1 doit changer de châssis quand le vaisseau monte.
+	var base_probe := catalog.make_module(10, 1)
+	var base_texture_low: Texture2D = null
+	var base_texture_high: Texture2D = null
+	var base_default_texture: Texture2D = null
+	for value in HangarAssets.module_layers(base_probe, 1):
+		if typeof(value) == TYPE_DICTIONARY and not bool((value as Dictionary).get("weapon", false)):
+			base_texture_low = (value as Dictionary).get("texture", null) as Texture2D
+			break
+	for value in HangarAssets.module_layers(base_probe, 7):
+		if typeof(value) == TYPE_DICTIONARY and not bool((value as Dictionary).get("weapon", false)):
+			base_texture_high = (value as Dictionary).get("texture", null) as Texture2D
+			break
+	for value in HangarAssets.module_layers(base_probe):
+		if typeof(value) == TYPE_DICTIONARY and not bool((value as Dictionary).get("weapon", false)):
+			base_default_texture = (value as Dictionary).get("texture", null) as Texture2D
+			break
+	_check("base : châssis distinct selon le niveau du vaisseau",
+		base_texture_low != null and base_texture_high != null
+		and base_texture_low != base_texture_high,
+		"bas=%s haut=%s" % [base_texture_low, base_texture_high])
+	_check("base : repli sur le niveau du module sans argument",
+		base_default_texture == base_texture_low,
+		"défaut=%s bas=%s" % [base_default_texture, base_texture_low])
 	var max_state := ShipState.create_default(catalog)
 	max_state.ship_level = ShipState.MAX_SHIP_LEVEL
 	var max_preview := max_state.ship_upgrade_preview()

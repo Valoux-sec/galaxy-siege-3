@@ -748,7 +748,8 @@ func _draw_module_art_on(canvas: CanvasItem, module: ShipModule, center: Vector2
 	if module == null:
 		return
 	var layers: Array = []
-	for value in HangarAssets.module_layers(module):
+	for value in HangarAssets.module_layers(module,
+			state.ship_level if state != null else -1):
 		if typeof(value) != TYPE_DICTIONARY:
 			continue
 		var layer: Dictionary = value

@@ -325,7 +325,8 @@ func _draw_preview() -> void:
 			Color(0.24, 0.86, 0.68, 0.16), 1.0, true)
 	# Module.getNew place le module à alpha 0.5 dans CraftRoom.updateModule.
 	HangarAssets.draw_layers(self, PREVIEW_POSITION,
-		HangarAssets.module_layers(module), 1.0, 0.5)
+		HangarAssets.module_layers(module,
+			state.ship_level if state != null else -1), 1.0, 0.5)
 
 
 func _draw_fly_texts() -> void:

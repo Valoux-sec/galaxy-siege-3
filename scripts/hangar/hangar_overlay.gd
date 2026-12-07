@@ -108,6 +108,7 @@ const HUD_BORDER_BRIGHT := Color(0.42, 0.92, 0.78, 0.85)
 const HUD_TEXT := Color(0.905, 0.96, 1.0)
 const HUD_MUTED := Color(0.55, 0.67, 0.74)
 const HUD_ACCENT := Color(0.44, 0.94, 0.78)
+const DESIGN := preload("res://scripts/ui/design_system.gd")
 const HUD_FUEL := Color(1.0, 0.77, 0.42)
 const HUD_CAPACITY := Color(0.46, 0.78, 1.0)
 const HUD_CREW := Color(0.49, 0.94, 0.72)
@@ -548,7 +549,8 @@ func _draw_engine(center: Vector2, canvas: CanvasItem) -> void:
 
 func _draw_module(module: ShipModule, center: Vector2, ghost: bool,
 		canvas: CanvasItem, with_engine: bool = false, art_scale: float = 1.0) -> void:
-	var layers := HangarAssets.module_layers(module)
+	var layers := HangarAssets.module_layers(module,
+		state.ship_level if state != null else -1)
 	# Module.getNew tourne le module de -90° : l'art et les offsets des couches
 	# suivent la même rotation qu'en vol (HangarAssets.layer_pose).
 	if with_engine:
@@ -922,20 +924,56 @@ func _update_hover(position: Vector2) -> void:
 
 # --- Styles et textes (DesignSystem) ---------------------------------------
 
+func module_hp_text(module: ShipModule) -> String:
+	## Valeur affichée dans la fiche : PV courants et part due au vaisseau.
+	## Le dessin et les tests partagent le même formateur.
+	if module == null or state == null:
+		return ""
+	return ShipState.format_hp_text(int(module.stat("HP", 0)), state.ship_bonus_hp(module))
+
+
+func _panel_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
+	## StyleBoxFlat antialiasé, mis en cache : les panneaux restent nets à toute
+	## taille de fenêtre, sans dépendre de l'agrandissement des PNG du SWF.
+	var key := "%s|%s|%d" % [fill.to_html(), border.to_html(), radius]
+	var cached: Variant = _styles.get(key)
+	if cached is StyleBoxFlat:
+		return cached as StyleBoxFlat
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(radius)
+	style.corner_detail = 8
+	style.anti_aliasing = true
+	_styles[key] = style
+	return style
+
+
 func _draw_panel(rect: Rect2, fill: Color, border: Color, radius: int) -> void:
-	## Remplacé par DESIGN.draw_panel()
-	DESIGN.draw_panel(self, rect, fill, border, radius)
+	draw_style_box(_panel_style(fill, border, radius), rect)
 
 
 func _hud_text(position: Vector2, text: String, size: int, color: Color,
 		width: float = -1.0, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	## Remplacé par DESIGN.draw_text()
-	DESIGN.draw_text(self, position, text, color, size, alignment, width)
+	draw_string(HangarAssets.font(), position, text, alignment, width, size, color)
 
 
 func _fit_text(text: String, max_width: float, size: int) -> String:
-	## Remplacé par DESIGN._fit_text()
-	return DESIGN._fit_text(text, max_width, size)
+	## Tronque proprement une ligne qui déborderait de son panneau. La police
+	## embarquée est ASCII : `...` évite un glyphe de secours pour l'ellipse.
+	var font_asset := HangarAssets.font()
+	if font_asset == null or max_width <= 0.0:
+		return text
+	if font_asset.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= max_width:
+		return text
+	var clipped := text
+	while clipped.length() > 1:
+		clipped = clipped.left(clipped.length() - 1)
+		if font_asset.get_string_size(clipped + "...", HORIZONTAL_ALIGNMENT_LEFT,
+				-1, size).x <= max_width:
+			break
+	return clipped + "..."
 
 
 func _draw_hud_icon(kind: String, center: Vector2, radius: float, color: Color) -> void:
