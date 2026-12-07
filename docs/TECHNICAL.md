@@ -57,12 +57,15 @@ Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
 ## 2. Systèmes de jeu
 
 - **Vaisseau** : `ShipController`, grille 9×5, modules orientables, carburant,
-  cabines, collisions au sol et aux bords. Le châssis affiché sous chaque module
-  suit le **niveau global du vaisseau** (`ShipState.ship_level`, via
+  cabines, collisions au sol et aux bords. Le châssis affiché sous les modules
+  qui en utilisent un suit le **niveau global du vaisseau** (`ShipState.ship_level`, via
   `HangarAssets.module_layers(module, ship_level)` → châssis `baseniveau2..10`),
   et non le niveau propre du module : améliorer le vaisseau change toutes les
-  bases installées sans monter ni rétrograder les modules eux-mêmes.
-  cabines, collisions au sol et aux bords.
+  bases installées sans monter ni rétrograder les modules eux-mêmes, et sans
+  modifier leurs PV, leur prix ou leurs statistiques. Les cabines 0–3 et les
+  modules à bouton 55–57 gardent leur art fixe. Une sauvegarde écrite
+  par une version antérieure conserve les niveaux qu'elle contient ; seules
+  les montées suivantes sont sans effet sur les modules.
 - **Modules/armes** : `ModuleCatalog`, `GameShipModule`, `GameGun`,
   `ProjectileSystem` ; six familles d'armes et 17 types de modules.
 - **Combat** : `GameController` orchestre état, vaisseau, ennemis, boss,

@@ -10,19 +10,17 @@ signal achievement_earned(name: String)
 
 const SCHEMA := "gs3.ship/1"
 ## Le catalogue normal s'arrête au niveau 10 ; un module fabriqué (type 50) est
-## hors de cette échelle mais reçoit le bonus de résistance du vaisseau.
+## hors de cette échelle et garde ses propres statistiques R/G/B.
 const MAX_SHIP_LEVEL := 10
-## Contrepartie économique de la progression propre du vaisseau : chaque palier
-## coûte des cristaux, y compris le niveau 2. Le coût ne dépend jamais des
-## modules installés : il ne peut donc pas être détourné en vidant le port.
-## Index = niveau atteint. Total des niveaux 2 à 10 : 5 250 cristaux, soit
-## volontairement plus que le set de départ monté au niveau 10. Le vaisseau
-## peut aligner un module au-delà de son déblocage : c'est une voie de
-## progression alternative, indépendante, et ce coût en est la contrepartie.
+## Progression cosmétique du vaisseau : chaque palier coûte des cristaux, y
+## compris le niveau 2. Le coût ne dépend jamais des modules installés : il ne
+## peut donc pas être détourné en vidant le port. La montée ne change que le
+## châssis de base affiché, jamais le niveau, les PV ou le prix des modules.
+## Index = niveau atteint. Total des niveaux 2 à 10 : 5 250 cristaux.
 const SHIP_UPGRADE_COSTS := [0, 0, 80, 140, 230, 340, 480, 650, 850, 1080, 1400]
 ## Les modules fabriqués (50) et les modules à bouton (55/56/57) ont leurs
 ## propres statistiques ou une échelle de niveaux limitée : leur niveau propre
-## ne change pas, mais leur résistance reçoit le bonus du vaisseau.
+## ne suit jamais celui du vaisseau.
 const SPECIAL_MODULE_TYPES := [50, 55, 56, 57]
 const ACHIEVEMENT_TARGETS := {
 	"KILL3BOSS": 3,
@@ -49,7 +47,8 @@ var catalog: ModuleCatalog
 var grid := ShipGrid.new()
 var modules: Dictionary = {}
 ## Niveau propre du vaisseau, indépendant du niveau des modules installés. Il
-## ne diminue jamais et améliore la résistance de tous les modules installés.
+## ne diminue jamais et choisit le châssis de base affiché sous chaque module,
+## sans modifier leur niveau ni leurs statistiques.
 var ship_level := 1
 var port_size := 13
 var crystals := 0
@@ -158,8 +157,6 @@ func add_module(type_id: int, level: int, location: String = "store",
 			return null
 		module.rotation = int(placed.get("rotation", rotation))
 	modules[module.id] = module
-	if location == "ship":
-		_synchronize_ship_level()
 	error = ""
 	return module
 
@@ -341,8 +338,6 @@ func _swap_store_module(store_module: ShipModule, ship_module: ShipModule) -> Di
 		grid.place(ship_module.id, ship_cell, ship_module.footprint,
 			ship_rotation, ship_module.allowed_rotations)
 		return valid
-	_apply_ship_resistance(ship_module, 1)
-	_synchronize_ship_level()
 	return {"ok": true, "cells": placed.get("cells", []), "message": "Modules échangés."}
 
 
@@ -365,7 +360,6 @@ func remove_to_store(id: String) -> Dictionary:
 		module.rotation = old_rotation
 		grid.place(id, old_cell, module.footprint, old_rotation, module.allowed_rotations)
 		return _failure(str(valid.get("code", "invalid")), str(valid.get("reason", "Vaisseau invalide.")))
-	_apply_ship_resistance(module, 1)
 	return {"ok": true, "cells": [], "message": "Module déplacé vers le stock."}
 
 
@@ -406,7 +400,6 @@ func _relocate(module: ShipModule, cell: Vector2i, rotation: int, from_store: bo
 		module.rotation = old_rotation
 		var detail := str(valid.get("reason", "Vaisseau invalide."))
 		return _failure(str(valid.get("code", "invalid")), detail)
-	_synchronize_ship_level()
 	return {
 		"ok": true,
 		"cells": placed.get("cells", []),
@@ -461,64 +454,6 @@ func totals() -> Dictionary:
 	return result
 
 
-func _synchronize_ship_level() -> void:
-	## Le niveau du vaisseau est indépendant des modules. Les modules standards
-	## sous ce niveau sont alignés dessus ; ceux qui sont déjà au-dessus gardent
-	## leur avance et ne sont jamais rétrogradés. Tous les modules installés,
-	## y compris ceux au-dessus du vaisseau et hors déblocage, reçoivent le bonus
-	## de PV calculé depuis leur niveau propre. Le vaisseau est une voie de
-	## progression alternative, pas un simple miroir de `unlocked_modules`. Le
-	## stock ne change pas : un module bas niveau sera aligné et renforcé à son
-	## installation.
-	var target := clampi(ship_level, 1, MAX_SHIP_LEVEL)
-	ship_level = target
-	for module in get_ship_modules():
-		if not SPECIAL_MODULE_TYPES.has(module.type_id) and module.level < target:
-			## Un module standard sous le niveau du vaisseau monte à ce niveau.
-			## Un module déjà au-dessus n'est jamais rétrogradé.
-			module.level = target
-		_apply_ship_resistance(module, target)
-
-
-func _apply_ship_resistance(module: ShipModule, target: int) -> void:
-	## Bonus de résistance commun à tous les modules installés, y compris les
-	## modules fabriqués/à bouton et ceux qui dépassent le niveau du vaisseau.
-	## On repart toujours des statistiques de base du niveau propre du module :
-	## le bonus ne se cumule pas et ne baisse pas quand le vaisseau rattrape un
-	## module déjà avancé.
-	var base_stats := catalog.stats_for(module.type_id, module.level, module.crafted)
-	var base_hp := int(base_stats.get("HP", 0))
-	if base_hp <= 0:
-		return
-	var step := maxi(1, int(round(float(base_hp) * 0.1)))
-	module.stats = base_stats.duplicate(true)
-	var boost := maxi(0, target - 1) * step
-	var base_value: Variant = base_stats.get("HP", base_hp)
-	if boost <= 0:
-		module.stats["HP"] = base_value
-	elif typeof(base_value) == TYPE_FLOAT:
-		module.stats["HP"] = float(base_hp + boost)
-	else:
-		module.stats["HP"] = base_hp + boost
-	module.price = int(base_stats.get("price", module.price))
-
-
-func ship_bonus_hp(module: ShipModule) -> int:
-	## Part des PV due au vaisseau, pour l'afficher dans la fiche du module.
-	if module == null:
-		return 0
-	var base_stats := catalog.stats_for(module.type_id, module.level, module.crafted)
-	var base_hp := int(base_stats.get("HP", 0))
-	if base_hp <= 0:
-		return 0
-	return maxi(0, int(module.stat("HP", 0)) - base_hp)
-
-
-static func format_hp_text(hp_value: int, bonus: int) -> String:
-	## Formateur pur partagé par la fiche du hangar et les vérifications de jeu.
-	return str(hp_value) + (" (+%d vaisseau)" % bonus if bonus > 0 else "")
-
-
 func ship_upgrade_preview() -> Dictionary:
 	var target := ship_level + 1
 	if target > MAX_SHIP_LEVEL:
@@ -542,17 +477,16 @@ func ship_upgrade_cost(target_level: int = -1) -> int:
 
 func upgrade_ship() -> Dictionary:
 	## Amélioration explicite du vaisseau, indépendante des modules installés.
-	## Les modules standards sous le nouveau niveau sont alignés ; les modules
-	## déjà plus avancés restent inchangés et tous reçoivent le bonus de
-	## résistance. Chaque palier est débité en cristaux : le coût limite
-	## fortement le contournement de l'économie.
+	## Seul le châssis de base affiché sous les modules suit le niveau du
+	## vaisseau : aucun module ne change de niveau ni de statistiques. Chaque
+	## palier est débité en cristaux : le coût limite fortement le
+	## contournement de l'économie.
 	var preview := ship_upgrade_preview()
 	if not bool(preview.get("ok", false)):
 		return preview
 	var target := int(preview["level"])
 	var cost := int(preview.get("cost", 0))
 	ship_level = target
-	_synchronize_ship_level()
 	if cost > 0:
 		crystals = maxi(0, crystals - cost)
 	return {"ok": true, "level": ship_level, "cost": cost,
@@ -706,12 +640,9 @@ func _from_dict_in_place(data: Dictionary) -> bool:
 		next_id = maxi(next_id, _id_number(module.id) + 1)
 	next_id = maxi(next_id, int(data.get("nextId", 1)))
 	# Les sauvegardes antérieures n'ont pas `shipLevel` : le vaisseau repart au
-	# niveau 1 et ne déduit plus son niveau des modules installés.
+	# niveau 1. Le niveau du vaisseau ne touche jamais aux modules chargés :
+	# chacun garde son propre niveau et ses statistiques de catalogue.
 	ship_level = clampi(int(data.get("shipLevel", 1)), 1, MAX_SHIP_LEVEL)
-	for module in modules.values():
-		if (module as ShipModule).location == "store":
-			_apply_ship_resistance(module, 1)
-	_synchronize_ship_level()
 	if not is_valid():
 		var valid := validate_ship()
 		error = str(valid.get("reason", "vaisseau invalide"))
@@ -935,8 +866,8 @@ func export_as3_ship() -> String:
 	for module in get_ship_modules():
 		var text := "%d,%d" % [module.type_id, module.level]
 		if module.type_id == 50:
-			## Les PV exportés sont ceux du module fabriqué, pas le bonus du
-			## vaisseau : un import AS3 ne doit pas le compter une seconde fois.
+			## Les PV exportés sont ceux du catalogue du module fabriqué : le
+			## niveau du vaisseau ne modifie jamais ses statistiques.
 			var base_stats := catalog.stats_for(module.type_id, module.level, module.crafted)
 			text += ",%d,%d,%d,%d,%d" % [
 				int(base_stats.get("damage", 0)), int(base_stats.get("range", 0)),

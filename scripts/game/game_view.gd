@@ -32,7 +32,7 @@ func _base_level() -> int:
 	if controller != null and controller.ship != null \
 			and controller.ship.source_state != null:
 		return controller.ship.source_state.ship_level
-	return -1
+	return 1
 
 
 func _ready() -> void:

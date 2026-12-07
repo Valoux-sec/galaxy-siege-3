@@ -61,7 +61,7 @@ static func fill_row(row: Dictionary) -> Array:
 			continue
 		var entry: Dictionary = value
 		var module: ShipModule = entry["module"]
-		var layers := HangarAssets.module_layers(module)
+		var layers := HangarAssets.module_layers(module, module.level)
 		entry["layers"] = layers
 		count += layers.size()
 		if layers.is_empty():

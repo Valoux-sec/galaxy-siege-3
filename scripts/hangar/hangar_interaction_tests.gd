@@ -623,7 +623,7 @@ func _run() -> void:
 	var plain_hint := plain_overlay.call("status_hint", null) as Dictionary
 	_check("fiche vide : consigne d'amélioration du vaisseau",
 		str(plain_hint.get("text", "")).contains("AMÉLIORER LE VAISSEAU")
-		and str(plain_hint.get("text", "")).contains("renforce tous les modules"),
+		and str(plain_hint.get("text", "")).contains("améliore le châssis de base"),
 		str(plain_hint))
 	var cta_text := str(plain_hint.get("text", ""))
 	var cta_fitted := str(plain_overlay.call("_fit_text", cta_text,
@@ -932,7 +932,7 @@ func _run() -> void:
 	_check("riffle niveaux 6+ : canon généré",
 		rifle_l6 != null and not HangarAssets.uses_hd_turret_art(rifle_l6))
 	var rifle_hd_layer: Dictionary = {}
-	for value in HangarAssets.module_layers(rifle_l1):
+	for value in HangarAssets.module_layers(rifle_l1, rifle_l1.level):
 		if typeof(value) == TYPE_DICTIONARY and bool((value as Dictionary).get("weapon", false)):
 			rifle_hd_layer = value
 	var rifle_texture := rifle_hd_layer.get("texture", null) as Texture2D
@@ -945,7 +945,7 @@ func _run() -> void:
 	_check("laser : art HD",
 		laser_l1 != null and HangarAssets.uses_hd_turret_art(laser_l1))
 	var laser_texture: Texture2D = null
-	for value in HangarAssets.module_layers(laser_l1):
+	for value in HangarAssets.module_layers(laser_l1, laser_l1.level):
 		if typeof(value) == TYPE_DICTIONARY and bool((value as Dictionary).get("weapon", false)):
 			laser_texture = (value as Dictionary).get("texture", null) as Texture2D
 	_check("laser : tourelle HD distincte du riffle",
@@ -961,7 +961,7 @@ func _run() -> void:
 	var base_probe := catalog.make_module(10, 1)
 	var base_texture_low: Texture2D = null
 	var base_texture_high: Texture2D = null
-	var base_default_texture: Texture2D = null
+	var base_module_texture: Texture2D = null
 	for value in HangarAssets.module_layers(base_probe, 1):
 		if typeof(value) == TYPE_DICTIONARY and not bool((value as Dictionary).get("weapon", false)):
 			base_texture_low = (value as Dictionary).get("texture", null) as Texture2D
@@ -970,17 +970,17 @@ func _run() -> void:
 		if typeof(value) == TYPE_DICTIONARY and not bool((value as Dictionary).get("weapon", false)):
 			base_texture_high = (value as Dictionary).get("texture", null) as Texture2D
 			break
-	for value in HangarAssets.module_layers(base_probe):
+	for value in HangarAssets.module_layers(base_probe, base_probe.level):
 		if typeof(value) == TYPE_DICTIONARY and not bool((value as Dictionary).get("weapon", false)):
-			base_default_texture = (value as Dictionary).get("texture", null) as Texture2D
+			base_module_texture = (value as Dictionary).get("texture", null) as Texture2D
 			break
 	_check("base : châssis distinct selon le niveau du vaisseau",
 		base_texture_low != null and base_texture_high != null
 		and base_texture_low != base_texture_high,
 		"bas=%s haut=%s" % [base_texture_low, base_texture_high])
-	_check("base : repli sur le niveau du module sans argument",
-		base_default_texture == base_texture_low,
-		"défaut=%s bas=%s" % [base_default_texture, base_texture_low])
+	_check("base : niveau du module explicite pour le catalogue",
+		base_module_texture == base_texture_low,
+		"module=%s bas=%s" % [base_module_texture, base_texture_low])
 	var max_state := ShipState.create_default(catalog)
 	max_state.ship_level = ShipState.MAX_SHIP_LEVEL
 	var max_preview := max_state.ship_upgrade_preview()
@@ -1036,7 +1036,7 @@ func _run() -> void:
 	var poor_hint := level_overlay.status_hint(null)
 	_check("bouton + : cristaux insuffisants au niveau 1",
 		str(poor_hint.get("text", "")).contains("Cristaux insuffisants")
-		and str(poor_hint.get("text", "")).contains("renforce les modules"),
+		and str(poor_hint.get("text", "")).contains("améliore le châssis de base"),
 		str(poor_hint.get("text", "")))
 	var refusal_hp := int((level_state.get_ship_modules()[0] as ShipModule).stat("HP", 0))
 	var upgrade_press := InputEventMouseButton.new()
@@ -1058,7 +1058,7 @@ func _run() -> void:
 	_check("bouton + : coût du niveau 2 annoncé",
 		str(upgrade_hint.get("text", "")).contains("Améliorer le vaisseau")
 		and str(upgrade_hint.get("text", "")).contains("80 cristaux")
-		and str(upgrade_hint.get("text", "")).contains("renforce les modules"),
+		and str(upgrade_hint.get("text", "")).contains("améliore le châssis de base"),
 		str(upgrade_hint.get("text", "")))
 	level_overlay.call("_gui_input", upgrade_press)
 	level_overlay.call("_gui_input", upgrade_release)
@@ -1066,6 +1066,23 @@ func _run() -> void:
 		str(level_state.ship_level))
 	_check("coût du niveau 2 débité", level_state.crystals == 920,
 		str(level_state.crystals))
+	_check("overlay : châssis au niveau du vaisseau",
+		_base_texture(level_overlay.module_layers_for(level_two))
+		== _base_texture(HangarAssets.module_layers(level_two, level_state.ship_level))
+		and _base_texture(level_overlay.module_layers_for(level_two))
+		!= _base_texture(HangarAssets.module_layers(level_two, 1)))
+	var level_one_fuel: ShipModule = null
+	for value in level_state.get_ship_modules():
+		var candidate := value as ShipModule
+		if candidate != null and int(candidate.type_id) == 5:
+			level_one_fuel = candidate
+			break
+	_check("overlay : module niveau 1 avec vaisseau niveau 2",
+		level_one_fuel != null and level_one_fuel.level == 1
+		and _base_texture(level_overlay.module_layers_for(level_one_fuel))
+		== _base_texture(HangarAssets.module_layers(level_one_fuel, 2))
+		and _base_texture(level_overlay.module_layers_for(level_one_fuel))
+		!= _base_texture(HangarAssets.module_layers(level_one_fuel, 1)))
 	_check("pastille : niveau 2 affiché",
 		level_overlay.ship_level_text() == "NIV. 2", level_overlay.ship_level_text())
 	_check("bouton : coût du niveau 3 affiché",
@@ -1075,7 +1092,7 @@ func _run() -> void:
 	var level_hint := level_overlay.status_hint(null)
 	_check("pastille : règle expliquée",
 		str(level_hint.get("text", "")).contains("AMÉLIORER")
-		and str(level_hint.get("text", "")).contains("sans rétrograder"),
+		and str(level_hint.get("text", "")).contains("sans changer leur niveau"),
 		str(level_hint.get("text", "")))
 	var chip_state := ShipState.create_default(catalog)
 	chip_state.crystals = 80
@@ -1103,9 +1120,11 @@ func _run() -> void:
 	var all_level_two := true
 	for value in level_state.get_ship_modules():
 		var installed := value as ShipModule
-		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level != 2:
+		var expected := catalog.stats_for(installed.type_id, installed.level, installed.crafted)
+		if int(installed.stat("HP", 0)) != int(expected.get("HP", 0)) \
+				or installed.price != int(expected.get("price", installed.price)):
 			all_level_two = false
-	_check("tous les modules standards installés au niveau 2", all_level_two)
+	_check("niveau 2 : modules et statistiques inchangés", all_level_two)
 	var cabin_two: ShipModule = null
 	var fuel_two: ShipModule = null
 	for value in level_state.get_ship_modules():
@@ -1114,31 +1133,27 @@ func _run() -> void:
 			cabin_two = installed
 		elif installed.type_id == 5:
 			fuel_two = installed
-	_check("cabine niveau 2", cabin_two != null and cabin_two.level == 2)
-	_check("PV de la cabine renforcés",
+	_check("cabine : niveau propre conservé", cabin_two != null and cabin_two.level == 1)
+	_check("PV de la cabine : base du niveau 1",
 		cabin_two != null and int(cabin_two.stat("HP", 0))
-		> int(catalog.stats_for(0, 2).get("HP", 0))
-		and int(cabin_two.stat("HP", 0)) > int(catalog.stats_for(0, 1).get("HP", 0)))
-	_check("bonus vaisseau visible pour la cabine",
-		cabin_two != null and level_state.ship_bonus_hp(cabin_two) > 0)
+		== int(catalog.stats_for(0, 1).get("HP", 0)))
 	var fiche_two := HangarOverlay.new()
 	fiche_two.set_state(level_state, cabin_two.id if cabin_two != null else "")
-	_check("fiche niveau 2 : PV et bonus vaisseau",
-		cabin_two != null and fiche_two.module_hp_text(cabin_two) == "54 (+5 vaisseau)",
+	_check("fiche niveau 2 : PV du module sans bonus vaisseau",
+		cabin_two != null and fiche_two.module_hp_text(cabin_two)
+		== str(int(catalog.stats_for(0, 1).get("HP", 0))),
 		fiche_two.module_hp_text(cabin_two) if cabin_two != null else "cabine absente")
 	fiche_two.free()
-	_check("PV du réservoir renforcés",
+	_check("PV du réservoir : base du niveau 1",
 		fuel_two != null and int(fuel_two.stat("HP", 0))
-		> int(catalog.stats_for(5, 1).get("HP", 0)))
+		== int(catalog.stats_for(5, 1).get("HP", 0)))
 	var all_resisted := true
 	for value in level_state.get_ship_modules():
 		var installed := value as ShipModule
-		var base := int(catalog.stats_for(installed.type_id, installed.level,
-			installed.crafted).get("HP", 0))
-		var step := maxi(1, int(round(float(base) * 0.1)))
-		if int(installed.stat("HP", 0)) != base + step:
+		var base := catalog.stats_for(installed.type_id, installed.level, installed.crafted)
+		if int(installed.stat("HP", 0)) != int(base.get("HP", 0)):
 			all_resisted = false
-	_check("tous les modules reçoivent le bonus de résistance", all_resisted)
+	_check("aucun module ne reçoit de bonus de résistance", all_resisted)
 	var store_keeps_level := true
 	for value in level_state.get_store_modules():
 		if (value as ShipModule).level != 1:
@@ -1148,9 +1163,9 @@ func _run() -> void:
 	var install_low := level_state.place_from_store(low_module.id, Vector2i(5, 2))
 	_check("module niveau 1 installé sur un vaisseau niveau 2",
 		bool(install_low.get("ok", false)), str(install_low))
-	_check("module aligné sur le niveau du vaisseau",
-		low_module.level == 2 and int(low_module.stat("HP", 0))
-		> int(catalog.stats_for(25, 2).get("HP", 0)))
+	_check("module nouvellement installé : niveau et PV propres",
+		low_module.level == 1 and int(low_module.stat("HP", 0))
+		== int(catalog.stats_for(25, 1).get("HP", 0)))
 	var level_three := level_state.add_module(10, 3, "store")
 	var install_three := level_state.place_from_store(level_three.id, Vector2i(3, 3))
 	_check("module niveau 3 installé", bool(install_three.get("ok", false)),
@@ -1158,8 +1173,8 @@ func _run() -> void:
 	_check("module niveau 3 conservé au-dessus du vaisseau",
 		level_state.ship_level == 2 and level_three.level == 3)
 	var high_hp_two := int(level_three.stat("HP", 0))
-	_check("module au-dessus du vaisseau renforcé",
-		high_hp_two > int(catalog.stats_for(10, 3).get("HP", 0)))
+	_check("module au-dessus du vaisseau : PV de base",
+		high_hp_two == int(catalog.stats_for(10, 3).get("HP", 0)))
 	var paid_overlay := HangarOverlay.new()
 	paid_overlay.size = Vector2(App.STAGE_SIZE)
 	add_child(paid_overlay)
@@ -1178,20 +1193,22 @@ func _run() -> void:
 		str(paid_overlay.status_hint(null).get("text", "")).contains("-140 cristaux"),
 		str(paid_overlay.status_hint(null).get("text", "")))
 	paid_overlay.set_state(level_state, cabin_two.id if cabin_two != null else "")
-	_check("fiche niveau 3 : PV et bonus vaisseau",
-		cabin_two != null and paid_overlay.module_hp_text(cabin_two) == "118 (+20 vaisseau)",
+	_check("fiche niveau 3 : PV du module inchangés",
+		cabin_two != null and paid_overlay.module_hp_text(cabin_two)
+		== str(int(catalog.stats_for(0, 1).get("HP", 0))),
 		paid_overlay.module_hp_text(cabin_two) if cabin_two != null else "cabine absente")
 	paid_overlay.free()
 	_check("coût du niveau 3 débité", level_state.crystals == 780,
 		str(level_state.crystals))
-	_check("module au-dessus : bonus augmenté sans baisse",
-		level_three.level == 3 and int(level_three.stat("HP", 0)) > high_hp_two)
+	_check("module au-dessus : PV inchangés",
+		level_three.level == 3 and int(level_three.stat("HP", 0)) == high_hp_two)
 	var all_level_three := true
 	for value in level_state.get_ship_modules():
 		var installed := value as ShipModule
-		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level != 3:
+		var expected := catalog.stats_for(installed.type_id, installed.level, installed.crafted)
+		if int(installed.stat("HP", 0)) != int(expected.get("HP", 0)):
 			all_level_three = false
-	_check("tous les modules standards installés au niveau 3", all_level_three)
+	_check("niveau 3 : aucun module modifié", all_level_three)
 	var crafted := level_state.add_module(50, 5, "store", Vector2i(-1, -1), 0,
 		{"R": 2, "G": 3, "B": 4})
 	var install_crafted := level_state.place_from_store(crafted.id, Vector2i(5, 3))
@@ -1214,7 +1231,7 @@ func _run() -> void:
 			break
 	_check("export AS3 : PV de base du module fabriqué",
 		exported_crafted_hp == int(catalog.stats_for(50, 5, crafted.crafted).get("HP", -1))
-		and exported_crafted_hp != int(crafted.stat("HP", 0)), str(exported_crafted_hp))
+		and int(crafted.stat("HP", 0)) == exported_crafted_hp, str(exported_crafted_hp))
 	var imported_state := ShipState.new(catalog)
 	_check("import AS3 du vaisseau", imported_state.import_as3_ship(level_state.export_as3_ship()))
 	var imported_crafted: ShipModule = null
@@ -1225,13 +1242,12 @@ func _run() -> void:
 	_check("import AS3 : module fabriqué conservé",
 		imported_crafted != null and imported_crafted.level == 5)
 	var imported_base_hp := int(catalog.stats_for(50, 5, crafted.crafted).get("HP", 0))
-	var imported_step := maxi(1, int(round(float(imported_base_hp) * 0.1)))
 	imported_state.crystals = 220
 	imported_state.upgrade_ship()
 	imported_state.upgrade_ship()
-	_check("import AS3 : bonus réappliqué après montée",
+	_check("import AS3 : module fabriqué inchangé après montée",
 		imported_state.ship_level == 3 and imported_crafted != null
-		and int(imported_crafted.stat("HP", 0)) == imported_base_hp + 2 * imported_step
+		and int(imported_crafted.stat("HP", 0)) == imported_base_hp
 		and imported_state.crystals == 0)
 	var nuke := level_state.add_module(55, 3, "store")
 	var install_nuke := level_state.place_from_store(nuke.id, Vector2i(3, 4))
@@ -1245,21 +1261,21 @@ func _run() -> void:
 	var nuke_hp_three := int(nuke.stat("HP", 0))
 	var swap_store := level_state.add_module(15, 1, "store")
 	var swap_in := level_state.swap_modules(level_three.id, swap_store.id)
-	_check("échange stock/vaisseau : module renforcé",
+	_check("échange stock/vaisseau : module inchangé",
 		bool(swap_in.get("ok", false)) and swap_store.location == "ship"
-		and swap_store.level == 3 and level_state.ship_bonus_hp(swap_store) > 0)
-	_check("échange vaisseau/stock : bonus retiré",
-		level_three.location == "store" and level_state.ship_bonus_hp(level_three) == 0)
+		and swap_store.level == 1
+		and int(swap_store.stat("HP", 0)) == int(catalog.stats_for(15, 1).get("HP", 0)))
+	_check("échange vaisseau/stock : PV inchangés",
+		level_three.location == "store" and int(level_three.stat("HP", 0)) == high_hp_two)
 	var swap_back := level_state.swap_modules(level_three.id, swap_store.id)
-	_check("échange retour : module de nouveau renforcé",
+	_check("échange retour : module inchangé",
 		bool(swap_back.get("ok", false)) and level_three.location == "ship"
-		and level_state.ship_bonus_hp(level_three) > 0)
+		and int(level_three.stat("HP", 0)) == high_hp_two)
 	level_state.remove_to_store(level_three.id)
 	_check("retirer un module ne baisse pas le vaisseau", level_state.ship_level == 3)
-	_check("stock : bonus de vaisseau retiré",
+	_check("stock : PV du module inchangés",
 		level_three.location == "store" and int(level_three.stat("HP", 0))
-		== int(catalog.stats_for(10, 3).get("HP", 0))
-		and level_state.ship_bonus_hp(level_three) == 0)
+		== int(catalog.stats_for(10, 3).get("HP", 0)))
 	var level_five := level_state.add_module(10, 5, "store")
 	var install_five := level_state.place_from_store(level_five.id, Vector2i(3, 3))
 	_check("module niveau 5 installé", bool(install_five.get("ok", false)),
@@ -1267,8 +1283,8 @@ func _run() -> void:
 	_check("module niveau 5 conservé au-dessus du vaisseau",
 		level_state.ship_level == 3 and level_five.level == 5)
 	var high_hp_three := int(level_five.stat("HP", 0))
-	_check("module niveau 5 renforcé",
-		high_hp_three > int(catalog.stats_for(10, 5).get("HP", 0)))
+	_check("module niveau 5 : PV de base",
+		high_hp_three == int(catalog.stats_for(10, 5).get("HP", 0)))
 	var upgrade_four := level_state.upgrade_ship()
 	_check("bouton + : vaisseau niveau 4", bool(upgrade_four.get("ok", false))
 		and level_state.ship_level == 4, str(upgrade_four))
@@ -1277,28 +1293,28 @@ func _run() -> void:
 	var all_level_four := true
 	for value in level_state.get_ship_modules():
 		var installed := value as ShipModule
-		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level < 4:
+		var expected := catalog.stats_for(installed.type_id, installed.level, installed.crafted)
+		if int(installed.stat("HP", 0)) != int(expected.get("HP", 0)):
 			all_level_four = false
-	_check("tous les modules standards au moins au niveau 4", all_level_four)
+	_check("niveau 4 : aucun module modifié", all_level_four)
 	_check("module à bouton inchangé au niveau 4", nuke.level == 3)
-	_check("module fabriqué renforcé par le vaisseau",
-		int(crafted.stat("HP", 0)) > int(catalog.stats_for(50, crafted.level,
+	_check("module fabriqué : PV de base au niveau 4",
+		int(crafted.stat("HP", 0)) == int(catalog.stats_for(50, crafted.level,
 			crafted.crafted).get("HP", 0)))
-	_check("module à bouton renforcé par le vaisseau",
-		int(nuke.stat("HP", 0)) > int(catalog.stats_for(55, nuke.level).get("HP", 0)))
-	_check("module à bouton : bonus augmenté sans cumul",
-		nuke.level == 3 and int(nuke.stat("HP", 0)) > nuke_hp_three)
-	_check("module niveau 5 : bonus augmenté au niveau 4",
-		level_five.level == 5 and int(level_five.stat("HP", 0)) > high_hp_three)
+	_check("module à bouton : PV de base au niveau 4",
+		int(nuke.stat("HP", 0)) == int(catalog.stats_for(55, nuke.level).get("HP", 0)))
+	_check("module à bouton : PV inchangés",
+		nuke.level == 3 and int(nuke.stat("HP", 0)) == nuke_hp_three)
+	_check("module niveau 5 : PV inchangés au niveau 4",
+		level_five.level == 5 and int(level_five.stat("HP", 0)) == high_hp_three)
 	var high_save := level_state.to_dict()
 	var high_loaded := ShipState.new(catalog)
 	_check("sauvegarde d'un module au-dessus du vaisseau", high_loaded.from_dict(high_save))
 	var high_copy := high_loaded.get_module(level_five.id)
 	var high_base := int(catalog.stats_for(10, 5).get("HP", 0))
-	var high_step := maxi(1, int(round(float(high_base) * 0.1)))
-	_check("module au-dessus rechargé sans baisse",
+	_check("module au-dessus rechargé à son niveau",
 		high_copy != null and high_loaded.ship_level == 4 and high_copy.level == 5
-		and int(high_copy.stat("HP", 0)) == high_base + 3 * high_step,
+		and int(high_copy.stat("HP", 0)) == high_base,
 		str(high_copy.stat("HP", 0)) if high_copy != null else "absent")
 	badge_overlay.free()
 	var high_hp_four := int(level_five.stat("HP", 0))
@@ -1307,14 +1323,15 @@ func _run() -> void:
 		and level_state.ship_level == 5, str(upgrade_five))
 	_check("coût du niveau 5 débité", int(upgrade_five.get("cost", 0)) == 340
 		and level_state.crystals == 210, str(level_state.crystals))
-	_check("module rattrapé : niveau conservé et PV sans baisse",
-		level_five.level == 5 and int(level_five.stat("HP", 0)) > high_hp_four)
+	_check("module rattrapé : niveau et PV conservés",
+		level_five.level == 5 and int(level_five.stat("HP", 0)) == high_hp_four)
 	var all_level_five := true
 	for value in level_state.get_ship_modules():
 		var installed := value as ShipModule
-		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level < 5:
+		var expected := catalog.stats_for(installed.type_id, installed.level, installed.crafted)
+		if int(installed.stat("HP", 0)) != int(expected.get("HP", 0)):
 			all_level_five = false
-	_check("tous les modules standards au moins au niveau 5", all_level_five)
+	_check("niveau 5 : aucun module modifié", all_level_five)
 	var high_state := ShipState.create_default(catalog)
 	var high_rifle := high_state.add_module(10, 1, "store")
 	var high_place := high_state.place_from_store(high_rifle.id, Vector2i(3, 2))
@@ -1341,12 +1358,22 @@ func _run() -> void:
 	_check("paliers 2 à 10 : total 5 250", high_state.ship_level == 10
 		and high_state.crystals == 0
 		and not bool(high_state.ship_upgrade_preview().get("ok", false)))
-	var all_high := high_rifle.level == 10
-	for value in high_state.get_ship_modules():
-		var installed := value as ShipModule
-		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level != 10:
-			all_high = false
-	_check("voie alternative : modules standards alignés au niveau 10", all_high)
+	_check("voie alternative : module niveau 1 conservé au niveau vaisseau 10",
+		high_rifle.level == 1
+		and int(high_rifle.stat("HP", 0)) == int(catalog.stats_for(10, 1).get("HP", 0)))
+	var high_chassis_low: Texture2D = null
+	var high_chassis_max: Texture2D = null
+	for value in HangarAssets.module_layers(high_rifle, 1):
+		if typeof(value) == TYPE_DICTIONARY and not bool((value as Dictionary).get("weapon", false)):
+			high_chassis_low = (value as Dictionary).get("texture", null) as Texture2D
+			break
+	for value in HangarAssets.module_layers(high_rifle, 10):
+		if typeof(value) == TYPE_DICTIONARY and not bool((value as Dictionary).get("weapon", false)):
+			high_chassis_max = (value as Dictionary).get("texture", null) as Texture2D
+			break
+	_check("voie alternative : châssis de base au maximum",
+		high_chassis_low != null and high_chassis_max != null
+		and high_chassis_low != high_chassis_max)
 	var top_label_state := ShipState.create_default(catalog)
 	top_label_state.ship_level = 9
 	var top_label_overlay := HangarOverlay.new()
@@ -1360,10 +1387,10 @@ func _run() -> void:
 	var spare_laser := level_state.add_module(15, 1, "store")
 	var install_spare := level_state.place_from_store(spare_laser.id, Vector2i(3, 3))
 	_check("module bas niveau installé après amélioration",
-		bool(install_spare.get("ok", false)) and spare_laser.level == 5, str(install_spare))
-	_check("prix payé distinct du prix courant",
+		bool(install_spare.get("ok", false)) and spare_laser.level == 1, str(install_spare))
+	_check("prix du module inchangé par le vaisseau",
 		spare_laser.paid_price == 5 and spare_laser.price
-		== int(catalog.stats_for(15, 5).get("price", -1)),
+		== int(catalog.stats_for(15, 1).get("price", -1)),
 		"%d/%d" % [spare_laser.paid_price, spare_laser.price])
 	var spare_refund := int(level_state.sell_preview(spare_laser.id).get("refund", -1))
 	_check("revente sans valeur gratuite",
@@ -1372,7 +1399,7 @@ func _run() -> void:
 	_check("sauvegarde du niveau et du prix payé", roundtrip.from_dict(level_state.to_dict()))
 	var spare_copy := roundtrip.get_module(spare_laser.id)
 	_check("prix payé conservé après sauvegarde",
-		spare_copy != null and spare_copy.level == 5 and spare_copy.paid_price == 5
+		spare_copy != null and spare_copy.level == 1 and spare_copy.paid_price == 5
 		and roundtrip.ship_level == 5 and roundtrip.crystals == 210,
 		str(spare_copy.paid_price if spare_copy != null else -1))
 	var level_hp_grows := true
@@ -1395,9 +1422,66 @@ func _run() -> void:
 	var loaded_aligned := loaded_level.ship_level == 5
 	for value in loaded_level.get_ship_modules():
 		var installed := value as ShipModule
-		if not ShipState.SPECIAL_MODULE_TYPES.has(installed.type_id) and installed.level < 5:
+		var expected := catalog.stats_for(installed.type_id, installed.level, installed.crafted)
+		if int(installed.stat("HP", 0)) != int(expected.get("HP", 0)):
 			loaded_aligned = false
-	_check("modules alignés après rechargement", loaded_aligned)
+	_check("modules inchangés après rechargement", loaded_aligned)
+	_start("vaisseau : modules strictement indépendants")
+	var frozen := ShipState.create_default(catalog)
+	var frozen_rifle := frozen.add_module(10, 1, "ship", Vector2i(3, 2))
+	var frozen_crafted := frozen.add_module(50, 5, "ship", Vector2i(5, 2), 0,
+		{"R": 2, "G": 3, "B": 4})
+	var frozen_nuke := frozen.add_module(55, 3, "ship", Vector2i(3, 3))
+	var frozen_store := frozen.add_module(15, 1, "store")
+	_check("contrôle : modules standard, fabriqué et à bouton installés",
+		frozen_rifle != null and frozen_crafted != null and frozen_nuke != null
+		and frozen_store != null)
+	var frozen_before := _module_snapshot(frozen)
+	var frozen_chassis_one := _base_texture(HangarAssets.module_layers(frozen_rifle, 1))
+	var frozen_chassis_two := _base_texture(HangarAssets.module_layers(frozen_rifle, 2))
+	_check("châssis de base distinct entre niveaux 1 et 2",
+		frozen_chassis_one != null and frozen_chassis_two != null
+		and frozen_chassis_one != frozen_chassis_two)
+	frozen.crystals = 5250
+	var frozen_stable := true
+	for _index in range(9):
+		var result := frozen.upgrade_ship()
+		if not bool(result.get("ok", false)) or _module_snapshot(frozen) != frozen_before:
+			frozen_stable = false
+	_check("neuf montées : niveaux, PV et prix strictement inchangés", frozen_stable)
+	_check("neuf montées : vaisseau niveau 10",
+		frozen.ship_level == ShipState.MAX_SHIP_LEVEL and frozen.crystals == 0)
+	var frozen_chassis_max := _base_texture(
+		HangarAssets.module_layers(frozen_rifle, frozen.ship_level))
+	_check("châssis de base au niveau 10",
+		frozen_chassis_max != null and frozen_chassis_max != frozen_chassis_one)
+	var frozen_swap := frozen.swap_modules(frozen_rifle.id, frozen_store.id)
+	_check("échange stock/vaisseau : instantané inchangé",
+		bool(frozen_swap.get("ok", false)) and _module_snapshot(frozen) == frozen_before)
+	frozen.remove_to_store(frozen_store.id)
+	_check("retrait vers le stock : instantané inchangé",
+		_module_snapshot(frozen) == frozen_before)
+	var frozen_loaded := ShipState.new(catalog)
+	_check("sauvegarde et relecture : instantané inchangé",
+		frozen_loaded.from_dict(frozen.to_dict())
+		and _module_snapshot(frozen_loaded) == frozen_before)
+
+	_start("vaisseau : profil existant")
+	var legacy := ShipState.create_default(catalog)
+	legacy.ship_level = 5
+	var legacy_rifle := legacy.add_module(10, 2, "store")
+	legacy.place_from_store(legacy_rifle.id, Vector2i(3, 2))
+	var legacy_laser := legacy.add_module(15, 5, "ship", Vector2i(5, 2))
+	var legacy_before := _module_snapshot(legacy)
+	var legacy_loaded := ShipState.new(catalog)
+	_check("profil niveau 5 relu", legacy_loaded.from_dict(legacy.to_dict()))
+	var legacy_laser_copy := legacy_loaded.get_module(legacy_laser.id) \
+		if legacy_laser != null else null
+	_check("profil niveau 5 : modules et stats inchangés au chargement",
+		legacy_loaded.ship_level == 5
+		and _module_snapshot(legacy_loaded) == legacy_before
+		and legacy_laser_copy != null and legacy_laser_copy.level == 5)
+
 	_start("sauvegarde de l'écran après achat payant")
 	var economy_state := ShipState.create_default(catalog)
 	economy_state.crystals = 200
@@ -1545,6 +1629,34 @@ func _store_index_in(state: ShipState, module_id: String) -> int:
 		if state.get_store_modules()[index].id == module_id:
 			return index
 	return 0
+
+
+func _module_snapshot(state: ShipState) -> String:
+	## Toutes les propriétés propres d'un module, sans position : un niveau de
+	## vaisseau, un échange ou un rangement ne doit jamais les modifier.
+	var entries: Array = []
+	for module_value in state.modules.values():
+		var module: ShipModule = module_value
+		entries.append({
+			"id": module.id,
+			"type": module.type_id,
+			"level": module.level,
+			"stats": module.stats.duplicate(true),
+			"price": module.price,
+			"paidPrice": module.paid_price,
+			"crafted": module.crafted.duplicate(true),
+		})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return str(a["id"]) < str(b["id"]))
+	return JSON.stringify(entries, "", false)
+
+
+static func _base_texture(layers: Array) -> Texture2D:
+	for value in layers:
+		if typeof(value) == TYPE_DICTIONARY \
+				and not bool((value as Dictionary).get("weapon", false)):
+			return (value as Dictionary).get("texture", null) as Texture2D
+	return null
 
 
 ## Espion de dessin : laisse le vrai `_draw` peindre et retient seulement les

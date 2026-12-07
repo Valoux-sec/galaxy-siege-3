@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 571,
+  "checks": 572,
   "failures": 0,
   "cases": 30,
   "failureDetails": [],
@@ -17,7 +17,7 @@
     },
     {
       "case": "configurations de vaisseau",
-      "checks": 36,
+      "checks": 37,
       "ok": true
     },
     {

@@ -224,6 +224,10 @@ func _test_ship_configurations() -> void:
 	var high_module := leveled_state.add_module(15, 5, "ship", Vector2i(3, 3))
 	_check("niveau 1 : module niveau 5 installé",
 		high_module != null and high_module.level == 5 and high_module.location == "ship")
+	var pre_upgrade_levels := {}
+	for value in leveled_state.get_ship_modules():
+		var source := value as ShipModule
+		pre_upgrade_levels[int(source.type_id)] = int(source.level)
 	var leveled_upgrade := leveled_state.upgrade_ship()
 	_check("niveau 2 : vaisseau amélioré indépendamment",
 		bool(leveled_upgrade.get("ok", false)) and leveled_state.ship_level == 2,
@@ -235,23 +239,31 @@ func _test_ship_configurations() -> void:
 	var leveled_controller := _controller(leveled_state)
 	var base_cabin := _module_of_type(controller, 0)
 	var leveled_cabin := _module_of_type(leveled_controller, 0)
-	_check("niveau 2 : cabine renforcée", base_cabin != null and leveled_cabin != null
-		and leveled_cabin.max_hp > base_cabin.max_hp,
+	_check("niveau 2 : cabine inchangée", base_cabin != null and leveled_cabin != null
+		and leveled_cabin.max_hp == base_cabin.max_hp,
 		str(leveled_cabin.max_hp) if leveled_cabin != null else "absente")
+	var expected_levels := pre_upgrade_levels.duplicate()
+	expected_levels[10] = 2
+	var pre_levels_kept := true
+	for value in leveled_state.get_ship_modules():
+		var source := value as ShipModule
+		if pre_upgrade_levels.has(int(source.type_id)) \
+				and int(source.level) != int(pre_upgrade_levels[int(source.type_id)]):
+			pre_levels_kept = false
+	_check("niveau 2 : niveaux d'origine conservés", pre_levels_kept)
 	var all_leveled := true
 	for value in leveled_controller.ship.modules:
 		var runtime := value as GameShipModule
-		if not ShipState.SPECIAL_MODULE_TYPES.has(runtime.type_id) and int(runtime.level) < 2:
+		if int(runtime.level) != int(expected_levels.get(int(runtime.type_id), -1)):
 			all_leveled = false
-	_check("niveau 2 : tous les modules en jeu", all_leveled)
+	_check("niveau 2 : niveaux de modules en jeu inchangés", all_leveled)
 	_check("niveau 2 : module niveau 5 conservé",
 		high_module != null and high_module.level == 5)
 	var all_hp_two := true
 	for value in leveled_controller.ship.modules:
 		var runtime := value as GameShipModule
 		var base_hp := int(catalog.stats_for(runtime.type_id, int(runtime.level)).get("HP", 0))
-		var step := maxi(1, int(round(float(base_hp) * 0.1)))
-		if runtime.max_hp != base_hp + step:
+		if runtime.max_hp != base_hp:
 			all_hp_two = false
 	_check("niveau 2 : PV de tous les modules en jeu", all_hp_two)
 	var state_cabin: ShipModule = null
@@ -259,12 +271,10 @@ func _test_ship_configurations() -> void:
 		var installed := value as ShipModule
 		if installed.type_id == 0:
 			state_cabin = installed
-	_check("fiche niveau 2 : PV et bonus vaisseau",
-		state_cabin != null and ShipState.format_hp_text(
-			int(state_cabin.stat("HP", 0)), leveled_state.ship_bonus_hp(state_cabin))
-		== "54 (+5 vaisseau)",
-		ShipState.format_hp_text(int(state_cabin.stat("HP", 0)),
-			leveled_state.ship_bonus_hp(state_cabin)) if state_cabin != null else "cabine absente")
+	_check("fiche niveau 2 : PV du module inchangés",
+		state_cabin != null and int(state_cabin.stat("HP", 0))
+		== int(catalog.stats_for(0, 1).get("HP", 0)),
+		str(state_cabin.stat("HP", 0)) if state_cabin != null else "cabine absente")
 	var level_three := leveled_state.upgrade_ship()
 	_check("niveau 3 : montée indépendante",
 		bool(level_three.get("ok", false)) and leveled_state.ship_level == 3
@@ -274,31 +284,25 @@ func _test_ship_configurations() -> void:
 		and high_module.location == "ship")
 	var level_three_controller := _controller(leveled_state)
 	var cabin_three := _module_of_type(level_three_controller, 0)
-	_check("niveau 3 : cabine à 118 PV en jeu",
-		cabin_three != null and cabin_three.max_hp == 118,
+	_check("niveau 3 : cabine à 25 PV en jeu",
+		cabin_three != null and cabin_three.max_hp == int(catalog.stats_for(0, 1).get("HP", 0)),
 		str(cabin_three.max_hp) if cabin_three != null else "absente")
 	var all_game_hp := true
 	for value in level_three_controller.ship.modules:
 		var runtime := value as GameShipModule
 		var base_hp := int(catalog.stats_for(runtime.type_id, int(runtime.level)).get("HP", 0))
-		var step := maxi(1, int(round(float(base_hp) * 0.1)))
-		if runtime.max_hp != base_hp + 2 * step:
+		if runtime.max_hp != base_hp:
 			all_game_hp = false
 	_check("niveau 3 : PV de tous les modules en jeu", all_game_hp)
 	var high_base := int(catalog.stats_for(15, 5).get("HP", 0))
-	var high_step := maxi(1, int(round(float(high_base) * 0.1)))
-	var high_expected := high_base + 2 * high_step
 	var high_runtime := _module_of_type(level_three_controller, 15)
-	_check("niveau 3 : module haut renforcé sans changer de niveau",
+	_check("niveau 3 : module haut inchangé",
 		high_runtime != null and high_runtime.level == 5
-		and high_runtime.max_hp == high_expected,
+		and high_runtime.max_hp == high_base,
 		str(high_runtime.max_hp) if high_runtime != null else "absent")
-	_check("fiche niveau 3 : module haut et bonus",
-		high_module != null and ShipState.format_hp_text(
-			int(high_module.stat("HP", 0)), leveled_state.ship_bonus_hp(high_module))
-		== "%d (+%d vaisseau)" % [high_expected, high_expected - high_base],
-		ShipState.format_hp_text(int(high_module.stat("HP", 0)),
-			leveled_state.ship_bonus_hp(high_module)) if high_module != null else "module absent")
+	_check("fiche niveau 3 : module haut sans bonus",
+		high_module != null and int(high_module.stat("HP", 0)) == high_base,
+		str(high_module.stat("HP", 0)) if high_module != null else "module absent")
 	for _index in range(5):
 		level_three_controller.step()
 	_check("partie niveau 3 lancée", level_three_controller.ship.modules.size() > 0
@@ -309,10 +313,9 @@ func _test_ship_configurations() -> void:
 	var levels_three := true
 	for value in level_three_controller.ship.modules:
 		var runtime := value as GameShipModule
-		if not ShipState.SPECIAL_MODULE_TYPES.has(runtime.type_id) \
-				and int(runtime.level) < 3:
+		if int(runtime.level) != int(expected_levels.get(int(runtime.type_id), -1)):
 			levels_three = false
-	_check("niveau 3 : modules standards alignés au niveau 3", levels_three)
+	_check("niveau 3 : niveaux de modules inchangés", levels_three)
 	var level_three_path := "user://game_ship_level3_test.json"
 	for suffix in ["", ".bak", ".tmp"]:
 		var stale := App.absolute_path(level_three_path + suffix)
@@ -329,17 +332,19 @@ func _test_ship_configurations() -> void:
 	var restored_cabin := restored_level.get_module(state_cabin.id) if state_cabin != null else null
 	var restored_high := restored_level.get_module(high_module.id) if high_module != null else null
 	_check("niveau 3 : PV et niveau haut persistés",
-		restored_cabin != null and int(restored_cabin.stat("HP", 0)) == 118
+		restored_cabin != null and int(restored_cabin.stat("HP", 0))
+		== int(catalog.stats_for(0, 1).get("HP", 0))
 		and restored_high != null and restored_high.level == 5
-		and int(restored_high.stat("HP", 0)) == high_expected)
+		and int(restored_high.stat("HP", 0)) == high_base)
 	var restored_controller := _controller(restored_level)
 	var restored_runtime := _module_of_type(restored_controller, 0)
 	_check("niveau 3 : partie relancée depuis la sauvegarde",
-		restored_runtime != null and restored_runtime.max_hp == 118)
+		restored_runtime != null
+		and restored_runtime.max_hp == int(catalog.stats_for(0, 1).get("HP", 0)))
 	var restored_high_runtime := _module_of_type(restored_controller, 15)
 	_check("niveau 3 : laser haut conservé dans la partie relancée",
 		restored_high_runtime != null and restored_high_runtime.level == 5
-		and restored_high_runtime.max_hp == high_expected,
+		and restored_high_runtime.max_hp == high_base,
 		str(restored_high_runtime.max_hp) if restored_high_runtime != null else "absent")
 	for suffix in ["", ".bak", ".tmp"]:
 		var saved := App.absolute_path(level_three_path + suffix)
@@ -552,7 +557,7 @@ func _test_weapon_differences() -> void:
 		_check("recul fixe de la roquette",
 			is_equal_approx(rocket_module.gun.recoil_speed, -1.0),
 			str(rocket_module.gun.recoil_speed))
-		var rocket_layers := HangarAssets.module_layers(catalog.make_module(30, 1))
+		var rocket_layers := HangarAssets.module_layers(catalog.make_module(30, 1), 1)
 		var rocket_flagged := 0
 		var turret_layers := 0
 		for value in rocket_layers:
@@ -1013,7 +1018,7 @@ func _button_layer_count(module: GameShipModule) -> int:
 	if module == null:
 		return 0
 	var count := 0
-	for value in HangarAssets.module_layers(module.source):
+	for value in HangarAssets.module_layers(module.source, module.source.level):
 		var layer := value as Dictionary
 		if bool(layer.get("button", false)):
 			count += 1
@@ -1415,7 +1420,7 @@ func _test_assets() -> void:
 	for texture_id in required:
 		var texture := HangarAssets.texture(int(texture_id))
 		_check("texture %d" % texture_id, texture != null)
-	var layers := HangarAssets.module_layers(_catalog_state().get_ship_modules()[0])
+	var layers := HangarAssets.module_layers(_catalog_state().get_ship_modules()[0], _catalog_state().get_ship_modules()[0].level)
 	_check("couches de module", not layers.is_empty())
 	# `base.png` est la base personnalisée du dépôt ; elle doit remplacer le
 	# sprite FFDec 52 x 50 sans changer la géométrie des modules.
@@ -1435,7 +1440,7 @@ func _test_assets() -> void:
 	# Il reste donc cadré sur la base, sans décalage.
 	for type_id in [5, 20, 40]:
 		var high_module := catalog.make_module(type_id, 10)
-		var high_layers := HangarAssets.module_layers(high_module)
+		var high_layers := HangarAssets.module_layers(high_module, high_module.level)
 		var content: Texture2D = null
 		var content_offset := Vector2.ZERO
 		var base: Texture2D = null
@@ -1483,7 +1488,7 @@ func _test_assets() -> void:
 		chassis_ok, chassis_detail)
 	var crafted := catalog.make_module(50, 37, "store", Vector2i(-1, -1), 0,
 		{"damage": 1, "range": 1, "bulletsCount": 1})
-	var crafted_layers := HangarAssets.module_layers(crafted)
+	var crafted_layers := HangarAssets.module_layers(crafted, crafted.level)
 	var crafted_base: Dictionary = (crafted_layers[0] as Dictionary) if not crafted_layers.is_empty() else {}
 	var crafted_texture: Texture2D = crafted_base.get("texture", null)
 	var crafted_scale: Vector2 = crafted_base.get("scale", Vector2.ONE)
@@ -1501,7 +1506,7 @@ func _test_assets() -> void:
 	_check("cabine dessinée à l'échelle du sprite",
 		(cabin_size * HangarAssets.cabin_draw_scale()).is_equal_approx(Vector2(54, 53)),
 		"%s × %s" % [cabin_size, HangarAssets.cabin_draw_scale()])
-	var cabin_layers := HangarAssets.module_layers(catalog.make_module(0, 1))
+	var cabin_layers := HangarAssets.module_layers(catalog.make_module(0, 1), 1)
 	var cabin_layer: Dictionary = cabin_layers[0] as Dictionary if not cabin_layers.is_empty() else {}
 	_check("cabine droite dans le hangar", not cabin_layer.is_empty()
 		and cabin_layer.get("texture", null) == cabin_texture
@@ -1530,7 +1535,7 @@ func _test_assets() -> void:
 			dead_frames_ok = false
 	_check("module détruit sur les quatre frames", dead_frames_ok)
 	# La tourelle est une couche distincte : le châssis ne vise pas avec elle.
-	var shooter_layers := HangarAssets.module_layers(catalog.make_module(10, 1))
+	var shooter_layers := HangarAssets.module_layers(catalog.make_module(10, 1), 1)
 	var base_layer_scale: Vector2 = (shooter_layers[0] as Dictionary).get("scale", Vector2.ONE)
 	_check("échelle de base dans les couches",
 		base_layer_scale.is_equal_approx(HangarAssets.base_draw_scale()))
@@ -1555,7 +1560,7 @@ func _test_assets() -> void:
 	# les PNG HD et leur propre `layerOffset`.
 	var generated_rifle := catalog.make_module(10, 6)
 	var weapon_offset := Vector2.ZERO
-	for value in HangarAssets.module_layers(generated_rifle):
+	for value in HangarAssets.module_layers(generated_rifle, generated_rifle.level):
 		var layer := value as Dictionary
 		if bool(layer.get("weapon", false)):
 			weapon_offset = layer.get("offset", Vector2.ZERO)
@@ -1646,7 +1651,7 @@ func _test_assets() -> void:
 		"%s / %s" % [engine_ids, expected_engine_ids])
 	# Module.updateView : le type 35 utilise la coque 55, pas la base 44.
 	var alien_gun := catalog.make_module(35, 1)
-	var alien_layers := HangarAssets.module_layers(alien_gun)
+	var alien_layers := HangarAssets.module_layers(alien_gun, alien_gun.level)
 	var alien_base: Texture2D = null
 	var alien_base_scale := Vector2.ZERO
 	for value in alien_layers:
@@ -1685,7 +1690,7 @@ func _test_assets() -> void:
 			Vector2(HangarAssets.ALIEN_BASE_TEXTURE_SIZE)))
 	# Type 30 : la roquette du module est l'image paire générée.
 	var rocket_module := catalog.make_module(30, 2)
-	var rocket_layers := HangarAssets.module_layers(rocket_module)
+	var rocket_layers := HangarAssets.module_layers(rocket_module, rocket_module.level)
 	var rocket_module_texture := HangarAssets.rocket_art(2, false)
 	var rocket_layer_found := false
 	for value in rocket_layers:
@@ -1702,7 +1707,7 @@ func _test_assets() -> void:
 	# Au repos, la pince reste fixe au module ; le câble n'est dessiné que
 	# lorsqu'une ressource est tractée (couche `grabber` + texture 109).
 	var grabber := catalog.make_module(25, 1)
-	var grabber_layers := HangarAssets.module_layers(grabber)
+	var grabber_layers := HangarAssets.module_layers(grabber, grabber.level)
 	var claw_texture: Texture2D = null
 	for value in grabber_layers:
 		var layer := value as Dictionary
@@ -1809,7 +1814,7 @@ func _test_hd_turret_l1_model() -> void:
 			metrics.get("rear", 0.0)])
 	var level1 := catalog.make_module(15, 1)
 	var hd_layer: Dictionary = {}
-	for value in HangarAssets.module_layers(level1):
+	for value in HangarAssets.module_layers(level1, level1.level):
 		var layer := value as Dictionary
 		if bool(layer.get("weapon", false)):
 			hd_layer = layer
@@ -1866,14 +1871,14 @@ func _test_hd_turret_l1_model() -> void:
 	for level in [6, 7]:
 		var other := catalog.make_module(15, level)
 		var other_texture: Texture2D = null
-		for value in HangarAssets.module_layers(other):
+		for value in HangarAssets.module_layers(other, other.level):
 			var layer := value as Dictionary
 			if bool(layer.get("weapon", false)):
 				other_texture = layer.get("texture", null)
 		_check("laser niveau %d conserve son canon généré" % level,
 			other_texture != null and other_texture != texture)
 	var rifle_texture: Texture2D = null
-	for value in HangarAssets.module_layers(catalog.make_module(10, 1)):
+	for value in HangarAssets.module_layers(catalog.make_module(10, 1), 1):
 		var layer := value as Dictionary
 		if bool(layer.get("weapon", false)):
 			rifle_texture = layer.get("texture", null)
@@ -1884,7 +1889,7 @@ func _test_hd_turret_l1_model() -> void:
 	# Les autres armes gardent leur canon généré : la roquette n'utilise pas
 	# les PNG fournis au Riffle et au Laser.
 	var rocket_texture: Texture2D = null
-	for value in HangarAssets.module_layers(catalog.make_module(30, 1)):
+	for value in HangarAssets.module_layers(catalog.make_module(30, 1), 1):
 		var layer := value as Dictionary
 		if bool(layer.get("weapon", false)):
 			rocket_texture = layer.get("texture", null)
@@ -2057,7 +2062,7 @@ func _test_aliengun_hd_levels() -> void:
 			and float(metrics.get("visibleHeight", 0.0)) <= 32.0,
 			"%.2f px" % metrics.get("visibleHeight", 0.0))
 		var layer: Dictionary = {}
-		for value in HangarAssets.module_layers(module):
+		for value in HangarAssets.module_layers(module, module.level):
 			if typeof(value) == TYPE_DICTIONARY and bool((value as Dictionary).get("weapon", false)):
 				layer = value
 				break
@@ -2152,7 +2157,7 @@ func _test_rifle_hd_levels() -> void:
 		var laser_art := HangarAssets.hd_turret_art_texture(15, level)
 		var rifle_size := rifle_art.get_size() if rifle_art != null else Vector2.ZERO
 		var rifle_layer_texture: Texture2D = null
-		for value in HangarAssets.module_layers(rifle):
+		for value in HangarAssets.module_layers(rifle, rifle.level):
 			if typeof(value) == TYPE_DICTIONARY and bool((value as Dictionary).get("weapon", false)):
 				rifle_layer_texture = (value as Dictionary).get("texture", null)
 		_check("riffle niveau %d : son PNG riffle%d.png" % [level, level],
@@ -2217,7 +2222,7 @@ func _check_hd_turret_model(level: int, pivot_x: float, expected_used: Rect2,
 			metrics.get("rear", 0.0)])
 	var level_module := catalog.make_module(15, level)
 	var weapon_layer: Dictionary = {}
-	for value in HangarAssets.module_layers(level_module):
+	for value in HangarAssets.module_layers(level_module, level_module.level):
 		var layer := value as Dictionary
 		if bool(layer.get("weapon", false)):
 			weapon_layer = layer
@@ -2316,7 +2321,7 @@ func _check_hd_turret_model(level: int, pivot_x: float, expected_used: Rect2,
 
 
 func _hd_turret_weapon_texture(level: int) -> Texture2D:
-	for value in HangarAssets.module_layers(catalog.make_module(15, level)):
+	for value in HangarAssets.module_layers(catalog.make_module(15, level), level):
 		var layer := value as Dictionary
 		if bool(layer.get("weapon", false)):
 			return layer.get("texture", null)

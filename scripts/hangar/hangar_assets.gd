@@ -601,16 +601,13 @@ static func font() -> Font:
 	return ThemeDB.fallback_font
 
 
-static func module_layers(module: ShipModule, base_level: int = -1) -> Array:
-	## `base_level` = niveau global du vaisseau (`ShipState.ship_level`).
-	## Le châssis (baseniveau2..10.png) suit le niveau du VAISSEAU, pas le
-	## niveau propre du module : améliorer le vaisseau change toutes les bases
-	## installées sans rétrograder ni monter les modules eux-mêmes.
-	## -1 = compatibilité ascendante : on retombe sur le niveau du module.
+static func module_layers(module: ShipModule, base_level: int) -> Array:
+	## `base_level` est toujours fourni explicitement : niveau du vaisseau pour
+	## les écrans de jeu, niveau propre du module pour le viewer catalogue. Le
+	## châssis (baseniveau2..10.png) suit ce niveau de base et jamais le niveau
+	## du module : améliorer le vaisseau ne monte ni ne rétrograde les modules.
 	if module == null:
 		return []
-	if base_level < 0:
-		base_level = module.level
 	var generated_key := _generated_key(module, base_level)
 	if _generated.has(generated_key):
 		return (_generated[generated_key] as Array).duplicate()
@@ -826,7 +823,7 @@ static func _image_texture(key: String, image: Image) -> Texture2D:
 	return value
 
 
-static func _generated_key(module: ShipModule, base_level: int = -1) -> String:
+static func _generated_key(module: ShipModule, base_level: int) -> String:
 	## `base_level` fait partie de la clé : deux modules identiques montés sur
 	## des vaisseaux de niveaux différents ont des châssis différents.
 	return "%d:%d:%d:%d:%d:%d" % [

@@ -249,27 +249,27 @@ func status_hint(module: ShipModule) -> Dictionary:
 		var preview := state.ship_upgrade_preview()
 		if bool(preview.get("ok", false)):
 			var cost := int(preview.get("cost", 0))
-			return {"text": "Améliorer le vaisseau NIV. %d : %d cristaux — renforce les modules installés" % [
+			return {"text": "Améliorer le vaisseau NIV. %d : %d cristaux — améliore le châssis de base des modules concernés" % [
 				int(preview["level"]), cost], "error": false, "status": true}
 		var reason := str(preview.get("reason", "Amélioration impossible."))
 		if reason.to_lower().contains("cristaux insuffisants"):
-			reason += " — renforce les modules installés"
+			reason += " — améliore le châssis de base des modules concernés"
 		return {"text": reason, "error": true, "status": true}
 	if _hover_key == "ship_level" and state != null:
 		if state.ship_level >= ShipState.MAX_SHIP_LEVEL:
-			return {"text": "Vaisseau NIV. %d : niveau maximal, tous les modules installés sont renforcés" % state.ship_level,
+			return {"text": "Vaisseau NIV. %d : niveau maximal, châssis de base des modules concernés au maximum" % state.ship_level,
 				"error": false, "status": true}
 		var next_cost := state.ship_upgrade_cost()
-		return {"text": "Vaisseau NIV. %d : AMÉLIORER (+%d) renforce les modules installés, sans rétrograder les plus avancés" % [
+		return {"text": "Vaisseau NIV. %d : AMÉLIORER (+%d) améliore le châssis de base des modules concernés, sans changer leur niveau" % [
 			state.ship_level, next_cost], "error": false, "status": true}
 	if module == null and state != null:
 		## Sans sélection, la fiche explique l'action principale du hangar :
-		## améliorer le vaisseau, qui renforce tous les modules installés.
+		## améliorer le vaisseau, qui change le châssis de base des modules.
 		if state.ship_level >= ShipState.MAX_SHIP_LEVEL:
-			return {"text": "Vaisseau NIV. %d (maximal) : tous les modules installés sont renforcés" % state.ship_level,
+			return {"text": "Vaisseau NIV. %d (maximal) : châssis de base des modules concernés au maximum" % state.ship_level,
 				"error": false, "status": true}
 		var cta_cost := state.ship_upgrade_cost()
-		return {"text": "AMÉLIORER LE VAISSEAU EN HAUT (+%d) : renforce tous les modules installés" % cta_cost,
+		return {"text": "AMÉLIORER LE VAISSEAU EN HAUT (+%d) : améliore le châssis de base" % cta_cost,
 			"error": false, "status": true}
 	return {"text": sell_hint(module), "error": false, "status": false}
 
@@ -547,10 +547,17 @@ func _draw_engine(center: Vector2, canvas: CanvasItem) -> void:
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+func module_layers_for(module: ShipModule) -> Array:
+	## Point unique du dessin : le châssis de base suit le niveau du vaisseau,
+	## jamais le niveau propre du module.
+	if state == null:
+		return HangarAssets.module_layers(module, 1)
+	return HangarAssets.module_layers(module, state.ship_level)
+
+
 func _draw_module(module: ShipModule, center: Vector2, ghost: bool,
 		canvas: CanvasItem, with_engine: bool = false, art_scale: float = 1.0) -> void:
-	var layers := HangarAssets.module_layers(module,
-		state.ship_level if state != null else -1)
+	var layers := module_layers_for(module)
 	# Module.getNew tourne le module de -90° : l'art et les offsets des couches
 	# suivent la même rotation qu'en vol (HangarAssets.layer_pose).
 	if with_engine:
@@ -1107,11 +1114,11 @@ func _update_hover(position: Vector2) -> void:
 # --- Styles et textes (DesignSystem) ---------------------------------------
 
 func module_hp_text(module: ShipModule) -> String:
-	## Valeur affichée dans la fiche : PV courants et part due au vaisseau.
-	## Le dessin et les tests partagent le même formateur.
+	## Valeur affichée dans la fiche : PV propres du module, sans bonus du
+	## vaisseau (le niveau du vaisseau ne change que le châssis de base).
 	if module == null or state == null:
 		return ""
-	return ShipState.format_hp_text(int(module.stat("HP", 0)), state.ship_bonus_hp(module))
+	return str(int(module.stat("HP", 0)))
 
 
 func _panel_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
@@ -1376,14 +1383,14 @@ func _upgrade_ship() -> void:
 	if ok:
 		var cost := int(result.get("cost", 0))
 		var paid := " (-%d cristaux)" % cost
-		_status_message = "Vaisseau NIV. %d : %d modules renforcés%s" % [
-			int(result.get("level", state.ship_level)), int(result.get("modules", 0)), paid]
+		_status_message = "Vaisseau NIV. %d : châssis de base des modules concernés amélioré%s" % [
+			int(result.get("level", state.ship_level)), paid]
 		Audio.play_sfx(18)
 		state_changed.emit()
 	else:
 		_status_message = str(result.get("reason", "Amélioration impossible."))
 		if _status_message.to_lower().contains("cristaux insuffisants"):
-			_status_message += " — renforce les modules installés"
+			_status_message += " — améliore le châssis de base des modules concernés"
 		Audio.play_sfx(15)
 	queue_redraw()
 

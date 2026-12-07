@@ -153,7 +153,7 @@ func stats_for(type_id: int, level: int, crafted: Dictionary = {}) -> Dictionary
 func _with_hp_progression(type_id: int, level: int, stats: Dictionary) -> Dictionary:
 	## Les paramètres aléatoires d'origine donnent parfois le même HP à deux
 	## niveaux (Riffle 1 et 2, Laser 1 à 5, grappin à tous les niveaux). Le
-	## niveau global du vaisseau doit pourtant renforcer chaque module : on
+	## niveau propre du module doit pourtant renforcer sa résistance : on
 	## garantit donc au moins 10 % du HP de base (arrondi, minimum 1) par niveau,
 	## sans jamais diminuer la valeur du catalogue. Le module fabriqué (type 50)
 	## garde ses statistiques R/G/B, qui ne dépendent pas du niveau.
