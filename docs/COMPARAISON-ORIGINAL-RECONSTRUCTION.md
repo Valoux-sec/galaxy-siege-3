@@ -322,6 +322,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 | Cristal or | `crystals` | `crystals` |
 | Carburant | modules Fuel | `fuel` par module |
 | Capacité | modules Grabber | `capacity` par module |
+| Collecteurs | niveau 2 = un drone Taker2, niveau 3 = deux, sans fil | `GrabberSpec` : niveau 2 + un drone, capacité jamais dépassée, pas de fil sur les drones |
 | Conteneurs | `res_cont`, `res_aust`, `res_enginer` | mêmes types, `containers` |
 | `res_aust` | conteneur -20 + `SAVE20` | `add_container(-20)` + trophée |
 | `res_enginer` | conteneur -30 + `SAVE20` | `add_container(-30)` + trophée |
@@ -330,6 +331,10 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 | Conteneur positif | module du niveau indiqué via tirage | `open_container()` + `roll_award` |
 | Caisse de boss | 1 tirage à 28 % si niveau > 1 | 1 garantie par planète + le tirage à 28 % |
 | Butin resté au sol à la victoire | sauvegardé en `_rs`, jamais crédité | récupéré et crédité à la victoire |
+
+Le niveau 3 peut lancer ses deux drones alors qu'il ne reste qu'une place : un seul livre, l'autre repose sa prise. La reconstruction ne dépasse donc jamais `capacity` ; l'AS3, avec deux `taker2` à `takersCount = 1`, peut la dépasser d'une unité.
+
+Les drones des niveaux 2 et 3 volent sans fil : dans `objects.json`, seul le symbole `taker` du niveau 1 porte l'enfant `l` (animation 109). `taker2` n'a aucun enfant, donc la vue ne dessine le câble que sur le collecteur du niveau 1.
 
 **Écarts volontaires sur les ressources.**
 - **Caisse garantie.** `Galaxy.generateResources` ne place qu'un conteneur, à 28 % et seulement au-delà du niveau 1 : environ trois planètes sur quatre n'en avaient aucun. La reconstruction en garantit une par planète neuve (`guaranteedContainers: 1` dans `Data/levels.json`) en plus du tirage d'origine.

@@ -10,6 +10,8 @@ extends RefCounted
 ## projectiles, les collisions, les dégâts, les boucliers, les ressources,
 ## les transitions d'état et les deux fins de partie.
 
+const GrabberSpec := preload("res://scripts/game/grabber_spec.gd")
+
 var checks: Array = []
 var failures: Array = []
 var cases: Array = []
@@ -45,6 +47,7 @@ func run() -> Dictionary:
 	_test_victory()
 	_test_state_transitions()
 	_test_resources()
+	_test_grabber_levels()
 	_test_container_supply()
 	_test_container_persistence()
 	_test_assets()
@@ -1414,6 +1417,213 @@ func _test_resources() -> void:
 	_end()
 
 
+func _test_grabber_levels() -> void:
+	## Module.as : niveau 2 = un drone Taker2, niveau 3 = le même drone plus
+	## un second, décalé. Les deux doivent sortir et collecter en parallèle.
+	_start("grappins niveaux 2 et 3")
+	var level_two := _grabber_controller(2)
+	var two_grabber := _module_of_type(level_two, 25)
+	_check("niveau 2 : grappin présent", two_grabber != null)
+	if two_grabber == null:
+		_end()
+		return
+	level_two.environment.update(level_two.ship, level_two.state)
+	var two_entries := level_two.environment.taker_entries(two_grabber.id)
+	_check("niveau 2 : un seul drone", two_entries.size() == 1, str(two_entries.size()))
+	_add_grabber_resource(level_two,
+		_grabber_world(level_two, two_grabber, Vector2(0, 70)))
+	_steps(level_two, 240)
+	_check("niveau 2 : ressource collectée",
+		two_grabber.current_loading == 1, str(two_grabber.current_loading))
+
+	var level_three := _grabber_controller(3)
+	var three_grabber := _module_of_type(level_three, 25)
+	_check("niveau 3 : grappin présent", three_grabber != null)
+	if three_grabber == null:
+		_end()
+		return
+	level_three.environment.update(level_three.ship, level_three.state)
+	var three_entries := level_three.environment.taker_entries(three_grabber.id)
+	_check("niveau 3 : niveau 2 + un drone", three_entries.size() == 2,
+		str(three_entries.size()))
+	if three_entries.size() != 2:
+		_end()
+		return
+	var three_base := Vector2(-6, 9)
+	var other_base := Vector2(6, -9)
+	var bases := [three_base, other_base]
+	_check("niveau 3 : les deux drones sont décalés",
+		(three_entries[0] as Dictionary).get("offset") == three_base
+		and (three_entries[1] as Dictionary).get("offset") == other_base,
+		str(three_entries))
+	# Chaque drone reçoit une cible de son côté : les deux doivent partir
+	# ensemble et revenir chacun avec sa ressource.
+	var targets: Array = []
+	for base in bases:
+		var target_local: Vector2 = (base as Vector2) * 3.0
+		targets.append(_add_grabber_resource(level_three,
+			_grabber_world(level_three, three_grabber, target_local)))
+	level_three.environment.update(level_three.ship, level_three.state)
+	var first := three_entries[0] as Dictionary
+	var second := three_entries[1] as Dictionary
+	var first_node := first.get("node") as ResourceNode
+	var second_node := second.get("node") as ResourceNode
+	_check("niveau 3 : les deux drones sortent ensemble",
+		str(first.get("phase", "")) == "extend"
+		and str(second.get("phase", "")) == "extend", str(three_entries))
+	_check("niveau 3 : chaque drone vise une ressource distincte",
+		first_node == targets[0] and second_node == targets[1],
+		"%s / %s" % [first_node, second_node])
+	var first_retracted := false
+	var second_retracted := false
+	for _index in range(300):
+		level_three.environment.update(level_three.ship, level_three.state)
+		first_retracted = first_retracted \
+			or str(first.get("phase", "")) == "retract"
+		second_retracted = second_retracted \
+			or str(second.get("phase", "")) == "retract"
+	_check("niveau 3 : les deux drones ramènent leur ressource",
+		first_retracted and second_retracted)
+	_check("niveau 3 : deux ressources collectées",
+		three_grabber.current_loading == 2, str(three_grabber.current_loading))
+	_check("niveau 3 : les deux cibles ont été retirées",
+		not level_three.environment.resources.has(targets[0])
+		and not level_three.environment.resources.has(targets[1]))
+	_check("niveau 3 : les deux drones reviennent au repos",
+		str(first.get("phase", "")) == "idle"
+		and str(second.get("phase", "")) == "idle", str(three_entries))
+
+	# À une place de la capacité, les deux drones sortent encore : un seul
+	# livre, l'autre repose sa ressource. La reconstruction ne dépasse jamais
+	# la capacité (l'AS3 avec deux takers peut la dépasser d'une unité).
+	three_grabber.current_loading = three_grabber.capacity - 1
+	level_three.environment.resources.clear()
+	targets.clear()
+	for base in bases:
+		var rest_local: Vector2 = (base as Vector2) * 3.0
+		targets.append(_add_grabber_resource(level_three,
+			_grabber_world(level_three, three_grabber, rest_local)))
+	var both_out := false
+	for _index in range(30):
+		level_three.environment.update(level_three.ship, level_three.state)
+		both_out = both_out or (str(first.get("phase", "")) == "extend"
+			and str(second.get("phase", "")) == "extend")
+	_check("niveau 3 : les deux drones ressortent à capacité-1", both_out,
+		str(three_entries))
+	_steps(level_three, 330)
+	_check("niveau 3 : capacité pleine sans dépassement",
+		three_grabber.current_loading == three_grabber.capacity,
+		str(three_grabber.current_loading))
+	_check("niveau 3 : la ressource en trop reste au sol",
+		level_three.environment.resources.size() == 1,
+		str(level_three.environment.resources.size()))
+
+	# Le drone du niveau 3 doit suivre exactement la trajectoire du drone du
+	# niveau 2, au décalage de son ancrage près. On bloque le second drone du
+	# niveau 3 pour ne comparer que le premier. La cible est exprimée dans le
+	# repère local du drone, sinon la rotation de l'art fausse la comparaison.
+	var motion_two := _grabber_controller(2)
+	var motion_three := _grabber_controller(3)
+	motion_two.environment.update(motion_two.ship, motion_two.state)
+	motion_three.environment.update(motion_three.ship, motion_three.state)
+	var motion_two_grabber := _module_of_type(motion_two, 25)
+	var motion_three_grabber := _module_of_type(motion_three, 25)
+	var motion_two_entry: Dictionary = \
+		motion_two.environment.taker_entries(motion_two_grabber.id)[0]
+	var motion_three_entries := motion_three.environment.taker_entries(
+		motion_three_grabber.id)
+	var motion_three_entry: Dictionary = motion_three_entries[0]
+	(motion_three_entries[1] as Dictionary)["delay"] = 100000
+	var local_target := Vector2(0, 70)
+	var two_resource := _add_grabber_resource(motion_two,
+		_grabber_world(motion_two, motion_two_grabber, local_target))
+	var three_resource := _add_grabber_resource(motion_three,
+		_grabber_world(motion_three, motion_three_grabber,
+			three_base + local_target))
+	for _index in range(20):
+		motion_two.environment.update(motion_two.ship, motion_two.state)
+		motion_three.environment.update(motion_three.ship, motion_three.state)
+	var two_local := motion_two_entry.get("local", Vector2.ZERO) as Vector2
+	var three_local := motion_three_entry.get("local", Vector2.ZERO) as Vector2
+	var three_relative := three_local - three_base
+	_check("niveau 3 : drone sorti de son ancrage",
+		motion_two_entry.get("node") == two_resource
+		and motion_three_entry.get("node") == three_resource
+		and two_local.length() > 2.0
+		and three_relative.length() > 2.0,
+		"%s / %s" % [two_local, three_relative])
+	_check("niveau 3 : drone identique au niveau 2",
+		two_local.is_equal_approx(three_relative)
+		and is_equal_approx(float(motion_two_entry.get("heading", 0.0)),
+			float(motion_three_entry.get("heading", 0.0))),
+		"%s / %s" % [two_local, three_relative])
+
+	# Le niveau 3 réutilise l'art du drone du niveau 2, une fois de plus.
+	var two_visual := _grabber_layer_textures(catalog.make_module(25, 2))
+	var three_visual := _grabber_layer_textures(catalog.make_module(25, 3))
+	_check("niveau 2 : un drone visuel", two_visual.size() == 1,
+		str(two_visual.size()))
+	_check("niveau 3 : deux drones visuels", three_visual.size() == 2,
+		str(three_visual.size()))
+	_check("niveau 3 : même drone que le niveau 2",
+		two_visual.size() == 1 and three_visual.size() == 2
+		and two_visual[0] == three_visual[0]
+		and three_visual[0] == three_visual[1])
+	_check("drone du hangar sur la frame initiale", two_visual.size() == 1
+		and two_visual[0] == HangarAssets.texture(107, 0))
+	_check("drone en jeu : frames sortie/retour/repos",
+		GrabberSpec.frame_for_phase(2, "extend") == 0
+		and GrabberSpec.frame_for_phase(2, "retract") == 1
+		and GrabberSpec.frame_for_phase(2, "idle") == 2
+		and GrabberSpec.frame_for_phase(3, "idle") == 2)
+	# objects.json : l'enfant `l` (texture 109) n'existe que sur le symbole
+	# `taker` du niveau 1. Les drones Taker2 volent sans fil vers le module.
+	_check("niveau 1 : fil du collecteur", GrabberSpec.has_cable(1))
+	_check("niveaux 2 et 3 : drones sans fil",
+		not GrabberSpec.has_cable(2) and not GrabberSpec.has_cable(3))
+	_check("niveau 4+ : aimant sans fil", not GrabberSpec.has_cable(4))
+	_end()
+
+
+func _grabber_layer_textures(module: ShipModule) -> Array:
+	var result: Array = []
+	for value in HangarAssets.module_layers(module, module.level):
+		var layer := value as Dictionary
+		if bool(layer.get("grabber", false)):
+			result.append(layer.get("texture", null))
+	return result
+
+
+func _grabber_controller(grabber_level: int) -> GameController:
+	var state := ShipState.new(catalog)
+	state.port_size = 13
+	state.add_module(0, 1, "ship", Vector2i(4, 2))
+	state.add_module(5, 1, "ship", Vector2i(4, 4))
+	state.add_module(25, grabber_level, "ship", Vector2i(4, 3))
+	var controller := _controller(state)
+	controller.environment.resources.clear()
+	return controller
+
+
+func _add_grabber_resource(controller: GameController, at: Vector2) -> ResourceNode:
+	var node := ResourceNode.new()
+	node.setup("res_C", at)
+	controller.environment.resources.append(node)
+	return node
+
+
+func _grabber_world(controller: GameController, module: GameShipModule,
+		local: Vector2) -> Vector2:
+	## Position monde d'un point exprimé dans le repère local du module.
+	return module.position + local.rotated(
+		controller.ship.rotation + HangarAssets.MODULE_ART_ROTATION)
+
+
+func _steps(controller: GameController, count: int) -> void:
+	for _index in range(count):
+		controller.environment.update(controller.ship, controller.state)
+
+
 func _test_assets() -> void:
 	_start("ressources graphiques de partie")
 	var required := [26, 32, 50, 82, 84, 100, 112, 113, 114, 117, 118, 131]
@@ -1704,8 +1914,9 @@ func _test_assets() -> void:
 	_check("roquette détachée de la texture fixe", static_rocket != null
 		and rocket_module_texture != null
 		and static_rocket.get_image().get_data() != rocket_module_texture.get_image().get_data())
-	# Au repos, la pince reste fixe au module ; le câble n'est dessiné que
-	# lorsqu'une ressource est tractée (couche `grabber` + texture 109).
+	# Au repos, la pince reste fixe au module ; le fil du niveau 1 n'est dessiné
+	# que lorsqu'une ressource est tractée (couche `grabber` + texture 109).
+	# Les drones des niveaux 2-3 n'ont pas de fil (GrabberSpec.has_cable).
 	var grabber := catalog.make_module(25, 1)
 	var grabber_layers := HangarAssets.module_layers(grabber, grabber.level)
 	var claw_texture: Texture2D = null
@@ -1714,7 +1925,9 @@ func _test_assets() -> void:
 		if bool(layer.get("grabber", false)):
 			claw_texture = layer.get("texture", null)
 	_check("pince du grappin au repos", claw_texture != null)
-	_check("fil du grappin disponible", HangarAssets.texture(109) != null)
+	_check("fil du grappin disponible",
+		GrabberSpec.CABLE_TEXTURE == 109
+		and HangarAssets.texture(GrabberSpec.CABLE_TEXTURE) != null)
 	# Rocket.frame = (niveau - 1) * 2 + 1 : le projectile prend l'image avec
 	# feu et n'ajoute pas l'échelle du niveau déjà comprise dans l'art.
 	var rocket_art := HangarAssets.rocket_art(3, true)

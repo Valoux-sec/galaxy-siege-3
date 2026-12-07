@@ -7,6 +7,7 @@ extends RefCounted
 ## (mêmes seeds et mêmes paramètres que Module.updateView / Gun.updtaeView).
 
 const TG := preload("res://scripts/generators/texture_generator.gd")
+const GrabberSpec := preload("res://scripts/game/grabber_spec.gd")
 const FONT_PATH := "res://assets/fonts/172_Days.ttf"
 # Base de module personnalisée : le fichier source est le grand PNG du dépôt,
 # tandis que les données d'origine pointent vers le sprite FFDec 52 x 50.
@@ -783,16 +784,10 @@ static func _add_rocket_child(layers: Array, rocket: Texture2D) -> void:
 static func _add_grabber(layers: Array, module: ShipModule) -> void:
 	# Au repos, la pince reste au module. En vol, GameView masque ces couches
 	# et dessine le câble avec la pince à son extrémité (taker de l'original).
-	match module.level:
-		1:
-			_add(layers, texture(108, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)
-		2:
-			_add(layers, texture(107, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)
-		3:
-			_add(layers, texture(107, 0), Vector2(-6, 9), 0.0, Vector2.ONE, false, true)
-			_add(layers, texture(107, 0), Vector2(6, -9), 0.0, Vector2.ONE, false, true)
-		_:
-			_add(layers, texture(132, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)
+	var art := GrabberSpec.texture_id(module.level)
+	for offset in GrabberSpec.art_offsets(module.level):
+		_add(layers, texture(art, GrabberSpec.HANGAR_FRAME), offset, 0.0,
+			Vector2.ONE, false, true)
 
 
 static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO,

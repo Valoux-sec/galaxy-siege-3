@@ -13,6 +13,8 @@ extends RefCounted
 ## que les tests et les captures soient reproductibles. L'original utilise
 ## `Math.random()` pour quelques placements ; cette différence est documentée.
 
+const GrabberSpec := preload("res://scripts/game/grabber_spec.gd")
+
 const TAKER_SPEED := 1.9
 const PICKUP_DISTANCE := 13.0
 const SCAN_INTERVAL := 15
@@ -34,7 +36,7 @@ var level: Dictionary = {}
 var terrain: TerrainGenerator = null
 var resources: Array = []
 var rng: AS3Random = AS3Random.new(0)
-# module.id -> tableau de pinces (niveau 3 : deux pinces, Module.as).
+# module.id -> tableau de drones (niveau 3 : drone du niveau 2 + un second).
 var takers: Dictionary = {}
 var crystals_collected := 0
 var resources_stored := 0
@@ -249,16 +251,9 @@ func taker_out(module: GameShipModule, index: int) -> bool:
 	return str((entries[index] as Dictionary).get("phase", "idle")) != "idle"
 
 
-func _taker_offsets(level_value: int) -> Array:
-	# Module.as : niveau 3 = deux pinces à (-6, 9) et (6, -9).
-	if level_value == 3:
-		return [Vector2(-6, 9), Vector2(6, -9)]
-	return [Vector2.ZERO]
-
-
 func _ensure_takers(module: GameShipModule, ship: ShipController) -> Array:
 	var entries: Array = takers.get(module.id, [])
-	var offsets := _taker_offsets(module.level)
+	var offsets := GrabberSpec.taker_offsets(module.level)
 	if entries.size() == offsets.size():
 		return entries
 	entries.clear()
