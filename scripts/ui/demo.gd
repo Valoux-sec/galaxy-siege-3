@@ -31,7 +31,15 @@ func _process(delta: float) -> void:
 			"ACCESS DENIED - AUTH FAILED"
 		]
 		var i := randi() % types.size()
-		RETRO_UI["toast_" + ["info", "success", "warning", "error"][i]](msgs[i])
+		match i:
+			0:
+				RETRO_UI.toast_info(msgs[i])
+			1:
+				RETRO_UI.toast_success(msgs[i])
+			2:
+				RETRO_UI.toast_warning(msgs[i])
+			_:
+				RETRO_UI.toast_error(msgs[i])
 
 
 func _draw() -> void:
@@ -39,10 +47,10 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), DESIGN.BG_DEEP)
 	
 	# Grille de fond
-	DESIGN.draw_grid_background(CanvasItem, Rect2(Vector2.ZERO, size), 64.0)
+	DESIGN.draw_grid_background(self, Rect2(Vector2.ZERO, size), 64.0)
 	
 	# Overlay CRT
-	DESIGN.draw_crt_overlay(CanvasItem, size)
+	DESIGN.draw_crt_overlay(self, size)
 
 
 func _build_demo() -> void:
@@ -174,10 +182,10 @@ func _add_toast_section(center_x: float, y: float, panel_w: float) -> float:
 	add_child(panel)
 	
 	var content_rect := panel.get_content_rect()
-	var font := DESIGN.get_font()
-	if font != null:
-		draw_string(font, Vector2(content_rect.position.x + 10, content_rect.position.y + 22), 
-			"1=INFO  2=SUCCESS  3=WARNING  4=ERROR", HORIZONTAL_ALIGNMENT_LEFT, 460, DESIGN.FONT_SMALL, DESIGN.FG_TEXT_DIM)
+	var hint := Label.new()
+	hint.text = "1=INFO  2=SUCCESS  3=WARNING  4=ERROR"
+	hint.position = Vector2(content_rect.position.x + 10, content_rect.position.y + 8)
+	panel.add_child(hint)
 	
 	return y + panel.size.y
 
@@ -188,12 +196,12 @@ func _on_btn_pressed(name: String) -> void:
 	RETRO_UI.toast_info("Button pressed: " + name)
 
 
-func _on_slider_changed(name: String, value: float) -> void:
+func _on_slider_changed(value: float, name: String) -> void:
 	# Pas de toast pour chaque changement (trop spam)
 	pass
 
 
-func _on_toggle_changed(name: String, value: float) -> void:
+func _on_toggle_changed(value: float, name: String) -> void:
 	var state := "ON" if value > 0.5 else "OFF"
 	RETRO_UI.toast_success(name + " -> " + state)
 
