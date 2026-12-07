@@ -29,6 +29,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Position par défaut : centrée en bas de l'écran
 	_center = Vector2(410, 380)
+	visible = false
 	queue_redraw()
 
 
