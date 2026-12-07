@@ -65,6 +65,7 @@ func _build() -> void:
 	overlay.continue_requested.connect(_on_continue_requested)
 	overlay.settings_requested.connect(_on_settings_requested)
 	overlay.trophies_requested.connect(_on_trophies_requested)
+	overlay.records_requested.connect(_on_records_requested)
 	_stage.add_child(overlay)
 	_apply_backdrop(_read_backdrop_texture())
 
@@ -164,6 +165,12 @@ func _on_trophies_requested() -> void:
 	if _render_mode or state == null:
 		return
 	Router.goto("trophies", {"state": state})
+
+
+func _on_records_requested() -> void:
+	if _render_mode or state == null:
+		return
+	Router.goto("records", {"state": state})
 
 
 func handle_app_pause() -> void:

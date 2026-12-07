@@ -152,6 +152,10 @@ func _parse_args(args: PackedStringArray) -> void:
 			trophies = true
 		elif arg == "--winroom":
 			winroom = true
+		elif arg == "--details":
+			details = true
+		elif arg == "--records":
+			records = true
 		elif arg == "--verify-screens":
 			verify_screens = true
 		elif arg == "--verify-modules":

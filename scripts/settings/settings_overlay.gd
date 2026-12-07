@@ -82,6 +82,10 @@ func _draw_button(key: String, rect: Rect2, at: Vector2, texture_id: int, frame:
 		draw_circle(at, 37.0 * scale_value, Color(0.3, 0.92, 0.72, pulse))
 	var texture := HangarAssets.texture(texture_id, frame)
 	if texture == null:
+		# Repli vectoriel : un bouton sans art doit rester visible et cliquable
+		# (les autres overlays du projet font de même).
+		draw_rect(rect, Color(0.16, 0.24, 0.3, 0.9), true)
+		draw_rect(rect, Color(0.4, 0.9, 0.78, 0.55), false, 1.0)
 		return
 	var natural := texture.get_size()
 	draw_set_transform(at, 0.0, Vector2.ONE * scale_value)

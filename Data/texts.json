@@ -2,6 +2,9 @@
  "default": "default",
  "languages": {
   "default": {
+   "BACK": "BACK",
+   "RECORDS": "RECORDS",
+   "CLOSE": "CLOSE",
    "AG_BUILD45": "for building maximal size space-port",
    "AG_KILL3BOSS": "for killing 3 bosses",
    "AG_SAVE20": "for saving 10 astronauts",
@@ -144,6 +147,9 @@
    "YES": "YES"
   },
   "ru": {
+   "BACK": "НАЗАД",
+   "RECORDS": "РЕКОРДЫ",
+   "CLOSE": "ЗАКРЫТЬ",
    "AG_BUILD45": "за постройку взлетной площадки\nмаксимального размера",
    "AG_KILL3BOSS": "за убийство 3 боссов",
    "AG_SAVE20": "за спасение 10 космонавтов",

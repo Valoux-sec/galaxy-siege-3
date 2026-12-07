@@ -12,11 +12,14 @@ signal settings_requested
 signal trophies_requested
 signal leaderboard_requested
 signal language_toggled
+signal records_requested
 
 const CONTINUE_RECT := Rect2(711, 367, 96, 96)
 const TROPHY_RECT := Rect2(486, 404, 58, 52)
 const SETTINGS_RECT := Rect2(566, 404, 58, 52)
 const INFO_RECT := Rect2(642, 404, 58, 52)
+## Records : remplace le classement Google Play absent de l'original.
+const RECORDS_RECT := Rect2(15, 15, 88, 32)
 const LANG_RECT := Rect2(732, 24, 58, 52)
 
 var state: ShipState = null
@@ -67,6 +70,7 @@ func _draw() -> void:
 	_draw_label(font, TROPHY_RECT, "trophies", DataStore.get_text("TROPHYROOM", "default"))
 	_draw_label(font, SETTINGS_RECT, "settings", DataStore.get_text("SETTINGS", "default"))
 	_draw_label(font, INFO_RECT, "info", DataStore.get_text("MOREGAMES", "default"))
+	_draw_label(font, RECORDS_RECT, "records", DataStore.get_text("RECORDS", "default"))
 	_draw_lang_button(font)
 	if state != null:
 		draw_string(font, Vector2(36, 448),
@@ -163,6 +167,8 @@ func _key_at(position: Vector2) -> String:
 		return "info"
 	if LANG_RECT.has_point(position):
 		return "lang"
+	if RECORDS_RECT.has_point(position):
+		return "records"
 	return ""
 
 
@@ -193,5 +199,8 @@ func _end_press(position: Vector2) -> void:
 		"lang":
 			Localizer.cycle_language()
 			language_toggled.emit()
+			Audio.play_sfx(2)
+		"records":
+			records_requested.emit()
 			Audio.play_sfx(2)
 	queue_redraw()

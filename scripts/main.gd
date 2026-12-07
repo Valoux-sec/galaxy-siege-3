@@ -172,6 +172,18 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
+	if App.details:
+		if not Router.goto("details"):
+			push_error("[Main] impossible d'ouvrir details")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
+	if App.records:
+		if not Router.goto("records", {"state": _fresh_state()}):
+			push_error("[Main] impossible d'ouvrir records")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
 	if App.main_menu:
 		if not Router.goto("main_menu"):
 			push_error("[Main] impossible d'ouvrir le menu principal")
@@ -287,6 +299,15 @@ func _handle_app_resume() -> void:
 		return
 	_app_paused = false
 	get_tree().paused = false
+
+
+func _fresh_state() -> ShipState:
+	## Profil neuf pour les écrans ouverts seuls en CLI (records).
+	var catalog := ModuleCatalog.new()
+	var state := ShipState.new(catalog)
+	if not state.load_from_file(ShipState.PROFILE_PATH) or state.modules.is_empty():
+		state = ShipState.create_default(catalog)
+	return state
 
 
 func _verify_and_quit() -> void:

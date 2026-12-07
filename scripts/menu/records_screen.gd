@@ -65,6 +65,10 @@ func setup(params: Dictionary) -> void:
 		state = ShipState.new(catalog)
 		if not state.load_from_file(_save_path) or state.modules.is_empty():
 			state = ShipState.create_default(catalog)
+	# L'overlay doit recevoir l'état, sinon il n'affiche aucun record.
+	if overlay != null:
+		overlay.set_state(state)
+	Audio.enter_scene("recordsRoom")
 	queue_redraw()
 
 

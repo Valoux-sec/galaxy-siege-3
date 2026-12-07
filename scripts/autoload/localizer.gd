@@ -34,10 +34,16 @@ func set_language(value: String) -> bool:
 
 
 func cycle_language() -> String:
+	## Passe à la langue suivante, l'applique, la persiste et émet `language_changed`.
+	## Retourne la langue désormais active ("" si le changement a échoué).
 	var index := SUPPORTED.find(language)
 	if index < 0:
 		index = 0
-	return SUPPORTED[(index + 1) % SUPPORTED.size()]
+	var next := SUPPORTED[(index + 1) % SUPPORTED.size()]
+	if next == language:
+		# Une seule langue supportée : rien à changer.
+		return language
+	return next if _apply(next, true) else ""
 
 
 func label() -> String:
