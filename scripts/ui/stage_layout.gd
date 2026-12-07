@@ -35,6 +35,12 @@ static func apply(stage: Control, available: Vector2) -> void:
 	scale.x = maxf(0.1, scale.x)
 	scale.y = maxf(0.1, scale.y)
 	stage.scale = scale
+	# Les textes du HUD sont dessinés dans l'espace 820 x 480 (6 à 13 px), puis
+	# ce stage est agrandi jusqu'à 2,4x sur un écran 1080p. Par défaut Godot
+	# rasterise les glyphes à leur taille nominale et étire l'atlas : le texte
+	# paraît flou. Ce mode demande au renderer de les rasteriser à l'échelle
+	# réelle du noeud (les enfants héritent du réglage).
+	stage.oversampling_with_scale = CanvasItem.OVERSAMPLING_WITH_SCALE_ENABLED
 	# `floor` peut donner -1 quand le stage remplit exactement la fenêtre à
 	# cause des flottants ; on borne le centrage à zéro.
 	stage.position = Vector2(
