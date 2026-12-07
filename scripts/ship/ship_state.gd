@@ -479,8 +479,7 @@ func upgrade_ship() -> Dictionary:
 	## Amélioration explicite du vaisseau, indépendante des modules installés.
 	## Seul le châssis de base affiché sous les modules suit le niveau du
 	## vaisseau : aucun module ne change de niveau ni de statistiques. Chaque
-	## palier est débité en cristaux : le coût limite fortement le
-	## contournement de l'économie.
+	## palier est débité en cristaux ; la montée reste purement cosmétique.
 	var preview := ship_upgrade_preview()
 	if not bool(preview.get("ok", false)):
 		return preview
