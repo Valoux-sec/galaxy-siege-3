@@ -82,10 +82,9 @@ func _clear_terrain(terrain: TerrainGenerator) -> void:
 		return
 	var step_angle := 5.0 / float(maxi(1, phase))
 	var angle := 0.0
-	# Creusement sur le MEME rayon que l'anneau dessiné par GameView
-	# (`blast_radius()`), sinon le rendu montre un cratère plus grand que la
-	# terre réellement retirée.
-	var carve_radius := blast_radius()
+	# NuclearExplode.as creuse sur `phase * 15`, pas sur le rayon de dégâts
+	# `100 + phase * 20` : les deux rayons sont distincts dans l'original.
+	var carve_radius := float(phase) * 15.0
 	while angle < TAU:
 		var point := position + Vector2(cos(angle), sin(angle)) * carve_radius
 		terrain.clear_world_cell(point)

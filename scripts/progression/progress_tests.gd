@@ -240,12 +240,16 @@ func _test_map_model() -> void:
 	state.complete_level(0, 0)
 	for level_x in [0, 1, 2, 30, 63, 126, 127]:
 		var map := MapModel.build(state)
-		_check("fenêtre 9x5 (%d)" % level_x, map["visibleXs"].size() == 9)
+		# `MapModel` est passé à une carte continue : `visibleXs` n'existe plus.
+		# On vérifie la carte complète et sa largeur, pas une fenêtre 9x5.
+		_check("carte complète (%d)" % level_x, not (map["nodes"] as Array).is_empty())
+		_check("largeur de carte (%d)" % level_x,
+			int(map.get("mapWidth", 0)) == int(MapModel.MAP_WIDTH))
 		var mids := 0
 		for node in map["nodes"]:
 			if bool(node["isMid"]) and int(node["level"]) >= 0 and int(node["level"]) <= 127:
 				mids += 1
-		_check("étoiles centrales (%d)" % level_x, mids >= 1 and mids <= 9,
+		_check("étoiles centrales (%d)" % level_x, mids == MapModel.TOTAL_LEVELS,
 			"centrales : %d" % mids)
 		var link_count := 0
 		for link in map["links"]:

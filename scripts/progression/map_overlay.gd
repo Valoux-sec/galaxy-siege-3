@@ -261,9 +261,25 @@ func _advance_grid_shift(before: Vector2) -> void:
 
 
 func _clamp_view() -> void:
-	# Bords de la carte continue : 0 à MAP_WIDTH (centré : -SCREEN_CENTER_X à MAP_WIDTH - SCREEN_CENTER_X)
-	var min_x := -SCREEN_CENTER_X
-	var max_x := MAP_WIDTH - SCREEN_CENTER_X
+	# `view_offset` est ajouté aux coordonnées monde : il est négatif quand on
+	# avance vers la droite. Les bornes doivent donc encadrer les offsets de
+	# recentrage réels (CENTER - position), pas les coordonnées monde.
+	var min_x := -MAP_WIDTH
+	var max_x := 0.0
+	var nodes: Array = model.get("nodes", [])
+	if not nodes.is_empty():
+		var min_world := INF
+		var max_world := -INF
+		for value in nodes:
+			var node: Dictionary = value
+			var node_x := float(node.get("x", MapModel.CENTER.x))
+			min_world = minf(min_world, node_x)
+			max_world = maxf(max_world, node_x)
+		if is_finite(min_world) and is_finite(max_world):
+			# Autorise le cadrage de la première et de la dernière planète au
+			# centre de l'écran, même si la carte dépasse alors d'un côté.
+			min_x = MapModel.CENTER.x - max_world
+			max_x = MapModel.CENTER.x - min_world
 	view_offset.x = clampf(view_offset.x, min_x, max_x)
 	view_offset.y = clampf(view_offset.y, -PAN_VERTICAL, PAN_VERTICAL)
 
@@ -421,14 +437,11 @@ func button_visibility() -> Dictionary:
 	# description garde la dernière planète décrite, mais on ne peut pas lancer
 	# une étoile qui a quitté la fenêtre.
 	var node := selected_node()
-	var current_x := state.current_level.x if state != null else 0
-	var at_start := absf(view_offset.x + SCREEN_CENTER_X) <= 1.0
+	var at_home := _is_at_home()
 	return {
 		"ok": not node.is_empty() and bool(node["available"]),
 		"info": not node.is_empty() and not bool(node["completed"]),
-		"cancel": not at_start \
-			or not state.is_level_completed(state.current_level.x, state.current_level.y) \
-			or _panning or not _is_at_home(),
+		"cancel": not at_home or _panning,
 	}
 
 
