@@ -67,7 +67,7 @@ grappins du commit `39a55d3e`. L'exécutable Windows a été reconstruit avec Go
 
 Ce build inclut les corrections de grappins et le checkup du commit
 `39a55d3e`, sur `origin/main` `6c414323`. Contrôles de la passe du
-5 décembre 2026 : **2 639 / 2 639** sur les 13 suites, **128/128 niveaux**
+Photo historique du 5 décembre 2026 : **2 639 / 2 639** sur les 13 suites, **128/128 niveaux**
 (1 408 contrôles), export
 Windows code 0. Sur le binaire packagé : `--version` répond 4.7.2,
 `--verify-data` charge 12 JSON (0 référence non résolue) et
@@ -161,10 +161,10 @@ dette technique documentée, pas la présence des dossiers de développement.
 
 | Contrôle | Résultat |
 | --- | --- |
-| Suites logiques courantes | **2 860 contrôles, 5 échecs** — total exécuté des suites listées dans `COMPARAISON` §13 (screens 40 ; 42 nominal) ; les 5 échecs sont dans menu/trophées, hors châssis, chantier utilisateur en cours ; `--verify-game` 528/528, `--verify-hangar-ui` 274/274, `--verify-modules` 43/43 et `--verify-ship` 194/194 rejoués sur le binaire ; les autres compteurs proviennent des passes antérieures documentées (photo du 5 décembre : 2 639, voir `TECHNICAL.md` §4) |
+| Suites logiques courantes | **2 948 contrôles, 0 échec** — total des 12 suites exécutées le 7 décembre 2026 : ship 194, hangar-ui 297, game 572, enemies 894, audio 105, generators 72, progress 298, screens 62, modules 43, map-nav 98, crystal-return 258, reward-recovery 55 ; `--verify-data` charge 12 JSON, 0 référence non résolue |
 | Audit des 128 niveaux | **128/128, 1 408 contrôles, 0 échec** |
 | Scènes statiques | **11/11** sous seuils — 11 rendus régénérés puis comparés le 5 décembre 2026 ; 4 zones portrait exclues des seuils, métriques brutes dans `raw` ; mesure distincte des suites logiques |
-| Windows | binaire courant : `--verify-game` 528/528, `--verify-hangar-ui` 274/274, `--verify-modules` 43/43 et `--verify-ship` 194/194, code 0 ; `--verify-data` 12 JSON, 0 référence non résolue ; `--verify-screens` rejoué sur ce binaire : 40 contrôles, 5 échecs menu/trophées hors châssis (chantier utilisateur en cours, à qualifier) ; capture réelle du menu vérifiée en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 |
+| Windows | binaire courant : `--verify-game` 572/572, `--verify-hangar-ui` 297/297, `--verify-modules` 43/43 et `--verify-ship` 194/194, code 0 ; `--verify-data` 12 JSON, 0 référence non résolue ; `--verify-screens` 62/62 ; capture réelle du menu vérifiée en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 |
 | Sauvegarde Windows | JSON valide, profil neuf, corruption `.bak` récupérée |
 | APK release/debug + AAB | contrôles statiques et signatures OK ; AAB courant validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |

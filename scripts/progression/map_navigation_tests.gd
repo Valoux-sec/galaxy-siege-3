@@ -40,6 +40,7 @@ func _run() -> void:
 		await _test_planet_click()
 		await _test_map_reopen()
 		await _test_map_edges()
+		await _test_all_levels_centered()
 		await _test_cancel_button()
 	await _finish()
 
@@ -114,33 +115,6 @@ func _free_point(overlay: MapOverlay) -> Vector2:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
-
-
-func _vertical_pair(overlay: MapOverlay) -> Array:
-	for value in overlay.model.get("nodes", []):
-		var first: Dictionary = value
-		if not _clickable(first):
-			continue
-		for other_value in overlay.model.get("nodes", []):
-			var second: Dictionary = other_value
-			if int(second["level"]) != int(first["level"]) \
-					or int(second["yLevel"]) != int(first["yLevel"]) + 1:
-				continue
-			if _clickable(second):
-				return [first, second]
-	return []
-
-
-func _clickable(node: Dictionary) -> bool:
-	## Planète atteignable par un clic : dans la scène et hors des boutons du
-	## bas (une étoile de colonne ±4 peut sortir de l'écran).
-	var point := Vector2(float(node["x"]), float(node["y"]))
-	if point.x < 60.0 or point.x > 760.0 or point.y < 60.0 or point.y > 380.0:
-		return false
-	for rect in [MapOverlay.OK_RECT, MapOverlay.INFO_RECT, MapOverlay.CANCEL_RECT]:
-		if (rect as Rect2).grow(40.0).has_point(point):
-			return false
-	return true
 
 
 func _test_map_pan() -> void:
@@ -535,6 +509,44 @@ func _check_edge_planet(label: String, overlay: MapOverlay, level_x: int, level_
 	_check("%s : planète proche du centre" % label,
 		absf(point.x - MapModel.CENTER.x) <= 70.0
 		and absf(point.y - MapModel.CENTER.y) <= 1.0, str(point))
+
+
+func _test_all_levels_centered() -> void:
+	## Le clamp doit encadrer le recentrage des 128 planètes, pas seulement
+	## les deux bords et une planète du milieu.
+	var path := test_dir.path_join("levels.json")
+	var profile := ShipState.create_default(catalog)
+	_check("carte ouverte pour les 128 niveaux",
+		Router.goto("map", {"state": profile, "savePath": path}))
+	await get_tree().process_frame
+	var screen := Router.current_screen
+	var overlay: MapOverlay = screen.get("overlay") if screen != null else null
+	_check("overlay présent pour les 128 niveaux", overlay != null)
+	if overlay == null:
+		return
+	var model := MapModel.build(profile)
+	var mids := {}
+	for value in model.get("nodes", []):
+		var node: Dictionary = value
+		if bool(node["isMid"]):
+			mids[int(node["level"])] = node
+	_check("128 planètes centrales", mids.size() == MapModel.TOTAL_LEVELS,
+		str(mids.size()))
+	var off_center: Array = []
+	for level in range(MapModel.TOTAL_LEVELS):
+		if not mids.has(level):
+			off_center.append("%d:absente" % level)
+			continue
+		var node: Dictionary = mids[level]
+		profile.current_level = Vector2i(level, int(node["yLevel"]))
+		overlay._recenter_on_current(true)
+		var point := Vector2(float(node["x"]), float(node["y"])) + overlay.view_offset
+		if point.distance_to(MapModel.CENTER) > 1.0:
+			off_center.append("%d:%s" % [level, str(point)])
+	var detail := ""
+	for value in off_center.slice(0, 8):
+		detail += str(value) + ", "
+	_check("les 128 niveaux sont cadrés au centre", off_center.is_empty(), detail)
 
 
 func _test_cancel_button() -> void:

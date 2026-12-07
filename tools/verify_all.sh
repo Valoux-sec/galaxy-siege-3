@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Lance toutes les suites --verify-* l'une après l'autre et s'arrête à la
-# première en échec. Usage : tools/verify_all.sh
+# Lance toutes les suites --verify-* puis l'audit des niveaux, sans s'arrêter
+# à la première erreur (tous les journaux d'échec sont conservés).
+# Usage : tools/verify_all.sh
 #   GODOT=/chemin/vers/godot        impose le binaire Godot
 #   VERIFY_TIMEOUT=600              délai par suite (300 s par défaut)
 # Prérequis : bash (Git Bash sous Windows) et la commande `timeout`.
@@ -59,19 +60,45 @@ for suite in "${suites[@]}"; do
 		echo
 		echo "--- journal de $log ---"
 		tr -d '\r' <"$log" | tail -25
-		failed="--verify-$suite"
-		break
+		failed="yes"
 	fi
 done
+
+# L'audit des 128 niveaux ne publie pas de compteur `checks` : il est lancé
+# explicitement après les suites et son code de sortie compte dans le bilan.
+echo
+echo "===== Audit des niveaux ====="
+audit_log="$DIR/audit-levels.log"
+start=$SECONDS
+timeout "$TIMEOUT" "$GODOT" --headless --path "$ROOT" -- --audit-levels >"$audit_log" 2>&1
+code=$?
+elapsed=$((SECONDS - start))
+info="$(grep -aoE 'LEVEL_AUDIT_REPORT \{.*' -m1 "$audit_log" | cut -c1-100 | tr -d '\r')"
+if [ "$code" -eq 0 ]; then
+	printf '  OK    %-26s %3ss  %s\n' "--audit-levels" "$elapsed" "$info"
+	statuses+=("audit-levels:OK")
+else
+	printf '  ÉCHEC %-26s %3ss  code %s\n' "--audit-levels" "$elapsed" "$code"
+	statuses+=("audit-levels:ÉCHEC")
+	echo
+	echo "--- journal de $audit_log ---"
+	tr -d '\r' <"$audit_log" | tail -25
+	failed="yes"
+fi
 
 echo
 echo "===== Récapitulatif ====="
 for status in "${statuses[@]}"; do
-	printf '  %-26s %s\n' "--verify-${status%%:*}" "${status#*:}"
+	label="${status%%:*}"
+	if [ "$label" = "audit-levels" ]; then
+		printf '  %-26s %s\n' "--audit-levels" "${status#*:}"
+	else
+		printf '  %-26s %s\n' "--verify-$label" "${status#*:}"
+	fi
 done
 echo
 if [ -n "$failed" ]; then
-	echo "Arrêt sur $failed : ${#statuses[@]}/${#suites[@]} suites exécutées, journal dans $DIR"
+	echo "Échec : ${#statuses[@]}/$(( ${#suites[@]} + 1 )) contrôles exécutés, journaux dans $DIR"
 	exit 1
 fi
-echo "Toutes les suites passent (${#suites[@]}/${#suites[@]})."
+echo "Toutes les suites et l'audit passent ($(( ${#suites[@]} + 1 ))/$(( ${#suites[@]} + 1 )))."

@@ -5,8 +5,9 @@ extends Control
 ## rendu par SceneView ; cette couche reprend les comportements de MapScene.as.
 ##
 ## DÉFILEMENT CONTINU : plus de navigation par colonnes discrètes.
-## La carte est une surface continue de 128 * 210 = 26880 px.
-## view_offset.x va de 0 à MAP_WIDTH (centré sur l'écran : -410 à MAP_WIDTH-410).
+## La carte est une surface continue de 128 * 210 = 26880 px. `view_offset`
+## est ajouté aux coordonnées monde : il est négatif quand on avance vers la
+## droite et il est borné par les positions réelles des planètes.
 
 signal state_changed
 signal launch_requested(level_x: int, level_y: int)
@@ -41,7 +42,6 @@ const GRID_NODE := "grid"
 # Défilement continu : pas de colonnes discrètes
 const MAP_MODEL := preload("res://scripts/progression/map_model.gd")
 const MAP_WIDTH := MAP_MODEL.MAP_WIDTH  # 26880.0
-const SCREEN_CENTER_X := 410.0
 const KEY_SCROLL_SPEED := 60.0   # px par appui flèche gauche/droite
 const WHEEL_SCROLL_SPEED := 120.0  # px par cran de molette
 

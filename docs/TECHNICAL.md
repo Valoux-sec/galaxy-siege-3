@@ -47,8 +47,10 @@ docs/                         documentation et rapports de validation
 `main_menu`, `hangar`, `map`, `shop`, `settings`, `game`, `trophies`,
 `winroom` et `craft`. `modules` est un laboratoire d'inspection ; `viewer`,
 `render` et `generators` servent aux outils. Les routes `details` et `records`
-sont déclarées, mais leurs scènes `details.tscn` et `records.tscn` sont
-absentes et elles n'ont pas de drapeau de démarrage dédié.
+existent (`scenes/details.tscn`, `scenes/records.tscn`). `records` est ouvert
+depuis le menu principal et affiche les records locaux. `details` a un drapeau
+`--details`, mais son overlay ne contient qu'un bouton retour : la fiche de
+planète et la musique 41 restent à reconstruire.
 
 Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
 `--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--game` et
@@ -145,8 +147,8 @@ GODOT="${GODOT:-godot}"
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
-Le checkup complet enchaîne les suites, l'audit des niveaux, les rendus puis
-la comparaison :
+`tools/verify_all.sh` enchaîne les suites puis l'audit des niveaux ; les
+rendus et la comparaison restent des commandes séparées :
 
 ```bash
 bash tools/verify_all.sh
@@ -156,10 +158,10 @@ python tools/compare_renders.py            # ou py tools/compare_renders.py
 python tools/compare_renders.py --strict   # image entière, sans zone portrait
 ```
 
-Résultat de référence (5 décembre 2026) : **2 639 vérifications logiques,
-0 échec** — ship 194, hangar-ui 134, game 480, enemies 894, audio 105,
-generators 72, progress 267, screens 32, modules 43, map-nav 106,
-crystal-return 258, reward-recovery 54 —, plus **128/128 niveaux**
+Résultat de référence (7 décembre 2026) : **2 948 vérifications logiques,
+0 échec** — ship 194, hangar-ui 297, game 572, enemies 894, audio 105,
+generators 72, progress 298, screens 62, modules 43, map-nav 98,
+crystal-return 258, reward-recovery 55 —, plus **128/128 niveaux**
 (**1 408** contrôles d'audit) et **11/11 scènes statiques sous les seuils**.
 Les rapports des suites sont dans `docs/renders/**/*-report.json` ; l'audit
 des niveaux est dans `docs/audit/levels.json`.
@@ -172,15 +174,14 @@ et `level1` sont exclues des seuils : le rendu Godot masque le bruit de
 transition `noice` et replace le portrait net dans son cadre, alors que la
 référence fige ce bruit. Les métriques complètes restent publiées dans `raw`
 et `rawOk` ; `--strict` applique les seuils à l'image entière. Elle ne fait
-pas partie des 2 639 contrôles. Le total des suites listées dans COMPARAISON §13 est **2 860** (hangar 274, game 528, progress 291, screens 40, reward-recovery 55 ; les autres compteurs proviennent de passes antérieures documentées) ; les 2 639 ci-dessus sont la photo du 5 décembre, et le 6 décembre 2026 ont été rejoués les écrans (40 contrôles, 5 échecs menu/trophées hors châssis), le jeu (528/528) et le hangar (274/274).
+pas partie des 2 948 contrôles. Les compteurs des étapes antérieures et de COMPARAISON §13 restent des archives ; les 2 948 ci-dessus sont la photo du 7 décembre 2026, après la réparation de la carte, des trophées et de la bombe.
 
 Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
-test attendues. Les avertissements ObjectDB de `--verify-game` (247),
-`--verify-audio` (97) sont des fixtures non libérées, et `--verify-game`
-signale aussi 1 allocation RID `DummyTexture` ;
-l'audit des niveaux n'en produit plus. `--verify-progress` et
-`--verify-crystal-return` arrêtent leur audio et ne laissent plus de lecture
-active.
+test attendues. Des fuites ObjectDB/RID persistent à la sortie : `--verify-game`
+56 RID `CanvasItem`, 362 ObjectDB et 9 ressources, l'audit 128 RID et 130
+ObjectDB, `--verify-screens` et `--verify-map-nav` 4 ObjectDB chacun. Ce sont
+des fixtures non libérées, pas des erreurs de logique, mais elles restent une
+dette de nettoyage.
 
 ## 5. Exports
 
@@ -199,7 +200,11 @@ fonctionnalité accessible par l'interface.
 
 ### Android
 
-Prérequis installés localement : Temurin JDK 21, Android SDK platform
+Le preset « Android APK » est un vrai APK (`export_format=0`, chemin `.apk`) ;
+le preset « Android AAB » reste l'AAB (`export_format=1`). Les deux gardent
+`version/code=1000` et `edge_to_edge=false` : incrémenter le code à chaque
+publication et revalider l'edge-to-edge sur Android 16 restent des étapes de
+release. Prérequis installés localement : Temurin JDK 21, Android SDK platform
 36/build-tools 36.1.0, platform-tools et modèle de build Android de Godot.
 Les variables utilisateur sont persistées ; redémarrer Godot après leur
 création pour que l'éditeur les voie. Ne jamais committer le keystore ni son

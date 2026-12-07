@@ -37,8 +37,9 @@ test en validation.
 
 ## 3. Différences fonctionnelles avec l'original
 
-12. `details` et `recordsRoom` absents ; `mainMenu`, `trophyRoom`, `winroom` et
-    `craft` sont désormais routés.
+12. `details` n'a qu'un bouton retour (fiche et musique 41 absentes) ; `records`
+    affiche des records locaux partiels. `mainMenu`, `trophyRoom`, `winroom` et
+    `craft` sont routés.
 13. `GameplayScene.reset()` final absent : la progression de partie est
     conservée après `winroom`, alors que l'AS3 la vide.
 14. IAP et paquets de cristaux absents ; modules premium visibles mais non
@@ -46,8 +47,10 @@ test en validation.
 15. Niveaux de modules 11–20 non proposés.
 16. Animations de trophées (auto-scroll, étoiles, son de révélation) et
     notifications Android non reproduites.
-17. Langues EN/RU présentes sans sélecteur.
-18. Navigation de carte par pas, pas le scroll continu original.
+17. Langues EN/RU présentes ; le sélecteur existe, mais la couverture et la
+    persistance restent partielles.
+18. Navigation de carte continue implémentée et testée en headless, mais non
+    validée sur appareil tactile.
 19. Textes et overlays d'interface calés sur captures, sans pixel-diff.
 20. Le retour de `winroom` ouvre le menu au lieu de fermer les scènes.
 
@@ -68,7 +71,7 @@ test en validation.
 ## 5. Audio non exercé
 
 29. 2 sons confirmés mais incomplets : 1 (animation de trophée absente) et
-    41 (`details` absent).
+    41 (fiche `details` non reconstruite).
 30. 1 son incertain : 39 (téléportation).
 31. 1 musique inutilisée : 62 ; 58/60/61 sont désormais câblées dans
     `GameScreen` selon `niveau % 3`.
@@ -76,14 +79,13 @@ test en validation.
 
 ## 6. Avertissements techniques de sortie
 
-33. `--verify-game` signale 247 instances ObjectDB et 8 ressources à la
-    sortie, ainsi qu'une allocation RID `DummyTexture` ; `--verify-audio`
-    97 instances et 5 ressources, provenant des contrôleurs et fixtures des
-    suites.
-34. `--verify-screens` ne signale plus d'instance ObjectDB : les écrans de
-    test sont libérés par `free()`.
-35. Certains lancements hangar/jeu ont déjà signalé 2 instances ObjectDB ;
-    aucune fuite longue durée n'a été mesurée.
+33. `--verify-game` signale 56 RID `CanvasItem`, 362 instances ObjectDB et 9
+    ressources à la sortie ; l'audit 128 RID et 130 ObjectDB ; ces instances
+    proviennent des contrôleurs et fixtures des suites.
+34. `--verify-screens` et `--verify-map-nav` signalent encore 4 ObjectDB
+    chacune ; aucun écran n'est totalement exempt.
+35. Ces fuites sont mesurées à la sortie des suites ; aucune fuite longue
+    durée n'a été mesurée.
 36. Les tests headless ne mesurent ni FPS ni mémoire.
 37. La comparaison statique exclut 3,9 à 4,7 % de l'image sur les quatre
     scènes à portrait (`hangar`, `mapScene`, `shop`, `level1`) ; `raw` et

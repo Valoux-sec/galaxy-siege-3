@@ -13,11 +13,11 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 
 ### 0.1 Ce qui est réellement couvert
 
-- **9 écrans jouables sur 11** : menu principal, hangar, carte, boutique, atelier, trophées, réglages, jeu, écran final. Les écrans **`details` (PlanetDetails)** et **`records` (RecordsRoom)** sont absents, alors que leurs routes sont déclarées.
+- **11 écrans routés, 9 complets** : menu principal, hangar, carte, boutique, atelier, trophées, réglages, jeu, écran final. **`records`** affiche des records locaux partiels ; **`details` (PlanetDetails)** n'est qu'un squelette avec un bouton retour (fiche et musique 41 absentes).
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests** : 2 860 contrôles logiques, 5 échecs localisés dans l'écran menu/trophées (hors châssis, chantier utilisateur en cours), le reste vert ; 128/128 niveaux audités. Les détails sont au §13.
+- **Les suites de tests** : 2 948 contrôles logiques, 0 échec après la réparation de la carte, des trophées et de la bombe ; 128/128 niveaux audités. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -269,13 +269,13 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Écart.** Le reset global original n'est pas reproduit. Si la fidélité absolue est souhaitée, il faudrait une option explicite « nouvelle partie » plutôt qu'un effacement silencieux.
 
-#### 3.2.10 `details` et `records` (absents)
+#### 3.2.10 `details` et `records` (partiels)
 
-**`details` (`PlanetDetails`).** 58 nœuds, musique 41, fiche de planète et objets associés. La route `details` est déclarée dans `Router.ROUTES`, mais `res://scenes/details.tscn` n'existe pas : `Router.goto("details")` échouerait sur « scène introuvable ». Aucun écran, aucun texte de fiche, son 41 jamais joué.
+**`details` (`PlanetDetails`).** 58 nœuds, musique 41, fiche de planète et objets associés. `scenes/details.tscn` existe, mais `DetailsOverlay` ne dessine qu'un bouton retour et `DetailsScreen.setup()` ne transmet pas la planète à l'overlay. La route n'est accessible que par `--details` : aucun menu ni carte n'y mène. Le son 41 n'est jamais joué.
 
-**`recordsRoom`.** 22 nœuds, records Google Play, soumission de pseudo/score. La route `records` est déclarée, mais `res://scenes/records.tscn` n'existe pas. `RecordsRoom` et `SubmitDialogue` sont classés `absent`.
+**`recordsRoom`.** 22 nœuds, records Google Play, soumission de pseudo/score. `scenes/records.tscn` existe et le menu principal ouvre la route `records` ; l'écran affiche des records locaux, sans les services Google Play ni `SubmitDialogue`.
 
-**Conséquence.** 9 scènes sur 11 sont représentées ; les deux écrans qui manquent sont précisément ceux qui touchent aux services Google Play et à la fiche de planète. Le premier est reconstructible localement ; le second dépend d'un service externe.
+**Conséquence.** Les deux routes ne promettent plus des scènes inexistantes, mais `details` reste un cul-de-sac fonctionnel et `records` une version locale partielle.
 
 ---
 
@@ -854,21 +854,21 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | Suite | Contrôles | Couverture |
 |---|---:|---|
 | `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
-| `--verify-hangar-ui` | 274 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser |
-| `--verify-game` | 528 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
+| `--verify-hangar-ui` | 297 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser |
+| `--verify-game` | 572 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
 | `--verify-enemies` | 894 | formules, vagues, boss, espion, ciblage |
 | `--verify-audio` | 105 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
 | `--verify-generators` | 72 | textures, aliens, modules, roquettes |
-| `--verify-progress` | 291 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 40 | routes, scènes, transitions, fond d'accueil ; 5 échecs menu/trophées |
+| `--verify-progress` | 298 | récompenses, trophées, déblocages, économie, validation des caisses |
+| `--verify-screens` | 62 | routes, scènes, transitions, fond d'accueil ; 0 échec |
 | `--verify-modules` | 43 | types, niveaux, boutons, stats |
-| `--verify-map-nav` | 106 | 128 nœuds, verrous, liens, navigation, parallaxe |
+| `--verify-map-nav` | 98 | 128 nœuds, verrous, liens, navigation, parallaxe |
 | `--verify-crystal-return` | 258 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 55 | récompense en attente, reprise, choix |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **2 860** | **5 échecs menu/trophées** |
+| **Total** | **2 948** | **0 échec** |
 
-`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 860.
+`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 948.
 
 ### 13.2 Données et niveaux
 
@@ -915,7 +915,7 @@ bash tools/verify_all.sh
 
 | Priorité | Écart | Action concrète |
 |---|---|---|
-| **P0** | `details` et `records` absents | Créer `scenes/details.tscn` et `scenes/records.tscn`, ou retirer les routes pour ne pas promettre des écrans inexistants |
+| **P2** | `details` squelette, `records` partiel | Construire la fiche de planète et son accès depuis la carte ; compléter les records locaux |
 | **P0** | `UPGRADE20` inatteignable | Extraire/valider les niveaux 11–20, ou ajuster explicitement le trophée et la documentation |
 | **P0** | Langue | Brancher `Localizer` dans les overlays et ajouter un sélecteur, ou assumer une interface française |
 | **P0** | Tutoriels/pause/notification | Reconstruire `dragHelp`, `launchHelp`, `bubble`, `pauseLabel`, `Notify` |
@@ -976,7 +976,7 @@ Plusieurs documents d'étapes contiennent des affirmations qui ne correspondent 
 | Document | Affirmation périmée | État au 5 décembre 2026 |
 |---|---|---|
 | `STEP10` §2.5 / §2.7 | Avant mise à jour, disait `craft` non reconstruit, puis décrivait l'écran `craft` | `scenes/craft.tscn`, `CraftScreen`, `CraftOverlay` existent et sont routés ; la contradiction a été supprimée, `craft` est décrit au §2.7 |
-| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 860 contrôles ; voir §13 |
+| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 948 contrôles ; voir §13 |
 | `TECHNICAL.md` | Le plafond 10 n'est pas relié à `UPGRADE20` | `STEP6` et `GAMEPLAY` signalent déjà que les niveaux 11–20 ne sont pas proposés ; `TECHNICAL` liste le trophée sans ce lien. Conséquence à documenter dans `TECHNICAL` |
 | `STEP9` §4 | Dit `mainMenu`, `winroom`, `trophyRoom` et `craft` absents | Ces écrans existent ; seuls `details` et `records` restent absents |
 | `AUDIT.md` §3.1 | Annonce `NEW GAME` → confirmation → hangar | `MainMenu.as` ne définit aucune action de nouvelle partie ; les quatre actions de `Data/scenes.json` sont `continueGame`, `moreGames`, `settings` et `trophyRoom`. La reconstruction ne manque donc pas ce bouton |
@@ -1006,9 +1006,9 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 860 contrôles, avec 5 échecs menu/trophées. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
+La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 11 écrans routés (9 complets), 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 948 contrôles, sans échec. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
 
-Mais elle n'est pas **fidèle au pixel ni au service près** : les deux écrans manquants, `UPGRADE20`, le niveau 20 des armes, la langue, les timelines, les textes bitmap, les tutoriels, la pause, la notification de trophée, le son 41, l'IAP et le reset final sont des écarts réels. Les classer comme « porté », « partiel » ou « absent » selon le système est plus honnête qu'un pourcentage global.
+Mais elle n'est pas **fidèle au pixel ni au service près** : `details` et `records` partiels, `UPGRADE20`, le niveau 20 des armes, la langue, les timelines, les textes bitmap, les tutoriels, la pause, la notification de trophée, le son 41, l'IAP et le reset final sont des écarts réels. Les classer comme « porté », « partiel » ou « absent » selon le système est plus honnête qu'un pourcentage global.
 
 La prochaine décision n'est pas technique mais éditoriale : veut-on une **reconstruction jouable et robuste** (état actuel, avec quelques écrans originaux en moins), ou une **reproduction fidèle**, au prix de la restauration du reset destructeur de `WinRoom`, des timelines Flash et des services Google Play ? Ce rapport donne les éléments pour trancher.
 
