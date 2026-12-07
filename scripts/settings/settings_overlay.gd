@@ -7,8 +7,6 @@ extends Control
 ## bouton maison et le bouton continuer ferment la scène ; le bouton rejouer
 ## demande la confirmation originale avant d'effacer la partie.
 
-const Localizer := preload("res://scripts/autoload/localizer.gd")
-
 signal back_requested
 signal reset_requested
 
