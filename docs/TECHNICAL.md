@@ -182,6 +182,58 @@ l'audit des niveaux n'en produit plus. `--verify-progress` et
 `--verify-crystal-return` arrêtent leur audio et ne laissent plus de lecture
 active.
 
+### 4.1 Sans Godot installé : exécutable de test depuis un export
+
+Les suites ci-dessus demandent un binaire Godot capable d'ouvrir le projet
+(`--path .`). Or les binaires distribués — éditeur comme template d'export —
+sont compilés avec `disable_path_overrides` : ils refusent systématiquement
+`--path`, donc impossible de compiler ou de vérifier le projet sans l'éditeur.
+Comme l'éditeur n'est pas installable partout (y compris là où travaille une
+IA), `tools/pck/` reconstruit un exécutable de test à partir d'un export :
+
+```bash
+# Nécessite un export Windows produit par l'éditeur (ex GalaxySiege3.exe).
+node tools/pck/build_runner.mjs --exe GalaxySiege3.exe --out build/gs3-run.exe
+
+build/gs3-run.exe --headless --quit-after 40                 # fumigation
+build/gs3-run.exe -- --verify-ship --verify-screens          # mêmes suites
+build/gs3-run.exe -- --render-screens=<dossier>              # golden images
+```
+
+Le principe : `tools/pck/extract_pck.mjs` ouvre le PCK embarqué dans l'export,
+`tools/pck/build_runner.mjs` retire les scripts compilés (`.gdc`) pour y
+substituer les **sources** `scripts/**/*.gd` du dépôt, `tools/pck/pack_pck.mjs`
+réemballe le tout au format v4 et le recolle à l'exécutable. Godot compile
+alors les sources au démarrage, comme le fait l'éditeur. Tout ce qui est
+produit ici est en lecture sur le dépôt et en écriture sous `build/`
+(ignoré par git).
+
+### 4.2 Golden images : la seule protection visuelle
+
+Les écrans sont dessinés par du code dans `_draw()` : dans l'éditeur, une scène
+ouverte ne montre qu'un `Control` vide. Les suites headless (`--verify-*`)
+vérifient la **structure** (nœuds, signaux, champs) — une régression
+« bouton invisible » les traverse toutes sans bruit. Seule une comparaison de
+pixels la capture :
+
+```bash
+# 1. Fige l'état courant comme référence (à ne faire qu'après contrôle visuel)
+build/gs3-run.exe -- --render-screens=build/renders
+# copier build/renders/<route>.png vers docs/renders/reference/<ref>.png
+
+# 2. Vérifie que rien n'a bougé
+build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
+```
+
+- Chaque écran est rendu dans un `SubViewport` 820 × 480 (`scripts/menu/screens_renderer.gd`).
+- Le seuil est de 0,2 % de pixels différents. Le rendu est **déterministe**
+  (RNG semés dans `trophy_overlay.gd` et `notify.gd`) : le bruit de fond mesuré
+  est inférieur à 0,01 %. Un bouton déplacé de 45 px fait échouer le test.
+- `docs/renders/reference/` contient la référence (`mainMenu`, `settings`,
+  `trophyRoom`, `hangar`, `mapScene`, `shop`, `craft`, `winroom`, `recordsRoom`,
+  `details`, `level1` = écran de jeu). `docs/renders/godot/` conserve les rendus
+  du jeu d'origine, qui servent de référence de *design*, pas de non-régression.
+
 ## 5. Exports
 
 ### Windows

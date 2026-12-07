@@ -47,11 +47,16 @@ func show_notification(title: String, detail: String, center: Vector2 = Vector2(
 
 
 func _init_stars() -> void:
+	## RNG seme (comme trophy_overlay) : une animation de trophee doit etre
+	## identique d'une execution a l'autre, sinon les tests golden-image
+	## compareraient du bruit.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261207
 	_stars.clear()
 	for i in range(STAR_COUNT):
-		var angle := randf() * TAU
-		var speed := randf_range(18.0, 42.0)
-		var delay := randf_range(0.0, 0.3)
+		var angle := rng.randf() * TAU
+		var speed := rng.randf_range(18.0, 42.0)
+		var delay := rng.randf_range(0.0, 0.3)
 		_stars.append({
 			"angle": angle,
 			"speed": speed,
@@ -60,12 +65,12 @@ func _init_stars() -> void:
 			# L'alpha decroit avec le rayon : les etoiles s'effacent en
 			# s'eloignant au lieu de rester des points durs au bord.
 			"alpha": 0.5,
-			"size": randf_range(1.6, 3.2),
-			"color": _star_color()
+			"size": rng.randf_range(1.6, 3.2),
+			"color": _star_color(rng)
 		})
 
 
-func _star_color() -> Color:
+func _star_color(rng: RandomNumberGenerator = null) -> Color:
 	# Tons chauds desatures (blanc dore, ambre doux, orange de braise) :
 	# jamais de jaune de plumage, qui se lit comme du confetti.
 	var colors := [
@@ -73,7 +78,9 @@ func _star_color() -> Color:
 		Color(1.0, 0.90, 0.62, 1.0),
 		Color(1.0, 0.82, 0.45, 1.0),
 	]
-	return colors[randi() % colors.size()]
+	if rng == null:
+		return colors[randi() % colors.size()]
+	return colors[rng.randi() % colors.size()]
 
 
 func _process(delta: float) -> void:

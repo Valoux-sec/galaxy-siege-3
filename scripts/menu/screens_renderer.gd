@@ -20,6 +20,7 @@ extends Node
 ## `modules` n'a pas de reference : il est rendu mais pas compare.
 const SCREENS := [
 	{"route": "settings", "scene": "res://scenes/settings.tscn", "ref": "settings"},
+	{"route": "game", "scene": "res://scenes/game.tscn", "ref": "level1"},
 	{"route": "trophies", "scene": "res://scenes/trophies.tscn", "ref": "trophyRoom"},
 	{"route": "main_menu", "scene": "res://scenes/main_menu.tscn", "ref": "mainMenu"},
 	{"route": "winroom", "scene": "res://scenes/winroom.tscn", "ref": "winroom"},
@@ -33,7 +34,11 @@ const SCREENS := [
 ]
 
 const REFERENCE_DIR := "docs/renders/reference"
-const DEFAULT_THRESHOLD := 0.06
+## Seuil en fraction de pixels differents. Le rendu est deterministe (RNG seme)
+## donc le bruit de fond mesure est ~0.0001 ; 0.002 = 0.2% des pixels, ce qui
+## attrape un objet deplace d'une quarantaine de pixels tout en tolerant les
+## arrondis d'anti-aliasing.
+const DEFAULT_THRESHOLD := 0.002
 
 var compare := false
 var failures: Array = []
@@ -44,14 +49,22 @@ func _ready() -> void:
 	await _run()
 
 
+var output_dir := ""
+
+
 func _parse_local_args() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--verify-screens-compare":
 			compare = true
+		elif arg.begins_with("--render-screens="):
+			## Dossier de sortie explicite : indispensable depuis un export
+			## (res:// y pointe sur le dossier de l'executable, pas le depot).
+			output_dir = arg.trim_prefix("--render-screens=")
 
 
 func _run() -> void:
-	var output_dir := App.absolute_path("docs/renders/screens")
+	if output_dir.is_empty():
+		output_dir = App.absolute_path("docs/renders/screens")
 	var mkdir_error := DirAccess.make_dir_recursive_absolute(output_dir)
 	if mkdir_error != OK:
 		push_error("[ScreensRender] dossier impossible : %s" % output_dir)
