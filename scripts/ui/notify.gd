@@ -50,26 +50,28 @@ func _init_stars() -> void:
 	_stars.clear()
 	for i in range(STAR_COUNT):
 		var angle := randf() * TAU
-		var speed := randf_range(30.0, 80.0)
+		var speed := randf_range(18.0, 42.0)
 		var delay := randf_range(0.0, 0.3)
 		_stars.append({
 			"angle": angle,
 			"speed": speed,
 			"delay": delay,
 			"radius": 0.0,
-			"alpha": 1.0,
-			"size": randf_range(3.0, 7.0),
+			# L'alpha decroit avec le rayon : les etoiles s'effacent en
+			# s'eloignant au lieu de rester des points durs au bord.
+			"alpha": 0.5,
+			"size": randf_range(1.6, 3.2),
 			"color": _star_color()
 		})
 
 
 func _star_color() -> Color:
-	# Couleurs type "étoiles dorées/blanches"
+	# Tons chauds desatures (blanc dore, ambre doux, orange de braise) :
+	# jamais de jaune de plumage, qui se lit comme du confetti.
 	var colors := [
-		Color(1.0, 0.95, 0.5, 1.0),   # or pale
-		Color(1.0, 0.85, 0.2, 1.0),   # or
-		Color(1.0, 1.0, 0.9, 1.0),    # blanc chaud
-		Color(1.0, 0.7, 0.1, 1.0),    # orange doré
+		Color(1.0, 0.98, 0.86, 1.0),
+		Color(1.0, 0.90, 0.62, 1.0),
+		Color(1.0, 0.82, 0.45, 1.0),
 	]
 	return colors[randi() % colors.size()]
 
@@ -102,6 +104,10 @@ func _process(delta: float) -> void:
 				star["delay"] -= delta
 			else:
 				star["radius"] += star["speed"] * delta
+				# Fondu radial : plus l'etoile est loin, plus elle est discrete.
+				var r_falloff: float = 1.0 - clampf(
+					float(star["radius"]) / STAR_MAX_RADIUS, 0.0, 1.0)
+				star["alpha"] = 0.5 * (r_falloff * r_falloff)
 		if _phase == 2:
 			star["alpha"] = maxf(0.0, star["alpha"] - delta / FADE_TIME)
 	
@@ -124,7 +130,8 @@ func _draw() -> void:
 	draw_rect(rect, Color(0.05, 0.08, 0.12, 0.95 * phase_alpha), true)
 	draw_rect(rect, Color(0.4, 0.82, 0.7, 0.8 * phase_alpha), false, 2.0)
 	
-	# Étoiles (derrière le texte)
+	# Étoiles (derrière le texte) : halo + noyau + pupille, comme la poussiere
+	# du trophyRoom. Un simple aplat se lit comme des friandises.
 	if _phase == 0 or _phase == 1:
 		for star in _stars:
 			if star["delay"] <= 0 and star["radius"] > 0:
@@ -133,7 +140,13 @@ func _draw() -> void:
 					sin(star["angle"]) * star["radius"]
 				)
 				var c: Color = star["color"]
-				draw_circle(pos, star["size"], Color(c.r, c.g, c.b, star["alpha"] * phase_alpha))
+				var a: float = star["alpha"] * phase_alpha
+				if a <= 0.002:
+					continue
+				var sz: float = star["size"]
+				draw_circle(pos, sz * 2.6, Color(c.r, c.g, c.b, a * 0.18))
+				draw_circle(pos, sz, Color(c.r, c.g, c.b, a))
+				draw_circle(pos, sz * 0.45, Color(1.0, 1.0, 1.0, a * 0.55))
 	
 	# Titre
 	var font := HangarAssets.font()
