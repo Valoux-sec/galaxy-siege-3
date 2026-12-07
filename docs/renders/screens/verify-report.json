@@ -1,38 +1,12 @@
 {
-  "ok": false,
+  "ok": true,
   "version": "0.10.0-step10",
-  "checks": 40,
-  "failures": [
-    {
-      "case": "main-menu",
-      "label": "overlay présent",
-      "ok": false
-    },
-    {
-      "case": "main-menu",
-      "label": "quatre boutons",
-      "ok": false
-    },
-    {
-      "case": "trophies",
-      "label": "cinq trophées",
-      "ok": false
-    },
-    {
-      "case": "trophies",
-      "label": "état conservé",
-      "ok": false
-    },
-    {
-      "case": "trophies",
-      "label": "gagnant sélectionné",
-      "ok": false
-    }
-  ],
+  "checks": 62,
+  "failures": [],
   "cases": [
     {
       "case": "routes",
-      "checks": 9,
+      "checks": 19,
       "ok": true
     },
     {
@@ -43,7 +17,7 @@
     {
       "case": "main-menu",
       "checks": 4,
-      "ok": false
+      "ok": true
     },
     {
       "case": "main-menu backdrop",
@@ -52,8 +26,8 @@
     },
     {
       "case": "trophies",
-      "checks": 3,
-      "ok": false
+      "checks": 5,
+      "ok": true
     },
     {
       "case": "winroom",
@@ -63,6 +37,11 @@
     {
       "case": "craft",
       "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "écrans secondaires",
+      "checks": 10,
       "ok": true
     }
   ]

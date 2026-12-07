@@ -20,6 +20,9 @@ var state: GameState = null
 var environment: EnvironmentController = null
 var weapons: WeaponSystem = null
 var objective: ObjectiveTarget = null
+## Effets visuels partagés (cri des aliens, pièces lâchées), fournis par le
+## contrôleur après `setup`.
+var effects: Effects = null
 
 var enemies: Array = []
 var spies: Array = []

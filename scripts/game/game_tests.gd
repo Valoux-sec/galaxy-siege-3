@@ -53,6 +53,8 @@ func run() -> Dictionary:
 	_test_hd_turret_l3_model()
 	_test_hd_turret_l4_model()
 	_test_hd_turret_l5_model()
+	_test_aliengun_l1_model()
+	_test_aliengun_hd_levels()
 	_test_rifle_hd_shot()
 	_test_rifle_hd_levels()
 	_test_multiple_levels_and_configs()
@@ -1960,6 +1962,56 @@ func _test_hd_turret_l1_model() -> void:
 	_end()
 
 
+func _test_aliengun_l1_model() -> void:
+	## Complète la boucle des cinq niveaux : géométrie de la texture importée
+	## (chemin d'export) et tir réel du niveau 1, dont la balle naît sur la
+	## bouche du PNG.
+	_start("tourelle ALIENGUN niveau 1 HD")
+	var module := catalog.make_module(35, 1)
+	_check("ALIENGUN niveau 1 : art HD",
+		module != null and HangarAssets.uses_hd_turret_art(module))
+	if module == null:
+		_end()
+		return
+	var metrics := HangarAssets.hd_turret_override_metrics(module)
+	var muzzle := float(metrics.get("muzzle", 0.0))
+	var runtime := GameShipModule.new()
+	runtime.setup(module)
+	runtime.position = Vector2(120, 200)
+	runtime.gun.angle = -PI / 2.0
+	var muzzle_position := runtime.gun.muzzle_position()
+	_check("ALIENGUN niveau 1 : bouche au bout du canon",
+		muzzle_position.is_equal_approx(runtime.position + Vector2(0, -muzzle)),
+		str(muzzle_position))
+	# Tir réel : l'ALIENGUN tire des balles, pas des traits, et la balle naît
+	# sur la bouche mesurée (aucune pré-avance comme pour le Laser HD).
+	var state := _default_state()
+	state.add_module(35, 1, "ship", Vector2i(3, 2))
+	var controller := _controller(state)
+	var alien := _module_of_type(controller, 35)
+	_check("ALIENGUN niveau 1 en jeu", alien != null)
+	if alien != null:
+		controller.debug_activate_objective()
+		controller.objective.position = alien.position + Vector2(0, -120)
+		controller.objective.active = true
+		alien.current_delay = 0
+		alien.current_bullet = 1
+		alien.gun.angle = -PI / 2.0
+		alien.gun.target = controller.objective
+		var origin := alien.gun.muzzle_position()
+		controller.weapons._shoot(alien)
+		_check("tir ALIENGUN émis", controller.weapons.shot_events.size() == 1)
+		var projectile: GameProjectile = null
+		if not controller.projectiles.projectiles.is_empty():
+			projectile = controller.projectiles.projectiles.back() as GameProjectile
+		_check("projectile ALIENGUN créé", projectile != null)
+		if projectile != null:
+			_check("balle ALIENGUN née sur la bouche",
+				projectile.position.distance_to(origin) <= 0.6,
+				"%s / %s" % [projectile.position, origin])
+	_end()
+
+
 func _test_hd_turret_l2_model() -> void:
 	_check_hd_turret_model(2, 378.0, Rect2(66, 22, 1312, 638), 1374.0)
 
@@ -1974,6 +2026,70 @@ func _test_hd_turret_l4_model() -> void:
 
 func _test_hd_turret_l5_model() -> void:
 	_check_hd_turret_model(5, 366.0, Rect2(65, 49, 1263, 615), 1324.0)
+
+
+func _test_aliengun_hd_levels() -> void:
+	## Les cinq niveaux de l'ALIENGUN ont chacun leur PNG, avec l'empreinte
+	## de la famille et un dessin distinct ; les niveaux 6 à 10 gardent le
+	## canon généré. Le cas du niveau 1 ajoute l'import et le tir réel.
+	_start("ALIENGUN : tourelles HD niveaux 1 à 5")
+	var signatures: Array[String] = []
+	for level in [1, 2, 3, 4, 5]:
+		var module := catalog.make_module(35, level)
+		var path := "res://assets/sprites/aliengun%d.png" % level
+		var art := HangarAssets.hd_turret_art_texture(35, level)
+		var metrics := HangarAssets.hd_turret_override_metrics(module)
+		var muzzle := float(metrics.get("muzzle", 0.0))
+		var rear := float(metrics.get("rear", 0.0))
+		var signature := _hd_turret_art_signature(35, level)
+		_check("ALIENGUN niveau %d : son PNG" % level,
+			module != null and HangarAssets.uses_hd_turret_art(module)
+			and art != null and art.get_size() == Vector2(1024, 1024)
+			and HangarAssets.hd_turret_art_path(35, level) == path
+			and not signature.is_empty() and not signatures.has(signature),
+			path)
+		signatures.append(signature)
+		_check("ALIENGUN niveau %d : bouche et arrière mesurés" % level,
+			absf(muzzle - 46.0) <= 0.6 and absf(rear + 14.0) <= 0.6,
+			"bouche %.2f / arrière %.2f" % [muzzle, rear])
+		_check("ALIENGUN niveau %d : hauteur visible plausible" % level,
+			float(metrics.get("visibleHeight", 0.0)) >= 20.0
+			and float(metrics.get("visibleHeight", 0.0)) <= 32.0,
+			"%.2f px" % metrics.get("visibleHeight", 0.0))
+		var layer: Dictionary = {}
+		for value in HangarAssets.module_layers(module):
+			if typeof(value) == TYPE_DICTIONARY and bool((value as Dictionary).get("weapon", false)):
+				layer = value
+				break
+		_check("ALIENGUN niveau %d : couche canon" % level,
+			layer.get("texture", null) == art
+			and (layer.get("offset", Vector2.ZERO) as Vector2).is_equal_approx(
+				metrics.get("layerOffset", Vector2.ZERO))
+			and (layer.get("scale", Vector2.ONE) as Vector2).is_equal_approx(
+				Vector2.ONE * float(metrics.get("scale", 0.0))))
+		# Le chemin d'export charge la texture importée (.ctex) : sa géométrie
+		# doit rester identique au PNG source, sinon la bouche bouge du build.
+		var imported := load(path) as Texture2D
+		_check("ALIENGUN niveau %d : texture importée" % level, imported != null)
+		if imported != null:
+			var imported_metrics := HangarAssets._hd_turret_metrics(
+				imported, 60.0, -1.0, false)
+			_check("ALIENGUN niveau %d : géométrie de l'import" % level,
+				imported_metrics.get("used") == metrics.get("used")
+				and absf(float(imported_metrics.get("muzzle", 0.0)) - muzzle) <= 0.05,
+				"%s / bouche %s" % [imported_metrics.get("used"),
+					imported_metrics.get("muzzle")])
+		var runtime := GameShipModule.new()
+		runtime.setup(module)
+		runtime.gun.angle = -PI / 2.0
+		_check("ALIENGUN niveau %d : point de sortie sur la bouche" % level,
+			is_equal_approx(runtime.gun.shoot_point, muzzle),
+			"%.2f / %.2f" % [runtime.gun.shoot_point, muzzle])
+	for other_level in [6, 10]:
+		var other := catalog.make_module(35, other_level)
+		_check("ALIENGUN niveau %d conserve le canon généré" % other_level,
+			other != null and not HangarAssets.uses_hd_turret_art(other))
+	_end()
 
 
 func _test_rifle_hd_shot() -> void:

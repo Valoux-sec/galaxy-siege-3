@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 291,
+  "checks": 265,
   "failures": [],
   "cases": [
     {
@@ -17,11 +17,6 @@
     {
       "case": "completed",
       "checks": 8,
-      "ok": true
-    },
-    {
-      "case": "map-model",
-      "checks": 26,
       "ok": true
     },
     {

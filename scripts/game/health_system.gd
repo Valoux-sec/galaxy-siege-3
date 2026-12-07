@@ -48,7 +48,7 @@ func damage_module(ship: ShipController, module: GameShipModule, amount: int,
 	if game_over:
 		state.lose("ship_destroyed")
 	# Return position for LosedDetail effect
-	var mod_pos := module.get_world_position(ship.position)
+	var mod_pos: Vector2 = module.position
 	return {
 		"applied": applied,
 		"destroyed": true,

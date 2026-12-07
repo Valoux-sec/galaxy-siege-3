@@ -241,7 +241,6 @@ func _pan_step(position: Vector2) -> void:
 	_last_motion = now
 	var before := _scroll_position()
 	view_offset += step
-	_wrap_view()
 	_clamp_view()
 	_advance_grid_shift(before)
 
@@ -423,7 +422,7 @@ func button_visibility() -> Dictionary:
 	# une étoile qui a quitté la fenêtre.
 	var node := selected_node()
 	var current_x := state.current_level.x if state != null else 0
-	var at_start := abs(view_offset.x - (-SCREEN_CENTER_X)) <= 1.0
+	var at_start := absf(view_offset.x + SCREEN_CENTER_X) <= 1.0
 	return {
 		"ok": not node.is_empty() and bool(node["available"]),
 		"info": not node.is_empty() and not bool(node["completed"]),
@@ -692,7 +691,7 @@ func _window_mid() -> Dictionary:
 		var candidate: Dictionary = value
 		if not bool(candidate["isMid"]):
 			continue
-		var dist := abs(float(candidate["x"]) - screen_center_world.x)
+		var dist := absf(float(candidate["x"]) - screen_center_world.x)
 		if dist < best_dist:
 			best_dist = dist
 			best = candidate

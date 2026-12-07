@@ -7,12 +7,20 @@ extends RefCounted
 ## conservation de l'état, les cinq trophées et la validation de WINNER.
 
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
-const ROUTES := ["main_menu", "trophies", "winroom", "craft"]
+## Toutes les routes d'écran du jeu : une scène qui ne se construit plus
+## (comme trophées avant sa réparation) doit faire échouer la suite.
+const ROUTES := ["main_menu", "trophies", "winroom", "craft",
+	"settings", "shop", "map", "details", "records"]
 const SCENES := {
 	"main_menu": "res://scenes/main_menu.tscn",
 	"trophies": "res://scenes/trophies.tscn",
 	"winroom": "res://scenes/winroom.tscn",
 	"craft": "res://scenes/craft.tscn",
+	"settings": "res://scenes/settings.tscn",
+	"shop": "res://scenes/shop.tscn",
+	"map": "res://scenes/map.tscn",
+	"details": "res://scenes/details.tscn",
+	"records": "res://scenes/records.tscn",
 }
 
 var checks: Array = []
@@ -31,6 +39,7 @@ func run() -> Dictionary:
 	_test_trophies()
 	_test_winroom()
 	_test_craft()
+	_test_secondary_screens()
 	return {
 		"ok": failures.is_empty(),
 		"version": App.VERSION,
@@ -243,6 +252,22 @@ func _test_craft() -> void:
 		_check("cristaux débités", state.crystals_r == 1 and state.crystals_g == 1
 			and state.crystals_b == 1)
 	_release(screen)
+	_end()
+
+
+func _test_secondary_screens() -> void:
+	## Réglages, boutique, carte, détails et records : chacun doit se
+	## construire et exposer sa couche interactive. Ces écrans n'étaient pas
+	## couverts, ce qui a laissé l'écran trophées disparaître sans alerte.
+	_start("écrans secondaires")
+	var state := ShipState.create_default()
+	for route in ["settings", "shop", "map", "details", "records"]:
+		var screen := _instantiate(route, state)
+		_check("écran construit : %s" % route, screen != null)
+		if screen == null:
+			continue
+		_check("couche interactive : %s" % route, screen.get("overlay") != null)
+		_release(screen)
 	_end()
 
 

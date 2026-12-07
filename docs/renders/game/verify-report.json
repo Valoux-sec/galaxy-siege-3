@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 528,
+  "checks": 571,
   "failures": 0,
-  "cases": 28,
+  "cases": 30,
   "failureDetails": [],
   "caseResults": [
     {
@@ -128,6 +128,16 @@
     {
       "case": "tourelle laser niveau 5",
       "checks": 19,
+      "ok": true
+    },
+    {
+      "case": "tourelle ALIENGUN niveau 1 HD",
+      "checks": 6,
+      "ok": true
+    },
+    {
+      "case": "ALIENGUN : tourelles HD niveaux 1 à 5",
+      "checks": 37,
       "ok": true
     },
     {

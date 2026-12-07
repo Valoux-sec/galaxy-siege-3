@@ -1462,6 +1462,46 @@ func _run() -> void:
 			int(entry.get("type", -1)), 1).get("price", -1))
 	_check("ancienne sauvegarde : valeur de revente d'origine", legacy_value_ok)
 
+	_start("HUD dessiné")
+	## Le HUD a déjà été remplacé une fois par des `pass` sans que ces tests
+	## ne le voient : cet espion laisse le vrai `_draw` tourner et compte les
+	## primitives partagées, pour qu'un seul peintre vidé fasse échouer la suite.
+	var spy := HudSpy.new()
+	var spy_state := ShipState.create_default(ModuleCatalog.new())
+	spy_state.engineers = 3
+	spy_state.containers.append({})
+	spy.state = spy_state
+	spy.size = Vector2(App.STAGE_SIZE)
+	add_child(spy)
+	spy.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("panneaux du HUD dessinés", spy.panel_rects.has(HangarOverlay.DESCRIPTION_RECT)
+		and spy.panel_rects.has(HangarOverlay.SELL_RECT)
+		and spy.panel_rects.has(HangarOverlay.CONTAINER_RECT)
+		and spy.panel_rects.has(HangarOverlay.TOP_FUEL_RECT)
+		and spy.panel_rects.has(HangarOverlay.SHIP_LEVEL_RECT)
+		and spy.panel_rects.has(HangarOverlay.TOP_PLANET_RECT)
+		and spy.panel_rects.has(HangarOverlay.CRYSTAL_RECT), str(spy.panel_rects))
+	_check("boutons d'action dessinés", spy.panel_rects.has(HangarOverlay.SETTINGS_RECT)
+		and spy.panel_rects.has(HangarOverlay.SHOP_RECT)
+		and spy.panel_rects.has(HangarOverlay.MAP_RECT)
+		and spy.panel_rects.has(HangarOverlay.MODULES_RECT)
+		and not spy.panel_rects.has(HangarOverlay.LAB_RECT), str(spy.panel_rects))
+	_check("icônes du HUD dessinées", spy.icons.has("fuel") and spy.icons.has("capacity")
+		and spy.icons.has("crew") and spy.icons.has("rocket") and spy.icons.has("planet")
+		and spy.icons.has("crystal") and spy.icons.has("settings") and spy.icons.has("shop")
+		and spy.icons.has("map") and spy.icons.has("modules"), str(spy.icons))
+	_check("textes du HUD dessinés", spy.texts.has("CRISTAUX") and spy.texts.has("LANCER")
+		and spy.texts.has("VENDRE"), str(spy.texts))
+	spy_state.engineers = 4
+	spy.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("bouton atelier avec quatre ingénieurs",
+		spy.panel_rects.has(HangarOverlay.LAB_RECT), str(spy.panel_rects))
+	spy.queue_free()
+
 	var report := {
 		"ok": _failures == 0,
 		"checks": _checks,
@@ -1505,3 +1545,24 @@ func _store_index_in(state: ShipState, module_id: String) -> int:
 		if state.get_store_modules()[index].id == module_id:
 			return index
 	return 0
+
+
+## Espion de dessin : laisse le vrai `_draw` peindre et retient seulement les
+## primitives partagées. Un seul peintre remplacé par `pass` laisse alors son
+## panneau, son icône ou son texte manquant, et la suite échoue.
+class HudSpy extends HangarOverlay:
+	var panel_rects: Array[Rect2] = []
+	var texts: Array[String] = []
+	var icons: Array[String] = []
+
+	func _draw_panel(rect: Rect2, _fill: Color, _border: Color, _radius: int) -> void:
+		panel_rects.append(rect)
+
+	func _hud_text(_position: Vector2, text: String, _size: int, _color: Color,
+			_width: float = -1.0,
+			_alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
+		texts.append(text)
+
+	func _draw_hud_icon(kind: String, _center: Vector2, _radius: float,
+			_color: Color) -> void:
+		icons.append(kind)

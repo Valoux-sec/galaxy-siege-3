@@ -161,7 +161,6 @@ func _test_single_choice() -> void:
 	var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
 	game.call("_update_ui_hover", btn_right_rect.get_center())
 	_check("aucun survol sur le choix invisible", str(game.get("_ui_hover")) == "")
-	var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
 	game.call("_begin_pointer", btn_right_rect.get_center())
 	_check("clic invisible ignoré", not bool(game.get("_outcome_claimed")) \
 		and not profile.pending_reward.is_empty())

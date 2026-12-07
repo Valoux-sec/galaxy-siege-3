@@ -98,7 +98,7 @@ func _complete_until(state: ShipState, last_level: int) -> void:
 
 
 func _mid_node(state: ShipState, level_x: int) -> Dictionary:
-	var map := MapModel.build(state, level_x)
+	var map := MapModel.build(state)
 	for node in map.get("nodes", []):
 		if int(node["level"]) == level_x and bool(node["isMid"]):
 			return node

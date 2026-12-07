@@ -168,7 +168,7 @@ func _test_map_pan() -> void:
 	# Sans focus, les flèches n'atteignent jamais _gui_input : la carte doit
 	# être pilotable dès son ouverture, sans clic préalable.
 	_check("carte pilotable au clavier dès l'ouverture", overlay.has_focus())
-	var start_shift := overlay.shift_x
+	var start_shift: int = overlay.shift_x
 	_key(KEY_RIGHT)
 	await get_tree().process_frame
 	_check("flèche droite décale d'une colonne", overlay.shift_x == start_shift + 1,
@@ -365,7 +365,7 @@ func _test_map_pan() -> void:
 		is_equal_approx(overlay.grid_shift.x, gesture_grid_before.x - 240.0 / 128.0),
 		str(overlay.grid_shift))
 	# Élan : un geste rapide continue sur sa lancée, sans revenir au centre.
-	var fling_shift := overlay.shift_x
+	var fling_shift: int = overlay.shift_x
 	origin = _free_point(overlay)
 	_press(focus * origin)
 	_drag_to(focus * (origin + Vector2(-90, 0)))
@@ -578,7 +578,7 @@ func _test_map_edges() -> void:
 	if first_overlay != null:
 		_check_edge_planet("bord 0", first_overlay, 0, 0)
 	var final_profile := ShipState.create_default(catalog)
-	var final_model := MapModel.build(final_profile, ProgressRules.FINAL_LEVEL)
+	var final_model := MapModel.build(final_profile)
 	var final_row := -999
 	for value in final_model.get("nodes", []):
 		var node: Dictionary = value

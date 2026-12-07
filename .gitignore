@@ -16,6 +16,12 @@
 !assets/sprites/riffle3.png.import
 !assets/sprites/riffle4.png.import
 !assets/sprites/riffle5.png.import
+# Et pour les cinq tourelles ALIENGUN fournies.
+!assets/sprites/aliengun1.png.import
+!assets/sprites/aliengun2.png.import
+!assets/sprites/aliengun3.png.import
+!assets/sprites/aliengun4.png.import
+!assets/sprites/aliengun5.png.import
 
 # Moteur portable local (non versionné)
 tools/godot/

@@ -33,7 +33,7 @@ func _ready() -> void:
 	queue_redraw()
 
 
-func show(title: String, detail: String, center: Vector2 = Vector2(410, 380)) -> void:
+func show_notification(title: String, detail: String, center: Vector2 = Vector2(410, 380)) -> void:
 	_title = title
 	_detail = detail
 	_center = center
@@ -132,7 +132,7 @@ func _draw() -> void:
 					cos(star["angle"]) * star["radius"],
 					sin(star["angle"]) * star["radius"]
 				)
-				var c := star["color"]
+				var c: Color = star["color"]
 				draw_circle(pos, star["size"], Color(c.r, c.g, c.b, star["alpha"] * phase_alpha))
 	
 	# Titre

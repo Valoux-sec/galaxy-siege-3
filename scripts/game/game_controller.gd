@@ -74,7 +74,8 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	weapons.setup(ship, projectiles)
 	environment.setup(level_data, level.terrain, ship_state)
 	enemies.setup(level_data, ship, projectiles, health, state, environment,
-		objective, weapons, Callable(self, "damage_ship_module"))
+	objective, weapons, Callable(self, "damage_ship_module"))
+	enemies.effects = effects
 	weapons.register_target(objective)
 	camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
 	camera_speed = Vector2.ZERO

@@ -209,7 +209,7 @@ func _test_availability_and_128_levels() -> void:
 
 
 func _mid_node(state: ShipState, level_x: int) -> Dictionary:
-	var map := MapModel.build(state, level_x)
+	var map := MapModel.build(state)
 	for node in map.get("nodes", []):
 		if int(node["level"]) == level_x and bool(node["isMid"]):
 			return node
@@ -239,7 +239,7 @@ func _test_map_model() -> void:
 	var state := _state()
 	state.complete_level(0, 0)
 	for level_x in [0, 1, 2, 30, 63, 126, 127]:
-		var map := MapModel.build(state, level_x)
+		var map := MapModel.build(state)
 		_check("fenêtre 9x5 (%d)" % level_x, map["visibleXs"].size() == 9)
 		var mids := 0
 		for node in map["nodes"]:
@@ -255,7 +255,7 @@ func _test_map_model() -> void:
 			if not is_finite(rotation) or scale_x <= 0.0:
 				link_count = -1000
 		_check("liens valides (%d)" % level_x, link_count >= 0)
-	var map := MapModel.build(state, 0)
+	var map := MapModel.build(state)
 	var current := {}
 	for node in map["nodes"]:
 		if bool(node["current"]):
@@ -266,7 +266,7 @@ func _test_map_model() -> void:
 		_check("niveau 0 terminé", bool(current["completed"]))
 	_check("liens montent/descendent", map["links"].size() > 0)
 	# La même entrée doit produire exactement la même carte.
-	var again := MapModel.build(state, 0)
+	var again := MapModel.build(state)
 	_check("carte déterministe", JSON.stringify(map) == JSON.stringify(again))
 	_end()
 
@@ -283,7 +283,7 @@ func _test_map_names() -> void:
 		if value.is_empty() or value.contains("  "):
 			bad += 1
 	_check("128 noms générés", bad == 0, "invalides : %d" % bad)
-	var map := MapModel.build(_state(), 10)
+	var map := MapModel.build(_state())
 	var labeled := true
 	for node in map["nodes"]:
 		if str(node["name"]).is_empty():

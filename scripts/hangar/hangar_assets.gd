@@ -38,19 +38,17 @@ const CABIN_ART_ROTATION := PI / 2.0
 # Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
 # Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
 # garde newmodelelaserniveau1hd.png puis laserniveau2..5.png ; l'ALIENGUN
-# (type 35) reprend aliengun1.png au niveau 1, ses niveaux suivants gardant le
-# canon généré. Ces armes à tir direct partagent la même empreinte :
-# 60 px visibles, bouche ~46 px,
-# arrière ~-14 px. Chaque PNG regarde vers la droite, comme les canons
-# générés, et son pivot est le centre de masse du
-# carter, pas le centre de l'image. On garde donc un pivot explicite par
-# niveau, mesuré sur l'art — ou déduit de son empreinte quand le PNG touche
-# les deux bords — pour que la rotation, le recul et le point de sortie
-# restent solidaires du châssis. L'art du Riffle touche les deux bords
+# (type 35) reprend aliengun1..5.png. Ces trois armes à tir direct partagent
+# la même empreinte : 60 px visibles, bouche ~46 px, arrière ~-14 px. Chaque
+# PNG regarde vers la droite, comme les canons générés. Le pivot est le
+# centre de masse du carter, pas le centre de l'image : chaque niveau garde
+# donc un pivot explicite, mesuré sur l'art (Riffle, Laser) ou déduit de son
+# empreinte pour l'ALIENGUN, afin que la rotation, le recul et le point de
+# sortie restent solidaires du châssis. L'art du Riffle touche les deux bords
 # du PNG 1024 x 1024 : son pivot est à 239 px, ce qui redonne exactement la
 # bouche et l'arrière du Laser. Les PNG laser des niveaux 2 à 5 font
 # 1440 x 720 ou 1376 x 768 (le niveau 1 est le même dessin en 746 x 373).
-# Les niveaux 6 à 10 gardent l'art généré.
+# Les trois armes gardent l'art généré à partir du niveau 6.
 const HD_TURRET_OVERRIDES := {
 	10: {
 		1: {
@@ -117,20 +115,24 @@ const HD_TURRET_OVERRIDES := {
 		},
 	},
 	35: {
-		# L'art touche les deux bords de son PNG 1024 x 1024 (1007 px utiles) :
-		# le pivot est à 235 px pour redonner la bouche à 46 px et l'arrière à
-		# -14 px, comme le Riffle et le Laser.
-		1: {
-			"path": "res://assets/sprites/aliengun1.png",
-			"visibleWidth": 60.0,
-			"pivotX": 235.0,
-			"dense": false,
-		},
+		# Sans `pivotX`, la bouche de la famille (46 px) déduit le pivot de
+		# l'empreinte de chaque PNG : 235 px pour le niveau 1 (1007 px utiles),
+		# 239 px pour les niveaux 2 à 5 (1024 px utiles).
+		1: {"path": "res://assets/sprites/aliengun1.png"},
+		2: {"path": "res://assets/sprites/aliengun2.png"},
+		3: {"path": "res://assets/sprites/aliengun3.png"},
+		4: {"path": "res://assets/sprites/aliengun4.png"},
+		5: {"path": "res://assets/sprites/aliengun5.png"},
 	},
 }
 ## Nombre minimal de pixels opaques pour retenir une colonne ou une ligne de
 ## l'art fourni : écarte les reflets et pixels isolés du bord du PNG.
 const HD_TURRET_DENSE_MIN_PIXELS := 8
+## Empreinte et bouche communes aux tourelles HD fournies : l'art est
+## dessiné à 60 px de large, bouche à 46 px du pivot. Une entrée sans
+## `pivotX` déduit le pivot pour retrouver exactement ces deux valeurs.
+const HD_TURRET_VISIBLE_WIDTH := 60.0
+const HD_TURRET_MUZZLE := 46.0
 ## Module.getNew fixe `r = 4.71238898` sur chaque module : le hangar doit
 ## tourner l'art exactement comme le jeu (GameView.MODULE_ART_ROTATION).
 const MODULE_ART_ROTATION := -PI / 2.0
@@ -314,11 +316,25 @@ static func _cabin_override_texture() -> Texture2D:
 
 
 static func _hd_turret_spec(type_id: int, level: int) -> Dictionary:
+	## Entrée complétée avec les valeurs de la famille : largeur visible,
+	## mode dense et pivot. Un `pivotX` absent vaut -1 et sera déduit de
+	## l'empreinte du PNG pour retrouver la bouche de `HD_TURRET_MUZZLE`.
 	var by_level: Variant = HD_TURRET_OVERRIDES.get(type_id, {})
 	if typeof(by_level) != TYPE_DICTIONARY:
 		return {}
 	var value: Variant = (by_level as Dictionary).get(level, {})
-	return value if typeof(value) == TYPE_DICTIONARY else {}
+	if typeof(value) != TYPE_DICTIONARY:
+		return {}
+	var spec := (value as Dictionary).duplicate()
+	if not spec.has("path"):
+		return {}
+	if not spec.has("visibleWidth"):
+		spec["visibleWidth"] = HD_TURRET_VISIBLE_WIDTH
+	if not spec.has("dense"):
+		spec["dense"] = false
+	if not spec.has("pivotX"):
+		spec["pivotX"] = -1.0
+	return spec
 
 
 static func hd_turret_art_path(type_id: int, level: int) -> String:
@@ -368,7 +384,8 @@ static func _hd_turret_metrics(texture: Texture2D, visible_width: float,
 	## `muzzle` donne la distance du bout du canon et `rear` l'arrière de la
 	## coque. Les valeurs sont déduites des pixels opaques du PNG, pas d'une
 	## constante qui pourrait diverger de l'image livrée. `dense` écarte les
-	## colonnes et lignes isolées que `get_used_rect` conserverait.
+	## colonnes et lignes isolées que `get_used_rect` conserverait. Un
+	## `pivot_x` négatif cale la bouche sur `HD_TURRET_MUZZLE`.
 	if texture == null:
 		return {}
 	var image := texture.get_image()
@@ -379,6 +396,9 @@ static func _hd_turret_metrics(texture: Texture2D, visible_width: float,
 		return {}
 	var scale_value := visible_width / float(used.size.x)
 	var pivot := Vector2(pivot_x, used.get_center().y)
+	if pivot_x < 0.0:
+		# `pivotX` absent : la bouche de la famille fixe le pivot.
+		pivot.x = float(used.end.x) - HD_TURRET_MUZZLE / scale_value
 	var center := Vector2(texture.get_width(), texture.get_height()) * 0.5
 	return {
 		"texture": texture,
@@ -439,8 +459,8 @@ static func _dense_used_rect(image: Image,
 
 
 static func uses_hd_turret_art(module: ShipModule) -> bool:
-	## Le Riffle et le Laser ont leurs propres PNG aux niveaux 1 à 5, l'ALIENGUN
-	## au niveau 1. Les autres niveaux et armes gardent le canon généré.
+	## Vrai quand `HD_TURRET_OVERRIDES` fournit un PNG pour cette arme et ce
+	## niveau : la table est la seule source des niveaux couverts.
 	return module != null and not _hd_turret_spec(module.type_id, module.level).is_empty()
 
 

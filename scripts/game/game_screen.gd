@@ -150,6 +150,7 @@ func setup(params: Dictionary) -> void:
 	ui.set_controller(controller)
 	# Connect Effects node to controller
 	controller.effects = effects_node
+	controller.enemies.effects = effects_node
 	controller.phase_changed.connect(_on_phase_changed)
 	if _profile != null and not _profile.pending_reward.is_empty():
 		_restore_pending_reward()

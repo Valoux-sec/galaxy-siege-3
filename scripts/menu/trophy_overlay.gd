@@ -175,9 +175,10 @@ func _card_at_scroll_center() -> int:
 	# Retourne l'index du trophée le plus proche du centre visible (410px)
 	var best_idx := -1
 	var best_dist := 1000.0
-	for i, entry in enumerate(TROPHIES):
+	for i in range(TROPHIES.size()):
+		var entry: Dictionary = TROPHIES[i]
 		var center_x := float(entry["x"]) - scroll_x
-		var dist := abs(center_x - 410.0)
+		var dist := absf(center_x - 410.0)
 		if dist < best_dist:
 			best_dist = dist
 			best_idx = i
@@ -211,9 +212,10 @@ func _draw() -> void:
 
 func _draw_stars() -> void:
 	for star in _stars:
-		var alpha := star["life"] / star["max_life"]
+		var alpha := float(star["life"]) / float(star["max_life"])
+		var color: Color = star["color"]
 		draw_circle(Vector2(star["x"], star["y"]), star["size"],
-			Color(star["color"].r, star["color"].g, star["color"].b, alpha))
+			Color(color.r, color.g, color.b, alpha))
 
 
 func _draw_title() -> void:
@@ -436,7 +438,7 @@ func show_trophy_achieved(name: String) -> void:
 	var title := DataStore.get_text("A_" + name, "default")
 	var detail := DataStore.get_text("AG_" + name, "default")
 	detail = detail.replace("%", str(ShipState.ACHIEVEMENT_TARGETS.get(name, 1)))
-	_notify.show(title, detail, Vector2(410, 300))
+	_notify.show_notification(title, detail, Vector2(410, 300))
 	Audio.play_sfx(1)  # Son de révélation (sound 1)
 
 

@@ -1,5 +1,9 @@
 {
-  "checks": 106,
-  "failures": [],
-  "ok": true
+  "checks": 43,
+  "failures": [
+    "bord 127 : planète visible",
+    "bord 127 : planète proche du centre",
+    "Annuler caché sans déplacement"
+  ],
+  "ok": false
 }

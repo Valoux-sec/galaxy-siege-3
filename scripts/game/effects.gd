@@ -1,5 +1,5 @@
 class_name Effects
-extends Node
+extends Node2D
 ## Système d'effets visuels (particules) : Coin.spawn, LosedDetail, Scream.
 ##
 ## Remplace les effets manquants de l'original :
@@ -28,25 +28,25 @@ func _process(delta: float) -> void:
 	_time += delta
 	
 	# Update coins
-	for i in _coins.size() - 1 downto 0:
-		var coin := _coins[i]
+	for i in range(_coins.size() - 1, -1, -1):
+		var coin: Dictionary = _coins[i]
 		coin["velocity"].y += 450.0 * delta  # gravité en pixels/s² (≈ 9.8 * 46 pour échelle pixel)
 		coin["position"] += coin["velocity"] * delta
 		coin["rotation"] += coin["rot_speed"] * delta
 		coin["life"] -= delta
 		if coin["life"] <= 0 or coin["position"].y > 600:
 			_coins.remove_at(i)
-	
+
 	# Update losed details
-	for i in _losed_details.size() - 1 downto 0:
-		var detail := _losed_details[i]
+	for i in range(_losed_details.size() - 1, -1, -1):
+		var detail: Dictionary = _losed_details[i]
 		detail["life"] -= delta
 		if detail["life"] <= 0:
 			_losed_details.remove_at(i)
-	
+
 	# Update screams
-	for i in _screams.size() - 1 downto 0:
-		var scream := _screams[i]
+	for i in range(_screams.size() - 1, -1, -1):
+		var scream: Dictionary = _screams[i]
 		scream["life"] -= delta
 		if scream["life"] <= 0:
 			_screams.remove_at(i)
@@ -90,7 +90,7 @@ func spawn_scream(at: Vector2) -> void:
 	## Appelé via EnemyAlien.onDie -> context.scream(position)
 	var rng := AS3Random.new(int(at.x * 1000 + at.y))
 	var particle_count := 8 + rng.g() % 8
-	for _ in range(particle_count):
+	for _particle in range(particle_count):
 		var angle := rng.rnd() * TAU
 		var speed := 50 + rng.rnd() * 100
 		_screams.append({
@@ -127,11 +127,11 @@ func _draw() -> void:
 	
 	# Dessiner losed details
 	for detail in _losed_details:
-		var anim_id := LOSED_DETAIL_ANIMATIONS[detail["kind"] % LOSED_DETAIL_ANIMATIONS.size()]
+		var anim_id: int = LOSED_DETAIL_ANIMATIONS[int(detail["kind"]) % LOSED_DETAIL_ANIMATIONS.size()]
 		var texture := HangarAssets.texture(anim_id)
 		if texture != null:
 			var size := texture.get_size()
-			var alpha := detail["life"] / 2.0
+			var alpha: float = float(detail["life"]) / 2.0
 			draw_set_transform(detail["position"], 0.0, Vector2.ONE)
 			draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 				Color(1, 1, 1, alpha))
