@@ -9,6 +9,7 @@ const RENDER_SCENE := preload("res://scenes/render.tscn")
 const GENERATOR_BATCH := preload("res://scripts/generators/generator_batch.gd")
 const SHIP_TESTS := preload("res://scripts/ship/ship_tests.gd")
 const HANGAR_RENDERER := preload("res://scripts/hangar/hangar_renderer.gd")
+const SCREENS_RENDERER := preload("res://scripts/menu/screens_renderer.gd")
 const MODULE_LAB_RENDERER := preload("res://scripts/viewer/module_lab_renderer.gd")
 const MODULE_LAB_TESTS := preload("res://scripts/viewer/module_lab_tests.gd")
 const HANGAR_INTERACTION_TESTS := preload("res://scripts/hangar/hangar_interaction_tests.gd")
@@ -109,6 +110,10 @@ func _ready() -> void:
 
 	if App.render_hangar:
 		add_child(HANGAR_RENDERER.new())
+		return
+
+	if App.render_screens:
+		add_child(SCREENS_RENDERER.new())
 		return
 
 	if App.render_modules:

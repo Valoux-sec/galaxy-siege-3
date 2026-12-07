@@ -37,6 +37,9 @@ var hangar_demo := false
 var verify_ship := false
 var verify_hangar_ui := false
 var render_hangar := false
+## Rendu de tous les ecrans interactifs, avec comparaison pixel aux references
+## quand --verify-screens-compare est aussi passe.
+var render_screens := false
 var hangar_output := "docs/renders/hangar"
 var game := false
 var game_demo := false
@@ -121,6 +124,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			var hangar_parts := arg.split("=", true, 1)
 			if hangar_parts.size() == 2 and not hangar_parts[1].is_empty():
 				hangar_output = hangar_parts[1]
+		elif arg.begins_with("--render-screens"):
+			render_screens = true
 		elif arg == "--game":
 			game = true
 		elif arg == "--game-demo":

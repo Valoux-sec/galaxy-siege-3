@@ -1,0 +1,142 @@
+extends Node
+## Rendu hors écran de tous les écrans interactifs + comparaison aux references.
+##
+## Lancer :
+##   godot --path . -- --render-screens=docs/renders/screens
+##   godot --path . -- --render-screens=docs/renders/screens --verify-screens-compare
+##
+## Chaque ecran est rendu dans un SubViewport 820 x 480 (comme les references
+## de l'etape 1). En mode --verify-screens-compare, chaque image est comparee
+## pixel a pixel a docs/renders/reference/<route>.png et un ecart au-dela du
+## seuil fait echouer la verification.
+##
+## Pourquoi ce fichier existe : les suites headless (--verify-screens etc.) ne
+## controlent que la STRUCTURE des ecrans (noeuds, signaux, champs). Elles n ont
+## jamais detecte les regressions "boutons invisibles" de decembre, parce
+## qu'un overlay qui ne dessine rien passe toutes les verifications de
+## structure. Seule une comparaison de pixels peut l attraper.
+
+## `ref` est le nom du PNG de reference (nom de scene d'origine, pas la route).
+## `modules` n'a pas de reference : il est rendu mais pas compare.
+const SCREENS := [
+	{"route": "settings", "scene": "res://scenes/settings.tscn", "ref": "settings"},
+	{"route": "trophies", "scene": "res://scenes/trophies.tscn", "ref": "trophyRoom"},
+	{"route": "main_menu", "scene": "res://scenes/main_menu.tscn", "ref": "mainMenu"},
+	{"route": "winroom", "scene": "res://scenes/winroom.tscn", "ref": "winroom"},
+	{"route": "craft", "scene": "res://scenes/craft.tscn", "ref": "craft"},
+	{"route": "map", "scene": "res://scenes/map.tscn", "ref": "mapScene"},
+	{"route": "shop", "scene": "res://scenes/shop.tscn", "ref": "shop"},
+	{"route": "hangar", "scene": "res://scenes/hangar.tscn", "ref": "hangar"},
+	{"route": "modules", "scene": "res://scenes/module_lab.tscn", "ref": ""},
+	{"route": "records", "scene": "res://scenes/records.tscn", "ref": "recordsRoom"},
+	{"route": "details", "scene": "res://scenes/details.tscn", "ref": "details"},
+]
+
+const REFERENCE_DIR := "docs/renders/reference"
+const DEFAULT_THRESHOLD := 0.06
+
+var compare := false
+var failures: Array = []
+
+
+func _ready() -> void:
+	_parse_local_args()
+	await _run()
+
+
+func _parse_local_args() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--verify-screens-compare":
+			compare = true
+
+
+func _run() -> void:
+	var output_dir := App.absolute_path("docs/renders/screens")
+	var mkdir_error := DirAccess.make_dir_recursive_absolute(output_dir)
+	if mkdir_error != OK:
+		push_error("[ScreensRender] dossier impossible : %s" % output_dir)
+		get_tree().quit(2)
+		return
+
+	var catalog := ModuleCatalog.new()
+
+	for entry in SCREENS:
+		var route: String = entry["route"]
+		var scene_path: String = entry["scene"]
+		var ref_name: String = str(entry.get("ref", ""))
+		var image := await _render_screen(scene_path, catalog)
+		if image == null:
+			failures.append({"case": route, "label": "rendu", "ok": false})
+			continue
+		var path := output_dir.path_join("%s.png" % route)
+		image.save_png(path)
+
+		if compare and not ref_name.is_empty():
+			var ref_path := App.absolute_path("%s/%s.png" % [REFERENCE_DIR, ref_name])
+			if not FileAccess.file_exists(ref_path):
+				failures.append({"case": route, "label": "reference absente", "ok": false})
+				continue
+			var reference := Image.load_from_file(ref_path)
+			var diff := _compare_images(image, reference)
+			var ok: bool = diff <= DEFAULT_THRESHOLD
+			if not ok:
+				failures.append({"case": route, "label": "ecart visuel %.4f" % diff,
+					"ok": false})
+			print("[ScreensRender] %s diff=%.4f %s" % [route, diff,
+				"OK" if ok else "FAIL"])
+
+	print("SCREENS_RENDER " + JSON.stringify({
+		"ok": failures.is_empty(),
+		"screens": SCREENS.size(),
+		"failures": failures,
+	}))
+	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _render_screen(scene_path: String, catalog: ModuleCatalog) -> Image:
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_error("[ScreensRender] scene introuvable : %s" % scene_path)
+		return null
+	var viewport := SubViewport.new()
+	viewport.size = App.STAGE_SIZE
+	viewport.transparent_bg = false
+	viewport.disable_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+
+	var screen := packed.instantiate() as Control
+	viewport.add_child(screen)
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	# Laisser deux frames aux _ready() puis setup()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var state := ShipState.create_default(catalog)
+	if screen.has_method("setup"):
+		screen.call("setup", {"renderMode": true, "state": state})
+	# Deux frames de plus pour que _draw() ait tourne avec l'etat
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+
+	var texture := viewport.get_texture().get_image()
+	viewport.queue_free()
+	return texture
+
+
+func _compare_images(a: Image, b: Image) -> float:
+	## Retourne la fraction de pixels significativement differents (>16/255).
+	if a.get_width() != b.get_width() or a.get_height() != b.get_height():
+		return 1.0
+	var diff_pixels := 0
+	var total := a.get_width() * a.get_height()
+	for y in range(a.get_height()):
+		for x in range(a.get_width()):
+			var ca := a.get_pixel(x, y)
+			var cb := b.get_pixel(x, y)
+			var d := maxf(maxf(absf(ca.r - cb.r), absf(ca.g - cb.g)),
+				absf(ca.b - cb.b))
+			if d > 0.0627451:
+				diff_pixels += 1
+	return float(diff_pixels) / float(total)
