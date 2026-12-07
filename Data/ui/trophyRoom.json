@@ -1,0 +1,25 @@
+{
+	"screen": "trophyRoom",
+	"rects": {
+		"CLOSE_RECT": [
+			747,
+			4,
+			64,
+			52
+		],
+		"LEFT_RECT": [
+			16,
+			408,
+			60,
+			58
+		],
+		"RIGHT_RECT": [
+			737,
+			408,
+			60,
+			58
+		]
+	},
+	"vectors": {},
+	"sizes": {}
+}

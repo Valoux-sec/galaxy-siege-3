@@ -1,0 +1,68 @@
+{
+	"screen": "gameHud",
+	"rects": {
+		"BACK_RECT": [
+			748,
+			421,
+			64,
+			52
+		],
+		"WIN_OK_RECT": [
+			345,
+			310,
+			60,
+			52
+		]
+	},
+	"vectors": {
+		"WIN_PANEL_CENTER": [
+			375,
+			230
+		],
+		"WIN_TITLE_POS": [
+			375,
+			101
+		],
+		"WIN_OK_POS": [
+			375,
+			336
+		],
+		"WIN_REWARD_BTN_LEFT": [
+			250,
+			336
+		],
+		"WIN_REWARD_BTN_RIGHT": [
+			500,
+			336
+		],
+		"WIN_REWARD_BTN_RECT_SIZE": [
+			60,
+			52
+		],
+		"WIN_MODULE_LEFT_POS": [
+			200,
+			266
+		],
+		"WIN_MODULE_RIGHT_POS": [
+			450,
+			266
+		],
+		"WIN_ARROW_LEFT_POS": [
+			300,
+			266
+		],
+		"WIN_ARROW_RIGHT_POS": [
+			550,
+			266
+		],
+		"WIN_HIGHLIGHT_LEFT_POS": [
+			250,
+			266
+		],
+		"WIN_HIGHLIGHT_RIGHT_POS": [
+			500,
+			266
+		]
+	},
+	"sizes": {}
+}

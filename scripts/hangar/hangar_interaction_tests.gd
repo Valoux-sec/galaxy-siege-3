@@ -30,6 +30,7 @@ func _check(label: String, condition: bool, detail: String = "") -> void:
 
 
 func _start(name: String) -> void:
+	print("[SUITE] " + name)
 	_current = name
 
 

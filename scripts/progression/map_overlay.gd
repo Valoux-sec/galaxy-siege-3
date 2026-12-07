@@ -1,5 +1,7 @@
 class_name MapOverlay
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive de mapScene : étoiles, liens, sélection, description et
 ## confirmation. Le décor statique (fond, grille, cadre de description) reste
 ## rendu par SceneView ; cette couche reprend les comportements de MapScene.as.
@@ -15,10 +17,10 @@ signal back_requested
 ## ramène chaque axe dans [0, 1) ; la valeur peut donc dépasser ces bornes.
 signal grid_shift_changed(value: Vector2)
 
-const OK_RECT := Rect2(672, 414, 62, 52)
-const CANCEL_RECT := Rect2(746, 414, 62, 52)
-const INFO_RECT := Rect2(362, 412, 62, 52)
-const INFO_CLOSE_RECT := Rect2(646, 116, 88, 34)
+static var OK_RECT := UIGeometry.rect("mapScene", "OK_RECT")
+static var CANCEL_RECT := UIGeometry.rect("mapScene", "CANCEL_RECT")
+static var INFO_RECT := UIGeometry.rect("mapScene", "INFO_RECT")
+static var INFO_CLOSE_RECT := UIGeometry.rect("mapScene", "INFO_CLOSE_RECT")
 const CLICK_THRESHOLD := 8.0
 const NODE_RADIUS := 30.0
 ## Glissement : la carte suit le doigt 1:1, poursuit sur son élan et reste

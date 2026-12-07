@@ -1,12 +1,14 @@
 class_name DetailsOverlay
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive de la scène `details` extraite.
 ##
 ## Bouton retour (position approximative, à affiner selon la scène).
 
 signal back_requested
 
-const BACK_RECT := Rect2(36, 404, 58, 52)
+static var BACK_RECT := UIGeometry.rect("details", "BACK_RECT")
 
 var mouse_position := Vector2.ZERO
 var _hover_key := ""

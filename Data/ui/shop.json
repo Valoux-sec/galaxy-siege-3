@@ -1,0 +1,66 @@
+{
+	"screen": "shop",
+	"rects": {
+		"CLOSE_RECT": [
+			738,
+			423,
+			62,
+			52
+		],
+		"SHOP_VIEW_RECT": [
+			216,
+			50,
+			512,
+			338
+		],
+		"PREVIOUS_RECT": [
+			586,
+			27,
+			26,
+			18
+		],
+		"NEXT_RECT": [
+			616,
+			27,
+			26,
+			18
+		],
+		"SCROLL_TRACK_RECT": [
+			716,
+			54,
+			4,
+			330
+		],
+		"INVENTORY_RECT": [
+			0,
+			18,
+			204,
+			340
+		],
+		"INVENTORY_PREV_RECT": [
+			8,
+			286,
+			20,
+			18
+		],
+		"INVENTORY_NEXT_RECT": [
+			156,
+			286,
+			20,
+			18
+		],
+		"TRASH_RECT": [
+			421,
+			396,
+			188,
+			68
+		]
+	},
+	"vectors": {
+		"CARD_SIZE": [
+			62,
+			97
+		]
+	},
+	"sizes": {}
+}

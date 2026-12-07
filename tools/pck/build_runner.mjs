@@ -94,8 +94,19 @@ const copyTree = (src, dest, predicate, label) => {
   console.log(`${label} : ${n} fichiers`);
   return n;
 };
-copyTree(path.join(REPO, 'Data'), path.join(workDir, 'Data'), (f) => f.endsWith('.json'),
-  'donnees Data/*.json copiees');
+// Données du dépôt (Data/ recursif : JSON de jeu mais aussi Data/ui/*.json)
+fs.rmSync(path.join(workDir, 'Data'), { recursive: true, force: true });
+fs.cpSync(path.join(REPO, 'Data'), path.join(workDir, 'Data'), { recursive: true });
+const dataCount = (function countJson(dir) {
+  let n = 0;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) n += countJson(f);
+    else if (e.name.endsWith('.json')) n++;
+  }
+  return n;
+})(path.join(workDir, 'Data'));
+console.log(`donnees Data/ copiees : ${dataCount} fichiers JSON`);
 
 // Les scripts sont copies en profondeur en conservant l'arborescence.
 let scripts = 0;

@@ -1,0 +1,40 @@
+{
+	"screen": "craft",
+	"rects": {
+		"OK_RECT": [
+			678,
+			415,
+			60,
+			52
+		],
+		"BACK_RECT": [
+			750,
+			415,
+			60,
+			52
+		]
+	},
+	"vectors": {
+		"PREVIEW_POSITION": [
+			375,
+			180
+		],
+		"MESSAGE_POSITION": [
+			375,
+			160
+		],
+		"ENGINEERS_POSITION": [
+			520,
+			438
+		],
+		"DESC_PANEL_POSITION": [
+			259,
+			414
+		],
+		"DESC_PORTRAIT_POSITION": [
+			44,
+			402
+		]
+	},
+	"sizes": {}
+}

@@ -1,0 +1,43 @@
+{
+	"screen": "mainMenu",
+	"rects": {
+		"CONTINUE_RECT": [
+			711,
+			367,
+			96,
+			96
+		],
+		"TROPHY_RECT": [
+			486,
+			404,
+			58,
+			52
+		],
+		"SETTINGS_RECT": [
+			566,
+			404,
+			58,
+			52
+		],
+		"INFO_RECT": [
+			642,
+			404,
+			58,
+			52
+		],
+		"RECORDS_RECT": [
+			15,
+			15,
+			88,
+			32
+		],
+		"LANG_RECT": [
+			732,
+			24,
+			58,
+			52
+		]
+	},
+	"vectors": {},
+	"sizes": {}
+}

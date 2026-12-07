@@ -1,0 +1,76 @@
+{
+	"screen": "settings",
+	"rects": {
+		"MUSIC_RECT": [
+			428,
+			188,
+			64,
+			64
+		],
+		"FX_RECT": [
+			528,
+			188,
+			64,
+			64
+		],
+		"HOME_RECT": [
+			228,
+			188,
+			64,
+			64
+		],
+		"RESET_RECT": [
+			330,
+			190,
+			60,
+			60
+		],
+		"CONT_RECT": [
+			740,
+			397,
+			64,
+			64
+		],
+		"LANG_RECT": [
+			630,
+			188,
+			64,
+			64
+		],
+		"CONFIRM_YES_RECT": [
+			286,
+			288,
+			100,
+			32
+		],
+		"CONFIRM_NO_RECT": [
+			434,
+			288,
+			100,
+			32
+		]
+	},
+	"vectors": {
+		"MUSIC_POSITION": [
+			460,
+			220
+		],
+		"FX_POSITION": [
+			560,
+			220
+		],
+		"HOME_POSITION": [
+			260,
+			220
+		],
+		"RESET_POSITION": [
+			360,
+			220
+		],
+		"CONT_POSITION": [
+			772,
+			429
+		]
+	},
+	"sizes": {}
+}

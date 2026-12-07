@@ -1,5 +1,7 @@
 class_name RecordsOverlay
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive de la scène `recordsRoom` extraite.
 ##
 ## Affiche les records locaux (score max, niveau max, etc.)
@@ -7,7 +9,7 @@ extends Control
 
 signal back_requested
 
-const BACK_RECT := Rect2(36, 404, 58, 52)
+static var BACK_RECT := UIGeometry.rect("recordsRoom", "BACK_RECT")
 
 var state: ShipState = null
 var mouse_position := Vector2.ZERO

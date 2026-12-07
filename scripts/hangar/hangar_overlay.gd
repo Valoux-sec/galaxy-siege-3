@@ -1,5 +1,7 @@
 class_name HangarOverlay
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive du hangar : grille, modules, glisser-déposer, sélection
 ## et informations. Le décor statique (planètes, vaisseau vide) reste rendu en
 ## dessous par le SceneView ; le HUD du SWF (panneaux, compteurs, boutons) est
@@ -46,6 +48,9 @@ const TOP_MODULES_RECT := Rect2(436, 10, 84, 28)
 ## Niveau global, entre les modules et les cristaux : le joueur voit que le
 ## vaisseau possède sa propre progression, indépendante des modules.
 const SHIP_LEVEL_RECT := Rect2(528, 10, 148, 28)
+# Zone de clic du panneau, réduite au bouton d'amelioration : deux zones
+# cliquables ne doivent jamais se recouvrir (voir --verify-ui-geometry).
+const SHIP_LEVEL_CLICK_RECT := Rect2(528, 10, 104, 28)
 ## Bouton « + » de la pastille : montée payante du vaisseau, sans dépendre du
 ## niveau des modules installés.
 const SHIP_UPGRADE_RECT := Rect2(632, 10, 44, 28)
@@ -1013,6 +1018,12 @@ func _begin_press(position: Vector2) -> void:
 		queue_redraw()
 		return
 	if SHIP_LEVEL_RECT.has_point(position) and state != null:
+		_ship_upgrade_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
+	if SHIP_UPGRADE_RECT.has_point(position) and state != null:
 		_ship_upgrade_down = true
 		press_id = ""
 		drag_id = ""

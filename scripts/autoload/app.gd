@@ -64,6 +64,7 @@ var winroom := false
 var details := false
 var records := false
 var verify_screens := false
+var verify_ui_geometry := false
 
 
 func _ready() -> void:
@@ -163,6 +164,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			records = true
 		elif arg == "--verify-screens":
 			verify_screens = true
+		elif arg == "--verify-ui-geometry":
+			verify_ui_geometry = true
 		elif arg == "--verify-modules":
 			verify_modules = true
 		elif arg == "--verify-map-nav":

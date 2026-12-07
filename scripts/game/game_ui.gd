@@ -1,5 +1,7 @@
 class_name GameUI
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Interface de partie et écrans de fin.
 ##
 ## Le HUD reprend les éléments réellement présents dans l'objet `UIpanel` de la
@@ -13,7 +15,7 @@ extends Control
 ## extrait de l'APK : fond MSlice9, titre, deux récompenses avec modules
 ## tournés (-90°), flèches, boutons de choix et OK.
 
-const BACK_RECT := Rect2(748, 421, 64, 52)
+static var BACK_RECT := UIGeometry.rect("gameHud", "BACK_RECT")
 const POINTER_TEXTURE := 98
 const CRYSTAL_TEXTURE := 131
 const BACK_TEXTURE := 100
@@ -23,24 +25,24 @@ const FUEL_BAR := 112
 const FUEL_CAP := 113
 
 # LevelCongrats / win_panel constants (from extracted APK object)
-const WIN_PANEL_CENTER := Vector2(375, 230)
+static var WIN_PANEL_CENTER := UIGeometry.vector("gameHud", "WIN_PANEL_CENTER")
 const WIN_PANEL_SCALE_X := 8.0
 const WIN_PANEL_SCALE_Y := 5.0
-const WIN_TITLE_POS := Vector2(375, 101)
-const WIN_OK_POS := Vector2(375, 336)
-const WIN_OK_RECT := Rect2(345, 310, 60, 52)
-const WIN_REWARD_BTN_LEFT := Vector2(250, 336)
-const WIN_REWARD_BTN_RIGHT := Vector2(500, 336)
+static var WIN_TITLE_POS := UIGeometry.vector("gameHud", "WIN_TITLE_POS")
+static var WIN_OK_POS := UIGeometry.vector("gameHud", "WIN_OK_POS")
+static var WIN_OK_RECT := UIGeometry.rect("gameHud", "WIN_OK_RECT")
+static var WIN_REWARD_BTN_LEFT := UIGeometry.vector("gameHud", "WIN_REWARD_BTN_LEFT")
+static var WIN_REWARD_BTN_RIGHT := UIGeometry.vector("gameHud", "WIN_REWARD_BTN_RIGHT")
 const REWARD_RECTS := [Rect2(252, 314, 316, 32), Rect2(252, 350, 316, 32)]
-const WIN_REWARD_BTN_RECT_SIZE := Vector2(60, 52)
-const WIN_MODULE_LEFT_POS := Vector2(200, 266)
-const WIN_MODULE_RIGHT_POS := Vector2(450, 266)
+static var WIN_REWARD_BTN_RECT_SIZE := UIGeometry.vector("gameHud", "WIN_REWARD_BTN_RECT_SIZE")
+static var WIN_MODULE_LEFT_POS := UIGeometry.vector("gameHud", "WIN_MODULE_LEFT_POS")
+static var WIN_MODULE_RIGHT_POS := UIGeometry.vector("gameHud", "WIN_MODULE_RIGHT_POS")
 const WIN_MODULE_SCALE := 0.8
 const WIN_MODULE_ROTATION := -PI / 2.0  # -90°
-const WIN_ARROW_LEFT_POS := Vector2(300, 266)
-const WIN_ARROW_RIGHT_POS := Vector2(550, 266)
-const WIN_HIGHLIGHT_LEFT_POS := Vector2(250, 266)
-const WIN_HIGHLIGHT_RIGHT_POS := Vector2(500, 266)
+static var WIN_ARROW_LEFT_POS := UIGeometry.vector("gameHud", "WIN_ARROW_LEFT_POS")
+static var WIN_ARROW_RIGHT_POS := UIGeometry.vector("gameHud", "WIN_ARROW_RIGHT_POS")
+static var WIN_HIGHLIGHT_LEFT_POS := UIGeometry.vector("gameHud", "WIN_HIGHLIGHT_LEFT_POS")
+static var WIN_HIGHLIGHT_RIGHT_POS := UIGeometry.vector("gameHud", "WIN_HIGHLIGHT_RIGHT_POS")
 const WIN_SLICE9_ANIM := 10
 const WIN_TITLE_ANIM := 5
 const WIN_BTN_ANIM := 144

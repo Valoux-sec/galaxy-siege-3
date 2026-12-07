@@ -1,5 +1,7 @@
 class_name TrophyOverlay
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive de `trophyRoom`.
 ##
 ## Les cinq trophées et leurs textes viennent de TrophyRoom.as et de
@@ -12,9 +14,9 @@ extends Control
 
 signal close_requested
 
-const CLOSE_RECT := Rect2(747, 4, 64, 52)
-const LEFT_RECT := Rect2(16, 408, 60, 58)
-const RIGHT_RECT := Rect2(737, 408, 60, 58)
+static var CLOSE_RECT := UIGeometry.rect("trophyRoom", "CLOSE_RECT")
+static var LEFT_RECT := UIGeometry.rect("trophyRoom", "LEFT_RECT")
+static var RIGHT_RECT := UIGeometry.rect("trophyRoom", "RIGHT_RECT")
 const CARD_SIZE := 128.0
 const CARD_Y := 189.0
 const CARD_STEP := 200.0

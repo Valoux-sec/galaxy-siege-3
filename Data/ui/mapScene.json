@@ -1,0 +1,31 @@
+{
+	"screen": "mapScene",
+	"rects": {
+		"OK_RECT": [
+			672,
+			414,
+			62,
+			52
+		],
+		"CANCEL_RECT": [
+			746,
+			414,
+			62,
+			52
+		],
+		"INFO_RECT": [
+			362,
+			412,
+			62,
+			52
+		],
+		"INFO_CLOSE_RECT": [
+			646,
+			116,
+			88,
+			34
+		]
+	},
+	"vectors": {},
+	"sizes": {}
+}

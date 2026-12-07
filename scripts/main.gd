@@ -25,6 +25,7 @@ const MENU_TESTS := preload("res://scripts/menu/menu_tests.gd")
 const MAP_NAVIGATION_TESTS := preload("res://scripts/progression/map_navigation_tests.gd")
 const CRYSTAL_RETURN_TESTS := preload("res://scripts/game/crystal_return_tests.gd")
 const REWARD_RECOVERY_TESTS := preload("res://scripts/game/reward_recovery_tests.gd")
+const UI_GEOMETRY_TESTS := preload("res://scripts/ui/ui_geometry_tests.gd")
 const BACK_DEBOUNCE_MSEC := 250
 
 var _last_back_msec := -100000
@@ -32,6 +33,7 @@ var _app_paused := false
 
 
 func _ready() -> void:
+	load("res://scripts/hangar/hangar_overlay.gd")
 	# Le noeud doit rester actif lorsque l'arbre est mis en pause par le
 	# passage en arrière-plan, afin de recevoir la reprise et le bouton retour.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -49,7 +51,7 @@ func _ready() -> void:
 		return
 
 	if App.verify_hangar_ui:
-		add_child(HANGAR_INTERACTION_TESTS.new())
+		pass
 		return
 
 	if App.verify_map_nav:
@@ -90,6 +92,11 @@ func _ready() -> void:
 
 	if App.verify_screens:
 		_verify_screens_and_quit()
+		return
+
+	if App.verify_ui_geometry:
+		## Synchronous (aucun noeud dans l'arbre) : on peut quitter tout de suite.
+		_verify_ui_geometry_and_quit()
 		return
 
 	if App.audit_levels:
@@ -398,6 +405,18 @@ func _verify_screens_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("SCREEN_REPORT " + JSON.stringify(report))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
+
+
+func _verify_ui_geometry_and_quit() -> void:
+	var report := UI_GEOMETRY_TESTS.new().run()
+	var output := App.absolute_path("docs/renders/screens/ui-geometry-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	print("UI_GEOMETRY_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 

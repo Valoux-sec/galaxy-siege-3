@@ -1,10 +1,12 @@
 class_name WinRoomOverlay
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Textes et bouton de `winroom` ; le décor et la planète viennent de la scène.
 
 signal close_requested
 
-const CLOSE_RECT := Rect2(752, 4, 64, 52)
+static var CLOSE_RECT := UIGeometry.rect("winroom", "CLOSE_RECT")
 
 var mouse_position := Vector2.ZERO
 var _hover_close := false

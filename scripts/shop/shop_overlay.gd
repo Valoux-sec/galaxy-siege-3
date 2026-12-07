@@ -1,5 +1,7 @@
 class_name ShopOverlay
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Boutique des modules.
 ##
 ## Géométrie reprise de ShopItem.as : cinq colonnes de 62 px à partir de
@@ -15,13 +17,13 @@ extends Control
 signal state_changed
 signal back_requested
 
-const CLOSE_RECT := Rect2(738, 423, 62, 52)
+static var CLOSE_RECT := UIGeometry.rect("shop", "CLOSE_RECT")
 ## Fenêtre de défilement des cartes ; la description et VENDRE restent fixes.
-const SHOP_VIEW_RECT := Rect2(216, 50, 512, 338)
+static var SHOP_VIEW_RECT := UIGeometry.rect("shop", "SHOP_VIEW_RECT")
 const GRID_LEFT := 269.0
 const COLUMN_STEP := 95.0
 const COLUMNS := 5
-const CARD_SIZE := Vector2(62, 97)
+static var CARD_SIZE := UIGeometry.vector("shop", "CARD_SIZE")
 const TILE_HEIGHT := 56.0
 const PRICE_TOP := 56.0
 const PRICE_HEIGHT := 15.0
@@ -32,14 +34,14 @@ const GROUP_HEADER_HEIGHT := 22.0
 const GROUP_GAP := 8.0
 ## Pagination placée avant le bouton « + » du décor (671, 23, 38 x 44),
 ## qu'elle chevauchait auparavant.
-const PREVIOUS_RECT := Rect2(586, 27, 26, 18)
-const NEXT_RECT := Rect2(616, 27, 26, 18)
+static var PREVIOUS_RECT := UIGeometry.rect("shop", "PREVIOUS_RECT")
+static var NEXT_RECT := UIGeometry.rect("shop", "NEXT_RECT")
 ## Un pas de glissement tactile = un cran de rangée.
 const TOUCH_SCROLL_STEP := 40.0
-const SCROLL_TRACK_RECT := Rect2(716, 54, 4, 330)
+static var SCROLL_TRACK_RECT := UIGeometry.rect("shop", "SCROLL_TRACK_RECT")
 ## `defaultAcceptor` de la scène d'origine : le panneau de gauche, où sont
 ## rangés les modules achetés (rect source -96,-160,200,328 autour de 100,190).
-const INVENTORY_RECT := Rect2(0, 18, 204, 340)
+static var INVENTORY_RECT := UIGeometry.rect("shop", "INVENTORY_RECT")
 const INVENTORY_COLUMNS := 4
 const INVENTORY_VISIBLE_ROWS := 5
 ## Le panneau visible du décor s'arrête vers x = 180 : quatre colonnes de
@@ -49,11 +51,11 @@ const INVENTORY_SLOT := 40.0
 const INVENTORY_CELL_STEP := 44.0
 const INVENTORY_GRID_LEFT := 8.0
 const INVENTORY_GRID_TOP := 54.0
-const INVENTORY_PREV_RECT := Rect2(8, 286, 20, 18)
-const INVENTORY_NEXT_RECT := Rect2(156, 286, 20, 18)
+static var INVENTORY_PREV_RECT := UIGeometry.rect("shop", "INVENTORY_PREV_RECT")
+static var INVENTORY_NEXT_RECT := UIGeometry.rect("shop", "INVENTORY_NEXT_RECT")
 ## `trash` de la scène : le panneau rouge du bas, où l'original revend les
 ## modules déposés.
-const TRASH_RECT := Rect2(421, 396, 188, 68)
+static var TRASH_RECT := UIGeometry.rect("shop", "TRASH_RECT")
 const DRAG_THRESHOLD := 7.0
 
 const COLOR_TITLE := Color(0.86, 0.93, 0.97, 1.0)

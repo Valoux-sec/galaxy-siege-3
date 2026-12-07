@@ -1,5 +1,7 @@
 class_name MainMenuOverlay
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Boutons de `mainMenu`, superposés au décor original rendu par SceneView.
 ##
 ## Les rectangles reprennent les MButton de Data/scenes.json : play
@@ -14,13 +16,13 @@ signal leaderboard_requested
 signal language_toggled
 signal records_requested
 
-const CONTINUE_RECT := Rect2(711, 367, 96, 96)
-const TROPHY_RECT := Rect2(486, 404, 58, 52)
-const SETTINGS_RECT := Rect2(566, 404, 58, 52)
-const INFO_RECT := Rect2(642, 404, 58, 52)
+static var CONTINUE_RECT := UIGeometry.rect("mainMenu", "CONTINUE_RECT")
+static var TROPHY_RECT := UIGeometry.rect("mainMenu", "TROPHY_RECT")
+static var SETTINGS_RECT := UIGeometry.rect("mainMenu", "SETTINGS_RECT")
+static var INFO_RECT := UIGeometry.rect("mainMenu", "INFO_RECT")
 ## Records : remplace le classement Google Play absent de l'original.
-const RECORDS_RECT := Rect2(15, 15, 88, 32)
-const LANG_RECT := Rect2(732, 24, 58, 52)
+static var RECORDS_RECT := UIGeometry.rect("mainMenu", "RECORDS_RECT")
+static var LANG_RECT := UIGeometry.rect("mainMenu", "LANG_RECT")
 
 var state: ShipState = null
 var mouse_position := Vector2.ZERO

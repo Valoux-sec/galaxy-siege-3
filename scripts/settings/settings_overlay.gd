@@ -1,5 +1,7 @@
 class_name SettingsOverlay
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive de la scène `settings` extraite.
 ##
 ## MStage.as appelle `togleMusic` / `togleFx` sur les boutons 9 et 7 : chaque
@@ -10,24 +12,24 @@ extends Control
 signal back_requested
 signal reset_requested
 
-const MUSIC_RECT := Rect2(428, 188, 64, 64)
-const FX_RECT := Rect2(528, 188, 64, 64)
-const HOME_RECT := Rect2(228, 188, 64, 64)
-const RESET_RECT := Rect2(330, 190, 60, 60)
-const CONT_RECT := Rect2(740, 397, 64, 64)
-const LANG_RECT := Rect2(630, 188, 64, 64)
+static var MUSIC_RECT := UIGeometry.rect("settings", "MUSIC_RECT")
+static var FX_RECT := UIGeometry.rect("settings", "FX_RECT")
+static var HOME_RECT := UIGeometry.rect("settings", "HOME_RECT")
+static var RESET_RECT := UIGeometry.rect("settings", "RESET_RECT")
+static var CONT_RECT := UIGeometry.rect("settings", "CONT_RECT")
+static var LANG_RECT := UIGeometry.rect("settings", "LANG_RECT")
 const MUSIC_TEXTURE := 9
 const FX_TEXTURE := 7
 const HOME_TEXTURE := 175
 const RESET_TEXTURE := 11
 const CONT_TEXTURE := 174
-const MUSIC_POSITION := Vector2(460, 220)
-const FX_POSITION := Vector2(560, 220)
-const HOME_POSITION := Vector2(260, 220)
-const RESET_POSITION := Vector2(360, 220)
-const CONT_POSITION := Vector2(772, 429)
-const CONFIRM_YES_RECT := Rect2(286, 288, 100, 32)
-const CONFIRM_NO_RECT := Rect2(434, 288, 100, 32)
+static var MUSIC_POSITION := UIGeometry.vector("settings", "MUSIC_POSITION")
+static var FX_POSITION := UIGeometry.vector("settings", "FX_POSITION")
+static var HOME_POSITION := UIGeometry.vector("settings", "HOME_POSITION")
+static var RESET_POSITION := UIGeometry.vector("settings", "RESET_POSITION")
+static var CONT_POSITION := UIGeometry.vector("settings", "CONT_POSITION")
+static var CONFIRM_YES_RECT := UIGeometry.rect("settings", "CONFIRM_YES_RECT")
+static var CONFIRM_NO_RECT := UIGeometry.rect("settings", "CONFIRM_NO_RECT")
 
 var show_confirm := false
 var mouse_position := Vector2.ZERO

@@ -1,5 +1,7 @@
 class_name CraftOverlay
 extends Control
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive de l'atelier (`CraftRoom.as`).
 ##
 ## Répartition des cristaux R/G/B dans la limite des ingénieurs, aperçu du
@@ -35,8 +37,8 @@ const REMOVE_RECTS := {
 	"B": Rect2(417, 284, 66, 64),
 }
 ## `go` et `closeCurrentScene` : (709, 441) et (781, 441), rect 60 x 52.
-const OK_RECT := Rect2(678, 415, 60, 52)
-const BACK_RECT := Rect2(750, 415, 60, 52)
+static var OK_RECT := UIGeometry.rect("craft", "OK_RECT")
+static var BACK_RECT := UIGeometry.rect("craft", "BACK_RECT")
 ## `showCrystalsShop` (achat de cristaux intégré à la plateforme) :
 ## (621, 146/232/332), rect (-18, -24, 38, 44).
 const SHOP_RECTS := {
@@ -45,24 +47,24 @@ const SHOP_RECTS := {
 	"B": Rect2(603, 308, 38, 44),
 }
 ## `platform` (375, 235) + `container` (0, -55) : module d'aperçu.
-const PREVIEW_POSITION := Vector2(375, 180)
+static var PREVIEW_POSITION := UIGeometry.vector("craft", "PREVIEW_POSITION")
 ## La portée réelle peut monter à 420 px avec 40 ingénieurs : l'anneau dessiné
 ## est borné pour ne jamais sortir du stage. La valeur exacte reste dans la
 ## ligne « Portée » de la description.
 const MAX_PREVIEW_RANGE := 150.0
 ## `platform` + `message` (0, -75) : messages NEED_*.
-const MESSAGE_POSITION := Vector2(375, 160)
+static var MESSAGE_POSITION := UIGeometry.vector("craft", "MESSAGE_POSITION")
 ## Décalé à droite du panneau de description (qui monte jusqu'à x=434) pour
 ## que le compteur et son alerte restent entièrement lisibles.
-const ENGINEERS_POSITION := Vector2(520, 438)
+static var ENGINEERS_POSITION := UIGeometry.vector("craft", "ENGINEERS_POSITION")
 ## DescriptionFrame : panneau (179, 433) + (80, 1) et portrait (125, 431).
 ## `descFrame` (179, 433) : panneau (80, 1), portrait `image` (-135, -11),
 ## titre (24, -29), lignes `txt1..4` aux quatre coins du panneau et `txt5`
 ## sous elles pour la recharge du module fabriqué. Le panneau de 351 x 106
 ## descendait sous le stage (bas à 487) : l'ensemble est remonté de 20 px pour
 ## rester entièrement visible, sans toucher aux boutons de retrait (bas 348).
-const DESC_PANEL_POSITION := Vector2(259, 414)
-const DESC_PORTRAIT_POSITION := Vector2(44, 402)
+static var DESC_PANEL_POSITION := UIGeometry.vector("craft", "DESC_PANEL_POSITION")
+static var DESC_PORTRAIT_POSITION := UIGeometry.vector("craft", "DESC_PORTRAIT_POSITION")
 const DESC_PORTRAIT_SCALE := 1.0
 const DESC_LINES := [Vector2(90, 402), Vector2(218, 402), Vector2(90, 417), Vector2(218, 417),
 	Vector2(90, 432)]

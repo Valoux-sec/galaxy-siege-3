@@ -1,0 +1,138 @@
+{
+	"screen": "hangar",
+	"rects": {
+		"LAUNCH_RECT": [
+			712,
+			377,
+			90,
+			90
+		],
+		"MAP_RECT": [
+			554,
+			415,
+			60,
+			52
+		],
+		"SHOP_RECT": [
+			623,
+			415,
+			60,
+			52
+		],
+		"SETTINGS_RECT": [
+			485,
+			415,
+			60,
+			52
+		],
+		"LAB_RECT": [
+			623,
+			362,
+			60,
+			52
+		],
+		"MODULES_RECT": [
+			554,
+			362,
+			60,
+			52
+		],
+		"SELL_RECT": [
+			456,
+			392,
+			94,
+			22
+		],
+		"CONTAINER_RECT": [
+			16,
+			318,
+			152,
+			24
+		],
+		"DESCRIPTION_RECT": [
+			8,
+			386,
+			438,
+			92
+		],
+		"STOCK_PANEL_RECT": [
+			8,
+			20,
+			168,
+			343
+		],
+		"TOP_FUEL_RECT": [
+			288,
+			10,
+			66,
+			28
+		],
+		"TOP_CAPACITY_RECT": [
+			362,
+			10,
+			66,
+			28
+		],
+		"TOP_MODULES_RECT": [
+			436,
+			10,
+			84,
+			28
+		],
+		"SHIP_LEVEL_RECT": [
+			528,
+			10,
+			148,
+			28
+		],
+		"SHIP_UPGRADE_RECT": [
+			632,
+			10,
+			44,
+			28
+		],
+		"TOP_PLANET_RECT": [
+			288,
+			44,
+			190,
+			20
+		],
+		"CRYSTAL_RECT": [
+			684,
+			10,
+			126,
+			28
+		],
+		"GRID_RECT": [
+			253,
+			85,
+			450,
+			250
+		],
+		"STORE_HUD_RECT": [
+			0,
+			18,
+			180,
+			347
+		],
+		"SHIP_LEVEL_CLICK_RECT": [
+			528,
+			10,
+			104,
+			28
+		]
+	},
+	"vectors": {
+		"GRID_ORIGIN": [
+			278,
+			110
+		]
+	},
+	"sizes": {},
+	"noOverlap": [
+		[
+			"SHIP_LEVEL_CLICK_RECT",
+			"SHIP_UPGRADE_RECT"
+		]
+	]
+}

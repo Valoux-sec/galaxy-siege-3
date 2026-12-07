@@ -1,0 +1,13 @@
+{
+	"screen": "winroom",
+	"rects": {
+		"CLOSE_RECT": [
+			752,
+			4,
+			64,
+			52
+		]
+	},
+	"vectors": {},
+	"sizes": {}
+}

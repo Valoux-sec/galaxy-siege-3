@@ -1,0 +1,13 @@
+{
+	"screen": "recordsRoom",
+	"rects": {
+		"BACK_RECT": [
+			36,
+			404,
+			58,
+			52
+		]
+	},
+	"vectors": {},
+	"sizes": {}
+}
