@@ -42,10 +42,14 @@ func _run() -> void:
 
 	await _capture_launch(catalog)
 	await _capture_start(catalog)
+	await _capture_fuel_low(catalog)
+	await _capture_fuel_empty(catalog)
 	await _capture_flight(catalog)
 	await _capture_combat(catalog)
 	await _capture_rifle(catalog)
 	await _capture_laser(catalog)
+	await _capture_laser_charge(catalog)
+	await _capture_laser_beam(catalog)
 	await _capture_rocket(catalog)
 	await _capture_victory(catalog)
 	await _capture_defeat(catalog)
@@ -106,6 +110,25 @@ func _capture_start(catalog: ModuleCatalog) -> void:
 	_dispose(screen)
 
 
+func _capture_fuel_low(catalog: ModuleCatalog) -> void:
+	var state := ShipState.create_demo(catalog)
+	var screen := _new_screen(state)
+	_center(screen)
+	# 10 % : sous le seuil de 18 %, le remplissage passe au rouge pulsé.
+	screen.controller.ship.current_fuel = float(screen.controller.ship.total_fuel) * 0.1
+	await _capture(screen, "fuel-low", "Jauge globale de carburant à 10 %, alerte rouge")
+	_dispose(screen)
+
+
+func _capture_fuel_empty(catalog: ModuleCatalog) -> void:
+	var state := ShipState.create_demo(catalog)
+	var screen := _new_screen(state)
+	_center(screen)
+	screen.controller.ship.current_fuel = 0.0
+	await _capture(screen, "fuel-empty", "Jauge globale de carburant vide")
+	_dispose(screen)
+
+
 func _capture_flight(catalog: ModuleCatalog) -> void:
 	var state := ShipState.create_demo(catalog)
 	var screen := _new_screen(state)
@@ -125,7 +148,7 @@ func _capture_combat(catalog: ModuleCatalog) -> void:
 	screen.advance_frames(120)
 	screen.controller.debug_activate_objective()
 	screen.advance_frames(15)
-	await _capture(screen, "level1-combat", "Tirs des cinq modules offensifs vers le cœur alien")
+	await _capture(screen, "level1-combat", "Quatre projectiles laser/plasma vers le cœur alien ; roquette chargée au repos")
 	_dispose(screen)
 
 
@@ -154,16 +177,157 @@ func _capture_laser(catalog: ModuleCatalog) -> void:
 	_dispose(screen)
 
 
+func _capture_laser_charge(catalog: ModuleCatalog) -> void:
+	var state := ShipState.create_default(catalog)
+	state.add_module(1, 1, "ship", Vector2i(3, 2))
+	state.add_module(15, 6, "ship", Vector2i(5, 2))
+	var screen := _new_screen(state)
+	_center(screen, Vector2(0, 150))
+	screen.controller.debug_activate_objective()
+	screen.advance_frames(35)
+	await _capture(screen, "weapon-laser-charge",
+		"LASER niveau 6 : charge du canon avant le faisceau")
+	_dispose(screen)
+
+
+func _capture_laser_beam(catalog: ModuleCatalog) -> void:
+	var state := ShipState.create_default(catalog)
+	state.add_module(1, 1, "ship", Vector2i(3, 2))
+	state.add_module(15, 6, "ship", Vector2i(5, 2))
+	var screen := _new_screen(state)
+	_center(screen, Vector2(0, 150))
+	screen.controller.debug_activate_objective()
+	screen.advance_frames(55)
+	await _capture(screen, "weapon-laser-beam",
+		"LASER niveau 6 : faisceau continu après la charge")
+	_dispose(screen)
+
+
 func _capture_rocket(catalog: ModuleCatalog) -> void:
 	var state := ShipState.create_default(catalog)
-	state.add_module(30, 1, "ship", Vector2i(2, 0))
+	# Le module 30 doit être accolé au vaisseau : à (2, 0), il flottait à
+	# l'écart et la capture ne montrait pas un tir représentatif.
+	var rocket_module := state.add_module(30, 1, "ship", Vector2i(4, 1))
+	if rocket_module == null:
+		_fail_capture(null, "module roquette non plaçable : %s" % state.error)
+		return
+	# ShipGrid accepte une case isolée : sans ce contrôle, le bug du module
+	# détaché pourrait revenir sans que la capture échoue.
+	var attached := false
+	for offset in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		if not state.grid.module_at(rocket_module.cell + offset).is_empty():
+			attached = true
+			break
+	if not attached:
+		_fail_capture(null, "module roquette détaché du vaisseau")
+		return
 	var screen := _new_screen(state)
-	_center(screen, Vector2(0, 135))
+	var shooter: GameShipModule = null
+	for value in screen.controller.ship.modules:
+		if (value as GameShipModule).type_id == 30:
+			shooter = value
+	if shooter == null:
+		_fail_capture(screen, "lance-roquettes absent du vaisseau")
+		return
+	# Chauffe hors de portée (150 px) avec l'arme au repos : sans cela, la
+	# roquette part sur une cible proche et son délai de 250 frames empêche
+	# le tir que l'on veut photographier.
+	shooter.current_delay = 250
+	_center(screen, Vector2(0, 420))
 	screen.advance_frames(120)
+	# Module.updateLogic : à un quart du délai, la roquette chargée est visible.
+	shooter.current_delay = int(shooter.delay / 4.0)
+	screen.advance_frames(1)
+	if not shooter.loaded_rocket_visible():
+		_fail_capture(screen, "roquette chargée masquée au repos")
+		return
+	var loaded_texture := HangarAssets.rocket_module_art(1)
+	var loaded_size := HangarAssets.rocket_module_size(1)
+	var projectile_texture := HangarAssets.rocket_art(1, true)
+	var housing_texture := HangarAssets.rocket_base_art()
+	var expected_housing := Vector2(
+		float(HangarAssets.BASE_TEXTURE_SIZE.x) - 2.0 * float(HangarAssets.ROCKET_BASE_INSET),
+		float(HangarAssets.BASE_TEXTURE_SIZE.y) - 2.0 * float(HangarAssets.ROCKET_BASE_INSET))
+	if loaded_texture == null or projectile_texture == null or housing_texture == null \
+			or loaded_texture.get_size() != loaded_size \
+			or loaded_size != Vector2(52, 13) \
+			or projectile_texture.get_size() != Vector2(64, 16) \
+			or housing_texture.get_size() != expected_housing:
+		_fail_capture(screen, "tailles de roquette inattendues : module=%s projectile=%s boîtier=%s" % [
+			loaded_texture.get_size() if loaded_texture != null else Vector2.ZERO,
+			projectile_texture.get_size() if projectile_texture != null else Vector2.ZERO,
+			housing_texture.get_size() if housing_texture != null else Vector2.ZERO])
+		return
+	await _capture(screen, "weapon-rocket", "ROCKET : lance-roquettes monté, roquette chargée à l'échelle du module")
+	# Le cœur reste visible en haut de l'écran, assez loin pour que la
+	# roquette soit encore en vol au moment de la capture. On remet l'arme
+	# prête et on la pointe sur le cœur activé : le projectile est créé par
+	# le vrai WeaponSystem, seul le moment du tir est fixé.
 	screen.controller.debug_activate_objective()
-	screen.advance_frames(8)
-	await _capture(screen, "weapon-rocket", "ROCKET : projectile lent à tête chercheuse")
+	_center(screen, Vector2(0, 220))
+	shooter.gun.target = screen.controller.objective
+	shooter.gun.angle = -PI / 2.0
+	shooter.current_delay = 0
+	shooter.current_bullet = shooter.bullets_per_volley
+	var fired := false
+	for _index in range(10):
+		screen.advance_frames(1)
+		if screen.controller.projectiles.count_by_kind("rocket") > 0:
+			fired = true
+			break
+	if not fired:
+		_fail_capture(screen, "aucun tir de roquette créé")
+		return
+	# La roquette démarre latéralement (sin/cos, comme Rocket.as) puis se
+	# redresse ; 24 frames dégagent son culot du boîtier sans que la barre de
+	# vie du cœur traverse le projectile.
+	screen.advance_frames(24)
+	var active_rocket: GameProjectile = null
+	for value in screen.controller.projectiles.projectiles:
+		var candidate := value as GameProjectile
+		if candidate != null and candidate.kind == "rocket":
+			active_rocket = candidate
+			break
+	if active_rocket == null:
+		_fail_capture(screen, "roquette retirée avant la capture")
+		return
+	if shooter.loaded_rocket_visible():
+		_fail_capture(screen, "roquette chargée encore visible après le tir")
+		return
+	# Dégagement réel entre le culot du projectile et le haut du boîtier :
+	# une simple distance au centre ne garantirait pas que le dessin soit
+	# détaché, surtout avec la rotation de la roquette.
+	var projectile_size := projectile_texture.get_size()
+	var angle := active_rocket.rotation
+	var half_height := (projectile_size.x * absf(sin(angle))
+		+ projectile_size.y * absf(cos(angle))) * 0.5
+	var half_width := (projectile_size.x * absf(cos(angle))
+		+ projectile_size.y * absf(sin(angle))) * 0.5
+	# Le boîtier tourne avec le module : sa hauteur à l'écran est sa largeur.
+	var housing_vertical := housing_texture.get_size().x
+	var housing_top := shooter.position.y - housing_vertical * 0.5
+	var tail_clearance := housing_top - (active_rocket.position.y + half_height)
+	var rocket_screen := active_rocket.position - screen.controller.camera
+	if tail_clearance < 6.0:
+		_fail_capture(screen, "roquette trop proche du boîtier : %.1f px" % tail_clearance)
+		return
+	if rocket_screen.x - half_width < 0.0 or rocket_screen.y - half_height < 0.0 \
+			or rocket_screen.x + half_width > App.STAGE_SIZE.x \
+			or rocket_screen.y + half_height > App.STAGE_SIZE.y:
+		_fail_capture(screen, "roquette hors du viewport : %s" % rocket_screen)
+		return
+	print("[GameRender] roquette : module=%s projectile=%s boîtier=%s dégagement=%.1f" % [
+		loaded_texture.get_size(), projectile_texture.get_size(),
+		housing_texture.get_size(), tail_clearance])
+	await _capture(screen, "weapon-rocket-flight", "ROCKET : projectile complet en vol, module vide pendant la recharge")
 	_dispose(screen)
+
+
+func _fail_capture(screen: GameScreen, message: String) -> void:
+	push_error("[GameRender] " + message)
+	_failures += 1
+	if screen != null:
+		_dispose(screen)
 
 
 func _capture_victory(catalog: ModuleCatalog) -> void:

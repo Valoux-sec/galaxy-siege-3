@@ -35,17 +35,29 @@ const DEAD_TEXTURE_SIZE := Vector2i(53, 50)
 const CABIN_OVERRIDE_PATH := "res://assets/sprites/cockpit.png"
 const CABIN_TEXTURE_SIZE := Vector2i(54, 53)
 const CABIN_ART_ROTATION := PI / 2.0
-# Roquettes fournies : le module carré remplace le châssis du lance-roquettes,
-# le missile horizontal remplace la roquette de niveau 1 (sur le module et en
-# vol). Les PNG sont recadrés sur leurs pixels opaques puis réduits aux
-# empreintes du jeu, sans mipmaps (comme les autres sprites 2D du hangar).
+# Roquettes fournies : le châssis de base reste celui des modules ; le module
+# de roquette fourni (le boîtier rouge) se pose dessus ; la roquette chargée
+# garde l'art complet du projectile, à l'échelle du module, comme Module_rock
+# (64 x 32) sur ModuleT_rocket (64 x 64) dans l'original. Les PNG sont
+# recadrés sur leurs pixels opaques puis réduits aux empreintes du jeu, sans
+# mipmaps (comme les autres sprites 2D du hangar).
 const ROCKET_BASE_OVERRIDE_PATH := "res://assets/sprites/roquette_base.png"
-const ROCKET_BASE_TEXTURE_SIZE := Vector2i(52, 50)
+# Le boîtier rouge se cale presque sur les bords du châssis 52 x 50 :
+# 48 x 46 laisse 2 px de base tout autour, sans la réduire. La roquette
+# chargée se pose par-dessus le boîtier, à l'échelle du module ; comme dans
+# l'original, elle peut donc déborder du cadre rouge.
+const ROCKET_BASE_INSET := 2
+const ROCKET_BASE_TEXTURE_SIZE := Vector2i(
+	BASE_TEXTURE_SIZE.x - ROCKET_BASE_INSET * 2,
+	BASE_TEXTURE_SIZE.y - ROCKET_BASE_INSET * 2)
 const ROCKET_LEVEL1_OVERRIDE_PATH := "res://assets/sprites/roquette_niveau1.png"
 const ROCKET_LEVEL1_TEXTURE_SIZE := Vector2i(64, 16)
-# Sur le module, la même roquette est réduite pour tenir dans la cellule 52 x 50
-# sans masquer le châssis fourni ; le projectile garde la taille 64 x 16.
-const ROCKET_MODULE_TEXTURE_SIZE := Vector2i(32, 8)
+# Sur le module, la roquette chargée est l'image complète du projectile
+# (sans feu), mise à l'échelle de la largeur du module : 52 x 13 pour le PNG
+# fourni, 52 x 26 pour les roquettes générées 64 x 32. Comme Module_rock sur
+# ModuleT_rocket dans l'original, elle recouvre le boîtier ; le projectile,
+# lui, garde l'image complète 64 x 16 / 64 x 32.
+const ROCKET_MODULE_TEXTURE_WIDTH := BASE_TEXTURE_SIZE.x
 # Réservoirs fournis pour les niveaux 1 à 10 : l'image remplace le contenu du
 # réservoir, sur le châssis de module habituel. Le verre du tube est
 # transparent ; un fond sombre et un liquide marron masqués sur le verre sont
@@ -53,6 +65,9 @@ const ROCKET_MODULE_TEXTURE_SIZE := Vector2i(32, 8)
 const FUEL_TANK_LEVEL_MAX := 10
 const FUEL_TANK_PATH := "res://assets/sprites/fuellevel%d.png"
 const FUEL_TANK_TEXTURE_SIZE := Vector2i(52, 50)
+# Grand cadre fourni pour la jauge globale de carburant du HUD. Le PNG source
+# fait 864 x 1152 ; le HUD le réduit à 180 x 240 et remplit sa fenêtre interne.
+const FUEL_RESERVE_PATH := "res://assets/sprites/fuelreserve.png"
 const FUEL_TANK_ART_ROTATION := PI / 2.0
 const FUEL_TANK_LIQUID_COLOR := Color(0.49, 0.28, 0.13, 1.0)
 const FUEL_TANK_INTERIOR_COLOR := Color(0.035, 0.05, 0.075, 0.93)
@@ -64,18 +79,19 @@ const FUEL_TANK_GLASS_Y_MIN := 0.31
 const FUEL_TANK_GLASS_Y_MAX := 0.80
 # Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
 # Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
-# garde newmodelelaserniveau1hd.png puis laserniveau2..5.png ; l'ALIENGUN
-# (type 35) reprend aliengun1..5.png. Ces trois armes à tir direct partagent
-# la même empreinte : 60 px visibles, bouche ~46 px, arrière ~-14 px. Chaque
-# PNG regarde vers la droite, comme les canons générés. Le pivot est le
+# garde newmodelelaserniveau1hd.png, laserniveau2..5.png puis laser6..10.png ;
+# l'ALIENGUN (type 35) reprend aliengun1..5.png. Ces trois armes à tir direct
+# partagent la même empreinte : 60 px visibles, bouche ~46 px, arrière ~-14 px.
+# Chaque PNG regarde vers la droite, comme les canons générés. Le pivot est le
 # centre de masse du carter, pas le centre de l'image : chaque niveau garde
 # donc un pivot explicite, mesuré sur l'art (Riffle, Laser) ou déduit de son
-# empreinte pour l'ALIENGUN, afin que la rotation, le recul et le point de
-# sortie restent solidaires du châssis. L'art du Riffle touche les deux bords
-# du PNG 1024 x 1024 : son pivot est à 239 px, ce qui redonne exactement la
-# bouche et l'arrière du Laser. Les PNG laser des niveaux 2 à 5 font
-# 1440 x 720 ou 1376 x 768 (le niveau 1 est le même dessin en 746 x 373).
-# Les trois armes gardent l'art généré à partir du niveau 6.
+# empreinte (ALIENGUN et Laser 6 à 10), afin que la rotation, le recul et le
+# point de sortie restent solidaires du châssis. L'art du Riffle touche les
+# deux bords du PNG 1024 x 1024 : son pivot est à 239 px, ce qui redonne
+# exactement la bouche et l'arrière du Laser. Les PNG laser des niveaux 2 à 5
+# font 1440 x 720 ou 1376 x 768 (le niveau 1 est le même dessin en 746 x 373) ;
+# les cinq nouveaux PNG font 1344 x 756. Le Riffle et l'ALIENGUN gardent l'art
+# généré à partir du niveau 6.
 const HD_TURRET_OVERRIDES := {
 	10: {
 		1: {
@@ -138,6 +154,35 @@ const HD_TURRET_OVERRIDES := {
 			"path": "res://assets/sprites/laserniveau5.png",
 			"visibleWidth": 60.0,
 			"pivotX": 366.0,
+			"dense": true,
+		},
+		# Niveaux 6 à 10 fournis : même empreinte de 60 px et même bouche que
+		# les niveaux précédents. Le pivot est déduit de l'empreinte opaque
+		# pour que la bouche reste exactement à 46 px du pivot, comme le canon
+		# longue portée des niveaux 2 à 5.
+		6: {
+			"path": "res://assets/sprites/laser6.png",
+			"visibleWidth": 60.0,
+			"dense": true,
+		},
+		7: {
+			"path": "res://assets/sprites/laser7.png",
+			"visibleWidth": 60.0,
+			"dense": true,
+		},
+		8: {
+			"path": "res://assets/sprites/laser8.png",
+			"visibleWidth": 60.0,
+			"dense": true,
+		},
+		9: {
+			"path": "res://assets/sprites/laser9.png",
+			"visibleWidth": 60.0,
+			"dense": true,
+		},
+		10: {
+			"path": "res://assets/sprites/laser10.png",
+			"visibleWidth": 60.0,
 			"dense": true,
 		},
 	},
@@ -204,6 +249,7 @@ static var _hd_turret_textures: Dictionary = {}
 static var _hd_turret_texture_attempted: Dictionary = {}
 static var _hd_turret_metrics_cache: Dictionary = {}
 static var _fuel_tanks: Dictionary = {}
+static var _fuel_reserve: Texture2D = null
 
 
 static func flame_scale_x(frame: float) -> float:
@@ -670,15 +716,44 @@ static func rocket_level1_art() -> Texture2D:
 		ROCKET_LEVEL1_TEXTURE_SIZE)
 
 
+static func rocket_module_size(level: int) -> Vector2:
+	## Empreinte cible de l'enfant `rocket` : même image que le projectile
+	## (sans feu), à l'échelle de la largeur du module. L'original place le
+	## `rocketHolder` complet sur la base 64 x 64 ; ici la base fait 52 x 50,
+	## donc 52 x 13 (fourni) / 52 x 26 (généré), sans limite de hauteur.
+	var full := rocket_art(level, false)
+	if full == null:
+		return Vector2.ZERO
+	var source_size := full.get_size()
+	if source_size.x <= 0.0 or source_size.y <= 0.0:
+		return source_size
+	var target_height := maxi(1, int(round(
+		float(ROCKET_MODULE_TEXTURE_WIDTH) * source_size.y / source_size.x)))
+	return Vector2(ROCKET_MODULE_TEXTURE_WIDTH, target_height)
+
+
 static func rocket_module_art(level: int) -> Texture2D:
-	## Version réduite pour l'enfant `rocket` du module : le projectile garde
-	## la grande image, mais la roquette chargée ne déborde pas de la cellule.
-	if level == 1:
-		var small := _rocket_override("rocket_level1_module",
-			ROCKET_LEVEL1_OVERRIDE_PATH, ROCKET_MODULE_TEXTURE_SIZE)
-		if small != null:
-			return small
-	return rocket_art(level, false)
+	## Enfant `rocket` du module, à l'empreinte calculée par
+	## `rocket_module_size`. Sans art source, on renvoie la texture telle quelle.
+	var full := rocket_art(level, false)
+	if full == null:
+		return null
+	var target_size := rocket_module_size(level)
+	if target_size.x <= 0.0 or target_size.y <= 0.0:
+		return full
+	var target := Vector2i(int(target_size.x), int(target_size.y))
+	var cache_key := "custom:rocket_module:%d:%d" % [level, target.y]
+	if _textures.has(cache_key):
+		return _textures[cache_key] as Texture2D
+	var image := full.get_image()
+	if image == null or image.is_empty():
+		return full
+	image = image.duplicate()
+	if image.get_size() != target:
+		image.resize(target.x, target.y, Image.INTERPOLATE_LANCZOS)
+	var texture := ImageTexture.create_from_image(image)
+	_textures[cache_key] = texture
+	return texture
 
 
 static func _rocket_override(key: String, path: String, target: Vector2i) -> Texture2D:
@@ -765,11 +840,13 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 			_add_module_base(layers, base_level, 55)
 			_add_gun(layers, module, generated_key)
 		30:
-			# Le module fourni contient déjà le lanceur : il remplace le châssis
-			# ET le canon générés. Seule la roquette enfant reste dessinée,
-			# avec les métriques de tir inchangées.
+			# Le châssis de base reste en place ; le boîtier de roquette fourni
+			# se pose dessus, avec la roquette chargée à l'échelle du module.
+			# Le canon généré disparaît, mais les métriques de tir restent
+			# inchangées.
 			var rocket_base := rocket_base_art()
 			if rocket_base != null:
+				_add_module_base(layers, base_level)
 				_add(layers, rocket_base)
 				var rocket := rocket_module_art(module.level)
 				if rocket != null:
@@ -795,6 +872,18 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 	_add(layers, texture(84, 4), Vector2(-18, 0), 0.0, Vector2(1, 1.5))
 	_generated[generated_key] = layers.duplicate()
 	return layers
+
+
+static func fuel_reserve_art() -> Texture2D:
+	## Cadre de la jauge globale de carburant (`fuelreserve.png`). La texture
+	## reste en haute résolution : le HUD la dessine à 180 x 240 avec mipmaps.
+	if _fuel_reserve != null:
+		return _fuel_reserve
+	var image := _override_image(FUEL_RESERVE_PATH, false, true)
+	if image == null or image.is_empty():
+		return null
+	_fuel_reserve = ImageTexture.create_from_image(image)
+	return _fuel_reserve
 
 
 static func fuel_tank_art(level: int) -> Dictionary:

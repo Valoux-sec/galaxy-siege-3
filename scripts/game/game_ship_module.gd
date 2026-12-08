@@ -14,6 +14,13 @@ const SHIELD_TYPES := [20, 40]
 ## (41 x 41, centré sur le module) au lieu d'une arme.
 const BUTTON_TYPES := [55, 56, 57]
 const BUTTON_RADIUS := 21.0
+## À partir du niveau 6, le Laser ne tire plus une balle : il charge son canon
+## puis émet un faisceau continu. La durée du faisceau augmente d'un cran par
+## niveau ; la charge reste identique pour que l'amélioration soit lisible.
+const CHARGED_LASER_MIN_LEVEL := 6
+const CHARGED_LASER_CHARGE_FRAMES := 36
+const CHARGED_LASER_BEAM_BASE_FRAMES := 18
+const CHARGED_LASER_BEAM_STEP_FRAMES := 6
 
 var source: ShipModule = null
 var id := ""
@@ -35,6 +42,12 @@ var delay := 90
 var bullets_per_volley := 1
 var current_bullet := 1
 var current_delay := 22
+## État du Laser chargé (niveaux 6 à 10). Les compteurs sont en frames ;
+## `laser_charge_total` sert à la jauge et `laser_beam_frames` est l'unique
+## horloge de durée du faisceau.
+var laser_charge_frames := 0
+var laser_charge_total := 0
+var laser_beam_frames := 0
 var bullet_type := 0
 var is_shooter := false
 var is_shield := false
@@ -62,6 +75,7 @@ func setup(module: ShipModule) -> void:
 	bullets_per_volley = maxi(1, int(module.stat("bulletsCount", 1)))
 	current_bullet = bullets_per_volley
 	current_delay = int(delay / 4.0)
+	reset_laser_state()
 	control = int(module.stat("control", 0))
 	fuel = int(module.stat("fuel", 0))
 	capacity = int(module.stat("capacity", 0))
@@ -85,6 +99,48 @@ func setup(module: ShipModule) -> void:
 
 func health_ratio() -> float:
 	return clampf(float(hp) / float(maxi(1, max_hp)), 0.0, 1.0)
+
+
+func uses_charged_laser() -> bool:
+	## Le changement de comportement est réservé aux niveaux 6 à 10.
+	return type_id == 15 and level >= CHARGED_LASER_MIN_LEVEL
+
+
+func is_laser_beam_active() -> bool:
+	return laser_beam_frames > 0
+
+
+func reset_laser_state() -> void:
+	laser_charge_frames = 0
+	laser_charge_total = 0
+	laser_beam_frames = 0
+
+
+func charged_laser_charge_frames() -> int:
+	if not uses_charged_laser():
+		return 0
+	return CHARGED_LASER_CHARGE_FRAMES
+
+
+func charged_laser_beam_frames() -> int:
+	## 18 frames au niveau 6, puis +6 par niveau jusqu'à 42 au niveau 10.
+	if not uses_charged_laser():
+		return 0
+	var step := clampi(level - CHARGED_LASER_MIN_LEVEL, 0, 4)
+	return CHARGED_LASER_BEAM_BASE_FRAMES + step * CHARGED_LASER_BEAM_STEP_FRAMES
+
+
+func laser_charge_ratio() -> float:
+	if laser_charge_total <= 0:
+		return 0.0
+	return clampf(1.0 - float(laser_charge_frames) / float(laser_charge_total),
+		0.0, 1.0)
+
+
+func loaded_rocket_visible() -> bool:
+	## Module.updateLogic : Gun.shoot cache l'enfant `rocket` au tir ; il
+	## réapparaît quand currentDelay < delay / 2 pendant la recharge.
+	return type_id == 30 and current_delay < delay / 2.0
 
 
 func can_shoot() -> bool:
@@ -150,6 +206,7 @@ func release() -> void:
 func reset_cooldown() -> void:
 	current_delay = int(delay / 4.0)
 	current_bullet = bullets_per_volley
+	reset_laser_state()
 
 
 func to_dict() -> Dictionary:
@@ -165,6 +222,9 @@ func to_dict() -> Dictionary:
 		"buttonUsed": button_used,
 		"range": weapon_range,
 		"delay": delay,
+		"laserCharge": laser_charge_frames,
+		"laserChargeTotal": laser_charge_total,
+		"laserBeam": laser_beam_frames,
 		"gunAngle": gun.angle if gun != null else 0.0,
 		"target": gun.target.id if gun != null and gun.target != null else "",
 	}

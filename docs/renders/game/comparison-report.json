@@ -29,10 +29,10 @@
       480
     ],
     "carburant": [
-      785,
-      350,
+      660,
+      130,
       820,
-      450
+      375
     ]
   },
   "captures": {
@@ -40,25 +40,25 @@
       "description": "Lancement réel, vaisseau par défaut, niveau 1",
       "rendered": "docs\\renders\\game\\launch-default.png",
       "full": {
-        "meanAbs": 76.391,
-        "pctOver16": 99.99
+        "meanAbs": 4.855,
+        "pctOver16": 6.65
       },
       "hudZones": {
         "cristaux": {
-          "meanAbs": 67.502,
-          "pctOver16": 100.0
+          "meanAbs": 0.0,
+          "pctOver16": 0.0
         },
         "joystick": {
-          "meanAbs": 110.486,
-          "pctOver16": 100.0
+          "meanAbs": 0.0,
+          "pctOver16": 0.0
         },
         "retour": {
-          "meanAbs": 132.588,
-          "pctOver16": 100.0
+          "meanAbs": 1.973,
+          "pctOver16": 3.26
         },
         "carburant": {
-          "meanAbs": 148.552,
-          "pctOver16": 100.0
+          "meanAbs": 46.163,
+          "pctOver16": 62.65
         }
       },
       "phase": "playing",
@@ -75,6 +75,7 @@
         "created": 0,
         "removed": 0,
         "shots": 0,
+        "enemyShots": 0,
         "effects": 0,
         "byType": {},
         "cap": 512
@@ -84,25 +85,25 @@
       "description": "Vaisseau de démonstration au centre du niveau 1",
       "rendered": "docs\\renders\\game\\level1-start.png",
       "full": {
-        "meanAbs": 75.905,
-        "pctOver16": 99.45
+        "meanAbs": 18.793,
+        "pctOver16": 45.69
       },
       "hudZones": {
         "cristaux": {
-          "meanAbs": 70.942,
-          "pctOver16": 100.0
+          "meanAbs": 8.48,
+          "pctOver16": 17.37
         },
         "joystick": {
-          "meanAbs": 94.214,
-          "pctOver16": 100.0
+          "meanAbs": 22.224,
+          "pctOver16": 63.11
         },
         "retour": {
-          "meanAbs": 130.008,
-          "pctOver16": 100.0
+          "meanAbs": 17.345,
+          "pctOver16": 61.64
         },
         "carburant": {
-          "meanAbs": 148.792,
-          "pctOver16": 100.0
+          "meanAbs": 56.281,
+          "pctOver16": 94.3
         }
       },
       "phase": "playing",
@@ -119,6 +120,7 @@
         "created": 0,
         "removed": 0,
         "shots": 0,
+        "enemyShots": 0,
         "effects": 0,
         "byType": {},
         "cap": 512
@@ -128,44 +130,46 @@
       "description": "Combat : armes et cœur alien",
       "rendered": "docs\\renders\\game\\level1-combat.png",
       "full": {
-        "meanAbs": 77.123,
-        "pctOver16": 99.58
+        "meanAbs": 22.25,
+        "pctOver16": 50.63
       },
       "hudZones": {
         "cristaux": {
-          "meanAbs": 70.402,
-          "pctOver16": 100.0
+          "meanAbs": 7.096,
+          "pctOver16": 14.71
         },
         "joystick": {
-          "meanAbs": 99.308,
-          "pctOver16": 100.0
+          "meanAbs": 29.231,
+          "pctOver16": 63.46
         },
         "retour": {
-          "meanAbs": 131.965,
-          "pctOver16": 100.0
+          "meanAbs": 16.913,
+          "pctOver16": 60.62
         },
         "carburant": {
-          "meanAbs": 148.74,
-          "pctOver16": 100.0
+          "meanAbs": 54.825,
+          "pctOver16": 92.97
         }
       },
       "phase": "playing",
       "level": 0,
       "weapons": {
         "weapons": 5,
-        "withTarget": 1,
-        "ready": 4,
+        "withTarget": 2,
+        "ready": 3,
         "shots": 0,
-        "acquisitions": 1
+        "acquisitions": 5
       },
       "projectiles": {
-        "active": 0,
-        "created": 2,
-        "removed": 2,
-        "shots": 2,
+        "active": 1,
+        "created": 4,
+        "removed": 3,
+        "shots": 4,
+        "enemyShots": 0,
         "effects": 0,
         "byType": {
-          "15": 2
+          "15": 2,
+          "36": 2
         },
         "cap": 512
       }
@@ -174,24 +178,24 @@
       "description": "Victoire : panneau de résultats",
       "rendered": "docs\\renders\\game\\victory.png",
       "full": {
-        "meanAbs": 61.213,
-        "pctOver16": 97.18
+        "meanAbs": 36.218,
+        "pctOver16": 99.69
       },
       "hudZones": {
         "cristaux": {
-          "meanAbs": 45.809,
+          "meanAbs": 46.39,
           "pctOver16": 100.0
         },
         "joystick": {
-          "meanAbs": 58.974,
-          "pctOver16": 98.83
+          "meanAbs": 43.155,
+          "pctOver16": 100.0
         },
         "retour": {
-          "meanAbs": 84.816,
-          "pctOver16": 99.19
+          "meanAbs": 65.772,
+          "pctOver16": 100.0
         },
         "carburant": {
-          "meanAbs": 96.072,
+          "meanAbs": 43.1,
           "pctOver16": 100.0
         }
       },
@@ -209,6 +213,7 @@
         "created": 0,
         "removed": 0,
         "shots": 0,
+        "enemyShots": 0,
         "effects": 1,
         "byType": {},
         "cap": 512

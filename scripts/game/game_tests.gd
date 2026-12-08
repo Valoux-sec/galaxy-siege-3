@@ -21,6 +21,8 @@ var _case_open := false
 var _hd_turret_art_hashes: Dictionary = {}
 
 const CONTAINER_TEST_SAVE := "user://game_container_persistence_test.json"
+const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
+const GAME_HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
 
 
 func run() -> Dictionary:
@@ -37,6 +39,8 @@ func run() -> Dictionary:
 	_test_weapon_differences()
 	_test_weapon_cadence()
 	_test_fire_rate_bonus()
+	_test_charged_laser()
+	_test_laser_integration()
 	_test_projectile_lifecycle()
 	_test_collisions_and_damage()
 	_test_shields()
@@ -634,6 +638,167 @@ func _test_fire_rate_bonus() -> void:
 		plain_controller.weapons._shoot(plain_laser)
 		_check("délai laser normal 90", plain_laser.current_delay == 90,
 			str(plain_laser.current_delay))
+	_end()
+
+
+func _test_charged_laser() -> void:
+	## Le Laser change de comportement au niveau 6 : charge, faisceau continu
+	## de durée croissante, puis recharge. Les niveaux 1 à 5 gardent la balle.
+	_start("laser chargé à partir du niveau 6")
+	var expected_durations := [18, 24, 30, 36, 42]
+	var previous_duration := 0
+	for level in range(5, 11):
+		var source := catalog.make_module(15, level)
+		var runtime := GameShipModule.new()
+		runtime.setup(source)
+		_check("niveau %d : type de tir" % level,
+			runtime.uses_charged_laser() == (level >= 6),
+			"chargé=%s" % runtime.uses_charged_laser())
+		if level >= 6:
+			var duration := runtime.charged_laser_beam_frames()
+			_check("niveau %d : durée du faisceau" % level,
+				duration == int(expected_durations[level - 6])
+				and duration > previous_duration,
+				"%d > %d" % [duration, previous_duration])
+			previous_duration = duration
+		else:
+			_check("niveau %d : aucun faisceau" % level,
+				runtime.charged_laser_beam_frames() == 0)
+	# Parcours réel : un Laser niveau 6 charge 36 frames, puis crée un faisceau.
+	var state := _default_state()
+	state.add_module(15, 6, "ship", Vector2i(5, 2))
+	var controller := _controller(state)
+	var laser := _module_of_type(controller, 15)
+	_check("laser niveau 6 en jeu", laser != null)
+	if laser == null:
+		_end()
+		return
+	controller.debug_activate_objective()
+	controller.objective.position = laser.position + Vector2(0, -120)
+	controller.objective.active = true
+	laser.gun.target = controller.objective
+	laser.gun.angle = -PI / 2.0
+	laser.current_delay = 0
+	controller.projectiles.clear()
+	controller.weapons.update(1)
+	_check("charge lancée avant le tir", laser.laser_charge_frames
+		== laser.charged_laser_charge_frames()
+		and controller.projectiles.count_laser_beams() == 0,
+		str(laser.laser_charge_frames))
+	for index in range(laser.laser_charge_total):
+		controller.weapons.update(index + 2)
+	_check("faisceau créé après la charge",
+		controller.projectiles.count_laser_beams() == 1)
+	var beam: GameProjectile = null
+	if not controller.projectiles.projectiles.is_empty():
+		beam = controller.projectiles.projectiles.back() as GameProjectile
+	_check("faisceau niveau 6 de bonne durée",
+		beam != null and beam.kind == "laser_beam"
+		and laser.laser_beam_frames == 18 and beam.beam_owner == laser,
+		str(laser.laser_beam_frames))
+	_check("événement de tir de faisceau",
+		not controller.weapons.shot_events.is_empty()
+		and bool((controller.weapons.shot_events.back() as Dictionary).get("beam", false)))
+	if beam != null:
+		var hp_before := controller.objective.hp
+		controller.projectiles.update(controller.weapons.targets, [])
+		var hp_after_first := controller.objective.hp
+		_check("le faisceau blesse la cible alignée",
+			hp_after_first < hp_before,
+			"%d -> %d" % [hp_before, hp_after_first])
+		# Le tick suivante tombe six frames plus tard : aucune usure entre les
+		# deux, puis un nouvel impact au sixième pas.
+		for _index in range(5):
+			controller.projectiles.update(controller.weapons.targets, [])
+		_check("pas de dégâts entre deux ticks",
+			controller.objective.hp == hp_after_first,
+			"%d" % controller.objective.hp)
+		controller.projectiles.update(controller.weapons.targets, [])
+		_check("dégâts au sixième pas",
+			controller.objective.hp < hp_after_first,
+			"%d" % controller.objective.hp)
+		# Fait avancer l'unique horloge du module jusqu'à la recharge ; le
+		# projectile doit disparaître sans ajouter de hit fantôme.
+		for index in range(18):
+			controller.weapons.update(200 + index)
+			controller.projectiles.update(controller.weapons.targets, [])
+		_check("le faisceau disparaît après sa durée",
+			controller.projectiles.count_laser_beams() == 0)
+		_check("recharge après le faisceau",
+			laser.laser_beam_frames == 0 and laser.current_delay > 0,
+			"beam=%d delay=%d" % [laser.laser_beam_frames, laser.current_delay])
+		var phantom := false
+		for value in controller.projectiles.hits:
+			var hit := value as Dictionary
+			if str(hit.get("target", "")) == controller.objective.id \
+					and int(hit.get("damage", 0)) > beam.beam_damage:
+				phantom = true
+		_check("pas de hit fantôme à la fin du faisceau", not phantom)
+	# Une cible perdue pendant la charge annule le tir ; aucune charge ne
+	# repart tant que le balayage des cibles n'a pas retrouvé une cible.
+	var lost_state := _default_state()
+	lost_state.add_module(15, 6, "ship", Vector2i(5, 2))
+	var lost_controller := _controller(lost_state)
+	var lost_laser := _module_of_type(lost_controller, 15)
+	lost_controller.debug_activate_objective()
+	lost_controller.objective.position = lost_laser.position + Vector2(0, -120)
+	lost_controller.objective.active = true
+	lost_laser.gun.target = lost_controller.objective
+	lost_laser.gun.angle = -PI / 2.0
+	lost_laser.current_delay = 0
+	lost_controller.weapons.update(1)
+	_check("charge active avant perte de cible", lost_laser.laser_charge_frames > 0)
+	lost_laser.gun.target = null
+	lost_controller.weapons.update(2)
+	_check("perte de cible : charge annulée",
+		lost_laser.laser_charge_frames == 0 and lost_laser.laser_charge_total == 0
+		and lost_controller.projectiles.count_laser_beams() == 0)
+	_end()
+
+
+func _test_laser_integration() -> void:
+	## Vérifie le niveau 10 dans la vraie boucle `GameController.step`, puis le
+	## niveau 5 comme contrôle : le premier charge et tire un faisceau, le
+	## second garde son projectile laser.
+	_start("boucle intégrée du laser chargé")
+	for level in [10, 5]:
+		var state := _default_state()
+		state.add_module(15, level, "ship", Vector2i(5, 2))
+		var controller := _controller(state)
+		var laser := _module_of_type(controller, 15)
+		_check("niveau %d : module en jeu" % level, laser != null)
+		if laser == null:
+			continue
+		controller.debug_activate_objective()
+		controller.objective.position = laser.position + Vector2(0, -120)
+		controller.objective.active = true
+		controller.objective.hp = 100
+		controller.objective.max_hp = 100
+		laser.gun.target = controller.objective
+		laser.gun.angle = -PI / 2.0
+		laser.current_delay = 0
+		var charged_seen := false
+		var beam_seen := false
+		var projectile_seen := false
+		var hp_before := controller.objective.hp
+		for _frame in range(90):
+			controller.step()
+			if laser.laser_charge_frames > 0:
+				charged_seen = true
+			if controller.projectiles.count_laser_beams() > 0:
+				beam_seen = true
+			if level == 5 and controller.projectiles.count_by_owner(15) > 0:
+				projectile_seen = true
+		_check("niveau %d : charge dans la boucle" % level,
+			charged_seen == (level >= 6), "%s" % charged_seen)
+		_check("niveau %d : faisceau dans la boucle" % level,
+			beam_seen == (level >= 6), "%s" % beam_seen)
+		if level == 5:
+			_check("niveau 5 : projectile conservé", projectile_seen)
+		else:
+			_check("niveau 10 : dégâts du faisceau",
+				controller.objective.hp < hp_before,
+				"%d -> %d" % [hp_before, controller.objective.hp])
 	_end()
 
 
@@ -1419,10 +1584,41 @@ func _test_resources() -> void:
 
 func _test_assets() -> void:
 	_start("ressources graphiques de partie")
-	var required := [26, 32, 50, 82, 84, 100, 112, 113, 114, 117, 118, 131]
+	var required := [26, 32, 50, 82, 84, 100, 117, 118, 131]
 	for texture_id in required:
 		var texture := HangarAssets.texture(int(texture_id))
 		_check("texture %d" % texture_id, texture != null)
+	# La jauge globale fournie remplace les trois petits sprites 112/113/114.
+	var fuel_reserve := HangarAssets.fuel_reserve_art()
+	_check("jauge de carburant fournie", fuel_reserve != null
+		and fuel_reserve.get_size().is_equal_approx(Vector2(864, 1152)),
+		str(fuel_reserve.get_size()) if fuel_reserve != null else "aucune")
+	var fuel_rect := HUD_GEOMETRY.fuel_reserve_rect()
+	var fuel_visible := HUD_GEOMETRY.fuel_reserve_visible_rect()
+	var fuel_window := HUD_GEOMETRY.fuel_reserve_window()
+	var fuel_half := HUD_GEOMETRY.fuel_reserve_fill_rect(0.5)
+	var fuel_full := HUD_GEOMETRY.fuel_reserve_fill_rect(1.0)
+	var fuel_window_inset := HUD_GEOMETRY.fuel_reserve_inner_window()
+	_check("jauge de carburant à droite, grande et dans l'écran",
+		fuel_rect.position.x > 600.0 and fuel_rect.end.x <= App.STAGE_SIZE.x
+		and fuel_rect.position.y >= 0.0 and fuel_rect.end.y <= App.STAGE_SIZE.y
+		and fuel_visible.size.x >= 120.0 and fuel_visible.size.y >= 200.0
+		and fuel_rect.encloses(fuel_visible),
+		"image %s / visible %s" % [fuel_rect, fuel_visible])
+	_check("fenêtre de carburant dans le cadre visible",
+		fuel_visible.encloses(fuel_window),
+		"%s / %s" % [fuel_window, fuel_visible])
+	_check("remplissage global à mi-jauge",
+		is_equal_approx(fuel_half.size.y, fuel_window_inset.size.y * 0.5)
+		and is_equal_approx(fuel_half.end.y, fuel_window_inset.end.y)
+		and is_equal_approx(fuel_full.size.y, fuel_window_inset.size.y),
+		str(fuel_half))
+	var fuel_low_color := GAME_HUD_SKIN.fuel_reserve_fill_color(0.1, 0.0)
+	var fuel_normal_color := GAME_HUD_SKIN.fuel_reserve_fill_color(0.5, 0.0)
+	_check("carburant bas rouge, carburant normal ambre",
+		fuel_low_color.r > 0.9 and fuel_low_color.g < 0.4
+		and fuel_normal_color == HUD_GEOMETRY.FUEL_RESERVE_FILL_COLOR,
+		"%s / %s" % [fuel_low_color, fuel_normal_color])
 	var layers := HangarAssets.module_layers(_catalog_state().get_ship_modules()[0], _catalog_state().get_ship_modules()[0].level)
 	_check("couches de module", not layers.is_empty())
 	# `base.png` est la base personnalisée du dépôt ; elle doit remplacer le
@@ -1691,10 +1887,15 @@ func _test_assets() -> void:
 		alien_base != null
 		and (alien_base.get_size() * alien_base_scale).is_equal_approx(
 			Vector2(HangarAssets.ALIEN_BASE_TEXTURE_SIZE)))
-	# Type 30 : la roquette du module est l'image paire générée.
+	# Type 30 : le module porte la roquette chargée à l'échelle du module ; le
+	# projectile garde l'image complète, déjà mise à l'échelle du niveau par le
+	# générateur.
 	var rocket_module := catalog.make_module(30, 2)
 	var rocket_layers := HangarAssets.module_layers(rocket_module, rocket_module.level)
-	var rocket_module_texture := HangarAssets.rocket_art(2, false)
+	var rocket_module_texture := HangarAssets.rocket_module_art(2)
+	var rocket_module_size := HangarAssets.rocket_module_size(2)
+	var rocket_projectile_texture := HangarAssets.rocket_art(2, false)
+	var rocket_base_texture := HangarAssets.rocket_base_art()
 	var rocket_layer_found := false
 	for value in rocket_layers:
 		var layer := value as Dictionary
@@ -1702,7 +1903,70 @@ func _test_assets() -> void:
 		if (rocket_module_texture != null and layer_texture != null
 				and layer_texture.get_image().get_data() == rocket_module_texture.get_image().get_data()):
 			rocket_layer_found = true
-	_check("roquette générée sur le module", rocket_layer_found)
+	_check("roquette chargée sur le module", rocket_layer_found)
+	var rocket_base_under: bool = rocket_layers.size() == 4 \
+		and rocket_base_texture != null \
+		and (rocket_layers[0] as Dictionary).get("texture", null) != rocket_base_texture \
+		and (rocket_layers[1] as Dictionary).get("texture", null) == rocket_base_texture
+	_check("base de module conservée sous le boîtier de roquette", rocket_base_under,
+		"%d couches" % rocket_layers.size())
+	var rocket_shell_target := Vector2(
+		float(HangarAssets.BASE_TEXTURE_SIZE.x), float(HangarAssets.BASE_TEXTURE_SIZE.y))
+	var housing_size := rocket_shell_target \
+		- Vector2.ONE * 2.0 * float(HangarAssets.ROCKET_BASE_INSET)
+	_check("boîtier de roquette contenu dans la base",
+		rocket_base_texture != null
+		and rocket_base_texture.get_size() == housing_size,
+		"%s / attendu %s" % [
+			rocket_base_texture.get_size() if rocket_base_texture != null else "aucun",
+			housing_size])
+	_check("roquette chargée à l'échelle du module",
+		rocket_module_texture != null and rocket_projectile_texture != null
+		and rocket_module_texture.get_size() == rocket_module_size
+		and rocket_module_size == Vector2(52, 26)
+		and rocket_projectile_texture.get_size() == Vector2(64, 32),
+		"%s / %s" % [
+			rocket_module_texture.get_size() if rocket_module_texture != null else "aucune",
+			rocket_projectile_texture.get_size() if rocket_projectile_texture != null else "aucune"])
+	var supplied_module_texture := HangarAssets.rocket_module_art(1)
+	var supplied_module_size := HangarAssets.rocket_module_size(1)
+	var supplied_projectile_texture := HangarAssets.rocket_art(1, false)
+	_check("roquette chargée niveau 1 à l'échelle du module",
+		supplied_module_texture != null and supplied_projectile_texture != null
+		and supplied_module_texture.get_size() == supplied_module_size
+		and supplied_module_size == Vector2(52, 13)
+		and supplied_projectile_texture.get_size() == Vector2(64, 16),
+		"%s / %s" % [
+			supplied_module_texture.get_size() if supplied_module_texture != null else "aucune",
+			supplied_projectile_texture.get_size() if supplied_projectile_texture != null else "aucune"])
+	var rocket_levels_ok := true
+	var rocket_levels_report := ""
+	var rocket_composition_ok := true
+	for level in range(1, 11):
+		var module_texture := HangarAssets.rocket_module_art(level)
+		var module_size := HangarAssets.rocket_module_size(level)
+		var full_texture := HangarAssets.rocket_art(level, false)
+		var expected_height := 0
+		if full_texture != null and full_texture.get_size().x > 0.0:
+			expected_height = int(round(52.0 * full_texture.get_size().y
+				/ full_texture.get_size().x))
+		if module_texture == null or full_texture == null \
+				or module_texture.get_size() != module_size \
+				or not is_equal_approx(module_size.x, 52.0) \
+				or int(module_size.y) != expected_height:
+			rocket_levels_ok = false
+			rocket_levels_report += "%d:%s/%s " % [level,
+				module_texture.get_size() if module_texture != null else "aucune",
+				full_texture.get_size() if full_texture != null else "aucune"]
+		var level_module := catalog.make_module(30, level)
+		var level_layers := HangarAssets.module_layers(level_module, level)
+		if level_layers.size() != 4:
+			rocket_composition_ok = false
+			rocket_levels_report += "composition %d:%d " % [level, level_layers.size()]
+	_check("roquettes de module à l'échelle du module aux niveaux 1 à 10",
+		rocket_levels_ok, rocket_levels_report)
+	_check("base + boîtier + roquette + PV aux niveaux 1 à 10", rocket_composition_ok,
+		rocket_levels_report)
 	var static_rocket := HangarAssets.texture(50, (2 - 1) * 2)
 	_check("roquette détachée de la texture fixe", static_rocket != null
 		and rocket_module_texture != null
@@ -1724,9 +1988,26 @@ func _test_assets() -> void:
 	var rocket_body := HangarAssets.rocket_art(3, false)
 	_check("image de roquette avec feu", rocket_art != null and rocket_body != null
 		and rocket_art.get_image().get_data() != rocket_body.get_image().get_data())
-	var rocket_owner := _module_of_type(_controller(_catalog_state()), 30)
+	var rocket_controller := _controller(_catalog_state())
+	var rocket_owner := _module_of_type(rocket_controller, 30)
 	_check("module roquette en jeu", rocket_owner != null)
 	if rocket_owner != null:
+		_check("roquette chargée visible au repos", rocket_owner.loaded_rocket_visible())
+		rocket_controller.debug_activate_objective()
+		rocket_owner.gun.target = rocket_controller.objective
+		rocket_owner.gun.angle = -PI / 2.0
+		rocket_owner.current_delay = 0
+		rocket_owner.current_bullet = 1
+		rocket_controller.weapons._shoot(rocket_owner)
+		_check("roquette chargée cachée au tir", not rocket_owner.loaded_rocket_visible(),
+			"délai %d" % rocket_owner.current_delay)
+		rocket_owner.current_delay = int(rocket_owner.delay / 2.0)
+		_check("roquette chargée cachée à mi-recharge",
+			not rocket_owner.loaded_rocket_visible())
+		rocket_owner.current_delay = int(rocket_owner.delay / 2.0) - 1
+		_check("roquette chargée réaffichée après mi-recharge",
+			rocket_owner.loaded_rocket_visible())
+		rocket_owner.current_delay = 0
 		var rocket_projectile := GameProjectile.new()
 		rocket_projectile.setup_rocket(Vector2.ZERO, 0.0, 6, 3, null, rocket_owner,
 			Vector2(800, 600))
@@ -1869,17 +2150,31 @@ func _test_hd_turret_l1_model() -> void:
 		runtime.gun.flash_position().is_equal_approx(
 			muzzle + Vector2(0, -GameGun.FLASH_OFFSET)),
 		str(runtime.gun.flash_position()))
-	# Chaque arme a son propre remplacement HD aux niveaux 1 à 5 ; les niveaux
-	# 6 à 10 gardent le canon généré (les niveaux 2 à 5 sont testés à part).
-	for level in [6, 7]:
+	# Le Laser fournit désormais ses dix niveaux : les cinq PNG 1344 x 756
+	# remplacent les canons générés aux niveaux 6 à 10.
+	for level in [6, 7, 8, 9, 10]:
 		var other := catalog.make_module(15, level)
 		var other_texture: Texture2D = null
 		for value in HangarAssets.module_layers(other, other.level):
 			var layer := value as Dictionary
 			if bool(layer.get("weapon", false)):
 				other_texture = layer.get("texture", null)
-		_check("laser niveau %d conserve son canon généré" % level,
-			other_texture != null and other_texture != texture)
+		var hd_texture := HangarAssets.hd_turret_art_texture(15, level)
+		var other_metrics := HangarAssets.hd_turret_art_metrics(15, level)
+		_check("laser niveau %d HD chargé" % level,
+			other_texture != null and other_texture == hd_texture
+			and hd_texture != texture,
+			"niveau %d / module %s" % [level, "absent" if other == null else "ok"])
+		_check("laser niveau %d : chemin fourni" % level,
+			HangarAssets.hd_turret_art_path(15, level) \
+				== "res://assets/sprites/laser%d.png" % level)
+		_check("laser niveau %d : gabarit 60 px et bouche 46 px" % level,
+			not other_metrics.is_empty()
+			and is_equal_approx(float(other_metrics.get("visibleWidth", 0.0)), 60.0)
+			and is_equal_approx(float(other_metrics.get("muzzle", 0.0)), 46.0)
+			and float(other_metrics.get("rear", 0.0)) >= -14.5
+			and float(other_metrics.get("rear", 0.0)) <= -13.5,
+			str(other_metrics))
 	var rifle_texture: Texture2D = null
 	for value in HangarAssets.module_layers(catalog.make_module(10, 1), 1):
 		var layer := value as Dictionary
@@ -1943,30 +2238,15 @@ func _test_hd_turret_l1_model() -> void:
 			_check("queue du laser sur la bouche HD",
 				tail.distance_to(origin) <= 0.1,
 				"queue %s / bouche %s" % [tail, origin])
-	# Les niveaux suivants gardent le pré-roulement de trois pas de Bullet.as.
+	# Les niveaux 6 à 10 ne passent plus par ce tir de balle : ils chargent
+	# leur canon puis créent un faisceau continu.
 	for other_level in [6, 10]:
-		var other_state := _default_state()
-		other_state.add_module(15, other_level, "ship", Vector2i(3, 2))
-		var other_controller := _controller(other_state)
-		var other_laser := _module_of_type(other_controller, 15)
-		var kept_advance := other_laser != null
-		if other_laser != null:
-			other_controller.debug_activate_objective()
-			other_controller.objective.position = other_laser.position + Vector2(0, -120)
-			other_controller.objective.active = true
-			other_laser.current_delay = 0
-			other_laser.current_bullet = 1
-			other_laser.gun.angle = -PI / 2.0
-			other_laser.gun.target = other_controller.objective
-			var other_origin := other_laser.gun.muzzle_position()
-			other_controller.weapons._shoot(other_laser)
-			if not other_controller.projectiles.projectiles.is_empty():
-				var other_projectile: GameProjectile = \
-					other_controller.projectiles.projectiles.back() as GameProjectile
-				kept_advance = other_projectile.position.distance_to(
-					other_origin + Vector2(0, -30.0)) <= 0.01
-		_check("laser niveau %d conserve le pré-roulement" % other_level,
-			kept_advance, "position inattendue")
+		var other_module := catalog.make_module(15, other_level)
+		var other_laser := GameShipModule.new()
+		other_laser.setup(other_module)
+		_check("laser niveau %d passe au faisceau chargé" % other_level,
+			other_laser.uses_charged_laser()
+			and other_laser.charged_laser_beam_frames() > 0)
 	_end()
 
 

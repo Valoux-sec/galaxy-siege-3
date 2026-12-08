@@ -4,7 +4,8 @@ extends Control
 ##
 ## Le HUD reprend les éléments réellement présents dans l'objet `UIpanel` de la
 ## scène `level1` : compteur de cristaux (750/18), bouton retour (780/447),
-## jauge de carburant (801/386, 801/400, 804/383) et joystick (70/412).
+## jauge de carburant et joystick (70/412). La petite jauge d'origine est
+## remplacée par le grand cadre fourni `fuelreserve.png`, à droite.
 ## La vie n'est PAS une barre globale dans l'original : chaque module porte sa
 ## barre de PV, dessinée par GameView. Les boucliers sont des modules et sont
 ## donc représentés par leurs propres PV.

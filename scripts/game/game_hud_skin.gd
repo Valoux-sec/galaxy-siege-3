@@ -59,32 +59,39 @@ static func _draw_wave_banner(overlay: Control, controller: GameController) -> v
 		GEOMETRY.WAVE_WIDTH, GEOMETRY.WAVE_SIZE, GEOMETRY.WAVE_COLOR)
 
 
+## Couleur du carburant : ambre normal, rouge pulsé sous le seuil d'alerte.
+## Isolée pour être testable sans rendu.
+static func fuel_reserve_fill_color(ratio: float, flash: float) -> Color:
+	if ratio < GEOMETRY.FUEL_RESERVE_LOW_RATIO:
+		var pulse := 0.7 + 0.3 * sin(flash * GEOMETRY.FUEL_RESERVE_LOW_SPEED)
+		return Color(GEOMETRY.FUEL_RESERVE_LOW_COLOR.r,
+			GEOMETRY.FUEL_RESERVE_LOW_COLOR.g, GEOMETRY.FUEL_RESERVE_LOW_COLOR.b,
+			GEOMETRY.FUEL_RESERVE_LOW_COLOR.a * pulse)
+	return GEOMETRY.FUEL_RESERVE_FILL_COLOR
+
+
 static func _draw_fuel(overlay: Control, controller: GameController, flash: float) -> void:
+	var frame := HangarAssets.fuel_reserve_art()
+	if frame == null:
+		return
 	var ship := controller.ship
 	var total := float(maxi(1, ship.total_fuel))
 	var ratio := clampf(ship.current_fuel / total, 0.0, 1.0)
-	var top := HangarAssets.texture(GEOMETRY.FUEL_TOP,
-		controller.state.time_frames / 5 % 8)
-	var bar := HangarAssets.texture(GEOMETRY.FUEL_BAR)
-	var cap := HangarAssets.texture(GEOMETRY.FUEL_CAP)
+	# La fenêtre du cadre est semi-transparente : un fond sombre rend le
+	# niveau lisible sur le terrain, puis le carburant est dessiné dessous.
+	var window := GEOMETRY.fuel_reserve_inner_window()
+	overlay.draw_rect(window, GEOMETRY.FUEL_RESERVE_BACK_COLOR, true)
 	if ratio > 0.0:
-		if top != null:
-			_draw_centered(overlay, top,
-				Vector2(GEOMETRY.FUEL_TOP_POSITION.x, GEOMETRY.FUEL_BASE_Y - GEOMETRY.FUEL_TOP_TRAVEL * ratio),
-				0.0, Vector2(1, minf(1.0, ratio * 10.0)), Color(1, 1, 1, 1))
-		if bar != null:
-			_draw_centered(overlay, bar,
-				Vector2(GEOMETRY.FUEL_BAR_POSITION.x, GEOMETRY.FUEL_BASE_Y - GEOMETRY.FUEL_BAR_TRAVEL * ratio),
-				0.0, Vector2(1, GEOMETRY.FUEL_BAR_SCALE_Y * ratio), Color(1, 1, 1, 0.9))
-	if cap != null:
-		_draw_centered(overlay, cap, GEOMETRY.FUEL_CAP_POSITION, 0.0, Vector2.ONE,
-			Color(1, 1, 1, 1))
-	if ratio < GEOMETRY.FUEL_LOW_RATIO:
-		var alpha := GEOMETRY.FUEL_LOW_BASE_ALPHA + GEOMETRY.FUEL_LOW_PULSE_ALPHA * sin(flash * GEOMETRY.FUEL_LOW_SPEED)
-		overlay.draw_string(HangarAssets.font(), GEOMETRY.FUEL_LOW_POSITION, "FUEL",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, GEOMETRY.FUEL_LOW_SIZE,
-			Color(GEOMETRY.FUEL_LOW_COLOR.r, GEOMETRY.FUEL_LOW_COLOR.g,
-				GEOMETRY.FUEL_LOW_COLOR.b, alpha))
+		var fill := GEOMETRY.fuel_reserve_fill_rect(ratio)
+		var fill_color := fuel_reserve_fill_color(ratio, flash)
+		overlay.draw_rect(fill, fill_color, true)
+		overlay.draw_rect(Rect2(fill.position.x, fill.position.y, fill.size.x,
+			GEOMETRY.FUEL_RESERVE_SURFACE_HEIGHT),
+			GEOMETRY.FUEL_RESERVE_FILL_TOP_COLOR, true)
+	var frame_size := frame.get_size()
+	if frame_size.x > 0.0 and frame_size.y > 0.0:
+		_draw_centered(overlay, frame, GEOMETRY.FUEL_RESERVE_CENTER, 0.0,
+			GEOMETRY.FUEL_RESERVE_IMAGE_SIZE / frame_size, Color(1, 1, 1, 1))
 
 
 static func _draw_fuel_alert(overlay: Control, timer: float) -> void:

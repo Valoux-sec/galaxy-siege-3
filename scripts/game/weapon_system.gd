@@ -46,10 +46,10 @@ func update(time_frames: int) -> void:
 		if module == null or not module.can_shoot():
 			continue
 		var gun := module.gun
-		if module.current_delay < -module.delay:
-			module.current_bullet = module.bullets_per_volley
+		if module.uses_charged_laser():
+			_update_charged_laser_timers(module)
 		else:
-			module.current_delay -= 1
+			_update_standard_timers(module)
 		if gun.target != null:
 			if not gun.target.is_targetable():
 				gun.target = null
@@ -59,11 +59,102 @@ func update(time_frames: int) -> void:
 			gun.target = _find_target(module)
 			if gun.target != null:
 				acquisition_events += 1
+		# Une cible perdue pendant la charge annule la charge ; le faisceau
+		# déjà actif, lui, termine sa durée puis laisse la recharge repartir.
+		if module.uses_charged_laser() and module.laser_charge_frames > 0 \
+				and gun.target == null:
+			module.reset_laser_state()
+			module.current_delay = 0
 		gun.rotate_step(gun.rotation_speed)
 		gun.update_recoil()
-		if module.current_delay <= 0 and gun.target != null:
+		if module.uses_charged_laser():
+			_update_charged_laser(module)
+		elif module.current_delay <= 0 and gun.target != null:
 			if gun.aim_error() <= gun.rotation_speed + 0.0001:
 				_shoot(module)
+
+
+func _update_standard_timers(module: GameShipModule) -> void:
+	## Comportement historique des armes à projectile : le compteur peut
+	## devenir négatif et remettre une salve en réserve.
+	if module.current_delay < -module.delay:
+		module.current_bullet = module.bullets_per_volley
+	else:
+		module.current_delay -= 1
+
+
+func _update_charged_laser_timers(module: GameShipModule) -> void:
+	## Le Laser chargé ne décrémente pas `current_delay` pendant la charge ni
+	## pendant le faisceau : la recharge ne commence qu'à la fin du faisceau.
+	if module.laser_beam_frames > 0:
+		module.laser_beam_frames -= 1
+		if module.laser_beam_frames <= 0:
+			_set_charged_cooldown(module)
+	elif module.laser_charge_frames > 0:
+		module.laser_charge_frames -= 1
+	elif module.current_delay > 0:
+		module.current_delay -= 1
+
+
+func _update_charged_laser(module: GameShipModule) -> void:
+	var gun := module.gun
+	if gun == null or module.laser_beam_frames > 0:
+		return
+	# Une charge en cours est identifiée par son total non nul. Quand le
+	# compteur atteint zéro, le faisceau démarre dans cette même frame.
+	if module.laser_charge_total > 0:
+		if gun.target == null:
+			module.reset_laser_state()
+			return
+		if module.laser_charge_frames <= 0:
+			_start_charged_beam(module)
+		return
+	if module.current_delay > 0:
+		return
+	if gun.target == null or gun.aim_error() > gun.rotation_speed + 0.0001:
+		return
+	module.laser_charge_total = module.charged_laser_charge_frames()
+	module.laser_charge_frames = module.laser_charge_total
+
+
+func _start_charged_beam(module: GameShipModule) -> void:
+	## Appelé quand la charge vient d'atteindre zéro. Le projectile-faisceau
+	## garde la durée et se met à jour dans ProjectileSystem.
+	var gun := module.gun
+	if gun == null or projectiles == null:
+		module.reset_laser_state()
+		return
+	var duration := module.charged_laser_beam_frames()
+	module.reset_laser_state()
+	# Le module est l'unique horloge du faisceau : le projectile lit ce
+	# compteur et `WeaponSystem` le fait avancer jusqu'à la recharge.
+	module.laser_beam_frames = duration
+	var projectile := projectiles.spawn_laser_beam(module, gun.muzzle_position(),
+		gun.angle)
+	if projectile == null:
+		module.reset_laser_state()
+		return
+	gun.kick()
+	shot_events.append({
+		"module": module.id,
+		"type": module.type_id,
+		"damage": module.damage,
+		"angle": gun.angle,
+		"target": gun.target.id if gun.target != null else "",
+		"projectile": "laser_beam",
+		"bulletType": module.bullet_type,
+		"cooldown": 0,
+		"beam": true,
+		"duration": duration,
+	})
+
+
+func _set_charged_cooldown(module: GameShipModule) -> void:
+	module.current_delay = maxi(module.delay, 10)
+	module.current_bullet = module.bullets_per_volley
+	if ship != null and ship.improve_firerate > 0:
+		module.current_delay = int(float(module.current_delay)
+			- float(module.current_delay) / 4.0 * float(ship.improve_firerate))
 
 
 func _shoot(module: GameShipModule) -> void:

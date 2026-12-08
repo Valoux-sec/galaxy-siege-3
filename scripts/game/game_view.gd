@@ -76,6 +76,7 @@ func _draw() -> void:
 	_draw_boss_taker()
 	_draw_boss_health()
 	_draw_ship_body()
+	_draw_laser_charges()
 	# Le champ de force reste au-dessus de la coque, mais assez transparent
 	# pour laisser lire les modules.
 	_draw_shield_fields()
@@ -598,6 +599,13 @@ func _draw_shield_fields() -> void:
 			Color(0.78, 0.95, 1.0, 0.10 + 0.22 * ratio), 1.5, true)
 
 
+func _should_draw_rocket_layer(module: GameShipModule, layer: Dictionary) -> bool:
+	## Module.updateLogic : Gun.shoot cache la roquette chargée au tir ; elle
+	## réapparaît quand currentDelay < delay / 2. Le test reste unique pour
+	## les modules du vaisseau et ceux des ailes de support.
+	return not bool(layer.get("rocket", false)) or module.loaded_rocket_visible()
+
+
 func _draw_support_wings() -> void:
 	if controller == null:
 		return
@@ -627,6 +635,8 @@ func _draw_support_wings() -> void:
 				var layer := layer_value as Dictionary
 				var texture := layer.get("texture", null) as Texture2D
 				if texture == null:
+					continue
+				if not _should_draw_rocket_layer(module, layer):
 					continue
 				var offset := layer.get("offset", Vector2.ZERO) as Vector2
 				var scale_value := layer.get("scale", Vector2.ONE) as Vector2
@@ -911,6 +921,8 @@ func _draw_module(module: GameShipModule) -> void:
 		var texture := layer.get("texture", null) as Texture2D
 		if texture == null:
 			continue
+		if not _should_draw_rocket_layer(module, layer):
+			continue
 		var offset := layer.get("offset", Vector2.ZERO) as Vector2
 		var rotation := float(layer.get("rotation", 0.0))
 		var scale_value := layer.get("scale", Vector2.ONE) as Vector2
@@ -979,6 +991,44 @@ func _draw_module_health(module: GameShipModule, screen: Vector2) -> void:
 		Vector2(1, ratio * 1.5), Color(1, 1, 1, 0.88))
 
 
+func _draw_laser_charges() -> void:
+	## Le Laser chargé (niveaux 6 à 10) accumule son énergie à la bouche avant
+	## le faisceau. Le cercle se ferme et grossit avec `laserCharge`.
+	if controller == null or controller.ship == null:
+		return
+	var frames := float(controller.state.time_frames)
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module == null or not module.alive or not module.uses_charged_laser():
+			continue
+		if module.laser_charge_frames <= 0 or module.gun == null:
+			continue
+		var muzzle := module.gun.muzzle_position() - controller.camera
+		var direction := Vector2.RIGHT.rotated(module.gun.angle)
+		var progress := module.laser_charge_ratio()
+		var pulse := 0.75 + 0.25 * sin(frames * 0.35)
+		var radius := 7.0 + progress * 12.0
+		draw_circle(muzzle, radius + 4.0,
+			Color(0.18, 0.62, 1.0, (0.10 + progress * 0.14) * pulse),
+			true, -1.0, true)
+		draw_arc(muzzle, radius + 2.0, 0.0, TAU, 32,
+			Color(0.28, 0.62, 1.0, 0.18 + 0.12 * progress), 3.0, true)
+		draw_arc(muzzle, radius, -PI / 2.0,
+			-PI / 2.0 + TAU * maxf(progress, 0.04), 28,
+			Color(0.62, 0.95, 1.0, 0.62 + 0.3 * progress), 2.5, true)
+		draw_circle(muzzle, 2.5 + progress * 2.5,
+			Color(0.82, 0.99, 1.0, 0.7 + 0.25 * progress), true, -1.0, true)
+		draw_line(muzzle, muzzle + direction * (6.0 + progress * 14.0),
+			Color(0.5, 0.92, 1.0, 0.42 + 0.3 * progress), 2.0, true)
+		for index in range(4):
+			var spark_angle := frames * 0.08 + float(index) * PI / 2.0
+			var inner := radius + 1.0
+			var outer := radius + 4.0 + 3.0 * pulse
+			draw_line(muzzle + Vector2.RIGHT.rotated(spark_angle) * inner,
+				muzzle + Vector2.RIGHT.rotated(spark_angle) * outer,
+				Color(0.6, 0.94, 1.0, 0.35 + 0.35 * progress), 1.2, true)
+
+
 func _draw_projectiles() -> void:
 	for value in controller.projectiles.projectiles:
 		var projectile := value as GameProjectile
@@ -986,6 +1036,23 @@ func _draw_projectiles() -> void:
 			continue
 		var screen := projectile.position - controller.camera
 		if screen.x < -30 or screen.y < -30 or screen.x > 850 or screen.y > 510:
+			continue
+		if projectile.kind == "laser_beam":
+			# Faisceau cyan à trois épaisseurs : halo, corps et cœur blanc.
+			# L'extrémité est la portée de l'arme, pas un projectile mobile.
+			var direction := Vector2.RIGHT.rotated(projectile.rotation)
+			var end := screen + direction * projectile.beam_length
+			var pulse := 0.82 + 0.18 * sin(float(projectile.lifetime) * 0.7)
+			var width := projectile.beam_width
+			draw_line(screen, end, Color(0.12, 0.45, 1.0, 0.16 * pulse),
+				width * 2.0, true)
+			draw_line(screen, end, Color(0.25, 0.82, 1.0, 0.58 * pulse),
+				width, true)
+			draw_line(screen, end, Color(0.86, 1.0, 1.0, 0.95),
+				maxf(2.0, width * 0.32), true)
+			draw_circle(screen, 4.0 + width * 0.18,
+				Color(0.62, 0.95, 1.0, 0.85), true, -1.0, true)
+			draw_circle(end, 3.0, Color(0.55, 0.9, 1.0, 0.7), true, -1.0, true)
 			continue
 		if projectile.kind == "rocket":
 			# Rocket.frame = (niveau - 1) * 2 + 1 : l'image avec feu de la

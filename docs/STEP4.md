@@ -16,7 +16,7 @@ place.
 
 | Livrable | État | Preuve |
 | --- | --- | --- |
-| Boucle de jeu à 60 Hz | fonctionnelle | `GameController.step`, 214 contrôles |
+| Boucle de jeu à 60 Hz | fonctionnelle | `GameController.step`, 630 contrôles |
 | Chargement des 128 niveaux | fonctionnel | `--verify-game`, génération déterministe |
 | Configuration de vaisseau étape 3 | utilisée en jeu | `ShipController.setup` |
 | Contrôle clavier / souris / tactile | fonctionnel | `GameScreen`, `ShipController` |
@@ -27,7 +27,7 @@ place.
 | Interface de partie 820 × 480 | rendue | captures ci-dessous |
 | Victoire et défaite | fonctionnelles | cœur alien / dernière cabine |
 | Architecture étape 5 | prête | `CombatTarget`, registre de cibles |
-| Tests automatisés | OK | 214 contrôles, 18 catégories |
+| Tests automatisés | OK | 630 contrôles, 32 catégories |
 | Captures et comparaison | OK | `docs/renders/game/` |
 | Non-régression étapes 1–3 | OK | commandes de la section 12 |
 
@@ -171,6 +171,12 @@ Règles de tir :
 - acquisition toutes les 16 frames, uniquement quand `time & 15 == 6` ;
 - les roquettes choisissent la cible de plus gros `bounds` ;
 - le laser privilégie une cible qui tire ;
+- à partir du niveau 6, le Laser ne tire plus de balle : il charge 36 frames
+  puis émet un faisceau continu pendant 18, 24, 30, 36 puis 42 frames, ancré
+  à la bouche et orienté par la tourelle. Le faisceau inflige la moitié des
+  dégâts du module (arrondie) tous les 6 frames, traverse les cibles touchées
+  et ne peut pas être tiré sans cible alignée ; les niveaux 1 à 5 gardent le
+  projectile laser ;
 - les autres armes choisissent la cible la plus proche ;
 - une salve de deux balles est espacée de 10 frames ;
 - le délai de départ vaut `delay / 4` ;
@@ -245,8 +251,12 @@ Le HUD reprend les coordonnées de l'objet `UIpanel` :
 
 - cristaux : fond `(750, 18)`, texte à `(761, 17)` ;
 - retour : bouton à `(780, 447)` ;
-- carburant : `f_top` à `(801, 386)`, `f_bar` à `(801, 400)`, `f_cap` à
-  `(804, 383)` ;
+- carburant : l'original utilise `f_top` à `(801, 386)`, `f_bar` à
+  `(801, 400)` et `f_cap` à `(804, 383)` ; le port remplace cette petite jauge
+  par le grand cadre fourni `fuelreserve.png` (image 180 × 240, centre
+  `728/250`, cadre visible environ 124 × 216), dont la fenêtre se remplit selon
+  le carburant global du vaisseau ; sous 18 %, le remplissage rouge pulsé
+  remplace le texte `FUEL` de l'ancienne jauge ;
 - joystick : texture 32 à `(70, 412)`, alpha 1.
 
 Le pointeur d'objectif affiche la direction et la distance en cellules de
@@ -312,7 +322,7 @@ scripts/game/
   game_ui.gd                HUD et panneau de fin
   game_screen.gd            écran, entrées, pas fixe
   game_renderer.gd          captures reproductibles
-  game_tests.gd             214 contrôles
+  game_tests.gd             630 contrôles
 scenes/game.tscn            route `game`
 ```
 
@@ -366,12 +376,12 @@ Résultats :
 
 | Commande | Résultat |
 | --- | --- |
-| `--verify-game` | **214 contrôles, 0 échec**, 18 catégories |
+| `--verify-game` | **630 contrôles, 1 échec préexistant** (bombe) |
 | `--verify-ship` | **160 contrôles, 0 échec** |
-| `--verify-hangar-ui` | **26 contrôles, 0 échec**, dont lancement routé |
+| `--verify-hangar-ui` | **293 contrôles, 0 échec**, dont lancement routé |
 | `--verify-data` | 12 JSON, 0 erreur |
 | `--verify-generators` | 72 textures, 0 échec |
-| `--render-game` | 11 captures 820 × 480, 0 échec |
+| `--render-game` | 16 captures 820 × 480, 0 échec |
 | `--render-all` | 11 scènes, 0 échec |
 | `--render-hangar` | 4 captures, 0 échec |
 | `compare_renders.py` | OK |
@@ -389,15 +399,17 @@ Les tests jeu couvrent :
 6. caméra et bornes ;
 7. six armes avec dégâts, vitesses et projectiles distincts ;
 8. cadence, acquisition, salves et bonus `CABIN_1` ;
-9. plafond, suppression et hors-monde des projectiles ;
-10. collisions et application des dégâts ;
-11. boucliers, régénération et PV par module ;
-12. défaite par la dernière cabine ;
-13. victoire par le cœur alien ;
-14. transitions `READY`/`PLAYING`/`WON`/`LOST` ;
-15. ressources, ramassage, capacité du grappin et carburant ;
-16. textures et polices de partie ;
-17. plusieurs niveaux et plusieurs configurations de vaisseau.
+9. Laser chargé des niveaux 6 à 10 : charge de 36 frames, faisceau de 18,
+   24, 30, 36 puis 42 frames, dégâts par tick et disparition en fin de durée ;
+10. plafond, suppression et hors-monde des projectiles ;
+11. collisions et application des dégâts ;
+12. boucliers, régénération et PV par module ;
+13. défaite par la dernière cabine ;
+14. victoire par le cœur alien ;
+15. transitions `READY`/`PLAYING`/`WON`/`LOST` ;
+16. ressources, ramassage, capacité du grappin et carburant ;
+17. textures et polices de partie ;
+18. plusieurs niveaux et plusieurs configurations de vaisseau.
 
 Le test de lancement du hangar clique réellement sur `LAUNCH` : il vérifie le
 signal, la route `game`, l'instanciation de `GameScreen`, la configuration du
@@ -405,16 +417,29 @@ vaisseau et les cinq armes de la démo.
 
 ### 13.1 Captures
 
-Les 11 PNG sont dans `docs/renders/game/` :
+Les 16 captures de `--render-game` sont dans `docs/renders/game/` :
 
 - `launch-default.png` — lancement réel du vaisseau par défaut en bas du
   niveau 1 ;
 - `level1-start.png` — vaisseau de démonstration au centre ;
+- `fuel-low.png` — jauge globale à 10 %, remplissage rouge pulsé ;
+- `fuel-empty.png` — jauge globale vide, fond sombre ;
 - `level1-flight.png` — poussée haut/droite, rotation et inertie ;
-- `level1-combat.png` — cinq armes face au cœur ;
-- `weapon-rifle.png`, `weapon-laser.png`, `weapon-rocket.png` — armes isolées ;
+- `level1-combat.png` — quatre projectiles laser/plasma vers le cœur ; la
+  roquette est chargée au repos ;
+- `weapon-rifle.png`, `weapon-laser.png` — armes isolées ;
+- `weapon-laser-charge.png` — Laser niveau 6 pendant la charge de son canon ;
+- `weapon-laser-beam.png` — faisceau cyan continu après la charge, ancré à la
+  bouche et traversant le cœur alien ;
+- `weapon-rocket.png` — lance-roquettes monté, roquette chargée à l'échelle
+  du module, recouvrant le boîtier comme `Module_rock` dans l'original ;
+- `weapon-rocket-flight.png` — projectile complet en vol, module vide
+  pendant la première moitié de la recharge ;
 - `victory.png`, `defeat.png` — panneaux de fin ;
-- `level30-catalog.png`, `level127.png` — autres dimensions et configurations ;
+- `level30-catalog.png`, `level127.png` — autres dimensions et configurations.
+
+Autres références dans le même dossier :
+
 - `interactive-launch.png` — route `game` dans une fenêtre 1280 × 720
   (scène 820 × 480 centrée) ;
 - `comparison.png` — planche référence statique + captures ;

@@ -9,6 +9,8 @@ extends RefCounted
 ##   la bouche) ;
 ## - roquette : vitesse initiale 2,5 (composantes sin/cos comme Rocket.as),
 ##   accélération vers 8 par pas de 0,2, quatre redirections, cône d'explosion ;
+## - laser chargé (niveaux 6 à 10) : faisceau ancré à la bouche du canon,
+##   qui blesse les cibles traversées à intervalle régulier pendant sa durée ;
 ## - champ de force : un tir ennemi qui entre dans le rond d'un bouclier 20/40
 ##   est arrêté sur le cercle puis renvoyé vers l'extérieur.
 
@@ -18,6 +20,8 @@ const WORLD_MARGIN := 400.0
 ## queue du trait sur la bouche quand le canon HD est plus long que la
 ## distance de pré-roulement d'origine.
 const LASER_BEAM_WIDTH := 9.0
+## Cadence de dégâts du faisceau chargé : une frappe toutes les 6 frames.
+const LASER_BEAM_TICK_FRAMES := 6
 
 var kind := "bullet"
 var position := Vector2.ZERO
@@ -32,6 +36,15 @@ var redirects := MAX_REDIRECTS
 var alpha := 1.0
 var scale := 0.6
 var stretch := 1.0
+# Faisceau chargé : il reste attaché au canon pendant que le module compte
+# `laser_beam_frames`, son unique horloge de durée. `beam_hit_events` est vidé
+# par ProjectileSystem après chaque frame.
+var beam_owner: GameShipModule = null
+var beam_length := 0.0
+var beam_width := 10.0
+var beam_tick := 0
+var beam_damage := 1
+var beam_hit_events: Array = []
 var rotation := 0.0
 var lifetime := 0
 var finished := false
@@ -82,6 +95,35 @@ func setup_bullet(origin: Vector2, angle: float, damage_value: int,
 		previous_position = position
 
 
+func setup_laser_beam(origin: Vector2, angle: float,
+		owner_module: GameShipModule) -> void:
+	## Faisceau du Laser chargé : sa position et son angle sont relus sur le
+	## canon à chaque frame, donc le rayon suit la tourelle et le vaisseau.
+	kind = "laser_beam"
+	position = origin
+	previous_position = origin
+	damage = maxi(1, owner_module.damage)
+	beam_damage = maxi(1, int(round(float(damage) * 0.5)))
+	beam_owner = owner_module
+	beam_length = maxf(1.0, owner_module.weapon_range)
+	beam_width = 10.0 + float(maxi(0, owner_module.level - 6))
+	beam_tick = 0
+	beam_hit_events.clear()
+	owner_type = owner_module.type_id
+	owner_id = owner_module.id
+	level = owner_module.level
+	bullet_type = owner_module.bullet_type
+	target = owner_module.gun.target if owner_module.gun != null else null
+	speed = 0.0
+	velocity = Vector2.ZERO
+	rotation = angle
+	scale = 1.0
+	alpha = 1.0
+	lifetime = 0
+	finished = false
+	redirects = 0
+
+
 func setup_enemy(origin: Vector2, angle: float, damage_value: int,
 		bullet_type_value: int, target_ref: CombatTarget) -> void:
 	kind = "enemy_bullet"
@@ -129,6 +171,9 @@ func setup_rocket(origin: Vector2, angle: float, damage_value: int,
 
 func update_logic(world_size: Vector2, targets: Array, effects: Array,
 		shields: Array = []) -> void:
+	if kind == "laser_beam":
+		_update_laser_beam(targets, effects)
+		return
 	previous_position = position
 	lifetime += 1
 	if is_enemy and not reflected and not shields.is_empty():
@@ -140,6 +185,56 @@ func update_logic(world_size: Vector2, targets: Array, effects: Array,
 		_update_rocket(world_size, targets, effects)
 	else:
 		_update_bullet(world_size, targets, effects)
+
+
+func _update_laser_beam(targets: Array, effects: Array) -> void:
+	previous_position = position
+	lifetime += 1
+	if beam_owner == null or not beam_owner.alive or beam_owner.gun == null:
+		finished = true
+		return
+	# Le faisceau est solidaire de la bouche et de l'angle courant : il suit
+	# la tourelle pendant toute sa durée, sans créer de projectile par frame.
+	var gun := beam_owner.gun
+	position = gun.muzzle_position()
+	rotation = gun.angle
+	# La durée est vérifiée avant les dégâts : la frame où le module passe à
+	# zéro ne doit pas infliger un tick supplémentaire.
+	if not beam_owner.is_laser_beam_active():
+		finished = true
+		return
+	if beam_tick <= 0:
+		_damage_beam_targets(targets, effects)
+		# Le compteur part à 5 pour que deux impacts soient séparés de six
+		# frames exactement (le premier tombe à la création du faisceau).
+		beam_tick = LASER_BEAM_TICK_FRAMES - 1
+	else:
+		beam_tick -= 1
+
+
+func _damage_beam_targets(targets: Array, effects: Array) -> void:
+	var start := position
+	var end := start + Vector2.RIGHT.rotated(rotation) * beam_length
+	var direction := Vector2.RIGHT.rotated(rotation)
+	for value in targets:
+		var target_value := value as CombatTarget
+		if target_value == null \
+				or not CollisionSystem.segment_hits_target(start, end, target_value,
+					beam_width * 0.5):
+			continue
+		if target_value.has_method("set_hit_direction"):
+			target_value.set_hit_direction(direction)
+		var applied := target_value.take_damage(beam_damage)
+		if applied <= 0:
+			continue
+		effects.append(GameEffect.create_hit(target_value.position, applied, direction))
+		beam_hit_events.append({
+			"target": target_value.id,
+			"damage": applied,
+			"kind": "laser_beam",
+			"ownerType": owner_type,
+			"position": [target_value.position.x, target_value.position.y],
+		})
 
 
 func _update_bullet(world_size: Vector2, targets: Array, effects: Array) -> void:
@@ -263,7 +358,7 @@ func _step_to(current: float, goal: float, step: float) -> float:
 
 
 func to_dict() -> Dictionary:
-	return {
+	var data := {
 		"kind": kind,
 		"position": [position.x, position.y],
 		"velocity": [velocity.x, velocity.y],
@@ -276,3 +371,7 @@ func to_dict() -> Dictionary:
 		"reflected": reflected,
 		"deflectedBy": deflected_by,
 	}
+	if kind == "laser_beam":
+		data["beamFrames"] = beam_owner.laser_beam_frames if beam_owner != null else 0
+		data["beamLength"] = beam_length
+	return data

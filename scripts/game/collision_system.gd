@@ -20,6 +20,26 @@ static func projectile_hits_target(point: Vector2, target: CombatTarget) -> bool
 	return circle_hit(point, target.bounds, target)
 
 
+static func point_segment_distance(point: Vector2, start: Vector2, end: Vector2) -> float:
+	## Distance minimale d'un point au segment, utilisée par les faisceaux.
+	var segment := end - start
+	var length_squared := segment.length_squared()
+	if length_squared <= 0.000001:
+		return point.distance_to(start)
+	var t := clampf((point - start).dot(segment) / length_squared, 0.0, 1.0)
+	return point.distance_to(start + segment * t)
+
+
+static func segment_hits_target(start: Vector2, end: Vector2, target: CombatTarget,
+		padding: float = 0.0) -> bool:
+	## Un faisceau touche un disque de combat si son axe passe à moins de
+	## `bounds + padding` du centre.
+	if target == null or not target.is_targetable():
+		return false
+	return point_segment_distance(target.position, start, end) \
+		<= target.bounds + maxf(0.0, padding)
+
+
 static func segment_hits_ground(start: Vector2, end: Vector2, terrain: TerrainGenerator,
 		step: float = 10.0) -> bool:
 	if terrain == null:

@@ -60,6 +60,23 @@ func spawn_weapon_projectile(module: GameShipModule, origin: Vector2, angle: flo
 	return projectile
 
 
+func spawn_laser_beam(module: GameShipModule, origin: Vector2,
+		angle: float) -> GameProjectile:
+	## Faisceau du Laser chargé : un seul objet par tir, contrairement aux
+	## projectiles standards, mais il reste dans le pool et compte comme un
+	## tir pour les statistiques et le rendu.
+	if module == null or not module.can_shoot() or projectiles.size() >= MAX_PROJECTILES:
+		return null
+	var projectile := GameProjectile.new()
+	projectile.setup_laser_beam(origin, angle, module)
+	projectiles.append(projectile)
+	shots += 1
+	created_total += 1
+	var type_key := str(module.type_id)
+	spawns_by_type[type_key] = int(spawns_by_type.get(type_key, 0)) + 1
+	return projectile
+
+
 func spawn_enemy_projectile(origin: Vector2, angle: float, damage_value: int,
 		bullet_type_value: int, target: CombatTarget) -> GameProjectile:
 	if projectiles.size() >= MAX_PROJECTILES:
@@ -100,9 +117,17 @@ func update(targets: Array, shields: Array) -> void:
 			continue
 		var before := value.damage
 		value.update_logic(world_size, targets, effects, shields)
+		# Les impacts du faisceau sont produits à chaque tick, pas seulement
+		# à sa disparition : on les remonte au contrôleur pour les statistiques.
+		if value.kind == "laser_beam" and not value.beam_hit_events.is_empty():
+			for hit in value.beam_hit_events:
+				hits.append(hit)
+			value.beam_hit_events.clear()
 		if value.finished:
 			removed_total += 1
-			if value.target != null:
+			# Un faisceau renseigne déjà ses vrais impacts au fil de ses ticks :
+			# ne pas ajouter ici un "hit" fantôme à pleins dégâts à sa fin.
+			if value.kind != "laser_beam" and value.target != null:
 				hits.append({
 					"target": value.target.id,
 					"damage": before,
@@ -135,6 +160,14 @@ func count_by_kind(kind_value: String) -> int:
 	var count := 0
 	for projectile in projectiles:
 		if (projectile as GameProjectile).kind == kind_value:
+			count += 1
+	return count
+
+
+func count_laser_beams() -> int:
+	var count := 0
+	for projectile in projectiles:
+		if (projectile as GameProjectile).kind == "laser_beam":
 			count += 1
 	return count
 

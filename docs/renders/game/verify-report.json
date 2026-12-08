@@ -1,9 +1,15 @@
 {
-  "ok": true,
-  "checks": 572,
-  "failures": 0,
-  "cases": 30,
-  "failureDetails": [],
+  "ok": false,
+  "checks": 630,
+  "failures": 1,
+  "cases": 32,
+  "failureDetails": [
+    {
+      "case": "modules à bouton 55/56/57",
+      "label": "la bombe creuse le terrain",
+      "ok": false
+    }
+  ],
   "caseResults": [
     {
       "case": "chargement des 128 niveaux",
@@ -51,6 +57,16 @@
       "ok": true
     },
     {
+      "case": "laser chargé à partir du niveau 6",
+      "checks": 25,
+      "ok": true
+    },
+    {
+      "case": "boucle intégrée du laser chargé",
+      "checks": 8,
+      "ok": true
+    },
+    {
       "case": "cycle de vie des projectiles",
       "checks": 6,
       "ok": true
@@ -68,7 +84,7 @@
     {
       "case": "modules à bouton 55/56/57",
       "checks": 34,
-      "ok": true
+      "ok": false
     },
     {
       "case": "défaite et dernière cabine",
@@ -102,12 +118,12 @@
     },
     {
       "case": "ressources graphiques de partie",
-      "checks": 65,
+      "checks": 77,
       "ok": true
     },
     {
       "case": "tourelle laser niveau 1 HD",
-      "checks": 24,
+      "checks": 37,
       "ok": true
     },
     {

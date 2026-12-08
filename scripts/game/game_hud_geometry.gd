@@ -11,9 +11,11 @@
 
 const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 
-## Le HUD reprend les éléments réellement présents dans l'objet `UIpanel` de la
-## scène `level1` : compteur de cristaux (750/18), bouton retour (780/447),
-## jauge de carburant (801/386, 801/400, 804/383) et joystick (70/412).
+## Le HUD reprend les éléments réellement présents dans l'objet `UIpanel` de
+## la scène `level1` : compteur de cristaux (750/18), bouton retour (780/447),
+## jauge de carburant et joystick (70/412). La petite jauge d'origine est
+## remplacée par le grand cadre fourni `fuelreserve.png`, posé à droite de
+## l'aire de jeu ; son verre se remplit selon le carburant global du vaisseau.
 ## La vie n'est PAS une barre globale dans l'original : chaque module porte sa
 ## barre de PV, dessinée par GameView.
 
@@ -21,31 +23,35 @@ const POINTER_TEXTURE := 98
 const CRYSTAL_TEXTURE := 131
 const BACK_TEXTURE := 100
 const JOYSTICK_TEXTURE := 32
-const FUEL_TOP := 114
-const FUEL_BAR := 112
-const FUEL_CAP := 113
 
-## Jauge de carburant : la vie du graphique d'origine (base 412, 58 px de
-## course pour le haut, 27 px pour la barre) est reproduite telle quelle.
 const CRYSTAL_ICON_POSITION := Vector2(750, 18)
 const CRYSTAL_TEXT_POSITION := Vector2(735, 23)
 const CRYSTAL_TEXT_WIDTH := 62.0
 const CRYSTAL_TEXT_SIZE := 13
 const CRYSTAL_TEXT_COLOR := Color(0.6, 0.74, 1.0, 1.0)
-const FUEL_BASE_Y := 412.0
-const FUEL_TOP_TRAVEL := 58.0
-const FUEL_BAR_TRAVEL := 27.0
-const FUEL_BAR_SCALE_Y := 13.5
-const FUEL_TOP_POSITION := Vector2(801, 0.0)  # x seulement, y calculé
-const FUEL_BAR_POSITION := Vector2(801, 0.0)
-const FUEL_CAP_POSITION := Vector2(804, 383)
-const FUEL_LOW_RATIO := 0.18
-const FUEL_LOW_POSITION := Vector2(782, 430)
-const FUEL_LOW_SIZE := 9
-const FUEL_LOW_SPEED := 7.0
-const FUEL_LOW_BASE_ALPHA := 0.35
-const FUEL_LOW_PULSE_ALPHA := 0.35
-const FUEL_LOW_COLOR := Color(1, 0.55, 0.3, 1.0)
+
+## Jauge globale de carburant. Le cadre source fait 864 x 1152 ; sa fenêtre
+## utile et son cadre visible sont donnés en pixels source, puis projetés à la
+## taille de dessin. `FUEL_RESERVE_IMAGE_SIZE` est la taille de l'image
+## complète (marges transparentes comprises) : le cadre visible mesure environ
+## 124 x 216 px. Le centre laisse environ 30 px entre le bord visible et le
+## bord droit. Sous 18 %, le remplissage rouge pulsé remplace le texte « FUEL »
+## de l'ancienne petite jauge.
+const FUEL_RESERVE_IMAGE_SIZE := Vector2(180, 240)
+const FUEL_RESERVE_CENTER := Vector2(728, 250)
+const FUEL_RESERVE_SOURCE_SIZE := Vector2(864, 1152)
+const FUEL_RESERVE_DRAW_SCALE := FUEL_RESERVE_IMAGE_SIZE / FUEL_RESERVE_SOURCE_SIZE
+## Boîte du cadre opaque dans l'image source (bordures métalliques comprises).
+const FUEL_RESERVE_VISIBLE_SOURCE_RECT := Rect2(135, 57, 594, 1038)
+const FUEL_RESERVE_WINDOW_PIXELS := Rect2(249, 237, 365, 770)
+const FUEL_RESERVE_WINDOW_INSET := 2.0
+const FUEL_RESERVE_BACK_COLOR := Color(0.025, 0.04, 0.055, 0.94)
+const FUEL_RESERVE_FILL_COLOR := Color(0.93, 0.5, 0.13, 0.95)
+const FUEL_RESERVE_FILL_TOP_COLOR := Color(1.0, 0.79, 0.3, 0.98)
+const FUEL_RESERVE_LOW_RATIO := 0.18
+const FUEL_RESERVE_LOW_COLOR := Color(1.0, 0.25, 0.12, 0.96)
+const FUEL_RESERVE_LOW_SPEED := 7.0
+const FUEL_RESERVE_SURFACE_HEIGHT := 2.0
 
 ## Bandeau de vague.
 const WAVE_POSITION := Vector2(410, 94)
@@ -188,6 +194,40 @@ const WIN_NAME_SIZE := 9
 const WIN_NAME_COLOR := Color(0.94, 0.96, 1.0, 0.96)
 const WIN_LEVEL_OFFSET := Vector2(-90, 69)
 const WIN_LEVEL_SIZE := 8
+
+
+## Rectangle de l'image complète (marges transparentes du PNG comprises).
+static func fuel_reserve_rect() -> Rect2:
+	return Rect2(FUEL_RESERVE_CENTER - FUEL_RESERVE_IMAGE_SIZE / 2.0,
+		FUEL_RESERVE_IMAGE_SIZE)
+
+
+## Rectangle réellement visible du cadre, en coordonnées écran.
+static func fuel_reserve_visible_rect() -> Rect2:
+	return Rect2(fuel_reserve_rect().position
+		+ FUEL_RESERVE_VISIBLE_SOURCE_RECT.position * FUEL_RESERVE_DRAW_SCALE,
+		FUEL_RESERVE_VISIBLE_SOURCE_RECT.size * FUEL_RESERVE_DRAW_SCALE)
+
+
+## Fenêtre utile du cadre, en coordonnées écran.
+static func fuel_reserve_window() -> Rect2:
+	return Rect2(fuel_reserve_rect().position
+		+ FUEL_RESERVE_WINDOW_PIXELS.position * FUEL_RESERVE_DRAW_SCALE,
+		FUEL_RESERVE_WINDOW_PIXELS.size * FUEL_RESERVE_DRAW_SCALE)
+
+
+## Fenêtre après retrait de la bordure intérieure, utilisée pour le fond et le
+## remplissage afin que les deux restent alignés.
+static func fuel_reserve_inner_window() -> Rect2:
+	return fuel_reserve_window().grow(-FUEL_RESERVE_WINDOW_INSET)
+
+
+## Partie remplie de la fenêtre : le carburant monte depuis le bas.
+static func fuel_reserve_fill_rect(ratio: float) -> Rect2:
+	var window := fuel_reserve_inner_window()
+	var fill_height := window.size.y * clampf(ratio, 0.0, 1.0)
+	return Rect2(window.position.x, window.end.y - fill_height,
+		window.size.x, fill_height)
 
 
 # --- Accès à la géométrie (JSON) -------------------------------------------------
