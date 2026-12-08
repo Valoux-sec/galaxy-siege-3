@@ -1,12 +1,18 @@
 class_name WinRoomOverlay
 extends Control
-
-const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Textes et bouton de `winroom` ; le décor et la planète viennent de la scène.
+##
+## Découpage en trois fichiers (docs/UI-SCREEN-PATTERN.md) :
+##   winroom_geometry.gd : nombres et accès au JSON
+##   winroom_skin.gd     : tout le dessin
+##   winroom_overlay.gd  : ce fichier — état et entrées
+
+const GEOMETRY := preload("res://scripts/menu/winroom_geometry.gd")
+const SKIN := preload("res://scripts/menu/winroom_skin.gd")
 
 signal close_requested
 
-static var CLOSE_RECT := UIGeometry.rect("winroom", "CLOSE_RECT")
+static var CLOSE_RECT := GEOMETRY.close_rect()
 
 var mouse_position := Vector2.ZERO
 var _hover_close := false
@@ -20,15 +26,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	var font := HangarAssets.font()
-	draw_string(font, Vector2(0, 84), DataStore.get_text("CONGRATULATIONS", "default"),
-		HORIZONTAL_ALIGNMENT_CENTER, 820, 26, Color(0.95, 0.9, 1.0, 0.98))
-	draw_string(font, Vector2(0, 112), DataStore.get_text("GALAXYFREE", "default"),
-		HORIZONTAL_ALIGNMENT_CENTER, 820, 14, Color(0.55, 1.0, 0.78, 0.96))
-	draw_string(font, Vector2(0, 444), DataStore.get_text("THANKSFP", "default"),
-		HORIZONTAL_ALIGNMENT_CENTER, 820, 11, Color(0.72, 0.84, 0.92, 0.82))
-	if _hover_close:
-		draw_circle(CLOSE_RECT.get_center(), 30, Color(0.4, 0.92, 0.72, 0.28))
+	SKIN.draw(self, _hover_close)
 
 
 func _gui_input(event: InputEvent) -> void:
