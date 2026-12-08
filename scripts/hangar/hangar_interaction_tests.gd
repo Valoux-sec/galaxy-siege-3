@@ -507,10 +507,10 @@ func _run() -> void:
 	add_child(craft)
 	craft.set_state(_state)
 	var stage_rect := Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE))
-	var command_rects: Array = [CraftOverlay.OK_RECT, CraftOverlay.BACK_RECT]
-	command_rects.append_array(CraftOverlay.ADD_RECTS.values())
-	command_rects.append_array(CraftOverlay.REMOVE_RECTS.values())
-	command_rects.append_array(CraftOverlay.SHOP_RECTS.values())
+	var command_rects: Array = [CraftOverlay.ok_rect(), CraftOverlay.back_rect()]
+	command_rects.append_array(CraftOverlay.add_rects().values())
+	command_rects.append_array(CraftOverlay.remove_rects().values())
+	command_rects.append_array(CraftOverlay.shop_rects().values())
 	var commands_inside := true
 	for rect_value in command_rects:
 		if not stage_rect.encloses(rect_value):
@@ -523,31 +523,31 @@ func _run() -> void:
 	if description_inside:
 		var panel_size := panel_texture.get_size()
 		var portrait_size := portrait_texture.get_size()
-		panel_rect = Rect2(CraftOverlay.DESC_PANEL_POSITION - panel_size / 2.0, panel_size)
+		panel_rect = Rect2(CraftOverlay.desc_panel_position() - panel_size / 2.0, panel_size)
 		description_inside = stage_rect.encloses(panel_rect) \
 			and stage_rect.encloses(Rect2(
-				CraftOverlay.DESC_PORTRAIT_POSITION - portrait_size / 2.0, portrait_size))
+				CraftOverlay.desc_portrait_position() - portrait_size / 2.0, portrait_size))
 	_check("description de l'atelier dans l'écran", description_inside)
-	var engineers_rect := Rect2(CraftOverlay.ENGINEERS_POSITION - Vector2(70, 8),
+	var engineers_rect := Rect2(CraftOverlay.engineers_position() - Vector2(70, 8),
 		Vector2(140, 16))
 	_check("compteur d'ingénieurs dans l'écran", stage_rect.encloses(engineers_rect))
 	_check("compteur d'ingénieurs hors de la description",
 		not panel_rect.intersects(engineers_rect))
-	var radius := CraftOverlay.MAX_PREVIEW_RANGE
+	var radius := CraftOverlay.max_preview_range()
 	_check("cercle de portée borné dans l'écran", stage_rect.encloses(Rect2(
-		CraftOverlay.PREVIEW_POSITION - Vector2(radius, radius),
+		CraftOverlay.preview_position() - Vector2(radius, radius),
 		Vector2(radius * 2.0, radius * 2.0))))
 	_check("portée visuelle exacte puis bornée",
 		is_equal_approx(craft.preview_range_radius(120.0), 120.0)
 			and is_equal_approx(craft.preview_range_radius(420.0), radius))
 	_check("répartition initiale vide", craft.red == 0 and craft.green == 0 and craft.blue == 0)
 	_check("ajout libre quand la couleur est à zéro", craft.can_increase("R"))
-	craft.call("_begin_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
-	craft.call("_end_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
+	craft.call("_begin_press", (CraftOverlay.add_rects()["R"] as Rect2).get_center())
+	craft.call("_end_press", (CraftOverlay.add_rects()["R"] as Rect2).get_center())
 	_check("cristal R alloué", craft.red == 1)
 	_check("aperçu incomplet", craft.preview_module() == null and craft.error_key() == "NEED_GC")
 	for color in ["G", "B"]:
-		var add_rect: Rect2 = CraftOverlay.ADD_RECTS[color]
+		var add_rect: Rect2 = CraftOverlay.add_rects()[color]
 		craft.call("_begin_press", add_rect.get_center())
 		craft.call("_end_press", add_rect.get_center())
 	_check("un cristal de chaque couleur", craft.red == 1 and craft.green == 1
@@ -555,20 +555,20 @@ func _run() -> void:
 	var preview: ShipModule = craft.preview_module()
 	_check("aperçu type 50 niveau 1", preview != null and preview.type_id == 50
 		and preview.level == 1)
-	craft.call("_begin_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
-	craft.call("_end_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
+	craft.call("_begin_press", (CraftOverlay.add_rects()["R"] as Rect2).get_center())
+	craft.call("_end_press", (CraftOverlay.add_rects()["R"] as Rect2).get_center())
 	_check("second cristal R accepté", craft.red == 2)
 	_check("limite d'ingénieurs atteinte", not craft.can_increase("R"))
-	craft.call("_begin_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
-	craft.call("_end_press", (CraftOverlay.ADD_RECTS["R"] as Rect2).get_center())
+	craft.call("_begin_press", (CraftOverlay.add_rects()["R"] as Rect2).get_center())
+	craft.call("_end_press", (CraftOverlay.add_rects()["R"] as Rect2).get_center())
 	_check("troisième cristal R refusé", craft.red == 2)
 	_check("alerte ingénieurs", float(craft.get("_alert_timer")) > 0.0)
-	craft.call("_begin_press", (CraftOverlay.REMOVE_RECTS["R"] as Rect2).get_center())
-	craft.call("_end_press", (CraftOverlay.REMOVE_RECTS["R"] as Rect2).get_center())
+	craft.call("_begin_press", (CraftOverlay.remove_rects()["R"] as Rect2).get_center())
+	craft.call("_end_press", (CraftOverlay.remove_rects()["R"] as Rect2).get_center())
 	_check("cristal R retiré", craft.red == 1)
 	_check("retrait impossible sous un cristal", not craft.remove("R") and craft.red == 1)
 	var store_before := _state.get_store_modules().size()
-	var ok_center := CraftOverlay.OK_RECT.get_center()
+	var ok_center := CraftOverlay.ok_rect().get_center()
 	craft.call("_begin_press", ok_center)
 	craft.call("_end_press", ok_center)
 	var crafted_module: ShipModule = _state.get_store_modules().back()
@@ -598,8 +598,8 @@ func _run() -> void:
 	dry.queue_free()
 	var backs: Array = []
 	craft.back_requested.connect(func() -> void: backs.append(true))
-	craft.call("_begin_press", CraftOverlay.BACK_RECT.get_center())
-	craft.call("_end_press", CraftOverlay.BACK_RECT.get_center())
+	craft.call("_begin_press", CraftOverlay.back_rect().get_center())
+	craft.call("_end_press", CraftOverlay.back_rect().get_center())
 	_check("retour vers le hangar", backs.size() == 1)
 	craft.queue_free()
 
