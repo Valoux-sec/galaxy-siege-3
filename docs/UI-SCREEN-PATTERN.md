@@ -113,16 +113,15 @@ modifiée). Corriger jusqu'à obtenir 0.0000 avant de commiter.
 ## Reste à faire
 
 Découpés : `settings`, `trophyRoom`, `winroom`, `details`, `recordsRoom`,
-`mainMenu`, `gameHud`, `craft` — huit écrans, tous vérifiés à `diff 0.0000` sur
-le test golden-image.
+`mainMenu`, `gameHud`, `craft`, `mapScene` — neuf écrans, tous vérifiés à
+`diff 0.0000` sur le test golden-image.
 
-À découper (même procédure, du plus simple au plus gros) :
+À découper (même procédure) :
 
-| écran | fichier actuel | lignes | note |
+| écran | fichier actuel | lignes | particularité |
 |---|---|---|---|
-| `mapScene` | `scripts/progression/map_overlay.gd` | 765 | défilement, panoramique, décor, liens, panneau d'info ; l'état à passer au skin est `state`, `selected_key`, `model`, `hover_key`, `view_offset`, `grid_shift`, `_time`, `show_info` |
-| `shop` | `scripts/shop/shop_overlay.gd` | 1 306 | inventaire défilant + bandeau de vente |
-| `hangar` | `scripts/hangar/hangar_overlay.gd` | 1 552 | le plus gros : grille, glisser-déposer, HUD, sélection |
+| `shop` | `scripts/shop/shop_overlay.gd` | 1 306 | **dépose le dessin sur des couches séparées** : `_build_layers()` crée deux `ShopLayer` et les `_paint_*(canvas: CanvasItem)` dessinent sur le canvas de la couche, pas sur l'overlay. Le skin doit donc prendre un `CanvasItem` et non un `Control` (les méthodes `draw_*` existent sur les deux). Lire `Data/ui/shop.json` pour les 12 rects déjà extraits. |
+| `hangar` | `scripts/hangar/hangar_overlay.gd` | 1 552 | le plus gros : grille de modules, glisser-déposer, HUD, sélection, vente. Son interaction (`_begin_press` / `_move_pointer` / `_end_press`) est déjà pilotée par `hangar_interaction_tests.gd` via `.call(...)`, donc les noms de méthodes à conserver sont connus. |
 
 Trois raccourcis apparus en découpant les écrans de menu, à reprendre partout :
 
