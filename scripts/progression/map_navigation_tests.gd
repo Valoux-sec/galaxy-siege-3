@@ -97,8 +97,8 @@ func _free_point(overlay: MapOverlay) -> Vector2:
 	for y in range(60, 400, 20):
 		for x in range(40, 780, 20):
 			var point := Vector2(x, y)
-			if MapOverlay.OK_RECT.has_point(point) or MapOverlay.INFO_RECT.has_point(point) \
-					or MapOverlay.CANCEL_RECT.has_point(point):
+			if MapOverlay.ok_rect().has_point(point) or MapOverlay.info_rect().has_point(point) \
+					or MapOverlay.cancel_rect().has_point(point):
 				continue
 			var free := true
 			for value in overlay.model.get("nodes", []):
@@ -137,7 +137,7 @@ func _clickable(node: Dictionary) -> bool:
 	var point := Vector2(float(node["x"]), float(node["y"]))
 	if point.x < 60.0 or point.x > 760.0 or point.y < 60.0 or point.y > 380.0:
 		return false
-	for rect in [MapOverlay.OK_RECT, MapOverlay.INFO_RECT, MapOverlay.CANCEL_RECT]:
+	for rect in [MapOverlay.ok_rect(), MapOverlay.info_rect(), MapOverlay.cancel_rect()]:
 		if (rect as Rect2).grow(40.0).has_point(point):
 			return false
 	return true
@@ -482,7 +482,7 @@ func _test_planet_click() -> void:
 		bool(overlay.button_visibility()["ok"]))
 	_check("la carte n'a pas encore quitté son écran", Router.current_route == "map",
 		Router.current_route)
-	_touch(focus * MapOverlay.OK_RECT.get_center())
+	_touch(focus * MapOverlay.ok_rect().get_center())
 	await get_tree().process_frame
 	_check("le clic OK ouvre le hangar, pas la partie",
 		Router.current_route == "hangar", Router.current_route)
@@ -643,7 +643,7 @@ func _test_cancel_button() -> void:
 	_release(focus * (origin + Vector2(-40, 0)))
 	_check("Annuler visible après un déplacement",
 		bool(overlay.button_visibility()["cancel"]))
-	_touch(focus * MapOverlay.CANCEL_RECT.get_center())
+	_touch(focus * MapOverlay.cancel_rect().get_center())
 	await get_tree().process_frame
 	_check("Annuler recentre la carte",
 		overlay.shift_x == 0

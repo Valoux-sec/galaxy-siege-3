@@ -1,4 +1,6 @@
 extends Control
+
+const MapGeometry := preload("res://scripts/progression/map_geometry.gd")
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Écran de carte (route `map`), d'après MapScene.as.
 ##
@@ -99,7 +101,7 @@ func _on_state_changed() -> void:
 
 func _on_grid_shift_changed(value: Vector2) -> void:
 	if _base_view != null:
-		_base_view.call("set_fill_shift", MapOverlay.GRID_NODE, value)
+		_base_view.call("set_fill_shift", MapGeometry.GRID_NODE, value)
 
 
 func _on_launch_requested(level_x: int, level_y: int) -> void:
