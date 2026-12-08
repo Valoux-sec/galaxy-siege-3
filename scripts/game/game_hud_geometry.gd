@@ -1,0 +1,265 @@
+## Géométrie du HUD de partie et du panneau de victoire (`gameHud`).
+##
+## Trois fichiers par écran (docs/UI-SCREEN-PATTERN.md) :
+##   game_hud_geometry.gd : les nombres (textures, positions, animations)
+##   game_hud_skin.gd     : tout le dessin
+##   game_ui.gd           : état et affichage (nom conservé : `class_name GameUI`
+##                          est référencé par game_screen.gd et les tests)
+##
+## Pas de `class_name` : une classe globale est enregistrée par le cache de
+## l'éditeur, absent d'un export.
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
+
+## Le HUD reprend les éléments réellement présents dans l'objet `UIpanel` de la
+## scène `level1` : compteur de cristaux (750/18), bouton retour (780/447),
+## jauge de carburant (801/386, 801/400, 804/383) et joystick (70/412).
+## La vie n'est PAS une barre globale dans l'original : chaque module porte sa
+## barre de PV, dessinée par GameView.
+
+const POINTER_TEXTURE := 98
+const CRYSTAL_TEXTURE := 131
+const BACK_TEXTURE := 100
+const JOYSTICK_TEXTURE := 32
+const FUEL_TOP := 114
+const FUEL_BAR := 112
+const FUEL_CAP := 113
+
+## Jauge de carburant : la vie du graphique d'origine (base 412, 58 px de
+## course pour le haut, 27 px pour la barre) est reproduite telle quelle.
+const CRYSTAL_ICON_POSITION := Vector2(750, 18)
+const CRYSTAL_TEXT_POSITION := Vector2(735, 23)
+const CRYSTAL_TEXT_WIDTH := 62.0
+const CRYSTAL_TEXT_SIZE := 13
+const CRYSTAL_TEXT_COLOR := Color(0.6, 0.74, 1.0, 1.0)
+const FUEL_BASE_Y := 412.0
+const FUEL_TOP_TRAVEL := 58.0
+const FUEL_BAR_TRAVEL := 27.0
+const FUEL_BAR_SCALE_Y := 13.5
+const FUEL_TOP_POSITION := Vector2(801, 0.0)  # x seulement, y calculé
+const FUEL_BAR_POSITION := Vector2(801, 0.0)
+const FUEL_CAP_POSITION := Vector2(804, 383)
+const FUEL_LOW_RATIO := 0.18
+const FUEL_LOW_POSITION := Vector2(782, 430)
+const FUEL_LOW_SIZE := 9
+const FUEL_LOW_SPEED := 7.0
+const FUEL_LOW_BASE_ALPHA := 0.35
+const FUEL_LOW_PULSE_ALPHA := 0.35
+const FUEL_LOW_COLOR := Color(1, 0.55, 0.3, 1.0)
+
+## Bandeau de vague.
+const WAVE_POSITION := Vector2(410, 94)
+const WAVE_WIDTH := 220.0
+const WAVE_SIZE := 15
+const WAVE_FADE_FRAMES := 30.0
+const WAVE_COLOR := Color(1, 0.62, 0.5, 1.0)
+
+## Alerte carburant (panneau + texte).
+const ALERT_RECT := Rect2(190, 158, 440, 84)
+const ALERT_FILL := Color(0.04, 0.07, 0.1, 0.94)
+const ALERT_BORDER := Color(1.0, 0.48, 0.3, 0.65)
+const ALERT_TITLE_POSITION := Vector2(206, 180)
+const ALERT_TITLE_WIDTH := 408.0
+const ALERT_TITLE_SIZE := 14
+const ALERT_TITLE_COLOR := Color(1.0, 0.78, 0.48, 1.0)
+const ALERT_TEXT_POSITION := Vector2(206, 202)
+const ALERT_TEXT_WIDTH := 408.0
+const ALERT_TEXT_SIZE := 11
+const ALERT_TEXT_LINES := 2
+const ALERT_TEXT_COLOR := Color(0.9, 0.9, 0.86, 1.0)
+const ALERT_FADE_TIME := 0.4
+const ALERT_DURATION := 4.0
+
+## Bouton retour et joystick.
+const BACK_HALO_RADIUS := 29.0
+const BACK_HALO_COLOR := Color(0.32, 0.9, 0.7, 0.25)
+const BACK_SCALE_HOVER := 1.06
+const BACK_ALPHA_HOVER := 1.0
+const BACK_ALPHA_IDLE := 0.82
+const JOYSTICK_CENTER := Vector2(70, 412)
+const JOYSTICK_LIMIT := 46.0
+const JOYSTICK_KNOB_RADIUS := 14
+const JOYSTICK_KNOB_FILL := Color(0.4, 0.92, 0.7, 0.42)
+const JOYSTICK_KNOB_EDGE := Color(0.7, 1, 0.85, 0.9)
+const JOYSTICK_KNOB_WIDTH := 1.5
+const JOYSTICK_ARC_POINTS := 24
+## Le joystick n'agit que dans le quart bas-gauche de l'écran.
+const JOYSTICK_TOUCH_X := 210.0
+const JOYSTICK_TOUCH_Y := 330.0
+
+## Pointeur d'objectif.
+const POINTER_CENTER := Vector2(410, 240)
+const POINTER_EDGE_LEFT := 30.0
+const POINTER_EDGE_RIGHT := 790.0
+const POINTER_EDGE_TOP := 40.0
+const POINTER_EDGE_BOTTOM := 430.0
+const POINTER_MARGIN_Y := Vector2(42.0, 426.0)
+const POINTER_RANGE := 190.0
+const POINTER_SCALE := Vector2(0.75, 0.75)
+const POINTER_TINT := Color(1, 0.45, 0.38, 0.74)
+const POINTER_DISTANCE_DIVISOR := 50.0
+const POINTER_DISTANCE_OFFSET := Vector2(-18, 30)
+const POINTER_DISTANCE_WIDTH := 36.0
+const POINTER_DISTANCE_SIZE := 10
+const POINTER_DISTANCE_COLOR := Color(1, 0.76, 0.62, 0.82)
+const POINTER_MIN_DIRECTION_SQ := 0.001
+
+## Panneau de fin (victoire comme défaite).
+const END_SCRIM := Rect2(0, 0, 820, 480)
+const END_SCRIM_COLOR := Color(0.015, 0.025, 0.045, 0.82)
+const END_PANEL_TITLE_SCALE := Vector2(64.0, 32.0)
+const END_PANEL_TITLE_TINT := Color(0.61, 0.81, 1.0, 1.0)
+const END_SECTOR_POSITION := Vector2(260, 181)
+const END_SECTOR_WIDTH := 300.0
+const END_SECTOR_SIZE := 11
+const END_SECTOR_COLOR := Color(0.65, 0.78, 0.88, 0.9)
+const END_LINES_POSITION := Vector2(260, 220)
+const END_LINES_STEP := 17
+const END_LINES_WIDTH := 300.0
+const END_LINES_SIZE := 11
+const END_LINES_COLOR := Color(0.82, 0.9, 0.95, 0.92)
+const END_PICK_POSITION := Vector2(252, 306)
+const END_PICK_WIDTH := 316.0
+const END_PICK_SIZE := 10
+const END_PICK_COLOR := Color(0.7, 0.96, 0.82, 0.9)
+const END_ERROR_POSITION := Vector2(252, 393)
+const END_ERROR_WIDTH := 316.0
+const END_ERROR_SIZE := 9
+const END_ERROR_COLOR := Color(1.0, 0.62, 0.45, 0.9)
+
+## Animations de la ligne « choisissez une amélioration ».
+const WIN_TIME_STEP := 1.0 / 60.0
+const WIN_MODULE_FRAME_RATE := 8.0
+const WIN_MODULE_FRAME_OFFSET := 4.0
+const WIN_HIGHLIGHT_FRAME_RATE := 6.0
+const WIN_HIGHLIGHT_FRAME_OFFSET := 3.0
+
+## LevelCongrats / win_panel (objet 133 de l'APK).
+const WIN_PANEL_SCALE_X := 8.0
+const WIN_PANEL_SCALE_Y := 5.0
+const WIN_MODULE_SCALE := 0.8
+const WIN_MODULE_ROTATION := -PI / 2.0  # -90°
+const WIN_SLICE9_ANIM := 10
+const WIN_TITLE_ANIM := 5
+const WIN_BTN_ANIM := 144
+const WIN_ARROW_ANIM := 1
+const WIN_HIGHLIGHT_ANIM := 1
+
+## Deux emplacements de récompense : positions, rectangles de choix.
+const REWARD_RECTS := [Rect2(252, 314, 316, 32), Rect2(252, 350, 316, 32)]
+
+## Cartes de récompense (mode remplacement, hors panneau LevelCongrats).
+const REWARD_CARD_FILL := Color(0.09, 0.16, 0.2, 0.92)
+const REWARD_CARD_HOVER_FILL := Color(0.35, 1.0, 0.7, 0.3)
+const REWARD_CARD_EDGE := Color(0.3, 0.92, 0.68, 0.95)
+const REWARD_CARD_PULSE_BASE := 0.5
+const REWARD_CARD_PULSE_AMPLITUDE := 0.25
+const REWARD_CARD_PULSE_SPEED := 6.0
+const REWARD_CARD_EDGE_HOVER := 2.0
+const REWARD_CARD_EDGE_IDLE := 1.0
+const REWARD_TITLE_OFFSET := Vector2(12, 16)
+const REWARD_TITLE_SIZE := 11
+const REWARD_TITLE_COLOR := Color(0.9, 0.92, 1.0, 0.96)
+const REWARD_LEVEL_OFFSET := Vector2(12, 30)
+const REWARD_LEVEL_SIZE := 9
+const REWARD_LEVEL_COLOR := Color(0.58, 0.82, 0.74, 0.9)
+## Aperçu du module dans la carte : mémo décalage du hangar, sans rotation.
+const REWARD_ICON_SCALE := 0.42
+const REWARD_ICON_ANCHOR := Vector2(-28, 17)
+## La barre de PV statique du module est sautée (comme la boutique et le vol).
+const HEALTH_BAR_OFFSET := Vector2(-18, 0)
+const HEALTH_BAR_SCALE := Vector2(1, 1.5)
+const MODULE_LAYER_TINT := Color(1, 1, 1, 0.95)
+
+## Slot de récompense du panneau de victoire.
+const WIN_SLOT_TINT := Color(1, 1, 1, 0.95)
+const WIN_ARROW_TINT := Color(1, 1, 1, 0.7)
+const WIN_HIGHLIGHT_PULSE_BASE := 0.57
+const WIN_HIGHLIGHT_PULSE_AMPLITUDE := 0.2
+const WIN_HIGHLIGHT_PULSE_SPEED := 4.0
+const WIN_BUTTON_SCALE_HOVER := 1.05
+const WIN_BUTTON_HOVER_FILL := Color(0.35, 1.0, 0.7, 0.35)
+const WIN_BUTTON_GROW := 3.0
+const WIN_BUTTON_ALPHA_HOVER := 1.0
+const WIN_BUTTON_ALPHA_IDLE := 0.92
+const WIN_NAME_OFFSET := Vector2(-90, 55)
+const WIN_NAME_WIDTH := 180.0
+const WIN_NAME_SIZE := 9
+const WIN_NAME_COLOR := Color(0.94, 0.96, 1.0, 0.96)
+const WIN_LEVEL_OFFSET := Vector2(-90, 69)
+const WIN_LEVEL_SIZE := 8
+
+
+# --- Accès à la géométrie (JSON) -------------------------------------------------
+
+static func back_rect() -> Rect2:
+	return UIGeometry.rect("gameHud", "BACK_RECT")
+
+
+static func win_panel_center() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_PANEL_CENTER")
+
+
+static func win_title_pos() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_TITLE_POS")
+
+
+static func win_ok_pos() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_OK_POS")
+
+
+static func win_ok_rect() -> Rect2:
+	return UIGeometry.rect("gameHud", "WIN_OK_RECT")
+
+
+static func win_reward_btn_left() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_REWARD_BTN_LEFT")
+
+
+static func win_reward_btn_right() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_REWARD_BTN_RIGHT")
+
+
+static func win_reward_btn_rect_size() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_REWARD_BTN_RECT_SIZE")
+
+
+static func win_module_left_pos() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_MODULE_LEFT_POS")
+
+
+static func win_module_right_pos() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_MODULE_RIGHT_POS")
+
+
+static func win_arrow_left_pos() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_ARROW_LEFT_POS")
+
+
+static func win_arrow_right_pos() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_ARROW_RIGHT_POS")
+
+
+static func win_highlight_left_pos() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_HIGHLIGHT_LEFT_POS")
+
+
+static func win_highlight_right_pos() -> Vector2:
+	return UIGeometry.vector("gameHud", "WIN_HIGHLIGHT_RIGHT_POS")
+
+
+## Rectangle de sélection d'un bouton de récompense (centré sur sa position).
+static func reward_btn_rect(at: Vector2) -> Rect2:
+	var size := win_reward_btn_rect_size()
+	return Rect2(at - size / 2.0, size)
+
+
+## Emplacements des deux slots, dans l'ordre (gauche, droite).
+static func win_slot(index: int) -> Dictionary:
+	var positions := [
+		{"module": win_module_left_pos(), "arrow": win_arrow_left_pos(),
+		"highlight": win_highlight_left_pos(), "button": win_reward_btn_left()},
+		{"module": win_module_right_pos(), "arrow": win_arrow_right_pos(),
+		"highlight": win_highlight_right_pos(), "button": win_reward_btn_right()},
+	]
+	return positions[index] if index >= 0 and index < positions.size() else {}
