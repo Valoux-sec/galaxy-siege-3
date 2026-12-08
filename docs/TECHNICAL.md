@@ -210,10 +210,18 @@ produit ici est en lecture sur le dépôt et en écriture sous `build/`
 
 **Limite connue de ce runner** : les *assets* du PCK sont ceux que l'export a
 choisi d'embarquer. Un asset ajouté au dépôt après l'export n'y est pas, donc
-`--verify-game` signale 6 échecs sur des images absentes (les ressources
-graphiques de partie et les modules à bouton 55/56/57) et 1 RID `CanvasItem`
-fuité à la sortie. Ce sont des artefacts du runner, pas des régressions : pour
-les vérifier il faut régénérer l'export depuis l'éditeur.
+deux suites signalent des absences qui sont des artefacts du runner et non des
+régressions :
+
+- `--verify-audio` : 1 échec (les 62 MP3 ne sont pas dans le PCK) ;
+- `--verify-game` : 6 échecs (images de « module détruit », modules à bouton
+  55/56/57) et 1 RID `CanvasItem` fuité à la sortie.
+
+Tout le reste passe : `--verify-ship` 194, `--verify-ui-geometry` 69,
+`--verify-screens` 62, `--verify-progress` 291, `--verify-enemies` 894,
+`--verify-hangar-ui` 293, `--verify-modules`, et le test golden-image 12/12
+écrans. Pour vérifier les assets manquants il faut régénérer l'export depuis
+l'éditeur.
 
 ### 4.2 Golden images : la seule protection visuelle
 

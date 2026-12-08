@@ -240,10 +240,25 @@ func _test_map_model() -> void:
 	state.complete_level(0, 0)
 	for level_x in [0, 1, 2, 30, 63, 126, 127]:
 		var map := MapModel.build(state)
-		_check("fenêtre 9x5 (%d)" % level_x, map["visibleXs"].size() == 9)
+		# `MapModel.build()` génère la carte entière d'un coup : l'ancien test
+		# lisait une fenêtre de 9 colonnes (`visibleXs`) que le modèle ne renvoie
+		# plus. L'invariant utile reste le même : autour de n'importe quel niveau,
+		# les colonnes que le joueur voit doivent exister (pas de trou).
+		var columns := {}
+		for node in map["nodes"]:
+			columns[int(node["level"])] = true
+		var missing := 0
+		for level in range(maxi(0, level_x - 4), mini(127, level_x + 4) + 1):
+			if not columns.has(level):
+				missing += 1
+		_check("fenêtre 9x5 sans trou (%d)" % level_x, missing == 0,
+			"colonnes manquantes : %d" % missing)
+		# Idem : la carte est entière, donc on ne compte les étoiles centrales que
+		# dans la fenêtre visible (une par colonne au maximum, pas une par carte).
 		var mids := 0
 		for node in map["nodes"]:
-			if bool(node["isMid"]) and int(node["level"]) >= 0 and int(node["level"]) <= 127:
+			if bool(node["isMid"]) and int(node["level"]) >= maxi(0, level_x - 4) \
+					and int(node["level"]) <= mini(127, level_x + 4):
 				mids += 1
 		_check("étoiles centrales (%d)" % level_x, mids >= 1 and mids <= 9,
 			"centrales : %d" % mids)
