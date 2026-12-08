@@ -16,7 +16,7 @@ place.
 
 | Livrable | État | Preuve |
 | --- | --- | --- |
-| Boucle de jeu à 60 Hz | fonctionnelle | `GameController.step`, 704 contrôles |
+| Boucle de jeu à 60 Hz | fonctionnelle | `GameController.step`, 728 contrôles |
 | Chargement des 128 niveaux | fonctionnel | `--verify-game`, génération déterministe |
 | Configuration de vaisseau étape 3 | utilisée en jeu | `ShipController.setup` |
 | Contrôle clavier / souris / tactile | fonctionnel | `GameScreen`, `ShipController` |
@@ -27,7 +27,7 @@ place.
 | Interface de partie 820 × 480 | rendue | captures ci-dessous |
 | Victoire et défaite | fonctionnelles | cœur alien / dernière cabine |
 | Architecture étape 5 | prête | `CombatTarget`, registre de cibles |
-| Tests automatisés | OK | 704 contrôles, 33 catégories |
+| Tests automatisés | OK | 728 contrôles, 34 catégories |
 | Captures et comparaison | OK | `docs/renders/game/` |
 | Non-régression étapes 1–3 | OK | commandes de la section 12 |
 
@@ -217,8 +217,10 @@ propres PV, comme dans `Module.as`.
 - les boucliers 20/40 portent leurs PV et régénèrent de
   `min(5, HP / 20)` toutes les 60 frames, à la frame 30 ;
 - le SHIELD (type 20) reprend les dix PNG fournis `shield1.png` à
-  `shield10.png` (50 px visibles, sur le châssis habituel) ; le PROTOSHIELD
-  (type 40) garde son art généré ;
+  `shield10.png` (50 px visibles, sur le châssis habituel) ;
+- le PROTOSHIELD (type 40) reprend les cinq PNG fournis `protoshield1.png` à
+  `protoshield5.png` (niveaux 1 à 5, 50 px visibles) ; les niveaux 6 à 10
+  gardent l'art généré ;
 - avec une cabine 2, un dégât de 1 a 25 % de chances d'être ignoré ;
 - les dégâts supérieurs à 1 sont réduits de 25 % par point de
   `improve_shield` ;
@@ -325,7 +327,7 @@ scripts/game/
   game_ui.gd                HUD et panneau de fin
   game_screen.gd            écran, entrées, pas fixe
   game_renderer.gd          captures reproductibles
-  game_tests.gd             704 contrôles
+  game_tests.gd             728 contrôles
 scenes/game.tscn            route `game`
 ```
 
@@ -379,12 +381,12 @@ Résultats :
 
 | Commande | Résultat |
 | --- | --- |
-| `--verify-game` | **704 contrôles, 1 échec préexistant** (bombe) |
+| `--verify-game` | **728 contrôles, 1 échec préexistant** (bombe) |
 | `--verify-ship` | **160 contrôles, 0 échec** |
 | `--verify-hangar-ui` | **293 contrôles, 0 échec**, dont lancement routé |
 | `--verify-data` | 12 JSON, 0 erreur |
 | `--verify-generators` | 72 textures, 0 échec |
-| `--render-game` | 17 captures 820 × 480, 0 échec |
+| `--render-game` | 18 captures 820 × 480, 0 échec |
 | `--render-all` | 11 scènes, 0 échec |
 | `--render-hangar` | 4 captures, 0 échec |
 | `compare_renders.py` | OK |
@@ -400,7 +402,8 @@ Les tests jeu couvrent :
 4. déplacement, rotation, frottement et carburant vide ;
 5. contrôles souris, tactile et joystick ;
 6. caméra et bornes ;
-7. six armes avec dégâts, vitesses et projectiles distincts ;
+7. six armes avec dégâts, vitesses et projectiles distincts, et tourelle
+   réduite du lance-roquettes ;
 8. cadence, acquisition, salves et bonus `CABIN_1` ;
 9. Laser chargé des niveaux 6 à 10 : charge de 36 frames, faisceau de 18,
    24, 30, 36 puis 42 frames, dégâts par tick (moitié arrondie du module),
@@ -409,7 +412,7 @@ Les tests jeu couvrent :
 10. plafond, suppression et hors-monde des projectiles ;
 11. collisions et application des dégâts ;
 12. boucliers, régénération et PV par module, et art fourni des SHIELD
-    niveaux 1 à 10 ;
+    niveaux 1 à 10 et des PROTOSHIELD niveaux 1 à 5 ;
 13. défaite par la dernière cabine ;
 14. victoire par le cœur alien ;
 15. transitions `READY`/`PLAYING`/`WON`/`LOST` ;
@@ -423,7 +426,7 @@ vaisseau et les cinq armes de la démo.
 
 ### 13.1 Captures
 
-Les 17 captures de `--render-game` sont dans `docs/renders/game/` :
+Les 18 captures de `--render-game` sont dans `docs/renders/game/` :
 
 - `launch-default.png` — lancement réel du vaisseau par défaut en bas du
   niveau 1 ;
@@ -439,8 +442,11 @@ Les 17 captures de `--render-game` sont dans `docs/renders/game/` :
   bouche et traversant le cœur alien ;
 - `shield-module.png` — SHIELD niveaux 1 et 10, art fourni droit sur un
   vaisseau tourné ;
-- `weapon-rocket.png` — lance-roquettes monté, roquette chargée à l'échelle
-  du module, recouvrant le boîtier comme `Module_rock` dans l'original ;
+- `protoshield-module.png` — PROTOSHIELD niveaux 1 et 5, art fourni droit sur
+  un vaisseau tourné ;
+- `weapon-rocket.png` — lance-roquettes monté avec sa tourelle réduite,
+  roquette chargée à l'échelle du module, recouvrant le boîtier comme
+  `Module_rock` dans l'original ;
 - `weapon-rocket-flight.png` — projectile complet en vol, module vide
   pendant la première moitié de la recharge ;
 - `victory.png`, `defeat.png` — panneaux de fin ;

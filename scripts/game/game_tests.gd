@@ -45,6 +45,7 @@ func run() -> Dictionary:
 	_test_collisions_and_damage()
 	_test_shields()
 	_test_hd_shields()
+	_test_hd_protoshields()
 	_test_special_modules()
 	_test_defeat()
 	_test_victory()
@@ -565,18 +566,22 @@ func _test_weapon_differences() -> void:
 		var rocket_layers := HangarAssets.module_layers(catalog.make_module(30, 1), 1)
 		var rocket_flagged := 0
 		var turret_layers := 0
+		var turret_scale := Vector2.ZERO
 		for value in rocket_layers:
 			if bool((value as Dictionary).get("rocket", false)):
 				rocket_flagged += 1
 			elif bool((value as Dictionary).get("weapon", false)):
 				turret_layers += 1
-		# Le module fourni contient son lanceur, mais le sur-module qui tourne
+				turret_scale = (value as Dictionary).get("scale", Vector2.ONE) as Vector2
+		# Le module fourni contient son lanceur, et le sur-module qui tourne
 		# avec la roquette est bien là (plus petit que les autres canons).
 		# Le fallback généré garde la même tourelle, sans le boîtier fourni.
-		var expected_turrets := 1
 		_check("seule la roquette est marquée non reculée",
-			rocket_flagged == 1 and turret_layers == expected_turrets,
+			rocket_flagged == 1 and turret_layers == 1,
 			"%d roquette / %d tourelle" % [rocket_flagged, turret_layers])
+		_check("tourelle du lance-roquettes réduite",
+			turret_scale.is_equal_approx(Vector2.ONE * 0.55),
+			"échelle %s" % turret_scale)
 	_end()
 
 
@@ -1127,7 +1132,7 @@ func _test_shields() -> void:
 
 func _test_hd_shields() -> void:
 	## Les dix PNG fournis remplacent le SHIELD (type 20) ; le PROTOSHIELD
-	## (type 40) garde son art généré.
+	## (type 40) a son propre art, testé séparément.
 	_start("boucliers HD fournis")
 	var signatures: Dictionary = {}
 	var structure_ok := true
@@ -1179,10 +1184,111 @@ func _test_hd_shields() -> void:
 		for value in HangarAssets.module_layers(proto, level):
 			if (value as Dictionary).get("texture", null) == art:
 				proto_uses_shield = true
-	_check("le PROTOSHIELD garde son art généré", not proto_uses_shield)
+	_check("le PROTOSHIELD n'emprunte pas l'art du SHIELD", not proto_uses_shield)
 	_check("aucun bouclier hors niveaux 1 à 10",
 		HangarAssets.shield_art(0) == null and HangarAssets.shield_art(11) == null
 		and HangarAssets.shield_art_path(11).is_empty())
+	_end()
+
+
+func _test_hd_protoshields() -> void:
+	## Les cinq PNG fournis remplacent le PROTOSHIELD (type 40) aux niveaux 1
+	## à 5 ; les niveaux 6 à 10 gardent l'art généré et aucun ne reprend le
+	## SHIELD (type 20).
+	_start("protoshields HD fournis")
+	var signatures: Dictionary = {}
+	var proto_textures: Dictionary = {}
+	var structure_ok := true
+	var scale_ok := true
+	var rotation_ok := true
+	var base_ok := true
+	for level in range(1, 6):
+		var module := catalog.make_module(40, level)
+		var texture := HangarAssets.protoshield_art(level)
+		_check("protoshield niveau %d chargé" % level,
+			module != null and texture != null,
+			"module=%s texture=%s" % [module != null, texture != null])
+		if texture == null:
+			continue
+		proto_textures[texture] = true
+		_check("protoshield niveau %d : image 1024 px" % level,
+			texture.get_width() == 1024 and texture.get_height() == 1024,
+			str(texture.get_size()))
+		_check("protoshield niveau %d : chemin fourni" % level,
+			HangarAssets.protoshield_art_path(level)
+				== "res://assets/sprites/protoshield%d.png" % level)
+		var signature := _texture_signature(texture)
+		if signature.is_empty() or signatures.has(signature):
+			structure_ok = false
+		signatures[signature] = level
+		var expected_scale := HangarAssets.PROTOSHIELD_DRAW_SIZE \
+			/ float(texture.get_width())
+		var layer_found := false
+		var layers: Array = HangarAssets.module_layers(module, level)
+		# Châssis + art fourni + barre de PV : sans _add_module_base(),
+		# il n'en resterait que deux.
+		if layers.size() < 3:
+			base_ok = false
+		for value in layers:
+			var layer := value as Dictionary
+			if layer.get("texture", null) != texture:
+				continue
+			layer_found = true
+			var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
+			if not is_equal_approx(scale_value.x, expected_scale) \
+					or not is_equal_approx(scale_value.y, expected_scale):
+				scale_ok = false
+			if not is_equal_approx(float(layer.get("rotation", 0.0)),
+					HangarAssets.PROTOSHIELD_ART_ROTATION):
+				rotation_ok = false
+		if not layer_found:
+			structure_ok = false
+	_check("les cinq protoshields ont chacun leur image", structure_ok)
+	_check("échelle des protoshields fournis", scale_ok)
+	_check("rotation droite des protoshields fournis", rotation_ok)
+	_check("les protoshields gardent le châssis de base", base_ok)
+	var fallback_ok := true
+	for level in range(6, 11):
+		if HangarAssets.protoshield_art(level) != null:
+			fallback_ok = false
+		var proto_module := catalog.make_module(40, level)
+		if proto_module == null:
+			fallback_ok = false
+			continue
+		var fallback_layers: Array = HangarAssets.module_layers(proto_module, level)
+		# Châssis + art généré + barre de PV.
+		if fallback_layers.size() < 3:
+			fallback_ok = false
+		for value in fallback_layers:
+			if proto_textures.has((value as Dictionary).get("texture", null)):
+				fallback_ok = false
+	_check("protoshields 6 à 10 gardent l'art généré", fallback_ok)
+	var shield_leak := false
+	for level in [1, 5]:
+		var proto := catalog.make_module(40, level)
+		var shield := HangarAssets.shield_art(level)
+		if proto == null or shield == null:
+			shield_leak = true
+			continue
+		for value in HangarAssets.module_layers(proto, level):
+			if (value as Dictionary).get("texture", null) == shield:
+				shield_leak = true
+	_check("les protoshields n'empruntent pas l'art du SHIELD", not shield_leak)
+	# Symétrique : les couches SHIELD ne doivent jamais recevoir un PNG proto.
+	var proto_leak := false
+	for level in [1, 10]:
+		var shield_module := catalog.make_module(20, level)
+		if shield_module == null:
+			proto_leak = true
+			continue
+		for value in HangarAssets.module_layers(shield_module, level):
+			if proto_textures.has((value as Dictionary).get("texture", null)):
+				proto_leak = true
+	_check("le SHIELD n'emprunte pas l'art du PROTOSHIELD", not proto_leak)
+	_check("aucun protoshield hors niveaux 1 à 5",
+		HangarAssets.protoshield_art(0) == null
+		and HangarAssets.protoshield_art(6) == null
+		and HangarAssets.protoshield_art_path(6).is_empty())
 	_end()
 
 
@@ -2037,11 +2143,16 @@ func _test_assets() -> void:
 				and layer_texture.get_image().get_data() == rocket_module_texture.get_image().get_data()):
 			rocket_layer_found = true
 	_check("roquette chargée sur le module", rocket_layer_found)
+	var turret_layer := rocket_layers[2] as Dictionary if rocket_layers.size() > 2 else {}
+	var rocket_child_layer := rocket_layers[3] as Dictionary if rocket_layers.size() > 3 else {}
 	var rocket_base_under: bool = rocket_layers.size() == 5 \
 		and rocket_base_texture != null \
 		and (rocket_layers[0] as Dictionary).get("texture", null) != rocket_base_texture \
-		and (rocket_layers[1] as Dictionary).get("texture", null) == rocket_base_texture
-	_check("base de module conservée sous le boîtier de roquette", rocket_base_under,
+		and (rocket_layers[1] as Dictionary).get("texture", null) == rocket_base_texture \
+		and bool(turret_layer.get("weapon", false)) \
+		and not bool(turret_layer.get("rocket", false)) \
+		and bool(rocket_child_layer.get("rocket", false))
+	_check("base, boîtier et tourelle sous la roquette", rocket_base_under,
 		"%d couches" % rocket_layers.size())
 	var rocket_shell_target := Vector2(
 		float(HangarAssets.BASE_TEXTURE_SIZE.x), float(HangarAssets.BASE_TEXTURE_SIZE.y))
@@ -2093,13 +2204,22 @@ func _test_assets() -> void:
 				full_texture.get_size() if full_texture != null else "aucune"]
 		var level_module := catalog.make_module(30, level)
 		var level_layers := HangarAssets.module_layers(level_module, level)
-		if level_layers.size() != 5:
+		var level_turrets := 0
+		var level_rockets := 0
+		for layer_value in level_layers:
+			var layer := layer_value as Dictionary
+			if bool(layer.get("rocket", false)):
+				level_rockets += 1
+			elif bool(layer.get("weapon", false)):
+				level_turrets += 1
+		if level_layers.size() != 5 or level_turrets != 1 or level_rockets != 1:
 			rocket_composition_ok = false
-			rocket_levels_report += "composition %d:%d " % [level, level_layers.size()]
+			rocket_levels_report += "composition %d:%d (%d tourelle, %d roquette) " % [
+				level, level_layers.size(), level_turrets, level_rockets]
 	_check("roquettes de module à l'échelle du module aux niveaux 1 à 10",
 		rocket_levels_ok, rocket_levels_report)
-	_check("base + boîtier + roquette + PV aux niveaux 1 à 10", rocket_composition_ok,
-		rocket_levels_report)
+	_check("base + boîtier + tourelle + roquette + PV aux niveaux 1 à 10",
+		rocket_composition_ok, rocket_levels_report)
 	var static_rocket := HangarAssets.texture(50, (2 - 1) * 2)
 	_check("roquette détachée de la texture fixe", static_rocket != null
 		and rocket_module_texture != null

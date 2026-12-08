@@ -15,7 +15,7 @@
 !assets/sprites/laser8.png.import
 !assets/sprites/laser9.png.import
 !assets/sprites/laser10.png.import
-# Et pour les dix boucliers SHIELD fournis (le PROTOSHIELD garde son art généré).
+# Et pour les dix boucliers SHIELD et les cinq PROTOSHIELD fournis.
 !assets/sprites/shield1.png.import
 !assets/sprites/shield2.png.import
 !assets/sprites/shield3.png.import
@@ -26,6 +26,11 @@
 !assets/sprites/shield8.png.import
 !assets/sprites/shield9.png.import
 !assets/sprites/shield10.png.import
+!assets/sprites/protoshield1.png.import
+!assets/sprites/protoshield2.png.import
+!assets/sprites/protoshield3.png.import
+!assets/sprites/protoshield4.png.import
+!assets/sprites/protoshield5.png.import
 # Même règle pour les cinq tourelles Riffle fournies.
 !assets/sprites/riffle1.png.import
 !assets/sprites/riffle2.png.import

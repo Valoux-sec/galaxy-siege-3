@@ -53,6 +53,11 @@ Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute 
 | 9 | 93 | 93 | 39 | 210 | 250 |
 | 10 | 114 | 93 | 77 | 210 | 250 |
 
+Le module garde le châssis de base et le boîtier fourni
+`assets/sprites/roquette_base.png`. Une tourelle générée réduite (échelle
+0,55) se place entre le boîtier et la roquette chargée ; elle suit l'angle
+du canon. La roquette ne subit pas le recul du tir.
+
 ## CABIN (type `0`)
 
 | niveau | price | HP |
@@ -144,8 +149,8 @@ Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute 
 | 10 | 81 | 574 | 120 |
 
 Les dix niveaux utilisent l'art fourni `shield1.png` à `shield10.png`
-(50 px visibles sur le châssis du module). Le PROTOSHIELD ci-dessous garde
-son art généré.
+(50 px visibles sur le châssis du module). Le PROTOSHIELD ci-dessous a son
+propre art fourni aux niveaux 1 à 5.
 
 ## SHIELD2 (type `40`)
 
@@ -161,6 +166,10 @@ son art généré.
 | 8 | 960 | 10074 | 130 |
 | 9 | 1200 | 13782 | 140 |
 | 10 | 1470 | 25796 | 140 |
+
+Les niveaux 1 à 5 utilisent `protoshield1.png` à `protoshield5.png`
+(50 px visibles sur le châssis du module) ; les niveaux 6 à 10, sans PNG
+fourni, gardent l'art généré.
 
 ## GRABBER (type `25`)
 

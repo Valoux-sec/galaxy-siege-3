@@ -51,6 +51,7 @@ func _run() -> void:
 	await _capture_laser_charge(catalog)
 	await _capture_laser_beam(catalog)
 	await _capture_shield(catalog)
+	await _capture_protoshield(catalog)
 	await _capture_rocket(catalog)
 	await _capture_victory(catalog)
 	await _capture_defeat(catalog)
@@ -260,6 +261,61 @@ func _capture_shield(catalog: ModuleCatalog) -> void:
 	_dispose(screen)
 
 
+func _capture_protoshield(catalog: ModuleCatalog) -> void:
+	## Protoboucliers fournis aux niveaux 1 et 5 : même contrôle que le SHIELD,
+	## avec la rotation et la taille propres au type 40.
+	var state := ShipState.create_default(catalog)
+	var low := state.add_module(40, 1, "ship", Vector2i(3, 2))
+	var high := state.add_module(40, 5, "ship", Vector2i(5, 2))
+	if low == null or high == null:
+		_fail_capture(null, "modules protobouclier non plaçables : %s" % state.error)
+		return
+	var screen := _new_screen(state)
+	_center(screen, Vector2(0, 250))
+	screen.advance_frames(90)
+	screen.controller.ship.rotation = -PI / 2.0
+	screen.controller.ship.update_module_positions()
+	var proto_report: Array = []
+	for value in screen.controller.ship.modules:
+		var module := value as GameShipModule
+		if module == null or module.type_id != 40:
+			continue
+		var texture := HangarAssets.protoshield_art(module.level)
+		if texture == null:
+			_fail_capture(screen, "art du protobouclier niveau %d absent" % module.level)
+			return
+		var layer_found := false
+		for layer_value in HangarAssets.module_layers(module.source,
+				screen.controller.ship.source_state.ship_level):
+			var layer := layer_value as Dictionary
+			if layer.get("texture", null) != texture:
+				continue
+			layer_found = true
+			var net_rotation := float(layer.get("rotation", 0.0)) \
+				+ screen.controller.ship.rotation + HangarAssets.MODULE_ART_ROTATION
+			var drawn_size := texture.get_size() \
+				* (layer.get("scale", Vector2.ONE) as Vector2)
+			proto_report.append({
+				"level": module.level,
+				"shipRotation": screen.controller.ship.rotation,
+				"netRotation": net_rotation,
+				"drawnSize": [drawn_size.x, drawn_size.y],
+			})
+			if not is_equal_approx(net_rotation, screen.controller.ship.rotation) \
+					or not drawn_size.is_equal_approx(
+						Vector2.ONE * HangarAssets.PROTOSHIELD_DRAW_SIZE):
+				_fail_capture(screen, "protobouclier niveau %d mal orienté ou mal dimensionné" % module.level)
+				return
+		if not layer_found:
+			_fail_capture(screen, "couche protobouclier absente au niveau %d" % module.level)
+			return
+	await _capture(screen, "protoshield-module",
+		"PROTOSHIELD niveaux 1 et 5 : art fourni droit sur un vaisseau tourné")
+	if not _captures.is_empty():
+		(_captures.back() as Dictionary)["protoshields"] = proto_report
+	_dispose(screen)
+
+
 func _capture_rocket(catalog: ModuleCatalog) -> void:
 	var state := ShipState.create_default(catalog)
 	# Le module 30 doit être accolé au vaisseau : à (2, 0), il flottait à
@@ -315,7 +371,7 @@ func _capture_rocket(catalog: ModuleCatalog) -> void:
 			projectile_texture.get_size() if projectile_texture != null else Vector2.ZERO,
 			housing_texture.get_size() if housing_texture != null else Vector2.ZERO])
 		return
-	await _capture(screen, "weapon-rocket", "ROCKET : lance-roquettes monté, roquette chargée à l'échelle du module")
+	await _capture(screen, "weapon-rocket", "ROCKET : lance-roquettes monté avec tourelle réduite, roquette chargée à l'échelle du module")
 	# Le cœur reste visible en haut de l'écran, assez loin pour que la
 	# roquette soit encore en vol au moment de la capture. On remet l'arme
 	# prête et on la pointe sur le cœur activé : le projectile est créé par

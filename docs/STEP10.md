@@ -284,9 +284,11 @@ la référence de placement du hangar. La colonne de droite agrandit le module s
 de centrage) avec son nom localisé, son type, ses niveaux disponibles, son
 nombre de couches et la taille d'art réellement dessinée.
 
-Couverture : 17 types × niveaux 1 à 10, soit **156 modules** et 459 couches.
+Couverture : 17 types × niveaux 1 à 10, soit **156 modules** et 469 couches.
 Les types 55 (`ATOMIC BOMB`) et 57 (`SUPPORT CALL`) n'existent qu'aux niveaux
-1-3 (`priceByLevel`). Le type 50 (`Homemade gun`) est fabriqué : l'atelier
+1-3 (`priceByLevel`). Le type 30 (`ROCKET`) conserve le châssis et le boîtier
+fourni, et ajoute une tourelle générée réduite entre le boîtier et la roquette
+chargée : cinq couches par module, soit dix de plus que la planche précédente. Le type 50 (`Homemade gun`) est fabriqué : l'atelier
 montre ses dix premiers niveaux avec `R = niveau, G = B = 1`, donc
 `Module.getNew(50, R + G + B − 2)` ; au-delà l'échelle de base sature
 (niveau 11) et seuls les détails varient avec les statistiques, une
@@ -309,13 +311,13 @@ Commandes :
   capture tombait au milieu des lignes encore vides ;
 - `--verify-modules` : contrôle headless (`docs/renders/modules/verify-report.json`).
 
-Le rapport du rendu exige la génération terminée, 17 types, 156 modules, 459
+Le rapport du rendu exige la génération terminée, 17 types, 156 modules, 469
 couches et aucun art manquant ; `--verify-modules` va plus loin : 17 types
 ayant chacun des modules, niveaux exacts par type (1-3 pour 55 et 57, 1-10
 sinon), **chaque couche avec une texture non nulle**, puis le rapport de
 l'écran lui-même (43 contrôles : survol, clic, case vide et sortie envoyés au
 signal `gui_input` de la grille, sans souris système). Résultat : `ok: true`,
-156 modules, 459 couches, 0 art manquant ; image de contrôle inspectée
+156 modules, 469 couches, 0 art manquant ; image de contrôle inspectée
 (toutes les lignes remplies, cases alignées, aperçu ×3 correct).
 
 ![Atelier des modules](renders/modules/module-lab.png)

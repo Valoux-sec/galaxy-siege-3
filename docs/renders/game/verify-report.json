@@ -1,8 +1,8 @@
 {
   "ok": false,
-  "checks": 704,
+  "checks": 728,
   "failures": 1,
-  "cases": 33,
+  "cases": 34,
   "failureDetails": [
     {
       "case": "modules à bouton 55/56/57",
@@ -43,7 +43,7 @@
     },
     {
       "case": "différences entre armes",
-      "checks": 46,
+      "checks": 47,
       "ok": true
     },
     {
@@ -84,6 +84,11 @@
     {
       "case": "boucliers HD fournis",
       "checks": 35,
+      "ok": true
+    },
+    {
+      "case": "protoshields HD fournis",
+      "checks": 23,
       "ok": true
     },
     {
