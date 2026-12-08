@@ -1,8 +1,8 @@
 {
   "ok": false,
-  "checks": 630,
+  "checks": 704,
   "failures": 1,
-  "cases": 32,
+  "cases": 33,
   "failureDetails": [
     {
       "case": "modules à bouton 55/56/57",
@@ -58,12 +58,12 @@
     },
     {
       "case": "laser chargé à partir du niveau 6",
-      "checks": 25,
+      "checks": 33,
       "ok": true
     },
     {
       "case": "boucle intégrée du laser chargé",
-      "checks": 8,
+      "checks": 39,
       "ok": true
     },
     {
@@ -79,6 +79,11 @@
     {
       "case": "boucliers et PV des modules",
       "checks": 45,
+      "ok": true
+    },
+    {
+      "case": "boucliers HD fournis",
+      "checks": 35,
       "ok": true
     },
     {

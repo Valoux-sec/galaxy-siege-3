@@ -50,6 +50,7 @@ func _run() -> void:
 	await _capture_laser(catalog)
 	await _capture_laser_charge(catalog)
 	await _capture_laser_beam(catalog)
+	await _capture_shield(catalog)
 	await _capture_rocket(catalog)
 	await _capture_victory(catalog)
 	await _capture_defeat(catalog)
@@ -200,6 +201,62 @@ func _capture_laser_beam(catalog: ModuleCatalog) -> void:
 	screen.advance_frames(55)
 	await _capture(screen, "weapon-laser-beam",
 		"LASER niveau 6 : faisceau continu après la charge")
+	_dispose(screen)
+
+
+func _capture_shield(catalog: ModuleCatalog) -> void:
+	## Boucliers fournis aux niveaux 1 et 10 : la capture passe par le vrai
+	## GameView, avec le vaisseau tourné, et vérifie que l'art reste droit
+	## (rotation de couche + MODULE_ART_ROTATION + rotation de la coque).
+	var state := ShipState.create_default(catalog)
+	var low := state.add_module(20, 1, "ship", Vector2i(3, 2))
+	var high := state.add_module(20, 10, "ship", Vector2i(5, 2))
+	if low == null or high == null:
+		_fail_capture(null, "modules bouclier non plaçables : %s" % state.error)
+		return
+	var screen := _new_screen(state)
+	_center(screen, Vector2(0, 250))
+	screen.advance_frames(90)
+	screen.controller.ship.rotation = -PI / 2.0
+	screen.controller.ship.update_module_positions()
+	var shield_report: Array = []
+	for value in screen.controller.ship.modules:
+		var module := value as GameShipModule
+		if module == null or module.type_id != 20:
+			continue
+		var texture := HangarAssets.shield_art(module.level)
+		if texture == null:
+			_fail_capture(screen, "art du bouclier niveau %d absent" % module.level)
+			return
+		var layer_found := false
+		for layer_value in HangarAssets.module_layers(module.source,
+				screen.controller.ship.source_state.ship_level):
+			var layer := layer_value as Dictionary
+			if layer.get("texture", null) != texture:
+				continue
+			layer_found = true
+			var net_rotation := float(layer.get("rotation", 0.0)) \
+				+ screen.controller.ship.rotation + HangarAssets.MODULE_ART_ROTATION
+			var drawn_size := texture.get_size() \
+				* (layer.get("scale", Vector2.ONE) as Vector2)
+			shield_report.append({
+				"level": module.level,
+				"shipRotation": screen.controller.ship.rotation,
+				"netRotation": net_rotation,
+				"drawnSize": [drawn_size.x, drawn_size.y],
+			})
+			if not is_equal_approx(net_rotation, screen.controller.ship.rotation) \
+					or not drawn_size.is_equal_approx(
+						Vector2.ONE * HangarAssets.SHIELD_DRAW_SIZE):
+				_fail_capture(screen, "bouclier niveau %d mal orienté ou mal dimensionné" % module.level)
+				return
+		if not layer_found:
+			_fail_capture(screen, "couche bouclier absente au niveau %d" % module.level)
+			return
+	await _capture(screen, "shield-module",
+		"SHIELD niveaux 1 et 10 : art fourni droit sur un vaisseau tourné")
+	if not _captures.is_empty():
+		(_captures.back() as Dictionary)["shields"] = shield_report
 	_dispose(screen)
 
 

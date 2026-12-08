@@ -143,6 +143,10 @@ Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute 
 | 9 | 66 | 419 | 110 |
 | 10 | 81 | 574 | 120 |
 
+Les dix niveaux utilisent l'art fourni `shield1.png` à `shield10.png`
+(50 px visibles sur le châssis du module). Le PROTOSHIELD ci-dessous garde
+son art généré.
+
 ## SHIELD2 (type `40`)
 
 | niveau | price | HP | range |

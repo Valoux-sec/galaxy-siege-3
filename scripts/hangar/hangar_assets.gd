@@ -77,6 +77,16 @@ const FUEL_TANK_GLASS_X_MIN := 0.14
 const FUEL_TANK_GLASS_X_MAX := 0.86
 const FUEL_TANK_GLASS_Y_MIN := 0.31
 const FUEL_TANK_GLASS_Y_MAX := 0.80
+# Boucliers fournis pour les niveaux 1 à 10 : ils remplacent le contenu généré
+# du SHIELD (type 20) dans le hangar, le laboratoire et en jeu. Le PROTOSHIELD
+# (type 40) garde son art généré : ces PNG ne le remplacent jamais.
+const SHIELD_LEVEL_MAX := 10
+const SHIELD_PATH := "res://assets/sprites/shield%d.png"
+# Diamètre visible du bouclier, du même ordre que les 60 px des tourelles HD.
+const SHIELD_DRAW_SIZE := 50.0
+# L'art fourni est droit, alors que tous les modules subissent
+# MODULE_ART_ROTATION (-90°) : cette rotation le remet droit à l'écran.
+const SHIELD_ART_ROTATION := PI / 2.0
 # Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
 # Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
 # garde newmodelelaserniveau1hd.png, laserniveau2..5.png puis laser6..10.png ;
@@ -250,6 +260,8 @@ static var _hd_turret_texture_attempted: Dictionary = {}
 static var _hd_turret_metrics_cache: Dictionary = {}
 static var _fuel_tanks: Dictionary = {}
 static var _fuel_reserve: Texture2D = null
+static var _shield_textures: Dictionary = {}
+static var _shield_texture_attempted: Dictionary = {}
 
 
 static func flame_scale_x(frame: float) -> float:
@@ -539,8 +551,8 @@ static func uses_hd_turret_art(module: ShipModule) -> bool:
 
 
 static func hd_turret_override_metrics(module: ShipModule) -> Dictionary:
-	## Géométrie de l'art fourni pour ce niveau, vide aux niveaux 6 à 10 qui
-	## gardent le canon généré.
+	## Géométrie de l'art fourni pour ce niveau ; vide si aucun PNG n'est
+	## déclaré dans `HD_TURRET_OVERRIDES`.
 	if not uses_hd_turret_art(module):
 		return {}
 	return hd_turret_art_metrics(module.type_id, module.level)
@@ -807,6 +819,10 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 		5, 20, 40:
 			var fuel: Dictionary = fuel_tank_art(module.level) \
 				if module.type_id == 5 else {}
+			# Le PROTOSHIELD (40) est exclu : seuls les SHIELD (20) reçoivent
+			# les PNG fournis, niveau par niveau.
+			var shield_texture: Texture2D = shield_art(module.level) \
+				if module.type_id == 20 else null
 			if not fuel.is_empty():
 				# Le réservoir fourni est transparent : le châssis reste derrière,
 				# puis un fond sombre et le liquide marron masqués sur le verre,
@@ -816,6 +832,12 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 				_add(layers, fuel["backdrop"], Vector2.ZERO, FUEL_TANK_ART_ROTATION)
 				_add_fuel_fill(layers, fuel)
 				_add(layers, fuel["art"], Vector2.ZERO, FUEL_TANK_ART_ROTATION)
+			elif shield_texture != null:
+				# Bouclier fourni : même châssis que les autres modules, contenu HD
+				# du niveau à la place du ModuleT_shield généré.
+				_add_module_base(layers, base_level)
+				_add(layers, shield_texture, Vector2.ZERO, SHIELD_ART_ROTATION,
+					shield_draw_scale(module.level))
 			else:
 				var base_id := 54
 				var seed := 54330
@@ -872,6 +894,41 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 	_add(layers, texture(84, 4), Vector2(-18, 0), 0.0, Vector2(1, 1.5))
 	_generated[generated_key] = layers.duplicate()
 	return layers
+
+
+static func shield_art(level: int) -> Texture2D:
+	## Art fourni du SHIELD (type 20). Vide hors niveaux 1 à 10 ou si le PNG
+	## manque : le contenu généré reprend alors. Le PROTOSHIELD (type 40)
+	## n'utilise jamais ces textures.
+	var path := shield_art_path(level)
+	if path.is_empty():
+		return null
+	if _shield_textures.has(level):
+		return _shield_textures[level] as Texture2D
+	if _shield_texture_attempted.has(level):
+		return null
+	_shield_texture_attempted[level] = true
+	var image := _override_image(path)
+	var texture: Texture2D = null
+	if image != null and not image.is_empty():
+		texture = ImageTexture.create_from_image(image)
+	_shield_textures[level] = texture
+	return texture
+
+
+static func shield_art_path(level: int) -> String:
+	if level < 1 or level > SHIELD_LEVEL_MAX:
+		return ""
+	return SHIELD_PATH % level
+
+
+static func shield_draw_scale(level: int) -> Vector2:
+	## Le PNG fait 1024 x 1024 : on le réduit pour que le bouclier visible
+	## fasse SHIELD_DRAW_SIZE pixels, sans dépendre de la taille du fichier.
+	var texture := shield_art(level)
+	if texture == null or texture.get_width() <= 0:
+		return Vector2.ONE
+	return Vector2.ONE * (SHIELD_DRAW_SIZE / float(texture.get_width()))
 
 
 static func fuel_reserve_art() -> Texture2D:

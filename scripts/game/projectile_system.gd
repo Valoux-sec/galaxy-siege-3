@@ -164,14 +164,6 @@ func count_by_kind(kind_value: String) -> int:
 	return count
 
 
-func count_laser_beams() -> int:
-	var count := 0
-	for projectile in projectiles:
-		if (projectile as GameProjectile).kind == "laser_beam":
-			count += 1
-	return count
-
-
 func count_by_owner(type_value: int) -> int:
 	var count := 0
 	for projectile in projectiles:

@@ -44,6 +44,7 @@ func run() -> Dictionary:
 	_test_projectile_lifecycle()
 	_test_collisions_and_damage()
 	_test_shields()
+	_test_hd_shields()
 	_test_special_modules()
 	_test_defeat()
 	_test_victory()
@@ -661,6 +662,12 @@ func _test_charged_laser() -> void:
 				and duration > previous_duration,
 				"%d > %d" % [duration, previous_duration])
 			previous_duration = duration
+			var probe := GameProjectile.new()
+			probe.setup_laser_beam(Vector2.ZERO, 0.0, runtime)
+			var expected_damage := 1 if level <= 7 else 3
+			_check("niveau %d : dégâts du faisceau (moitié arrondie)" % level,
+				probe.beam_damage == expected_damage,
+				"%d (module %d)" % [probe.beam_damage, runtime.damage])
 		else:
 			_check("niveau %d : aucun faisceau" % level,
 				runtime.charged_laser_beam_frames() == 0)
@@ -683,12 +690,12 @@ func _test_charged_laser() -> void:
 	controller.weapons.update(1)
 	_check("charge lancée avant le tir", laser.laser_charge_frames
 		== laser.charged_laser_charge_frames()
-		and controller.projectiles.count_laser_beams() == 0,
+		and controller.projectiles.count_by_kind("laser_beam") == 0,
 		str(laser.laser_charge_frames))
 	for index in range(laser.laser_charge_total):
 		controller.weapons.update(index + 2)
 	_check("faisceau créé après la charge",
-		controller.projectiles.count_laser_beams() == 1)
+		controller.projectiles.count_by_kind("laser_beam") == 1)
 	var beam: GameProjectile = null
 	if not controller.projectiles.projectiles.is_empty():
 		beam = controller.projectiles.projectiles.back() as GameProjectile
@@ -717,13 +724,44 @@ func _test_charged_laser() -> void:
 		_check("dégâts au sixième pas",
 			controller.objective.hp < hp_after_first,
 			"%d" % controller.objective.hp)
+		# Le faisceau est relu sur le canon à chaque frame : position et angle
+		# doivent suivre la tourelle, sans rester figés au point de départ.
+		var muzzle_before := beam.position
+		laser.position += Vector2(3, 5)
+		laser.gun.angle = -PI / 3.0
+		controller.projectiles.update(controller.weapons.targets, [])
+		_check("le faisceau suit la bouche et l'angle",
+			beam.position.is_equal_approx(laser.gun.muzzle_position())
+			and is_equal_approx(beam.rotation, laser.gun.angle)
+			and not beam.position.is_equal_approx(muzzle_before),
+			"%s / %s" % [beam.position, laser.gun.muzzle_position()])
+		laser.position -= Vector2(3, 5)
+		laser.gun.angle = -PI / 2.0
+		# Le rayon n'arrête pas au premier disque : deux cibles alignées
+		# encaissent le même tick.
+		var pierce_start := laser.gun.muzzle_position()
+		var near_target := CombatTarget.new()
+		near_target.configure("near", pierce_start + Vector2(0, -60), 12.0, 10)
+		var far_target := CombatTarget.new()
+		far_target.configure("far", pierce_start + Vector2(0, -140), 12.0, 10)
+		var out_target := CombatTarget.new()
+		out_target.configure("out",
+			pierce_start + Vector2(0, -(laser.weapon_range + 40.0)), 12.0, 10)
+		beam.beam_tick = 0
+		controller.projectiles.update([near_target, far_target, out_target], [])
+		_check("le faisceau traverse deux cibles alignées",
+			near_target.hp < near_target.max_hp
+			and far_target.hp < far_target.max_hp,
+			"%d / %d" % [near_target.hp, far_target.hp])
+		_check("le faisceau s'arrête à portée",
+			out_target.hp == out_target.max_hp, "%d" % out_target.hp)
 		# Fait avancer l'unique horloge du module jusqu'à la recharge ; le
 		# projectile doit disparaître sans ajouter de hit fantôme.
 		for index in range(18):
 			controller.weapons.update(200 + index)
 			controller.projectiles.update(controller.weapons.targets, [])
 		_check("le faisceau disparaît après sa durée",
-			controller.projectiles.count_laser_beams() == 0)
+			controller.projectiles.count_by_kind("laser_beam") == 0)
 		_check("recharge après le faisceau",
 			laser.laser_beam_frames == 0 and laser.current_delay > 0,
 			"beam=%d delay=%d" % [laser.laser_beam_frames, laser.current_delay])
@@ -752,16 +790,16 @@ func _test_charged_laser() -> void:
 	lost_controller.weapons.update(2)
 	_check("perte de cible : charge annulée",
 		lost_laser.laser_charge_frames == 0 and lost_laser.laser_charge_total == 0
-		and lost_controller.projectiles.count_laser_beams() == 0)
+		and lost_controller.projectiles.count_by_kind("laser_beam") == 0)
 	_end()
 
 
 func _test_laser_integration() -> void:
-	## Vérifie le niveau 10 dans la vraie boucle `GameController.step`, puis le
-	## niveau 5 comme contrôle : le premier charge et tire un faisceau, le
-	## second garde son projectile laser.
+	## Parcours paramétré dans la vraie boucle `GameController.step` : les six
+	## niveaux 5 à 10 passent par la charge, le faisceau ou le projectile
+	## standard. Le niveau 5 est le contrôle de non-régression.
 	_start("boucle intégrée du laser chargé")
-	for level in [10, 5]:
+	for level in [6, 7, 8, 9, 10, 5]:
 		var state := _default_state()
 		state.add_module(15, level, "ship", Vector2i(5, 2))
 		var controller := _controller(state)
@@ -777,28 +815,50 @@ func _test_laser_integration() -> void:
 		laser.gun.target = controller.objective
 		laser.gun.angle = -PI / 2.0
 		laser.current_delay = 0
+		var expected_duration := laser.charged_laser_beam_frames()
 		var charged_seen := false
 		var beam_seen := false
-		var projectile_seen := false
+		var beam_frames_seen := 0
+		var normal_projectile_seen := false
+		var beam_duration_ok := true
+		var cooldown_ok := true
+		var beam_ended := false
 		var hp_before := controller.objective.hp
-		for _frame in range(90):
+		for _frame in range(120):
 			controller.step()
 			if laser.laser_charge_frames > 0:
 				charged_seen = true
-			if controller.projectiles.count_laser_beams() > 0:
-				beam_seen = true
-			if level == 5 and controller.projectiles.count_by_owner(15) > 0:
-				projectile_seen = true
+			var beam_count := controller.projectiles.count_by_kind("laser_beam")
+			if beam_count > 0:
+				if not beam_seen:
+					beam_seen = true
+					beam_duration_ok = laser.laser_beam_frames == expected_duration
+				beam_frames_seen += 1
+			elif beam_seen and not beam_ended:
+				beam_ended = true
+				cooldown_ok = laser.current_delay > 0
+			for value in controller.projectiles.projectiles:
+				var projectile := value as GameProjectile
+				if projectile != null and projectile.owner_type == 15 \
+						and projectile.kind != "laser_beam":
+					normal_projectile_seen = true
 		_check("niveau %d : charge dans la boucle" % level,
 			charged_seen == (level >= 6), "%s" % charged_seen)
 		_check("niveau %d : faisceau dans la boucle" % level,
 			beam_seen == (level >= 6), "%s" % beam_seen)
-		if level == 5:
-			_check("niveau 5 : projectile conservé", projectile_seen)
-		else:
-			_check("niveau 10 : dégâts du faisceau",
+		if level >= 6:
+			_check("niveau %d : durée exacte dans la boucle" % level,
+				beam_frames_seen == expected_duration and beam_duration_ok,
+				"%d / %d" % [beam_frames_seen, expected_duration])
+			_check("niveau %d : aucun projectile standard" % level,
+				not normal_projectile_seen)
+			_check("niveau %d : recharge après faisceau" % level, cooldown_ok)
+			_check("niveau %d : dégâts du faisceau" % level,
 				controller.objective.hp < hp_before,
 				"%d -> %d" % [hp_before, controller.objective.hp])
+		else:
+			_check("niveau 5 : projectile standard conservé",
+				normal_projectile_seen)
 	_end()
 
 
@@ -1061,6 +1121,67 @@ func _test_shields() -> void:
 		controller.damage_ship(4)
 		_check("cabine blessée", cabin.hp < hp_before, str(cabin.hp))
 	_check("barres de PV par module", controller.ship.modules.size() >= 5)
+	_end()
+
+
+func _test_hd_shields() -> void:
+	## Les dix PNG fournis remplacent le SHIELD (type 20) ; le PROTOSHIELD
+	## (type 40) garde son art généré.
+	_start("boucliers HD fournis")
+	var signatures: Dictionary = {}
+	var structure_ok := true
+	var scale_ok := true
+	var rotation_ok := true
+	for level in range(1, 11):
+		var module := catalog.make_module(20, level)
+		var texture := HangarAssets.shield_art(level)
+		_check("bouclier niveau %d chargé" % level,
+			module != null and texture != null,
+			"module=%s texture=%s" % [module != null, texture != null])
+		if texture == null:
+			continue
+		_check("bouclier niveau %d : image 1024 px" % level,
+			texture.get_width() == 1024 and texture.get_height() == 1024,
+			str(texture.get_size()))
+		_check("bouclier niveau %d : chemin fourni" % level,
+			HangarAssets.shield_art_path(level)
+				== "res://assets/sprites/shield%d.png" % level)
+		var signature := _texture_signature(texture)
+		if signature.is_empty() or signatures.has(signature):
+			structure_ok = false
+		signatures[signature] = level
+		var expected_scale := HangarAssets.SHIELD_DRAW_SIZE \
+			/ float(texture.get_width())
+		var layer_found := false
+		for value in HangarAssets.module_layers(module, level):
+			var layer := value as Dictionary
+			if layer.get("texture", null) != texture:
+				continue
+			layer_found = true
+			var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
+			if not is_equal_approx(scale_value.x, expected_scale) \
+					or not is_equal_approx(scale_value.y, expected_scale):
+				scale_ok = false
+			if not is_equal_approx(float(layer.get("rotation", 0.0)),
+					HangarAssets.SHIELD_ART_ROTATION):
+				rotation_ok = false
+		if not layer_found:
+			structure_ok = false
+	_check("les dix boucliers ont chacun leur image", structure_ok)
+	_check("échelle des boucliers fournis", scale_ok)
+	_check("rotation droite des boucliers fournis", rotation_ok)
+	# Le PROTOSHIELD est le type 40 : il ne doit jamais reprendre ces PNG.
+	var proto_uses_shield := false
+	for level in [1, 10]:
+		var proto := catalog.make_module(40, level)
+		var art := HangarAssets.shield_art(level)
+		for value in HangarAssets.module_layers(proto, level):
+			if (value as Dictionary).get("texture", null) == art:
+				proto_uses_shield = true
+	_check("le PROTOSHIELD garde son art généré", not proto_uses_shield)
+	_check("aucun bouclier hors niveaux 1 à 10",
+		HangarAssets.shield_art(0) == null and HangarAssets.shield_art(11) == null
+		and HangarAssets.shield_art_path(11).is_empty())
 	_end()
 
 
@@ -1642,6 +1763,7 @@ func _test_assets() -> void:
 		var high_layers := HangarAssets.module_layers(high_module, high_module.level)
 		var content: Texture2D = null
 		var content_offset := Vector2.ZERO
+		var content_scale := Vector2.ONE
 		var base: Texture2D = null
 		var base_scale := Vector2.ONE
 		if not high_layers.is_empty():
@@ -1651,9 +1773,19 @@ func _test_assets() -> void:
 			var content_layer := high_layers[1] as Dictionary
 			content = content_layer.get("texture", null)
 			content_offset = content_layer.get("offset", Vector2.ZERO)
+			content_scale = content_layer.get("scale", Vector2.ONE)
+		# Le réservoir et le PROTOSHIELD générés sont découpés à 52 x 50 ;
+		# le SHIELD fourni est un PNG 1024 réduit à 50 px visibles, donc
+		# cadré dans la base sans la remplir entièrement.
+		var content_framed := false
+		if content != null:
+			if type_id == 20:
+				content_framed = (content.get_size() * content_scale).is_equal_approx(
+					Vector2.ONE * HangarAssets.SHIELD_DRAW_SIZE)
+			else:
+				content_framed = content.get_size().is_equal_approx(Vector2(52, 50))
 		_check("module %d niveau 10 cadré dans la base" % type_id,
-			content != null and content.get_size().is_equal_approx(Vector2(52, 50))
-			and content_offset == Vector2.ZERO
+			content_framed and content_offset == Vector2.ZERO
 			and base != null
 			and base.get_size().is_equal_approx(Vector2(156, 150))
 			and (base.get_size() * base_scale).is_equal_approx(Vector2(52, 50)),

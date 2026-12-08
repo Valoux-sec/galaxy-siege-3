@@ -545,7 +545,7 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 | `rock.png` | 20×8 |
 | `rocket.png` | 24×22 |
 | `shield.png` | 25×25 |
-| `shield2.png` | 25×25 |
+| `shield1.png` … `shield10.png` | 1024×1024, art fourni des SHIELD (type 20) |
 | `shield_front.png` | 16×64 |
 | `star_big.png` | 258×258 |
 | `star_far.png` | 250×246 |

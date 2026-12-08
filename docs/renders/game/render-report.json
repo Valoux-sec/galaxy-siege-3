@@ -809,6 +809,105 @@
       }
     },
     {
+      "name": "shield-module",
+      "file": "shield-module.png",
+      "description": "SHIELD niveaux 1 et 10 : art fourni droit sur un vaisseau tourné",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        789.833190917969
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1075.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": -1.5707963267949,
+        "width": 75.0,
+        "height": 75.0,
+        "fuel": 4.86499999999999,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 5,
+        "aliveModules": 5
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": true,
+        "targetable": true,
+        "activated": true,
+        "activationFrame": 1
+      },
+      "weapons": {
+        "weapons": 0,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 6,
+        "kinds": {
+          "res_C": 5,
+          "res_cont": 1
+        },
+        "crystalsCollected": 1,
+        "stored": 1,
+        "fuelCollected": 0
+      },
+      "shields": [
+        {
+          "level": 1,
+          "shipRotation": -1.5707963267949,
+          "netRotation": -1.5707963267949,
+          "drawnSize": [
+            50.0,
+            50.0
+          ]
+        },
+        {
+          "level": 10,
+          "shipRotation": -1.5707963267949,
+          "netRotation": -1.5707963267949,
+          "drawnSize": [
+            50.0,
+            50.0
+          ]
+        }
+      ]
+    },
+    {
       "name": "weapon-rocket",
       "file": "weapon-rocket.png",
       "description": "ROCKET : lance-roquettes monté, roquette chargée à l'échelle du module",
