@@ -9,7 +9,6 @@ const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## et textes TTF, sans agrandir les bitmaps d'origine.
 
 signal state_changed
-signal selection_changed(module_id: String)
 signal launch_requested
 signal map_requested
 signal shop_requested
@@ -1079,7 +1078,6 @@ func _begin_press(position: Vector2) -> void:
 		selected_id = ""
 		_status_message = ""
 		_status_timer = 0.0
-		selection_changed.emit("")
 		press_id = ""
 		queue_redraw()
 		return
@@ -1090,7 +1088,6 @@ func _begin_press(position: Vector2) -> void:
 	press_position = position
 	drag_id = ""
 	Audio.play_sfx(21)
-	selection_changed.emit(module_id)
 	queue_redraw()
 
 
@@ -1422,7 +1419,6 @@ func _sell_module(module_id: String) -> void:
 		drag_id = ""
 		press_id = ""
 		_sell_down = false
-		selection_changed.emit("")
 		state_changed.emit()
 	else:
 		## Le module reste en place : on le garde sélectionné pour que sa

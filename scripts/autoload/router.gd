@@ -5,8 +5,6 @@ extends Node
 ## Les écrans futurs (hangar, carte, boutique, mission) s'enregistreront ici
 ## sans modifier les appelants.
 
-signal route_changed(route: String, params: Dictionary)
-signal route_failed(route: String, reason: String)
 
 const ROUTES := {
 	"main_menu": "res://scenes/main_menu.tscn",
@@ -69,16 +67,7 @@ func goto(route: String, params: Dictionary = {}) -> bool:
 		screen.call("setup", params)
 
 	_play_transition()
-	route_changed.emit(route, params)
 	return true
-
-
-func back() -> bool:
-	if history.size() < 2:
-		return false
-	history.pop_back()
-	var previous := str(history.pop_back())
-	return goto(previous)
 
 
 func _play_transition() -> void:
@@ -107,4 +96,3 @@ func _play_transition() -> void:
 
 func _fail(route: String, reason: String) -> void:
 	push_error("[Router] %s : %s" % [route, reason])
-	route_failed.emit(route, reason)

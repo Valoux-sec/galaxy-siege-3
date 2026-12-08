@@ -8,7 +8,6 @@ extends Control
 const DESIGN := preload("res://scripts/ui/design_system.gd")
 const LAYER_NAME := "RetroToastLayer"
 
-signal dismissed
 
 enum ToastType { INFO, SUCCESS, WARNING, ERROR }
 
@@ -56,7 +55,6 @@ func _process(delta: float) -> void:
 			var exit := minf(1.0, _timer / 0.3)
 			_alpha = 1.0 - exit
 			if _timer >= 0.3:
-				dismissed.emit()
 				queue_free()
 	queue_redraw()
 

@@ -78,8 +78,6 @@ func _ready() -> void:
 
 func _parse_args(args: PackedStringArray) -> void:
 	for arg in args:
-		if arg.begins_with("--verify-"):
-			test_mode = true
 		if arg == "--verify-data":
 			verify_mode = true
 		elif arg == "--viewer":
@@ -188,6 +186,17 @@ func _parse_args(args: PackedStringArray) -> void:
 			var enemy_parts := arg.split("=", true, 1)
 			if enemy_parts.size() == 2 and not enemy_parts[1].is_empty():
 				enemy_output = enemy_parts[1]
+
+	# Le mode test coupe l'audio et protege la sauvegarde du joueur
+	# (`user://galaxy_siege_ship.json`) : il ne doit s'activer que pour un
+	# drapeau de vérification RÉELLEMENT demandé. Avant, n'importe quel
+	# `--verify-*` l'activait, faute de frappe comprise : le jeu démarrait
+	# alors sans son et sans toucher à la sauvegarde, sans le moindre message.
+	test_mode = (verify_mode or verify_generators or verify_ship
+		or verify_hangar_ui or verify_map_nav or verify_crystal_return
+		or verify_reward_recovery or verify_game or verify_enemies
+		or verify_progress or verify_audio or verify_screens
+		or verify_modules or verify_ui_geometry or audit_levels)
 
 
 func absolute_path(path: String) -> String:

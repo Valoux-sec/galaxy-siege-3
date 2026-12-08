@@ -5,8 +5,6 @@ extends Node
 ## structurelles sont remontées dans `errors`, les écarts connus (HISTORY,
 ## textures sans sprite, RNG non validé) dans `warnings`.
 
-signal data_loaded
-signal data_failed(errors: PackedStringArray)
 
 const FILES := {
 	"manifest": "res://Data/manifest.json",
@@ -55,11 +53,9 @@ func load_all() -> bool:
 		print("[DataStore] %d fichiers JSON chargés." % data.size())
 		for warning in warnings:
 			print("[DataStore] avertissement : %s" % warning)
-		data_loaded.emit()
 	else:
 		for error in errors:
 			push_error("[DataStore] " + error)
-		data_failed.emit(errors)
 	return loaded
 
 

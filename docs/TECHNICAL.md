@@ -208,6 +208,13 @@ alors les sources au démarrage, comme le fait l'éditeur. Tout ce qui est
 produit ici est en lecture sur le dépôt et en écriture sous `build/`
 (ignoré par git).
 
+**Limite connue de ce runner** : les *assets* du PCK sont ceux que l'export a
+choisi d'embarquer. Un asset ajouté au dépôt après l'export n'y est pas, donc
+`--verify-game` signale 6 échecs sur des images absentes (les ressources
+graphiques de partie et les modules à bouton 55/56/57) et 1 RID `CanvasItem`
+fuité à la sortie. Ce sont des artefacts du runner, pas des régressions : pour
+les vérifier il faut régénérer l'export depuis l'éditeur.
+
 ### 4.2 Golden images : la seule protection visuelle
 
 Les écrans sont dessinés par du code dans `_draw()` : dans l'éditeur, une scène

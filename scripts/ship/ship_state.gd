@@ -1332,7 +1332,13 @@ func grant_award(type_id: int, level: int) -> Dictionary:
 	if catalog.make_module(type_id, level) == null:
 		return {"ok": false, "reason": "récompense absente du catalogue"}
 	var unlocked := ProgressRules.unlock_module(self, type_id, level)
-	if level == 20:
+	# Le trophée UPGRADE20 tire son nom du « niveau 20 » de l'original AS3,
+	# mais le catalogue des modules plafonne à MAX_SHIP_LEVEL (10) : la garde
+	# ci-dessus rejetait déjà tout niveau supérieur, donc la condition
+	# `level == 20` ne pouvait jamais être vraie et le trophée restait
+	# inatteignable. On le délivre au palier maximal du catalogue, seul
+	# équivalent atteignable dans cette reconstruction.
+	if level >= MAX_SHIP_LEVEL:
 		give_achievement("UPGRADE20")
 	return {"ok": true, "type": type_id, "level": level, "unlocked": unlocked}
 

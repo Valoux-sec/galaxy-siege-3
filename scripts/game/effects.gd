@@ -11,7 +11,6 @@ const COIN_ANIMATION := 130
 const LOSED_DETAIL_ANIMATIONS := [90, 91, 92]  # exp_s, exp_m, exp_l
 const SCREAM_ANIMATIONS := [122, 123, 124]    # à vérifier
 
-signal coin_spawned(position: Vector2, kind: String)
 
 var _coins: Array = []
 var _losed_details: Array = []
@@ -71,7 +70,6 @@ func spawn_coin(at: Vector2, kind: String = "res_C", velocity: Vector2 = Vector2
 		"anim_timer": 0.0,
 	}
 	_coins.append(coin)
-	coin_spawned.emit(coin["position"], kind)
 
 
 func spawn_losed_detail(at: Vector2, kind: int = 0) -> void:

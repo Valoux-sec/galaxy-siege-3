@@ -8,7 +8,6 @@ extends RefCounted
 ## distinguer un niveau chargé d'un niveau démarré.
 
 signal phase_changed(phase: int)
-signal eventLogged(text: String)
 
 enum Phase { READY, PLAYING, WON, LOST }
 
@@ -62,7 +61,6 @@ func win(completed_objective: bool = true) -> bool:
 	reason = "objective_destroyed" if completed_objective else "win"
 	objective_destroyed = completed_objective
 	phase_changed.emit(phase)
-	eventLogged.emit("MISSION COMPLETE")
 	return true
 
 
@@ -72,7 +70,6 @@ func lose(loss_reason: String = "ship_destroyed") -> bool:
 	phase = Phase.LOST
 	reason = loss_reason
 	phase_changed.emit(phase)
-	eventLogged.emit("LOSE")
 	return true
 
 

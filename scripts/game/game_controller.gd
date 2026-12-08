@@ -13,7 +13,6 @@ extends RefCounted
 ## `ProjectileSystem` et les cibles sont les modules de l'étape 4.
 
 signal phase_changed(phase: int)
-signal objective_activated
 
 const FIXED_STEP := 1.0 / 60.0
 const CAMERA_TARGET := Vector2(375, 300)
@@ -172,7 +171,6 @@ func step() -> void:
 	var activated := objective.update_activation(ship.position, state.time_frames)
 	if activated:
 		objective_events.append({"type": "activated", "frame": state.time_frames})
-		objective_activated.emit()
 	enemies.set_camera(camera)
 	# Les cibles sont recalées avant le contexte : les disques de collision des
 	# boucliers sont ceux de cette frame, comme les cercles dessinés.

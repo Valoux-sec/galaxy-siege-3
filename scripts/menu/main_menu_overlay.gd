@@ -12,8 +12,6 @@ const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 signal continue_requested
 signal settings_requested
 signal trophies_requested
-signal leaderboard_requested
-signal language_toggled
 signal records_requested
 
 static var CONTINUE_RECT := UIGeometry.rect("mainMenu", "CONTINUE_RECT")
@@ -197,10 +195,8 @@ func _end_press(position: Vector2) -> void:
 			settings_requested.emit()
 		"info":
 			_status_timer = 3.0
-			leaderboard_requested.emit()
 		"lang":
 			Localizer.cycle_language()
-			language_toggled.emit()
 			Audio.play_sfx(2)
 		"records":
 			records_requested.emit()
