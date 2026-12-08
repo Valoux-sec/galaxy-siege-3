@@ -57,6 +57,32 @@ sont donc déclarés en `const X := preload(...)` par leurs utilisateurs.
 refusé par GDScript : « The member "Skin" shadows a native class ». Utiliser des
 majuscules (`GEOMETRY`, `SKIN`).
 
+## Pièges rencontrés (les trois ont coûté un cycle de golden-test chacune)
+
+**1. Ne pas exposer une géométrie en `static var := f()`.** Un `static var`
+initialisé par un appel de fonction n'a pas de type résolvable
+statiquement : tout autre script qui lit `MonOverlay.OK_RECT` échoue avec
+« Could not resolve external class member ». C'est ce qui a empêché `craft` de
+se compiler (21 appels dans `hangar_interaction_tests.gd`). Exposer des
+**fonctions statiques** (`ok_rect()`, `add_rects()`) et adapter les appelants.
+Pour `settings`/`trophyRoom`/`winroom`/`details`/`recordsRoom`/`mainMenu`/
+`gameHud` personne ne relit la géométrie, donc leurs `static var` restent
+inoffensifs — mais c'est une bombe à retardement au premier appelant.
+
+**2. `match` avec `_:` en dernier bloc, dans un module préchargé.** L'analyseur
+statique refuse un `match` dont le dernier cas est `_:` après des cas littéraux,
+quand le script est *préloadé* (un `load()` runtime, lui, passe). Remplacer par
+des `if / if / if` successifs.
+
+**3. Indexer une constante `Dictionary`** (`const D := {"a": 1}` puis `D["a"]`)
+est refusé dans le même contexte. Passer par des constantes `String` séparées
+pour les préfixes, et par `.get(clé, défaut)` pour les tables de Rect.
+
+Le symptôme des trois est le même et il est trompeur : **rien n'est dessiné du
+tout**, parce que le module ne compile pas et que son appelant échoue en chaîne.
+Le décor de la scène (rendu par SceneView) reste visible, donc l'écran a l'air
+« presque bon ». Seul le golden-image test l'attrape.
+
 ## Procédure pour découper un écran
 
 1. **Lire le fichier et classer chaque ligne** en géométrie / dessin / entrée /
@@ -87,18 +113,16 @@ modifiée). Corriger jusqu'à obtenir 0.0000 avant de commiter.
 ## Reste à faire
 
 Découpés : `settings`, `trophyRoom`, `winroom`, `details`, `recordsRoom`,
-`mainMenu` — les six écrans de menu. Chacun a été vérifié à `diff 0.0000` sur le
-test golden-image.
+`mainMenu`, `gameHud`, `craft` — huit écrans, tous vérifiés à `diff 0.0000` sur
+le test golden-image.
 
 À découper (même procédure, du plus simple au plus gros) :
 
 | écran | fichier actuel | lignes | note |
 |---|---|---|---|
-| `gameHud` | `scripts/game/game_ui.gd` | 453 | HUD + écran de victoire |
-| `craft` | `scripts/craft/craft_overlay.gd` | 583 | |
-| `mapScene` | `scripts/progression/map_overlay.gd` | 765 | |
-| `shop` | `scripts/shop/shop_overlay.gd` | 1 306 | |
-| `hangar` | `scripts/hangar/hangar_overlay.gd` | 1 552 | le plus gros : grille, glisser-déposer, HUD |
+| `mapScene` | `scripts/progression/map_overlay.gd` | 765 | défilement, panoramique, décor, liens, panneau d'info ; l'état à passer au skin est `state`, `selected_key`, `model`, `hover_key`, `view_offset`, `grid_shift`, `_time`, `show_info` |
+| `shop` | `scripts/shop/shop_overlay.gd` | 1 306 | inventaire défilant + bandeau de vente |
+| `hangar` | `scripts/hangar/hangar_overlay.gd` | 1 552 | le plus gros : grille, glisser-déposer, HUD, sélection |
 
 Trois raccourcis apparus en découpant les écrans de menu, à reprendre partout :
 
