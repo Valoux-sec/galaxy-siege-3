@@ -86,21 +86,29 @@ modifiée). Corriger jusqu'à obtenir 0.0000 avant de commiter.
 
 ## Reste à faire
 
-Découpés : `settings`.
+Découpés : `settings`, `trophyRoom`, `winroom`, `details`, `recordsRoom`
+(les cinq écrans de menu courants). Chacun a été vérifié à `diff 0.0000` sur le
+test golden-image.
 
 À découper (même procédure, du plus simple au plus gros) :
 
 | écran | fichier actuel | lignes | note |
 |---|---|---|---|
-| `winroom` | `scripts/menu/winroom_overlay.gd` | 67 | le plus simple, bon premier essai |
-| `details` | `scripts/menu/details_overlay.gd` | 118 | |
-| `recordsRoom` | `scripts/menu/records_overlay.gd` | 144 | |
 | `mainMenu` | `scripts/menu/main_menu_overlay.gd` | 205 | 6 constantes géométriques |
 | `gameHud` | `scripts/game/game_ui.gd` | 453 | HUD + écran de victoire |
-| `trophyRoom` | `scripts/menu/trophy_overlay.gd` | 490 | particules et Notify, plusieurs couches de dessin |
 | `craft` | `scripts/craft/craft_overlay.gd` | 583 | |
 | `mapScene` | `scripts/progression/map_overlay.gd` | 765 | |
 | `shop` | `scripts/shop/shop_overlay.gd` | 1 306 | |
 | `hangar` | `scripts/hangar/hangar_overlay.gd` | 1 552 | le plus gros : grille, glisser-déposer, HUD |
+
+Deux raccourcis qui sont apparus en découpant les écrans de menu et qui
+méritent d'être repris partout :
+
+- `winroom` décrit ses trois lignes de victoire en **données**
+  (`{"key", "y", "size", "color"}`) et son skin n'est plus qu'une boucle ;
+- `recordsRoom` décrit ses trois lignes de records de la même façon, avec la
+  valeur choisie par nom (`score`, `level_plus_one`, `tries`).
+
+Ajouter une ligne ne demande donc plus de toucher au dessin.
 
 Ne découper qu'un écran par commit, avec les trois portes vertes.

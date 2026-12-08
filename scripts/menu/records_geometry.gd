@@ -1,0 +1,54 @@
+## Géométrie de l'écran `recordsRoom`.
+##
+## Trois fichiers par écran (docs/UI-SCREEN-PATTERN.md) :
+##   records_geometry.gd : nombres + accès au JSON Data/ui/recordsRoom.json
+##   records_skin.gd     : tout le dessin
+##   records_overlay.gd  : état et entrées
+##
+## Pas de `class_name` : une classe globale est enregistrée par le cache de
+## l'éditeur, absent d'un export.
+
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
+
+## Titre.
+const TITLE_POSITION := Vector2(310, 101)
+const TITLE_WIDTH := 200.0
+const TITLE_SIZE := 24
+const TITLE_COLOR := Color(0.86, 0.9, 1.0, 0.98)
+
+## Les trois lignes de records, lues en boucle par le skin.
+const ROWS := [
+	{"label": "Score max: %d", "value": "score", "offset": 0.0},
+	{"label": "Niveau max: %d", "value": "level_plus_one", "offset": 30.0},
+	{"label": "Essais: %d", "value": "tries", "offset": 60.0},
+]
+const ROW_FIRST_Y := 160.0
+const ROW_X := 120.0
+const ROW_WIDTH := 580.0
+const ROW_SIZE := 18
+const ROW_COLOR := Color(0.86, 0.94, 1.0, 0.94)
+
+## Note sur le classement Google Play (absent de l'APK reconstruit).
+const NOTE_POSITION := Vector2(120, 380)
+const NOTE_TEXT := "Classement Google Play non disponible"
+const NOTE_WIDTH := 580.0
+const NOTE_SIZE := 11
+const NOTE_COLOR := Color(1.0, 0.72, 0.52, 0.9)
+
+## Bouton retour : libellé centré sur une boîte plus large que la zone cliquable.
+const LABEL_MARGIN_X := -24.0
+const LABEL_MARGIN_Y := -12.0
+const LABEL_WIDTH_PAD := 48.0
+const LABEL_SIZE := 9
+const HALO_SCALE := 0.62
+const HALO_COLOR := Color(0.32, 0.92, 0.72, 0.24)
+const LABEL_COLOR_HOVERED := Color(0.86, 0.94, 1.0, 0.94)
+const LABEL_COLOR_IDLE := Color(0.86, 0.94, 1.0, 0.72)
+
+
+static func back_rect() -> Rect2:
+	return UIGeometry.rect("recordsRoom", "BACK_RECT")
+
+
+static func back_label() -> String:
+	return DataStore.get_text("BACK", "default")

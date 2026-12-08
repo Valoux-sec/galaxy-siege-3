@@ -1,14 +1,20 @@
 class_name DetailsOverlay
 extends Control
-
-const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive de la scène `details` extraite.
 ##
 ## Bouton retour (position approximative, à affiner selon la scène).
+##
+## Découpage en trois fichiers (docs/UI-SCREEN-PATTERN.md) :
+##   details_geometry.gd : nombres et accès au JSON
+##   details_skin.gd     : tout le dessin
+##   details_overlay.gd  : ce fichier — état et entrées
+
+const GEOMETRY := preload("res://scripts/menu/details_geometry.gd")
+const SKIN := preload("res://scripts/menu/details_skin.gd")
 
 signal back_requested
 
-static var BACK_RECT := UIGeometry.rect("details", "BACK_RECT")
+static var BACK_RECT := GEOMETRY.back_rect()
 
 var mouse_position := Vector2.ZERO
 var _hover_key := ""
@@ -24,18 +30,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	var font := HangarAssets.font()
-	_draw_button(font, BACK_RECT, "back", DataStore.get_text("BACK", "default"))
-
-
-func _draw_button(font: Font, rect: Rect2, key: String, label: String) -> void:
-	var hovered := _hover_key == key
-	if hovered:
-		draw_circle(rect.get_center(), rect.size.y * 0.62,
-			Color(0.32, 0.92, 0.72, 0.24))
-	draw_string(font, Vector2(rect.position.x - 24, rect.position.y - 12),
-		label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + 48, 9,
-		Color(0.86, 0.94, 1.0, 0.94 if hovered else 0.72))
+	SKIN.draw(self, _hover_key)
 
 
 func _gui_input(event: InputEvent) -> void:

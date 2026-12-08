@@ -1,15 +1,21 @@
 class_name RecordsOverlay
 extends Control
-
-const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive de la scène `recordsRoom` extraite.
 ##
 ## Affiche les records locaux (score max, niveau max, etc.)
 ## Bouton retour.
+##
+## Découpage en trois fichiers (docs/UI-SCREEN-PATTERN.md) :
+##   records_geometry.gd : nombres et accès au JSON
+##   records_skin.gd     : tout le dessin
+##   records_overlay.gd  : ce fichier — état et entrées
+
+const GEOMETRY := preload("res://scripts/menu/records_geometry.gd")
+const SKIN := preload("res://scripts/menu/records_skin.gd")
 
 signal back_requested
 
-static var BACK_RECT := UIGeometry.rect("recordsRoom", "BACK_RECT")
+static var BACK_RECT := GEOMETRY.back_rect()
 
 var state: ShipState = null
 var mouse_position := Vector2.ZERO
@@ -31,37 +37,7 @@ func set_state(value: ShipState) -> void:
 
 
 func _draw() -> void:
-	var font := HangarAssets.font()
-	# Titre
-	draw_string(font, Vector2(310, 101), DataStore.get_text("RECORDS", "default"),
-		HORIZONTAL_ALIGNMENT_CENTER, 200, 24, Color(0.86, 0.9, 1.0, 0.98))
-	# Records affichés
-	if state != null:
-		var y := 160
-		draw_string(font, Vector2(120, y), "Score max: %d" % state.score,
-			HORIZONTAL_ALIGNMENT_LEFT, 580, 18, Color(0.86, 0.94, 1.0, 0.94))
-		y += 30
-		draw_string(font, Vector2(120, y), "Niveau max: %d" % (state.max_completed_level + 1),
-			HORIZONTAL_ALIGNMENT_LEFT, 580, 18, Color(0.86, 0.94, 1.0, 0.94))
-		y += 30
-		draw_string(font, Vector2(120, y), "Essais: %d" % state.tries,
-			HORIZONTAL_ALIGNMENT_LEFT, 580, 18, Color(0.86, 0.94, 1.0, 0.94))
-		# Note Google Play
-		draw_string(font, Vector2(120, 380),
-			"Classement Google Play non disponible",
-			HORIZONTAL_ALIGNMENT_LEFT, 580, 11, Color(1.0, 0.72, 0.52, 0.9))
-	# Bouton retour
-	_draw_button(font, BACK_RECT, "back", DataStore.get_text("BACK", "default"))
-
-
-func _draw_button(font: Font, rect: Rect2, key: String, label: String) -> void:
-	var hovered := _hover_key == key
-	if hovered:
-		draw_circle(rect.get_center(), rect.size.y * 0.62,
-			Color(0.32, 0.92, 0.72, 0.24))
-	draw_string(font, Vector2(rect.position.x - 24, rect.position.y - 12),
-		label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + 48, 9,
-		Color(0.86, 0.94, 1.0, 0.94 if hovered else 0.72))
+	SKIN.draw(self, state, _hover_key)
 
 
 func _gui_input(event: InputEvent) -> void:
