@@ -86,29 +86,30 @@ modifiée). Corriger jusqu'à obtenir 0.0000 avant de commiter.
 
 ## Reste à faire
 
-Découpés : `settings`, `trophyRoom`, `winroom`, `details`, `recordsRoom`
-(les cinq écrans de menu courants). Chacun a été vérifié à `diff 0.0000` sur le
+Découpés : `settings`, `trophyRoom`, `winroom`, `details`, `recordsRoom`,
+`mainMenu` — les six écrans de menu. Chacun a été vérifié à `diff 0.0000` sur le
 test golden-image.
 
 À découper (même procédure, du plus simple au plus gros) :
 
 | écran | fichier actuel | lignes | note |
 |---|---|---|---|
-| `mainMenu` | `scripts/menu/main_menu_overlay.gd` | 205 | 6 constantes géométriques |
 | `gameHud` | `scripts/game/game_ui.gd` | 453 | HUD + écran de victoire |
 | `craft` | `scripts/craft/craft_overlay.gd` | 583 | |
 | `mapScene` | `scripts/progression/map_overlay.gd` | 765 | |
 | `shop` | `scripts/shop/shop_overlay.gd` | 1 306 | |
 | `hangar` | `scripts/hangar/hangar_overlay.gd` | 1 552 | le plus gros : grille, glisser-déposer, HUD |
 
-Deux raccourcis qui sont apparus en découpant les écrans de menu et qui
-méritent d'être repris partout :
+Trois raccourcis apparus en découpant les écrans de menu, à reprendre partout :
 
 - `winroom` décrit ses trois lignes de victoire en **données**
   (`{"key", "y", "size", "color"}`) et son skin n'est plus qu'une boucle ;
 - `recordsRoom` décrit ses trois lignes de records de la même façon, avec la
-  valeur choisie par nom (`score`, `level_plus_one`, `tries`).
-
-Ajouter une ligne ne demande donc plus de toucher au dessin.
+  valeur choisie par nom (`score`, `level_plus_one`, `tries`) ;
+- `mainMenu` décrit ses cinq boutons en données (`{"key", "label"}`), avec
+  `label_of()` qui résout `text:CLÉ` depuis `Data/texts.json`. Le survol et la
+  détection de clic se font alors par une boucle sur la même liste : un bouton
+  ajouté au JSON et à `BUTTONS` fonctionne sans toucher au dessin ni aux
+  entrées.
 
 Ne découper qu'un écran par commit, avec les trois portes vertes.

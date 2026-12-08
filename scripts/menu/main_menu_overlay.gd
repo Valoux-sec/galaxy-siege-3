@@ -1,26 +1,32 @@
 class_name MainMenuOverlay
 extends Control
-
-const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Boutons de `mainMenu`, superposés au décor original rendu par SceneView.
 ##
 ## Les rectangles reprennent les MButton de Data/scenes.json : play
 ## (759/415, 96 × 96), trophées (517/431), réglages (597/431) et classement
 ## (673/431). Les icônes sont déjà dessinées par la scène ; cette couche ajoute
 ## les zones de clic, les libellés et le retour visuel du survol.
+##
+## Découpage en trois fichiers (docs/UI-SCREEN-PATTERN.md) :
+##   main_menu_geometry.gd : nombres, accès au JSON, libellés des boutons
+##   main_menu_skin.gd     : tout le dessin
+##   main_menu_overlay.gd  : ce fichier — état et entrées
+
+const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
+const SKIN := preload("res://scripts/menu/main_menu_skin.gd")
 
 signal continue_requested
 signal settings_requested
 signal trophies_requested
 signal records_requested
 
-static var CONTINUE_RECT := UIGeometry.rect("mainMenu", "CONTINUE_RECT")
-static var TROPHY_RECT := UIGeometry.rect("mainMenu", "TROPHY_RECT")
-static var SETTINGS_RECT := UIGeometry.rect("mainMenu", "SETTINGS_RECT")
-static var INFO_RECT := UIGeometry.rect("mainMenu", "INFO_RECT")
+static var CONTINUE_RECT := GEOMETRY.continue_rect()
+static var TROPHY_RECT := GEOMETRY.trophy_rect()
+static var SETTINGS_RECT := GEOMETRY.settings_rect()
+static var INFO_RECT := GEOMETRY.info_rect()
 ## Records : remplace le classement Google Play absent de l'original.
-static var RECORDS_RECT := UIGeometry.rect("mainMenu", "RECORDS_RECT")
-static var LANG_RECT := UIGeometry.rect("mainMenu", "LANG_RECT")
+static var RECORDS_RECT := GEOMETRY.records_rect()
+static var LANG_RECT := GEOMETRY.lang_rect()
 
 var state: ShipState = null
 var mouse_position := Vector2.ZERO
@@ -65,48 +71,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var font := HangarAssets.font()
-	_draw_label(font, CONTINUE_RECT, "continue", "CONTINUE")
-	_draw_label(font, TROPHY_RECT, "trophies", DataStore.get_text("TROPHYROOM", "default"))
-	_draw_label(font, SETTINGS_RECT, "settings", DataStore.get_text("SETTINGS", "default"))
-	_draw_label(font, INFO_RECT, "info", DataStore.get_text("MOREGAMES", "default"))
-	_draw_label(font, RECORDS_RECT, "records", DataStore.get_text("RECORDS", "default"))
-	_draw_lang_button(font)
-	if state != null:
-		draw_string(font, Vector2(36, 448),
-			"%s %d / %d" % [DataStore.get_text("LEVEL", "default"),
-				state.current_level.x + 1, ProgressRules.FINAL_LEVEL + 1],
-			HORIZONTAL_ALIGNMENT_LEFT, 300, 11, Color(0.72, 0.84, 0.94, 0.82))
-	var message_y := 467
-	if not notice.is_empty():
-		draw_string(font, Vector2(36, 467), notice,
-			HORIZONTAL_ALIGNMENT_LEFT, 520, 9, Color(1.0, 0.58, 0.44, 0.95))
-		message_y = 478
-	if _status_timer > 0.0:
-		draw_string(font, Vector2(36, message_y),
-			"Classement Google Play non disponible dans cette reconstruction",
-			HORIZONTAL_ALIGNMENT_LEFT, 520, 9, Color(1.0, 0.72, 0.52, 0.9))
-
-
-func _draw_label(font: Font, rect: Rect2, key: String, label: String) -> void:
-	var hovered := _hover_key == key
-	if hovered:
-		draw_circle(rect.get_center(), rect.size.y * 0.62,
-			Color(0.32, 0.92, 0.72, 0.24))
-	draw_string(font, Vector2(rect.position.x - 24, rect.position.y - 12),
-		label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + 48, 9,
-		Color(0.86, 0.94, 1.0, 0.94 if hovered else 0.72))
-
-
-func _draw_lang_button(font: Font) -> void:
-	var lang := "EN" if Localizer.language == "default" else "RU"
-	var hovered := _hover_key == "lang"
-	if hovered:
-		draw_circle(LANG_RECT.get_center(), LANG_RECT.size.y * 0.62,
-			Color(0.32, 0.92, 0.72, 0.24))
-	draw_string(font, Vector2(LANG_RECT.position.x - 24, LANG_RECT.position.y - 12),
-		lang, HORIZONTAL_ALIGNMENT_CENTER, LANG_RECT.size.x + 48, 11,
-		Color(0.86, 0.94, 1.0, 0.94 if hovered else 0.72))
+	SKIN.draw(self, state, _hover_key, notice, _status_timer > 0.0)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -157,14 +122,10 @@ func _update_hover(position: Vector2) -> void:
 
 
 func _key_at(position: Vector2) -> String:
-	if CONTINUE_RECT.has_point(position):
-		return "continue"
-	if TROPHY_RECT.has_point(position):
-		return "trophies"
-	if SETTINGS_RECT.has_point(position):
-		return "settings"
-	if INFO_RECT.has_point(position):
-		return "info"
+	for button in GEOMETRY.BUTTONS:
+		var key := str(button["key"])
+		if GEOMETRY.rect_for(key).has_point(position):
+			return key
 	if LANG_RECT.has_point(position):
 		return "lang"
 	if RECORDS_RECT.has_point(position):
@@ -194,7 +155,7 @@ func _end_press(position: Vector2) -> void:
 		"settings":
 			settings_requested.emit()
 		"info":
-			_status_timer = 3.0
+			_status_timer = GEOMETRY.STATUS_DURATION
 		"lang":
 			Localizer.cycle_language()
 			Audio.play_sfx(2)
