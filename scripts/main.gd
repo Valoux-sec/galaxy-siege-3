@@ -33,7 +33,6 @@ var _app_paused := false
 
 
 func _ready() -> void:
-	load("res://scripts/hangar/hangar_overlay.gd")
 	# Le noeud doit rester actif lorsque l'arbre est mis en pause par le
 	# passage en arrière-plan, afin de recevoir la reprise et le bouton retour.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -51,7 +50,7 @@ func _ready() -> void:
 		return
 
 	if App.verify_hangar_ui:
-		pass
+		add_child(HANGAR_INTERACTION_TESTS.new())
 		return
 
 	if App.verify_map_nav:
