@@ -42,11 +42,11 @@ const CABIN_ART_ROTATION := PI / 2.0
 # recadrés sur leurs pixels opaques puis réduits aux empreintes du jeu, sans
 # mipmaps (comme les autres sprites 2D du hangar).
 const ROCKET_BASE_OVERRIDE_PATH := "res://assets/sprites/roquette_base.png"
-# Le boîtier rouge se cale presque sur les bords du châssis 52 x 50 :
-# 48 x 46 laisse 2 px de base tout autour, sans la réduire. La roquette
-# chargée se pose par-dessus le boîtier, à l'échelle du module ; comme dans
-# l'original, elle peut donc déborder du cadre rouge.
-const ROCKET_BASE_INSET := 2
+# Le boîtier rouge fourni débordait largement du châssis 52 x 50 à 48 x 46 :
+# les deux ailes rouges sortaient du cadre et mangeaient tout le module. Il est
+# réduit à 34 x 32 (9 px de marge de chaque côté), ce qui le garde lisible sur la
+# base et laisse la place au sur-module et à la roquette chargée.
+const ROCKET_BASE_INSET := 9
 const ROCKET_BASE_TEXTURE_SIZE := Vector2i(
 	BASE_TEXTURE_SIZE.x - ROCKET_BASE_INSET * 2,
 	BASE_TEXTURE_SIZE.y - ROCKET_BASE_INSET * 2)
@@ -77,9 +77,10 @@ const FUEL_TANK_GLASS_X_MIN := 0.14
 const FUEL_TANK_GLASS_X_MAX := 0.86
 const FUEL_TANK_GLASS_Y_MIN := 0.31
 const FUEL_TANK_GLASS_Y_MAX := 0.80
-# Boucliers fournis pour les niveaux 1 à 10 : ils remplacent le contenu généré
-# du SHIELD (type 20) dans le hangar, le laboratoire et en jeu. Le PROTOSHIELD
-# (type 40) garde son art généré : ces PNG ne le remplacent jamais.
+# Boucliers fournis : le SHIELD (type 20) utilise shield1..10.png aux niveaux
+# 1 à 10 ; le PROTOSHIELD (type 40) utilise protoshield1..5.png aux niveaux 1
+# à 5. Les niveaux sans PNG gardent le contenu généré. Les deux familles ne
+# partagent jamais leurs textures.
 const SHIELD_LEVEL_MAX := 10
 const SHIELD_PATH := "res://assets/sprites/shield%d.png"
 # Diamètre visible du bouclier, du même ordre que les 60 px des tourelles HD.
@@ -87,6 +88,10 @@ const SHIELD_DRAW_SIZE := 50.0
 # L'art fourni est droit, alors que tous les modules subissent
 # MODULE_ART_ROTATION (-90°) : cette rotation le remet droit à l'écran.
 const SHIELD_ART_ROTATION := PI / 2.0
+const PROTOSHIELD_LEVEL_MAX := 5
+const PROTOSHIELD_PATH := "res://assets/sprites/protoshield%d.png"
+const PROTOSHIELD_DRAW_SIZE := 50.0
+const PROTOSHIELD_ART_ROTATION := PI / 2.0
 # Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
 # Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
 # garde newmodelelaserniveau1hd.png, laserniveau2..5.png puis laser6..10.png ;
@@ -262,6 +267,8 @@ static var _fuel_tanks: Dictionary = {}
 static var _fuel_reserve: Texture2D = null
 static var _shield_textures: Dictionary = {}
 static var _shield_texture_attempted: Dictionary = {}
+static var _protoshield_textures: Dictionary = {}
+static var _protoshield_texture_attempted: Dictionary = {}
 
 
 static func flame_scale_x(frame: float) -> float:
@@ -819,10 +826,13 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 		5, 20, 40:
 			var fuel: Dictionary = fuel_tank_art(module.level) \
 				if module.type_id == 5 else {}
-			# Le PROTOSHIELD (40) est exclu : seuls les SHIELD (20) reçoivent
-			# les PNG fournis, niveau par niveau.
+			# Chaque famille de bouclier reçoit ses propres PNG fournis :
+			# SHIELD 1-10, PROTOSHIELD 1-5. Le type 40 ne reprend jamais
+			# l'art du type 20, et inversement.
 			var shield_texture: Texture2D = shield_art(module.level) \
 				if module.type_id == 20 else null
+			var protoshield_texture: Texture2D = protoshield_art(module.level) \
+				if module.type_id == 40 else null
 			if not fuel.is_empty():
 				# Le réservoir fourni est transparent : le châssis reste derrière,
 				# puis un fond sombre et le liquide marron masqués sur le verre,
@@ -838,6 +848,11 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 				_add_module_base(layers, base_level)
 				_add(layers, shield_texture, Vector2.ZERO, SHIELD_ART_ROTATION,
 					shield_draw_scale(module.level))
+			elif protoshield_texture != null:
+				# Protobouclier fourni : même principe, avec son propre art.
+				_add_module_base(layers, base_level)
+				_add(layers, protoshield_texture, Vector2.ZERO,
+					PROTOSHIELD_ART_ROTATION, protoshield_draw_scale(module.level))
 			else:
 				var base_id := 54
 				var seed := 54330
@@ -863,13 +878,14 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 			_add_gun(layers, module, generated_key)
 		30:
 			# Le châssis de base reste en place ; le boîtier de roquette fourni
-			# se pose dessus, avec la roquette chargée à l'échelle du module.
-			# Le canon généré disparaît, mais les métriques de tir restent
-			# inchangées.
+			# se pose dessus. Un petit sur-module (tourelle) tourne avec la
+			# roquette : plus petit que les autres armes, il garde la même
+			# logique de visée/recul que les canons générés.
 			var rocket_base := rocket_base_art()
 			if rocket_base != null:
 				_add_module_base(layers, base_level)
 				_add(layers, rocket_base)
+				_add_rocket_turret(layers, module, generated_key)
 				var rocket := rocket_module_art(module.level)
 				if rocket != null:
 					_add_rocket_child(layers, rocket)
@@ -898,8 +914,8 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 
 static func shield_art(level: int) -> Texture2D:
 	## Art fourni du SHIELD (type 20). Vide hors niveaux 1 à 10 ou si le PNG
-	## manque : le contenu généré reprend alors. Le PROTOSHIELD (type 40)
-	## n'utilise jamais ces textures.
+	## manque : le contenu généré reprend alors. Le PROTOSHIELD (type 40) a
+	## son propre art et n'utilise jamais ces textures.
 	var path := shield_art_path(level)
 	if path.is_empty():
 		return null
@@ -929,6 +945,41 @@ static func shield_draw_scale(level: int) -> Vector2:
 	if texture == null or texture.get_width() <= 0:
 		return Vector2.ONE
 	return Vector2.ONE * (SHIELD_DRAW_SIZE / float(texture.get_width()))
+
+
+static func protoshield_art(level: int) -> Texture2D:
+	## Art fourni du PROTOSHIELD (type 40), niveaux 1 à 5. Vide au-delà ou si
+	## le PNG manque : l'art généré du type 40 reprend. Le SHIELD (type 20)
+	## n'utilise jamais ces textures.
+	var path := protoshield_art_path(level)
+	if path.is_empty():
+		return null
+	if _protoshield_textures.has(level):
+		return _protoshield_textures[level] as Texture2D
+	if _protoshield_texture_attempted.has(level):
+		return null
+	_protoshield_texture_attempted[level] = true
+	var image := _override_image(path)
+	var texture: Texture2D = null
+	if image != null and not image.is_empty():
+		texture = ImageTexture.create_from_image(image)
+	_protoshield_textures[level] = texture
+	return texture
+
+
+static func protoshield_art_path(level: int) -> String:
+	if level < 1 or level > PROTOSHIELD_LEVEL_MAX:
+		return ""
+	return PROTOSHIELD_PATH % level
+
+
+static func protoshield_draw_scale(level: int) -> Vector2:
+	## Le PNG fait 1024 x 1024 : on le réduit pour que le protobouclier
+	## visible fasse PROTOSHIELD_DRAW_SIZE pixels.
+	var texture := protoshield_art(level)
+	if texture == null or texture.get_width() <= 0:
+		return Vector2.ONE
+	return Vector2.ONE * (PROTOSHIELD_DRAW_SIZE / float(texture.get_width()))
 
 
 static func fuel_reserve_art() -> Texture2D:
@@ -1194,6 +1245,24 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 			# La roquette est enfant du canon dans Gun.as : elle vise avec lui
 			# mais ne subit pas `midX` (contrairement à la tourelle 34).
 			_add_rocket_child(layers, rocket)
+
+
+static func _add_rocket_turret(layers: Array, module: ShipModule, generated_key: String) -> void:
+	## Sur-module du lance-roquettes : tourelle générée, plus petite que les
+	## autres armes, qui tourne avec la roquette (couche weapon). On ne réutilise
+	## pas _add_gun() pour ne pas ajouter une seconde roquette.
+	var spec := _gun_spec(module)
+	if spec.is_empty():
+		return
+	var base_id := int(spec["base"])
+	var result := TG.generate_gun(base_id, int(spec["seed"]), module.level)
+	var image: Image = result.get("image", null)
+	if image == null:
+		return
+	var scale := 0.55
+	var mid_point := float(result.get("midPoint", 0.0)) * scale
+	_add(layers, _image_texture("%s:gun:%d" % [generated_key, base_id], image),
+		Vector2(mid_point, 0), 0.0, Vector2.ONE * scale, true)
 
 
 static func _add_rocket_child(layers: Array, rocket: Texture2D) -> void:

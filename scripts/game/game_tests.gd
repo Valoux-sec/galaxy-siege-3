@@ -570,9 +570,10 @@ func _test_weapon_differences() -> void:
 				rocket_flagged += 1
 			elif bool((value as Dictionary).get("weapon", false)):
 				turret_layers += 1
-		# Le module fourni contient son lanceur : plus de canon séparé. Le
-		# fallback généré, lui, garde sa tourelle.
-		var expected_turrets := 0 if HangarAssets.rocket_base_art() != null else 1
+		# Le module fourni contient son lanceur, mais le sur-module qui tourne
+		# avec la roquette est bien là (plus petit que les autres canons).
+		# Le fallback généré garde la même tourelle, sans le boîtier fourni.
+		var expected_turrets := 1
 		_check("seule la roquette est marquée non reculée",
 			rocket_flagged == 1 and turret_layers == expected_turrets,
 			"%d roquette / %d tourelle" % [rocket_flagged, turret_layers])
@@ -2036,7 +2037,7 @@ func _test_assets() -> void:
 				and layer_texture.get_image().get_data() == rocket_module_texture.get_image().get_data()):
 			rocket_layer_found = true
 	_check("roquette chargée sur le module", rocket_layer_found)
-	var rocket_base_under: bool = rocket_layers.size() == 4 \
+	var rocket_base_under: bool = rocket_layers.size() == 5 \
 		and rocket_base_texture != null \
 		and (rocket_layers[0] as Dictionary).get("texture", null) != rocket_base_texture \
 		and (rocket_layers[1] as Dictionary).get("texture", null) == rocket_base_texture
@@ -2092,7 +2093,7 @@ func _test_assets() -> void:
 				full_texture.get_size() if full_texture != null else "aucune"]
 		var level_module := catalog.make_module(30, level)
 		var level_layers := HangarAssets.module_layers(level_module, level)
-		if level_layers.size() != 4:
+		if level_layers.size() != 5:
 			rocket_composition_ok = false
 			rocket_levels_report += "composition %d:%d " % [level, level_layers.size()]
 	_check("roquettes de module à l'échelle du module aux niveaux 1 à 10",

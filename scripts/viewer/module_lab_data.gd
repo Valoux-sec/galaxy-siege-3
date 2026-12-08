@@ -15,10 +15,11 @@ const CRAFTED_TYPE := 50
 const MAX_LEVEL := 10
 const EXPECTED_TYPES := 17
 const EXPECTED_MODULES := 156
-## 459 depuis que le lance-roquettes fourni garde le châssis de base et
-## ajoute le boîtier de roquette et la roquette chargée à l'échelle du
-## module : quatre couches par module, avec la barre de PV.
-const EXPECTED_LAYERS := 459
+## 469 depuis que le lance-roquettes fourni garde le châssis de base et
+## ajoute le boîtier de roquette, le sur-module qui tourne avec la roquette,
+## puis la roquette chargée à l'échelle du module : cinq couches par module,
+## avec la barre de PV.
+const EXPECTED_LAYERS := 469
 
 
 static func build_rows(catalog: ModuleCatalog) -> Array:
