@@ -392,10 +392,6 @@ Résultats :
 | `compare_game.py` | planche et rapport produits |
 | `validate_generators.py` | 72 entrées, 0 échec |
 
-> Note : trois contrôles « roquette » supplémentaires échouent dans l'arbre
-> de travail à cause du WIP non commité du lance-roquettes (5e couche) ;
-> ils ne concernent ni le laser ni les boucliers.
-
 Les tests jeu couvrent :
 
 1. chargement des 128 niveaux et de leurs dimensions ;
