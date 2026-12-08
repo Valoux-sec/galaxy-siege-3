@@ -1,0 +1,106 @@
+# Découpage des écrans : geometry / skin / overlay
+
+## Le problème que ça résout
+
+Un écran du projet est un `Control` qui se dessine lui-même dans `_draw()`.
+Jusqu'ici chaque écran tenait dans **un seul fichier de 250 à 1 400 lignes** qui
+mélangeait :
+
+- des constantes de géométrie (`Rect2(747, 4, 64, 52)`, `Vector2(410, 380)`) ;
+- du dessin (`draw_rect`, `draw_string`, `draw_texture_rect`, polices) ;
+- de la souris, du tactile et du clavier (`_gui_input`, `_begin_press`, …) ;
+- de l'état (`_hover_key`, `_pressed_key`, `_time`, `show_confirm`) ;
+- des actions (toggle musique, remise à zéro, cycle de langue) ;
+
+Cinq contextes dans un même fichier : pour corriger un bouton invisible, il
+fallait lire 1 000 lignes en gardant en tête les quatre autres contextes. C'est
+aussi ce qui rendait une édition ciblée risquée.
+
+## Le découpage
+
+Trois fichiers par écran, dans le même dossier que l'écran :
+
+| fichier | contenu | dépend de |
+|---|---|---|
+| `<écran>_geometry.gd` | les nombres : identifiants de textures, métriques, et les accesseurs vers `Data/ui/<écran>.json` | `ui_geometry.gd` |
+| `<écran>_skin.gd` | **tout le dessin**, méthodes statiques qui reçoivent le `Control` | `<écran>_geometry.gd` |
+| `<écran>_overlay.gd` | état, entrées, actions ; `_draw()` délègue au skin | les deux autres |
+
+Résultat : `settings` est passé de 281 lignes à 210 pour l'overlay, plus 112
+lignes de géométrie et 114 de dessin.
+
+### Pourquoi ces choix
+
+**La géométrie est déjà dans le JSON.** Depuis l'étape 2, les `Rect2` et
+`Vector2` vivent dans `Data/ui/<écran>.json`. Le module `_geometry` n'ajoute que
+ce qui n'est pas une position : identifiants de textures du SWF d'origine,
+tailles de police, rayons, couleurs de secours. Il expose un accesseur par
+valeur (`music_rect()`) plutôt qu'une constante, pour qu'un test puisse vérifier
+le JSON sans connaître le nom des constantes.
+
+**Le skin est statique et reçoit le `Control`.** `draw_string`, `draw_rect`,
+`draw_texture_rect` sont des méthodes de `CanvasItem` : on les appelle sur
+l'instance passée en paramètre. Le skin ne conserve donc **aucun état**, ce qui
+rend un rendu reproductible — indispensable pour le test golden-image.
+
+**L'overlay réexpose la géométrie en `static var`.** `SettingsOverlay.MUSIC_RECT`
+continue d'exister après le découpage, donc `settings_screen.gd` et les tests
+n'ont pas eu à changer. C'est le point qui rend un découpage *incrémental*
+possible : un écran peut être découpé sans casser ses appelants.
+
+**Pas de `class_name` sur les nouveaux modules.** Une classe globale Godot est
+enregistrée via `.godot/global_script_class_cache.cfg`, qui n'existe pas dans un
+export : la classe serait introuvable au chargement du PCK. Les nouveaux modules
+sont donc déclarés en `const X := preload(...)` par leurs utilisateurs.
+
+**Attention aux noms qui masquent une classe native.** `const Skin := ...` est
+refusé par GDScript : « The member "Skin" shadows a native class ». Utiliser des
+majuscules (`GEOMETRY`, `SKIN`).
+
+## Procédure pour découper un écran
+
+1. **Lire le fichier et classer chaque ligne** en géométrie / dessin / entrée /
+   état / action. Ne rien déplacer avant d'avoir ce tableau.
+2. **Créer `_geometry`** : y mettre les constantes non géométriques (textures,
+   tailles, couleurs de secours) et un accesseur statique par valeur du JSON.
+   Les couleurs de dessin restent dans le skin, sauf si un test les vérifie.
+3. **Créer `_skin`** : copier les méthodes `_draw*` en statiques, en remplaçant
+   chaque lecture d'état (`_hover_key`, `_time`, `show_confirm`) par un
+   paramètre, et chaque `draw_xxx(...)` par `overlay.draw_xxx(...)`.
+4. **Réduire l'overlay** : il ne garde que l'état et les entrées, et son
+   `_draw()` appelle `SKIN.draw(self, …)`. Les `static var` de géométrie
+   redirigent vers `_geometry` pour préserver l'API publique.
+5. **Vérifier** — les trois portes doivent rester vertes, sinon le rendu a
+   changé et ce n'est plus un refactor :
+
+```bash
+node tools/pck/build_runner.mjs --exe GalaxySiege3.exe --out build/gs3-run.exe
+build\gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
+build\gs3-run.exe -- --verify-screens
+build\gs3-run.exe -- --verify-hangar-ui      # pour les écrans liés au hangar
+```
+
+Un `diff` non nul sur l'écran découpé signifie une différence de dessin
+introduite au passage (largeur de label décalée, ordre de dessin, constante
+modifiée). Corriger jusqu'à obtenir 0.0000 avant de commiter.
+
+## Reste à faire
+
+Découpés : `settings`.
+
+À découper (même procédure, du plus simple au plus gros) :
+
+| écran | fichier actuel | lignes | note |
+|---|---|---|---|
+| `winroom` | `scripts/menu/winroom_overlay.gd` | 67 | le plus simple, bon premier essai |
+| `details` | `scripts/menu/details_overlay.gd` | 118 | |
+| `recordsRoom` | `scripts/menu/records_overlay.gd` | 144 | |
+| `mainMenu` | `scripts/menu/main_menu_overlay.gd` | 205 | 6 constantes géométriques |
+| `gameHud` | `scripts/game/game_ui.gd` | 453 | HUD + écran de victoire |
+| `trophyRoom` | `scripts/menu/trophy_overlay.gd` | 490 | particules et Notify, plusieurs couches de dessin |
+| `craft` | `scripts/craft/craft_overlay.gd` | 583 | |
+| `mapScene` | `scripts/progression/map_overlay.gd` | 765 | |
+| `shop` | `scripts/shop/shop_overlay.gd` | 1 306 | |
+| `hangar` | `scripts/hangar/hangar_overlay.gd` | 1 552 | le plus gros : grille, glisser-déposer, HUD |
+
+Ne découper qu'un écran par commit, avec les trois portes vertes.

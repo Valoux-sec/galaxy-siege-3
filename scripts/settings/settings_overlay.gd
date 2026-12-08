@@ -1,35 +1,40 @@
 class_name SettingsOverlay
 extends Control
-
-const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive de la scène `settings` extraite.
 ##
 ## MStage.as appelle `togleMusic` / `togleFx` sur les boutons 9 et 7 : chaque
 ## clic avance d'une frame parmi quatre (0 = coupé, 3 = volume maximal). Le
 ## bouton maison et le bouton continuer ferment la scène ; le bouton rejouer
 ## demande la confirmation originale avant d'effacer la partie.
+##
+## Découpage en trois fichiers :
+##   settings_geometry.gd : nombres (textures, métriques) + accès au JSON
+##   settings_skin.gd     : tout le dessin
+##   settings_overlay.gd  : ce fichier — état et entrées uniquement
+##
+## Les `static var` ci-dessous réexposent la géométrie sous `SettingsOverlay.X`
+## pour que l'écran et les tests existants continuent de fonctionner sans
+## connaître le nouveau découpage.
+
+const GEOMETRY := preload("res://scripts/settings/settings_geometry.gd")
+const SKIN := preload("res://scripts/settings/settings_skin.gd")
 
 signal back_requested
 signal reset_requested
 
-static var MUSIC_RECT := UIGeometry.rect("settings", "MUSIC_RECT")
-static var FX_RECT := UIGeometry.rect("settings", "FX_RECT")
-static var HOME_RECT := UIGeometry.rect("settings", "HOME_RECT")
-static var RESET_RECT := UIGeometry.rect("settings", "RESET_RECT")
-static var CONT_RECT := UIGeometry.rect("settings", "CONT_RECT")
-static var LANG_RECT := UIGeometry.rect("settings", "LANG_RECT")
-const MUSIC_TEXTURE := 9
-const FX_TEXTURE := 7
-const HOME_TEXTURE := 175
-const RESET_TEXTURE := 11
-const CONT_TEXTURE := 174
-static var MUSIC_POSITION := UIGeometry.vector("settings", "MUSIC_POSITION")
-static var FX_POSITION := UIGeometry.vector("settings", "FX_POSITION")
-static var HOME_POSITION := UIGeometry.vector("settings", "HOME_POSITION")
-static var RESET_POSITION := UIGeometry.vector("settings", "RESET_POSITION")
-static var CONT_POSITION := UIGeometry.vector("settings", "CONT_POSITION")
-static var CONFIRM_YES_RECT := UIGeometry.rect("settings", "CONFIRM_YES_RECT")
-static var CONFIRM_NO_RECT := UIGeometry.rect("settings", "CONFIRM_NO_RECT")
+static var MUSIC_RECT := GEOMETRY.music_rect()
+static var FX_RECT := GEOMETRY.fx_rect()
+static var HOME_RECT := GEOMETRY.home_rect()
+static var RESET_RECT := GEOMETRY.reset_rect()
+static var CONT_RECT := GEOMETRY.continue_rect()
+static var LANG_RECT := GEOMETRY.lang_rect()
+static var MUSIC_POSITION := GEOMETRY.music_position()
+static var FX_POSITION := GEOMETRY.fx_position()
+static var HOME_POSITION := GEOMETRY.home_position()
+static var RESET_POSITION := GEOMETRY.reset_position()
+static var CONT_POSITION := GEOMETRY.continue_position()
+static var CONFIRM_YES_RECT := GEOMETRY.confirm_yes_rect()
+static var CONFIRM_NO_RECT := GEOMETRY.confirm_no_rect()
 
 var show_confirm := false
 var mouse_position := Vector2.ZERO
@@ -54,82 +59,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	_draw_title()
-	_draw_button("music", MUSIC_RECT, MUSIC_POSITION, MUSIC_TEXTURE,
-		AudioCatalog.volume_frame(Audio.music_volume) if Audio.music_enabled else 0)
-	_draw_button("fx", FX_RECT, FX_POSITION, FX_TEXTURE,
-		AudioCatalog.volume_frame(Audio.fx_volume) if Audio.fx_enabled else 0)
-	_draw_button("home", HOME_RECT, HOME_POSITION, HOME_TEXTURE, 0)
-	_draw_button("reset", RESET_RECT, RESET_POSITION, RESET_TEXTURE, 0)
-	_draw_button("continue", CONT_RECT, CONT_POSITION, CONT_TEXTURE, 0)
-	_draw_lang_button()
-	if show_confirm:
-		_draw_confirm()
-
-
-func _draw_title() -> void:
-	draw_string(HangarAssets.font(), Vector2(310, 101), DataStore.get_text("SETTINGS", "default"),
-		HORIZONTAL_ALIGNMENT_CENTER, 200, 24, Color(0.86, 0.9, 1.0, 0.98))
-
-
-func _draw_button(key: String, rect: Rect2, at: Vector2, texture_id: int, frame: int) -> void:
-	var hovered := _hover_key == key
-	var pressed := _pressed_key == key
-	var scale_value := 1.08 if hovered else 1.0
-	if pressed:
-		scale_value = 0.94
-	var tint := Color(1, 1, 1, 1.0 if hovered else 0.88)
-	if hovered:
-		var pulse := 0.28 + 0.12 * sin(_time * 7.0)
-		draw_circle(at, 37.0 * scale_value, Color(0.3, 0.92, 0.72, pulse))
-	var texture := HangarAssets.texture(texture_id, frame)
-	if texture == null:
-		# Repli vectoriel : un bouton sans art doit rester visible et cliquable
-		# (les autres overlays du projet font de même).
-		draw_rect(rect, Color(0.16, 0.24, 0.3, 0.9), true)
-		draw_rect(rect, Color(0.4, 0.9, 0.78, 0.55), false, 1.0)
-		return
-	var natural := texture.get_size()
-	draw_set_transform(at, 0.0, Vector2.ONE * scale_value)
-	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-func _draw_lang_button() -> void:
-	var lang := "EN" if Localizer.language == "default" else "RU"
-	var hovered := _hover_key == "lang"
-	var scale_value := 1.08 if hovered else 1.0
-	var tint := Color(1, 1, 1, 1.0 if hovered else 0.88)
-	if hovered:
-		var pulse := 0.28 + 0.12 * sin(_time * 7.0)
-		draw_circle(Vector2(662, 220), 37.0 * scale_value, Color(0.3, 0.92, 0.72, pulse))
-	var font := HangarAssets.font()
-	draw_string(font, Vector2(626, 205), lang,
-		HORIZONTAL_ALIGNMENT_CENTER, 72, 14,
-		Color(0.86, 0.94, 1.0, 1.0 if hovered else 0.88))
-
-
-func _draw_confirm() -> void:
-	draw_rect(Rect2(0, 0, 820, 480), Color(0.01, 0.02, 0.04, 0.82))
-	draw_rect(Rect2(210, 190, 400, 160), Color(0.05, 0.08, 0.12, 0.99))
-	draw_rect(Rect2(210, 190, 400, 160), Color(0.4, 0.82, 0.7, 0.55), false, 1.5)
-	var font := HangarAssets.font()
-	draw_string(font, Vector2(230, 228), DataStore.get_text("SUREENEW_TITLE", "default"),
-		HORIZONTAL_ALIGNMENT_CENTER, 360, 18, Color(0.9, 0.84, 1.0, 0.98))
-	draw_string(font, Vector2(230, 254), DataStore.get_text("SUREENEW_TEXT", "default"),
-		HORIZONTAL_ALIGNMENT_CENTER, 360, 11, Color(0.76, 0.86, 0.92, 0.9))
-	_draw_confirm_button(CONFIRM_YES_RECT, DataStore.get_text("YES", "default"),
-		"yes", Color(0.28, 0.9, 0.58))
-	_draw_confirm_button(CONFIRM_NO_RECT, DataStore.get_text("NO", "default"),
-		"no", Color(1.0, 0.45, 0.38))
-
-
-func _draw_confirm_button(rect: Rect2, label: String, key: String, color: Color) -> void:
-	var hovered := _hover_key == key
-	draw_rect(rect, Color(color.r, color.g, color.b, 0.18 if hovered else 0.08), true)
-	draw_rect(rect, Color(color.r, color.g, color.b, 0.9 if hovered else 0.55), false, 1.0)
-	draw_string(HangarAssets.font(), rect.position + Vector2(0, 21), label,
-		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 11, Color(0.92, 0.98, 1.0, 0.96))
+	SKIN.draw(self, _hover_key, _pressed_key, _time, show_confirm)
 
 
 func _gui_input(event: InputEvent) -> void:

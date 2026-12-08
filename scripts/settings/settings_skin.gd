@@ -1,0 +1,114 @@
+## Dessin de l'écran `settings` (aucun état, aucune entrée).
+##
+## Toutes les méthodes sont statiques et reçoivent le `Control` à dessiner :
+## le skin ne garde rien d'une exécution à l'autre, donc un rendu est
+## reproductible et testable sans instancier l'écran. La géométrie vient de
+## `settings_geometry.gd`, elle-même adossée à `Data/ui/settings.json`.
+##
+## Pas de `class_name` (même raison que `settings_geometry.gd`).
+
+const GEOMETRY := preload("res://scripts/settings/settings_geometry.gd")
+
+
+static func draw(overlay: Control, hover_key: String, pressed_key: String,
+		pulse_time: float, show_confirm: bool) -> void:
+	## Point d'entrée unique appelé par `SettingsOverlay._draw()`.
+	_draw_title(overlay)
+	_draw_button(overlay, "music", GEOMETRY.music_rect(), GEOMETRY.music_position(),
+		GEOMETRY.MUSIC_TEXTURE, GEOMETRY.music_frame(), hover_key, pressed_key, pulse_time)
+	_draw_button(overlay, "fx", GEOMETRY.fx_rect(), GEOMETRY.fx_position(),
+		GEOMETRY.FX_TEXTURE, GEOMETRY.fx_frame(), hover_key, pressed_key, pulse_time)
+	_draw_button(overlay, "home", GEOMETRY.home_rect(), GEOMETRY.home_position(),
+		GEOMETRY.HOME_TEXTURE, 0, hover_key, pressed_key, pulse_time)
+	_draw_button(overlay, "reset", GEOMETRY.reset_rect(), GEOMETRY.reset_position(),
+		GEOMETRY.RESET_TEXTURE, 0, hover_key, pressed_key, pulse_time)
+	_draw_button(overlay, "continue", GEOMETRY.continue_rect(), GEOMETRY.continue_position(),
+		GEOMETRY.CONT_TEXTURE, 0, hover_key, pressed_key, pulse_time)
+	_draw_lang_button(overlay, hover_key, pressed_key, pulse_time)
+	if show_confirm:
+		_draw_confirm(overlay, hover_key)
+
+
+static func _draw_title(overlay: Control) -> void:
+	overlay.draw_string(HangarAssets.font(), GEOMETRY.TITLE_POSITION,
+		DataStore.get_text("SETTINGS", "default"),
+		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.TITLE_WIDTH, GEOMETRY.TITLE_SIZE,
+		Color(0.86, 0.9, 1.0, 0.98))
+
+
+static func _draw_button(overlay: Control, key: String, rect: Rect2, at: Vector2,
+		texture_id: int, frame: int, hover_key: String, pressed_key: String,
+		pulse_time: float) -> void:
+	var hovered := hover_key == key
+	var pressed := pressed_key == key
+	var scale_value := GEOMETRY.SCALE_HOVER if hovered else 1.0
+	if pressed:
+		scale_value = GEOMETRY.SCALE_PRESSED
+	var tint := Color(1, 1, 1, 1.0 if hovered else GEOMETRY.ALPHA_IDLE)
+	if hovered:
+		_pulse(overlay, at, scale_value, pulse_time)
+	var texture := HangarAssets.texture(texture_id, frame)
+	if texture == null:
+		# Repli vectoriel : un bouton sans art doit rester visible et cliquable
+		# (les autres overlays du projet font de même).
+		overlay.draw_rect(rect, Color(0.16, 0.24, 0.3, 0.9), true)
+		overlay.draw_rect(rect, Color(0.4, 0.9, 0.78, 0.55), false, 1.0)
+		return
+	var natural := texture.get_size()
+	overlay.draw_set_transform(at, 0.0, Vector2.ONE * scale_value)
+	overlay.draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
+	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+static func _draw_lang_button(overlay: Control, hover_key: String,
+		pressed_key: String, pulse_time: float) -> void:
+	var lang := "EN" if Localizer.language == "default" else "RU"
+	var hovered := hover_key == "lang"
+	var pressed := pressed_key == "lang"
+	var scale_value := GEOMETRY.SCALE_HOVER if hovered else 1.0
+	if pressed:
+		scale_value = GEOMETRY.SCALE_PRESSED
+	var tint := Color(1, 1, 1, 1.0 if hovered else GEOMETRY.ALPHA_IDLE)
+	if hovered:
+		_pulse(overlay, GEOMETRY.LANG_PULSE_CENTER, scale_value, pulse_time)
+	var font := HangarAssets.font()
+	overlay.draw_string(font, GEOMETRY.LANG_LABEL_POSITION, lang,
+		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.LANG_LABEL_WIDTH, 14,
+		Color(0.86, 0.94, 1.0, 1.0 if hovered else GEOMETRY.ALPHA_IDLE))
+
+
+static func _pulse(overlay: Control, at: Vector2, scale_value: float,
+		pulse_time: float) -> void:
+	var pulse := GEOMETRY.PULSE_BASE + GEOMETRY.PULSE_AMPLITUDE * sin(pulse_time * GEOMETRY.PULSE_SPEED)
+	overlay.draw_circle(at, GEOMETRY.PULSE_RADIUS * scale_value,
+		Color(0.3, 0.92, 0.72, pulse))
+
+
+static func _draw_confirm(overlay: Control, hover_key: String) -> void:
+	overlay.draw_rect(GEOMETRY.CONFIRM_SCRIM, Color(0.01, 0.02, 0.04, 0.82))
+	overlay.draw_rect(GEOMETRY.CONFIRM_PANEL, Color(0.05, 0.08, 0.12, 0.99))
+	overlay.draw_rect(GEOMETRY.CONFIRM_PANEL, Color(0.4, 0.82, 0.7, 0.55), false, 1.5)
+	var font := HangarAssets.font()
+	overlay.draw_string(font, GEOMETRY.CONFIRM_TITLE_POSITION,
+		DataStore.get_text("SUREENEW_TITLE", "default"),
+		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.CONFIRM_TITLE_WIDTH,
+		GEOMETRY.CONFIRM_TITLE_SIZE, Color(0.9, 0.84, 1.0, 0.98))
+	overlay.draw_string(font, GEOMETRY.CONFIRM_TEXT_POSITION,
+		DataStore.get_text("SUREENEW_TEXT", "default"),
+		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.CONFIRM_TITLE_WIDTH,
+		GEOMETRY.CONFIRM_TEXT_SIZE, Color(0.76, 0.86, 0.92, 0.9))
+	_draw_confirm_button(overlay, GEOMETRY.confirm_yes_rect(),
+		DataStore.get_text("YES", "default"), "yes", hover_key, Color(0.28, 0.9, 0.58))
+	_draw_confirm_button(overlay, GEOMETRY.confirm_no_rect(),
+		DataStore.get_text("NO", "default"), "no", hover_key, Color(1.0, 0.45, 0.38))
+
+
+static func _draw_confirm_button(overlay: Control, rect: Rect2, label: String,
+		key: String, hover_key: String, color: Color) -> void:
+	var hovered := hover_key == key
+	overlay.draw_rect(rect, Color(color.r, color.g, color.b, 0.18 if hovered else 0.08), true)
+	overlay.draw_rect(rect, Color(color.r, color.g, color.b, 0.9 if hovered else 0.55), false, 1.0)
+	overlay.draw_string(HangarAssets.font(),
+		rect.position + Vector2(0, GEOMETRY.CONFIRM_LABEL_DY), label,
+		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, GEOMETRY.CONFIRM_LABEL_SIZE,
+		Color(0.92, 0.98, 1.0, 0.96))
