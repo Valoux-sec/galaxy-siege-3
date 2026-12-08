@@ -8,6 +8,7 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
+const HANGAR_BACKGROUND_PATH := "res://assets/sprites/backgroundhangar.png"
 ## Les mains d'aide du SWF (glisser, lancer, boutique) ne sont pas des éléments
 ## du décor. `highlight` : Hangar.as masque cette copie statique (UI_module_hl,
 ## 56 x 56, alpha 0.51, à 218, 329) et la déplace sur le module survolé ; laisser
@@ -17,6 +18,8 @@ const SAVE_PATH := ShipState.PROFILE_PATH
 ## panneau de stock, cadre de description (et son portrait de pilote), compteurs,
 ## boutons, cible de cristaux et bouton de lancement. Les noms couvrent les
 ## nœuds nommés ; `HIDDEN_BASE_ANIMATIONS` retire les boutons et icônes sans nom.
+## Le groupe `bg` du SWF est ajouté en plus quand `backgroundhangar.png` est
+## chargé : l'image plein stage remplace ses nébuleuses, planètes et ombre.
 ## `shopAlert` (alerte de boutique) et `Pic_add` (203, « + » de cristaux lié à
 ## l'IAP) restent sans équivalent HD : le bouton BOUTIQUE est dessiné sans
 ## badge, et les cristaux s'affichent sans bouton d'achat.
@@ -32,6 +35,7 @@ const HIDDEN_BASE_ANIMATIONS := [101, 102, 103, 104, 131, 148, 149, 150, 185, 20
 var state: ShipState
 var overlay: HangarOverlay
 var _stage: Control
+var _background: TextureRect
 var _base_view: Control
 var _render_mode := false
 var _configured := false
@@ -63,9 +67,25 @@ func _build() -> void:
 	frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
 	_stage.add_child(frame)
 
+	## Le fond du SWF est remplacé par l'image fournie. Elle reste dans le
+	## stage (et sous le vaisseau/HUD), pour suivre le même cadrage que le
+	## décor d'origine ; `bg` est masqué plus bas.
+	var background_texture := App.load_texture(HANGAR_BACKGROUND_PATH)
+	if background_texture != null:
+		_background = TextureRect.new()
+		_background.texture = background_texture
+		_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_stage.add_child(_background)
+
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "hangar")
+	if _background != null:
+		# Sans cela, la couleur de fond de la scène couvrirait l'image.
+		_base_view.set("draw_background_color", false)
 	# Les tutoriels originaux retirent les mains d'aide après la première
 	# action, ce que la reconstruction ne rejoue pas. Le HUD statique est
 	# remplacé par le dessin HD de l'overlay.
@@ -138,6 +158,8 @@ func _apply_base_hud_mask() -> void:
 	if _base_view == null:
 		return
 	var hidden := PackedStringArray(HIDDEN_BASE_NAMES)
+	if _background != null:
+		hidden.append("bg")
 	var animations := PackedInt32Array(HIDDEN_BASE_ANIMATIONS)
 	if _base_view.get("hidden_names") == hidden \
 			and _base_view.get("hidden_animations") == animations:

@@ -565,8 +565,11 @@ func _test_weapon_differences() -> void:
 				rocket_flagged += 1
 			elif bool((value as Dictionary).get("weapon", false)):
 				turret_layers += 1
+		# Le module fourni contient son lanceur : plus de canon séparé. Le
+		# fallback généré, lui, garde sa tourelle.
+		var expected_turrets := 0 if HangarAssets.rocket_base_art() != null else 1
 		_check("seule la roquette est marquée non reculée",
-			rocket_flagged == 1 and turret_layers == 1,
+			rocket_flagged == 1 and turret_layers == expected_turrets,
 			"%d roquette / %d tourelle" % [rocket_flagged, turret_layers])
 	_end()
 

@@ -29,6 +29,10 @@ const GRABBER_FORTUNE := 0.5
 const GRABBER_EVERY := 2
 const REWARD_BASE := 16
 const REWARD_SPREAD := 8
+## Arme alien (ALIENGUN). Elle est possédée dès le profil de départ mais ne
+## compte PAS comme débloquée : ni une caisse qui la donnerait, ni la
+## proposition de fin de niveau ne doivent la traiter comme acquise.
+const ALIENGUN_TYPE := 35
 
 ## AwardRecord.as, dans l'ordre exact du tableau `all`, avec un équilibrage
 ## volontaire du grappin : le catalogue contient ses niveaux 1 à 10 et, à la
@@ -109,6 +113,29 @@ static func max_unlocked(state, type_id: int) -> int:
 	return result
 
 
+static func max_owned(state, type_id: int) -> int:
+	## Niveau le plus élevé POSSÉDÉ (stock ou vaisseau) pour un type, sans
+	## regarder les déblocages. Un module obtenu par une caisse est possédé :
+	## sans ce calcul, la proposition de fin de niveau reproposait le même
+	## niveau (« déjà débloqué » pour le joueur, inconnu du tableau des
+	## déblocages). Les armes aliens sont exclues : elles suivent leur propre
+	## règle et ne doivent jamais être considérées comme acquises.
+	if state == null or type_id == ALIENGUN_TYPE:
+		return 0
+	var result := 0
+	for module in state.modules.values():
+		if module != null and module.type_id == type_id:
+			result = maxi(result, module.level)
+	return result
+
+
+static func effective_level(state, type_id: int) -> int:
+	## Niveau connu du joueur pour un type : le plus haut entre le déblocage et
+	## la possession. C'est ce niveau que la proposition de fin de niveau doit
+	## dépasser.
+	return maxi(max_unlocked(state, type_id), max_owned(state, type_id))
+
+
 static func is_unlocked(state, type_id: int, level: int) -> bool:
 	if state == null:
 		return false
@@ -160,13 +187,20 @@ static func award_candidates(state, level_number: int) -> Array:
 		var current := max_unlocked(state, type_id)
 		if current >= mini(max_level, CATALOG_MAX_LEVEL):
 			continue
+		# Un niveau déjà possédé (caisse, sauvegarde, profil de départ) est
+		# « déjà débloqué » pour le joueur : proposer le niveau suivant, jamais
+		# celui qu'il a déjà en main.
+		var owned := max_owned(state, type_id)
+		var known := maxi(current, owned)
+		if known >= mini(max_level, CATALOG_MAX_LEVEL):
+			continue
 		var fortune := float(award["fortune"])
-		var value := float(maxi(1, current)) / float(mini(10, max_level))
+		var value := float(maxi(1, known)) / float(mini(10, max_level))
 		value += rng.rnd() * 0.0001
 		value /= fortune
 		candidates.append({
 			"type": type_id,
-			"level": current + 1,
+			"level": known + 1,
 			"fortune": value,
 			"maxLevel": max_level,
 		})

@@ -11,6 +11,7 @@ const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 static func draw(overlay: Control, state: ShipState, hover_key: String,
 		notice: String, status_active: bool) -> void:
 	var font := HangarAssets.font()
+	_draw_logo(overlay, font)
 	for button in GEOMETRY.BUTTONS:
 		var key := str(button["key"])
 		_draw_label(overlay, font, GEOMETRY.rect_for(key), key,
@@ -46,6 +47,18 @@ static func _draw_label(overlay: Control, font: Font, rect: Rect2, key: String,
 		label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + GEOMETRY.LABEL_WIDTH_PAD,
 		GEOMETRY.LABEL_SIZE,
 		GEOMETRY.LABEL_COLOR_HOVERED if hovered else GEOMETRY.LABEL_COLOR_IDLE)
+
+
+static func _draw_logo(overlay: Control, font: Font) -> void:
+	## Titre de l'accueil (voir main_menu_geometry.LOGO_TEXT) : texte TTF centré,
+	## avec une ombre portée d'un pixel pour la densité.
+	overlay.draw_string(font,
+		GEOMETRY.LOGO_POSITION + GEOMETRY.LOGO_SHADOW_OFFSET, GEOMETRY.LOGO_TEXT,
+		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.LOGO_WIDTH, GEOMETRY.LOGO_SIZE,
+		GEOMETRY.LOGO_SHADOW_COLOR)
+	overlay.draw_string(font, GEOMETRY.LOGO_POSITION, GEOMETRY.LOGO_TEXT,
+		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.LOGO_WIDTH, GEOMETRY.LOGO_SIZE,
+		GEOMETRY.LOGO_COLOR)
 
 
 static func _draw_lang_button(overlay: Control, font: Font, hover_key: String) -> void:

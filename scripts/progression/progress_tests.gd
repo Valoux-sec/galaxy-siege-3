@@ -390,6 +390,39 @@ func _test_awards() -> void:
 	_check("amélioration déjà débloquée sans effet", bool(again.get("ok", false)) \
 		and not bool(again.get("unlocked", true)) \
 		and state.get_store_modules().size() == stock_before)
+	# --- Caisse : le niveau donné compte comme débloqué (sauf arme alien) ---
+	var crate := _state()
+	crate.add_container(1)  # caisse de niveau 1
+	_check("caisse présente dans le profil", crate.containers.size() == 1)
+	var crate_result := crate.open_container()
+	var crate_choices := ProgressRules.award_choices(crate, 0, seed_value, 2)
+	_check("caisse : module obtenu", bool(crate_result.get("ok", false)) \
+		and str(crate_result.get("kind", "")) == "module", str(crate_result))
+	if bool(crate_result.get("ok", false)):
+		var crate_type := int(crate_result.get("type", -1))
+		var crate_level := int(crate_result.get("level", 1))
+		_check("caisse : niveau enregistré comme débloqué",
+			ProgressRules.is_unlocked(crate, crate_type, crate_level),
+			"%s/%d" % [crate_type, crate_level])
+		# Après la caisse, la proposition de fin de niveau ne redemande pas le
+		# niveau déjà possédé : elle propose le SUIVANT.
+		var rejected := 0
+		for choice in crate_choices:
+			if int(choice["type"]) == crate_type and int(choice["level"]) <= crate_level:
+				rejected += 1
+		_check("fin de niveau : pas de niveau déjà possédé", rejected == 0,
+			"type %d niveau %d reproposé" % [crate_type, crate_level])
+	var alien := _state()
+	alien.add_module(ProgressRules.ALIENGUN_TYPE, 1, "ship", Vector2i(3, 3))
+	_check("arme alien possédée mais jamais débloquée",
+		not ProgressRules.is_unlocked(alien, ProgressRules.ALIENGUN_TYPE, 1) \
+		and ProgressRules.max_owned(alien, ProgressRules.ALIENGUN_TYPE) == 0)
+	var alien_choices: Array = ProgressRules.award_choices(alien, 0, seed_value, 2)
+	var alien_types: Array = []
+	for choice in alien_choices:
+		alien_types.append(int(choice["type"]))
+	_check("arme alien jamais proposée en fin de niveau",
+		not alien_types.has(ProgressRules.ALIENGUN_TYPE), str(alien_types))
 	var deep := _state()
 	ProgressRules.unlock_module(deep, 25, 9)
 	deep.completed_levels["8:0"] = true

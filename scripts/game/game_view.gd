@@ -679,8 +679,9 @@ func _draw_grabbers() -> void:
 	if controller.ship == null:
 		return
 	# Taker.as : la pince sort ouverte jusqu'à la ressource, se referme, puis
-	# la ramène au module ; le fil suit l'extrémité de la pince. TakerMagnet
-	# (niveau 4+) reste fixe sur le module : ses couches statiques suffisent.
+	# la ramène au module. Seul le taker du niveau 1 porte le fil (enfant `l`
+	# de objects.json) ; les drones Taker2 des niveaux 2-3 volent sans câble.
+	# TakerMagnet (niveau 4+) reste fixe : ses couches statiques suffisent.
 	for value in controller.ship.grabbers():
 		var module := value as GameShipModule
 		if module == null or module.level >= 4:
@@ -692,24 +693,27 @@ func _draw_grabbers() -> void:
 			var phase := str(taker.get("phase", "idle"))
 			if phase == "idle":
 				continue
-			var offset := taker.get("offset", Vector2.ZERO) as Vector2
-			var base_screen := module.position + offset.rotated(art_rotation) \
-				- controller.camera
 			var claw_screen := (taker.get("pos", module.position) as Vector2) \
 				- controller.camera
-			var delta := claw_screen - base_screen
-			var distance := delta.length()
-			var angle := delta.angle() if distance > 1.0 else art_rotation
-			# Taker oriente sa pince avec `r`, l'angle de déplacement, et non
-			# avec la corde du fil : Taker2 peut donc viser légèrement à côté
-			# de son câble pendant une trajectoire incurvée.
+			# Le fil (texture 109) est l'enfant `l` du symbole `taker` du niveau 1.
+			# Taker2 n'en a pas : les drones des niveaux 2 et 3 ne sont pas reliés
+			# au module, même pendant leur sortie.
+			if module.level == 1:
+				var offset := taker.get("offset", Vector2.ZERO) as Vector2
+				var base_screen := module.position + offset.rotated(art_rotation) \
+					- controller.camera
+				var delta := claw_screen - base_screen
+				var distance := delta.length()
+				var angle := delta.angle() if distance > 1.0 else art_rotation
+				var cable := HangarAssets.texture(109)
+				if cable != null and distance > 1.0:
+					# Le segment 8 x 8 est étiré de distance / 8 et centré entre
+					# l'origine du fil et la pince.
+					_draw_texture_centered(cable,
+						(base_screen + claw_screen) * 0.5, angle,
+						Vector2(distance / 8.0, 1.0), Color(1, 1, 1, 0.95))
+			# Taker oriente sa pince avec `r`, l'angle de déplacement.
 			var heading := float(taker.get("heading", 0.0)) + art_rotation
-			var cable := HangarAssets.texture(109)
-			if cable != null and distance > 1.0:
-				# Le segment 8 x 8 est étiré de distance / 8 et centré entre
-				# l'origine du fil et la pince.
-				_draw_texture_centered(cable, (base_screen + claw_screen) * 0.5,
-					angle, Vector2(distance / 8.0, 1.0), Color(1, 1, 1, 0.95))
 			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
 			var claw := _grabber_claw_texture(module.level, phase == "retract")
 			if claw != null:
@@ -875,10 +879,20 @@ func _module_visual_bottom(module: GameShipModule) -> float:
 	return bottom
 
 
+func _player_fuel_ratio() -> float:
+	## Le réservoir du joueur montre le carburant global du vaisseau, pas une
+	## valeur par module : tous les réservoirs baissent ensemble quand on vole.
+	if controller == null or controller.ship == null:
+		return 1.0
+	return clampf(controller.ship.current_fuel
+		/ float(maxi(1, controller.ship.total_fuel)), 0.0, 1.0)
+
+
 func _draw_module(module: GameShipModule) -> void:
 	var layers := HangarAssets.module_layers(module.source, _base_level())
-	# Quand une pince est sortie, sa couche statique est remplacée par le fil
-	# et la pince dessinés dans `_draw_grabbers`.
+	# Quand un collecteur est sorti, sa couche statique est remplacée dans
+	# `_draw_grabbers` : câble + pince au niveau 1, drone sans câble aux
+	# niveaux 2-3.
 	var grabber_index := 0
 	var screen := module.position - controller.camera
 	var tint := Color(1, 1, 1, 1)
@@ -888,6 +902,12 @@ func _draw_module(module: GameShipModule) -> void:
 	var art_rotation := controller.ship.rotation + MODULE_ART_ROTATION
 	for value in layers:
 		var layer := value as Dictionary
+		# Le fond et l'art du réservoir sont des couches normales ; seule la
+		# tranche de liquide est découpée selon le carburant restant.
+		if str(layer.get("kind", "")) == "fuel_fill":
+			HangarAssets.draw_fuel_fill(self, screen, layer, 1.0, tint.a,
+				_player_fuel_ratio())
+			continue
 		var texture := layer.get("texture", null) as Texture2D
 		if texture == null:
 			continue

@@ -35,6 +35,33 @@ const DEAD_TEXTURE_SIZE := Vector2i(53, 50)
 const CABIN_OVERRIDE_PATH := "res://assets/sprites/cockpit.png"
 const CABIN_TEXTURE_SIZE := Vector2i(54, 53)
 const CABIN_ART_ROTATION := PI / 2.0
+# Roquettes fournies : le module carré remplace le châssis du lance-roquettes,
+# le missile horizontal remplace la roquette de niveau 1 (sur le module et en
+# vol). Les PNG sont recadrés sur leurs pixels opaques puis réduits aux
+# empreintes du jeu, sans mipmaps (comme les autres sprites 2D du hangar).
+const ROCKET_BASE_OVERRIDE_PATH := "res://assets/sprites/roquette_base.png"
+const ROCKET_BASE_TEXTURE_SIZE := Vector2i(52, 50)
+const ROCKET_LEVEL1_OVERRIDE_PATH := "res://assets/sprites/roquette_niveau1.png"
+const ROCKET_LEVEL1_TEXTURE_SIZE := Vector2i(64, 16)
+# Sur le module, la même roquette est réduite pour tenir dans la cellule 52 x 50
+# sans masquer le châssis fourni ; le projectile garde la taille 64 x 16.
+const ROCKET_MODULE_TEXTURE_SIZE := Vector2i(32, 8)
+# Réservoirs fournis pour les niveaux 1 à 10 : l'image remplace le contenu du
+# réservoir, sur le châssis de module habituel. Le verre du tube est
+# transparent ; un fond sombre et un liquide marron masqués sur le verre sont
+# dessinés derrière l'image, et le niveau du liquide suit le carburant restant.
+const FUEL_TANK_LEVEL_MAX := 10
+const FUEL_TANK_PATH := "res://assets/sprites/fuellevel%d.png"
+const FUEL_TANK_TEXTURE_SIZE := Vector2i(52, 50)
+const FUEL_TANK_ART_ROTATION := PI / 2.0
+const FUEL_TANK_LIQUID_COLOR := Color(0.49, 0.28, 0.13, 1.0)
+const FUEL_TANK_INTERIOR_COLOR := Color(0.035, 0.05, 0.075, 0.93)
+# Fenêtre de verre du tube, en coordonnées normalisées de l'art recadré. Les
+# bords restent à l'intérieur du métal pour que le marron ne déborde jamais.
+const FUEL_TANK_GLASS_X_MIN := 0.14
+const FUEL_TANK_GLASS_X_MAX := 0.86
+const FUEL_TANK_GLASS_Y_MIN := 0.31
+const FUEL_TANK_GLASS_Y_MAX := 0.80
 # Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
 # Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
 # garde newmodelelaserniveau1hd.png puis laserniveau2..5.png ; l'ALIENGUN
@@ -176,6 +203,7 @@ static var _cabin_override_attempted := false
 static var _hd_turret_textures: Dictionary = {}
 static var _hd_turret_texture_attempted: Dictionary = {}
 static var _hd_turret_metrics_cache: Dictionary = {}
+static var _fuel_tanks: Dictionary = {}
 
 
 static func flame_scale_x(frame: float) -> float:
@@ -560,9 +588,48 @@ static func draw_layers(canvas: CanvasItem, center: Vector2, layers: Array,
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+static func draw_fuel_fill(canvas: CanvasItem, center: Vector2, layer: Dictionary,
+		factor: float = 1.0, alpha: float = 1.0, ratio: float = 1.0) -> void:
+	## Dessine le liquide d'un réservoir. La texture est déjà masquée sur le
+	## verre ; on n'en dessine que la tranche comprise entre le fond du tube et
+	## le niveau courant, donc le marron ne peut ni déborder ni monter au-delà
+	## du verre. `ratio` vaut 1 pour un réservoir plein et 0 pour un vide.
+	var texture: Texture2D = layer.get("texture", null)
+	if texture == null:
+		return
+	var texture_height := float(texture.get_height())
+	var tube_top := float(layer.get("tubeTop", 0))
+	var tube_bottom := float(layer.get("tubeBottom", texture_height))
+	if tube_bottom <= tube_top or texture_height <= 0.0:
+		return
+	var cutoff := lerpf(tube_bottom, tube_top, clampf(ratio, 0.0, 1.0))
+	if cutoff >= texture_height - 0.001:
+		return
+	cutoff = clampf(cutoff, 0.0, texture_height)
+	var size: Vector2 = texture.get_size()
+	var local_scale: float = size.y / texture_height
+	var offset: Vector2 = layer.get("offset", Vector2.ZERO)
+	var scale_value: Vector2 = layer.get("scale", Vector2.ONE) * factor
+	var pose := layer_pose(offset, float(layer.get("rotation", 0.0)))
+	var source := Rect2(0.0, cutoff, float(texture.get_width()),
+		texture_height - cutoff)
+	var destination := Rect2(-size.x / 2.0,
+		-size.y / 2.0 + cutoff * local_scale, size.x, size.y - cutoff * local_scale)
+	canvas.draw_set_transform(center + (pose["offset"] as Vector2) * factor,
+		float(pose["rotation"]), scale_value)
+	canvas.draw_texture_rect_region(texture, destination, source,
+		Color(1, 1, 1, alpha))
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 static func rocket_art(level: int, with_fire: bool) -> Texture2D:
 	## Rocket.frame = (niveau - 1) * 2 + 1 pour le projectile (avec feu) ; le
-	## module du hangar utilise l'image paire, sans feu.
+	## module du hangar utilise l'image paire, sans feu. Le niveau 1 utilise
+	## l'art fourni, avec ou sans feu (le PNG n'a pas de flamme).
+	if level == 1:
+		var custom := rocket_level1_art()
+		if custom != null:
+			return custom
 	var frames := _rocket_frames()
 	if frames.is_empty():
 		return null
@@ -588,6 +655,45 @@ static func _rocket_frames() -> Array:
 			break
 		_rocket_art.append(generated)
 	return _rocket_art
+
+
+static func rocket_base_art() -> Texture2D:
+	## Module fourni pour le lance-roquettes (tous les niveaux).
+	return _rocket_override("rocket_base", ROCKET_BASE_OVERRIDE_PATH,
+		ROCKET_BASE_TEXTURE_SIZE)
+
+
+static func rocket_level1_art() -> Texture2D:
+	## Roquette fournie pour le niveau 1 ; les niveaux suivants gardent l'art
+	## généré (le joueur n'a fourni que cette image).
+	return _rocket_override("rocket_level1", ROCKET_LEVEL1_OVERRIDE_PATH,
+		ROCKET_LEVEL1_TEXTURE_SIZE)
+
+
+static func rocket_module_art(level: int) -> Texture2D:
+	## Version réduite pour l'enfant `rocket` du module : le projectile garde
+	## la grande image, mais la roquette chargée ne déborde pas de la cellule.
+	if level == 1:
+		var small := _rocket_override("rocket_level1_module",
+			ROCKET_LEVEL1_OVERRIDE_PATH, ROCKET_MODULE_TEXTURE_SIZE)
+		if small != null:
+			return small
+	return rocket_art(level, false)
+
+
+static func _rocket_override(key: String, path: String, target: Vector2i) -> Texture2D:
+	var cache_key := "custom:" + key
+	if _textures.has(cache_key):
+		return _textures[cache_key] as Texture2D
+	var image := _override_image(path, true, false)
+	if image == null:
+		_textures[cache_key] = null
+		return null
+	if image.get_size() != target:
+		image.resize(target.x, target.y, Image.INTERPOLATE_LANCZOS)
+	var texture := ImageTexture.create_from_image(image)
+	_textures[cache_key] = texture
+	return texture
 
 
 static func font() -> Font:
@@ -624,21 +730,33 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 		3:
 			_add(layers, texture(198, 0))
 		5, 20, 40:
-			var base_id := 54
-			var seed := 54330
-			if module.type_id == 20:
-				base_id = 52
-				seed = 33
-			elif module.type_id == 40:
-				base_id = 138
-				seed = 33
-			# Le générateur ne fournit que le réservoir/bouclier : le cadre est
-			# la base de module personnalisée, comme pour les autres modules.
-			var result := TG.generate_module_content(base_id, seed, module.level)
-			var image: Image = result.get("image", null)
-			if image != null:
+			var fuel: Dictionary = fuel_tank_art(module.level) \
+				if module.type_id == 5 else {}
+			if not fuel.is_empty():
+				# Le réservoir fourni est transparent : le châssis reste derrière,
+				# puis un fond sombre et le liquide marron masqués sur le verre,
+				# et enfin l'image du réservoir. Le tout est tourné de +90° pour
+				# rester debout après la rotation -90° des modules.
 				_add_module_base(layers, base_level)
-				_add(layers, _image_texture("%s:%d" % [generated_key, base_id], image))
+				_add(layers, fuel["backdrop"], Vector2.ZERO, FUEL_TANK_ART_ROTATION)
+				_add_fuel_fill(layers, fuel)
+				_add(layers, fuel["art"], Vector2.ZERO, FUEL_TANK_ART_ROTATION)
+			else:
+				var base_id := 54
+				var seed := 54330
+				if module.type_id == 20:
+					base_id = 52
+					seed = 33
+				elif module.type_id == 40:
+					base_id = 138
+					seed = 33
+				# Le générateur ne fournit que le réservoir/bouclier : le cadre est
+				# la base de module personnalisée, comme pour les autres modules.
+				var result := TG.generate_module_content(base_id, seed, module.level)
+				var image: Image = result.get("image", null)
+				if image != null:
+					_add_module_base(layers, base_level)
+					_add(layers, _image_texture("%s:%d" % [generated_key, base_id], image))
 		25:
 			_add_module_base(layers, base_level)
 			_add_grabber(layers, module)
@@ -646,7 +764,20 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 			# Module.updateView : animation = 55 (Module_alienBase).
 			_add_module_base(layers, base_level, 55)
 			_add_gun(layers, module, generated_key)
-		10, 15, 30, 36, 50:
+		30:
+			# Le module fourni contient déjà le lanceur : il remplace le châssis
+			# ET le canon générés. Seule la roquette enfant reste dessinée,
+			# avec les métriques de tir inchangées.
+			var rocket_base := rocket_base_art()
+			if rocket_base != null:
+				_add(layers, rocket_base)
+				var rocket := rocket_module_art(module.level)
+				if rocket != null:
+					_add_rocket_child(layers, rocket)
+			else:
+				_add_module_base(layers, base_level)
+				_add_gun(layers, module, generated_key)
+		10, 15, 36, 50:
 			_add_module_base(layers, base_level)
 			_add_gun(layers, module, generated_key)
 		55, 56, 57:
@@ -664,6 +795,151 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 	_add(layers, texture(84, 4), Vector2(-18, 0), 0.0, Vector2(1, 1.5))
 	_generated[generated_key] = layers.duplicate()
 	return layers
+
+
+static func fuel_tank_art(level: int) -> Dictionary:
+	## Prépare l'art du réservoir fourni (niveaux 1 à 10) et ses deux calques
+	## masqués : un fond sombre pour que le verre vide reste lisible, puis le
+	## liquide marron. Le masque est déduit de l'alpha du verre et reste à
+	## l'intérieur du tube. Si un PNG manque, le réservoir généré reprend.
+	if level < 1 or level > FUEL_TANK_LEVEL_MAX:
+		return {}
+	if _fuel_tanks.has(level):
+		return _fuel_tanks[level] as Dictionary
+	var image := _override_image(FUEL_TANK_PATH % level, false, false)
+	if image == null or image.is_empty():
+		_fuel_tanks[level] = {}
+		return {}
+	image = image.duplicate()
+	if image.get_format() != Image.FORMAT_RGBA8:
+		image.convert(Image.FORMAT_RGBA8)
+	var used := _alpha_used_rect(image)
+	if used.size.x > 0 and used.size.y > 0:
+		image = image.get_region(used)
+	if image.get_width() <= 0 or image.get_height() <= 0:
+		_fuel_tanks[level] = {}
+		return {}
+	# On garde l'aspect du réservoir et on le centre dans une cellule 52 x 50.
+	var fit := minf(float(FUEL_TANK_TEXTURE_SIZE.x - 2) / float(image.get_width()),
+		float(FUEL_TANK_TEXTURE_SIZE.y - 2) / float(image.get_height()))
+	var draw_width := maxi(1, int(round(float(image.get_width()) * fit)))
+	var draw_height := maxi(1, int(round(float(image.get_height()) * fit)))
+	var resized := image.duplicate()
+	resized.resize(draw_width, draw_height, Image.INTERPOLATE_LANCZOS)
+	var offset := Vector2i((FUEL_TANK_TEXTURE_SIZE.x - draw_width) / 2,
+		(FUEL_TANK_TEXTURE_SIZE.y - draw_height) / 2)
+	var art := Image.create(FUEL_TANK_TEXTURE_SIZE.x, FUEL_TANK_TEXTURE_SIZE.y,
+		false, Image.FORMAT_RGBA8)
+	art.fill(Color(0, 0, 0, 0))
+	art.blit_rect(resized, Rect2i(0, 0, draw_width, draw_height), offset)
+	var fill := Image.create(FUEL_TANK_TEXTURE_SIZE.x, FUEL_TANK_TEXTURE_SIZE.y,
+		false, Image.FORMAT_RGBA8)
+	fill.fill(Color(0, 0, 0, 0))
+	var backdrop := Image.create(FUEL_TANK_TEXTURE_SIZE.x, FUEL_TANK_TEXTURE_SIZE.y,
+		false, Image.FORMAT_RGBA8)
+	backdrop.fill(Color(0, 0, 0, 0))
+	var data := art.get_data()
+	var top := FUEL_TANK_TEXTURE_SIZE.y
+	var bottom := 0
+	var count := 0
+	for local_y in range(draw_height):
+		for local_x in range(draw_width):
+			var source_index := ((offset.y + local_y) * FUEL_TANK_TEXTURE_SIZE.x
+				+ offset.x + local_x) * 4
+			var alpha_value := int(data[source_index + 3])
+			# Le verre est semi-transparent ; le métal opaque et le fond
+			# transparent sont exclus. La fenêtre coupe aussi les chapeaux
+			# haut et bas pour ne jamais remplir le métal.
+			if alpha_value <= 20 or alpha_value >= 250:
+				continue
+			var normalized_x := (float(local_x) + 0.5) / float(draw_width)
+			var normalized_y := (float(local_y) + 0.5) / float(draw_height)
+			if normalized_x <= FUEL_TANK_GLASS_X_MIN \
+					or normalized_x >= FUEL_TANK_GLASS_X_MAX \
+					or normalized_y <= FUEL_TANK_GLASS_Y_MIN \
+					or normalized_y >= FUEL_TANK_GLASS_Y_MAX:
+				continue
+			var pixel := Vector2i(offset.x + local_x, offset.y + local_y)
+			fill.set_pixelv(pixel, FUEL_TANK_LIQUID_COLOR)
+			backdrop.set_pixelv(pixel, FUEL_TANK_INTERIOR_COLOR)
+			top = mini(top, pixel.y)
+			bottom = maxi(bottom, pixel.y + 1)
+			count += 1
+	if count <= 0 or bottom <= top:
+		_fuel_tanks[level] = {}
+		return {}
+	# Au niveau 10, les deux canisters du haut sont du métal peint : seules
+	# les deux fenêtres du bas laissent voir le carburant. On limite la jauge
+	# à cette paire basse pour que le niveau baisse visiblement dans le verre.
+	var fill_top := top
+	if level == FUEL_TANK_LEVEL_MAX:
+		fill_top = bottom - maxi(1, int(round(float(bottom - top) * 0.28)))
+		fill_top = clampi(fill_top, top, bottom - 1)
+		for clear_y in range(top, fill_top):
+			for clear_x in range(FUEL_TANK_TEXTURE_SIZE.x):
+				fill.set_pixelv(Vector2i(clear_x, clear_y), Color(0, 0, 0, 0))
+	var entry := {
+		"art": ImageTexture.create_from_image(art),
+		"backdrop": ImageTexture.create_from_image(backdrop),
+		"fill": ImageTexture.create_from_image(fill),
+		"top": fill_top,
+		"bottom": bottom,
+	}
+	_fuel_tanks[level] = entry
+	return entry
+
+
+static func _alpha_used_rect(image: Image, threshold: int = 8) -> Rect2i:
+	## Rectangle des pixels visibles, calculé sur une vignette pour rester
+	## rapide malgré les PNG 1024 x 1024. Les marges transparentes des images
+	## de réservoir ne doivent pas réduire le réservoir à quelques pixels.
+	if image == null or image.get_width() <= 0 or image.get_height() <= 0:
+		return Rect2i()
+	var probe := image.duplicate()
+	var probe_width := mini(128, image.get_width())
+	var probe_height := mini(128, image.get_height())
+	probe.resize(maxi(1, probe_width), maxi(1, probe_height), Image.INTERPOLATE_BILINEAR)
+	if probe.get_format() != Image.FORMAT_RGBA8:
+		probe.convert(Image.FORMAT_RGBA8)
+	var data: PackedByteArray = probe.get_data()
+	var min_x: int = probe.get_width()
+	var min_y: int = probe.get_height()
+	var max_x: int = -1
+	var max_y: int = -1
+	for y in range(probe.get_height()):
+		for x in range(probe.get_width()):
+			if int(data[(y * probe.get_width() + x) * 4 + 3]) > threshold:
+				min_x = mini(min_x, x)
+				min_y = mini(min_y, y)
+				max_x = maxi(max_x, x)
+				max_y = maxi(max_y, y)
+	if max_x < min_x or max_y < min_y:
+		return image.get_used_rect()
+	var inverse_x: float = float(image.get_width()) / float(probe.get_width())
+	var inverse_y: float = float(image.get_height()) / float(probe.get_height())
+	var margin := 2
+	var start := Vector2i(maxi(0, int(floor(float(min_x) * inverse_x)) - margin),
+		maxi(0, int(floor(float(min_y) * inverse_y)) - margin))
+	var end := Vector2i(mini(image.get_width(),
+		int(ceil(float(max_x + 1) * inverse_x)) + margin),
+		mini(image.get_height(), int(ceil(float(max_y + 1) * inverse_y)) + margin))
+	return Rect2i(start, Vector2i(maxi(1, end.x - start.x), maxi(1, end.y - start.y)))
+
+
+static func _add_fuel_fill(layers: Array, fuel: Dictionary) -> void:
+	var texture: Texture2D = fuel.get("fill", null)
+	if texture == null:
+		return
+	layers.append({
+		"texture": texture,
+		"offset": Vector2.ZERO,
+		"rotation": FUEL_TANK_ART_ROTATION,
+		"scale": Vector2.ONE,
+		"weapon": false,
+		"kind": "fuel_fill",
+		"tubeTop": int(fuel.get("top", 0)),
+		"tubeBottom": int(fuel.get("bottom", texture.get_height())),
+	})
 
 
 static func _add_module_base(layers: Array, level: int = 1, base_id: int = 44) -> void:
@@ -767,7 +1043,7 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 	if module.type_id == 30:
 		# Gun.updtaeView : rocketHolder.frame = (niveau - 1) * 2, image paire
 		# (sans feu) de la séquence générée par Player.recreateTextures.
-		var rocket := rocket_art(module.level, false)
+		var rocket := rocket_module_art(module.level)
 		if rocket != null:
 			# La roquette est enfant du canon dans Gun.as : elle vise avec lui
 			# mais ne subit pas `midX` (contrairement à la tourelle 34).
@@ -781,8 +1057,9 @@ static func _add_rocket_child(layers: Array, rocket: Texture2D) -> void:
 
 
 static func _add_grabber(layers: Array, module: ShipModule) -> void:
-	# Au repos, la pince reste au module. En vol, GameView masque ces couches
-	# et dessine le câble avec la pince à son extrémité (taker de l'original).
+	# Au repos, le collecteur reste au module. En vol, GameView masque ces
+	# couches et le dessine à son extrémité : câble + pince au niveau 1,
+	# drone sans câble aux niveaux 2-3 (taker de l'original).
 	match module.level:
 		1:
 			_add(layers, texture(108, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)

@@ -1208,6 +1208,12 @@ func open_container() -> Dictionary:
 	if module == null:
 		containers.push_front(value)
 		return {"ok": false, "reason": error}
+	# Une caisse qui donne une arme de niveau supérieur rend ce niveau acquis :
+	# il est enregistré comme débloqué, sinon la proposition de fin de niveau
+	# redemanderait le niveau que le joueur a déjà en main. Les armes aliens
+	# (ALIENGUN) sont exclues : elles ne comptent jamais comme débloquées.
+	if module.type_id != ProgressRules.ALIENGUN_TYPE:
+		ProgressRules.unlock_module(self, module.type_id, module.level)
 	return {"ok": true, "kind": "module", "type": module.type_id, "level": module.level}
 
 

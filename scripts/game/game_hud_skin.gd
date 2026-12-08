@@ -337,8 +337,11 @@ static func _draw_win_module(overlay: Control, controller: GameController,
 		# Ignorer la barre de PV statique (même logique que _draw_reward_choice)
 		if icon_offset == GEOMETRY.HEALTH_BAR_OFFSET and layer_scale == GEOMETRY.HEALTH_BAR_SCALE:
 			continue
-		# Dans LevelCongrats, le module est tourné de -90° (r = -1.57)
-		overlay.draw_set_transform(at, GEOMETRY.WIN_MODULE_ROTATION,
+		# Dans LevelCongrats, le module est tourné de -90° (r = -1.57).
+		# Les arts fournis (réservoir, cabine) portent leur propre rotation de
+		# compensation : elle doit être ajoutée ici aussi, sinon ils sont couchés.
+		var layer_rotation := float(layer.get("rotation", 0.0))
+		overlay.draw_set_transform(at, GEOMETRY.WIN_MODULE_ROTATION + layer_rotation,
 			Vector2(GEOMETRY.WIN_MODULE_SCALE, GEOMETRY.WIN_MODULE_SCALE) * layer_scale)
 		overlay.draw_texture_rect(texture, Rect2(-texture_size / 2.0, texture_size), false,
 			GEOMETRY.WIN_SLOT_TINT)

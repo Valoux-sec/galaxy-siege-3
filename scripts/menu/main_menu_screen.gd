@@ -16,6 +16,11 @@ const SAVE_PATH := ShipState.PROFILE_PATH
 const BACKDROP_PATH := "res://assets/sprites/fonddujeu.png"
 ## Animation 168 de `mainMenu` : le fond spatial d'origine, toujours masqué.
 const BACKDROP_ANIMATION := 168
+## Animation 169 de `mainMenu` : le logo bitmap « GALAXY SIEGE 3 » d'origine.
+## Il est masqué et remplacé par un titre dessiné en TTF par
+## `main_menu_skin.gd` (« Galaxy Siege: Reborn »), qui suit la langue et la
+## charte du projet au lieu d'un bitmap figé de l'APK.
+const TITLE_ANIMATION := 169
 
 var state: ShipState = null
 var overlay = null
@@ -57,6 +62,10 @@ func _build() -> void:
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "mainMenu")
+	## Le fond spatial ET le logo bitmap d'origine sont masqués : le titre est
+	## réécrit par la couche interactive (voir TITLE_ANIMATION).
+	_base_view.call("set_hidden_animations",
+		PackedInt32Array([BACKDROP_ANIMATION, TITLE_ANIMATION]))
 	_stage.add_child(_base_view)
 
 	overlay = OVERLAY.new()
@@ -112,7 +121,10 @@ func _apply_backdrop(texture: Texture2D) -> void:
 		_frame.visible = false
 	if _base_view != null:
 		_base_view.draw_background_color = false
-		_base_view.set_hidden_animations(PackedInt32Array([BACKDROP_ANIMATION]))
+		## Réappliquer les deux masques : `set_hidden_animations` remplace la
+		## liste entière, et le logo ne doit pas réapparaître avec le fond.
+		_base_view.set_hidden_animations(
+			PackedInt32Array([BACKDROP_ANIMATION, TITLE_ANIMATION]))
 	queue_redraw()
 
 
