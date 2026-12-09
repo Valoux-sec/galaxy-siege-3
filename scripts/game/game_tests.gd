@@ -1876,17 +1876,29 @@ func _test_assets() -> void:
 		if not high_layers.is_empty():
 			base = (high_layers[0] as Dictionary).get("texture", null)
 			base_scale = (high_layers[0] as Dictionary).get("scale", Vector2.ONE)
-		if high_layers.size() > 1:
+		if type_id == 5 and high_layers.size() > 3:
+			# base, fond, liquide, art du réservoir, PV : l'art est la 4e couche.
+			var fuel_layer := high_layers[3] as Dictionary
+			content = fuel_layer.get("texture", null)
+			content_offset = fuel_layer.get("offset", Vector2.ZERO)
+			content_scale = fuel_layer.get("scale", Vector2.ONE)
+		elif high_layers.size() > 1:
 			var content_layer := high_layers[1] as Dictionary
 			content = content_layer.get("texture", null)
 			content_offset = content_layer.get("offset", Vector2.ZERO)
 			content_scale = content_layer.get("scale", Vector2.ONE)
-		# Le réservoir et le PROTOSHIELD générés sont découpés à 52 x 50 ;
-		# le SHIELD fourni est un PNG 1024 réduit à 50 px visibles, donc
-		# cadré dans la base sans la remplir entièrement.
 		var content_framed := false
 		if content != null:
-			if type_id == 20:
+			if type_id == 5:
+				var drawn := content.get_size() * content_scale
+				content_framed = maxi(content.get_width(), content.get_height()) > 256 \
+					and drawn.x <= HangarAssets.FUEL_TANK_DRAW_SIZE.x + 0.01 \
+					and drawn.y <= HangarAssets.FUEL_TANK_DRAW_SIZE.y + 0.01 \
+					and (is_equal_approx(drawn.x, HangarAssets.FUEL_TANK_DRAW_SIZE.x) \
+						or is_equal_approx(drawn.y, HangarAssets.FUEL_TANK_DRAW_SIZE.y)) \
+					and content_scale.is_equal_approx(
+						HangarAssets.fuel_tank_draw_scale(10))
+			elif type_id == 20:
 				content_framed = (content.get_size() * content_scale).is_equal_approx(
 					Vector2.ONE * HangarAssets.SHIELD_DRAW_SIZE)
 			else:
@@ -1900,6 +1912,62 @@ func _test_assets() -> void:
 				content.get_size() if content != null else "aucune",
 				content_offset, base.get_size() if base != null else "aucune",
 				base_scale])
+
+	# Le PNG source reste en haute résolution ; l'échelle de dessin et les
+	# masques 256 doivent produire le même cadrage à tous les niveaux.
+	var fuel_hd_ok := true
+	var fuel_hd_detail := ""
+	for level in range(1, HangarAssets.FUEL_TANK_LEVEL_MAX + 1):
+		var fuel := HangarAssets.fuel_tank_art(level)
+		var fuel_art: Texture2D = fuel.get("art", null)
+		var fuel_fill: Texture2D = fuel.get("fill", null)
+		var fuel_backdrop: Texture2D = fuel.get("backdrop", null)
+		var fuel_scale: Vector2 = fuel.get("scale", Vector2.ONE)
+		var fuel_mask_scale: Vector2 = fuel.get("mask_scale", fuel_scale)
+		var fuel_drawn := fuel_art.get_size() * fuel_scale \
+			if fuel_art != null else Vector2.ZERO
+		var fuel_mask_drawn := fuel_fill.get_size() * fuel_mask_scale \
+			if fuel_fill != null else Vector2.ZERO
+		var level_ok := fuel_art != null and fuel_fill != null \
+			and fuel_backdrop != null \
+			and maxi(fuel_art.get_width(), fuel_art.get_height()) > 256 \
+			and fuel_fill.get_size() == fuel_backdrop.get_size() \
+			and maxi(fuel_fill.get_width(), fuel_fill.get_height()) \
+				<= HangarAssets.FUEL_TANK_MASK_MAX_SIZE \
+			and absf(fuel_mask_drawn.x - fuel_drawn.x) <= 0.05 \
+			and absf(fuel_mask_drawn.y - fuel_drawn.y) <= 0.05 \
+			and fuel_scale.x > 0.0 and fuel_scale.x < 1.0 \
+			and fuel_drawn.x <= HangarAssets.FUEL_TANK_DRAW_SIZE.x + 0.01 \
+			and fuel_drawn.y <= HangarAssets.FUEL_TANK_DRAW_SIZE.y + 0.01 \
+			and (is_equal_approx(fuel_drawn.x, HangarAssets.FUEL_TANK_DRAW_SIZE.x) \
+				or is_equal_approx(fuel_drawn.y, HangarAssets.FUEL_TANK_DRAW_SIZE.y))
+		var fuel_module := catalog.make_module(5, level)
+		var fuel_layers := HangarAssets.module_layers(fuel_module, level)
+		var layers_ok := fuel_layers.size() == 5
+		if layers_ok:
+			layers_ok = ((fuel_layers[1] as Dictionary).get("scale", Vector2.ONE) \
+				as Vector2).is_equal_approx(fuel_mask_scale) \
+				and ((fuel_layers[2] as Dictionary).get("scale", Vector2.ONE) \
+				as Vector2).is_equal_approx(fuel_mask_scale) \
+				and ((fuel_layers[3] as Dictionary).get("scale", Vector2.ONE) \
+				as Vector2).is_equal_approx(fuel_scale)
+		level_ok = level_ok and layers_ok
+		if level == HangarAssets.FUEL_TANK_LEVEL_MAX and fuel_fill != null:
+			var fill_used := fuel_fill.get_image().get_used_rect()
+			level_ok = level_ok and int(fuel.get("top", 0)) > 0 \
+				and int(fuel.get("bottom", 0)) <= fuel_fill.get_height() \
+				and fill_used.size.y > 0 \
+				and fill_used.position.y >= int(fuel.get("top", 0)) \
+				and fill_used.end.y <= int(fuel.get("bottom", 0))
+		if not level_ok:
+			fuel_hd_ok = false
+			if fuel_hd_detail.is_empty():
+				fuel_hd_detail = "niveau %d : %s × %s" % [level,
+					fuel_art.get_size() if fuel_art != null else "aucun",
+					fuel_scale]
+	_check("réservoirs fournis : art HD et échelle de dessin", fuel_hd_ok,
+		fuel_hd_detail)
+
 	# Chaque châssis 2 à 10 doit être la source de son niveau, réduite à 3×
 	# l'empreinte FFDec ; le niveau 1 garde base.png.
 	var chassis_ok := (HangarAssets.BASE_LEVEL_MIN == 2

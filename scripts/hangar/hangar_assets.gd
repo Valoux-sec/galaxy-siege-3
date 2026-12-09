@@ -64,7 +64,12 @@ const ROCKET_MODULE_TEXTURE_WIDTH := BASE_TEXTURE_SIZE.x
 # dessinés derrière l'image, et le niveau du liquide suit le carburant restant.
 const FUEL_TANK_LEVEL_MAX := 10
 const FUEL_TANK_PATH := "res://assets/sprites/fuellevel%d.png"
-const FUEL_TANK_TEXTURE_SIZE := Vector2i(52, 50)
+# Taille visible du réservoir dans la cellule 52 x 50 (1 px de marge). L'art
+# source garde sa résolution ; la couche de dessin le réduit à cette taille.
+const FUEL_TANK_DRAW_SIZE := Vector2(50.0, 48.0)
+# Les masques du verre sont des aplats : 256 px au plus suffisent pour un
+# réservoir dessiné sur ~50 px. Seul l'art source garde sa résolution 1024.
+const FUEL_TANK_MASK_MAX_SIZE := 256
 # Grand cadre fourni pour la jauge globale de carburant du HUD. Le PNG source
 # fait 864 x 1152 ; le HUD le réduit à 180 x 240 et remplit sa fenêtre interne.
 const FUEL_RESERVE_PATH := "res://assets/sprites/fuelreserve.png"
@@ -908,9 +913,12 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 				# et enfin l'image du réservoir. Le tout est tourné de +90° pour
 				# rester debout après la rotation -90° des modules.
 				_add_module_base(layers, base_level)
-				_add(layers, fuel["backdrop"], Vector2.ZERO, FUEL_TANK_ART_ROTATION)
+				var fuel_scale: Vector2 = fuel.get("scale", Vector2.ONE)
+				var fuel_mask_scale: Vector2 = fuel.get("mask_scale", fuel_scale)
+				_add(layers, fuel["backdrop"], Vector2.ZERO,
+					FUEL_TANK_ART_ROTATION, fuel_mask_scale)
 				_add_fuel_fill(layers, fuel)
-				_add(layers, fuel["art"], Vector2.ZERO, FUEL_TANK_ART_ROTATION)
+				_add(layers, fuel["art"], Vector2.ZERO, FUEL_TANK_ART_ROTATION, fuel_scale)
 			elif shield_texture != null:
 				# Bouclier fourni : même châssis que les autres modules, contenu HD
 				# du niveau à la place du ModuleT_shield généré.
@@ -1072,7 +1080,7 @@ static func fuel_tank_art(level: int) -> Dictionary:
 		return {}
 	if _fuel_tanks.has(level):
 		return _fuel_tanks[level] as Dictionary
-	var image := _override_image(FUEL_TANK_PATH % level, false, false)
+	var image := _override_image(FUEL_TANK_PATH % level)
 	if image == null or image.is_empty():
 		_fuel_tanks[level] = {}
 		return {}
@@ -1085,51 +1093,68 @@ static func fuel_tank_art(level: int) -> Dictionary:
 	if image.get_width() <= 0 or image.get_height() <= 0:
 		_fuel_tanks[level] = {}
 		return {}
-	# On garde l'aspect du réservoir et on le centre dans une cellule 52 x 50.
-	var fit := minf(float(FUEL_TANK_TEXTURE_SIZE.x - 2) / float(image.get_width()),
-		float(FUEL_TANK_TEXTURE_SIZE.y - 2) / float(image.get_height()))
-	var draw_width := maxi(1, int(round(float(image.get_width()) * fit)))
-	var draw_height := maxi(1, int(round(float(image.get_height()) * fit)))
-	var resized := image.duplicate()
-	resized.resize(draw_width, draw_height, Image.INTERPOLATE_LANCZOS)
-	var offset := Vector2i((FUEL_TANK_TEXTURE_SIZE.x - draw_width) / 2,
-		(FUEL_TANK_TEXTURE_SIZE.y - draw_height) / 2)
-	var art := Image.create(FUEL_TANK_TEXTURE_SIZE.x, FUEL_TANK_TEXTURE_SIZE.y,
-		false, Image.FORMAT_RGBA8)
-	art.fill(Color(0, 0, 0, 0))
-	art.blit_rect(resized, Rect2i(0, 0, draw_width, draw_height), offset)
-	var fill := Image.create(FUEL_TANK_TEXTURE_SIZE.x, FUEL_TANK_TEXTURE_SIZE.y,
-		false, Image.FORMAT_RGBA8)
-	fill.fill(Color(0, 0, 0, 0))
-	var backdrop := Image.create(FUEL_TANK_TEXTURE_SIZE.x, FUEL_TANK_TEXTURE_SIZE.y,
-		false, Image.FORMAT_RGBA8)
-	backdrop.fill(Color(0, 0, 0, 0))
-	var data := art.get_data()
-	var top := FUEL_TANK_TEXTURE_SIZE.y
+	if not image.has_mipmaps():
+		image.generate_mipmaps()
+	# L'art reste à la résolution du PNG source ; seule la couche de dessin
+	# l'ajuste à FUEL_TANK_DRAW_SIZE, comme les boucliers. Les masques du
+	# verre sont des aplats : 256 px au plus suffisent pour le dessin à 50 px.
+	var art_width := image.get_width()
+	var art_height := image.get_height()
+	var draw_scale := Vector2.ONE * minf(
+		FUEL_TANK_DRAW_SIZE.x / float(art_width),
+		FUEL_TANK_DRAW_SIZE.y / float(art_height))
+	var mask_factor := minf(1.0,
+		float(FUEL_TANK_MASK_MAX_SIZE) / float(maxi(art_width, art_height)))
+	var mask_width := maxi(1, int(round(float(art_width) * mask_factor)))
+	var mask_height := maxi(1, int(round(float(art_height) * mask_factor)))
+	var mask_scale := Vector2(
+		draw_scale.x * float(art_width) / float(mask_width),
+		draw_scale.y * float(art_height) / float(mask_height))
+	var mask_source: Image = image.duplicate() as Image
+	mask_source.resize(mask_width, mask_height, Image.INTERPOLATE_BILINEAR)
+	var source_data: PackedByteArray = mask_source.get_data()
+	var fill_data := PackedByteArray()
+	fill_data.resize(mask_width * mask_height * 4)
+	var backdrop_data := PackedByteArray()
+	backdrop_data.resize(mask_width * mask_height * 4)
+	var liquid_r := int(round(FUEL_TANK_LIQUID_COLOR.r * 255.0))
+	var liquid_g := int(round(FUEL_TANK_LIQUID_COLOR.g * 255.0))
+	var liquid_b := int(round(FUEL_TANK_LIQUID_COLOR.b * 255.0))
+	var liquid_a := int(round(FUEL_TANK_LIQUID_COLOR.a * 255.0))
+	var interior_r := int(round(FUEL_TANK_INTERIOR_COLOR.r * 255.0))
+	var interior_g := int(round(FUEL_TANK_INTERIOR_COLOR.g * 255.0))
+	var interior_b := int(round(FUEL_TANK_INTERIOR_COLOR.b * 255.0))
+	var interior_a := int(round(FUEL_TANK_INTERIOR_COLOR.a * 255.0))
+	var top := mask_height
 	var bottom := 0
 	var count := 0
-	for local_y in range(draw_height):
-		for local_x in range(draw_width):
-			var source_index := ((offset.y + local_y) * FUEL_TANK_TEXTURE_SIZE.x
-				+ offset.x + local_x) * 4
-			var alpha_value := int(data[source_index + 3])
+	for y in range(mask_height):
+		var row := y * mask_width
+		for x in range(mask_width):
+			var index := (row + x) * 4
+			var alpha_value := int(source_data[index + 3])
 			# Le verre est semi-transparent ; le métal opaque et le fond
 			# transparent sont exclus. La fenêtre coupe aussi les chapeaux
 			# haut et bas pour ne jamais remplir le métal.
 			if alpha_value <= 20 or alpha_value >= 250:
 				continue
-			var normalized_x := (float(local_x) + 0.5) / float(draw_width)
-			var normalized_y := (float(local_y) + 0.5) / float(draw_height)
+			var normalized_x := (float(x) + 0.5) / float(mask_width)
+			var normalized_y := (float(y) + 0.5) / float(mask_height)
 			if normalized_x <= FUEL_TANK_GLASS_X_MIN \
 					or normalized_x >= FUEL_TANK_GLASS_X_MAX \
 					or normalized_y <= FUEL_TANK_GLASS_Y_MIN \
 					or normalized_y >= FUEL_TANK_GLASS_Y_MAX:
 				continue
-			var pixel := Vector2i(offset.x + local_x, offset.y + local_y)
-			fill.set_pixelv(pixel, FUEL_TANK_LIQUID_COLOR)
-			backdrop.set_pixelv(pixel, FUEL_TANK_INTERIOR_COLOR)
-			top = mini(top, pixel.y)
-			bottom = maxi(bottom, pixel.y + 1)
+			fill_data[index] = liquid_r
+			fill_data[index + 1] = liquid_g
+			fill_data[index + 2] = liquid_b
+			fill_data[index + 3] = liquid_a
+			backdrop_data[index] = interior_r
+			backdrop_data[index + 1] = interior_g
+			backdrop_data[index + 2] = interior_b
+			backdrop_data[index + 3] = interior_a
+			top = mini(top, y)
+			bottom = maxi(bottom, y + 1)
 			count += 1
 	if count <= 0 or bottom <= top:
 		_fuel_tanks[level] = {}
@@ -1142,17 +1167,36 @@ static func fuel_tank_art(level: int) -> Dictionary:
 		fill_top = bottom - maxi(1, int(round(float(bottom - top) * 0.28)))
 		fill_top = clampi(fill_top, top, bottom - 1)
 		for clear_y in range(top, fill_top):
-			for clear_x in range(FUEL_TANK_TEXTURE_SIZE.x):
-				fill.set_pixelv(Vector2i(clear_x, clear_y), Color(0, 0, 0, 0))
+			var clear_index := clear_y * mask_width * 4
+			for clear_x in range(mask_width):
+				var index := clear_index + clear_x * 4
+				fill_data[index] = 0
+				fill_data[index + 1] = 0
+				fill_data[index + 2] = 0
+				fill_data[index + 3] = 0
+	var fill := Image.create_from_data(mask_width, mask_height, false,
+		Image.FORMAT_RGBA8, fill_data)
+	var backdrop := Image.create_from_data(mask_width, mask_height, false,
+		Image.FORMAT_RGBA8, backdrop_data)
+	fill.generate_mipmaps()
+	backdrop.generate_mipmaps()
 	var entry := {
-		"art": ImageTexture.create_from_image(art),
+		"art": ImageTexture.create_from_image(image),
 		"backdrop": ImageTexture.create_from_image(backdrop),
 		"fill": ImageTexture.create_from_image(fill),
+		"scale": draw_scale,
+		"mask_scale": mask_scale,
 		"top": fill_top,
 		"bottom": bottom,
 	}
 	_fuel_tanks[level] = entry
 	return entry
+
+
+static func fuel_tank_draw_scale(level: int) -> Vector2:
+	## Échelle de la couche d'art pour que le PNG source tienne dans
+	## FUEL_TANK_DRAW_SIZE (50 x 48), comme les boucliers.
+	return (fuel_tank_art(level).get("scale", Vector2.ONE) as Vector2)
 
 
 static func _alpha_used_rect(image: Image, threshold: int = 8) -> Rect2i:
@@ -1200,7 +1244,7 @@ static func _add_fuel_fill(layers: Array, fuel: Dictionary) -> void:
 		"texture": texture,
 		"offset": Vector2.ZERO,
 		"rotation": FUEL_TANK_ART_ROTATION,
-		"scale": Vector2.ONE,
+		"scale": fuel.get("mask_scale", fuel.get("scale", Vector2.ONE)) as Vector2,
 		"weapon": false,
 		"kind": "fuel_fill",
 		"tubeTop": int(fuel.get("top", 0)),

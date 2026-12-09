@@ -133,6 +133,11 @@ du canon. La roquette ne subit pas le recul du tir.
 | 9 | 40 | 217 | 22 |
 | 10 | 49 | 306 | 31 |
 
+Les dix niveaux utilisent `fuellevel1.png` à `fuellevel10.png`. L'art reste
+en haute résolution ; la couche de dessin l'ajuste dans une boîte de
+50 × 48 px visibles, comme les boucliers. Le fond sombre et le liquide sont
+des masques de 256 px au plus, dessinés à la même taille que l'art.
+
 ## SHIELD (type `20`)
 
 | niveau | price | HP | range |
