@@ -23,7 +23,7 @@ var _planets: Array = []
 var _planet_seed := -1
 
 var _space_texture: Texture2D = null
-var _space_texture_seed := -1
+var _space_texture_level := -1
 
 
 func _base_level() -> int:
@@ -49,7 +49,7 @@ func set_controller(value: GameController) -> void:
 	controller = value
 	_planet_seed = -1
 	_space_texture = null
-	_space_texture_seed = -1
+	_space_texture_level = -1
 	if controller != null:
 		_ensure_planets()
 	queue_redraw()
@@ -99,7 +99,7 @@ func _draw() -> void:
 
 func _draw_background() -> void:
 	var camera := controller.camera
-	_draw_space_layer(camera * 0.018, 258.0)
+	_draw_space_layer(camera * 0.018, HangarAssets.NEBULA_TILE_SIZE)
 	_ensure_planets()
 	for value in _planets:
 		var planet := value as Dictionary
@@ -122,6 +122,8 @@ func _draw_background() -> void:
 
 
 func _draw_space_layer(offset: Vector2, tile_size: float) -> void:
+	## Fond du niveau : une seule nébuleuse, copiée en grille. Les textures
+	## sont seamless, donc aucun raccord ne se voit entre les tuiles.
 	_ensure_space_texture()
 	if _space_texture == null:
 		return
@@ -139,11 +141,13 @@ func _draw_space_layer(offset: Vector2, tile_size: float) -> void:
 func _ensure_space_texture() -> void:
 	if controller == null:
 		return
-	var seed_value := int(controller.state.seed)
-	if _space_texture != null and _space_texture_seed == seed_value:
+	# La nébuleuse dépend du NIVEAU, plus de la graine : deux niveaux de la même
+	# partie partageaient auparavant la même teinte.
+	var level_number := int(controller.state.level_number)
+	if _space_texture != null and _space_texture_level == level_number:
 		return
-	_space_texture_seed = seed_value
-	var source := HangarAssets.texture(25)
+	_space_texture_level = level_number
+	var source := HangarAssets.nebula_art(level_number)
 	if source == null:
 		_space_texture = null
 		return
@@ -154,21 +158,12 @@ func _ensure_space_texture() -> void:
 	image = image.duplicate()
 	if image.is_compressed():
 		image.decompress()
-	var rng := AS3Random.new(seed_value)
-	var space_r := float(rng.g() % 40 + 20) / 255.0
-	var space_g := float(rng.g() % 24 + 12) / 255.0
-	var space_b := float(rng.g() % 40 + 20) / 255.0
-	# Background.createBGtextures applique cette ColorMatrix à Space_StarB :
-	# la teinte de fond devient la couleur d'espace et les étoiles restent
-	# blanches. On reproduit la même opération par pixel une seule fois.
-	for y in range(image.get_height()):
-		for x in range(image.get_width()):
-			var color := image.get_pixel(x, y)
-			var base := color.r + color.g
-			image.set_pixel(x, y, Color(
-				clampf(base + space_r, 0.0, 1.0),
-				clampf(base + space_g, 0.0, 1.0),
-				clampf(base + space_b, 0.0, 1.0), color.a))
+	# Les PNG font 1024 ou 4096 de côté : on les ramène à la taille de tuile.
+	# Dessiner 4096 px par tuile sur trois lignes n'aurait rien montré d'autre
+	# qu'un zoom sur un coin de l'image.
+	var tile := int(HangarAssets.NEBULA_TILE_SIZE)
+	if image.get_size() != Vector2i(tile, tile):
+		image.resize(tile, tile, Image.INTERPOLATE_LANCZOS)
 	_space_texture = ImageTexture.create_from_image(image)
 
 

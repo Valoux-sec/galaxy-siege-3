@@ -124,6 +124,30 @@ let scripts = 0;
 })(path.join(REPO, 'scripts'));
 console.log(`sources .gd copiees : ${scripts}`);
 
+// Assets ajoutés après l'export : le PCK ne les contient pas, donc
+// `App.load_texture()` échoue et les nouveaux PNG restent invisibles (fond de
+// niveau noir, boucliers sans art, aimants absents). On recopie du dépôt ceux
+// qui manquent, sans jamais écraser un fichier déjà présent : les ressources
+// que le PCK conserve gardent leur forme importée. Seuls les fichiers absents
+// sont ajoutés, donc aucun uid existant n'est déplacé.
+let added_assets = 0;
+const assetRoot = path.join(REPO, 'assets');
+const assetDest = path.join(workDir, 'assets');
+fs.mkdirSync(assetDest, { recursive: true });
+(function copyMissing(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const from = path.join(dir, e.name);
+    const rel = path.relative(assetRoot, from);
+    const to = path.join(assetDest, rel);
+    if (e.isDirectory()) { copyMissing(from); continue; }
+    if (fs.existsSync(to)) continue;
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(from, to);
+    added_assets++;
+  }
+})(assetRoot);
+console.log(`assets absents du PCK et ajoutes : ${added_assets}`);
+
 // PAS de copie des scènes : elles sont déjà dans le PCK, et les `.tscn` du
 // dépôt référencent les uid des ressources importées sous la forme que le PCK
 // conserve. Les remplacer sans remplacer les ressources décale ces uid et le

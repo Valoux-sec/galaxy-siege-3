@@ -292,6 +292,27 @@ const FLAME_SCALE_KEYS := [
 
 
 static var _textures: Dictionary = {}
+
+## Nébuleuses fournies. Elles remplacent l'ancien fond étoilé teinté par le
+## seed : chaque niveau utilise UNE SEULE nébuleuse, choisie par son numéro, et
+## la vue la copie en grille - les textures sont seamless, donc aucun raccord
+## ne se voit. La taille d'affichage est unique pour que les 4096 px et les
+## 1024 px couvrent la même surface à l'écran.
+const NEBULA_PATHS := [
+	"res://assets/sprites/nebula2.png",
+	"res://assets/sprites/nebula3.png",
+	"res://assets/sprites/nebula5.png",
+	"res://assets/sprites/nebula6.png",
+	"res://assets/sprites/nebula7.png",
+	"res://assets/sprites/nebula8.png",
+	"res://assets/sprites/nebula9.png",
+	"res://assets/sprites/Nebula Aqua-Pink.png",
+	"res://assets/sprites/Nebula Blue.png",
+	"res://assets/sprites/Nebula Red.png",
+]
+## 512 px affichés : trois colonnes et trois lignes couvrent les 820 x 480.
+const NEBULA_TILE_SIZE := 512.0
+static var _nebula_textures: Dictionary = {}
 static var _generated: Dictionary = {}
 # Player.recreateTextures : dix roquettes générées à la suite avec Random.seed(7).
 static var _rocket_art: Array = []
@@ -366,6 +387,31 @@ static func display_size(texture: Texture2D) -> Vector2:
 
 static func hd_button_path(sprite_dir: String, frame: int) -> String:
 	return "res://assets/sprites/hd_buttons/%s/%d.png" % [sprite_dir, frame + 1]
+
+
+static func nebula_index(level: int) -> int:
+	## Une nébuleuse par niveau, sans trou : le numéro de niveau fait le tour
+	## de la table, donc les 128 niveaux se répartissent sur les dix images et
+	## un niveau donné retrouve toujours la même.
+	if level < 0 or NEBULA_PATHS.is_empty():
+		return 0
+	return level % NEBULA_PATHS.size()
+
+
+static func nebula_path(level: int) -> String:
+	return NEBULA_PATHS[nebula_index(level)]
+
+
+static func nebula_art(level: int) -> Texture2D:
+	## Texture de la nébuleuse de ce niveau, telle quelle. La réduction à la
+	## taille de tuile est faite une fois par la vue, pas ici : `nebula_art`
+	## renvoie la source.
+	var index := nebula_index(level)
+	if _nebula_textures.has(index):
+		return _nebula_textures[index] as Texture2D
+	var loaded := App.load_texture(nebula_path(level))
+	_nebula_textures[index] = loaded
+	return loaded
 
 
 static func hd_button_texture(sprite_dir: String, frame: int,

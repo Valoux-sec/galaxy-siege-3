@@ -1794,6 +1794,33 @@ func _test_resources() -> void:
 
 
 func _test_assets() -> void:
+	_start("nebuleuses de fond")
+	_check("dix nebuleuses fournies", HangarAssets.NEBULA_PATHS.size() == 10,
+		str(HangarAssets.NEBULA_PATHS.size()))
+	var unique_paths: Dictionary = {}
+	var paths_unique := true
+	for neb_path in HangarAssets.NEBULA_PATHS:
+		if unique_paths.has(neb_path):
+			paths_unique = false
+		unique_paths[neb_path] = true
+	_check("chaque nebula a son propre fichier", paths_unique)
+	var stable := true
+	var covered: Dictionary = {}
+	for level_value in range(128):
+		var index_value := HangarAssets.nebula_index(level_value)
+		if index_value < 0 or index_value >= HangarAssets.NEBULA_PATHS.size():
+			stable = false
+			continue
+		covered[index_value] = true
+		# Le même niveau doit toujours désigner la même nébuleuse.
+		if HangarAssets.nebula_index(level_value) != level_value % HangarAssets.NEBULA_PATHS.size():
+			stable = false
+	_check("une nebula par niveau sur toute la campagne", stable,
+		"%d des dix images utilisées sur 128 niveaux" % covered.size())
+	_check("tuile seamless carree", HangarAssets.NEBULA_TILE_SIZE == 512.0,
+		str(HangarAssets.NEBULA_TILE_SIZE))
+	_end()
+
 	_start("ressources graphiques de partie")
 	var required := [26, 32, 50, 82, 84, 100, 117, 118, 131]
 	for texture_id in required:
@@ -1886,7 +1913,10 @@ func _test_assets() -> void:
 				content_framed = (content.get_size() * content_scale).is_equal_approx(
 					Vector2.ONE * HangarAssets.SHIELD_DRAW_SIZE)
 			else:
-				content_framed = content.get_size().is_equal_approx(Vector2(52, 50))
+				# Type 40 : les PNG fournis sont en haute résolution, comme le
+				# bouclier ; c'est la taille DESSINÉE qui doit faire 50 px.
+				content_framed = (content.get_size() * content_scale).is_equal_approx(
+					Vector2.ONE * HangarAssets.PROTOSHIELD_DRAW_SIZE)
 		_check("module %d niveau 10 cadré dans la base" % type_id,
 			content_framed and content_offset == Vector2.ZERO
 			and base != null
