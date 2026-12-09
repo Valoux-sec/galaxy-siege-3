@@ -76,6 +76,10 @@ func sync_shop_layout(layout: Node, hide_layout: bool = true) -> void:
 			"INVENTORY_PREV_RECT": INVENTORY_PREV_RECT = rect
 			"INVENTORY_NEXT_RECT": INVENTORY_NEXT_RECT = rect
 			"TRASH_RECT": TRASH_RECT = rect
+			"CARD_SIZE": CARD_SIZE = rect.size
+	if _view != null:
+		_view.position = SHOP_VIEW_RECT.position - global_position
+		_view.size = SHOP_VIEW_RECT.size
 	if hide_layout:
 		layout.visible = false
 	queue_redraw()

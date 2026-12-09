@@ -38,7 +38,9 @@ func _refresh() -> void:
 	_ensure_preview()
 	if _preview == null:
 		return
+	_connect_elements()
 	_preview.sync_shop_layout(self, false)
+	_redraw_preview()
 
 
 func _ensure_preview() -> void:
@@ -49,6 +51,36 @@ func _ensure_preview() -> void:
 	# L'aperçu ne doit jamais capter les clics de l'éditeur.
 	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_preview)
+
+
+func _connect_elements() -> void:
+	if not item_rect_changed.is_connected(_on_element_rect_changed):
+		item_rect_changed.connect(_on_element_rect_changed)
+	for element_value in get_children():
+		var element := element_value as Control
+		if element == null:
+			continue
+		if not element.item_rect_changed.is_connected(_on_element_rect_changed):
+			element.item_rect_changed.connect(_on_element_rect_changed)
+
+
+func _on_element_rect_changed() -> void:
+	if not Engine.is_editor_hint() or _preview == null:
+		return
+	_preview.sync_shop_layout(self, false)
+	_redraw_preview()
+
+
+func _redraw_preview() -> void:
+	if _preview == null or not is_instance_valid(_preview):
+		return
+	_preview.queue_redraw()
+	for child in _preview.get_children():
+		if child is CanvasItem:
+			(child as CanvasItem).queue_redraw()
+		for grandchild in child.get_children():
+			if grandchild is CanvasItem:
+				(grandchild as CanvasItem).queue_redraw()
 
 
 func _remove_preview() -> void:

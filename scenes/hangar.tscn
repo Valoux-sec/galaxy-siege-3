@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/hangar/hangar_screen.gd" id="1_hangar"]
 [ext_resource type="Script" path="res://scripts/hangar/hangar_hud_layout.gd" id="2_hud_layout"]
 [ext_resource type="Script" path="res://scripts/hangar/hangar_hud_element.gd" id="3_hud_element"]
+[ext_resource type="Script" path="res://scripts/hangar/hangar_overlay.gd" id="4_hud_preview"]
 
 [node name="HangarScreen" type="Control"]
 layout_mode = 3
@@ -191,3 +192,10 @@ offset_bottom = 38.0
 mouse_filter = 2
 script = ExtResource("3_hud_element")
 
+[node name="HudPreview" type="Control" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 820.0
+offset_bottom = 480.0
+mouse_filter = 2
+script = ExtResource("4_hud_preview")

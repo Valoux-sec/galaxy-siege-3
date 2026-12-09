@@ -3,7 +3,7 @@ extends Control
 ## Aperçu éditeur de la scène `mainMenu` : dessine le vrai overlay sous
 ## les nœuds du layout, pour que les zones soient éditables à la souris.
 ##
-## Le nœud `mainMenuLayout` de `scenes/mainMenu.tscn` porte ce script ;
+## Le nœud `MainMenuLayout` de `scenes/mainMenu.tscn` porte ce script ;
 ## en jeu, l'écran crée son propre overlay et cache ce layout, donc un seul
 ## overlay tourne et le rendu ne change pas. Même motif que
 ## `hangar_hud_layout.gd`, qui en est le modèle.
@@ -38,7 +38,7 @@ func _refresh() -> void:
 	_ensure_preview()
 	if _preview == null:
 		return
-	_preview.sync_mainMenu_layout(self, false)
+	_preview.sync_main_menu_layout(self, false)
 
 
 func _ensure_preview() -> void:
