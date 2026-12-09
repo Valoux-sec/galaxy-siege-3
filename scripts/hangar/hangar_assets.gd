@@ -1195,7 +1195,10 @@ static func fuel_tank_art(level: int) -> Dictionary:
 	# verre sont des aplats : 256 px au plus suffisent pour le dessin à 50 px.
 	var art_width := image.get_width()
 	var art_height := image.get_height()
-	var draw_scale := Vector2.ONE * minf(
+	# Le tank doit remplir toute la case (50 x 48) : l'échelle est non uniforme,
+	# sinon un PNG haut et étroit ne dessine qu'une bande de 21 px et le métal
+	# du réservoir se perd dans le châssis.
+	var draw_scale := Vector2(
 		FUEL_TANK_DRAW_SIZE.x / float(art_width),
 		FUEL_TANK_DRAW_SIZE.y / float(art_height))
 	var mask_factor := minf(1.0,
@@ -1203,8 +1206,8 @@ static func fuel_tank_art(level: int) -> Dictionary:
 	var mask_width := maxi(1, int(round(float(art_width) * mask_factor)))
 	var mask_height := maxi(1, int(round(float(art_height) * mask_factor)))
 	var mask_scale := Vector2(
-		draw_scale.x * float(art_width) / float(mask_width),
-		draw_scale.y * float(art_height) / float(mask_height))
+		FUEL_TANK_DRAW_SIZE.x / float(mask_width),
+		FUEL_TANK_DRAW_SIZE.y / float(mask_height))
 	var mask_source: Image = image.duplicate() as Image
 	mask_source.resize(mask_width, mask_height, Image.INTERPOLATE_BILINEAR)
 	var source_data: PackedByteArray = mask_source.get_data()
