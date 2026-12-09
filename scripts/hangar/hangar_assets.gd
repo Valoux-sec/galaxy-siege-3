@@ -2,7 +2,9 @@ class_name HangarAssets
 extends RefCounted
 ## Chargement et composition des visuels du hangar.
 ##
-## Les cellules, liens, cabines et boutons sont les textures FFDec d'origine.
+## Les cellules, liens et cabines sont les textures FFDec d'origine ; les
+## boutons utilisent les PNG HD de `assets/sprites/hd_buttons` quand ils
+## existent, avec repli sur la texture FFDec.
 ## Les armes, réservoirs et boucliers passent par les générateurs de l'étape 2
 ## (mêmes seeds et mêmes paramètres que Module.updateView / Gun.updtaeView).
 
@@ -316,6 +318,52 @@ static func _flame_key(keys: Array, frame: float) -> float:
 	return float((keys[keys.size() - 1] as Vector2).y)
 
 
+static func is_button_art(texture_name: String) -> bool:
+	## Tous les PNG de boutons de l'APK partagent ces conventions de nom.
+	var lower := texture_name.to_lower()
+	return lower.begins_with("btn_") or lower.contains("_btn") \
+		or lower.ends_with("btn") or lower.contains("ui_resume") \
+		or lower.contains("pic_button") or lower.contains("ui_cryg") \
+		or lower.contains("ui_cryr") or lower.contains("ui_cryy") \
+		or lower.contains("ui_m_settings") or lower.contains("ui_mm_info") \
+		or lower.contains("pic_add")
+
+
+static func display_size(texture: Texture2D) -> Vector2:
+	## Les PNG HD rapportent leur taille logique (celle de l'APK) pour que les
+	## écrans continuent de dessiner les boutons à leur taille d'origine.
+	if texture != null and texture.has_meta("logical_size"):
+		return texture.get_meta("logical_size")
+	return texture.get_size() if texture != null else Vector2.ZERO
+
+
+static func hd_button_path(sprite_dir: String, frame: int) -> String:
+	return "res://assets/sprites/hd_buttons/%s/%d.png" % [sprite_dir, frame + 1]
+
+
+static func hd_button_texture(sprite_dir: String, frame: int,
+		logical_size: Vector2) -> Texture2D:
+	if not is_button_art(sprite_dir):
+		return null
+	var path := hd_button_path(sprite_dir, frame)
+	if not ResourceLoader.exists(path):
+		return null
+	var source := App.load_texture(path)
+	if source == null:
+		return null
+	var image := source.get_image()
+	if image == null:
+		return null
+	image = image.duplicate()
+	if image.is_compressed():
+		image.decompress()
+	if not image.has_mipmaps():
+		image.generate_mipmaps()
+	var result := ImageTexture.create_from_image(image)
+	result.set_meta("logical_size", logical_size)
+	return result
+
+
 static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 	var key := "%d:%d" % [animation_id, frame]
 	if _textures.has(key):
@@ -347,6 +395,14 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 	if sprite.is_empty() or int(sprite.get("frames", 0)) <= 0:
 		_textures[key] = null
 		return null
+	var sprite_size := _array_from(sprite.get("size", []))
+	var logical_size := Vector2(
+		float(sprite_size[0]) if sprite_size.size() > 0 else 0.0,
+		float(sprite_size[1]) if sprite_size.size() > 1 else 0.0)
+	var hd_button := hd_button_texture(str(sprite.get("dir", "")), frame, logical_size)
+	if hd_button != null:
+		_textures[key] = hd_button
+		return hd_button
 	var index := clampi(frame, 0, int(sprite["frames"]) - 1) + 1
 	var path := "%s/%s/%d.png" % [App.SPRITE_DIR, str(sprite["dir"]), index]
 	var image_texture := App.load_texture(path)
@@ -719,7 +775,7 @@ static func draw_layers(canvas: CanvasItem, center: Vector2, layers: Array,
 		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
 		var scale_value: Vector2 = layer.get("scale", Vector2.ONE) * factor
 		var pose := layer_pose(offset, float(layer.get("rotation", 0.0)))
-		var size := texture.get_size()
+		var size := display_size(texture)
 		canvas.draw_set_transform(center + (pose["offset"] as Vector2) * factor,
 			float(pose["rotation"]), scale_value)
 		canvas.draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
@@ -1410,6 +1466,8 @@ static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO
 		rocket: bool = false, button: bool = false) -> void:
 	if value == null:
 		return
+	# L'échelle reste celle des données ; les renderers appliquent
+	# `display_size()` pour les boutons HD.
 	var layer := {"texture": value, "offset": offset, "rotation": rotation,
 		"scale": scale, "weapon": weapon}
 	if grabber:
@@ -1444,3 +1502,7 @@ static func _generated_key(module: ShipModule, base_level: int) -> String:
 
 static func _dict(value: Variant) -> Dictionary:
 	return value if typeof(value) == TYPE_DICTIONARY else {}
+
+
+static func _array_from(value: Variant) -> Array:
+	return value if typeof(value) == TYPE_ARRAY else []

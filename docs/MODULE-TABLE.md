@@ -8,6 +8,8 @@ La table ci-dessous est la **variante B** (débordement converti en `Number` pui
 
 Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute pas `price` à `all`, il ne croît que par `priceStep()` (addition de `start * max(2, niveau) / 3`).
 
+Les armes 10, 15 et 30 sont calculées jusqu'au niveau 20, plafond d'`AwardRecord.as` ; les autres types s'arrêtent à leur plafond de récompense (10, 3 ou 1).
+
 ## RIFFLE (type `10`)
 
 | niveau | price | HP | delay | bulletsCount | damage | range |
@@ -22,6 +24,16 @@ Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute 
 | 8 | 32 | 33 | 8 | 4 | 1 | 165 |
 | 9 | 40 | 47 | 8 | 4 | 2 | 165 |
 | 10 | 49 | 47 | 8 | 5 | 3 | 165 |
+| 11 | 59 | 66 | 8 | 6 | 3 | 165 |
+| 12 | 70 | 93 | 8 | 6 | 5 | 165 |
+| 13 | 82 | 132 | 8 | 6 | 7 | 165 |
+| 14 | 95 | 186 | 8 | 6 | 11 | 165 |
+| 15 | 109 | 262 | 8 | 7 | 11 | 165 |
+| 16 | 124 | 262 | 8 | 7 | 15 | 195 |
+| 17 | 140 | 521 | 8 | 7 | 15 | 195 |
+| 18 | 157 | 734 | 8 | 8 | 15 | 195 |
+| 19 | 175 | 1035 | 8 | 8 | 15 | 225 |
+| 20 | 194 | 1458 | 8 | 8 | 21 | 225 |
 
 ## LASER (type `15`)
 
@@ -37,6 +49,16 @@ Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute 
 | 8 | 53 | 330 | 5 | 25 | 9 |
 | 9 | 66 | 360 | 5 | 17 | 9 |
 | 10 | 81 | 390 | 5 | 17 | 13 |
+| 11 | 98 | 390 | 7 | 11 | 13 |
+| 12 | 116 | 420 | 7 | 8 | 13 |
+| 13 | 136 | 450 | 7 | 8 | 19 |
+| 14 | 158 | 480 | 11 | 8 | 19 |
+| 15 | 181 | 510 | 11 | 8 | 27 |
+| 16 | 206 | 540 | 15 | 8 | 27 |
+| 17 | 233 | 570 | 21 | 8 | 27 |
+| 18 | 261 | 570 | 30 | 8 | 39 |
+| 19 | 291 | 600 | 43 | 8 | 39 |
+| 20 | 323 | 630 | 43 | 8 | 55 |
 
 ## ROCKET (type `30`)
 
@@ -52,6 +74,16 @@ Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute 
 | 8 | 74 | 66 | 39 | 180 | 250 |
 | 9 | 93 | 93 | 39 | 210 | 250 |
 | 10 | 114 | 93 | 77 | 210 | 250 |
+| 11 | 137 | 131 | 77 | 210 | 195 |
+| 12 | 163 | 260 | 77 | 210 | 195 |
+| 13 | 191 | 367 | 109 | 210 | 195 |
+| 14 | 221 | 367 | 154 | 240 | 195 |
+| 15 | 254 | 517 | 217 | 240 | 195 |
+| 16 | 289 | 729 | 217 | 270 | 195 |
+| 17 | 326 | 1027 | 306 | 270 | 195 |
+| 18 | 366 | 1027 | 431 | 300 | 195 |
+| 19 | 408 | 1447 | 607 | 300 | 195 |
+| 20 | 452 | 2040 | 607 | 330 | 195 |
 
 Le module garde le châssis de base et le boîtier fourni
 `assets/sprites/roquette_base.png`. Une tourelle générée réduite (échelle
@@ -197,11 +229,6 @@ la pince fermée attend et revient. Au repos, elle pointe vers le haut et
 mesure environ 25 px de haut. Les niveaux 2 à 10 gardent l'art généré.
 
 ## ALIENGUN (type `35`)
-
-La coque `Module_alienBase` (animation 55) utilise `assets/sprites/basealien.png` :
-réduite à 159×159 avec mipmaps, elle est dessinée à 53×53. Le type 35 n'est pas
-une récompense (`AwardRecord.all` ne le liste pas) : il équipe les quatre
-tourelles du module SUPPORT CALL 57.
 
 | niveau | price | HP | delay | bulletsCount | damage | range |
 | --- | --- | --- | --- | --- | --- | --- |

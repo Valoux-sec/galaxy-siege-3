@@ -1,0 +1,901 @@
+{
+  "ok": true,
+  "version": "0.10.0-step10",
+  "viewport": [
+    820,
+    480
+  ],
+  "captures": [
+    {
+      "name": "launch-default",
+      "file": "launch-default.png",
+      "description": "Lancement réel : vaisseau par défaut en bas du niveau 1",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        1608.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          2025.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 25.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 3,
+        "aliveModules": 3
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 0,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "level1-start",
+      "file": "level1-start.png",
+      "description": "Vaisseau de démonstration au centre du niveau 1",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        1035.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1275.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "level1-flight",
+      "file": "level1-flight.png",
+      "description": "Poussée simultanée haut/droite, inertie et rotation",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        935.871704101563
+      ],
+      "ship": {
+        "position": [
+          485.636810302734,
+          1259.36303710938
+        ],
+        "velocity": [
+          0.720032274723053,
+          -0.720032274723053
+        ],
+        "rotation": 0.0469757023355496,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 4.523,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 2,
+        "ready": 3,
+        "shots": 0,
+        "acquisitions": 3
+      },
+      "projectiles": {
+        "active": 2,
+        "created": 3,
+        "removed": 1,
+        "shots": 3,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {
+          "15": 1,
+          "36": 2
+        },
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 1,
+        "stored": 1,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "level1-combat",
+      "file": "level1-combat.png",
+      "description": "Tirs des cinq modules offensifs vers le cœur alien",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        789.833190917969
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1075.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 4.79749999999999,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": true,
+        "targetable": true,
+        "activated": true,
+        "activationFrame": 120
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 2,
+        "ready": 3,
+        "shots": 0,
+        "acquisitions": 5
+      },
+      "projectiles": {
+        "active": 1,
+        "created": 4,
+        "removed": 3,
+        "shots": 4,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {
+          "15": 2,
+          "36": 2
+        },
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 1,
+        "stored": 1,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "weapon-rifle",
+      "file": "weapon-rifle.png",
+      "description": "RIFLE : deux balles rapides par salve",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        780.488220214844
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          975.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 50.0,
+        "height": 75.0,
+        "fuel": 4.78699999999999,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 4,
+        "aliveModules": 4
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 23,
+        "maxHp": 25,
+        "active": true,
+        "targetable": true,
+        "activated": true,
+        "activationFrame": 120
+      },
+      "weapons": {
+        "weapons": 1,
+        "withTarget": 1,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 1
+      },
+      "projectiles": {
+        "active": 1,
+        "created": 3,
+        "removed": 2,
+        "shots": 3,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {
+          "10": 3
+        },
+        "cap": 512
+      },
+      "environment": {
+        "resources": 6,
+        "kinds": {
+          "res_C": 5,
+          "res_cont": 1
+        },
+        "crystalsCollected": 1,
+        "stored": 1,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "weapon-laser",
+      "file": "weapon-laser.png",
+      "description": "LASER : trait étiré, cadence réduite par CABIN_1",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        780.488220214844
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          975.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 75.0,
+        "height": 75.0,
+        "fuel": 4.80199999999999,
+        "totalFuel": 5,
+        "cabins": 2,
+        "capacity": 6,
+        "fireRate": 1,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 5,
+        "aliveModules": 5
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 24,
+        "maxHp": 25,
+        "active": true,
+        "targetable": true,
+        "activated": true,
+        "activationFrame": 120
+      },
+      "weapons": {
+        "weapons": 1,
+        "withTarget": 1,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 2
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 2,
+        "removed": 2,
+        "shots": 2,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {
+          "15": 2
+        },
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 1,
+        "stored": 1,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "weapon-rocket",
+      "file": "weapon-rocket.png",
+      "description": "ROCKET : module attaché, roquette chargée et projectile en vol",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        790.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1045.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 25.0,
+        "height": 100.0,
+        "fuel": 4.78249999999999,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 4,
+        "aliveModules": 4
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": true,
+        "targetable": true,
+        "activated": true,
+        "activationFrame": 120
+      },
+      "weapons": {
+        "weapons": 1,
+        "withTarget": 1,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 1
+      },
+      "projectiles": {
+        "active": 1,
+        "created": 1,
+        "removed": 0,
+        "shots": 1,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {
+          "30": 1
+        },
+        "cap": 512
+      },
+      "environment": {
+        "resources": 6,
+        "kinds": {
+          "res_C": 5,
+          "res_cont": 1
+        },
+        "crystalsCollected": 1,
+        "stored": 1,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "victory",
+      "file": "victory.png",
+      "description": "Cœur alien détruit, panneau de résultats",
+      "level": 0,
+      "phase": "won",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        765.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1005.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 0,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": true,
+        "activationFrame": 0
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 1,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 7,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "defeat",
+      "file": "defeat.png",
+      "description": "Dernière cabine détruite, panneau de défaite",
+      "level": 0,
+      "phase": "lost",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        935.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1175.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 0,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 9
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "level30-catalog",
+      "file": "level30-catalog.png",
+      "description": "Niveau 30, configuration catalogue complète",
+      "level": 30,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        150.0,
+        1007.93377685547
+      ],
+      "ship": {
+        "position": [
+          525.0,
+          1275.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 225.0,
+        "height": 50.0,
+        "fuel": 4.964,
+        "totalFuel": 5,
+        "cabins": 4,
+        "capacity": 6,
+        "fireRate": 1,
+        "shield": 1,
+        "speed": 0.0195,
+        "modules": 17,
+        "aliveModules": 17
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          525.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 6,
+        "withTarget": 0,
+        "ready": 5,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 3,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 97,
+        "kinds": {
+          "res_C": 89,
+          "res_G": 2,
+          "res_enginer": 1,
+          "res_f": 4,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "level127",
+      "file": "level127.png",
+      "description": "Niveau 127, 26 x 128 cellules de terrain",
+      "level": 127,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        275.0,
+        1035.0
+      ],
+      "ship": {
+        "position": [
+          650.0,
+          1325.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 4.925,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          650.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": true,
+        "targetable": true,
+        "activated": true,
+        "activationFrame": 0
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 1,
+        "ready": 3,
+        "shots": 0,
+        "acquisitions": 1
+      },
+      "projectiles": {
+        "active": 9,
+        "created": 10,
+        "removed": 1,
+        "shots": 1,
+        "enemyShots": 9,
+        "effects": 1,
+        "byType": {
+          "enemy": 9,
+          "15": 1
+        },
+        "cap": 512
+      },
+      "environment": {
+        "resources": 96,
+        "kinds": {
+          "res_C": 87,
+          "res_B": 3,
+          "res_G": 1,
+          "res_f": 4,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      }
+    }
+  ],
+  "failures": 0
+}

@@ -1,0 +1,961 @@
+{
+ "generator": "tools/build_hd_buttons.py",
+ "count": 53,
+ "textures": 34,
+ "records": [
+  {
+   "textureId": 2,
+   "name": "Pic_arrow_btn",
+   "dir": "DefineSprite_89_Pic_arrow_btn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_89_Pic_arrow_btn/1.png",
+   "sourceSize": [
+    62,
+    62
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_89_Pic_arrow_btn/1.png",
+   "outputSize": [
+    496,
+    496
+   ],
+   "scale": 8,
+   "sha256": "626f127d5f7ab192db19ded0e33478a1c1d3b6c664bcabf6028ebf197b91130e"
+  },
+  {
+   "textureId": 3,
+   "name": "Pic_button",
+   "dir": "DefineSprite_92_Pic_button",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_92_Pic_button/1.png",
+   "sourceSize": [
+    255,
+    63
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_92_Pic_button/1.png",
+   "outputSize": [
+    1020,
+    252
+   ],
+   "scale": 4,
+   "sha256": "bd9385a967d7a74728598a3c1e1d7762f3d5c2f8917a82a8150372a9efe9cd4c"
+  },
+  {
+   "textureId": 3,
+   "name": "Pic_button",
+   "dir": "DefineSprite_92_Pic_button",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_92_Pic_button/2.png",
+   "sourceSize": [
+    255,
+    63
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_92_Pic_button/2.png",
+   "outputSize": [
+    1020,
+    252
+   ],
+   "scale": 4,
+   "sha256": "374fdba869c59b12f08fd52f5e06d360da3aa02ccd9e07bc3807c540215ffa4d"
+  },
+  {
+   "textureId": 4,
+   "name": "Pic_close_btn",
+   "dir": "DefineSprite_95_Pic_close_btn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_95_Pic_close_btn/1.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_95_Pic_close_btn/1.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "0f28c7e6eef6c33e943abf14e75e59c6717359a9db22d03fe36e24c39ba18809"
+  },
+  {
+   "textureId": 4,
+   "name": "Pic_close_btn",
+   "dir": "DefineSprite_95_Pic_close_btn",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_95_Pic_close_btn/2.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_95_Pic_close_btn/2.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "96b23729ebbc11326b758af2233fcbddf023b3534de17e5cb72afc360e5f6b2e"
+  },
+  {
+   "textureId": 7,
+   "name": "Pic_fx_btn",
+   "dir": "DefineSprite_111_Pic_fx_btn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_111_Pic_fx_btn/1.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_111_Pic_fx_btn/1.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "f83ee1200b31848424f04190766a25f13c7d423205c419e601246e089c1bf2c2"
+  },
+  {
+   "textureId": 7,
+   "name": "Pic_fx_btn",
+   "dir": "DefineSprite_111_Pic_fx_btn",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_111_Pic_fx_btn/2.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_111_Pic_fx_btn/2.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "4c22eda60225d77a5b025714690889ff83aa3c044ca31f2b7ff72dbc1bd8039a"
+  },
+  {
+   "textureId": 7,
+   "name": "Pic_fx_btn",
+   "dir": "DefineSprite_111_Pic_fx_btn",
+   "frame": 3,
+   "source": "assets/sprites/decompiled/DefineSprite_111_Pic_fx_btn/3.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_111_Pic_fx_btn/3.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "683a0afa477cec9cffc5663b8c664ba3a0fb3767d1fc58de9b35c77fc8f7e282"
+  },
+  {
+   "textureId": 7,
+   "name": "Pic_fx_btn",
+   "dir": "DefineSprite_111_Pic_fx_btn",
+   "frame": 4,
+   "source": "assets/sprites/decompiled/DefineSprite_111_Pic_fx_btn/4.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_111_Pic_fx_btn/4.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "ca60df166af230f9c55be30bc53e81b435909859a1d981995414c3c8672da557"
+  },
+  {
+   "textureId": 9,
+   "name": "Pic_mus_btn",
+   "dir": "DefineSprite_121_Pic_mus_btn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_121_Pic_mus_btn/1.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_121_Pic_mus_btn/1.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "121645636fb90ee78f3b6f8fc9cd941a1c150d440970949888dc0200eb0d2c48"
+  },
+  {
+   "textureId": 9,
+   "name": "Pic_mus_btn",
+   "dir": "DefineSprite_121_Pic_mus_btn",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_121_Pic_mus_btn/2.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_121_Pic_mus_btn/2.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "7441006907c273d7c9e776f0140585d6ea99fec27fa0ba1ed0cc090211d245ee"
+  },
+  {
+   "textureId": 9,
+   "name": "Pic_mus_btn",
+   "dir": "DefineSprite_121_Pic_mus_btn",
+   "frame": 3,
+   "source": "assets/sprites/decompiled/DefineSprite_121_Pic_mus_btn/3.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_121_Pic_mus_btn/3.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "5b75eebea3e4510950215ff8eedd039c39dc3a0bdbaa3e0f6f6fbb993377627a"
+  },
+  {
+   "textureId": 9,
+   "name": "Pic_mus_btn",
+   "dir": "DefineSprite_121_Pic_mus_btn",
+   "frame": 4,
+   "source": "assets/sprites/decompiled/DefineSprite_121_Pic_mus_btn/4.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_121_Pic_mus_btn/4.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "8d702902db685c86923716f8f4b4c640e7e687d1f686dca676793b66a56d551f"
+  },
+  {
+   "textureId": 11,
+   "name": "Pic_replay_btn",
+   "dir": "DefineSprite_139_Pic_replay_btn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_139_Pic_replay_btn/1.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_139_Pic_replay_btn/1.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "3587d5eec62262833d1bc32b81b77ac544e2f2fc80e9aefd102d8fde1094b21e"
+  },
+  {
+   "textureId": 17,
+   "name": "UI_resume",
+   "dir": "DefineSprite_169_UI_resume",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_169_UI_resume/1.png",
+   "sourceSize": [
+    207,
+    207
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_169_UI_resume/1.png",
+   "outputSize": [
+    828,
+    828
+   ],
+   "scale": 4,
+   "sha256": "130998190d7e264f3af3edf96d42c6da7719e5f2c8be2f4a06e47fede098c298"
+  },
+  {
+   "textureId": 18,
+   "name": "Pic_trophy_btn",
+   "dir": "DefineSprite_154_Pic_trophy_btn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_154_Pic_trophy_btn/1.png",
+   "sourceSize": [
+    70,
+    69
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_154_Pic_trophy_btn/1.png",
+   "outputSize": [
+    560,
+    552
+   ],
+   "scale": 8,
+   "sha256": "93ddcd15d7016ed1ff7d1d0c315275a58ce1c17e273a1dd2047c1afaf77d3ae5"
+  },
+  {
+   "textureId": 22,
+   "name": "Pic_play_btn",
+   "dir": "DefineSprite_130_Pic_play_btn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_130_Pic_play_btn/1.png",
+   "sourceSize": [
+    124,
+    124
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_130_Pic_play_btn/1.png",
+   "outputSize": [
+    992,
+    992
+   ],
+   "scale": 8,
+   "sha256": "d4073b0e1cd230ca9adcc22c3a6d63773aa4f2d13ecff5ca79398c91dd383046"
+  },
+  {
+   "textureId": 24,
+   "name": "Pic_scores_btn",
+   "dir": "DefineSprite_142_Pic_scores_btn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_142_Pic_scores_btn/1.png",
+   "sourceSize": [
+    62,
+    62
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_142_Pic_scores_btn/1.png",
+   "outputSize": [
+    496,
+    496
+   ],
+   "scale": 8,
+   "sha256": "adf4c7733fc8a3642c58c52c11abdd95fdfafdc10d767198e0f41666e64f17c4"
+  },
+  {
+   "textureId": 71,
+   "name": "UI_menuBtn",
+   "dir": "DefineSprite_165_UI_menuBtn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_165_UI_menuBtn/1.png",
+   "sourceSize": [
+    42,
+    42
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_165_UI_menuBtn/1.png",
+   "outputSize": [
+    336,
+    336
+   ],
+   "scale": 8,
+   "sha256": "348f5a551485b797bb67da540f7f0d769247f4888107ac237f192e0d6e684925"
+  },
+  {
+   "textureId": 100,
+   "name": "Btn_back",
+   "dir": "DefineSprite_39_Btn_back",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_39_Btn_back/1.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_39_Btn_back/1.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "6a97d775895db4448b6c90cb4e4b9da69fd16ce5072ac8907f39e5bb21828452"
+  },
+  {
+   "textureId": 100,
+   "name": "Btn_back",
+   "dir": "DefineSprite_39_Btn_back",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_39_Btn_back/2.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_39_Btn_back/2.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "0df2e15ac22c8115e90f032ea6d9ec429a60564fd4255636f0c0dd554408bbdf"
+  },
+  {
+   "textureId": 101,
+   "name": "Btn_launch",
+   "dir": "DefineSprite_54_Btn_launch",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_54_Btn_launch/1.png",
+   "sourceSize": [
+    118,
+    118
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_54_Btn_launch/1.png",
+   "outputSize": [
+    944,
+    944
+   ],
+   "scale": 8,
+   "sha256": "d49a7dd1945abed7b6a7c152411b432881ac10f9214078444e3a4e11fa5e50c4"
+  },
+  {
+   "textureId": 101,
+   "name": "Btn_launch",
+   "dir": "DefineSprite_54_Btn_launch",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_54_Btn_launch/2.png",
+   "sourceSize": [
+    118,
+    118
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_54_Btn_launch/2.png",
+   "outputSize": [
+    944,
+    944
+   ],
+   "scale": 8,
+   "sha256": "fcdbebcecdcbb5267cf18a72f4a62ffb7e7ec4a1d0e7aa6861fcad03aa137ee7"
+  },
+  {
+   "textureId": 102,
+   "name": "Btn_map",
+   "dir": "DefineSprite_57_Btn_map",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_57_Btn_map/1.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_57_Btn_map/1.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "87ec1f35191c6354b4d6b97584a4cf237460ca42a40309f9c762dd7db78243bd"
+  },
+  {
+   "textureId": 102,
+   "name": "Btn_map",
+   "dir": "DefineSprite_57_Btn_map",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_57_Btn_map/2.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_57_Btn_map/2.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "75d71208cdec189e6c14de0af7a14da6aed27b5750ba123d9c3b34cbcfd34c47"
+  },
+  {
+   "textureId": 103,
+   "name": "Btn_settings",
+   "dir": "DefineSprite_60_Btn_settings",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_60_Btn_settings/1.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_60_Btn_settings/1.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "7154236b17855d24c3bbe1df585bbce4fd5b2d9c8886ba0edcc912c99034fbac"
+  },
+  {
+   "textureId": 103,
+   "name": "Btn_settings",
+   "dir": "DefineSprite_60_Btn_settings",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_60_Btn_settings/2.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_60_Btn_settings/2.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "9107966b389698fdef11e92a583c8377132e5e6c18f6ee76fb0355033af7c238"
+  },
+  {
+   "textureId": 104,
+   "name": "Btn_shop",
+   "dir": "DefineSprite_63_Btn_shop",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_63_Btn_shop/1.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_63_Btn_shop/1.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "d754622440f3ac299ccd9c2672fc6f8fad744032f46434f09aa687bc6756aea2"
+  },
+  {
+   "textureId": 104,
+   "name": "Btn_shop",
+   "dir": "DefineSprite_63_Btn_shop",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_63_Btn_shop/2.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_63_Btn_shop/2.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "00344ba1d15fc7a76903b64b5d012c3c009ac1f2eb0ec22d77b512af6d7d54d3"
+  },
+  {
+   "textureId": 105,
+   "name": "Btn_view",
+   "dir": "DefineSprite_66_Btn_view",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_66_Btn_view/1.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_66_Btn_view/1.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "07bfd548865021421fba9b28374ab0edea0db91924970e54de807655c2a93087"
+  },
+  {
+   "textureId": 105,
+   "name": "Btn_view",
+   "dir": "DefineSprite_66_Btn_view",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_66_Btn_view/2.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_66_Btn_view/2.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "b0265b658978360217b0feb7623874fc25cf7151bca55689d9f9a34c20dcc972"
+  },
+  {
+   "textureId": 143,
+   "name": "Btn_craft",
+   "dir": "DefineSprite_48_Btn_craft",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_48_Btn_craft/1.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_48_Btn_craft/1.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "1aff1899b0de2483bf1671e8f1edb57aefaedd63d70be3ad9ed7956799e04fc4"
+  },
+  {
+   "textureId": 143,
+   "name": "Btn_craft",
+   "dir": "DefineSprite_48_Btn_craft",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_48_Btn_craft/2.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_48_Btn_craft/2.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "cc859e65ba2a9775f16f6d5ec10d2fdced7a173915b7a18237e1a0adef7c8889"
+  },
+  {
+   "textureId": 144,
+   "name": "Pic_ok_btn",
+   "dir": "DefineSprite_124_Pic_ok_btn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_124_Pic_ok_btn/1.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_124_Pic_ok_btn/1.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "ca2c8cf528bdf45207296757e5ce28f33b71b82828314c70343364d3d9ff15fb"
+  },
+  {
+   "textureId": 144,
+   "name": "Pic_ok_btn",
+   "dir": "DefineSprite_124_Pic_ok_btn",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_124_Pic_ok_btn/2.png",
+   "sourceSize": [
+    70,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_124_Pic_ok_btn/2.png",
+   "outputSize": [
+    560,
+    480
+   ],
+   "scale": 8,
+   "sha256": "f8164e2ee99061eb3656f784012677895ee54c05ba166f3e3cce8ba237b9cd24"
+  },
+  {
+   "textureId": 145,
+   "name": "UI_cryG",
+   "dir": "DefineSprite_1076_UI_cryG",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_1076_UI_cryG/1.png",
+   "sourceSize": [
+    61,
+    61
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_1076_UI_cryG/1.png",
+   "outputSize": [
+    488,
+    488
+   ],
+   "scale": 8,
+   "sha256": "0f834bf7b57506305a2d6b2cfa3b1dfac009d2b767380f13704316e675a01983"
+  },
+  {
+   "textureId": 146,
+   "name": "UI_cryR",
+   "dir": "DefineSprite_1082_UI_cryR",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_1082_UI_cryR/1.png",
+   "sourceSize": [
+    60,
+    60
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_1082_UI_cryR/1.png",
+   "outputSize": [
+    480,
+    480
+   ],
+   "scale": 8,
+   "sha256": "a40928ef1354a8e8b4a5360107671517d6d1950b46322c12a8594de368405fe8"
+  },
+  {
+   "textureId": 147,
+   "name": "UI_cryY",
+   "dir": "DefineSprite_1079_UI_cryY",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_1079_UI_cryY/1.png",
+   "sourceSize": [
+    61,
+    51
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_1079_UI_cryY/1.png",
+   "outputSize": [
+    488,
+    408
+   ],
+   "scale": 8,
+   "sha256": "d810796ce4ccd0f2fb6fedd4988fc185c749c58ebdfd5b68d5061eddabea2b73"
+  },
+  {
+   "textureId": 154,
+   "name": "Module_btn_c",
+   "dir": "DefineSprite_469_Module_btn_c",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_469_Module_btn_c/1.png",
+   "sourceSize": [
+    52,
+    50
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_469_Module_btn_c/1.png",
+   "outputSize": [
+    416,
+    400
+   ],
+   "scale": 8,
+   "sha256": "52c22bd10f3ecc1eea8e350224107eaae829cdafaa5df6e481c8186e9f89fc57"
+  },
+  {
+   "textureId": 155,
+   "name": "Module_btn_nuke",
+   "dir": "DefineSprite_477_Module_btn_nuke",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_477_Module_btn_nuke/1.png",
+   "sourceSize": [
+    41,
+    41
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_477_Module_btn_nuke/1.png",
+   "outputSize": [
+    328,
+    328
+   ],
+   "scale": 8,
+   "sha256": "a7baefc184a83249d0d0d491abe773a5073990e4d8533ac1d7c07b7dec4d03dd"
+  },
+  {
+   "textureId": 155,
+   "name": "Module_btn_nuke",
+   "dir": "DefineSprite_477_Module_btn_nuke",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_477_Module_btn_nuke/2.png",
+   "sourceSize": [
+    41,
+    41
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_477_Module_btn_nuke/2.png",
+   "outputSize": [
+    328,
+    328
+   ],
+   "scale": 8,
+   "sha256": "cf5d0504bb46deefff7e9f0f3477c148d86c0d4d47b76e27f735423584867314"
+  },
+  {
+   "textureId": 158,
+   "name": "Module_btn_heal",
+   "dir": "DefineSprite_475_Module_btn_heal",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_475_Module_btn_heal/1.png",
+   "sourceSize": [
+    41,
+    41
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_475_Module_btn_heal/1.png",
+   "outputSize": [
+    328,
+    328
+   ],
+   "scale": 8,
+   "sha256": "b70f5d7fe253c6db2ff1b57d986a938677005cf436b563201a0fba3fdb16088f"
+  },
+  {
+   "textureId": 158,
+   "name": "Module_btn_heal",
+   "dir": "DefineSprite_475_Module_btn_heal",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_475_Module_btn_heal/2.png",
+   "sourceSize": [
+    41,
+    41
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_475_Module_btn_heal/2.png",
+   "outputSize": [
+    328,
+    328
+   ],
+   "scale": 8,
+   "sha256": "1b5307e699dd0e262e0ed2a23182e97feb4602341bc49fa153be4046ade8ea3f"
+  },
+  {
+   "textureId": 160,
+   "name": "Module_btn_call",
+   "dir": "DefineSprite_473_Module_btn_call",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_473_Module_btn_call/1.png",
+   "sourceSize": [
+    41,
+    41
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_473_Module_btn_call/1.png",
+   "outputSize": [
+    328,
+    328
+   ],
+   "scale": 8,
+   "sha256": "91f0d4246ef51aafbc0350132be72e0b6cd0d3ec3d48194dc2f8d4d71dc65c08"
+  },
+  {
+   "textureId": 160,
+   "name": "Module_btn_call",
+   "dir": "DefineSprite_473_Module_btn_call",
+   "frame": 2,
+   "source": "assets/sprites/decompiled/DefineSprite_473_Module_btn_call/2.png",
+   "sourceSize": [
+    41,
+    41
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_473_Module_btn_call/2.png",
+   "outputSize": [
+    328,
+    328
+   ],
+   "scale": 8,
+   "sha256": "ebe2226a96b8cc6e9435223f49ca676e9a09ab126564eadbd41afc03b37f952d"
+  },
+  {
+   "textureId": 161,
+   "name": "Pic_btn_lvl2",
+   "dir": "DefineSprite_1007_Pic_btn_lvl2",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_1007_Pic_btn_lvl2/1.png",
+   "sourceSize": [
+    31,
+    15
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_1007_Pic_btn_lvl2/1.png",
+   "outputSize": [
+    248,
+    120
+   ],
+   "scale": 8,
+   "sha256": "a371dfc4d6454fe1a4b591861007b9b3b81143388e1a99b8f5523252db9485c5"
+  },
+  {
+   "textureId": 162,
+   "name": "Pic_btn_lvl",
+   "dir": "DefineSprite_1006_Pic_btn_lvl",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_1006_Pic_btn_lvl/1.png",
+   "sourceSize": [
+    15,
+    15
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_1006_Pic_btn_lvl/1.png",
+   "outputSize": [
+    120,
+    120
+   ],
+   "scale": 8,
+   "sha256": "2894bf5037ccb2862218bf02f57b3968ca078a300c71e0bb655301de5c274ca6"
+  },
+  {
+   "textureId": 171,
+   "name": "UI_playBtn",
+   "dir": "DefineSprite_1114_UI_playBtn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_1114_UI_playBtn/1.png",
+   "sourceSize": [
+    95,
+    95
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_1114_UI_playBtn/1.png",
+   "outputSize": [
+    760,
+    760
+   ],
+   "scale": 8,
+   "sha256": "caed753c8977263bc3de46af8feaa7546c1c2bfbbd717e2cfdca6f0554c74822"
+  },
+  {
+   "textureId": 172,
+   "name": "UI_m_settings",
+   "dir": "DefineSprite_1103_UI_m_settings",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_1103_UI_m_settings/1.png",
+   "sourceSize": [
+    66,
+    66
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_1103_UI_m_settings/1.png",
+   "outputSize": [
+    528,
+    528
+   ],
+   "scale": 8,
+   "sha256": "c24fc99999fadefe02efaa943f5f72764248db95ad405e78995ecbd6aee0a2ab"
+  },
+  {
+   "textureId": 173,
+   "name": "UI_mm_info",
+   "dir": "DefineSprite_1106_UI_mm_info",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_1106_UI_mm_info/1.png",
+   "sourceSize": [
+    66,
+    99
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_1106_UI_mm_info/1.png",
+   "outputSize": [
+    528,
+    792
+   ],
+   "scale": 8,
+   "sha256": "543ed60d1b785417cbcf485b17fad5b85a70ef72c28f57d0a6b663e22baa815a"
+  },
+  {
+   "textureId": 174,
+   "name": "Pic_contBtn",
+   "dir": "DefineSprite_103_Pic_contBtn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_103_Pic_contBtn/1.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_103_Pic_contBtn/1.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "356760f86c9f2f664adffbfc20a3f43ef5b1d28fef29fe4d569c68a3bdbb5817"
+  },
+  {
+   "textureId": 175,
+   "name": "Pic_homeBtn",
+   "dir": "DefineSprite_114_Pic_homeBtn",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_114_Pic_homeBtn/1.png",
+   "sourceSize": [
+    74,
+    74
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_114_Pic_homeBtn/1.png",
+   "outputSize": [
+    592,
+    592
+   ],
+   "scale": 8,
+   "sha256": "0e919ab77823c6349d66b8b55f0848bbc2732156274a68e51db2fb0ed3c86a1c"
+  },
+  {
+   "textureId": 203,
+   "name": "Pic_add",
+   "dir": "DefineSprite_500_Pic_add",
+   "frame": 1,
+   "source": "assets/sprites/decompiled/DefineSprite_500_Pic_add/1.png",
+   "sourceSize": [
+    14,
+    14
+   ],
+   "output": "assets/sprites/hd_buttons/DefineSprite_500_Pic_add/1.png",
+   "outputSize": [
+    112,
+    112
+   ],
+   "scale": 8,
+   "sha256": "c16da103d4c71bca56ba6bc680537536bc97b73c065ff81dec7a82b8715a2528"
+  }
+ ]
+}

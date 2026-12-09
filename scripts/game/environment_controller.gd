@@ -59,7 +59,9 @@ func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipSt
 	var level_y := int(level.get("y", 0))
 	rng.set_seed(seed_value + 77)
 	var saved: Variant = null
-	if profile != null:
+	# La Faille ne partage jamais l'instantané d'une planète : son arène est
+	# régénérée à chaque run et ses ressources ne doivent pas être persistées.
+	if profile != null and not bool(level.get("farm", false)):
 		saved = profile.saved_level_resources(level_x, level_y)
 	if saved is Array:
 		# L'instantané est complet, carburant compris : le régénérer
@@ -69,12 +71,16 @@ func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipSt
 			node.setup(str(entry["kind"]), Vector2(float(entry["x"]), float(entry["y"])))
 			resources.append(node)
 	else:
-		_generate_resources(int(level.get("number", 0)), profile)
-		_generate_fuel(int(level.get("number", 0)))
-		# Ajoutée après les tirages d'origine (conteneur, cristaux, équipage,
-		# carburant) : la séquence seedée de Galaxy.generateResources reste
-		# intacte et la caisse n'utilise que les valeurs suivantes du RNG.
-		_ensure_guaranteed_containers(profile, level_x, level_y)
+		# La Faille ne doit jamais offrir de butin ambiant : seuls les aliens
+		# tués et les ressources qu'ils lâchent alimentent le run. Sinon, entrer
+		# puis extraire immédiatement serait une boucle de farm gratuite.
+		if not bool(level.get("farm", false)):
+			_generate_resources(int(level.get("number", 0)), profile)
+			_generate_fuel(int(level.get("number", 0)))
+			# Ajoutée après les tirages d'origine (conteneur, cristaux, équipage,
+			# carburant) : la séquence seedée de Galaxy.generateResources reste
+			# intacte et la caisse n'utilise que les valeurs suivantes du RNG.
+			_ensure_guaranteed_containers(profile, level_x, level_y)
 
 
 func _generate_resources(level_number: int, profile: ShipState) -> void:
@@ -489,6 +495,11 @@ func persist_level_resources() -> void:
 	## retrait ou dépôt : au rechargement, elles sont restaurées à leur
 	## position exacte au lieu d'être régénérées.
 	if source_state == null:
+		return
+	if bool(level.get("farm", false)):
+		## Le butin de la Faille est bancarisé par GameScreen à la fin du run,
+		## avec la pénalité de destruction. L'écrire ici le ferait réapparaître
+		## et contournerait la règle de risque.
 		return
 	source_state.store_level_resources(int(level.get("x", 0)),
 		int(level.get("y", 0)), snapshot_resources())

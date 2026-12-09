@@ -33,6 +33,8 @@ def write_csv(name: str, header: list[str], rows: list[list]) -> None:
 
 
 TEXTS = load_json("texts.json")["languages"]
+# Le français est maintenu séparément du fichier généré depuis l'APK.
+TEXTS["fr"] = load_json("texts_fr.json")
 
 
 def text(key: str, language: str = "default") -> str:
@@ -47,7 +49,7 @@ def text(key: str, language: str = "default") -> str:
 # Une seule description pour la scène carte : CORE_CLASSES et SCENES la
 # partagent, sinon les deux copies divergent à la première évolution.
 MAP_SCENE_NOTE = ("128 niveaux, étoiles, verrous, liens, navigation et parallaxe de grille ; "
-                  "bouton info ouvrant un panneau local, écran details absent.")
+                  "bouton info ouvrant une fiche `details` partielle.")
 CORE_CLASSES = {
     # gameObjects/scenes
     "CraftRoom": ("Scène", "partiel", "CraftScreen / CraftOverlay",
@@ -60,12 +62,12 @@ CORE_CLASSES = {
                  "Continuer, trophées, réglages, classement Google Play (indisponible) ; logo animé non rejoué."),
     "MapScene": ("Scène", "partiel", "MapScreen / MapOverlay / MapModel",
                  MAP_SCENE_NOTE),
-    "PlanetDetails": ("Scène", "absent", "aucun",
-                      "La route `details` existe mais `scenes/details.tscn` est absente ; musique 41 et objets associés non utilisés."),
+    "PlanetDetails": ("Scène", "partiel", "DetailsScreen / DetailsOverlay",
+                      "Route et scène présentes ; fiche de lecture partielle, musique 41 et objets associés non utilisés."),
     "SettingsScene": ("Scène", "porté", "SettingsScreen / SettingsOverlay",
-                      "Volume musique/FX, retour, confirmation de remise à zéro ; pas de sélecteur de langue."),
-    "WinRoom": ("Scène", "partiel", "WinRoomScreen / WinRoomOverlay",
-                "Écran final et trophée WINNER ; l'original appelle `GameplayScene.reset()` (effacement du profil), la reconstruction conserve la sauvegarde."),
+                      "Volume musique/FX, sélecteur EN/FR/RU persistant, retour, confirmation de remise à zéro."),
+    "WinRoom": ("Scène", "porté", "WinRoomScreen / WinRoomOverlay",
+                "Écran final et trophée WINNER ; `GameplayScene.reset()` est appliqué, le profil neuf est sauvegardé et les trophées sont conservés."),
     # gameObjects
     "Acceptor": ("Hangar", "porté", "HangarOverlay / ShipGrid / ShipState",
                  "Dépôt, déplacement, refus et revente à floor(prix/2+0,6) ; effet `Coin.spawn()` non repris."),
@@ -195,7 +197,7 @@ CORE_CLASSES = {
     "Settings": ("Sauvegarde/options", "remplacé", "ShipState / Audio / Localizer",
                  "SharedObject remplacé par un JSON transactionnel ; clés d'origine converties."),
     "MLocale": ("Texte", "partiel", "DataStore / Localizer",
-                "Tables EN/RU chargées ; aucun écran ne change de langue, interface surtout français/anglais."),
+                "Tables EN/FR/RU chargées ; sélecteur dans le menu et les réglages, couverture partielle des libellés."),
     "MFont": ("Texte", "partiel", "HangarAssets.font",
               "Police Days utilisée en TTF ; Walibi0615 non copiée."),
     "MTextField": ("Texte", "absent", "draw_string",
@@ -441,12 +443,12 @@ def build_as3_classes() -> list[list]:
 # Objets (127)
 # ---------------------------------------------------------------------------
 OBJECT_ABSENT = {
-    "EDITOR:clipboard", "pauseLabel", "recordLine", "scoresUI", "notify",
+    "EDITOR:clipboard", "recordLine", "scoresUI", "notify",
     "videoDialogue", "bubble", "waitPanel", "aust_dialog", "enginer_dialog",
     "splash", "splashFader", "coin",
 }
 OBJECT_PARTIAL = {
-    "win_panel", "win_prize", "alertPointerR", "pointer_bad", "pointer_good",
+    "pauseLabel", "win_panel", "win_prize", "alertPointerR", "pointer_bad", "pointer_good",
     "map_hl", "shopGroup", "shopItem", "shopItemHelp", "shopItemNew",
     "crystalShop", "upgradeBtn", "contBtn", "flyText", "vipText",
     "sureQuestion", "defaultFader", "star", "nuclear", "nuclear2",
@@ -555,17 +557,17 @@ SCENES = {
     "shop": ("shop", "porté (partiel)",
              "Achats en cristaux, groupes, vente depuis le hangar ; IAP premium et packs de cristaux absents."),
     "settings": ("settings", "porté",
-                 "Volumes musique/FX, retour, confirmation de remise à zéro ; pas de sélecteur de langue."),
+                 "Volumes musique/FX, sélecteur EN/FR/RU persistant, retour, confirmation de remise à zéro."),
     "level1": ("game", "porté (custom)",
                "Niveau complet : vaisseau, ennemis, boss, ressources, terrain, modules 55/56/57 et récompenses ; HUD/panneaux reconstruits, timeline d'origine non rejouée."),
     "mainMenu": ("main_menu", "porté (partiel)",
                  "Continuer, trophées, réglages, classement (indisponible) ; logo/letters animés non rejoués, pas de bouton nouvelle partie séparé."),
-    "winroom": ("winroom", "porté (partiel)",
-                "Écran final, trophée WINNER, retour au menu ; l'original efface le profil via `GameplayScene.reset()`, la reconstruction le conserve."),
-    "details": ("details (route déclarée, scène absente)", "absent",
-                "Aucun écran, aucun texte, musique 41 non jouée ; objets `multi*`/`planet*` non utilisés."),
-    "recordsRoom": ("records (route déclarée, scène absente)", "absent",
-                    "Records et soumission de score Google Play absents ; route sans scène."),
+    "winroom": ("winroom", "porté",
+                "Écran final, trophée WINNER, reset du profil via `GameplayScene.reset()`, trophées conservés et retour au hangar."),
+    "details": ("details", "partiel",
+                "Route et scène présentes, fiche de lecture partielle ; musique 41 non jouée, objets `multi*`/`planet*` non utilisés."),
+    "recordsRoom": ("records", "partiel",
+                    "Écran et route présents, records locaux partiels ; soumission de score Google Play absente."),
     "craft": ("craft", "porté (simplifié)",
               "Répartition R/G/B, limite ingénieurs, aperçu, fabrication, retrait des cristaux ; animation originale de 200 frames non rejouée."),
 }
@@ -708,10 +710,10 @@ ACHIEVEMENTS = [
      "Le nom dit 20 mais `countToGive` vaut 10 dans trophyRoom ; conforme à l'APK."],
     ["BUILD45", "Étendre le port à 45", "1", "port 45", "porté",
      "Débloqué à portSize 45, butée actuelle."],
-    ["UPGRADE20", "Améliorer un module au niveau 20", "1", "niveau 20", "inatteignable",
-     "Le catalogue Godot plafonne à 10 ; `grant_award` refuse le niveau 20, donc le trophée ne peut jamais être validé."],
+    ["UPGRADE20", "Améliorer un module au niveau 20", "1", "niveau 20", "porté",
+     "Catalogue porté à 20 pour les armes 10/15/30 ; achat et déblocage du niveau 20 couverts par les tests."],
     ["WINNER", "Terminer le jeu", "1", "niveau 127", "porté",
-     "Validé dans winroom ; l'original efface ensuite le profil, pas la reconstruction."],
+     "Validé dans winroom ; le reset du profil est appliqué et les trophées restent permanents."],
 ]
 
 
@@ -766,7 +768,7 @@ AUDIO_USAGE_RE = re.compile(
 # IDs effectivement atteignables par le code Godot : appels directs,
 # musiques de scène, armes, morts d'ennemis, modules à bouton et surtout
 # `audio_events` de GameController / BossController / EnemySystem.
-# Restent hors circuit : 39 (incertain), 41 (details absent) et 62
+# Restent hors circuit : 39 (incertain), 41 (details partiel) et 62
 # (aucune référence dans l'APK).
 CURRENT_PLAYED = set(range(1, 63)) - {39, 41, 62}
 CURRENT_AUDIO = {
@@ -823,14 +825,15 @@ def build_textures() -> list[list]:
 
 
 # ---------------------------------------------------------------------------
-# Textes (140 clés EN/RU)
+# Textes (143 clés EN/FR/RU)
 # ---------------------------------------------------------------------------
 def build_texts() -> list[list]:
     default = TEXTS.get("default", {})
+    french = TEXTS.get("fr", {})
     russian = TEXTS.get("ru", {})
     rows = []
     for key in sorted(default):
-        rows.append([key, default[key], russian.get(key, "")])
+        rows.append([key, default[key], french.get(key, ""), russian.get(key, "")])
     return rows
 
 
@@ -878,7 +881,7 @@ def main() -> None:
     write_csv("textures.csv",
               ["id", "nom", "largeur", "hauteur", "frames", "sprite_dir",
                "sprite_present"], build_textures())
-    write_csv("texts.csv", ["cle", "en", "ru"], build_texts())
+    write_csv("texts.csv", ["cle", "en", "fr", "ru"], build_texts())
     write_csv("symbols.csv", ["id", "nom", "sprite_dir", "frames"],
               build_symbols())
 

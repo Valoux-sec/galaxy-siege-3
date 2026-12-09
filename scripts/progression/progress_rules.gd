@@ -11,14 +11,16 @@ extends RefCounted
 ## - Acceptor.as : revente à floor(prix / 2 + 0,6) ;
 ## - Hangar.as / Resource.as : port, ingénieurs, conteneurs et cristaux R/G/B.
 ##
-## Le catalogue Godot ne contient que les niveaux 1 à 10 validés à l'étape 3.
-## Les tables AS3 autorisent certains types jusqu'au niveau 20 ; les niveaux
-## supérieurs à 10 ne sont donc pas proposés tant que leurs statistiques ne
-## sont pas extraites. Cette limite est explicite dans docs/STEP6.md.
+## Le catalogue Godot contient les niveaux 1 à 20 des armes 10/15/30, plafond
+## d'AwardRecord.as, et les niveaux 1 à 10 des autres types. Les statistiques
+## des niveaux 11 à 20 sont calculées avec le même modèle de croissance AS3
+## (variante B) ; ce sont des valeurs calculées, pas observées.
 
 const FINAL_LEVEL := 127
 const MAX_PORT_SIZE := 45
-const CATALOG_MAX_LEVEL := 10
+const CATALOG_MAX_LEVEL := 20
+const GRABBER_MAX_LEVEL := 10
+const SELL_COEFFICIENT := 0.5
 
 ## Équilibrage de progression (écarts volontaires, pas des valeurs de l'APK) :
 ## grappin proposé dès la première victoire, jusqu'au niveau 10 du catalogue,
@@ -39,7 +41,7 @@ const ALIENGUN_TYPE := 35
 ## niveau suivant sans consommer une des deux propositions aléatoires.
 const AWARDS := [
 	{"type": 5, "maxLevel": 10, "minLimit": 0, "fortune": 0.5},
-	{"type": GRABBER_TYPE, "maxLevel": CATALOG_MAX_LEVEL, "minLimit": 0,
+	{"type": GRABBER_TYPE, "maxLevel": GRABBER_MAX_LEVEL, "minLimit": 0,
 		"fortune": GRABBER_FORTUNE},
 	{"type": 15, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
 	{"type": 10, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
@@ -258,7 +260,7 @@ static func auto_unlock_grabber(state, first_clear: bool = true) -> int:
 	if state.completed_levels.size() % GRABBER_EVERY == 0:
 		return 0
 	var current := max_unlocked(state, GRABBER_TYPE)
-	if current >= CATALOG_MAX_LEVEL:
+	if current >= GRABBER_MAX_LEVEL:
 		return 0
 	var level := current + 1
 	return level if unlock_module(state, GRABBER_TYPE, level) else 0

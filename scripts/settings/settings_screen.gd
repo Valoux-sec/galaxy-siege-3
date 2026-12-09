@@ -97,6 +97,10 @@ func _on_back_requested() -> void:
 func handle_back() -> bool:
 	if _render_mode:
 		return false
+	# Le bouton retour ferme d'abord la confirmation de réinitialisation,
+	# au lieu de quitter les réglages en laissant la question à l'écran.
+	if overlay != null and overlay.cancel_confirm():
+		return true
 	_on_back_requested()
 	return true
 

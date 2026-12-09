@@ -92,7 +92,7 @@ tools/.gdignore               exclut les outils du scan Godot
 | Démarrage UI | `--capture-ui` | **OK**, 1280 × 720, route `viewer` |
 
 Compteurs chargés : 11 scènes, 127 objets, 205 textures (202 liées),
-289 symboles, 62 sons, 2 polices, 17 modules, 140 textes EN + 140 RU,
+289 symboles, 62 sons, 2 polices, 17 modules, 143 textes EN + 143 RU (FR ajouté ensuite par la reconstruction),
 0 `libReference` non résolue.
 
 ### Comparaison pixel

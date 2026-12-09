@@ -23,6 +23,13 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
+	if is_inside_tree():
+		_grab_initial_focus.call_deferred()
+
+
+func _grab_initial_focus() -> void:
+	if is_inside_tree():
+		grab_focus()
 
 
 func _draw() -> void:

@@ -40,6 +40,31 @@ func _drag(from: Vector2, to: Vector2) -> void:
 	_overlay.call("_end_press", to)
 
 
+func _push_mouse_button(screen_position: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.position = screen_position
+	get_viewport().push_input(event, true)
+
+
+func _push_mouse_motion(screen_position: Vector2, held: bool = false) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = screen_position
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	get_viewport().push_input(event, true)
+
+
+func _wait_game_steps(game: GameScreen, count: int) -> void:
+	## Laisser la vraie boucle `_process` accumuler et exécuter des pas fixes,
+	## sans appeler `controller.step()` depuis le test.
+	var target := game.controller.state.time_frames + count
+	var deadline := Time.get_ticks_msec() + 2000
+	while game.controller != null and game.controller.state.time_frames < target \
+			and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+
+
 func _run() -> void:
 	var catalog := ModuleCatalog.new()
 	_state = ShipState.create_default(catalog)
@@ -339,18 +364,94 @@ func _run() -> void:
 			(game.call("_to_stage", screen_point) as Vector2).is_equal_approx(stage_point))
 		# Événement réel dans la fenêtre redimensionnée, pas seulement l'appel
 		# direct : vérifie que `_gui_input` reçoit les coordonnées attendues.
-		var click := InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
-		click.pressed = true
-		click.position = game_stage.get_global_transform_with_canvas() * Vector2(400, 200)
-		get_viewport().push_input(click, true)
+		_push_mouse_button(game_stage.get_global_transform_with_canvas() * Vector2(400, 200), true)
 		_check("clic réel sous étirement", game.controller.pointer_down)
-		click = InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
-		click.pressed = false
-		click.position = game_stage.get_global_transform_with_canvas() * Vector2(400, 200)
-		get_viewport().push_input(click, true)
+		_push_mouse_button(game_stage.get_global_transform_with_canvas() * Vector2(400, 200), false)
 		_check("relâchement réel sous étirement", not game.controller.pointer_down)
+		_start("contrôle souris en jeu")
+		# Placer le vaisseau dans une zone ouverte : le point de départ du
+		# niveau est proche du sol et un glissement vers le bas y provoquerait
+		# une collision, indépendamment du contrôle souris.
+		game.controller.debug_place_ship(
+			game.controller.level.lair_position() + Vector2(0, 450))
+		var stage_transform := game_stage.get_global_transform_with_canvas()
+		var ship_stage: Vector2 = game.controller.screen_ship_position()
+		var drag_start_stage := ship_stage + Vector2(0, -120)
+		var drag_end_stage := ship_stage + Vector2(0, 120)
+		# Survol sans bouton : il ne doit ni mémoriser le point ni piloter.
+		var pointer_before := game.controller.pointer
+		_push_mouse_motion(stage_transform * drag_end_stage)
+		_check("survol sans bouton ne pilote pas",
+			not game.controller.pointer_down
+			and game.controller.pointer.is_equal_approx(pointer_before))
+		_push_mouse_button(stage_transform * drag_start_stage, true)
+		_check("glisser : pression réelle", game.controller.pointer_down)
+		_push_mouse_motion(stage_transform * drag_end_stage, true)
+		var expected_pointer := game.call("_to_stage", stage_transform * drag_end_stage) as Vector2
+		_check("glisser maintenu met à jour le pointeur",
+			game.controller.pointer.is_equal_approx(expected_pointer),
+			"%s / %s" % [game.controller.pointer, expected_pointer])
+		# Attendre la boucle `_process` réelle de GameScreen (pas advance_frames)
+		# pour couvrir événement GUI -> entrée -> pas fixe.
+		await _wait_game_steps(game, 3)
+		_check("glisser maintenu change la direction du vaisseau",
+			bool(game.controller.input.get("down", false))
+			and not bool(game.controller.input.get("up", false))
+			and game.controller.ship.velocity.y > 0.0,
+			"input=%s vitesse=%s" % [game.controller.input,
+				game.controller.ship.velocity])
+		# Second mouvement, toujours bouton enfoncé : la direction horizontale
+		# doit elle aussi suivre, sans relâchement intermédiaire.
+		var side_stage := game.controller.screen_ship_position() + Vector2(120, 0)
+		_push_mouse_motion(stage_transform * side_stage, true)
+		var expected_side := game.call("_to_stage", stage_transform * side_stage) as Vector2
+		_check("second glissement met à jour le pointeur",
+			game.controller.pointer.is_equal_approx(expected_side),
+			"%s / %s" % [game.controller.pointer, expected_side])
+		await _wait_game_steps(game, 3)
+		_check("second glissement change la direction du vaisseau",
+			bool(game.controller.input.get("right", false))
+			and not bool(game.controller.input.get("left", false)),
+			"input=%s down=%s pointer=%s phase=%s" % [game.controller.input,
+				game.controller.pointer_down, game.controller.pointer,
+				game.controller.state.phase_name()])
+		# Relâchement hors fenêtre : un mouvement sans bouton doit couper le
+		# pilotage sans attendre un événement release.
+		_push_mouse_motion(stage_transform * side_stage)
+		_check("mouvement sans bouton coupe le pilotage",
+			not game.controller.pointer_down)
+		await _wait_game_steps(game, 2)
+		_check("mouvement sans bouton arrête la direction",
+			not bool(game.controller.input.get("up", false))
+			and not bool(game.controller.input.get("down", false))
+			and not bool(game.controller.input.get("left", false))
+			and not bool(game.controller.input.get("right", false)),
+			str(game.controller.input))
+		_push_mouse_button(stage_transform * side_stage, false)
+		_check("glisser : relâchement réel", not game.controller.pointer_down)
+		await _wait_game_steps(game, 2)
+		_check("relâchement arrête la direction",
+			not bool(game.controller.input.get("up", false))
+			and not bool(game.controller.input.get("down", false))
+			and not bool(game.controller.input.get("left", false))
+			and not bool(game.controller.input.get("right", false)),
+			str(game.controller.input))
+		# Perte de focus pendant un glissement : couper immédiatement, même si
+		# aucun relâchement n'est ensuite livré.
+		_push_mouse_button(stage_transform * drag_start_stage, true)
+		_push_mouse_motion(stage_transform * drag_end_stage, true)
+		_check("glissement réactivé avant la perte de focus",
+			game.controller.pointer_down)
+		game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+		_check("perte de focus coupe le pilotage",
+			not game.controller.pointer_down)
+		await _wait_game_steps(game, 2)
+		_check("perte de focus arrête la direction",
+			not bool(game.controller.input.get("up", false))
+			and not bool(game.controller.input.get("down", false))
+			and not bool(game.controller.input.get("left", false))
+			and not bool(game.controller.input.get("right", false)),
+			str(game.controller.input))
 		game.size = previous_size
 		game.call("_layout_stage")
 		_check("partie démarrée", game.controller != null and game.controller.state.is_playing())
@@ -384,8 +485,7 @@ func _run() -> void:
 				var before := profile.get_store_modules().size()
 				var touch := InputEventScreenTouch.new()
 				touch.pressed = true
-				var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
-				touch.position = stage.get_global_transform_with_canvas() * btn_right_rect.get_center()
+				touch.position = stage.get_global_transform_with_canvas() * GameUI.reward_button_rect(1, 2).get_center()
 				get_viewport().push_input(touch, true)
 				_check("seconde récompense validée", bool(game.get("_outcome_claimed")))
 				# LevelCongrats ne fait qu'unlockModule : le module reste à acheter.

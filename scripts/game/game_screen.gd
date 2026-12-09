@@ -28,6 +28,7 @@ var _configured := false
 var _accumulator := 0.0
 var _escape_down := false
 var _mouse_position := Vector2.ZERO
+var _touch_index := -1
 var _save_path := SAVE_PATH
 var _profile: ShipState = null
 var _reward_options: Array = []
@@ -39,6 +40,18 @@ var _ui_hover := ""
 var _boss_music_started := false
 var _completed_final := false
 var _victory_saved := false
+var _paused := false
+## Mode Faille : le retour, la banque et l'écran de fin sont distincts de la
+## campagne. Aucun `complete_level` ni choix de module n'est appelé.
+var _farm_mode := false
+var _farm_finished := false
+var _farm_abandoning := false
+var _farm_confirm_frames := 0
+var _farm_result: Dictionary = {}
+var _pause_layer: Control = null
+var _pause_title: Label = null
+var _pause_resume: Button = null
+var _pause_quit: Button = null
 ## Route mémorisée avec la récompense en attente (galaxy-siege sauvegarde
 ## `returnRoute`) : elle est relue au rechargement mais la fin de partie
 ## revient toujours au hangar.
@@ -89,6 +102,62 @@ func _build() -> void:
 	# Effects system (Coin.spawn, LosedDetail, Scream)
 	effects_node = Effects.new()
 	_stage.add_child(effects_node)
+	_build_pause_layer()
+
+
+func _build_pause_layer() -> void:
+	# Menu de pause minimal : il gèle la simulation et propose de reprendre ou
+	# de quitter vers le hangar, comme `pauseLabel` dans l'original.
+	_pause_layer = Control.new()
+	_pause_layer.name = "PauseLayer"
+	_pause_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pause_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pause_layer.visible = false
+	_stage.add_child(_pause_layer)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.03, 0.05, 0.78)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pause_layer.add_child(dim)
+
+	var panel := PanelContainer.new()
+	panel.position = Vector2(260, 140)
+	panel.size = Vector2(300, 200)
+	_pause_layer.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(box)
+	_pause_title = Label.new()
+	_pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pause_title.add_theme_font_size_override("font_size", 24)
+	box.add_child(_pause_title)
+	_pause_resume = Button.new()
+	_pause_resume.custom_minimum_size = Vector2(220, 42)
+	_pause_resume.pressed.connect(_set_paused.bind(false))
+	box.add_child(_pause_resume)
+	_pause_quit = Button.new()
+	_pause_quit.custom_minimum_size = Vector2(220, 42)
+	_pause_quit.pressed.connect(_return_to_hangar)
+	box.add_child(_pause_quit)
+	_refresh_pause_text()
+	Localizer.language_changed.connect(_refresh_pause_text)
+
+
+func _refresh_pause_text() -> void:
+	if _pause_title != null:
+		var title := Localizer.text("PAUSE")
+		_pause_title.text = title if not title.is_empty() else "PAUSE"
+	if _pause_resume != null:
+		var resume := Localizer.text("CONTINUE")
+		_pause_resume.text = resume if not resume.is_empty() else "REPRENDRE"
+	if _pause_quit != null:
+		if _farm_mode:
+			_pause_quit.text = "QUITTER (50 % DU BUTIN)"
+		else:
+			var back := Localizer.text("BACK")
+			_pause_quit.text = back if not back.is_empty() else "RETOUR AU HANGAR"
 
 
 func _layout_stage() -> void:
@@ -102,28 +171,38 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	_farm_mode = bool(params.get("farm", false))
 	# Quelle que soit l'origine du lancement (carte ou hangar), la fin de partie
 	# ramène au hangar ; seule la dernière planète ouvre la winroom.
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
-	_return_route = str(params.get("returnRoute", "hangar"))
+	_return_route = "farm" if _farm_mode else str(params.get("returnRoute", "hangar"))
 	var level_x := int(params.get("level", 0))
 	var level_y := int(params.get("levelY", 0))
-	if params.has("controller") and params["controller"] is GameController:
+	var catalog := ModuleCatalog.new()
+	var state: ShipState
+	if params.has("state") and params["state"] is ShipState:
+		state = params["state"]
+	elif bool(params.get("demo", false)):
+		state = ShipState.create_demo(catalog)
+	else:
+		state = ShipState.new(catalog)
+		if not state.load_from_file(_save_path):
+			state = ShipState.create_default(catalog)
+		if state.modules.is_empty():
+			state = ShipState.create_default(catalog)
+	if _farm_mode:
+		if not state.pending_reward.is_empty():
+			push_error("[Farm] récompense de campagne en attente : Faille refusée")
+			return
+		controller = GameController.new()
+		var farm_seed := int(params.get("farmSeed", 1337 + state.farm_runs * 7919))
+		if not controller.setup_farm(state, farm_seed):
+			push_error("[Farm] chargement impossible : %s" % controller.level.error)
+			return
+	elif params.has("controller") and params["controller"] is GameController:
 		controller = params["controller"]
 	else:
-		var catalog := ModuleCatalog.new()
-		var state: ShipState
-		if params.has("state") and params["state"] is ShipState:
-			state = params["state"]
-		elif bool(params.get("demo", false)):
-			state = ShipState.create_demo(catalog)
-		else:
-			state = ShipState.new(catalog)
-			if not state.load_from_file(_save_path):
-				state = ShipState.create_default(catalog)
-			if state.modules.is_empty():
-				state = ShipState.create_default(catalog)
 		if not state.pending_reward.is_empty():
 			level_x = int(state.pending_reward["levelX"])
 			level_y = int(state.pending_reward["levelY"])
@@ -135,7 +214,9 @@ func setup(params: Dictionary) -> void:
 			push_error("[Game] chargement impossible : %s" % controller.level.error)
 			return
 	_profile = controller.ship.source_state
-	if _profile != null:
+	if _farm_mode:
+		_refresh_pause_text()
+	if _profile != null and not _farm_mode:
 		# GameplayScene.currentLevelX/Y : le niveau lancé devient le point
 		# courant, y compris lorsqu'on rejoue une étoile accessible.
 		_profile.current_level = Vector2i(level_x, level_y)
@@ -152,7 +233,7 @@ func setup(params: Dictionary) -> void:
 	controller.effects = effects_node
 	controller.enemies.effects = effects_node
 	controller.phase_changed.connect(_on_phase_changed)
-	if _profile != null and not _profile.pending_reward.is_empty():
+	if _profile != null and not _farm_mode and not _profile.pending_reward.is_empty():
 		_restore_pending_reward()
 	_accumulator = 0.0
 	queue_redraw()
@@ -178,7 +259,13 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if controller == null or _render_mode:
 		return
+	if _farm_confirm_frames > 0:
+		_farm_confirm_frames -= 1
+		if _farm_confirm_frames <= 0 and ui != null:
+			ui.set_farm_confirm(false)
 	_handle_keyboard_state()
+	if _paused:
+		return
 	var keyboard := {
 		"up": Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z),
 		"down": Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S),
@@ -202,19 +289,48 @@ func _handle_keyboard_state() -> void:
 	if escape_now and not _escape_down:
 		_escape_down = true
 		Audio.play_sfx(2)
-		_return_to_hangar()
+		if _paused:
+			_set_paused(false)
+		elif controller.state.phase == GameState.Phase.PLAYING:
+			_set_paused(true)
+		else:
+			_return_to_hangar()
 		return
 	if not escape_now:
 		_escape_down = false
 
 
+func _notification(what: int) -> void:
+	## Une perte de focus peut interrompre le flux de relâchement du bouton :
+	## couper le pilotage évite que le vaisseau continue dans la dernière
+	## direction après un changement de fenêtre.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_cancel_pointer()
+
+
+func _cancel_pointer() -> void:
+	## Une perte de focus, une mise en pause ou un relâchement hors fenêtre
+	## doivent toujours couper le pilotage, quel que soit le périphérique.
+	_touch_index = -1
+	if controller != null:
+		controller.set_pointer(controller.pointer, false)
+
+
 func _gui_input(event: InputEvent) -> void:
+	if _paused:
+		return
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
 		_mouse_position = motion.position
 		var stage_position := _to_stage(motion.position)
 		ui.mouse_position = stage_position
 		_update_ui_hover(stage_position)
+		# Le bouton ne fait que commencer le glissement : la direction doit
+		# suivre chaque mouvement tant que le bouton reste enfoncé. Un relâchement
+		# hors de la fenêtre est déduit du masque du mouvement suivant.
+		if controller != null and controller.pointer_down:
+			var held := (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0
+			controller.set_pointer(stage_position, held)
 		accept_event()
 	elif event is InputEventMouseButton:
 		var mouse := event as InputEventMouseButton
@@ -228,44 +344,72 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
-			_begin_pointer(_to_stage(touch.position))
-		else:
+			# Un seul doigt pilote, mais un second doigt peut encore activer
+			# un bouton de module ou un bouton de récompense.
+			if _touch_index == -1:
+				if _begin_pointer(_to_stage(touch.position)):
+					_touch_index = touch.index
+			else:
+				_begin_pointer(_to_stage(touch.position), false)
+		elif touch.index == _touch_index:
+			_touch_index = -1
 			_end_pointer(_to_stage(touch.position))
 		accept_event()
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
-		controller.set_pointer(_to_stage(drag.position), true)
+		if drag.index == _touch_index:
+			controller.set_pointer(_to_stage(drag.position), true)
 		accept_event()
 
 
-func _begin_pointer(stage_position: Vector2) -> void:
+func _begin_pointer(stage_position: Vector2, allow_move := true) -> bool:
 	if controller == null:
-		return
+		return false
 	if controller.state.is_finished():
+		if _farm_mode:
+			if GameUI.WIN_OK_RECT.has_point(stage_position):
+				Audio.play_sfx(2)
+				_return_to_hangar()
+			return false
 		if controller.state.phase == GameState.Phase.WON:
-			# LevelCongrats reward buttons (left/right)
-			if _reward_options.size() > 0:
-				var btn_left_rect := Rect2(GameUI.WIN_REWARD_BTN_LEFT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
-				if btn_left_rect.has_point(stage_position):
-					_claim_reward(0)
-					return
-			if _reward_options.size() > 1:
-				var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
-				if btn_right_rect.has_point(stage_position):
-					_claim_reward(1)
-					return
-			if _reward_options.is_empty():
-				if GameUI.WIN_OK_RECT.has_point(stage_position):
-					_claim_reward(-1)
-					return
+			# Toute la carte de récompense est cliquable : même rectangle que
+			# le dessin et le survol (GameUI.reward_card_rect).
+			var count := _reward_options.size()
+			if count > 0:
+				for index in range(mini(2, count)):
+					if GameUI.reward_card_rect(index, count).has_point(stage_position):
+						_claim_reward(index)
+						return false
+				return false
+			if GameUI.WIN_OK_RECT.has_point(stage_position):
+				_claim_reward(-1)
+				return false
+			return false
 		if GameUI.WIN_OK_RECT.has_point(stage_position):
 			Audio.play_sfx(2)
 			_return_to_hangar()
-		return
+		return false
+	if _farm_mode and controller.farm_can_extract() \
+			and GameUI.FARM_EXTRACT_RECT.has_point(stage_position):
+		if _farm_confirm_frames <= 0:
+			_farm_confirm_frames = 150
+			if ui != null:
+				ui.set_farm_confirm(true)
+			Audio.play_sfx(2)
+			return false
+		_farm_confirm_frames = 0
+		if ui != null:
+			ui.set_farm_confirm(false)
+		Audio.play_sfx(2)
+		controller.farm_extract()
+		return false
 	if GameUI.BACK_RECT.has_point(stage_position):
 		Audio.play_sfx(2)
-		_return_to_hangar()
-		return
+		if controller.state.phase == GameState.Phase.PLAYING:
+			_set_paused(true)
+		else:
+			_return_to_hangar()
+		return false
 	# Module.addBtn : les boutons 55/56/57 sont des MButton posés au centre du
 	# module. Le clic les active et ne devient pas un ordre de déplacement ;
 	# le son est mis en file et joué au pas suivant.
@@ -273,8 +417,11 @@ func _begin_pointer(stage_position: Vector2) -> void:
 		stage_position + controller.camera)
 	if pressed != null:
 		controller.activate_module_button(pressed.id)
-		return
+		return false
+	if not allow_move:
+		return false
 	controller.set_pointer(stage_position, true)
+	return true
 
 
 func _end_pointer(stage_position: Vector2) -> void:
@@ -295,19 +442,24 @@ func _update_ui_hover(stage_position: Vector2) -> void:
 	if controller == null:
 		return
 	if controller.state.is_finished():
-		if controller.state.phase == GameState.Phase.WON:
-			if _reward_options.size() > 0:
-				var btn_left_rect := Rect2(GameUI.WIN_REWARD_BTN_LEFT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
-				if btn_left_rect.has_point(stage_position):
-					key = "reward:0"
-			if _reward_options.size() > 1:
-				var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
-				if btn_right_rect.has_point(stage_position):
-					key = "reward:1"
-			if _reward_options.is_empty() and GameUI.WIN_OK_RECT.has_point(stage_position):
+		if _farm_mode:
+			if GameUI.WIN_OK_RECT.has_point(stage_position):
 				key = "end"
-		elif GameUI.WIN_OK_RECT.has_point(stage_position):
-			key = "end"
+		else:
+			if controller.state.phase == GameState.Phase.WON:
+				var count := _reward_options.size()
+				if count > 0:
+					for index in range(mini(2, count)):
+						if GameUI.reward_card_rect(index, count).has_point(stage_position):
+							key = "reward:%d" % index
+							break
+				elif GameUI.WIN_OK_RECT.has_point(stage_position):
+					key = "end"
+			elif GameUI.WIN_OK_RECT.has_point(stage_position):
+				key = "end"
+	elif _farm_mode and controller.farm_can_extract() \
+			and GameUI.FARM_EXTRACT_RECT.has_point(stage_position):
+		key = "farm_extract"
 	elif GameUI.BACK_RECT.has_point(stage_position):
 		key = "back"
 	if key == _ui_hover:
@@ -389,8 +541,14 @@ func _on_phase_changed(phase: int) -> void:
 		elif phase == GameState.Phase.LOST:
 			Audio.stop_music()
 	if phase == GameState.Phase.WON or phase == GameState.Phase.LOST:
+		if _paused:
+			_set_paused(false)
+		_cancel_pointer()
 		controller.set_input({})
-		controller.set_pointer(Vector2.ZERO, false)
+	if _farm_mode:
+		if phase == GameState.Phase.WON or phase == GameState.Phase.LOST:
+			_finish_farm(phase == GameState.Phase.WON, _farm_abandoning)
+		return
 	if phase == GameState.Phase.WON and _profile != null:
 		if _profile.give_achievement("KILL3BOSS"):
 			Audio.play_sfx(1)
@@ -416,6 +574,81 @@ func _on_phase_changed(phase: int) -> void:
 		_victory_saved = _save_profile()
 		if not _victory_saved:
 			ui.set_reward_error("Sauvegarde impossible : réessayez le choix.")
+
+
+func _finish_farm(extracted: bool, abandoned: bool = false) -> void:
+	## Banque unique de la Faille. Une extraction garde 100 % du butin ; une
+	## destruction n'en garde que la moitié. Aucun appel à `complete_level`, à
+	## `award_choices` ou à un trophée de campagne n'est fait ici.
+	if _farm_finished or _profile == null or controller == null:
+		return
+	_farm_finished = true
+	_apply_game_metadata()
+	var farm := controller.enemies.farm if controller.enemies != null else null
+	if farm != null:
+		farm.finished = true
+	var items: Array = []
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module == null or not module.alive:
+			continue
+		for kind in module.loaded_items:
+			items.append(str(kind))
+		module.loaded_items.clear()
+	if extracted:
+		# Une extraction réussie récupère aussi les derniers cristaux tombés
+		# au sol, comme la victoire d'une planète. Une destruction, elle, les
+		# perd : c'est le coût du risque.
+		items.append_array(controller.environment.claim_remaining_items())
+	var wave_value := farm.wave if farm != null else 0
+	var combo_value := farm.max_combo if farm != null else 0
+	var bonus := int(farm.pending_crystals) if farm != null else 0
+	var crystals := items.count("res_C") + bonus
+	var salvage := FarmRun.EXTRACTION_SALVAGE if extracted else FarmRun.LOSS_SALVAGE
+	crystals = maxi(0, int(floor(float(crystals) * float(salvage) / 100.0)))
+	var kept_items := items if extracted else _halve_items(items)
+	_profile.crystals += crystals
+	_profile.apply_collected_resources(kept_items)
+	_profile.farm_runs += 1
+	_profile.farm_best_wave = maxi(_profile.farm_best_wave, wave_value)
+	_profile.farm_best_combo = maxi(_profile.farm_best_combo, combo_value)
+	_profile.farm_total_crystals += crystals
+	controller.environment.crystals_collected = 0
+	controller.environment.resources_stored = 0
+	controller.environment.resources.clear()
+	_loot_applied = true
+	_metadata_applied = true
+	_farm_result = {
+		"extracted": extracted,
+		"abandoned": abandoned,
+		"wave": wave_value,
+		"maxCombo": combo_value,
+		"crystals": crystals,
+		"salvage": salvage,
+		"items": kept_items.size(),
+		"pendingCrystals": bonus,
+	}
+	var saved := _save_profile()
+	if not saved:
+		_farm_result["saveFailed"] = true
+	controller.farm_result = _farm_result.duplicate(true)
+	ui.queue_redraw()
+
+
+func _halve_items(items: Array) -> Array:
+	## Conserve la moitié de chaque type, arrondie vers le bas. Les cristaux
+	## ordinaires sont déjà comptés séparément, mais les garder ici serait
+	## inoffensif : `apply_collected_resources` ignore `res_C`.
+	var counts: Dictionary = {}
+	for value in items:
+		var kind := str(value)
+		counts[kind] = int(counts.get(kind, 0)) + 1
+	var result: Array = []
+	for kind in counts:
+		var count := int(floor(float(counts[kind]) / 2.0))
+		for _index in range(count):
+			result.append(str(kind))
+	return result
 
 
 func _restore_pending_reward() -> void:
@@ -474,8 +707,12 @@ func _apply_game_metadata() -> void:
 	if _metadata_applied or _render_mode or _profile == null or controller == null:
 		return
 	_metadata_applied = true
+	# La Faille a ses propres records (vagues, série, butin) et ne doit pas
+	# gonfler le score de campagne affiché dans les records locaux.
+	if _farm_mode:
+		return
 	_profile.score += controller.state.score
-	if controller.state.phase == GameState.Phase.WON:
+	if controller.state.phase == GameState.Phase.WON and not _farm_mode:
 		_profile.tries = 0
 
 
@@ -518,6 +755,12 @@ func _save_profile() -> bool:
 func handle_back() -> bool:
 	if _render_mode or controller == null:
 		return false
+	if _paused:
+		_set_paused(false)
+		return true
+	if controller.state.phase == GameState.Phase.PLAYING:
+		_set_paused(true)
+		return true
 	_return_to_hangar()
 	return true
 
@@ -525,14 +768,66 @@ func handle_back() -> bool:
 func handle_app_pause() -> void:
 	# La partie en cours reste en mémoire lors d'une simple mise en pause ;
 	# le profil est sauvegardé pour ne pas perdre la progression déjà acquise
-	# si Android tue le processus en arrière-plan.
-	if not _render_mode:
+	# si Android tue le processus en arrière-plan. Le pointeur est coupé et le
+	# menu de pause est affiché au retour dans l'application.
+	_cancel_pointer()
+	if controller != null and controller.state.phase == GameState.Phase.PLAYING:
+		# `_set_paused` sauvegarde aussi ; ne pas écrire deux fois.
+		_set_paused(true)
+	elif not _render_mode:
 		_save_profile()
+
+
+func _set_paused(value: bool) -> void:
+	if _paused == value or _pause_layer == null:
+		return
+	if value and (controller == null or controller.state.phase != GameState.Phase.PLAYING):
+		return
+	_paused = value
+	_pause_layer.visible = value
+	if value and not _render_mode:
+		# Une pause manuelle doit protéger la progression comme la pause
+		# Android : un kill pendant que le menu est ouvert ne doit pas perdre
+		# les cristaux, les modules ou le butin encore au sol.
+		if controller != null:
+			controller.environment.persist_level_resources()
+		_save_profile()
+	_cancel_pointer()
+	if controller != null:
+		controller.set_input({})
+		controller.set_pointer(Vector2.ZERO, false)
+	_accumulator = 0.0
+	if value:
+		if _pause_resume != null and _pause_resume.is_inside_tree():
+			_pause_resume.grab_focus()
+	elif is_inside_tree():
+		grab_focus()
 
 
 func _return_to_hangar() -> void:
 	if controller == null:
 		return
+	if _farm_mode:
+		if not _farm_finished:
+			# Quitter depuis la pause est un abandon : on termine le run et on
+			# laisse le panneau de fin s'afficher. Le joueur ne retourne au
+			# portail qu'après avoir vu son butin conservé.
+			_farm_abandoning = true
+			if controller.state.is_playing():
+				controller.state.lose("farm_abandoned")
+			_finish_farm(false, true)
+			if _paused:
+				_set_paused(false)
+			return
+		if _paused:
+			_set_paused(false)
+		_apply_game_metadata()
+		_apply_loot()
+		_save_profile()
+		_leave_game()
+		return
+	if _paused:
+		_set_paused(false)
 	if controller.state.phase == GameState.Phase.WON and not _outcome_claimed:
 		if _reward_options.is_empty():
 			_claim_reward(-1)
@@ -558,13 +853,15 @@ func _leave_game() -> void:
 	var state: ShipState = null
 	if controller != null and controller.ship != null:
 		state = controller.ship.source_state
-	var route := "winroom" if _completed_final else "hangar"
+	var route := "farm" if _farm_mode else ("winroom" if _completed_final else "hangar")
 	call_deferred("_deferred_return", state, route)
 
 
 func _deferred_return(state: ShipState, route: String = "hangar") -> void:
 	if Router != null and Router.has_method("goto"):
-		if route == "winroom":
+		if route == "farm":
+			Router.goto("farm", {"state": state, "savePath": _save_path})
+		elif route == "winroom":
 			Router.goto("winroom", {"state": state, "savePath": _save_path})
 		# La fin de partie revient toujours au hangar, jamais à la carte.
 		else:

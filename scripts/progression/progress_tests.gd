@@ -442,6 +442,28 @@ func _test_awards() -> void:
 	_check("récompense grappin 10 relue", restored and saved_options.size() == 1 \
 		and int((saved_options[0] as Dictionary).get("level", 0)) == 10 \
 		and int(reloaded.pending_reward.get("grabber", 0)) == 10)
+	var level_twenty := _state()
+	ProgressRules.unlock_module(level_twenty, 10, 19)
+	var level_twenty_offered := false
+	for candidate in ProgressRules.award_candidates(level_twenty, 60):
+		if int(candidate.get("type", -1)) == 10:
+			level_twenty_offered = int(candidate.get("level", 0)) == 20
+	_check("arme 10 niveau 20 proposée après le niveau 19", level_twenty_offered)
+	var twentieth := level_twenty.grant_award(10, 20)
+	_check("arme 10 niveau 20 acceptée", bool(twentieth.get("ok", false)),
+		str(twentieth))
+	_check("UPGRADE20 validé au niveau 20",
+		bool(level_twenty.achievements.get("UPGRADE20", false)))
+	var rifle_twenty := catalog.make_module(10, 20)
+	_check("catalogue : arme 10 niveau 20", rifle_twenty != null \
+		and rifle_twenty.level == 20 and rifle_twenty.stat("damage", 0) > 0)
+	level_twenty.crystals = 9999
+	var bought_twenty := level_twenty.buy_module(10, 20)
+	_check("achat arme 10 niveau 20", bool(bought_twenty.get("ok", false)),
+		str(bought_twenty))
+	_check("catalogue : arme 10 niveau 21 refusée", catalog.make_module(10, 21) == null)
+	_check("catalogue : grappin toujours plafonné à 10",
+		catalog.make_module(25, 10) != null and catalog.make_module(25, 11) == null)
 	_end()
 
 
@@ -571,26 +593,27 @@ func _test_craft() -> void:
 	_check("niveau 13 relu", reloaded != null and reloaded.level == 13
 		and int(reloaded.stat("range", 0)) == 220 and int(reloaded.stat("HP", 0)) == 35)
 	_remove_test_save()
-	# 39 cristaux : niveau 37, le plafond de CraftRoom.as (R+G+B-2).
+	# 40 cristaux : niveau 38, plafond réel de CraftRoom.as avec 40 ingénieurs.
 	var huge := _state()
 	huge.engineers = 40
 	huge.crystals_r = 15
 	huge.crystals_g = 15
 	huge.crystals_b = 15
-	var peak := huge.craft_module(13, 13, 13)
-	_check("niveau 37 accepté", bool(peak.get("ok", false))
-		and int(peak.get("level", 0)) == 37, str(peak))
-	_check("cristaux restants du niveau 37", huge.crystals_r == 2
+	var peak := huge.craft_module(14, 13, 13)
+	_check("niveau 38 accepté", bool(peak.get("ok", false))
+		and int(peak.get("level", 0)) == 38, str(peak))
+	_check("cristaux restants du niveau 38", huge.crystals_r == 1
 		and huge.crystals_g == 2 and huge.crystals_b == 2)
-	_check("sauvegarde du niveau 37", huge.save_to_file(TEST_SAVE), huge.error)
+	_check("niveau 39 refusé par le catalogue", catalog.make_module(50, 39) == null)
+	_check("sauvegarde du niveau 38", huge.save_to_file(TEST_SAVE), huge.error)
 	var peak_state := ShipState.new(catalog)
-	_check("relecture du niveau 37", peak_state.load_from_file(TEST_SAVE),
+	_check("relecture du niveau 38", peak_state.load_from_file(TEST_SAVE),
 		peak_state.error)
 	var peak_module: ShipModule = peak_state.get_module(str(peak.get("moduleId", "")))
-	_check("niveau 37 relu", peak_module != null and peak_module.level == 37
+	_check("niveau 38 relu", peak_module != null and peak_module.level == 38
 		and int(peak_module.stat("range", 0)) == 420
-		and int(peak_module.stat("HP", 0)) == 83
-		and int(peak_module.stat("engineersUsed", 0)) == 39)
+		and int(peak_module.stat("HP", 0)) == 85
+		and int(peak_module.stat("engineersUsed", 0)) == 40)
 	_remove_test_save()
 	_end()
 

@@ -29,7 +29,7 @@ Trois constats changent radicalement l'approche par rapport à la « première v
    `r = r*1500130885 + 1645853339 >> 6`), seul point réellement incertain à ce stade (§8.1).
 
 État des ressources : **62 sons, 2 polices TTF, 289 symboles, 766 images de sprites (105 animés),
-679 formes vectorielles, 205 textures, 127 objets, 11 scènes complètes, 140 clés de texte EN + RU**.
+679 formes vectorielles, 205 textures, 127 objets, 11 scènes complètes, 143 clés de texte EN + RU**.
 Aucun son, aucune police et aucune interface n'existent aujourd'hui dans le dépôt.
 
 ---
@@ -51,7 +51,7 @@ Inventaire détaillé, ligne par ligne : **`docs/ASSET-INVENTORY.md`** (génér�
 | Registre de textures | 205 entrées (id, classe, rect) | `1_greest_xml.bin` | données d'éditeur |
 | Définitions d'objets | 127 objets | `8_objects_xml.bin` | données d'éditeur |
 | Scènes complètes | 11 scènes, 413 nœuds | `5_scenes_xml…bin` (985 Ko) | **layouts exacts** |
-| Textes | 140 clés EN + section RU | `3_text_txt…bin` | originaux |
+| Textes | 143 clés EN + section RU | `3_text_txt…bin` | originaux |
 | Sons (registre id → classe) | 62 entrées | `2_sounds_xml.bin` | données d'éditeur |
 | Polices (métriques bitmap) | 155 et 189 glyphes | `4_fonts_xml.bin` | données d'éditeur |
 | Mapping classe → id SWF | 289 symboles | `symbolClass/symbols.csv` | données d'éditeur |
@@ -168,7 +168,7 @@ armes), (d) la *progression/sauvegarde*. C'est exactement ce que propose la §6.
 | `8_objects_xml` | 127 objets : valeurs par défaut (HP, bounds, animation, delay, taille) — ex. `lair_h` HP 25 / bounds 17, `lair_e` HP 13 / delay 169, `lair_b` HP 20 / bounds 25. |
 | `1_greest_xml` | 205 textures : id, classe source, largeur/hauteur, point milieu. |
 | `4_fonts_xml` | Glyphes (l, r, t, b normalisés) pour 2 polices. |
-| `3_text_txt` | 140 clés : noms de modules, descriptions, UI, achievements. EN par défaut + RU. |
+| `3_text_txt` | 143 clés : noms de modules, descriptions, UI, achievements. EN par défaut + RU. |
 | `2_sounds_xml` | 62 sons, id → classe (`Snd_gun1` = 22, `Mus_hangar` = 11, etc.). |
 | `6_reflections_xml` | Schéma des champs sérialisés (permet d'écrire un convertisseur générique). |
 | `7_classes_xml` | Registre des classes instanciables. |
@@ -272,7 +272,7 @@ un facteur fixe `1 + 0,409·k` (`stepMin + stepRange`) appliqué quand le tirage
 réussit. Le prix, lui, **n'est pas dans `all`** (`setPrice()` ne fait pas `all.push`) : il ne subit aucun
 pas aléatoire et ne croît que par `priceStep(level)` = `+ startLevel·max(2,level)/3`. Le tout est amorcé
 par `Random.seed(type·12567)` : **les stats sont déterministes et propres à chaque type**.
-Table calculée (niveaux 1-10) : `docs/MODULE-TABLE.md` — à valider contre l'affichage du hangar (§8.1).
+Table calculée (niveaux 1-10, et 1-20 pour les armes 10/15/30) : `docs/MODULE-TABLE.md` — à valider contre l'affichage du hangar (§8.1).
 
 **Combat** (`Unit`, `Gun`, `Bullet`)
 - Réduction de dégâts : `dégâts − dégâts/4 × nbCabinShield`, minimum 1 ; si dégâts = 1 et bouclier > 0,
@@ -355,7 +355,7 @@ Système `Music` avec intro puis boucle, fondu, volume par scène et par réglag
 
 **Interface** — layouts exacts dans les données (ex. `descFrame` du HUD en 352,426 ; panneau de hangar
 68 nœuds ; atelier 91 nœuds avec `platform`, `ray1/ray2`, `flash1/2`, compteurs de cristaux).
-Textes via la police bitmap et 140 clés localisées.
+Textes via la police bitmap et 143 clés localisées EN/RU, plus 143 clés FR ajoutées.
 
 **Contrôles** — souris/tactile : le vaisseau suit le doigt/curseur par rapport à sa position
 (`GameplayScene.update` : au clic, `Keys.is_up/down/left/right` selon la position relative au vaisseau,
@@ -408,7 +408,7 @@ linéaires au lieu de la carte, statistiques approchées) qui devront être **re
    parallaxe planètes/étoiles.
 8. **Économie réelle** : prix calculés par niveau, 3 cristaux de couleur, conteneurs, ingénieurs, pilotes.
 9. **Audio** : 18 musiques (intro/boucle), 43 effets, volumes, transitions.
-10. **Textes et polices d'origine** (140 clés EN/RU, 2 TTF bitmap).
+10. **Textes et polices d'origine** (143 clés EN/FR/RU, 2 TTF bitmap).
 11. **Interface d'origine** : 9 écrans restants (carte, boutique, atelier, détails, trophées, records,
     réglages, winroom, splash/logo animé).
 12. **Sauvegarde compatible** : toutes les clés originales + versionnage + écriture atomique.
@@ -426,7 +426,7 @@ linéaires au lieu de la carte, statistiques approchées) qui devront être **re
 21. Atelier de fabrication d'armes.
 22. Modules consommables (nuke/heal/call) avec boutons.
 23. Réglages (musique/effets), écran de fin, écran de records.
-24. Localisation EN/RU (et éventuellement FR en option, hors fidélité).
+24. Localisation EN/FR/RU (le français est une option ajoutée, hors fidélité APK).
 
 ### P2 — plateforme et industrialisation
 
@@ -477,7 +477,8 @@ Godot/                                   (nouveau projet, dossier galaxy-siege-3
 │   ├── enemies.json      # tailles, bounds, formules, modificateurs
 │   ├── levels.json       # W/H, perlin, tilesets, récompenses, spawn
 │   ├── scenes/           # 11 layouts convertis (positions, tailles, animations)
-│   ├── texts.json        # 140 clés EN/RU
+│   ├── texts.json        # 143 clés EN/RU (généré)
+│   ├── texts_fr.json     # 143 clés FR (overlay)
 │   ├── sounds.json       # id → ressource
 │   ├── textures.json     # 205 enregistrements greest
 │   ├── achievements.json

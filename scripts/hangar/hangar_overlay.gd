@@ -15,6 +15,7 @@ signal shop_requested
 signal settings_requested
 signal craft_requested
 signal modules_requested
+signal farm_requested
 
 ## `go` (757, 422) : le bouton HD est un cercle de 90 px centré sur `go` ; la
 ## zone cliquable couvre tout le cercle (l'ancien MButton faisait 78 px de
@@ -30,6 +31,9 @@ const LAB_RECT := Rect2(623, 362, 60, 52)
 ## Bouton d'inspection des modules (route `modules`), dessiné par l'overlay
 ## au-dessus du bouton carte : il ne touche pas `LAB_RECT` (atelier craft).
 const MODULES_RECT := Rect2(554, 362, 60, 52)
+## Accès à la Faille : bandeau compact dans l'espace libre entre le panneau
+## de stock et les compteurs du haut. Il ne touche ni VENDRE, ni les commandes.
+const FARM_RECT := Rect2(188, 10, 92, 28)
 ## Cible de revente : au-dessus des commandes et à droite de la fiche, sans
 ## recouvrir les boutons (l'ancienne zone mordait sur MODULES et RÉGLAGES).
 const SELL_RECT := Rect2(456, 392, 94, 22)
@@ -152,6 +156,7 @@ var _shop_down := false
 var _settings_down := false
 var _lab_down := false
 var _modules_down := false
+var _farm_down := false
 var _ship_upgrade_down := false
 var _sell_down := false
 var _container_down := false
@@ -675,6 +680,19 @@ func _draw_top_bar() -> void:
 	_draw_ship_level_chip()
 	_draw_planet_chip()
 	_draw_crystal_chip()
+	_draw_farm_chip()
+
+
+func _draw_farm_chip() -> void:
+	## Bandeau d'entrée de la Faille, volontairement distinct des commandes de
+	## gestion du vaisseau. La couleur or signale un mode hors campagne.
+	var hovered := _hover_key == "farm"
+	_draw_panel(FARM_RECT, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
+		Color(1.0, 0.78, 0.45, 0.85) if hovered else Color(0.72, 0.56, 0.3, 0.5), 8)
+	_draw_hud_icon("crystal", FARM_RECT.position + Vector2(15, 14), 6.5, HUD_GOLD)
+	_hud_text(Vector2(FARM_RECT.position.x + 28, FARM_RECT.position.y + 18),
+		"FAILLE", 9, Color(1.0, 0.86, 0.58) if hovered else HUD_GOLD,
+		FARM_RECT.size.x - 32)
 
 
 func _draw_resource_chip(rect: Rect2, icon: String, value: String, accent: Color) -> void:
@@ -904,15 +922,16 @@ func _draw_controls() -> void:
 	_draw_launch_button()
 
 
-func _draw_action_button(rect: Rect2, key: String, icon: String, label: String) -> void:
+func _draw_action_button(rect: Rect2, key: String, icon: String, label: String,
+		accent: Color = HUD_ACCENT) -> void:
 	var hovered := _hover_key == key
 	if hovered:
-		_draw_panel(rect.grow(2.0), Color(0.44, 0.94, 0.78, 0.09),
+		_draw_panel(rect.grow(2.0), Color(accent.r, accent.g, accent.b, 0.09),
 			Color(0, 0, 0, 0), 12)
 	_draw_panel(rect, HUD_FILL_RAISED if hovered else HUD_FILL,
-		HUD_BORDER_BRIGHT if hovered else HUD_BORDER, 10)
+		Color(accent.r, accent.g, accent.b, 0.85) if hovered else HUD_BORDER, 10)
 	_draw_hud_icon(icon, Vector2(rect.get_center().x, rect.position.y + 18), 8.5,
-		HUD_ACCENT if hovered else Color(0.72, 0.87, 0.9))
+		accent if hovered else Color(0.72, 0.87, 0.9))
 	_hud_text(Vector2(rect.position.x, rect.position.y + 45), label, 8,
 		HUD_TEXT if hovered else HUD_MUTED, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
@@ -1055,6 +1074,12 @@ func _begin_press(position: Vector2) -> void:
 		drag_id = ""
 		queue_redraw()
 		return
+	if FARM_RECT.has_point(position):
+		_farm_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
 	if CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
 		_container_down = true
 		press_id = ""
@@ -1106,6 +1131,8 @@ func _update_hover(position: Vector2) -> void:
 		key = "craft"
 	elif MODULES_RECT.has_point(position):
 		key = "modules"
+	elif FARM_RECT.has_point(position):
+		key = "farm"
 	elif CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
 		key = "containers"
 	elif SELL_RECT.has_point(position) and _can_sell_selected():
@@ -1245,6 +1272,14 @@ func _end_press(position: Vector2) -> void:
 		if open_modules:
 			Audio.play_sfx(2)
 			modules_requested.emit()
+		queue_redraw()
+		return
+	if _farm_down:
+		var open_farm := FARM_RECT.has_point(position)
+		_farm_down = false
+		if open_farm:
+			Audio.play_sfx(2)
+			farm_requested.emit()
 		queue_redraw()
 		return
 	if _container_down:

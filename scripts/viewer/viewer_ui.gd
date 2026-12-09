@@ -134,7 +134,7 @@ func _build_ui() -> void:
 
 func _data_summary() -> String:
 	var counts := DataStore.counts
-	return "JSON : %d/12\nScènes : %d · objets : %d\nTextures : %d (%d liées)\nSymboles : %d · sons : %d\nPolices : %d · modules : %d\nTextes : %d EN / %d RU\n\nRNG AS3 : variantes A/B,\nnon validé sur appareil." % [
+	return "JSON : %d/12\nScènes : %d · objets : %d\nTextures : %d (%d liées)\nSymboles : %d · sons : %d\nPolices : %d · modules : %d\nTextes : %d EN / %d FR / %d RU\n\nRNG AS3 : variantes A/B,\nnon validé sur appareil." % [
 		int(counts.get("files", 0)),
 		int(counts.get("scenes", 0)),
 		int(counts.get("objects", 0)),
@@ -145,6 +145,7 @@ func _data_summary() -> String:
 		int(counts.get("fonts", 0)),
 		int(counts.get("modules", 0)),
 		int(counts.get("textsDefault", 0)),
+		int(counts.get("textsFr", 0)),
 		int(counts.get("textsRu", 0)),
 	]
 

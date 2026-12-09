@@ -100,6 +100,86 @@
      "bulletsCount": 3,
      "damage": 2,
      "range": 165
+    },
+    "11": {
+     "price": 59,
+     "HP": 186,
+     "delay": 8,
+     "bulletsCount": 4,
+     "damage": 2,
+     "range": 165
+    },
+    "12": {
+     "price": 70,
+     "HP": 262,
+     "delay": 8,
+     "bulletsCount": 4,
+     "damage": 2,
+     "range": 195
+    },
+    "13": {
+     "price": 82,
+     "HP": 262,
+     "delay": 8,
+     "bulletsCount": 5,
+     "damage": 3,
+     "range": 195
+    },
+    "14": {
+     "price": 95,
+     "HP": 262,
+     "delay": 8,
+     "bulletsCount": 5,
+     "damage": 3,
+     "range": 255
+    },
+    "15": {
+     "price": 109,
+     "HP": 370,
+     "delay": 8,
+     "bulletsCount": 5,
+     "damage": 5,
+     "range": 255
+    },
+    "16": {
+     "price": 124,
+     "HP": 521,
+     "delay": 8,
+     "bulletsCount": 6,
+     "damage": 5,
+     "range": 255
+    },
+    "17": {
+     "price": 140,
+     "HP": 734,
+     "delay": 8,
+     "bulletsCount": 6,
+     "damage": 7,
+     "range": 255
+    },
+    "18": {
+     "price": 157,
+     "HP": 1035,
+     "delay": 8,
+     "bulletsCount": 7,
+     "damage": 7,
+     "range": 255
+    },
+    "19": {
+     "price": 175,
+     "HP": 1035,
+     "delay": 8,
+     "bulletsCount": 8,
+     "damage": 11,
+     "range": 255
+    },
+    "20": {
+     "price": 194,
+     "HP": 1458,
+     "delay": 8,
+     "bulletsCount": 9,
+     "damage": 11,
+     "range": 255
     }
    },
    "B": {
@@ -182,6 +262,86 @@
      "bulletsCount": 5,
      "damage": 3,
      "range": 165
+    },
+    "11": {
+     "price": 59,
+     "HP": 66,
+     "delay": 8,
+     "bulletsCount": 6,
+     "damage": 3,
+     "range": 165
+    },
+    "12": {
+     "price": 70,
+     "HP": 93,
+     "delay": 8,
+     "bulletsCount": 6,
+     "damage": 5,
+     "range": 165
+    },
+    "13": {
+     "price": 82,
+     "HP": 132,
+     "delay": 8,
+     "bulletsCount": 6,
+     "damage": 7,
+     "range": 165
+    },
+    "14": {
+     "price": 95,
+     "HP": 186,
+     "delay": 8,
+     "bulletsCount": 6,
+     "damage": 11,
+     "range": 165
+    },
+    "15": {
+     "price": 109,
+     "HP": 262,
+     "delay": 8,
+     "bulletsCount": 7,
+     "damage": 11,
+     "range": 165
+    },
+    "16": {
+     "price": 124,
+     "HP": 262,
+     "delay": 8,
+     "bulletsCount": 7,
+     "damage": 15,
+     "range": 195
+    },
+    "17": {
+     "price": 140,
+     "HP": 521,
+     "delay": 8,
+     "bulletsCount": 7,
+     "damage": 15,
+     "range": 195
+    },
+    "18": {
+     "price": 157,
+     "HP": 734,
+     "delay": 8,
+     "bulletsCount": 8,
+     "damage": 15,
+     "range": 195
+    },
+    "19": {
+     "price": 175,
+     "HP": 1035,
+     "delay": 8,
+     "bulletsCount": 8,
+     "damage": 15,
+     "range": 225
+    },
+    "20": {
+     "price": 194,
+     "HP": 1458,
+     "delay": 8,
+     "bulletsCount": 8,
+     "damage": 21,
+     "range": 225
     }
    }
   },
@@ -256,6 +416,76 @@
      "damage": 2,
      "delay": 11,
      "HP": 27
+    },
+    "11": {
+     "price": 98,
+     "range": 360,
+     "damage": 2,
+     "delay": 8,
+     "HP": 39
+    },
+    "12": {
+     "price": 116,
+     "range": 390,
+     "damage": 2,
+     "delay": 8,
+     "HP": 55
+    },
+    "13": {
+     "price": 136,
+     "range": 390,
+     "damage": 5,
+     "delay": 8,
+     "HP": 55
+    },
+    "14": {
+     "price": 158,
+     "range": 420,
+     "damage": 7,
+     "delay": 8,
+     "HP": 55
+    },
+    "15": {
+     "price": 181,
+     "range": 450,
+     "damage": 11,
+     "delay": 8,
+     "HP": 55
+    },
+    "16": {
+     "price": 206,
+     "range": 450,
+     "damage": 15,
+     "delay": 8,
+     "HP": 77
+    },
+    "17": {
+     "price": 233,
+     "range": 510,
+     "damage": 15,
+     "delay": 8,
+     "HP": 77
+    },
+    "18": {
+     "price": 261,
+     "range": 540,
+     "damage": 21,
+     "delay": 8,
+     "HP": 77
+    },
+    "19": {
+     "price": 291,
+     "range": 570,
+     "damage": 30,
+     "delay": 8,
+     "HP": 77
+    },
+    "20": {
+     "price": 323,
+     "range": 570,
+     "damage": 43,
+     "delay": 8,
+     "HP": 109
     }
    },
    "B": {
@@ -328,6 +558,76 @@
      "damage": 5,
      "delay": 17,
      "HP": 13
+    },
+    "11": {
+     "price": 98,
+     "range": 390,
+     "damage": 7,
+     "delay": 11,
+     "HP": 13
+    },
+    "12": {
+     "price": 116,
+     "range": 420,
+     "damage": 7,
+     "delay": 8,
+     "HP": 13
+    },
+    "13": {
+     "price": 136,
+     "range": 450,
+     "damage": 7,
+     "delay": 8,
+     "HP": 19
+    },
+    "14": {
+     "price": 158,
+     "range": 480,
+     "damage": 11,
+     "delay": 8,
+     "HP": 19
+    },
+    "15": {
+     "price": 181,
+     "range": 510,
+     "damage": 11,
+     "delay": 8,
+     "HP": 27
+    },
+    "16": {
+     "price": 206,
+     "range": 540,
+     "damage": 15,
+     "delay": 8,
+     "HP": 27
+    },
+    "17": {
+     "price": 233,
+     "range": 570,
+     "damage": 21,
+     "delay": 8,
+     "HP": 27
+    },
+    "18": {
+     "price": 261,
+     "range": 570,
+     "damage": 30,
+     "delay": 8,
+     "HP": 39
+    },
+    "19": {
+     "price": 291,
+     "range": 600,
+     "damage": 43,
+     "delay": 8,
+     "HP": 39
+    },
+    "20": {
+     "price": 323,
+     "range": 630,
+     "damage": 43,
+     "delay": 8,
+     "HP": 55
     }
    }
   },
@@ -402,6 +702,76 @@
      "HP": 39,
      "range": 240,
      "delay": 152
+    },
+    "11": {
+     "price": 137,
+     "damage": 66,
+     "HP": 39,
+     "range": 270,
+     "delay": 119
+    },
+    "12": {
+     "price": 163,
+     "damage": 93,
+     "HP": 39,
+     "range": 300,
+     "delay": 119
+    },
+    "13": {
+     "price": 191,
+     "damage": 131,
+     "HP": 39,
+     "range": 330,
+     "delay": 119
+    },
+    "14": {
+     "price": 221,
+     "damage": 131,
+     "HP": 55,
+     "range": 360,
+     "delay": 119
+    },
+    "15": {
+     "price": 254,
+     "damage": 260,
+     "HP": 55,
+     "range": 360,
+     "delay": 119
+    },
+    "16": {
+     "price": 289,
+     "damage": 260,
+     "HP": 77,
+     "range": 390,
+     "delay": 119
+    },
+    "17": {
+     "price": 326,
+     "damage": 367,
+     "HP": 77,
+     "range": 390,
+     "delay": 93
+    },
+    "18": {
+     "price": 366,
+     "damage": 367,
+     "HP": 154,
+     "range": 390,
+     "delay": 93
+    },
+    "19": {
+     "price": 408,
+     "damage": 517,
+     "HP": 154,
+     "range": 420,
+     "delay": 93
+    },
+    "20": {
+     "price": 452,
+     "damage": 517,
+     "HP": 217,
+     "range": 450,
+     "delay": 93
     }
    },
    "B": {
@@ -474,6 +844,76 @@
      "HP": 77,
      "range": 210,
      "delay": 250
+    },
+    "11": {
+     "price": 137,
+     "damage": 131,
+     "HP": 77,
+     "range": 210,
+     "delay": 195
+    },
+    "12": {
+     "price": 163,
+     "damage": 260,
+     "HP": 77,
+     "range": 210,
+     "delay": 195
+    },
+    "13": {
+     "price": 191,
+     "damage": 367,
+     "HP": 109,
+     "range": 210,
+     "delay": 195
+    },
+    "14": {
+     "price": 221,
+     "damage": 367,
+     "HP": 154,
+     "range": 240,
+     "delay": 195
+    },
+    "15": {
+     "price": 254,
+     "damage": 517,
+     "HP": 217,
+     "range": 240,
+     "delay": 195
+    },
+    "16": {
+     "price": 289,
+     "damage": 729,
+     "HP": 217,
+     "range": 270,
+     "delay": 195
+    },
+    "17": {
+     "price": 326,
+     "damage": 1027,
+     "HP": 306,
+     "range": 270,
+     "delay": 195
+    },
+    "18": {
+     "price": 366,
+     "damage": 1027,
+     "HP": 431,
+     "range": 300,
+     "delay": 195
+    },
+    "19": {
+     "price": 408,
+     "damage": 1447,
+     "HP": 607,
+     "range": 300,
+     "delay": 195
+    },
+    "20": {
+     "price": 452,
+     "damage": 2040,
+     "HP": 607,
+     "range": 330,
+     "delay": 195
     }
    }
   },
@@ -1598,108 +2038,20 @@
    }
   },
   "50": {
-   "A": {
-    "1": {},
-    "2": {},
-    "3": {},
-    "4": {},
-    "5": {},
-    "6": {},
-    "7": {},
-    "8": {},
-    "9": {},
-    "10": {}
-   },
-   "B": {
-    "1": {},
-    "2": {},
-    "3": {},
-    "4": {},
-    "5": {},
-    "6": {},
-    "7": {},
-    "8": {},
-    "9": {},
-    "10": {}
-   }
+   "A": {},
+   "B": {}
   },
   "55": {
-   "A": {
-    "1": {},
-    "2": {},
-    "3": {},
-    "4": {},
-    "5": {},
-    "6": {},
-    "7": {},
-    "8": {},
-    "9": {},
-    "10": {}
-   },
-   "B": {
-    "1": {},
-    "2": {},
-    "3": {},
-    "4": {},
-    "5": {},
-    "6": {},
-    "7": {},
-    "8": {},
-    "9": {},
-    "10": {}
-   }
+   "A": {},
+   "B": {}
   },
   "56": {
-   "A": {
-    "1": {},
-    "2": {},
-    "3": {},
-    "4": {},
-    "5": {},
-    "6": {},
-    "7": {},
-    "8": {},
-    "9": {},
-    "10": {}
-   },
-   "B": {
-    "1": {},
-    "2": {},
-    "3": {},
-    "4": {},
-    "5": {},
-    "6": {},
-    "7": {},
-    "8": {},
-    "9": {},
-    "10": {}
-   }
+   "A": {},
+   "B": {}
   },
   "57": {
-   "A": {
-    "1": {},
-    "2": {},
-    "3": {},
-    "4": {},
-    "5": {},
-    "6": {},
-    "7": {},
-    "8": {},
-    "9": {},
-    "10": {}
-   },
-   "B": {
-    "1": {},
-    "2": {},
-    "3": {},
-    "4": {},
-    "5": {},
-    "6": {},
-    "7": {},
-    "8": {},
-    "9": {},
-    "10": {}
-   }
+   "A": {},
+   "B": {}
   }
  }
 }

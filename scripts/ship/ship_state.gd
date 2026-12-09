@@ -71,6 +71,12 @@ var achievements: Dictionary = {}
 var achievement_counts: Dictionary = {}
 var tries := 0
 var score := 0
+## Statistiques de la Faille, séparées de la campagne : elles ne débloquent
+## aucun niveau et ne comptent pas dans `max_completed_level`.
+var farm_best_wave := 0
+var farm_runs := 0
+var farm_best_combo := 0
+var farm_total_crystals := 0
 var pending_reward: Dictionary = {}
 var award_rng: AS3Random = AS3Random.new(0)
 
@@ -550,6 +556,10 @@ func to_dict() -> Dictionary:
 		"achievementCounts": achievement_counts.duplicate(true),
 		"tries": tries,
 		"score": score,
+		"farmBestWave": farm_best_wave,
+		"farmRuns": farm_runs,
+		"farmBestCombo": farm_best_combo,
+		"farmTotalCrystals": farm_total_crystals,
 		"pendingReward": pending_reward.duplicate(true),
 		"nextId": next_id,
 		"modules": entries,
@@ -666,6 +676,10 @@ func _adopt(candidate: ShipState) -> void:
 	achievement_counts = candidate.achievement_counts
 	tries = candidate.tries
 	score = candidate.score
+	farm_best_wave = candidate.farm_best_wave
+	farm_runs = candidate.farm_runs
+	farm_best_combo = candidate.farm_best_combo
+	farm_total_crystals = candidate.farm_total_crystals
 	pending_reward = candidate.pending_reward.duplicate(true)
 	award_rng = candidate.award_rng
 	next_id = candidate.next_id
@@ -675,10 +689,34 @@ func load_from_file(path: String) -> bool:
 	## Après une coupure entre le renommage de l'ancienne sauvegarde et celui
 	## du fichier temporaire, le fichier principal peut manquer ou être
 	## incomplet. `.bak` est alors le dernier profil complet connu.
-	var candidates: Array = [path]
-	for suffix in [".tmp", ".prev", ".bak"]:
+	## Un `.tmp` complet est une sauvegarde qui n'a pas pu être renommée
+	## (kill pendant l'écriture). Il est plus récent que le principal : le
+	## lire en premier évite de ressusciter l'ancien profil après un reset.
+	var candidates: Array = []
+	var reset_marker := path + ".reset"
+	var stale_reset_marker := ""
+	if FileAccess.file_exists(reset_marker):
+		# Un marqueur plus ancien que le profil principal ne doit pas écraser
+		# une progression plus récente, mais reste un secours si ce profil
+		# devient illisible.
+		if _reset_marker_is_fresh(path, reset_marker):
+			candidates.append(reset_marker)
+		else:
+			stale_reset_marker = reset_marker
+	if FileAccess.file_exists(path + ".tmp"):
+		candidates.append(path + ".tmp")
+	candidates.append(path)
+	# Les secours les plus récents d'abord : un `.bak` postérieur au marqueur
+	# doit gagner, sinon une vieille photo de reset écraserait une progression
+	# plus récente. Égalité : marqueur, puis `.prev`, puis `.bak`.
+	var fallbacks: Array[String] = []
+	if not stale_reset_marker.is_empty():
+		fallbacks.append(stale_reset_marker)
+	for suffix in [".prev", ".bak"]:
 		if FileAccess.file_exists(path + suffix):
-			candidates.append(path + suffix)
+			fallbacks.append(path + suffix)
+	fallbacks.sort_custom(_newer_candidate)
+	candidates.append_array(fallbacks)
 	var had_candidate := false
 	for candidate_value in candidates:
 		var candidate := str(candidate_value)
@@ -694,9 +732,17 @@ func load_from_file(path: String) -> bool:
 		if typeof(parsed) != TYPE_DICTIONARY:
 			continue
 		if from_dict(parsed):
+			var repaired := true
 			if candidate != path:
-				push_warning("[ShipState] sauvegarde principale restaurée depuis .bak")
-				_persist_recovered_profile(path)
+				push_warning("[ShipState] sauvegarde principale restaurée depuis %s"
+					% candidate.get_file())
+				repaired = _persist_recovered_profile(path)
+			if repaired and candidate != path:
+				# Le marqueur a servi, ou un secours plus récent l'a rendu
+				# obsolète : dans les deux cas il ne doit pas resservir.
+				if FileAccess.file_exists(reset_marker):
+					if not _clear_reset_marker(path):
+						push_warning("[ShipState] marqueur de reset non supprimé")
 			_protected_saves.erase(_save_key(path))
 			error = ""
 			return true
@@ -711,6 +757,14 @@ func load_from_file(path: String) -> bool:
 	else:
 		error = "sauvegarde illisible (%s) : fichiers conservés" % error
 	return false
+
+
+static func _newer_candidate(a: String, b: String) -> bool:
+	var a_time := FileAccess.get_modified_time(App.absolute_path(a))
+	var b_time := FileAccess.get_modified_time(App.absolute_path(b))
+	if a_time == b_time:
+		return a.ends_with(".reset")
+	return a_time > b_time
 
 
 static func _save_key(path: String) -> String:
@@ -738,18 +792,20 @@ static func protected_save_paths() -> Array:
 	return _protected_saves.keys()
 
 
-func _persist_recovered_profile(path: String) -> void:
+func _persist_recovered_profile(path: String) -> bool:
 	## Le secours est valide mais le principal manque ou est corrompu. On
 	## reconstruit les deux copies pour qu'un repli ultérieur ne revienne pas
 	## à l'état incomplet. Le secours n'est remplacé qu'après le principal.
 	if App.test_mode and _save_key(path) == _save_key(PROFILE_PATH):
 		push_warning("[ShipState] profil réel non réparé en mode test")
-		return
+		return false
 	var json_text := to_json() + "\n"
 	if not _rewrite_recovered_save(path, json_text):
-		return
+		return false
 	if not _rewrite_recovered_save(path + ".bak", json_text):
 		push_warning("[ShipState] secours non réécrit")
+		return false
+	return true
 
 
 func _rewrite_recovered_save(path: String, json_text: String) -> bool:
@@ -789,7 +845,104 @@ func _rewrite_recovered_save(path: String, json_text: String) -> bool:
 	return true
 
 
-func save_to_file(path: String, force := false) -> bool:
+func save_reset_to_file(path: String, force := false) -> bool:
+	## Variante utilisée après une victoire finale. Un marqueur `.reset` est
+	## écrit avant le `.tmp` : même si le processus est tué pendant l'écriture
+	## du profil principal, le prochain démarrage sait que le profil neuf doit
+	## gagner. L'écriture normale déplace l'ancien profil dans `.bak` ; le
+	## secours est ensuite remplacé par le profil reset pour éviter qu'une
+	## corruption ultérieure ne ressuscite l'ancienne progression.
+	if not _write_reset_marker(path):
+		return false
+	if not save_to_file(path, force, true):
+		return false
+	if not _mirror_reset_backup(path):
+		return false
+	if not _clear_reset_marker(path):
+		return false
+	return true
+
+
+func _reset_marker_is_fresh(path: String, marker: String) -> bool:
+	## Le marqueur n'est prioritaire que s'il a été écrit après le profil
+	## principal. Sans profil principal (kill pendant le reset), il gagne.
+	var absolute_profile := App.absolute_path(path)
+	var absolute_marker := App.absolute_path(marker)
+	if not FileAccess.file_exists(absolute_profile):
+		return true
+	var profile_time := FileAccess.get_modified_time(absolute_profile)
+	var marker_time := FileAccess.get_modified_time(absolute_marker)
+	return marker_time >= profile_time
+
+
+func _write_reset_marker(path: String) -> bool:
+	var absolute := App.absolute_path(path)
+	var marker := absolute + ".reset"
+	var temporary := marker + ".tmp"
+	if FileAccess.file_exists(temporary):
+		DirAccess.remove_absolute(temporary)
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null:
+		error = "marqueur de reset impossible : %s" % path
+		return false
+	file.store_string(to_json() + "\n")
+	file.flush()
+	file.close()
+	if FileAccess.file_exists(marker):
+		var remove_error := DirAccess.remove_absolute(marker)
+		if remove_error != OK:
+			DirAccess.remove_absolute(temporary)
+			error = "ancien marqueur de reset non remplaçable : %s" % error_string(remove_error)
+			return false
+	var rename_error := DirAccess.rename_absolute(temporary, marker)
+	if rename_error != OK:
+		DirAccess.remove_absolute(temporary)
+		error = "marqueur de reset non finalisé : %s" % error_string(rename_error)
+		return false
+	return true
+
+
+func _clear_reset_marker(path: String) -> bool:
+	var absolute: String = App.absolute_path(path)
+	for suffix in [".reset", ".reset.tmp"]:
+		var marker: String = absolute + str(suffix)
+		if FileAccess.file_exists(marker):
+			var remove_error := DirAccess.remove_absolute(marker)
+			if remove_error != OK:
+				error = "marqueur de reset non supprimable : %s" % error_string(remove_error)
+				return false
+	return true
+
+
+func _mirror_reset_backup(path: String) -> bool:
+	var absolute := App.absolute_path(path)
+	var backup := absolute + ".bak"
+	var temporary := absolute + ".bak.tmp"
+	if FileAccess.file_exists(temporary):
+		DirAccess.remove_absolute(temporary)
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null:
+		error = "copie de secours impossible : %s" % path
+		return false
+	file.store_string(to_json() + "\n")
+	file.flush()
+	file.close()
+	if FileAccess.file_exists(backup):
+		var remove_error := DirAccess.remove_absolute(backup)
+		if remove_error != OK:
+			DirAccess.remove_absolute(temporary)
+			error = "ancienne copie de secours non remplaçable : %s" % error_string(remove_error)
+			return false
+	var rename_error := DirAccess.rename_absolute(temporary, backup)
+	if rename_error != OK:
+		DirAccess.remove_absolute(temporary)
+		error = "copie de secours non finalisée : %s" % error_string(rename_error)
+		return false
+	error = ""
+	return true
+
+
+func save_to_file(path: String, force := false, keep_reset_marker := false) -> bool:
 	## Écriture atomique : le JSON complet est d'abord écrit dans `.tmp`, puis
 	## remplacé. Une fermeture pendant l'écriture ne peut pas tronquer le profil.
 	if App.test_mode and _save_key(path) == _save_key(PROFILE_PATH):
@@ -829,7 +982,14 @@ func save_to_file(path: String, force := false) -> bool:
 		DirAccess.remove_absolute(temporary)
 		return false
 	# Le .bak reste en place : il sert de secours si le fichier principal
-	# devient illisible après une fermeture brutale.
+	# devient illisible après une fermeture brutale. Le profil est déjà écrit ;
+	# un simple échec de suppression du marqueur ne doit pas faire croire à
+	# l'appelant que la sauvegarde a échoué. On réécrit alors le marqueur avec
+	# le profil courant pour qu'il ne puisse pas ressusciter un état antérieur.
+	if not keep_reset_marker and not _clear_reset_marker(path):
+		push_warning("[ShipState] marqueur de reset non supprimé ; marqueur aligné sur le profil")
+		_write_reset_marker(path)
+		error = ""
 	return true
 
 func _archive_unreadable(path: String) -> void:
@@ -930,6 +1090,34 @@ func clear() -> void:
 	_reset_progress()
 
 
+func reset_after_win() -> bool:
+	## WinRoom.as : `giveIt("WINNER")` puis `GameplayScene.reset()`. Dans
+	## l'APK, les trophées vivent dans un SharedObject permanent : ils
+	## survivent donc au reset. Ici ils sont dans le profil ; on repart du
+	## profil de départ canonique puis on restaure uniquement les trophées et
+	## leurs compteurs. Aucun autre champ (cristaux, port, modules, niveaux,
+	## ressources, essais, score, récompense en attente) n'est conservé.
+	## Retourne faux sans modifier le profil si le catalogue ne permet pas de
+	## construire un vaisseau de départ valide : mieux vaut conserver l'ancien
+	## profil que d'en sauvegarder un vide.
+	var saved_achievements: Dictionary = achievements.duplicate(true)
+	var saved_counts: Dictionary = achievement_counts.duplicate(true)
+	var fresh := ShipState.create_default(catalog)
+	if fresh == null:
+		error = "reset impossible : profil de départ indisponible"
+		return false
+	var fresh_valid := fresh.validate_ship()
+	if not fresh.error.is_empty() or not bool(fresh_valid.get("ok", false)):
+		error = "reset impossible : %s" % (fresh.error if not fresh.error.is_empty()
+			else str(fresh_valid.get("reason", "vaisseau de départ invalide")))
+		return false
+	_adopt(fresh)
+	achievements = saved_achievements
+	achievement_counts = saved_counts
+	error = ""
+	return true
+
+
 func _reset_progress() -> void:
 	ship_level = 1
 	crystals_r = 1
@@ -949,6 +1137,10 @@ func _reset_progress() -> void:
 	achievement_counts.clear()
 	tries = 0
 	score = 0
+	farm_best_wave = 0
+	farm_runs = 0
+	farm_best_combo = 0
+	farm_total_crystals = 0
 	pending_reward.clear()
 	award_rng = AS3Random.new(0)
 
@@ -1012,6 +1204,10 @@ func _load_progress(data: Dictionary) -> void:
 				achievement_target(str(key)))
 	tries = maxi(0, int(data.get("tries", 0)))
 	score = maxi(0, int(data.get("score", 0)))
+	farm_best_wave = maxi(0, int(data.get("farmBestWave", 0)))
+	farm_runs = maxi(0, int(data.get("farmRuns", 0)))
+	farm_best_combo = maxi(0, int(data.get("farmBestCombo", 0)))
+	farm_total_crystals = maxi(0, int(data.get("farmTotalCrystals", 0)))
 
 
 func _load_level_resources(raw: Variant) -> bool:
@@ -1064,7 +1260,7 @@ func _load_pending_reward(raw: Variant) -> bool:
 	if pending.has("grabber") and (
 			typeof(pending["grabber"]) not in [TYPE_INT, TYPE_FLOAT]
 			or int(pending["grabber"]) < 0
-			or int(pending["grabber"]) > ProgressRules.CATALOG_MAX_LEVEL):
+			or int(pending["grabber"]) > ProgressRules.GRABBER_MAX_LEVEL):
 		error = "déblocage de grappin en attente invalide"
 		return false
 	if typeof(pending.get("options")) != TYPE_ARRAY or (pending["options"] as Array).size() > 2:

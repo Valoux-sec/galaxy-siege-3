@@ -27,14 +27,14 @@ Catégories : **B** bloquant, **D** différence importante avec l'original,
 
 | ID | Cat. | Description | Emplacement | État | Preuve / justification | Suite recommandée |
 | --- | :---: | --- | --- | --- | --- | --- |
-| STEP10-R01 | D | `details`, `recordsRoom` absents | aucune scène | non reconstruits | symboles et classes existent ; systèmes associés non portés ; `craft` est présent | reconstruire avec leurs données, pas seulement le décor |
-| STEP10-R02 | D | `GameplayScene.reset()` absent après `winroom` | `winroom_screen.gd` | profil conservé | `WinRoom.as` appelle `GameplayScene.reset()` ; `Settings.clearAll()` vide les réglages non permanents, les trophées permanents survivent | décider explicitement du reset destructif, puis tester effacement et conservation des trophées |
+| STEP10-R01 | D | `details`, `recordsRoom` partiels | `details_screen.gd`, `records_screen.gd` | partiels | routes et scènes présentes ; fiche de planète et records locaux incomplets ; `craft` est présent | compléter leurs données et interactions |
+| STEP10-R02 | D | `GameplayScene.reset()` après `winroom` | `winroom_screen.gd` | résolu | reset appliqué à l'affichage, persisté immédiatement ; trophées permanents conservés ; reprise après kill couverte | — |
 | STEP10-R03 | D | `KILL3BOSS` non lié à un signal de destruction du cœur | `game_screen.gd` | validé au gain | `AlienHeart.onDie` ; tous les niveaux ont un cœur, donc équivalence en jeu normal | exposer `boss_defeated` et déplacer le gain dans ce chemin |
 | STEP10-R04 | D | IAP, cristaux premium, publicité récompensée | boutique / menu | absents | dépendances Google Play/Apple non reproductibles | décision produit ; ne pas simuler un achat |
-| STEP10-R05 | D | Modules niveaux 11–20 | `module_catalog.gd` | plafond 10 | récompenses originales jusqu'à 20 | étendre catalogue et règles avec données vérifiées |
-| STEP10-R06 | D | Langue EN/RU non sélectionnable | textes / réglages | données présentes | 140 textes EN et 140 RU | sélecteur et persistance |
+| STEP10-R05 | D | Modules niveaux 11–20 | `module_catalog.gd` | résolu (calculé) | plafond 20 pour 10/15/30 ; statistiques calculées par le modèle AS3 ; `UPGRADE20` couvert | valider les valeurs sur appareil |
+| STEP10-R06 | D | Couverture EN/FR/RU partielle | textes / menu / réglages | résolu pour le sélecteur | 143 textes par langue ; sélecteur et persistance présents | étendre les libellés codés en dur |
 | STEP10-R07 | F | Animations de trophées absentes | `trophy_overlay.gd` | écran statique + survol | `TrophyRoom.scrolledToAchievement` : étoiles, son, auto-scroll | reproduire après capture de référence |
-| STEP10-R08 | F | Retour `winroom` au menu au lieu de fermer les scènes | `winroom_screen.gd` | conservé | choix de sécurité pour une application de bureau | décider avec le reset final |
+| STEP10-R08 | F | Retour `winroom` au hangar au lieu de fermer les scènes | `winroom_screen.gd` | conservé | choix de sécurité pour une application de bureau | — |
 | STEP10-R09 | F | Carte par pas, pas scroll continu | `map_overlay.gd` | pas de défilement | simplification documentée | animation de carte |
 | STEP10-R10 | T | Scripts de test compilés dans les exports | filtres d'export | `menu_tests.gdc` etc. présents | les suites sont préchargées par `main.gd` | séparer un build de release d'un build de test |
 
@@ -48,8 +48,9 @@ attendues et suivies d'un chargement sain.
 
 1. **Avant une diffusion plus large** : décider du reset final, brancher
    `KILL3BOSS` sur la destruction du cœur, valider Android sur appareil.
-2. **Parité fonctionnelle** : `details`, `recordsRoom`, IAP,
-   modules 11–20, langues.
+2. **Parité fonctionnelle** : `details`, `recordsRoom`, IAP ; les modules
+   11–20 et le sélecteur EN/FR/RU sont déjà en place, la couverture des libellés
+   reste à étendre.
 3. **Fidélité visuelle/audio** : animations de trophées, transitions,
    trajectoires de boss, comparaison temporelle avec une vidéo originale.
 4. **Technique** : build de release sans scripts de test, profilage

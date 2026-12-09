@@ -3,10 +3,11 @@
 
 Sources :
 - Data/modules.json : prix de départ, modèle de croissance, visuels, déblocages ;
-- docs/module_stats.json (variante B) : niveaux 1-10 calculés par le portage AS3.
+- docs/module_stats.json (variante B) : niveaux 1-10 (1-20 pour les armes
+  10/15/30) calculés par le portage AS3.
 
 Le fichier produit est volontairement explicite sur son statut : seul le niveau 1
-est certain, les niveaux 2-10 sont calculés et restent à confirmer sur appareil.
+est certain, les autres niveaux sont calculés et restent à confirmer sur appareil.
 Aucune statistique n'est inventée ici.
 """
 
@@ -14,6 +15,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+
+from gs3modules import max_level
 
 ROOT = Path(__file__).resolve().parent.parent
 MODULES_PATH = ROOT / "Data" / "modules.json"
@@ -49,7 +52,7 @@ def main() -> None:
             "premiumUnlock": type_id in premium,
             "levels": {},
         }
-        for level in range(1, 11):
+        for level in range(1, max_level(type_id) + 1):
             values = levels_b.get(str(level), {})
             if values:
                 entry["levels"][str(level)] = values
@@ -65,8 +68,9 @@ def main() -> None:
         "variant": "B",
         "calculated": True,
         "warning": (
-            "Niveau 1 certain. Niveaux 2-10 calculés avec la variante B du RNG "
-            "AS3 (débordement uint) ; à confirmer sur appareil."
+            "Niveau 1 certain. Niveaux 2-10 (et 11-20 pour les armes 10/15/30) "
+            "calculés avec la variante B du RNG AS3 (débordement uint) ; à "
+            "confirmer sur appareil."
         ),
         "grid": {"width": 9, "height": 5, "cellPixels": 50, "portSizeDefault": 13,
                  "portSizeMax": 45},

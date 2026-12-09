@@ -11,6 +11,9 @@ var database: EnemyDatabase = EnemyDatabase.new()
 var config: EnemyLevelConfig = EnemyLevelConfig.new()
 var waves: WaveManager = WaveManager.new()
 var boss: BossController = BossController.new()
+## Mode Faille : `waves` reste inutilisé et FarmRun pilote les apparitions.
+var farm_mode := false
+var farm: FarmRun = null
 
 var level: Dictionary = {}
 var ship: ShipController = null
@@ -54,7 +57,7 @@ func setup(level_data: Dictionary, ship_ref: ShipController,
 		projectile_ref: ProjectileSystem, health_ref: HealthSystem,
 		state_ref: GameState, environment_ref: EnvironmentController,
 		objective_ref: ObjectiveTarget, weapons_ref: WeaponSystem,
-		damage_module_callback: Callable) -> bool:
+		damage_module_callback: Callable, farm_seed: int = -1) -> bool:
 	level = level_data
 	ship = ship_ref
 	projectiles = projectile_ref
@@ -68,11 +71,18 @@ func setup(level_data: Dictionary, ship_ref: ShipController,
 		last_error = database.error
 		return false
 	config = EnemyLevelConfig.new()
-	if not config.configure(level_data, database):
-		last_error = config.error
-		return false
+	if farm_seed >= 0:
+		if not config.configure_farm(level_data, database, farm_seed):
+			last_error = config.error
+			return false
+	else:
+		if not config.configure(level_data, database):
+			last_error = config.error
+			return false
 	waves = WaveManager.new()
 	waves.setup(config)
+	farm_mode = farm_seed >= 0
+	farm = null
 	rng = AS3Random.new(int(config.seed_value) + 0x5EED)
 	global_phase = 0.0
 	global_phase2 = 0.0
@@ -101,7 +111,11 @@ func setup(level_data: Dictionary, ship_ref: ShipController,
 	waves.population_callback = _population
 	for value in boss.parts:
 		weapons.register_target(value as BossPart)
-	_spawn_level_spies()
+	if farm_mode:
+		farm = FarmRun.new()
+		farm.setup(self, farm_seed)
+	else:
+		_spawn_level_spies()
 	_setup_done = true
 	return true
 
@@ -127,20 +141,24 @@ func update(frame: int) -> void:
 	if not _setup_done:
 		return
 	audio_events.clear()
-	wave_banner = waves.wave_banner
-	wave_banner_frames = waves.banner_frames
 	for target in module_targets:
 		(target as ShipModuleTarget).sync()
 	_update_global_target()
-	var progress := _progress()
-	waves.update(progress)
-	if waves.wave_banner != "" and waves.wave_banner != wave_banner:
-		wave_banner = waves.wave_banner
-	wave_banner_frames = waves.banner_frames
 	var context := _context(frame)
-	boss.update(frame, context)
-	for cue in boss.audio_events:
-		audio_events.append(cue)
+	if farm_mode:
+		if farm != null:
+			farm.update(frame)
+	else:
+		wave_banner = waves.wave_banner
+		wave_banner_frames = waves.banner_frames
+		var progress := _progress()
+		waves.update(progress)
+		if waves.wave_banner != "" and waves.wave_banner != wave_banner:
+			wave_banner = waves.wave_banner
+		wave_banner_frames = waves.banner_frames
+		boss.update(frame, context)
+		for cue in boss.audio_events:
+			audio_events.append(cue)
 	# Les œufs et tourelles peuvent avoir créé des unités : on parcourt une copie.
 	for value in enemies.duplicate():
 		var enemy := value as EnemyAlien
@@ -152,6 +170,10 @@ func update(frame: int) -> void:
 		if spy != null and spy.alive():
 			spy.update_logic(context)
 	_cleanup_dead(frame)
+	if farm_mode and farm != null:
+		farm.after_cleanup(frame)
+		wave_banner = farm.banner
+		wave_banner_frames = farm.banner_frames
 
 
 func sync_module_targets() -> void:
@@ -230,12 +252,13 @@ func _spawn_wave_unit(kind: String, _side: int, offset: float) -> void:
 	var spawn_rng := waves.active_spawn_rng if waves.active_spawn_rng != null else rng
 	var x := camera.x + 50.0 + float(spawn_rng.g() % 650)
 	var y := camera.y - 30.0 + offset
-	spawn_alien(profile, settings, Vector2(x, y), spawn_rng)
+	# Wave.spawnGlobal n'est pas soumise au plafond 130 des vagues locales.
+	spawn_alien(profile, settings, Vector2(x, y), spawn_rng, waves.active_global_spawn)
 
 
 func spawn_alien(profile: Dictionary, settings: Dictionary, at: Vector2,
-		rng_override: AS3Random = null) -> EnemyAlien:
-	if _population() >= EnemyLevelConfig.ENEMY_CAP:
+		rng_override: AS3Random = null, ignore_cap := false) -> EnemyAlien:
+	if not ignore_cap and _population() >= EnemyLevelConfig.ENEMY_CAP:
 		return null
 	var spawn_rng := rng_override if rng_override != null else rng
 	var alien := EnemyAlien.new()
@@ -489,6 +512,8 @@ func _population() -> int:
 
 
 func camera_lock() -> Dictionary:
+	if farm_mode:
+		return {"locked": false, "target": camera}
 	return boss.camera_target()
 
 
@@ -549,5 +574,6 @@ func summary() -> Dictionary:
 		"cameraLock": camera_lock(),
 		"waveBanner": wave_banner,
 		"waveBannerFrames": wave_banner_frames,
+		"farm": farm.snapshot() if farm != null else {},
 		"error": last_error,
 	}

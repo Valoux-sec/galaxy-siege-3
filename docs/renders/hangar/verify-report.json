@@ -76,7 +76,7 @@
       57
     ],
     "calculatedLevels": true,
-    "warning": "Niveau 1 certain. Niveaux 2-10 calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
+    "warning": "Niveau 1 certain. Niveaux 2-10 (et 11-20 pour les armes 10/15/30) calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
     "error": ""
   }
 }

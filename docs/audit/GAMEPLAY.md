@@ -71,17 +71,19 @@ ne prouve pas leur équilibre sur une partie longue.
 - **Terrain** : le bruit fBm de Godot n'est pas le Perlin Flash exact ; les
   corridors et zones ouvertes sont vérifiés, pas l'identité pixel du relief.
 - **RNG AS3** : les variantes A/B du débordement uint ne sont pas confirmées
-  sur appareil ; les niveaux 2–10 utilisent la variante B calculée.
+  sur appareil ; les niveaux 2–10 (2–20 pour les armes 10/15/30) utilisent la
+  variante B calculée.
 - **Boss** : les intérieurs, certaines frames et les trajectoires de faisceaux
   sont approximés ; les phases et dégâts sont testés.
 - **Effets** : le `GlowFilter` original est approximé par un shader.
 - **Vagues** : la composition et les compteurs sont vérifiés ; la difficulté
   réelle et les timings ne sont pas comparés à une vidéo.
-- **Modules** : seuls les niveaux 1–10 sont proposés ; les niveaux 11–20 ne
-  sont pas inventés.
+- **Modules** : les armes 10/15/30 proposent les niveaux 1–20 ; les
+  statistiques 11–20 sont calculées, pas observées. Les autres types restent
+  aux niveaux 1–10 (ou à leur plafond de récompense).
 - **Premium/IAP** : les cartes premium sont visibles mais non achetables.
-- **Écrans de fin** : `winroom` existe, mais le reset final original
-  (`GameplayScene.reset()`) n'est pas appliqué ; le niveau 127 revient à la carte.
+- **Écrans de fin** : `winroom` applique désormais le reset final à l'affichage
+  et le persiste ; le retour ouvre le hangar au lieu de fermer les scènes.
 - **Navigation carte** : déplacement par pas d'une colonne, pas le scroll
   continu du `scrollLayer` original.
 

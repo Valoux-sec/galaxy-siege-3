@@ -18,6 +18,8 @@ var error := ""
 var terrain: TerrainGenerator = null
 var current: Dictionary = {}
 var level_cache: Dictionary = {}
+const FARM_WIDTH := 18
+const FARM_HEIGHT := 20
 
 
 func load_data() -> bool:
@@ -96,6 +98,81 @@ func load_level(level_x: int, level_y: int = 0) -> Dictionary:
 	level_cache[cache_key] = definition.duplicate(true)
 	current = definition
 	terrain = level_terrain
+	error = ""
+	return current
+
+
+func load_farm(seed_value: int) -> Dictionary:
+	## Arène séparée, volontairement plus petite qu'une planète : un cadre de
+	## roche et quatre piliers dessinent la Faille, sans objectif ni base alien.
+	## Le terrain est construit ici, pas généré depuis un niveau de campagne.
+	if not load_data():
+		return {}
+	var arena := TerrainGenerator.new()
+	arena.level = 0
+	arena.seed = seed_value
+	arena.width = FARM_WIDTH
+	arena.height = FARM_HEIGHT
+	arena.octaves = 5
+	arena.noise_seed = seed_value
+	arena.ground.clear()
+	arena.tiles.clear()
+	var rock_cells: Dictionary = {}
+	for x in range(FARM_WIDTH):
+		arena.ground.append([])
+		arena.tiles.append([])
+		arena.ground[x].resize(FARM_HEIGHT)
+		arena.tiles[x].resize(FARM_HEIGHT)
+		for y in range(FARM_HEIGHT):
+			arena.ground[x][y] = 0
+			arena.tiles[x][y] = 255
+	# Bordure pleine : le vaisseau reste dans l'arène et le rendu montre une
+	# paroi continue plutôt qu'une carte de planète répétée.
+	for x in range(FARM_WIDTH):
+		rock_cells[Vector2i(x, 0)] = true
+		rock_cells[Vector2i(x, FARM_HEIGHT - 1)] = true
+	for y in range(FARM_HEIGHT):
+		rock_cells[Vector2i(0, y)] = true
+		rock_cells[Vector2i(FARM_WIDTH - 1, y)] = true
+	# Quatre blocs de couverture, symétriques et toujours à l'écart du centre
+	# de spawn. Leur présence casse les lignes de tir sans fermer l'arène.
+	for origin in [Vector2i(4, 5), Vector2i(12, 5), Vector2i(4, 12), Vector2i(12, 12)]:
+		for dx in range(2):
+			for dy in range(2):
+				rock_cells[origin + Vector2i(dx, dy)] = true
+	for cell in rock_cells:
+		var x := (cell as Vector2i).x
+		var y := (cell as Vector2i).y
+		arena.ground[x][y] = 1
+		# Variante 0 = intérieur plein de l'atlas de terrain.
+		arena.tiles[x][y] = 0
+	arena.solid_cells = rock_cells.size()
+	var world_size := arena.world_size()
+	current = {
+		"farm": true,
+		"x": -1,
+		"y": 0,
+		"number": 0,
+		"seed": seed_value,
+		"width": FARM_WIDTH,
+		"height": FARM_HEIGHT,
+		"worldSize": [world_size.x, world_size.y],
+		"bounds": {
+			"left": 12,
+			"right": world_size.x - 12,
+			"up": 12,
+			"down": world_size.y - 12,
+		},
+		"shipStart": [world_size.x / 2.0, (FARM_HEIGHT - 1) * CELL],
+		# Aucun objectif réel : la cible est gardée très loin pour que les
+		# systèmes de ciblage n'aient jamais à la considérer comme active.
+		"lair": [world_size.x / 2.0, -100000.0],
+		"rewardCrystals": 0,
+		"guaranteedContainers": 0,
+		"containerChance": 0.0,
+		"terrain": arena.summary(),
+	}
+	terrain = arena
 	error = ""
 	return current
 

@@ -10,8 +10,9 @@ La reconstruction Windows est jouable, les systèmes principaux sont couverts
 par des tests reproductibles, les 128 niveaux se chargent et se configurent,
 et les conditions de victoire/défaite ont été exercées. En revanche, la
 validation Android physique est **absente**, plusieurs écrans de l'APK
-original ne sont pas reproduits, l'IAP et les niveaux de modules 11–20 ne le
-sont pas non plus, et une session humaine complète n'a pas été jouée.
+original ne sont pas reproduits, l'IAP ne l'est pas, et une session humaine complète n'a pas été jouée.
+Les niveaux 11–20 des armes sont désormais calculés et proposés ; ils restent
+à valider sur appareil.
 
 Le projet n'est donc **pas déclaré entièrement conforme** à l'APK original.
 Les différences et impossibilités de vérification sont listées explicitement
@@ -58,14 +59,15 @@ La liste détaillée, les priorités et les preuves figurent dans
 
 ## 4. Différences importantes non résolues
 
-- écrans `details` et `recordsRoom` absents de l'application (des symboles
-  statiques existent, mais ils ne constituent pas des écrans fonctionnels) ;
-  `mainMenu`, `winroom`, `trophyRoom` et `craft` sont désormais routés.
+- écrans `details` et `recordsRoom` partiels (route et scène présentes,
+  fiche de planète et records locaux incomplets) ; `mainMenu`, `winroom`,
+  `trophyRoom` et `craft` sont routés.
 - modules premium visibles mais non achetables, paquets de cristaux absents ;
-- niveaux de modules plafonnés à 10 alors que les récompenses originales
-  mentionnent `maxLevel = 20` ;
+- niveaux 11–20 des armes désormais proposés, avec des valeurs calculées
+  depuis le modèle AS3 à valider sur appareil ;
 - trophées enregistrés mais écran/raccordements incomplets ;
-- pas de sélecteur de langue EN/RU ;
+- sélecteur de langue EN/FR/RU présent dans le menu et les réglages ;
+  couverture des libellés encore partielle ;
 - plusieurs approximations graphiques et de trajectoires de boss ;
 - aucune vidéo de gameplay original fournie, donc timings, difficulté,
   trajectoires et animations runtime non comparés image par image ;

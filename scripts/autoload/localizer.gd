@@ -1,5 +1,5 @@
 extends Node
-## Sélection de langue persistante pour les tables EN/RU extraites de l'APK.
+## Sélection de langue persistante : anglais, français et russe.
 ##
 ## `DataStore` reste le propriétaire des textes ; cet autoload centralise le
 ## choix de langue, le valide contre les données embarquées et notifie les
@@ -9,7 +9,7 @@ signal language_changed(language: String)
 
 const SETTINGS_PATH := "user://galaxy_siege_locale.json"
 const DEFAULT_LANGUAGE := "default"
-const SUPPORTED: Array[String] = ["default", "ru"]
+const SUPPORTED: Array[String] = ["default", "fr", "ru"]
 
 var language := DEFAULT_LANGUAGE
 
@@ -45,7 +45,13 @@ func cycle_language() -> String:
 
 
 func label() -> String:
-	return "RU" if language == "ru" else "EN"
+	match language:
+		"fr":
+			return "FR"
+		"ru":
+			return "RU"
+		_:
+			return "EN"
 
 
 func text(key: String) -> String:
@@ -58,7 +64,7 @@ func _apply(value: String, persist: bool) -> bool:
 		return false
 	var changed := language != next
 	language = next
-	if persist:
+	if persist and not App.test_mode:
 		var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 		if file != null:
 			file.store_string(JSON.stringify({"language": language}) + "\n")

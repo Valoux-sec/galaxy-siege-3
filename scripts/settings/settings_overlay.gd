@@ -48,9 +48,17 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	set_process(true)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
 	# Écouter les changements de langue pour rafraîchir l'UI
 	Localizer.language_changed.connect(_on_language_changed)
+	if is_inside_tree():
+		_grab_initial_focus.call_deferred()
+
+
+func _grab_initial_focus() -> void:
+	if is_inside_tree():
+		grab_focus()
 
 
 func _process(delta: float) -> void:
@@ -64,16 +72,14 @@ func _draw() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		if _touch_active:
-			return
+		_touch_active = false
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		_update_hover(motion.position)
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
-		if _touch_active:
-			return
+		_touch_active = false
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -110,6 +116,16 @@ func _gui_input(event: InputEvent) -> void:
 			else:
 				back_requested.emit()
 			accept_event()
+
+
+func cancel_confirm() -> bool:
+	## Ferme la confirmation sans quitter les réglages (bouton retour Android).
+	if not show_confirm:
+		return false
+	show_confirm = false
+	_hover_key = ""
+	queue_redraw()
+	return true
 
 
 func _update_hover(position: Vector2) -> void:

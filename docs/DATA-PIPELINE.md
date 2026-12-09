@@ -35,7 +35,8 @@ sur les mêmes entrées produisent des fichiers identiques.
 | `Data/symbols.json` | 289 symboles `id → nom`, dossier de frames, taille | `symbolClass/symbols.csv` |
 | `Data/sounds.json` | 62 sons : index, classe, id de caractère, MP3, taille | `2_sounds_xml.bin` + `sounds/*.mp3` |
 | `Data/fonts.json` | 2 polices bitmap (155/189 glyphes) + TTF | `4_fonts_xml.bin` + `fonts/*.ttf` |
-| `Data/texts.json` | 140 clés, sections `default` et `ru` | `3_text_txt*.bin` |
+| `Data/texts.json` | 143 clés, sections `default` et `ru` | `3_text_txt*.bin` |
+| `Data/texts_fr.json` | 143 clés françaises ajoutées par la reconstruction | traduction manuelle |
 | `Data/class_registry.json` | `classID → nom de classe` | `7_classes_xml.bin` |
 | `Data/modules.json` | 17 types : prix, ordre des paramètres, croissance, visuel, déblocages | `Player.as`, `ParametersSet.as`, `Module.as` |
 | `Data/enemies.json` | tailles, génération, vagues, plafond d'ennemis | `Alien*.as`, `Wave.as`, `Galaxy.as` |

@@ -44,6 +44,14 @@ func _ready() -> void:
 	size = Vector2(App.STAGE_SIZE)
 	# Écouter les changements de langue pour rafraîchir l'UI
 	Localizer.language_changed.connect(_on_language_changed)
+	if is_inside_tree():
+		_grab_initial_focus.call_deferred()
+
+
+func _grab_initial_focus() -> void:
+	## Le noeud peut avoir été retiré entre-temps (navigation rapide).
+	if is_inside_tree():
+		grab_focus()
 
 
 func set_state(value: ShipState) -> void:
@@ -76,16 +84,16 @@ func _draw() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		if _touch_active:
-			return
+		# Un vrai mouvement souris reprend la main après un toucher : sans
+		# cela, la souris resterait ignorée jusqu'au rechargement de l'écran.
+		_touch_active = false
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		_update_hover(motion.position)
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
-		if _touch_active:
-			return
+		_touch_active = false
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -134,7 +142,8 @@ func _key_at(position: Vector2) -> String:
 
 
 func _begin_press(position: Vector2) -> void:
-	grab_focus()
+	if is_inside_tree():
+		grab_focus()
 	mouse_position = position
 	_pressed_key = _key_at(position)
 	_hover_key = _pressed_key

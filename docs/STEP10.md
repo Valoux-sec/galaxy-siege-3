@@ -86,21 +86,21 @@ invalide, un JSON invalide et le maintien de l'état antérieur.
   car `trophyRoom` réutilise le nom `container` à deux niveaux : masquer la
   rangée de trophées sans effacer le fond de la `DescriptionPane`.
 
-### 2.5 Ce qui a été examiné et volontairement laissé
+### 2.5 Ce qui a été examiné
 
 - **`GameplayScene.reset()` / `winroom`** : le `WinRoom.as` original appelle
   `GameplayScene.reset()`, qui vide la progression de partie et recharge un
-  hangar neuf ; les trophées permanents survivent. La reconstruction valide
-  `WINNER`, sauvegarde puis revient au menu **sans effacer le profil**. Cette
-  différence est conservative et documentée ; l'automatiser détruirait un
-  profil sans confirmation et n'a pas été improvisé dans cette passe.
+  hangar neuf ; les trophées permanents survivent. La reconstruction applique
+  désormais ce reset après `WINNER`, sauvegarde immédiatement le profil neuf
+  et conserve les trophées (voir le registre de l'étape 10).
 - **`KILL3BOSS`** n'est pas branché sur un signal `boss_destroyed` distinct ;
   il est validé au gain, ce qui revient au même tant que le cœur est
   l'objectif de chaque niveau. La dépendance exacte à l'événement est notée
   dans le registre.
-- **`details` et `recordsRoom`** restent non reconstruits ; `craft` est décrit ci-dessous.
-- **IAP**, classement Google Play, paquets de cristaux et niveaux de modules
-  11–20 restent hors périmètre.
+- **`details` et `recordsRoom`** sont partiels (route et scène présentes, fiche et records locaux incomplets) ; `craft` est décrit ci-dessous.
+- **IAP**, classement Google Play et paquets de cristaux restent hors
+  périmètre ; les niveaux 11–20 des armes sont désormais calculés et proposés,
+  avec des valeurs à valider sur appareil.
 - Les animations de notification de trophée (toile d'étoiles, défilement
   automatique, `showAnimationSound`) ne sont pas rejouées ; l'écran et les
   interactions de base le sont.
@@ -174,7 +174,7 @@ distribution atteignable plafonne à `R+G+B == engineers`. La fabrication
 refuse au-delà, ainsi que les cristaux manquants, et un `+` grisé (plus de
 cristal de cette couleur) ne fait plus rien.
 
-Contrôles : `--verify-progress` **217 / 217** (cas `craft`, 37 contrôles,
+Contrôles à l'étape 10 : `--verify-progress` **217 / 217** (cas `craft`, 37 contrôles,
  dont une fabrication de niveau 37 relue depuis une sauvegarde),
 `--verify-hangar-ui` **134 / 134** (répartition, limite, alerte, aperçu,
 fabrication, cristaux épuisés, commandes, description et compteur dans
@@ -446,7 +446,7 @@ vertes (détail au § 3 et dans `docs/TECHNICAL.md`).
 > commune (`HD_TURRET_*`, `uses_hd_turret_art`, `hd_turret_override_metrics`) :
 > 60 px visibles, bouche ~46 px et arrière ~-14 px, avec un pivot propre à
 > chaque PNG (239 px sur les Riffle 1024×1024). Les compteurs 480/480 sont
-> ceux de l'étape 10, la suite courante en compte 528.
+> ceux de l'étape 10, la suite courante en compte 597.
 
 ### 2.12 Tourelle LASER niveau 2 (5 décembre 2026)
 
@@ -626,16 +626,16 @@ Elles ne sont plus présentes dans le dossier courant ; voir
 
 ### Différences fonctionnelles
 
-1. `details` et `recordsRoom` ne sont pas reconstruits ; `mainMenu`,
-   `trophyRoom`, `winroom` et `craft` le sont désormais.
-2. Le `reset` final de `GameplayScene` n'est pas appliqué par `winroom`.
+1. `details` et `recordsRoom` restent partiels ; `mainMenu`, `trophyRoom`,
+   `winroom` et `craft` sont portés.
+2. Le `reset` final de `GameplayScene` est désormais appliqué par `winroom` (profil neuf sauvegardé, trophées conservés).
 3. IAP, paquets de cristaux, publicité récompensée et classement Google Play
    sont absents ou remplacés par une explication honnête.
-4. Les niveaux de modules 11–20 ne sont pas proposés.
+4. Les niveaux 11–20 des armes 10/15/30 sont désormais proposés ; les valeurs sont calculées depuis le modèle AS3 et restent à valider sur appareil.
 5. Les animations de trophée (auto-défilement, étoiles, son de révélation) et
    les notifications Android ne sont pas reproduites.
-6. Le sélecteur de langue EN/RU reste absent.
-7. Le retour depuis `winroom` va au menu ; l'original ferme les scènes et
+6. Le sélecteur de langue EN/FR/RU est présent dans le menu et les réglages ; la couverture des libellés reste partielle.
+7. Le retour depuis `winroom` va au hangar ; l'original ferme les scènes et
    réinitialise la partie.
 8. La carte se parcourt par pas, pas par défilement continu.
 9. Les récompenses de fin de niveau sont choisies dans une interface

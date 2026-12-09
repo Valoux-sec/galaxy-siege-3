@@ -56,9 +56,9 @@ absent/non conforme, **NV** non vérifiable.
 | F28 | HUD de partie | captures jeu, contrôles de ressources graphiques | **P** |
 | F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, 18 contrôles | **P** (animations/notifications absentes) |
 | F30 | Achats intégrés, paquets de cristaux | volontairement absents | **NC** |
-| F31 | Niveaux de modules 11–20 | catalogue plafonné à 10 | **NC** |
-| F32 | Langues EN/RU | 140 textes EN et 140 RU dans les données ; aucun sélecteur | **P** |
-| F33 | `details`, `recordsRoom` | aucun écran fonctionnel | **NC** |
+| F31 | Niveaux de modules 11–20 | catalogue 20 pour 10/15/30 ; statistiques 11–20 calculées, à valider | **P** (validation) |
+| F32 | Langues EN/FR/RU | 143 textes par langue ; sélecteur EN/FR/RU dans le menu et les réglages, couverture partielle | **P** |
+| F33 | `details`, `recordsRoom` | `details` squelette, `records` partiel | **P** (partiel) |
 | F34 | Session de jeu complète, du lancement à la fin | non jouée manuellement | **NV** |
 | F35 | Version Windows installable et stable | exe autonome, lancements de validation, 0 crash observé | **P** (pas de test longue durée/FPS) |
 | F36 | Version Android installable et tactile | APK release/debug et AAB signé construits ; aucun appareil/émulateur | **NV** |
