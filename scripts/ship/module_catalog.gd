@@ -4,8 +4,11 @@ extends RefCounted
 ##
 ## `Data/ship_modules.json` est généré par `tools/build_ship_data.py` à partir
 ## de `Data/modules.json` et de `docs/module_stats.json` (variante B). Les
-## statistiques des niveaux 2 à 10 sont calculées, pas observées : le catalogue
+## statistiques des niveaux 2 à 20 sont calculées, pas observées : le catalogue
 ## conserve donc le drapeau `calculated` et ne prétend pas les valider.
+##
+## `AwardRecord.as` propose les armes 10/15/30 jusqu'au niveau 20 ; les autres
+## types restent plafonnés à 10 (ou à leur plafond propre pour 50/55/56/57).
 
 const DATA_PATH := "res://Data/ship_modules.json"
 const EXPECTED_TYPES := [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57]
@@ -13,6 +16,10 @@ const PORT_SIZE_DEFAULT := 13
 ## `Module.updateView` initialise `delay` à 90 avant son switch ; le type 50
 ## (`CRAFTED`) ne le remplace pas.
 const CRAFTED_DELAY := 90
+## Plafonds de `AwardRecord.as` et de `Module.updateView()`. Le type 50 est
+## fabriqué jusqu'au niveau 38 (R+G+B-2 avec 40 ingénieurs au maximum).
+const MAX_LEVELS := {10: 20, 15: 20, 30: 20, 50: 38}
+const DEFAULT_MAX_LEVEL := 10
 
 var types: Dictionary = {}
 var type_order: Array = []
@@ -71,6 +78,10 @@ func has_type(type_id: int) -> bool:
 	return types.has(str(type_id))
 
 
+func max_level_for(type_id: int) -> int:
+	return int(MAX_LEVELS.get(type_id, DEFAULT_MAX_LEVEL))
+
+
 func get_type(type_id: int) -> Dictionary:
 	var value: Variant = types.get(str(type_id), {})
 	return value if typeof(value) == TYPE_DICTIONARY else {}
@@ -82,9 +93,9 @@ func make_module(type_id: int, level: int = 1, location: String = "store",
 	if not has_type(type_id):
 		return null
 	# Les modules fabriqués (type 50) dépassent le niveau 10 : CraftRoom.as crée
-	# `Module.getNew(50, R+G+B-2, ...)`, soit jusqu'au niveau 37 avec 39
-	# ingénieurs. Leurs statistiques viennent de R/G/B, jamais du niveau.
-	if level < 1 or (type_id != 50 and level > 10):
+	# `Module.getNew(50, R+G+B-2, ...)`, soit jusqu'au niveau 38 avec 40
+	# ingénieurs. Les armes 10/15/30 suivent le plafond 20 d'AwardRecord.as.
+	if level < 1 or level > max_level_for(type_id):
 		return null
 	var data := get_type(type_id)
 	var stats := stats_for(type_id, level, crafted)
@@ -113,7 +124,7 @@ func make_module(type_id: int, level: int = 1, location: String = "store",
 
 
 func stats_for(type_id: int, level: int, crafted: Dictionary = {}) -> Dictionary:
-	if not has_type(type_id):
+	if not has_type(type_id) or level < 1 or level > max_level_for(type_id):
 		return {}
 	var data := get_type(type_id)
 	if type_id == 50:

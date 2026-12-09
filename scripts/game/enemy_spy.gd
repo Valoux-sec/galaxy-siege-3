@@ -54,6 +54,9 @@ func update_logic(context: Dictionary) -> void:
 			if module != null and position.distance_to(module.position) <= sqrt(80000.0):
 				_take_target(module, context)
 	elif phase == 1:
+		if target == null:
+			phase = 0
+			return
 		var delta := target.position - position
 		if delta.length() <= 40.0:
 			_attach(context)

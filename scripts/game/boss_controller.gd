@@ -213,11 +213,12 @@ func _update_parts(frame: int, context: Dictionary) -> void:
 				if population < 120:
 					var spawn_small: Callable = context.get("spawn_small", Callable())
 					if spawn_small.is_valid():
-						spawn_small.call(part.position, part.rotation)
-						part.attack_count += 1
-						attack_events.append({
-							"type": "egg_spawn", "frame": frame,
-							"part": part.profile_id, "position": [part.position.x, part.position.y]})
+						var spawned = spawn_small.call(part.position, part.rotation)
+						if spawned != null:
+							part.attack_count += 1
+							attack_events.append({
+								"type": "egg_spawn", "frame": frame,
+								"part": part.profile_id, "position": [part.position.x, part.position.y]})
 				part.reset_attack_delay(rng)
 				part.visual_frame = 1
 		elif part.role == "boss_shooter":
@@ -232,8 +233,7 @@ func _update_parts(frame: int, context: Dictionary) -> void:
 						"part": part.profile_id, "target": target.module_id})
 				part.reset_attack_delay(rng)
 				part.visual_frame = 1
-		if part.profile_id == "lair_egg" and part.visual_frame == 1:
-			part.visual_frame = 0
+
 
 
 func _build_hazards() -> void:

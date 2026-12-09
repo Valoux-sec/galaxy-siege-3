@@ -25,7 +25,7 @@ Build réexporté après l'intégration des châssis par niveau : le niveau 1 co
 > build plus récent mais cassé (`reward_recovery_tests.gd` ne se parse pas) :
 > ne pas s'en servir comme référence.
 
-Contrôles de cette passe : `--verify-game` **528/528**, code 0, et
+Contrôles de ce binaire du 6 décembre (instantané, pas l'arbre courant) : `--verify-game` **528/528**, code 0, et
 `--verify-hangar-ui` **274/274**, code 0, dans l'éditeur et sur le binaire
 `GalaxySiege3.exe` de la racine. Le châssis niveau 10 est bien chargé
 (`baseniveau10.png`, 970×970 réduit à 156×150 avec mipmaps) ; les neuf châssis 2 à 10 sont contrôlés à l'échelle 3× (conformité à leur source vérifiée dans l'éditeur), et le niveau 37 est ramené au châssis 10. Le contrôle des châssis a été renforcé après l'export (comparaison des neuf textures chargées à leur source réduite, module type 50 niveau 37 passé par `module_layers`) : il passe dans l'éditeur, 528/528, comme la variante précédente sur le binaire.
@@ -161,11 +161,12 @@ dette technique documentée, pas la présence des dossiers de développement.
 
 | Contrôle | Résultat |
 | --- | --- |
-| Suites logiques courantes | **2 948 contrôles, 0 échec** — total des 12 suites exécutées le 7 décembre 2026 : ship 194, hangar-ui 297, game 572, enemies 894, audio 105, generators 72, progress 298, screens 62, modules 43, map-nav 98, crystal-return 258, reward-recovery 55 ; `--verify-data` charge 12 JSON, 0 référence non résolue |
+| Suites logiques du binaire du 6 décembre | **2 948 contrôles, 0 échec** — total des 12 suites exécutées le 7 décembre 2026 sur ce binaire : ship 194, hangar-ui 297, game 572, enemies 894, audio 105, generators 72, progress 298, screens 62, modules 43, map-nav 98, crystal-return 258, reward-recovery 55 ; `--verify-data` charge 12 JSON, 0 référence non résolue |
 | Audit des 128 niveaux | **128/128, 1 408 contrôles, 0 échec** |
 | Scènes statiques | **11/11** sous seuils — 11 rendus régénérés puis comparés le 5 décembre 2026 ; 4 zones portrait exclues des seuils, métriques brutes dans `raw` ; mesure distincte des suites logiques |
-| Windows | binaire courant : `--verify-game` 572/572, `--verify-hangar-ui` 297/297, `--verify-modules` 43/43 et `--verify-ship` 194/194, code 0 ; `--verify-data` 12 JSON, 0 référence non résolue ; `--verify-screens` 62/62 ; capture réelle du menu vérifiée en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 |
+| Windows | binaire du 6 décembre : `--verify-game` 572/572, `--verify-hangar-ui` 297/297, `--verify-modules` 43/43 et `--verify-ship` 194/194, code 0 ; `--verify-data` 12 JSON, 0 référence non résolue ; `--verify-screens` 62/62 ; capture réelle du menu vérifiée en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 |
 | Sauvegarde Windows | JSON valide, profil neuf, corruption `.bak` récupérée |
+| Arbre courant (8 décembre 2026) | **3 517 contrôles, 0 échec** (14 suites + audit 128 niveaux), dont `--verify-game` 604/604, `--verify-farm` 81/81 et `--verify-reward-recovery` 60/60 — voir `TECHNICAL.md` ; les lignes « binaire du 6 décembre » ci-dessus décrivent l'ancien exécutable |
 | APK release/debug + AAB | contrôles statiques et signatures OK ; AAB courant validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 

@@ -58,13 +58,11 @@ des approximations et des validations impossibles dans cet environnement.
 
 ## 4. Différences restantes
 
-- `details` et `recordsRoom` ne sont pas reconstruits ; `craft` existe et est fonctionnel ;
-- `GameplayScene.reset()` final n'est pas appliqué après `winroom` ;
+- `details` reste une fiche de lecture partielle et `recordsRoom` n'est pas reconstruit ; `craft` existe et est fonctionnel ;
 - IAP, paquets de cristaux et classement Google Play absents ;
-- niveaux de modules 11–20 non proposés ;
 - animations de trophées/notifications non reproduites ;
-- langues EN/RU sans sélecteur ;
-- retour `winroom` au menu au lieu de fermer les scènes ;
+- couverture EN/FR/RU partielle malgré un sélecteur fonctionnel ;
+- retour `winroom` au hangar plutôt qu'au menu ;
 - carte par pas plutôt que scroll continu ;
 - terrain fBm, RNG AS3, glow et certaines frames/trajectoires de boss
   approximés ;

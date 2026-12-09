@@ -2,9 +2,10 @@ extends Control
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Écran final `winroom`, atteint après la victoire du niveau 127.
 ##
-## WinRoom.as valide le trophée WINNER à l'affichage puis ferme toutes les
-## scènes. La reconstruction conserve la sauvegarde et revient au menu
-## principal ; aucun niveau supplémentaire n'est inventé.
+## WinRoom.as valide le trophée WINNER à l'affichage puis exécute
+## `GameplayScene.reset()`. La reconstruction applique ce reset immédiatement,
+## en conservant les trophées permanents, puis revient au hangar ; aucun
+## niveau supplémentaire n'est inventé.
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const OVERLAY := preload("res://scripts/menu/winroom_overlay.gd")
@@ -16,6 +17,7 @@ var _stage: Control = null
 var _base_view: Control = null
 var _render_mode := false
 var _configured := false
+var _reset_applied := false
 var _save_path := SAVE_PATH
 
 
@@ -65,10 +67,17 @@ func setup(params: Dictionary) -> void:
 		if not state.load_from_file(_save_path) or state.modules.is_empty():
 			state = ShipState.create_default(catalog)
 	Audio.enter_scene("winroom")
-	if state != null and state.give_achievement("WINNER"):
-		Audio.play_sfx(1)
+	if state != null:
+		if state.give_achievement("WINNER"):
+			Audio.play_sfx(1)
 		if not _render_mode:
-			state.save_to_file(_save_path)
+			# Ordre original : giveIt("WINNER") puis reset immédiat. Le reset
+			# est écrit tout de suite pour survivre à un kill pendant l'écran.
+			_reset_applied = state.reset_after_win()
+			if _reset_applied:
+				_persist_state()
+			else:
+				push_warning("[WinRoom] reset impossible : %s" % state.error)
 	queue_redraw()
 
 
@@ -79,14 +88,14 @@ func _layout_stage() -> void:
 
 
 func _on_close_requested() -> void:
-	if _render_mode:
+	if _render_mode or state == null:
 		return
-	if state != null:
-		# Comportement original : GameplayScene.reset() efface la progression
-		# de partie (cristaux, niveaux complétés, modules débloqués, etc.)
-		# mais conserve le vaisseau. Le trophée WINNER reste validé.
-		state._reset_progress()
-		state.save_to_file(_save_path)
+	# Le reset a déjà été appliqué et sauvegardé à l'affichage. On persiste à
+	# nouveau les éventuelles modifications puis on retourne au hangar.
+	if not _reset_applied:
+		_reset_applied = state.reset_after_win()
+	if _reset_applied:
+		_persist_state()
 	Router.goto("hangar", {"state": state})
 
 
@@ -98,8 +107,22 @@ func handle_back() -> bool:
 
 
 func handle_app_pause() -> void:
+	## Si l'écriture immédiate du reset a échoué, la pause est une seconde
+	## occasion de la persister avant un éventuel kill du processus.
 	if not _render_mode and state != null:
-		state.save_to_file(_save_path)
+		if not _reset_applied:
+			_reset_applied = state.reset_after_win()
+		if _reset_applied:
+			_persist_state()
+
+
+func _persist_state() -> bool:
+	if _render_mode or state == null:
+		return true
+	if state.save_reset_to_file(_save_path):
+		return true
+	push_warning("[WinRoom] sauvegarde impossible : %s" % state.error)
+	return false
 
 
 func set_preview_state(value: ShipState) -> void:

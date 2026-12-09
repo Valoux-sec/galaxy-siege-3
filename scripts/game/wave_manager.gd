@@ -19,6 +19,9 @@ var global_started := false
 var spawn_callback: Callable
 var population_callback: Callable
 var active_spawn_rng: AS3Random = null
+## Vrai pendant l'appel de spawn d'une vague globale : `Wave.spawnGlobal`
+## ignore le plafond local de 130 unités, contrairement aux vagues locales.
+var active_global_spawn := false
 var wave_banner := ""
 var banner_frames := 0
 var camera_lock_frames := 0
@@ -129,7 +132,8 @@ func update(progress: float) -> void:
 func _spawn(kind: String, plan: Dictionary) -> void:
 	# Le même état Random sert au tirage de taille puis à spawnAlienAtSide
 	# (x, ordre, rotation, vitesses), comme l'unique Random de l'AS3.
-	active_spawn_rng = _global_rng if plan.get("kind", "local") == "global" else _local_rng
+	active_global_spawn = plan.get("kind", "local") == "global"
+	active_spawn_rng = _global_rng if active_global_spawn else _local_rng
 	if plan.get("kind", "local") == "global":
 		global_spawned += 1
 	else:

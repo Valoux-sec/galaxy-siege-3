@@ -306,7 +306,7 @@ et ne doivent pas être présentés comme validés :
    grille s'arrêtent net, alors que `MScrollLayer` laissait un dépassement
    élastique dans l'AS3. Les captures au repos partent d'un décalage nul ;
    `map-parallax` fixe un décalage constant, indépendant du temps.
-6. **Langues** : les textes EN/RU extraits sont disponibles dans les données ;
+6. **Langues** : les textes EN/FR/RU sont disponibles dans les données ;
    l'interface de cette étape utilise le jeu de textes par défaut. Aucun
    sélecteur de langue n'a été ajouté.
 7. **Trophées** : `SAVE20`, `BUILD45` et `UPGRADE20` sont enregistrés dans le

@@ -11,6 +11,9 @@ extends RefCounted
 ## les transitions d'état et les deux fins de partie.
 
 const GrabberSpec := preload("res://scripts/game/grabber_spec.gd")
+## Marge visuelle exigée entre deux disques de planètes dans les contrôles de
+## décor. C'est une exigence de qualité, pas un paramètre de rendu.
+const BACKGROUND_GAP := 18.0
 
 var checks: Array = []
 var failures: Array = []
@@ -31,6 +34,7 @@ func run() -> Dictionary:
 		_check("catalogue chargé", false, catalog.error)
 		return _report()
 	_test_levels()
+	_test_background_planets()
 	_test_level_determinism()
 	_test_ship_configurations()
 	_test_ship_movement()
@@ -191,6 +195,184 @@ func _test_levels() -> void:
 	_check("lair ouvert", not level.terrain.is_ground_cell(9, 16))
 	_check("terrain non vide", level.terrain.solid_cells > 0, str(level.terrain.solid_cells))
 	_check("autotiles calculés", level.terrain.cleared_isolated >= 0)
+	_end()
+
+
+func _test_background_planets() -> void:
+	## Le décor planétaire est un tore plus grand que l'écran, rempli au hasard
+	## pour chaque seed. L'écart minimal est imposé à la génération, donc aucun
+	## disque ne peut en recouvrir un autre ; le champ défile en continu avec la
+	## caméra et se répète hors écran, sans saut ni couture visible.
+	## On vérifie les 128 seeds de campagne, des seeds arbitraires (dont la
+	## Faille) et un balayage de caméras atteignables, pas seulement une capture.
+	_start("décor de fond sans superposition")
+	var controller := _controller(_default_state())
+	var view := GameView.new()
+	var stage := Vector2(App.STAGE_SIZE)
+	var count_ok := true
+	var overlap_count := 0
+	var dynamic_overlap_count := 0
+	var overlap_detail := ""
+	var min_start_discs := 99
+	var empty_frames := 0
+	var min_planet_radius := INF
+	var max_texture_radius := 0.0
+	# Le test garde son propre plancher d'espacement : abaisser l'écart de
+	# génération ne peut pas affaiblir silencieusement l'assertion.
+	var gap := maxf(BACKGROUND_GAP, GameView.PLANET_GAP)
+	for texture_id in [28, 29, 30]:
+		var planet_texture := HangarAssets.texture(texture_id)
+		var natural := HangarAssets.display_size(planet_texture) \
+			if planet_texture != null else Vector2(110, 110)
+		max_texture_radius = maxf(max_texture_radius,
+			maxf(natural.x, natural.y) * 0.5)
+	# Le tore doit dépasser l'écran de deux rayons, sinon une planète serait
+	# coupée en deux par la couture à l'instant du rebouclage.
+	var max_radius := max_texture_radius * GameView.PLANET_MAX_SCALE
+	var seam_ok := GameView.PLANET_FIELD.x >= stage.x + 2.0 * max_radius \
+		and GameView.PLANET_FIELD.y >= stage.y + 2.0 * max_radius
+	var torus_distance := func(a: Vector2, b: Vector2) -> float:
+		## Distance minimale sur le tore : replier chaque axe revient à
+		## comparer toutes les copies du champ.
+		var delta := a - b
+		delta.x = minf(absf(delta.x), GameView.PLANET_FIELD.x - absf(delta.x))
+		delta.y = minf(absf(delta.y), GameView.PLANET_FIELD.y - absf(delta.y))
+		return delta.length()
+	var seeds: Array = []
+	for level_x in range(128):
+		seeds.append(level_x * 17 + 266226)
+	for extra in [0, 1, 2, 3, 42, 777, 1332, 266226, 999999, 424242]:
+		seeds.append(extra)
+	# Bornes réelles de la caméra : le balayage reste dans des positions
+	# atteignables en jeu, au lieu d'un champ arbitraire hors niveau.
+	var bounds := controller.level.current.get("bounds", {}) as Dictionary
+	var camera_min := Vector2(float(bounds.get("left", 12.0)),
+		float(bounds.get("up", 12.0)))
+	var camera_max := Vector2(
+		maxf(camera_min.x, float(bounds.get("right", 900.0)) - stage.x - 10.0),
+		maxf(camera_min.y, float(bounds.get("down", 2100.0)) - stage.y))
+	var layouts := {}
+	var max_continuity_error := 0.0
+	var continuity_samples := 0
+	var seam_copy_ok := true
+	for seed_value in seeds:
+		controller.state.seed = int(seed_value)
+		view.controller = controller
+		view._planet_seed = -1
+		view._ensure_planets()
+		var planets: Array = view._planets
+		if planets.size() != GameView.PLANET_COUNT:
+			count_ok = false
+		var signature := ""
+		for a in range(planets.size()):
+			var pa: Dictionary = planets[a]
+			var center_a: Vector2 = pa["base"]
+			var radius_a := float(pa["radius"])
+			min_planet_radius = minf(min_planet_radius, radius_a)
+			signature += "%d,%d:%d;" % [int(center_a.x), int(center_a.y),
+				int(pa["texture"])]
+			for b in range(a + 1, planets.size()):
+				var pb: Dictionary = planets[b]
+				var minimum := radius_a + float(pb["radius"]) + gap
+				var distance := float(torus_distance.call(center_a,
+					pb["base"] as Vector2))
+				if distance < minimum:
+					overlap_count += 1
+					if overlap_detail.is_empty():
+						overlap_detail = "seed %d : %.1f < %.1f" % [int(seed_value),
+							distance, minimum]
+		layouts[signature] = true
+		# Contrôle sur les copies réellement dessinées, à plusieurs caméras :
+		# c'est le rendu visible qui est validé, pas seulement la génération.
+		var start_discs := 0
+		for value in planets:
+			var planet := value as Dictionary
+			start_discs += view.planet_draw_positions(planet,
+				view._planet_anchor).size()
+		min_start_discs = mini(min_start_discs, start_discs)
+		for step in range(9):
+			var camera := camera_min.lerp(camera_max, float(step) / 8.0)
+			var discs: Array = []
+			for value in planets:
+				var planet := value as Dictionary
+				for point in view.planet_draw_positions(planet, camera):
+					discs.append([point, float(planet["radius"])])
+			if discs.is_empty():
+				empty_frames += 1
+			for a in range(discs.size()):
+				for b in range(a + 1, discs.size()):
+					var da: Array = discs[a]
+					var db: Array = discs[b]
+					var minimum := float(da[1]) + float(db[1]) + gap
+					if (da[0] as Vector2).distance_to(db[0]) < minimum:
+						dynamic_overlap_count += 1
+		# Défilement continu : entre deux caméras voisines, les copies
+		# réellement dessinées avancent de la distance attendue. Un rebouclage
+		# plein écran ou une butée produirait ici un saut mesurable.
+		for value in planets:
+			var planet := value as Dictionary
+			var previous := view.planet_draw_positions(planet, Vector2.ZERO)
+			for step in range(1, 41):
+				var camera := Vector2(float(step) * 7.0, float(step) * 3.0)
+				var current := view.planet_draw_positions(planet, camera)
+				if not previous.is_empty() and not current.is_empty():
+					continuity_samples += 1
+					var best := INF
+					for point_a in previous:
+						for point_b in current:
+							best = minf(best,
+								(point_a as Vector2).distance_to(point_b))
+					var expected := Vector2(7.0, 3.0).length() \
+						* GameView.PLANET_PARALLAX
+					max_continuity_error = maxf(max_continuity_error,
+						absf(best - expected))
+				previous = current
+		# Planète de contrôle à cheval sur le bord gauche : sa copie doit
+		# rester dessinée pendant toute la traversée de la couture. Un culling
+		# limité à la copie principale la ferait disparaître ici.
+		var seam_planet := {"base": Vector2(4.0, 240.0), "radius": 80.0}
+		var seam_previous := view.planet_draw_positions(seam_planet, Vector2.ZERO)
+		if seam_previous.is_empty():
+			seam_copy_ok = false
+		for step in range(1, 41):
+			var camera := Vector2(float(step) * 7.0, float(step) * 3.0)
+			var current := view.planet_draw_positions(seam_planet, camera)
+			if current.is_empty():
+				seam_copy_ok = false
+				break
+			var best := INF
+			for point_a in seam_previous:
+				for point_b in current:
+					best = minf(best, (point_a as Vector2).distance_to(point_b))
+			var expected := Vector2(7.0, 3.0).length() * GameView.PLANET_PARALLAX
+			max_continuity_error = maxf(max_continuity_error, absf(best - expected))
+			continuity_samples += 1
+			seam_previous = current
+	_check("%d planètes par seed sur %d seeds" % [GameView.PLANET_COUNT,
+		seeds.size()], count_ok)
+	_check("aucune planète ne se chevauche sur les %d seeds" % seeds.size(),
+		overlap_count == 0,
+		overlap_detail if not overlap_detail.is_empty() else str(overlap_count))
+	_check("aucune superposition après balayage caméra", dynamic_overlap_count == 0,
+		str(dynamic_overlap_count))
+	# Ce contrôle rend le balayage caméra non vacu : une régression qui
+	# n'affiche plus rien, ou des planètes réduites à zéro, échoue ici.
+	_check("planètes visibles à l'écran",
+		min_start_discs >= GameView.PLANET_START_VISIBLE \
+			and empty_frames == 0 and min_planet_radius > 0.0,
+		"%d disque(s) au départ, %d caméra(s) vide(s), rayon minimal %.1f px" \
+			% [min_start_discs, empty_frames, min_planet_radius])
+	_check("défilement continu sans saut",
+		max_continuity_error < 0.001 and continuity_samples > 0 and seam_copy_ok,
+		"écart maximal %.4f px sur %d transitions, couture %s" \
+			% [max_continuity_error, continuity_samples, str(seam_copy_ok)])
+	_check("couture du tore hors écran", seam_ok,
+		"champ %s, rayon maximal %.1f" % [str(GameView.PLANET_FIELD), max_radius])
+	_check("disposition variable selon la seed",
+		layouts.size() >= seeds.size() * 99 / 100,
+		"%d dispositions pour %d seeds" % [layouts.size(), seeds.size()])
+	view.free()
+	controller.cleanup()
 	_end()
 
 
@@ -917,8 +1099,21 @@ func _test_special_modules() -> void:
 		return
 	_check("types 55/56/57 marqués boutons", nuke.is_button
 		and heal.is_button and call.is_button)
-	_check("couche de bouton dans l'art", _button_layer_count(nuke) == 1
-		and _button_layer_count(heal) == 1 and _button_layer_count(call) == 1)
+	var button_draw_ok := true
+	for source in [nuke_source, heal_source, call_source]:
+		for value in HangarAssets.module_layers(source, state.ship_level):
+			var layer := value as Dictionary
+			var texture := layer.get("texture", null) as Texture2D
+			if texture == null or not bool(layer.get("button", false)):
+				continue
+			var drawn := HangarAssets.display_size(texture) \
+				* (layer.get("scale", Vector2.ONE) as Vector2)
+			if not drawn.is_equal_approx(Vector2(41, 41)):
+				button_draw_ok = false
+	_check("couche de bouton dans l'art à sa taille logique",
+		_button_layer_count(nuke) == 1 and _button_layer_count(heal) == 1
+		and _button_layer_count(call) == 1 and button_draw_ok,
+		"taille %s" % button_draw_ok)
 	_check("clic sur le bouton détecté",
 		controller.pressed_module_button(nuke.position) == nuke)
 	_check("clic hors du bouton ignoré",

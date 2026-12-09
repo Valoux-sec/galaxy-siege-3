@@ -40,19 +40,21 @@ test en validation.
 12. `details` n'a qu'un bouton retour (fiche et musique 41 absentes) ; `records`
     affiche des records locaux partiels. `mainMenu`, `trophyRoom`, `winroom` et
     `craft` sont routés.
-13. `GameplayScene.reset()` final absent : la progression de partie est
-    conservée après `winroom`, alors que l'AS3 la vide.
+13. Reset final de `winroom` : appliqué dès l'affichage et persisté
+    immédiatement, avec conservation des trophées ; le retour ouvre le hangar
+    au lieu de fermer les scènes comme l'AS3.
 14. IAP et paquets de cristaux absents ; modules premium visibles mais non
     achetables.
-15. Niveaux de modules 11–20 non proposés.
+15. Niveaux 11–20 proposés pour les armes 10/15/30 ; leurs statistiques sont
+    calculées avec le modèle AS3, pas encore validées sur appareil.
 16. Animations de trophées (auto-scroll, étoiles, son de révélation) et
     notifications Android non reproduites.
-17. Langues EN/RU présentes ; le sélecteur existe, mais la couverture et la
+17. Langues EN/FR/RU présentes ; le sélecteur existe, mais la couverture et la
     persistance restent partielles.
 18. Navigation de carte continue implémentée et testée en headless, mais non
     validée sur appareil tactile.
 19. Textes et overlays d'interface calés sur captures, sans pixel-diff.
-20. Le retour de `winroom` ouvre le menu au lieu de fermer les scènes.
+20. Le retour de `winroom` ouvre le hangar au lieu de fermer les scènes.
 
 ## 4. Approximations techniques
 

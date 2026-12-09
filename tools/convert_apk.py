@@ -37,6 +37,24 @@ CONTROL = DATA / "control"
 
 SOURCE_APK = ROOT / "galaxy-siege-3.apk"
 SOURCE_SWF = ROOT / "apk-work" / "apk" / "assets" / "Executorandroid.swf"
+FRENCH_OVERLAY = DATA / "texts_fr.json"
+
+# Corrections de fond conservées dans le générateur : le texte de l'APK
+# annonce le niveau 10 alors que le trophée UPGRADE20 est accordé au niveau 20.
+TEXT_CORRECTIONS = {
+    "default": {
+        "AG_UPGRADE20": "for upgrade weapon 20 level",
+        "AN_UPGRADE20": "upgrade weapon 20 level",
+    },
+    "ru": {
+        "AG_UPGRADE20": "за улучшение оружия до 20 уровня",
+        "AN_UPGRADE20": "улучшите оружие до 20 уровня",
+    },
+    "fr": {
+        "AG_UPGRADE20": "pour avoir amélioré une arme au niveau 20",
+        "AN_UPGRADE20": "améliorer une arme au niveau 20",
+    },
+}
 
 
 # --------------------------------------------------------------------------
@@ -441,10 +459,19 @@ def main() -> int:
     sounds = parse_sounds(symbols)
     fonts = parse_fonts(symbols)
     texts = parse_texts()
+    for language, corrections in TEXT_CORRECTIONS.items():
+        if language == "fr":
+            continue
+        texts["languages"].get(language, {}).update(corrections)
     gameplay = gameplay_data()
     modules = module_records()
 
     DATA.mkdir(parents=True, exist_ok=True)
+    french = (json.loads(FRENCH_OVERLAY.read_text(encoding="utf-8"))
+              if FRENCH_OVERLAY.exists() else {})
+    text_keys = {lang: len(entries) for lang, entries in texts["languages"].items()}
+    if french:
+        text_keys["fr"] = len(french)
     outputs = {}
     outputs.update({"registry": write_json("class_registry.json", classes)})
     outputs.update({"scenes": write_json("scenes.json", scenes)})
@@ -454,6 +481,12 @@ def main() -> int:
     outputs.update({"sounds": write_json("sounds.json", sounds)})
     outputs.update({"fonts": write_json("fonts.json", fonts)})
     outputs.update({"texts": write_json("texts.json", texts)})
+    if french:
+        outputs["textsFr"] = {
+            "file": FRENCH_OVERLAY.name,
+            "bytes": FRENCH_OVERLAY.stat().st_size,
+            "sha256": sha256(FRENCH_OVERLAY),
+        }
     outputs.update({"modules": write_json("modules.json", modules)})
     outputs.update({"enemies": write_json("enemies.json", gameplay["enemies"])})
     outputs.update({"levels": write_json("levels.json", gameplay["levels"])})
@@ -478,12 +511,13 @@ def main() -> int:
             "symbols": len(symbols["symbols"]),
             "sounds": len(sounds["sounds"]),
             "fonts": len(fonts["fonts"]),
-            "textKeys": {lang: len(entries) for lang, entries in texts["languages"].items()},
+            "textKeys": text_keys,
             "modules": len(modules["types"]),
         },
         "outputs": outputs,
         "notes": [
-            "Donnees issues de l'APK 1.1.0 (Adobe AIR) : aucune valeur inventee.",
+            "Donnees issues de l'APK 1.1.0 (Adobe AIR) : aucune valeur inventee pour l'anglais et le russe.",
+            "Le français est une traduction ajoutee par la reconstruction, dans Data/texts_fr.json.",
             "Les scènes HISTORY:* (états d'undo de l'éditeur) sont exclues.",
             "Les achats intégrés sont exclus : modules premium documentés, acquisition non définie.",
             "Rendu de contrôle : lancer un serveur local à la racine (python -m http.server).",

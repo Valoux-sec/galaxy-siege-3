@@ -50,12 +50,19 @@ var repair_waves: Array = []
 var support_wings: Array = []
 var special_events: Array = []
 var title := ""
+## Mode Faille : aucune planète, aucun objectif, aucun boss. Le directeur de
+## vagues de FarmRun remplace WaveManager et les récompenses de campagne.
+var farm_mode := false
+var farm_seed := 0
+var farm_result: Dictionary = {}
 
 
 func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 		autostart: bool = true) -> bool:
 	if ship_state == null:
 		return false
+	farm_mode = false
+	farm_result.clear()
 	if not level.load_data():
 		return false
 	var level_data := level.load_level(level_x, level_y)
@@ -95,6 +102,57 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	state.phase_changed.connect(_on_state_phase)
 	if autostart:
 		start()
+	return true
+
+
+func setup_farm(ship_state: ShipState, seed_value: int = 424242) -> bool:
+	## Même vaisseau, mêmes modules et mêmes collisions que les planètes, mais
+	## une arène dédiée et un directeur infini. `state.level_x` reste -1 : rien
+	## dans `complete_level`, `award_choices` ou les trophées ne peut être
+	## déclenché par une session de Faille.
+	if ship_state == null:
+		return false
+	if not level.load_data():
+		return false
+	var level_data := level.load_farm(seed_value)
+	if level_data.is_empty():
+		return false
+	farm_mode = true
+	farm_seed = seed_value
+	farm_result.clear()
+	state = GameState.new()
+	state.configure(level_data, seed_value, 0)
+	ship.setup(ship_state)
+	ship.position = level.ship_start(ship.height)
+	ship.update_module_positions()
+	ship.current_fuel = float(ship.total_fuel)
+	objective.setup(level.lair_position())
+	projectiles.setup(level.terrain.world_size())
+	weapons.setup(ship, projectiles)
+	environment.setup(level_data, level.terrain, ship_state)
+	enemies.setup(level_data, ship, projectiles, health, state, environment,
+		objective, weapons, Callable(self, "damage_ship_module"), seed_value)
+	enemies.effects = effects
+	# Ne pas enregistrer l'objectif lointain : il n'existe aucun cœur alien
+	# dans la Faille, et les tourelles ne doivent pas consommer un verrou de
+	# ciblage dessus.
+	camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
+	camera_speed = Vector2.ZERO
+	_clamp_camera()
+	pointer_down = false
+	module_hit_events.clear()
+	objective_events.clear()
+	audio_events.clear()
+	queued_audio.clear()
+	nuclear_blasts.clear()
+	repair_waves.clear()
+	for wing in support_wings:
+		(wing as SupportWing).release()
+	support_wings.clear()
+	special_events.clear()
+	title = "FAILLE DE CRISTAUX"
+	state.phase_changed.connect(_on_state_phase)
+	start()
 	return true
 
 
@@ -168,11 +226,12 @@ func step() -> void:
 	if ship.current_fuel <= 0.0 and not ship.fuel_alerted:
 		ship.fuel_alerted = true
 		audio_events.append({"id": 25, "volume": 1.0})
-	# Le cœur s'éveille à moins de 500 x 300 px, avant les IA ennemies.
-	var activated := objective.update_activation(ship.position, state.time_frames)
-	if activated:
-		objective_events.append({"type": "activated", "frame": state.time_frames})
-		objective_activated.emit()
+	if not farm_mode:
+		# Le cœur s'éveille à moins de 500 x 300 px, avant les IA ennemies.
+		var activated := objective.update_activation(ship.position, state.time_frames)
+		if activated:
+			objective_events.append({"type": "activated", "frame": state.time_frames})
+			objective_activated.emit()
 	enemies.set_camera(camera)
 	# Les cibles sont recalées avant le contexte : les disques de collision des
 	# boucliers sont ceux de cette frame, comme les cercles dessinés.
@@ -192,7 +251,8 @@ func step() -> void:
 	enemies.post_projectiles(state.time_frames)
 	health.regen_shields(ship, state.time_frames)
 	environment.update(ship, state)
-	_resolve_objective()
+	if not farm_mode:
+		_resolve_objective()
 	_update_camera()
 
 
@@ -376,6 +436,10 @@ func damage_ship_module(module_id: String, amount: int,
 	if module == null:
 		return result
 	var applied := int(result.get("applied", 0))
+	if farm_mode and enemies != null and enemies.farm != null and applied > 0:
+		# La série de la Faille se casse à la première touche, même si le
+		# module survit : c'est le risque qui rend l'extraction intéressante.
+		enemies.farm.on_ship_damage(applied)
 	var destroyed := bool(result.get("destroyed", false))
 	if applied > 0 and destroyed:
 		# Module.onDie : explosion du module puis son 37 ; l'alerte 25 suit
@@ -441,6 +505,7 @@ func cleanup() -> void:
 	objective = null
 	enemies = null
 	level = null
+	farm_result.clear()
 	# Détacher le système d'effets : le nœud est libéré par l'écran juste après.
 	effects = null
 	module_hit_events.clear()
@@ -460,6 +525,21 @@ func screen_ship_position() -> Vector2:
 
 func objective_screen_position() -> Vector2:
 	return objective.position - camera
+
+
+func farm_extract() -> bool:
+	if not farm_can_extract():
+		return false
+	return state.extract()
+
+
+func farm_can_extract() -> bool:
+	## L'extraction n'est ouverte qu'après le départ de la première vague, et
+	## reste possible pendant l'intermission (moment naturel pour partir).
+	if not farm_mode or state == null or not state.is_playing() or enemies == null:
+		return false
+	var farm := enemies.farm
+	return farm != null and not farm.finished and farm.phase != "prep"
 
 
 func crystals_display() -> int:
@@ -486,6 +566,8 @@ func snapshot() -> Dictionary:
 		"moduleHits": module_hit_events.size(),
 		"objectiveEvents": objective_events.duplicate(true),
 		"special": special_summary(),
+		"farm": farm_mode,
+		"farmRun": enemies.farm.snapshot() if enemies != null and enemies.farm != null else {},
 	}
 
 

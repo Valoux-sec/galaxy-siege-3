@@ -90,7 +90,7 @@ engine/system/formatTime.as,engine.system,formatTime,Moteur AS3,remplacé,script
 engine/system/getNextPowerOfTwo.as,engine.system,getNextPowerOfTwo,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
 engine/system/getObjectByName.as,engine.system,getObjectByName,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
 engine/system/Keys.as,engine.system,Keys,Entrées,porté,GameScreen / overlays,"Clavier, clic, échappement et suppression."
-engine/system/MLocale.as,engine.system,MLocale,Texte,partiel,DataStore / Localizer,"Tables EN/RU chargées ; aucun écran ne change de langue, interface surtout français/anglais."
+engine/system/MLocale.as,engine.system,MLocale,Texte,partiel,DataStore / Localizer,"Tables EN/FR/RU chargées ; sélecteur dans le menu et les réglages, couverture partielle des libellés."
 engine/system/MT.as,engine.system,MT,Rendu,remplacé,TextureGenerator,Utilitaires de texture Flash remplacés.
 engine/system/randItem.as,engine.system,randItem,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
 engine/system/randItemRemove.as,engine.system,randItemRemove,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
@@ -166,10 +166,10 @@ gameObjects/scenes/CraftRoom.as,gameObjects.scenes,CraftRoom,Scène,partiel,Craf
 gameObjects/scenes/GameplayScene.as,gameObjects.scenes,GameplayScene,Scène,porté,GameController / GameScreen,"Boucle de niveau, ressources, vagues, boss, récompenses et sauvegarde ; HUD reconstruit, pas la timeline AS3."
 gameObjects/scenes/Hangar.as,gameObjects.scenes,Hangar,Scène,partiel,HangarScreen / HangarOverlay / ShipState,"Grille 9×5, glisser-déposer, achat/vente, conteneurs, port et ingénieurs ; tutoriels et animations de décor absents."
 gameObjects/scenes/MainMenu.as,gameObjects.scenes,MainMenu,Scène,partiel,MainMenuScreen / MainMenuOverlay,"Continuer, trophées, réglages, classement Google Play (indisponible) ; logo animé non rejoué."
-gameObjects/scenes/MapScene.as,gameObjects.scenes,MapScene,Scène,partiel,MapScreen / MapOverlay / MapModel,"128 niveaux, étoiles, verrous, liens, navigation et parallaxe de grille ; bouton info ouvrant un panneau local, écran details absent."
-gameObjects/scenes/PlanetDetails.as,gameObjects.scenes,PlanetDetails,Scène,absent,aucun,La route `details` existe mais `scenes/details.tscn` est absente ; musique 41 et objets associés non utilisés.
-gameObjects/scenes/SettingsScene.as,gameObjects.scenes,SettingsScene,Scène,porté,SettingsScreen / SettingsOverlay,"Volume musique/FX, retour, confirmation de remise à zéro ; pas de sélecteur de langue."
-gameObjects/scenes/WinRoom.as,gameObjects.scenes,WinRoom,Scène,partiel,WinRoomScreen / WinRoomOverlay,"Écran final et trophée WINNER ; l'original appelle `GameplayScene.reset()` (effacement du profil), la reconstruction conserve la sauvegarde."
+gameObjects/scenes/MapScene.as,gameObjects.scenes,MapScene,Scène,partiel,MapScreen / MapOverlay / MapModel,"128 niveaux, étoiles, verrous, liens, navigation et parallaxe de grille ; bouton info ouvrant une fiche `details` partielle."
+gameObjects/scenes/PlanetDetails.as,gameObjects.scenes,PlanetDetails,Scène,partiel,DetailsScreen / DetailsOverlay,"Route et scène présentes ; fiche de lecture partielle, musique 41 et objets associés non utilisés."
+gameObjects/scenes/SettingsScene.as,gameObjects.scenes,SettingsScene,Scène,porté,SettingsScreen / SettingsOverlay,"Volume musique/FX, sélecteur EN/FR/RU persistant, retour, confirmation de remise à zéro."
+gameObjects/scenes/WinRoom.as,gameObjects.scenes,WinRoom,Scène,porté,WinRoomScreen / WinRoomOverlay,"Écran final et trophée WINNER ; `GameplayScene.reset()` est appliqué, le profil neuf est sauvegardé et les trophées sont conservés."
 gameObjects/Ship.as,gameObjects,Ship,Vaisseau,porté,ShipController / ShipState,"Modules, moteurs, carburant, vitesse, dégâts et validation du vaisseau."
 gameObjects/ShipWave.as,gameObjects,ShipWave,Modules,porté,RepairWave,"Vague de réparation du module 56, soin et son 38."
 gameObjects/ShopItem.as,gameObjects,ShopItem,Boutique,partiel,ShopScreen / ShopOverlay,"Groupes, prix cristaux et achat ; IAP premium et packs de cristaux absents, `Coin.spawn` non repris."

@@ -4,7 +4,8 @@ class_name SceneView
 ##
 ## Règles reprises du viewer HTML et vérifiées dans MSprite.as / MFillSprite.as :
 ## - texture centrée sur l'origine du nœud, décalée de -mid ;
-## - taille naturelle de la frame (les PNG FFDec sont recadrés) ;
+## - taille logique de la frame (les PNG FFDec sont recadrés ; les boutons
+##   HD gardent leur taille d'origine) ;
 ## - MFillSprite : UV répétés x_repeat/y_repeat sur la surface ;
 ## - scaleX/scaleY seulement (`scale` est redondant) ;
 ## - libReference : on dessine les enfants de l'objet référencé ;
@@ -47,6 +48,7 @@ var _missing_textures: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
 
@@ -228,7 +230,7 @@ func _draw_animation(attrs: Dictionary, alpha: float, node_name: String = "") ->
 					draw_texture_rect(texture, Rect2(position, Vector2(tile_width, tile_height)),
 						false, Color(1, 1, 1, alpha))
 	else:
-		var natural := texture.get_size()
+		var natural := HangarAssets.display_size(texture)
 		var position := offset - natural / 2.0
 		draw_texture_rect(texture, Rect2(position, natural), false, Color(1, 1, 1, alpha))
 	return true
@@ -284,11 +286,21 @@ func _texture_for(sprite: Dictionary, frame: int) -> Texture2D:
 	var index := clampi(frame, 0, frame_count - 1) + 1
 	var directory := str(sprite.get("dir", ""))
 	var path := "%s/%s/%d.png" % [App.SPRITE_DIR, directory, index]
+	var hd_path := HangarAssets.hd_button_path(directory, index - 1)
 
 	if _texture_cache.has(path):
 		return _texture_cache[path] as Texture2D
 
-	var texture := App.load_texture(path)
+	var texture: Texture2D = null
+	if ResourceLoader.exists(hd_path):
+		var size_value: Variant = sprite.get("size", [])
+		var size: Array = size_value if typeof(size_value) == TYPE_ARRAY else []
+		var logical := Vector2(
+			float(size[0]) if size.size() > 0 else 0.0,
+			float(size[1]) if size.size() > 1 else 0.0)
+		texture = HangarAssets.hd_button_texture(directory, index - 1, logical)
+	if texture == null:
+		texture = App.load_texture(path)
 	if texture == null:
 		if not _missing_textures.has(path):
 			push_warning("[SceneView] texture manquante : %s" % path)

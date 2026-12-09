@@ -10,8 +10,8 @@ extends Control
 ## donc représentés par leurs propres PV.
 ##
 ## Le panneau de victoire reproduit `LevelCongrats` / `win_panel` (objet 133)
-## extrait de l'APK : fond MSlice9, titre, deux récompenses avec modules
-## tournés (-90°), flèches, boutons de choix et OK.
+## extrait de l'APK : fond MSlice9, bilan, une ou deux cartes de récompense
+## (module tourné -90°) et bouton de validation.
 
 const BACK_RECT := Rect2(748, 421, 64, 52)
 const POINTER_TEXTURE := 98
@@ -21,43 +21,42 @@ const JOYSTICK_TEXTURE := 32
 const FUEL_TOP := 114
 const FUEL_BAR := 112
 const FUEL_CAP := 113
+## Bouton d'extraction de la Faille, entre le HUD de gauche et les cristaux.
+## Le panneau de cristaux commence vers x=666 : le bouton s'arrête à 648 pour
+## garder une marge visible, même à l'échelle 1x du stage.
+const FARM_EXTRACT_RECT := Rect2(536, 12, 112, 34)
 
-# LevelCongrats / win_panel constants (from extracted APK object)
-const WIN_PANEL_CENTER := Vector2(375, 230)
-const WIN_PANEL_SCALE_X := 8.0
-const WIN_PANEL_SCALE_Y := 5.0
-const WIN_TITLE_POS := Vector2(375, 101)
-const WIN_OK_POS := Vector2(375, 336)
-const WIN_OK_RECT := Rect2(345, 310, 60, 52)
-const WIN_REWARD_BTN_LEFT := Vector2(250, 336)
-const WIN_REWARD_BTN_RIGHT := Vector2(500, 336)
-const REWARD_RECTS := [Rect2(252, 314, 316, 32), Rect2(252, 350, 316, 32)]
+# LevelCongrats / win_panel : rectangle de contenu unique, centré sur la
+# scène (410, 240). Le dessin et les zones cliquables (game_screen) dérivent
+# tous de ces constantes, donc ils ne peuvent pas se désaligner.
+const WIN_PANEL_RECT := Rect2(158, 70, 504, 340)
+const WIN_OK_RECT := Rect2(380, 316, 60, 52)
 const WIN_REWARD_BTN_RECT_SIZE := Vector2(60, 52)
-const WIN_MODULE_LEFT_POS := Vector2(200, 266)
-const WIN_MODULE_RIGHT_POS := Vector2(450, 266)
-const WIN_MODULE_SCALE := 0.8
+# Les cartes restent dans la zone sombre du panneau (bord intérieur bas à
+# ~383) : leur bas à 380 ne recouvre jamais le cadre clair.
+const WIN_CARD_SIZE := Vector2(210, 160)
+const WIN_CARD_TOP_LEFT := Vector2(182, 220)
+const WIN_CARD_TOP_RIGHT := Vector2(428, 220)
+## Contenu d'une carte, mesuré depuis son haut : tout suit la carte.
+const WIN_CARD_ICON_Y := 36.0
+const WIN_CARD_NAME_Y := 78.0
+const WIN_CARD_LEVEL_Y := 91.0
+const WIN_CARD_BUTTON_Y := 122.0
+const WIN_MODULE_SCALE := 0.7
 const WIN_MODULE_ROTATION := -PI / 2.0  # -90°
-const WIN_ARROW_LEFT_POS := Vector2(300, 266)
-const WIN_ARROW_RIGHT_POS := Vector2(550, 266)
-const WIN_HIGHLIGHT_LEFT_POS := Vector2(250, 266)
-const WIN_HIGHLIGHT_RIGHT_POS := Vector2(500, 266)
 const WIN_SLICE9_ANIM := 10
-const WIN_TITLE_ANIM := 5
 const WIN_BTN_ANIM := 144
-const WIN_ARROW_ANIM := 1
-const WIN_HIGHLIGHT_ANIM := 1
 
 var controller: GameController = null
 var mouse_position := Vector2.ZERO
 var reward_options: Array = []
+var farm_confirm := false
 var reward_error := ""
 var _flash := 0.0
 var _fuel_alert_timer := 0.0
 
-# LevelCongrats animation state
+# Animation du panneau de fin (halo des cartes, bouton au survol).
 var _win_time := 0.0
-var _win_module_anims := [0, 0]  # frame index for mb1/mb2
-var _win_highlight_anims := [0, 0]  # frame index for a1/a2
 
 
 func _ready() -> void:
@@ -74,7 +73,9 @@ func set_controller(value: GameController) -> void:
 
 
 func set_reward_options(options: Array) -> void:
-	reward_options = options.duplicate(true)
+	# Référence partagée avec GameScreen : dessin, survol et clic lisent la
+	# même liste, ils ne peuvent pas diverger.
+	reward_options = options
 	queue_redraw()
 
 
@@ -85,6 +86,8 @@ func set_reward_error(message: String) -> void:
 
 func reset_win_time() -> void:
 	_win_time = 0.0
+	# Une erreur de la partie précédente ne doit pas réapparaître ici.
+	reward_error = ""
 
 
 func show_fuel_alert() -> void:
@@ -117,7 +120,62 @@ func _draw_hud() -> void:
 	_draw_back_button()
 	if OS.has_feature("mobile"):
 		_draw_joystick()
-	_draw_objective_pointer()
+	if controller.farm_mode:
+		_draw_farm_hud()
+	else:
+		_draw_objective_pointer()
+
+
+func _draw_farm_hud() -> void:
+	var farm := controller.enemies.farm if controller.enemies != null else null
+	if farm == null:
+		return
+	var panel := Rect2(12, 12, 286, 54)
+	draw_rect(panel, Color(0.035, 0.07, 0.11, 0.9), true)
+	draw_rect(panel, Color(0.38, 0.9, 0.78, 0.55), false, 1.0)
+	var font := HangarAssets.font()
+	var headline := "FAILLE  ·  PRÉPARATION"
+	if farm.wave > 0:
+		headline = "FAILLE  ·  VAGUE %02d" % farm.wave
+	draw_string(font, Vector2(22, 30), headline,
+		HORIZONTAL_ALIGNMENT_LEFT, 266, 12, Color(0.78, 0.98, 0.9, 0.98))
+	draw_string(font, Vector2(22, 47), "SÉRIE x%d  ·  BUTIN %d" % [farm.combo,
+		int(farm.pending_crystals) + controller.environment.crystals_collected],
+		HORIZONTAL_ALIGNMENT_LEFT, 266, 10, Color(0.72, 0.86, 0.92, 0.9))
+	if farm.phase == "prep":
+		draw_string(font, Vector2(22, 59), "DÉPART DANS %d" % ceili(farm.timer / 60.0),
+			HORIZONTAL_ALIGNMENT_LEFT, 266, 8, Color(1.0, 0.78, 0.46, 0.86))
+	elif farm.phase == "intermission":
+		draw_string(font, Vector2(22, 59), "PRÊT POUR LA VAGUE SUIVANTE",
+			HORIZONTAL_ALIGNMENT_LEFT, 266, 8, Color(0.48, 0.92, 0.72, 0.86))
+	_draw_farm_extract_button()
+
+
+func _draw_farm_extract_button() -> void:
+	## Le bouton n'apparaît que pendant une vague : on ne peut pas extraire
+	## depuis l'écran de fin, et un clic ne doit pas doubler la sortie.
+	if not controller.farm_can_extract():
+		return
+	var hovered := FARM_EXTRACT_RECT.has_point(mouse_position)
+	draw_rect(FARM_EXTRACT_RECT, Color(0.16, 0.11, 0.05, 0.95) if not hovered
+		else Color(0.32, 0.22, 0.08, 0.98), true)
+	draw_rect(FARM_EXTRACT_RECT, Color(1.0, 0.72, 0.34, 0.95 if hovered else 0.65),
+		false, 1.0)
+	draw_string(HangarAssets.font(), FARM_EXTRACT_RECT.position + Vector2(0, 22),
+		"CONFIRMER" if farm_confirm else "EXTRAIRE",
+		HORIZONTAL_ALIGNMENT_CENTER, FARM_EXTRACT_RECT.size.x, 11,
+		Color(1.0, 0.9, 0.66, 0.98))
+	draw_string(HangarAssets.font(), FARM_EXTRACT_RECT.position + Vector2(0, 32),
+		"CLIQUER À NOUVEAU" if farm_confirm else "100 % DU BUTIN",
+		HORIZONTAL_ALIGNMENT_CENTER, FARM_EXTRACT_RECT.size.x, 6,
+		Color(1.0, 0.78, 0.46, 0.78))
+
+
+func set_farm_confirm(value: bool) -> void:
+	if farm_confirm == value:
+		return
+	farm_confirm = value
+	queue_redraw()
 
 
 func _draw_crystals() -> void:
@@ -158,7 +216,7 @@ func _draw_fuel() -> void:
 		_draw_centered(cap, Vector2(804, 383), 0.0, Vector2.ONE, Color(1, 1, 1, 1))
 	if ratio < 0.18:
 		var alpha := 0.35 + 0.35 * sin(_flash * 7.0)
-		draw_string(HangarAssets.font(), Vector2(782, 430), "FUEL",
+		draw_string(HangarAssets.font(), Vector2(782, 430), DataStore.get_text("FUEL", "default"),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1, 0.55, 0.3, alpha))
 
 
@@ -221,110 +279,218 @@ func _draw_objective_pointer() -> void:
 
 
 func _draw_end_panel() -> void:
+	if controller.farm_mode:
+		_draw_farm_end_panel()
+		return
 	var won := controller.state.phase == GameState.Phase.WON
-	
-	# Fond semi-transparent
-	draw_rect(Rect2(0, 0, 820, 480), Color(0.015, 0.025, 0.045, 0.82))
-	
-	# Panel central MSlice9 (animation 10) - position et échelle exactes du win_panel
+	var font := HangarAssets.font()
+	# Cadencé au dessin (1/60 s par image) et non à l'horloge : les rendus de
+	# référence restent identiques d'une exécution à l'autre.
+	_win_time += 1.0 / 60.0
+
+	# Voile : le niveau reste lisible derrière, le panneau prend le dessus.
+	draw_rect(Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE)),
+		Color(0.01, 0.02, 0.04, 0.74))
+
+	# Panneau : l'image d'origine `Pic_panel`, étirée sur le rectangle de
+	# contenu. Tout le texte tient dans cette zone sombre ; aucune icône ne le
+	# croise (l'ancien tracé utilisait `Pic_fill_black` comme titre et
+	# recouvrait le panneau d'un rectangle noir).
+	var panel := HangarAssets.texture(WIN_SLICE9_ANIM)
+	if panel != null:
+		draw_texture_rect(panel, WIN_PANEL_RECT, false, Color(1, 1, 1, 0.97))
+
+	var title := "NIVEAU TERMINÉ" if won else "VAISSEAU DÉTRUIT"
+	var title_color := Color(1.0, 0.58, 0.48)
+	if won:
+		title_color = Color(0.62, 1.0, 0.82)
+	draw_string(font, Vector2(WIN_PANEL_RECT.position.x, 112), title,
+		HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x, 20, title_color)
+	draw_string(font, Vector2(WIN_PANEL_RECT.position.x, 132),
+		"SECTEUR %02d  ·  %s" % [controller.state.level_number, _format_time()],
+		HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x, 10,
+		Color(0.62, 0.76, 0.86, 0.92))
+	draw_line(Vector2(WIN_PANEL_RECT.position.x + 42.0, 144.0),
+		Vector2(WIN_PANEL_RECT.end.x - 42.0, 144.0),
+		Color(0.35, 0.72, 0.68, 0.4), 1.0)
+
+	# Bilan : trois lignes courtes sur toute la largeur du panneau. La
+	# dernière finit à y=194 et les cartes commencent à 220, donc les deux ne
+	# se croisent jamais, quelle que soit la longueur des textes.
+	var alive := controller.ship.alive_modules().size()
+	var summary := [
+		"Modules %d / %d   ·   Ressources %d" % [alive,
+			controller.ship.modules.size(),
+			controller.environment.resources_stored],
+	]
+	if won:
+		summary.append("Cristaux %d   ·   Récompense +%d" % [
+			controller.crystals_display(), controller.state.reward_crystals])
+	else:
+		# Une défaite ne verse aucune récompense : ne pas afficher un montant
+		# qui ne sera jamais crédité.
+		summary.append("Cristaux %d   ·   Aucune récompense" %
+			controller.crystals_display())
+	var grabber_level := 0
+	if controller.ship.source_state != null:
+		grabber_level = int(controller.ship.source_state.pending_reward.get(
+			"grabber", 0))
+	if grabber_level > 0:
+		summary.append("%s %d débloqué  ·  à acheter au hangar" % [
+			ProgressRules.module_name(25, 0), grabber_level])
+	else:
+		summary.append("Cœur alien détruit" if won else "Dernière cabine détruite")
+	for index in range(summary.size()):
+		draw_string(font, Vector2(WIN_PANEL_RECT.position.x, 164 + index * 15),
+			summary[index], HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x,
+			11, Color(0.84, 0.92, 0.96, 0.94))
+
+	if reward_options.is_empty():
+		if not won:
+			# Un filet sous le bilan : la zone vide de la défaite reste
+			# structurée, sans inventer un contenu qui n'existe pas.
+			draw_line(Vector2(WIN_PANEL_RECT.position.x + 42.0, 212.0),
+				Vector2(WIN_PANEL_RECT.end.x - 42.0, 212.0),
+				Color(0.35, 0.72, 0.68, 0.4), 1.0)
+			draw_string(font, Vector2(WIN_PANEL_RECT.position.x, 260),
+				"Le vaisseau a été détruit : aucune amélioration à choisir.",
+				HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x, 10,
+				Color(0.9, 0.72, 0.6, 0.9))
+		if not reward_error.is_empty():
+			draw_string(font, Vector2(WIN_PANEL_RECT.position.x,
+				282 if not won else 260), reward_error,
+				HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x, 9,
+				Color(1.0, 0.68, 0.48, 0.95))
+		# Défaite : le bouton ramène au hangar, autant l'annoncer.
+		_draw_end_button(font, "CONTINUER" if won else "RETOUR AU HANGAR")
+		return
+
+	# La consigne sert aussi de ligne d'erreur : elle reste au-dessus des
+	# cartes, jamais sur le cadre du panneau.
+	var caption := "CHOISISSEZ UNE AMÉLIORATION"
+	var caption_color := Color(0.66, 0.95, 0.8, 0.95)
+	if not reward_error.is_empty():
+		caption = reward_error
+		caption_color = Color(1.0, 0.68, 0.48, 0.95)
+	draw_string(font, Vector2(WIN_PANEL_RECT.position.x, 212), caption,
+		HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x, 10, caption_color)
+	# Une seule récompense : carte centrée ; deux : côte à côte. Le rectangle
+	# vient de `reward_card_rect`, le même que celui testé par game_screen.
+	var count := reward_options.size()
+	for index in range(mini(2, count)):
+		_draw_win_reward_slot(index, reward_card_rect(index, count))
+
+
+func _draw_end_button(font: Font, label := "CONTINUER") -> void:
+	## Bouton unique quand il n'y a rien à choisir (défaite, niveau sans
+	## récompense, sortie de Faille). Même géométrie que le clic (WIN_OK_RECT).
+	var hovered := WIN_OK_RECT.has_point(mouse_position)
+	var btn := HangarAssets.texture(WIN_BTN_ANIM, 1 if hovered else 0)
+	if hovered:
+		draw_rect(WIN_OK_RECT.grow(4.0), Color(0.35, 1.0, 0.7, 0.22), true)
+	if btn != null:
+		_draw_centered(btn, WIN_OK_RECT.get_center(), 0.0,
+			Vector2.ONE * (1.05 if hovered else 1.0), Color.WHITE)
+	draw_string(font, Vector2(WIN_PANEL_RECT.position.x, 376), label,
+		HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x, 9,
+		Color(0.72, 0.88, 0.94, 0.92))
+
+
+func _draw_farm_end_panel() -> void:
+	## Panneau de fin dédié : aucune planète, aucun choix de module, aucune
+	## récompense de campagne. Le joueur voit exactement ce qui a été bancarisé.
+	draw_rect(Rect2(0, 0, 820, 480), Color(0.015, 0.025, 0.045, 0.86))
 	var slice9_tex := HangarAssets.texture(WIN_SLICE9_ANIM)
 	if slice9_tex != null:
-		var size := slice9_tex.get_size()
-		draw_set_transform(WIN_PANEL_CENTER, 0.0, Vector2(WIN_PANEL_SCALE_X, WIN_PANEL_SCALE_Y))
-		draw_texture_rect(slice9_tex, Rect2(-size / 2.0, size), false, Color(1, 1, 1, 0.88))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	
-	# Titre (animation 5, grande échelle)
-	var title_tex := HangarAssets.texture(WIN_TITLE_ANIM)
-	if title_tex != null:
-		var size := title_tex.get_size()
-		draw_set_transform(WIN_TITLE_POS, 0.0, Vector2(64.0, 32.0))
-		draw_texture_rect(title_tex, Rect2(-size / 2.0, size), false,
-			Color(0.61, 0.81, 1.0, 1.0))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	
-	if won:
-		# ---- VICTOIRE : LevelCongrats complet ----
-		
-		# Infos de base (secteur, temps, modules, ressources, cristaux)
-		var font := HangarAssets.font()
-		draw_string(font, Vector2(260, 181),
-			"SECTEUR %02d  ·  %s" % [controller.state.level_number, _format_time()],
-			HORIZONTAL_ALIGNMENT_CENTER, 300, 11, Color(0.65, 0.78, 0.88, 0.9))
-		
-		var alive := controller.ship.alive_modules().size()
-		var lines := [
-			"Modules : %d / %d" % [alive, controller.ship.modules.size()],
-			"Ressources récupérées : %d" % controller.environment.resources_stored,
-			"Cristaux : %d" % controller.crystals_display(),
-			"Récompense : %d cristaux" % controller.state.reward_crystals,
-		]
-		var grabber_level := 0
-		if controller.ship.source_state != null:
-			grabber_level = int(controller.ship.source_state.pending_reward.get("grabber", 0))
-		if grabber_level > 0:
-			lines.append("%s %d débloqué (à acheter)" % [
-				ProgressRules.module_name(25, 0), grabber_level])
-		else:
-			lines.append("Cœur alien détruit")
-		
-		var index := 0
-		for line in lines:
-			draw_string(font, Vector2(260, 220 + index * 17), line,
-				HORIZONTAL_ALIGNMENT_CENTER, 300, 11, Color(0.82, 0.9, 0.95, 0.92))
-			index += 1
-		
-		# Deux récompenses module (layout exact win_panel)
-		if not reward_options.is_empty():
-			_win_time += 1.0 / 60.0  # avance animations
-			
-			# Mettre à jour les frames d'animation
-			_win_module_anims[0] = int(_win_time * 8.0) % 8
-			_win_module_anims[1] = int(_win_time * 8.0 + 4) % 8
-			_win_highlight_anims[0] = int(_win_time * 6.0) % 8
-			_win_highlight_anims[1] = int(_win_time * 6.0 + 3) % 8
-			
-			# Récompense gauche (index 0)
-			_draw_win_reward_slot(0, WIN_MODULE_LEFT_POS, WIN_ARROW_LEFT_POS, WIN_HIGHLIGHT_LEFT_POS,
-				WIN_REWARD_BTN_LEFT, _win_module_anims[0], _win_highlight_anims[0])
-			
-			# Récompense droite (index 1 si disponible)
-			if reward_options.size() > 1:
-				_draw_win_reward_slot(1, WIN_MODULE_RIGHT_POS, WIN_ARROW_RIGHT_POS, WIN_HIGHLIGHT_RIGHT_POS,
-					WIN_REWARD_BTN_RIGHT, _win_module_anims[1], _win_highlight_anims[1])
-			
-			# Label "Choisissez une amélioration"
-			draw_string(font, Vector2(252, 306), "Choisissez une amélioration :",
-				HORIZONTAL_ALIGNMENT_LEFT, 316, 10, Color(0.7, 0.96, 0.82, 0.9))
-		else:
-			# Pas de choix : bouton OK centré
-			var btn_tex := HangarAssets.texture(WIN_BTN_ANIM)
-			if btn_tex != null:
-				var hovered := WIN_OK_RECT.has_point(mouse_position)
-				if hovered:
-					draw_rect(WIN_OK_RECT.grow(3.0), Color(0.35, 1.0, 0.7, 0.35), true)
-				_draw_centered(btn_tex, WIN_OK_RECT.get_center(), 0.0,
-					Vector2.ONE * (1.05 if hovered else 1.0),
-					Color(1, 1, 1, 1.0 if hovered else 0.92))
-		
-		if not reward_error.is_empty():
-			draw_string(font, Vector2(252, 393), reward_error,
-				HORIZONTAL_ALIGNMENT_LEFT, 316, 9, Color(1.0, 0.62, 0.45, 0.9))
+		draw_texture_rect(slice9_tex, WIN_PANEL_RECT, false,
+			Color(1, 1, 1, 0.94))
+	var font := HangarAssets.font()
+	var result := controller.farm_result
+	var extracted := bool(result.get("extracted", false))
+	var abandoned := bool(result.get("abandoned", false))
+	var title := "VAISSEAU DÉTRUIT"
+	if extracted:
+		title = "EXTRACTION RÉUSSIE"
+	elif abandoned:
+		title = "FAILLE QUITTÉE"
+	var title_color := Color(0.55, 1.0, 0.78) if extracted else Color(1.0, 0.55, 0.42)
+	draw_string(font, Vector2(210, 120), title, HORIZONTAL_ALIGNMENT_CENTER, 400, 23,
+		title_color)
+	draw_string(font, Vector2(210, 142), "FAILLE DE CRISTAUX  ·  HORS CAMPAGNE",
+		HORIZONTAL_ALIGNMENT_CENTER, 400, 9, Color(0.56, 0.72, 0.8, 0.9))
+	var wave_value := int(result.get("wave", 0))
+	var banked := int(result.get("crystals", 0))
+	var salvage := int(result.get("salvage", 100))
+	var best_combo := int(result.get("maxCombo", 0))
+	var lines := [
+		"Vague atteinte : %d" % wave_value,
+		"Meilleure série : x%d" % best_combo,
+		"Cristaux encaissés : %d" % banked,
+		"Butin conservé : %d %%" % salvage,
+	]
+	for index in range(lines.size()):
+		draw_string(font, Vector2(240, 176 + index * 20), lines[index],
+			HORIZONTAL_ALIGNMENT_CENTER, 340, 13, Color(0.86, 0.94, 0.96, 0.95))
+	if abandoned:
+		draw_string(font, Vector2(214, 268),
+			"Abandon : la moitié du butin non extrait est perdue.",
+			HORIZONTAL_ALIGNMENT_CENTER, 392, 10, Color(1.0, 0.65, 0.48, 0.9))
+	elif not extracted:
+		draw_string(font, Vector2(214, 268),
+			"La moitié du butin non extrait est perdue.",
+			HORIZONTAL_ALIGNMENT_CENTER, 392, 10, Color(1.0, 0.65, 0.48, 0.9))
+	else:
+		draw_string(font, Vector2(214, 268),
+			"Le butin est à l'abri. Reviens quand tu veux.",
+			HORIZONTAL_ALIGNMENT_CENTER, 392, 10, Color(0.55, 0.92, 0.72, 0.9))
+	if bool(result.get("saveFailed", false)):
+		draw_string(font, Vector2(214, 286),
+			"Sauvegarde impossible : le butin reste affiché mais n'est pas garanti.",
+			HORIZONTAL_ALIGNMENT_CENTER, 392, 8, Color(1.0, 0.55, 0.42, 0.95))
+	_draw_end_button(font, "RETOUR À LA FAILLE")
 
 
-func _draw_win_reward_slot(index: int, module_pos: Vector2, arrow_pos: Vector2,
-		highlight_pos: Vector2, btn_pos: Vector2, module_frame: int, highlight_frame: int) -> void:
-	## Dessine un slot de récompense LevelCongrats :
-	## - Module tourné -90° à module_pos (scale 0.8)
-	## - Flèche (animation 1) à arrow_pos
-	## - Highlight pulsé (animation 1) à highlight_pos
-	## - Bouton de choix (animation 144) à btn_pos
+static func reward_card_rect(index: int, count: int) -> Rect2:
+	## Rectangle d'une carte de récompense : centrée quand il n'y a qu'une
+	## proposition, côte à côte sinon. C'est l'unique source de géométrie pour
+	## le dessin, le survol et le clic (`game_screen`).
+	var origin := WIN_CARD_TOP_LEFT
+	if count <= 1:
+		origin = Vector2(WIN_PANEL_RECT.get_center().x - WIN_CARD_SIZE.x / 2.0,
+			WIN_CARD_TOP_LEFT.y)
+	elif index > 0:
+		origin = WIN_CARD_TOP_RIGHT
+	return Rect2(origin, WIN_CARD_SIZE)
+
+
+static func reward_button_rect(index: int, count: int) -> Rect2:
+	var card := reward_card_rect(index, count)
+	return Rect2(card.get_center().x - WIN_REWARD_BTN_RECT_SIZE.x / 2.0,
+		card.position.y + WIN_CARD_BUTTON_Y - WIN_REWARD_BTN_RECT_SIZE.y / 2.0,
+		WIN_REWARD_BTN_RECT_SIZE.x, WIN_REWARD_BTN_RECT_SIZE.y)
+
+
+func _draw_win_reward_slot(index: int, card: Rect2) -> void:
+	## Une carte de récompense : icône du module, nom, niveau proposé et bouton
+	## de choix. Toute la carte est cliquable, comme elle réagit au survol.
 	var option: Dictionary = reward_options[index]
-	var hovered_btn := Rect2(btn_pos - WIN_REWARD_BTN_RECT_SIZE / 2.0, WIN_REWARD_BTN_RECT_SIZE).has_point(mouse_position)
-	
-	# Module preview (comme mb1/mb2 dans win_panel)
 	var type_id := int(option.get("type", -1))
 	var level := int(option.get("level", 1))
+	var hovered := card.has_point(mouse_position)
+	var btn_pos := reward_button_rect(index, reward_options.size()).get_center()
+	var pulse := 0.5 + 0.5 * sin(_win_time * 3.0 + float(index) * 1.7)
+	var accent := Color(0.36, 0.95, 0.72)
+	var icon_center := Vector2(card.get_center().x,
+		card.position.y + WIN_CARD_ICON_Y)
+
+	draw_rect(card, Color(0.05, 0.1, 0.14, 0.92), true)
+	draw_rect(card, Color(accent.r, accent.g, accent.b,
+		0.9 if hovered else 0.28 + 0.12 * pulse), false,
+		2.0 if hovered else 1.0)
+	draw_circle(icon_center, 28.0,
+		Color(0.3, 0.9, 0.7, 0.05 + 0.05 * pulse))
+
+	# Aperçu du module, tourné comme en vol (canon vers le haut).
 	if controller != null and controller.ship.source_state != null:
 		var module := controller.ship.source_state.catalog.make_module(type_id, level)
 		if module != null:
@@ -334,104 +500,50 @@ func _draw_win_reward_slot(index: int, module_pos: Vector2, arrow_pos: Vector2,
 				var texture: Texture2D = layer.get("texture", null)
 				if texture == null:
 					continue
-				var texture_size := texture.get_size()
+				var texture_size := HangarAssets.display_size(texture)
 				var layer_scale: Vector2 = layer.get("scale", Vector2.ONE)
 				var icon_offset: Vector2 = layer.get("offset", Vector2.ZERO)
-				var layer_rotation: float = float(layer.get("rotation", 0.0))
-				# Ignorer la barre de PV statique (même logique que _draw_reward_choice)
+				# La barre de PV statique du module n'a rien à faire ici.
 				if icon_offset == Vector2(-18, 0) and layer_scale == Vector2(1, 1.5):
 					continue
-				# Dans LevelCongrats, le module est tourné de -90° (r = -1.57)
-				draw_set_transform(module_pos, WIN_MODULE_ROTATION,
+				draw_set_transform(icon_center, WIN_MODULE_ROTATION,
 					Vector2(WIN_MODULE_SCALE, WIN_MODULE_SCALE) * layer_scale)
-				draw_texture_rect(texture, Rect2(-texture_size / 2.0, texture_size), false,
-					Color(1, 1, 1, 0.95))
+				draw_texture_rect(texture, Rect2(-texture_size / 2.0, texture_size),
+					false, Color(1, 1, 1, 0.96))
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	
-	# Flèche animée (animation 1, frame variable)
-	var arrow_tex := HangarAssets.texture(WIN_ARROW_ANIM, module_frame)
-	if arrow_tex != null:
-		var size := arrow_tex.get_size()
-		draw_set_transform(arrow_pos, 0.0, Vector2.ONE)
-		draw_texture_rect(arrow_tex, Rect2(-size / 2.0, size), false,
-			Color(1, 1, 1, 0.7))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	
-	# Highlight pulsé (animation 1, frame variable, alpha pulsé)
-	var highlight_tex := HangarAssets.texture(WIN_HIGHLIGHT_ANIM, highlight_frame)
-	if highlight_tex != null:
-		var size := highlight_tex.get_size()
-		var pulse_alpha := 0.57 + 0.2 * sin(_win_time * 4.0 + float(index))
-		draw_set_transform(highlight_pos, 0.0, Vector2.ONE)
-		draw_texture_rect(highlight_tex, Rect2(-size / 2.0, size), false,
-			Color(1, 1, 1, pulse_alpha))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	
-	# Bouton de choix (animation 144)
-	var btn_tex := HangarAssets.texture(WIN_BTN_ANIM)
-	if btn_tex != null:
-		var btn_rect := Rect2(btn_pos - WIN_REWARD_BTN_RECT_SIZE / 2.0, WIN_REWARD_BTN_RECT_SIZE)
-		if hovered_btn:
-			draw_rect(btn_rect.grow(3.0), Color(0.35, 1.0, 0.7, 0.35), true)
-		_draw_centered(btn_tex, btn_pos, 0.0,
-			Vector2.ONE * (1.05 if hovered_btn else 1.0),
-			Color(1, 1, 1, 1.0 if hovered_btn else 0.92))
-	
-	# Nom du module sous le bouton
+
 	var font := HangarAssets.font()
-	var title := ProgressRules.module_name(type_id, level)
-	draw_string(font, btn_pos + Vector2(-90, 55), title,
-		HORIZONTAL_ALIGNMENT_CENTER, 180, 9, Color(0.94, 0.96, 1.0, 0.96))
-	draw_string(font, btn_pos + Vector2(-90, 69),
-		"Niveau %d" % level, HORIZONTAL_ALIGNMENT_CENTER, 180, 8,
-		Color(0.58, 0.82, 0.74, 0.9))
+	draw_string(font, Vector2(card.position.x,
+		card.position.y + WIN_CARD_NAME_Y),
+		ProgressRules.module_name(type_id, 0), HORIZONTAL_ALIGNMENT_CENTER,
+		card.size.x, 11, Color(0.94, 0.97, 1.0, 0.97))
+	draw_string(font, Vector2(card.position.x,
+		card.position.y + WIN_CARD_LEVEL_Y),
+		_reward_level_text(type_id, level), HORIZONTAL_ALIGNMENT_CENTER,
+		card.size.x, 9, Color(0.62, 0.9, 0.78, 0.95))
 
-
-func _draw_reward_choice(index: int, option: Dictionary) -> void:
-	var rect: Rect2 = REWARD_RECTS[index]
-	var hovered := rect.has_point(mouse_position)
-	var pulse := 0.5 + 0.25 * sin(_flash * 6.0 + float(index))
+	var btn_tex := HangarAssets.texture(WIN_BTN_ANIM, 1 if hovered else 0)
 	if hovered:
-		draw_rect(rect.grow(3.0), Color(0.35, 1.0, 0.7, 0.3), true)
-	draw_rect(rect, Color(0.09, 0.16, 0.2, 0.92), true)
-	draw_rect(rect, Color(0.3, 0.92, 0.68, 0.95 if hovered else pulse * 0.7), false,
-		2.0 if hovered else 1.0)
-	var type_id := int(option.get("type", -1))
-	var level := int(option.get("level", 1))
-	var title := ProgressRules.module_name(type_id, level)
-	draw_string(HangarAssets.font(), rect.position + Vector2(12, 16), title,
-		HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 24, 11,
-		Color(0.9, 0.92, 1.0, 0.96))
-	draw_string(HangarAssets.font(), rect.position + Vector2(12, 30),
-		"Niveau %d" % level, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 24, 9,
-		Color(0.58, 0.82, 0.74, 0.9))
-	var module: ShipModule = null
+		draw_rect(Rect2(btn_pos - WIN_REWARD_BTN_RECT_SIZE / 2.0,
+			WIN_REWARD_BTN_RECT_SIZE).grow(4.0),
+			Color(0.35, 1.0, 0.7, 0.22), true)
+	if btn_tex != null:
+		_draw_centered(btn_tex, btn_pos, 0.0,
+			Vector2.ONE * (1.05 if hovered else 1.0), Color.WHITE)
+
+
+func _reward_level_text(type_id: int, level: int) -> String:
+	## LevelCongrats montrait le module actuel puis le module amélioré ; ici,
+	## une seule ligne dit d'où l'on part et où l'on arrive.
+	var current := 0
 	if controller != null and controller.ship.source_state != null:
-		module = controller.ship.source_state.catalog.make_module(type_id, level)
-	if module != null:
-		for value in HangarAssets.module_layers(module,
-				controller.ship.source_state.ship_level):
-			var layer: Dictionary = value
-			var texture: Texture2D = layer.get("texture", null)
-			if texture == null:
-				continue
-			var texture_size := texture.get_size()
-			var layer_scale: Vector2 = layer.get("scale", Vector2.ONE)
-			var icon_offset: Vector2 = layer.get("offset", Vector2.ZERO)
-			# Comme la boutique et la vue en vol, la carte de récompense
-			# n'affiche pas la barre de PV statique du module.
-			if icon_offset == Vector2(-18, 0) and layer_scale == Vector2(1, 1.5):
-				continue
-			var icon_scale := 0.42
-			# Dans cette carte, les modules sont dessinés à plat (sans la
-			# rotation -90° du hangar) : l'offset de couche suit donc le même
-			# repère. Sans lui, le canon HD dépassait à gauche de son icône.
-			draw_set_transform(rect.position + Vector2(rect.size.x - 28, 17)
-				+ icon_offset * icon_scale, float(layer.get("rotation", 0.0)),
-				Vector2(icon_scale, icon_scale) * layer_scale)
-			draw_texture_rect(texture, Rect2(-texture_size / 2.0, texture_size), false,
-				Color(1, 1, 1, 0.95))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		current = ProgressRules.max_unlocked(controller.ship.source_state, type_id)
+	if current <= 0:
+		return "NOUVEAU MODULE  ·  NIVEAU %d" % level
+	if current == level:
+		return "NIVEAU %d" % level
+	# Pas de flèche Unicode : la police bitmap du jeu n'a pas le glyphe.
+	return "NIVEAU %d  (ACTUEL %d)" % [level, current]
 
 
 
@@ -444,7 +556,7 @@ func _draw_centered(texture: Texture2D, at: Vector2, rotation: float,
 		scale_value: Vector2, tint: Color) -> void:
 	if texture == null:
 		return
-	var natural := texture.get_size()
+	var natural := HangarAssets.display_size(texture)
 	draw_set_transform(at, rotation, scale_value)
 	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

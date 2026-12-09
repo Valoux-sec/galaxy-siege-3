@@ -36,7 +36,7 @@ de les reconstruire. Les empreintes sont également dans
 L'audit `--verify-data` charge les 12 fichiers JSON de `Data/` :
 
 - 12 fichiers, 127 objets, 11 scènes, 289 symboles, 205 textures,
-  202 textures avec sprite, 17 modules, 62 sons, 2 polices, 140 textes EN ;
+  202 textures avec sprite, 17 modules, 62 sons, 2 polices, 143 textes EN ;
 - **0 référence non résolue** ;
 - les avertissements connus restent non bloquants : 402 entrées `HISTORY:*`
   exclues, 3 textures sans sprite (`NoImagePic` ×2, `InG_resur_ fuel`),

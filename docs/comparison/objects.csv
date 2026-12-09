@@ -85,7 +85,7 @@ notify,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent
 nuclear,Boss,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 nuclear2,Boss,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 particleG,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-pauseLabel,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+pauseLabel,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 pointer_bad,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 pointer_good,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 port_a,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.

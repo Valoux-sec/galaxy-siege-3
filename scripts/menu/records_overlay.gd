@@ -21,6 +21,13 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
+	if is_inside_tree():
+		_grab_initial_focus.call_deferred()
+
+
+func _grab_initial_focus() -> void:
+	if is_inside_tree():
+		grab_focus()
 
 
 func set_state(value: ShipState) -> void:
@@ -64,16 +71,14 @@ func _draw_button(font: Font, rect: Rect2, key: String, label: String) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		if _touch_active:
-			return
+		_touch_active = false
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		_update_hover(motion.position)
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
-		if _touch_active:
-			return
+		_touch_active = false
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return

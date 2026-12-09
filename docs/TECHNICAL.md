@@ -14,7 +14,8 @@ project.godot
 Data/                         données extraites (12 JSON)
 assets/
   audio/                      62 MP3
-  sprites/decompiled/         766 PNG
+  sprites/decompiled/         766 PNG d'origine
+  sprites/hd_buttons/         53 PNG de boutons en 4x à 8x
   fonts/                      police 172_Days
 scenes/                       scènes Godot (jeu et menus)
 scripts/
@@ -22,6 +23,7 @@ scripts/
   menu/                       mainMenu, trophées, winroom
   ship/                       vaisseau, modules, catalogue, sauvegarde
   hangar/                     écran et rendu du hangar
+  farm/                       portail de la Faille et suite --verify-farm
   progression/                profil, carte, boutique, tests
   game/                       combat, armes, ennemis, boss, HUD
   audio/                      catalogue et gestion audio
@@ -42,19 +44,37 @@ docs/                         documentation et rapports de validation
 | `Audio` | bus musique/SFX, catalogue, transitions |
 | `Router` | route → `PackedScene`, transitions, historique borné à 32 |
 
+### Boutons PNG HD
+
+Les 34 boutons PNG de l'APK (53 frames) sont remplacés par des assets
+`assets/sprites/hd_buttons/`, générés par `py -3 tools/build_hd_buttons.py`
+(Pillow et numpy requis : `py -3 -m pip install pillow numpy`).
+Le script conserve l'arborescence, le nombre de frames et le nom des sprites
+d'origine ; les images sont agrandies en Lanczos de 4x à 8x (environ 1 000 px
+sur le grand côté) puis légèrement saturées. `HangarAssets` charge ces
+versions avec mipmaps et conserve leur taille logique dans une métadonnée :
+les écrans dessinent donc toujours les boutons à leur taille d'origine, sans
+déformation, tandis que `SceneView` et les overlays utilisent la même source
+HD. Un fichier absent retombe automatiquement sur le PNG d'origine. Avant les
+suites, `tools/verify_all.sh` lance un import Godot pour que les `.import` des
+nouveaux PNG existent aussi sur un checkout propre.
+
 ### Écrans routés
 
 `main_menu`, `hangar`, `map`, `shop`, `settings`, `game`, `trophies`,
-`winroom` et `craft`. `modules` est un laboratoire d'inspection ; `viewer`,
-`render` et `generators` servent aux outils. Les routes `details` et `records`
-existent (`scenes/details.tscn`, `scenes/records.tscn`). `records` est ouvert
-depuis le menu principal et affiche les records locaux. `details` a un drapeau
+`winroom`, `craft` et `farm`. `farm` est le portail de la Faille, accessible
+par le bandeau `FAILLE` du hangar ; il est hors de la carte des planètes.
+`modules` est un laboratoire d'inspection ; `viewer`, `render` et `generators`
+servent aux outils. Les routes `details` et `records` existent
+(`scenes/details.tscn`, `scenes/records.tscn`). `records` est ouvert depuis le
+menu principal et affiche les records locaux. `details` a un drapeau
 `--details`, mais son overlay ne contient qu'un bouton retour : la fiche de
 planète et la musique 41 restent à reconstruire.
 
 Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
-`--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--game` et
-`--craft` permettent de cibler un écran.
+`--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--game`,
+`--farm` (portail) et `--farm-run` (arène, pour les captures) permettent de
+cibler un écran.
 
 ## 2. Systèmes de jeu
 
@@ -69,9 +89,29 @@ Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
   par une version antérieure conserve les niveaux qu'elle contient ; seules
   les montées suivantes sont sans effet sur les modules.
 - **Modules/armes** : `ModuleCatalog`, `GameShipModule`, `GameGun`,
-  `ProjectileSystem` ; six familles d'armes et 17 types de modules.
+  `ProjectileSystem` ; six familles d'armes et 17 types de modules. Les armes
+  10/15/30 disposent des niveaux 1 à 20 (`MAX_LEVELS`), les statistiques
+  11–20 étant calculées par le modèle AS3 ; les autres types restent à 10 et
+  le grappin à 10 (`GRABBER_MAX_LEVEL`).
 - **Combat** : `GameController` orchestre état, vaisseau, ennemis, boss,
   collisions, ressources et récompenses.
+- **Faille (farm infini, hors campagne)** : `FarmScreen` (route `farm`) sert de
+  portail avec les règles économiques ; `GameController.setup_farm` réutilise
+  le combat, mais charge l'arène dédiée de `LevelManager.load_farm` (18 × 20
+  cases, quatre blocs de roche, aucun objectif ni boss). `FarmRun` dirige des
+  vagues sans fin : préparation 150 frames, intermission 150, apparition
+  toutes les 8 frames, plan saturé à 37 ennemis (plafond de sécurité 42),
+  scaling PV/dégâts plafonné au palier 24. Le bonus de vague est `6 + min(vague, 8)` (+5 aux multiples de
+  5), multiplié par la série (`+5 %` par vague sans dégât, max ×10), puis
+  réduit au-delà de la vague 15 jusqu'à 35 %. L'arène ne génère aucune
+  ressource ambiante : seuls les aliens tués et leurs drops alimentent le run.
+  Une extraction garde 100 % du butin après une confirmation en deux clics ;
+  une destruction ou un abandon n'en garde que 50 % et affiche un bilan
+  distinct. Aucun appel à
+  `complete_level`, `award_choices` ou aux trophées de campagne n'est fait :
+  seuls `farm_runs`, `farm_best_wave`, `farm_best_combo` et
+  `farm_total_crystals` sont persistés, et le score de campagne n'est pas
+  modifié.
 - **Ennemis/vagues** : `EnemySystem`, `WaveManager`, `AlienSettings` ; trois
   tailles, espion, vagues et plafond.
 - **Boss** : `BossController`, cœur `ObjectiveTarget`, parties, tourelles,
@@ -102,7 +142,7 @@ Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
 | `KILL3BOSS` | 3 | victoire de niveau, le cœur étant l'objectif de chaque niveau |
 | `SAVE20` | 10 | dixième ressource `res_aust`/`res_enginer` sauvetage |
 | `BUILD45` | 1 | port étendu à 45 |
-| `UPGRADE20` | 1 | module de niveau 20 accordé |
+| `UPGRADE20` | 1 | module de niveau 20 accordé (armes 10/15/30) |
 | `WINNER` | 1 | ouverture de `winroom` |
 
 Le profil persiste `achievements` (booléens) et `achievementCounts`
@@ -135,6 +175,7 @@ GODOT="${GODOT:-godot}"
 "$GODOT" --headless --path . -- --verify-ship
 "$GODOT" --headless --path . -- --verify-hangar-ui
 "$GODOT" --headless --path . -- --verify-game
+"$GODOT" --headless --path . -- --verify-farm
 "$GODOT" --headless --path . -- --verify-enemies
 "$GODOT" --headless --path . -- --verify-audio
 "$GODOT" --headless --path . -- --verify-generators
@@ -158,11 +199,13 @@ python tools/compare_renders.py            # ou py tools/compare_renders.py
 python tools/compare_renders.py --strict   # image entière, sans zone portrait
 ```
 
-Résultat de référence (7 décembre 2026) : **2 948 vérifications logiques,
-0 échec** — ship 194, hangar-ui 297, game 572, enemies 894, audio 105,
-generators 72, progress 298, screens 62, modules 43, map-nav 98,
-crystal-return 258, reward-recovery 55 —, plus **128/128 niveaux**
-(**1 408** contrôles d'audit) et **11/11 scènes statiques sous les seuils**.
+Résultat de référence (8 décembre 2026, après la Faille, le décor planétaire
+sans superposition et le panneau de victoire remis en page) : **3 517
+vérifications logiques, 0 échec** — ship 194, hangar-ui 310, game 604,
+farm 81, enemies 894, audio 105, generators 72, progress 306, screens 492,
+modules 43, map-nav 98, crystal-return 258, reward-recovery 60 —, plus
+**128/128 niveaux** (**1 408** contrôles d'audit) et **11/11 scènes statiques
+sous les seuils**.
 Les rapports des suites sont dans `docs/renders/**/*-report.json` ; l'audit
 des niveaux est dans `docs/audit/levels.json`.
 
@@ -174,7 +217,22 @@ et `level1` sont exclues des seuils : le rendu Godot masque le bruit de
 transition `noice` et replace le portrait net dans son cadre, alors que la
 référence fige ce bruit. Les métriques complètes restent publiées dans `raw`
 et `rawOk` ; `--strict` applique les seuils à l'image entière. Elle ne fait
-pas partie des 2 948 contrôles. Les compteurs des étapes antérieures et de COMPARAISON §13 restent des archives ; les 2 948 ci-dessus sont la photo du 7 décembre 2026, après la réparation de la carte, des trophées et de la bombe.
+pas partie des 3 517 contrôles. Les compteurs des étapes antérieures restent des archives ; les 3 517 ci-dessus sont la photo du 8 décembre 2026, après la réparation de la carte, des trophées, de la bombe, des niveaux 11–20, l'ajout de la Faille, le décor planétaire sans chevauchement et le panneau de victoire remis en page.
+
+Le décor planétaire de `GameView` est un **champ torique** (`PLANET_FIELD`, 1 010 × 670)
+plus grand que l'écran. Les sept planètes y sont tirées au hasard pour chaque
+seed, avec un écart minimal `PLANET_GAP` contrôlé sur le tore, puis défilent
+avec `PLANET_PARALLAX` (0,18). Toutes partagent la même vitesse : le champ reste
+rigide, donc les écarts ne changent jamais et l'absence de chevauchement tient
+pour n'importe quelle caméra. Une vitesse propre à chaque planète, comme dans
+`Background.as`, casserait cette garantie. Les deux premières planètes sont
+tirées dans l'écran, donc chaque niveau s'ouvre sur un fond peuplé. Le
+défilement étant continu, une planète peut passer derrière le vaisseau, comme
+dans l'original ; son opacité de 0,34 et l'ordre de dessin (sous le terrain,
+les ennemis et le vaisseau) gardent la scène lisible. La suite `--verify-game` (cas « décor
+de fond sans superposition ») vérifie 138 seeds, les copies réellement dessinées,
+la continuité du défilement mesurée sur ces copies (dont une planète à cheval
+sur la couture), l'absence de couture visible et la variété des dispositions.
 
 Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
 test attendues. Des fuites ObjectDB/RID persistent à la sortie : `--verify-game`

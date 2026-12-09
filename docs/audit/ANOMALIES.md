@@ -54,9 +54,9 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 | --- | --- | :---: | --- | --- |
 | ANO-R01 | `details` n'a qu'un bouton retour ; `records` affiche des records locaux partiels | P2 | partiel | la fiche de planète et les records Google Play restent à reconstruire |
 | ANO-R02 | Modules premium et paquets de cristaux absents | P2 | ouvert | IAP Google/Apple non reproductible localement |
-| ANO-R03 | Niveaux de modules 11–20 non proposés | P2 | ouvert | catalogue plafonné à 10 ; données de récompense à étendre |
+| ANO-R03 | Niveaux 11–20 des armes calculés, non validés sur appareil | P2 (validation) | résolu côté code | catalogue étendu à 20 pour 10/15/30 ; `UPGRADE20` couvert par les tests ; valeurs à confirmer sur appareil |
 | ANO-R04 | Animations de trophées/notifications absentes | P3 | partiel | écran et compteurs fonctionnels ; auto-scroll, étoiles et son non rejoués |
-| ANO-R05 | Langue EN/RU partiellement sélectionnable | P3 | partiel | le sélecteur existe, mais la couverture et la persistance restent à vérifier |
+| ANO-R05 | Couverture EN/FR/RU partielle | P3 | partiel | le sélecteur propose EN/FR/RU et persiste ; de nombreux libellés restent codés en dur |
 | ANO-R06 | Terrain, RNG, trajectoires de boss et glow approximés | P2 | ouvert | preuves AS3 insuffisantes pour une identité exacte |
 | ANO-R07 | Aucun test Android physique/émulateur | P1 (validation) | bloqué | pas d'appareil, pas d'émulateur, hyperviseur absent |
 | ANO-R08 | 2 sons incomplets (1, 41), 1 incertain (39), 1 inutilisé (62) | P3 | documenté | conservation des ressources ; 26/38/56 et 58/60/61 joués |

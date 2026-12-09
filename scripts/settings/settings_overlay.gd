@@ -41,9 +41,17 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	set_process(true)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
 	# Écouter les changements de langue pour rafraîchir l'UI
 	Localizer.language_changed.connect(_on_language_changed)
+	if is_inside_tree():
+		_grab_initial_focus.call_deferred()
+
+
+func _grab_initial_focus() -> void:
+	if is_inside_tree():
+		grab_focus()
 
 
 func _process(delta: float) -> void:
@@ -87,14 +95,14 @@ func _draw_button(key: String, rect: Rect2, at: Vector2, texture_id: int, frame:
 		draw_rect(rect, Color(0.16, 0.24, 0.3, 0.9), true)
 		draw_rect(rect, Color(0.4, 0.9, 0.78, 0.55), false, 1.0)
 		return
-	var natural := texture.get_size()
+	var natural := HangarAssets.display_size(texture)
 	draw_set_transform(at, 0.0, Vector2.ONE * scale_value)
 	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_lang_button() -> void:
-	var lang := "EN" if Localizer.language == "default" else "RU"
+	var lang := Localizer.label()
 	var hovered := _hover_key == "lang"
 	var scale_value := 1.08 if hovered else 1.0
 	var tint := Color(1, 1, 1, 1.0 if hovered else 0.88)
@@ -132,16 +140,14 @@ func _draw_confirm_button(rect: Rect2, label: String, key: String, color: Color)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		if _touch_active:
-			return
+		_touch_active = false
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		_update_hover(motion.position)
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
-		if _touch_active:
-			return
+		_touch_active = false
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -178,6 +184,16 @@ func _gui_input(event: InputEvent) -> void:
 			else:
 				back_requested.emit()
 			accept_event()
+
+
+func cancel_confirm() -> bool:
+	## Ferme la confirmation sans quitter les réglages (bouton retour Android).
+	if not show_confirm:
+		return false
+	show_confirm = false
+	_hover_key = ""
+	queue_redraw()
+	return true
 
 
 func _update_hover(position: Vector2) -> void:

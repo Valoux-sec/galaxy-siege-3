@@ -21,6 +21,7 @@ const ROUTES := {
 	"modules": "res://scenes/module_lab.tscn",
 	"hangar": "res://scenes/hangar.tscn",
 	"map": "res://scenes/map.tscn",
+	"farm": "res://scenes/farm.tscn",
 	"shop": "res://scenes/shop.tscn",
 	"settings": "res://scenes/settings.tscn",
 	"game": "res://scenes/game.tscn",

@@ -1,12 +1,12 @@
 """Calcule les statistiques de modules par niveau (audit / validation).
 
 Utilise les definitions partagees de `tools/gs3modules.py`. Ecrit :
-  - docs/module_stats.json  (variantes RNG A et B, niveaux 1-10)
+  - docs/module_stats.json  (variantes RNG A et B, niveaux 1 à 20 pour les armes)
   - docs/MODULE-TABLE.md    (variante B, lisible)
 """
 import json
 
-from gs3modules import MODULE_SPEC, RngA, RngB, compute_values, module_records
+from gs3modules import MODULE_SPEC, RngA, RngB, compute_values, max_level, module_records
 
 
 def main():
@@ -14,9 +14,13 @@ def main():
     out = {}
     for type_id in MODULE_SPEC:
         out[type_id] = {"A": {}, "B": {}}
-        for level in range(1, 11):
-            out[type_id]["A"][level] = compute_values(type_id, level, RngA)
-            out[type_id]["B"][level] = compute_values(type_id, level, RngB)
+        for level in range(1, max_level(type_id) + 1):
+            values_a = compute_values(type_id, level, RngA)
+            values_b = compute_values(type_id, level, RngB)
+            if not values_a and not values_b:
+                continue
+            out[type_id]["A"][level] = values_a
+            out[type_id]["B"][level] = values_b
 
     with open("docs/module_stats.json", "w", encoding="utf-8") as f:
         json.dump({"names": {t: r["nameKey"] for t, r in records["types"].items()},
@@ -37,6 +41,9 @@ def main():
     md.append("Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute pas "
               "`price` à `all`, il ne croît que par `priceStep()` (addition de `start * max(2, niveau) / 3`).")
     md.append("")
+    md.append("Les armes 10, 15 et 30 sont calculées jusqu'au niveau 20, plafond d'`AwardRecord.as` ; "
+              "les autres types s'arrêtent à leur plafond de récompense (10, 3 ou 1).")
+    md.append("")
     for type_id, spec in MODULE_SPEC.items():
         md.append(f"## {spec['nameKey']} (type `{type_id}`)")
         md.append("")
@@ -48,8 +55,10 @@ def main():
         cols = ["price"] + cols
         md.append("| niveau | " + " | ".join(cols) + " |")
         md.append("| --- | " + " | ".join("---" for _ in cols) + " |")
-        for level in range(1, 11):
-            values = out[type_id]["B"][level]
+        for level in range(1, max_level(type_id) + 1):
+            values = out[type_id]["B"].get(level, {})
+            if not values:
+                continue
             md.append(f"| {level} | " + " | ".join(str(values.get(c, "-")) for c in cols) + " |")
         md.append("")
 

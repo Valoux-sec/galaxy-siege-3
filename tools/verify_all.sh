@@ -36,6 +36,19 @@ failed=""
 cleanup() { [ -n "$failed" ] || rm -rf "$DIR"; }
 trap cleanup EXIT
 
+# Un checkout neuf n'a pas encore les `.import` des PNG HD. Godot doit les
+# générer avant que les suites ne testent les textures, sinon le test HD
+# échoue et le jeu retombe silencieusement sur les anciens boutons.
+echo "Import des ressources Godot…"
+import_log="$DIR/import.log"
+timeout 180 "$GODOT" --headless --path "$ROOT" --import >"$import_log" 2>&1
+import_code=$?
+if [ "$import_code" -ne 0 ]; then
+	echo "ÉCHEC de l'import Godot (code $import_code) :" >&2
+	tr -d '\r' <"$import_log" | tail -20 >&2
+	exit 2
+fi
+
 # Ordre alphabétique : stable et sans entretien, chaque suite restant sous la
 # minute le tri « rapides d'abord » n'apportait rien.
 suites=($SUITES)

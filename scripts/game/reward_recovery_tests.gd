@@ -106,6 +106,11 @@ func _test_recovery() -> void:
 	game.set_process(false)
 	_check("choix identiques après redémarrage", game.get("_reward_options") == expected_choices)
 	_check("tentatives non incrémentées à la reprise", game.controller.ship.source_state.tries == persisted.tries)
+	var card_right := GameUI.reward_card_rect(1, 2)
+	game.call("_update_ui_hover", card_right.get_center())
+	_check("survol de la seconde carte", str(game.get("_ui_hover")) == "reward:1")
+	game.call("_begin_pointer", Vector2(410, card_right.get_center().y))
+	_check("clic entre les cartes ignoré", not bool(game.get("_outcome_claimed")))
 	_check("compteur de butin restauré",
 		game.controller.environment.resources_stored == 1)
 	_check("butin non recrédité au redémarrage",
@@ -126,8 +131,7 @@ func _test_recovery() -> void:
 	_check("échec d'écriture : choix conservé sur disque", not after_failure.pending_reward.is_empty() \
 		and after_failure.crystals == 11)
 	game.set("_save_path", path)
-	var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
-	game.call("_begin_pointer", btn_right_rect.get_center())
+	game.call("_begin_pointer", GameUI.reward_button_rect(1, 2).get_center())
 	var selected := game.controller.ship.source_state
 	_check("second choix sélectionné", bool(game.get("_outcome_claimed")))
 	_check("récompense créditée une fois", selected.crystals == 11 + reward)
@@ -147,7 +151,7 @@ func _test_recovery() -> void:
 func _test_single_choice() -> void:
 	var path := test_dir.path_join("single.json")
 	var profile := ShipState.create_default(catalog)
-	profile.unlocked_modules = [[5, 10], [10, 10], [15, 10], [20, 10], [25, 10], [30, 9], [40, 10], [55, 2], [56, 1], [57, 3]]
+	profile.unlocked_modules = [[5, 10], [10, 20], [15, 20], [20, 10], [25, 10], [30, 19], [40, 10], [55, 2], [56, 1], [57, 3]]
 	var game := _start_game(profile, path)
 	if game == null or game.controller == null:
 		return
@@ -158,17 +162,21 @@ func _test_single_choice() -> void:
 	_check("une seule option affichée", options.size() == 1)
 	if options.size() != 1:
 		return
-	var btn_right_rect := Rect2(GameUI.WIN_REWARD_BTN_RIGHT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
-	game.call("_update_ui_hover", btn_right_rect.get_center())
-	_check("aucun survol sur le choix invisible", str(game.get("_ui_hover")) == "")
-	game.call("_begin_pointer", btn_right_rect.get_center())
-	_check("clic invisible ignoré", not bool(game.get("_outcome_claimed")) \
+	var card := GameUI.reward_card_rect(0, 1)
+	_check("carte unique centrée", is_equal_approx(card.get_center().x, 410.0))
+	_check("bouton unique aligné sur OK", GameUI.reward_button_rect(0, 1) == GameUI.WIN_OK_RECT)
+	var outside := Vector2(200, card.get_center().y)
+	game.call("_update_ui_hover", outside)
+	_check("aucun survol hors de la carte", str(game.get("_ui_hover")) == "")
+	game.call("_begin_pointer", outside)
+	_check("clic hors de la carte ignoré", not bool(game.get("_outcome_claimed")) \
 		and not profile.pending_reward.is_empty())
 	game.call("_claim_reward", 1)
 	_check("index inexistant refusé", not bool(game.get("_outcome_claimed")))
-	var btn_left_rect := Rect2(GameUI.WIN_REWARD_BTN_LEFT - GameUI.WIN_REWARD_BTN_RECT_SIZE / 2.0, GameUI.WIN_REWARD_BTN_RECT_SIZE)
-	game.call("_begin_pointer", btn_left_rect.get_center())
-	_check("choix visible accepté", bool(game.get("_outcome_claimed")))
+	game.call("_update_ui_hover", card.get_center())
+	_check("survol de la carte unique", str(game.get("_ui_hover")) == "reward:0")
+	game.call("_begin_pointer", card.get_center())
+	_check("clic sur le corps de la carte accepté", bool(game.get("_outcome_claimed")))
 	await get_tree().process_frame
 	await get_tree().process_frame
 
@@ -176,7 +184,7 @@ func _test_single_choice() -> void:
 func _test_no_choice() -> void:
 	var path := test_dir.path_join("empty.json")
 	var profile := ShipState.create_default(catalog)
-	profile.unlocked_modules = [[5, 10], [10, 10], [15, 10], [20, 10], [25, 10], [30, 10], [40, 10], [55, 2], [56, 1], [57, 3]]
+	profile.unlocked_modules = [[5, 10], [10, 20], [15, 20], [20, 10], [25, 10], [30, 20], [40, 10], [55, 2], [56, 1], [57, 3]]
 	var game := _start_game(profile, path)
 	if game == null or game.controller == null:
 		return

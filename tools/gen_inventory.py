@@ -52,7 +52,7 @@ add("| --- | --- | --- |")
 DESCRIPTIONS = {
     'greest': 'Registre des textures (205 entrées : id, classe, rect)',
     'sounds': 'Registre des sons (62 entrées id → classe)',
-    'text': 'Localisation EN + RU (140 clés)',
+    'text': 'Localisation EN + RU (143 clés)',
     'fonts': 'Définition des 2 polices bitmap (155 et 189 glyphes)',
     'scenes': 'Arborescence complète des 11 scènes (+402 entrées HISTORY)',
     'reflections': 'Métadonnées de classes (champs sérialisés)',

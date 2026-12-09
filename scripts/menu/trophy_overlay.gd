@@ -76,6 +76,7 @@ const NotifyScript := preload("res://scripts/ui/notify.gd")
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
@@ -87,6 +88,8 @@ func _ready() -> void:
 	add_child(_notify)
 
 	_init_stars()
+	if is_inside_tree():
+		_grab_initial_focus.call_deferred()
 
 
 
@@ -115,6 +118,11 @@ func _star_color() -> Color:
 		Color(1.0, 0.82, 0.45, 1.0),
 	]
 	return colors[randi() % colors.size()]
+func _grab_initial_focus() -> void:
+	if is_inside_tree():
+		grab_focus()
+
+
 func set_state(value: ShipState) -> void:
 	state = value
 	selected_name = ""
@@ -343,15 +351,13 @@ func _draw_arrows() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		if _touch_active:
-			return
+		_touch_active = false
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		_update_hover(motion.position)
 		accept_event()
 	elif event is InputEventMouseButton:
-		if _touch_active:
-			return
+		_touch_active = false
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index == MOUSE_BUTTON_WHEEL_LEFT:
 			_scroll(-80.0)

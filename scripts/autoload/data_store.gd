@@ -1,5 +1,6 @@
 extends Node
-## Chargement et validation centralisés des 12 fichiers JSON de Data/.
+## Chargement et validation centralisés des 12 fichiers JSON générés de Data/,
+## plus la traduction française maintenue dans Data/texts_fr.json.
 ##
 ## Aucune donnée n'est modifiée : le store est en lecture seule. Les erreurs
 ## structurelles sont remontées dans `errors`, les écarts connus (HISTORY,
@@ -7,6 +8,9 @@ extends Node
 
 signal data_loaded
 signal data_failed(errors: PackedStringArray)
+
+## Traduction française maintenue hors du fichier généré depuis l'APK.
+const FRENCH_OVERLAY := "res://Data/texts_fr.json"
 
 const FILES := {
 	"manifest": "res://Data/manifest.json",
@@ -45,6 +49,7 @@ func load_all() -> bool:
 
 	for key in FILES.keys():
 		_load_file(str(key), str(FILES[key]))
+	_load_french_overlay()
 
 	loaded = errors.is_empty()
 	if loaded:
@@ -61,6 +66,23 @@ func load_all() -> bool:
 			push_error("[DataStore] " + error)
 		data_failed.emit(errors)
 	return loaded
+
+
+func _load_french_overlay() -> void:
+	## `texts.json` est régénéré depuis l'APK (EN/RU). Le français vit dans
+	## un fichier dédié pour survivre à cette régénération.
+	if not FileAccess.file_exists(FRENCH_OVERLAY):
+		errors.append("Traduction française absente : Data/texts_fr.json")
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(FRENCH_OVERLAY))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		errors.append("Traduction française invalide : Data/texts_fr.json")
+		return
+	var texts := _dict("texts")
+	var languages := _dict_from(texts.get("languages", {}))
+	languages["fr"] = parsed
+	texts["languages"] = languages
+	data["texts"] = texts
 
 
 func _load_file(key: String, path: String) -> void:
@@ -89,6 +111,10 @@ func _load_file(key: String, path: String) -> void:
 func _validate() -> void:
 	var manifest := _dict("manifest")
 	var expected := _dict_from(manifest.get("counts", {}))
+	var expected_fr := _dict_from(_dict_from(manifest.get("outputs", {})).get("textsFr", {}))
+	var expected_fr_sha := str(expected_fr.get("sha256", ""))
+	if expected_fr_sha != "" and FileAccess.get_sha256(FRENCH_OVERLAY) != expected_fr_sha:
+		errors.append("texts_fr.json : empreinte SHA-256 différente du manifeste")
 
 	var scenes := _dict_from(_dict("scenes").get("scenes", {}))
 	var objects := _dict_from(_dict("objects").get("objects", {}))
@@ -118,6 +144,7 @@ func _validate() -> void:
 		"fonts": fonts.size(),
 		"modules": modules.size(),
 		"textsDefault": _dict_from(languages.get("default", {})).size(),
+		"textsFr": _dict_from(languages.get("fr", {})).size(),
 		"textsRu": _dict_from(languages.get("ru", {})).size(),
 	}
 
@@ -134,6 +161,7 @@ func _validate() -> void:
 
 	var expected_texts := _dict_from(expected.get("textKeys", {}))
 	_check_equal("textes EN", counts["textsDefault"], int(expected_texts.get("default", -1)))
+	_check_equal("textes FR", counts["textsFr"], int(expected_texts.get("fr", -1)))
 	_check_equal("textes RU", counts["textsRu"], int(expected_texts.get("ru", -1)))
 
 	if int(levels.get("count", -1)) != 128:

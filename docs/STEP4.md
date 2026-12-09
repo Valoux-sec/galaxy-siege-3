@@ -16,7 +16,7 @@ place.
 
 | Livrable | État | Preuve |
 | --- | --- | --- |
-| Boucle de jeu à 60 Hz | fonctionnelle | `GameController.step`, 214 contrôles |
+| Boucle de jeu à 60 Hz | fonctionnelle | `GameController.step`, 604 contrôles |
 | Chargement des 128 niveaux | fonctionnel | `--verify-game`, génération déterministe |
 | Configuration de vaisseau étape 3 | utilisée en jeu | `ShipController.setup` |
 | Contrôle clavier / souris / tactile | fonctionnel | `GameScreen`, `ShipController` |
@@ -27,7 +27,7 @@ place.
 | Interface de partie 820 × 480 | rendue | captures ci-dessous |
 | Victoire et défaite | fonctionnelles | cœur alien / dernière cabine |
 | Architecture étape 5 | prête | `CombatTarget`, registre de cibles |
-| Tests automatisés | OK | 214 contrôles, 18 catégories |
+| Tests automatisés | OK | 604 contrôles, 32 catégories |
 | Captures et comparaison | OK | `docs/renders/game/` |
 | Non-régression étapes 1–3 | OK | commandes de la section 12 |
 
@@ -312,7 +312,7 @@ scripts/game/
   game_ui.gd                HUD et panneau de fin
   game_screen.gd            écran, entrées, pas fixe
   game_renderer.gd          captures reproductibles
-  game_tests.gd             214 contrôles
+  game_tests.gd             604 contrôles
 scenes/game.tscn            route `game`
 ```
 
@@ -366,7 +366,7 @@ Résultats :
 
 | Commande | Résultat |
 | --- | --- |
-| `--verify-game` | **214 contrôles, 0 échec**, 18 catégories |
+| `--verify-game` | **604 contrôles, 0 échec**, 32 catégories |
 | `--verify-ship` | **160 contrôles, 0 échec** |
 | `--verify-hangar-ui` | **26 contrôles, 0 échec**, dont lancement routé |
 | `--verify-data` | 12 JSON, 0 erreur |

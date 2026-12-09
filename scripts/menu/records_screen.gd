@@ -48,8 +48,6 @@ func _build() -> void:
 	overlay.back_requested.connect(_on_back_requested)
 	_stage.add_child(overlay)
 
-	Audio.enter_scene("records")
-
 
 func setup(params: Dictionary) -> void:
 	if _configured:
@@ -83,7 +81,9 @@ func _on_back_requested() -> void:
 		return
 	if state != null:
 		state.save_to_file(_save_path)
-	Router.goto("trophies", {"state": state})
+	# Records est ouvert depuis le menu principal ; le retour y revient plutôt
+	# que d'atterrir sur l'écran des trophées.
+	Router.goto("main_menu", {"state": state})
 
 
 func handle_back() -> bool:

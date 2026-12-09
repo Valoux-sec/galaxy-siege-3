@@ -76,6 +76,20 @@ func lose(loss_reason: String = "ship_destroyed") -> bool:
 	return true
 
 
+func extract() -> bool:
+	## Fin volontaire de la Faille. Ce n'est pas une victoire de campagne :
+	## `objective_destroyed` reste faux et aucun écran de récompense de planète
+	## ne doit s'ouvrir.
+	if phase != Phase.PLAYING:
+		return false
+	phase = Phase.WON
+	reason = "farm_extracted"
+	objective_destroyed = false
+	phase_changed.emit(phase)
+	eventLogged.emit("FAILLE EXTRAITE")
+	return true
+
+
 func is_playing() -> bool:
 	return phase == Phase.PLAYING
 

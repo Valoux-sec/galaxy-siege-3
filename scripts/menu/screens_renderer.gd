@@ -25,6 +25,7 @@ const SCREENS := [
 	{"route": "winroom", "scene": "res://scenes/winroom.tscn", "ref": "winroom"},
 	{"route": "craft", "scene": "res://scenes/craft.tscn", "ref": "craft"},
 	{"route": "map", "scene": "res://scenes/map.tscn", "ref": "mapScene"},
+	{"route": "farm", "scene": "res://scenes/farm.tscn", "ref": ""},
 	{"route": "shop", "scene": "res://scenes/shop.tscn", "ref": "shop"},
 	{"route": "hangar", "scene": "res://scenes/hangar.tscn", "ref": "hangar"},
 	{"route": "modules", "scene": "res://scenes/module_lab.tscn", "ref": ""},

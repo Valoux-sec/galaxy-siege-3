@@ -70,6 +70,7 @@ var _described: Dictionary = {}
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	mouse_entered.connect(func() -> void:
@@ -371,7 +372,7 @@ func _draw_texture_centered(_fallback: Texture2D, texture: Texture2D, at: Vector
 		scale_value: float, tint: Color, rotation: float = 0.0) -> void:
 	if texture == null:
 		return
-	var size := texture.get_size()
+	var size := HangarAssets.display_size(texture)
 	draw_set_transform(at, rotation, Vector2.ONE * scale_value)
 	draw_texture_rect(texture, Rect2(-size / 2.0, size), false, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

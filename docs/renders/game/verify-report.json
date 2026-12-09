@@ -1,13 +1,18 @@
 {
   "ok": true,
-  "checks": 572,
+  "checks": 604,
   "failures": 0,
-  "cases": 30,
+  "cases": 32,
   "failureDetails": [],
   "caseResults": [
     {
       "case": "chargement des 128 niveaux",
       "checks": 19,
+      "ok": true
+    },
+    {
+      "case": "décor de fond sans superposition",
+      "checks": 7,
       "ok": true
     },
     {
@@ -88,6 +93,11 @@
     {
       "case": "ressources et grappin",
       "checks": 14,
+      "ok": true
+    },
+    {
+      "case": "grappins niveaux 2 et 3",
+      "checks": 25,
       "ok": true
     },
     {

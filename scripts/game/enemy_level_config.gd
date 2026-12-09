@@ -83,6 +83,42 @@ func configure(data: Dictionary, db: EnemyDatabase) -> bool:
 	return true
 
 
+func configure_farm(data: Dictionary, db: EnemyDatabase, seed_input: int) -> bool:
+	## Configuration de la Faille : les trois tailles sont toujours présentes,
+	## aucune vague de niveau ni base alien n'est construite. Les PV et dégâts
+	## de base restent ceux du niveau 1 ; FarmRun les module vague par vague.
+	database = db
+	if database == null or not database.load_data():
+		error = "base d'ennemis indisponible"
+		return false
+	level_data = data
+	level_number = 0
+	level_y = 0
+	seed_value = seed_input
+	var width := int(data.get("width", 18))
+	var height := int(data.get("height", 20))
+	galaxy_size = float((height - 12) * 50)
+	galaxy_power = 26
+	presence = {"small": true, "middle": true, "big": true}
+	settings.clear()
+	var rng := AS3Random.new(seed_value + 44)
+	settings["small"] = _make_settings(1, database.get_profile("alien_small"), rng)
+	settings["middle"] = _make_settings(8, database.get_profile("alien_middle"), rng)
+	settings["big"] = _make_settings(64, database.get_profile("alien_big"), rng)
+	bullet_type = (rng.g() & 0x0F) + 2
+	global_target_speed1 = 0.008 + rng.rnd() * 0.004
+	global_target_speed2 = 0.00203 + rng.rnd() * 0.002
+	if (rng.g() & 1) == 0:
+		global_target_speed1 *= -1.0
+	resource_spawn_quantity = 6
+	waves.clear()
+	global_wave.clear()
+	boss.clear()
+	_build_appearances()
+	error = ""
+	return true
+
+
 func _presence(rng: AS3Random) -> void:
 	presence = {"small": true, "middle": true, "big": true}
 	if level_number >= 4:

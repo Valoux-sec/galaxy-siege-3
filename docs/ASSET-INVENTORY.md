@@ -20,7 +20,7 @@ Données d'éditeur extraites (`DefineBinaryData`) :
 | --- | --- | --- |
 | `1_greest_xml.bin` | 15276 o | Registre des textures (205 entrées : id, classe, rect) |
 | `2_sounds_xml.bin` | 1925 o | Registre des sons (62 entrées id → classe) |
-| `3_text_txt$871d3ce712c07a9ee787650276490bf72107348574.bin` | 11978 o | Localisation EN + RU (140 clés) |
+| `3_text_txt$871d3ce712c07a9ee787650276490bf72107348574.bin` | 11978 o | Localisation EN + RU (143 clés) |
 | `4_fonts_xml.bin` | 25546 o | Définition des 2 polices bitmap (155 et 189 glyphes) |
 | `5_scenes_xml$f6e4eeb8d3542f419db7ddb86f0dfa1a1515526845.bin` | 985254 o | Arborescence complète des 11 scènes (+402 entrées HISTORY) |
 | `6_reflections_xml$0599d97da7954da1002fa9b7b3c5687c159118304.bin` | 49118 o | Métadonnées de classes (champs sérialisés) |

@@ -17,6 +17,11 @@ import copy
 
 MASK = 0xFFFFFFFF
 
+# AwardRecord.as plafonne les armes 10/15/30 au niveau 20 ; les autres types
+# restent aux niveaux déjà calculés/validés par la reconstruction (10 max).
+MAX_LEVEL_BY_TYPE = {10: 20, 15: 20, 30: 20, 50: 38, 55: 3, 56: 1, 57: 3}
+DEFAULT_MAX_LEVEL = 10
+
 
 def to_int32(x: int) -> int:
     x &= MASK
@@ -312,6 +317,10 @@ def module_records() -> dict:
             "premium": "types 1, 2, 3 et 36 : debloques par achat integre dans l'original",
         },
     }
+
+
+def max_level(type_id: int) -> int:
+    return MAX_LEVEL_BY_TYPE.get(type_id, DEFAULT_MAX_LEVEL)
 
 
 def compute_values(type_id: int, level: int, rng_cls=RngB) -> dict:

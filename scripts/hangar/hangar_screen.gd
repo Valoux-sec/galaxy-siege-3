@@ -83,6 +83,7 @@ func _build() -> void:
 	overlay.settings_requested.connect(_on_settings_requested)
 	overlay.craft_requested.connect(_on_craft_requested)
 	overlay.modules_requested.connect(_on_modules_requested)
+	overlay.farm_requested.connect(_on_farm_requested)
 	_stage.add_child(overlay)
 
 
@@ -209,6 +210,16 @@ func _on_modules_requested() -> void:
 		return
 	state.save_to_file(_save_path)
 	Router.goto("modules")
+
+
+func _on_farm_requested() -> void:
+	## La Faille est un sas séparé : le hangar sauvegarde d'abord l'état
+	## courant, puis le portail décide si le vaisseau peut entrer. Aucun niveau
+	## de campagne n'est sélectionné par ce chemin.
+	if _render_mode or state == null:
+		return
+	state.save_to_file(_save_path)
+	Router.goto("farm", {"state": state, "savePath": _save_path})
 
 
 func handle_back() -> bool:

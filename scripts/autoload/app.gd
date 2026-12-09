@@ -19,6 +19,7 @@ var viewer := false
 var render_all := false
 var render_output := "docs/renders/godot"
 var capture_ui := ""
+var capture_delay := 0.34
 var startup_scene := ""
 var generator_lab := false
 var module_lab := false
@@ -45,6 +46,9 @@ var game := false
 var game_demo := false
 var game_level := 0
 var verify_game := false
+var farm := false
+var farm_run := false
+var verify_farm := false
 var render_game := false
 var game_output := "docs/renders/game"
 var verify_enemies := false
@@ -92,6 +96,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			startup_scene = arg.substr("--scene=".length())
 		elif arg.begins_with("--capture-ui="):
 			capture_ui = arg.substr("--capture-ui=".length())
+		elif arg.begins_with("--capture-delay="):
+			capture_delay = maxf(0.34, arg.substr("--capture-delay=".length()).to_float())
 		elif arg == "--generator-lab":
 			generator_lab = true
 		elif arg == "--module-lab":
@@ -136,6 +142,12 @@ func _parse_args(args: PackedStringArray) -> void:
 			game_level = clampi(int(arg.substr("--game-level=".length())), 0, 127)
 		elif arg == "--verify-game":
 			verify_game = true
+		elif arg == "--farm":
+			farm = true
+		elif arg == "--farm-run":
+			farm_run = true
+		elif arg == "--verify-farm":
+			verify_farm = true
 		elif arg.begins_with("--render-game"):
 			render_game = true
 			var game_parts := arg.split("=", true, 1)

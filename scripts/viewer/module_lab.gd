@@ -254,7 +254,7 @@ func _update_info() -> void:
 			continue
 		# Taille réellement dessinée (la texture de base est un grand PNG
 		# réduit par la couche) ; la barre de vie, plus petite, est ignorée.
-		var drawn: Vector2 = texture.get_size() * (layer.get("scale", Vector2.ONE) as Vector2)
+		var drawn: Vector2 = HangarAssets.display_size(texture) * (layer.get("scale", Vector2.ONE) as Vector2)
 		if drawn.x * drawn.y > art_size.x * art_size.y:
 			art_size = drawn
 	var levels := _level_span(key)

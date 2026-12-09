@@ -1,12 +1,27 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 62,
+  "checks": 492,
   "failures": [],
   "cases": [
     {
+      "case": "langues",
+      "checks": 9,
+      "ok": true
+    },
+    {
+      "case": "langue bouton",
+      "checks": 1,
+      "ok": true
+    },
+    {
+      "case": "boutons HD",
+      "checks": 2,
+      "ok": true
+    },
+    {
       "case": "routes",
-      "checks": 19,
+      "checks": 21,
       "ok": true
     },
     {
@@ -32,6 +47,46 @@
     {
       "case": "winroom",
       "checks": 2,
+      "ok": true
+    },
+    {
+      "case": "winroom reset refusé",
+      "checks": 3,
+      "ok": true
+    },
+    {
+      "case": "winroom kill pendant sauvegarde",
+      "checks": 27,
+      "ok": true
+    },
+    {
+      "case": "winroom kill marqueur",
+      "checks": 28,
+      "ok": true
+    },
+    {
+      "case": "winroom marqueur obsolète",
+      "checks": 30,
+      "ok": true
+    },
+    {
+      "case": "winroom marqueur vs backup",
+      "checks": 3,
+      "ok": true
+    },
+    {
+      "case": "winroom fermeture",
+      "checks": 188,
+      "ok": true
+    },
+    {
+      "case": "winroom pause/reprise",
+      "checks": 117,
+      "ok": true
+    },
+    {
+      "case": "jeu pause",
+      "checks": 20,
       "ok": true
     },
     {

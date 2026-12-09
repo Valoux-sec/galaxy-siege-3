@@ -13,6 +13,7 @@ const SCREENS_RENDERER := preload("res://scripts/menu/screens_renderer.gd")
 const MODULE_LAB_RENDERER := preload("res://scripts/viewer/module_lab_renderer.gd")
 const MODULE_LAB_TESTS := preload("res://scripts/viewer/module_lab_tests.gd")
 const HANGAR_INTERACTION_TESTS := preload("res://scripts/hangar/hangar_interaction_tests.gd")
+const FARM_TESTS := preload("res://scripts/farm/farm_tests.gd")
 const GAME_TESTS := preload("res://scripts/game/game_tests.gd")
 const GAME_RENDERER := preload("res://scripts/game/game_renderer.gd")
 const ENEMY_TESTS := preload("res://scripts/game/enemy_tests.gd")
@@ -50,6 +51,12 @@ func _ready() -> void:
 
 	if App.verify_hangar_ui:
 		add_child(HANGAR_INTERACTION_TESTS.new())
+		return
+
+	if App.verify_farm:
+		## Suite asynchrone : elle construit un vrai GameScreen, avance la boucle
+		## fixe puis vérifie la banque et la sauvegarde de la Faille.
+		add_child(FARM_TESTS.new())
 		return
 
 	if App.verify_map_nav:
@@ -172,7 +179,9 @@ func _ready() -> void:
 			_capture_ui.call_deferred()
 		return
 	if App.winroom:
-		if not Router.goto("winroom"):
+		## Route de prévisualisation : ne jamais réinitialiser le profil réel
+		## depuis un simple `--winroom`. Le vrai reset passe par le jeu.
+		if not Router.goto("winroom", {"renderMode": true}):
 			push_error("[Main] impossible d'ouvrir winroom")
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
@@ -192,6 +201,23 @@ func _ready() -> void:
 	if App.main_menu:
 		if not Router.goto("main_menu"):
 			push_error("[Main] impossible d'ouvrir le menu principal")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
+	if App.farm:
+		if not Router.goto("farm", {"state": _fresh_state()}):
+			push_error("[Main] impossible d'ouvrir la Faille")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
+	if App.farm_run:
+		if not Router.goto("game", {
+			"state": _fresh_state(),
+			"farm": true,
+			"farmSeed": 12345,
+			"returnRoute": "farm",
+		}):
+			push_error("[Main] impossible de lancer la Faille")
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
@@ -398,6 +424,13 @@ func _verify_screens_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("SCREEN_REPORT " + JSON.stringify(report))
+	## Les écrans de cycle de vie lancent de vraies musiques : laisser au
+	## serveur audio le temps de relâcher les lecteurs avant `quit`.
+	Audio.stop_all_sfx()
+	Audio.stop_music(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 
@@ -445,6 +478,9 @@ func _audit_levels_and_quit() -> void:
 
 
 func _capture_ui() -> void:
+	# Le routeur affiche un voile de fondu opaque pendant 0,28 s. Sans cette
+	# attente, --capture-ui photographiait le voile et non l'écran demandé.
+	await get_tree().create_timer(App.capture_delay).timeout
 	await get_tree().process_frame
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw

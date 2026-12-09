@@ -1,0 +1,456 @@
+extends Node
+## Tests du mode Faille.
+##
+## Lancer :
+##   godot --headless --path . -- --verify-farm
+##
+## La suite construit un vrai GameScreen et avance la boucle fixe, afin de
+## tester la banque et la sauvegarde réelles, pas seulement FarmRun isolé.
+
+const FARM_SCREEN := preload("res://scripts/farm/farm_screen.gd")
+const FARM_SAVE := "user://farm_mode_extract_test.json"
+const FARM_LOSS_SAVE := "user://farm_mode_loss_test.json"
+const FARM_EMPTY_SAVE := "user://farm_mode_empty_test.json"
+const FARM_ABANDON_SAVE := "user://farm_mode_abandon_test.json"
+const FARM_CONFIRM_SAVE := "user://farm_mode_confirm_test.json"
+
+var _checks := 0
+var _failures := 0
+var _case := ""
+var _details: Array = []
+
+
+func _ready() -> void:
+	_run()
+
+
+func _check(label: String, condition: bool, detail: String = "") -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+		_details.append({"case": _case, "label": label, "detail": detail})
+		push_error("[Farm] %s : %s %s" % [_case, label, detail])
+
+
+func _start(name: String) -> void:
+	_case = name
+
+
+func _run() -> void:
+	_test_profile_roundtrip()
+	_test_arena()
+	_test_natural_waves()
+	_test_live_combat()
+	_test_reward_curve()
+	await _test_extraction()
+	await _test_extract_confirmation()
+	await _test_empty_extraction()
+	await _test_loss()
+	await _test_abandon()
+	_test_portal()
+	_test_entry_buttons()
+
+	var report := {
+		"ok": _failures == 0,
+		"checks": _checks,
+		"failures": _failures,
+		"failureDetails": _details,
+	}
+	var output := App.absolute_path("docs/renders/farm/verify-report.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	print("FARM_REPORT " + JSON.stringify(report))
+	Audio.stop_music(false)
+	Audio.stop_all_sfx()
+	await get_tree().process_frame
+	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _clean(path: String) -> void:
+	for suffix in ["", ".tmp", ".bak", ".bak.tmp", ".prev", ".reset", ".reset.tmp"]:
+		var absolute := App.absolute_path(path + suffix)
+		if FileAccess.file_exists(absolute):
+			DirAccess.remove_absolute(absolute)
+
+
+func _test_profile_roundtrip() -> void:
+	_start("profil")
+	var state := ShipState.create_default()
+	state.farm_best_wave = 17
+	state.farm_runs = 4
+	state.farm_best_combo = 9
+	state.farm_total_crystals = 321
+	var restored := ShipState.new(ModuleCatalog.new())
+	_check("profil Faille relu", restored.from_dict(state.to_dict()), restored.error)
+	_check("record de vague persisté", restored.farm_best_wave == 17)
+	_check("compteurs de Faille persistés",
+		restored.farm_runs == 4 and restored.farm_best_combo == 9
+		and restored.farm_total_crystals == 321)
+	_check("aucun déblocage de planète ajouté",
+		restored.completed_levels.is_empty() and restored.max_completed_level == 0)
+
+
+func _test_arena() -> void:
+	_start("arène")
+	var state := ShipState.create_default()
+	state.crystals = 0
+	var controller := GameController.new()
+	_check("arène chargée", controller.setup_farm(state, 777), controller.level.error)
+	_check("mode Faille actif", controller.farm_mode and controller.state.is_playing())
+	_check("dimensions d'arène dédiées",
+		int(controller.level.current.get("width", 0)) == LevelManager.FARM_WIDTH
+		and int(controller.level.current.get("height", 0)) == LevelManager.FARM_HEIGHT)
+	_check("aucun objectif activé", not controller.objective.activated)
+	_check("aucune base alien", controller.enemies.boss.parts.is_empty())
+	_check("les trois tailles sont disponibles",
+		controller.enemies.config.settings.has("small")
+		and controller.enemies.config.settings.has("middle")
+		and controller.enemies.config.settings.has("big"))
+	_check("aucune vague de campagne", controller.enemies.config.waves.is_empty())
+	_check("directeur infini présent", controller.enemies.farm != null)
+	_check("pas de ressources de planète persistées",
+		state.saved_level_resources(-1, 0) == null)
+	_check("extraction refusée avant le départ", not controller.farm_extract())
+	controller.camera = Vector2(0, 12)
+	controller.enemies.camera = Vector2(0, 12)
+	var top_spawn := controller.enemies.farm._spawn_position()
+	_check("spawn de secours près du bord haut", top_spawn != Vector2.ZERO
+		and not controller.enemies.environment.terrain.is_ground_world(top_spawn),
+		str(top_spawn))
+	for _index in range(220):
+		controller.step()
+	_check("vague lancée", controller.enemies.farm.wave >= 1)
+	_check("extraction ouverte pendant la vague", controller.farm_can_extract())
+	_check("aliens créés", controller.enemies.enemies.size() > 0)
+	_check("objectif toujours inactif", not controller.objective.activated)
+	_check("pas de niveau terminé", state.completed_levels.is_empty())
+	_check("pas de tentative de campagne consommée", state.tries == 0)
+	controller.cleanup()
+
+
+func _test_natural_waves() -> void:
+	_start("vagues naturelles")
+	var state := ShipState.create_default()
+	var controller := GameController.new()
+	_check("arène naturelle chargée", controller.setup_farm(state, 4242), controller.level.error)
+	# Vaisseau de démonstration rendu volontairement increvable et très offensif :
+	# ce test vérifie la boucle vague → nettoyage → intermission → vague suivante,
+	# pas l'équilibrage des dégâts (couvert par la courbe et les tests de jeu).
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module == null:
+			continue
+		module.max_hp = 9999
+		module.hp = 9999
+		if module.is_shooter:
+			module.damage = 999
+			module.delay = 1
+			module.current_delay = 0
+	var best_wave := 0
+	for _index in range(260):
+		controller.step()
+	var farm := controller.enemies.farm
+	var first_wave := farm.wave if farm != null else 0
+	# Les tourelles exigent normalement une visée ; pour ce test de directeur on
+	# retire les aliens dès qu'ils apparaissent. Ce qui est vérifié ici est le
+	# passage vague → intermission → vague suivante, pas la visée du joueur.
+	for _index in range(500):
+		for value in controller.enemies.enemies.duplicate():
+			var enemy := value as EnemyAlien
+			if enemy != null:
+				enemy.take_damage(999999)
+		controller.step()
+		if farm != null:
+			best_wave = maxi(best_wave, farm.wave)
+		if best_wave > first_wave:
+			break
+	_check("les vagues s'enchaînent sans objectif", best_wave > first_wave,
+		"vague %d → %d" % [first_wave, best_wave])
+	_check("aucun niveau de campagne terminé", state.completed_levels.is_empty())
+	controller.cleanup()
+
+
+func _test_live_combat() -> void:
+	_start("combat réel")
+	var state := ShipState.create_demo()
+	var controller := GameController.new()
+	_check("arène de combat chargée", controller.setup_farm(state, 9090), controller.level.error)
+	for _index in range(180):
+		controller.step()
+	var target: EnemyAlien = null
+	for value in controller.enemies.enemies:
+		target = value as EnemyAlien
+		if target != null:
+			break
+	_check("cible de combat disponible", target != null)
+	if target == null:
+		controller.cleanup()
+		return
+	var hp_before := target.hp
+	for _index in range(600):
+		if not target.dead:
+			controller.set_pointer(target.position - controller.camera, true)
+		controller.step()
+		if target.dead:
+			break
+	controller.set_pointer(Vector2.ZERO, false)
+	_check("les tourelles de la Faille blessent réellement",
+		target.dead or target.hp < hp_before, "%d → %d" % [hp_before, target.hp])
+	controller.cleanup()
+
+
+func _test_reward_curve() -> void:
+	_start("courbe de récompense")
+	var run := FarmRun.new()
+	var first := run.wave_reward(1, 0)
+	var mid := run.wave_reward(15, 0)
+	var late := run.wave_reward(60, 0)
+	_check("premier bonus positif", first > 0)
+	_check("bonus plafonné après la décroissance", late > 0 and late < mid,
+		"%d / %d" % [late, mid])
+	_check("la série augmente le bonus", run.wave_reward(15, 10) > mid)
+	_check("le bonus ne descend jamais sous 1", run.wave_reward(500, 0) >= 1)
+	run.combo = 4
+	run.no_damage_wave = true
+	run.on_ship_damage(3)
+	_check("une touche casse la série", run.combo == 0 and run.damage_taken == 3)
+	var plan := run._build_plan(60)
+	_check("plan de vague plafonné", plan.size() <= FarmRun.MAX_ACTIVE_ENEMIES,
+		str(plan.size()))
+	var low := {"hp": 10, "damage": 1, "delay": 180, "speed": 0.05, "attackSpeed": 0.05}
+	var capped := low.duplicate(true)
+	run.wave = 25
+	run._apply_wave_scaling(low)
+	run.wave = 60
+	run._apply_wave_scaling(capped)
+	_check("PV et dégâts plafonnés au palier 24",
+		int(low["hp"]) == int(capped["hp"]) and int(low["damage"]) == int(capped["damage"]))
+
+
+func _make_screen(state: ShipState, path: String) -> GameScreen:
+	_clean(path)
+	var screen := GameScreen.new()
+	screen.size = Vector2(App.STAGE_SIZE)
+	add_child(screen)
+	screen.setup({
+		"state": state,
+		"savePath": path,
+		"farm": true,
+		"farmSeed": 12345,
+	})
+	screen.set_process(false)
+	return screen
+
+
+func _test_extraction() -> void:
+	_start("extraction")
+	var state := ShipState.create_default()
+	state.crystals = 0
+	state.score = 500
+	var screen := _make_screen(state, FARM_SAVE)
+	_check("écran Faille démarré", screen.controller != null and screen.controller.farm_mode)
+	if screen.controller == null:
+		return
+	screen.advance_frames(170)
+	var farm := screen.controller.enemies.farm
+	_check("vague en cours avant extraction", farm != null and farm.wave >= 1)
+	if farm == null:
+		return
+	# Vider le décor de ses ressources initiales : le test mesure uniquement
+	# les cristaux chargés dans le vaisseau et le bonus de vague.
+	screen.controller.environment.resources.clear()
+	screen.controller.environment.crystals_collected = 0
+	farm.pending_crystals = 40
+	screen.controller.state.score = 99
+	var module: GameShipModule = null
+	for value in screen.controller.ship.modules:
+		var candidate := value as GameShipModule
+		if candidate != null and candidate.alive:
+			module = candidate
+			break
+	if module != null:
+		module.loaded_items.append("res_C")
+		module.loaded_items.append("res_R")
+	_check("extraction acceptée", screen.controller.farm_extract())
+	_check("phase de fin Faille", screen.controller.state.phase == GameState.Phase.WON
+		and screen.controller.state.reason == "farm_extracted")
+	_check("banque d'extraction à 100 %", state.crystals == 41, str(state.crystals))
+	_check("rare conservé à 100 %", state.crystals_r == 2, str(state.crystals_r))
+	_check("run compté", state.farm_runs == 1 and state.farm_best_wave >= 1)
+	_check("butin total cumulé", state.farm_total_crystals == 41)
+	_check("aucune planète complétée", state.completed_levels.is_empty())
+	_check("aucune récompense de campagne", state.pending_reward.is_empty())
+	_check("aucun essai de campagne", state.tries == 0)
+	_check("score de campagne inchangé", state.score == 500, str(state.score))
+	_check("résultat Faille disponible", int(screen.controller.farm_result.get("crystals", -1)) == 41)
+	var reloaded := ShipState.new(ModuleCatalog.new())
+	_check("sauvegarde de Faille relue", reloaded.load_from_file(FARM_SAVE), reloaded.error)
+	_check("statistiques sauvegardées",
+		reloaded.farm_runs == 1 and reloaded.farm_best_wave >= 1
+		and reloaded.farm_total_crystals == 41)
+	screen.queue_free()
+	await get_tree().process_frame
+	_clean(FARM_SAVE)
+
+
+func _test_empty_extraction() -> void:
+	_start("extraction sans butin")
+	var state := ShipState.create_default()
+	state.crystals = 0
+	var screen := _make_screen(state, FARM_EMPTY_SAVE)
+	_check("écran Faille vide démarré", screen.controller != null)
+	if screen.controller == null:
+		return
+	_check("aucune ressource ambiante offerte",
+		screen.controller.environment.resources.is_empty(),
+		str(screen.controller.environment.resources.size()))
+	screen.advance_frames(170)
+	_check("extraction vide acceptée pendant la vague", screen.controller.farm_extract())
+	_check("aucun cristal gratuit", state.crystals == 0, str(state.crystals))
+	_check("extraction vide tracée", state.farm_runs == 1
+		and int(screen.controller.farm_result.get("crystals", -1)) == 0)
+	screen.queue_free()
+	await get_tree().process_frame
+	_clean(FARM_EMPTY_SAVE)
+
+
+func _test_extract_confirmation() -> void:
+	_start("confirmation d'extraction")
+	var state := ShipState.create_default()
+	state.crystals = 0
+	var screen := _make_screen(state, FARM_CONFIRM_SAVE)
+	_check("écran de confirmation démarré", screen.controller != null)
+	if screen.controller == null:
+		return
+	screen.advance_frames(170)
+	var center := GameUI.FARM_EXTRACT_RECT.get_center()
+	screen.call("_begin_pointer", center)
+	_check("premier clic d'extraction sans effet",
+		screen.controller.state.is_playing()
+		and int(screen.get("_farm_confirm_frames")) > 0)
+	screen.call("_begin_pointer", center)
+	_check("second clic d'extraction confirmé",
+		screen.controller.state.phase == GameState.Phase.WON)
+	_check("extraction confirmée sans butin", int(state.crystals) == 0)
+	screen.queue_free()
+	await get_tree().process_frame
+	_clean(FARM_CONFIRM_SAVE)
+
+
+func _test_loss() -> void:
+	_start("destruction")
+	var state := ShipState.create_default()
+	state.crystals = 0
+	var screen := _make_screen(state, FARM_LOSS_SAVE)
+	_check("écran Faille de perte démarré", screen.controller != null)
+	if screen.controller == null:
+		return
+	screen.advance_frames(20)
+	screen.controller.environment.resources.clear()
+	screen.controller.environment.crystals_collected = 0
+	var farm := screen.controller.enemies.farm
+	farm.pending_crystals = 10
+	var module: GameShipModule = null
+	for value in screen.controller.ship.modules:
+		var candidate := value as GameShipModule
+		if candidate != null and candidate.alive:
+			module = candidate
+			break
+	if module != null:
+		for _index in range(3):
+			module.loaded_items.append("res_C")
+		for _index in range(2):
+			module.loaded_items.append("res_R")
+	screen.controller.state.lose("farm_test")
+	_check("perte termine la Faille", screen.controller.state.phase == GameState.Phase.LOST)
+	_check("moitié des cristaux conservée", state.crystals == 6, str(state.crystals))
+	_check("moitié des ressources rares conservée", state.crystals_r == 2,
+		str(state.crystals_r))
+	_check("run compté après perte", state.farm_runs == 1)
+	_check("aucune planète complétée après perte", state.completed_levels.is_empty())
+	_check("résultat de perte à 50 %",
+		int(screen.controller.farm_result.get("salvage", -1)) == 50
+		and int(screen.controller.farm_result.get("extracted", 1)) == 0
+		and not bool(screen.controller.farm_result.get("abandoned", true)))
+	screen.queue_free()
+	await get_tree().process_frame
+	_clean(FARM_LOSS_SAVE)
+
+
+func _test_abandon() -> void:
+	_start("abandon")
+	var state := ShipState.create_default()
+	state.crystals = 2
+	var screen := _make_screen(state, FARM_ABANDON_SAVE)
+	_check("écran Faille d'abandon démarré", screen.controller != null)
+	if screen.controller == null:
+		return
+	screen.advance_frames(20)
+	screen.call("_return_to_hangar")
+	_check("abandon reste sur le panneau de fin",
+		screen.controller.state.phase == GameState.Phase.LOST
+		and screen.controller.state.reason == "farm_abandoned")
+	_check("abandon distinct de la destruction",
+		bool(screen.controller.farm_result.get("abandoned", false))
+		and not bool(screen.controller.farm_result.get("extracted", true)))
+	_check("abandon à la moitié du butin",
+		int(screen.controller.farm_result.get("salvage", 0)) == FarmRun.LOSS_SALVAGE)
+	_check("abandon compte le run", state.farm_runs == 1)
+	screen.queue_free()
+	await get_tree().process_frame
+	_clean(FARM_ABANDON_SAVE)
+
+
+func _test_portal() -> void:
+	_start("portail")
+	var state := ShipState.create_default()
+	state.farm_best_wave = 12
+	var packed := load("res://scenes/farm.tscn") as PackedScene
+	_check("scène Faille chargeable par la route", packed != null)
+	var screen: Control
+	if packed != null:
+		screen = packed.instantiate() as Control
+	else:
+		screen = FARM_SCREEN.new()
+	screen.size = Vector2(App.STAGE_SIZE)
+	add_child(screen)
+	screen.call("setup", {"renderMode": true, "state": state})
+	_check("portail construit", screen.get("state") == state)
+	_check("deux boutons de portail", (screen.call("button_rects") as Array).size() == 2)
+	_check("état exposé", screen.call("get_state") == state)
+	var launch: Dictionary = screen.call("launch_params")
+	_check("le portail lance la Faille", bool(launch.get("farm", false))
+		and launch.get("state") == state and str(launch.get("returnRoute", "")) == "farm")
+	_check("graine de Faille renouvelée", int(launch.get("farmSeed", 0)) == 1337 + state.farm_runs * 7919)
+	screen.queue_free()
+	await get_tree().process_frame
+
+
+func _test_entry_buttons() -> void:
+	_start("entrées")
+	var stage := Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE))
+	var overlay := HangarOverlay.new()
+	overlay.size = stage.size
+	add_child(overlay)
+	overlay.set_state(ShipState.create_default())
+	var hits: Array = [0]
+	overlay.farm_requested.connect(func() -> void: hits[0] = int(hits[0]) + 1)
+	var farm_center := HangarOverlay.FARM_RECT.get_center()
+	overlay._begin_press(farm_center)
+	overlay._end_press(farm_center)
+	_check("le clic FAILLE émet la navigation", int(hits[0]) == 1, str(hits[0]))
+	overlay.queue_free()
+	_check("bouton FAILLE dans le HUD",
+		stage.encloses(HangarOverlay.FARM_RECT))
+	_check("bouton FAILLE hors vente et fiche",
+		not HangarOverlay.FARM_RECT.intersects(HangarOverlay.SELL_RECT)
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.DESCRIPTION_RECT))
+	_check("extraction dans le HUD",
+		stage.encloses(GameUI.FARM_EXTRACT_RECT))
+	_check("extraction séparée du bouton retour et des cristaux",
+		not GameUI.FARM_EXTRACT_RECT.intersects(GameUI.BACK_RECT)
+		and GameUI.FARM_EXTRACT_RECT.end.x <= 660.0
+		and GameUI.FARM_EXTRACT_RECT.position.x > 306.0)
