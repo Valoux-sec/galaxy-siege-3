@@ -123,7 +123,7 @@ func _language_label() -> String:
 	## Dans l'éditeur, Localizer n'est pas disponible : l'aperçu affiche EN.
 	if Engine.is_editor_hint():
 		return "EN"
-	return "EN" if Localizer.language == "default" else "RU"
+	return Localizer.label()
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -83,6 +83,8 @@ var _time := 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
+	custom_minimum_size = Vector2(App.STAGE_SIZE)
+	size = Vector2(App.STAGE_SIZE)
 	set_process(true)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
@@ -117,7 +119,7 @@ func _language_label() -> String:
 	## Dans l'éditeur, Localizer n'est pas disponible : l'aperçu affiche EN.
 	if Engine.is_editor_hint():
 		return "EN"
-	return "EN" if Localizer.language == "default" else "RU"
+	return Localizer.label()
 
 
 func _gui_input(event: InputEvent) -> void:
