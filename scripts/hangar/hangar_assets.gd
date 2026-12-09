@@ -112,11 +112,17 @@ const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
 const GRABBER_DRAW_HEIGHT := 50.0
 const GRABBER_WIRE_WIDTH := 8.0
 const GRABBER_ART_ROTATION := PI / 2.0
-## Aimant fourni pour les GRABBER de niveau 4 à 10 (remplace l'animation 132,
-## `Ship_magnet`, 26 x 26 dans une cellule de 52 x 50).
 ## Aimants fournis pour les GRABBER de niveau 4 à 10 : un PNG par niveau
 ## (magnet4.png à magnet10.png). Ils remplacent l'aimant `Ship_magnet`
 ## (animation 132) de ces niveaux.
+##
+## À la différence de la pince du niveau 1 (qui sort puis revient) et des
+## drones des niveaux 2-3 (qui se détachent entièrement), l'aimant reste
+## attaché au module : une tige le relie et il pivote vers la ressource qu'il
+## attire. `MAGNET_REACH_PIXELS` borne cette tige à une cellule de module, et
+## `MAGNET_ROD_WIDTH` donne son épaisseur à l'écran.
+const MAGNET_REACH_PIXELS := 52
+const MAGNET_ROD_WIDTH := 4.0
 const MAGNET_OVERRIDES := {
 	4: "res://assets/sprites/magnet4.png",
 	5: "res://assets/sprites/magnet5.png",
@@ -1164,8 +1170,14 @@ static func grabber_claw_offsets(level: int) -> Array:
 
 
 
+static func uses_magnet(level: int) -> bool:
+	## Niveaux 4-10 : l'aimant reste au module et attire les ressources.
+	return level >= 4 and level <= 10
+
+
 static func grabber_extends(level: int) -> bool:
-	## Niveaux 1-3 : la pince sort du module. Niveaux 4-10 : aimant fixe.
+	## Niveaux 1-3 : la pince sort du module (fil au niveau 1, drones en 2-3).
+	## Les niveaux 4+ n'ont pas d'entrée de sortie : l'aimant ne se détache pas.
 	return level >= 1 and level <= 3
 
 

@@ -694,7 +694,10 @@ func _draw_grabbers() -> void:
 	# TakerMagnet (niveau 4+) reste fixe : ses couches statiques suffisent.
 	for value in controller.ship.grabbers():
 		var module := value as GameShipModule
-		if module == null or not HangarAssets.grabber_extends(module.level):
+		# Les niveaux 1-3 ont des entrées de sortie ; les niveaux 4+ (aimant)
+		# n'en ont aucune mais doivent être dessinés eux aussi.
+		if module == null or not (HangarAssets.grabber_extends(module.level)
+				or HangarAssets.uses_magnet(module.level)):
 			continue
 		var entries := controller.environment.taker_entries(module.id)
 		var art_rotation := controller.ship.rotation + MODULE_ART_ROTATION
@@ -739,6 +742,37 @@ func _draw_grabbers() -> void:
 					claw_rotation -= PI / 2.0
 				_draw_texture_centered(claw, claw_screen, claw_rotation,
 					claw_scale, Color(1, 1, 1, 1))
+		# TakerMagnet (niveau 4+) : troisième mécanique, et c'est pour cela
+		# qu'elle se dessine hors de la boucle des entrées - un aimant n'en a
+		# aucune. Il ne quitte jamais le module : une tige le relie et il pivote
+		# vers la ressource qu'il attire, là où les drones 2-3 s'envolent entiers
+		# et que la pince du niveau 1 sort puis revient au module.
+		if HangarAssets.uses_magnet(module.level):
+			var target := controller.environment.magnet_target(module.id)
+			if target != null:
+				var magnet_base := module.position - controller.camera
+				var magnet_aim := target.position - controller.camera
+				var magnet_delta := magnet_aim - magnet_base
+				var magnet_distance := magnet_delta.length()
+				if magnet_distance > 1.0:
+					var magnet_angle := magnet_delta.angle()
+					var magnet_reach := minf(magnet_distance,
+						float(HangarAssets.MAGNET_REACH_PIXELS))
+					var magnet_head := magnet_base \
+						+ Vector2.RIGHT.rotated(magnet_angle) * magnet_reach
+					var rod := HangarAssets.grabber_wire()
+					if rod != null:
+						var rod_scale := Vector2(
+							magnet_reach / float(rod.get_width()),
+							HangarAssets.MAGNET_ROD_WIDTH / float(rod.get_height()))
+						_draw_texture_centered(rod, (magnet_base + magnet_head) * 0.5,
+							magnet_angle, rod_scale, Color(1, 1, 1, 0.9))
+					var magnet := HangarAssets.magnet_art(module.level)
+					if magnet != null:
+						_draw_texture_centered(magnet, magnet_head, magnet_angle,
+							HangarAssets.magnet_draw_scale(module.level),
+							Color(1, 1, 1, 1))
+
 
 
 func _grabber_claw_texture(level_value: int, closed: bool) -> Texture2D:
