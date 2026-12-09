@@ -126,7 +126,14 @@ const MAGNET_OVERRIDES := {
 	9: "res://assets/sprites/magnet9.png",
 	10: "res://assets/sprites/magnet10.png",
 }
-const MAGNET_TEXTURE_SIZE := Vector2i(26, 26)
+## Les aimants se dessinent à 80 % de la cellule du module (52 x 50) : à
+## 26 px, soit la moitié, ils se lisaient comme des pastilles perdues dans le
+## hangar et dans le stock. Le rapport remplace la taille en dur, donc suivre
+## `BASE_TEXTURE_SIZE` suffit à garder la proportion.
+const MAGNET_CELL_RATIO := 0.8
+const MAGNET_TEXTURE_SIZE := Vector2i(
+	int(round(float(BASE_TEXTURE_SIZE.x) * MAGNET_CELL_RATIO)),
+	int(round(float(BASE_TEXTURE_SIZE.y) * MAGNET_CELL_RATIO)))
 # Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
 # Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
 # garde newmodelelaserniveau1hd.png, laserniveau2..5.png puis laser6..10.png ;
