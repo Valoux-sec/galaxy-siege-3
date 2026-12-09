@@ -77,3 +77,20 @@ signing.env
 .DS_Store
 Thumbs.db
 *.apk
+
+# Nebuleuses et protoshields 6 a 10 fournis : memes imports versionnes.
+!assets/sprites/nebula2.png.import
+!assets/sprites/nebula3.png.import
+!assets/sprites/nebula5.png.import
+!assets/sprites/nebula6.png.import
+!assets/sprites/nebula7.png.import
+!assets/sprites/nebula8.png.import
+!assets/sprites/nebula9.png.import
+!assets/sprites/Nebula Aqua-Pink.png.import
+!assets/sprites/Nebula Blue.png.import
+!assets/sprites/Nebula Red.png.import
+!assets/sprites/protoshield6.png.import
+!assets/sprites/protoshield7.png.import
+!assets/sprites/protoshield8.png.import
+!assets/sprites/protoshield9.png.import
+!assets/sprites/protoshield10.png.import
