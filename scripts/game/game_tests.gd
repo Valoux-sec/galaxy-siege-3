@@ -1192,9 +1192,8 @@ func _test_hd_shields() -> void:
 
 
 func _test_hd_protoshields() -> void:
-	## Les cinq PNG fournis remplacent le PROTOSHIELD (type 40) aux niveaux 1
-	## à 5 ; les niveaux 6 à 10 gardent l'art généré et aucun ne reprend le
-	## SHIELD (type 20).
+	## Les dix PNG fournis remplacent le PROTOSHIELD (type 40) aux niveaux 1
+	## à 10 ; aucun ne reprend l'art généré ni le SHIELD (type 20).
 	_start("protoshields HD fournis")
 	var signatures: Dictionary = {}
 	var proto_textures: Dictionary = {}
@@ -1202,7 +1201,7 @@ func _test_hd_protoshields() -> void:
 	var scale_ok := true
 	var rotation_ok := true
 	var base_ok := true
-	for level in range(1, 6):
+	for level in range(1, 11):
 		var module := catalog.make_module(40, level)
 		var texture := HangarAssets.protoshield_art(level)
 		_check("protoshield niveau %d chargé" % level,
@@ -1243,26 +1242,10 @@ func _test_hd_protoshields() -> void:
 				rotation_ok = false
 		if not layer_found:
 			structure_ok = false
-	_check("les cinq protoshields ont chacun leur image", structure_ok)
+	_check("les dix protoshields ont chacun leur image", structure_ok)
 	_check("échelle des protoshields fournis", scale_ok)
 	_check("rotation droite des protoshields fournis", rotation_ok)
 	_check("les protoshields gardent le châssis de base", base_ok)
-	var fallback_ok := true
-	for level in range(6, 11):
-		if HangarAssets.protoshield_art(level) != null:
-			fallback_ok = false
-		var proto_module := catalog.make_module(40, level)
-		if proto_module == null:
-			fallback_ok = false
-			continue
-		var fallback_layers: Array = HangarAssets.module_layers(proto_module, level)
-		# Châssis + art généré + barre de PV.
-		if fallback_layers.size() < 3:
-			fallback_ok = false
-		for value in fallback_layers:
-			if proto_textures.has((value as Dictionary).get("texture", null)):
-				fallback_ok = false
-	_check("protoshields 6 à 10 gardent l'art généré", fallback_ok)
 	var shield_leak := false
 	for level in [1, 5]:
 		var proto := catalog.make_module(40, level)
@@ -1285,10 +1268,10 @@ func _test_hd_protoshields() -> void:
 			if proto_textures.has((value as Dictionary).get("texture", null)):
 				proto_leak = true
 	_check("le SHIELD n'emprunte pas l'art du PROTOSHIELD", not proto_leak)
-	_check("aucun protoshield hors niveaux 1 à 5",
+	_check("aucun protoshield hors niveaux 1 à 10",
 		HangarAssets.protoshield_art(0) == null
-		and HangarAssets.protoshield_art(6) == null
-		and HangarAssets.protoshield_art_path(6).is_empty())
+		and HangarAssets.protoshield_art(11) == null
+		and HangarAssets.protoshield_art_path(11).is_empty())
 	_end()
 
 

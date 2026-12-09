@@ -86,9 +86,9 @@ const FUEL_TANK_GLASS_X_MIN := 0.14
 const FUEL_TANK_GLASS_X_MAX := 0.86
 const FUEL_TANK_GLASS_Y_MIN := 0.31
 const FUEL_TANK_GLASS_Y_MAX := 0.80
-# Boucliers fournis : le SHIELD (type 20) utilise shield1..10.png aux niveaux
-# 1 à 10 ; le PROTOSHIELD (type 40) utilise protoshield1..5.png aux niveaux 1
-# à 5. Les niveaux sans PNG gardent le contenu généré. Les deux familles ne
+# Boucliers fournis : le SHIELD (type 20) utilise shield1..10.png et le
+# PROTOSHIELD (type 40) protoshield1..10.png, tous deux aux niveaux 1 à 10.
+# Les niveaux sans PNG gardent le contenu généré. Les deux familles ne
 # partagent jamais leurs textures.
 const SHIELD_LEVEL_MAX := 10
 const SHIELD_PATH := "res://assets/sprites/shield%d.png"
@@ -97,7 +97,7 @@ const SHIELD_DRAW_SIZE := 50.0
 # L'art fourni est droit, alors que tous les modules subissent
 # MODULE_ART_ROTATION (-90°) : cette rotation le remet droit à l'écran.
 const SHIELD_ART_ROTATION := PI / 2.0
-const PROTOSHIELD_LEVEL_MAX := 5
+const PROTOSHIELD_LEVEL_MAX := 10
 const PROTOSHIELD_PATH := "res://assets/sprites/protoshield%d.png"
 const PROTOSHIELD_DRAW_SIZE := 50.0
 const PROTOSHIELD_ART_ROTATION := PI / 2.0
@@ -1064,7 +1064,7 @@ static func shield_draw_scale(level: int) -> Vector2:
 
 
 static func protoshield_art(level: int) -> Texture2D:
-	## Art fourni du PROTOSHIELD (type 40), niveaux 1 à 5. Vide au-delà ou si
+	## Art fourni du PROTOSHIELD (type 40), niveaux 1 à 10. Vide au-delà ou si
 	## le PNG manque : l'art généré du type 40 reprend. Le SHIELD (type 20)
 	## n'utilise jamais ces textures.
 	var path := protoshield_art_path(level)
