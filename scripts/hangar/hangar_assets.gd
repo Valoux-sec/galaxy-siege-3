@@ -101,15 +101,16 @@ const PROTOSHIELD_DRAW_SIZE := 50.0
 const PROTOSHIELD_ART_ROTATION := PI / 2.0
 # Pince fournie du GRABBER (type 25). Les deux PNG font 886 x 1152 et
 # regardent vers la droite ; l'art source reste intact et la couche de dessin
-# le réduit à 50 px de haut. L'art est droit, d'où la rotation +90° qui
-# compense MODULE_ART_ROTATION (-90°) dans le hangar. Le fil fourni est une
-# texture métallique de 1152 x 864, étirée sur la longueur du câble.
+# le réduit à 50 px de haut. L'art regarde vers la droite ; la couche est
+# tournée de 270° pour que, après MODULE_ART_ROTATION (-90°), la pince pointe
+# vers la gauche. Le fil fourni est une texture métallique de 1152 x 864,
+# étirée sur la longueur du câble.
 const GRABBER_CLOSED_PATH := "res://assets/sprites/grabberferme.png"
 const GRABBER_OPEN_PATH := "res://assets/sprites/grabberouvert.png"
 const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
 const GRABBER_DRAW_HEIGHT := 50.0
 const GRABBER_WIRE_WIDTH := 8.0
-const GRABBER_ART_ROTATION := PI / 2.0
+const GRABBER_ART_ROTATION := 3.0 * PI / 2.0
 # Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
 # Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
 # garde newmodelelaserniveau1hd.png, laserniveau2..5.png puis laser6..10.png ;
@@ -1156,7 +1157,10 @@ static func fuel_tank_art(level: int) -> Dictionary:
 	# verre sont des aplats : 256 px au plus suffisent pour le dessin à 50 px.
 	var art_width := image.get_width()
 	var art_height := image.get_height()
-	var draw_scale := Vector2.ONE * minf(
+	# Le tank doit remplir toute la case (50 x 48) : l'échelle est non uniforme,
+	# sinon un PNG haut et étroit ne dessine qu'une bande de 21 px et le métal
+	# du réservoir se perd dans le châssis.
+	var draw_scale := Vector2(
 		FUEL_TANK_DRAW_SIZE.x / float(art_width),
 		FUEL_TANK_DRAW_SIZE.y / float(art_height))
 	var mask_factor := minf(1.0,
@@ -1164,8 +1168,8 @@ static func fuel_tank_art(level: int) -> Dictionary:
 	var mask_width := maxi(1, int(round(float(art_width) * mask_factor)))
 	var mask_height := maxi(1, int(round(float(art_height) * mask_factor)))
 	var mask_scale := Vector2(
-		draw_scale.x * float(art_width) / float(mask_width),
-		draw_scale.y * float(art_height) / float(mask_height))
+		FUEL_TANK_DRAW_SIZE.x / float(mask_width),
+		FUEL_TANK_DRAW_SIZE.y / float(mask_height))
 	var mask_source: Image = image.duplicate() as Image
 	mask_source.resize(mask_width, mask_height, Image.INTERPOLATE_BILINEAR)
 	var source_data: PackedByteArray = mask_source.get_data()
