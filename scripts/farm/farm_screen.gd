@@ -6,7 +6,13 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## modifie ni `current_level`, ni les étoiles terminées. Il sert de sas entre le
 ## hangar et l'arène infinie, avec les règles économiques visibles avant de
 ## risquer le butin.
+##
+## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
+## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,
+## absent d'un export PCK, donc introuvable au chargement (même piège que
+## `docs/UI-SCREEN-PATTERN.md`).
 
+const FARM_RUN := preload("res://scripts/game/farm_run.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 const BACK_RECT := Rect2(28, 428, 112, 30)
 const LAUNCH_RECT := Rect2(518, 404, 266, 48)
@@ -225,10 +231,10 @@ func _draw_cards() -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, 338, 15, Color(0.62, 1.0, 0.88))
 	var lines := [
 		["VAGUES", "Infinies. Difficulté croissante puis plafonnée."],
-		["EXTRAIRE", "%d %% du butin + bonus de vagues." % FarmRun.EXTRACTION_SALVAGE],
-		["DÉTRUIT", "%d %% du butin seulement." % FarmRun.LOSS_SALVAGE],
+		["EXTRAIRE", "%d %% du butin + bonus de vagues." % FARM_RUN.EXTRACTION_SALVAGE],
+		["DÉTRUIT", "%d %% du butin seulement." % FARM_RUN.LOSS_SALVAGE],
 		["SÉRIE", "+%d %% par vague sans dégât, maximum x%d." % [
-			int(round(FarmRun.COMBO_STEP * 100.0)), FarmRun.COMBO_MAX]],
+			int(round(FARM_RUN.COMBO_STEP * 100.0)), FARM_RUN.COMBO_MAX]],
 		["RISQUE", "Une touche remet la série à zéro."],
 		["CAMPAGNE", "Aucune planète, étoile ou récompense débloquée."],
 	]

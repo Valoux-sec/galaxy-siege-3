@@ -1998,12 +1998,29 @@ func _test_assets() -> void:
 				if not bool(layer.get("grabber", false)):
 					continue
 				grabber_count += 1
+				# Seul le niveau 1 porte la pince fournie, réduite de moitié et
+				# tournée de 90° vers la gauche ; les niveaux 2-3 gardent le drone
+				# d'origine (animation 107) et les niveaux 4-10 leur aimant fourni.
+				var level_art: Texture2D = grabber_closed
+				var level_scale: Vector2 = grabber_scale
+				var level_rotation := HangarAssets.GRABBER_ART_ROTATION
+				if level == 1:
+					level_scale = grabber_scale * 0.5
+					level_rotation = HangarAssets.GRABBER_ART_ROTATION - PI / 2.0
+				elif level == 2 or level == 3:
+					level_art = HangarAssets.texture(107, 0)
+					level_scale = Vector2.ONE
+					level_rotation = 0.0
+				else:
+					level_art = HangarAssets.magnet_art(level)
+					level_scale = HangarAssets.magnet_draw_scale(level)
+					level_rotation = 0.0
 				grabber_layers_ok = grabber_layers_ok \
-					and (layer.get("texture", null) as Texture2D) == grabber_closed \
+					and (layer.get("texture", null) as Texture2D) == level_art \
 					and (layer.get("scale", Vector2.ONE) as Vector2).is_equal_approx(
-						grabber_scale) \
+						level_scale) \
 					and is_equal_approx(float(layer.get("rotation", 0.0)),
-						HangarAssets.GRABBER_ART_ROTATION)
+						level_rotation)
 			grabber_layers_ok = grabber_layers_ok \
 				and grabber_count == expected_grabbers \
 				and HangarAssets.grabber_claw_offsets(level).size() == expected_grabbers \
@@ -2019,9 +2036,12 @@ func _test_assets() -> void:
 			3, true)
 		var magnet_choice: Texture2D = grabber_view.call("_grabber_claw_texture",
 			4, true)
+		# La pince fournie n'appartient qu'au niveau 1 ; le niveau 3 vole avec le
+		# drone d'origine du SWF, et l'aimant (niveau 4+) est une couche statique.
+		var drone_choice: Texture2D = HangarAssets.texture(107, 0)
 		var grabber_mapping_ok := closed_choice == grabber_closed \
 			and open_choice == grabber_open \
-			and level3_choice == grabber_closed \
+			and level3_choice == drone_choice \
 			and magnet_choice == null
 		grabber_view.free()
 		_check("grappins fournis : sélection ouverte/fermée en jeu",
@@ -2309,10 +2329,15 @@ func _test_assets() -> void:
 		"%s / attendu %s" % [
 			rocket_base_texture.get_size() if rocket_base_texture != null else "aucun",
 			housing_size])
+	# La texture est haute résolution : la taille à l'écran vient de
+	# rocket_module_draw_scale, pas d'un resize au chargement.
 	_check("roquette chargée à l'échelle du module",
 		rocket_module_texture != null and rocket_projectile_texture != null
-		and rocket_module_texture.get_size() == rocket_module_size
+		and rocket_module_texture.get_size() == HangarAssets.rocket_module_source_size(2)
 		and rocket_module_size == Vector2(52, 26)
+		and is_equal_approx(
+			rocket_module_texture.get_size().x * HangarAssets.rocket_module_draw_scale(2).x,
+			rocket_module_size.x)
 		and rocket_projectile_texture.get_size() == Vector2(64, 32),
 		"%s / %s" % [
 			rocket_module_texture.get_size() if rocket_module_texture != null else "aucune",
@@ -2322,9 +2347,12 @@ func _test_assets() -> void:
 	var supplied_projectile_texture := HangarAssets.rocket_art(1, false)
 	_check("roquette chargée niveau 1 à l'échelle du module",
 		supplied_module_texture != null and supplied_projectile_texture != null
-		and supplied_module_texture.get_size() == supplied_module_size
+		and supplied_module_texture.get_size() == HangarAssets.rocket_module_source_size(1)
 		and supplied_module_size == Vector2(52, 13)
-		and supplied_projectile_texture.get_size() == Vector2(64, 16),
+		and is_equal_approx(
+			supplied_module_texture.get_size().x * HangarAssets.rocket_module_draw_scale(1).x,
+			supplied_module_size.x)
+		and supplied_projectile_texture.get_width() > 64.0,
 		"%s / %s" % [
 			supplied_module_texture.get_size() if supplied_module_texture != null else "aucune",
 			supplied_projectile_texture.get_size() if supplied_projectile_texture != null else "aucune"])
@@ -2340,7 +2368,7 @@ func _test_assets() -> void:
 			expected_height = int(round(52.0 * full_texture.get_size().y
 				/ full_texture.get_size().x))
 		if module_texture == null or full_texture == null \
-				or module_texture.get_size() != module_size \
+				or module_texture.get_size() != HangarAssets.rocket_module_source_size(level) \
 				or not is_equal_approx(module_size.x, 52.0) \
 				or int(module_size.y) != expected_height:
 			rocket_levels_ok = false

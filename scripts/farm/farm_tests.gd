@@ -8,6 +8,11 @@ extends Node
 ## tester la banque et la sauvegarde réelles, pas seulement FarmRun isolé.
 
 const FARM_SCREEN := preload("res://scripts/farm/farm_screen.gd")
+## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
+## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,
+## absent d'un export PCK, donc introuvable au chargement (même piège que
+## `docs/UI-SCREEN-PATTERN.md`).
+const FARM_RUN := preload("res://scripts/game/farm_run.gd")
 const FARM_SAVE := "user://farm_mode_extract_test.json"
 const FARM_LOSS_SAVE := "user://farm_mode_loss_test.json"
 const FARM_EMPTY_SAVE := "user://farm_mode_empty_test.json"
@@ -204,7 +209,7 @@ func _test_live_combat() -> void:
 
 func _test_reward_curve() -> void:
 	_start("courbe de récompense")
-	var run := FarmRun.new()
+	var run := FARM_RUN.new()
 	var first := run.wave_reward(1, 0)
 	var mid := run.wave_reward(15, 0)
 	var late := run.wave_reward(60, 0)
@@ -218,7 +223,7 @@ func _test_reward_curve() -> void:
 	run.on_ship_damage(3)
 	_check("une touche casse la série", run.combo == 0 and run.damage_taken == 3)
 	var plan := run._build_plan(60)
-	_check("plan de vague plafonné", plan.size() <= FarmRun.MAX_ACTIVE_ENEMIES,
+	_check("plan de vague plafonné", plan.size() <= FARM_RUN.MAX_ACTIVE_ENEMIES,
 		str(plan.size()))
 	var low := {"hp": 10, "damage": 1, "delay": 180, "speed": 0.05, "attackSpeed": 0.05}
 	var capped := low.duplicate(true)
@@ -397,7 +402,7 @@ func _test_abandon() -> void:
 		bool(screen.controller.farm_result.get("abandoned", false))
 		and not bool(screen.controller.farm_result.get("extracted", true)))
 	_check("abandon à la moitié du butin",
-		int(screen.controller.farm_result.get("salvage", 0)) == FarmRun.LOSS_SALVAGE)
+		int(screen.controller.farm_result.get("salvage", 0)) == FARM_RUN.LOSS_SALVAGE)
 	_check("abandon compte le run", state.farm_runs == 1)
 	screen.queue_free()
 	await get_tree().process_frame

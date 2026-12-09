@@ -53,7 +53,6 @@ const ROCKET_BASE_TEXTURE_SIZE := Vector2i(
 	BASE_TEXTURE_SIZE.x - ROCKET_BASE_INSET * 2,
 	BASE_TEXTURE_SIZE.y - ROCKET_BASE_INSET * 2)
 const ROCKET_LEVEL1_OVERRIDE_PATH := "res://assets/sprites/roquette_niveau1.png"
-const ROCKET_LEVEL1_TEXTURE_SIZE := Vector2i(64, 16)
 # Sur le module, la roquette chargée est l'image complète du projectile
 # (sans feu), mise à l'échelle de la largeur du module : 52 x 13 pour le PNG
 # fourni, 52 x 26 pour les roquettes générées 64 x 32. Comme Module_rock sur
@@ -115,7 +114,18 @@ const GRABBER_WIRE_WIDTH := 8.0
 const GRABBER_ART_ROTATION := PI / 2.0
 ## Aimant fourni pour les GRABBER de niveau 4 à 10 (remplace l'animation 132,
 ## `Ship_magnet`, 26 x 26 dans une cellule de 52 x 50).
-const MAGNET_OVERRIDE_PATH := "res://assets/sprites/magnet1.png"
+## Aimants fournis pour les GRABBER de niveau 4 à 10 : un PNG par niveau
+## (magnet4.png à magnet10.png). Ils remplacent l'aimant `Ship_magnet`
+## (animation 132) de ces niveaux.
+const MAGNET_OVERRIDES := {
+	4: "res://assets/sprites/magnet4.png",
+	5: "res://assets/sprites/magnet5.png",
+	6: "res://assets/sprites/magnet6.png",
+	7: "res://assets/sprites/magnet7.png",
+	8: "res://assets/sprites/magnet8.png",
+	9: "res://assets/sprites/magnet9.png",
+	10: "res://assets/sprites/magnet10.png",
+}
 const MAGNET_TEXTURE_SIZE := Vector2i(26, 26)
 # Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
 # Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
@@ -1114,23 +1124,26 @@ static func grabber_draw_scale() -> Vector2:
 	return Vector2.ONE * (GRABBER_DRAW_HEIGHT / float(art.get_height()))
 
 
-static func magnet_art() -> Texture2D:
-	## Aimant fourni (magnet1.png) pour les GRABBER de niveau 4 à 10 : il
-	## remplace l'aimant `Ship_magnet` (animation 132) de ces niveaux.
-	if _grabber_textures.has("magnet"):
-		return _grabber_textures["magnet"] as Texture2D
-	var image := _override_image(MAGNET_OVERRIDE_PATH, true, false)
+static func magnet_art(level: int) -> Texture2D:
+	## Aimant fourni du GRABBER de ce niveau : `MAGNET_OVERRIDES` est la seule
+	## source des niveaux couverts (4 à 10), comme `HD_TURRET_OVERRIDES`.
+	var key := "magnet:%d" % level
+	if _grabber_textures.has(key):
+		return _grabber_textures[key] as Texture2D
+	var path: Variant = MAGNET_OVERRIDES.get(level, "")
 	var texture: Texture2D = null
-	if image != null and not image.is_empty():
-		texture = ImageTexture.create_from_image(image)
-	_grabber_textures["magnet"] = texture
+	if typeof(path) == TYPE_STRING and not str(path).is_empty():
+		var image := _override_image(str(path), true, false)
+		if image != null and not image.is_empty():
+			texture = ImageTexture.create_from_image(image)
+	_grabber_textures[key] = texture
 	return texture
 
 
-static func magnet_draw_scale() -> Vector2:
+static func magnet_draw_scale(level: int) -> Vector2:
 	## L'aimant garde son empreinte d'origine : 26 x 26 dans une cellule de
 	## 52 x 50, comme l'animation 132 du SWF.
-	var art := magnet_art()
+	var art := magnet_art(level)
 	if art == null or art.get_width() <= 0.0:
 		return Vector2.ONE
 	return Vector2.ONE * (MAGNET_TEXTURE_SIZE.x / float(art.get_width()))
@@ -1491,13 +1504,13 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 	# pince sans câble aux niveaux 2-3, aimant immobile aux niveaux 4-10.
 	# Le joueur n'a fourni que la pince DU NIVEAU 1 (grabberferme.png et sa
 	# variante ouverte) : elle ne doit remplacer que ce niveau. Les niveaux
-	# 2-3 gardent le drone Ship_droid_1 du SWF (animation 107), et les
-	# niveaux 4-10 gardent l'aimant, désormais fourni (magnet1.png).
+	# 2-3 gardent le drone `Ship_droid_1` du SWF (animation 107), et les
+	# niveaux 4-10 prennent leur aimant fourni (magnet4.png à magnet10.png).
 	if module.level != 1:
 		if module.level >= 4:
-			var magnet := magnet_art()
+			var magnet := magnet_art(module.level)
 			if magnet != null:
-				_add(layers, magnet, Vector2.ZERO, 0.0, magnet_draw_scale(),
+				_add(layers, magnet, Vector2.ZERO, 0.0, magnet_draw_scale(module.level),
 					false, true)
 			return
 		# Taker2 niveaux 2-3 : une pince au niveau 2, deux au niveau 3.

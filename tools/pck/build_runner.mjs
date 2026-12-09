@@ -124,6 +124,11 @@ let scripts = 0;
 })(path.join(REPO, 'scripts'));
 console.log(`sources .gd copiees : ${scripts}`);
 
+// PAS de copie des scènes : elles sont déjà dans le PCK, et les `.tscn` du
+// dépôt référencent les uid des ressources importées sous la forme que le PCK
+// conserve. Les remplacer sans remplacer les ressources décale ces uid et le
+// décor ne se charge plus (écrans entièrement rouges au golden test).
+
 // 3. repacker et recoller
 const pckPath = path.join(path.dirname(outPath), 'run.pck');
 fs.mkdirSync(path.dirname(pckPath), { recursive: true });

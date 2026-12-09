@@ -16,6 +16,11 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 const FIXED_STEP := 1.0 / 60.0
 const MAX_CATCHUP := 6
+## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
+## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,
+## absent d'un export PCK, donc introuvable au chargement (même piège que
+## `docs/UI-SCREEN-PATTERN.md`).
+const FARM_RUN := preload("res://scripts/game/farm_run.gd")
 
 var controller: GameController = null
 var view: GameView = null
@@ -604,7 +609,7 @@ func _finish_farm(extracted: bool, abandoned: bool = false) -> void:
 	var combo_value := farm.max_combo if farm != null else 0
 	var bonus := int(farm.pending_crystals) if farm != null else 0
 	var crystals := items.count("res_C") + bonus
-	var salvage := FarmRun.EXTRACTION_SALVAGE if extracted else FarmRun.LOSS_SALVAGE
+	var salvage := FARM_RUN.EXTRACTION_SALVAGE if extracted else FARM_RUN.LOSS_SALVAGE
 	crystals = maxi(0, int(floor(float(crystals) * float(salvage) / 100.0)))
 	var kept_items := items if extracted else _halve_items(items)
 	_profile.crystals += crystals

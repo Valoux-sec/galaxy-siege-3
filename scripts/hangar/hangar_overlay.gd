@@ -24,7 +24,6 @@ signal farm_requested
 ## `hangar_interaction_tests.gd`, pour que ses appels ne changent pas.
 
 const GEOMETRY := preload("res://scripts/hangar/hangar_geometry.gd")
-const DEScaballoIMPORT := null
 
 ## `go` (757, 422) : le bouton HD est un cercle de 90 px centré sur `go` ; la
 ## zone cliquable couvre tout le cercle (l'ancien MButton faisait 78 px de

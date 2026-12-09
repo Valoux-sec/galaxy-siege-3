@@ -334,8 +334,6 @@ func _paint_shop(canvas: CanvasItem) -> void:
 		_inventory_drag_id, _item_visible, _item_rect, _has_more_below())
 
 
-func _paint_group_header(canvas: CanvasItem, group: String, y: float) -> void:
-	SKIN.paint_group_header(canvas, group, y, SHOP_VIEW_RECT)
 
 
 func _paint_card(canvas: CanvasItem, item: Dictionary, rect: Rect2, selected: bool,
@@ -344,8 +342,6 @@ func _paint_card(canvas: CanvasItem, item: Dictionary, rect: Rect2, selected: bo
 		mouse_position, alpha, _draw_module_art_on, _success_index, _success_timer)
 
 
-func _draw_gem(canvas: CanvasItem, center: Vector2, radius: float, color: Color) -> void:
-	SKIN.draw_gem(canvas, center, radius, color)
 
 
 func _paint_overlay(canvas: CanvasItem) -> void:
@@ -370,13 +366,8 @@ func _draw_inventory() -> void:
 		_inventory_max_scroll_row(), _inventory_slot_rect, _draw_module_art_on)
 
 
-func _draw_inventory_scroll() -> void:
-	SKIN.draw_inventory_scroll(self, _inventory_scroll_row, _inventory_max_scroll_row())
 
 
-func _draw_inventory_hint(hovered_module: ShipModule) -> void:
-	SKIN.draw_inventory_hint(self, hovered_module, _inventory_selected_id,
-		_inventory_drag_id, state)
 
 
 func _draw_description() -> void:
@@ -384,12 +375,8 @@ func _draw_description() -> void:
 		_shop_values, _shop_hint)
 
 
-func _draw_values(values: Array) -> void:
-	SKIN.draw_values(self, values)
 
 
-func _draw_hint(value: String) -> void:
-	SKIN.draw_hint(self, value)
 
 
 func _paint_toast(canvas: CanvasItem) -> void:
@@ -446,14 +433,6 @@ func _shop_values(item: Dictionary) -> Array:
 	return values.slice(0, 6)
 
 
-func _module_values(module: ShipModule) -> Array:
-	var values: Array = []
-	var quote := state.sell_preview(module.id) if state != null else {}
-	var refund := int(quote.get("refund", ProgressRules.sell_price(
-		module.paid_price if module.paid_price > 0 else module.price)))
-	values.append(["Valeur", str(refund)])
-	_append_stats(values, module)
-	return values.slice(0, 6)
 
 
 func _append_stats(values: Array, module: ShipModule) -> void:

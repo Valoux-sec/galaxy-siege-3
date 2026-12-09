@@ -1,11 +1,18 @@
 class_name EnemySystem
 extends RefCounted
+const FarmRun := preload("res://scripts/game/farm_run.gd")
 ## Gestionnaire des ennemis, des vagues et de la base-boss.
 ##
 ## Il crée et met à jour les entités, enregistre leurs cibles auprès de
 ## WeaponSystem, réutilise ProjectileSystem pour les tirs ennemis et transmet
 ## les dégâts au HealthSystem du vaisseau. Aucun nœud de scène n'est créé par
 ## frame : ennemis, tirs et événements restent des objets légers.
+##
+## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
+## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,
+## absent d'un export PCK, donc introuvable au chargement (même piège que
+## `docs/UI-SCREEN-PATTERN.md`). `WaveManager` et `BossController` sont chargés
+## de la même façon : ils n'ont pas de `class_name`.
 
 var database: EnemyDatabase = EnemyDatabase.new()
 var config: EnemyLevelConfig = EnemyLevelConfig.new()
