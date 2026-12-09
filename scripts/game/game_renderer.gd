@@ -112,6 +112,8 @@ func _capture_start(catalog: ModuleCatalog) -> void:
 	_dispose(screen)
 
 
+
+
 func _capture_fuel_low(catalog: ModuleCatalog) -> void:
 	var state := ShipState.create_demo(catalog)
 	var screen := _new_screen(state)

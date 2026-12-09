@@ -138,6 +138,9 @@ en haute résolution ; la couche de dessin l'ajuste dans une boîte de
 50 × 48 px visibles, comme les boucliers. Le fond sombre et le liquide sont
 des masques de 256 px au plus, dessinés à la même taille que l'art.
 
+Capture reproductible de l'aperçu ×3 en 1280 × 720 :
+`godot --path . res://scenes/fuel_preview_capture.tscn` (sans `--headless`).
+
 ## SHIELD (type `20`)
 
 | niveau | price | HP | range |
@@ -191,10 +194,12 @@ fourni, gardent l'art généré.
 | 9 | 106 | 1679 | 650 | 5 |
 | 10 | 130 | 3397 | 720 | 5 |
 
-La pince fournie du GRABBER niveau 1 (`grabberferme.png`, `grabberouvert.png`)
-et le fil `filgrabber.png` remplacent l'art généré : la pince ouverte sort,
-la pince fermée attend et revient. Au repos, elle pointe vers le haut et
-mesure environ 25 px de haut. Les niveaux 2 à 10 gardent l'art généré.
+Les niveaux 1 à 10 utilisent la pince fermée fournie `grabberferme.png` ; la
+pince ouverte `grabberouvert.png` sert aux niveaux 1 à 3 pendant la sortie.
+L'art 886×1152 est conservé, recadré sur son alpha et dessiné à 50 px de haut.
+La pince est fermée au repos, pendant la prise et pendant le retour, ouverte
+pendant la sortie. Le niveau 1 ajoute le fil `filgrabber.png` (1152×864). Les
+niveaux 4 à 10 gardent l'aimant immobile avec la pince fermée.
 
 ## ALIENGUN (type `35`)
 

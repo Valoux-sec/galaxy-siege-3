@@ -249,6 +249,10 @@ func _update_info() -> void:
 		if typeof(value) != TYPE_DICTIONARY:
 			continue
 		var layer: Dictionary = value
+		# Le châssis est la plus grande couche, mais ce n'est pas l'art du
+		# module : on l'ignore pour annoncer la taille réellement dessinée.
+		if bool(layer.get("base", false)):
+			continue
 		var texture: Texture2D = layer.get("texture", null)
 		if texture == null:
 			continue

@@ -694,7 +694,7 @@ func _draw_grabbers() -> void:
 	# TakerMagnet (niveau 4+) reste fixe : ses couches statiques suffisent.
 	for value in controller.ship.grabbers():
 		var module := value as GameShipModule
-		if module == null or module.level >= 4:
+		if module == null or not HangarAssets.grabber_extends(module.level):
 			continue
 		var entries := controller.environment.taker_entries(module.id)
 		var art_rotation := controller.ship.rotation + MODULE_ART_ROTATION
@@ -705,9 +705,10 @@ func _draw_grabbers() -> void:
 				continue
 			var claw_screen := (taker.get("pos", module.position) as Vector2) \
 				- controller.camera
-			# Le niveau 1 tend le fil fourni (dégradé métallique) entre le
-			# module et la pince ; les drones des niveaux 2 et 3 n'en ont pas.
-			if module.level == 1:
+			# Le fil (texture 109) est l'enfant `l` du symbole `taker` du niveau 1.
+			# Taker2 n'en a pas : les drones des niveaux 2 et 3 ne sont pas reliés
+			# au module, même pendant leur sortie.
+			if HangarAssets.grabber_uses_wire(module.level):
 				var offset := taker.get("offset", Vector2.ZERO) as Vector2
 				var base_screen := module.position + offset.rotated(art_rotation) \
 					- controller.camera
@@ -716,43 +717,27 @@ func _draw_grabbers() -> void:
 				var angle := delta.angle() if distance > 1.0 else art_rotation
 				var wire := HangarAssets.grabber_wire()
 				if wire != null and distance > 1.0:
-					# La texture du fil garde sa largeur de 8 px ; sa longueur
-					# suit la distance entre l'origine et la pince.
+					# Le fil source est un dégradé métallique : sa largeur est
+					# fixée à GRABBER_WIRE_WIDTH, sa longueur suit la distance.
 					var wire_scale := Vector2(
 						distance / float(wire.get_width()),
 						HangarAssets.GRABBER_WIRE_WIDTH / float(wire.get_height()))
 					_draw_texture_centered(wire,
 						(base_screen + claw_screen) * 0.5, angle,
 						wire_scale, Color(1, 1, 1, 0.95))
-				else:
-					var cable := HangarAssets.texture(109)
-					if cable != null and distance > 1.0:
-						_draw_texture_centered(cable,
-							(base_screen + claw_screen) * 0.5, angle,
-							Vector2(distance / 8.0, 1.0), Color(1, 1, 1, 0.95))
 			# Taker oriente sa pince avec `r`, l'angle de déplacement.
 			var heading := float(taker.get("heading", 0.0)) + art_rotation
 			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
 			var claw := _grabber_claw_texture(module.level, phase == "retract")
 			if claw != null:
 				_draw_texture_centered(claw, claw_screen, heading,
-					_grabber_draw_scale(module.level), Color(1, 1, 1, 1))
+					HangarAssets.grabber_draw_scale(), Color(1, 1, 1, 1))
 
 
 func _grabber_claw_texture(level_value: int, closed: bool) -> Texture2D:
-	if HangarAssets.grabber_uses_hd_art(level_value):
+	if HangarAssets.grabber_extends(level_value):
 		return HangarAssets.grabber_art(closed)
-	match level_value:
-		2, 3:
-			return HangarAssets.texture(107, 1 if closed else 0)
-		_:
-			return HangarAssets.texture(132, 0)
-
-
-func _grabber_draw_scale(level_value: int) -> Vector2:
-	if HangarAssets.grabber_uses_hd_art(level_value):
-		return HangarAssets.grabber_draw_scale()
-	return Vector2.ONE
+	return null
 
 
 func _draw_links() -> void:

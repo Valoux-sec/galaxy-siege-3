@@ -546,6 +546,10 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 | `rifle.png` | 24×16 |
 | `rock.png` | 20×8 |
 | `rocket.png` | 24×22 |
+| `fuellevel1.png` … `fuellevel10.png` | 1024×1024, art fourni des réservoirs (type 5) |
+| `grabberferme.png` | 886×1152, pince fermée fournie (GRABBER niveaux 1-10) |
+| `grabberouvert.png` | 886×1152, pince ouverte fournie (GRABBER niveaux 1-3) |
+| `filgrabber.png` | 1152×864, fil métallique fourni (GRABBER niveau 1) |
 | `shield.png` | 25×25 |
 | `shield1.png` … `shield10.png` | 1024×1024, art fourni des SHIELD (type 20) |
 | `protoshield1.png` … `protoshield5.png` | 1024×1024, art fourni des PROTOSHIELD (type 40, niveaux 1 à 5) |
@@ -553,7 +557,7 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 | `star_big.png` | 258×258 |
 | `star_far.png` | 250×246 |
 
-33 fichiers, 170 Ko : uniquement quelques modules, les 8 images d'explosion, 3 ennemis et 2 fonds d'étoiles. Aucun son, aucune police, aucune interface, aucun boss, aucun décor de terrain.
+36 fichiers, environ 3,1 Mo : quelques modules, les 8 images d'explosion, 3 ennemis, 2 fonds d'étoiles et l'art fourni du grappin. Aucun son, aucune police, aucune interface, aucun boss, aucun décor de terrain.
 
 ## 10. Décors et terrain
 

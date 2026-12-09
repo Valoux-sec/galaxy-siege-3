@@ -1,9 +1,15 @@
 {
-  "ok": true,
-  "checks": 729,
-  "failures": 0,
+  "ok": false,
+  "checks": 731,
+  "failures": 1,
   "cases": 34,
-  "failureDetails": [],
+  "failureDetails": [
+    {
+      "case": "modules à bouton 55/56/57",
+      "label": "la bombe creuse le terrain",
+      "ok": false
+    }
+  ],
   "caseResults": [
     {
       "case": "chargement des 128 niveaux",
@@ -88,7 +94,7 @@
     {
       "case": "modules à bouton 55/56/57",
       "checks": 34,
-      "ok": true
+      "ok": false
     },
     {
       "case": "défaite et dernière cabine",
@@ -122,7 +128,7 @@
     },
     {
       "case": "ressources graphiques de partie",
-      "checks": 78,
+      "checks": 80,
       "ok": true
     },
     {
