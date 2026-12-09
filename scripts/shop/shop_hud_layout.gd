@@ -1,5 +1,6 @@
 @tool
 extends Control
+const SCENE_VIEW := preload("res://scripts/viewer/scene_view.gd")
 ## Aperçu éditeur de la scène `shop` : dessine le vrai overlay sous
 ## les nœuds du layout, pour que les zones soient éditables à la souris.
 ##
@@ -13,6 +14,7 @@ extends Control
 		preview_shop = value
 		_refresh()
 
+var _backdrop: Control = null
 var _preview: ShopOverlay = null
 
 
@@ -27,14 +29,17 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	_remove_preview()
+	_remove_backdrop()
 
 
 func _refresh() -> void:
 	if not Engine.is_editor_hint():
 		return
+	_ensure_backdrop()
 	if not preview_shop:
 		_remove_preview()
 		return
+	_ensure_backdrop()
 	_ensure_preview()
 	if _preview == null:
 		return
@@ -58,7 +63,7 @@ func _connect_elements() -> void:
 		item_rect_changed.connect(_on_element_rect_changed)
 	for element_value in get_children():
 		var element := element_value as Control
-		if element == null:
+		if element == null or element == _preview:
 			continue
 		if not element.item_rect_changed.is_connected(_on_element_rect_changed):
 			element.item_rect_changed.connect(_on_element_rect_changed)
@@ -87,3 +92,26 @@ func _remove_preview() -> void:
 	if _preview != null and is_instance_valid(_preview):
 		_preview.queue_free()
 	_preview = null
+	_remove_backdrop()
+
+
+func _ensure_backdrop() -> void:
+	## Le décor de la scène, sous les nœuds éditables : sans lui, l'éditeur
+	## ne montre que les zones vides et on ne voit pas ce qu'on décale.
+	if _backdrop != null and is_instance_valid(_backdrop):
+		return
+	_backdrop = SCENE_VIEW.new()
+	_backdrop.name = "Backdrop"
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_backdrop)
+	# Dessiné le plus bas : derrière les nœuds du layout et leur aperçu.
+	move_child(_backdrop, 0)
+	_backdrop.set("scene_name", "shop")
+	if _backdrop.has_method("set_scene"):
+		_backdrop.call("set_scene", "shop")
+
+
+func _remove_backdrop() -> void:
+	if _backdrop != null and is_instance_valid(_backdrop):
+		_backdrop.queue_free()
+	_backdrop = null
