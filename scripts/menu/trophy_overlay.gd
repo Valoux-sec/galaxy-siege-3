@@ -51,7 +51,6 @@ var _just_achieved: String = ""
 
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
@@ -63,8 +62,6 @@ func _ready() -> void:
 	add_child(_notify)
 
 	_init_stars()
-	if is_inside_tree():
-		_grab_initial_focus.call_deferred()
 
 
 func _init_stars() -> void:
@@ -194,13 +191,15 @@ func _draw() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		_touch_active = false
+		if _touch_active:
+			return
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		_update_hover(motion.position)
 		accept_event()
 	elif event is InputEventMouseButton:
-		_touch_active = false
+		if _touch_active:
+			return
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index == MOUSE_BUTTON_WHEEL_LEFT:
 			_scroll(-GEOMETRY.SCROLL_STEP)

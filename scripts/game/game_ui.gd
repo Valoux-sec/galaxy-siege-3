@@ -257,6 +257,9 @@ static func reward_card_rect(index: int, count: int) -> Rect2:
 
 
 static func reward_button_rect(index: int, count: int) -> Rect2:
+	## Une seule carte : le bouton est le bouton OK dessiné par le SKIN.
+	if count == 1 and index == 0:
+		return WIN_OK_RECT
 	var card := reward_card_rect(index, count)
 	return Rect2(card.get_center().x - WIN_REWARD_BTN_RECT_SIZE.x / 2.0,
 		card.position.y + WIN_CARD_BUTTON_Y - WIN_REWARD_BTN_RECT_SIZE.y / 2.0,

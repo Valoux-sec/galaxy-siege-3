@@ -16,32 +16,11 @@ const MODULE_ART_ROTATION := -PI / 2.0
 ## la barre est placée sous le sprite, sinon elle sort de l'écran par le haut.
 const BOSS_BAR_SIZE := Vector2(120.0, 7.0)
 const BOSS_BAR_OFFSET := Vector2(0.0, 40.0)
-## Fond planétaire : un tore plus grand que l'écran, rempli au hasard pour
-## chaque seed. Les positions sont tirées jusqu'à respecter un écart minimal,
-## donc deux disques ne peuvent jamais se recouvrir. Le champ défile en
-## continu avec la caméra et se répète : aucune planète ne saute, ne s'arrête
-## ni ne se coupe en deux, car le tore dépasse l'écran de deux rayons.
-const PLANET_FIELD := Vector2(1010.0, 670.0)
-## Sept disques dans ce champ gardent environ quatre planètes visibles à
-## l'écran, comme les cinq planètes de l'original.
-const PLANET_COUNT := 7
-## Les deux premières sont tirées dans l'écran : le fond est peuplé au départ
-## de chaque niveau, sans dépendre de la chance du tirage.
-const PLANET_START_VISIBLE := 2
-const PLANET_MIN_SCALE := 0.3
-const PLANET_MAX_SCALE := 0.95
-## Même vitesse pour toutes les planètes : elles forment une seule couche
-## lointaine, donc leurs écarts relatifs restent constants pendant le vol.
-const PLANET_PARALLAX := 0.18
-const PLANET_GAP := 18.0
-const PLANET_PLACEMENT_TRIES := 24
-const PLANET_SHRINK_ROUNDS := 4
 
 var controller: GameController = null
 var show_debug := false
 var _planets: Array = []
 var _planet_seed := -1
-var _planet_anchor := Vector2.ZERO
 
 var _space_texture: Texture2D = null
 var _space_texture_seed := -1
@@ -124,12 +103,14 @@ func _draw_background() -> void:
 	_ensure_planets()
 	for value in _planets:
 		var planet := value as Dictionary
+		var base := planet["base"] as Vector2
 		var scale_value := float(planet["scale"])
+		var size := (planet["size"] as Vector2) * scale_value
+		var drift := camera * 0.18
+		var position := _wrap_screen(base - drift, size)
 		var texture := HangarAssets.texture(int(planet["texture"]))
-		if texture == null:
-			continue
-		var tint: Color = planet["tint"]
-		for position in planet_draw_positions(planet, camera):
+		if texture != null:
+			var tint: Color = planet["tint"]
 			_draw_texture_centered(texture, position, 0.0,
 				Vector2(scale_value, scale_value), tint)
 	# Bande de sol lointaine : `bgGround` est une texture 1 x 1 teintée dans
@@ -138,37 +119,6 @@ func _draw_background() -> void:
 	if ground_y < 520.0:
 		draw_rect(Rect2(0, ground_y, 820, 480 - ground_y + 40),
 			Color(0.08, 0.11, 0.13, 0.34))
-
-
-func planet_screen_position(planet: Dictionary, camera: Vector2) -> Vector2:
-	## Position de référence d'une planète dans le champ torique, pour une
-	## caméra donnée. Le défilement suit la caméra sans butée : le fond avance
-	## tant que le vaisseau avance, puis reboucle hors écran.
-	var scroll := (camera - _planet_anchor) * PLANET_PARALLAX
-	var base := planet["base"] as Vector2
-	return Vector2(fposmod(base.x - scroll.x, PLANET_FIELD.x),
-		fposmod(base.y - scroll.y, PLANET_FIELD.y))
-
-
-func planet_draw_positions(planet: Dictionary, camera: Vector2) -> Array:
-	## Copies du champ torique qui touchent l'écran, donc tout ce qui est
-	## réellement dessiné. Le test de non-superposition parcourt cette liste
-	## au lieu des seules positions de référence. Le champ dépassant l'écran
-	## de deux rayons, seules les copies décalées d'un tore vers la gauche ou
-	## le haut peuvent apparaître : deux colonnes et deux lignes suffisent.
-	var origin := planet_screen_position(planet, camera)
-	var radius := float(planet["radius"])
-	var stage := Vector2(App.STAGE_SIZE)
-	var result: Array = []
-	for column in range(-1, 1):
-		for row in range(-1, 1):
-			var point := origin + Vector2(PLANET_FIELD.x * column,
-				PLANET_FIELD.y * row)
-			if point.x + radius < 0.0 or point.y + radius < 0.0 \
-					or point.x - radius > stage.x or point.y - radius > stage.y:
-				continue
-			result.append(point)
-	return result
 
 
 func _draw_space_layer(offset: Vector2, tile_size: float) -> void:
@@ -230,74 +180,32 @@ func _ensure_planets() -> void:
 		return
 	_planet_seed = seed_value
 	_planets.clear()
-	_planet_anchor = controller.camera
-	var random := AS3Random.new(seed_value)
-	var stage := Vector2(App.STAGE_SIZE)
-	for _index in range(PLANET_COUNT):
-		# Les trois sprites de l'APK sont tirés au sort : deux seeds ne
-		# partagent donc ni la taille, ni la teinte, ni le dessin des disques.
-		var texture_id := 28 + int(random.g() % 3)
+	var rng := AS3Random.new(seed_value)
+	for index in range(5):
+		var texture_id := 28 + index % 3
 		var planet_texture := HangarAssets.texture(texture_id)
 		var natural := Vector2(110, 110)
 		if planet_texture != null:
-			# Les PNG HD sont plus grands que la taille logique de l'APK. Le
-			# dessin doit utiliser la même empreinte que le calcul de rayon.
-			natural = HangarAssets.display_size(planet_texture)
-		var base_scale := PLANET_MIN_SCALE \
-			+ random.rnd() * (PLANET_MAX_SCALE - PLANET_MIN_SCALE)
-		var tint := Color(
-			0.45 + random.rnd() * 0.5,
-			0.38 + random.rnd() * 0.45,
-			0.55 + random.rnd() * 0.45,
+			natural = planet_texture.get_size()
+		var color_value := Color(
+			0.45 + rng.rnd() * 0.5,
+			0.38 + rng.rnd() * 0.45,
+			0.55 + rng.rnd() * 0.45,
 			0.34)
-		# Une planète trop serrée pour le champ déjà rempli est d'abord
-		# réduite : le nombre de planètes reste constant, l'espacement aussi.
-		for shrink in range(PLANET_SHRINK_ROUNDS):
-			var scale_value := base_scale * pow(0.8, shrink)
-			var radius := maxf(natural.x, natural.y) * scale_value * 0.5
-			var area := Rect2(Vector2.ZERO, PLANET_FIELD)
-			if _index < PLANET_START_VISIBLE:
-				area = Rect2(Vector2(radius, radius),
-					stage - Vector2(radius, radius) * 2.0)
-			var base: Variant = _planet_placement(random, radius, area)
-			if base == null:
-				continue
-			_planets.append({
-				"texture": texture_id,
-				"base": base as Vector2,
-				"scale": scale_value,
-				"radius": radius,
-				"tint": tint,
-			})
-			break
-	# Les petites planètes passent derrière les grosses, comme le tri par
-	# échelle de `Background.seed`.
-	_planets.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return float(a["scale"]) < float(b["scale"]))
+		_planets.append({
+			"texture": texture_id,
+			"base": Vector2(float(rng.g() % 820), float(rng.g() % 480)),
+			"scale": 0.3 + rng.rnd() * 0.75,
+			"size": natural,
+			"tint": color_value,
+		})
 
 
-func _planet_placement(random: AS3Random, radius: float, area: Rect2) -> Variant:
-	## Position libre tirée dans `area` : l'écran pour les premières planètes,
-	## tout le champ ensuite. L'appelant réduit le rayon tant que rien ne tient.
-	for _attempt in range(PLANET_PLACEMENT_TRIES):
-		var candidate := area.position + Vector2(random.rnd() * area.size.x,
-			random.rnd() * area.size.y)
-		if _planet_spot_free(candidate, radius):
-			return candidate
-	return null
-
-
-func _planet_spot_free(base: Vector2, radius: float) -> bool:
-	## Distance minimale sur le tore : chaque axe est replié, ce qui équivaut à
-	## comparer toutes les copies du champ.
-	for value in _planets:
-		var other := value as Dictionary
-		var delta := (other["base"] as Vector2) - base
-		delta.x = minf(absf(delta.x), PLANET_FIELD.x - absf(delta.x))
-		delta.y = minf(absf(delta.y), PLANET_FIELD.y - absf(delta.y))
-		if delta.length() < radius + float(other["radius"]) + PLANET_GAP:
-			return false
-	return true
+func _wrap_screen(position: Vector2, size: Vector2) -> Vector2:
+	var margin := maxf(size.x, size.y) * 0.5 + 20.0
+	var x := fposmod(position.x + margin, 820.0 + margin * 2.0) - margin
+	var y := fposmod(position.y + margin, 480.0 + margin * 2.0) - margin
+	return Vector2(x, y)
 
 
 # --- Terrain et ressources ---------------------------------------------------
@@ -988,7 +896,7 @@ func _module_visual_bottom(module: GameShipModule) -> float:
 			continue
 		var source_rotation := float(layer.get("rotation", 0.0))
 		var layer_rotation := source_rotation + MODULE_ART_ROTATION
-		var size := HangarAssets.display_size(texture)
+		var size := texture.get_size()
 		var half_height := (absf(sin(layer_rotation)) * size.x * scale_value.x \
 			+ absf(cos(layer_rotation)) * size.y * scale_value.y) * 0.5
 		bottom = maxf(bottom, offset.rotated(MODULE_ART_ROTATION).y + half_height)
@@ -1214,7 +1122,7 @@ func _draw_texture_centered(texture: Texture2D, at: Vector2, rotation: float,
 		scale_value: Vector2, tint: Color) -> void:
 	if texture == null:
 		return
-	var natural := HangarAssets.display_size(texture)
+	var natural := texture.get_size()
 	draw_set_transform(at, rotation, scale_value)
 	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 265,
+  "checks": 305,
   "failures": [],
   "cases": [
     {
@@ -20,6 +20,11 @@
       "ok": true
     },
     {
+      "case": "map-model",
+      "checks": 26,
+      "ok": true
+    },
+    {
       "case": "map-names",
       "checks": 4,
       "ok": true
@@ -31,7 +36,7 @@
     },
     {
       "case": "awards",
-      "checks": 18,
+      "checks": 31,
       "ok": true
     },
     {
@@ -41,7 +46,7 @@
     },
     {
       "case": "craft",
-      "checks": 38,
+      "checks": 39,
       "ok": true
     },
     {

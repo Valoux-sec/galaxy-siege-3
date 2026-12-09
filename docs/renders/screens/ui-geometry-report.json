@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "step": "ui-geometry",
+  "checks": 69,
+  "failures": 0,
+  "cases": [
+    {
+      "case": "inventaire",
+      "checks": 12,
+      "ok": true
+    },
+    {
+      "case": "format",
+      "checks": 33,
+      "ok": true
+    },
+    {
+      "case": "bornes",
+      "checks": 22,
+      "ok": true
+    },
+    {
+      "case": "recouvrements",
+      "checks": 2,
+      "ok": true
+    }
+  ],
+  "failed": []
+}
