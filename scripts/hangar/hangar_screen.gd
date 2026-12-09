@@ -104,6 +104,7 @@ func _build() -> void:
 	overlay.craft_requested.connect(_on_craft_requested)
 	overlay.modules_requested.connect(_on_modules_requested)
 	overlay.farm_requested.connect(_on_farm_requested)
+	overlay.sync_hud_layout(get_node_or_null("HudLayout"))
 	_stage.add_child(overlay)
 
 
