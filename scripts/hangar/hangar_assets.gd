@@ -104,15 +104,13 @@ const PROTOSHIELD_DRAW_SIZE := 50.0
 const PROTOSHIELD_ART_ROTATION := PI / 2.0
 # Pince fournie du GRABBER (type 25). Les deux PNG font 886 x 1152 et
 # regardent vers la droite ; l'art source reste intact et la couche de dessin
-# le réduit à 50 px de haut. L'art est droit, d'où la rotation +90° qui
-# compense MODULE_ART_ROTATION (-90°) dans le hangar. Le fil fourni est une
-# texture métallique de 1152 x 864, étirée sur la longueur du câble.
+# le réduit à 50 px de haut. Le fil fourni est une texture métallique de
+# 1152 x 864, étirée sur la longueur du câble.
 const GRABBER_CLOSED_PATH := "res://assets/sprites/grabberferme.png"
 const GRABBER_OPEN_PATH := "res://assets/sprites/grabberouvert.png"
 const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
 const GRABBER_DRAW_HEIGHT := 50.0
 const GRABBER_WIRE_WIDTH := 8.0
-const GRABBER_ART_ROTATION := PI / 2.0
 ## Aimant fourni pour les GRABBER de niveau 4 à 10 (remplace l'animation 132,
 ## `Ship_magnet`, 26 x 26 dans une cellule de 52 x 50).
 const MAGNET_OVERRIDE_PATH := "res://assets/sprites/magnet1.png"
@@ -1513,10 +1511,11 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 	var art := grabber_art(true)
 	if art == null:
 		return
-	# Niveau 1 : la pince fournie, réduite de moitié et tournée de 90° vers la
-	# gauche par rapport à l'orientation d'origine.
+	# Niveau 1 : la pince fournie, réduite de moitié. Le PNG ouvre vers la
+	# droite ; -90° de plus que la rotation du module la fait ouvrir vers la
+	# gauche dans le hangar.
 	var scale := grabber_draw_scale() * 0.5
-	var rotation := GRABBER_ART_ROTATION - PI / 2.0
+	var rotation := -PI / 2.0
 	for offset in grabber_claw_offsets(1):
 		_add(layers, art, offset, rotation, scale, false, true)
 

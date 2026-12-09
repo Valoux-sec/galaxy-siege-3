@@ -2002,8 +2002,9 @@ func _test_assets() -> void:
 					and (layer.get("texture", null) as Texture2D) == grabber_closed \
 					and (layer.get("scale", Vector2.ONE) as Vector2).is_equal_approx(
 						grabber_scale) \
-					and is_equal_approx(float(layer.get("rotation", 0.0)),
-						HangarAssets.GRABBER_ART_ROTATION)
+					and (level != 1 or is_equal_approx(fposmod(
+						HangarAssets.MODULE_ART_ROTATION
+						+ float(layer.get("rotation", 0.0)), TAU), PI))
 			grabber_layers_ok = grabber_layers_ok \
 				and grabber_count == expected_grabbers \
 				and HangarAssets.grabber_claw_offsets(level).size() == expected_grabbers \
