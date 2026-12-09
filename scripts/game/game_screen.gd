@@ -103,6 +103,9 @@ func _build() -> void:
 	ui.position = Vector2.ZERO
 	ui.size = Vector2(App.STAGE_SIZE)
 	_stage.add_child(ui)
+	# Les rectangles éditables du HUD vivent dans les nœuds du layout :
+	# le jeu les lit puis cache le layout, donc un seul overlay dessine.
+	ui.sync_game_hud_layout(self.get_node_or_null("GameHudLayout"))
 	
 	# Effects system (Coin.spawn, LosedDetail, Scream)
 	effects_node = Effects.new()

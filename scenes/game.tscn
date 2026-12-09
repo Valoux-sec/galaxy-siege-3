@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/game_screen.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/game/game_hud_layout.gd" id="2_layout"]
 
 [node name="GameScreen" type="Control"]
 layout_mode = 3
@@ -10,3 +11,23 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_game")
+[node name="GameHudLayout" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("2_layout")
+
+[node name="BACK_RECT" type="Control" parent="GameHudLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 748.0
+offset_top = 421.0
+offset_right = 812.0
+offset_bottom = 473.0
+
+[node name="WIN_OK_RECT" type="Control" parent="GameHudLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 345.0
+offset_top = 310.0
+offset_right = 405.0
+offset_bottom = 362.0

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu/main_menu_screen.gd" id="1_main_menu"]
+[ext_resource type="Script" path="res://scripts/menu/main_menu_hud_layout.gd" id="2_layout"]
 
 [node name="MainMenuScreen" type="Control"]
 layout_mode = 3
@@ -10,3 +11,55 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_main_menu")
+[node name="MainMenuLayout" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("2_layout")
+
+[node name="CONTINUE_RECT" type="Control" parent="MainMenuLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 711.0
+offset_top = 367.0
+offset_right = 807.0
+offset_bottom = 463.0
+
+[node name="TROPHY_RECT" type="Control" parent="MainMenuLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 486.0
+offset_top = 404.0
+offset_right = 544.0
+offset_bottom = 456.0
+
+[node name="SETTINGS_RECT" type="Control" parent="MainMenuLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 566.0
+offset_top = 404.0
+offset_right = 624.0
+offset_bottom = 456.0
+
+[node name="INFO_RECT" type="Control" parent="MainMenuLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 642.0
+offset_top = 404.0
+offset_right = 700.0
+offset_bottom = 456.0
+
+[node name="RECORDS_RECT" type="Control" parent="MainMenuLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = 103.0
+offset_bottom = 47.0
+
+[node name="LANG_RECT" type="Control" parent="MainMenuLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 732.0
+offset_top = 24.0
+offset_right = 790.0
+offset_bottom = 76.0

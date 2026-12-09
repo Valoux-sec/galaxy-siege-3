@@ -1,6 +1,19 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu/records_screen.gd" id="1_records"]
+[ext_resource type="Script" path="res://scripts/menu/records_hud_layout.gd" id="2_layout"]
 
 [node name="RecordsScreen" type="Control"]
 script = ExtResource("1_records")
+[node name="RecordsLayout" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("2_layout")
+
+[node name="BACK_RECT" type="Control" parent="RecordsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 36.0
+offset_top = 404.0
+offset_right = 94.0
+offset_bottom = 456.0

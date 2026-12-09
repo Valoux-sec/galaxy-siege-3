@@ -50,6 +50,9 @@ func _build() -> void:
 	overlay.size = Vector2(App.STAGE_SIZE)
 	overlay.close_requested.connect(_on_close_requested)
 	_stage.add_child(overlay)
+	# Les rectangles éditables vivent dans les nœuds du layout : le jeu
+	# les lit puis cache le layout, donc un seul overlay dessine.
+	overlay.sync_trophy_layout(self.get_node_or_null("TrophyLayout"))
 
 
 func setup(params: Dictionary) -> void:

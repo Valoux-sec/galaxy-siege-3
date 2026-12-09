@@ -28,6 +28,64 @@ static var INFO_RECT := GEOMETRY.info_rect()
 static var RECORDS_RECT := GEOMETRY.records_rect()
 static var LANG_RECT := GEOMETRY.lang_rect()
 
+
+func sync_main_menu_layout(layout: Node, hide_layout: bool = true) -> void:
+	## Les rectangles viennent des nœuds du layout de la scène : l'éditeur
+	## les montre et les déplace, le jeu lit leurs positions avant de
+	## dessiner. Sans nœuds (tests, captures), les valeurs du JSON restent.
+	## Même mécanisme que `HangarOverlay.sync_hud_layout`, qui en est le
+	## modèle.
+	if layout == null:
+		return
+	var origin := Vector2.ZERO
+	if layout is Control:
+		origin = (layout as Control).position
+	for value in layout.get_children():
+		var control := value as Control
+		if control == null:
+			continue
+		var rect := Rect2(control.position + origin, control.size)
+		match String(control.name):
+			"CONTINUE_RECT": CONTINUE_RECT = rect
+			"TROPHY_RECT": TROPHY_RECT = rect
+			"SETTINGS_RECT": SETTINGS_RECT = rect
+			"INFO_RECT": INFO_RECT = rect
+			"RECORDS_RECT": RECORDS_RECT = rect
+			"LANG_RECT": LANG_RECT = rect
+	if hide_layout:
+		layout.visible = false
+	queue_redraw()
+
+
+
+func sync_mainMenu_layout(layout: Node, hide_layout: bool = true) -> void:
+	## Les rectangles viennent des nœuds du layout de la scène : l'éditeur
+	## les montre et les déplace, le jeu lit leurs positions avant de
+	## dessiner. Sans nœuds (tests, captures), les valeurs du JSON restent.
+	## Même mécanisme que `HangarOverlay.sync_hud_layout`, qui en est le
+	## modèle.
+	if layout == null:
+		return
+	var origin := Vector2.ZERO
+	if layout is Control:
+		origin = (layout as Control).position
+	for value in layout.get_children():
+		var control := value as Control
+		if control == null:
+			continue
+		var rect := Rect2(control.position + origin, control.size)
+		match String(control.name):
+			"CONTINUE_RECT": CONTINUE_RECT = rect
+			"TROPHY_RECT": TROPHY_RECT = rect
+			"SETTINGS_RECT": SETTINGS_RECT = rect
+			"INFO_RECT": INFO_RECT = rect
+			"RECORDS_RECT": RECORDS_RECT = rect
+			"LANG_RECT": LANG_RECT = rect
+	if hide_layout:
+		layout.visible = false
+	queue_redraw()
+
+
 var state: ShipState = null
 var mouse_position := Vector2.ZERO
 var _hover_key := ""

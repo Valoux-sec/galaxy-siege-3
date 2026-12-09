@@ -76,6 +76,12 @@ func _build() -> void:
 	overlay.trophies_requested.connect(_on_trophies_requested)
 	overlay.records_requested.connect(_on_records_requested)
 	_stage.add_child(overlay)
+	# Les rectangles éditables vivent dans les nœuds du layout : le jeu
+	# les lit puis cache le layout, donc un seul overlay dessine.
+	overlay.sync_main_menu_layout(self.get_node_or_null("MainMenuLayout"))
+	# Les rectangles éditables vivent dans les nœuds du layout : le jeu
+	# les lit puis cache le layout, donc un seul overlay dessine.
+	overlay.sync_mainMenu_layout(self.get_node_or_null("mainMenuLayout"))
 	_apply_backdrop(_read_backdrop_texture())
 
 

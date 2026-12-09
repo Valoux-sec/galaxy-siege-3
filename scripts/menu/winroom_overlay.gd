@@ -14,6 +14,30 @@ signal close_requested
 
 static var CLOSE_RECT := GEOMETRY.close_rect()
 
+
+func sync_winroom_layout(layout: Node, hide_layout: bool = true) -> void:
+	## Les rectangles viennent des nœuds du layout de la scène : l'éditeur
+	## les montre et les déplace, le jeu lit leurs positions avant de
+	## dessiner. Sans nœuds (tests, captures), les valeurs du JSON restent.
+	## Même mécanisme que `HangarOverlay.sync_hud_layout`, qui en est le
+	## modèle.
+	if layout == null:
+		return
+	var origin := Vector2.ZERO
+	if layout is Control:
+		origin = (layout as Control).position
+	for value in layout.get_children():
+		var control := value as Control
+		if control == null:
+			continue
+		var rect := Rect2(control.position + origin, control.size)
+		match String(control.name):
+			"CLOSE_RECT": CLOSE_RECT = rect
+	if hide_layout:
+		layout.visible = false
+	queue_redraw()
+
+
 var mouse_position := Vector2.ZERO
 var _hover_close := false
 

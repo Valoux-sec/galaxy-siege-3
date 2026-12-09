@@ -50,6 +50,38 @@ static var TRASH_RECT := GEOMETRY.trash_rect()
 static var CARD_SIZE := GEOMETRY.card_size()
 
 
+func sync_shop_layout(layout: Node, hide_layout: bool = true) -> void:
+	## Les rectangles viennent des nœuds du layout de la scène : l'éditeur
+	## les montre et les déplace, le jeu lit leurs positions avant de
+	## dessiner. Sans nœuds (tests, captures), les valeurs du JSON restent.
+	## Même mécanisme que `HangarOverlay.sync_hud_layout`, qui en est le
+	## modèle.
+	if layout == null:
+		return
+	var origin := Vector2.ZERO
+	if layout is Control:
+		origin = (layout as Control).position
+	for value in layout.get_children():
+		var control := value as Control
+		if control == null:
+			continue
+		var rect := Rect2(control.position + origin, control.size)
+		match String(control.name):
+			"CLOSE_RECT": CLOSE_RECT = rect
+			"SHOP_VIEW_RECT": SHOP_VIEW_RECT = rect
+			"PREVIOUS_RECT": PREVIOUS_RECT = rect
+			"NEXT_RECT": NEXT_RECT = rect
+			"SCROLL_TRACK_RECT": SCROLL_TRACK_RECT = rect
+			"INVENTORY_RECT": INVENTORY_RECT = rect
+			"INVENTORY_PREV_RECT": INVENTORY_PREV_RECT = rect
+			"INVENTORY_NEXT_RECT": INVENTORY_NEXT_RECT = rect
+			"TRASH_RECT": TRASH_RECT = rect
+	if hide_layout:
+		layout.visible = false
+	queue_redraw()
+
+
+
 class ShopLayer extends Control:
 	## Peintre séparé : le parent `clip_contents` découpe la grille à la
 	## fenêtre de défilement, ce qu'un `_draw` direct sur ShopOverlay ne

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu/trophy_screen.gd" id="1_trophies"]
+[ext_resource type="Script" path="res://scripts/menu/trophy_hud_layout.gd" id="2_layout"]
 
 [node name="TrophyScreen" type="Control"]
 layout_mode = 3
@@ -10,3 +11,31 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_trophies")
+[node name="TrophyLayout" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("2_layout")
+
+[node name="CLOSE_RECT" type="Control" parent="TrophyLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 747.0
+offset_top = 4.0
+offset_right = 811.0
+offset_bottom = 56.0
+
+[node name="LEFT_RECT" type="Control" parent="TrophyLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 408.0
+offset_right = 76.0
+offset_bottom = 466.0
+
+[node name="RIGHT_RECT" type="Control" parent="TrophyLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 737.0
+offset_top = 408.0
+offset_right = 797.0
+offset_bottom = 466.0
