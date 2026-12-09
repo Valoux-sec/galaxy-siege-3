@@ -59,6 +59,9 @@ func _build() -> void:
 	overlay.back_requested.connect(_on_back_requested)
 	overlay.reset_requested.connect(_on_reset_requested)
 	_stage.add_child(overlay)
+	# Les rectangles éditables vivent dans les nœuds `SettingsLayout` : le jeu
+	# les lit puis cache le layout, donc un seul overlay dessine.
+	overlay.sync_settings_layout(self.get_node_or_null("SettingsLayout"))
 
 
 func setup(params: Dictionary) -> void:

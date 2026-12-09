@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/settings/settings_screen.gd" id="1_settings"]
+[ext_resource type="Script" path="res://scripts/settings/settings_hud_layout.gd" id="2_layout"]
 
 [node name="SettingsScreen" type="Control"]
 layout_mode = 3
@@ -10,3 +11,72 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_settings")
+
+[node name="SettingsLayout" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("2_layout")
+
+[node name="Music" type="Control" parent="SettingsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 428.0
+offset_top = 188.0
+offset_right = 492.0
+offset_bottom = 252.0
+
+[node name="Fx" type="Control" parent="SettingsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 528.0
+offset_top = 188.0
+offset_right = 592.0
+offset_bottom = 252.0
+
+[node name="Home" type="Control" parent="SettingsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 228.0
+offset_top = 188.0
+offset_right = 292.0
+offset_bottom = 252.0
+
+[node name="Reset" type="Control" parent="SettingsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 330.0
+offset_top = 190.0
+offset_right = 390.0
+offset_bottom = 250.0
+
+[node name="Lang" type="Control" parent="SettingsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 630.0
+offset_top = 188.0
+offset_right = 694.0
+offset_bottom = 252.0
+
+[node name="Continue" type="Control" parent="SettingsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 740.0
+offset_top = 397.0
+offset_right = 804.0
+offset_bottom = 461.0
+
+[node name="ConfirmYes" type="Control" parent="SettingsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 286.0
+offset_top = 288.0
+offset_right = 386.0
+offset_bottom = 320.0
+
+[node name="ConfirmNo" type="Control" parent="SettingsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 434.0
+offset_top = 288.0
+offset_right = 534.0
+offset_bottom = 320.0

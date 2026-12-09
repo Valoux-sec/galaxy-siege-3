@@ -36,6 +36,42 @@ static var CONT_POSITION := GEOMETRY.continue_position()
 static var CONFIRM_YES_RECT := GEOMETRY.confirm_yes_rect()
 static var CONFIRM_NO_RECT := GEOMETRY.confirm_no_rect()
 
+
+func sync_settings_layout(layout: Node, hide_layout: bool = true) -> void:
+	## Les rectangles viennent des nœuds `SettingsLayout` de
+	## `scenes/settings.tscn` : l'éditeur les montre et les déplace, le jeu lit
+	## leurs positions avant de dessiner. Sans nœuds (tests, captures), les
+	## valeurs du JSON restent. Même mécanisme que
+	## `HangarOverlay.sync_hud_layout`, qui en est le modèle.
+	if layout == null:
+		return
+	var origin := Vector2.ZERO
+	if layout is Control:
+		origin = (layout as Control).position
+	for value in layout.get_children():
+		var control := value as Control
+		if control == null:
+			continue
+		var rect := Rect2(control.position + origin, control.size)
+		match String(control.name):
+			"Music": MUSIC_RECT = rect
+			"Fx": FX_RECT = rect
+			"Home": HOME_RECT = rect
+			"Reset": RESET_RECT = rect
+			"Continue": CONT_RECT = rect
+			"Lang": LANG_RECT = rect
+			"ConfirmYes": CONFIRM_YES_RECT = rect
+			"ConfirmNo": CONFIRM_NO_RECT = rect
+	# Les centres sont déduits des rectangles : les déplacer déplace l'étiquette.
+	MUSIC_POSITION = MUSIC_RECT.get_center()
+	FX_POSITION = FX_RECT.get_center()
+	HOME_POSITION = HOME_RECT.get_center()
+	RESET_POSITION = RESET_RECT.get_center()
+	CONT_POSITION = CONT_RECT.get_center()
+	if hide_layout:
+		layout.visible = false
+	queue_redraw()
+
 var show_confirm := false
 var mouse_position := Vector2.ZERO
 var _hover_key := ""
