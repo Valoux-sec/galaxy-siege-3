@@ -189,7 +189,7 @@ fourni, gardent l'art généré.
 La pince fournie du GRABBER niveau 1 (`grabberferme.png`, `grabberouvert.png`)
 et le fil `filgrabber.png` remplacent l'art généré : la pince ouverte sort,
 la pince fermée attend et revient. Au repos, elle pointe vers le haut et
-mesure 25 px de haut. Les niveaux 2 à 10 gardent l'art généré.
+mesure environ 25 px de haut. Les niveaux 2 à 10 gardent l'art généré.
 
 ## ALIENGUN (type `35`)
 

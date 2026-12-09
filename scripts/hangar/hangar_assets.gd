@@ -222,8 +222,9 @@ const HD_TURRET_VISIBLE_WIDTH := 60.0
 const HD_TURRET_MUZZLE := 46.0
 # Pince fournie du GRABBER niveau 1 (type 25). Les deux PNG font 886 x 1152 et
 # regardent vers la droite ; l'art source reste intact et la couche de dessin
-# le réduit à 25 px de haut. Au repos, la couche est tournée de 90° vers la
-# gauche par MODULE_ART_ROTATION pour pointer vers le haut. Le fil fourni est
+# le réduit à 25 px de haut. Au repos, la couche n'a pas de rotation propre :
+# MODULE_ART_ROTATION (-90°) la tourne de 90° vers la gauche pour pointer vers
+# le haut. Le fil fourni est
 # une texture métallique de 1152 x 864, étirée sur la longueur du câble.
 const GRABBER_CLOSED_PATH := "res://assets/sprites/grabberferme.png"
 const GRABBER_OPEN_PATH := "res://assets/sprites/grabberouvert.png"
