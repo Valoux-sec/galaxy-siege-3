@@ -155,8 +155,6 @@ func is_grabber() -> bool:
 	return type_id == 25
 
 
-func is_fuel() -> bool:
-	return type_id == 5
 
 
 func can_use_button() -> bool:
@@ -203,10 +201,6 @@ func release() -> void:
 	alive = false
 
 
-func reset_cooldown() -> void:
-	current_delay = int(delay / 4.0)
-	current_bullet = bullets_per_volley
-	reset_laser_state()
 
 
 func to_dict() -> Dictionary:

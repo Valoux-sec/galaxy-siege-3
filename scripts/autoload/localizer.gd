@@ -29,8 +29,6 @@ func _ready() -> void:
 	_apply(stored, false)
 
 
-func set_language(value: String) -> bool:
-	return _apply(value, true)
 
 
 func cycle_language() -> String:

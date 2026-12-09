@@ -46,5 +46,3 @@ func setup(kind_value: String, at: Vector2) -> void:
 	collect_count = 0
 
 
-func is_available() -> bool:
-	return state == "idle" or state == "tractor"

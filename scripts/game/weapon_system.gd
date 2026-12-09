@@ -250,12 +250,6 @@ func _find_shooter_first(module: GameShipModule) -> CombatTarget:
 	return shooter if shooter != null else other
 
 
-func target_for(module_id: String) -> CombatTarget:
-	for value in modules:
-		var module := value as GameShipModule
-		if module.id == module_id and module.gun != null:
-			return module.gun.target
-	return null
 
 
 func summary() -> Dictionary:

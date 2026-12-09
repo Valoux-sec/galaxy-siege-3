@@ -157,8 +157,6 @@ func has_profile(id: String) -> bool:
 	return profiles.has(id)
 
 
-func profile_ids() -> Array:
-	return profiles.keys()
 
 
 func inventory() -> Array:

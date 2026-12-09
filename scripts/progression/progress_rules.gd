@@ -19,7 +19,6 @@ extends RefCounted
 const FINAL_LEVEL := 127
 const MAX_PORT_SIZE := 45
 const CATALOG_MAX_LEVEL := 10
-const SELL_COEFFICIENT := 0.5
 
 ## Équilibrage de progression (écarts volontaires, pas des valeurs de l'APK) :
 ## grappin proposé dès la première victoire, jusqu'au niveau 10 du catalogue,

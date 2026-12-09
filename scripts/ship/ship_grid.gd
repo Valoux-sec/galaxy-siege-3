@@ -9,7 +9,6 @@ extends RefCounted
 
 const WIDTH := 9
 const HEIGHT := 5
-const CELL_PIXELS := 50
 
 var placements: Dictionary = {}  # id -> {cell, footprint, rotation, cells}
 
@@ -207,8 +206,6 @@ func is_full() -> bool:
 	return empty_cells().is_empty()
 
 
-func placement_count() -> int:
-	return placements.size()
 
 
 func _rotation_allowed(rotation: int, allowed: Array) -> bool:

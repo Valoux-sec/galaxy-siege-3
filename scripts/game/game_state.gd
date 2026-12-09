@@ -85,8 +85,6 @@ func register_collected(kind: String, count: int = 1) -> void:
 	resources_collected[kind] = int(resources_collected.get(kind, 0)) + count
 
 
-func elapsed_seconds() -> float:
-	return float(time_frames) / 60.0
 
 
 func phase_name() -> String:

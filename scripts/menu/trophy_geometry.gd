@@ -28,10 +28,8 @@ const CORNER_TEXTURE := 12
 ## Rangée de cartes.
 const CARD_SIZE := 128.0
 const CARD_Y := 189.0
-const CARD_STEP := 200.0
 const SCROLL_MIN := 0.0
 const SCROLL_MAX := 218.0
-const CARD_MARGIN := 64.0  # demi-carte : sert aux tests de dépassement
 const CARD_CULL_LEFT := -100.0
 const CARD_CULL_RIGHT := 920.0
 

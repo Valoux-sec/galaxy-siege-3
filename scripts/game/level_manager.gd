@@ -108,12 +108,6 @@ func _terrain_from_summary(summary: Dictionary) -> TerrainGenerator:
 	return result
 
 
-func bounds_rect() -> Rect2:
-	var value := _dict(current.get("bounds", {}))
-	return Rect2(
-		float(value.get("left", 12)), float(value.get("up", 12)),
-		float(value.get("right", 0)) - float(value.get("left", 12)),
-		float(value.get("down", 0)) - float(value.get("up", 12)))
 
 
 func ship_start(ship_height: float) -> Vector2:
@@ -139,18 +133,6 @@ func summary() -> Dictionary:
 	}
 
 
-func all_level_summaries() -> Array:
-	var result: Array = []
-	for level_x in range(128):
-		var info := load_level(level_x)
-		result.append({
-			"level": level_x,
-			"seed": int(info.get("seed", 0)),
-			"width": int(info.get("width", 0)),
-			"height": int(info.get("height", 0)),
-			"reward": int(info.get("rewardCrystals", 0)),
-		})
-	return result
 
 
 func _dict(value: Variant) -> Dictionary:

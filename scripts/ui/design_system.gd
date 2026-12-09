@@ -17,7 +17,6 @@ const BG_PANEL_HOVER := Color("#0f1522")    # Panneau hover
 const FG_PRIMARY := Color("#00ffe1")        # Cyan néon (principal)
 const FG_SECONDARY := Color("#ff00c8")      # Magenta néon (secondaire)
 const FG_ACCENT := Color("#ffcc00")         # Ambre/or (accents)
-const FG_SUCCESS := Color("#00ff44")        # Vert néon (succès)
 const FG_DANGER := Color("#ff2244")         # Rouge néon (danger)
 const FG_MUTED := Color("#445566")          # Texte désactivé
 const FG_TEXT := Color("#cceeff")           # Texte principal (cyan très clair)
@@ -27,20 +26,14 @@ const BORDER_DIM := Color("#223344")        # Bordure discrète
 const GRID_COLOR := Color("#002211")        # Grille de fond très subtile
 const SCANLINE_ALPHA := 0.08                # Opacité scanlines
 const VIGNETTE_ALPHA := 0.35                # Vignette coins
-const CRT_CURVATURE := 0.02                 # Légère courbure
 
 # Tailles
 const FONT_SMALL := 8
 const FONT_NORMAL := 10
 const FONT_MEDIUM := 12
 const FONT_LARGE := 16
-const FONT_XL := 24
 
-const SPACING_XS := 2
 const SPACING_SM := 4
-const SPACING_MD := 8
-const SPACING_LG := 16
-const SPACING_XL := 24
 
 const BORDER_WIDTH := 1.0                   # 1px only
 const BUTTON_HEIGHT := 28

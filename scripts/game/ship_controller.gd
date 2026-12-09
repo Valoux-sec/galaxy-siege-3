@@ -230,15 +230,8 @@ func module_by_id(module_id: String) -> GameShipModule:
 	return null
 
 
-func module_at_cell(cell: Vector2i) -> GameShipModule:
-	for module in modules:
-		if module.cell == cell:
-			return module
-	return null
 
 
-func consume_fuel(amount: float) -> void:
-	current_fuel = clampf(current_fuel + amount, 0.0, float(maxi(total_fuel, 1)))
 
 
 func add_to_fuel(amount: float) -> void:

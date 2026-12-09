@@ -456,8 +456,6 @@ func screen_ship_position() -> Vector2:
 	return ship.screen_position(camera)
 
 
-func objective_screen_position() -> Vector2:
-	return objective.position - camera
 
 
 func crystals_display() -> int:

@@ -9,7 +9,6 @@ extends Node2D
 
 const COIN_ANIMATION := 130
 const LOSED_DETAIL_ANIMATIONS := [90, 91, 92]  # exp_s, exp_m, exp_l
-const SCREAM_ANIMATIONS := [122, 123, 124]    # à vérifier
 
 
 var _coins: Array = []

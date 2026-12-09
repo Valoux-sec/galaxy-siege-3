@@ -29,7 +29,6 @@ const ACHIEVEMENT_TARGETS := {
 	"UPGRADE20": 1,
 	"WINNER": 1,
 }
-const PORT_POSITION := {"x": 478, "y": 160}
 const PORT_ORDER := [
 	[44, 42, 40, 38, 37, 39, 41, 43, 45],
 	[35, 28, 26, 24, 22, 23, 25, 27, 36],
@@ -197,10 +196,6 @@ func cell_is_unlocked(cell: Vector2i) -> bool:
 	return PORT_ORDER[cell.y][cell.x] <= port_size
 
 
-func unlock_index(cell: Vector2i) -> int:
-	if cell.x < 0 or cell.y < 0 or cell.x >= ShipGrid.WIDTH or cell.y >= ShipGrid.HEIGHT:
-		return -1
-	return PORT_ORDER[cell.y][cell.x]
 
 
 func place_from_store(id: String, cell: Vector2i, rotation: int = 0) -> Dictionary:

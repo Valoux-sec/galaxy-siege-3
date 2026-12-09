@@ -28,33 +28,12 @@ var visual: Dictionary = {}
 var seed := 0
 
 
-func duplicate_instance() -> ShipModule:
-	var copy := ShipModule.new()
-	copy.id = id
-	copy.type_id = type_id
-	copy.level = level
-	copy.location = location
-	copy.cell = cell
-	copy.rotation = rotation
-	copy.footprint = footprint
-	copy.allowed_rotations = allowed_rotations.duplicate()
-	copy.stats = stats.duplicate(true)
-	copy.price = price
-	copy.paid_price = paid_price
-	copy.name_key = name_key
-	copy.premium = premium
-	copy.crafted = crafted.duplicate(true)
-	copy.visual = visual.duplicate(true)
-	copy.seed = seed
-	return copy
 
 
 func stat(key: String, fallback: Variant = 0) -> Variant:
 	return stats.get(key, fallback)
 
 
-func is_on_ship() -> bool:
-	return location == "ship"
 
 
 func to_dict() -> Dictionary:

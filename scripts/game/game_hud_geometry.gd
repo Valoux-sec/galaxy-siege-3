@@ -151,31 +151,12 @@ const WIN_BTN_ANIM := 144
 const WIN_ARROW_ANIM := 1
 const WIN_HIGHLIGHT_ANIM := 1
 
-## Deux emplacements de récompense : positions, rectangles de choix.
-const REWARD_RECTS := [Rect2(252, 314, 316, 32), Rect2(252, 350, 316, 32)]
 
 ## Cartes de récompense (mode remplacement, hors panneau LevelCongrats).
-const REWARD_CARD_FILL := Color(0.09, 0.16, 0.2, 0.92)
-const REWARD_CARD_HOVER_FILL := Color(0.35, 1.0, 0.7, 0.3)
-const REWARD_CARD_EDGE := Color(0.3, 0.92, 0.68, 0.95)
-const REWARD_CARD_PULSE_BASE := 0.5
-const REWARD_CARD_PULSE_AMPLITUDE := 0.25
-const REWARD_CARD_PULSE_SPEED := 6.0
-const REWARD_CARD_EDGE_HOVER := 2.0
-const REWARD_CARD_EDGE_IDLE := 1.0
-const REWARD_TITLE_OFFSET := Vector2(12, 16)
-const REWARD_TITLE_SIZE := 11
-const REWARD_TITLE_COLOR := Color(0.9, 0.92, 1.0, 0.96)
-const REWARD_LEVEL_OFFSET := Vector2(12, 30)
-const REWARD_LEVEL_SIZE := 9
 const REWARD_LEVEL_COLOR := Color(0.58, 0.82, 0.74, 0.9)
-## Aperçu du module dans la carte : mémo décalage du hangar, sans rotation.
-const REWARD_ICON_SCALE := 0.42
-const REWARD_ICON_ANCHOR := Vector2(-28, 17)
 ## La barre de PV statique du module est sautée (comme la boutique et le vol).
 const HEALTH_BAR_OFFSET := Vector2(-18, 0)
 const HEALTH_BAR_SCALE := Vector2(1, 1.5)
-const MODULE_LAYER_TINT := Color(1, 1, 1, 0.95)
 
 ## Slot de récompense du panneau de victoire.
 const WIN_SLOT_TINT := Color(1, 1, 1, 0.95)

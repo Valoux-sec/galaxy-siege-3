@@ -258,13 +258,7 @@ func get_state() -> ShipState:
 	return state
 
 
-func reset_preview_default() -> void:
-	set_preview_state(ShipState.create_default(), "")
 
 
-func reset_preview_demo() -> void:
-	set_preview_state(ShipState.create_demo(), "")
 
 
-func reset_preview_catalog() -> void:
-	set_preview_state(ShipState.create_catalog_demo(), "")

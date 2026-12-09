@@ -559,9 +559,5 @@ func _stream_for(index: int, looping: bool) -> AudioStream:
 	return stream
 
 
-func _set_settings_path_for_tests(path: String) -> void:
-	_settings_path = path
 
 
-func _reset_settings_path() -> void:
-	_settings_path = SETTINGS_PATH

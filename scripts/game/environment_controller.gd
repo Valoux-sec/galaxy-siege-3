@@ -203,10 +203,10 @@ func update(ship: ShipController, state: GameState) -> void:
 		var module := value as GameShipModule
 		if module == null or not module.alive:
 			continue
-		if module.level >= 4:
-			_update_magnet(module, ship, state)
-		else:
+		if HangarAssets.grabber_extends(module.level):
 			_update_takers(module, ship, state)
+		else:
+			_update_magnet(module, ship, state)
 	for value in resources:
 		var node := value as ResourceNode
 		if node == null:
@@ -249,16 +249,9 @@ func taker_out(module: GameShipModule, index: int) -> bool:
 	return str((entries[index] as Dictionary).get("phase", "idle")) != "idle"
 
 
-func _taker_offsets(level_value: int) -> Array:
-	# Module.as : niveau 3 = deux pinces à (-6, 9) et (6, -9).
-	if level_value == 3:
-		return [Vector2(-6, 9), Vector2(6, -9)]
-	return [Vector2.ZERO]
-
-
 func _ensure_takers(module: GameShipModule, ship: ShipController) -> Array:
 	var entries: Array = takers.get(module.id, [])
-	var offsets := _taker_offsets(module.level)
+	var offsets := HangarAssets.grabber_claw_offsets(module.level)
 	if entries.size() == offsets.size():
 		return entries
 	entries.clear()
@@ -605,14 +598,6 @@ func resource_count(kind: String = "") -> int:
 	return count
 
 
-func nearby_resources(camera: Vector2, viewport: Vector2, margin: float = 80.0) -> Array:
-	var result: Array = []
-	var view := Rect2(camera - Vector2(margin, margin), viewport + Vector2(margin * 2.0, margin * 2.0))
-	for value in resources:
-		var node := value as ResourceNode
-		if view.has_point(node.position):
-			result.append(node)
-	return result
 
 
 func summary() -> Dictionary:

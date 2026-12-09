@@ -219,9 +219,6 @@ func set_state(value: ShipState, select_id: String = "") -> void:
 	queue_redraw()
 
 
-func set_selected(module_id: String) -> void:
-	selected_id = module_id if state != null and state.get_module(module_id) != null else ""
-	queue_redraw()
 
 
 func selected_module() -> ShipModule:

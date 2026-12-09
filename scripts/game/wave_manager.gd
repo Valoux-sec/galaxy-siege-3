@@ -167,8 +167,6 @@ var _local_rng: AS3Random = AS3Random.new(0)
 var _global_rng: AS3Random = AS3Random.new(0)
 
 
-func global_seed_next() -> int:
-	return _local_rng.g()
 
 
 func _population() -> int:

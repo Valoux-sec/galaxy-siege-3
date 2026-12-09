@@ -95,9 +95,3 @@ func damage_ship_test(ship: ShipController, state: GameState, amount: int) -> Di
 	return damage_module(ship, cabin, amount, state)
 
 
-func damage_random_module(ship: ShipController, state: GameState, amount: int) -> Dictionary:
-	for value in ship.modules:
-		var module := value as GameShipModule
-		if module != null and module.alive:
-			return damage_module(ship, module, amount, state)
-	return {"applied": 0, "destroyed": false, "gameOver": true, "drops": []}

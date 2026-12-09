@@ -164,12 +164,6 @@ func count_by_kind(kind_value: String) -> int:
 	return count
 
 
-func count_by_owner(type_value: int) -> int:
-	var count := 0
-	for projectile in projectiles:
-		if (projectile as GameProjectile).owner_type == type_value:
-			count += 1
-	return count
 
 
 func summary() -> Dictionary:

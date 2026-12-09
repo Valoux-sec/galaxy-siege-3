@@ -9,7 +9,6 @@ extends RefCounted
 
 const DATA_PATH := "res://Data/ship_modules.json"
 const EXPECTED_TYPES := [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57]
-const PORT_SIZE_DEFAULT := 13
 ## `Module.updateView` initialise `delay` à 90 avant son switch ; le type 50
 ## (`CRAFTED`) ne le remplace pas.
 const CRAFTED_DELAY := 90
@@ -220,20 +219,10 @@ func is_premium(type_id: int) -> bool:
 	return bool(get_type(type_id).get("premium", false))
 
 
-func is_crafted(type_id: int) -> bool:
-	return bool(get_type(type_id).get("crafted", false))
 
 
-func visual_for(type_id: int) -> Dictionary:
-	return _dict(get_type(type_id).get("visual", {})).duplicate(true)
 
 
-func starting_types() -> Array:
-	var result: Array = []
-	for type_id in type_order:
-		if bool(get_type(type_id).get("startingUnlock", false)):
-			result.append(type_id)
-	return result
 
 
 func report() -> Dictionary:

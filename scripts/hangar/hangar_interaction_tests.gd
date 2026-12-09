@@ -1603,11 +1603,6 @@ func _run() -> void:
 	get_tree().quit(0 if _failures == 0 else 1)
 
 
-func _contains_module(state: ShipState, type_id: int, level: int) -> bool:
-	for module in state.get_store_modules():
-		if module.type_id == type_id and module.level == level:
-			return true
-	return false
 
 
 func _store_module(type_id: int) -> ShipModule:

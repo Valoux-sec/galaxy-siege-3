@@ -201,9 +201,6 @@ func _toggle_fx() -> void:
 		Audio.set_fx_volume(float(next_frame) / 3.0)
 
 
-func preview_click(position: Vector2) -> void:
-	_begin_press(position)
-	_end_press(position)
 
 
 func _on_language_changed(language: String) -> void:

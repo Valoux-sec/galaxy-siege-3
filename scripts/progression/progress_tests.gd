@@ -1212,7 +1212,6 @@ func _test_resources_and_containers() -> void:
 	_check("achievement BUILD45", bool(build_open.get("ok", false)) \
 		and build_state.port_size == 45 \
 		and bool(build_state.achievements.get("BUILD45", false)))
-	var port_before := state.port_size
 	var pilot := state.open_container()
 	# Le premier conteneur est le module de niveau 4, pas le pilote.
 	_check("premier conteneur ouvert", bool(pilot.get("ok", false)), str(pilot))

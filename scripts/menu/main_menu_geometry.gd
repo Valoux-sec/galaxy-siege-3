@@ -20,8 +20,6 @@ const BUTTONS := [
 	{"key": "records", "label": "text:RECORDS"},
 ]
 
-## Boutons repris par `button_rects()` (ceux que l'audit de structure vérifie).
-const AUDIT_KEYS := ["continue", "trophies", "settings", "info"]
 
 ## Libellé : centré sur une boîte plus large que la zone cliquable.
 const LABEL_MARGIN_X := -24.0

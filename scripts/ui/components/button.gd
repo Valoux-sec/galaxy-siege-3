@@ -111,10 +111,6 @@ func set_disabled(is_disabled: bool) -> void:
 		queue_redraw()
 
 
-func set_pressed_state(is_pressed: bool) -> void:
-	if toggle_mode and pressed != is_pressed:
-		pressed = is_pressed
-		queue_redraw()
 
 
 func set_variant(new_variant: int) -> void:
@@ -123,10 +119,6 @@ func set_variant(new_variant: int) -> void:
 		queue_redraw()
 
 
-func set_size_enum(new_size: int) -> void:
-	if size_enum != new_size:
-		size_enum = new_size
-		queue_redraw()
 
 
 func _get_minimum_size() -> Vector2:

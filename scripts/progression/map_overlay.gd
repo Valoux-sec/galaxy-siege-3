@@ -263,9 +263,16 @@ func _advance_grid_shift(before: Vector2) -> void:
 
 
 func _clamp_view() -> void:
-	# Bords de la carte continue : 0 à MAP_WIDTH (centré : -SCREEN_CENTER_X à MAP_WIDTH - SCREEN_CENTER_X)
-	var min_x := -SCREEN_CENTER_X
-	var max_x := MAP_WIDTH - SCREEN_CENTER_X
+	# `view_offset` est un DÉCALAGE ajouté à la position de chaque étoile pour
+	# la dessiner : étoile_x + view_offset.x = position à l'écran. Les bornes ne
+	# peuvent donc pas être « -410 à MAP_WIDTH - 410 » (cette plage mettrait la
+	# dernière étoile du niveau 127 à 26 260 px, hors écran, et le recentrage sur
+	# le bord échouait). Les bornes utiles sont celles qui permettent de centrer
+	# n'importe quelle étoile : de -MAP_WIDTH (étoile 0 au centre) à SCREEN_CENTER_X
+	# (étoile 127 au centre, puisque x_127 = MAP_WIDTH - X_STEP et que centrer
+	# demande view_offset.x = CENTER.x - x_127 ≈ -MAP_WIDTH).
+	var min_x := -MAP_WIDTH
+	var max_x := SCREEN_CENTER_X
 	view_offset.x = clampf(view_offset.x, min_x, max_x)
 	view_offset.y = clampf(view_offset.y, -PAN_VERTICAL, PAN_VERTICAL)
 
@@ -283,13 +290,17 @@ func button_visibility() -> Dictionary:
 	if state == null:
 		return {"ok": false, "info": false, "cancel": false}
 	var node := selected_node()
-	var at_start := absf(view_offset.x + SCREEN_CENTER_X) <= 1.0
+	## « Au départ » ne peut pas se mesurer avec `view_offset.x == -SCREEN_CENTER_X` :
+	## à l'ouverture la carte CENTRE la planète courante (`_recenter_on_current`),
+	## donc cette position extrême n'est jamais atteinte sans déplacement — le
+	## bouton Annuler restait visible alors que rien n'avait bougé. Le point de
+	## départ est celui de l'ouverture : `_home_offset`, que `_is_at_home()`
+	## vérifie (et atteint à nouveau au retour après un déplacement).
 	return {
 		"ok": not node.is_empty() and bool(node["available"]),
 		"info": not node.is_empty() and not bool(node["completed"]),
-		"cancel": not at_start \
-			or not state.is_level_completed(state.current_level.x, state.current_level.y) \
-			or _panning or not _is_at_home(),
+		"cancel": _panning or not _is_at_home() \
+			or not state.is_level_completed(state.current_level.x, state.current_level.y),
 	}
 
 

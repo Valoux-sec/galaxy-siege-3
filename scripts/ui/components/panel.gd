@@ -90,10 +90,6 @@ func get_content_rect() -> Rect2:
 	)
 
 
-func set_title(new_title: String) -> void:
-	if title != new_title:
-		title = new_title
-		queue_redraw()
 
 
 func set_variant(new_variant: int) -> void:
