@@ -309,14 +309,18 @@ Commandes :
 - `--module-lab --capture-ui=…` pour une capture de la fenêtre réelle
   (1280 × 720, grille défilante) ; la génération y est synchrone, sinon la
   capture tombait au milieu des lignes encore vides ;
-- `--verify-modules` : contrôle headless (`docs/renders/modules/verify-report.json`).
+- `--verify-modules` : contrôle headless (`docs/renders/modules/verify-report.json`) ;
+- `scenes/fuel_preview_capture.tscn` : capture reproductible 1280 × 720 de
+  l'aperçu ×3 FUEL aux niveaux 1 et 10, image générée dans
+  `docs/renders/modules/`.
 
 Le rapport du rendu exige la génération terminée, 17 types, 156 modules, 469
 couches et aucun art manquant ; `--verify-modules` va plus loin : 17 types
 ayant chacun des modules, niveaux exacts par type (1-3 pour 55 et 57, 1-10
 sinon), **chaque couche avec une texture non nulle**, puis le rapport de
-l'écran lui-même (43 contrôles : survol, clic, case vide et sortie envoyés au
-signal `gui_input` de la grille, sans souris système). Résultat : `ok: true`,
+l'écran lui-même (45 contrôles : survol, clic, case vide, sortie et libellés
+d'aperçu ; les entrées sont envoyées au signal `gui_input` de la grille,
+sans souris système). Résultat : `ok: true`,
 156 modules, 469 couches, 0 art manquant ; image de contrôle inspectée
 (toutes les lignes remplies, cases alignées, aperçu ×3 correct).
 
@@ -324,7 +328,8 @@ signal `gui_input` de la grille, sans souris système). Résultat : `ok: true`,
 
 Fichiers : `scripts/viewer/module_lab.gd`, `scenes/module_lab.tscn`,
 `scripts/viewer/module_lab_renderer.gd`, `scripts/viewer/module_lab_data.gd`,
-`scripts/viewer/module_lab_tests.gd`, `docs/renders/modules/` ; `app.gd`
+`scripts/viewer/module_lab_tests.gd`, `scripts/viewer/fuel_preview_capture.gd`,
+`scenes/fuel_preview_capture.tscn`, `docs/renders/modules/` ; `app.gd`
 (`--module-lab`, `--render-modules`, `--verify-modules`), `router.gd` (route
 `modules`), `main.gd` (mode rendu, suite, ouverture), `hangar_assets.gd`
 (`draw_layers`).
@@ -380,7 +385,7 @@ visible indépendant, point de sortie runtime, feu de bouche, non-régression
 des LASER 6 et 10 et des autres armes, pré-avance d'un pas, orientation et
 queue du trait sur la bouche après le premier pas),
 `--verify-hangar-ui`
-**120 / 120**, `--verify-modules` **43 / 43**, `--verify-enemies`
+**120 / 120**, `--verify-modules` **45 / 45**, `--verify-enemies`
 **884 / 884** et `--verify-screens` **27 / 27**. Le pivot x = 196 a été
 vérifié sur un agrandissement du PNG avec repère (carter centré, canon à
 l'avant) ; aucune capture de partie réelle avec un tir joueur actif n'a été

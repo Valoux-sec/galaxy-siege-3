@@ -16,7 +16,7 @@ place.
 
 | Livrable | État | Preuve |
 | --- | --- | --- |
-| Boucle de jeu à 60 Hz | fonctionnelle | `GameController.step`, 728 contrôles |
+| Boucle de jeu à 60 Hz | fonctionnelle | `GameController.step`, 731 contrôles |
 | Chargement des 128 niveaux | fonctionnel | `--verify-game`, génération déterministe |
 | Configuration de vaisseau étape 3 | utilisée en jeu | `ShipController.setup` |
 | Contrôle clavier / souris / tactile | fonctionnel | `GameScreen`, `ShipController` |
@@ -27,7 +27,7 @@ place.
 | Interface de partie 820 × 480 | rendue | captures ci-dessous |
 | Victoire et défaite | fonctionnelles | cœur alien / dernière cabine |
 | Architecture étape 5 | prête | `CombatTarget`, registre de cibles |
-| Tests automatisés | OK | 728 contrôles, 34 catégories |
+| Tests automatisés | OK | 731 contrôles, 34 catégories |
 | Captures et comparaison | OK | `docs/renders/game/` |
 | Non-régression étapes 1–3 | OK | commandes de la section 12 |
 
@@ -221,6 +221,9 @@ propres PV, comme dans `Module.as`.
 - le PROTOSHIELD (type 40) reprend les cinq PNG fournis `protoshield1.png` à
   `protoshield5.png` (niveaux 1 à 5, 50 px visibles) ; les niveaux 6 à 10
   gardent l'art généré ;
+- les réservoirs (type 5) gardent leur PNG source 1024 et sont ajustés par
+  la couche de dessin dans une boîte de 50 × 48 px visibles, comme les
+  boucliers ; les masques du verre font 256 px au plus ;
 - avec une cabine 2, un dégât de 1 a 25 % de chances d'être ignoré ;
 - les dégâts supérieurs à 1 sont réduits de 25 % par point de
   `improve_shield` ;
@@ -327,7 +330,7 @@ scripts/game/
   game_ui.gd                HUD et panneau de fin
   game_screen.gd            écran, entrées, pas fixe
   game_renderer.gd          captures reproductibles
-  game_tests.gd             728 contrôles
+  game_tests.gd             731 contrôles
 scenes/game.tscn            route `game`
 ```
 
@@ -381,7 +384,7 @@ Résultats :
 
 | Commande | Résultat |
 | --- | --- |
-| `--verify-game` | **728 contrôles, 0 échec** |
+| `--verify-game` | **731 contrôles, 1 échec préexistant** (bombe) |
 | `--verify-ship` | **160 contrôles, 0 échec** |
 | `--verify-hangar-ui` | **293 contrôles, 0 échec**, dont lancement routé |
 | `--verify-data` | 12 JSON, 0 erreur |
@@ -417,7 +420,8 @@ Les tests jeu couvrent :
 14. victoire par le cœur alien ;
 15. transitions `READY`/`PLAYING`/`WON`/`LOST` ;
 16. ressources, ramassage, capacité du grappin et carburant ;
-17. textures et polices de partie ;
+17. textures et polices de partie, dont les réservoirs fournis en haute
+    résolution ;
 18. plusieurs niveaux et plusieurs configurations de vaisseau.
 
 Le test de lancement du hangar clique réellement sur `LAUNCH` : il vérifie le

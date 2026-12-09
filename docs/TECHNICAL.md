@@ -158,7 +158,7 @@ python tools/compare_renders.py --strict   # image entière, sans zone portrait
 
 Résultat de référence (5 décembre 2026) : **2 639 vérifications logiques,
 0 échec** — ship 194, hangar-ui 134, game 480, enemies 894, audio 105,
-generators 72, progress 267, screens 32, modules 43, map-nav 106,
+generators 72, progress 267, screens 32, modules 45, map-nav 106,
 crystal-return 258, reward-recovery 54 —, plus **128/128 niveaux**
 (**1 408** contrôles d'audit) et **11/11 scènes statiques sous les seuils**.
 Les rapports des suites sont dans `docs/renders/**/*-report.json` ; l'audit

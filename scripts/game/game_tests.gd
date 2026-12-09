@@ -1390,7 +1390,7 @@ func _test_special_modules() -> void:
 		_check("le support repart après son service",
 			controller.support_wings.is_empty())
 
-	# Terrain : la bombe creuse la case d'impact, comme Galaxy.clearTile.
+	# Terrain : l'anneau de la bombe creuse bien une case, comme Galaxy.clearTile.
 	var terrain := controller.level.terrain
 	var crater_cell := Vector2i(-1, -1)
 	for cell_x in range(terrain.width):
@@ -1862,9 +1862,10 @@ func _test_assets() -> void:
 	_check("base dessinée à l'échelle du module",
 		(base_size * HangarAssets.base_draw_scale()).is_equal_approx(Vector2(52, 50)),
 		"%s × %s" % [base_size, HangarAssets.base_draw_scale()])
-	# Réservoir/bouclier de haut niveau : leur art généré grossit avec le
-	# niveau, mais aplyColorsToTexture le découpe à la texture module 52 x 50.
-	# Il reste donc cadré sur la base, sans décalage.
+	# Le réservoir fourni garde son PNG source 1024 et une échelle de dessin ;
+	# le SHIELD fourni est un PNG 1024 réduit à 50 px visibles ; le
+	# PROTOSHIELD niveau 10 est généré et découpé à 52 x 50. Tous restent
+	# cadrés sur la base, sans décalage.
 	for type_id in [5, 20, 40]:
 		var high_module := catalog.make_module(type_id, 10)
 		var high_layers := HangarAssets.module_layers(high_module, high_module.level)
@@ -1912,7 +1913,6 @@ func _test_assets() -> void:
 				content.get_size() if content != null else "aucune",
 				content_offset, base.get_size() if base != null else "aucune",
 				base_scale])
-
 	# Le PNG source reste en haute résolution ; l'échelle de dessin et les
 	# masques 256 doivent produire le même cadrage à tous les niveaux.
 	var fuel_hd_ok := true
@@ -1967,7 +1967,75 @@ func _test_assets() -> void:
 					fuel_scale]
 	_check("réservoirs fournis : art HD et échelle de dessin", fuel_hd_ok,
 		fuel_hd_detail)
-
+	# Pince fournie du GRABBER : le PNG 886 x 1152 reste en haute résolution,
+	# la couche de dessin le réduit à 50 px de haut et le câble suit.
+	var grabber_closed := HangarAssets.grabber_art(true)
+	var grabber_open := HangarAssets.grabber_art(false)
+	var grabber_wire := HangarAssets.grabber_wire()
+	var grabber_scale := HangarAssets.grabber_draw_scale()
+	var grabber_drawn := Vector2.ZERO
+	if grabber_closed != null:
+		grabber_drawn = grabber_closed.get_size() * grabber_scale
+	var grabber_ok := grabber_closed != null and grabber_open != null \
+		and grabber_wire != null \
+		and maxi(grabber_closed.get_width(), grabber_closed.get_height()) > 256 \
+		and maxi(grabber_open.get_width(), grabber_open.get_height()) > 256 \
+		and maxi(grabber_wire.get_width(), grabber_wire.get_height()) > 256 \
+		and grabber_scale.x > 0.0 and grabber_scale.x < 1.0 \
+		and grabber_drawn.x <= 52.0 and grabber_drawn.y <= 52.0 \
+		and grabber_drawn.y >= 48.0
+	if grabber_ok:
+		var grabber_layers_ok := true
+		for level in range(1, 11):
+			var grabber_layers := HangarAssets.module_layers(
+				catalog.make_module(25, level), level)
+			var expected_grabbers := 2 if level == 3 else 1
+			var grabber_count := 0
+			for value in grabber_layers:
+				if typeof(value) != TYPE_DICTIONARY:
+					continue
+				var layer := value as Dictionary
+				if not bool(layer.get("grabber", false)):
+					continue
+				grabber_count += 1
+				grabber_layers_ok = grabber_layers_ok \
+					and (layer.get("texture", null) as Texture2D) == grabber_closed \
+					and (layer.get("scale", Vector2.ONE) as Vector2).is_equal_approx(
+						grabber_scale) \
+					and is_equal_approx(float(layer.get("rotation", 0.0)),
+						HangarAssets.GRABBER_ART_ROTATION)
+			grabber_layers_ok = grabber_layers_ok \
+				and grabber_count == expected_grabbers \
+				and HangarAssets.grabber_claw_offsets(level).size() == expected_grabbers \
+				and HangarAssets.grabber_uses_wire(level) == (level == 1) \
+				and HangarAssets.grabber_extends(level) == (level <= 3)
+		grabber_ok = grabber_ok and grabber_layers_ok
+		var grabber_view: GameView = GameView.new()
+		var closed_choice: Texture2D = grabber_view.call("_grabber_claw_texture",
+			1, true)
+		var open_choice: Texture2D = grabber_view.call("_grabber_claw_texture",
+			1, false)
+		var level3_choice: Texture2D = grabber_view.call("_grabber_claw_texture",
+			3, true)
+		var magnet_choice: Texture2D = grabber_view.call("_grabber_claw_texture",
+			4, true)
+		var grabber_mapping_ok := closed_choice == grabber_closed \
+			and open_choice == grabber_open \
+			and level3_choice == grabber_closed \
+			and magnet_choice == null
+		grabber_view.free()
+		_check("grappins fournis : sélection ouverte/fermée en jeu",
+			grabber_mapping_ok, "")
+		grabber_ok = grabber_ok and grabber_mapping_ok
+	var grabber_detail := ""
+	if not grabber_ok:
+		grabber_detail = "closed=%s open=%s wire=%s scale=%s" % [
+			grabber_closed.get_size() if grabber_closed != null else "aucun",
+			grabber_open.get_size() if grabber_open != null else "aucun",
+			grabber_wire.get_size() if grabber_wire != null else "aucun",
+			grabber_scale]
+	_check("grappins fournis : pince HD, fil et rotation", grabber_ok,
+		grabber_detail)
 	# Chaque châssis 2 à 10 doit être la source de son niveau, réduite à 3×
 	# l'empreinte FFDec ; le niveau 1 garde base.png.
 	var chassis_ok := (HangarAssets.BASE_LEVEL_MIN == 2
@@ -2292,78 +2360,17 @@ func _test_assets() -> void:
 	_check("roquette détachée de la texture fixe", static_rocket != null
 		and rocket_module_texture != null
 		and static_rocket.get_image().get_data() != rocket_module_texture.get_image().get_data())
-	# Pince fournie du GRABBER niveau 1 : le PNG 886 x 1152 reste en haute
-	# résolution et la couche de dessin le réduit à 25 px de haut. Les niveaux
-	# 2 à 10 gardent l'art généré, faute de version HD fournie.
-	var grabber_closed := HangarAssets.grabber_art(true)
-	var grabber_open := HangarAssets.grabber_art(false)
-	var grabber_wire := HangarAssets.grabber_wire()
-	var grabber_scale := HangarAssets.grabber_draw_scale()
-	var grabber_drawn := Vector2.ZERO
-	if grabber_closed != null:
-		grabber_drawn = grabber_closed.get_size() * grabber_scale
-	var grabber_ok := grabber_closed != null and grabber_open != null \
-		and grabber_wire != null \
-		and maxi(grabber_closed.get_width(), grabber_closed.get_height()) > 256 \
-		and maxi(grabber_open.get_width(), grabber_open.get_height()) > 256 \
-		and maxi(grabber_wire.get_width(), grabber_wire.get_height()) > 256 \
-		and grabber_scale.x > 0.0 and grabber_scale.x < 1.0 \
-		and grabber_drawn.x <= 27.0 and grabber_drawn.y <= 27.0 \
-		and grabber_drawn.y >= 23.0
-	var level_one_layers := HangarAssets.module_layers(
-		catalog.make_module(25, 1), 1)
-	var level_one_ok := false
-	for value in level_one_layers:
+	# Au repos, la pince reste fixe au module ; le câble n'est dessiné que
+	# lorsqu'une ressource est tractée (couche `grabber` + texture 109).
+	var grabber := catalog.make_module(25, 1)
+	var grabber_layers := HangarAssets.module_layers(grabber, grabber.level)
+	var claw_texture: Texture2D = null
+	for value in grabber_layers:
 		var layer := value as Dictionary
-		if not bool(layer.get("grabber", false)):
-			continue
-		level_one_ok = (layer.get("texture", null) as Texture2D) == grabber_closed \
-			and (layer.get("scale", Vector2.ONE) as Vector2).is_equal_approx(
-				grabber_scale) \
-			and is_equal_approx(float(layer.get("rotation", 0.0)),
-				HangarAssets.GRABBER_ART_ROTATION) \
-			and is_equal_approx(float(HangarAssets.layer_pose(Vector2.ZERO,
-				float(layer.get("rotation", 0.0)))["rotation"]), -PI / 2.0)
-	var old_art_ok := true
-	for level in range(2, 11):
-		var grabber_layers := HangarAssets.module_layers(
-			catalog.make_module(25, level), level)
-		var expected_grabbers := 2 if level == 3 else 1
-		var grabber_count := 0
-		for value in grabber_layers:
-			var layer := value as Dictionary
-			if not bool(layer.get("grabber", false)):
-				continue
-			grabber_count += 1
-			var layer_texture := layer.get("texture", null) as Texture2D
-			old_art_ok = old_art_ok and layer_texture != null \
-				and layer_texture != grabber_closed \
-				and layer_texture != grabber_open
-		old_art_ok = old_art_ok and grabber_count == expected_grabbers
-	grabber_ok = grabber_ok and level_one_ok and old_art_ok
-	var grabber_view: GameView = GameView.new()
-	var closed_choice: Texture2D = grabber_view.call("_grabber_claw_texture", 1, true)
-	var open_choice: Texture2D = grabber_view.call("_grabber_claw_texture", 1, false)
-	var drone_choice: Texture2D = grabber_view.call("_grabber_claw_texture", 2, true)
-	var magnet_choice: Texture2D = grabber_view.call("_grabber_claw_texture", 4, true)
-	var grabber_mapping_ok := closed_choice == grabber_closed \
-		and open_choice == grabber_open \
-		and drone_choice == HangarAssets.texture(107, 1) \
-		and magnet_choice == HangarAssets.texture(132, 0) \
-		and HangarAssets.grabber_uses_hd_art(1) \
-		and not HangarAssets.grabber_uses_hd_art(2)
-	grabber_view.free()
-	_check("grappins fournis : pince HD du niveau 1", grabber_mapping_ok, "")
-	grabber_ok = grabber_ok and grabber_mapping_ok
-	var grabber_detail := ""
-	if not grabber_ok:
-		grabber_detail = "closed=%s open=%s wire=%s scale=%s" % [
-			grabber_closed.get_size() if grabber_closed != null else "aucun",
-			grabber_open.get_size() if grabber_open != null else "aucun",
-			grabber_wire.get_size() if grabber_wire != null else "aucun",
-			grabber_scale]
-	_check("grappins fournis : pince HD, fil et rotation", grabber_ok,
-		grabber_detail)
+		if bool(layer.get("grabber", false)):
+			claw_texture = layer.get("texture", null)
+	_check("pince du grappin au repos", claw_texture != null)
+	_check("fil du grappin disponible", HangarAssets.grabber_wire() != null)
 	# Rocket.frame = (niveau - 1) * 2 + 1 : le projectile prend l'image avec
 	# feu et n'ajoute pas l'échelle du niveau déjà comprise dans l'art.
 	var rocket_art := HangarAssets.rocket_art(3, true)

@@ -861,7 +861,7 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | `--verify-generators` | 72 | textures, aliens, modules, roquettes |
 | `--verify-progress` | 291 | récompenses, trophées, déblocages, économie, validation des caisses |
 | `--verify-screens` | 40 | routes, scènes, transitions, fond d'accueil ; 5 échecs menu/trophées |
-| `--verify-modules` | 43 | types, niveaux, boutons, stats |
+| `--verify-modules` | 45 | types, niveaux, boutons, stats, libellés d'aperçu |
 | `--verify-map-nav` | 106 | 128 nœuds, verrous, liens, navigation, parallaxe |
 | `--verify-crystal-return` | 258 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 55 | récompense en attente, reprise, choix |
