@@ -381,7 +381,7 @@ Résultats :
 
 | Commande | Résultat |
 | --- | --- |
-| `--verify-game` | **728 contrôles, 1 échec préexistant** (bombe) |
+| `--verify-game` | **728 contrôles, 0 échec** |
 | `--verify-ship` | **160 contrôles, 0 échec** |
 | `--verify-hangar-ui` | **293 contrôles, 0 échec**, dont lancement routé |
 | `--verify-data` | 12 JSON, 0 erreur |

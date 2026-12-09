@@ -82,9 +82,8 @@ func _clear_terrain(terrain: TerrainGenerator) -> void:
 		return
 	var step_angle := 5.0 / float(maxi(1, phase))
 	var angle := 0.0
-	# Le point d'impact est creusé lui aussi : l'anneau à blast_radius()
-	# laissait la case sous la bombe intacte (test « la bombe creuse le
-	# terrain »).
+	# Le point d'impact est creusé lui aussi : sans cela, l'anneau à
+	# blast_radius() laissait la case sous la bombe intacte.
 	terrain.clear_world_cell(position)
 	# Creusement sur le MEME rayon que l'anneau dessiné par GameView
 	# (`blast_radius()`), sinon le rendu montre un cratère plus grand que la

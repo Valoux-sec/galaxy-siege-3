@@ -1390,7 +1390,7 @@ func _test_special_modules() -> void:
 		_check("le support repart après son service",
 			controller.support_wings.is_empty())
 
-	# Terrain : l'anneau de la bombe creuse bien une case, comme Galaxy.clearTile.
+	# Terrain : la bombe creuse la case d'impact, comme Galaxy.clearTile.
 	var terrain := controller.level.terrain
 	var crater_cell := Vector2i(-1, -1)
 	for cell_x in range(terrain.width):
