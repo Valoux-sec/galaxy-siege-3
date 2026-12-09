@@ -110,7 +110,6 @@ const GRABBER_OPEN_PATH := "res://assets/sprites/grabberouvert.png"
 const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
 const GRABBER_DRAW_HEIGHT := 50.0
 const GRABBER_WIRE_WIDTH := 8.0
-const GRABBER_ART_ROTATION := PI / 2.0
 ## Aimants fournis pour les GRABBER de niveau 4 à 10 : un PNG par niveau
 ## (magnet4.png à magnet10.png). Ils remplacent l'aimant `Ship_magnet`
 ## (animation 132) de ces niveaux.

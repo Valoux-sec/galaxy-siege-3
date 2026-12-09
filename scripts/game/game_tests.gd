@@ -1986,7 +1986,7 @@ func _test_assets() -> void:
 				# d'origine (animation 107) et les niveaux 4-10 leur aimant fourni.
 				var level_art: Texture2D = grabber_closed
 				var level_scale: Vector2 = grabber_scale
-				var level_rotation := HangarAssets.GRABBER_ART_ROTATION
+				var level_rotation := 0.0
 				if level == 1:
 					level_scale = grabber_scale * 0.5
 					level_rotation = -PI / 2.0
