@@ -77,9 +77,7 @@ func sync_shop_layout(layout: Node, hide_layout: bool = true) -> void:
 			"INVENTORY_NEXT_RECT": INVENTORY_NEXT_RECT = rect
 			"TRASH_RECT": TRASH_RECT = rect
 			"CARD_SIZE": CARD_SIZE = rect.size
-	if _view != null:
-		_view.position = SHOP_VIEW_RECT.position - global_position
-		_view.size = SHOP_VIEW_RECT.size
+	_place_view()
 	if hide_layout:
 		layout.visible = false
 	queue_redraw()
@@ -152,11 +150,10 @@ func _ready() -> void:
 func _build_layers() -> void:
 	_view = ShopLayer.new()
 	_view.name = "ShopView"
-	_view.position = SHOP_VIEW_RECT.position
-	_view.size = SHOP_VIEW_RECT.size
 	_view.clip_contents = true
 	_view.painter = _paint_shop
 	add_child(_view)
+	_place_view()
 
 	_drag_layer = ShopLayer.new()
 	_drag_layer.name = "ShopDrag"
@@ -256,6 +253,15 @@ func _refresh() -> void:
 	_build_scroll_stops()
 	_scroll_row = clampi(_scroll_row, 0, _max_scroll_row())
 	_inventory_scroll_row = clampi(_inventory_scroll_row, 0, _inventory_max_scroll_row())
+
+
+func _place_view() -> void:
+	## Une seule source pour la position et la taille du clip : le constructeur
+	## des couches et la synchronisation du layout passent par ici.
+	if _view == null:
+		return
+	_view.position = SHOP_VIEW_RECT.position
+	_view.size = SHOP_VIEW_RECT.size
 
 
 func _redraw() -> void:

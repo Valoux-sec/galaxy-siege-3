@@ -15,7 +15,7 @@ const SCENE_VIEW := preload("res://scripts/viewer/scene_view.gd")
 		_refresh()
 
 var _backdrop: Control = null
-var _preview: WinroomOverlay = null
+var _preview: WinRoomOverlay = null
 
 
 func _ready() -> void:
@@ -49,7 +49,7 @@ func _refresh() -> void:
 func _ensure_preview() -> void:
 	if _preview != null and is_instance_valid(_preview):
 		return
-	_preview = WinroomOverlay.new()
+	_preview = WinRoomOverlay.new()
 	_preview.name = "Preview"
 	# L'aperçu ne doit jamais capter les clics de l'éditeur.
 	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE

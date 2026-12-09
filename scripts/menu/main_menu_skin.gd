@@ -9,14 +9,14 @@ const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 
 
 static func draw(overlay: Control, state: ShipState, hover_key: String,
-		notice: String, status_active: bool) -> void:
+		notice: String, status_active: bool, language_label: String) -> void:
 	var font := HangarAssets.font()
 	_draw_logo(overlay, font)
 	for button in GEOMETRY.BUTTONS:
 		var key := str(button["key"])
 		_draw_label(overlay, font, GEOMETRY.rect_for(key), key,
 			GEOMETRY.label_of(str(button["label"])), hover_key)
-	_draw_lang_button(overlay, font, hover_key)
+	_draw_lang_button(overlay, font, hover_key, language_label)
 	if state != null:
 		overlay.draw_string(font, GEOMETRY.LEVEL_POSITION,
 			"%s %d / %d" % [DataStore.get_text("LEVEL", "default"),
@@ -61,9 +61,10 @@ static func _draw_logo(overlay: Control, font: Font) -> void:
 		GEOMETRY.LOGO_COLOR)
 
 
-static func _draw_lang_button(overlay: Control, font: Font, hover_key: String) -> void:
+static func _draw_lang_button(overlay: Control, font: Font, hover_key: String,
+		language_label: String) -> void:
 	var rect := GEOMETRY.lang_rect()
-	var lang := "EN" if Localizer.language == "default" else "RU"
+	var lang := language_label
 	var hovered := hover_key == "lang"
 	if hovered:
 		overlay.draw_circle(rect.get_center(), rect.size.y * GEOMETRY.HALO_SCALE,

@@ -86,6 +86,12 @@ func _ready() -> void:
 	set_process(true)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	queue_redraw()
+	if Engine.is_editor_hint():
+		## Aperçu du layout : image fixe, sans souris ni autoloads non-tool.
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		focus_mode = Control.FOCUS_NONE
+		set_process(false)
+		return
 	# Écouter les changements de langue pour rafraîchir l'UI
 	Localizer.language_changed.connect(_on_language_changed)
 	if is_inside_tree():
@@ -103,7 +109,15 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	SKIN.draw(self, _hover_key, _pressed_key, _time, show_confirm)
+	SKIN.draw(self, _hover_key, _pressed_key, _time, show_confirm,
+		_language_label())
+
+
+func _language_label() -> String:
+	## Dans l'éditeur, Localizer n'est pas disponible : l'aperçu affiche EN.
+	if Engine.is_editor_hint():
+		return "EN"
+	return "EN" if Localizer.language == "default" else "RU"
 
 
 func _gui_input(event: InputEvent) -> void:

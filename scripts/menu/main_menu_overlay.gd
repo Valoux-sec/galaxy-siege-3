@@ -71,6 +71,13 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
+	if Engine.is_editor_hint():
+		## Aperçu du layout : image fixe, la souris reste aux zones éditables.
+		## Localizer n'est pas un autoload @tool : ne pas le toucher ici.
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		focus_mode = Control.FOCUS_NONE
+		set_process(false)
+		return
 	# Écouter les changements de langue pour rafraîchir l'UI
 	Localizer.language_changed.connect(_on_language_changed)
 	if is_inside_tree():
@@ -108,7 +115,15 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	SKIN.draw(self, state, _hover_key, notice, _status_timer > 0.0)
+	SKIN.draw(self, state, _hover_key, notice, _status_timer > 0.0,
+		_language_label())
+
+
+func _language_label() -> String:
+	## Dans l'éditeur, Localizer n'est pas disponible : l'aperçu affiche EN.
+	if Engine.is_editor_hint():
+		return "EN"
+	return "EN" if Localizer.language == "default" else "RU"
 
 
 func _gui_input(event: InputEvent) -> void:

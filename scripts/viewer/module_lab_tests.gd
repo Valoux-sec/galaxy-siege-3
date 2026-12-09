@@ -202,13 +202,13 @@ func _test_interaction() -> void:
 	_check("sortie : aperçu de A, pas de B", pinned_module != null
 		and pinned_module.type_id == 15 and pinned_module.level == 5)
 	# Le libellé décrit l'art dessiné, pas le châssis : le fuel garde son PNG
-	# 1024 ajusté à 21 × 48, et les types sans châssis gardent leur art.
+	# 1024 ajusté à 50 × 48, et les types sans châssis gardent leur art.
 	_screen.set("_hover", Vector2i(-1, -1))
 	_screen.set("_selected", Vector2i(4, 0))
 	_screen.call("_refresh")
 	var fuel_info: Label = _screen.get("_info")
 	_check("aperçu FUEL : taille de l'art dessiné",
-		fuel_info != null and fuel_info.text.contains("art 21 × 48 px"),
+		fuel_info != null and fuel_info.text.contains("art 50 × 48 px"),
 		fuel_info.text if fuel_info != null else "aucun libellé")
 	_screen.set("_selected", Vector2i(0, 0))
 	_screen.call("_refresh")

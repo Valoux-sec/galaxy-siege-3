@@ -11,7 +11,7 @@ const GEOMETRY := preload("res://scripts/settings/settings_geometry.gd")
 
 
 static func draw(overlay: Control, hover_key: String, pressed_key: String,
-		pulse_time: float, show_confirm: bool) -> void:
+		pulse_time: float, show_confirm: bool, language_label: String) -> void:
 	## Point d'entrée unique appelé par `SettingsOverlay._draw()`.
 	_draw_title(overlay)
 	_draw_button(overlay, "music", GEOMETRY.music_rect(), GEOMETRY.music_position(),
@@ -24,7 +24,7 @@ static func draw(overlay: Control, hover_key: String, pressed_key: String,
 		GEOMETRY.RESET_TEXTURE, 0, hover_key, pressed_key, pulse_time)
 	_draw_button(overlay, "continue", GEOMETRY.continue_rect(), GEOMETRY.continue_position(),
 		GEOMETRY.CONT_TEXTURE, 0, hover_key, pressed_key, pulse_time)
-	_draw_lang_button(overlay, hover_key, pressed_key, pulse_time)
+	_draw_lang_button(overlay, hover_key, pressed_key, pulse_time, language_label)
 	if show_confirm:
 		_draw_confirm(overlay, hover_key)
 
@@ -61,8 +61,8 @@ static func _draw_button(overlay: Control, key: String, rect: Rect2, at: Vector2
 
 
 static func _draw_lang_button(overlay: Control, hover_key: String,
-		pressed_key: String, pulse_time: float) -> void:
-	var lang := "EN" if Localizer.language == "default" else "RU"
+		pressed_key: String, pulse_time: float, language_label: String) -> void:
+	var lang := language_label
 	var hovered := hover_key == "lang"
 	var pressed := pressed_key == "lang"
 	var scale_value := GEOMETRY.SCALE_HOVER if hovered else 1.0

@@ -105,8 +105,13 @@ static func confirm_no_rect() -> Rect2:
 
 ## Cadre des volumes : 0 = coupé, 1..3 = volumes croissants.
 static func music_frame() -> int:
+	## Audio n'est pas un autoload @tool : l'aperçu éditeur reste au cadre 0.
+	if Engine.is_editor_hint():
+		return 0
 	return AudioCatalog.volume_frame(Audio.music_volume) if Audio.music_enabled else 0
 
 
 static func fx_frame() -> int:
+	if Engine.is_editor_hint():
+		return 0
 	return AudioCatalog.volume_frame(Audio.fx_volume) if Audio.fx_enabled else 0

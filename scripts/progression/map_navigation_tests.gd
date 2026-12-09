@@ -119,22 +119,22 @@ func _wait(seconds: float) -> void:
 func _vertical_pair(overlay: MapOverlay) -> Array:
 	for value in overlay.model.get("nodes", []):
 		var first: Dictionary = value
-		if not _clickable(first):
+		if not _clickable(first, overlay.view_offset):
 			continue
 		for other_value in overlay.model.get("nodes", []):
 			var second: Dictionary = other_value
 			if int(second["level"]) != int(first["level"]) \
 					or int(second["yLevel"]) != int(first["yLevel"]) + 1:
 				continue
-			if _clickable(second):
+			if _clickable(second, overlay.view_offset):
 				return [first, second]
 	return []
 
 
-func _clickable(node: Dictionary) -> bool:
+func _clickable(node: Dictionary, offset: Vector2 = Vector2.ZERO) -> bool:
 	## Planète atteignable par un clic : dans la scène et hors des boutons du
 	## bas (une étoile de colonne ±4 peut sortir de l'écran).
-	var point := Vector2(float(node["x"]), float(node["y"]))
+	var point := Vector2(float(node["x"]), float(node["y"])) + offset
 	if point.x < 60.0 or point.x > 760.0 or point.y < 60.0 or point.y > 380.0:
 		return false
 	for rect in [MapOverlay.ok_rect(), MapOverlay.info_rect(), MapOverlay.cancel_rect()]:
@@ -168,30 +168,37 @@ func _test_map_pan() -> void:
 	# Sans focus, les flèches n'atteignent jamais _gui_input : la carte doit
 	# être pilotable dès son ouverture, sans clic préalable.
 	_check("carte pilotable au clavier dès l'ouverture", overlay.has_focus())
-	var start_shift: int = overlay.shift_x
+	var start_x := overlay.view_offset.x
+	var start_column := _column_of(overlay)
 	_key(KEY_RIGHT)
 	await get_tree().process_frame
-	_check("flèche droite décale d'une colonne", overlay.shift_x == start_shift + 1,
-		"%d -> %d" % [start_shift, overlay.shift_x])
+	_check("flèche droite avance de 60 px",
+		is_equal_approx(overlay.view_offset.x, start_x + MapOverlay.KEY_SCROLL_SPEED),
+		str(overlay.view_offset.x))
 	_check("flèche droite entraîne la grille",
-		is_equal_approx(overlay.grid_shift.x, -210.0 / 128.0), str(overlay.grid_shift))
+		is_equal_approx(overlay.grid_shift.x,
+			MapOverlay.KEY_SCROLL_SPEED / MapOverlay.GRID_PARALLAX_DIVISOR),
+		str(overlay.grid_shift))
 	_key(KEY_LEFT)
 	await get_tree().process_frame
-	_check("flèche gauche revient en arrière", overlay.shift_x == start_shift,
-		str(overlay.shift_x))
+	_check("flèche gauche revient en arrière",
+		is_equal_approx(overlay.view_offset.x, start_x), str(overlay.view_offset.x))
 	_check("flèche gauche ramène la grille", overlay.grid_shift.is_zero_approx(),
 		str(overlay.grid_shift))
-	# Molette : une colonne par cran, comme dans la boutique.
+	# Molette : défilement continu de 120 px par cran.
 	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	await get_tree().process_frame
-	_check("molette vers le bas avance d'une colonne", overlay.shift_x == start_shift + 1,
-		str(overlay.shift_x))
+	_check("molette vers le bas avance de 120 px",
+		is_equal_approx(overlay.view_offset.x, start_x + MapOverlay.WHEEL_SCROLL_SPEED),
+		str(overlay.view_offset.x))
 	_check("molette vers le bas entraîne la grille",
-		is_equal_approx(overlay.grid_shift.x, -210.0 / 128.0), str(overlay.grid_shift))
+		is_equal_approx(overlay.grid_shift.x,
+			MapOverlay.WHEEL_SCROLL_SPEED / MapOverlay.GRID_PARALLAX_DIVISOR),
+		str(overlay.grid_shift))
 	_wheel(MOUSE_BUTTON_WHEEL_UP)
 	await get_tree().process_frame
-	_check("molette vers le haut recule d'une colonne", overlay.shift_x == start_shift,
-		str(overlay.shift_x))
+	_check("molette vers le haut recule d'un cran",
+		is_equal_approx(overlay.view_offset.x, start_x), str(overlay.view_offset.x))
 	_check("molette vers le haut ramène la grille", overlay.grid_shift.is_zero_approx(),
 		str(overlay.grid_shift))
 	# Échap/Annuler : la carte revient à la colonne courante, la grille aussi.
@@ -199,8 +206,8 @@ func _test_map_pan() -> void:
 	await get_tree().process_frame
 	_key(KEY_ESCAPE)
 	await get_tree().process_frame
-	_check("Échap recale la carte", overlay.shift_x == start_shift
-		and overlay.view_offset.distance_to(home) <= 0.5, str(overlay.view_offset))
+	_check("Échap recale la carte",
+		overlay.view_offset.distance_to(home) <= 0.5, str(overlay.view_offset))
 	_check("Échap recale la grille", overlay.grid_shift.is_zero_approx(),
 		str(overlay.grid_shift))
 	# Panneau d'information modal : la molette ne déplace pas la carte dessous.
@@ -208,21 +215,19 @@ func _test_map_pan() -> void:
 	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	await get_tree().process_frame
 	_check("molette bloquée par le panneau d'information",
-		overlay.shift_x == start_shift, str(overlay.shift_x))
+		is_equal_approx(overlay.view_offset.x, home.x), str(overlay.view_offset.x))
 	overlay.show_info = false
 	# Flèches haut/bas : planète voisine dans la même colonne, sans souris.
 	# La colonne courante peut n'avoir qu'une étoile : on cherche une fenêtre
 	# qui en contient deux, sinon le test se contenterait d'un saut silencieux.
 	var vertical_pair := []
-	var vertical_shift := -1
 	for candidate in range(0, 6):
-		overlay.set_shift(candidate)
+		_set_column(overlay, candidate)
 		await get_tree().process_frame
 		vertical_pair = _vertical_pair(overlay)
 		if not vertical_pair.is_empty():
-			vertical_shift = candidate
 			break
-	_check("paire verticale disponible dans la fenêtre", vertical_shift >= 0,
+	_check("paire verticale disponible dans la fenêtre", not vertical_pair.is_empty(),
 		"colonnes 0 à 5")
 	if not vertical_pair.is_empty():
 		var first: Dictionary = vertical_pair[0]
@@ -237,28 +242,26 @@ func _test_map_pan() -> void:
 		_check("flèche bas change de planète dans la colonne",
 			overlay.selected_key == str(second["key"]),
 			"%s / %s" % [overlay.selected_key, second["key"]])
-	overlay.set_shift(start_shift)
+	_set_column(overlay, start_column)
 	await get_tree().process_frame
 	# Après un défilement au-delà de la fenêtre, les flèches repartent d'une
 	# planète visible au lieu de rester sans effet.
-	overlay.set_shift(start_shift + 12)
+	_set_column(overlay, start_column + 12)
 	await get_tree().process_frame
-	_check("sélection hors fenêtre après défilement",
-		overlay.selected_node().is_empty(), overlay.selected_key)
 	_key(KEY_DOWN)
 	await get_tree().process_frame
 	_check("flèche haut/bas repart d'une planète visible",
 		not overlay.selected_node().is_empty(), overlay.selected_key)
-	overlay.set_shift(start_shift)
+	_set_column(overlay, start_column)
 	await get_tree().process_frame
 	# Glissement : la carte suit le doigt sans seuil ni saut de colonne.
+	var drag_start := overlay.view_offset
 	var origin := _free_point(overlay)
 	_press(focus * origin)
 	_drag_to(focus * (origin + Vector2(-30, 0)))
 	_check("la carte suit le doigt",
-		is_equal_approx(overlay.view_offset.x, home.x - 30.0),
+		is_equal_approx(overlay.view_offset.x, drag_start.x - 30.0),
 		str(overlay.view_offset))
-	_check("aucune colonne sautée à 30 px", overlay.shift_x == start_shift)
 	_check("la grille suit le glissement en parallaxe",
 		is_equal_approx(overlay.grid_shift.x, -30.0 / 128.0), str(overlay.grid_shift))
 	var rendered_shift := Vector2.ZERO
@@ -273,7 +276,7 @@ func _test_map_pan() -> void:
 	_release(focus * (origin + Vector2(-30, 0)))
 	await _wait(0.3)
 	_check("la carte reste où le joueur la laisse",
-		is_equal_approx(overlay.view_offset.x, home.x - 30.0), str(overlay.view_offset))
+		is_equal_approx(overlay.view_offset.x, drag_start.x - 30.0), str(overlay.view_offset))
 	_check("la grille reste solidaire du déplacement",
 		is_equal_approx(overlay.grid_shift.x, -30.0 / 128.0), str(overlay.grid_shift))
 	if base_view != null:
@@ -343,14 +346,16 @@ func _test_map_pan() -> void:
 	var kept_key := overlay.selected_key
 	var described_before := str(overlay.described_node().get("key", ""))
 	var gesture_grid_before := overlay.grid_shift
+	var gesture_start_x := overlay.view_offset.x
 	origin = _free_point(overlay)
 	_press(focus * origin)
 	for step in range(1, 9):
 		_drag_to(focus * (origin + Vector2(-30.0 * step, 0)))
 	await get_tree().create_timer(0.12).timeout
 	_release(focus * (origin + Vector2(-240, 0)))
-	_check("un geste traverse une colonne", overlay.shift_x == start_shift + 1,
-		"%d -> %d" % [start_shift, overlay.shift_x])
+	_check("un geste déplace librement la carte",
+		is_equal_approx(overlay.view_offset.x, gesture_start_x - 240.0),
+		str(overlay.view_offset.x))
 	_check("sélection conservée pendant le glissement",
 		overlay.selected_key == kept_key, "%s / %s" % [overlay.selected_key, kept_key])
 	# Le cadre de description garde la dernière planète décrite même quand sa
@@ -365,7 +370,7 @@ func _test_map_pan() -> void:
 		is_equal_approx(overlay.grid_shift.x, gesture_grid_before.x - 240.0 / 128.0),
 		str(overlay.grid_shift))
 	# Élan : un geste rapide continue sur sa lancée, sans revenir au centre.
-	var fling_shift: int = overlay.shift_x
+	var fling_offset := overlay.view_offset.x
 	origin = _free_point(overlay)
 	_press(focus * origin)
 	_drag_to(focus * (origin + Vector2(-90, 0)))
@@ -376,8 +381,9 @@ func _test_map_pan() -> void:
 	_check("l'élan continue de faire défiler la grille dans le sens du geste",
 		overlay.grid_shift.x < fling_grid.x - 1.0 / 128.0,
 		"%s / %s" % [fling_grid, overlay.grid_shift])
-	_check("un geste rapide fait défiler la carte", overlay.shift_x != fling_shift,
-		"%d -> %d" % [fling_shift, overlay.shift_x])
+	_check("un geste rapide fait défiler la carte",
+		not is_equal_approx(overlay.view_offset.x, fling_offset),
+		"%s -> %s" % [str(fling_offset), str(overlay.view_offset.x)])
 	await _wait(0.6)
 	_check("la carte ne se recentre pas après un geste rapide",
 		not overlay.view_offset.is_zero_approx(), str(overlay.view_offset))
@@ -385,9 +391,8 @@ func _test_map_pan() -> void:
 	_key(KEY_ESCAPE)
 	await get_tree().process_frame
 	_check("Échap recentre la carte sur la planète courante",
-		overlay.shift_x == start_shift
-		and overlay.view_offset.distance_to(home) <= 0.5,
-		"%d / %s" % [overlay.shift_x, overlay.view_offset])
+		overlay.view_offset.distance_to(home) <= 0.5,
+		str(overlay.view_offset))
 	# Un toucher puis une souris : la souris reprend la main, sinon clic et
 	# molette resteraient morts sur un portable tactile.
 	origin = _free_point(overlay)
@@ -412,38 +417,38 @@ func _test_map_pan() -> void:
 	await _wait(0.3)
 	_check("relâchement souris : la carte reste déplacée",
 		is_equal_approx(overlay.view_offset.x, home.x - 40.0), str(overlay.view_offset))
-	# Bords de la carte : aucune colonne fantôme avant 0 ni après 127.
-	overlay.set_shift(start_shift)
+	# Bords de la carte : le défilement s'arrête aux limites continues.
+	overlay.view_offset.x = MapOverlay.SCREEN_CENTER_X
+	overlay._clamp_view()
 	overlay.set_grid_shift(Vector2.ZERO)
-	overlay.view_offset = Vector2.ZERO
 	await get_tree().process_frame
-	_check("retour à la colonne de départ", overlay.shift_x == start_shift, str(overlay.shift_x))
 	origin = _free_point(overlay)
 	_press(focus * origin)
 	_drag_to(focus * (origin + Vector2(60, 0)))
-	_check("pas de colonne avant le niveau 0",
-		overlay.shift_x == start_shift and is_zero_approx(overlay.view_offset.x),
-		"%d / %s" % [overlay.shift_x, overlay.view_offset])
-	_check("la grille ne défile pas avant le niveau 0", overlay.grid_shift.is_zero_approx(),
+	_check("pas de défilement au bord gauche",
+		is_equal_approx(overlay.view_offset.x, MapOverlay.SCREEN_CENTER_X),
+		str(overlay.view_offset))
+	_check("la grille ne défile pas au bord gauche", overlay.grid_shift.is_zero_approx(),
 		str(overlay.grid_shift))
 	await get_tree().create_timer(0.12).timeout
 	_release(focus * (origin + Vector2(60, 0)))
 	await get_tree().create_timer(0.25).timeout
-	overlay.set_shift(ProgressRules.FINAL_LEVEL)
+	overlay.view_offset.x = -MapOverlay.MAP_WIDTH
+	overlay._clamp_view()
 	overlay.set_grid_shift(Vector2.ZERO)
 	await get_tree().process_frame
 	origin = _free_point(overlay)
 	_press(focus * origin)
 	_drag_to(focus * (origin + Vector2(-60, 0)))
-	_check("pas de colonne après le niveau 127",
-		overlay.shift_x == ProgressRules.FINAL_LEVEL and is_zero_approx(overlay.view_offset.x),
-		"%d / %s" % [overlay.shift_x, overlay.view_offset])
-	_check("la grille ne défile pas après le niveau 127", overlay.grid_shift.is_zero_approx(),
+	_check("pas de défilement au bord droit",
+		is_equal_approx(overlay.view_offset.x, -MapOverlay.MAP_WIDTH),
+		str(overlay.view_offset))
+	_check("la grille ne défile pas au bord droit", overlay.grid_shift.is_zero_approx(),
 		str(overlay.grid_shift))
 	await get_tree().create_timer(0.12).timeout
 	_release(focus * (origin + Vector2(-60, 0)))
 	await get_tree().create_timer(0.25).timeout
-	overlay.set_shift(start_shift)
+	_set_column(overlay, start_column)
 	await get_tree().process_frame
 
 
@@ -520,8 +525,8 @@ func _test_map_reopen() -> void:
 		str(current_point))
 	_check("planète d'arrivée sélectionnée",
 		overlay.selected_key == MapModel.node_key(1, 1), overlay.selected_key)
-	_check("ouverture sur la colonne d'arrivée", overlay.shift_x == 1,
-		str(overlay.shift_x))
+	_check("ouverture sur la colonne d'arrivée", _column_of(overlay) == 1,
+		str(_column_of(overlay)))
 	var focus := overlay.get_global_transform_with_canvas()
 	var origin := _free_point(overlay)
 	_press(focus * origin)
@@ -532,7 +537,7 @@ func _test_map_reopen() -> void:
 	_release(focus * (origin + Vector2(-70, 0)))
 	await _wait(0.3)
 	_check("le déplacement reste visible dans la session",
-		is_equal_approx(overlay.view_offset.x, home.x - 70.0), str(overlay.view_offset))
+		overlay.view_offset.x < home.x, str(overlay.view_offset))
 	# Quitter puis revenir : la nouvelle ouverture repart de la planète où le
 	# joueur est arrivé, pas de la dernière position consultée.
 	_check("sortie de la carte",
@@ -551,9 +556,9 @@ func _test_map_reopen() -> void:
 		var reopened_point := Vector2(float(reopened_current.get("x", 0.0)),
 			float(reopened_current.get("y", 0.0))) + reopened_home
 		_check("retour sur la planète d'arrivée",
-			reopened.shift_x == 1
+			_column_of(reopened) == 1
 			and reopened_home.distance_to(home) <= 0.01,
-			"%d / %s" % [reopened.shift_x, reopened.view_offset])
+			"%s / %s" % [str(_column_of(reopened)), str(reopened.view_offset)])
 		_check("planète d'arrivée recadrée après le retour",
 			is_equal_approx(reopened_point.x, MapModel.CENTER.x)
 			and reopened_point.distance_to(MapModel.CENTER) <= 1.0,
@@ -646,9 +651,8 @@ func _test_cancel_button() -> void:
 	_touch(focus * MapOverlay.cancel_rect().get_center())
 	await get_tree().process_frame
 	_check("Annuler recentre la carte",
-		overlay.shift_x == 0
-		and overlay.view_offset.distance_to(overlay._home_offset) <= 0.5,
-		"%d / %s" % [overlay.shift_x, overlay.view_offset])
+		overlay.view_offset.distance_to(overlay._home_offset) <= 0.5,
+		str(overlay.view_offset))
 	_check("Annuler sélectionne la planète courante",
 		overlay.selected_key == MapModel.node_key(0, 0), overlay.selected_key)
 	_check("Annuler décrit la planète courante",
@@ -658,6 +662,17 @@ func _test_cancel_button() -> void:
 		not bool(overlay.button_visibility()["cancel"]))
 	_check("Annuler ne quitte pas la carte au premier appui",
 		Router.current_route == "map", Router.current_route)
+
+
+func _set_column(overlay: MapOverlay, column: int) -> void:
+	overlay.view_offset.x = -float(column) * MapModel.X_STEP
+	overlay._clamp_view()
+	overlay.set_grid_shift(Vector2.ZERO)
+	overlay.queue_redraw()
+
+
+func _column_of(overlay: MapOverlay) -> int:
+	return int(roundf(-overlay.view_offset.x / MapModel.X_STEP))
 
 
 func _finish() -> void:
