@@ -222,15 +222,15 @@ const HD_TURRET_VISIBLE_WIDTH := 60.0
 const HD_TURRET_MUZZLE := 46.0
 # Pince fournie du GRABBER niveau 1 (type 25). Les deux PNG font 886 x 1152 et
 # regardent vers la droite ; l'art source reste intact et la couche de dessin
-# le réduit à 50 px de haut. L'art est droit, d'où la rotation +90° qui
-# compense MODULE_ART_ROTATION (-90°) dans le hangar. Le fil fourni est une
-# texture métallique de 1152 x 864, étirée sur la longueur du câble.
+# le réduit à 25 px de haut. Au repos, la couche est tournée de 90° vers la
+# gauche par MODULE_ART_ROTATION pour pointer vers le haut. Le fil fourni est
+# une texture métallique de 1152 x 864, étirée sur la longueur du câble.
 const GRABBER_CLOSED_PATH := "res://assets/sprites/grabberferme.png"
 const GRABBER_OPEN_PATH := "res://assets/sprites/grabberouvert.png"
 const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
-const GRABBER_DRAW_HEIGHT := 50.0
+const GRABBER_DRAW_HEIGHT := 25.0
 const GRABBER_WIRE_WIDTH := 8.0
-const GRABBER_ART_ROTATION := PI / 2.0
+const GRABBER_ART_ROTATION := 0.0
 ## Module.getNew fixe `r = 4.71238898` sur chaque module : le hangar doit
 ## tourner l'art exactement comme le jeu (GameView.MODULE_ART_ROTATION).
 const MODULE_ART_ROTATION := -PI / 2.0
@@ -664,7 +664,7 @@ static func grabber_wire() -> Texture2D:
 
 
 static func grabber_draw_scale() -> Vector2:
-	## Hauteur visible de la pince : 50 px, comme la cellule du module. La
+	## Hauteur visible de la pince : 25 px, la moitié de la cellule du module. La
 	## pince ouverte et la pince fermée partagent cette échelle.
 	var art := grabber_art(true)
 	if art == null or art.get_height() <= 0.0:

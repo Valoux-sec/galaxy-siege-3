@@ -2225,7 +2225,7 @@ func _test_assets() -> void:
 		and rocket_module_texture != null
 		and static_rocket.get_image().get_data() != rocket_module_texture.get_image().get_data())
 	# Pince fournie du GRABBER niveau 1 : le PNG 886 x 1152 reste en haute
-	# résolution et la couche de dessin le réduit à 50 px de haut. Les niveaux
+	# résolution et la couche de dessin le réduit à 25 px de haut. Les niveaux
 	# 2 à 10 gardent l'art généré, faute de version HD fournie.
 	var grabber_closed := HangarAssets.grabber_art(true)
 	var grabber_open := HangarAssets.grabber_art(false)
@@ -2240,8 +2240,8 @@ func _test_assets() -> void:
 		and maxi(grabber_open.get_width(), grabber_open.get_height()) > 256 \
 		and maxi(grabber_wire.get_width(), grabber_wire.get_height()) > 256 \
 		and grabber_scale.x > 0.0 and grabber_scale.x < 1.0 \
-		and grabber_drawn.x <= 52.0 and grabber_drawn.y <= 52.0 \
-		and grabber_drawn.y >= 48.0
+		and grabber_drawn.x <= 27.0 and grabber_drawn.y <= 27.0 \
+		and grabber_drawn.y >= 23.0
 	var level_one_layers := HangarAssets.module_layers(
 		catalog.make_module(25, 1), 1)
 	var level_one_ok := false
