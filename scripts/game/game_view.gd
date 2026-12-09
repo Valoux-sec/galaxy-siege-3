@@ -730,13 +730,25 @@ func _draw_grabbers() -> void:
 			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
 			var claw := _grabber_claw_texture(module.level, phase == "retract")
 			if claw != null:
-				_draw_texture_centered(claw, claw_screen, heading,
-					HangarAssets.grabber_draw_scale(), Color(1, 1, 1, 1))
+				# La pince fournie du niveau 1 est réduite de moitié et tournée
+				# de 90° vers la gauche ; les niveaux 2-3 gardent l'art d'origine.
+				var claw_scale := HangarAssets.grabber_draw_scale()
+				var claw_rotation := heading
+				if module.level == 1:
+					claw_scale *= 0.5
+					claw_rotation -= PI / 2.0
+				_draw_texture_centered(claw, claw_screen, claw_rotation,
+					claw_scale, Color(1, 1, 1, 1))
 
 
 func _grabber_claw_texture(level_value: int, closed: bool) -> Texture2D:
-	if HangarAssets.grabber_extends(level_value):
+	## Seule la pince DU NIVEAU 1 est fournie (grabberferme/grabberouvert) :
+	## les niveaux 2-3 gardent le drone d'origine du SWF (animation 107,
+	## Ship_droid_1), donc grabber_extends ne suffit plus à choisir l'art.
+	if level_value == 1:
 		return HangarAssets.grabber_art(closed)
+	if level_value == 2 or level_value == 3:
+		return HangarAssets.texture(107, 0)
 	return null
 
 
@@ -1058,8 +1070,11 @@ func _draw_projectiles() -> void:
 			# séquence générée. L'art contient déjà l'échelle du niveau.
 			var texture := HangarAssets.rocket_art(projectile.level, true)
 			if texture != null:
+				# La texture est en haute résolution : rocket_hd_factor ramène
+				# l'échelle du projectile (calibrée sur la largeur de référence).
+				var hd := HangarAssets.rocket_hd_factor(projectile.level)
 				_draw_texture_centered(texture, screen, projectile.rotation,
-					Vector2(projectile.scale, projectile.scale),
+					Vector2(projectile.scale * hd, projectile.scale * hd),
 					Color(1, 1, 1, projectile.alpha))
 		else:
 			var texture := HangarAssets.texture(82, clampi(projectile.bullet_type, 0, 17))

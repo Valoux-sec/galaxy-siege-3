@@ -60,6 +60,9 @@ const ROCKET_LEVEL1_TEXTURE_SIZE := Vector2i(64, 16)
 # ModuleT_rocket dans l'original, elle recouvre le boîtier ; le projectile,
 # lui, garde l'image complète 64 x 16 / 64 x 32.
 const ROCKET_MODULE_TEXTURE_WIDTH := BASE_TEXTURE_SIZE.x
+## Largeur de référence d'un projectile-roquette, celle sur laquelle
+## l'échelle de vol est calibrée : la texture est maintenant HD.
+const ROCKET_PROJECTILE_REFERENCE_WIDTH := 64.0
 # Réservoirs fournis pour les niveaux 1 à 10 : l'image remplace le contenu du
 # réservoir, sur le châssis de module habituel. Le verre du tube est
 # transparent ; un fond sombre et un liquide marron masqués sur le verre sont
@@ -110,6 +113,10 @@ const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
 const GRABBER_DRAW_HEIGHT := 50.0
 const GRABBER_WIRE_WIDTH := 8.0
 const GRABBER_ART_ROTATION := PI / 2.0
+## Aimant fourni pour les GRABBER de niveau 4 à 10 (remplace l'animation 132,
+## `Ship_magnet`, 26 x 26 dans une cellule de 52 x 50).
+const MAGNET_OVERRIDE_PATH := "res://assets/sprites/magnet1.png"
+const MAGNET_TEXTURE_SIZE := Vector2i(26, 26)
 # Tourelles HD fournies par le joueur, par type d'arme puis par niveau.
 # Le Riffle (type 10) utilise riffle1.png à riffle5.png ; le Laser (type 15)
 # garde newmodelelaserniveau1hd.png, laserniveau2..5.png puis laser6..10.png ;
@@ -804,8 +811,7 @@ static func rocket_base_art() -> Texture2D:
 static func rocket_level1_art() -> Texture2D:
 	## Roquette fournie pour le niveau 1 ; les niveaux suivants gardent l'art
 	## généré (le joueur n'a fourni que cette image).
-	return _rocket_override("rocket_level1", ROCKET_LEVEL1_OVERRIDE_PATH,
-		ROCKET_LEVEL1_TEXTURE_SIZE)
+	return _rocket_override("rocket_level1", ROCKET_LEVEL1_OVERRIDE_PATH, Vector2i.ZERO)
 
 
 static func rocket_module_size(level: int) -> Vector2:
@@ -824,28 +830,38 @@ static func rocket_module_size(level: int) -> Vector2:
 	return Vector2(ROCKET_MODULE_TEXTURE_WIDTH, target_height)
 
 
-static func rocket_module_art(level: int) -> Texture2D:
-	## Enfant `rocket` du module, à l'empreinte calculée par
-	## `rocket_module_size`. Sans art source, on renvoie la texture telle quelle.
+static func rocket_module_source_size(level: int) -> Vector2:
+	## Taille réelle de la texture source, haute résolution comprise.
 	var full := rocket_art(level, false)
 	if full == null:
-		return null
-	var target_size := rocket_module_size(level)
-	if target_size.x <= 0.0 or target_size.y <= 0.0:
-		return full
-	var target := Vector2i(int(target_size.x), int(target_size.y))
-	var cache_key := "custom:rocket_module:%d:%d" % [level, target.y]
-	if _textures.has(cache_key):
-		return _textures[cache_key] as Texture2D
-	var image := full.get_image()
-	if image == null or image.is_empty():
-		return full
-	image = image.duplicate()
-	if image.get_size() != target:
-		image.resize(target.x, target.y, Image.INTERPOLATE_LANCZOS)
-	var texture := ImageTexture.create_from_image(image)
-	_textures[cache_key] = texture
-	return texture
+		return Vector2.ZERO
+	return full.get_size()
+
+
+static func rocket_module_draw_scale(level: int) -> Vector2:
+	## Échelle qui ramène la texture HAUTE RÉSOLUTION à ses 52 px de large :
+	## le dessin garde le détail du PNG au lieu d'une image déjà réduite.
+	var source_size := rocket_module_source_size(level)
+	if source_size.x <= 0.0:
+		return Vector2.ONE
+	return Vector2.ONE * (float(ROCKET_MODULE_TEXTURE_WIDTH) / source_size.x)
+
+
+static func rocket_hd_factor(level: int) -> float:
+	## Facteur de conversion pour le projectile en vol : son échelle est
+## calibrée sur la largeur de référence, or la texture est maintenant en
+	## haute résolution. Sans ce facteur, une roquette HD mesurerait 996 px.
+	var source_size := rocket_module_source_size(level)
+	if source_size.x <= 0.0:
+		return 1.0
+	return float(ROCKET_PROJECTILE_REFERENCE_WIDTH) / source_size.x
+
+
+static func rocket_module_art(level: int) -> Texture2D:
+	## Enfant `rocket` du module : la texture source, HAUTE RÉSOLUTION. La
+	## taille à l'écran est donnée par `rocket_module_draw_scale`, jamais
+	## par un resize destructif au chargement.
+	return rocket_art(level, false)
 
 
 static func _rocket_override(key: String, path: String, target: Vector2i) -> Texture2D:
@@ -856,7 +872,8 @@ static func _rocket_override(key: String, path: String, target: Vector2i) -> Tex
 	if image == null:
 		_textures[cache_key] = null
 		return null
-	if image.get_size() != target:
+	# target == Vector2i.ZERO : pas de réduction, on garde la haute résolution.
+	if target != Vector2i.ZERO and image.get_size() != target:
 		image.resize(target.x, target.y, Image.INTERPOLATE_LANCZOS)
 	var texture := ImageTexture.create_from_image(image)
 	_textures[cache_key] = texture
@@ -964,7 +981,7 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 				_add_rocket_turret(layers, module, generated_key)
 				var rocket := rocket_module_art(module.level)
 				if rocket != null:
-					_add_rocket_child(layers, rocket)
+					_add_rocket_child(layers, rocket, rocket_module_draw_scale(module.level))
 			else:
 				_add_module_base(layers, base_level)
 				_add_gun(layers, module, generated_key)
@@ -1095,6 +1112,28 @@ static func grabber_draw_scale() -> Vector2:
 	if art == null or art.get_height() <= 0.0:
 		return Vector2.ONE
 	return Vector2.ONE * (GRABBER_DRAW_HEIGHT / float(art.get_height()))
+
+
+static func magnet_art() -> Texture2D:
+	## Aimant fourni (magnet1.png) pour les GRABBER de niveau 4 à 10 : il
+	## remplace l'aimant `Ship_magnet` (animation 132) de ces niveaux.
+	if _grabber_textures.has("magnet"):
+		return _grabber_textures["magnet"] as Texture2D
+	var image := _override_image(MAGNET_OVERRIDE_PATH, true, false)
+	var texture: Texture2D = null
+	if image != null and not image.is_empty():
+		texture = ImageTexture.create_from_image(image)
+	_grabber_textures["magnet"] = texture
+	return texture
+
+
+static func magnet_draw_scale() -> Vector2:
+	## L'aimant garde son empreinte d'origine : 26 x 26 dans une cellule de
+	## 52 x 50, comme l'animation 132 du SWF.
+	var art := magnet_art()
+	if art == null or art.get_width() <= 0.0:
+		return Vector2.ONE
+	return Vector2.ONE * (MAGNET_TEXTURE_SIZE.x / float(art.get_width()))
 
 
 static func grabber_claw_offsets(level: int) -> Array:
@@ -1438,22 +1477,45 @@ static func _add_rocket_turret(layers: Array, module: ShipModule, generated_key:
 		Vector2(mid_point, 0), 0.0, Vector2.ONE * scale, true)
 
 
-static func _add_rocket_child(layers: Array, rocket: Texture2D) -> void:
+static func _add_rocket_child(layers: Array, rocket: Texture2D,
+		art_scale: Vector2 = Vector2.ONE) -> void:
 	## Enfant `rocket` du lance-roquettes : couche `weapon` marquée `rocket` pour
-	## que GameView ne lui applique pas le recul du canon.
-	_add(layers, rocket, Vector2.ZERO, 0.0, Vector2.ONE, true, false, true)
+	## que GameView ne lui applique pas le recul du canon. La texture est en
+	## haute résolution : `art_scale` la ramène à ses 52 px de large.
+	_add(layers, rocket, Vector2.ZERO, 0.0, art_scale, true, false, true)
 
 
 static func _add_grabber(layers: Array, module: ShipModule) -> void:
 	# Au repos, le collecteur reste au module. En vol, GameView masque ces
 	# couches et le dessine à son extrémité : câble + pince au niveau 1,
 	# pince sans câble aux niveaux 2-3, aimant immobile aux niveaux 4-10.
+	# Le joueur n'a fourni que la pince DU NIVEAU 1 (grabberferme.png et sa
+	# variante ouverte) : elle ne doit remplacer que ce niveau. Les niveaux
+	# 2-3 gardent le drone Ship_droid_1 du SWF (animation 107), et les
+	# niveaux 4-10 gardent l'aimant, désormais fourni (magnet1.png).
+	if module.level != 1:
+		if module.level >= 4:
+			var magnet := magnet_art()
+			if magnet != null:
+				_add(layers, magnet, Vector2.ZERO, 0.0, magnet_draw_scale(),
+					false, true)
+			return
+		# Taker2 niveaux 2-3 : une pince au niveau 2, deux au niveau 3.
+		if module.level == 3:
+			_add(layers, texture(107, 0), Vector2(-6, 9), 0.0, Vector2.ONE, false, true)
+			_add(layers, texture(107, 0), Vector2(6, -9), 0.0, Vector2.ONE, false, true)
+		else:
+			_add(layers, texture(107, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)
+		return
 	var art := grabber_art(true)
 	if art == null:
 		return
-	var scale := grabber_draw_scale()
-	for offset in grabber_claw_offsets(module.level):
-		_add(layers, art, offset, GRABBER_ART_ROTATION, scale, false, true)
+	# Niveau 1 : la pince fournie, réduite de moitié et tournée de 90° vers la
+	# gauche par rapport à l'orientation d'origine.
+	var scale := grabber_draw_scale() * 0.5
+	var rotation := GRABBER_ART_ROTATION - PI / 2.0
+	for offset in grabber_claw_offsets(1):
+		_add(layers, art, offset, rotation, scale, false, true)
 
 
 static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO,

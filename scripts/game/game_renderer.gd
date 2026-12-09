@@ -364,9 +364,11 @@ func _capture_rocket(catalog: ModuleCatalog) -> void:
 		float(HangarAssets.BASE_TEXTURE_SIZE.x) - 2.0 * float(HangarAssets.ROCKET_BASE_INSET),
 		float(HangarAssets.BASE_TEXTURE_SIZE.y) - 2.0 * float(HangarAssets.ROCKET_BASE_INSET))
 	if loaded_texture == null or projectile_texture == null or housing_texture == null \
-			or loaded_texture.get_size() != loaded_size \
+			or loaded_texture.get_size() != HangarAssets.rocket_module_source_size(1) \
 			or loaded_size != Vector2(52, 13) \
-			or projectile_texture.get_size() != Vector2(64, 16) \
+			or not is_equal_approx(
+				loaded_texture.get_size().x * HangarAssets.rocket_module_draw_scale(1).x, 52.0) \
+			or projectile_texture.get_width() < 64.0 \
 			or housing_texture.get_size() != expected_housing:
 		_fail_capture(screen, "tailles de roquette inattendues : module=%s projectile=%s boîtier=%s" % [
 			loaded_texture.get_size() if loaded_texture != null else Vector2.ZERO,

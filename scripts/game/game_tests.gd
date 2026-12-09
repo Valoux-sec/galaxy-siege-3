@@ -2279,6 +2279,15 @@ func _test_assets() -> void:
 				and layer_texture.get_image().get_data() == rocket_module_texture.get_image().get_data()):
 			rocket_layer_found = true
 	_check("roquette chargée sur le module", rocket_layer_found)
+	var rocket_source := HangarAssets.rocket_module_source_size(2)
+	var rocket_drawn := Vector2(HangarAssets.rocket_module_size(2))
+	_check("roquette du module en haute résolution",
+		rocket_source.x > float(HangarAssets.ROCKET_MODULE_TEXTURE_WIDTH)
+		and rocket_module_texture.get_size() == rocket_source
+		and is_equal_approx(
+			rocket_source.x * HangarAssets.rocket_module_draw_scale(2).x,
+			rocket_drawn.x),
+		"source %s / dessiné %s" % [rocket_source, rocket_drawn])
 	var turret_layer := rocket_layers[2] as Dictionary if rocket_layers.size() > 2 else {}
 	var rocket_child_layer := rocket_layers[3] as Dictionary if rocket_layers.size() > 3 else {}
 	var rocket_base_under: bool = rocket_layers.size() == 5 \
