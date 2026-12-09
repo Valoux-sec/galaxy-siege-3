@@ -186,6 +186,10 @@ fourni, gardent l'art généré.
 | 9 | 106 | 1679 | 650 | 5 |
 | 10 | 130 | 3397 | 720 | 5 |
 
+La pince fournie du GRABBER niveau 1 (`grabberferme.png`, `grabberouvert.png`)
+et le fil `filgrabber.png` remplacent l'art généré : la pince ouverte sort,
+la pince fermée attend et revient. Les niveaux 2 à 10 gardent l'art généré.
+
 ## ALIENGUN (type `35`)
 
 La coque `Module_alienBase` (animation 55) utilise `assets/sprites/basealien.png` :

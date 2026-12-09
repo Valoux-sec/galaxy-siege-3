@@ -220,6 +220,17 @@ const HD_TURRET_DENSE_MIN_PIXELS := 8
 ## `pivotX` déduit le pivot pour retrouver exactement ces deux valeurs.
 const HD_TURRET_VISIBLE_WIDTH := 60.0
 const HD_TURRET_MUZZLE := 46.0
+# Pince fournie du GRABBER niveau 1 (type 25). Les deux PNG font 886 x 1152 et
+# regardent vers la droite ; l'art source reste intact et la couche de dessin
+# le réduit à 50 px de haut. L'art est droit, d'où la rotation +90° qui
+# compense MODULE_ART_ROTATION (-90°) dans le hangar. Le fil fourni est une
+# texture métallique de 1152 x 864, étirée sur la longueur du câble.
+const GRABBER_CLOSED_PATH := "res://assets/sprites/grabberferme.png"
+const GRABBER_OPEN_PATH := "res://assets/sprites/grabberouvert.png"
+const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
+const GRABBER_DRAW_HEIGHT := 50.0
+const GRABBER_WIRE_WIDTH := 8.0
+const GRABBER_ART_ROTATION := PI / 2.0
 ## Module.getNew fixe `r = 4.71238898` sur chaque module : le hangar doit
 ## tourner l'art exactement comme le jeu (GameView.MODULE_ART_ROTATION).
 const MODULE_ART_ROTATION := -PI / 2.0
@@ -263,6 +274,7 @@ static var _cabin_override_attempted := false
 static var _hd_turret_textures: Dictionary = {}
 static var _hd_turret_texture_attempted: Dictionary = {}
 static var _hd_turret_metrics_cache: Dictionary = {}
+static var _grabber_textures: Dictionary = {}
 static var _fuel_tanks: Dictionary = {}
 static var _fuel_reserve: Texture2D = null
 static var _shield_textures: Dictionary = {}
@@ -619,6 +631,62 @@ static func _texture_scale(value: Texture2D, target: Vector2i) -> Vector2:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return Vector2.ONE
 	return Vector2(float(target.x), float(target.y)) / size
+
+
+static func grabber_art(closed: bool) -> Texture2D:
+	## Pince fournie du GRABBER. Le PNG 886 x 1152 est recadré sur son alpha
+	## et garde sa haute résolution ; la couche de dessin l'échelle à
+	## GRABBER_DRAW_HEIGHT. La pince ouverte sert pendant la sortie, la pince
+	## fermée au repos, pendant la prise et pendant le retour.
+	var key := "closed" if closed else "open"
+	if _grabber_textures.has(key):
+		return _grabber_textures[key] as Texture2D
+	var path := GRABBER_CLOSED_PATH if closed else GRABBER_OPEN_PATH
+	var image := _override_image(path, true, true)
+	var texture: Texture2D = null
+	if image != null and not image.is_empty():
+		texture = ImageTexture.create_from_image(image)
+	_grabber_textures[key] = texture
+	return texture
+
+
+static func grabber_wire() -> Texture2D:
+	## Fil fourni du Taker niveau 1. La texture est un dégradé métallique :
+	## la largeur du câble est fixée au dessin, la longueur suit la distance.
+	if _grabber_textures.has("wire"):
+		return _grabber_textures["wire"] as Texture2D
+	var image := _override_image(GRABBER_WIRE_PATH, false, true)
+	var texture: Texture2D = null
+	if image != null and not image.is_empty():
+		texture = ImageTexture.create_from_image(image)
+	_grabber_textures["wire"] = texture
+	return texture
+
+
+static func grabber_draw_scale() -> Vector2:
+	## Hauteur visible de la pince : 50 px, comme la cellule du module. La
+	## pince ouverte et la pince fermée partagent cette échelle.
+	var art := grabber_art(true)
+	if art == null or art.get_height() <= 0.0:
+		return Vector2.ONE
+	return Vector2.ONE * (GRABBER_DRAW_HEIGHT / float(art.get_height()))
+
+
+static func grabber_uses_hd_art(level: int) -> bool:
+	## Seul le niveau 1 a reçu une version HD de la pince.
+	return level == 1
+
+
+static func grabber_claw_offsets(level: int) -> Array:
+	## Taker2 niveau 3 : deux pinces à (-6, 9) et (6, -9).
+	if level == 3:
+		return [Vector2(-6, 9), Vector2(6, -9)]
+	return [Vector2.ZERO]
+
+
+static func grabber_extends(level: int) -> bool:
+	## Niveaux 1-3 : la pince sort du module. Niveaux 4-10 : aimant fixe.
+	return level >= 1 and level <= 3
 
 
 static func layer_pose(offset: Vector2, rotation: float) -> Dictionary:
@@ -1273,11 +1341,15 @@ static func _add_rocket_child(layers: Array, rocket: Texture2D) -> void:
 
 static func _add_grabber(layers: Array, module: ShipModule) -> void:
 	# Au repos, le collecteur reste au module. En vol, GameView masque ces
-	# couches et le dessine à son extrémité : câble + pince au niveau 1,
-	# drone sans câble aux niveaux 2-3 (taker de l'original).
+	# couches et le dessine à son extrémité : pince HD + fil au niveau 1,
+	# drone sans fil aux niveaux 2-3 (taker de l'original).
 	match module.level:
 		1:
-			_add(layers, texture(108, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)
+			var hd_art := grabber_art(true)
+			if hd_art == null:
+				return
+			_add(layers, hd_art, Vector2.ZERO, GRABBER_ART_ROTATION,
+				grabber_draw_scale(), false, true)
 		2:
 			_add(layers, texture(107, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)
 		3:

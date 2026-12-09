@@ -540,6 +540,8 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 | `gun.png` | 24×16 |
 | `laser.png` | 27×13 |
 | `magnet.png` | 26×26 |
+| `grabberferme.png`, `grabberouvert.png` | 886×1152, pince fournie du GRABBER niveau 1 |
+| `filgrabber.png` | 1152×864, fil fourni du GRABBER niveau 1 |
 | `plasma.png` | 26×15 |
 | `rifle.png` | 24×16 |
 | `rock.png` | 20×8 |

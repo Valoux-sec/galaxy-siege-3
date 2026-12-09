@@ -705,9 +705,8 @@ func _draw_grabbers() -> void:
 				continue
 			var claw_screen := (taker.get("pos", module.position) as Vector2) \
 				- controller.camera
-			# Le fil (texture 109) est l'enfant `l` du symbole `taker` du niveau 1.
-			# Taker2 n'en a pas : les drones des niveaux 2 et 3 ne sont pas reliés
-			# au module, même pendant leur sortie.
+			# Le niveau 1 tend le fil fourni (dégradé métallique) entre le
+			# module et la pince ; les drones des niveaux 2 et 3 n'en ont pas.
 			if module.level == 1:
 				var offset := taker.get("offset", Vector2.ZERO) as Vector2
 				var base_screen := module.position + offset.rotated(art_rotation) \
@@ -715,30 +714,45 @@ func _draw_grabbers() -> void:
 				var delta := claw_screen - base_screen
 				var distance := delta.length()
 				var angle := delta.angle() if distance > 1.0 else art_rotation
-				var cable := HangarAssets.texture(109)
-				if cable != null and distance > 1.0:
-					# Le segment 8 x 8 est étiré de distance / 8 et centré entre
-					# l'origine du fil et la pince.
-					_draw_texture_centered(cable,
+				var wire := HangarAssets.grabber_wire()
+				if wire != null and distance > 1.0:
+					# La texture du fil garde sa largeur de 8 px ; sa longueur
+					# suit la distance entre l'origine et la pince.
+					var wire_scale := Vector2(
+						distance / float(wire.get_width()),
+						HangarAssets.GRABBER_WIRE_WIDTH / float(wire.get_height()))
+					_draw_texture_centered(wire,
 						(base_screen + claw_screen) * 0.5, angle,
-						Vector2(distance / 8.0, 1.0), Color(1, 1, 1, 0.95))
+						wire_scale, Color(1, 1, 1, 0.95))
+				else:
+					var cable := HangarAssets.texture(109)
+					if cable != null and distance > 1.0:
+						_draw_texture_centered(cable,
+							(base_screen + claw_screen) * 0.5, angle,
+							Vector2(distance / 8.0, 1.0), Color(1, 1, 1, 0.95))
 			# Taker oriente sa pince avec `r`, l'angle de déplacement.
 			var heading := float(taker.get("heading", 0.0)) + art_rotation
 			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
 			var claw := _grabber_claw_texture(module.level, phase == "retract")
 			if claw != null:
 				_draw_texture_centered(claw, claw_screen, heading,
-					Vector2.ONE, Color(1, 1, 1, 1))
+					_grabber_draw_scale(module.level), Color(1, 1, 1, 1))
 
 
 func _grabber_claw_texture(level_value: int, closed: bool) -> Texture2D:
+	if HangarAssets.grabber_uses_hd_art(level_value):
+		return HangarAssets.grabber_art(closed)
 	match level_value:
-		1:
-			return HangarAssets.texture(108, 1 if closed else 0)
 		2, 3:
 			return HangarAssets.texture(107, 1 if closed else 0)
 		_:
 			return HangarAssets.texture(132, 0)
+
+
+func _grabber_draw_scale(level_value: int) -> Vector2:
+	if HangarAssets.grabber_uses_hd_art(level_value):
+		return HangarAssets.grabber_draw_scale()
+	return Vector2.ONE
 
 
 func _draw_links() -> void:
