@@ -14,7 +14,6 @@ extends RefCounted
 ## `Math.random()` pour quelques placements ; cette différence est documentée.
 
 const GrabberSpec := preload("res://scripts/game/grabber_spec.gd")
-
 const TAKER_SPEED := 1.9
 const PICKUP_DISTANCE := 13.0
 const SCAN_INTERVAL := 15
@@ -205,10 +204,10 @@ func update(ship: ShipController, state: GameState) -> void:
 		var module := value as GameShipModule
 		if module == null or not module.alive:
 			continue
-		if module.level >= 4:
-			_update_magnet(module, ship, state)
-		else:
+		if GrabberSpec.taker_count(module.level) > 0:
 			_update_takers(module, ship, state)
+		else:
+			_update_magnet(module, ship, state)
 	for value in resources:
 		var node := value as ResourceNode
 		if node == null:

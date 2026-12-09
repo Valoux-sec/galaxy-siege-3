@@ -544,6 +544,9 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 | `rifle.png` | 24×16 |
 | `rock.png` | 20×8 |
 | `rocket.png` | 24×22 |
+| `grabberferme.png` | 886×1152, pince fermée fournie (GRABBER niveau 1) |
+| `grabberouvert.png` | 886×1152, pince ouverte fournie (GRABBER niveau 1) |
+| `filgrabber.png` | 1152×864, fil métallique fourni (GRABBER niveau 1) |
 | `shield.png` | 25×25 |
 | `shield2.png` | 25×25 |
 | `shield_front.png` | 16×64 |

@@ -173,6 +173,14 @@ Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute 
 | 9 | 106 | 1679 | 650 | 5 |
 | 10 | 130 | 3397 | 720 | 5 |
 
+Le niveau 1 utilise la pince fermée fournie `grabberferme.png` ; la pince
+ouverte `grabberouvert.png` sert pendant la sortie. L'art 886×1152 est
+conservé, recadré sur son alpha et dessiné à 50 px de haut. La pince est
+fermée au repos, pendant la prise et pendant le retour, ouverte pendant la
+sortie. Ce niveau ajoute le fil `filgrabber.png` (1152×864). Les niveaux 2
+à 10, sans version HD, gardent l'art généré : drone aux niveaux 2 et 3,
+aimant immobile aux niveaux 4 à 10.
+
 ## ALIENGUN (type `35`)
 
 La coque `Module_alienBase` (animation 55) utilise `assets/sprites/basealien.png` :

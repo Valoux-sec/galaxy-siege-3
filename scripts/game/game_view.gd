@@ -681,12 +681,12 @@ func _draw_grabbers() -> void:
 	if controller.ship == null:
 		return
 	# Taker.as : la pince sort ouverte jusqu'à la ressource, se referme, puis
-	# la ramène au module ; au niveau 1, le fil (enfant `l` du symbole `taker`)
-	# suit son extrémité. Les drones Taker2 des niveaux 2-3 n'ont pas ce fil,
-	# et TakerMagnet (niveau 4+) reste fixe : ses couches statiques suffisent.
+	# la ramène au module. Seul le taker du niveau 1 porte le fil (enfant `l`
+	# de objects.json) ; les drones Taker2 des niveaux 2-3 volent sans câble.
+	# TakerMagnet (niveau 4+) reste fixe : ses couches statiques suffisent.
 	for value in controller.ship.grabbers():
 		var module := value as GameShipModule
-		if module == null or module.level >= 4:
+		if module == null or GrabberSpec.taker_count(module.level) <= 0:
 			continue
 		var entries := controller.environment.taker_entries(module.id)
 		var art_rotation := controller.ship.rotation + MODULE_ART_ROTATION
@@ -697,45 +697,49 @@ func _draw_grabbers() -> void:
 				continue
 			var claw_screen := (taker.get("pos", module.position) as Vector2) \
 				- controller.camera
-			_draw_grabber_cable(module, taker, claw_screen, art_rotation)
-			# Taker oriente sa pince avec `r`, l'angle de déplacement, et non
-			# avec la corde du fil : la pince du niveau 1 peut donc viser
-			# légèrement à côté de son câble pendant une trajectoire incurvée.
+			# Le fil fourni est l'enfant `l` du symbole `taker` du niveau 1.
+			# Taker2 n'en a pas : les drones des niveaux 2 et 3 ne sont pas reliés
+			# au module, même pendant leur sortie.
+			if GrabberSpec.has_cable(module.level):
+				var offset := taker.get("offset", Vector2.ZERO) as Vector2
+				var base_screen := module.position + offset.rotated(art_rotation) \
+					- controller.camera
+				var delta := claw_screen - base_screen
+				var distance := delta.length()
+				var angle := delta.angle() if distance > 1.0 else art_rotation
+				var wire := HangarAssets.grabber_wire()
+				if wire != null and distance > 1.0:
+					# Le fil source est un dégradé métallique : sa largeur est
+					# fixée à GRABBER_WIRE_WIDTH, sa longueur suit la distance.
+					var wire_scale := Vector2(
+						distance / float(wire.get_width()),
+						HangarAssets.GRABBER_WIRE_WIDTH / float(wire.get_height()))
+					_draw_texture_centered(wire,
+						(base_screen + claw_screen) * 0.5, angle,
+						wire_scale, Color(1, 1, 1, 0.95))
+			# Taker oriente sa pince avec `r`, l'angle de déplacement.
 			var heading := float(taker.get("heading", 0.0)) + art_rotation
-			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet :
-			# Taker.update utilise la frame 0 puis la frame 1.
+			# Au niveau 1, la pince fournie s'ouvre pendant la sortie et se
+			# referme dès qu'elle tient l'objet. Les drones des niveaux 2-3
+			# gardent leurs frames d'origine.
 			var claw := _grabber_claw_texture(module.level, phase)
 			if claw != null:
 				_draw_texture_centered(claw, claw_screen, heading,
-					Vector2.ONE, Color(1, 1, 1, 1))
-
-
-func _draw_grabber_cable(module: GameShipModule, taker: Dictionary,
-		claw_screen: Vector2, art_rotation: float) -> void:
-	## Fil du niveau 1 seulement : objects.json ne donne l'enfant `l` qu'au
-	## symbole `taker` ; les drones Taker2 des niveaux 2-3 n'en ont pas.
-	if not GrabberSpec.has_cable(module.level):
-		return
-	var offset := taker.get("offset", Vector2.ZERO) as Vector2
-	var base_screen := module.position + offset.rotated(art_rotation) \
-		- controller.camera
-	var delta := claw_screen - base_screen
-	var distance := delta.length()
-	var cable := HangarAssets.texture(GrabberSpec.CABLE_TEXTURE)
-	if cable == null or distance <= 1.0:
-		return
-	# Le segment 8 x 8 est étiré de distance / 8 et centré entre l'origine
-	# du fil et la pince.
-	_draw_texture_centered(cable, (base_screen + claw_screen) * 0.5,
-		delta.angle(), Vector2(distance / 8.0, 1.0), Color(1, 1, 1, 0.95))
+					_grabber_draw_scale(module.level), Color(1, 1, 1, 1))
 
 
 func _grabber_claw_texture(level_value: int, phase: String) -> Texture2D:
-	## Drone des niveaux 2-3 : frame 2 au repos, 0 en sortie, 1 au retour.
-	## La pince du niveau 1 n'a que deux frames (0 ouverte, 1 fermée) ;
-	## l'aimant n'a qu'une frame. Le niveau 3 double le drone du niveau 2.
+	## Pince fournie au niveau 1, ouverte pendant la sortie et fermée sinon ;
+	## drone des niveaux 2-3 ou aimant 4+ sinon.
+	if HangarAssets.grabber_uses_hd_art(level_value):
+		return HangarAssets.grabber_art(phase != "extend")
 	return HangarAssets.texture(GrabberSpec.texture_id(level_value),
 		GrabberSpec.frame_for_phase(level_value, phase))
+
+
+func _grabber_draw_scale(level_value: int) -> Vector2:
+	## Seule la pince du niveau 1 est réduite depuis son PNG haute résolution.
+	return HangarAssets.grabber_draw_scale() if HangarAssets.grabber_uses_hd_art(level_value) else Vector2.ONE
 
 
 func _draw_links() -> void:
@@ -910,11 +914,12 @@ func _draw_module(module: GameShipModule) -> void:
 			grabber_index += 1
 			if is_out:
 				continue
-			# En vol, Taker.update laisse le drone au repos sur la frame 2
-			# (sans flamme), alors que le hangar garde la frame initiale.
-			var idle_claw := _grabber_claw_texture(module.level, "idle")
-			if idle_claw != null:
-				texture = idle_claw
+			# Les niveaux 2-3 ont une frame de repos propre (frame 2) ;
+			# l'aimant 4+ garde sa frame de repos d'origine.
+			if module.level != 1:
+				var idle_claw := _grabber_claw_texture(module.level, "idle")
+				if idle_claw != null:
+					texture = idle_claw
 		# La dernière couche ajoutée par HangarAssets est la barre de PV ;
 		# on la remplace par une barre dynamique.
 		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):

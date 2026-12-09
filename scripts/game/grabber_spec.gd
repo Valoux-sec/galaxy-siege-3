@@ -16,7 +16,6 @@ extends RefCounted
 const CLAW_TEXTURE := 108
 const DRONE_TEXTURE := 107
 const MAGNET_TEXTURE := 132
-const CABLE_TEXTURE := 109
 const LEVEL_THREE_OFFSETS := [Vector2(-6, 9), Vector2(6, -9)]
 ## Le hangar ne fait pas tourner Taker.update : l'art y garde la frame
 ## initiale du sprite. En jeu, la frame de repos est 2 (frame_for_phase).
