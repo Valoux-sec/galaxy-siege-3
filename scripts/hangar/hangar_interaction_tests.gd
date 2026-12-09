@@ -110,6 +110,70 @@ func _run() -> void:
 	_check("en-tête du stock au-dessus de la première rangée",
 		HangarOverlay.STORE_TOP_Y - HangarOverlay.STORE_ART_MAX_HALF >= 47.0)
 
+	_start("rectangles propres à l'instance")
+	var layout_probe := Control.new()
+	var moved_shop := Control.new()
+	moved_shop.name = "Shop"
+	moved_shop.position = Vector2(40, 40)
+	moved_shop.size = Vector2(60, 52)
+	var moved_stock := Control.new()
+	moved_stock.name = "StockPanel"
+	moved_stock.position = Vector2(20, 60)
+	moved_stock.size = Vector2(168, 343)
+	var moved_grid := Control.new()
+	moved_grid.name = "Grid"
+	moved_grid.position = Vector2(300, 130)
+	moved_grid.size = Vector2(60, 60)
+	layout_probe.add_child(moved_shop)
+	layout_probe.add_child(moved_stock)
+	layout_probe.add_child(moved_grid)
+	_overlay.call("sync_hud_layout", layout_probe)
+	var isolated_overlay := HangarOverlay.new()
+	add_child(isolated_overlay)
+	_check("un layout de scène ne change que son overlay",
+		_overlay.get("_shop_rect") == Rect2(40, 40, 60, 52)
+		and _overlay.get("_store_hud_rect") == Rect2(12, 58, 180, 347)
+		and _overlay.get("_store_top_y") == 112.0
+		and _overlay.get("_store_bottom_y") == 368.0
+		and isolated_overlay.get("_shop_rect") == HangarOverlay.SHOP_RECT
+		and isolated_overlay.get("_store_hud_rect") == HangarOverlay.STORE_HUD_RECT
+		and isolated_overlay.get("_store_top_y") == HangarOverlay.STORE_TOP_Y
+		and HangarOverlay.SHOP_RECT == Rect2(623, 415, 60, 52)
+		and HangarOverlay.STOCK_PANEL_RECT == Rect2(8, 20, 168, 343))
+	var moved_clip := _overlay.get("_store_clip") as Control
+	_check("le calque du stock suit un sync après _ready",
+		moved_clip.position == Vector2(12, 58)
+		and moved_clip.size == Vector2(180, 347))
+	_check("la grille suit son nœud du layout",
+		_overlay.get("_grid_origin") == Vector2(330, 160)
+		and _overlay.get("_cell") == 60.0
+		and _overlay.get("_grid_rect") == Rect2(300, 130, 540, 300)
+		and _overlay.call("cell_center", Vector2i(1, 1)) == Vector2(390, 220)
+		and isolated_overlay.get("_grid_origin") == HangarOverlay.GRID_ORIGIN
+		and isolated_overlay.get("_cell") == HangarOverlay.CELL
+		and isolated_overlay.get("_grid_rect") == HangarOverlay.GRID_RECT
+		and HangarOverlay.GRID_RECT == Rect2(253, 85, 450, 250))
+	isolated_overlay.queue_free()
+	layout_probe.queue_free()
+	var default_probe := Control.new()
+	var default_shop := Control.new()
+	default_shop.name = "Shop"
+	default_shop.position = HangarOverlay.SHOP_RECT.position
+	default_shop.size = HangarOverlay.SHOP_RECT.size
+	var default_stock := Control.new()
+	default_stock.name = "StockPanel"
+	default_stock.position = HangarOverlay.STOCK_PANEL_RECT.position
+	default_stock.size = HangarOverlay.STOCK_PANEL_RECT.size
+	var default_grid := Control.new()
+	default_grid.name = "Grid"
+	default_grid.position = HangarOverlay.GRID_RECT.position
+	default_grid.size = Vector2(HangarOverlay.CELL, HangarOverlay.CELL)
+	default_probe.add_child(default_shop)
+	default_probe.add_child(default_stock)
+	default_probe.add_child(default_grid)
+	_overlay.call("sync_hud_layout", default_probe)
+	default_probe.queue_free()
+
 	_start("inventaire dans l'HUD")
 	var layout_state := ShipState.create_demo(catalog)
 	var layout_count := layout_state.get_store_modules().size()
@@ -1184,6 +1248,60 @@ func _run() -> void:
 		== _base_texture(HangarAssets.module_layers(level_one_fuel, 2))
 		and _base_texture(level_overlay.module_layers_for(level_one_fuel))
 		!= _base_texture(HangarAssets.module_layers(level_one_fuel, 1)))
+	var fuel_art: Texture2D = HangarAssets.fuel_tank_art(1).get("art", null) as Texture2D
+	var fuel_layers := level_overlay.module_layers_for(level_one_fuel)
+	var fuel_fill_index := -1
+	var fuel_art_index := -1
+	for index in range(fuel_layers.size()):
+		var layer: Dictionary = fuel_layers[index]
+		if String(layer.get("kind", "")) == "fuel_fill":
+			fuel_fill_index = index
+		if layer.get("texture", null) == fuel_art:
+			fuel_art_index = index
+	var fuel_art_drawn := Vector2.ZERO
+	if fuel_art != null and fuel_art_index >= 0:
+		fuel_art_drawn = fuel_art.get_size() \
+			* (fuel_layers[fuel_art_index].get("scale", Vector2.ONE) as Vector2)
+	var fuel_metal_alpha := 0.0
+	var fuel_glass_alpha := 0.0
+	if fuel_art != null:
+		var fuel_image := fuel_art.get_image()
+		if fuel_image != null and not fuel_image.is_empty():
+			var fuel_column := int(fuel_image.get_width() * 0.5)
+			var fuel_metal_end := maxi(1, int(floor(
+				fuel_image.get_height() * HangarAssets.FUEL_TANK_GLASS_Y_MIN)))
+			for y in range(0, fuel_metal_end):
+				fuel_metal_alpha = maxf(fuel_metal_alpha,
+					fuel_image.get_pixel(fuel_column, y).a)
+			fuel_glass_alpha = fuel_image.get_pixel(fuel_column,
+				int(fuel_image.get_height() * 0.55)).a
+	_check("réservoir du vaisseau : art du tank dessiné au-dessus du remplissage",
+		fuel_art != null and fuel_fill_index >= 0 and fuel_art_index > fuel_fill_index
+		and fuel_art_drawn.is_equal_approx(HangarAssets.FUEL_TANK_DRAW_SIZE)
+		and fuel_metal_alpha >= 0.98 and fuel_glass_alpha > 0.0
+		and fuel_glass_alpha < 0.98,
+		"art %d, remplissage %d, dessin %s, alpha métal %.2f, verre %.2f" % [
+			fuel_art_index, fuel_fill_index, fuel_art_drawn,
+			fuel_metal_alpha, fuel_glass_alpha])
+	var grabber_module: ShipModule = null
+	for value in level_state.get_ship_modules():
+		var candidate := value as ShipModule
+		if candidate != null and int(candidate.type_id) == 25:
+			grabber_module = candidate
+			break
+	var grabber_rotation := 0.0
+	var grabber_art_found := false
+	if grabber_module != null:
+		for value in level_overlay.module_layers_for(grabber_module):
+			var layer: Dictionary = value
+			if bool(layer.get("grabber", false)):
+				grabber_art_found = layer.get("texture", null) != null
+				grabber_rotation = HangarAssets.MODULE_ART_ROTATION \
+					+ float(layer.get("rotation", 0.0))
+	_check("grappin : la pince du niveau 1 ouvre vers la gauche",
+		grabber_module != null and grabber_art_found
+		and absf(fposmod(grabber_rotation, TAU) - PI) < 0.01,
+		"rotation %.2f" % grabber_rotation)
 	_check("pastille : niveau 2 affiché",
 		level_overlay.ship_level_text() == "NIV. 2", level_overlay.ship_level_text())
 	_check("bouton : coût du niveau 3 affiché",

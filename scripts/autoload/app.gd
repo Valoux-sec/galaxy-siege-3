@@ -1,3 +1,4 @@
+@tool
 extends Node
 ## Constantes globales et options de ligne de commande.
 ##

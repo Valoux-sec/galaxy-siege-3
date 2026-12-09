@@ -1989,7 +1989,7 @@ func _test_assets() -> void:
 				var level_rotation := HangarAssets.GRABBER_ART_ROTATION
 				if level == 1:
 					level_scale = grabber_scale * 0.5
-					level_rotation = HangarAssets.GRABBER_ART_ROTATION - PI / 2.0
+					level_rotation = -PI / 2.0
 				elif level == 2 or level == 3:
 					level_art = HangarAssets.texture(107, 0)
 					level_scale = Vector2.ONE

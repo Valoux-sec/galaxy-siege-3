@@ -1,3 +1,4 @@
+@tool
 extends Node
 ## Charge les métadonnées d'ancrage produites par tools/build_generator_assets.py
 ## et fournit les images de base/pièces aux générateurs.

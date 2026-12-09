@@ -1,3 +1,4 @@
+@tool
 extends Node
 ## Chargement et validation centralisés des 12 fichiers JSON générés de Data/,
 ## plus la traduction française maintenue dans Data/texts_fr.json.

@@ -103,10 +103,16 @@ func _run() -> void:
 	var flame_pulse := _flame_pulse_difference(output_dir)
 	if int(flame_pulse.get("changedPixels", 0)) <= 0:
 		push_error("[HangarRender] capture de pulsation identique à la pose de repos")
+	var fuel_tank := _fuel_tank_art_check(output_dir,
+		screen.get("overlay") as Node, default_state)
+	if not bool(fuel_tank.get("ok", false)):
+		push_error("[HangarRender] le réservoir ne dessine pas l'art du tank : %s" % JSON.stringify(fuel_tank))
 	var report := {
-		"ok": frozen_failures.is_empty() and int(flame_pulse.get("changedPixels", 0)) > 0,
+		"ok": frozen_failures.is_empty() and int(flame_pulse.get("changedPixels", 0)) > 0 \
+			and bool(fuel_tank.get("ok", false)),
 		"frozenFailures": frozen_failures,
 		"flamePulse": flame_pulse,
+		"fuelTank": fuel_tank,
 		"viewport": [App.STAGE_SIZE.x, App.STAGE_SIZE.y],
 		"configurations": [],
 		"catalog": catalog.report(),
@@ -128,6 +134,106 @@ func _run() -> void:
 		file.close()
 	print("HANGAR_RENDER_REPORT " + JSON.stringify(report))
 	get_tree().quit(0 if bool(report["ok"]) else 1)
+
+
+func _fuel_tank_art_check(output_dir: String, overlay: Node,
+		state: ShipState) -> Dictionary:
+	## Vérifie dans l'image rendue que le réservoir du vaisseau dessine bien
+	## l'art du tank, pas seulement le remplissage. Deux preuves : au centre,
+	## le verre semi-transparent de l'art éclaircit le marron ; sur le chapeau,
+	## la lampe rouge de l'art apparaît. Sans la couche d'art, le centre reste
+	## le marron pur et aucune lampe rouge n'existe.
+	var image := _load_image(output_dir.path_join("hangar-default.png"))
+	var fuel_module: ShipModule = null
+	for value in state.get_ship_modules():
+		var module := value as ShipModule
+		if module != null and int(module.type_id) == 5:
+			fuel_module = module
+			break
+	if image == null or fuel_module == null or overlay == null:
+		return {"ok": false, "reason": "image, réservoir ou overlay absent"}
+	var fuel: Dictionary = HangarAssets.fuel_tank_art(fuel_module.level)
+	var art: Texture2D = fuel.get("art", null)
+	if art == null:
+		return {"ok": false, "reason": "art du tank absent"}
+	var art_image := art.get_image()
+	if art_image == null or art_image.is_empty():
+		return {"ok": false, "reason": "art sans image"}
+	var center: Vector2 = overlay.call("cell_center", fuel_module.cell)
+	var scale: Vector2 = fuel.get("scale", Vector2.ONE)
+	var art_size := art.get_size()
+	var drawn := art_size * scale
+	var top_left := center - drawn / 2.0
+	var fill_color: Color = HangarAssets.FUEL_TANK_LIQUID_COLOR
+	var center_pixel := _sample_art_pixel(image, top_left, drawn, art_size,
+		art_size * 0.5)
+	# Le verre de l'art (alpha ~0.27) éclaircit le marron opaque du remplissage.
+	var glass_ok := center_pixel.r > fill_color.r + 0.04 \
+		and center_pixel.g > fill_color.g + 0.04 \
+		and center_pixel.b > fill_color.b + 0.04
+	var red_pixel := _reddest_art_pixel(art_image)
+	var red_ok := false
+	if red_pixel.x >= 0:
+		var point := _art_screen_point(top_left, drawn, art_size,
+			Vector2(red_pixel))
+		red_ok = _red_near(image, point, 3)
+	return {
+		"ok": glass_ok and red_ok,
+		"glassOk": glass_ok,
+		"redOk": red_ok,
+		"center": center_pixel.to_html(false),
+		"fill": fill_color.to_html(false),
+		"redPixel": [red_pixel.x, red_pixel.y],
+		"centerOnScreen": [center.x, center.y],
+		"artDrawn": [drawn.x, drawn.y],
+	}
+
+
+func _sample_art_pixel(image: Image, top_left: Vector2, drawn: Vector2,
+		art_size: Vector2, art_pixel: Vector2) -> Color:
+	var point := _art_screen_point(top_left, drawn, art_size, art_pixel)
+	var x := clampi(int(round(point.x)), 0, image.get_width() - 1)
+	var y := clampi(int(round(point.y)), 0, image.get_height() - 1)
+	return image.get_pixel(x, y)
+
+
+func _art_screen_point(top_left: Vector2, drawn: Vector2, art_size: Vector2,
+		art_pixel: Vector2) -> Vector2:
+	## Position écran d'un pixel de l'art : même rect que la couche dessinée.
+	var uv := (art_pixel + Vector2(0.5, 0.5)) / art_size
+	return top_left + uv * drawn
+
+
+func _reddest_art_pixel(image: Image) -> Vector2i:
+	## Pixel le plus rouge du chapeau : la lampe du tank. Le remplissage n'a
+	## aucun rouge, donc ce pixel prouve l'art.
+	var best := Vector2i(-1, -1)
+	var best_score := 0.0
+	for y in range(0, int(float(image.get_height()) * 0.4)):
+		for x in range(image.get_width()):
+			var color := image.get_pixel(x, y)
+			if color.a < 0.9:
+				continue
+			var score := color.r - maxf(color.g, color.b)
+			if score > best_score:
+				best_score = score
+				best = Vector2i(x, y)
+	return best
+
+
+func _red_near(image: Image, point: Vector2, radius: int) -> bool:
+	## La lampe est petite à 50 x 48 : on tolère quelques pixels d'écart.
+	for dy in range(-radius, radius + 1):
+		for dx in range(-radius, radius + 1):
+			var x := clampi(int(round(point.x)) + dx, 0,
+				image.get_width() - 1)
+			var y := clampi(int(round(point.y)) + dy, 0,
+				image.get_height() - 1)
+			var color := image.get_pixel(x, y)
+			if color.r > 0.7 and color.r > color.g + 0.25 \
+					and color.r > color.b + 0.25:
+				return true
+	return false
 
 
 func _flame_pulse_difference(output_dir: String) -> Dictionary:

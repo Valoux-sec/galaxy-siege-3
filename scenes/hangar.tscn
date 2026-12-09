@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/hangar/hangar_screen.gd" id="1_hangar"]
+[ext_resource type="Script" path="res://scripts/hangar/hangar_hud_layout.gd" id="2_hud_layout"]
+[ext_resource type="Script" path="res://scripts/hangar/hangar_hud_element.gd" id="3_hud_element"]
 
 [node name="HangarScreen" type="Control"]
 layout_mode = 3
@@ -10,3 +12,182 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_hangar")
+
+[node name="HudLayout" type="Control" parent="."]
+layout_mode = 0
+offset_right = 820.0
+offset_bottom = 480.0
+mouse_filter = 2
+script = ExtResource("2_hud_layout")
+
+[node name="Grid" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 253.0
+offset_top = 85.0
+offset_right = 303.0
+offset_bottom = 135.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Launch" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 712.0
+offset_top = 377.0
+offset_right = 802.0
+offset_bottom = 467.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Map" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 554.0
+offset_top = 415.0
+offset_right = 614.0
+offset_bottom = 467.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Shop" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 623.0
+offset_top = 415.0
+offset_right = 683.0
+offset_bottom = 467.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Settings" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 485.0
+offset_top = 415.0
+offset_right = 545.0
+offset_bottom = 467.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Lab" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 623.0
+offset_top = 362.0
+offset_right = 683.0
+offset_bottom = 414.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Modules" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 554.0
+offset_top = 362.0
+offset_right = 614.0
+offset_bottom = 414.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Sell" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 456.0
+offset_top = 392.0
+offset_right = 550.0
+offset_bottom = 414.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Container" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 318.0
+offset_right = 168.0
+offset_bottom = 342.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Description" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 386.0
+offset_right = 446.0
+offset_bottom = 478.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="StockPanel" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 20.0
+offset_right = 176.0
+offset_bottom = 363.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="TopFuel" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 10.0
+offset_right = 354.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="TopCapacity" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 362.0
+offset_top = 10.0
+offset_right = 428.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="TopModules" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 436.0
+offset_top = 10.0
+offset_right = 520.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="ShipLevel" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 528.0
+offset_top = 10.0
+offset_right = 676.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="ShipUpgrade" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 632.0
+offset_top = 10.0
+offset_right = 676.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="TopPlanet" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 44.0
+offset_right = 478.0
+offset_bottom = 64.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Crystal" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 684.0
+offset_top = 10.0
+offset_right = 810.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+
+[node name="Farm" type="Control" parent="HudLayout"]
+layout_mode = 0
+offset_left = 188.0
+offset_top = 10.0
+offset_right = 280.0
+offset_bottom = 38.0
+mouse_filter = 2
+script = ExtResource("3_hud_element")
+

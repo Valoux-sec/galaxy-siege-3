@@ -733,13 +733,13 @@ func _draw_grabbers() -> void:
 			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
 			var claw := _grabber_claw_texture(module.level, phase == "retract")
 			if claw != null:
-				# La pince fournie du niveau 1 est réduite de moitié et tournée
-				# de 90° vers la gauche ; les niveaux 2-3 gardent l'art d'origine.
+				# La pince fournie du niveau 1 est réduite de moitié ; son PNG
+				# ouvre vers la droite, donc `heading` l'oriente vers la cible.
+				# Les niveaux 2-3 gardent l'art d'origine.
 				var claw_scale := HangarAssets.grabber_draw_scale()
 				var claw_rotation := heading
 				if module.level == 1:
 					claw_scale *= 0.5
-					claw_rotation -= PI / 2.0
 				_draw_texture_centered(claw, claw_screen, claw_rotation,
 					claw_scale, Color(1, 1, 1, 1))
 		# TakerMagnet (niveau 4+) : troisième mécanique, et c'est pour cela

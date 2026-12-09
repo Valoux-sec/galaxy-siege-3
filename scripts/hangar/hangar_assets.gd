@@ -103,9 +103,8 @@ const PROTOSHIELD_DRAW_SIZE := 50.0
 const PROTOSHIELD_ART_ROTATION := PI / 2.0
 # Pince fournie du GRABBER (type 25). Les deux PNG font 886 x 1152 et
 # regardent vers la droite ; l'art source reste intact et la couche de dessin
-# le réduit à 50 px de haut. L'art est droit, d'où la rotation +90° qui
-# compense MODULE_ART_ROTATION (-90°) dans le hangar. Le fil fourni est une
-# texture métallique de 1152 x 864, étirée sur la longueur du câble.
+# le réduit à 50 px de haut. Le fil fourni est une texture métallique de
+# 1152 x 864, étirée sur la longueur du câble.
 const GRABBER_CLOSED_PATH := "res://assets/sprites/grabberferme.png"
 const GRABBER_OPEN_PATH := "res://assets/sprites/grabberouvert.png"
 const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
@@ -1207,7 +1206,11 @@ static func fuel_tank_art(level: int) -> Dictionary:
 		return {}
 	if _fuel_tanks.has(level):
 		return _fuel_tanks[level] as Dictionary
-	var image := _override_image(FUEL_TANK_PATH % level)
+	# L'art est dessiné à taille fixe (50 x 48) : les mipmaps mélangent le
+	# métal fin aux marges transparentes et le rendent invisible à cette
+	# échelle. On charge donc l'art sans mipmaps ; les masques du verre en
+	# génèrent plus bas.
+	var image := _override_image(FUEL_TANK_PATH % level, false, false)
 	if image == null or image.is_empty():
 		_fuel_tanks[level] = {}
 		return {}
@@ -1220,14 +1223,15 @@ static func fuel_tank_art(level: int) -> Dictionary:
 	if image.get_width() <= 0 or image.get_height() <= 0:
 		_fuel_tanks[level] = {}
 		return {}
-	if not image.has_mipmaps():
-		image.generate_mipmaps()
 	# L'art reste à la résolution du PNG source ; seule la couche de dessin
 	# l'ajuste à FUEL_TANK_DRAW_SIZE, comme les boucliers. Les masques du
 	# verre sont des aplats : 256 px au plus suffisent pour le dessin à 50 px.
 	var art_width := image.get_width()
 	var art_height := image.get_height()
-	var draw_scale := Vector2.ONE * minf(
+	# Le tank doit remplir toute la case (50 x 48) : l'échelle est non uniforme,
+	# sinon un PNG haut et étroit ne dessine qu'une bande de 21 px et le métal
+	# du réservoir se perd dans le châssis.
+	var draw_scale := Vector2(
 		FUEL_TANK_DRAW_SIZE.x / float(art_width),
 		FUEL_TANK_DRAW_SIZE.y / float(art_height))
 	var mask_factor := minf(1.0,
@@ -1235,8 +1239,8 @@ static func fuel_tank_art(level: int) -> Dictionary:
 	var mask_width := maxi(1, int(round(float(art_width) * mask_factor)))
 	var mask_height := maxi(1, int(round(float(art_height) * mask_factor)))
 	var mask_scale := Vector2(
-		draw_scale.x * float(art_width) / float(mask_width),
-		draw_scale.y * float(art_height) / float(mask_height))
+		FUEL_TANK_DRAW_SIZE.x / float(mask_width),
+		FUEL_TANK_DRAW_SIZE.y / float(mask_height))
 	var mask_source: Image = image.duplicate() as Image
 	mask_source.resize(mask_width, mask_height, Image.INTERPOLATE_BILINEAR)
 	var source_data: PackedByteArray = mask_source.get_data()
@@ -1542,10 +1546,11 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 	var art := grabber_art(true)
 	if art == null:
 		return
-	# Niveau 1 : la pince fournie, réduite de moitié et tournée de 90° vers la
-	# gauche par rapport à l'orientation d'origine.
+	# Niveau 1 : la pince fournie, réduite de moitié. Le PNG ouvre vers la
+	# droite ; -90° de plus que la rotation du module la fait ouvrir vers la
+	# gauche dans le hangar.
 	var scale := grabber_draw_scale() * 0.5
-	var rotation := GRABBER_ART_ROTATION - PI / 2.0
+	var rotation := -PI / 2.0
 	for offset in grabber_claw_offsets(1):
 		_add(layers, art, offset, rotation, scale, false, true)
 

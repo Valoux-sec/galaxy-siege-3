@@ -1,3 +1,4 @@
+@tool
 class_name HangarOverlay
 extends Control
 
@@ -28,53 +29,53 @@ const GEOMETRY := preload("res://scripts/hangar/hangar_geometry.gd")
 ## `go` (757, 422) : le bouton HD est un cercle de 90 px centré sur `go` ; la
 ## zone cliquable couvre tout le cercle (l'ancien MButton faisait 78 px de
 ## haut, laissant deux bandes mortes sous l'icône).
-static var LAUNCH_RECT := GEOMETRY.LAUNCH_RECT
-static var MAP_RECT := Rect2(554, 415, 60, 52)
-static var SHOP_RECT := Rect2(623, 415, 60, 52)
-static var SETTINGS_RECT := Rect2(485, 415, 60, 52)
+const LAUNCH_RECT := GEOMETRY.LAUNCH_RECT
+const MAP_RECT := Rect2(554, 415, 60, 52)
+const SHOP_RECT := Rect2(623, 415, 60, 52)
+const SETTINGS_RECT := Rect2(485, 415, 60, 52)
 ## `labBtn` de la scène : bouton `Btn_craft` (654, 388, rect 60 x 52). Il
 ## n'apparaît que si `engineers > 3` (Hangar.labIsVisible) ; la zone s'arrête
 ## au-dessus du bouton boutique (415).
-static var LAB_RECT := Rect2(623, 362, 60, 52)
+const LAB_RECT := Rect2(623, 362, 60, 52)
 ## Bouton d'inspection des modules (route `modules`), dessiné par l'overlay
 ## au-dessus du bouton carte : il ne touche pas `LAB_RECT` (atelier craft).
-static var MODULES_RECT := Rect2(554, 362, 60, 52)
+const MODULES_RECT := Rect2(554, 362, 60, 52)
 ## Cible de revente : au-dessus des commandes et à droite de la fiche, sans
 ## recouvrir les boutons (l'ancienne zone mordait sur MODULES et RÉGLAGES).
-static var SELL_RECT := Rect2(456, 392, 94, 22)
+const SELL_RECT := Rect2(456, 392, 94, 22)
 ## Button conteneurs : à l'intérieur du panneau de stock, sous les rangées.
-static var CONTAINER_RECT := Rect2(16, 318, 152, 24)
+const CONTAINER_RECT := Rect2(16, 318, 152, 24)
 ## Fiche de description HD, sans portrait : toute la largeur sous le panneau
 ## de stock jusqu'aux commandes.
-static var DESCRIPTION_RECT := Rect2(8, 386, 438, 92)
+const DESCRIPTION_RECT := Rect2(8, 386, 438, 92)
 ## Panneau de stock HD, à l'intérieur de la zone découpée `STORE_HUD_RECT`.
-static var STOCK_PANEL_RECT := Rect2(8, 20, 168, 343)
+const STOCK_PANEL_RECT := Rect2(8, 20, 168, 343)
 ## Compteurs et cristaux HD, en haut au-dessus de la grille.
-static var TOP_FUEL_RECT := Rect2(288, 10, 66, 28)
-static var TOP_CAPACITY_RECT := Rect2(362, 10, 66, 28)
-static var TOP_MODULES_RECT := Rect2(436, 10, 84, 28)
+const TOP_FUEL_RECT := Rect2(288, 10, 66, 28)
+const TOP_CAPACITY_RECT := Rect2(362, 10, 66, 28)
+const TOP_MODULES_RECT := Rect2(436, 10, 84, 28)
 ## Niveau global, entre les modules et les cristaux : le joueur voit que le
 ## vaisseau possède sa propre progression, indépendante des modules.
-static var SHIP_LEVEL_RECT := Rect2(528, 10, 148, 28)
+const SHIP_LEVEL_RECT := Rect2(528, 10, 148, 28)
 # Zone de clic du panneau, réduite au bouton d'amelioration : deux zones
 # cliquables ne doivent jamais se recouvrir (voir --verify-ui-geometry).
-static var SHIP_LEVEL_CLICK_RECT := Rect2(528, 10, 104, 28)
+const SHIP_LEVEL_CLICK_RECT := Rect2(528, 10, 104, 28)
 ## Bouton « + » de la pastille : montée payante du vaisseau, sans dépendre du
 ## niveau des modules installés.
-static var SHIP_UPGRADE_RECT := Rect2(632, 10, 44, 28)
+const SHIP_UPGRADE_RECT := Rect2(632, 10, 44, 28)
 ## Taille du libellé « AMÉLIORER » : 6 px pour tenir dans les 44 px du bouton.
 static var SHIP_UPGRADE_CAPTION_SIZE := 6
 ## Largeur et taille de la ligne basse de la fiche (statut/aide).
 static var DESCRIPTION_HINT_WIDTH := 410.0
 static var DESCRIPTION_HINT_SIZE := 9
-static var TOP_PLANET_RECT := Rect2(288, 44, 190, 20)
-static var CRYSTAL_RECT := Rect2(684, 10, 126, 28)
+const TOP_PLANET_RECT := Rect2(288, 44, 190, 20)
+const CRYSTAL_RECT := Rect2(684, 10, 126, 28)
 ## Durée du rappel visuel sur l'atelier quand il vient d'être débloqué.
 static var LAB_FLASH_DURATION := 3.0
 
-static var GRID_ORIGIN := Vector2(278, 110)
-static var CELL := 50.0
-static var GRID_RECT := Rect2(253, 85, 450, 250)
+const GRID_ORIGIN := Vector2(278, 110)
+const CELL := 50.0
+const GRID_RECT := Rect2(253, 85, 450, 250)
 static var DRAG_THRESHOLD := 7.0
 ## L'Acceptor d'origine accepte 4 colonnes dans un rectangle de 200 px, mais
 ## le panneau visible du hangar s'arrête vers x=180 : la 4e colonne dessinait
@@ -83,7 +84,7 @@ static var DRAG_THRESHOLD := 7.0
 static var STORE_COLUMNS := 3
 ## Zone visible du panneau d'inventaire (bordures comprises), pour les tests
 ## de débordement.
-static var STORE_HUD_RECT := Rect2(0, 18, 180, 347)
+const STORE_HUD_RECT := Rect2(0, 18, 180, 347)
 ## Le plus grand sprite de module est un carré de 64 x 64 : on garde 32 px
 ## de marge autour de chaque centre du stock, même pour les canons générés.
 ## Les canons de haut niveau sont décalés par leur `midPoint` ; la couche de
@@ -108,8 +109,8 @@ static var STORE_GRID_LEFT := 40.0
 ## dernière rangée s'arrête au-dessus de leur bouton pour ne pas le couvrir.
 ## L'en-tête HD « STOCK » occupe le haut du panneau : la première rangée
 ## commence sous la ligne de séparation (48), art compris.
-static var STORE_TOP_Y := 72.0
-static var STORE_BOTTOM_Y := 328.0
+const STORE_TOP_Y := 72.0
+const STORE_BOTTOM_Y := 328.0
 static var STORE_CONTAINER_GAP := 3.0
 
 # --- Palette du HUD HD ------------------------------------------------------
@@ -128,6 +129,38 @@ static var HUD_CREW := Color(0.49, 0.94, 0.72)
 static var HUD_GOLD := Color(1.0, 0.84, 0.48)
 const FARM_RECT := Rect2(188, 10, 92, 28)
 static var HUD_DANGER := Color(1.0, 0.5, 0.4)
+
+
+## Rectangles du HUD, propres à cette instance : `sync_hud_layout` les copie
+## depuis les nœuds `HudLayout` de la scène. Les `static var` du dessus restent
+## les valeurs par défaut, lues par les tests et jamais modifiées en jeu.
+var _launch_rect := LAUNCH_RECT
+var _map_rect := MAP_RECT
+var _shop_rect := SHOP_RECT
+var _settings_rect := SETTINGS_RECT
+var _lab_rect := LAB_RECT
+var _modules_rect := MODULES_RECT
+var _sell_rect := SELL_RECT
+var _container_rect := CONTAINER_RECT
+var _description_rect := DESCRIPTION_RECT
+var _stock_panel_rect := STOCK_PANEL_RECT
+var _store_hud_rect := STORE_HUD_RECT
+var _top_fuel_rect := TOP_FUEL_RECT
+var _top_capacity_rect := TOP_CAPACITY_RECT
+var _top_modules_rect := TOP_MODULES_RECT
+var _ship_level_rect := SHIP_LEVEL_RECT
+var _ship_upgrade_rect := SHIP_UPGRADE_RECT
+var _top_planet_rect := TOP_PLANET_RECT
+var _crystal_rect := CRYSTAL_RECT
+var _farm_rect := FARM_RECT
+var _ship_level_click_rect := SHIP_LEVEL_CLICK_RECT
+var _store_top_y := STORE_TOP_Y
+var _store_bottom_y := STORE_BOTTOM_Y
+## Grille du vaisseau, propre à l'instance : le nœud `Grid` du `HudLayout`
+## donne sa première cellule (centre = origine, taille = pas).
+var _grid_origin := GRID_ORIGIN
+var _cell := CELL
+var _grid_rect := GRID_RECT
 
 
 class StoreLayer extends Control:
@@ -205,17 +238,75 @@ func _build_store_layer() -> void:
 	_store_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_store_clip.clip_contents = true
 	_store_clip.show_behind_parent = true
-	_store_clip.position = STORE_HUD_RECT.position
-	_store_clip.size = STORE_HUD_RECT.size
+	_store_clip.position = _store_hud_rect.position
+	_store_clip.size = _store_hud_rect.size
 	add_child(_store_clip)
 	_store_layer = StoreLayer.new()
 	_store_layer.name = "StoreLayer"
 	_store_layer.painter = _draw_store_layer
 	# Le peintre utilise les coordonnées absolues du hangar ; le clip, lui,
 	# commence sous le bord supérieur du panneau.
-	_store_layer.position = -STORE_HUD_RECT.position
-	_store_layer.size = STORE_HUD_RECT.size
+	_store_layer.position = -_store_hud_rect.position
+	_store_layer.size = _store_hud_rect.size
 	_store_clip.add_child(_store_layer)
+
+
+func sync_hud_layout(layout: Node, hide_layout: bool = true) -> void:
+	## Les rectangles du HUD viennent des nœuds `HudLayout` de
+	## `scenes/hangar.tscn` : l'éditeur les montre et les déplace, le jeu lit
+	## leurs positions avant de dessiner. Sans nœuds (tests), les valeurs par
+	## défaut ci-dessus restent. `hide_layout` est faux pour l'aperçu @tool,
+	## qui doit garder le layout visible pendant l'édition.
+	if layout == null:
+		return
+	var origin := Vector2.ZERO
+	if layout is Control:
+		origin = (layout as Control).position
+	for value in layout.get_children():
+		var control := value as Control
+		if control == null:
+			continue
+		var rect := Rect2(control.position + origin, control.size)
+		match String(control.name):
+			"Launch": _launch_rect = rect
+			"Map": _map_rect = rect
+			"Shop": _shop_rect = rect
+			"Settings": _settings_rect = rect
+			"Lab": _lab_rect = rect
+			"Modules": _modules_rect = rect
+			"Sell": _sell_rect = rect
+			"Container": _container_rect = rect
+			"Description": _description_rect = rect
+			"StockPanel":
+				_stock_panel_rect = rect
+				_store_hud_rect = Rect2(rect.position - Vector2(8, 2),
+					rect.size + Vector2(12, 4))
+			"TopFuel": _top_fuel_rect = rect
+			"TopCapacity": _top_capacity_rect = rect
+			"TopModules": _top_modules_rect = rect
+			"ShipLevel": _ship_level_rect = rect
+			"ShipUpgrade": _ship_upgrade_rect = rect
+			"TopPlanet": _top_planet_rect = rect
+			"Crystal": _crystal_rect = rect
+			"Farm": _farm_rect = rect
+			"Grid":
+				_cell = maxf(1.0, minf(rect.size.x, rect.size.y))
+				_grid_origin = rect.position + Vector2(_cell, _cell) / 2.0
+				_grid_rect = Rect2(rect.position, Vector2(_cell * float(ShipGrid.WIDTH),
+					_cell * float(ShipGrid.HEIGHT)))
+	_store_top_y = _stock_panel_rect.position.y + 52.0
+	_store_bottom_y = _stock_panel_rect.end.y - 35.0
+	_ship_level_click_rect = Rect2(_ship_level_rect.position,
+		Vector2(maxf(1.0, _ship_upgrade_rect.position.x
+			- _ship_level_rect.position.x), _ship_level_rect.size.y))
+	if _store_clip != null:
+		_store_clip.position = _store_hud_rect.position
+		_store_clip.size = _store_hud_rect.size
+	if _store_layer != null:
+		_store_layer.position = -_store_hud_rect.position
+		_store_layer.size = _store_hud_rect.size
+	if hide_layout:
+		layout.visible = false
 
 
 func set_state(value: ShipState, select_id: String = "") -> void:
@@ -293,7 +384,7 @@ func lab_visible() -> bool:
 
 func announce_lab_unlock() -> void:
 	## Le bouton atelier vient d'apparaître dans le HUD : message explicite et
-	## cadre animé sur `LAB_RECT` (`_draw_lab_flash`), pour qu'il ne passe pas
+	## cadre animé sur `_lab_rect` (`_draw_lab_flash`), pour qu'il ne passe pas
 	## inaperçu au milieu de l'écran du hangar.
 	_lab_flash_timer = LAB_FLASH_DURATION
 	_status_error = false
@@ -342,21 +433,27 @@ func _draw() -> void:
 # --- Géométrie et dessin ----------------------------------------------------
 
 func cell_center(cell: Vector2i) -> Vector2:
-	return GRID_ORIGIN + Vector2(cell.x * CELL, cell.y * CELL)
+	return _grid_origin + Vector2(cell.x * _cell, cell.y * _cell)
 
 
 func cell_at(point: Vector2) -> Vector2i:
-	var local := point - GRID_ORIGIN
-	return Vector2i(floori(local.x / CELL), floori(local.y / CELL))
+	var local := point - _grid_origin
+	return Vector2i(floori(local.x / _cell), floori(local.y / _cell))
 
 
 func point_in_grid(point: Vector2) -> bool:
-	return GRID_RECT.has_point(point)
+	return _grid_rect.has_point(point)
+
+
+func _cell_scale() -> float:
+	## Taille d'une cellule par rapport à la grille d'origine (50 px).
+	return _cell / CELL
 
 
 func _draw_cells() -> void:
 	if state == null:
 		return
+	var cell_scale := _cell_scale()
 	for row in range(ShipGrid.HEIGHT):
 		for column in range(ShipGrid.WIDTH):
 			var cell := Vector2i(column, row)
@@ -366,13 +463,15 @@ func _draw_cells() -> void:
 			if texture != null:
 				var size := texture.get_size()
 				var modulate := Color(1, 1, 1, 0.78 if unlocked else 0.38)
-				draw_set_transform(center, 0.0, Vector2.ONE)
+				draw_set_transform(center, 0.0, Vector2.ONE * cell_scale)
 				draw_texture_rect(texture, Rect2(-size / 2.0, size), false, modulate)
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			if not unlocked:
-				draw_line(center + Vector2(-9, -9), center + Vector2(9, 9),
+				var cross := Vector2(9, 9) * cell_scale
+				draw_line(center - cross, center + cross,
 					Color(0.75, 0.83, 0.78, 0.28), 1.0)
-				draw_line(center + Vector2(-9, 9), center + Vector2(9, -9),
+				draw_line(center + Vector2(-cross.x, cross.y),
+					center + Vector2(cross.x, -cross.y),
 					Color(0.75, 0.83, 0.78, 0.28), 1.0)
 	if point_in_grid(mouse_position):
 		var hover := cell_at(mouse_position)
@@ -386,7 +485,8 @@ func _draw_cells() -> void:
 			if hover_module != null:
 				hover = hover_module.cell
 		if state.cell_is_unlocked(hover):
-			draw_rect(Rect2(cell_center(hover) - Vector2(24, 24), Vector2(48, 48)),
+			draw_rect(Rect2(cell_center(hover) - Vector2(24, 24) * cell_scale,
+				Vector2(48, 48) * cell_scale),
 				Color(0.34, 0.9, 0.65, 0.45), false, 1.0)
 
 
@@ -394,6 +494,7 @@ func _draw_links() -> void:
 	if state == null:
 		return
 	var occupied := state.grid.occupied_cells()
+	var cell_scale := _cell_scale()
 	for row in range(ShipGrid.HEIGHT):
 		for column in range(ShipGrid.WIDTH):
 			var cell := Vector2i(column, row)
@@ -420,7 +521,7 @@ func _draw_links() -> void:
 				continue
 			var center := cell_center(cell)
 			var size := texture.get_size()
-			draw_set_transform(center, 0.0, Vector2.ONE)
+			draw_set_transform(center, 0.0, Vector2.ONE * cell_scale)
 			draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 				Color(1, 1, 1, 0.70))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -438,22 +539,22 @@ func _draw_stock_panel(canvas: CanvasItem) -> void:
 	## Panneau de stock HD : en-tête, compteur et séparation, peint sous les
 	## modules dans la couche découpée. Le cadre pixelisé `defaultAcceptor` du
 	## SWF est masqué par HangarScreen.
-	canvas.draw_style_box(_panel_style(HUD_FILL, HUD_BORDER, 10), STOCK_PANEL_RECT)
-	canvas.draw_line(Vector2(STOCK_PANEL_RECT.position.x + 10, 47),
-		Vector2(STOCK_PANEL_RECT.end.x - 10, 47),
+	canvas.draw_style_box(_panel_style(HUD_FILL, HUD_BORDER, 10), _stock_panel_rect)
+	canvas.draw_line(Vector2(_stock_panel_rect.position.x + 10, 47),
+		Vector2(_stock_panel_rect.end.x - 10, 47),
 		Color(0.3, 0.68, 0.68, 0.28), 1.0, true)
 	var font_asset := HangarAssets.font()
-	canvas.draw_string(font_asset, Vector2(STOCK_PANEL_RECT.position.x + 10, 41),
+	canvas.draw_string(font_asset, Vector2(_stock_panel_rect.position.x + 10, 41),
 		"STOCK", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, HUD_ACCENT)
 	var count := state.get_store_modules().size() if state != null else 0
-	var badge := Rect2(STOCK_PANEL_RECT.end.x - 40, 26, 30, 16)
+	var badge := Rect2(_stock_panel_rect.end.x - 40, 26, 30, 16)
 	canvas.draw_style_box(_panel_style(Color(0.44, 0.94, 0.78, 0.12),
 		Color(0.44, 0.94, 0.78, 0.35), 8), badge)
 	canvas.draw_string(font_asset, Vector2(badge.position.x, badge.position.y + 12),
 		str(count), HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, 9, HUD_ACCENT)
 	if count == 0:
-		canvas.draw_string(font_asset, Vector2(STOCK_PANEL_RECT.position.x, 210),
-			"AUCUN MODULE", HORIZONTAL_ALIGNMENT_CENTER, STOCK_PANEL_RECT.size.x,
+		canvas.draw_string(font_asset, Vector2(_stock_panel_rect.position.x, 210),
+			"AUCUN MODULE", HORIZONTAL_ALIGNMENT_CENTER, _stock_panel_rect.size.x,
 			9, Color(0.55, 0.67, 0.74, 0.8))
 
 
@@ -481,7 +582,7 @@ func _draw_ship_modules() -> void:
 		if module.id == drag_id:
 			continue
 		_draw_module(module, cell_center(module.cell), false, self,
-			engines.has(module.id))
+			engines.has(module.id), _cell_scale())
 
 
 func _engine_module_ids() -> Array:
@@ -535,13 +636,15 @@ func is_frozen_at(frames: float) -> bool:
 		fposmod(frames, HangarAssets.FLAME_CYCLE))
 
 
-func _draw_engine(center: Vector2, canvas: CanvasItem) -> void:
+func _draw_engine(center: Vector2, canvas: CanvasItem,
+		art_scale: float = 1.0) -> void:
 	var root := HangarAssets.MODULE_ART_ROTATION
 	var plate := HangarAssets.texture(79, 0)
 	if plate != null:
 		var size := plate.get_size()
-		canvas.draw_set_transform(center + HangarAssets.ENGINE_PLATE_OFFSET.rotated(root),
-			root, Vector2.ONE)
+		canvas.draw_set_transform(center
+			+ HangarAssets.ENGINE_PLATE_OFFSET.rotated(root) * art_scale,
+			root, Vector2.ONE * art_scale)
 		canvas.draw_texture_rect(plate, Rect2(-size / 2.0, size), false,
 			Color(1, 1, 1, 0.85))
 		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -552,8 +655,8 @@ func _draw_engine(center: Vector2, canvas: CanvasItem) -> void:
 		return
 	var flame_size := flame.get_size()
 	var pose := flame_pose()
-	canvas.draw_set_transform(center + Vector2(pose.y, 0).rotated(root),
-		root, Vector2(pose.x, 1))
+	canvas.draw_set_transform(center + Vector2(pose.y, 0).rotated(root) * art_scale,
+		root, Vector2(pose.x * art_scale, art_scale))
 	canvas.draw_texture_rect(flame, Rect2(-flame_size / 2.0, flame_size), false,
 		Color(1, 1, 1, 1))
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -573,7 +676,7 @@ func _draw_module(module: ShipModule, center: Vector2, ghost: bool,
 	# Module.getNew tourne le module de -90° : l'art et les offsets des couches
 	# suivent la même rotation qu'en vol (HangarAssets.layer_pose).
 	if with_engine:
-		_draw_engine(center, canvas)
+		_draw_engine(center, canvas, art_scale)
 	HangarAssets.draw_layers(canvas, center, layers, art_scale, 0.72 if ghost else 1.0)
 
 
@@ -584,20 +687,21 @@ func _draw_drag() -> void:
 	if module == null:
 		return
 	var center := drag_position
+	var cell_scale := _cell_scale()
 	if point_in_grid(drag_position):
 		center = cell_center(cell_at(drag_position))
-	_draw_module(module, center, true, self)
+	_draw_module(module, center, true, self, false, cell_scale)
 	if point_in_grid(drag_position):
 		var cell := cell_at(drag_position)
 		var ok := _can_preview(module, cell)
 		var color := Color(0.32, 0.95, 0.56, 0.72) if ok else Color(1.0, 0.32, 0.28, 0.78)
-		draw_rect(Rect2(cell_center(cell) - Vector2(24, 24), Vector2(48, 48)),
-			color, false, 2.0)
+		draw_rect(Rect2(cell_center(cell) - Vector2(24, 24) * cell_scale,
+			Vector2(48, 48) * cell_scale), color, false, 2.0)
 		if not ok:
-			draw_line(cell_center(cell) + Vector2(-15, -15),
-				cell_center(cell) + Vector2(15, 15), color, 2.0)
-			draw_line(cell_center(cell) + Vector2(-15, 15),
-				cell_center(cell) + Vector2(15, -15), color, 2.0)
+			var cross := Vector2(15, 15) * cell_scale
+			draw_line(cell_center(cell) - cross, cell_center(cell) + cross, color, 2.0)
+			draw_line(cell_center(cell) + Vector2(-cross.x, cross.y),
+				cell_center(cell) + Vector2(cross.x, -cross.y), color, 2.0)
 
 
 func _can_preview(module: ShipModule, cell: Vector2i) -> bool:
@@ -623,7 +727,7 @@ func _draw_range_circle() -> void:
 	var range_value := float(module.stat("range", 0))
 	if range_value <= 0.0:
 		return
-	draw_arc(cell_center(module.cell), range_value, 0.0, TAU, 96,
+	draw_arc(cell_center(module.cell), range_value * (_cell_scale()), 0.0, TAU, 96,
 		Color(0.24, 0.86, 0.68, 0.16), 1.0, true)
 
 
@@ -636,9 +740,9 @@ func _draw_highlights() -> void:
 			continue
 		var center := cell_center(module.cell)
 		if module.id == selected_id:
-			_draw_highlight(center, 0.92, self)
+			_draw_highlight(center, 0.92, self, _cell_scale())
 		elif module.id == hover_id:
-			_draw_highlight(center, 0.42, self)
+			_draw_highlight(center, 0.42, self, _cell_scale())
 
 
 func _draw_store_highlights(canvas: CanvasItem) -> void:
@@ -678,10 +782,10 @@ func _draw_top_bar() -> void:
 	if state == null:
 		return
 	var totals := state.totals()
-	_draw_resource_chip(TOP_FUEL_RECT, "fuel", str(int(totals["fuel"])), HUD_FUEL)
-	_draw_resource_chip(TOP_CAPACITY_RECT, "capacity", str(int(totals["capacity"])),
+	_draw_resource_chip(_top_fuel_rect, "fuel", str(int(totals["fuel"])), HUD_FUEL)
+	_draw_resource_chip(_top_capacity_rect, "capacity", str(int(totals["capacity"])),
 		HUD_CAPACITY)
-	_draw_resource_chip(TOP_MODULES_RECT, "crew",
+	_draw_resource_chip(_top_modules_rect, "crew",
 		"%d/%d" % [int(totals["modules"]), state.port_size], HUD_CREW)
 	_draw_ship_level_chip()
 	_draw_planet_chip()
@@ -693,12 +797,12 @@ func _draw_farm_chip() -> void:
 	## Bandeau d'entrée de la Faille, volontairement distinct des commandes de
 	## gestion du vaisseau. La couleur or signale un mode hors campagne.
 	var hovered := _hover_key == "farm"
-	_draw_panel(FARM_RECT, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
+	_draw_panel(_farm_rect, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
 		Color(1.0, 0.78, 0.45, 0.85) if hovered else Color(0.72, 0.56, 0.3, 0.5), 8)
-	_draw_hud_icon("crystal", FARM_RECT.position + Vector2(15, 14), 6.5, HUD_GOLD)
-	_hud_text(Vector2(FARM_RECT.position.x + 28, FARM_RECT.position.y + 18),
+	_draw_hud_icon("crystal", _farm_rect.position + Vector2(15, 14), 6.5, HUD_GOLD)
+	_hud_text(Vector2(_farm_rect.position.x + 28, _farm_rect.position.y + 18),
 		"FAILLE", 9, Color(1.0, 0.86, 0.58) if hovered else HUD_GOLD,
-		FARM_RECT.size.x - 32)
+		_farm_rect.size.x - 32)
 
 
 func _draw_resource_chip(rect: Rect2, icon: String, value: String, accent: Color) -> void:
@@ -709,12 +813,12 @@ func _draw_resource_chip(rect: Rect2, icon: String, value: String, accent: Color
 
 
 func _draw_ship_level_chip() -> void:
-	_draw_panel(SHIP_LEVEL_RECT, HUD_FILL_SOFT, Color(0.44, 0.94, 0.78, 0.3), 9)
-	_draw_hud_icon("rocket", SHIP_LEVEL_RECT.position + Vector2(15, 14), 7.0,
+	_draw_panel(_ship_level_rect, HUD_FILL_SOFT, Color(0.44, 0.94, 0.78, 0.3), 9)
+	_draw_hud_icon("rocket", _ship_level_rect.position + Vector2(15, 14), 7.0,
 		HUD_ACCENT)
-	_hud_text(Vector2(SHIP_LEVEL_RECT.position.x + 28, SHIP_LEVEL_RECT.position.y + 11),
+	_hud_text(Vector2(_ship_level_rect.position.x + 28, _ship_level_rect.position.y + 11),
 		"VAISSEAU", 7, HUD_MUTED, 82)
-	_hud_text(Vector2(SHIP_LEVEL_RECT.position.x + 28, SHIP_LEVEL_RECT.position.y + 24),
+	_hud_text(Vector2(_ship_level_rect.position.x + 28, _ship_level_rect.position.y + 24),
 		ship_level_text(), 13, HUD_ACCENT, 82)
 	var preview := state.ship_upgrade_preview() if state != null else {}
 	var enabled := bool(preview.get("ok", false))
@@ -725,21 +829,21 @@ func _draw_ship_level_chip() -> void:
 		border = HUD_BORDER_BRIGHT
 	elif enabled:
 		border = Color(0.44, 0.94, 0.78, 0.55)
-	_draw_panel(SHIP_UPGRADE_RECT, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
+	_draw_panel(_ship_upgrade_rect, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
 		border, 7)
 	if state != null and state.ship_level >= ShipState.MAX_SHIP_LEVEL:
-		_hud_text(Vector2(SHIP_UPGRADE_RECT.position.x,
-			SHIP_UPGRADE_RECT.position.y + 18), "MAX", 9,
-			HUD_MUTED, SHIP_UPGRADE_RECT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		_hud_text(Vector2(_ship_upgrade_rect.position.x,
+			_ship_upgrade_rect.position.y + 18), "MAX", 9,
+			HUD_MUTED, _ship_upgrade_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		## Deux lignes : le verbe rend l'action explicite, le coût reste lisible.
-		_hud_text(Vector2(SHIP_UPGRADE_RECT.position.x,
-			SHIP_UPGRADE_RECT.position.y + 9), ship_upgrade_caption(),
+		_hud_text(Vector2(_ship_upgrade_rect.position.x,
+			_ship_upgrade_rect.position.y + 9), ship_upgrade_caption(),
 			SHIP_UPGRADE_CAPTION_SIZE,
-			accent, SHIP_UPGRADE_RECT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
-		_hud_text(Vector2(SHIP_UPGRADE_RECT.position.x,
-			SHIP_UPGRADE_RECT.position.y + 22), ship_upgrade_label(), 9,
-			accent, SHIP_UPGRADE_RECT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+			accent, _ship_upgrade_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		_hud_text(Vector2(_ship_upgrade_rect.position.x,
+			_ship_upgrade_rect.position.y + 22), ship_upgrade_label(), 9,
+			accent, _ship_upgrade_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func ship_upgrade_caption() -> String:
@@ -781,21 +885,21 @@ func _draw_planet_chip() -> void:
 		state.current_level.x * 17 + state.current_level.y * 1825 + 266226)
 	if state.current_level.x > 0:
 		planet_name += " (%d)" % state.current_level.x
-	_draw_panel(TOP_PLANET_RECT, Color(0.035, 0.07, 0.105, 0.72),
+	_draw_panel(_top_planet_rect, Color(0.035, 0.07, 0.105, 0.72),
 		Color(0.3, 0.68, 0.68, 0.22), 8)
-	_draw_hud_icon("planet", TOP_PLANET_RECT.position + Vector2(11, 10), 5.5,
+	_draw_hud_icon("planet", _top_planet_rect.position + Vector2(11, 10), 5.5,
 		HUD_ACCENT)
-	_hud_text(Vector2(TOP_PLANET_RECT.position.x + 25, TOP_PLANET_RECT.position.y + 14),
-		_fit_text(planet_name, TOP_PLANET_RECT.size.x - 33, 10), 10, HUD_MUTED)
+	_hud_text(Vector2(_top_planet_rect.position.x + 25, _top_planet_rect.position.y + 14),
+		_fit_text(planet_name, _top_planet_rect.size.x - 33, 10), 10, HUD_MUTED)
 
 
 func _draw_crystal_chip() -> void:
-	_draw_panel(CRYSTAL_RECT, HUD_FILL_SOFT, Color(1.0, 0.84, 0.48, 0.3), 9)
-	_draw_hud_icon("crystal", CRYSTAL_RECT.position + Vector2(15, 14), 7.5, HUD_GOLD)
-	_hud_text(Vector2(CRYSTAL_RECT.position.x + 28, CRYSTAL_RECT.position.y + 18),
+	_draw_panel(_crystal_rect, HUD_FILL_SOFT, Color(1.0, 0.84, 0.48, 0.3), 9)
+	_draw_hud_icon("crystal", _crystal_rect.position + Vector2(15, 14), 7.5, HUD_GOLD)
+	_hud_text(Vector2(_crystal_rect.position.x + 28, _crystal_rect.position.y + 18),
 		"CRISTAUX", 8, Color(1.0, 0.84, 0.48, 0.6), 62)
-	_hud_text(Vector2(CRYSTAL_RECT.position.x + 28, CRYSTAL_RECT.position.y + 19),
-		str(state.crystals), 13, HUD_GOLD, CRYSTAL_RECT.size.x - 36,
+	_hud_text(Vector2(_crystal_rect.position.x + 28, _crystal_rect.position.y + 19),
+		str(state.crystals), 13, HUD_GOLD, _crystal_rect.size.x - 36,
 		HORIZONTAL_ALIGNMENT_RIGHT)
 
 
@@ -803,9 +907,9 @@ func _draw_description() -> void:
 	## Fiche HD sans portrait : titre, niveau, statistiques sur deux rangées et
 	## rappel de revente. Le DescriptionFrame du SWF (et sa photo de pilote) est
 	## masqué par HangarScreen.
-	_draw_panel(DESCRIPTION_RECT, HUD_FILL, HUD_BORDER, 10)
-	draw_line(Vector2(DESCRIPTION_RECT.position.x + 10, DESCRIPTION_RECT.position.y + 2),
-		Vector2(DESCRIPTION_RECT.end.x - 10, DESCRIPTION_RECT.position.y + 2),
+	_draw_panel(_description_rect, HUD_FILL, HUD_BORDER, 10)
+	draw_line(Vector2(_description_rect.position.x + 10, _description_rect.position.y + 2),
+		Vector2(_description_rect.end.x - 10, _description_rect.position.y + 2),
 		Color(0.44, 0.94, 0.78, 0.35), 1.0, true)
 	var module := selected_module()
 	var quote := state.sell_preview(module.id) \
@@ -877,7 +981,7 @@ func _draw_sell_target(module: ShipModule, quote: Dictionary) -> void:
 	## vide, annonce le montant exact et passe au vert pendant le survol du
 	## glissement. Un module vital ou premium affiche BLOQUÉ.
 	var can_sell := module != null and bool(quote.get("ok", false))
-	var dropping := not drag_id.is_empty() and SELL_RECT.has_point(drag_position)
+	var dropping := not drag_id.is_empty() and _sell_rect.has_point(drag_position)
 	var hovered := _hover_key == "sell"
 	var fill := Color(0.09, 0.16, 0.2, 0.92)
 	var border := Color(0.55, 0.67, 0.74, 0.35)
@@ -895,36 +999,36 @@ func _draw_sell_target(module: ShipModule, quote: Dictionary) -> void:
 		text_color = HUD_DANGER
 		label = "BLOQUÉ"
 	if can_sell and hovered:
-		_draw_panel(SELL_RECT.grow(2.0), Color(0.44, 0.94, 0.78, 0.1),
+		_draw_panel(_sell_rect.grow(2.0), Color(0.44, 0.94, 0.78, 0.1),
 			Color(0, 0, 0, 0), 12)
-	_draw_panel(SELL_RECT, fill, border, 11)
-	_hud_text(Vector2(SELL_RECT.position.x, SELL_RECT.position.y + 15), label, 9,
-		text_color, SELL_RECT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	_draw_panel(_sell_rect, fill, border, 11)
+	_hud_text(Vector2(_sell_rect.position.x, _sell_rect.position.y + 15), label, 9,
+		text_color, _sell_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_containers() -> void:
 	if state == null or state.containers.is_empty():
 		return
 	var hovered := _hover_key == "containers"
-	_draw_panel(CONTAINER_RECT, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
+	_draw_panel(_container_rect, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
 		HUD_BORDER_BRIGHT if hovered else HUD_BORDER, 8)
-	_draw_hud_icon("capacity", CONTAINER_RECT.position + Vector2(13, 12), 5.5,
+	_draw_hud_icon("capacity", _container_rect.position + Vector2(13, 12), 5.5,
 		HUD_ACCENT)
-	_hud_text(Vector2(CONTAINER_RECT.position.x + 24, CONTAINER_RECT.position.y + 16),
+	_hud_text(Vector2(_container_rect.position.x + 24, _container_rect.position.y + 16),
 		"CONTENEURS x%d" % state.containers.size(), 8, HUD_TEXT,
-		CONTAINER_RECT.size.x - 30)
+		_container_rect.size.x - 30)
 
 
 func _draw_controls() -> void:
 	## Commandes HD aux zones des MButton du SWF (lancement élargi au cercle,
 	## vente et conteneurs déplacés). Le bouton atelier n'apparaît qu'avec
 	## quatre ingénieurs (Hangar.labIsVisible).
-	_draw_action_button(SETTINGS_RECT, "settings", "settings", "RÉGLAGES")
-	_draw_action_button(SHOP_RECT, "shop", "shop", "BOUTIQUE")
-	_draw_action_button(MAP_RECT, "map", "map", "CARTE")
-	_draw_action_button(MODULES_RECT, "modules", "modules", "MODULES")
+	_draw_action_button(_settings_rect, "settings", "settings", "RÉGLAGES")
+	_draw_action_button(_shop_rect, "shop", "shop", "BOUTIQUE")
+	_draw_action_button(_map_rect, "map", "map", "CARTE")
+	_draw_action_button(_modules_rect, "modules", "modules", "MODULES")
 	if lab_visible():
-		_draw_action_button(LAB_RECT, "craft", "craft", "ATELIER")
+		_draw_action_button(_lab_rect, "craft", "craft", "ATELIER")
 	_draw_launch_button()
 
 
@@ -942,8 +1046,8 @@ func _draw_action_button(rect: Rect2, key: String, icon: String, label: String) 
 
 
 func _draw_launch_button() -> void:
-	var center := LAUNCH_RECT.get_center()
-	var radius := LAUNCH_RECT.size.x * 0.5
+	var center := _launch_rect.get_center()
+	var radius := _launch_rect.size.x * 0.5
 	var hovered := _hover_key == "launch"
 	if hovered:
 		draw_circle(center, radius + 2.5, Color(0.44, 0.94, 0.78, 0.12),
@@ -954,8 +1058,8 @@ func _draw_launch_button() -> void:
 	draw_arc(center, radius - 6.0, -2.6, -0.5, 24, Color(0.44, 0.94, 0.78, 0.35),
 		2.0, true)
 	_draw_hud_icon("rocket", center + Vector2(0, -4), 12.0, Color(0.92, 1.0, 0.98))
-	_hud_text(Vector2(LAUNCH_RECT.position.x, center.y + 28), "LANCER", 9,
-		HUD_TEXT, LAUNCH_RECT.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	_hud_text(Vector2(_launch_rect.position.x, center.y + 28), "LANCER", 9,
+		HUD_TEXT, _launch_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_lab_flash() -> void:
@@ -963,8 +1067,8 @@ func _draw_lab_flash() -> void:
 	if _lab_flash_timer <= 0.0 or not lab_visible():
 		return
 	var alpha := clampf(_lab_flash_timer / LAB_FLASH_DURATION, 0.0, 1.0)
-	draw_rect(LAB_RECT, Color(0.36, 0.95, 0.72, 0.18 * alpha), true, -1.0, true)
-	draw_rect(LAB_RECT.grow(2.0), Color(0.36, 0.95, 0.72, 0.45 + 0.45 * alpha),
+	draw_rect(_lab_rect, Color(0.36, 0.95, 0.72, 0.18 * alpha), true, -1.0, true)
+	draw_rect(_lab_rect.grow(2.0), Color(0.36, 0.95, 0.72, 0.45 + 0.45 * alpha),
 		false, 2.0, true)
 
 
@@ -973,9 +1077,11 @@ func _draw_flash() -> void:
 	if _flash_timer <= 0.0:
 		return
 	var alpha := clampf(_flash_timer / 1.1, 0.0, 1.0) * 0.7
+	var cell_scale := _cell_scale()
 	for value in _flash_cells:
 		var cell: Vector2i = value
-		draw_rect(Rect2(cell_center(cell) - Vector2(24, 24), Vector2(48, 48)),
+		draw_rect(Rect2(cell_center(cell) - Vector2(24, 24) * cell_scale,
+			Vector2(48, 48) * cell_scale),
 			Color(1.0, 0.22, 0.18, alpha), false, 2.0)
 
 
@@ -1031,67 +1137,67 @@ func _begin_press(position: Vector2) -> void:
 	mouse_position = position
 	mouse_inside = true
 	_update_hover(position)
-	if LAUNCH_RECT.has_point(position):
+	if _launch_rect.has_point(position):
 		_launch_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if SHIP_LEVEL_RECT.has_point(position) and state != null:
+	if _ship_level_rect.has_point(position) and state != null:
 		_ship_upgrade_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if SHIP_UPGRADE_RECT.has_point(position) and state != null:
+	if _ship_upgrade_rect.has_point(position) and state != null:
 		_ship_upgrade_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if MAP_RECT.has_point(position):
+	if _map_rect.has_point(position):
 		_map_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if SHOP_RECT.has_point(position):
+	if _shop_rect.has_point(position):
 		_shop_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if SETTINGS_RECT.has_point(position):
+	if _settings_rect.has_point(position):
 		_settings_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if lab_visible() and LAB_RECT.has_point(position):
+	if lab_visible() and _lab_rect.has_point(position):
 		_lab_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if MODULES_RECT.has_point(position):
+	if _modules_rect.has_point(position):
 		_modules_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if FARM_RECT.has_point(position):
+	if _farm_rect.has_point(position):
 		_farm_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
+	if _container_rect.has_point(position) and state != null and not state.containers.is_empty():
 		_container_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if SELL_RECT.has_point(position) and selected_module() != null:
+	if _sell_rect.has_point(position) and selected_module() != null:
 		## Cible active seulement si la vente est réellement possible : un
 		## module vital ou premium garde sa sélection et affiche déjà la raison.
 		if _can_sell_selected():
@@ -1120,27 +1226,27 @@ func _begin_press(position: Vector2) -> void:
 
 func _update_hover(position: Vector2) -> void:
 	var key := ""
-	if LAUNCH_RECT.has_point(position):
+	if _launch_rect.has_point(position):
 		key = "launch"
-	elif SHIP_UPGRADE_RECT.has_point(position):
+	elif _ship_upgrade_rect.has_point(position):
 		key = "ship_upgrade"
-	elif SHIP_LEVEL_RECT.has_point(position):
+	elif _ship_level_rect.has_point(position):
 		key = "ship_level"
-	elif MAP_RECT.has_point(position):
+	elif _map_rect.has_point(position):
 		key = "map"
-	elif SHOP_RECT.has_point(position):
+	elif _shop_rect.has_point(position):
 		key = "shop"
-	elif SETTINGS_RECT.has_point(position):
+	elif _settings_rect.has_point(position):
 		key = "settings"
-	elif lab_visible() and LAB_RECT.has_point(position):
+	elif lab_visible() and _lab_rect.has_point(position):
 		key = "craft"
-	elif MODULES_RECT.has_point(position):
+	elif _modules_rect.has_point(position):
 		key = "modules"
-	elif FARM_RECT.has_point(position):
+	elif _farm_rect.has_point(position):
 		key = "farm"
-	elif CONTAINER_RECT.has_point(position) and state != null and not state.containers.is_empty():
+	elif _container_rect.has_point(position) and state != null and not state.containers.is_empty():
 		key = "containers"
-	elif SELL_RECT.has_point(position) and _can_sell_selected():
+	elif _sell_rect.has_point(position) and _can_sell_selected():
 		key = "sell"
 	if key != _hover_key:
 		_hover_key = key
@@ -1225,7 +1331,7 @@ func _move_pointer(position: Vector2) -> void:
 func _end_press(position: Vector2) -> void:
 	mouse_position = position
 	if _launch_down:
-		var launch := LAUNCH_RECT.has_point(position)
+		var launch := _launch_rect.has_point(position)
 		_launch_down = false
 		if launch:
 			Audio.play_sfx(42)
@@ -1233,14 +1339,14 @@ func _end_press(position: Vector2) -> void:
 		queue_redraw()
 		return
 	if _ship_upgrade_down:
-		var upgrade := SHIP_LEVEL_RECT.has_point(position)
+		var upgrade := _ship_level_rect.has_point(position)
 		_ship_upgrade_down = false
 		if upgrade:
 			_upgrade_ship()
 		queue_redraw()
 		return
 	if _map_down:
-		var open_map := MAP_RECT.has_point(position)
+		var open_map := _map_rect.has_point(position)
 		_map_down = false
 		if open_map:
 			Audio.play_sfx(2)
@@ -1248,7 +1354,7 @@ func _end_press(position: Vector2) -> void:
 		queue_redraw()
 		return
 	if _shop_down:
-		var open_shop := SHOP_RECT.has_point(position)
+		var open_shop := _shop_rect.has_point(position)
 		_shop_down = false
 		if open_shop:
 			Audio.play_sfx(2)
@@ -1256,7 +1362,7 @@ func _end_press(position: Vector2) -> void:
 		queue_redraw()
 		return
 	if _settings_down:
-		var open_settings := SETTINGS_RECT.has_point(position)
+		var open_settings := _settings_rect.has_point(position)
 		_settings_down = false
 		if open_settings:
 			Audio.play_sfx(2)
@@ -1264,7 +1370,7 @@ func _end_press(position: Vector2) -> void:
 		queue_redraw()
 		return
 	if _lab_down:
-		var open_craft := LAB_RECT.has_point(position) and lab_visible()
+		var open_craft := _lab_rect.has_point(position) and lab_visible()
 		_lab_down = false
 		if open_craft:
 			Audio.play_sfx(2)
@@ -1272,7 +1378,7 @@ func _end_press(position: Vector2) -> void:
 		queue_redraw()
 		return
 	if _modules_down:
-		var open_modules := MODULES_RECT.has_point(position)
+		var open_modules := _modules_rect.has_point(position)
 		_modules_down = false
 		if open_modules:
 			Audio.play_sfx(2)
@@ -1280,7 +1386,7 @@ func _end_press(position: Vector2) -> void:
 		queue_redraw()
 		return
 	if _farm_down:
-		var open_farm := FARM_RECT.has_point(position)
+		var open_farm := _farm_rect.has_point(position)
 		_farm_down = false
 		if open_farm:
 			Audio.play_sfx(2)
@@ -1288,20 +1394,20 @@ func _end_press(position: Vector2) -> void:
 		queue_redraw()
 		return
 	if _container_down:
-		var open := CONTAINER_RECT.has_point(position)
+		var open := _container_rect.has_point(position)
 		_container_down = false
 		if open:
 			_open_container()
 		queue_redraw()
 		return
 	if _sell_down:
-		var sell := SELL_RECT.has_point(position)
+		var sell := _sell_rect.has_point(position)
 		_sell_down = false
 		if sell:
 			_sell_selected()
 		queue_redraw()
 		return
-	if not drag_id.is_empty() and SELL_RECT.has_point(position):
+	if not drag_id.is_empty() and _sell_rect.has_point(position):
 		## Revente par glisser vers le panneau VENDRE, comme le cadre `trash`
 		## de l'original. La description et le montant sont visibles pendant
 		## tout le geste ; un module vital ou premium est refusé ici aussi.
@@ -1539,15 +1645,15 @@ func _visible_store_modules() -> Array:
 
 func _store_bottom() -> float:
 	if state != null and not state.containers.is_empty():
-		return CONTAINER_RECT.position.y - STORE_ART_MAX_HALF - STORE_CONTAINER_GAP
-	return STORE_BOTTOM_Y
+		return _container_rect.position.y - STORE_ART_MAX_HALF - STORE_CONTAINER_GAP
+	return _store_bottom_y
 
 
 func _store_spacing(count: int) -> float:
 	var rows := maxi(1, int(ceil(float(count) / float(STORE_COLUMNS))))
 	if rows <= 1:
 		return 50.0
-	return minf(50.0, (_store_bottom() - STORE_TOP_Y) / float(rows - 1))
+	return minf(50.0, (_store_bottom() - _store_top_y) / float(rows - 1))
 
 
 func store_art_scale(count: int) -> float:
@@ -1573,8 +1679,8 @@ func _store_position(index: int, count: int) -> Vector2:
 	var spacing_y := _store_spacing(count)
 	var column := index % STORE_COLUMNS
 	var row := index / STORE_COLUMNS
-	return Vector2(STORE_HUD_RECT.position.x + STORE_GRID_LEFT + column * 50,
-		STORE_TOP_Y + row * spacing_y)
+	return Vector2(_store_hud_rect.position.x + STORE_GRID_LEFT + column * 50,
+		_store_top_y + row * spacing_y)
 
 
 func _mouse_entered() -> void:
