@@ -1,0 +1,511 @@
+extends RefCounted
+## Dessin de la boutique : tout le `draw_*` du shop, en méthodes statiques.
+##
+## Ce module ne garde AUCUN état : chaque méthode reçoit en paramètre ce
+## qu'elle doit dessiner et le `CanvasItem` sur lequel dessiner. Deux points
+## qui ne se déduisent pas du motif général :
+##
+##   1. La boutique ne dessine PAS sur un `Control` mais sur des `ShopLayer`
+##      (des `Control` créés dans `_build_layers()`), et le parent a
+##      `clip_contents = true`. Le skin reçoit donc un `CanvasItem`, pas un
+##      `Control` — `draw_rect`, `draw_string` et `draw_line` existent sur les
+##      deux, donc les signatures restent identiques.
+##   2. Les méthodes qui lisaient `self` (`_draw_inventory`, `_draw_trash`)
+##      dessinaient sur l'overlay ; elles prennent maintenant le canvas en
+##      premier paramètre, comme les autres.
+##
+## Sans `class_name` : une classe globale est enregistrée dans
+## `.godot/global_script_class_cache.cfg`, absent d'un export PCK.
+
+const GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
+
+# --- Texte -------------------------------------------------------------------
+
+static func text(canvas: CanvasItem, position: Vector2, value: String, size: int,
+		color: Color, width: float = -1.0,
+		alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	canvas.draw_string(HangarAssets.font(), position, value, alignment, width, size,
+		color)
+
+
+# --- Bandeau du haut --------------------------------------------------------
+
+static func draw_header(canvas: CanvasItem, crystals: int) -> void:
+	text(canvas, Vector2(12, 22), "BOUTIQUE", 10, GEOMETRY.COLOR_TITLE, 120)
+	text(canvas, Vector2(96, 22), str(crystals), 10, GEOMETRY.COLOR_GOLD, 68,
+		HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+# --- Contrôles de défilement ------------------------------------------------
+
+static func draw_scroll_controls(canvas: CanvasItem, mouse_position: Vector2,
+		scroll_row: int, max_row: int) -> void:
+	for control in [[GEOMETRY.previous_rect(), "<", scroll_row > 0],
+			[GEOMETRY.next_rect(), ">", scroll_row < max_row]]:
+		var rect: Rect2 = control[0]
+		var enabled: bool = control[2]
+		var hovered := rect.has_point(mouse_position)
+		var fill := Color(0.05, 0.1, 0.13, 0.94)
+		var edge := Color(0.3, 0.8, 0.72, 0.6 if enabled else 0.2)
+		if hovered and enabled:
+			fill = Color(0.08, 0.16, 0.19, 0.98)
+			edge = Color(0.4, 0.95, 0.85, 0.95)
+		canvas.draw_rect(rect, fill, true)
+		canvas.draw_rect(rect, edge, false, 1.0)
+		text(canvas, rect.position + Vector2(0, 13), str(control[1]), 9,
+			Color(0.8, 0.95, 0.9, 0.95 if enabled else 0.3), rect.size.x,
+			HORIZONTAL_ALIGNMENT_CENTER)
+
+
+static func scroll_track_hit_rect() -> Rect2:
+	var track := GEOMETRY.scroll_track_rect()
+	return track.grow(6.0)
+
+
+static func scroll_thumb_rect(scroll_offset: float, max_scroll_px: float) -> Rect2:
+	var track := GEOMETRY.scroll_track_rect()
+	var height := maxf(28.0, track.size.y * GEOMETRY.shop_view_rect().size.y / 400.0)
+	var ratio := clampf(scroll_offset / maxf(1.0, max_scroll_px), 0.0, 1.0)
+	var y := track.position.y + ratio * (track.size.y - height)
+	return Rect2(track.position.x, y, track.size.x, height)
+
+
+static func draw_scroll_track(canvas: CanvasItem, mouse_position: Vector2,
+		scroll_offset: float, max_scroll_px: float) -> void:
+	var track := GEOMETRY.scroll_track_rect()
+	canvas.draw_rect(track, Color(0.02, 0.05, 0.07, 0.8), true)
+	var hot := scroll_track_hit_rect().has_point(mouse_position)
+	var thumb := scroll_thumb_rect(scroll_offset, max_scroll_px)
+	canvas.draw_rect(thumb, Color(0.16, 0.4, 0.44, 0.95 if hot else 0.8), true)
+	canvas.draw_rect(thumb, Color(0.35, 0.85, 0.78, 0.9), false, 1.0)
+
+
+static func scroll_to_track(y: float, scroll_offset: float, max_scroll_px: float) -> float:
+	var track := GEOMETRY.scroll_track_rect()
+	var thumb := scroll_thumb_rect(scroll_offset, max_scroll_px)
+	var travel := maxf(1.0, track.size.y - thumb.size.y)
+	var ratio := clampf((y - track.position.y - thumb.size.y * 0.5) / travel, 0.0, 1.0)
+	return ratio * maxf(0.0, max_scroll_px)
+
+
+# --- Grille des cartes ------------------------------------------------------
+
+static func paint_shop(canvas: CanvasItem, headers: Array, items: Array,
+		view_rect: Rect2, card_size: Vector2, scroll: float, mouse_position: Vector2,
+		selected_index: int, drag_active: bool, inventory_drag_id: String,
+		visible_predicate: Callable, item_rect: Callable, has_more_below: bool) -> void:
+	## `visible_predicate(item) -> bool` et `item_rect(index) -> Rect2` restent
+	## dans l'overlay : ils dépendent de la mise en page courante, pas du dessin.
+	for value in headers:
+		var header: Dictionary = value
+		var y := float(header["y"]) - scroll
+		if y < -GEOMETRY.GROUP_HEADER_HEIGHT or y > view_rect.size.y:
+			continue
+		paint_group_header(canvas, str(header["group"]), y, view_rect)
+	for index in range(items.size()):
+		var item: Dictionary = items[index]
+		if not bool(visible_predicate.call(item)):
+			continue
+		var local: Vector2 = (item_rect.call(index) as Rect2).position - view_rect.position
+		var hovered := view_rect.has_point(mouse_position) \
+			and (item_rect.call(index) as Rect2).has_point(mouse_position) \
+			and not drag_active and inventory_drag_id.is_empty()
+		paint_card(canvas, item, Rect2(local, card_size), index == selected_index,
+			hovered, view_rect, card_size, mouse_position)
+	# Un dégradé au bas de la fenêtre signale la suite : la rangée suivante est
+	# volontairement coupée, comme dans une liste défilante, mais sans arête nette.
+	# En bas de liste, il disparaît pour ne pas assombrir le dernier bouton.
+	if has_more_below:
+		for step in range(22):
+			var alpha := 0.02 + 0.045 * step
+			canvas.draw_rect(Rect2(0.0, view_rect.size.y - 44.0 + step * 2.0,
+				495.0, 2.0), Color(0.01, 0.025, 0.045, alpha), true)
+
+
+static func paint_group_header(canvas: CanvasItem, group: String, y: float,
+		view_rect: Rect2) -> void:
+	var baseline := y + 15.0
+	var card_size := GEOMETRY.card_size()
+	var center := GEOMETRY.GRID_LEFT + 2.0 * GEOMETRY.COLUMN_STEP \
+		+ card_size.x / 2.0 - view_rect.position.x
+	var width := 150.0
+	text(canvas, Vector2(center - width / 2.0, baseline), group, 13,
+		Color(0.58, 0.88, 0.9, 0.95), width, HORIZONTAL_ALIGNMENT_CENTER)
+	var label_width := HangarAssets.font().get_string_size(group,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var gap := label_width / 2.0 + 12.0
+	var left_start := GEOMETRY.GRID_LEFT - view_rect.position.x
+	var right_end := GEOMETRY.GRID_LEFT + 4.0 * GEOMETRY.COLUMN_STEP \
+		+ card_size.x - view_rect.position.x
+	canvas.draw_line(Vector2(left_start, baseline - 5.0),
+		Vector2(center - gap, baseline - 5.0), Color(0.12, 0.3, 0.34, 0.75), 1.0)
+	canvas.draw_line(Vector2(center + gap, baseline - 5.0),
+		Vector2(right_end, baseline - 5.0), Color(0.12, 0.3, 0.34, 0.75), 1.0)
+
+
+static func paint_card(canvas: CanvasItem, item: Dictionary, rect: Rect2,
+		selected: bool, hovered: bool, view_rect: Rect2, card_size: Vector2,
+		mouse_position: Vector2, alpha: float = 1.0,
+		art_painter: Callable = Callable(), success_index: int = -1,
+		success_timer: float = 0.0) -> void:
+	var premium := bool(item.get("premium", false))
+	var price := int(item.get("price", 0))
+	var affordable := true # le prix réel est comparé par l'appelant via item
+	var buy_rect := Rect2(rect.position + Vector2(0, GEOMETRY.BUY_TOP),
+		Vector2(rect.size.x, GEOMETRY.BUY_HEIGHT))
+	var buy_hovered := hovered and buy_rect.has_point(mouse_position)
+
+	canvas.draw_rect(Rect2(rect.position + Vector2(0, 2), rect.size),
+		Color(0, 0, 0, 0.3 * alpha), true)
+	canvas.draw_rect(rect, Color(GEOMETRY.COLOR_CARD.r, GEOMETRY.COLOR_CARD.g,
+		GEOMETRY.COLOR_CARD.b, GEOMETRY.COLOR_CARD.a * alpha), true)
+	canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, GEOMETRY.TILE_HEIGHT)),
+		Color(GEOMETRY.COLOR_TILE.r, GEOMETRY.COLOR_TILE.g, GEOMETRY.COLOR_TILE.b,
+			GEOMETRY.COLOR_TILE.a * alpha), true)
+	canvas.draw_line(rect.position + Vector2(1, 1),
+		rect.position + Vector2(rect.size.x - 1, 1), Color(1, 1, 1, 0.05 * alpha), 1.0)
+
+	var art: ShipModule = item.get("art") as ShipModule
+	if art_painter.is_valid():
+		art_painter.call(canvas, art, rect.position + Vector2(rect.size.x / 2.0, 28.0),
+			0.78, alpha)
+	if premium:
+		canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)),
+			Color(0.85, 0.7, 0.35, 0.8 * alpha), true)
+
+	# Nom du module : dégradé au bas de la vignette, pour ne pas trancher l'art.
+	for step in range(4):
+		canvas.draw_rect(Rect2(rect.position + Vector2(0, GEOMETRY.TILE_HEIGHT - 15.0 + step * 4.0),
+			Vector2(rect.size.x, 4.0)),
+			Color(0.015, 0.04, 0.06, (0.35 + 0.17 * step) * alpha), true)
+	text(canvas, rect.position + Vector2(2, GEOMETRY.TILE_HEIGHT - 4.0),
+		str(item.get("shortName", "")).to_upper(), 7,
+		Color(0.78, 0.9, 0.97, 0.95 * alpha), rect.size.x - 4,
+		HORIZONTAL_ALIGNMENT_CENTER)
+
+	# Niveau, en pastille sur la vignette.
+	canvas.draw_rect(Rect2(rect.position + Vector2(3, 3), Vector2(21, 11)),
+		Color(0.02, 0.06, 0.09, 0.82 * alpha), true)
+	canvas.draw_rect(Rect2(rect.position + Vector2(3, 3), Vector2(21, 11)),
+		Color(0.18, 0.45, 0.45, 0.7 * alpha), false, 1.0)
+	text(canvas, rect.position + Vector2(3, 12), "N%d" % int(item.get("level", 1)),
+		8, Color(0.6, 0.92, 0.86, 0.95 * alpha), 21, HORIZONTAL_ALIGNMENT_CENTER)
+
+	# Prix, sur le bandeau du bas.
+	var price_rect := Rect2(rect.position + Vector2(0, GEOMETRY.PRICE_TOP),
+		Vector2(rect.size.x, GEOMETRY.PRICE_HEIGHT))
+	canvas.draw_rect(price_rect, Color(0.02, 0.05, 0.08, 0.95 * alpha), true)
+	canvas.draw_line(price_rect.position, price_rect.position + Vector2(rect.size.x, 0),
+		Color(0.14, 0.3, 0.35, 0.8 * alpha), 1.0)
+	if premium:
+		text(canvas, price_rect.position + Vector2(0, 11), "$", 9,
+			Color(GEOMETRY.COLOR_GOLD.r, GEOMETRY.COLOR_GOLD.g, GEOMETRY.COLOR_GOLD.b,
+				alpha), rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		draw_gem(canvas, price_rect.position + Vector2(10, 7.5), 3.6,
+			Color(0.45, 0.86, 1.0, alpha))
+		text(canvas, price_rect.position + Vector2(16, 11), str(price), 9,
+			Color(1.0, 0.87, 0.6, alpha))
+
+	# Bouton d'achat.
+	var fill := Color(0.06, 0.2, 0.16, 0.95 * alpha)
+	var edge := Color(0.25, 0.83, 0.6, 0.9 * alpha)
+	var label := "ACHETER"
+	var label_color := Color(0.74, 1.0, 0.89, alpha)
+	if buy_hovered and affordable:
+		fill = Color(0.08, 0.3, 0.23, 0.98 * alpha)
+		edge = Color(0.36, 0.96, 0.73, alpha)
+	elif premium:
+		fill = Color(0.18, 0.15, 0.08, 0.95 * alpha)
+		edge = Color(0.62, 0.51, 0.26, 0.9 * alpha)
+		label = "PREMIUM"
+		label_color = Color(0.95, 0.83, 0.55, alpha)
+	elif not affordable:
+		fill = Color(0.08, 0.11, 0.14, 0.92 * alpha)
+		edge = Color(0.2, 0.27, 0.31, 0.9 * alpha)
+		label_color = Color(0.44, 0.53, 0.6, alpha)
+		if buy_hovered:
+			fill = Color(0.12, 0.16, 0.2, 0.95 * alpha)
+	canvas.draw_rect(buy_rect, fill, true)
+	canvas.draw_rect(buy_rect, edge, false, 1.0)
+	text(canvas, buy_rect.position + Vector2(0, 16), label, 8, label_color,
+		buy_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+
+	var border := Color(GEOMETRY.COLOR_BORDER.r, GEOMETRY.COLOR_BORDER.g,
+		GEOMETRY.COLOR_BORDER.b, GEOMETRY.COLOR_BORDER.a * alpha)
+	if selected:
+		border = Color(GEOMETRY.COLOR_ACCENT.r, GEOMETRY.COLOR_ACCENT.g,
+			GEOMETRY.COLOR_ACCENT.b, alpha)
+	elif hovered:
+		border = Color(0.3, 0.62, 0.68, 0.95 * alpha)
+	canvas.draw_rect(rect, border, false, 1.5 if selected else 1.0)
+
+	var index := int(item.get("index", -1))
+	if index == success_index and success_timer > 0.0:
+		canvas.draw_rect(rect, Color(0.45, 1.0, 0.7, success_timer * 0.5), true)
+
+
+static func draw_gem(canvas: CanvasItem, center: Vector2, radius: float,
+		color: Color) -> void:
+	canvas.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(-radius, 0),
+		center + Vector2(0, -radius * 1.35),
+		center + Vector2(radius, 0),
+		center + Vector2(0, radius * 1.35),
+	]), color)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(-radius, 0),
+		center + Vector2(0, radius * 1.35),
+		center + Vector2(0, 0),
+	]), Color(1, 1, 1, color.a * 0.35))
+
+
+# --- Calque de glissement ---------------------------------------------------
+
+static func paint_overlay(canvas: CanvasItem, drag_painter: Callable,
+		toast_painter: Callable) -> void:
+	drag_painter.call(canvas)
+	toast_painter.call(canvas)
+
+
+static func paint_drag(canvas: CanvasItem, mouse_position: Vector2,
+		drag_active: bool, drag_index: int, items: Array, inventory_drag_id: String,
+		card_painter: Callable, drop_valid: Callable, inventory_module: Callable,
+		sell_preview: Callable, module_art_painter: Callable) -> void:
+	var card_size := GEOMETRY.card_size()
+	if drag_active and drag_index >= 0 and drag_index < items.size():
+		var item: Dictionary = items[drag_index]
+		var rect := Rect2(mouse_position - card_size / 2.0, card_size)
+		card_painter.call(canvas, item, rect, false, false, 0.95)
+		var edge := GEOMETRY.COLOR_ACCENT if bool(drop_valid.call(drag_index)) \
+			else GEOMETRY.COLOR_DANGER
+		canvas.draw_rect(rect.grow(1.5), edge, false, 2.0)
+		return
+	if inventory_drag_id.is_empty():
+		return
+	var module := inventory_module.call(inventory_drag_id) as ShipModule
+	if module == null:
+		return
+	module_art_painter.call(canvas, module, mouse_position, 0.72, 0.95)
+	var preview: Dictionary = sell_preview.call(inventory_drag_id)
+	var color := GEOMETRY.COLOR_ACCENT if bool(preview.get("ok", false)) \
+		else GEOMETRY.COLOR_DANGER
+	text(canvas, mouse_position + Vector2(-80, -40),
+		"VENDRE" if bool(preview.get("ok", false)) else str(preview.get("reason", "")),
+		9, color, 160, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+# --- Inventaire -------------------------------------------------------------
+
+static func draw_inventory(canvas: CanvasItem, inventory_rect: Rect2,
+		modules: Array, visible: Array, dragging: bool, drag_index: int,
+		mouse_position: Vector2, selected_id: String, flash_id: String,
+		flash_timer: float, hovered_module, drag_id: String,
+		scroll_row: int, max_scroll_row: int,
+		slot_rect: Callable, module_art_painter: Callable) -> void:
+	var valid := dragging and drag_index >= 0
+	var edge := Color(0.34, 0.95, 0.67, 0.85) if valid \
+		else Color(1.0, 0.43, 0.36, 0.9)
+	if dragging:
+		var hovered := inventory_rect.has_point(mouse_position)
+		canvas.draw_rect(inventory_rect, Color(0.28, 0.9, 0.58, 0.12 if valid else 0.09), true)
+		canvas.draw_rect(inventory_rect, edge, false, 2.0 if hovered else 1.0)
+		text(canvas, Vector2(12, 36), "Déposez ici", 9, edge, 180)
+	else:
+		text(canvas, Vector2(12, 36), "INVENTAIRE", 10,
+			Color(0.64, 0.86, 0.82, 0.95), 120)
+		text(canvas, Vector2(96, 36), str(modules.size()), 10, GEOMETRY.COLOR_GOLD, 68,
+			HORIZONTAL_ALIGNMENT_RIGHT)
+	canvas.draw_line(Vector2(12, 42), Vector2(168, 42), Color(0.16, 0.38, 0.4, 0.7), 1.0)
+
+	for index in range(visible.size()):
+		var module: ShipModule = visible[index]
+		var rect: Rect2 = slot_rect.call(index)
+		var selected := module.id == selected_id
+		var hover := hovered_module != null \
+			and (hovered_module as ShipModule).id == module.id
+		canvas.draw_rect(rect, Color(0.03, 0.06, 0.09, 0.62), true)
+		var slot_edge := Color(0.1, 0.2, 0.24, 0.9)
+		if selected:
+			slot_edge = GEOMETRY.COLOR_ACCENT
+		elif hover:
+			slot_edge = Color(0.3, 0.62, 0.68, 0.9)
+		canvas.draw_rect(rect, slot_edge, false, 1.0)
+		if dragging and inventory_rect.has_point(mouse_position):
+			canvas.draw_rect(rect.grow(-1.0), Color(0.32, 0.95, 0.6, 0.08), true)
+		if module.location == "ship":
+			canvas.draw_circle(rect.position + Vector2(rect.size.x - 7.0, 7.0), 2.4,
+				Color(0.35, 0.8, 0.95, 0.9))
+		if module.id == drag_id:
+			continue
+		module_art_painter.call(canvas, module, rect.get_center(), 0.54)
+		if module.id == flash_id and flash_timer > 0.0:
+			canvas.draw_rect(rect.grow(1.0), Color(0.4, 1.0, 0.7, flash_timer), false, 2.0)
+
+
+static func draw_inventory_scroll(canvas: CanvasItem, scroll_row: int,
+		max_row: int) -> void:
+	if max_row == 0:
+		return
+	for control in [[GEOMETRY.inventory_prev_rect(), "^", scroll_row > 0],
+			[GEOMETRY.inventory_next_rect(), "v", scroll_row < max_row]]:
+		var rect: Rect2 = control[0]
+		var enabled: bool = control[2]
+		canvas.draw_rect(rect, Color(0.09, 0.16, 0.2, 0.9), true)
+		canvas.draw_rect(rect, Color(0.32, 0.8, 0.72, 0.6 if enabled else 0.2), false, 1.0)
+		text(canvas, rect.position + Vector2(0, 13), str(control[1]), 9,
+			Color(0.8, 0.95, 0.9, 0.95 if enabled else 0.3), rect.size.x,
+			HORIZONTAL_ALIGNMENT_CENTER)
+	text(canvas, Vector2(32, 300), "%d / %d" % [scroll_row + 1, max_row + 1],
+		9, GEOMETRY.COLOR_MUTED, 120, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+static func draw_inventory_hint(canvas: CanvasItem, hovered_module,
+		selected_id: String, drag_id: String, state) -> void:
+	var text_value := ""
+	var color := GEOMETRY.COLOR_MUTED
+	if not drag_id.is_empty():
+		text_value = "Relâchez sur VENDRE"
+		color = GEOMETRY.COLOR_GOLD
+	else:
+		var module := hovered_module as ShipModule
+		if module == null and not selected_id.is_empty() and state != null:
+			module = state.get_module(selected_id)
+		if module != null:
+			var title := DataStore.get_text(module.name_key, "default")
+			if title.is_empty():
+				title = module.name_key
+			text_value = "%s%s  ·  N%d" % [
+				"Équipé · " if module.location == "ship" else "", title, module.level]
+		else:
+			text_value = "Glissez un module vers VENDRE"
+	text(canvas, Vector2(12, 332), text_value, 8, color, 164)
+
+
+# --- Description ------------------------------------------------------------
+
+static func draw_description(canvas: CanvasItem, item: Dictionary, module,
+		values_painter: Callable, hint_painter: Callable) -> void:
+	## `item` (carte de boutique) et `module` (module possédé) sont mutuellement
+	## exclusifs : l'appelant passe celui qui concerne, l'autre à vide.
+	if not item.is_empty():
+		var title := "%s%s  ·  Niv. %d" % [
+			"★ " if bool(item.get("premium", false)) else "",
+			str(item.get("shortName", "")), int(item.get("level", 1))]
+		text(canvas, Vector2(196, 410), title, 11, Color(0.93, 0.87, 1.0, 0.98), 210)
+		values_painter.call(item)
+		hint_painter.call(item)
+		return
+	var owned := module as ShipModule
+	if owned != null:
+		var title := DataStore.get_text(owned.name_key, "default")
+		if title.is_empty():
+			title = owned.name_key
+		text(canvas, Vector2(196, 410), "%s%s  ·  Niv. %d" % [
+			"★ " if owned.premium else "", title, owned.level], 11,
+			Color(0.93, 0.87, 1.0, 0.98), 210)
+		values_painter.call(owned)
+		hint_painter.call(owned)
+		return
+	text(canvas, Vector2(196, 410), "Sélectionnez un module", 10,
+		Color(0.58, 0.72, 0.8, 0.85), 210)
+	text(canvas, Vector2(196, 430), "ACHETER ou glisser dans l'inventaire",
+		9, GEOMETRY.COLOR_MUTED, 210)
+
+
+static func draw_values(canvas: CanvasItem, values: Array) -> void:
+	for index in range(values.size()):
+		var column := index % 3
+		var row := index / 3
+		var pair: Array = values[index]
+		text(canvas, Vector2(196 + column * 71, 425 + row * 13),
+			"%s %s" % [pair[0], pair[1]], 9, Color(0.8, 0.89, 0.94, 0.92), 69)
+
+
+static func draw_hint(canvas: CanvasItem, value: String) -> void:
+	text(canvas, Vector2(196, 455), value, 9, GEOMETRY.COLOR_MUTED, 212)
+
+
+# --- Message de retour ------------------------------------------------------
+
+static func paint_toast(canvas: CanvasItem, status: String, status_error: bool,
+		status_timer: float) -> void:
+	## Retour d'achat ou de refus, au-dessus de la grille : le joueur voit la
+	## réponse sans quitter la carte qu'il vient de cliquer.
+	if status_timer <= 0.0 or status.is_empty():
+		return
+	var fade := clampf(status_timer / 0.35, 0.0, 1.0)
+	var rect := Rect2(290, 350, 400, 26)
+	var color := GEOMETRY.COLOR_DANGER if status_error else Color(0.4, 1.0, 0.7, 1.0)
+	canvas.draw_rect(rect, Color(0.015, 0.04, 0.06, 0.92 * fade), true)
+	canvas.draw_rect(rect, Color(color.r, color.g, color.b, 0.85 * fade), false, 1.0)
+	canvas.draw_string(HangarAssets.font(), rect.position + Vector2(0, 17), status,
+		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 9,
+		Color(color.r, color.g, color.b, 0.98 * fade))
+
+
+# --- VENDRE -----------------------------------------------------------------
+
+static func draw_trash(canvas: CanvasItem, trash_rect: Rect2, dragging: bool,
+		preview: Dictionary, state) -> void:
+	var font := HangarAssets.font()
+	var focused := not preview.is_empty()
+	var valid := bool(preview.get("ok", false))
+	var edge := GEOMETRY.COLOR_ACCENT if valid else GEOMETRY.COLOR_DANGER
+	if dragging:
+		canvas.draw_rect(trash_rect, Color(0.3, 0.95, 0.6, 0.12) if valid
+			else Color(1.0, 0.4, 0.3, 0.1), true)
+		canvas.draw_rect(trash_rect, edge, false, 2.0)
+	elif focused:
+		## Sélection au repos : un liseré discret annonce la cible sans imiter
+		## l'état actif d'un glissement en cours.
+		canvas.draw_rect(trash_rect, edge, false, 1.0)
+	canvas.draw_string(font, trash_rect.position + Vector2(0, 20), "VENDRE",
+		HORIZONTAL_ALIGNMENT_CENTER, trash_rect.size.x, 12,
+		Color(1.0, 0.86, 0.68, 0.96))
+	if focused:
+		if valid:
+			canvas.draw_string(font, trash_rect.position + Vector2(0, 41),
+				"Vendre +%d" % int(preview.get("refund", 0)),
+				HORIZONTAL_ALIGNMENT_CENTER, trash_rect.size.x, 10, edge)
+			canvas.draw_string(font, trash_rect.position + Vector2(0, 55),
+				"Relâchez ici" if dragging else "Glissez vers VENDRE",
+				HORIZONTAL_ALIGNMENT_CENTER, trash_rect.size.x, 8,
+				Color(0.75, 0.85, 0.88, 0.8))
+		else:
+			## La raison détaillée est dans la description (plus large) : ici on
+			## évite d'inviter à un geste qui sera refusé.
+			canvas.draw_string(font, trash_rect.position + Vector2(0, 41),
+				"Vente impossible", HORIZONTAL_ALIGNMENT_CENTER,
+				trash_rect.size.x, 10, edge)
+			canvas.draw_string(font, trash_rect.position + Vector2(0, 55),
+				"Voir la description", HORIZONTAL_ALIGNMENT_CENTER,
+				trash_rect.size.x, 8, Color(0.75, 0.85, 0.88, 0.8))
+	else:
+		canvas.draw_string(font, trash_rect.position + Vector2(0, 39),
+			"Glissez un module de l'inventaire", HORIZONTAL_ALIGNMENT_CENTER,
+			trash_rect.size.x, 8, Color(0.62, 0.76, 0.8, 0.8))
+		canvas.draw_string(font, trash_rect.position + Vector2(0, 53),
+			"Revente : moitié du prix", HORIZONTAL_ALIGNMENT_CENTER,
+			trash_rect.size.x, 8, Color(0.52, 0.66, 0.7, 0.7))
+
+
+# --- Art des modules --------------------------------------------------------
+
+static func draw_module_art_on(canvas: CanvasItem, module: ShipModule,
+		center: Vector2, art_scale: float, alpha: float, state) -> void:
+	if module == null:
+		return
+	var layers: Array = []
+	for value in HangarAssets.module_layers(module,
+			state.ship_level if state != null else module.level):
+		if typeof(value) != TYPE_DICTIONARY:
+			continue
+		var layer: Dictionary = value
+		var offset: Vector2 = layer.get("offset", Vector2.ZERO)
+		var scale_value: Vector2 = layer.get("scale", Vector2.ONE)
+		# La barre de vie du hangar n'est pas une partie de l'icône boutique.
+		if offset == Vector2(-18, 0) and scale_value == Vector2(1, 1.5):
+			continue
+		layers.append(layer)
+	HangarAssets.draw_layers(canvas, center, layers, art_scale, alpha)
