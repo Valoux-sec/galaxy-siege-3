@@ -19,6 +19,8 @@ var _case_checks := 0
 var _case_failed := 0
 var _case_open := false
 var _hd_turret_art_hashes: Dictionary = {}
+var _controllers: Array[GameController] = []
+var _runtime_modules: Array[GameShipModule] = []
 
 const CONTAINER_TEST_SAVE := "user://game_container_persistence_test.json"
 const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
@@ -64,6 +66,8 @@ func run() -> Dictionary:
 	_test_rifle_hd_shot()
 	_test_rifle_hd_levels()
 	_test_multiple_levels_and_configs()
+	_release_controllers()
+	_release_runtime_modules()
 	return _report()
 
 
@@ -98,7 +102,35 @@ func _controller(state: ShipState, level_x: int = 0, level_y: int = 0,
 		autostart: bool = true) -> GameController:
 	var controller := GameController.new()
 	controller.setup(state, level_x, level_y, autostart)
+	_controllers.append(controller)
 	return controller
+
+
+func _runtime_module(source: ShipModule) -> GameShipModule:
+	# Les tests de tourelles créent des modules hors contrôleur : les suivre
+	# pour couper leur cycle module <-> canon à la fin de la suite.
+	var runtime := GameShipModule.new()
+	runtime.setup(source)
+	_runtime_modules.append(runtime)
+	return runtime
+
+
+func _release_runtime_modules() -> void:
+	for runtime in _runtime_modules:
+		runtime.release()
+	_runtime_modules.clear()
+
+
+func _release_controllers() -> void:
+	# Les contrôleurs de test ne sont montés dans aucun écran : couper leurs
+	# cycles de modules et libérer leurs Effects hors de l'arbre, sinon la suite
+	# laisse 62 CanvasItems et leurs ressources jusqu'à la sortie du process.
+	for controller in _controllers:
+		var detached_effects := controller.effects
+		controller.cleanup()
+		if detached_effects != null and not detached_effects.is_inside_tree():
+			detached_effects.free()
+	_controllers.clear()
 
 
 func _default_state() -> ShipState:
@@ -656,8 +688,7 @@ func _test_charged_laser() -> void:
 	var previous_duration := 0
 	for level in range(5, 11):
 		var source := catalog.make_module(15, level)
-		var runtime := GameShipModule.new()
-		runtime.setup(source)
+		var runtime := _runtime_module(source)
 		_check("niveau %d : type de tir" % level,
 			runtime.uses_charged_laser() == (level >= 6),
 			"chargé=%s" % runtime.uses_charged_laser())
@@ -2575,8 +2606,7 @@ func _test_hd_turret_l1_model() -> void:
 	_check("bouche au bord visible indépendant",
 		right_edge > 0 and absf(measured_edge - metric_muzzle) <= 0.6,
 		"bord %d, %.2f / %.2f" % [right_edge, measured_edge, metric_muzzle])
-	var runtime := GameShipModule.new()
-	runtime.setup(level1)
+	var runtime := _runtime_module(level1)
 	runtime.position = Vector2(120, 200)
 	runtime.gun.angle = -PI / 2.0
 	_check("point de sortie du canon HD",
@@ -2681,8 +2711,7 @@ func _test_hd_turret_l1_model() -> void:
 	# leur canon puis créent un faisceau continu.
 	for other_level in [6, 10]:
 		var other_module := catalog.make_module(15, other_level)
-		var other_laser := GameShipModule.new()
-		other_laser.setup(other_module)
+		var other_laser := _runtime_module(other_module)
 		_check("laser niveau %d passe au faisceau chargé" % other_level,
 			other_laser.uses_charged_laser()
 			and other_laser.charged_laser_beam_frames() > 0)
@@ -2702,8 +2731,7 @@ func _test_aliengun_l1_model() -> void:
 		return
 	var metrics := HangarAssets.hd_turret_override_metrics(module)
 	var muzzle := float(metrics.get("muzzle", 0.0))
-	var runtime := GameShipModule.new()
-	runtime.setup(module)
+	var runtime := _runtime_module(module)
 	runtime.position = Vector2(120, 200)
 	runtime.gun.angle = -PI / 2.0
 	var muzzle_position := runtime.gun.muzzle_position()
@@ -2806,8 +2834,7 @@ func _test_aliengun_hd_levels() -> void:
 				and absf(float(imported_metrics.get("muzzle", 0.0)) - muzzle) <= 0.05,
 				"%s / bouche %s" % [imported_metrics.get("used"),
 					imported_metrics.get("muzzle")])
-		var runtime := GameShipModule.new()
-		runtime.setup(module)
+		var runtime := _runtime_module(module)
 		runtime.gun.angle = -PI / 2.0
 		_check("ALIENGUN niveau %d : point de sortie sur la bouche" % level,
 			is_equal_approx(runtime.gun.shoot_point, muzzle),
@@ -2895,8 +2922,7 @@ func _test_rifle_hd_levels() -> void:
 			muzzle >= 45.0 and muzzle <= 46.5
 			and rear >= -14.5 and rear <= -13.5,
 			"bouche %.2f / arrière %.2f" % [muzzle, rear])
-		var runtime := GameShipModule.new()
-		runtime.setup(rifle)
+		var runtime := _runtime_module(rifle)
 		runtime.gun.angle = -PI / 2.0
 		_check("riffle niveau %d : point de sortie sur la bouche" % level,
 			is_equal_approx(runtime.gun.shoot_point, muzzle),
@@ -2985,8 +3011,7 @@ func _check_hd_turret_model(level: int, pivot_x: float, expected_used: Rect2,
 		_check("bornes identiques via la texture importée du %s" % label,
 			imported_metrics.get("used") == expected,
 			"%s / %s" % [imported_metrics.get("used"), expected])
-	var runtime := GameShipModule.new()
-	runtime.setup(level_module)
+	var runtime := _runtime_module(level_module)
 	runtime.position = Vector2(120, 200)
 	runtime.gun.angle = -PI / 2.0
 	_check("point de sortie du canon du %s" % label,
