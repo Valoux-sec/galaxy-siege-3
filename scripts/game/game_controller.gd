@@ -13,6 +13,7 @@ extends RefCounted
 ## `ProjectileSystem` et les cibles sont les modules de l'étape 4.
 
 signal phase_changed(phase: int)
+signal objective_activated
 
 const FIXED_STEP := 1.0 / 60.0
 const CAMERA_TARGET := Vector2(375, 300)

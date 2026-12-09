@@ -416,7 +416,7 @@
       ],
       "camera": [
         58.0,
-        789.833190917969
+        790.0
       ],
       "ship": {
         "position": [
@@ -448,7 +448,7 @@
           825.0
         ],
         "bounds": 17.0,
-        "hp": 25,
+        "hp": 23,
         "maxHp": 25,
         "active": true,
         "targetable": true,
@@ -457,28 +457,29 @@
       },
       "weapons": {
         "weapons": 5,
-        "withTarget": 2,
-        "ready": 3,
+        "withTarget": 3,
+        "ready": 2,
         "shots": 0,
-        "acquisitions": 5
+        "acquisitions": 4
       },
       "projectiles": {
-        "active": 1,
-        "created": 4,
-        "removed": 3,
-        "shots": 4,
+        "active": 2,
+        "created": 6,
+        "removed": 4,
+        "shots": 6,
         "enemyShots": 0,
         "effects": 0,
         "byType": {
           "15": 2,
-          "36": 2
+          "36": 2,
+          "35": 2
         },
         "cap": 512
       },
       "environment": {
-        "resources": 8,
+        "resources": 7,
         "kinds": {
-          "res_C": 7,
+          "res_C": 6,
           "res_cont": 1
         },
         "crystalsCollected": 1,
@@ -498,7 +499,7 @@
       ],
       "camera": [
         58.0,
-        780.488220214844
+        780.0
       ],
       "ship": {
         "position": [
@@ -530,7 +531,7 @@
           825.0
         ],
         "bounds": 17.0,
-        "hp": 23,
+        "hp": 21,
         "maxHp": 25,
         "active": true,
         "targetable": true,
@@ -545,14 +546,14 @@
         "acquisitions": 1
       },
       "projectiles": {
-        "active": 1,
-        "created": 3,
-        "removed": 2,
-        "shots": 3,
+        "active": 0,
+        "created": 4,
+        "removed": 4,
+        "shots": 4,
         "enemyShots": 0,
-        "effects": 0,
+        "effects": 1,
         "byType": {
-          "10": 3
+          "10": 4
         },
         "cap": 512
       },
@@ -579,7 +580,7 @@
       ],
       "camera": [
         58.0,
-        780.488220214844
+        780.0
       ],
       "ship": {
         "position": [
@@ -611,7 +612,7 @@
           825.0
         ],
         "bounds": 17.0,
-        "hp": 24,
+        "hp": 23,
         "maxHp": 25,
         "active": true,
         "targetable": true,
@@ -623,7 +624,7 @@
         "withTarget": 1,
         "ready": 0,
         "shots": 0,
-        "acquisitions": 2
+        "acquisitions": 1
       },
       "projectiles": {
         "active": 0,
@@ -638,9 +639,9 @@
         "cap": 512
       },
       "environment": {
-        "resources": 7,
+        "resources": 6,
         "kinds": {
-          "res_C": 6,
+          "res_C": 5,
           "res_cont": 1
         },
         "crystalsCollected": 1,
@@ -820,7 +821,7 @@
       ],
       "camera": [
         58.0,
-        789.833190917969
+        790.0
       ],
       "ship": {
         "position": [
@@ -919,7 +920,7 @@
       ],
       "camera": [
         58.0,
-        789.833190917969
+        790.0
       ],
       "ship": {
         "position": [

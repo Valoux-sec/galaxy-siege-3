@@ -8,6 +8,7 @@ extends RefCounted
 ## distinguer un niveau chargé d'un niveau démarré.
 
 signal phase_changed(phase: int)
+signal eventLogged(message: String)
 
 enum Phase { READY, PLAYING, WON, LOST }
 

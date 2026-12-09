@@ -32,6 +32,10 @@ const FARM_EXTRACT_RECT := Rect2(536, 12, 112, 34)
 const WIN_PANEL_RECT := Rect2(158, 70, 504, 340)
 const WIN_SLICE9_ANIM := 10
 const WIN_BTN_ANIM := 144
+const WIN_CARD_SIZE := Vector2(210, 160)
+const WIN_CARD_TOP_LEFT := Vector2(182, 220)
+const WIN_CARD_TOP_RIGHT := Vector2(428, 220)
+const WIN_CARD_BUTTON_Y := 122.0
 
 var controller: GameController = null
 var mouse_position := Vector2.ZERO
@@ -240,3 +244,20 @@ func _draw_centered(texture: Texture2D, at: Vector2, rotation: float,
 	draw_set_transform(at, rotation, scale_value)
 	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+static func reward_card_rect(index: int, count: int) -> Rect2:
+	var origin := WIN_CARD_TOP_LEFT
+	if count <= 1:
+		origin = Vector2(WIN_PANEL_RECT.get_center().x - WIN_CARD_SIZE.x / 2.0,
+			WIN_CARD_TOP_LEFT.y)
+	elif index > 0:
+		origin = WIN_CARD_TOP_RIGHT
+	return Rect2(origin, WIN_CARD_SIZE)
+
+
+static func reward_button_rect(index: int, count: int) -> Rect2:
+	var card := reward_card_rect(index, count)
+	return Rect2(card.get_center().x - WIN_REWARD_BTN_RECT_SIZE.x / 2.0,
+		card.position.y + WIN_CARD_BUTTON_Y - WIN_REWARD_BTN_RECT_SIZE.y / 2.0,
+		WIN_REWARD_BTN_RECT_SIZE.x, WIN_REWARD_BTN_RECT_SIZE.y)
