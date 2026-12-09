@@ -1173,7 +1173,11 @@ static func fuel_tank_art(level: int) -> Dictionary:
 		return {}
 	if _fuel_tanks.has(level):
 		return _fuel_tanks[level] as Dictionary
-	var image := _override_image(FUEL_TANK_PATH % level)
+	# L'art est dessiné à taille fixe (50 x 48) : les mipmaps mélangent le
+	# métal fin aux marges transparentes et le rendent invisible à cette
+	# échelle. On charge donc l'art sans mipmaps ; les masques du verre en
+	# génèrent plus bas.
+	var image := _override_image(FUEL_TANK_PATH % level, false, false)
 	if image == null or image.is_empty():
 		_fuel_tanks[level] = {}
 		return {}
@@ -1186,8 +1190,6 @@ static func fuel_tank_art(level: int) -> Dictionary:
 	if image.get_width() <= 0 or image.get_height() <= 0:
 		_fuel_tanks[level] = {}
 		return {}
-	if not image.has_mipmaps():
-		image.generate_mipmaps()
 	# L'art reste à la résolution du PNG source ; seule la couche de dessin
 	# l'ajuste à FUEL_TANK_DRAW_SIZE, comme les boucliers. Les masques du
 	# verre sont des aplats : 256 px au plus suffisent pour le dessin à 50 px.
