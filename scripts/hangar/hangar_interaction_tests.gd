@@ -1275,9 +1275,15 @@ func _run() -> void:
 					fuel_image.get_pixel(fuel_column, y).a)
 			fuel_glass_alpha = fuel_image.get_pixel(fuel_column,
 				int(fuel_image.get_height() * 0.55)).a
+	# L'échelle est uniforme : l'art garde ses proportions et tient dans la
+	# case, sans être étiré à 50 x 48.
+	var fuel_art_scale: Vector2 = fuel_layers[fuel_art_index].get("scale", Vector2.ONE) \
+		if fuel_art_index >= 0 and fuel_art_index < fuel_layers.size() else Vector2.ONE
 	_check("réservoir du vaisseau : art du tank dessiné au-dessus du remplissage",
 		fuel_art != null and fuel_fill_index >= 0 and fuel_art_index > fuel_fill_index
-		and fuel_art_drawn.is_equal_approx(HangarAssets.FUEL_TANK_DRAW_SIZE)
+		and is_equal_approx(fuel_art_scale.x, fuel_art_scale.y) \
+		and fuel_art_drawn.x <= HangarAssets.FUEL_TANK_DRAW_SIZE.x + 0.01 \
+		and fuel_art_drawn.y <= HangarAssets.FUEL_TANK_DRAW_SIZE.y + 0.01
 		and fuel_metal_alpha >= 0.98 and fuel_glass_alpha > 0.0
 		and fuel_glass_alpha < 0.98,
 		"art %d, remplissage %d, dessin %s, alpha métal %.2f, verre %.2f" % [

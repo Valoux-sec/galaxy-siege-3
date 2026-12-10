@@ -928,7 +928,10 @@ func _module_visual_bottom(module: GameShipModule) -> float:
 			continue
 		var source_rotation := float(layer.get("rotation", 0.0))
 		var layer_rotation := source_rotation + MODULE_ART_ROTATION
-		var size := texture.get_size()
+		# Même taille que celle réellement dessinée : sans `display_size`, un
+		# bouton HD (328 x 328) repoussait le bas du module à 160 px et décollait
+		# le réacteur du vaisseau.
+		var size := HangarAssets.display_size(texture)
 		var half_height := (absf(sin(layer_rotation)) * size.x * scale_value.x \
 			+ absf(cos(layer_rotation)) * size.y * scale_value.y) * 0.5
 		bottom = maxf(bottom, offset.rotated(MODULE_ART_ROTATION).y + half_height)
@@ -1181,7 +1184,11 @@ func _draw_texture_centered(texture: Texture2D, at: Vector2, rotation: float,
 		scale_value: Vector2, tint: Color) -> void:
 	if texture == null:
 		return
-	var natural := texture.get_size()
+	# Taille LOGIQUE, pas celle du PNG : les boutons HD (les modules 55/56/57
+	# et leur châssis) font 328 x 328 à 416 x 400 sur le disque, mais doivent
+	# être dessinés à leur empreinte d'origine (52 x 50 et 41 x 41). La même
+	# règle que `display_size` partout ailleurs.
+	var natural := HangarAssets.display_size(texture)
 	draw_set_transform(at, rotation, scale_value)
 	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
