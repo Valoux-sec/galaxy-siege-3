@@ -251,10 +251,9 @@ func _draw_end_button(font: Font, label := "CONTINUER") -> void:
 	var hovered := WIN_OK_RECT.has_point(mouse_position)
 	var btn := HangarAssets.texture(WIN_BTN_ANIM, 1 if hovered else 0)
 	if hovered:
-		draw_rect(WIN_OK_RECT.grow(4.0), Color(0.35, 1.0, 0.7, 0.22), true)
+		draw_rect(WIN_OK_RECT, Color(0.35, 1.0, 0.7, 0.22), true)
 	if btn != null:
-		_draw_centered(btn, WIN_OK_RECT.get_center(), 0.0,
-			Vector2.ONE * (1.05 if hovered else 1.0), Color.WHITE)
+		SKIN.draw_button(self, btn, WIN_OK_RECT, Color.WHITE)
 	draw_string(font, Vector2(WIN_PANEL_RECT.position.x, 376), label,
 		HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x, 9,
 		Color(0.72, 0.88, 0.94, 0.92))

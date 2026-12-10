@@ -414,7 +414,11 @@ func _capture_rocket(catalog: ModuleCatalog) -> void:
 	# Dégagement réel entre le culot du projectile et le haut du boîtier :
 	# une simple distance au centre ne garantirait pas que le dessin soit
 	# détaché, surtout avec la rotation de la roquette.
-	var projectile_size := projectile_texture.get_size()
+	# La texture est en haute résolution : le contrôle doit mesurer l'image
+	# réellement dessinée, pas les pixels de la source.
+	var projectile_draw_scale := HangarAssets.rocket_hd_factor(active_rocket.level) \
+		* active_rocket.scale
+	var projectile_size := projectile_texture.get_size() * projectile_draw_scale
 	var angle := active_rocket.rotation
 	var half_height := (projectile_size.x * absf(sin(angle))
 		+ projectile_size.y * absf(cos(angle))) * 0.5
@@ -433,8 +437,8 @@ func _capture_rocket(catalog: ModuleCatalog) -> void:
 			or rocket_screen.y + half_height > App.STAGE_SIZE.y:
 		_fail_capture(screen, "roquette hors du viewport : %s" % rocket_screen)
 		return
-	print("[GameRender] roquette : module=%s projectile=%s boîtier=%s dégagement=%.1f" % [
-		loaded_texture.get_size(), projectile_texture.get_size(),
+	print("[GameRender] roquette : module=%s projectile=%s dessin=%s boîtier=%s dégagement=%.1f" % [
+		loaded_texture.get_size(), projectile_texture.get_size(), projectile_size,
 		housing_texture.get_size(), tail_clearance])
 	await _capture(screen, "weapon-rocket-flight", "ROCKET : projectile complet en vol, module vide pendant la recharge")
 	_dispose(screen)
