@@ -736,6 +736,7 @@ func _draw_grabbers() -> void:
 				var claw_rotation := heading
 				if module.level == 1:
 					claw_scale *= 0.5
+					claw_rotation -= PI / 2.0
 				_draw_texture_centered(claw, claw_screen, claw_rotation,
 					claw_scale, Color(1, 1, 1, 1))
 		# TakerMagnet (niveau 4+) : troisième mécanique, et c'est pour cela
