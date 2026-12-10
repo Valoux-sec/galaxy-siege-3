@@ -208,7 +208,26 @@ func _test_interaction() -> void:
 	_screen.set("_selected", Vector2i(4, 0))
 	_screen.call("_refresh")
 	var fuel_info: Label = _screen.get("_info")
-	var fuel_art := HangarAssets.FUEL_TANK_DRAW_SIZE
+	# L'art du réservoir garde ses proportions (échelle uniforme) : la
+	# taille dessinée dépend du PNG, on la calcule comme le fait module_lab
+	# (même règle : la plus grande couche, châssis ignoré).
+	var fuel_module_type := 5
+	# Le catalogue est celui de l'écran : les mêmes modules que dans l'aperçu.
+	var fuel_catalog: ModuleCatalog = _screen.get("catalog")
+	var fuel_module := fuel_catalog.make_module(fuel_module_type, 1) \
+		if fuel_catalog != null else null
+	var fuel_art := Vector2.ZERO
+	if fuel_module != null:
+		for layer_value in HangarAssets.module_layers(fuel_module, fuel_module.level):
+			var layer_map: Dictionary = layer_value as Dictionary
+			var layer_tex: Texture2D = layer_map.get("texture", null)
+			# Le châssis est la plus grande couche, mais ce n'est pas l'art.
+			if layer_tex == null or bool(layer_map.get("base", false)):
+				continue
+			var drawn_fuel := HangarAssets.display_size(layer_tex) \
+				* (layer_map.get("scale", Vector2.ONE) as Vector2)
+			if drawn_fuel.x * drawn_fuel.y > fuel_art.x * fuel_art.y:
+				fuel_art = drawn_fuel
 	var fuel_art_text := "art %d × %d px" % [int(roundf(fuel_art.x)),
 		int(roundf(fuel_art.y))]
 	_check("aperçu FUEL : taille de l'art dessiné",

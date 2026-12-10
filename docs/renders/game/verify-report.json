@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 812,
+  "checks": 813,
   "failures": 0,
   "cases": 37,
   "failureDetails": [],
@@ -87,7 +87,7 @@
     },
     {
       "case": "modules à bouton 55/56/57",
-      "checks": 34,
+      "checks": 35,
       "ok": true
     },
     {

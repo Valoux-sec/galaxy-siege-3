@@ -342,7 +342,10 @@ static func _draw_win_module(overlay: Control, controller: GameController,
 		var texture: Texture2D = layer.get("texture", null)
 		if texture == null:
 			continue
-		var texture_size := texture.get_size()
+		# Taille LOGIQUE du PNG : les modules à bouton (55/56/57) et leur
+		# châssis sont des PNG HD de 328 x 328 à 416 x 400. Les dessiner à leur
+		# taille de fichier faisait déborder l'icône du slot de récompense.
+		var texture_size := HangarAssets.display_size(texture)
 		var layer_scale: Vector2 = layer.get("scale", Vector2.ONE)
 		var icon_offset: Vector2 = layer.get("offset", Vector2.ZERO)
 		# Ignorer la barre de PV statique (même logique que _draw_reward_choice)

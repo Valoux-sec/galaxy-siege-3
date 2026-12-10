@@ -1379,6 +1379,15 @@ func _test_special_modules() -> void:
 		and heal.is_button and call.is_button)
 	_check("couche de bouton dans l'art", _button_layer_count(nuke) == 1
 		and _button_layer_count(heal) == 1 and _button_layer_count(call) == 1)
+	# Les PNG HD des boutons font 328 x 328 (et 416 x 400 pour le châssis) :
+	# dessinés à la taille du fichier, ils recouvraient tout le module. Le
+	# contrôle verrouille la taille logique réellement dessinée.
+	_check("boutons 55/56/57 tenus dans la cellule du module",
+		_button_layers_fit(nuke) and _button_layers_fit(heal)
+		and _button_layers_fit(call),
+		"bombe %s · réparation %s · appel %s" % [
+			str(_drawn_size(nuke, true)), str(_drawn_size(heal, true)),
+			str(_drawn_size(call, true))])
 	_check("clic sur le bouton détecté",
 		controller.pressed_module_button(nuke.position) == nuke)
 	_check("clic hors du bouton ignoré",
@@ -1486,6 +1495,35 @@ func _button_layer_count(module: GameShipModule) -> int:
 		if bool(layer.get("button", false)):
 			count += 1
 	return count
+
+
+func _drawn_size(module: GameShipModule, button_only: bool) -> Vector2:
+	## Taille réellement dessinée d'une couche d'art : `display_size` (la taille
+	## logique du sprite) fois l'échelle de la couche. C'est la seule mesure
+	## juste pour un PNG HD, dont la taille de fichier ne veut rien dire.
+	if module == null:
+		return Vector2.ZERO
+	for value in HangarAssets.module_layers(module.source, module.source.level):
+		var layer := value as Dictionary
+		if button_only != bool(layer.get("button", false)):
+			continue
+		var texture: Texture2D = layer.get("texture", null)
+		if texture == null:
+			continue
+		return HangarAssets.display_size(texture) \
+			* (layer.get("scale", Vector2.ONE) as Vector2)
+	return Vector2.ZERO
+
+
+func _button_layers_fit(module: GameShipModule) -> bool:
+	## Le bouton et son châssis sont des PNG HD (328 x 328 et 416 x 400). Une
+	## fois ramenés à leur empreinte d'origine ils tiennent dans la cellule du
+	## module (52 x 50) ; affichés à la taille du fichier, ils le recouvraient.
+	var button := _drawn_size(module, true)
+	var chassis := _drawn_size(module, false)
+	return button.x > 8.0 and button.y > 8.0 \
+		and button.x <= 52.0 and button.y <= 52.0 \
+		and chassis.x <= 52.0 and chassis.y <= 50.0
 
 
 func _test_defeat() -> void:
