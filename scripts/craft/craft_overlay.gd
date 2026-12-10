@@ -56,12 +56,12 @@ static func desc_portrait_position() -> Vector2:
 ## remplacer par les nœuds du layout. Les fonctions ci-dessus restent
 ## (les tests lisent `CraftOverlay.ok_rect()`), renvoyant désormais ces
 ## variables plutôt que la géométrie en dur.
-static var ADD_RECTS := ADD_RECTS.duplicate()
-static var REMOVE_RECTS := REMOVE_RECTS.duplicate()
-static var SHOP_RECTS := SHOP_RECTS.duplicate()
+static var ADD_RECTS := GEOMETRY.ADD_RECTS.duplicate()
+static var REMOVE_RECTS := GEOMETRY.REMOVE_RECTS.duplicate()
+static var SHOP_RECTS := GEOMETRY.SHOP_RECTS.duplicate()
 static var MAX_PREVIEW_RANGE := GEOMETRY.MAX_PREVIEW_RANGE
-static var OK_RECT := OK_RECT
-static var BACK_RECT := BACK_RECT
+static var OK_RECT := GEOMETRY.ok_rect()
+static var BACK_RECT := GEOMETRY.back_rect()
 static var PREVIEW_POSITION := GEOMETRY.preview_position()
 static var MESSAGE_POSITION := GEOMETRY.message_position()
 static var ENGINEERS_POSITION := GEOMETRY.engineers_position()
