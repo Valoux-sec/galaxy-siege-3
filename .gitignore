@@ -94,3 +94,8 @@ Thumbs.db
 !assets/sprites/protoshield8.png.import
 !assets/sprites/protoshield9.png.import
 !assets/sprites/protoshield10.png.import
+# Effets VFX SmallHit/BigHit (pack fourni) : feuilles et imports versionnés.
+!assets/sprites/vfx/small_hit.png.import
+!assets/sprites/vfx/big_hit.png.import
+!assets/sprites/vfx/explosion_1.png.import
+!assets/sprites/vfx/explosion_2.png.import

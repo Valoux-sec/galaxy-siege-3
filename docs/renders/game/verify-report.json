@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 731,
+  "checks": 773,
   "failures": 0,
-  "cases": 34,
+  "cases": 35,
   "failureDetails": [],
   "caseResults": [
     {
@@ -67,7 +67,7 @@
     },
     {
       "case": "collisions et dégâts",
-      "checks": 7,
+      "checks": 14,
       "ok": true
     },
     {
@@ -82,7 +82,7 @@
     },
     {
       "case": "protoshields HD fournis",
-      "checks": 23,
+      "checks": 37,
       "ok": true
     },
     {
@@ -121,8 +121,13 @@
       "ok": true
     },
     {
+      "case": "nebuleuses de fond",
+      "checks": 4,
+      "ok": true
+    },
+    {
       "case": "ressources graphiques de partie",
-      "checks": 80,
+      "checks": 97,
       "ok": true
     },
     {

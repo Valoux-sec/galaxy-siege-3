@@ -2,12 +2,14 @@ class_name GameEffect
 extends RefCounted
 ## Effet visuel léger (impact, explosion) sans allocation de nœud.
 ##
-## Les animations restent celles de l'APK : `Pic_expl_s` (88), `Pic_explodeMod`
-## (85), `Bullet_shoot` (87). Chaque effet est retiré à la fin de son animation,
-## ce qui évite l'accumulation de nœuds et de textures.
+## Les animations viennent de l'APK : `Pic_explodeMod` (85), `exp_fire` (89),
+## `Bullet_shoot` (87), ou du pack VFX pour les impacts et les explosions
+## (`VfxAssets`). Chaque effet est retiré à la fin de son animation, ce qui
+## évite l'accumulation de nœuds et de textures.
 
 var position := Vector2.ZERO
 var velocity := Vector2.ZERO
+## Texture de l'APK ; -1 pour un effet du pack VFX.
 var texture_id := 88
 var frame_count := 8
 var frame := 0.0
@@ -24,45 +26,49 @@ var finished := false
 ## Animation `shield_f` : l'arc reste accroché à `anchor`, tourné vers
 ## `direction`, et oscille sur `radius` comme le `midX` d'origine.
 var timeline_kind := ""
+## Une des feuilles de `VfxAssets` (impact ou explosion). Vide pour les
+## animations de l'APK ; sinon `frame` avance d'une image par pas de jeu.
+var vfx := ""
 var anchor := Vector2.ZERO
 var direction := Vector2.UP
 var radius := 32.0
 
 
-static func create_hit(at: Vector2, damage: int, direction: Vector2) -> GameEffect:
+static func _create_vfx(kind: String, at: Vector2, scale_value: float) -> GameEffect:
+	## Effet du pack VFX : une image par pas de jeu. L'art contient son propre
+	## fondu, donc on n'ajoute ni transparence ni déplacement.
 	var effect := GameEffect.new()
 	effect.position = at
-	effect.velocity = -direction * (1.0 + minf(3.0, float(damage) * 0.2))
-	effect.texture_id = 88 if damage >= 3 else 87
-	effect.frame_count = 8 if damage >= 3 else 2
-	effect.frame_speed = 0.35
-	effect.max_life = 0.6 if damage >= 3 else 0.2
-	effect.scale = 0.45 + minf(1.2, float(damage) * 0.08)
+	effect.vfx = kind
+	effect.texture_id = -1
+	effect.frame_count = VfxAssets.frame_count(kind)
+	effect.frame_speed = 1.0
+	effect.max_life = float(effect.frame_count) / 60.0
+	effect.scale = scale_value
+	return effect
+
+
+static func create_hit(at: Vector2, damage: int, direction: Vector2) -> GameEffect:
+	## Impact du pack VFX : SmallHit pour les tirs faibles, BigHit dès 3 dégâts.
+	## `direction` reste dans la signature pour les appelants ; l'éclat est
+	## radial, donc la rotation ne dépend que de la position.
+	var big := damage >= 3
+	var effect := _create_vfx(VfxAssets.BIG_HIT if big else VfxAssets.SMALL_HIT,
+		at, 0.85 if big else 0.62)
 	effect.rotation = fposmod(at.x * 0.37 + at.y * 0.11, TAU)
 	return effect
 
 
 static func create_explosion(at: Vector2, scale_value: float = 1.0) -> GameEffect:
-	var effect := GameEffect.new()
-	effect.position = at
-	effect.texture_id = 90
-	effect.frame_count = 6
-	effect.frame_speed = 0.3
-	effect.max_life = 0.9
-	effect.scale = scale_value
-	return effect
+	## Explosion finale du cœur alien : Explosion1 du pack VFX.
+	return _create_vfx(VfxAssets.EXPLOSION_1, at, scale_value)
 
 
 static func create_enemy_explosion(at: Vector2, large: bool = false) -> GameEffect:
-	## Alien.onDie : exp_a_s (88) pour bounds < 20, exp_a_b (91) sinon.
-	var effect := GameEffect.new()
-	effect.position = at
-	effect.texture_id = 91 if large else 88
-	effect.frame_count = 8
-	effect.frame_speed = 0.33
-	effect.max_life = 1.05
-	effect.scale = 1.25 if large else 0.9
-	return effect
+	## Alien.onDie : Explosion2 du pack pour les petits ennemis, Explosion1
+	## pour les gros ennemis et les parties de boss.
+	return _create_vfx(VfxAssets.EXPLOSION_1 if large else VfxAssets.EXPLOSION_2,
+		at, 0.7 if large else 0.5)
 
 
 static func create_module_explosion(at: Vector2) -> GameEffect:
@@ -180,6 +186,10 @@ func update() -> void:
 	life += 1.0 / 60.0
 	if timeline_kind == "shield_f":
 		_update_shield_f()
+	elif not vfx.is_empty():
+		# L'image du pack contient déjà son propre fondu : on ne la teinte pas
+		# et on ne la déplace pas.
+		frame += frame_speed
 	else:
 		frame += frame_speed
 		position += velocity

@@ -2,8 +2,9 @@ class_name GameView
 extends Control
 ## Rendu du monde de jeu : décor, terrain, vaisseau, projectiles et ressources.
 ##
-## Toutes les images proviennent de l'APK via `HangarAssets.texture` ; les
-## modules réutilisent les textures générées à l'étape 2. Le rendu est séparé de
+## Les images viennent de l'APK via `HangarAssets.texture` ; les modules
+## réutilisent les textures générées à l'étape 2. Les impacts et explosions
+## utilisent les feuilles du pack VFX via `VfxAssets`. Le rendu est séparé de
 ## la simulation : `GameView` ne modifie jamais l'état du contrôleur.
 
 const CELL := 50.0
@@ -1124,7 +1125,17 @@ func _draw_effects() -> void:
 		if effect == null:
 			continue
 		var screen := effect.position - controller.camera
-		if screen.x < -80 or screen.y < -80 or screen.x > 900 or screen.y > 560:
+		var margin := 80.0
+		if not effect.vfx.is_empty():
+			# La feuille VFX est plus large que les anciens impacts : le
+			# culling doit couvrir toute la cellule visible.
+			margin = maxf(margin, VfxAssets.cell_size(effect.vfx).length()
+				* effect.scale * 0.5)
+		if screen.x < -margin or screen.y < -margin \
+				or screen.x > 820.0 + margin or screen.y > 480.0 + margin:
+			continue
+		if not effect.vfx.is_empty():
+			_draw_vfx(effect, screen)
 			continue
 		var texture_id := effect.texture_id
 		var frame := clampi(int(effect.frame), 0, effect.frame_count - 1)
@@ -1135,6 +1146,20 @@ func _draw_effects() -> void:
 			Vector2(effect.scale * effect.scale_x, effect.scale * effect.scale_y),
 			Color(effect.tint.r, effect.tint.g, effect.tint.b,
 				effect.alpha * effect.tint.a))
+
+
+func _draw_vfx(effect: GameEffect, screen: Vector2) -> void:
+	var texture := VfxAssets.sheet(effect.vfx)
+	var cell := VfxAssets.cell_size(effect.vfx)
+	if texture == null or cell == Vector2.ZERO:
+		return
+	var source := VfxAssets.frame_region(effect.vfx, int(effect.frame))
+	draw_set_transform(screen, effect.rotation,
+		Vector2(effect.scale * effect.scale_x, effect.scale * effect.scale_y))
+	draw_texture_rect_region(texture, Rect2(-cell / 2.0, cell), source,
+		Color(effect.tint.r, effect.tint.g, effect.tint.b,
+			effect.alpha * effect.tint.a))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_debug_grid() -> void:

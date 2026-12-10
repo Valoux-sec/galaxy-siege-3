@@ -1,0 +1,60 @@
+class_name VfxAssets
+## Feuilles d'effets du pack VFX Free Pack : impacts `Effect_SmallHit`,
+## `Effect_BigHit` et explosions `Effect_Explosion`, `Effect_Explosion2`.
+##
+## Les animations 60 fps sont réunies en grille de 7 colonnes, à 50 % de leur
+## taille d'origine pour les impacts et à 40 % pour les explosions, avec 2 px
+## de marge autour de chaque image. La marge évite que le filtrage linéaire
+## tire les pixels d'une image voisine. Chaque image est affichée une fois par
+## pas de jeu (60 Hz).
+
+const SMALL_HIT := "small_hit"
+const BIG_HIT := "big_hit"
+const EXPLOSION_1 := "explosion_1"
+const EXPLOSION_2 := "explosion_2"
+const COLUMNS := 7
+## `preload` garde les feuilles résidentes : un `load` fait pendant `_draw`
+## renvoyait une texture encore vide au premier impact (rectangle blanc le
+## temps d'une image).
+const SHEETS := {
+	SMALL_HIT: preload("res://assets/sprites/vfx/small_hit.png"),
+	BIG_HIT: preload("res://assets/sprites/vfx/big_hit.png"),
+	EXPLOSION_1: preload("res://assets/sprites/vfx/explosion_1.png"),
+	EXPLOSION_2: preload("res://assets/sprites/vfx/explosion_2.png"),
+}
+## Taille d'une cellule dans la feuille, marges comprises.
+const CELL_SIZES := {
+	SMALL_HIT: Vector2(262.0, 235.0),
+	BIG_HIT: Vector2(262.0, 268.0),
+	EXPLOSION_1: Vector2(210.0, 210.0),
+	EXPLOSION_2: Vector2(146.0, 150.0),
+}
+const FRAME_COUNTS := {
+	SMALL_HIT: 28,
+	BIG_HIT: 22,
+	EXPLOSION_1: 52,
+	EXPLOSION_2: 52,
+}
+
+
+static func sheet(kind: String) -> Texture2D:
+	return SHEETS.get(kind, null) as Texture2D
+
+
+static func cell_size(kind: String) -> Vector2:
+	return CELL_SIZES.get(kind, Vector2.ZERO)
+
+
+static func frame_count(kind: String) -> int:
+	return int(FRAME_COUNTS.get(kind, 0))
+
+
+static func frame_region(kind: String, index: int) -> Rect2:
+	## Rectangle de l'image `index` dans la feuille ; la grille reste ici, pas
+	## dans le rendu.
+	var cell := cell_size(kind)
+	if cell == Vector2.ZERO:
+		return Rect2()
+	var clamped := clampi(index, 0, frame_count(kind) - 1)
+	return Rect2(Vector2(float(clamped % COLUMNS) * cell.x,
+		float(clamped / COLUMNS) * cell.y), cell)
