@@ -1147,6 +1147,8 @@ static func grabber_art(closed: bool) -> Texture2D:
 	## et garde sa haute résolution ; la couche de dessin l'échelle à
 	## GRABBER_DRAW_HEIGHT. La pince ouverte sert pendant la sortie, la pince
 	## fermée au repos, pendant la prise et pendant le retour.
+	## La pointe visible des mâchoires tombe à 402 px du centre du PNG recadré
+	## (860 x 1107), soit 9,08 px une fois dessinée à 25 px de haut.
 	var key := "closed" if closed else "open"
 	if _grabber_textures.has(key):
 		return _grabber_textures[key] as Texture2D
@@ -1181,6 +1183,15 @@ static func grabber_draw_scale() -> Vector2:
 	return Vector2.ONE * (GRABBER_DRAW_HEIGHT / float(art.get_height()))
 
 
+static func grabber_claw_scale(level: int) -> Vector2:
+	## Échelle de l'art de la pince, identique au hangar et en jeu : la pince
+	## fournie du niveau 1 est réduite de moitié dans les deux vues.
+	var scale := grabber_draw_scale()
+	if level == 1:
+		scale *= 0.5
+	return scale
+
+
 static func magnet_art(level: int) -> Texture2D:
 	## Aimant fourni du GRABBER de ce niveau : `MAGNET_OVERRIDES` est la seule
 	## source des niveaux couverts (4 à 10), comme `HD_TURRET_OVERRIDES`.
@@ -1204,6 +1215,19 @@ static func magnet_draw_scale(level: int) -> Vector2:
 	if art == null or art.get_width() <= 0.0:
 		return Vector2.ONE
 	return Vector2.ONE * (MAGNET_TEXTURE_SIZE.x / float(art.get_width()))
+
+
+static func grabber_hold_offset(level: int) -> float:
+	## Distance du centre de la pince à la ressource tenue. Taker.as plaçait
+	## la cible à x = 15 pour l'art d'origine. Ici, la pince fournie du niveau 1
+	## ferme ses mâchoires à 9,08 px du centre : à 15 px le cristal restait
+	## ~6 px devant elles. On le tient donc à hauteur des pointes, pour qu'il
+	## reste visible entre les mâchoires. C'est un choix de rendu assumé.
+	if level == 1:
+		var art := grabber_art(true)
+		if art != null:
+			return art.get_height() * grabber_claw_scale(1).y * (402.0 / 1107.0)
+	return 15.0
 
 
 static func grabber_claw_offsets(level: int) -> Array:
@@ -1600,7 +1624,7 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 	# Niveau 1 : la pince fournie, réduite de moitié. Le PNG ouvre vers la
 	# droite ; -90° de plus que la rotation du module la fait ouvrir vers la
 	# gauche dans le hangar, comme la pince au repos de l'original.
-	var scale := grabber_draw_scale() * 0.5
+	var scale := grabber_claw_scale(1)
 	var rotation := -PI / 2.0
 	for offset in grabber_claw_offsets(1):
 		_add(layers, art, offset, rotation, scale, false, true)

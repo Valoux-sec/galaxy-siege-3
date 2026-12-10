@@ -10,6 +10,12 @@
       "totalPixels": 393600,
       "ok": true
     },
+    "detail-grabber-hold": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 414720,
+      "ok": true
+    },
     "fuel-empty": {
       "diff": 0.0,
       "changedPixels": 0,
@@ -17,6 +23,12 @@
       "ok": true
     },
     "fuel-low": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "grabber-hold": {
       "diff": 0.0,
       "changedPixels": 0,
       "totalPixels": 393600,
@@ -83,8 +95,8 @@
       "ok": true
     },
     "level127": {
-      "diff": 0.000942581300813008,
-      "changedPixels": 371,
+      "diff": 0.0014989837398374,
+      "changedPixels": 590,
       "totalPixels": 393600,
       "ok": true
     },
@@ -113,8 +125,8 @@
       "ok": true
     },
     "weapon-laser": {
-      "diff": 0.0009375,
-      "changedPixels": 369,
+      "diff": 0.00155741869918699,
+      "changedPixels": 613,
       "totalPixels": 393600,
       "ok": true
     },
@@ -125,8 +137,8 @@
       "ok": true
     },
     "weapon-laser-charge": {
-      "diff": 0.000945121951219512,
-      "changedPixels": 372,
+      "diff": 0.00158790650406504,
+      "changedPixels": 625,
       "totalPixels": 393600,
       "ok": true
     },
@@ -143,8 +155,8 @@
       "ok": true
     },
     "weapon-rocket-flight": {
-      "diff": 0.00104674796747967,
-      "changedPixels": 412,
+      "diff": 0.00166158536585366,
+      "changedPixels": 654,
       "totalPixels": 393600,
       "ok": true
     }

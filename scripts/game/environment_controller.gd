@@ -25,8 +25,9 @@ const TAKER2_DRAG := 0.95
 # absolus, pas une distance euclidienne.
 const TAKER_GRAB_DISTANCE := 13.0
 const TAKER_RETURN_DISTANCE := 8.0
-# Taker : la ressource tenue est placée à x = 15 dans la pince.
-const TAKER_HOLD_OFFSET := 15.0
+# Taker : la ressource tenue est placée dans la pince. `grabber_hold_offset`
+# garde x = 15 pour l'art d'origine et ramène la pince fournie du niveau 1 à
+# ses pointes visibles (9,08 px).
 # TakerMagnet : aspiration à 2,5 px par image dans le rayon du module.
 const MAGNET_SPEED := 2.5
 
@@ -380,8 +381,9 @@ func _update_takers(module: GameShipModule, ship: ShipController, state: GameSta
 			taker["pos"] = held_world
 			if node != null:
 				var held_heading := float(taker.get("heading", 0.0)) + art_rotation
+				var held_offset := HangarAssets.grabber_hold_offset(module.level)
 				node.position = held_world + Vector2(cos(held_heading),
-					sin(held_heading)) * TAKER_HOLD_OFFSET
+					sin(held_heading)) * held_offset
 			continue
 		if module.level <= 1:
 			var back := -local
@@ -412,10 +414,11 @@ func _update_takers(module: GameShipModule, ship: ShipController, state: GameSta
 			taker["delay"] = SCAN_INTERVAL
 			continue
 		if node != null:
-			# Taker place la ressource à x = 15 dans la pince : elle suit
-			# l'orientation de la pince (r), pas le fil.
+			# Taker place la ressource dans la pince : elle suit l'orientation
+			# de la pince (r), pas le fil.
 			var heading := float(taker.get("heading", 0.0)) + art_rotation
-			node.position = world + Vector2(cos(heading), sin(heading)) * TAKER_HOLD_OFFSET
+			var hold_offset := HangarAssets.grabber_hold_offset(module.level)
+			node.position = world + Vector2(cos(heading), sin(heading)) * hold_offset
 
 
 func _taker2_step(taker: Dictionary, local: Vector2, destination: Vector2,

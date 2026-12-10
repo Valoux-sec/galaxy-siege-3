@@ -2163,6 +2163,142 @@
         "stateOk": true,
         "imageScale": 0.729166686534882
       }
+    },
+    {
+      "name": "grabber-hold",
+      "file": "grabber-hold.png",
+      "description": "Pince du niveau 1 en retour : cristal tenu entre les mâchoires",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        1035.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1275.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 1,
+        "kinds": {
+          "res_C": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      },
+      "grabber": {
+        "clawScreen": [
+          392.0,
+          175.400024414063
+        ],
+        "headingDegrees": -89.9999974955226,
+        "crystalScreen": [
+          392.0,
+          166.321411132813
+        ],
+        "crystalDrawn": [
+          20.6999988555908,
+          18.8999996185303
+        ],
+        "clawDrawn": [
+          19.4218616485596,
+          25.0
+        ],
+        "holdOffset": 9.07861328125,
+        "drawnOffset": 9.07861328125,
+        "jawTip": 9.0785907804966,
+        "centerPastJaws": 0.00002250075340271,
+        "returnFrames": 2
+      }
+    },
+    {
+      "name": "detail-grabber-hold",
+      "file": "detail-grabber-hold.png",
+      "description": "Pince pendant le retour, agrandissement x6 : cristal et mâchoires",
+      "detailOf": "grabber-hold",
+      "image": [
+        720,
+        576
+      ],
+      "grabber": {
+        "clawScreen": [
+          392.0,
+          175.400024414063
+        ],
+        "headingDegrees": -89.9999974955226,
+        "crystalScreen": [
+          392.0,
+          166.321411132813
+        ],
+        "crystalDrawn": [
+          20.6999988555908,
+          18.8999996185303
+        ],
+        "clawDrawn": [
+          19.4218616485596,
+          25.0
+        ],
+        "holdOffset": 9.07861328125,
+        "drawnOffset": 9.07861328125,
+        "jawTip": 9.0785907804966,
+        "centerPastJaws": 0.00002250075340271,
+        "returnFrames": 2
+      }
     }
   ],
   "failures": 0

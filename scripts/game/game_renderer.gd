@@ -68,6 +68,7 @@ func _run() -> void:
 	await _capture_level127(catalog)
 	await _capture_hud_scales(catalog)
 	await _capture_back_button_states(catalog)
+	await _capture_grabber_hold(catalog)
 
 	var report := {
 		"ok": _failures == 0,
@@ -587,6 +588,163 @@ func _hud_scale_report(screen: GameScreen, size: Vector2i) -> Dictionary:
 		"centered": drawn.get_center().is_equal_approx(frame.get_center()),
 		"hovered": screen._ui_hover == "back",
 	}
+
+
+func _capture_grabber_hold(catalog: ModuleCatalog) -> void:
+	## Pince du niveau 1 pendant le retour : la ressource tenue doit rester
+	## entre les mâchoires. La capture pleine page et l'agrandissement x6 le
+	## montrent, avec la mesure de l'écart en pixels.
+	var state := ShipState.create_demo(catalog)
+	var screen := _new_screen(state)
+	_center(screen)
+	var controller := screen.controller
+	var grabber: GameShipModule = null
+	for value in controller.ship.grabbers():
+		grabber = value as GameShipModule
+		break
+	if grabber == null:
+		_fail_capture(screen, "grappin absent pour la capture de prise")
+		return
+	controller.environment.resources.clear()
+	grabber.current_loading = 0
+	grabber.loaded_items.clear()
+	# Au-dessus du vaisseau, en espace libre : la pince sort de 80 px, dans sa
+	# portée de 90 px, et le cristal reste lisible sur le fond étoilé.
+	var crystal := ResourceNode.new()
+	crystal.setup("res_C", grabber.position + Vector2(0, -80))
+	controller.environment.resources.append(crystal)
+	# La sortie dure ~42 frames (80 px à 1,9 px par frame), puis la pince garde
+	# la ressource 15 frames avant de rentrer. On attend la fin de cette pause
+	# et 2 frames de retour : la capture montre la prise en mouvement, pas la
+	# seule pause immobile.
+	var taker: Dictionary = {}
+	for _index in range(90):
+		controller.environment.update(controller.ship, controller.state)
+		var entries := controller.environment.taker_entries(grabber.id)
+		if entries.is_empty():
+			continue
+		taker = entries[0] as Dictionary
+		if str(taker.get("phase", "")) == "retract" \
+				and int(taker.get("hold", 0)) == 0:
+			break
+	if str(taker.get("phase", "")) != "retract" \
+			or int(taker.get("hold", 15)) != 0:
+		_fail_capture(screen, "pince jamais refermée sur la ressource")
+		return
+	for _index in range(2):
+		controller.environment.update(controller.ship, controller.state)
+	if str(taker.get("phase", "")) != "retract" \
+			or not controller.environment.resources.has(crystal):
+		_fail_capture(screen, "cristal collecté avant la capture")
+		return
+	screen.view.queue_redraw()
+	var art_rotation := controller.ship.rotation + HangarAssets.MODULE_ART_ROTATION
+	var heading := float(taker.get("heading", 0.0)) + art_rotation
+	var claw_world: Vector2 = taker.get("pos", grabber.position)
+	var claw_screen := claw_world - controller.camera
+	var crystal_screen := crystal.position - controller.camera
+	var claw_scale := HangarAssets.grabber_claw_scale(1)
+	var claw_texture := HangarAssets.grabber_art(true)
+	var jaw_tip := _jaw_tip_offset(claw_texture) * claw_scale.x
+	var crystal_texture := HangarAssets.texture(ResourceNode.texture_id(crystal.kind))
+	var crystal_size := Vector2.ZERO
+	if crystal_texture != null:
+		crystal_size = crystal_texture.get_size() * 0.9
+	var claw_drawn := Vector2.ZERO
+	if claw_texture != null:
+		claw_drawn = claw_texture.get_size() * claw_scale
+	var hold_offset := crystal.position.distance_to(claw_world)
+	var drawn_offset := claw_screen.distance_to(crystal_screen)
+	# Deux sources pour la même pointe : le ratio du PNG dans HangarAssets et le
+	# scan alpha ici. Une divergence de plus de 0,5 px rendrait la capture
+	# trompeuse ; on échoue plutôt que de figer une géométrie fausse.
+	var expected_tip := HangarAssets.grabber_hold_offset(1)
+	if absf(jaw_tip - expected_tip) > 0.5:
+		_fail_capture(screen, "pointe des mâchoires à %.2f px, constante %.2f" %
+			[jaw_tip, expected_tip])
+		return
+	if absf(hold_offset - jaw_tip) > 0.5:
+		_fail_capture(screen, "cristal %.2f px hors des mâchoires" %
+			[hold_offset - jaw_tip])
+		return
+	if absf(drawn_offset - hold_offset) > 0.1:
+		_fail_capture(screen, "cristal dessiné à %.2f px, logique à %.2f" %
+			[drawn_offset, hold_offset])
+		return
+	var report := {
+		"clawScreen": [claw_screen.x, claw_screen.y],
+		"headingDegrees": rad_to_deg(heading),
+		"crystalScreen": [crystal_screen.x, crystal_screen.y],
+		"crystalDrawn": [crystal_size.x, crystal_size.y],
+		"clawDrawn": [claw_drawn.x, claw_drawn.y],
+		"holdOffset": hold_offset,
+		"drawnOffset": drawn_offset,
+		"jawTip": jaw_tip,
+		"centerPastJaws": hold_offset - jaw_tip,
+		"returnFrames": 2,
+	}
+	print("[GameRender] pince : cristal à %.1f px du centre, mâchoires à %.1f px (%+.1f), dessin %.1f" %
+		[hold_offset, jaw_tip, hold_offset - jaw_tip, drawn_offset])
+	await _capture(screen, "grabber-hold",
+		"Pince du niveau 1 en retour : cristal tenu entre les mâchoires")
+	if not _captures.is_empty() and str(_captures[-1].get("name", "")) == "grabber-hold":
+		_captures[-1]["grabber"] = report
+	await _capture_grabber_hold_detail(claw_screen, heading, report)
+	_dispose(screen)
+
+
+static func _jaw_tip_offset(texture: Texture2D) -> float:
+	## Distance, en pixels source, du centre de l'image à la pointe visible des
+	## mâchoires. Le PNG de la pince est déjà recadré sur son alpha.
+	if texture == null:
+		return 0.0
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return 0.0
+	var width := image.get_width()
+	var height := image.get_height()
+	for x in range(width - 1, maxi(width - 160, -1), -1):
+		for y in range(height):
+			if image.get_pixel(x, y).a > 0.125:
+				return x - width * 0.5
+	return 0.0
+
+
+func _capture_grabber_hold_detail(claw_screen: Vector2, heading: float,
+		report: Dictionary) -> void:
+	## Agrandissement x6 autour de la pince : à 820 x 480, la pince fait
+	## 19 x 25 px et l'écart de quelques pixels ne se voit pas sur la capture
+	## pleine page. L'image est un recadrage de la capture déjà écrite, donc
+	## elle reste identique d'une exécution à l'autre.
+	var full := Image.load_from_file(output_dir.path_join("grabber-hold.png"))
+	if full == null or full.is_empty():
+		push_error("[GameRender] capture de pince illisible pour l'agrandissement")
+		_failures += 1
+		return
+	var focus := claw_screen + Vector2(cos(heading), sin(heading)) * 7.5
+	var crop_size := Vector2i(120, 96)
+	var crop_pos := Vector2i(
+		int(clampf(focus.x - crop_size.x * 0.5, 0.0,
+			App.STAGE_SIZE.x - crop_size.x)),
+		int(clampf(focus.y - crop_size.y * 0.5, 0.0,
+			App.STAGE_SIZE.y - crop_size.y)))
+	var detail := full.get_region(Rect2i(crop_pos, crop_size))
+	detail.resize(crop_size.x * 6, crop_size.y * 6, Image.INTERPOLATE_NEAREST)
+	var path := output_dir.path_join("detail-grabber-hold.png")
+	var save_error := detail.save_png(path)
+	if save_error != OK:
+		push_error("[GameRender] écriture impossible : %s (%s)" %
+			[path, error_string(save_error)])
+		_failures += 1
+		return
+	_captures.append({
+		"name": "detail-grabber-hold",
+		"file": path.get_file(),
+		"description": "Pince pendant le retour, agrandissement x6 : cristal et mâchoires",
+		"detailOf": "grabber-hold",
+		"image": [detail.get_width(), detail.get_height()],
+		"grabber": report,
+	})
 
 
 func _capture_back_button_states(catalog: ModuleCatalog) -> void:

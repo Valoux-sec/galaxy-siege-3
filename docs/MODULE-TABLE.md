@@ -233,6 +233,12 @@ La pince est fermée au repos, pendant la prise et pendant le retour, ouverte
 pendant la sortie. Le niveau 1 ajoute le fil `filgrabber.png` (1152×864). Les
 niveaux 4 à 10 gardent l'aimant immobile avec la pince fermée.
 
+Pendant le retour, la ressource tenue est dessinée au-dessus de la pince, au
+niveau de ses pointes visibles (9,1 px du centre), et non à x = 15 comme l'art
+d'origine : la pince fournie, réduite de moitié, laissait sinon le cristal
+~5 px devant les mâchoires. `grabber-hold.png` et `detail-grabber-hold.png`
+montrent la prise.
+
 ## ALIENGUN (type `35`)
 
 | niveau | price | HP | delay | bulletsCount | damage | range |

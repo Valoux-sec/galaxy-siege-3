@@ -389,7 +389,7 @@ Résultats :
 | `--verify-hangar-ui` | **293 contrôles, 0 échec**, dont lancement routé |
 | `--verify-data` | 12 JSON, 0 erreur |
 | `--verify-generators` | 72 textures, 0 échec |
-| `--render-game` | 18 captures 820 × 480, 0 échec |
+| `--render-game` | 26 captures, 0 échec |
 | `--render-all` | 11 scènes, 0 échec |
 | `--render-hangar` | 4 captures, 0 échec |
 | `compare_renders.py` | OK |
@@ -430,7 +430,7 @@ vaisseau et les cinq armes de la démo.
 
 ### 13.1 Captures
 
-Les 18 captures de `--render-game` sont dans `docs/renders/game/` :
+Les 26 captures de `--render-game` sont dans `docs/renders/game/` :
 
 - `launch-default.png` — lancement réel du vaisseau par défaut en bas du
   niveau 1 ;
@@ -453,6 +453,8 @@ Les 18 captures de `--render-game` sont dans `docs/renders/game/` :
   `Module_rock` dans l'original ;
 - `weapon-rocket-flight.png` — projectile complet en vol, module vide
   pendant la première moitié de la recharge ;
+- `grabber-hold.png` — pince du niveau 1 pendant le retour, cristal tenu
+  entre les mâchoires ;
 - `victory.png`, `defeat.png` — panneaux de fin ;
 - `level30-catalog.png`, `level127.png` — autres dimensions et configurations.
 
@@ -464,7 +466,8 @@ Autres références dans le même dossier :
 - `render-report.json`, `verify-report.json`, `comparison-report.json`.
 
 Détails agrandis pour inspection : `detail-combat.png`, `detail-rocket.png`,
-`detail-hud-crystal.png`, `detail-hud-back.png`.
+`detail-hud-crystal.png`, `detail-hud-back.png`, `detail-grabber-hold.png`
+(pince et cristal à ×6).
 
 ### 13.2 Comparaison avec l'original
 

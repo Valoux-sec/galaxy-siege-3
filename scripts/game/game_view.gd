@@ -90,9 +90,11 @@ func _draw() -> void:
 	# le vaisseau : elles doivent donc passer au-dessus de la coque et des
 	# modules, notamment pendant le tractage.
 	_draw_resources()
-	# Taker.as ajoute la cible comme enfant de la pince ; le câble et la pince
-	# restent ainsi au-dessus de l'objet tenu.
 	_draw_grabbers()
+	# Taker.as ajoute la cible comme enfant de la pince : la ressource tenue
+	# repasse au-dessus de l'art de la pince, sinon la moitié cachée par
+	# l'anneau laisse un vide entre les mâchoires.
+	_draw_resources(true)
 	_draw_projectiles()
 	_draw_special_waves()
 	_draw_effects()
@@ -242,13 +244,22 @@ func _draw_terrain() -> void:
 					Vector2(TILE_DRAW, TILE_DRAW)), source)
 
 
-func _draw_resources() -> void:
+func _draw_resources(held_only := false) -> void:
+	## Deux passes : les ressources libres sous la pince, les ressources tenues
+	## au-dessus. Un Taker porte sa cible comme un enfant ; l'objet tenu doit
+	## donc rester visible entre les mâchoires, pas disparaître derrière elles.
 	var camera := controller.camera
 	for value in controller.environment.resources:
 		var node := value as ResourceNode
 		if node == null:
 			continue
-		var world := node.position + Vector2(0, sin(node.bob_phase) * 2.5)
+		if (node.state == "tractor") != held_only:
+			continue
+		# Une ressource tenue ne flotte pas : le cristal doit rester fixé dans
+		# les mâchoires pendant toute la rentrée, sans oscillation verticale.
+		var world := node.position
+		if node.state != "tractor":
+			world += Vector2(0, sin(node.bob_phase) * 2.5)
 		var screen := world - camera
 		if screen.x < -50 or screen.y < -50 or screen.x > 870 or screen.y > 530:
 			continue
@@ -827,13 +838,11 @@ func _draw_grabbers() -> void:
 			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
 			var claw := _grabber_claw_texture(module.level, phase == "retract")
 			if claw != null:
-				# La pince fournie du niveau 1 est réduite de moitié. Son PNG
-				# ouvre vers +x, comme `heading` : aucune correction d'angle, sinon
-				# la mâchoire vise 90° à côté de la ressource.
-				# Les niveaux 2-3 gardent l'art d'origine.
-				var claw_scale := HangarAssets.grabber_draw_scale()
-				if module.level == 1:
-					claw_scale *= 0.5
+				# La pince fournie du niveau 1 est réduite de moitié, comme au
+				# hangar. Son PNG ouvre vers +x, comme `heading` : aucune
+				# correction d'angle, sinon la mâchoire vise 90° à côté de la
+				# ressource. Les niveaux 2-3 gardent l'art d'origine.
+				var claw_scale := HangarAssets.grabber_claw_scale(module.level)
 				_draw_texture_centered(claw, claw_screen, heading,
 					claw_scale, Color(1, 1, 1, 1))
 		# TakerMagnet (niveau 4+) : troisième mécanique, et c'est pour cela
