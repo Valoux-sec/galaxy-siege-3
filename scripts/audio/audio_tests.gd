@@ -401,14 +401,17 @@ func _test_gameplay_audio_and_effects() -> void:
 		[GameEffect.create_module_explosion(Vector2.ZERO).texture_id, 85],
 		[GameEffect.create_module_fire(Vector2.ZERO).texture_id, 89],
 		[GameEffect.create_shield_hit(Vector2.ZERO).texture_id, 111],
-		[GameEffect.create_enemy_explosion(Vector2.ZERO, false).texture_id, 88],
-		[GameEffect.create_enemy_explosion(Vector2.ZERO, true).texture_id, 91],
 	]
 	var effects_ok := true
 	for pair in effect_checks:
 		if int(pair[0]) != int(pair[1]):
 			effects_ok = false
 	_check("effets visuels associés aux animations extraites", effects_ok)
+	_check("explosions ennemies sur les feuilles VFX",
+		GameEffect.create_enemy_explosion(Vector2.ZERO, false).vfx
+			== VfxAssets.EXPLOSION_2
+		and GameEffect.create_enemy_explosion(Vector2.ZERO, true).vfx
+			== VfxAssets.EXPLOSION_1)
 	var fuel_controller := GameController.new()
 	fuel_controller.setup(ShipState.create_demo(catalog), 0, 0, true)
 	fuel_controller.ship.current_fuel = 0.0

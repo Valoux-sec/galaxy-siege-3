@@ -272,7 +272,7 @@ func _resolve_objective() -> void:
 	objective.active = false
 	if enemies != null:
 		enemies.finish_boss()
-	projectiles.effects.append(GameEffect.create_explosion(objective.position, 2.0))
+	projectiles.effects.append(GameEffect.create_explosion(objective.position, 1.15))
 	objective_events.append({"type": "destroyed", "frame": state.time_frames})
 	audio_events.append({"id": 50, "volume": 1.0, "delay": 0.65})
 	state.win(true)

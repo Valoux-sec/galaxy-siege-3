@@ -56,3 +56,9 @@ signing.env
 .DS_Store
 Thumbs.db
 *.apk
+
+# Effets VFX SmallHit/BigHit (pack fourni) : feuilles et imports versionnés.
+!assets/sprites/vfx/small_hit.png.import
+!assets/sprites/vfx/big_hit.png.import
+!assets/sprites/vfx/explosion_1.png.import
+!assets/sprites/vfx/explosion_2.png.import

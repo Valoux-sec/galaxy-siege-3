@@ -1,7 +1,7 @@
 {
   "ok": true,
   "step": "7",
-  "checks": 105,
+  "checks": 106,
   "failures": 0,
   "cases": [
     {
@@ -41,7 +41,7 @@
     },
     {
       "case": "gameplay-audio",
-      "checks": 12,
+      "checks": 13,
       "ok": true
     }
   ],

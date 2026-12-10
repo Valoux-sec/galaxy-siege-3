@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 604,
+  "checks": 627,
   "failures": 0,
   "cases": 32,
   "failureDetails": [],
@@ -62,7 +62,7 @@
     },
     {
       "case": "collisions et dégâts",
-      "checks": 7,
+      "checks": 14,
       "ok": true
     },
     {
@@ -112,7 +112,7 @@
     },
     {
       "case": "ressources graphiques de partie",
-      "checks": 65,
+      "checks": 81,
       "ok": true
     },
     {

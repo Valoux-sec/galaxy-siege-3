@@ -860,6 +860,43 @@ func _test_collisions_and_damage() -> void:
 	_check("dégâts appliqués", target.hp == 14, str(target.hp))
 	_check("projectile retiré après impact", controller.projectiles.projectiles.is_empty())
 	_check("effet d'impact créé", controller.projectiles.effects.size() > 0)
+	# Les impacts utilisent les deux animations du pack VFX : SmallHit pour les
+	# tirs faibles, BigHit à partir de 3 dégâts. Chaque image dure un pas de jeu
+	# et l'effet s'arrête à la dernière image de la feuille.
+	var small_hit := GameEffect.create_hit(Vector2.ZERO, 2, Vector2.UP)
+	var big_hit := GameEffect.create_hit(Vector2.ZERO, 3, Vector2.UP)
+	_check("impact faible : SmallHit",
+		small_hit.vfx == VfxAssets.SMALL_HIT
+		and small_hit.frame_count == 28 and small_hit.max_life > 0.0)
+	_check("impact lourd : BigHit",
+		big_hit.vfx == VfxAssets.BIG_HIT
+		and big_hit.frame_count == 22 and big_hit.max_life > 0.0)
+	for _step in range(small_hit.frame_count):
+		small_hit.update()
+	for _step in range(big_hit.frame_count):
+		big_hit.update()
+	_check("SmallHit et BigHit terminés après leur dernière image",
+		small_hit.finished and big_hit.finished)
+	# Les explosions du pack remplacent les petites animations d'alien :
+	# Explosion2 pour les ennemis faibles, Explosion1 pour les gros et le cœur.
+	var small_explosion := GameEffect.create_enemy_explosion(Vector2.ZERO, false)
+	var large_explosion := GameEffect.create_enemy_explosion(Vector2.ZERO, true)
+	var final_explosion := GameEffect.create_explosion(Vector2.ZERO, 1.15)
+	_check("petite explosion : Explosion2",
+		small_explosion.vfx == VfxAssets.EXPLOSION_2
+		and small_explosion.frame_count == 52)
+	_check("grande explosion : Explosion1",
+		large_explosion.vfx == VfxAssets.EXPLOSION_1
+		and large_explosion.frame_count == 52)
+	_check("explosion du cœur : Explosion1",
+		final_explosion.vfx == VfxAssets.EXPLOSION_1
+		and final_explosion.frame_count == 52)
+	for effect in [small_explosion, large_explosion, final_explosion]:
+		for _step in range(effect.frame_count):
+			effect.update()
+	_check("explosions VFX terminées après leur dernière image",
+		small_explosion.finished and large_explosion.finished
+		and final_explosion.finished)
 	var inactive := ObjectiveTarget.new()
 	inactive.setup(Vector2(10, 10))
 	var ignored := inactive.take_damage(5)
@@ -1840,6 +1877,28 @@ func _test_assets() -> void:
 	_check("base dessinée à l'échelle du module",
 		(base_size * HangarAssets.base_draw_scale()).is_equal_approx(Vector2(52, 50)),
 		"%s × %s" % [base_size, HangarAssets.base_draw_scale()])
+	for kind in [VfxAssets.SMALL_HIT, VfxAssets.BIG_HIT,
+			VfxAssets.EXPLOSION_1, VfxAssets.EXPLOSION_2]:
+		var sheet := VfxAssets.sheet(kind)
+		var cell := VfxAssets.cell_size(kind)
+		_check("feuille VFX %s" % kind, sheet != null)
+		_check("feuille VFX %s résidente" % kind,
+			sheet != null and sheet == VfxAssets.sheet(kind))
+		if sheet != null:
+			var rows := ceili(float(VfxAssets.frame_count(kind))
+				/ float(VfxAssets.COLUMNS))
+			_check("taille de la feuille VFX %s" % kind,
+				sheet.get_size().is_equal_approx(
+					Vector2(VfxAssets.COLUMNS * cell.x, rows * cell.y)),
+				"%s" % sheet.get_size())
+			# Une cellule utile doit contenir des pixels opaques : une feuille
+			# blanche ou vide ferait passer les contrôles de taille seuls.
+			var image := sheet.get_image()
+			var cell_image := image.get_region(
+				Rect2i(VfxAssets.frame_region(kind, 8)))
+			_check("cellule VFX %s dessinée" % kind,
+				cell_image.get_used_rect().size.x > 0
+				and cell_image.get_used_rect().size.y > 0)
 	# Réservoir/bouclier de haut niveau : leur art généré grossit avec le
 	# niveau, mais aplyColorsToTexture le découpe à la texture module 52 x 50.
 	# Il reste donc cadré sur la base, sans décalage.
