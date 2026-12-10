@@ -2185,15 +2185,16 @@ func _test_assets() -> void:
 				if not bool(layer.get("grabber", false)):
 					continue
 				grabber_count += 1
-				# Seul le niveau 1 porte la pince fournie, réduite de moitié et
-				# ouverte vers la gauche au repos ; les niveaux 2-3 gardent le drone
-				# d'origine (animation 107) et les niveaux 4-10 leur aimant fourni.
+				# Seul le niveau 1 porte la pince fournie, réduite de moitié.
+				# Aucune couche ne porte de rotation propre : `MODULE_ART_ROTATION`
+				# s'applique à toutes, sinon la pince du niveau 1 s'ouvrait à 90°
+				# du module. Les niveaux 2-3 gardent le drone d'origine
+				# (animation 107) et les niveaux 4-10 leur aimant fourni.
 				var level_art: Texture2D = grabber_closed
 				var level_scale: Vector2 = grabber_scale
 				var level_rotation := 0.0
 				if level == 1:
 					level_scale = grabber_scale * 0.5
-					level_rotation = -PI / 2.0
 				elif level == 2 or level == 3:
 					level_art = HangarAssets.texture(107, 0)
 					level_scale = Vector2.ONE

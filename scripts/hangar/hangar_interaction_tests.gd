@@ -1304,9 +1304,13 @@ func _run() -> void:
 				grabber_art_found = layer.get("texture", null) != null
 				grabber_rotation = HangarAssets.MODULE_ART_ROTATION \
 					+ float(layer.get("rotation", 0.0))
-	_check("grappin : la pince du niveau 1 ouvre vers la gauche au repos",
+	# La pince du niveau 1 ne porte aucune rotation propre : sa couche subit
+	# seulement MODULE_ART_ROTATION, comme les drones des niveaux 2-3 et les
+	# aimants. Le -90° qu'elle portait en plus l'ouvrait à 90° du mauvais côté.
+	_check("grappin : la pince du niveau 1 suit la rotation du module",
 		grabber_module != null and grabber_art_found
-		and absf(fposmod(grabber_rotation, TAU) - PI) < 0.01,
+		and absf(fposmod(grabber_rotation, TAU)
+			- fposmod(HangarAssets.MODULE_ART_ROTATION, TAU)) < 0.01,
 		"rotation %.2f" % grabber_rotation)
 	_check("pastille : niveau 2 affiché",
 		level_overlay.ship_level_text() == "NIV. 2", level_overlay.ship_level_text())

@@ -829,7 +829,9 @@ func _draw_grabbers() -> void:
 			if claw != null:
 				# La pince fournie du niveau 1 est réduite de moitié. Son PNG
 				# ouvre vers +x, comme `heading` : aucune correction d'angle, sinon
-				# la mâchoire vise 90° à côté de la ressource.
+				# la mâchoire vise 90° à côté de la ressource. La couche statique
+				# du hangar suit la même règle : `MODULE_ART_ROTATION` seul, jamais
+				# de -90° en plus, sinon la pince au repos s'ouvre à 90° du module.
 				# Les niveaux 2-3 gardent l'art d'origine.
 				var claw_scale := HangarAssets.grabber_draw_scale()
 				if module.level == 1:
