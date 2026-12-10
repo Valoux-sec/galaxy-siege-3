@@ -96,6 +96,15 @@ func update(frame: int) -> void:
 			pass
 
 
+func debug_stop_spawning() -> void:
+	## Banc de performance : fige le directeur sans supprimer les ennemis déjà
+	## créés. Aucune vague suivante ne doit modifier la population mesurée.
+	finished = true
+	pending.clear()
+	banner = ""
+	banner_frames = 0
+
+
 func after_cleanup(_frame: int) -> void:
 	if finished or phase != "active":
 		return

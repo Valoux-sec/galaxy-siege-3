@@ -28,6 +28,15 @@ var ui: GameUI = null
 var effects_node: Effects = null
 var _stage: Control = null
 var _background: ColorRect = null
+## Le monde et ses VFX de combat sont rendus dans un SubViewport plafonné à
+## 1,4x la taille logique 820 x 480, puis agrandis par la TextureRect. À
+## 1920 x 1200, le stage est étiré 2,34x : dessiner le monde et ses VFX à cette
+## résolution coûtait ~4,5 ms de trop pendant les explosions. Les VFX gardent
+## leur taille, leurs images et leur durée ; le HUD, les pièces et les cris
+## restent dessinés à la résolution du stage.
+const WORLD_RENDER_SCALE_CAP := 1.4
+var _world_viewport: SubViewport = null
+var _world_display: TextureRect = null
 var _render_mode := false
 var _configured := false
 var _accumulator := 0.0
@@ -94,10 +103,27 @@ func _build() -> void:
 	frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
 	_stage.add_child(frame)
 
+	_world_viewport = SubViewport.new()
+	_world_viewport.size = App.STAGE_SIZE
+	_world_viewport.size_2d_override = App.STAGE_SIZE
+	_world_viewport.size_2d_override_stretch = true
+	_world_viewport.transparent_bg = false
+	_world_viewport.disable_3d = true
+	_world_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_stage.add_child(_world_viewport)
+	_world_display = TextureRect.new()
+	_world_display.texture = _world_viewport.get_texture()
+	_world_display.position = Vector2.ZERO
+	_world_display.size = Vector2(App.STAGE_SIZE)
+	_world_display.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_world_display.stretch_mode = TextureRect.STRETCH_SCALE
+	_world_display.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_world_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(_world_display)
 	view = GameView.new()
 	view.position = Vector2.ZERO
 	view.size = Vector2(App.STAGE_SIZE)
-	_stage.add_child(view)
+	_world_viewport.add_child(view)
 
 	ui = GameUI.new()
 	ui.position = Vector2.ZERO
@@ -172,6 +198,43 @@ func _layout_stage() -> void:
 	if _stage == null:
 		return
 	STAGE_LAYOUT.apply(_stage, size)
+	_update_world_resolution()
+
+
+func _update_world_resolution() -> void:
+	## Résolution logique 820 x 480 conservée : seule la résolution du render
+	## target change. Le plafond borne le coût quand la fenêtre agrandit le
+	## stage (2,34x à 1920 x 1200). En dessous du plafond, le rendu reste natif
+	## (aucune perte de netteté sur les petites fenêtres et les captures).
+	if _world_viewport == null:
+		return
+	var stage_scale := maxf(_stage.scale.x, _stage.scale.y)
+	var world_scale := clampf(stage_scale, 0.1, WORLD_RENDER_SCALE_CAP)
+	var target := Vector2i(
+		roundi(float(App.STAGE_SIZE.x) * world_scale),
+		roundi(float(App.STAGE_SIZE.y) * world_scale))
+	## `size` est la résolution du render target ; `size_2d_override` reste la
+	## résolution logique 820 x 480, sinon le monde est réduit dans un coin.
+	if _world_viewport.size != target:
+		_world_viewport.size = target
+	if _world_viewport.size_2d_override != App.STAGE_SIZE:
+		_world_viewport.size_2d_override = App.STAGE_SIZE
+
+
+func debug_render_info() -> Dictionary:
+	## Lecture seule pour le banc de performance : résolution logique du stage,
+	## render target réel du monde et plafond courant.
+	var stage_scale := Vector2.ONE
+	if _stage != null:
+		stage_scale = _stage.scale
+	var world_size := Vector2i.ZERO
+	if _world_viewport != null:
+		world_size = _world_viewport.size
+	return {
+		"stageScale": [snappedf(stage_scale.x, 0.001), snappedf(stage_scale.y, 0.001)],
+		"worldSize": [world_size.x, world_size.y],
+		"worldScaleCap": WORLD_RENDER_SCALE_CAP,
+	}
 
 
 func setup(params: Dictionary) -> void:

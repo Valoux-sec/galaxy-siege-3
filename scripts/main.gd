@@ -14,6 +14,7 @@ const MODULE_LAB_RENDERER := preload("res://scripts/viewer/module_lab_renderer.g
 const MODULE_LAB_TESTS := preload("res://scripts/viewer/module_lab_tests.gd")
 const HANGAR_INTERACTION_TESTS := preload("res://scripts/hangar/hangar_interaction_tests.gd")
 const FARM_TESTS := preload("res://scripts/farm/farm_tests.gd")
+const FARM_BENCH := preload("res://scripts/farm/farm_bench.gd")
 const GAME_TESTS := preload("res://scripts/game/game_tests.gd")
 const GAME_RENDERER := preload("res://scripts/game/game_renderer.gd")
 const ENEMY_TESTS := preload("res://scripts/game/enemy_tests.gd")
@@ -119,6 +120,10 @@ func _ready() -> void:
 
 	if App.render_enemies:
 		add_child(ENEMY_RENDERER.new())
+		return
+
+	if App.bench_farm:
+		add_child(FARM_BENCH.new())
 		return
 
 	if App.render_hangar:

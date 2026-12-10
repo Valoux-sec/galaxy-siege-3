@@ -50,6 +50,16 @@ var verify_game := false
 var farm := false
 var farm_run := false
 var verify_farm := false
+## Banc de performance de la Faille (voir docs/TECHNICAL.md §4.3).
+var bench_farm := false
+var bench_farm_selftest := false
+var bench_enemies := "37,42"
+var bench_seconds := 5.0
+var bench_burst_seconds := 4.0
+var bench_warmup := 2.0
+var bench_seed := 12345
+var bench_size := Vector2i(1920, 1200)
+var bench_output := ""
 var render_game := false
 var game_output := "docs/renders/game"
 var verify_enemies := false
@@ -79,6 +89,8 @@ func _ready() -> void:
 		print("[App] mode vérification des données")
 	if render_all:
 		print("[App] mode rendu de référence -> %s" % render_output)
+	if bench_farm:
+		print("[App] banc de performance de la Faille")
 
 
 func _parse_args(args: PackedStringArray) -> void:
@@ -148,6 +160,33 @@ func _parse_args(args: PackedStringArray) -> void:
 			farm_run = true
 		elif arg == "--verify-farm":
 			verify_farm = true
+		elif arg == "--bench-farm":
+			bench_farm = true
+		elif arg == "--bench-farm-selftest":
+			bench_farm = true
+			bench_farm_selftest = true
+		elif arg.begins_with("--bench-enemies="):
+			bench_enemies = arg.substr("--bench-enemies=".length())
+		elif arg.begins_with("--bench-seconds="):
+			bench_seconds = clampf(arg.substr("--bench-seconds=".length()).to_float(), 1.0, 30.0)
+		elif arg.begins_with("--bench-burst-seconds="):
+			bench_burst_seconds = clampf(
+				arg.substr("--bench-burst-seconds=".length()).to_float(), 1.0, 30.0)
+		elif arg.begins_with("--bench-warmup="):
+			bench_warmup = clampf(arg.substr("--bench-warmup=".length()).to_float(), 0.5, 10.0)
+		elif arg.begins_with("--bench-seed="):
+			bench_seed = int(arg.substr("--bench-seed=".length()))
+		elif arg.begins_with("--bench-size="):
+			var size_text := arg.substr("--bench-size=".length())
+			var separator := size_text.find("x")
+			if separator > 0:
+				var width_value := int(size_text.substr(0, separator))
+				var height_value := int(size_text.substr(separator + 1))
+				if width_value >= 320 and height_value >= 240 \
+						and width_value <= 7680 and height_value <= 4320:
+					bench_size = Vector2i(width_value, height_value)
+		elif arg.begins_with("--bench-output="):
+			bench_output = arg.substr("--bench-output=".length())
 		elif arg.begins_with("--render-game"):
 			render_game = true
 			var game_parts := arg.split("=", true, 1)
@@ -209,7 +248,7 @@ func _parse_args(args: PackedStringArray) -> void:
 		or verify_hangar_ui or verify_map_nav or verify_crystal_return
 		or verify_reward_recovery or verify_game or verify_enemies
 		or verify_progress or verify_audio or verify_screens
-		or verify_modules or verify_ui_geometry or audit_levels)
+		or verify_modules or verify_ui_geometry or audit_levels or bench_farm)
 
 
 func absolute_path(path: String) -> String:

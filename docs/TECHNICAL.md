@@ -249,6 +249,93 @@ build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
   `details`, `level1` = écran de jeu). `docs/renders/godot/` conserve les rendus
   du jeu d'origine, qui servent de référence de *design*, pas de non-régression.
 
+### 4.3 Banc de performance de la Faille
+
+`--bench-farm` monte un vrai écran de Faille, remplit l'arène et mesure le
+rendu d'un combat. Il sert à comparer une optimisation sur la même machine.
+
+```bash
+# Chemin local de l'éditeur ; adapter si Godot est dans le PATH.
+GODOT="${GODOT:-C:/Users/valen/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe}"
+
+# Mesure de référence : 37 et 42 ennemis, 1920 x 1200.
+"$GODOT" --path . --disable-vsync --audio-driver Dummy -- --bench-farm
+
+# Une seule charge, avec un rapport JSON.
+"$GODOT" --path . --disable-vsync --audio-driver Dummy -- \
+  --bench-farm --bench-enemies=37 --bench-output=build/farm-bench.json
+
+# Contrôle logique des compositions et des percentiles, sans GPU.
+"$GODOT" --headless --path . -- --bench-farm-selftest
+```
+
+Le mode performance refuse `--headless` : la mesure porte sur le rendu réel,
+pas sur la simulation. Il force aussi le vsync hors service, `Engine.max_fps =
+0`, coupe le bus audio et demande la fenêtre indiquée. Le mode
+`--bench-farm-selftest` ne rend rien : il vérifie seulement les fonctions de
+calcul du banc.
+
+| Option | Défaut | Rôle |
+|---|---:|---|
+| `--bench-enemies=37,42` | `37,42` | Charges à mesurer (1 à 120). |
+| `--bench-seconds=5` | `5` | Durée du combat actif, en secondes de simulation. |
+| `--bench-burst-seconds=4` | `4` | Durée de la phase avec explosions. |
+| `--bench-warmup=2` | `2` | Échauffement avant chaque scénario. |
+| `--bench-size=1920x1200` | `1920x1200` | Taille de la fenêtre de rendu. |
+| `--bench-seed=12345` | `12345` | Graine de l'arène et des ennemis. |
+| `--bench-output=chemin.json` | aucun | Écrit le rapport JSON complet. |
+
+Le banc utilise le vaisseau de démonstration, arrête le directeur de vagues de
+la Faille et garde une population fixe : PV très élevés, kamikazes désactivés,
+positions recalées toutes les 60 frames de simulation. Le vaisseau est aussi
+protégé pour que la partie ne se termine pas pendant la mesure. La phase active
+laisse le vrai combat se dérouler (tourelles, tirs ennemis, impacts). La phase
+d'explosions ajoute N explosions toutes les 60 frames de simulation, avec
+`GameEffect.create_enemy_explosion`, donc les mêmes feuilles VFX, la même
+taille et la même durée que dans le jeu. Une salve dure 52 frames ; le pic
+d'effets peut dépasser N à cause des impacts du combat en cours.
+
+Répartition : **37 = 22 petits + 9 moyens + 6 gros** (le maximum réel du plan
+de la Faille) ; **42 = 25 petits + 10 moyens + 7 gros** (charge de stress
+synthétique, au-delà du plan réel). Le banc ne change pas l'équilibrage.
+
+Référence mesurée le 10 décembre 2026 à 1920 x 1200, seed 12345, sur un GPU
+Qualcomm Adreno X1-45 via D3D12 (GL Compatibility), sur plusieurs passes
+consécutives avec le protocole par défaut :
+
+| Charge | Combat actif | + salves d'explosions |
+|---|---:|---:|
+| 37 ennemis | 65,6–67,7 FPS médian | 61,0–62,5 FPS |
+| 42 ennemis | 65,5–67,3 FPS | 59,1–61,1 FPS |
+
+Les p99 observés sur ces passes vont de 15,3 à 19,3 ms. La charge à 42
+ennemis est volontairement au-delà du maximum réel : elle peut passer sous
+60 FPS pendant les explosions ; la charge réelle de 37 reste généralement
+au-dessus de 60 FPS. Une passe courte ou une machine chargée peut donner des
+chiffres plus bas : comparer des passes de même durée, sur la même machine.
+
+Ces chiffres sont une référence, pas une garantie : ils varient avec le GPU,
+le pilote, la température et les applications qui utilisent la carte. Garder
+la fenêtre visible et refaire la mesure sur la même machine avant/après une
+optimisation. Le champ `ok` du rapport valide seulement que le scénario s'est
+terminé avec la bonne population et les explosions attendues ; il ne valide
+pas la cible de 60 FPS, qui se lit dans `fpsMedian` et `fpsP99`.
+
+Le JSON contient, pour chaque phase : nombre d'images, FPS moyen/médian/p99,
+latence moyenne/médiane/p95/p99/max, nombre d'images au-dessus de 16,67 ms et
+pic d'effets. Les tailles de fenêtre demandée et réelle sont aussi écrites,
+pour détecter un écran qui refuse 1920 x 1200. Chaque scénario contient aussi
+l'échelle du stage, la taille réelle du render target du monde et le plafond
+courant (`stageScale`, `worldSize`, `worldScaleCap`).
+
+Un intervalle d'image d'au moins 1 s est conservé dans `msMax`, compté dans
+`freezeFrames` et invalide `ok` : un gel rend la mesure non comparable. Les
+intervalles d'au moins 100 ms sont comptés dans `longFrames`.
+
+Comme une partie normale et les suites `--verify-*`, la sortie peut signaler
+des ressources ou des instances ObjectDB encore en vie (caches du projet). Ces
+avertissements de fermeture ne changent ni le rapport ni le code de retour.
+
 ## 5. Exports
 
 ### Windows
@@ -341,7 +428,9 @@ Les empreintes des deux APK, de l'AAB et de la clé de test sont consignées dan
   exclus ou conservés pour la reproductibilité.
 - Dette : les suites de test sont préchargées et compilées dans les exports de
   release. Un build séparé serait préférable avant diffusion large.
-- Dette : aucune instrumentation FPS/mémoire, pas de test Android réel.
+- Dette : pas d'instrumentation FPS permanente ni de suivi mémoire ; le banc
+  `--bench-farm` mesure le rendu à la demande (voir §4.3), mais il n'y a pas de
+test Android réel.
 
 ## 7. Reproductibilité et limites
 
