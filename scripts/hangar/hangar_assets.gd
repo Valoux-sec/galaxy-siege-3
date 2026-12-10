@@ -1273,19 +1273,25 @@ static func fuel_tank_art(level: int) -> Dictionary:
 	# verre sont des aplats : 256 px au plus suffisent pour le dessin à 50 px.
 	var art_width := image.get_width()
 	var art_height := image.get_height()
-	# Le tank doit remplir toute la case (50 x 48) : l'échelle est non uniforme,
-	# sinon un PNG haut et étroit ne dessine qu'une bande de 21 px et le métal
-	# du réservoir se perd dans le châssis.
-	var draw_scale := Vector2(
+	# Échelle UNIFORME, comme les boucliers et les protoboucliers : un PNG
+	# haut et étroit (les niveaux 1 à 5 ont une bbox de 382 x 866 à 484 x 861)
+	# ne doit PAS être étiré pour remplir la case - le métal du réservoir se
+	# déformait. L'art garde ses proportions et tient dans 50 x 48.
+	var draw_scale := Vector2.ONE * minf(
 		FUEL_TANK_DRAW_SIZE.x / float(art_width),
 		FUEL_TANK_DRAW_SIZE.y / float(art_height))
 	var mask_factor := minf(1.0,
 		float(FUEL_TANK_MASK_MAX_SIZE) / float(maxi(art_width, art_height)))
 	var mask_width := maxi(1, int(round(float(art_width) * mask_factor)))
 	var mask_height := maxi(1, int(round(float(art_height) * mask_factor)))
+	# Le masque est l'image d'origine réduite à 256 px au plus. Son échelle est
+	# calculée depuis la taille réelle APRÈS arrondi de mask_width/mask_height :
+	# sans ça, l'arrondi laisse un écart de quelques centièmes de pixel entre le
+	# liquide et le métal qu'il doit couvrir.
+	var drawn_size := Vector2(art_width, art_height) * draw_scale
 	var mask_scale := Vector2(
-		FUEL_TANK_DRAW_SIZE.x / float(mask_width),
-		FUEL_TANK_DRAW_SIZE.y / float(mask_height))
+		drawn_size.x / float(mask_width),
+		drawn_size.y / float(mask_height))
 	var mask_source: Image = image.duplicate() as Image
 	mask_source.resize(mask_width, mask_height, Image.INTERPOLATE_BILINEAR)
 	var source_data: PackedByteArray = mask_source.get_data()

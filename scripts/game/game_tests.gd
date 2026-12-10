@@ -2004,11 +2004,12 @@ func _test_assets() -> void:
 		if content != null:
 			if type_id == 5:
 				var drawn := content.get_size() * content_scale
+				# Échelle uniforme : l'art garde ses proportions et tient dans la
+				# case, sans être étiré (les PNG fournis sont hauts et étroits).
 				content_framed = maxi(content.get_width(), content.get_height()) > 256 \
 					and drawn.x <= HangarAssets.FUEL_TANK_DRAW_SIZE.x + 0.01 \
 					and drawn.y <= HangarAssets.FUEL_TANK_DRAW_SIZE.y + 0.01 \
-					and (is_equal_approx(drawn.x, HangarAssets.FUEL_TANK_DRAW_SIZE.x) \
-						or is_equal_approx(drawn.y, HangarAssets.FUEL_TANK_DRAW_SIZE.y)) \
+					and is_equal_approx(content_scale.x, content_scale.y) \
 					and content_scale.is_equal_approx(
 						HangarAssets.fuel_tank_draw_scale(10))
 			elif type_id == 20:
@@ -2052,10 +2053,9 @@ func _test_assets() -> void:
 			and absf(fuel_mask_drawn.x - fuel_drawn.x) <= 0.05 \
 			and absf(fuel_mask_drawn.y - fuel_drawn.y) <= 0.05 \
 			and fuel_scale.x > 0.0 and fuel_scale.x < 1.0 \
+			and is_equal_approx(fuel_scale.x, fuel_scale.y) \
 			and fuel_drawn.x <= HangarAssets.FUEL_TANK_DRAW_SIZE.x + 0.01 \
-			and fuel_drawn.y <= HangarAssets.FUEL_TANK_DRAW_SIZE.y + 0.01 \
-			and (is_equal_approx(fuel_drawn.x, HangarAssets.FUEL_TANK_DRAW_SIZE.x) \
-				or is_equal_approx(fuel_drawn.y, HangarAssets.FUEL_TANK_DRAW_SIZE.y))
+			and fuel_drawn.y <= HangarAssets.FUEL_TANK_DRAW_SIZE.y + 0.01
 		var fuel_module := catalog.make_module(5, level)
 		var fuel_layers := HangarAssets.module_layers(fuel_module, level)
 		var layers_ok := fuel_layers.size() == 5
