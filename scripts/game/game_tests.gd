@@ -1,5 +1,9 @@
 class_name GameTests
 extends RefCounted
+## Feuilles VFX : chargées par preload, pas par autoload ni class_name
+## (un autoload nommé comme la classe est refusé, et un class_name n'est
+## pas enregistré dans un export PCK).
+const VFX := preload("res://scripts/game/vfx_assets.gd")
 ## Tests déterministes de l'étape 4, sans fenêtre ni dépendance au rendu.
 ##
 ## Lancer :
@@ -946,10 +950,10 @@ func _test_collisions_and_damage() -> void:
 	var small_hit := GameEffect.create_hit(Vector2.ZERO, 2, Vector2.UP)
 	var big_hit := GameEffect.create_hit(Vector2.ZERO, 3, Vector2.UP)
 	_check("impact faible : SmallHit",
-		small_hit.vfx == VfxAssets.SMALL_HIT
+		small_hit.vfx == VFX.SMALL_HIT
 		and small_hit.frame_count == 28 and small_hit.max_life > 0.0)
 	_check("impact lourd : BigHit",
-		big_hit.vfx == VfxAssets.BIG_HIT
+		big_hit.vfx == VFX.BIG_HIT
 		and big_hit.frame_count == 22 and big_hit.max_life > 0.0)
 	for _step in range(small_hit.frame_count):
 		small_hit.update()
@@ -963,13 +967,13 @@ func _test_collisions_and_damage() -> void:
 	var large_explosion := GameEffect.create_enemy_explosion(Vector2.ZERO, true)
 	var final_explosion := GameEffect.create_explosion(Vector2.ZERO, 1.15)
 	_check("petite explosion : Explosion2",
-		small_explosion.vfx == VfxAssets.EXPLOSION_2
+		small_explosion.vfx == VFX.EXPLOSION_2
 		and small_explosion.frame_count == 52)
 	_check("grande explosion : Explosion1",
-		large_explosion.vfx == VfxAssets.EXPLOSION_1
+		large_explosion.vfx == VFX.EXPLOSION_1
 		and large_explosion.frame_count == 52)
 	_check("explosion du cœur : Explosion1",
-		final_explosion.vfx == VfxAssets.EXPLOSION_1
+		final_explosion.vfx == VFX.EXPLOSION_1
 		and final_explosion.frame_count == 52)
 	for effect in [small_explosion, large_explosion, final_explosion]:
 		for _step in range(effect.frame_count):
@@ -1944,25 +1948,25 @@ func _test_assets() -> void:
 	# le SHIELD fourni est un PNG 1024 réduit à 50 px visibles ; le
 	# PROTOSHIELD niveau 10 est généré et découpé à 52 x 50. Tous restent
 	# cadrés sur la base, sans décalage.
-	for kind in [VfxAssets.SMALL_HIT, VfxAssets.BIG_HIT,
-			VfxAssets.EXPLOSION_1, VfxAssets.EXPLOSION_2]:
-		var sheet := VfxAssets.sheet(kind)
-		var cell := VfxAssets.cell_size(kind)
+	for kind in [VFX.SMALL_HIT, VFX.BIG_HIT,
+			VFX.EXPLOSION_1, VFX.EXPLOSION_2]:
+		var sheet := VFX.sheet(kind)
+		var cell := VFX.cell_size(kind)
 		_check("feuille VFX %s" % kind, sheet != null)
 		_check("feuille VFX %s résidente" % kind,
-			sheet != null and sheet == VfxAssets.sheet(kind))
+			sheet != null and sheet == VFX.sheet(kind))
 		if sheet != null:
-			var rows := ceili(float(VfxAssets.frame_count(kind))
-				/ float(VfxAssets.COLUMNS))
+			var rows := ceili(float(VFX.frame_count(kind))
+				/ float(VFX.COLUMNS))
 			_check("taille de la feuille VFX %s" % kind,
 				sheet.get_size().is_equal_approx(
-					Vector2(VfxAssets.COLUMNS * cell.x, rows * cell.y)),
+					Vector2(VFX.COLUMNS * cell.x, rows * cell.y)),
 				"%s" % sheet.get_size())
 			# Une cellule utile doit contenir des pixels opaques : une feuille
 			# blanche ou vide ferait passer les contrôles de taille seuls.
 			var image := sheet.get_image()
 			var cell_image := image.get_region(
-				Rect2i(VfxAssets.frame_region(kind, 8)))
+				Rect2i(VFX.frame_region(kind, 8)))
 			_check("cellule VFX %s dessinée" % kind,
 				cell_image.get_used_rect().size.x > 0
 				and cell_image.get_used_rect().size.y > 0)

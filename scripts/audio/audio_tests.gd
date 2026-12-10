@@ -1,5 +1,9 @@
 class_name AudioTests
 extends RefCounted
+## Feuilles VFX : chargées par preload, pas par autoload ni class_name
+## (un autoload nommé comme la classe est refusé, et un class_name n'est
+## pas enregistré dans un export PCK).
+const VFX := preload("res://scripts/game/vfx_assets.gd")
 ## Vérification déterministe de l'étape 7.
 ##
 ## Lancer :
@@ -409,9 +413,9 @@ func _test_gameplay_audio_and_effects() -> void:
 	_check("effets visuels associés aux animations extraites", effects_ok)
 	_check("explosions ennemies sur les feuilles VFX",
 		GameEffect.create_enemy_explosion(Vector2.ZERO, false).vfx
-			== VfxAssets.EXPLOSION_2
+			== VFX.EXPLOSION_2
 		and GameEffect.create_enemy_explosion(Vector2.ZERO, true).vfx
-			== VfxAssets.EXPLOSION_1)
+			== VFX.EXPLOSION_1)
 	var fuel_controller := GameController.new()
 	fuel_controller.setup(ShipState.create_demo(catalog), 0, 0, true)
 	fuel_controller.ship.current_fuel = 0.0

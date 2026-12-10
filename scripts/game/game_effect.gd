@@ -1,5 +1,9 @@
 class_name GameEffect
 extends RefCounted
+## Feuilles VFX : chargées par preload, pas par autoload ni class_name
+## (un autoload nommé comme la classe est refusé, et un class_name n'est
+## pas enregistré dans un export PCK).
+const VFX := preload("res://scripts/game/vfx_assets.gd")
 ## Effet visuel léger (impact, explosion) sans allocation de nœud.
 ##
 ## Les animations viennent de l'APK : `Pic_explodeMod` (85), `exp_fire` (89),
@@ -41,7 +45,7 @@ static func _create_vfx(kind: String, at: Vector2, scale_value: float) -> GameEf
 	effect.position = at
 	effect.vfx = kind
 	effect.texture_id = -1
-	effect.frame_count = VfxAssets.frame_count(kind)
+	effect.frame_count = VFX.frame_count(kind)
 	effect.frame_speed = 1.0
 	effect.max_life = float(effect.frame_count) / 60.0
 	effect.scale = scale_value
@@ -53,7 +57,7 @@ static func create_hit(at: Vector2, damage: int, direction: Vector2) -> GameEffe
 	## `direction` reste dans la signature pour les appelants ; l'éclat est
 	## radial, donc la rotation ne dépend que de la position.
 	var big := damage >= 3
-	var effect := _create_vfx(VfxAssets.BIG_HIT if big else VfxAssets.SMALL_HIT,
+	var effect := _create_vfx(VFX.BIG_HIT if big else VFX.SMALL_HIT,
 		at, 0.85 if big else 0.62)
 	effect.rotation = fposmod(at.x * 0.37 + at.y * 0.11, TAU)
 	return effect
@@ -61,13 +65,13 @@ static func create_hit(at: Vector2, damage: int, direction: Vector2) -> GameEffe
 
 static func create_explosion(at: Vector2, scale_value: float = 1.0) -> GameEffect:
 	## Explosion finale du cœur alien : Explosion1 du pack VFX.
-	return _create_vfx(VfxAssets.EXPLOSION_1, at, scale_value)
+	return _create_vfx(VFX.EXPLOSION_1, at, scale_value)
 
 
 static func create_enemy_explosion(at: Vector2, large: bool = false) -> GameEffect:
 	## Alien.onDie : Explosion2 du pack pour les petits ennemis, Explosion1
 	## pour les gros ennemis et les parties de boss.
-	return _create_vfx(VfxAssets.EXPLOSION_1 if large else VfxAssets.EXPLOSION_2,
+	return _create_vfx(VFX.EXPLOSION_1 if large else VFX.EXPLOSION_2,
 		at, 0.7 if large else 0.5)
 
 

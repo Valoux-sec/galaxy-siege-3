@@ -97,6 +97,10 @@ const copyTree = (src, dest, predicate, label) => {
 // Données du dépôt (Data/ recursif : JSON de jeu mais aussi Data/ui/*.json)
 fs.rmSync(path.join(workDir, 'Data'), { recursive: true, force: true });
 fs.cpSync(path.join(REPO, 'Data'), path.join(workDir, 'Data'), { recursive: true });
+
+// project.godot aussi : les autoloads y sont déclarés, et un autoload ajouté
+// après l'export n'existe pas dans le PCK d'origine.
+fs.copyFileSync(path.join(REPO, 'project.godot'), path.join(workDir, 'project.godot'));
 const dataCount = (function countJson(dir) {
   let n = 0;
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
