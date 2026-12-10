@@ -1,5 +1,9 @@
 class_name GameView
 extends Control
+## Feuilles VFX : chargées par preload, pas par autoload ni class_name
+## (un autoload nommé comme la classe est refusé, et un class_name n'est
+## pas enregistré dans un export PCK).
+const VFX := preload("res://scripts/game/vfx_assets.gd")
 ## Rendu du monde de jeu : décor, terrain, vaisseau, projectiles et ressources.
 ##
 ## Les images viennent de l'APK via `HangarAssets.texture` ; les modules
@@ -1130,7 +1134,7 @@ func _draw_effects() -> void:
 		if not effect.vfx.is_empty():
 			# La feuille VFX est plus large que les anciens impacts : le
 			# culling doit couvrir toute la cellule visible.
-			margin = maxf(margin, VfxAssets.cell_size(effect.vfx).length()
+			margin = maxf(margin, VFX.cell_size(effect.vfx).length()
 				* effect.scale * 0.5)
 		if screen.x < -margin or screen.y < -margin \
 				or screen.x > 820.0 + margin or screen.y > 480.0 + margin:
@@ -1150,11 +1154,11 @@ func _draw_effects() -> void:
 
 
 func _draw_vfx(effect: GameEffect, screen: Vector2) -> void:
-	var texture := VfxAssets.sheet(effect.vfx)
-	var cell := VfxAssets.cell_size(effect.vfx)
+	var texture := VFX.sheet(effect.vfx)
+	var cell := VFX.cell_size(effect.vfx)
 	if texture == null or cell == Vector2.ZERO:
 		return
-	var source := VfxAssets.frame_region(effect.vfx, int(effect.frame))
+	var source := VFX.frame_region(effect.vfx, int(effect.frame))
 	draw_set_transform(screen, effect.rotation,
 		Vector2(effect.scale * effect.scale_x, effect.scale * effect.scale_y))
 	draw_texture_rect_region(texture, Rect2(-cell / 2.0, cell), source,

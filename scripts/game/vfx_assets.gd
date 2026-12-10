@@ -1,4 +1,7 @@
-class_name VfxAssets
+## Sans class_name : une classe globale Godot n'est enregistrée que dans
+## .godot/global_script_class_cache.cfg, absent d'un export PCK, donc
+## introuvable au chargement (même piège que WaveManager, BossController et
+## FarmRun). Le script est exposé par l'autoload `VfxAssets` de project.godot.
 ## Feuilles d'effets du pack VFX Free Pack : impacts `Effect_SmallHit`,
 ## `Effect_BigHit` et explosions `Effect_Explosion`, `Effect_Explosion2`.
 ##
@@ -10,35 +13,55 @@ class_name VfxAssets
 
 const SMALL_HIT := "small_hit"
 const BIG_HIT := "big_hit"
+const IMPACT := "impact"
 const EXPLOSION_1 := "explosion_1"
 const EXPLOSION_2 := "explosion_2"
 const COLUMNS := 7
-## `preload` garde les feuilles résidentes : un `load` fait pendant `_draw`
-## renvoyait une texture encore vide au premier impact (rectangle blanc le
-## temps d'une image).
-const SHEETS := {
-	SMALL_HIT: preload("res://assets/sprites/vfx/small_hit.png"),
-	BIG_HIT: preload("res://assets/sprites/vfx/big_hit.png"),
-	EXPLOSION_1: preload("res://assets/sprites/vfx/explosion_1.png"),
-	EXPLOSION_2: preload("res://assets/sprites/vfx/explosion_2.png"),
+## Chemins des feuilles. Un `load` direct ne marche pas dans un export PCK pour
+## un PNG (il n'est pas "importé"), et un `load` fait pendant `_draw` renvoyait
+## une texture encore vide au premier impact (rectangle blanc le temps d'une
+## image). Les feuilles sont chargées une fois, à la demande, et gardées en cache.
+const SHEET_PATHS := {
+	SMALL_HIT: "res://assets/sprites/vfx/small_hit.png",
+	BIG_HIT: "res://assets/sprites/vfx/big_hit.png",
+	IMPACT: "res://assets/sprites/vfx/effect_impact.png",
+	EXPLOSION_1: "res://assets/sprites/vfx/explosion_1.png",
+	EXPLOSION_2: "res://assets/sprites/vfx/explosion_2.png",
 }
+static var _sheets: Dictionary = {}
 ## Taille d'une cellule dans la feuille, marges comprises.
 const CELL_SIZES := {
 	SMALL_HIT: Vector2(262.0, 235.0),
 	BIG_HIT: Vector2(262.0, 268.0),
+	IMPACT: Vector2(155.0, 194.0),
 	EXPLOSION_1: Vector2(210.0, 210.0),
 	EXPLOSION_2: Vector2(146.0, 150.0),
 }
 const FRAME_COUNTS := {
 	SMALL_HIT: 28,
 	BIG_HIT: 22,
+	IMPACT: 60,
 	EXPLOSION_1: 52,
 	EXPLOSION_2: 52,
 }
 
 
 static func sheet(kind: String) -> Texture2D:
-	return SHEETS.get(kind, null) as Texture2D
+	if _sheets.has(kind):
+		return _sheets[kind] as Texture2D
+	var path: Variant = SHEET_PATHS.get(kind, "")
+	var texture: Texture2D = null
+	if typeof(path) == TYPE_STRING:
+		# Le PNG source d'abord (chemin hors PCK), puis la ressource importée :
+		# l'ordre qui marche pour les assets ajoutés après l'export, le même que
+		# HangarAssets._override_image.
+		var image := Image.load_from_file(App.absolute_path(str(path)))
+		if (image == null or image.is_empty()) and ResourceLoader.exists(str(path)):
+			texture = ResourceLoader.load(str(path), "Texture2D")
+		if texture == null and image != null and not image.is_empty():
+			texture = ImageTexture.create_from_image(image)
+	_sheets[kind] = texture
+	return texture
 
 
 static func cell_size(kind: String) -> Vector2:
