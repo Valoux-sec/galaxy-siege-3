@@ -252,7 +252,8 @@ build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
 ### 4.3 Banc de performance de la Faille
 
 `--bench-farm` monte un vrai écran de Faille, remplit l'arène et mesure le
-rendu d'un combat. Il sert à comparer une optimisation sur la même machine.
+rendu du combat, des impacts, des boucliers, des faisceaux et du boss. Il sert
+à comparer une optimisation sur la même machine.
 
 ```bash
 # Chemin local de l'éditeur ; adapter si Godot est dans le PATH.
@@ -279,7 +280,8 @@ calcul du banc.
 |---|---:|---|
 | `--bench-enemies=37,42` | `37,42` | Charges à mesurer (1 à 120). |
 | `--bench-seconds=5` | `5` | Durée du combat actif, en secondes de simulation. |
-| `--bench-burst-seconds=4` | `4` | Durée de la phase avec explosions. |
+| `--bench-burst-seconds=4` | `4` | Durée des phases explosions, impacts, boucliers et faisceaux. |
+| `--bench-boss-seconds=4` | `4` | Durée de la phase avec le boss de palier. |
 | `--bench-warmup=2` | `2` | Échauffement avant chaque scénario. |
 | `--bench-size=1920x1200` | `1920x1200` | Taille de la fenêtre de rendu. |
 | `--bench-seed=12345` | `12345` | Graine de l'arène et des ennemis. |
@@ -287,46 +289,101 @@ calcul du banc.
 
 Le banc utilise le vaisseau de démonstration, arrête le directeur de vagues de
 la Faille et garde une population fixe : PV très élevés, kamikazes désactivés,
-positions recalées toutes les 60 frames de simulation. Le vaisseau est aussi
-protégé pour que la partie ne se termine pas pendant la mesure. La phase active
+positions recalées toutes les 60 frames de simulation (le boss de la dernière
+phase garde sa propre trajectoire). Le vaisseau est aussi protégé pour que la
+partie ne se termine pas pendant la mesure. La phase active
 laisse le vrai combat se dérouler (tourelles, tirs ennemis, impacts). La phase
 d'explosions ajoute N explosions toutes les 60 frames de simulation, avec
 `GameEffect.create_enemy_explosion`, donc les mêmes feuilles VFX, la même
 taille et la même durée que dans le jeu. Une salve dure 52 frames ; le pic
 d'effets peut dépasser N à cause des impacts du combat en cours.
 
+La phase d'impacts ajoute N impacts `GameEffect.create_hit` toutes les 12
+frames, avec un tiers de `BigHit` et le reste de `SmallHit` : elle mesure le
+rendu des impacts eux-mêmes, pas seulement les explosions. La phase de
+boucliers lance 12 tirs ennemis toutes les 24 frames juste à l'extérieur des
+champs 20/40 du vaisseau de démonstration ; les tirs entrent dans le disque,
+sont bloqués et renvoyés par le vrai chemin `CollisionSystem.field_entry`,
+puis l'arc `shield_f` est dessiné. La phase de faisceaux crée six faisceaux
+laser de 360 px sur des propriétaires runtime indépendants : ils passent par
+le même `GameProjectile`, le même `ProjectileSystem` et le même rendu
+`GameView` qu'un laser chargé, sans ajouter de modules au vaisseau pour les
+phases suivantes. Les trois phases utilisent `--bench-burst-seconds` ; les
+faisceaux sont retirés avant le boss.
+
+La dernière phase installe un boss de palier isolé avec
+`FarmRun.debug_start_boss(10, 10)`. Le boss garde des PV très élevés et un
+dégât de contact nul, mais ses attaques télégraphiées se résolvent vraiment.
+La phase échoue si aucune attaque n'est résolue ou si le pic d'effets marqués
+`source = "farm_boss"` dépasse `FarmRun.BOSS_VFX_BUDGET` (12). Après la
+fenêtre normale, le banc sature volontairement le budget avec
+`debug_saturate_boss_vfx` : il exige 12 effets vivants, puis encore 12 après
+8 tentatives supplémentaires. Le rapport écrit `bossPatterns`, `bossAttacks`
+(impacts résolus), `bossEffectsPeak`, `bossVfxPeak`, `bossVfxBudget`,
+`bossSaturationPeak`, `bossSaturationAfter` et `budgetOk` dans l'objet `boss`
+du scénario. Avec la durée par défaut de 4 s, seule la nova est jouée ;
+`--bench-boss-seconds=8` ajoute le barrage.
+
 Répartition : **37 = 22 petits + 9 moyens + 6 gros** (le maximum réel du plan
 de la Faille) ; **42 = 25 petits + 10 moyens + 7 gros** (charge de stress
 synthétique, au-delà du plan réel). Le banc ne change pas l'équilibrage.
 
+Les vagues de la Faille sont sans boss, sauf toutes les **5 vagues** : le plan
+ajoute alors un boss en tête (`BOSS_WAVE_INTERVAL`). Il alterne une nova
+(rayon 150, 4 explosions) et un barrage de 3 cercles (rayon 64, 2 explosions
+par cercle). Chaque cercle est annoncé par un remplissage progressif et un arc
+pendant 54 frames (62 et 70 frames pour les deux cercles suivants du barrage) ;
+les explosions texturées du boss sont plafonnées à 12 effets simultanés.
+
 Référence mesurée le 10 décembre 2026 à 1920 x 1200, seed 12345, sur un GPU
-Qualcomm Adreno X1-45 via D3D12 (GL Compatibility), sur plusieurs passes
-consécutives avec le protocole par défaut :
+Qualcomm Adreno X1-45 via D3D12 (GL Compatibility), avec le protocole par
+défaut :
 
-| Charge | Combat actif | + salves d'explosions |
-|---|---:|---:|
-| 37 ennemis | 65,6–67,7 FPS médian | 61,0–62,5 FPS |
-| 42 ennemis | 65,5–67,3 FPS | 59,1–61,1 FPS |
+| Charge | Actif | Explosions | Impacts | Boucliers | Faisceaux | Boss |
+|---|---:|---:|---:|---:|---:|---:|
+| 37 ennemis | 69,1 FPS | 63,0 FPS | 48,5 FPS | 67,1 FPS | 51,4 FPS | 67,1 FPS |
+| 42 ennemis | 68,3 FPS | 62,2 FPS | 46,4 FPS | 65,8 FPS | 51,0 FPS | 64,9 FPS |
 
-Les p99 observés sur ces passes vont de 15,3 à 19,3 ms. La charge à 42
-ennemis est volontairement au-delà du maximum réel : elle peut passer sous
-60 FPS pendant les explosions ; la charge réelle de 37 reste généralement
-au-dessus de 60 FPS. Une passe courte ou une machine chargée peut donner des
-chiffres plus bas : comparer des passes de même durée, sur la même machine.
+Les p99 de cette passe vont de **15,5 à 25,8 ms** ; le maximum est mesuré
+pendant les impacts à 42 ennemis. Les phases d'impacts et de faisceaux sont
+des charges de stress volontairement plus lourdes que le combat normal : elles
+passent sous 60 FPS, mais restent sous le seuil p99 de 33,3 ms. La charge à 42
+ennemis est aussi au-delà du maximum réel du plan de la Faille. Une passe
+courte ou une machine chargée peut donner des chiffres plus bas : comparer des
+passes de même durée, sur la même machine.
+
+Le pic naturel du boss est de **4 VFX** (une nova) ; la saturation forcée du
+banc atteint **12/12**, puis reste à 12 après 8 tentatives supplémentaires dans
+les deux cas. Relancer le banc après ces modifications peut donner des valeurs
+légèrement différentes.
 
 Ces chiffres sont une référence, pas une garantie : ils varient avec le GPU,
 le pilote, la température et les applications qui utilisent la carte. Garder
 la fenêtre visible et refaire la mesure sur la même machine avant/après une
-optimisation. Le champ `ok` du rapport valide seulement que le scénario s'est
-terminé avec la bonne population et les explosions attendues ; il ne valide
-pas la cible de 60 FPS, qui se lit dans `fpsMedian` et `fpsP99`.
+optimisation. Le champ `ok` du rapport valide que le scénario s'est terminé
+avec la bonne population, les explosions attendues, les charges d'impacts, de
+boucliers et de faisceaux, une phase boss dans le budget VFX et un p99
+inférieur ou égal à **33,3 ms** pour chaque phase. Il ne valide pas la cible de
+60 FPS, qui se lit dans `fpsMedian` et `fpsP99`.
 
-Le JSON contient, pour chaque phase : nombre d'images, FPS moyen/médian/p99,
-latence moyenne/médiane/p95/p99/max, nombre d'images au-dessus de 16,67 ms et
-pic d'effets. Les tailles de fenêtre demandée et réelle sont aussi écrites,
-pour détecter un écran qui refuse 1920 x 1200. Chaque scénario contient aussi
-l'échelle du stage, la taille réelle du render target du monde et le plafond
-courant (`stageScale`, `worldSize`, `worldScaleCap`).
+Le seuil p99 est `P99_BUDGET_MS = 33,3 ms`, soit 30 FPS : il cible les 1 %
+d'images les plus lentes, pas le bruit d'une frame à 60 FPS. Chaque objet de
+phase contient `p99BudgetMs` et `p99Ok`; le rapport racine reprend
+`p99BudgetMs`. Un dépassement invalide la phase et le scénario, avec le message
+`p99 … ms > seuil 33.3 ms` dans `error`. Avec moins de 100 images, le p99 est
+très proche du maximum : garder les durées par défaut pour comparer deux
+passes.
+
+Le JSON contient, pour chaque phase active, explosions, impacts, boucliers,
+faisceaux et boss : nombre d'images, FPS moyen/médian/p99, latence
+moyenne/médiane/p95/p99/max, nombre d'images au-dessus de 16,67 ms et pic
+d'effets. Les phases d'effets ajoutent leurs compteurs : `impactBursts`,
+`impactInstances`, `impactPeak`, `shieldBursts`, `shieldInstances`,
+`shieldHits`, `shieldPeak`, `beamCount`, `beamPeak` et `beamFrames`. Les
+tailles de fenêtre demandée et réelle sont aussi écrites, pour détecter un
+écran qui refuse 1920 x 1200. Chaque scénario contient aussi l'échelle du
+stage, la taille réelle du render target du monde et le plafond courant
+(`stageScale`, `worldSize`, `worldScaleCap`).
 
 Un intervalle d'image d'au moins 1 s est conservé dans `msMax`, compté dans
 `freezeFrames` et invalide `ok` : un gel rend la mesure non comparable. Les
@@ -335,6 +392,45 @@ intervalles d'au moins 100 ms sont comptés dans `longFrames`.
 Comme une partie normale et les suites `--verify-*`, la sortie peut signaler
 des ressources ou des instances ObjectDB encore en vie (caches du projet). Ces
 avertissements de fermeture ne changent ni le rapport ni le code de retour.
+
+### 4.4 Alertes hors écran de la Faille
+
+Dans la Faille, le HUD dessine des alertes de bord au-dessus du monde réduit :
+un ennemi vivant hors champ et un tir ennemi entrant hors champ sont comptés
+par bord (haut, droite, bas, gauche). Chaque bord n'affiche qu'un bandeau
+sombre, avec une flèche, un triangle rouge et le nombre d'ennemis, puis un
+losange jaune et le nombre de tirs. Le bandeau indique donc immédiatement
+d'où vient la menace sans ajouter une icône par unité.
+
+Les positions évitent les panneaux de la Faille, la jauge de carburant, le
+bouton retour et le joystick tactile. Le bord droit passe au-dessus ou sous la
+jauge selon la hauteur moyenne des menaces. Les tirs alliés, les tirs qui
+s'éloignent et les tirs réfléchis sont ignorés. Le modèle `farm_alerts.gd` est
+testé par `--verify-farm` ; le banc de la Faille ajoute une sonde déterministe
+(un ennemi au-dessus, un tir entrant à gauche), la rend pendant deux frames,
+puis écrit `topEnemies`, `leftShots` et `ok` dans l'objet `alerts` du scénario.
+
+### 4.5 Économie de l'extraction de la Faille
+
+Le butin de base suit la règle existante : **100 %** à l'extraction, **50 %**
+après une destruction ou un abandon. Le **bonus de risque** est séparé : il
+n'est jamais inclus dans cette décote. Il est versé à **100 %** uniquement
+quand `farm_extract()` termine la Faille ; une destruction ou un abandon le
+perdent entièrement.
+
+Le bonus monte à la fin de chaque vague sans dégât :
+
+```
+gain = floor((2 + min(vague, 30)) × (1 + 0,1 × min(série, 10)))
+```
+
+La série courante vaut donc jusqu'à ×2. La première touche remet la série et
+le bonus à zéro et interdit le gain de la vague en cours ; les vagues suivantes
+peuvent le reconstruire. Le HUD affiche `BONUS DE RISQUE +N · À SÉCURISER`, ou
+l'invite `À GAGNER SANS DÉGÂT` quand il vaut zéro. Le panneau de fin indique si
+ce bonus a été sécurisé ou perdu (`riskBonus`, `riskBonusLost`,
+`riskBonusSecured` dans `farm_result`) ; le montant perdu sur la dernière
+touche reste visible après une destruction.
 
 ## 5. Exports
 

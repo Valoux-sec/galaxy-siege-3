@@ -80,7 +80,11 @@ const ALERT_DURATION := 4.0
 const BACK_HALO_RADIUS := 26.0
 const BACK_HALO_COLOR := Color(0.32, 0.9, 0.7, 0.25)
 const BACK_ALPHA_HOVER := 1.0
+const BACK_ALPHA_PRESSED := 1.0
 const BACK_ALPHA_IDLE := 0.82
+## Appui : l'image est réduite de 6 px de chaque côté, dans le cadre d'origine.
+const BACK_PRESS_INSET := 6.0
+const BACK_HALO_PRESSED_COLOR := Color(0.45, 1.0, 0.8, 0.4)
 const JOYSTICK_CENTER := Vector2(70, 412)
 const JOYSTICK_LIMIT := 46.0
 const JOYSTICK_KNOB_RADIUS := 14

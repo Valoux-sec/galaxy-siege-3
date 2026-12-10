@@ -1599,7 +1599,7 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 		return
 	# Niveau 1 : la pince fournie, réduite de moitié. Le PNG ouvre vers la
 	# droite ; -90° de plus que la rotation du module la fait ouvrir vers la
-	# gauche dans le hangar.
+	# gauche dans le hangar, comme la pince au repos de l'original.
 	var scale := grabber_draw_scale() * 0.5
 	var rotation := -PI / 2.0
 	for offset in grabber_claw_offsets(1):

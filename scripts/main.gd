@@ -17,6 +17,7 @@ const FARM_TESTS := preload("res://scripts/farm/farm_tests.gd")
 const FARM_BENCH := preload("res://scripts/farm/farm_bench.gd")
 const GAME_TESTS := preload("res://scripts/game/game_tests.gd")
 const GAME_RENDERER := preload("res://scripts/game/game_renderer.gd")
+const GAME_GOLDEN := preload("res://scripts/game/game_render_golden.gd")
 const ENEMY_TESTS := preload("res://scripts/game/enemy_tests.gd")
 const ENEMY_RENDERER := preload("res://scripts/game/enemy_renderer.gd")
 const PROGRESS_TESTS := preload("res://scripts/progression/progress_tests.gd")
@@ -29,6 +30,9 @@ const CRYSTAL_RETURN_TESTS := preload("res://scripts/game/crystal_return_tests.g
 const REWARD_RECOVERY_TESTS := preload("res://scripts/game/reward_recovery_tests.gd")
 const UI_GEOMETRY_TESTS := preload("res://scripts/ui/ui_geometry_tests.gd")
 const BACK_DEBOUNCE_MSEC := 250
+## Échéance du rendu enfant : un pilote figé ne doit pas bloquer le parent.
+const RENDER_GAME_TIMEOUT_MSEC := 600000
+const RENDER_GAME_POLL_MSEC := 200
 
 var _last_back_msec := -100000
 var _app_paused := false
@@ -115,7 +119,10 @@ func _ready() -> void:
 		return
 
 	if App.render_game:
-		add_child(GAME_RENDERER.new())
+		if App.render_game_worker:
+			add_child(GAME_RENDERER.new())
+		else:
+			_render_game_with_log_check()
 		return
 
 	if App.render_enemies:
@@ -370,8 +377,184 @@ func _verify_ship_and_quit() -> void:
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 
+func _render_game_with_log_check() -> void:
+	## Le rendu tourne dans un processus enfant : ses erreurs moteur (dont
+	## « resources still in use at exit ») ne sont visibles qu'après sa sortie.
+	## Le parent suit le journal du `--log-file` enfant, l'affiche au fil de
+	## l'eau, et échoue sur toute ligne d'erreur, sur un délai dépassé, sur un
+	## journal absent ou sur un rapport absent/incomplet. L'enfant reste
+	## fenêtré : le pilote « headless » n'émet pas `frame_post_draw` (le rendu
+	## attendrait sans fin) et ne produit aucune image. Sa fenêtre est petite
+	## et ne sert qu'à donner un contexte graphique.
+	var log_path := OS.get_temp_dir().path_join(
+		"galaxy-siege-render-%d.log" % OS.get_process_id())
+	var report_path := App.absolute_path(App.game_output).path_join(
+		"render-report.json")
+	# Le rapport de comparaison ne doit jamais survivre à ce lancement : un
+	# rapport périmé ferait croire à un contrôle frais.
+	var golden_path := App.absolute_path(App.game_output).path_join(
+		"golden-report.json")
+	if FileAccess.file_exists(golden_path):
+		DirAccess.remove_absolute(golden_path)
+	# Un rapport d'une exécution précédente ne doit pas faire passer un enfant
+	# mort trop tôt : seul un rapport réécrit pendant ce lancement compte.
+	var report_mtime := 0
+	if FileAccess.file_exists(report_path):
+		report_mtime = FileAccess.get_modified_time(report_path)
+	if FileAccess.file_exists(log_path):
+		DirAccess.remove_absolute(log_path)
+	var args := ["--path", ProjectSettings.globalize_path("res://"),
+		"--log-file", log_path, "--resolution", "480x270",
+		"--position", "0,0", "--"]
+	if OS.is_stdout_verbose():
+		args.append("--verbose")
+	args.append("--render-game-worker=" + App.game_output)
+	var pid := OS.create_process(OS.get_executable_path(), args, false)
+	if pid <= 0:
+		printerr("[GameRender] lancement du processus enfant impossible.")
+		get_tree().quit(1)
+		return
+	var deadline := Time.get_ticks_msec() + RENDER_GAME_TIMEOUT_MSEC
+	var lines_read := 0
+	var first_error := ""
+	var timed_out := false
+	while true:
+		var step := _read_new_log_lines(log_path, lines_read)
+		lines_read = int(step["next"])
+		if first_error.is_empty():
+			first_error = str(step["error"])
+		if not OS.is_process_running(pid):
+			break
+		if Time.get_ticks_msec() >= deadline:
+			OS.kill(pid)
+			timed_out = true
+			await get_tree().create_timer(0.2).timeout
+			break
+		await get_tree().create_timer(RENDER_GAME_POLL_MSEC / 1000.0).timeout
+	# Dernières lignes écrites entre le dernier sondage et la sortie.
+	var tail := _read_new_log_lines(log_path, lines_read)
+	lines_read = int(tail["next"])
+	if first_error.is_empty():
+		first_error = str(tail["error"])
+	var log_present := FileAccess.file_exists(log_path)
+	var report_fresh := FileAccess.file_exists(report_path) \
+		and FileAccess.get_modified_time(report_path) != report_mtime
+	var report_ok := false
+	var capture_names: Array = []
+	if report_fresh:
+		var parsed: Variant = JSON.parse_string(
+			FileAccess.get_file_as_string(report_path))
+		if parsed is Dictionary:
+			var report_data := parsed as Dictionary
+			report_ok = bool(report_data.get("ok", false))
+			for value in report_data.get("captures", []):
+				if value is Dictionary and value.has("name"):
+					capture_names.append(str(value["name"]))
+	if log_present:
+		DirAccess.remove_absolute(log_path)
+	var compare_ok := true
+	if App.game_compare and report_ok:
+		var compared := _compare_game_captures(capture_names)
+		compare_ok = bool(compared.get("ok", false))
+	var reason := ""
+	if timed_out:
+		reason = "délai de %d s dépassé" % (RENDER_GAME_TIMEOUT_MSEC / 1000)
+	elif not first_error.is_empty():
+		reason = "ligne d'erreur : " + first_error
+	elif not log_present:
+		reason = "journal enfant absent"
+	elif not report_ok:
+		reason = "rapport absent ou incomplet"
+	elif not compare_ok:
+		reason = "comparaison pixel en échec (seuil %.2f %%)" \
+			% (App.game_compare_threshold * 100.0)
+	if not reason.is_empty():
+		printerr("[GameRender] échec : %s" % reason)
+		get_tree().quit(1)
+		return
+	print("[GameRender] rendu enfant terminé, journal sans erreur.")
+	get_tree().quit(0)
+
+
+func _read_new_log_lines(path: String, from_index: int) -> Dictionary:
+	## Imprime les lignes déjà écrites et renvoie l'index suivant avec la
+	## première ligne d'erreur trouvée (chaîne vide s'il n'y en a pas).
+	var lines := _read_text_lines(path)
+	var next := from_index
+	var error := ""
+	while next < lines.size():
+		var line := str(lines[next])
+		next += 1
+		print(line)
+		if error.is_empty() and _is_error_line(line):
+			error = line.strip_edges()
+	return {"next": next, "error": error}
+
+
+func _read_text_lines(path: String) -> PackedStringArray:
+	if not FileAccess.file_exists(path):
+		return PackedStringArray()
+	return FileAccess.get_file_as_string(path).split("\n", false)
+
+
+func _compare_game_captures(names: Array) -> Dictionary:
+	## Compare les captures écrites par l'enfant à la référence figée. Le
+	## rapport est écrit à côté des PNG, dans le dossier de sortie demandé.
+	var output_dir := App.absolute_path(App.game_output)
+	var result := GAME_GOLDEN.compare(output_dir, names,
+		App.absolute_path(GAME_GOLDEN.BASELINE_DIR),
+		App.game_compare_threshold)
+	var file := FileAccess.open(output_dir.path_join("golden-report.json"),
+		FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(result, "  ", false) + "\n")
+		file.close()
+	var captures: Dictionary = result["captures"]
+	if not captures.is_empty():
+		print("[GameRender] comparaison pixel, seuil %.2f %% :" %
+			(App.game_compare_threshold * 100.0))
+		var worst := 0.0
+		for value in captures.keys():
+			var name := str(value)
+			var entry: Dictionary = captures[name]
+			var diff := float(entry.get("diff", 1.0))
+			worst = maxf(worst, diff)
+			print("  %-24s %.4f %s" % [name, diff,
+				"OK" if bool(entry.get("ok", false)) else "ÉCART"])
+		print("[GameRender] écart maximal %.4f / seuil %.4f" % [worst,
+			App.game_compare_threshold])
+	for value in result.get("failures", []):
+		var failure := value as Dictionary
+		if failure == null:
+			continue
+		var detail := str(failure.get("reason", ""))
+		var failure_name := str(failure.get("name", "?"))
+		if failure_name == "*":
+			printerr("[GameRender] comparaison pixel impossible : %s" % detail)
+		elif detail.is_empty():
+			printerr("[GameRender] capture %s : écart %.4f > seuil %.4f" % [
+				failure_name, float(failure.get("diff", 1.0)),
+				App.game_compare_threshold])
+		else:
+			printerr("[GameRender] capture %s : %s" % [failure_name, detail])
+	return result
+
+
+static func _is_error_line(line: String) -> bool:
+	## Godot écrit ses erreurs en tête de ligne ; un chemin nommé « ERROR-case »
+	## ne doit pas faire échouer un rendu propre.
+	var stripped := line.strip_edges()
+	for prefix in ["ERROR:", "USER ERROR:", "SCRIPT ERROR:"]:
+		if stripped.begins_with(prefix):
+			return true
+	return false
+
+
 func _verify_game_and_quit() -> void:
-	var report := GAME_TESTS.new().run()
+	var tests := GAME_TESTS.new()
+	add_child(tests)
+	var report: Dictionary = await tests.run()
+	tests.queue_free()
 	var output := App.absolute_path("docs/renders/game/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)

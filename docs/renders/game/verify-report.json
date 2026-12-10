@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 773,
+  "checks": 812,
   "failures": 0,
-  "cases": 35,
+  "cases": 37,
   "failureDetails": [],
   "caseResults": [
     {
@@ -67,7 +67,7 @@
     },
     {
       "case": "collisions et dégâts",
-      "checks": 14,
+      "checks": 16,
       "ok": true
     },
     {
@@ -127,7 +127,17 @@
     },
     {
       "case": "ressources graphiques de partie",
-      "checks": 97,
+      "checks": 103,
+      "ok": true
+    },
+    {
+      "case": "HUD à l'échelle",
+      "checks": 27,
+      "ok": true
+    },
+    {
+      "case": "comparaison pixel des captures",
+      "checks": 4,
       "ok": true
     },
     {

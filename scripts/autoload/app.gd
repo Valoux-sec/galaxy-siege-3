@@ -56,12 +56,18 @@ var bench_farm_selftest := false
 var bench_enemies := "37,42"
 var bench_seconds := 5.0
 var bench_burst_seconds := 4.0
+var bench_boss_seconds := 4.0
 var bench_warmup := 2.0
 var bench_seed := 12345
 var bench_size := Vector2i(1920, 1200)
 var bench_output := ""
 var render_game := false
+var render_game_worker := false
 var game_output := "docs/renders/game"
+## Comparaison pixel des captures à `docs/renders/game/baseline` : 0,2 % de
+## pixels différents par défaut, seuil réglable et désactivable en CLI.
+var game_compare := true
+var game_compare_threshold := 0.002
 var verify_enemies := false
 var render_enemies := false
 var enemy_output := "docs/renders/enemies"
@@ -172,6 +178,9 @@ func _parse_args(args: PackedStringArray) -> void:
 		elif arg.begins_with("--bench-burst-seconds="):
 			bench_burst_seconds = clampf(
 				arg.substr("--bench-burst-seconds=".length()).to_float(), 1.0, 30.0)
+		elif arg.begins_with("--bench-boss-seconds="):
+			bench_boss_seconds = clampf(
+				arg.substr("--bench-boss-seconds=".length()).to_float(), 1.0, 30.0)
 		elif arg.begins_with("--bench-warmup="):
 			bench_warmup = clampf(arg.substr("--bench-warmup=".length()).to_float(), 0.5, 10.0)
 		elif arg.begins_with("--bench-seed="):
@@ -187,6 +196,17 @@ func _parse_args(args: PackedStringArray) -> void:
 					bench_size = Vector2i(width_value, height_value)
 		elif arg.begins_with("--bench-output="):
 			bench_output = arg.substr("--bench-output=".length())
+		elif arg == "--no-game-compare":
+			game_compare = false
+		elif arg.begins_with("--game-compare-threshold="):
+			game_compare_threshold = clampf(
+				arg.substr("--game-compare-threshold=".length()).to_float(), 0.0, 1.0)
+		elif arg.begins_with("--render-game-worker="):
+			## Interne au lanceur `--render-game` : le parent seul lit le journal
+			## et décide du code de sortie. Ne pas lancer ce drapeau à la main.
+			render_game = true
+			render_game_worker = true
+			game_output = arg.substr("--render-game-worker=".length())
 		elif arg.begins_with("--render-game"):
 			render_game = true
 			var game_parts := arg.split("=", true, 1)

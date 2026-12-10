@@ -50,7 +50,8 @@ var repair_waves: Array = []
 var support_wings: Array = []
 var special_events: Array = []
 var title := ""
-## Mode Faille : aucune planète, aucun objectif, aucun boss. Le directeur de
+## Mode Faille : aucune planète, aucun objectif de campagne ; un boss de
+## palier apparaît toutes les 5 vagues. Le directeur de
 ## vagues de FarmRun remplace WaveManager et les récompenses de campagne.
 var farm_mode := false
 var farm_seed := 0

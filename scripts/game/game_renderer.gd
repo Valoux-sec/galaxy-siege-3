@@ -5,9 +5,18 @@ extends Node
 ## Lancer :
 ##   godot --path . -- --render-game=docs/renders/game
 ##
+## Après le rendu, chaque capture est comparée pixel à pixel à son PNG de
+## `docs/renders/game/baseline/` (0,2 % de pixels différents au maximum,
+## réglable avec `--game-compare-threshold=` et désactivable avec
+## `--no-game-compare`). Après un changement visuel voulu, copier les PNG
+## validés dans `baseline/` pour figer le nouvel état.
+##
 ## Chaque capture part d'un GameState neuf. Le renderer n'utilise jamais le
 ## réseau : il place explicitement le vaisseau, avance un nombre fixe de frames
 ## puis enregistre l'état complet à côté de l'image.
+
+const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
+const HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
 
 var output_dir := "docs/renders/game"
 var _viewport: SubViewport
@@ -57,6 +66,8 @@ func _run() -> void:
 	await _capture_defeat(catalog)
 	await _capture_level30(catalog)
 	await _capture_level127(catalog)
+	await _capture_hud_scales(catalog)
+	await _capture_back_button_states(catalog)
 
 	var report := {
 		"ok": _failures == 0,
@@ -89,8 +100,11 @@ func _new_screen(state: ShipState, level_x: int = 0, level_y: int = 0) -> GameSc
 
 
 func _dispose(screen: GameScreen) -> void:
+	## `free()` immédiat : les captures s'enchaînent et `queue_free()` laissait
+	## les nœuds d'effets vivants jusqu'à la sortie du processus, ce qui
+	## produisait des erreurs « resources still in use at exit ».
 	_viewport.remove_child(screen)
-	screen.queue_free()
+	screen.free()
 
 
 func _center(screen: GameScreen, offset: Vector2 = Vector2(0, 450)) -> void:
@@ -487,6 +501,202 @@ func _capture_level127(catalog: ModuleCatalog) -> void:
 	screen.advance_frames(50)
 	await _capture(screen, "level127", "Niveau 127, 26 x 128 cellules de terrain")
 	_dispose(screen)
+
+
+func _capture_hud_scales(catalog: ModuleCatalog) -> void:
+	var specs := [
+		{"name": "hud-1280x720", "size": Vector2i(1280, 720),
+			"description": "HUD à 1280 x 720 : bouton retour survolé, dans son cadre"},
+		{"name": "hud-1920x1080", "size": Vector2i(1920, 1080),
+			"description": "HUD à 1920 x 1080 : bouton retour survolé, dans son cadre"},
+		{"name": "hud-mobile-720x1280", "size": Vector2i(720, 1280),
+			"description": "HUD mobile 720 x 1280 : bouton retour survolé, dans son cadre"},
+	]
+	for spec in specs:
+		await _capture_hud_scale(catalog, spec)
+
+
+func _capture_hud_scale(catalog: ModuleCatalog, spec: Dictionary) -> void:
+	var size: Vector2i = spec["size"]
+	var previous := _viewport
+	var viewport := SubViewport.new()
+	viewport.size = size
+	viewport.transparent_bg = false
+	viewport.disable_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+	_viewport = viewport
+	var state := ShipState.create_demo(catalog)
+	var screen := GameScreen.new()
+	screen.size = Vector2(size)
+	viewport.add_child(screen)
+	screen.setup({"state": state, "renderMode": true})
+	screen.set_process(false)
+	if screen.controller == null:
+		_fail_capture(screen, "écran HUD %s non initialisé" % spec["name"])
+		viewport.free()
+		_viewport = previous
+		return
+	_center(screen)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var hud_report := _hud_scale_report(screen, size)
+	if not bool(hud_report["texture"]) or not bool(hud_report["insideFrame"]) \
+			or not bool(hud_report["insideViewport"]) \
+			or not bool(hud_report["centered"]) or not bool(hud_report["hovered"]):
+		_fail_capture(screen, "bouton retour hors cadre à %s : %s" %
+			[spec["name"], hud_report])
+		viewport.free()
+		_viewport = previous
+		return
+	var before := _captures.size()
+	await _capture(screen, str(spec["name"]), str(spec["description"]))
+	if _captures.size() > before:
+		_captures[-1]["hud"] = hud_report
+	_dispose(screen)
+	viewport.free()
+	_viewport = previous
+
+
+func _hud_scale_report(screen: GameScreen, size: Vector2i) -> Dictionary:
+	var back_rect := HUD_GEOMETRY.back_rect()
+	var texture := HangarAssets.texture(HUD_GEOMETRY.BACK_TEXTURE)
+	var image := HUD_SKIN.button_image_rect(texture, back_rect)
+	var stage := screen._stage
+	if stage == null:
+		return {"texture": texture != null, "insideFrame": false,
+			"insideViewport": false, "centered": false, "hovered": false}
+	var scale := stage.scale
+	var origin := stage.position
+	var frame := Rect2(origin + back_rect.position * scale, back_rect.size * scale)
+	var drawn := Rect2(origin + image.position * scale, image.size * scale)
+	var viewport_rect := Rect2(Vector2.ZERO, Vector2(size))
+	var center := frame.get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = center
+	screen._gui_input(motion)
+	return {
+		"size": [size.x, size.y],
+		"stageScale": [scale.x, scale.y],
+		"stagePosition": [origin.x, origin.y],
+		"backFrame": [frame.position.x, frame.position.y, frame.size.x, frame.size.y],
+		"backImage": [drawn.position.x, drawn.position.y, drawn.size.x, drawn.size.y],
+		"texture": texture != null,
+		"insideFrame": frame.grow(0.01).encloses(drawn),
+		"insideViewport": viewport_rect.grow(0.01).encloses(frame),
+		"centered": drawn.get_center().is_equal_approx(frame.get_center()),
+		"hovered": screen._ui_hover == "back",
+	}
+
+
+func _capture_back_button_states(catalog: ModuleCatalog) -> void:
+	## Trois états du bouton retour, à la résolution de référence bureau. Chaque
+	## capture part d'un écran neuf et vérifie que l'image dessinée reste dans
+	## le cadre du bouton.
+	var specs := [
+		{"name": "hud-back-idle", "state": "idle",
+			"description": "Bouton retour au repos, pointeur hors du bouton"},
+		{"name": "hud-back-hover", "state": "hover",
+			"description": "Bouton retour survolé, halo allumé"},
+		{"name": "hud-back-pressed", "state": "pressed",
+			"description": "Bouton retour enfoncé, image réduite dans son cadre"},
+	]
+	for spec in specs:
+		await _capture_back_button_state(catalog, spec)
+
+
+func _capture_back_button_state(catalog: ModuleCatalog, spec: Dictionary) -> void:
+	var size := Vector2i(1280, 720)
+	var previous := _viewport
+	var viewport := SubViewport.new()
+	viewport.size = size
+	viewport.transparent_bg = false
+	viewport.disable_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(viewport)
+	_viewport = viewport
+	var state := ShipState.create_demo(catalog)
+	var screen := GameScreen.new()
+	screen.size = Vector2(size)
+	viewport.add_child(screen)
+	screen.setup({"state": state, "renderMode": true})
+	screen.set_process(false)
+	if screen.controller == null:
+		_fail_capture(screen, "écran du bouton retour non initialisé (%s)" % spec["name"])
+		viewport.free()
+		_viewport = previous
+		return
+	_center(screen)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var report := _back_button_state_report(screen, size, str(spec["state"]))
+	var pressed_ok := str(spec["state"]) != "pressed" \
+		or float(report["imageScale"]) <= 0.95
+	if not bool(report["texture"]) or not bool(report["insideFrame"]) \
+			or not bool(report["insideViewport"]) \
+			or not bool(report["centered"]) or not bool(report["stateOk"]) \
+			or not pressed_ok:
+		_fail_capture(screen, "bouton retour %s hors cadre : %s" %
+			[spec["state"], report])
+		viewport.free()
+		_viewport = previous
+		return
+	var before := _captures.size()
+	await _capture(screen, str(spec["name"]), str(spec["description"]))
+	if _captures.size() > before:
+		_captures[-1]["hud"] = report
+	_dispose(screen)
+	viewport.free()
+	_viewport = previous
+
+
+func _back_button_state_report(screen: GameScreen, size: Vector2i,
+		button_state: String) -> Dictionary:
+	var back_rect := HUD_GEOMETRY.back_rect()
+	var texture := HangarAssets.texture(HUD_GEOMETRY.BACK_TEXTURE)
+	var pressed := button_state == "pressed"
+	var target := HUD_SKIN.back_press_rect(back_rect) if pressed else back_rect
+	var image := HUD_SKIN.button_image_rect(texture, target)
+	var stage := screen._stage
+	if stage == null:
+		return {"texture": texture != null, "state": button_state,
+			"stateOk": false, "insideFrame": false, "insideViewport": false,
+			"centered": false, "imageScale": 0.0}
+	var scale := stage.scale
+	var origin := stage.position
+	var frame := Rect2(origin + back_rect.position * scale, back_rect.size * scale)
+	var drawn := Rect2(origin + image.position * scale, image.size * scale)
+	var viewport_rect := Rect2(Vector2.ZERO, Vector2(size))
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(8, 8) if button_state == "idle" else frame.get_center()
+	screen._gui_input(motion)
+	screen.ui.back_pressed = pressed
+	screen.ui.queue_redraw()
+	var hovered := screen._ui_hover == "back"
+	var state_ok := false
+	match button_state:
+		"idle":
+			state_ok = not hovered and not screen.ui.back_pressed
+		"hover":
+			state_ok = hovered and not screen.ui.back_pressed
+		"pressed":
+			state_ok = hovered and screen.ui.back_pressed
+	return {
+		"size": [size.x, size.y],
+		"state": button_state,
+		"stageScale": [scale.x, scale.y],
+		"stagePosition": [origin.x, origin.y],
+		"backFrame": [frame.position.x, frame.position.y, frame.size.x, frame.size.y],
+		"backImage": [drawn.position.x, drawn.position.y, drawn.size.x, drawn.size.y],
+		"texture": texture != null,
+		"insideFrame": back_rect.grow(0.01).encloses(image),
+		"insideViewport": viewport_rect.grow(0.01).encloses(frame),
+		"centered": drawn.get_center().is_equal_approx(frame.get_center()),
+		"hovered": hovered,
+		"pressed": screen.ui.back_pressed,
+		"stateOk": state_ok,
+		"imageScale": image.size.x / maxf(back_rect.size.x, 0.001),
+	}
 
 
 func _capture(screen: GameScreen, name: String, description: String) -> void:

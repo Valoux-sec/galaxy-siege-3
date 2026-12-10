@@ -96,6 +96,8 @@ func _draw() -> void:
 	_draw_projectiles()
 	_draw_special_waves()
 	_draw_effects()
+	_draw_farm_boss_hazards()
+	_draw_farm_boss_bar()
 	if show_debug:
 		_draw_debug_grid()
 
@@ -410,11 +412,26 @@ func _draw_alien(alien: EnemyAlien, screen: Vector2) -> void:
 	if texture == null:
 		return
 	var tint := Color(1, 0.5, 0.5) if alien.damage_flash > 0.0 else Color.WHITE
+	var limb_scale := 1.0
+	if alien.is_farm_boss:
+		# Aura lisible autour du boss mobile, sans nouvelle texture : le coût
+		# reste deux primitives et le boss se distingue des gros aliens.
+		var frames_now := float(controller.state.time_frames)
+		var pulse := 0.9 + 0.1 * sin(frames_now * 0.22)
+		var aura := alien.bounds * alien.visual_scale
+		draw_circle(screen, aura * 1.45 * pulse,
+			Color(0.95, 0.16, 0.08, 0.10), true, -1.0, true)
+		draw_arc(screen, aura * 1.5 * pulse, 0.0, TAU, 40,
+			Color(1.0, 0.38, 0.22, 0.48), 2.0, true)
+		if alien.damage_flash <= 0.0:
+			tint = Color(1.0, 0.8, 0.7, 1.0)
+		limb_scale = alien.visual_scale
 	_draw_texture_centered(texture, screen, alien.rotation,
 		Vector2.ONE * alien.visual_scale, tint)
 	if alien.size >= 64:
 		# AlienPart : bras (42) et mains (40) du grand alien, recolorés par
-		# la matrice du niveau comme aplyColorsToTexture dans l'original.
+		# la matrice du niveau comme aplyColorsToTexture dans l'original. Les
+		# membres suivent l'échelle du boss pour rester solidaires du corps.
 		var part_tint: Color = alien.appearance.get("tint", Color.WHITE) as Color
 		var hand := HangarAssets.texture(40, 0)
 		var neck := HangarAssets.texture(42, 0)
@@ -422,12 +439,12 @@ func _draw_alien(alien: EnemyAlien, screen: Vector2) -> void:
 			var angle: float = alien.rotation + float(side) * 0.55
 			if neck != null:
 				_draw_texture_centered(neck, screen
-					+ Vector2(cos(angle), sin(angle)) * 17.0, angle,
-					Vector2(0.9, 0.9), tint * part_tint)
+					+ Vector2(cos(angle), sin(angle)) * 17.0 * limb_scale, angle,
+					Vector2(0.9, 0.9) * limb_scale, tint * part_tint)
 			if hand != null:
 				_draw_texture_centered(hand, screen
-					+ Vector2(cos(angle), sin(angle)) * 32.0, angle,
-					Vector2(0.85, 0.85), tint * part_tint)
+					+ Vector2(cos(angle), sin(angle)) * 32.0 * limb_scale, angle,
+					Vector2(0.85, 0.85) * limb_scale, tint * part_tint)
 	_draw_enemy_health(alien, screen)
 	if alien.is_shooter:
 		var marker := HangarAssets.texture(87, 0)
@@ -437,6 +454,10 @@ func _draw_alien(alien: EnemyAlien, screen: Vector2) -> void:
 
 
 func _draw_enemy_health(enemy: EnemyBase, screen: Vector2) -> void:
+	var alien := enemy as EnemyAlien
+	if alien != null and alien.is_farm_boss:
+		# Le boss a sa barre pleine largeur en haut de l'écran.
+		return
 	if enemy.max_hp <= 1 or enemy.hp >= enemy.max_hp:
 		return
 	var ratio := clampf(float(enemy.hp) / float(enemy.max_hp), 0.0, 1.0)
@@ -445,6 +466,79 @@ func _draw_enemy_health(enemy: EnemyBase, screen: Vector2) -> void:
 		Color(0, 0, 0, 0.65))
 	draw_rect(Rect2(screen.x - width / 2.0, screen.y - enemy.bounds - 10, width * ratio, 3),
 		Color(1, 0.28, 0.28, 0.95))
+
+
+func _draw_farm_boss_hazards() -> void:
+	## Avertissements des attaques de palier : le cercle se remplit pendant le
+	## délai de garde, puis laisse une onde courte après l'impact. Aucun effet
+	## texturé n'est créé ici : le budget du banc reste réservé aux explosions.
+	var farm := controller.enemies.farm
+	if farm == null:
+		return
+	var font := HangarAssets.font()
+	var frames := float(controller.state.time_frames)
+	for value in farm.boss_attacks:
+		var attack: Variant = value
+		if bool(attack.finished):
+			continue
+		var center: Vector2 = attack.center - controller.camera
+		var radius: float = attack.radius
+		if bool(attack.is_telegraphing()):
+			var progress: float = attack.progress()
+			var pulse := 0.5 + 0.5 * sin(frames * 0.28)
+			draw_circle(center, radius,
+				Color(1.0, 0.12, 0.06, 0.06 + progress * 0.12), true)
+			draw_arc(center, radius, 0.0, TAU, 64,
+				Color(1.0, 0.34, 0.18, 0.42 + progress * 0.35), 2.0, true)
+			draw_arc(center, radius * (0.45 + progress * 0.45), -PI / 2.0,
+				-PI / 2.0 + TAU * maxf(progress, 0.03), 48,
+				Color(1.0, 0.72, 0.38, 0.55 + 0.3 * pulse), 3.0, true)
+			# Quatre repères fixes : la zone dangereuse reste lisible même
+			# quand le remplissage passe sous le vaisseau.
+			for tick in range(4):
+				var angle := float(tick) * PI / 2.0 + PI / 4.0
+				var inner := center + Vector2(cos(angle), sin(angle)) * (radius - 5.0)
+				var outer := center + Vector2(cos(angle), sin(angle)) * (radius + 5.0)
+				draw_line(inner, outer, Color(1.0, 0.55, 0.3, 0.75), 2.0, true)
+			var text_color := Color(1.0, 0.78, 0.52, 0.9)
+			# Garde le nom de l'attaque dans l'écran, y compris pour une nova
+			# centrée près du bord haut.
+			var label_x := clampf(center.x - 80.0, 0.0, 660.0)
+			var label_y := clampf(center.y - radius - 9.0, 54.0, 470.0)
+			draw_string(font, Vector2(label_x, label_y),
+				str(attack.label()), HORIZONTAL_ALIGNMENT_CENTER, 160.0, 10,
+				text_color)
+		else:
+			var impact: float = attack.impact_progress()
+			var alpha := maxf(0.0, 1.0 - impact)
+			draw_circle(center, radius * (1.0 + impact * 0.28),
+				Color(1.0, 0.52, 0.16, alpha * 0.42), false, 3.0, true)
+			draw_circle(center, radius * 0.72 * (1.0 + impact * 0.15),
+				Color(1.0, 0.78, 0.38, alpha * 0.22), true)
+
+
+func _draw_farm_boss_bar() -> void:
+	var farm := controller.enemies.farm
+	if farm == null or farm.boss == null or not farm.boss.alive():
+		return
+	var boss := farm.boss
+	var ratio := clampf(float(boss.hp) / float(maxi(1, boss.max_hp)), 0.0, 1.0)
+	var font := HangarAssets.font()
+	var width := 320.0
+	var left := (820.0 - width) / 2.0
+	# Bandeau sombre : le titre et les PV restent lisibles même quand le
+	# boss passe derrière eux.
+	draw_rect(Rect2(left - 8.0, 4.0, width + 16.0, 44.0),
+		Color(0.02, 0.03, 0.05, 0.62), true)
+	draw_string(font, Vector2(left, 16.0),
+		"BOSS DE PALIER · VAGUE %d" % farm.wave,
+		HORIZONTAL_ALIGNMENT_CENTER, width, 10, Color(1.0, 0.66, 0.5, 0.95))
+	draw_rect(Rect2(left, 21.0, width, 9.0), Color(0.02, 0.03, 0.05, 0.88), true)
+	draw_rect(Rect2(left, 21.0, width * ratio, 9.0),
+		Color(0.92, 0.24, 0.16, 0.96), true)
+	draw_rect(Rect2(left, 21.0, width, 9.0), Color(1.0, 0.58, 0.38, 0.5), false, 1.0)
+	draw_string(font, Vector2(left, 42.0), "%d / %d PV" % [boss.hp, boss.max_hp],
+		HORIZONTAL_ALIGNMENT_CENTER, width, 8, Color(1.0, 0.78, 0.66, 0.8))
 
 
 func _draw_boss_hazards() -> void:
@@ -733,15 +827,14 @@ func _draw_grabbers() -> void:
 			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
 			var claw := _grabber_claw_texture(module.level, phase == "retract")
 			if claw != null:
-				# La pince fournie du niveau 1 est réduite de moitié ; son PNG
-				# ouvre vers la droite, donc `heading` l'oriente vers la cible.
+				# La pince fournie du niveau 1 est réduite de moitié. Son PNG
+				# ouvre vers +x, comme `heading` : aucune correction d'angle, sinon
+				# la mâchoire vise 90° à côté de la ressource.
 				# Les niveaux 2-3 gardent l'art d'origine.
 				var claw_scale := HangarAssets.grabber_draw_scale()
-				var claw_rotation := heading
 				if module.level == 1:
 					claw_scale *= 0.5
-					claw_rotation -= PI / 2.0
-				_draw_texture_centered(claw, claw_screen, claw_rotation,
+				_draw_texture_centered(claw, claw_screen, heading,
 					claw_scale, Color(1, 1, 1, 1))
 		# TakerMagnet (niveau 4+) : troisième mécanique, et c'est pour cela
 		# qu'elle se dessine hors de la boucle des entrées - un aimant n'en a

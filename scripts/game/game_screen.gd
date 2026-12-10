@@ -300,9 +300,15 @@ func setup(params: Dictionary) -> void:
 	Audio.enter_level(controller.state.level_number)
 	view.set_controller(controller)
 	ui.set_controller(controller)
-	# Connect Effects node to controller
+	# Connect Effects node to controller. Le contrôleur crée un Effects de
+	# secours pour les tests sans écran ; ici il est remplacé par le nœud de
+	# l'écran, et l'ancien doit être libéré pour ne pas rester au exit.
+	var previous_effects := controller.effects
 	controller.effects = effects_node
 	controller.enemies.effects = effects_node
+	if previous_effects != null and previous_effects != effects_node \
+			and not previous_effects.is_inside_tree():
+		previous_effects.free()
 	controller.phase_changed.connect(_on_phase_changed)
 	if _profile != null and not _farm_mode and not _profile.pending_reward.is_empty():
 		_restore_pending_reward()
@@ -383,6 +389,9 @@ func _cancel_pointer() -> void:
 	## Une perte de focus, une mise en pause ou un relâchement hors fenêtre
 	## doivent toujours couper le pilotage, quel que soit le périphérique.
 	_touch_index = -1
+	if ui != null:
+		# L'état visuel d'appui ne doit jamais rester collé après une pause.
+		ui.back_pressed = false
 	if controller != null:
 		controller.set_pointer(controller.pointer, false)
 
@@ -649,8 +658,10 @@ func _on_phase_changed(phase: int) -> void:
 
 func _finish_farm(extracted: bool, abandoned: bool = false) -> void:
 	## Banque unique de la Faille. Une extraction garde 100 % du butin ; une
-	## destruction n'en garde que la moitié. Aucun appel à `complete_level`, à
-	## `award_choices` ou à un trophée de campagne n'est fait ici.
+	## destruction n'en garde que la moitié. Le bonus de risque, lui, n'est
+	## versé qu'à l'extraction : destruction et abandon le perdent en entier.
+	## Aucun appel à `complete_level`, à `award_choices` ou à un trophée de
+	## campagne n'est fait ici.
 	if _farm_finished or _profile == null or controller == null:
 		return
 	_farm_finished = true
@@ -674,9 +685,16 @@ func _finish_farm(extracted: bool, abandoned: bool = false) -> void:
 	var wave_value := farm.wave if farm != null else 0
 	var combo_value := farm.max_combo if farm != null else 0
 	var bonus := int(farm.pending_crystals) if farm != null else 0
-	var crystals := items.count("res_C") + bonus
+	var risk_bonus := int(farm.risk_bonus) if farm != null else 0
+	var risk_bonus_lost := int(farm.risk_bonus_lost) if farm != null else 0
+	var base_crystals := items.count("res_C") + bonus
 	var salvage := FARM_RUN.EXTRACTION_SALVAGE if extracted else FARM_RUN.LOSS_SALVAGE
-	crystals = maxi(0, int(floor(float(crystals) * float(salvage) / 100.0)))
+	base_crystals = maxi(0,
+		int(floor(float(base_crystals) * float(salvage) / 100.0)))
+	# Le bonus de risque passe APRÈS la décote : il vaut 100 % à l'extraction
+	# et 0 % après une destruction ou un abandon.
+	var secured_risk := risk_bonus if extracted else 0
+	var crystals := base_crystals + secured_risk
 	var kept_items := items if extracted else _halve_items(items)
 	_profile.crystals += crystals
 	_profile.apply_collected_resources(kept_items)
@@ -698,6 +716,9 @@ func _finish_farm(extracted: bool, abandoned: bool = false) -> void:
 		"salvage": salvage,
 		"items": kept_items.size(),
 		"pendingCrystals": bonus,
+		"riskBonus": risk_bonus,
+		"riskBonusLost": 0 if extracted else risk_bonus_lost,
+		"riskBonusSecured": secured_risk,
 	}
 	var saved := _save_profile()
 	if not saved:

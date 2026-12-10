@@ -1,0 +1,153 @@
+{
+  "ok": true,
+  "threshold": 0.002,
+  "pixelThreshold": 16,
+  "baselineDir": "docs/renders/game/baseline",
+  "captures": {
+    "defeat": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "fuel-empty": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "fuel-low": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "hud-1280x720": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 921600,
+      "ok": true
+    },
+    "hud-1920x1080": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 2073600,
+      "ok": true
+    },
+    "hud-back-hover": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 921600,
+      "ok": true
+    },
+    "hud-back-idle": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 921600,
+      "ok": true
+    },
+    "hud-back-pressed": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 921600,
+      "ok": true
+    },
+    "hud-mobile-720x1280": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 921600,
+      "ok": true
+    },
+    "launch-default": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "level1-combat": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "level1-flight": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "level1-start": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "level127": {
+      "diff": 0.000942581300813008,
+      "changedPixels": 371,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "level30-catalog": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "protoshield-module": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "shield-module": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "victory": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-laser": {
+      "diff": 0.0009375,
+      "changedPixels": 369,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-laser-beam": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-laser-charge": {
+      "diff": 0.000945121951219512,
+      "changedPixels": 372,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-rifle": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-rocket": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-rocket-flight": {
+      "diff": 0.00104674796747967,
+      "changedPixels": 412,
+      "totalPixels": 393600,
+      "ok": true
+    }
+  },
+  "failures": []
+}

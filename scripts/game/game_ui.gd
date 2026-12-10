@@ -22,6 +22,7 @@ extends Control
 
 const GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 const SKIN := preload("res://scripts/game/game_hud_skin.gd")
+const FARM_ALERTS := preload("res://scripts/game/farm_alerts.gd")
 
 static var BACK_RECT := GEOMETRY.back_rect()
 static var WIN_OK_RECT := GEOMETRY.win_ok_rect()
@@ -67,6 +68,9 @@ var mouse_position := Vector2.ZERO
 var reward_options: Array = []
 var reward_error := ""
 var farm_confirm := false
+## État visuel du bouton retour. Le clic réel met le jeu en pause tout de
+## suite : ce drapeau sert aux captures et aux tests de l'état « appui ».
+var back_pressed := false
 var _flash := 0.0
 var _fuel_alert_timer := 0.0
 
@@ -131,8 +135,23 @@ func _advance_win_animation() -> void:
 
 
 func _draw() -> void:
+	if controller != null and controller.farm_mode:
+		# La Faille a son propre HUD et son propre panneau de fin : ne pas
+		# laisser le panneau de campagne recouvrir le bonus de risque.
+		if controller.state.is_finished():
+			_draw_farm_end_panel()
+		else:
+			# Les alertes restent au-dessus du monde réduit, sous le HUD de la
+			# Faille : leurs bandeaux évitent les zones du HUD.
+			FARM_ALERTS.draw(self, controller, Vector2(App.STAGE_SIZE))
+			SKIN.draw(self, controller, mouse_position, _flash, _fuel_alert_timer,
+				_win_time, _win_module_anims, _win_highlight_anims,
+				reward_options, reward_error, back_pressed)
+			_draw_farm_hud()
+		return
 	SKIN.draw(self, controller, mouse_position, _flash, _fuel_alert_timer, _win_time,
-		_win_module_anims, _win_highlight_anims, reward_options, reward_error)
+		_win_module_anims, _win_highlight_anims, reward_options, reward_error,
+		back_pressed)
 
 
 func _draw_farm_hud() -> void:
@@ -157,6 +176,19 @@ func _draw_farm_hud() -> void:
 	elif farm.phase == "intermission":
 		draw_string(font, Vector2(22, 59), "PRÊT POUR LA VAGUE SUIVANTE",
 			HORIZONTAL_ALIGNMENT_LEFT, 266, 8, Color(0.48, 0.92, 0.72, 0.86))
+	var risk_rect := Rect2(12, 70, 286, 20)
+	var has_risk := farm.risk_bonus > 0
+	draw_rect(risk_rect, Color(0.14, 0.07, 0.02, 0.92) if has_risk
+		else Color(0.035, 0.055, 0.075, 0.74), true)
+	draw_rect(risk_rect, Color(1.0, 0.58, 0.22, 0.72) if has_risk
+		else Color(0.38, 0.45, 0.48, 0.42), false, 1.0)
+	var risk_text := "BONUS DE RISQUE · À GAGNER SANS DÉGÂT"
+	var risk_color := Color(0.72, 0.72, 0.66, 0.7)
+	if has_risk:
+		risk_text = "BONUS DE RISQUE +%d · À SÉCURISER" % farm.risk_bonus
+		risk_color = Color(1.0, 0.78, 0.42, 0.96)
+	draw_string(font, Vector2(20, 84), risk_text,
+		HORIZONTAL_ALIGNMENT_LEFT, 270, 8, risk_color)
 	_draw_farm_extract_button()
 
 
@@ -175,8 +207,12 @@ func _draw_farm_extract_button() -> void:
 		"CONFIRMER" if farm_confirm else "EXTRAIRE",
 		HORIZONTAL_ALIGNMENT_CENTER, FARM_EXTRACT_RECT.size.x, 11,
 		Color(1.0, 0.9, 0.66, 0.98))
+	var farm = controller.enemies.farm if controller.enemies != null else null
+	var hint := "100 % DU BUTIN"
+	if farm != null and farm.risk_bonus > 0:
+		hint = "100 %% + BONUS %d" % farm.risk_bonus
 	draw_string(HangarAssets.font(), FARM_EXTRACT_RECT.position + Vector2(0, 32),
-		"CLIQUER À NOUVEAU" if farm_confirm else "100 % DU BUTIN",
+		"CLIQUER À NOUVEAU" if farm_confirm else hint,
 		HORIZONTAL_ALIGNMENT_CENTER, FARM_EXTRACT_RECT.size.x, 6,
 		Color(1.0, 0.78, 0.46, 0.78))
 
@@ -216,6 +252,9 @@ func _draw_farm_end_panel() -> void:
 	var banked := int(result.get("crystals", 0))
 	var salvage := int(result.get("salvage", 100))
 	var best_combo := int(result.get("maxCombo", 0))
+	var risk_bonus := int(result.get("riskBonus", 0))
+	var risk_lost := int(result.get("riskBonusLost", 0))
+	var risk_secured := int(result.get("riskBonusSecured", 0))
 	var lines := [
 		"Vague atteinte : %d" % wave_value,
 		"Meilleure série : x%d" % best_combo,
@@ -225,20 +264,34 @@ func _draw_farm_end_panel() -> void:
 	for index in range(lines.size()):
 		draw_string(font, Vector2(240, 176 + index * 20), lines[index],
 			HORIZONTAL_ALIGNMENT_CENTER, 340, 13, Color(0.86, 0.94, 0.96, 0.95))
+	var unsecured := risk_bonus if not extracted else 0
+	var lost := risk_lost
+	if unsecured > 0:
+		lost = unsecured
+	var has_risk_line := risk_secured > 0 or lost > 0
+	if has_risk_line:
+		var risk_text := "Bonus de risque perdu : %d" % lost
+		var risk_color := Color(1.0, 0.55, 0.4, 0.95)
+		if risk_secured > 0:
+			risk_text = "Bonus de risque sécurisé : +%d" % risk_secured
+			risk_color = Color(0.55, 0.96, 0.72, 0.96)
+		draw_string(font, Vector2(240, 256), risk_text,
+			HORIZONTAL_ALIGNMENT_CENTER, 340, 11, risk_color)
+	var message_y := 276 if has_risk_line else 268
 	if abandoned:
-		draw_string(font, Vector2(214, 268),
+		draw_string(font, Vector2(214, message_y),
 			"Abandon : la moitié du butin non extrait est perdue.",
 			HORIZONTAL_ALIGNMENT_CENTER, 392, 10, Color(1.0, 0.65, 0.48, 0.9))
 	elif not extracted:
-		draw_string(font, Vector2(214, 268),
+		draw_string(font, Vector2(214, message_y),
 			"La moitié du butin non extrait est perdue.",
 			HORIZONTAL_ALIGNMENT_CENTER, 392, 10, Color(1.0, 0.65, 0.48, 0.9))
 	else:
-		draw_string(font, Vector2(214, 268),
+		draw_string(font, Vector2(214, message_y),
 			"Le butin est à l'abri. Reviens quand tu veux.",
 			HORIZONTAL_ALIGNMENT_CENTER, 392, 10, Color(0.55, 0.92, 0.72, 0.9))
 	if bool(result.get("saveFailed", false)):
-		draw_string(font, Vector2(214, 286),
+		draw_string(font, Vector2(214, message_y + 18),
 			"Sauvegarde impossible : le butin reste affiché mais n'est pas garanti.",
 			HORIZONTAL_ALIGNMENT_CENTER, 392, 8, Color(1.0, 0.55, 0.42, 0.95))
 	_draw_end_button(font, "RETOUR À LA FAILLE")

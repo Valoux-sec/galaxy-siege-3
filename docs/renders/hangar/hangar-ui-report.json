@@ -1,6 +1,13 @@
 {
-  "ok": true,
-  "checks": 306,
-  "failures": 0,
-  "failureDetails": []
+  "ok": false,
+  "checks": 311,
+  "failures": 1,
+  "failureDetails": [
+    {
+      "case": "niveau global du vaisseau",
+      "label": "réservoir du vaisseau : art du tank dessiné au-dessus du remplissage",
+      "ok": false,
+      "detail": "art 3, remplissage 2, dessin (21.45622, 48.0), alpha métal 1.00, verre 0.26"
+    }
+  ]
 }

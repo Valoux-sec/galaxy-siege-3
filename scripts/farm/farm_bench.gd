@@ -2,9 +2,12 @@ extends Control
 ## Banc de performance reproductible de la Faille.
 ##
 ## Il monte un vrai GameScreen en mode Faille, remplit l'arène avec 37 ou 42
-## ennemis, puis mesure deux phases : combat actif, puis combat + salves
-## d'explosions. Les ennemis gardent des PV élevés pour que la charge reste
-## stable ; les explosions sont ajoutées au même ProjectileSystem que le jeu.
+## ennemis, puis mesure six phases : combat actif, salves d'explosions,
+## impacts, boucliers, faisceaux, puis un boss de palier télégraphié. Les
+## ennemis gardent des PV élevés pour que la charge reste stable ; les effets
+## sont ajoutés au même ProjectileSystem que le jeu et le boss au même
+## directeur de Faille. Chaque phase échoue si son p99 dépasse
+## `P99_BUDGET_MS`.
 ##
 ## Commande (voir docs/TECHNICAL.md §4.3) :
 ##   "$GODOT" --path . --disable-vsync --audio-driver Dummy -- --bench-farm
@@ -14,6 +17,8 @@ extends Control
 ## et coupe le son pour limiter le bruit de mesure.
 
 const GAME_SCREEN := preload("res://scripts/game/game_screen.gd")
+const FARM_RUN := preload("res://scripts/game/farm_run.gd")
+const FARM_ALERTS := preload("res://scripts/game/farm_alerts.gd")
 
 const ENEMY_HP := 10_000_000
 const SHIP_HP := 10_000_000
@@ -23,6 +28,22 @@ const LAYOUT_PERIOD_FRAMES := 60
 const BURST_INTERVAL_FRAMES := 60
 const MAX_ENEMIES := 120
 const TARGET_FPS := 60.0
+## Seuil des 1 % d'images les plus lentes : 33,3 ms, soit 30 FPS. Il reste
+## au-dessus de la cible 60 FPS pour détecter les à-coups, pas le bruit
+## normal d'une frame à 60 FPS.
+const P99_BUDGET_MS := 33.3
+const PHASE_IMPACTS := "impacts"
+const PHASE_SHIELDS := "shields"
+const PHASE_BEAMS := "beams"
+const IMPACT_INTERVAL_FRAMES := 12
+const SHIELD_BURST_COUNT := 12
+const SHIELD_INTERVAL_FRAMES := 24
+const BEAM_STRESS_COUNT := 6
+## Marqueurs des objets créés par le banc : les critères de phase ne comptent
+## pas les impacts ou les tirs du combat ambiant.
+const BENCH_IMPACT_SOURCE := "farm_bench_impact"
+const BENCH_SHIELD_OWNER := "farm_bench_shield"
+const BENCH_BEAM_OWNER := "farm_bench_beam"
 
 var _screen: GameScreen = null
 var _counts: Array[int] = []
@@ -92,9 +113,11 @@ func _run() -> void:
 		"warmupSeconds": App.bench_warmup,
 		"activeSeconds": App.bench_seconds,
 		"burstSeconds": App.bench_burst_seconds,
+		"bossSeconds": App.bench_boss_seconds,
 		"enemyHp": ENEMY_HP,
 		"shipHp": SHIP_HP,
 		"targetFps": TARGET_FPS,
+		"p99BudgetMs": P99_BUDGET_MS,
 		"scenarios": scenarios,
 	}
 	_print_report(report)
@@ -141,6 +164,10 @@ func _run_scenario(count: int, viewport_size: Vector2) -> Dictionary:
 		return {}
 	_protect_ship(controller)
 	_maintain_layout(controller)
+	var alert_probe := await _probe_alerts(controller)
+	if not bool(alert_probe.get("ok", false)):
+		_abort("sonde d'alertes hors écran invalide")
+		return {}
 	_prewarm_vfx(controller)
 
 	var warmed := await _wait_simulation(controller, _frames(App.bench_warmup))
@@ -155,25 +182,90 @@ func _run_scenario(count: int, viewport_size: Vector2) -> Dictionary:
 	var burst := await _measure(controller, count, _frames(App.bench_burst_seconds), true)
 	if burst.is_empty():
 		return {}
+	_maintain_layout(controller)
+	var impacts := await _measure(controller, count,
+		_frames(App.bench_burst_seconds), false, false, PHASE_IMPACTS)
+	if impacts.is_empty():
+		return {}
+	_maintain_layout(controller)
+	var shields := await _measure(controller, SHIELD_BURST_COUNT,
+		_frames(App.bench_burst_seconds), false, false, PHASE_SHIELDS)
+	if shields.is_empty():
+		return {}
+	_maintain_layout(controller)
+	var beams := await _measure_beams(controller)
+	if beams.is_empty():
+		return {}
 
 	var population_end := _population(controller)
 	var active_ok := bool(active.get("ok", false))
 	var burst_ok := bool(burst.get("ok", false))
+	var impacts_ok := bool(impacts.get("ok", false))
+	var shields_ok := bool(shields.get("ok", false))
+	var beams_ok := bool(beams.get("ok", false))
 	var explosion_ok := int(burst.get("effectsPeak", 0)) >= count
+	var boss := await _measure_boss(controller)
+	if boss.is_empty():
+		return {}
+	var boss_ok := bool(boss.get("ok", false))
 	var scenario := {
 		"enemies": count,
 		"composition": _composition_summary(),
 		"render": render_info,
 		"active": active,
 		"explosions": burst,
+		"impacts": impacts,
+		"shields": shields,
+		"beams": beams,
+		"boss": boss,
 		"populationEnd": population_end,
 		"populationOk": population_end == count,
 		"explosionsOk": explosion_ok,
-		"ok": active_ok and burst_ok and population_end == count and explosion_ok,
+		"impactsOk": impacts_ok,
+		"shieldsOk": shields_ok,
+		"beamsOk": beams_ok,
+		"bossOk": boss_ok,
+		"alerts": alert_probe,
+		"ok": active_ok and burst_ok and impacts_ok and shields_ok and beams_ok \
+			and boss_ok and population_end == count and explosion_ok \
+			and bool(alert_probe.get("ok", false)),
 	}
 	_teardown_screen()
 	await get_tree().process_frame
 	return scenario
+
+
+func _probe_alerts(controller: GameController) -> Dictionary:
+	## Sonde déterministe : un ennemi au-dessus et un tir entrant à gauche sont
+	## rendus pendant deux frames, puis retirés avant la mesure de performance.
+	## Elle prouve que la couche d'alertes est active dans le vrai rendu.
+	var camera := controller.camera
+	var probe := controller.enemies.debug_spawn_wave_at("small",
+		camera + Vector2(410, -40))
+	if probe == null:
+		return {"ok": false, "error": "ennemi de sonde non créé"}
+	probe.max_hp = ENEMY_HP
+	probe.hp = ENEMY_HP
+	probe.active = true
+	probe.dead = false
+	probe.velocity = Vector2.ZERO
+	var shot := controller.projectiles.spawn_enemy_projectile(
+		camera + Vector2(-40, 240), 0.0, 1, 0, null)
+	if shot == null:
+		controller.enemies.enemies.erase(probe)
+		return {"ok": false, "error": "tir de sonde non créé"}
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var data := FARM_ALERTS.collect(controller, Vector2(820, 480))
+	var top_enemies := int(data["top"]["enemies"])
+	var left_shots := int(data["left"]["shots"])
+	controller.enemies.enemies.erase(probe)
+	controller.projectiles.projectiles.erase(shot)
+	return {
+		"ok": top_enemies >= 1 and left_shots >= 1,
+		"topEnemies": top_enemies,
+		"leftShots": left_shots,
+	}
 
 
 func _stop_wave_director(controller: GameController) -> void:
@@ -238,6 +330,35 @@ func _validate_logic() -> String:
 	if float(stats.get("fpsMedian", 0.0)) != 100.0 \
 			or int(stats.get("effectsPeak", 0)) != 1:
 		return "statistiques incorrectes"
+	if not bool(stats.get("p99Ok", false)) \
+			or float(stats.get("p99BudgetMs", 0.0)) != P99_BUDGET_MS:
+		return "seuil p99 absent des statistiques"
+	var slow_samples: Array[float] = [40.0, 40.0, 40.0]
+	var slow_stats := _statistics(slow_samples, effects)
+	if bool(slow_stats.get("p99Ok", true)):
+		return "p99 lent accepté"
+	var edge_samples: Array[float] = [P99_BUDGET_MS, P99_BUDGET_MS, P99_BUDGET_MS]
+	var edge_stats := _statistics(edge_samples, effects)
+	if not bool(edge_stats.get("p99Ok", false)):
+		return "borne p99 refusée"
+	var over_samples: Array[float] = [P99_BUDGET_MS + 0.1, P99_BUDGET_MS + 0.1,
+		P99_BUDGET_MS + 0.1]
+	var over_stats := _statistics(over_samples, effects)
+	if bool(over_stats.get("p99Ok", true)):
+		return "p99 au-dessus de la borne accepté"
+	if P99_BUDGET_MS <= 16.667 or P99_BUDGET_MS >= 100.0:
+		return "seuil p99 hors plage"
+	if not _boss_budget_ok(4, 12, 12) or _boss_budget_ok(13, 12, 12) \
+			or _boss_budget_ok(4, 11, 12):
+		return "budget VFX du boss incorrect"
+	if IMPACT_INTERVAL_FRAMES < 1 or SHIELD_BURST_COUNT < 4 \
+			or SHIELD_INTERVAL_FRAMES < 1 or BEAM_STRESS_COUNT < 2:
+		return "paramètres des phases d'effets incorrects"
+	if not FARM_RUN.is_boss_wave(5) or not FARM_RUN.is_boss_wave(10) \
+			or FARM_RUN.is_boss_wave(4) or FARM_RUN.is_boss_wave(0):
+		return "paliers de boss incorrects"
+	if FARM_RUN.BOSS_VFX_BUDGET < 4:
+		return "budget VFX du boss trop bas"
 	return ""
 
 
@@ -297,6 +418,10 @@ func _maintain_layout(controller: GameController) -> void:
 		var alien := value as EnemyAlien
 		if alien == null or not alien.alive():
 			continue
+		# Le boss doit pouvoir avancer et lancer ses attaques : le remettre
+		# dans la grille fausserait à la fois ses dégâts et la mesure.
+		if alien.is_farm_boss:
+			continue
 		if index >= _positions.size():
 			break
 		alien.position = _positions[index]
@@ -324,6 +449,14 @@ func _prewarm_vfx(controller: GameController) -> void:
 		GameEffect.create_enemy_explosion(camera + Vector2(50, 60), true))
 	controller.projectiles.effects.append(
 		GameEffect.create_enemy_explosion(camera + Vector2(760, 420), false))
+	# Les phases d'impacts et de boucliers utilisent d'autres feuilles : les
+	# charger ici évite de compter leur premier accès dans la mesure.
+	controller.projectiles.effects.append(
+		GameEffect.create_hit(camera + Vector2(90, 90), 1, Vector2.DOWN))
+	controller.projectiles.effects.append(
+		GameEffect.create_hit(camera + Vector2(730, 390), 3, Vector2.UP))
+	controller.projectiles.effects.append(
+		GameEffect.create_shield_hit(camera + Vector2(410, 240), 40.0, Vector2.RIGHT))
 
 
 func _wait_simulation(controller: GameController, frames: int) -> bool:
@@ -339,13 +472,70 @@ func _wait_simulation(controller: GameController, frames: int) -> bool:
 	return true
 
 
-func _measure(controller: GameController, count: int, frames: int, burst: bool) -> Dictionary:
+func _boss_budget_ok(natural_peak: int, saturated: int, after: int) -> bool:
+	return natural_peak <= FARM_RUN.BOSS_VFX_BUDGET \
+		and saturated == FARM_RUN.BOSS_VFX_BUDGET \
+		and after == FARM_RUN.BOSS_VFX_BUDGET
+
+
+func _measure_boss(controller: GameController) -> Dictionary:
+	var farm := controller.enemies.farm
+	if farm == null:
+		_abort("directeur Faille absent pour la phase boss")
+		return {}
+	var boss := farm.debug_start_boss(10, 10)
+	if boss == null:
+		_abort("boss de palier non créé")
+		return {}
+	# Le boss doit rester vivant pendant la mesure ; ses attaques et ses VFX,
+	# eux, tournent normalement. Le vaisseau reste protégé.
+	boss.max_hp = ENEMY_HP
+	boss.hp = ENEMY_HP
+	boss.damage = 0
+	_protect_ship(controller)
+	var stats := await _measure(controller, 0, _frames(App.bench_boss_seconds), false, true)
+	if stats.is_empty():
+		return {}
+	var natural_peak := int(stats.get("bossVfxPeak",
+		stats.get("bossEffectsPeak", 0)))
+	stats["bossVfxPeak"] = natural_peak
+	stats["bossAttacks"] = farm.boss_attacks_resolved
+	stats["bossPatterns"] = farm.boss_pattern
+	stats["bossVfxBudget"] = FARM_RUN.BOSS_VFX_BUDGET
+	# Le pic naturel ne suffit pas : on sature le budget pour prouver que le
+	# plafond refuse réellement les explosions en trop, puis on retente.
+	var saturated := farm.debug_saturate_boss_vfx(FARM_RUN.BOSS_VFX_BUDGET + 8)
+	var after_saturation := farm.debug_saturate_boss_vfx(8)
+	stats["bossSaturationPeak"] = saturated
+	stats["bossSaturationAfter"] = after_saturation
+	var budget_ok := _boss_budget_ok(natural_peak, saturated, after_saturation)
+	stats["budgetOk"] = budget_ok
+	stats["ok"] = bool(stats.get("ok", false)) and budget_ok
+	if not budget_ok:
+		stats["error"] = "plafond VFX du boss non respecté : naturel=%d, saturé=%d, après=%d (budget %d)" % [
+			natural_peak, saturated, after_saturation, FARM_RUN.BOSS_VFX_BUDGET]
+	return stats
+
+
+func _measure(controller: GameController, count: int, frames: int, burst: bool,
+		boss_mode: bool = false, effect_mode: String = "") -> Dictionary:
 	var start_frame := controller.state.time_frames
 	var end_frame := start_frame + frames
 	var samples: Array[float] = []
 	var effect_samples: Array[int] = []
+	var boss_effect_samples: Array[int] = []
+	var impact_samples: Array[int] = []
+	var shield_samples: Array[int] = []
+	var beam_samples: Array[int] = []
 	var bursts := 0
+	var impact_bursts := 0
+	var shield_bursts := 0
+	var shield_hits := 0
+	var shield_hit_ids := {}
+	var beam_count := _count_bench_beams(controller) \
+		if effect_mode == PHASE_BEAMS else 0
 	var next_burst := start_frame
+	var next_effect := start_frame
 	var last_layout := start_frame
 	var last_usec := Time.get_ticks_usec()
 	var aborted := false
@@ -354,13 +544,22 @@ func _measure(controller: GameController, count: int, frames: int, burst: bool) 
 	var deadline := Time.get_ticks_msec() + 30000 + int(float(frames) / 60.0 * 3000.0)
 
 	while controller.state.time_frames < end_frame:
-		if burst and controller.state.time_frames >= next_burst:
+		var frame := controller.state.time_frames
+		if burst and frame >= next_burst:
 			_spawn_explosions(controller, count)
 			bursts += 1
-			next_burst = controller.state.time_frames + BURST_INTERVAL_FRAMES
-		if controller.state.time_frames - last_layout >= LAYOUT_PERIOD_FRAMES:
+			next_burst = frame + BURST_INTERVAL_FRAMES
+		elif effect_mode == PHASE_IMPACTS and frame >= next_effect:
+			_spawn_impacts(controller, count)
+			impact_bursts += 1
+			next_effect = frame + IMPACT_INTERVAL_FRAMES
+		elif effect_mode == PHASE_SHIELDS and frame >= next_effect:
+			_spawn_shield_hits(controller, count)
+			shield_bursts += 1
+			next_effect = frame + SHIELD_INTERVAL_FRAMES
+		if frame - last_layout >= LAYOUT_PERIOD_FRAMES:
 			_maintain_layout(controller)
-			last_layout = controller.state.time_frames
+			last_layout = frame
 		await get_tree().process_frame
 		if not controller.state.is_playing():
 			aborted = true
@@ -375,6 +574,16 @@ func _measure(controller: GameController, count: int, frames: int, burst: bool) 
 			elif elapsed >= 100.0:
 				long_frames += 1
 		effect_samples.append(controller.projectiles.effects.size())
+		if effect_mode == PHASE_IMPACTS:
+			impact_samples.append(_count_impact_effects(controller))
+		elif effect_mode == PHASE_SHIELDS:
+			shield_samples.append(_count_shield_effects(controller))
+			shield_hits += _collect_shield_hits(controller, shield_hit_ids)
+		elif effect_mode == PHASE_BEAMS:
+			beam_samples.append(_count_bench_beams(controller))
+		if boss_mode:
+			var boss_farm := controller.enemies.farm
+			boss_effect_samples.append(boss_farm.boss_vfx_count() if boss_farm != null else 0)
 		if Time.get_ticks_msec() > deadline:
 			aborted = true
 			break
@@ -382,14 +591,218 @@ func _measure(controller: GameController, count: int, frames: int, burst: bool) 
 	var stats := _statistics(samples, effect_samples)
 	stats["longFrames"] = long_frames
 	stats["freezeFrames"] = freeze_frames
-	stats["ok"] = not aborted and samples.size() >= 30 and freeze_frames == 0
 	stats["bursts"] = bursts
 	stats["explosionInstances"] = bursts * count if burst else 0
+	var impact_peak := _peak(impact_samples)
+	var shield_peak := _peak(shield_samples)
+	var beam_peak := _peak(beam_samples)
+	var beam_frames := 0
+	for value in beam_samples:
+		if value > 0:
+			beam_frames += 1
+	var phase_ok := true
+	if effect_mode == PHASE_IMPACTS:
+		stats["impactBursts"] = impact_bursts
+		stats["impactInstances"] = impact_bursts * count
+		stats["impactPeak"] = impact_peak
+		phase_ok = impact_bursts >= 2 and impact_peak >= count
+	elif effect_mode == PHASE_SHIELDS:
+		stats["shieldBursts"] = shield_bursts
+		stats["shieldInstances"] = shield_bursts * count
+		stats["shieldHits"] = shield_hits
+		stats["shieldPeak"] = shield_peak
+		phase_ok = shield_bursts >= 2 and shield_hits >= 4 and shield_peak >= 1
+	elif effect_mode == PHASE_BEAMS:
+		stats["beamCount"] = beam_count
+		stats["beamPeak"] = beam_peak
+		stats["beamFrames"] = beam_frames
+		phase_ok = beam_count >= 2 and beam_peak >= 2 and beam_frames >= 30
+	var p99_ok := bool(stats.get("p99Ok", false))
+	stats["ok"] = not aborted and samples.size() >= 30 and freeze_frames == 0 \
+		and p99_ok and phase_ok
+	if boss_mode:
+		var boss_peak := _peak(boss_effect_samples)
+		var farm := controller.enemies.farm
+		var attacks := farm.boss_attacks_resolved if farm != null else 0
+		stats["bossEffectsPeak"] = boss_peak
+		stats["bossVfxPeak"] = boss_peak
+		stats["bossAttacks"] = attacks
+		stats["bossVfxBudget"] = FARM_RUN.BOSS_VFX_BUDGET
+		stats["budgetOk"] = boss_peak <= FARM_RUN.BOSS_VFX_BUDGET
+		stats["ok"] = bool(stats["ok"]) and attacks >= 1 and boss_peak > 0 \
+			and bool(stats["budgetOk"])
 	if freeze_frames > 0:
 		stats["error"] = "gel d'au moins 1 s pendant la mesure"
 	elif aborted:
 		stats["error"] = "simulation arrêtée ou trop lente avant la fin de la mesure"
+	elif not p99_ok:
+		stats["error"] = "p99 %.2f ms > seuil %.1f ms" % [
+			float(stats.get("msP99", 0.0)), P99_BUDGET_MS]
+	elif not phase_ok:
+		stats["error"] = "charge de la phase %s insuffisante" % effect_mode
+	elif boss_mode:
+		if int(stats.get("bossAttacks", 0)) < 1:
+			stats["error"] = "aucune attaque télégraphiée du boss pendant la mesure"
+		elif not bool(stats.get("budgetOk", false)):
+			stats["error"] = "budget VFX du boss dépassé : %d > %d" % [
+				int(stats.get("bossEffectsPeak", 0)), FARM_RUN.BOSS_VFX_BUDGET]
 	return stats
+
+
+func _measure_beams(controller: GameController) -> Dictionary:
+	## Les faisceaux sont créés sur des propriétaires runtime indépendants du
+	## vaisseau : ils suivent le vrai chemin de rendu et de collision, sans
+	## ajouter de modules au vaisseau pour les phases suivantes.
+	var spawned := _spawn_beam_stress(controller)
+	if spawned < BEAM_STRESS_COUNT:
+		_clear_beams(controller)
+		_abort("faisceaux de stress incomplets : %d/%d" % [spawned, BEAM_STRESS_COUNT])
+		return {}
+	var stats := await _measure(controller, 0, _frames(App.bench_burst_seconds),
+		false, false, PHASE_BEAMS)
+	_clear_beams(controller)
+	return stats
+
+
+func _spawn_beam_stress(controller: GameController) -> int:
+	var camera := controller.camera
+	var specs := [
+		{"offset": Vector2(80, 70), "angle": 0.35},
+		{"offset": Vector2(250, 60), "angle": 0.55},
+		{"offset": Vector2(430, 80), "angle": 0.75},
+		{"offset": Vector2(610, 60), "angle": 1.0},
+		{"offset": Vector2(730, 120), "angle": 1.25},
+		{"offset": Vector2(160, 400), "angle": -0.6},
+	]
+	var spawned := 0
+	for spec in specs:
+		var offset: Vector2 = spec["offset"]
+		var angle := float(spec["angle"])
+		var owner := GameShipModule.new()
+		owner.id = BENCH_BEAM_OWNER
+		owner.position = camera + offset
+		owner.alive = true
+		owner.is_shooter = true
+		owner.damage = 1
+		owner.weapon_range = 360.0
+		owner.level = 6
+		owner.bullet_type = 1
+		owner.laser_beam_frames = 1_000_000
+		owner.gun = GameGun.new()
+		owner.gun.module = owner
+		owner.gun.angle = angle
+		owner.gun.shoot_point = 0.0
+		var beam := controller.projectiles.spawn_laser_beam(owner, owner.position, angle)
+		if beam != null:
+			spawned += 1
+		else:
+			owner.release()
+	return spawned
+
+
+func _clear_beams(controller: GameController) -> void:
+	var kept: Array = []
+	for value in controller.projectiles.projectiles:
+		var projectile := value as GameProjectile
+		if projectile != null and projectile.kind == "laser_beam" \
+				and projectile.owner_id == BENCH_BEAM_OWNER:
+			if projectile.beam_owner != null:
+				projectile.beam_owner.laser_beam_frames = 0
+				projectile.beam_owner.release()
+			continue
+		kept.append(value)
+	controller.projectiles.projectiles = kept
+
+
+func _count_bench_beams(controller: GameController) -> int:
+	var count := 0
+	for value in controller.projectiles.projectiles:
+		var projectile := value as GameProjectile
+		if projectile != null and projectile.kind == "laser_beam" \
+				and projectile.owner_id == BENCH_BEAM_OWNER:
+			count += 1
+	return count
+
+
+func _spawn_impacts(controller: GameController, count: int) -> void:
+	## Salve d'impacts du pack VFX, répartie comme les explosions. Un tiers
+	## utilise BigHit pour exercer les deux feuilles.
+	var camera := controller.camera
+	var columns := GRID_COLUMNS
+	var rows := maxi(1, ceili(float(count) / float(columns)))
+	for index in range(count):
+		var row := int(float(index) / float(columns))
+		var column := index % columns
+		var x := camera.x + 30.0 + 760.0 * (float(column) + 0.5) / float(columns)
+		var y := camera.y + 30.0 + 420.0 * (float(row) + 0.5) / float(rows)
+		var damage := 3 if index % 3 == 0 else 1
+		var effect := GameEffect.create_hit(Vector2(x, y), damage, Vector2.DOWN)
+		effect.source = BENCH_IMPACT_SOURCE
+		controller.projectiles.effects.append(effect)
+
+
+func _spawn_shield_hits(controller: GameController, count: int) -> void:
+	## Tirs ennemis lancés juste à l'extérieur des champs 20/40 : ils entrent
+	## dans le disque au pas suivant et suivent le vrai chemin de blocage.
+	var shields: Array = []
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module != null and module.alive and module.is_shield:
+			shields.append(module)
+	if shields.is_empty():
+		return
+	var frame := controller.state.time_frames
+	for index in range(count):
+		var module := shields[index % shields.size()] as GameShipModule
+		var angle := TAU * float(index) / float(maxi(1, count)) \
+			+ float(frame) * 0.017
+		var direction := Vector2.RIGHT.rotated(angle)
+		var origin := module.position \
+			+ direction * (module.shield_field_radius() + 8.0)
+		var shot := controller.projectiles.spawn_enemy_projectile(
+			origin, direction.angle() + PI, 1, 0, null)
+		if shot != null:
+			shot.owner_id = BENCH_SHIELD_OWNER
+
+
+func _count_impact_effects(controller: GameController) -> int:
+	var count := 0
+	for value in controller.projectiles.effects:
+		var effect := value as GameEffect
+		if effect != null and effect.source == BENCH_IMPACT_SOURCE:
+			count += 1
+	return count
+
+
+func _count_shield_effects(controller: GameController) -> int:
+	var count := 0
+	for value in controller.projectiles.effects:
+		var effect := value as GameEffect
+		if effect != null and effect.timeline_kind == "shield_f":
+			count += 1
+	return count
+
+
+func _collect_shield_hits(controller: GameController, seen: Dictionary) -> int:
+	var hits := 0
+	for value in controller.projectiles.projectiles:
+		var projectile := value as GameProjectile
+		if projectile == null or projectile.owner_id != BENCH_SHIELD_OWNER \
+				or not projectile.reflected or projectile.deflected_by.is_empty():
+			continue
+		var instance_id := projectile.get_instance_id()
+		if seen.has(instance_id):
+			continue
+		seen[instance_id] = true
+		hits += 1
+	return hits
+
+
+func _peak(values: Array[int]) -> int:
+	var peak := 0
+	for value in values:
+		peak = maxi(peak, value)
+	return peak
 
 
 func _spawn_explosions(controller: GameController, count: int) -> void:
@@ -414,6 +827,7 @@ func _statistics(samples: Array[float], effects: Array[int]) -> Dictionary:
 			"fpsMean": 0.0, "fpsMedian": 0.0, "fpsP99": 0.0,
 			"msMean": 0.0, "msMedian": 0.0, "msP95": 0.0,
 			"msP99": 0.0, "msMax": 0.0, "slowFrames16": 0,
+			"p99BudgetMs": P99_BUDGET_MS, "p99Ok": false,
 			"effectsPeak": 0, "effectsMedian": 0,
 		}
 	var sorted_samples := samples.duplicate()
@@ -444,6 +858,8 @@ func _statistics(samples: Array[float], effects: Array[int]) -> Dictionary:
 		"msP99": _round2(p99),
 		"msMax": _round2(float(sorted_samples[sorted_samples.size() - 1])),
 		"slowFrames16": slow_frames,
+		"p99BudgetMs": P99_BUDGET_MS,
+		"p99Ok": p99 <= P99_BUDGET_MS,
 		"effectsPeak": int(sorted_effects[sorted_effects.size() - 1]),
 		"effectsMedian": int(_percentile(sorted_effects, 0.5)),
 	}
@@ -487,6 +903,9 @@ func _teardown_screen() -> void:
 		if _screen.controller != null:
 			var controller := _screen.controller
 			if controller.enemies != null:
+				if controller.enemies.farm != null:
+					controller.enemies.farm.boss = null
+					controller.enemies.farm.boss_attacks.clear()
 				controller.enemies.enemies.clear()
 				controller.enemies.spies.clear()
 				controller.enemies.module_targets.clear()
@@ -507,12 +926,16 @@ func _print_report(report: Dictionary) -> void:
 		int(report["windowActual"][0]), int(report["windowActual"][1]),
 		int(report["screenSize"][0]), int(report["screenSize"][1]),
 	])
-	print("[FarmBench] GPU %s (%s), seed %d, cible %.0f FPS" % [
-		str(report["adapter"]), str(report["vendor"]), int(report["seed"]), TARGET_FPS,
+	print("[FarmBench] GPU %s (%s), seed %d, cible %.0f FPS, seuil p99 %.1f ms" % [
+		str(report["adapter"]), str(report["vendor"]), int(report["seed"]),
+		TARGET_FPS, float(report.get("p99BudgetMs", P99_BUDGET_MS)),
 	])
 	for scenario in report["scenarios"]:
 		var active: Dictionary = scenario["active"]
 		var burst: Dictionary = scenario["explosions"]
+		var impacts: Dictionary = scenario["impacts"]
+		var shields: Dictionary = scenario["shields"]
+		var beams: Dictionary = scenario["beams"]
 		var render: Dictionary = scenario.get("render", {})
 		var stage_scale: Array = render.get("stageScale", [0.0, 0.0])
 		var world_size: Array = render.get("worldSize", [0, 0])
@@ -521,19 +944,54 @@ func _print_report(report: Dictionary) -> void:
 			int(world_size[0]), int(world_size[1]),
 			float(render.get("worldScaleCap", 0.0)),
 		])
-		print("[FarmBench] %d ennemis · actif : %.1f FPS médian, p99 %.2f ms, %d images" % [
+		print("[FarmBench] %d ennemis · actif : %.1f FPS médian, p99 %.2f ms (%s), %d images" % [
 			int(scenario["enemies"]), float(active.get("fpsMedian", 0.0)),
-			float(active.get("msP99", 0.0)), int(active.get("frames", 0)),
+			float(active.get("msP99", 0.0)), str(active.get("p99Ok", false)),
+			int(active.get("frames", 0)),
 		])
-		print("[FarmBench] %d ennemis · explosions : %.1f FPS médian, p99 %.2f ms, %d salves, pic %d effets" % [
+		print("[FarmBench] %d ennemis · explosions : %.1f FPS médian, p99 %.2f ms (%s), %d salves, pic %d effets" % [
 			int(scenario["enemies"]), float(burst.get("fpsMedian", 0.0)),
-			float(burst.get("msP99", 0.0)), int(burst.get("bursts", 0)),
-			int(burst.get("effectsPeak", 0)),
+			float(burst.get("msP99", 0.0)), str(burst.get("p99Ok", false)),
+			int(burst.get("bursts", 0)), int(burst.get("effectsPeak", 0)),
+		])
+		print("[FarmBench] %d ennemis · impacts : %.1f FPS médian, p99 %.2f ms (%s), %d salves, pic %d impacts" % [
+			int(scenario["enemies"]), float(impacts.get("fpsMedian", 0.0)),
+			float(impacts.get("msP99", 0.0)), str(impacts.get("p99Ok", false)),
+			int(impacts.get("impactBursts", 0)), int(impacts.get("impactPeak", 0)),
+		])
+		print("[FarmBench] %d ennemis · boucliers : %.1f FPS médian, p99 %.2f ms (%s), %d tirs, %d blocages, pic %d arcs" % [
+			int(scenario["enemies"]), float(shields.get("fpsMedian", 0.0)),
+			float(shields.get("msP99", 0.0)), str(shields.get("p99Ok", false)),
+			int(shields.get("shieldInstances", 0)), int(shields.get("shieldHits", 0)),
+			int(shields.get("shieldPeak", 0)),
+		])
+		print("[FarmBench] %d ennemis · faisceaux : %.1f FPS médian, p99 %.2f ms (%s), %d faisceaux, pic %d, %d images actives" % [
+			int(scenario["enemies"]), float(beams.get("fpsMedian", 0.0)),
+			float(beams.get("msP99", 0.0)), str(beams.get("p99Ok", false)),
+			int(beams.get("beamCount", 0)), int(beams.get("beamPeak", 0)),
+			int(beams.get("beamFrames", 0)),
+		])
+		var alerts: Dictionary = scenario.get("alerts", {})
+		print("[FarmBench] %d ennemis · alertes : %d ennemi(s) haut, %d tir(s) gauche, ok=%s" % [
+			int(scenario["enemies"]), int(alerts.get("topEnemies", 0)),
+			int(alerts.get("leftShots", 0)), str(alerts.get("ok", false)),
+		])
+		var boss: Dictionary = scenario.get("boss", {})
+		print("[FarmBench] %d ennemis · boss : %d pattern(s), %d impact(s), VFX %d/%d (saturation %d→%d), %.1f FPS médian, p99 %.2f ms (%s)" % [
+			int(scenario["enemies"]), int(boss.get("bossPatterns", 0)),
+			int(boss.get("bossAttacks", 0)), int(boss.get("bossEffectsPeak", 0)),
+			int(boss.get("bossVfxBudget", 0)),
+			int(boss.get("bossSaturationPeak", 0)),
+			int(boss.get("bossSaturationAfter", 0)),
+			float(boss.get("fpsMedian", 0.0)), float(boss.get("msP99", 0.0)),
+			str(boss.get("p99Ok", false)),
 		])
 		if not bool(scenario.get("ok", false)):
-			print("[FarmBench] scénario %d invalide : population=%d, explosionsOk=%s, activeOk=%s, burstOk=%s" % [
+			print("[FarmBench] scénario %d invalide : population=%d, explosionsOk=%s, impactsOk=%s, shieldsOk=%s, beamsOk=%s, bossOk=%s, activeOk=%s, burstOk=%s" % [
 				int(scenario["enemies"]), int(scenario["populationEnd"]),
-				str(scenario["explosionsOk"]), str(active.get("ok", false)),
+				str(scenario["explosionsOk"]), str(scenario.get("impactsOk", false)),
+				str(scenario.get("shieldsOk", false)), str(scenario.get("beamsOk", false)),
+				str(scenario.get("bossOk", false)), str(active.get("ok", false)),
 				str(burst.get("ok", false)),
 			])
 	print("[FarmBench] ok=%s" % str(report["ok"]))

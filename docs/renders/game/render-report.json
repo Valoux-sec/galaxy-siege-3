@@ -1491,6 +1491,678 @@
         "stored": 0,
         "fuelCollected": 0
       }
+    },
+    {
+      "name": "hud-1280x720",
+      "file": "hud-1280x720.png",
+      "description": "HUD à 1280 x 720 : bouton retour survolé, dans son cadre",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        1280,
+        720
+      ],
+      "camera": [
+        58.0,
+        1035.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1275.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      },
+      "hud": {
+        "size": [
+          1280,
+          720
+        ],
+        "stageScale": [
+          1.56097555160522,
+          1.5
+        ],
+        "stagePosition": [
+          0.0,
+          0.0
+        ],
+        "backFrame": [
+          1167.60974121094,
+          631.5,
+          99.9024353027344,
+          78.0
+        ],
+        "backImage": [
+          1170.21142578125,
+          631.5,
+          94.6991882324219,
+          78.0
+        ],
+        "texture": true,
+        "insideFrame": true,
+        "insideViewport": true,
+        "centered": true,
+        "hovered": true
+      }
+    },
+    {
+      "name": "hud-1920x1080",
+      "file": "hud-1920x1080.png",
+      "description": "HUD à 1920 x 1080 : bouton retour survolé, dans son cadre",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        1920,
+        1080
+      ],
+      "camera": [
+        58.0,
+        1035.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1275.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      },
+      "hud": {
+        "size": [
+          1920,
+          1080
+        ],
+        "stageScale": [
+          2.34146332740784,
+          2.25
+        ],
+        "stagePosition": [
+          0.0,
+          0.0
+        ],
+        "backFrame": [
+          1751.41455078125,
+          947.25,
+          149.853652954102,
+          117.0
+        ],
+        "backImage": [
+          1755.31701660156,
+          947.25,
+          142.048782348633,
+          117.0
+        ],
+        "texture": true,
+        "insideFrame": true,
+        "insideViewport": true,
+        "centered": true,
+        "hovered": true
+      }
+    },
+    {
+      "name": "hud-mobile-720x1280",
+      "file": "hud-mobile-720x1280.png",
+      "description": "HUD mobile 720 x 1280 : bouton retour survolé, dans son cadre",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        720,
+        1280
+      ],
+      "camera": [
+        58.0,
+        1035.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1275.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      },
+      "hud": {
+        "size": [
+          720,
+          1280
+        ],
+        "stageScale": [
+          0.878048777580261,
+          0.878048777580261
+        ],
+        "stagePosition": [
+          0.0,
+          429.0
+        ],
+        "backFrame": [
+          656.780456542969,
+          798.658569335938,
+          56.1951217651367,
+          45.6585350036621
+        ],
+        "backImage": [
+          658.243896484375,
+          798.658569335938,
+          53.2682952880859,
+          45.6585350036621
+        ],
+        "texture": true,
+        "insideFrame": true,
+        "insideViewport": true,
+        "centered": true,
+        "hovered": true
+      }
+    },
+    {
+      "name": "hud-back-idle",
+      "file": "hud-back-idle.png",
+      "description": "Bouton retour au repos, pointeur hors du bouton",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        1280,
+        720
+      ],
+      "camera": [
+        58.0,
+        1035.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1275.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      },
+      "hud": {
+        "size": [
+          1280,
+          720
+        ],
+        "state": "idle",
+        "stageScale": [
+          1.56097555160522,
+          1.5
+        ],
+        "stagePosition": [
+          0.0,
+          0.0
+        ],
+        "backFrame": [
+          1167.60974121094,
+          631.5,
+          99.9024353027344,
+          78.0
+        ],
+        "backImage": [
+          1170.21142578125,
+          631.5,
+          94.6991882324219,
+          78.0
+        ],
+        "texture": true,
+        "insideFrame": true,
+        "insideViewport": true,
+        "centered": true,
+        "hovered": false,
+        "pressed": false,
+        "stateOk": true,
+        "imageScale": 0.947916686534882
+      }
+    },
+    {
+      "name": "hud-back-hover",
+      "file": "hud-back-hover.png",
+      "description": "Bouton retour survolé, halo allumé",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        1280,
+        720
+      ],
+      "camera": [
+        58.0,
+        1035.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1275.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      },
+      "hud": {
+        "size": [
+          1280,
+          720
+        ],
+        "state": "hover",
+        "stageScale": [
+          1.56097555160522,
+          1.5
+        ],
+        "stagePosition": [
+          0.0,
+          0.0
+        ],
+        "backFrame": [
+          1167.60974121094,
+          631.5,
+          99.9024353027344,
+          78.0
+        ],
+        "backImage": [
+          1170.21142578125,
+          631.5,
+          94.6991882324219,
+          78.0
+        ],
+        "texture": true,
+        "insideFrame": true,
+        "insideViewport": true,
+        "centered": true,
+        "hovered": true,
+        "pressed": false,
+        "stateOk": true,
+        "imageScale": 0.947916686534882
+      }
+    },
+    {
+      "name": "hud-back-pressed",
+      "file": "hud-back-pressed.png",
+      "description": "Bouton retour enfoncé, image réduite dans son cadre",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        1280,
+        720
+      ],
+      "camera": [
+        58.0,
+        1035.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1275.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      },
+      "hud": {
+        "size": [
+          1280,
+          720
+        ],
+        "state": "pressed",
+        "stageScale": [
+          1.56097555160522,
+          1.5
+        ],
+        "stagePosition": [
+          0.0,
+          0.0
+        ],
+        "backFrame": [
+          1167.60974121094,
+          631.5,
+          99.9024353027344,
+          78.0
+        ],
+        "backImage": [
+          1181.13818359375,
+          640.5,
+          72.8455276489258,
+          60.0
+        ],
+        "texture": true,
+        "insideFrame": true,
+        "insideViewport": true,
+        "centered": true,
+        "hovered": true,
+        "pressed": true,
+        "stateOk": true,
+        "imageScale": 0.729166686534882
+      }
     }
   ],
   "failures": 0

@@ -344,6 +344,27 @@ func _spawn_level_spies() -> void:
 		count -= 1.0
 
 
+func damage_area(center: Vector2, radius: float, amount: int,
+		source: Vector2) -> int:
+	## Dégâts d'une attaque de boss à toutes les cibles dans le disque, avec
+	## le même chemin de dégâts et les mêmes événements qu'un impact normal.
+	## Le boss frappe les modules, pas seulement la coque.
+	var hits := 0
+	for value in module_targets.duplicate():
+		var target := value as ShipModuleTarget
+		if target == null or not target.is_targetable():
+			continue
+		if target.position.distance_to(center) > radius + target.bounds:
+			continue
+		var impulse := target.position - source
+		if impulse.length_squared() < 0.0001:
+			impulse = Vector2.UP
+		var result := _damage_module_target(target, amount, impulse)
+		if int(result.get("applied", 0)) > 0:
+			hits += 1
+	return hits
+
+
 func _damage_module_target(target: ShipModuleTarget, amount: int,
 		impulse: Vector2) -> Dictionary:
 	if target == null or target.module == null or not target.is_targetable():

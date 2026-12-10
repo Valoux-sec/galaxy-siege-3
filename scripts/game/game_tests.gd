@@ -1,5 +1,5 @@
 class_name GameTests
-extends RefCounted
+extends Node
 ## Feuilles VFX : chargées par preload, pas par autoload ni class_name
 ## (un autoload nommé comme la classe est refusé, et un class_name n'est
 ## pas enregistré dans un export PCK).
@@ -29,6 +29,8 @@ var _runtime_modules: Array[GameShipModule] = []
 const CONTAINER_TEST_SAVE := "user://game_container_persistence_test.json"
 const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 const GAME_HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
+const GAME_GOLDEN := preload("res://scripts/game/game_render_golden.gd")
+const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 
 
 func run() -> Dictionary:
@@ -60,6 +62,8 @@ func run() -> Dictionary:
 	_test_container_supply()
 	_test_container_persistence()
 	_test_assets()
+	await _test_hud_scaling()
+	_test_render_golden_metric()
 	_test_hd_turret_l1_model()
 	_test_hd_turret_l2_model()
 	_test_hd_turret_l3_model()
@@ -2144,7 +2148,7 @@ func _test_assets() -> void:
 					continue
 				grabber_count += 1
 				# Seul le niveau 1 porte la pince fournie, réduite de moitié et
-				# tournée de 90° vers la gauche ; les niveaux 2-3 gardent le drone
+				# ouverte vers la gauche au repos ; les niveaux 2-3 gardent le drone
 				# d'origine (animation 107) et les niveaux 4-10 leur aimant fourni.
 				var level_art: Texture2D = grabber_closed
 				var level_scale: Vector2 = grabber_scale
@@ -2639,6 +2643,118 @@ func _test_assets() -> void:
 	if atlas != null:
 		_check("atlas de terrain 8 x 2", atlas.get_width() >= 500 and atlas.get_height() >= 128,
 			"%dx%d" % [atlas.get_width(), atlas.get_height()])
+	_end()
+
+
+func _test_hud_scaling() -> void:
+	_start("HUD à l'échelle")
+	var texture: Texture2D = HangarAssets.texture(HUD_GEOMETRY.BACK_TEXTURE)
+	var back_rect := HUD_GEOMETRY.back_rect()
+	var image := GAME_HUD_SKIN.button_image_rect(texture, back_rect)
+	var sizes := [
+		{"name": "1280x720", "size": Vector2(1280, 720)},
+		{"name": "1920x1080", "size": Vector2(1920, 1080)},
+		{"name": "mobile 720x1280", "size": Vector2(720, 1280)},
+	]
+	for spec in sizes:
+		var size: Vector2 = spec["size"]
+		var stage := Control.new()
+		STAGE_LAYOUT.apply(stage, size)
+		var frame := Rect2(stage.position + back_rect.position * stage.scale,
+			back_rect.size * stage.scale)
+		var drawn := Rect2(stage.position + image.position * stage.scale,
+			image.size * stage.scale)
+		var screen_rect := Rect2(Vector2.ZERO, size)
+		_check("bouton retour dans son cadre à %s" % spec["name"],
+			texture != null and frame.grow(0.01).encloses(drawn),
+			"image %s / cadre %s" % [drawn, frame])
+		_check("cadre retour dans l'écran à %s" % spec["name"],
+			screen_rect.grow(0.01).encloses(frame),
+			"cadre %s / écran %s" % [frame, screen_rect])
+		_check("bouton retour centré à %s" % spec["name"],
+			drawn.get_center().is_equal_approx(frame.get_center()),
+			"%s / %s" % [drawn.get_center(), frame.get_center()])
+		var press_frame := GAME_HUD_SKIN.back_press_rect(back_rect)
+		var press_image := GAME_HUD_SKIN.button_image_rect(texture, press_frame)
+		var pressed := Rect2(stage.position + press_image.position * stage.scale,
+			press_image.size * stage.scale)
+		_check("image appuyée dans son cadre à %s" % spec["name"],
+			texture != null and frame.grow(0.01).encloses(pressed),
+			"image appuyée %s / cadre %s" % [pressed, frame])
+		_check("appui plus petit que le survol à %s" % spec["name"],
+			pressed.size.x < drawn.size.x and pressed.size.y < drawn.size.y,
+			"%s / %s" % [pressed.size, drawn.size])
+		stage.free()
+		# Même contrôle sur un vrai GameScreen : si `_layout_stage()` cessait
+		# d'appliquer StageLayout, le test pur resterait vert.
+		var host := Control.new()
+		host.size = size
+		add_child(host)
+		var screen := GameScreen.new()
+		host.add_child(screen)
+		screen.setup({"state": ShipState.create_default(catalog), "renderMode": true})
+		screen.set_process(false)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var real_stage := screen._stage
+		if real_stage == null:
+			_check("écran HUD réel à %s" % spec["name"], false, "stage absent")
+			host.queue_free()
+			await get_tree().process_frame
+			continue
+		var real_frame := Rect2(real_stage.position + back_rect.position * real_stage.scale,
+			back_rect.size * real_stage.scale)
+		var real_drawn := Rect2(real_stage.position + image.position * real_stage.scale,
+			image.size * real_stage.scale)
+		_check("bouton retour réel dans son cadre à %s" % spec["name"],
+			real_frame.grow(0.01).encloses(real_drawn),
+			"image %s / cadre %s" % [real_drawn, real_frame])
+		var real_press_frame := GAME_HUD_SKIN.back_press_rect(back_rect)
+		var real_press_image := GAME_HUD_SKIN.button_image_rect(texture, real_press_frame)
+		var real_pressed := Rect2(
+			real_stage.position + real_press_image.position * real_stage.scale,
+			real_press_image.size * real_stage.scale)
+		_check("image appuyée réelle dans son cadre à %s" % spec["name"],
+			real_frame.grow(0.01).encloses(real_pressed),
+			"image appuyée %s / cadre %s" % [real_pressed, real_frame])
+		var motion := InputEventMouseMotion.new()
+		motion.position = real_frame.get_center()
+		screen._gui_input(motion)
+		_check("survol retour réel à %s" % spec["name"],
+			screen._ui_hover == "back", screen._ui_hover)
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.position = real_frame.get_center()
+		screen._gui_input(click)
+		_check("clic retour réel à %s" % spec["name"], screen._paused,
+			"paused=%s" % screen._paused)
+		screen._set_paused(false)
+		host.queue_free()
+		await get_tree().process_frame
+	_end()
+
+
+func _test_render_golden_metric() -> void:
+	## La métrique de la comparaison pixel est le seul endroit où un zéro
+	## constant désactiverait la protection sans bruit : on la contrôle ici.
+	_start("comparaison pixel des captures")
+	var base := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	base.fill(Color8(51, 102, 153, 255))
+	var same := base.duplicate() as Image
+	_check("images identiques sans écart",
+		GAME_GOLDEN._changed_pixels(base, same) == 0)
+	var over := base.duplicate() as Image
+	over.set_pixel(1, 0, Color8(68, 102, 153, 255))
+	_check("écart de 17 détecté",
+		GAME_GOLDEN._changed_pixels(base, over) == 1)
+	var edge := base.duplicate() as Image
+	edge.set_pixel(1, 0, Color8(67, 102, 153, 255))
+	_check("écart de 16 ignoré",
+		GAME_GOLDEN._changed_pixels(base, edge) == 0)
+	var alpha := base.duplicate() as Image
+	alpha.set_pixel(0, 0, Color8(51, 102, 153, 128))
+	_check("alpha ignoré", GAME_GOLDEN._changed_pixels(base, alpha) == 0)
 	_end()
 
 

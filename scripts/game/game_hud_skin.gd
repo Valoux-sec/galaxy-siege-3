@@ -14,24 +14,25 @@ const GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 static func draw(overlay: Control, controller: GameController, mouse_position: Vector2,
 		flash: float, fuel_alert_timer: float, win_time: float,
 		win_module_anims: Array, win_highlight_anims: Array,
-		reward_options: Array, reward_error: String) -> void:
+		reward_options: Array, reward_error: String,
+		back_pressed: bool = false) -> void:
 	## Point d'entrée unique appelé par `GameUI._draw()`.
 	if controller == null:
 		return
-	_draw_hud(overlay, controller, mouse_position, flash)
+	_draw_hud(overlay, controller, mouse_position, flash, back_pressed)
 	_draw_wave_banner(overlay, controller)
 	if fuel_alert_timer > 0.0:
 		_draw_fuel_alert(overlay, fuel_alert_timer)
-	if controller.state.is_finished():
+	if controller.state.is_finished() and not controller.farm_mode:
 		_draw_end_panel(overlay, controller, mouse_position, win_time,
 			win_module_anims, win_highlight_anims, reward_options, reward_error)
 
 
 static func _draw_hud(overlay: Control, controller: GameController,
-		mouse_position: Vector2, flash: float) -> void:
+		mouse_position: Vector2, flash: float, back_pressed: bool) -> void:
 	_draw_crystals(overlay, controller)
 	_draw_fuel(overlay, controller, flash)
-	_draw_back_button(overlay, mouse_position)
+	_draw_back_button(overlay, mouse_position, back_pressed)
 	if OS.has_feature("mobile"):
 		_draw_joystick(overlay, controller)
 	_draw_objective_pointer(overlay, controller)
@@ -114,17 +115,23 @@ static func _draw_fuel_alert(overlay: Control, timer: float) -> void:
 			GEOMETRY.ALERT_TEXT_COLOR.b, GEOMETRY.ALERT_TEXT_COLOR.a * alpha))
 
 
-static func _draw_back_button(overlay: Control, mouse_position: Vector2) -> void:
+static func _draw_back_button(overlay: Control, mouse_position: Vector2,
+		pressed: bool) -> void:
 	var texture := HangarAssets.texture(GEOMETRY.BACK_TEXTURE)
 	if texture == null:
 		return
 	var rect := GEOMETRY.back_rect()
 	var hovered := rect.has_point(mouse_position)
-	if hovered:
+	if hovered or pressed:
 		overlay.draw_circle(rect.get_center(), back_halo_radius(rect),
-			GEOMETRY.BACK_HALO_COLOR)
-	draw_button(overlay, texture, rect,
-		Color(1, 1, 1, GEOMETRY.BACK_ALPHA_HOVER if hovered else GEOMETRY.BACK_ALPHA_IDLE))
+			GEOMETRY.BACK_HALO_PRESSED_COLOR if pressed else GEOMETRY.BACK_HALO_COLOR)
+	var alpha := GEOMETRY.BACK_ALPHA_IDLE
+	if pressed:
+		alpha = GEOMETRY.BACK_ALPHA_PRESSED
+	elif hovered:
+		alpha = GEOMETRY.BACK_ALPHA_HOVER
+	draw_button(overlay, texture, back_press_rect(rect) if pressed else rect,
+		Color(1, 1, 1, alpha))
 
 
 static func _draw_joystick(overlay: Control, controller: GameController) -> void:
@@ -361,6 +368,14 @@ static func back_halo_radius(rect: Rect2) -> float:
 	## Le halo de survol reste dans le cadre, même si le rayon de base est
 	## plus grand que la demi-hauteur du rectangle.
 	return minf(GEOMETRY.BACK_HALO_RADIUS, minf(rect.size.x, rect.size.y) * 0.5)
+
+
+static func back_press_rect(rect: Rect2) -> Rect2:
+	## Cadre réduit de l'appui : l'image reste centrée dans le cadre d'origine
+	## et plus petite que l'image au repos.
+	var inset := minf(GEOMETRY.BACK_PRESS_INSET,
+		minf(rect.size.x, rect.size.y) * 0.25)
+	return rect.grow(-inset)
 
 
 static func button_image_rect(texture: Texture2D, rect: Rect2) -> Rect2:

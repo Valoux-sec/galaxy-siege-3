@@ -1298,7 +1298,7 @@ func _run() -> void:
 				grabber_art_found = layer.get("texture", null) != null
 				grabber_rotation = HangarAssets.MODULE_ART_ROTATION \
 					+ float(layer.get("rotation", 0.0))
-	_check("grappin : la pince du niveau 1 ouvre vers la gauche",
+	_check("grappin : la pince du niveau 1 ouvre vers la gauche au repos",
 		grabber_module != null and grabber_art_found
 		and absf(fposmod(grabber_rotation, TAU) - PI) < 0.01,
 		"rotation %.2f" % grabber_rotation)

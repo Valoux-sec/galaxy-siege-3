@@ -27,6 +27,9 @@ var rotation := 0.0
 var alpha := 1.0
 var tint := Color.WHITE
 var finished := false
+## Origine facultative, utilisée par le banc pour compter les VFX d'un système
+## précis sans mélanger les impacts ordinaires du combat.
+var source := ""
 ## Animation `shield_f` : l'arc reste accroché à `anchor`, tourné vers
 ## `direction`, et oscille sur `radius` comme le `midX` d'origine.
 var timeline_kind := ""

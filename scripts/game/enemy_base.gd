@@ -21,6 +21,9 @@ var current_delay := 0
 var is_kamikaze := false
 var is_spy := false
 var is_boss_part := false
+## Boss mobile de palier de la Faille : dessin agrandi, barre dédiée et
+## attaques télégraphiées pilotées par FarmRun.
+var is_farm_boss := false
 
 var rotation := 0.0
 var velocity := Vector2.ZERO
@@ -105,6 +108,7 @@ func to_dict() -> Dictionary:
 	result["rotation"] = rotation
 	result["shooter"] = is_shooter
 	result["kamikaze"] = is_kamikaze
+	result["farmBoss"] = is_farm_boss
 	result["damage"] = damage
 	result["delay"] = delay
 	result["currentDelay"] = current_delay

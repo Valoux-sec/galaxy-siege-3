@@ -8,6 +8,8 @@ extends Node
 ## tester la banque et la sauvegarde réelles, pas seulement FarmRun isolé.
 
 const FARM_SCREEN := preload("res://scripts/farm/farm_screen.gd")
+const FARM_ALERTS := preload("res://scripts/game/farm_alerts.gd")
+const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 ## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
 ## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,
 ## absent d'un export PCK, donc introuvable au chargement (même piège que
@@ -18,6 +20,7 @@ const FARM_LOSS_SAVE := "user://farm_mode_loss_test.json"
 const FARM_EMPTY_SAVE := "user://farm_mode_empty_test.json"
 const FARM_ABANDON_SAVE := "user://farm_mode_abandon_test.json"
 const FARM_CONFIRM_SAVE := "user://farm_mode_confirm_test.json"
+const FARM_ALERT_SAVE := "user://farm_mode_alert_test.json"
 
 var _checks := 0
 var _failures := 0
@@ -45,8 +48,10 @@ func _run() -> void:
 	_test_profile_roundtrip()
 	_test_arena()
 	_test_natural_waves()
+	_test_boss_waves()
 	_test_live_combat()
 	_test_reward_curve()
+	await _test_farm_alerts()
 	await _test_extraction()
 	await _test_extract_confirmation()
 	await _test_empty_extraction()
@@ -178,6 +183,112 @@ func _test_natural_waves() -> void:
 	controller.cleanup()
 
 
+func _test_boss_waves() -> void:
+	_start("boss de palier")
+	var run := FARM_RUN.new()
+	_check("boss toutes les 5 vagues", FARM_RUN.is_boss_wave(5)
+		and FARM_RUN.is_boss_wave(10) and FARM_RUN.is_boss_wave(15))
+	_check("aucun boss hors palier", not FARM_RUN.is_boss_wave(4)
+		and not FARM_RUN.is_boss_wave(6) and not FARM_RUN.is_boss_wave(0))
+	var plan := run._build_plan(5)
+	_check("boss en tête du plan", not plan.is_empty() and str(plan[0]) == "boss",
+		str(plan))
+	var boss_count := 0
+	for value in plan:
+		if str(value) == "boss":
+			boss_count += 1
+	_check("un seul boss par vague", boss_count == 1, str(boss_count))
+	var state := ShipState.create_default()
+	var controller := GameController.new()
+	_check("arène de boss chargée", controller.setup_farm(state, 8181),
+		controller.level.error)
+	if controller.enemies == null or controller.enemies.farm == null:
+		controller.cleanup()
+		return
+	var farm := controller.enemies.farm
+	var boss := farm.debug_start_boss(10, 10)
+	_check("boss mobile créé", boss != null)
+	if boss == null:
+		controller.cleanup()
+		return
+	boss.max_hp = 5000000
+	boss.hp = boss.max_hp
+	boss.damage = 0
+	var telegraph := false
+	for _index in range(520):
+		controller.step()
+		if telegraph:
+			continue
+		for value in farm.events:
+			var event := value as Dictionary
+			if str(event.get("type", "")) == "boss_attack_telegraph":
+				telegraph = true
+				break
+	_check("attaque télégraphiée annoncée", telegraph
+		and farm.boss_attacks_started >= 1)
+	_check("attaque du boss résolue", farm.boss_attacks_resolved >= 1,
+		str(farm.boss_attacks_resolved))
+	var strike := false
+	var barrage := false
+	var total_hits := 0
+	for value in farm.events:
+		var event := value as Dictionary
+		match str(event.get("type", "")):
+			"boss_strike":
+				strike = true
+				total_hits += int(event.get("hits", 0))
+			"boss_attack_telegraph":
+				if str(event.get("kind", "")) == "barrage":
+					barrage = true
+	_check("frappe du boss tracée", strike)
+	_check("les attaques touchent des modules", total_hits > 0, str(total_hits))
+	_check("barrage alterné annoncé", barrage and farm.boss_pattern >= 2,
+		str(farm.boss_pattern))
+	_check("barrage résolu", farm.boss_attacks_resolved >= 4,
+		str(farm.boss_attacks_resolved))
+	_check("VFX du boss dans le budget", farm.boss_vfx_peak > 0
+		and farm.boss_vfx_peak <= FARM_RUN.BOSS_VFX_BUDGET,
+		"%d/%d" % [farm.boss_vfx_peak, FARM_RUN.BOSS_VFX_BUDGET])
+	# Saturation volontaire : le plafond doit refuser les explosions en trop.
+	var tagged := farm.debug_saturate_boss_vfx(20)
+	_check("plafond VFX du boss bloquant", tagged == FARM_RUN.BOSS_VFX_BUDGET,
+		str(tagged))
+	var after_overflow := farm.debug_saturate_boss_vfx(8)
+	_check("plafond VFX du boss stable",
+		after_overflow == FARM_RUN.BOSS_VFX_BUDGET, str(after_overflow))
+	var pending_before := farm.pending_crystals
+	boss.take_damage(999999999)
+	for _index in range(4):
+		controller.step()
+	_check("boss vaincu nettoyé", farm.boss == null and farm.boss_defeated == 1)
+	_check("prime de boss payée", farm.pending_crystals > pending_before,
+		"%d → %d" % [pending_before, farm.pending_crystals])
+	_check("bandeau conserve la prime", farm.banner.contains("BOSS VAINCU")
+		and farm.banner.contains("VAGUE"), farm.banner)
+	controller.cleanup()
+	# Le vrai chemin de vague 5 doit créer le boss depuis le plan, sans
+	# passer par le point d'entrée de debug du test précédent.
+	var natural_state := ShipState.create_default()
+	var natural := GameController.new()
+	_check("arène vague 5 chargée", natural.setup_farm(natural_state, 777),
+		natural.level.error)
+	if natural.enemies != null and natural.enemies.farm != null:
+		var natural_farm := natural.enemies.farm
+		natural_farm.debug_stop_spawning()
+		# `_start_wave` incrémente la vague : on place le compteur juste avant
+		# le palier pour exercer le vrai chemin de la vague 5.
+		natural_farm.wave = 4
+		natural_farm._start_wave(0)
+		natural_farm._spawn_next()
+		var natural_boss: EnemyAlien = natural_farm.boss
+		_check("vague 5 naturelle : boss", natural_farm.wave == 5
+			and natural_boss != null and natural_boss.is_farm_boss,
+			"vague=%d, boss=%s, farmBoss=%s" % [natural_farm.wave,
+				str(natural_boss != null),
+				str(natural_boss.is_farm_boss if natural_boss != null else false)])
+	natural.cleanup()
+
+
 func _test_live_combat() -> void:
 	_start("combat réel")
 	var state := ShipState.create_demo()
@@ -218,10 +329,39 @@ func _test_reward_curve() -> void:
 		"%d / %d" % [late, mid])
 	_check("la série augmente le bonus", run.wave_reward(15, 10) > mid)
 	_check("le bonus ne descend jamais sous 1", run.wave_reward(500, 0) >= 1)
+	var risk_first := run.risk_bonus_gain(1, 0)
+	var risk_wave := run.risk_bonus_gain(10, 0)
+	var risk_streak := run.risk_bonus_gain(1, 10)
+	_check("bonus de risque positif", risk_first > 0)
+	_check("bonus de risque porté par la vague", risk_wave > risk_first,
+		"%d → %d" % [risk_first, risk_wave])
+	_check("bonus de risque porté par la série", risk_streak > risk_first,
+		"%d → %d" % [risk_first, risk_streak])
+	_check("bonus de risque plafonné",
+		run.risk_bonus_gain(60, 10) == run.risk_bonus_gain(30, 10))
+	var risk_run := FARM_RUN.new()
+	risk_run.wave = 2
+	risk_run.combo = 2
+	risk_run.no_damage_wave = true
+	risk_run._clear_wave()
+	_check("vague sans dégât ajoute le bonus de risque",
+		risk_run.risk_bonus == risk_run.risk_bonus_gain(2, 3),
+		"%d / %d" % [risk_run.risk_bonus, risk_run.risk_bonus_gain(2, 3)])
+	var dirty_run := FARM_RUN.new()
+	dirty_run.wave = 3
+	dirty_run.no_damage_wave = false
+	dirty_run._clear_wave()
+	_check("vague avec dégât : aucun bonus de risque", dirty_run.risk_bonus == 0,
+		str(dirty_run.risk_bonus))
 	run.combo = 4
 	run.no_damage_wave = true
+	run.risk_bonus = 12
 	run.on_ship_damage(3)
 	_check("une touche casse la série", run.combo == 0 and run.damage_taken == 3)
+	_check("une touche perd le bonus de risque", run.risk_bonus == 0,
+		str(run.risk_bonus))
+	_check("une touche mémorise le montant perdu", run.risk_bonus_lost == 12,
+		str(run.risk_bonus_lost))
 	var plan := run._build_plan(60)
 	_check("plan de vague plafonné", plan.size() <= FARM_RUN.MAX_ACTIVE_ENEMIES,
 		str(plan.size()))
@@ -233,6 +373,85 @@ func _test_reward_curve() -> void:
 	run._apply_wave_scaling(capped)
 	_check("PV et dégâts plafonnés au palier 24",
 		int(low["hp"]) == int(capped["hp"]) and int(low["damage"]) == int(capped["damage"]))
+
+
+func _test_farm_alerts() -> void:
+	_start("alertes hors écran")
+	var state := ShipState.create_default()
+	var screen := _make_screen(state, FARM_ALERT_SAVE)
+	_check("écran Faille des alertes démarré", screen.controller != null)
+	if screen.controller == null:
+		return
+	screen.advance_frames(170)
+	var controller := screen.controller
+	controller.projectiles.clear()
+	controller.enemies.enemies.clear()
+	controller.enemies.spies.clear()
+	var camera := controller.camera
+	var profile := {"id": "alert_test", "bounds": 12.0, "hpBase": 1,
+		"role": "alien", "size": 1}
+	var above := EnemyAlien.new()
+	above.setup_from_profile(profile, camera + Vector2(410, -30), 1)
+	controller.enemies.enemies.append(above)
+	var above_two := EnemyAlien.new()
+	above_two.setup_from_profile(profile, camera + Vector2(500, -40), 1)
+	controller.enemies.enemies.append(above_two)
+	var right := EnemyAlien.new()
+	right.setup_from_profile(profile, camera + Vector2(870, 120), 1)
+	controller.enemies.enemies.append(right)
+	var clipped := EnemyAlien.new()
+	clipped.setup_from_profile(profile, camera + Vector2(-5, 250), 1)
+	controller.enemies.enemies.append(clipped)
+	var visible := EnemyAlien.new()
+	visible.setup_from_profile(profile, camera + Vector2(410, 240), 1)
+	controller.enemies.enemies.append(visible)
+	var spy := EnemySpy.new()
+	spy.setup_spy(profile, camera + Vector2(410, 520), 1, AS3Random.new(7))
+	controller.enemies.spies.append(spy)
+	var incoming := controller.projectiles.spawn_enemy_projectile(
+		camera + Vector2(-40, 240), 0.0, 1, 0, null)
+	var outgoing := controller.projectiles.spawn_enemy_projectile(
+		camera + Vector2(860, 240), 0.0, 1, 0, null)
+	controller.projectiles.spawn_test_bullet(
+		camera + Vector2(-40, 200), 0.0, 1, 0, null)
+	controller.projectiles.spawn_enemy_projectile(
+		camera + Vector2(410, 530), -PI / 2.0, 1, 0, null)
+	var alerts := FARM_ALERTS.collect(controller, Vector2(820, 480))
+	_check("deux ennemis hors écran comptés en haut",
+		int(alerts["top"]["enemies"]) == 2, str(alerts["top"]["enemies"]))
+	_check("ennemi visible ignoré",
+		int(alerts["top"]["enemies"]) + int(alerts["top"]["shots"]) == 2)
+	_check("tir entrant hors écran compté à gauche",
+		int(alerts["left"]["shots"]) == 1, str(alerts["left"]["shots"]))
+	_check("tir entrant créé", incoming != null)
+	_check("tir sortant ignoré", outgoing != null
+		and int(alerts["right"]["shots"]) == 0)
+	_check("tir allié ignoré", int(alerts["left"]["shots"]) == 1)
+	_check("ennemi partiellement coupé compté à gauche",
+		int(alerts["left"]["enemies"]) == 1, str(alerts["left"]["enemies"]))
+	_check("ennemi hors écran compté à droite",
+		int(alerts["right"]["enemies"]) == 1, str(alerts["right"]["enemies"]))
+	_check("espion hors écran compté en bas",
+		int(alerts["bottom"]["enemies"]) == 1, str(alerts["bottom"]["enemies"]))
+	_check("tir entrant compté en bas",
+		int(alerts["bottom"]["shots"]) == 1, str(alerts["bottom"]["shots"]))
+	var top_entry: Dictionary = alerts["top"]
+	var anchor := FARM_ALERTS.alert_anchor("top", top_entry,
+		Vector2(820, 480), 120.0)
+	_check("bandeau haut sous le HUD",
+		anchor.y >= 100.0 and anchor.y <= 130.0, str(anchor))
+	var right_anchor := FARM_ALERTS.alert_anchor("right", alerts["right"],
+		Vector2(820, 480), 120.0)
+	_check("bandeau droit au-dessus de la jauge",
+		right_anchor.y < 140.0, str(right_anchor))
+	var bottom_anchor := FARM_ALERTS.alert_anchor("bottom", alerts["bottom"],
+		Vector2(820, 480), 120.0)
+	var back := HUD_GEOMETRY.back_rect()
+	_check("bandeau bas avant le bouton retour",
+		bottom_anchor.x + 60.0 < back.position.x, str(bottom_anchor))
+	screen.queue_free()
+	await get_tree().process_frame
+	_clean(FARM_ALERT_SAVE)
 
 
 func _make_screen(state: ShipState, path: String) -> GameScreen:
@@ -269,6 +488,7 @@ func _test_extraction() -> void:
 	screen.controller.environment.resources.clear()
 	screen.controller.environment.crystals_collected = 0
 	farm.pending_crystals = 40
+	farm.risk_bonus = 9
 	screen.controller.state.score = 99
 	var module: GameShipModule = null
 	for value in screen.controller.ship.modules:
@@ -282,20 +502,23 @@ func _test_extraction() -> void:
 	_check("extraction acceptée", screen.controller.farm_extract())
 	_check("phase de fin Faille", screen.controller.state.phase == GameState.Phase.WON
 		and screen.controller.state.reason == "farm_extracted")
-	_check("banque d'extraction à 100 %", state.crystals == 41, str(state.crystals))
+	_check("banque d'extraction à 100 %", state.crystals == 50, str(state.crystals))
 	_check("rare conservé à 100 %", state.crystals_r == 2, str(state.crystals_r))
 	_check("run compté", state.farm_runs == 1 and state.farm_best_wave >= 1)
-	_check("butin total cumulé", state.farm_total_crystals == 41)
+	_check("butin total cumulé", state.farm_total_crystals == 50)
 	_check("aucune planète complétée", state.completed_levels.is_empty())
 	_check("aucune récompense de campagne", state.pending_reward.is_empty())
 	_check("aucun essai de campagne", state.tries == 0)
 	_check("score de campagne inchangé", state.score == 500, str(state.score))
-	_check("résultat Faille disponible", int(screen.controller.farm_result.get("crystals", -1)) == 41)
+	_check("résultat Faille disponible", int(screen.controller.farm_result.get("crystals", -1)) == 50)
+	_check("bonus de risque sécurisé à l'extraction",
+		int(screen.controller.farm_result.get("riskBonus", 0)) == 9
+		and int(screen.controller.farm_result.get("riskBonusSecured", 0)) == 9)
 	var reloaded := ShipState.new(ModuleCatalog.new())
 	_check("sauvegarde de Faille relue", reloaded.load_from_file(FARM_SAVE), reloaded.error)
 	_check("statistiques sauvegardées",
 		reloaded.farm_runs == 1 and reloaded.farm_best_wave >= 1
-		and reloaded.farm_total_crystals == 41)
+		and reloaded.farm_total_crystals == 50)
 	screen.queue_free()
 	await get_tree().process_frame
 	_clean(FARM_SAVE)
@@ -331,6 +554,14 @@ func _test_extract_confirmation() -> void:
 	if screen.controller == null:
 		return
 	screen.advance_frames(170)
+	var farm := screen.controller.enemies.farm
+	_check("Faille active pour la confirmation", farm != null)
+	if farm == null:
+		return
+	screen.controller.environment.resources.clear()
+	screen.controller.environment.crystals_collected = 0
+	farm.pending_crystals = 0
+	farm.risk_bonus = 5
 	var center := GameUI.FARM_EXTRACT_RECT.get_center()
 	screen.call("_begin_pointer", center)
 	_check("premier clic d'extraction sans effet",
@@ -339,7 +570,10 @@ func _test_extract_confirmation() -> void:
 	screen.call("_begin_pointer", center)
 	_check("second clic d'extraction confirmé",
 		screen.controller.state.phase == GameState.Phase.WON)
-	_check("extraction confirmée sans butin", int(state.crystals) == 0)
+	_check("extraction confirmée avec bonus", int(state.crystals) == 5,
+		str(state.crystals))
+	_check("bonus confirmé dans le résultat",
+		int(screen.controller.farm_result.get("riskBonusSecured", 0)) == 5)
 	screen.queue_free()
 	await get_tree().process_frame
 	_clean(FARM_CONFIRM_SAVE)
@@ -358,6 +592,10 @@ func _test_loss() -> void:
 	screen.controller.environment.crystals_collected = 0
 	var farm := screen.controller.enemies.farm
 	farm.pending_crystals = 10
+	farm.risk_bonus = 9
+	# Chemin réel d'une touche fatale : FarmRun perd le bonus avant que
+	# l'état ne passe en défaite et que le panneau de fin ne soit construit.
+	farm.on_ship_damage(1)
 	var module: GameShipModule = null
 	for value in screen.controller.ship.modules:
 		var candidate := value as GameShipModule
@@ -380,6 +618,10 @@ func _test_loss() -> void:
 		int(screen.controller.farm_result.get("salvage", -1)) == 50
 		and int(screen.controller.farm_result.get("extracted", 1)) == 0
 		and not bool(screen.controller.farm_result.get("abandoned", true)))
+	_check("bonus de risque perdu à la destruction",
+		int(screen.controller.farm_result.get("riskBonus", 1)) == 0
+		and int(screen.controller.farm_result.get("riskBonusSecured", 1)) == 0
+		and int(screen.controller.farm_result.get("riskBonusLost", 0)) == 9)
 	screen.queue_free()
 	await get_tree().process_frame
 	_clean(FARM_LOSS_SAVE)
@@ -394,6 +636,10 @@ func _test_abandon() -> void:
 	if screen.controller == null:
 		return
 	screen.advance_frames(20)
+	var farm := screen.controller.enemies.farm
+	_check("directeur d'abandon présent", farm != null)
+	if farm != null:
+		farm.risk_bonus = 7
 	screen.call("_return_to_hangar")
 	_check("abandon reste sur le panneau de fin",
 		screen.controller.state.phase == GameState.Phase.LOST
@@ -404,6 +650,9 @@ func _test_abandon() -> void:
 	_check("abandon à la moitié du butin",
 		int(screen.controller.farm_result.get("salvage", 0)) == FARM_RUN.LOSS_SALVAGE)
 	_check("abandon compte le run", state.farm_runs == 1)
+	_check("abandon perd le bonus de risque",
+		int(screen.controller.farm_result.get("riskBonus", 0)) == 7
+		and int(screen.controller.farm_result.get("riskBonusSecured", 1)) == 0)
 	screen.queue_free()
 	await get_tree().process_frame
 	_clean(FARM_ABANDON_SAVE)
