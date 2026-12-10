@@ -13,6 +13,7 @@
 
 const SMALL_HIT := "small_hit"
 const BIG_HIT := "big_hit"
+const IMPACT := "impact"
 const EXPLOSION_1 := "explosion_1"
 const EXPLOSION_2 := "explosion_2"
 const COLUMNS := 7
@@ -23,6 +24,7 @@ const COLUMNS := 7
 const SHEET_PATHS := {
 	SMALL_HIT: "res://assets/sprites/vfx/small_hit.png",
 	BIG_HIT: "res://assets/sprites/vfx/big_hit.png",
+	IMPACT: "res://assets/sprites/vfx/effect_impact.png",
 	EXPLOSION_1: "res://assets/sprites/vfx/explosion_1.png",
 	EXPLOSION_2: "res://assets/sprites/vfx/explosion_2.png",
 }
@@ -31,12 +33,14 @@ static var _sheets: Dictionary = {}
 const CELL_SIZES := {
 	SMALL_HIT: Vector2(262.0, 235.0),
 	BIG_HIT: Vector2(262.0, 268.0),
+	IMPACT: Vector2(155.0, 194.0),
 	EXPLOSION_1: Vector2(210.0, 210.0),
 	EXPLOSION_2: Vector2(146.0, 150.0),
 }
 const FRAME_COUNTS := {
 	SMALL_HIT: 28,
 	BIG_HIT: 22,
+	IMPACT: 60,
 	EXPLOSION_1: 52,
 	EXPLOSION_2: 52,
 }

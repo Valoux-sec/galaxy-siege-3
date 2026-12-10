@@ -955,6 +955,14 @@ func _test_collisions_and_damage() -> void:
 	_check("impact lourd : BigHit",
 		big_hit.vfx == VFX.BIG_HIT
 		and big_hit.frame_count == 22 and big_hit.max_life > 0.0)
+	# Troisième palier : Effect_Impact, la feuille la plus longue du pack.
+	var heavy_hit := GameEffect.create_hit(Vector2.ZERO, 8, Vector2.UP)
+	_check("impact très lourd : Impact",
+		heavy_hit.vfx == VFX.IMPACT
+		and heavy_hit.frame_count == 60 and heavy_hit.max_life > 0.0)
+	for _step in range(heavy_hit.frame_count):
+		heavy_hit.update()
+	_check("Impact terminé après sa dernière image", heavy_hit.finished)
 	for _step in range(small_hit.frame_count):
 		small_hit.update()
 	for _step in range(big_hit.frame_count):

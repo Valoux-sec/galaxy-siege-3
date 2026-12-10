@@ -53,12 +53,20 @@ static func _create_vfx(kind: String, at: Vector2, scale_value: float) -> GameEf
 
 
 static func create_hit(at: Vector2, damage: int, direction: Vector2) -> GameEffect:
-	## Impact du pack VFX : SmallHit pour les tirs faibles, BigHit dès 3 dégâts.
+	## Impact du pack VFX : trois paliers. SmallHit pour les tirs faibles,
+	## BigHit dès 3 dégâts, Impact dès 8 - la feuille la plus longue du pack
+	## (60 images), pour les coups qui doivent se voir.
 	## `direction` reste dans la signature pour les appelants ; l'éclat est
 	## radial, donc la rotation ne dépend que de la position.
-	var big := damage >= 3
-	var effect := _create_vfx(VFX.BIG_HIT if big else VFX.SMALL_HIT,
-		at, 0.85 if big else 0.62)
+	var kind := VFX.SMALL_HIT
+	var scale_value := 0.62
+	if damage >= 8:
+		kind = VFX.IMPACT
+		scale_value = 1.1
+	elif damage >= 3:
+		kind = VFX.BIG_HIT
+		scale_value = 0.85
+	var effect := _create_vfx(kind, at, scale_value)
 	effect.rotation = fposmod(at.x * 0.37 + at.y * 0.11, TAU)
 	return effect
 
