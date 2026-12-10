@@ -222,10 +222,6 @@ static func win_title_pos() -> Vector2:
 	return UIGeometry.vector("gameHud", "WIN_TITLE_POS")
 
 
-static func win_ok_pos() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_OK_POS")
-
-
 static func win_ok_rect() -> Rect2:
 	return UIGeometry.rect("gameHud", "WIN_OK_RECT")
 

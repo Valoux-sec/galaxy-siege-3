@@ -1911,7 +1911,7 @@ func _test_assets() -> void:
 	var back_texture: Texture2D = HangarAssets.texture(HUD_GEOMETRY.BACK_TEXTURE)
 	var back_rect := HUD_GEOMETRY.back_rect()
 	# Même rectangle que celui utilisé par le dessin du HUD.
-	var back_image := GAME_HUD_SKIN.back_button_rect(back_texture, back_rect)
+	var back_image := GAME_HUD_SKIN.button_image_rect(back_texture, back_rect)
 	_check("bouton retour ajusté au rectangle",
 		back_texture != null and back_rect.encloses(back_image)
 		and back_image.get_center().is_equal_approx(back_rect.get_center()),

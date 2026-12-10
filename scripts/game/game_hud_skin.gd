@@ -374,11 +374,6 @@ static func button_image_rect(texture: Texture2D, rect: Rect2) -> Rect2:
 	return centered_rect(texture, rect.get_center(), Vector2.ONE * fit)
 
 
-static func back_button_rect(texture: Texture2D, rect: Rect2) -> Rect2:
-	## Alias historique du bouton retour.
-	return button_image_rect(texture, rect)
-
-
 static func draw_button(overlay: Control, texture: Texture2D, rect: Rect2,
 		tint: Color) -> void:
 	## Dessine un bouton ajusté à son rectangle, sans dépasser le cadre.
