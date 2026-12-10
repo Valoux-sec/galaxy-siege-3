@@ -30,27 +30,83 @@ const SKIN := preload("res://scripts/craft/craft_skin.gd")
 ## tests de structure et `hangar_interaction_tests.gd` les lisent par
 ## `CraftOverlay.X` (ADD_RECTS, REMOVE_RECTS, OK_RECT, ...).
 static func add_rects() -> Dictionary:
-	return GEOMETRY.ADD_RECTS
+	return ADD_RECTS
 static func remove_rects() -> Dictionary:
-	return GEOMETRY.REMOVE_RECTS
+	return REMOVE_RECTS
 static func shop_rects() -> Dictionary:
-	return GEOMETRY.SHOP_RECTS
+	return SHOP_RECTS
 static func max_preview_range() -> float:
-	return GEOMETRY.MAX_PREVIEW_RANGE
+	return MAX_PREVIEW_RANGE
 static func ok_rect() -> Rect2:
-	return GEOMETRY.ok_rect()
+	return OK_RECT
 static func back_rect() -> Rect2:
-	return GEOMETRY.back_rect()
+	return BACK_RECT
 static func preview_position() -> Vector2:
-	return GEOMETRY.preview_position()
+	return PREVIEW_POSITION
 static func message_position() -> Vector2:
-	return GEOMETRY.message_position()
+	return MESSAGE_POSITION
 static func engineers_position() -> Vector2:
-	return GEOMETRY.engineers_position()
+	return ENGINEERS_POSITION
 static func desc_panel_position() -> Vector2:
-	return GEOMETRY.desc_panel_position()
+	return DESC_PANEL_POSITION
 static func desc_portrait_position() -> Vector2:
-	return GEOMETRY.desc_portrait_position()
+	return DESC_PORTRAIT_POSITION
+
+## Mêmes valeurs, mais en static var pour que `sync_craft_layout` puisse les
+## remplacer par les nœuds du layout. Les fonctions ci-dessus restent
+## (les tests lisent `CraftOverlay.ok_rect()`), renvoyant désormais ces
+## variables plutôt que la géométrie en dur.
+static var ADD_RECTS := ADD_RECTS.duplicate()
+static var REMOVE_RECTS := REMOVE_RECTS.duplicate()
+static var SHOP_RECTS := SHOP_RECTS.duplicate()
+static var MAX_PREVIEW_RANGE := GEOMETRY.MAX_PREVIEW_RANGE
+static var OK_RECT := OK_RECT
+static var BACK_RECT := BACK_RECT
+static var PREVIEW_POSITION := GEOMETRY.preview_position()
+static var MESSAGE_POSITION := GEOMETRY.message_position()
+static var ENGINEERS_POSITION := GEOMETRY.engineers_position()
+static var DESC_PANEL_POSITION := GEOMETRY.desc_panel_position()
+static var DESC_PORTRAIT_POSITION := GEOMETRY.desc_portrait_position()
+
+
+func sync_craft_layout(layout: Node, hide_layout: bool = true) -> void:
+	## Les zones viennent des nœuds du layout de la scène : l'éditeur les
+	## montre et les déplace, le jeu lit leurs positions avant de dessiner.
+	## Les boutons couleur sont un nœud par famille ("AddR", "RemoveR",
+	## "ShopR") et par couleur (G, R, B). Sans nœuds (tests, captures), les
+	## valeurs de la géométrie restent.
+	if layout == null:
+		return
+	var origin := Vector2.ZERO
+	if layout is Control:
+		origin = (layout as Control).position
+	for value in layout.get_children():
+		var control := value as Control
+		if control == null:
+			continue
+		var rect := Rect2(control.position + origin, control.size)
+		var name := String(control.name)
+		match name:
+			"OK": OK_RECT = rect
+			"Back": BACK_RECT = rect
+			"PreviewCenter": PREVIEW_POSITION = rect.get_center()
+			"Message": MESSAGE_POSITION = rect.get_center()
+			"Engineers": ENGINEERS_POSITION = rect.get_center()
+			"DescPanel": DESC_PANEL_POSITION = rect.get_center()
+			"DescPortrait": DESC_PORTRAIT_POSITION = rect.get_center()
+			"AddG": ADD_RECTS["G"] = rect
+			"AddR": ADD_RECTS["R"] = rect
+			"AddB": ADD_RECTS["B"] = rect
+			"RemoveG": REMOVE_RECTS["G"] = rect
+			"RemoveR": REMOVE_RECTS["R"] = rect
+			"RemoveB": REMOVE_RECTS["B"] = rect
+			"ShopG": SHOP_RECTS["G"] = rect
+			"ShopR": SHOP_RECTS["R"] = rect
+			"ShopB": SHOP_RECTS["B"] = rect
+	if hide_layout:
+		layout.visible = false
+	queue_redraw()
+
 
 var state: ShipState = null
 var red := 0
@@ -163,7 +219,7 @@ func add(color: String) -> bool:
 		return false
 	if remaining(color) <= 0:
 		_status(DataStore.get_text("NOCRYSTALS", "default"), true,
-			(GEOMETRY.ADD_RECTS[color] as Rect2).get_center())
+			(ADD_RECTS[color] as Rect2).get_center())
 		Audio.play_sfx(15)
 		return false
 	_set_color(color, color_value(color) + 1)
@@ -194,14 +250,14 @@ func craft() -> Dictionary:
 		else:
 			var text := DataStore.get_text(reason, "default")
 			_status(text if not text.is_empty() else reason, true,
-				GEOMETRY.ok_rect().get_center())
+				OK_RECT.get_center())
 			Audio.play_sfx(15)
 		return result
 	var title := DataStore.get_text("CRAFTED", "default")
 	if title.is_empty():
 		title = "CRAFTED"
 	_status("%s · niveau %d → stock" % [title, int(result.get("level", 1))],
-		false, GEOMETRY.ok_rect().get_center())
+		false, OK_RECT.get_center())
 	Audio.play_sfx(18)
 	clear_allocation()
 	state_changed.emit()
@@ -376,16 +432,16 @@ func _end_press(position: Vector2) -> void:
 
 
 func _hit_key(position: Vector2) -> String:
-	if GEOMETRY.ok_rect().has_point(position):
+	if OK_RECT.has_point(position):
 		return "ok"
-	if GEOMETRY.back_rect().has_point(position):
+	if BACK_RECT.has_point(position):
 		return "back"
 	for color in GEOMETRY.ROW_ORDER:
-		if (GEOMETRY.ADD_RECTS[color] as Rect2).has_point(position):
+		if (ADD_RECTS[color] as Rect2).has_point(position):
 			return "add:" + str(color)
-		if can_decrease(color) and (GEOMETRY.REMOVE_RECTS[color] as Rect2).has_point(position):
+		if can_decrease(color) and (REMOVE_RECTS[color] as Rect2).has_point(position):
 			return "remove:" + color
-		if (GEOMETRY.SHOP_RECTS[color] as Rect2).has_point(position):
+		if (SHOP_RECTS[color] as Rect2).has_point(position):
 			return "shop:" + str(color)
 	return ""
 
@@ -408,7 +464,7 @@ func _activate(key: String) -> void:
 			elif parts[0] == "shop":
 				# ShopItem.showCrystalsShop : achat intégré, non porté.
 				_status("Boutique de cristaux non disponible", true,
-					(GEOMETRY.SHOP_RECTS[parts[1]] as Rect2).get_center())
+					(SHOP_RECTS[parts[1]] as Rect2).get_center())
 
 
 func _update_hover() -> void:

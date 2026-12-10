@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/craft/craft_screen.gd" id="1_craft"]
+[ext_resource type="Script" path="res://scripts/craft/craft_hud_layout.gd" id="2_layout"]
 
 [node name="CraftScreen" type="Control"]
 layout_mode = 3
@@ -10,3 +11,135 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_craft")
+[node name="CraftLayout" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("2_layout")
+
+[node name="OK" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 678.0
+offset_top = 415.0
+offset_right = 738.0
+offset_bottom = 467.0
+
+[node name="Back" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 750.0
+offset_top = 415.0
+offset_right = 810.0
+offset_bottom = 467.0
+
+[node name="PreviewCenter" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 374.0
+offset_top = 179.0
+offset_right = 376.0
+offset_bottom = 181.0
+
+[node name="Message" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 374.0
+offset_top = 159.0
+offset_right = 376.0
+offset_bottom = 161.0
+
+[node name="Engineers" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 519.0
+offset_top = 437.0
+offset_right = 521.0
+offset_bottom = 439.0
+
+[node name="DescPanel" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 258.0
+offset_top = 413.0
+offset_right = 260.0
+offset_bottom = 415.0
+
+[node name="DescPortrait" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 43.0
+offset_top = 401.0
+offset_right = 45.0
+offset_bottom = 403.0
+
+[node name="AddG" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 652.0
+offset_top = 113.0
+offset_right = 718.0
+offset_bottom = 165.0
+
+[node name="AddR" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 652.0
+offset_top = 206.0
+offset_right = 718.0
+offset_bottom = 258.0
+
+[node name="AddB" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 652.0
+offset_top = 299.0
+offset_right = 718.0
+offset_bottom = 351.0
+
+[node name="RemoveG" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 266.0
+offset_top = 284.0
+offset_right = 332.0
+offset_bottom = 348.0
+
+[node name="RemoveR" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 342.0
+offset_top = 284.0
+offset_right = 408.0
+offset_bottom = 348.0
+
+[node name="RemoveB" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 417.0
+offset_top = 284.0
+offset_right = 483.0
+offset_bottom = 348.0
+
+[node name="ShopG" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 603.0
+offset_top = 122.0
+offset_right = 641.0
+offset_bottom = 166.0
+
+[node name="ShopR" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 603.0
+offset_top = 208.0
+offset_right = 641.0
+offset_bottom = 252.0
+
+[node name="ShopB" type="Control" parent="CraftLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 603.0
+offset_top = 308.0
+offset_right = 641.0
+offset_bottom = 352.0

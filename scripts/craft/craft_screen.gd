@@ -78,6 +78,9 @@ func _build() -> void:
 	overlay.state_changed.connect(_on_state_changed)
 	overlay.back_requested.connect(_on_back_requested)
 	_stage.add_child(overlay)
+	# Les zones éditables vivent dans les nœuds du layout : le jeu les lit
+	# puis cache le layout, donc un seul overlay dessine.
+	overlay.sync_craft_layout(self.get_node_or_null("CraftLayout"))
 
 
 func setup(params: Dictionary) -> void:
