@@ -95,7 +95,7 @@ func set_state(value: ShipState) -> void:
 	queue_redraw()
 	# Sans focus, les flèches ne font rien : la carte doit pouvoir se déplacer
 	# au clavier dès son ouverture, sans clic préalable.
-	if is_inside_tree():
+	if is_inside_tree() and not Engine.is_editor_hint():
 		grab_focus.call_deferred()
 
 

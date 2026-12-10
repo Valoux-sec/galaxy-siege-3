@@ -1,3 +1,4 @@
+@tool
 extends Control
 
 const MapGeometry := preload("res://scripts/progression/map_geometry.gd")
@@ -26,6 +27,17 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout_stage)
 	_layout_stage()
+	if Engine.is_editor_hint():
+		# Aperçu statique dans l'éditeur : la carte complète avec ses étoiles
+		# et son cadre de sélection, sans lancer le jeu ni toucher à Audio.
+		var catalog := ModuleCatalog.new()
+		state = ShipState.create_default(catalog)
+		if overlay != null:
+			overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			overlay.focus_mode = Control.FOCUS_NONE
+			overlay.set_process(false)
+			overlay.set_state(state)
+		return
 
 
 func _build() -> void:

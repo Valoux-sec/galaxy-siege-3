@@ -1,3 +1,4 @@
+@tool
 extends Control
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Écran atelier (route `craft`) : décor craft extrait, répartition des cristaux
@@ -33,6 +34,16 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout_stage)
 	_layout_stage()
+	if Engine.is_editor_hint():
+		# Aperçu statique dans l'éditeur : le décor et la couche interactive
+		# restent visibles sans lancer le jeu ni toucher à Audio/Router.
+		var catalog := ModuleCatalog.new()
+		state = ShipState.create_default(catalog)
+		if overlay != null:
+			overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			overlay.set_process(false)
+			overlay.set_state(state)
+		return
 
 
 func _build() -> void:

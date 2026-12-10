@@ -1,3 +1,4 @@
+@tool
 extends Control
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Portail de la Faille, route `farm`.
@@ -37,11 +38,21 @@ var _clock := 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	focus_mode = Control.FOCUS_ALL
+	if Engine.is_editor_hint():
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		focus_mode = Control.FOCUS_NONE
+	else:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		focus_mode = Control.FOCUS_ALL
 	_build()
 	resized.connect(_layout_stage)
 	_layout_stage()
+	if Engine.is_editor_hint():
+		# Aperçu statique dans l'éditeur : le portail se voit sans lancer le jeu.
+		state = ShipState.create_default(ModuleCatalog.new())
+		set_process(false)
+		queue_redraw()
+		return
 	set_process(true)
 
 
@@ -373,6 +384,8 @@ func _key_at(position: Vector2) -> String:
 
 
 func _begin(position: Vector2) -> void:
+	if not is_inside_tree():
+		return
 	grab_focus()
 	mouse_position = position
 	_press = _key_at(position)
