@@ -79,7 +79,6 @@ const ALERT_DURATION := 4.0
 ## Bouton retour et joystick.
 const BACK_HALO_RADIUS := 29.0
 const BACK_HALO_COLOR := Color(0.32, 0.9, 0.7, 0.25)
-const BACK_SCALE_HOVER := 1.06
 const BACK_ALPHA_HOVER := 1.0
 const BACK_ALPHA_IDLE := 0.82
 const JOYSTICK_CENTER := Vector2(70, 412)

@@ -1894,6 +1894,19 @@ func _test_assets() -> void:
 	for texture_id in required:
 		var texture := HangarAssets.texture(int(texture_id))
 		_check("texture %d" % texture_id, texture != null)
+	# Le PNG HD du bouton retour est bien plus grand que son rectangle.
+	# Le HUD doit l'ajuster au cadre, sinon l'image déborde et paraît trop grande.
+	var back_texture: Texture2D = HangarAssets.texture(HUD_GEOMETRY.BACK_TEXTURE)
+	var back_rect := HUD_GEOMETRY.back_rect()
+	# Même rectangle que celui utilisé par le dessin du HUD.
+	var back_image := GAME_HUD_SKIN.back_button_rect(back_texture, back_rect)
+	_check("bouton retour ajusté au rectangle",
+		back_texture != null and back_rect.encloses(back_image)
+		and back_image.get_center().is_equal_approx(back_rect.get_center()),
+		"%s / %s" % [back_image, back_rect])
+	var back_ratio := back_image.size.x / maxf(back_image.size.y, 0.001)
+	_check("bouton retour sans déformation", is_equal_approx(back_ratio, 70.0 / 60.0),
+		"ratio %.4f" % back_ratio)
 	# La jauge globale fournie remplace les trois petits sprites 112/113/114.
 	var fuel_reserve := HangarAssets.fuel_reserve_art()
 	_check("jauge de carburant fournie", fuel_reserve != null
