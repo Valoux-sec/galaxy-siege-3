@@ -16,6 +16,7 @@ const SCENE_VIEW := preload("res://scripts/viewer/scene_view.gd")
 
 var _backdrop: Control = null
 var _preview: ShopOverlay = null
+var _demo_state: ShipState = null
 
 
 func _ready() -> void:
@@ -45,6 +46,9 @@ func _refresh() -> void:
 		return
 	_connect_elements()
 	_preview.sync_shop_layout(self, false)
+	if _preview.state == null:
+		_demo_state = ShipState.create_demo(ModuleCatalog.new())
+		_preview.set_state(_demo_state)
 	_redraw_preview()
 
 
@@ -92,6 +96,7 @@ func _remove_preview() -> void:
 	if _preview != null and is_instance_valid(_preview):
 		_preview.queue_free()
 	_preview = null
+	_demo_state = null
 	_remove_backdrop()
 
 

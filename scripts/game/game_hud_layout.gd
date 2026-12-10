@@ -17,6 +17,7 @@ const SCENE_VIEW := preload("res://scripts/viewer/scene_view.gd")
 
 var _backdrop: Control = null
 var _preview: GameUI = null
+var _demo_controller: GameController = null
 
 
 func _ready() -> void:
@@ -45,6 +46,20 @@ func _refresh() -> void:
 	if _preview == null:
 		return
 	_preview.sync_game_hud_layout(self, false)
+	if _preview.controller == null:
+		if _demo_controller == null:
+			_demo_controller = _make_demo_controller()
+		_preview.set_controller(_demo_controller)
+
+
+func _make_demo_controller() -> GameController:
+	## Le HUD ne dessine rien sans partie : donner à l'aperçu une partie
+	## complète mais jetable, nettoyée avec le preview.
+	var catalog := ModuleCatalog.new()
+	var state := ShipState.create_demo(catalog)
+	var controller := GameController.new()
+	controller.setup(state, 0, 0, true)
+	return controller
 
 
 func _ensure_preview() -> void:
@@ -58,6 +73,12 @@ func _ensure_preview() -> void:
 
 
 func _remove_preview() -> void:
+	if _demo_controller != null:
+		var effects := _demo_controller.effects
+		_demo_controller.cleanup()
+		if effects != null and not effects.is_inside_tree():
+			effects.free()
+		_demo_controller = null
 	if _preview != null and is_instance_valid(_preview):
 		_preview.queue_free()
 	_preview = null
