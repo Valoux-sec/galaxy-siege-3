@@ -1906,6 +1906,36 @@ func _test_assets() -> void:
 	for texture_id in required:
 		var texture := HangarAssets.texture(int(texture_id))
 		_check("texture %d" % texture_id, texture != null)
+	# Le PNG HD du bouton retour est bien plus grand que son rectangle.
+	# Le HUD doit l'ajuster au cadre, sinon l'image déborde et paraît trop grande.
+	var back_texture: Texture2D = HangarAssets.texture(HUD_GEOMETRY.BACK_TEXTURE)
+	var back_rect := HUD_GEOMETRY.back_rect()
+	# Même rectangle que celui utilisé par le dessin du HUD.
+	var back_image := GAME_HUD_SKIN.back_button_rect(back_texture, back_rect)
+	_check("bouton retour ajusté au rectangle",
+		back_texture != null and back_rect.encloses(back_image)
+		and back_image.get_center().is_equal_approx(back_rect.get_center()),
+		"%s / %s" % [back_image, back_rect])
+	var back_ratio := back_image.size.x / maxf(back_image.size.y, 0.001)
+	_check("bouton retour sans déformation", is_equal_approx(back_ratio, 70.0 / 60.0),
+		"ratio %.4f" % back_ratio)
+	var back_halo := GAME_HUD_SKIN.back_halo_radius(back_rect)
+	_check("halo du bouton retour dans son rectangle",
+		back_halo * 2.0 <= minf(back_rect.size.x, back_rect.size.y),
+		"halo %.1f / rect %s" % [back_halo, back_rect.size])
+	# Les boutons du panneau de fin utilisent le même contrat de taille.
+	var win_btn_texture := HangarAssets.texture(HUD_GEOMETRY.WIN_BTN_ANIM)
+	var win_ok_rect := HUD_GEOMETRY.win_ok_rect()
+	var win_ok_image := GAME_HUD_SKIN.button_image_rect(win_btn_texture, win_ok_rect)
+	_check("bouton OK dans son rectangle",
+		win_btn_texture != null and win_ok_rect.encloses(win_ok_image),
+		"%s / %s" % [win_ok_image, win_ok_rect])
+	for center in [HUD_GEOMETRY.win_reward_btn_left(), HUD_GEOMETRY.win_reward_btn_right()]:
+		var reward_rect := HUD_GEOMETRY.reward_btn_rect(center)
+		var reward_image := GAME_HUD_SKIN.button_image_rect(win_btn_texture, reward_rect)
+		_check("bouton de récompense dans son rectangle",
+			win_btn_texture != null and reward_rect.encloses(reward_image),
+			"%s / %s" % [reward_image, reward_rect])
 	# La jauge globale fournie remplace les trois petits sprites 112/113/114.
 	var fuel_reserve := HangarAssets.fuel_reserve_art()
 	_check("jauge de carburant fournie", fuel_reserve != null

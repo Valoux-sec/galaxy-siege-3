@@ -88,7 +88,7 @@ static func _draw_fuel(overlay: Control, controller: GameController, flash: floa
 		overlay.draw_rect(Rect2(fill.position.x, fill.position.y, fill.size.x,
 			GEOMETRY.FUEL_RESERVE_SURFACE_HEIGHT),
 			GEOMETRY.FUEL_RESERVE_FILL_TOP_COLOR, true)
-	var frame_size := frame.get_size()
+	var frame_size := HangarAssets.display_size(frame)
 	if frame_size.x > 0.0 and frame_size.y > 0.0:
 		_draw_centered(overlay, frame, GEOMETRY.FUEL_RESERVE_CENTER, 0.0,
 			GEOMETRY.FUEL_RESERVE_IMAGE_SIZE / frame_size, Color(1, 1, 1, 1))
@@ -121,10 +121,9 @@ static func _draw_back_button(overlay: Control, mouse_position: Vector2) -> void
 	var rect := GEOMETRY.back_rect()
 	var hovered := rect.has_point(mouse_position)
 	if hovered:
-		overlay.draw_circle(rect.get_center(), GEOMETRY.BACK_HALO_RADIUS,
+		overlay.draw_circle(rect.get_center(), back_halo_radius(rect),
 			GEOMETRY.BACK_HALO_COLOR)
-	_draw_centered(overlay, texture, rect.get_center(), 0.0,
-		Vector2.ONE * (GEOMETRY.BACK_SCALE_HOVER if hovered else 1.0),
+	draw_button(overlay, texture, rect,
 		Color(1, 1, 1, GEOMETRY.BACK_ALPHA_HOVER if hovered else GEOMETRY.BACK_ALPHA_IDLE))
 
 
@@ -263,9 +262,8 @@ static func _draw_win_ok_button(overlay: Control, mouse_position: Vector2) -> vo
 	var rect := GEOMETRY.win_ok_rect()
 	var hovered := rect.has_point(mouse_position)
 	if hovered:
-		overlay.draw_rect(rect.grow(GEOMETRY.WIN_BUTTON_GROW), GEOMETRY.WIN_BUTTON_HOVER_FILL, true)
-	_draw_centered(overlay, btn_tex, GEOMETRY.win_ok_pos(), 0.0,
-		Vector2.ONE * (GEOMETRY.WIN_BUTTON_SCALE_HOVER if hovered else 1.0),
+		overlay.draw_rect(rect, GEOMETRY.WIN_BUTTON_HOVER_FILL, true)
+	draw_button(overlay, btn_tex, rect,
 		Color(1, 1, 1, GEOMETRY.WIN_BUTTON_ALPHA_HOVER if hovered else GEOMETRY.WIN_BUTTON_ALPHA_IDLE))
 
 
@@ -304,11 +302,10 @@ static func _draw_win_reward_slot(overlay: Control, controller: GameController,
 	# Bouton de choix (animation 144)
 	var btn_tex := HangarAssets.texture(GEOMETRY.WIN_BTN_ANIM)
 	if btn_tex != null:
+		var btn_rect := GEOMETRY.reward_btn_rect(btn_pos)
 		if hovered_btn:
-			overlay.draw_rect(GEOMETRY.reward_btn_rect(btn_pos).grow(GEOMETRY.WIN_BUTTON_GROW),
-				GEOMETRY.WIN_BUTTON_HOVER_FILL, true)
-		_draw_centered(overlay, btn_tex, btn_pos, 0.0,
-			Vector2.ONE * (GEOMETRY.WIN_BUTTON_SCALE_HOVER if hovered_btn else 1.0),
+			overlay.draw_rect(btn_rect, GEOMETRY.WIN_BUTTON_HOVER_FILL, true)
+		draw_button(overlay, btn_tex, btn_rect,
 			Color(1, 1, 1, GEOMETRY.WIN_BUTTON_ALPHA_HOVER if hovered_btn else GEOMETRY.WIN_BUTTON_ALPHA_IDLE))
 
 	# Nom du module sous le bouton
@@ -360,21 +357,57 @@ static func _format_time(controller: GameController) -> String:
 	return "%02d:%02d" % [seconds / 60, seconds % 60]
 
 
+static func back_halo_radius(rect: Rect2) -> float:
+	## Le halo de survol reste dans le cadre, même si le rayon de base est
+	## plus grand que la demi-hauteur du rectangle.
+	return minf(GEOMETRY.BACK_HALO_RADIUS, minf(rect.size.x, rect.size.y) * 0.5)
+
+
+static func button_image_rect(texture: Texture2D, rect: Rect2) -> Rect2:
+	## Ajuste un PNG de bouton à son rectangle, avec une échelle uniforme.
+	## Le bouton retour et les boutons du panneau de fin utilisent ce même
+	## contrat : la taille logique du PNG ne peut plus déborder du cadre.
+	var natural := HangarAssets.display_size(texture)
+	if natural.x <= 0.0 or natural.y <= 0.0:
+		return rect
+	var fit := minf(rect.size.x / natural.x, rect.size.y / natural.y)
+	return centered_rect(texture, rect.get_center(), Vector2.ONE * fit)
+
+
+static func back_button_rect(texture: Texture2D, rect: Rect2) -> Rect2:
+	## Alias historique du bouton retour.
+	return button_image_rect(texture, rect)
+
+
+static func draw_button(overlay: Control, texture: Texture2D, rect: Rect2,
+		tint: Color) -> void:
+	## Dessine un bouton ajusté à son rectangle, sans dépasser le cadre.
+	if texture == null:
+		return
+	var image := button_image_rect(texture, rect)
+	overlay.draw_set_transform(image.get_center(), 0.0, Vector2.ONE)
+	overlay.draw_texture_rect(texture, Rect2(-image.size / 2.0, image.size), false, tint)
+	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+static func centered_rect(texture: Texture2D, at: Vector2,
+		scale_value: Vector2 = Vector2.ONE) -> Rect2:
+	## Rectangle réellement dessiné, à la taille logique de la texture.
+	var size := HangarAssets.display_size(texture) * scale_value
+	return Rect2(at - size / 2.0, size)
+
+
 static func _draw_centered(overlay: Control, texture: Texture2D, at: Vector2,
 		rotation: float, scale_value: Vector2, tint: Color) -> void:
 	if texture == null:
 		return
-	var natural := texture.get_size()
-	overlay.draw_set_transform(at, rotation, scale_value)
-	overlay.draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
+	var size := centered_rect(texture, at, scale_value).size
+	overlay.draw_set_transform(at, rotation, Vector2.ONE)
+	overlay.draw_texture_rect(texture, Rect2(-size / 2.0, size), false, tint)
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 static func _draw_transformed(overlay: Control, texture: Texture2D, at: Vector2,
 		rotation: float, scale_value: Vector2, tint: Color) -> void:
-	## Même chose que `_draw_centered`, mais sans le garde de null : les appels
-	## vérifient déjà la texture.
-	var natural := texture.get_size()
-	overlay.draw_set_transform(at, rotation, scale_value)
-	overlay.draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
-	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	## Alias conservé pour les appels existants : une seule conversion de taille.
+	_draw_centered(overlay, texture, at, rotation, scale_value, tint)

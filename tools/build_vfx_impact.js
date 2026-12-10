@@ -9,7 +9,7 @@ const fs = require('fs');
 const zlib = require('zlib');
 const path = require('path');
 
-const REPO = 'C:/Users/valen/Documents/GitHub/galaxy-siege-3';
+const REPO = path.resolve(__dirname, '..');
 const SRC = path.join(REPO, 'VFX Free Pack/Effect_Impact/60fps/Spritesheets/Effect_Impact_1_305x383.png');
 const OUT = path.join(REPO, 'assets/sprites/vfx/effect_impact.png');
 const COLUMNS = 7;
@@ -29,7 +29,7 @@ function decodePNG(file) {
   }
   const raw = zlib.inflateSync(Buffer.concat(idat));
   const { w, h, color } = ihdr;
-  const ch = color === 6 ? 4 : color === 2 ? 3 : 1;
+  const ch = color === 6 ? 4 : color === 4 ? 2 : color === 2 ? 3 : 1;
   const stride = w * ch;
   const px = Buffer.alloc(stride * h);
   let prev = Buffer.alloc(stride);
@@ -80,7 +80,7 @@ function encodePNG(file, w, h, ch, px) {
   const chunkOf = (t, d) => { const len = Buffer.alloc(4); len.writeUInt32BE(d.length, 0); const td = Buffer.concat([Buffer.from(t, 'ascii'), d]); const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td), 0); return Buffer.concat([len, td, crc]); };
   const sg = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   const ih = Buffer.alloc(13);
-  ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = ch === 4 ? 6 : 2; ih[10] = 0; ih[11] = 0; ih[12] = 0;
+  ih.writeUInt32BE(w, 0); ih.writeUInt32BE(h, 4); ih[8] = 8; ih[9] = ch === 4 ? 6 : ch === 3 ? 2 : ch === 2 ? 4 : 0; ih[10] = 0; ih[11] = 0; ih[12] = 0;
   fs.writeFileSync(file, Buffer.concat([sg, chunkOf('IHDR', ih), chunkOf('IDAT', zbody), chunkOf('IEND', Buffer.alloc(0))]));
 }
 

@@ -386,7 +386,7 @@
         "removed": 1,
         "shots": 3,
         "enemyShots": 0,
-        "effects": 0,
+        "effects": 1,
         "byType": {
           "15": 1,
           "36": 2
@@ -468,7 +468,7 @@
         "removed": 4,
         "shots": 6,
         "enemyShots": 0,
-        "effects": 0,
+        "effects": 3,
         "byType": {
           "15": 2,
           "36": 2,
@@ -551,7 +551,7 @@
         "removed": 4,
         "shots": 4,
         "enemyShots": 0,
-        "effects": 1,
+        "effects": 2,
         "byType": {
           "10": 4
         },
@@ -792,7 +792,7 @@
         "removed": 0,
         "shots": 1,
         "enemyShots": 0,
-        "effects": 2,
+        "effects": 4,
         "byType": {
           "15": 1
         },
@@ -1471,7 +1471,7 @@
         "removed": 1,
         "shots": 1,
         "enemyShots": 9,
-        "effects": 1,
+        "effects": 8,
         "byType": {
           "enemy": 9,
           "15": 1

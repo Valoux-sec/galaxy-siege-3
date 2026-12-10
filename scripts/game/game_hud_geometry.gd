@@ -77,9 +77,8 @@ const ALERT_FADE_TIME := 0.4
 const ALERT_DURATION := 4.0
 
 ## Bouton retour et joystick.
-const BACK_HALO_RADIUS := 29.0
+const BACK_HALO_RADIUS := 26.0
 const BACK_HALO_COLOR := Color(0.32, 0.9, 0.7, 0.25)
-const BACK_SCALE_HOVER := 1.06
 const BACK_ALPHA_HOVER := 1.0
 const BACK_ALPHA_IDLE := 0.82
 const JOYSTICK_CENTER := Vector2(70, 412)
@@ -164,9 +163,7 @@ const WIN_ARROW_TINT := Color(1, 1, 1, 0.7)
 const WIN_HIGHLIGHT_PULSE_BASE := 0.57
 const WIN_HIGHLIGHT_PULSE_AMPLITUDE := 0.2
 const WIN_HIGHLIGHT_PULSE_SPEED := 4.0
-const WIN_BUTTON_SCALE_HOVER := 1.05
 const WIN_BUTTON_HOVER_FILL := Color(0.35, 1.0, 0.7, 0.35)
-const WIN_BUTTON_GROW := 3.0
 const WIN_BUTTON_ALPHA_HOVER := 1.0
 const WIN_BUTTON_ALPHA_IDLE := 0.92
 const WIN_NAME_OFFSET := Vector2(-90, 55)
