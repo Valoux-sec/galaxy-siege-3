@@ -2244,6 +2244,17 @@ func _test_assets() -> void:
 			grabber_scale]
 	_check("grappins fournis : pince HD, fil et rotation", grabber_ok,
 		grabber_detail)
+	# La ressource tenue est placée à TAKER_HOLD_OFFSET devant la pince, et
+	# l'art fourni est centré sur son corps : l'avance au dessin doit ramener
+	# les mâchoires au milieu de l'objet, pas à son extrémité. Le résidu entre
+	# le centre dessiné de la pince et l'objet tenu reste sous la demi-taille
+	# d'une ressource (res_C : 23 x 21, donc ~11 px).
+	var grip_residual: float = EnvironmentController.TAKER_HOLD_OFFSET \
+		- HangarAssets.GRABBER_ART_FORWARD
+	_check("grappin niveau 1 : les mâchoires tiennent le milieu de l'objet",
+		HangarAssets.GRABBER_ART_FORWARD > 0.0 and grip_residual < 11.0,
+		"avance %s, résidu %.1f px" % [HangarAssets.GRABBER_ART_FORWARD,
+			grip_residual])
 	# Chaque châssis 2 à 10 doit être la source de son niveau, réduite à 3×
 	# l'empreinte FFDec ; le niveau 1 garde base.png.
 	var chassis_ok := (HangarAssets.BASE_LEVEL_MIN == 2

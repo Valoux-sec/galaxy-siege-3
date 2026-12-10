@@ -834,9 +834,17 @@ func _draw_grabbers() -> void:
 				# de -90° en plus, sinon la pince au repos s'ouvre à 90° du module.
 				# Les niveaux 2-3 gardent l'art d'origine.
 				var claw_scale := HangarAssets.grabber_draw_scale()
+				var claw_at := claw_screen
 				if module.level == 1:
 					claw_scale *= 0.5
-				_draw_texture_centered(claw, claw_screen, heading,
+					# L'art fourni est centré sur ses mâchoires, alors que celui
+					# de l'original s'ancre à l'arrière de la pince. Sans ce
+					# décalage, la pince s'arrête à 13 px de l'objet et ne saisit
+					# que son extrémité ; avancée de la distance de tenue, les
+					# mâchoires se referment au milieu de l'objet.
+					claw_at = claw_screen + Vector2(cos(heading), sin(heading)) \
+						* HangarAssets.GRABBER_ART_FORWARD
+				_draw_texture_centered(claw, claw_at, heading,
 					claw_scale, Color(1, 1, 1, 1))
 		# TakerMagnet (niveau 4+) : troisième mécanique, et c'est pour cela
 		# qu'elle se dessine hors de la boucle des entrées - un aimant n'en a

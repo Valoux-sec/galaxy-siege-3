@@ -110,6 +110,15 @@ const GRABBER_OPEN_PATH := "res://assets/sprites/grabberouvert.png"
 const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
 const GRABBER_DRAW_HEIGHT := 50.0
 const GRABBER_WIRE_WIDTH := 8.0
+## Avance de la pince du niveau 1 au dessin, dans le repère du module.
+## `Taker.update` tient la ressource 15 px devant le point de la pince
+## (`TAKER_HOLD_OFFSET`), et l'art fourni est centré sur son corps plutôt que
+## sur ses mâchoires : sans avance, les mâchoires ne rattrapaient que
+## l'extrémité de l'objet (5 px de recouvrement sur 14). 7 px place les
+## mâchoires au milieu de l'objet tenu, qui reste visible entre elles
+## (mesuré sur les rendus de prise : recouvrement 9 x 14, 60 % de l'objet
+## encore hors de la pince).
+const GRABBER_ART_FORWARD := 7.0
 ## Aimants fournis pour les GRABBER de niveau 4 à 10 : un PNG par niveau
 ## (magnet4.png à magnet10.png). Ils remplacent l'aimant `Ship_magnet`
 ## (animation 132) de ces niveaux.
