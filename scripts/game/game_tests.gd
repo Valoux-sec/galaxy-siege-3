@@ -2250,7 +2250,7 @@ func _test_assets() -> void:
 	# les mâchoires ; la capture `grabber-hold` mesure l'alignement au pixel.
 	var hold_offset: float = HangarAssets.grabber_hold_offset(1)
 	_check("grappin niveau 1 : le cristal tenu reste entre les mâchoires",
-		hold_offset > 8.5 and hold_offset < 9.5,
+		absf(hold_offset - 9.08) < 0.05,
 		"décalage de tenue %.2f px" % hold_offset)
 	# Chaque châssis 2 à 10 doit être la source de son niveau, réduite à 3×
 	# l'empreinte FFDec ; le niveau 1 garde base.png.

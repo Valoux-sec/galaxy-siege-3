@@ -110,6 +110,9 @@ const GRABBER_OPEN_PATH := "res://assets/sprites/grabberouvert.png"
 const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
 const GRABBER_DRAW_HEIGHT := 50.0
 const GRABBER_WIRE_WIDTH := 8.0
+## Pointe visible des mâchoires dans le PNG recadré (860 x 1107) : 402 px de
+## l'axe. C'est la mesure qui fixe la tenue de la ressource au niveau 1.
+const GRABBER_JAW_TIP_X := 402.0
 ## Aimants fournis pour les GRABBER de niveau 4 à 10 : un PNG par niveau
 ## (magnet4.png à magnet10.png). Ils remplacent l'aimant `Ship_magnet`
 ## (animation 132) de ces niveaux.
@@ -1225,8 +1228,11 @@ static func grabber_hold_offset(level: int) -> float:
 	## reste visible entre les mâchoires. C'est un choix de rendu assumé.
 	if level == 1:
 		var art := grabber_art(true)
-		if art != null:
-			return art.get_height() * grabber_claw_scale(1).y * (402.0 / 1107.0)
+		if art != null and art.get_height() > 0.0:
+			# Moitié de la hauteur de dessin (25 px), fois le rapport de la
+			# pointe dans le PNG (402 / 1107).
+			return GRABBER_DRAW_HEIGHT * 0.5 \
+				* (GRABBER_JAW_TIP_X / art.get_height())
 	return 15.0
 
 

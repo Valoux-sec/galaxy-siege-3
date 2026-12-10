@@ -226,12 +226,13 @@ fourni, gardent l'art généré.
 | 9 | 106 | 1679 | 650 | 5 |
 | 10 | 130 | 3397 | 720 | 5 |
 
-Les niveaux 1 à 10 utilisent la pince fermée fournie `grabberferme.png` ; la
-pince ouverte `grabberouvert.png` sert aux niveaux 1 à 3 pendant la sortie.
-L'art 886×1152 est conservé, recadré sur son alpha et dessiné à 50 px de haut.
-La pince est fermée au repos, pendant la prise et pendant le retour, ouverte
-pendant la sortie. Le niveau 1 ajoute le fil `filgrabber.png` (1152×864). Les
-niveaux 4 à 10 gardent l'aimant immobile avec la pince fermée.
+Le niveau 1 utilise la pince fermée fournie `grabberferme.png` ; la pince
+ouverte `grabberouvert.png` sert pendant la sortie. L'art 886×1152 est
+conservé, recadré sur son alpha et dessiné à 50 px de haut, réduit de moitié
+au niveau 1 (25 px). La pince est fermée au repos, pendant la prise et pendant
+le retour, ouverte pendant la sortie. Le niveau 1 ajoute le fil
+`filgrabber.png` (1152×864). Les niveaux 2-3 gardent le drone d'origine
+(animation 107) ; les niveaux 4 à 10 l'aimant fourni, immobile.
 
 Pendant le retour, la ressource tenue est dessinée au-dessus de la pince, au
 niveau de ses pointes visibles (9,1 px du centre), et non à x = 15 comme l'art
