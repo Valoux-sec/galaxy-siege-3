@@ -1621,13 +1621,16 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 	var art := grabber_art(true)
 	if art == null:
 		return
-	# Niveau 1 : la pince fournie, réduite de moitié. Le PNG ouvre vers la
-	# droite ; -90° de plus que la rotation du module la fait ouvrir vers la
-	# gauche dans le hangar, comme la pince au repos de l'original.
+	# Niveau 1 : la pince fournie, réduite de moitié. Comme toutes les autres
+	# couches (drones des niveaux 2-3, aimants 4+, châssis), elle ne porte
+	# AUCUNE rotation propre : `draw_layers` et `GameView` lui appliquent déjà
+	# MODULE_ART_ROTATION, la même rotation que dans Module.getNew. Le -90°
+	# qu'elle portait en plus la faisait ouvrir à 90° du mauvais côté : le PNG
+	# ouvre vers +x, exactement comme le sprite d'origine `Ship_zahvat`, et la
+	# pince visait en haut à gauche au lieu de suivre l'axe du module.
 	var scale := grabber_claw_scale(1)
-	var rotation := -PI / 2.0
 	for offset in grabber_claw_offsets(1):
-		_add(layers, art, offset, rotation, scale, false, true)
+		_add(layers, art, offset, 0.0, scale, false, true)
 
 
 static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO,

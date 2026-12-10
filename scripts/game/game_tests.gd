@@ -2185,15 +2185,16 @@ func _test_assets() -> void:
 				if not bool(layer.get("grabber", false)):
 					continue
 				grabber_count += 1
-				# Seul le niveau 1 porte la pince fournie, réduite de moitié et
-				# ouverte vers la gauche au repos ; les niveaux 2-3 gardent le drone
-				# d'origine (animation 107) et les niveaux 4-10 leur aimant fourni.
+				# Seul le niveau 1 porte la pince fournie, réduite de moitié.
+				# Aucune couche ne porte de rotation propre : `MODULE_ART_ROTATION`
+				# s'applique à toutes, sinon la pince du niveau 1 s'ouvrait à 90°
+				# du module. Les niveaux 2-3 gardent le drone d'origine
+				# (animation 107) et les niveaux 4-10 leur aimant fourni.
 				var level_art: Texture2D = grabber_closed
 				var level_scale: Vector2 = grabber_scale
 				var level_rotation := 0.0
 				if level == 1:
 					level_scale = grabber_scale * 0.5
-					level_rotation = -PI / 2.0
 				elif level == 2 or level == 3:
 					level_art = HangarAssets.texture(107, 0)
 					level_scale = Vector2.ONE
@@ -2243,6 +2244,14 @@ func _test_assets() -> void:
 			grabber_scale]
 	_check("grappins fournis : pince HD, fil et rotation", grabber_ok,
 		grabber_detail)
+	# La ressource tenue est posée à la pointe visible des mâchoires : le PNG
+	# fourni du niveau 1 place ses pointes à 9,08 px de son centre, alors que
+	# Taker.as visait 15 px devant la pince. À 15 px le cristal restait devant
+	# les mâchoires ; la capture `grabber-hold` mesure l'alignement au pixel.
+	var hold_offset: float = HangarAssets.grabber_hold_offset(1)
+	_check("grappin niveau 1 : le cristal tenu reste entre les mâchoires",
+		hold_offset > 8.5 and hold_offset < 9.5,
+		"décalage de tenue %.2f px" % hold_offset)
 	# Chaque châssis 2 à 10 doit être la source de son niveau, réduite à 3×
 	# l'empreinte FFDec ; le niveau 1 garde base.png.
 	var chassis_ok := (HangarAssets.BASE_LEVEL_MIN == 2

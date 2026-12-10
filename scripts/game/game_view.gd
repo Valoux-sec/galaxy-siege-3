@@ -841,7 +841,9 @@ func _draw_grabbers() -> void:
 				# La pince fournie du niveau 1 est réduite de moitié, comme au
 				# hangar. Son PNG ouvre vers +x, comme `heading` : aucune
 				# correction d'angle, sinon la mâchoire vise 90° à côté de la
-				# ressource. Les niveaux 2-3 gardent l'art d'origine.
+				# ressource. La couche statique du hangar suit la même règle :
+				# `MODULE_ART_ROTATION` seul, jamais de -90° en plus.
+				# Les niveaux 2-3 gardent l'art d'origine.
 				var claw_scale := HangarAssets.grabber_claw_scale(module.level)
 				_draw_texture_centered(claw, claw_screen, heading,
 					claw_scale, Color(1, 1, 1, 1))
