@@ -1,4 +1,5 @@
-class_name GameRenderer
+## Copie de capture conservée hors des scripts de jeu : pas de `class_name`,
+## sinon elle masque `scripts/game/game_renderer.gd` et bloque `main.gd`.
 extends Node
 ## Rendus de référence de l'étape 4 dans des PNG 820 x 480.
 ##
