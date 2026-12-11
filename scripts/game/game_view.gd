@@ -107,7 +107,8 @@ func _draw() -> void:
 # --- Décor ------------------------------------------------------------------
 
 func _draw_background() -> void:
-	var camera := controller.camera
+	# Le fond parallaxe ne subit pas le décalage du rebase de la Faille.
+	var camera := controller.background_camera()
 	_draw_space_layer(camera * 0.018, HangarAssets.NEBULA_TILE_SIZE)
 	_ensure_planets()
 	for value in _planets:

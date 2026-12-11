@@ -453,13 +453,19 @@ func _spawn_position() -> Vector2:
 			return Vector2(x, y)
 		if not enemies.environment.terrain.is_ground_world(Vector2(x, y)):
 			return Vector2(x, y)
-	# Repli systématique : près de la bordure haute de l'arène, les tirages
-	# aléatoires peuvent tous tomber dans le mur. Sans ce balayage, le plan
-	# resterait vide et la vague ne se terminerait jamais.
+	# Repli systématique : les tirages peuvent tous tomber dans un amas. On
+	# balaie une bande autour de la caméra, pas le haut de la carte : le niveau
+	# de la Faille est très haut et un repli au sommet créerait un ennemi à des
+	# centaines de milliers de pixels de la cible.
 	if enemies.environment != null and enemies.environment.terrain != null:
 		var max_x := maxi(24, int(level_width) - 22)
 		var max_y := maxi(70, int(level_height) - 90)
-		for scan_y in range(70, max_y, 40):
+		var scan_top := maxi(70, int(camera.y) - 420)
+		var scan_bottom := mini(max_y, int(camera.y) + 200)
+		if scan_bottom <= scan_top:
+			scan_top = maxi(70, int(camera.y) - 40)
+			scan_bottom = mini(max_y, scan_top + 200)
+		for scan_y in range(scan_top, scan_bottom, 40):
 			for scan_x in range(24, max_x, 40):
 				var candidate := Vector2(float(scan_x), float(scan_y))
 				if not enemies.environment.terrain.is_ground_world(candidate):

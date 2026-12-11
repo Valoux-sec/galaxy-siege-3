@@ -19,7 +19,17 @@ var terrain: TerrainGenerator = null
 var current: Dictionary = {}
 var level_cache: Dictionary = {}
 const FARM_WIDTH := 18
-const FARM_HEIGHT := 20
+## Niveau ouvert : une fenêtre initiale de 60 cases, prolongée de 30 cases à
+## chaque approche du sommet. La montée n'a pas de fin.
+const FARM_HEIGHT := 60
+## Rangées ajoutées au sommet quand le vaisseau remonte vers la limite.
+const FARM_REBASE_ROWS := 30
+## Sous cette distance du sommet, le monde est prolongé et décalé vers le bas.
+const FARM_REBASE_Y := 1500.0
+## Graine des amas de roche décoratifs, distincte de celle du directeur.
+const FARM_ROCK_SEED := 0x0FA11E
+## Nombre d'extensions déjà faites : sert de graine aux nouvelles rangées.
+var farm_rebases := 0
 
 
 func load_data() -> bool:
@@ -103,11 +113,14 @@ func load_level(level_x: int, level_y: int = 0) -> Dictionary:
 
 
 func load_farm(seed_value: int) -> Dictionary:
-	## Arène séparée, volontairement plus petite qu'une planète : un cadre de
-	## roche et quatre piliers dessinent la Faille, sans objectif ni base alien.
-	## Le terrain est construit ici, pas généré depuis un niveau de campagne.
+	## Niveau ouvert de la Faille : pas de cadre, pas de plafond. Seule la
+	## rangée du bas de la fenêtre initiale reste solide. Des amas de roche
+	## espacés, uniquement sur les côtés, laissent toujours le centre libre :
+	## la montée ne peut pas être bouchée. Le terrain est construit ici, pas
+	## généré depuis un niveau, puis prolongé par `extend_farm_top`.
 	if not load_data():
 		return {}
+	farm_rebases = 0
 	var arena := TerrainGenerator.new()
 	arena.level = 0
 	arena.seed = seed_value
@@ -117,36 +130,44 @@ func load_farm(seed_value: int) -> Dictionary:
 	arena.noise_seed = seed_value
 	arena.ground.clear()
 	arena.tiles.clear()
-	var rock_cells: Dictionary = {}
 	for x in range(FARM_WIDTH):
 		arena.ground.append([])
 		arena.tiles.append([])
 		arena.ground[x].resize(FARM_HEIGHT)
 		arena.tiles[x].resize(FARM_HEIGHT)
-		for y in range(FARM_HEIGHT):
-			arena.ground[x][y] = 0
-			arena.tiles[x][y] = 255
-	# Bordure pleine : le vaisseau reste dans l'arène et le rendu montre une
-	# paroi continue plutôt qu'une carte de planète répétée.
+		arena.ground[x].fill(0)
+		arena.tiles[x].fill(255)
+	# Sol d'entrée : une seule rangée pleine en bas. Aucun mur latéral et aucun
+	# plafond : le vaisseau peut monter sans rencontrer de boîte.
 	for x in range(FARM_WIDTH):
-		rock_cells[Vector2i(x, 0)] = true
-		rock_cells[Vector2i(x, FARM_HEIGHT - 1)] = true
-	for y in range(FARM_HEIGHT):
-		rock_cells[Vector2i(0, y)] = true
-		rock_cells[Vector2i(FARM_WIDTH - 1, y)] = true
-	# Quatre blocs de couverture, symétriques et toujours à l'écart du centre
-	# de spawn. Leur présence casse les lignes de tir sans fermer l'arène.
-	for origin in [Vector2i(4, 5), Vector2i(12, 5), Vector2i(4, 12), Vector2i(12, 12)]:
-		for dx in range(2):
-			for dy in range(2):
-				rock_cells[origin + Vector2i(dx, dy)] = true
-	for cell in rock_cells:
-		var x := (cell as Vector2i).x
-		var y := (cell as Vector2i).y
-		arena.ground[x][y] = 1
-		# Variante 0 = intérieur plein de l'atlas de terrain.
-		arena.tiles[x][y] = 0
-	arena.solid_cells = rock_cells.size()
+		arena.ground[x][FARM_HEIGHT - 1] = 1
+		arena.tiles[x][FARM_HEIGHT - 1] = 0
+	var solid_cells := FARM_WIDTH
+	# Amas décoratifs : 2-3 cases de large, 1-2 de haut, posés par un flux
+	# dédié. Ils restent sur les côtés et espacés de 9 à 16 rangées ; les
+	# colonnes 7 à 11 restent toujours libres.
+	var rocks := AS3Random.new(seed_value ^ FARM_ROCK_SEED)
+	var row := FARM_HEIGHT - 9
+	while row > 12:
+		var right := (rocks.g() & 1) != 0
+		var rock_width := 2 + int(rocks.g() % 2)
+		var rock_height := 1 + int(rocks.g() % 2)
+		# Gauche : colonnes 2 à 6 au plus. Droite : colonnes 12 à 16 au
+		# moins. Les colonnes 7 à 11 restent toujours libres.
+		var x := 2 + int(rocks.g() % 3)
+		if right:
+			x = 12 + int(rocks.g() % 3)
+		for dx in range(rock_width):
+			for dy in range(rock_height):
+				var cx := clampi(x + dx, 0, FARM_WIDTH - 1)
+				var cy := clampi(row - dy, 0, FARM_HEIGHT - 1)
+				if arena.ground[cx][cy] == 0:
+					arena.ground[cx][cy] = 1
+					# Variante 0 = intérieur plein de l'atlas de terrain.
+					arena.tiles[cx][cy] = 0
+					solid_cells += 1
+		row -= 9 + int(rocks.g() % 8)
+	arena.solid_cells = solid_cells
 	var world_size := arena.world_size()
 	current = {
 		"farm": true,
@@ -163,7 +184,7 @@ func load_farm(seed_value: int) -> Dictionary:
 			"up": 12,
 			"down": world_size.y - 12,
 		},
-		"shipStart": [world_size.x / 2.0, (FARM_HEIGHT - 1) * CELL],
+		"shipStart": [world_size.x / 2.0, (FARM_HEIGHT - 2) * CELL],
 		# Aucun objectif réel : la cible est gardée très loin pour que les
 		# systèmes de ciblage n'aient jamais à la considérer comme active.
 		"lair": [world_size.x / 2.0, -100000.0],
@@ -175,6 +196,65 @@ func load_farm(seed_value: int) -> Dictionary:
 	terrain = arena
 	error = ""
 	return current
+
+
+func extend_farm_top(rows: int) -> float:
+	## Ajoute des rangées ouvertes au sommet de la Faille et renvoie le décalage
+	## vertical à appliquer aux entités. Les nouvelles rangées n'ont ni mur ni
+	## sol : seules les colonnes 7 à 11 restent toujours libres.
+	if terrain == null or not bool(current.get("farm", false)) or rows <= 0:
+		return 0.0
+	var arena := terrain
+	farm_rebases += 1
+	var rng := AS3Random.new(int(current.get("seed", 0)) ^ FARM_ROCK_SEED
+		^ (farm_rebases * 7919))
+	var new_ground: Array = []
+	var new_tiles: Array = []
+	for x in range(arena.width):
+		var column: Array = []
+		column.resize(rows)
+		column.fill(0)
+		new_ground.append(column)
+		var tile_column: Array = []
+		tile_column.resize(rows)
+		tile_column.fill(255)
+		new_tiles.append(tile_column)
+	var solid_added := 0
+	var row := rows - 2
+	while row > 1:
+		var right := (rng.g() & 1) != 0
+		var rock_width := 2 + int(rng.g() % 2)
+		var rock_height := 1 + int(rng.g() % 2)
+		var x := 2 + int(rng.g() % 3)
+		if right:
+			x = 12 + int(rng.g() % 3)
+		for dx in range(rock_width):
+			for dy in range(rock_height):
+				var cx := clampi(x + dx, 0, arena.width - 1)
+				var cy := clampi(row - dy, 0, rows - 1)
+				if new_ground[cx][cy] == 0:
+					new_ground[cx][cy] = 1
+					new_tiles[cx][cy] = 0
+					solid_added += 1
+		row -= 6 + int(rng.g() % 7)
+	for x in range(arena.width):
+		arena.ground[x] = new_ground[x] + arena.ground[x]
+		arena.tiles[x] = new_tiles[x] + arena.tiles[x]
+	arena.height += rows
+	arena.solid_cells += solid_added
+	var delta := float(rows * CELL)
+	current["height"] = arena.height
+	var world := arena.world_size()
+	current["worldSize"] = [world.x, world.y]
+	var bounds: Dictionary = current.get("bounds", {})
+	bounds["down"] = world.y - 12
+	current["bounds"] = bounds
+	var summary: Dictionary = current.get("terrain", {})
+	summary["height"] = arena.height
+	summary["worldSize"] = [world.x, world.y]
+	summary["solidCells"] = arena.solid_cells
+	current["terrain"] = summary
+	return delta
 
 
 func _terrain_from_summary(summary: Dictionary) -> TerrainGenerator:

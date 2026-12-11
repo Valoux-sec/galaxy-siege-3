@@ -32,6 +32,10 @@ var width := 25.0
 var height := 25.0
 var total_fuel := 0
 var current_fuel := 0.0
+## La Faille entretient le réacteur : le carburant ne baisse jamais et un
+## vaisseau sans réservoir garde une poussée minimale. La campagne conserve la
+## consommation normale.
+var unlimited_fuel := false
 var total_cabins := 0
 var total_capacity := 0
 var improve_firerate := 0
@@ -123,6 +127,9 @@ func disable_engines() -> void:
 
 func step(state: GameState, level: LevelManager, camera: Vector2, input: Dictionary) -> void:
 	disable_engines()
+	if unlimited_fuel:
+		# Le réservoir affiché reste plein : la brèche alimente le réacteur.
+		current_fuel = maxf(float(total_fuel), 1.0)
 	var thrust := false
 	if current_fuel > 0.0:
 		if bool(input.get("down", false)):
@@ -143,11 +150,12 @@ func step(state: GameState, level: LevelManager, camera: Vector2, input: Diction
 			thrust = true
 			rotation_speed += (-0.06 - rotation) / 1000.0
 			velocity.x -= speed
-		if thrust:
+		if thrust and not unlimited_fuel:
 			current_fuel -= FUEL_THRUST
-		current_fuel -= FUEL_IDLE
-		if current_fuel < 1.0 and state.rng.rnd() > maxf(0.0, current_fuel):
-			engine_on = false
+		if not unlimited_fuel:
+			current_fuel -= FUEL_IDLE
+			if current_fuel < 1.0 and state.rng.rnd() > maxf(0.0, current_fuel):
+				engine_on = false
 		velocity *= FRICTION_FUEL
 	else:
 		velocity *= FRICTION_EMPTY

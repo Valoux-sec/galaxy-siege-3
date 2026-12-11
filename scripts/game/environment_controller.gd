@@ -65,8 +65,8 @@ func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipSt
 	var level_y := int(level.get("y", 0))
 	rng.set_seed(seed_value + 77)
 	var saved: Variant = null
-	# La Faille ne partage jamais l'instantané d'une planète : son arène est
-	# régénérée à chaque run et ses ressources ne doivent pas être persistées.
+	# La Faille ne partage jamais l'instantané d'une planète : son niveau est
+	# régénéré à chaque run et ses ressources ne doivent pas être persistées.
 	if profile != null and not bool(level.get("farm", false)):
 		saved = profile.saved_level_resources(level_x, level_y)
 	if saved is Array:

@@ -47,6 +47,8 @@ func _start(name: String) -> void:
 func _run() -> void:
 	_test_profile_roundtrip()
 	_test_arena()
+	_test_endless_climb()
+	_test_endless_fuel()
 	_test_natural_waves()
 	_test_boss_waves()
 	_test_live_combat()
@@ -104,13 +106,13 @@ func _test_profile_roundtrip() -> void:
 
 
 func _test_arena() -> void:
-	_start("arène")
+	_start("niveau ouvert")
 	var state := ShipState.create_default()
 	state.crystals = 0
 	var controller := GameController.new()
-	_check("arène chargée", controller.setup_farm(state, 777), controller.level.error)
+	_check("niveau ouvert chargé", controller.setup_farm(state, 777), controller.level.error)
 	_check("mode Faille actif", controller.farm_mode and controller.state.is_playing())
-	_check("dimensions d'arène dédiées",
+	_check("dimensions du niveau ouvert",
 		int(controller.level.current.get("width", 0)) == LevelManager.FARM_WIDTH
 		and int(controller.level.current.get("height", 0)) == LevelManager.FARM_HEIGHT)
 	_check("aucun objectif activé", not controller.objective.activated)
@@ -130,6 +132,24 @@ func _test_arena() -> void:
 	_check("spawn de secours près du bord haut", top_spawn != Vector2.ZERO
 		and not controller.enemies.environment.terrain.is_ground_world(top_spawn),
 		str(top_spawn))
+	var terrain := controller.level.terrain
+	_check("aucun mur latéral", not terrain.is_ground_cell(0, 30)
+		and not terrain.is_ground_cell(LevelManager.FARM_WIDTH - 1, 30))
+	_check("aucun plafond", not terrain.is_ground_cell(LevelManager.FARM_WIDTH / 2, 0))
+	_check("sol d'entrée présent",
+		terrain.is_ground_cell(0, LevelManager.FARM_HEIGHT - 1)
+		and terrain.is_ground_cell(LevelManager.FARM_WIDTH - 1,
+			LevelManager.FARM_HEIGHT - 1))
+	var lane_clear := true
+	for y in range(12, LevelManager.FARM_HEIGHT - 10, 3):
+		for x in range(7, 12):
+			if terrain.is_ground_cell(x, y):
+				lane_clear = false
+				break
+		if not lane_clear:
+			break
+	_check("montée centrale toujours libre", lane_clear)
+	_check("amas de roche présents", terrain.solid_cells > LevelManager.FARM_WIDTH)
 	for _index in range(220):
 		controller.step()
 	_check("vague lancée", controller.enemies.farm.wave >= 1)
@@ -141,11 +161,119 @@ func _test_arena() -> void:
 	controller.cleanup()
 
 
+func _test_endless_climb() -> void:
+	_start("montée sans fin")
+	var state := ShipState.create_default()
+	var controller := GameController.new()
+	_check("niveau de montée chargé", controller.setup_farm(state, 5151),
+		controller.level.error)
+	if controller.ship == null:
+		controller.cleanup()
+		return
+	var terrain := controller.level.terrain
+	var initial_height := terrain.height
+	# Milieu de la fenêtre : le vaisseau avance librement et la caméra suit.
+	var mid_y := 2000.0
+	controller.debug_place_ship(Vector2(450.0, mid_y))
+	var camera_before_climb := controller.camera.y
+	controller.set_input({"up": true})
+	for _index in range(30):
+		controller.step()
+	controller.set_input({})
+	_check("le vaisseau avance au milieu de la Faille",
+		controller.ship.position.y < mid_y - 1.0,
+		"%.1f → %.1f" % [mid_y, controller.ship.position.y])
+	_check("la caméra suit la montée",
+		controller.camera.y < camera_before_climb - 0.5,
+		"%.1f → %.1f" % [camera_before_climb, controller.camera.y])
+	# Repli de spawn quand la caméra est collée au sommet : la bande autour de
+	# la caméra remplace les tirages au-dessus du monde.
+	controller.camera = Vector2(58.0, 12.0)
+	var fallback: Vector2 = controller.enemies.farm._spawn_position()
+	_check("repli de spawn dans la fenêtre", fallback.y >= 80.0
+		and fallback.y <= terrain.world_size().y - 80.0, str(fallback))
+	# Montée réelle au seuil : le vaisseau, la caméra et le fond restent stables.
+	var climb_start := LevelManager.FARM_REBASE_Y + 80.0
+	controller.debug_place_ship(Vector2(450.0, climb_start))
+	controller.set_input({"up": true})
+	var height_before := terrain.height
+	var screen_before := controller.ship.position.y - controller.camera.y
+	var camera_climb_before := controller.camera.y
+	var background_before := controller.background_camera().y
+	var climb_frames := 0
+	while terrain.height == height_before and climb_frames < 300:
+		screen_before = controller.ship.position.y - controller.camera.y
+		background_before = controller.background_camera().y
+		camera_climb_before = controller.camera.y
+		controller.step()
+		climb_frames += 1
+	controller.set_input({})
+	_check("le monde s'étend pendant une vraie montée",
+		terrain.height == height_before + LevelManager.FARM_REBASE_ROWS,
+		"%d frames" % climb_frames)
+	_check("la caméra monte au seuil",
+		controller.camera.y > camera_climb_before + 1000.0,
+		"%.1f → %.1f" % [camera_climb_before, controller.camera.y])
+	_check("le vaisseau reste à l'écran au seuil",
+		absf((controller.ship.position.y - controller.camera.y) - screen_before) < 40.0,
+		"%.1f → %.1f" % [screen_before,
+			controller.ship.position.y - controller.camera.y])
+	_check("le fond parallaxe ne saute pas",
+		absf(controller.background_camera().y - background_before) < 40.0,
+		"%.1f → %.1f" % [background_before, controller.background_camera().y])
+	# Deuxième extension près du sommet, puis contrôle de la voie centrale.
+	var heights: Array = [terrain.height]
+	controller.debug_place_ship(Vector2(450.0, 100.0))
+	var camera_before := controller.camera.y
+	controller.step()
+	heights.append(terrain.height)
+	_check("le monde s'étend au sommet",
+		terrain.height == int(heights[heights.size() - 2])
+			+ LevelManager.FARM_REBASE_ROWS,
+		"→ %d" % terrain.height)
+	_check("la caméra suit le décalage", controller.camera.y > camera_before,
+		"%.1f → %.1f" % [camera_before, controller.camera.y])
+	_check("la voie centrale reste libre après extension",
+		not terrain.is_ground_cell(9, 10)
+		and not terrain.is_ground_cell(7, 20)
+		and not terrain.is_ground_cell(11, 25))
+	_check("le monde a dépassé sa hauteur de départ",
+		terrain.height >= initial_height + LevelManager.FARM_REBASE_ROWS * 2)
+	controller.cleanup()
+
+
+func _test_endless_fuel() -> void:
+	_start("carburant sans fin")
+	var state := ShipState.create_default()
+	var controller := GameController.new()
+	_check("niveau de carburant chargé", controller.setup_farm(state, 6060),
+		controller.level.error)
+	if controller.ship == null:
+		controller.cleanup()
+		return
+	var ship := controller.ship
+	_check("réacteur entretenu par la Faille", ship.unlimited_fuel)
+	# Pire cas : un réservoir vide, comme après une longue session actuelle.
+	ship.current_fuel = 0.0
+	controller.set_input({"up": true})
+	var start := ship.position
+	for _index in range(90):
+		controller.step()
+	controller.set_input({})
+	_check("la Faille propulse un réservoir vide",
+		ship.position.y < start.y - 1.0,
+		"%.2f → %.2f" % [start.y, ship.position.y])
+	_check("le carburant ne baisse pas",
+		ship.current_fuel >= float(maxi(1, ship.total_fuel)),
+		"%.2f / %d" % [ship.current_fuel, ship.total_fuel])
+	controller.cleanup()
+
+
 func _test_natural_waves() -> void:
 	_start("vagues naturelles")
 	var state := ShipState.create_default()
 	var controller := GameController.new()
-	_check("arène naturelle chargée", controller.setup_farm(state, 4242), controller.level.error)
+	_check("niveau naturel chargé", controller.setup_farm(state, 4242), controller.level.error)
 	# Vaisseau de démonstration rendu volontairement increvable et très offensif :
 	# ce test vérifie la boucle vague → nettoyage → intermission → vague suivante,
 	# pas l'équilibrage des dégâts (couvert par la courbe et les tests de jeu).
@@ -200,7 +328,7 @@ func _test_boss_waves() -> void:
 	_check("un seul boss par vague", boss_count == 1, str(boss_count))
 	var state := ShipState.create_default()
 	var controller := GameController.new()
-	_check("arène de boss chargée", controller.setup_farm(state, 8181),
+	_check("niveau de boss chargé", controller.setup_farm(state, 8181),
 		controller.level.error)
 	if controller.enemies == null or controller.enemies.farm == null:
 		controller.cleanup()
@@ -270,7 +398,7 @@ func _test_boss_waves() -> void:
 	# passer par le point d'entrée de debug du test précédent.
 	var natural_state := ShipState.create_default()
 	var natural := GameController.new()
-	_check("arène vague 5 chargée", natural.setup_farm(natural_state, 777),
+	_check("niveau vague 5 chargé", natural.setup_farm(natural_state, 777),
 		natural.level.error)
 	if natural.enemies != null and natural.enemies.farm != null:
 		var natural_farm := natural.enemies.farm
@@ -293,7 +421,7 @@ func _test_live_combat() -> void:
 	_start("combat réel")
 	var state := ShipState.create_demo()
 	var controller := GameController.new()
-	_check("arène de combat chargée", controller.setup_farm(state, 9090), controller.level.error)
+	_check("niveau de combat chargé", controller.setup_farm(state, 9090), controller.level.error)
 	for _index in range(180):
 		controller.step()
 	var target: EnemyAlien = null

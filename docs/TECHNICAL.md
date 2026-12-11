@@ -251,7 +251,7 @@ build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
 
 ### 4.3 Banc de performance de la Faille
 
-`--bench-farm` monte un vrai écran de Faille, remplit l'arène et mesure le
+`--bench-farm` monte un vrai écran de Faille, remplit le niveau et mesure le
 rendu du combat, des impacts, des boucliers, des faisceaux et du boss. Il sert
 à comparer une optimisation sur la même machine.
 
@@ -431,6 +431,33 @@ l'invite `À GAGNER SANS DÉGÂT` quand il vaut zéro. Le panneau de fin indique
 ce bonus a été sécurisé ou perdu (`riskBonus`, `riskBonusLost`,
 `riskBonusSecured` dans `farm_result`) ; le montant perdu sur la dernière
 touche reste visible après une destruction.
+
+**Carburant.** La Faille ne pose aucun dépôt de `res_f`. Avec le réservoir de
+départ (5 unités), le vaisseau s'immobilisait après environ 13 secondes de
+poussée continue : le mode infini devenait injouable. `setup_farm` active donc
+`ShipController.unlimited_fuel` : le réservoir reste plein à chaque pas et un
+vaisseau sans réservoir garde une poussée minimale. La campagne conserve la
+consommation normale ; `--verify-farm` vérifie qu'un réservoir vide accélère
+encore dans la Faille.
+
+### 4.6 Niveau ouvert de la Faille
+
+La Faille n'est plus une boîte de 18 × 20 cases. La fenêtre initiale fait
+**60 cases** (3 000 px). Quand le vaisseau monte à moins de
+`LevelManager.FARM_REBASE_Y` (1 500 px) du sommet,
+`LevelManager.extend_farm_top(30)` ajoute **30 rangées** ouvertes, puis
+`GameController._extend_farm_world()` décale de 1 500 px le vaisseau, la
+caméra, les ennemis, les projectiles, les ressources et les effets. Le fond
+parallaxe garde son offset : la scène visible ne bouge pas et la montée n'a pas
+de fin. La seule rangée pleine est le sol d'entrée, en bas de la fenêtre
+initiale : il n'y a ni mur latéral ni plafond. Des amas de roche de 2 à 3 cases
+sont posés par un flux dédié (`seed ^ 0x0FA11E`),
+uniquement sur les côtés et espacés de quelques rangées. Les colonnes 7 à 11
+restent toujours libres : la montée ne peut pas être bouchée. La caméra suit le
+vaisseau vers le haut ; les vagues et le boss apparaissent au-dessus d'elle. Le
+repli de spawn balaie une bande autour de la caméra, pas le sommet de la carte.
+`--verify-farm` vérifie la montée, le repli de spawn, puis deux extensions au
+sommet (hauteur, caméra, voie centrale).
 
 ## 5. Exports
 

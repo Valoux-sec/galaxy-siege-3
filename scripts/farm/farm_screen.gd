@@ -5,8 +5,8 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ##
 ## C'est un écran à part : il ne figure pas sur la carte des planètes et ne
 ## modifie ni `current_level`, ni les étoiles terminées. Il sert de sas entre le
-## hangar et l'arène infinie, avec les règles économiques visibles avant de
-## risquer le butin.
+## hangar et le niveau ouvert infini, avec les règles économiques visibles
+## avant de risquer le butin.
 ##
 ## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
 ## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,

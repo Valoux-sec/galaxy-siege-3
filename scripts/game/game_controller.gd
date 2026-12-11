@@ -34,6 +34,9 @@ var effects: Effects = Effects.new()
 
 var camera := Vector2.ZERO
 var camera_speed := Vector2.ZERO
+## Décalage des seules couches parallaxe. Le rebase décale la caméra monde de
+## 1 500 px ; sans ce contrepoids, les planètes sauteraient de 270 px.
+var background_offset := Vector2.ZERO
 var input: Dictionary = {"up": false, "down": false, "left": false, "right": false}
 var key_input: Dictionary = {"up": false, "down": false, "left": false, "right": false}
 var pointer := Vector2.ZERO
@@ -74,6 +77,7 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	state.configure(level_data, int(level_data.get("seed", 0)),
 		int(level_data.get("rewardCrystals", 0)))
 	ship.setup(ship_state)
+	ship.unlimited_fuel = false
 	ship.position = level.ship_start(ship.height)
 	ship.update_module_positions()
 	ship.current_fuel = float(ship.total_fuel)
@@ -82,11 +86,12 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	weapons.setup(ship, projectiles)
 	environment.setup(level_data, level.terrain, ship_state)
 	enemies.setup(level_data, ship, projectiles, health, state, environment,
-	objective, weapons, Callable(self, "damage_ship_module"))
+		objective, weapons, Callable(self, "damage_ship_module"))
 	enemies.effects = effects
 	weapons.register_target(objective)
 	camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
 	camera_speed = Vector2.ZERO
+	background_offset = Vector2.ZERO
 	_clamp_camera()
 	pointer_down = false
 	module_hit_events.clear()
@@ -108,7 +113,7 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 
 func setup_farm(ship_state: ShipState, seed_value: int = 424242) -> bool:
 	## Même vaisseau, mêmes modules et mêmes collisions que les planètes, mais
-	## une arène dédiée et un directeur infini. `state.level_x` reste -1 : rien
+	## un niveau ouvert dédié et un directeur infini. `state.level_x` reste -1 : rien
 	## dans `complete_level`, `award_choices` ou les trophées ne peut être
 	## déclenché par une session de Faille.
 	if ship_state == null:
@@ -124,9 +129,10 @@ func setup_farm(ship_state: ShipState, seed_value: int = 424242) -> bool:
 	state = GameState.new()
 	state.configure(level_data, seed_value, 0)
 	ship.setup(ship_state)
+	ship.unlimited_fuel = true
 	ship.position = level.ship_start(ship.height)
 	ship.update_module_positions()
-	ship.current_fuel = float(ship.total_fuel)
+	ship.current_fuel = maxf(float(ship.total_fuel), 1.0)
 	objective.setup(level.lair_position())
 	projectiles.setup(level.terrain.world_size())
 	weapons.setup(ship, projectiles)
@@ -139,6 +145,7 @@ func setup_farm(ship_state: ShipState, seed_value: int = 424242) -> bool:
 	# ciblage dessus.
 	camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
 	camera_speed = Vector2.ZERO
+	background_offset = Vector2.ZERO
 	_clamp_camera()
 	pointer_down = false
 	module_hit_events.clear()
@@ -160,6 +167,7 @@ func setup_farm(ship_state: ShipState, seed_value: int = 424242) -> bool:
 func start() -> void:
 	if state.begin():
 		camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
+		background_offset = Vector2.ZERO
 		_clamp_camera()
 
 
@@ -217,6 +225,8 @@ func step() -> void:
 	for cue in queued_audio:
 		audio_events.append(cue)
 	queued_audio.clear()
+	if farm_mode and ship != null and ship.position.y < LevelManager.FARM_REBASE_Y:
+		_extend_farm_world()
 	state.time_frames += 1
 	input = key_input.duplicate()
 	var pointer_input := _input_from_pointer()
@@ -255,6 +265,72 @@ func step() -> void:
 	if not farm_mode:
 		_resolve_objective()
 	_update_camera()
+
+
+func background_camera() -> Vector2:
+	## Caméra des couches parallaxe. Le fond ne suit pas le décalage du rebase :
+	## sinon les planètes et la nébuleuse sautent à chaque extension.
+	return camera + background_offset
+
+
+func _extend_farm_world() -> void:
+	## Le vaisseau approche du sommet de la fenêtre : le niveau ajoute des
+	## rangées et tout le monde est décalé vers le bas. La scène visible, fond
+	## compris, reste la même, mais la montée n'a plus de plafond.
+	var delta := level.extend_farm_top(LevelManager.FARM_REBASE_ROWS)
+	if delta <= 0.0:
+		return
+	ship.position.y += delta
+	ship.update_module_positions()
+	camera.y += delta
+	camera_speed = Vector2.ZERO
+	background_offset.y -= delta
+	if enemies != null:
+		enemies.camera = camera
+		for value in enemies.enemies:
+			var enemy := value as EnemyBase
+			if enemy != null:
+				enemy.position.y += delta
+		for value in enemies.spies:
+			var spy := value as EnemyBase
+			if spy != null:
+				spy.position.y += delta
+		for value in enemies.boss.parts:
+			var part := value as BossPart
+			if part != null:
+				part.position.y += delta
+		if enemies.farm != null:
+			for value in enemies.farm.boss_attacks:
+				var attack: Variant = value
+				attack.center.y += delta
+				attack.source.y += delta
+	projectiles.world_size = level.terrain.world_size()
+	for value in projectiles.projectiles:
+		var projectile := value as GameProjectile
+		if projectile != null:
+			projectile.position.y += delta
+			projectile.previous_position.y += delta
+	for value in projectiles.effects:
+		var effect := value as GameEffect
+		if effect != null:
+			effect.position.y += delta
+	for value in environment.resources:
+		var node := value as ResourceNode
+		if node != null:
+			node.position.y += delta
+	for value in nuclear_blasts:
+		var blast := value as NuclearBlast
+		if blast != null:
+			blast.position.y += delta
+	for value in repair_waves:
+		var wave := value as RepairWave
+		if wave != null:
+			wave.center.y += delta
+	for value in support_wings:
+		var wing := value as SupportWing
+		if wing != null:
+			wing.center.y += delta
+			wing._place_units()
 
 
 func _resolve_projectile_hits() -> void:
@@ -596,6 +672,7 @@ func debug_place_ship(at: Vector2) -> void:
 	ship.update_module_positions()
 	camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
 	camera_speed = Vector2.ZERO
+	background_offset = Vector2.ZERO
 	_clamp_camera()
 
 

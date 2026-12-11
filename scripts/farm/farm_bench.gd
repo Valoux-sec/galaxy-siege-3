@@ -1,7 +1,7 @@
 extends Control
 ## Banc de performance reproductible de la Faille.
 ##
-## Il monte un vrai GameScreen en mode Faille, remplit l'arène avec 37 ou 42
+## Il monte un vrai GameScreen en mode Faille, remplit le niveau avec 37 ou 42
 ## ennemis, puis mesure six phases : combat actif, salves d'explosions,
 ## impacts, boucliers, faisceaux, puis un boss de palier télégraphié. Les
 ## ennemis gardent des PV élevés pour que la charge reste stable ; les effets
