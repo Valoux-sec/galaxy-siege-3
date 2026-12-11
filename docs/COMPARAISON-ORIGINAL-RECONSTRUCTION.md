@@ -90,7 +90,7 @@ Ce n'est pas un pourcentage unique de « fidélité ». Un même jeu peut avoir 
 | Frames PNG | 766 PNG / 423 dossiers | 803 PNG dans `assets/sprites` | Les 803 incluent les textures générées |
 | SVG | 679 | 0 chargé par Godot | Le rendu utilise les PNG ; les SVG ne sont pas utilisés au runtime |
 | Sons | 62 (18 musiques, 44 effets) | 62 importés | 59 IDs câblés, 3 non câblés ; 58/60/61 joués selon `niveau % 3`, son 1 joué sans animation |
-| Polices | 2 (`Days`, `Walibi0615`) | 1 (`172_Days.ttf`) | `179_Walibi0615.ttf` non copiée |
+| Polices | 2 (`Days`, `Walibi0615`) | 1 d'exécution (`DaysOne-Regular.ttf`, OFL et accents) + `172_Days.ttf` en référence | `179_Walibi0615.ttf` non copiée |
 | Textes | 140 EN + 140 RU | 140 + 140 chargés | Aucun sélecteur de langue |
 | Niveaux | 128 | 128 | Audit 128/128 |
 | Types de modules | 17 | 17 | 4 premium, 3 à bouton, 1 artisanal |

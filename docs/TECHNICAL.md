@@ -15,7 +15,7 @@ Data/                         données extraites (12 JSON)
 assets/
   audio/                      62 MP3
   sprites/decompiled/         766 PNG
-  fonts/                      police 172_Days
+  fonts/                      police Days One (OFL, accents)
 scenes/                       scènes Godot (jeu et menus)
 scripts/
   autoload/                   App, DataStore, Audio, Router
@@ -45,14 +45,14 @@ docs/                         documentation et rapports de validation
 ### Écrans routés
 
 `main_menu`, `hangar`, `map`, `shop`, `settings`, `game`, `trophies`,
-`winroom` et `craft`. `modules` est un laboratoire d'inspection ; `viewer`,
-`render` et `generators` servent aux outils. Les routes `details` et `records`
-sont déclarées, mais leurs scènes `details.tscn` et `records.tscn` sont
-absentes et elles n'ont pas de drapeau de démarrage dédié.
+`winroom`, `craft`, `details` et `records`. `modules` est un laboratoire
+d'inspection ; `viewer`, `render` et `generators` servent aux outils.
+L'écran `details` utilise un décor HD reconstruit (nébuleuse, grille et
+planètes HD) au lieu de la scène SWF d'origine.
 
 Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
-`--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--game` et
-`--craft` permettent de cibler un écran.
+`--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--details`,
+`--records`, `--game` et `--craft` permettent de cibler un écran.
 
 ## 2. Systèmes de jeu
 
@@ -246,8 +246,11 @@ build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
   est inférieur à 0,01 %. Un bouton déplacé de 45 px fait échouer le test.
 - `docs/renders/reference/` contient la référence (`mainMenu`, `settings`,
   `trophyRoom`, `hangar`, `mapScene`, `shop`, `craft`, `winroom`, `recordsRoom`,
-  `details`, `level1` = écran de jeu). `docs/renders/godot/` conserve les rendus
-  du jeu d'origine, qui servent de référence de *design*, pas de non-régression.
+  `details`, `level1` = écran de jeu). La référence `details` reste la scène
+  d'origine (design) ; l'écran actuel utilise le décor HD reconstruit, donc
+  `--verify-screens-compare` n'est pas un critère pour cet écran.
+  `docs/renders/godot/` conserve les rendus du jeu d'origine, qui servent de
+  référence de *design*, pas de non-régression.
 
 ### 4.3 Banc de performance de la Faille
 

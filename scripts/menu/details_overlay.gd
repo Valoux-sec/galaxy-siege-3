@@ -1,8 +1,8 @@
 class_name DetailsOverlay
 extends Control
-## Couche interactive de la scène `details` extraite.
+## Couche interactive de l'écran `details`.
 ##
-## Bouton retour (position approximative, à affiner selon la scène).
+## Bouton retour : flèche HD en bas à droite, libellé cliquable en bas à gauche.
 ##
 ## Découpage en trois fichiers (docs/UI-SCREEN-PATTERN.md) :
 ##   details_geometry.gd : nombres et accès au JSON
@@ -15,6 +15,7 @@ const SKIN := preload("res://scripts/menu/details_skin.gd")
 signal back_requested
 
 static var BACK_RECT := GEOMETRY.back_rect()
+static var ICON_RECT := GEOMETRY.icon_rect()
 
 
 func sync_details_layout(layout: Node, hide_layout: bool = true) -> void:
@@ -35,6 +36,7 @@ func sync_details_layout(layout: Node, hide_layout: bool = true) -> void:
 		var rect := Rect2(control.position + origin, control.size)
 		match String(control.name):
 			"BACK_RECT": BACK_RECT = rect
+			"ICON_RECT": ICON_RECT = rect
 	if hide_layout:
 		layout.visible = false
 	queue_redraw()
@@ -117,7 +119,7 @@ func _update_hover(position: Vector2) -> void:
 
 
 func _key_at(position: Vector2) -> String:
-	if BACK_RECT.has_point(position):
+	if BACK_RECT.has_point(position) or ICON_RECT.has_point(position):
 		return "back"
 	return ""
 

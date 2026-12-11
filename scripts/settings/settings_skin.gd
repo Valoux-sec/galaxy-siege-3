@@ -55,8 +55,13 @@ static func _draw_button(overlay: Control, key: String, rect: Rect2, at: Vector2
 		overlay.draw_rect(rect, Color(0.4, 0.9, 0.78, 0.55), false, 1.0)
 		return
 	var natural := texture.get_size()
+	# Les textures HD (reset, continuer) sont plus grandes que leur bouton :
+	# les ajuster au rectangle, sinon elles débordent sur tout l'écran.
+	var fit := minf(rect.size.x / maxf(natural.x, 1.0),
+		rect.size.y / maxf(natural.y, 1.0))
+	var drawn := natural * fit
 	overlay.draw_set_transform(at, 0.0, Vector2.ONE * scale_value)
-	overlay.draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
+	overlay.draw_texture_rect(texture, Rect2(-drawn / 2.0, drawn), false, tint)
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

@@ -2721,7 +2721,19 @@ func _test_assets() -> void:
 		if HangarAssets.rocket_art(level, false) != null:
 			rockets += 1
 	_check("roquettes générées aux niveaux 1/5/11", rockets == 3, str(rockets))
-	_check("police Days", HangarAssets.font() != null)
+	var game_font := HangarAssets.font()
+	## `HangarAssets.font()` retombe sur la police système si l'import manque :
+	## vérifier la ressource réelle, sinon le test des accents passerait à tort.
+	_check("police Days One importée", game_font is FontFile
+		and str(game_font.resource_path).ends_with("DaysOne-Regular.ttf"),
+		str(game_font.resource_path) if game_font != null else "absente")
+	var missing := ""
+	if game_font != null:
+		for c in ["é", "È", "ç", "œ", "à", "ô", "î", "ù", "«", "»", "…", "–", "’"]:
+			if not game_font.has_char(c.unicode_at(0)):
+				missing += c
+	_check("police avec accents français", game_font != null and missing.is_empty(),
+		"manquants : %s" % missing)
 	var atlas := HangarAssets.texture(26)
 	if atlas != null:
 		_check("atlas de terrain 8 x 2", atlas.get_width() >= 500 and atlas.get_height() >= 128,

@@ -9,7 +9,9 @@ extends RefCounted
 ## (mêmes seeds et mêmes paramètres que Module.updateView / Gun.updtaeView).
 
 const TG := preload("res://scripts/generators/texture_generator.gd")
-const FONT_PATH := "res://assets/fonts/172_Days.ttf"
+## Version complète OFL de Days (350 glyphes, accents français) : l'extrait
+## de l'APK n'avait que 155 glyphes, sans é, è, à, ç ni guillemets.
+const FONT_PATH := "res://assets/fonts/DaysOne-Regular.ttf"
 # Base de module personnalisée : le fichier source est le grand PNG du dépôt,
 # tandis que les données d'origine pointent vers le sprite FFDec 52 x 50.
 const BASE_OVERRIDE_PATH := "res://assets/sprites/base.png"

@@ -18,3 +18,11 @@ offset_left = 36.0
 offset_top = 404.0
 offset_right = 94.0
 offset_bottom = 456.0
+
+[node name="ICON_RECT" type="Control" parent="detailsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 740.0
+offset_top = 397.0
+offset_right = 804.0
+offset_bottom = 461.0
