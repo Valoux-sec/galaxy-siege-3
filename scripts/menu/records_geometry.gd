@@ -16,13 +16,18 @@ const TITLE_WIDTH := 200.0
 const TITLE_SIZE := 24
 const TITLE_COLOR := Color(0.86, 0.9, 1.0, 0.98)
 
-## Les trois lignes de records, lues en boucle par le skin.
+## Bord haut des deux boutons verts d'origine (classement Google Play), en
+## pixels du stage. Les trois lignes de records restent au-dessus.
+const GPLAY_BUTTON_TOP := 185.0
+
+## Les trois lignes de records, lues en boucle par le skin. Elles restent
+## au-dessus de `GPLAY_BUTTON_TOP` : « Niveau max » chevauchait ce bord.
 const ROWS := [
 	{"label": "Score max: %d", "value": "score", "offset": 0.0},
-	{"label": "Niveau max: %d", "value": "level_plus_one", "offset": 30.0},
-	{"label": "Essais: %d", "value": "tries", "offset": 60.0},
+	{"label": "Niveau max: %d", "value": "level_plus_one", "offset": 24.0},
+	{"label": "Essais: %d", "value": "tries", "offset": 48.0},
 ]
-const ROW_FIRST_Y := 160.0
+const ROW_FIRST_Y := 126.0
 const ROW_X := 120.0
 const ROW_WIDTH := 580.0
 const ROW_SIZE := 18

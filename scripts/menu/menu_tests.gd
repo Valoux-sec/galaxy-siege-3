@@ -268,6 +268,17 @@ func _test_secondary_screens() -> void:
 			continue
 		_check("couche interactive : %s" % route, screen.get("overlay") != null)
 		_release(screen)
+	# Les trois lignes de records restent au-dessus des deux boutons verts
+	# d'origine (classement Google Play) : « Niveau max » chevauchait leur
+	# bord haut. Le bas réel d'une ligne est la ligne de base plus la descente
+	# de la police, pas la taille nominale.
+	var records := preload("res://scripts/menu/records_geometry.gd")
+	var descent := HangarAssets.font().get_descent(records.ROW_SIZE)
+	for row in records.ROWS:
+		var bottom := records.ROW_FIRST_Y + float(row["offset"]) + descent
+		_check("records : ligne %s au-dessus des boutons" % str(row["value"]),
+			bottom < records.GPLAY_BUTTON_TOP,
+			"bas %.1f, limite %.1f" % [bottom, records.GPLAY_BUTTON_TOP])
 	_end()
 
 
