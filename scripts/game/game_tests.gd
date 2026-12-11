@@ -63,6 +63,7 @@ func run() -> Dictionary:
 	_test_container_persistence()
 	_test_assets()
 	await _test_hud_scaling()
+	await _test_world_resolution()
 	_test_render_golden_metric()
 	_test_hd_turret_l1_model()
 	_test_hd_turret_l2_model()
@@ -2812,6 +2813,46 @@ func _test_hud_scaling() -> void:
 		_check("clic retour réel à %s" % spec["name"], screen._paused,
 			"paused=%s" % screen._paused)
 		screen._set_paused(false)
+		host.queue_free()
+		await get_tree().process_frame
+	_end()
+
+
+func _test_world_resolution() -> void:
+	## Le monde doit suivre l'échelle réelle du stage : natif en 1920 x 1080
+	## pour la campagne, plafonné à 1,6x pour la Faille. Le test monte un vrai
+	## GameScreen, car `setup()` doit recalculer la taille après avoir appris le
+	## mode ; sans cet appel, la Faille gardait le plafond de la campagne.
+	_start("résolution du monde")
+	var catalog := ModuleCatalog.new()
+	var specs := [
+		{"name": "campagne 1920 x 1080", "size": Vector2(1920, 1080),
+			"farm": false, "world": Vector2i(1920, 1080), "cap": 4.0},
+		{"name": "Faille 1920 x 1080", "size": Vector2(1920, 1080),
+			"farm": true, "world": Vector2i(1312, 768), "cap": 1.6},
+	]
+	for spec in specs:
+		var host := Control.new()
+		host.size = spec["size"]
+		add_child(host)
+		var screen := GameScreen.new()
+		host.add_child(screen)
+		var params := {"state": ShipState.create_demo(catalog), "renderMode": true}
+		if bool(spec["farm"]):
+			params["farm"] = true
+			params["farmSeed"] = 12345
+		screen.setup(params)
+		screen.set_process(false)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var info := screen.debug_render_info()
+		var world: Array = info["worldSize"]
+		var world_size := Vector2i(int(world[0]), int(world[1]))
+		_check("%s : monde %s" % [spec["name"], spec["world"]],
+			world_size == spec["world"], str(world_size))
+		_check("%s : plafond %.1f" % [spec["name"], spec["cap"]],
+			is_equal_approx(float(info["worldScaleCap"]), float(spec["cap"])),
+			str(info["worldScaleCap"]))
 		host.queue_free()
 		await get_tree().process_frame
 	_end()

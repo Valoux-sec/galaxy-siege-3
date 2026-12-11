@@ -21,6 +21,10 @@ const MODULE_ART_ROTATION := -PI / 2.0
 ## la barre est placée sous le sprite, sinon elle sort de l'écran par le haut.
 const BOSS_BAR_SIZE := Vector2(120.0, 7.0)
 const BOSS_BAR_OFFSET := Vector2(0.0, 40.0)
+## Résolution maximale gardée pour une tuile de nébuleuse. La tuile est dessinée
+## sur 512 px logiques, soit ~1200 px physiques à 1080p : une source 2048 garde
+## du détail au lieu d'être réduite à 512 puis agrandie 2,3x (l'ancien flou).
+const SPACE_TILE_SOURCE_MAX := 2048
 
 var controller: GameController = null
 var show_debug := false
@@ -168,12 +172,17 @@ func _ensure_space_texture() -> void:
 	image = image.duplicate()
 	if image.is_compressed():
 		image.decompress()
-	# Les PNG font 1024 ou 4096 de côté : on les ramène à la taille de tuile.
-	# Dessiner 4096 px par tuile sur trois lignes n'aurait rien montré d'autre
-	# qu'un zoom sur un coin de l'image.
-	var tile := int(HangarAssets.NEBULA_TILE_SIZE)
-	if image.get_size() != Vector2i(tile, tile):
-		image.resize(tile, tile, Image.INTERPOLATE_LANCZOS)
+	# Les PNG font 1024 ou 4096 de côté. On garde la source haute résolution
+	# (bornée à 2048) au lieu de la ramener à la tuile de 512 : la tuile est
+	# dessinée sur ~1200 px physiques à 1080p, donc une source 512 serait
+	# agrandie et floue. Les mipmaps évitent le scintillement au défilement.
+	if image.get_width() > SPACE_TILE_SOURCE_MAX:
+		var ratio := float(SPACE_TILE_SOURCE_MAX) / float(image.get_width())
+		image.resize(SPACE_TILE_SOURCE_MAX,
+			maxi(1, roundi(float(image.get_height()) * ratio)),
+			Image.INTERPOLATE_LANCZOS)
+	if not image.has_mipmaps():
+		image.generate_mipmaps()
 	_space_texture = ImageTexture.create_from_image(image)
 
 

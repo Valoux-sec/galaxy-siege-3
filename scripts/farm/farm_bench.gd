@@ -166,7 +166,7 @@ func _run_scenario(count: int, viewport_size: Vector2) -> Dictionary:
 	_maintain_layout(controller)
 	var alert_probe := await _probe_alerts(controller)
 	if not bool(alert_probe.get("ok", false)):
-		_abort("sonde d'alertes hors écran invalide")
+		_abort("sonde d'alertes hors écran invalide : %s" % str(alert_probe))
 		return {}
 	_prewarm_vfx(controller)
 
@@ -237,8 +237,9 @@ func _run_scenario(count: int, viewport_size: Vector2) -> Dictionary:
 
 func _probe_alerts(controller: GameController) -> Dictionary:
 	## Sonde déterministe : un ennemi au-dessus et un tir entrant à gauche sont
-	## rendus pendant deux frames, puis retirés avant la mesure de performance.
-	## Elle prouve que la couche d'alertes est active dans le vrai rendu.
+	## créés, la simulation est gelée pendant deux frames de rendu, puis ils sont
+	## retirés avant la mesure de performance. Elle prouve que la couche d'alertes
+	## est active dans le vrai rendu sans qu'un pas de jeu détruise le tir.
 	var camera := controller.camera
 	var probe := controller.enemies.debug_spawn_wave_at("small",
 		camera + Vector2(410, -40))
@@ -254,6 +255,11 @@ func _probe_alerts(controller: GameController) -> Dictionary:
 	if shot == null:
 		controller.enemies.enemies.erase(probe)
 		return {"ok": false, "error": "tir de sonde non créé"}
+	# Geler la simulation pendant les deux frames de la sonde : un pas de jeu
+	# peut détruire le tir (mur ou vaisseau) et rendre la sonde instable.
+	var was_processing := _screen != null and _screen.is_processing()
+	if was_processing:
+		_screen.set_process(false)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var data := FARM_ALERTS.collect(controller, Vector2(820, 480))
@@ -261,6 +267,8 @@ func _probe_alerts(controller: GameController) -> Dictionary:
 	var left_shots := int(data["left"]["shots"])
 	controller.enemies.enemies.erase(probe)
 	controller.projectiles.projectiles.erase(shot)
+	if was_processing:
+		_screen.set_process(true)
 	return {
 		"ok": top_enemies >= 1 and left_shots >= 1,
 		"topEnemies": top_enemies,

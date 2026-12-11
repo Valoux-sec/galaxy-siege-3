@@ -35,32 +35,32 @@
       "ok": true
     },
     "hud-1280x720": {
-      "diff": 0.00106770833333333,
-      "changedPixels": 984,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-1920x1080": {
-      "diff": 0.0010450424382716,
-      "changedPixels": 2167,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 2073600,
       "ok": true
     },
     "hud-back-hover": {
-      "diff": 0.00106770833333333,
-      "changedPixels": 984,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-back-idle": {
-      "diff": 0.00106770833333333,
-      "changedPixels": 984,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-back-pressed": {
-      "diff": 0.00106770833333333,
-      "changedPixels": 984,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 921600,
       "ok": true
     },

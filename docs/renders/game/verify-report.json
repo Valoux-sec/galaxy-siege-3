@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 815,
+  "checks": 819,
   "failures": 0,
-  "cases": 37,
+  "cases": 38,
   "failureDetails": [],
   "caseResults": [
     {
@@ -133,6 +133,11 @@
     {
       "case": "HUD à l'échelle",
       "checks": 27,
+      "ok": true
+    },
+    {
+      "case": "résolution du monde",
+      "checks": 4,
       "ok": true
     },
     {

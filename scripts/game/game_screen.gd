@@ -28,13 +28,18 @@ var ui: GameUI = null
 var effects_node: Effects = null
 var _stage: Control = null
 var _background: ColorRect = null
-## Le monde et ses VFX de combat sont rendus dans un SubViewport plafonné à
-## 1,4x la taille logique 820 x 480, puis agrandis par la TextureRect. À
-## 1920 x 1200, le stage est étiré 2,34x : dessiner le monde et ses VFX à cette
-## résolution coûtait ~4,5 ms de trop pendant les explosions. Les VFX gardent
-## leur taille, leurs images et leur durée ; le HUD, les pièces et les cris
-## restent dessinés à la résolution du stage.
-const WORLD_RENDER_SCALE_CAP := 1.4
+## Le monde et ses VFX de combat sont rendus dans un SubViewport dimensionné sur
+## la taille réelle du stage, puis affichés sans perte : à 1920 x 1080 le monde
+## est donc rendu nativement en 1920 x 1080, et non plus dans un render target
+## 1,4x agrandi et flou. Le HUD, les pièces et les cris restent dessinés à la
+## résolution du stage.
+##
+## La Faille enchaîne des centaines d'effets (98 impacts simultanés mesurés par
+## `--bench-farm`) : sur le GPU de référence, un monde natif y descend sous le
+## budget p99. Elle garde donc un plafond réduit (1,6x, mesuré au banc),
+## tandis que la campagne, beaucoup plus légère, profite du rendu natif.
+const WORLD_RENDER_SCALE_CAP := 4.0
+const FARM_WORLD_RENDER_SCALE_CAP := 1.6
 var _world_viewport: SubViewport = null
 var _world_display: TextureRect = null
 var _render_mode := false
@@ -203,16 +208,17 @@ func _layout_stage() -> void:
 
 func _update_world_resolution() -> void:
 	## Résolution logique 820 x 480 conservée : seule la résolution du render
-	## target change. Le plafond borne le coût quand la fenêtre agrandit le
-	## stage (2,34x à 1920 x 1200). En dessous du plafond, le rendu reste natif
-	## (aucune perte de netteté sur les petites fenêtres et les captures).
+	## target change. On suit l'échelle RÉELLE de chaque axe du stage pour que
+	## le render target tombe pile sur les pixels affichés (1920 x 1080 à
+	## 1080p, étirement horizontal compris), donc aucun agrandissement flou.
+	## Le plafond n'est qu'une borne de sécurité pour les écrans démesurés.
 	if _world_viewport == null:
 		return
-	var stage_scale := maxf(_stage.scale.x, _stage.scale.y)
-	var world_scale := clampf(stage_scale, 0.1, WORLD_RENDER_SCALE_CAP)
+	var scale_x := clampf(_stage.scale.x, 0.1, _world_scale_cap())
+	var scale_y := clampf(_stage.scale.y, 0.1, _world_scale_cap())
 	var target := Vector2i(
-		roundi(float(App.STAGE_SIZE.x) * world_scale),
-		roundi(float(App.STAGE_SIZE.y) * world_scale))
+		roundi(float(App.STAGE_SIZE.x) * scale_x),
+		roundi(float(App.STAGE_SIZE.y) * scale_y))
 	## `size` est la résolution du render target ; `size_2d_override` reste la
 	## résolution logique 820 x 480, sinon le monde est réduit dans un coin.
 	if _world_viewport.size != target:
@@ -233,8 +239,12 @@ func debug_render_info() -> Dictionary:
 	return {
 		"stageScale": [snappedf(stage_scale.x, 0.001), snappedf(stage_scale.y, 0.001)],
 		"worldSize": [world_size.x, world_size.y],
-		"worldScaleCap": WORLD_RENDER_SCALE_CAP,
+		"worldScaleCap": _world_scale_cap(),
 	}
+
+
+func _world_scale_cap() -> float:
+	return FARM_WORLD_RENDER_SCALE_CAP if _farm_mode else WORLD_RENDER_SCALE_CAP
 
 
 func setup(params: Dictionary) -> void:
@@ -243,6 +253,10 @@ func setup(params: Dictionary) -> void:
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
 	_farm_mode = bool(params.get("farm", false))
+	# Le plafond du monde dépend du mode (la Faille garde 1,6x) : recalculer la
+	# résolution tout de suite, `_ready` ayant configuré le monde sans savoir
+	# encore qu'il s'agit de la Faille.
+	_update_world_resolution()
 	# Quelle que soit l'origine du lancement (carte ou hangar), la fin de partie
 	# ramène au hangar ; seule la dernière planète ouvre la winroom.
 	if params.has("savePath"):
