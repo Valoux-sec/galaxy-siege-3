@@ -1041,20 +1041,23 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 			_add_gun(layers, module, generated_key)
 		30:
 			# Le châssis de base reste en place ; le boîtier de roquette fourni
-			# se pose dessus. Un petit sur-module (tourelle) tourne avec la
-			# roquette : plus petit que les autres armes, il garde la même
-			# logique de visée/recul que les canons générés.
+			# se pose dessus et sert de sur-module : c'est lui qui tourne avec
+			# la roquette, avec la même logique de visée/recul que les canons.
 			var rocket_base := rocket_base_art()
 			if rocket_base != null:
 				_add_module_base(layers, base_level)
-				_add(layers, rocket_base)
-				_add_rocket_turret(layers, module, generated_key)
+				_add(layers, rocket_base, Vector2.ZERO, 0.0, Vector2.ONE, true)
 				var rocket := rocket_module_art(module.level)
 				if rocket != null:
 					_add_rocket_child(layers, rocket, rocket_module_draw_scale(module.level))
 			else:
+				# Sans le boîtier fourni, on garde le châssis et la roquette, sans
+				# réintroduire une tourelle générée.
 				_add_module_base(layers, base_level)
-				_add_gun(layers, module, generated_key)
+				var fallback_rocket := rocket_module_art(module.level)
+				if fallback_rocket != null:
+					_add_rocket_child(layers, fallback_rocket,
+						rocket_module_draw_scale(module.level))
 		10, 15, 36, 50:
 			_add_module_base(layers, base_level)
 			_add_gun(layers, module, generated_key)
@@ -1566,32 +1569,6 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 	var mid_point := float(result.get("midPoint", 0.0))
 	_add(layers, _image_texture("%s:gun:%d" % [generated_key, base_id], image),
 		Vector2(mid_point, 0), 0.0, Vector2.ONE, true)
-	if module.type_id == 30:
-		# Gun.updtaeView : rocketHolder.frame = (niveau - 1) * 2, image paire
-		# (sans feu) de la séquence générée par Player.recreateTextures.
-		var rocket := rocket_module_art(module.level)
-		if rocket != null:
-			# La roquette est enfant du canon dans Gun.as : elle vise avec lui
-			# mais ne subit pas `midX` (contrairement à la tourelle 34).
-			_add_rocket_child(layers, rocket)
-
-
-static func _add_rocket_turret(layers: Array, module: ShipModule, generated_key: String) -> void:
-	## Sur-module du lance-roquettes : tourelle générée, plus petite que les
-	## autres armes, qui tourne avec la roquette (couche weapon). On ne réutilise
-	## pas _add_gun() pour ne pas ajouter une seconde roquette.
-	var spec := _gun_spec(module)
-	if spec.is_empty():
-		return
-	var base_id := int(spec["base"])
-	var result := TG.generate_gun(base_id, int(spec["seed"]), module.level)
-	var image: Image = result.get("image", null)
-	if image == null:
-		return
-	var scale := 0.55
-	var mid_point := float(result.get("midPoint", 0.0)) * scale
-	_add(layers, _image_texture("%s:gun:%d" % [generated_key, base_id], image),
-		Vector2(mid_point, 0), 0.0, Vector2.ONE * scale, true)
 
 
 static func _add_rocket_child(layers: Array, rocket: Texture2D,

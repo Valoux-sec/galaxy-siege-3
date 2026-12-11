@@ -1010,7 +1010,7 @@
     {
       "name": "weapon-rocket",
       "file": "weapon-rocket.png",
-      "description": "ROCKET : lance-roquettes monté avec tourelle réduite, roquette chargée à l'échelle du module",
+      "description": "ROCKET : lance-roquettes monté avec son boîtier-tourelle, roquette chargée à l'échelle du module",
       "level": 0,
       "phase": "playing",
       "image": [

@@ -607,21 +607,56 @@ func _test_weapon_differences() -> void:
 		var rocket_flagged := 0
 		var turret_layers := 0
 		var turret_scale := Vector2.ZERO
+		var turret_texture: Texture2D = null
 		for value in rocket_layers:
-			if bool((value as Dictionary).get("rocket", false)):
+			var layer := value as Dictionary
+			if bool(layer.get("rocket", false)):
 				rocket_flagged += 1
-			elif bool((value as Dictionary).get("weapon", false)):
+			elif bool(layer.get("weapon", false)):
 				turret_layers += 1
-				turret_scale = (value as Dictionary).get("scale", Vector2.ONE) as Vector2
-		# Le module fourni contient son lanceur, et le sur-module qui tourne
-		# avec la roquette est bien là (plus petit que les autres canons).
-		# Le fallback généré garde la même tourelle, sans le boîtier fourni.
+				turret_scale = layer.get("scale", Vector2.ONE) as Vector2
+				turret_texture = layer.get("texture", null) as Texture2D
+		# Le boîtier de roquette fourni sert de sur-module : il tourne avec la
+		# roquette et garde la logique de recul des canons.
 		_check("seule la roquette est marquée non reculée",
 			rocket_flagged == 1 and turret_layers == 1,
 			"%d roquette / %d tourelle" % [rocket_flagged, turret_layers])
-		_check("tourelle du lance-roquettes réduite",
-			turret_scale.is_equal_approx(Vector2.ONE * 0.55),
+		_check("boîtier de roquette orienté avec la roquette",
+			turret_texture == HangarAssets.rocket_base_art()
+			and turret_scale.is_equal_approx(Vector2.ONE),
 			"échelle %s" % turret_scale)
+		# Repli sans le boîtier fourni : le châssis et la roquette restent, mais
+		# aucune tourelle générée ne doit réapparaître.
+		var fallback_module := catalog.make_module(30, 1)
+		var fallback_key := HangarAssets._generated_key(fallback_module, 1)
+		var cached_layers: Variant = HangarAssets._generated.get(fallback_key, null)
+		var housing_key := "custom:rocket_base"
+		var had_housing := HangarAssets._textures.has(housing_key)
+		var cached_housing: Variant = HangarAssets._textures.get(housing_key, null)
+		HangarAssets._generated.erase(fallback_key)
+		HangarAssets._textures[housing_key] = null
+		var fallback_layers := HangarAssets.module_layers(fallback_module, 1)
+		var fallback_weapons := 0
+		var fallback_rockets := 0
+		for value in fallback_layers:
+			var layer := value as Dictionary
+			if bool(layer.get("rocket", false)):
+				fallback_rockets += 1
+			elif bool(layer.get("weapon", false)):
+				fallback_weapons += 1
+		_check("repli sans tourelle générée",
+			fallback_layers.size() == 3 and fallback_weapons == 0
+			and fallback_rockets == 1,
+			"%d couches / %d arme / %d roquette" % [
+				fallback_layers.size(), fallback_weapons, fallback_rockets])
+		if cached_layers != null:
+			HangarAssets._generated[fallback_key] = cached_layers
+		else:
+			HangarAssets._generated.erase(fallback_key)
+		if had_housing:
+			HangarAssets._textures[housing_key] = cached_housing
+		else:
+			HangarAssets._textures.erase(housing_key)
 	_end()
 
 
@@ -2504,16 +2539,16 @@ func _test_assets() -> void:
 			rocket_source.x * HangarAssets.rocket_module_draw_scale(2).x,
 			rocket_drawn.x),
 		"source %s / dessiné %s" % [rocket_source, rocket_drawn])
-	var turret_layer := rocket_layers[2] as Dictionary if rocket_layers.size() > 2 else {}
-	var rocket_child_layer := rocket_layers[3] as Dictionary if rocket_layers.size() > 3 else {}
-	var rocket_base_under: bool = rocket_layers.size() == 5 \
+	var turret_layer := rocket_layers[1] as Dictionary if rocket_layers.size() > 1 else {}
+	var rocket_child_layer := rocket_layers[2] as Dictionary if rocket_layers.size() > 2 else {}
+	var rocket_base_under: bool = rocket_layers.size() == 4 \
 		and rocket_base_texture != null \
 		and (rocket_layers[0] as Dictionary).get("texture", null) != rocket_base_texture \
 		and (rocket_layers[1] as Dictionary).get("texture", null) == rocket_base_texture \
 		and bool(turret_layer.get("weapon", false)) \
 		and not bool(turret_layer.get("rocket", false)) \
 		and bool(rocket_child_layer.get("rocket", false))
-	_check("base, boîtier et tourelle sous la roquette", rocket_base_under,
+	_check("base, boîtier-tourelle sous la roquette", rocket_base_under,
 		"%d couches" % rocket_layers.size())
 	var rocket_shell_target := Vector2(
 		float(HangarAssets.BASE_TEXTURE_SIZE.x), float(HangarAssets.BASE_TEXTURE_SIZE.y))
@@ -2573,21 +2608,21 @@ func _test_assets() -> void:
 				full_texture.get_size() if full_texture != null else "aucune"]
 		var level_module := catalog.make_module(30, level)
 		var level_layers := HangarAssets.module_layers(level_module, level)
-		var level_turrets := 0
+		var level_weapons := 0
 		var level_rockets := 0
 		for layer_value in level_layers:
 			var layer := layer_value as Dictionary
 			if bool(layer.get("rocket", false)):
 				level_rockets += 1
 			elif bool(layer.get("weapon", false)):
-				level_turrets += 1
-		if level_layers.size() != 5 or level_turrets != 1 or level_rockets != 1:
+				level_weapons += 1
+		if level_layers.size() != 4 or level_weapons != 1 or level_rockets != 1:
 			rocket_composition_ok = false
-			rocket_levels_report += "composition %d:%d (%d tourelle, %d roquette) " % [
-				level, level_layers.size(), level_turrets, level_rockets]
+			rocket_levels_report += "composition %d:%d (%d arme, %d roquette) " % [
+				level, level_layers.size(), level_weapons, level_rockets]
 	_check("roquettes de module à l'échelle du module aux niveaux 1 à 10",
 		rocket_levels_ok, rocket_levels_report)
-	_check("base + boîtier + tourelle + roquette + PV aux niveaux 1 à 10",
+	_check("base + boîtier-tourelle + roquette + PV aux niveaux 1 à 10",
 		rocket_composition_ok, rocket_levels_report)
 	var static_rocket := HangarAssets.texture(50, (2 - 1) * 2)
 	_check("roquette détachée de la texture fixe", static_rocket != null

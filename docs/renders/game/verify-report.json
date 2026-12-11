@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 814,
+  "checks": 815,
   "failures": 0,
   "cases": 37,
   "failureDetails": [],
@@ -37,7 +37,7 @@
     },
     {
       "case": "différences entre armes",
-      "checks": 47,
+      "checks": 48,
       "ok": true
     },
     {

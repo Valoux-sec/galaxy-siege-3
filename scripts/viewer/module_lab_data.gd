@@ -15,11 +15,10 @@ const CRAFTED_TYPE := 50
 const MAX_LEVEL := 10
 const EXPECTED_TYPES := 17
 const EXPECTED_MODULES := 156
-## 469 depuis que le lance-roquettes fourni garde le châssis de base et
-## ajoute le boîtier de roquette, le sur-module qui tourne avec la roquette,
-## puis la roquette chargée à l'échelle du module : cinq couches par module,
-## avec la barre de PV.
-const EXPECTED_LAYERS := 469
+## 459 : le lance-roquettes fourni garde le châssis de base, son boîtier sert
+## de sur-module qui tourne avec la roquette, puis la roquette chargée est à
+## l'échelle du module, avec la barre de PV : quatre couches par module.
+const EXPECTED_LAYERS := 459
 
 
 static func build_rows(catalog: ModuleCatalog) -> Array:
@@ -83,7 +82,7 @@ static func fill_row(row: Dictionary) -> Array:
 
 
 static func state_ok(modules: int, layers: int, issues: Array) -> bool:
-	## Règle unique du contrôle : les 156 modules, les 469 couches et aucun
+	## Règle unique du contrôle : les 156 modules, les 459 couches et aucun
 	## problème d'art. Partagée par `audit()` et par `ModuleLab.report()`.
 	return modules == EXPECTED_MODULES and layers == EXPECTED_LAYERS \
 		and issues.is_empty()

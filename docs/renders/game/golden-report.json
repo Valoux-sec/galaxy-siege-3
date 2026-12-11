@@ -17,104 +17,104 @@
       "ok": true
     },
     "fuel-empty": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.0010645325203252,
+      "changedPixels": 419,
       "totalPixels": 393600,
       "ok": true
     },
     "fuel-low": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.0010645325203252,
+      "changedPixels": 419,
       "totalPixels": 393600,
       "ok": true
     },
     "grabber-hold": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000132113821138211,
+      "changedPixels": 52,
       "totalPixels": 393600,
       "ok": true
     },
     "hud-1280x720": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00106770833333333,
+      "changedPixels": 984,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-1920x1080": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.0010450424382716,
+      "changedPixels": 2167,
       "totalPixels": 2073600,
       "ok": true
     },
     "hud-back-hover": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00106770833333333,
+      "changedPixels": 984,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-back-idle": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00106770833333333,
+      "changedPixels": 984,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-back-pressed": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00106770833333333,
+      "changedPixels": 984,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-mobile-720x1280": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000320095486111111,
+      "changedPixels": 295,
       "totalPixels": 921600,
       "ok": true
     },
     "launch-default": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000932418699186992,
+      "changedPixels": 367,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-combat": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.0010645325203252,
+      "changedPixels": 419,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-flight": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00176321138211382,
+      "changedPixels": 694,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-start": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.0010645325203252,
+      "changedPixels": 419,
       "totalPixels": 393600,
       "ok": true
     },
     "level127": {
-      "diff": 0.0014989837398374,
-      "changedPixels": 590,
+      "diff": 0.00163109756097561,
+      "changedPixels": 642,
       "totalPixels": 393600,
       "ok": true
     },
     "level30-catalog": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00104420731707317,
+      "changedPixels": 411,
       "totalPixels": 393600,
       "ok": true
     },
     "protoshield-module": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000835873983739837,
+      "changedPixels": 329,
       "totalPixels": 393600,
       "ok": true
     },
     "shield-module": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000871443089430894,
+      "changedPixels": 343,
       "totalPixels": 393600,
       "ok": true
     },
@@ -131,8 +131,8 @@
       "ok": true
     },
     "weapon-laser-beam": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000932418699186992,
+      "changedPixels": 367,
       "totalPixels": 393600,
       "ok": true
     },
@@ -143,8 +143,8 @@
       "ok": true
     },
     "weapon-rifle": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000932418699186992,
+      "changedPixels": 367,
       "totalPixels": 393600,
       "ok": true
     },
@@ -155,8 +155,8 @@
       "ok": true
     },
     "weapon-rocket-flight": {
-      "diff": 0.00166158536585366,
-      "changedPixels": 654,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
     }

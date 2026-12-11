@@ -405,8 +405,8 @@ Les tests jeu couvrent :
 4. déplacement, rotation, frottement et carburant vide ;
 5. contrôles souris, tactile et joystick ;
 6. caméra et bornes ;
-7. six armes avec dégâts, vitesses et projectiles distincts, et tourelle
-   réduite du lance-roquettes ;
+7. six armes avec dégâts, vitesses et projectiles distincts, et boîtier du
+   lance-roquettes qui sert de tourelle ;
 8. cadence, acquisition, salves et bonus `CABIN_1` ;
 9. Laser chargé des niveaux 6 à 10 : charge de 36 frames, faisceau de 18,
    24, 30, 36 puis 42 frames, dégâts par tick (moitié arrondie du module),
@@ -448,7 +448,7 @@ Les 26 captures de `--render-game` sont dans `docs/renders/game/` :
   vaisseau tourné ;
 - `protoshield-module.png` — PROTOSHIELD niveaux 1 et 5, art fourni droit sur
   un vaisseau tourné ;
-- `weapon-rocket.png` — lance-roquettes monté avec sa tourelle réduite,
+- `weapon-rocket.png` — lance-roquettes monté avec son boîtier-tourelle,
   roquette chargée à l'échelle du module, recouvrant le boîtier comme
   `Module_rock` dans l'original ;
 - `weapon-rocket-flight.png` — projectile complet en vol, module vide

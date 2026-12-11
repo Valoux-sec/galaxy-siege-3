@@ -2,7 +2,7 @@
   "ok": true,
   "types": 17,
   "modules": 156,
-  "layers": 469,
+  "layers": 459,
   "missingArt": [],
   "tile": 70.0,
   "detail": [
@@ -174,7 +174,7 @@
         9,
         10
       ],
-      "layers": 50
+      "layers": 40
     },
     {
       "type": 35,

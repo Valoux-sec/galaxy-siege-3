@@ -390,7 +390,7 @@ func _capture_rocket(catalog: ModuleCatalog) -> void:
 			projectile_texture.get_size() if projectile_texture != null else Vector2.ZERO,
 			housing_texture.get_size() if housing_texture != null else Vector2.ZERO])
 		return
-	await _capture(screen, "weapon-rocket", "ROCKET : lance-roquettes monté avec tourelle réduite, roquette chargée à l'échelle du module")
+	await _capture(screen, "weapon-rocket", "ROCKET : lance-roquettes monté avec son boîtier-tourelle, roquette chargée à l'échelle du module")
 	# Le cœur reste visible en haut de l'écran, assez loin pour que la
 	# roquette soit encore en vol au moment de la capture. On remet l'arme
 	# prête et on la pointe sur le cœur activé : le projectile est créé par
