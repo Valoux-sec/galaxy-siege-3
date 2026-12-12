@@ -268,6 +268,23 @@ func _test_secondary_screens() -> void:
 			continue
 		_check("couche interactive : %s" % route, screen.get("overlay") != null)
 		_release(screen)
+	# La flèche de retour a bougé de la scène d'origine vers le dessin HD :
+	# vérifier que la flèche et le libellé restent tous deux cliquables.
+	var details := _instantiate("details", state)
+	if details != null:
+		var overlay = details.get("overlay")
+		if overlay != null:
+			var fired := {"value": false}
+			overlay.back_requested.connect(func() -> void: fired["value"] = true)
+			var icon_hit: bool = overlay.call("_key_at",
+				DetailsOverlay.ICON_RECT.get_center()) == "back"
+			var label_hit: bool = overlay.call("_key_at",
+				DetailsOverlay.BACK_RECT.get_center()) == "back"
+			overlay.set("_pressed_key", "back")
+			overlay.call("_end_press", DetailsOverlay.ICON_RECT.get_center())
+			_check("details : flèche retour cliquable",
+				icon_hit and label_hit and bool(fired["value"]))
+		_release(details)
 	# Les trois lignes de records restent au-dessus des deux boutons verts
 	# d'origine (classement Google Play) : « Niveau max » chevauchait leur
 	# bord haut. Le bas réel d'une ligne est la ligne de base plus la descente

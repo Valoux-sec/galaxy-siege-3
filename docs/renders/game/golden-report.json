@@ -23,8 +23,8 @@
       "ok": true
     },
     "fuel-low": {
-      "diff": 0.0010645325203252,
-      "changedPixels": 419,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
     },
@@ -71,20 +71,20 @@
       "ok": true
     },
     "launch-default": {
-      "diff": 0.000932418699186992,
-      "changedPixels": 367,
+      "diff": 0.00101880081300813,
+      "changedPixels": 401,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-combat": {
-      "diff": 0.0010645325203252,
-      "changedPixels": 419,
+      "diff": 0.0016844512195122,
+      "changedPixels": 663,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-flight": {
-      "diff": 0.00176321138211382,
-      "changedPixels": 694,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
     },
@@ -95,26 +95,26 @@
       "ok": true
     },
     "level127": {
-      "diff": 0.00163109756097561,
-      "changedPixels": 642,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
     },
     "level30-catalog": {
-      "diff": 0.00104420731707317,
-      "changedPixels": 411,
+      "diff": 0.00170985772357724,
+      "changedPixels": 673,
       "totalPixels": 393600,
       "ok": true
     },
     "protoshield-module": {
-      "diff": 0.000835873983739837,
-      "changedPixels": 329,
+      "diff": 0.00146849593495935,
+      "changedPixels": 578,
       "totalPixels": 393600,
       "ok": true
     },
     "shield-module": {
-      "diff": 0.000871443089430894,
-      "changedPixels": 343,
+      "diff": 0.00150406504065041,
+      "changedPixels": 592,
       "totalPixels": 393600,
       "ok": true
     },
@@ -131,14 +131,14 @@
       "ok": true
     },
     "weapon-laser-beam": {
-      "diff": 0.000932418699186992,
-      "changedPixels": 367,
+      "diff": 0.00158282520325203,
+      "changedPixels": 623,
       "totalPixels": 393600,
       "ok": true
     },
     "weapon-laser-charge": {
-      "diff": 0.00158790650406504,
-      "changedPixels": 625,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
     },
@@ -155,8 +155,8 @@
       "ok": true
     },
     "weapon-rocket-flight": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000650406504065041,
+      "changedPixels": 256,
       "totalPixels": 393600,
       "ok": true
     }

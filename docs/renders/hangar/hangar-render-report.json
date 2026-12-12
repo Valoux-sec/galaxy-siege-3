@@ -2,13 +2,32 @@
   "ok": true,
   "frozenFailures": [],
   "flamePulse": {
-    "changedPixels": 383,
+    "changedPixels": 387,
     "totalPixels": 393600,
     "bounds": [
       463,
       338,
       29,
       24
+    ]
+  },
+  "fuelTank": {
+    "ok": true,
+    "glassOk": true,
+    "redOk": true,
+    "center": "8c664a",
+    "fill": "7d4721",
+    "redPixel": [
+      227,
+      223
+    ],
+    "centerOnScreen": [
+      478.0,
+      310.0
+    ],
+    "artDrawn": [
+      21.4562206268311,
+      48.0
     ]
   },
   "viewport": [
@@ -142,7 +161,7 @@
       57
     ],
     "calculatedLevels": true,
-    "warning": "Niveau 1 certain. Niveaux 2-10 calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
+    "warning": "Niveau 1 certain. Niveaux 2-10 (et 11-20 pour les armes 10/15/30) calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
     "error": ""
   }
 }

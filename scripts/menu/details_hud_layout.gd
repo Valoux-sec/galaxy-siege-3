@@ -1,6 +1,6 @@
 @tool
 extends Control
-const SCENE_VIEW := preload("res://scripts/viewer/scene_view.gd")
+const BACKDROP := preload("res://scripts/menu/details_backdrop.gd")
 ## Aperçu éditeur de la scène `details` : dessine le vrai overlay sous
 ## les nœuds du layout, pour que les zones soient éditables à la souris.
 ##
@@ -68,15 +68,13 @@ func _ensure_backdrop() -> void:
 	## ne montre que les zones vides et on ne voit pas ce qu'on décale.
 	if _backdrop != null and is_instance_valid(_backdrop):
 		return
-	_backdrop = SCENE_VIEW.new()
+	_backdrop = BACKDROP.new()
 	_backdrop.name = "Backdrop"
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop.size = Vector2(App.STAGE_SIZE)
 	add_child(_backdrop)
 	# Dessiné le plus bas : derrière les nœuds du layout et leur aperçu.
 	move_child(_backdrop, 0)
-	_backdrop.set("scene_name", "details")
-	if _backdrop.has_method("set_scene"):
-		_backdrop.call("set_scene", "details")
 
 
 func _remove_backdrop() -> void:

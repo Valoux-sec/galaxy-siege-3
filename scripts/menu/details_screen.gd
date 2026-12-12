@@ -2,17 +2,18 @@ extends Control
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Écran `details` (PlanetDetails), route `details`.
 ##
-## Affiche la fiche de planète avec décor extrait. Musique 41.
+## Affiche la fiche de planète sur un décor HD reconstruit (nébuleuse, grille
+## et planètes). Musique 41.
 ## Bouton retour pour revenir au menu/carte.
 
-const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
+const BACKDROP := preload("res://scripts/menu/details_backdrop.gd")
 const OVERLAY := preload("res://scripts/menu/details_overlay.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState = null
 var overlay = null
 var _stage: Control = null
-var _base_view: Control = null
+var _backdrop: Control = null
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
@@ -37,10 +38,9 @@ func _build() -> void:
 	_stage.clip_contents = true
 	add_child(_stage)
 
-	_base_view = BASE_SCENE.new()
-	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_base_view.call("set_scene", "details")
-	_stage.add_child(_base_view)
+	_backdrop = BACKDROP.new()
+	_backdrop.size = Vector2(App.STAGE_SIZE)
+	_stage.add_child(_backdrop)
 
 	overlay = OVERLAY.new()
 	overlay.position = Vector2.ZERO

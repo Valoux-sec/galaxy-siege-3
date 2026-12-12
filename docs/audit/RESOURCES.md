@@ -14,7 +14,7 @@ Version **0.10.0-step10**. Sources : `Data/*.json`, `assets/`, inventaire
 | Objets | 127 | registre chargé |
 | Animations utilisées | 156 | références résolues |
 | Sons / musiques MP3 | 62 | 18 musiques + 44 effets |
-| Polices TTF | 2 définitions, 1 importée | `Data/fonts.json` ; seule `172_Days.ttf` est copiée dans `assets/fonts/` |
+| Polices TTF | 2 définitions, 1 d'exécution | `Data/fonts.json` ; la police d'exécution est `DaysOne-Regular.ttf` (OFL, accents français), `172_Days.ttf` reste copiée comme référence d'inventaire |
 | Modules | 17 types | catalogue chargé |
 
 Les 766 PNG sont copiés vers `assets/sprites/decompiled/` par

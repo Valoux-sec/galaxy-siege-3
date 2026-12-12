@@ -197,7 +197,12 @@ static func _draw_button(overlay: Control, rect: Rect2, texture_id: int,
 		return
 	var hovered := rect.has_point(mouse_position) and mouse_inside
 	var tint := Color(1, 1, 1, GEOMETRY.BUTTON_ALPHA_HOVER if hovered else GEOMETRY.BUTTON_ALPHA_IDLE)
-	_draw_texture_centered(overlay, texture, texture, rect.get_center(), 1.0, tint)
+	# Les boutons HD sont plus grands que leur rectangle : les ajuster, sinon
+	# ils recouvrent la carte (même correctif que l'écran réglages).
+	var natural := texture.get_size()
+	var fit := minf(rect.size.x / maxf(natural.x, 1.0),
+		rect.size.y / maxf(natural.y, 1.0))
+	_draw_texture_centered(overlay, texture, texture, rect.get_center(), fit, tint)
 
 
 static func _draw_info_panel(overlay: Control, node: Dictionary) -> void:
@@ -233,8 +238,12 @@ static func _draw_info_panel(overlay: Control, node: Dictionary) -> void:
 		GEOMETRY.INFO_PLACE_COLOR)
 	var close_texture := HangarAssets.texture(GEOMETRY.INFO_CLOSE_TEXTURE, 0)
 	if close_texture != null:
+		var close_rect := GEOMETRY.info_close_rect()
+		var close_natural := close_texture.get_size()
+		var close_fit := minf(close_rect.size.x / maxf(close_natural.x, 1.0),
+			close_rect.size.y / maxf(close_natural.y, 1.0))
 		_draw_texture_centered(overlay, close_texture, close_texture,
-			GEOMETRY.info_close_rect().get_center(), 1.0, GEOMETRY.INFO_CLOSE_TINT)
+			close_rect.get_center(), close_fit, GEOMETRY.INFO_CLOSE_TINT)
 	overlay.draw_string(font, GEOMETRY.INFO_HINT_POSITION, GEOMETRY.INFO_HINT_TEXT,
 		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.INFO_WIDTH, GEOMETRY.INFO_HINT_SIZE,
 		GEOMETRY.INFO_HINT_COLOR)

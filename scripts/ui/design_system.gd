@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## Esthétique : bornes d'arcade 80/90, consoles 16-bit, UI terminal.
 ## - Palette limitée (4-5 couleurs max à l'écran)
-## - Polices monospace/pixel (172_Days comme base)
+## - Police Days One complète (accents), pour le côté terminal
 ## - Coins vifs, pas d'arrondis
 ## - Scanlines + vignette + légère distorsion CRT
 ## - Neon glow sur accents (cyan, magenta, amber, vert)
@@ -39,7 +39,7 @@ const BORDER_WIDTH := 1.0                   # 1px only
 const BUTTON_HEIGHT := 28
 const BUTTON_PADDING_X := 16
 const PANEL_PADDING := 12
-const FONT_PATH := "res://assets/fonts/172_Days.ttf"
+const FONT_PATH := "res://assets/fonts/DaysOne-Regular.ttf"
 
 # Variantes bouton
 enum ButtonVariant { PRIMARY, SECONDARY, ACCENT, GHOST, DANGER }
@@ -51,10 +51,10 @@ static var _vignette_texture: Texture2D = null
 
 
 static func init() -> void:
-	# Charger police pixel/monospace
+	# Charger la police Days One complète (accents).
 	_font = ResourceLoader.load(FONT_PATH, "FontFile")
 	if _font == null:
-		_font = ResourceLoader.load("res://assets/fonts/172_Days.ttf", "FontFile")
+		_font = ThemeDB.fallback_font
 	
 	# Générer texture scanlines (une fois)
 	_scanline_texture = _make_scanlines(1024, 1024)
