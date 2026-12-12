@@ -212,6 +212,9 @@ static func _draw_end_panel(overlay: Control, controller: GameController,
 		GEOMETRY.END_TITLE_WIDTH, GEOMETRY.END_TITLE_SIZE, GEOMETRY.END_TITLE_COLOR)
 
 	if not won:
+		# La défaite n'a pas de récompense à choisir : le bouton OK ramène au
+		# hangar (même rectangle que la victoire sans choix).
+		_draw_win_ok_button(overlay, mouse_position)
 		return
 
 	_draw_win_story(overlay, controller, reward_options, reward_error)
@@ -239,11 +242,12 @@ static func _draw_win_story(overlay: Control, controller: GameController,
 		GEOMETRY.END_SECTOR_SIZE, GEOMETRY.END_SECTOR_COLOR)
 
 	var alive := controller.ship.alive_modules().size()
+	## Trois lignes au plus pour rester au-dessus des slots de récompense.
 	var lines := [
-		"Modules : %d / %d" % [alive, controller.ship.modules.size()],
-		"Ressources récupérées : %d" % controller.environment.resources_stored,
-		"Cristaux : %d" % controller.crystals_display(),
-		"Récompense : %d cristaux" % controller.state.reward_crystals,
+		"Modules : %d / %d  ·  Ressources récupérées : %d" % [
+			alive, controller.ship.modules.size(), controller.environment.resources_stored],
+		"Cristaux : %d  ·  Récompense : %d cristaux" % [
+			controller.crystals_display(), controller.state.reward_crystals],
 	]
 	var grabber_level := 0
 	if controller.ship.source_state != null:
@@ -328,9 +332,6 @@ static func _draw_win_reward_slot(overlay: Control, controller: GameController,
 	overlay.draw_string(font, btn_pos + GEOMETRY.WIN_NAME_OFFSET,
 		ProgressRules.module_name(type_id, level), HORIZONTAL_ALIGNMENT_CENTER,
 		GEOMETRY.WIN_NAME_WIDTH, GEOMETRY.WIN_NAME_SIZE, GEOMETRY.WIN_NAME_COLOR)
-	overlay.draw_string(font, btn_pos + GEOMETRY.WIN_LEVEL_OFFSET,
-		"Niveau %d" % level, HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.WIN_NAME_WIDTH,
-		GEOMETRY.WIN_LEVEL_SIZE, GEOMETRY.REWARD_LEVEL_COLOR)
 
 
 static func _draw_win_module(overlay: Control, controller: GameController,
