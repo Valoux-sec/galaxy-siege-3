@@ -16,13 +16,20 @@ const TITLE_WIDTH := 200.0
 const TITLE_SIZE := 24
 const TITLE_COLOR := Color(0.86, 0.9, 1.0, 0.98)
 
-## Les trois lignes de records, lues en boucle par le skin.
+## Les deux boutons verts de la scène d'origine (classement Google Play) :
+## animation 3 = `Pic_button`, la texture verte des deux boutons. Le test
+## Records mesure leur bord haut dans la scène au lieu de recopier une
+## constante, donc un bouton déplacé change la mesure.
+const GPLAY_ANIMATION := 3
+
+## Les trois lignes de records, lues en boucle par le skin. Elles restent
+## au-dessus des deux boutons verts : « Niveau max » chevauchait ce bord.
 const ROWS := [
 	{"label": "Score max: %d", "value": "score", "offset": 0.0},
-	{"label": "Niveau max: %d", "value": "level_plus_one", "offset": 30.0},
-	{"label": "Essais: %d", "value": "tries", "offset": 60.0},
+	{"label": "Niveau max: %d", "value": "level_plus_one", "offset": 24.0},
+	{"label": "Essais: %d", "value": "tries", "offset": 48.0},
 ]
-const ROW_FIRST_Y := 160.0
+const ROW_FIRST_Y := 126.0
 const ROW_X := 120.0
 const ROW_WIDTH := 580.0
 const ROW_SIZE := 18

@@ -285,6 +285,35 @@ func _test_secondary_screens() -> void:
 			_check("details : flèche retour cliquable",
 				icon_hit and label_hit and bool(fired["value"]))
 		_release(details)
+	# Les trois lignes de records restent au-dessus des deux boutons verts
+	# d'origine (classement Google Play) : « Niveau max » chevauchait leur
+	# bord haut. Le test mesure ce bord sur le décor de l'écran, il ne le
+	# recopie pas dans une constante : déplacer un bouton ou une ligne change
+	# la mesure et fait échouer le contrôle. Le bas réel d'une ligne est la
+	# ligne de base plus la descente de la police, pas la taille nominale.
+	var records := preload("res://scripts/menu/records_geometry.gd")
+	var records_screen := _instantiate("records", state)
+	var backdrop: SceneView = null
+	if records_screen != null:
+		var views := records_screen.find_children("*", "SceneView", true, false)
+		if not views.is_empty():
+			backdrop = views[0] as SceneView
+	var button_tops := PackedFloat32Array()
+	if backdrop != null:
+		button_tops = backdrop.animation_tops(records.GPLAY_ANIMATION)
+	if records_screen != null:
+		_release(records_screen)
+	_check("records : deux boutons verts mesurés", button_tops.size() == 2,
+		str(button_tops))
+	var button_top := INF
+	for top in button_tops:
+		button_top = minf(button_top, top)
+	var descent := HangarAssets.font().get_descent(records.ROW_SIZE)
+	for row in records.ROWS:
+		var bottom := records.ROW_FIRST_Y + float(row["offset"]) + descent
+		_check("records : ligne %s au-dessus des boutons" % str(row["value"]),
+			button_top != INF and bottom < button_top,
+			"bas %.1f, bord mesuré %.1f" % [bottom, button_top])
 	_end()
 
 

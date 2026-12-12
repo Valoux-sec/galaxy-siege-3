@@ -132,47 +132,54 @@ func _draw() -> void:
 	_draw_node(scene_to_draw, Transform2D.IDENTITY, 1.0, {}, "")
 
 
-func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: float,
-		seen_objects: Dictionary, parent_path: String = "") -> void:
-	var attrs := _dict(node.get("attrs", {}))
+## État d'un nœud de scène, commun au dessin et à la mesure. Vide si le nœud
+## ne se dessine pas (invisible, masqué, échelle nulle, alpha nul) : les deux
+## chemins écartent donc exactement les mêmes nœuds et la mesure ne peut pas
+## dériver du dessin.
+func _node_state(attrs: Dictionary, parent: Transform2D, parent_alpha: float,
+		parent_path: String) -> Dictionary:
 	if attrs.get("visible", true) == false:
-		return
+		return {}
 	var node_name := str(attrs.get("name", ""))
 	var node_path := node_name if parent_path.is_empty() else parent_path + "/" + node_name
-	if not hidden_names.is_empty() and hidden_names.has(str(attrs.get("name", ""))):
-		return
+	if not hidden_names.is_empty() and hidden_names.has(node_name):
+		return {}
 	if not hidden_paths.is_empty() and hidden_paths.has(node_path):
-		return
+		return {}
 	if not hidden_animations.is_empty() and attrs.has("animation") \
 			and hidden_animations.has(int(attrs["animation"])):
-		return
-	# Voile de fondu plein écran : masquerait la scène au premier rendu.
-	if str(attrs.get("name", "")).to_lower() == "fader":
-		return
-	# Bruit de transition du DescriptionFrame : il ne doit pas rester affiché
-	# une fois le panneau ouvert.
-	if node_name == "noice":
-		return
-
+		return {}
+	# Voile de fondu plein écran et bruit de transition : jamais dessinés.
+	var lower := node_name.to_lower()
+	if lower == "fader" or node_name == "noice":
+		return {}
 	var scale_x := _number(attrs.get("scaleX", 1.0), 1.0)
 	var scale_y := _number(attrs.get("scaleY", 1.0), 1.0)
 	if absf(scale_x) < 0.00001 or absf(scale_y) < 0.00001:
-		return
-
+		return {}
 	var local_position := Vector2(_number(attrs.get("x", 0.0)), _number(attrs.get("y", 0.0)))
 	var local_scale := Vector2(scale_x, scale_y)
 	if node_name == "image" and parent_path.ends_with("descFrame"):
 		local_position += DESC_PORTRAIT_OFFSET
 		local_scale *= DESC_PORTRAIT_SCALE
-	var local := Transform2D(
-		_number(attrs.get("r", 0.0)),
-		local_scale,
-		0.0,
-		local_position)
-	var transform := parent_transform * local
+	var transform := parent * Transform2D(
+		_number(attrs.get("r", 0.0)), local_scale, 0.0, local_position)
 	var alpha := clampf(parent_alpha * _number(attrs.get("alpha", 1.0), 1.0), 0.0, 1.0)
 	if alpha <= 0.001:
+		return {}
+	return {"transform": transform, "alpha": alpha, "name": node_name, "path": node_path}
+
+
+func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: float,
+		seen_objects: Dictionary, parent_path: String = "") -> void:
+	var attrs := _dict(node.get("attrs", {}))
+	var state := _node_state(attrs, parent_transform, parent_alpha, parent_path)
+	if state.is_empty():
 		return
+	var transform: Transform2D = state["transform"]
+	var alpha: float = state["alpha"]
+	var node_name: String = state["name"]
+	var node_path: String = state["path"]
 
 	draw_set_transform_matrix(transform)
 
@@ -187,6 +194,98 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 
 	for child_value in _array(node.get("children", [])):
 		_draw_node(_dict(child_value), transform, alpha, seen_objects, node_path)
+
+
+func animation_tops(animation_id: int) -> PackedFloat32Array:
+	## Bords hauts dessinés, en pixels du stage, des nœuds qui portent
+	## `animation_id`. Même règle que `_draw_animation` : la frame se dessine à
+	## sa taille logique, centrée sur l'origine du nœud et décalée de `-mid`.
+	## Aucune texture n'est chargée : la mesure marche en headless. Un test peut
+	## ainsi vérifier un élément du décor (les deux boutons verts de Records)
+	## sans recopier ses coordonnées : déplacer le nœud dans `Data/scenes.json`
+	## change la mesure.
+	var tops := PackedFloat32Array()
+	if _scene.is_empty():
+		return tops
+	var scene := _scene
+	if root_position_override_enabled:
+		# Même copie que `_draw` : l'override ne déplace que la racine.
+		scene = _scene.duplicate(true)
+		var attrs := _dict(scene.get("attrs", {}))
+		attrs["x"] = root_position_override.x
+		attrs["y"] = root_position_override.y
+		scene["attrs"] = attrs
+	_collect_animation_tops(scene, Transform2D.IDENTITY, 1.0, animation_id,
+		tops, {}, "")
+	return tops
+
+
+func _collect_animation_tops(node: Dictionary, parent_transform: Transform2D,
+		parent_alpha: float, animation_id: int, tops: PackedFloat32Array,
+		seen_objects: Dictionary, parent_path: String) -> void:
+	var attrs := _dict(node.get("attrs", {}))
+	var state := _node_state(attrs, parent_transform, parent_alpha, parent_path)
+	if state.is_empty():
+		return
+	var transform: Transform2D = state["transform"]
+	var alpha: float = state["alpha"]
+	var node_path: String = state["path"]
+	if int(attrs.get("animation", -1)) == animation_id:
+		var bounds := _animation_bounds(attrs)
+		if bounds.size.x > 0.0 and bounds.size.y > 0.0:
+			tops.append(_rect_top(bounds, transform))
+	if attrs.has("libReference"):
+		var reference := str(attrs["libReference"])
+		if not reference.is_empty() and not seen_objects.has(reference):
+			seen_objects[reference] = true
+			for child_value in _array(DataStore.get_object(reference).get("children", [])):
+				_collect_animation_tops(_dict(child_value), transform, alpha,
+					animation_id, tops, seen_objects, "")
+			seen_objects.erase(reference)
+	for child_value in _array(node.get("children", [])):
+		_collect_animation_tops(_dict(child_value), transform, alpha,
+			animation_id, tops, seen_objects, node_path)
+
+
+func _animation_bounds(attrs: Dictionary) -> Rect2:
+	## Rectangle local de la frame, sans charger la texture : taille logique de
+	## `sprite.size` (celle que `display_size` rend pour une texture HD), ou
+	## `rect` en mode remplissage. La mesure suppose que la frame existe ; une
+	## frame FFDec dessinée à sa taille de pixels serait le seul écart possible.
+	var texture_data := DataStore.get_texture(int(attrs.get("animation", -1)))
+	if texture_data.is_empty():
+		return Rect2()
+	var sprite := _dict(texture_data.get("sprite", {}))
+	if sprite.is_empty() or int(sprite.get("frames", 0)) <= 0:
+		return Rect2()
+	var rect := _dict(texture_data.get("rect", {}))
+	var mid := _dict(texture_data.get("mid", {}))
+	var size_value: Variant = sprite.get("size", [])
+	var size: Array = size_value if typeof(size_value) == TYPE_ARRAY else []
+	var natural := Vector2(
+		float(size[0]) if size.size() > 0 else 0.0,
+		float(size[1]) if size.size() > 1 else 0.0)
+	if natural.x <= 0.0 or natural.y <= 0.0:
+		natural = Vector2(_number(rect.get("w", 0.0)), _number(rect.get("h", 0.0)))
+	if attrs.has("x_repeat") or attrs.has("y_repeat"):
+		natural = Vector2(_number(rect.get("w", natural.x), natural.x),
+			_number(rect.get("h", natural.y), natural.y))
+	if natural.x <= 0.0 or natural.y <= 0.0:
+		return Rect2()
+	var offset := Vector2(-_number(mid.get("x", 0.0)), -_number(mid.get("y", 0.0)))
+	return Rect2(offset - natural / 2.0, natural)
+
+
+func _rect_top(bounds: Rect2, transform: Transform2D) -> float:
+	var top := INF
+	for corner in [
+		bounds.position,
+		Vector2(bounds.end.x, bounds.position.y),
+		bounds.end,
+		Vector2(bounds.position.x, bounds.end.y),
+	]:
+		top = minf(top, (transform * corner).y)
+	return top
 
 
 func _draw_animation(attrs: Dictionary, alpha: float, node_name: String = "") -> bool:
