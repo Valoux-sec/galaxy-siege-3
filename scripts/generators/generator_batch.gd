@@ -6,6 +6,8 @@ extends RefCounted
 const TG := preload("res://scripts/generators/texture_generator.gd")
 const OPS := preload("res://scripts/generators/image_ops.gd")
 const AS3R := preload("res://scripts/generators/as3_random.gd")
+## Bordures de décor remasterisées (haute résolution, seamless).
+const BORDER_ART := preload("res://scripts/generators/border_art.gd")
 
 const SEEDS := [7, 42, 99, 123, 777, 1337, 2221, 7960, 8099, 92173, 54330, 266226]
 
@@ -152,6 +154,17 @@ static func verify() -> Dictionary:
 	if not sensitivity["ok"]:
 		failures.append({"entry": {"category": "rng"},
 			"reason": "certaines catégories ignorent la seed"})
+	# Les bordures de décor : tailles et surtout TUILAGE (une bordure non
+	# seamless montrerait un raccord au milieu de l'écran).
+	var border_report: Dictionary = BORDER_ART.verify()
+	checked += int(border_report.get("checked", 0))
+	if not border_report.get("ok", false):
+		for failure_value in border_report["failures"]:
+			var border_failure: Dictionary = failure_value
+			failures.append({"entry": {"category": "borders",
+				"name": str(border_failure.get("name", ""))},
+				"reason": str(border_failure.get("reason", ""))})
+
 	for entry_value in entries():
 		var entry: Dictionary = entry_value
 		var first := generate(entry)

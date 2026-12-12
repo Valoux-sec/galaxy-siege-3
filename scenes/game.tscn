@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/game_screen.gd" id="1_game"]
 [ext_resource type="Script" path="res://scripts/game/game_hud_layout.gd" id="2_layout"]
+[ext_resource type="PackedScene" path="res://scenes/game_win_panel.tscn" id="3_win"]
 
 [node name="GameScreen" type="Control"]
 layout_mode = 3
@@ -11,6 +12,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_game")
+[node name="WinPanel" parent="." instance=ExtResource("3_win")]
+layout_mode = 3
+
 [node name="GameHudLayout" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0

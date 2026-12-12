@@ -100,3 +100,11 @@ Thumbs.db
 !assets/sprites/vfx/big_hit.png.import
 !assets/sprites/vfx/explosion_1.png.import
 !assets/sprites/vfx/explosion_2.png.import
+
+# Bordures de décor remasterisées (générées par
+# scripts/generators/border_art.gd) : imports livrés avec les PNG pour
+# que l'export dispose des textures sans passage par l'éditeur.
+!assets/sprites/space_star_b.png.import
+!assets/sprites/space_star_f.png.import
+!assets/sprites/map_grid.png.import
+!assets/sprites/map_line.png.import

@@ -23,6 +23,7 @@ extends Control
 const GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 const SKIN := preload("res://scripts/game/game_hud_skin.gd")
 const FARM_ALERTS := preload("res://scripts/game/farm_alerts.gd")
+const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
 
 static var BACK_RECT := GEOMETRY.back_rect()
 static var WIN_OK_RECT := GEOMETRY.win_ok_rect()
@@ -82,6 +83,9 @@ var _fuel_alert_timer := 0.0
 const ANIM_STEP := 1.0 / 60.0
 var _win_start_frame := -1
 var _alert_start_frame := -1
+## Géométrie du panneau de victoire, lue dans `scenes/game_win_panel.tscn`.
+## `null` = valeurs du JSON (tests et captures en code).
+var _win_panel = null
 var _win_time := 0.0
 var _win_module_anims := [0, 0]  # frame index for mb1/mb2
 var _win_highlight_anims := [0, 0]  # frame index for a1/a2
@@ -100,6 +104,14 @@ func set_controller(value: GameController) -> void:
 	_win_start_frame = -1
 	_alert_start_frame = -1
 	_sync_animations()
+	queue_redraw()
+
+
+func set_win_panel_layout(layout: Node) -> void:
+	## Panneau de victoire : `scenes/game_win_panel.tscn` porte des marqueurs
+	## éditables. Sans layout (tests, captures en code), `null` fait garder la
+	## géométrie du JSON.
+	_win_panel = WIN_PANEL.from_layout(layout) if layout != null else null
 	queue_redraw()
 
 
@@ -170,12 +182,12 @@ func _draw() -> void:
 			FARM_ALERTS.draw(self, controller, Vector2(App.STAGE_SIZE))
 			SKIN.draw(self, controller, mouse_position, _flash, _fuel_alert_timer,
 				_win_time, _win_module_anims, _win_highlight_anims,
-				reward_options, reward_error, back_pressed)
+				reward_options, reward_error, back_pressed, _win_panel)
 			_draw_farm_hud()
 		return
 	SKIN.draw(self, controller, mouse_position, _flash, _fuel_alert_timer, _win_time,
 		_win_module_anims, _win_highlight_anims, reward_options, reward_error,
-		back_pressed)
+		back_pressed, _win_panel)
 
 
 func _draw_farm_hud() -> void:

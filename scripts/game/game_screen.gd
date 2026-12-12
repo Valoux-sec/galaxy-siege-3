@@ -137,6 +137,11 @@ func _build() -> void:
 	# Les rectangles éditables du HUD vivent dans les nœuds du layout :
 	# le jeu les lit puis cache le layout, donc un seul overlay dessine.
 	ui.sync_game_hud_layout(self.get_node_or_null("GameHudLayout"))
+	# Le panneau de victoire de `scenes/game_win_panel.tscn` : ses marqueurs
+	# remplacent la géométrie du JSON. Absent (tests, captures en code), le HUD
+	# garde les valeurs du JSON.
+	if ui.has_method("set_win_panel_layout"):
+		ui.set_win_panel_layout(self.get_node_or_null("WinPanel"))
 	
 	# Effects system (Coin.spawn, LosedDetail, Scream)
 	effects_node = Effects.new()

@@ -20,6 +20,17 @@ const TEXT_COLOR := Color("#c86bd8")
 const DESC_PORTRAIT_OFFSET := Vector2(81, 9)
 const DESC_PORTRAIT_SCALE := 0.85
 
+## Bordures de décor remasterisées (haute résolution, seamless).
+## Les PNG d'origine font 256 x 256 et sont étirés 3,2x à l'écran :
+## flou au milieu, et la teinte d'origine n'est jamais appliquée (bleu
+## brut). Clé : dossier du sprite FFDec. Valeur : PNG de remplacement.
+const BORDER_OVERRIDES := {
+	"DefineSprite_626_Space_StarB_pic": "res://assets/sprites/space_star_b.png",
+	"DefineSprite_628_Space_StarF_pic": "res://assets/sprites/space_star_f.png",
+	"DefineSprite_547_Pic_grid": "res://assets/sprites/map_grid.png",
+	"DefineSprite_560_Pic_mapLine": "res://assets/sprites/map_line.png",
+}
+
 var scene_name := ""
 var hidden_names: PackedStringArray = []
 var hidden_paths: PackedStringArray = []
@@ -390,6 +401,20 @@ func _texture_for(sprite: Dictionary, frame: int) -> Texture2D:
 	if _texture_cache.has(path):
 		return _texture_cache[path] as Texture2D
 
+		var border_path: String = str(BORDER_OVERRIDES.get(directory, ""))
+		if not border_path.is_empty() and ResourceLoader.exists(border_path):
+			# Bordure remasterisée : elle garde la taille LOGIQUE du sprite
+			# d'origine, comme les boutons HD, donc la scène la dessine au
+			# même endroit mais nette.
+			var border_size: Array = sprite.get("size", [])
+			var border_logical := Vector2(
+				float(border_size[0]) if border_size.size() > 0 else 0.0,
+				float(border_size[1]) if border_size.size() > 1 else 0.0)
+			if border_logical.x <= 0.0 or border_logical.y <= 0.0:
+				border_logical = Vector2(256, 256)
+			_texture_cache[path] = _border_override_texture(border_path, border_logical)
+			return _texture_cache[path] as Texture2D
+
 	var texture: Texture2D = null
 	if ResourceLoader.exists(hd_path):
 		var size_value: Variant = sprite.get("size", [])
@@ -406,6 +431,25 @@ func _texture_for(sprite: Dictionary, frame: int) -> Texture2D:
 			_missing_textures[path] = true
 	_texture_cache[path] = texture
 	return texture
+
+
+static func _border_override_texture(res_path: String, logical: Vector2) -> Texture2D:
+	## Charge un PNG de bordure HD et conserve sa taille logique en
+	## métadonnée : le dessin de la scène l'adapte comme un bouton HD.
+	var source := App.load_texture(res_path)
+	if source == null:
+		return null
+	var image := source.get_image()
+	if image == null or image.is_empty():
+		return source
+	image = image.duplicate()
+	if image.is_compressed():
+		image.decompress()
+	if not image.has_mipmaps():
+		image.generate_mipmaps()
+	var result := ImageTexture.create_from_image(image)
+	result.set_meta("logical_size", logical)
+	return result
 
 
 func _background_color(attrs: Dictionary) -> Color:

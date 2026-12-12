@@ -117,6 +117,25 @@ Les JSON de `Data/` sont la source de vérité :
 résolue**. Avertissements connus : 402 entrées `HISTORY:*`, 3 textures sans
 sprite et 1 animation sans sprite.
 
+### Bordures de décor remasterisées
+
+Les couches de bordure des scènes (`l1`/`l2` de `Background.as`, `grid` et
+`mapLine` de la carte) étaient des PNG de 256 x 256 étirés jusqu’à 3,2x à
+l’écran : flou au milieu, et la teinte d’origine n’était jamais appliquée
+(bleu brut, sans étoiles visibles). `scripts/generators/border_art.gd` les
+remplace par des textures **2048 x 2048 seamless** — le tuilage est vérifié
+(écart de bord inférieur à 6/255) — portant les étoiles et la teinte de
+l’original.
+
+```
+godot --headless --path . -- --render-borders     # régénère les PNG
+godot --headless --path . -- --verify-generators  # 76 contrôles (72 + 4 bordures)
+```
+
+Le rendu des scènes (`SceneView`) charge ces PNG via `BORDER_OVERRIDES` et
+conserve leur taille logique d’origine en métadonnée, comme les boutons HD :
+les scènes les dessinent au même endroit, mais nettes.
+
 `tools/sync_export_assets.py` copie les PNG et la police vers `assets/`, car
 `apk-work/` est exclu des exports. `tools/convert_apk.py` et les générateurs
 produisent les assets procéduraux. Les données sources ne sont pas supprimées.

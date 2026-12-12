@@ -1,0 +1,184 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/game_win_panel_layout.gd" id="1_layout"]
+
+[node name="WinPanelLayout" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 820.0
+offset_bottom = 480.0
+script = ExtResource("1_layout")
+
+[node name="SCRIM" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 820.0
+offset_bottom = 480.0
+
+[node name="PANEL_RECT" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 127.0
+offset_top = 72.5
+offset_right = 623.0
+offset_bottom = 387.5
+
+[node name="TITLE_POS" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 373.0
+offset_top = 99.0
+offset_right = 377.0
+offset_bottom = 103.0
+
+[node name="SECTOR_TEXT" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 260.0
+offset_top = 181.0
+offset_right = 560.0
+offset_bottom = 197.0
+
+[node name="LINES_TEXT" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 260.0
+offset_top = 220.0
+offset_right = 560.0
+offset_bottom = 320.0
+
+[node name="PICK_TEXT" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 252.0
+offset_top = 306.0
+offset_right = 568.0
+offset_bottom = 322.0
+
+[node name="ERROR_TEXT" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 252.0
+offset_top = 393.0
+offset_right = 568.0
+offset_bottom = 409.0
+
+[node name="OK_RECT" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 345.0
+offset_top = 310.0
+offset_right = 405.0
+offset_bottom = 362.0
+
+[node name="SLOT_LEFT" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 90.0
+offset_top = 240.0
+offset_right = 290.0
+offset_bottom = 420.0
+
+[node name="MODULE_POS" type="Control" parent="SLOT_LEFT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 108.0
+offset_top = 24.0
+offset_right = 112.0
+offset_bottom = 28.0
+
+[node name="ARROW_POS" type="Control" parent="SLOT_LEFT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 208.0
+offset_top = 24.0
+offset_right = 212.0
+offset_bottom = 28.0
+
+[node name="HIGHLIGHT_POS" type="Control" parent="SLOT_LEFT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 158.0
+offset_top = 24.0
+offset_right = 162.0
+offset_bottom = 28.0
+
+[node name="BUTTON_RECT" type="Control" parent="SLOT_LEFT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 130.0
+offset_top = 70.0
+offset_right = 190.0
+offset_bottom = 122.0
+
+[node name="NAME_TEXT" type="Control" parent="SLOT_LEFT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 70.0
+offset_top = 151.0
+offset_right = 250.0
+offset_bottom = 167.0
+
+[node name="LEVEL_TEXT" type="Control" parent="SLOT_LEFT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 70.0
+offset_top = 165.0
+offset_right = 250.0
+offset_bottom = 181.0
+
+[node name="SLOT_RIGHT" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 390.0
+offset_top = 240.0
+offset_right = 590.0
+offset_bottom = 420.0
+
+[node name="MODULE_POS" type="Control" parent="SLOT_RIGHT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 58.0
+offset_top = 24.0
+offset_right = 62.0
+offset_bottom = 28.0
+
+[node name="ARROW_POS" type="Control" parent="SLOT_RIGHT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 158.0
+offset_top = 24.0
+offset_right = 162.0
+offset_bottom = 28.0
+
+[node name="HIGHLIGHT_POS" type="Control" parent="SLOT_RIGHT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 108.0
+offset_top = 24.0
+offset_right = 112.0
+offset_bottom = 28.0
+
+[node name="BUTTON_RECT" type="Control" parent="SLOT_RIGHT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 80.0
+offset_top = 70.0
+offset_right = 140.0
+offset_bottom = 122.0
+
+[node name="NAME_TEXT" type="Control" parent="SLOT_RIGHT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 151.0
+offset_right = 200.0
+offset_bottom = 167.0
+
+[node name="LEVEL_TEXT" type="Control" parent="SLOT_RIGHT"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 165.0
+offset_right = 200.0
+offset_bottom = 181.0
