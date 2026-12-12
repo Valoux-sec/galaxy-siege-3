@@ -15,7 +15,7 @@ const GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 static func draw(overlay: Control, controller: GameController, mouse_position: Vector2,
 		flash: float, fuel_alert_timer: float, win_time: float,
 		win_module_anims: Array, win_highlight_anims: Array,
-		reward_options: Array, reward_error: String,
+		reward_options: Array, reward_error: String, ok_rect: Rect2,
 		back_pressed: bool = false) -> void:
 	## Point d'entrée unique appelé par `GameUI._draw()`.
 	if controller == null:
@@ -26,7 +26,7 @@ static func draw(overlay: Control, controller: GameController, mouse_position: V
 		_draw_fuel_alert(overlay, fuel_alert_timer)
 	if controller.state.is_finished() and not controller.farm_mode:
 		_draw_end_panel(overlay, controller, mouse_position, win_time,
-			win_module_anims, win_highlight_anims, reward_options, reward_error)
+			win_module_anims, win_highlight_anims, reward_options, reward_error, ok_rect)
 
 
 static func _draw_hud(overlay: Control, controller: GameController,
@@ -180,7 +180,8 @@ static func _draw_objective_pointer(overlay: Control, controller: GameController
 
 static func _draw_end_panel(overlay: Control, controller: GameController,
 		mouse_position: Vector2, win_time: float, win_module_anims: Array,
-		win_highlight_anims: Array, reward_options: Array, reward_error: String) -> void:
+		win_highlight_anims: Array, reward_options: Array, reward_error: String,
+		ok_rect: Rect2) -> void:
 	var won := controller.state.phase == GameState.Phase.WON
 
 	# Fond semi-transparent
@@ -214,7 +215,7 @@ static func _draw_end_panel(overlay: Control, controller: GameController,
 	if not won:
 		# La défaite n'a pas de récompense à choisir : le bouton OK ramène au
 		# hangar (même rectangle que la victoire sans choix).
-		_draw_win_ok_button(overlay, mouse_position)
+		_draw_win_ok_button(overlay, ok_rect, mouse_position)
 		return
 
 	_draw_win_story(overlay, controller, reward_options, reward_error)
@@ -229,7 +230,7 @@ static func _draw_end_panel(overlay: Control, controller: GameController,
 			"Choisissez une amélioration :", HORIZONTAL_ALIGNMENT_LEFT,
 			GEOMETRY.END_PICK_WIDTH, GEOMETRY.END_PICK_SIZE, GEOMETRY.END_PICK_COLOR)
 	else:
-		_draw_win_ok_button(overlay, mouse_position)
+		_draw_win_ok_button(overlay, ok_rect, mouse_position)
 
 
 static func _draw_win_story(overlay: Control, controller: GameController,
@@ -271,12 +272,15 @@ static func _draw_win_story(overlay: Control, controller: GameController,
 			GEOMETRY.END_ERROR_SIZE, GEOMETRY.END_ERROR_COLOR)
 
 
-static func _draw_win_ok_button(overlay: Control, mouse_position: Vector2) -> void:
-	## Pas de choix à faire : bouton OK centré.
+static func _draw_win_ok_button(overlay: Control, rect: Rect2,
+		mouse_position: Vector2) -> void:
+	## Pas de choix à faire : bouton OK centré. `rect` vient de `GameUI` :
+	## c'est le même rectangle que le clic et que le survol, donc un
+	## déplacement du nœud de scène déplace le dessin et la zone cliquable
+	## ensemble.
 	var btn_tex := HangarAssets.texture(GEOMETRY.WIN_BTN_ANIM)
 	if btn_tex == null:
 		return
-	var rect := GEOMETRY.win_ok_rect()
 	var hovered := rect.has_point(mouse_position)
 	if hovered:
 		overlay.draw_rect(rect, GEOMETRY.WIN_BUTTON_HOVER_FILL, true)

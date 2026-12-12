@@ -170,12 +170,12 @@ func _draw() -> void:
 			FARM_ALERTS.draw(self, controller, Vector2(App.STAGE_SIZE))
 			SKIN.draw(self, controller, mouse_position, _flash, _fuel_alert_timer,
 				_win_time, _win_module_anims, _win_highlight_anims,
-				reward_options, reward_error, back_pressed)
+				reward_options, reward_error, WIN_OK_RECT, back_pressed)
 			_draw_farm_hud()
 		return
 	SKIN.draw(self, controller, mouse_position, _flash, _fuel_alert_timer, _win_time,
 		_win_module_anims, _win_highlight_anims, reward_options, reward_error,
-		back_pressed)
+		WIN_OK_RECT, back_pressed)
 
 
 func _draw_farm_hud() -> void:
