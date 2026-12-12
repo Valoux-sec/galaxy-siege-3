@@ -75,6 +75,13 @@ var _flash := 0.0
 var _fuel_alert_timer := 0.0
 
 # LevelCongrats animation state
+## Les temps animés suivent `state.time_frames` (un pas fixe par frame de
+## simulation), pas le delta réel : `_process(delta)` avançait l'animation du
+## panneau de victoire selon l'horloge murale, donc une image sur deux
+## différait dans les captures `--render-game`.
+const ANIM_STEP := 1.0 / 60.0
+var _win_start_frame := -1
+var _alert_start_frame := -1
 var _win_time := 0.0
 var _win_module_anims := [0, 0]  # frame index for mb1/mb2
 var _win_highlight_anims := [0, 0]  # frame index for a1/a2
@@ -90,6 +97,9 @@ func _ready() -> void:
 
 func set_controller(value: GameController) -> void:
 	controller = value
+	_win_start_frame = -1
+	_alert_start_frame = -1
+	_sync_animations()
 	queue_redraw()
 
 
@@ -104,34 +114,48 @@ func set_reward_error(message: String) -> void:
 
 
 func reset_win_time() -> void:
-	_win_time = 0.0
+	# Repère la frame de victoire : l'animation du panneau se recalcule ensuite
+	# à partir de `state.time_frames`, donc identique à chaque partie et à
+	# chaque capture.
+	_win_start_frame = _anim_frame()
+	_sync_animations()
 
 
 func show_fuel_alert() -> void:
+	_alert_start_frame = _anim_frame()
 	_fuel_alert_timer = GEOMETRY.ALERT_DURATION
 	queue_redraw()
 
 
-func _process(delta: float) -> void:
-	_flash += delta
-	if _fuel_alert_timer > 0.0:
-		_fuel_alert_timer = maxf(0.0, _fuel_alert_timer - delta)
-	# Les animations du panneau de fin avançaient ici, dans le dessin : un
-	# `_draw()` ne devrait pas avoir d'effet de bord sur l'état.
-	if controller != null and controller.state.is_finished() and not reward_options.is_empty():
-		_advance_win_animation()
+func _process(_delta: float) -> void:
+	# Aucun temps réel ici : `_draw()` et `_process()` doivent donner la même
+	# image pour une même frame de simulation, sinon les captures de référence
+	# varient d'un lancement à l'autre.
 	if controller != null:
-		queue_redraw()
+		_sync_animations()
+	queue_redraw()
 
 
-func _advance_win_animation() -> void:
-	_win_time += GEOMETRY.WIN_TIME_STEP
-	_win_module_anims[0] = int(_win_time * GEOMETRY.WIN_MODULE_FRAME_RATE) % 8
-	_win_module_anims[1] = int(_win_time * GEOMETRY.WIN_MODULE_FRAME_RATE
-		+ GEOMETRY.WIN_MODULE_FRAME_OFFSET) % 8
-	_win_highlight_anims[0] = int(_win_time * GEOMETRY.WIN_HIGHLIGHT_FRAME_RATE) % 8
-	_win_highlight_anims[1] = int(_win_time * GEOMETRY.WIN_HIGHLIGHT_FRAME_RATE
-		+ GEOMETRY.WIN_HIGHLIGHT_FRAME_OFFSET) % 8
+func _anim_frame() -> int:
+	return int(controller.state.time_frames) if controller != null else 0
+
+
+func _sync_animations() -> void:
+	if controller == null:
+		return
+	var frames := _anim_frame()
+	_flash = float(frames) * ANIM_STEP
+	if _win_start_frame >= 0:
+		_win_time = float(frames - _win_start_frame) * GEOMETRY.WIN_TIME_STEP
+		_win_module_anims[0] = int(_win_time * GEOMETRY.WIN_MODULE_FRAME_RATE) % 8
+		_win_module_anims[1] = int(_win_time * GEOMETRY.WIN_MODULE_FRAME_RATE
+			+ GEOMETRY.WIN_MODULE_FRAME_OFFSET) % 8
+		_win_highlight_anims[0] = int(_win_time * GEOMETRY.WIN_HIGHLIGHT_FRAME_RATE) % 8
+		_win_highlight_anims[1] = int(_win_time * GEOMETRY.WIN_HIGHLIGHT_FRAME_RATE
+			+ GEOMETRY.WIN_HIGHLIGHT_FRAME_OFFSET) % 8
+	if _alert_start_frame >= 0:
+		_fuel_alert_timer = maxf(0.0, GEOMETRY.ALERT_DURATION
+			- float(frames - _alert_start_frame) * ANIM_STEP)
 
 
 func _draw() -> void:

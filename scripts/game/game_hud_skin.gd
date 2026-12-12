@@ -4,7 +4,8 @@
 ## le skin ne garde aucun état. Les seules valeurs animées (`_flash`,
 ## `_fuel_alert_timer`, `_win_time`, `_win_module_anims`,
 ## `_win_highlight_anims`) sont passées en paramètre par `game_ui.gd`, qui reste
-## propriétaire du temps.
+## propriétaire du temps : elles suivent les frames de simulation
+## (`state.time_frames`), donc les captures `--render-game` sont reproductibles.
 ##
 ## Pas de `class_name` (cache de l'éditeur absent d'un export).
 
