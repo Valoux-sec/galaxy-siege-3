@@ -189,22 +189,27 @@ static func _draw_end_panel(overlay: Control, controller: GameController,
 	# Panneau central MSlice9 (animation 10) - position et échelle exactes du win_panel
 	var slice9_tex := HangarAssets.texture(GEOMETRY.WIN_SLICE9_ANIM)
 	if slice9_tex != null:
-		var size := slice9_tex.get_size()
+		var size := HangarAssets.display_size(slice9_tex)
 		overlay.draw_set_transform(GEOMETRY.win_panel_center(), 0.0,
 			Vector2(GEOMETRY.WIN_PANEL_SCALE_X, GEOMETRY.WIN_PANEL_SCALE_Y))
 		overlay.draw_texture_rect(slice9_tex, Rect2(-size / 2.0, size), false,
 			Color(1, 1, 1, 0.88))
 		overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# Titre (animation 5, grande échelle)
-	var title_tex := HangarAssets.texture(GEOMETRY.WIN_TITLE_ANIM)
-	if title_tex != null:
-		var size := title_tex.get_size()
-		overlay.draw_set_transform(GEOMETRY.win_title_pos(), 0.0,
-			GEOMETRY.END_PANEL_TITLE_SCALE)
-		overlay.draw_texture_rect(title_tex, Rect2(-size / 2.0, size), false,
-			GEOMETRY.END_PANEL_TITLE_TINT)
-		overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Titre réel : MTextField `title` de win_panel. La texture 5 est un aplat
+	# noir (`Pic_fill_black`) : la dessiner cachait le panneau et le décor.
+	var title := DataStore.get_text("COMPLETE" if won else "LOSE", "default")
+	var font := HangarAssets.font()
+	# `y` du champ d'origine sert d'ancrage : la ligne de base descend de la
+	# demi-hauteur des capitales pour poser le texte sous le cadre du panneau.
+	var title_pos := Vector2(
+		GEOMETRY.win_title_pos().x - GEOMETRY.END_TITLE_WIDTH / 2.0,
+		GEOMETRY.win_title_pos().y + font.get_ascent(GEOMETRY.END_TITLE_SIZE) * 0.5)
+	overlay.draw_string_outline(font, title_pos, title, HORIZONTAL_ALIGNMENT_CENTER,
+		GEOMETRY.END_TITLE_WIDTH, GEOMETRY.END_TITLE_SIZE,
+		GEOMETRY.END_TITLE_OUTLINE_SIZE, GEOMETRY.END_TITLE_OUTLINE_COLOR)
+	overlay.draw_string(font, title_pos, title, HORIZONTAL_ALIGNMENT_CENTER,
+		GEOMETRY.END_TITLE_WIDTH, GEOMETRY.END_TITLE_SIZE, GEOMETRY.END_TITLE_COLOR)
 
 	if not won:
 		return

@@ -116,8 +116,14 @@ const POINTER_MIN_DIRECTION_SQ := 0.001
 ## Panneau de fin (victoire comme défaite).
 const END_SCRIM := Rect2(0, 0, 820, 480)
 const END_SCRIM_COLOR := Color(0.015, 0.025, 0.045, 0.82)
-const END_PANEL_TITLE_SCALE := Vector2(64.0, 32.0)
-const END_PANEL_TITLE_TINT := Color(0.61, 0.81, 1.0, 1.0)
+## Titre : MTextField `title` de `win_panel` (375/101), pas la texture 5
+## (`Pic_fill_black`), qui est un aplat noir et cachait tout le panneau.
+const END_TITLE_WIDTH := 460.0
+const END_TITLE_SIZE := 28
+const END_TITLE_COLOR := Color(0.61, 0.81, 1.0, 1.0)
+## Contour proche du `borderAlpha` 0.41 du champ d'origine.
+const END_TITLE_OUTLINE_SIZE := 2
+const END_TITLE_OUTLINE_COLOR := Color(0.02, 0.05, 0.09, 0.55)
 const END_SECTOR_POSITION := Vector2(260, 181)
 const END_SECTOR_WIDTH := 300.0
 const END_SECTOR_SIZE := 11
@@ -149,7 +155,6 @@ const WIN_PANEL_SCALE_Y := 5.0
 const WIN_MODULE_SCALE := 0.8
 const WIN_MODULE_ROTATION := -PI / 2.0  # -90°
 const WIN_SLICE9_ANIM := 10
-const WIN_TITLE_ANIM := 5
 const WIN_BTN_ANIM := 144
 const WIN_ARROW_ANIM := 1
 const WIN_HIGHLIGHT_ANIM := 1
