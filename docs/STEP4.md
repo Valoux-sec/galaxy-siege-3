@@ -389,7 +389,7 @@ Résultats :
 | `--verify-hangar-ui` | **311 contrôles, 0 échec**, dont lancement routé |
 | `--verify-data` | 12 JSON, 0 erreur |
 | `--verify-generators` | 72 textures, 0 échec |
-| `--render-game` | 26 captures, 0 échec |
+| `--render-game` | 27 captures, 0 échec |
 | `--render-all` | 11 scènes, 0 échec |
 | `--render-hangar` | 4 captures, 0 échec |
 | `compare_renders.py` | OK |
@@ -430,7 +430,7 @@ vaisseau et les cinq armes de la démo.
 
 ### 13.1 Captures
 
-Les 26 captures de `--render-game` sont dans `docs/renders/game/` :
+Les 27 captures de `--render-game` sont dans `docs/renders/game/` :
 
 - `launch-default.png` — lancement réel du vaisseau par défaut en bas du
   niveau 1 ;
@@ -456,6 +456,8 @@ Les 26 captures de `--render-game` sont dans `docs/renders/game/` :
 - `grabber-hold.png` — pince du niveau 1 pendant le retour, cristal tenu
   entre les mâchoires ;
 - `victory.png`, `defeat.png` — panneaux de fin ;
+- `victory-single.png` — victoire à une seule récompense : module centré
+  au-dessus du bouton OK unique, nom dessous, sans carte cliquable ;
 - `level30-catalog.png`, `level127.png` — autres dimensions et configurations.
 
 Autres références dans le même dossier :
