@@ -60,6 +60,7 @@ func _run() -> void:
 	await _test_crew_generation()
 	await _test_crew_recovery()
 	await _test_container_persistence_flow()
+	await _test_defeat_ok_button()
 	await _finish()
 
 
@@ -556,6 +557,54 @@ func _collect(controller: GameController, module: GameShipModule, kind: String) 
 	controller.environment.update(controller.ship, controller.state)
 
 
+func _test_defeat_ok_button() -> void:
+	## Vérifie que le rectangle OK suit le marqueur `WinPanel/OK_RECT` et que
+	## le clic en défaite utilise ce rectangle pour revenir au hangar.
+	var path := test_dir.path_join("defeat-ok.json")
+	var profile := ShipState.create_default(catalog)
+	_check("bouton OK défaite : lancement du jeu",
+		Router.goto("game", {"state": profile, "savePath": path, "returnRoute": "hangar"}))
+	var game := Router.current_screen as GameScreen
+	if game == null or game.controller == null:
+		_check("bouton OK défaite : contrôleur disponible", false)
+		return
+	game.set_process(false)
+	var layout := game.get_node_or_null("WinPanel") as Control
+	var node := game.get_node_or_null("WinPanel/OK_RECT") as Control
+	_check("bouton OK défaite : nœud de scène présent", layout != null and node != null)
+	if layout == null or node == null:
+		return
+	var original := node.position
+	## Même formule que `set_win_panel_layout` : la position du marqueur
+	## est déjà en coordonnées du stage.
+	var original_rect := Rect2(original, node.size)
+	var previous_rect := GameUI.WIN_OK_RECT
+	node.position = original + Vector2(40, 20)
+	game.ui.set_win_panel_layout(layout)
+	var expected := Rect2(node.position, node.size)
+	_check("bouton OK défaite : rectangle synchronisé",
+		GameUI.WIN_OK_RECT == expected,
+		"%s != %s" % [GameUI.WIN_OK_RECT, expected])
+	game.controller.state.lose("test")
+	game.call("_begin_pointer", original_rect.get_center())
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("bouton OK défaite : ancien rectangle inactif",
+		Router.current_route == "game")
+	game.call("_begin_pointer", GameUI.WIN_OK_RECT.get_center())
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("bouton OK défaite : clic déplacé ramène au hangar",
+		Router.current_route == "hangar")
+	## Le rectangle statique est partagé : rendre l'état d'avant le test.
+	## L'écran est libéré par la sortie vers le hangar : le marqueur n'existe
+	## plus, seule la valeur statique reste à remettre.
+	if is_instance_valid(game) and is_instance_valid(node):
+		node.position = original
+		game.ui.set_win_panel_layout(layout)
+	GameUI.WIN_OK_RECT = previous_rect
+
+
 func _finish() -> void:
 	if Router.current_screen != null:
 		Router.current_screen.queue_free()
@@ -568,7 +617,7 @@ func _finish() -> void:
 	await get_tree().process_frame
 	## Laisse au serveur audio le temps de relâcher les lectures arrêtées.
 	await get_tree().create_timer(0.2).timeout
-	for scenario in ["intact", "lost", "recovered", "victory", "defeat", "crew", "leftovers", "dropped", "containers"]:
+	for scenario in ["intact", "lost", "recovered", "victory", "defeat", "crew", "leftovers", "dropped", "containers", "defeat-ok"]:
 		for suffix in [".json", ".json.tmp", ".json.bak"]:
 			var file := ProjectSettings.globalize_path(test_dir.path_join(scenario + suffix))
 			if FileAccess.file_exists(file):

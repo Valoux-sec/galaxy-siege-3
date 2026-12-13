@@ -182,9 +182,6 @@ const WIN_NAME_OFFSET := Vector2(-90, 55)
 const WIN_NAME_WIDTH := 180.0
 const WIN_NAME_SIZE := 9
 const WIN_NAME_COLOR := Color(0.94, 0.96, 1.0, 0.96)
-## Cadre LEVEL_TEXT de la scène éditable (la ligne n'est pas dessinée :
-## le nom du module contient déjà son niveau).
-const WIN_LEVEL_OFFSET := Vector2(-90, 69)
 
 
 ## Rectangle de l'image complète (marges transparentes du PNG comprises).

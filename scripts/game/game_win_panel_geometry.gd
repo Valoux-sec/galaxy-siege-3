@@ -39,7 +39,7 @@ class Layout extends RefCounted:
 	var pick: Rect2
 	var error: Rect2
 	var ok: Rect2
-	## Cartes de récompense : module, arrow, highlight (points), button, name, level.
+	## Cartes de récompense : module, arrow, highlight (points), button, name.
 	var slots: Array = []
 
 
@@ -60,7 +60,7 @@ const MARKERS := {
 ## Deux cartes de récompense, dans l'ordre d'affichage (gauche, droite).
 const SLOTS := ["SLOT_LEFT", "SLOT_RIGHT"]
 ## Marqueurs d'une carte : trois points (module, flèche, halo), un cadre de
-## bouton et deux cadres de texte (nom, niveau).
+## bouton et un cadre de texte (nom, qui contient déjà le niveau).
 const SLOT_POINTS := {
 	"module": "MODULE_POS",
 	"arrow": "ARROW_POS",
@@ -69,7 +69,6 @@ const SLOT_POINTS := {
 const SLOT_RECTS := {
 	"button": "BUTTON_RECT",
 	"name": "NAME_TEXT",
-	"level": "LEVEL_TEXT",
 }
 ## Taille logique du stage (820 x 480) et boîte du panneau 9-slice, relevées
 ## une fois pour toutes : le dessin les retrouve à l'identique depuis le JSON.
@@ -193,14 +192,11 @@ static func _slot_from_json(index: int) -> Dictionary:
 		return {}
 	var button: Vector2 = slot["button"]
 	var name_x: float = button.x + GEOMETRY.WIN_NAME_OFFSET.x
-	var level_x: float = button.x + GEOMETRY.WIN_LEVEL_OFFSET.x
 	return {
 		"module": slot["module"],
 		"arrow": slot["arrow"],
 		"highlight": slot["highlight"],
 		"button": GEOMETRY.reward_btn_rect(button),
 		"name": Rect2(name_x, button.y + GEOMETRY.WIN_NAME_OFFSET.y,
-			GEOMETRY.WIN_NAME_WIDTH, 16),
-		"level": Rect2(level_x, button.y + GEOMETRY.WIN_LEVEL_OFFSET.y,
 			GEOMETRY.WIN_NAME_WIDTH, 16),
 	}

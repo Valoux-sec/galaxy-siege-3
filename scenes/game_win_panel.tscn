@@ -119,14 +119,6 @@ offset_top = 151.0
 offset_right = 250.0
 offset_bottom = 167.0
 
-[node name="LEVEL_TEXT" type="Control" parent="SLOT_LEFT"]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 70.0
-offset_top = 165.0
-offset_right = 250.0
-offset_bottom = 181.0
-
 [node name="SLOT_RIGHT" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
@@ -174,11 +166,3 @@ offset_left = 20.0
 offset_top = 151.0
 offset_right = 200.0
 offset_bottom = 167.0
-
-[node name="LEVEL_TEXT" type="Control" parent="SLOT_RIGHT"]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 20.0
-offset_top = 165.0
-offset_right = 200.0
-offset_bottom = 181.0
