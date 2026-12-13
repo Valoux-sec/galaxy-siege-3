@@ -194,6 +194,143 @@ static func verify() -> Dictionary:
 		if first_image.get_width() != expected.x or first_image.get_height() != expected.y:
 			failures.append({"entry": entry, "reason": "dimensions %dx%d au lieu de %dx%d" % [
 				first_image.get_width(), first_image.get_height(), expected.x, expected.y]})
+	# Composition HD : image 8x, taille logique et attackPoint inchangés.
+	var hd_body := TG.generate_alien(2, 7, 42, 11, null, TG.HD_ALIEN_SCALE)
+	checked += 1
+	var hd_image: Image = hd_body.get("image", null)
+	var hd_logical := Vector2(float(hd_body.get("width", 0)), float(hd_body.get("height", 0)))
+	if hd_image == null or hd_logical == Vector2.ZERO:
+		failures.append({"entry": {"category": "alien", "label": "hd"},
+			"reason": "composition HD vide"})
+	elif hd_image.get_width() != int(hd_logical.x) * int(TG.HD_ALIEN_SCALE) \
+			or hd_image.get_height() != int(hd_logical.y) * int(TG.HD_ALIEN_SCALE):
+		failures.append({"entry": {"category": "alien", "label": "hd"},
+			"reason": "image HD %dx%d pour une taille logique %dx%d" % [
+				hd_image.get_width(), hd_image.get_height(), int(hd_logical.x), int(hd_logical.y)]})
+	elif absf(float(hd_body.get("attackPoint", 0.0))) >= hd_logical.x:
+		failures.append({"entry": {"category": "alien", "label": "hd"},
+			"reason": "attackPoint non logique"})
+	# Les pièces HD doivent exister : sans elles, la composition 8x reste
+	# nette pour le corps mais floue pour les épines, yeux et mâchoires.
+	for part_name in GeneratorAssets.HD_ALIEN_PART_DIRS:
+		var part := GeneratorAssets.hd_part_image(str(part_name), 1)
+		checked += 1
+		if part == null:
+			failures.append({"entry": {"category": "alien", "label": str(part_name)},
+				"reason": "pièce HD absente"})
+		elif part.get_width() < 64 or part.get_height() < 64:
+			failures.append({"entry": {"category": "alien", "label": str(part_name)},
+				"reason": "pièce HD trop petite : %dx%d" % [
+					part.get_width(), part.get_height()]})
+	# _alien_part : la pièce HD se dessine au facteur 1 (elle est déjà à 8x),
+	# et la composition multiplie l'ancre par render_scale. Un double facteur
+	# ou une ancre restée en 1x décalerait les épines, yeux et mâchoires.
+	for part_name in GeneratorAssets.HD_ALIEN_PART_DIRS:
+		var one := GeneratorAssets.part_frame(str(part_name), 1)
+		var hd_part := TG._alien_part(str(part_name), 1, TG.HD_ALIEN_SCALE)
+		var hd_part_image: Image = hd_part.get("image", null)
+		checked += 1
+		if one == null or hd_part_image == null:
+			failures.append({"entry": {"category": "alien", "label": str(part_name)},
+				"reason": "pièce 1x ou HD absente pour _alien_part"})
+		elif not is_equal_approx(float(hd_part.get("draw_scale", 0.0)), 1.0):
+			failures.append({"entry": {"category": "alien", "label": str(part_name)},
+				"reason": "facteur de dessin HD %.2f au lieu de 1" % float(
+					hd_part.get("draw_scale", 0.0))})
+		elif hd_part_image.get_width() < one.get_width() * 4 \
+				or hd_part_image.get_height() < one.get_height() * 4:
+			failures.append({"entry": {"category": "alien", "label": str(part_name)},
+				"reason": "pièce HD %dx%d pas agrandie par rapport à %dx%d" % [
+					hd_part_image.get_width(), hd_part_image.get_height(),
+					one.get_width(), one.get_height()]})
+	var scaled_part := TG._alien_part("_enemy_spike", 1, 2.0)
+	checked += 1
+	if not is_equal_approx(float(scaled_part.get("draw_scale", 0.0)), 2.0):
+		failures.append({"entry": {"category": "alien", "label": "spike 2x"},
+			"reason": "facteur sans HD %.2f au lieu de 2" % float(
+				scaled_part.get("draw_scale", 0.0))})
+	# Tourelles HD : Riffle 6-20, ALIENGUN 6-10, Laser 11-20, Plasma 1-10 et
+	# Arme artisanale 1-38 n'ont pas de PNG fourni. La composition 8x doit
+	# garder un canevas 512x512, l'empreinte, la bouche et le nombre de
+	# détails de la version 1x. Les niveaux 16, 20 et 38 dépassent la limite
+	# de 11 lignes : le générateur change alors de graine, d'où ces cas.
+	# Le Laser 16/20 a déjà montré un écart de détails : il reste couvert.
+	for gun_case in [[37, 53, 6], [37, 53, 20], [39, 7960, 16], [39, 7960, 20],
+			[41, 8141, 6], [41, 8169, 10], [163, 92173, 5], [163, 92173, 10],
+			[45, 12345, 5], [45, 12345, 38]]:
+		var gun_base := int(gun_case[0])
+		var gun_seed := int(gun_case[1])
+		var gun_level := int(gun_case[2])
+		var gun_label := "%d:%d" % [gun_base, gun_level]
+		var gun_one := TG.generate_gun(gun_base, gun_seed, gun_level)
+		var gun_hd := TG.generate_gun(gun_base, gun_seed, gun_level, TG.HD_GUN_SCALE)
+		var gun_one_image: Image = gun_one.get("image", null)
+		var gun_hd_image: Image = gun_hd.get("image", null)
+		checked += 1
+		if gun_one_image == null or gun_hd_image == null:
+			failures.append({"entry": {"category": "gun", "label": gun_label},
+				"reason": "composition 1x ou 8x vide"})
+			continue
+		if int(gun_hd.get("width", 0)) != 64 or int(gun_hd.get("height", 0)) != 64:
+			failures.append({"entry": {"category": "gun", "label": gun_label},
+				"reason": "empreinte HD %sx%s au lieu de 64x64" % [
+					gun_hd.get("width", 0), gun_hd.get("height", 0)]})
+		elif gun_hd_image.get_width() < gun_one_image.get_width() * 4:
+			failures.append({"entry": {"category": "gun", "label": gun_label},
+				"reason": "image HD %dx%d pas agrandie" % [
+					gun_hd_image.get_width(), gun_hd_image.get_height()]})
+		elif absf(float(gun_hd.get("shootPoint", 0.0))
+				- float(gun_one.get("shootPoint", 0.0))) > 1.5:
+			failures.append({"entry": {"category": "gun", "label": gun_label},
+				"reason": "bouche HD %.2f contre 1x %.2f" % [
+					gun_hd.get("shootPoint", 0.0), gun_one.get("shootPoint", 0.0)]})
+		elif int(gun_hd.get("details", -1)) != int(gun_one.get("details", -2)):
+			failures.append({"entry": {"category": "gun", "label": gun_label},
+				"reason": "détails HD %d contre 1x %d" % [
+					gun_hd.get("details", -1), gun_one.get("details", -2)]})
+		elif not is_equal_approx(float(gun_hd.get("renderScale", 0.0)), TG.HD_GUN_SCALE):
+			failures.append({"entry": {"category": "gun", "label": gun_label},
+				"reason": "renderScale HD %s au lieu de %s" % [
+					gun_hd.get("renderScale", 0.0), TG.HD_GUN_SCALE]})
+		elif gun_hd_image.get_width() != 512 or gun_hd_image.get_height() != 512:
+			failures.append({"entry": {"category": "gun", "label": gun_label},
+				"reason": "canevas HD %dx%d au lieu de 512x512" % [
+					gun_hd_image.get_width(), gun_hd_image.get_height()]})
+		else:
+			# Cadre HD contre 1x : même silhouette (3 px) et même couverture
+			# (0,1) ; le nombre de détails et la bouche sont vérifiés plus haut.
+			# Le glow de 2 px perd ses pixels d'alpha < 1/255 après réduction
+			# du 8x : mesuré jusqu'à 2,6 px d'écart sur l'artisanale niveau 38.
+			var hd_bounds := OPS.alpha_bbox(gun_hd_image)
+			var one_bounds := OPS.alpha_bbox(gun_one_image)
+			var hd_coverage := OPS.coverage(gun_hd_image)
+			var one_coverage := OPS.coverage(gun_one_image)
+			var scale := TG.HD_GUN_SCALE
+			if hd_bounds.size == Vector2i.ZERO or one_bounds.size == Vector2i.ZERO:
+				failures.append({"entry": {"category": "gun", "label": gun_label},
+					"reason": "cadre HD ou 1x vide"})
+			elif absf(float(hd_bounds.position.x) / scale
+					- float(one_bounds.position.x)) > 3.0 \
+					or absf(float(hd_bounds.position.y) / scale
+						- float(one_bounds.position.y)) > 3.0 \
+					or absf(float(hd_bounds.size.x) / scale
+						- float(one_bounds.size.x)) > 3.0 \
+					or absf(float(hd_bounds.size.y) / scale
+						- float(one_bounds.size.y)) > 3.0:
+				failures.append({"entry": {"category": "gun", "label": gun_label},
+					"reason": "cadre HD %s/%.0f contre 1x %s" % [
+						hd_bounds, scale, one_bounds]})
+			elif absf(hd_coverage - one_coverage) > 0.1:
+				failures.append({"entry": {"category": "gun", "label": gun_label},
+					"reason": "couverture HD %.3f contre 1x %.3f" % [
+						hd_coverage, one_coverage]})
+	for part_name in GeneratorAssets.HD_GUN_PART_DIRS:
+		var gun_part := GeneratorAssets.hd_part_image(str(part_name), 1)
+		checked += 1
+		# La barre de PV (_hp_back_bg) est étroite par nature (40 x 176 à 8x).
+		if gun_part == null or gun_part.get_width() < 24 or gun_part.get_height() < 24:
+			failures.append({"entry": {"category": "gun", "label": str(part_name)},
+				"reason": "détail de tourelle HD absent ou trop petit"})
 	return {
 		"ok": failures.is_empty(),
 		"checked": checked,

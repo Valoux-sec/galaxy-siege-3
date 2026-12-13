@@ -241,42 +241,70 @@ static func _box_blur_separable(mask: PackedFloat32Array, width: int, height: in
 	return blurred
 
 
-static func filter(image: Image, matrix: Array, border_kind: int) -> Image:
+static func filter(image: Image, matrix: Array, border_kind: int,
+		glow_scale: float = 1.0) -> Image:
+	## `glow_scale` garde la même épaisseur de contour logique quand l'image
+	## est composée en HD (8x) : le flou reste de 2 px à l'écran.
+	var scale := maxf(0.01, glow_scale)
 	var work := image.duplicate()
 	if border_kind == 1:
 		# Rocket shadow: outer glow, rouge, flou ~2px, force forte
 		# strength 255 ≈ ancien 11.0 (ancien: a = blur * 11, nouveau: a = blur * (strength/255))
-		work = glow_under(work, Color(100/255.0, 0.0, 0.0), 1.99, 1.99, 255.0, 1, false, false, 1.0)
+		work = glow_under(work, Color(100/255.0, 0.0, 0.0), 1.99 * scale, 1.99 * scale,
+			255.0, 1, false, false, 1.0)
 	elif border_kind == 2:
 		# Rocket normal border: outer glow, rouge, flou ~1px, force forte
-		work = glow_under(work, Color(100/255.0, 0.0, 0.0), 1.0, 1.1, 255.0, 1, false, false, 1.0)
+		work = glow_under(work, Color(100/255.0, 0.0, 0.0), 1.0 * scale, 1.1 * scale,
+			255.0, 1, false, false, 1.0)
 	return apply_color_matrix(work, matrix)
 
 
-static func alpha_bbox(image: Image) -> Rect2i:
-	var min_x := image.get_width()
-	var min_y := image.get_height()
+static func opaque_stats(image: Image) -> Dictionary:
+	## Silhouette et couverture en un seul balayage des octets RGBA : assez
+	## rapide pour les canevas HD 512 x 512. Alpha > 0 correspond au seuil
+	## 0,001 de l'ancien `alpha_bbox` en 8 bits.
+	if image == null or image.is_empty():
+		return {"bounds": Rect2i(), "coverage": 0.0}
+	var rgba: Image = image
+	if rgba.is_compressed() or rgba.get_format() != Image.FORMAT_RGBA8:
+		rgba = image.duplicate() as Image
+		if rgba.is_compressed():
+			rgba.decompress()
+		if rgba.get_format() != Image.FORMAT_RGBA8:
+			rgba.convert(Image.FORMAT_RGBA8)
+	var width := rgba.get_width()
+	var height := rgba.get_height()
+	if width <= 0 or height <= 0:
+		return {"bounds": Rect2i(), "coverage": 0.0}
+	var data := rgba.get_data()
+	var min_x := width
+	var min_y := height
 	var max_x := -1
 	var max_y := -1
-	for y in range(image.get_height()):
-		for x in range(image.get_width()):
-			if image.get_pixel(x, y).a > 0.001:
+	var visible := 0
+	for y in height:
+		var row := y * width
+		for x in width:
+			if data[(row + x) * 4 + 3] > 0:
+				visible += 1
 				min_x = mini(min_x, x)
 				min_y = mini(min_y, y)
 				max_x = maxi(max_x, x)
 				max_y = maxi(max_y, y)
 	if max_x < 0:
-		return Rect2i(0, 0, 0, 0)
-	return Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
+		return {"bounds": Rect2i(), "coverage": 0.0}
+	return {
+		"bounds": Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1),
+		"coverage": float(visible) / float(width * height),
+	}
+
+
+static func alpha_bbox(image: Image) -> Rect2i:
+	return opaque_stats(image)["bounds"] as Rect2i
 
 
 static func coverage(image: Image) -> float:
-	var visible := 0
-	for y in range(image.get_height()):
-		for x in range(image.get_width()):
-			if image.get_pixel(x, y).a > 0.001:
-				visible += 1
-	return float(visible) / float(image.get_width() * image.get_height())
+	return float(opaque_stats(image)["coverage"])
 
 
 static func unique_colors(image: Image) -> int:
