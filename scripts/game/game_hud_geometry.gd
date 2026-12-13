@@ -116,13 +116,21 @@ const POINTER_MIN_DIRECTION_SQ := 0.001
 ## Panneau de fin (victoire comme défaite).
 const END_SCRIM := Rect2(0, 0, 820, 480)
 const END_SCRIM_COLOR := Color(0.015, 0.025, 0.045, 0.82)
-const END_PANEL_TITLE_SCALE := Vector2(64.0, 32.0)
-const END_PANEL_TITLE_TINT := Color(0.61, 0.81, 1.0, 1.0)
-const END_SECTOR_POSITION := Vector2(260, 181)
+## Titre : MTextField `title` de `win_panel` (375/101), pas la texture 5
+## (`Pic_fill_black`), qui est un aplat noir et cachait tout le panneau.
+const END_TITLE_WIDTH := 460.0
+const END_TITLE_SIZE := 28
+const END_TITLE_COLOR := Color(0.61, 0.81, 1.0, 1.0)
+## Contour proche du `borderAlpha` 0.41 du champ d'origine.
+const END_TITLE_OUTLINE_SIZE := 2
+const END_TITLE_OUTLINE_COLOR := Color(0.02, 0.05, 0.09, 0.55)
+## Les stats tiennent en trois lignes au-dessus des slots : deux lignes
+## groupées puis l'état de la récompense. Elles s'arrêtent avant les modules.
+const END_SECTOR_POSITION := Vector2(260, 170)
 const END_SECTOR_WIDTH := 300.0
 const END_SECTOR_SIZE := 11
 const END_SECTOR_COLOR := Color(0.65, 0.78, 0.88, 0.9)
-const END_LINES_POSITION := Vector2(260, 220)
+const END_LINES_POSITION := Vector2(260, 198)
 const END_LINES_STEP := 17
 const END_LINES_WIDTH := 300.0
 const END_LINES_SIZE := 11
@@ -149,14 +157,12 @@ const WIN_PANEL_SCALE_Y := 5.0
 const WIN_MODULE_SCALE := 0.8
 const WIN_MODULE_ROTATION := -PI / 2.0  # -90°
 const WIN_SLICE9_ANIM := 10
-const WIN_TITLE_ANIM := 5
 const WIN_BTN_ANIM := 144
 const WIN_ARROW_ANIM := 1
 const WIN_HIGHLIGHT_ANIM := 1
 
 
 ## Cartes de récompense (mode remplacement, hors panneau LevelCongrats).
-const REWARD_LEVEL_COLOR := Color(0.58, 0.82, 0.74, 0.9)
 ## La barre de PV statique du module est sautée (comme la boutique et le vol).
 const HEALTH_BAR_OFFSET := Vector2(-18, 0)
 const HEALTH_BAR_SCALE := Vector2(1, 1.5)
@@ -170,12 +176,15 @@ const WIN_HIGHLIGHT_PULSE_SPEED := 4.0
 const WIN_BUTTON_HOVER_FILL := Color(0.35, 1.0, 0.7, 0.35)
 const WIN_BUTTON_ALPHA_HOVER := 1.0
 const WIN_BUTTON_ALPHA_IDLE := 0.92
+## Le nom du module contient déjà son niveau (« FUSIL RIFFLE (niveau 2) ») :
+## une seule ligne suffit, la seconde « Niveau 2 » faisait doublon.
 const WIN_NAME_OFFSET := Vector2(-90, 55)
 const WIN_NAME_WIDTH := 180.0
 const WIN_NAME_SIZE := 9
 const WIN_NAME_COLOR := Color(0.94, 0.96, 1.0, 0.96)
+## Cadre LEVEL_TEXT de la scène éditable (la ligne n'est pas dessinée :
+## le nom du module contient déjà son niveau).
 const WIN_LEVEL_OFFSET := Vector2(-90, 69)
-const WIN_LEVEL_SIZE := 8
 
 
 ## Rectangle de l'image complète (marges transparentes du PNG comprises).

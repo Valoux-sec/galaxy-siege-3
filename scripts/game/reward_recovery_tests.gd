@@ -167,16 +167,27 @@ func _test_single_choice() -> void:
 	_check("bouton unique aligné sur OK", GameUI.reward_button_rect(0, 1) == GameUI.WIN_OK_RECT)
 	var outside := Vector2(200, card.get_center().y)
 	game.call("_update_ui_hover", outside)
-	_check("aucun survol hors de la carte", str(game.get("_ui_hover")) == "")
+	_check("aucun survol hors du bouton", str(game.get("_ui_hover")) == "")
 	game.call("_begin_pointer", outside)
-	_check("clic hors de la carte ignoré", not bool(game.get("_outcome_claimed")) \
+	_check("clic hors du bouton ignoré", not bool(game.get("_outcome_claimed")) \
 		and not profile.pending_reward.is_empty())
 	game.call("_claim_reward", 1)
 	_check("index inexistant refusé", not bool(game.get("_outcome_claimed")))
+	# L'ancien bouton du slot gauche n'est plus dessiné : il ne doit plus rien faire.
+	var old_button := Vector2(280, 336)
+	game.call("_update_ui_hover", old_button)
+	_check("aucun survol de l'ancien bouton", str(game.get("_ui_hover")) == "")
+	game.call("_begin_pointer", old_button)
+	_check("clic sur l'ancien bouton ignoré", not bool(game.get("_outcome_claimed")))
+	# La carte n'est plus la zone de clic : seul le bouton OK la valide.
 	game.call("_update_ui_hover", card.get_center())
-	_check("survol de la carte unique", str(game.get("_ui_hover")) == "reward:0")
+	_check("aucun survol de la carte sans bouton", str(game.get("_ui_hover")) == "")
 	game.call("_begin_pointer", card.get_center())
-	_check("clic sur le corps de la carte accepté", bool(game.get("_outcome_claimed")))
+	_check("clic sur la carte sans bouton ignoré", not bool(game.get("_outcome_claimed")))
+	game.call("_update_ui_hover", GameUI.WIN_OK_RECT.get_center())
+	_check("survol du bouton unique", str(game.get("_ui_hover")) == "reward:0")
+	game.call("_begin_pointer", GameUI.WIN_OK_RECT.get_center())
+	_check("clic sur le bouton OK accepté", bool(game.get("_outcome_claimed")))
 	await get_tree().process_frame
 	await get_tree().process_frame
 

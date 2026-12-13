@@ -143,81 +143,78 @@ func _draw() -> void:
 	_draw_node(scene_to_draw, Transform2D.IDENTITY, 1.0, {}, "")
 
 
-## État d'un nœud de scène, commun au dessin et à la mesure. Vide si le nœud
-## ne se dessine pas (invisible, masqué, échelle nulle, alpha nul) : les deux
-## chemins écartent donc exactement les mêmes nœuds et la mesure ne peut pas
-## dériver du dessin.
-func _node_state(attrs: Dictionary, parent: Transform2D, parent_alpha: float,
-		parent_path: String) -> Dictionary:
+## Parcours unique du dessin et de la mesure. `measure_id` négatif dessine ;
+## sinon les règles de visibilité et de transformation sont les mêmes, mais
+## rien n'est dessiné et aucune texture n'est chargée.
+func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: float,
+		seen_objects: Dictionary, parent_path: String = "", measure_id: int = -1,
+		tops: Array = []) -> void:
+	var attrs := _dict(node.get("attrs", {}))
 	if attrs.get("visible", true) == false:
-		return {}
+		return
 	var node_name := str(attrs.get("name", ""))
 	var node_path := node_name if parent_path.is_empty() else parent_path + "/" + node_name
 	if not hidden_names.is_empty() and hidden_names.has(node_name):
-		return {}
+		return
 	if not hidden_paths.is_empty() and hidden_paths.has(node_path):
-		return {}
+		return
 	if not hidden_animations.is_empty() and attrs.has("animation") \
 			and hidden_animations.has(int(attrs["animation"])):
-		return {}
+		return
 	# Voile de fondu plein écran et bruit de transition : jamais dessinés.
 	var lower := node_name.to_lower()
 	if lower == "fader" or node_name == "noice":
-		return {}
+		return
 	var scale_x := _number(attrs.get("scaleX", 1.0), 1.0)
 	var scale_y := _number(attrs.get("scaleY", 1.0), 1.0)
 	if absf(scale_x) < 0.00001 or absf(scale_y) < 0.00001:
-		return {}
+		return
 	var local_position := Vector2(_number(attrs.get("x", 0.0)), _number(attrs.get("y", 0.0)))
 	var local_scale := Vector2(scale_x, scale_y)
 	if node_name == "image" and parent_path.ends_with("descFrame"):
 		local_position += DESC_PORTRAIT_OFFSET
 		local_scale *= DESC_PORTRAIT_SCALE
-	var transform := parent * Transform2D(
+	var transform: Transform2D = parent_transform * Transform2D(
 		_number(attrs.get("r", 0.0)), local_scale, 0.0, local_position)
-	var alpha := clampf(parent_alpha * _number(attrs.get("alpha", 1.0), 1.0), 0.0, 1.0)
+	var alpha: float = clampf(parent_alpha * _number(attrs.get("alpha", 1.0), 1.0), 0.0, 1.0)
 	if alpha <= 0.001:
-		return {}
-	return {"transform": transform, "alpha": alpha, "name": node_name, "path": node_path}
-
-
-func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: float,
-		seen_objects: Dictionary, parent_path: String = "") -> void:
-	var attrs := _dict(node.get("attrs", {}))
-	var state := _node_state(attrs, parent_transform, parent_alpha, parent_path)
-	if state.is_empty():
 		return
-	var transform: Transform2D = state["transform"]
-	var alpha: float = state["alpha"]
-	var node_name: String = state["name"]
-	var node_path: String = state["path"]
 
-	draw_set_transform_matrix(transform)
-
-	var drawn := false
-	if attrs.has("animation"):
-		drawn = _draw_animation(attrs, alpha, node_name)
-	if not drawn and attrs.has("libReference"):
-		drawn = _draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects)
+	if measure_id >= 0:
+		if int(attrs.get("animation", -1)) == measure_id:
+			var frame := _frame_rect(DataStore.get_texture(int(attrs["animation"])))
+			if frame.size.x > 0.0 and frame.size.y > 0.0:
+				tops.append(_rect_top(frame, transform))
+		if attrs.has("libReference"):
+			_draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects,
+				measure_id, tops)
+	else:
+		draw_set_transform_matrix(transform)
+		var drawn := false
+		if attrs.has("animation"):
+			drawn = _draw_animation(attrs, alpha, node_name)
+		if not drawn and attrs.has("libReference"):
+			_draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects,
+				measure_id, tops)
 	# Les MTextField ne sont pas dessinés à l'étape 1 (police bitmap + contenu
 	# dynamique). Leur échelle 32/16 est une métrique de glyphes, pas un
 	# agrandissement d'objet.
 
 	for child_value in _array(node.get("children", [])):
-		_draw_node(_dict(child_value), transform, alpha, seen_objects, node_path)
+		_draw_node(_dict(child_value), transform, alpha, seen_objects, node_path,
+			measure_id, tops)
 
 
 func animation_tops(animation_id: int) -> PackedFloat32Array:
 	## Bords hauts dessinés, en pixels du stage, des nœuds qui portent
-	## `animation_id`. Même règle que `_draw_animation` : la frame se dessine à
-	## sa taille logique, centrée sur l'origine du nœud et décalée de `-mid`.
-	## Aucune texture n'est chargée : la mesure marche en headless. Un test peut
-	## ainsi vérifier un élément du décor (les deux boutons verts de Records)
-	## sans recopier ses coordonnées : déplacer le nœud dans `Data/scenes.json`
-	## change la mesure.
-	var tops := PackedFloat32Array()
-	if _scene.is_empty():
-		return tops
+	## `animation_id`. Le parcours est celui de `_draw_node` : mêmes règles de
+	## visibilité et de transformation, et `_frame_rect` donne le rectangle de
+	## frame comme `_draw_animation`. Aucune texture n'est chargée : la mesure
+	## marche en headless. Un test peut ainsi vérifier un élément du décor (les
+	## deux boutons verts de Records) sans recopier ses coordonnées : déplacer
+	## le nœud dans `Data/scenes.json` change la mesure.
+	if animation_id < 0 or _scene.is_empty():
+		return PackedFloat32Array()
 	var scene := _scene
 	if root_position_override_enabled:
 		# Même copie que `_draw` : l'override ne déplace que la racine.
@@ -226,63 +223,39 @@ func animation_tops(animation_id: int) -> PackedFloat32Array:
 		attrs["x"] = root_position_override.x
 		attrs["y"] = root_position_override.y
 		scene["attrs"] = attrs
-	_collect_animation_tops(scene, Transform2D.IDENTITY, 1.0, animation_id,
-		tops, {}, "")
-	return tops
+	var tops: Array = []
+	_draw_node(scene, Transform2D.IDENTITY, 1.0, {}, "", animation_id, tops)
+	return PackedFloat32Array(tops)
 
 
-func _collect_animation_tops(node: Dictionary, parent_transform: Transform2D,
-		parent_alpha: float, animation_id: int, tops: PackedFloat32Array,
-		seen_objects: Dictionary, parent_path: String) -> void:
-	var attrs := _dict(node.get("attrs", {}))
-	var state := _node_state(attrs, parent_transform, parent_alpha, parent_path)
-	if state.is_empty():
-		return
-	var transform: Transform2D = state["transform"]
-	var alpha: float = state["alpha"]
-	var node_path: String = state["path"]
-	if int(attrs.get("animation", -1)) == animation_id:
-		var bounds := _animation_bounds(attrs)
-		if bounds.size.x > 0.0 and bounds.size.y > 0.0:
-			tops.append(_rect_top(bounds, transform))
-	if attrs.has("libReference"):
-		var reference := str(attrs["libReference"])
-		if not reference.is_empty() and not seen_objects.has(reference):
-			seen_objects[reference] = true
-			for child_value in _array(DataStore.get_object(reference).get("children", [])):
-				_collect_animation_tops(_dict(child_value), transform, alpha,
-					animation_id, tops, seen_objects, "")
-			seen_objects.erase(reference)
-	for child_value in _array(node.get("children", [])):
-		_collect_animation_tops(_dict(child_value), transform, alpha,
-			animation_id, tops, seen_objects, node_path)
-
-
-func _animation_bounds(attrs: Dictionary) -> Rect2:
-	## Rectangle local de la frame, sans charger la texture : taille logique de
-	## `sprite.size` (celle que `display_size` rend pour une texture HD), ou
-	## `rect` en mode remplissage. La mesure suppose que la frame existe ; une
-	## frame FFDec dessinée à sa taille de pixels serait le seul écart possible.
-	var texture_data := DataStore.get_texture(int(attrs.get("animation", -1)))
+func _frame_rect(texture_data: Dictionary, drawn_size: Vector2 = Vector2.INF,
+		tiled: bool = false) -> Rect2:
+	## Rectangle local de la frame, partagé par `_draw_animation` et la mesure.
+	## `drawn_size` est la taille rendue (celle de `display_size`) ; sans elle
+	## (`Vector2.INF`), la taille logique des données suffit, donc la mesure ne
+	## charge pas de texture. Une frame FFDec dessinée à sa taille de pixels est
+	## le seul écart possible avec la mesure. `tiled` reprend `rect` pour un
+	## MFillSprite (`x_repeat`).
 	if texture_data.is_empty():
 		return Rect2()
 	var sprite := _dict(texture_data.get("sprite", {}))
 	if sprite.is_empty() or int(sprite.get("frames", 0)) <= 0:
 		return Rect2()
 	var rect := _dict(texture_data.get("rect", {}))
-	var mid := _dict(texture_data.get("mid", {}))
-	var size_value: Variant = sprite.get("size", [])
-	var size: Array = size_value if typeof(size_value) == TYPE_ARRAY else []
-	var natural := Vector2(
-		float(size[0]) if size.size() > 0 else 0.0,
-		float(size[1]) if size.size() > 1 else 0.0)
+	var logical := _sprite_size(sprite)
+	var natural := drawn_size
+	if not natural.is_finite():
+		natural = logical
+		if natural.x <= 0.0 or natural.y <= 0.0:
+			natural = Vector2(_number(rect.get("w", 0.0)), _number(rect.get("h", 0.0)))
 	if natural.x <= 0.0 or natural.y <= 0.0:
-		natural = Vector2(_number(rect.get("w", 0.0)), _number(rect.get("h", 0.0)))
-	if attrs.has("x_repeat") or attrs.has("y_repeat"):
+		return Rect2()
+	if tiled:
 		natural = Vector2(_number(rect.get("w", natural.x), natural.x),
 			_number(rect.get("h", natural.y), natural.y))
 	if natural.x <= 0.0 or natural.y <= 0.0:
 		return Rect2()
+	var mid := _dict(texture_data.get("mid", {}))
 	var offset := Vector2(-_number(mid.get("x", 0.0)), -_number(mid.get("y", 0.0)))
 	return Rect2(offset - natural / 2.0, natural)
 
@@ -304,63 +277,56 @@ func _draw_animation(attrs: Dictionary, alpha: float, node_name: String = "") ->
 	var texture_data := DataStore.get_texture(texture_id)
 	if texture_data.is_empty():
 		return false
-	var sprite := _dict(texture_data.get("sprite", {}))
-	if sprite.is_empty() or int(sprite.get("frames", 0)) <= 0:
-		return false
-
-	var texture := _texture_for(sprite, int(attrs.get("frame", 0)))
+	var texture := _texture_for(_dict(texture_data.get("sprite", {})),
+		int(attrs.get("frame", 0)))
 	if texture == null:
 		return false
 
-	var rect := _dict(texture_data.get("rect", {}))
-	var mid := _dict(texture_data.get("mid", {}))
-	var width := _number(rect.get("w", texture.get_width()), float(texture.get_width()))
-	var height := _number(rect.get("h", texture.get_height()), float(texture.get_height()))
-	var offset := Vector2(-_number(mid.get("x", 0.0)), -_number(mid.get("y", 0.0)))
+	var tiled := attrs.has("x_repeat") or attrs.has("y_repeat")
+	var drawn_size := HangarAssets.display_size(texture)
+	if tiled:
+		drawn_size = Vector2(texture.get_width(), texture.get_height())
+	var frame := _frame_rect(texture_data, drawn_size, tiled)
+	if frame.size.x <= 0.0 or frame.size.y <= 0.0:
+		return false
+	var tint := Color(1, 1, 1, alpha)
+	if not tiled:
+		draw_texture_rect(texture, frame, false, tint)
+		return true
 
-	if attrs.has("x_repeat") or attrs.has("y_repeat"):
-		var repeat_x := maxf(1.0, _number(attrs.get("x_repeat", 1.0), 1.0))
-		var repeat_y := maxf(1.0, _number(attrs.get("y_repeat", 1.0), 1.0))
-		var tile_width := width / repeat_x
-		var tile_height := height / repeat_y
-		var columns := mini(int(ceilf(repeat_x)), 64)
-		var rows := mini(int(ceilf(repeat_y)), 64)
-		var shift := Vector2.ZERO
-		if not node_name.is_empty() and fill_shifts.has(node_name):
-			shift = fill_shifts[node_name]
-		if not shift.is_zero_approx():
-			_draw_shifted_fill(texture, offset, width, height, columns, rows,
-				tile_width, tile_height, shift, alpha)
-		else:
-			for column in range(columns):
-				for row in range(rows):
-					var position := offset + Vector2(
-						-width / 2.0 + column * tile_width,
-						-height / 2.0 + row * tile_height)
-					draw_texture_rect(texture, Rect2(position, Vector2(tile_width, tile_height)),
-						false, Color(1, 1, 1, alpha))
-	else:
-		var natural := HangarAssets.display_size(texture)
-		var position := offset - natural / 2.0
-		draw_texture_rect(texture, Rect2(position, natural), false, Color(1, 1, 1, alpha))
+	var repeat_x := maxf(1.0, _number(attrs.get("x_repeat", 1.0), 1.0))
+	var repeat_y := maxf(1.0, _number(attrs.get("y_repeat", 1.0), 1.0))
+	var tile_width := frame.size.x / repeat_x
+	var tile_height := frame.size.y / repeat_y
+	var columns := mini(int(ceilf(repeat_x)), 64)
+	var rows := mini(int(ceilf(repeat_y)), 64)
+	var shift := Vector2.ZERO
+	if not node_name.is_empty() and fill_shifts.has(node_name):
+		shift = fill_shifts[node_name]
+	if not shift.is_zero_approx():
+		_draw_shifted_fill(texture, frame, columns, rows, tile_width, tile_height,
+			shift, tint)
+		return true
+	for column in range(columns):
+		for row in range(rows):
+			var position := frame.position + Vector2(column * tile_width, row * tile_height)
+			draw_texture_rect(texture, Rect2(position, Vector2(tile_width, tile_height)),
+				false, tint)
 	return true
 
 
-func _draw_shifted_fill(texture: Texture2D, offset: Vector2, width: float,
-		height: float, columns: int, rows: int, tile_width: float, tile_height: float,
-		shift: Vector2, alpha: float) -> void:
+func _draw_shifted_fill(texture: Texture2D, frame: Rect2, columns: int, rows: int,
+		tile_width: float, tile_height: float, shift: Vector2, tint: Color) -> void:
 	## Remplit le même champ de tuiles que le tracé statique, mais décalé et
 	## clippé aux bords du champ. Une tuile supplémentaire de chaque côté
 	## garantit qu'aucun trou n'apparaît pendant le défilement.
-	var origin := offset + Vector2(-width / 2.0, -height / 2.0)
-	var field := Rect2(origin, Vector2(columns * tile_width, rows * tile_height))
+	var field := Rect2(frame.position, Vector2(columns * tile_width, rows * tile_height))
 	var tile_shift := Vector2(shift.x * tile_width, shift.y * tile_height)
 	var texture_size := texture.get_size()
-	var tint := Color(1, 1, 1, alpha)
 	for column in range(-1, columns + 1):
 		for row in range(-1, rows + 1):
 			var destination := Rect2(
-				origin + Vector2(column * tile_width, row * tile_height) + tile_shift,
+				frame.position + Vector2(column * tile_width, row * tile_height) + tile_shift,
 				Vector2(tile_width, tile_height))
 			var clipped := destination.intersection(field)
 			if clipped.size.x <= 0.001 or clipped.size.y <= 0.001:
@@ -376,7 +342,7 @@ func _draw_shifted_fill(texture: Texture2D, offset: Vector2, width: float,
 
 
 func _draw_reference(ref: String, transform: Transform2D, alpha: float,
-		seen_objects: Dictionary) -> bool:
+		seen_objects: Dictionary, measure_id: int = -1, tops: Array = []) -> bool:
 	if seen_objects.has(ref):
 		return false
 	var object := DataStore.get_object(ref)
@@ -384,7 +350,8 @@ func _draw_reference(ref: String, transform: Transform2D, alpha: float,
 		return false
 	seen_objects[ref] = true
 	for child_value in _array(object.get("children", [])):
-		_draw_node(_dict(child_value), transform, alpha, seen_objects)
+		_draw_node(_dict(child_value), transform, alpha, seen_objects, "",
+			measure_id, tops)
 	seen_objects.erase(ref)
 	return true
 
@@ -416,12 +383,8 @@ func _texture_for(sprite: Dictionary, frame: int) -> Texture2D:
 			return _texture_cache[path] as Texture2D
 
 	var texture: Texture2D = null
+	var logical := _sprite_size(sprite)
 	if ResourceLoader.exists(hd_path):
-		var size_value: Variant = sprite.get("size", [])
-		var size: Array = size_value if typeof(size_value) == TYPE_ARRAY else []
-		var logical := Vector2(
-			float(size[0]) if size.size() > 0 else 0.0,
-			float(size[1]) if size.size() > 1 else 0.0)
 		texture = HangarAssets.hd_button_texture(directory, index - 1, logical)
 	if texture == null:
 		texture = App.load_texture(path)
@@ -477,3 +440,11 @@ func _dict(value: Variant) -> Dictionary:
 
 func _array(value: Variant) -> Array:
 	return value if typeof(value) == TYPE_ARRAY else []
+
+
+func _sprite_size(sprite: Dictionary) -> Vector2:
+	var value: Variant = sprite.get("size", [])
+	var size: Array = value if typeof(value) == TYPE_ARRAY else []
+	return Vector2(
+		float(size[0]) if size.size() > 0 else 0.0,
+		float(size[1]) if size.size() > 1 else 0.0)

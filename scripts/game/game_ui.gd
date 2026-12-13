@@ -112,6 +112,9 @@ func set_win_panel_layout(layout: Node) -> void:
 	## éditables. Sans layout (tests, captures en code), `null` fait garder la
 	## géométrie du JSON.
 	_win_panel = WIN_PANEL.from_layout(layout) if layout != null else null
+	## Le clic et le survol du bouton OK lisent le rectangle dessiné
+	## (`geom.ok`), même quand la scène déplace le marqueur OK_RECT.
+	WIN_OK_RECT = _win_panel.ok if _win_panel != null else GEOMETRY.win_ok_rect()
 	queue_redraw()
 
 

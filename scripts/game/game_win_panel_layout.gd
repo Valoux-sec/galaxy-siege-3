@@ -52,14 +52,17 @@ func _draw() -> void:
 	draw_rect(geom.scrim, GEOMETRY.END_SCRIM_COLOR, true)
 	# Panneau central : même 9-slice et même échelle relative qu'en jeu.
 	var panel := _draw_panel(geom)
-	# Titre.
-	var title := ASSETS.texture(GEOMETRY.WIN_TITLE_ANIM)
-	if title != null:
-		var size: Vector2 = title.get_size()
-		draw_set_transform(geom.title, 0.0, GEOMETRY.END_PANEL_TITLE_SCALE)
-		draw_texture_rect(title, Rect2(-size / 2.0, size), false,
-			GEOMETRY.END_PANEL_TITLE_TINT)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Titre réel, comme en jeu : la texture 5 est un aplat noir.
+	if font != null:
+		var title := "COMPLETE"
+		var title_pos := Vector2(
+			geom.title.x - GEOMETRY.END_TITLE_WIDTH / 2.0,
+			geom.title.y + font.get_ascent(GEOMETRY.END_TITLE_SIZE) * 0.5)
+		draw_string_outline(font, title_pos, title, HORIZONTAL_ALIGNMENT_CENTER,
+			GEOMETRY.END_TITLE_WIDTH, GEOMETRY.END_TITLE_SIZE,
+			GEOMETRY.END_TITLE_OUTLINE_SIZE, GEOMETRY.END_TITLE_OUTLINE_COLOR)
+		draw_string(font, title_pos, title, HORIZONTAL_ALIGNMENT_CENTER,
+			GEOMETRY.END_TITLE_WIDTH, GEOMETRY.END_TITLE_SIZE, GEOMETRY.END_TITLE_COLOR)
 	# Lignes de texte (valeurs d'exemple : seules les positions comptent ici).
 	if font != null:
 		draw_string(font, geom.sector.position, "SECTEUR 01  ·  00:42",
@@ -135,14 +138,12 @@ func _draw_slot(slot: Dictionary, font, button_texture) -> void:
 	if button_texture != null:
 		GAME_HUD_SKIN.draw_button(self, button_texture, slot["button"],
 			Color(1, 1, 1, GEOMETRY.WIN_BUTTON_ALPHA_IDLE))
-	# Nom et niveau (valeurs d'exemple).
+	# Nom (valeur d'exemple) : le jeu n'ajoute pas de ligne « Niveau ».
 	if font != null:
 		draw_string(font, slot["name"].position, "Tourelle laser",
 			HORIZONTAL_ALIGNMENT_CENTER, slot["name"].size.x,
 			GEOMETRY.WIN_NAME_SIZE, GEOMETRY.WIN_NAME_COLOR)
-		draw_string(font, slot["level"].position, "Niveau 1",
-			HORIZONTAL_ALIGNMENT_CENTER, slot["level"].size.x,
-			GEOMETRY.WIN_LEVEL_SIZE, GEOMETRY.REWARD_LEVEL_COLOR)
+
 
 
 func _draw_centered(texture: Texture2D, center: Vector2, tint: Color) -> void:
