@@ -15,6 +15,10 @@ extends Node
 ## jamais detecte les regressions "boutons invisibles" de decembre, parce
 ## qu'un overlay qui ne dessine rien passe toutes les verifications de
 ## structure. Seule une comparaison de pixels peut l attraper.
+##
+## Contrat : chaque ecran anime doit figer son horloge quand `renderMode`
+## est vrai (`set_render_mode`). Les frames reelles qui precedent `setup()`
+## font varier une horloge non gelee d'une execution a l autre.
 
 ## `ref` est le nom du PNG de reference (nom de scene d'origine, pas la route).
 ## `modules` n'a pas de reference : il est rendu mais pas compare.

@@ -86,6 +86,11 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	# Les frames qui precedent `setup()` ont deja fait courir l'horloge avec
+	# des deltas reels. On la remet a zero : l'anneau garde la meme pose dans
+	# chaque capture, sinon farm.png change d'un rendu a l'autre.
+	if _render_mode:
+		_clock = 0.0
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	if params.has("state") and params["state"] is ShipState:
@@ -137,6 +142,8 @@ func launch_params() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	if _render_mode:
+		return
 	_clock += delta
 	queue_redraw()
 

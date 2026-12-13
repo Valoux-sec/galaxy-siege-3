@@ -69,6 +69,7 @@ func setup(params: Dictionary) -> void:
 		state = ShipState.new(catalog)
 		if not state.load_from_file(_save_path) or state.modules.is_empty():
 			state = ShipState.create_default(catalog)
+	overlay.set_render_mode(_render_mode)
 	overlay.set_state(state)
 	if state != null and not _render_mode:
 		state.achievement_earned.connect(_on_achievement_earned)
@@ -107,6 +108,7 @@ func set_preview_state(value: ShipState, scroll: float = 0.0) -> void:
 	_render_mode = true
 	_configured = true
 	if overlay != null:
+		overlay.set_render_mode(true)
 		overlay.set_state(value)
 		overlay.set_scroll(scroll)
 

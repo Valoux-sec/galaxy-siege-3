@@ -69,7 +69,7 @@ var _auto_scroll_user_cooldown := 0.0  # temps restant avant reprise auto-scroll
 
 # Particules étoiles
 var _stars: Array[Dictionary] = []
-var _time := 0.0
+var time_frozen := false
 
 # Notify
 var _notify: Notify = null
@@ -109,9 +109,27 @@ func _init_stars() -> void:
 		})
 
 
-func _star_color(rng: RandomNumberGenerator = null) -> Color:
-	return GEOMETRY.STAR_COLORS[rng.randi() % GEOMETRY.STAR_COLORS.size()] if rng != null \
-		else GEOMETRY.STAR_COLORS[randi() % GEOMETRY.STAR_COLORS.size()]
+func _star_color(rng: RandomNumberGenerator) -> Color:
+	return GEOMETRY.STAR_COLORS[rng.randi() % GEOMETRY.STAR_COLORS.size()]
+
+
+func set_render_mode(value: bool) -> void:
+	## Captures reproductibles : le tirage des étoiles est semé, mais leur
+	## dérive et leur âge dépendent des deltas réels des frames qui précèdent
+	## `setup()`. On remet le tirage à zéro et on fige l'horloge, sans quoi
+	## trophies.png change d'un rendu à l'autre.
+	time_frozen = value
+	set_process(not value)
+	if time_frozen:
+		scroll_x = GEOMETRY.SCROLL_MIN
+		_auto_scroll_timer = 0.0
+		_auto_scroll_dir = 1.0
+		_auto_scroll_paused = false
+		_auto_scroll_pause_timer = 0.0
+		_last_card_index = -1
+		_auto_scroll_user_cooldown = 0.0
+		_init_stars()
+	queue_redraw()
 
 
 func set_state(value: ShipState) -> void:
@@ -127,7 +145,8 @@ func set_state(value: ShipState) -> void:
 
 
 func _process(delta: float) -> void:
-	_time += delta
+	if time_frozen:
+		return
 
 	# User interaction cooldown (prevents auto-scroll from resuming immediately after manual scroll)
 	if _auto_scroll_user_cooldown > 0.0:
