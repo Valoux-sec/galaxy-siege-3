@@ -17,8 +17,8 @@
       "ok": true
     },
     "fuel-empty": {
-      "diff": 0.000510670731707317,
-      "changedPixels": 201,
+      "diff": 0.0010645325203252,
+      "changedPixels": 419,
       "totalPixels": 393600,
       "ok": true
     },
@@ -29,92 +29,92 @@
       "ok": true
     },
     "grabber-hold": {
-      "diff": 0.000510670731707317,
-      "changedPixels": 201,
+      "diff": 0.000132113821138211,
+      "changedPixels": 52,
       "totalPixels": 393600,
       "ok": true
     },
     "hud-1280x720": {
-      "diff": 0.000625,
-      "changedPixels": 576,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-1920x1080": {
-      "diff": 0.000739776234567901,
-      "changedPixels": 1534,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 2073600,
       "ok": true
     },
     "hud-back-hover": {
-      "diff": 0.000625,
-      "changedPixels": 576,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-back-idle": {
-      "diff": 0.000625,
-      "changedPixels": 576,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-back-pressed": {
-      "diff": 0.000625,
-      "changedPixels": 576,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 921600,
       "ok": true
     },
     "hud-mobile-720x1280": {
-      "diff": 0.000118272569444444,
-      "changedPixels": 109,
+      "diff": 0.000320095486111111,
+      "changedPixels": 295,
       "totalPixels": 921600,
       "ok": true
     },
     "launch-default": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00101880081300813,
+      "changedPixels": 401,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-combat": {
-      "diff": 0.000482723577235772,
-      "changedPixels": 190,
+      "diff": 0.0016844512195122,
+      "changedPixels": 663,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-flight": {
-      "diff": 0.00044969512195122,
-      "changedPixels": 177,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-start": {
-      "diff": 0.000510670731707317,
-      "changedPixels": 201,
+      "diff": 0.0010645325203252,
+      "changedPixels": 419,
       "totalPixels": 393600,
       "ok": true
     },
     "level127": {
-      "diff": 0.00053099593495935,
-      "changedPixels": 209,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
     },
     "level30-catalog": {
-      "diff": 0.000782520325203252,
-      "changedPixels": 308,
+      "diff": 0.00170985772357724,
+      "changedPixels": 673,
       "totalPixels": 393600,
       "ok": true
     },
     "protoshield-module": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00146849593495935,
+      "changedPixels": 578,
       "totalPixels": 393600,
       "ok": true
     },
     "shield-module": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00150406504065041,
+      "changedPixels": 592,
       "totalPixels": 393600,
       "ok": true
     },
@@ -131,14 +131,14 @@
       "ok": true
     },
     "weapon-laser": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00155741869918699,
+      "changedPixels": 613,
       "totalPixels": 393600,
       "ok": true
     },
     "weapon-laser-beam": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00158282520325203,
+      "changedPixels": 623,
       "totalPixels": 393600,
       "ok": true
     },
@@ -149,8 +149,8 @@
       "ok": true
     },
     "weapon-rifle": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000932418699186992,
+      "changedPixels": 367,
       "totalPixels": 393600,
       "ok": true
     },
@@ -161,8 +161,8 @@
       "ok": true
     },
     "weapon-rocket-flight": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000650406504065041,
+      "changedPixels": 256,
       "totalPixels": 393600,
       "ok": true
     }
