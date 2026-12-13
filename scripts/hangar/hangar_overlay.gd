@@ -461,7 +461,7 @@ func _draw_cells() -> void:
 			var unlocked := state.cell_is_unlocked(cell)
 			var texture := HangarAssets.texture(69 if unlocked else 70, 0)
 			if texture != null:
-				var size := texture.get_size()
+				var size := HangarAssets.display_size(texture)
 				var modulate := Color(1, 1, 1, 0.78 if unlocked else 0.38)
 				draw_set_transform(center, 0.0, Vector2.ONE * cell_scale)
 				draw_texture_rect(texture, Rect2(-size / 2.0, size), false, modulate)
@@ -520,7 +520,7 @@ func _draw_links() -> void:
 			if texture == null:
 				continue
 			var center := cell_center(cell)
-			var size := texture.get_size()
+			var size := HangarAssets.display_size(texture)
 			draw_set_transform(center, 0.0, Vector2.ONE * cell_scale)
 			draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 				Color(1, 1, 1, 0.70))
@@ -641,7 +641,7 @@ func _draw_engine(center: Vector2, canvas: CanvasItem,
 	var root := HangarAssets.MODULE_ART_ROTATION
 	var plate := HangarAssets.texture(79, 0)
 	if plate != null:
-		var size := plate.get_size()
+		var size := HangarAssets.display_size(plate)
 		canvas.draw_set_transform(center
 			+ HangarAssets.ENGINE_PLATE_OFFSET.rotated(root) * art_scale,
 			root, Vector2.ONE * art_scale)
@@ -653,7 +653,7 @@ func _draw_engine(center: Vector2, canvas: CanvasItem,
 	var flame := HangarAssets.texture(119, 0)
 	if flame == null:
 		return
-	var flame_size := flame.get_size()
+	var flame_size := HangarAssets.display_size(flame)
 	var pose := flame_pose()
 	canvas.draw_set_transform(center + Vector2(pose.y, 0).rotated(root) * art_scale,
 		root, Vector2(pose.x * art_scale, art_scale))
@@ -768,7 +768,7 @@ func _draw_highlight(center: Vector2, alpha: float, canvas: CanvasItem,
 			Vector2(54, 54) * frame_scale),
 			Color(0.36, 0.95, 0.68, alpha * 0.45), false, 2.0)
 		return
-	var size := texture.get_size()
+	var size := HangarAssets.display_size(texture)
 	canvas.draw_set_transform(center, 0.0, Vector2.ONE * frame_scale)
 	canvas.draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 		Color(1, 1, 1, alpha))

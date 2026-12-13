@@ -70,7 +70,7 @@ static func _draw_trophies(overlay: Control, state: ShipState, selected_name: St
 		var texture := HangarAssets.texture(int(entry["animation"]), 0) if achieved \
 			else HangarAssets.texture(GEOMETRY.LOCKED_TEXTURE, 0)
 		if texture != null:
-			var natural := texture.get_size()
+			var natural := HangarAssets.display_size(texture)
 			overlay.draw_set_transform(center, 0.0, Vector2.ONE)
 			overlay.draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false,
 				Color(1, 1, 1, GEOMETRY.CARD_ALPHA_ACHIEVED if achieved
@@ -103,7 +103,7 @@ static func _draw_selection(overlay: Control, center: Vector2) -> void:
 		overlay.draw_rect(Rect2(center - GEOMETRY.SELECTION_CORNER_HALF, GEOMETRY.SELECTION_FRAME),
 			GEOMETRY.SELECTION_FALLBACK_COLOR, false, 2.0)
 		return
-	var size := texture.get_size()
+	var size := HangarAssets.display_size(texture)
 	for offset in [Vector2(-70, -70), Vector2(70, -70), Vector2(-70, 70), Vector2(70, 70)]:
 		overlay.draw_set_transform(center + offset, 0.0, Vector2.ONE)
 		overlay.draw_texture_rect(texture, Rect2(-size / 2.0, size), false,

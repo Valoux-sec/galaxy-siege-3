@@ -283,10 +283,7 @@ func _draw_animation(attrs: Dictionary, alpha: float, node_name: String = "") ->
 		return false
 
 	var tiled := attrs.has("x_repeat") or attrs.has("y_repeat")
-	var drawn_size := HangarAssets.display_size(texture)
-	if tiled:
-		drawn_size = Vector2(texture.get_width(), texture.get_height())
-	var frame := _frame_rect(texture_data, drawn_size, tiled)
+	var frame := _frame_rect(texture_data, HangarAssets.display_size(texture), tiled)
 	if frame.size.x <= 0.0 or frame.size.y <= 0.0:
 		return false
 	var tint := Color(1, 1, 1, alpha)
@@ -386,6 +383,10 @@ func _texture_for(sprite: Dictionary, frame: int) -> Texture2D:
 	var logical := _sprite_size(sprite)
 	if ResourceLoader.exists(hd_path):
 		texture = HangarAssets.hd_button_texture(directory, index - 1, logical)
+	if texture == null:
+		# Scènes SWF : les sprites ré-exportés en HD se dessinent à leur
+		# taille logique (le tracé utilise déjà `display_size`).
+		texture = HangarAssets.hd_sprite_texture(directory, index - 1, logical)
 	if texture == null:
 		texture = App.load_texture(path)
 	if texture == null:

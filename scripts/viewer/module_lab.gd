@@ -378,7 +378,7 @@ func _paint_grid(canvas: Control) -> void:
 		var cell := HangarAssets.texture(CELL_TEXTURE, 0)
 		if cell == null:
 			continue
-		var cell_size := cell.get_size()
+		var cell_size := HangarAssets.display_size(cell)
 		for column in range(slots.size()):
 			if typeof(slots[column]) != TYPE_DICTIONARY:
 				continue
@@ -426,7 +426,7 @@ func _paint_preview(canvas: Control) -> void:
 		return
 	var cell := HangarAssets.texture(CELL_TEXTURE, 0)
 	if cell != null:
-		var cell_size := cell.get_size()
+		var cell_size := HangarAssets.display_size(cell)
 		canvas.draw_set_transform(center, 0.0, Vector2(PREVIEW_SCALE, PREVIEW_SCALE))
 		canvas.draw_texture_rect(cell, Rect2(-cell_size / 2.0, cell_size), false,
 			Color(1, 1, 1, 0.45))

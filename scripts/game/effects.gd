@@ -117,7 +117,7 @@ func _draw() -> void:
 	for coin in _coins:
 		var texture := HangarAssets.texture(COIN_ANIMATION, coin["anim_frame"])
 		if texture != null:
-			var size := texture.get_size()
+			var size := HangarAssets.display_size(texture)
 			draw_set_transform(coin["position"], coin["rotation"],
 				Vector2(0.8, 0.8))
 			draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
@@ -129,7 +129,7 @@ func _draw() -> void:
 		var anim_id: int = LOSED_DETAIL_ANIMATIONS[int(detail["kind"]) % LOSED_DETAIL_ANIMATIONS.size()]
 		var texture := HangarAssets.texture(anim_id)
 		if texture != null:
-			var size := texture.get_size()
+			var size := HangarAssets.display_size(texture)
 			var alpha: float = float(detail["life"]) / 2.0
 			draw_set_transform(detail["position"], 0.0, Vector2.ONE)
 			draw_texture_rect(texture, Rect2(-size / 2.0, size), false,

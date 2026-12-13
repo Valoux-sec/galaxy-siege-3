@@ -685,8 +685,9 @@ func _run() -> void:
 	var description_inside := panel_texture != null and portrait_texture != null
 	var panel_rect := Rect2()
 	if description_inside:
-		var panel_size := panel_texture.get_size()
-		var portrait_size := portrait_texture.get_size()
+		# Empreinte logique : les textures 77 et 156 sont en HD (8x/3x).
+		var panel_size := HangarAssets.display_size(panel_texture)
+		var portrait_size := HangarAssets.display_size(portrait_texture)
 		panel_rect = Rect2(CraftOverlay.desc_panel_position() - panel_size / 2.0, panel_size)
 		description_inside = stage_rect.encloses(panel_rect) \
 			and stage_rect.encloses(Rect2(
@@ -1117,6 +1118,25 @@ func _run() -> void:
 		laser_texture != null and rifle_texture != null
 		and laser_texture != rifle_texture
 		and laser_texture == HangarAssets.hd_turret_art_texture(15, 1))
+	# Les tourelles sans PNG fourni (Riffle 6+, ALIENGUN 6+, Plasma, Crafted)
+	# sont composées à 8x. La couche garde 64 px logiques et une texture >= 256.
+	for generated_case in [[10, 6], [35, 6], [36, 5]]:
+		var generated_type := int(generated_case[0])
+		var generated_level := int(generated_case[1])
+		var generated_probe := catalog.make_module(generated_type, generated_level)
+		var generated_texture: Texture2D = null
+		if generated_probe != null:
+			for value in HangarAssets.module_layers(generated_probe, 1):
+				if typeof(value) == TYPE_DICTIONARY \
+						and bool((value as Dictionary).get("weapon", false)):
+					generated_texture = (value as Dictionary).get("texture", null) as Texture2D
+					break
+		_check("tourelle générée HD %d niveau %d" % [generated_type, generated_level],
+			generated_texture != null
+			and HangarAssets.display_size(generated_texture) == Vector2(64, 64)
+			and generated_texture.get_width() >= 256,
+			"%dx%d" % [generated_texture.get_width(), generated_texture.get_height()]
+			if generated_texture != null else "absente")
 
 	_start("niveau global du vaisseau")
 	var level_state := ShipState.create_default(catalog)

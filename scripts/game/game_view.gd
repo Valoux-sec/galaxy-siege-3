@@ -200,7 +200,8 @@ func _ensure_planets() -> void:
 		var planet_texture := HangarAssets.texture(texture_id)
 		var natural := Vector2(110, 110)
 		if planet_texture != null:
-			natural = planet_texture.get_size()
+			# Taille logique : les planètes sont maintenant en HD 8x.
+			natural = HangarAssets.display_size(planet_texture)
 		var color_value := Color(
 			0.45 + rng.rnd() * 0.5,
 			0.38 + rng.rnd() * 0.45,
@@ -576,10 +577,11 @@ func _draw_boss_hazards() -> void:
 		var texture := HangarAssets.texture(83)
 		if texture != null:
 			var midpoint := (start + end) / 2.0
+			var natural := HangarAssets.display_size(texture)
 			draw_set_transform(midpoint, direction.angle(),
 				Vector2(length / 16.0, 1.2))
-			draw_texture_rect(texture, Rect2(-texture.get_size() / 2.0,
-				texture.get_size()), false, Color(1, 0.3, 0.35, 0.68))
+			draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false,
+				Color(1, 0.3, 0.35, 0.68))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		draw_circle(end, 4.0, Color(1, 0.55, 0.45, 0.8))
 	for value in boss.rays:
@@ -591,10 +593,11 @@ func _draw_boss_hazards() -> void:
 		var direction := start.direction_to(end)
 		var texture := HangarAssets.texture(124)
 		if texture != null:
+			var natural := HangarAssets.display_size(texture)
 			draw_set_transform((start + end) / 2.0, direction.angle(),
 				Vector2(start.distance_to(end) / 128.0, 0.8))
-			draw_texture_rect(texture, Rect2(-texture.get_size() / 2.0,
-				texture.get_size()), false, Color(1, 0.38, 0.3, 0.72))
+			draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false,
+				Color(1, 0.38, 0.3, 0.72))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		var end_texture := HangarAssets.texture(125)
 		if end_texture != null:
@@ -612,9 +615,10 @@ func _draw_boss_hazards() -> void:
 				arm_position - camera)
 			var center: Vector2 = metrics["position"]
 			var link_scale: Vector2 = metrics["scale"]
+			var link_natural := HangarAssets.display_size(link_texture)
 			draw_set_transform(center, float(metrics["rotation"]), link_scale)
-			draw_texture_rect(link_texture, Rect2(-link_texture.get_size() / 2.0,
-				link_texture.get_size()), false, Color(1, 0.5, 0.7, 0.7))
+			draw_texture_rect(link_texture, Rect2(-link_natural / 2.0, link_natural),
+				false, Color(1, 0.5, 0.7, 0.7))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	for explosion_value in boss.explosions:
 		var explosion := explosion_value as Dictionary
@@ -1148,7 +1152,6 @@ func _draw_module_health(module: GameShipModule, screen: Vector2) -> void:
 	if texture == null:
 		draw_rect(Rect2(screen.x - 2, screen.y - 18, 4, 14 * ratio), Color(0.75, 0.2, 0.2, 0.9))
 		return
-	var natural := texture.get_size()
 	var position := screen + Vector2(-18, (ratio - 1.0) * 12.0).rotated(controller.ship.rotation)
 	_draw_texture_centered(texture, position, controller.ship.rotation,
 		Vector2(1, ratio * 1.5), Color(1, 1, 1, 0.88))
@@ -1231,7 +1234,7 @@ func _draw_projectiles() -> void:
 		else:
 			var texture := HangarAssets.texture(82, clampi(projectile.bullet_type, 0, 17))
 			if texture != null:
-				var size := texture.get_size()
+				var size := HangarAssets.display_size(texture)
 				var stretch := projectile.stretch
 				draw_set_transform(screen, projectile.rotation,
 					Vector2(projectile.scale * stretch, projectile.scale))

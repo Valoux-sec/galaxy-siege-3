@@ -32,7 +32,7 @@ static func _draw_decorations(overlay: Control, model: Dictionary,
 		return
 	for value in model.get("decorations", []):
 		var item: Dictionary = value
-		var size := texture.get_size()
+		var size := HangarAssets.display_size(texture)
 		overlay.draw_set_transform(Vector2(float(item["x"]), float(item["y"])) + view_offset,
 			float(item["rotation"]), Vector2.ONE * float(item["scale"]))
 		overlay.draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
@@ -47,7 +47,7 @@ static func _draw_links(overlay: Control, model: Dictionary,
 		return
 	for value in model.get("links", []):
 		var link: Dictionary = value
-		var size := texture.get_size()
+		var size := HangarAssets.display_size(texture)
 		var link_scale := float(link["scaleX"])
 		overlay.draw_set_transform(Vector2(float(link["x"]), float(link["y"])) + view_offset,
 			float(link["rotation"]), Vector2(link_scale, 1.0))
@@ -107,7 +107,7 @@ static func _draw_texture_centered(overlay: Control, _fallback: Texture2D,
 		rotation: float = 0.0) -> void:
 	if texture == null:
 		return
-	var size := texture.get_size()
+	var size := HangarAssets.display_size(texture)
 	overlay.draw_set_transform(at, rotation, Vector2.ONE * scale_value)
 	overlay.draw_texture_rect(texture, Rect2(-size / 2.0, size), false, tint)
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -122,7 +122,8 @@ static func _draw_focus(overlay: Control, node: Dictionary, view_offset: Vector2
 		overlay.draw_arc(center, GEOMETRY.FOCUS_FALLBACK_RADIUS, 0.0, TAU,
 			GEOMETRY.FOCUS_FALLBACK_POINTS, GEOMETRY.FOCUS_FALLBACK_COLOR, 1.0)
 		return
-	var half := texture.get_size() / 2.0
+	var natural := HangarAssets.display_size(texture)
+	var half := natural / 2.0
 	# Pic_selectCorner est un coin en L orienté vers le bas-droite. Chaque
 	# coin du cadre doit recevoir un quart de tour de plus pour refermer le
 	# rectangle autour de la planète.
@@ -130,7 +131,7 @@ static func _draw_focus(overlay: Control, node: Dictionary, view_offset: Vector2
 		var pair: Array = corner
 		var target: Vector2 = center + (pair[0] as Vector2)
 		overlay.draw_set_transform(target, float(pair[1]), Vector2.ONE)
-		overlay.draw_texture_rect(texture, Rect2(-half, texture.get_size()), false,
+		overlay.draw_texture_rect(texture, Rect2(-half, natural), false,
 			GEOMETRY.FOCUS_TINT)
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -199,7 +200,7 @@ static func _draw_button(overlay: Control, rect: Rect2, texture_id: int,
 	var tint := Color(1, 1, 1, GEOMETRY.BUTTON_ALPHA_HOVER if hovered else GEOMETRY.BUTTON_ALPHA_IDLE)
 	# Les boutons HD sont plus grands que leur rectangle : les ajuster, sinon
 	# ils recouvrent la carte (même correctif que l'écran réglages).
-	var natural := texture.get_size()
+	var natural := HangarAssets.display_size(texture)
 	var fit := minf(rect.size.x / maxf(natural.x, 1.0),
 		rect.size.y / maxf(natural.y, 1.0))
 	_draw_texture_centered(overlay, texture, texture, rect.get_center(), fit, tint)
@@ -239,7 +240,7 @@ static func _draw_info_panel(overlay: Control, node: Dictionary) -> void:
 	var close_texture := HangarAssets.texture(GEOMETRY.INFO_CLOSE_TEXTURE, 0)
 	if close_texture != null:
 		var close_rect := GEOMETRY.info_close_rect()
-		var close_natural := close_texture.get_size()
+		var close_natural := HangarAssets.display_size(close_texture)
 		var close_fit := minf(close_rect.size.x / maxf(close_natural.x, 1.0),
 			close_rect.size.y / maxf(close_natural.y, 1.0))
 		_draw_texture_centered(overlay, close_texture, close_texture,

@@ -442,14 +442,14 @@ func _build_appearances() -> void:
 			continue
 		var size_value := int(APPEARANCE_SIZES[key])
 		var body := TextureGenerator.generate_alien(size_value, seed_value,
-			seed_value, eyes_seed, rng)
-		var image: Image = body.get("image", null)
-		if image == null:
-			continue
+			seed_value, eyes_seed, rng, TextureGenerator.HD_ALIEN_SCALE)
 		var attack_point := float(body.get("attackPoint", 15.0))
+		var texture := TextureGenerator.appearance_texture(body)
+		if texture == null:
+			continue
 		appearances[key] = {
 			"size": size_value,
-			"texture": ImageTexture.create_from_image(image),
+			"texture": texture,
 			"attackPoint": attack_point,
 			"tint": _palette_tint(palette),
 			"eyesSeed": eyes_seed,

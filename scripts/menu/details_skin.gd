@@ -21,7 +21,7 @@ static func draw_button(overlay: Control, font: Font, rect: Rect2, key: String,
 	# ici, en HD, sur la même zone cliquable.
 	var texture := HangarAssets.texture(GEOMETRY.BACK_TEXTURE, 0)
 	if texture != null:
-		var natural := texture.get_size()
+		var natural := HangarAssets.display_size(texture)
 		var fit := minf(icon_rect.size.x / maxf(natural.x, 1.0),
 			icon_rect.size.y / maxf(natural.y, 1.0))
 		var icon_scale := fit * (GEOMETRY.ICON_HOVER_SCALE if hovered else 1.0)

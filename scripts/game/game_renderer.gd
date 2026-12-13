@@ -675,7 +675,7 @@ func _capture_grabber_hold(catalog: ModuleCatalog) -> void:
 	var crystal_texture := HangarAssets.texture(ResourceNode.texture_id(crystal.kind))
 	var crystal_size := Vector2.ZERO
 	if crystal_texture != null:
-		crystal_size = crystal_texture.get_size() * 0.9
+		crystal_size = HangarAssets.display_size(crystal_texture) * 0.9
 	var claw_drawn := Vector2.ZERO
 	if claw_texture != null:
 		claw_drawn = claw_texture.get_size() * claw_scale

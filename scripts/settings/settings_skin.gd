@@ -54,7 +54,7 @@ static func _draw_button(overlay: Control, key: String, rect: Rect2, at: Vector2
 		overlay.draw_rect(rect, Color(0.16, 0.24, 0.3, 0.9), true)
 		overlay.draw_rect(rect, Color(0.4, 0.9, 0.78, 0.55), false, 1.0)
 		return
-	var natural := texture.get_size()
+	var natural := HangarAssets.display_size(texture)
 	# Les textures HD (reset, continuer) sont plus grandes que leur bouton :
 	# les ajuster au rectangle, sinon elles débordent sur tout l'écran.
 	var fit := minf(rect.size.x / maxf(natural.x, 1.0),

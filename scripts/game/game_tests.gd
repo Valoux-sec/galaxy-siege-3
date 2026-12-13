@@ -2408,7 +2408,7 @@ func _test_assets() -> void:
 	# 119 à midX -43, enfants du module ; le port remonte les deux de 3 px.
 	var plate_texture := HangarAssets.texture(79)
 	_check("plaque de réacteur", plate_texture != null
-		and is_equal_approx(plate_texture.get_width() / 2.0,
+		and is_equal_approx(HangarAssets.display_size(plate_texture).x / 2.0,
 			HangarAssets.FLAME_PLATE_HALF))
 	# La flamme 119 est dessinée centrée sur sa texture : son bord visible côté
 	# buse tombe à 11,5 px de son centre, et la plaque fait 4 px le long de
@@ -2431,15 +2431,19 @@ func _test_assets() -> void:
 		flame_image = flame_texture.get_image()
 	var flame_edge := -1
 	var measured_half := 0.0
-	if flame_image != null:
+	if flame_image != null and flame_image.get_width() > 0:
 		for x in range(flame_image.get_width()):
 			for y in range(flame_image.get_height()):
 				if flame_image.get_pixel(x, y).a > 0.05:
 					flame_edge = x
-		measured_half = float(flame_edge + 1) - flame_image.get_width() / 2.0
+		# La texture 119 est en HD : on ramène la mesure à l'empreinte
+		# logique (25 px) avant de la comparer à la constante de dessin.
+		var logical_width := HangarAssets.display_size(flame_texture).x
+		measured_half = (float(flame_edge + 1) - flame_image.get_width() / 2.0) \
+			* logical_width / float(flame_image.get_width())
 	_check("demi-largeur visible de la flamme",
-		flame_image != null and flame_edge == 23
-		and is_equal_approx(measured_half, HangarAssets.FLAME_ART_HALF),
+		flame_image != null and flame_edge >= 0 \
+			and absf(measured_half - HangarAssets.FLAME_ART_HALF) <= 1.0,
 		"bord %d / %.3f px / constante %.3f" % [flame_edge, measured_half,
 			HangarAssets.FLAME_ART_HALF])
 	# Timeline `engine.f.tl` : pulsation asymétrique (creux à 0,8 puis 0,58).

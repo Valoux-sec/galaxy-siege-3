@@ -335,6 +335,7 @@ static var _cabin_override_attempted := false
 static var _hd_turret_textures: Dictionary = {}
 static var _hd_turret_texture_attempted: Dictionary = {}
 static var _hd_turret_metrics_cache: Dictionary = {}
+static var _hd_sprite_textures: Dictionary = {}
 static var _fuel_tanks: Dictionary = {}
 static var _fuel_reserve: Texture2D = null
 static var _shield_textures: Dictionary = {}
@@ -342,6 +343,7 @@ static var _shield_texture_attempted: Dictionary = {}
 static var _protoshield_textures: Dictionary = {}
 static var _protoshield_texture_attempted: Dictionary = {}
 static var _grabber_textures: Dictionary = {}
+static var _hd_enemy_textures: Dictionary = {}
 
 
 static func flame_scale_x(frame: float) -> float:
@@ -390,8 +392,73 @@ static func display_size(texture: Texture2D) -> Vector2:
 	return texture.get_size() if texture != null else Vector2.ZERO
 
 
+static func _make_hd_texture(image: Image, logical_size: Vector2) -> Texture2D:
+	## Prépare une image HD (mipmaps, décompression) et lui attache sa taille
+	## logique. Point unique pour les corps et les sprites ré-exportés.
+	var prepared := image.duplicate()
+	if prepared.is_compressed():
+		prepared.decompress()
+	if not prepared.has_mipmaps():
+		prepared.generate_mipmaps()
+	var result := ImageTexture.create_from_image(prepared)
+	result.set_meta("logical_size", logical_size)
+	return result
+
+
+static func hd_enemy_texture(animation_id: int) -> Texture2D:
+	## Texture HD 8x du corps, avec l'empreinte logique de la petite frame.
+	## Mipmaps activés : les aliens sont souvent dessinés en dessous de la
+	## résolution source (8x), ce qui évite le scintillement en mouvement.
+	if not GeneratorAssets.has_hd_enemy(animation_id):
+		return null
+	var logical_size := GeneratorAssets.enemy_logical_size(animation_id)
+	if logical_size == Vector2.ZERO:
+		return null
+	var key := "%d" % animation_id
+	if _hd_enemy_textures.has(key):
+		return _hd_enemy_textures[key] as Texture2D
+	var image := GeneratorAssets.hd_enemy_image(animation_id)
+	if image == null:
+		return null
+	var result := _make_hd_texture(image, logical_size)
+	_hd_enemy_textures[key] = result
+	return result
+
+
 static func hd_button_path(sprite_dir: String, frame: int) -> String:
 	return "res://assets/sprites/hd_buttons/%s/%d.png" % [sprite_dir, frame + 1]
+
+
+static func hd_sprite_path(sprite_dir: String, frame: int) -> String:
+	## Images ré-exportées en HD (aliens, planètes, membres) : même
+	## arborescence de sprite que les frames FFDec d'origine.
+	return "res://assets/sprites/hd/%s/%d.png" % [sprite_dir, frame + 1]
+
+
+static func hd_sprite_texture(sprite_dir: String, frame: int,
+		logical_size: Vector2) -> Texture2D:
+	## Texture HD avec son empreinte logique. Retourne null si ce sprite n'a
+	## pas de version HD : l'appelant garde alors la frame FFDec 1x.
+	if sprite_dir.is_empty():
+		return null
+	var key := "%s:%d" % [sprite_dir, frame]
+	if _hd_sprite_textures.has(key):
+		return _hd_sprite_textures[key] as Texture2D
+	var path := hd_sprite_path(sprite_dir, frame)
+	if not ResourceLoader.exists(path):
+		_hd_sprite_textures[key] = null
+		return null
+	var source := App.load_texture(path)
+	if source == null:
+		_hd_sprite_textures[key] = null
+		return null
+	var image := source.get_image()
+	if image == null or image.is_empty():
+		_hd_sprite_textures[key] = null
+		return null
+	var result := _make_hd_texture(image, logical_size)
+	_hd_sprite_textures[key] = result
+	return result
 
 
 static func nebula_index(level: int) -> int:
@@ -446,6 +513,11 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 	var key := "%d:%d" % [animation_id, frame]
 	if _textures.has(key):
 		return _textures[key] as Texture2D
+	if GeneratorAssets.has_hd_enemy(animation_id):
+		var hd_enemy := hd_enemy_texture(animation_id)
+		if hd_enemy != null:
+			_textures[key] = hd_enemy
+			return hd_enemy
 	if animation_id == 44 and frame == 0:
 		var base_override := _base_override_texture()
 		if base_override != null:
@@ -477,6 +549,11 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 	var logical_size := Vector2(
 		float(sprite_size[0]) if sprite_size.size() > 0 else 0.0,
 		float(sprite_size[1]) if sprite_size.size() > 1 else 0.0)
+	var hd_sprite := hd_sprite_texture(str(sprite.get("dir", "")), frame,
+		logical_size)
+	if hd_sprite != null:
+		_textures[key] = hd_sprite
+		return hd_sprite
 	var hd_button := hd_button_texture(str(sprite.get("dir", "")), frame, logical_size)
 	if hd_button != null:
 		_textures[key] = hd_button
@@ -1040,7 +1117,7 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 		35:
 			# Module.updateView : animation = 55 (Module_alienBase).
 			_add_module_base(layers, base_level, 55)
-			_add_gun(layers, module, generated_key)
+			_add_gun(layers, module)
 		30:
 			# Le châssis de base reste en place ; le boîtier de roquette fourni
 			# se pose dessus et sert de sur-module : c'est lui qui tourne avec
@@ -1062,7 +1139,7 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 						rocket_module_draw_scale(module.level))
 		10, 15, 36, 50:
 			_add_module_base(layers, base_level)
-			_add_gun(layers, module, generated_key)
+			_add_gun(layers, module)
 		55, 56, 57:
 			_add(layers, texture(154, 0))
 			var button_texture := 155
@@ -1546,7 +1623,7 @@ static func _gun_spec(module: ShipModule) -> Dictionary:
 	return {"base": base_id, "seed": seed}
 
 
-static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -> void:
+static func _add_gun(layers: Array, module: ShipModule) -> void:
 	if uses_hd_turret_art(module):
 		var hd_metrics := hd_turret_override_metrics(module)
 		if not hd_metrics.is_empty():
@@ -1560,17 +1637,35 @@ static func _add_gun(layers: Array, module: ShipModule, generated_key: String) -
 	if spec.is_empty():
 		return
 	var base_id := int(spec["base"])
-	var result := TG.generate_gun(base_id, int(spec["seed"]), module.level)
+	var seed := int(spec["seed"])
+	# Les tourelles sans PNG fourni sont composées à 8x (corps et détails HD),
+	# puis dessinées à leur empreinte de 64 px. L'art ne dépend ni du navire ni
+	# du châssis : la clé du cache se limite à la tourelle et au niveau, sinon
+	# la même tourelle serait recomposée pour chaque niveau de vaisseau.
+	var gun_key := "gun:%d:%d:%d" % [base_id, seed, module.level]
+	var result := TG.generate_gun(base_id, seed, module.level, TG.HD_GUN_SCALE)
 	var image: Image = result.get("image", null)
-	if image == null:
+	var texture: Texture2D = null
+	var logical := Vector2(float(result.get("width", 64)),
+		float(result.get("height", 64)))
+	if image != null and image.get_width() >= int(logical.x) * 4:
+		texture = _image_texture_logical(gun_key + ":hd", image, logical)
+	if texture == null:
+		result = TG.generate_gun(base_id, seed, module.level)
+		image = result.get("image", null)
+		logical = Vector2(float(result.get("width", 64)),
+			float(result.get("height", 64)))
+		if image == null:
+			return
+		texture = _image_texture(gun_key + ":1x", image)
+	if texture == null:
 		return
 	# Le canon est dessiné vers la droite, comme le châssis dans le hangar.
 	# En vol, la couche `weapon` suit l'angle de visée, pas cette rotation.
 	# Gun.update place le centre de la texture à `module + midX` : sans ce
 	# décalage, la tourelle paraît légèrement en arrière du châssis.
 	var mid_point := float(result.get("midPoint", 0.0))
-	_add(layers, _image_texture("%s:gun:%d" % [generated_key, base_id], image),
-		Vector2(mid_point, 0), 0.0, Vector2.ONE, true)
+	_add(layers, texture, Vector2(mid_point, 0), 0.0, Vector2.ONE, true)
 
 
 static func _add_rocket_child(layers: Array, rocket: Texture2D,
@@ -1645,6 +1740,20 @@ static func _image_texture(key: String, image: Image) -> Texture2D:
 		return _textures[cache_key] as Texture2D
 	var value := ImageTexture.create_from_image(image)
 	_textures[cache_key] = value
+	return value
+
+
+static func _image_texture_logical(key: String, image: Image,
+		logical: Vector2) -> Texture2D:
+	## Comme `_image_texture`, avec l'empreinte logique pour `display_size` et
+	## des mipmaps : la tourelle 8x est souvent dessinée sous sa résolution.
+	var prepared := image
+	if not image.has_mipmaps():
+		prepared = image.duplicate()
+		prepared.generate_mipmaps()
+	var value := _image_texture(key, prepared)
+	if value != null:
+		value.set_meta("logical_size", logical)
 	return value
 
 

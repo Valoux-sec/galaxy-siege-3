@@ -163,13 +163,13 @@ static func _draw_description(overlay: Control, state: ShipState, preview: ShipM
 		return
 	var panel := HangarAssets.texture(GEOMETRY.DESC_PANEL_TEXTURE)
 	if panel != null:
-		var panel_size := panel.get_size()
+		var panel_size := HangarAssets.display_size(panel)
 		overlay.draw_texture_rect(panel,
 			Rect2(GEOMETRY.desc_panel_position() - panel_size / 2.0, panel_size), false,
 			Color(1, 1, 1, 0.95))
 	var portrait := HangarAssets.texture(GEOMETRY.DESC_PORTRAIT_TEXTURE)
 	if portrait != null:
-		var portrait_size := portrait.get_size()
+		var portrait_size := HangarAssets.display_size(portrait)
 		overlay.draw_set_transform(GEOMETRY.desc_portrait_position(), 0.0,
 			Vector2(GEOMETRY.DESC_PORTRAIT_SCALE, GEOMETRY.DESC_PORTRAIT_SCALE))
 		overlay.draw_texture_rect(portrait, Rect2(-portrait_size / 2.0, portrait_size),
