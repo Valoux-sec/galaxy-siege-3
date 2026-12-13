@@ -7,8 +7,6 @@ extends Control
 
 const RENDER_SCENE := preload("res://scenes/render.tscn")
 const GENERATOR_BATCH := preload("res://scripts/generators/generator_batch.gd")
-## Bordures de décor remasterisées (haute résolution, seamless).
-const BORDER_ART := preload("res://scripts/generators/border_art.gd")
 const SHIP_TESTS := preload("res://scripts/ship/ship_tests.gd")
 const HANGAR_RENDERER := preload("res://scripts/hangar/hangar_renderer.gd")
 const SCREENS_RENDERER := preload("res://scripts/menu/screens_renderer.gd")
@@ -149,13 +147,6 @@ func _ready() -> void:
 
 	if App.verify_modules:
 		_verify_modules_and_quit()
-		return
-
-	if App.render_borders:
-		## Textures de bordure des décors (étoiles, grille, ligne de carte).
-		var border_report := BORDER_ART.render_all()
-		print("BORDER_RENDER " + JSON.stringify(border_report))
-		get_tree().quit(0 if border_report.get("ok", false) else 1)
 		return
 
 	if App.render_generators:

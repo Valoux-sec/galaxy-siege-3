@@ -31,8 +31,6 @@ var verify_crystal_return := false
 var verify_reward_recovery := false
 var module_output := "docs/renders/modules"
 var render_generators := false
-## Bordures de décor remasterisées : `--render-borders` régénère les PNG.
-var render_borders := false
 var generator_output := "docs/renders/generators"
 var verify_generators := false
 var audit_levels := false
@@ -131,8 +129,6 @@ func _parse_args(args: PackedStringArray) -> void:
 			verify_generators = true
 		elif arg == "--audit-levels":
 			audit_levels = true
-		elif arg == "--render-borders":
-			render_borders = true
 		elif arg.begins_with("--render-generators"):
 			render_generators = true
 			var parts := arg.split("=", true, 1)

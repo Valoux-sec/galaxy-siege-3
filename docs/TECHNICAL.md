@@ -131,24 +131,33 @@ Les JSON de `Data/` sont la source de vérité :
 résolue**. Avertissements connus : 402 entrées `HISTORY:*`, 3 textures sans
 sprite et 1 animation sans sprite.
 
-### Bordures de décor remasterisées
+### Bordures de décor : une seule source HD
 
-Les couches de bordure des scènes (`l1`/`l2` de `Background.as`, `grid` et
-`mapLine` de la carte) étaient des PNG de 256 x 256 étirés jusqu’à 3,2x à
-l’écran : flou au milieu, et la teinte d’origine n’était jamais appliquée
-(bleu brut, sans étoiles visibles). `scripts/generators/border_art.gd` les
-remplace par des textures **2048 x 2048 seamless** — le tuilage est vérifié
-(écart de bord inférieur à 6/255) — portant les étoiles et la teinte de
-l’original.
+Les quatre bordures de décor viennent du SWF, comme le reste de l’art : les
+symboles `Space_StarB` (animation 25), `Space_StarF` (27), `Pic_grid` (94) et
+`Pic_mapLine` (95) sont ré-exportés en HD dans `assets/sprites/hd/` par
+`tools/build_hd_sprites.py` (zoom 2x à 8x selon la source). C’est l’unique
+producteur de ces textures. `HangarAssets.hd_sprite_texture()` est leur seul
+propriétaire (la carte y accède via l’accès générique `HangarAssets.texture()`) :
+`SceneView` dessine `l1`, `l2` et `grid` à leur taille logique d’origine
+(256 × 256, 64 × 64), et `MapOverlay` dessine la ligne des liens.
 
-```
-godot --headless --path . -- --render-borders     # régénère les PNG
-godot --headless --path . -- --verify-generators  # 97 contrôles (72 + 4 bordures + 21 HD)
-```
+| frame HD | taille HD | usage |
+| --- | --- | --- |
+| `DefineSprite_626_Space_StarB_pic` | 1548 × 1548 | couche `l1` des décors |
+| `DefineSprite_628_Space_StarF_pic` | 1745 × 1721 | couche `l2` des décors |
+| `DefineSprite_547_Pic_grid` | 536 × 536 | grille de la carte |
+| `DefineSprite_560_Pic_mapLine` | 464 × 16 | liens de la carte (`MapOverlay`) |
 
-Le rendu des scènes (`SceneView`) charge ces PNG via `BORDER_OVERRIDES` et
-conserve leur taille logique d’origine en métadonnée, comme les boutons HD :
-les scènes les dessinent au même endroit, mais nettes.
+L’ancien générateur `scripts/generators/border_art.gd` et ses quatre PNG
+(`space_star_b`, `space_star_f`, `map_grid`, `map_line`) sont supprimés : aucune
+scène ne les dessinait, et ils formaient une seconde source pour les mêmes
+textures. La teinte bleue d’origine n’est pas appliquée, comme pour le reste du
+décor HD.
+
+`--verify-generators` contrôle **93** (72 générateurs + 21 contrôles HD
+aliens/armes). Cette suite ne vérifie pas les quatre bordures : leur rendu est
+couvert par `--render-screens`.
 
 `tools/sync_export_assets.py` copie les PNG et la police vers `assets/`, car
 `apk-work/` est exclu des exports. `tools/convert_apk.py` et les générateurs
@@ -191,7 +200,7 @@ python tools/compare_renders.py --strict   # image entière, sans zone portrait
 
 Résultat de référence (5 décembre 2026) : **2 639 vérifications logiques,
 0 échec** — ship 194, hangar-ui 134, game 480, enemies 894, audio 105,
-generators 72, progress 267, screens 32, modules 45, map-nav 106,
+generators 72 (compte courant : 93, voir §3), progress 267, screens 32, modules 45, map-nav 106,
 crystal-return 258, reward-recovery 54 —, plus **128/128 niveaux**
 (**1 408** contrôles d'audit) et **11/11 scènes statiques sous les seuils**.
 Les rapports des suites sont dans `docs/renders/**/*-report.json` ; l'audit
