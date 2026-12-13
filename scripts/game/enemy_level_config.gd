@@ -44,7 +44,13 @@ var appearances: Dictionary = {}
 var error := ""
 
 
-func configure(data: Dictionary, db: EnemyDatabase) -> bool:
+## Construit la configuration du niveau.
+##
+## `with_appearances = false` garde les formules (présence, PV, vagues, boss)
+## sans composer les textures 8× et laisse `attackPoint` à la valeur du profil :
+## les contrôles qui n'affichent rien n'ont pas à payer la génération d'images.
+func configure(data: Dictionary, db: EnemyDatabase,
+		with_appearances: bool = true) -> bool:
 	level_data = data
 	database = db
 	if database == null or not database.load_data():
@@ -78,7 +84,11 @@ func configure(data: Dictionary, db: EnemyDatabase) -> bool:
 		resource_spawn_quantity = 90
 	_build_waves()
 	_build_boss()
-	_build_appearances()
+	# Reconfigurer une instance ne doit jamais laisser les textures du niveau
+	# précédent, même quand on ne les recompose pas.
+	appearances.clear()
+	if with_appearances:
+		_build_appearances()
 	error = ""
 	return true
 

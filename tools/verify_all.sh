@@ -2,12 +2,15 @@
 # Lance toutes les suites --verify-* l'une après l'autre et s'arrête à la
 # première en échec. Usage : tools/verify_all.sh
 #   GODOT=/chemin/vers/godot        impose le binaire Godot
-#   VERIFY_TIMEOUT=600              délai par suite (300 s par défaut)
+#   VERIFY_TIMEOUT=1200             délai par suite (1200 s par défaut)
 # Prérequis : bash (Git Bash sous Windows) et la commande `timeout`.
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 2
-TIMEOUT="${VERIFY_TIMEOUT:-300}"
+# Les textures HD composées à 8× rendent les suites les plus lourdes
+# (`--verify-enemies` 639 s, `--verify-game` 376 s) proches de dix minutes ;
+# 300 s les coupaient en plein calcul et faisaient échouer un code sain.
+TIMEOUT="${VERIFY_TIMEOUT:-1200}"
 
 # Les suites viennent des littéraux `"--verify-…"` de App._parse_args
 # (commentaires exclus). Couvre `arg == "--verify-x"`, `begins_with("--verify-x=")`
@@ -48,8 +51,8 @@ if [ "$import_code" -ne 0 ]; then
 	exit 2
 fi
 
-# Ordre alphabétique : stable et sans entretien, chaque suite restant sous la
-# minute le tri « rapides d'abord » n'apportait rien.
+# Ordre alphabétique : stable et sans entretien. Les durées vont de quelques
+# secondes à dix minutes, donc un tri « rapides d'abord » n'apporterait rien.
 suites=($SUITES)
 statuses=()
 echo "${#suites[@]} suites · godot : $GODOT"

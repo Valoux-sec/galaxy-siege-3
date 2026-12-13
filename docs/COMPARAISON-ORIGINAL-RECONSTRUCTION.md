@@ -306,7 +306,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** Trois tailles d'aliens (`bounds` 15/24/35, tailles de vague 1/8/64), apparition par vagues locales/globale, plafond de 130 ennemis, chances de tireur/kamikaze 0,5, portée 80/50, dégâts 1, délai 180 × 0,95^étape, vitesse 0,05, modificateurs par niveau, espion, base alien avec cœur, œufs, tourelles, blocs, rayons, takers et membres.
 
-**Reconstruction.** `EnemySystem`, `EnemyAlien`, `EnemySpy`, `WaveManager`, `BossController`, `BossPart`, `BossTaker`, `GameProjectile`, `GameGun`. Les formules de PV, de portée, de délai, de composition et de vagues sont reprises ; les tests `--verify-enemies` couvrent 894 contrôles.
+**Reconstruction.** `EnemySystem`, `EnemyAlien`, `EnemySpy`, `WaveManager`, `BossController`, `BossPart`, `BossTaker`, `GameProjectile`, `GameGun`. Les formules de PV, de portée, de délai, de composition et de vagues sont reprises ; les tests `--verify-enemies` couvrent 896 contrôles.
 
 **Écarts.**
 - Trajectoires et timings de certains boss approximés.
@@ -470,7 +470,7 @@ Les produits premium de l'APK :
 ### 6.2 Formules de génération
 
 - **Tailles de vague** : petite 1, moyenne 8, grande 64.
-- **PV** : fonction de la puissance de vague, du diviseur de taille et d'un minimum ; les tests `--verify-enemies` couvrent 894 contrôles.
+- **PV** : fonction de la puissance de vague, du diviseur de taille et d'un minimum ; les tests `--verify-enemies` couvrent 896 contrôles.
 - **Comportement** : chance de tireur 0,5 ; chance de kamikaze 0,5 ; portée tireur 80, mêlée 50 ; dégâts 1 ; délai de base 180 × 0,95^étape ; vitesse 0,05 ; multiplicateur de dégâts kamikaze 2.
 - **Modificateurs par niveau** : dégâts +1, portée +10 (max 250), vitesse +0,02, délai ×0,95, vitesse d'attaque +0,1 ; nombre de modificateurs = niveau / 5.
 - **Composition** : coût grand 16, moyen 4, petit 1 ; plafond 130 ennemis ; 2–4 vagues ; part de puissance 0,28 ; apparition par distance.
@@ -856,7 +856,7 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
 | `--verify-hangar-ui` | 274 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser |
 | `--verify-game` | 528 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
-| `--verify-enemies` | 894 | formules, vagues, boss, espion, ciblage |
+| `--verify-enemies` | 896 | formules, vagues, boss, espion, ciblage |
 | `--verify-audio` | 105 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
 | `--verify-generators` | 72 | textures, aliens, modules, roquettes |
 | `--verify-progress` | 291 | récompenses, trophées, déblocages, économie, validation des caisses |
@@ -866,9 +866,9 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | `--verify-crystal-return` | 258 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 55 | récompense en attente, reprise, choix |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **2 860** | **5 échecs menu/trophées** |
+| **Total** | **2 864** | **5 échecs menu/trophées** |
 
-`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 860.
+`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 864.
 
 ### 13.2 Données et niveaux
 

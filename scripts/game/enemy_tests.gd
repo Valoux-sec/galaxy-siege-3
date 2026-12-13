@@ -489,12 +489,18 @@ func _test_boss_attacks() -> void:
 	# Rayon : côté 4. On cherche un niveau qui utilise cette variante.
 	var ray_controller: GameController = null
 	var ray_level := -1
+	var levels := LevelManager.new()
 	for level_x in range(4, 40):
-		var candidate := _controller(level_x)
-		if int(candidate.enemies.boss.plan.get("rayCount", 0)) > 0:
-			ray_controller = candidate
+		# Plan seul : un contrôleur complet par niveau composerait ses
+		# textures 8× pour un simple test de présence.
+		var plan := EnemyLevelConfig.new()
+		if not plan.configure(levels.load_level(level_x), db, false):
+			continue
+		if int(plan.boss.get("rayCount", 0)) > 0:
 			ray_level = level_x
 			break
+	if ray_level >= 0:
+		ray_controller = _controller(ray_level)
 	_check("variante rayon trouvée", ray_controller != null, str(ray_level))
 	if ray_controller != null:
 		ray_controller.debug_activate_boss()
@@ -725,12 +731,20 @@ func _test_levels_and_configs() -> void:
 func _test_level_formulas() -> void:
 	_start("formules AS3 des 128 niveaux")
 	var levels := LevelManager.new()
+	# Chemin sans textures : les formules restent, les apparences non.
+	var light := EnemyLevelConfig.new()
+	light.configure(levels.load_level(30), db, false)
+	_check("plan sans apparences", light.appearances.is_empty())
+	_check("sans apparences, attackPoint du profil",
+		float(light.settings_for("small").get("attackPoint", -1)) == 15.0)
 	var all_three := 0
 	var halved_levels := 0
 	for level_x in range(128):
 		var data := levels.load_level(level_x)
 		var config := EnemyLevelConfig.new()
-		if not config.configure(data, db):
+		# Les formules ne regardent pas les textures : composer 128 × 3
+		# apparences 8× dominerait la suite sans rien vérifier de plus.
+		if not config.configure(data, db, false):
 			_check("niveau %d configuré" % level_x, false, config.error)
 			continue
 		var reference := _reference_presence(config.seed_value, level_x)
@@ -761,7 +775,7 @@ func _test_level_formulas() -> void:
 	# compteur flottant n'en laisse que 74.
 	_check("77 niveaux avec les trois tailles", all_three == 77, str(all_three))
 	var level_30 := EnemyLevelConfig.new()
-	level_30.configure(levels.load_level(30), db)
+	level_30.configure(levels.load_level(30), db, false)
 	_check("niveau 30 : trois tailles présentes",
 		bool(level_30.presence["small"]) and bool(level_30.presence["middle"])
 		and bool(level_30.presence["big"]), str(level_30.presence))
