@@ -1247,6 +1247,85 @@
       }
     },
     {
+      "name": "victory-single",
+      "file": "victory-single.png",
+      "description": "Victoire à une récompense : module centré au-dessus du bouton OK unique",
+      "level": 0,
+      "phase": "won",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        765.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1005.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 0,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": true,
+        "activationFrame": 0
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 1,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 7,
+        "kinds": {
+          "res_C": 6,
+          "res_cont": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 7,
+        "fuelCollected": 0
+      }
+    },
+    {
       "name": "defeat",
       "file": "defeat.png",
       "description": "Dernière cabine détruite, panneau de défaite",

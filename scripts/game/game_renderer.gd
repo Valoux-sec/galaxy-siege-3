@@ -63,6 +63,7 @@ func _run() -> void:
 	await _capture_protoshield(catalog)
 	await _capture_rocket(catalog)
 	await _capture_victory(catalog)
+	await _capture_victory_single(catalog)
 	await _capture_defeat(catalog)
 	await _capture_level30(catalog)
 	await _capture_level127(catalog)
@@ -473,6 +474,31 @@ func _capture_victory(catalog: ModuleCatalog) -> void:
 	screen.controller.debug_activate_objective()
 	screen.controller.debug_destroy_objective()
 	await _capture(screen, "victory", "Cœur alien détruit, panneau de résultats")
+	_dispose(screen)
+
+
+func _capture_victory_single(catalog: ModuleCatalog) -> void:
+	## Une seule récompense : tous les autres types proposables sont déjà au
+	## niveau maximal, donc le tirage ne laisse que le RIFLE niveau 2. La
+	## référence couvre le dessin du module, du nom et du bouton OK unique.
+	var state := ShipState.create_demo(catalog)
+	state.unlocked_modules = [
+		[5, 10], [10, 1], [15, 20], [20, 10], [25, 10],
+		[30, 20], [40, 10], [55, 2], [56, 1], [57, 3],
+	]
+	var screen := _new_screen(state)
+	_center(screen, Vector2(0, 180))
+	screen.controller.debug_activate_objective()
+	screen.controller.debug_destroy_objective()
+	var options: Array = screen.get("_reward_options")
+	if options.size() != 1:
+		_fail_capture(screen, "récompense unique attendue, %d obtenue(s)" % options.size())
+		return
+	if GameUI.reward_button_rect(0, 1) != GameUI.WIN_OK_RECT:
+		_fail_capture(screen, "bouton de récompense unique hors du rectangle OK")
+		return
+	await _capture(screen, "victory-single",
+		"Victoire à une récompense : module centré au-dessus du bouton OK unique")
 	_dispose(screen)
 
 
