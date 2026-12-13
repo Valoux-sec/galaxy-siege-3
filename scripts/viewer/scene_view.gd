@@ -20,13 +20,21 @@ const TEXT_COLOR := Color("#c86bd8")
 const DESC_PORTRAIT_OFFSET := Vector2(81, 9)
 const DESC_PORTRAIT_SCALE := 0.85
 ## Teinte des couches `l1`/`l2` (`Background.createBGtextures`, textures 25/27).
-## La ColorMatrix d'origine (1,1,spaceR ...) est appliquée une fois à ces deux
-## textures, puis le résultat est gardé en cache. Graine fixe 0 : les captures
-## doivent rester reproductibles ; l'original tirait une graine aléatoire pour
-## les décors statiques. spaceR/G/B = 52/34/56.
-const SPACE_TINT := Color8(52, 34, 56)
+## Les textures HD portent déjà le bleu d'origine : le fond de référence est
+## (0, 0, 152) et les étoiles sont blanches. La ColorMatrix d'origine, appliquée
+## à ce bleu, le rendrait violet ; on assombrit donc seulement les pixels du
+## fond bleu (facteur 0,6 pour `l1`, 0,3 pour `l2`), sans toucher aux cœurs
+## blancs des étoiles ni à l'alpha.
 const SPACE_STAR_B := 25
 const SPACE_STAR_F := 27
+const SPACE_BLUE_SCALE := 0.6
+const SPACE_NEBULA_SCALE := 0.3
+const SPACE_LAYER_SCALES := {
+	SPACE_STAR_B: SPACE_BLUE_SCALE,
+	SPACE_STAR_F: SPACE_NEBULA_SCALE,
+}
+## Seuil R+G : en dessous, le pixel appartient au fond bleu, pas à une étoile.
+const SPACE_BLUE_KEY := 12
 
 ## Textures 25/27 déjà teintées, partagées par toutes les scènes.
 static var _space_tint_cache: Dictionary = {}
@@ -287,9 +295,7 @@ func _draw_animation(attrs: Dictionary, alpha: float, node_name: String = "") ->
 	if frame.size.x <= 0.0 or frame.size.y <= 0.0:
 		return false
 	var tint := Color(1, 1, 1, alpha)
-	var draw_texture := texture
-	if texture_id == SPACE_STAR_B or texture_id == SPACE_STAR_F:
-		draw_texture = _space_tinted_texture(texture)
+	var draw_texture := _space_layer_texture(texture_id, texture)
 	if not tiled:
 		draw_texture_rect(draw_texture, frame, false, tint)
 		return true
@@ -356,14 +362,22 @@ func _draw_reference(ref: String, transform: Transform2D, alpha: float,
 	return true
 
 
-static func _space_tinted_texture(texture: Texture2D) -> Texture2D:
-	## Applique la ColorMatrix d'origine (R' = R+G+spaceR*B, etc.) une fois,
-	## puis garde la texture teintée. L'alpha de l2 reste celui des étoiles.
-	var key := texture.get_instance_id()
+static func _space_layer_texture(texture_id: int, texture: Texture2D) -> Texture2D:
+	## `l1` : fond bleu assombri, étoiles claires. `l2` : nébuleuse assombrie.
+	if SPACE_LAYER_SCALES.has(texture_id):
+		return _space_tinted_texture(texture, SPACE_LAYER_SCALES[texture_id])
+	return texture
+
+
+static func _space_tinted_texture(texture: Texture2D, blue_scale: float) -> Texture2D:
+	## Assombrit le fond bleu (R+G faible) sans toucher aux cœurs blancs des
+	## étoiles ni à l'alpha. Le cache partage le résultat entre toutes les scènes.
+	var key := "%d|%.3f" % [texture.get_instance_id(), blue_scale]
 	if _space_tint_cache.has(key):
 		return _space_tint_cache[key] as Texture2D
 	var image := texture.get_image()
 	if image == null or image.is_empty():
+		push_warning("[SceneView] teinte impossible : image absente")
 		return texture
 	var tinted: Image = image.duplicate() as Image
 	if tinted.is_compressed():
@@ -371,18 +385,12 @@ static func _space_tinted_texture(texture: Texture2D) -> Texture2D:
 	tinted.clear_mipmaps()
 	tinted.convert(Image.FORMAT_RGBA8)
 	var data: PackedByteArray = tinted.get_data()
-	var tint_r := int(round(SPACE_TINT.r * 255.0))
-	var tint_g := int(round(SPACE_TINT.g * 255.0))
-	var tint_b := int(round(SPACE_TINT.b * 255.0))
 	var index := 0
 	while index + 3 < data.size():
 		var r := data[index]
 		var g := data[index + 1]
-		var b := data[index + 2]
-		var add := r + g
-		data[index] = mini(255, add + int((tint_r * b + 127) / 255.0))
-		data[index + 1] = mini(255, add + int((tint_g * b + 127) / 255.0))
-		data[index + 2] = mini(255, add + int((tint_b * b + 127) / 255.0))
+		if r + g < SPACE_BLUE_KEY:
+			data[index + 2] = int(round(float(data[index + 2]) * blue_scale))
 		index += 4
 	var result_image := Image.create_from_data(tinted.get_width(), tinted.get_height(),
 		false, Image.FORMAT_RGBA8, data)

@@ -152,13 +152,15 @@ propriétaire (la carte y accède via l’accès générique `HangarAssets.textu
 L’ancien générateur `scripts/generators/border_art.gd` et ses quatre PNG
 (`space_star_b`, `space_star_f`, `map_grid`, `map_line`) sont supprimés : aucune
 scène ne les dessinait, et ils formaient une seconde source pour les mêmes
-textures. La teinte bleue d’origine est appliquée par `SceneView` : la
-`ColorMatrixFilter` de `Background.createBGtextures` (textures 25/27) est
-appliquée une fois aux textures HD, avec la graine fixe 0, puis le résultat
-est mis en cache ; le dessin normal suffit. L’original tirait une graine
-aléatoire pour les décors statiques ; la graine fixe garde les captures
-reproductibles. `--verify-screens` contrôle la formule, la matrice et la
-conservation de l’alpha.
+textures. Les textures HD portent déjà le bleu d’origine. `SceneView` les
+assombrit localement : facteur 0,6 sur le fond bleu de `l1` (texture 25) et
+0,3 sur la nébuleuse de `l2` (texture 27). Le fond composé reste bleu sombre,
+proche du (0, 0, 152) de la référence ; les cœurs blancs des étoiles restent
+clairs, seuls leurs bords anti-aliasés suivent le fond, et l’alpha est
+conservé. La `ColorMatrixFilter` d’origine, appliquée à ce bleu déjà présent,
+le rendait violet : elle est retirée. `--verify-screens` charge la texture HD
+de `l1` et contrôle le fond bleu, la nébuleuse assombrie, les étoiles et
+l’alpha.
 
 `--verify-generators` contrôle **93** (72 générateurs + 21 contrôles HD
 aliens/armes). Cette suite ne vérifie pas les quatre bordures : leur rendu est
