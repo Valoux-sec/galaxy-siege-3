@@ -1,0 +1,800 @@
+{
+ "generator": "tools/build_hd_enemy_assets.py",
+ "source": "galaxy-siege-3.apk / assets/Executorandroid.swf",
+ "note": "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. Pièces, membres et planètes : ré-export vectoriel FFDec à 8x (4x pour Space_p1). Les images HD se dessinent à la taille logique de la frame d'origine.",
+ "records": {
+  "texture:33": [
+   {
+    "source": "assets/sprites/enemy_s.png",
+    "oldSize": [
+     232,
+     200
+    ],
+    "size": [
+     232,
+     200
+    ],
+    "scale": 8,
+    "method": "lanczos-upscale-4x-to-8x",
+    "sha256": "edebac343c1954e1e32a78fcddd081c683e9f11c9b53f02d25fcea139a8f62c0"
+   }
+  ],
+  "texture:36": [
+   {
+    "source": "assets/sprites/enemy_m.png",
+    "oldSize": [
+     472,
+     320
+    ],
+    "size": [
+     472,
+     320
+    ],
+    "scale": 8,
+    "method": "lanczos-upscale-4x-to-8x",
+    "sha256": "23e6be7e7c1d7e9d49b76150bb131d8de84f44096d3dbbd405c1818eab518580"
+   }
+  ],
+  "texture:38": [
+   {
+    "source": "assets/sprites/enemy_b.png",
+    "oldSize": [
+     504,
+     456
+    ],
+    "size": [
+     504,
+     456
+    ],
+    "scale": 8,
+    "method": "lanczos-upscale-4x-to-8x",
+    "sha256": "ab4577d9de9ad3e6d4c180bad51aeec37d39a1070a744310861ea96dc791808d"
+   }
+  ],
+  "_enemy_spike": [
+   {
+    "dir": "DefineSprite_937__enemy_spike",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "2.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "3.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "4.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "5.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "6.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "7.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "8.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "9.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "10.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "11.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "12.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "13.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "14.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "15.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "16.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "17.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "18.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "19.png",
+      "size": [
+       282,
+       164
+      ]
+     },
+     {
+      "file": "20.png",
+      "size": [
+       282,
+       164
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "52761ad988c890b43a3a1eece88d49e0d9e97124db7199c00646858208f538fd"
+   }
+  ],
+  "_enemy_eye": [
+   {
+    "dir": "DefineSprite_874__enemy_eye",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "2.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "3.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "4.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "5.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "6.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "7.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "8.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "9.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "10.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "11.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "12.png",
+      "size": [
+       79,
+       104
+      ]
+     },
+     {
+      "file": "13.png",
+      "size": [
+       79,
+       104
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "04e6a7f04803aaf9703e721a811668b182a7444859519b274a9520848114ebbd"
+   }
+  ],
+  "_enemy_jaws": [
+   {
+    "dir": "DefineSprite_912__enemy_jaws",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "2.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "3.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "4.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "5.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "6.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "7.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "8.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "9.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "10.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "11.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "12.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "13.png",
+      "size": [
+       106,
+       126
+      ]
+     },
+     {
+      "file": "14.png",
+      "size": [
+       106,
+       126
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "46dac8526f7a44324a457f602fb0fa5faef490a160c02309aa93be933a9027eb"
+   }
+  ],
+  "_ship_detail_s": [
+   {
+    "dir": "DefineSprite_972__ship_detail_s",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "2.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "3.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "4.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "5.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "6.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "7.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "8.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "9.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "10.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "11.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "12.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "13.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "14.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "15.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "16.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "17.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "18.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "19.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "20.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "21.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "22.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "23.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "24.png",
+      "size": [
+       178,
+       124
+      ]
+     },
+     {
+      "file": "25.png",
+      "size": [
+       178,
+       124
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "28f173fee99864be986f3ac5b3d970b6747535632fe5762b4621f529a71aabbc"
+   }
+  ],
+  "_alien_details1": [
+   {
+    "dir": "DefineSprite_826__alien_details1",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       139,
+       96
+      ]
+     },
+     {
+      "file": "2.png",
+      "size": [
+       139,
+       96
+      ]
+     },
+     {
+      "file": "3.png",
+      "size": [
+       139,
+       96
+      ]
+     },
+     {
+      "file": "4.png",
+      "size": [
+       139,
+       96
+      ]
+     },
+     {
+      "file": "5.png",
+      "size": [
+       139,
+       96
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "d1fcdc8df41efbe2b4a40799b71d79c3c803d3acdddb65a27aa9526d5e4b6a5b"
+   }
+  ],
+  "_hp_back_bg": [
+   {
+    "dir": "DefineSprite_435__hp_back_bg",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       40,
+       176
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "8d50ae36093c8188f52b35f33ee556ddcb14607e4afcacc0445670f59289cba0"
+   }
+  ],
+  "limb:40": [
+   {
+    "dir": "DefineSprite_281_Enemy_hand",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       258,
+       249
+      ]
+     },
+     {
+      "file": "2.png",
+      "size": [
+       258,
+       249
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "67fabd36b953fdd49467323d4a07d67f054d142702f6112ef61feaf19cbdb6a3"
+   }
+  ],
+  "limb:42": [
+   {
+    "dir": "DefineSprite_294_Enemy_neck",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       486,
+       242
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "5b95cd47e14b711478101236d06d4cc5dc2cbbc7ed3107fe9cc4e5444883a42e"
+   }
+  ],
+  "space:28": [
+   {
+    "dir": "DefineSprite_630_Space_p1",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       728,
+       476
+      ]
+     }
+    ],
+    "zoom": 4,
+    "sha256": "05cdd5a96160f9e673dbcece4b4eb36483d3ea9490f790814f0b938a778c3ad4"
+   }
+  ],
+  "space:29": [
+   {
+    "dir": "DefineSprite_632_Space_p2",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       952,
+       952
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "8edb500bf449b14f0df17768b7d4a1d49df4adfd7e47748d393b9fd6f59584d9"
+   }
+  ],
+  "space:30": [
+   {
+    "dir": "DefineSprite_634_Space_p3",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       976,
+       952
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "517a08cddfe7c5477eb290bad05dd5f4dd9852cbb9e76ab893c2011c39c72f49"
+   }
+  ],
+  "space:96": [
+   {
+    "dir": "DefineSprite_568_Pic_mapStar",
+    "frames": [
+     {
+      "file": "1.png",
+      "size": [
+       499,
+       499
+      ]
+     },
+     {
+      "file": "2.png",
+      "size": [
+       499,
+       499
+      ]
+     },
+     {
+      "file": "3.png",
+      "size": [
+       499,
+       499
+      ]
+     },
+     {
+      "file": "4.png",
+      "size": [
+       499,
+       499
+      ]
+     },
+     {
+      "file": "5.png",
+      "size": [
+       499,
+       499
+      ]
+     },
+     {
+      "file": "6.png",
+      "size": [
+       499,
+       499
+      ]
+     },
+     {
+      "file": "7.png",
+      "size": [
+       499,
+       499
+      ]
+     }
+    ],
+    "zoom": 8,
+    "sha256": "5c6517292c331d3a9b07fac4aa21ef0f8bcc129290d3d73b81c647c9c3cfab7b"
+   }
+  ]
+ }
+}

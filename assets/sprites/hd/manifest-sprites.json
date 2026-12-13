@@ -1,0 +1,4035 @@
+{
+ "generator": "tools/build_hd_sprites.py",
+ "source": "galaxy-siege-3.apk / assets/Executorandroid.swf",
+ "targetSide": 1536,
+ "note": "Ré-export vectoriel FFDec des textures encore en basse résolution. Les images se dessinent à leur taille logique (Data/textures.json).",
+ "count": 153,
+ "skipped": [
+  {
+   "id": 2,
+   "name": "Pic_arrow_btn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 3,
+   "name": "Pic_button",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 4,
+   "name": "Pic_close_btn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 7,
+   "name": "Pic_fx_btn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 9,
+   "name": "Pic_mus_btn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 11,
+   "name": "Pic_replay_btn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 17,
+   "name": "UI_resume",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 18,
+   "name": "Pic_trophy_btn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 22,
+   "name": "Pic_play_btn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 24,
+   "name": "Pic_scores_btn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 28,
+   "name": "Space_p1",
+   "reason": "déjà HD"
+  },
+  {
+   "id": 29,
+   "name": "Space_p2",
+   "reason": "déjà HD"
+  },
+  {
+   "id": 30,
+   "name": "Space_p3",
+   "reason": "déjà HD"
+  },
+  {
+   "id": 40,
+   "name": "Enemy_hand",
+   "reason": "déjà HD"
+  },
+  {
+   "id": 42,
+   "name": "Enemy_neck",
+   "reason": "déjà HD"
+  },
+  {
+   "id": 71,
+   "name": "UI_menuBtn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 96,
+   "name": "Pic_mapStar",
+   "reason": "déjà HD"
+  },
+  {
+   "id": 100,
+   "name": "Btn_back",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 101,
+   "name": "Btn_launch",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 102,
+   "name": "Btn_map",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 103,
+   "name": "Btn_settings",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 104,
+   "name": "Btn_shop",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 105,
+   "name": "Btn_view",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 143,
+   "name": "Btn_craft",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 144,
+   "name": "Pic_ok_btn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 145,
+   "name": "UI_cryG",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 146,
+   "name": "UI_cryR",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 147,
+   "name": "UI_cryY",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 154,
+   "name": "Module_btn_c",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 155,
+   "name": "Module_btn_nuke",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 158,
+   "name": "Module_btn_heal",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 160,
+   "name": "Module_btn_call",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 161,
+   "name": "Pic_btn_lvl2",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 162,
+   "name": "Pic_btn_lvl",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 171,
+   "name": "UI_playBtn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 172,
+   "name": "UI_m_settings",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 173,
+   "name": "UI_mm_info",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 174,
+   "name": "Pic_contBtn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 175,
+   "name": "Pic_homeBtn",
+   "reason": "bouton HD"
+  },
+  {
+   "id": 203,
+   "name": "Pic_add",
+   "reason": "bouton HD"
+  }
+ ],
+ "records": {
+  "168": {
+   "name": "BG_mainMenu",
+   "dir": "DefineSprite_979_BG_mainMenu",
+   "zoom": 2,
+   "logicalSize": [
+    1190,
+    699
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      2380,
+      1397
+     ]
+    }
+   ],
+   "sha256": "71c635beac9f9d1b2f7fb2512950788f72c6ccfbc20630773dd4bb48b31de11c"
+  },
+  "195": {
+   "name": "BG_theend",
+   "dir": "DefineSprite_981_BG_theend",
+   "zoom": 2,
+   "logicalSize": [
+    817,
+    485
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1634,
+      970
+     ]
+    }
+   ],
+   "sha256": "3037fd298ded78b6ce3751dc48bbaf87b0396a078f75f7c2c4a872bb7eee8f72"
+  },
+  "26": {
+   "name": "Tiles_s1",
+   "dir": "DefineSprite_655_Tiles_s1",
+   "zoom": 4,
+   "logicalSize": [
+    509,
+    128
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      2033,
+      509
+     ]
+    }
+   ],
+   "sha256": "9f84e2a9a2050e0004dd8f4377e9368d6622fc19768ae2f8840601c2cd04b5c8"
+  },
+  "31": {
+   "name": "Tiles_s2",
+   "dir": "DefineSprite_684_Tiles_s2",
+   "zoom": 4,
+   "logicalSize": [
+    500,
+    130
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      2000,
+      517
+     ]
+    }
+   ],
+   "sha256": "34598913efc8b7fb8555503b25a552876e718aa16e6ad727b5f564614e9b8cc5"
+  },
+  "35": {
+   "name": "Tiles_s3",
+   "dir": "DefineSprite_706_Tiles_s3",
+   "zoom": 4,
+   "logicalSize": [
+    503,
+    131
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      2012,
+      523
+     ]
+    }
+   ],
+   "sha256": "3e496db000f3e95e5208f0088d95553e0cb836e6c5cc054df34e22d74f89776c"
+  },
+  "43": {
+   "name": "Tiles_s4",
+   "dir": "DefineSprite_724_Tiles_s4",
+   "zoom": 4,
+   "logicalSize": [
+    503,
+    118
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      2010,
+      469
+     ]
+    }
+   ],
+   "sha256": "5faa1e2273931beb522f0a6b77557b7cdb9f6ad6ea7b3a879ceccdd1ca97fe05"
+  },
+  "169": {
+   "name": "UI_title",
+   "dir": "DefineSprite_1116_UI_title",
+   "zoom": 4,
+   "logicalSize": [
+    441,
+    122
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1764,
+      485
+     ]
+    }
+   ],
+   "sha256": "28991bff5509ce6b6a7d393cf41db50cfb9d14b030fea89cd0fb86378ca9ca20"
+  },
+  "68": {
+   "name": "GA_storagePanel",
+   "dir": "DefineSprite_365_GA_storagePanel",
+   "zoom": 5,
+   "logicalSize": [
+    296,
+    360
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1477,
+      1797
+     ]
+    }
+   ],
+   "sha256": "9a48979da9ef06fd39fda689777fb4229822b517f6a1457b87354aabd639c95a"
+  },
+  "77": {
+   "name": "UI_descriptinPanel",
+   "dir": "DefineSprite_752_UI_descriptinPanel",
+   "zoom": 5,
+   "logicalSize": [
+    351,
+    106
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1753,
+      527
+     ]
+    }
+   ],
+   "sha256": "c052d5ca72cb8f37fa3e61e7f3ac01fcdb0b766905d6619d83505b9a3a542098"
+  },
+  "25": {
+   "name": "Space_StarB_pic",
+   "dir": "DefineSprite_626_Space_StarB_pic",
+   "zoom": 6,
+   "logicalSize": [
+    258,
+    258
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1548,
+      1548
+     ]
+    }
+   ],
+   "sha256": "9df4fc567529238c2789e009a8df04bdd8669c2e51e0932be937367a5deb1d8d"
+  },
+  "194": {
+   "name": "Pic_sponsorLogo",
+   "dir": "DefineSprite_149_Pic_sponsorLogo",
+   "zoom": 6,
+   "logicalSize": [
+    256,
+    64
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1536,
+      384
+     ]
+    }
+   ],
+   "sha256": "e9cac7b23c2ca45ca9de5ff7c4ee229e6c80c8bd437247aa6e6c8551ab2ec6d1"
+  },
+  "27": {
+   "name": "Space_StarF_pic",
+   "dir": "DefineSprite_628_Space_StarF_pic",
+   "zoom": 7,
+   "logicalSize": [
+    250,
+    246
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1745,
+      1721
+     ]
+    }
+   ],
+   "sha256": "4d9a8afcef54ab09a2c776d8ec100406b0359cf94fdebcda942fb5fb9af37d3b"
+  },
+  "170": {
+   "name": "UI_titlePic",
+   "dir": "DefineSprite_1118_UI_titlePic",
+   "zoom": 7,
+   "logicalSize": [
+    252,
+    62
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1764,
+      434
+     ]
+    }
+   ],
+   "sha256": "dc541bbb4ee9daa73941e8ecc038e4cf63458d00ea34c9e466de80082ec4cf8a"
+  },
+  "199": {
+   "name": "Pic_cry_b1",
+   "dir": "DefineSprite_1055_Pic_cry_b1",
+   "zoom": 7,
+   "logicalSize": [
+    233,
+    151
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1626,
+      1051
+     ]
+    }
+   ],
+   "sha256": "9e99a3fa21c099c163d9df5d89cde4d63749894187fa4b67ad8f755a510490f3"
+  },
+  "200": {
+   "name": "Pic_cry_b2",
+   "dir": "DefineSprite_1059_Pic_cry_b2",
+   "zoom": 7,
+   "logicalSize": [
+    233,
+    163
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1626,
+      1138
+     ]
+    }
+   ],
+   "sha256": "c5ae313f2ef1640b11e9b815666ba250947da29876a398a215dc78e67e7f84b3"
+  },
+  "201": {
+   "name": "Pic_cry_b3",
+   "dir": "DefineSprite_1062_Pic_cry_b3",
+   "zoom": 7,
+   "logicalSize": [
+    233,
+    149
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1626,
+      1041
+     ]
+    }
+   ],
+   "sha256": "12a05f13c6ec0014cca6d8d81a29de0600234de2bf14abca85dcd4901370eddd"
+  },
+  "202": {
+   "name": "Pic_cry_b4",
+   "dir": "DefineSprite_1065_Pic_cry_b4",
+   "zoom": 7,
+   "logicalSize": [
+    233,
+    167
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1626,
+      1169
+     ]
+    }
+   ],
+   "sha256": "3d9b01a389cb5d5de4b91d9fb97fe8155837c253eb0ca1956e1482804e907227"
+  },
+  "1": {
+   "name": "Pic_alertPointer",
+   "dir": "DefineSprite_82_Pic_alertPointer",
+   "zoom": 8,
+   "logicalSize": [
+    31,
+    22
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      248,
+      171
+     ]
+    }
+   ],
+   "sha256": "b7faa8d83757ab32a45773ff19c1ceaf7f8a24fd5063fe8919e06b5e077b2deb"
+  },
+  "5": {
+   "name": "Pic_fill_black",
+   "dir": "DefineSprite_105_Pic_fill_black",
+   "zoom": 8,
+   "logicalSize": [
+    32,
+    32
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      256,
+      256
+     ]
+    }
+   ],
+   "sha256": "4832f1982915f4ac100982a8c52953c6d590013f29ca07654311288c4c4b4159"
+  },
+  "6": {
+   "name": "Pic_fill_blue",
+   "dir": "DefineSprite_107_Pic_fill_blue",
+   "zoom": 8,
+   "logicalSize": [
+    32,
+    32
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      256,
+      256
+     ]
+    }
+   ],
+   "sha256": "546a6dd08a5545b066e399e9cff6f02e9da40dcdc40138e67532db631259984a"
+  },
+  "10": {
+   "name": "Pic_panel",
+   "dir": "DefineSprite_127_Pic_panel",
+   "zoom": 8,
+   "logicalSize": [
+    62,
+    63
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      496,
+      504
+     ]
+    }
+   ],
+   "sha256": "32eb4908afa6ce52a4c8b7672de5dabc85868a0ce8bebb359edda8016878ed28"
+  },
+  "12": {
+   "name": "Pic_selectCorner",
+   "dir": "DefineSprite_144_Pic_selectCorner",
+   "zoom": 8,
+   "logicalSize": [
+    16,
+    16
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      128,
+      128
+     ]
+    }
+   ],
+   "sha256": "978ffecb4bf4d3b6e6c58023384161fe6cfc434e67543ef93d5337ffac668cb7"
+  },
+  "13": {
+   "name": "Pic_shader_black",
+   "dir": "DefineSprite_146_Pic_shader_black",
+   "zoom": 8,
+   "logicalSize": [
+    32,
+    32
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      256,
+      256
+     ]
+    }
+   ],
+   "sha256": "7eac5b4681a3c99d8ac1f9bcae1bd8bb6f67c890e7c04970a6c95a30a8712d3c"
+  },
+  "14": {
+   "name": "Pic_tooltip",
+   "dir": "DefineSprite_151_Pic_tooltip",
+   "zoom": 8,
+   "logicalSize": [
+    62,
+    63
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      496,
+      499
+     ]
+    }
+   ],
+   "sha256": "a2b9bd32b4e27628bce5db0472a51719bb5e3bb0ccdb38f50f71383b1723ac19"
+  },
+  "19": {
+   "name": "Pic_achi_bg",
+   "dir": "DefineSprite_80_Pic_achi_bg",
+   "zoom": 8,
+   "logicalSize": [
+    128,
+    128
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1024,
+      1024
+     ]
+    }
+   ],
+   "sha256": "8cf50b3bd45a192d1d99b1593ea7e7373a52f5420175732f9330a089eff6fc86"
+  },
+  "20": {
+   "name": "Help_hand",
+   "dir": "DefineSprite_71_Help_hand",
+   "zoom": 8,
+   "logicalSize": [
+    50,
+    61
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      393,
+      484
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      393,
+      484
+     ]
+    }
+   ],
+   "sha256": "a501da0805829face06de79dd866a71e6d691f0746dc01f6c433821224efe790"
+  },
+  "21": {
+   "name": "Pic_a_closed",
+   "dir": "DefineSprite_78_Pic_a_closed",
+   "zoom": 8,
+   "logicalSize": [
+    129,
+    126
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1025,
+      1002
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      1025,
+      1002
+     ]
+    }
+   ],
+   "sha256": "41bde5c14c9d36b203c62630819cf2b15059f900f07ce72bd1db0ea9a07f945b"
+  },
+  "23": {
+   "name": "Pic_recPlace",
+   "dir": "DefineSprite_136_Pic_recPlace",
+   "zoom": 8,
+   "logicalSize": [
+    46,
+    44
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      368,
+      352
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      368,
+      352
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      368,
+      352
+     ]
+    }
+   ],
+   "sha256": "8004c2a164f0f26ab09c6de647c2ac0afe6cf6c151571bb24eb23f45405d9725"
+  },
+  "32": {
+   "name": "UI_joystick",
+   "dir": "DefineSprite_160_UI_joystick",
+   "zoom": 8,
+   "logicalSize": [
+    128,
+    128
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1024,
+      1024
+     ]
+    }
+   ],
+   "sha256": "6d13aebc5185a7a8ab62147e9f7b812c5628d07e7dc03a2908a5dd809728e2af"
+  },
+  "34": {
+   "name": "ModuleT_rocket",
+   "dir": "DefineSprite_425_ModuleT_rocket",
+   "zoom": 8,
+   "logicalSize": [
+    24,
+    22
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      187,
+      172
+     ]
+    }
+   ],
+   "sha256": "9491d1ac89f88bd9270b76bb5cc3ad8b5e47e68087af912494615d13b5ecf18a"
+  },
+  "37": {
+   "name": "ModuleT_rifle",
+   "dir": "DefineSprite_421_ModuleT_rifle",
+   "zoom": 8,
+   "logicalSize": [
+    24,
+    16
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      189,
+      128
+     ]
+    }
+   ],
+   "sha256": "0eed366af615515e55b89b8b4da7fb4166aeb19fb3afdddae130d9ea175988c1"
+  },
+  "39": {
+   "name": "ModuleT_laser",
+   "dir": "DefineSprite_413_ModuleT_laser",
+   "zoom": 8,
+   "logicalSize": [
+    27,
+    13
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      216,
+      100
+     ]
+    }
+   ],
+   "sha256": "e30c03c27d7ca044c9dd731ef6b084f39baa8e2bce0a73196af44a039f334596"
+  },
+  "41": {
+   "name": "ModuleT_aliengun",
+   "dir": "DefineSprite_404_ModuleT_aliengun",
+   "zoom": 8,
+   "logicalSize": [
+    24,
+    15
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      190,
+      120
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      190,
+      120
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      190,
+      120
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      190,
+      120
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      190,
+      120
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      190,
+      120
+     ]
+    },
+    {
+     "file": "7.png",
+     "size": [
+      190,
+      120
+     ]
+    },
+    {
+     "file": "8.png",
+     "size": [
+      190,
+      120
+     ]
+    },
+    {
+     "file": "9.png",
+     "size": [
+      190,
+      120
+     ]
+    },
+    {
+     "file": "10.png",
+     "size": [
+      190,
+      120
+     ]
+    },
+    {
+     "file": "11.png",
+     "size": [
+      190,
+      120
+     ]
+    }
+   ],
+   "sha256": "dcfa786b2d2dad270d3d47b82794b0257155350495f98dd52415807a8ecd8269"
+  },
+  "45": {
+   "name": "Module_gun",
+   "dir": "DefineSprite_493_Module_gun",
+   "zoom": 8,
+   "logicalSize": [
+    24,
+    16
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      188,
+      121
+     ]
+    }
+   ],
+   "sha256": "d935aba01a4c04ffe877bee5c636f058bb25c5f9cebfb94e94b59a4f3c9102c8"
+  },
+  "46": {
+   "name": "UI_colorpicker",
+   "dir": "DefineSprite_156_UI_colorpicker",
+   "zoom": 8,
+   "logicalSize": [
+    128,
+    2
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1024,
+      16
+     ]
+    }
+   ],
+   "sha256": "45f1eee7b9abfef116d9e5aec8b9efccba9f28a8817ce1b8639fa1f2659dec29"
+  },
+  "47": {
+   "name": "Friend_body",
+   "dir": "DefineSprite_318_Friend_body",
+   "zoom": 8,
+   "logicalSize": [
+    23,
+    30
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      182,
+      240
+     ]
+    }
+   ],
+   "sha256": "50f07f0f2ce10171a4a353fdac2ba2e2bc8a8f18ea2d1b7243550822fca236f0"
+  },
+  "48": {
+   "name": "Friend_hand",
+   "dir": "DefineSprite_320_Friend_hand",
+   "zoom": 8,
+   "logicalSize": [
+    13,
+    18
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      100,
+      141
+     ]
+    }
+   ],
+   "sha256": "8552211070a324b4cbbb0ea0b3e3daa3cb419ea8aced399375df3858d2dbc309"
+  },
+  "49": {
+   "name": "Friend_leg",
+   "dir": "DefineSprite_322_Friend_leg",
+   "zoom": 8,
+   "logicalSize": [
+    23,
+    16
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      179,
+      122
+     ]
+    }
+   ],
+   "sha256": "4151d15f1480c4084c131e9f9e1e591d27fc5a5dc02541607d9aeb7ec3bad02e"
+  },
+  "50": {
+   "name": "Module_rock",
+   "dir": "DefineSprite_496_Module_rock",
+   "zoom": 8,
+   "logicalSize": [
+    20,
+    8
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      160,
+      57
+     ]
+    }
+   ],
+   "sha256": "8dc1d031bc2e0bf5ed662ac70329518dd84d203f4997543909afa005dd298838"
+  },
+  "51": {
+   "name": "ModuleT_cabin",
+   "dir": "DefineSprite_407_ModuleT_cabin",
+   "zoom": 8,
+   "logicalSize": [
+    38,
+    30
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      297,
+      238
+     ]
+    }
+   ],
+   "sha256": "d7158261967e221d201bf518ccc7cc4e3a6fe81a469b5d2855d9eef73c99b297"
+  },
+  "52": {
+   "name": "ModuleT_shield",
+   "dir": "DefineSprite_428_ModuleT_shield",
+   "zoom": 8,
+   "logicalSize": [
+    25,
+    25
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      198,
+      198
+     ]
+    }
+   ],
+   "sha256": "c87337f75a4d93ece3eaa9f06555ed0ad24e3e423c3da3d43b751097d7724693"
+  },
+  "53": {
+   "name": "Module_baseC",
+   "dir": "DefineSprite_465_Module_baseC",
+   "zoom": 8,
+   "logicalSize": [
+    65,
+    63
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "7.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "8.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "9.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "10.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "11.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "12.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "13.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "14.png",
+     "size": [
+      520,
+      503
+     ]
+    },
+    {
+     "file": "15.png",
+     "size": [
+      520,
+      503
+     ]
+    }
+   ],
+   "sha256": "cd5d4b18e58f6bff7f9944394e88d27b4285bfcaa1ac6ee3f48fc46ac29a7fae"
+  },
+  "54": {
+   "name": "ModuleT_fuel",
+   "dir": "DefineSprite_410_ModuleT_fuel",
+   "zoom": 8,
+   "logicalSize": [
+    27,
+    22
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      210,
+      176
+     ]
+    }
+   ],
+   "sha256": "7b0d0b8b2c03dcc2ade9a979e1d5514a3c3c05768f0365063965e98dcbcac24f"
+  },
+  "56": {
+   "name": "Letter_3",
+   "dir": "DefineSprite_983_Letter_3",
+   "zoom": 8,
+   "logicalSize": [
+    65,
+    165
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      520,
+      1318
+     ]
+    }
+   ],
+   "sha256": "cc16189d989e9f26df040703d2c7c3e9bec023b8216a8fd3d64c15fd38246604"
+  },
+  "57": {
+   "name": "Letter_A",
+   "dir": "DefineSprite_985_Letter_A",
+   "zoom": 8,
+   "logicalSize": [
+    39,
+    37
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      310,
+      295
+     ]
+    }
+   ],
+   "sha256": "53e36ea6c8a5840ff4eb3332f73de95ec2409c3df1a7fa079bcd51990bd729eb"
+  },
+  "58": {
+   "name": "Letter_A2",
+   "dir": "DefineSprite_987_Letter_A2",
+   "zoom": 8,
+   "logicalSize": [
+    39,
+    37
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      310,
+      295
+     ]
+    }
+   ],
+   "sha256": "53e36ea6c8a5840ff4eb3332f73de95ec2409c3df1a7fa079bcd51990bd729eb"
+  },
+  "59": {
+   "name": "Letter_E",
+   "dir": "DefineSprite_989_Letter_E",
+   "zoom": 8,
+   "logicalSize": [
+    37,
+    71
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      289,
+      568
+     ]
+    }
+   ],
+   "sha256": "6e90dd14e87e358f4b9145398479ac4e61af2fa3392a20bdd592c53bbbae5d4f"
+  },
+  "60": {
+   "name": "Letter_E2",
+   "dir": "DefineSprite_990_Letter_E2",
+   "zoom": 8,
+   "logicalSize": [
+    37,
+    71
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      289,
+      568
+     ]
+    }
+   ],
+   "sha256": "6e90dd14e87e358f4b9145398479ac4e61af2fa3392a20bdd592c53bbbae5d4f"
+  },
+  "61": {
+   "name": "Letter_G",
+   "dir": "DefineSprite_992_Letter_G",
+   "zoom": 8,
+   "logicalSize": [
+    40,
+    37
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      316,
+      296
+     ]
+    }
+   ],
+   "sha256": "06048c9edb31fc3e1644d9d9142dc37a8142f39f410358678535458090fb17a2"
+  },
+  "62": {
+   "name": "Letter_G2",
+   "dir": "DefineSprite_994_Letter_G2",
+   "zoom": 8,
+   "logicalSize": [
+    49,
+    74
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      388,
+      589
+     ]
+    }
+   ],
+   "sha256": "b5faa5ec18ebd87aa3f8aeb58dbdcd3727286fe3018c388e063a8bec31fc4d60"
+  },
+  "63": {
+   "name": "Letter_I",
+   "dir": "DefineSprite_996_Letter_I",
+   "zoom": 8,
+   "logicalSize": [
+    9,
+    71
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      68,
+      568
+     ]
+    }
+   ],
+   "sha256": "11080adb14e10d9c84b497b38b4577e14c5e736b1d822cb27767c492eb6c3746"
+  },
+  "64": {
+   "name": "Letter_L",
+   "dir": "DefineSprite_998_Letter_L",
+   "zoom": 8,
+   "logicalSize": [
+    40,
+    37
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      316,
+      296
+     ]
+    }
+   ],
+   "sha256": "49535db84a223cdcb51b81080682f92eb1ac97c3f9bd3e84d59f29ba475d4ab9"
+  },
+  "65": {
+   "name": "Letter_S",
+   "dir": "DefineSprite_1000_Letter_S",
+   "zoom": 8,
+   "logicalSize": [
+    40,
+    74
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      314,
+      589
+     ]
+    }
+   ],
+   "sha256": "23f2702d530344de12b9ff542404b27c132b684370b28298cdbe86803b05e102"
+  },
+  "66": {
+   "name": "Letter_X",
+   "dir": "DefineSprite_1002_Letter_X",
+   "zoom": 8,
+   "logicalSize": [
+    48,
+    71
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      380,
+      568
+     ]
+    }
+   ],
+   "sha256": "c89465db05d13f20f4aad47264d64d9fe810f9f8fee0bfb84a6894f31935af62"
+  },
+  "67": {
+   "name": "Letter_Y",
+   "dir": "DefineSprite_1004_Letter_Y",
+   "zoom": 8,
+   "logicalSize": [
+    47,
+    71
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      375,
+      568
+     ]
+    }
+   ],
+   "sha256": "55de7241a33518dcc5f7d115d8679893b035756433ae724f07dbe05bee60d170"
+  },
+  "69": {
+   "name": "GA_cell",
+   "dir": "DefineSprite_326_GA_cell",
+   "zoom": 8,
+   "logicalSize": [
+    58,
+    58
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      464,
+      464
+     ]
+    }
+   ],
+   "sha256": "e458054616a8b56b348715d6b2bdf304f39a228434ff383490d6bada5f44317d"
+  },
+  "70": {
+   "name": "GA_lockedCell",
+   "dir": "DefineSprite_330_GA_lockedCell",
+   "zoom": 8,
+   "logicalSize": [
+    45,
+    45
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      356,
+      356
+     ]
+    }
+   ],
+   "sha256": "6a95843561fda9aa2640257b5f9a3a3b1cb52bf18b41026b08f6f572f9776426"
+  },
+  "72": {
+   "name": "Help_circle_g",
+   "dir": "DefineSprite_367_Help_circle_g",
+   "zoom": 8,
+   "logicalSize": [
+    98,
+    14
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      778,
+      111
+     ]
+    }
+   ],
+   "sha256": "e153fc03a7b57966ecac91bf33fb8af1caca2eea8f4fa8ffc0a30dcabcf95c6e"
+  },
+  "73": {
+   "name": "Help_circle_r",
+   "dir": "DefineSprite_369_Help_circle_r",
+   "zoom": 8,
+   "logicalSize": [
+    98,
+    14
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      778,
+      111
+     ]
+    }
+   ],
+   "sha256": "d2a6824f0e014397a47598d846453f9dbd1c780def648751d40d99384cd294e7"
+  },
+  "74": {
+   "name": "Help_circle_w",
+   "dir": "DefineSprite_371_Help_circle_w",
+   "zoom": 8,
+   "logicalSize": [
+    98,
+    14
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      778,
+      111
+     ]
+    }
+   ],
+   "sha256": "53dd364825bfa42a10eb04ebb0d8cfe6c27a54fab10985fa18c11dc86a173346"
+  },
+  "75": {
+   "name": "UI_module_hl",
+   "dir": "DefineSprite_775_UI_module_hl",
+   "zoom": 8,
+   "logicalSize": [
+    56,
+    56
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      448,
+      448
+     ]
+    }
+   ],
+   "sha256": "e39efd4a550d7f68599dae5af5ea31bd2009007796add1ba0ed971d8096eae2b"
+  },
+  "76": {
+   "name": "GA_noise",
+   "dir": "DefineSprite_333_GA_noise",
+   "zoom": 8,
+   "logicalSize": [
+    64,
+    64
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      512,
+      512
+     ]
+    }
+   ],
+   "sha256": "68fa2758a5ed0147325f02da57f24fbffaed483dc657516cb4f08c0a78c26aee"
+  },
+  "78": {
+   "name": "UI_map_portr",
+   "dir": "DefineSprite_770_UI_map_portr",
+   "zoom": 8,
+   "logicalSize": [
+    59,
+    80
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      468,
+      636
+     ]
+    }
+   ],
+   "sha256": "7b894e070893d8037d5e1d30fcecf5d507ca53efa1072c07db3bdfe0465d729a"
+  },
+  "79": {
+   "name": "Ship_engine",
+   "dir": "DefineSprite_606_Ship_engine",
+   "zoom": 8,
+   "logicalSize": [
+    8,
+    32
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      64,
+      256
+     ]
+    }
+   ],
+   "sha256": "2a85a4ae5c93f34b0b172f0856bdcb9acaf18cf2fb03ae53f88cb965b913ba05"
+  },
+  "80": {
+   "name": "GA_groundPart",
+   "dir": "DefineSprite_328_GA_groundPart",
+   "zoom": 8,
+   "logicalSize": [
+    29,
+    29
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      230,
+      229
+     ]
+    }
+   ],
+   "sha256": "07b9c9c9f63a4564ebcd4c35f23077be222762139073d2e167ca79c6c4072bc2"
+  },
+  "82": {
+   "name": "Bullet_1",
+   "dir": "DefineSprite_204_Bullet_1",
+   "zoom": 8,
+   "logicalSize": [
+    9,
+    8
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "7.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "8.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "9.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "10.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "11.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "12.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "13.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "14.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "15.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "16.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "17.png",
+     "size": [
+      66,
+      64
+     ]
+    },
+    {
+     "file": "18.png",
+     "size": [
+      66,
+      64
+     ]
+    }
+   ],
+   "sha256": "ece1bb3f985af02721654337134046b74f1f76adbf7422e48e66392f964c8aec"
+  },
+  "83": {
+   "name": "Pic_meleBeam",
+   "dir": "DefineSprite_570_Pic_meleBeam",
+   "zoom": 8,
+   "logicalSize": [
+    16,
+    8
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      128,
+      64
+     ]
+    }
+   ],
+   "sha256": "a83b08309e75df373ec1bc5255123260df6979e3ed6d6c90ad99be901b9e2c81"
+  },
+  "84": {
+   "name": "Pic_hpBar",
+   "dir": "DefineSprite_553_Pic_hpBar",
+   "zoom": 8,
+   "logicalSize": [
+    3,
+    14
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      24,
+      112
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      24,
+      112
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      24,
+      112
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      24,
+      112
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      24,
+      112
+     ]
+    }
+   ],
+   "sha256": "12c7c27df848d67f31cde81dba02a2d328acf09624e9ad0663c4121ab7aa588a"
+  },
+  "85": {
+   "name": "Pic_explodeMod",
+   "dir": "DefineSprite_536_Pic_explodeMod",
+   "zoom": 8,
+   "logicalSize": [
+    63,
+    60
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      498,
+      478
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      498,
+      478
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      498,
+      478
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      498,
+      478
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      498,
+      478
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      498,
+      478
+     ]
+    },
+    {
+     "file": "7.png",
+     "size": [
+      498,
+      478
+     ]
+    },
+    {
+     "file": "8.png",
+     "size": [
+      498,
+      478
+     ]
+    },
+    {
+     "file": "9.png",
+     "size": [
+      498,
+      478
+     ]
+    },
+    {
+     "file": "10.png",
+     "size": [
+      498,
+      478
+     ]
+    }
+   ],
+   "sha256": "92c159ff154d5b961309cd7f5a25bc81e7d9c97e06bf1db19a48f8d47149d131"
+  },
+  "86": {
+   "name": "Bullet_beam",
+   "dir": "DefineSprite_223_Bullet_beam",
+   "zoom": 8,
+   "logicalSize": [
+    31,
+    17
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "7.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "8.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "9.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "10.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "11.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "12.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "13.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "14.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "15.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "16.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "17.png",
+     "size": [
+      242,
+      130
+     ]
+    },
+    {
+     "file": "18.png",
+     "size": [
+      242,
+      130
+     ]
+    }
+   ],
+   "sha256": "366030d416abe99d8f8537ef366450b494304a585cb039a36247014d3415aa32"
+  },
+  "87": {
+   "name": "Bullet_shoot",
+   "dir": "DefineSprite_226_Bullet_shoot",
+   "zoom": 8,
+   "logicalSize": [
+    17,
+    17
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      134,
+      130
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      134,
+      130
+     ]
+    }
+   ],
+   "sha256": "7c21c73ccc731fbce5ac6fdeab43a8aec5079131730f843e2faae431cee024fa"
+  },
+  "88": {
+   "name": "Pic_expl_s",
+   "dir": "DefineSprite_514_Pic_expl_s",
+   "zoom": 8,
+   "logicalSize": [
+    67,
+    67
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      529,
+      529
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      529,
+      529
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      529,
+      529
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      529,
+      529
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      529,
+      529
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      529,
+      529
+     ]
+    },
+    {
+     "file": "7.png",
+     "size": [
+      529,
+      529
+     ]
+    },
+    {
+     "file": "8.png",
+     "size": [
+      529,
+      529
+     ]
+    }
+   ],
+   "sha256": "b7b44019d832086fd78fd20c54b9f60db9a587409d098051a2e52300c135f394"
+  },
+  "89": {
+   "name": "Pic_fire",
+   "dir": "DefineSprite_541_Pic_fire",
+   "zoom": 8,
+   "logicalSize": [
+    64,
+    64
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      511,
+      511
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      511,
+      511
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      511,
+      511
+     ]
+    }
+   ],
+   "sha256": "3b833b502ca1a75fd8515605294b62baf61ea76b7660605f379908eb82fb8c9d"
+  },
+  "90": {
+   "name": "Pic_explod_small",
+   "dir": "DefineSprite_525_Pic_explod_small",
+   "zoom": 8,
+   "logicalSize": [
+    45,
+    43
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      356,
+      340
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      356,
+      340
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      356,
+      340
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      356,
+      340
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      356,
+      340
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      356,
+      340
+     ]
+    }
+   ],
+   "sha256": "a994f29d7d8fdaeadfd3ca790179390eec3c7f172c64f26f26527efce15bc529"
+  },
+  "91": {
+   "name": "Exposion_big_g",
+   "dir": "DefineSprite_312_Exposion_big_g",
+   "zoom": 8,
+   "logicalSize": [
+    68,
+    67
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      538,
+      532
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      538,
+      532
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      538,
+      532
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      538,
+      532
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      538,
+      532
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      538,
+      532
+     ]
+    },
+    {
+     "file": "7.png",
+     "size": [
+      538,
+      532
+     ]
+    },
+    {
+     "file": "8.png",
+     "size": [
+      538,
+      532
+     ]
+    }
+   ],
+   "sha256": "63b0518e424ff8db3ae86797db4ff43c376acce4165e901e23902fe95fd1e48a"
+  },
+  "92": {
+   "name": "Pic_ringRed",
+   "dir": "DefineSprite_573_Pic_ringRed",
+   "zoom": 8,
+   "logicalSize": [
+    64,
+    64
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      512,
+      512
+     ]
+    }
+   ],
+   "sha256": "56c479a41808677e51fa68f0814c068bca22ac580fb7ffd54a9de8eea20aab63"
+  },
+  "93": {
+   "name": "Pic_ringWhite",
+   "dir": "DefineSprite_572_Pic_ringWhite",
+   "zoom": 8,
+   "logicalSize": [
+    32,
+    32
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      256,
+      256
+     ]
+    }
+   ],
+   "sha256": "38041007efdc8969cfac607b55ad6048ba97d50719943d289207ab96c1d9f41c"
+  },
+  "94": {
+   "name": "Pic_grid",
+   "dir": "DefineSprite_547_Pic_grid",
+   "zoom": 8,
+   "logicalSize": [
+    67,
+    67
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      536,
+      536
+     ]
+    }
+   ],
+   "sha256": "5e90e70845b1f135674bcf9c7ec5bd0cd2a1f1aa1d06ef2cb11bcedb56bb3b71"
+  },
+  "95": {
+   "name": "Pic_mapLine",
+   "dir": "DefineSprite_560_Pic_mapLine",
+   "zoom": 8,
+   "logicalSize": [
+    58,
+    2
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      464,
+      16
+     ]
+    }
+   ],
+   "sha256": "9374fcc3074e0c513863ea0d6878198e62a06f936688900bd9d0da6da16e26d5"
+  },
+  "97": {
+   "name": "UI_shipPoint",
+   "dir": "DefineSprite_780_UI_shipPoint",
+   "zoom": 8,
+   "logicalSize": [
+    31,
+    30
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      248,
+      236
+     ]
+    }
+   ],
+   "sha256": "c752db07a993efcb8a94dfe90bb9061dd9e577002252abb2ceb4a7b452576bd7"
+  },
+  "98": {
+   "name": "UI_targBad",
+   "dir": "DefineSprite_785_UI_targBad",
+   "zoom": 8,
+   "logicalSize": [
+    15,
+    31
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      120,
+      248
+     ]
+    }
+   ],
+   "sha256": "3d82768b17853bc3672f4a576e5ecfe444149653aa9b25968ce340177b8a1836"
+  },
+  "99": {
+   "name": "UI_targGood",
+   "dir": "DefineSprite_787_UI_targGood",
+   "zoom": 8,
+   "logicalSize": [
+    15,
+    31
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      120,
+      248
+     ]
+    }
+   ],
+   "sha256": "678bf8425eeb917ad45e99e04dd179e67d9a5a3815868fa8dcfa97a0d3893f04"
+  },
+  "106": {
+   "name": "Pic_cristal",
+   "dir": "DefineSprite_505_Pic_cristal",
+   "zoom": 8,
+   "logicalSize": [
+    23,
+    21
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      182,
+      163
+     ]
+    }
+   ],
+   "sha256": "11df2acc46f50253e62eb3593bc0c66ec9788e0b9bf0399c4bcb0e8966c52d65"
+  },
+  "107": {
+   "name": "Ship_droid_1",
+   "dir": "DefineSprite_593_Ship_droid_1",
+   "zoom": 8,
+   "logicalSize": [
+    33,
+    33
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      263,
+      262
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      263,
+      262
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      263,
+      262
+     ]
+    }
+   ],
+   "sha256": "d86a282e4e241ff37635e4d5b4be3ca42cb4112db5931721a102474787f5e487"
+  },
+  "108": {
+   "name": "Ship_zahvat",
+   "dir": "DefineSprite_612_Ship_zahvat",
+   "zoom": 8,
+   "logicalSize": [
+    20,
+    26
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      159,
+      206
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      159,
+      206
+     ]
+    }
+   ],
+   "sha256": "394a6fa055ffbd9329846662af45054b0cab7f86033ace83ce6edb8586376246"
+  },
+  "109": {
+   "name": "Ship_zahvat_line",
+   "dir": "DefineSprite_614_Ship_zahvat_line",
+   "zoom": 8,
+   "logicalSize": [
+    8,
+    6
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      64,
+      48
+     ]
+    }
+   ],
+   "sha256": "2f52894883f5a70646f6eed7b074efa9ac6d5e52946c31a098bb79cfd2805129"
+  },
+  "110": {
+   "name": "Module_base_c",
+   "dir": "DefineSprite_467_Module_base_c",
+   "zoom": 8,
+   "logicalSize": [
+    52,
+    50
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      416,
+      400
+     ]
+    }
+   ],
+   "sha256": "3d0cd1e745d8cffa474fe0abb0b7ca4be9db7aa5a7558f8d9fc35e8378c242e9"
+  },
+  "111": {
+   "name": "Module_shield_f",
+   "dir": "DefineSprite_498_Module_shield_f",
+   "zoom": 8,
+   "logicalSize": [
+    16,
+    64
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      128,
+      512
+     ]
+    }
+   ],
+   "sha256": "c3c8c103cc9d1c90137b554cf096a546a9a08b3488c9a151db5bd80900a97d63"
+  },
+  "112": {
+   "name": "UI_fuelBar",
+   "dir": "DefineSprite_757_UI_fuelBar",
+   "zoom": 8,
+   "logicalSize": [
+    16,
+    4
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      128,
+      32
+     ]
+    }
+   ],
+   "sha256": "badda0e7a0d884efa957e63d3605c022f55be415544cebedfdf3312d6a77cfbd"
+  },
+  "113": {
+   "name": "UI_fuelOuter",
+   "dir": "DefineSprite_759_UI_fuelOuter",
+   "zoom": 8,
+   "logicalSize": [
+    30,
+    63
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      240,
+      503
+     ]
+    }
+   ],
+   "sha256": "5a4be2efc7eb1f57e59e86f2b96d390dcfd9f4c209829f58d32671e1dc9dc840"
+  },
+  "114": {
+   "name": "UI_fuelTop",
+   "dir": "DefineSprite_764_UI_fuelTop",
+   "zoom": 8,
+   "logicalSize": [
+    76,
+    10
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      604,
+      80
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      604,
+      80
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      604,
+      80
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      604,
+      80
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      604,
+      80
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      604,
+      80
+     ]
+    },
+    {
+     "file": "7.png",
+     "size": [
+      604,
+      80
+     ]
+    },
+    {
+     "file": "8.png",
+     "size": [
+      604,
+      80
+     ]
+    }
+   ],
+   "sha256": "96d71fd51c8b132f5ec840387ef409673237cabdfcc41d67b4b30ec437c8094f"
+  },
+  "115": {
+   "name": "UI_hang_portr",
+   "dir": "DefineSprite_767_UI_hang_portr",
+   "zoom": 8,
+   "logicalSize": [
+    58,
+    80
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      461,
+      636
+     ]
+    }
+   ],
+   "sha256": "61a94d7b4041363ce12ea6bfa303a6b46685a82c2c9bab4bb7ea64ad83fef62f"
+  },
+  "116": {
+   "name": "Lair_pipes",
+   "dir": "DefineSprite_384_Lair_pipes",
+   "zoom": 8,
+   "logicalSize": [
+    63,
+    31
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      500,
+      244
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      500,
+      244
+     ]
+    }
+   ],
+   "sha256": "659fdc706fd59b4f215e19d772632c4c97d1b9a882c342234fe92eabb04ee813"
+  },
+  "117": {
+   "name": "Lair_t_bot",
+   "dir": "DefineSprite_398_Lair_t_bot",
+   "zoom": 8,
+   "logicalSize": [
+    46,
+    47
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      364,
+      375
+     ]
+    }
+   ],
+   "sha256": "79d8bcc008dff71018bdee5bef6d71b6670a57cfd747968af735a56e18703f83"
+  },
+  "118": {
+   "name": "Lair_tp",
+   "dir": "DefineSprite_401_Lair_tp",
+   "zoom": 8,
+   "logicalSize": [
+    62,
+    42
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      490,
+      334
+     ]
+    }
+   ],
+   "sha256": "d79bd7817dcd9cd16ca244cbfc78a2d135d6823a14dc18fb61889e975f94648a"
+  },
+  "119": {
+   "name": "Module_eng_fire",
+   "dir": "DefineSprite_489_Module_eng_fire",
+   "zoom": 8,
+   "logicalSize": [
+    25,
+    29
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      193,
+      225
+     ]
+    }
+   ],
+   "sha256": "6ac7aaba748844f1e30204fd854bff016eaaa450e779d181681392e454136109"
+  },
+  "120": {
+   "name": "BGG_1",
+   "dir": "DefineSprite_184_BGG_1",
+   "zoom": 8,
+   "logicalSize": [
+    1,
+    1
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1,
+      1
+     ]
+    }
+   ],
+   "sha256": "c3087446afe87c5da27035fd77db71f3d9911966b3cd33a452f80d731fbf8159"
+  },
+  "121": {
+   "name": "Lair_egg",
+   "dir": "DefineSprite_374_Lair_egg",
+   "zoom": 8,
+   "logicalSize": [
+    48,
+    46
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      382,
+      363
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      382,
+      363
+     ]
+    }
+   ],
+   "sha256": "a463bc089a415c0265d6aec9a24b48ba6a9d4e0d4304b80482a8aa4d2aa9282e"
+  },
+  "122": {
+   "name": "Lair_shoot",
+   "dir": "DefineSprite_394_Lair_shoot",
+   "zoom": 8,
+   "logicalSize": [
+    39,
+    43
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      308,
+      344
+     ]
+    }
+   ],
+   "sha256": "2604952444e5540309ac4ddc494946c4ab92b6ca1cbc6c163daf8f1439eb5eb4"
+  },
+  "123": {
+   "name": "Lair_shield",
+   "dir": "DefineSprite_392_Lair_shield",
+   "zoom": 8,
+   "logicalSize": [
+    63,
+    63
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      500,
+      497
+     ]
+    }
+   ],
+   "sha256": "67038c348da9003523fd7d845ecb07778841cacc2a6e0aa5f478352ec872d4a8"
+  },
+  "124": {
+   "name": "Pic_flash",
+   "dir": "DefineSprite_543_Pic_flash",
+   "zoom": 8,
+   "logicalSize": [
+    128,
+    16
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1024,
+      128
+     ]
+    }
+   ],
+   "sha256": "05186d93b1297be2f86d5dcd821b57ad8027eaef0e3516a6833a334c8683d96b"
+  },
+  "125": {
+   "name": "Pic_flashMid",
+   "dir": "DefineSprite_545_Pic_flashMid",
+   "zoom": 8,
+   "logicalSize": [
+    64,
+    64
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      512,
+      512
+     ]
+    }
+   ],
+   "sha256": "03d290f32aa60260fc90bdd294af9e88d51c1895755445d0b616572cb369fc15"
+  },
+  "126": {
+   "name": "Lair_pipes2",
+   "dir": "DefineSprite_388_Lair_pipes2",
+   "zoom": 8,
+   "logicalSize": [
+    64,
+    63
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      506,
+      500
+     ]
+    }
+   ],
+   "sha256": "e09f5fd4965733748c3bf2d9ee0bd80ba893d87a094ff8b2c06951d50ec75560"
+  },
+  "127": {
+   "name": "Lair_pipesS",
+   "dir": "DefineSprite_390_Lair_pipesS",
+   "zoom": 8,
+   "logicalSize": [
+    29,
+    57
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      230,
+      452
+     ]
+    }
+   ],
+   "sha256": "7ece14e8868cc8fc8abbd940594b8e11195b91813b4abf93eecb7d34ac7d1428"
+  },
+  "128": {
+   "name": "UI_trash",
+   "dir": "DefineSprite_790_UI_trash",
+   "zoom": 8,
+   "logicalSize": [
+    40,
+    40
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      320,
+      320
+     ]
+    }
+   ],
+   "sha256": "55ae170c23d0150efc4f995efc4a2f6d72ac5d3a3c36cd17c6f5d41e5ff1beb1"
+  },
+  "129": {
+   "name": "UI_trashFrame",
+   "dir": "DefineSprite_792_UI_trashFrame",
+   "zoom": 8,
+   "logicalSize": [
+    56,
+    56
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      448,
+      448
+     ]
+    }
+   ],
+   "sha256": "88b20cacd5100ab72db3827139e60bc53eaf228a217ce8fbe96385530260cb70"
+  },
+  "130": {
+   "name": "UI_coin",
+   "dir": "DefineSprite_729_UI_coin",
+   "zoom": 8,
+   "logicalSize": [
+    15,
+    13
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      114,
+      101
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      114,
+      101
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      114,
+      101
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      114,
+      101
+     ]
+    }
+   ],
+   "sha256": "7245a329c47df7b40737ecd0286351100afa49379ca71689a36d70fa7a2ca4ef"
+  },
+  "131": {
+   "name": "UI_cryst_bg",
+   "dir": "DefineSprite_731_UI_cryst_bg",
+   "zoom": 8,
+   "logicalSize": [
+    123,
+    26
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      983,
+      208
+     ]
+    }
+   ],
+   "sha256": "a2cf86b0e9551f3f75f13d3a373d17b942ce47645ce66dd6df8de2ef43b945b5"
+  },
+  "132": {
+   "name": "Ship_magnet",
+   "dir": "DefineSprite_608_Ship_magnet",
+   "zoom": 8,
+   "logicalSize": [
+    26,
+    26
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      208,
+      208
+     ]
+    }
+   ],
+   "sha256": "a4a6233b5f1c90d3a3d962574efedfd43ee118db07582395445729e8d8fbe03e"
+  },
+  "133": {
+   "name": "Friend_arm",
+   "dir": "DefineSprite_314_Friend_arm",
+   "zoom": 8,
+   "logicalSize": [
+    12,
+    13
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      95,
+      100
+     ]
+    }
+   ],
+   "sha256": "c80c9b55c4099a882d2a467f5a1201725dc2b0d86b0d7e98c4c1b776eb8782f5"
+  },
+  "134": {
+   "name": "Friend_arm2",
+   "dir": "DefineSprite_316_Friend_arm2",
+   "zoom": 8,
+   "logicalSize": [
+    32,
+    13
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      249,
+      99
+     ]
+    }
+   ],
+   "sha256": "e79dad402e7d072fcddae5814ee200e81954f30a25d853bc318d43100dc60e11"
+  },
+  "135": {
+   "name": "Res_container",
+   "dir": "DefineSprite_584_Res_container",
+   "zoom": 8,
+   "logicalSize": [
+    57,
+    54
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      453,
+      432
+     ]
+    }
+   ],
+   "sha256": "2dda3bdc40bce843fa8248f883c347df7e2cd71873d4ccbdb28a89fe1ef80b6d"
+  },
+  "136": {
+   "name": "Res_container_o",
+   "dir": "DefineSprite_586_Res_container_o",
+   "zoom": 8,
+   "logicalSize": [
+    49,
+    42
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      386,
+      330
+     ]
+    }
+   ],
+   "sha256": "4c62b60d738afd8df755b1bf8abcf33b67b4d554b86dda6544c66ca5745baa24"
+  },
+  "138": {
+   "name": "ModuleT_shield2",
+   "dir": "DefineSprite_431_ModuleT_shield2",
+   "zoom": 8,
+   "logicalSize": [
+    25,
+    25
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      198,
+      198
+     ]
+    }
+   ],
+   "sha256": "cfeeb717484567ee707dd2f3c8e5ac17efc90e60a48139eaefc2da682d6a0a95"
+  },
+  "139": {
+   "name": "Pic_craft_b",
+   "dir": "DefineSprite_1032_Pic_craft_b",
+   "zoom": 8,
+   "logicalSize": [
+    175,
+    52
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1397,
+      409
+     ]
+    }
+   ],
+   "sha256": "9c142b477f49e40fab11660ba5c575046ff7026c4ed5555a0e65b640f6dfb779"
+  },
+  "140": {
+   "name": "Pic_craft_h1",
+   "dir": "DefineSprite_1034_Pic_craft_h1",
+   "zoom": 8,
+   "logicalSize": [
+    86,
+    20
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      683,
+      159
+     ]
+    }
+   ],
+   "sha256": "a03a2b6a7f3ecc0e97b74856958f4b8388705e5d055698bee905fc44a7bdf095"
+  },
+  "141": {
+   "name": "Pic_craft_h2",
+   "dir": "DefineSprite_1036_Pic_craft_h2",
+   "zoom": 8,
+   "logicalSize": [
+    56,
+    21
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      448,
+      166
+     ]
+    }
+   ],
+   "sha256": "9b90326fd33c68bd95477a12f07635a5586eaa315fc47a946964ac82a9570535"
+  },
+  "142": {
+   "name": "Pic_craft_h3",
+   "dir": "DefineSprite_1038_Pic_craft_h3",
+   "zoom": 8,
+   "logicalSize": [
+    78,
+    38
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      620,
+      298
+     ]
+    }
+   ],
+   "sha256": "3d3d17f5a21f3fd5621cbe7d3537912882f31dcdc093cc6ccf7d83679383a8ad"
+  },
+  "148": {
+   "name": "UI_capacityIcon",
+   "dir": "DefineSprite_1093_UI_capacityIcon",
+   "zoom": 8,
+   "logicalSize": [
+    29,
+    25
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      232,
+      200
+     ]
+    }
+   ],
+   "sha256": "1fd8fe9eed1a6f0067c273713a0e774e89acbdb9cf43e12c43e81ce90b55e6dd"
+  },
+  "149": {
+   "name": "UI_fuelIcon",
+   "dir": "DefineSprite_1096_UI_fuelIcon",
+   "zoom": 8,
+   "logicalSize": [
+    21,
+    25
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      163,
+      200
+     ]
+    }
+   ],
+   "sha256": "49ccfa3d55457c4fea52df3cc0cc6ffabf2fbf0723d8c8c7433eb61eb9e0daaa"
+  },
+  "150": {
+   "name": "UI_pilotsIcon",
+   "dir": "DefineSprite_1108_UI_pilotsIcon",
+   "zoom": 8,
+   "logicalSize": [
+    30,
+    25
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      237,
+      200
+     ]
+    }
+   ],
+   "sha256": "569efbc3da55028ac7587bef1264916e81685c10b2e746f8dead10458e4ed1ae"
+  },
+  "151": {
+   "name": "Res_B",
+   "dir": "DefineSprite_1077_Res_B",
+   "zoom": 8,
+   "logicalSize": [
+    31,
+    31
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      244,
+      244
+     ]
+    }
+   ],
+   "sha256": "1c1fe40b3bc844072f21efa7336a2760f532cd9f4ba2fd477e0fbd557b459b85"
+  },
+  "152": {
+   "name": "Res_G",
+   "dir": "DefineSprite_1080_Res_G",
+   "zoom": 8,
+   "logicalSize": [
+    31,
+    26
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      244,
+      204
+     ]
+    }
+   ],
+   "sha256": "34f83cf72916ff2fa4e96ff2f9dbdb65e0d7fd71ec43394967da17df2a69e0df"
+  },
+  "153": {
+   "name": "Res_R",
+   "dir": "DefineSprite_1083_Res_R",
+   "zoom": 8,
+   "logicalSize": [
+    30,
+    30
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      240,
+      239
+     ]
+    }
+   ],
+   "sha256": "7f60b24daa3b50df4eda16c605bbe1f2ed258c2be65180d6812b2d679c96ebc6"
+  },
+  "156": {
+   "name": "UI_eng_portr",
+   "dir": "DefineSprite_755_UI_eng_portr",
+   "zoom": 8,
+   "logicalSize": [
+    58,
+    80
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      460,
+      636
+     ]
+    }
+   ],
+   "sha256": "2773b2ee487f3a0a23ce82f53c82623c4682c6050e0eba1980812b4f33b70e42"
+  },
+  "157": {
+   "name": "Pic_groundDestroy",
+   "dir": "DefineSprite_1072_Pic_groundDestroy",
+   "zoom": 8,
+   "logicalSize": [
+    62,
+    62
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      496,
+      496
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      496,
+      496
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      496,
+      496
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      496,
+      496
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      496,
+      496
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      496,
+      496
+     ]
+    }
+   ],
+   "sha256": "7fd7bcdd0d41991fb3403014d98e36a53d1bca14bc94e56eaa29962d25716cdc"
+  },
+  "159": {
+   "name": "Ship_eff_razryad",
+   "dir": "DefineSprite_602_Ship_eff_razryad",
+   "zoom": 8,
+   "logicalSize": [
+    50,
+    52
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      400,
+      410
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      400,
+      410
+     ]
+    },
+    {
+     "file": "3.png",
+     "size": [
+      400,
+      410
+     ]
+    },
+    {
+     "file": "4.png",
+     "size": [
+      400,
+      410
+     ]
+    },
+    {
+     "file": "5.png",
+     "size": [
+      400,
+      410
+     ]
+    },
+    {
+     "file": "6.png",
+     "size": [
+      400,
+      410
+     ]
+    },
+    {
+     "file": "7.png",
+     "size": [
+      400,
+      410
+     ]
+    },
+    {
+     "file": "8.png",
+     "size": [
+      400,
+      410
+     ]
+    }
+   ],
+   "sha256": "a9c0ff76d47ba6ac5ba0358406b23ea1401adf618a7e1c1a53b800c6deab44e7"
+  },
+  "163": {
+   "name": "ModuleT_plasma",
+   "dir": "DefineSprite_417_ModuleT_plasma",
+   "zoom": 8,
+   "logicalSize": [
+    26,
+    15
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      202,
+      119
+     ]
+    }
+   ],
+   "sha256": "3b225a65820ef085fedcb2b9cdf42eeeda54fd46e81f7f46fade8a33302a91c1"
+  },
+  "164": {
+   "name": "Shop_price_crystal",
+   "dir": "DefineSprite_620_Shop_price_crystal",
+   "zoom": 8,
+   "logicalSize": [
+    61,
+    21
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      488,
+      163
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      488,
+      163
+     ]
+    }
+   ],
+   "sha256": "f0d2f3c578b6619feed8b031d5ddab09277de314871af15bac37502abe89db25"
+  },
+  "165": {
+   "name": "UI_new",
+   "dir": "DefineSprite_777_UI_new",
+   "zoom": 8,
+   "logicalSize": [
+    31,
+    15
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      248,
+      120
+     ]
+    }
+   ],
+   "sha256": "f172464bc3ed0b7bc2302f57e3235c74c7b051cff481a4f6068f358ab4a3c909"
+  },
+  "166": {
+   "name": "UI_shop_portr",
+   "dir": "DefineSprite_783_UI_shop_portr",
+   "zoom": 8,
+   "logicalSize": [
+    58,
+    80
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      460,
+      636
+     ]
+    }
+   ],
+   "sha256": "1d55556b255e6cc2814c58b828b9ad18f19499d571ce698b13e074139a8da0b3"
+  },
+  "167": {
+   "name": "UI_mech_portr",
+   "dir": "DefineSprite_773_UI_mech_portr",
+   "zoom": 8,
+   "logicalSize": [
+    58,
+    80
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      460,
+      636
+     ]
+    }
+   ],
+   "sha256": "8eb107c8096051f18f1ecd6aa4020229dfe6bb65b70bfbf9493ca45e76167928"
+  },
+  "176": {
+   "name": "Lair_eye",
+   "dir": "DefineSprite_377_Lair_eye",
+   "zoom": 8,
+   "logicalSize": [
+    63,
+    53
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      502,
+      420
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      502,
+      420
+     ]
+    }
+   ],
+   "sha256": "aeef7986088750528028061741c518dfa8573f851038b8ed41e17a7d8909cb8a"
+  },
+  "177": {
+   "name": "Lair_past",
+   "dir": "DefineSprite_381_Lair_past",
+   "zoom": 8,
+   "logicalSize": [
+    61,
+    61
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      488,
+      487
+     ]
+    }
+   ],
+   "sha256": "b7ea920eb4a0f28e70c1e614491a4dc83275d8b5abc2b3e3aec199aacef45714"
+  },
+  "178": {
+   "name": "Pic_mapItems",
+   "dir": "DefineSprite_558_Pic_mapItems",
+   "zoom": 8,
+   "logicalSize": [
+    58,
+    63
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      464,
+      504
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      464,
+      504
+     ]
+    }
+   ],
+   "sha256": "40b035b6dc51a4c54a3e41cd50b502dc59f3e50f1b70b63069c922503e45e1ec"
+  },
+  "179": {
+   "name": "Pic_lock",
+   "dir": "DefineSprite_555_Pic_lock",
+   "zoom": 8,
+   "logicalSize": [
+    26,
+    32
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      203,
+      250
+     ]
+    }
+   ],
+   "sha256": "47e13fa1b787aaa005c77e1aa78b43c7b92a552496c332bba9701287511aaf92"
+  },
+  "180": {
+   "name": "Pic_zub",
+   "dir": "DefineSprite_582_Pic_zub",
+   "zoom": 8,
+   "logicalSize": [
+    64,
+    17
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      508,
+      130
+     ]
+    }
+   ],
+   "sha256": "54783824af146328e19843af0537852b6278e2a3874fb315f1b17590dc47a377"
+  },
+  "181": {
+   "name": "Pic_people",
+   "dir": "DefineSprite_1074_Pic_people",
+   "zoom": 8,
+   "logicalSize": [
+    5,
+    9
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      35,
+      71
+     ]
+    }
+   ],
+   "sha256": "5b2e6c441f6b06d4db22060a003f53197155580946d014f0c76e46354f203487"
+  },
+  "183": {
+   "name": "Pic_alienTaker",
+   "dir": "DefineSprite_503_Pic_alienTaker",
+   "zoom": 8,
+   "logicalSize": [
+    61,
+    61
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      482,
+      482
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      482,
+      482
+     ]
+    }
+   ],
+   "sha256": "4853719fc5e39d490f7fbb5e91e3751440a4dff195ce398eb392b0c1ef3ce2b8"
+  },
+  "184": {
+   "name": "Lair_link",
+   "dir": "DefineSprite_379_Lair_link",
+   "zoom": 8,
+   "logicalSize": [
+    124,
+    29
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      992,
+      228
+     ]
+    }
+   ],
+   "sha256": "24da0be1458689bc5f1eb1e06701e2e24dc48ecfb1ef55ccd90c64c0b661558e"
+  },
+  "185": {
+   "name": "UI_planetIcon",
+   "dir": "DefineSprite_1110_UI_planetIcon",
+   "zoom": 8,
+   "logicalSize": [
+    22,
+    22
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      174,
+      174
+     ]
+    }
+   ],
+   "sha256": "c6c144d048c06352d7eee43d3292d029f37e0b8394d01388aef66f1fb53b0a9b"
+  },
+  "186": {
+   "name": "Pic_spy_fly",
+   "dir": "DefineSprite_575_Pic_spy_fly",
+   "zoom": 8,
+   "logicalSize": [
+    128,
+    19
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1019,
+      148
+     ]
+    }
+   ],
+   "sha256": "c898dc95b05f230941e750087c784912103fffc844d19cead00fc0bcf7254a6b"
+  },
+  "187": {
+   "name": "Pic_spy_in",
+   "dir": "DefineSprite_577_Pic_spy_in",
+   "zoom": 8,
+   "logicalSize": [
+    61,
+    58
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      487,
+      463
+     ]
+    }
+   ],
+   "sha256": "e550ec7e291484afac2c163fbcfa72142203435a3d5bf4f4ab6699c9a9387305"
+  },
+  "188": {
+   "name": "Alien_spy_head",
+   "dir": "DefineSprite_183_Alien_spy_head",
+   "zoom": 8,
+   "logicalSize": [
+    51,
+    19
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      404,
+      148
+     ]
+    }
+   ],
+   "sha256": "cd5444228e1c23f42b4f29df81c226f96692436c1cef189d34d62da8e68e03d8"
+  },
+  "189": {
+   "name": "A_easy",
+   "dir": "DefineSprite_13_A_easy",
+   "zoom": 8,
+   "logicalSize": [
+    126,
+    126
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1008,
+      1008
+     ]
+    }
+   ],
+   "sha256": "e2b9e4e766091bd33ca3b905299a116bb0e2883fb8fba855f681aa3cf8a669d9"
+  },
+  "190": {
+   "name": "A_hard",
+   "dir": "DefineSprite_21_A_hard",
+   "zoom": 8,
+   "logicalSize": [
+    142,
+    142
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1136,
+      1136
+     ]
+    }
+   ],
+   "sha256": "5afa13fa31c8a561663430a1530b65cfc3bde05abda782e55c0592a8eea18c0d"
+  },
+  "191": {
+   "name": "A_mid_1",
+   "dir": "DefineSprite_24_A_mid_1",
+   "zoom": 8,
+   "logicalSize": [
+    126,
+    126
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1008,
+      1008
+     ]
+    }
+   ],
+   "sha256": "aaa05cb8711fcd350d03705736acff4ef4a60501876b4981284450519397e233"
+  },
+  "192": {
+   "name": "A_mid_2",
+   "dir": "DefineSprite_27_A_mid_2",
+   "zoom": 8,
+   "logicalSize": [
+    126,
+    126
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1008,
+      1008
+     ]
+    }
+   ],
+   "sha256": "e4a59286108f54ae0c27ab2efdb0295eb51182b3d52af73348fba952c39d0113"
+  },
+  "193": {
+   "name": "A_mid_3",
+   "dir": "DefineSprite_30_A_mid_3",
+   "zoom": 8,
+   "logicalSize": [
+    126,
+    126
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      1008,
+      1008
+     ]
+    }
+   ],
+   "sha256": "78699782981fc3f2f5b0912b4d37c42a4efabc25e395d610801d263bc857b415"
+  },
+  "196": {
+   "name": "Pic_cab_p1",
+   "dir": "DefineSprite_1015_Pic_cab_p1",
+   "zoom": 8,
+   "logicalSize": [
+    70,
+    70
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      560,
+      557
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      560,
+      557
+     ]
+    }
+   ],
+   "sha256": "73821683b2d093f3a00c391b08a93cf2a71d0e9c634c7af9822089a3f70edcd9"
+  },
+  "197": {
+   "name": "Pic_cab_p2",
+   "dir": "DefineSprite_1023_Pic_cab_p2",
+   "zoom": 8,
+   "logicalSize": [
+    69,
+    68
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      551,
+      539
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      551,
+      539
+     ]
+    }
+   ],
+   "sha256": "6622d8bac10b5e07c375904c6113d59ae1e2f6b5f44ead5a6168db3ae545ea17"
+  },
+  "198": {
+   "name": "Pic_cab_p3",
+   "dir": "DefineSprite_1030_Pic_cab_p3",
+   "zoom": 8,
+   "logicalSize": [
+    67,
+    66
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      532,
+      521
+     ]
+    },
+    {
+     "file": "2.png",
+     "size": [
+      532,
+      521
+     ]
+    }
+   ],
+   "sha256": "1ebe39ec821bb384fdcbddfa4c0e685e6bb27e21b4745bdaf75d42a7811b8695"
+  },
+  "204": {
+   "name": "UI_upg_movie",
+   "dir": "DefineSprite_171_UI_upg_movie",
+   "zoom": 8,
+   "logicalSize": [
+    28,
+    29
+   ],
+   "frames": [
+    {
+     "file": "1.png",
+     "size": [
+      224,
+      229
+     ]
+    }
+   ],
+   "sha256": "da108c325b7e9510f5d64beacba4ba9b82d5ab67c8fb51d909076e05b273e8a8"
+  }
+ }
+}
