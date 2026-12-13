@@ -466,10 +466,15 @@ func _begin_pointer(stage_position: Vector2, allow_move := true) -> bool:
 				_return_to_hangar()
 			return false
 		if controller.state.phase == GameState.Phase.WON:
-			# Toute la carte de récompense est cliquable : même rectangle que
-			# le dessin et le survol (GameUI.reward_card_rect).
 			var count := _reward_options.size()
-			if count > 0:
+			if count == 1:
+				# Une seule récompense : le bouton OK dessiné est la zone
+				# cliquable (même rectangle).
+				if GameUI.WIN_OK_RECT.has_point(stage_position):
+					_claim_reward(0)
+				return false
+			if count > 1:
+				# Les deux cartes de récompense restent cliquables en entier.
 				for index in range(mini(2, count)):
 					if GameUI.reward_card_rect(index, count).has_point(stage_position):
 						_claim_reward(index)
@@ -477,7 +482,6 @@ func _begin_pointer(stage_position: Vector2, allow_move := true) -> bool:
 				return false
 			if GameUI.WIN_OK_RECT.has_point(stage_position):
 				_claim_reward(-1)
-				return false
 			return false
 		if GameUI.WIN_OK_RECT.has_point(stage_position):
 			Audio.play_sfx(2)
@@ -542,7 +546,10 @@ func _update_ui_hover(stage_position: Vector2) -> void:
 		else:
 			if controller.state.phase == GameState.Phase.WON:
 				var count := _reward_options.size()
-				if count > 0:
+				if count == 1:
+					if GameUI.WIN_OK_RECT.has_point(stage_position):
+						key = "reward:0"
+				elif count > 1:
 					for index in range(mini(2, count)):
 						if GameUI.reward_card_rect(index, count).has_point(stage_position):
 							key = "reward:%d" % index

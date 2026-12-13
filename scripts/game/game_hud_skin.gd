@@ -219,16 +219,19 @@ static func _draw_end_panel(overlay: Control, controller: GameController,
 		return
 
 	_draw_win_story(overlay, controller, reward_options, reward_error)
-	if not reward_options.is_empty():
-		# Slot gauche, puis droit s'il existe.
+	if reward_options.size() > 1:
+		# Deux choix : slot gauche puis droit, et consigne de choix.
 		_draw_win_reward_slot(overlay, controller, reward_options, 0, win_time,
 			int(win_module_anims[0]), int(win_highlight_anims[0]), mouse_position)
-		if reward_options.size() > 1:
-			_draw_win_reward_slot(overlay, controller, reward_options, 1, win_time,
-				int(win_module_anims[1]), int(win_highlight_anims[1]), mouse_position)
+		_draw_win_reward_slot(overlay, controller, reward_options, 1, win_time,
+			int(win_module_anims[1]), int(win_highlight_anims[1]), mouse_position)
 		overlay.draw_string(HangarAssets.font(), GEOMETRY.END_PICK_POSITION,
 			"Choisissez une amélioration :", HORIZONTAL_ALIGNMENT_LEFT,
 			GEOMETRY.END_PICK_WIDTH, GEOMETRY.END_PICK_SIZE, GEOMETRY.END_PICK_COLOR)
+	elif reward_options.size() == 1:
+		# Une seule récompense : pas de choix, le bouton OK la valide.
+		_draw_win_single_reward(overlay, controller, reward_options[0], ok_rect,
+			mouse_position)
 	else:
 		_draw_win_ok_button(overlay, ok_rect, mouse_position)
 
@@ -286,6 +289,23 @@ static func _draw_win_ok_button(overlay: Control, rect: Rect2,
 		overlay.draw_rect(rect, GEOMETRY.WIN_BUTTON_HOVER_FILL, true)
 	draw_button(overlay, btn_tex, rect,
 		Color(1, 1, 1, GEOMETRY.WIN_BUTTON_ALPHA_HOVER if hovered else GEOMETRY.WIN_BUTTON_ALPHA_IDLE))
+
+
+static func _draw_win_single_reward(overlay: Control, controller: GameController,
+		option: Dictionary, ok_rect: Rect2, mouse_position: Vector2) -> void:
+	## Une seule récompense : le module est centré au-dessus du bouton OK.
+	## Le clic et le survol lisent le même rectangle que ce dessin
+	## (`WIN_OK_RECT`, passé par `GameUI`).
+	var module_pos := Vector2(ok_rect.get_center().x,
+		GEOMETRY.win_module_left_pos().y)
+	_draw_win_module(overlay, controller, option, module_pos)
+	_draw_win_ok_button(overlay, ok_rect, mouse_position)
+	var font := HangarAssets.font()
+	var type_id := int(option.get("type", -1))
+	var level := int(option.get("level", 1))
+	overlay.draw_string(font, ok_rect.get_center() + GEOMETRY.WIN_NAME_OFFSET,
+		ProgressRules.module_name(type_id, level), HORIZONTAL_ALIGNMENT_CENTER,
+		GEOMETRY.WIN_NAME_WIDTH, GEOMETRY.WIN_NAME_SIZE, GEOMETRY.WIN_NAME_COLOR)
 
 
 static func _draw_win_reward_slot(overlay: Control, controller: GameController,
