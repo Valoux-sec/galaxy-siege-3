@@ -48,7 +48,21 @@ docs/                         documentation et rapports de validation
 `winroom`, `craft`, `details` et `records`. `modules` est un laboratoire
 d'inspection ; `viewer`, `render` et `generators` servent aux outils.
 L'écran `details` utilise un décor HD reconstruit (nébuleuse, grille et
-planètes HD) au lieu de la scène SWF d'origine.
+planètes HD) au lieu de la scène SWF d'origine. Les planètes viennent d'un
+ré-export 8× du SWF (`assets/sprites/hd/`). Les aliens sont composés à 8× :
+corps HD et pièces (épines, yeux, mâchoires) ré-exportées à la même échelle,
+puis dessinés à leur empreinte logique (`TextureGenerator.HD_ALIEN_SCALE`).
+
+La passe `tools/build_hd_sprites.py` ré-exporte le reste du SWF en HD
+(153 textures, `assets/sprites/hd/manifest-sprites.json`). `HangarAssets.texture()`
+sert d'abord cette version ; `HangarAssets.display_size()` renvoie l'empreinte
+logique de la frame pour que les écrans gardent leurs coordonnées d'origine.
+
+Les tourelles sans PNG fourni (Riffle 6-20, ALIENGUN 6-10, Laser 11-20,
+Plasma 1-10, Arme artisanale 1-38) suivent la même règle :
+`TextureGenerator.generate_gun()` compose le corps et les détails à 8×
+(`HD_GUN_SCALE`), puis la texture est dessinée à 64 px. Les pièces `_ship_detail_s` et `_alien_details1` sont ré-exportées par
+`tools/build_hd_enemy_assets.py`.
 
 Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
 `--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--details`,
@@ -129,7 +143,7 @@ l’original.
 
 ```
 godot --headless --path . -- --render-borders     # régénère les PNG
-godot --headless --path . -- --verify-generators  # 76 contrôles (72 + 4 bordures)
+godot --headless --path . -- --verify-generators  # 97 contrôles (72 + 4 bordures + 21 HD)
 ```
 
 Le rendu des scènes (`SceneView`) charge ces PNG via `BORDER_OVERRIDES` et
@@ -260,9 +274,13 @@ build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
 ```
 
 - Chaque écran est rendu dans un `SubViewport` 820 × 480 (`scripts/menu/screens_renderer.gd`).
-- Le seuil est de 0,2 % de pixels différents. Le rendu est **déterministe**
-  (RNG semés dans `trophy_overlay.gd` et `notify.gd`) : le bruit de fond mesuré
-  est inférieur à 0,01 %. Un bouton déplacé de 45 px fait échouer le test.
+- Le seuil est de 0,2 % de pixels différents. Le rendu est **déterministe** :
+  les RNG sont semés (`trophy_overlay.gd`, `notify.gd`) et chaque écran animé
+  fige son horloge quand `renderMode` est vrai (`set_render_mode` dans le
+  hangar, `_render_mode` dans la Faille et les trophées). Sans ce gel, les
+  frames réelles qui précèdent `setup()` décalent la poussière des trophées et
+  l'anneau de la Faille d'une exécution à l'autre. Le bruit de fond mesuré est
+  inférieur à 0,01 %. Un bouton déplacé de 45 px fait échouer le test.
 - `docs/renders/reference/` contient la référence (`mainMenu`, `settings`,
   `trophyRoom`, `hangar`, `mapScene`, `shop`, `craft`, `winroom`, `recordsRoom`,
   `details`, `level1` = écran de jeu). La référence `details` reste la scène

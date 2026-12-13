@@ -519,14 +519,14 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 | `basealien.png` | 1024×1024 (coque alien fournie, dessinée à 53×53) |
 | `alien_head.png` | 51×19 |
 | `aliengun.png` | 24×15 |
-| `base.png` | 52×50 |
+| `base.png` | 1164×1130 (coque fournie, dessinée à 52×50) |
 | `beam.png` | 31×17 |
 | `bullet.png` | 9×8 |
 | `cabin.png` | 38×30 |
-| `dead.png` | 53×50 |
-| `enemy_b.png` | 63×57 |
-| `enemy_m.png` | 59×40 |
-| `enemy_s.png` | 29×25 |
+| `dead.png` | 1164×1130 (module détruit fourni, dessiné à 53×50) |
+| `enemy_b.png` | 504×456 (corps HD 8×, dessiné à 63×57) |
+| `enemy_m.png` | 472×320 (corps HD 8×, dessiné à 59×40) |
+| `enemy_s.png` | 232×200 (corps HD 8×, dessiné à 29×25) |
 | `engine.png` | 8×32 |
 | `explosion_1.png` | 68×67 |
 | `explosion_2.png` | 68×67 |
@@ -557,7 +557,35 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 | `star_big.png` | 258×258 |
 | `star_far.png` | 250×246 |
 
-36 fichiers, environ 3,1 Mo : quelques modules, les 8 images d'explosion, 3 ennemis, 2 fonds d'étoiles et l'art fourni du grappin. Aucun son, aucune police, aucune interface, aucun boss, aucun décor de terrain.
+Images HD ré-exportées (`assets/sprites/hd/`, manifeste `manifest.json`) :
+
+| dossier | contenu |
+| --- | --- |
+| `DefineSprite_937__enemy_spike` | 20 frames 8× des épines d'alien |
+| `DefineSprite_874__enemy_eye` | 13 frames 8× des yeux |
+| `DefineSprite_912__enemy_jaws` | 14 frames 8× des mâchoires |
+| `DefineSprite_281_Enemy_hand`, `DefineSprite_294_Enemy_neck` | membres du grand alien, 8× |
+| `DefineSprite_568_Pic_mapStar` | 7 planètes 8× (carte et Détails) |
+| `DefineSprite_630_Space_p1`, `632_Space_p2`, `634_Space_p3` | planètes de fond, 4×/8× |
+| `DefineSprite_404/413/417/421/425/493` | corps de tourelles 8× (ALIENGUN, Laser, Plasma, Riffle, Roquette, artisanale) |
+| `DefineSprite_972__ship_detail_s`, `826__alien_details1` | détails 8× des tourelles générées |
+
+Passe complète (`tools/build_hd_sprites.py`, manifeste `manifest-sprites.json`) :
+153 textures, 284 images, zoom 2× à 8×, 9,3 Mo. Elle couvre l'interface, les
+décors, le terrain, les effets, les icônes, les planètes et les scènes SWF.
+Les boutons (`hd_buttons`) et les polices bitmap 15/16 restent hors passe.
+
+Les tourelles sans PNG fourni sont composées à 8× (`TextureGenerator.HD_GUN_SCALE`) :
+Riffle 6-20, ALIENGUN 6-10, Laser 11-20, Plasma 1-10 et Arme artisanale 1-38.
+Les niveaux 1-5 du Riffle, 1-10 du Laser et 1-5 de l'ALIENGUN gardent leurs
+PNG fournis.
+
+Ces images se dessinent à la taille logique de la frame d'origine :
+`HangarAssets.display_size()` lit la métadonnée `logical_size`.
+
+Art fourni (`assets/sprites/`, hors passe HD) : 36 fichiers, environ 3,1 Mo —
+quelques modules, les 8 images d'explosion, 3 ennemis, 2 fonds d'étoiles et
+l'art fourni du grappin.
 
 ## 10. Décors et terrain
 
