@@ -19,6 +19,17 @@ const TEXT_COLOR := Color("#c86bd8")
 ## une scène statique doit montrer l'état final, portrait net dans son cadre.
 const DESC_PORTRAIT_OFFSET := Vector2(81, 9)
 const DESC_PORTRAIT_SCALE := 0.85
+## Teinte des couches `l1`/`l2` (`Background.createBGtextures`, textures 25/27).
+## La ColorMatrix d'origine (1,1,spaceR ...) est appliquée une fois à ces deux
+## textures, puis le résultat est gardé en cache. Graine fixe 0 : les captures
+## doivent rester reproductibles ; l'original tirait une graine aléatoire pour
+## les décors statiques. spaceR/G/B = 52/34/56.
+const SPACE_TINT := Color8(52, 34, 56)
+const SPACE_STAR_B := 25
+const SPACE_STAR_F := 27
+
+## Textures 25/27 déjà teintées, partagées par toutes les scènes.
+static var _space_tint_cache: Dictionary = {}
 
 var scene_name := ""
 var hidden_names: PackedStringArray = []
@@ -276,8 +287,11 @@ func _draw_animation(attrs: Dictionary, alpha: float, node_name: String = "") ->
 	if frame.size.x <= 0.0 or frame.size.y <= 0.0:
 		return false
 	var tint := Color(1, 1, 1, alpha)
+	var draw_texture := texture
+	if texture_id == SPACE_STAR_B or texture_id == SPACE_STAR_F:
+		draw_texture = _space_tinted_texture(texture)
 	if not tiled:
-		draw_texture_rect(texture, frame, false, tint)
+		draw_texture_rect(draw_texture, frame, false, tint)
 		return true
 
 	var repeat_x := maxf(1.0, _number(attrs.get("x_repeat", 1.0), 1.0))
@@ -290,13 +304,13 @@ func _draw_animation(attrs: Dictionary, alpha: float, node_name: String = "") ->
 	if not node_name.is_empty() and fill_shifts.has(node_name):
 		shift = fill_shifts[node_name]
 	if not shift.is_zero_approx():
-		_draw_shifted_fill(texture, frame, columns, rows, tile_width, tile_height,
+		_draw_shifted_fill(draw_texture, frame, columns, rows, tile_width, tile_height,
 			shift, tint)
 		return true
 	for column in range(columns):
 		for row in range(rows):
 			var position := frame.position + Vector2(column * tile_width, row * tile_height)
-			draw_texture_rect(texture, Rect2(position, Vector2(tile_width, tile_height)),
+			draw_texture_rect(draw_texture, Rect2(position, Vector2(tile_width, tile_height)),
 				false, tint)
 	return true
 
@@ -340,6 +354,42 @@ func _draw_reference(ref: String, transform: Transform2D, alpha: float,
 			measure_id, tops)
 	seen_objects.erase(ref)
 	return true
+
+
+static func _space_tinted_texture(texture: Texture2D) -> Texture2D:
+	## Applique la ColorMatrix d'origine (R' = R+G+spaceR*B, etc.) une fois,
+	## puis garde la texture teintée. L'alpha de l2 reste celui des étoiles.
+	var key := texture.get_instance_id()
+	if _space_tint_cache.has(key):
+		return _space_tint_cache[key] as Texture2D
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		return texture
+	var tinted: Image = image.duplicate() as Image
+	if tinted.is_compressed():
+		tinted.decompress()
+	tinted.clear_mipmaps()
+	tinted.convert(Image.FORMAT_RGBA8)
+	var data: PackedByteArray = tinted.get_data()
+	var tint_r := int(round(SPACE_TINT.r * 255.0))
+	var tint_g := int(round(SPACE_TINT.g * 255.0))
+	var tint_b := int(round(SPACE_TINT.b * 255.0))
+	var index := 0
+	while index + 3 < data.size():
+		var r := data[index]
+		var g := data[index + 1]
+		var b := data[index + 2]
+		var add := r + g
+		data[index] = mini(255, add + int((tint_r * b + 127) / 255.0))
+		data[index + 1] = mini(255, add + int((tint_g * b + 127) / 255.0))
+		data[index + 2] = mini(255, add + int((tint_b * b + 127) / 255.0))
+		index += 4
+	var result_image := Image.create_from_data(tinted.get_width(), tinted.get_height(),
+		false, Image.FORMAT_RGBA8, data)
+	result_image.generate_mipmaps()
+	var result := ImageTexture.create_from_image(result_image)
+	_space_tint_cache[key] = result
+	return result
 
 
 func _texture_for(sprite: Dictionary, frame: int) -> Texture2D:

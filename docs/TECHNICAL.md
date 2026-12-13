@@ -152,8 +152,13 @@ propriétaire (la carte y accède via l’accès générique `HangarAssets.textu
 L’ancien générateur `scripts/generators/border_art.gd` et ses quatre PNG
 (`space_star_b`, `space_star_f`, `map_grid`, `map_line`) sont supprimés : aucune
 scène ne les dessinait, et ils formaient une seconde source pour les mêmes
-textures. La teinte bleue d’origine n’est pas appliquée, comme pour le reste du
-décor HD.
+textures. La teinte bleue d’origine est appliquée par `SceneView` : la
+`ColorMatrixFilter` de `Background.createBGtextures` (textures 25/27) est
+appliquée une fois aux textures HD, avec la graine fixe 0, puis le résultat
+est mis en cache ; le dessin normal suffit. L’original tirait une graine
+aléatoire pour les décors statiques ; la graine fixe garde les captures
+reproductibles. `--verify-screens` contrôle la formule, la matrice et la
+conservation de l’alpha.
 
 `--verify-generators` contrôle **93** (72 générateurs + 21 contrôles HD
 aliens/armes). Cette suite ne vérifie pas les quatre bordures : leur rendu est
@@ -175,11 +180,13 @@ GODOT="${GODOT:-godot}"
 "$GODOT" --headless --path . -- --verify-ship
 "$GODOT" --headless --path . -- --verify-hangar-ui
 "$GODOT" --headless --path . -- --verify-game
+"$GODOT" --headless --path . -- --verify-farm
 "$GODOT" --headless --path . -- --verify-enemies
 "$GODOT" --headless --path . -- --verify-audio
 "$GODOT" --headless --path . -- --verify-generators
 "$GODOT" --headless --path . -- --verify-progress
 "$GODOT" --headless --path . -- --verify-screens
+"$GODOT" --headless --path . -- --verify-ui-geometry
 "$GODOT" --headless --path . -- --verify-modules
 "$GODOT" --headless --path . -- --verify-map-nav
 "$GODOT" --headless --path . -- --verify-crystal-return
@@ -198,23 +205,40 @@ python tools/compare_renders.py            # ou py tools/compare_renders.py
 python tools/compare_renders.py --strict   # image entière, sans zone portrait
 ```
 
-Résultat de référence (5 décembre 2026) : **2 639 vérifications logiques,
-0 échec** — ship 194, hangar-ui 134, game 480, enemies 894, audio 105,
-generators 72 (compte courant : 93, voir §3), progress 267, screens 32, modules 45, map-nav 106,
-crystal-return 258, reward-recovery 54 —, plus **128/128 niveaux**
-(**1 408** contrôles d'audit) et **11/11 scènes statiques sous les seuils**.
-Les rapports des suites sont dans `docs/renders/**/*-report.json` ; l'audit
-des niveaux est dans `docs/audit/levels.json`.
+Résultat de référence (13 décembre 2026) : toutes les suites passent, 0 échec.
+
+| suite | contrôles |
+| --- | ---: |
+| `--verify-ship` | 194 |
+| `--verify-hangar-ui` | 314 |
+| `--verify-game` | 820 |
+| `--verify-farm` | 150 |
+| `--verify-progress` | 305 |
+| `--verify-screens` | 71 |
+| `--verify-ui-geometry` | 69 |
+| `--verify-modules` | 45 |
+| `--verify-map-nav` | 103 |
+| `--verify-crystal-return` | 265 |
+| `--verify-reward-recovery` | 64 |
+| `--verify-audio` | 106 |
+| `--verify-enemies` | 894 |
+| `--verify-generators` | 93 |
+| **Total** | **3 493** |
+
+`--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
+(**1 408** contrôles), et la comparaison statique passe **11/11** scènes sous
+les seuils. Les rapports des suites sont dans
+`docs/renders/**/*-report.json` ; l'audit des niveaux est dans
+`docs/audit/levels.json`.
 
 La comparaison statique **11/11 scènes sous les seuils** est une mesure
-distincte, issue de `tools/compare_renders.py` ; son rapport
-`docs/renders/compare/report.json` a été régénéré le 5 décembre 2026 après un
-nouveau `--render-all`. Les zones de portrait de `hangar`, `mapScene`, `shop`
-et `level1` sont exclues des seuils : le rendu Godot masque le bruit de
-transition `noice` et replace le portrait net dans son cadre, alors que la
-référence fige ce bruit. Les métriques complètes restent publiées dans `raw`
-et `rawOk` ; `--strict` applique les seuils à l'image entière. Elle ne fait
-pas partie des 2 639 contrôles. Le total des suites listées dans COMPARAISON §13 est **2 860** (hangar 274, game 528, progress 291, screens 40, reward-recovery 55 ; les autres compteurs proviennent de passes antérieures documentées) ; les 2 639 ci-dessus sont la photo du 5 décembre, et le 6 décembre 2026 ont été rejoués les écrans (40 contrôles, 5 échecs menu/trophées hors châssis), le jeu (528/528) et le hangar (274/274).
+distincte, issue de `tools/compare_renders.py` ; son rapport est
+`docs/renders/compare/report.json`. Les zones de portrait de `hangar`,
+`mapScene`, `shop` et `level1` sont exclues des seuils : le rendu Godot masque
+le bruit de transition `noice` et replace le portrait net dans son cadre,
+alors que la référence fige ce bruit. Les métriques complètes restent publiées
+dans `raw` et `rawOk` ; `--strict` applique les seuils à l'image entière. Elle
+ne fait pas partie des contrôles de suites listés ci-dessus.
 
 Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
 test attendues. Les avertissements ObjectDB de `--verify-game` (247),
@@ -259,11 +283,10 @@ régressions :
 - `--verify-game` : 6 échecs (images de « module détruit », modules à bouton
   55/56/57) et 1 RID `CanvasItem` fuité à la sortie.
 
-Tout le reste passe : `--verify-ship` 194, `--verify-ui-geometry` 69,
-`--verify-screens` 62, `--verify-progress` 291, `--verify-enemies` 894,
-`--verify-hangar-ui` 293, `--verify-modules`, et le test golden-image 12/12
-écrans. Pour vérifier les assets manquants il faut régénérer l'export depuis
-l'éditeur.
+Les suites du tableau passent côté éditeur ; les compteurs du runner PCK ne
+sont pas rejoués dans cette passe. Le rendu local `--render-screens` passe
+13/13 écrans. Pour vérifier les assets manquants il faut régénérer l'export
+depuis l'éditeur.
 
 ### 4.2 Golden images : la seule protection visuelle
 

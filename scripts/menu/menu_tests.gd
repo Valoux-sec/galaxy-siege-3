@@ -40,6 +40,7 @@ func run() -> Dictionary:
 	_test_winroom()
 	_test_craft()
 	_test_secondary_screens()
+	_test_space_tint()
 	return {
 		"ok": failures.is_empty(),
 		"version": App.VERSION,
@@ -314,6 +315,35 @@ func _test_secondary_screens() -> void:
 		_check("records : ligne %s au-dessus des boutons" % str(row["value"]),
 			button_top != INF and bottom < button_top,
 			"bas %.1f, bord mesuré %.1f" % [bottom, button_top])
+	_end()
+
+
+func _test_space_tint() -> void:
+	## La teinte des couches l1/l2 vient de Background.as : spaceR/G/B tirés
+	## par Random.seed, puis ColorMatrixFilter sur les textures 25/27. Le test
+	## rejoue la formule et la matrice sur une petite texture : pixels bleus,
+	## pixels colorés et alpha.
+	_start("teinte l1/l2")
+	var rng := AS3Random.new(0)
+	var expected := Color(
+		float(rng.g() % 40 + 20) / 255.0,
+		float(rng.g() % 24 + 12) / 255.0,
+		float(rng.g() % 40 + 20) / 255.0)
+	_check("teinte : formule d'origine (graine 0)",
+		SceneView.SPACE_TINT.is_equal_approx(expected), str(SceneView.SPACE_TINT))
+	var source_image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	source_image.set_pixel(0, 0, Color8(0, 0, 255, 255))
+	source_image.set_pixel(1, 0, Color8(255, 0, 0, 128))
+	source_image.set_pixel(0, 1, Color8(0, 255, 0, 64))
+	source_image.set_pixel(1, 1, Color8(0, 0, 0, 0))
+	var tinted: Image = SceneView._space_tinted_texture(
+		ImageTexture.create_from_image(source_image)).get_image()
+	_check("l1 : bleu teinté", tinted.get_pixel(0, 0).is_equal_approx(expected))
+	_check("l2 : pixels colorés et alpha",
+		tinted.get_pixel(1, 0).is_equal_approx(Color8(255, 255, 255, 128))
+		and tinted.get_pixel(0, 1).is_equal_approx(Color8(255, 255, 255, 64)))
+	_check("l1/l2 : transparents inchangés",
+		tinted.get_pixel(1, 1).is_equal_approx(Color8(0, 0, 0, 0)))
 	_end()
 
 
