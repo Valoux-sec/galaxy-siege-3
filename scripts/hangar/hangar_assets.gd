@@ -439,6 +439,9 @@ static func hd_sprite_texture(sprite_dir: String, frame: int,
 		logical_size: Vector2) -> Texture2D:
 	## Texture HD avec son empreinte logique. Retourne null si ce sprite n'a
 	## pas de version HD : l'appelant garde alors la frame FFDec 1x.
+	## Seul propriétaire des textures HD des scènes, bordures de décor
+	## comprises (étoiles, grille et ligne de carte) : `SceneView` n'a
+	## aucune exception par scène.
 	if sprite_dir.is_empty():
 		return null
 	var key := "%s:%d" % [sprite_dir, frame]
