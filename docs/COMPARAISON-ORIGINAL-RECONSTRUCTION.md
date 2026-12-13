@@ -875,16 +875,16 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 - `--verify-data` : 12 JSON chargés par `DataStore` (14 fichiers présents dans `Data/`), 127 objets, 11 scènes, 62 sons, 205 textures, 289 symboles, 17 modules, 140 textes EN + 140 RU, 0 référence non résolue.
 - `--audit-levels` : **128/128** niveaux, **1 408** contrôles, `failures: []` dans `docs/audit/levels.json` (le rapport imprimé ajoute `failureCount: 0`).
 - Les 128 lignes détaillées (graine, dimensions, récompense, vagues, ennemis, boss, ressources, corridor, victoire) sont dans `docs/audit/levels.csv`.
-- `--render-all` puis `tools/compare_renders.py` (5 décembre 2026) : 11 PNG 820 × 480 régénérés, **11/11** sous les seuils. Les zones de portrait de `hangar`, `mapScene`, `shop` et `level1` sont exclues : le rendu Godot masque le bruit de transition `noice` et replace le portrait net, tandis que la référence fige ce bruit ; les métriques brutes restent dans `raw`/`rawOk`, et `--strict` permet de comparer l'image entière.
+- `--render-screens` puis `tools/compare_renders.py` (13 décembre 2026) : 13 PNG 820 × 480 régénérés, **11 comparés sur 13** à 0,0000. Les références par défaut sont `docs/renders/reference/` et les rendus `docs/renders/screens/` ; les anciens jeux `viewer/` et `godot/` restent disponibles localement (`viewer/` n'est pas versionné) avec `--references`/`--godot`. Les zones de portrait de `hangar`, `mapScene`, `shop` et `level1` restent exclues pour l'ancien jeu viewer ; avec les références de routes, l'écart est nul et `raw` passe aussi. `--strict` compare l'image entière.
 
 ### 13.3 Ce que ces tests ne prouvent pas
 
-- **Validation visuelle du menu seulement** : le menu principal a été capturé le 6 décembre 2026 (1280 × 720 dans l'éditeur ; 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 dans le binaire) ; les autres écrans ne sont pas couverts. Les 11 rendus statiques ont été régénérés et comparés le 5 décembre 2026, mais les captures de routes applicatives ne couvrent pas chaque écran et le rendu headless `--render-game` se bloque sans `frame_post_draw`. Les tests vérifient des données et des états, pas le comportement en jeu.
+- **Validation visuelle du menu seulement** : le menu principal a été capturé le 6 décembre 2026 (1280 × 720 dans l'éditeur ; 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 dans le binaire) ; les autres écrans ne sont pas couverts. Les 11 rendus statiques ont été régénérés et comparés le 13 décembre 2026 ; les captures de routes applicatives couvrent les 11 écrans comparés, mais le rendu headless `--render-game` se bloque sans `frame_post_draw`. Les tests vérifient des données et des états, pas le comportement en jeu.
 - **Pas de test Android** : aucun appareil, aucun émulateur, aucun test tactile/cycle de vie/performance.
 - **Pas de test IAP/Google Play** : produits et services absents.
 - **Pas d'A/B audio/vidéo** avec l'original ; 3 IDs restent non câblés (39, 41, 62), les variantes de niveau 58/60/61 étant désormais jouées.
 - **Pas de test de la sauvegarde originale** : le format SharedObject n'est pas importé.
-- Les captures applicatives de `docs/renders/captures/` datent de passes antérieures ; les rendus statiques et leurs rapports ont été régénérés le 5 décembre 2026, et les `verify-report.json` réécrits par `tools/verify_all.sh` dans cette passe.
+- Les captures applicatives de `docs/renders/captures/` datent de passes antérieures ; les rendus statiques et leurs rapports ont été régénérés le 13 décembre 2026, et les `verify-report.json` réécrits par `tools/verify_all.sh` dans cette passe.
 
 ### 13.4 Commandes
 
@@ -899,7 +899,7 @@ GODOT="${GODOT:-godot}"
 "$GODOT" --headless --path . -- --audit-levels
 
 # Rendus statiques et comparaison (fenêtre Godot, pas de --headless)
-"$GODOT" --path . -- --render-all=docs/renders/godot
+"$GODOT" --path . -- --render-screens=docs/renders/screens
 python tools/compare_renders.py          # ou : py tools/compare_renders.py
 python tools/compare_renders.py --strict # image entière, sans zone portrait
 

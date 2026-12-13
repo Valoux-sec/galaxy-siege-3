@@ -202,7 +202,7 @@ la comparaison :
 ```bash
 bash tools/verify_all.sh
 "$GODOT" --headless --path . -- --audit-levels
-"$GODOT" --path . -- --render-all=docs/renders/godot
+"$GODOT" --path . -- --render-screens=docs/renders/screens
 python tools/compare_renders.py            # ou py tools/compare_renders.py
 python tools/compare_renders.py --strict   # image entière, sans zone portrait
 ```
@@ -228,19 +228,24 @@ Résultat de référence (13 décembre 2026) : toutes les suites passent, 0 éch
 | **Total** | **3 495** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
-(**1 408** contrôles), et la comparaison statique passe **11/11** scènes sous
-les seuils. Les rapports des suites sont dans
+(**1 408** contrôles). Les rapports des suites sont dans
 `docs/renders/**/*-report.json` ; l'audit des niveaux est dans
 `docs/audit/levels.json`.
 
-La comparaison statique **11/11 scènes sous les seuils** est une mesure
-distincte, issue de `tools/compare_renders.py` ; son rapport est
-`docs/renders/compare/report.json`. Les zones de portrait de `hangar`,
-`mapScene`, `shop` et `level1` sont exclues des seuils : le rendu Godot masque
-le bruit de transition `noice` et replace le portrait net dans son cadre,
-alors que la référence fige ce bruit. Les métriques complètes restent publiées
-dans `raw` et `rawOk` ; `--strict` applique les seuils à l'image entière. Elle
-ne fait pas partie des contrôles de suites listés ci-dessus.
+La comparaison statique est une mesure distincte, issue de
+`tools/compare_renders.py` : elle compare les rendus des routes applicatives
+(`docs/renders/screens/`, produits par `--render-screens`) aux références
+courantes (`docs/renders/reference/`) et écrit
+`docs/renders/compare/report.json`. Le rapport du 13 décembre 2026 passe
+**11/11** avec un écart de 0,0000. Les anciens jeux `docs/renders/viewer/`
+(captures du viewer HTML) et `docs/renders/godot/` (rendus statiques du
+viewer) restent disponibles localement pour la comparaison de design (le dossier `viewer/` n'est pas versionné), avec `--references`
+et `--godot` explicites ; ils ne suivent pas les routes et ne sont plus les
+valeurs par défaut. Les zones de portrait de `hangar`, `mapScene`, `shop` et
+`level1` restent exclues pour l'ancien jeu viewer ; avec les références de
+routes, l'écart est nul et `raw` passe aussi. `--strict` applique les seuils à
+l'image entière. Elle ne fait pas partie des contrôles de suites listés
+ci-dessus.
 
 Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
 test attendues. Les avertissements ObjectDB de `--verify-game` (247),
