@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 71,
+  "checks": 73,
   "failures": [],
   "cases": [
     {
@@ -46,7 +46,7 @@
     },
     {
       "case": "teinte l1/l2",
-      "checks": 4,
+      "checks": 6,
       "ok": true
     }
   ]
