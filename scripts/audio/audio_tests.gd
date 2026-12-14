@@ -459,6 +459,37 @@ func _test_gameplay_audio_and_effects() -> void:
 			var shot: Dictionary = boss_controller.weapons.shot_events[0]
 			_check("type et projectile du tir renseignés", int(shot.get("type", -1)) == 15
 				and int(shot.get("bulletType", -1)) >= 0)
+	# Fin réelle dans step() : les files du dernier pas sont lues une fois,
+	# puis plus du tout. Sans ce garde, le son de fin boucle et les effets de
+	# tir s'empilent dans projectiles.effects à chaque frame.
+	boss_controller.queued_audio.append({"id": 2, "volume": 0.5})
+	boss_controller.debug_activate_objective()
+	boss_controller.objective.hp = 0
+	var guard_screen := GameScreen.new()
+	guard_screen._build()
+	guard_screen.controller = boss_controller
+	boss_controller.step()
+	var won_in_step := boss_controller.state.phase == GameState.Phase.WON
+	var guard_weapon := _first_weapon(boss_controller)
+	if guard_weapon != null:
+		boss_controller.weapons.shot_events.append({
+			"type": 10, "damage": 1, "module": guard_weapon.id,
+			"angle": 0.0, "bulletType": 0 })
+	var sfx_before := Audio.sfx_play_count
+	var effects_before := boss_controller.projectiles.effects.size()
+	guard_screen.call("_consume_audio")
+	var sfx_once := Audio.sfx_play_count - sfx_before
+	var effects_once := boss_controller.projectiles.effects.size() - effects_before
+	guard_screen.call("_consume_audio")
+	var sfx_repeat := Audio.sfx_play_count - sfx_before - sfx_once
+	var effects_repeat := boss_controller.projectiles.effects.size() - effects_before - effects_once
+	_check("victoire pendant step", won_in_step)
+	_check("son du dernier pas lu une fois", sfx_once > 0)
+	_check("effet de tir du dernier pas consommé", effects_once > 0)
+	_check("aucune relecture après la fin",
+		sfx_repeat == 0 and effects_repeat == 0
+		and int(guard_screen.get("_audio_frame")) == boss_controller.state.time_frames)
+	guard_screen.free()
 	_end()
 
 

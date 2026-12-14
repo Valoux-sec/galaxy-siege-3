@@ -17,7 +17,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests** : 3 377 contrôles logiques, aucun échec ; 128/128 niveaux audités. Les détails sont au §13.
+- **Les suites de tests** : 3 381 contrôles logiques, aucun échec ; 128/128 niveaux audités. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -609,7 +609,7 @@ La reconstruction applique les trois variantes via `GameScreen` : 9/8 pour `nive
 - Aucune écoute A/B avec l'APK original dans cette passe.
 - Les volumes, les fondus, les durées et les transitions intro/boucle sont comparés au code, pas mesurés à l'oreille.
 - Le son 1 est fonctionnel, mais l'animation de notification d'origine n'est pas reconstruite.
-- Les 3 IDs non câblés (39, 41, 62) ne sont pas couverts par un test de lecture ; 58/60/61 sont désormais testés et 62 est inutilisé. Les 106 contrôles audio portent sur le catalogue, les variantes de niveau et les mappings.
+- Les 3 IDs non câblés (39, 41, 62) ne sont pas couverts par un test de lecture ; 58/60/61 sont désormais testés et 62 est inutilisé. Les 110 contrôles audio portent sur le catalogue, les variantes de niveau et les mappings.
 
 La table complète des 62 lignes est dans `docs/comparison/sounds.csv`.
 
@@ -864,13 +864,13 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | `--verify-map-nav` | 103 | 128 nœuds, verrous, liens, navigation, parallaxe |
 | `--verify-crystal-return` | 265 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 64 | récompense en attente, reprise, choix |
-| `--verify-audio` | 106 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
+| `--verify-audio` | 110 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
 | `--verify-enemies` | 751 | formules, vagues, boss, espion, ciblage |
 | `--verify-generators` | 93 | textures, aliens, modules, roquettes |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **3 377** | **aucun échec** |
+| **Total** | **3 381** | **aucun échec** |
 
-`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 3 377.
+`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 3 381.
 
 ### 13.2 Données et niveaux
 
@@ -978,7 +978,7 @@ Plusieurs documents d'étapes contiennent des affirmations qui ne correspondent 
 | Document | Affirmation périmée | État au 5 décembre 2026 |
 |---|---|---|
 | `STEP10` §2.5 / §2.7 | Avant mise à jour, disait `craft` non reconstruit, puis décrivait l'écran `craft` | `scenes/craft.tscn`, `CraftScreen`, `CraftOverlay` existent et sont routés ; la contradiction a été supprimée, `craft` est décrit au §2.7 |
-| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 3 377 contrôles ; voir §13 |
+| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 3 381 contrôles ; voir §13 |
 | `TECHNICAL.md` | Le plafond 10 n'est pas relié à `UPGRADE20` | `STEP6` et `GAMEPLAY` signalent déjà que les niveaux 11–20 ne sont pas proposés ; `TECHNICAL` liste le trophée sans ce lien. Conséquence à documenter dans `TECHNICAL` |
 | `STEP9` §4 | Dit `mainMenu`, `winroom`, `trophyRoom` et `craft` absents | Ces écrans existent ; seuls `details` et `records` restent absents |
 | `AUDIT.md` §3.1 | Annonce `NEW GAME` → confirmation → hangar | `MainMenu.as` ne définit aucune action de nouvelle partie ; les quatre actions de `Data/scenes.json` sont `continueGame`, `moreGames`, `settings` et `trophyRoom`. La reconstruction ne manque donc pas ce bouton |
@@ -1008,7 +1008,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 3 377 contrôles, sans échec. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
+La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 3 381 contrôles, sans échec. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
 
 Mais elle n'est pas **fidèle au pixel ni au service près** : les deux écrans manquants, `UPGRADE20`, le niveau 20 des armes, la langue, les timelines, les textes bitmap, les tutoriels, la pause, la notification de trophée, le son 41, l'IAP et le reset final sont des écarts réels. Les classer comme « porté », « partiel » ou « absent » selon le système est plus honnête qu'un pourcentage global.
 

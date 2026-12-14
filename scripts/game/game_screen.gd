@@ -580,10 +580,8 @@ func _update_ui_hover(stage_position: Vector2) -> void:
 func _consume_audio() -> void:
 	if _render_mode or controller == null:
 		return
-	# `step()` s'arrête dès la fin de la partie : `time_frames` ne bouge plus et
-	# les files gardent les événements du dernier pas. Sans ce garde, le son de
-	# fin serait rejoué à chaque frame et les effets de tir s'empileraient.
-	# Un seul passage est fait par pas de jeu, y compris le dernier.
+	# Un seul passage par pas de jeu : après la fin, `time_frames` reste figé
+	# et les files du dernier pas ne doivent pas être rejouées à chaque frame.
 	var frame := controller.state.time_frames
 	if frame == _audio_frame:
 		return
