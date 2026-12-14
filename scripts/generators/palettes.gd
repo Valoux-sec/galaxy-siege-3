@@ -86,12 +86,33 @@ static func for_module(name: String) -> Array:
 			return GUN_CUSTOM.duplicate()
 
 
+## Galaxy.recreateTextures : `private static var tilesets:Array = new
+## Array(26, 31, 35, 43)`, soit Tiles_s1 à Tiles_s4 dans l'ordre. Le tirage
+## choisit l'index dans cette table, pas l'ID lui-même.
+const TILESET_TEXTURE_IDS := [26, 31, 35, 43]
+
+
+static func tileset_index(galaxy_seed: int) -> int:
+	## Galaxy.recreateTextures : `_loc15_ = Random.g() / 117 % tilesets.length`.
+	## Le dessin est le premier `g()` après Random.seed(SEED + 1332) et les
+	## 6 rnd() de la matrice de fond. Il ne consomme donc pas le RNG du
+	## terrain (`Galaxy.generate`) ni celui de la génération : l'empreinte du
+	## terrain reste intacte quand on ajoute ce tirage.
+	var rng := AS3R.new(galaxy_seed + 1332)
+	for _i in range(6):
+		rng.rnd()
+	var draw := rng.g()
+	return int(float(draw) / 117.0) % TILESET_TEXTURE_IDS.size()
+
+
 static func alien(galaxy_seed: int) -> Array:
 	## Galaxy.recreateTextures : Random.seed(SEED + 1332), puis 6 rnd() pour
 	## la matrice de fond, 1 g() pour le tileset, puis 9 rnd() pour aliensColor.
 	var rng := AS3R.new(galaxy_seed + 1332)
 	for _i in range(6):
 		rng.rnd()
+	# Dessin du tileset : consumé pour avancer le flux, valeur inutile ici.
+	# `tileset_index()` refait le même tirage depuis la graine.
 	rng.g()
 	var matrix: Array = []
 	for _row in range(3):

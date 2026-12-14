@@ -9,11 +9,15 @@ extends RefCounted
 ##   corridor central de 9 à 11 cases de large, du bas jusqu'à la ligne 4
 ##   autotile par bitmask (droite=1, haut=2, gauche=4, bas=8), variante 15
 ##   supprimée du terrain comme dans Galaxy.refreshMapTileView.
+##   tileset tiré dans `Galaxy.recreateTextures` : `Random.g() / 117 % 4` sur
+##   le flux `SEED + 1332`, index dans `[26, 31, 35, 43]` (Tiles_s1 à s4).
 ##
 ## Le bruit utilise maintenant le **Perlin Improved Noise** de Ken Perlin (table de
 ## permutation standard 256 valeurs), identique à `BitmapData.perlinNoise` de Flash
 ## quand `fractalNoise=true`. Les octaves, fréquence de base (1/19) et amplitude
 ## (0.5 par octave) sont conservés. La seed du bruit est dérivée du RNG AS3.
+
+const PALETTES := preload("res://scripts/generators/palettes.gd")
 
 const CELL := 50
 const THRESHOLD := 13
@@ -61,6 +65,10 @@ var width := 0
 var height := 0
 var seed := 0
 var level := 0
+## Index dans `GeneratorPalettes.TILESET_TEXTURE_IDS` (26/31/35/43) : l'atlas
+## de tuiles de sol à dessiner pour ce niveau. Tiré sur le flux
+## `SEED + 1332` de `Galaxy.recreateTextures`, pas sur le RNG du terrain.
+var tileset_index := 0
 var ground: Array = []
 var tiles: Array = []
 var solid_cells := 0
@@ -77,6 +85,10 @@ func generate(level_number: int, seed_value: int) -> void:
 	level = level_number
 	seed = seed_value
 	rng.set_seed(seed_value)
+	# `Galaxy.recreateTextures` choisit l'atlas de sol avant toute autre
+	# texture du niveau ; le tirage est sur un flux séparé, il ne décale
+	# donc ni l'autotile ni le bruit ci-dessous.
+	tileset_index = PALETTES.tileset_index(seed_value)
 	width = 18 + mini(8, int(level / 10))
 	height = _height_for_level(level, rng)
 	octaves = 5 + rng.g() % 8
@@ -351,6 +363,7 @@ func summary() -> Dictionary:
 		"height": height,
 		"seed": seed,
 		"level": level,
+		"tilesetIndex": tileset_index,
 		"octaves": octaves,
 		"noiseSeed": noise_seed,
 		"solidCells": solid_cells,

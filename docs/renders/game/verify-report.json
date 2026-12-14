@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 820,
+  "checks": 831,
   "failures": 0,
-  "cases": 38,
+  "cases": 39,
   "failureDetails": [],
   "caseResults": [
     {
@@ -13,6 +13,11 @@
     {
       "case": "déterminisme du terrain",
       "checks": 2,
+      "ok": true
+    },
+    {
+      "case": "tilesets de terrain",
+      "checks": 11,
       "ok": true
     },
     {

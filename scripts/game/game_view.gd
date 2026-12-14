@@ -4,6 +4,9 @@ extends Control
 ## (un autoload nommé comme la classe est refusé, et un class_name n'est
 ## pas enregistré dans un export PCK).
 const VFX := preload("res://scripts/game/vfx_assets.gd")
+## Galerie des palettes et des atlas de sol : le tirage du tileset vient de
+## `Galaxy.recreateTextures`, donc de la même source que les teintes d'aliens.
+const PALETTES := preload("res://scripts/generators/palettes.gd")
 ## Rendu du monde de jeu : décor, terrain, vaisseau, projectiles et ressources.
 ##
 ## Les images viennent de l'APK via `HangarAssets.texture` ; les modules
@@ -229,7 +232,12 @@ func _draw_terrain() -> void:
 	var terrain := controller.level.terrain
 	if terrain == null:
 		return
-	var atlas := HangarAssets.texture(26)
+	# `Galaxy.recreateTextures` tire l'atlas de sol parmi Tiles_s1..s4 ; le
+	# port le codait en dur sur s1 (26), ce qui faisait dessiner le même sol
+	# sur les 128 niveaux.
+	var tileset_index := clampi(terrain.tileset_index, 0,
+		PALETTES.TILESET_TEXTURE_IDS.size() - 1)
+	var atlas := HangarAssets.texture(PALETTES.TILESET_TEXTURE_IDS[tileset_index])
 	if atlas == null:
 		return
 	var source_w := atlas.get_width() / 8.0

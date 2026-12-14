@@ -82,6 +82,16 @@ Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
   les montées suivantes sont sans effet sur les modules.
 - **Modules/armes** : `ModuleCatalog`, `GameShipModule`, `GameGun`,
   `ProjectileSystem` ; six familles d'armes et 17 types de modules.
+- **Terrain** : `TerrainGenerator` reproduit `MapGenerator.as` (Perlin, biais
+  de bord, seuil 13, couloir central, autotile par bitmask 1/2/4/8 → 16
+  variantes). L'atlas de tuiles affiché est l'un des quatre `Tiles_s1..s4`,
+  tiré comme dans `Galaxy.recreateTextures` : `Random.g() / 117 % 4` sur le
+  flux `seed + 1332`, index dans `[26, 31, 35, 43]`. Ce tirage est sur un
+  flux distinct de celui du terrain, donc il ne change pas l'empreinte
+  (`fingerprint()`) ni les rapports de rendu. `GeneratorPalettes.tileset_index`
+  est la source unique, `TerrainGenerator.tileset_index` le stocke par niveau
+  (exposé dans `summary()`), et `GameView._draw_terrain` dessine l'atlas
+  correspondant. La Faille n'a pas de tirage : `Tiles_s1` y reste utilisé.
 - **Combat** : `GameController` orchestre état, vaisseau, ennemis, boss,
   collisions, ressources et récompenses.
 - **Ennemis/vagues** : `EnemySystem`, `WaveManager`, `AlienSettings` ; trois

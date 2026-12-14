@@ -314,6 +314,10 @@ Table calculée (niveaux 1-10, et 1-20 pour les armes 10/15/30) : `docs/MODULE-T
   couloir central dégagé en bas ; spawn du vaisseau en `W×25, H×50 − hauteur`, base alien en `W×25, 825`.
 - Autotile : bitmask 4 voisins (1/2/4/8) → 16 variantes, 4 tilesets (`Tiles_s1..s4`) choisis par le seed ;
   cellules isolées remplacées aléatoirement par la variante 15.
+- Le tileset est tiré dans `Galaxy.recreateTextures` (`Random.g() / 117 % 4` sur le flux `seed + 1332`,
+  index dans `[26, 31, 35, 43]`), pas dans la génération du terrain : l'empreinte du terrain n'en dépend pas.
+  `GeneratorPalettes.tileset_index` porte ce tirage, `TerrainGenerator.tileset_index` le stocke et
+  `GameView._draw_terrain` dessine l'atlas correspondant.
 - Ressources : cristaux (3 couleurs, 3 % de rares), carburant `min(4, niveau/2)`, un conteneur
   à 28 % si niveau > 1, ingénieurs et pilotes (1 par unité, plafonnés par `40 − stock` et
   `45 − portSize`). La reconstruction garantit en plus une caisse par planète ; l'instantané

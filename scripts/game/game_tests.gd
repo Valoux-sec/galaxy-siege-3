@@ -31,6 +31,8 @@ const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 const GAME_HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
 const GAME_GOLDEN := preload("res://scripts/game/game_render_golden.gd")
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
+## Source unique du tirage du tileset de sol (`Galaxy.recreateTextures`).
+const TILESETS := preload("res://scripts/generators/palettes.gd")
 
 
 func run() -> Dictionary:
@@ -40,6 +42,7 @@ func run() -> Dictionary:
 		return _report()
 	_test_levels()
 	_test_level_determinism()
+	_test_terrain_tilesets()
 	_test_ship_configurations()
 	_test_ship_movement()
 	_test_pointer_control()
@@ -251,6 +254,80 @@ func _test_level_determinism() -> void:
 	c.load_level(31)
 	_check("empreinte différente au niveau 31",
 		c.terrain.fingerprint() != a.terrain.fingerprint())
+	_end()
+
+
+func _test_terrain_tilesets() -> void:
+	## `Galaxy.recreateTextures` tire l'atlas de sol parmi Tiles_s1..s4 ; le
+	## port le codait en dur sur s1. Le test verrouille le tirage, sa plage,
+	## son déterminisme et l'usage réel des quatre atlas.
+	_start("tilesets de terrain")
+	var ids: Array = []
+	var module := LevelManager.new()
+	for level_x in range(LevelManager.MAX_LEVEL + 1):
+		var info := module.load_level(level_x)
+		if info.is_empty():
+			continue
+		var terrain_tileset := int((info.get("terrain", {}) as Dictionary).get(
+			"tilesetIndex", -1))
+		ids.append(terrain_tileset)
+		var from_object := module.terrain.tileset_index
+		var from_formula := TILESETS.tileset_index(int(info.get("seed", 0)))
+		# Le cache puis la régénération depuis le résumé doivent redonner le
+		# même index : `_terrain_from_summary` repasse par `generate()`.
+		if terrain_tileset != from_object:
+			_check("index du tileset cohérent au niveau %d" % level_x, false,
+				"résumé=%d terrain=%d" % [terrain_tileset, from_object])
+		if from_object != from_formula:
+			_check("index recalculé identique au niveau %d" % level_x, false,
+				"terrain=%d formule=%d" % [from_object, from_formula])
+	_check("un index de tileset par niveau", ids.size() == 128, str(ids.size()))
+	var in_range := true
+	var used: Dictionary = {}
+	for value in ids:
+		if value < 0 or value >= TILESETS.TILESET_TEXTURE_IDS.size():
+			in_range = false
+		else:
+			used[int(value)] = true
+	_check("index dans 0..3", in_range, str(ids))
+	_check("les quatre tilesets sont utilisés", used.size() == 4,
+		"indices rencontrés : %s" % [str(used.keys())])
+	# La répartition ne doit pas être dégénérée : un seul atlas sur 128
+	# niveaux voudrait dire que le tirage ne varie pas.
+	var spread := ""
+	for key in used.keys():
+		spread += "%d:%d " % [int(key), ids.count(int(key))]
+	_check("tilesets répartis sur les 128 niveaux",
+		ids.count(0) < 128 and used.size() == 4, spread)
+	# Même seed, même index ; seed différente, index recalculé (pas de hasard).
+	var again := LevelManager.new()
+	again.load_level(30)
+	var current := LevelManager.new()
+	current.load_level(30)
+	_check("même tileset pour deux chargements du niveau 30",
+		again.terrain.tileset_index == current.terrain.tileset_index,
+		"%d / %d" % [again.terrain.tileset_index, current.terrain.tileset_index])
+	var other := LevelManager.new()
+	other.load_level(31)
+	_check("le tirage ne dépend pas du hasard",
+		other.terrain.tileset_index == TILESETS.tileset_index(31 * 17 + 266226),
+		str(other.terrain.tileset_index))
+	# Les quatre atlas existent et gardent la grille 8 x 2 des variantes.
+	for texture_id in TILESETS.TILESET_TEXTURE_IDS:
+		var atlas: Texture2D = HangarAssets.texture(texture_id)
+		_check("atlas %d présent et 8 x 2" % texture_id,
+			atlas != null and atlas.get_width() >= 500 and atlas.get_height() >= 128,
+			"" if atlas == null else "%dx%d" % [atlas.get_width(), atlas.get_height()])
+	# Le terrain lui-même n'a pas bougé : le tirage est sur un autre flux, donc
+	# l'empreinte (utilisée par les rapports de rendu) ne doit pas en dépendre.
+	var probe := LevelManager.new()
+	probe.load_level(12)
+	var before := probe.terrain.fingerprint()
+	probe.terrain.tileset_index = (probe.terrain.tileset_index + 1) \
+		% TILESETS.TILESET_TEXTURE_IDS.size()
+	_check("tileset sans effet sur l'empreinte du terrain",
+		probe.terrain.fingerprint() == before,
+		"%d / %d" % [before, probe.terrain.fingerprint()])
 	_end()
 
 
