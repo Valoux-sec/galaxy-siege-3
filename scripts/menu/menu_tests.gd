@@ -319,11 +319,23 @@ func _test_secondary_screens() -> void:
 
 
 func _test_space_tint() -> void:
-	## Les couches l1/l2 du décor sont teintées par `SceneView` : le fond bleu
-	## est assombri d'un facteur propre à chaque couche (0,6 pour `l1`, 0,3
-	## pour `l2`), sans toucher aux étoiles claires ni à l'alpha. Le test
-	## rejoue ce traitement sur une petite texture.
+	## Les textures HD portent déjà le bleu d'origine. La teinte assombrit le
+	## fond bleu (l1) et la nébuleuse (l2) pour retrouver le bleu sombre de la
+	## référence ; les cœurs blancs des étoiles et l'alpha ne bougent pas. La
+	## ColorMatrix AS3, appliquée à ce bleu, le rendait violet. Le test charge
+	## la vraie texture HD de l1, puis rejoue les deux échelles sur une petite
+	## texture et vérifie le choix de couche.
 	_start("teinte l1/l2")
+	var hd := Image.load_from_file(
+		"res://assets/sprites/hd/DefineSprite_626_Space_StarB_pic/1.png")
+	var hd_ok := hd != null and not hd.is_empty()
+	var hd_blue := Color8(0, 0, 0, 0)
+	if hd_ok:
+		var hd_tinted: Image = SceneView._space_tinted_texture(
+			ImageTexture.create_from_image(hd), SceneView.SPACE_BLUE_SCALE).get_image()
+		hd_blue = hd_tinted.get_pixel(0, 0)
+	_check("l1 HD : fond bleu conservé",
+		hd_ok and hd_blue.r < 0.01 and hd_blue.g < 0.01 and hd_blue.b > 0.5)
 	var source_image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
 	source_image.set_pixel(0, 0, Color(0.0, 0.0, 1.0, 1.0))
 	source_image.set_pixel(1, 0, Color(1.0, 0.0, 0.0, 128.0 / 255.0))
@@ -354,6 +366,24 @@ func _test_space_tint() -> void:
 			!= SceneView._space_layer_texture(SceneView.SPACE_STAR_F, source))
 	_check("couche inconnue laissée telle quelle",
 		SceneView._space_layer_texture(999, source) == source)
+	## Couche `l2` réelle : nébuleuse assombrie, étoiles blanches et alpha
+	## intacts. Source dédiée pour retrouver les valeurs attendues en octets.
+	var flat_image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	flat_image.set_pixel(0, 0, Color8(0, 0, 255, 255))
+	flat_image.set_pixel(1, 0, Color8(255, 255, 255, 128))
+	flat_image.set_pixel(0, 1, Color8(0, 0, 255, 64))
+	flat_image.set_pixel(1, 1, Color8(0, 0, 0, 0))
+	var flat := ImageTexture.create_from_image(flat_image)
+	var layer_l2: Image = SceneView._space_layer_texture(
+		SceneView.SPACE_STAR_F, flat).get_image()
+	var l2_byte := int(round(255.0 * SceneView.SPACE_NEBULA_SCALE))
+	_check("l2 : couche nébuleuse, alpha conservé",
+		layer_l2.get_pixel(0, 0).is_equal_approx(Color8(0, 0, l2_byte, 255))
+		and layer_l2.get_pixel(0, 1).is_equal_approx(Color8(0, 0, l2_byte, 64)))
+	_check("l2 : étoiles et alpha intacts",
+		layer_l2.get_pixel(1, 0).is_equal_approx(Color8(255, 255, 255, 128)))
+	_check("l2 : transparents inchangés",
+		layer_l2.get_pixel(1, 1).is_equal_approx(Color8(0, 0, 0, 0)))
 	_end()
 
 

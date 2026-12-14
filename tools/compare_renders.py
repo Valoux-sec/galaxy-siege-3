@@ -8,10 +8,10 @@ Les rendus doivent être régénérés avant la comparaison :
 
     godot --path . -- --render-screens=docs/renders/screens
 
-Le nom de fichier diffère entre les deux jeux : `Data/scenes.json` utilise le
-nom de scène d'origine (`mainMenu`, `level1`…), `--render-screens` écrit la
-route (`main_menu`, `game`…). `SCENE_ROUTES` fait la correspondance ; elle doit
-rester alignée sur `SCREENS` dans `scripts/menu/screens_renderer.gd`.
+La table scène -> route vit dans `Data/render_screens.json`. Ce script et
+`scripts/menu/screens_renderer.gd` lisent la même table. Le rendu écrit aussi
+`screens/manifest.json` ; dans le dossier par défaut, la comparaison échoue si
+le manifeste, la table ou `Data/scenes.json` divergent.
 
 Les anciens jeux `docs/renders/viewer/` (captures du viewer HTML, non
 versionné) et `docs/renders/godot/` (rendus statiques du viewer) restent
@@ -20,8 +20,8 @@ disponibles localement pour la comparaison de design, avec `--references` et
 pas les routes applicatives et échouaient sur la majorité des écrans.
 
 Écrit docs/renders/compare/report.json et une image d'écart amplifiée par scène.
-Code de sortie 1 si une scène manque, si les tailles diffèrent ou si les seuils
-de tolérance sont dépassés.
+Code de sortie 1 si une scène manque, si les tailles diffèrent, si les seuils
+de tolérance sont dépassés ou si la table/manifeste diverge.
 
 Les zones de portrait de `IGNORED_REGIONS` ne servent qu'à l'ancien jeu viewer :
 elles masquent le bruit de transition `noice` que la capture de référence fige.
@@ -53,22 +53,9 @@ OUTPUT_DIR = ROOT / "docs" / "renders" / "compare"
 HARD_THRESHOLD = 16       # écart maximal par canal considéré comme visible
 SOFT_THRESHOLD = 8
 
-# Nom de scène (`Data/scenes.json`) -> nom de fichier de la route rendue.
-# Même correspondance que `SCREENS` dans scripts/menu/screens_renderer.gd :
-# garder les deux tables alignées quand une route change.
-SCENE_ROUTES = {
-    "mainMenu": "main_menu",
-    "settings": "settings",
-    "trophyRoom": "trophies",
-    "hangar": "hangar",
-    "mapScene": "map",
-    "shop": "shop",
-    "craft": "craft",
-    "winroom": "winroom",
-    "recordsRoom": "records",
-    "details": "details",
-    "level1": "game",
-}
+TABLE_PATH = ROOT / "Data" / "render_screens.json"
+SCENES_PATH = ROOT / "Data" / "scenes.json"
+RENDERER_PATH = ROOT / "scripts" / "menu" / "screens_renderer.gd"
 
 
 # Rectangles (gauche, haut, droite, bas) de la zone portrait recomposée.
@@ -79,6 +66,93 @@ IGNORED_REGIONS = {
     "shop": ((0, 380, 164, 480),),
     "level1": ((236, 172, 388, 292),),
 }
+
+
+def load_screen_table() -> tuple[list[dict], list[str]]:
+    """Charge la table partagée et vérifie sa cohérence interne."""
+    errors: list[str] = []
+    try:
+        data = json.loads(TABLE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [], [f"table illisible {_display_path(TABLE_PATH)} : {exc}"]
+    raw = data.get("screens") if isinstance(data, dict) else None
+    if not isinstance(raw, list) or not raw:
+        return [], ["table sans liste `screens`"]
+    entries: list[dict] = []
+    routes: set[str] = set()
+    refs: set[str] = set()
+    for index, entry in enumerate(raw):
+        if not isinstance(entry, dict):
+            errors.append(f"entrée {index} : objet attendu")
+            continue
+        route = entry.get("route")
+        scene = entry.get("scene")
+        ref = entry.get("ref", "")
+        if not isinstance(route, str) or not route:
+            errors.append(f"entrée {index} : route vide")
+            continue
+        if not isinstance(scene, str) or not scene:
+            errors.append(f"entrée {index} : scène vide")
+            continue
+        if not isinstance(ref, str):
+            errors.append(f"entrée {index} : ref non textuelle")
+            continue
+        if route in routes:
+            errors.append(f"route en double : {route}")
+        if ref and ref in refs:
+            errors.append(f"référence en double : {ref}")
+        routes.add(route)
+        if ref:
+            refs.add(ref)
+        entries.append({"route": route, "scene": scene, "ref": ref})
+    return entries, errors
+
+
+def check_table(entries: list[dict], scenes: dict, godot_dir: Path) -> list[str]:
+    """Contrôle la table contre scenes.json, les fichiers et le manifeste."""
+    errors: list[str] = []
+    scene_names = list(scenes.keys())
+    by_ref = {entry["ref"]: entry for entry in entries if entry["ref"]}
+    for name in scene_names:
+        if name not in by_ref:
+            errors.append(f"scène sans route : {name}")
+    for ref in by_ref:
+        if ref not in scenes:
+            errors.append(f"référence inconnue : {ref}")
+    for entry in entries:
+        scene_path = entry["scene"]
+        disk_path = (ROOT / scene_path.removeprefix("res://")
+                     if scene_path.startswith("res://") else Path(scene_path))
+        if not disk_path.is_file():
+            errors.append(f"scène absente : {scene_path}")
+    try:
+        source = RENDERER_PATH.read_text(encoding="utf-8")
+    except OSError as exc:
+        errors.append(f"renderer illisible : {exc}")
+    else:
+        if "Data/render_screens.json" not in source:
+            errors.append("screens_renderer.gd ne lit pas Data/render_screens.json")
+    manifest_path = godot_dir / "manifest.json"
+    if manifest_path.exists():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"manifeste illisible : {exc}")
+        else:
+            expected_routes = [entry["route"] for entry in entries]
+            expected_scenes = {entry["route"]: entry["scene"] for entry in entries}
+            expected_refs = {entry["route"]: entry["ref"] for entry in entries}
+            if manifest.get("routes") != expected_routes:
+                errors.append("manifeste : routes différentes de la table")
+            if manifest.get("scenes") != expected_scenes:
+                errors.append("manifeste : scènes différentes de la table")
+            if manifest.get("refs") != expected_refs:
+                errors.append("manifeste : références différentes de la table")
+            if manifest.get("table") != "res://Data/render_screens.json":
+                errors.append("manifeste : chemin de table inattendu")
+    elif godot_dir == GODOT_DIR:
+        errors.append("manifeste absent : relancer --render-screens")
+    return errors
 
 
 def _display_path(path: Path) -> str:
@@ -160,26 +234,46 @@ def main() -> int:
         print(f"Répertoire de rendus Godot absent : {args.godot}", file=sys.stderr)
         return 1
 
-    scenes = json.loads((ROOT / "Data" / "scenes.json").read_text(encoding="utf-8"))["scenes"]
+    scenes = json.loads(SCENES_PATH.read_text(encoding="utf-8"))["scenes"]
     scene_names = list(scenes.keys())
+
+    entries, table_errors = load_screen_table()
+    if entries:
+        # Table illisible : une seule erreur suffit, pas une par scène.
+        table_errors += check_table(entries, scenes, args.godot)
+    by_ref = {entry["ref"]: entry for entry in entries if entry["ref"]}
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     report = {
         "thresholds": {"meanAbs": args.threshold_mean, "pctOver16": args.threshold_pct},
         "referenceDir": _display_path(args.references),
         "godotDir": _display_path(args.godot),
+        "table": _display_path(TABLE_PATH),
         "strict": args.strict,
         "scenes": {},
-        "ok": True,
+        "ok": not table_errors,
         "rawOk": True,
         "errors": [],
+        "tableErrors": table_errors,
     }
+    if table_errors:
+        for error in table_errors:
+            print(f"Table : {error}", file=sys.stderr)
+    if not entries:
+        (OUTPUT_DIR / "report.json").write_text(
+            json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print("Résultat : ÉCHEC (table illisible)")
+        return 1
 
     print(f"{'scène':14} {'moy.':>7} {'>8':>7} {'>16':>7} {'max':>5}  état")
     for scene_name in scene_names:
+        entry = by_ref.get(scene_name)
+        if entry is None:
+            print(f"{scene_name:14} {'-':>7} {'-':>7} {'-':>7} {'-':>5}  TABLE")
+            continue
         reference_path = args.references / f"{scene_name}.png"
-        rendered_path = args.godot / f"{SCENE_ROUTES.get(scene_name, scene_name)}.png"
-        if not rendered_path.exists():
+        rendered_path = args.godot / f"{entry['route']}.png"
+        if not rendered_path.exists() and args.godot != GODOT_DIR:
             # Ancien jeu de rendus du viewer : les fichiers portent le nom de scène.
             fallback = args.godot / f"{scene_name}.png"
             if fallback.exists():

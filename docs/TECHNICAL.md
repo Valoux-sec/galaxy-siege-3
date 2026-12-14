@@ -11,7 +11,7 @@ extraits puis réimportés.
 
 ```
 project.godot
-Data/                         données extraites (12 JSON)
+Data/                         données extraites (12 JSON) + render_screens.json
 assets/
   audio/                      62 MP3
   sprites/decompiled/         766 PNG
@@ -137,6 +137,9 @@ Les JSON de `Data/` sont la source de vérité :
 `manifest`, `class_registry`, `scenes`, `objects`, `textures`, `symbols`,
 `sounds`, `fonts`, `texts`, `modules`, `enemies`, `levels`.
 
+`render_screens.json` s'y ajoute : ce n'est pas une donnée de jeu, seulement la
+table scène -> route des rendus (§4).
+
 `--verify-data` contrôle **12 fichiers, 205 textures, 62 sons, 0 référence non
 résolue**. Avertissements connus : 402 entrées `HISTORY:*`, 3 textures sans
 sprite et 1 animation sans sprite.
@@ -224,9 +227,9 @@ Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 éch
 | `--verify-ship` | 194 |
 | `--verify-hangar-ui` | 314 |
 | `--verify-game` | 831 |
-| `--verify-farm` | 150 |
+| `--verify-farm` | 156 |
 | `--verify-progress` | 305 |
-| `--verify-screens` | 73 |
+| `--verify-screens` | 77 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 103 |
@@ -235,7 +238,7 @@ Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 éch
 | `--verify-audio` | 106 |
 | `--verify-enemies` | 896 |
 | `--verify-generators` | 93 |
-| **Total** | **3 508** |
+| **Total** | **3 518** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans
@@ -246,8 +249,18 @@ La comparaison statique est une mesure distincte, issue de
 `tools/compare_renders.py` : elle compare les rendus des routes applicatives
 (`docs/renders/screens/`, produits par `--render-screens`) aux références
 courantes (`docs/renders/reference/`) et écrit
-`docs/renders/compare/report.json`. Le rapport du 13 décembre 2026 passe
-**11/11** avec un écart de 0,0000. Les anciens jeux `docs/renders/viewer/`
+`docs/renders/compare/report.json`. La table scène -> route vit dans
+`Data/render_screens.json` ; le rendu et la comparaison lisent ce même fichier,
+donc renommer une route là met les deux à jour. Le rendu refuse une route ou
+une scène qui ne suit pas `Router.ROUTES` : la table ne peut pas décrire une
+route que le jeu n'ouvre pas. Le rendu de la table passe **13/13** écrans et
+écrit `docs/renders/screens/manifest.json`, versionné avec les PNG, seulement
+après le dernier écran ; il y inscrit les routes, les scènes et les références.
+Dans le dossier par défaut, la comparaison échoue si ce manifeste manque
+(relancer `--render-screens`) ou s'il diverge de la table ; elle échoue aussi si
+la table omet une scène de `Data/scenes.json` ou cite une scène absente. Le
+rapport du 14 décembre 2026 passe **11/11** avec un écart de 0,0000 ; `farm` et
+`modules` sont rendus sans référence. Les anciens jeux `docs/renders/viewer/`
 (captures du viewer HTML) et `docs/renders/godot/` (rendus statiques du
 viewer) restent disponibles localement pour la comparaison de design (le dossier `viewer/` n'est pas versionné), avec `--references`
 et `--godot` explicites ; ils ne suivent pas les routes et ne sont plus les
@@ -322,6 +335,9 @@ build/gs3-run.exe -- --render-screens=build/renders
 build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
 ```
 
+Sans runner à jour, les deux commandes marchent avec l'éditeur :
+`"$GODOT" --path . -- --render-screens=build/renders --verify-screens-compare`.
+
 - Chaque écran est rendu dans un `SubViewport` 820 × 480 (`scripts/menu/screens_renderer.gd`).
 - Le seuil est de 0,2 % de pixels différents. Le rendu est **déterministe** :
   les RNG sont semés (`trophy_overlay.gd`, `notify.gd`) et chaque écran animé
@@ -330,13 +346,19 @@ build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
   frames réelles qui précèdent `setup()` décalent la poussière des trophées et
   l'anneau de la Faille d'une exécution à l'autre. Le bruit de fond mesuré est
   inférieur à 0,01 %. Un bouton déplacé de 45 px fait échouer le test.
-- `docs/renders/reference/` contient la référence (`mainMenu`, `settings`,
-  `trophyRoom`, `hangar`, `mapScene`, `shop`, `craft`, `winroom`, `recordsRoom`,
-  `details`, `level1` = écran de jeu). La référence `details` reste la scène
-  d'origine (design) ; l'écran actuel utilise le décor HD reconstruit, donc
-  `--verify-screens-compare` n'est pas un critère pour cet écran.
-  `docs/renders/godot/` conserve les rendus du jeu d'origine, qui servent de
+- `docs/renders/reference/` contient la référence des onze écrans comparés
+  (`mainMenu`, `settings`, `trophyRoom`, `hangar`, `mapScene`, `shop`, `craft`,
+  `winroom`, `recordsRoom`, `details`, `level1` = écran de jeu). Les onze PNG
+  ont été régénérés depuis l'éditeur le 13 décembre 2026, après contrôle
+  visuel ; `--verify-screens-compare` passe **11/11** avec un écart de 0,0000.
+  La référence `details` fige le décor HD actuel et son bouton retour.
+  `docs/renders/viewer/` (non versionné) conserve les captures du jeu d'origine, et
+  `docs/renders/godot/` leurs rendus statiques : ces deux jeux servent de
   référence de *design*, pas de non-régression.
+- La langue des captures vient du réglage persisté
+  (`user://galaxy_siege_locale.json`) : les références sont en français. Un
+  rendu dans une autre langue change les textes et fait donc échouer la
+  comparaison.
 
 ### 4.3 Banc de performance de la Faille
 

@@ -5,6 +5,7 @@
  },
  "referenceDir": "docs/renders/reference",
  "godotDir": "docs/renders/screens",
+ "table": "Data/render_screens.json",
  "strict": false,
  "scenes": {
   "hangar": {
@@ -180,5 +181,6 @@
  },
  "ok": true,
  "rawOk": true,
- "errors": []
+ "errors": [],
+ "tableErrors": []
 }

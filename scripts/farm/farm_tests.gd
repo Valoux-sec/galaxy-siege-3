@@ -21,6 +21,12 @@ const FARM_EMPTY_SAVE := "user://farm_mode_empty_test.json"
 const FARM_ABANDON_SAVE := "user://farm_mode_abandon_test.json"
 const FARM_CONFIRM_SAVE := "user://farm_mode_confirm_test.json"
 const FARM_ALERT_SAVE := "user://farm_mode_alert_test.json"
+## Anciennes zones du portail, avant la refonte HUD. Leurs centres doivent
+## rester muets : seuls les boutons du hangar répondent. L'ancienne zone de
+## LANCER chevauche les deux nouveaux boutons : seuls ses points hors des
+## nouvelles zones sont testés.
+const LEGACY_BACK_RECT := Rect2(28, 428, 112, 30)
+const LEGACY_LAUNCH_RECT := Rect2(518, 404, 266, 48)
 
 var _checks := 0
 var _failures := 0
@@ -60,6 +66,7 @@ func _run() -> void:
 	await _test_loss()
 	await _test_abandon()
 	_test_portal()
+	_test_hit_zones()
 	_test_entry_buttons()
 
 	var report := {
@@ -809,6 +816,29 @@ func _test_portal() -> void:
 	_check("graine de Faille renouvelée", int(launch.get("farmSeed", 0)) == 1337 + state.farm_runs * 7919)
 	screen.queue_free()
 	await get_tree().process_frame
+
+
+func _test_hit_zones() -> void:
+	_start("zones de clic")
+	var screen := FARM_SCREEN.new()
+	screen.size = Vector2(App.STAGE_SIZE)
+	add_child(screen)
+	screen.call("setup", {"renderMode": true, "state": ShipState.create_default()})
+	_check("le centre de RETOUR renvoie back",
+		str(screen.call("_key_at", FARM_SCREEN.BACK_RECT.get_center())) == "back")
+	_check("le centre de LANCER renvoie launch",
+		str(screen.call("_key_at", FARM_SCREEN.LAUNCH_RECT.get_center())) == "launch")
+	_check("l'ancien RETOUR ne répond plus",
+		str(screen.call("_key_at", LEGACY_BACK_RECT.get_center())) == "")
+	_check("l'ancien LANCER ne répond plus",
+		str(screen.call("_key_at", LEGACY_LAUNCH_RECT.get_center())) == "")
+	# Sonde hors des nouvelles zones : l'ancienne bande de LANCER déborde sur
+	# les deux boutons actuels, donc seul un point découvert prouve son retrait.
+	_check("le bord de l'ancien RETOUR ne répond plus",
+		str(screen.call("_key_at", Vector2(60, 435))) == "")
+	_check("le bord de l'ancien LANCER ne répond plus",
+		str(screen.call("_key_at", Vector2(530, 410))) == "")
+	screen.queue_free()
 
 
 func _test_entry_buttons() -> void:
