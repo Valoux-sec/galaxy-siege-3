@@ -217,16 +217,16 @@ python tools/compare_renders.py            # ou py tools/compare_renders.py
 python tools/compare_renders.py --strict   # image entière, sans zone portrait
 ```
 
-Résultat de référence (13 décembre 2026) : toutes les suites passent, 0 échec.
+Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 échec.
 
 | suite | contrôles |
 | --- | ---: |
 | `--verify-ship` | 194 |
 | `--verify-hangar-ui` | 314 |
-| `--verify-game` | 820 |
+| `--verify-game` | 831 |
 | `--verify-farm` | 150 |
 | `--verify-progress` | 305 |
-| `--verify-screens` | 71 |
+| `--verify-screens` | 73 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 103 |
@@ -235,7 +235,7 @@ Résultat de référence (13 décembre 2026) : toutes les suites passent, 0 éch
 | `--verify-audio` | 106 |
 | `--verify-enemies` | 896 |
 | `--verify-generators` | 93 |
-| **Total** | **3 495** |
+| **Total** | **3 508** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans
