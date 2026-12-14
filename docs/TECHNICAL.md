@@ -245,6 +245,16 @@ Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 éch
 `docs/renders/**/*-report.json` ; l'audit des niveaux est dans
 `docs/audit/levels.json`.
 
+Deux rapports nomment leur compteur autrement :
+`docs/renders/hangar/verify-report.json` n'a pas de champ global `checks`
+(194 = somme des 12 `cases`) et `docs/renders/generators/verify-report.json`
+publie `checked` (93). `python tools/check_counters.py` confronte les deux
+tableaux à ces rapports.
+
+Le `docs/renders/enemies/render-report.json` versionné est un correctif ciblé
+de `boss-niveau127` appliqué à un rapport d'une passe antérieure : il ne
+remplace pas un `--render-enemies` complet et n'entre dans aucun total.
+
 La comparaison statique est une mesure distincte, issue de
 `tools/compare_renders.py` : elle compare les rendus des routes applicatives
 (`docs/renders/screens/`, produits par `--render-screens`) aux références

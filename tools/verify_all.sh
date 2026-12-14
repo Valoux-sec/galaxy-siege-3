@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Lance toutes les suites --verify-* l'une après l'autre et s'arrête à la
-# première en échec. Usage : tools/verify_all.sh
+# première en échec, puis vérifie les compteurs des deux documents.
+# Usage : tools/verify_all.sh
 #   GODOT=/chemin/vers/godot        impose le binaire Godot
 #   VERIFY_TIMEOUT=1200             délai par suite (1200 s par défaut)
 # Prérequis : bash (Git Bash sous Windows) et la commande `timeout`.
@@ -91,3 +92,10 @@ if [ -n "$failed" ]; then
 	exit 1
 fi
 echo "Toutes les suites passent (${#suites[@]}/${#suites[@]})."
+
+echo
+echo "===== Compteurs documentés ====="
+if ! python "$ROOT/tools/check_counters.py"; then
+	echo "ÉCHEC : les compteurs documentés ne suivent pas les rapports." >&2
+	exit 1
+fi

@@ -872,6 +872,8 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 
 `--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 3 381.
 
+`python tools/check_counters.py` vérifie ce tableau et celui de `TECHNICAL.md` contre les rapports. Deux rapports nomment leur compteur autrement : `hangar/verify-report.json` (194 = somme des 12 cas) et `generators/verify-report.json` (`checked` = 93).
+
 ### 13.2 Données et niveaux
 
 - `--verify-data` : 12 JSON chargés par `DataStore` (14 fichiers présents dans `Data/`), 127 objets, 11 scènes, 62 sons, 205 textures, 289 symboles, 17 modules, 140 textes EN + 140 RU, 0 référence non résolue.
@@ -887,6 +889,7 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 - **Pas d'A/B audio/vidéo** avec l'original ; 3 IDs restent non câblés (39, 41, 62), les variantes de niveau 58/60/61 étant désormais jouées.
 - **Pas de test de la sauvegarde originale** : le format SharedObject n'est pas importé.
 - Les captures applicatives de `docs/renders/captures/` datent de passes antérieures ; les rendus statiques et leurs rapports ont été régénérés le 13 décembre 2026, et les `verify-report.json` réécrits par `tools/verify_all.sh` dans cette passe.
+- Le rapport de rendu ennemi (`docs/renders/enemies/render-report.json`) est un correctif ciblé de `boss-niveau127` appliqué à un rapport antérieur ; il ne prouve pas un rendu complet.
 
 ### 13.4 Commandes
 
