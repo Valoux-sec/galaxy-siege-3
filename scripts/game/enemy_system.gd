@@ -1,6 +1,8 @@
 class_name EnemySystem
 extends RefCounted
 const FarmRun := preload("res://scripts/game/farm_run.gd")
+## AlienHeart.updateLogic : une fois éveillé, `lockScreenCounter = 56120`.
+const BOSS_SCREEN_LOCK_FRAMES := 56120
 ## Gestionnaire des ennemis, des vagues et de la base-boss.
 ##
 ## Il crée et met à jour les entités, enregistre leurs cibles auprès de
@@ -537,6 +539,17 @@ func _drop_enemy_resources(enemy: EnemyBase) -> void:
 
 func _population() -> int:
 	return enemies.size() + spies.size() + boss.active_part_count()
+
+
+func screen_lock_frames() -> int:
+	## Une seule valeur de `lockScreenCounter` par frame : vague locale (35)
+	## ou boss (56120), selon le verrou le plus long.
+	var frames := 0
+	if waves != null:
+		frames = waves.camera_lock_frames
+	if boss != null and boss.camera_locked:
+		frames = maxi(frames, BOSS_SCREEN_LOCK_FRAMES)
+	return frames
 
 
 func camera_lock() -> Dictionary:

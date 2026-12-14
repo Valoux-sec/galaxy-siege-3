@@ -220,7 +220,7 @@ func _test_waves() -> void:
 	manager.update(config.galaxy_size + 1000.0)
 	_check("première vague déclenchée", not manager.events.is_empty())
 	_check("bannière WAVE 1", manager.wave_banner == "WAVE 1", manager.wave_banner)
-	_check("verrou caméra 35", manager.camera_lock_frames <= 35)
+	_check("verrou caméra 35", manager.camera_lock_frames == 35)
 	for _index in range(12):
 		manager.update(config.galaxy_size + 1000.0)
 	var has_started := false
@@ -255,6 +255,21 @@ func _test_waves() -> void:
 	var first := manager.events[0] as Dictionary
 	_check("premier événement vague", str(first.get("type", "")) == "wave_started")
 	_check("trigger dans la galaxie", float(first.get("frameProgress", 0)) >= 0.0)
+	# GameplayScene.update : le verrou reste à 35 tant qu'un ennemi vit, puis
+	# descend d'une frame par frame quand la population est nulle.
+	manager.active_plan = {}
+	manager.next_local = manager.local_waves.size()
+	manager.population_callback = func() -> int:
+		return 1
+	manager.camera_lock_frames = 35
+	manager.update(config.galaxy_size + 1000.0)
+	_check("verrou maintenu avec ennemis", manager.camera_lock_frames == 35,
+		str(manager.camera_lock_frames))
+	manager.population_callback = func() -> int:
+		return 0
+	manager.update(config.galaxy_size + 1000.0)
+	_check("verrou décroît sans ennemi", manager.camera_lock_frames == 34,
+		str(manager.camera_lock_frames))
 	_end()
 
 

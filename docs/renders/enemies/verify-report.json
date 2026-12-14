@@ -1,7 +1,7 @@
 {
   "version": "0.10.0-step10",
   "cases": 16,
-  "checks": 751,
+  "checks": 753,
   "failures": 0,
   "failureDetails": [],
   "caseResults": [
@@ -17,7 +17,7 @@
     },
     {
       "case": "vagues et apparitions",
-      "checks": 16,
+      "checks": 18,
       "ok": true
     },
     {

@@ -17,6 +17,7 @@ signal objective_activated
 
 const FIXED_STEP := 1.0 / 60.0
 const CAMERA_TARGET := Vector2(375, 300)
+const CAMERA_LOCK_FRICTION := 0.98
 const CAMERA_START_Y := 240.0
 const SCREEN_SIZE := Vector2(820, 480)
 
@@ -227,12 +228,18 @@ func step() -> void:
 	queued_audio.clear()
 	if farm_mode and ship != null and ship.position.y < LevelManager.FARM_REBASE_Y:
 		_extend_farm_world()
+	# Une seule valeur de `lockScreenCounter` pour le vaisseau et la caméra.
+	# Wave.spawnProcess ne remet le verrou de vague à 35 qu'en fin de frame ;
+	# AlienHeart expose 56120 après l'éveil du boss.
+	var screen_lock := 0
+	if enemies != null:
+		screen_lock = enemies.screen_lock_frames()
 	state.time_frames += 1
 	input = key_input.duplicate()
 	var pointer_input := _input_from_pointer()
 	for key in pointer_input.keys():
 		input[key] = true
-	ship.step(state, level, camera, input)
+	ship.step(state, level, camera, input, screen_lock > 0)
 	# Ship.as : alerte unique lorsque le carburant atteint zéro.
 	if ship.current_fuel <= 0.0 and not ship.fuel_alerted:
 		ship.fuel_alerted = true
@@ -264,7 +271,7 @@ func step() -> void:
 	environment.update(ship, state)
 	if not farm_mode:
 		_resolve_objective()
-	_update_camera()
+	_update_camera(screen_lock)
 
 
 func background_camera() -> Vector2:
@@ -355,11 +362,11 @@ func _resolve_objective() -> void:
 	state.win(true)
 
 
-func _update_camera() -> void:
+func _update_camera(screen_lock: int = 0) -> void:
 	# AlienHeart.updateLogic : après l'éveil, `lockScreenCounter = 56120` et la
 	# caméra est déplacée directement vers le cœur (375, 40). On conserve ce
 	# verrou tant que la base est active.
-	if enemies != null:
+	if screen_lock > 0 and enemies != null:
 		var lock := enemies.camera_lock()
 		if bool(lock.get("locked", false)):
 			var target: Vector2 = lock.get("target", camera)
@@ -372,6 +379,13 @@ func _update_camera() -> void:
 			camera_speed = Vector2.ZERO
 			_clamp_camera()
 			return
+	# GameplayScene.update : pendant `lockScreenCounter`, la caméra ne suit plus
+	# le vaisseau ; seules les vitesses décroissent de 0.98 par frame.
+	if screen_lock > 0:
+		camera_speed *= CAMERA_LOCK_FRICTION
+		camera += camera_speed
+		_clamp_camera()
+		return
 	# GameplayScene.update (lignes 754-757) : `layer` de Flash est l'opposé
 	# de notre caméra. L'erreur est donc ajoutée ici, et la caméra ne peut
 	# monter que vers le haut du niveau comme `ySpeed >= 0` dans l'original.

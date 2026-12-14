@@ -600,6 +600,50 @@ func _test_ship_movement() -> void:
 		"%.2f" % zero_fuel.ship.position.distance_to(pos_before))
 	_check("carburant vide : moteur éteint",
 		not zero_fuel.ship.engine_on and not GameView.engine_flame_visible(zero_fuel.ship))
+	# lockScreenCounter : la poussée ne consomme rien et la caméra ne se recadre
+	# plus sur le vaisseau ; Ship.as applique en plus un frottement de 0.98.
+	var locked := _controller(_default_state())
+	locked.set_input({"up": true})
+	locked.enemies.waves.camera_lock_frames = 35
+	var locked_fuel := locked.ship.current_fuel
+	locked.step()
+	var locked_use := locked_fuel - locked.ship.current_fuel
+	var unlocked := _controller(_default_state())
+	unlocked.set_input({"up": true})
+	var unlocked_fuel := unlocked.ship.current_fuel
+	unlocked.step()
+	var unlocked_use := unlocked_fuel - unlocked.ship.current_fuel
+	_check("verrou : poussée sans consommation", locked_use < unlocked_use,
+		"%.4f < %.4f" % [locked_use, unlocked_use])
+	var boss_locked := _controller(_default_state())
+	boss_locked.enemies.boss.activate(1)
+	boss_locked.set_input({"up": true})
+	var boss_fuel := boss_locked.ship.current_fuel
+	boss_locked.step()
+	_check("verrou boss : poussée sans consommation",
+		boss_fuel - boss_locked.ship.current_fuel < unlocked_use,
+		"%.4f < %.4f" % [boss_fuel - boss_locked.ship.current_fuel, unlocked_use])
+	var friction_locked := _controller(_default_state())
+	friction_locked.ship.velocity = Vector2(1.0, 0.0)
+	friction_locked.ship.step(friction_locked.state, friction_locked.level,
+		friction_locked.camera, {}, true)
+	var friction_unlocked := _controller(_default_state())
+	friction_unlocked.ship.velocity = Vector2(1.0, 0.0)
+	friction_unlocked.ship.step(friction_unlocked.state, friction_unlocked.level,
+		friction_unlocked.camera, {}, false)
+	_check("verrou : frottement 0.98 en plus",
+		friction_locked.ship.velocity.x < friction_unlocked.ship.velocity.x,
+		"%.4f < %.4f" % [friction_locked.ship.velocity.x, friction_unlocked.ship.velocity.x])
+	var camera_lock := _controller(_default_state())
+	# La caméra de départ est déjà à la borne droite : on repart vers la gauche.
+	camera_lock.camera = Vector2(30.0, 100.0)
+	camera_lock.camera_speed = Vector2(-10.0, 0.0)
+	camera_lock.enemies.waves.camera_lock_frames = 35
+	var camera_before := camera_lock.camera
+	camera_lock.step()
+	_check("verrou : caméra non recadrée sur le vaisseau",
+		camera_lock.camera.is_equal_approx(camera_before + Vector2(-9.8, 0.0)),
+		str(camera_lock.camera - camera_before))
 	_end()
 
 

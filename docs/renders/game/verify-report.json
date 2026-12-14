@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 835,
+  "checks": 839,
   "failures": 0,
   "cases": 39,
   "failureDetails": [],
@@ -27,7 +27,7 @@
     },
     {
       "case": "déplacement du vaisseau",
-      "checks": 9,
+      "checks": 13,
       "ok": true
     },
     {

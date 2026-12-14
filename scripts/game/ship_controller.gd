@@ -4,9 +4,11 @@ extends RefCounted
 ##
 ## Constantes et ordre reproduits :
 ## - `SPEED = 0.015` par frame, appliqué aux axes X/Y ;
-## - frottement `0.99` avec carburant, `0.995` sans carburant ;
+## - frottement `0.99` avec carburant, `0.995` sans carburant, puis
+##   `0.98` supplémentaire pendant `lockScreenCounter` ;
 ## - `rSpeed *= 0.95`, rotation appliquée au vaisseau ;
-## - consommation `0.005`/frame en poussée et `0.0015`/frame au repos ;
+## - consommation `0.005`/frame en poussée (sauf pendant le verrou d'écran)
+##   et `0.0015`/frame au repos ;
 ## - statistiques recalculées uniquement sur les modules vivants ;
 ## - collision au sol testée 20 px devant/derrière chaque module ;
 ## - correction de bord écran avec une force `1/380`.
@@ -16,6 +18,7 @@ extends RefCounted
 const SPEED := 0.015
 const FRICTION_FUEL := 0.99
 const FRICTION_EMPTY := 0.995
+const LOCK_FRICTION := 0.98
 const ROTATION_FRICTION := 0.95
 const FUEL_THRUST := 0.005
 const FUEL_IDLE := 0.0015
@@ -125,7 +128,8 @@ func disable_engines() -> void:
 	engine_on = false
 
 
-func step(state: GameState, level: LevelManager, camera: Vector2, input: Dictionary) -> void:
+func step(state: GameState, level: LevelManager, camera: Vector2, input: Dictionary,
+		screen_locked: bool = false) -> void:
 	disable_engines()
 	if unlimited_fuel:
 		# Le réservoir affiché reste plein : la brèche alimente le réacteur.
@@ -150,7 +154,9 @@ func step(state: GameState, level: LevelManager, camera: Vector2, input: Diction
 			thrust = true
 			rotation_speed += (-0.06 - rotation) / 1000.0
 			velocity.x -= speed
-		if thrust and not unlimited_fuel:
+		# Ship.as : la poussée ne consomme du carburant que si
+		# `lockScreenCounter <= 0`.
+		if thrust and not unlimited_fuel and not screen_locked:
 			current_fuel -= FUEL_THRUST
 		if not unlimited_fuel:
 			current_fuel -= FUEL_IDLE
@@ -159,6 +165,9 @@ func step(state: GameState, level: LevelManager, camera: Vector2, input: Diction
 		velocity *= FRICTION_FUEL
 	else:
 		velocity *= FRICTION_EMPTY
+	# Ship.as applique ce frottement en plus, même réservoir vide.
+	if screen_locked:
+		velocity *= LOCK_FRICTION
 	current_fuel = maxf(0.0, current_fuel)
 	rotation_speed *= ROTATION_FRICTION
 	position += velocity

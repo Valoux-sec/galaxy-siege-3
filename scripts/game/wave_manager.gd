@@ -67,9 +67,11 @@ func setup(config_value: EnemyLevelConfig) -> void:
 func update(progress: float) -> void:
 	if banner_frames > 0:
 		banner_frames -= 1
-	if camera_lock_frames > 0:
-		camera_lock_frames -= 1
 	var population := _population()
+	# `Wave.spawnProcess` remet `lockScreenCounter = 35` à chaque frame tant
+	# qu'une vague locale n'a pas fini d'apparaître. Ensuite le compteur ne
+	# descend que lorsque `Unit.enemies.length == 0`, comme GameplayScene.
+	var spawning := not active_plan.is_empty()
 	if active_plan.is_empty() and next_local < local_waves.size():
 		var plan := local_waves[next_local] as Dictionary
 		if progress >= float(plan.get("trigger", 0.0)):
@@ -84,11 +86,15 @@ func update(progress: float) -> void:
 			local_seed = 0
 			wave_banner = "WAVE %d" % (next_local)
 			banner_frames = 120
-			camera_lock_frames = 35
+			spawning = true
 			events.append({
 				"type": "wave_started", "wave": next_local,
 				"frameProgress": progress, "plan": active_plan.duplicate(true),
 			})
+	if spawning:
+		camera_lock_frames = 35
+	elif camera_lock_frames > 0 and population == 0:
+		camera_lock_frames -= 1
 	if not active_plan.is_empty():
 		# Wave.spawn : Random.seed(seed), puis seed = Random.r en fin d'appel.
 		# Le champ seed de chaque vague locale démarre à 0 et avance d'une
