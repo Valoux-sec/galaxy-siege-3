@@ -57,6 +57,8 @@ var _metadata_applied := false
 var _leaving := false
 var _ui_hover := ""
 var _boss_music_started := false
+## Dernier pas de jeu dont les files audio ont été lues.
+var _audio_frame := -1
 var _completed_final := false
 var _victory_saved := false
 var _paused := false
@@ -578,6 +580,14 @@ func _update_ui_hover(stage_position: Vector2) -> void:
 func _consume_audio() -> void:
 	if _render_mode or controller == null:
 		return
+	# `step()` s'arrête dès la fin de la partie : `time_frames` ne bouge plus et
+	# les files gardent les événements du dernier pas. Sans ce garde, le son de
+	# fin serait rejoué à chaque frame et les effets de tir s'empileraient.
+	# Un seul passage est fait par pas de jeu, y compris le dernier.
+	var frame := controller.state.time_frames
+	if frame == _audio_frame:
+		return
+	_audio_frame = frame
 	# AlienHeart.init : l'intro de boss ne démarre qu'à l'activation réelle
 	# de la base (started == 2), pas dès la simple détection du cœur.
 	if controller.enemies.boss.phase == 2 and not _boss_music_started:
