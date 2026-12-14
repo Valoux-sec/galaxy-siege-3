@@ -16,6 +16,8 @@ const LABEL_MARGIN_X := -24.0
 const LABEL_MARGIN_Y := -12.0
 const LABEL_WIDTH_PAD := 48.0
 const LABEL_SIZE := 9
+## Hauteur de la zone cliquable du libellé, dessiné au-dessus de la flèche.
+const LABEL_HIT_HEIGHT := 16.0
 
 ## Flèche de retour HD (même texture que le bouton retour de la carte).
 const BACK_TEXTURE := 100
@@ -70,6 +72,8 @@ const ROW_ROLE_SIZE := 9
 const ROW_ROLE_COLOR := Color(0.98, 0.76, 0.42, 0.9)
 const ROW_MARKER_OFFSET := Vector2(58, -5)
 const ROW_MARKER_SIZE := 6.0
+const ROW_STAT_OFFSET_Y := 18.0
+const ROW_ROLE_OFFSET_Y := 32.0
 const ROW_MARKER_COLORS := {
 	"small": Color(0.52, 0.94, 0.62, 0.95),
 	"middle": Color(0.98, 0.82, 0.38, 0.95),
@@ -101,6 +105,15 @@ const EMPTY_COLOR := Color(1.0, 0.62, 0.52, 0.95)
 
 static func back_rect() -> Rect2:
 	return UIGeometry.rect("details", "BACK_RECT")
+
+
+static func back_label_rect() -> Rect2:
+	## Le libellé est dessiné hors du rectangle de la flèche : il lui faut sa
+	## propre zone cliquable, sinon seul le pictogramme répond.
+	var rect := back_rect()
+	return Rect2(rect.position.x + LABEL_MARGIN_X,
+		rect.position.y + LABEL_MARGIN_Y,
+		rect.size.x + LABEL_WIDTH_PAD, LABEL_HIT_HEIGHT)
 
 
 static func icon_rect() -> Rect2:

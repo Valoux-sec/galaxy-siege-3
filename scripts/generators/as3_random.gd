@@ -37,6 +37,13 @@ func set_seed(seed_value: int) -> void:
 	state = seed_value & 0xFFFFFFFF
 
 
+func clone() -> AS3Random:
+	## Copie l'état courant : deux tirages indépendants depuis le même point.
+	var copy := AS3Random.new(0, variant)
+	copy.state = state
+	return copy
+
+
 func _next_state() -> void:
 	var product: int
 	if variant == Variant.A:

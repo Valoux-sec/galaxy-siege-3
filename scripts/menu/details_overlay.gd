@@ -15,6 +15,7 @@ const SKIN := preload("res://scripts/menu/details_skin.gd")
 signal back_requested
 
 static var BACK_RECT := GEOMETRY.back_rect()
+static var LABEL_RECT := GEOMETRY.back_label_rect()
 static var ICON_RECT := GEOMETRY.icon_rect()
 
 
@@ -25,6 +26,7 @@ func sync_details_layout(layout: Node, hide_layout: bool = true) -> void:
 	## Même mécanisme que `HangarOverlay.sync_hud_layout`, qui en est le
 	## modèle.
 	if layout == null:
+		LABEL_RECT = GEOMETRY.back_label_rect()
 		return
 	var origin := Vector2.ZERO
 	if layout is Control:
@@ -37,6 +39,7 @@ func sync_details_layout(layout: Node, hide_layout: bool = true) -> void:
 		match String(control.name):
 			"BACK_RECT": BACK_RECT = rect
 			"ICON_RECT": ICON_RECT = rect
+	LABEL_RECT = GEOMETRY.back_label_rect()
 	if hide_layout:
 		layout.visible = false
 	queue_redraw()
@@ -126,7 +129,8 @@ func _update_hover(position: Vector2) -> void:
 
 
 func _key_at(position: Vector2) -> String:
-	if BACK_RECT.has_point(position) or ICON_RECT.has_point(position):
+	if BACK_RECT.has_point(position) or LABEL_RECT.has_point(position) \
+			or ICON_RECT.has_point(position):
 		return "back"
 	return ""
 

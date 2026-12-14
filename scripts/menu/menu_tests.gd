@@ -280,29 +280,39 @@ func _test_secondary_screens() -> void:
 			var icon_hit: bool = overlay.call("_key_at",
 				DetailsOverlay.ICON_RECT.get_center()) == "back"
 			var label_hit: bool = overlay.call("_key_at",
-				DetailsOverlay.BACK_RECT.get_center()) == "back"
+				DetailsOverlay.LABEL_RECT.get_center()) == "back"
 			overlay.set("_pressed_key", "back")
-			overlay.call("_end_press", DetailsOverlay.ICON_RECT.get_center())
+			overlay.call("_end_press", DetailsOverlay.LABEL_RECT.get_center())
 			_check("details : flèche retour cliquable",
 				icon_hit and label_hit and bool(fired["value"]))
 		_release(details)
 	# Fiche de planète : la carte doit ouvrir les données de PlanetDetails.as
 	# pour la planète demandée, et non un panneau local.
 	var fiche_state := ShipState.create_default()
-	var fiche := _instantiate("details", fiche_state, {"levelX": 5, "levelY": 0})
+	var fiche := _instantiate("details", fiche_state, {"levelX": 9, "levelY": 2})
 	_check("details : fiche construite", fiche != null)
 	if fiche != null:
 		var data: Dictionary = fiche.get("details")
-		var seed_value := 5 * 17 + 0 * 1825 + 266226
+		var seed_value := 9 * 17 + 2 * 1825 + 266226
 		_check("details : nom généré",
 			str(data.get("name", "")) == MapModel.generate_name(seed_value),
 			str(data.get("name", "")))
-		_check("details : danger = niveau", int(data.get("danger", -1)) == 5)
+		_check("details : danger = niveau", int(data.get("danger", -1)) == 9)
 		_check("details : vidéo du seed",
 			str(data.get("video", "")) == "mov_%x.avi" % (seed_value & 0xFFFFFFFF),
 			str(data.get("video", "")))
 		_check("details : planète générée", int(data.get("planetFrame", -1)) >= 0
 			and int(data.get("planetFrame", -1)) <= 7, str(data.get("planetFrame", -1)))
+		var map := MapModel.build(fiche_state)
+		var map_frame := -1
+		for value in map.get("nodes", []):
+			var node: Dictionary = value
+			if int(node.get("level", -1)) == 9 and int(node.get("yLevel", -1)) == 2:
+				map_frame = int(node.get("planetFrame", -1))
+				break
+		_check("details : frame = carte",
+			int(data.get("planetFrame", -1)) == map_frame,
+			"%d / %d" % [int(data.get("planetFrame", -1)), map_frame])
 		var enemies: Array = data.get("enemies", [])
 		var present := 0
 		for key in ["small", "middle", "big"]:
@@ -315,8 +325,8 @@ func _test_secondary_screens() -> void:
 			_check("details : PV et dégâts de %s" % str(row.get("labelKey", "?")),
 				int(row.get("hp", 0)) >= 1 and int(row.get("damage", 0)) >= 1,
 				"PV %d, dégâts %d" % [int(row.get("hp", 0)), int(row.get("damage", 0))])
-		_check("details : pilotes et ingénieurs",
-			int(data.get("pilots", -1)) >= 0 and int(data.get("engineers", -1)) >= 0,
+		_check("details : pilotes 1, ingénieurs 0",
+			int(data.get("pilots", -1)) == 1 and int(data.get("engineers", -1)) == 0,
 			"%d / %d" % [int(data.get("pilots", -1)), int(data.get("engineers", -1))])
 		var fiche_overlay = fiche.get("overlay")
 		_check("details : fiche transmise au dessin",

@@ -67,12 +67,14 @@ static func _draw_enemies(overlay: Control, font: Font, enemies: Array) -> void:
 		overlay.draw_string(font, Vector2(GEOMETRY.SEPARATOR_LEFT, y),
 			str(row.get("label", "")), HORIZONTAL_ALIGNMENT_LEFT,
 			GEOMETRY.ROW_WIDTH, GEOMETRY.ROW_NAME_SIZE, GEOMETRY.ROW_NAME_COLOR)
-		overlay.draw_string(font, Vector2(GEOMETRY.SEPARATOR_LEFT, y + 18.0),
+		overlay.draw_string(font, Vector2(GEOMETRY.SEPARATOR_LEFT,
+			y + GEOMETRY.ROW_STAT_OFFSET_Y),
 			"%s %d    %s %d" % [health, int(row.get("hp", 0)), damage,
 				int(row.get("damage", 0))],
 			HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.ROW_WIDTH, GEOMETRY.ROW_STAT_SIZE,
 			GEOMETRY.ROW_STAT_COLOR)
-		overlay.draw_string(font, Vector2(GEOMETRY.SEPARATOR_LEFT, y + 32.0),
+		overlay.draw_string(font, Vector2(GEOMETRY.SEPARATOR_LEFT,
+			y + GEOMETRY.ROW_ROLE_OFFSET_Y),
 			str(row.get("role", "")), HORIZONTAL_ALIGNMENT_LEFT,
 			GEOMETRY.ROW_WIDTH, GEOMETRY.ROW_ROLE_SIZE, GEOMETRY.ROW_ROLE_COLOR)
 

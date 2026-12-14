@@ -271,8 +271,9 @@ après le dernier écran ; il y inscrit les routes, les scènes et les référen
 Dans le dossier par défaut, la comparaison échoue si ce manifeste manque
 (relancer `--render-screens`) ou s'il diverge de la table ; elle échoue aussi si
 la table omet une scène de `Data/scenes.json` ou cite une scène absente. Le
-rapport du 14 décembre 2026 passe **11/11** avec un écart de 0,0000 ; `farm` et
-`modules` sont rendus sans référence. Les anciens jeux `docs/renders/viewer/`
+rapport du 14 décembre 2026 compare **11** écrans ; `details` est à 0,0000.
+Huit écrans gardent un écart connu (settings, game, trophies, main_menu,
+winroom, craft, shop, records) ; `farm` et `modules` sont rendus sans référence. Les anciens jeux `docs/renders/viewer/`
 (captures du viewer HTML) et `docs/renders/godot/` (rendus statiques du
 viewer) restent disponibles localement pour la comparaison de design (le dossier `viewer/` n'est pas versionné), avec `--references`
 et `--godot` explicites ; ils ne suivent pas les routes et ne sont plus les
@@ -362,7 +363,8 @@ Sans runner à jour, les deux commandes marchent avec l'éditeur :
   (`mainMenu`, `settings`, `trophyRoom`, `hangar`, `mapScene`, `shop`, `craft`,
   `winroom`, `recordsRoom`, `details`, `level1` = écran de jeu). Les onze PNG
   ont été régénérés depuis l'éditeur le 13 décembre 2026, après contrôle
-  visuel ; `--verify-screens-compare` passe **11/11** avec un écart de 0,0000.
+  visuel ; `details` est à 0,0000, mais huit écrans gardent un écart connu
+  (settings, game, trophies, main_menu, winroom, craft, shop, records).
   La référence `details` fige le décor HD actuel et son bouton retour.
   `docs/renders/viewer/` (non versionné) conserve les captures du jeu d'origine, et
   `docs/renders/godot/` leurs rendus statiques : ces deux jeux servent de

@@ -87,6 +87,15 @@ static func level_seed(level_x: int, level_y: int) -> int:
 	return level_x * 17 + level_y * 1825 + 266226
 
 
+static func planet_frame(state, level_x: int, level_y: int,
+		name_rng: AS3Random) -> int:
+	## MapScene.addPlanet / LevelSelector.init : frame de la planète, tirée
+	## après le nom. Une planète terminée garde la frame 0.
+	if state != null and state.is_level_completed(level_x, level_y):
+		return 0
+	return 7 - mini(6, int((float(level_x) / 126.0 + name_rng.rnd() * 0.3) * 5.0))
+
+
 static func _build_cell(state, level_x: int, level_y: int, col_index: int, center_row: int) -> Dictionary:
 	var rng := AS3Random.new(0)
 	var is_mid := center_row == level_y
@@ -118,10 +127,8 @@ static func _build_cell(state, level_x: int, level_y: int, col_index: int, cente
 	var completed: bool = state.is_level_completed(level_x, level_y) if state != null else false
 	var available: bool = ProgressRules.is_level_available(state, level_x, level_y) if state != null else false
 	var name_result := generate_name_with_state(seed_value)
-	var frame := 0
-	if not completed:
-		var frame_rng: AS3Random = name_result["rng"]
-		frame = 7 - mini(6, int((float(level_x) / 126.0 + frame_rng.rnd() * 0.3) * 5.0))
+	var frame_rng: AS3Random = name_result["rng"]
+	var frame := planet_frame(state, level_x, level_y, frame_rng)
 	var name := str(name_result["name"])
 	return {"node": {
 		"key": node_key(level_x, level_y),

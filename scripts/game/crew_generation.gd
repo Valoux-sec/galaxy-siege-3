@@ -11,7 +11,7 @@ extends RefCounted
 
 
 static func counts(state: ShipState, level_number: int, seed_value: int,
-		saved: Variant = null) -> Dictionary:
+		saved: Variant = null, rng: AS3Random = null) -> Dictionary:
 	if saved is Array:
 		var pilots := 0
 		var engineers := 0
@@ -29,9 +29,10 @@ static func counts(state: ShipState, level_number: int, seed_value: int,
 		return result
 	# Galaxy.generateName réinitialise Random avec seed + 444 ; ses appels
 	# précèdent les deux tirages, convertis en int comme en AS3.
-	var rng: AS3Random = MapModel.generate_name_with_state(seed_value)["rng"]
+	var crew_rng: AS3Random = rng if rng != null \
+		else MapModel.generate_name_with_state(seed_value)["rng"]
 	var engineer_cap := 40 - (state.engineers if state != null else 0)
 	var pilot_cap := 45 - (state.port_size if state != null else 0)
-	result["engineers"] = mini(int(rng.rnd() + 0.33), maxi(0, engineer_cap))
-	result["pilots"] = mini(int(rng.rnd() + 0.7), maxi(0, pilot_cap))
+	result["engineers"] = mini(int(crew_rng.rnd() + 0.33), maxi(0, engineer_cap))
+	result["pilots"] = mini(int(crew_rng.rnd() + 0.7), maxi(0, pilot_cap))
 	return result

@@ -24,6 +24,9 @@ const ENEMY_ORDER := [
 static func build(state: ShipState, level_x: int, level_y: int) -> Dictionary:
 	var seed_value := MapModel.level_seed(level_x, level_y)
 	var name_state := MapModel.generate_name_with_state(seed_value)
+	# La frame et l'équipage repartent chacun de l'état après le nom, comme
+	# les deux Random indépendants de Galaxy.generate.
+	var frame_rng: AS3Random = name_state["rng"].clone()
 	var details := {
 		"ok": true,
 		"error": "",
@@ -38,7 +41,7 @@ static func build(state: ShipState, level_x: int, level_y: int) -> Dictionary:
 		"presence": {},
 		"pilots": 0,
 		"engineers": 0,
-		"planetFrame": _planet_frame(state, level_x, level_y, seed_value),
+		"planetFrame": MapModel.planet_frame(state, level_x, level_y, frame_rng),
 	}
 	# Galaxy.generate initialise toujours la petite taille, puis les deux
 	# autres seulement si elles sont présentes. `with_appearances = false`
@@ -82,17 +85,8 @@ static func build(state: ShipState, level_x: int, level_y: int) -> Dictionary:
 	var saved: Variant = null
 	if state != null:
 		saved = state.saved_level_resources(level_x, level_y)
-	var crew := CREW.counts(state, level_x, seed_value, saved)
+	var crew_rng: AS3Random = name_state["rng"].clone()
+	var crew := CREW.counts(state, level_x, seed_value, saved, crew_rng)
 	details["pilots"] = int(crew["pilots"])
 	details["engineers"] = int(crew["engineers"])
 	return details
-
-
-static func _planet_frame(state: ShipState, level_x: int, level_y: int,
-		seed_value: int) -> int:
-	## MapScene.addPlanet / LevelSelector.init : image de la planète sur la
-	## carte. Une planète terminée garde la frame 0, comme la carte.
-	if state != null and state.is_level_completed(level_x, level_y):
-		return 0
-	var frame_rng: AS3Random = MapModel.generate_name_with_state(seed_value)["rng"]
-	return 7 - mini(6, int((float(level_x) / 126.0 + frame_rng.rnd() * 0.3) * 5.0))
