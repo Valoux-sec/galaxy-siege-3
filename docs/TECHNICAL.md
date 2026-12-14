@@ -312,6 +312,9 @@ build/gs3-run.exe -- --render-screens=build/renders
 build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
 ```
 
+Sans runner à jour, les deux commandes marchent avec l'éditeur :
+`"$GODOT" --path . -- --render-screens=build/renders --verify-screens-compare`.
+
 - Chaque écran est rendu dans un `SubViewport` 820 × 480 (`scripts/menu/screens_renderer.gd`).
 - Le seuil est de 0,2 % de pixels différents. Le rendu est **déterministe** :
   les RNG sont semés (`trophy_overlay.gd`, `notify.gd`) et chaque écran animé
@@ -320,13 +323,19 @@ build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
   frames réelles qui précèdent `setup()` décalent la poussière des trophées et
   l'anneau de la Faille d'une exécution à l'autre. Le bruit de fond mesuré est
   inférieur à 0,01 %. Un bouton déplacé de 45 px fait échouer le test.
-- `docs/renders/reference/` contient la référence (`mainMenu`, `settings`,
-  `trophyRoom`, `hangar`, `mapScene`, `shop`, `craft`, `winroom`, `recordsRoom`,
-  `details`, `level1` = écran de jeu). La référence `details` reste la scène
-  d'origine (design) ; l'écran actuel utilise le décor HD reconstruit, donc
-  `--verify-screens-compare` n'est pas un critère pour cet écran.
-  `docs/renders/godot/` conserve les rendus du jeu d'origine, qui servent de
+- `docs/renders/reference/` contient la référence des onze écrans comparés
+  (`mainMenu`, `settings`, `trophyRoom`, `hangar`, `mapScene`, `shop`, `craft`,
+  `winroom`, `recordsRoom`, `details`, `level1` = écran de jeu). Les onze PNG
+  ont été régénérés depuis l'éditeur le 13 décembre 2026, après contrôle
+  visuel ; `--verify-screens-compare` passe **11/11** avec un écart de 0,0000.
+  La référence `details` fige le décor HD actuel et son bouton retour.
+  `docs/renders/viewer/` (non versionné) conserve les captures du jeu d'origine, et
+  `docs/renders/godot/` leurs rendus statiques : ces deux jeux servent de
   référence de *design*, pas de non-régression.
+- La langue des captures vient du réglage persisté
+  (`user://galaxy_siege_locale.json`) : les références sont en français. Un
+  rendu dans une autre langue change les textes et fait donc échouer la
+  comparaison.
 
 ### 4.3 Banc de performance de la Faille
 
