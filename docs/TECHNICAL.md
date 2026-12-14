@@ -236,9 +236,9 @@ Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 éch
 | `--verify-crystal-return` | 265 |
 | `--verify-reward-recovery` | 64 |
 | `--verify-audio` | 106 |
-| `--verify-enemies` | 896 |
+| `--verify-enemies` | 751 |
 | `--verify-generators` | 93 |
-| **Total** | **3 518** |
+| **Total** | **3 373** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans

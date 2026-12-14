@@ -12,9 +12,6 @@ extends RefCounted
 
 const ENEMY_CAP := 130
 const WAVE_POWER_SHARE := 0.28
-## Galaxy.generate teste `Math.random() % level > 40`, non seedé ; on le rend
-## déterministe avec un flux séparé pour ne pas décaler Random.seed(SEED).
-const HALVE_SEED_OFFSET := 9187
 ## Galaxy.recreateTextures resème Random avec SEED + 1332.
 const TEXTURE_SEED_OFFSET := 1332
 ## generateAlienBody : 33/36/38 avec la taille 2/3/4 du profil.
@@ -75,7 +72,11 @@ func configure(data: Dictionary, db: EnemyDatabase,
 	global_target_speed2 = 0.00203 + rng.rnd() * 0.002
 	if (rng.g() & 1) == 0:
 		global_target_speed1 *= -1.0
-	_apply_halving()
+	# Galaxy.generate teste `Math.random() % _loc6_ > 40`. Math.random() rend
+	# une valeur de [0,1) ; le modulo par un niveau >= 1 laisse la fraction
+	# inchangée, donc la comparaison est toujours fausse. Au niveau 0, le modulo
+	# par zéro donne NaN, faux aussi. La branche AS3 ne s'exécute jamais :
+	# ni la puissance divisée par 2, ni les PV et dégâts doublés.
 	if level_number == 0:
 		resource_spawn_quantity = 6
 	elif level_number < 4:
@@ -151,24 +152,6 @@ func _presence(rng: AS3Random) -> void:
 	else:
 		presence["big"] = false
 		presence["middle"] = false
-
-
-func _apply_halving() -> void:
-	# Galaxy.generate : `if(Math.random() % _loc6_ > 40)`. Le modulo reste
-	# dans [0, niveau), donc seuls les niveaux > 40 peuvent être concernés.
-	# `Math.random()` n'est pas seedé ; un flux dédié le rend reproductible.
-	var table := AS3Random.new(seed_value + HALVE_SEED_OFFSET)
-	if table.rnd() * float(level_number) <= 40.0:
-		return
-	galaxy_power = int(float(galaxy_power) / 2.0)
-	for key in settings:
-		_multiply_settings(settings[key] as Dictionary, 2)
-
-
-func _multiply_settings(settings_ref: Dictionary, factor: int) -> void:
-	# AlienSettings.multiply : seuls damage et HP sont doublés.
-	settings_ref["damage"] = int(settings_ref.get("damage", 1)) * factor
-	settings_ref["hp"] = int(settings_ref.get("hp", 1)) * factor
 
 
 func _make_settings(size_value: int, profile: Dictionary, rng: AS3Random) -> Dictionary:

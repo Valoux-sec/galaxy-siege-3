@@ -1,7 +1,7 @@
 {
   "version": "0.10.0-step10",
   "cases": 16,
-  "checks": 896,
+  "checks": 751,
   "failures": 0,
   "failureDetails": [],
   "caseResults": [
@@ -57,7 +57,7 @@
     },
     {
       "case": "formules AS3 des 128 niveaux",
-      "checks": 534,
+      "checks": 389,
       "ok": true
     },
     {

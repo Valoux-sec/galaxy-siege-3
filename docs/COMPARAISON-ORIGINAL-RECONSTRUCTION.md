@@ -17,7 +17,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests** : 2 860 contrôles logiques, 5 échecs localisés dans l'écran menu/trophées (hors châssis, chantier utilisateur en cours), le reste vert ; 128/128 niveaux audités. Les détails sont au §13.
+- **Les suites de tests** : 3 373 contrôles logiques, aucun échec ; 128/128 niveaux audités. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -306,7 +306,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** Trois tailles d'aliens (`bounds` 15/24/35, tailles de vague 1/8/64), apparition par vagues locales/globale, plafond de 130 ennemis, chances de tireur/kamikaze 0,5, portée 80/50, dégâts 1, délai 180 × 0,95^étape, vitesse 0,05, modificateurs par niveau, espion, base alien avec cœur, œufs, tourelles, blocs, rayons, takers et membres.
 
-**Reconstruction.** `EnemySystem`, `EnemyAlien`, `EnemySpy`, `WaveManager`, `BossController`, `BossPart`, `BossTaker`, `GameProjectile`, `GameGun`. Les formules de PV, de portée, de délai, de composition et de vagues sont reprises ; les tests `--verify-enemies` couvrent 896 contrôles.
+**Reconstruction.** `EnemySystem`, `EnemyAlien`, `EnemySpy`, `WaveManager`, `BossController`, `BossPart`, `BossTaker`, `GameProjectile`, `GameGun`. Les formules de PV, de portée, de délai, de composition et de vagues sont reprises ; les tests `--verify-enemies` couvrent 751 contrôles.
 
 **Écarts.**
 - Trajectoires et timings de certains boss approximés.
@@ -384,7 +384,7 @@ Ces choix sont documentés dans `docs/STEP6.md`.
 - 128 niveaux, graine de base `266226`, dimensions/corridor par niveau, ressources, vagues, parties de boss et test de victoire par projectile. `docs/audit/levels.csv` contient les 128 lignes.
 - `TerrainGenerator` utilise un **fBm Perlin** (table de permutation standard, octaves, fréquence 1/19, sortie normalisée 0..1) dérivé de la graine AS3. L'original utilise `BitmapData.perlinNoise` de Flash ; le résultat reste jouable et audité, mais **pas identique pixel à pixel**.
 - `AS3Random` est une variante B du RNG AS3, validée par les tests de la reconstruction ; elle n'a pas été comparée à toutes les sorties Flash.
-- La caméra, le corridor, les ressources et les vagues sont couverts par `--audit-levels` (128/128) et `--verify-map-nav` (106).
+- La caméra, le corridor, les ressources et les vagues sont couverts par `--audit-levels` (128/128) et `--verify-map-nav` (103).
 
 ### 4.6 Entrées, pause et quitter
 
@@ -470,7 +470,7 @@ Les produits premium de l'APK :
 ### 6.2 Formules de génération
 
 - **Tailles de vague** : petite 1, moyenne 8, grande 64.
-- **PV** : fonction de la puissance de vague, du diviseur de taille et d'un minimum ; les tests `--verify-enemies` couvrent 896 contrôles.
+- **PV** : fonction de la puissance de vague, du diviseur de taille et d'un minimum ; les tests `--verify-enemies` couvrent 751 contrôles.
 - **Comportement** : chance de tireur 0,5 ; chance de kamikaze 0,5 ; portée tireur 80, mêlée 50 ; dégâts 1 ; délai de base 180 × 0,95^étape ; vitesse 0,05 ; multiplicateur de dégâts kamikaze 2.
 - **Modificateurs par niveau** : dégâts +1, portée +10 (max 250), vitesse +0,02, délai ×0,95, vitesse d'attaque +0,1 ; nombre de modificateurs = niveau / 5.
 - **Composition** : coût grand 16, moyen 4, petit 1 ; plafond 130 ennemis ; 2–4 vagues ; part de puissance 0,28 ; apparition par distance.
@@ -609,7 +609,7 @@ La reconstruction applique les trois variantes via `GameScreen` : 9/8 pour `nive
 - Aucune écoute A/B avec l'APK original dans cette passe.
 - Les volumes, les fondus, les durées et les transitions intro/boucle sont comparés au code, pas mesurés à l'oreille.
 - Le son 1 est fonctionnel, mais l'animation de notification d'origine n'est pas reconstruite.
-- Les 3 IDs non câblés (39, 41, 62) ne sont pas couverts par un test de lecture ; 58/60/61 sont désormais testés et 62 est inutilisé. Les 105 contrôles audio portent sur le catalogue, les variantes de niveau et les mappings.
+- Les 3 IDs non câblés (39, 41, 62) ne sont pas couverts par un test de lecture ; 58/60/61 sont désormais testés et 62 est inutilisé. Les 106 contrôles audio portent sur le catalogue, les variantes de niveau et les mappings.
 
 La table complète des 62 lignes est dans `docs/comparison/sounds.csv`.
 
@@ -808,7 +808,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 
 | Fichier | Taille | Date | État |
 |---|---:|---|---|
-| `GalaxySiege3.exe` (racine) | 132 867 072 o | 6 décembre 2026 | build courant avec les châssis de module par niveau (châssis 44 : `base.png` niveau 1, `baseniveau2..10.png` niveaux 2 à 10, réduits à 156×150 au chargement) ; `--verify-game` 528/528 et `--verify-hangar-ui` 274/274 (éditeur et binaire), neuf châssis contrôlés à l'échelle 3× (conformité à la source vérifiée dans l'éditeur), niveau 37 ramené au châssis 10 ; build précédent 132 858 688 o / `8f970db…` remplacé ; hash `d365a9339288da911e664e6dce24f8aa69d4d74ef8924ac300737f6e158bbfdb` |
+| `GalaxySiege3.exe` (racine) | 132 867 072 o | 6 décembre 2026 | build courant avec les châssis de module par niveau (châssis 44 : `base.png` niveau 1, `baseniveau2..10.png` niveaux 2 à 10, réduits à 156×150 au chargement) ; neuf châssis contrôlés à l'échelle 3× (conformité à la source vérifiée dans l'éditeur), niveau 37 ramené au châssis 10 ; build précédent 132 858 688 o / `8f970db…` remplacé ; hash `d365a9339288da911e664e6dce24f8aa69d4d74ef8924ac300737f6e158bbfdb` |
 | `build/android/GalaxySiege3-0.10.0.apk` | 165 013 263 o | 5 décembre 2026 | construit, signature v2 vérifiée, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0-debug.apk` | 178 207 956 o | 5 décembre 2026 | construit, non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0.aab` (courant) | 68 482 592 o | 5 décembre 2026 | signé, `jarsigner` et `bundletool validate` code 0 ; non exécuté |
@@ -854,21 +854,23 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | Suite | Contrôles | Couverture |
 |---|---:|---|
 | `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
-| `--verify-hangar-ui` | 274 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser |
-| `--verify-game` | 528 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
-| `--verify-enemies` | 896 | formules, vagues, boss, espion, ciblage |
-| `--verify-audio` | 105 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
-| `--verify-generators` | 72 | textures, aliens, modules, roquettes |
-| `--verify-progress` | 291 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 40 | routes, scènes, transitions, fond d'accueil ; 5 échecs menu/trophées |
+| `--verify-hangar-ui` | 314 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser |
+| `--verify-game` | 831 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
+| `--verify-farm` | 156 | Faille, banque, extraction |
+| `--verify-progress` | 305 | récompenses, trophées, déblocages, économie, validation des caisses |
+| `--verify-screens` | 77 | routes, scènes, transitions, fond d'accueil |
+| `--verify-ui-geometry` | 69 | géométrie des écrans, zones |
 | `--verify-modules` | 45 | types, niveaux, boutons, stats, libellés d'aperçu |
-| `--verify-map-nav` | 106 | 128 nœuds, verrous, liens, navigation, parallaxe |
-| `--verify-crystal-return` | 258 | retour des cristaux, collecte, butin resté au sol |
-| `--verify-reward-recovery` | 55 | récompense en attente, reprise, choix |
+| `--verify-map-nav` | 103 | 128 nœuds, verrous, liens, navigation, parallaxe |
+| `--verify-crystal-return` | 265 | retour des cristaux, collecte, butin resté au sol |
+| `--verify-reward-recovery` | 64 | récompense en attente, reprise, choix |
+| `--verify-audio` | 106 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
+| `--verify-enemies` | 751 | formules, vagues, boss, espion, ciblage |
+| `--verify-generators` | 93 | textures, aliens, modules, roquettes |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **2 864** | **5 échecs menu/trophées** |
+| **Total** | **3 373** | **aucun échec** |
 
-`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 2 864.
+`--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans les 3 373.
 
 ### 13.2 Données et niveaux
 
@@ -976,14 +978,14 @@ Plusieurs documents d'étapes contiennent des affirmations qui ne correspondent 
 | Document | Affirmation périmée | État au 5 décembre 2026 |
 |---|---|---|
 | `STEP10` §2.5 / §2.7 | Avant mise à jour, disait `craft` non reconstruit, puis décrivait l'écran `craft` | `scenes/craft.tscn`, `CraftScreen`, `CraftOverlay` existent et sont routés ; la contradiction a été supprimée, `craft` est décrit au §2.7 |
-| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 2 860 contrôles ; voir §13 |
+| `STEP7` | Compteurs de tests anciens (160, 26, 214, 247, 132, 84) | Les suites actuelles totalisent 3 373 contrôles ; voir §13 |
 | `TECHNICAL.md` | Le plafond 10 n'est pas relié à `UPGRADE20` | `STEP6` et `GAMEPLAY` signalent déjà que les niveaux 11–20 ne sont pas proposés ; `TECHNICAL` liste le trophée sans ce lien. Conséquence à documenter dans `TECHNICAL` |
 | `STEP9` §4 | Dit `mainMenu`, `winroom`, `trophyRoom` et `craft` absents | Ces écrans existent ; seuls `details` et `records` restent absents |
 | `AUDIT.md` §3.1 | Annonce `NEW GAME` → confirmation → hangar | `MainMenu.as` ne définit aucune action de nouvelle partie ; les quatre actions de `Data/scenes.json` sont `continueGame`, `moreGames`, `settings` et `trophyRoom`. La reconstruction ne manque donc pas ce bouton |
 | `AUDIT.md` §3.2 | Affirme que le vaisseau doit être **connexe** | `Hangar.shipIsWrong` ne vérifie que capacité, cabines et carburant ; la connexité est un diagnostic visuel, non bloquant. La §4 sur la version HTML5 est correcte : `game.js` vérifiait bien la connexité. |
 | `STEP7`, `STEP10`, `audit/RESOURCES.md`, `audit/LIMITATIONS.md`, `audit/ANOMALIES.md`, `audit/BALANCE.md`, `audit/STEP10-REGISTRY.md` | 26/56 inatteignables, 58/60/61/62 inutilisés, `craft` absent | 26/56 sont joués par les modules 55/57 ; 58/60/61 sont désormais joués selon `niveau % 3` ; seul 62 est inutilisé ; `craft` existe et est routé |
 | `audit/FUNCTIONS.md`, `audit/VISUAL.md` | `craft` absent | `scenes/craft.tscn`, `CraftScreen` et `CraftOverlay` existent ; l'écran est fonctionnel mais simplifié |
-| `STEP10` §2.7 | Ancien compteur `--verify-game` **341 / 341** | `STEP10` indique désormais **480 / 480** ; la suite courante en compte **528** (voir §13) |
+| `STEP10` §2.7 | Ancien compteur `--verify-game` **341 / 341** | `STEP10` indique désormais **480 / 480** ; la suite courante en compte **831** (voir §13) |
 
 **Règle de lecture.** Pour l'état fonctionnel, ce document et le code priment sur les récits d'étapes. Pour les formules et l'extraction, `AUDIT.md` et les JSON restent la référence.
 
@@ -1006,7 +1008,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 2 860 contrôles, avec 5 échecs menu/trophées. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
+La reconstruction est **beaucoup plus complète que les documents d'étapes ne le laissent parfois croire** : 9 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, une sauvegarde robuste et 3 373 contrôles, sans échec. Le cœur du jeu — vaisseau, combat, ennemis, boss, ressources, terrain, économie, récompenses — est fonctionnel.
 
 Mais elle n'est pas **fidèle au pixel ni au service près** : les deux écrans manquants, `UPGRADE20`, le niveau 20 des armes, la langue, les timelines, les textes bitmap, les tutoriels, la pause, la notification de trophée, le son 41, l'IAP et le reset final sont des écarts réels. Les classer comme « porté », « partiel » ou « absent » selon le système est plus honnête qu'un pourcentage global.
 

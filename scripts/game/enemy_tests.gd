@@ -738,7 +738,7 @@ func _test_level_formulas() -> void:
 	_check("sans apparences, attackPoint du profil",
 		float(light.settings_for("small").get("attackPoint", -1)) == 15.0)
 	var all_three := 0
-	var halved_levels := 0
+	var indices_match := true
 	for level_x in range(128):
 		var data := levels.load_level(level_x)
 		var config := EnemyLevelConfig.new()
@@ -747,40 +747,41 @@ func _test_level_formulas() -> void:
 		if not config.configure(data, db, false):
 			_check("niveau %d configuré" % level_x, false, config.error)
 			continue
+		if config.level_number != level_x:
+			indices_match = false
 		var reference := _reference_presence(config.seed_value, level_x)
 		_check("niveau %d présence AS3" % level_x,
 			JSON.stringify(config.presence) == JSON.stringify(reference), str(config.presence))
-		var full_power := 26 + level_x * 20
-		var halved: bool = config.galaxy_power == int(float(full_power) / 2.0)
+		# Branche AS3 morte (voir EnemyLevelConfig.configure) : la puissance
+		# reste 26 + 20 × niveau et aucune taille n'est doublée.
 		_check("niveau %d puissance 26+20×niveau" % level_x,
-			config.galaxy_power == (int(float(full_power) / 2.0) if halved else full_power),
-			str(config.galaxy_power))
-		# `Math.random() % niveau > 40` ne peut être vrai qu'au-delà du niveau 40.
-		if level_x <= 40:
-			_check("niveau %d jamais halved" % level_x, not halved)
+			config.galaxy_power == 26 + level_x * 20, str(config.galaxy_power))
 		if bool(config.presence["small"]) and bool(config.presence["middle"]) \
 				and bool(config.presence["big"]):
 			all_three += 1
-		var decision := AS3Random.new(config.seed_value + EnemyLevelConfig.HALVE_SEED_OFFSET)
-		_check("niveau %d décision de halving" % level_x,
-			halved == (decision.rnd() * float(level_x) > 40.0))
-		if halved:
-			halved_levels += 1
-			for key in config.settings:
-				var size_value := int((config.settings[key] as Dictionary).get("size", 1))
-				_check("niveau %d %s PV doublés" % [level_x, key],
-					int((config.settings[key] as Dictionary).get("hp", 0))
-					== _reference_hp(level_x, size_value) * 2)
+		# `AlienSettings.multiply(2)` doublait PV et dégâts ; les dégâts varient
+		# selon les modificateurs tirés par `init`, les PV suffisent donc ici.
+		var base_hp := true
+		var mismatch := ""
+		for key in config.settings:
+			var entry := config.settings[key] as Dictionary
+			var size_value := int(entry.get("size", 1))
+			if int(entry.get("hp", 0)) != _reference_hp(level_x, size_value):
+				base_hp = false
+				mismatch += "%s hp=%d/%d " % [key,
+					int(entry.get("hp", 0)), _reference_hp(level_x, size_value)]
+		_check("niveau %d PV de base" % level_x, base_hp, mismatch)
 	# La division entière AS3 laisse les trois tailles sur 77 niveaux ; un
 	# compteur flottant n'en laisse que 74.
 	_check("77 niveaux avec les trois tailles", all_three == 77, str(all_three))
+	# Les oracles ci-dessus prennent le numéro de boucle pour le numéro de
+	# niveau : ce contrôle rend la correspondance explicite.
+	_check("numéros de niveau alignés sur Data/levels.json", indices_match)
 	var level_30 := EnemyLevelConfig.new()
 	level_30.configure(levels.load_level(30), db, false)
 	_check("niveau 30 : trois tailles présentes",
 		bool(level_30.presence["small"]) and bool(level_30.presence["middle"])
 		and bool(level_30.presence["big"]), str(level_30.presence))
-	_check("niveaux halved au-delà du niveau 40", halved_levels > 0
-		and halved_levels <= 87, str(halved_levels))
 	_end()
 
 
