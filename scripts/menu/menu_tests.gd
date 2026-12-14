@@ -319,31 +319,39 @@ func _test_secondary_screens() -> void:
 
 
 func _test_space_tint() -> void:
-	## La teinte des couches l1/l2 vient de Background.as : spaceR/G/B tirés
-	## par Random.seed, puis ColorMatrixFilter sur les textures 25/27. Le test
-	## rejoue la formule et la matrice sur une petite texture : pixels bleus,
-	## pixels colorés et alpha.
+	## Les textures HD portent déjà le bleu d'origine. La teinte assombrit le
+	## fond bleu (l1) et la nébuleuse (l2) pour retrouver le bleu sombre de la
+	## référence ; les cœurs blancs des étoiles et l'alpha ne bougent pas. La
+	## ColorMatrix AS3, appliquée à ce bleu, le rendait violet. Le test charge
+	## la vraie texture HD de l1, puis vérifie l2 sur une petite texture.
 	_start("teinte l1/l2")
-	var rng := AS3Random.new(0)
-	var expected := Color(
-		float(rng.g() % 40 + 20) / 255.0,
-		float(rng.g() % 24 + 12) / 255.0,
-		float(rng.g() % 40 + 20) / 255.0)
-	_check("teinte : formule d'origine (graine 0)",
-		SceneView.SPACE_TINT.is_equal_approx(expected), str(SceneView.SPACE_TINT))
+	var hd := Image.load_from_file(
+		"res://assets/sprites/hd/DefineSprite_626_Space_StarB_pic/1.png")
+	var hd_ok := hd != null and not hd.is_empty()
+	var hd_blue := Color8(0, 0, 0, 0)
+	if hd_ok:
+		var hd_tinted: Image = SceneView._space_tinted_texture(
+			ImageTexture.create_from_image(hd), SceneView.SPACE_BLUE_SCALE).get_image()
+		hd_blue = hd_tinted.get_pixel(0, 0)
+	_check("l1 HD : fond bleu conservé",
+		hd_ok and hd_blue.r < 0.01 and hd_blue.g < 0.01 and hd_blue.b > 0.5)
 	var source_image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
 	source_image.set_pixel(0, 0, Color8(0, 0, 255, 255))
-	source_image.set_pixel(1, 0, Color8(255, 0, 0, 128))
-	source_image.set_pixel(0, 1, Color8(0, 255, 0, 64))
+	source_image.set_pixel(1, 0, Color8(255, 255, 255, 128))
+	source_image.set_pixel(0, 1, Color8(0, 0, 255, 64))
 	source_image.set_pixel(1, 1, Color8(0, 0, 0, 0))
-	var tinted: Image = SceneView._space_tinted_texture(
-		ImageTexture.create_from_image(source_image)).get_image()
-	_check("l1 : bleu teinté", tinted.get_pixel(0, 0).is_equal_approx(expected))
-	_check("l2 : pixels colorés et alpha",
-		tinted.get_pixel(1, 0).is_equal_approx(Color8(255, 255, 255, 128))
-		and tinted.get_pixel(0, 1).is_equal_approx(Color8(255, 255, 255, 64)))
-	_check("l1/l2 : transparents inchangés",
-		tinted.get_pixel(1, 1).is_equal_approx(Color8(0, 0, 0, 0)))
+	var source := ImageTexture.create_from_image(source_image)
+	var l2: Image = SceneView._space_layer_texture(
+		SceneView.SPACE_STAR_F, source).get_image()
+	var l2_byte := int(round(255.0 * SceneView.SPACE_NEBULA_SCALE))
+	var l2_blue := Color8(0, 0, l2_byte, 255)
+	_check("l2 : nébuleuse assombrie et alpha",
+		l2.get_pixel(0, 0).is_equal_approx(l2_blue)
+		and l2.get_pixel(0, 1).is_equal_approx(Color8(0, 0, l2_byte, 64)))
+	_check("l2 : étoiles et alpha intacts",
+		l2.get_pixel(1, 0).is_equal_approx(Color8(255, 255, 255, 128)))
+	_check("l2 : transparents inchangés",
+		l2.get_pixel(1, 1).is_equal_approx(Color8(0, 0, 0, 0)))
 	_end()
 
 
