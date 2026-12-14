@@ -1,0 +1,17 @@
+{
+  "screens": [
+    {"route": "settings", "scene": "res://scenes/settings.tscn", "ref": "settings"},
+    {"route": "game", "scene": "res://scenes/game.tscn", "ref": "level1"},
+    {"route": "trophies", "scene": "res://scenes/trophies.tscn", "ref": "trophyRoom"},
+    {"route": "main_menu", "scene": "res://scenes/main_menu.tscn", "ref": "mainMenu"},
+    {"route": "winroom", "scene": "res://scenes/winroom.tscn", "ref": "winroom"},
+    {"route": "craft", "scene": "res://scenes/craft.tscn", "ref": "craft"},
+    {"route": "map", "scene": "res://scenes/map.tscn", "ref": "mapScene"},
+    {"route": "farm", "scene": "res://scenes/farm.tscn", "ref": ""},
+    {"route": "shop", "scene": "res://scenes/shop.tscn", "ref": "shop"},
+    {"route": "hangar", "scene": "res://scenes/hangar.tscn", "ref": "hangar"},
+    {"route": "modules", "scene": "res://scenes/module_lab.tscn", "ref": ""},
+    {"route": "records", "scene": "res://scenes/records.tscn", "ref": "recordsRoom"},
+    {"route": "details", "scene": "res://scenes/details.tscn", "ref": "details"}
+  ]
+}

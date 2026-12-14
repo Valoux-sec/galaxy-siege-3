@@ -20,23 +20,10 @@ extends Node
 ## est vrai (`set_render_mode`). Les frames reelles qui precedent `setup()`
 ## font varier une horloge non gelee d'une execution a l autre.
 
+## Table unique scene -> route, partagee avec `tools/compare_renders.py`.
 ## `ref` est le nom du PNG de reference (nom de scene d'origine, pas la route).
-## `modules` n'a pas de reference : il est rendu mais pas compare.
-const SCREENS := [
-	{"route": "settings", "scene": "res://scenes/settings.tscn", "ref": "settings"},
-	{"route": "game", "scene": "res://scenes/game.tscn", "ref": "level1"},
-	{"route": "trophies", "scene": "res://scenes/trophies.tscn", "ref": "trophyRoom"},
-	{"route": "main_menu", "scene": "res://scenes/main_menu.tscn", "ref": "mainMenu"},
-	{"route": "winroom", "scene": "res://scenes/winroom.tscn", "ref": "winroom"},
-	{"route": "craft", "scene": "res://scenes/craft.tscn", "ref": "craft"},
-	{"route": "map", "scene": "res://scenes/map.tscn", "ref": "mapScene"},
-	{"route": "farm", "scene": "res://scenes/farm.tscn", "ref": ""},
-	{"route": "shop", "scene": "res://scenes/shop.tscn", "ref": "shop"},
-	{"route": "hangar", "scene": "res://scenes/hangar.tscn", "ref": "hangar"},
-	{"route": "modules", "scene": "res://scenes/module_lab.tscn", "ref": ""},
-	{"route": "records", "scene": "res://scenes/records.tscn", "ref": "recordsRoom"},
-	{"route": "details", "scene": "res://scenes/details.tscn", "ref": "details"},
-]
+## `modules` et `farm` n'ont pas de reference : ils sont rendus mais pas compares.
+const SCREENS_TABLE := "res://Data/render_screens.json"
 
 const REFERENCE_DIR := "docs/renders/reference"
 ## Seuil en fraction de pixels differents. Le rendu est deterministe (RNG seme)
@@ -77,8 +64,27 @@ func _run() -> void:
 		return
 
 	var catalog := ModuleCatalog.new()
+	var screens := _load_screens()
+	if screens.is_empty():
+		print("SCREENS_RENDER " + JSON.stringify({
+			"ok": false, "screens": 0, "failures": failures}))
+		get_tree().quit(2)
+		return
+	var routes: Array = []
+	var refs := {}
+	var scenes_map := {}
+	for entry in screens:
+		var route: String = entry["route"]
+		routes.append(route)
+		refs[route] = str(entry["ref"])
+		scenes_map[route] = str(entry["scene"])
+	## Un ancien manifeste ne doit pas survivre a un rendu incomplet.
+	var manifest_path := output_dir.path_join("manifest.json")
+	if FileAccess.file_exists(manifest_path):
+		DirAccess.remove_absolute(manifest_path)
 
-	for entry in SCREENS:
+	var rendered := 0
+	for entry in screens:
 		var route: String = entry["route"]
 		var scene_path: String = entry["scene"]
 		var ref_name: String = str(entry.get("ref", ""))
@@ -87,7 +93,10 @@ func _run() -> void:
 			failures.append({"case": route, "label": "rendu", "ok": false})
 			continue
 		var path := output_dir.path_join("%s.png" % route)
-		image.save_png(path)
+		if image.save_png(path) != OK:
+			failures.append({"case": route, "label": "ecriture PNG", "ok": false})
+			continue
+		rendered += 1
 
 		if compare and not ref_name.is_empty():
 			var ref_path := App.absolute_path("%s/%s.png" % [REFERENCE_DIR, ref_name])
@@ -103,12 +112,80 @@ func _run() -> void:
 			print("[ScreensRender] %s diff=%.4f %s" % [route, diff,
 				"OK" if ok else "FAIL"])
 
+	if rendered == screens.size():
+		## Manifeste relu par `tools/compare_renders.py` : il prouve que le rendu
+		## complet a utilise la meme table (routes, scenes et references).
+		var manifest := {"table": SCREENS_TABLE, "routes": routes,
+			"scenes": scenes_map, "refs": refs}
+		var manifest_file := FileAccess.open(manifest_path, FileAccess.WRITE)
+		if manifest_file == null:
+			failures.append({"case": "manifeste", "label": "ecriture impossible",
+				"ok": false})
+		else:
+			manifest_file.store_string(JSON.stringify(manifest, "  ", false) + "\n")
+			manifest_file.close()
+
 	print("SCREENS_RENDER " + JSON.stringify({
 		"ok": failures.is_empty(),
-		"screens": SCREENS.size(),
+		"screens": screens.size(),
 		"failures": failures,
 	}))
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _load_screens() -> Array:
+	## La table vit dans `Data/render_screens.json` : la renommer dans ce seul
+	## fichier met a jour le rendu et la comparaison Python ensemble.
+	if not FileAccess.file_exists(SCREENS_TABLE):
+		return _table_failure("table absente : %s" % SCREENS_TABLE)
+	var text := FileAccess.get_file_as_string(SCREENS_TABLE)
+	var parsed: Variant = JSON.parse_string(text)
+	if not parsed is Dictionary:
+		return _table_failure("JSON invalide : %s" % SCREENS_TABLE)
+	var raw: Variant = (parsed as Dictionary).get("screens", [])
+	if not raw is Array or (raw as Array).is_empty():
+		return _table_failure("liste screens absente")
+	var result: Array = []
+	var seen_routes := {}
+	var seen_refs := {}
+	for index in range((raw as Array).size()):
+		var entry: Variant = (raw as Array)[index]
+		if not entry is Dictionary:
+			return _table_failure("entree %d : objet attendu" % index)
+		var route_raw: Variant = (entry as Dictionary).get("route", "")
+		var scene_raw: Variant = (entry as Dictionary).get("scene", "")
+		var ref_raw: Variant = (entry as Dictionary).get("ref", "")
+		if not route_raw is String or not scene_raw is String or not ref_raw is String:
+			return _table_failure(
+				"entree %d : route, scene et ref doivent etre des chaines" % index)
+		var route := str(route_raw)
+		var scene_path := str(scene_raw)
+		var ref_name := str(ref_raw)
+		if route.is_empty() or scene_path.is_empty():
+			return _table_failure("entree %d : route ou scene vide" % index)
+		if seen_routes.has(route):
+			return _table_failure("route en double : %s" % route)
+		## La table doit suivre `Router.ROUTES` : sinon le rendu et la
+		## comparaison decriraient une route que le jeu n'ouvre pas.
+		if str(Router.ROUTES.get(route, "")) != scene_path:
+			return _table_failure("route %s : scene differente de Router.ROUTES" % route)
+		if not ref_name.is_empty() and seen_refs.has(ref_name):
+			return _table_failure("reference en double : %s" % ref_name)
+		## `ResourceLoader.exists` suit les remaps d'un export (`.tscn` -> `.scn`)
+		## la ou `FileAccess.file_exists` peut echouer dans le PCK.
+		if not ResourceLoader.exists(scene_path):
+			return _table_failure("scene absente : %s" % scene_path)
+		seen_routes[route] = true
+		if not ref_name.is_empty():
+			seen_refs[ref_name] = true
+		result.append({"route": route, "scene": scene_path, "ref": ref_name})
+	return result
+
+
+func _table_failure(label: String) -> Array:
+	push_error("[ScreensRender] table : %s" % label)
+	failures.append({"case": "table", "label": label, "ok": false})
+	return []
 
 
 func _render_screen(scene_path: String, catalog: ModuleCatalog) -> Image:

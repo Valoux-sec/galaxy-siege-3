@@ -11,7 +11,7 @@ extraits puis réimportés.
 
 ```
 project.godot
-Data/                         données extraites (12 JSON)
+Data/                         données extraites (12 JSON) + render_screens.json
 assets/
   audio/                      62 MP3
   sprites/decompiled/         766 PNG
@@ -127,6 +127,9 @@ Les JSON de `Data/` sont la source de vérité :
 `manifest`, `class_registry`, `scenes`, `objects`, `textures`, `symbols`,
 `sounds`, `fonts`, `texts`, `modules`, `enemies`, `levels`.
 
+`render_screens.json` s'y ajoute : ce n'est pas une donnée de jeu, seulement la
+table scène -> route des rendus (§4).
+
 `--verify-data` contrôle **12 fichiers, 205 textures, 62 sons, 0 référence non
 résolue**. Avertissements connus : 402 entrées `HISTORY:*`, 3 textures sans
 sprite et 1 animation sans sprite.
@@ -236,8 +239,18 @@ La comparaison statique est une mesure distincte, issue de
 `tools/compare_renders.py` : elle compare les rendus des routes applicatives
 (`docs/renders/screens/`, produits par `--render-screens`) aux références
 courantes (`docs/renders/reference/`) et écrit
-`docs/renders/compare/report.json`. Le rapport du 13 décembre 2026 passe
-**11/11** avec un écart de 0,0000. Les anciens jeux `docs/renders/viewer/`
+`docs/renders/compare/report.json`. La table scène -> route vit dans
+`Data/render_screens.json` ; le rendu et la comparaison lisent ce même fichier,
+donc renommer une route là met les deux à jour. Le rendu refuse une route ou
+une scène qui ne suit pas `Router.ROUTES` : la table ne peut pas décrire une
+route que le jeu n'ouvre pas. Le rendu de la table passe **13/13** écrans et
+écrit `docs/renders/screens/manifest.json`, versionné avec les PNG, seulement
+après le dernier écran ; il y inscrit les routes, les scènes et les références.
+Dans le dossier par défaut, la comparaison échoue si ce manifeste manque
+(relancer `--render-screens`) ou s'il diverge de la table ; elle échoue aussi si
+la table omet une scène de `Data/scenes.json` ou cite une scène absente. Le
+rapport du 14 décembre 2026 passe **11/11** avec un écart de 0,0000 ; `farm` et
+`modules` sont rendus sans référence. Les anciens jeux `docs/renders/viewer/`
 (captures du viewer HTML) et `docs/renders/godot/` (rendus statiques du
 viewer) restent disponibles localement pour la comparaison de design (le dossier `viewer/` n'est pas versionné), avec `--references`
 et `--godot` explicites ; ils ne suivent pas les routes et ne sont plus les
