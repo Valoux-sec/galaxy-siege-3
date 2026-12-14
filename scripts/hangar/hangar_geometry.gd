@@ -4,8 +4,9 @@ extends RefCounted
 ## Le hangar est le dernier écran à être découpé (étape 4) et le plus gros :
 ## 1 549 lignes qui mélangeaient les rectangles, la palette, la grille, le
 ## glisser-déposer, la sélection, la vente et le dessin vectoriel du HUD.
-## Tout ce qui n'est ni de l'état ni une entrée part ici ; le dessin part dans
-## `hangar_skin.gd`.
+## Tout ce qui n'est ni de l'état ni une entrée part ici. La palette et les
+## helpers du HUD sont dans `scripts/ui/hud_skin.gd`, partagés avec la Faille ;
+## le dessin propre au hangar reste dans `hangar_overlay.gd`.
 ##
 ## Sans `class_name` : une classe globale est enregistrée dans
 ## `.godot/global_script_class_cache.cfg`, absent d'un export PCK, donc
@@ -103,18 +104,4 @@ const STORE_TOP_Y := 72.0
 const STORE_BOTTOM_Y := 328.0
 const STORE_CONTAINER_GAP := 3.0
 
-# --- Palette du HUD HD ------------------------------------------------------
-
-const HUD_FILL := Color(0.035, 0.07, 0.105, 0.93)
-const HUD_FILL_SOFT := Color(0.06, 0.11, 0.16, 0.9)
-const HUD_FILL_RAISED := Color(0.09, 0.16, 0.22, 0.95)
-const HUD_BORDER := Color(0.3, 0.68, 0.68, 0.38)
-const HUD_BORDER_BRIGHT := Color(0.42, 0.92, 0.78, 0.85)
-const HUD_TEXT := Color(0.905, 0.96, 1.0)
-const HUD_MUTED := Color(0.55, 0.67, 0.74)
-const HUD_ACCENT := Color(0.44, 0.94, 0.78)
-const HUD_FUEL := Color(1.0, 0.77, 0.42)
-const HUD_CAPACITY := Color(0.46, 0.78, 1.0)
-const HUD_CREW := Color(0.49, 0.94, 0.72)
-const HUD_GOLD := Color(1.0, 0.84, 0.48)
-const HUD_DANGER := Color(1.0, 0.5, 0.4)
+# La palette du HUD HD vit dans `scripts/ui/hud_skin.gd` (source unique).

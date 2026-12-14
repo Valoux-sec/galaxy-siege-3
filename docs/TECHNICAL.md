@@ -214,7 +214,7 @@ Résultat de référence (13 décembre 2026) : toutes les suites passent, 0 éch
 | `--verify-ship` | 194 |
 | `--verify-hangar-ui` | 314 |
 | `--verify-game` | 820 |
-| `--verify-farm` | 150 |
+| `--verify-farm` | 156 |
 | `--verify-progress` | 305 |
 | `--verify-screens` | 71 |
 | `--verify-ui-geometry` | 69 |
@@ -225,7 +225,7 @@ Résultat de référence (13 décembre 2026) : toutes les suites passent, 0 éch
 | `--verify-audio` | 106 |
 | `--verify-enemies` | 896 |
 | `--verify-generators` | 93 |
-| **Total** | **3 495** |
+| **Total** | **3 501** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans

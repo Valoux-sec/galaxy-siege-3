@@ -1,5 +1,5 @@
 @tool
-extends Control
+extends "res://scripts/ui/hud_skin.gd"
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Portail de la Faille, route `farm`.
 ##
@@ -8,6 +8,10 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## hangar et le niveau ouvert infini, avec les règles économiques visibles
 ## avant de risquer le butin.
 ##
+## L'interface reprend celle du hangar : même fond, mêmes chips de ressources,
+## mêmes panneaux et mêmes commandes. Seul le contenu central est propre à la
+## Faille.
+##
 ## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
 ## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,
 ## absent d'un export PCK, donc introuvable au chargement (même piège que
@@ -15,13 +19,25 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 
 const FARM_RUN := preload("res://scripts/game/farm_run.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
-const BACK_RECT := Rect2(28, 428, 112, 30)
-const LAUNCH_RECT := Rect2(518, 404, 266, 48)
-const TITLE_RECT := Rect2(44, 30, 474, 58)
-const LEFT_CARD := Rect2(44, 102, 330, 278)
-const RIGHT_CARD := Rect2(398, 102, 378, 278)
-const BEST_RECT := Rect2(626, 26, 150, 54)
-const BADGE_RECT := Rect2(44, 84, 148, 16)
+const HANGAR_BACKGROUND_PATH := "res://assets/sprites/backgroundhangar.png"
+
+## Barre haute : mêmes zones que le hangar, titre à la place du stock.
+const TITLE_RECT := Rect2(20, 10, 160, 28)
+const MODE_RECT := Rect2(188, 10, 92, 28)
+const TOP_FUEL_RECT := Rect2(288, 10, 66, 28)
+const TOP_CAPACITY_RECT := Rect2(362, 10, 66, 28)
+const TOP_MODULES_RECT := Rect2(436, 10, 84, 28)
+const SHIP_LEVEL_RECT := Rect2(528, 10, 104, 28)
+const CRYSTAL_RECT := Rect2(640, 10, 170, 28)
+const PLANET_RECT := Rect2(20, 44, 260, 20)
+const BEST_RECT := Rect2(288, 44, 190, 20)
+
+## Cartes centrales, panneau de préparation et commandes du bas.
+const LEFT_CARD := Rect2(20, 72, 380, 298)
+const RIGHT_CARD := Rect2(412, 72, 388, 298)
+const DESCRIPTION_RECT := Rect2(8, 386, 438, 92)
+const BACK_RECT := Rect2(560, 404, 64, 64)
+const LAUNCH_RECT := Rect2(712, 377, 90, 90)
 
 var state: ShipState = null
 var mouse_position := Vector2.ZERO
@@ -33,7 +49,7 @@ var _save_path := SAVE_PATH
 var _hover := ""
 var _press := ""
 var _touch_active := false
-var _clock := 0.0
+var _background_texture: Texture2D = null
 
 
 func _ready() -> void:
@@ -50,10 +66,8 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		# Aperçu statique dans l'éditeur : le portail se voit sans lancer le jeu.
 		state = ShipState.create_default(ModuleCatalog.new())
-		set_process(false)
 		queue_redraw()
 		return
-	set_process(true)
 
 
 func _build() -> void:
@@ -66,6 +80,7 @@ func _build() -> void:
 	# tout le portail (bug visible uniquement au rendu, pas dans les tests).
 	background.show_behind_parent = true
 	add_child(background)
+	_background_texture = App.load_texture(HANGAR_BACKGROUND_PATH)
 	_stage = Control.new()
 	_stage.name = "FarmStage"
 	_stage.custom_minimum_size = Vector2(App.STAGE_SIZE)
@@ -86,11 +101,6 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
-	# Les frames qui precedent `setup()` ont deja fait courir l'horloge avec
-	# des deltas reels. On la remet a zero : l'anneau garde la meme pose dans
-	# chaque capture, sinon farm.png change d'un rendu a l'autre.
-	if _render_mode:
-		_clock = 0.0
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	if params.has("state") and params["state"] is ShipState:
@@ -102,7 +112,6 @@ func setup(params: Dictionary) -> void:
 			state = ShipState.create_default(catalog)
 	if not _render_mode:
 		Audio.enter_scene("mainMenu")
-	set_process(not _render_mode)
 	queue_redraw()
 
 
@@ -141,13 +150,6 @@ func launch_params() -> Dictionary:
 	}
 
 
-func _process(delta: float) -> void:
-	if _render_mode:
-		return
-	_clock += delta
-	queue_redraw()
-
-
 func _draw() -> void:
 	if _stage == null:
 		return
@@ -163,90 +165,112 @@ func _draw() -> void:
 
 
 func _draw_background() -> void:
-	draw_rect(Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE)), Color("#050912"))
-	# Nébuleuse : trois disques larges, sans texture externe, dans une palette
-	# violet/cyan qui distingue la Faille des planètes.
-	draw_circle(Vector2(650, 90), 190.0, Color(0.18, 0.08, 0.26, 0.38))
-	draw_circle(Vector2(742, 205), 150.0, Color(0.08, 0.22, 0.24, 0.24))
-	draw_circle(Vector2(115, 430), 180.0, Color(0.08, 0.06, 0.18, 0.42))
-	# Champ d'étoiles déterministe : pas de scintillement entre deux frames.
-	for index in range(92):
-		var x := float((index * 137 + 31) % 820)
-		var y := float((index * 83 + 17) % 480)
-		var size := 0.7 + float((index * 29) % 13) / 10.0
-		var alpha := 0.18 + float((index * 11) % 9) / 18.0
-		draw_circle(Vector2(x, y), size, Color(0.72, 0.86, 1.0, alpha))
-	# Anneau de la Faille, en haut à droite : une ellipse dessinée en arcs
-	# concentriques, animée très lentement pour rester vivante sans distraire.
-	var center := Vector2(710, 82)
-	var pulse := 1.0 + sin(_clock * 0.9) * 0.035
-	for ring in range(5):
-		var radius := (42.0 + float(ring) * 13.0) * pulse
-		draw_arc(center, radius, -2.7, 0.3, 48,
-			Color(0.42, 0.9, 0.92, 0.22 - float(ring) * 0.025), 1.0, true)
-	draw_arc(center, 34.0 * pulse, 0.0, TAU, 64,
-		Color(0.9, 0.58, 1.0, 0.55), 1.0, true)
-	draw_circle(center, 12.0 * pulse, Color(0.92, 0.78, 1.0, 0.3))
-	# Halo bas et lignes de sol, pour asseoir les cartes.
-	draw_rect(Rect2(0, 392, 820, 88), Color(0.02, 0.05, 0.09, 0.6), true)
-	draw_line(Vector2(28, 392), Vector2(792, 392), Color(0.3, 0.68, 0.68, 0.22), 1.0)
+	var stage_size := Vector2(App.STAGE_SIZE)
+	draw_rect(Rect2(Vector2.ZERO, stage_size), Color("#050912"))
+	if _background_texture != null:
+		var texture_size := _background_texture.get_size()
+		if texture_size.x > 0.0 and texture_size.y > 0.0:
+			# Même cadrage que le hangar : l'image couvre le stage sans
+			# déformation, quitte à rogner légèrement les bords.
+			var cover := maxf(stage_size.x / texture_size.x, stage_size.y / texture_size.y)
+			var source_size := stage_size / cover
+			var source_position := (texture_size - source_size) * 0.5
+			draw_texture_rect_region(_background_texture, Rect2(Vector2.ZERO, stage_size),
+				Rect2(source_position, source_size))
+	# Voile sombre : le décor du hangar reste lisible sous les panneaux.
+	draw_rect(Rect2(Vector2.ZERO, stage_size), Color(0.02, 0.04, 0.08, 0.38))
 
 
 func _draw_header() -> void:
-	var font := HangarAssets.font()
-	draw_string(font, TITLE_RECT.position + Vector2(0, 29), "FAILLE DE CRISTAUX",
-		HORIZONTAL_ALIGNMENT_LEFT, TITLE_RECT.size.x, 29, Color(0.86, 0.96, 1.0))
-	draw_string(font, TITLE_RECT.position + Vector2(2, 51),
-		"FARM INFINI  ·  HORS CAMPAGNE", HORIZONTAL_ALIGNMENT_LEFT,
-		TITLE_RECT.size.x, 10, Color(0.54, 0.88, 0.82, 0.9))
-	# Badge de mode séparé, lisible avant même de lire les règles.
-	_draw_panel(BADGE_RECT, Color(0.08, 0.17, 0.18, 0.92), Color(0.38, 0.88, 0.76, 0.55), 8)
-	draw_string(font, BADGE_RECT.position + Vector2(0, 12),
-		"MODE SÉPARÉ", HORIZONTAL_ALIGNMENT_CENTER, BADGE_RECT.size.x, 8,
-		Color(0.5, 0.94, 0.82, 0.95))
-	# Record de la Faille : visible dès le portail, mais sans lien avec les
-	# étoiles de campagne.
-	_draw_panel(BEST_RECT, Color(0.06, 0.12, 0.16, 0.95), Color(0.3, 0.68, 0.68, 0.45), 10)
-	draw_string(font, BEST_RECT.position + Vector2(10, 16), "MEILLEURE VAGUE",
-		HORIZONTAL_ALIGNMENT_LEFT, 130, 8, Color(0.56, 0.7, 0.76, 0.9))
-	draw_string(font, BEST_RECT.position + Vector2(10, 41),
-		"%d" % (state.farm_best_wave if state != null else 0),
-		HORIZONTAL_ALIGNMENT_LEFT, 70, 22, Color(0.65, 1.0, 0.88))
-	draw_string(font, BEST_RECT.position + Vector2(74, 40),
-		"x%d" % (state.farm_best_combo if state != null else 0),
-		HORIZONTAL_ALIGNMENT_LEFT, 60, 10, Color(1.0, 0.78, 0.46, 0.9))
+	var totals := state.totals() if state != null else {"fuel": 0, "capacity": 0, "modules": 0}
+	var level := state.ship_level if state != null else 1
+	var crystals := state.crystals if state != null else 0
+	var port_size := state.port_size if state != null else 0
+	var best_wave := state.farm_best_wave if state != null else 0
+	var best_combo := state.farm_best_combo if state != null else 0
+
+	# Titre : même panneau que les chips du hangar, à la place du stock.
+	_draw_panel(TITLE_RECT, HUD_FILL_SOFT, HUD_BORDER, 8)
+	_draw_hud_icon("crystal", Vector2(34, 24), 6.5, HUD_GOLD)
+	_hud_text(Vector2(46, 21), "FAILLE", 11, HUD_GOLD)
+	_hud_text(Vector2(46, 33), "DE CRISTAUX", 7, _hud_tint(HUD_GOLD, 0.6))
+
+	# Badge de statut, pas un bouton : le chip FAILLE doré du hangar ouvre la
+	# Faille, ici on y est déjà.
+	_draw_panel(MODE_RECT, HUD_FILL_SOFT, HUD_BORDER, 8)
+	_draw_hud_icon("star", Vector2(202, 24), 6.0, HUD_ACCENT)
+	_hud_text(Vector2(214, 25), "SÉPARÉ", 8, HUD_ACCENT, 62)
+
+	# Compteurs de ressources : mêmes icônes et mêmes valeurs que le hangar.
+	_draw_resource_chip(TOP_FUEL_RECT, "fuel", str(int(totals["fuel"])), HUD_FUEL)
+	_draw_resource_chip(TOP_CAPACITY_RECT, "capacity", str(int(totals["capacity"])),
+		HUD_CAPACITY)
+	_draw_resource_chip(TOP_MODULES_RECT, "crew",
+		"%d/%d" % [int(totals["modules"]), port_size], HUD_CREW)
+
+	# Niveau du vaisseau : la Faille ne propose pas l'amélioration, elle renvoie
+	# au hangar pour cela.
+	_draw_panel(SHIP_LEVEL_RECT, HUD_FILL_SOFT, _hud_tint(HUD_ACCENT, 0.3), 9)
+	_draw_hud_icon("rocket", Vector2(542, 24), 7.0, HUD_ACCENT)
+	_hud_text(Vector2(556, 21), "VAISSEAU", 7, HUD_MUTED, 70)
+	_hud_text(Vector2(556, 34), "NIV. %d" % maxi(1, level), 13, HUD_ACCENT, 70)
+
+	# Cristaux : même chip que le hangar.
+	_draw_panel(CRYSTAL_RECT, HUD_FILL_SOFT, _hud_tint(HUD_GOLD, 0.3), 9)
+	_draw_hud_icon("crystal", Vector2(655, 24), 7.5, HUD_GOLD)
+	_hud_text(Vector2(668, 21), "CRISTAUX", 8, _hud_tint(HUD_GOLD, 0.6), 62)
+	_hud_text(Vector2(668, 24), str(crystals), 13, HUD_GOLD, 134,
+		HORIZONTAL_ALIGNMENT_RIGHT)
+
+	# Deuxième rangée : localisation et record de la Faille.
+	_draw_panel(PLANET_RECT, HUD_FILL_DIM,
+		_hud_tint(HUD_BORDER, 0.22), 8)
+	_draw_hud_icon("crystal", Vector2(32, 54), 5.5, HUD_ACCENT)
+	_hud_text(Vector2(46, 58), "SECTEUR HORS CAMPAGNE", 10, HUD_MUTED, 226)
+
+	_draw_panel(BEST_RECT, HUD_FILL_SOFT, _hud_tint(HUD_GOLD, 0.3), 8)
+	_draw_hud_icon("star", Vector2(300, 54), 5.5, HUD_GOLD)
+	_hud_text(Vector2(312, 58), "RECORD", 8, _hud_tint(HUD_GOLD, 0.6), 80)
+	_hud_text(Vector2(312, 58), "VAGUE %d · COMBO x%d" % [best_wave, best_combo], 9,
+		HUD_GOLD, 160, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _draw_cards() -> void:
 	var font := HangarAssets.font()
-	_draw_panel(LEFT_CARD, Color(0.035, 0.08, 0.11, 0.93), Color(0.3, 0.68, 0.68, 0.42), 14)
-	_draw_panel(RIGHT_CARD, Color(0.035, 0.08, 0.11, 0.93), Color(0.3, 0.68, 0.68, 0.42), 14)
+	_draw_panel(LEFT_CARD, HUD_FILL, HUD_BORDER, 10)
+	_draw_panel(RIGHT_CARD, HUD_FILL, HUD_BORDER, 10)
+	draw_line(Vector2(LEFT_CARD.position.x + 10, LEFT_CARD.position.y + 2),
+		Vector2(LEFT_CARD.end.x - 10, LEFT_CARD.position.y + 2),
+		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
+	draw_line(Vector2(RIGHT_CARD.position.x + 10, RIGHT_CARD.position.y + 2),
+		Vector2(RIGHT_CARD.end.x - 10, RIGHT_CARD.position.y + 2),
+		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
+
 	# Carte gauche : récit et état du vaisseau.
-	draw_string(font, LEFT_CARD.position + Vector2(20, 30), "LA FAILLE",
-		HORIZONTAL_ALIGNMENT_LEFT, 290, 15, Color(0.62, 1.0, 0.88))
-	draw_multiline_string(font, LEFT_CARD.position + Vector2(20, 56),
+	_hud_text(Vector2(40, 102), "LA FAILLE", 14, HUD_ACCENT)
+	draw_multiline_string(font, Vector2(40, 128),
 		"Une brèche isolée, loin des planètes. Les aliens y arrivent sans fin.\n"
 		+ "Reste tant que la série monte, puis extrais-toi avant que la coque cède.",
-		HORIZONTAL_ALIGNMENT_LEFT, 290, 11, 4, Color(0.78, 0.88, 0.92, 0.93))
-	draw_line(LEFT_CARD.position + Vector2(20, 120),
-		LEFT_CARD.position + Vector2(310, 120), Color(0.3, 0.7, 0.7, 0.22), 1.0)
-	draw_string(font, LEFT_CARD.position + Vector2(20, 144), "TON VAISSEAU",
-		HORIZONTAL_ALIGNMENT_LEFT, 290, 9, Color(0.5, 0.76, 0.8, 0.9))
-	var level_text := "NIVEAU %d" % (state.ship_level if state != null else 1)
-	draw_string(font, LEFT_CARD.position + Vector2(20, 172), level_text,
-		HORIZONTAL_ALIGNMENT_LEFT, 290, 21, Color(0.86, 0.96, 1.0))
-	var crystals_text := "%d cristaux" % (state.crystals if state != null else 0)
-	draw_string(font, LEFT_CARD.position + Vector2(20, 193), crystals_text,
-		HORIZONTAL_ALIGNMENT_LEFT, 290, 11, Color(0.62, 0.8, 0.94, 0.9))
-	var runs_text := "Runs : %d  ·  Butin total : %d" % [
+		HORIZONTAL_ALIGNMENT_LEFT, 340, 11, 4, Color(0.78, 0.88, 0.92, 0.93))
+	draw_line(Vector2(40, 196), Vector2(360, 196), _hud_tint(HUD_BORDER, 0.22),
+		1.0, true)
+	_hud_text(Vector2(40, 218), "TON VAISSEAU", 9, HUD_MUTED)
+	_hud_text(Vector2(40, 246), "NIVEAU %d" % (state.ship_level if state != null else 1),
+		18, HUD_TEXT)
+	_hud_text(Vector2(40, 267), "%d cristaux" % (state.crystals if state != null else 0),
+		11, Color(0.62, 0.8, 0.94, 0.9))
+	_hud_text(Vector2(40, 285), "Runs : %d  ·  Butin total : %d" % [
 		state.farm_runs if state != null else 0,
-		state.farm_total_crystals if state != null else 0]
-	draw_string(font, LEFT_CARD.position + Vector2(20, 211), runs_text,
-		HORIZONTAL_ALIGNMENT_LEFT, 290, 9, Color(0.52, 0.66, 0.72, 0.9))
-	_draw_validation_line(LEFT_CARD.position + Vector2(20, 252))
+		state.farm_total_crystals if state != null else 0],
+		9, HUD_MUTED)
+	draw_line(Vector2(40, 304), Vector2(360, 304), _hud_tint(HUD_BORDER, 0.22),
+		1.0, true)
+	_hud_text(Vector2(40, 324), "CONSEIL", 8, HUD_GOLD)
+	_hud_text(Vector2(40, 342), "Améliore ton vaisseau au hangar avant de lancer.",
+		9, HUD_MUTED, 340)
+
 	# Carte droite : les règles économiques, sans ambiguïté.
-	draw_string(font, RIGHT_CARD.position + Vector2(20, 30), "RÈGLES DE LA FAILLE",
-		HORIZONTAL_ALIGNMENT_LEFT, 338, 15, Color(0.62, 1.0, 0.88))
+	_hud_text(Vector2(432, 102), "RÈGLES DE LA FAILLE", 14, HUD_ACCENT)
 	var lines := [
 		["VAGUES", "Infinies. Difficulté croissante puis plafonnée."],
 		["EXTRAIRE", "%d %% du butin + bonus de vagues." % FARM_RUN.EXTRACTION_SALVAGE],
@@ -257,84 +281,52 @@ func _draw_cards() -> void:
 		["CAMPAGNE", "Aucune planète, étoile ou récompense débloquée."],
 	]
 	for index in range(lines.size()):
-		var y := RIGHT_CARD.position.y + 58.0 + float(index) * 31.0
+		var y := 132.0 + float(index) * 34.0
 		var entry: Array = lines[index]
-		draw_string(font, Vector2(RIGHT_CARD.position.x + 20, y), str(entry[0]),
-			HORIZONTAL_ALIGNMENT_LEFT, 84, 9, Color(1.0, 0.78, 0.48, 0.95))
-		draw_string(font, Vector2(RIGHT_CARD.position.x + 106, y), str(entry[1]),
-			HORIZONTAL_ALIGNMENT_LEFT, 250, 9, Color(0.76, 0.86, 0.9, 0.93))
-	draw_line(RIGHT_CARD.position + Vector2(20, 242),
-		RIGHT_CARD.position + Vector2(358, 242), Color(0.3, 0.7, 0.7, 0.22), 1.0)
-	draw_string(font, RIGHT_CARD.position + Vector2(20, 264),
-		"Le butin n'est encaissé qu'à la fin du run.", HORIZONTAL_ALIGNMENT_LEFT,
-		338, 9, Color(0.55, 0.9, 0.76, 0.95))
+		_hud_text(Vector2(432, y), str(entry[0]), 9, Color(1.0, 0.78, 0.48, 0.95), 84)
+		_hud_text(Vector2(518, y), str(entry[1]), 9, Color(0.76, 0.86, 0.9, 0.93), 262)
+	draw_line(Vector2(432, 330), Vector2(780, 330), _hud_tint(HUD_BORDER, 0.22),
+		1.0, true)
+	_hud_text(Vector2(432, 352), "Le butin n'est encaissé qu'à la fin du run.",
+		9, HUD_ACCENT, 338)
 
 
 func _draw_validation_line(at: Vector2) -> void:
-	var font := HangarAssets.font()
 	if state == null:
-		draw_string(font, at, "Profil indisponible", HORIZONTAL_ALIGNMENT_LEFT, 290, 9,
-			Color(1.0, 0.55, 0.42, 0.95))
+		_hud_text(at, "Profil indisponible", 9, HUD_DANGER, 410)
 		return
 	if not state.pending_reward.is_empty():
-		draw_string(font, at, "Termine la récompense de campagne en attente.",
-			HORIZONTAL_ALIGNMENT_LEFT, 290, 9, Color(1.0, 0.65, 0.45, 0.95))
+		_hud_text(at, "Termine la récompense de campagne en attente.", 9, HUD_DANGER, 410)
 		return
 	var validation := state.validate_ship()
 	if bool(validation.get("ok", false)):
-		draw_string(font, at, "VAISSEAU PRÊT  ·  %d modules" % state.get_ship_modules().size(),
-			HORIZONTAL_ALIGNMENT_LEFT, 290, 9, Color(0.55, 0.94, 0.76, 0.95))
+		_hud_text(at, "VAISSEAU PRÊT  ·  %d modules" % state.get_ship_modules().size(),
+			9, HUD_ACCENT, 410)
 		return
-	draw_string(font, at, str(validation.get("reason", "Vaisseau invalide")),
-		HORIZONTAL_ALIGNMENT_LEFT, 290, 9, Color(1.0, 0.55, 0.42, 0.95))
+	_hud_text(at, str(validation.get("reason", "Vaisseau invalide")), 9, HUD_DANGER, 410)
 
 
 func _draw_footer() -> void:
-	_draw_button(BACK_RECT, "back", "RETOUR", false)
-	_draw_button(LAUNCH_RECT, "launch", "ENTRER DANS LA FAILLE", true)
-	var font := HangarAssets.font()
-	draw_string(font, Vector2(400, 468),
-		"Le hangar et les planètes restent inchangés.", HORIZONTAL_ALIGNMENT_CENTER,
-		320, 8, Color(0.4, 0.58, 0.66, 0.9))
+	_draw_preparation()
+	_draw_action_button(BACK_RECT, _hover == "back", "back", "RETOUR")
+	_draw_launch_button(LAUNCH_RECT, "LANCER", _hover == "launch")
 
 
-func _draw_button(rect: Rect2, key: String, label: String, primary: bool) -> void:
-	var hovered := _hover == key
-	var fill := Color(0.03, 0.09, 0.12, 0.96)
-	var border := Color(0.32, 0.68, 0.68, 0.55)
-	var text := Color(0.78, 0.9, 0.95, 0.95)
-	if primary:
-		fill = Color(0.1, 0.26, 0.23, 0.96) if not hovered else Color(0.14, 0.4, 0.33, 0.98)
-		border = Color(0.44, 0.98, 0.78, 0.9) if hovered else Color(0.38, 0.82, 0.7, 0.75)
-		text = Color(0.78, 1.0, 0.9, 1.0)
-	elif hovered:
-		fill = Color(0.07, 0.15, 0.19, 0.98)
-		border = Color(0.44, 0.9, 0.82, 0.8)
-	_draw_panel(rect, fill, border, 10)
-	if primary:
-		draw_arc(rect.get_center(), rect.size.y * 0.4, -2.9, -0.2, 24,
-			Color(0.44, 1.0, 0.78, 0.25), 1.0, true)
-	draw_string(HangarAssets.font(), rect.position + Vector2(0, rect.size.y * 0.5 + 4),
-		label, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x,
-		10 if not primary else 11, text)
+func _draw_preparation() -> void:
+	_draw_panel(DESCRIPTION_RECT, HUD_FILL, HUD_BORDER, 10)
+	draw_line(Vector2(DESCRIPTION_RECT.position.x + 10, DESCRIPTION_RECT.position.y + 2),
+		Vector2(DESCRIPTION_RECT.end.x - 10, DESCRIPTION_RECT.position.y + 2),
+		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
+	_hud_text(Vector2(20, 406), "PRÉPARATION", 12, HUD_TEXT)
+	_draw_validation_line(Vector2(20, 424))
+	_hud_text(Vector2(20, 442), "Le hangar et les planètes restent inchangés.",
+		9, HUD_MUTED, 410)
 
 
 func _draw_notice() -> void:
 	if notice.is_empty():
 		return
-	draw_string(HangarAssets.font(), Vector2(300, 390), notice,
-		HORIZONTAL_ALIGNMENT_CENTER, 500, 9, Color(1.0, 0.62, 0.44, 0.95))
-
-
-func _draw_panel(rect: Rect2, fill: Color, border: Color, radius: int) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(radius)
-	style.corner_detail = 8
-	style.anti_aliasing = true
-	draw_style_box(style, rect)
+	_hud_text(Vector2(20, 460), notice, 9, HUD_DANGER, 410)
 
 
 # --- Entrée ---------------------------------------------------------------

@@ -1,6 +1,6 @@
 @tool
 class_name HangarOverlay
-extends Control
+extends "res://scripts/ui/hud_skin.gd"
 
 const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive du hangar : grille, modules, glisser-déposer, sélection
@@ -18,9 +18,10 @@ signal craft_requested
 signal modules_requested
 signal farm_requested
 
-## Découpage étape 4 : les rectangles, la palette et la grille vivent dans
-## `hangar_geometry.gd`, le dessin dans `hangar_skin.gd`, et cet overlay ne
-## garde que l'état, les entrées et les actions (docs/UI-SCREEN-PATTERN.md).
+## Découpage étape 4 : les rectangles et la grille vivent dans
+## `hangar_geometry.gd`, la palette et les helpers du HUD dans
+## `scripts/ui/hud_skin.gd` (partagé avec la Faille), et cet overlay ne garde
+## que l'état, les entrées et les actions (docs/UI-SCREEN-PATTERN.md).
 ## Les `static var` ci-dessous réexposent la géométrie lue par
 ## `hangar_interaction_tests.gd`, pour que ses appels ne changent pas.
 
@@ -113,22 +114,8 @@ const STORE_TOP_Y := 72.0
 const STORE_BOTTOM_Y := 328.0
 static var STORE_CONTAINER_GAP := 3.0
 
-# --- Palette du HUD HD ------------------------------------------------------
-static var HUD_FILL := Color(0.035, 0.07, 0.105, 0.93)
-static var HUD_FILL_SOFT := Color(0.06, 0.11, 0.16, 0.9)
-static var HUD_FILL_RAISED := Color(0.09, 0.16, 0.22, 0.95)
-static var HUD_BORDER := Color(0.3, 0.68, 0.68, 0.38)
-static var HUD_BORDER_BRIGHT := Color(0.42, 0.92, 0.78, 0.85)
-static var HUD_TEXT := Color(0.905, 0.96, 1.0)
-static var HUD_MUTED := Color(0.55, 0.67, 0.74)
-static var HUD_ACCENT := Color(0.44, 0.94, 0.78)
-const DESIGN := preload("res://scripts/ui/design_system.gd")
-static var HUD_FUEL := Color(1.0, 0.77, 0.42)
-static var HUD_CAPACITY := Color(0.46, 0.78, 1.0)
-static var HUD_CREW := Color(0.49, 0.94, 0.72)
-static var HUD_GOLD := Color(1.0, 0.84, 0.48)
+## Chip FAILLE du hangar : il ouvre le portail, il n'existe pas sur la Faille.
 const FARM_RECT := Rect2(188, 10, 92, 28)
-static var HUD_DANGER := Color(1.0, 0.5, 0.4)
 
 
 ## Rectangles du HUD, propres à cette instance : `sync_hud_layout` les copie
@@ -214,8 +201,6 @@ var flame_clock := 0.0
 var _status_error := false
 var _store_clip: Control = null
 var _store_layer: StoreLayer = null
-## Styles vectoriels réutilisés d'une frame à l'autre (fond, bordure, rayon).
-var _styles: Dictionary = {}
 
 
 func _ready() -> void:
@@ -542,20 +527,20 @@ func _draw_stock_panel(canvas: CanvasItem) -> void:
 	canvas.draw_style_box(_panel_style(HUD_FILL, HUD_BORDER, 10), _stock_panel_rect)
 	canvas.draw_line(Vector2(_stock_panel_rect.position.x + 10, 47),
 		Vector2(_stock_panel_rect.end.x - 10, 47),
-		Color(0.3, 0.68, 0.68, 0.28), 1.0, true)
+		_hud_tint(HUD_BORDER, 0.28), 1.0, true)
 	var font_asset := HangarAssets.font()
 	canvas.draw_string(font_asset, Vector2(_stock_panel_rect.position.x + 10, 41),
 		"STOCK", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, HUD_ACCENT)
 	var count := state.get_store_modules().size() if state != null else 0
 	var badge := Rect2(_stock_panel_rect.end.x - 40, 26, 30, 16)
-	canvas.draw_style_box(_panel_style(Color(0.44, 0.94, 0.78, 0.12),
-		Color(0.44, 0.94, 0.78, 0.35), 8), badge)
+	canvas.draw_style_box(_panel_style(_hud_tint(HUD_ACCENT, 0.12),
+		_hud_tint(HUD_ACCENT, 0.35), 8), badge)
 	canvas.draw_string(font_asset, Vector2(badge.position.x, badge.position.y + 12),
 		str(count), HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, 9, HUD_ACCENT)
 	if count == 0:
 		canvas.draw_string(font_asset, Vector2(_stock_panel_rect.position.x, 210),
 			"AUCUN MODULE", HORIZONTAL_ALIGNMENT_CENTER, _stock_panel_rect.size.x,
-			9, Color(0.55, 0.67, 0.74, 0.8))
+			9, _hud_tint(HUD_MUTED, 0.8))
 
 
 func _draw_store_modules(canvas: CanvasItem) -> void:
@@ -805,15 +790,8 @@ func _draw_farm_chip() -> void:
 		_farm_rect.size.x - 32)
 
 
-func _draw_resource_chip(rect: Rect2, icon: String, value: String, accent: Color) -> void:
-	_draw_panel(rect, HUD_FILL_SOFT, Color(accent.r, accent.g, accent.b, 0.28), 9)
-	_draw_hud_icon(icon, rect.position + Vector2(15, rect.size.y / 2.0), 7.0, accent)
-	_hud_text(Vector2(rect.position.x + 27, rect.position.y + 19), value, 13,
-		HUD_TEXT, rect.size.x - 33)
-
-
 func _draw_ship_level_chip() -> void:
-	_draw_panel(_ship_level_rect, HUD_FILL_SOFT, Color(0.44, 0.94, 0.78, 0.3), 9)
+	_draw_panel(_ship_level_rect, HUD_FILL_SOFT, _hud_tint(HUD_ACCENT, 0.3), 9)
 	_draw_hud_icon("rocket", _ship_level_rect.position + Vector2(15, 14), 7.0,
 		HUD_ACCENT)
 	_hud_text(Vector2(_ship_level_rect.position.x + 28, _ship_level_rect.position.y + 11),
@@ -828,7 +806,7 @@ func _draw_ship_level_chip() -> void:
 	if hovered:
 		border = HUD_BORDER_BRIGHT
 	elif enabled:
-		border = Color(0.44, 0.94, 0.78, 0.55)
+		border = _hud_tint(HUD_ACCENT, 0.55)
 	_draw_panel(_ship_upgrade_rect, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
 		border, 7)
 	if state != null and state.ship_level >= ShipState.MAX_SHIP_LEVEL:
@@ -885,8 +863,8 @@ func _draw_planet_chip() -> void:
 		state.current_level.x * 17 + state.current_level.y * 1825 + 266226)
 	if state.current_level.x > 0:
 		planet_name += " (%d)" % state.current_level.x
-	_draw_panel(_top_planet_rect, Color(0.035, 0.07, 0.105, 0.72),
-		Color(0.3, 0.68, 0.68, 0.22), 8)
+	_draw_panel(_top_planet_rect, HUD_FILL_DIM,
+		_hud_tint(HUD_BORDER, 0.22), 8)
 	_draw_hud_icon("planet", _top_planet_rect.position + Vector2(11, 10), 5.5,
 		HUD_ACCENT)
 	_hud_text(Vector2(_top_planet_rect.position.x + 25, _top_planet_rect.position.y + 14),
@@ -894,10 +872,10 @@ func _draw_planet_chip() -> void:
 
 
 func _draw_crystal_chip() -> void:
-	_draw_panel(_crystal_rect, HUD_FILL_SOFT, Color(1.0, 0.84, 0.48, 0.3), 9)
+	_draw_panel(_crystal_rect, HUD_FILL_SOFT, _hud_tint(HUD_GOLD, 0.3), 9)
 	_draw_hud_icon("crystal", _crystal_rect.position + Vector2(15, 14), 7.5, HUD_GOLD)
 	_hud_text(Vector2(_crystal_rect.position.x + 28, _crystal_rect.position.y + 18),
-		"CRISTAUX", 8, Color(1.0, 0.84, 0.48, 0.6), 62)
+		"CRISTAUX", 8, _hud_tint(HUD_GOLD, 0.6), 62)
 	_hud_text(Vector2(_crystal_rect.position.x + 28, _crystal_rect.position.y + 19),
 		str(state.crystals), 13, HUD_GOLD, _crystal_rect.size.x - 36,
 		HORIZONTAL_ALIGNMENT_RIGHT)
@@ -910,7 +888,7 @@ func _draw_description() -> void:
 	_draw_panel(_description_rect, HUD_FILL, HUD_BORDER, 10)
 	draw_line(Vector2(_description_rect.position.x + 10, _description_rect.position.y + 2),
 		Vector2(_description_rect.end.x - 10, _description_rect.position.y + 2),
-		Color(0.44, 0.94, 0.78, 0.35), 1.0, true)
+		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
 	var module := selected_module()
 	var quote := state.sell_preview(module.id) \
 		if state != null and module != null else {}
@@ -930,13 +908,13 @@ func _draw_description() -> void:
 			HUD_GOLD if module.premium else HUD_TEXT)
 		var badge := Rect2(370, 390, 64, 16)
 		var special := ShipState.SPECIAL_MODULE_TYPES.has(module.type_id)
-		_draw_panel(badge, Color(1.0, 0.84, 0.48, 0.1) if special else Color(0.44, 0.94, 0.78, 0.1),
-			Color(1.0, 0.84, 0.48, 0.4) if special else Color(0.44, 0.94, 0.78, 0.35), 8)
+		_draw_panel(badge, _hud_tint(HUD_GOLD, 0.1) if special else _hud_tint(HUD_ACCENT, 0.1),
+			_hud_tint(HUD_GOLD, 0.4) if special else _hud_tint(HUD_ACCENT, 0.35), 8)
 		_hud_text(Vector2(badge.position.x, badge.position.y + 12),
 			module_badge_text(module), 8, HUD_GOLD if special else HUD_ACCENT, badge.size.x,
 			HORIZONTAL_ALIGNMENT_CENTER)
 		draw_line(Vector2(20, 416), Vector2(434, 416),
-			Color(0.3, 0.68, 0.68, 0.22), 1.0, true)
+			_hud_tint(HUD_BORDER, 0.22), 1.0, true)
 		var values: Array = []
 		values.append(["PRIX", str(module.price)])
 		values.append(["PV", module_hp_text(module)])
@@ -958,7 +936,7 @@ func _draw_description() -> void:
 			var baseline := 434.0 + row * 16.0
 			var label_text := str(values[index][0])
 			_hud_text(Vector2(x, baseline), label_text, 8,
-				Color(0.55, 0.67, 0.74, 0.95))
+				_hud_tint(HUD_MUTED, 0.95))
 			var label_width := font_asset.get_string_size(label_text,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 			_hud_text(Vector2(x + label_width + 5.0, baseline), str(values[index][1]),
@@ -971,7 +949,7 @@ func _draw_description_hint(module: ShipModule) -> void:
 	var hint := status_hint(module)
 	var color := HUD_DANGER if bool(hint.get("error", false)) \
 		else HUD_ACCENT if bool(hint.get("status", false)) \
-		else Color(0.55, 0.67, 0.74, 0.9)
+		else _hud_tint(HUD_MUTED, 0.9)
 	_hud_text(Vector2(20, 464), _fit_text(str(hint.get("text", "")), DESCRIPTION_HINT_WIDTH,
 		DESCRIPTION_HINT_SIZE), DESCRIPTION_HINT_SIZE, color)
 
@@ -984,22 +962,22 @@ func _draw_sell_target(module: ShipModule, quote: Dictionary) -> void:
 	var dropping := not drag_id.is_empty() and _sell_rect.has_point(drag_position)
 	var hovered := _hover_key == "sell"
 	var fill := Color(0.09, 0.16, 0.2, 0.92)
-	var border := Color(0.55, 0.67, 0.74, 0.35)
+	var border := _hud_tint(HUD_MUTED, 0.35)
 	var text_color := Color(0.62, 0.72, 0.76, 0.85)
 	var label := "VENDRE"
 	if can_sell:
 		var active := dropping or hovered
 		fill = Color(0.06, 0.26, 0.19, 0.96) if active else Color(0.05, 0.18, 0.15, 0.9)
-		border = HUD_ACCENT if active else Color(0.44, 0.94, 0.78, 0.55)
+		border = HUD_ACCENT if active else _hud_tint(HUD_ACCENT, 0.55)
 		text_color = HUD_ACCENT
 		label = ("LÂCHER  +%d" if dropping else "VENDRE  +%d") % int(quote.get("refund", 0))
 	elif module != null:
 		fill = Color(0.22, 0.08, 0.08, 0.9)
-		border = Color(1.0, 0.5, 0.4, 0.6)
+		border = _hud_tint(HUD_DANGER, 0.6)
 		text_color = HUD_DANGER
 		label = "BLOQUÉ"
 	if can_sell and hovered:
-		_draw_panel(_sell_rect.grow(2.0), Color(0.44, 0.94, 0.78, 0.1),
+		_draw_panel(_sell_rect.grow(2.0), _hud_tint(HUD_ACCENT, 0.1),
 			Color(0, 0, 0, 0), 12)
 	_draw_panel(_sell_rect, fill, border, 11)
 	_hud_text(Vector2(_sell_rect.position.x, _sell_rect.position.y + 15), label, 9,
@@ -1023,43 +1001,13 @@ func _draw_controls() -> void:
 	## Commandes HD aux zones des MButton du SWF (lancement élargi au cercle,
 	## vente et conteneurs déplacés). Le bouton atelier n'apparaît qu'avec
 	## quatre ingénieurs (Hangar.labIsVisible).
-	_draw_action_button(_settings_rect, "settings", "settings", "RÉGLAGES")
-	_draw_action_button(_shop_rect, "shop", "shop", "BOUTIQUE")
-	_draw_action_button(_map_rect, "map", "map", "CARTE")
-	_draw_action_button(_modules_rect, "modules", "modules", "MODULES")
+	_draw_action_button(_settings_rect, _hover_key == "settings", "settings", "RÉGLAGES")
+	_draw_action_button(_shop_rect, _hover_key == "shop", "shop", "BOUTIQUE")
+	_draw_action_button(_map_rect, _hover_key == "map", "map", "CARTE")
+	_draw_action_button(_modules_rect, _hover_key == "modules", "modules", "MODULES")
 	if lab_visible():
-		_draw_action_button(_lab_rect, "craft", "craft", "ATELIER")
-	_draw_launch_button()
-
-
-func _draw_action_button(rect: Rect2, key: String, icon: String, label: String) -> void:
-	var hovered := _hover_key == key
-	if hovered:
-		_draw_panel(rect.grow(2.0), Color(0.44, 0.94, 0.78, 0.09),
-			Color(0, 0, 0, 0), 12)
-	_draw_panel(rect, HUD_FILL_RAISED if hovered else HUD_FILL,
-		HUD_BORDER_BRIGHT if hovered else HUD_BORDER, 10)
-	_draw_hud_icon(icon, Vector2(rect.get_center().x, rect.position.y + 18), 8.5,
-		HUD_ACCENT if hovered else Color(0.72, 0.87, 0.9))
-	_hud_text(Vector2(rect.position.x, rect.position.y + 45), label, 8,
-		HUD_TEXT if hovered else HUD_MUTED, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
-
-
-func _draw_launch_button() -> void:
-	var center := _launch_rect.get_center()
-	var radius := _launch_rect.size.x * 0.5
-	var hovered := _hover_key == "launch"
-	if hovered:
-		draw_circle(center, radius + 2.5, Color(0.44, 0.94, 0.78, 0.12),
-			true, -1.0, true)
-	draw_circle(center, radius, Color(0.03, 0.09, 0.14, 0.98), true, -1.0, true)
-	draw_arc(center, radius - 1.0, 0.0, TAU, 64,
-		HUD_BORDER_BRIGHT if hovered else Color(0.32, 0.74, 0.76, 0.55), 1.5, true)
-	draw_arc(center, radius - 6.0, -2.6, -0.5, 24, Color(0.44, 0.94, 0.78, 0.35),
-		2.0, true)
-	_draw_hud_icon("rocket", center + Vector2(0, -4), 12.0, Color(0.92, 1.0, 0.98))
-	_hud_text(Vector2(_launch_rect.position.x, center.y + 28), "LANCER", 9,
-		HUD_TEXT, _launch_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		_draw_action_button(_lab_rect, _hover_key == "craft", "craft", "ATELIER")
+	_draw_launch_button(_launch_rect, "LANCER", _hover_key == "launch")
 
 
 func _draw_lab_flash() -> void:
@@ -1262,55 +1210,6 @@ func module_hp_text(module: ShipModule) -> String:
 	if module == null or state == null:
 		return ""
 	return str(int(module.stat("HP", 0)))
-
-
-func _panel_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
-	## StyleBoxFlat antialiasé, mis en cache : les panneaux restent nets à toute
-	## taille de fenêtre, sans dépendre de l'agrandissement des PNG du SWF.
-	var key := "%s|%s|%d" % [fill.to_html(), border.to_html(), radius]
-	var cached: Variant = _styles.get(key)
-	if cached is StyleBoxFlat:
-		return cached as StyleBoxFlat
-	var style := StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(radius)
-	style.corner_detail = 8
-	style.anti_aliasing = true
-	_styles[key] = style
-	return style
-
-
-func _draw_panel(rect: Rect2, fill: Color, border: Color, radius: int) -> void:
-	draw_style_box(_panel_style(fill, border, radius), rect)
-
-
-func _hud_text(position: Vector2, text: String, size: int, color: Color,
-		width: float = -1.0, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(HangarAssets.font(), position, text, alignment, width, size, color)
-
-
-func _fit_text(text: String, max_width: float, size: int) -> String:
-	## Tronque proprement une ligne qui déborderait de son panneau. La police
-	## embarquée est ASCII : `...` évite un glyphe de secours pour l'ellipse.
-	var font_asset := HangarAssets.font()
-	if font_asset == null or max_width <= 0.0:
-		return text
-	if font_asset.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x <= max_width:
-		return text
-	var clipped := text
-	while clipped.length() > 1:
-		clipped = clipped.left(clipped.length() - 1)
-		if font_asset.get_string_size(clipped + "...", HORIZONTAL_ALIGNMENT_LEFT,
-				-1, size).x <= max_width:
-			break
-	return clipped + "..."
-
-
-func _draw_hud_icon(kind: String, center: Vector2, radius: float, color: Color) -> void:
-	## Icônes vectorielles du DesignSystem, sans agrandir les PNG du SWF.
-	DESIGN._draw_hud_icon(self, kind, center, radius, color)
 
 
 func _move_pointer(position: Vector2) -> void:
