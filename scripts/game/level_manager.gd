@@ -124,10 +124,6 @@ func load_farm(seed_value: int) -> Dictionary:
 	var arena := TerrainGenerator.new()
 	arena.level = 0
 	arena.seed = seed_value
-	# La Faille n'a pas de tirage de tileset dans `Galaxy.recreateTextures`
-	# (cet écran ne redessine pas le sol d'un niveau) : Tiles_s1 reste
-	# utilisé, comme avant.
-	arena.tileset_index = 0
 	arena.width = FARM_WIDTH
 	arena.height = FARM_HEIGHT
 	arena.octaves = 5
