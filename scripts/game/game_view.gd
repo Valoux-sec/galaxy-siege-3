@@ -228,16 +228,27 @@ func _wrap_screen(position: Vector2, size: Vector2) -> Vector2:
 
 # --- Terrain et ressources ---------------------------------------------------
 
+static func terrain_atlas_texture_id(terrain: TerrainGenerator) -> int:
+	## `Galaxy.recreateTextures` tire l'atlas de sol parmi Tiles_s1..s4 ; le
+	## port le codait en dur sur s1 (26), ce qui faisait dessiner le même sol
+	## sur les 128 niveaux. L'index est borné : un terrain corrompu (ou la
+	## Faille, qui n'a pas de tirage) retombe sur un atlas existant.
+	var index := 0 if terrain == null else terrain.tileset_index
+	return int(PALETTES.TILESET_TEXTURE_IDS[
+		clampi(index, 0, PALETTES.TILESET_TEXTURE_IDS.size() - 1)])
+
+
+static func terrain_atlas(terrain: TerrainGenerator) -> Texture2D:
+	## Atlas de tuiles de sol à dessiner pour ce terrain. Point d'entrée
+	## unique : `_draw_terrain` et les tests passent par ici.
+	return HangarAssets.texture(terrain_atlas_texture_id(terrain))
+
+
 func _draw_terrain() -> void:
 	var terrain := controller.level.terrain
 	if terrain == null:
 		return
-	# `Galaxy.recreateTextures` tire l'atlas de sol parmi Tiles_s1..s4 ; le
-	# port le codait en dur sur s1 (26), ce qui faisait dessiner le même sol
-	# sur les 128 niveaux.
-	var tileset_index := clampi(terrain.tileset_index, 0,
-		PALETTES.TILESET_TEXTURE_IDS.size() - 1)
-	var atlas := HangarAssets.texture(PALETTES.TILESET_TEXTURE_IDS[tileset_index])
+	var atlas := terrain_atlas(terrain)
 	if atlas == null:
 		return
 	var source_w := atlas.get_width() / 8.0

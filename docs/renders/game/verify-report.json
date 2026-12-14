@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checks": 831,
+  "checks": 835,
   "failures": 0,
   "cases": 39,
   "failureDetails": [],
@@ -17,7 +17,7 @@
     },
     {
       "case": "tilesets de terrain",
-      "checks": 11,
+      "checks": 15,
       "ok": true
     },
     {

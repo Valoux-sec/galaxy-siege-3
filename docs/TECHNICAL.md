@@ -226,7 +226,7 @@ Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 éch
 | --- | ---: |
 | `--verify-ship` | 194 |
 | `--verify-hangar-ui` | 314 |
-| `--verify-game` | 831 |
+| `--verify-game` | 835 |
 | `--verify-farm` | 156 |
 | `--verify-progress` | 305 |
 | `--verify-screens` | 77 |
@@ -238,7 +238,7 @@ Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 éch
 | `--verify-audio` | 106 |
 | `--verify-enemies` | 751 |
 | `--verify-generators` | 93 |
-| **Total** | **3 373** |
+| **Total** | **3 377** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans
@@ -359,6 +359,42 @@ Sans runner à jour, les deux commandes marchent avec l'éditeur :
   (`user://galaxy_siege_locale.json`) : les références sont en français. Un
   rendu dans une autre langue change les textes et fait donc échouer la
   comparaison.
+
+**Rendus de jeu.** `--render-game` produit les 27 captures de partie dans
+`docs/renders/game/` (délai maximal de 600 s), puis compare
+chaque PNG à `docs/renders/game/baseline/` : 0,2 % de pixels différents au
+plus, avec 16 niveaux de tolérance par canal. Une capture sans référence ou
+une référence sans capture fait échouer la comparaison. Le lanceur supprime
+`golden-report.json` au démarrage : un rapport présent vient donc de la passe
+en cours. `--no-game-compare` désactive la comparaison. Le rendu doit rester
+fenêtré : `--headless` n'émet pas `frame_post_draw` et la passe attend son
+délai.
+
+Pour refaire les références après un changement visuel voulu :
+
+```bash
+# 1. Régénère les 27 captures ; les anciennes références ne bloquent pas.
+"$GODOT" --path . -- --render-game=docs/renders/game --no-game-compare
+
+# 2. Contrôle visuel des PNG de docs/renders/game/, puis fige les captures
+#    listées par le rapport (le dossier contient d'autres PNG, hors rapport).
+for name in $(grep -o '"file": "[^"]*"' docs/renders/game/render-report.json \
+    | cut -d'"' -f4); do
+  cp "docs/renders/game/$name" docs/renders/game/baseline/
+done
+
+# 3. Relance la comparaison : elle doit donner 0 pixel d'écart.
+"$GODOT" --path . -- --render-game=docs/renders/game
+```
+
+`golden-report.json` doit donner `"ok": true` et, sur les 27 captures,
+`"changedPixels": 0` et `"diff": 0.0`. Un écart au-dessus du seuil sur une
+seule capture fait échouer la passe (code de sortie 1) : la capture n'est pas
+déterministe, ou une référence n'a pas été copiée. `baseline/` doit contenir
+exactement les captures du rapport : supprimer la référence d'une capture
+retirée. Versionner ensemble les captures, `baseline/` et le rapport. La
+langue persistée s'applique aussi : un rendu hors français change les textes
+du HUD et casse la comparaison.
 
 ### 4.3 Banc de performance de la Faille
 

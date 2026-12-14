@@ -33,6 +33,7 @@ const GAME_GOLDEN := preload("res://scripts/game/game_render_golden.gd")
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Source unique du tirage du tileset de sol (`Galaxy.recreateTextures`).
 const TILESETS := preload("res://scripts/generators/palettes.gd")
+const GAME_VIEW := preload("res://scripts/game/game_view.gd")
 
 
 func run() -> Dictionary:
@@ -263,6 +264,10 @@ func _test_terrain_tilesets() -> void:
 	## son déterminisme et l'usage réel des quatre atlas.
 	_start("tilesets de terrain")
 	var ids: Array = []
+	var atlas_mismatch := 0
+	var atlas_first := -1
+	var sample_level := 0
+	var sample_id := -1
 	var module := LevelManager.new()
 	for level_x in range(LevelManager.MAX_LEVEL + 1):
 		var info := module.load_level(level_x)
@@ -281,7 +286,19 @@ func _test_terrain_tilesets() -> void:
 		if from_object != from_formula:
 			_check("index recalculé identique au niveau %d" % level_x, false,
 				"terrain=%d formule=%d" % [from_object, from_formula])
+		if terrain_tileset >= 0:
+			var expected_atlas: int = int(
+				TILESETS.TILESET_TEXTURE_IDS[terrain_tileset])
+			if GAME_VIEW.terrain_atlas_texture_id(module.terrain) != expected_atlas:
+				atlas_mismatch += 1
+				if atlas_mismatch == 1:
+					atlas_first = level_x
+			if sample_id < 0 and expected_atlas != int(TILESETS.TILESET_TEXTURE_IDS[0]):
+				sample_level = level_x
+				sample_id = expected_atlas
 	_check("un index de tileset par niveau", ids.size() == 128, str(ids.size()))
+	_check("atlas de GameView pour les 128 niveaux", atlas_mismatch == 0,
+		"%d écart(s), premier niveau %d" % [atlas_mismatch, atlas_first])
 	var in_range := true
 	var used: Dictionary = {}
 	for value in ids:
@@ -318,6 +335,46 @@ func _test_terrain_tilesets() -> void:
 		_check("atlas %d présent et 8 x 2" % texture_id,
 			atlas != null and atlas.get_width() >= 500 and atlas.get_height() >= 128,
 			"" if atlas == null else "%dx%d" % [atlas.get_width(), atlas.get_height()])
+	# Les 128 niveaux sont comparés dans la boucle ci-dessus ; on charge un
+	# seul niveau ici pour la texture réellement demandée par `GameView`.
+	var viewer := LevelManager.new()
+	if sample_id >= 0:
+		viewer.load_level(sample_level)
+		_check("texture de GameView, niveau %d" % sample_level,
+			GAME_VIEW.terrain_atlas(viewer.terrain) == HangarAssets.texture(sample_id),
+			"attendu atlas %d" % sample_id)
+	viewer.load_level(12)
+	viewer.terrain.tileset_index = 9
+	var high := GAME_VIEW.terrain_atlas_texture_id(viewer.terrain)
+	viewer.terrain.tileset_index = -3
+	var low := GAME_VIEW.terrain_atlas_texture_id(viewer.terrain)
+	_check("atlas de GameView borné à la table",
+		high == int(TILESETS.TILESET_TEXTURE_IDS[3])
+		and low == int(TILESETS.TILESET_TEXTURE_IDS[0]),
+		"%d / %d" % [high, low])
+	# Aucune suite ne dessine le sol en headless : on vérifie donc que
+	# `_draw_terrain` passe par `terrain_atlas` et ne refait pas sa propre
+	# recherche de texture. Un revert en dur retomberait ici.
+	var view_source := FileAccess.get_file_as_string(
+		"res://scripts/game/game_view.gd").replace("\r\n", "\n")
+	var draw_start := view_source.find("func _draw_terrain() -> void:")
+	var draw_body := ""
+	if draw_start >= 0:
+		var draw_end := view_source.find("\nfunc ", draw_start + 6)
+		if draw_end < 0:
+			draw_end = view_source.length()
+		draw_body = view_source.substr(draw_start, draw_end - draw_start)
+	# Les commentaires ne dessinent rien : un rappel de l'ancien code
+	# mis en commentaire ne doit pas déclencher la garde.
+	var draw_code := ""
+	for line in draw_body.split("\n"):
+		if not line.strip_edges().begins_with("#"):
+			draw_code += line + "\n"
+	_check("le sol dessiné vient de terrain_atlas",
+		"terrain_atlas(" in draw_code
+		and "HangarAssets.texture" not in draw_code,
+		"appel absent ou texture cherchée dans _draw_terrain")
+
 	# Le terrain lui-même n'a pas bougé : le tirage est sur un autre flux, donc
 	# l'empreinte (utilisée par les rapports de rendu) ne doit pas en dépendre.
 	var probe := LevelManager.new()
