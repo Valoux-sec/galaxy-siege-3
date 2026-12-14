@@ -82,6 +82,11 @@ static func node_key(level_x: int, level_y: int) -> String:
 	return "%d:%d" % [level_x, level_y]
 
 
+static func level_seed(level_x: int, level_y: int) -> int:
+	## GameplayScene.xyToSeed : même graine pour la carte, le niveau et la fiche.
+	return level_x * 17 + level_y * 1825 + 266226
+
+
 static func _build_cell(state, level_x: int, level_y: int, col_index: int, center_row: int) -> Dictionary:
 	var rng := AS3Random.new(0)
 	var is_mid := center_row == level_y
@@ -107,11 +112,12 @@ static func _build_cell(state, level_x: int, level_y: int, col_index: int, cente
 				"rotation": position_rng.rnd() - 0.5,
 			}}
 		return {}
-	var init_rng := AS3Random.new(level_x * 17 + level_y * 1825 + 266226)
+	var seed_value := level_seed(level_x, level_y)
+	var init_rng := AS3Random.new(seed_value)
 	var visual_scale := 1.0 - init_rng.rnd() * 0.5
 	var completed: bool = state.is_level_completed(level_x, level_y) if state != null else false
 	var available: bool = ProgressRules.is_level_available(state, level_x, level_y) if state != null else false
-	var name_result := generate_name_with_state(level_x * 17 + level_y * 1825 + 266226)
+	var name_result := generate_name_with_state(seed_value)
 	var frame := 0
 	if not completed:
 		var frame_rng: AS3Random = name_result["rng"]
@@ -125,7 +131,7 @@ static func _build_cell(state, level_x: int, level_y: int, col_index: int, cente
 		"yLevel": level_y,
 		"isMid": is_mid,
 		"name": name,
-		"seed": level_x * 17 + level_y * 1825 + 266226,
+		"seed": seed_value,
 		"planetScale": visual_scale,
 		"labelScale": visual_scale,
 		"planetFrame": frame,
@@ -140,7 +146,7 @@ static func _build_cell(state, level_x: int, level_y: int, col_index: int, cente
 static func _position_and_rng(level_x: int, level_y: int, col_index: int) -> Dictionary:
 	# MapScene.setXY : Random.seed(xyToSeed(x,y)), puis trois hash et deux g.
 	# `col_index` est l'index absolu de la colonne (0-127).
-	var rng := AS3Random.new(level_x * 17 + level_y * 1825 + 266226)
+	var rng := AS3Random.new(level_seed(level_x, level_y))
 	var hash_sum := rng.hash(level_x + 1) % 280 \
 		+ rng.hash(level_x + 2) % 280 + rng.hash(level_x) % 280
 	var y_offset := int(float(hash_sum) / 3.0 - 140.0)

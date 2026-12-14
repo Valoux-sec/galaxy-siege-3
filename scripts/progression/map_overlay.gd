@@ -12,6 +12,8 @@ const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 
 signal state_changed
 signal launch_requested(level_x: int, level_y: int)
+## MapScene.details : ouvre PlanetDetails pour la planète sélectionnée.
+signal details_requested(level_x: int, level_y: int)
 signal back_requested
 ## Décalage visuel signé de la grille de fond, en tours de texture. Le rendu
 ## ramène chaque axe dans [0, 1) ; la valeur peut donc dépasser ces bornes.
@@ -29,8 +31,6 @@ static func cancel_rect() -> Rect2:
 	return GEOMETRY.cancel_rect()
 static func info_rect() -> Rect2:
 	return GEOMETRY.info_rect()
-static func info_close_rect() -> Rect2:
-	return GEOMETRY.info_close_rect()
 
 ## Constantes de comportement (deplacement, clic) : elles restent ici parce
 ## qu elles gouvernent l entree, pas le dessin.
@@ -53,7 +53,6 @@ var model: Dictionary = {}
 var hover_key := ""
 var mouse_position := Vector2.ZERO
 var mouse_inside := false
-var show_info := false
 var view_offset := Vector2.ZERO
 var grid_shift := Vector2.ZERO
 var _press_position := Vector2.ZERO
@@ -126,6 +125,22 @@ func set_grid_shift(value: Vector2) -> void:
 	## normal passe par `_advance_grid_shift` pour rester solidaire de la carte.
 	grid_shift = value
 	grid_shift_changed.emit(grid_shift)
+
+
+func restore_context(key: String, offset: Vector2) -> void:
+	## Retour de `details` : la carte doit retrouver la planète consultée et
+	## son défilement, comme la scène AS3 conservée sous PlanetDetails.
+	var node := _node_by_key(key)
+	if node.is_empty():
+		return
+	view_offset = offset
+	_clamp_view()
+	selected_key = key
+	_described = node
+	# La grille suit le déplacement total depuis le point de repos.
+	grid_shift = (view_offset - _home_offset) / GRID_PARALLAX_DIVISOR
+	grid_shift_changed.emit(grid_shift)
+	queue_redraw()
 
 
 func _scroll_continuous(delta_x: float) -> void:
@@ -282,7 +297,7 @@ func _clamp_view() -> void:
 
 func _draw() -> void:
 	SKIN.draw(self, model, state, view_offset, hover_key, mouse_position,
-		mouse_inside, _time, show_info, selected_node(), described_node())
+		mouse_inside, _time, selected_node(), described_node())
 
 
 func button_visibility() -> Dictionary:
@@ -332,10 +347,6 @@ func _gui_input(event: InputEvent) -> void:
 		var mouse := event as InputEventMouseButton
 		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,
 				MOUSE_BUTTON_WHEEL_DOWN]:
-			# Le panneau d'information est modal : la molette ne fait rien tant
-			# qu'il est ouvert.
-			if show_info:
-				return
 			# Molette : défilement continu (120 px par cran).
 			var direction := -1.0 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0
 			_scroll_continuous(direction * WHEEL_SCROLL_SPEED)
@@ -372,24 +383,13 @@ func _gui_input(event: InputEvent) -> void:
 		var key := event as InputEventKey
 		if not key.pressed or key.echo:
 			return
-		# Le panneau d'information est modal : les touches de la carte ne font
-		# rien tant qu'il est ouvert (ESC le ferme, F11 reste au plein écran).
-		if show_info and key.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN,
-				KEY_ENTER, KEY_KP_ENTER]:
-			accept_event()
-			return
 		# Seules les touches traitées sont consommées : F11 et Alt+Entrée
 		# (plein écran, `main.gd`) doivent continuer à passer.
 		var handled := true
 		match key.keycode:
 			KEY_ESCAPE:
-				if show_info:
-					show_info = false
-					Audio.set_modal(false)
-					Audio.play_sfx(2)
-				else:
-					Audio.play_sfx(2)
-					_cancel()
+				Audio.play_sfx(2)
+				_cancel()
 			KEY_LEFT:
 				_scroll_continuous(-KEY_SCROLL_SPEED)
 			KEY_RIGHT:
@@ -409,12 +409,6 @@ func _gui_input(event: InputEvent) -> void:
 func _begin_press(position: Vector2) -> void:
 	grab_focus()
 	mouse_position = position
-	if show_info:
-		show_info = false
-		Audio.set_modal(false)
-		Audio.play_sfx(2)
-		queue_redraw()
-		return
 	var visible_buttons := button_visibility()
 	if bool(visible_buttons["ok"]) and ok_rect().has_point(position):
 		_press_key = "ok"
@@ -457,16 +451,15 @@ func _end_press(position: Vector2) -> void:
 		# que si le doigt bougeait encore à l'instant du relâchement.
 		if _now() - _last_motion > 0.08:
 			_pan_velocity = Vector2.ZERO
-	if show_info:
-		return
 	match pressed:
 		"ok":
 			if ok_rect().has_point(position):
 				_confirm()
 		"info":
 			if info_rect().has_point(position):
-				show_info = true
-				Audio.set_modal(true)
+				var node := selected_node()
+				if not node.is_empty():
+					details_requested.emit(int(node["level"]), int(node["yLevel"]))
 		"cancel":
 			if cancel_rect().has_point(position):
 				_cancel()

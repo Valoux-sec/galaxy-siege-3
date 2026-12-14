@@ -6,13 +6,13 @@ extends Control
 ## Pas de `class_name` (même raison que les autres écrans).
 
 const PLANET_TEXTURE := 96
-const MAIN_FRAME := 0
 const MOON_FRAME := 4
-const MAIN_CENTER := Vector2(470, 238)
+## La fiche occupe la gauche : la planète générée reste seule à droite.
+const MAIN_CENTER := Vector2(590, 250)
 ## 210 px de scène : la source HD de la planète (449 px) reste nette à 1080p.
-const MAIN_SIZE := 190.0
-const MOON_CENTER := Vector2(205, 130)
-const MOON_SIZE := 92.0
+const MAIN_SIZE := 200.0
+const MOON_CENTER := Vector2(736, 104)
+const MOON_SIZE := 76.0
 ## `Nebula Blue` : la même famille de fonds que les niveaux et la carte.
 const NEBULA_LEVEL := 8
 const TILE_SIZE := 512.0
@@ -24,13 +24,19 @@ const VEIL_COLOR := Color(0.02, 0.04, 0.08, 0.20)
 
 var _glow_texture: GradientTexture2D = null
 var _nebula_texture: ImageTexture = null
+## Image de la planète lue sur la carte (LevelSelector.init).
+var planet_frame := 0
+
+
+func set_planet(frame: int) -> void:
+	planet_frame = maxi(0, frame)
+	queue_redraw()
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
-	size = Vector2(App.STAGE_SIZE)
 	_glow_texture = _make_glow_texture()
 	_nebula_texture = _make_nebula_texture()
 
@@ -75,7 +81,7 @@ func _make_nebula_texture() -> ImageTexture:
 func _draw() -> void:
 	_draw_nebula()
 	_draw_grid()
-	_draw_planet(MAIN_CENTER, MAIN_SIZE, MAIN_FRAME, Color(0.78, 0.92, 1.0, 1.0))
+	_draw_planet(MAIN_CENTER, MAIN_SIZE, planet_frame, Color(0.78, 0.92, 1.0, 1.0))
 	_draw_planet(MOON_CENTER, MOON_SIZE, MOON_FRAME, Color(0.68, 0.84, 0.96, 0.92))
 
 

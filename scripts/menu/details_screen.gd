@@ -2,21 +2,28 @@ extends Control
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Écran `details` (PlanetDetails), route `details`.
 ##
-## Affiche la fiche de planète sur un décor HD reconstruit (nébuleuse, grille
-## et planètes). Musique 41.
-## Bouton retour pour revenir au menu/carte.
+## Affiche la fiche de planète de l'AS3 sur un décor HD reconstruit : nom,
+## danger, vidéo archivée, types d'ennemis présents (PV, dégâts, rôle),
+## pilotes et ingénieurs. La carte ouvre cet écran par son bouton info, avec
+## la planète sélectionnée ; le bouton retour ramène à la carte.
 
 const BACKDROP := preload("res://scripts/menu/details_backdrop.gd")
 const OVERLAY := preload("res://scripts/menu/details_overlay.gd")
+const MODEL := preload("res://scripts/menu/planet_details.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState = null
 var overlay = null
+## Fiche construite par `MODEL.build` : état lisible par les tests.
+var details: Dictionary = {}
 var _stage: Control = null
 var _backdrop: Control = null
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
+## Contexte de la carte pour le retour : planète et défilement consultés.
+var _return_key := ""
+var _return_offset := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -68,6 +75,17 @@ func setup(params: Dictionary) -> void:
 		state = ShipState.new(catalog)
 		if not state.load_from_file(_save_path) or state.modules.is_empty():
 			state = ShipState.create_default(catalog)
+	_return_key = str(params.get("returnKey", ""))
+	var offset_value: Variant = params.get("returnOffset", null)
+	if offset_value is Array and (offset_value as Array).size() >= 2:
+		_return_offset = Vector2(float(offset_value[0]), float(offset_value[1]))
+	var level_x := int(params.get("levelX", state.current_level.x))
+	var level_y := int(params.get("levelY", state.current_level.y))
+	details = MODEL.build(state, level_x, level_y)
+	if overlay != null:
+		overlay.set_details(details)
+	if _backdrop != null and _backdrop.has_method("set_planet"):
+		_backdrop.call("set_planet", int(details.get("planetFrame", 0)))
 	queue_redraw()
 
 
@@ -82,7 +100,11 @@ func _on_back_requested() -> void:
 		return
 	if state != null:
 		state.save_to_file(_save_path)
-	Router.goto("map", {"state": state})
+	var params := {"state": state, "savePath": _save_path}
+	if not _return_key.is_empty():
+		params["restoreKey"] = _return_key
+		params["restoreOffset"] = [_return_offset.x, _return_offset.y]
+	Router.goto("map", params)
 
 
 func handle_back() -> bool:
@@ -101,8 +123,12 @@ func set_preview_state(value: ShipState) -> void:
 	state = value
 	_render_mode = true
 	_configured = true
+	if details.is_empty():
+		details = MODEL.build(state, state.current_level.x, state.current_level.y)
 	if overlay != null:
-		overlay.set_state(value)
+		overlay.set_details(details)
+	if _backdrop != null and _backdrop.has_method("set_planet"):
+		_backdrop.call("set_planet", int(details.get("planetFrame", 0)))
 
 
 func get_state() -> ShipState:

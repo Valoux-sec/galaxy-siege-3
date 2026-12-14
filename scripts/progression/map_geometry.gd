@@ -113,40 +113,6 @@ const CANCEL_TEXTURE := 100
 const BUTTON_ALPHA_HOVER := 0.96
 const BUTTON_ALPHA_IDLE := 0.82
 
-## Panneau d'information.
-const INFO_SCRIM := Rect2(0, 0, 820, 480)
-const INFO_SCRIM_COLOR := Color(0.01, 0.02, 0.04, 0.8)
-const INFO_PANEL := Rect2(170, 90, 480, 300)
-const INFO_PANEL_FILL := Color(0.05, 0.08, 0.12, 0.98)
-const INFO_PANEL_BORDER := Color(0.35, 0.75, 0.75, 0.55)
-const INFO_TITLE_POSITION := Vector2(192, 128)
-const INFO_DANGER_POSITION := Vector2(192, 160)
-const INFO_VIDEO_POSITION := Vector2(192, 188)
-const INFO_SEED_POSITION := Vector2(192, 206)
-const INFO_PLACE_POSITION := Vector2(192, 242)
-const INFO_LEVEL_POSITION := Vector2(192, 274)
-const INFO_HINT_POSITION := Vector2(192, 342)
-const INFO_WIDTH := 430.0
-const INFO_TITLE_SIZE := 22
-const INFO_TITLE_COLOR := Color(0.9, 0.82, 1.0, 0.98)
-const INFO_DANGER_SIZE := 13
-const INFO_DANGER_COLOR := Color(1.0, 0.36, 0.32, 0.96)
-const INFO_VIDEO_SIZE := 11
-const INFO_VIDEO_COLOR := Color(0.72, 0.86, 0.94, 0.92)
-const INFO_SEED_SIZE := 10
-const INFO_SEED_COLOR := Color(0.58, 0.72, 0.82, 0.86)
-const INFO_PLACE_SIZE := 11
-const INFO_PLACE_COLOR := Color(0.76, 0.9, 0.96, 0.92)
-const INFO_LEVEL_SIZE := 11
-const INFO_HINT_TEXT := "Échap / clic pour fermer"
-const INFO_HINT_SIZE := 9
-const INFO_HINT_COLOR := Color(0.55, 0.7, 0.78, 0.8)
-const INFO_CLOSE_TEXTURE := 4
-const INFO_CLOSE_TINT := Color(1, 1, 1, 0.9)
-## 127 niveaux + le niveau courant = 127 degrés de lecture.
-const INFO_LEVEL_TOTAL := 127
-
-
 # --- Accès à la géométrie (JSON) -------------------------------------------------
 
 static func ok_rect() -> Rect2:
@@ -159,10 +125,6 @@ static func cancel_rect() -> Rect2:
 
 static func info_rect() -> Rect2:
 	return UIGeometry.rect("mapScene", "INFO_RECT")
-
-
-static func info_close_rect() -> Rect2:
-	return UIGeometry.rect("mapScene", "INFO_CLOSE_RECT")
 
 
 ## Relie une lettre de bouton à son rectangle.
@@ -181,7 +143,3 @@ static func frame_count(animation_id: int) -> int:
 	var data := DataStore.get_texture(animation_id)
 	var sprite := data.get("sprite", {}) as Dictionary
 	return maxi(1, int(sprite.get("frames", 1)))
-
-
-static func hex_seed(value: int) -> String:
-	return "%X" % (value & 0xFFFFFFFF)

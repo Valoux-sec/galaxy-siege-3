@@ -29,6 +29,75 @@ const HALO_COLOR := Color(0.32, 0.92, 0.72, 0.24)
 const LABEL_COLOR_HOVERED := Color(0.86, 0.94, 1.0, 0.94)
 const LABEL_COLOR_IDLE := Color(0.86, 0.94, 1.0, 0.72)
 
+## Panneau de la fiche (PlanetDetails.as) : la moitié gauche de la scène.
+## Le décor et la planète générée restent visibles à droite.
+const PANEL_RECT := Rect2(44, 32, 360, 340)
+const PANEL_FILL := Color(0.035, 0.055, 0.09, 0.9)
+const PANEL_BORDER := Color(0.35, 0.75, 0.75, 0.45)
+const PANEL_ACCENT := Color(0.35, 0.75, 0.75, 0.3)
+
+const TITLE_POSITION := Vector2(66, 68)
+const TITLE_WIDTH := 316.0
+const TITLE_SIZE := 20
+const TITLE_COLOR := Color(0.9, 0.82, 1.0, 0.98)
+
+const DANGER_POSITION := Vector2(66, 92)
+const DANGER_SIZE := 11
+const DANGER_COLOR := Color(1.0, 0.36, 0.32, 0.96)
+
+const VIDEO_POSITION := Vector2(66, 110)
+const VIDEO_SIZE := 9
+const VIDEO_COLOR := Color(0.58, 0.72, 0.82, 0.9)
+
+const OCCUPANTS_POSITION := Vector2(66, 140)
+const OCCUPANTS_SIZE := 10
+const OCCUPANTS_COLOR := Color(0.49, 0.94, 0.72, 0.92)
+
+## Ligne de séparation sous le bloc d'en-tête.
+const SEPARATOR_Y := 148.0
+const SEPARATOR_LEFT := 66.0
+const SEPARATOR_RIGHT := 402.0
+
+## Trois lignes d'ennemis, comme desc1/desc2/desc3 dans la scène d'origine.
+const ROW_FIRST_Y := 172.0
+const ROW_STEP := 62.0
+const ROW_WIDTH := 316.0
+const ROW_NAME_SIZE := 14
+const ROW_NAME_COLOR := Color(0.88, 0.94, 1.0, 0.96)
+const ROW_STAT_SIZE := 10
+const ROW_STAT_COLOR := Color(0.72, 0.85, 0.94, 0.92)
+const ROW_ROLE_SIZE := 9
+const ROW_ROLE_COLOR := Color(0.98, 0.76, 0.42, 0.9)
+const ROW_MARKER_OFFSET := Vector2(58, -5)
+const ROW_MARKER_SIZE := 6.0
+const ROW_MARKER_COLORS := {
+	"small": Color(0.52, 0.94, 0.62, 0.95),
+	"middle": Color(0.98, 0.82, 0.38, 0.95),
+	"big": Color(0.98, 0.42, 0.38, 0.95),
+}
+
+## Équipage : les icônes de ressource de PlanetDetails.as (aust / enginer),
+## avec leur nombre. Aucun libellé en dur : les icônes restent lisibles dans
+## les trois langues.
+const CREW_ICON_X := 66.0
+const CREW_ICON_Y := 334.0
+const CREW_ICON_SIZE := 22.0
+const CREW_ICON_GAP := 96.0
+const CREW_ICON_ALPHA := 0.92
+## Animations de la scène d'origine : `aust*` = GA_cell (69), `enginer*` =
+## Friend_body (47). Elles restent lisibles dans les trois langues.
+const CREW_PILOT_TEXTURE := 69
+const CREW_ENGINEER_TEXTURE := 47
+const CREW_COUNT_OFFSET := Vector2(28, 16)
+const CREW_COUNT_SIZE := 10
+const CREW_COUNT_COLOR := Color(0.76, 0.9, 0.96, 0.92)
+
+## Message quand la fiche n'a pas pu être construite (données absentes).
+const EMPTY_POSITION := Vector2(66, 176)
+const EMPTY_WIDTH := 316.0
+const EMPTY_SIZE := 11
+const EMPTY_COLOR := Color(1.0, 0.62, 0.52, 0.95)
+
 
 static func back_rect() -> Rect2:
 	return UIGeometry.rect("details", "BACK_RECT")

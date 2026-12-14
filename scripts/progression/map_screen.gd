@@ -72,6 +72,7 @@ func _build() -> void:
 	overlay.position = Vector2.ZERO
 	overlay.state_changed.connect(_on_state_changed)
 	overlay.launch_requested.connect(_on_launch_requested)
+	overlay.details_requested.connect(_on_details_requested)
 	overlay.back_requested.connect(_on_back_requested)
 	overlay.grid_shift_changed.connect(_on_grid_shift_changed)
 	_stage.add_child(overlay)
@@ -94,6 +95,12 @@ func setup(params: Dictionary) -> void:
 		elif state.modules.is_empty():
 			state = ShipState.create_default(catalog)
 	overlay.set_state(state)
+	# Retour de `details` : reprendre la planète et le défilement consultés.
+	if params.has("restoreKey") and params.has("restoreOffset"):
+		var offset_value: Variant = params["restoreOffset"]
+		if offset_value is Array and (offset_value as Array).size() >= 2:
+			var offset := Vector2(float(offset_value[0]), float(offset_value[1]))
+			overlay.restore_context(str(params["restoreKey"]), offset)
 	Audio.enter_scene("mapScene")
 	queue_redraw()
 
@@ -114,6 +121,20 @@ func _on_state_changed() -> void:
 func _on_grid_shift_changed(value: Vector2) -> void:
 	if _base_view != null:
 		_base_view.call("set_fill_shift", MapGeometry.GRID_NODE, value)
+
+
+func _on_details_requested(level_x: int, level_y: int) -> void:
+	## MapScene.details : ouvre la fiche de la planète décrite, sans changer le
+	## niveau courant. Le bouton info n'est visible que sur une planète non
+	## terminée, comme dans l'original.
+	if _render_mode or state == null:
+		return
+	var params := {"state": state, "savePath": _save_path,
+		"levelX": level_x, "levelY": level_y}
+	if overlay != null:
+		params["returnKey"] = overlay.selected_key
+		params["returnOffset"] = [overlay.view_offset.x, overlay.view_offset.y]
+	Router.goto("details", params)
 
 
 func _on_launch_requested(level_x: int, level_y: int) -> void:

@@ -1,5 +1,7 @@
 class_name EnvironmentController
 extends RefCounted
+
+const CREW := preload("res://scripts/game/crew_generation.gd")
 ## Environnement du niveau : ressources, ramassage et décor mobile.
 ##
 ## La génération reprend Galaxy.generateResources / generatePermanentResources :
@@ -104,14 +106,12 @@ func _generate_resources(level_number: int, profile: ShipState) -> void:
 			if rng.g() % 2 > 0:
 				_add_resource(kind)
 	if level_number > 1 and profile != null:
-		# Galaxy.generateName réinitialise Random avec seed + 444. Ses appels
-		# précèdent les tirages (convertis en int AS3, donc zéro ou un).
-		var crew_rng: AS3Random = MapModel.generate_name_with_state(int(level.get("seed", 0)))["rng"]
-		var engineers_count := mini(int(crew_rng.rnd() + 0.33), maxi(0, 40 - profile.engineers))
-		var pilots_count := mini(int(crew_rng.rnd() + 0.7), maxi(0, 45 - profile.port_size))
-		for _index in range(engineers_count):
+		# Même tirage que la fiche de planète : Galaxy.generateName réinitialise
+		# Random avec seed + 444, puis deux tirages convertis en int.
+		var crew := CREW.counts(profile, level_number, int(level.get("seed", 0)))
+		for _index in range(int(crew["engineers"])):
 			_add_resource("res_enginer")
-		for _index in range(pilots_count):
+		for _index in range(int(crew["pilots"])):
 			_add_resource("res_aust")
 
 

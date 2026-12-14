@@ -41,6 +41,7 @@ func _run() -> void:
 		await _test_map_reopen()
 		await _test_map_edges()
 		await _test_cancel_button()
+		await _test_info_button()
 	await _finish()
 
 
@@ -210,13 +211,6 @@ func _test_map_pan() -> void:
 		overlay.view_offset.distance_to(home) <= 0.5, str(overlay.view_offset))
 	_check("Échap recale la grille", overlay.grid_shift.is_zero_approx(),
 		str(overlay.grid_shift))
-	# Panneau d'information modal : la molette ne déplace pas la carte dessous.
-	overlay.show_info = true
-	_wheel(MOUSE_BUTTON_WHEEL_DOWN)
-	await get_tree().process_frame
-	_check("molette bloquée par le panneau d'information",
-		is_equal_approx(overlay.view_offset.x, home.x), str(overlay.view_offset.x))
-	overlay.show_info = false
 	# Flèches haut/bas : planète voisine dans la même colonne, sans souris.
 	# La colonne courante peut n'avoir qu'une étoile : on cherche une fenêtre
 	# qui en contient deux, sinon le test se contenterait d'un saut silencieux.
@@ -662,6 +656,70 @@ func _test_cancel_button() -> void:
 		not bool(overlay.button_visibility()["cancel"]))
 	_check("Annuler ne quitte pas la carte au premier appui",
 		Router.current_route == "map", Router.current_route)
+
+
+func _test_info_button() -> void:
+	## MapScene.details : le bouton info ouvre PlanetDetails sur la planète
+	## décrite, avec ses données, puis le retour ramène à la carte.
+	var path := test_dir.path_join("info.json")
+	var profile := ShipState.create_default(catalog)
+	profile.completed_levels["1:0"] = true
+	_check("carte ouverte pour la fiche",
+		Router.goto("map", {"state": profile, "savePath": path}))
+	await get_tree().process_frame
+	var screen := Router.current_screen
+	var overlay: MapOverlay = screen.get("overlay") if screen != null else null
+	_check("overlay présent pour la fiche", overlay != null)
+	if overlay == null:
+		return
+	var target := {}
+	for value in overlay.model.get("nodes", []):
+		var node: Dictionary = value
+		if bool(node.get("available", false)) and not bool(node.get("completed", false)):
+			target = node
+			break
+	_check("planète non terminée disponible", not target.is_empty())
+	if target.is_empty():
+		return
+	var focus := overlay.get_global_transform_with_canvas()
+	var target_point := Vector2(float(target["x"]), float(target["y"])) + overlay.view_offset
+	_touch(focus * target_point)
+	await get_tree().process_frame
+	_check("planète sélectionnée pour la fiche",
+		overlay.selected_key == str(target["key"]), overlay.selected_key)
+	_check("bouton info visible", bool(overlay.button_visibility()["info"]))
+	var before_key := overlay.selected_key
+	var before_offset := overlay.view_offset
+	_touch(focus * MapOverlay.info_rect().get_center())
+	await get_tree().process_frame
+	_check("le bouton info ouvre la fiche",
+		Router.current_route == "details", Router.current_route)
+	var fiche_screen := Router.current_screen
+	var fiche: Dictionary = fiche_screen.get("details") \
+		if fiche_screen != null else {}
+	_check("la fiche reçoit la planète",
+		int(fiche.get("level", -1)) == int(target["level"])
+		and int(fiche.get("levelY", -999)) == int(target["yLevel"]),
+		"%s / %s" % [str(fiche.get("level", -1)), str(fiche.get("levelY", -999))])
+	_check("la fiche a un contenu",
+		not (fiche.get("enemies", []) as Array).is_empty()
+		or int(fiche.get("pilots", 0)) + int(fiche.get("engineers", 0)) > 0,
+		str(fiche.get("enemies", [])))
+	if fiche_screen != null:
+		var handled: bool = fiche_screen.call("handle_back")
+		await get_tree().process_frame
+		_check("retour de la fiche vers la carte",
+			handled and Router.current_route == "map", Router.current_route)
+		var back_screen := Router.current_screen
+		var back_overlay: MapOverlay = back_screen.get("overlay") \
+			if back_screen != null else null
+		_check("la carte retrouve la planète consultée",
+			back_overlay != null and back_overlay.selected_key == before_key,
+			back_overlay.selected_key if back_overlay != null else "sans carte")
+		_check("la carte retrouve son défilement",
+			back_overlay != null
+			and back_overlay.view_offset.distance_to(before_offset) <= 0.5,
+			str(back_overlay.view_offset) if back_overlay != null else "sans carte")
 
 
 func _set_column(overlay: MapOverlay, column: int) -> void:

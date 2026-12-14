@@ -1,13 +1,106 @@
 ## Dessin de l'écran `details` (aucun état, aucune entrée).
 ##
+## Fiche de planète de `PlanetDetails.as` : nom généré, danger, vidéo
+## archivée, types d'ennemis présents avec PV et dégâts, puis pilotes et
+## ingénieurs. Le décor et la planète générée restent visibles à droite.
+##
 ## Pas de `class_name` (cache de l'éditeur absent d'un export).
 
 const GEOMETRY := preload("res://scripts/menu/details_geometry.gd")
 
 
-static func draw(overlay: Control, hover_key: String) -> void:
+static func draw(overlay: Control, details: Dictionary, hover_key: String) -> void:
 	var font := HangarAssets.font()
+	if not details.is_empty():
+		_draw_card(overlay, font, details)
 	draw_button(overlay, font, GEOMETRY.back_rect(), "back", GEOMETRY.back_label(), hover_key)
+
+
+static func _draw_card(overlay: Control, font: Font, details: Dictionary) -> void:
+	overlay.draw_rect(GEOMETRY.PANEL_RECT, GEOMETRY.PANEL_FILL, true)
+	overlay.draw_rect(GEOMETRY.PANEL_RECT, GEOMETRY.PANEL_BORDER, false, 1.5)
+	var title := str(details.get("name", ""))
+	# Un nom composé peut dépasser le panneau : réduire la taille plutôt que
+	# laisser le texte sortir du cadre.
+	var title_size := GEOMETRY.TITLE_SIZE
+	var measured := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x
+	if measured > GEOMETRY.TITLE_WIDTH:
+		title_size = maxi(12, int(float(title_size) * GEOMETRY.TITLE_WIDTH / measured))
+	overlay.draw_string(font, GEOMETRY.TITLE_POSITION, title,
+		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.TITLE_WIDTH, title_size,
+		GEOMETRY.TITLE_COLOR)
+	overlay.draw_string(font, GEOMETRY.DANGER_POSITION,
+		"%s %d" % [DataStore.get_text("DANGERLEVEL", "default"), int(details.get("danger", 0))],
+		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.TITLE_WIDTH, GEOMETRY.DANGER_SIZE,
+		GEOMETRY.DANGER_COLOR)
+	overlay.draw_string(font, GEOMETRY.VIDEO_POSITION,
+		"%s %s" % [DataStore.get_text("ARHVIDEON", "default"), str(details.get("video", ""))],
+		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.TITLE_WIDTH, GEOMETRY.VIDEO_SIZE,
+		GEOMETRY.VIDEO_COLOR)
+	overlay.draw_string(font, GEOMETRY.OCCUPANTS_POSITION,
+		DataStore.get_text("LIVERS", "default"),
+		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.TITLE_WIDTH, GEOMETRY.OCCUPANTS_SIZE,
+		GEOMETRY.OCCUPANTS_COLOR)
+	overlay.draw_line(Vector2(GEOMETRY.SEPARATOR_LEFT, GEOMETRY.SEPARATOR_Y),
+		Vector2(GEOMETRY.SEPARATOR_RIGHT, GEOMETRY.SEPARATOR_Y),
+		GEOMETRY.PANEL_ACCENT, 1.0)
+	if not bool(details.get("ok", true)):
+		overlay.draw_string(font, GEOMETRY.EMPTY_POSITION,
+			str(details.get("error", "")), HORIZONTAL_ALIGNMENT_LEFT,
+			GEOMETRY.EMPTY_WIDTH, GEOMETRY.EMPTY_SIZE, GEOMETRY.EMPTY_COLOR)
+	else:
+		_draw_enemies(overlay, font, details.get("enemies", []))
+	_draw_crew(overlay, font, details)
+
+
+static func _draw_enemies(overlay: Control, font: Font, enemies: Array) -> void:
+	var health := DataStore.get_text("HEALTH", "default")
+	var damage := DataStore.get_text("DAMAGE", "default")
+	for index in range(mini(enemies.size(), 3)):
+		var row: Dictionary = enemies[index]
+		var y := GEOMETRY.ROW_FIRST_Y + float(index) * GEOMETRY.ROW_STEP
+		var marker: Color = GEOMETRY.ROW_MARKER_COLORS.get(str(row.get("size", "")),
+			GEOMETRY.ROW_NAME_COLOR)
+		overlay.draw_rect(Rect2(Vector2(GEOMETRY.ROW_MARKER_OFFSET.x, y
+			+ GEOMETRY.ROW_MARKER_OFFSET.y), Vector2.ONE * GEOMETRY.ROW_MARKER_SIZE),
+			marker, true)
+		overlay.draw_string(font, Vector2(GEOMETRY.SEPARATOR_LEFT, y),
+			str(row.get("label", "")), HORIZONTAL_ALIGNMENT_LEFT,
+			GEOMETRY.ROW_WIDTH, GEOMETRY.ROW_NAME_SIZE, GEOMETRY.ROW_NAME_COLOR)
+		overlay.draw_string(font, Vector2(GEOMETRY.SEPARATOR_LEFT, y + 18.0),
+			"%s %d    %s %d" % [health, int(row.get("hp", 0)), damage,
+				int(row.get("damage", 0))],
+			HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.ROW_WIDTH, GEOMETRY.ROW_STAT_SIZE,
+			GEOMETRY.ROW_STAT_COLOR)
+		overlay.draw_string(font, Vector2(GEOMETRY.SEPARATOR_LEFT, y + 32.0),
+			str(row.get("role", "")), HORIZONTAL_ALIGNMENT_LEFT,
+			GEOMETRY.ROW_WIDTH, GEOMETRY.ROW_ROLE_SIZE, GEOMETRY.ROW_ROLE_COLOR)
+
+
+static func _draw_crew(overlay: Control, font: Font, details: Dictionary) -> void:
+	var entries := [
+		{"texture": GEOMETRY.CREW_PILOT_TEXTURE, "count": int(details.get("pilots", 0))},
+		{"texture": GEOMETRY.CREW_ENGINEER_TEXTURE,
+			"count": int(details.get("engineers", 0))},
+	]
+	for index in range(entries.size()):
+		var entry: Dictionary = entries[index]
+		var x := GEOMETRY.CREW_ICON_X + float(index) * GEOMETRY.CREW_ICON_GAP
+		var texture := HangarAssets.texture(int(entry["texture"]), 0)
+		if texture != null:
+			var natural := HangarAssets.display_size(texture)
+			var fit := GEOMETRY.CREW_ICON_SIZE / maxf(natural.x, natural.y)
+			overlay.draw_set_transform(Vector2(x + GEOMETRY.CREW_ICON_SIZE / 2.0,
+				GEOMETRY.CREW_ICON_Y + GEOMETRY.CREW_ICON_SIZE / 2.0), 0.0,
+				Vector2.ONE * fit)
+			overlay.draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false,
+				Color(1, 1, 1, GEOMETRY.CREW_ICON_ALPHA))
+			overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		overlay.draw_string(font, Vector2(x + GEOMETRY.CREW_COUNT_OFFSET.x,
+			GEOMETRY.CREW_ICON_Y + GEOMETRY.CREW_COUNT_OFFSET.y),
+			"× %d" % int(entry["count"]), HORIZONTAL_ALIGNMENT_LEFT,
+			GEOMETRY.CREW_ICON_GAP - GEOMETRY.CREW_COUNT_OFFSET.x,
+			GEOMETRY.CREW_COUNT_SIZE, GEOMETRY.CREW_COUNT_COLOR)
 
 
 static func draw_button(overlay: Control, font: Font, rect: Rect2, key: String,

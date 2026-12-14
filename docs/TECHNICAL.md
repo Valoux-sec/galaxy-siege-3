@@ -48,7 +48,9 @@ docs/                         documentation et rapports de validation
 `winroom`, `craft`, `details` et `records`. `modules` est un laboratoire
 d'inspection ; `viewer`, `render` et `generators` servent aux outils.
 L'écran `details` utilise un décor HD reconstruit (nébuleuse, grille et
-planètes HD) au lieu de la scène SWF d'origine. Les planètes viennent d'un
+planètes HD) au lieu de la scène SWF d'origine. Le bouton info de la carte
+l'ouvre sur la planète sélectionnée : nom généré, niveau de danger, vidéo
+archivée, types d'ennemis présents (PV, dégâts, rôle), pilotes et ingénieurs. Les planètes viennent d'un
 ré-export 8× du SWF (`assets/sprites/hd/`). Les aliens sont composés à 8× :
 corps HD et pièces (épines, yeux, mâchoires) ré-exportées à la même échelle,
 puis dessinés à leur empreinte logique (`TextureGenerator.HD_ALIEN_SCALE`).
@@ -229,16 +231,16 @@ Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 éch
 | `--verify-game` | 839 |
 | `--verify-farm` | 156 |
 | `--verify-progress` | 305 |
-| `--verify-screens` | 77 |
+| `--verify-screens` | 87 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
-| `--verify-map-nav` | 103 |
+| `--verify-map-nav` | 113 |
 | `--verify-crystal-return` | 265 |
 | `--verify-reward-recovery` | 64 |
 | `--verify-audio` | 110 |
 | `--verify-enemies` | 753 |
 | `--verify-generators` | 93 |
-| **Total** | **3 387** |
+| **Total** | **3 407** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans

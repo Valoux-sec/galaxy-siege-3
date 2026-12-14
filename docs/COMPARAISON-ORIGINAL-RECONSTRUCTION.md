@@ -5,6 +5,8 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 **Original :** APK Android décompilé, 427 classes AS3, 11 scènes, 127 objets, 205 textures, 289 symboles, 62 sons, 2 polices, 140 textes EN + 140 textes RU, 128 niveaux, 17 types de modules, 5 trophées.
 **Reconstruction :** projet Godot 4.7.2, version `0.10.0`, export Windows et Android.
 
+> **Mise à jour du 14 décembre 2026 :** les écrans `details` et `records` existent désormais. La fiche de planète est fonctionnelle et ouverte par le bouton info de la carte (voir §3.2.10 et `docs/TECHNICAL.md`). Les mentions « absents » des sections historiques décrivent l'état du 6 décembre.
+
 > Document de travail privé. Le jeu original et ses assets restent la propriété de leurs auteurs ; cette comparaison ne les redistribue pas.
 
 ---
@@ -188,10 +190,9 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** 32 nœuds. 128 niveaux, étoiles, verrous, liens, sélection, déplacement, transitions, musique 12, écran `details` pour la fiche de planète.
 
-**Reconstruction.** `MapScreen` + `MapOverlay` + `MapModel` : 128 nœuds, disponibilité `!terminé && maxCompleted >= niveau-1`, étoiles, verrous, liens, navigation clavier/souris/tactile, musique 12. La parallaxe de grille reprend la formule de `MapScene` (`grid.x_shift += layer.xSpeed / -128`) et suit le déplacement de la carte, y compris au clavier et à la molette. L'écran `details` est absent : le bouton d'information ouvre un panneau local (nom, danger, arrière-plan vidéo, niveau) à la place de la fiche originale.
+**Reconstruction.** `MapScreen` + `MapOverlay` + `MapModel` : 128 nœuds, disponibilité `!terminé && maxCompleted >= niveau-1`, étoiles, verrous, liens, navigation clavier/souris/tactile, musique 12. La parallaxe de grille reprend la formule de `MapScene` (`grid.x_shift += layer.xSpeed / -128`) et suit le déplacement de la carte, y compris au clavier et à la molette. Le bouton d'information ouvre l'écran `details` sur la planète sélectionnée, comme `MapScene.details`.
 
 **Écarts.**
-- `details` absent : pas de fiche de planète ni de musique 41 ; le panneau local n'en est qu'un substitut.
 - La parallaxe de grille suit la formule d'origine, mais les autres animations de la carte restent simplifiées.
 - Les noms de planètes sont générés par la formule actuelle ; il n'y a pas de table de noms séparée.
 
@@ -269,13 +270,13 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Écart.** Le reset global original n'est pas reproduit. Si la fidélité absolue est souhaitée, il faudrait une option explicite « nouvelle partie » plutôt qu'un effacement silencieux.
 
-#### 3.2.10 `details` et `records` (absents)
+#### 3.2.10 `details` et `records`
 
-**`details` (`PlanetDetails`).** 58 nœuds, musique 41, fiche de planète et objets associés. La route `details` est déclarée dans `Router.ROUTES`, mais `res://scenes/details.tscn` n'existe pas : `Router.goto("details")` échouerait sur « scène introuvable ». Aucun écran, aucun texte de fiche, son 41 jamais joué.
+**`details` (`PlanetDetails`).** 58 nœuds, musique 41. `DetailsScreen` + `PlanetDetails` reproduisent la fiche : nom généré, niveau de danger, vidéo archivée, types d'ennemis présents avec PV, dégâts et rôle, pilotes et ingénieurs. La carte l'ouvre par son bouton info pour la planète sélectionnée. Le décor HD remplace les objets animés d'origine (`littles`, `mids`, `bc`, `aust*`, `enginer*`), qui ne sont pas rejoués.
 
-**`recordsRoom`.** 22 nœuds, records Google Play, soumission de pseudo/score. La route `records` est déclarée, mais `res://scenes/records.tscn` n'existe pas. `RecordsRoom` et `SubmitDialogue` sont classés `absent`.
+**`recordsRoom`.** 22 nœuds, records Google Play, soumission de pseudo/score. L'écran `records` existe avec des records locaux ; la soumission Google Play reste absente.
 
-**Conséquence.** 9 scènes sur 11 sont représentées ; les deux écrans qui manquent sont précisément ceux qui touchent aux services Google Play et à la fiche de planète. Le premier est reconstructible localement ; le second dépend d'un service externe.
+**Conséquence.** Les 11 scènes routées existent. `details` est fonctionnel ; `records` reste partiel sur la partie service en ligne.
 
 ---
 
@@ -858,17 +859,17 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | `--verify-game` | 839 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
 | `--verify-farm` | 156 | Faille, banque, extraction |
 | `--verify-progress` | 305 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 77 | routes, scènes, transitions, fond d'accueil |
+| `--verify-screens` | 87 | routes, scènes, transitions, fond d'accueil, fiche de planète |
 | `--verify-ui-geometry` | 69 | géométrie des écrans, zones |
 | `--verify-modules` | 45 | types, niveaux, boutons, stats, libellés d'aperçu |
-| `--verify-map-nav` | 103 | 128 nœuds, verrous, liens, navigation, parallaxe |
+| `--verify-map-nav` | 113 | 128 nœuds, verrous, liens, navigation, parallaxe, bouton info et retour de fiche |
 | `--verify-crystal-return` | 265 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 64 | récompense en attente, reprise, choix |
 | `--verify-audio` | 110 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
 | `--verify-enemies` | 753 | formules, vagues, boss, espion, ciblage |
 | `--verify-generators` | 93 | textures, aliens, modules, roquettes |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **3 387** | **aucun échec** |
+| **Total** | **3 407** | **aucun échec** |
 
 `--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans le total.
 

@@ -11,7 +11,7 @@ const GEOMETRY := preload("res://scripts/progression/map_geometry.gd")
 
 static func draw(overlay: Control, model: Dictionary, state: ShipState,
 		view_offset: Vector2, hover_key: String, mouse_position: Vector2,
-		mouse_inside: bool, pulse_time: float, show_info: bool,
+		mouse_inside: bool, pulse_time: float,
 		selected_node_data: Dictionary, described_node_data: Dictionary) -> void:
 	## Point d'entrée unique appelé par `MapOverlay._draw()`.
 	_draw_decorations(overlay, model, view_offset)
@@ -21,8 +21,6 @@ static func draw(overlay: Control, model: Dictionary, state: ShipState,
 	_draw_description(overlay, described_node_data)
 	_draw_buttons(overlay, state, view_offset, mouse_position, mouse_inside,
 		selected_node_data)
-	if show_info:
-		_draw_info_panel(overlay, selected_node_data)
 
 
 static func _draw_decorations(overlay: Control, model: Dictionary,
@@ -204,47 +202,3 @@ static func _draw_button(overlay: Control, rect: Rect2, texture_id: int,
 	var fit := minf(rect.size.x / maxf(natural.x, 1.0),
 		rect.size.y / maxf(natural.y, 1.0))
 	_draw_texture_centered(overlay, texture, texture, rect.get_center(), fit, tint)
-
-
-static func _draw_info_panel(overlay: Control, node: Dictionary) -> void:
-	if node.is_empty():
-		return
-	overlay.draw_rect(GEOMETRY.INFO_SCRIM, GEOMETRY.INFO_SCRIM_COLOR, true)
-	overlay.draw_rect(GEOMETRY.INFO_PANEL, GEOMETRY.INFO_PANEL_FILL, true)
-	overlay.draw_rect(GEOMETRY.INFO_PANEL, GEOMETRY.INFO_PANEL_BORDER, false, 1.5)
-	var font := HangarAssets.font()
-	overlay.draw_string(font, GEOMETRY.INFO_TITLE_POSITION, str(node["name"]),
-		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.INFO_WIDTH, GEOMETRY.INFO_TITLE_SIZE,
-		GEOMETRY.INFO_TITLE_COLOR)
-	overlay.draw_string(font, GEOMETRY.INFO_DANGER_POSITION,
-		"%s %d" % [DataStore.get_text("DANGERLEVEL", "default"), int(node["level"])],
-		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.INFO_WIDTH, GEOMETRY.INFO_DANGER_SIZE,
-		GEOMETRY.INFO_DANGER_COLOR)
-	overlay.draw_string(font, GEOMETRY.INFO_VIDEO_POSITION,
-		DataStore.get_text("ARHVIDEON", "default"),
-		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.INFO_WIDTH, GEOMETRY.INFO_VIDEO_SIZE,
-		GEOMETRY.INFO_VIDEO_COLOR)
-	overlay.draw_string(font, GEOMETRY.INFO_SEED_POSITION,
-		"mov_%s.avi" % GEOMETRY.hex_seed(int(node["seed"])),
-		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.INFO_WIDTH, GEOMETRY.INFO_SEED_SIZE,
-		GEOMETRY.INFO_SEED_COLOR)
-	overlay.draw_string(font, GEOMETRY.INFO_PLACE_POSITION,
-		"%s %s" % [DataStore.get_text("G_PLACE", "default"),
-			ProgressRules.map_label(int(node["level"]), int(node["yLevel"]))],
-		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.INFO_WIDTH, GEOMETRY.INFO_PLACE_SIZE,
-		GEOMETRY.INFO_PLACE_COLOR)
-	overlay.draw_string(font, GEOMETRY.INFO_LEVEL_POSITION,
-		"Niveau %d / %d" % [int(node["level"]), GEOMETRY.INFO_LEVEL_TOTAL],
-		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.INFO_WIDTH, GEOMETRY.INFO_LEVEL_SIZE,
-		GEOMETRY.INFO_PLACE_COLOR)
-	var close_texture := HangarAssets.texture(GEOMETRY.INFO_CLOSE_TEXTURE, 0)
-	if close_texture != null:
-		var close_rect := GEOMETRY.info_close_rect()
-		var close_natural := HangarAssets.display_size(close_texture)
-		var close_fit := minf(close_rect.size.x / maxf(close_natural.x, 1.0),
-			close_rect.size.y / maxf(close_natural.y, 1.0))
-		_draw_texture_centered(overlay, close_texture, close_texture,
-			close_rect.get_center(), close_fit, GEOMETRY.INFO_CLOSE_TINT)
-	overlay.draw_string(font, GEOMETRY.INFO_HINT_POSITION, GEOMETRY.INFO_HINT_TEXT,
-		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.INFO_WIDTH, GEOMETRY.INFO_HINT_SIZE,
-		GEOMETRY.INFO_HINT_COLOR)

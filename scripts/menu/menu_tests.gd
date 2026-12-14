@@ -286,6 +286,43 @@ func _test_secondary_screens() -> void:
 			_check("details : flèche retour cliquable",
 				icon_hit and label_hit and bool(fired["value"]))
 		_release(details)
+	# Fiche de planète : la carte doit ouvrir les données de PlanetDetails.as
+	# pour la planète demandée, et non un panneau local.
+	var fiche_state := ShipState.create_default()
+	var fiche := _instantiate("details", fiche_state, {"levelX": 5, "levelY": 0})
+	_check("details : fiche construite", fiche != null)
+	if fiche != null:
+		var data: Dictionary = fiche.get("details")
+		var seed_value := 5 * 17 + 0 * 1825 + 266226
+		_check("details : nom généré",
+			str(data.get("name", "")) == MapModel.generate_name(seed_value),
+			str(data.get("name", "")))
+		_check("details : danger = niveau", int(data.get("danger", -1)) == 5)
+		_check("details : vidéo du seed",
+			str(data.get("video", "")) == "mov_%x.avi" % (seed_value & 0xFFFFFFFF),
+			str(data.get("video", "")))
+		_check("details : planète générée", int(data.get("planetFrame", -1)) >= 0
+			and int(data.get("planetFrame", -1)) <= 7, str(data.get("planetFrame", -1)))
+		var enemies: Array = data.get("enemies", [])
+		var present := 0
+		for key in ["small", "middle", "big"]:
+			if bool((data.get("presence", {}) as Dictionary).get(key, false)):
+				present += 1
+		_check("details : un type par alien présent", enemies.size() == present,
+			"%d / %d" % [enemies.size(), present])
+		for value in enemies:
+			var row: Dictionary = value
+			_check("details : PV et dégâts de %s" % str(row.get("labelKey", "?")),
+				int(row.get("hp", 0)) >= 1 and int(row.get("damage", 0)) >= 1,
+				"PV %d, dégâts %d" % [int(row.get("hp", 0)), int(row.get("damage", 0))])
+		_check("details : pilotes et ingénieurs",
+			int(data.get("pilots", -1)) >= 0 and int(data.get("engineers", -1)) >= 0,
+			"%d / %d" % [int(data.get("pilots", -1)), int(data.get("engineers", -1))])
+		var fiche_overlay = fiche.get("overlay")
+		_check("details : fiche transmise au dessin",
+			fiche_overlay != null
+			and str(fiche_overlay.get("details").get("name", "")) == str(data.get("name", "")))
+		_release(fiche)
 	# Les trois lignes de records restent au-dessus des deux boutons verts
 	# d'origine (classement Google Play) : « Niveau max » chevauchait leur
 	# bord haut. Le test mesure ce bord sur le décor de l'écran, il ne le
@@ -387,7 +424,7 @@ func _test_space_tint() -> void:
 	_end()
 
 
-func _instantiate(route: String, state: ShipState) -> Node:
+func _instantiate(route: String, state: ShipState, extra: Dictionary = {}) -> Node:
 	var packed := load(str(SCENES[route])) as PackedScene
 	if packed == null:
 		return null
@@ -396,11 +433,14 @@ func _instantiate(route: String, state: ShipState) -> Node:
 	# occupé à installer ses enfants. Les écrans sont donc initialisés hors
 	# arbre ; leur _ready ne dépend que de DataStore et de leurs enfants.
 	screen.call("_ready")
-	screen.call("setup", {
+	var params := {
 		"renderMode": true,
 		"state": state,
 		"savePath": "user://step10_menu_test.json",
-	})
+	}
+	for key in extra.keys():
+		params[key] = extra[key]
+	screen.call("setup", params)
 	return screen
 
 

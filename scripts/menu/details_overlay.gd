@@ -43,6 +43,8 @@ func sync_details_layout(layout: Node, hide_layout: bool = true) -> void:
 
 
 var mouse_position := Vector2.ZERO
+## Fiche construite par PlanetDetails : nom, danger, ennemis, équipage.
+var details: Dictionary = {}
 var _hover_key := ""
 var _pressed_key := ""
 var _touch_active := false
@@ -62,8 +64,13 @@ func _grab_initial_focus() -> void:
 		grab_focus()
 
 
+func set_details(value: Dictionary) -> void:
+	details = value
+	queue_redraw()
+
+
 func _draw() -> void:
-	SKIN.draw(self, _hover_key)
+	SKIN.draw(self, details, _hover_key)
 
 
 func _gui_input(event: InputEvent) -> void:
