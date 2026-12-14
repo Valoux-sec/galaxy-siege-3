@@ -60,6 +60,29 @@ def failure_count(report: dict) -> int:
     return int(failures)
 
 
+def app_suites() -> set[str]:
+    """Flags --verify-* déclarés dans App, hors --verify-data."""
+    path = ROOT / "scripts/autoload/app.gd"
+    found: set[str] = set()
+    if not path.is_file():
+        return found
+    for line in path.read_text(encoding="utf-8").splitlines():
+        code = line.split("#", 1)[0]
+        found.update(re.findall(r'"--verify-([A-Za-z0-9._-]+)', code))
+    found.discard("data")
+    return found
+
+
+def check_case_results(suite: str, report: dict, problems: list[str]) -> None:
+    for key in ("cases", "caseResults"):
+        entries = report.get(key)
+        if not isinstance(entries, list):
+            continue
+        for index, entry in enumerate(entries, start=1):
+            if not isinstance(entry, dict) or entry.get("ok") is not True:
+                problems.append(f"{suite}: {key} entrée {index} non ok")
+
+
 def read_reports() -> tuple[dict[str, int], list[str], dict[str, dict]]:
     counts: dict[str, int] = {}
     problems: list[str] = []
@@ -75,6 +98,7 @@ def read_reports() -> tuple[dict[str, int], list[str], dict[str, dict]]:
             problems.append(f"{suite}: rapport illisible ({exc})")
             continue
         raw[suite] = report
+        check_case_results(suite, report, problems)
         if report.get("ok") is not True:
             problems.append(f"{suite}: le rapport n'est pas ok")
         if failure_count(report) != 0:
@@ -138,6 +162,15 @@ def read_document(document: str) -> tuple[dict[str, int], int | None, list[str]]
 
 def main() -> int:
     counts, problems, _raw = read_reports()
+    declared = app_suites()
+    known = set(REPORTS)
+    if not declared:
+        problems.append("aucun flag --verify-* lu dans scripts/autoload/app.gd")
+    elif declared != known:
+        for suite in sorted(declared - known):
+            problems.append(f"suite --verify-{suite} sans rapport mappé")
+        for suite in sorted(known - declared):
+            problems.append(f"rapport mappé sans suite --verify-{suite}")
     documents: dict[str, tuple[dict[str, int], int | None]] = {}
     for document in DOCUMENTS:
         values, total, doc_problems = read_document(document)

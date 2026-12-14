@@ -4,7 +4,7 @@
 # Usage : tools/verify_all.sh
 #   GODOT=/chemin/vers/godot        impose le binaire Godot
 #   VERIFY_TIMEOUT=1200             délai par suite (1200 s par défaut)
-# Prérequis : bash (Git Bash sous Windows) et la commande `timeout`.
+# Prérequis : bash (Git Bash sous Windows), python et la commande `timeout`.
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 2
