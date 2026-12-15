@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import sys
 from pathlib import Path
 
@@ -223,6 +224,10 @@ def main() -> int:
                         help="répertoire des références (défaut : docs/renders/reference)")
     parser.add_argument("--godot", type=Path, default=GODOT_DIR,
                         help="répertoire des rendus (défaut : docs/renders/screens)")
+    parser.add_argument("--note", default="",
+                        help="note libre recopiée dans report.json")
+    parser.add_argument("--force", action="store_true",
+                        help="écrase un rapport publié strict existant")
     args = parser.parse_args()
     args.references = args.references.resolve()
     args.godot = args.godot.resolve()
@@ -233,6 +238,18 @@ def main() -> int:
     if not args.godot.is_dir():
         print(f"Répertoire de rendus Godot absent : {args.godot}", file=sys.stderr)
         return 1
+
+    published_report = OUTPUT_DIR / "report.json"
+    if not args.force and not args.strict and published_report.is_file():
+        try:
+            previous = json.loads(published_report.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            previous = {}
+        if previous.get("strict") is True and str(previous.get("note", "")).strip():
+            print("Un rapport publié strict existe : relancez la commande publiée "
+                  "(--godot build/renders --strict --threshold-pct 0.2) ou "
+                  "ajoutez --force pour l'écraser.", file=sys.stderr)
+            return 1
 
     scenes = json.loads(SCENES_PATH.read_text(encoding="utf-8"))["scenes"]
     scene_names = list(scenes.keys())
@@ -245,6 +262,10 @@ def main() -> int:
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     report = {
+        "tool": "tools/compare_renders.py",
+        "command": shlex.join(["python", "tools/compare_renders.py"]
+                             + sys.argv[1:]),
+        "note": args.note,
         "thresholds": {"meanAbs": args.threshold_mean, "pctOver16": args.threshold_pct},
         "referenceDir": _display_path(args.references),
         "godotDir": _display_path(args.godot),

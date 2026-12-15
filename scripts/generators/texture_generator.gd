@@ -368,7 +368,7 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false,
 
 static func generate_alien(size: int, seed: int, palette_seed: int = -1,
 		eyes_seed: int = -1, rng_override: AS3Random = null,
-		render_scale: float = 1.0) -> Dictionary:
+		render_scale: float = 1.0, grayscale: bool = false) -> Dictionary:
 	if not ALIEN_SPECS.has(size):
 		return {}
 	var spec := _dict(ALIEN_SPECS[size])
@@ -443,6 +443,8 @@ static func generate_alien(size: int, seed: int, palette_seed: int = -1,
 				jaws = 1
 
 	var palette := PALETTES.alien(palette_seed if palette_seed >= 0 else seed)
+	if grayscale:
+		palette = PALETTES.grayscale(palette)
 	var filtered := OPS.filter(base_layer, palette, 2)
 	var attack_point := _attack_point(filtered, 4.0 * render_scale) / render_scale
 	return {
@@ -477,8 +479,28 @@ static func appearance_texture(body: Dictionary) -> Texture2D:
 		prepared = image.duplicate()
 		prepared.generate_mipmaps()
 	var texture := ImageTexture.create_from_image(prepared)
-	texture.set_meta("logical_size", Vector2(float(body.get("width", 64)),
-		float(body.get("height", 64))))
+	var logical := Vector2(float(body.get("width", 64)),
+		float(body.get("height", 64)))
+	texture.set_meta("logical_size", logical)
+	# Emprise opaque en unités logiques : la fiche de planète s'en sert pour
+	# borner chaque corps à sa ligne, car le canevas 128 px contient des
+	# marges transparentes et des épines qui dépassent le cadre de base.
+	var used := image.get_used_rect()
+	var opaque := logical
+	var opaque_rect := Rect2(Vector2.ZERO, logical)
+	if used.size.x > 0 and used.size.y > 0:
+		opaque_rect = Rect2(
+			Vector2(
+				float(used.position.x) * logical.x / float(maxi(1, image.get_width())),
+				float(used.position.y) * logical.y / float(maxi(1, image.get_height()))),
+			Vector2(
+				float(used.size.x) * logical.x / float(maxi(1, image.get_width())),
+				float(used.size.y) * logical.y / float(maxi(1, image.get_height()))))
+		opaque = opaque_rect.size
+	texture.set_meta("opaque_size", opaque)
+	# Position de l'emprise dans le canevas logique : les bras du grand alien
+	# s'ancrent à l'origine (0, 0) de ce canevas, comme le clip du corps.
+	texture.set_meta("opaque_rect", opaque_rect)
 	return texture
 
 

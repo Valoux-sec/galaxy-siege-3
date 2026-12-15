@@ -7,46 +7,57 @@ d'un écran ni le rendu d'une animation en jeu.
 ## 1. Ce qui a été comparé
 
 `tools/compare_renders.py` compare, pour les 11 scènes de `Data/scenes.json`,
-la référence courante d'une route applicative et son rendu Godot 820 × 480
-(`docs/renders/reference/` et `docs/renders/screens/`). Les différences sont
-enregistrées dans `docs/renders/compare/`. Les anciens jeux `viewer/` et
-`godot/` restent disponibles localement pour la comparaison de design (`viewer/` n'est pas versionné), avec
-`--references` et `--godot` explicites.
+la référence courante d'une route applicative (`docs/renders/reference/`) et
+son rendu Godot 820 × 480. La mesure publiée dans
+`docs/renders/compare/report.json` compare les rendus frais de
+`--render-screens=build/renders` avec
+`python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2`
+(image entière). `docs/renders/screens/` contient les instantanés exacts des
+routes produits par `--render-screens` : chaque PNG est identique au rendu
+frais et, pour une route comparée, à sa référence. `farm` et `modules` sont
+rendus sans référence et ne sont pas comparés. L'ancien
+`records-1920x1080.png`, hors table et sans rendu frais, a été retiré. Les
+anciens jeux `viewer/` et `godot/` restent disponibles localement pour la
+comparaison de design (`viewer/` n'est pas versionné), avec `--references` et
+`--godot` explicites.
 
 **Limite capitale :** les images `docs/renders/screens/*.png` sont des rendus
 SubViewport des **routes applicatives**, pas des captures d'une session
 réelle. Elles prouvent la stabilité des symboles et de leur composition,
-pas le comportement d'un écran ni une animation. Les 11 routes comparées
+pas le comportement d'un écran ni une animation. Toutes les routes comparées
 sont couvertes ; `--verify-screens` vérifie en plus leur structure.
 
-## 2. Résultats des 11 scènes
+## 2. Résultats
 
-Seuils du rapport : `meanAbs ≤ 2,0` et `pctOver16 ≤ 1,5 %`.
+Seuils du rapport publié : `meanAbs ≤ 2,0` et `pctOver16 ≤ 0,2 %` sur
+l'image entière (`strict: true`). `pctOver16` est le pourcentage de pixels
+dont au moins un canal diffère de plus de 16/255.
 
-Rapport régénéré le 13 décembre 2026 après un **nouveau rendu des onze
-routes** (`--render-screens`) et la régénération des références. Les quatre
-scènes à portrait (`hangar`, `mapScene`, `shop`, `level1`) gardent la zone du
-portrait exclue pour l'ancien jeu viewer ; avec les références de routes,
-l'écart est nul et `raw` passe aussi.
+Rapport régénéré le 15 décembre 2026 à partir de rendus frais dans
+`build/renders`. Les références et les instantanés ont été figés après
+contrôle visuel. Le rendu force la langue anglaise par défaut et les réglages
+audio par défaut sans les persister (`_reset_preview_state` dans
+`screens_renderer.gd`), donc les images ne dépendent pas du profil local.
 
-| Scène | Écart absolu moyen | Pixels > 16 | Canal max | État |
+| Scène (route) | Écart absolu moyen | Pixels > 16 | Canal max | État |
 | --- | ---: | ---: | ---: | :---: |
-| hangar | 0,000 | 0,00 % | 0 | OK |
-| mapScene | 0,000 | 0,00 % | 0 | OK |
-| trophyRoom | 0,000 | 0,00 % | 0 | OK |
-| shop | 0,000 | 0,00 % | 0 | OK |
-| settings | 0,000 | 0,00 % | 0 | OK |
-| level1 | 0,000 | 0,00 % | 0 | OK |
-| mainMenu | 0,000 | 0,00 % | 0 | OK |
-| winroom | 0,000 | 0,00 % | 0 | OK |
-| details | 0,000 | 0,00 % | 0 | OK |
-| recordsRoom | 0,000 | 0,00 % | 0 | OK |
-| craft | 0,000 | 0,00 % | 0 | OK |
+| hangar (hangar) | 0,000 | 0,000 % | 0 | OK |
+| mapScene (map) | 0,000 | 0,000 % | 0 | OK |
+| trophyRoom (trophies) | 0,000 | 0,000 % | 0 | OK |
+| shop (shop) | 0,000 | 0,000 % | 0 | OK |
+| settings (settings) | 0,000 | 0,000 % | 0 | OK |
+| level1 (game) | 0,000 | 0,000 % | 0 | OK |
+| mainMenu (main_menu) | 0,000 | 0,000 % | 0 | OK |
+| winroom (winroom) | 0,000 | 0,000 % | 0 | OK |
+| details (details) | 0,000 | 0,000 % | 0 | OK |
+| recordsRoom (records) | 0,000 | 0,000 % | 0 | OK |
+| craft (craft) | 0,000 | 0,000 % | 0 | OK |
 
-**11/11 scènes sous les deux seuils**, `report.ok = true`, aucune erreur de
-taille ou de fichier. L'écart est nul sur les onze scènes : les rendus et les
-références viennent de la même route et du même état. `--strict` compare
-l'image entière ; `rawOk` conserve ce verdict dans le rapport courant.
+Le rapport `docs/renders/compare/report.json` indique `ok: true` et
+`rawOk: true`, sans erreur. Le contrôle Godot
+`--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
+tous les écrans comparés OK. Le rapport porte `tool`, `command`, `note`,
+`strict: true` et `godotDir: build/renders`.
 
 Différences amplifiées disponibles pour chaque scène :
 `docs/renders/compare/<scene>.diff.png`.
@@ -90,8 +101,8 @@ remplace pas une comparaison temporelle. Les rapports existants
 
 ## 5. Conclusion visuelle
 
-La reproduction **statique** des routes est stable : 11 scènes sur 11 à écart
-nul. Cette mesure prouve l'absence de régression entre deux rendus, pas la
-fidélité au jeu d'origine ; les anciens jeux `viewer/` et `godot/` restent la
-référence de design. La fidélité **dynamique** et la validation des écrans
-absents ne sont pas démontrées.
+La reproduction **statique** des routes est stable et ne présente aucun écart
+au-dessus des seuils. Cette mesure prouve l'absence de régression entre deux
+rendus, pas la fidélité au jeu d'origine ; les anciens jeux `viewer/` et
+`godot/` restent la référence de design. La fidélité **dynamique** et les
+animations ne sont pas démontrées.

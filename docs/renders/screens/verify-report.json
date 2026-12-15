@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 87,
+  "checks": 101,
   "failures": [],
   "cases": [
     {
@@ -41,7 +41,7 @@
     },
     {
       "case": "écrans secondaires",
-      "checks": 25,
+      "checks": 39,
       "ok": true
     },
     {

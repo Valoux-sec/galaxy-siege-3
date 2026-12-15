@@ -102,7 +102,8 @@ func _ready() -> void:
 		return
 
 	if App.verify_screens:
-		_verify_screens_and_quit()
+		## Après `_ready`, les fixtures peuvent ajouter des noeuds à l'arbre.
+		call_deferred("_verify_screens_and_quit")
 		return
 
 	if App.verify_ui_geometry:

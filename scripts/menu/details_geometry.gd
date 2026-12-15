@@ -80,6 +80,24 @@ const ROW_MARKER_COLORS := {
 	"big": Color(0.98, 0.42, 0.38, 0.95),
 }
 
+## Corps d'aliens générés par niveau (`EnemyLevelConfig.appearances`), dessinés
+## à droite de chaque ligne comme les clips littles / mids / bc d'origine.
+## Les tailles logiques sont 64 px (petit) et 128 px (moyen, grand) : les
+## échelles maximales, indexées par la taille d'apparence (2/3/4), sont
+## bornées par l'emprise opaque pour que chaque corps tienne dans sa ligne
+## sans chevaucher la suivante.
+const ALIEN_BIG_SIZE := 4
+const ROW_BODY_SCALES := {2: 1.0, 3: 0.7, 4: 0.9}
+const ROW_BODY_MAX_HEIGHT := ROW_STEP - 6.0
+const ROW_BODY_RIGHT_MARGIN := 10.0
+const ROW_BODY_CENTER_Y_OFFSET := 16.0
+const ROW_BODY_ALPHA := 0.96
+## Main du grand alien : texture 40 à deux frames, celle tirée par
+## Galaxy.recreateTextures remplace la frame 0. Le cou 42, les transforms,
+## échelles et positions viennent des gabarits Data/objects.json
+## (`enemyHand_*`), pas de constantes d'approximation.
+const ROW_ARM_HAND_TEXTURE := 40
+
 ## Équipage : les icônes de ressource de PlanetDetails.as (aust / enginer),
 ## avec leur nombre. Aucun libellé en dur : les icônes restent lisibles dans
 ## les trois langues.
@@ -107,10 +125,14 @@ static func back_rect() -> Rect2:
 	return UIGeometry.rect("details", "BACK_RECT")
 
 
-static func back_label_rect() -> Rect2:
+static func back_label_rect(back_rect_value: Rect2 = Rect2()) -> Rect2:
 	## Le libellé est dessiné hors du rectangle de la flèche : il lui faut sa
-	## propre zone cliquable, sinon seul le pictogramme répond.
-	var rect := back_rect()
+	## propre zone cliquable, sinon seul le pictogramme répond. Le rectangle
+	## effectif vient du layout quand il existe, pour que les deux zones
+	## suivent la flèche déplacée dans l'éditeur.
+	var rect := back_rect_value
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		rect = back_rect()
 	return Rect2(rect.position.x + LABEL_MARGIN_X,
 		rect.position.y + LABEL_MARGIN_Y,
 		rect.size.x + LABEL_WIDTH_PAD, LABEL_HIT_HEIGHT)

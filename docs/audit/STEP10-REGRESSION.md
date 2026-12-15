@@ -50,9 +50,12 @@ chaque niveau, pas seulement par un appel direct à `win()`.
 
 ## 3. Comparaison statique
 
-`python tools/compare_renders.py` : **11/11 scènes** sous les seuils de
-différence. Cette mesure porte sur les rendus statiques, pas sur les
-animations ni sur le rendu Android.
+La comparaison stricte `python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2`
+donne `report.ok = true`, `rawOk = true` et un écart nul. Le contrôle Godot
+`--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
+tous les écrans comparés OK. Voir `TECHNICAL.md` §4 et `audit/VISUAL.md` pour
+le tableau des métriques. Cette mesure porte sur les rendus statiques, pas
+sur les animations ni sur le rendu Android.
 
 ## 4. Binaire Windows
 

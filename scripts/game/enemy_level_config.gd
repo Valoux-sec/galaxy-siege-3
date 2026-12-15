@@ -16,6 +16,8 @@ const WAVE_POWER_SHARE := 0.28
 const TEXTURE_SEED_OFFSET := 1332
 ## generateAlienBody : 33/36/38 avec la taille 2/3/4 du profil.
 const APPEARANCE_SIZES := {"small": 2, "middle": 3, "big": 4}
+## Galaxy.recreateTextures : racine enemyHand_* placée sur un cercle de 20.
+const BIG_ARM_ORBIT_RADIUS := 20.0
 ## AlienSettings.size des trois profils (alien_small/middle/big).
 const SETTINGS_KEYS := {1: "small", 8: "middle", 64: "big"}
 
@@ -48,6 +50,33 @@ var error := ""
 ## les contrôles qui n'affichent rien n'ont pas à payer la génération d'images.
 func configure(data: Dictionary, db: EnemyDatabase,
 		with_appearances: bool = true) -> bool:
+	if not _configure_base(data, db):
+		return false
+	_build_waves()
+	_build_boss()
+	# Reconfigurer une instance ne doit jamais laisser les textures du niveau
+	# précédent, même quand on ne les recompose pas.
+	appearances.clear()
+	if with_appearances:
+		_build_appearances()
+	error = ""
+	return true
+
+
+func configure_details(data: Dictionary, db: EnemyDatabase) -> bool:
+	## Fiche de planète : présence, réglages et apparences d'archive
+	## (`isGrayScale` de PlanetDetails.onShow), sans vagues ni base alien.
+	if not _configure_base(data, db):
+		return false
+	waves.clear()
+	global_wave.clear()
+	boss.clear()
+	_build_appearances(true)
+	error = ""
+	return true
+
+
+func _configure_base(data: Dictionary, db: EnemyDatabase) -> bool:
 	level_data = data
 	database = db
 	if database == null or not database.load_data():
@@ -56,11 +85,11 @@ func configure(data: Dictionary, db: EnemyDatabase,
 	level_number = int(data.get("number", data.get("x", 0)))
 	level_y = int(data.get("y", 0))
 	seed_value = int(data.get("seed", 0))
-	var width := int(data.get("width", 18))
 	var height := int(data.get("height", 42))
 	galaxy_size = float((height - 12) * 50)
 	galaxy_power = 26 + level_number * 20
 	var rng := AS3Random.new(seed_value)
+	settings.clear()
 	_presence(rng)
 	settings["small"] = _make_settings(1, database.get_profile("alien_small"), rng)
 	if bool(presence["middle"]):
@@ -83,14 +112,6 @@ func configure(data: Dictionary, db: EnemyDatabase,
 		resource_spawn_quantity = 16
 	else:
 		resource_spawn_quantity = 90
-	_build_waves()
-	_build_boss()
-	# Reconfigurer une instance ne doit jamais laisser les textures du niveau
-	# précédent, même quand on ne les recompose pas.
-	appearances.clear()
-	if with_appearances:
-		_build_appearances()
-	error = ""
 	return true
 
 
@@ -106,7 +127,6 @@ func configure_farm(data: Dictionary, db: EnemyDatabase, seed_input: int) -> boo
 	level_number = 0
 	level_y = 0
 	seed_value = seed_input
-	var width := int(data.get("width", 18))
 	var height := int(data.get("height", 20))
 	galaxy_size = float((height - 12) * 50)
 	galaxy_power = 26
@@ -416,12 +436,15 @@ func _append_side(side_parts: Array, latest_x: int, latest_y: int,
 		"scaleX": -1})
 
 
-func _build_appearances() -> void:
+func _build_appearances(archive: bool = false) -> void:
 	## Galaxy.recreateTextures : Random.seed(SEED + 1332), deux matrices de
 	## couleur à 6 rnd(), le tileset puis le cou entre elles, et enfin le
 	## tirage `_loc10_` (frame des yeux) partagé par les trois corps.
+	## `archive` applique la matrice grise de PlanetDetails.onShow.
 	appearances.clear()
 	var palette: Array = GeneratorPalettes.alien(seed_value)
+	if archive:
+		palette = GeneratorPalettes.grayscale(palette)
 	var rng := AS3Random.new(seed_value + TEXTURE_SEED_OFFSET)
 	for _index in range(6):
 		rng.rnd()
@@ -435,7 +458,7 @@ func _build_appearances() -> void:
 			continue
 		var size_value := int(APPEARANCE_SIZES[key])
 		var body := TextureGenerator.generate_alien(size_value, seed_value,
-			seed_value, eyes_seed, rng, TextureGenerator.HD_ALIEN_SCALE)
+			seed_value, eyes_seed, rng, TextureGenerator.HD_ALIEN_SCALE, archive)
 		var attack_point := float(body.get("attackPoint", 15.0))
 		var texture := TextureGenerator.appearance_texture(body)
 		if texture == null:
@@ -446,10 +469,88 @@ func _build_appearances() -> void:
 			"attackPoint": attack_point,
 			"tint": _palette_tint(palette),
 			"eyesSeed": eyes_seed,
+			"archive": archive,
+			"arms": [],
 		}
 		# recreateTextures affecte aussi Alien.settings*.attackPoint.
 		if settings.has(key):
 			(settings[key] as Dictionary)["attackPoint"] = attack_point
+	if bool(presence.get("big", false)) and appearances.has("big"):
+		(appearances["big"] as Dictionary)["arms"] = _build_big_arms(rng)
+
+
+static func _build_big_arms(rng: AS3Random) -> Array:
+	## Galaxy.recreateTextures, bloc bigPresent : après les corps, tirage de la
+	## frame des mains 40, de la variante enemyHand_* (ordre de Data/objects.json,
+	## comme Lib.getObjectsList), puis 1 à 4 paires de bras. Chaque bras porte la
+	## chaîne complète de son objet, racine comprise, avec la position orbitale
+	## (rayon 20) et l'échelle de la paire déjà appliquées à la racine.
+	var hand_sprite: Dictionary = DataStore.get_texture(40).get("sprite", {})
+	var hand_frames := maxi(1, int(hand_sprite.get("frames", 1)))
+	var hand_frame := int(rng.g()) % hand_frames  # handFrame de la texture 40
+	var names: Array = DataStore.object_names("enemyHand_")
+	var variant := ""
+	if names.is_empty():
+		rng.g()
+	else:
+		variant = str(names[int(float(rng.g()) / 117.0) % names.size()])
+	var roll := rng.g() % 30
+	var count := int(1.4 + float(roll * roll) / 290.0)
+	var scale_value := 0.7 + _rnd(rng) * 0.3
+	var angle := -2.741592653589793 + _rnd(rng) * 1.9
+	var step := -angle * (0.3 + _rnd(rng) * 0.5) / float(count)
+	_rnd(rng)  # AlienPart.phaseShift, sans effet sur les positions statiques
+	var template: Dictionary = DataStore.get_object(variant)
+	var arms: Array = []
+	for _index in range(count):
+		var chain := _hand_chain(template)
+		if not chain.is_empty():
+			chain["x"] = cos(angle) * BIG_ARM_ORBIT_RADIUS
+			chain["y"] = sin(angle) * BIG_ARM_ORBIT_RADIUS
+			chain["r"] = angle
+			chain["scale"] = scale_value
+		arms.append({
+			"angle": angle,
+			"scale": scale_value,
+			"variant": variant,
+			"handFrame": hand_frame,
+			"chain": chain,
+		})
+		scale_value *= 0.79
+		angle += step
+	return arms
+
+
+static func _hand_chain(template: Dictionary) -> Dictionary:
+	## AlienPart de Data/objects.json normalisé (attributs par défaut résolus)
+	## pour le rendu : animation, position, rotation, échelle uniforme, étirement
+	## de texture (scaleX/scaleY) et décalage de texture (midX/midY).
+	if template.is_empty():
+		return {}
+	var attrs: Dictionary = template.get("attrs", {})
+	var node := {
+		"animation": int(attrs.get("animation", 0)),
+		"x": float(attrs.get("x", 0.0)),
+		"y": float(attrs.get("y", 0.0)),
+		"r": float(attrs.get("r", 0.0)),
+		"scale": float(attrs.get("scale", 1.0)),
+		"scaleX": float(attrs.get("scaleX", 1.0)),
+		"scaleY": float(attrs.get("scaleY", 1.0)),
+		"midX": float(attrs.get("midX", 0.0)),
+		"midY": float(attrs.get("midY", 0.0)),
+	}
+	var children: Array = []
+	for value in template.get("children", []):
+		if typeof(value) == TYPE_DICTIONARY:
+			var child := _hand_chain(value as Dictionary)
+			if not child.is_empty():
+				children.append(child)
+	node["children"] = children
+	return node
+
+
+static func _rnd(rng: AS3Random) -> float:
+	return float(rng.g() % 200) / 199.0
 
 
 func _palette_tint(palette: Array) -> Color:

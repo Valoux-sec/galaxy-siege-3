@@ -230,6 +230,17 @@ func get_object(ref: String) -> Dictionary:
 	return _dict_from(_dict_from(_dict("objects").get("objects", {})).get(ref, {}))
 
 
+func object_names(prefix: String = "") -> Array:
+	## Clés des objets dans l'ordre de Data/objects.json, comme la boucle
+	## `for (var name in objects)` de Lib.getObjectsList sur l'AS3.
+	var names: Array = []
+	for key in _dict_from(_dict("objects").get("objects", {})).keys():
+		var object_name := str(key)
+		if prefix.is_empty() or object_name.begins_with(prefix):
+			names.append(object_name)
+	return names
+
+
 func get_texture(texture_id: int) -> Dictionary:
 	return _dict_from(_dict_from(_dict("textures").get("textures", {})).get(str(texture_id), {}))
 

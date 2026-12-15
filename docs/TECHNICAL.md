@@ -1,7 +1,7 @@
 # Documentation technique — Galaxy Siege 3
 
 Version `0.10.0-step10`, Godot 4.7.2.stable — documentation mise à jour le
-14 décembre 2026.
+15 décembre 2026.
 
 ## 1. Architecture
 
@@ -48,9 +48,25 @@ docs/                         documentation et rapports de validation
 `winroom`, `craft`, `details` et `records`. `modules` est un laboratoire
 d'inspection ; `viewer`, `render` et `generators` servent aux outils.
 L'écran `details` utilise un décor HD reconstruit (nébuleuse, grille et
-planètes HD) au lieu de la scène SWF d'origine. Le bouton info de la carte
+planètes HD) au lieu de la scène SWF d'origine. La nébuleuse suit la graine
+du niveau, comme `PlanetDetails.onShow` → `bg.seed(SEED)` : le fond n'est plus
+fixe, et deux graines différentes peuvent choisir deux nébuleuses
+différentes. Le bouton info de la carte
 l'ouvre sur la planète sélectionnée : nom généré, niveau de danger, vidéo
-archivée, types d'ennemis présents (PV, dégâts, rôle), pilotes et ingénieurs. Les planètes viennent d'un
+archivée, types d'ennemis présents (corps généré en palette d'archive, PV,
+dégâts, rôle), pilotes et ingénieurs ; les compteurs à zéro sont masqués
+comme les emplacements `aust` / `enginer` d'origine. Le grand corps est dessiné avec toutes
+ses paires de bras : chaque paire reprend la chaîne complète `enemyHand_1..4`
+de `Data/objects.json` (cou 42, main 40 avec la frame tirée par
+`Galaxy.recreateTextures`, racine orbitale de rayon 20, échelle de la paire,
+reflet `AlienPart.reflect`, transformations `MDisplayObject.recalcGlobals`),
+les bras derrière le corps dans l'ordre des enfants d'`alien_B`.
+`--verify-screens` contrôle le corps de chaque ligne (échelle associée à la
+taille d'apparence 2/3/4, emprise réelle corps + bras bornée à la hauteur de
+ligne pour ne pas chevaucher la ligne suivante) et compare les dessins des
+bras du grand alien au gabarit brut et aux tirages AS3 au niveau 30, plus un
+rendu synthétique des quatre variantes (plusieurs paires, `enemyHand_1` en
+profondeur 3). Les planètes viennent d'un
 ré-export 8× du SWF (`assets/sprites/hd/`). Les aliens sont composés à 8× :
 corps HD et pièces (épines, yeux, mâchoires) ré-exportées à la même échelle,
 puis dessinés à leur empreinte logique (`TextureGenerator.HD_ALIEN_SCALE`).
@@ -217,12 +233,14 @@ la comparaison :
 ```bash
 bash tools/verify_all.sh
 "$GODOT" --headless --path . -- --audit-levels
-"$GODOT" --path . -- --render-screens=docs/renders/screens
-python tools/compare_renders.py            # ou py tools/compare_renders.py
-python tools/compare_renders.py --strict   # image entière, sans zone portrait
+# Rendu frais + mesure publiée dans docs/renders/compare/report.json
+"$GODOT" --path . -- --render-screens=build/renders
+python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
+  --note "Références et instantanés régénérés après contrôle visuel ; langue et audio par défaut forcés dans le rendu."
 ```
 
-Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 échec.
+Résultat de référence (rapports du 14 et 15 décembre 2026) : toutes les suites
+passent, 0 échec.
 
 | suite | contrôles |
 | --- | ---: |
@@ -231,7 +249,7 @@ Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 éch
 | `--verify-game` | 839 |
 | `--verify-farm` | 156 |
 | `--verify-progress` | 305 |
-| `--verify-screens` | 87 |
+| `--verify-screens` | 101 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 113 |
@@ -240,7 +258,7 @@ Résultat de référence (14 décembre 2026) : toutes les suites passent, 0 éch
 | `--verify-audio` | 110 |
 | `--verify-enemies` | 753 |
 | `--verify-generators` | 93 |
-| **Total** | **3 407** |
+| **Total** | **3 421** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans
@@ -257,31 +275,49 @@ Le `docs/renders/enemies/render-report.json` versionné est un correctif ciblé
 de `boss-niveau127` appliqué à un rapport d'une passe antérieure : il ne
 remplace pas un `--render-enemies` complet et n'entre dans aucun total.
 
-La comparaison statique est une mesure distincte, issue de
-`tools/compare_renders.py` : elle compare les rendus des routes applicatives
-(`docs/renders/screens/`, produits par `--render-screens`) aux références
-courantes (`docs/renders/reference/`) et écrit
-`docs/renders/compare/report.json`. La table scène -> route vit dans
-`Data/render_screens.json` ; le rendu et la comparaison lisent ce même fichier,
-donc renommer une route là met les deux à jour. Le rendu refuse une route ou
-une scène qui ne suit pas `Router.ROUTES` : la table ne peut pas décrire une
-route que le jeu n'ouvre pas. Le rendu de la table passe **13/13** écrans et
-écrit `docs/renders/screens/manifest.json`, versionné avec les PNG, seulement
-après le dernier écran ; il y inscrit les routes, les scènes et les références.
-Dans le dossier par défaut, la comparaison échoue si ce manifeste manque
-(relancer `--render-screens`) ou s'il diverge de la table ; elle échoue aussi si
-la table omet une scène de `Data/scenes.json` ou cite une scène absente. Le
-rapport du 14 décembre 2026 compare **11** écrans ; `details` est à 0,0000.
-Huit écrans gardent un écart connu (settings, game, trophies, main_menu,
-winroom, craft, shop, records) ; `farm` et `modules` sont rendus sans référence. Les anciens jeux `docs/renders/viewer/`
-(captures du viewer HTML) et `docs/renders/godot/` (rendus statiques du
-viewer) restent disponibles localement pour la comparaison de design (le dossier `viewer/` n'est pas versionné), avec `--references`
-et `--godot` explicites ; ils ne suivent pas les routes et ne sont plus les
-valeurs par défaut. Les zones de portrait de `hangar`, `mapScene`, `shop` et
-`level1` restent exclues pour l'ancien jeu viewer ; avec les références de
-routes, l'écart est nul et `raw` passe aussi. `--strict` applique les seuils à
-l'image entière. Elle ne fait pas partie des contrôles de suites listés
-ci-dessus.
+La comparaison statique publiée est produite par `tools/compare_renders.py`
+sur des rendus frais de `--render-screens=build/renders` (dossier ignoré par
+Git) comparés aux références `docs/renders/reference/` ; elle écrit
+`docs/renders/compare/report.json`. Commande publiée :
+
+```bash
+"$GODOT" --path . -- --render-screens=build/renders
+python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
+  --note "Références et instantanés régénérés après contrôle visuel ; langue et audio par défaut forcés dans le rendu."
+```
+
+Seuils du rapport : `meanAbs` <= 2,0 et `pctOver16` <= 0,2 %, sur l'image
+entière (`strict: true`). `pctOver16` est le pourcentage de pixels dont au
+moins un canal diffère de plus de 16/255. Le rapport porte sa provenance
+(`tool`, `command`, `note`).
+
+La table scène -> route vit dans `Data/render_screens.json` ; le rendu et la
+comparaison lisent ce même fichier, donc renommer une route là met les deux à
+jour. Le rendu refuse une route ou une scène qui ne suit pas `Router.ROUTES` :
+la table ne peut pas décrire une route que le jeu n'ouvre pas. Le rendu de la
+table écrit `build/renders/manifest.json` (et `docs/renders/screens/manifest.json`
+pour les PNG versionnés) seulement après le dernier écran ; il y inscrit les
+routes, les scènes et les références. Dans le dossier comparé, la comparaison
+échoue si ce manifeste manque (relancer `--render-screens`) ou s'il diverge de
+la table ; elle échoue aussi si la table omet une scène de `Data/scenes.json`
+ou cite une scène absente.
+
+Le rapport du 15 décembre 2026 donne **11/11 OK**, tous les écarts à 0,0000,
+`report.ok = true`, `rawOk = true`, aucune erreur. `farm` et `modules` sont
+rendus sans référence et non comparés. Le contrôle Godot
+`--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
+tous les écrans comparés OK. `python tools/compare_renders.py` avec ses
+options par défaut sur les PNG versionnés `docs/renders/screens/` donnerait le
+même résultat ; il est refusé tant que le rapport publié strict existe
+(`--force` pour l'écraser), ce n'est donc pas la mesure publiée. Les anciens
+jeux `docs/renders/viewer/` (captures du viewer HTML) et
+`docs/renders/godot/` (rendus statiques du viewer) restent disponibles
+localement pour la comparaison de design (le dossier `viewer/` n'est pas
+versionné), avec `--references` et `--godot` explicites ; ils ne suivent pas
+les routes et ne sont plus les valeurs par défaut. Les zones de portrait de
+`hangar`, `mapScene`, `shop` et `level1` restent exclues pour l'ancien jeu
+viewer ; avec `--strict`, l'image entière est comparée. La comparaison ne fait
+pas partie des contrôles de suites listés ci-dessus.
 
 Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
 test attendues. Les avertissements ObjectDB de `--verify-game` (247),
@@ -328,8 +364,8 @@ régressions :
 
 Les suites du tableau passent côté éditeur ; les compteurs du runner PCK ne
 sont pas rejoués dans cette passe. Le rendu local `--render-screens` passe
-13/13 écrans. Pour vérifier les assets manquants il faut régénérer l'export
-depuis l'éditeur.
+pour tous les écrans de la table. Pour vérifier les assets manquants il faut
+régénérer l'export depuis l'éditeur.
 
 ### 4.2 Golden images : la seule protection visuelle
 
@@ -359,20 +395,22 @@ Sans runner à jour, les deux commandes marchent avec l'éditeur :
   frames réelles qui précèdent `setup()` décalent la poussière des trophées et
   l'anneau de la Faille d'une exécution à l'autre. Le bruit de fond mesuré est
   inférieur à 0,01 %. Un bouton déplacé de 45 px fait échouer le test.
-- `docs/renders/reference/` contient la référence des onze écrans comparés
+- `docs/renders/reference/` contient les références des onze écrans comparés
   (`mainMenu`, `settings`, `trophyRoom`, `hangar`, `mapScene`, `shop`, `craft`,
-  `winroom`, `recordsRoom`, `details`, `level1` = écran de jeu). Les onze PNG
-  ont été régénérés depuis l'éditeur le 13 décembre 2026, après contrôle
-  visuel ; `details` est à 0,0000, mais huit écrans gardent un écart connu
-  (settings, game, trophies, main_menu, winroom, craft, shop, records).
-  La référence `details` fige le décor HD actuel et son bouton retour.
+  `winroom`, `recordsRoom`, `details`, `level1` = écran de jeu). Elles ont été
+  régénérées depuis le rendu déterministe après contrôle visuel le 15 décembre
+  2026, avec les PNG `docs/renders/screens/`, qui leur sont identiques pour
+  chaque scène comparée. La référence `details` fige le décor HD actuel, les
+  corps d'aliens, la nébuleuse seedée, les compteurs d'équipage filtrés et son
+  bouton retour.
   `docs/renders/viewer/` (non versionné) conserve les captures du jeu d'origine, et
   `docs/renders/godot/` leurs rendus statiques : ces deux jeux servent de
   référence de *design*, pas de non-régression.
-- La langue des captures vient du réglage persisté
-  (`user://galaxy_siege_locale.json`) : les références sont en français. Un
-  rendu dans une autre langue change les textes et fait donc échouer la
-  comparaison.
+- Le rendu des golden images force la langue (`default`) et les réglages
+  audio par défaut (volumes à 1, activés) sans les persister, via
+  `_reset_preview_state()` dans `screens_renderer.gd`. Les références ne
+  dépendent donc ni de `user://galaxy_siege_locale.json` ni de
+  `user://galaxy_siege_audio.json`.
 
 **Rendus de jeu.** `--render-game` produit les 27 captures de partie dans
 `docs/renders/game/` (délai maximal de 600 s), puis compare

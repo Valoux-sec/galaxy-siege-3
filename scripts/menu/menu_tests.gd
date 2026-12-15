@@ -7,6 +7,40 @@ extends RefCounted
 ## conservation de l'état, les cinq trophées et la validation de WINNER.
 
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
+const DETAILS_SKIN := preload("res://scripts/menu/details_skin.gd")
+const DETAILS_GEOMETRY := preload("res://scripts/menu/details_geometry.gd")
+const DETAILS_HUD_LAYOUT := preload("res://scripts/menu/details_hud_layout.gd")
+
+
+## Enregistre les appels de dessin de `_draw_alien_body` sans rendre d'image :
+## le test headless exerce ainsi les branches petit / moyen / grand et les bras.
+class DrawRecorder:
+	var draws: Array = []
+	var circles: Array = []
+	var strings: Array = []
+	var _current := {
+		"position": Vector2.ZERO, "rotation": 0.0, "scale": Vector2.ONE,
+	}
+
+	func draw_set_transform(position: Vector2, rotation: float, scale: Vector2) -> void:
+		_current = {"position": position, "rotation": rotation, "scale": scale}
+
+	func draw_texture_rect(texture: Texture2D, rect: Rect2, tile: bool,
+			modulate: Color) -> void:
+		draws.append({
+			"texture": texture, "rect": rect, "tint": modulate,
+			"position": _current["position"], "rotation": _current["rotation"],
+			"scale": _current["scale"],
+		})
+
+	func draw_circle(center: Vector2, radius: float, color: Color) -> void:
+		circles.append({"center": center, "radius": radius, "color": color})
+
+	func draw_string(font: Font, pos: Vector2, text: String, alignment: int,
+			width: float, font_size: int, modulate: Color) -> void:
+		strings.append({"font": font, "position": pos, "text": text,
+			"alignment": alignment, "width": width, "font_size": font_size,
+			"color": modulate})
 ## Toutes les routes d'écran du jeu : une scène qui ne se construit plus
 ## (comme trophées avant sa réparation) doit faire échouer la suite.
 const ROUTES := ["main_menu", "trophies", "winroom", "craft",
@@ -29,6 +63,8 @@ var cases: Array = []
 var _case := ""
 var _case_checks := 0
 var _case_failed := 0
+## Sous-contrôle en échec du dernier appel à `_details_big_arms_ok`.
+var _big_arms_reason := ""
 
 
 func run() -> Dictionary:
@@ -278,13 +314,95 @@ func _test_secondary_screens() -> void:
 			var fired := {"value": false}
 			overlay.back_requested.connect(func() -> void: fired["value"] = true)
 			var icon_hit: bool = overlay.call("_key_at",
-				DetailsOverlay.ICON_RECT.get_center()) == "back"
+				(overlay.get("icon_rect") as Rect2).get_center()) == "back"
 			var label_hit: bool = overlay.call("_key_at",
-				DetailsOverlay.LABEL_RECT.get_center()) == "back"
+				(overlay.get("label_rect") as Rect2).get_center()) == "back"
 			overlay.set("_pressed_key", "back")
-			overlay.call("_end_press", DetailsOverlay.LABEL_RECT.get_center())
+			overlay.call("_end_press",
+				(overlay.get("label_rect") as Rect2).get_center())
 			_check("details : flèche retour cliquable",
 				icon_hit and label_hit and bool(fired["value"]))
+			# L'aperçu éditeur doit ignorer la souris APRÈS son _ready : on le
+			# construit par le vrai cycle add_child -> _ready -> filtre.
+			var tree := Engine.get_main_loop() as SceneTree
+			var preview_ignores_mouse := false
+			if tree != null:
+				var preview_host := Control.new()
+				tree.root.add_child(preview_host)
+				var preview_layout = DETAILS_HUD_LAYOUT.new()
+				preview_host.add_child(preview_layout)
+				preview_layout.call("_ensure_preview")
+				var preview = preview_layout.get("_preview")
+				preview_ignores_mouse = preview != null \
+					and preview.mouse_filter == Control.MOUSE_FILTER_IGNORE
+				preview_host.free()
+			_check("details : aperçu éditeur ignore la souris après _ready",
+				preview_ignores_mouse)
+			# Le layout est éditable : le libellé doit suivre la flèche quand on
+			# la déplace, pas rester à la position du JSON.
+			var layout := details.get_node_or_null("detailsLayout")
+			var back_node := layout.get_node_or_null("BACK_RECT") if layout != null else null
+			var icon_node := layout.get_node_or_null("ICON_RECT") if layout != null else null
+			var label_follows := false
+			var skin_follows := false
+			var reset_ok := false
+			if back_node is Control and icon_node is Control:
+				var back_control := back_node as Control
+				var icon_control := icon_node as Control
+				var original_back_position := back_control.position
+				var original_icon_position := icon_control.position
+				back_control.position += Vector2(40, -20)
+				icon_control.position += Vector2(18, 12)
+				overlay.call("sync_details_layout", layout)
+				var moved_back: Rect2 = overlay.get("back_rect")
+				var moved_icon: Rect2 = overlay.get("icon_rect")
+				var moved_label: Rect2 = overlay.get("label_rect")
+				var back_moved := moved_back != DETAILS_GEOMETRY.back_rect()
+				var icon_moved := moved_icon != DETAILS_GEOMETRY.icon_rect()
+				label_follows = moved_label \
+					== DETAILS_GEOMETRY.back_label_rect(moved_back) \
+					and moved_label != DETAILS_GEOMETRY.back_label_rect()
+				# Le vrai _draw doit dessiner avec les rectangles synchronisés,
+				# pas avec ceux du JSON.
+				var recorder := DrawRecorder.new()
+				var saved_details: Dictionary = overlay.get("details")
+				var saved_hover = overlay.get("_hover_key")
+				var saved_target = overlay.get("draw_target")
+				overlay.set("details", {})
+				overlay.set("_hover_key", "back")
+				overlay.set("draw_target", recorder)
+				overlay.call("_draw")
+				overlay.set("draw_target", saved_target)
+				overlay.set("details", saved_details)
+				overlay.set("_hover_key", saved_hover)
+				var icon_draw: Dictionary = recorder.draws[0] \
+					if not recorder.draws.is_empty() else {}
+				var halo: Dictionary = recorder.circles[0] \
+					if not recorder.circles.is_empty() else {}
+				var label_draw: Dictionary = recorder.strings[0] \
+					if not recorder.strings.is_empty() else {}
+				var single_button := recorder.draws.size() == 1 \
+					and recorder.circles.size() == 1 \
+					and recorder.strings.size() == 1
+				var expected_label := Vector2(
+					moved_back.position.x + DETAILS_GEOMETRY.LABEL_MARGIN_X,
+					moved_back.position.y + DETAILS_GEOMETRY.LABEL_MARGIN_Y)
+				skin_follows = back_moved and icon_moved and label_follows \
+					and single_button \
+					and icon_draw.get("position", Vector2.ZERO) == moved_icon.get_center() \
+					and halo.get("center", Vector2.ZERO) == moved_icon.get_center() \
+					and label_draw.get("position", Vector2.ZERO) == expected_label
+				back_control.position = original_back_position
+				icon_control.position = original_icon_position
+				overlay.call("sync_details_layout", layout)
+				overlay.call("sync_details_layout", null)
+				reset_ok = overlay.get("back_rect") == DETAILS_GEOMETRY.back_rect() \
+					and overlay.get("icon_rect") == DETAILS_GEOMETRY.icon_rect() \
+					and overlay.get("label_rect") == DETAILS_GEOMETRY.back_label_rect()
+				overlay.call("sync_details_layout", layout)
+			_check("details : libellé et dessin suivent la flèche",
+				label_follows and skin_follows)
+			_check("details : zones réinitialisées sans layout", reset_ok)
 		_release(details)
 	# Fiche de planète : la carte doit ouvrir les données de PlanetDetails.as
 	# pour la planète demandée, et non un panneau local.
@@ -325,14 +443,198 @@ func _test_secondary_screens() -> void:
 			_check("details : PV et dégâts de %s" % str(row.get("labelKey", "?")),
 				int(row.get("hp", 0)) >= 1 and int(row.get("damage", 0)) >= 1,
 				"PV %d, dégâts %d" % [int(row.get("hp", 0)), int(row.get("damage", 0))])
-		_check("details : pilotes 1, ingénieurs 0",
-			int(data.get("pilots", -1)) == 1 and int(data.get("engineers", -1)) == 0,
-			"%d / %d" % [int(data.get("pilots", -1)), int(data.get("engineers", -1))])
+		var bodies_ok := not enemies.is_empty()
+		var body_sizes: Array = []
+		for value in enemies:
+			var row: Dictionary = value
+			var appearance: Dictionary = row.get("appearance", {})
+			var texture := appearance.get("texture", null) as Texture2D
+			if texture == null or texture.get_width() <= 0:
+				bodies_ok = false
+			else:
+				body_sizes.append(int(appearance.get("size", 0)))
+		_check("details : corps d'aliens générés", bodies_ok,
+			str(body_sizes))
+		var pilots_value := int(data.get("pilots", -1))
+		var engineers_value := int(data.get("engineers", -1))
+		_check("details : équipage réel",
+			pilots_value == 1 and engineers_value == 0,
+			"%d / %d" % [pilots_value, engineers_value])
+		var empty_crew := DrawRecorder.new()
+		DETAILS_SKIN._draw_crew(empty_crew, HangarAssets.font(),
+			{"pilots": 0, "engineers": 0})
+		var one_crew := DrawRecorder.new()
+		DETAILS_SKIN._draw_crew(one_crew, HangarAssets.font(),
+			{"pilots": 1, "engineers": 0})
+		_check("details : équipage à zéro masqué",
+			empty_crew.draws.is_empty() and one_crew.draws.size() == 1
+			and one_crew.strings.size() == 1)
 		var fiche_overlay = fiche.get("overlay")
 		_check("details : fiche transmise au dessin",
 			fiche_overlay != null
 			and str(fiche_overlay.get("details").get("name", "")) == str(data.get("name", "")))
+		# PlanetDetails.onShow appelle bg.seed(SEED) : la nébuleuse doit suivre
+		# la graine du niveau, et non un numéro d'image fixe. On vérifie la
+		# texture réellement chargée, pas seulement un index recalculé : revenir
+		# à `nebula_art(8)` dans `_make_nebula_texture` doit faire échouer.
+		var backdrop = fiche.get("_backdrop")
+		var expected_nebula := HangarAssets.nebula_index(seed_value)
+		var got_seed := -1
+		var got_nebula := -1
+		var first_texture: Texture2D = null
+		if backdrop != null:
+			got_seed = int(backdrop.get("seed_value"))
+			got_nebula = int(backdrop.call("current_nebula_index"))
+			first_texture = backdrop.get("_nebula_texture") as Texture2D
+		_check("details : nébuleuse liée à la graine",
+			got_seed == seed_value and got_nebula == expected_nebula
+			and first_texture != null,
+			"%d / %d" % [got_seed, got_nebula])
+		var same := _instantiate("details", fiche_state, {"levelX": 9, "levelY": 2})
+		var same_backdrop = same.get("_backdrop") if same != null else null
+		var same_texture: Texture2D = null
+		var same_seed := -1
+		var same_nebula := -1
+		if same_backdrop != null:
+			same_texture = same_backdrop.get("_nebula_texture") as Texture2D
+			same_seed = int(same_backdrop.get("seed_value"))
+			same_nebula = int(same_backdrop.call("current_nebula_index"))
+		var same_bytes := first_texture != null and same_texture != null \
+			and first_texture.get_image().get_data() == same_texture.get_image().get_data()
+		_check("details : même graine, même nébuleuse",
+			same_backdrop != null and same_seed == seed_value
+			and same_nebula == got_nebula and same_bytes,
+			"%d / %d" % [same_seed, same_nebula])
+		_release(same)
 		_release(fiche)
+		var other := _instantiate("details", fiche_state, {"levelX": 0, "levelY": 0})
+		var other_nebula := -1
+		var other_seed := MapModel.level_seed(0, 0)
+		var expected_other := HangarAssets.nebula_index(other_seed)
+		var other_backdrop = other.get("_backdrop") if other != null else null
+		var other_texture: Texture2D = null
+		if other_backdrop != null:
+			other_nebula = int(other_backdrop.call("current_nebula_index"))
+			other_texture = other_backdrop.get("_nebula_texture") as Texture2D
+		var other_bytes := first_texture != null and other_texture != null \
+			and first_texture.get_image().get_data() != other_texture.get_image().get_data()
+		_check("details : nébuleuse varie avec la graine",
+			other_backdrop != null and expected_other != expected_nebula
+			and other_nebula == expected_other and other_bytes,
+			"%d / %d" % [expected_nebula, other_nebula])
+		_release(other)
+	# Niveau 30 : les trois tailles, la palette d'archive et toutes les paires
+	# de bras du grand alien sont exercées.
+	var full := _instantiate("details", fiche_state, {"levelX": 30, "levelY": 0})
+	_check("details : fiche niveau 30 construite", full != null)
+	if full != null:
+		var full_data: Dictionary = full.get("details")
+		var full_sizes: Array = []
+		var full_archive := true
+		var big_arms := 0
+		for value in full_data.get("enemies", []):
+			var row30: Dictionary = value
+			var app30: Dictionary = row30.get("appearance", {})
+			full_sizes.append(int(app30.get("size", 0)))
+			if not bool(app30.get("archive", false)):
+				full_archive = false
+			if int(app30.get("size", 0)) == 4:
+				big_arms = (app30.get("arms", []) as Array).size()
+		_check("details : tailles 2/3/4 au niveau 30", full_sizes == [2, 3, 4],
+			str(full_sizes))
+		_check("details : archive et bras du grand", full_archive
+			and big_arms >= 1 and big_arms <= 4, str(big_arms))
+		var archive_textures := {}
+		for value in full_data.get("enemies", []):
+			var row30: Dictionary = value
+			var app30: Dictionary = row30.get("appearance", {})
+			archive_textures[str(row30.get("size", ""))] = app30.get("texture", null)
+		var levels := LevelManager.new()
+		var normal := EnemyLevelConfig.new()
+		var normal_ready := normal.configure(levels.load_level(30), EnemyDatabase.new())
+		var archive_ok := normal_ready
+		for key in ["small", "middle", "big"]:
+			var archive_tex := archive_textures.get(key, null) as Texture2D
+			var normal_tex := normal.appearance_for(key).get("texture", null) \
+				as Texture2D if normal_ready else null
+			if archive_tex == null or normal_tex == null \
+					or archive_tex.get_image().get_data() \
+						== normal_tex.get_image().get_data():
+				archive_ok = false
+		_check("details : palette d'archive", archive_ok,
+			str(archive_textures.keys()))
+		# Dessine réellement les trois lignes dans un enregistreur : l'échelle
+		# du corps suit la taille de l'apparence (small 2, middle 3, big 4),
+		# l'emprise réelle (corps + chaîne complète des bras) tient dans la
+		# ligne sans chevaucher la suivante, et chaque pièce des bras reproduit
+		# la chaîne enemyHand_* de Data/objects.json avec les transformations
+		# AS3 (orbite 20, reflet, pièces 42/40, frame de main, ordre de rendu).
+		var scale_expected := {
+			"small": 2, "middle": 3, "big": 4,
+		}
+		var body_scales := {2: 1.0, 3: 0.7, 4: 0.9}
+		var scales_ok := true
+		var scales_detail: Array = []
+		var big_draws := 0
+		var big_arms_drawn := false
+		var big_arms_detail := ""
+		var previous_bottom := -INF
+		for index in range((full_data.get("enemies", []) as Array).size()):
+			var row30: Dictionary = (full_data.get("enemies", []) as Array)[index]
+			var app30: Dictionary = row30.get("appearance", {})
+			var size_key := str(row30.get("size", ""))
+			var app_size := int(app30.get("size", 0))
+			var recorder := DrawRecorder.new()
+			DETAILS_SKIN._draw_alien_body(recorder, row30,
+				DETAILS_GEOMETRY.ROW_FIRST_Y
+				+ float(index) * DETAILS_GEOMETRY.ROW_STEP)
+			# Le corps est le seul dessin pour petit/moyen ; pour le grand, il
+			# est dessiné en dernier, après les bras (ordre d'alien_B).
+			var body_draw: Dictionary = recorder.draws[recorder.draws.size() - 1] \
+				if not recorder.draws.is_empty() else {}
+			var body_scale := 0.0
+			if not body_draw.is_empty():
+				body_scale = (body_draw.get("scale", Vector2.ZERO) as Vector2).x
+			var texture30 := app30.get("texture", null) as Texture2D
+			var base_scale := float(body_scales.get(app_size, -1.0))
+			# Emprise réelle de chaque dessin (emprise opaque du corps, pièces
+			# des bras tournées) : elle doit tenir dans la ligne, sans empiéter
+			# sur la précédente ni sortir de la marge droite du panneau.
+			var row_top := INF
+			var row_bottom := -INF
+			var row_left := INF
+			var row_right := -INF
+			for draw_value in recorder.draws:
+				var bounds := _drawn_bounds(draw_value as Dictionary)
+				if bounds.size.x <= 0.0 or bounds.size.y <= 0.0:
+					continue
+				row_top = minf(row_top, bounds.position.y)
+				row_bottom = maxf(row_bottom, bounds.end.y)
+				row_left = minf(row_left, bounds.position.x)
+				row_right = maxf(row_right, bounds.end.x)
+			var fits_row := row_top > previous_bottom \
+				and row_bottom - row_top \
+					<= DETAILS_GEOMETRY.ROW_BODY_MAX_HEIGHT + 0.05 \
+				and row_left >= DETAILS_GEOMETRY.PANEL_RECT.position.x \
+				and row_right <= DETAILS_GEOMETRY.PANEL_RECT.end.x \
+					- DETAILS_GEOMETRY.ROW_BODY_RIGHT_MARGIN + 0.05
+			previous_bottom = row_bottom
+			if app_size != int(scale_expected.get(size_key, -1)) \
+					or body_scale <= 0.0 \
+					or body_scale > base_scale + 0.001 \
+					or body_draw.get("texture", null) != texture30 or not fits_row:
+				scales_ok = false
+			scales_detail.append("%s:%d/%.2f" % [size_key, app_size, body_scale])
+			if size_key == "big":
+				big_draws = recorder.draws.size()
+				big_arms_drawn = _details_big_arms_ok(app30, recorder, body_draw)
+				big_arms_detail = _big_arms_reason
+		_check("details : échelle des corps par ligne", scales_ok,
+			str(scales_detail))
+		_check("details : bras du grand dessinés", big_arms_drawn,
+			"%d dessins%s" % [big_draws,
+				"" if big_arms_detail.is_empty() else " (%s)" % big_arms_detail])
+		_release(full)
 	# Les trois lignes de records restent au-dessus des deux boutons verts
 	# d'origine (classement Google Play) : « Niveau max » chevauchait leur
 	# bord haut. Le test mesure ce bord sur le décor de l'écran, il ne le
@@ -432,6 +734,324 @@ func _test_space_tint() -> void:
 	_check("l2 : transparents inchangés",
 		layer_l2.get_pixel(1, 1).is_equal_approx(Color8(0, 0, 0, 0)))
 	_end()
+
+
+func _drawn_bounds(draw: Dictionary) -> Rect2:
+	## Emprise réellement peinte par un dessin de `_draw_alien_body` : pour le
+	## corps, `opaque_rect` dans le canevas logique (décalé, pas centré) ; pour
+	## les pièces 42/40 sans méta opaque, leur canevas logique entier, tourné
+	## et mis à l'échelle signée.
+	var texture := draw.get("texture", null) as Texture2D
+	if texture == null:
+		return Rect2()
+	var natural := HangarAssets.display_size(texture)
+	if natural.x <= 0.0 or natural.y <= 0.0:
+		return Rect2()
+	var opaque_rect := Rect2(Vector2.ZERO, natural)
+	if texture.has_meta("opaque_rect"):
+		opaque_rect = texture.get_meta("opaque_rect")
+	elif texture.has_meta("opaque_size"):
+		var opaque: Vector2 = texture.get_meta("opaque_size")
+		if opaque.x > 0.0 and opaque.y > 0.0:
+			opaque_rect = Rect2((natural - opaque) * 0.5, opaque)
+	var draw_scale: Vector2 = draw.get("scale", Vector2.ONE)
+	var rotation := float(draw.get("rotation", 0.0))
+	var position_value: Vector2 = draw.get("position", Vector2.ZERO)
+	var cos_r := cos(rotation)
+	var sin_r := sin(rotation)
+	var min_point := Vector2(INF, INF)
+	var max_point := Vector2(-INF, -INF)
+	var corners := [
+		opaque_rect.position,
+		Vector2(opaque_rect.end.x, opaque_rect.position.y),
+		opaque_rect.end,
+		Vector2(opaque_rect.position.x, opaque_rect.end.y),
+	]
+	for corner_value in corners:
+		var local: Vector2 = (corner_value - natural * 0.5) * draw_scale
+		var point := position_value + Vector2(
+			cos_r * local.x - sin_r * local.y,
+			sin_r * local.x + cos_r * local.y)
+		min_point = Vector2(minf(min_point.x, point.x), minf(min_point.y, point.y))
+		max_point = Vector2(maxf(max_point.x, point.x), maxf(max_point.y, point.y))
+	return Rect2(min_point, max_point - min_point)
+
+
+func _arm_draws_match(appearance: Dictionary, recorder: DrawRecorder,
+		body_draw: Dictionary) -> bool:
+	## Confronte les dessins de `_draw_alien_body` au gabarit brut : chaque
+	## bras porte sa chaîne complète Data/objects.json (racine orbitale 20,
+	## reflet, pièces 42/40, frame de main), les paires sont dessinées en ordre
+	## inverse (reflet puis original) et le corps, dernier enfant d'alien_B,
+	## arrive en dernier.
+	var arms: Array = appearance.get("arms", [])
+	if arms.is_empty() or recorder.draws.is_empty():
+		return false
+	var body_texture: Variant = appearance.get("texture", null)
+	if body_draw.is_empty() or body_draw.get("texture", null) != body_texture:
+		return false
+	if recorder.draws[recorder.draws.size() - 1].get("texture", null) != body_texture:
+		return false
+	var templates: Array = []
+	for arm_value in arms:
+		var arm: Dictionary = arm_value
+		var variant := str(arm.get("variant", ""))
+		var template := DataStore.get_object(variant)
+		if template.is_empty() or not _chain_matches_object(
+				arm.get("chain", {}) as Dictionary, template, true, arm):
+			return false
+		var hand_frame := int(arm.get("handFrame", -1))
+		if hand_frame < 0 or hand_frame > 1:
+			return false
+		templates.append(template)
+	var expected: Array = []
+	var expected_frame := -1
+	for arm_index in range(arms.size() - 1, -1, -1):
+		var arm: Dictionary = arms[arm_index]
+		var template: Dictionary = templates[arm_index]
+		var hand_frame := int(arm.get("handFrame", 0))
+		if expected_frame < 0:
+			expected_frame = hand_frame
+		elif expected_frame != hand_frame:
+			return false
+		for mirrored in [true, false]:
+			_expected_arm_draws(template, mirrored, Vector2.ZERO, 0.0, 1.0,
+				true, arm, hand_frame, expected)
+	if expected.is_empty() or recorder.draws.size() - 1 != expected.size():
+		return false
+	# Les dessins attendus sont dans le repère local du clip corps (origine
+	# au centre de son canevas logique, comme MDisplayObject) : les ramener à
+	# l'écran avec l'échelle de la ligne et le centre du dessin du corps.
+	var body_scale_vec: Vector2 = body_draw.get("scale", Vector2.ZERO)
+	if body_scale_vec.x <= 0.0 \
+			or not is_equal_approx(body_scale_vec.x, body_scale_vec.y) \
+			or not is_equal_approx(float(body_draw.get("rotation", 0.0)), 0.0):
+		return false
+	var body_scale := body_scale_vec.x
+	var arm_origin: Vector2 = body_draw.get("position", Vector2.ZERO) as Vector2
+	var seen_animations := {}
+	for draw_index in range(expected.size()):
+		var actual: Dictionary = recorder.draws[draw_index]
+		var wanted: Dictionary = expected[draw_index]
+		seen_animations[int(wanted.get("animation", 0))] = true
+		if actual.get("texture", null) != wanted.get("texture", null):
+			return false
+		var wanted_position: Vector2 = arm_origin \
+			+ (wanted.get("position", Vector2.ZERO) as Vector2) * body_scale
+		if (actual.get("position", Vector2.ZERO) as Vector2).distance_to(
+				wanted_position) > 0.02:
+			return false
+		if absf(float(actual.get("rotation", 0.0))
+				- float(wanted.get("rotation", 0.0))) > 0.001:
+			return false
+		var wanted_scale: Vector2 = (wanted.get("scale", Vector2.ZERO) as Vector2) \
+			* body_scale
+		if ((actual.get("scale", Vector2.ZERO) as Vector2) - wanted_scale).length() > 0.002:
+			return false
+	# Les pièces réellement dessinées couvrent le cou 42 et la main 40.
+	return seen_animations.size() == 2 \
+		and seen_animations.has(DETAILS_GEOMETRY.ROW_ARM_HAND_TEXTURE)
+
+
+func _details_big_arms_ok(appearance: Dictionary, recorder: DrawRecorder,
+		body_draw: Dictionary) -> bool:
+	## Vérifie la chaîne complète du grand alien : dessins du niveau 30, tirage
+	## RNG de _build_big_arms, puis un rendu synthétique des quatre variantes
+	## (plusieurs paires, profondeur 3 d'enemyHand_1, ordre reflet/original) et
+	## de son emprise dans la ligne.
+	_big_arms_reason = "niveau 30 : chaîne, gabarit ou ordre"
+	if not _arm_draws_match(appearance, recorder, body_draw):
+		return false
+	_big_arms_reason = "tirage RNG AS3"
+	# Tirage AS3 de _build_big_arms : frame de main, variante rndElement dans
+	# l'ordre de Data/objects.json, 1 à 4 paires, échelles et angles.
+	var names := DataStore.object_names("enemyHand_")
+	if names != ["enemyHand_3", "enemyHand_4", "enemyHand_1", "enemyHand_2"]:
+		return false
+	var probe := AS3Random.new(1234567)
+	var build_rng := AS3Random.new(1234567)
+	var expected_hand_frame := probe.g() % 2
+	var expected_variant := str(names[int(float(probe.g()) / 117.0) % names.size()])
+	var roll := probe.g() % 30
+	var expected_count := int(1.4 + float(roll * roll) / 290.0)
+	var expected_scale := 0.7 + (float(probe.g() % 200) / 199.0) * 0.3
+	var expected_angle := -2.741592653589793 \
+		+ (float(probe.g() % 200) / 199.0) * 1.9
+	var expected_step := -expected_angle * (0.3 + (float(probe.g() % 200) / 199.0) * 0.5) \
+		/ float(expected_count)
+	probe.g()  # AlienPart.phaseShift
+	var built: Array = EnemyLevelConfig._build_big_arms(build_rng)
+	if built.size() != expected_count:
+		return false
+	for arm_value in built:
+		var arm: Dictionary = arm_value
+		if str(arm.get("variant", "")) != expected_variant \
+				or int(arm.get("handFrame", -1)) != expected_hand_frame \
+				or not is_equal_approx(float(arm.get("angle", 0.0)), expected_angle) \
+				or not is_equal_approx(float(arm.get("scale", 0.0)), expected_scale):
+			return false
+		expected_scale *= 0.79
+		expected_angle += expected_step
+	# Rendu synthétique : les quatre gabarits réels, quatre paires, profondeur 3.
+	_big_arms_reason = "rendu synthétique 4 variantes (dont enemyHand_1)"
+	var synthetic: Dictionary = appearance.duplicate()
+	var synthetic_arms: Array = []
+	var variants := ["enemyHand_1", "enemyHand_3", "enemyHand_4", "enemyHand_2"]
+	var synthetic_angle := -2.6
+	var synthetic_scale := 0.95
+	for variant_value in variants:
+		var variant := str(variant_value)
+		var chain: Dictionary = EnemyLevelConfig._hand_chain(DataStore.get_object(variant))
+		if chain.is_empty():
+			return false
+		chain["x"] = cos(synthetic_angle) * 20.0
+		chain["y"] = sin(synthetic_angle) * 20.0
+		chain["r"] = synthetic_angle
+		chain["scale"] = synthetic_scale
+		synthetic_arms.append({"angle": synthetic_angle, "scale": synthetic_scale,
+			"variant": variant, "handFrame": 0, "chain": chain})
+		synthetic_scale *= 0.79
+		synthetic_angle += 0.25
+	synthetic["arms"] = synthetic_arms
+	var synthetic_recorder := DrawRecorder.new()
+	var row_y := DETAILS_GEOMETRY.ROW_FIRST_Y + 2.0 * DETAILS_GEOMETRY.ROW_STEP
+	DETAILS_SKIN._draw_alien_body(synthetic_recorder, {"appearance": synthetic}, row_y)
+	if synthetic_recorder.draws.is_empty():
+		return false
+	var synthetic_body: Dictionary = synthetic_recorder.draws[
+		synthetic_recorder.draws.size() - 1]
+	if not _arm_draws_match(synthetic, synthetic_recorder, synthetic_body):
+		return false
+	_big_arms_reason = "emprise du rendu synthétique"
+	var top := INF
+	var bottom := -INF
+	var left := INF
+	var right := -INF
+	for draw_value in synthetic_recorder.draws:
+		var bounds := _drawn_bounds(draw_value as Dictionary)
+		if bounds.size.x <= 0.0 or bounds.size.y <= 0.0:
+			continue
+		top = minf(top, bounds.position.y)
+		bottom = maxf(bottom, bounds.end.y)
+		left = minf(left, bounds.position.x)
+		right = maxf(right, bounds.end.x)
+	if bottom - top > DETAILS_GEOMETRY.ROW_BODY_MAX_HEIGHT + 0.05 \
+			or left < DETAILS_GEOMETRY.PANEL_RECT.position.x \
+			or right > DETAILS_GEOMETRY.PANEL_RECT.end.x \
+				- DETAILS_GEOMETRY.ROW_BODY_RIGHT_MARGIN + 0.05:
+		return false
+	_big_arms_reason = ""
+	return true
+
+
+func _chain_matches_object(node: Dictionary, template: Dictionary,
+		is_root: bool, arm: Dictionary) -> bool:
+	## La chaîne normalisée de l'apparence doit être le gabarit Data/objects.json
+	## aux attributs par défaut près, seule la racine recevant l'orbite (rayon
+	## 20), l'angle et l'échelle de la paire comme dans Galaxy.recreateTextures.
+	var attrs: Dictionary = template.get("attrs", {})
+	if int(node.get("animation", -1)) != int(attrs.get("animation", -2)):
+		return false
+	if is_root:
+		var angle := float(arm.get("angle", 0.0))
+		if not is_equal_approx(float(node.get("x", 0.0)), cos(angle) * 20.0) \
+				or not is_equal_approx(float(node.get("y", 0.0)), sin(angle) * 20.0) \
+				or not is_equal_approx(float(node.get("r", 0.0)), angle) \
+				or not is_equal_approx(float(node.get("scale", 0.0)),
+					float(arm.get("scale", 0.0))):
+			return false
+	else:
+		for key in ["x", "y", "r"]:
+			if not is_equal_approx(float(node.get(key, 0.0)),
+					float(attrs.get(key, 0.0))):
+				return false
+		if not is_equal_approx(float(node.get("scale", 0.0)),
+				float(attrs.get("scale", 1.0))):
+			return false
+	for key in ["scaleX", "scaleY"]:
+		if not is_equal_approx(float(node.get(key, 0.0)),
+				float(attrs.get(key, 1.0))):
+			return false
+	for key in ["midX", "midY"]:
+		if not is_equal_approx(float(node.get(key, 0.0)),
+				float(attrs.get(key, 0.0))):
+			return false
+	var node_children: Array = node.get("children", [])
+	var template_children: Array = template.get("children", [])
+	if node_children.size() != template_children.size():
+		return false
+	for index in range(template_children.size()):
+		if not _chain_matches_object(node_children[index] as Dictionary,
+				template_children[index] as Dictionary, false, arm):
+			return false
+	return true
+
+
+func _expected_arm_draws(template: Dictionary, mirrored: bool, parent_pos: Vector2,
+		parent_rot: float, parent_scale: float, is_root: bool, arm: Dictionary,
+		hand_frame: int, out: Array) -> void:
+	## Calcul de référence des dessins d'un bras depuis le gabarit brut :
+	## MDisplayObject.recalcGlobals, AlienPart.reflect et texture 40 remplacée
+	## par la frame de main tirée (42 n'a qu'une frame).
+	var attrs: Dictionary = template.get("attrs", {})
+	var x := float(attrs.get("x", 0.0))
+	var y := float(attrs.get("y", 0.0))
+	var r := float(attrs.get("r", 0.0))
+	var scale_value := float(attrs.get("scale", 1.0))
+	var sx := float(attrs.get("scaleX", 1.0))
+	var sy := float(attrs.get("scaleY", 1.0))
+	var mx := float(attrs.get("midX", 0.0))
+	var my := float(attrs.get("midY", 0.0))
+	if is_root:
+		var angle := float(arm.get("angle", 0.0))
+		x = cos(angle) * 20.0
+		y = sin(angle) * 20.0
+		r = angle
+		scale_value = float(arm.get("scale", 1.0))
+	if mirrored:
+		y = -y
+		r = -r
+		sy = -sy
+		my = -my
+	var parent_cos := cos(parent_rot)
+	var parent_sin := sin(parent_rot)
+	var g_pos := parent_pos + Vector2(
+		parent_cos * x - parent_sin * y,
+		parent_sin * x + parent_cos * y) * parent_scale
+	var g_rot := parent_rot + r
+	var g_scale := parent_scale * scale_value
+	var anim := int(attrs.get("animation", 0))
+	var frame := hand_frame if anim == 40 else 0
+	var piece := HangarAssets.texture(anim, frame)
+	if piece != null:
+		var natural := HangarAssets.display_size(piece)
+		if natural.x > 0.0 and natural.y > 0.0:
+			# MDisplayObject : canevas power-of-two centré à (midX, midY), PNG
+			# HD calé en haut à gauche dedans (rect de Data/textures.json) ;
+			# scaleX/scaleY n'étirent que la texture, pas les enfants.
+			var canvas_rect: Dictionary = DataStore.get_texture(anim).get("rect", {})
+			var canvas := Vector2(float(canvas_rect.get("w", 0.0)),
+				float(canvas_rect.get("h", 0.0)))
+			if canvas.x <= 0.0 or canvas.y <= 0.0:
+				canvas = natural
+			var local_center := Vector2(
+				mx + sx * (natural.x - canvas.x) * 0.5,
+				my + sy * (natural.y - canvas.y) * 0.5)
+			var cos_r := cos(g_rot)
+			var sin_r := sin(g_rot)
+			out.append({
+				"texture": piece,
+				"animation": anim,
+				"position": g_pos + Vector2(
+					cos_r * local_center.x - sin_r * local_center.y,
+					sin_r * local_center.x + cos_r * local_center.y) * g_scale,
+				"rotation": g_rot,
+				"scale": Vector2(g_scale * sx, g_scale * sy),
+			})
+	for child in template.get("children", []):
+		if typeof(child) == TYPE_DICTIONARY:
+			_expected_arm_draws(child as Dictionary, mirrored, g_pos, g_rot,
+				g_scale, false, arm, hand_frame, out)
 
 
 func _instantiate(route: String, state: ShipState, extra: Dictionary = {}) -> Node:

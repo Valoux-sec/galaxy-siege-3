@@ -464,27 +464,27 @@ static func hd_sprite_texture(sprite_dir: String, frame: int,
 	return result
 
 
-static func nebula_index(level: int) -> int:
-	## Une nébuleuse par niveau, sans trou : le numéro de niveau fait le tour
-	## de la table, donc les 128 niveaux se répartissent sur les dix images et
-	## un niveau donné retrouve toujours la même.
-	if level < 0 or NEBULA_PATHS.is_empty():
+static func nebula_index(key: int) -> int:
+	## Une nébuleuse par clé de décor, sans trou : la vue de jeu passe le
+	## numéro de niveau, la fiche de planète la graine du niveau. La clé fait
+	## le tour de la table, donc une même clé retrouve toujours la même image.
+	if key < 0 or NEBULA_PATHS.is_empty():
 		return 0
-	return level % NEBULA_PATHS.size()
+	return key % NEBULA_PATHS.size()
 
 
-static func nebula_path(level: int) -> String:
-	return NEBULA_PATHS[nebula_index(level)]
+static func nebula_path(key: int) -> String:
+	return NEBULA_PATHS[nebula_index(key)]
 
 
-static func nebula_art(level: int) -> Texture2D:
-	## Texture de la nébuleuse de ce niveau, telle quelle. La réduction à la
+static func nebula_art(key: int) -> Texture2D:
+	## Texture de la nébuleuse de cette clé, telle quelle. La réduction à la
 	## taille de tuile est faite une fois par la vue, pas ici : `nebula_art`
 	## renvoie la source.
-	var index := nebula_index(level)
+	var index := nebula_index(key)
 	if _nebula_textures.has(index):
 		return _nebula_textures[index] as Texture2D
-	var loaded := App.load_texture(nebula_path(level))
+	var loaded := App.load_texture(nebula_path(key))
 	_nebula_textures[index] = loaded
 	return loaded
 

@@ -5,7 +5,7 @@ extends RefCounted
 ## Reproduit `PlanetDetails.onShow` :
 ##   SEED  = GameplayScene.xyToSeed(lX, lY)
 ##   LEVEL = GameplayScene.xyToLevelNum(lX, lY) = lX
-##   Galaxy.generate(lX, lY, true) -> nom, présence et réglages des aliens
+##   Galaxy.generate(lX, lY, true) -> nom, présence, réglages et corps des aliens
 ##   Galaxy.generateName -> pilotes et ingénieurs (après les tirages du nom)
 ##
 ## Aucun nœud n'est créé ici : l'écran peut être testé et rendu séparément.
@@ -33,7 +33,6 @@ static func build(state: ShipState, level_x: int, level_y: int) -> Dictionary:
 		"level": level_x,
 		"levelY": level_y,
 		"seed": seed_value,
-		"seedHex": "%x" % (seed_value & 0xFFFFFFFF),
 		"name": str(name_state["name"]),
 		"danger": level_x,
 		"video": "mov_%x.avi" % (seed_value & 0xFFFFFFFF),
@@ -44,20 +43,19 @@ static func build(state: ShipState, level_x: int, level_y: int) -> Dictionary:
 		"planetFrame": MapModel.planet_frame(state, level_x, level_y, frame_rng),
 	}
 	# Galaxy.generate initialise toujours la petite taille, puis les deux
-	# autres seulement si elles sont présentes. `with_appearances = false`
-	# garde les formules sans composer les textures 8x.
+	# autres seulement si elles sont présentes. `configure_details` produit
+	# les apparences d'archive (`isGrayScale`) sans vagues ni base alien.
 	var config := ENEMY_CONFIG.new()
 	var database := ENEMY_DATABASE.new()
+	# La fiche ne construit ni vagues ni base alien : seuls le numéro, l'axe Y
+	# et la graine entrent dans la configuration. Les dimensions du terrain
+	# n'ont aucun effet ici et ne doivent pas être recopiées.
 	var level_data := {
 		"number": level_x,
-		"x": level_x,
 		"y": level_y,
 		"seed": seed_value,
-		"width": 18,
-		"height": 42,
-		"lair": [0.0, 825.0],
 	}
-	if not config.configure(level_data, database, false):
+	if not config.configure_details(level_data, database):
 		details["ok"] = false
 		details["error"] = config.error
 		return details
@@ -81,6 +79,7 @@ static func build(state: ShipState, level_x: int, level_y: int) -> Dictionary:
 			"damage": int(settings.get("damage", 0)),
 			"roleKey": role_key,
 			"role": DataStore.get_text(role_key, "default"),
+			"appearance": config.appearance_for(key),
 		})
 	var saved: Variant = null
 	if state != null:

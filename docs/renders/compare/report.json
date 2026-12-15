@@ -1,35 +1,23 @@
 {
+ "tool": "tools/compare_renders.py",
+ "command": "python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 --note 'Références et instantanés régénérés après contrôle visuel ; langue et audio par défaut forcés dans le rendu.'",
+ "note": "Références et instantanés régénérés après contrôle visuel ; langue et audio par défaut forcés dans le rendu.",
  "thresholds": {
   "meanAbs": 2.0,
-  "pctOver16": 1.5
+  "pctOver16": 0.2
  },
  "referenceDir": "docs/renders/reference",
- "godotDir": "docs/renders/screens",
+ "godotDir": "build/renders",
  "table": "Data/render_screens.json",
- "strict": false,
+ "strict": true,
  "scenes": {
   "hangar": {
    "meanAbs": 0.0,
    "pctOver8": 0.0,
    "pctOver16": 0.0,
    "maxChannel": 0,
-   "ignoredPixels": 15300,
-   "ignoredRegions": [
-    [
-     12,
-     380,
-     164,
-     480
-    ]
-   ],
-   "raw": {
-    "meanAbs": 0.0,
-    "pctOver8": 0.0,
-    "pctOver16": 0.0,
-    "maxChannel": 0
-   },
    "reference": "docs/renders/reference/hangar.png",
-   "rendered": "docs/renders/screens/hangar.png",
+   "rendered": "build/renders/hangar.png",
    "ok": true,
    "rawOk": true
   },
@@ -38,23 +26,8 @@
    "pctOver8": 0.0,
    "pctOver16": 0.0,
    "maxChannel": 0,
-   "ignoredPixels": 16500,
-   "ignoredRegions": [
-    [
-     0,
-     380,
-     164,
-     480
-    ]
-   ],
-   "raw": {
-    "meanAbs": 0.0,
-    "pctOver8": 0.0,
-    "pctOver16": 0.0,
-    "maxChannel": 0
-   },
    "reference": "docs/renders/reference/mapScene.png",
-   "rendered": "docs/renders/screens/map.png",
+   "rendered": "build/renders/map.png",
    "ok": true,
    "rawOk": true
   },
@@ -64,7 +37,7 @@
    "pctOver16": 0.0,
    "maxChannel": 0,
    "reference": "docs/renders/reference/trophyRoom.png",
-   "rendered": "docs/renders/screens/trophies.png",
+   "rendered": "build/renders/trophies.png",
    "ok": true,
    "rawOk": true
   },
@@ -73,23 +46,8 @@
    "pctOver8": 0.0,
    "pctOver16": 0.0,
    "maxChannel": 0,
-   "ignoredPixels": 16500,
-   "ignoredRegions": [
-    [
-     0,
-     380,
-     164,
-     480
-    ]
-   ],
-   "raw": {
-    "meanAbs": 0.0,
-    "pctOver8": 0.0,
-    "pctOver16": 0.0,
-    "maxChannel": 0
-   },
    "reference": "docs/renders/reference/shop.png",
-   "rendered": "docs/renders/screens/shop.png",
+   "rendered": "build/renders/shop.png",
    "ok": true,
    "rawOk": true
   },
@@ -99,7 +57,7 @@
    "pctOver16": 0.0,
    "maxChannel": 0,
    "reference": "docs/renders/reference/settings.png",
-   "rendered": "docs/renders/screens/settings.png",
+   "rendered": "build/renders/settings.png",
    "ok": true,
    "rawOk": true
   },
@@ -108,23 +66,8 @@
    "pctOver8": 0.0,
    "pctOver16": 0.0,
    "maxChannel": 0,
-   "ignoredPixels": 18513,
-   "ignoredRegions": [
-    [
-     236,
-     172,
-     388,
-     292
-    ]
-   ],
-   "raw": {
-    "meanAbs": 0.0,
-    "pctOver8": 0.0,
-    "pctOver16": 0.0,
-    "maxChannel": 0
-   },
    "reference": "docs/renders/reference/level1.png",
-   "rendered": "docs/renders/screens/game.png",
+   "rendered": "build/renders/game.png",
    "ok": true,
    "rawOk": true
   },
@@ -134,7 +77,7 @@
    "pctOver16": 0.0,
    "maxChannel": 0,
    "reference": "docs/renders/reference/mainMenu.png",
-   "rendered": "docs/renders/screens/main_menu.png",
+   "rendered": "build/renders/main_menu.png",
    "ok": true,
    "rawOk": true
   },
@@ -144,7 +87,7 @@
    "pctOver16": 0.0,
    "maxChannel": 0,
    "reference": "docs/renders/reference/winroom.png",
-   "rendered": "docs/renders/screens/winroom.png",
+   "rendered": "build/renders/winroom.png",
    "ok": true,
    "rawOk": true
   },
@@ -154,7 +97,7 @@
    "pctOver16": 0.0,
    "maxChannel": 0,
    "reference": "docs/renders/reference/details.png",
-   "rendered": "docs/renders/screens/details.png",
+   "rendered": "build/renders/details.png",
    "ok": true,
    "rawOk": true
   },
@@ -164,7 +107,7 @@
    "pctOver16": 0.0,
    "maxChannel": 0,
    "reference": "docs/renders/reference/recordsRoom.png",
-   "rendered": "docs/renders/screens/records.png",
+   "rendered": "build/renders/records.png",
    "ok": true,
    "rawOk": true
   },
@@ -174,7 +117,7 @@
    "pctOver16": 0.0,
    "maxChannel": 0,
    "reference": "docs/renders/reference/craft.png",
-   "rendered": "docs/renders/screens/craft.png",
+   "rendered": "build/renders/craft.png",
    "ok": true,
    "rawOk": true
   }

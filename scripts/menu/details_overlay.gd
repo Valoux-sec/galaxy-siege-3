@@ -14,43 +14,43 @@ const SKIN := preload("res://scripts/menu/details_skin.gd")
 
 signal back_requested
 
-static var BACK_RECT := GEOMETRY.back_rect()
-static var LABEL_RECT := GEOMETRY.back_label_rect()
-static var ICON_RECT := GEOMETRY.icon_rect()
+## Géométrie locale : deux overlays ne partagent jamais le dernier layout lu.
+var back_rect := GEOMETRY.back_rect()
+var label_rect := GEOMETRY.back_label_rect()
+var icon_rect := GEOMETRY.icon_rect()
+var draw_target = null
 
 
 func sync_details_layout(layout: Node, hide_layout: bool = true) -> void:
 	## Les rectangles viennent des nœuds du layout de la scène : l'éditeur
 	## les montre et les déplace, le jeu lit leurs positions avant de
 	## dessiner. Sans nœuds (tests, captures), les valeurs du JSON restent.
-	## Même mécanisme que `HangarOverlay.sync_hud_layout`, qui en est le
-	## modèle.
-	if layout == null:
-		LABEL_RECT = GEOMETRY.back_label_rect()
-		return
-	var origin := Vector2.ZERO
-	if layout is Control:
-		origin = (layout as Control).position
-	for value in layout.get_children():
-		var control := value as Control
-		if control == null:
-			continue
-		var rect := Rect2(control.position + origin, control.size)
-		match String(control.name):
-			"BACK_RECT": BACK_RECT = rect
-			"ICON_RECT": ICON_RECT = rect
-	LABEL_RECT = GEOMETRY.back_label_rect()
-	if hide_layout:
-		layout.visible = false
+	## On repart toujours du JSON pour ne pas garder les rectangles d'un
+	## autre écran, puis le libellé suit le rectangle réel de la flèche.
+	back_rect = GEOMETRY.back_rect()
+	icon_rect = GEOMETRY.icon_rect()
+	if layout != null:
+		var origin := Vector2.ZERO
+		if layout is Control:
+			origin = (layout as Control).position
+		for value in layout.get_children():
+			var control := value as Control
+			if control == null:
+				continue
+			var rect := Rect2(control.position + origin, control.size)
+			match String(control.name):
+				"BACK_RECT": back_rect = rect
+				"ICON_RECT": icon_rect = rect
+		if hide_layout:
+			layout.visible = false
+	label_rect = GEOMETRY.back_label_rect(back_rect)
 	queue_redraw()
 
 
-var mouse_position := Vector2.ZERO
 ## Fiche construite par PlanetDetails : nom, danger, ennemis, équipage.
 var details: Dictionary = {}
 var _hover_key := ""
 var _pressed_key := ""
-var _touch_active := false
 
 
 func _ready() -> void:
@@ -58,6 +58,7 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
+	mouse_exited.connect(_clear_hover)
 	if is_inside_tree():
 		_grab_initial_focus.call_deferred()
 
@@ -73,19 +74,19 @@ func set_details(value: Dictionary) -> void:
 
 
 func _draw() -> void:
-	SKIN.draw(self, details, _hover_key)
+	## Les contrôles headless remplacent la cible pour enregistrer les appels
+	## du vrai `_draw`, sans dupliquer le chemin de dessin.
+	var target = draw_target if draw_target != null else self
+	SKIN.draw(target, details, _hover_key, back_rect, icon_rect)
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		_touch_active = false
 		var motion := event as InputEventMouseMotion
-		mouse_position = motion.position
 		_update_hover(motion.position)
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
-		_touch_active = false
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -96,7 +97,6 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 		accept_event()
 	elif event is InputEventScreenTouch:
-		_touch_active = true
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
 			_begin_press(touch.position)
@@ -105,9 +105,7 @@ func _gui_input(event: InputEvent) -> void:
 		queue_redraw()
 		accept_event()
 	elif event is InputEventScreenDrag:
-		_touch_active = true
 		var drag := event as InputEventScreenDrag
-		mouse_position = drag.position
 		_update_hover(drag.position)
 		queue_redraw()
 		accept_event()
@@ -128,16 +126,22 @@ func _update_hover(position: Vector2) -> void:
 			Audio.play_sfx(3)
 
 
+func _clear_hover() -> void:
+	if _hover_key.is_empty():
+		return
+	_hover_key = ""
+	queue_redraw()
+
+
 func _key_at(position: Vector2) -> String:
-	if BACK_RECT.has_point(position) or LABEL_RECT.has_point(position) \
-			or ICON_RECT.has_point(position):
+	if back_rect.has_point(position) or label_rect.has_point(position) \
+			or icon_rect.has_point(position):
 		return "back"
 	return ""
 
 
 func _begin_press(position: Vector2) -> void:
 	grab_focus()
-	mouse_position = position
 	_pressed_key = _key_at(position)
 	_hover_key = _pressed_key
 	if not _pressed_key.is_empty():

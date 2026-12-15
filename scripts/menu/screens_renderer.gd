@@ -55,6 +55,7 @@ func _parse_local_args() -> void:
 
 
 func _run() -> void:
+	_reset_preview_state()
 	if output_dir.is_empty():
 		output_dir = App.absolute_path("docs/renders/screens")
 	var mkdir_error := DirAccess.make_dir_recursive_absolute(output_dir)
@@ -131,6 +132,14 @@ func _run() -> void:
 		"failures": failures,
 	}))
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _reset_preview_state() -> void:
+	## Golden images reproductibles : le rendu ne dépend ni de la langue ni des
+	## réglages audio persistés dans le profil local. Les deux appels sont sans
+	## écriture disque (`persist=false`, `apply_settings` ne sauvegarde pas).
+	Localizer._apply(Localizer.DEFAULT_LANGUAGE, false)
+	Audio.apply_settings({})
 
 
 func _load_screens() -> Array:

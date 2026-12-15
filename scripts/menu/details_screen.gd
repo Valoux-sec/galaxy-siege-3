@@ -82,9 +82,15 @@ func setup(params: Dictionary) -> void:
 	var level_x := int(params.get("levelX", state.current_level.x))
 	var level_y := int(params.get("levelY", state.current_level.y))
 	details = MODEL.build(state, level_x, level_y)
+	_apply_details()
+
+
+func _apply_details() -> void:
+	## Un seul point applique la fiche aux deux couches : le texte et le décor.
 	if overlay != null:
 		overlay.set_details(details)
-	if _backdrop != null and _backdrop.has_method("set_planet"):
+	if _backdrop != null:
+		_backdrop.call("set_seed", int(details.get("seed", 0)))
 		_backdrop.call("set_planet", int(details.get("planetFrame", 0)))
 	queue_redraw()
 
@@ -125,10 +131,7 @@ func set_preview_state(value: ShipState) -> void:
 	_configured = true
 	if details.is_empty():
 		details = MODEL.build(state, state.current_level.x, state.current_level.y)
-	if overlay != null:
-		overlay.set_details(details)
-	if _backdrop != null and _backdrop.has_method("set_planet"):
-		_backdrop.call("set_planet", int(details.get("planetFrame", 0)))
+	_apply_details()
 
 
 func get_state() -> ShipState:

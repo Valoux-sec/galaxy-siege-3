@@ -272,7 +272,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 #### 3.2.10 `details` et `records`
 
-**`details` (`PlanetDetails`).** 58 nœuds, musique 41. `DetailsScreen` + `PlanetDetails` reproduisent la fiche : nom généré, niveau de danger, vidéo archivée, types d'ennemis présents avec PV, dégâts et rôle, pilotes et ingénieurs. La carte l'ouvre par son bouton info pour la planète sélectionnée. Le décor HD remplace les objets animés d'origine (`littles`, `mids`, `bc`, `aust*`, `enginer*`), qui ne sont pas rejoués.
+**`details` (`PlanetDetails`).** 58 nœuds, musique 41. `DetailsScreen` + `PlanetDetails` reproduisent la fiche : nom généré, niveau de danger, vidéo archivée, types d'ennemis présents avec PV, dégâts et rôle, pilotes et ingénieurs ; les compteurs à zéro sont masqués comme les emplacements `aust` / `enginer` d'origine. La carte l'ouvre par son bouton info pour la planète sélectionnée. Chaque ligne d'ennemi montre le corps généré du niveau (`EnemyLevelConfig.appearances`) en palette d'archive, comme `littles`, `mids` et `bc` ; le grand corps reçoit la chaîne complète `enemyHand_1..4` de l'AS3 (gabarits `Data/objects.json`, pièces 42/40 avec la frame de main tirée, racine orbitale de rayon 20, échelles, rotations, reflet `AlienPart.reflect`, bras derrière le corps dans l'ordre d'`alien_B`), et le petit, le moyen et le grand sont vérifiés au niveau 30 (emprise réelle corps + bras bornée par ligne). Les clips animés d'origine ne sont pas rejoués, et le décor HD remplace la scène SWF ; sa nébuleuse est choisie par la graine du niveau, comme `Background.seed(SEED)`.
 
 **`recordsRoom`.** 22 nœuds, records Google Play, soumission de pseudo/score. L'écran `records` existe avec des records locaux ; la soumission Google Play reste absente.
 
@@ -465,7 +465,7 @@ Les produits premium de l'APK :
 | `beamM` | `AlienBeamer` | Faisceau/attaque de contact | — | configuré | porté | Collisions et sons 29–31 |
 | `lair_link`/ray | `AlienBaseRay` | Rayon de la base | — | configuré | porté | Dégâts et son 28 |
 | `taker` | `AlieBaseTaker` | Bras/taker de la base | — | PV de base | porté | Accroche et destruction ; débris partiels |
-| `enemyHand_*` | `AlienPart` | Membres décoratifs du boss | — | — | partiel | Certaines pièces/animations manquent |
+| `enemyHand_*` | `AlienPart` | Membres décoratifs du boss | — | — | partiel | Chaîne complète (42/40, reflet, orbite 20, frame de main) dessinée en statique sur `details` ; animations et rendu de jeu simplifiés |
 | `lair_i_*`/pipes/yeux | objets | Décor de la base | — | — | partiel | Rendu statique ou partiel ; animations non toutes rejouées |
 
 ### 6.2 Formules de génération
@@ -859,7 +859,7 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | `--verify-game` | 839 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu |
 | `--verify-farm` | 156 | Faille, banque, extraction |
 | `--verify-progress` | 305 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 87 | routes, scènes, transitions, fond d'accueil, fiche de planète |
+| `--verify-screens` | 101 | routes, scènes, transitions, fond d'accueil, fiche de planète, nébuleuse seedée, équipage, corps et bras d'aliens, rectangles synchronisés et aperçu éditeur |
 | `--verify-ui-geometry` | 69 | géométrie des écrans, zones |
 | `--verify-modules` | 45 | types, niveaux, boutons, stats, libellés d'aperçu |
 | `--verify-map-nav` | 113 | 128 nœuds, verrous, liens, navigation, parallaxe, bouton info et retour de fiche |
@@ -869,7 +869,7 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 | `--verify-enemies` | 753 | formules, vagues, boss, espion, ciblage |
 | `--verify-generators` | 93 | textures, aliens, modules, roquettes |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **3 407** | **aucun échec** |
+| **Total** | **3 421** | **aucun échec** |
 
 `--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans le total.
 
@@ -880,7 +880,7 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 - `--verify-data` : 12 JSON chargés par `DataStore` (14 fichiers présents dans `Data/`), 127 objets, 11 scènes, 62 sons, 205 textures, 289 symboles, 17 modules, 140 textes EN + 140 RU, 0 référence non résolue.
 - `--audit-levels` : **128/128** niveaux, **1 408** contrôles, `failures: []` dans `docs/audit/levels.json` (le rapport imprimé ajoute `failureCount: 0`).
 - Les 128 lignes détaillées (graine, dimensions, récompense, vagues, ennemis, boss, ressources, corridor, victoire) sont dans `docs/audit/levels.csv`.
-- `--render-screens` puis `tools/compare_renders.py` (13 décembre 2026) : 13 PNG 820 × 480 régénérés, **11 comparés sur 13** ; `details` à 0,0000, huit écrans avec un écart connu. Les références par défaut sont `docs/renders/reference/` et les rendus `docs/renders/screens/` ; les anciens jeux `viewer/` et `godot/` restent disponibles localement (`viewer/` n'est pas versionné) avec `--references`/`--godot`. Les zones de portrait de `hangar`, `mapScene`, `shop` et `level1` restent exclues pour l'ancien jeu viewer ; avec les références de routes, l'écart est nul et `raw` passe aussi. `--strict` compare l'image entière.
+- Comparaison statique publiée (`tools/compare_renders.py` sur rendu frais `build/renders`, `--strict --threshold-pct 0.2`, 15 décembre 2026) : les instantanés `docs/renders/screens/` sont identiques aux rendus frais et aux références pour toutes les scènes comparées ; `farm` et `modules` sont rendus sans référence et non comparés. Le rapport `docs/renders/compare/report.json` donne **11/11 OK**, tous les écarts à 0,0000 (`report.ok = true`, `rawOk = true`, aucune erreur ; seuils `meanAbs` <= 2,0 et `pctOver16` <= 0,2 % sur l'image entière, `tool`, `command` et `note` inclus). `--render-screens --verify-screens-compare` sort en code 0 avec tous les écrans comparés OK. Les références et instantanés ont été régénérés le 15 décembre après contrôle visuel ; le rendu force la langue et l'audio par défaut sans les persister. Les références par défaut sont `docs/renders/reference/` et les rendus `docs/renders/screens/` ; les anciens jeux `viewer/` et `godot/` restent disponibles localement (`viewer/` n'est pas versionné) avec `--references`/`--godot`. Les zones de portrait de `hangar`, `mapScene`, `shop` et `level1` restent exclues pour l'ancien jeu viewer ; avec `--strict`, l'image entière est comparée.
 
 ### 13.3 Ce que ces tests ne prouvent pas
 
@@ -889,7 +889,7 @@ L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, av
 - **Pas de test IAP/Google Play** : produits et services absents.
 - **Pas d'A/B audio/vidéo** avec l'original ; 3 IDs restent non câblés (39, 41, 62), les variantes de niveau 58/60/61 étant désormais jouées.
 - **Pas de test de la sauvegarde originale** : le format SharedObject n'est pas importé.
-- Les captures applicatives de `docs/renders/captures/` datent de passes antérieures ; les rendus statiques et leurs rapports ont été régénérés le 13 décembre 2026, et les `verify-report.json` réécrits par `tools/verify_all.sh` lors de la passe du 14 décembre 2026.
+- Les captures applicatives de `docs/renders/captures/` datent de passes antérieures ; les rendus statiques et leurs références ont été régénérés le 15 décembre 2026 après contrôle visuel, et les `verify-report.json` ont été réécrits par `tools/verify_all.sh` lors des passes du 14 et du 15 décembre 2026. `--verify-game` et `--verify-enemies` ont été rejoués le 15 après le refactor `EnemyLevelConfig`.
 - Le rapport de rendu ennemi (`docs/renders/enemies/render-report.json`) est un correctif ciblé de `boss-niveau127` appliqué à un rapport antérieur ; il ne prouve pas un rendu complet.
 
 ### 13.4 Commandes
@@ -904,10 +904,10 @@ GODOT="${GODOT:-godot}"
 "$GODOT" --headless --path . -- --verify-data
 "$GODOT" --headless --path . -- --audit-levels
 
-# Rendus statiques et comparaison (fenêtre Godot, pas de --headless)
-"$GODOT" --path . -- --render-screens=docs/renders/screens
-python tools/compare_renders.py          # ou : py tools/compare_renders.py
-python tools/compare_renders.py --strict # image entière, sans zone portrait
+# Rendu frais et comparaison publiée (fenêtre Godot, pas de --headless)
+"$GODOT" --path . -- --render-screens=build/renders
+python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
+  --note "Références et instantanés régénérés après contrôle visuel ; langue et audio par défaut forcés dans le rendu."
 
 # Toutes les suites dérivées (Godot est auto-détecté par le script)
 bash tools/verify_all.sh

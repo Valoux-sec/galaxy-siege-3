@@ -9,12 +9,13 @@ const PLANET_TEXTURE := 96
 const MOON_FRAME := 4
 ## La fiche occupe la gauche : la planète générée reste seule à droite.
 const MAIN_CENTER := Vector2(590, 250)
-## 210 px de scène : la source HD de la planète (449 px) reste nette à 1080p.
+## 200 px de scène : la source HD de la planète (449 px) reste nette à 1080p.
 const MAIN_SIZE := 200.0
 const MOON_CENTER := Vector2(736, 104)
 const MOON_SIZE := 76.0
-## `Nebula Blue` : la même famille de fonds que les niveaux et la carte.
-const NEBULA_LEVEL := 8
+## La graine du niveau choisit la nébuleuse, comme `Background.seed(SEED)`
+## dans `PlanetDetails.onShow` : le fond n'est plus fixe, et deux graines
+## différentes peuvent choisir deux nébuleuses différentes.
 const TILE_SIZE := 512.0
 const NEBULA_SOURCE_MAX := 2048
 const GRID_STEP := 64.0
@@ -24,8 +25,26 @@ const VEIL_COLOR := Color(0.02, 0.04, 0.08, 0.20)
 
 var _glow_texture: GradientTexture2D = null
 var _nebula_texture: ImageTexture = null
+## Graine du niveau (`GameplayScene.xyToSeed`), appliquée par `set_seed`.
+var seed_value := 0
+## Index réellement chargé, pas seulement recalculé depuis la graine.
+var nebula_index := -1
 ## Image de la planète lue sur la carte (LevelSelector.init).
 var planet_frame := 0
+
+
+func set_seed(value: int) -> void:
+	## `PlanetDetails.onShow` : `bg.seed(SEED)` avec `SEED = xyToSeed(lX, lY)`.
+	var next := maxi(0, value)
+	if next == seed_value and _nebula_texture != null:
+		return
+	seed_value = next
+	_nebula_texture = _make_nebula_texture()
+	queue_redraw()
+
+
+func current_nebula_index() -> int:
+	return nebula_index
 
 
 func set_planet(frame: int) -> void:
@@ -58,8 +77,11 @@ func _make_glow_texture() -> GradientTexture2D:
 
 func _make_nebula_texture() -> ImageTexture:
 	## Même préparation que le fond des niveaux : source bornée à 2048 px et
-	## mipmaps, pour un fond 1080p lisse et sans scintillement.
-	var source := HangarAssets.nebula_art(NEBULA_LEVEL)
+	## mipmaps, pour un fond 1080p lisse et sans scintillement. La graine sert
+	## de clé de décor : approximation discrète du décor seedé AS3
+	## (`Random.seed(SEED)`).
+	nebula_index = HangarAssets.nebula_index(seed_value)
+	var source := HangarAssets.nebula_art(seed_value)
 	if source == null:
 		return null
 	var image := source.get_image()

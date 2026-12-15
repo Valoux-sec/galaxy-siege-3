@@ -35,9 +35,9 @@ func _exit_tree() -> void:
 func _refresh() -> void:
 	if not Engine.is_editor_hint():
 		return
-	_ensure_backdrop()
 	if not preview_details:
 		_remove_preview()
+		_remove_backdrop()
 		return
 	_ensure_backdrop()
 	_ensure_preview()
@@ -51,16 +51,16 @@ func _ensure_preview() -> void:
 		return
 	_preview = DetailsOverlay.new()
 	_preview.name = "Preview"
-	# L'aperçu ne doit jamais capter les clics de l'éditeur.
-	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_preview)
+	# `_ready()` remet le filtre à STOP : on l'ignore après l'ajout pour que
+	# l'aperçu ne capte jamais les clics de l'éditeur.
+	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _remove_preview() -> void:
 	if _preview != null and is_instance_valid(_preview):
 		_preview.queue_free()
 	_preview = null
-	_remove_backdrop()
 
 
 func _ensure_backdrop() -> void:

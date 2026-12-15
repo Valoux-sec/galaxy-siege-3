@@ -105,6 +105,23 @@ static func tileset_index(galaxy_seed: int) -> int:
 	return int(float(draw) / 117.0) % TILESET_TEXTURE_IDS.size()
 
 
+static func grayscale(matrix: Array) -> Array:
+	## Galaxy.aplyColorsToTexture : matrice d'archive quand `isGrayScale` est
+	## vrai (fiche de planète). Les lignes 0/1/2 sont moyennées puis
+	## recombinées en gris-vert, comme dans l'original.
+	if matrix.size() < 15:
+		return matrix.duplicate()
+	var r := (float(matrix[0]) + float(matrix[5]) + float(matrix[10])) / 3.0
+	var g := (float(matrix[1]) + float(matrix[6]) + float(matrix[11])) / 3.0
+	var b := (float(matrix[2]) + float(matrix[7]) + float(matrix[12])) / 3.0
+	return [
+		r * 0.5, g * 0.5, b * 0.5, 0.0, 0.0,
+		r * 2.0, g * 2.0, b * 2.0, 0.0, 0.0,
+		r * 0.5, g * 0.5, b * 0.5, 0.0, 0.0,
+		0.0, 0.0, 0.0, 1.0, 0.0,
+	]
+
+
 static func alien(galaxy_seed: int) -> Array:
 	## Galaxy.recreateTextures : Random.seed(SEED + 1332), puis 6 rnd() pour
 	## la matrice de fond, 1 g() pour le tileset, puis 9 rnd() pour aliensColor.
