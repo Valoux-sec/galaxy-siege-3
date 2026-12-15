@@ -37,7 +37,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 | 10 | **Son 1 sans animation, son 41 absent** | 59 IDs câblés, 3 non câblés (39, 41, 62). Le son 1 est joué à l'obtention de `WINNER` et à la sélection d'une carte, mais la notification animée n'existe pas ; le son 41 dépend de `details` ; 58/60/61 sont désormais joués par `GameScreen` selon `niveau % 3` ; seul 62 est réellement inutilisé. | Moyen |
 | 11 | **Sauvegarde non compatible SharedObject** | Format JSON `gs3.ship/1` avec `.tmp/.bak`, plus robuste mais non importable directement depuis l'APK. | Moyen |
 | 12 | **Terrain et RNG approximés** | Bruit fBm Perlin Godot au lieu du `perlinNoise` Flash ; RNG AS3 variante B validée sur tests, pas contre toutes les sorties Flash. | Moyen |
-| 13 | **Android non exécuté sur appareil** | APK release/debug et AAB signé construits ; l'AAB historique n'est plus conservé. Aucun test réel de tactile, IAP, cycle de vie ou performance. | Risque de validation |
+| 13 | **Android non exécuté sur appareil** | APK et AAB historiques (1er décembre 2026) et AAB/APK universel release (15 décembre 2026, package `voidframe.apk`) présents et signés avec une clé de test ; pas d'APK debug ; aucun test réel de tactile, cycle de vie ou performance. | Risque de validation |
 | 14 | **Atelier sans animation d'origine** | La fabrication fonctionne (R/G/B, ingénieurs, formules), mais la présentation animée de `CraftRoom` n'est pas rejouée. | Moyen |
 
 ### 0.3 Ce que ce document n'est pas
@@ -801,29 +801,33 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 | Multijoueur | non (classement seulement) | non |
 | Cloud | non | non |
 | Export Windows | — | `GalaxySiege3.exe`, x86_64, PCK embarqué |
-| Export Android | APK/AAB AIR | APK Godot (release et debug) et AAB signé, minSdk 24, targetSdk 36, armv7 + arm64 ; AAB historique absent |
+| Export Android | APK/AAB AIR | APK et AAB Godot signés avec une clé de test, minSdk 24, targetSdk 36, armv7 + arm64 ; pas d'APK debug ; nouvel AAB release et APK universel release dérivé du 15 décembre 2026, signés avec une clé de test locale hors dépôt |
 | Signature Android | build original | APK Signature Scheme v2, certificat de test vérifié |
 | Version | — | `0.10.0` |
 
-### 12.2 Builds et artefact historique
+### 12.2 Builds et artefacts
 
-| Fichier | Taille | Date | État |
-|---|---:|---|---|
-| `GalaxySiege3.exe` (racine) | 132 867 072 o | 6 décembre 2026 | build courant avec les châssis de module par niveau (châssis 44 : `base.png` niveau 1, `baseniveau2..10.png` niveaux 2 à 10, réduits à 156×150 au chargement) ; neuf châssis contrôlés à l'échelle 3× (conformité à la source vérifiée dans l'éditeur), niveau 37 ramené au châssis 10 ; build précédent 132 858 688 o / `8f970db…` remplacé ; hash `d365a9339288da911e664e6dce24f8aa69d4d74ef8924ac300737f6e158bbfdb` |
-| `build/android/GalaxySiege3-0.10.0.apk` | 165 013 263 o | 5 décembre 2026 | construit, signature v2 vérifiée, non exécuté sur appareil |
-| `build/android/GalaxySiege3-0.10.0-debug.apk` | 178 207 956 o | 5 décembre 2026 | construit, non exécuté sur appareil |
-| `build/android/GalaxySiege3-0.10.0.aab` (courant) | 68 482 592 o | 5 décembre 2026 | signé, `jarsigner` et `bundletool validate` code 0 ; non exécuté |
-| `build/android/GalaxySiege3-0.10.0.aab` (historique) | 64 030 157 o | 1er décembre 2026 | absent du dossier |
+| Fichier | Taille | SHA-256 | Date | État |
+|---|---:|---|---|---|
+| `GalaxySiege3.exe` (racine) | 132 867 072 o | `d365a9339288da911e664e6dce24f8aa69d4d74ef8924ac300737f6e158bbfdb` | 6 décembre 2026 | build avec les châssis de module par niveau ; hash et taille dans `audit/RELEASE.md` |
+| `build/android/GalaxySiege3-0.10.0.apk` | 161 775 388 o | `ad56fee1caf8a7eea4ef1780ac9b9ff16c550d9acabb6f72966c22b831e73b1e` | 1er décembre 2026 | présent, signature v2 valide avec clé de test ; contient encore les tests du 1er décembre ; non exécuté sur appareil |
+| `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` | 1er décembre 2026 | présent, contrôle statique du 1er décembre ; non revalidé le 15 décembre (`jarsigner` et `bundletool` absents), non réexporté ni soumis ; non exécuté |
+| `build/android/GalaxySiege3-0.10.0-release.aab` | 203 985 050 o | `fa761d26fd89c9c19a88c4fdaeaf0d267a990ab1fde8bee8adf03a8c0bfaf39d` | 15 décembre 2026 | présent, signé avec une nouvelle clé de test locale hors dépôt, package `voidframe.apk`, contrôles statiques `bundletool`/`jarsigner`/`apksigner` OK, sans scripts de test ; non exécuté sur appareil |
+| `build/android/GalaxySiege3-0.10.0-release.apk` | 304 204 136 o | `24a800b746974457df3ae89fa8d6e131cd383e4c5e5d94c192df3dcd5890b992` | 15 décembre 2026 | présent, APK universel dérivé de l'AAB release, signé avec la même clé de test locale hors dépôt, package `voidframe.apk`, contrôles statiques `aapt`/`apksigner`/`zipalign` OK, sans scripts de test ; destiné aux tests d'installation hors Play Console, non installé sur appareil |
+| `build/android/GalaxySiege3-0.10.0-debug.apk` | absent | — | — | absent du dossier au 15 décembre 2026 |
+
+Seuls les APK et l'AAB listés ci-dessus sont présents dans `build/android/` au
+15 décembre 2026.
 
 ### 12.3 Manifeste Android
 
 | Élément | Original (`apktool/AndroidManifest.xml`) | Reconstruction (`export_presets.cfg`) |
 |---|---|---|
-| Package | `air.com.myplayyard.gs3` | `com.myplayyard.gs3.reconstruction` |
+| Package | `air.com.myplayyard.gs3` | `voidframe.apk` |
 | Version | `v1.1.0` (`versionCode 1001000`) | `0.10.0` (`version/code 1000`) |
 | SDK | min 9 / target 26 | min 24 / target 36 |
 | Permissions | `WRITE_EXTERNAL_STORAGE`, `com.android.vending.BILLING`, `INTERNET` | aucune permission métier déclarée ; `permissions/internet=false`, `custom_permissions` vide |
-| Features | `android.hardware.touchscreen.multitouch` requis | aucune contrainte explicite |
+| Features | `android.hardware.touchscreen.multitouch` requis | `android.hardware.faketouch` implicite (`aapt`, feature par défaut) ; le manifeste déclare `uses-feature android:glEsVersion=0x30000` requis |
 | Activité | `.AppEntry`, `screenOrientation=user`, `autoOrients=true`, `aspectRatio=landscape`, plein écran, `hardwareAccelerated=false` | activité Godot standard, orientation capteur paysage (`window/handheld/orientation=4`) |
 | ANE / composants natifs | `AndroidIAB`, `GoogleGames`, `GoogleServices`, `RateBox`, provider `CameraUIProvider` | aucune |
 | Meta Google Play | `APP_ID=130856664331`, `gms.version=4452000` | aucune |
@@ -842,9 +846,11 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 - sélecteur de langue ;
 - import de sauvegarde SharedObject complète.
 
-### 12.5 Android : construit mais non validé
+### 12.5 Android : artefacts présents, non validés en exécution
 
-L'APK release et l'APK debug sont des builds Godot signés, en mode immersif, avec les architectures `armeabi-v7a` et `arm64-v8a`. La signature v2 de l'APK release et son certificat de test ont été vérifiés ; l'AAB courant est signé et validé structurellement, tandis que l'AAB historique n'est plus conservé. **Aucun appareil ou émulateur n'a été utilisé dans cette passe** : le tactile, le cycle de vie, les performances, les permissions et l'absence d'IAP ne sont pas validés en conditions réelles. Un build qui existe n'est pas un build qui fonctionne.
+L'APK présent (`build/android/GalaxySiege3-0.10.0.apk`, 1er décembre 2026) est un build Godot signé avec une clé de test ; sa signature v2 et son certificat ont été vérifiés statiquement. Il n'y a ni APK debug, ni keystore release de production ; le preset `Android AAB Release` corrigé a été exporté le 15 décembre 2026 avec une nouvelle clé de test locale (voir ci-dessous). L'AAB présent date aussi du 1er décembre et conserve son contrôle statique d'origine ; il n'a pas été revalidé avec `jarsigner`/`bundletool`, absents de l'environnement, ni soumis à Google Play. **Aucun appareil ou émulateur n'a été utilisé** : le tactile, le cycle de vie, les performances, les permissions et l'absence d'IAP ne sont pas validés en conditions réelles. Un build qui existe n'est pas un build qui fonctionne.
+
+Le 15 décembre 2026, une nouvelle clé de test locale créée hors dépôt a permis d'exporter `build/android/GalaxySiege3-0.10.0-release.aab` (203 985 050 o, SHA-256 `fa761d26fd89c9c19a88c4fdaeaf0d267a990ab1fde8bee8adf03a8c0bfaf39d`, package `voidframe.apk`), contrôlé statiquement (`bundletool`, `jarsigner`, `apksigner` sur l'APK universel dérivé) et sans scripts de test ; il n'a pas été testé sur appareil et n'a pas encore été soumis à Google Play. Les artefacts historiques du 1er décembre conservent `com.myplayyard.gs3.reconstruction`. La clé perdue de l'APK du 1er décembre n'est pas remplacée : la nouvelle clé de test ne peut pas mettre à jour une installation signée avec l'ancienne. Un APK universel release `GalaxySiege3-0.10.0-release.apk` (304 204 136 o, SHA-256 `24a800b746974457df3ae89fa8d6e131cd383e4c5e5d94c192df3dcd5890b992`, package `voidframe.apk`) est aussi dérivé de cet AAB avec `bundletool` et signé avec la même clé de test locale, pour tester l'installation hors Play Console ; il est contrôlé statiquement et n'a pas été installé sur appareil.
 
 ---
 

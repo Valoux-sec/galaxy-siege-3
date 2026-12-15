@@ -96,16 +96,19 @@ Godot 4.7.2.stable.official.ed1daf0bf.
 | Plateforme | Fichier | Taille | SHA-256 |
 | --- | --- | ---: | --- |
 | Windows x86_64 (artefact historique, remplacé sur place) | `build/windows/GalaxySiege3.exe` | 120 953 976 o | `79b7905b517ba05848b88580f851d333ade426652337aa115e1c0e464c232964` |
-| Android APK (remplacé le 5 décembre 2026) | `build/android/GalaxySiege3-0.10.0.apk` | 161 775 388 o | `ad56fee1caf8a7eea4ef1780ac9b9ff16c550d9acabb6f72966c22b831e73b1e` |
-| Android AAB (absent du dossier) | `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
+| Android APK (présent localement, daté du 1er décembre 2026) | `build/android/GalaxySiege3-0.10.0.apk` | 161 775 388 o | `ad56fee1caf8a7eea4ef1780ac9b9ff16c550d9acabb6f72966c22b831e73b1e` |
+| Android AAB (présent localement, daté du 1er décembre 2026) | `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
+| Android AAB release (présent localement, 15 décembre 2026) | `build/android/GalaxySiege3-0.10.0-release.aab` | 203 985 050 o | `fa761d26fd89c9c19a88c4fdaeaf0d267a990ab1fde8bee8adf03a8c0bfaf39d` |
+| Android APK universel release (présent localement, 15 décembre 2026) | `build/android/GalaxySiege3-0.10.0-release.apk` | 304 204 136 o | `24a800b746974457df3ae89fa8d6e131cd383e4c5e5d94c192df3dcd5890b992` |
 
 Les sources du 1er décembre 2026 correspondaient à ces artefacts. L'exe Windows
-est autonome (PCK intégré). Les artefacts Windows et APK de cette ligne ont été
-remplacés sur place le 5 décembre 2026 ; leurs hashes restent conservés comme
-référence historique. L'AAB historique du 1er décembre n'est plus conservé,
-tandis que l'AAB courant du 5 décembre a été produit localement dans
-`build/android/` (non versionné). `build/` n'est pas versionné ; le build
-courant et son hash sont dans le premier tableau de ce document.
+est autonome (PCK intégré) ; son remplacement relève des builds Windows. Dans
+`build/android/`, les fichiers présents au 15 décembre 2026 sont l'APK et
+l'AAB du 1er décembre listés ci-dessus, ainsi que l'AAB release et l'APK
+universel release du 15 décembre 2026 ; les fichiers Android de la passe du
+5 décembre (APK 165 013 263 o, APK debug 178 207 956 o, AAB 68 482 592 o) ne
+sont plus conservés. `build/` n'est pas versionné ; l'état Android présent est
+détaillé dans [`ANDROID.md`](ANDROID.md).
 
 ## 2. Métadonnées
 
@@ -120,42 +123,58 @@ courant et son hash sont dans le premier tableau de ce document.
 
 ### Android
 
-- package : `com.myplayyard.gs3.reconstruction`
+- package : `voidframe.apk` (AAB et APK universel release du 15 décembre 2026 ; APK historique du 1er décembre : `com.myplayyard.gs3.reconstruction`)
 - `versionCode` : `1000`
 - `versionName` : `0.10.0`
 - minSdk 24, targetSdk 36, compileSdk 36
 - architectures : `arm64-v8a`, `armeabi-v7a`
 - orientation : paysage utilisateur (`0xb`)
 - `allowBackup=false`
-- signature : APK Signature Scheme v2, 1 signataire
-- certificat APK release courant : `CN=Galaxy Siege 3 Reconstruction, O=MyPlayYard, C=FR`
-- empreinte SHA-256 du certificat courant :
-  `777cb3ce08e6590b95586f08c04b99b960be58ab8e0c1d6f93410f2971554eb1`
-- certificat historique du 1er décembre :
+- APK présent (1er décembre 2026) : signature APK Signature Scheme v2 valide,
+  1 signataire (vérifié par `apksigner` le 15 décembre 2026) ; pas d'APK debug
+- certificat de l'APK présent (clé de test) :
+  `CN=Galaxy Siege 3 Reconstruction, OU=Build, O=MyPlayYard, L=Local, ST=Local, C=FR`,
+  empreinte SHA-256
   `dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30`
-- AAB courant : JAR signé (`jarsigner -verify` code 0), `bundletool validate`
-  code 0, même certificat de test ; non soumis à Google Play
-- AAB historique : `bundletool validate` code 0, `jarsigner -verify` code 0 ;
-  fichier actuellement absent
+- APK release universel présent (15 décembre 2026) :
+  `build/android/GalaxySiege3-0.10.0-release.apk` (304 204 136 o, SHA-256
+  `24a800b746974457df3ae89fa8d6e131cd383e4c5e5d94c192df3dcd5890b992`, package
+  `voidframe.apk`), dérivé de l'AAB release, signature v2 + v3 valide,
+  1 signataire ; certificat SHA-256
+  `8a0ea4e914b215e7931da0d4c5bc0534bf934589b7d551f9382e8163b61aa64a`, identique
+  à la clé de test de l'AAB release
+- AAB présent (1er décembre 2026) : non revalidé le 15 décembre 2026
+  (`jarsigner` et `bundletool` sont absents de l'environnement), non réexporté,
+  non soumis à Google Play
+- passe Android du 5 décembre 2026 (archive, fichiers absents du dossier) :
+  certificat `777cb3ce08e6590b95586f08c04b99b960be58ab8e0c1d6f93410f2971554eb1`,
+  AAB de 68 482 592 o validé à cette date ; ces valeurs ne décrivent pas les
+  fichiers présents
 
 Le certificat Android est un **certificat de test**, pas une identité de
-production Play Store. L'AAB historique n'a pas été soumis à Google Play.
+production Play Store. L'AAB présent n'a pas été soumis à Google Play.
 
 ## 3. Contenu et intégrité
 
-- 808 fichiers `.ctex` dans l'APK courant ;
-- `assets/Data/levels.json` identique à la source :
-  `94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470` ;
+- 804 fichiers `.ctex` dans l'APK présent du 1er décembre 2026 ;
+- `assets/Data/levels.json` embarqué dans l'APK présent (3813 o) :
+  `2f6faaaac12ac033c82a07a7c8201e97b83fbbcd47b2a8c71e8fe366c6bdec52` ;
+  il diffère de la source courante `Data/levels.json` (3865 o,
+  `94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470`) :
+  l'APK du 1er décembre n'intègre pas les données ultérieures ;
 - aucun `build/validation`, `docs/`, `apk-work/`, `android/`, `tools/`,
   keystore ou `signing.env` détecté dans l'APK ;
 - captures Windows versionnées : `docs/audit/captures/step10/` (12 PNG) et
   copies de référence `docs/renders/step10/` (3 captures finales + 2 sources) ;
-- `build/BUILD-INFO.txt`, `build/SHA256SUMS.txt` et `build/README.txt` sont
-  mis à jour pour cette version.
+- les fichiers `build/BUILD-INFO.txt`, `build/SHA256SUMS.txt` et
+  `build/README.txt` présents localement sont des métadonnées de passes
+  antérieures ; ils ne décrivent pas le build courant du 15 décembre 2026.
 
-Les scripts de test sont préchargés par `main.gd` et restent compilés dans
-l'exe et l'APK ; ils ne sont pas accessibles depuis l'interface. C'est une
-dette technique documentée, pas la présence des dossiers de développement.
+> **Archive du 5 décembre 2026.** À cette date, les scripts de test étaient
+> préchargés par `main.gd` et restaient compilés dans l'exe et l'APK. Depuis,
+> `main.gd` charge les suites à la demande et les presets release Windows/AAB
+> les excluent ; le nouvel AAB release et l'APK release du 15 décembre 2026
+> n'en contiennent plus.
 
 ## 4. Validation associée
 
@@ -166,7 +185,7 @@ dette technique documentée, pas la présence des dossiers de développement.
 | Scènes statiques | **11/11** sous seuils — 11 rendus régénérés puis comparés le 5 décembre 2026 ; 4 zones portrait exclues des seuils, métriques brutes dans `raw` ; mesure distincte des suites logiques |
 | Windows | binaire courant : `--verify-game` 528/528, `--verify-hangar-ui` 274/274, `--verify-modules` 43/43 et `--verify-ship` 194/194, code 0 ; `--verify-data` 12 JSON, 0 référence non résolue ; `--verify-screens` rejoué sur ce binaire : 40 contrôles, 5 échecs menu/trophées hors châssis (chantier utilisateur en cours, à qualifier) ; capture réelle du menu vérifiée en 1280 × 720, 1920 × 1080, 1536 × 960 et 1920 × 1111 |
 | Sauvegarde Windows | JSON valide, profil neuf, corruption `.bak` récupérée |
-| APK release/debug + AAB | contrôles statiques et signatures OK ; AAB courant validé par `jarsigner` et `bundletool` |
+| APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
 La ligne « Suites logiques courantes » décrit l'état courant du dépôt, pas

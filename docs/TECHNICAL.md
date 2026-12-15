@@ -675,64 +675,88 @@ fonctionnalité accessible par l'interface.
 
 ### Android
 
-Prérequis installés localement : Temurin JDK 21, Android SDK platform
-36/build-tools 36.1.0, platform-tools et modèle de build Android de Godot.
-Les variables utilisateur sont persistées ; redémarrer Godot après leur
-création pour que l'éditeur les voie. Ne jamais committer le keystore ni son
-mot de passe :
+Les artefacts historiques de `build/android/` datent du **1er décembre 2026** :
+`GalaxySiege3-0.10.0.apk` (161 775 388 o, SHA-256
+`ad56fee1caf8a7eea4ef1780ac9b9ff16c550d9acabb6f72966c22b831e73b1e`) et
+`GalaxySiege3-0.10.0.aab` (64 030 157 o, SHA-256
+`faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d`). Ils sont
+conservés tels quels (épinglés par `tools/check_docs.py`) et contiennent
+encore les scripts de test. Il n'y a ni APK debug, ni
+`build/android/BUILD-INFO.txt`/`SHA256SUMS.txt`.
+
+Le **15 décembre 2026**, une nouvelle clé de test locale (alias `galaxysiege`,
+RSA 4096, DN `CN=Galaxy Siege 3 Reconstruction, OU=Build, O=MyPlayYard, L=Local, ST=Local, C=FR`,
+empreinte SHA-256 `8a0ea4e914b215e7931da0d4c5bc0534bf934589b7d551f9382e8163b61aa64a`)
+a été créée hors dépôt dans `%LOCALAPPDATA%\Android\keystores` (mot de passe
+dans le fichier voisin), car le keystore release d'origine est perdu. Elle a
+servi à exporter `build/android/GalaxySiege3-0.10.0-release.aab`
+(203 985 050 o, SHA-256
+`fa761d26fd89c9c19a88c4fdaeaf0d267a990ab1fde8bee8adf03a8c0bfaf39d`, package `voidframe.apk`) :
+manifeste en paysage utilisateur (`screenOrientation="11"`), minSdk 24,
+targetSdk 36, `arm64-v8a` + `armeabi-v7a`, 17/17 fichiers `Data` identiques
+aux sources, sans script de test, renderer ni `screen_layout_audit`. Contrôles
+statiques : `bundletool validate`, `jarsigner -verify`, et `apksigner verify`
+(v2 + v3) sur l'APK universel dérivé par `bundletool build-apks`. Aucun
+appareil ou émulateur n'a permis de l'exécuter ; cette clé de test ne peut pas
+mettre à jour une installation signée avec l'ancienne clé et n'est pas une clé
+Google Play.
+
+Un APK universel release `build/android/GalaxySiege3-0.10.0-release.apk`
+(304 204 136 o, SHA-256
+`24a800b746974457df3ae89fa8d6e131cd383e4c5e5d94c192df3dcd5890b992`, package `voidframe.apk`)
+est dérivé de cet AAB avec `bundletool build-apks --mode=universal` et signé
+avec la même clé de test locale : `aapt` confirme `voidframe.apk`, versionCode
+1000, versionName 0.10.0, minSdk 24, targetSdk 36, `arm64-v8a` + `armeabi-v7a` ;
+`apksigner` valide les schémas v2 et v3 (1 signataire, certificat
+`8a0ea4e914b215e7931da0d4c5bc0534bf934589b7d551f9382e8163b61aa64a`) et
+`zipalign` confirme l'alignement. Cet APK sert à tester l'installation hors
+Play Console ; il n'a pas été installé sur appareil.
+
+Pour régénérer `build/android/GalaxySiege3-0.10.0-release.apk` depuis l'AAB
+release avec la même clé de test locale :
 
 ```bash
-export JAVA_HOME="$LOCALAPPDATA/Android/jdk-21"
+bash tools/export_android_apk.sh
+```
+
+Le script lit le mot de passe hors dépôt, appelle `bundletool build-apks
+--mode=universal`, vérifie le package `voidframe.apk` et la signature avec
+`apksigner`, puis remplace l'APK seulement si ces contrôles passent. Le jar
+`bundletool` est cherché dans `BUNDLETOOL_JAR` ou, par défaut, dans
+`%LOCALAPPDATA%\Temp\godot_export_setup\bundletool.jar`.
+
+Le preset **`Android AAB Release`** (`[preset.4]`) exclut les tests et outils
+de développement (dont `scripts/menu/screen_layout_audit.gd`) ;
+`tools/export_android_aab.sh` l'utilise, lit le mot de passe hors dépôt et
+écrit par défaut `build/android/GalaxySiege3-0.10.0-release.aab` sans écraser
+l'AAB historique. Les presets `Android APK` et `Android AAB` restent les
+variantes de développement. Prérequis attendus : JDK 21 (cherché dans
+`%LOCALAPPDATA%\Android\jdk-21` puis `C:/Program Files/Java/jdk-21`), Android
+SDK platform 36/build-tools 36.1.0, platform-tools et modèle de build Android
+de Godot. Ne jamais committer le keystore ni son mot de passe. Commande :
+
+```bash
 export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 export GRADLE_OPTS="-Dorg.gradle.daemon=false"
-export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$LOCALAPPDATA/Android/keystores/galaxy-siege-release.keystore"
-export GODOT_ANDROID_KEYSTORE_RELEASE_USER="galaxysiege"
-export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$LOCALAPPDATA/Android/keystores/galaxy-siege-release-password.txt")"
-
-"$GODOT" --headless --path . \
-  --export-release "Android APK" build/android/GalaxySiege3-0.10.0.apk
-"$GODOT" --headless --path . \
-  --export-debug "Android APK" build/android/GalaxySiege3-0.10.0-debug.apk
-"$GODOT" --headless --path . \
-  --export-release "Android AAB" build/android/GalaxySiege3-0.10.0.aab
+GODOT="$PWD/tools/godot/Godot_v4.7.2-stable_win64_console.exe" bash tools/export_android_aab.sh
 ```
 
-L'AAB signé utilise le même keystore release. Si Gradle échoue sur
+L'AAB signé utilise ce keystore local. Si Gradle échoue sur
 `android/build/res/*.webp.import`, créer `android/build/.gdignore` et supprimer
 les fichiers `.import` générés dans `android/build` : Godot ne doit pas importer
-le template Android. Ces fichiers sont locaux et ignorés par Git. Le script
-`tools/export_android_aab.sh` applique ces préparatifs, lit le mot de passe
-hors dépôt et lance l'export ; passer `GODOT=/chemin/vers/godot` si Godot n'est
-pas dans le `PATH`.
+le template Android. Ces fichiers sont locaux et ignorés par Git.
 
-`GRADLE_OPTS` sans daemon est nécessaire pour que Godot rende la main après
-`[DONE] export`. La validation a utilisé une clé de **test locale** (DN
-`CN=Galaxy Siege 3 Reconstruction`), pas une identité de production. Le
-keystore et le mot de passe sont dans
-`%LOCALAPPDATA%\Android\keystores` ; les sauvegarder pour pouvoir signer les
-mises à jour. Le mot de passe est aussi dans les variables d'environnement
-utilisateur, et non dans ce dépôt.
+L'APK présent contient encore les scripts de test du 1er décembre ; son
+contenu statique (804 `.ctex`, `assets/Data/levels.json` embarqué de 3813 o,
+SHA-256 `2f6faaaac12ac033c82a07a7c8201e97b83fbbcd47b2a8c71e8fe366c6bdec52`,
+différent de la source courante `94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470`)
+documente cet artefact historique, pas un nouvel export.
 
-Contrôles :
-
-```bash
-export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
-"$ANDROID_HOME/build-tools/36.1.0/aapt.exe" dump badging \
-  build/android/GalaxySiege3-0.10.0.apk
-"$ANDROID_HOME/build-tools/36.1.0/apksigner.bat" verify --verbose --print-certs \
-  build/android/GalaxySiege3-0.10.0.apk
-```
-
-Les deux APK contiennent **808 `.ctex`** et `assets/Data/levels.json` avec le
-SHA-256 source ; l'AAB courant en contient 812 :
-
-```
-94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470
-```
-
-Les empreintes des deux APK, de l'AAB et de la clé de test sont consignées dans
-`build/android/BUILD-INFO.txt` et `build/android/SHA256SUMS.txt`.
+Les contrôles statiques et les limites sont détaillés dans
+[`audit/ANDROID.md`](audit/ANDROID.md). Les empreintes du présent APK et du
+présent AAB sont aussi dans [`audit/ANDROID.md`](audit/ANDROID.md) et
+[`audit/RELEASE.md`](audit/RELEASE.md) (section historique du 1er décembre).
 
 ## 6. Qualité et dettes techniques
 
