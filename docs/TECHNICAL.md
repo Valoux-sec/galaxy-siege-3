@@ -143,9 +143,14 @@ entre-temps (plus de 600 ms mesurés).
   est la source unique, `TerrainGenerator.tileset_index` le stocke par niveau
   (exposé dans `summary()`), et `GameView._draw_terrain` dessine l'atlas
   correspondant. Les PNG HD de ces atlas sont rognés par l'export : les
-  cadres sont découpés sur la grille logique 8 × 2 de 64 px × zoom, et la
-  partie transparente hors du PNG rogné est omise sans décaler la tuile.
-  La Faille n'a pas de tirage : `Tiles_s1` y reste utilisé.
+  cadres sont découpés sur la grille logique 8 × 2 de 64 px × zoom. FFDec
+  recadre chaque atlas sur son contenu : le bord de la feuille 512 × 128
+  d'origine est décalé par rapport au PNG, d'une valeur propre à chaque
+  tileset (`TERRAIN_ATLAS_CROPS`, y compris vers le haut ou le bas). `GameView`
+  remet ce décalage dans le cadre source avant de couper hors du PNG, pour que
+  chaque cadre de 64 px (case de 50 px + 7 px de débord) retombe pile sur sa
+  case et que les tuiles à bosse s'alignent sur les tuiles carrées. La Faille
+  n'a pas de tirage : `Tiles_s1` y reste utilisé.
 - **Combat** : `GameController` orchestre état, vaisseau, ennemis, boss,
   collisions, ressources et récompenses. `EnvironmentController` garde chaque
   objet au sol entièrement dans l'espace libre : le butin lâché ou relâché

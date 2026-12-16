@@ -22,6 +22,13 @@ const TILE_DRAW := 64.0
 ## sur la taille réelle du PNG (sinon les cadres glissent et se coupent).
 const TERRAIN_ATLAS_COLUMNS := 8
 const TERRAIN_TILE_SOURCE := 64.0
+## Décalage (px logiques) entre le bord gauche/haut de la feuille 512 × 128
+## d'origine et le PNG exporté par FFDec, pour Tiles_s1..s4. L'export recadre
+## chaque atlas sur son contenu : sans ce recalage, les tuiles glissent par
+## rapport aux cases de 50 px (bords des tuiles à bosse décalés des carrées).
+const TERRAIN_ATLAS_CROPS := [
+	Vector2(5.5, 0.0), Vector2(6.0, 1.0), Vector2(5.5, -2.5), Vector2(4.95, 5.3),
+]
 ## Les sprites de modules viennent du jeu d'origine, où le vaisseau pointe
 ## vers la droite. En jeu il pointe vers le haut : on compense d'un quart de
 ## tour vers la gauche. Les flammes ont déjà leur propre compensation.
@@ -234,14 +241,25 @@ func _wrap_screen(position: Vector2, size: Vector2) -> Vector2:
 
 # --- Terrain et ressources ---------------------------------------------------
 
+static func terrain_atlas_index(terrain: TerrainGenerator) -> int:
+	## Index du tileset de sol, borné : un terrain corrompu (ou la Faille, qui
+	## n'a pas de tirage) retombe sur un atlas existant.
+	var index := 0 if terrain == null else terrain.tileset_index
+	return clampi(index, 0, PALETTES.TILESET_TEXTURE_IDS.size() - 1)
+
+
 static func terrain_atlas_texture_id(terrain: TerrainGenerator) -> int:
 	## `Galaxy.recreateTextures` tire l'atlas de sol parmi Tiles_s1..s4 ; le
 	## port le codait en dur sur s1 (26), ce qui faisait dessiner le même sol
-	## sur les 128 niveaux. L'index est borné : un terrain corrompu (ou la
-	## Faille, qui n'a pas de tirage) retombe sur un atlas existant.
-	var index := 0 if terrain == null else terrain.tileset_index
-	return int(PALETTES.TILESET_TEXTURE_IDS[
-		clampi(index, 0, PALETTES.TILESET_TEXTURE_IDS.size() - 1)])
+	## sur les 128 niveaux.
+	return int(PALETTES.TILESET_TEXTURE_IDS[terrain_atlas_index(terrain)])
+
+
+static func terrain_atlas_crop(terrain_index: int) -> Vector2:
+	## Décalage de rognage de l'atlas (voir TERRAIN_ATLAS_CROPS), borné comme
+	## l'index du tileset.
+	return TERRAIN_ATLAS_CROPS[clampi(terrain_index, 0,
+		TERRAIN_ATLAS_CROPS.size() - 1)] as Vector2
 
 
 static func terrain_atlas(terrain: TerrainGenerator) -> Texture2D:
@@ -265,11 +283,18 @@ static func terrain_atlas_zoom(atlas: Texture2D) -> float:
 	return maxf(1.0, maxf(zoom_x, zoom_y))
 
 
-static func terrain_source_rect(frame: int, frame_size: Vector2) -> Rect2:
-	## Cadre source d'une variante dans la grille logique 8 × 2. Le rectangle
-	## peut dépasser du PNG rogné : l'appelant coupe la partie transparente.
-	return Rect2(float(frame % TERRAIN_ATLAS_COLUMNS) * frame_size.x,
-		float(frame / TERRAIN_ATLAS_COLUMNS) * frame_size.y,
+static func terrain_source_rect(frame: int, frame_size: Vector2,
+		crop: Vector2) -> Rect2:
+	## Cadre source d'une variante dans la grille logique 8 × 2, recalé sur la
+	## feuille 512 × 128 d'origine par `crop` (décalage de rognage FFDec). Le
+	## rectangle peut dépasser du PNG rogné : l'appelant coupe la partie hors
+	## du PNG, ce qui décale la destination d'autant et garde la tuile calée.
+	var scale := Vector2(frame_size.x / TERRAIN_TILE_SOURCE,
+		frame_size.y / TERRAIN_TILE_SOURCE)
+	var column := float(frame % TERRAIN_ATLAS_COLUMNS)
+	var row := float(frame / TERRAIN_ATLAS_COLUMNS)
+	return Rect2((column * TERRAIN_TILE_SOURCE - crop.x) * scale.x,
+		(row * TERRAIN_TILE_SOURCE - crop.y) * scale.y,
 		frame_size.x, frame_size.y)
 
 
@@ -277,9 +302,11 @@ func _draw_terrain() -> void:
 	var terrain := controller.level.terrain
 	if terrain == null:
 		return
+	var atlas_index := terrain_atlas_index(terrain)
 	var atlas := terrain_atlas(terrain)
 	if atlas == null:
 		return
+	var crop := terrain_atlas_crop(atlas_index)
 	var frame_size := Vector2.ONE * (TERRAIN_TILE_SOURCE * terrain_atlas_zoom(atlas))
 	var dest_scale := Vector2(TILE_DRAW / frame_size.x, TILE_DRAW / frame_size.y)
 	var atlas_bounds := Rect2(Vector2.ZERO, atlas.get_size())
@@ -294,7 +321,7 @@ func _draw_terrain() -> void:
 			if variant < 0 or variant >= 255:
 				continue
 			var frame := clampi(variant, 0, 15)
-			var source := terrain_source_rect(frame, frame_size)
+			var source := terrain_source_rect(frame, frame_size, crop)
 			var visible_source := source.intersection(atlas_bounds)
 			if visible_source.size.x <= 0.0 or visible_source.size.y <= 0.0:
 				continue

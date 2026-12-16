@@ -334,21 +334,21 @@
       ],
       "camera": [
         58.0,
-        935.871704101563
+        1036.03051757813
       ],
       "ship": {
         "position": [
-          485.636810302734,
-          1259.36303710938
+          473.412231445313,
+          1271.587890625
         ],
         "velocity": [
-          0.720032274723053,
-          -0.720032274723053
+          0.361196279525757,
+          -0.361196279525757
         ],
         "rotation": 0.0469757023355496,
         "width": 125.0,
         "height": 75.0,
-        "fuel": 4.523,
+        "fuel": 4.878,
         "totalFuel": 5,
         "cabins": 1,
         "capacity": 6,
@@ -416,7 +416,7 @@
       ],
       "camera": [
         58.0,
-        790.0
+        789.533325195313
       ],
       "ship": {
         "position": [
@@ -457,18 +457,18 @@
       },
       "weapons": {
         "weapons": 5,
-        "withTarget": 3,
+        "withTarget": 2,
         "ready": 2,
         "shots": 0,
-        "acquisitions": 4
+        "acquisitions": 5
       },
       "projectiles": {
-        "active": 2,
+        "active": 1,
         "created": 6,
-        "removed": 4,
+        "removed": 5,
         "shots": 6,
         "enemyShots": 0,
-        "effects": 3,
+        "effects": 5,
         "byType": {
           "15": 2,
           "36": 2,
@@ -477,9 +477,9 @@
         "cap": 512
       },
       "environment": {
-        "resources": 7,
+        "resources": 8,
         "kinds": {
-          "res_C": 6,
+          "res_C": 7,
           "res_cont": 1
         },
         "crystalsCollected": 1,
@@ -499,7 +499,7 @@
       ],
       "camera": [
         58.0,
-        780.0
+        780.533325195313
       ],
       "ship": {
         "position": [
@@ -580,7 +580,7 @@
       ],
       "camera": [
         58.0,
-        780.0
+        780.533325195313
       ],
       "ship": {
         "position": [
@@ -821,7 +821,7 @@
       ],
       "camera": [
         58.0,
-        790.0
+        789.533325195313
       ],
       "ship": {
         "position": [
@@ -873,7 +873,7 @@
         "removed": 0,
         "shots": 0,
         "enemyShots": 0,
-        "effects": 0,
+        "effects": 2,
         "byType": {},
         "cap": 512
       },
@@ -920,7 +920,7 @@
       ],
       "camera": [
         58.0,
-        790.0
+        789.533325195313
       ],
       "ship": {
         "position": [
@@ -972,7 +972,7 @@
         "removed": 0,
         "shots": 0,
         "enemyShots": 0,
-        "effects": 0,
+        "effects": 1,
         "byType": {},
         "cap": 512
       },
@@ -1019,7 +1019,7 @@
       ],
       "camera": [
         58.0,
-        947.142639160156
+        983.691223144531
       ],
       "ship": {
         "position": [
@@ -1416,7 +1416,7 @@
       ],
       "camera": [
         150.0,
-        1007.93377685547
+        1026.03491210938
       ],
       "ship": {
         "position": [

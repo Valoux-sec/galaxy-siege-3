@@ -298,8 +298,12 @@ func _test_terrain_tilesets() -> void:
 				sample_level = level_x
 				sample_id = expected_atlas
 	_check("un index de tileset par niveau", ids.size() == 128, str(ids.size()))
-	_check("atlas de GameView pour les 128 niveaux", atlas_mismatch == 0,
-		"%d écart(s), premier niveau %d" % [atlas_mismatch, atlas_first])
+	_check("atlas de GameView pour les 128 niveaux",
+		atlas_mismatch == 0
+		and GAME_VIEW.TERRAIN_ATLAS_CROPS.size() == TILESETS.TILESET_TEXTURE_IDS.size(),
+		"%d écart(s), premier niveau %d, %d décalage(s) pour %d atlas" % [
+			atlas_mismatch, atlas_first, GAME_VIEW.TERRAIN_ATLAS_CROPS.size(),
+			TILESETS.TILESET_TEXTURE_IDS.size()])
 	var in_range := true
 	var used: Dictionary = {}
 	for value in ids:
@@ -330,33 +334,88 @@ func _test_terrain_tilesets() -> void:
 	_check("le tirage ne dépend pas du hasard",
 		other.terrain.tileset_index == TILESETS.tileset_index(31 * 17 + 266226),
 		str(other.terrain.tileset_index))
-	# Les quatre atlas existent et gardent la grille 8 x 2 des variantes.
-	for texture_id in TILESETS.TILESET_TEXTURE_IDS:
+	# Les quatre atlas existent, gardent la grille 8 x 2 et sont recalés sur
+	# les cases de 50 px malgré le rognage de l'export FFDec.
+	for texture_index in range(TILESETS.TILESET_TEXTURE_IDS.size()):
+		var texture_id: int = int(TILESETS.TILESET_TEXTURE_IDS[texture_index])
 		var atlas: Texture2D = HangarAssets.texture(texture_id)
 		# Le PNG HD est rogné (ex. 2010 × 469 pour Tiles_s4) : les cadres
-		# restent sur la grille logique 8 × 2 de 64 px × zoom.
+		# restent sur la grille logique 8 × 2 de 64 px × zoom, décalés de la
+		# marge rognée pour retomber sur la feuille 512 × 128 d'origine.
+		var crop: Vector2 = GAME_VIEW.terrain_atlas_crop(texture_index)
 		var zoom := GAME_VIEW.terrain_atlas_zoom(atlas)
 		var frame_size := Vector2.ONE * (64.0 * zoom)
-		var first_frame := GAME_VIEW.terrain_source_rect(0, frame_size)
-		var last_frame := GAME_VIEW.terrain_source_rect(15, frame_size)
+		var first_frame := GAME_VIEW.terrain_source_rect(0, frame_size, crop)
+		var last_frame := GAME_VIEW.terrain_source_rect(15, frame_size, crop)
 		var bounds := Rect2(Vector2.ZERO, atlas.get_size()) \
 			if atlas != null else Rect2()
+		var first_visible := first_frame.intersection(bounds)
 		var visible_last := last_frame.intersection(bounds)
-		# Le PNG rogné coupe le débord transparent droit/bas du cadre 15 : la partie
-		# visible garde l'origine du cadre, sans décaler la tuile dessinée.
-		var clipped_ok := visible_last.position.is_equal_approx(last_frame.position) \
+		# Le PNG rogné coupe les débords transparents : chaque partie visible
+		# reste dans son cadre et l'intersection garde le bon côté rogné.
+		var clipped_ok := first_visible.size.x > 0.0 and first_visible.size.y > 0.0 \
+			and first_visible.size.x <= frame_size.x + 0.001 \
+			and first_visible.size.y <= frame_size.y + 0.001 \
 			and visible_last.size.x > 0.0 and visible_last.size.y > 0.0 \
 			and visible_last.size.x <= frame_size.x + 0.001 \
-			and visible_last.size.y <= frame_size.y + 0.001
-		_check("atlas %d présent et 8 x 2" % texture_id,
+			and visible_last.size.y <= frame_size.y + 0.001 \
+			and first_visible.position.is_equal_approx(Vector2(
+				maxf(first_frame.position.x, 0.0),
+				maxf(first_frame.position.y, 0.0))) \
+			and first_visible.end.is_equal_approx(Vector2(
+				minf(first_frame.end.x, bounds.size.x),
+				minf(first_frame.end.y, bounds.size.y)))
+		# Contenu opaque des variantes pleines 0 et 15 (dont Tiles_s4, les
+		# tuiles à bosses), lu dans le vrai cadre source rogné : une fois le
+		# décalage remis, son centre tombe sur celui de la case de 50 px
+		# (cadre dessiné de -7 à +57 autour de la case).
+		var align_ok := atlas != null and zoom >= 1.0
+		var centers := ""
+		if align_ok:
+			var image := atlas.get_image()
+			align_ok = image != null and not image.is_empty()
+			if align_ok:
+				var image_rect := Rect2i(Vector2i.ZERO, image.get_size())
+				for sample_value in [0, 15]:
+					var sample_frame := int(sample_value)
+					var source := GAME_VIEW.terrain_source_rect(
+						sample_frame, frame_size, crop)
+					var visible := source.intersection(bounds)
+					if visible.size.x <= 0.0 or visible.size.y <= 0.0:
+						align_ok = false
+						break
+					var region_start := Vector2i(floori(visible.position.x),
+						floori(visible.position.y))
+					var region_end := Vector2i(ceili(visible.end.x),
+						ceili(visible.end.y))
+					var region := Rect2i(region_start,
+						region_end - region_start).intersection(image_rect)
+					if region.size.x <= 0 or region.size.y <= 0:
+						align_ok = false
+						break
+					var used_rect := image.get_region(region).get_used_rect()
+					if used_rect.size.x <= 0 or used_rect.size.y <= 0:
+						align_ok = false
+						break
+					var center_px := Vector2(region.position) \
+						+ Vector2(used_rect.position) \
+						+ Vector2(used_rect.size) * 0.5
+					var local_center := (center_px - source.position) / zoom
+					var offset := local_center - Vector2(32.0, 32.0)
+					centers += "f%d=(%.1f,%.1f) " % [sample_frame, offset.x, offset.y]
+					if absf(offset.x) > 1.5 or absf(offset.y) > 1.5:
+						align_ok = false
+		_check("atlas %d présent, 8 x 2 et recalé sur les cases" % texture_id,
 			atlas != null and atlas.get_width() >= 500 and atlas.get_height() >= 128
-			and zoom >= 1.0
-			and first_frame == Rect2(Vector2.ZERO, frame_size)
-			and last_frame == Rect2(Vector2(7.0 * frame_size.x, frame_size.y),
-				frame_size)
+			and align_ok
+			and first_frame.position.is_equal_approx(-crop * zoom)
+			and first_frame.size.is_equal_approx(frame_size)
+			and last_frame.position.is_equal_approx(
+				(Vector2(7.0 * 64.0, 64.0) - crop) * zoom)
+			and last_frame.size.is_equal_approx(frame_size)
 			and clipped_ok,
-			"" if atlas == null else "%dx%d zoom=%s" % [
-				atlas.get_width(), atlas.get_height(), str(zoom)])
+			"" if atlas == null else "%dx%d zoom=%s crop=%s %s" % [
+				atlas.get_width(), atlas.get_height(), str(zoom), str(crop), centers])
 	# Les 128 niveaux sont comparés dans la boucle ci-dessus ; on charge un
 	# seul niveau ici pour la texture réellement demandée par `GameView`.
 	var viewer := LevelManager.new()
@@ -394,7 +453,9 @@ func _test_terrain_tilesets() -> void:
 			draw_code += line + "\n"
 	_check("le sol dessiné vient de terrain_atlas",
 		"terrain_atlas(" in draw_code
-		and "terrain_source_rect(" in draw_code
+		and "terrain_atlas_index(" in draw_code
+		and "terrain_atlas_crop(atlas_index)" in draw_code
+		and "terrain_source_rect(frame, frame_size, crop)" in draw_code
 		and ".intersection(" in draw_code
 		and "HangarAssets.texture" not in draw_code,
 		"appel absent ou texture cherchée dans _draw_terrain")
