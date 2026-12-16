@@ -1,7 +1,7 @@
 {
  "tool": "tools/compare_renders.py",
- "command": "python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 --note 'Références et instantanés régénérés après contrôle visuel ; langue et audio par défaut forcés dans le rendu.'",
- "note": "Références et instantanés régénérés après contrôle visuel ; langue et audio par défaut forcés dans le rendu.",
+ "command": "python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 --note 'Références et instantanés régénérés le 16 décembre 2026 après correction des bordures de décor (Space_StarF raccordable, tuiles coupées au cadre), ajout des aperçus de modules dans la boutique, fond du hangar assombri et portée des armes renforcée.'",
+ "note": "Références et instantanés régénérés le 16 décembre 2026 après correction des bordures de décor (Space_StarF raccordable, tuiles coupées au cadre), ajout des aperçus de modules dans la boutique, fond du hangar assombri et portée des armes renforcée.",
  "thresholds": {
   "meanAbs": 2.0,
   "pctOver16": 0.2

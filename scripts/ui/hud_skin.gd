@@ -35,6 +35,13 @@ const HUD_DANGER := Color(1.0, 0.5, 0.4)
 
 ## Cache des StyleBoxFlat, propre à l'écran qui dessine.
 var _styles := {}
+## Cible d'audit : les contrôles headless remplacent `self` pour enregistrer
+## le vrai `_draw()` sans rendre d'image. `null` garde le dessin normal.
+var draw_target = null
+
+
+func _paint_canvas():
+	return draw_target if draw_target != null else self
 
 
 func _hud_tint(color: Color, alpha: float) -> Color:
@@ -62,12 +69,13 @@ func _panel_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
 
 
 func _draw_panel(rect: Rect2, fill: Color, border: Color, radius: int) -> void:
-	draw_style_box(_panel_style(fill, border, radius), rect)
+	_paint_canvas().draw_style_box(_panel_style(fill, border, radius), rect)
 
 
 func _hud_text(position: Vector2, text: String, size: int, color: Color,
 		width: float = -1.0, alignment: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string(HangarAssets.font(), position, text, alignment, width, size, color)
+	_paint_canvas().draw_string(HangarAssets.font(), position, text, alignment,
+		width, size, color)
 
 
 func _fit_text(text: String, max_width: float, size: int) -> String:
@@ -93,15 +101,16 @@ func _draw_hud_icon(kind: String, center: Vector2, radius: float, color: Color) 
 	if kind == "back":
 		_draw_back_icon(center, radius, color)
 		return
-	DESIGN._draw_hud_icon(self, kind, center, radius, color)
+	DESIGN._draw_hud_icon(_paint_canvas(), kind, center, radius, color)
 
 
 func _draw_back_icon(center: Vector2, radius: float, color: Color) -> void:
+	var canvas = _paint_canvas()
 	var tip := center + Vector2(-radius * 0.55, 0)
 	var top := center + Vector2(radius * 0.35, -radius * 0.7)
 	var bottom := center + Vector2(radius * 0.35, radius * 0.7)
-	draw_polyline(PackedVector2Array([top, tip, bottom]), color, 2.0, true)
-	draw_line(tip, center + Vector2(radius * 0.8, 0), color, 2.0, true)
+	canvas.draw_polyline(PackedVector2Array([top, tip, bottom]), color, 2.0, true)
+	canvas.draw_line(tip, center + Vector2(radius * 0.8, 0), color, 2.0, true)
 
 
 func _draw_resource_chip(rect: Rect2, icon: String, value: String, accent: Color) -> void:
@@ -124,15 +133,16 @@ func _draw_action_button(rect: Rect2, hovered: bool, icon: String, label: String
 
 
 func _draw_launch_button(rect: Rect2, label: String, hovered: bool) -> void:
+	var canvas = _paint_canvas()
 	var center := rect.get_center()
 	var radius := rect.size.x * 0.5
 	if hovered:
-		draw_circle(center, radius + 2.5, _hud_tint(HUD_ACCENT, 0.12),
+		canvas.draw_circle(center, radius + 2.5, _hud_tint(HUD_ACCENT, 0.12),
 			true, -1.0, true)
-	draw_circle(center, radius, Color(0.03, 0.09, 0.14, 0.98), true, -1.0, true)
-	draw_arc(center, radius - 1.0, 0.0, TAU, 64,
+	canvas.draw_circle(center, radius, Color(0.03, 0.09, 0.14, 0.98), true, -1.0, true)
+	canvas.draw_arc(center, radius - 1.0, 0.0, TAU, 64,
 		HUD_BORDER_BRIGHT if hovered else Color(0.32, 0.74, 0.76, 0.55), 1.5, true)
-	draw_arc(center, radius - 6.0, -2.6, -0.5, 24, _hud_tint(HUD_ACCENT, 0.35),
+	canvas.draw_arc(center, radius - 6.0, -2.6, -0.5, 24, _hud_tint(HUD_ACCENT, 0.35),
 		2.0, true)
 	_draw_hud_icon("rocket", center + Vector2(0, -4), 12.0,
 		Color(0.92, 1.0, 0.98))

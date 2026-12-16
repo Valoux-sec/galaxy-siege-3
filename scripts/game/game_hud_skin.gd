@@ -15,7 +15,11 @@ const GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
 
 
-static func draw(overlay: Control, controller: GameController, mouse_position: Vector2,
+static func _t(key: String) -> String:
+	return DataStore.get_text(key, "default")
+
+
+static func draw(overlay, controller: GameController, mouse_position: Vector2,
 		flash: float, fuel_alert_timer: float, win_time: float,
 		win_module_anims: Array, win_highlight_anims: Array,
 		reward_options: Array, reward_error: String,
@@ -36,17 +40,21 @@ static func draw(overlay: Control, controller: GameController, mouse_position: V
 			win_panel)
 
 
-static func _draw_hud(overlay: Control, controller: GameController,
+static func _draw_hud(overlay, controller: GameController,
 		mouse_position: Vector2, flash: float, back_pressed: bool) -> void:
 	_draw_crystals(overlay, controller)
 	_draw_fuel(overlay, controller, flash)
 	_draw_back_button(overlay, mouse_position, back_pressed)
-	if OS.has_feature("mobile"):
+	# Repère discret du joystick sur mobile ; pendant un glissement, l'overlay
+	# de GameScreen dessine le joystick libre par-dessus tout l'écran.
+	if OS.has_feature("mobile") and not controller.joystick_active:
 		_draw_joystick(overlay, controller)
-	_draw_objective_pointer(overlay, controller)
+	# La Faille n'a aucun objectif de campagne : pas de flèche ni de distance.
+	if not controller.farm_mode:
+		_draw_objective_pointer(overlay, controller)
 
 
-static func _draw_crystals(overlay: Control, controller: GameController) -> void:
+static func _draw_crystals(overlay, controller: GameController) -> void:
 	var icon := HangarAssets.texture(GEOMETRY.CRYSTAL_TEXTURE)
 	if icon != null:
 		_draw_centered(overlay, icon, GEOMETRY.CRYSTAL_ICON_POSITION, 0.0, Vector2.ONE,
@@ -57,15 +65,21 @@ static func _draw_crystals(overlay: Control, controller: GameController) -> void
 		GEOMETRY.CRYSTAL_TEXT_COLOR)
 
 
-static func _draw_wave_banner(overlay: Control, controller: GameController) -> void:
+static func _draw_wave_banner(overlay, controller: GameController) -> void:
 	if controller.enemies == null:
 		return
 	if controller.enemies.wave_banner_frames <= 0:
 		return
 	var alpha := minf(1.0, float(controller.enemies.wave_banner_frames) / GEOMETRY.WAVE_FADE_FRAMES)
-	overlay.draw_string(HangarAssets.font(), GEOMETRY.WAVE_POSITION,
-		controller.enemies.wave_banner, HORIZONTAL_ALIGNMENT_CENTER,
-		GEOMETRY.WAVE_WIDTH, GEOMETRY.WAVE_SIZE, GEOMETRY.WAVE_COLOR)
+	var font := HangarAssets.font()
+	var label := str(controller.enemies.wave_banner)
+	var font_size: int = GEOMETRY.WAVE_SIZE
+	while font_size > GEOMETRY.WAVE_MIN_SIZE and font.get_string_size(label,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > GEOMETRY.WAVE_WIDTH:
+		font_size -= 1
+	overlay.draw_string(font, GEOMETRY.WAVE_POSITION,
+		label, HORIZONTAL_ALIGNMENT_CENTER,
+		GEOMETRY.WAVE_WIDTH, font_size, GEOMETRY.WAVE_COLOR)
 
 
 ## Couleur du carburant : ambre normal, rouge pulsé sous le seuil d'alerte.
@@ -79,7 +93,7 @@ static func fuel_reserve_fill_color(ratio: float, flash: float) -> Color:
 	return GEOMETRY.FUEL_RESERVE_FILL_COLOR
 
 
-static func _draw_fuel(overlay: Control, controller: GameController, flash: float) -> void:
+static func _draw_fuel(overlay, controller: GameController, flash: float) -> void:
 	var frame := HangarAssets.fuel_reserve_art()
 	if frame == null:
 		return
@@ -103,7 +117,7 @@ static func _draw_fuel(overlay: Control, controller: GameController, flash: floa
 			GEOMETRY.FUEL_RESERVE_IMAGE_SIZE / frame_size, Color(1, 1, 1, 1))
 
 
-static func _draw_fuel_alert(overlay: Control, timer: float) -> void:
+static func _draw_fuel_alert(overlay, timer: float) -> void:
 	var alpha := minf(1.0, timer / GEOMETRY.ALERT_FADE_TIME)
 	overlay.draw_rect(GEOMETRY.ALERT_RECT,
 		Color(GEOMETRY.ALERT_FILL.r, GEOMETRY.ALERT_FILL.g, GEOMETRY.ALERT_FILL.b,
@@ -112,18 +126,18 @@ static func _draw_fuel_alert(overlay: Control, timer: float) -> void:
 		Color(GEOMETRY.ALERT_BORDER.r, GEOMETRY.ALERT_BORDER.g, GEOMETRY.ALERT_BORDER.b,
 			GEOMETRY.ALERT_BORDER.a * alpha), false, 1.0)
 	overlay.draw_string(HangarAssets.font(), GEOMETRY.ALERT_TITLE_POSITION,
-		DataStore.get_text("MECHANIC", "default"), HORIZONTAL_ALIGNMENT_LEFT,
+		_t("UI_HUD_FUEL_ALERT_TITLE"), HORIZONTAL_ALIGNMENT_LEFT,
 		GEOMETRY.ALERT_TITLE_WIDTH, GEOMETRY.ALERT_TITLE_SIZE,
 		Color(GEOMETRY.ALERT_TITLE_COLOR.r, GEOMETRY.ALERT_TITLE_COLOR.g,
 			GEOMETRY.ALERT_TITLE_COLOR.b, GEOMETRY.ALERT_TITLE_COLOR.a * alpha))
 	overlay.draw_multiline_string(HangarAssets.font(), GEOMETRY.ALERT_TEXT_POSITION,
-		DataStore.get_text("MECHANIC_F", "default"), HORIZONTAL_ALIGNMENT_LEFT,
+		_t("UI_HUD_FUEL_ALERT_TEXT"), HORIZONTAL_ALIGNMENT_LEFT,
 		GEOMETRY.ALERT_TEXT_WIDTH, GEOMETRY.ALERT_TEXT_SIZE, GEOMETRY.ALERT_TEXT_LINES,
 		Color(GEOMETRY.ALERT_TEXT_COLOR.r, GEOMETRY.ALERT_TEXT_COLOR.g,
 			GEOMETRY.ALERT_TEXT_COLOR.b, GEOMETRY.ALERT_TEXT_COLOR.a * alpha))
 
 
-static func _draw_back_button(overlay: Control, mouse_position: Vector2,
+static func _draw_back_button(overlay, mouse_position: Vector2,
 		pressed: bool) -> void:
 	var texture := HangarAssets.texture(GEOMETRY.BACK_TEXTURE)
 	if texture == null:
@@ -142,23 +156,36 @@ static func _draw_back_button(overlay: Control, mouse_position: Vector2,
 		Color(1, 1, 1, alpha))
 
 
-static func _draw_joystick(overlay: Control, controller: GameController) -> void:
+static func draw_joystick_knob(overlay, at: Vector2, scale_value: float = 1.0) -> void:
+	## Bouton du joystick, partagé par le repère fixe du HUD et le joystick
+	## tactile libre dessiné par GameScreen.
+	var radius := GEOMETRY.JOYSTICK_KNOB_RADIUS * scale_value
+	overlay.draw_circle(at, radius, GEOMETRY.JOYSTICK_KNOB_FILL)
+	overlay.draw_arc(at, radius, 0.0, TAU, GEOMETRY.JOYSTICK_ARC_POINTS,
+		GEOMETRY.JOYSTICK_KNOB_EDGE,
+		maxf(1.0, GEOMETRY.JOYSTICK_KNOB_WIDTH * scale_value))
+
+
+static func draw_joystick_base(overlay, at: Vector2, scale_value: Vector2 = Vector2.ONE,
+		tint: Color = Color.WHITE) -> void:
 	var texture := HangarAssets.texture(GEOMETRY.JOYSTICK_TEXTURE)
 	if texture == null:
 		return
+	_draw_centered(overlay, texture, at, 0.0, scale_value, tint)
+
+
+static func _draw_joystick(overlay, controller: GameController) -> void:
 	var center := GEOMETRY.JOYSTICK_CENTER
-	_draw_centered(overlay, texture, center, 0.0, Vector2.ONE, Color(1, 1, 1, 1.0))
+	# Repère d'aide en retrait : le joystick libre naît sous le doigt, n'importe
+	# où sur l'écran, et remplace ce repère dès que le doigt se pose.
+	draw_joystick_base(overlay, center, Vector2.ONE, Color(1, 1, 1, 0.55))
 	if controller.pointer_down and controller.pointer.x < GEOMETRY.JOYSTICK_TOUCH_X \
 			and controller.pointer.y > GEOMETRY.JOYSTICK_TOUCH_Y:
 		var offset := (controller.pointer - center).limit_length(GEOMETRY.JOYSTICK_LIMIT)
-		overlay.draw_circle(center + offset, GEOMETRY.JOYSTICK_KNOB_RADIUS,
-			GEOMETRY.JOYSTICK_KNOB_FILL)
-		overlay.draw_arc(center + offset, GEOMETRY.JOYSTICK_KNOB_RADIUS, 0.0, TAU,
-			GEOMETRY.JOYSTICK_ARC_POINTS, GEOMETRY.JOYSTICK_KNOB_EDGE,
-			GEOMETRY.JOYSTICK_KNOB_WIDTH)
+		draw_joystick_knob(overlay, center + offset)
 
 
-static func _draw_objective_pointer(overlay: Control, controller: GameController) -> void:
+static func _draw_objective_pointer(overlay, controller: GameController) -> void:
 	var objective := controller.objective
 	if objective.activated and objective.hp <= 0:
 		return
@@ -185,7 +212,7 @@ static func _draw_objective_pointer(overlay: Control, controller: GameController
 		GEOMETRY.POINTER_DISTANCE_SIZE, GEOMETRY.POINTER_DISTANCE_COLOR)
 
 
-static func _draw_end_panel(overlay: Control, controller: GameController,
+static func _draw_end_panel(overlay, controller: GameController,
 		mouse_position: Vector2, win_time: float, win_module_anims: Array,
 		win_highlight_anims: Array, reward_options: Array, reward_error: String,
 		win_panel = null) -> void:
@@ -210,7 +237,7 @@ static func _draw_end_panel(overlay: Control, controller: GameController,
 
 	# Titre réel : MTextField `title` de win_panel. La texture 5 est un aplat
 	# noir (`Pic_fill_black`) : la dessiner cachait le panneau et le décor.
-	var title := DataStore.get_text("COMPLETE" if won else "LOSE", "default")
+	var title := _t("UI_WIN_TITLE_WON" if won else "UI_WIN_TITLE_LOST")
 	var font := HangarAssets.font()
 	# `y` du champ d'origine sert d'ancrage : la ligne de base descend de la
 	# demi-hauteur des capitales pour poser le texte sous le cadre du panneau.
@@ -237,7 +264,7 @@ static func _draw_end_panel(overlay: Control, controller: GameController,
 		_draw_win_reward_slot(overlay, controller, geom, reward_options, 1, win_time,
 			int(win_module_anims[1]), int(win_highlight_anims[1]), mouse_position)
 		overlay.draw_string(HangarAssets.font(), geom.pick.position,
-			"Choisissez une amélioration :", HORIZONTAL_ALIGNMENT_LEFT,
+			_t("UI_WIN_PICK"), HORIZONTAL_ALIGNMENT_LEFT,
 			geom.pick.size.x, GEOMETRY.END_PICK_SIZE, GEOMETRY.END_PICK_COLOR)
 	elif reward_options.size() == 1:
 		# Une seule récompense : pas de choix, le bouton OK la valide.
@@ -247,31 +274,31 @@ static func _draw_end_panel(overlay: Control, controller: GameController,
 		_draw_win_ok_button(overlay, geom, mouse_position)
 
 
-static func _draw_win_story(overlay: Control, controller: GameController,
+static func _draw_win_story(overlay, controller: GameController,
 		geom, reward_error: String) -> void:
 	## Infos de base (secteur, temps, modules, ressources, cristaux).
 	var font := HangarAssets.font()
 	overlay.draw_string(font, geom.sector.position,
-		"SECTEUR %02d  ·  %s" % [controller.state.level_number, _format_time(controller)],
+		_t("UI_WIN_SECTOR") % [controller.state.level_number, _format_time(controller)],
 		HORIZONTAL_ALIGNMENT_CENTER, geom.sector.size.x,
 		GEOMETRY.END_SECTOR_SIZE, GEOMETRY.END_SECTOR_COLOR)
 
 	var alive := controller.ship.alive_modules().size()
 	## Trois lignes au plus pour rester au-dessus des slots de récompense.
 	var lines := [
-		"Modules : %d / %d  ·  Ressources récupérées : %d" % [
+		_t("UI_WIN_MODULES") % [
 			alive, controller.ship.modules.size(), controller.environment.resources_stored],
-		"Cristaux : %d  ·  Récompense : %d cristaux" % [
+		_t("UI_WIN_CRYSTALS") % [
 			controller.crystals_display(), controller.state.reward_crystals],
 	]
 	var grabber_level := 0
 	if controller.ship.source_state != null:
 		grabber_level = int(controller.ship.source_state.pending_reward.get("grabber", 0))
 	if grabber_level > 0:
-		lines.append("%s %d débloqué (à acheter)" % [
+		lines.append(_t("UI_WIN_GRABBER_UNLOCKED") % [
 			ProgressRules.module_name(25, 0), grabber_level])
 	else:
-		lines.append("Cœur alien détruit")
+		lines.append(_t("UI_WIN_CORE_DESTROYED"))
 
 	var index := 0
 	for line in lines:
@@ -286,7 +313,7 @@ static func _draw_win_story(overlay: Control, controller: GameController,
 			GEOMETRY.END_ERROR_SIZE, GEOMETRY.END_ERROR_COLOR)
 
 
-static func _draw_win_ok_button(overlay: Control, geom, mouse_position: Vector2) -> void:
+static func _draw_win_ok_button(overlay, geom, mouse_position: Vector2) -> void:
 	## Pas de choix à faire : bouton OK centré.
 	var btn_tex := HangarAssets.texture(GEOMETRY.WIN_BTN_ANIM)
 	if btn_tex == null:
@@ -299,7 +326,7 @@ static func _draw_win_ok_button(overlay: Control, geom, mouse_position: Vector2)
 		Color(1, 1, 1, GEOMETRY.WIN_BUTTON_ALPHA_HOVER if hovered else GEOMETRY.WIN_BUTTON_ALPHA_IDLE))
 
 
-static func _draw_win_single_reward(overlay: Control, controller: GameController,
+static func _draw_win_single_reward(overlay, controller: GameController,
 		option: Dictionary, geom, mouse_position: Vector2) -> void:
 	## Une seule récompense : le module est centré au-dessus du bouton OK.
 	## Le clic et le survol lisent le même rectangle que ce dessin
@@ -319,7 +346,7 @@ static func _draw_win_single_reward(overlay: Control, controller: GameController
 		GEOMETRY.WIN_NAME_WIDTH, GEOMETRY.WIN_NAME_SIZE, GEOMETRY.WIN_NAME_COLOR)
 
 
-static func _draw_win_reward_slot(overlay: Control, controller: GameController,
+static func _draw_win_reward_slot(overlay, controller: GameController,
 		geom, reward_options: Array, index: int, win_time: float, module_frame: int,
 		highlight_frame: int, mouse_position: Vector2) -> void:
 	## Dessine un slot de récompense LevelCongrats :
@@ -370,7 +397,7 @@ static func _draw_win_reward_slot(overlay: Control, controller: GameController,
 		slot["name"].size.x, GEOMETRY.WIN_NAME_SIZE, GEOMETRY.WIN_NAME_COLOR)
 
 
-static func _draw_win_module(overlay: Control, controller: GameController,
+static func _draw_win_module(overlay, controller: GameController,
 		option: Dictionary, at: Vector2) -> void:
 	var type_id := int(option.get("type", -1))
 	var level := int(option.get("level", 1))
@@ -435,7 +462,7 @@ static func button_image_rect(texture: Texture2D, rect: Rect2) -> Rect2:
 	return centered_rect(texture, rect.get_center(), Vector2.ONE * fit)
 
 
-static func draw_button(overlay: Control, texture: Texture2D, rect: Rect2,
+static func draw_button(overlay, texture: Texture2D, rect: Rect2,
 		tint: Color) -> void:
 	## Dessine un bouton ajusté à son rectangle, sans dépasser le cadre.
 	if texture == null:
@@ -453,7 +480,7 @@ static func centered_rect(texture: Texture2D, at: Vector2,
 	return Rect2(at - size / 2.0, size)
 
 
-static func _draw_centered(overlay: Control, texture: Texture2D, at: Vector2,
+static func _draw_centered(overlay, texture: Texture2D, at: Vector2,
 		rotation: float, scale_value: Vector2, tint: Color) -> void:
 	if texture == null:
 		return
@@ -463,7 +490,7 @@ static func _draw_centered(overlay: Control, texture: Texture2D, at: Vector2,
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-static func _draw_transformed(overlay: Control, texture: Texture2D, at: Vector2,
+static func _draw_transformed(overlay, texture: Texture2D, at: Vector2,
 		rotation: float, scale_value: Vector2, tint: Color) -> void:
 	## Alias conservé pour les appels existants : une seule conversion de taille.
 	_draw_centered(overlay, texture, at, rotation, scale_value, tint)

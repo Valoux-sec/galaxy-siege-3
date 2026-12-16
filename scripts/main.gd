@@ -5,30 +5,6 @@ extends Control
 ## exécution normale (Windows/Android) démarre sur le hangar ; le viewer de
 ## référence reste accessible avec `--viewer`.
 
-const RENDER_SCENE := preload("res://scenes/render.tscn")
-const GENERATOR_BATCH := preload("res://scripts/generators/generator_batch.gd")
-const SHIP_TESTS := preload("res://scripts/ship/ship_tests.gd")
-const HANGAR_RENDERER := preload("res://scripts/hangar/hangar_renderer.gd")
-const SCREENS_RENDERER := preload("res://scripts/menu/screens_renderer.gd")
-const MODULE_LAB_RENDERER := preload("res://scripts/viewer/module_lab_renderer.gd")
-const MODULE_LAB_TESTS := preload("res://scripts/viewer/module_lab_tests.gd")
-const HANGAR_INTERACTION_TESTS := preload("res://scripts/hangar/hangar_interaction_tests.gd")
-const FARM_TESTS := preload("res://scripts/farm/farm_tests.gd")
-const FARM_BENCH := preload("res://scripts/farm/farm_bench.gd")
-const GAME_TESTS := preload("res://scripts/game/game_tests.gd")
-const GAME_RENDERER := preload("res://scripts/game/game_renderer.gd")
-const GAME_GOLDEN := preload("res://scripts/game/game_render_golden.gd")
-const ENEMY_TESTS := preload("res://scripts/game/enemy_tests.gd")
-const ENEMY_RENDERER := preload("res://scripts/game/enemy_renderer.gd")
-const PROGRESS_TESTS := preload("res://scripts/progression/progress_tests.gd")
-const PROGRESS_RENDERER := preload("res://scripts/progression/progress_renderer.gd")
-const AUDIO_TESTS := preload("res://scripts/audio/audio_tests.gd")
-const LEVEL_AUDIT := preload("res://scripts/audit/level_audit.gd")
-const MENU_TESTS := preload("res://scripts/menu/menu_tests.gd")
-const MAP_NAVIGATION_TESTS := preload("res://scripts/progression/map_navigation_tests.gd")
-const CRYSTAL_RETURN_TESTS := preload("res://scripts/game/crystal_return_tests.gd")
-const REWARD_RECOVERY_TESTS := preload("res://scripts/game/reward_recovery_tests.gd")
-const UI_GEOMETRY_TESTS := preload("res://scripts/ui/ui_geometry_tests.gd")
 const BACK_DEBOUNCE_MSEC := 250
 ## Échéance du rendu enfant : un pilote figé ne doit pas bloquer le parent.
 const RENDER_GAME_TIMEOUT_MSEC := 600000
@@ -56,31 +32,31 @@ func _ready() -> void:
 		return
 
 	if App.verify_hangar_ui:
-		add_child(HANGAR_INTERACTION_TESTS.new())
+		add_child(load("res://scripts/hangar/hangar_interaction_tests.gd").new())
 		return
 
 	if App.verify_farm:
 		## Suite asynchrone : elle construit un vrai GameScreen, avance la boucle
 		## fixe puis vérifie la banque et la sauvegarde de la Faille.
-		add_child(FARM_TESTS.new())
+		add_child(load("res://scripts/farm/farm_tests.gd").new())
 		return
 
 	if App.verify_map_nav:
 		## La suite carte -> hangar pilote de vrais clics et se termine seule
 		## (rapport puis `quit`) : on l'instancie dans l'arbre et on la laisse
 		## dérouler son `_run` asynchrone.
-		add_child(MAP_NAVIGATION_TESTS.new())
+		add_child(load("res://scripts/progression/map_navigation_tests.gd").new())
 		return
 
 	if App.verify_crystal_return:
 		## Retour au hangar en partie (cristaux, victoire, défaite, équipage) :
 		## suite asynchrone qui écrit ses rapport puis quitte.
-		add_child(CRYSTAL_RETURN_TESTS.new())
+		add_child(load("res://scripts/game/crystal_return_tests.gd").new())
 		return
 
 	if App.verify_reward_recovery:
 		## Récupération des récompenses non encaissées : même schéma.
-		add_child(REWARD_RECOVERY_TESTS.new())
+		add_child(load("res://scripts/game/reward_recovery_tests.gd").new())
 		return
 
 	if App.verify_game:
@@ -116,34 +92,34 @@ func _ready() -> void:
 		return
 
 	if App.render_progress:
-		add_child(PROGRESS_RENDERER.new())
+		add_child(load("res://scripts/progression/progress_renderer.gd").new())
 		return
 
 	if App.render_game:
 		if App.render_game_worker:
-			add_child(GAME_RENDERER.new())
+			add_child(load("res://scripts/game/game_renderer.gd").new())
 		else:
 			_render_game_with_log_check()
 		return
 
 	if App.render_enemies:
-		add_child(ENEMY_RENDERER.new())
+		add_child(load("res://scripts/game/enemy_renderer.gd").new())
 		return
 
 	if App.bench_farm:
-		add_child(FARM_BENCH.new())
+		add_child(load("res://scripts/farm/farm_bench.gd").new())
 		return
 
 	if App.render_hangar:
-		add_child(HANGAR_RENDERER.new())
+		add_child(load("res://scripts/hangar/hangar_renderer.gd").new())
 		return
 
 	if App.render_screens:
-		add_child(SCREENS_RENDERER.new())
+		add_child(load("res://scripts/menu/screens_renderer.gd").new())
 		return
 
 	if App.render_modules:
-		add_child(MODULE_LAB_RENDERER.new())
+		add_child(load("res://scripts/viewer/module_lab_renderer.gd").new())
 		return
 
 	if App.verify_modules:
@@ -151,7 +127,7 @@ func _ready() -> void:
 		return
 
 	if App.render_generators:
-		var report := GENERATOR_BATCH.render_validation(App.generator_output)
+		var report: Dictionary = load("res://scripts/generators/generator_batch.gd").render_validation(App.generator_output)
 		print("GENERATOR_RENDER " + JSON.stringify({
 			"ok": int(report.get("failures", 1)) == 0,
 			"entries": int(report.get("entries", 0)),
@@ -162,7 +138,7 @@ func _ready() -> void:
 		return
 
 	if App.render_all:
-		var render := RENDER_SCENE.instantiate()
+		var render: Node = load("res://scenes/render.tscn").instantiate()
 		add_child(render)
 		return
 
@@ -367,7 +343,7 @@ func _verify_and_quit() -> void:
 
 
 func _verify_ship_and_quit() -> void:
-	var report := SHIP_TESTS.new().run()
+	var report: Dictionary = load("res://scripts/ship/ship_tests.gd").new().run()
 	var output := App.absolute_path("docs/renders/hangar/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -502,8 +478,11 @@ func _compare_game_captures(names: Array) -> Dictionary:
 	## Compare les captures écrites par l'enfant à la référence figée. Le
 	## rapport est écrit à côté des PNG, dans le dossier de sortie demandé.
 	var output_dir := App.absolute_path(App.game_output)
-	var result := GAME_GOLDEN.compare(output_dir, names,
-		App.absolute_path(GAME_GOLDEN.BASELINE_DIR),
+	var golden: GDScript = load("res://scripts/game/game_render_golden.gd")
+	if golden == null:
+		return {"ok": false, "failures": [{"name": "*", "reason": "script de comparaison absent de cet export"}], "captures": {}}
+	var result: Dictionary = golden.compare(output_dir, names,
+		App.absolute_path(golden.BASELINE_DIR),
 		App.game_compare_threshold)
 	var file := FileAccess.open(output_dir.path_join("golden-report.json"),
 		FileAccess.WRITE)
@@ -552,7 +531,7 @@ static func _is_error_line(line: String) -> bool:
 
 
 func _verify_game_and_quit() -> void:
-	var tests := GAME_TESTS.new()
+	var tests: Node = load("res://scripts/game/game_tests.gd").new()
 	add_child(tests)
 	var report: Dictionary = await tests.run()
 	tests.queue_free()
@@ -563,11 +542,20 @@ func _verify_game_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("GAME_REPORT " + JSON.stringify(report))
+	Audio.stop_all_sfx()
+	Audio.stop_music(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 
 func _verify_enemies_and_quit() -> void:
-	var report := ENEMY_TESTS.new().run()
+	var tests: Node = load("res://scripts/game/enemy_tests.gd").new()
+	var report: Dictionary = tests.run()
+	# Suite synchrone : le nœud n'est jamais ajouté à l'arbre ; sans free()
+	# explicite, le nœud, son script et ses données restent vivants à la sortie.
+	tests.free()
 	var output := App.absolute_path("docs/renders/enemies/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -579,7 +567,7 @@ func _verify_enemies_and_quit() -> void:
 
 
 func _verify_audio_and_quit() -> void:
-	var report := AUDIO_TESTS.new().run()
+	var report: Dictionary = load("res://scripts/audio/audio_tests.gd").new().run()
 	var output := App.absolute_path("docs/renders/audio/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -587,11 +575,16 @@ func _verify_audio_and_quit() -> void:
 		file.store_string(JSON.stringify(report, "  ", false) + "\n")
 		file.close()
 	print("AUDIO_REPORT " + JSON.stringify(report))
+	Audio.stop_all_sfx()
+	Audio.stop_music(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 
 func _verify_progress_and_quit() -> void:
-	var report := PROGRESS_TESTS.new().run()
+	var report: Dictionary = load("res://scripts/progression/progress_tests.gd").new().run()
 	var output := App.absolute_path("docs/renders/progress/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -611,7 +604,7 @@ func _verify_progress_and_quit() -> void:
 
 
 func _verify_screens_and_quit() -> void:
-	var report := MENU_TESTS.new().run()
+	var report: Dictionary = load("res://scripts/menu/menu_tests.gd").new().run()
 	var output := App.absolute_path("docs/renders/screens/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -630,7 +623,7 @@ func _verify_screens_and_quit() -> void:
 
 
 func _verify_ui_geometry_and_quit() -> void:
-	var report := UI_GEOMETRY_TESTS.new().run()
+	var report: Dictionary = load("res://scripts/ui/ui_geometry_tests.gd").new().run()
 	var output := App.absolute_path("docs/renders/screens/ui-geometry-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -642,7 +635,7 @@ func _verify_ui_geometry_and_quit() -> void:
 
 
 func _verify_modules_and_quit() -> void:
-	var report := MODULE_LAB_TESTS.new().run()
+	var report: Dictionary = load("res://scripts/viewer/module_lab_tests.gd").new().run()
 	var output := App.absolute_path("docs/renders/modules/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -654,7 +647,7 @@ func _verify_modules_and_quit() -> void:
 
 
 func _verify_generators_and_quit() -> void:
-	var report := GENERATOR_BATCH.verify()
+	var report: Dictionary = load("res://scripts/generators/generator_batch.gd").verify()
 	var output := App.absolute_path("docs/renders/generators/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -666,7 +659,7 @@ func _verify_generators_and_quit() -> void:
 
 
 func _audit_levels_and_quit() -> void:
-	var report := LEVEL_AUDIT.new().run()
+	var report: Dictionary = load("res://scripts/audit/level_audit.gd").new().run()
 	var output := App.absolute_path("docs/audit/levels.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -685,7 +678,7 @@ func _audit_levels_and_quit() -> void:
 
 
 func _capture_ui() -> void:
-	# Le routeur affiche un voile de fondu opaque pendant 0,28 s. Sans cette
+	# Le routeur affiche un voile de fondu opaque pendant 0,16 s. Sans cette
 	# attente, --capture-ui photographiait le voile et non l'écran demandé.
 	await get_tree().create_timer(App.capture_delay).timeout
 	await get_tree().process_frame

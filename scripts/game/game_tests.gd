@@ -63,6 +63,7 @@ func run() -> Dictionary:
 	_test_victory()
 	_test_state_transitions()
 	_test_resources()
+	_test_resource_borders()
 	_test_container_supply()
 	_test_container_persistence()
 	_test_assets()
@@ -332,9 +333,30 @@ func _test_terrain_tilesets() -> void:
 	# Les quatre atlas existent et gardent la grille 8 x 2 des variantes.
 	for texture_id in TILESETS.TILESET_TEXTURE_IDS:
 		var atlas: Texture2D = HangarAssets.texture(texture_id)
+		# Le PNG HD est rogné (ex. 2010 × 469 pour Tiles_s4) : les cadres
+		# restent sur la grille logique 8 × 2 de 64 px × zoom.
+		var zoom := GAME_VIEW.terrain_atlas_zoom(atlas)
+		var frame_size := Vector2.ONE * (64.0 * zoom)
+		var first_frame := GAME_VIEW.terrain_source_rect(0, frame_size)
+		var last_frame := GAME_VIEW.terrain_source_rect(15, frame_size)
+		var bounds := Rect2(Vector2.ZERO, atlas.get_size()) \
+			if atlas != null else Rect2()
+		var visible_last := last_frame.intersection(bounds)
+		# Le PNG rogné coupe le débord transparent droit/bas du cadre 15 : la partie
+		# visible garde l'origine du cadre, sans décaler la tuile dessinée.
+		var clipped_ok := visible_last.position.is_equal_approx(last_frame.position) \
+			and visible_last.size.x > 0.0 and visible_last.size.y > 0.0 \
+			and visible_last.size.x <= frame_size.x + 0.001 \
+			and visible_last.size.y <= frame_size.y + 0.001
 		_check("atlas %d présent et 8 x 2" % texture_id,
-			atlas != null and atlas.get_width() >= 500 and atlas.get_height() >= 128,
-			"" if atlas == null else "%dx%d" % [atlas.get_width(), atlas.get_height()])
+			atlas != null and atlas.get_width() >= 500 and atlas.get_height() >= 128
+			and zoom >= 1.0
+			and first_frame == Rect2(Vector2.ZERO, frame_size)
+			and last_frame == Rect2(Vector2(7.0 * frame_size.x, frame_size.y),
+				frame_size)
+			and clipped_ok,
+			"" if atlas == null else "%dx%d zoom=%s" % [
+				atlas.get_width(), atlas.get_height(), str(zoom)])
 	# Les 128 niveaux sont comparés dans la boucle ci-dessus ; on charge un
 	# seul niveau ici pour la texture réellement demandée par `GameView`.
 	var viewer := LevelManager.new()
@@ -372,6 +394,8 @@ func _test_terrain_tilesets() -> void:
 			draw_code += line + "\n"
 	_check("le sol dessiné vient de terrain_atlas",
 		"terrain_atlas(" in draw_code
+		and "terrain_source_rect(" in draw_code
+		and ".intersection(" in draw_code
 		and "HangarAssets.texture" not in draw_code,
 		"appel absent ou texture cherchée dans _draw_terrain")
 
@@ -1977,6 +2001,157 @@ func _test_container_supply() -> void:
 	_end()
 
 
+func _square_clear(terrain: TerrainGenerator, center: Vector2, half: Vector2) -> bool:
+	if terrain == null:
+		return true
+	var size := terrain.world_size()
+	if center.x - half.x < 0.0 or center.y - half.y < 0.0 \
+			or center.x + half.x > size.x or center.y + half.y > size.y:
+		return false
+	for gx in [-1.0, 0.0, 1.0]:
+		for gy in [-1.0, 0.0, 1.0]:
+			var sample := center + Vector2(half.x * float(gx), half.y * float(gy))
+			if terrain.is_ground_world(sample):
+				return false
+	return true
+
+
+func _point_footprint_clear(terrain: TerrainGenerator, center: Vector2,
+		kind: String = "res_C") -> bool:
+	## Emprise réellement dessinée de l'objet (échelle et oscillation comprises).
+	return _square_clear(terrain, center, ResourceNode.draw_half_extent(kind))
+
+
+func _resource_footprint_clear(environment: EnvironmentController,
+		node: ResourceNode) -> bool:
+	if node == null or environment == null:
+		return false
+	return _point_footprint_clear(environment.terrain, node.position, node.kind)
+
+
+func _test_resource_borders() -> void:
+	_start("objets hors des bordures")
+	var level_manager := LevelManager.new()
+	var initial_ok := true
+	var initial_total := 0
+	for level_x in range(128):
+		var data: Dictionary = level_manager.load_level(level_x, 0)
+		var env := EnvironmentController.new()
+		env.setup(data, level_manager.terrain, _default_state())
+		for value in env.resources:
+			var node := value as ResourceNode
+			if node == null:
+				continue
+			initial_total += 1
+			if not _resource_footprint_clear(env, node):
+				initial_ok = false
+		env.resources.clear()
+	_check("génération : aucun objet dans les bordures",
+		initial_ok and initial_total > 0, str(initial_total))
+	var controller := _controller(_default_state(), 0)
+	var environment := controller.environment
+	var terrain := environment.terrain
+	environment.resources.clear()
+	var wall := terrain.cell_center(0, 0)
+	var enemy_drop := environment.spawn_enemy_drop("res_C", wall,
+		Vector2(2.0, 0.0))
+	_check("butin d'ennemi tué dans une bordure : replacé dans l'espace libre",
+		enemy_drop != null and _resource_footprint_clear(environment, enemy_drop),
+		str(enemy_drop.position) if enemy_drop != null else "absent")
+	environment.resources.clear()
+	var dropped_items := environment.drop_items(["res_C", "res_R", "res_G", "res_B",
+		"res_f", "res_cont", "res_aust", "res_enginer"], wall)
+	var items_ok := dropped_items.size() == 8
+	for value in dropped_items:
+		var node := value as ResourceNode
+		if node == null or not _resource_footprint_clear(environment, node):
+			items_ok = false
+	_check("grappin détruit près d'une bordure : objets replacés hors bordures",
+		items_ok, str(dropped_items.size()))
+	environment.resources.clear()
+	var moving_start := Vector2(-1, -1)
+	var clearance := ResourceNode.clearance_half("res_C")
+	for cell_y in range(terrain.height):
+		for cell_x in range(2, terrain.width):
+			if terrain.is_ground_cell(cell_x, cell_y) \
+					or not terrain.is_ground_cell(cell_x - 2, cell_y):
+				continue
+			var center := terrain.cell_center(cell_x, cell_y)
+			if _square_clear(terrain, center, clearance):
+				moving_start = center
+				break
+		if moving_start.x >= 0.0:
+			break
+	var moving_node: ResourceNode = null
+	var fast_enough := false
+	if moving_start.x >= 0.0:
+		moving_node = environment.spawn_enemy_drop("res_C", moving_start,
+			Vector2(-8.0, 0.0))
+		fast_enough = moving_node.position.is_equal_approx(moving_start) \
+			and moving_node.velocity.x < -7.9
+	var stayed_clear := moving_node != null and fast_enough
+	if moving_node != null:
+		for _step in range(240):
+			environment.update(controller.ship, controller.state)
+			if not _resource_footprint_clear(environment, moving_node):
+				stayed_clear = false
+				break
+	_check("butin lancé vers une bordure : jamais dans le terrain",
+		stayed_clear, str(moving_node.position) if moving_node != null else "absent")
+	_check("butin lancé vers une bordure : s'arrête dans l'espace libre",
+		moving_node != null and moving_node.state == "idle" \
+			and _resource_footprint_clear(environment, moving_node),
+		str(moving_node.state) if moving_node != null else "absent")
+	environment.resources.clear()
+	var pulled := ResourceNode.new()
+	pulled.setup("res_C", moving_start)
+	environment.resources.append(pulled)
+	for _step in range(160):
+		environment._step_resource(pulled, Vector2(-4.2, 0.0))
+	var held := ResourceNode.new()
+	held.setup("res_C", moving_start)
+	environment.resources.append(held)
+	environment._place_resource_safely(held, wall)
+	_check("objet tracté ou tenu vers une bordure : reste hors du terrain",
+		_resource_footprint_clear(environment, pulled)
+			and _resource_footprint_clear(environment, held),
+		"%s / %s" % [str(pulled.position), str(held.position)])
+	var profile := _default_state()
+	profile.store_level_resources(0, 0, [
+		{"kind": "res_C", "x": wall.x, "y": wall.y},
+		{"kind": "res_cont", "x": wall.x + 50.0, "y": wall.y},
+	])
+	var restored := EnvironmentController.new()
+	restored.setup(level_manager.load_level(0, 0), level_manager.terrain, profile)
+	var restored_kinds := {}
+	var restored_ok := restored.resources.size() == 2
+	for value in restored.resources:
+		var node := value as ResourceNode
+		if node == null:
+			continue
+		restored_kinds[node.kind] = true
+		if not _resource_footprint_clear(restored, node):
+			restored_ok = false
+	restored_ok = restored_ok \
+		and restored_kinds.has("res_C") and restored_kinds.has("res_cont")
+	_check("sauvegarde : butin dans une bordure replacé dans l'espace libre",
+		restored_ok, str(restored.resources.size()))
+	var cleaned_value: Variant = profile.saved_level_resources(0, 0)
+	var cleaned_ok := cleaned_value is Array and (cleaned_value as Array).size() == 2
+	if cleaned_ok:
+		for entry_value in (cleaned_value as Array):
+			if not (entry_value is Dictionary):
+				cleaned_ok = false
+				continue
+			var entry := entry_value as Dictionary
+			var point := Vector2(float(entry.get("x", 0.0)), float(entry.get("y", 0.0)))
+			if not _point_footprint_clear(restored.terrain, point,
+					str(entry.get("kind", "res_C"))):
+				cleaned_ok = false
+	_check("sauvegarde : instantané nettoyé hors bordures", cleaned_ok)
+	_end()
+
+
 func _test_resources() -> void:
 	_start("ressources et grappin")
 	var controller := _controller(_default_state())
@@ -3004,9 +3179,9 @@ func _test_hud_scaling() -> void:
 		click.pressed = true
 		click.position = real_frame.get_center()
 		screen._gui_input(click)
-		_check("clic retour réel à %s" % spec["name"], screen._paused,
-			"paused=%s" % screen._paused)
-		screen._set_paused(false)
+		_check("clic retour réel à %s" % spec["name"],
+			screen._leaving and not screen._paused,
+			"leaving=%s paused=%s" % [screen._leaving, screen._paused])
 		host.queue_free()
 		await get_tree().process_frame
 	_end()

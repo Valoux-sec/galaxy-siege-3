@@ -1,10 +1,15 @@
 extends Control
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
+const SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
 ## Écran de hangar Godot : décor statique de l'étape 1 + couche interactive.
 ##
 ## L'écran reçoit un ShipState, le rend et sauvegarde cet état. Seul le
 ## lancement délègue au Router, après validation du vaisseau ; le reste du
 ## hangar ne dépend ni du Router ni du DataStore.
+##
+## Sur Android en paysage, le décor reste plein écran mais l'overlay (HUD,
+## grille et vaisseau) est placé dans la zone sûre : encoche, découpes et
+## coins arrondis. Bureau et tablette 4:3 gardent leur cadrage.
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
@@ -31,15 +36,26 @@ const HIDDEN_BASE_NAMES := [
 ## 101 lancement, 102/103/104 carte/réglages/boutique, 131 fond des cristaux,
 ## 148/149/150/185 icônes capacité/carburant/pilotes/planète, 203 bouton `+`.
 const HIDDEN_BASE_ANIMATIONS := [101, 102, 103, 104, 131, 148, 149, 150, 185, 203]
+## Voile posé entre le décor et l'overlay : la nébuleuse fournie est claire et
+## concurrençait la grille, les modules et le HUD. L'assombrir garde le même
+## décor, mais rend le vaisseau et les textes beaucoup plus lisibles.
+const BACKGROUND_SHADE := Color(0.012, 0.02, 0.045, 0.56)
 
 var state: ShipState
 var overlay: HangarOverlay
 var _stage: Control
+var _frame: ColorRect
 var _background: TextureRect
 var _base_view: Control
+var _background_shade: ColorRect
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
+## Délai de vérification de la zone sûre Android : un demi-tour à 180° peut
+## changer le côté de l'encoche sans changer la taille de la fenêtre.
+const SAFE_AREA_POLL_INTERVAL := 0.5
+var _safe_area_poll := 0.0
+var _last_safe_area := Rect2i()
 
 
 func _ready() -> void:
@@ -47,6 +63,18 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout_stage)
 	_layout_stage()
+	set_process(SAFE_AREA.is_supported())
+
+
+func _process(delta: float) -> void:
+	if not SAFE_AREA.is_supported():
+		return
+	_safe_area_poll += delta
+	if _safe_area_poll < SAFE_AREA_POLL_INTERVAL:
+		return
+	_safe_area_poll = 0.0
+	if _read_safe_area() != _last_safe_area:
+		_layout_stage()
 
 
 func _build() -> void:
@@ -61,11 +89,11 @@ func _build() -> void:
 	_stage.clip_contents = true
 	add_child(_stage)
 
-	var frame := ColorRect.new()
-	frame.color = Color("#263042")
-	frame.position = Vector2(-2, -2)
-	frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
-	_stage.add_child(frame)
+	_frame = ColorRect.new()
+	_frame.color = Color("#263042")
+	_frame.position = Vector2(-2, -2)
+	_frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
+	_stage.add_child(_frame)
 
 	## Le fond du SWF est remplacé par l'image fournie. Elle reste dans le
 	## stage (et sous le vaisseau/HUD), pour suivre le même cadrage que le
@@ -91,6 +119,15 @@ func _build() -> void:
 	# remplacé par le dessin HD de l'overlay.
 	_stage.add_child(_base_view)
 	_apply_base_hud_mask()
+
+	## Voile sombre entre le décor et le HUD : le fond reste visible, mais
+	## n'écrase plus la grille, les modules et les textes.
+	_background_shade = ColorRect.new()
+	_background_shade.name = "BackgroundShade"
+	_background_shade.color = BACKGROUND_SHADE
+	_background_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_background_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stage.add_child(_background_shade)
 
 	overlay = HangarOverlay.new()
 	overlay.size = Vector2(App.STAGE_SIZE)
@@ -118,20 +155,21 @@ func _configure(params: Dictionary) -> void:
 	_render_mode = bool(params.get("renderMode", false))
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
-	var catalog := ModuleCatalog.new()
-	if not catalog.loaded:
-		push_error("[Hangar] catalogue indisponible : %s" % catalog.error)
-		state = ShipState.new(catalog)
-	elif params.has("state") and params["state"] is ShipState:
+	if params.has("state") and params["state"] is ShipState:
 		state = params["state"]
-	elif bool(params.get("demo", false)):
-		state = ShipState.create_demo(catalog)
 	else:
-		state = ShipState.new(catalog)
-		if not _render_mode:
-			state.load_from_file(_save_path)
-		if state.modules.is_empty():
-			state = ShipState.create_default(catalog)
+		var catalog := ModuleCatalog.new()
+		if not catalog.loaded:
+			push_error("[Hangar] catalogue indisponible : %s" % catalog.error)
+			state = ShipState.new(catalog)
+		elif bool(params.get("demo", false)):
+			state = ShipState.create_demo(catalog)
+		else:
+			state = ShipState.new(catalog)
+			if not _render_mode:
+				state.load_from_file(_save_path)
+			if state.modules.is_empty():
+				state = ShipState.create_default(catalog)
 	overlay.set_state(state, str(params.get("selected", "")))
 	overlay.set_render_mode(_render_mode)
 	_apply_base_hud_mask()
@@ -140,9 +178,42 @@ func _configure(params: Dictionary) -> void:
 
 
 func _layout_stage() -> void:
-	if _stage == null:
+	if _stage == null or size.x <= 0.0 or size.y <= 0.0:
 		return
-	STAGE_LAYOUT.apply(_stage, size)
+	var stage_size := STAGE_LAYOUT.fit_hangar(_stage, Rect2(Vector2.ZERO, size))
+	if _frame != null:
+		_frame.position = Vector2(-2, -2)
+		_frame.size = stage_size + Vector2(4, 4)
+	## Le décor et le fond restent plein écran ; seuls le HUD, la grille et
+	## le vaisseau (l'overlay) sont repliés dans la zone sûre Android.
+	var raw_safe := _read_safe_area()
+	_last_safe_area = raw_safe
+	var full_height := _stage.position.y <= 0.5 \
+		and _stage.position.y + stage_size.y * _stage.scale.y >= size.y - 0.5
+	_layout_overlay_in_safe_area(stage_size, _safe_area_local(raw_safe, full_height))
+
+
+func _read_safe_area() -> Rect2i:
+	if not SAFE_AREA.is_supported():
+		return Rect2i()
+	return DisplayServer.get_display_safe_area()
+
+
+func _safe_area_local(raw_safe: Rect2i, protect_corners: bool) -> Rect2:
+	var full := Rect2(Vector2.ZERO, size)
+	if not SAFE_AREA.is_supported():
+		return full
+	var window_size := Vector2(DisplayServer.window_get_size())
+	return SAFE_AREA.control_rect(size, window_size, raw_safe, protect_corners)
+
+
+func _layout_overlay_in_safe_area(stage_size: Vector2, safe_local: Rect2) -> void:
+	if overlay == null:
+		return
+	var safe_stage := SAFE_AREA.stage_rect(safe_local, _stage.position,
+		_stage.scale, stage_size)
+	var logical_size := STAGE_LAYOUT.fit_hangar(overlay, safe_stage)
+	overlay.apply_stage_layout(logical_size)
 
 
 func _on_state_changed() -> void:

@@ -230,12 +230,27 @@ static func verify() -> Dictionary:
 				"reason": "pièce HD %dx%d pas agrandie par rapport à %dx%d" % [
 					hd_part_image.get_width(), hd_part_image.get_height(),
 					one.get_width(), one.get_height()]})
+	# À 2x, une pièce HD est réduite et se dessine au facteur 1 ; sans HD
+	# (ici une pièce sans ré-export), la frame 1x garde le facteur 2.
+	var spike_one := GeneratorAssets.part_frame("_enemy_spike", 1)
 	var scaled_part := TG._alien_part("_enemy_spike", 1, 2.0)
+	var scaled_image: Image = scaled_part.get("image", null)
+	var fallback_one := GeneratorAssets.part_frame("_rocket_details", 1)
+	var fallback_part := TG._alien_part("_rocket_details", 1, 2.0)
+	var fallback_image: Image = fallback_part.get("image", null)
 	checked += 1
-	if not is_equal_approx(float(scaled_part.get("draw_scale", 0.0)), 2.0):
-		failures.append({"entry": {"category": "alien", "label": "spike 2x"},
-			"reason": "facteur sans HD %.2f au lieu de 2" % float(
-				scaled_part.get("draw_scale", 0.0))})
+	var scaled_ok := scaled_image != null and spike_one != null \
+		and scaled_image.get_width() == roundi(float(spike_one.get_width()) * 2.0) \
+		and scaled_image.get_height() == roundi(float(spike_one.get_height()) * 2.0) \
+		and is_equal_approx(float(scaled_part.get("draw_scale", 0.0)), 1.0)
+	var fallback_ok := fallback_image != null and fallback_one != null \
+		and fallback_image.get_width() == fallback_one.get_width() \
+		and fallback_image.get_height() == fallback_one.get_height() \
+		and is_equal_approx(float(fallback_part.get("draw_scale", 0.0)), 2.0)
+	if not scaled_ok or not fallback_ok:
+		failures.append({"entry": {"category": "alien", "label": "pièces 2x"},
+			"reason": "pièce 2x : HD %s, repli sans HD %s" % [
+				str(scaled_ok), str(fallback_ok)]})
 	# Tourelles HD : Riffle 6-20, ALIENGUN 6-10, Laser 11-20, Plasma 1-10 et
 	# Arme artisanale 1-38 n'ont pas de PNG fourni. La composition 8x doit
 	# garder un canevas 512x512, l'empreinte, la bouche et le nombre de

@@ -32,6 +32,10 @@ const TAKER_RETURN_DISTANCE := 8.0
 # ses pointes visibles (9,08 px).
 # TakerMagnet : aspiration à 2,5 px par image dans le rayon du module.
 const MAGNET_SPEED := 2.5
+## Un objet au sol reste entièrement dans l'espace libre. Son emprise réelle
+## (échelle, oscillation et marge) vient de ResourceNode : aucune ressource ne
+## doit être dans les bordures rocheuses.
+const RESOURCE_SPACING := 24.0
 
 var level: Dictionary = {}
 var terrain: TerrainGenerator = null
@@ -74,10 +78,22 @@ func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipSt
 	if saved is Array:
 		# L'instantané est complet, carburant compris : le régénérer
 		# ajouterait des ressources à chaque reprise.
+		var migrated := false
 		for entry in saved:
+			var kind := str(entry["kind"])
+			var at := Vector2(float(entry["x"]), float(entry["y"]))
+			# Les anciennes sauvegardes peuvent contenir un butin tombé dans une
+			# bordure : on le replace dans l'espace libre au lieu de le laisser là.
+			if not _resource_fits(at, kind):
+				var safe := _safe_position_near(at, kind, true)
+				if safe.x >= 0.0:
+					at = safe
+					migrated = true
 			var node := ResourceNode.new()
-			node.setup(str(entry["kind"]), Vector2(float(entry["x"]), float(entry["y"])))
+			node.setup(kind, at)
 			resources.append(node)
+		if migrated:
+			persist_level_resources()
 	else:
 		# La Faille ne doit jamais offrir de butin ambiant : seuls les aliens
 		# tués et les ressources qu'ils lâchent alimentent le run. Sinon, entrer
@@ -143,35 +159,149 @@ func _random_crystal_kind() -> String:
 	return "res_B"
 
 
-func _find_any_ground_position() -> Vector2:
-	## Dernier recours réservé aux caisses garanties : un balayage complet
-	## évite de perdre la récompense promise sur une carte très remplie.
+func _find_any_ground_position(kind: String = "res_cont") -> Vector2:
+	## Dernier recours réservé aux caisses garanties : on part du centre de la
+	## carte et _safe_position_near choisit l'espace libre le plus proche dont
+	## toute l'emprise reste hors des bordures.
 	if terrain == null:
 		return Vector2(-1, -1)
-	var width := int(level.get("width", 18))
-	var height := int(level.get("height", 42))
-	for cell_y in range(height):
-		for cell_x in range(width):
-			if terrain.is_ground_cell(cell_x, cell_y):
-				var at := terrain.cell_center(cell_x, cell_y)
-				if _position_is_free(at):
-					return at
-	return Vector2(-1, -1)
+	var center := terrain.cell_center(int(terrain.width / 2), int(terrain.height / 2))
+	return _safe_position_near(center, kind, true)
 
 
 func _position_is_free(at: Vector2) -> bool:
 	## Le placement normal évite déjà le terrain ; ce contrôle protège le
-	## repli d'une caisse garantie contre le chevauchement d'un autre butin.
+	## repli d'une caisse garantie et les butins lâchés du chevauchement.
 	for node in resources:
-		if (node as ResourceNode).position.distance_to(at) < 24.0:
+		if (node as ResourceNode).position.distance_to(at) < RESOURCE_SPACING:
 			return false
 	return true
 
 
+func _inside_world(at: Vector2) -> bool:
+	if terrain == null:
+		return true
+	var size := terrain.world_size()
+	return at.x >= 0.0 and at.y >= 0.0 and at.x < size.x and at.y < size.y
+
+
+func _resource_fits(at: Vector2, kind: String = "res_C") -> bool:
+	## Emprise réelle d'un objet au sol (échelle, oscillation et marge) : tous
+	## les points de contrôle doivent être dans la carte et hors du sol.
+	if terrain == null:
+		return true
+	if not _inside_world(at):
+		return false
+	var size := terrain.world_size()
+	var half := ResourceNode.clearance_half(kind)
+	if at.x < half.x or at.y < half.y \
+			or at.x > size.x - half.x or at.y > size.y - half.y:
+		return false
+	for gx in [-1.0, 0.0, 1.0]:
+		for gy in [-1.0, 0.0, 1.0]:
+			var sample := at + Vector2(half.x * float(gx), half.y * float(gy))
+			if terrain.is_ground_world(sample):
+				return false
+	return true
+
+
+func _settle_resource(node: ResourceNode) -> void:
+	## Ramène un objet devenu hors de l'espace libre (annulation de tractage,
+	## arrivée par un autre chemin) vers la position sûre la plus proche.
+	if node == null or _resource_fits(node.position, node.kind):
+		return
+	var safe := _safe_position_near(node.position, node.kind, true)
+	if safe.x >= 0.0:
+		node.position = safe
+
+
+func _step_resource(node: ResourceNode, step: Vector2) -> bool:
+	## Avance un objet d'un pas sans jamais traverser le terrain solide.
+	## Glisse sur un axe si le pas complet est bloqué.
+	if node == null:
+		return false
+	if terrain == null or _resource_fits(node.position + step, node.kind):
+		node.position += step
+		return true
+	var slide_x := node.position + Vector2(step.x, 0.0)
+	if absf(step.x) > 0.001 and _resource_fits(slide_x, node.kind):
+		node.position = slide_x
+		return true
+	var slide_y := node.position + Vector2(0.0, step.y)
+	if absf(step.y) > 0.001 and _resource_fits(slide_y, node.kind):
+		node.position = slide_y
+		return true
+	return false
+
+
+func _place_resource_safely(node: ResourceNode, desired: Vector2) -> void:
+	## Amène un objet tenu ou tracté vers sa position voulue par petits pas
+	## (jamais de saut à travers une paroi) ; il reste dans l'espace libre.
+	if node == null:
+		return
+	var delta := desired - node.position
+	var max_axis := maxf(absf(delta.x), absf(delta.y))
+	if max_axis <= 0.001:
+		return
+	var steps := maxi(1, int(ceil(max_axis / 8.0)))
+	var step := delta / float(steps)
+	for _index in range(steps):
+		if not _step_resource(node, step):
+			break
+
+
+func _safe_position_near(preferred: Vector2, kind: String = "res_C",
+		avoid_overlap: bool = true) -> Vector2:
+	## Position sûre la plus proche : la position voulue si elle est dans
+	## l'espace libre, sinon le centre d'une case libre qui garde toute
+	## l'emprise de l'objet hors des bordures (et des autres objets au besoin).
+	if _resource_fits(preferred, kind) \
+			and (not avoid_overlap or _position_is_free(preferred)):
+		return preferred
+	if terrain == null:
+		return preferred
+	var base_cell := Vector2i(int(preferred.x / 50.0), int(preferred.y / 50.0))
+	var radius := 6
+	for pass_index in range(2 if avoid_overlap else 1):
+		var best := Vector2(-1, -1)
+		var best_distance := INF
+		for cell_y in range(base_cell.y - radius, base_cell.y + radius + 1):
+			for cell_x in range(base_cell.x - radius, base_cell.x + radius + 1):
+				if not terrain.is_ground_cell(cell_x, cell_y):
+					continue
+				var center := terrain.cell_center(cell_x, cell_y)
+				if not _resource_fits(center, kind):
+					continue
+				if pass_index == 0 and avoid_overlap \
+						and not _position_is_free(center):
+					continue
+				var distance := center.distance_squared_to(preferred)
+				if distance < best_distance:
+					best_distance = distance
+					best = center
+		if best.x >= 0.0:
+			return best
+	# Balayage complet si aucune case proche ne convient.
+	var any_safe := Vector2(-1, -1)
+	var any_safe_distance := INF
+	for cell_y in range(terrain.height):
+		for cell_x in range(terrain.width):
+			if terrain.is_ground_cell(cell_x, cell_y):
+				continue
+			var center := terrain.cell_center(cell_x, cell_y)
+			if not _resource_fits(center, kind):
+				continue
+			var distance := center.distance_squared_to(preferred)
+			if distance < any_safe_distance:
+				any_safe_distance = distance
+				any_safe = center
+	return any_safe
+
+
 func _add_resource(kind: String, force_place: bool = false) -> void:
-	var at := _find_open_position()
+	var at := _find_open_position(kind)
 	if at.x < 0.0 and force_place:
-		at = _find_any_ground_position()
+		at = _find_any_ground_position(kind)
 	if at.x < 0.0:
 		return
 	var node := ResourceNode.new()
@@ -179,7 +309,7 @@ func _add_resource(kind: String, force_place: bool = false) -> void:
 	resources.append(node)
 
 
-func _find_open_position() -> Vector2:
+func _find_open_position(kind: String = "res_C") -> Vector2:
 	var width := int(level.get("width", 18))
 	var height := int(level.get("height", 42))
 	var y := (rng.rnd() * float(height - 20) + 12.0) * 50.0
@@ -202,11 +332,18 @@ func _find_open_position() -> Vector2:
 			var cell_x := (int(x / 50.0) + attempt * 7) % width
 			var cell_y := (int(y / 50.0) + attempt * 11) % height
 			if not terrain.is_ground_cell(cell_x, cell_y):
-				return terrain.cell_center(cell_x, cell_y)
-		return Vector2(-1, -1)
-	return Vector2(
+				var center := terrain.cell_center(cell_x, cell_y)
+				if _resource_fits(center, kind):
+					return center
+		return _safe_position_near(Vector2(x, y), kind, false)
+	var result := Vector2(
 		clampf(x + rng.rnd() * 50.0 - 25.0, 25.0, float(width * 50 - 25)),
 		clampf(y + rng.rnd() * 50.0 - 25.0, 25.0, float(height * 50 - 25)))
+	if not _resource_fits(result, kind):
+		var safe := _safe_position_near(result, kind, false)
+		if safe.x >= 0.0:
+			return safe
+	return result
 
 
 func update(ship: ShipController, state: GameState) -> void:
@@ -225,15 +362,39 @@ func update(ship: ShipController, state: GameState) -> void:
 			continue
 		node.bob_phase += 0.08
 		if node.state == "moving":
-			node.position += node.velocity
-			node.velocity *= 0.96
+			if not _resource_fits(node.position, node.kind):
+				_settle_resource(node)
+				node.velocity = Vector2.ZERO
+				node.state = "idle"
+				continue
+			var step := node.velocity
+			if _resource_fits(node.position + step, node.kind):
+				node.position += step
+				node.velocity *= 0.96
+			else:
+				# Glissement le long de la bordure, ou arrêt net : un objet
+				# lancé ne peut jamais entrer dans le terrain solide.
+				var slide_x := node.position + Vector2(step.x, 0.0)
+				var slide_y := node.position + Vector2(0.0, step.y)
+				if absf(step.x) > 0.001 and _resource_fits(slide_x, node.kind):
+					node.position = slide_x
+					node.velocity.y = 0.0
+					node.velocity.x *= 0.96
+				elif absf(step.y) > 0.001 and _resource_fits(slide_y, node.kind):
+					node.position = slide_y
+					node.velocity.x = 0.0
+					node.velocity.y *= 0.96
+				else:
+					node.velocity = Vector2.ZERO
 			if node.velocity.length_squared() < 0.0001:
+				node.velocity = Vector2.ZERO
 				node.state = "idle"
 		elif node.state == "tractor":
 			var module := ship.module_by_id(node.module_id)
 			if module == null or not module.alive or module.current_loading >= module.capacity:
 				node.state = "idle"
 				node.module_id = ""
+				_settle_resource(node)
 				continue
 			if _taker_carries(module, node):
 				# Taker.as : la ressource est tenue par la pince, c'est elle qui
@@ -242,7 +403,7 @@ func update(ship: ShipController, state: GameState) -> void:
 			# Ressource forcée en tractage sans pince (import, sauvegarde) :
 			# elle rejoint le module comme auparavant.
 			var direction := node.position.direction_to(module.position)
-			node.position += direction * TAKER_SPEED
+			_step_resource(node, direction * TAKER_SPEED)
 			if node.position.distance_to(module.position) < PICKUP_DISTANCE:
 				_collect(node, module, ship, state)
 
@@ -382,8 +543,8 @@ func _update_takers(module: GameShipModule, ship: ShipController, state: GameSta
 			if node != null:
 				var held_heading := float(taker.get("heading", 0.0)) + art_rotation
 				var held_offset := HangarAssets.grabber_hold_offset(module.level)
-				node.position = held_world + Vector2(cos(held_heading),
-					sin(held_heading)) * held_offset
+				_place_resource_safely(node, held_world + Vector2(cos(held_heading),
+					sin(held_heading)) * held_offset)
 			continue
 		if module.level <= 1:
 			var back := -local
@@ -405,6 +566,7 @@ func _update_takers(module: GameShipModule, ship: ShipController, state: GameSta
 			elif node != null:
 				node.state = "idle"
 				node.module_id = ""
+				_settle_resource(node)
 			taker["node"] = null
 			taker["phase"] = "idle"
 			taker["local"] = base_local
@@ -418,7 +580,7 @@ func _update_takers(module: GameShipModule, ship: ShipController, state: GameSta
 			# de la pince (r), pas le fil.
 			var heading := float(taker.get("heading", 0.0)) + art_rotation
 			var hold_offset := HangarAssets.grabber_hold_offset(module.level)
-			node.position = world + Vector2(cos(heading), sin(heading)) * hold_offset
+			_place_resource_safely(node, world + Vector2(cos(heading), sin(heading)) * hold_offset)
 
 
 func _taker2_step(taker: Dictionary, local: Vector2, destination: Vector2,
@@ -464,7 +626,7 @@ func _update_magnet(module: GameShipModule, ship: ShipController, state: GameSta
 		if distance < TAKER_GRAB_DISTANCE:
 			collected.append(node)
 		else:
-			node.position += delta / distance * MAGNET_SPEED
+			_step_resource(node, delta / distance * MAGNET_SPEED)
 	magnet_targets[module.id] = nearest
 	for node_value in collected:
 		if module.current_loading >= module.capacity:
@@ -542,10 +704,15 @@ func _remove_resource(node: ResourceNode) -> void:
 
 func spawn_enemy_drop(kind: String, at: Vector2, velocity: Vector2) -> ResourceNode:
 	# Alien.onDie : les ressources apparaissent avec une vitesse aléatoire.
+	# Un ennemi tué près ou dans une bordure lâche son butin dans l'espace libre
+	# le plus proche, sans élan vers le terrain solide.
+	var safe := _safe_position_near(at, kind, true)
+	if safe.x < 0.0:
+		safe = at
 	var node := ResourceNode.new()
-	node.setup(kind, at)
+	node.setup(kind, safe)
 	node.state = "moving"
-	node.velocity = velocity
+	node.velocity = velocity if safe.is_equal_approx(at) else Vector2.ZERO
 	resources.append(node)
 	# Le butin tombé avant la pause doit aussi survivre au rechargement.
 	persist_level_resources()
@@ -555,10 +722,16 @@ func spawn_enemy_drop(kind: String, at: Vector2, velocity: Vector2) -> ResourceN
 func drop_items(kind_list: Array, at: Vector2) -> Array:
 	var added: Array = []
 	for kind in kind_list:
+		var offset := Vector2(rng.rnd() * 30.0 - 15.0, rng.rnd() * 30.0 - 15.0)
+		var velocity := Vector2(rng.rnd() * 6.0 - 3.0, rng.rnd() * 6.0 - 3.0)
+		var preferred := at + offset
+		var safe := _safe_position_near(preferred, str(kind), true)
+		if safe.x < 0.0:
+			safe = preferred
 		var node := ResourceNode.new()
-		node.setup(str(kind), at + Vector2(rng.rnd() * 30.0 - 15.0, rng.rnd() * 30.0 - 15.0))
+		node.setup(str(kind), safe)
 		node.state = "moving"
-		node.velocity = Vector2(rng.rnd() * 6.0 - 3.0, rng.rnd() * 6.0 - 3.0)
+		node.velocity = velocity if safe.is_equal_approx(preferred) else Vector2.ZERO
 		resources.append(node)
 		added.append(node)
 	return added

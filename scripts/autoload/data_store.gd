@@ -1,7 +1,8 @@
 @tool
 extends Node
 ## Chargement et validation centralisés des 12 fichiers JSON générés de Data/,
-## plus la traduction française maintenue dans Data/texts_fr.json.
+## plus la traduction française maintenue dans Data/texts_fr.json et les
+## libellés d'interface maintenus dans Data/ui_texts.json.
 ##
 ## Aucune donnée n'est modifiée : le store est en lecture seule. Les erreurs
 ## structurelles sont remontées dans `errors`, les écarts connus (HISTORY,
@@ -10,6 +11,10 @@ extends Node
 
 ## Traduction française maintenue hors du fichier généré depuis l'APK.
 const FRENCH_OVERLAY := "res://Data/texts_fr.json"
+## Libellés d'interface ajoutés par la reconstruction (EN/FR/RU), chargés
+## après la validation pour ne pas modifier les compteurs du manifeste.
+const UI_OVERLAY := "res://Data/ui_texts.json"
+const UI_LANGUAGES: Array[String] = ["default", "fr", "ru"]
 
 const FILES := {
 	"manifest": "res://Data/manifest.json",
@@ -34,6 +39,7 @@ var loaded := false
 ## Langue runtime appliquée aux appels existants à `get_text(..., "default")`.
 ## Les données restent intactes : seule la clé de langue lue varie.
 var active_language := "default"
+var _ui_text_keys: PackedStringArray = PackedStringArray()
 
 
 func _ready() -> void:
@@ -45,6 +51,7 @@ func load_all() -> bool:
 	errors.clear()
 	warnings.clear()
 	counts.clear()
+	_ui_text_keys.clear()
 
 	for key in FILES.keys():
 		_load_file(str(key), str(FILES[key]))
@@ -53,6 +60,8 @@ func load_all() -> bool:
 	loaded = errors.is_empty()
 	if loaded:
 		_validate()
+		if errors.is_empty():
+			_merge_ui_texts()
 		loaded = errors.is_empty()
 
 	if loaded:
@@ -80,6 +89,69 @@ func _load_french_overlay() -> void:
 	languages["fr"] = parsed
 	texts["languages"] = languages
 	data["texts"] = texts
+
+
+func _merge_ui_texts() -> void:
+	## Les libellés de la reconstruction vivent hors des JSON générés : on les
+	## fusionne après `_validate()` pour que `textsDefault/Fr/Ru` gardent leur
+	## nombre d'origine et que le manifeste reste valable.
+	if not FileAccess.file_exists(UI_OVERLAY):
+		errors.append("Libellés d'interface absents : Data/ui_texts.json")
+		return
+	var file := FileAccess.open(UI_OVERLAY, FileAccess.READ)
+	if file == null:
+		errors.append("Libellés d'interface illisibles : Data/ui_texts.json")
+		return
+	var text := file.get_as_text()
+	file.close()
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		errors.append("ui_texts.json : JSON invalide ligne %d (%s)" % [
+			json.get_error_line(), json.get_error_message()])
+		return
+	if typeof(json.data) != TYPE_DICTIONARY:
+		errors.append("ui_texts.json : racine JSON inattendue")
+		return
+	var parsed := json.data as Dictionary
+	var reference := _dict_from(parsed.get("default", {}))
+	if reference.is_empty():
+		errors.append("ui_texts.json : langue default absente ou vide")
+		return
+	var texts := _dict("texts")
+	var languages := _dict_from(texts.get("languages", {}))
+	var merged_by_language := {}
+	for language in UI_LANGUAGES:
+		var entries := _dict_from(parsed.get(language, {}))
+		if entries.is_empty():
+			errors.append("ui_texts.json : langue %s absente ou vide" % language)
+			continue
+		var merged := _dict_from(languages.get(language, {})).duplicate()
+		for key_value in reference.keys():
+			var key := str(key_value)
+			if not entries.has(key) or typeof(entries[key]) != TYPE_STRING \
+					or str(entries[key]).is_empty():
+				errors.append("ui_texts.json : traduction %s absente pour %s" % [
+					language, key])
+				continue
+			if merged.has(key):
+				errors.append("ui_texts.json : clé déjà générée %s" % key)
+				continue
+			merged[key] = str(entries[key])
+		for key_value in entries.keys():
+			var key := str(key_value)
+			if not reference.has(key):
+				errors.append("ui_texts.json : clé %s absente en default" % key)
+		merged_by_language[language] = merged
+	if not errors.is_empty():
+		return
+	for language in UI_LANGUAGES:
+		languages[language] = merged_by_language[language]
+	texts["languages"] = languages
+	data["texts"] = texts
+	_ui_text_keys.clear()
+	for key_value in reference.keys():
+		_ui_text_keys.append(str(key_value))
+	_ui_text_keys.sort()
 
 
 func _load_file(key: String, path: String) -> void:
@@ -262,6 +334,26 @@ func get_text(key: String, language: String = "default") -> String:
 	# Les données de l'APK garantissent l'anglais ; le repli conserve une UI
 	# lisible si un futur pack de langue est incomplet.
 	return str(_dict_from(languages.get("default", {})).get(key, ""))
+
+
+func has_ui_text_key(key: String) -> bool:
+	return _ui_text_keys.has(key)
+
+
+func ui_text_keys() -> PackedStringArray:
+	return _ui_text_keys.duplicate()
+
+
+func validation_reason(validation: Dictionary) -> String:
+	## Traduit un refus de validation du vaisseau à partir de son code.
+	match str(validation.get("code", "")):
+		"no_cabin":
+			return get_text("UI_SHOP_ERR_NO_CABIN", "default")
+		"no_fuel":
+			return get_text("UI_SHOP_ERR_NO_FUEL", "default")
+		"no_capacity":
+			return get_text("UI_SHOP_ERR_NO_CAPACITY", "default")
+	return get_text("UI_SHOP_ERR_INVALID_SHIP", "default")
 
 
 func get_module(type_id: int) -> Dictionary:

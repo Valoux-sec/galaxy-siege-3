@@ -64,6 +64,10 @@ const GRID_LEFT := 269.0
 const COLUMN_STEP := 95.0
 const COLUMNS := 5
 const TILE_HEIGHT := 56.0
+## Aperçu du module dans la vignette : centré sous la pastille de niveau et
+## au-dessus du nom, assez petit pour que canons et têtes de laser tiennent.
+const CARD_ART_CENTER_Y := 31.0
+const CARD_ART_SCALE := 0.62
 const PRICE_TOP := 56.0
 const PRICE_HEIGHT := 15.0
 const BUY_TOP := 73.0
@@ -89,6 +93,12 @@ const INVENTORY_GRID_LEFT := 8.0
 const INVENTORY_GRID_TOP := 54.0
 
 const DRAG_THRESHOLD := 7.0
+
+## Compteur de cristaux du décor : panneau en haut à droite, à droite de
+## l'icône cristal. Le fond vient de la scène ; le skin écrit le solde aligné
+## à droite dans cette largeur.
+const CRYSTAL_COUNTER_TEXT_POSITION := Vector2(735, 28)
+const CRYSTAL_COUNTER_TEXT_WIDTH := 62.0
 
 # --- Couleurs de dessin -----------------------------------------------------
 

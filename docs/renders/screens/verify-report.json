@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 101,
+  "checks": 152,
   "failures": [],
   "cases": [
     {
@@ -45,8 +45,28 @@
       "ok": true
     },
     {
+      "case": "localisation",
+      "checks": 7,
+      "ok": true
+    },
+    {
+      "case": "mise en page multilingue",
+      "checks": 32,
+      "ok": true
+    },
+    {
       "case": "teinte l1/l2",
       "checks": 10,
+      "ok": true
+    },
+    {
+      "case": "tiles de décor",
+      "checks": 7,
+      "ok": true
+    },
+    {
+      "case": "aperçus boutique",
+      "checks": 5,
       "ok": true
     }
   ]

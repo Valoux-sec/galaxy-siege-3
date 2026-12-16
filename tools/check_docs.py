@@ -5,6 +5,7 @@ Usage : python tools/check_docs.py
 
 Vérifie :
 - les compteurs des rapports et des tableaux (via tools/check_counters.py) ;
+- la grille LEVELS.md/levels.csv régénérée depuis docs/audit/levels.json ;
 - les totaux et statuts publiés dans RELEASE, WINDOWS, RECETTE, BALANCE,
   FUNCTIONS, GAMEPLAY, ANOMALIES, LIMITATIONS, ANDROID, VISUAL et README ;
 - les affirmations périmées (écrans absents, reset non fait, tests préchargés,
@@ -29,6 +30,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import json
 import re
 import struct
 import sys
@@ -41,6 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_counters as counters_tool  # noqa: E402
 import check_visual_guard as visual_guard  # noqa: E402
+import render_level_audit as level_audit_tool  # noqa: E402
 
 
 def read(relative: str) -> str:
@@ -87,6 +90,37 @@ def check_counter_tables(errors: list[str]) -> tuple[dict[str, int], int]:
                 f"{document}: somme des lignes = {sum(values.values())}, rapports = {total}"
             )
     return counts, total
+
+
+def check_level_audit_tables(errors: list[str]) -> None:
+    source = ROOT / "docs" / "audit" / "levels.json"
+    markdown = ROOT / "docs" / "audit" / "LEVELS.md"
+    table = ROOT / "docs" / "audit" / "levels.csv"
+    for path in (source, markdown, table):
+        if not path.is_file():
+            errors.append(f"{path.relative_to(ROOT)}: fichier absent")
+            return
+    try:
+        data = json.loads(source.read_text(encoding="utf-8"))
+        expected_markdown = level_audit_tool.markdown_text(data)
+        expected_table = level_audit_tool.csv_text(data).replace("\r\n", "\n")
+    except (OSError, ValueError, KeyError) as exc:
+        errors.append(f"docs/audit/levels.json: illisible ({exc})")
+        return
+
+    def normalized(path: Path) -> str:
+        return path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+
+    if normalized(markdown) != expected_markdown:
+        errors.append(
+            "docs/audit/LEVELS.md ne correspond pas à docs/audit/levels.json "
+            "(relancer tools/render_level_audit.py)"
+        )
+    if normalized(table) != expected_table:
+        errors.append(
+            "docs/audit/levels.csv ne correspond pas à docs/audit/levels.json "
+            "(relancer tools/render_level_audit.py)"
+        )
 
 
 def check_stale_claims(errors: list[str]) -> None:
@@ -244,11 +278,11 @@ def check_fidelity_status(errors: list[str]) -> None:
     else:
         if "**C**" in f15:
             errors.append("FUNCTIONS.md: F15 qualifié **C** (surévaluation)")
-        if "**P**" not in f15 or "orbite synthétique" not in f15:
-            errors.append("FUNCTIONS.md: F15 doit porter **P** et « orbite synthétique »")
+        if "**P**" not in f15 or "oscillation lente" not in f15:
+            errors.append("FUNCTIONS.md: F15 doit porter **P** et « oscillation lente »")
 
-    if "orbite des faisceaux synthétique" not in comparison:
-        errors.append("COMPARAISON-ORIGINAL-RECONSTRUCTION.md: mention « orbite des faisceaux synthétique » absente")
+    if "oscillation lente des faisceaux" not in comparison:
+        errors.append("COMPARAISON-ORIGINAL-RECONSTRUCTION.md: mention « oscillation lente des faisceaux » absente")
     if re.search(
         r"faisceaux[^\n]{0,100}(?:conformes?|alignés?\s+(?:sur\s+)?(?:l')?AS3|suivent\s+les\s+classes\s+AS3)",
         comparison,
@@ -399,6 +433,7 @@ def check_presets(errors: list[str]) -> list[str]:
     } | {
         "scripts/game/game_render_golden.gd",
         "scripts/generators/generator_batch.gd",
+        "scripts/menu/screen_layout_audit.gd",
     }
     required = excluded_paths | dev_paths | required_extra
     for index, label in ((3, "Windows Desktop Release"), (4, "Android AAB Release")):
@@ -421,10 +456,10 @@ def check_presets(errors: list[str]) -> list[str]:
             )
     expected_paths = {
         0: "./build/windows/GalaxySiege3.exe",
-        1: "./build/android/GalaxySiege3-0.10.0.apk",
-        2: "./build/android/GalaxySiege3-0.10.0.aab",
+        1: "./build/android/GalaxySiegeReborn-0.10.0.apk",
+        2: "./build/android/GalaxySiegeReborn-0.10.0.aab",
         3: "./GalaxySiege3.exe",
-        4: "./build/android/GalaxySiege3-0.10.0.aab",
+        4: "./build/android/GalaxySiegeReborn-0.10.0-release.aab",
     }
     actual_paths: dict[int, str] = {}
     for index, expected in expected_paths.items():
@@ -518,16 +553,31 @@ def check_android(errors: list[str]) -> None:
     android = read("docs/audit/ANDROID.md")
     comparison = read("docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md")
     technical = read("docs/TECHNICAL.md")
-    package_marker = 'package/unique_name="voidframe.apk"'
+    package_marker = 'package/unique_name="galaxysiegereborn.apk"'
     package_count = read("export_presets.cfg").count(package_marker)
     if package_count != 3:
         errors.append(
             "export_presets.cfg: 3 presets Android doivent utiliser "
-            f"package/unique_name=\"voidframe.apk\" ({package_count} trouvé(s))"
+            f"package/unique_name=\"galaxysiegereborn.apk\" ({package_count} trouvé(s))"
         )
-    release_aab = ROOT / "build/android/GalaxySiege3-0.10.0-release.aab"
-    if release_aab.is_file():
-        data = release_aab.read_bytes()
+    label_marker = 'package/name="Galaxy Siege Reborn"'
+    label_count = read("export_presets.cfg").count(label_marker)
+    if label_count != 3:
+        errors.append(
+            "export_presets.cfg: 3 presets Android doivent utiliser "
+            f"package/name=\"Galaxy Siege Reborn\" ({label_count} trouvé(s))"
+        )
+    release_artifacts = (
+        ("build/android/GalaxySiegeReborn-0.10.0-release.aab", "AAB release Reborn"),
+        ("build/android/GalaxySiegeReborn-0.10.0-release.apk", "APK release Reborn"),
+        ("build/android/GalaxySiege3-0.10.0-release.aab", "AAB release précédent"),
+        ("build/android/GalaxySiege3-0.10.0-release.apk", "APK release précédent"),
+    )
+    for relative, release_label in release_artifacts:
+        artifact = ROOT / relative
+        if not artifact.is_file():
+            continue
+        data = artifact.read_bytes()
         digest = hashlib.sha256(data).hexdigest()
         size_text = f"{len(data):,}".replace(",", " ")
         for label, text in (
@@ -535,23 +585,12 @@ def check_android(errors: list[str]) -> None:
             ("docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md", comparison),
         ):
             if digest not in text:
-                errors.append(f"{label}: SHA-256 de l'AAB release non aligné ({digest})")
-            if f"{size_text} o" not in text:
-                errors.append(f"{label}: taille de l'AAB release non alignée ({size_text} o)")
-    release_apk = ROOT / "build/android/GalaxySiege3-0.10.0-release.apk"
-    if release_apk.is_file():
-        data = release_apk.read_bytes()
-        digest = hashlib.sha256(data).hexdigest()
-        size_text = f"{len(data):,}".replace(",", " ")
-        for label, text in (
-            ("docs/audit/ANDROID.md", android),
-            ("docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md", comparison),
-        ):
-            if digest not in text:
-                errors.append(f"{label}: SHA-256 de l'APK release non aligné ({digest})")
+                errors.append(
+                    f"{label}: SHA-256 de l'{release_label} non aligné ({digest})"
+                )
             if f"{size_text} o" not in text:
                 errors.append(
-                    f"{label}: taille de l'APK release non alignée ({size_text} o)"
+                    f"{label}: taille de l'{release_label} non alignée ({size_text} o)"
                 )
     artifact_relatives = (
         "build/android/GalaxySiege3-0.10.0.apk",
@@ -648,9 +687,9 @@ def check_android(errors: list[str]) -> None:
         apk_script_text = apk_script.read_text(encoding="utf-8")
         for needle in (
             "bundletool",
-            "GalaxySiege3-0.10.0-release.aab",
-            "GalaxySiege3-0.10.0-release.apk",
-            "voidframe.apk",
+            "GalaxySiegeReborn-0.10.0-release.aab",
+            "GalaxySiegeReborn-0.10.0-release.apk",
+            "galaxysiegereborn.apk",
         ):
             if needle not in apk_script_text:
                 errors.append(f"tools/export_android_apk.sh: {needle} absent")
@@ -673,6 +712,7 @@ def main() -> int:
     warnings: list[str] = []
 
     counts, total = check_counter_tables(errors)
+    check_level_audit_tables(errors)
     total_text = f"{total:,}".replace(",", " ")
     check_stale_claims(errors)
     check_fidelity_status(errors)
@@ -693,22 +733,22 @@ def main() -> int:
     require("docs/audit/BALANCE.md", [total_text, "ObjectDB"], errors)
     require("docs/audit/GAMEPLAY.md", [
         total_text, "details", "records", "winroom", "faisceaux",
-        "orbite synthétique",
+        "oscillation lente",
     ], errors)
     require("docs/audit/FUNCTIONS.md", [
         str(counts.get("game", "")),
         str(counts.get("enemies", "")),
         str(counts.get("audio", "")),
         "details", "recordsRoom", "winroom", "--verify-enemies",
-        "orbite synthétique",
+        "oscillation lente",
     ], errors)
     require("docs/audit/ANOMALIES.md", [
         "ANO-R01", "ANO-R09", "ANO-R14", "ANO-R15", "résolu",
-        "orbite synthétique",
+        "oscillation lente",
     ], errors)
     require("docs/audit/LIMITATIONS.md", [
         "details", "records", "reset final", "ObjectDB", "garde-fou",
-        "--verify-enemies", "orbite des faisceaux reste synthétique",
+        "--verify-enemies", "l'oscillation des faisceaux reste approchée",
     ], errors)
     require("docs/audit/ANDROID.md", [
         "Aucun test Android", "keystore", "1er décembre 2026",
@@ -723,7 +763,7 @@ def main() -> int:
     require("docs/audit/STEP10-REGISTRY.md", [
         "STEP10-R01", "STEP10-R02",
     ], errors)
-    require("docs/STEP10.md", ["3 425", "14 suites"], errors)
+    require("docs/STEP10.md", [total_text, "14 suites"], errors)
 
     visual_errors = visual_guard.check(
         visual_guard.REPORT_PATH,

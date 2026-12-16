@@ -93,7 +93,7 @@ static func get_font() -> Font:
 
 # --- Dessins primitifs -------------------------------------------------------
 
-static func draw_panel(canvas: CanvasItem, rect: Rect2, hovered: bool = false, focused: bool = false) -> void:
+static func draw_panel(canvas, rect: Rect2, hovered: bool = false, focused: bool = false) -> void:
 	var bg := BG_PANEL
 	if focused:
 		bg = Color("#121a2e")
@@ -129,7 +129,7 @@ static func draw_panel(canvas: CanvasItem, rect: Rect2, hovered: bool = false, f
 	canvas.draw_rect(Rect2(rect.position + rect.size - Vector2(accent_size, accent_size), Vector2(accent_size, accent_size)), accent_col)
 
 
-static func draw_button(canvas: CanvasItem, rect: Rect2, text: String, variant: int = 0, hovered: bool = false, pressed: bool = false, disabled: bool = false, focused: bool = false) -> void:
+static func draw_button(canvas, rect: Rect2, text: String, variant: int = 0, hovered: bool = false, pressed: bool = false, disabled: bool = false, focused: bool = false) -> void:
 	var colors := _button_colors(variant, hovered, pressed, disabled, focused)
 	var bg: Color = colors[0]
 	var border: Color = colors[1]
@@ -208,7 +208,7 @@ static func _button_colors(variant: int, hovered: bool, pressed: bool, disabled:
 	return [BG_PANEL, BORDER_DIM, FG_TEXT]
 
 
-static func draw_string_centered(canvas: CanvasItem, font: Font, rect: Rect2, text: String, color: Color, font_size: int = FONT_NORMAL) -> void:
+static func draw_string_centered(canvas, font: Font, rect: Rect2, text: String, color: Color, font_size: int = FONT_NORMAL) -> void:
 	if font == null or text.is_empty():
 		return
 	var pos := rect.position + Vector2(
@@ -218,14 +218,14 @@ static func draw_string_centered(canvas: CanvasItem, font: Font, rect: Rect2, te
 	canvas.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
 
-static func draw_text(canvas: CanvasItem, pos: Vector2, text: String, color: Color = FG_TEXT, font_size: int = FONT_NORMAL, align: int = HORIZONTAL_ALIGNMENT_LEFT, max_width: float = -1) -> void:
+static func draw_text(canvas, pos: Vector2, text: String, color: Color = FG_TEXT, font_size: int = FONT_NORMAL, align: int = HORIZONTAL_ALIGNMENT_LEFT, max_width: float = -1) -> void:
 	var font := get_font()
 	if font == null:
 		return
 	canvas.draw_string(font, pos, text, align, max_width, font_size, color)
 
 
-static func _draw_hud_icon(canvas: CanvasItem, kind: String, center: Vector2, radius: float, color: Color) -> void:
+static func _draw_hud_icon(canvas, kind: String, center: Vector2, radius: float, color: Color) -> void:
 	## Dessine les icônes HUD vectorielles (style retro-gaming)
 	match kind:
 		"fuel":
@@ -254,7 +254,7 @@ static func _draw_hud_icon(canvas: CanvasItem, kind: String, center: Vector2, ra
 			_icon_star(canvas, center, radius, color)
 
 
-static func _icon_fuel(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_fuel(canvas, center: Vector2, r: float, color: Color) -> void:
 	canvas.draw_colored_polygon(PackedVector2Array([
 		center + Vector2(0.0, -r),
 		center + Vector2(r * 0.38, -r * 0.4),
@@ -267,7 +267,7 @@ static func _icon_fuel(canvas: CanvasItem, center: Vector2, r: float, color: Col
 	]), color)
 
 
-static func _icon_capacity(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_capacity(canvas, center: Vector2, r: float, color: Color) -> void:
 	## Trois plaques empilées : la capacité de soute.
 	for index in range(3):
 		var width := r * (1.5 - index * 0.2)
@@ -278,7 +278,7 @@ static func _icon_capacity(canvas: CanvasItem, center: Vector2, r: float, color:
 		canvas.draw_circle(Vector2(center.x + width / 2.0, y), height / 2.0, color, true, -1.0, true)
 
 
-static func _icon_crew(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_crew(canvas, center: Vector2, r: float, color: Color) -> void:
 	## Tête et épaules : l'équipage / les modules embarqués.
 	canvas.draw_circle(center + Vector2(0.0, -r * 0.38), r * 0.3, color, true, -1.0, true)
 	var width := r * 1.3
@@ -289,14 +289,14 @@ static func _icon_crew(canvas: CanvasItem, center: Vector2, r: float, color: Col
 	canvas.draw_circle(Vector2(center.x + width / 2.0, y), height / 2.0, color, true, -1.0, true)
 
 
-static func _icon_planet(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_planet(canvas, center: Vector2, r: float, color: Color) -> void:
 	canvas.draw_set_transform(center, -0.35, Vector2(1.55, 0.5))
 	canvas.draw_arc(Vector2.ZERO, r * 0.95, 0.0, TAU, 32, color, r * 0.14, true)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	canvas.draw_circle(center, r * 0.55, color, true, -1.0, true)
 
 
-static func _icon_crystal(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_crystal(canvas, center: Vector2, r: float, color: Color) -> void:
 	canvas.draw_colored_polygon(PackedVector2Array([
 		center + Vector2(0.0, -r),
 		center + Vector2(r * 0.62, -r * 0.12),
@@ -307,7 +307,7 @@ static func _icon_crystal(canvas: CanvasItem, center: Vector2, r: float, color: 
 	canvas.draw_line(center + Vector2(-r * 0.62, -r * 0.12), center + Vector2(r * 0.62, -r * 0.12), Color(1, 1, 1, 0.22), 1.0, true)
 
 
-static func _icon_gear(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_gear(canvas, center: Vector2, r: float, color: Color) -> void:
 	canvas.draw_arc(center, r * 0.6, 0.0, TAU, 32, color, r * 0.28, true)
 	for index in range(8):
 		var angle := index * TAU / 8.0
@@ -315,7 +315,7 @@ static func _icon_gear(canvas: CanvasItem, center: Vector2, r: float, color: Col
 		canvas.draw_line(center + direction * r * 0.72, center + direction * r, color, r * 0.26, true)
 
 
-static func _icon_shop(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_shop(canvas, center: Vector2, r: float, color: Color) -> void:
 	canvas.draw_arc(center + Vector2(0.0, -r * 0.32), r * 0.34, PI, TAU, 20, color, r * 0.13, true)
 	var top := center + Vector2(0.0, -r * 0.22)
 	canvas.draw_colored_polygon(PackedVector2Array([
@@ -326,7 +326,7 @@ static func _icon_shop(canvas: CanvasItem, center: Vector2, r: float, color: Col
 	]), color)
 
 
-static func _icon_map(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_map(canvas, center: Vector2, r: float, color: Color) -> void:
 	var pin := center + Vector2(0.0, -r * 0.16)
 	canvas.draw_arc(pin, r * 0.48, 0.0, TAU, 24, color, r * 0.2, true)
 	canvas.draw_colored_polygon(PackedVector2Array([
@@ -336,7 +336,7 @@ static func _icon_map(canvas: CanvasItem, center: Vector2, r: float, color: Colo
 	]), color)
 
 
-static func _icon_modules(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_modules(canvas, center: Vector2, r: float, color: Color) -> void:
 	for dx in [-1.0, 1.0]:
 		for dy in [-1.0, 1.0]:
 			var corner := center + Vector2(dx * r * 0.52, dy * r * 0.52)
@@ -344,7 +344,7 @@ static func _icon_modules(canvas: CanvasItem, center: Vector2, r: float, color: 
 			canvas.draw_rect(Rect2(corner - Vector2(half, half), Vector2(half * 2.0, half * 2.0)), color, false, r * 0.14, true)
 
 
-static func _icon_flask(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_flask(canvas, center: Vector2, r: float, color: Color) -> void:
 	canvas.draw_rect(Rect2(center.x - r * 0.16, center.y - r * 0.88, r * 0.32, r * 0.5), color)
 	canvas.draw_colored_polygon(PackedVector2Array([
 		center + Vector2(-r * 0.62, r * 0.7),
@@ -353,7 +353,7 @@ static func _icon_flask(canvas: CanvasItem, center: Vector2, r: float, color: Co
 	]), color)
 
 
-static func _icon_rocket(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_rocket(canvas, center: Vector2, r: float, color: Color) -> void:
 	canvas.draw_colored_polygon(PackedVector2Array([
 		center + Vector2(-r * 0.34, r * 0.12),
 		center + Vector2(-r * 0.86, r * 0.78),
@@ -379,7 +379,7 @@ static func _icon_rocket(canvas: CanvasItem, center: Vector2, r: float, color: C
 	canvas.draw_circle(center + Vector2(0.0, -r * 0.28), r * 0.17, Color(0.03, 0.1, 0.14, 0.95), true, -1.0, true)
 
 
-static func _icon_star(canvas: CanvasItem, center: Vector2, r: float, color: Color) -> void:
+static func _icon_star(canvas, center: Vector2, r: float, color: Color) -> void:
 	var points := PackedVector2Array()
 	for index in range(10):
 		var angle := -PI / 2.0 + index * PI / 5.0
@@ -388,7 +388,7 @@ static func _icon_star(canvas: CanvasItem, center: Vector2, r: float, color: Col
 	canvas.draw_colored_polygon(points, color)
 
 
-static func draw_crt_overlay(canvas: CanvasItem, viewport_size: Vector2) -> void:
+static func draw_crt_overlay(canvas, viewport_size: Vector2) -> void:
 	if _scanline_texture == null or _vignette_texture == null:
 		init()
 	
@@ -403,7 +403,7 @@ static func draw_crt_overlay(canvas: CanvasItem, viewport_size: Vector2) -> void
 	canvas.draw_line(Vector2(0, center_y), Vector2(viewport_size.x, center_y), Color(1, 1, 1, 0.005), 1.0)
 
 
-static func draw_grid_background(canvas: CanvasItem, rect: Rect2, cell_size: float = 32.0) -> void:
+static func draw_grid_background(canvas, rect: Rect2, cell_size: float = 32.0) -> void:
 	var cols := int(ceil(rect.size.x / cell_size)) + 1
 	var rows := int(ceil(rect.size.y / cell_size)) + 1
 	var start_x := rect.position.x
@@ -418,7 +418,7 @@ static func draw_grid_background(canvas: CanvasItem, rect: Rect2, cell_size: flo
 		canvas.draw_line(Vector2(start_x, y), Vector2(start_x + cols * cell_size, y), GRID_COLOR, 0.5)
 
 
-static func draw_progress_bar(canvas: CanvasItem, rect: Rect2, progress: float, color: Color = FG_PRIMARY, bg_color: Color = BG_PANEL) -> void:
+static func draw_progress_bar(canvas, rect: Rect2, progress: float, color: Color = FG_PRIMARY, bg_color: Color = BG_PANEL) -> void:
 	progress = clampf(progress, 0.0, 1.0)
 	canvas.draw_rect(rect, bg_color)
 	canvas.draw_rect(rect, BORDER_DIM, false, BORDER_WIDTH)
@@ -429,7 +429,7 @@ static func draw_progress_bar(canvas: CanvasItem, rect: Rect2, progress: float, 
 		canvas.draw_rect(Rect2(fill_rect.position, Vector2(fill_rect.size.x, 2.0)), Color(1, 1, 1, 0.3))
 
 
-static func draw_tooltip(canvas: CanvasItem, pos: Vector2, text: String, max_width: float = 200.0) -> void:
+static func draw_tooltip(canvas, pos: Vector2, text: String, max_width: float = 200.0) -> void:
 	var font := get_font()
 	if font == null or text.is_empty():
 		return
@@ -443,7 +443,7 @@ static func draw_tooltip(canvas: CanvasItem, pos: Vector2, text: String, max_wid
 
 # --- Composants composites ----------------------------------------------------
 
-static func draw_card(canvas: CanvasItem, rect: Rect2, title: String, content: String, icon_texture: Texture2D = null, hovered: bool = false) -> void:
+static func draw_card(canvas, rect: Rect2, title: String, content: String, icon_texture: Texture2D = null, hovered: bool = false) -> void:
 	draw_panel(canvas, rect, hovered)
 	
 	var y := rect.position.y + PANEL_PADDING
@@ -464,16 +464,16 @@ static func draw_card(canvas: CanvasItem, rect: Rect2, title: String, content: S
 		canvas.draw_texture_rect(icon_texture, Rect2(icon_pos, Vector2(icon_size, icon_size)), false)
 
 
-static func draw_stat_row(canvas: CanvasItem, pos: Vector2, label: String, value: String, width: float, font_size: int = FONT_NORMAL) -> void:
+static func draw_stat_row(canvas, pos: Vector2, label: String, value: String, width: float, font_size: int = FONT_NORMAL) -> void:
 	draw_text(canvas, pos, label, FG_TEXT_DIM, font_size)
 	draw_text(canvas, pos + Vector2(width, 0), value, FG_TEXT, font_size, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
-static func draw_separator(canvas: CanvasItem, start: Vector2, end: Vector2, color: Color = BORDER_DIM) -> void:
+static func draw_separator(canvas, start: Vector2, end: Vector2, color: Color = BORDER_DIM) -> void:
 	canvas.draw_line(start, end, color, 1.0)
 
 
-static func draw_corner_brackets(canvas: CanvasItem, rect: Rect2, size: float = 8.0, color: Color = FG_PRIMARY, thickness: float = 1.5) -> void:
+static func draw_corner_brackets(canvas, rect: Rect2, size: float = 8.0, color: Color = FG_PRIMARY, thickness: float = 1.5) -> void:
 	# TL
 	canvas.draw_line(rect.position + Vector2(size, 0), rect.position + Vector2(0, 0), color, thickness)
 	canvas.draw_line(rect.position + Vector2(0, size), rect.position + Vector2(0, 0), color, thickness)

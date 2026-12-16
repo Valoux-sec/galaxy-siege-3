@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Compare le hangar Godot à la référence statique et produit une planche.
+"""Compare le hangar Godot à la référence et produit une planche.
 
-Référence : docs/renders/reference/hangar.png (820 x 480, viewer de l'étape 1)
+Référence : docs/renders/reference/hangar.png (820 x 480, route hangar sans
+            module sélectionné)
 Rendus    : docs/renders/hangar/hangar-{default,demo,catalogue}.png
 
-La référence ne contient pas les éléments runtime (vaisseau, grille, stock,
-description), volontairement absents du viewer statique. La comparaison pleine
-image est donc informative ; le contrôle automatique porte sur les zones hors
-overlay, qui doivent rester identiques au décor validé de l'étape 1.
+La référence contient le décor assombri et le HUD par défaut ; les rendus y
+ajoutent la sélection, la grille, le stock, la fiche et la portée. La
+comparaison pleine image est donc informative ; le contrôle automatique porte
+sur le décor hors de ces zones d'overlay, qui doit rester identique.
 
 Sorties :
     docs/renders/hangar/comparison.png
@@ -36,13 +37,14 @@ CONFIGS = [
     ("hangar-catalogue", "Catalogue : les 17 types, port 45"),
 ]
 
-# Zones où le rendu runtime ajoute ou remplace volontairement le décor statique.
+# Zones où le rendu runtime ajoute ou remplace volontairement le décor :
+# HUD HD, grille du vaisseau et affichage de la portée du module sélectionné.
 OVERLAY_ZONES = [
-    ("grille 9 x 5", (245, 75, 470, 270)),
-    ("stock", (0, 30, 210, 340)),
-    ("description", (175, 390, 430, 90)),
-    ("compteurs", (295, 10, 770, 70)),
-    ("libellé LAUNCH", (680, 420, 810, 465)),
+    ("grille 9 x 5", (235, 60, 490, 310)),
+    ("portée", (190, 0, 460, 392)),
+    ("stock", (0, 18, 182, 350)),
+    ("compteurs", (180, 0, 640, 70)),
+    ("description et commandes", (0, 355, 820, 125)),
 ]
 
 THRESHOLD_MEAN = 0.5
@@ -91,7 +93,7 @@ def _annotated_reference(reference: Image.Image) -> Image.Image:
         draw.rectangle((x, y, x + width, y + height), outline=(255, 196, 64, 230), width=2)
         draw.rectangle((x + 2, y + 2, x + 114, y + 16), fill=(8, 12, 20, 220))
         draw.text((x + 5, y + 3), name, fill=(255, 220, 120, 255))
-    draw.text((8, 462), "référence statique — zones alimentées au runtime",
+    draw.text((8, 462), "référence — zones alimentées au runtime",
               fill=(255, 220, 120, 255))
     return annotated
 
@@ -135,8 +137,8 @@ def main() -> int:
         "configurations": {},
         "ok": True,
         "notes": [
-            "La référence statique omet le vaisseau, la grille et les modules runtime.",
-            "Le contrôle automatique porte sur le décor hors zones d'overlay.",
+            "La référence est le rendu de la route hangar sans module sélectionné.",
+            "Le contrôle automatique porte sur le décor hors zones d'overlay (HUD, grille, portée).",
             "Les écarts pleine image mesurent l'apport runtime, pas une régression du décor.",
         ],
     }

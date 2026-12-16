@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 305,
+  "checks": 308,
   "failures": [],
   "cases": [
     {
@@ -36,7 +36,7 @@
     },
     {
       "case": "awards",
-      "checks": 31,
+      "checks": 32,
       "ok": true
     },
     {
@@ -51,7 +51,7 @@
     },
     {
       "case": "shop layout",
-      "checks": 38,
+      "checks": 39,
       "ok": true
     },
     {
@@ -61,7 +61,7 @@
     },
     {
       "case": "shop sell",
-      "checks": 19,
+      "checks": 20,
       "ok": true
     },
     {

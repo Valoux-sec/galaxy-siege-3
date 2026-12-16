@@ -20,6 +20,8 @@ const APPEARANCE_SIZES := {"small": 2, "middle": 3, "big": 4}
 const BIG_ARM_ORBIT_RADIUS := 20.0
 ## AlienSettings.size des trois profils (alien_small/middle/big).
 const SETTINGS_KEYS := {1: "small", 8: "middle", 64: "big"}
+## Nombre maximum d'apparences de niveau gardées en mémoire.
+const APPEARANCE_CACHE_LIMIT := 6
 
 var level_data: Dictionary = {}
 var database: EnemyDatabase = null
@@ -41,13 +43,18 @@ var boss: Dictionary = {}
 ## Chaque taille présente reçoit sa texture, sa teinte et son attackPoint.
 var appearances: Dictionary = {}
 var error := ""
+## Cache FIFO des apparences composées, indexé par seed, présence et archive.
+## Un Dictionary Godot 4 garde l'ordre d'insertion : la première clé est la
+## plus ancienne.
+static var _appearance_cache: Dictionary = {}
 
 
 ## Construit la configuration du niveau.
 ##
 ## `with_appearances = false` garde les formules (présence, PV, vagues, boss)
-## sans composer les textures 8× et laisse `attackPoint` à la valeur du profil :
-## les contrôles qui n'affichent rien n'ont pas à payer la génération d'images.
+## sans composer les textures d'apparences et laisse `attackPoint` à la valeur du
+## profil : les contrôles qui n'affichent rien n'ont pas à payer la génération
+## d'images.
 func configure(data: Dictionary, db: EnemyDatabase,
 		with_appearances: bool = true) -> bool:
 	if not _configure_base(data, db):
@@ -436,12 +443,45 @@ func _append_side(side_parts: Array, latest_x: int, latest_y: int,
 		"scaleX": -1})
 
 
+static func clear_appearance_cache() -> void:
+	_appearance_cache.clear()
+
+
+func _cached_appearances(cache_key: String) -> bool:
+	## Restaure une copie profonde des apparences mémorisées et réaligne
+	## `attackPoint` dans les réglages ; faux si la clé est absente.
+	if not _appearance_cache.has(cache_key):
+		return false
+	appearances = (_appearance_cache[cache_key] as Dictionary).duplicate(true)
+	for key_value in appearances.keys():
+		var key := str(key_value)
+		if settings.has(key):
+			(settings[key] as Dictionary)["attackPoint"] = float(
+				(appearances[key_value] as Dictionary).get("attackPoint", 0.0))
+	return true
+
+
+func _remember_appearances(cache_key: String) -> void:
+	## Mémorise une copie et évince la plus ancienne entrée au-delà de la limite.
+	if _appearance_cache.size() >= APPEARANCE_CACHE_LIMIT:
+		_appearance_cache.erase(_appearance_cache.keys()[0])
+	_appearance_cache[cache_key] = appearances.duplicate(true)
+
+
 func _build_appearances(archive: bool = false) -> void:
 	## Galaxy.recreateTextures : Random.seed(SEED + 1332), deux matrices de
 	## couleur à 6 rnd(), le tileset puis le cou entre elles, et enfin le
 	## tirage `_loc10_` (frame des yeux) partagé par les trois corps.
 	## `archive` applique la matrice grise de PlanetDetails.onShow.
 	appearances.clear()
+	# Relancer le même niveau (ou rouvrir sa fiche) réutilise les textures
+	# déjà composées : la clé couvre tout ce qui influence la génération.
+	var cache_key := "%d:%s:%s:%s:%s" % [seed_value,
+		str(bool(presence.get("small", false))),
+		str(bool(presence.get("middle", false))),
+		str(bool(presence.get("big", false))), str(archive)]
+	if _cached_appearances(cache_key):
+		return
 	var palette: Array = GeneratorPalettes.alien(seed_value)
 	if archive:
 		palette = GeneratorPalettes.grayscale(palette)
@@ -458,7 +498,8 @@ func _build_appearances(archive: bool = false) -> void:
 			continue
 		var size_value := int(APPEARANCE_SIZES[key])
 		var body := TextureGenerator.generate_alien(size_value, seed_value,
-			seed_value, eyes_seed, rng, TextureGenerator.HD_ALIEN_SCALE, archive)
+			seed_value, eyes_seed, rng, TextureGenerator.ALIEN_APPEARANCE_SCALE,
+			archive)
 		var attack_point := float(body.get("attackPoint", 15.0))
 		var texture := TextureGenerator.appearance_texture(body)
 		if texture == null:
@@ -477,6 +518,7 @@ func _build_appearances(archive: bool = false) -> void:
 			(settings[key] as Dictionary)["attackPoint"] = attack_point
 	if bool(presence.get("big", false)) and appearances.has("big"):
 		(appearances["big"] as Dictionary)["arms"] = _build_big_arms(rng)
+	_remember_appearances(cache_key)
 
 
 static func _build_big_arms(rng: AS3Random) -> Array:

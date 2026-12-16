@@ -2,13 +2,13 @@
   "ok": true,
   "frozenFailures": [],
   "flamePulse": {
-    "changedPixels": 387,
+    "changedPixels": 427,
     "totalPixels": 393600,
     "bounds": [
       463,
-      338,
+      337,
       29,
-      24
+      25
     ]
   },
   "fuelTank": {

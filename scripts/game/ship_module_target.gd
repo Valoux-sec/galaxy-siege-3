@@ -25,6 +25,16 @@ func setup(value: GameShipModule, callback: Callable) -> void:
 	active = module != null and module.alive
 
 
+func release() -> void:
+	## Coupe le callback vers GameController et détache le module : sans cela
+	## ModuleTarget -> GameController -> EnemySystem -> ModuleTarget forme un
+	## cycle RefCounted qui survit à cleanup().
+	hurt_callback = Callable()
+	module = null
+	module_id = ""
+	active = false
+
+
 func set_hit_direction(projectile_velocity: Vector2) -> void:
 	## Le projectile va vers le module : l'attaquant est à l'opposé.
 	if projectile_velocity.length_squared() > 0.0001:

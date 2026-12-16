@@ -1482,9 +1482,9 @@ func sell_preview(id: String) -> Dictionary:
 	## peuvent annoncer le prix exact ou la raison du refus avant le geste.
 	var module := get_module(id)
 	if module == null:
-		return {"ok": false, "reason": "module introuvable"}
+		return {"ok": false, "code": "not_found", "reason": "module introuvable"}
 	if module.premium or ProgressRules.is_premium_type(module.type_id):
-		return {"ok": false, "reason": "Premium non revendable"}
+		return {"ok": false, "code": "premium", "reason": "Premium non revendable"}
 	if module.location == "ship":
 		## Acceptor vérifie le vaisseau après retrait : une cabine, du carburant
 		## et de la capacité doivent subsister. On projette les totaux sans
@@ -1525,9 +1525,9 @@ func grant_award(type_id: int, level: int) -> Dictionary:
 	## puis UPGRADE20 au niveau 20. Aucun Module.getNew / attachModule :
 	## la victoire débloque l'amélioration, le joueur doit encore l'acheter.
 	if type_id < 0 or level < 1:
-		return {"ok": false, "reason": "récompense invalide"}
+		return {"ok": false, "code": "invalid", "reason": "récompense invalide"}
 	if catalog.make_module(type_id, level) == null:
-		return {"ok": false, "reason": "récompense absente du catalogue"}
+		return {"ok": false, "code": "missing_catalog", "reason": "récompense absente du catalogue"}
 	var unlocked := ProgressRules.unlock_module(self, type_id, level)
 	# Le trophée UPGRADE20 tire son nom du « niveau 20 » de l'original AS3,
 	# mais le catalogue des modules plafonne à MAX_SHIP_LEVEL (10) : la garde

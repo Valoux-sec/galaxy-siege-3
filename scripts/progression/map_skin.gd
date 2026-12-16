@@ -7,6 +7,17 @@
 ## Pas de `class_name` (cache de l'éditeur absent d'un export).
 
 const GEOMETRY := preload("res://scripts/progression/map_geometry.gd")
+## Marge de culling : au-delà du stage, aucun décor, lien ou planète (texte et
+## halo compris) ne peut atteindre la zone visible. Sans ce filtre, la carte
+## dessinait les 640 planètes et tous les liens à chaque image. 260 px couvre
+## la demi-longueur maximale d'un lien étiré (≈ 250 px mesurés).
+const CULL_MARGIN := 260.0
+
+
+static func _offscreen(center: Vector2) -> bool:
+	var stage := Vector2(App.STAGE_SIZE)
+	return center.x < -CULL_MARGIN or center.y < -CULL_MARGIN \
+		or center.x > stage.x + CULL_MARGIN or center.y > stage.y + CULL_MARGIN
 
 
 static func draw(overlay: Control, model: Dictionary, state: ShipState,
@@ -28,10 +39,13 @@ static func _draw_decorations(overlay: Control, model: Dictionary,
 	var texture := HangarAssets.texture(GEOMETRY.DECOR_TEXTURE, 0)
 	if texture == null:
 		return
+	var size := HangarAssets.display_size(texture)
 	for value in model.get("decorations", []):
 		var item: Dictionary = value
-		var size := HangarAssets.display_size(texture)
-		overlay.draw_set_transform(Vector2(float(item["x"]), float(item["y"])) + view_offset,
+		var center := Vector2(float(item["x"]), float(item["y"])) + view_offset
+		if _offscreen(center):
+			continue
+		overlay.draw_set_transform(center,
 			float(item["rotation"]), Vector2.ONE * float(item["scale"]))
 		overlay.draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 			Color(1, 1, 1, GEOMETRY.DECOR_ALPHA))
@@ -43,11 +57,14 @@ static func _draw_links(overlay: Control, model: Dictionary,
 	var texture := HangarAssets.texture(GEOMETRY.LINK_TEXTURE, 0)
 	if texture == null:
 		return
+	var size := HangarAssets.display_size(texture)
 	for value in model.get("links", []):
 		var link: Dictionary = value
-		var size := HangarAssets.display_size(texture)
+		var center := Vector2(float(link["x"]), float(link["y"])) + view_offset
+		if _offscreen(center):
+			continue
 		var link_scale := float(link["scaleX"])
-		overlay.draw_set_transform(Vector2(float(link["x"]), float(link["y"])) + view_offset,
+		overlay.draw_set_transform(center,
 			float(link["rotation"]), Vector2(link_scale, 1.0))
 		overlay.draw_texture_rect(texture, Rect2(-size / 2.0, size), false,
 			GEOMETRY.LINK_COLOR)
@@ -65,6 +82,8 @@ static func _draw_nodes(overlay: Control, model: Dictionary, view_offset: Vector
 	for value in model.get("nodes", []):
 		var node: Dictionary = value
 		var center := Vector2(float(node["x"]), float(node["y"])) + view_offset
+		if _offscreen(center):
+			continue
 		var planet_scale := float(node["planetScale"])
 		var modulate: Color = GEOMETRY.PLANET_MODULE_DEFAULT
 		if bool(node["locked"]):

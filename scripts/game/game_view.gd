@@ -16,6 +16,12 @@ const PALETTES := preload("res://scripts/generators/palettes.gd")
 
 const CELL := 50.0
 const TILE_DRAW := 64.0
+## Grille logique des atlas Tiles_s1..s4 : 8 × 2 cadres de 64 px (tuile de
+## 50 px + 7 px de débord de chaque côté). L'export HD rogne les bords
+## transparents de l'atlas : il faut découper sur cette grille logique, pas
+## sur la taille réelle du PNG (sinon les cadres glissent et se coupent).
+const TERRAIN_ATLAS_COLUMNS := 8
+const TERRAIN_TILE_SOURCE := 64.0
 ## Les sprites de modules viennent du jeu d'origine, où le vaisseau pointe
 ## vers la droite. En jeu il pointe vers le haut : on compense d'un quart de
 ## tour vers la gauche. Les flammes ont déjà leur propre compensation.
@@ -244,6 +250,29 @@ static func terrain_atlas(terrain: TerrainGenerator) -> Texture2D:
 	return HangarAssets.texture(terrain_atlas_texture_id(terrain))
 
 
+static func terrain_atlas_zoom(atlas: Texture2D) -> float:
+	## Facteur d'échelle du PNG HD par rapport à sa taille logique (4 pour
+	## les atlas ré-exportés, 1 pour la frame FFDec de repli).
+	if atlas == null:
+		return 1.0
+	var logical := HangarAssets.display_size(atlas)
+	# Les deux axes sont arrondis séparément puis on garde le plus grand :
+	# un rognage entier légèrement différent sur un axe ne réduit pas l'échelle.
+	var zoom_x := roundf(float(atlas.get_width()) / logical.x) \
+		if logical.x > 0.0 else 1.0
+	var zoom_y := roundf(float(atlas.get_height()) / logical.y) \
+		if logical.y > 0.0 else 1.0
+	return maxf(1.0, maxf(zoom_x, zoom_y))
+
+
+static func terrain_source_rect(frame: int, frame_size: Vector2) -> Rect2:
+	## Cadre source d'une variante dans la grille logique 8 × 2. Le rectangle
+	## peut dépasser du PNG rogné : l'appelant coupe la partie transparente.
+	return Rect2(float(frame % TERRAIN_ATLAS_COLUMNS) * frame_size.x,
+		float(frame / TERRAIN_ATLAS_COLUMNS) * frame_size.y,
+		frame_size.x, frame_size.y)
+
+
 func _draw_terrain() -> void:
 	var terrain := controller.level.terrain
 	if terrain == null:
@@ -251,8 +280,9 @@ func _draw_terrain() -> void:
 	var atlas := terrain_atlas(terrain)
 	if atlas == null:
 		return
-	var source_w := atlas.get_width() / 8.0
-	var source_h := atlas.get_height() / 2.0
+	var frame_size := Vector2.ONE * (TERRAIN_TILE_SOURCE * terrain_atlas_zoom(atlas))
+	var dest_scale := Vector2(TILE_DRAW / frame_size.x, TILE_DRAW / frame_size.y)
+	var atlas_bounds := Rect2(Vector2.ZERO, atlas.get_size())
 	var camera := controller.camera
 	var min_x := maxi(0, int(floor(camera.x / CELL)) - 1)
 	var max_x := mini(terrain.width - 1, int(floor((camera.x + 820.0) / CELL)) + 1)
@@ -264,14 +294,15 @@ func _draw_terrain() -> void:
 			if variant < 0 or variant >= 255:
 				continue
 			var frame := clampi(variant, 0, 15)
-			var source := Rect2(
-				float(frame % 8) * source_w,
-				float(frame / 8) * source_h,
-				source_w, source_h)
+			var source := terrain_source_rect(frame, frame_size)
+			var visible_source := source.intersection(atlas_bounds)
+			if visible_source.size.x <= 0.0 or visible_source.size.y <= 0.0:
+				continue
 			var center := terrain.cell_center(cell_x, cell_y) - camera
+			var dest_origin := center - Vector2(TILE_DRAW / 2.0, TILE_DRAW / 2.0) \
+				+ (visible_source.position - source.position) * dest_scale
 			draw_texture_rect_region(atlas,
-				Rect2(center - Vector2(TILE_DRAW / 2.0, TILE_DRAW / 2.0),
-					Vector2(TILE_DRAW, TILE_DRAW)), source)
+				Rect2(dest_origin, visible_source.size * dest_scale), visible_source)
 
 
 func _draw_resources(held_only := false) -> void:
@@ -289,14 +320,14 @@ func _draw_resources(held_only := false) -> void:
 		# les mâchoires pendant toute la rentrée, sans oscillation verticale.
 		var world := node.position
 		if node.state != "tractor":
-			world += Vector2(0, sin(node.bob_phase) * 2.5)
+			world += ResourceNode.bob_offset(node.bob_phase)
 		var screen := world - camera
 		if screen.x < -50 or screen.y < -50 or screen.x > 870 or screen.y > 530:
 			continue
 		var texture := HangarAssets.texture(ResourceNode.texture_id(node.kind))
 		if texture == null:
 			continue
-		var scale_value := 0.75 if node.kind == "res_cont" else 0.9
+		var scale_value := ResourceNode.draw_scale(node.kind)
 		_draw_texture_centered(texture, screen, 0.0,
 			Vector2(scale_value, scale_value), Color(1, 1, 1, 0.92))
 
@@ -509,7 +540,8 @@ func _draw_enemy_health(enemy: EnemyBase, screen: Vector2) -> void:
 		Color(1, 0.28, 0.28, 0.95))
 
 
-func _draw_farm_boss_hazards() -> void:
+func _draw_farm_boss_hazards(canvas = null) -> void:
+	var target = canvas if canvas != null else self
 	## Avertissements des attaques de palier : le cercle se remplit pendant le
 	## délai de garde, puis laisse une onde courte après l'impact. Aucun effet
 	## texturé n'est créé ici : le budget du banc reste réservé aux explosions.
@@ -527,11 +559,11 @@ func _draw_farm_boss_hazards() -> void:
 		if bool(attack.is_telegraphing()):
 			var progress: float = attack.progress()
 			var pulse := 0.5 + 0.5 * sin(frames * 0.28)
-			draw_circle(center, radius,
+			target.draw_circle(center, radius,
 				Color(1.0, 0.12, 0.06, 0.06 + progress * 0.12), true)
-			draw_arc(center, radius, 0.0, TAU, 64,
+			target.draw_arc(center, radius, 0.0, TAU, 64,
 				Color(1.0, 0.34, 0.18, 0.42 + progress * 0.35), 2.0, true)
-			draw_arc(center, radius * (0.45 + progress * 0.45), -PI / 2.0,
+			target.draw_arc(center, radius * (0.45 + progress * 0.45), -PI / 2.0,
 				-PI / 2.0 + TAU * maxf(progress, 0.03), 48,
 				Color(1.0, 0.72, 0.38, 0.55 + 0.3 * pulse), 3.0, true)
 			# Quatre repères fixes : la zone dangereuse reste lisible même
@@ -540,25 +572,26 @@ func _draw_farm_boss_hazards() -> void:
 				var angle := float(tick) * PI / 2.0 + PI / 4.0
 				var inner := center + Vector2(cos(angle), sin(angle)) * (radius - 5.0)
 				var outer := center + Vector2(cos(angle), sin(angle)) * (radius + 5.0)
-				draw_line(inner, outer, Color(1.0, 0.55, 0.3, 0.75), 2.0, true)
+				target.draw_line(inner, outer, Color(1.0, 0.55, 0.3, 0.75), 2.0, true)
 			var text_color := Color(1.0, 0.78, 0.52, 0.9)
 			# Garde le nom de l'attaque dans l'écran, y compris pour une nova
 			# centrée près du bord haut.
 			var label_x := clampf(center.x - 80.0, 0.0, 660.0)
 			var label_y := clampf(center.y - radius - 9.0, 54.0, 470.0)
-			draw_string(font, Vector2(label_x, label_y),
+			target.draw_string(font, Vector2(label_x, label_y),
 				str(attack.label()), HORIZONTAL_ALIGNMENT_CENTER, 160.0, 10,
 				text_color)
 		else:
 			var impact: float = attack.impact_progress()
 			var alpha := maxf(0.0, 1.0 - impact)
-			draw_circle(center, radius * (1.0 + impact * 0.28),
+			target.draw_circle(center, radius * (1.0 + impact * 0.28),
 				Color(1.0, 0.52, 0.16, alpha * 0.42), false, 3.0, true)
-			draw_circle(center, radius * 0.72 * (1.0 + impact * 0.15),
+			target.draw_circle(center, radius * 0.72 * (1.0 + impact * 0.15),
 				Color(1.0, 0.78, 0.38, alpha * 0.22), true)
 
 
-func _draw_farm_boss_bar() -> void:
+func _draw_farm_boss_bar(canvas = null) -> void:
+	var target = canvas if canvas != null else self
 	var farm := controller.enemies.farm
 	if farm == null or farm.boss == null or not farm.boss.alive():
 		return
@@ -569,16 +602,17 @@ func _draw_farm_boss_bar() -> void:
 	var left := (820.0 - width) / 2.0
 	# Bandeau sombre : le titre et les PV restent lisibles même quand le
 	# boss passe derrière eux.
-	draw_rect(Rect2(left - 8.0, 4.0, width + 16.0, 44.0),
+	target.draw_rect(Rect2(left - 8.0, 4.0, width + 16.0, 44.0),
 		Color(0.02, 0.03, 0.05, 0.62), true)
-	draw_string(font, Vector2(left, 16.0),
-		"BOSS DE PALIER · VAGUE %d" % farm.wave,
+	target.draw_string(font, Vector2(left, 16.0),
+		DataStore.get_text("UI_FARM_BOSS_BAR", "default") % farm.wave,
 		HORIZONTAL_ALIGNMENT_CENTER, width, 10, Color(1.0, 0.66, 0.5, 0.95))
-	draw_rect(Rect2(left, 21.0, width, 9.0), Color(0.02, 0.03, 0.05, 0.88), true)
-	draw_rect(Rect2(left, 21.0, width * ratio, 9.0),
+	target.draw_rect(Rect2(left, 21.0, width, 9.0), Color(0.02, 0.03, 0.05, 0.88), true)
+	target.draw_rect(Rect2(left, 21.0, width * ratio, 9.0),
 		Color(0.92, 0.24, 0.16, 0.96), true)
-	draw_rect(Rect2(left, 21.0, width, 9.0), Color(1.0, 0.58, 0.38, 0.5), false, 1.0)
-	draw_string(font, Vector2(left, 42.0), "%d / %d PV" % [boss.hp, boss.max_hp],
+	target.draw_rect(Rect2(left, 21.0, width, 9.0), Color(1.0, 0.58, 0.38, 0.5), false, 1.0)
+	target.draw_string(font, Vector2(left, 42.0),
+		DataStore.get_text("UI_FARM_BOSS_HP", "default") % [boss.hp, boss.max_hp],
 		HORIZONTAL_ALIGNMENT_CENTER, width, 8, Color(1.0, 0.78, 0.66, 0.8))
 
 

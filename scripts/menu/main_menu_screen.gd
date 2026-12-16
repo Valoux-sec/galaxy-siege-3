@@ -82,18 +82,27 @@ func _build() -> void:
 	_apply_backdrop(_read_backdrop_texture())
 
 
+## Repli si l'asset n'est pas importé (exécution depuis les sources) : garder
+## la texture évite de relire le PNG à chaque retour au menu.
+static var _backdrop_fallback: Texture2D = null
+
+
 func _read_backdrop_texture() -> Texture2D:
-	## L'asset importé est la voie normale ; le décodage direct couvre une
+	## L'asset importé est la voie normale, servie par le cache de `App` : sans
+	## lui, chaque retour au menu relisait et recréait la texture (15 ms de
+	## décodage mesurés, davantage sur Android). Le décodage direct couvre une
 	## exécution depuis les sources avant la première importation Godot.
 	if ResourceLoader.exists(BACKDROP_PATH):
-		var resource := ResourceLoader.load(BACKDROP_PATH, "",
-			ResourceLoader.CACHE_MODE_IGNORE)
-		if resource is Texture2D:
-			return resource as Texture2D
+		var cached := App.load_texture(BACKDROP_PATH)
+		if cached != null:
+			return cached
+	if _backdrop_fallback != null:
+		return _backdrop_fallback
 	if FileAccess.file_exists(BACKDROP_PATH):
 		var image := Image.load_from_file(BACKDROP_PATH)
 		if image != null and not image.is_empty():
-			return ImageTexture.create_from_image(image)
+			_backdrop_fallback = ImageTexture.create_from_image(image)
+			return _backdrop_fallback
 	return null
 
 

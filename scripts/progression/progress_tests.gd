@@ -10,6 +10,7 @@ extends RefCounted
 ## conteneurs et la sauvegarde/relecture du profil.
 
 const TEST_SAVE := "user://step6_profile_test.json"
+const LAYOUT_AUDIT := preload("res://scripts/menu/screen_layout_audit.gd")
 
 var checks: Array = []
 var failures: Array = []
@@ -390,6 +391,14 @@ func _test_awards() -> void:
 	_check("amélioration déjà débloquée sans effet", bool(again.get("ok", false)) \
 		and not bool(again.get("unlocked", true)) \
 		and state.get_store_modules().size() == stock_before)
+	var bad_type := state.grant_award(-1, 1)
+	var bad_catalog := state.grant_award(10, 999)
+	_check("codes d'échec de récompense",
+		str(bad_type.get("code", "")) == "invalid"
+		and str(bad_catalog.get("code", "")) == "missing_catalog"
+		and not bool(bad_type.get("ok", true))
+		and not bool(bad_catalog.get("ok", true)),
+		"%s / %s" % [str(bad_type), str(bad_catalog)])
 	# --- Caisse : le niveau donné compte comme débloqué (sauf arme alien) ---
 	var crate := _state()
 	crate.add_container(1)  # caisse de niveau 1
@@ -628,6 +637,20 @@ func _test_shop_layout() -> void:
 				state.unlocked_modules.append([type_id, level])
 	var shop := ShopOverlay.new()
 	shop.set_state(state)
+	var header_canvas = LAYOUT_AUDIT.new("boutique")
+	shop.draw_target = header_canvas
+	shop._draw()
+	shop.draw_target = null
+	var counter_matches := 0
+	for record in header_canvas.records:
+		if str(record["text"]) != "10000":
+			continue
+		var rect: Rect2 = record["rect"]
+		if rect.position.x >= 700.0 and rect.end.x <= 810.0 \
+				and rect.position.y >= 10.0 and rect.end.y <= 36.0:
+			counter_matches += 1
+	_check("solde de cristaux dans le compteur en haut à droite",
+		counter_matches == 1)
 	_check("boutique défilable si nombreuses rangées", shop._max_scroll_row() > 0)
 	_check("le dégradé signale la suite en haut de liste", shop._has_more_below())
 	var first: Dictionary = shop.items[0]
@@ -651,7 +674,7 @@ func _test_shop_layout() -> void:
 	shop._end_press(Vector2(650, 200))
 	_check("dépôt hors de l'inventaire sans achat",
 		state.crystals == crystals_before and state.modules.size() == modules_before
-		and shop.status.contains("inventaire"))
+		and shop.status.contains(DataStore.get_text("UI_SHOP_INVENTORY", "default").to_lower()))
 	var inventory_target := ShopOverlay.INVENTORY_RECT.get_center()
 	shop._begin_press(first_position)
 	shop._move_pointer(inventory_target, true)
@@ -714,7 +737,8 @@ func _test_shop_layout() -> void:
 			break
 	if premium_index >= 0:
 		var premium_store := state.get_store_modules().size()
-		_check("dépôt premium signalé", shop._drop_hint(premium_index) == "Premium indisponible")
+		_check("dépôt premium signalé",
+			shop._drop_hint(premium_index) == DataStore.get_text("UI_SHOP_PREMIUM_UNAVAILABLE_SHORT", "default"))
 		shop._purchase_item(premium_index)
 		_check("module premium refusé dans la boutique",
 			state.get_store_modules().size() == premium_store)
@@ -724,7 +748,7 @@ func _test_shop_layout() -> void:
 		shop._end_press(premium_button)
 		_check("bouton PREMIUM refusé",
 			state.get_store_modules().size() == premium_store
-			and shop.status.to_lower().contains("premium"))
+			and shop.status == DataStore.get_text("UI_SHOP_PREMIUM_NO_IAP", "default"))
 	for _index in range(30):
 		state.add_module(10, 1, "store")
 	var all_store := state.get_store_modules()
@@ -810,7 +834,7 @@ func _test_shop_layout() -> void:
 	var poor_store := poor.get_store_modules().size()
 	var poor_position := poor_shop._item_rect(0).get_center()
 	_check("dépôt sans cristaux signalé",
-		poor_shop._drop_hint(0) == "Cristaux insuffisants")
+		poor_shop._drop_hint(0) == DataStore.get_text("UI_SHOP_NOT_ENOUGH_CRYSTALS_SHORT", "default"))
 	poor_shop._begin_press(poor_position)
 	poor_shop._move_pointer(ShopOverlay.INVENTORY_RECT.get_center(), true)
 	poor_shop._end_press(ShopOverlay.INVENTORY_RECT.get_center())
@@ -821,7 +845,8 @@ func _test_shop_layout() -> void:
 	poor_shop._end_press(poor_button)
 	_check("bouton ACHETER sans cristaux refusé",
 		poor.get_store_modules().size() == poor_store
-		and poor_shop.status.contains("Cristaux"))
+		and poor_shop.status == DataStore.get_text("UI_SHOP_NOT_ENOUGH_CRYSTALS", "default") \
+			% int(poor_shop.items[0]["price"]))
 	poor_shop.free()
 	_end()
 
@@ -983,7 +1008,7 @@ func _test_shop_sell() -> void:
 	shop._end_press(Vector2(300, 120))
 	_check("un dépôt hors de l'encart ne vend pas",
 		state.modules.size() == total_before and state.crystals == crystals_before
-		and shop.status.contains("VENDRE"))
+		and shop.status == DataStore.get_text("UI_SHOP_DROP_IN_SELL", "default"))
 	shop._begin_press(start)
 	shop._move_pointer(target, true)
 	_check("glissement d'un module possédé actif",
@@ -992,17 +1017,27 @@ func _test_shop_sell() -> void:
 	_check("vente par glissement dans l'encart",
 		state.modules.size() == total_before - 1
 		and state.crystals == crystals_before + refund)
-	_check("statut de revente affiché", shop.status.contains("Vendu"))
+	_check("statut de revente affiché",
+		shop.status == DataStore.get_text("UI_SHOP_SOLD", "default") % refund)
 	var vital: ShipModule = state.get_ship_modules()[0]
 	var vital_preview := shop._sell_preview(vital.id)
 	_check("module vital non vendable",
 		not bool(vital_preview.get("ok", true))
-		and str(vital_preview.get("reason", "")).to_lower().contains("vaisseau"))
+		and str(vital_preview.get("code", "")) in ["no_cabin", "no_fuel", "no_capacity"])
+	var localized_validation := DataStore.validation_reason({"code": "no_cabin"}) \
+		== DataStore.get_text("UI_SHOP_ERR_NO_CABIN", "default") \
+		and DataStore.validation_reason({"code": "no_fuel"}) \
+		== DataStore.get_text("UI_SHOP_ERR_NO_FUEL", "default") \
+		and DataStore.validation_reason({"code": "no_capacity"}) \
+		== DataStore.get_text("UI_SHOP_ERR_NO_CAPACITY", "default") \
+		and DataStore.validation_reason({"code": "inconnu"}) \
+		== DataStore.get_text("UI_SHOP_ERR_INVALID_SHIP", "default")
+	_check("validation vaisseau : raisons localisées par code", localized_validation)
 	shop._inventory_selected_id = vital.id
 	shop.selected_index = -1
 	var vital_hint := shop._inventory_hint(vital)
 	_check("module vital : pas d'invitation à vendre",
-		not vital_hint.contains("Vendre"), vital_hint)
+		vital_hint == str(vital_preview.get("reason", "")), vital_hint)
 	_check("module vital : aperçu de vente refusé",
 		not bool(shop.trash_preview().get("ok", true)))
 	shop._inventory_selected_id = ""
@@ -1018,7 +1053,7 @@ func _test_shop_sell() -> void:
 	target_shop._end_press(ShopOverlay.TRASH_RECT.get_center())
 	_check("une carte de boutique déposée sur VENDRE n'achète pas",
 		target_state.get_store_modules().size() == target_before
-		and target_shop.status.contains("inventaire"))
+		and target_shop.status == DataStore.get_text("UI_SHOP_DROP_IN_INVENTORY", "default"))
 	target_shop.free()
 	var click_state := _state()
 	click_state.crystals = 10000
@@ -1066,7 +1101,7 @@ func _test_shop_sell() -> void:
 			premium_shop._end_press(ShopOverlay.TRASH_RECT.get_center())
 		_check("module premium non vendable",
 			premium_state.modules.size() == premium_before
-			and premium_shop.status.contains("Premium"))
+			and premium_shop.status == DataStore.get_text("UI_SHOP_ERR_PREMIUM", "default"))
 	premium_shop.free()
 	var equipped_state := _state()
 	var equipped_shop := ShopOverlay.new()

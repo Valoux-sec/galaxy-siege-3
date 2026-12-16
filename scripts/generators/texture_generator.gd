@@ -48,10 +48,21 @@ const ALIEN_SPECS := {
 	4: {"base": 38, "size": 4, "label": "big"},
 }
 ## Les corps HD font 8x la frame d'origine et les pièces sont ré-exportées du
-## SWF à la même échelle. La composition est rendue à 8x, puis dessinée à sa
-## taille logique (64/128) : les aliens gardent leur empreinte de jeu, avec
-## des bords nets à 1080p.
+## SWF à la même échelle. La composition 8x (`HD_ALIEN_SCALE`) sert telle
+## quelle aux contrôles HD ; en jeu, les images HD sont réduites à
+## `ALIEN_APPEARANCE_SCALE` et dessinées à leur taille logique (64/128), ce qui
+## garde l'empreinte de jeu avec des bords nets à 1080p.
 const HD_ALIEN_SCALE := 8.0
+## Échelle des apparences d'aliens réellement affichées en jeu (partie et
+## fiche de planète). À 1080p, les canevas logiques de 64 px (petit) et 128 px
+## (moyen, grand) occupent 144 et 288 px de haut (150 et 300 px de large avec
+## l'étirement 16:9) : 2,5x fournit 160 et 320 px de source, soit un surplus
+## de 1,07 à 1,11x. À 1440p (192 et 384 px de haut), ces sources sont
+## agrandies de 1,2 à 1,25x : léger flou sur les traits fins ; 3,5x couvrirait
+## 1440p avec le même surplus, sans payer le canevas 8x. La composition 8x
+## (`HD_ALIEN_SCALE`) reste réservée aux contrôles HD (`--verify-generators`) ;
+## le laboratoire des générateurs compose à 1x.
+const ALIEN_APPEARANCE_SCALE := 2.5
 ## Les tourelles générées utilisent les corps et détails 8x de la passe HD.
 ## Le canevas 64x64 devient 512x512, puis le jeu le dessine à 64 px.
 const HD_GUN_SCALE := 8.0
@@ -384,11 +395,14 @@ static func generate_alien(size: int, seed: int, palette_seed: int = -1,
 	var width := maxi(1, roundi(float(logical_width) * render_scale))
 	var height := maxi(1, roundi(float(logical_height) * render_scale))
 	var base_layer := OPS.canvas(width, height)
-	# La composition HD utilise le corps 4x ; sans lui, on agrandit la petite
-	# frame à la résolution demandée. Le corps garde sa place d'origine.
+	# Au-delà de 1x, le corps HD est utilisé à l'échelle du canevas (réduit
+	# nativement en LANCZOS, ou tel quel à 8x) pour garder les bords nets sans
+	# composer un canevas 8x. À 1x on garde la frame d'origine ; sans corps HD,
+	# on agrandit la frame 1x.
 	var base_image := base_image_data
-	if is_equal_approx(render_scale, HD_ALIEN_SCALE):
-		var hd_base := GeneratorAssets.hd_enemy_image(base_id)
+	if render_scale > 1.0:
+		var hd_base := _hd_scaled_image(GeneratorAssets.hd_enemy_image(base_id),
+			base_image_data, render_scale, "base:%d:%.4f" % [base_id, render_scale])
 		if hd_base != null:
 			base_image = hd_base
 	if base_image == base_image_data and render_scale != 1.0:
@@ -470,7 +484,7 @@ static func generate_alien(size: int, seed: int, palette_seed: int = -1,
 static func appearance_texture(body: Dictionary) -> Texture2D:
 	## Enveloppe une composition d'alien en texture avec sa taille logique.
 	## Point unique pour le jeu et l'écran Détails. Les mipmaps évitent le
-	## scintillement quand l'alien 8x est réduit à son empreinte de jeu.
+	## scintillement quand l'apparence est réduite à son empreinte de jeu.
 	var image: Image = body.get("image", null)
 	if image == null:
 		return null
@@ -505,31 +519,60 @@ static func appearance_texture(body: Dictionary) -> Texture2D:
 
 
 static func _turret_part(name: String, frame: int, render_scale: float) -> Image:
-	## Détail de tourelle à l'échelle de la composition : HD 8x si disponible,
-	## sinon frame 1x agrandie (LANCZOS) pour garder les proportions.
-	if is_equal_approx(render_scale, HD_GUN_SCALE):
-		var hd := GeneratorAssets.hd_part_image(name, frame)
-		if hd != null:
-			return hd
-	var image := GeneratorAssets.part_frame(name, frame)
-	if image == null or render_scale == 1.0:
-		return image
-	var scaled := image.duplicate()
-	scaled.resize(maxi(1, roundi(float(image.get_width()) * render_scale)),
-		maxi(1, roundi(float(image.get_height()) * render_scale)),
+	## Détail de tourelle à l'échelle de la composition : pièce HD réduite
+	## au-delà de 1x, sinon frame 1x agrandie (LANCZOS) ou telle quelle à 1x.
+	var one := GeneratorAssets.part_frame(name, frame)
+	if render_scale > 1.0:
+		var hd_part := _hd_scaled_image(GeneratorAssets.hd_part_image(name, frame),
+			one, render_scale, "gun_part:%s:%d:%.4f" % [name, frame, render_scale],
+			HD_GUN_SCALE)
+		if hd_part != null:
+			return hd_part
+	if one == null or render_scale == 1.0:
+		return one
+	var scaled := one.duplicate() as Image
+	scaled.resize(maxi(1, roundi(float(one.get_width()) * render_scale)),
+		maxi(1, roundi(float(one.get_height()) * render_scale)),
 		Image.INTERPOLATE_LANCZOS)
 	return scaled
 
 
+## Images HD redimensionnées une fois par échelle (corps 33/36/38, pièces
+## d'aliens et détails de tourelle), partagées par tous les appels.
+static var _scaled_hd_cache: Dictionary = {}
+
+
+static func _hd_scaled_image(hd: Image, frame: Image, render_scale: float,
+		key: String, full_scale: float = HD_ALIEN_SCALE) -> Image:
+	if hd == null:
+		return null
+	if is_equal_approx(render_scale, full_scale) or frame == null:
+		return hd
+	if _scaled_hd_cache.has(key):
+		return _scaled_hd_cache[key] as Image
+	var scaled := hd.duplicate() as Image
+	scaled.resize(maxi(1, roundi(float(frame.get_width()) * render_scale)),
+		maxi(1, roundi(float(frame.get_height()) * render_scale)),
+		Image.INTERPOLATE_LANCZOS)
+	_scaled_hd_cache[key] = scaled
+	return scaled
+
+
 static func _alien_part(name: String, frame: int, render_scale: float) -> Dictionary:
-	## Image de pièce et facteur d'échelle du dessin. La pièce HD est déjà
-	## rendue à `render_scale` : le facteur reste celui de la frame 1x, donc
-	## 1. Sans HD, la frame 1x se dessine à `render_scale`. L'ancre reste
-	## exprimée dans le repère de la composition (donc multipliée).
-	if is_equal_approx(render_scale, HD_ALIEN_SCALE):
+	## Image de pièce et facteur d'échelle du dessin. Au-delà de 1x, la pièce HD
+	## est réduite à `render_scale` et se dessine au facteur 1 ; sans HD, la
+	## frame 1x se dessine à `render_scale`. L'ancre reste exprimée dans le
+	## repère de la composition (donc multipliée).
+	if render_scale > 1.0:
 		var hd := GeneratorAssets.hd_part_image(name, frame)
-		if hd != null:
+		if hd != null and is_equal_approx(render_scale, HD_ALIEN_SCALE):
 			return {"image": hd, "draw_scale": 1.0}
+		var one := GeneratorAssets.part_frame(name, frame)
+		var scaled := _hd_scaled_image(hd, one, render_scale,
+			"part:%s:%d:%.4f" % [name, frame, render_scale])
+		if scaled != null:
+			return {"image": scaled, "draw_scale": 1.0}
+		return {"image": one, "draw_scale": render_scale}
 	return {"image": GeneratorAssets.part_frame(name, frame), "draw_scale": render_scale}
 
 

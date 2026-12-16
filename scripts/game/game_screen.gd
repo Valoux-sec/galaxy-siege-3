@@ -9,11 +9,15 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## proportions conservées sur les formats plus éloignés. Les commandes sont :
 ##   - clavier : flèches ou ZQSD/WASD ;
 ##   - souris : maintenir le bouton, direction par rapport au vaisseau ;
-##   - tactile : même règle, ou joystick en bas à gauche.
+##   - tactile : poser le doigt sur le terrain puis glisser, avec un joystick
+##     virtuel libre centré sur le point de contact ; les boutons du HUD et des
+##     modules restent prioritaires.
 ## Aucun de ces chemins ne déplace directement le vaisseau : tous alimentent
 ## les mêmes entrées de poussée que Ship.as.
 
 const SAVE_PATH := ShipState.PROFILE_PATH
+const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
+const HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
 const FIXED_STEP := 1.0 / 60.0
 const MAX_CATCHUP := 6
 ## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
@@ -21,6 +25,18 @@ const MAX_CATCHUP := 6
 ## absent d'un export PCK, donc introuvable au chargement (même piège que
 ## `docs/UI-SCREEN-PATTERN.md`).
 const FARM_RUN := preload("res://scripts/game/farm_run.gd")
+
+
+## Calque au-dessus du stage : le joystick tactile libre suit le doigt même
+## dans les bandes noires d'un écran plus large que le stage (mobile 20:9).
+class JoystickLayer:
+	extends Control
+	var painter: Callable
+
+	func _draw() -> void:
+		if painter.is_valid():
+			painter.call(self)
+
 
 var controller: GameController = null
 var view: GameView = null
@@ -48,6 +64,7 @@ var _accumulator := 0.0
 var _escape_down := false
 var _mouse_position := Vector2.ZERO
 var _touch_index := -1
+var _joystick_layer: JoystickLayer = null
 var _save_path := SAVE_PATH
 var _profile: ShipState = null
 var _reward_options: Array = []
@@ -149,11 +166,18 @@ func _build() -> void:
 	effects_node = Effects.new()
 	_stage.add_child(effects_node)
 	_build_pause_layer()
+	_joystick_layer = JoystickLayer.new()
+	_joystick_layer.name = "JoystickLayer"
+	_joystick_layer.painter = Callable(self, "_draw_joystick_overlay")
+	_joystick_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_joystick_layer)
+	_joystick_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _build_pause_layer() -> void:
-	# Menu de pause minimal : il gèle la simulation et propose de reprendre ou
-	# de quitter vers le hangar, comme `pauseLabel` dans l'original.
+	# Pause minimale affichée après une mise en arrière-plan de l'application :
+	# elle gèle la simulation et propose de reprendre ou de quitter vers le
+	# hangar. La flèche rouge et Échap reviennent directement au hangar.
 	_pause_layer = Control.new()
 	_pause_layer.name = "PauseLayer"
 	_pause_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -191,19 +215,33 @@ func _build_pause_layer() -> void:
 	Localizer.language_changed.connect(_refresh_pause_text)
 
 
+func _t(key: String) -> String:
+	return DataStore.get_text(key, "default")
+
+
+func _reward_error_reason(granted: Dictionary) -> String:
+	match str(granted.get("code", "")):
+		"invalid":
+			return _t("UI_WIN_ERR_INVALID_AWARD")
+		"missing_catalog":
+			return _t("UI_WIN_ERR_MISSING_CATALOG")
+	return _t("UI_WIN_ERR_INVALID_AWARD")
+
+
 func _refresh_pause_text() -> void:
 	if _pause_title != null:
-		var title := Localizer.text("PAUSE")
+		var title := _t("UI_PAUSE_TITLE")
 		_pause_title.text = title if not title.is_empty() else "PAUSE"
 	if _pause_resume != null:
-		var resume := Localizer.text("CONTINUE")
-		_pause_resume.text = resume if not resume.is_empty() else "REPRENDRE"
+		var resume := _t("UI_PAUSE_RESUME")
+		_pause_resume.text = resume if not resume.is_empty() else "CONTINUE"
 	if _pause_quit != null:
 		if _farm_mode:
-			_pause_quit.text = "QUITTER (50 % DU BUTIN)"
+			var quit_farm := _t("UI_PAUSE_QUIT_FARM")
+			_pause_quit.text = quit_farm if not quit_farm.is_empty() else "QUIT (50% LOOT)"
 		else:
-			var back := Localizer.text("BACK")
-			_pause_quit.text = back if not back.is_empty() else "RETOUR AU HANGAR"
+			var back := _t("UI_BACK")
+			_pause_quit.text = back if not back.is_empty() else "BACK"
 
 
 func _layout_stage() -> void:
@@ -211,6 +249,7 @@ func _layout_stage() -> void:
 		return
 	STAGE_LAYOUT.apply(_stage, size)
 	_update_world_resolution()
+	_refresh_joystick_layer()
 
 
 func _update_world_resolution() -> void:
@@ -386,16 +425,18 @@ func _handle_keyboard_state() -> void:
 	var escape_now := Input.is_key_pressed(KEY_ESCAPE)
 	if escape_now and not _escape_down:
 		_escape_down = true
-		Audio.play_sfx(2)
-		if _paused:
-			_set_paused(false)
-		elif controller.state.phase == GameState.Phase.PLAYING:
-			_set_paused(true)
-		else:
-			_return_to_hangar()
+		_handle_escape()
 		return
 	if not escape_now:
 		_escape_down = false
+
+
+func _handle_escape() -> void:
+	if _paused:
+		_set_paused(false)
+	else:
+		Audio.play_sfx(2)
+		_return_to_hangar()
 
 
 func _notification(what: int) -> void:
@@ -406,6 +447,11 @@ func _notification(what: int) -> void:
 		_cancel_pointer()
 
 
+func _refresh_joystick_layer() -> void:
+	if _joystick_layer != null:
+		_joystick_layer.queue_redraw()
+
+
 func _cancel_pointer() -> void:
 	## Une perte de focus, une mise en pause ou un relâchement hors fenêtre
 	## doivent toujours couper le pilotage, quel que soit le périphérique.
@@ -414,11 +460,17 @@ func _cancel_pointer() -> void:
 		# L'état visuel d'appui ne doit jamais rester collé après une pause.
 		ui.back_pressed = false
 	if controller != null:
-		controller.set_pointer(controller.pointer, false)
+		controller.cancel_pointer()
+	_refresh_joystick_layer()
 
 
 func _gui_input(event: InputEvent) -> void:
 	if _paused:
+		return
+	# Sur un appareil qui émet aussi des événements souris (tablette, souris
+	# Bluetooth), le doigt posé garde la priorité jusqu'à son relâchement.
+	if controller != null and controller.joystick_active and not (event is InputEventScreenTouch) \
+			and not (event is InputEventScreenDrag):
 		return
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
@@ -447,23 +499,30 @@ func _gui_input(event: InputEvent) -> void:
 		if touch.pressed:
 			# Un seul doigt pilote, mais un second doigt peut encore activer
 			# un bouton de module ou un bouton de récompense.
+			if touch.index == _touch_index:
+				# Relâchement perdu (interruption système) : le même doigt
+				# recommence un geste propre au lieu de rester bloqué.
+				_end_pointer(_to_stage(touch.position), true)
+				_touch_index = -1
 			if _touch_index == -1:
-				if _begin_pointer(_to_stage(touch.position)):
+				if _begin_pointer(_to_stage(touch.position), true, true):
 					_touch_index = touch.index
 			else:
 				_begin_pointer(_to_stage(touch.position), false)
 		elif touch.index == _touch_index:
 			_touch_index = -1
-			_end_pointer(_to_stage(touch.position))
+			_end_pointer(_to_stage(touch.position), true)
 		accept_event()
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
 		if drag.index == _touch_index:
-			controller.set_pointer(_to_stage(drag.position), true)
+			controller.move_joystick(_to_stage(drag.position))
+			_refresh_joystick_layer()
 		accept_event()
 
 
-func _begin_pointer(stage_position: Vector2, allow_move := true) -> bool:
+func _begin_pointer(stage_position: Vector2, allow_move := true,
+		touch_joystick := false) -> bool:
 	if controller == null:
 		return false
 	if controller.state.is_finished():
@@ -510,10 +569,7 @@ func _begin_pointer(stage_position: Vector2, allow_move := true) -> bool:
 		return false
 	if GameUI.BACK_RECT.has_point(stage_position):
 		Audio.play_sfx(2)
-		if controller.state.phase == GameState.Phase.PLAYING:
-			_set_paused(true)
-		else:
-			_return_to_hangar()
+		_return_to_hangar()
 		return false
 	# Module.addBtn : les boutons 55/56/57 sont des MButton posés au centre du
 	# module. Le clic les active et ne devient pas un ordre de déplacement ;
@@ -525,14 +581,34 @@ func _begin_pointer(stage_position: Vector2, allow_move := true) -> bool:
 		return false
 	if not allow_move:
 		return false
-	controller.set_pointer(stage_position, true)
+	if touch_joystick:
+		controller.begin_joystick(stage_position)
+	else:
+		controller.set_pointer(stage_position, true)
+	_refresh_joystick_layer()
 	return true
 
 
-func _end_pointer(stage_position: Vector2) -> void:
+func _end_pointer(stage_position: Vector2, touch_joystick := false) -> void:
 	if controller == null:
 		return
-	controller.set_pointer(stage_position, false)
+	if touch_joystick:
+		controller.end_joystick()
+	else:
+		controller.set_pointer(stage_position, false)
+	_refresh_joystick_layer()
+
+
+func _draw_joystick_overlay(canvas: Control) -> void:
+	if controller == null or not controller.joystick_active or _stage == null:
+		return
+	var stage_scale := _stage.scale
+	var origin := _stage.position + controller.joystick_origin * stage_scale
+	var knob := _stage.position \
+		+ (controller.joystick_origin + controller.joystick_offset) * stage_scale
+	HUD_SKIN.draw_joystick_base(canvas, origin, stage_scale, Color(1, 1, 1, 0.94))
+	var knob_scale := (stage_scale.x + stage_scale.y) * 0.5
+	HUD_SKIN.draw_joystick_knob(canvas, knob, knob_scale)
 
 
 func _to_stage(global_position: Vector2) -> Vector2:
@@ -687,7 +763,7 @@ func _on_phase_changed(phase: int) -> void:
 		ui.set_reward_options(_reward_options)
 		_victory_saved = _save_profile()
 		if not _victory_saved:
-			ui.set_reward_error("Sauvegarde impossible : réessayez le choix.")
+			ui.set_reward_error(_t("UI_WIN_SAVE_FAILED"))
 
 
 func _finish_farm(extracted: bool, abandoned: bool = false) -> void:
@@ -805,7 +881,7 @@ func _claim_reward(index: int) -> void:
 	if not _victory_saved:
 		_victory_saved = _save_profile()
 		if not _victory_saved:
-			ui.set_reward_error("Sauvegarde impossible : réessayez le choix.")
+			ui.set_reward_error(_t("UI_WIN_SAVE_FAILED"))
 			return
 	Audio.play_sfx(2)
 	var before := _profile.to_dict()
@@ -814,14 +890,14 @@ func _claim_reward(index: int) -> void:
 		var granted := _profile.grant_award(int(chosen.get("type", -1)),
 			int(chosen.get("level", 1)))
 		if not bool(granted.get("ok", false)):
-			ui.set_reward_error("Récompense impossible : %s" % str(granted.get("reason", "")))
+			ui.set_reward_error(_t("UI_WIN_REWARD_FAILED") % _reward_error_reason(granted))
 			return
 	_profile.crystals += int(_profile.pending_reward["crystals"])
 	_profile.pending_reward.clear()
 	if not _save_profile():
 		if not _profile.from_dict(before):
 			push_error("[Game] restauration de la récompense impossible : %s" % _profile.error)
-		ui.set_reward_error("Sauvegarde impossible : réessayez le choix.")
+		ui.set_reward_error(_t("UI_WIN_SAVE_FAILED"))
 		return
 	_outcome_claimed = true
 	_leave_game()
@@ -884,9 +960,6 @@ func handle_back() -> bool:
 	if _paused:
 		_set_paused(false)
 		return true
-	if controller.state.phase == GameState.Phase.PLAYING:
-		_set_paused(true)
-		return true
 	_return_to_hangar()
 	return true
 
@@ -935,7 +1008,7 @@ func _return_to_hangar() -> void:
 		return
 	if _farm_mode:
 		if not _farm_finished:
-			# Quitter depuis la pause est un abandon : on termine le run et on
+			# Quitter en cours de partie est un abandon : on termine le run et on
 			# laisse le panneau de fin s'afficher. Le joueur ne retourne au
 			# portail qu'après avoir vu son butin conservé.
 			_farm_abandoning = true
@@ -958,7 +1031,7 @@ func _return_to_hangar() -> void:
 		if _reward_options.is_empty():
 			_claim_reward(-1)
 		else:
-			ui.set_reward_error("Choisissez une amélioration pour continuer.")
+			ui.set_reward_error(_t("UI_WIN_REWARD_REQUIRED"))
 		return
 	_apply_game_metadata()
 	_apply_loot()
@@ -976,6 +1049,8 @@ func _leave_game() -> void:
 		Audio.stop_music()
 	controller.set_pointer(Vector2.ZERO, false)
 	controller.set_input({})
+	if _render_mode:
+		return
 	var state: ShipState = null
 	if controller != null and controller.ship != null:
 		state = controller.ship.source_state

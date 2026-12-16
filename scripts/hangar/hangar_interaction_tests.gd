@@ -8,6 +8,7 @@ extends Node
 ##   godot --headless --path . -- --verify-hangar-ui
 
 const HANGAR_SCREEN := preload("res://scripts/hangar/hangar_screen.gd")
+const ANDROID_SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
 
 var _overlay: HangarOverlay
 var _state: ShipState
@@ -52,6 +53,21 @@ func _push_mouse_motion(screen_position: Vector2, held: bool = false) -> void:
 	var event := InputEventMouseMotion.new()
 	event.position = screen_position
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	get_viewport().push_input(event, true)
+
+
+func _push_touch(index: int, screen_position: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = screen_position
+	event.pressed = pressed
+	get_viewport().push_input(event, true)
+
+
+func _push_touch_drag(index: int, screen_position: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = screen_position
 	get_viewport().push_input(event, true)
 
 
@@ -173,6 +189,307 @@ func _run() -> void:
 	default_probe.add_child(default_grid)
 	_overlay.call("sync_hud_layout", default_probe)
 	default_probe.queue_free()
+
+	_start("cadrage responsive du hangar")
+	var responsive_host := Control.new()
+	responsive_host.size = Vector2(1600, 720)
+	add_child(responsive_host)
+	var responsive_screen: Control = HANGAR_SCREEN.new()
+	responsive_screen.size = Vector2(1600, 720)
+	responsive_host.add_child(responsive_screen)
+	await get_tree().process_frame
+	var responsive_stage := responsive_screen.get("_stage") as Control
+	var responsive_overlay := responsive_screen.get("overlay") as HangarOverlay
+	var phone_width := 1600.0 / (720.0 / 480.0)
+	_check("téléphone 20:9 : le hangar remplit la largeur",
+		responsive_stage != null and responsive_overlay != null
+		and is_equal_approx(responsive_stage.size.x, phone_width)
+		and is_equal_approx(responsive_stage.size.y, 480.0)
+		and responsive_stage.scale.is_equal_approx(Vector2(1.5, 1.5))
+		and responsive_stage.position.is_zero_approx(),
+		"%s / %s" % [responsive_stage.size if responsive_stage != null else Vector2.ZERO,
+			responsive_stage.scale if responsive_stage != null else Vector2.ZERO])
+	var phone_cell := 0.0
+	if responsive_overlay != null and responsive_stage != null:
+		phone_cell = float(responsive_overlay.get("_cell"))
+		var phone_grid: Rect2 = responsive_overlay.get("_grid_rect")
+		## Attendus recalculés dans le test à partir des mesures d'art et des
+		## rectangles de base, sans réutiliser les helpers du solveur.
+		var side_over := 10.0 / 50.0
+		var top_over := (48.68293 - 25.0) / 50.0
+		var bottom_over := (51.76 - 25.0) / 50.0
+		var expected_visual := Rect2(
+			phone_grid.position - Vector2(side_over, top_over) * phone_cell,
+			phone_grid.size + Vector2(side_over * 2.0,
+				top_over + bottom_over) * phone_cell)
+		var stage_rect := Rect2(Vector2.ZERO, responsive_stage.size)
+		var extra := responsive_stage.size.x - 820.0
+		var top_shift := extra * 0.5
+		var expected_obstacles: Array[Rect2] = [
+			HangarOverlay.STORE_HUD_RECT, HangarOverlay.STOCK_PANEL_RECT,
+			HangarOverlay.CONTAINER_RECT, HangarOverlay.DESCRIPTION_RECT,
+		]
+		for base_rect in [HangarOverlay.SELL_RECT, HangarOverlay.SETTINGS_RECT,
+				HangarOverlay.SHOP_RECT, HangarOverlay.MAP_RECT,
+				HangarOverlay.MODULES_RECT, HangarOverlay.LAB_RECT,
+				HangarOverlay.LAUNCH_RECT]:
+			expected_obstacles.append(Rect2(base_rect.position + Vector2(extra, 0.0),
+				base_rect.size))
+		for base_rect in [HangarOverlay.FARM_RECT, HangarOverlay.TOP_FUEL_RECT,
+				HangarOverlay.TOP_CAPACITY_RECT, HangarOverlay.TOP_MODULES_RECT,
+				HangarOverlay.SHIP_LEVEL_RECT, HangarOverlay.SHIP_UPGRADE_RECT,
+				HangarOverlay.CRYSTAL_RECT]:
+			expected_obstacles.append(Rect2(base_rect.position + Vector2(top_shift, 0.0),
+				base_rect.size))
+		var expected_planet := Rect2(
+			Vector2(responsive_stage.size.x - 10.0 - HangarOverlay.TOP_PLANET_RECT.size.x,
+				HangarOverlay.TOP_PLANET_RECT.position.y),
+			HangarOverlay.TOP_PLANET_RECT.size)
+		expected_obstacles.append(expected_planet)
+		var phone_visual := responsive_overlay.ship_visual_rect()
+		_check("téléphone 20:9 : vaisseau agrandi de plus de 10 %",
+			phone_cell > HangarOverlay.CELL * 1.1, "cellule %.2f" % phone_cell)
+		_check("téléphone 20:9 : vaisseau dans les bordures",
+			stage_rect.encloses(expected_visual)
+			and phone_visual.is_equal_approx(expected_visual),
+			"%s / %s" % [phone_visual, expected_visual])
+		var collision := false
+		for obstacle in expected_obstacles:
+			if expected_visual.grow(-0.01).intersects(obstacle):
+				collision = true
+				break
+		_check("téléphone 20:9 : vaisseau sans chevauchement du HUD",
+			not collision, str(expected_visual))
+		var launch: Rect2 = responsive_overlay.get("_launch_rect")
+		var modules_rect: Rect2 = responsive_overlay.get("_modules_rect")
+		var planet: Rect2 = responsive_overlay.get("_top_planet_rect")
+		_check("téléphone 20:9 : commandes au bord droit et planète dégagée",
+			is_equal_approx(launch.end.x, responsive_stage.size.x - 18.0)
+			and is_equal_approx(modules_rect.position.x,
+				HangarOverlay.MODULES_RECT.position.x + extra)
+			and planet.is_equal_approx(expected_planet)
+			and not expected_visual.intersects(expected_planet),
+			"%s / %s / %s" % [launch, modules_rect, planet])
+		var wide_state := ShipState.create_default(catalog)
+		responsive_overlay.set_state(wide_state, "")
+		var cabin := wide_state.find_ship_module_at(Vector2i(4, 2))
+		var cabin_center := phone_grid.position + Vector2(4.5, 2.5) * phone_cell
+		var click_position := cabin_center + Vector2(phone_cell * 0.62, 0.0)
+		responsive_overlay.call("_begin_press", click_position)
+		responsive_overlay.call("_end_press", click_position)
+		var selected_ok: bool = cabin != null \
+			and str(responsive_overlay.get("selected_id")) == cabin.id
+		var store_source := responsive_overlay.call("_store_position", 0,
+			wide_state.get_store_modules().size()) as Vector2
+		var stock_miss := store_source + Vector2(0.0, -37.0)
+		var stock_miss_ok: bool = str(
+			responsive_overlay.call("_module_at", stock_miss)).is_empty()
+		_check("téléphone 20:9 : clic vaisseau au rayon adapté, stock inchangé",
+			selected_ok and stock_miss_ok,
+			"%s / %s" % [responsive_overlay.get("selected_id"), stock_miss])
+		var rifle := _store_module_in(wide_state, 10)
+		var rifle_index := _store_index_in(wide_state, rifle.id) if rifle != null else 0
+		var drag_source := responsive_overlay.call("_store_position", rifle_index,
+			wide_state.get_store_modules().size()) as Vector2
+		var drag_target := phone_grid.position + Vector2(3.5, 2.5) * phone_cell
+		responsive_overlay.call("_begin_press", drag_source)
+		responsive_overlay.call("_move_pointer", drag_target)
+		responsive_overlay.call("_end_press", drag_target)
+		var dragged := wide_state.get_module(rifle.id) if rifle != null else null
+		_check("téléphone 20:9 : glisser stock vers la grille agrandie",
+			dragged != null and dragged.location == "ship"
+			and dragged.cell == Vector2i(3, 2),
+			str(dragged.cell) if dragged != null else "module absent")
+	responsive_screen.size = Vector2(2160, 1080)
+	responsive_screen.call("_layout_stage")
+	var ratio_18_ok := false
+	if responsive_overlay != null and responsive_stage != null:
+		var cell_18 := float(responsive_overlay.get("_cell"))
+		var grid_18: Rect2 = responsive_overlay.get("_grid_rect")
+		var side_18 := 10.0 / 50.0
+		var top_18 := (48.68293 - 25.0) / 50.0
+		var bottom_18 := (51.76 - 25.0) / 50.0
+		var visual_18 := Rect2(grid_18.position - Vector2(side_18, top_18) * cell_18,
+			grid_18.size + Vector2(side_18 * 2.0, top_18 + bottom_18) * cell_18)
+		var extra_18 := responsive_stage.size.x - 820.0
+		var top_shift_18 := extra_18 * 0.5
+		var planet_18 := Rect2(
+			Vector2(responsive_stage.size.x - 10.0 - HangarOverlay.TOP_PLANET_RECT.size.x,
+				HangarOverlay.TOP_PLANET_RECT.position.y),
+			HangarOverlay.TOP_PLANET_RECT.size)
+		var obstacles_18: Array[Rect2] = [HangarOverlay.STORE_HUD_RECT,
+			HangarOverlay.STOCK_PANEL_RECT, HangarOverlay.DESCRIPTION_RECT,
+			planet_18]
+		for base_rect in [HangarOverlay.SELL_RECT, HangarOverlay.SETTINGS_RECT,
+				HangarOverlay.SHOP_RECT, HangarOverlay.MAP_RECT,
+				HangarOverlay.MODULES_RECT, HangarOverlay.LAB_RECT,
+				HangarOverlay.LAUNCH_RECT]:
+			obstacles_18.append(Rect2(base_rect.position + Vector2(extra_18, 0.0),
+				base_rect.size))
+		for base_rect in [HangarOverlay.FARM_RECT, HangarOverlay.TOP_FUEL_RECT,
+				HangarOverlay.TOP_CAPACITY_RECT, HangarOverlay.TOP_MODULES_RECT,
+				HangarOverlay.SHIP_LEVEL_RECT, HangarOverlay.SHIP_UPGRADE_RECT,
+				HangarOverlay.CRYSTAL_RECT]:
+			obstacles_18.append(Rect2(base_rect.position + Vector2(top_shift_18, 0.0),
+				base_rect.size))
+		var inside_18 := Rect2(Vector2.ZERO, responsive_stage.size).encloses(visual_18)
+		var clear_18 := true
+		for obstacle in obstacles_18:
+			if visual_18.grow(-0.01).intersects(obstacle):
+				clear_18 = false
+				break
+		ratio_18_ok = cell_18 > HangarOverlay.CELL and inside_18 and clear_18
+	_check("téléphone 18:9 : grille agrandie sans chevauchement",
+		ratio_18_ok,
+		"cellule %.2f / %s" % [float(responsive_overlay.get("_cell")) if responsive_overlay != null else -1.0,
+			responsive_stage.size if responsive_stage != null else Vector2.ZERO])
+	responsive_screen.size = Vector2(1600, 900)
+	responsive_screen.call("_layout_stage")
+	var restored_16_9: bool = responsive_overlay != null \
+		and responsive_overlay.get("_cell") == HangarOverlay.CELL \
+		and responsive_overlay.get("_grid_rect") == HangarOverlay.GRID_RECT \
+		and responsive_overlay.get("_launch_rect") == HangarOverlay.LAUNCH_RECT
+	responsive_screen.size = Vector2(1180, 820)
+	responsive_screen.call("_layout_stage")
+	var restored_4_3: bool = responsive_overlay != null \
+		and responsive_overlay.get("_cell") == HangarOverlay.CELL \
+		and responsive_overlay.get("_grid_rect") == HangarOverlay.GRID_RECT \
+		and responsive_stage != null and responsive_stage.size.is_equal_approx(Vector2(App.STAGE_SIZE))
+	_check("retour 16:9 et tablette 4:3 : cadrage et grille d'origine",
+		restored_16_9 and restored_4_3,
+		"%s / %s" % [responsive_overlay.get("_cell") if responsive_overlay != null else -1,
+			responsive_stage.size if responsive_stage != null else Vector2.ZERO])
+	responsive_host.queue_free()
+
+	_start("zones sûres Android du hangar")
+	var guard_1080 := roundf(1080.0 * ANDROID_SAFE_AREA.CORNER_GUARD_RATIO)
+	var safe_full := ANDROID_SAFE_AREA.control_rect(Vector2(2400, 1080),
+		Vector2(2400, 1080), Rect2i(0, 0, 2400, 1080), true)
+	_check("coins arrondis : garde latérale sans encoche",
+		is_equal_approx(safe_full.position.x, guard_1080)
+		and is_equal_approx(safe_full.end.x, 2400.0 - guard_1080)
+		and is_equal_approx(safe_full.position.y, 0.0)
+		and is_equal_approx(safe_full.size.y, 1080.0),
+		str(safe_full))
+	var safe_notch_left := ANDROID_SAFE_AREA.control_rect(Vector2(2400, 1080),
+		Vector2(2400, 1080), Rect2i(88, 0, 2400 - 88, 1080), true)
+	_check("encoche gauche : zone sûre jusqu'à la garde droite",
+		is_equal_approx(safe_notch_left.position.x, 88.0)
+		and is_equal_approx(safe_notch_left.end.x, 2400.0 - guard_1080),
+		str(safe_notch_left))
+	var safe_notch_right := ANDROID_SAFE_AREA.control_rect(Vector2(2400, 1080),
+		Vector2(2400, 1080), Rect2i(0, 0, 2400 - 88, 1080), true)
+	_check("encoche droite : zone sûre après la garde gauche",
+		is_equal_approx(safe_notch_right.position.x, guard_1080)
+		and is_equal_approx(safe_notch_right.end.x, 2400.0 - 88.0),
+		str(safe_notch_right))
+	var safe_empty := ANDROID_SAFE_AREA.control_rect(Vector2(1600, 720),
+		Vector2(1600, 720), Rect2i(), true)
+	_check("zone sûre vide : repli plein écran",
+		safe_empty == Rect2(0.0, 0.0, 1600.0, 720.0), str(safe_empty))
+	var safe_tablet := ANDROID_SAFE_AREA.control_rect(Vector2(1180, 820),
+		Vector2(1180, 820), Rect2i(0, 0, 1180, 820), false)
+	_check("tablette 4:3 : aucune garde de coins",
+		safe_tablet == Rect2(0.0, 0.0, 1180.0, 820.0), str(safe_tablet))
+	var safe_host := Control.new()
+	safe_host.size = Vector2(1600, 720)
+	add_child(safe_host)
+	var safe_screen: Control = HANGAR_SCREEN.new()
+	safe_screen.size = Vector2(1600, 720)
+	safe_host.add_child(safe_screen)
+	await get_tree().process_frame
+	var safe_stage := safe_screen.get("_stage") as Control
+	var safe_overlay := safe_screen.get("overlay") as HangarOverlay
+	var headless_safe := safe_screen.call("_safe_area_local", Rect2i(), true) as Rect2
+	_check("hors Android : zone sûre plein écran, cadrage inchangé",
+		safe_stage != null and safe_overlay != null
+		and headless_safe.is_equal_approx(Rect2(0.0, 0.0, 1600.0, 720.0))
+		and is_equal_approx(safe_stage.size.x, 1600.0 / 1.5)
+		and safe_stage.scale.is_equal_approx(Vector2(1.5, 1.5))
+		and safe_overlay.position.is_zero_approx()
+		and safe_overlay.scale.is_equal_approx(Vector2.ONE),
+		"%s / %s / %s" % [headless_safe,
+			safe_stage.size if safe_stage != null else Vector2.ZERO,
+			safe_overlay.position if safe_overlay != null else Vector2.ZERO])
+	if safe_stage != null and safe_overlay != null:
+		var safe_phone := ANDROID_SAFE_AREA.control_rect(Vector2(1600, 720),
+			Vector2(1600, 720), Rect2i(60, 0, 1600 - 60, 720), true)
+		safe_overlay.set_state(_state, "")
+		safe_screen.call("_layout_overlay_in_safe_area", safe_stage.size, safe_phone)
+		await get_tree().process_frame
+		var phone_overlay_physical := Rect2(
+			safe_stage.position + safe_overlay.position * safe_stage.scale,
+			safe_overlay.size * safe_overlay.scale * safe_stage.scale)
+		_check("téléphone 20:9 avec encoche : overlay dans la zone sûre, fond plein écran",
+			safe_phone.grow(0.25).encloses(phone_overlay_physical)
+			and is_equal_approx(safe_stage.size.x, 1600.0 / 1.5)
+			and safe_stage.scale.is_equal_approx(Vector2(1.5, 1.5))
+			and is_equal_approx(safe_overlay.position.x, safe_phone.position.x / 1.5)
+			and is_equal_approx(safe_overlay.size.x, safe_phone.size.x / 1.5)
+			and safe_overlay.scale.is_equal_approx(Vector2.ONE),
+			"%s / %s" % [phone_overlay_physical, safe_phone])
+		var safe_launch: Rect2 = safe_overlay.get("_launch_rect")
+		var safe_launch_physical := Rect2(
+			safe_stage.position + (safe_overlay.position
+				+ safe_launch.position * safe_overlay.scale) * safe_stage.scale,
+			safe_launch.size * safe_overlay.scale * safe_stage.scale)
+		_check("téléphone 20:9 avec encoche : lancement hors de l'encoche",
+			safe_phone.grow(0.25).encloses(safe_launch_physical)
+			and safe_launch_physical.end.x <= safe_phone.end.x - 10.0,
+			"%s / %s" % [safe_launch_physical, safe_phone])
+		var launch_clicked := [false]
+		safe_overlay.launch_requested.connect(func() -> void: launch_clicked[0] = true)
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.position = safe_overlay.get_global_transform_with_canvas() \
+			* safe_launch.get_center()
+		get_viewport().push_input(click, true)
+		var release := click.duplicate() as InputEventMouseButton
+		release.pressed = false
+		get_viewport().push_input(release, true)
+		_check("téléphone 20:9 avec encoche : clic sur le lancement décalé",
+			launch_clicked[0] and not bool(safe_overlay.get("_launch_down")),
+			"centre=%s" % click.position)
+	safe_host.queue_free()
+	await get_tree().process_frame
+	var safe_host_169 := Control.new()
+	safe_host_169.size = Vector2(1920, 1080)
+	add_child(safe_host_169)
+	var safe_screen_169: Control = HANGAR_SCREEN.new()
+	safe_screen_169.size = Vector2(1920, 1080)
+	safe_host_169.add_child(safe_screen_169)
+	await get_tree().process_frame
+	var safe_stage_169 := safe_screen_169.get("_stage") as Control
+	var safe_overlay_169 := safe_screen_169.get("overlay") as HangarOverlay
+	if safe_stage_169 != null and safe_overlay_169 != null:
+		var safe_169 := ANDROID_SAFE_AREA.control_rect(Vector2(1920, 1080),
+			Vector2(1920, 1080), Rect2i(88, 0, 1920 - 88, 1080), true)
+		safe_screen_169.call("_layout_overlay_in_safe_area", safe_stage_169.size, safe_169)
+		var overlay_169 := Rect2(
+			safe_stage_169.position + safe_overlay_169.position * safe_stage_169.scale,
+			safe_overlay_169.size * safe_overlay_169.scale * safe_stage_169.scale)
+		var launch_local_169: Rect2 = safe_overlay_169.get("_launch_rect")
+		var launch_169_physical := Rect2(
+			safe_stage_169.position + (safe_overlay_169.position
+				+ launch_local_169.position * safe_overlay_169.scale) * safe_stage_169.scale,
+			launch_local_169.size * safe_overlay_169.scale * safe_stage_169.scale)
+		_check("écran 16:9 avec encoche : overlay réduit et centré dans la zone sûre",
+			safe_169.grow(0.25).encloses(overlay_169)
+			and safe_169.grow(0.25).encloses(launch_169_physical)
+			and is_equal_approx(safe_overlay_169.scale.x, safe_overlay_169.scale.y)
+			and safe_overlay_169.scale.x < 1.0
+			and safe_stage_169.scale.x > safe_stage_169.scale.y,
+			"%s / %s / %s" % [overlay_169, launch_169_physical, safe_overlay_169.scale])
+		safe_screen_169.call("_layout_stage")
+		_check("retour sans zone sûre : 16:9 d'origine restauré",
+			safe_overlay_169.position.is_zero_approx()
+			and safe_overlay_169.scale.is_equal_approx(Vector2.ONE)
+			and safe_overlay_169.size.is_equal_approx(Vector2(App.STAGE_SIZE))
+			and safe_overlay_169.get("_grid_rect") == HangarOverlay.GRID_RECT
+			and safe_overlay_169.get("_launch_rect") == HangarOverlay.LAUNCH_RECT,
+			"%s / %s" % [safe_overlay_169.position, safe_overlay_169.scale])
+	safe_host_169.queue_free()
 
 	_start("inventaire dans l'HUD")
 	var layout_state := ShipState.create_demo(catalog)
@@ -512,6 +829,53 @@ func _run() -> void:
 		await _wait_game_steps(game, 2)
 		_check("perte de focus arrête la direction",
 			not bool(game.controller.input.get("up", false))
+			and not bool(game.controller.input.get("down", false))
+			and not bool(game.controller.input.get("left", false))
+			and not bool(game.controller.input.get("right", false)),
+			str(game.controller.input))
+		_start("joystick tactile libre en jeu")
+		var touch_origin := Vector2(640, 140)
+		var touch_left := touch_origin + Vector2(-70, 0)
+		_push_touch(0, stage_transform * touch_origin, true)
+		_check("toucher démarre le joystick libre",
+			game.controller.joystick_active
+			and game.controller.joystick_origin.is_equal_approx(touch_origin),
+			str(game.controller.joystick_origin))
+		_push_touch_drag(0, stage_transform * touch_left)
+		await _wait_game_steps(game, 3)
+		_check("glissement tactile à gauche pousse à gauche",
+			bool(game.controller.input.get("left", false))
+			and not bool(game.controller.input.get("right", false))
+			and not bool(game.controller.input.get("up", false))
+			and not bool(game.controller.input.get("down", false)),
+			str(game.controller.input))
+		_push_touch_drag(0, stage_transform * (touch_origin + Vector2(-5, 5)))
+		await _wait_game_steps(game, 2)
+		_check("zone morte du joystick tactile",
+			not bool(game.controller.input.get("up", false))
+			and not bool(game.controller.input.get("down", false))
+			and not bool(game.controller.input.get("left", false))
+			and not bool(game.controller.input.get("right", false)),
+			str(game.controller.input))
+		_push_touch_drag(0, stage_transform * touch_left)
+		# Un mouvement souris parasite (tablette, souris Bluetooth) ne doit pas
+		# couper le doigt posé.
+		_push_mouse_motion(stage_transform * Vector2(200, 300))
+		_check("souris ignorée pendant le joystick tactile",
+			game.controller.joystick_active
+			and game.controller.joystick_origin.is_equal_approx(touch_origin),
+			str(game.controller.joystick_origin))
+		_push_touch(1, stage_transform * Vector2(740, 120), true)
+		_check("second doigt ne remplace pas le joystick",
+			game.controller.joystick_active
+			and game.controller.joystick_origin.is_equal_approx(touch_origin),
+			str(game.controller.joystick_origin))
+		_push_touch(1, stage_transform * Vector2(740, 120), false)
+		_push_touch(0, stage_transform * touch_left, false)
+		await _wait_game_steps(game, 2)
+		_check("relâchement tactile arrête le joystick",
+			not game.controller.joystick_active
+			and not bool(game.controller.input.get("up", false))
 			and not bool(game.controller.input.get("down", false))
 			and not bool(game.controller.input.get("left", false))
 			and not bool(game.controller.input.get("right", false)),
@@ -1794,6 +2158,100 @@ func _run() -> void:
 		legacy_value_ok = legacy_module.paid_price == int(catalog.stats_for(
 			int(entry.get("type", -1)), 1).get("price", -1))
 	_check("ancienne sauvegarde : valeur de revente d'origine", legacy_value_ok)
+
+	_start("portée des armes et fond du hangar")
+	var range_state := ShipState.create_catalog_demo(ModuleCatalog.new())
+	var range_overlay := HangarOverlay.new()
+	range_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(range_overlay)
+	range_overlay.set_state(range_state, "")
+	var range_layouts: Array[Vector2] = [
+		Vector2(App.STAGE_SIZE), Vector2(1066.6667, 480.0),
+	]
+	var layouts_seen := 0
+	var weapons_seen := 0
+	var weapons_ok := true
+	var weapons_detail := ""
+	for range_layout in range_layouts:
+		range_overlay.apply_stage_layout(range_layout)
+		var range_stage := Rect2(Vector2.ZERO, range_layout)
+		for module_value in range_state.get_ship_modules():
+			var weapon := module_value as ShipModule
+			if weapon == null or int(weapon.stat("damage", 0)) <= 0:
+				continue
+			weapons_seen += 1
+			range_overlay.set_state(range_state, weapon.id)
+			var range_center := range_overlay.call("cell_center", weapon.cell) as Vector2
+			var range_radius := float(range_overlay.call("range_radius", weapon))
+			var range_expected := float(weapon.stat("range", 0))
+			var range_scale := float(range_overlay.call("_cell_scale"))
+			var badge_rect := range_overlay.call("range_badge_rect",
+				range_center, range_radius, weapon) as Rect2
+			if range_overlay.selected_module() != weapon \
+					or range_radius <= 0.0 \
+					or not is_equal_approx(range_radius, range_expected * range_scale) \
+					or str(range_overlay.call("range_label_text", weapon)) != "PORTÉE %d" % int(range_expected) \
+					or not range_stage.encloses(badge_rect) \
+					or not bool(range_overlay.call("range_badge_is_clear", badge_rect)):
+				weapons_ok = false
+				weapons_detail = "type %d (%s) : %s attendu=%s" % [weapon.type_id,
+					str(range_layout), str(badge_rect), str(range_expected)]
+				break
+		if not weapons_ok:
+			break
+		layouts_seen += 1
+	_check("portée lisible pour chaque arme sélectionnée",
+		layouts_seen == range_layouts.size() and weapons_seen >= 6 and weapons_ok,
+		"armes=%d %s" % [weapons_seen, weapons_detail])
+	range_overlay.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	var spy_weapon: ShipModule = null
+	for module_value in range_state.get_ship_modules():
+		var candidate_weapon := module_value as ShipModule
+		if candidate_weapon != null and int(candidate_weapon.stat("damage", 0)) > 0:
+			spy_weapon = candidate_weapon
+			break
+	var range_spy := HudSpy.new()
+	range_spy.size = Vector2(App.STAGE_SIZE)
+	add_child(range_spy)
+	range_spy.set_state(range_state, spy_weapon.id if spy_weapon != null else "")
+	range_spy.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var spy_ok := false
+	if spy_weapon != null and not spy_weapon.id.is_empty():
+		var spy_center := range_spy.call("cell_center", spy_weapon.cell) as Vector2
+		var spy_radius := float(range_spy.call("range_radius", spy_weapon))
+		var spy_badge := range_spy.call("range_badge_rect", spy_center, spy_radius,
+			spy_weapon) as Rect2
+		spy_ok = range_spy.panel_rects.has(spy_badge) \
+			and range_spy.texts.has(str(range_spy.call("range_label_text", spy_weapon)))
+	_check("anneau de portée renforcé", spy_ok \
+		and HangarOverlay.RANGE_LINE_COLOR.a >= 0.9 \
+		and HangarOverlay.RANGE_GLOW_COLOR.a >= 0.2 \
+		and HangarOverlay.RANGE_FILL_COLOR.a >= 0.08 \
+		and HangarOverlay.RANGE_LINE_WIDTH >= 2.0 \
+		and HangarOverlay.RANGE_GLOW_WIDTH >= 6.0)
+	range_spy.queue_free()
+	range_overlay.queue_free()
+	var shade_screen: Control = HANGAR_SCREEN.new()
+	shade_screen.size = Vector2(App.STAGE_SIZE)
+	add_child(shade_screen)
+	await get_tree().process_frame
+	var background_rect := shade_screen.get("_background") as TextureRect
+	var base_view := shade_screen.get("_base_view") as Control
+	var shade_rect := shade_screen.get("_background_shade") as ColorRect
+	var screen_overlay := shade_screen.get("overlay") as Control
+	_check("arrière-plan du hangar assombri sous le HUD",
+		background_rect != null and base_view != null and shade_rect != null
+		and screen_overlay != null and shade_rect.visible
+		and shade_rect.color.a >= 0.5 and shade_rect.color.get_luminance() < 0.1
+		and shade_rect.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and background_rect.get_index() < base_view.get_index()
+		and base_view.get_index() < shade_rect.get_index()
+		and shade_rect.get_index() < screen_overlay.get_index(),
+		"voile=%s" % str(shade_rect != null))
+	shade_screen.queue_free()
+	await get_tree().process_frame
 
 	_start("HUD dessiné")
 	## Le HUD a déjà été remplacé une fois par des `pass` sans que ces tests

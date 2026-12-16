@@ -1757,7 +1757,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 313,
+      "plannedEnemies": 614,
       "initialSpies": 2,
       "bossParts": 26,
       "bossSideParts": 6,
@@ -1937,7 +1937,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 411,
+      "plannedEnemies": 828,
       "initialSpies": 2,
       "bossParts": 26,
       "bossSideParts": 6,
@@ -2117,7 +2117,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 128,
+      "plannedEnemies": 249,
       "initialSpies": 2,
       "bossParts": 25,
       "bossSideParts": 8,
@@ -2261,7 +2261,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 63,
+      "plannedEnemies": 129,
       "initialSpies": 2,
       "bossParts": 25,
       "bossSideParts": 8,
@@ -2297,7 +2297,7 @@
         "big": false
       },
       "waveCount": 2,
-      "plannedEnemies": 316,
+      "plannedEnemies": 635,
       "initialSpies": 2,
       "bossParts": 25,
       "bossSideParts": 8,
@@ -2477,7 +2477,7 @@
         "big": false
       },
       "waveCount": 2,
-      "plannedEnemies": 693,
+      "plannedEnemies": 1386,
       "initialSpies": 2,
       "bossParts": 29,
       "bossSideParts": 8,
@@ -2513,7 +2513,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 193,
+      "plannedEnemies": 395,
       "initialSpies": 2,
       "bossParts": 29,
       "bossSideParts": 8,
@@ -2621,7 +2621,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 47,
+      "plannedEnemies": 93,
       "initialSpies": 2,
       "bossParts": 29,
       "bossSideParts": 8,
@@ -2657,7 +2657,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 131,
+      "plannedEnemies": 259,
       "initialSpies": 2,
       "bossParts": 29,
       "bossSideParts": 8,
@@ -2801,7 +2801,7 @@
         "big": true
       },
       "waveCount": 3,
-      "plannedEnemies": 231,
+      "plannedEnemies": 459,
       "initialSpies": 2,
       "bossParts": 29,
       "bossSideParts": 8,
@@ -2837,7 +2837,7 @@
         "big": false
       },
       "waveCount": 2,
-      "plannedEnemies": 199,
+      "plannedEnemies": 397,
       "initialSpies": 1,
       "bossParts": 29,
       "bossSideParts": 8,
@@ -2981,7 +2981,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 227,
+      "plannedEnemies": 436,
       "initialSpies": 2,
       "bossParts": 31,
       "bossSideParts": 8,
@@ -3017,7 +3017,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 369,
+      "plannedEnemies": 747,
       "initialSpies": 2,
       "bossParts": 31,
       "bossSideParts": 8,
@@ -3053,7 +3053,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 322,
+      "plannedEnemies": 614,
       "initialSpies": 1,
       "bossParts": 31,
       "bossSideParts": 8,
@@ -3161,7 +3161,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 352,
+      "plannedEnemies": 707,
       "initialSpies": 2,
       "bossParts": 31,
       "bossSideParts": 8,
@@ -3197,7 +3197,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 290,
+      "plannedEnemies": 568,
       "initialSpies": 2,
       "bossParts": 30,
       "bossSideParts": 10,
@@ -3233,7 +3233,7 @@
         "big": false
       },
       "waveCount": 2,
-      "plannedEnemies": 615,
+      "plannedEnemies": 1230,
       "initialSpies": 2,
       "bossParts": 31,
       "bossSideParts": 8,
@@ -3341,7 +3341,7 @@
         "big": true
       },
       "waveCount": 3,
-      "plannedEnemies": 261,
+      "plannedEnemies": 519,
       "initialSpies": 2,
       "bossParts": 31,
       "bossSideParts": 8,
@@ -3377,7 +3377,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 219,
+      "plannedEnemies": 439,
       "initialSpies": 2,
       "bossParts": 31,
       "bossSideParts": 8,
@@ -3413,7 +3413,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 329,
+      "plannedEnemies": 649,
       "initialSpies": 2,
       "bossParts": 30,
       "bossSideParts": 10,
@@ -3521,7 +3521,7 @@
         "big": true
       },
       "waveCount": 3,
-      "plannedEnemies": 422,
+      "plannedEnemies": 859,
       "initialSpies": 1,
       "bossParts": 32,
       "bossSideParts": 10,
@@ -3557,7 +3557,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 237,
+      "plannedEnemies": 471,
       "initialSpies": 2,
       "bossParts": 32,
       "bossSideParts": 10,
@@ -3593,7 +3593,7 @@
         "big": false
       },
       "waveCount": 2,
-      "plannedEnemies": 252,
+      "plannedEnemies": 503,
       "initialSpies": 2,
       "bossParts": 33,
       "bossSideParts": 8,
@@ -3701,7 +3701,7 @@
         "big": true
       },
       "waveCount": 3,
-      "plannedEnemies": 358,
+      "plannedEnemies": 695,
       "initialSpies": 2,
       "bossParts": 33,
       "bossSideParts": 8,
@@ -3737,7 +3737,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 623,
+      "plannedEnemies": 1201,
       "initialSpies": 2,
       "bossParts": 32,
       "bossSideParts": 10,
@@ -3773,7 +3773,7 @@
         "big": false
       },
       "waveCount": 2,
-      "plannedEnemies": 264,
+      "plannedEnemies": 528,
       "initialSpies": 1,
       "bossParts": 33,
       "bossSideParts": 8,
@@ -3881,7 +3881,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 83,
+      "plannedEnemies": 164,
       "initialSpies": 1,
       "bossParts": 33,
       "bossSideParts": 8,
@@ -3917,7 +3917,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 448,
+      "plannedEnemies": 911,
       "initialSpies": 2,
       "bossParts": 33,
       "bossSideParts": 8,
@@ -3953,7 +3953,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 479,
+      "plannedEnemies": 961,
       "initialSpies": 2,
       "bossParts": 33,
       "bossSideParts": 8,
@@ -4061,7 +4061,7 @@
         "big": true
       },
       "waveCount": 3,
-      "plannedEnemies": 818,
+      "plannedEnemies": 1606,
       "initialSpies": 2,
       "bossParts": 32,
       "bossSideParts": 10,
@@ -4097,7 +4097,7 @@
         "big": false
       },
       "waveCount": 2,
-      "plannedEnemies": 1143,
+      "plannedEnemies": 2286,
       "initialSpies": 2,
       "bossParts": 33,
       "bossSideParts": 8,
@@ -4133,7 +4133,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 493,
+      "plannedEnemies": 986,
       "initialSpies": 1,
       "bossParts": 33,
       "bossSideParts": 8,
@@ -4169,7 +4169,7 @@
         "big": true
       },
       "waveCount": 3,
-      "plannedEnemies": 308,
+      "plannedEnemies": 625,
       "initialSpies": 2,
       "bossParts": 32,
       "bossSideParts": 10,
@@ -4241,7 +4241,7 @@
         "big": false
       },
       "waveCount": 3,
-      "plannedEnemies": 1183,
+      "plannedEnemies": 2366,
       "initialSpies": 2,
       "bossParts": 32,
       "bossSideParts": 10,
@@ -4277,7 +4277,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 452,
+      "plannedEnemies": 907,
       "initialSpies": 2,
       "bossParts": 32,
       "bossSideParts": 10,
@@ -4313,7 +4313,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 417,
+      "plannedEnemies": 837,
       "initialSpies": 2,
       "bossParts": 33,
       "bossSideParts": 8,
@@ -4421,7 +4421,7 @@
         "big": true
       },
       "waveCount": 3,
-      "plannedEnemies": 447,
+      "plannedEnemies": 900,
       "initialSpies": 2,
       "bossParts": 32,
       "bossSideParts": 10,
@@ -4457,7 +4457,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 379,
+      "plannedEnemies": 767,
       "initialSpies": 2,
       "bossParts": 32,
       "bossSideParts": 10,
@@ -4493,7 +4493,7 @@
         "big": true
       },
       "waveCount": 2,
-      "plannedEnemies": 305,
+      "plannedEnemies": 613,
       "initialSpies": 2,
       "bossParts": 33,
       "bossSideParts": 8,
@@ -4601,7 +4601,7 @@
         "big": false
       },
       "waveCount": 3,
-      "plannedEnemies": 322,
+      "plannedEnemies": 643,
       "initialSpies": 2,
       "bossParts": 32,
       "bossSideParts": 10,

@@ -1,6 +1,7 @@
 # Rapport de comparaison du gameplay
 
-Version **0.10.0-step10**. Les références sont les classes AS3 décompilées et
+Version **0.10.0-step10**, état des vérifications au **15 décembre 2026**.
+Les références sont les classes AS3 décompilées et
 les données extraites ; les résultats sont ceux de `--verify-game`,
 `--verify-enemies`, `--verify-progress`, `--verify-screens` et
 `--audit-levels`.
@@ -17,20 +18,20 @@ les données extraites ; les résultats sont ceux de `--verify-game`,
 | Dégâts et boucliers | `Unit.damageIt`, `Module.onDie` | 10 contrôles boucliers/PV | Conforme (logique) |
 | Modules détruits | retrait des cabines, carburant, drops | contrôles de destruction et défaite | Conforme (logique) |
 | Dernière cabine | `goHome()` / défaite | 7 contrôles de défaite | Conforme (logique) |
-| Aliens trois tailles | `Alien.as`, `AlienSettings.as` | 894 contrôles ennemis | Partiel (timings non comparés) |
+| Aliens trois tailles | `Alien.as`, `AlienSettings.as` | 762 contrôles ennemis | Partiel (timings non comparés) |
 | Espion | `AlienSpy.as` | 11 contrôles | Conforme (règles) |
 | Vagues et plafond | `Wave.as`, `Galaxy.generate` | 16 contrôles, 128 configurations | Conforme (configuration) |
-| Base-boss | `AlienBaseGenerator.as`, `AlienHeart.as` | 36 contrôles boss, 30 attaques | Partiel (visuel/trajectoires) |
-| Faisceaux/rayons/bras | classes AS3 de la base | contrôles et captures | Partiel (trajectoires approximées) |
+| Base-boss | `AlienBaseGenerator.as`, `AlienHeart.as` | contrôles boss (dans ennemis et jeu), 30 attaques | Partiel (visuel/timings non comparés) |
+| Faisceaux/rayons/bras | `AlienBeamer.as`, `AlienBaseRay.as`, `AlieBaseTaker.as` | rayons (44 pas) et bras (`dragTarget`/`rSpeed`) alignés ; faisceaux : oscillation lente des émetteurs autour du cœur (période ~177–199 frames, proche des timelines), collision circulaire rayon 30 avec un impact par contact ; contrôles et captures | Partiel (faisceaux, visuel) |
 | Ressources/grappin | `Module`/`Resource` | 12 contrôles | Partiel (conteneurs incertains) |
 | Récompenses | `AwardRecord`, `winOkClick` | 3 contrôles récompenses, 8 victoire | Partiel (choix non cliqué manuellement) |
 | Victoire | cœur détruit et phase `WON` | audit par projectile sur 128 niveaux | Conforme (condition) / Partiel (parcours) |
 | Défaite | plus de cabine vivante | 7 contrôles | Conforme |
 
-Total : **480 contrôles jeu**, **894 contrôles ennemis**, **267 contrôles
-progression**, **32 contrôles écran**, **1 408 contrôles d'audit de niveau**.
-Aucun échec dans les suites finales (2 639 vérifications logiques au total,
-instantané de la version auditée).
+Total : **14 suites**, **3 527 contrôles** (dont 847 jeu, 762 ennemis, 308
+progression, 152 écran, 110 audio, 45 modules, 113 carte), plus **1 408
+contrôles d'audit de niveau**. Aucun échec dans les rapports du 15 décembre
+2026.
 
 ## 2. Scénario de combat
 
@@ -47,7 +48,7 @@ Le scénario couvert par les tests est :
 L'audit des 128 niveaux va plus loin qu'une simple présence de scène : il
 initialise les vagues et la base, vérifie le corridor, active le cœur, puis
 **tire un projectile de test dans le même chemin de collision qu'un tir réel**.
-Le vaisseau est toutefois téléporté par l'outil et aucun ennemi n'est combattu
+Le vaisseau reste à son point de départ et aucun ennemi n'est combattu
 pendant cette étape. Ce n'est donc pas une validation de difficulté ou
 d'équilibrage.
 
@@ -73,25 +74,35 @@ ne prouve pas leur équilibre sur une partie longue.
 - **RNG AS3** : les variantes A/B du débordement uint ne sont pas confirmées
   sur appareil ; les niveaux 2–10 (2–20 pour les armes 10/15/30) utilisent la
   variante B calculée.
-- **Boss** : les intérieurs, certaines frames et les trajectoires de faisceaux
-  sont approximés ; les phases et dégâts sont testés.
+- **Boss** : les rayons et le bras suivent les formules et étapes AS3 ; les
+  faisceaux ont une oscillation lente autour du cœur (période ~177–199
+  frames, timings approchés des timelines) avec collision rayon 30 et un
+  impact par contact ; les
+  intérieurs, certaines frames et les timings visuels ne sont pas comparés à
+  une vidéo.
 - **Effets** : le `GlowFilter` original est approximé par un shader.
 - **Vagues** : la composition et les compteurs sont vérifiés ; la difficulté
   réelle et les timings ne sont pas comparés à une vidéo.
-- **Modules** : les armes 10/15/30 proposent les niveaux 1–20 ; les
-  statistiques 11–20 sont calculées, pas observées. Les autres types restent
-  aux niveaux 1–10 (ou à leur plafond de récompense).
+- **Modules** : les armes 10/15/30 proposent les niveaux 1–20 et le module
+  fabriqué 50 va jusqu'au niveau 38 ; les autres types restent à 10 maximum
+  (grappin relevé de 3 à 10), avec les plafonds de récompense 3 pour `57`,
+  2 pour `55`, 1 pour `56`. Les statistiques 11–20 sont calculées par le
+  modèle AS3, pas observées sur appareil.
 - **Premium/IAP** : les cartes premium sont visibles mais non achetables.
-- **Écrans de fin** : `winroom` applique désormais le reset final à l'affichage
-  et le persiste ; le retour ouvre le hangar au lieu de fermer les scènes.
-- **Navigation carte** : déplacement par pas d'une colonne, pas le scroll
-  continu du `scrollLayer` original.
+- **Écrans de fin** : `winroom` applique le reset final à l'affichage et le
+  persiste ; le retour ouvre le menu au lieu de fermer les scènes.
+- **Navigation carte** : défilement continu avec élan livré ; le rendu exact
+  du `scrollLayer` original n'est pas comparé image par image.
+- **Détails et trophées** : `details`, `recordsRoom`, les animations de
+  trophées (auto-scroll, étoiles, son 1, notification) et les textes volants
+  de `craft` sont livrés ; les notifications Android ne sont pas testées sur
+  appareil.
 
 ## 5. Ce qui n'est pas prouvé
 
-Une session de combat humaine complète, les trajectoires exactes des boss,
-l'équilibrage, les timings d'animation et la difficulté des 128 niveaux ne
-sont pas prouvés. Le rapport de comparaison des ennemis indique déjà
+Une session de combat humaine complète, la fidélité visuelle exacte des
+attaques du boss, l'équilibrage, les timings d'animation et la difficulté des
+128 niveaux ne sont pas prouvés. Le rapport de comparaison des ennemis indique déjà
 `comparableToGameplayVideo = false` : aucune vidéo originale de gameplay n'a
 été fournie. Ces points sont classés **non vérifiables** ou **partiels**, pas
 conformes.

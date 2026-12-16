@@ -282,12 +282,24 @@ func absolute_path(path: String) -> String:
 	return ProjectSettings.globalize_path("res://" + path)
 
 
+## Cache des textures déjà chargées : `load()` sur une grande texture importée
+## (fond du hangar, fond d'accueil) recrée une ImageTexture à chaque appel, ce
+## qui fige un changement d'écran. Le cache garde la texture prête.
+var _texture_cache: Dictionary = {}
+
+
 func load_texture(path: String) -> Texture2D:
 	## Charge une texture importée, y compris depuis un PCK/APK. Le chemin
-	## source est remappé vers la texture importée par Godot.
+	## source est remappé vers la texture importée par Godot. Les appels
+	## suivants réutilisent la texture du cache.
+	if _texture_cache.has(path):
+		return _texture_cache[path] as Texture2D
 	if not ResourceLoader.exists(path):
 		return null
-	return load(path) as Texture2D
+	var texture := load(path) as Texture2D
+	if texture != null:
+		_texture_cache[path] = texture
+	return texture
 
 
 func load_image(path: String) -> Image:

@@ -36,6 +36,17 @@ class DrawRecorder:
 	func draw_circle(center: Vector2, radius: float, color: Color) -> void:
 		circles.append({"center": center, "radius": radius, "color": color})
 
+	func draw_rect(_rect: Rect2, _color: Color, _filled: bool = true,
+			_width: float = -1.0, _antialiased: bool = false) -> void:
+		pass
+
+	func draw_line(_from: Vector2, _to: Vector2, _color: Color,
+			_width: float = -1.0, _antialiased: bool = false) -> void:
+		pass
+
+	func draw_colored_polygon(_points: PackedVector2Array, _color: Color) -> void:
+		pass
+
 	func draw_string(font: Font, pos: Vector2, text: String, alignment: int,
 			width: float, font_size: int, modulate: Color) -> void:
 		strings.append({"font": font, "position": pos, "text": text,
@@ -76,7 +87,11 @@ func run() -> Dictionary:
 	_test_winroom()
 	_test_craft()
 	_test_secondary_screens()
+	_test_localization()
+	_test_localized_screen_layout()
 	_test_space_tint()
+	_test_decor_tiles()
+	_test_shop_previews()
 	return {
 		"ok": failures.is_empty(),
 		"version": App.VERSION,
@@ -667,6 +682,970 @@ func _test_secondary_screens() -> void:
 	_end()
 
 
+func _test_localization() -> void:
+	## Les libellés codés en dur de la boutique, des records, du panneau de
+	## victoire et de la Faille vivent dans Data/ui_texts.json. Le test vérifie
+	## que l'overlay est aligné sur DataStore, que les marqueurs de format sont
+	## identiques dans les trois langues, que chaque clé déclarée est utilisée
+	## et que la bascule EN/FR/RU change réellement le texte affiché.
+	_start("localisation")
+	var previous_language := Localizer.language
+	Localizer._apply("default", false)
+	var parsed: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string("res://Data/ui_texts.json"))
+	var overlay: Dictionary = {}
+	if typeof(parsed) == TYPE_DICTIONARY:
+		overlay = parsed as Dictionary
+	var entries := {"default": {}, "fr": {}, "ru": {}}
+	for language in ["default", "fr", "ru"]:
+		var value: Variant = overlay.get(language, null)
+		if typeof(value) == TYPE_DICTIONARY:
+			entries[language] = value as Dictionary
+	var keys := DataStore.ui_text_keys()
+	var key_set := {}
+	for key in keys:
+		key_set[str(key)] = true
+	var keys_aligned := DataStore.loaded and not keys.is_empty()
+	for language in ["default", "fr", "ru"]:
+		var language_entries: Dictionary = entries[language]
+		if language_entries.size() != key_set.size():
+			keys_aligned = false
+		for key in language_entries.keys():
+			if not key_set.has(str(key)):
+				keys_aligned = false
+		for key in key_set.keys():
+			if not language_entries.has(key):
+				keys_aligned = false
+	var sizes: Array = []
+	for language in ["default", "fr", "ru"]:
+		var language_entries: Dictionary = entries[language]
+		sizes.append(language_entries.size())
+	_check("textes UI : clés alignées sur l'overlay", keys_aligned,
+		"%d clés DataStore, overlay %s" % [keys.size(), str(sizes)])
+	var complete := true
+	var markers_ok := true
+	var details: Array = []
+	var default_entries: Dictionary = entries["default"]
+	for key in key_set.keys():
+		var expected_markers := _format_placeholders(str(default_entries.get(key, "")))
+		for language in ["default", "fr", "ru"]:
+			var language_entries: Dictionary = entries[language]
+			var value: Variant = language_entries.get(key, null)
+			if typeof(value) != TYPE_STRING or str(value).is_empty():
+				complete = false
+				details.append("%s:%s vide" % [language, key])
+				continue
+			if _format_placeholders(str(value)) != expected_markers:
+				markers_ok = false
+				details.append("%s:%s marqueurs" % [language, key])
+	_check("textes UI : traductions complètes et marqueurs alignés",
+		complete and markers_ok, ", ".join(details.slice(0, 5)))
+	var sources := [
+		"res://scripts/autoload/data_store.gd",
+		"res://scripts/shop/shop_overlay.gd",
+		"res://scripts/shop/shop_skin.gd",
+		"res://scripts/menu/records_geometry.gd",
+		"res://scripts/menu/records_skin.gd",
+		"res://scripts/game/game_ui.gd",
+		"res://scripts/game/game_hud_skin.gd",
+		"res://scripts/game/game_screen.gd",
+		"res://scripts/game/farm_alerts.gd",
+		"res://scripts/game/farm_run.gd",
+		"res://scripts/game/game_view.gd",
+		"res://scripts/game/wave_manager.gd",
+		"res://scripts/game/farm_boss_attack.gd",
+		"res://scripts/farm/farm_screen.gd",
+	]
+	var regex := RegEx.new()
+	regex.compile("\"UI_[A-Z0-9_]+\"")
+	var referenced := {}
+	for path in sources:
+		var source := FileAccess.get_file_as_string(path)
+		for result in regex.search_all(source):
+			var found := result.get_string()
+			referenced[found.substr(1, found.length() - 2)] = true
+	var unknown: Array = []
+	var unreferenced: Array = []
+	for key in referenced.keys():
+		if not key_set.has(str(key)):
+			unknown.append(str(key))
+	for key in key_set.keys():
+		if not referenced.has(key):
+			unreferenced.append(str(key))
+	_check("textes UI : toutes les clés appelées existent",
+		unknown.is_empty() and unreferenced.is_empty(),
+		"%d clés, inconnues : %s, non référencées : %s" % [
+			referenced.size(), str(unknown), str(unreferenced)])
+	var default_ok := DataStore.get_text("UI_SHOP_TITLE") == "SHOP" \
+		and DataStore.get_text("UI_WIN_PICK") == "Choose an upgrade:" \
+		and DataStore.get_text("UI_FARM_EXTRACT") == "EXTRACT"
+	Localizer._apply("fr", false)
+	var fr_ok := DataStore.get_text("UI_SHOP_TITLE") == "BOUTIQUE" \
+		and DataStore.get_text("UI_WIN_PICK") == "Choisissez une amélioration :" \
+		and DataStore.get_text("UI_FARM_EXTRACT") == "EXTRAIRE"
+	Localizer._apply("ru", false)
+	var ru_title := DataStore.get_text("UI_SHOP_TITLE")
+	var ru_ok := ru_title != "SHOP" and ru_title != "" \
+		and DataStore.get_text("UI_WIN_PICK") != "Choose an upgrade:" \
+		and DataStore.get_text("UI_RECORDS_SCORE").contains("%d")
+	Localizer._apply(previous_language, false)
+	_check("localisation : textes par défaut en anglais", default_ok)
+	_check("localisation : textes en français", fr_ok)
+	_check("localisation : textes en russe", ru_ok)
+	var restored_title := DataStore.get_text("UI_SHOP_TITLE")
+	var expected_restored := DataStore.get_text("UI_SHOP_TITLE", previous_language) \
+		if previous_language != "default" else "SHOP"
+	_check("localisation : langue restaurée",
+		Localizer.language == previous_language
+		and restored_title == expected_restored)
+	_end()
+
+
+const LAYOUT_AUDIT := preload("res://scripts/menu/screen_layout_audit.gd")
+const SHOP_SKIN := preload("res://scripts/shop/shop_skin.gd")
+const SHOP_GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
+const GAME_HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
+const FARM_BOSS_ATTACK := preload("res://scripts/game/farm_boss_attack.gd")
+const AUDIT_SCREEN_RECT := Rect2(0.0, 0.0, 820.0, 480.0)
+const AUDIT_SCREENS := ["boutique", "records", "victoire", "hud",
+	"faille_hud", "faille_boss", "faille_fin", "portail", "pause"]
+
+
+func _test_localized_screen_layout() -> void:
+	## Chaque écran localisé est dessiné par son vrai `_draw()` dans les trois
+	## langues, sur un cadre d'audit strict : toute largeur non bornée, tout
+	## texte hors cadre, toute troncature et toute collision entre glyphes fait
+	## échouer le contrôle. FR et RU doivent aussi différer réellement du
+	## `default`, pour prouver que la locale active alimente l'écran.
+	_start("mise en page multilingue")
+	var previous_language := Localizer.language
+	var per_language := {}
+	var missing_by_language := {}
+	for language in ["default", "fr", "ru"]:
+		Localizer._apply(language, false)
+		var result := _audit_localized_screens()
+		per_language[language] = result
+		missing_by_language[language] = _audit_missing_keys(result)
+		for screen_name in AUDIT_SCREENS:
+			var entry: Dictionary = result.get(screen_name,
+				{"errors": ["scénario absent"], "texts": []})
+			var screen_errors: Array = entry.get("errors", [])
+			var screen_texts: Array = entry.get("texts", [])
+			var count := screen_texts.size()
+			var ok := screen_errors.is_empty() and count > 0
+			var detail := ""
+			if not screen_errors.is_empty():
+				detail = "%d erreur(s) : %s" % [
+					screen_errors.size(), _audit_detail(screen_errors)]
+			elif count <= 0:
+				detail = "aucun texte dessiné"
+			_check("%s [%s] : textes bornés, dans le cadre, sans collision (%d textes)"
+				% [screen_name, language, count], ok, detail)
+	for language in ["fr", "ru"]:
+		var identical: Array = []
+		for screen_name in AUDIT_SCREENS:
+			var base_entry: Dictionary = per_language["default"].get(screen_name, {})
+			var lang_entry: Dictionary = per_language[language].get(screen_name, {})
+			var base_sig := ""
+			for item in base_entry.get("texts", []):
+				base_sig += str(item) + "\n"
+			var lang_sig := ""
+			for item in lang_entry.get("texts", []):
+				lang_sig += str(item) + "\n"
+			if lang_sig == base_sig or lang_sig.is_empty():
+				identical.append(screen_name)
+		_check("textes réels %s : chaque écran diffère de l'anglais" % language,
+			identical.is_empty(), "identiques : %s" % str(identical))
+	var ui_key_count := DataStore.ui_text_keys().size()
+	for language in ["default", "fr", "ru"]:
+		var missing: Array = missing_by_language[language]
+		_check("libellés UI [%s] : les %d clés sont couvertes et auditées"
+			% [language, ui_key_count], missing.is_empty(),
+			"absentes : %s" % str(missing))
+	Localizer._apply(previous_language, false)
+	_end()
+
+
+func _localization_pattern(value: String) -> String:
+	var out := "(?s)"
+	var index := 0
+	var length := value.length()
+	while index < length:
+		var ch := value[index]
+		if ch == "%":
+			if index + 1 < length and value[index + 1] == "%":
+				out += "%"
+				index += 2
+				continue
+			var probe := index + 1
+			while probe < length and ((value[probe] >= "0" and value[probe] <= "9") or value[probe] == "."):
+				probe += 1
+			if probe < length and (value[probe] == "d" or value[probe] == "s" or value[probe] == "f"):
+				out += ".+"
+				index = probe + 1
+				continue
+		if (String.chr(92) + "^$.|?*+()[]{}").contains(ch):
+			out += String.chr(92) + ch
+		else:
+			out += ch
+		index += 1
+	return out
+
+
+func _is_word_char(ch: String) -> bool:
+	if ch.is_empty():
+		return false
+	var code := ch.unicode_at(0)
+	if (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122):
+		return true
+	if code >= 0xC0 and code <= 0x24F and code != 0xD7 and code != 0xF7:
+		return true
+	return code >= 0x400 and code <= 0x4FF
+
+
+func _text_boundaries_ok(item: String, start: int, end: int) -> bool:
+	if start < 0 or end <= start or end > item.length():
+		return false
+	if start > 0 and _is_word_char(item[start - 1]) and _is_word_char(item[start]):
+		return false
+	if end < item.length() and _is_word_char(item[end - 1]) and _is_word_char(item[end]):
+		return false
+	return true
+
+
+func _contains_bounded_text(item: String, value: String) -> bool:
+	if value.is_empty():
+		return true
+	var start := item.find(value)
+	while start >= 0:
+		if _text_boundaries_ok(item, start, start + value.length()):
+			return true
+		start = item.find(value, start + 1)
+	return false
+
+
+func _regex_match_bounded(item: String, regex: RegEx) -> bool:
+	var offset := 0
+	while offset <= item.length():
+		var match := regex.search(item, offset)
+		if match == null:
+			return false
+		var start := match.get_start()
+		var end := match.get_end()
+		if _text_boundaries_ok(item, start, end):
+			return true
+		offset = maxi(start + 1, offset + 1)
+	return false
+
+
+func _audit_missing_keys(result: Dictionary) -> Array:
+	var unique := {}
+	for screen_name in AUDIT_SCREENS:
+		var entry: Dictionary = result.get(screen_name, {})
+		for item in entry.get("texts", []):
+			unique[str(item)] = true
+	var missing: Array = []
+	for key_value in DataStore.ui_text_keys():
+		var key := str(key_value)
+		var value := DataStore.get_text(key, "default")
+		if value.is_empty():
+			continue
+		var found := false
+		if not value.contains("%"):
+			for item in unique.keys():
+				if _contains_bounded_text(str(item), value):
+					found = true
+					break
+		else:
+			var regex := RegEx.new()
+			regex.compile(_localization_pattern(value))
+			for item in unique.keys():
+				if _regex_match_bounded(str(item), regex):
+					found = true
+					break
+		if not found:
+			missing.append(key)
+	return missing
+
+
+func _audit_detail(errors: Array) -> String:
+	var parts: Array = []
+	for index in range(mini(errors.size(), 6)):
+		parts.append(str(errors[index]))
+	if errors.size() > 6:
+		parts.append("… (+%d)" % (errors.size() - 6))
+	return " | ".join(parts)
+
+
+func _audit_new(label: String, clip_rect: Rect2 = AUDIT_SCREEN_RECT,
+		check_bounds: bool = true):
+	var canvas = LAYOUT_AUDIT.new(label)
+	canvas.clip_rect = clip_rect
+	canvas.check_bounds = check_bounds
+	return canvas
+
+
+func _audit_record(result: Dictionary, screen_name: String, canvas) -> void:
+	var entry: Dictionary = result.get(screen_name, {"errors": [], "texts": []})
+	canvas.finalize()
+	for error in canvas.errors:
+		entry["errors"].append(str(error))
+	for text in canvas.texts:
+		entry["texts"].append(str(text))
+	result[screen_name] = entry
+
+
+func _audit_fail(result: Dictionary, screen_name: String, message: String) -> void:
+	var entry: Dictionary = result.get(screen_name, {"errors": [], "texts": []})
+	entry["errors"].append(message)
+	result[screen_name] = entry
+
+
+func _audit_state() -> ShipState:
+	var state := ShipState.create_default()
+	state.crystals = 1234
+	state.score = 123456
+	state.max_completed_level = 12
+	state.tries = 345
+	state.ship_level = 12
+	state.farm_runs = 12
+	state.farm_best_wave = 34
+	state.farm_best_combo = 9
+	state.farm_total_crystals = 56789
+	return state
+
+
+func _audit_localized_screens() -> Dictionary:
+	var result := {}
+	_audit_shop(result)
+	_audit_records(result)
+	_audit_hud(result)
+	_audit_victory(result)
+	_audit_faille_hud(result)
+	_audit_faille_boss(result)
+	_audit_faille_end(result)
+	_audit_farm_portal(result)
+	_audit_pause(result)
+	return result
+
+
+func _audit_shop(result: Dictionary) -> void:
+	var state := _audit_state()
+	var screen := _instantiate("shop", state)
+	if screen == null:
+		_audit_fail(result, "boutique", "scène boutique absente")
+		return
+	var overlay = screen.get("overlay")
+	if overlay == null:
+		_audit_fail(result, "boutique", "overlay boutique absent")
+		_release(screen)
+		return
+	var canvas = _audit_new("boutique")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw")
+	overlay.set("draw_target", null)
+	_audit_record(result, "boutique", canvas)
+
+	var view = _audit_new("boutique/cartes", ShopOverlay.SHOP_VIEW_RECT, false)
+	overlay.call("_paint_shop", view)
+	_audit_record(result, "boutique", view)
+
+	var items: Array = overlay.get("items")
+	for index in range(items.size()):
+		if bool((items[index] as Dictionary).get("premium", false)):
+			overlay.set("selected_index", index)
+			canvas = _audit_new("boutique/premium")
+			overlay.set("draw_target", canvas)
+			overlay.call("_draw")
+			overlay.set("draw_target", null)
+			_audit_record(result, "boutique", canvas)
+			break
+
+	var inventory: Array = overlay.call("_inventory_modules")
+	if not inventory.is_empty():
+		overlay.set("selected_index", -1)
+		overlay.set("_inventory_selected_id", (inventory[0] as ShipModule).id)
+		canvas = _audit_new("boutique/inventaire")
+		overlay.set("draw_target", canvas)
+		overlay.call("_draw")
+		overlay.set("draw_target", null)
+		_audit_record(result, "boutique", canvas)
+		overlay.set("_inventory_selected_id", "")
+
+	for index in range(items.size()):
+		overlay.set("selected_index", index)
+		overlay.set("_inventory_selected_id", "")
+		canvas = _audit_new("boutique/description")
+		overlay.call("_draw_description", canvas)
+		_audit_record(result, "boutique", canvas)
+		canvas = _audit_new("boutique/carte")
+		SHOP_SKIN.paint_card(canvas, items[index],
+			Rect2(ShopOverlay.SHOP_VIEW_RECT.position + Vector2(2, 2),
+			ShopOverlay.CARD_SIZE), false, false, ShopOverlay.SHOP_VIEW_RECT,
+			ShopOverlay.CARD_SIZE, Vector2.ZERO, 1.0,
+			Callable(overlay, "_draw_module_art_on"))
+		_audit_record(result, "boutique", canvas)
+	for module_value in inventory:
+		var module := module_value as ShipModule
+		overlay.set("selected_index", -1)
+		overlay.set("_inventory_selected_id", module.id)
+		canvas = _audit_new("boutique/module")
+		overlay.call("_draw_inventory", canvas)
+		overlay.call("_draw_description", canvas)
+		overlay.call("_draw_trash", canvas)
+		_audit_record(result, "boutique", canvas)
+	overlay.set("selected_index", -1)
+	overlay.set("_inventory_selected_id", "")
+	canvas = _audit_new("boutique/description-vide")
+	overlay.call("_draw_description", canvas)
+	_audit_record(result, "boutique", canvas)
+	for group in ["WEAPONS", "SERVICES", "PREMIUM"]:
+		canvas = _audit_new("boutique/groupe")
+		SHOP_SKIN.paint_group_header(canvas, group, 8.0, ShopOverlay.SHOP_VIEW_RECT)
+		_audit_record(result, "boutique", canvas)
+	if not items.is_empty():
+		overlay.set("selected_index", 0)
+		overlay.set("_drag_active", true)
+		overlay.set("drag_index", 0)
+		overlay.set("mouse_position", Vector2(520, 220))
+		canvas = _audit_new("boutique/glisser-ecran")
+		overlay.set("draw_target", canvas)
+		overlay.call("_draw")
+		overlay.set("draw_target", null)
+		_audit_record(result, "boutique", canvas)
+		overlay.set("_drag_active", false)
+		overlay.set("drag_index", -1)
+	state.crystals = 0
+	overlay.call("set_state", state)
+	canvas = _audit_new("boutique/sans-cristaux")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw")
+	overlay.set("draw_target", null)
+	_audit_record(result, "boutique", canvas)
+	state.crystals = 1234
+	overlay.call("set_state", state)
+
+	var toast_cases: Array = [
+		[DataStore.get_text("UI_SHOP_BUY_IMPOSSIBLE", "default"), true],
+		[DataStore.get_text("UI_SHOP_SELL_IMPOSSIBLE", "default"), true],
+		[DataStore.get_text("UI_SHOP_PREMIUM_NO_IAP", "default"), true],
+		[DataStore.get_text("UI_SHOP_NOT_ENOUGH_CRYSTALS", "default") % 9999, true],
+		[DataStore.get_text("UI_SHOP_NOT_ENOUGH_CRYSTALS_SHORT", "default"), true],
+		[DataStore.get_text("UI_SHOP_SOLD", "default") % 9999, false],
+		[DataStore.get_text("UI_SHOP_DROP_IN_INVENTORY", "default"), true],
+		[DataStore.get_text("UI_SHOP_DROP_IN_SELL", "default"), true],
+	]
+	if not items.is_empty():
+		toast_cases.append([DataStore.get_text("UI_SHOP_BOUGHT", "default")
+			% str((items[0] as Dictionary).get("shortName", "")), false])
+	for toast_case in toast_cases:
+		overlay.set("status", str(toast_case[0]))
+		overlay.set("status_error", bool(toast_case[1]))
+		overlay.set("_status_timer", 1.0)
+		canvas = _audit_new("boutique/toast")
+		overlay.call("_paint_toast", canvas)
+		_audit_record(result, "boutique", canvas)
+	overlay.set("status", "")
+	overlay.set("status_error", false)
+	overlay.set("_status_timer", 0.0)
+
+	if not items.is_empty():
+		overlay.set("_drag_active", true)
+		overlay.set("drag_index", 0)
+		overlay.set("mouse_position", Vector2(520, 220))
+		canvas = _audit_new("boutique/glisser")
+		overlay.call("_paint_drag", canvas)
+		_audit_record(result, "boutique", canvas)
+		overlay.set("_drag_active", false)
+		overlay.set("drag_index", -1)
+	if not inventory.is_empty():
+		overlay.set("_inventory_drag_id", (inventory[0] as ShipModule).id)
+		overlay.set("mouse_position", Vector2(520, 220))
+		canvas = _audit_new("boutique/glisser-inventaire")
+		overlay.call("_paint_drag", canvas)
+		_audit_record(result, "boutique", canvas)
+		overlay.set("_inventory_drag_id", "")
+	# Aides de l'inventaire et du dépôt : leurs libellés restent dessinés par
+	# les helpers réels, sur le même canevas strict, pour ne laisser aucune
+	# clé EN/FR/RU hors contrôle.
+	overlay.set("selected_index", -1)
+	overlay.set("_inventory_selected_id", "")
+	overlay.set("_inventory_drag_id", "")
+	canvas = _audit_new("boutique/aide-inventaire")
+	SHOP_SKIN.draw_inventory_hint(canvas, null, "", "", null)
+	_audit_record(result, "boutique", canvas)
+	canvas = _audit_new("boutique/aide-inventaire")
+	SHOP_SKIN.draw_inventory_hint(canvas, null, "", "m1", null)
+	_audit_record(result, "boutique", canvas)
+	for module_value in inventory:
+		var equipped := module_value as ShipModule
+		if equipped != null and equipped.location == "ship":
+			canvas = _audit_new("boutique/aide-inventaire")
+			SHOP_SKIN.draw_inventory_hint(canvas, null, equipped.id, "", state)
+			_audit_record(result, "boutique", canvas)
+			break
+	for item_value in items:
+		var hint_item: Dictionary = item_value
+		var hint := str(overlay.call("_drop_hint", int(hint_item.get("index", -1))))
+		canvas = _audit_new("boutique/aide-depot")
+		SHOP_SKIN.draw_hint(canvas, hint)
+		_audit_record(result, "boutique", canvas)
+	var repli := DataStore.validation_reason({"code": "autre"})
+	canvas = _audit_new("boutique/aide-repli")
+	SHOP_SKIN.draw_hint(canvas, repli)
+	_audit_record(result, "boutique", canvas)
+	# Module premium possédé : description et zone VENDRE refusent la revente.
+	var premium_module := state.add_module(36, 1, "store")
+	if premium_module != null:
+		overlay.call("set_state", state)
+		overlay.set("selected_index", -1)
+		overlay.set("_inventory_selected_id", premium_module.id)
+		overlay.set("_inventory_drag_id", "")
+		canvas = _audit_new("boutique/premium-inventaire")
+		overlay.set("draw_target", canvas)
+		overlay.call("_draw")
+		overlay.set("draw_target", null)
+		_audit_record(result, "boutique", canvas)
+		overlay.set("_inventory_selected_id", "")
+	# Glissement d'un module vendable : la zone VENDRE invite à relâcher.
+	var refreshed_inventory: Array = overlay.call("_inventory_modules")
+	for module_value in refreshed_inventory:
+		var sellable := module_value as ShipModule
+		if sellable != null and bool(state.sell_preview(sellable.id).get("ok", false)):
+			overlay.set("_inventory_selected_id", "")
+			overlay.set("_inventory_drag_id", sellable.id)
+			canvas = _audit_new("boutique/relacher-vente")
+			overlay.set("draw_target", canvas)
+			overlay.call("_draw")
+			overlay.set("draw_target", null)
+			_audit_record(result, "boutique", canvas)
+			break
+	overlay.set("_inventory_drag_id", "")
+	overlay.set("_inventory_selected_id", "")
+	# Revente d'un identifiant absent : le message d'erreur réel est dessiné.
+	overlay.call("_sell_module", "absent-audit")
+	canvas = _audit_new("boutique/toast-introuvable")
+	overlay.call("_paint_toast", canvas)
+	_audit_record(result, "boutique", canvas)
+	overlay.set("status", "")
+	overlay.set("status_error", false)
+	overlay.set("_status_timer", 0.0)
+	_release(screen)
+
+
+func _audit_records(result: Dictionary) -> void:
+	var state := _audit_state()
+	var screen := _instantiate("records", state)
+	if screen == null:
+		_audit_fail(result, "records", "scène records absente")
+		return
+	var overlay = screen.get("overlay")
+	if overlay == null:
+		_audit_fail(result, "records", "overlay records absent")
+		_release(screen)
+		return
+	var canvas = _audit_new("records")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw")
+	overlay.set("draw_target", null)
+	_audit_record(result, "records", canvas)
+	_release(screen)
+
+
+func _audit_hud(result: Dictionary) -> void:
+	var controller := GameController.new()
+	if not controller.setup(_audit_state(), 0, 0, true):
+		_audit_fail(result, "hud", "setup campagne échoué : %s" % controller.level.error)
+		controller.cleanup()
+		return
+	var ui := GameUI.new()
+	ui.size = Vector2(App.STAGE_SIZE)
+	ui.call("_ready")
+	ui.set_controller(controller)
+	controller.state.time_frames = 300
+	controller.enemies.wave_banner = DataStore.get_text("UI_HUD_WAVE", "default") % 12
+	controller.enemies.wave_banner_frames = 120
+	ui.set("_fuel_alert_timer", 1.5)
+	var canvas = _audit_new("hud")
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "hud", canvas)
+	ui.free()
+	controller.cleanup()
+
+
+func _audit_victory(result: Dictionary) -> void:
+	var state := _audit_state()
+	state.pending_reward = {"grabber": 2}
+	var controller := GameController.new()
+	if not controller.setup(state, 0, 0, true):
+		_audit_fail(result, "victoire", "setup campagne échoué : %s" % controller.level.error)
+		controller.cleanup()
+		return
+	controller.state.level_number = 3
+	controller.state.time_frames = 7540
+	controller.state.reward_crystals = 25
+	controller.environment.resources_stored = 12
+	if not controller.state.win():
+		controller.state.phase = GameState.Phase.WON
+	var options := [{"type": 10, "level": 2}, {"type": 30, "level": 1}]
+	## Le panneau de victoire passe par le vrai `GameUI._draw()` : HUD, animation
+	## et panneau de fin sont ainsi mesurés ensemble sur le canevas strict.
+	var ui := GameUI.new()
+	ui.size = Vector2(App.STAGE_SIZE)
+	ui.call("_ready")
+	ui.set_controller(controller)
+	ui.call("reset_win_time")
+	var canvas = _audit_new("victoire")
+	ui.set_reward_options(options)
+	ui.set_reward_error("")
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "victoire", canvas)
+	var error_text := DataStore.get_text("UI_WIN_REWARD_FAILED", "default") % DataStore.get_text("UI_WIN_ERR_MISSING_CATALOG", "default")
+	canvas = _audit_new("victoire/erreur")
+	ui.set_reward_error(error_text)
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "victoire", canvas)
+	canvas = _audit_new("victoire/unique")
+	ui.set_reward_options([options[0]])
+	ui.set_reward_error("")
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "victoire", canvas)
+	canvas = _audit_new("victoire/sauvegarde")
+	ui.set_reward_error(DataStore.get_text("UI_WIN_SAVE_FAILED", "default"))
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "victoire", canvas)
+	state.pending_reward = {}
+	ui.set_reward_options(options)
+	ui.set_reward_error("")
+	canvas = _audit_new("victoire/sans-grappin")
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "victoire", canvas)
+	canvas = _audit_new("victoire/erreur-invalide")
+	ui.set_reward_error(DataStore.get_text("UI_WIN_REWARD_FAILED", "default") % DataStore.get_text("UI_WIN_ERR_INVALID_AWARD", "default"))
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "victoire", canvas)
+	canvas = _audit_new("victoire/recompense-requise")
+	ui.set_reward_error(DataStore.get_text("UI_WIN_REWARD_REQUIRED", "default"))
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "victoire", canvas)
+	controller.state.phase = GameState.Phase.LOST
+	ui.set_reward_options([])
+	ui.set_reward_error("")
+	canvas = _audit_new("victoire/défaite")
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "victoire", canvas)
+	ui.free()
+	controller.cleanup()
+
+
+func _audit_faille_hud(result: Dictionary) -> void:
+	var controller := GameController.new()
+	if not controller.setup_farm(_audit_state(), 4242):
+		_audit_fail(result, "faille_hud", "setup Faille échoué : %s" % controller.level.error)
+		controller.cleanup()
+		return
+	var farm: FarmRun = controller.enemies.farm
+	if farm == null:
+		_audit_fail(result, "faille_hud", "directeur de Faille absent")
+		controller.cleanup()
+		return
+	var ui := GameUI.new()
+	ui.size = Vector2(App.STAGE_SIZE)
+	ui.call("_ready")
+	ui.set_controller(controller)
+	farm.phase = "prep"
+	farm.wave = 0
+	farm.timer = 300.0
+	farm.combo = 0
+	farm.pending_crystals = 0
+	farm.risk_bonus = 0
+	controller.enemies.wave_banner = ""
+	controller.enemies.wave_banner_frames = 0
+	var canvas = _audit_new("faille_hud/prep")
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	_audit_record(result, "faille_hud", canvas)
+	farm.phase = "intermission"
+	farm.wave = 5
+	farm.combo = 3
+	farm.pending_crystals = 8
+	farm.risk_bonus = 0
+	ui.set_farm_confirm(false)
+	canvas = _audit_new("faille_hud/intermission")
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	_audit_record(result, "faille_hud", canvas)
+	farm.phase = "active"
+	farm.wave = 12
+	farm.combo = 13
+	farm.pending_crystals = 345
+	farm.risk_bonus = 12
+	controller.environment.crystals_collected = 67
+	ui.set_farm_confirm(false)
+	controller.projectiles.clear()
+	controller.enemies.enemies.clear()
+	controller.enemies.spies.clear()
+	var camera := controller.camera
+	var profile := {"id": "audit_alert", "bounds": 12.0, "hpBase": 1,
+		"role": "alien", "size": 1}
+	var above := EnemyAlien.new()
+	above.setup_from_profile(profile, camera + Vector2(410, -30), 1)
+	controller.enemies.enemies.append(above)
+	var above_two := EnemyAlien.new()
+	above_two.setup_from_profile(profile, camera + Vector2(500, -40), 1)
+	controller.enemies.enemies.append(above_two)
+	var right := EnemyAlien.new()
+	right.setup_from_profile(profile, camera + Vector2(870, 120), 1)
+	controller.enemies.enemies.append(right)
+	var clipped := EnemyAlien.new()
+	clipped.setup_from_profile(profile, camera + Vector2(-5, 250), 1)
+	controller.enemies.enemies.append(clipped)
+	var visible := EnemyAlien.new()
+	visible.setup_from_profile(profile, camera + Vector2(410, 240), 1)
+	controller.enemies.enemies.append(visible)
+	var spy := EnemySpy.new()
+	spy.setup_spy(profile, camera + Vector2(410, 520), 1, AS3Random.new(7))
+	controller.enemies.spies.append(spy)
+	controller.projectiles.spawn_enemy_projectile(
+		camera + Vector2(-40, 240), 0.0, 1, 0, null)
+	controller.projectiles.spawn_enemy_projectile(
+		camera + Vector2(-40, 270), 0.0, 1, 0, null)
+	controller.projectiles.spawn_enemy_projectile(
+		camera + Vector2(860, 240), 0.0, 1, 0, null)
+	controller.projectiles.spawn_test_bullet(
+		camera + Vector2(-40, 200), 0.0, 1, 0, null)
+	controller.projectiles.spawn_enemy_projectile(
+		camera + Vector2(410, 530), -PI / 2.0, 1, 0, null)
+	controller.enemies.wave_banner = DataStore.get_text(
+		"UI_FARM_BANNER_BOSS_CLEARED", "default") % [120, 12, 45]
+	controller.enemies.wave_banner_frames = 120
+	canvas = _audit_new("faille_hud/active")
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	_audit_record(result, "faille_hud", canvas)
+	ui.set_farm_confirm(true)
+	canvas = _audit_new("faille_hud/confirmation")
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	_audit_record(result, "faille_hud", canvas)
+	var banners: Array = [
+		DataStore.get_text("UI_FARM_BANNER_READY", "default"),
+		DataStore.get_text("UI_FARM_BANNER_WAVE", "default") % 12,
+		DataStore.get_text("UI_FARM_BANNER_BOSS_WAVE", "default") % 15,
+		DataStore.get_text("UI_FARM_BANNER_BOSS_CLEARED", "default") % [120, 15, 45],
+		DataStore.get_text("UI_FARM_BANNER_WAVE_CLEARED", "default") % [12, 45],
+		DataStore.get_text("UI_FARM_BANNER_RISK_LOST", "default"),
+		DataStore.get_text("UI_FARM_BANNER_BOSS_ATTACK", "default") \
+			% DataStore.get_text("UI_FARM_ATTACK_NOVA", "default"),
+		DataStore.get_text("UI_FARM_BANNER_BOSS_DEFEATED", "default") % 30,
+		DataStore.get_text("UI_FARM_BOSS_BAR", "default") % 15,
+		DataStore.get_text("UI_FARM_BANNER_BOSS_ATTACK", "default") 			% DataStore.get_text("UI_FARM_ATTACK_BARRAGE", "default"),
+	]
+	for banner_text in banners:
+		controller.enemies.wave_banner = str(banner_text)
+		controller.enemies.wave_banner_frames = 120
+		canvas = _audit_new("faille_hud/bannière")
+		ui.set("draw_target", canvas)
+		ui.call("_draw")
+		_audit_record(result, "faille_hud", canvas)
+	ui.set("draw_target", null)
+	ui.free()
+	controller.cleanup()
+
+
+func _audit_faille_boss(result: Dictionary) -> void:
+	var controller := GameController.new()
+	if not controller.setup_farm(_audit_state(), 8181):
+		_audit_fail(result, "faille_boss", "setup Faille échoué : %s" % controller.level.error)
+		controller.cleanup()
+		return
+	var farm: FarmRun = controller.enemies.farm
+	if farm == null:
+		_audit_fail(result, "faille_boss", "directeur de Faille absent")
+		controller.cleanup()
+		return
+	var boss := farm.debug_start_boss(10, 10)
+	if boss == null:
+		_audit_fail(result, "faille_boss", "boss de palier absent")
+		controller.cleanup()
+		return
+	boss.max_hp = 5000
+	boss.hp = 3200
+	farm.wave = 10
+	var specs := [["nova", Vector2(300, 200), 70.0],
+		["barrage", Vector2(560, 330), 48.0]]
+	for spec in specs:
+		var attack = FARM_BOSS_ATTACK.new()
+		var center: Vector2 = controller.camera + (spec[1] as Vector2)
+		attack.setup(str(spec[0]), center, float(spec[2]), 120, 10,
+			center - Vector2(0, 40), 0)
+		farm.boss_attacks.append(attack)
+	var view := GameView.new()
+	view.controller = controller
+	var canvas = _audit_new("faille_boss")
+	view.call("_draw_farm_boss_hazards", canvas)
+	view.call("_draw_farm_boss_bar", canvas)
+	_audit_record(result, "faille_boss", canvas)
+	view.free()
+	controller.cleanup()
+
+
+func _audit_faille_end(result: Dictionary) -> void:
+	var controller := GameController.new()
+	if not controller.setup_farm(_audit_state(), 2024):
+		_audit_fail(result, "faille_fin", "setup Faille échoué : %s" % controller.level.error)
+		controller.cleanup()
+		return
+	controller.state.extract()
+	var ui := GameUI.new()
+	ui.size = Vector2(App.STAGE_SIZE)
+	ui.call("_ready")
+	ui.set_controller(controller)
+	var variants: Array = [
+		{"extracted": true, "abandoned": false, "wave": 12, "crystals": 345,
+			"salvage": 100, "maxCombo": 14, "riskBonus": 12,
+			"riskBonusSecured": 12, "riskBonusLost": 0, "saveFailed": true},
+		{"extracted": false, "abandoned": false, "wave": 12, "crystals": 345,
+			"salvage": 50, "maxCombo": 14, "riskBonus": 12,
+			"riskBonusSecured": 0, "riskBonusLost": 12, "saveFailed": false},
+		{"extracted": false, "abandoned": true, "wave": 9, "crystals": 100,
+			"salvage": 50, "maxCombo": 3, "riskBonus": 0,
+			"riskBonusSecured": 0, "riskBonusLost": 0, "saveFailed": false},
+	]
+	for variant in variants:
+		controller.farm_result = (variant as Dictionary).duplicate(true)
+		var canvas = _audit_new("faille_fin")
+		ui.set("draw_target", canvas)
+		ui.call("_draw")
+		_audit_record(result, "faille_fin", canvas)
+	ui.set("draw_target", null)
+	ui.free()
+	controller.cleanup()
+
+
+func _audit_farm_portal(result: Dictionary) -> void:
+	var packed := load("res://scenes/farm.tscn") as PackedScene
+	if packed == null:
+		_audit_fail(result, "portail", "scène farm.tscn absente")
+		return
+	var screen := packed.instantiate()
+	screen.size = Vector2(App.STAGE_SIZE)
+	screen.call("_ready")
+	screen.call("setup", {"renderMode": true, "state": _audit_state()})
+	var state: ShipState = screen.get("state")
+	if state == null:
+		_audit_fail(result, "portail", "état du portail absent")
+		screen.free()
+		return
+	var canvas = _audit_new("portail")
+	screen.set("draw_target", canvas)
+	screen.call("_draw")
+	_audit_record(result, "portail", canvas)
+	state.pending_reward = {"grabber": 1}
+	canvas = _audit_new("portail/attente")
+	screen.set("draw_target", canvas)
+	screen.call("_draw")
+	_audit_record(result, "portail", canvas)
+	state.pending_reward = {}
+	screen.set("state", null)
+	canvas = _audit_new("portail/sans-profil")
+	screen.set("draw_target", canvas)
+	screen.call("_draw")
+	_audit_record(result, "portail", canvas)
+	screen.set("state", state)
+	var invalid := _audit_state()
+	invalid.modules.clear()
+	screen.set("state", invalid)
+	canvas = _audit_new("portail/vaisseau-invalide")
+	screen.set("draw_target", canvas)
+	screen.call("_draw")
+	_audit_record(result, "portail", canvas)
+	screen.set("state", state)
+	for key in ["UI_FARM_PORTAL_SAVE_FAILED", "UI_FARM_LAUNCH_PENDING"]:
+		screen.set("notice", DataStore.get_text(key, "default"))
+		canvas = _audit_new("portail/notice")
+		screen.set("draw_target", canvas)
+		screen.call("_draw")
+		_audit_record(result, "portail", canvas)
+	screen.set("notice", "")
+	screen.free()
+
+
+func _audit_pause(result: Dictionary) -> void:
+	var entry: Dictionary = result.get("pause", {"errors": [], "texts": []})
+	for farm_mode in [false, true]:
+		var screen := GameScreen.new()
+		var stage := Control.new()
+		stage.size = Vector2(App.STAGE_SIZE)
+		screen.add_child(stage)
+		screen.set("_stage", stage)
+		screen.set("_farm_mode", farm_mode)
+		screen.call("_build_pause_layer")
+		var title: Label = screen.get("_pause_title")
+		var resume: Button = screen.get("_pause_resume")
+		var quit: Button = screen.get("_pause_quit")
+		if title == null or resume == null or quit == null:
+			entry["errors"].append("pause : contrôles absents (mode %s)" % str(farm_mode))
+			screen.free()
+			continue
+		entry["texts"].append(title.text)
+		entry["texts"].append(resume.text)
+		entry["texts"].append(quit.text)
+		var box := title.get_parent() as VBoxContainer
+		var panel := box.get_parent() as PanelContainer if box != null else null
+		if panel == null or box == null:
+			entry["errors"].append("pause : panneau ou boîte absents (mode %s)" % str(farm_mode))
+			screen.free()
+			continue
+		## Godot calcule lui-même la taille minimale réelle du panneau et de
+		## chaque contrôle (police, StyleBox, marges, séparation du VBox) :
+		## aucune largeur ni hauteur n'est recopiée ici.
+		var panel_min := panel.get_combined_minimum_size()
+		if panel_min.x > panel.size.x + 0.01 or panel_min.y > panel.size.y + 0.01:
+			entry["errors"].append(
+				"pause : panneau requis %.2f × %.2f > %.2f × %.2f (mode %s)" % [
+					panel_min.x, panel_min.y, panel.size.x, panel.size.y, str(farm_mode)])
+		var box_min := box.get_combined_minimum_size()
+		if box_min.x > panel_min.x + 0.01 and box_min.x > panel.size.x + 0.01:
+			entry["errors"].append("pause : boîte %.2f > panneau %.2f (mode %s)" % [
+				box_min.x, panel.size.x, str(farm_mode)])
+		for control_value in [title, resume, quit]:
+			var control := control_value as Control
+			var control_min := control.get_combined_minimum_size()
+			if control_min.x > panel.size.x + 0.01:
+				entry["errors"].append("pause : contrôle « %s » requis %.2f > %.2f (mode %s)" % [
+					str(control_value.get("text")), control_min.x, panel.size.x, str(farm_mode)])
+		screen.free()
+	result["pause"] = entry
+
+
+func _format_placeholders(value: String) -> String:
+	var regex := RegEx.new()
+	regex.compile("%(%|0?[0-9]*[dsf])")
+	var parts: Array = []
+	for result in regex.search_all(value):
+		parts.append(result.get_string())
+	return "|".join(parts)
+
+
 func _test_space_tint() -> void:
 	## Les textures HD portent déjà le bleu d'origine. La teinte assombrit le
 	## fond bleu (l1) et la nébuleuse (l2) pour retrouver le bleu sombre de la
@@ -734,6 +1713,285 @@ func _test_space_tint() -> void:
 	_check("l2 : transparents inchangés",
 		layer_l2.get_pixel(1, 1).is_equal_approx(Color8(0, 0, 0, 0)))
 	_end()
+
+
+func _test_decor_tiles() -> void:
+	## Bordures de décor répétées : Space_StarF (l2) doit se raccorder sans
+	## couture, et les tuiles MFillSprite (l1, l2, grille) doivent être coupées
+	## au cadre au lieu de déborder d'une tuile entière.
+	_start("tiles de décor")
+	var l2 := Image.load_from_file(
+		"res://assets/sprites/hd/DefineSprite_628_Space_StarF_pic/1.png")
+	var l2_ok := l2 != null and not l2.is_empty()
+	_check("Space_StarF HD chargé", l2_ok)
+	if l2_ok:
+		if l2.is_compressed():
+			l2.decompress()
+		l2.convert(Image.FORMAT_RGBA8)
+		var seam := _image_wrap_means(l2)
+		var inner := _image_inner_means(l2)
+		var lr_inner := float(inner["lr"])
+		var tb_inner := float(inner["tb"])
+		_check("Space_StarF : bords gauche/droite raccordés",
+			float(seam["lr"]) <= lr_inner and float(seam["lr_center"]) <= lr_inner
+			and float(seam["lr"]) < 2.0,
+			"raccord %.2f (centre %.2f), intérieur %.2f" % [
+				seam["lr"], seam["lr_center"], lr_inner])
+		_check("Space_StarF : bords haut/bas raccordés",
+			float(seam["tb"]) <= tb_inner and float(seam["tb_center"]) <= tb_inner
+			and float(seam["tb"]) < 2.0,
+			"raccord %.2f (centre %.2f), intérieur %.2f" % [
+				seam["tb"], seam["tb_center"], tb_inner])
+	var frame := Rect2(0, 0, 256, 256)
+	var l1_tex := Vector2(1548, 1548)
+	var l1_regions := SceneView._tile_regions(frame, 3.203125, 2.198,
+		Vector2.ZERO, l1_tex)
+	var l1_area := _tile_regions_area(l1_regions)
+	_check("l1 : 12 tuiles visibles, aucune hors cadre",
+		l1_regions.size() == 12 and _tile_regions_inside(l1_regions, frame, l1_tex)
+		and absf(l1_area - frame.get_area()) < 0.05,
+		"%d tuiles, aire %.2f" % [l1_regions.size(), l1_area])
+	var l1_tile := Vector2(frame.size.x / 3.203125, frame.size.y / 2.198)
+	var partial_ok := false
+	for region_value in l1_regions:
+		var region := region_value as Dictionary
+		var dest: Rect2 = region["dest"]
+		var src: Rect2 = region["src"]
+		if is_equal_approx(dest.end.x, frame.end.x) and dest.size.x < l1_tile.x - 0.01:
+			partial_ok = is_equal_approx(src.size.x / l1_tex.x, dest.size.x / l1_tile.x) \
+				and src.size.x < l1_tex.x
+	_check("l1 : dernière colonne coupée au cadre et dans la source", partial_ok)
+	var grid_frame := Rect2(0, 0, 64, 64)
+	var grid_tex := Vector2(536, 536)
+	var grid_regions := SceneView._tile_regions(grid_frame, 11.34, 5.25,
+		Vector2.ZERO, grid_tex)
+	var grid_area := _tile_regions_area(grid_regions)
+	_check("grille : 72 tuiles coupées au cadre",
+		grid_regions.size() == 72 and _tile_regions_inside(grid_regions, grid_frame, grid_tex)
+		and absf(grid_area - grid_frame.get_area()) < 0.05,
+		"%d tuiles, aire %.2f" % [grid_regions.size(), grid_area])
+	var l2_tex := Vector2(1745, 1721)
+	if l2_ok:
+		l2_tex = Vector2(l2.get_size())
+	var shifted := SceneView._tile_regions(frame, 3.203125, 1.88,
+		Vector2(0.35, 0.6), l2_tex)
+	var shifted_area := _tile_regions_area(shifted)
+	_check("l2 décalé : couverture complète sans débordement",
+		not shifted.is_empty() and _tile_regions_inside(shifted, frame, l2_tex)
+		and absf(shifted_area - frame.get_area()) < 0.05,
+		"%d tuiles, aire %.2f" % [shifted.size(), shifted_area])
+	_end()
+
+
+func _premultiplied_delta(data: PackedByteArray, a: int, b: int) -> float:
+	var alpha_a := float(data[a + 3])
+	var alpha_b := float(data[b + 3])
+	var total := absf(alpha_a - alpha_b)
+	for channel in range(3):
+		total += absf(float(data[a + channel]) * alpha_a
+			- float(data[b + channel]) * alpha_b) / 255.0
+	return total
+
+
+func _image_wrap_means(image: Image) -> Dictionary:
+	var width := image.get_width()
+	var height := image.get_height()
+	var data := image.get_data()
+	var band := maxi(1, int(round(height * 0.06)))
+	var lr_total := 0.0
+	var lr_center_total := 0.0
+	var lr_center_count := 0
+	for y in range(height):
+		var lr_delta := _premultiplied_delta(data, y * width * 4,
+			(y * width + width - 1) * 4)
+		lr_total += lr_delta
+		if absi(y - (height >> 1)) <= band:
+			lr_center_total += lr_delta
+			lr_center_count += 1
+	band = maxi(1, int(round(width * 0.06)))
+	var tb_total := 0.0
+	var tb_center_total := 0.0
+	var tb_center_count := 0
+	for x in range(width):
+		var tb_delta := _premultiplied_delta(data, x * 4,
+			((height - 1) * width + x) * 4)
+		tb_total += tb_delta
+		if absi(x - (width >> 1)) <= band:
+			tb_center_total += tb_delta
+			tb_center_count += 1
+	return {
+		"lr": lr_total / float(height * 4),
+		"tb": tb_total / float(width * 4),
+		"lr_center": lr_center_total / float(maxi(1, lr_center_count) * 4),
+		"tb_center": tb_center_total / float(maxi(1, tb_center_count) * 4),
+	}
+
+
+func _image_inner_means(image: Image) -> Dictionary:
+	var width := image.get_width()
+	var height := image.get_height()
+	var data := image.get_data()
+	var lr_total := 0.0
+	var lr_count := 0
+	for y in range(0, height, 16):
+		for x in range(0, width - 1, 16):
+			var offset := (y * width + x) * 4
+			lr_total += _premultiplied_delta(data, offset, offset + 4)
+			lr_count += 1
+	var tb_total := 0.0
+	var tb_count := 0
+	for y in range(0, height - 1, 16):
+		for x in range(0, width, 16):
+			var offset := (y * width + x) * 4
+			tb_total += _premultiplied_delta(data, offset, offset + width * 4)
+			tb_count += 1
+	return {
+		"lr": lr_total / float(maxi(1, lr_count) * 4),
+		"tb": tb_total / float(maxi(1, tb_count) * 4),
+	}
+
+
+func _tile_regions_area(regions: Array) -> float:
+	var total := 0.0
+	for region_value in regions:
+		var region := region_value as Dictionary
+		total += (region["dest"] as Rect2).get_area()
+	return total
+
+
+func _tile_regions_inside(regions: Array, frame: Rect2, texture_size: Vector2) -> bool:
+	for region_value in regions:
+		var region := region_value as Dictionary
+		var dest: Rect2 = region["dest"]
+		var src: Rect2 = region["src"]
+		if dest.size.x <= 0.0 or dest.size.y <= 0.0:
+			return false
+		if dest.position.x < frame.position.x - 0.01 \
+				or dest.position.y < frame.position.y - 0.01 \
+				or dest.end.x > frame.end.x + 0.01 \
+				or dest.end.y > frame.end.y + 0.01:
+			return false
+		if src.position.x < -0.01 or src.position.y < -0.01 \
+				or src.end.x > texture_size.x + 0.01 \
+				or src.end.y > texture_size.y + 0.01:
+			return false
+	return true
+
+
+func _test_shop_previews() -> void:
+	## Les cartes de la boutique doivent dessiner l'aperçu du module dans leur
+	## vignette, comme les cartes glissées et l'inventaire.
+	_start("aperçus boutique")
+	var state := ShipState.create_default()
+	state.crystals = 1234
+	var overlay := ShopOverlay.new()
+	overlay.set_state(state)
+	var recorder := DrawRecorder.new()
+	overlay.call("_paint_shop", recorder)
+	var visible_cards := 0
+	var cards_with_art := 0
+	var cards_inside_tile := 0
+	var first_card_art := false
+	for item_value in overlay.items:
+		var item := item_value as Dictionary
+		var index := int(item.get("index", -1))
+		if index < 0 or not overlay._item_visible(item):
+			continue
+		visible_cards += 1
+		var local_rect := overlay._item_rect(index)
+		local_rect.position -= ShopOverlay.SHOP_VIEW_RECT.position
+		var tile_rect := Rect2(local_rect.position,
+			Vector2(local_rect.size.x, SHOP_GEOMETRY.TILE_HEIGHT))
+		var art_draws := 0
+		var art_inside := true
+		for draw_value in recorder.draws:
+			var draw := draw_value as Dictionary
+			if not local_rect.has_point(draw["position"] as Vector2):
+				continue
+			art_draws += 1
+			if not tile_rect.grow(0.5).encloses(_draw_record_bounds(draw)):
+				art_inside = false
+		if art_draws > 0:
+			cards_with_art += 1
+			if art_inside:
+				cards_inside_tile += 1
+		if index == 0:
+			first_card_art = art_draws > 0
+	_check("boutique : chaque carte visible a son aperçu",
+		visible_cards > 0 and cards_with_art == visible_cards,
+		"%d/%d cartes avec art" % [cards_with_art, visible_cards])
+	_check("boutique : aperçu de la première carte dans sa vignette",
+		first_card_art)
+	_check("boutique : aperçus contenus dans les vignettes",
+		cards_inside_tile == visible_cards,
+		"%d/%d aperçus dans la vignette" % [cards_inside_tile, visible_cards])
+	overlay.set("_drag_active", true)
+	overlay.set("drag_index", 0)
+	overlay.set("mouse_position", Vector2(520, 220))
+	var drag_recorder := DrawRecorder.new()
+	overlay.call("_paint_drag", drag_recorder)
+	_check("boutique : carte glissée avec aperçu",
+		drag_recorder.draws.size() >= 1)
+	# Tous les types et niveaux extrêmes : l'aperçu tient dans la vignette.
+	var catalog := ModuleCatalog.new()
+	var card_rect := Rect2(Vector2.ZERO, ShopOverlay.CARD_SIZE)
+	var card_tile := Rect2(Vector2.ZERO,
+		Vector2(ShopOverlay.CARD_SIZE.x, SHOP_GEOMETRY.TILE_HEIGHT))
+	var all_types_ok := true
+	var all_types_missing := 0
+	for type_value in catalog.type_order:
+		var type_id := int(type_value)
+		var crafted := {"R": 2, "G": 3, "B": 4} if type_id == 50 else {}
+		var max_level := 1
+		for candidate in range(1, catalog.max_level_for(type_id) + 1):
+			if not catalog.stats_for(type_id, candidate, crafted).is_empty():
+				max_level = candidate
+		for level_value in [1, max_level]:
+			var module := catalog.make_module(type_id, int(level_value), "store",
+				Vector2i(-1, -1), 0, crafted)
+			if module == null:
+				all_types_missing += 1
+				continue
+			var item := {"art": module, "level": int(level_value),
+				"price": module.price, "premium": module.premium,
+				"shortName": module.name_key, "index": -1}
+			var card_recorder := DrawRecorder.new()
+			SHOP_SKIN.paint_card(card_recorder, item, card_rect, false, false,
+				ShopOverlay.SHOP_VIEW_RECT, ShopOverlay.CARD_SIZE, Vector2(-1, -1),
+				1.0, Callable(overlay, "_draw_module_art_on"))
+			var drawn := 0
+			for draw_value in card_recorder.draws:
+				var draw := draw_value as Dictionary
+				if not card_rect.has_point(draw["position"] as Vector2):
+					continue
+				drawn += 1
+				if not card_tile.grow(0.5).encloses(_draw_record_bounds(draw)):
+					all_types_ok = false
+			if drawn == 0:
+				all_types_ok = false
+	_check("boutique : aperçus de tous les types contenus dans la vignette",
+		all_types_missing == 0 and all_types_ok,
+		"%d type(s) sans module, art %s" % [all_types_missing,
+			"OK" if all_types_ok else "hors vignette"])
+	overlay.set("_drag_active", false)
+	overlay.set("drag_index", -1)
+	overlay.free()
+	_end()
+
+
+func _draw_record_bounds(draw: Dictionary) -> Rect2:
+	var rect: Rect2 = draw["rect"]
+	var scale_value: Vector2 = draw["scale"]
+	var rotation := float(draw["rotation"])
+	var center: Vector2 = draw["position"]
+	var minimum := Vector2(INF, INF)
+	var maximum := Vector2(-INF, -INF)
+	for corner in [rect.position, Vector2(rect.end.x, rect.position.y),
+			rect.end, Vector2(rect.position.x, rect.end.y)]:
+		var point: Vector2 = center + ((corner as Vector2) * scale_value).rotated(rotation)
+		minimum = minimum.min(point)
+		maximum = maximum.max(point)
+	return Rect2(minimum, maximum - minimum)
 
 
 func _drawn_bounds(draw: Dictionary) -> Rect2:

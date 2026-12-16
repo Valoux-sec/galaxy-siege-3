@@ -15,13 +15,18 @@ const MAX_HORIZONTAL_STRETCH := 1.08
 
 
 static func apply(stage: Control, available: Vector2) -> void:
-	if stage == null or available.x <= 0.0 or available.y <= 0.0:
+	apply_in_rect(stage, Rect2(Vector2.ZERO, available))
+
+
+static func apply_in_rect(stage: Control, available: Rect2) -> void:
+	## Même cadrage que `apply`, dans un rectangle décalé.
+	if stage == null or available.size.x <= 0.0 or available.size.y <= 0.0:
 		return
 	var stage_size := Vector2(App.STAGE_SIZE)
-	var scale_x := available.x / stage_size.x
-	var scale_y := available.y / stage_size.y
+	var scale_x := available.size.x / stage_size.x
+	var scale_y := available.size.y / stage_size.y
 	var stage_aspect := stage_size.x / stage_size.y
-	var window_aspect := available.x / available.y
+	var window_aspect := available.size.x / available.size.y
 	var scale: Vector2
 	if window_aspect > stage_aspect \
 			and window_aspect / stage_aspect <= MAX_HORIZONTAL_STRETCH:
@@ -43,6 +48,31 @@ static func apply(stage: Control, available: Vector2) -> void:
 	stage.oversampling_with_scale = CanvasItem.OVERSAMPLING_WITH_SCALE_ENABLED
 	# `floor` peut donner -1 quand le stage remplit exactement la fenêtre à
 	# cause des flottants ; on borne le centrage à zéro.
-	stage.position = Vector2(
-		maxf(0.0, floorf((available.x - stage_size.x * scale.x) / 2.0)),
-		maxf(0.0, floorf((available.y - stage_size.y * scale.y) / 2.0)))
+	stage.position = available.position + Vector2(
+		maxf(0.0, floorf((available.size.x - stage_size.x * scale.x) / 2.0)),
+		maxf(0.0, floorf((available.size.y - stage_size.y * scale.y) / 2.0)))
+
+
+static func fit_hangar(control: Control, available: Rect2) -> Vector2:
+	## Cadrage du hangar, partagé par le stage et son overlay : au-delà de
+	## 16:9 + 8 %, le contrôle étend sa largeur logique à hauteur d'échelle
+	## constante (le fond remplit l'écran, la grille gagne de la place) ; sinon
+	## cadrage commun `apply_in_rect`. Retourne la taille logique à passer à
+	## `HangarOverlay.apply_stage_layout()`.
+	var base_size := Vector2(App.STAGE_SIZE)
+	if control == null or available.size.x < 1.0 or available.size.y < 1.0:
+		return base_size
+	var stage_aspect := base_size.x / base_size.y
+	if available.size.x / available.size.y > stage_aspect * MAX_HORIZONTAL_STRETCH:
+		var scale_y := available.size.y / base_size.y
+		var logical_size := Vector2(available.size.x / scale_y, base_size.y)
+		control.custom_minimum_size = logical_size
+		control.size = logical_size
+		control.scale = Vector2(scale_y, scale_y)
+		control.position = available.position
+		control.oversampling_with_scale = CanvasItem.OVERSAMPLING_WITH_SCALE_ENABLED
+		return logical_size
+	control.custom_minimum_size = base_size
+	control.size = base_size
+	apply_in_rect(control, available)
+	return base_size

@@ -81,11 +81,11 @@ mod_call,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ;
 mod_heal,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
 mod_nuke,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
 motherBase,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-notify,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+notify,UI/tutoriel,partiel,TrophyOverlay / Notify,"Notification animée de trophée livrée (auto-scroll, étoiles, son 1) ; popup Android système non testé."
 nuclear,Boss,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 nuclear2,Boss,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 particleG,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-pauseLabel,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+pauseLabel,UI/tutoriel,absent,aucun,"Écran pauseLabel original non reproduit ; retour direct au hangar ; pause minimale custom (PAUSE / CONTINUE / BACK) affichée après mise en arrière-plan."
 pointer_bad,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 pointer_good,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 port_a,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.

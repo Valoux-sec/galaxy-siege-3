@@ -16,6 +16,19 @@ extends RefCounted
 ## timelines d'objets (non exécutées par Godot) : elles sont reconstruites avec
 ## les mêmes durées, portées et dégâts, avec une amplitude documentée.
 
+## Émetteurs mobiles (AlienBeamer) : les bras oscillent lentement autour de
+## leur angle de repos, comme les timelines lair_i_p2/p/p3/p4/p5 (période
+## de 177 ou 199 frames selon l'index), au lieu de tourner en continu. Ils
+## forment un éventail bas autour de la verticale : ±(0,4 + 0,24 × rang).
+const BEAM_ORBIT_RADIUS := 70.0
+const BEAM_SWAY_BASE := 0.4
+const BEAM_SWAY_ROW_STEP := 0.24
+const BEAM_SWAY_MIN := 0.5
+const BEAM_SWAY_STEP := 0.08
+const BEAM_SWAY_PERIOD := 177.0
+const BEAM_SWAY_PERIOD_STEP := 22.0
+const BEAM_LENGTH := 290.0
+
 var config: EnemyLevelConfig = null
 var heart: ObjectiveTarget = null
 var parts: Array = []
@@ -49,6 +62,8 @@ var shield_fields: Array = []
 var level_number := 0
 ## Rotation monde du vaisseau pour `target.r_Global` (AlieBaseTaker).
 var ship_rotation := 0.0
+var ship_position := Vector2.ZERO
+var drag_callback: Callable
 
 
 func setup(config_value: EnemyLevelConfig, heart_target: ObjectiveTarget) -> void:
@@ -129,10 +144,36 @@ func update(frame: int, context: Dictionary) -> void:
 	beam_frequency = ratio * ratio * 200.0 + 10.0
 	_update_heart_pulse()
 	ship_rotation = float(context.get("ship_rotation", 0.0))
+	ship_position = context.get("ship_position", Vector2.ZERO)
+	drag_callback = context.get("drag_ship", Callable())
 	_update_parts(frame, context)
 	_update_beams(frame)
 	_update_rays(frame)
 	_update_taker(frame)
+
+
+func release() -> void:
+	## AlieBaseTaker/EnemySystem arment des Callable liés (damage_callback vers
+	## GameController, shoot/drag vers EnemySystem). Les remettre à vide coupe
+	## le cycle avant la libération du contrôleur.
+	damage_callback = Callable()
+	shoot_callback = Callable()
+	drag_callback = Callable()
+	module_targets.clear()
+	shield_fields.clear()
+	parts.clear()
+	side_parts.clear()
+	beams.clear()
+	rays.clear()
+	taker.clear()
+	events.clear()
+	attack_events.clear()
+	audio_events.clear()
+	explosions.clear()
+	heart = null
+	config = null
+	plan.clear()
+	rng = null
 
 
 func activate(frame: int) -> void:
@@ -243,16 +284,32 @@ func _build_hazards() -> void:
 	var heart_position := heart.position
 	var beam_count := int(plan.get("beamCount", 0))
 	for index in range(beam_count):
-		var base := -PI + (float(index) + 1.0) * TAU / float(beam_count + 2)
+		# AlienBeamer : émetteur mobile porté par un bras. Les bras d'origine
+		# (lair_i_p2, lair_i_p, ...) oscillent de part et d'autre sous le cœur
+		# en environ 177 frames ; on reprend ce balancement lent autour d'un
+		# éventail bas, sans faire tourner les faisceaux en continu.
+		var side := -1.0 if index % 2 == 0 else 1.0
+		var row := float(index / 2)
+		var base := PI / 2.0 \
+			+ side * (BEAM_SWAY_BASE + BEAM_SWAY_ROW_STEP * row)
+		var swing := BEAM_SWAY_MIN + BEAM_SWAY_STEP * float(index % 3)
+		var sway_speed := TAU \
+			/ (BEAM_SWAY_PERIOD + BEAM_SWAY_PERIOD_STEP * float(index % 2))
+		var phase := float(index) * 0.7
+		var orbit_angle := base + sin(phase) * swing
+		var mount := heart_position \
+			+ Vector2(cos(orbit_angle), sin(orbit_angle)) * BEAM_ORBIT_RADIUS
 		beams.append({
-			"mount": heart_position + Vector2(cos(base) * 35.0, sin(base) * 35.0 - 10.0),
-			"angle": base,
+			"mount": mount,
+			"prevMount": mount,
+			"orbitAngle": orbit_angle,
 			"baseAngle": base,
-			"sweep": 0.5 + 0.1 * float(index % 3),
-			"phase": float(index) * 0.7,
-			"speed": 0.012 + 0.003 * float(index % 2),
-			"length": 290.0,
+			"swing": swing,
+			"phase": phase,
+			"speed": sway_speed,
+			"length": BEAM_LENGTH,
 			"damageDelay": 0,
+			"contactTarget": "",
 		})
 	var ray_count := int(plan.get("rayCount", 0))
 	for index in range(ray_count):
@@ -260,10 +317,9 @@ func _build_hazards() -> void:
 		rays.append({
 			"start": heart_position + Vector2(-105.0 if left else 105.0, 40.0),
 			"angle": PI / 2.0,
-			"timer": 30,
+			"delay": 30,
+			"cw": 0.0,
 			"firing": false,
-			"damageDelay": 0,
-			"soundDelay": 16,
 			"length": 440.0,
 			"dark": false,
 		})
@@ -271,7 +327,7 @@ func _build_hazards() -> void:
 		# AlieBaseTaker : la pince oscille autour de la bouche de la base
 		# (phaseX/phaseY), puis poursuit sa cible avec l'inertie d'origine
 		# (xSpeed += (cible - x) / 40 ; xSpeed *= 0.8).
-							taker = {
+		taker = {
 			"state": "idle", "timer": 70 + int(rng.g() % 80),
 			"target": null, "progress": 0.0,
 			# AlieBaseTaker : la pince démarre à (0,0) et le lien s'ancre à
@@ -287,86 +343,148 @@ func _build_hazards() -> void:
 func _update_beams(frame: int) -> void:
 	for value in beams:
 		var beam := value as Dictionary
-		beam["phase"] = float(beam["phase"]) + float(beam["speed"])
-		beam["angle"] = float(beam["baseAngle"]) \
-			+ sin(float(beam["phase"])) * float(beam["sweep"]) * 0.5
-		var mount: Vector2 = beam["mount"]
-		var endpoint := mount + Vector2(cos(float(beam["angle"])),
-			sin(float(beam["angle"]))) * float(beam["length"])
+		var phase := float(beam.get("phase", 0.0)) + float(beam.get("speed", 0.0))
+		beam["phase"] = phase
+		var orbit_angle := float(beam.get("baseAngle", 0.0)) \
+			+ sin(phase) * float(beam.get("swing", 0.0))
+		beam["orbitAngle"] = orbit_angle
+		var mount := heart.position \
+			+ Vector2(cos(orbit_angle), sin(orbit_angle)) * BEAM_ORBIT_RADIUS
+		beam["mount"] = mount
+		var prev_mount: Vector2 = beam.get("prevMount", mount) as Vector2
+		beam["prevMount"] = mount
+		var delta := mount - prev_mount
+		var direction := Vector2(cos(orbit_angle), sin(orbit_angle))
+		var endpoint := mount + direction * float(beam.get("length", BEAM_LENGTH))
 		var blocker := _shield_blocking(mount, endpoint)
 		beam["end"] = blocker.get("point", endpoint)
-		if int(beam["damageDelay"]) > 0:
-			beam["damageDelay"] = int(beam["damageDelay"]) - 1
+		# Un contact continu (module ou bouclier) ne blesse qu'une fois :
+		# l'émetteur ralenti peut rester plusieurs frames dans le rayon 30.
+		var target: ShipModuleTarget = null
+		var contact_id := ""
+		if not blocker.is_empty():
+			var field := blocker.get("target") as CombatTarget
+			if field != null:
+				contact_id = field.id
+		else:
+			target = _closest_module(mount, 30.0)
+			if target != null:
+				contact_id = target.id
+		if str(beam.get("contactTarget", "")) != contact_id:
+			beam["contactTarget"] = ""
+		var delay := int(beam.get("damageDelay", 0))
+		if delay > 0:
+			beam["damageDelay"] = delay - 1
+			continue
+		# AlienBeamer.update : p = position - position précédente ; le seuil
+		# AS3 (> 50 px²) supposait l'orbite rapide. L'oscillation lente garde
+		# le contact dès que l'émetteur se déplace réellement.
+		if delta.length_squared() <= 0.0001:
 			continue
 		if not blocker.is_empty():
+			if str(beam.get("contactTarget", "")) == contact_id:
+				continue
 			# Le champ arrête le faisceau : le bouclier encaisse, et l'arc au
-			# contact regarde la monture du faisceau.
-			var amount := 1 + int(float(level_number) / 3.0)
-			if _hit_shield(mount, blocker, amount, frame, "beam_hit"):
-				# maxi(0, ...) : au-delà du niveau 20 la formule AS3 devient
-				# négative, et un délai négatif ignorait toute recharge.
+			# contact regarde l'émetteur du faisceau.
+			var shield_amount := 1 + int(float(level_number) / 3.0)
+			if _hit_shield(mount, blocker, shield_amount, frame, "beam_hit"):
 				beam["damageDelay"] = maxi(0, mini(4, 20 - level_number))
-				var hit_volume := minf(1.0, 0.3 + float(amount) / 7.0)
-				audio_events.append({
-					"id": _beam_sound_id(),
-					"volume": hit_volume,
-				})
+				beam["contactTarget"] = contact_id
+				var shield_volume := minf(1.0, 0.3 + float(shield_amount) / 7.0)
+				audio_events.append({"id": _beam_sound_id(),
+					"volume": shield_volume})
 			continue
-		var target := _closest_module(endpoint, 30.0)
-		if target != null and damage_callback.is_valid():
-			# AlienBeamer.damage += level / 3 ; délai après impact
-			# max(0, min(4, 20 - niveau)), soit 4 dès le niveau 1.
+		# AlienBeamer : test circulaire de rayon 30 autour de l'émetteur.
+		if target == null or str(beam.get("contactTarget", "")) == contact_id:
+			continue
+		if damage_callback.is_valid():
 			var amount := 1 + int(float(level_number) / 3.0)
-			damage_callback.call(target, amount, Vector2.ZERO)
+			var impulse := delta.normalized() * 8.0
+			damage_callback.call(target, amount, impulse)
 			beam["damageDelay"] = maxi(0, mini(4, 20 - level_number))
+			beam["contactTarget"] = contact_id
 			attack_events.append({
 				"type": "beam_hit", "frame": frame, "target": target.module_id})
 			var hit_volume := minf(1.0, 0.3 + float(amount) / 7.0)
-			audio_events.append({"id": _beam_sound_id(),
-				"volume": hit_volume})
+			audio_events.append({"id": _beam_sound_id(), "volume": hit_volume})
 
 
 func _update_rays(frame: int) -> void:
 	for value in rays:
 		var ray := value as Dictionary
-		ray["timer"] = int(ray["timer"]) - 1
-		if int(ray["timer"]) <= 0:
-			if bool(ray["firing"]):
-				ray["firing"] = false
-				ray["timer"] = maxi(60, 240 - level_number * 5)
+		var delay := int(ray.get("delay", 30))
+		var cw := float(ray.get("cw", 0.0))
+		if delay > 0:
+			# AlienBaseRay : hors tir, CW revient à zéro par pas de 0,05 et
+			# le compte à rebours passe de 30 à -200.
+			cw = move_toward(cw, 0.0, 0.05)
+			delay -= 1
+			if delay == 0:
+				delay = -200
+		if delay < 0:
+			var amount := 1 + int(level_number / 5.0)
+			var target_cw := sqrt(float(amount)) / 3.0
+			cw = move_toward(cw, target_cw, 0.05)
+			var start: Vector2 = ray["start"] as Vector2
+			var direction := Vector2(cos(float(ray["angle"])),
+				sin(float(ray["angle"])))
+			var full_end := start + direction * float(ray["length"])
+			var blocker := _shield_blocking(start, full_end)
+			var hit_target: ShipModuleTarget = null
+			var hit_point := full_end
+			if not blocker.is_empty():
+				hit_point = blocker.get("point", full_end) as Vector2
 			else:
-				ray["firing"] = true
-				ray["timer"] = 200
-		if not bool(ray["firing"]):
-			ray["soundDelay"] = 16
+				# AlienBaseRay : 44 pas de 10 px, test carré ±25 px sur chaque
+				# module, arrêt au premier module rencontré.
+				var cursor := start
+				var step := direction * 10.0
+				for _step_index in range(44):
+					cursor += step
+					var found := _module_at_square(cursor, 25.0)
+					if found != null:
+						hit_target = found
+						hit_point = cursor
+						break
+			ray["end"] = hit_point
+			ray["cw"] = cw
+			ray["firing"] = cw > 0.0
+			var cadence := delay & 0x0F
+			if cadence == 2:
+				if not blocker.is_empty():
+					# Le champ arrête le rayon : le bouclier encaisse à la place.
+					_hit_shield(start, blocker, amount, frame, "ray_hit")
+				elif hit_target != null and damage_callback.is_valid():
+					damage_callback.call(hit_target, amount,
+						direction * (float(amount) / 2.0))
+					attack_events.append({
+						"type": "ray_hit", "frame": frame,
+						"target": hit_target.module_id})
+			if cadence == 1:
+				audio_events.append({"id": 28,
+					"volume": clampf(cw, 0.0, 1.0)})
+			delay += 1
+			if delay == 0:
+				delay = maxi(60, 240 - level_number * 5)
+		else:
+			ray["cw"] = cw
+			ray["firing"] = cw > 0.0
+			var start: Vector2 = ray["start"] as Vector2
+			var direction := Vector2(cos(float(ray["angle"])),
+				sin(float(ray["angle"])))
+			ray["end"] = start + direction * float(ray["length"])
+		ray["delay"] = delay
+
+
+func _module_at_square(center: Vector2, half_size: float) -> ShipModuleTarget:
+	for value in module_targets:
+		var target := value as ShipModuleTarget
+		if target == null or not target.is_targetable():
 			continue
-		ray["soundDelay"] = int(ray.get("soundDelay", 16)) - 1
-		if int(ray["soundDelay"]) <= 0:
-			ray["soundDelay"] = 16
-			audio_events.append({"id": 28, "volume": 0.6})
-		var start: Vector2 = ray["start"]
-		var endpoint := start + Vector2(cos(float(ray["angle"])),
-			sin(float(ray["angle"]))) * float(ray["length"])
-		var blocker := _shield_blocking(start, endpoint)
-		ray["end"] = blocker.get("point", endpoint)
-		ray["damageDelay"] = int(ray["damageDelay"]) - 1
-		if int(ray["damageDelay"]) > 0:
-			continue
-		if not blocker.is_empty():
-			# Le champ arrête le rayon : le bouclier encaisse, et l'arc au
-			# contact regarde le départ du rayon.
-			var amount := 1 + int(level_number / 5.0)
-			if _hit_shield(start, blocker, amount, frame, "ray_hit"):
-				ray["damageDelay"] = 16
-			continue
-		var target := _closest_to_segment(start, endpoint, 25.0)
-		if target != null and damage_callback.is_valid():
-			var amount := 1 + int(level_number / 5.0)
-			damage_callback.call(target, amount,
-				Vector2(cos(float(ray["angle"])), sin(float(ray["angle"]))) * amount)
-			ray["damageDelay"] = 16
-			attack_events.append({
-				"type": "ray_hit", "frame": frame, "target": target.module_id})
+		if absf(center.x - target.position.x) <= half_size \
+				and absf(center.y - target.position.y) <= half_size:
+			return target
+	return null
 
 
 func _shield_blocking(start: Vector2, end: Vector2) -> Dictionary:
@@ -448,7 +566,15 @@ func _update_taker(frame: int) -> void:
 		taker["velocity"] = Vector2.ZERO
 		taker["rotation"] = ship_rotation + PI / 2.0
 		taker["timer"] = int(taker["timer"]) - 1
-		if int(taker["timer"]) == 20:
+		var drag_timer := int(taker["timer"])
+		# AlieBaseTaker.dragTarget : à delay 80, 60, 40 puis 20, la pince
+		# secoue le module et imprime un rSpeed au vaisseau :
+		# (x_Global - ship.x_Global) * param1 / 60000.
+		if drag_timer in [80, 60, 40]:
+			var pull := 20.0 if drag_timer != 60 else -20.0
+			_taker_drag(pull, target, frame)
+		if drag_timer == 20:
+			_taker_drag(-20.0, target, frame)
 			# AlieBaseTaker : le module est détruit à delay 20.
 			var module := target.module
 			if module != null and damage_callback.is_valid():
@@ -478,6 +604,21 @@ func _update_taker(frame: int) -> void:
 	velocity *= 0.8
 	taker["velocity"] = velocity
 	taker["position"] = position + velocity
+
+
+func _taker_drag(amount: float, target: ShipModuleTarget, frame: int) -> void:
+	audio_events.append({"id": 20, "volume": 0.8})
+	if target == null:
+		return
+	var arm_position: Vector2 = taker.get("position", heart.position) as Vector2
+	var rotation_speed := (arm_position.x - ship_position.x) * amount / 60000.0
+	if drag_callback.is_valid():
+		drag_callback.call(rotation_speed)
+	attack_events.append({
+		"type": "taker_drag", "frame": frame,
+		"target": target.module_id, "amount": amount,
+		"rotationSpeed": rotation_speed,
+	})
 
 
 static func link_metrics(anchor: Vector2, arm: Vector2) -> Dictionary:

@@ -2,7 +2,7 @@
  "generator": "tools/build_hd_sprites.py",
  "source": "galaxy-siege-3.apk / assets/Executorandroid.swf",
  "targetSide": 1536,
- "note": "Ré-export vectoriel FFDec des textures encore en basse résolution. Les images se dessinent à leur taille logique (Data/textures.json).",
+ "note": "Ré-export vectoriel FFDec des textures encore en basse résolution. Les images se dessinent à leur taille logique (Data/textures.json). Space_StarF_pic (27) reçoit un fondu périodique pour se raccorder aux bords.",
  "count": 153,
  "skipped": [
   {
@@ -433,7 +433,8 @@
      ]
     }
    ],
-   "sha256": "4d9a8afcef54ab09a2c776d8ec100406b0359cf94fdebcda942fb5fb9af37d3b"
+   "sha256": "5f78c06d6501b1f49b393cdff316c2041481a64329cadba814db796e0a6d1729",
+   "seamless": true
   },
   "170": {
    "name": "UI_titlePic",

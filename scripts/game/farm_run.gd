@@ -99,7 +99,7 @@ func setup(enemy_system: EnemySystem, seed_input: int) -> void:
 	no_damage_wave = true
 	pending_crystals = 0
 	risk_bonus = 0
-	banner = "FAILLE PRÊTE"
+	banner = DataStore.get_text("UI_FARM_BANNER_READY", "default")
 	banner_frames = 90
 	events.clear()
 	finished = false
@@ -206,7 +206,7 @@ func on_ship_damage(amount: int) -> void:
 	if lost > 0:
 		risk_bonus_lost = lost
 		events.append({"type": "risk_bonus_lost", "wave": wave, "amount": lost})
-		banner = "BONUS DE RISQUE PERDU"
+		banner = DataStore.get_text("UI_FARM_BANNER_RISK_LOST", "default")
 		banner_frames = 120
 
 
@@ -219,9 +219,9 @@ func _start_wave(frame: int) -> void:
 	boss_wave_reward = 0
 	pending = _build_plan(wave)
 	spawn_timer = 0
-	banner = "VAGUE %d" % wave
+	banner = DataStore.get_text("UI_FARM_BANNER_WAVE", "default") % wave
 	if is_boss_wave(wave):
-		banner = "VAGUE %d · BOSS" % wave
+		banner = DataStore.get_text("UI_FARM_BANNER_BOSS_WAVE", "default") % wave
 	banner_frames = 120
 	events.append({
 		"type": "wave_started",
@@ -250,12 +250,12 @@ func _clear_wave() -> void:
 	if boss_wave_reward > 0:
 		# Une vague de boss doit montrer les deux gains même si le boss était
 		# la dernière cible : le bandeau de vague ne doit pas effacer la prime.
-		banner = "BOSS VAINCU +%d  ·  VAGUE %d +%d" % [
+		banner = DataStore.get_text("UI_FARM_BANNER_BOSS_CLEARED", "default") % [
 			boss_wave_reward, wave, gain]
 		boss_wave_reward = 0
 		banner_frames = 180
 	else:
-		banner = "VAGUE %d TERMINÉE  +%d" % [wave, gain]
+		banner = DataStore.get_text("UI_FARM_BANNER_WAVE_CLEARED", "default") % [wave, gain]
 		banner_frames = 120
 	events.append({
 		"type": "wave_cleared",
@@ -385,7 +385,7 @@ func _spawn_boss(at_override: Vector2 = Vector2.ZERO) -> bool:
 	boss.attack_speed *= 0.75
 	boss_attack_timer = 120
 	boss_pattern = 0
-	banner = "BOSS DE PALIER · VAGUE %d" % wave
+	banner = DataStore.get_text("UI_FARM_BOSS_BAR", "default") % wave
 	banner_frames = 180
 	events.append({
 		"type": "boss_spawned", "wave": wave, "hp": boss.max_hp,
@@ -510,7 +510,9 @@ func _start_boss_attack(frame: int) -> void:
 		centers_data.append([centers[index].x, centers[index].y])
 	boss_attacks_started += centers.size()
 	boss_attack_timer = BOSS_ATTACK_INTERVAL
-	banner = "BOSS : %s" % ("NOVA" if kind == BOSS_ATTACK.KIND_NOVA else "BARRAGE")
+	banner = DataStore.get_text("UI_FARM_BANNER_BOSS_ATTACK", "default") % DataStore.get_text(
+		"UI_FARM_ATTACK_NOVA" if kind == BOSS_ATTACK.KIND_NOVA else "UI_FARM_ATTACK_BARRAGE",
+		"default")
 	banner_frames = 60
 	events.append({
 		"type": "boss_attack_telegraph", "kind": kind,
@@ -609,7 +611,7 @@ func _on_boss_defeated(frame: int) -> void:
 	boss_attack_timer = BOSS_ATTACK_INTERVAL
 	for offset in [Vector2.ZERO, Vector2(-22.0, 12.0), Vector2(22.0, -10.0)]:
 		_spawn_boss_vfx(at + offset, true)
-	banner = "BOSS VAINCU  +%d" % reward
+	banner = DataStore.get_text("UI_FARM_BANNER_BOSS_DEFEATED", "default") % reward
 	banner_frames = 180
 	events.append({
 		"type": "boss_defeated", "wave": wave, "reward": reward, "frame": frame,

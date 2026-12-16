@@ -6,7 +6,8 @@ class_name SceneView
 ## - texture centrée sur l'origine du nœud, décalée de -mid ;
 ## - taille logique de la frame (les PNG FFDec sont recadrés ; les boutons
 ##   HD gardent leur taille d'origine) ;
-## - MFillSprite : UV répétés x_repeat/y_repeat sur la surface ;
+## - MFillSprite : UV répétés x_repeat/y_repeat sur la surface, coupés au
+##   cadre (la dernière tuile partielle n'est pas agrandie ni débordée) ;
 ## - scaleX/scaleY seulement (`scale` est redondant) ;
 ## - libReference : on dessine les enfants de l'objet référencé ;
 ## - `fader` ignoré (voile de transition) ;
@@ -38,6 +39,14 @@ const SPACE_BLUE_KEY := 12
 
 ## Textures 25/27 déjà teintées, partagées par toutes les scènes.
 static var _space_tint_cache: Dictionary = {}
+## Calculs de teinte lancés en arrière-plan (fonds l1/l2) : la première
+## transition hors du hangar n'attend plus 800 ms de boucle pixel par pixel.
+static var _space_tint_jobs: Dictionary = {}
+## Résolution des textures de scène partagée entre les instances : un nouvel
+## écran réutilise directement les textures déjà résolues (boutons HD, sprites,
+## images 1x) au lieu de refaire EXISTS/recherche pour chaque nœud dessiné.
+static var _texture_cache: Dictionary = {}
+static var _missing_textures: Dictionary = {}
 
 var scene_name := ""
 var hidden_names: PackedStringArray = []
@@ -61,8 +70,6 @@ var root_position_override := Vector2.ZERO
 ## même SceneView.
 var draw_background_color := true
 var _scene: Dictionary = {}
-var _texture_cache: Dictionary = {}
-var _missing_textures: Dictionary = {}
 
 
 func _ready() -> void:
@@ -302,49 +309,64 @@ func _draw_animation(attrs: Dictionary, alpha: float, node_name: String = "") ->
 
 	var repeat_x := maxf(1.0, _number(attrs.get("x_repeat", 1.0), 1.0))
 	var repeat_y := maxf(1.0, _number(attrs.get("y_repeat", 1.0), 1.0))
-	var tile_width := frame.size.x / repeat_x
-	var tile_height := frame.size.y / repeat_y
-	var columns := mini(int(ceilf(repeat_x)), 64)
-	var rows := mini(int(ceilf(repeat_y)), 64)
 	var shift := Vector2.ZERO
 	if not node_name.is_empty() and fill_shifts.has(node_name):
 		shift = fill_shifts[node_name]
-	if not shift.is_zero_approx():
-		_draw_shifted_fill(draw_texture, frame, columns, rows, tile_width, tile_height,
-			shift, tint)
-		return true
-	for column in range(columns):
-		for row in range(rows):
-			var position := frame.position + Vector2(column * tile_width, row * tile_height)
-			draw_texture_rect(draw_texture, Rect2(position, Vector2(tile_width, tile_height)),
-				false, tint)
+	_draw_tiled_fill(draw_texture, frame, repeat_x, repeat_y, shift, tint)
 	return true
 
 
-func _draw_shifted_fill(texture: Texture2D, frame: Rect2, columns: int, rows: int,
-		tile_width: float, tile_height: float, shift: Vector2, tint: Color) -> void:
-	## Remplit le même champ de tuiles que le tracé statique, mais décalé et
-	## clippé aux bords du champ. Une tuile supplémentaire de chaque côté
-	## garantit qu'aucun trou n'apparaît pendant le défilement.
-	var field := Rect2(frame.position, Vector2(columns * tile_width, rows * tile_height))
+static func _clipped_tile_region(destination: Rect2, field: Rect2,
+		tile_size: Vector2, texture_size: Vector2) -> Dictionary:
+	## Rectangle visible et région source d'une tuile coupée aux bords du champ.
+	## Une tuile partielle (x_repeat fractionnaire) garde sa taille de motif :
+	## seule la partie à l'intérieur du cadre est dessinée, sans débordement.
+	var clipped := destination.intersection(field)
+	if clipped.size.x <= 0.001 or clipped.size.y <= 0.001 \
+			or tile_size.x <= 0.0 or tile_size.y <= 0.0:
+		return {"dest": Rect2(), "src": Rect2()}
+	var region_position := Vector2(
+		(clipped.position.x - destination.position.x) / tile_size.x * texture_size.x,
+		(clipped.position.y - destination.position.y) / tile_size.y * texture_size.y)
+	var region_size := Vector2(
+		clipped.size.x / tile_size.x * texture_size.x,
+		clipped.size.y / tile_size.y * texture_size.y)
+	return {"dest": clipped, "src": Rect2(region_position, region_size)}
+
+
+static func _tile_regions(frame: Rect2, repeat_x: float, repeat_y: float,
+		shift: Vector2, texture_size: Vector2) -> Array:
+	## Liste des tuiles visibles, déjà coupées au cadre `frame`. Les tuiles
+	## hors cadre sont ignorées et la dernière tuile partielle est réduite à sa
+	## partie visible, sans modifier sa taille de motif. Un `shift` (parallaxe)
+	## non nul ajoute une tuile de marge de chaque côté.
+	var safe_x := maxf(1.0, repeat_x)
+	var safe_y := maxf(1.0, repeat_y)
+	var tile_width := frame.size.x / safe_x
+	var tile_height := frame.size.y / safe_y
+	var tile_size := Vector2(tile_width, tile_height)
+	var columns := mini(int(ceilf(safe_x)), 64)
+	var rows := mini(int(ceilf(safe_y)), 64)
 	var tile_shift := Vector2(shift.x * tile_width, shift.y * tile_height)
-	var texture_size := texture.get_size()
-	for column in range(-1, columns + 1):
-		for row in range(-1, rows + 1):
+	var margin := 1 if not shift.is_zero_approx() else 0
+	var regions: Array = []
+	for column in range(-margin, columns + margin):
+		for row in range(-margin, rows + margin):
 			var destination := Rect2(
 				frame.position + Vector2(column * tile_width, row * tile_height) + tile_shift,
-				Vector2(tile_width, tile_height))
-			var clipped := destination.intersection(field)
-			if clipped.size.x <= 0.001 or clipped.size.y <= 0.001:
-				continue
-			var region_position := Vector2(
-				(clipped.position.x - destination.position.x) / tile_width * texture_size.x,
-				(clipped.position.y - destination.position.y) / tile_height * texture_size.y)
-			var region_size := Vector2(
-				clipped.size.x / tile_width * texture_size.x,
-				clipped.size.y / tile_height * texture_size.y)
-			draw_texture_rect_region(texture, clipped,
-				Rect2(region_position, region_size), tint)
+				tile_size)
+			var region := _clipped_tile_region(destination, frame, tile_size, texture_size)
+			var clipped: Rect2 = region["dest"]
+			if clipped.size.x > 0.0 and clipped.size.y > 0.0:
+				regions.append(region)
+	return regions
+
+
+func _draw_tiled_fill(texture: Texture2D, frame: Rect2, repeat_x: float,
+		repeat_y: float, shift: Vector2, tint: Color) -> void:
+	for region_value in _tile_regions(frame, repeat_x, repeat_y, shift, texture.get_size()):
+		var region := region_value as Dictionary
+		draw_texture_rect_region(texture, region["dest"], region["src"], tint)
 
 
 func _draw_reference(ref: String, transform: Transform2D, alpha: float,
@@ -369,33 +391,101 @@ static func _space_layer_texture(texture_id: int, texture: Texture2D) -> Texture
 	return texture
 
 
-static func _space_tinted_texture(texture: Texture2D, blue_scale: float) -> Texture2D:
+static func prewarm_space_tints() -> void:
+	## Lance sur deux threads le calcul des deux couches de fond (textures 25 et
+	## 27). Le hangar masque `bg` : le joueur voit le hangar pendant que les
+	## images se préparent, et la première carte/boutique n'a plus la boucle
+	## pixel par pixel sur le thread principal.
+	for id_value in [SPACE_STAR_B, SPACE_STAR_F]:
+		var id := int(id_value)
+		var data := DataStore.get_texture(id)
+		var sprite := _dict(data.get("sprite", {}))
+		if sprite.is_empty():
+			continue
+		var texture := HangarAssets.hd_sprite_texture(str(sprite.get("dir", "")),
+			0, _sprite_size(sprite))
+		if texture == null:
+			continue
+		var blue_scale := float(SPACE_LAYER_SCALES[id])
+		var key := _space_tint_key(texture, blue_scale)
+		if _space_tint_cache.has(key) or _space_tint_jobs.has(key):
+			continue
+		var image := texture.get_image()
+		if image == null or image.is_empty():
+			continue
+		var job := {"image": image, "scale": blue_scale, "result": null}
+		var thread := Thread.new()
+		if thread.start(_tint_worker.bind(job)) != OK:
+			continue
+		_space_tint_jobs[key] = {"thread": thread, "job": job}
+
+
+static func _tint_worker(job: Dictionary) -> void:
+	var image: Image = job.get("image", null) as Image
+	job["image"] = null
+	if image != null:
+		job["result"] = _tinted_image(image, float(job.get("scale", 1.0)))
+
+
+static func wait_space_tints() -> void:
+	## À la fermeture : attend les threads de teinte encore en cours pour ne pas
+	## laisser un Thread détruit sans `wait_to_finish`.
+	for key in _space_tint_jobs.keys():
+		var entry: Dictionary = _space_tint_jobs[key]
+		_space_tint_jobs.erase(key)
+		var thread: Thread = entry.get("thread", null) as Thread
+		if thread != null and thread.is_started():
+			thread.wait_to_finish()
+
+
+static func _tinted_image(image: Image, blue_scale: float) -> Image:
 	## Assombrit le fond bleu (R+G faible) sans toucher aux cœurs blancs des
-	## étoiles ni à l'alpha. Le cache partage le résultat entre toutes les scènes.
-	var key := "%d|%.3f" % [texture.get_instance_id(), blue_scale]
-	if _space_tint_cache.has(key):
-		return _space_tint_cache[key] as Texture2D
-	var image := texture.get_image()
-	if image == null or image.is_empty():
-		push_warning("[SceneView] teinte impossible : image absente")
-		return texture
+	## étoiles ni à l'alpha. Conversion RGBA8 puis passe sur les octets typés.
 	var tinted: Image = image.duplicate() as Image
 	if tinted.is_compressed():
 		tinted.decompress()
 	tinted.clear_mipmaps()
 	tinted.convert(Image.FORMAT_RGBA8)
 	var data: PackedByteArray = tinted.get_data()
+	var size := data.size()
 	var index := 0
-	while index + 3 < data.size():
-		var r := data[index]
-		var g := data[index + 1]
-		if r + g < SPACE_BLUE_KEY:
+	while index + 3 < size:
+		if int(data[index]) + int(data[index + 1]) < SPACE_BLUE_KEY:
 			data[index + 2] = int(round(float(data[index + 2]) * blue_scale))
 		index += 4
-	var result_image := Image.create_from_data(tinted.get_width(), tinted.get_height(),
+	var result := Image.create_from_data(tinted.get_width(), tinted.get_height(),
 		false, Image.FORMAT_RGBA8, data)
-	result_image.generate_mipmaps()
-	var result := ImageTexture.create_from_image(result_image)
+	result.generate_mipmaps()
+	return result
+
+
+static func _space_tint_key(texture: Texture2D, blue_scale: float) -> String:
+	return "%d|%.3f" % [texture.get_instance_id(), blue_scale]
+
+
+static func _space_tinted_texture(texture: Texture2D, blue_scale: float) -> Texture2D:
+	## Assombrit le fond bleu (R+G faible) sans toucher aux cœurs blancs des
+	## étoiles ni à l'alpha. Le cache partage le résultat entre toutes les scènes.
+	var key := _space_tint_key(texture, blue_scale)
+	if _space_tint_cache.has(key):
+		return _space_tint_cache[key] as Texture2D
+	if _space_tint_jobs.has(key):
+		var entry: Dictionary = _space_tint_jobs[key]
+		_space_tint_jobs.erase(key)
+		var thread: Thread = entry.get("thread", null) as Thread
+		if thread != null and thread.is_started():
+			thread.wait_to_finish()
+		var job: Dictionary = entry.get("job", {})
+		var prepared: Image = job.get("result", null) as Image
+		if prepared != null:
+			var ready_texture := ImageTexture.create_from_image(prepared)
+			_space_tint_cache[key] = ready_texture
+			return ready_texture
+	var image := texture.get_image()
+	if image == null or image.is_empty():
+		push_warning("[SceneView] teinte impossible : image absente")
+		return texture
+	var result := ImageTexture.create_from_image(_tinted_image(image, blue_scale))
 	_space_tint_cache[key] = result
 	return result
 
@@ -407,15 +497,16 @@ func _texture_for(sprite: Dictionary, frame: int) -> Texture2D:
 	var index := clampi(frame, 0, frame_count - 1) + 1
 	var directory := str(sprite.get("dir", ""))
 	var path := "%s/%s/%d.png" % [App.SPRITE_DIR, directory, index]
-	var hd_path := HangarAssets.hd_button_path(directory, index - 1)
-
-	if _texture_cache.has(path):
-		return _texture_cache[path] as Texture2D
+	var logical := _sprite_size(sprite)
+	var cache_key := "%s|%.2fx%.2f" % [path, logical.x, logical.y]
+	if _texture_cache.has(cache_key):
+		return _texture_cache[cache_key] as Texture2D
 
 	var texture: Texture2D = null
-	var logical := _sprite_size(sprite)
-	if ResourceLoader.exists(hd_path):
-		texture = HangarAssets.hd_button_texture(directory, index - 1, logical)
+	# `hd_button_texture` et `hd_sprite_texture` vérifient eux-mêmes la
+	# convention de nom et l'existence du fichier : inutile de refaire
+	# `ResourceLoader.exists` pour chaque bouton dessiné.
+	texture = HangarAssets.hd_button_texture(directory, index - 1, logical)
 	if texture == null:
 		# Scènes SWF : les sprites ré-exportés en HD se dessinent à leur
 		# taille logique (le tracé utilise déjà `display_size`). Seul
@@ -427,7 +518,7 @@ func _texture_for(sprite: Dictionary, frame: int) -> Texture2D:
 		if not _missing_textures.has(path):
 			push_warning("[SceneView] texture manquante : %s" % path)
 			_missing_textures[path] = true
-	_texture_cache[path] = texture
+	_texture_cache[cache_key] = texture
 	return texture
 
 
@@ -450,7 +541,7 @@ func _number(value: Variant, fallback: float = 0.0) -> float:
 	return fallback
 
 
-func _dict(value: Variant) -> Dictionary:
+static func _dict(value: Variant) -> Dictionary:
 	return value if typeof(value) == TYPE_DICTIONARY else {}
 
 
@@ -458,7 +549,7 @@ func _array(value: Variant) -> Array:
 	return value if typeof(value) == TYPE_ARRAY else []
 
 
-func _sprite_size(sprite: Dictionary) -> Vector2:
+static func _sprite_size(sprite: Dictionary) -> Vector2:
 	var value: Variant = sprite.get("size", [])
 	var size: Array = value if typeof(value) == TYPE_ARRAY else []
 	return Vector2(

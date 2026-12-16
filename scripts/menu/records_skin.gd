@@ -9,20 +9,22 @@
 const GEOMETRY := preload("res://scripts/menu/records_geometry.gd")
 
 
-static func draw(overlay: Control, state: ShipState, hover_key: String) -> void:
+static func draw(overlay, state: ShipState, hover_key: String) -> void:
 	var font := HangarAssets.font()
 	overlay.draw_string(font, GEOMETRY.TITLE_POSITION,
-		DataStore.get_text("RECORDS", "default"),
+		DataStore.get_text("UI_RECORDS_TITLE", "default"),
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.TITLE_WIDTH, GEOMETRY.TITLE_SIZE,
 		GEOMETRY.TITLE_COLOR)
 	if state != null:
 		for row in GEOMETRY.ROWS:
 			var y := GEOMETRY.ROW_FIRST_Y + float(row["offset"])
+			var label := DataStore.get_text(str(row["labelKey"]), "default")
 			overlay.draw_string(font, Vector2(GEOMETRY.ROW_X, y),
-				row["label"] as String % _row_value(state, str(row["value"])),
+				label % _row_value(state, str(row["value"])),
 				HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.ROW_WIDTH, GEOMETRY.ROW_SIZE,
 				GEOMETRY.ROW_COLOR)
-		overlay.draw_string(font, GEOMETRY.NOTE_POSITION, GEOMETRY.NOTE_TEXT,
+		overlay.draw_string(font, GEOMETRY.NOTE_POSITION,
+			DataStore.get_text(GEOMETRY.NOTE_KEY, "default"),
 			HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.NOTE_WIDTH, GEOMETRY.NOTE_SIZE,
 			GEOMETRY.NOTE_COLOR)
 	_draw_button(overlay, font, GEOMETRY.back_rect(), "back", GEOMETRY.back_label(), hover_key)
@@ -39,7 +41,7 @@ static func _row_value(state: ShipState, name: String) -> int:
 	return 0
 
 
-static func _draw_button(overlay: Control, font: Font, rect: Rect2, key: String,
+static func _draw_button(overlay, font: Font, rect: Rect2, key: String,
 		label: String, hover_key: String) -> void:
 	var hovered := hover_key == key
 	if hovered:

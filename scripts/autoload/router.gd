@@ -33,6 +33,26 @@ var _host: Node = null
 var _transition: ColorRect = null
 var _transition_token := 0
 const MAX_HISTORY := 32
+## Durée du voile de fondu après le changement d'écran. L'ancien 0,28 s
+## ajoutait presque 300 ms de noir perçu à chaque bascule.
+const TRANSITION_FADE_SECONDS := 0.16
+## Préparation faite une seule fois après le premier écran : les deux
+## textures de fond teintées (l1/l2) sont calculées sur des threads d'image.
+## Aucun chargement de scène en arrière-plan : un `load_threaded_request`
+## encore actif retardait fortement une bascule synchrone demandée entre-temps
+## (plus de 600 ms mesurés sur un clic pendant le préchargement).
+var _prewarm_started := false
+
+
+func _exit_tree() -> void:
+	SceneView.wait_space_tints()
+
+
+func _schedule_prewarm() -> void:
+	if _prewarm_started or App.test_mode:
+		return
+	_prewarm_started = true
+	SceneView.prewarm_space_tints()
 
 
 func set_host(host: Node) -> void:
@@ -68,6 +88,8 @@ func goto(route: String, params: Dictionary = {}) -> bool:
 		screen.call("setup", params)
 
 	_play_transition()
+	if not _prewarm_started and not App.test_mode:
+		call_deferred("_schedule_prewarm")
 	return true
 
 
@@ -89,7 +111,7 @@ func _play_transition() -> void:
 	_transition.modulate.a = 1.0
 	_transition.move_to_front()
 	var tween := _transition.create_tween()
-	tween.tween_property(_transition, "modulate:a", 0.0, 0.28)
+	tween.tween_property(_transition, "modulate:a", 0.0, TRANSITION_FADE_SECONDS)
 	tween.tween_callback(func() -> void:
 		if token == _transition_token:
 			_transition.visible = false)

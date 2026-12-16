@@ -32,6 +32,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +45,11 @@ TARGET_SIDE = 1536
 
 EXCLUDE_IDS = {15, 16, 33, 36, 38, 44, 55, 81, 182}
 ZOOM_OVERRIDES = {28: 4, 29: 8, 30: 8, 40: 8, 42: 8, 96: 8}
+## Textures répétées en fond dont les bords doivent se raccorder.
+# 27 = Space_StarF_pic (couche l2 des décors) : l'original FFDec a des formes
+# coupées aux bords. Le fondu périodique ci-dessous rend la tuile raccordable.
+SEAMLESS_TEXTURE_IDS = {27}
+SEAMLESS_BAND_FRACTION = 0.06
 
 
 def is_button_name(name: str) -> bool:
@@ -92,7 +98,45 @@ def export_sprites(swf: Path, ids: list[int], zoom: int, destination: Path) -> N
         raise SystemExit(result.stdout[-2000:] + result.stderr[-2000:])
 
 
-def copy_frames(source: Path, char_id: int, target: Path) -> list[dict]:
+def _blend_seamless_axis(premultiplied: np.ndarray, axis: int,
+                         band_fraction: float) -> np.ndarray:
+    """Décale l'image d'une demi-tuile sur un axe et fond le raccord."""
+    length = premultiplied.shape[axis]
+    shifted = np.roll(premultiplied, length // 2, axis=axis)
+    half = max(1.0, length * band_fraction)
+    distance = np.abs((np.arange(length, dtype=np.float32) + 0.5) - length // 2)
+    weight = np.clip(1.0 - (distance - 0.5) / half, 0.0, 1.0)
+    weight = weight * weight * (3.0 - 2.0 * weight)
+    shaped = weight[None, :, None] if axis == 1 else weight[:, None, None]
+    return shifted * (1.0 - shaped) + premultiplied * shaped
+
+
+def make_seamless(image: Image.Image,
+                  band_fraction: float = SEAMLESS_BAND_FRACTION) -> Image.Image:
+    """Rend une image répétable aux bords sans couture visible.
+
+    Le raccord est traité par deux passes en RGBA prémultiplié : d'abord
+    horizontalement, puis verticalement. Chaque passe décale l'image d'une
+    demi-tuile pour placer l'ancien bord au centre, puis mélange l'image
+    décalée et l'image courante avec un fondu progressif autour de la ligne
+    centrale : les bords externes proviennent des voisinages internes de
+    l'image décalée, et l'ancienne couture est fondue au centre. La passe
+    verticale conserve la périodicité horizontale acquise par la première.
+    """
+    rgba = np.asarray(image.convert("RGBA")).astype(np.float32)
+    alpha = rgba[:, :, 3:4] / 255.0
+    premultiplied = np.concatenate([rgba[:, :, :3] * alpha, alpha], axis=2)
+    blended = _blend_seamless_axis(premultiplied, 1, band_fraction)
+    blended = _blend_seamless_axis(blended, 0, band_fraction)
+    out_alpha = blended[:, :, 3:4]
+    rgb = np.where(out_alpha > 1e-6,
+                   blended[:, :, :3] / np.maximum(out_alpha, 1e-6), 0.0)
+    result = np.concatenate([rgb, out_alpha * 255.0], axis=2)
+    return Image.fromarray(np.clip(np.round(result), 0, 255).astype(np.uint8), "RGBA")
+
+
+def copy_frames(source: Path, char_id: int, target: Path,
+                seamless: bool = False) -> list[dict]:
     matches = sorted(source.glob(f"DefineSprite_{char_id}_*"))
     if len(matches) != 1:
         raise SystemExit(f"dossier FFDec ambigu pour le sprite {char_id}")
@@ -106,7 +150,11 @@ def copy_frames(source: Path, char_id: int, target: Path) -> list[dict]:
     records = []
     for frame in frames:
         output = target / frame.name
-        shutil.copyfile(frame, output)
+        if seamless:
+            with Image.open(frame) as image:
+                make_seamless(image).save(output)
+        else:
+            shutil.copyfile(frame, output)
         with Image.open(output) as image:
             size = list(image.size)
         records.append({"file": frame.name, "size": size})
@@ -150,8 +198,9 @@ def main() -> int:
                 char_id = int(sprite["charId"])
                 directory = str(sprite["dir"])
                 target = HD_ROOT / directory
-                frames = copy_frames(destination, char_id, target)
-                records[str(texture_id)] = {
+                seamless = texture_id in SEAMLESS_TEXTURE_IDS
+                frames = copy_frames(destination, char_id, target, seamless)
+                record = {
                     "name": texture.get("name", ""),
                     "dir": directory,
                     "zoom": zoom,
@@ -159,6 +208,9 @@ def main() -> int:
                     "frames": frames,
                     "sha256": sha256(target / frames[0]["file"]),
                 }
+                if seamless:
+                    record["seamless"] = True
+                records[str(texture_id)] = record
                 print(f"{texture_id:3} {texture.get('name', ''):24} {directory}: "
                       f"{len(frames)} frame(s) x{zoom}")
 
@@ -168,7 +220,8 @@ def main() -> int:
         "targetSide": TARGET_SIDE,
         "note": (
             "Ré-export vectoriel FFDec des textures encore en basse résolution. "
-            "Les images se dessinent à leur taille logique (Data/textures.json)."
+            "Les images se dessinent à leur taille logique (Data/textures.json). "
+            "Space_StarF_pic (27) reçoit un fondu périodique pour se raccorder aux bords."
         ),
         "count": len(records),
         "skipped": [{"id": entry[0], "name": entry[1], "reason": entry[2]}

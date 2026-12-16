@@ -398,8 +398,22 @@ func _test_boss_waves() -> void:
 	_check("boss vaincu nettoyé", farm.boss == null and farm.boss_defeated == 1)
 	_check("prime de boss payée", farm.pending_crystals > pending_before,
 		"%d → %d" % [pending_before, farm.pending_crystals])
-	_check("bandeau conserve la prime", farm.banner.contains("BOSS VAINCU")
-		and farm.banner.contains("VAGUE"), farm.banner)
+	var boss_clear_banner := DataStore.get_text("UI_FARM_BANNER_BOSS_CLEARED", "default")
+	var boss_clear_reward := -1
+	var boss_clear_gain := -1
+	for event in farm.events:
+		var event_type := str(event.get("type", ""))
+		if event_type == "boss_defeated":
+			boss_clear_reward = int(event.get("reward", 0))
+		elif event_type == "wave_cleared" and int(event.get("wave", -1)) == farm.wave:
+			boss_clear_gain = int(event.get("gain", 0))
+	var boss_clear_ok := not boss_clear_banner.is_empty() \
+		and boss_clear_reward >= 0 and boss_clear_gain >= 0
+	if boss_clear_ok:
+		boss_clear_banner = boss_clear_banner % [
+			boss_clear_reward, farm.wave, boss_clear_gain]
+	_check("bandeau conserve la prime", boss_clear_ok and farm.banner == boss_clear_banner,
+		farm.banner)
 	controller.cleanup()
 	# Le vrai chemin de vague 5 doit créer le boss depuis le plan, sans
 	# passer par le point d'entrée de debug du test précédent.

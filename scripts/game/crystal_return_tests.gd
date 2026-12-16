@@ -146,7 +146,32 @@ func _test_return(scenario: String) -> void:
 		controller.state.lose("test")
 		game.call("_return_to_hangar")
 	else:
-		game.call("_return_to_hangar")
+		if scenario == "intact":
+			game.call("handle_app_pause")
+			var paused_before := bool(game.get("_paused"))
+			var resumed := bool(game.call("handle_back"))
+			_check(scenario + ": reprise après pause d'arrière-plan",
+				paused_before and resumed and not bool(game.get("_paused"))
+					and not bool(game.get("_leaving")),
+				"avant=%s repris=%s paused=%s leaving=%s" % [paused_before,
+					resumed, game.get("_paused"), game.get("_leaving")])
+			game.call("_begin_pointer", GameUI.BACK_RECT.get_center())
+			_check(scenario + ": flèche rouge sans menu de pause",
+				not bool(game.get("_paused")) and bool(game.get("_leaving")),
+				"paused=%s leaving=%s" % [game.get("_paused"), game.get("_leaving")])
+		elif scenario == "lost":
+			game.call("_handle_escape")
+			_check(scenario + ": Échap sans menu de pause",
+				not bool(game.get("_paused")) and bool(game.get("_leaving")),
+				"paused=%s leaving=%s" % [game.get("_paused"), game.get("_leaving")])
+		elif scenario == "recovered":
+			var handled := bool(game.call("handle_back"))
+			_check(scenario + ": retour Android sans menu de pause",
+				handled and not bool(game.get("_paused")) and bool(game.get("_leaving")),
+				"handled=%s paused=%s leaving=%s" % [handled,
+					game.get("_paused"), game.get("_leaving")])
+		else:
+			game.call("_return_to_hangar")
 	# Un second appel ne doit pas créditer une deuxième fois le chargement.
 	game.call("_apply_loot")
 	_check(scenario + ": crédit exact et unique", profile.crystals == expected)
@@ -161,6 +186,18 @@ func _test_return(scenario: String) -> void:
 	_check(scenario + ": solde sauvegardé", reloaded.crystals == expected)
 	_check(scenario + ": cristal coloré inchangé par le correctif", reloaded.crystals_r \
 		== (1 if scenario in ["lost", "recovered"] else 2))
+	if scenario == "victory":
+		var hangar_screen := Router.current_screen
+		hangar_screen.call("_on_shop_requested")
+		await get_tree().process_frame
+		_check(scenario + ": boutique ouverte depuis le hangar", Router.current_route == "shop")
+		var shop := Router.current_screen
+		var shop_state = shop.call("get_state") \
+			if shop != null and shop.has_method("get_state") else null
+		_check(scenario + ": solde des cristaux du niveau dans la boutique",
+			shop_state is ShipState and shop_state == profile
+			and shop_state.crystals == expected,
+			"%d attendu" % expected)
 
 
 func _test_victory_leftovers() -> void:

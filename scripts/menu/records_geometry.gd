@@ -25,9 +25,9 @@ const GPLAY_ANIMATION := 3
 ## Les trois lignes de records, lues en boucle par le skin. Elles restent
 ## au-dessus des deux boutons verts : « Niveau max » chevauchait ce bord.
 const ROWS := [
-	{"label": "Score max: %d", "value": "score", "offset": 0.0},
-	{"label": "Niveau max: %d", "value": "level_plus_one", "offset": 24.0},
-	{"label": "Essais: %d", "value": "tries", "offset": 48.0},
+	{"labelKey": "UI_RECORDS_SCORE", "value": "score", "offset": 0.0},
+	{"labelKey": "UI_RECORDS_LEVEL", "value": "level_plus_one", "offset": 24.0},
+	{"labelKey": "UI_RECORDS_TRIES", "value": "tries", "offset": 48.0},
 ]
 const ROW_FIRST_Y := 126.0
 const ROW_X := 120.0
@@ -37,7 +37,7 @@ const ROW_COLOR := Color(0.86, 0.94, 1.0, 0.94)
 
 ## Note sur le classement Google Play (absent de l'APK reconstruit).
 const NOTE_POSITION := Vector2(120, 380)
-const NOTE_TEXT := "Classement Google Play non disponible"
+const NOTE_KEY := "UI_RECORDS_NOTE"
 const NOTE_WIDTH := 580.0
 const NOTE_SIZE := 11
 const NOTE_COLOR := Color(1.0, 0.72, 0.52, 0.9)
@@ -58,4 +58,4 @@ static func back_rect() -> Rect2:
 
 
 static func back_label() -> String:
-	return DataStore.get_text("BACK", "default")
+	return DataStore.get_text("UI_BACK", "default")

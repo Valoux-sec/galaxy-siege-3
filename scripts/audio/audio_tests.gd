@@ -247,8 +247,20 @@ func _test_scene_music() -> void:
 			Audio.current_music_ids() == pair and Audio.current_music_stream() != null,
 			JSON.stringify(Audio.current_music_ids()))
 		screen.free()
+		_release_controller(controller)
 		Audio.stop_music(false)
 	_end()
+
+
+func _release_controller(controller: GameController) -> void:
+	## Les contrôleurs hors arbre gardent un Effects (Node2D) et des cycles
+	## RefCounted module <-> canon : couper puis libérer comme --verify-game.
+	if controller == null:
+		return
+	var detached := controller.effects
+	controller.cleanup()
+	if detached != null and not detached.is_inside_tree():
+		detached.free()
 
 
 func _test_boss_music() -> void:
@@ -490,6 +502,9 @@ func _test_gameplay_audio_and_effects() -> void:
 		sfx_repeat == 0 and effects_repeat == 0
 		and int(guard_screen.get("_audio_frame")) == boss_controller.state.time_frames)
 	guard_screen.free()
+	_release_controller(controller)
+	_release_controller(fuel_controller)
+	_release_controller(boss_controller)
 	_end()
 
 

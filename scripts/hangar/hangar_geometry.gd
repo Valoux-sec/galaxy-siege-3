@@ -8,6 +8,10 @@ extends RefCounted
 ## helpers du HUD sont dans `scripts/ui/hud_skin.gd`, partagés avec la Faille ;
 ## le dessin propre au hangar reste dans `hangar_overlay.gd`.
 ##
+## Les rectangles par instance (`Frame` typée) et le calcul responsive de la
+## grille (lecture du layout de scène, cadrage large, recherche de cellule)
+## vivent dans `hangar_responsive_geometry.gd`, qui lit ces valeurs par défaut.
+##
 ## Sans `class_name` : une classe globale est enregistrée dans
 ## `.godot/global_script_class_cache.cfg`, absent d'un export PCK, donc
 ## introuvable au chargement. Les utilisateurs font `const GEOMETRY := preload(...)`.
@@ -58,6 +62,8 @@ const DESCRIPTION_HINT_WIDTH := 410.0
 const DESCRIPTION_HINT_SIZE := 9
 const TOP_PLANET_RECT := Rect2(288, 44, 190, 20)
 const CRYSTAL_RECT := Rect2(684, 10, 126, 28)
+## Chip FAILLE du hangar : il ouvre le portail, il n'existe pas sur la Faille.
+const FARM_RECT := Rect2(188, 10, 92, 28)
 ## Durée du rappel visuel sur l'atelier quand il vient d'être débloqué.
 const LAB_FLASH_DURATION := 3.0
 

@@ -12,6 +12,7 @@ var _case_checks := 0
 var _case_failed := 0
 var db: EnemyDatabase = null
 var catalog: ModuleCatalog = null
+var _controllers: Array = []
 
 
 func run() -> Dictionary:
@@ -34,6 +35,7 @@ func run() -> Dictionary:
 	_test_appearances()
 	_test_assets()
 	_test_determinism()
+	_release_controllers()
 	return {
 		"version": App.VERSION,
 		"cases": cases.size(),
@@ -74,7 +76,18 @@ func _controller(level_x: int = 0, state: ShipState = null) -> GameController:
 	var controller := GameController.new()
 	var used_state := state if state != null else _state()
 	controller.setup(used_state, level_x, 0, true)
+	_controllers.append(controller)
 	return controller
+
+
+func _release_controllers() -> void:
+	for controller in _controllers:
+		var game := controller as GameController
+		var detached := game.effects
+		game.cleanup()
+		if detached != null and not detached.is_inside_tree():
+			detached.free()
+	_controllers.clear()
 
 
 func _last_shield_arc(controller: GameController, at: Vector2) -> GameEffect:
@@ -382,6 +395,31 @@ func _test_boss_structure() -> void:
 	_check("caméra verrouillée", bool(controller.enemies.camera_lock().get("locked", false)))
 	_check("deux faisceaux p2", controller.enemies.boss.beams.size() == 2,
 		str(controller.enemies.boss.beams.size()))
+	# Les faisceaux oscillent lentement autour du cœur (timelines ~177 frames)
+	# au lieu de tourner en continu : un pas d'angle reste faible et borné.
+	var sway_boss := controller.enemies.boss
+	var sway_max_step := 0.0
+	var sway_min := INF
+	var sway_max := -INF
+	var sway_travel := 0.0
+	for _step in range(60):
+		var before_angles: Array = []
+		for value in sway_boss.beams:
+			before_angles.append(float((value as Dictionary).get("orbitAngle", 0.0)))
+		sway_boss._update_beams(0)
+		for index in range(sway_boss.beams.size()):
+			var entry := sway_boss.beams[index] as Dictionary
+			var before := float(before_angles[index])
+			var after := float(entry.get("orbitAngle", 0.0))
+			var step_angle := absf(after - before)
+			sway_max_step = maxf(sway_max_step, step_angle)
+			sway_min = minf(sway_min, after)
+			sway_max = maxf(sway_max, after)
+			sway_travel += step_angle
+	_check("faisceaux : oscillation lente des émetteurs",
+		sway_max_step > 0.0 and sway_max_step <= 0.03 \
+			and sway_travel >= 0.1 and (sway_max - sway_min) < PI,
+		"pas=%.4f course=%.3f" % [sway_max_step, sway_max - sway_min])
 	_check("aucun rayon niveau 0", controller.enemies.boss.rays.is_empty())
 	var target: Vector2 = controller.enemies.camera_lock().get("target", Vector2.ZERO)
 	var expected := controller.objective.position - Vector2(375, 40)
@@ -459,9 +497,12 @@ func _test_boss_attacks() -> void:
 	var boss := beam_controller.enemies.boss
 	boss._update_beams(0)
 	var beam := boss.beams[0] as Dictionary
-	var endpoint: Vector2 = beam.get("end", Vector2.ZERO)
+	var mount_now: Vector2 = beam.get("mount", Vector2.ZERO)
+	var mount_prev: Vector2 = beam.get("prevMount", mount_now)
+	# AlienBeamer : la collision se fait autour de l'émetteur au frame suivant.
+	var next_mount := mount_now + (mount_now - mount_prev)
 	var module_target := beam_controller.enemies.module_targets[0] as ShipModuleTarget
-	beam_controller.ship.position = endpoint - module_target.module.local_offset
+	beam_controller.ship.position = next_mount - module_target.module.local_offset
 	beam_controller.ship.update_module_positions()
 	for value in beam_controller.enemies.module_targets:
 		(value as ShipModuleTarget).sync()
@@ -471,6 +512,30 @@ func _test_boss_attacks() -> void:
 	_check("faisceau blesse un module", module_target.module.hp < module_hp,
 		"%d -> %d" % [module_hp, module_target.module.hp])
 	_check("délai faisceau", int(beam.get("damageDelay", 0)) >= 1)
+	# Contact prolongé : l'émetteur ralenti reste dans le rayon 30 px ; il ne
+	# doit blesser le même module qu'une fois par contact.
+	var contact_hp := module_target.module.hp
+	var contact_events := 0
+	for event_value in boss.attack_events:
+		var hit_event := event_value as Dictionary
+		if str(hit_event.get("type", "")) == "beam_hit" \
+				and str(hit_event.get("target", "")) == module_target.module_id:
+			contact_events += 1
+	if boss.beams.size() > 1:
+		boss.beams.remove_at(1)
+	for step in range(12):
+		boss.update(2 + step, beam_controller.enemies._context(2 + step))
+	var contact_events_after := 0
+	for event_value in boss.attack_events:
+		var hit_event := event_value as Dictionary
+		if str(hit_event.get("type", "")) == "beam_hit" \
+				and str(hit_event.get("target", "")) == module_target.module_id:
+			contact_events_after += 1
+	_check("faisceau : un impact par contact prolongé",
+		module_target.module.hp == contact_hp \
+			and contact_events_after == contact_events \
+			and str(beam.get("contactTarget", "")) == module_target.module_id,
+		"pv=%d événements=%d" % [module_target.module.hp, contact_events_after])
 	# Champ de force : un rayon de la base qui entre dans le rond est arrêté.
 	var shield_state := _state()
 	shield_state.add_module(20, 1, "ship", Vector2i(5, 2))
@@ -487,8 +552,18 @@ func _test_boss_attacks() -> void:
 		var cabin_hp := cabin.hp
 		field_boss._update_beams(0)
 		var field_beam := field_boss.beams[0] as Dictionary
-		var field_endpoint: Vector2 = field_beam.get("end", Vector2.ZERO)
-		field_controller.ship.position = field_endpoint - field_module.local_offset
+		var f_phase := float(field_beam.get("phase", 0.0)) \
+			+ float(field_beam.get("speed", 0.0))
+		var f_orbit := float(field_beam.get("baseAngle", 0.0)) \
+			+ sin(f_phase) * float(field_beam.get("swing", 0.0))
+		var f_direction := Vector2(cos(f_orbit), sin(f_orbit))
+		var f_next_mount := field_boss.heart.position \
+			+ f_direction * BossController.BEAM_ORBIT_RADIUS
+		var f_next_end := f_next_mount \
+			+ f_direction * BossController.BEAM_LENGTH
+		# Le champ est posé au milieu du faisceau du frame suivant.
+		field_controller.ship.position = (f_next_mount + f_next_end) / 2.0 \
+			- field_module.local_offset
 		field_controller.ship.update_module_positions()
 		for value in field_controller.enemies.module_targets:
 			(value as ShipModuleTarget).sync()
@@ -507,7 +582,7 @@ func _test_boss_attacks() -> void:
 	var levels := LevelManager.new()
 	for level_x in range(4, 40):
 		# Plan seul : un contrôleur complet par niveau composerait ses
-		# textures 8× pour un simple test de présence.
+		# textures d'apparences pour un simple test de présence.
 		var plan := EnemyLevelConfig.new()
 		if not plan.configure(levels.load_level(level_x), db, false):
 			continue
@@ -519,14 +594,20 @@ func _test_boss_attacks() -> void:
 	_check("variante rayon trouvée", ray_controller != null, str(ray_level))
 	if ray_controller != null:
 		ray_controller.debug_activate_boss()
-		ray_controller.enemies.boss._update_rays(1)
 		_check("rayons construits", ray_controller.enemies.boss.rays.size() == 2)
 		var ray := ray_controller.enemies.boss.rays[0] as Dictionary
+		_check("rayon : compte à rebours initial 30",
+			int(ray.get("delay", -1)) == 30, str(ray.get("delay", -1)))
+		# delay = -14 : (delay & 0x0F) == 2, frame de dégâts AS3.
+		ray["delay"] = -14
+		ray["cw"] = 1.0
 		ray["firing"] = true
-		ray["timer"] = 100
-		ray["damageDelay"] = 0
 		ray_controller.enemies.boss._update_rays(2)
-		_check("rayon en tir", bool(ray.get("firing", false)))
+		_check("rayon en tir", bool(ray.get("firing", false))
+			and float(ray.get("cw", 0.0)) > 0.0)
+		_check("rayon : CW progresse vers sqrt(damage)/3",
+			absf(float(ray.get("cw", 0.0)) - 0.95) < 0.001,
+			str(ray.get("cw", 0.0)))
 	# Rayon de la base arrêté par le champ de force d'un bouclier type 20.
 	var ray_guard_state := _state()
 	ray_guard_state.add_module(20, 1, "ship", Vector2i(5, 2))
@@ -541,9 +622,9 @@ func _test_boss_attacks() -> void:
 	_check("champ de force du vaisseau rayon", guard_field != null)
 	if guard_field != null and not ray_guard.enemies.boss.rays.is_empty():
 		var guard_ray := ray_guard.enemies.boss.rays[0] as Dictionary
+		guard_ray["delay"] = -13
+		guard_ray["cw"] = 0.5
 		guard_ray["firing"] = true
-		guard_ray["timer"] = 100
-		guard_ray["damageDelay"] = 0
 		ray_guard.enemies.boss._update_rays(2)
 		var path_start: Vector2 = guard_ray["start"]
 		var path_end: Vector2 = guard_ray["end"]
@@ -554,7 +635,9 @@ func _test_boss_attacks() -> void:
 		ray_guard.ship.update_module_positions()
 		for value in ray_guard.enemies.module_targets:
 			(value as ShipModuleTarget).sync()
-		guard_ray["damageDelay"] = 0
+		guard_ray["delay"] = -14
+		guard_ray["cw"] = 1.0
+		guard_ray["firing"] = true
 		var guard_hp := guard_module.hp
 		ray_guard.enemies.boss._update_rays(3)
 		_check("rayon arrêté par le champ", guard_module.hp < guard_hp,
@@ -575,6 +658,10 @@ func _test_boss_attacks() -> void:
 	var taker := taker_controller.enemies.boss.taker
 	taker["timer"] = 0
 	taker_controller.ship.rotation = 0.5
+	# Les cibles suivent la rotation du vaisseau, comme dans GameController.step
+	# (sync_module_targets) : le bras accroche un module décalé en x.
+	taker_controller.ship.update_module_positions()
+	taker_controller.enemies.sync_module_targets()
 	for _index in range(800):
 		taker_controller.enemies.boss.update(_index + 1,
 			taker_controller.enemies._context(_index + 1))
@@ -582,6 +669,11 @@ func _test_boss_attacks() -> void:
 			break
 	_check("bras détruit un module",
 		_has_event(taker_controller.enemies.boss.attack_events, "taker_destroyed"))
+	_check("bras secoue le module (dragTarget)",
+		_has_event(taker_controller.enemies.boss.attack_events, "taker_drag"))
+	_check("bras imprime rSpeed au vaisseau (dragTarget)",
+		not is_zero_approx(taker_controller.ship.rotation_speed),
+		str(taker_controller.ship.rotation_speed))
 	_check("bras orienté avec le vaisseau",
 		is_equal_approx(float(taker.get("rotation", 0.0)), 0.5 + PI / 2.0),
 		"%.3f" % float(taker.get("rotation", 0.0)))
@@ -758,7 +850,7 @@ func _test_level_formulas() -> void:
 		var data := levels.load_level(level_x)
 		var config := EnemyLevelConfig.new()
 		# Les formules ne regardent pas les textures : composer 128 × 3
-		# apparences 8× dominerait la suite sans rien vérifier de plus.
+		# apparences dominerait la suite sans rien vérifier de plus.
 		if not config.configure(data, db, false):
 			_check("niveau %d configuré" % level_x, false, config.error)
 			continue
@@ -1056,12 +1148,56 @@ func _test_appearances() -> void:
 	var data := levels.load_level(30)
 	var a := EnemyLevelConfig.new()
 	var b := EnemyLevelConfig.new()
+	EnemyLevelConfig.clear_appearance_cache()
 	a.configure(data, db)
+	EnemyLevelConfig.clear_appearance_cache()
 	b.configure(data, db)
 	var image_a := (a.appearance_for("small").get("texture", null) as Texture2D)
 	var image_b := (b.appearance_for("small").get("texture", null) as Texture2D)
 	_check("même seed = même apparence", image_a != null and image_b != null
 		and image_a.get_image().get_data() == image_b.get_image().get_data())
+	# Cache d'apparences : un second niveau identique réutilise la texture
+	# composée (même objet) et réaligne attackPoint dans les réglages.
+	EnemyLevelConfig.clear_appearance_cache()
+	var cached := EnemyLevelConfig.new()
+	cached.configure(data, db)
+	var cached_texture := cached.appearance_for("small").get("texture", null) as Texture2D
+	var cached_attack := float(cached.appearance_for("small").get("attackPoint", 0.0))
+	var cached_arms := (cached.appearance_for("big").get("arms", []) as Array).size()
+	var hit := EnemyLevelConfig.new()
+	hit.configure(data, db)
+	_check("cache : apparence réutilisée",
+		cached_texture != null
+		and hit.appearance_for("small").get("texture", null) == cached_texture
+		and float(hit.settings_for("small").get("attackPoint", -1.0)) == cached_attack)
+	# Les dictionnaires rendus à l'appelant sont des copies : les modifier ne
+	# doit pas contaminer l'entrée mémorisée.
+	hit.appearance_for("small")["attackPoint"] = -999.0
+	(hit.appearance_for("big")["arms"] as Array).clear()
+	var isolated := EnemyLevelConfig.new()
+	isolated.configure(data, db)
+	var isolated_appearance: Dictionary = isolated.appearance_for("small")
+	_check("cache : copie isolée",
+		float(isolated_appearance.get("attackPoint", 0.0)) == cached_attack
+		and (isolated.appearance_for("big").get("arms", []) as Array).size() == cached_arms
+		and isolated_appearance.get("texture", null) == cached_texture)
+	# Cache borné : la première entrée est évincée au-delà de la limite.
+	EnemyLevelConfig.clear_appearance_cache()
+	var oldest := EnemyLevelConfig.new()
+	oldest.configure(levels.load_level(4), db)
+	var oldest_seed := oldest.seed_value
+	var last_seed := 0
+	for level_x in [30, 45, 127, 6, 7, 8]:
+		var extra := EnemyLevelConfig.new()
+		extra.configure(levels.load_level(level_x), db)
+		last_seed = extra.seed_value
+	var kept_seeds: Array = []
+	for key_value in EnemyLevelConfig._appearance_cache.keys():
+		kept_seeds.append(int(str(key_value).split(":")[0]))
+	_check("cache : borne FIFO",
+		EnemyLevelConfig._appearance_cache.size() == EnemyLevelConfig.APPEARANCE_CACHE_LIMIT
+		and not kept_seeds.has(oldest_seed) and kept_seeds.has(last_seed))
+	EnemyLevelConfig.clear_appearance_cache()
 	_end()
 
 

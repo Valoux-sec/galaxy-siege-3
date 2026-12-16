@@ -1,5 +1,9 @@
 # AUDIT — Galaxy Siege 3 (APK 1.1.0) et état du projet
 
+> **Document historique — analyse initiale de l'APK avant reconstruction.**
+> Pour l'état courant de la reconstruction (15 décembre 2026), voir
+> `docs/audit/README.md`, `TECHNICAL.md` et `docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md`.
+>
 > Phase 1 — état des lieux avant toute reconstruction.
 > Toutes les valeurs citées ici proviennent de l'APK (`galaxy-siege-3.apk`, `assets/Executorandroid.swf`,
 > 427 classes ActionScript décompilées) ou des données d'éditeur extraites du SWF. Les points non
@@ -483,6 +487,7 @@ Godot/                                   (nouveau projet, dossier galaxy-siege-3
 │   ├── scenes/           # 11 layouts convertis (positions, tailles, animations)
 │   ├── texts.json        # 143 clés EN/RU (généré)
 │   ├── texts_fr.json     # 143 clés FR (overlay)
+│   ├── ui_texts.json     # 156 libellés UI EN/FR/RU (overlay)
 │   ├── sounds.json       # id → ressource
 │   ├── textures.json     # 205 enregistrements greest
 │   ├── achievements.json

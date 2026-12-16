@@ -121,7 +121,7 @@ Découpés : `settings`, `trophyRoom`, `winroom`, `details`, `recordsRoom`,
 | écran | fichier actuel | lignes | particularité |
 |---|---|---|---|
 | `shop` | `scripts/shop/shop_overlay.gd` | 1 306 | **dépose le dessin sur des couches séparées** : `_build_layers()` crée deux `ShopLayer` et les `_paint_*(canvas: CanvasItem)` dessinent sur le canvas de la couche, pas sur l'overlay. Le skin doit donc prendre un `CanvasItem` et non un `Control` (les méthodes `draw_*` existent sur les deux). Lire `Data/ui/shop.json` pour les 12 rects déjà extraits. |
-| `hangar` | `scripts/hangar/hangar_overlay.gd` | 1 552 | le plus gros : grille de modules, glisser-déposer, HUD, sélection, vente. Son interaction (`_begin_press` / `_move_pointer` / `_end_press`) est déjà pilotée par `hangar_interaction_tests.gd` via `.call(...)`, donc les noms de méthodes à conserver sont connus. |
+| `hangar` | `scripts/hangar/hangar_overlay.gd` | 1 724 | le plus gros : grille de modules, glisser-déposer, HUD, sélection, vente. Les rectangles par défaut sont dans `hangar_geometry.gd` ; la géométrie responsive (rectangles par instance dans `Frame` typée et calcul de grille) est regroupée dans `hangar_responsive_geometry.gd`. Le dessin reste dans l'overlay. Son interaction (`_begin_press` / `_move_pointer` / `_end_press`) est déjà pilotée par `hangar_interaction_tests.gd` via `.call(...)`, donc les noms de méthodes à conserver sont connus. Sur Android en paysage, `hangar_screen.gd` place l'overlay dans la zone sûre calculée par `scripts/ui/android_safe_area.gd` (encoche et coins arrondis) pendant que le fond reste plein écran ; bureau et tablette 4:3 ne changent pas. |
 
 Trois raccourcis apparus en découpant les écrans de menu, à reprendre partout :
 

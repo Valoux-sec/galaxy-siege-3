@@ -57,6 +57,9 @@ const FUEL_RESERVE_SURFACE_HEIGHT := 2.0
 const WAVE_POSITION := Vector2(410, 94)
 const WAVE_WIDTH := 220.0
 const WAVE_SIZE := 15
+## Taille minimale du bandeau de vague : les libellés longs (FR/RU) réduisent
+## d'abord la police au lieu de déborder la colonne de 220 px.
+const WAVE_MIN_SIZE := 10
 const WAVE_FADE_FRAMES := 30.0
 const WAVE_COLOR := Color(1, 0.62, 0.5, 1.0)
 
@@ -87,12 +90,17 @@ const BACK_PRESS_INSET := 6.0
 const BACK_HALO_PRESSED_COLOR := Color(0.45, 1.0, 0.8, 0.4)
 const JOYSTICK_CENTER := Vector2(70, 412)
 const JOYSTICK_LIMIT := 46.0
+## Zone morte du joystick tactile, en pixels du stage : en dessous, le doigt
+## peut bouger sans changer la direction.
+const JOYSTICK_DEADZONE := 12.0
 const JOYSTICK_KNOB_RADIUS := 14
 const JOYSTICK_KNOB_FILL := Color(0.4, 0.92, 0.7, 0.42)
 const JOYSTICK_KNOB_EDGE := Color(0.7, 1, 0.85, 0.9)
 const JOYSTICK_KNOB_WIDTH := 1.5
 const JOYSTICK_ARC_POINTS := 24
-## Le joystick n'agit que dans le quart bas-gauche de l'écran.
+## Zone du joystick fixe de l'original : utilisée par la souris et les tests
+## qui appellent directement `set_pointer`. Le doigt, lui, pilote avec un
+## joystick libre centré sur son point de contact.
 const JOYSTICK_TOUCH_X := 210.0
 const JOYSTICK_TOUCH_Y := 330.0
 
@@ -139,7 +147,7 @@ const END_PICK_POSITION := Vector2(252, 306)
 const END_PICK_WIDTH := 316.0
 const END_PICK_SIZE := 10
 const END_PICK_COLOR := Color(0.7, 0.96, 0.82, 0.9)
-const END_ERROR_POSITION := Vector2(252, 393)
+const END_ERROR_POSITION := Vector2(252, 406)
 const END_ERROR_WIDTH := 316.0
 const END_ERROR_SIZE := 9
 const END_ERROR_COLOR := Color(1.0, 0.62, 0.45, 0.9)

@@ -101,7 +101,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -329,10 +329,12 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371923323353459>",
+              "texture": "():<ImageTexture#-9223371950166898998>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
-              "eyesSeed": 571920
+              "eyesSeed": 571920,
+              "archive": false,
+              "arms": []
             }
           },
           "error": ""
@@ -361,6 +363,7 @@
             "rotation": 5.23065121384926,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 40,
@@ -392,6 +395,7 @@
             "rotation": 3.79930280521665,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 40,
@@ -423,6 +427,7 @@
             "rotation": 5.24047187272334,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 40,
@@ -571,6 +576,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {
@@ -684,7 +690,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -912,10 +918,12 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371903257802993>",
+              "texture": "():<ImageTexture#-9223371950166898998>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
-              "eyesSeed": 571920
+              "eyesSeed": 571920,
+              "archive": false,
+              "arms": []
             }
           },
           "error": ""
@@ -944,6 +952,7 @@
             "rotation": 5.27637667031324,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 39,
@@ -975,6 +984,7 @@
             "rotation": 3.68458207509958,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 39,
@@ -1006,6 +1016,7 @@
             "rotation": 5.4797455584704,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 39,
@@ -1037,6 +1048,7 @@
             "rotation": 6.22997679415398,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 39,
@@ -1068,6 +1080,7 @@
             "rotation": 0.715086070350766,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 39,
@@ -1099,6 +1112,7 @@
             "rotation": 4.14235557694904,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 39,
@@ -1130,6 +1144,7 @@
             "rotation": 5.57229025758705,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 39,
@@ -1161,6 +1176,7 @@
             "rotation": 0.916338737549347,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 39,
@@ -1192,6 +1208,7 @@
             "rotation": 0.497025831965491,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 39,
@@ -1223,6 +1240,7 @@
             "rotation": 1.58676863341428,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 1,
             "delay": 171,
             "currentDelay": 39,
@@ -1441,6 +1459,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {
@@ -1554,7 +1573,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -1782,10 +1801,12 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371900154018238>",
+              "texture": "():<ImageTexture#-9223371950166898998>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
-              "eyesSeed": 571920
+              "eyesSeed": 571920,
+              "archive": false,
+              "arms": []
             }
           },
           "error": ""
@@ -1815,6 +1836,7 @@
             "rotation": -2.77441881977157,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 0,
             "delay": 0,
             "currentDelay": 0,
@@ -1940,6 +1962,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {
@@ -2053,7 +2076,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -2281,10 +2304,12 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371895808719062>",
+              "texture": "():<ImageTexture#-9223371950166898998>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
-              "eyesSeed": 571920
+              "eyesSeed": 571920,
+              "archive": false,
+              "arms": []
             }
           },
           "error": ""
@@ -2410,6 +2435,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {
@@ -2523,7 +2549,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -2802,17 +2828,84 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371887705323635>",
+              "texture": "():<ImageTexture#-9223371917568768007>",
               "attackPoint": -4.0,
               "tint": "(0.6327, 0.5407, 1.0, 1.0)",
-              "eyesSeed": 569475
+              "eyesSeed": 569475,
+              "archive": false,
+              "arms": []
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371886681913458>",
+              "texture": "():<ImageTexture#-9223371915253512311>",
               "attackPoint": -4.0,
               "tint": "(0.6327, 0.5407, 1.0, 1.0)",
-              "eyesSeed": 569475
+              "eyesSeed": 569475,
+              "archive": false,
+              "arms": [
+                {
+                  "angle": -1.29988411087623,
+                  "scale": 0.719597989949749,
+                  "variant": "enemyHand_4",
+                  "handFrame": 1,
+                  "chain": {
+                    "animation": 42,
+                    "x": 5.35220985483716,
+                    "y": -19.2705435748394,
+                    "r": -1.29988411087623,
+                    "scale": 0.719597989949749,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "midX": 24.0,
+                    "midY": 0.0,
+                    "children": [
+                      {
+                        "animation": 40,
+                        "x": 46.0,
+                        "y": 11.0,
+                        "r": 1.62911211629206,
+                        "scale": 1.0,
+                        "scaleX": 1.0,
+                        "scaleY": 1.0,
+                        "midX": 10.0,
+                        "midY": 2.0,
+                        "children": []
+                      }
+                    ]
+                  }
+                },
+                {
+                  "angle": -1.03141558345405,
+                  "scale": 0.568482412060301,
+                  "variant": "enemyHand_4",
+                  "handFrame": 1,
+                  "chain": {
+                    "animation": 42,
+                    "x": 10.2720950258877,
+                    "y": -17.1605379804694,
+                    "r": -1.03141558345405,
+                    "scale": 0.568482412060301,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "midX": 24.0,
+                    "midY": 0.0,
+                    "children": [
+                      {
+                        "animation": 40,
+                        "x": 46.0,
+                        "y": 11.0,
+                        "r": 1.62911211629206,
+                        "scale": 1.0,
+                        "scaleX": 1.0,
+                        "scaleY": 1.0,
+                        "midX": 10.0,
+                        "midY": 2.0,
+                        "children": []
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           },
           "error": ""
@@ -2823,7 +2916,7 @@
             "id": "alien_spy",
             "kind": "spy",
             "position": [
-              100.0,
+              200.0,
               675.0
             ],
             "bounds": 15.0,
@@ -2842,6 +2935,7 @@
             "rotation": 0.0,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 0,
             "delay": 0,
             "currentDelay": 0,
@@ -2863,7 +2957,7 @@
           {
             "type": "spy_spawned",
             "position": [
-              100.0,
+              200.0,
               675.0
             ]
           }
@@ -2939,6 +3033,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -2974,6 +3069,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -3009,6 +3105,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -3044,6 +3141,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -3157,6 +3255,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {
@@ -3270,7 +3369,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -3696,24 +3795,62 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371880424012299>",
+              "texture": "():<ImageTexture#-9223371907384998317>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
-              "eyesSeed": 568873
+              "eyesSeed": 568873,
+              "archive": false,
+              "arms": []
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371879115389184>",
+              "texture": "():<ImageTexture#-9223371904448985160>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
-              "eyesSeed": 568873
+              "eyesSeed": 568873,
+              "archive": false,
+              "arms": []
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371878712736193>",
+              "texture": "():<ImageTexture#-9223371903710787741>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
-              "eyesSeed": 568873
+              "eyesSeed": 568873,
+              "archive": false,
+              "arms": [
+                {
+                  "angle": -1.49083888474557,
+                  "scale": 0.995477386934673,
+                  "variant": "enemyHand_4",
+                  "handFrame": 1,
+                  "chain": {
+                    "animation": 42,
+                    "x": 1.59744544117931,
+                    "y": -19.9361021281106,
+                    "r": -1.49083888474557,
+                    "scale": 0.995477386934673,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "midX": 24.0,
+                    "midY": 0.0,
+                    "children": [
+                      {
+                        "animation": 40,
+                        "x": 46.0,
+                        "y": 11.0,
+                        "r": 1.62911211629206,
+                        "scale": 1.0,
+                        "scaleX": 1.0,
+                        "scaleY": 1.0,
+                        "midX": 10.0,
+                        "midY": 2.0,
+                        "children": []
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           },
           "error": ""
@@ -3731,7 +3868,7 @@
           {
             "type": "spy_spawned",
             "position": [
-              800.0,
+              850.0,
               2825.0
             ]
           },
@@ -3747,7 +3884,7 @@
           {
             "type": "spy_destroyed",
             "position": [
-              800.0,
+              850.0,
               2825.0
             ]
           }
@@ -3823,6 +3960,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -3858,6 +3996,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -3893,6 +4032,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -3928,6 +4068,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -3963,6 +4104,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -3998,6 +4140,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -4033,6 +4176,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -4068,6 +4212,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -4077,7 +4222,7 @@
                 -240.0,
                 0.0
               ],
-              "attackDelay": 141,
+              "attackDelay": 145,
               "level": 30
             },
             {
@@ -4103,6 +4248,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -4138,6 +4284,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -4173,6 +4320,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -4208,6 +4356,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -4243,6 +4392,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -4278,6 +4428,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -4313,6 +4464,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -4348,6 +4500,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -4383,6 +4536,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -4635,6 +4789,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {
@@ -4748,7 +4903,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -5343,10 +5498,12 @@
           "appearances": {
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371871867631753>",
+              "texture": "():<ImageTexture#-9223371894818863237>",
               "attackPoint": -4.0,
               "tint": "(0.2633, 0.4422, 1.0, 1.0)",
-              "eyesSeed": 572246
+              "eyesSeed": 572246,
+              "archive": false,
+              "arms": []
             }
           },
           "error": ""
@@ -5364,7 +5521,7 @@
           {
             "type": "spy_spawned",
             "position": [
-              900.0,
+              950.0,
               4325.0
             ]
           },
@@ -5378,7 +5535,7 @@
           {
             "type": "spy_destroyed",
             "position": [
-              900.0,
+              950.0,
               4325.0
             ]
           },
@@ -5470,6 +5627,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5505,6 +5663,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5540,6 +5699,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5575,6 +5735,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5610,6 +5771,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -5645,6 +5807,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -5680,6 +5843,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -5715,6 +5879,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5750,6 +5915,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5785,6 +5951,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5820,6 +5987,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5855,6 +6023,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5890,6 +6059,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5925,6 +6095,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5960,6 +6131,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -5995,6 +6167,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -6030,6 +6203,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -6065,6 +6239,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -6100,6 +6275,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -6135,6 +6311,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -6170,6 +6347,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -6205,6 +6383,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -6240,6 +6419,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -6275,6 +6455,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -6310,6 +6491,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -6345,6 +6527,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -6380,6 +6563,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -6415,6 +6599,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -6450,6 +6635,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -6485,6 +6671,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -6520,6 +6707,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -6555,6 +6743,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -6577,8 +6766,13 @@
             "timer": 129,
             "target": null,
             "progress": 0.0,
-            "origin": "(650.0, 855.0)",
-            "position": "(650.0, 855.0)"
+            "origin": "(650.0, 785.0)",
+            "position": "(637.0474, 839.9193)",
+            "velocity": "(-3.016345, 3.351765)",
+            "rotation": -0.238488151221786,
+            "frame": 0,
+            "phaseX": 4.40774100777741,
+            "phaseY": 2.55560845902336
           },
           "plan": {
             "heart": "(650.0, 825.0)",
@@ -6997,6 +7191,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {
@@ -7110,7 +7305,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -7338,10 +7533,12 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371867572664804>",
+              "texture": "():<ImageTexture#-9223371950166898998>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
-              "eyesSeed": 571920
+              "eyesSeed": 571920,
+              "archive": false,
+              "arms": []
             }
           },
           "error": ""
@@ -7356,7 +7553,13 @@
         "score": 0,
         "dropped": 0,
         "events": [],
-        "hits": [],
+        "hits": [
+          {
+            "target": "m13",
+            "amount": 1,
+            "destroyed": false
+          }
+        ],
         "waves": {
           "localWaves": [],
           "globalWave": {
@@ -7458,6 +7661,11 @@
             {
               "type": "boss_activated",
               "frame": 0
+            },
+            {
+              "type": "beam_hit",
+              "frame": 1,
+              "target": "m13"
             }
           ]
         },
@@ -7467,6 +7675,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {
@@ -7580,7 +7789,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -7878,24 +8087,119 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371847205123899>",
+              "texture": "():<ImageTexture#-9223371866834466497>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
-              "eyesSeed": 570313
+              "eyesSeed": 570313,
+              "archive": false,
+              "arms": []
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371847087683385>",
+              "texture": "():<ImageTexture#-9223371866096269160>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
-              "eyesSeed": 570313
+              "eyesSeed": 570313,
+              "archive": false,
+              "arms": []
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371846970242874>",
+              "texture": "():<ImageTexture#-9223371865978828478>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
-              "eyesSeed": 570313
+              "eyesSeed": 570313,
+              "archive": false,
+              "arms": [
+                {
+                  "angle": -1.15666803047422,
+                  "scale": 0.790452261306533,
+                  "variant": "enemyHand_1",
+                  "handFrame": 1,
+                  "chain": {
+                    "animation": 42,
+                    "x": 8.04784134075319,
+                    "y": -18.3093486982488,
+                    "r": -1.15666803047422,
+                    "scale": 0.790452261306533,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "midX": 24.0,
+                    "midY": 0.0,
+                    "children": [
+                      {
+                        "animation": 42,
+                        "x": 51.0,
+                        "y": 8.0,
+                        "r": 0.703946119091577,
+                        "scale": 0.698,
+                        "scaleX": 1.0,
+                        "scaleY": 1.0,
+                        "midX": 24.0,
+                        "midY": 0.0,
+                        "children": [
+                          {
+                            "animation": 40,
+                            "x": 47.0,
+                            "y": 14.0,
+                            "r": 0.919755507114698,
+                            "scale": 1.0,
+                            "scaleX": 1.0,
+                            "scaleY": 1.0,
+                            "midX": 10.0,
+                            "midY": 2.0,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "angle": -0.925043804271213,
+                  "scale": 0.624457286432161,
+                  "variant": "enemyHand_1",
+                  "handFrame": 1,
+                  "chain": {
+                    "animation": 42,
+                    "x": 12.0359921760842,
+                    "y": -15.9729425071663,
+                    "r": -0.925043804271213,
+                    "scale": 0.624457286432161,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "midX": 24.0,
+                    "midY": 0.0,
+                    "children": [
+                      {
+                        "animation": 42,
+                        "x": 51.0,
+                        "y": 8.0,
+                        "r": 0.703946119091577,
+                        "scale": 0.698,
+                        "scaleX": 1.0,
+                        "scaleY": 1.0,
+                        "midX": 24.0,
+                        "midY": 0.0,
+                        "children": [
+                          {
+                            "animation": 40,
+                            "x": 47.0,
+                            "y": 14.0,
+                            "r": 0.919755507114698,
+                            "scale": 1.0,
+                            "scaleX": 1.0,
+                            "scaleY": 1.0,
+                            "midX": 10.0,
+                            "midY": 2.0,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           },
           "error": ""
@@ -7906,7 +8210,7 @@
             "id": "alien_spy",
             "kind": "spy",
             "position": [
-              50.0,
+              150.0,
               1225.0
             ],
             "bounds": 15.0,
@@ -7925,6 +8229,7 @@
             "rotation": 0.0,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 0,
             "delay": 0,
             "currentDelay": 0,
@@ -7946,7 +8251,7 @@
           {
             "type": "spy_spawned",
             "position": [
-              50.0,
+              150.0,
               1225.0
             ]
           }
@@ -8022,6 +8327,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -8057,6 +8363,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -8092,6 +8399,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -8127,6 +8435,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -8162,6 +8471,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -8197,6 +8507,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -8328,6 +8639,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {
@@ -8441,7 +8753,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -8739,24 +9051,119 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371828062320846>",
+              "texture": "():<ImageTexture#-9223371866834466497>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
-              "eyesSeed": 570313
+              "eyesSeed": 570313,
+              "archive": false,
+              "arms": []
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371827944880195>",
+              "texture": "():<ImageTexture#-9223371866096269160>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
-              "eyesSeed": 570313
+              "eyesSeed": 570313,
+              "archive": false,
+              "arms": []
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371827827439747>",
+              "texture": "():<ImageTexture#-9223371865978828478>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
-              "eyesSeed": 570313
+              "eyesSeed": 570313,
+              "archive": false,
+              "arms": [
+                {
+                  "angle": -1.15666803047422,
+                  "scale": 0.790452261306533,
+                  "variant": "enemyHand_1",
+                  "handFrame": 1,
+                  "chain": {
+                    "animation": 42,
+                    "x": 8.04784134075319,
+                    "y": -18.3093486982488,
+                    "r": -1.15666803047422,
+                    "scale": 0.790452261306533,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "midX": 24.0,
+                    "midY": 0.0,
+                    "children": [
+                      {
+                        "animation": 42,
+                        "x": 51.0,
+                        "y": 8.0,
+                        "r": 0.703946119091577,
+                        "scale": 0.698,
+                        "scaleX": 1.0,
+                        "scaleY": 1.0,
+                        "midX": 24.0,
+                        "midY": 0.0,
+                        "children": [
+                          {
+                            "animation": 40,
+                            "x": 47.0,
+                            "y": 14.0,
+                            "r": 0.919755507114698,
+                            "scale": 1.0,
+                            "scaleX": 1.0,
+                            "scaleY": 1.0,
+                            "midX": 10.0,
+                            "midY": 2.0,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "angle": -0.925043804271213,
+                  "scale": 0.624457286432161,
+                  "variant": "enemyHand_1",
+                  "handFrame": 1,
+                  "chain": {
+                    "animation": 42,
+                    "x": 12.0359921760842,
+                    "y": -15.9729425071663,
+                    "r": -0.925043804271213,
+                    "scale": 0.624457286432161,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "midX": 24.0,
+                    "midY": 0.0,
+                    "children": [
+                      {
+                        "animation": 42,
+                        "x": 51.0,
+                        "y": 8.0,
+                        "r": 0.703946119091577,
+                        "scale": 0.698,
+                        "scaleX": 1.0,
+                        "scaleY": 1.0,
+                        "midX": 24.0,
+                        "midY": 0.0,
+                        "children": [
+                          {
+                            "animation": 40,
+                            "x": 47.0,
+                            "y": 14.0,
+                            "r": 0.919755507114698,
+                            "scale": 1.0,
+                            "scaleX": 1.0,
+                            "scaleY": 1.0,
+                            "midX": 10.0,
+                            "midY": 2.0,
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           },
           "error": ""
@@ -8767,8 +9174,8 @@
             "id": "alien_spy",
             "kind": "spy",
             "position": [
-              50.0,
-              1225.0
+              350.0,
+              1045.0
             ],
             "bounds": 15.0,
             "hp": 8,
@@ -8786,14 +9193,15 @@
             "rotation": 0.0,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 0,
             "delay": 0,
             "currentDelay": 0,
             "age": 40,
-            "phase": 0,
-            "target": "",
-            "headVisible": true,
-            "attachedFrames": 0
+            "phase": 2,
+            "target": "m12",
+            "headVisible": false,
+            "attachedFrames": 4
           }
         ],
         "enemyCount": 0,
@@ -8807,7 +9215,7 @@
           {
             "type": "spy_spawned",
             "position": [
-              50.0,
+              150.0,
               1225.0
             ]
           },
@@ -8819,6 +9227,10 @@
             ],
             "target": "m6",
             "bulletType": 6
+          },
+          {
+            "type": "spy_attached",
+            "target": "m12"
           }
         ],
         "hits": [
@@ -8828,17 +9240,7 @@
             "destroyed": false
           },
           {
-            "target": "m8",
-            "amount": 2,
-            "destroyed": false
-          },
-          {
-            "target": "m11",
-            "amount": 2,
-            "destroyed": false
-          },
-          {
-            "target": "m7",
+            "target": "m3",
             "amount": 3,
             "destroyed": false
           },
@@ -8848,7 +9250,7 @@
             "destroyed": false
           },
           {
-            "target": "m7",
+            "target": "m3",
             "amount": 3,
             "destroyed": false
           },
@@ -8860,36 +9262,6 @@
           {
             "target": "m11",
             "amount": 2,
-            "destroyed": false
-          },
-          {
-            "target": "m7",
-            "amount": 3,
-            "destroyed": false
-          },
-          {
-            "target": "m7",
-            "amount": 3,
-            "destroyed": false
-          },
-          {
-            "target": "m7",
-            "amount": 3,
-            "destroyed": false
-          },
-          {
-            "target": "m8",
-            "amount": 2,
-            "destroyed": true
-          },
-          {
-            "target": "m11",
-            "amount": 2,
-            "destroyed": false
-          },
-          {
-            "target": "m7",
-            "amount": 3,
             "destroyed": false
           }
         ],
@@ -8963,6 +9335,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -8998,6 +9371,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -9033,6 +9407,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -9068,6 +9443,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -9103,6 +9479,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -9138,6 +9515,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -9147,7 +9525,7 @@
                 -180.0,
                 0.0
               ],
-              "attackDelay": 123,
+              "attackDelay": 127,
               "level": 7
             }
           ],
@@ -9267,24 +9645,9 @@
               "target": "m7"
             },
             {
-              "type": "ray_hit",
-              "frame": 1,
-              "target": "m8"
-            },
-            {
-              "type": "ray_hit",
-              "frame": 1,
-              "target": "m11"
-            },
-            {
               "type": "beam_hit",
-              "frame": 6,
-              "target": "m7"
-            },
-            {
-              "type": "beam_hit",
-              "frame": 11,
-              "target": "m7"
+              "frame": 1,
+              "target": "m3"
             },
             {
               "type": "lair_shot",
@@ -9294,48 +9657,23 @@
             },
             {
               "type": "beam_hit",
-              "frame": 16,
+              "frame": 19,
               "target": "m7"
             },
             {
+              "type": "beam_hit",
+              "frame": 22,
+              "target": "m3"
+            },
+            {
               "type": "ray_hit",
-              "frame": 17,
+              "frame": 39,
               "target": "m8"
             },
             {
               "type": "ray_hit",
-              "frame": 17,
+              "frame": 39,
               "target": "m11"
-            },
-            {
-              "type": "beam_hit",
-              "frame": 21,
-              "target": "m7"
-            },
-            {
-              "type": "beam_hit",
-              "frame": 26,
-              "target": "m7"
-            },
-            {
-              "type": "beam_hit",
-              "frame": 31,
-              "target": "m7"
-            },
-            {
-              "type": "ray_hit",
-              "frame": 33,
-              "target": "m8"
-            },
-            {
-              "type": "ray_hit",
-              "frame": 33,
-              "target": "m11"
-            },
-            {
-              "type": "beam_hit",
-              "frame": 36,
-              "target": "m7"
             }
           ]
         },
@@ -9345,6 +9683,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {
@@ -9458,7 +9797,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer.update : dégâts si déplacement > sqrt(50), rayon 30",
+              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
               "note": ""
             },
             {
@@ -9884,24 +10223,62 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371821301102494>",
+              "texture": "():<ImageTexture#-9223371907384998317>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
-              "eyesSeed": 568873
+              "eyesSeed": 568873,
+              "archive": false,
+              "arms": []
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371821183661988>",
+              "texture": "():<ImageTexture#-9223371904448985160>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
-              "eyesSeed": 568873
+              "eyesSeed": 568873,
+              "archive": false,
+              "arms": []
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371821066221491>",
+              "texture": "():<ImageTexture#-9223371903710787741>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
-              "eyesSeed": 568873
+              "eyesSeed": 568873,
+              "archive": false,
+              "arms": [
+                {
+                  "angle": -1.49083888474557,
+                  "scale": 0.995477386934673,
+                  "variant": "enemyHand_4",
+                  "handFrame": 1,
+                  "chain": {
+                    "animation": 42,
+                    "x": 1.59744544117931,
+                    "y": -19.9361021281106,
+                    "r": -1.49083888474557,
+                    "scale": 0.995477386934673,
+                    "scaleX": 1.0,
+                    "scaleY": 1.0,
+                    "midX": 24.0,
+                    "midY": 0.0,
+                    "children": [
+                      {
+                        "animation": 40,
+                        "x": 46.0,
+                        "y": 11.0,
+                        "r": 1.62911211629206,
+                        "scale": 1.0,
+                        "scaleX": 1.0,
+                        "scaleY": 1.0,
+                        "midX": 10.0,
+                        "midY": 2.0,
+                        "children": []
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           },
           "error": ""
@@ -9912,7 +10289,7 @@
             "id": "alien_spy",
             "kind": "spy",
             "position": [
-              800.0,
+              850.0,
               2825.0
             ],
             "bounds": 15.0,
@@ -9931,6 +10308,7 @@
             "rotation": 3.14159265358979,
             "shooter": false,
             "kamikaze": false,
+            "farmBoss": false,
             "damage": 0,
             "delay": 0,
             "currentDelay": 0,
@@ -9952,7 +10330,7 @@
           {
             "type": "spy_spawned",
             "position": [
-              800.0,
+              850.0,
               2825.0
             ]
           }
@@ -10028,6 +10406,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -10063,6 +10442,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -10098,6 +10478,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -10133,6 +10514,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -10168,6 +10550,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -10203,6 +10586,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -10238,6 +10622,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -10273,6 +10658,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -10308,6 +10694,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -10343,6 +10730,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -10378,6 +10766,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 169,
               "currentDelay": 0,
@@ -10413,6 +10802,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -10448,6 +10838,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 1,
               "delay": 140,
               "currentDelay": 0,
@@ -10483,6 +10874,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -10518,6 +10910,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -10553,6 +10946,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -10588,6 +10982,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "farmBoss": false,
               "damage": 0,
               "delay": 1000,
               "currentDelay": 0,
@@ -10846,6 +11241,7 @@
         },
         "waveBanner": "",
         "waveBannerFrames": 0,
+        "farm": {},
         "error": ""
       },
       "objective": {

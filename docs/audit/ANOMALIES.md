@@ -1,7 +1,7 @@
 # Anomalies, corrections et reports
 
-Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
-**P2** moyen, **P3** mineur ou limite de validation.
+Version **0.10.0-step10**, état au **15 décembre 2026**. Priorités : **P0**
+bloquant, **P1** important, **P2** moyen, **P3** mineur ou limite de validation.
 
 ## 1. Corrections historiques conservées
 
@@ -13,7 +13,7 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 - **Cause** : `GameController.damage_ship_module()` appelait `module.stat()`,
   méthode de `ShipModule` absente du module runtime.
 - **Correction** : `float(module.weapon_range)`.
-- **Validation actuelle** : `--verify-game` 480/480 ; l'erreur n'apparaît plus.
+- **Validation actuelle** : `--verify-game` 847/847 ; l'erreur n'apparaît plus.
 
 ### ANO-02 — Principal corrompu après restauration `.bak`
 
@@ -22,7 +22,7 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
   principal restait corrompu et la récupération se répétait.
 - **Correction** : `_rewrite_recovered_save()` réécrit le principal via `.tmp`
   sans supprimer le `.bak`.
-- **Validation actuelle** : `--verify-progress` 267/267, corruption réelle et
+- **Validation actuelle** : `--verify-progress` 308/308, corruption réelle et
   secours conservé.
 
 ### ANO-03 — Cycles de références dans l'audit des niveaux
@@ -51,25 +51,27 @@ Version **0.10.0-step10**. Priorités : **P0** bloquant, **P1** important,
 
 | ID | Problème / différence | Priorité | État | Justification ou prochaine action |
 | --- | --- | :---: | --- | --- |
-| ANO-R01 | `details`, `recordsRoom` absents | P2 | ouvert | systèmes non reconstruits ; ne pas ajouter un décor seul |
+| ANO-R01 | `details`, `recordsRoom` | P2 | résolu (hors Google Play) | scènes et routes livrées, fiche planète, records locaux, musique 41 jouée, captures |
 | ANO-R02 | Modules premium et paquets de cristaux absents | P2 | ouvert | IAP Google/Apple non reproductible localement |
-| ANO-R03 | Niveaux de modules 11–20 non proposés | P2 | ouvert | catalogue plafonné à 10 ; données de récompense à étendre |
-| ANO-R04 | Animations de trophées/notifications absentes | P3 | partiel | écran et compteurs fonctionnels ; auto-scroll, étoiles et son non rejoués |
-| ANO-R05 | Langue EN/RU non sélectionnable | P3 | ouvert | textes présents, sélecteur absent |
-| ANO-R06 | Terrain, RNG, trajectoires de boss et glow approximés | P2 | ouvert | preuves AS3 insuffisantes pour une identité exacte |
+| ANO-R03 | Niveaux de modules 11–20 | P2 | résolu (règles AS3) | armes 10/15/30 jusqu'à 20, module 50 jusqu'à 38 ; autres types à 10 maximum (grappin relevé de 3 à 10), récompenses 3 pour `57`, 2 pour `55`, 1 pour `56` |
+| ANO-R04 | Animations de trophées et notifications | P3 | résolu (logique) | auto-scroll, étoiles, son 1 et notification livrés ; notification Android non testée sur appareil |
+| ANO-R05 | Langue EN/RU non sélectionnable | P3 | résolu (sélecteur + overlay) | sélecteur EN/FR/RU menu et réglages ; `Data/ui_texts.json` (156 clés EN/FR/RU) couvre boutique, records, victoire, Faille et portail ; hangar et atelier encore partiellement codés en dur |
+| ANO-R06 | Terrain, RNG, rendu de boss et glow approximés | P2 | partiel | rayons et bras alignés AS3 ; faisceaux à oscillation lente autour du cœur (période ~177 frames, timings des timelines approchés), collision et cadence testées ; restent terrain fBm, RNG variante B et glow, sans vidéo de comparaison |
 | ANO-R07 | Aucun test Android physique/émulateur | P1 (validation) | bloqué | pas d'appareil, pas d'émulateur, hyperviseur absent |
-| ANO-R08 | 2 sons incomplets (1, 41), 1 incertain (39), 1 inutilisé (62) | P3 | documenté | conservation des ressources ; 26/38/56 et 58/60/61 joués |
-| ANO-R09 | Avertissements ObjectDB des suites de test | P3 | documenté | 247 `--verify-game`, 97 `--verify-audio`, 1 RID `DummyTexture` ; `--verify-screens` propre ; audit propre |
+| ANO-R08 | 1 son incertain (39), 1 inutilisé (62) | P3 | documenté | son 1 joué avec l'animation de trophée, son 41 avec `details`, 58/60/61 dans `GameScreen`, 26/38/56 sur les modules à bouton |
+| ANO-R09 | Avertissements ObjectDB des suites de test | P3 | résolu | `--verify-game`, `--verify-audio` et `--verify-enemies` sans instance ObjectDB, RID ni ressource restante ; `--verify-screens` et audit propres |
 | ANO-R10 | Session humaine complète non jouée | P2 (validation) | non fait | aucune automatisation ne remplace un parcours |
 | ANO-R11 | Pas de vidéo originale de gameplay | P2 (validation) | bloqué | comparaison temporelle impossible |
 | ANO-R12 | FPS/mémoire/chauffe non instrumentés | P3 | non fait | nécessite profiler/appareil |
-| ANO-R13 | Exe non signé, APK release/debug et AAB courant avec clé de test | P3 | documenté | pas de certificat de production fourni |
-| ANO-R14 | `GameplayScene.reset()` final absent de `winroom` | P2 | ouvert | l'AS3 efface la progression de partie ; décision destructive à expliciter |
-| ANO-R15 | Scripts de test compilés dans les exports | P3 | documenté | `main.gd` les précharge ; build release séparé recommandé |
+| ANO-R13 | Exe non signé ; APK et AAB présents avec clé de test (pas d'APK debug) | P3 | documenté | aucun certificat de production fourni ; build Windows release du 15 décembre 2026 non signé |
+| ANO-R14 | `GameplayScene.reset()` final après `winroom` | P2 | résolu | reset appliqué et persisté par `winroom`, trophées permanents conservés, reprise après kill couverte |
+| ANO-R15 | Scripts de test compilés dans les exports | P3 | résolu | `main.gd` charge les suites à la demande ; presets release Windows et AAB excluent tests et outils de dev |
 
 ## 4. Priorisation finale
 
-Aucune anomalie **P0** de code n'est connue sur Windows. Les P1 restantes
-concernent la validation Android (ANO-R07) et des systèmes/écrans non
-reproduits (ANO-R01, ANO-R02). Le projet est consolidé au sens d'une version
-Windows stable et documentée, pas au sens d'une parité totale avec l'APK.
+Aucune anomalie **P0** de code n'est connue sur Windows. La P1 restante
+concerne la validation Android réelle (ANO-R07). Les P2 restantes sont l'IAP
+et le classement Google Play (ANO-R02), la recette manuelle (ANO-R10) et les
+approximations sans vidéo de référence (ANO-R06/ANO-R11). Le projet est
+consolidé comme version Windows stable et documentée, pas comme une parité
+totale avec l'APK.

@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 839,
+  "checks": 847,
   "failures": 0,
-  "cases": 39,
+  "cases": 40,
   "failureDetails": [],
   "caseResults": [
     {
@@ -113,6 +113,11 @@
     {
       "case": "ressources et grappin",
       "checks": 14,
+      "ok": true
+    },
+    {
+      "case": "objets hors des bordures",
+      "checks": 8,
       "ok": true
     },
     {

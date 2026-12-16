@@ -59,6 +59,11 @@ var _press_position := Vector2.ZERO
 var _press_key := ""
 var _touch_active := false
 var _time := 0.0
+## Dernière image d'animation (anneau de surbrillance / vaisseau, 8 img/s) :
+## la carte ne se redessine plus à chaque image quand rien ne bouge, seulement
+## pendant un glissement, son élan ou un changement de frame animée.
+var _last_animation_frame := -1
+const ANIMATION_FRAME_RATE := 8.0
 var _panning := false
 var _pan_last := Vector2.ZERO
 var _pan_velocity := Vector2.ZERO
@@ -215,16 +220,23 @@ func selected_node() -> Dictionary:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var dirty := false
 	if not _panning:
 		var before := _scroll_position()
 		if _pan_velocity.length() > PAN_MIN_SPEED:
 			view_offset += _pan_velocity * delta
 			_pan_velocity *= exp(-PAN_FRICTION * delta)
 			_clamp_view()
+			dirty = true
 		else:
 			_pan_velocity = Vector2.ZERO
 		_advance_grid_shift(before)
-	queue_redraw()
+	var animation_frame := int(_time * ANIMATION_FRAME_RATE)
+	if animation_frame != _last_animation_frame:
+		_last_animation_frame = animation_frame
+		dirty = true
+	if dirty:
+		queue_redraw()
 
 
 func _now() -> float:
@@ -437,6 +449,7 @@ func _begin_press(position: Vector2) -> void:
 	_pan_last = position
 	_pan_velocity = Vector2.ZERO
 	_last_motion = _now()
+	queue_redraw()
 
 
 func _end_press(position: Vector2) -> void:

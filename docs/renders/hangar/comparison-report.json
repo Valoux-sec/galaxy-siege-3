@@ -6,34 +6,34 @@
   },
   "overlayZones": {
     "grille 9 x 5": [
-      245,
-      75,
-      470,
-      270
+      235,
+      60,
+      490,
+      310
+    ],
+    "portée": [
+      190,
+      0,
+      460,
+      392
     ],
     "stock": [
       0,
-      30,
-      210,
-      340
-    ],
-    "description": [
-      175,
-      390,
-      430,
-      90
+      18,
+      182,
+      350
     ],
     "compteurs": [
-      295,
-      10,
-      770,
+      180,
+      0,
+      640,
       70
     ],
-    "libellé LAUNCH": [
-      680,
-      420,
-      810,
-      465
+    "description et commandes": [
+      0,
+      355,
+      820,
+      125
     ]
   },
   "configurations": {
@@ -41,47 +41,47 @@
       "description": "Défaut : CABIN + GRABBER + FUEL, stock RIFFLE/GRABBER",
       "rendered": "docs\\renders\\hangar\\hangar-default.png",
       "full": {
-        "meanAbs": 8.5106,
-        "pctOver8": 14.841,
-        "pctOver16": 10.441,
-        "maxChannel": 255
+        "meanAbs": 1.3011,
+        "pctOver8": 1.928,
+        "pctOver16": 1.899,
+        "maxChannel": 233
       },
       "outsideOverlay": {
-        "meanAbs": 0.1414,
-        "pctOver8": 0.481,
-        "pctOver16": 0.091,
-        "maxChannel": 255
+        "meanAbs": 0.0,
+        "pctOver8": 0.0,
+        "pctOver16": 0.0,
+        "maxChannel": 0
       },
       "zones": {
         "grille 9 x 5": {
-          "meanAbs": 21.4918,
-          "pctOver8": 38.255,
-          "pctOver16": 27.058,
-          "maxChannel": 255
+          "meanAbs": 0.3715,
+          "pctOver8": 0.416,
+          "pctOver16": 0.416,
+          "maxChannel": 219
+        },
+        "portée": {
+          "meanAbs": 0.3361,
+          "pctOver8": 0.413,
+          "pctOver16": 0.411,
+          "maxChannel": 219
         },
         "stock": {
-          "meanAbs": 3.0446,
-          "pctOver8": 5.997,
-          "pctOver16": 4.714,
-          "maxChannel": 255
-        },
-        "description": {
-          "meanAbs": 4.9003,
-          "pctOver8": 5.047,
-          "pctOver16": 4.132,
-          "maxChannel": 255
+          "meanAbs": 0.0,
+          "pctOver8": 0.0,
+          "pctOver16": 0.0,
+          "maxChannel": 0
         },
         "compteurs": {
-          "meanAbs": 2.4522,
-          "pctOver8": 2.551,
-          "pctOver16": 2.013,
-          "maxChannel": 241
+          "meanAbs": 0.0,
+          "pctOver8": 0.0,
+          "pctOver16": 0.0,
+          "maxChannel": 0
         },
-        "libellé LAUNCH": {
-          "meanAbs": 0.0736,
-          "pctOver8": 0.099,
-          "pctOver16": 0.093,
-          "maxChannel": 183
+        "description et commandes": {
+          "meanAbs": 4.4455,
+          "pctOver8": 6.787,
+          "pctOver16": 6.677,
+          "maxChannel": 233
         }
       },
       "outsideOverlayOk": true
@@ -90,47 +90,47 @@
       "description": "Démo : 10 modules, armes, bouclier, réacteur",
       "rendered": "docs\\renders\\hangar\\hangar-demo.png",
       "full": {
-        "meanAbs": 10.27,
-        "pctOver8": 17.012,
-        "pctOver16": 12.481,
-        "maxChannel": 255
+        "meanAbs": 10.1484,
+        "pctOver8": 36.592,
+        "pctOver16": 35.246,
+        "maxChannel": 247
       },
       "outsideOverlay": {
-        "meanAbs": 0.1653,
-        "pctOver8": 0.659,
-        "pctOver16": 0.238,
-        "maxChannel": 255
+        "meanAbs": 0.0,
+        "pctOver8": 0.0,
+        "pctOver16": 0.0,
+        "maxChannel": 0
       },
       "zones": {
         "grille 9 x 5": {
-          "meanAbs": 23.786,
-          "pctOver8": 39.607,
-          "pctOver16": 28.485,
-          "maxChannel": 255
-        },
-        "stock": {
-          "meanAbs": 7.1857,
-          "pctOver8": 12.738,
-          "pctOver16": 10.992,
-          "maxChannel": 255
-        },
-        "description": {
-          "meanAbs": 7.1019,
-          "pctOver8": 7.646,
-          "pctOver16": 6.45,
-          "maxChannel": 255
-        },
-        "compteurs": {
-          "meanAbs": 2.6596,
-          "pctOver8": 3.137,
-          "pctOver16": 2.506,
+          "meanAbs": 17.8607,
+          "pctOver8": 77.493,
+          "pctOver16": 75.912,
           "maxChannel": 241
         },
-        "libellé LAUNCH": {
-          "meanAbs": 0.0736,
-          "pctOver8": 0.099,
-          "pctOver16": 0.093,
-          "maxChannel": 183
+        "portée": {
+          "meanAbs": 18.2238,
+          "pctOver8": 73.787,
+          "pctOver16": 72.016,
+          "maxChannel": 243
+        },
+        "stock": {
+          "meanAbs": 2.4874,
+          "pctOver8": 3.948,
+          "pctOver16": 3.385,
+          "maxChannel": 247
+        },
+        "compteurs": {
+          "meanAbs": 8.9062,
+          "pctOver8": 22.842,
+          "pctOver16": 20.924,
+          "maxChannel": 243
+        },
+        "description et commandes": {
+          "meanAbs": 7.3218,
+          "pctOver8": 17.644,
+          "pctOver16": 15.704,
+          "maxChannel": 238
         }
       },
       "outsideOverlayOk": true
@@ -139,47 +139,47 @@
       "description": "Catalogue : les 17 types, port 45",
       "rendered": "docs\\renders\\hangar\\hangar-catalogue.png",
       "full": {
-        "meanAbs": 20.3437,
-        "pctOver8": 30.557,
-        "pctOver16": 29.817,
-        "maxChannel": 255
+        "meanAbs": 12.7925,
+        "pctOver8": 34.117,
+        "pctOver16": 31.729,
+        "maxChannel": 247
       },
       "outsideOverlay": {
-        "meanAbs": 0.1442,
-        "pctOver8": 0.5,
-        "pctOver16": 0.104,
-        "maxChannel": 255
+        "meanAbs": 0.0,
+        "pctOver8": 0.0,
+        "pctOver16": 0.0,
+        "maxChannel": 0
       },
       "zones": {
         "grille 9 x 5": {
-          "meanAbs": 58.9983,
-          "pctOver8": 89.314,
-          "pctOver16": 89.005,
-          "maxChannel": 255
+          "meanAbs": 27.1634,
+          "pctOver8": 76.41,
+          "pctOver16": 71.545,
+          "maxChannel": 247
+        },
+        "portée": {
+          "meanAbs": 22.1895,
+          "pctOver8": 61.33,
+          "pctOver16": 58.255,
+          "maxChannel": 247
         },
         "stock": {
-          "meanAbs": 0.2356,
-          "pctOver8": 0.394,
-          "pctOver16": 0.081,
-          "maxChannel": 230
-        },
-        "description": {
-          "meanAbs": 7.1177,
-          "pctOver8": 6.889,
-          "pctOver16": 5.912,
-          "maxChannel": 255
+          "meanAbs": 2.2787,
+          "pctOver8": 4.743,
+          "pctOver16": 4.479,
+          "maxChannel": 195
         },
         "compteurs": {
-          "meanAbs": 2.6709,
-          "pctOver8": 3.091,
-          "pctOver16": 2.44,
-          "maxChannel": 241
+          "meanAbs": 6.5764,
+          "pctOver8": 22.558,
+          "pctOver16": 21.799,
+          "maxChannel": 242
         },
-        "libellé LAUNCH": {
-          "meanAbs": 0.0736,
-          "pctOver8": 0.099,
-          "pctOver16": 0.093,
-          "maxChannel": 183
+        "description et commandes": {
+          "meanAbs": 5.1537,
+          "pctOver8": 7.512,
+          "pctOver16": 6.012,
+          "maxChannel": 246
         }
       },
       "outsideOverlayOk": true
@@ -187,8 +187,8 @@
   },
   "ok": true,
   "notes": [
-    "La référence statique omet le vaisseau, la grille et les modules runtime.",
-    "Le contrôle automatique porte sur le décor hors zones d'overlay.",
+    "La référence est le rendu de la route hangar sans module sélectionné.",
+    "Le contrôle automatique porte sur le décor hors zones d'overlay (HUD, grille, portée).",
     "Les écarts pleine image mesurent l'apport runtime, pas une régression du décor."
   ]
 }

@@ -155,18 +155,20 @@ func _draw() -> void:
 		return
 	# Le dessin est fait dans le stage : le HUD et les cartes suivent le même
 	# cadrage 820 x 480 que le reste du jeu.
-	draw_set_transform(_stage.position, 0.0, _stage.scale)
+	var canvas = _paint_canvas()
+	canvas.draw_set_transform(_stage.position, 0.0, _stage.scale)
 	_draw_background()
 	_draw_header()
 	_draw_cards()
 	_draw_footer()
 	_draw_notice()
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_background() -> void:
+	var canvas = _paint_canvas()
 	var stage_size := Vector2(App.STAGE_SIZE)
-	draw_rect(Rect2(Vector2.ZERO, stage_size), Color("#050912"))
+	canvas.draw_rect(Rect2(Vector2.ZERO, stage_size), Color("#050912"))
 	if _background_texture != null:
 		var texture_size := _background_texture.get_size()
 		if texture_size.x > 0.0 and texture_size.y > 0.0:
@@ -175,10 +177,14 @@ func _draw_background() -> void:
 			var cover := maxf(stage_size.x / texture_size.x, stage_size.y / texture_size.y)
 			var source_size := stage_size / cover
 			var source_position := (texture_size - source_size) * 0.5
-			draw_texture_rect_region(_background_texture, Rect2(Vector2.ZERO, stage_size),
+			canvas.draw_texture_rect_region(_background_texture, Rect2(Vector2.ZERO, stage_size),
 				Rect2(source_position, source_size))
 	# Voile sombre : le décor du hangar reste lisible sous les panneaux.
-	draw_rect(Rect2(Vector2.ZERO, stage_size), Color(0.02, 0.04, 0.08, 0.38))
+	canvas.draw_rect(Rect2(Vector2.ZERO, stage_size), Color(0.02, 0.04, 0.08, 0.38))
+
+
+static func _t(key: String) -> String:
+	return DataStore.get_text(key, "default")
 
 
 func _draw_header() -> void:
@@ -192,14 +198,14 @@ func _draw_header() -> void:
 	# Titre : même panneau que les chips du hangar, à la place du stock.
 	_draw_panel(TITLE_RECT, HUD_FILL_SOFT, HUD_BORDER, 8)
 	_draw_hud_icon("crystal", Vector2(34, 24), 6.5, HUD_GOLD)
-	_hud_text(Vector2(46, 21), "FAILLE", 11, HUD_GOLD)
-	_hud_text(Vector2(46, 33), "DE CRISTAUX", 7, _hud_tint(HUD_GOLD, 0.6))
+	_hud_text(Vector2(46, 21), _t("UI_FARM_PORTAL_TITLE"), 11, HUD_GOLD, 132)
+	_hud_text(Vector2(46, 33), _t("UI_FARM_PORTAL_SUBTITLE"), 7, _hud_tint(HUD_GOLD, 0.6), 132)
 
 	# Badge de statut, pas un bouton : le chip FAILLE doré du hangar ouvre la
 	# Faille, ici on y est déjà.
 	_draw_panel(MODE_RECT, HUD_FILL_SOFT, HUD_BORDER, 8)
 	_draw_hud_icon("star", Vector2(202, 24), 6.0, HUD_ACCENT)
-	_hud_text(Vector2(214, 25), "SÉPARÉ", 8, HUD_ACCENT, 62)
+	_hud_text(Vector2(214, 25), _t("UI_FARM_SEPARATE"), 8, HUD_ACCENT, 62)
 
 	# Compteurs de ressources : mêmes icônes et mêmes valeurs que le hangar.
 	_draw_resource_chip(TOP_FUEL_RECT, "fuel", str(int(totals["fuel"])), HUD_FUEL)
@@ -212,13 +218,13 @@ func _draw_header() -> void:
 	# au hangar pour cela.
 	_draw_panel(SHIP_LEVEL_RECT, HUD_FILL_SOFT, _hud_tint(HUD_ACCENT, 0.3), 9)
 	_draw_hud_icon("rocket", Vector2(542, 24), 7.0, HUD_ACCENT)
-	_hud_text(Vector2(556, 21), "VAISSEAU", 7, HUD_MUTED, 70)
-	_hud_text(Vector2(556, 34), "NIV. %d" % maxi(1, level), 13, HUD_ACCENT, 70)
+	_hud_text(Vector2(556, 19), _t("UI_FARM_SHIP"), 7, HUD_MUTED, 70)
+	_hud_text(Vector2(556, 34), _t("UI_FARM_SHIP_LEVEL") % maxi(1, level), 12, HUD_ACCENT, 70)
 
 	# Cristaux : même chip que le hangar.
 	_draw_panel(CRYSTAL_RECT, HUD_FILL_SOFT, _hud_tint(HUD_GOLD, 0.3), 9)
 	_draw_hud_icon("crystal", Vector2(655, 24), 7.5, HUD_GOLD)
-	_hud_text(Vector2(668, 21), "CRISTAUX", 8, _hud_tint(HUD_GOLD, 0.6), 62)
+	_hud_text(Vector2(668, 21), _t("UI_FARM_PORTAL_CRYSTALS"), 8, _hud_tint(HUD_GOLD, 0.6), 62)
 	_hud_text(Vector2(668, 24), str(crystals), 13, HUD_GOLD, 134,
 		HORIZONTAL_ALIGNMENT_RIGHT)
 
@@ -226,100 +232,104 @@ func _draw_header() -> void:
 	_draw_panel(PLANET_RECT, HUD_FILL_DIM,
 		_hud_tint(HUD_BORDER, 0.22), 8)
 	_draw_hud_icon("crystal", Vector2(32, 54), 5.5, HUD_ACCENT)
-	_hud_text(Vector2(46, 58), "SECTEUR HORS CAMPAGNE", 10, HUD_MUTED, 226)
+	_hud_text(Vector2(46, 58), _t("UI_FARM_SECTOR"), 10, HUD_MUTED, 226)
 
 	_draw_panel(BEST_RECT, HUD_FILL_SOFT, _hud_tint(HUD_GOLD, 0.3), 8)
 	_draw_hud_icon("star", Vector2(300, 54), 5.5, HUD_GOLD)
-	_hud_text(Vector2(312, 58), "RECORD", 8, _hud_tint(HUD_GOLD, 0.6), 80)
-	_hud_text(Vector2(312, 58), "VAGUE %d · COMBO x%d" % [best_wave, best_combo], 9,
+	_hud_text(Vector2(312, 58), _t("UI_FARM_RECORD"), 8, _hud_tint(HUD_GOLD, 0.6), 80)
+	_hud_text(Vector2(312, 58), _t("UI_FARM_RECORD_VALUE") % [best_wave, best_combo], 9,
 		HUD_GOLD, 160, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _draw_cards() -> void:
+	var canvas = _paint_canvas()
 	var font := HangarAssets.font()
 	_draw_panel(LEFT_CARD, HUD_FILL, HUD_BORDER, 10)
 	_draw_panel(RIGHT_CARD, HUD_FILL, HUD_BORDER, 10)
-	draw_line(Vector2(LEFT_CARD.position.x + 10, LEFT_CARD.position.y + 2),
+	canvas.draw_line(Vector2(LEFT_CARD.position.x + 10, LEFT_CARD.position.y + 2),
 		Vector2(LEFT_CARD.end.x - 10, LEFT_CARD.position.y + 2),
 		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
-	draw_line(Vector2(RIGHT_CARD.position.x + 10, RIGHT_CARD.position.y + 2),
+	canvas.draw_line(Vector2(RIGHT_CARD.position.x + 10, RIGHT_CARD.position.y + 2),
 		Vector2(RIGHT_CARD.end.x - 10, RIGHT_CARD.position.y + 2),
 		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
 
 	# Carte gauche : récit et état du vaisseau.
-	_hud_text(Vector2(40, 102), "LA FAILLE", 14, HUD_ACCENT)
-	draw_multiline_string(font, Vector2(40, 128),
-		"Une brèche isolée, loin des planètes. Les aliens y arrivent sans fin.\n"
-		+ "Reste tant que la série monte, puis extrais-toi avant que la coque cède.",
+	_hud_text(Vector2(40, 102), _t("UI_FARM_HEADING"), 14, HUD_ACCENT, 340)
+	canvas.draw_multiline_string(font, Vector2(40, 128), _t("UI_FARM_DESC"),
 		HORIZONTAL_ALIGNMENT_LEFT, 340, 11, 4, Color(0.78, 0.88, 0.92, 0.93))
-	draw_line(Vector2(40, 196), Vector2(360, 196), _hud_tint(HUD_BORDER, 0.22),
+	canvas.draw_line(Vector2(40, 196), Vector2(360, 196), _hud_tint(HUD_BORDER, 0.22),
 		1.0, true)
-	_hud_text(Vector2(40, 218), "TON VAISSEAU", 9, HUD_MUTED)
-	_hud_text(Vector2(40, 246), "NIVEAU %d" % (state.ship_level if state != null else 1),
-		18, HUD_TEXT)
-	_hud_text(Vector2(40, 267), "%d cristaux" % (state.crystals if state != null else 0),
-		11, Color(0.62, 0.8, 0.94, 0.9))
-	_hud_text(Vector2(40, 285), "Runs : %d  ·  Butin total : %d" % [
+	_hud_text(Vector2(40, 218), _t("UI_FARM_YOUR_SHIP"), 9, HUD_MUTED, 340)
+	_hud_text(Vector2(40, 246),
+		_t("UI_FARM_SHIP_LEVEL_LONG") % (state.ship_level if state != null else 1),
+		18, HUD_TEXT, 340)
+	_hud_text(Vector2(40, 267),
+		_t("UI_FARM_CRYSTALS_COUNT") % (state.crystals if state != null else 0),
+		11, Color(0.62, 0.8, 0.94, 0.9), 340)
+	_hud_text(Vector2(40, 285), _t("UI_FARM_RUNS_TOTAL") % [
 		state.farm_runs if state != null else 0,
 		state.farm_total_crystals if state != null else 0],
-		9, HUD_MUTED)
-	draw_line(Vector2(40, 304), Vector2(360, 304), _hud_tint(HUD_BORDER, 0.22),
+		9, HUD_MUTED, 340)
+	canvas.draw_line(Vector2(40, 304), Vector2(360, 304), _hud_tint(HUD_BORDER, 0.22),
 		1.0, true)
-	_hud_text(Vector2(40, 324), "CONSEIL", 8, HUD_GOLD)
-	_hud_text(Vector2(40, 342), "Améliore ton vaisseau au hangar avant de lancer.",
+	_hud_text(Vector2(40, 324), _t("UI_FARM_TIP_TITLE"), 8, HUD_GOLD, 340)
+	_hud_text(Vector2(40, 342), _t("UI_FARM_TIP_TEXT"),
 		9, HUD_MUTED, 340)
 
 	# Carte droite : les règles économiques, sans ambiguïté.
-	_hud_text(Vector2(432, 102), "RÈGLES DE LA FAILLE", 14, HUD_ACCENT)
+	_hud_text(Vector2(432, 102), _t("UI_FARM_RULES_TITLE"), 14, HUD_ACCENT, 348)
 	var lines := [
-		["VAGUES", "Infinies. Difficulté croissante puis plafonnée."],
-		["EXTRAIRE", "%d %% du butin + bonus de vagues." % FARM_RUN.EXTRACTION_SALVAGE],
-		["DÉTRUIT", "%d %% du butin seulement." % FARM_RUN.LOSS_SALVAGE],
-		["SÉRIE", "+%d %% par vague sans dégât, maximum x%d." % [
+		[_t("UI_FARM_RULE_WAVES_LABEL"), _t("UI_FARM_RULE_WAVES_TEXT")],
+		[_t("UI_FARM_RULE_EXTRACT_LABEL"),
+			_t("UI_FARM_RULE_EXTRACT_TEXT") % FARM_RUN.EXTRACTION_SALVAGE],
+		[_t("UI_FARM_RULE_DESTROYED_LABEL"),
+			_t("UI_FARM_RULE_DESTROYED_TEXT") % FARM_RUN.LOSS_SALVAGE],
+		[_t("UI_FARM_RULE_STREAK_LABEL"), _t("UI_FARM_RULE_STREAK_TEXT") % [
 			int(round(FARM_RUN.COMBO_STEP * 100.0)), FARM_RUN.COMBO_MAX]],
-		["RISQUE", "Une touche remet la série à zéro."],
-		["CAMPAGNE", "Aucune planète, étoile ou récompense débloquée."],
+		[_t("UI_FARM_RULE_RISK_LABEL"), _t("UI_FARM_RULE_RISK_TEXT")],
+		[_t("UI_FARM_RULE_CAMPAIGN_LABEL"), _t("UI_FARM_RULE_CAMPAIGN_TEXT")],
 	]
 	for index in range(lines.size()):
 		var y := 132.0 + float(index) * 34.0
 		var entry: Array = lines[index]
 		_hud_text(Vector2(432, y), str(entry[0]), 9, Color(1.0, 0.78, 0.48, 0.95), 84)
 		_hud_text(Vector2(518, y), str(entry[1]), 9, Color(0.76, 0.86, 0.9, 0.93), 262)
-	draw_line(Vector2(432, 330), Vector2(780, 330), _hud_tint(HUD_BORDER, 0.22),
+	canvas.draw_line(Vector2(432, 330), Vector2(780, 330), _hud_tint(HUD_BORDER, 0.22),
 		1.0, true)
-	_hud_text(Vector2(432, 352), "Le butin n'est encaissé qu'à la fin du run.",
+	_hud_text(Vector2(432, 352), _t("UI_FARM_BANK_NOTE"),
 		9, HUD_ACCENT, 338)
 
 
 func _draw_validation_line(at: Vector2) -> void:
 	if state == null:
-		_hud_text(at, "Profil indisponible", 9, HUD_DANGER, 410)
+		_hud_text(at, _t("UI_FARM_PROFILE_UNAVAILABLE"), 9, HUD_DANGER, 410)
 		return
 	if not state.pending_reward.is_empty():
-		_hud_text(at, "Termine la récompense de campagne en attente.", 9, HUD_DANGER, 410)
+		_hud_text(at, _t("UI_FARM_PENDING_CAMPAIGN"), 9, HUD_DANGER, 410)
 		return
 	var validation := state.validate_ship()
 	if bool(validation.get("ok", false)):
-		_hud_text(at, "VAISSEAU PRÊT  ·  %d modules" % state.get_ship_modules().size(),
+		_hud_text(at, _t("UI_FARM_SHIP_READY") % state.get_ship_modules().size(),
 			9, HUD_ACCENT, 410)
 		return
-	_hud_text(at, str(validation.get("reason", "Vaisseau invalide")), 9, HUD_DANGER, 410)
+	_hud_text(at, DataStore.validation_reason(validation), 9, HUD_DANGER, 410)
 
 
 func _draw_footer() -> void:
 	_draw_preparation()
-	_draw_action_button(BACK_RECT, _hover == "back", "back", "RETOUR")
-	_draw_launch_button(LAUNCH_RECT, "LANCER", _hover == "launch")
+	_draw_action_button(BACK_RECT, _hover == "back", "back", _t("UI_BACK"))
+	_draw_launch_button(LAUNCH_RECT, _t("UI_FARM_LAUNCH"), _hover == "launch")
 
 
 func _draw_preparation() -> void:
+	var canvas = _paint_canvas()
 	_draw_panel(DESCRIPTION_RECT, HUD_FILL, HUD_BORDER, 10)
-	draw_line(Vector2(DESCRIPTION_RECT.position.x + 10, DESCRIPTION_RECT.position.y + 2),
+	canvas.draw_line(Vector2(DESCRIPTION_RECT.position.x + 10, DESCRIPTION_RECT.position.y + 2),
 		Vector2(DESCRIPTION_RECT.end.x - 10, DESCRIPTION_RECT.position.y + 2),
 		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
-	_hud_text(Vector2(20, 406), "PRÉPARATION", 12, HUD_TEXT)
+	_hud_text(Vector2(20, 406), _t("UI_FARM_PREP_TITLE"), 12, HUD_TEXT, 410)
 	_draw_validation_line(Vector2(20, 424))
-	_hud_text(Vector2(20, 442), "Le hangar et les planètes restent inchangés.",
+	_hud_text(Vector2(20, 442), _t("UI_FARM_PREP_NOTE"),
 		9, HUD_MUTED, 410)
 
 
@@ -419,14 +429,14 @@ func _launch() -> void:
 	if _render_mode or state == null:
 		return
 	if not state.pending_reward.is_empty():
-		notice = "Termine d'abord la récompense de campagne en attente."
+		notice = _t("UI_FARM_LAUNCH_PENDING")
 		return
 	var validation := state.validate_ship()
 	if not bool(validation.get("ok", false)):
-		notice = str(validation.get("reason", "Vaisseau invalide"))
+		notice = DataStore.validation_reason(validation)
 		return
 	if not state.save_to_file(_save_path):
-		notice = "Sauvegarde impossible : %s" % state.error
+		notice = _t("UI_FARM_PORTAL_SAVE_FAILED")
 		return
 	notice = ""
 	Audio.stop_music()

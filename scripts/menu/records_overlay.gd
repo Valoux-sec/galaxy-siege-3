@@ -42,6 +42,9 @@ func sync_records_layout(layout: Node, hide_layout: bool = true) -> void:
 
 
 var state: ShipState = null
+## Cible d'audit : les contrôles headless remplacent `self` pour enregistrer
+## le vrai `_draw()` sans rendre d'image.
+var draw_target = null
 var mouse_position := Vector2.ZERO
 var _hover_key := ""
 var _pressed_key := ""
@@ -68,7 +71,8 @@ func set_state(value: ShipState) -> void:
 
 
 func _draw() -> void:
-	SKIN.draw(self, state, _hover_key)
+	var target = draw_target if draw_target != null else self
+	SKIN.draw(target, state, _hover_key)
 
 
 func _gui_input(event: InputEvent) -> void:

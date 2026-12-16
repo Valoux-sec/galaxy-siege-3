@@ -73,7 +73,9 @@ func impact_progress() -> float:
 
 
 func label() -> String:
-	return "NOVA" if kind == KIND_NOVA else "BARRAGE"
+	if kind == KIND_NOVA:
+		return DataStore.get_text("UI_FARM_ATTACK_NOVA", "default")
+	return DataStore.get_text("UI_FARM_ATTACK_BARRAGE", "default")
 
 
 func is_telegraphing() -> bool:

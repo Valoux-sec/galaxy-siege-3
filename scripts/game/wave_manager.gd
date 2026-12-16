@@ -36,6 +36,17 @@ var global_pos := 0.0
 var global_seed := 0
 
 
+func release() -> void:
+	## Les callbacks de spawn/population sont des méthodes liées d'EnemySystem.
+	spawn_callback = Callable()
+	population_callback = Callable()
+	config = null
+	local_waves.clear()
+	global_wave.clear()
+	active_plan.clear()
+	active_spawn_rng = null
+
+
 func setup(config_value: EnemyLevelConfig) -> void:
 	config = config_value
 	local_waves = config.waves.duplicate(true)
@@ -84,7 +95,7 @@ func update(progress: float) -> void:
 			next_local += 1
 			# Wave.seed vaut 0 pour chaque vague locale (init ne l'assigne pas).
 			local_seed = 0
-			wave_banner = "WAVE %d" % (next_local)
+			wave_banner = DataStore.get_text("UI_HUD_WAVE", "default") % next_local
 			banner_frames = 120
 			spawning = true
 			events.append({

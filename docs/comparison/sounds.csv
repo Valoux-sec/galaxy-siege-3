@@ -39,7 +39,7 @@ id,classe,fichier,type,usage_original,statut_catalogue,lecture_actuelle
 38,Snd_heal,1153_Snd_heal.mp3,effet,Vague de réparation du module HEAL,confirmed,module 56 (Heal)
 39,Snd_teleport,1180_Snd_teleport.mp3,effet,Téléportation (aucun appel identifié),uncertain,non référencé statiquement
 40,Mus_settings,1133_Mus_settings.mp3,musique,Musique des réglages,confirmed,référencé
-41,Mus_preview,1132_Mus_preview.mp3,musique,Musique de l'écran de détails,confirmed,non référencé statiquement
+41,Mus_preview,1132_Mus_preview.mp3,musique,Musique de l'écran de détails,confirmed,joué par DetailsScreen (musique de l'écran details)
 42,Snd_launch,1157_Snd_launch.mp3,effet,Lancement de mission,confirmed,référencé
 43,Snd_rock_2,1169_Snd_rock_2.mp3,effet,Explosion de roquette 1,confirmed,référencé
 44,Snd_rock_exp1,1170_Snd_rock_exp1.mp3,effet,Explosion de roquette 2,confirmed,référencé

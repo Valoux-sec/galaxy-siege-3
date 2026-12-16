@@ -18,7 +18,7 @@ Version **0.10.0-step10**. Sources : `Data/*.json`, `assets/`, inventaire
 | Modules | 17 types | catalogue chargé |
 
 Les 766 PNG sont copiés vers `assets/sprites/decompiled/` par
-`tools/sync_export_assets.py` avant l'export ; l'APK final contient **808
+`tools/sync_export_assets.py` avant l'export ; l'APK présent (1er décembre 2026) contient **808
 fichiers `.ctex`** (sprites, icônes et ressources associées).
 
 ## 2. Couverture graphique
@@ -62,7 +62,7 @@ niveau statique**, pas les animations.
 ## 3. Audio : les 62 MP3
 
 `Data/sounds.json` contient 62 entrées : **18 musiques** et **44 effets**.
-`--verify-audio` effectue 105 contrôles (inventaire, catalogue, musiques de
+`--verify-audio` effectue 110 contrôles (inventaire, catalogue, musiques de
 scène, variantes de niveau, boss, mappings gameplay/UI, gestionnaire et audio
 de partie), sans échec. Les 62 fichiers sont présents et importables. L'écoute physique de
 chaque piste n'a pas été réalisée.
@@ -70,18 +70,19 @@ chaque piste n'a pas été réalisée.
 ### 3.1 Statuts d'utilisation
 
 Les statuts du catalogue ne se confondent pas avec les IDs réellement joués :
-59 IDs sont joués, tandis que 39, 41 et 62 ne le sont pas.
+60 IDs sont joués (les 59 `confirmed` et le 1 `confirmed-unreachable`), tandis
+que 39 (incertain) et 62 (inutilisé) ne le sont pas.
 
 | Statut | Nombre | Identifiants / justification |
 | --- | ---: | --- |
 | Confirmés (`confirmed`) | **59** | musiques de scènes, boss, 58/60/61 selon le niveau, tirs, impacts, modules 55/56/57, UI, victoire/défaite |
-| Confirmé, inatteignable (`confirmed-unreachable`) | **1** | 1 : notification de trophée, jouée sans animation dédiée |
+| Confirmé, inatteignable (`confirmed-unreachable`) | **1** | 1 : notification de trophée, jouée avec la notification animée livrée |
 | Incertains (`uncertain`) | **1** | 39 téléportation : aucun appel `Sounder.snd()` identifié |
 | Inutilisés (`unused`) | **1** | 62 : aucune musique de scène ni appel `Music.playMusic()` |
 
 La seule musique inutilisée est `1129_Mus_fn3_i2.mp3` (62). Les pistes 58,
 60 et 61 sont jouées par `GameScreen` selon `niveau % 3`, conformément à
-`GameplayScene.as`.
+`GameplayScene.as` ; 41 est jouée par `details`.
 
 ### 3.2 Boucles, volumes et superpositions
 
@@ -95,14 +96,14 @@ Aucune coupure ou superposition anormale n'a été constatée par les tests
 automatiques, mais cela ne remplace pas une écoute.
 
 Les pistes 58/60/61 sont désormais jouées par `GameScreen` ; 26 et 56 sont
-joués par les modules 55/57, et 1 est joué à la sélection d'un trophée. Les
-IDs 39, 41 et 62 restent les trois seuls non joués.
+joués par les modules 55/57, et 1 est joué avec la notification de trophée.
+Les IDs 39 et 62 restent les deux seuls non joués.
 
 ## 4. Ce qui manque ou reste incertain
 
 - trois textures sans sprite (emplacements/libellé) ;
 - 261 frames de clips non utilisées par le jeu actuel, conservées ;
 - animations de boss et effets runtime partiellement reproduits ;
-- 2 sons incomplets (1 notification, 41 `details`), 1 incertain (39), 1 inutilisé (62) ;
+- son 1 joué avec la notification animée livrée, 41 avec `details` ; 1 incertain (39), 1 inutilisé (62) ;
 - écoute et mesure de volume non réalisées ;
 - aucun test Android audio (pas d'appareil).

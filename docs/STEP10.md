@@ -2,8 +2,10 @@
 
 **Version consolidée : `0.10.0-step10`** — Godot 4.7.2.stable — 1er décembre 2026.
 
-> Les compteurs de cette étape sont un instantané daté ; les suites courantes
-> sont plus étendues (voir `TECHNICAL.md`).
+> **Document historique de l'étape 10.** Les compteurs de cette étape sont un
+> instantané daté ; l'état courant (16 décembre 2026 : 14 suites, 3 527
+> contrôles, `details`/`records` livrés, reset final, modules 11–20, exports
+> release séparés) est dans `TECHNICAL.md` et `docs/audit/`.
 
 ## 1. Objet et méthode
 

@@ -1,7 +1,7 @@
 scene,noeuds,route_actuelle,statut,ecarts
 hangar,68,hangar,porté (interactif),"Grille, modules, drag & drop, achat/vente, conteneurs, port, ingénieurs, atelier et boutique ; tutoriels masqués, décors animés partiels."
 mapScene,32,map,porté (interactif),"128 niveaux, étoiles, verrous, liens, navigation et parallaxe de grille ; bouton info ouvrant la fiche `details` de la planète."
-trophyRoom,37,trophies,porté (interactif),"5 trophées, compteurs, textes, défilement ; notifications animées et records Google Play absents."
+trophyRoom,37,trophies,porté (interactif),"5 trophées, compteurs, textes, défilement ; notifications animées livrées ; records Google Play absents."
 shop,51,shop,porté (partiel),"Achats en cristaux, groupes, vente depuis le hangar ; IAP premium et packs de cristaux absents."
 settings,16,settings,porté,"Volumes musique/FX, sélecteur EN/FR/RU persistant, retour, confirmation de remise à zéro."
 level1,28,game,porté (custom),"Niveau complet : vaisseau, ennemis, boss, ressources, terrain, modules 55/56/57 et récompenses ; HUD/panneaux reconstruits, timeline d'origine non rejouée."

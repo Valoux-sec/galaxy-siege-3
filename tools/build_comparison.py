@@ -49,7 +49,7 @@ def text(key: str, language: str = "default") -> str:
 # Une seule description pour la scène carte : CORE_CLASSES et SCENES la
 # partagent, sinon les deux copies divergent à la première évolution.
 MAP_SCENE_NOTE = ("128 niveaux, étoiles, verrous, liens, navigation et parallaxe de grille ; "
-                  "bouton info ouvrant une fiche `details` partielle.")
+                  "bouton info ouvrant la fiche `details` de la planète.")
 CORE_CLASSES = {
     # gameObjects/scenes
     "CraftRoom": ("Scène", "partiel", "CraftScreen / CraftOverlay",
@@ -62,8 +62,8 @@ CORE_CLASSES = {
                  "Continuer, trophées, réglages, classement Google Play (indisponible) ; logo animé non rejoué."),
     "MapScene": ("Scène", "partiel", "MapScreen / MapOverlay / MapModel",
                  MAP_SCENE_NOTE),
-    "PlanetDetails": ("Scène", "partiel", "DetailsScreen / DetailsOverlay",
-                      "Route et scène présentes ; fiche de lecture partielle, musique 41 et objets associés non utilisés."),
+    "PlanetDetails": ("Scène", "porté (lecture)", "DetailsScreen / PlanetDetails",
+                      "Fiche de planète : nom généré, danger, vidéo archivée, ennemis présents (PV, dégâts, rôle), pilotes et ingénieurs ; musique 41. Décor HD reconstruit, nébuleuse seedée."),
     "SettingsScene": ("Scène", "porté", "SettingsScreen / SettingsOverlay",
                       "Volume musique/FX, sélecteur EN/FR/RU persistant, retour, confirmation de remise à zéro."),
     "WinRoom": ("Scène", "porté", "WinRoomScreen / WinRoomOverlay",
@@ -252,14 +252,14 @@ CORE_CLASSES = {
                   "Joystick tactile reconstruit ; sensibilité/zone morte à vérifier sur appareil."),
     "FlyText": ("UI", "partiel", "GameUI / GameEffect",
                 "Textes flottants de dégâts/ressources ; rendu simplifié."),
-    "Notify": ("UI", "absent", "aucun",
-               "Notification de trophée avec animation et clic vers trophyRoom non reconstruite."),
+    "Notify": ("UI", "partiel", "TrophyOverlay / Notify",
+               "Notification animée de trophée livrée ; popup Android système non testé."),
     "TrophyRoom": ("Succès", "porté", "TrophyScreen / TrophyOverlay",
-                   "Cinq trophées, compteurs, textes et défilement ; animation de notification absente."),
+                   "Cinq trophées, compteurs, textes et défilement ; notification animée livrée ; records/soumission Google Play absents."),
     "AchievementButton": ("Succès", "porté", "ShipState / TrophyOverlay",
                           "Compteurs, seuils et validation ; envoi Google Play absent."),
-    "RecordsRoom": ("Records", "absent", "aucun",
-                    "Écran records Google Play absent ; route `records` sans scène."),
+    "RecordsRoom": ("Records", "partiel", "RecordsScreen",
+                    "Records locaux livrés ; classement et soumission Google Play absents."),
     "SubmitDialogue": ("Records", "absent", "aucun",
                        "Dialogue de soumission du pseudo/score absent."),
     "DescriptionPane": ("Succès/UI", "partiel", "TrophyOverlay",
@@ -443,12 +443,12 @@ def build_as3_classes() -> list[list]:
 # Objets (127)
 # ---------------------------------------------------------------------------
 OBJECT_ABSENT = {
-    "EDITOR:clipboard", "recordLine", "scoresUI", "notify",
+    "EDITOR:clipboard", "recordLine", "scoresUI", "pauseLabel",
     "videoDialogue", "bubble", "waitPanel", "aust_dialog", "enginer_dialog",
     "splash", "splashFader", "coin",
 }
 OBJECT_PARTIAL = {
-    "pauseLabel", "win_panel", "win_prize", "alertPointerR", "pointer_bad", "pointer_good",
+    "win_panel", "win_prize", "alertPointerR", "pointer_bad", "pointer_good",
     "map_hl", "shopGroup", "shopItem", "shopItemHelp", "shopItemNew",
     "crystalShop", "upgradeBtn", "contBtn", "flyText", "vipText",
     "sureQuestion", "defaultFader", "star", "nuclear", "nuclear2",
@@ -503,6 +503,12 @@ def object_category(name: str) -> str:
 def object_status(name: str) -> tuple[str, str, str]:
     if name == "EDITOR:clipboard":
         return ("hors périmètre", "aucun", "Objet d'édition Flash, pas du contenu jouable.")
+    if name == "notify":
+        return ("partiel", "TrophyOverlay / Notify",
+                "Notification animée de trophée livrée (auto-scroll, étoiles, son 1) ; popup Android système non testé.")
+    if name == "pauseLabel":
+        return ("absent", "aucun",
+                "Pas de menu de pause original ; retour direct au hangar ; pause minimale custom (PAUSE / CONTINUE / BACK) affichée après mise en arrière-plan.")
     if name in OBJECT_ABSENT:
         return ("absent", "aucun", "Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.")
     if name in OBJECT_PARTIAL:
@@ -553,7 +559,7 @@ SCENES = {
                "Grille, modules, drag & drop, achat/vente, conteneurs, port, ingénieurs, atelier et boutique ; tutoriels masqués, décors animés partiels."),
     "mapScene": ("map", "porté (interactif)", MAP_SCENE_NOTE),
     "trophyRoom": ("trophies", "porté (interactif)",
-                   "5 trophées, compteurs, textes, défilement ; notifications animées et records Google Play absents."),
+                   "5 trophées, compteurs, textes, défilement ; notifications animées livrées ; records Google Play absents."),
     "shop": ("shop", "porté (partiel)",
              "Achats en cristaux, groupes, vente depuis le hangar ; IAP premium et packs de cristaux absents."),
     "settings": ("settings", "porté",
@@ -564,8 +570,8 @@ SCENES = {
                  "Continuer, trophées, réglages, classement (indisponible) ; logo/letters animés non rejoués, pas de bouton nouvelle partie séparé."),
     "winroom": ("winroom", "porté",
                 "Écran final, trophée WINNER, reset du profil via `GameplayScene.reset()`, trophées conservés et retour au hangar."),
-    "details": ("details", "partiel",
-                "Route et scène présentes, fiche de lecture partielle ; musique 41 non jouée, objets `multi*`/`planet*` non utilisés."),
+    "details": ("details", "porté (lecture)",
+                "Fiche de planète : nom généré, danger, vidéo archivée, types d'ennemis avec corps généré (palette d'archive ; petit, moyen et grand avec ses paires de bras), PV/dégâts/rôle, pilotes et ingénieurs ; musique 41. Décor HD reconstruit avec nébuleuse choisie par la graine du niveau, clips animés d'origine non rejoués."),
     "recordsRoom": ("records", "partiel",
                     "Écran et route présents, records locaux partiels ; soumission de score Google Play absente."),
     "craft": ("craft", "porté (simplifié)",
@@ -768,11 +774,11 @@ AUDIO_USAGE_RE = re.compile(
 # IDs effectivement atteignables par le code Godot : appels directs,
 # musiques de scène, armes, morts d'ennemis, modules à bouton et surtout
 # `audio_events` de GameController / BossController / EnemySystem.
-# Restent hors circuit : 39 (incertain), 41 (details partiel) et 62
-# (aucune référence dans l'APK).
-CURRENT_PLAYED = set(range(1, 63)) - {39, 41, 62}
+# Restent hors circuit : 39 (incertain) et 62 (aucune référence dans l'APK).
+CURRENT_PLAYED = set(range(1, 63)) - {39, 62}
 CURRENT_AUDIO = {
     1: "joué à l'obtention de WINNER et à la sélection d'une carte",
+    41: "joué par DetailsScreen (musique de l'écran details)",
     26: "module 55 (Nuke)",
     38: "module 56 (Heal)",
     56: "module 57 (Call)",

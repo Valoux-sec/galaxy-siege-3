@@ -141,7 +141,7 @@ static func alert_anchor(edge: String, entry: Dictionary, screen_size: Vector2,
 			return Vector2(screen_size.x - width * 0.5 - EDGE_INSET, y)
 
 
-static func draw(overlay: Control, controller: GameController,
+static func draw(overlay, controller: GameController,
 		screen_size: Vector2) -> void:
 	if controller == null or overlay == null:
 		return
@@ -159,21 +159,23 @@ static func draw(overlay: Control, controller: GameController,
 		_draw_edge(overlay, font, edge, entry, enemies, shots, screen_size, pulse)
 
 
-static func _draw_edge(overlay: Control, font: Font, edge: String,
+static func _draw_edge(overlay, font: Font, edge: String,
 		entry: Dictionary, enemies: int, shots: int, screen_size: Vector2,
 		pulse: float) -> void:
 	var segments: Array = []
 	if enemies > 0:
 		segments.append({
 			"icon": "enemy",
-			"text": "%s %s" % ["ENNEMI" if enemies == 1 else "ENNEMIS",
+			"text": "%s %s" % [
+				DataStore.get_text("UI_ALERT_ENEMY" if enemies == 1 else "UI_ALERT_ENEMIES", "default"),
 				_count_text(enemies)],
 			"color": ENEMY_TEXT,
 		})
 	if shots > 0:
 		segments.append({
 			"icon": "shot",
-			"text": "%s %s" % ["TIR" if shots == 1 else "TIRS",
+			"text": "%s %s" % [
+				DataStore.get_text("UI_ALERT_SHOT" if shots == 1 else "UI_ALERT_SHOTS", "default"),
 				_count_text(shots)],
 			"color": SHOT_TEXT,
 		})
@@ -208,13 +210,14 @@ static func _draw_edge(overlay: Control, font: Font, edge: String,
 		_draw_icon(overlay, icon_center, str(segment["icon"]), segment_color)
 		x += ICON_WIDTH + ICON_GAP
 		overlay.draw_string(font, Vector2(x, baseline), str(segment["text"]),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, segment_color)
+			HORIZONTAL_ALIGNMENT_LEFT, float(segment["textWidth"]), LABEL_SIZE,
+			segment_color)
 		x += float(segment["textWidth"])
 		if index < segments.size() - 1:
 			x += PILL_GAP
 
 
-static func _draw_pointer(overlay: Control, edge: String, rect: Rect2,
+static func _draw_pointer(overlay, edge: String, rect: Rect2,
 		color: Color, alpha: float) -> void:
 	var tip: Vector2
 	var base_a: Vector2
@@ -241,7 +244,7 @@ static func _draw_pointer(overlay: Control, edge: String, rect: Rect2,
 		Color(color.r, color.g, color.b, alpha))
 
 
-static func _draw_icon(overlay: Control, center: Vector2, kind: String,
+static func _draw_icon(overlay, center: Vector2, kind: String,
 		color: Color) -> void:
 	if kind == "enemy":
 		overlay.draw_colored_polygon(PackedVector2Array([

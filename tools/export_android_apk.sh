@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dérive l'APK universel release (package voidframe.apk) depuis l'AAB release
+# Dérive l'APK universel release (package galaxysiegereborn.apk) depuis l'AAB release
 # avec bundletool et le keystore de test local.
 # Le mot de passe est lu hors du dépôt ; aucun secret n'est écrit ici.
 set -euo pipefail
@@ -38,8 +38,8 @@ KEYSTORE="${GODOT_ANDROID_KEYSTORE_RELEASE_PATH:-$LOCALAPPDATA_WIN/Android/keyst
 KEY_ALIAS="${GODOT_ANDROID_KEYSTORE_RELEASE_USER:-galaxysiege}"
 PASSWORD_FILE="${GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD_FILE:-$LOCALAPPDATA_WIN/Android/keystores/galaxy-siege-release-password.txt}"
 BUNDLETOOL_JAR="${BUNDLETOOL_JAR:-$LOCALAPPDATA_WIN/Temp/godot_export_setup/bundletool.jar}"
-IN="${AAB:-build/android/GalaxySiege3-0.10.0-release.aab}"
-OUT="${1:-build/android/GalaxySiege3-0.10.0-release.apk}"
+IN="${AAB:-build/android/GalaxySiegeReborn-0.10.0-release.aab}"
+OUT="${1:-build/android/GalaxySiegeReborn-0.10.0-release.apk}"
 
 for path in "$JAVA_HOME" "$ANDROID_HOME" "$BUILD_TOOLS" "$KEYSTORE" "$PASSWORD_FILE" "$BUNDLETOOL_JAR" "$IN"; do
   if [ ! -e "$path" ]; then
@@ -108,8 +108,8 @@ if [ ! -f "$APK_TMP" ]; then
 fi
 
 PACKAGE="$("$AAPT" dump badging "$APK_TMP" | tr -d '\r' | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1 || true)"
-if [ "$PACKAGE" != "voidframe.apk" ]; then
-  echo "APK produit avec un mauvais package : ${PACKAGE:-inconnu} (attendu voidframe.apk)" >&2
+if [ "$PACKAGE" != "galaxysiegereborn.apk" ]; then
+  echo "APK produit avec un mauvais package : ${PACKAGE:-inconnu} (attendu galaxysiegereborn.apk)" >&2
   exit 1
 fi
 
@@ -125,7 +125,7 @@ cp "$APK_TMP" "$OUT_TMP"
 mv -f "$OUT_TMP" "$OUT"
 OUT_TMP=""
 
-echo "APK universel signé (package voidframe.apk, apksigner OK) : $OUT"
+echo "APK universel signé (package galaxysiegereborn.apk, apksigner OK) : $OUT"
 if command -v sha256sum >/dev/null 2>&1; then
   sha256sum "$OUT"
 fi

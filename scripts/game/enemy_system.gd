@@ -142,6 +142,46 @@ func _build_module_targets(callback: Callable) -> void:
 			shield_fields.append(target)
 
 
+func release() -> void:
+	## Libère les callbacks liés (boss, vagues, cibles de modules, FarmRun)
+	## qui maintiennent sinon un cycle avec GameController après cleanup().
+	if boss != null:
+		boss.release()
+		boss = null
+	if waves != null:
+		waves.release()
+		waves = null
+	if farm != null:
+		farm.enemies = null
+		farm = null
+	for value in module_targets:
+		var target := value as ShipModuleTarget
+		if target != null:
+			target.release()
+	module_targets.clear()
+	module_targets_by_id.clear()
+	enemies.clear()
+	spies.clear()
+	shield_fields.clear()
+	enemy_projectiles.clear()
+	events.clear()
+	hit_events.clear()
+	drop_events.clear()
+	audio_events.clear()
+	ship = null
+	projectiles = null
+	health = null
+	state = null
+	environment = null
+	objective = null
+	weapons = null
+	effects = null
+	database = null
+	config = null
+	rng = null
+	level = {}
+
+
 func set_camera(value: Vector2) -> void:
 	camera = value
 
@@ -209,11 +249,13 @@ func _context(frame: int) -> Dictionary:
 		# `target.r_Global` d'AlieBaseTaker : modules et vaisseau tournent
 		# ensemble, sans rotation propre.
 		"ship_rotation": ship.rotation if ship != null else 0.0,
+		"ship_position": ship.position if ship != null else Vector2.ZERO,
 		"module_targets": module_targets,
 		"shields": shield_fields,
 		"population": _population(),
 		"screen_lock": waves.camera_lock_frames,
 		"damage_module": _damage_module_target,
+		"drag_ship": _drag_ship,
 		"shoot": _shoot_enemy,
 		"melee_effect": _melee_effect,
 		"scream": _scream,
@@ -365,6 +407,12 @@ func damage_area(center: Vector2, radius: float, amount: int,
 		if int(result.get("applied", 0)) > 0:
 			hits += 1
 	return hits
+
+
+func _drag_ship(rotation_delta: float) -> void:
+	## AlieBaseTaker.dragTarget : rSpeed = (x_Global - ship.x_Global) * param1 / 60000.
+	if ship != null:
+		ship.rotation_speed = rotation_delta
 
 
 func _damage_module_target(target: ShipModuleTarget, amount: int,
@@ -528,12 +576,13 @@ func _drop_enemy_resources(enemy: EnemyBase) -> void:
 				_:
 					kind = "res_B"
 		var velocity := Vector2(rng.rnd() * 6.0 - 3.0, rng.rnd() * 6.0 - 3.0)
-		environment.spawn_enemy_drop(kind, enemy.position, velocity)
+		var spawned := environment.spawn_enemy_drop(kind, enemy.position, velocity)
+		var drop_position := spawned.position if spawned != null else enemy.position
 		# Spawn Coin.spawn visual effect
 		if effects != null:
-			effects.spawn_coin(enemy.position, kind, velocity)
+			effects.spawn_coin(drop_position, kind, velocity)
 		dropped_total += 1
-		drop_events.append({"kind": kind, "position": [enemy.position.x, enemy.position.y]})
+		drop_events.append({"kind": kind, "position": [drop_position.x, drop_position.y]})
 		count -= 90
 
 

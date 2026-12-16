@@ -99,6 +99,9 @@ class ShopLayer extends Control:
 
 
 var state: ShipState = null
+## Cible d'audit : les contrôles headless remplacent `self` pour enregistrer
+## le vrai `_draw()` sans rendre d'image.
+var draw_target = null
 var catalog: ModuleCatalog = null
 var items: Array = []
 var selected_index := -1
@@ -303,33 +306,42 @@ func _set_status(message: String, is_error: bool, duration: float = 3.0) -> void
 const SKIN := preload("res://scripts/shop/shop_skin.gd")
 
 
+func _canvas_or_self(canvas = null):
+	if canvas != null:
+		return canvas
+	return draw_target if draw_target != null else self
+
+
 func _draw() -> void:
-	_draw_header()
-	_draw_inventory()
-	_draw_scroll_controls()
-	_draw_scroll_track()
-	_draw_description()
-	_draw_trash()
+	var canvas = _canvas_or_self()
+	_draw_header(canvas)
+	_draw_inventory(canvas)
+	_draw_scroll_controls(canvas)
+	_draw_scroll_track(canvas)
+	_draw_description(canvas)
+	_draw_trash(canvas)
 	if CLOSE_RECT.has_point(mouse_position):
-		draw_rect(CLOSE_RECT, Color(1, 1, 1, 0.08), true)
+		canvas.draw_rect(CLOSE_RECT, Color(1, 1, 1, 0.08), true)
 
 
-func _text(canvas: CanvasItem, position: Vector2, value: String, size: int,
+func _text(canvas, position: Vector2, value: String, size: int,
 		color: Color, width: float = -1.0,
 		align: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	canvas.draw_string(HangarAssets.font(), position, value, align, width, size, color)
 
 
-func _draw_header() -> void:
+func _draw_header(canvas = null) -> void:
+	var target = _canvas_or_self(canvas)
 	var crystals := state.crystals if state != null else 0
-	SKIN.draw_header(self, crystals)
+	SKIN.draw_header(target, crystals)
 
 
-func _draw_scroll_controls() -> void:
+func _draw_scroll_controls(canvas = null) -> void:
+	var target = _canvas_or_self(canvas)
 	var maximum := _max_scroll_row()
 	if maximum == 0:
 		return
-	SKIN.draw_scroll_controls(self, mouse_position, _scroll_row, maximum)
+	SKIN.draw_scroll_controls(target, mouse_position, _scroll_row, maximum)
 
 
 func _scroll_track_hit_rect() -> Rect2:
@@ -347,10 +359,11 @@ func _scroll_thumb_rect() -> Rect2:
 	return Rect2(SCROLL_TRACK_RECT.position.x, y, SCROLL_TRACK_RECT.size.x, height)
 
 
-func _draw_scroll_track() -> void:
+func _draw_scroll_track(canvas = null) -> void:
 	if _max_scroll_row() == 0 or _max_scroll_px() <= 0.0:
 		return
-	SKIN.draw_scroll_track(self, mouse_position, _scroll_offset(), _max_scroll_px())
+	var target = _canvas_or_self(canvas)
+	SKIN.draw_scroll_track(target, mouse_position, _scroll_offset(), _max_scroll_px())
 
 
 func _scroll_to_track(y: float) -> void:
@@ -370,15 +383,16 @@ func _scrollbar_press(position: Vector2) -> bool:
 	return true
 
 
-func _paint_shop(canvas: CanvasItem) -> void:
+func _paint_shop(canvas) -> void:
 	SKIN.paint_shop(canvas, _headers, items, SHOP_VIEW_RECT, CARD_SIZE,
 		_scroll_offset(), mouse_position, selected_index, _drag_active,
-		_inventory_drag_id, _item_visible, _item_rect, _has_more_below())
+		_inventory_drag_id, _item_visible, _item_rect, _has_more_below(),
+		_draw_module_art_on, _success_index, _success_timer)
 
 
 
 
-func _paint_card(canvas: CanvasItem, item: Dictionary, rect: Rect2, selected: bool,
+func _paint_card(canvas, item: Dictionary, rect: Rect2, selected: bool,
 		hovered: bool, alpha: float = 1.0) -> void:
 	SKIN.paint_card(canvas, item, rect, selected, hovered, SHOP_VIEW_RECT, CARD_SIZE,
 		mouse_position, alpha, _draw_module_art_on, _success_index, _success_timer)
@@ -386,22 +400,23 @@ func _paint_card(canvas: CanvasItem, item: Dictionary, rect: Rect2, selected: bo
 
 
 
-func _paint_overlay(canvas: CanvasItem) -> void:
+func _paint_overlay(canvas) -> void:
 	SKIN.paint_overlay(canvas, _paint_drag, _paint_toast)
 
 
-func _paint_drag(canvas: CanvasItem) -> void:
+func _paint_drag(canvas) -> void:
 	SKIN.paint_drag(canvas, mouse_position, _drag_active, drag_index, items,
 		_inventory_drag_id, _paint_card, _drop_is_valid, _module_of_id,
 		_sell_preview, _draw_module_art_on)
 
 
-func _draw_inventory() -> void:
+func _draw_inventory(canvas = null) -> void:
 	if state == null:
 		return
+	var target = _canvas_or_self(canvas)
 	var store := _inventory_modules()
 	var dragging := _drag_active and drag_index >= 0 and drag_index < items.size()
-	SKIN.draw_inventory(self, INVENTORY_RECT, store,
+	SKIN.draw_inventory(target, INVENTORY_RECT, store,
 		_inventory_visible_modules(store), dragging, drag_index, mouse_position,
 		_inventory_selected_id, _inventory_flash_id, _inventory_flash_timer,
 		_inventory_hover_module(), _inventory_drag_id, _inventory_scroll_row,
@@ -412,8 +427,9 @@ func _draw_inventory() -> void:
 
 
 
-func _draw_description() -> void:
-	SKIN.draw_description(self, _focus_shop_item(), _focus_inventory_module(),
+func _draw_description(canvas = null) -> void:
+	var target = _canvas_or_self(canvas)
+	SKIN.draw_description(target, _focus_shop_item(), _focus_inventory_module(),
 		_shop_values, _shop_hint)
 
 
@@ -421,7 +437,7 @@ func _draw_description() -> void:
 
 
 
-func _paint_toast(canvas: CanvasItem) -> void:
+func _paint_toast(canvas) -> void:
 	SKIN.paint_toast(canvas, status, status_error, _status_timer)
 
 
@@ -438,12 +454,13 @@ func trash_preview() -> Dictionary:
 	return _sell_preview(focus_id)
 
 
-func _draw_trash() -> void:
-	SKIN.draw_trash(self, TRASH_RECT, not _inventory_drag_id.is_empty(),
+func _draw_trash(canvas = null) -> void:
+	var target = _canvas_or_self(canvas)
+	SKIN.draw_trash(target, TRASH_RECT, not _inventory_drag_id.is_empty(),
 		trash_preview(), state)
 
 
-func _draw_module_art_on(canvas: CanvasItem, module: ShipModule, center: Vector2,
+func _draw_module_art_on(canvas, module: ShipModule, center: Vector2,
 		art_scale: float, alpha: float = 1.0) -> void:
 	SKIN.draw_module_art_on(canvas, module, center, art_scale, alpha, state)
 
@@ -463,13 +480,23 @@ func _focus_inventory_module() -> ShipModule:
 	return state.get_module(_inventory_selected_id)
 
 
-func _shop_values(item: Dictionary) -> Array:
+func _t(key: String) -> String:
+	return DataStore.get_text(key, "default")
+
+
+func _shop_values(focus) -> Array:
+	## `focus` : carte de boutique (Dictionary) ou module possédé (ShipModule).
 	var values: Array = []
-	if bool(item.get("premium", false)):
-		values.append(["Prix", "$"])
-	else:
-		values.append(["Prix", str(int(item.get("price", 0)))])
-	var art: ShipModule = item.get("art") as ShipModule
+	var art: ShipModule = null
+	if focus is Dictionary:
+		var item: Dictionary = focus
+		if bool(item.get("premium", false)):
+			values.append([_t("UI_SHOP_STAT_PRICE"), "$"])
+		else:
+			values.append([_t("UI_SHOP_STAT_PRICE"), str(int(item.get("price", 0)))])
+		art = item.get("art") as ShipModule
+	elif focus is ShipModule:
+		art = focus as ShipModule
 	if art != null:
 		_append_stats(values, art)
 	return values.slice(0, 6)
@@ -478,32 +505,38 @@ func _shop_values(item: Dictionary) -> Array:
 
 
 func _append_stats(values: Array, module: ShipModule) -> void:
-	values.append(["PV", str(int(module.stat("HP", 0)))])
+	values.append([_t("UI_SHOP_STAT_HP"), str(int(module.stat("HP", 0)))])
 	if int(module.stat("damage", 0)) > 0:
-		values.append(["Dégâts", str(int(module.stat("damage", 0)))])
+		values.append([_t("UI_SHOP_STAT_DAMAGE"), str(int(module.stat("damage", 0)))])
 	if int(module.stat("range", 0)) > 0:
-		values.append(["Portée", str(int(module.stat("range", 0)))])
+		values.append([_t("UI_SHOP_STAT_RANGE"), str(int(module.stat("range", 0)))])
 	if float(module.stat("delay", 0)) > 0:
-		values.append(["Recharge", "%.2f s" % (float(module.stat("delay")) / 60.0)])
+		values.append([_t("UI_SHOP_STAT_RELOAD"),
+			"%.2f s" % (float(module.stat("delay")) / 60.0)])
 	if int(module.stat("capacity", 0)) > 0:
-		values.append(["Capacité", str(int(module.stat("capacity", 0)))])
+		values.append([_t("UI_SHOP_STAT_CAPACITY"), str(int(module.stat("capacity", 0)))])
 	if int(module.stat("fuel", 0)) > 0:
-		values.append(["Carburant", str(int(module.stat("fuel", 0)))])
+		values.append([_t("UI_SHOP_STAT_FUEL"), str(int(module.stat("fuel", 0)))])
 
 
-func _shop_hint(item: Dictionary) -> String:
+func _shop_hint(focus) -> String:
+	if focus is ShipModule:
+		return _inventory_hint(focus as ShipModule)
+	if not (focus is Dictionary):
+		return ""
+	var item: Dictionary = focus
 	if bool(item.get("premium", false)):
-		return "Achat intégré indisponible"
+		return _t("UI_SHOP_PREMIUM_UNAVAILABLE")
 	if state == null or state.crystals < int(item.get("price", 0)):
-		return "Cristaux insuffisants : %d requis" % int(item.get("price", 0))
-	return "ACHETER  ·  ou glisser vers l'inventaire"
+		return _t("UI_SHOP_NOT_ENOUGH_CRYSTALS") % int(item.get("price", 0))
+	return _t("UI_SHOP_HINT_BUY")
 
 
 func _inventory_hint(module: ShipModule) -> String:
 	var preview := _sell_preview(module.id)
 	if not bool(preview.get("ok", false)):
-		return str(preview.get("reason", "Revente impossible"))
-	return "Vendre +%d  ·  glissez vers VENDRE" % int(preview.get("refund", 0))
+		return str(preview.get("reason", _t("UI_SHOP_SELL_IMPOSSIBLE")))
+	return _t("UI_SHOP_HINT_SELL") % int(preview.get("refund", 0))
 
 
 # --------------------------------------------------------------- inventaire
@@ -663,13 +696,13 @@ func _drop_is_valid(index: int) -> bool:
 
 func _drop_hint(index: int) -> String:
 	if index < 0 or index >= items.size():
-		return "Inventaire"
+		return _t("UI_SHOP_INVENTORY")
 	var item: Dictionary = items[index]
 	if bool(item["premium"]):
-		return "Premium indisponible"
+		return _t("UI_SHOP_PREMIUM_UNAVAILABLE_SHORT")
 	if state == null or state.crystals < int(item["price"]):
-		return "Cristaux insuffisants"
-	return "Déposer pour acheter"
+		return _t("UI_SHOP_NOT_ENOUGH_CRYSTALS_SHORT")
+	return _t("UI_SHOP_DROP_TO_BUY")
 
 
 func _purchase_item(index: int) -> void:
@@ -679,18 +712,18 @@ func _purchase_item(index: int) -> void:
 	_inventory_selected_id = ""
 	var item: Dictionary = items[index]
 	if bool(item["premium"]):
-		_set_status("Achat premium indisponible sans IAP.", true)
+		_set_status(_t("UI_SHOP_PREMIUM_NO_IAP"), true)
 		Audio.play_sfx(15)
 		return
 	var result := state.buy_module(int(item["type"]), int(item["level"]))
 	if not bool(result.get("ok", false)):
 		if str(result.get("reason", "")) == "NOCRYSTALS":
-			_set_status("Cristaux insuffisants : %d requis" % int(item["price"]), true)
+			_set_status(_t("UI_SHOP_NOT_ENOUGH_CRYSTALS") % int(item["price"]), true)
 		else:
-			_set_status(str(result.get("reason", "Achat impossible")), true)
+			_set_status(_t("UI_SHOP_BUY_IMPOSSIBLE"), true)
 		Audio.play_sfx(15)
 		return
-	_set_status("%s acheté" % str(item["shortName"]), false)
+	_set_status(_t("UI_SHOP_BOUGHT") % str(item["shortName"]), false)
 	_success_index = index
 	_success_timer = 0.7
 	Audio.play_sfx(18)
@@ -709,7 +742,20 @@ func _module_of_id(module_id: String) -> ShipModule:
 func _sell_preview(module_id: String) -> Dictionary:
 	if state == null or module_id.is_empty():
 		return {"ok": false, "reason": ""}
-	return state.sell_preview(module_id)
+	var preview := state.sell_preview(module_id)
+	if bool(preview.get("ok", false)) or preview.is_empty():
+		return preview
+	var localized := preview.duplicate()
+	match str(preview.get("code", "")):
+		"not_found":
+			localized["reason"] = _t("UI_SHOP_ERR_NOT_FOUND")
+		"premium":
+			localized["reason"] = _t("UI_SHOP_ERR_PREMIUM")
+		"no_cabin", "no_fuel", "no_capacity":
+			localized["reason"] = DataStore.validation_reason(preview)
+		_:
+			localized["reason"] = _t("UI_SHOP_ERR_INVALID_SHIP")
+	return localized
 
 
 func _sell_module(module_id: String) -> void:
@@ -717,19 +763,19 @@ func _sell_module(module_id: String) -> void:
 		return
 	var preview := _sell_preview(module_id)
 	if not bool(preview.get("ok", false)):
-		_set_status(str(preview.get("reason", "Revente impossible")), true)
+		_set_status(str(preview.get("reason", _t("UI_SHOP_SELL_IMPOSSIBLE"))), true)
 		Audio.play_sfx(15)
 		return
 	var result := state.sell_module(module_id)
 	if bool(result.get("ok", false)):
-		_set_status("Vendu : +%d cristaux" % int(result.get("refund", 0)), false)
+		_set_status(_t("UI_SHOP_SOLD") % int(result.get("refund", 0)), false)
 		Audio.play_sfx(18)
 		if _inventory_selected_id == module_id:
 			_inventory_selected_id = ""
 		_inventory_scroll_row = mini(_inventory_scroll_row, _inventory_max_scroll_row())
 		state_changed.emit()
 	else:
-		_set_status(str(result.get("reason", "Revente impossible")), true)
+		_set_status(_t("UI_SHOP_SELL_IMPOSSIBLE"), true)
 		Audio.play_sfx(15)
 
 
@@ -944,11 +990,11 @@ func _end_press(position: Vector2) -> void:
 		if TRASH_RECT.has_point(position):
 			_sell_module(inventory_dragged)
 		else:
-			_set_status("Déposez le module dans la zone VENDRE.", true, 2.0)
+			_set_status(_t("UI_SHOP_DROP_IN_SELL"), true, 2.0)
 	elif dropped:
 		_purchase_item(dragged)
 	elif was_drag:
-		_set_status("Déposez la carte dans l'inventaire à gauche.", true, 2.0)
+		_set_status(_t("UI_SHOP_DROP_IN_INVENTORY"), true, 2.0)
 	elif press_buy >= 0 and press_buy == press_index \
 			and _buy_rect(press_buy).has_point(position):
 		_purchase_item(press_buy)

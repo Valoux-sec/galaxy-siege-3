@@ -1,7 +1,7 @@
 # Limitations restantes
 
-Version **0.10.0-step10**. Cette liste empêche de transformer une absence de
-test en validation.
+Version **0.10.0-step10**, état au **15 décembre 2026**. Cette liste empêche
+de transformer une absence de test en validation.
 
 ## 1. Validation impossible dans cet environnement
 
@@ -16,9 +16,9 @@ test en validation.
    mais l'APK n'a pas été rejoué sur un appareil de référence.
 4. **Écoute audio** : les 62 MP3 sont présents et catalogués, mais aucune
    écoute intégrale ni mesure de volume/boucle n'a été faite.
-5. **Signature de production** : l'APK release/debug et l'AAB courant
-   utilisent un certificat de test `CN=Galaxy Siege 3 Reconstruction` ; l'exe
-   Windows n'est pas signé.
+5. **Signature de production** : l'APK release et l'AAB présents utilisent
+   un certificat de test `CN=Galaxy Siege 3 Reconstruction` ; l'exe Windows
+   n'est pas signé et aucun APK debug n'est présent.
 
 ## 2. Tests non réalisés
 
@@ -32,32 +32,43 @@ test en validation.
    gamepad testé.
 10. **Performances** : FPS, mémoire, CPU/GPU, chauffe et batterie non
     instrumentés, sur Windows comme sur Android.
-11. **Validation Play Store** : l'AAB courant n'a pas été soumis ; signature
+11. **Validation Play Store** : l'AAB présent n'a pas été soumis ; signature
     sans horodatage.
 
 ## 3. Différences fonctionnelles avec l'original
 
-12. `details` et `recordsRoom` absents ; `mainMenu`, `trophyRoom`, `winroom` et
-    `craft` sont désormais routés.
-13. `GameplayScene.reset()` final absent : la progression de partie est
-    conservée après `winroom`, alors que l'AS3 la vide.
-14. IAP et paquets de cristaux absents ; modules premium visibles mais non
-    achetables.
-15. Niveaux de modules 11–20 non proposés.
-16. Animations de trophées (auto-scroll, étoiles, son de révélation) et
-    notifications Android non reproduites.
-17. Langues EN/RU présentes sans sélecteur.
-18. Navigation de carte par pas, pas le scroll continu original.
-19. Textes et overlays d'interface calés sur captures, sans pixel-diff.
-20. Le retour de `winroom` ouvre le menu au lieu de fermer les scènes.
+12. IAP, paquets de cristaux, publicité récompensée et classement Google Play
+    absents ; modules premium visibles mais non achetables.
+13. Couverture EN/FR/RU partielle malgré le sélecteur fonctionnel et l'overlay
+    `Data/ui_texts.json` (156 clés) : le hangar et l'atelier gardent des libellés
+    codés en dur. `--verify-screens` contrôle en revanche les écrans localisés
+    (boutique, records, victoire, HUD, Faille, portail, pause) par leur vrai
+    `_draw()` avec les textes réels EN/FR/RU, sans seuil élargi ni locale
+    ignorée : largeur non bornée, texte hors cadre ou tronqué et collision de
+    glyphes font échouer le contrôle, et les 156 clés doivent être couvertes
+    dans chaque langue (textes des écrans et, pour six libellés d'aide ou de
+    repli non affichés aujourd'hui, leurs helpers de dessin réels ; détail
+    dans `docs/TECHNICAL.md`).
+14. Le retour de `winroom` ouvre le menu au lieu de fermer les scènes ; le
+    reset final de la progression est bien appliqué et persisté.
+15. Intérieurs du boss, certaines frames, animations et timings ne sont pas
+    comparés à une vidéo originale ; les rayons et le bras sont alignés sur
+    l'AS3, mais l'oscillation des faisceaux reste approchée (période
+    ~177 frames, timeline d'origine non rejouée).
+16. Textes et overlays d'interface calés sur captures, sans pixel-diff des
+    overlays ; la comparaison statique des 11 routes est à écart nul.
+17. Notifications Android non testées sur appareil réel.
+18. Les écrans `details` et `records` sont livrés (fiche planète, records
+    locaux, musique 41 jouée) ; seuls le classement et la soumission Google
+    Play restent absents, hors priorité sans publication.
 
 ## 4. Approximations techniques
 
 21. Terrain procédural Godot (fBm) ≠ Perlin Flash exact.
 22. RNG AS3 : variantes A/B de débordement uint non confirmées ; niveaux 2–10
     calculés avec la variante B.
-23. Intérieurs de boss, certaines frames et trajectoires de faisceaux/rayons
-    approximés.
+23. Intérieurs de boss et certaines frames non comparés ; le terrain reste
+    fBm et le rendu dynamique n'est pas comparé.
 24. `GlowFilter` Flash approximé par shader.
 25. Conteneur de module : type exact incertain, tirage `AwardRecord`.
 26. 3 textures sans sprite (`NoImagePic` ×2, libellé fuel) et 1 animation sans
@@ -67,8 +78,7 @@ test en validation.
 
 ## 5. Audio non exercé
 
-29. 2 sons confirmés mais incomplets : 1 (animation de trophée absente) et
-    41 (`details` absent).
+29. Le son 1 est joué avec l'animation de trophée et le son 41 avec `details`.
 30. 1 son incertain : 39 (téléportation).
 31. 1 musique inutilisée : 62 ; 58/60/61 sont désormais câblées dans
     `GameScreen` selon `niveau % 3`.
@@ -76,22 +86,26 @@ test en validation.
 
 ## 6. Avertissements techniques de sortie
 
-33. `--verify-game` signale 247 instances ObjectDB et 8 ressources à la
-    sortie, ainsi qu'une allocation RID `DummyTexture` ; `--verify-audio`
-    97 instances et 5 ressources, provenant des contrôleurs et fixtures des
-    suites.
-34. `--verify-screens` ne signale plus d'instance ObjectDB : les écrans de
-    test sont libérés par `free()`.
-35. Certains lancements hangar/jeu ont déjà signalé 2 instances ObjectDB ;
-    aucune fuite longue durée n'a été mesurée.
+33. Depuis le 15 décembre 2026, `--verify-game`, `--verify-audio` et
+    `--verify-enemies` ne signalent plus d'instance ObjectDB, de RID ni de
+    ressource restante à la sortie ; les contrôleurs, effets et lectures
+    audio sont libérés.
+34. `--verify-screens` ne signale pas d'instance ObjectDB : les écrans de test
+    sont libérés par `free()`.
+35. Les mesures FPS, mémoire, chauffe et batterie ne sont pas instrumentées ;
+    un lancement normal n'a pas été profilé.
 36. Les tests headless ne mesurent ni FPS ni mémoire.
-37. La comparaison statique exclut 3,9 à 4,7 % de l'image sur les quatre
-    scènes à portrait (`hangar`, `mapScene`, `shop`, `level1`) ; `raw` et
-    `rawOk` conservent l'écart (~2 % de pixels > 16), mais aucun test ne
-    valide le visage ou le cadre dans cette zone.
-38. Les scripts de test sont préchargés par `main.gd` et compilés dans les
-    exports de release ; ils ne sont pas exposés dans l'interface, mais
-    alourdissent le paquet.
+37. La comparaison statique stricte courante (15 décembre 2026, `strict: true`)
+    compare l'image entière : 11/11 scènes à écart 0,000 et **0 zone ignorée**.
+    Le garde-fou `tools/check_visual_guard.py` vérifie la fraîcheur du rapport,
+    `ok`/`rawOk` et l'absence de zone ignorée ; si un rapport non strict
+    réintroduisait des zones, il faudrait qu'elles restent limitées aux quatre
+    scènes portrait connues (`hangar`, `mapScene`, `shop`, `level1`) et à 5 %
+    maximum de l'image. Aucun test ne valide un visage ou un cadre dans une
+    telle zone.
+38. Les scripts de test ne sont plus préchargés par `main.gd` (chargement
+    paresseux uniquement en CLI) et sont exclus des presets release Windows et
+    AAB ; le build Windows release du 15 décembre 2026 en est dépourvu.
 
 ## 7. Différences Windows / Android
 
@@ -100,7 +114,7 @@ test en validation.
     la version Windows.
 40. Les contrôles tactiles sont dessinés et testés en logique, mais leur
     comportement sur un écran tactile réel est inconnu.
-41. L'APK et l'AAB courant ont une identité de test ; l'installation et la
+41. L'APK et l'AAB présents ont une identité de test ; l'installation et la
     mise à jour d'une version de production ne sont pas validées.
 
 ## 8. Conséquence

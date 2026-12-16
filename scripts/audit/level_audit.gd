@@ -5,9 +5,10 @@ extends RefCounted
 ## Chaque niveau est chargé par le même LevelManager/GameController que le jeu.
 ## L'audit vérifie le terrain, le corridor, la configuration ennemie, les vagues,
 ## la base, les ressources, la récompense et une victoire par projectile réel.
-## Il ne prétend pas remplacer un parcours joueur complet : le vaisseau est
-## téléporté et un projectile de test détruit le cœur activé, sans combat joué
-## à la main. La colonne `projectileVictory` conserve cette distinction.
+## Il ne prétend pas remplacer un parcours joueur complet : le vaisseau reste
+## à son point de départ et un projectile de test détruit le cœur activé, sans
+## combat joué à la main. La colonne `projectileVictory` conserve cette
+## distinction.
 
 const LEVEL_COUNT := 128
 const CELL := 50
@@ -132,9 +133,9 @@ func _audit_level(level_x: int) -> Dictionary:
 	row["rayCount"] = int(config.boss.get("rayCount", 0))
 	row["resourceCount"] = controller.environment.resources.size()
 	row["enemiesConfigured"] = controller.enemies.config.error.is_empty()
-	# Galaxy.generate autorise les trois tailles à être désactivées. Des vagues
-	# de puissance nulle sont alors valides : les niveaux 64 et 68 n'ont que des
-	# espions et la base. Ne pas transformer cette spécificité AS3 en échec.
+	# Galaxy.generate autorise les trois tailles à être désactivées : on exige
+	# au moins une vague, pas un nombre minimal d'ennemis planifiés. Ne pas
+	# transformer cette spécificité AS3 en échec.
 	row["wavesConfigured"] = config.waves.size() > 0
 	row["bossConfigured"] = config.boss.has("heart") and int(config.boss.get("heartHp", 0)) > 0
 	row["resourcesPresent"] = controller.environment.resources.size() > 0
@@ -155,8 +156,9 @@ func _audit_level(level_x: int) -> Dictionary:
 
 	# Victoire par projectile : même chemin de collision qu'un tir réel, sans
 	# attendre un combat complet. Le cœur doit d'abord être activé, puis tomber
-	# à zéro sous l'impact.
-	controller.debug_place_ship(lair + Vector2(0, 160))
+	# à zéro sous l'impact. Le vaisseau reste au point de départ fixé par
+	# setup(), hors de portée de la base activée : le test valide la
+	# destruction du cœur, pas la survie au contact du boss.
 	controller.debug_activate_objective()
 	controller.projectiles.clear()
 	controller.projectiles.spawn_test_bullet(lair + Vector2(-30, 0), 0.0,

@@ -16,11 +16,32 @@ const VISIBLE_ROWS := 2
 const MAP_WIDTH := TOTAL_LEVELS * X_STEP  # 26880.0
 
 static var _name_data: Dictionary = {}
+## Dernier modèle construit et signature de l'état qui l'a produit : revenir
+## sur la carte sans progression ni changement de planète réutilise le modèle
+## au lieu de régénérer 640 cellules, noms et liens (~30 ms mesurés).
+static var _cached_signature := ""
+static var _cached_model: Dictionary = {}
+
+
+static func _state_signature(state) -> String:
+	if state == null:
+		return "null"
+	var keys: Array = state.completed_levels.keys()
+	keys.sort()
+	var key_text := PackedStringArray()
+	for key in keys:
+		key_text.append(str(key))
+	return "%s|%d|%s" % [str(state.current_level),
+		int(state.max_completed_level), "|".join(key_text)]
 
 
 static func build(state) -> Dictionary:
 	## Génère la carte complète (128 colonnes × 5 lignes) en une fois.
-	## Appelé une seule fois à l'ouverture de l'écran.
+	## Appelé une seule fois à l'ouverture de l'écran ; le résultat est gardé
+	## tant que l'état déterminant (planète courante, progression) ne change pas.
+	var signature := _state_signature(state)
+	if signature == _cached_signature and not _cached_model.is_empty():
+		return _cached_model
 	var nodes: Array = []
 	var decorations: Array = []
 	var links: Array = []
@@ -62,12 +83,15 @@ static func build(state) -> Dictionary:
 				"scaleX": maxf(0.05, (length - 50.0 * scale_a - 50.0 * scale_b) / 64.0),
 			})
 	
-	return {
+	var result := {
 		"nodes": nodes,
 		"decorations": decorations,
 		"links": links,
 		"mapWidth": MAP_WIDTH,
 	}
+	_cached_signature = signature
+	_cached_model = result
+	return result
 
 
 static func is_way_present(first: Dictionary, second: Dictionary) -> bool:

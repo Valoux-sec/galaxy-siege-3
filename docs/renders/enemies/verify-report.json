@@ -1,7 +1,7 @@
 {
   "version": "0.10.0-step10",
   "cases": 16,
-  "checks": 753,
+  "checks": 762,
   "failures": 0,
   "failureDetails": [],
   "caseResults": [
@@ -32,12 +32,12 @@
     },
     {
       "case": "base-boss et phases",
-      "checks": 38,
+      "checks": 39,
       "ok": true
     },
     {
       "case": "attaques de la base",
-      "checks": 30,
+      "checks": 35,
       "ok": true
     },
     {
@@ -72,7 +72,7 @@
     },
     {
       "case": "apparences des aliens par niveau",
-      "checks": 38,
+      "checks": 41,
       "ok": true
     },
     {

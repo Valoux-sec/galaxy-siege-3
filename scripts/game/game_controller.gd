@@ -20,6 +20,7 @@ const CAMERA_TARGET := Vector2(375, 300)
 const CAMERA_LOCK_FRICTION := 0.98
 const CAMERA_START_Y := 240.0
 const SCREEN_SIZE := Vector2(820, 480)
+const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 
 var state: GameState = GameState.new()
 var level: LevelManager = LevelManager.new()
@@ -42,6 +43,12 @@ var input: Dictionary = {"up": false, "down": false, "left": false, "right": fal
 var key_input: Dictionary = {"up": false, "down": false, "left": false, "right": false}
 var pointer := Vector2.ZERO
 var pointer_down := false
+## Joystick tactile libre : le centre est le point de contact initial et le
+## vecteur est borné à `HUD_GEOMETRY.JOYSTICK_LIMIT`. Il reste actif pendant
+## toute la durée du glissement, sans changer de mode en sortant d'une zone.
+var joystick_active := false
+var joystick_origin := Vector2.ZERO
+var joystick_offset := Vector2.ZERO
 var module_hit_events: Array = []
 var objective_events: Array = []
 var audio_events: Array = []
@@ -94,7 +101,7 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	camera_speed = Vector2.ZERO
 	background_offset = Vector2.ZERO
 	_clamp_camera()
-	pointer_down = false
+	cancel_pointer()
 	module_hit_events.clear()
 	objective_events.clear()
 	audio_events.clear()
@@ -148,7 +155,7 @@ func setup_farm(ship_state: ShipState, seed_value: int = 424242) -> bool:
 	camera_speed = Vector2.ZERO
 	background_offset = Vector2.ZERO
 	_clamp_camera()
-	pointer_down = false
+	cancel_pointer()
 	module_hit_events.clear()
 	objective_events.clear()
 	audio_events.clear()
@@ -187,27 +194,69 @@ func set_input(value: Dictionary) -> void:
 	input = key_input.duplicate()
 
 
+func _clear_joystick() -> void:
+	joystick_active = false
+	joystick_origin = Vector2.ZERO
+	joystick_offset = Vector2.ZERO
+
+
 func set_pointer(value: Vector2, down: bool) -> void:
+	## Entrée souris (ou test) : elle remplace toujours un joystick tactile en cours.
 	pointer = value
 	pointer_down = down
+	_clear_joystick()
+
+
+func begin_joystick(origin: Vector2) -> void:
+	## Début d'un glissement tactile : le joystick naît sous le doigt.
+	joystick_active = true
+	joystick_origin = origin
+	joystick_offset = Vector2.ZERO
+	pointer = origin
+	pointer_down = true
+
+
+func move_joystick(value: Vector2) -> void:
+	if not joystick_active:
+		return
+	pointer = value
+	joystick_offset = (value - joystick_origin).limit_length(HUD_GEOMETRY.JOYSTICK_LIMIT)
+
+
+func end_joystick() -> void:
+	_clear_joystick()
+	pointer_down = false
+
+
+func cancel_pointer() -> void:
+	pointer_down = false
+	_clear_joystick()
+
+
+func _stick_direction(delta: Vector2) -> Dictionary:
+	var result := {}
+	if delta.length() <= HUD_GEOMETRY.JOYSTICK_DEADZONE:
+		return result
+	if absf(delta.x) > absf(delta.y) * 0.5:
+		result["right" if delta.x > 0 else "left"] = true
+	if absf(delta.y) > absf(delta.x) * 0.5:
+		result["down" if delta.y > 0 else "up"] = true
+	return result
 
 
 func _input_from_pointer() -> Dictionary:
 	if not pointer_down:
 		return {}
-	var result := {}
+	if joystick_active:
+		return _stick_direction(joystick_offset)
 	var screen_ship := ship.screen_position(camera)
-	if pointer.x < 210.0 and pointer.y > 330.0:
-		# Zone du joystick tactile de UIpanel (70, 412), rect 140 x 125.
-		var delta := pointer - Vector2(70, 412)
-		if delta.length() > 18.0:
-			if absf(delta.x) > absf(delta.y) * 0.5:
-				result["right" if delta.x > 0 else "left"] = true
-			if absf(delta.y) > absf(delta.x) * 0.5:
-				result["down" if delta.y > 0 else "up"] = true
-		return result
+	if pointer.x < HUD_GEOMETRY.JOYSTICK_TOUCH_X \
+			and pointer.y > HUD_GEOMETRY.JOYSTICK_TOUCH_Y:
+		# Zone du joystick fixe de UIpanel (70, 412), rect 140 x 125.
+		return _stick_direction(pointer - HUD_GEOMETRY.JOYSTICK_CENTER)
 	# GameplayScene.update : la souris maintient une direction par rapport au
 	# vaisseau, avec une zone morte de 20 px.
+	var result := {}
 	if pointer.y < screen_ship.y - 20.0:
 		result["up"] = true
 	elif pointer.y > screen_ship.y + 20.0:
@@ -594,6 +643,8 @@ func cleanup() -> void:
 	health = null
 	environment = null
 	objective = null
+	if enemies != null:
+		enemies.release()
 	enemies = null
 	level = null
 	farm_result.clear()

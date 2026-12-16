@@ -46,10 +46,10 @@ engine/achievements/AchievementButton.as,engine.achievements,AchievementButton,S
 engine/achievements/DescriptionPane.as,engine.achievements,DescriptionPane,Succès/UI,partiel,TrophyOverlay,Panneau de description dessiné ; MTextField et animations non repris.
 engine/achievements/MScrollLayer.as,engine.achievements,MScrollLayer,Succès/UI,porté,TrophyOverlay,Défilement horizontal des trophées.
 engine/achievements/MSelectionHighlighter.as,engine.achievements,MSelectionHighlighter,Succès/UI,porté,TrophyOverlay,Sélection et surbrillance des cartes.
-engine/achievements/Notify.as,engine.achievements,Notify,UI,absent,aucun,Notification de trophée avec animation et clic vers trophyRoom non reconstruite.
-engine/achievements/RecordsRoom.as,engine.achievements,RecordsRoom,Records,absent,aucun,Écran records Google Play absent ; route `records` sans scène.
+engine/achievements/Notify.as,engine.achievements,Notify,UI,partiel,TrophyOverlay / Notify,Notification animée de trophée livrée ; popup Android système non testé.
+engine/achievements/RecordsRoom.as,engine.achievements,RecordsRoom,Records,partiel,RecordsScreen,Records locaux livrés ; classement et soumission Google Play absents.
 engine/achievements/SubmitDialogue.as,engine.achievements,SubmitDialogue,Records,absent,aucun,Dialogue de soumission du pseudo/score absent.
-engine/achievements/TrophyRoom.as,engine.achievements,TrophyRoom,Succès,porté,TrophyScreen / TrophyOverlay,"Cinq trophées, compteurs, textes et défilement ; animation de notification absente."
+engine/achievements/TrophyRoom.as,engine.achievements,TrophyRoom,Succès,porté,TrophyScreen / TrophyOverlay,"Cinq trophées, compteurs, textes et défilement ; notification animée livrée ; records/soumission Google Play absents."
 engine/ads/AdMobManager.as,engine.ads,AdMobManager,Plateforme/publicité,hors périmètre,aucun,"AdMob, IAP, Google Play, analytics, Facebook : services absents ou non reproductibles."
 engine/ads/FacebookMobile.as,engine.ads,FacebookMobile,Plateforme/publicité,hors périmètre,aucun,"AdMob, IAP, Google Play, analytics, Facebook : services absents ou non reproductibles."
 engine/ads/GoogleAnality.as,engine.ads,GoogleAnality,Plateforme/publicité,hors périmètre,aucun,"AdMob, IAP, Google Play, analytics, Facebook : services absents ou non reproductibles."
@@ -90,7 +90,7 @@ engine/system/formatTime.as,engine.system,formatTime,Moteur AS3,remplacé,script
 engine/system/getNextPowerOfTwo.as,engine.system,getNextPowerOfTwo,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
 engine/system/getObjectByName.as,engine.system,getObjectByName,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
 engine/system/Keys.as,engine.system,Keys,Entrées,porté,GameScreen / overlays,"Clavier, clic, échappement et suppression."
-engine/system/MLocale.as,engine.system,MLocale,Texte,partiel,DataStore / Localizer,"Tables EN/FR/RU chargées ; sélecteur dans le menu et les réglages, couverture partielle des libellés."
+engine/system/MLocale.as,engine.system,MLocale,Texte,partiel,DataStore / Localizer,"Tables EN/FR/RU chargées, overlay Data/ui_texts.json (156 clés) ; sélecteur menu/réglages ; hangar et atelier encore partiellement codés en dur."
 engine/system/MT.as,engine.system,MT,Rendu,remplacé,TextureGenerator,Utilitaires de texture Flash remplacés.
 engine/system/randItem.as,engine.system,randItem,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
 engine/system/randItemRemove.as,engine.system,randItemRemove,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.

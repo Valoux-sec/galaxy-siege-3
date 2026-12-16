@@ -59,9 +59,9 @@ offset_bottom = 322.0
 layout_mode = 3
 anchors_preset = 0
 offset_left = 252.0
-offset_top = 393.0
+offset_top = 406.0
 offset_right = 568.0
-offset_bottom = 409.0
+offset_bottom = 422.0
 
 [node name="OK_RECT" type="Control" parent="."]
 layout_mode = 3

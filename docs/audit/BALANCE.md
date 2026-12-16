@@ -1,7 +1,8 @@
 # Bilan général de la reconstruction
 
-Version auditée : **0.10.0-step10** (Godot 4.7.2.stable, build du 1er décembre
-2026) ; état des vérifications au 5 décembre 2026.
+Version auditée : **0.10.0-step10** (Godot 4.7.2.stable), état des vérifications
+au **15 décembre 2026**. Build Windows release reconstruit le 15 décembre 2026
+(voir [`RELEASE.md`](RELEASE.md)).
 
 ## 1. Verdict
 
@@ -11,19 +12,21 @@ La version Android est construite et contrôlée statiquement, mais n'a pas ét�
 exécutée sur un appareil ou un émulateur.
 
 Le niveau de fidélité atteint est celui d'une reconstruction fonctionnelle des
-systèmes principaux, des 128 niveaux et des écrans de jeu, avec une parité
-visuelle/statique partielle et une parité Android non prouvée.
+systèmes principaux, des 128 niveaux et des onze écrans, avec une parité
+visuelle/statique complète sur les routes rendues et une parité Android non
+prouvée.
 
 Aucune anomalie **P0** n'est connue dans le chemin Windows. Les réserves
-restantes sont des différences fonctionnelles, des animations non reproduites,
-des approximations et des validations impossibles dans cet environnement.
+restantes sont les services Google Play/IAP, des approximations sans vidéo de
+référence et les validations impossibles dans cet environnement.
 
 ## 2. Fonctionnalités reproduites et testées
 
 - démarrage sur le menu principal original, Continuer, Trophées, Réglages et
   classement expliqué ;
-- hangar, assemblage, déplacement des modules et lancement d'une partie ;
-- carte de 128 niveaux et règles de déblocage ;
+- hangar, assemblage, déplacement des modules, amélioration du vaisseau et
+  lancement d'une partie ;
+- carte de 128 niveaux, défilement continu avec élan et règles de déblocage ;
 - chargement et configuration individuelle des 128 niveaux ;
 - physique du vaisseau, carburant, caméra et bords ;
 - six familles d'armes, cadence, ciblage et projectiles ;
@@ -31,53 +34,59 @@ des approximations et des validations impossibles dans cet environnement.
 - conditions de défaite et de victoire, dont la victoire par projectile réel
   sur les 128 niveaux ;
 - ennemis de trois tailles, espion, vagues et apparitions ;
-- base-boss, phases, tourelles, faisceaux, rayons et cœur ;
+- base-boss, phases, tourelles, faisceaux, rayons, bras ravisseur et cœur ;
 - ressources, grappin, conteneurs et récompenses ;
 - progression, économie standard et boutique standard ;
-- cinq trophées, compteurs, seuils et panneau de description ;
-- écran final `winroom` et validation `WINNER` ;
+- cinq trophées, compteurs, seuils, panneau de description et animations
+  (auto-scroll, étoiles, son 1, notification) ;
+- écrans `details` (fiche planète, musique 41) et `records` (records locaux),
+  atelier `craft` avec textes volants ;
+- écran final `winroom`, reset final persistant et validation `WINNER` ;
 - sauvegarde atomique, secours `.bak`, récupération persistante et lecture
   transactionnelle ;
-- routeur, transitions, retours menu/hangar/réglages ;
+- routeur, transitions, retours menu/hangar/réglages et sélecteur EN/FR/RU ;
 - 766 PNG et 62 MP3 intégrés aux données et aux exports ;
-- build Windows autonome et paquets Android installables.
+- build Windows release autonome sans scripts de test, presets release
+  Windows/AAB excluant tests et outils de développement.
 
-## 3. Corrections et améliorations de l'étape 10
+## 3. Corrections et compléments récents
 
-1. Restauration fonctionnelle de `mainMenu`, `trophyRoom` et `winroom`.
-2. `SAVE20` exige dix sauvetages, avec compteur persistant.
-3. `KILL3BOSS` et `WINNER` sont déclenchés et suivis par seuil.
-4. `ShipState.from_dict` est transactionnel : plus de profil partiellement
-   chargé après une entrée module invalide.
-5. Retour hangar vers le menu, retour contextuel des réglages, historique de
-   routes borné, annulation de glisser corrigée.
-6. Masquage hiérarchique dans `SceneView`, nécessaire au rendu fidèle des
-   trophées.
-7. Treize contrôles ajoutés à la progression et une suite de 18 contrôles
-   dédiée aux nouveaux écrans.
+1. `details` et `recordsRoom` livrés ; `mainMenu`, `trophyRoom`, `winroom`,
+   `craft` et `details` routés.
+2. Reset final de `winroom` appliqué et persisté, trophées permanents conservés.
+3. Modules 1–20 pour les armes 10/15/30, module fabriqué 50 jusqu'à 38 ;
+   autres types à 10 maximum (grappin relevé de 3 à 10), avec les plafonds de
+   récompense 3 pour `57`, 2 pour `55`, 1 pour `56`.
+4. Animations de trophées et de l'atelier, défilement continu de la carte.
+5. Rayons et bras du boss alignés sur les classes AS3 ; faisceaux à émetteurs oscillants lents autour du cœur (période ~177–199 frames, proche des timelines ; collision rayon 30 et un impact par contact testés).
+6. Scripts de test retirés des préchargements et des exports release ;
+   sorties `--verify-game` et `--verify-audio` nettoyées.
+7. Garde-fou visuel automatique `tools/check_visual_guard.py` et contrôle des
+   statuts `tools/check_docs.py`.
 
 ## 4. Différences restantes
 
-- `details` reste une fiche de lecture partielle et `recordsRoom` n'est pas reconstruit ; `craft` existe et est fonctionnel ;
-- IAP, paquets de cristaux et classement Google Play absents ;
-- animations de trophées/notifications non reproduites ;
-- couverture EN/FR/RU partielle malgré un sélecteur fonctionnel ;
-- retour `winroom` au hangar plutôt qu'au menu ;
-- carte par pas plutôt que scroll continu ;
-- terrain fBm, RNG AS3, glow et certaines frames/trajectoires de boss
-  approximés ;
-- pas de pixel-diff des overlays, seulement des captures inspectées.
+- IAP, paquets de cristaux, publicité et classement Google Play absents ;
+- couverture EN/FR/RU partielle malgré le sélecteur fonctionnel ;
+- retour `winroom` au menu plutôt que fermeture des scènes ;
+- terrain fBm, RNG AS3 (variante B), glow et rendu temporel du boss non
+  comparés à une vidéo originale ; rayons et bras alignés AS3, faisceaux à
+  oscillation lente proche des timelines ;
+- pas de pixel-diff des overlays, seulement les captures inspectées ;
+- exe Windows et APK/AAB Android non signés par une identité de production.
 
 ## 5. Stabilité
 
 **Windows :** pas de crash observé pendant les lancements de validation, les
-captures et l'audit. Les suites logiques passent (2 639/2 639) et l'audit des
-niveaux est propre. Les avertissements ObjectDB des suites de test sont
-documentés et ne touchent pas l'audit des 128 niveaux.
+captures et l'audit. Les **14 suites** passent (**3 527 contrôles**, 0 échec),
+l'audit des niveaux est propre (**128/128**, 1 408 contrôles) et la comparaison
+visuelle stricte donne **11/11** à écart nul. `--verify-game`,
+`--verify-audio` et `--verify-enemies` ne laissent plus d'instance ObjectDB,
+de RID ni de ressource à la sortie.
 
 **Android :** aucun crash observé ne peut être affirmé, car aucun lancement
-n'a eu lieu. L'APK est cohérent, signé avec une clé de test et validé par
-`aapt` et `apksigner` ; l'AAB historique avait été validé par `bundletool`.
+n'a eu lieu. Les paquets sont cohérents et signés avec une clé de test ; aucun
+appareil n'a été connecté.
 
 ## 6. Impossible à vérifier ici
 
@@ -87,40 +96,39 @@ n'a eu lieu. L'APK est cohérent, signé avec une clé de test et validé par
 - comparaison temporelle avec une vidéo de gameplay originale ;
 - écoute intégrale des 62 MP3 ;
 - comportement d'une manette Windows ;
-- absence d'AAB courant et compatibilité Play Store non testée ; l'AAB
-  historique signé avec une clé de test n'est plus présent.
+- session humaine complète de recette (voir [`RECETTE.md`](RECETTE.md)) ;
+- compatibilité Play Store / signature de production.
 
 ## 7. Critères de validation
 
 | Critère | Résultat |
 | --- | --- |
-| Projet entièrement revisité | **Oui**, rapport STEP10 |
-| Fonctionnalités oubliées identifiées | **Oui**, registre STEP10 |
-| Différences importantes traitées ou documentées | **Oui** ; reset final et systèmes secondaires documentés |
-| Améliorations prioritaires effectuées | **Oui** pour les écrans/trophées/sauvegarde |
+| Projet entièrement revisité | **Oui**, rapports d'audit et comparaison |
+| Écarts importants traités ou documentés | **Oui** ; services Google Play et Android réel documentés |
 | 128 niveaux revérifiés | **Oui automatisé** (1 408 contrôles), pas manuellement |
-| Versions Windows/Android retestées | Windows **oui** ; Android **statique seulement** |
+| Suites logiques | **14 suites, 3 527 contrôles, 0 échec** |
+| Comparaison visuelle | **11/11**, `ok` et `rawOk`, garde-fou automatique |
+| Versions Windows/Android retestées | Windows **oui** (release 15 déc.) ; Android **statique seulement** |
 | Aucun défaut bloquant connu | **Aucun P0 Windows** ; Android inconnu |
-| Documentation à jour | **Partiellement** ; écarts et documents historiques signalés dans la comparaison |
-| Version stable de référence créée | **Oui**, `0.10.0-step10` |
+| Documentation à jour | **Oui**, contrôlée par `tools/check_docs.py` |
+| Recette humaine complète | **Non faite** ; fiche et couverture automatisée établies |
 
 ## 8. Travaux recommandés
 
-1. Décider explicitement du comportement destructif de `GameplayScene.reset()`
-   après `winroom`, puis l'implémenter et le tester si retenu.
-2. Brancher `KILL3BOSS` sur un signal de destruction du cœur, même si le
-   résultat actuel est équivalent.
-3. Valider Android sur appareil réel : installation, tactile, orientation,
-   arrière-plan, reprise, `.bak`, mémoire.
-4. Reconstruire `details` et `recordsRoom`, puis l'IAP et les modules
-   11–20 si une parité complète est exigée.
-5. Produire un build de release sans scripts de test et une signature de
-   production.
-6. Comparer les timings et animations à une capture vidéo originale.
+1. Valider Android sur appareil réel : installation, tactile, orientation,
+   arrière-plan, reprise, `.bak`, mémoire et performances.
+2. Faire jouer la session humaine complète de [`RECETTE.md`](RECETTE.md) et
+   reporter les résultats datés.
+3. Obtenir une signature de production Windows/Android si une diffusion
+   publique est visée.
+4. Décider du périmètre IAP / Google Play et du sélecteur EN/FR/RU complet.
+5. Comparer timings et animations à une capture vidéo originale si elle est
+   fournie.
 
 ## 9. Conclusion
 
 La version `0.10.0-step10` est la **référence stable de la reconstruction**.
 Elle est prête à être conservée, distribuée comme version Windows de test ou
 reprise pour une étape ultérieure. Elle ne doit pas être présentée comme un
-portage Android validé ni comme une reproduction intégralement fidèle.
+portage Android validé ni comme une reproduction intégrée aux services Google
+Play.

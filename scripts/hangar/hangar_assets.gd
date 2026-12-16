@@ -336,6 +336,7 @@ static var _hd_turret_textures: Dictionary = {}
 static var _hd_turret_texture_attempted: Dictionary = {}
 static var _hd_turret_metrics_cache: Dictionary = {}
 static var _hd_sprite_textures: Dictionary = {}
+static var _hd_button_textures: Dictionary = {}
 static var _fuel_tanks: Dictionary = {}
 static var _fuel_reserve: Texture2D = null
 static var _shield_textures: Dictionary = {}
@@ -491,24 +492,28 @@ static func nebula_art(key: int) -> Texture2D:
 
 static func hd_button_texture(sprite_dir: String, frame: int,
 		logical_size: Vector2) -> Texture2D:
+	## Cache statique : sans lui, chaque nouvel écran relisait le PNG, le
+	## décompressait, générait ses mipmaps et recréait une ImageTexture (donc
+	## un envoi GPU) pour chaque bouton à chaque bascule.
 	if not is_button_art(sprite_dir):
 		return null
+	var key := "%s:%d:%.2fx%.2f" % [sprite_dir, frame, logical_size.x, logical_size.y]
+	if _hd_button_textures.has(key):
+		return _hd_button_textures[key] as Texture2D
 	var path := hd_button_path(sprite_dir, frame)
 	if not ResourceLoader.exists(path):
+		_hd_button_textures[key] = null
 		return null
 	var source := App.load_texture(path)
 	if source == null:
+		_hd_button_textures[key] = null
 		return null
 	var image := source.get_image()
-	if image == null:
+	if image == null or image.is_empty():
+		_hd_button_textures[key] = null
 		return null
-	image = image.duplicate()
-	if image.is_compressed():
-		image.decompress()
-	if not image.has_mipmaps():
-		image.generate_mipmaps()
-	var result := ImageTexture.create_from_image(image)
-	result.set_meta("logical_size", logical_size)
+	var result := _make_hd_texture(image, logical_size)
+	_hd_button_textures[key] = result
 	return result
 
 
@@ -861,7 +866,7 @@ static func layer_pose(offset: Vector2, rotation: float) -> Dictionary:
 	}
 
 
-static func draw_layers(canvas: CanvasItem, center: Vector2, layers: Array,
+static func draw_layers(canvas, center: Vector2, layers: Array,
 		factor: float = 1.0, alpha: float = 1.0) -> void:
 	## Dessine les couches d'un module autour de `center` à l'échelle `factor`
 	## (offsets compris), même règle que Module.getNew : rotation -90° puis

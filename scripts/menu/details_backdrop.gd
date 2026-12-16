@@ -23,6 +23,10 @@ const GRID_COLOR := Color(0.35, 0.58, 0.82, 0.10)
 const SPACE_TINT := Color(0.72, 0.84, 1.0, 1.0)
 const VEIL_COLOR := Color(0.02, 0.04, 0.08, 0.20)
 
+## Nébuleuses préparées (bornées à 2048 px, mipmaps), partagées entre les
+## ouvertures de la fiche : la même graine réutilise la texture et son envoi GPU.
+static var _nebula_cache: Dictionary = {}
+
 var _glow_texture: GradientTexture2D = null
 var _nebula_texture: ImageTexture = null
 ## Graine du niveau (`GameplayScene.xyToSeed`), appliquée par `set_seed`.
@@ -81,6 +85,8 @@ func _make_nebula_texture() -> ImageTexture:
 	## de clé de décor : approximation discrète du décor seedé AS3
 	## (`Random.seed(SEED)`).
 	nebula_index = HangarAssets.nebula_index(seed_value)
+	if _nebula_cache.has(nebula_index):
+		return _nebula_cache[nebula_index] as ImageTexture
 	var source := HangarAssets.nebula_art(seed_value)
 	if source == null:
 		return null
@@ -97,7 +103,9 @@ func _make_nebula_texture() -> ImageTexture:
 			Image.INTERPOLATE_LANCZOS)
 	if not image.has_mipmaps():
 		image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
+	var texture := ImageTexture.create_from_image(image)
+	_nebula_cache[nebula_index] = texture
+	return texture
 
 
 func _draw() -> void:

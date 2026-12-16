@@ -1,26 +1,29 @@
 # Index des livrables d'audit
 
-Version consolidée : **0.10.0-step10** — Godot 4.7.2.stable — build du
-1er décembre 2026 ; index et vérifications mis à jour le 6 décembre 2026 (fond d'accueil).
+Version consolidée : **0.10.0-step10** — Godot 4.7.2.stable — **état et
+vérifications au 15 décembre 2026**, build Windows release du 15 décembre 2026.
 
-Cette index couvre la revisite finale. Les rapports `FUNCTIONS.md`,
-`GAMEPLAY.md`, `VISUAL.md`, `RESOURCES.md`, `WINDOWS.md` et `ANDROID.md` ont
-été mis à jour lorsque leurs chiffres ou leurs conclusions changeaient ; les
-documents `STEP9.md` et les captures historiques restent archivés.
+Les rapports `FUNCTIONS.md`, `GAMEPLAY.md`, `VISUAL.md`, `RESOURCES.md`,
+`WINDOWS.md`, `ANDROID.md`, `ANOMALIES.md`, `LIMITATIONS.md`,
+`STEP10-REGISTRY.md` et `BALANCE.md` sont resynchronisés sur cet état. Les
+documents `STEP10.md`, `STEP10-REGRESSION.md` et les captures historiques
+restent datés de leur passe. `tools/check_counters.py` et
+`tools/check_docs.py` vérifient respectivement les compteurs et les statuts
+documentés.
 
-## Livrables de l'étape 10
+## Livrables de l'étape 10 et de la passe de décembre
 
 | # | Livrable | Fichier |
 | ---: | --- | --- |
-| 1 | Rapport de revisite générale | [`../STEP10.md`](../STEP10.md) |
-| 2 | Éléments oubliés découverts | [`STEP10-REGISTRY.md`](STEP10-REGISTRY.md) § 1–2 |
-| 3 | Registre des améliorations | [`STEP10-REGISTRY.md`](STEP10-REGISTRY.md) |
-| 4 | Corrections effectuées | [`STEP10-REGISTRY.md`](STEP10-REGISTRY.md) § 1 |
-| 5 | Différences restantes | [`../STEP10.md`](../STEP10.md) § 5, [`LIMITATIONS.md`](LIMITATIONS.md) |
-| 6 | Tests de non-régression | [`STEP10-REGRESSION.md`](STEP10-REGRESSION.md) |
-| 7 | Versions consolidées | [`RELEASE.md`](RELEASE.md) |
-| 8 | Documentation technique | [`../TECHNICAL.md`](../TECHNICAL.md) |
-| 9 | Commit Git final | hash indiqué dans le compte rendu de livraison |
+| 1 | Rapport de revisite générale | [`../STEP10.md`](../STEP10.md) (historique) |
+| 2 | Registre des découvertes et suites | [`STEP10-REGISTRY.md`](STEP10-REGISTRY.md) |
+| 3 | Corrections effectuées | [`STEP10-REGISTRY.md`](STEP10-REGISTRY.md) § 1 |
+| 4 | Différences restantes | [`LIMITATIONS.md`](LIMITATIONS.md), [`ANOMALIES.md`](ANOMALIES.md) |
+| 5 | Tests de non-régression | [`STEP10-REGRESSION.md`](STEP10-REGRESSION.md) (photo historique), [`../TECHNICAL.md`](../TECHNICAL.md) § 4 |
+| 6 | Versions consolidées | [`RELEASE.md`](RELEASE.md) |
+| 7 | Documentation technique | [`../TECHNICAL.md`](../TECHNICAL.md) |
+| 8 | Fiche de recette manuelle | [`RECETTE.md`](RECETTE.md) |
+| 9 | Comparaison avec l'original | [`../COMPARAISON-ORIGINAL-RECONSTRUCTION.md`](../COMPARAISON-ORIGINAL-RECONSTRUCTION.md) |
 
 ## Rapports de référence
 
@@ -29,13 +32,27 @@ documents `STEP9.md` et les captures historiques restent archivés.
 | [`FUNCTIONS.md`](FUNCTIONS.md) | matrice fonctionnelle et écrans |
 | [`LEVELS.md`](LEVELS.md), [`levels.csv`](levels.csv), [`levels.json`](levels.json) | 128 niveaux |
 | [`GAMEPLAY.md`](GAMEPLAY.md) | comparaison des mécaniques |
-| [`VISUAL.md`](VISUAL.md) | comparaison statique |
+| [`VISUAL.md`](VISUAL.md) | comparaison statique et garde-fou visuel |
 | [`RESOURCES.md`](RESOURCES.md) | PNG, MP3, textes, avertissements |
-| [`WINDOWS.md`](WINDOWS.md) | exécution Windows 0.10.0 |
+| [`WINDOWS.md`](WINDOWS.md) | exécution Windows release |
 | [`ANDROID.md`](ANDROID.md) | paquets Android et absence de test d'exécution |
 | [`ANOMALIES.md`](ANOMALIES.md) | anomalies corrigées et restantes |
 | [`LIMITATIONS.md`](LIMITATIONS.md) | limites explicites |
+| [`STEP10-REGISTRY.md`](STEP10-REGISTRY.md) | registre des découvertes |
 | [`BALANCE.md`](BALANCE.md) | bilan final |
+| [`RECETTE.md`](RECETTE.md) | fiche de recette manuelle datée |
+
+## Contrôles automatiques
+
+- `python tools/check_counters.py` : compteurs des 14 suites alignés sur les
+  rapports et les tableaux de `TECHNICAL.md` et de la comparaison.
+- `python tools/check_docs.py` : statuts documentés cohérents avec les sources
+  et le build courant, aucune mention périmée.
+- `python tools/check_visual_guard.py` : rapport visuel présent et frais,
+  `ok`/`rawOk` vrais partout, aucune zone ignorée dans le rapport strict courant
+  (et, pour un rapport non strict, zones portrait limitées aux quatre scènes
+  connues et à 5 % de l'image).
+- `tools/verify_all.sh` : suites, compteurs, statuts et garde-fou visuel.
 
 ## Légende
 

@@ -1,6 +1,6 @@
 # Rapport de tests Android
 
-Version **0.10.0-step10**, état au **15 décembre 2026**. **Aucun test Android
+Version **0.10.0-step10**, état au **16 décembre 2026**. **Aucun test Android
 sur appareil ou émulateur n'a pu être exécuté.** Ce rapport distingue les
 contrôles statiques des artefacts présents localement des tests d'exécution,
 qui sont absents.
@@ -9,17 +9,18 @@ qui sont absents.
 
 > Les chemins `build/android/` désignent des artefacts locaux ignorés par Git
 > et absents d'un checkout propre. Les tailles et hashes documentent les
-> fichiers réellement présents le 15 décembre 2026.
+> fichiers réellement présents le 16 décembre 2026.
 
 | Artefact | Date | Taille | SHA-256 |
 | --- | --- | ---: | --- |
 | `build/android/GalaxySiege3-0.10.0.apk` | 1er décembre 2026 | 161 775 388 o | `ad56fee1caf8a7eea4ef1780ac9b9ff16c550d9acabb6f72966c22b831e73b1e` |
 | `build/android/GalaxySiege3-0.10.0.aab` | 1er décembre 2026 | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
-| `build/android/GalaxySiege3-0.10.0-release.aab` | 15 décembre 2026 | 203 985 050 o | `fa761d26fd89c9c19a88c4fdaeaf0d267a990ab1fde8bee8adf03a8c0bfaf39d` |
-| `build/android/GalaxySiege3-0.10.0-release.apk` | 15 décembre 2026 | 304 204 136 o | `24a800b746974457df3ae89fa8d6e131cd383e4c5e5d94c192df3dcd5890b992` |
+| `build/android/GalaxySiege3-0.10.0-release.aab` | 16 décembre 2026 | 204 013 934 o | `261156ccf31e94e77e11c44bec5479801de6072f01ed6b547d10942a9c252efd` |
+| `build/android/GalaxySiege3-0.10.0-release.apk` | 16 décembre 2026 | 304 237 280 o | `8e35680ba5858e2dbbb7cd13dbd8ded4eb9401b19d364fc5360bac412789c166` |
+| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 16 décembre 2026 | 204 078 318 o | `99af95af1988550bb2dab110638953989e841221392f58607e2ecee61e1f6626` |
 
 Il n'y a **pas** d'APK debug, ni de `build/android/BUILD-INFO.txt` ou
-`SHA256SUMS.txt` dans le dossier au 15 décembre 2026. L'APK et l'AAB du
+`SHA256SUMS.txt` dans le dossier au 16 décembre 2026. L'APK et l'AAB du
 1er décembre **ne contiennent pas** les correctifs de décembre (dont le
 retrait des scripts de test des exports) et restent des artefacts historiques.
 Le preset `Android AAB Release` (`[preset.4]` dans `export_presets.cfg`) exclut
@@ -27,16 +28,20 @@ désormais les tests et outils de développement (y compris
 `scripts/menu/screen_layout_audit.gd`). Le keystore release d'origine
 (`galaxy-siege-release.keystore`) et son mot de passe restent introuvables :
 une nouvelle clé de test locale a été créée hors dépôt le 15 décembre 2026
-dans `%LOCALAPPDATA%\Android\keystores` et a servi à exporter
-`build/android/GalaxySiege3-0.10.0-release.aab` avec
-`tools/export_android_aab.sh`. Le package de cet AAB est `voidframe.apk`.
-Un APK universel `build/android/GalaxySiege3-0.10.0-release.apk` est dérivé de
-cet AAB le 15 décembre 2026 avec `bundletool build-apks --mode=universal`,
-signé avec la même clé de test locale, pour tester l'installation hors Play
-Console ; son package est aussi `voidframe.apk`. Le script
-`tools/export_android_apk.sh` régénère cet APK depuis l'AAB avec la même clé.
+dans `%LOCALAPPDATA%\Android\keystores`. Pour la nouvelle fiche Google Play,
+l'AAB release `build/android/GalaxySiegeReborn-0.10.0-release.aab` (package
+`galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`) est exporté le
+16 décembre 2026 par `tools/export_android_aab.sh` avec cette clé, le code de
+version 1001 et les correctifs courants (dont le rendu du terrain). L'ancien
+AAB release `build/android/GalaxySiege3-0.10.0-release.aab` et son APK
+universel `build/android/GalaxySiege3-0.10.0-release.apk` (package
+`voidframe.apk`) sont conservés comme artefacts de la passe précédente, avec
+les correctifs courants ; l'APK universel a été produit avec `bundletool
+build-apks --mode=universal` et signé avec la même clé de test locale. Le
+script `tools/export_android_apk.sh` régénère désormais l'APK universel depuis
+l'AAB de la nouvelle fiche avec cette clé.
 
-## 2. Contrôles statiques effectués le 15 décembre 2026
+## 2. Contrôles statiques de l'APK historique du 1er décembre (15 décembre 2026)
 
 | Contrôle | Résultat sur l'APK présent |
 | --- | --- |
@@ -48,10 +53,12 @@ Console ; son package est aussi `voidframe.apk`. Le script
 | Certificat | `CN=Galaxy Siege 3 Reconstruction, OU=Build, O=MyPlayYard, L=Local, ST=Local, C=FR`, SHA-256 `dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30` (clé de test RSA 4096) |
 
 C'est une **clé de test Android**, pas une identité de production Google Play.
-L'AAB présent n'a pas été revalidé dans cette passe et reste conservé comme
-artefact historique du 1er décembre ; il n'a pas été réexporté.
+L'AAB présent du 1er décembre (artefact historique) n'a pas été revalidé dans
+cette passe et reste conservé comme artefact historique ; il n'a pas été
+réexporté. L'AAB release du 16 décembre a été réexporté, contrôlé et signé avec
+la même clé release.
 
-### Nouvel AAB release du 15 décembre 2026
+### AAB release Galaxy Siege Reborn du 16 décembre 2026
 
 La clé créée le 15 décembre 2026 est une **nouvelle clé de test locale**
 (alias `galaxysiege`, RSA 4096, DN
@@ -61,35 +68,54 @@ distincte de la clé perdue de l'APK du 1er décembre (`dc8e…1b30`). Elle ne
 peut pas mettre à jour une installation signée avec l'ancienne clé et n'est
 pas une clé de production Google Play.
 
+`build/android/GalaxySiegeReborn-0.10.0-release.aab` est l'AAB signé destiné
+à la nouvelle fiche Google Play `galaxysiegereborn.apk` (nom affiché
+`Galaxy Siege Reborn`). Il est exporté le 16 décembre 2026 depuis l'arbre
+courant avec `tools/export_android_aab.sh`, le preset `Android AAB Release`
+(`[preset.4]`) et cette clé de test locale.
+
+| Contrôle | Résultat sur `GalaxySiegeReborn-0.10.0-release.aab` |
+| --- | --- |
+| `bundletool validate` (1.18.3) | OK, code 0 |
+| `jarsigner -verify` | signature JAR valide, 1 signataire, certificat de test auto-signé, SHA256withRSA 4096 |
+| `bundletool dump manifest` | `package="galaxysiegereborn.apk"`, `versionCode=1001`, `versionName=0.10.0`, `screenOrientation="11"` (paysage utilisateur/capteur), `resizeableActivity="true"`, `configChanges=0x3ff4`, minSdk 24, targetSdk 36, `allowBackup=false` |
+| APK universel dérivé (`bundletool build-apks --mode=universal`) | `apksigner verify` : schémas v2 et v3 valides, 1 signataire ; `aapt` : `package: name='galaxysiegereborn.apk'`, `application-label:'Galaxy Siege Reborn'`, versionCode 1001, versionName 0.10.0, `arm64-v8a` + `armeabi-v7a` ; `zipalign -c 4` OK |
+| Contenu embarqué (`assetPackInstallTime/assets`) | 133 scripts `.gdc`, 28/28 fichiers `Data` identiques aux sources ; aucun script de test, renderer ni `screen_layout_audit` |
+| Installation sur appareil | non exécutée : aucun appareil ou émulateur connecté |
+
+### AAB release précédent (package `voidframe.apk`) du 16 décembre 2026
+
 | Contrôle | Résultat sur `GalaxySiege3-0.10.0-release.aab` |
 | --- | --- |
 | `bundletool validate` (1.18.3) | OK, code 0 |
 | `jarsigner -verify` | « jar verified », 1 signataire, certificat de test auto-signé, SHA256withRSA 4096 |
-| `bundletool dump manifest` | `package="voidframe.apk"`, `versionCode=1000`, `versionName=0.10.0`, `screenOrientation="11"` (paysage utilisateur/capteur), `resizeableActivity="true"`, `configChanges=0x3ff4`, minSdk 24, targetSdk 36, `allowBackup=false` |
-| APK universel dérivé (`bundletool build-apks --mode=universal`) | `apksigner verify` : schémas v2 et v3 valides, 1 signataire ; `aapt` : `voidframe.apk`, versionCode 1000, versionName 0.10.0, `arm64-v8a` + `armeabi-v7a` |
-| Contenu embarqué (`assetPackInstallTime/assets`) | 131 scripts `.gdc`, 17/17 fichiers `Data` identiques aux sources ; aucun script de test, renderer ni `screen_layout_audit` |
+| `bundletool dump manifest` | `package="voidframe.apk"`, `versionCode=1001`, `versionName=0.10.0`, `screenOrientation="11"` (paysage utilisateur/capteur), `resizeableActivity="true"`, `configChanges=0x3ff4`, minSdk 24, targetSdk 36, `allowBackup=false` |
+| APK universel dérivé (`bundletool build-apks --mode=universal`) | `apksigner verify` : schémas v2 et v3 valides, 1 signataire ; `aapt` : `voidframe.apk`, versionCode 1001, versionName 0.10.0, `arm64-v8a` + `armeabi-v7a` |
+| Contenu embarqué (`assetPackInstallTime/assets`) | 133 scripts `.gdc`, 28/28 fichiers `Data` identiques aux sources ; aucun script de test, renderer ni `screen_layout_audit` |
 | Cadrage paysage (hors appareil) | `StageLayout` et 12 écrans vérifiés en headless à 2400x1080, 2340x1080, 1280x720 et 1024x600, rotation portrait puis retour paysage : 69 contrôles, 0 échec |
 
-### APK release universel du 15 décembre 2026
+### APK release universel précédent (package `voidframe.apk`) du 16 décembre 2026
 
 `build/android/GalaxySiege3-0.10.0-release.apk` est l'APK universel dérivé de
-l'AAB release avec `bundletool build-apks --mode=universal` et signé avec la
-même clé de test locale (alias `galaxysiege`). Il sert à tester l'installation
-hors Play Console. Pour le régénérer : `bash tools/export_android_apk.sh`
-(le script contrôle le package `voidframe.apk` et la signature avec `apksigner`
-avant d'écrire le fichier).
+l'ancien AAB release avec `bundletool build-apks --mode=universal` et signé
+avec la même clé de test locale (alias `galaxysiege`). Il sert à tester
+l'installation hors Play Console pour l'ancien package. Le script
+`tools/export_android_apk.sh` cible désormais l'AAB Reborn : il vérifie
+`galaxysiegereborn.apk` et la signature avec `apksigner` avant d'écrire
+`build/android/GalaxySiegeReborn-0.10.0-release.apk` depuis
+`build/android/GalaxySiegeReborn-0.10.0-release.aab`.
 
 | Contrôle | Résultat sur `GalaxySiege3-0.10.0-release.apk` |
 | --- | --- |
-| `aapt dump badging` | `package: name='voidframe.apk'`, `versionCode='1000'`, `versionName='0.10.0'`, minSdk 24, targetSdk 36, `native-code: 'arm64-v8a' 'armeabi-v7a'` |
+| `aapt dump badging` | `package: name='voidframe.apk'`, `versionCode='1001'`, `versionName='0.10.0'`, minSdk 24, targetSdk 36, `native-code: 'arm64-v8a' 'armeabi-v7a'` |
 | `apksigner verify --verbose --print-certs` | schémas v2 et v3 valides, 1 signataire ; certificat SHA-256 `8a0ea4e914b215e7931da0d4c5bc0534bf934589b7d551f9382e8163b61aa64a`, identique à la clé de l'AAB release ; v1, v3.1 et v4 absents |
 | `zipalign -c 4` | alignement OK |
-| Contenu embarqué | 131 scripts `.gdc`, 17/17 fichiers `Data` identiques aux sources, aucun script de test, renderer ni `screen_layout_audit` |
+| Contenu embarqué | 133 scripts `.gdc`, 28/28 fichiers `Data` identiques aux sources, aucun script de test, renderer ni `screen_layout_audit` |
 | Installation sur appareil | non exécutée : aucun appareil ou émulateur connecté |
 
 Les anciens rapports `ANDROID.md` citaient un APK release de 165 013 263 o, un
 APK debug de 178 207 956 o et un AAB de 68 482 592 o : ces fichiers ne sont
-pas présents dans `build/android/` au 15 décembre 2026 et ces chiffres ne
+pas présents dans `build/android/` au 16 décembre 2026 et ces chiffres ne
 doivent pas servir de référence.
 
 ## 3. Tests d'exécution : absents
@@ -107,6 +133,19 @@ doivent pas servir de référence.
 | Reprise après kill | **non exécuté** | aucun appareil |
 | Pause / reprise | **non exécuté** | aucun appareil |
 | Mémoire, chauffe, performances | **non exécuté** | aucun appareil, aucun profiler |
+| Zones sûres du hangar (encoche, coins arrondis) | **non exécuté** | aucun appareil ; 11 contrôles simulés dans `--verify-hangar-ui` |
+
+### Zones sûres Android du hangar
+
+En paysage, `HangarScreen` lit `DisplayServer.get_display_safe_area()` pour
+replier l'overlay (HUD, grille, vaisseau) dans la zone non masquée par
+l'encoche et les découpes ; le fond et le décor restent plein écran. Godot 4.7
+ne rapporte pas les coins arrondis : une garde latérale de 6 % du petit côté
+les protège quand le stage occupe toute la hauteur. Bureau, headless et
+tablette 4:3 (stage en bandes) gardent leur cadrage. La géométrie avec
+encoches et garde simulées est contrôlée en headless, dont 11 contrôles dans
+`--verify-hangar-ui` (343 contrôles) ; aucun appareil n'a permis de vérifier le
+placement réel.
 
 `adb devices` (platform-tools) répond « List of devices attached » sans aucune
 ligne le 15 décembre 2026. Le SDK contient `adb` et build-tools 36.1.0, mais
@@ -122,23 +161,28 @@ tenté.
 - les notifications de pause/reprise ;
 - la mort du processus en arrière-plan et la restauration exacte du profil ;
 - les performances, la mémoire, la chauffe et la batterie ;
-- le comportement de l'installation de l'APK de test sur Android 15/16.
+- le comportement de l'installation de l'APK de test sur Android 15/16 ;
+- le placement réel du HUD autour de l'encoche et des coins arrondis.
 
 La logique de sauvegarde Android est testée sous Windows via Godot, mais son
 exécution dans le wrapper Android n'est pas prouvée. L'APK et l'AAB du
-1er décembre contiennent encore les scripts de test ; le nouvel AAB
-`GalaxySiege3-0.10.0-release.aab` et l'APK universel
-`GalaxySiege3-0.10.0-release.apk` n'en contiennent plus, mais n'ont pas été
-installés sur un appareil.
+1er décembre contiennent encore les scripts de test ; l'AAB release
+`GalaxySiegeReborn-0.10.0-release.aab` (nouvelle fiche, package
+`galaxysiegereborn.apk`), l'ancien AAB release `GalaxySiege3-0.10.0-release.aab`
+et l'APK universel `GalaxySiege3-0.10.0-release.apk` n'en contiennent plus,
+mais n'ont pas été installés sur un appareil.
 
 ## 5. Conclusion Android
 
 **Version Android : non vérifiée en exécution.** L'APK et l'AAB du
 1er décembre 2026 sont signés avec une clé de test et cohérents statiquement.
-Le nouvel AAB `GalaxySiege3-0.10.0-release.aab` et l'APK universel
-`GalaxySiege3-0.10.0-release.apk` du 15 décembre 2026 (package `voidframe.apk`)
-sont signés avec une nouvelle clé de test locale, sans scripts de test ni
-outils de dev, et contrôlés statiquement ; aucun appareil n'a permis de tester
+L'AAB release `GalaxySiegeReborn-0.10.0-release.aab` du 16 décembre 2026
+(package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`), destiné
+à la nouvelle fiche Google Play, est signé avec la clé de test locale, sans
+scripts de test ni outils de dev, et contrôlé statiquement ; l'ancien AAB
+release `GalaxySiege3-0.10.0-release.aab` et l'APK universel
+`GalaxySiege3-0.10.0-release.apk` (package `voidframe.apk`) restent présents
+comme artefacts de la passe précédente. Aucun appareil n'a permis de tester
 l'installation, le tactile, l'orientation, la pause, la reprise, la mémoire, la
 chauffe ou la stabilité.
 

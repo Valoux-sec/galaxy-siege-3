@@ -38,7 +38,7 @@ docs/                         documentation et rapports de validation
 | Autoload | Rôle |
 | --- | --- |
 | `App` | chemins, options CLI, chargement d'images/textures, version |
-| `DataStore` | chargement et validation des 12 fichiers JSON |
+| `DataStore` | chargement et validation des 12 fichiers JSON, puis fusion des overlays `texts_fr.json` et `ui_texts.json` |
 | `Audio` | bus musique/SFX, catalogue, transitions |
 | `Router` | route → `PackedScene`, transitions, historique borné à 32 |
 
@@ -66,10 +66,35 @@ taille d'apparence 2/3/4, emprise réelle corps + bras bornée à la hauteur de
 ligne pour ne pas chevaucher la ligne suivante) et compare les dessins des
 bras du grand alien au gabarit brut et aux tirages AS3 au niveau 30, plus un
 rendu synthétique des quatre variantes (plusieurs paires, `enemyHand_1` en
-profondeur 3). Les planètes viennent d'un
-ré-export 8× du SWF (`assets/sprites/hd/`). Les aliens sont composés à 8× :
-corps HD et pièces (épines, yeux, mâchoires) ré-exportées à la même échelle,
-puis dessinés à leur empreinte logique (`TextureGenerator.HD_ALIEN_SCALE`).
+profondeur 3). Le contrôle multilingue de `--verify-screens` dessine les écrans localisés
+(boutique, records, victoire, HUD, Faille, portail) par leur vrai `_draw()`
+(victoire comprise via `GameUI._draw()`) et mesure la pause sur ses vrais
+contrôles Godot (`Label`, `Button`, `PanelContainer`, tailles minimales
+combinées), avec les textes réels EN/FR/RU de `Data/ui_texts.json` (156 clés
+par langue), sur un canevas strict : largeur de texte non bornée refusée,
+texte hors cadre ou tronqué refusé, collision de glyphes refusée, sans seuil
+élargi ni locale ignorée. Il exige aussi que chaque écran diffère de
+l'anglais en FR et RU et que les 156 clés soient couvertes dans chaque
+langue, avec une recherche bornée par mots : textes émis par les scénarios
+d'écran, et pour les six libellés d'aide ou de repli non affichés aujourd'hui
+(`UI_SHOP_RELEASE_ON_SELL`, `UI_SHOP_EQUIPPED`, `UI_SHOP_DRAG_MODULE`,
+`UI_SHOP_DROP_TO_BUY`, `UI_SHOP_PREMIUM_UNAVAILABLE_SHORT`,
+`UI_SHOP_ERR_INVALID_SHIP`), dessin via leurs helpers réels
+(`ShopSkin.draw_inventory_hint`, `ShopOverlay._drop_hint`,
+`ShopSkin.draw_hint`). Le contrôle des cartes de la boutique vérifie aussi que
+chaque carte visible dessine l'aperçu de son module à l'intérieur de la
+vignette : `ShopSkin.paint_shop` transmet le peintre d'art à `paint_card`,
+qui centre l'aperçu sous la pastille de niveau et au-dessus du nom.
+
+Les planètes viennent d'un
+ré-export 8× du SWF (`assets/sprites/hd/`). Les apparences d'aliens affichées
+en jeu sont composées à 2,5× (`TextureGenerator.ALIEN_APPEARANCE_SCALE`) :
+corps HD et pièces (épines, yeux, mâchoires) redimensionnés nativement, puis
+dessinés à leur empreinte logique. Ce réglage vise 1080p : à 1440p, les
+sources sont agrandies de 1,2 à 1,25× (léger flou sur les traits fins) ; 3,5×
+couvrirait 1440p avec le même surplus. La composition 8×
+(`TextureGenerator.HD_ALIEN_SCALE`) reste réservée aux contrôles HD
+(`--verify-generators`) ; le laboratoire des générateurs compose à 1×.
 
 La passe `tools/build_hd_sprites.py` ré-exporte le reste du SWF en HD
 (153 textures, `assets/sprites/hd/manifest-sprites.json`). `HangarAssets.texture()`
@@ -85,6 +110,14 @@ Plasma 1-10, Arme artisanale 1-38) suivent la même règle :
 Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
 `--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--details`,
 `--records`, `--game` et `--craft` permettent de cibler un écran.
+
+Hors mode `--headless`, `Router` lance une seule préparation en arrière-plan
+dès que le premier écran s'affiche : `SceneView.prewarm_space_tints()` calcule
+sur des threads d'image les deux fonds teintés `l1`/`l2` (textures 25 et 27),
+et les résultats sont réutilisés par toutes les scènes. Aucune scène n'est
+chargée en arrière-plan avec `ResourceLoader.load_threaded_request` : un
+chargement encore actif retardait fortement une bascule synchrone demandée
+entre-temps (plus de 600 ms mesurés).
 
 ## 2. Systèmes de jeu
 
@@ -109,13 +142,26 @@ Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
   (`fingerprint()`) ni les rapports de rendu. `GeneratorPalettes.tileset_index`
   est la source unique, `TerrainGenerator.tileset_index` le stocke par niveau
   (exposé dans `summary()`), et `GameView._draw_terrain` dessine l'atlas
-  correspondant. La Faille n'a pas de tirage : `Tiles_s1` y reste utilisé.
+  correspondant. Les PNG HD de ces atlas sont rognés par l'export : les
+  cadres sont découpés sur la grille logique 8 × 2 de 64 px × zoom, et la
+  partie transparente hors du PNG rogné est omise sans décaler la tuile.
+  La Faille n'a pas de tirage : `Tiles_s1` y reste utilisé.
 - **Combat** : `GameController` orchestre état, vaisseau, ennemis, boss,
-  collisions, ressources et récompenses.
+  collisions, ressources et récompenses. `EnvironmentController` garde chaque
+  objet au sol entièrement dans l'espace libre : le butin lâché ou relâché
+  est replacé hors des bordures rocheuses, son déplacement (lancé, tracté ou
+  tenu par une pince) ne traverse jamais le terrain solide et les anciennes
+  sauvegardes sont nettoyées au chargement. L'emprise réelle de chaque type
+  (échelle de dessin, oscillation verticale et marge) vient de `ResourceNode`,
+  source unique utilisée par le rendu, le placement et les tests.
 - **Ennemis/vagues** : `EnemySystem`, `WaveManager`, `AlienSettings` ; trois
   tailles, espion, vagues et plafond.
 - **Boss** : `BossController`, cœur `ObjectiveTarget`, parties, tourelles,
   œufs, faisceaux, rayons et bras. `AlienHeart.onDie` correspond à `_defeat()`.
+  Les émetteurs des faisceaux oscillent lentement autour du cœur sous forme
+  d'éventail bas (période ~177–199 frames, proche des timelines `lair_i_p*`),
+  au lieu de tourner en continu ; un contact continu ne blesse qu'une fois
+  par module (ou bouclier).
 - **Progression** : `ShipState`, `ProgressRules`, carte 128 niveaux, boutique,
   récompenses et trophées.
 - **Sauvegarde** : JSON `user://galaxy_siege_ship.json`, écriture atomique
@@ -132,6 +178,19 @@ Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
   formats plus étroits (16:10, 4:3) conservent les proportions avec la largeur
   pleine et des bandes en haut et en bas ; l'ultra-large revient aux
   proportions.
+- **Zones sûres Android du hangar** : en paysage, le fond et le décor restent
+  plein écran ; le HUD, la grille et le vaisseau (l'overlay) sont placés par
+  `StageLayout.fit_hangar()` dans la zone lue par
+  `DisplayServer.get_display_safe_area()` (encoche, découpes), avec une garde
+  latérale de 6 % pour les coins arrondis que Godot 4.7 ne rapporte pas. La
+  zone est relue à chaque redimensionnement et toutes les 0,5 s sur Android
+  (demi-tour à 180°). Bureau, headless et tablette 4:3 (stage en bandes)
+  gardent leur cadrage ; le calcul vit dans `scripts/ui/android_safe_area.gd`.
+- **Lisibilité du hangar** : un voile sombre (`HangarScreen.BACKGROUND_SHADE`,
+  posé entre le décor et l'overlay) assombrit la nébuleuse fournie sans
+  changer le vaisseau ni le HUD. La portée du module sélectionné est dessinée
+  par `HangarOverlay` : disque translucide, halo, anneau épais et pastille
+  `PORTÉE <valeur>` placée hors du HUD ; la fiche affiche `PORTÉE` en accent.
 
 ### Trophées
 
@@ -172,6 +231,14 @@ producteur de ces textures. `HangarAssets.hd_sprite_texture()` est leur seul
 propriétaire (la carte y accède via l’accès générique `HangarAssets.texture()`) :
 `SceneView` dessine `l1`, `l2` et `grid` à leur taille logique d’origine
 (256 × 256, 64 × 64), et `MapOverlay` dessine la ligne des liens.
+`tools/build_hd_sprites.py` applique à `Space_StarF` (texture 27) un fondu
+périodique (`make_seamless`) : demi-tuile décalée puis fondu progressif sur
+6 % autour du raccord, horizontalement puis verticalement, en RGBA
+prémultiplié, pour que `l2` se raccorde sans couture ; le manifeste HD marque
+ce record `seamless`. `SceneView` découpe chaque tuile `MFillSprite` au cadre
+(`_clipped_tile_region`, `_tile_regions`) : la dernière tuile partielle garde
+sa taille de motif et seule sa partie visible est dessinée, avec ou sans
+décalage de parallaxe, sans débordement de `l1`, `l2` ni `Pic_grid`.
 
 | frame HD | taille HD | usage |
 | --- | --- | --- |
@@ -236,7 +303,7 @@ bash tools/verify_all.sh
 # Rendu frais + mesure publiée dans docs/renders/compare/report.json
 "$GODOT" --path . -- --render-screens=build/renders
 python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
-  --note "Références et instantanés régénérés après contrôle visuel ; langue et audio par défaut forcés dans le rendu."
+  --note "Références et instantanés régénérés le 16 décembre 2026 après correction des bordures de décor (Space_StarF raccordable, tuiles coupées au cadre) et ajout des aperçus de modules dans la boutique."
 ```
 
 Résultat de référence (rapports du 14 et 15 décembre 2026) : toutes les suites
@@ -245,20 +312,20 @@ passent, 0 échec.
 | suite | contrôles |
 | --- | ---: |
 | `--verify-ship` | 194 |
-| `--verify-hangar-ui` | 314 |
-| `--verify-game` | 839 |
+| `--verify-hangar-ui` | 343 |
+| `--verify-game` | 847 |
 | `--verify-farm` | 156 |
-| `--verify-progress` | 305 |
-| `--verify-screens` | 101 |
+| `--verify-progress` | 308 |
+| `--verify-screens` | 152 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 113 |
-| `--verify-crystal-return` | 265 |
+| `--verify-crystal-return` | 271 |
 | `--verify-reward-recovery` | 64 |
 | `--verify-audio` | 110 |
-| `--verify-enemies` | 753 |
+| `--verify-enemies` | 762 |
 | `--verify-generators` | 93 |
-| **Total** | **3 421** |
+| **Total** | **3 527** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans
@@ -283,7 +350,7 @@ Git) comparés aux références `docs/renders/reference/` ; elle écrit
 ```bash
 "$GODOT" --path . -- --render-screens=build/renders
 python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
-  --note "Références et instantanés régénérés après contrôle visuel ; langue et audio par défaut forcés dans le rendu."
+  --note "Références et instantanés régénérés le 16 décembre 2026 après correction des bordures de décor (Space_StarF raccordable, tuiles coupées au cadre) et ajout des aperçus de modules dans la boutique."
 ```
 
 Seuils du rapport : `meanAbs` <= 2,0 et `pctOver16` <= 0,2 %, sur l'image
@@ -302,7 +369,7 @@ routes, les scènes et les références. Dans le dossier comparé, la comparaiso
 la table ; elle échoue aussi si la table omet une scène de `Data/scenes.json`
 ou cite une scène absente.
 
-Le rapport du 15 décembre 2026 donne **11/11 OK**, tous les écarts à 0,0000,
+Le rapport du 16 décembre 2026 donne **11/11 OK**, tous les écarts à 0,0000,
 `report.ok = true`, `rawOk = true`, aucune erreur. `farm` et `modules` sont
 rendus sans référence et non comparés. Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
@@ -320,12 +387,13 @@ viewer ; avec `--strict`, l'image entière est comparée. La comparaison ne fait
 pas partie des contrôles de suites listés ci-dessus.
 
 Les cinq `Parse JSON failed` de `--verify-progress` sont des corruptions de
-test attendues. Les avertissements ObjectDB de `--verify-game` (247),
-`--verify-audio` (97) sont des fixtures non libérées, et `--verify-game`
-signale aussi 1 allocation RID `DummyTexture` ;
-l'audit des niveaux n'en produit plus. `--verify-progress` et
-`--verify-crystal-return` arrêtent leur audio et ne laissent plus de lecture
-active.
+test attendues. Depuis le 15 décembre 2026, `--verify-game`, `--verify-audio`
+et `--verify-enemies` libèrent leurs contrôleurs, effets et lectures audio :
+leurs sorties ne signalent plus d'instance ObjectDB, de RID ni de ressource
+restante. `--verify-progress` et `--verify-crystal-return` arrêtent aussi leur
+audio ; l'audit des niveaux reste propre. Le contrôle visuel automatique est
+assuré par `python tools/check_visual_guard.py` (fraîcheur, `ok`/`rawOk`,
+scènes et zones portrait).
 
 ### 4.1 Sans Godot installé : exécutable de test depuis un export
 
@@ -663,15 +731,20 @@ sommet (hauteur, caméra, voie centrale).
 ### Windows
 
 ```bash
+# Build de release : sans scripts de test ni outils de dev
+"$GODOT" --headless --path . \
+  --export-release "Windows Desktop Release" ./GalaxySiege3.exe
+# Build de développement (conserve les suites CLI)
 "$GODOT" --headless --path . \
   --export-release "Windows Desktop" build/windows/GalaxySiege3.exe
 ```
 
 PCK embarqué, x86_64, non signé, `FileVersion`/`ProductVersion` 0.10.0.0.
-Filtre d'export : `build/`, `docs/`, `apk-work/`, `android/` et `tools/`
-exclus. Les scripts de test restent toutefois préchargés par `main.gd` et sont
-donc compilés dans le binaire ; c'est une dette technique documentée, pas une
-fonctionnalité accessible par l'interface.
+Le preset release **Windows Desktop Release** (et **Android AAB Release**)
+exclut les tests (`*_tests.gd`, `menu_tests.gd`, etc.) et les renderers/outils
+de développement ; `main.gd` charge les suites à la demande uniquement dans
+les branches CLI. Le preset `Windows Desktop` reste le build de développement
+pour lancer les suites sur l'exécutable.
 
 ### Android
 
@@ -689,51 +762,70 @@ RSA 4096, DN `CN=Galaxy Siege 3 Reconstruction, OU=Build, O=MyPlayYard, L=Local,
 empreinte SHA-256 `8a0ea4e914b215e7931da0d4c5bc0534bf934589b7d551f9382e8163b61aa64a`)
 a été créée hors dépôt dans `%LOCALAPPDATA%\Android\keystores` (mot de passe
 dans le fichier voisin), car le keystore release d'origine est perdu. Elle a
-servi à exporter `build/android/GalaxySiege3-0.10.0-release.aab`
-(203 985 050 o, SHA-256
-`fa761d26fd89c9c19a88c4fdaeaf0d267a990ab1fde8bee8adf03a8c0bfaf39d`, package `voidframe.apk`) :
+servi à exporter `build/android/GalaxySiege3-0.10.0-release.aab` le
+15 décembre 2026, réexporté le 16 décembre 2026 avec les correctifs courants
+(joystick tactile libre, latences, menu de pause, zones sûres du hangar et
+compteur de cristaux de la boutique) et code de version 1001 (`1000` déjà
+utilisé sur Google Play) : 204 013 934 o, SHA-256
+`261156ccf31e94e77e11c44bec5479801de6072f01ed6b547d10942a9c252efd`, package `voidframe.apk`,
 manifeste en paysage utilisateur (`screenOrientation="11"`), minSdk 24,
-targetSdk 36, `arm64-v8a` + `armeabi-v7a`, 17/17 fichiers `Data` identiques
-aux sources, sans script de test, renderer ni `screen_layout_audit`. Contrôles
+targetSdk 36, `arm64-v8a` + `armeabi-v7a`, 133 scripts `.gdc` et 28/28 fichiers
+`Data` identiques aux sources, sans script de test, renderer ni `screen_layout_audit`. Contrôles
 statiques : `bundletool validate`, `jarsigner -verify`, et `apksigner verify`
 (v2 + v3) sur l'APK universel dérivé par `bundletool build-apks`. Aucun
 appareil ou émulateur n'a permis de l'exécuter ; cette clé de test ne peut pas
 mettre à jour une installation signée avec l'ancienne clé et n'est pas une clé
 Google Play.
 
+Le 16 décembre 2026, le même preset `Android AAB Release` et le même script
+`tools/export_android_aab.sh` ont exporté l'AAB de la nouvelle fiche Google
+Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 078 318 o,
+SHA-256 `99af95af1988550bb2dab110638953989e841221392f58607e2ecee61e1f6626`,
+package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
+1001, versionName 0.10.0). Contrôles statiques : `bundletool validate`,
+`jarsigner -verify`, et sur l'APK universel dérivé `aapt` (`package:
+name='galaxysiegereborn.apk'`, label `Galaxy Siege Reborn`), `apksigner verify`
+(v2 + v3) et `zipalign -c 4` OK. Le contenu embarqué porte 133 scripts `.gdc`,
+28/28 fichiers `Data` identiques aux sources, sans script de test, renderer ni
+`screen_layout_audit` ; le correctif de rendu du terrain du 16 décembre est
+inclus. Aucun appareil ou émulateur n'a permis de l'exécuter ; la clé reste la
+clé de test locale.
+
 Un APK universel release `build/android/GalaxySiege3-0.10.0-release.apk`
-(304 204 136 o, SHA-256
-`24a800b746974457df3ae89fa8d6e131cd383e4c5e5d94c192df3dcd5890b992`, package `voidframe.apk`)
-est dérivé de cet AAB avec `bundletool build-apks --mode=universal` et signé
+(304 237 280 o, SHA-256
+`8e35680ba5858e2dbbb7cd13dbd8ded4eb9401b19d364fc5360bac412789c166`, package `voidframe.apk`)
+est dérivé de cet AAB le 16 décembre 2026 avec `bundletool build-apks --mode=universal` et signé
 avec la même clé de test locale : `aapt` confirme `voidframe.apk`, versionCode
-1000, versionName 0.10.0, minSdk 24, targetSdk 36, `arm64-v8a` + `armeabi-v7a` ;
+1001, versionName 0.10.0, minSdk 24, targetSdk 36, `arm64-v8a` + `armeabi-v7a` ;
 `apksigner` valide les schémas v2 et v3 (1 signataire, certificat
 `8a0ea4e914b215e7931da0d4c5bc0534bf934589b7d551f9382e8163b61aa64a`) et
 `zipalign` confirme l'alignement. Cet APK sert à tester l'installation hors
 Play Console ; il n'a pas été installé sur appareil.
 
-Pour régénérer `build/android/GalaxySiege3-0.10.0-release.apk` depuis l'AAB
-release avec la même clé de test locale :
+Pour générer `build/android/GalaxySiegeReborn-0.10.0-release.apk` depuis
+l'AAB release de la nouvelle fiche avec la même clé de test locale :
 
 ```bash
 bash tools/export_android_apk.sh
 ```
 
 Le script lit le mot de passe hors dépôt, appelle `bundletool build-apks
---mode=universal`, vérifie le package `voidframe.apk` et la signature avec
-`apksigner`, puis remplace l'APK seulement si ces contrôles passent. Le jar
-`bundletool` est cherché dans `BUNDLETOOL_JAR` ou, par défaut, dans
+--mode=universal`, vérifie le package `galaxysiegereborn.apk` et la signature
+avec `apksigner`, puis remplace l'APK seulement si ces contrôles passent. Le
+jar `bundletool` est cherché dans `BUNDLETOOL_JAR` ou, par défaut, dans
 `%LOCALAPPDATA%\Temp\godot_export_setup\bundletool.jar`.
 
 Le preset **`Android AAB Release`** (`[preset.4]`) exclut les tests et outils
 de développement (dont `scripts/menu/screen_layout_audit.gd`) ;
 `tools/export_android_aab.sh` l'utilise, lit le mot de passe hors dépôt et
-écrit par défaut `build/android/GalaxySiege3-0.10.0-release.aab` sans écraser
-l'AAB historique. Les presets `Android APK` et `Android AAB` restent les
-variantes de développement. Prérequis attendus : JDK 21 (cherché dans
-`%LOCALAPPDATA%\Android\jdk-21` puis `C:/Program Files/Java/jdk-21`), Android
-SDK platform 36/build-tools 36.1.0, platform-tools et modèle de build Android
-de Godot. Ne jamais committer le keystore ni son mot de passe. Commande :
+écrit par défaut `build/android/GalaxySiegeReborn-0.10.0-release.aab` sans
+écraser les artefacts historiques. Les presets `Android APK` et `Android AAB`
+restent les variantes de développement. Prérequis attendus : JDK 21 (cherché
+dans `%LOCALAPPDATA%\Android\jdk-21` puis `C:/Program Files/Java/jdk-21`),
+Android SDK platform 36/build-tools 36.1.0, platform-tools, `bundletool`
+(`BUNDLETOOL_JAR` ou `%LOCALAPPDATA%\Temp\godot_export_setup\bundletool.jar`)
+et modèle de build Android de Godot. Ne jamais committer le keystore ni son mot
+de passe. Commande :
 
 ```bash
 export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
@@ -766,14 +858,17 @@ présent AAB sont aussi dans [`audit/ANDROID.md`](audit/ANDROID.md) et
 - `ShipState.from_dict()` est transactionnel ; ses validations couvrent
   modules, coordonnées, emplacement et identifiants dupliqués.
 - La récupération `.bak` réécrit le principal de façon atomique.
-- Les écrans de menu libèrent leurs overlays ; les ObjectDB restants sont des
-  fixtures de test.
+- Les écrans de menu libèrent leurs overlays et les contrôleurs de test
+  coupent cycles et effets ; `--verify-game`, `--verify-audio` et
+  `--verify-enemies` ne laissent plus d'ObjectDB ni de ressource à la sortie.
 - Pas de dépendance runtime tierce : Godot, données et assets. Les outils
   Python nécessitent Pillow pour les comparaisons.
 - Les outils de développement (`viewer`, `render`, `generators`, `audit`) sont
   exclus ou conservés pour la reproductibilité.
-- Dette : les suites de test sont préchargées et compilées dans les exports de
-  release. Un build séparé serait préférable avant diffusion large.
+- Les suites de test ne sont plus préchargées : `main.gd` les charge en
+  paresseux pour les flags CLI, et les presets release Windows/AAB les
+  excluent. Le build Windows release courant est décrit dans
+  `audit/RELEASE.md`.
 - Dette : pas d'instrumentation FPS permanente ni de suivi mémoire ; le banc
   `--bench-farm` mesure le rendu à la demande (voir §4.3), mais il n'y a pas de
 test Android réel.

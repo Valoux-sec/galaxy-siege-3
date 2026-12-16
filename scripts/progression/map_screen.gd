@@ -85,10 +85,10 @@ func setup(params: Dictionary) -> void:
 	_render_mode = bool(params.get("renderMode", false))
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
-	var catalog := ModuleCatalog.new()
 	if params.has("state") and params["state"] is ShipState:
 		state = params["state"]
 	else:
+		var catalog := ModuleCatalog.new()
 		state = ShipState.new(catalog)
 		if not state.load_from_file(_save_path):
 			state = ShipState.create_default(catalog)

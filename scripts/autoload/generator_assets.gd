@@ -7,9 +7,10 @@ extends Node
 ## avant de les modifier. Aucun PNG d'origine n'est copié ni altéré.
 
 const METADATA_PATH := "res://Data/generator_parts.json"
-## Corps HD 4x des aliens 33/36/38 (enemy_s/m/b). Les images gardent la
-## disposition de la frame d'origine ; la composition les dessine à l'échelle
-## logique pour ne pas changer la taille des ennemis.
+## Corps HD 8x des aliens 33/36/38 (enemy_s/m/b). Les images gardent la
+## disposition de la frame d'origine ; la composition les met à l'échelle
+## demandée (2,5x en jeu, 8x pour les contrôles HD) pour ne pas changer la
+## taille des ennemis.
 const HD_ENEMY_PATHS := {
 	33: "res://assets/sprites/enemy_s.png",
 	36: "res://assets/sprites/enemy_m.png",
