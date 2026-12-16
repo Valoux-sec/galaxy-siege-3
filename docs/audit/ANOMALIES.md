@@ -33,6 +33,21 @@ bloquant, **P1** important, **P2** moyen, **P3** mineur ou limite de validation.
   coupent les cycles ; l'audit les appelle.
 - **Validation actuelle** : audit 128/128 sans fuite.
 
+### ANO-04 — Caméra bloquée tant qu'un espion vit
+
+- **Priorité initiale** : P1.
+- **Symptôme** : sur le niveau 4 (Polyizos), la caméra reste verrouillée après
+  la mort des aliens d'une vague tant que l'espion du niveau est en vie.
+- **Cause** : `EnemySystem._population()` comptait `spies.size()` alors
+  qu'`AlienSpy` n'entre jamais dans `Unit.enemies` (aucun `init(true)` dans
+  l'AS3) ; le verrou de vague attendait une population nulle.
+- **Correction** : `_population()` reproduit `Unit.enemies` (aliens vivants et
+  unités de la base éveillées, cœur compris) sans les espions ; le plafond des
+  œufs passe par la même population.
+- **Validation actuelle** : `--verify-enemies` 766/766, dont quatre contrôles
+  sur le niveau 4 avec l'espion vivant, y compris un pas de jeu complet qui
+  vérifie que la caméra suit le vaisseau après les 35 frames de verrou.
+
 ## 2. Corrections de l'étape 10
 
 | ID | Priorité | Anomalie | Correction | Preuve |

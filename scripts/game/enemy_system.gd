@@ -340,7 +340,7 @@ func spawn_spy(at: Vector2) -> EnemySpy:
 
 
 func _spawn_small_from_boss(at: Vector2, rotation_value: float) -> EnemyAlien:
-	if enemies.size() + spies.size() >= 120:
+	if _population() >= 120:
 		return null
 	var profile := database.get_profile("alien_small")
 	var settings := config.settings_for("small")
@@ -587,7 +587,16 @@ func _drop_enemy_resources(enemy: EnemyBase) -> void:
 
 
 func _population() -> int:
-	return enemies.size() + spies.size() + boss.active_part_count()
+	## `Unit.enemies` AS3 : aliens vivants et unités de la base éveillées, cœur
+	## compris (`AlienHeart.init(true)`). Les espions n'y figurent pas
+	## (`AlienSpy` ne passe jamais par `init(true)`) : ils ne bloquent donc ni
+	## `lockScreenCounter` ni les plafonds de vagues et d'œufs.
+	var count := enemies.size()
+	if boss != null:
+		count += boss.active_part_count()
+		if boss.phase == 2 and boss.heart != null and boss.heart.hp > 0:
+			count += 1
+	return count
 
 
 func screen_lock_frames() -> int:

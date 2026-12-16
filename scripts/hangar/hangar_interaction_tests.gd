@@ -2174,33 +2174,26 @@ func _run() -> void:
 	var weapons_detail := ""
 	for range_layout in range_layouts:
 		range_overlay.apply_stage_layout(range_layout)
-		var range_stage := Rect2(Vector2.ZERO, range_layout)
 		for module_value in range_state.get_ship_modules():
 			var weapon := module_value as ShipModule
 			if weapon == null or int(weapon.stat("damage", 0)) <= 0:
 				continue
 			weapons_seen += 1
 			range_overlay.set_state(range_state, weapon.id)
-			var range_center := range_overlay.call("cell_center", weapon.cell) as Vector2
 			var range_radius := float(range_overlay.call("range_radius", weapon))
 			var range_expected := float(weapon.stat("range", 0))
 			var range_scale := float(range_overlay.call("_cell_scale"))
-			var badge_rect := range_overlay.call("range_badge_rect",
-				range_center, range_radius, weapon) as Rect2
 			if range_overlay.selected_module() != weapon \
 					or range_radius <= 0.0 \
-					or not is_equal_approx(range_radius, range_expected * range_scale) \
-					or str(range_overlay.call("range_label_text", weapon)) != "PORTÉE %d" % int(range_expected) \
-					or not range_stage.encloses(badge_rect) \
-					or not bool(range_overlay.call("range_badge_is_clear", badge_rect)):
+					or not is_equal_approx(range_radius, range_expected * range_scale):
 				weapons_ok = false
-				weapons_detail = "type %d (%s) : %s attendu=%s" % [weapon.type_id,
-					str(range_layout), str(badge_rect), str(range_expected)]
+				weapons_detail = "type %d (%s) : rayon=%.2f attendu=%.2f" % [weapon.type_id,
+					str(range_layout), range_radius, range_expected * range_scale]
 				break
 		if not weapons_ok:
 			break
 		layouts_seen += 1
-	_check("portée lisible pour chaque arme sélectionnée",
+	_check("rayon de portée exact pour chaque arme sélectionnée",
 		layouts_seen == range_layouts.size() and weapons_seen >= 6 and weapons_ok,
 		"armes=%d %s" % [weapons_seen, weapons_detail])
 	range_overlay.apply_stage_layout(Vector2(App.STAGE_SIZE))
@@ -2219,13 +2212,12 @@ func _run() -> void:
 	await get_tree().process_frame
 	var spy_ok := false
 	if spy_weapon != null and not spy_weapon.id.is_empty():
-		var spy_center := range_spy.call("cell_center", spy_weapon.cell) as Vector2
-		var spy_radius := float(range_spy.call("range_radius", spy_weapon))
-		var spy_badge := range_spy.call("range_badge_rect", spy_center, spy_radius,
-			spy_weapon) as Rect2
-		spy_ok = range_spy.panel_rects.has(spy_badge) \
-			and range_spy.texts.has(str(range_spy.call("range_label_text", spy_weapon)))
-	_check("anneau de portée renforcé", spy_ok \
+		var badge_text_found := false
+		for text_value in range_spy.texts:
+			if str(text_value).begins_with("PORTÉE "):
+				badge_text_found = true
+		spy_ok = not badge_text_found
+	_check("anneau de portée renforcé sans pastille hors HUD", spy_ok \
 		and HangarOverlay.RANGE_LINE_COLOR.a >= 0.9 \
 		and HangarOverlay.RANGE_GLOW_COLOR.a >= 0.2 \
 		and HangarOverlay.RANGE_FILL_COLOR.a >= 0.08 \

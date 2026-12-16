@@ -283,6 +283,57 @@ func _test_waves() -> void:
 	manager.update(config.galaxy_size + 1000.0)
 	_check("verrou décroît sans ennemi", manager.camera_lock_frames == 34,
 		str(manager.camera_lock_frames))
+	# Niveau 4 (Polyizos) : l'espion reste en vie quand les vagues sont finies.
+	# Il n'est pas dans `Unit.enemies` (AlienSpy ne passe pas par init(true)) :
+	# il ne doit ni compter dans la population ni maintenir le verrou caméra
+	# après la mort de tous les aliens.
+	var polyzos := _controller(4)
+	_check("niveau 4 : espion présent", polyzos.enemies.spies.size() == 1,
+		str(polyzos.enemies.spies.size()))
+	for value in polyzos.enemies.enemies.duplicate():
+		(value as EnemyAlien).take_damage(999)
+	polyzos.enemies.post_projectiles(1)
+	var poly_waves := polyzos.enemies.waves
+	poly_waves.active_plan = {}
+	poly_waves.next_local = poly_waves.local_waves.size()
+	poly_waves.global_started = true
+	poly_waves.global_pending = {"big": 0, "middle": 0, "small": 0}
+	_check("population Unit.enemies ignore l'espion",
+		polyzos.enemies._population() == 0,
+		"population=%d" % polyzos.enemies._population())
+	poly_waves.camera_lock_frames = 35
+	poly_waves.update(0.0)
+	_check("espion vivant ne bloque pas le verrou caméra",
+		poly_waves.camera_lock_frames == 34,
+		"verrou=%d population=%d" % [poly_waves.camera_lock_frames,
+			polyzos.enemies._population()])
+	# Intégration : le vrai pas de jeu libère le verrou puis la caméra suit le
+	# vaisseau, alors que l'espion est toujours vivant hors de l'écran.
+	polyzos.ship.position = Vector2(450.0, 1500.0)
+	polyzos.ship.velocity = Vector2.ZERO
+	polyzos.ship.update_module_positions()
+	polyzos.camera = Vector2(150.0, 1300.0)
+	polyzos.camera_speed = Vector2.ZERO
+	for value in polyzos.enemies.spies:
+		var alive_spy := value as EnemySpy
+		alive_spy.position = polyzos.camera + Vector2(400.0, -100.0)
+	poly_waves.camera_lock_frames = 35
+	for _step in range(35):
+		polyzos.step()
+	var camera_after_lock := polyzos.camera
+	for _step in range(12):
+		polyzos.step()
+	var spy_still_alive := false
+	for value in polyzos.enemies.spies:
+		var spy_now := value as EnemySpy
+		if spy_now != null and spy_now.alive():
+			spy_still_alive = true
+	_check("caméra niveau 4 suit après le verrou malgré l'espion",
+		polyzos.enemies.screen_lock_frames() == 0 and spy_still_alive \
+			and polyzos.camera.y < camera_after_lock.y,
+		"verrou=%d espion=%s caméra=%s->%s" % [
+			polyzos.enemies.screen_lock_frames(), str(spy_still_alive),
+			str(camera_after_lock), str(polyzos.camera)])
 	_end()
 
 

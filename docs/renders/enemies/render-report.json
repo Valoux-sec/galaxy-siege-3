@@ -1849,7 +1849,7 @@
         ],
         "enemyCount": 0,
         "spyCount": 1,
-        "population": 1,
+        "population": 0,
         "spawned": 1,
         "destroyed": 0,
         "score": 0,
@@ -2318,7 +2318,7 @@
         "spies": [],
         "enemyCount": 0,
         "spyCount": 0,
-        "population": 0,
+        "population": 1,
         "spawned": 0,
         "destroyed": 0,
         "score": 0,
@@ -3795,7 +3795,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371907384998317>",
+              "texture": "():<ImageTexture#-9223371907384998315>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -3813,7 +3813,7 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371903710787741>",
+              "texture": "():<ImageTexture#-9223371903710787740>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -3859,7 +3859,7 @@
         "spies": [],
         "enemyCount": 0,
         "spyCount": 0,
-        "population": 17,
+        "population": 18,
         "spawned": 1,
         "destroyed": 1,
         "score": 0,
@@ -5498,7 +5498,7 @@
           "appearances": {
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371894818863237>",
+              "texture": "():<ImageTexture#-9223371894818863478>",
               "attackPoint": -4.0,
               "tint": "(0.2633, 0.4422, 1.0, 1.0)",
               "eyesSeed": 572246,
@@ -5512,7 +5512,7 @@
         "spies": [],
         "enemyCount": 0,
         "spyCount": 0,
-        "population": 32,
+        "population": 33,
         "spawned": 2,
         "destroyed": 2,
         "score": 0,
@@ -7547,7 +7547,7 @@
         "spies": [],
         "enemyCount": 0,
         "spyCount": 0,
-        "population": 0,
+        "population": 1,
         "spawned": 0,
         "destroyed": 0,
         "score": 0,
@@ -10223,7 +10223,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371907384998317>",
+              "texture": "():<ImageTexture#-9223371907384998315>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -10241,7 +10241,7 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371903710787741>",
+              "texture": "():<ImageTexture#-9223371903710787740>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -10321,7 +10321,7 @@
         ],
         "enemyCount": 0,
         "spyCount": 1,
-        "population": 1,
+        "population": 0,
         "spawned": 1,
         "destroyed": 0,
         "score": 0,

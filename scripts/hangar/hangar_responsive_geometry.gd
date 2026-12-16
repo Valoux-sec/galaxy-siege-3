@@ -321,8 +321,8 @@ func _find_grid_top_left(cell: float, obstacles: Array[Rect2]) -> Vector2:
 
 
 func hud_obstacles() -> Array[Rect2]:
-	## Rectangles du HUD à éviter : grille du vaisseau et pastilles de portée
-	## lisent la même liste, mise à jour par le cadrage responsive.
+	## Rectangles du HUD à éviter par la grille du vaisseau, mis à jour par le
+	## cadrage responsive.
 	return [
 		current.store_hud_rect, current.stock_panel_rect, current.container_rect,
 		current.description_rect, current.sell_rect, current.settings_rect,

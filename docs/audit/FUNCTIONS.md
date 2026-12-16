@@ -37,7 +37,7 @@ absent/non conforme, **NV** non vérifiable.
 | F09 | Armes, cadence, ciblage, améliorations | 39 contrôles d'armes, 7 cadence, 4 bonus cabine | **P** |
 | F10 | Collisions, dégâts, projectiles | 7 collisions, 10 boucliers/PV, régression d'impact bouclier | **C** (logique) |
 | F11 | Modules, destruction, dernière cabine, défaite | 7 contrôles de défaite, tests de dégâts | **C** |
-| F12 | Ennemis petits/moyens/grands | 762 contrôles `--verify-enemies`, captures de tailles | **P** (timings/animations non comparés) |
+| F12 | Ennemis petits/moyens/grands | 766 contrôles `--verify-enemies`, captures de tailles | **P** (timings/animations non comparés) |
 | F13 | Espion alien | 11 contrôles dédiés | **C** (règles) |
 | F14 | Vagues, apparitions, plafond | 16 contrôles vagues, configurations des 128 niveaux | **C** (configuration) |
 | F15 | Base-boss, phases, tourelles, faisceaux, rayons, bras | contrôles boss et ennemis ; rayons (44 pas) et bras (`dragTarget`/`rSpeed`) alignés AS3 ; faisceaux : oscillation lente des émetteurs autour du cœur (période ~177–199 frames, proche des timelines AS3), collision rayon 30 avec un impact par contact, captures | **P** (faisceaux, visuel et timings non comparés à une vidéo) |

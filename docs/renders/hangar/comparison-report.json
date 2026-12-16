@@ -90,9 +90,9 @@
       "description": "Démo : 10 modules, armes, bouclier, réacteur",
       "rendered": "docs\\renders\\hangar\\hangar-demo.png",
       "full": {
-        "meanAbs": 10.1484,
-        "pctOver8": 36.592,
-        "pctOver16": 35.246,
+        "meanAbs": 10.0029,
+        "pctOver8": 36.429,
+        "pctOver16": 35.217,
         "maxChannel": 247
       },
       "outsideOverlay": {
@@ -103,15 +103,15 @@
       },
       "zones": {
         "grille 9 x 5": {
-          "meanAbs": 17.8607,
-          "pctOver8": 77.493,
-          "pctOver16": 75.912,
+          "meanAbs": 17.6407,
+          "pctOver8": 77.254,
+          "pctOver16": 75.866,
           "maxChannel": 241
         },
         "portée": {
-          "meanAbs": 18.2238,
-          "pctOver8": 73.787,
-          "pctOver16": 72.016,
+          "meanAbs": 17.9063,
+          "pctOver8": 73.432,
+          "pctOver16": 71.952,
           "maxChannel": 243
         },
         "stock": {
@@ -121,9 +121,9 @@
           "maxChannel": 247
         },
         "compteurs": {
-          "meanAbs": 8.9062,
-          "pctOver8": 22.842,
-          "pctOver16": 20.924,
+          "meanAbs": 7.7359,
+          "pctOver8": 21.462,
+          "pctOver16": 20.719,
           "maxChannel": 243
         },
         "description et commandes": {
@@ -139,9 +139,9 @@
       "description": "Catalogue : les 17 types, port 45",
       "rendered": "docs\\renders\\hangar\\hangar-catalogue.png",
       "full": {
-        "meanAbs": 12.7925,
-        "pctOver8": 34.117,
-        "pctOver16": 31.729,
+        "meanAbs": 12.8284,
+        "pctOver8": 34.107,
+        "pctOver16": 31.717,
         "maxChannel": 247
       },
       "outsideOverlay": {
@@ -152,15 +152,15 @@
       },
       "zones": {
         "grille 9 x 5": {
-          "meanAbs": 27.1634,
-          "pctOver8": 76.41,
-          "pctOver16": 71.545,
+          "meanAbs": 27.2567,
+          "pctOver8": 76.386,
+          "pctOver16": 71.513,
           "maxChannel": 247
         },
         "portée": {
-          "meanAbs": 22.1895,
+          "meanAbs": 22.4221,
           "pctOver8": 61.33,
-          "pctOver16": 58.255,
+          "pctOver16": 58.336,
           "maxChannel": 247
         },
         "stock": {

@@ -119,10 +119,9 @@ static var STORE_CONTAINER_GAP := GEOMETRY.STORE_CONTAINER_GAP
 ## Chip FAILLE du hangar : il ouvre le portail, il n'existe pas sur la Faille.
 const FARM_RECT := GEOMETRY.FARM_RECT
 
-## Portée de l'arme sélectionnée : disque translucide, halo large, anneau
-## épais et pastille de valeur. Une cellule de la grille vaut 50 px du monde :
-## le rayon dessiné est la portée réelle des tirs, lisible d'un coup d'œil sur
-## le décor assombri.
+## Portée de l'arme sélectionnée : disque translucide, halo large et anneau
+## épais. Une cellule de la grille vaut 50 px du monde : le rayon dessiné est
+## la portée réelle des tirs, lisible d'un coup d'œil sur le décor assombri.
 const RANGE_FILL_COLOR := Color(0.22, 0.92, 0.74, 0.11)
 const RANGE_FILL_INNER_COLOR := Color(0.24, 0.95, 0.78, 0.06)
 const RANGE_GLOW_COLOR := Color(0.3, 0.98, 0.8, 0.24)
@@ -133,15 +132,6 @@ const RANGE_LINE_WIDTH := 2.5
 const RANGE_INNER_LINE_WIDTH := 1.0
 const RANGE_INNER_INSET := 5.0
 const RANGE_ARC_POINTS := 128
-const RANGE_BADGE_FILL := Color(0.025, 0.085, 0.11, 0.95)
-const RANGE_BADGE_BORDER := Color(0.46, 0.98, 0.82, 0.9)
-const RANGE_BADGE_TEXT := Color(0.9, 1.0, 0.96, 1.0)
-const RANGE_BADGE_HEIGHT := 18.0
-const RANGE_BADGE_PAD_X := 8.0
-const RANGE_BADGE_ICON_RADIUS := 4.5
-const RANGE_BADGE_ICON_GAP := 5.0
-const RANGE_BADGE_FONT_SIZE := 9
-const RANGE_BADGE_MARGIN := 8.0
 
 ## Cadrage responsive : le calcul vit dans `hangar_responsive_geometry.gd`.
 
@@ -722,82 +712,6 @@ func range_radius(module: ShipModule) -> float:
 	return range_value * _cell_scale()
 
 
-func range_label_text(module: ShipModule) -> String:
-	if module == null:
-		return ""
-	var range_value := int(round(float(module.stat("range", 0))))
-	if range_value <= 0:
-		return ""
-	return "PORTÉE %d" % range_value
-
-
-func range_badge_is_clear(rect: Rect2) -> bool:
-	## La pastille reste dans la zone de jeu : elle ne recouvre ni le stock,
-	## ni la fiche, ni les commandes, ni les compteurs du haut.
-	for blocker in _responsive.hud_obstacles():
-		if rect.intersects(blocker.grow(2.0)):
-			return false
-	return true
-
-
-func range_badge_rect(center: Vector2, radius: float, module: ShipModule) -> Rect2:
-	## Pastille de portée posée sur l'anneau, dans la première direction qui
-	## reste lisible : jamais sous le HUD, toujours dans le stage.
-	var badge_size := _range_badge_size(module)
-	var stage_size := _responsive.stage_size
-	var bounds := Rect2(Vector2(RANGE_BADGE_MARGIN, RANGE_BADGE_MARGIN),
-		Vector2(maxf(1.0, stage_size.x - RANGE_BADGE_MARGIN * 2.0),
-			maxf(1.0, stage_size.y - RANGE_BADGE_MARGIN * 2.0)))
-	var directions: Array[Vector2] = [
-		Vector2(0.0, -1.0), Vector2(0.70710678, -0.70710678),
-		Vector2(-0.70710678, -0.70710678), Vector2(1.0, 0.0),
-		Vector2(-1.0, 0.0), Vector2(0.70710678, 0.70710678),
-		Vector2(-0.70710678, 0.70710678), Vector2(0.0, 1.0),
-	]
-	var fallback := Rect2()
-	for index in range(directions.size()):
-		var anchor := center + directions[index] * radius
-		var rect := Rect2(anchor - badge_size / 2.0, badge_size)
-		rect.position.x = clampf(rect.position.x, bounds.position.x,
-			bounds.end.x - rect.size.x)
-		rect.position.y = clampf(rect.position.y, bounds.position.y,
-			bounds.end.y - rect.size.y)
-		if index == 0:
-			fallback = rect
-		if range_badge_is_clear(rect):
-			return rect
-	# Repli : la position libre la plus proche du haut de l'anneau, pour ne
-	# jamais poser la pastille sous le HUD même sur un écran large.
-	var best := Rect2()
-	var best_score := INF
-	var anchor_top := center + Vector2(0.0, -radius)
-	var step := 8.0
-	var y := bounds.position.y
-	while y <= bounds.end.y - badge_size.y:
-		var x := bounds.position.x
-		while x <= bounds.end.x - badge_size.x:
-			var candidate := Rect2(Vector2(x, y), badge_size)
-			if range_badge_is_clear(candidate):
-				var score := candidate.get_center().distance_squared_to(anchor_top)
-				if score < best_score:
-					best_score = score
-					best = candidate
-			x += step
-		y += step
-	return best if best_score < INF else fallback
-
-
-func _range_badge_size(module: ShipModule) -> Vector2:
-	var text := range_label_text(module)
-	var font_asset := HangarAssets.font()
-	var text_width := float(text.length()) * 6.0
-	if font_asset != null:
-		text_width = font_asset.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			RANGE_BADGE_FONT_SIZE).x
-	return Vector2(RANGE_BADGE_PAD_X * 2.0 + RANGE_BADGE_ICON_RADIUS * 2.0
-		+ RANGE_BADGE_ICON_GAP + text_width, RANGE_BADGE_HEIGHT)
-
-
 func _draw_range_circle() -> void:
 	var module := selected_module()
 	if module == null or module.location != "ship":
@@ -817,31 +731,6 @@ func _draw_range_circle() -> void:
 			RANGE_INNER_LINE_COLOR, RANGE_INNER_LINE_WIDTH, true)
 	draw_arc(center, radius, 0.0, TAU, RANGE_ARC_POINTS, RANGE_LINE_COLOR,
 		RANGE_LINE_WIDTH, true)
-	_draw_range_badge(range_badge_rect(center, radius, module), module)
-
-
-func _range_badge_baseline(rect: Rect2) -> float:
-	## Ligne de base du texte centrée sur la hauteur de la pastille.
-	var font_asset := HangarAssets.font()
-	if font_asset == null:
-		return rect.position.y + rect.size.y / 2.0 + RANGE_BADGE_FONT_SIZE * 0.35
-	var ascent := font_asset.get_ascent(RANGE_BADGE_FONT_SIZE)
-	var descent := font_asset.get_descent(RANGE_BADGE_FONT_SIZE)
-	return rect.position.y + (rect.size.y - (ascent + descent)) / 2.0 + ascent
-
-
-func _draw_range_badge(rect: Rect2, module: ShipModule) -> void:
-	_draw_panel(rect, RANGE_BADGE_FILL, RANGE_BADGE_BORDER, 9)
-	var icon_center := Vector2(
-		rect.position.x + RANGE_BADGE_PAD_X + RANGE_BADGE_ICON_RADIUS,
-		rect.position.y + rect.size.y / 2.0)
-	draw_arc(icon_center, RANGE_BADGE_ICON_RADIUS - 1.0, 0.0, TAU, 20,
-		RANGE_LINE_COLOR, 1.4, true)
-	draw_circle(icon_center, 1.2, RANGE_LINE_COLOR, true, -1.0, true)
-	_hud_text(Vector2(
-		icon_center.x + RANGE_BADGE_ICON_RADIUS + RANGE_BADGE_ICON_GAP - 0.5,
-		_range_badge_baseline(rect)), range_label_text(module), RANGE_BADGE_FONT_SIZE,
-		RANGE_BADGE_TEXT)
 
 
 func _draw_highlights() -> void:

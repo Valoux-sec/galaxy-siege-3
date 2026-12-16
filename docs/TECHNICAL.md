@@ -155,7 +155,10 @@ entre-temps (plus de 600 ms mesurés).
   (échelle de dessin, oscillation verticale et marge) vient de `ResourceNode`,
   source unique utilisée par le rendu, le placement et les tests.
 - **Ennemis/vagues** : `EnemySystem`, `WaveManager`, `AlienSettings` ; trois
-  tailles, espion, vagues et plafond.
+  tailles, espion, vagues et plafond. La population qui arme le verrou caméra
+  de vague et les plafonds suit `Unit.enemies` de l'AS3 (aliens vivants et
+  unités de la base éveillées, cœur compris) : `AlienSpy` n'y figure jamais
+  et un espion vivant ne bloque donc plus la caméra après la vague.
 - **Boss** : `BossController`, cœur `ObjectiveTarget`, parties, tourelles,
   œufs, faisceaux, rayons et bras. `AlienHeart.onDie` correspond à `_defeat()`.
   Les émetteurs des faisceaux oscillent lentement autour du cœur sous forme
@@ -189,8 +192,8 @@ entre-temps (plus de 600 ms mesurés).
 - **Lisibilité du hangar** : un voile sombre (`HangarScreen.BACKGROUND_SHADE`,
   posé entre le décor et l'overlay) assombrit la nébuleuse fournie sans
   changer le vaisseau ni le HUD. La portée du module sélectionné est dessinée
-  par `HangarOverlay` : disque translucide, halo, anneau épais et pastille
-  `PORTÉE <valeur>` placée hors du HUD ; la fiche affiche `PORTÉE` en accent.
+  par `HangarOverlay` : disque translucide, halo et anneau épais ; la fiche
+  affiche `PORTÉE` en accent.
 
 ### Trophées
 
@@ -323,9 +326,9 @@ passent, 0 échec.
 | `--verify-crystal-return` | 271 |
 | `--verify-reward-recovery` | 64 |
 | `--verify-audio` | 110 |
-| `--verify-enemies` | 762 |
+| `--verify-enemies` | 766 |
 | `--verify-generators` | 93 |
-| **Total** | **3 527** |
+| **Total** | **3 531** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans
