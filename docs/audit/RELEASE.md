@@ -77,8 +77,9 @@ Les métadonnées locales sont dans `build/BUILD-INFO.txt` et
 été rejoué dans cette passe ; il reste couvert par `--verify-screens` et les
 captures antérieures.
 
-Dans une passe Android distincte, l'APK release a également été régénéré le
-5 décembre 2026, avec un APK debug et un AAB signé :
+Dans une passe Android distincte du 5 décembre 2026 (archive ; ces trois
+fichiers ne sont plus présents dans `build/android/` au 16 décembre 2026), un
+APK release, un APK debug et un AAB signé avaient été produits :
 
 | Fichier | Taille | SHA-256 |
 | --- | ---: | --- |
@@ -98,17 +99,18 @@ Godot 4.7.2.stable.official.ed1daf0bf.
 | Windows x86_64 (artefact historique, remplacé sur place) | `build/windows/GalaxySiege3.exe` | 120 953 976 o | `79b7905b517ba05848b88580f851d333ade426652337aa115e1c0e464c232964` |
 | Android APK (présent localement, daté du 1er décembre 2026) | `build/android/GalaxySiege3-0.10.0.apk` | 161 775 388 o | `ad56fee1caf8a7eea4ef1780ac9b9ff16c550d9acabb6f72966c22b831e73b1e` |
 | Android AAB (présent localement, daté du 1er décembre 2026) | `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
-| Android AAB release (présent localement, 15 décembre 2026) | `build/android/GalaxySiege3-0.10.0-release.aab` | 203 985 050 o | `fa761d26fd89c9c19a88c4fdaeaf0d267a990ab1fde8bee8adf03a8c0bfaf39d` |
-| Android APK universel release (présent localement, 15 décembre 2026) | `build/android/GalaxySiege3-0.10.0-release.apk` | 304 204 136 o | `24a800b746974457df3ae89fa8d6e131cd383e4c5e5d94c192df3dcd5890b992` |
+| Android AAB release (présent localement, 16 décembre 2026) | `build/android/GalaxySiege3-0.10.0-release.aab` | 204 004 094 o | `55cfb34c236e8af61160d7082bc11c4f086c590c5272627bf75a41b633ed504d` |
+| Android APK universel release (présent localement, 16 décembre 2026) | `build/android/GalaxySiege3-0.10.0-release.apk` | 304 220 520 o | `5d6feb5f6a2f2787b868b5a8f16f910a13dfda22222cb085670c445663d5d183` |
 
-Les sources du 1er décembre 2026 correspondaient à ces artefacts. L'exe Windows
+Les sources du 1er décembre 2026 correspondaient aux artefacts historiques listés ci-dessus. L'exe Windows
 est autonome (PCK intégré) ; son remplacement relève des builds Windows. Dans
-`build/android/`, les fichiers présents au 15 décembre 2026 sont l'APK et
+`build/android/`, les fichiers présents au 16 décembre 2026 sont l'APK et
 l'AAB du 1er décembre listés ci-dessus, ainsi que l'AAB release et l'APK
-universel release du 15 décembre 2026 ; les fichiers Android de la passe du
-5 décembre (APK 165 013 263 o, APK debug 178 207 956 o, AAB 68 482 592 o) ne
-sont plus conservés. `build/` n'est pas versionné ; l'état Android présent est
-détaillé dans [`ANDROID.md`](ANDROID.md).
+universel release du 16 décembre 2026, réexportés avec les correctifs courants
+(joystick tactile libre, latences et menu de pause) ; les fichiers Android de
+la passe du 5 décembre (APK 165 013 263 o, APK debug 178 207 956 o, AAB
+68 482 592 o) ne sont plus conservés. `build/` n'est pas versionné ; l'état
+Android présent est détaillé dans [`ANDROID.md`](ANDROID.md).
 
 ## 2. Métadonnées
 
@@ -123,7 +125,7 @@ détaillé dans [`ANDROID.md`](ANDROID.md).
 
 ### Android
 
-- package : `voidframe.apk` (AAB et APK universel release du 15 décembre 2026 ; APK historique du 1er décembre : `com.myplayyard.gs3.reconstruction`)
+- package : `voidframe.apk` (AAB et APK universel release du 16 décembre 2026 ; APK historique du 1er décembre : `com.myplayyard.gs3.reconstruction`)
 - `versionCode` : `1000`
 - `versionName` : `0.10.0`
 - minSdk 24, targetSdk 36, compileSdk 36
@@ -136,9 +138,16 @@ détaillé dans [`ANDROID.md`](ANDROID.md).
   `CN=Galaxy Siege 3 Reconstruction, OU=Build, O=MyPlayYard, L=Local, ST=Local, C=FR`,
   empreinte SHA-256
   `dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30`
-- APK release universel présent (15 décembre 2026) :
-  `build/android/GalaxySiege3-0.10.0-release.apk` (304 204 136 o, SHA-256
-  `24a800b746974457df3ae89fa8d6e131cd383e4c5e5d94c192df3dcd5890b992`, package
+- AAB release présent (16 décembre 2026) :
+  `build/android/GalaxySiege3-0.10.0-release.aab` (204 004 094 o, SHA-256
+  `55cfb34c236e8af61160d7082bc11c4f086c590c5272627bf75a41b633ed504d`, package
+  `voidframe.apk`), réexporté avec les correctifs courants (joystick tactile
+  libre, latences et menu de pause), signé avec la clé de test locale hors
+  dépôt, contrôles statiques (`bundletool validate`, `jarsigner`, `apksigner`
+  sur l'APK universel dérivé) OK, sans scripts de test ; non exécuté sur appareil
+- APK release universel présent (16 décembre 2026) :
+  `build/android/GalaxySiege3-0.10.0-release.apk` (304 220 520 o, SHA-256
+  `5d6feb5f6a2f2787b868b5a8f16f910a13dfda22222cb085670c445663d5d183`, package
   `voidframe.apk`), dérivé de l'AAB release, signature v2 + v3 valide,
   1 signataire ; certificat SHA-256
   `8a0ea4e914b215e7931da0d4c5bc0534bf934589b7d551f9382e8163b61aa64a`, identique
@@ -173,7 +182,7 @@ production Play Store. L'AAB présent n'a pas été soumis à Google Play.
 > **Archive du 5 décembre 2026.** À cette date, les scripts de test étaient
 > préchargés par `main.gd` et restaient compilés dans l'exe et l'APK. Depuis,
 > `main.gd` charge les suites à la demande et les presets release Windows/AAB
-> les excluent ; le nouvel AAB release et l'APK release du 15 décembre 2026
+> les excluent ; le nouvel AAB release et l'APK release du 16 décembre 2026
 > n'en contiennent plus.
 
 ## 4. Validation associée
