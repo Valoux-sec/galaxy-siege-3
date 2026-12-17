@@ -413,6 +413,23 @@ def parse_presets() -> dict[int, str]:
     return {key: "\n".join(value) for key, value in blocks.items()}
 
 
+def parse_preset_option(index: int, key: str) -> str:
+    current: int | None = None
+    prefix = f"{key}="
+    for line in (ROOT / "export_presets.cfg").read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        match = re.match(r"\[preset\.(\d+)\.options\]$", stripped)
+        if match:
+            current = int(match.group(1))
+            continue
+        if stripped.startswith("["):
+            current = None
+            continue
+        if current == index and stripped.startswith(prefix):
+            return stripped[len(prefix):].strip().strip('"')
+    return ""
+
+
 def check_presets(errors: list[str]) -> list[str]:
     presets = parse_presets()
     excluded_paths = {
@@ -426,6 +443,8 @@ def check_presets(errors: list[str]) -> list[str]:
         "scripts/ui/demo.gd",
         "scripts/ui/demo.tscn",
         "scenes/render.tscn",
+        "skills-lock.json",
+        "Data/render_screens.json",
     }
     required_extra = {
         p.relative_to(ROOT).as_posix()
@@ -474,6 +493,27 @@ def check_presets(errors: list[str]) -> list[str]:
             )
     if actual_paths.get(0) == actual_paths.get(3):
         errors.append("export_presets.cfg: dev et release Windows partagent la même cible")
+    android_codes: dict[int, str] = {}
+    android_names: dict[int, str] = {}
+    for index in (1, 2, 4):
+        code = parse_preset_option(index, "version/code")
+        name = parse_preset_option(index, "version/name")
+        if not re.fullmatch(r"\d+", code):
+            errors.append(f"export_presets.cfg: preset.{index} sans version/code numérique")
+        if not name:
+            errors.append(f"export_presets.cfg: preset.{index} sans version/name")
+        android_codes[index] = code
+        android_names[index] = name
+    if len(set(android_codes.values())) > 1:
+        errors.append(
+            "export_presets.cfg: version/code différent entre presets Android : "
+            + ", ".join(f"{key}={value}" for key, value in sorted(android_codes.items()))
+        )
+    if len(set(android_names.values())) > 1:
+        errors.append(
+            "export_presets.cfg: version/name différent entre presets Android : "
+            + ", ".join(f"{key}={value}" for key, value in sorted(android_names.items()))
+        )
     return sorted(excluded_paths)
 
 
@@ -551,6 +591,7 @@ def check_exe(errors: list[str], warnings: list[str]) -> None:
 
 def check_android(errors: list[str]) -> None:
     android = read("docs/audit/ANDROID.md")
+    release = read("docs/audit/RELEASE.md")
     comparison = read("docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md")
     technical = read("docs/TECHNICAL.md")
     package_marker = 'package/unique_name="galaxysiegereborn.apk"'
@@ -582,6 +623,8 @@ def check_android(errors: list[str]) -> None:
         size_text = f"{len(data):,}".replace(",", " ")
         for label, text in (
             ("docs/audit/ANDROID.md", android),
+            ("docs/audit/RELEASE.md", release),
+            ("docs/TECHNICAL.md", technical),
             ("docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md", comparison),
         ):
             if digest not in text:
@@ -592,6 +635,25 @@ def check_android(errors: list[str]) -> None:
                 errors.append(
                     f"{label}: taille de l'{release_label} non alignée ({size_text} o)"
                 )
+    reborn_aab = ROOT / "build/android/GalaxySiegeReborn-0.10.0-release.aab"
+    if reborn_aab.is_file():
+        version_code = parse_preset_option(4, "version/code")
+        if not re.fullmatch(r"\d+", version_code):
+            errors.append("export_presets.cfg: preset.4 sans version/code numérique pour l'AAB Reborn")
+        else:
+            version_pattern = re.compile(
+                rf"(?:versionCode|version/code|code de version)[^0-9]{{0,16}}{version_code}\b"
+            )
+            for label, text in (
+                ("docs/audit/ANDROID.md", android),
+                ("docs/audit/RELEASE.md", release),
+                ("docs/TECHNICAL.md", technical),
+                ("docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md", comparison),
+            ):
+                if not version_pattern.search(text):
+                    errors.append(
+                        f"{label}: versionCode de l'AAB release Reborn non aligné ({version_code})"
+                    )
     artifact_relatives = (
         "build/android/GalaxySiege3-0.10.0.apk",
         "build/android/GalaxySiege3-0.10.0.aab",

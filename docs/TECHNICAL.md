@@ -807,8 +807,9 @@ sommet (hauteur, caméra, voie centrale).
 
 PCK embarqué, x86_64, non signé, `FileVersion`/`ProductVersion` 0.10.0.0.
 Le preset release **Windows Desktop Release** (et **Android AAB Release**)
-exclut les tests (`*_tests.gd`, `menu_tests.gd`, etc.) et les renderers/outils
-de développement ; `main.gd` charge les suites à la demande uniquement dans
+exclut les tests (`*_tests.gd`, `menu_tests.gd`, etc.), les renderers/outils
+de développement, `skills-lock.json` et `Data/render_screens.json` ; `main.gd`
+charge les suites à la demande uniquement dans
 les branches CLI. Le preset `Windows Desktop` reste le build de développement
 pour lancer les suites sur l'exécutable.
 
@@ -845,11 +846,11 @@ Google Play.
 
 Le 17 décembre 2026, le même preset `Android AAB Release` et le même script
 `tools/export_android_aab.sh` ont exporté l'AAB de la nouvelle fiche Google
-Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (207 692 468 o,
-SHA-256 `e376fbd7fd745a2994b102aecadf7a70551c897437d3df5e0cda95ecdaea3f73`,
+Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (207 692 460 o,
+SHA-256 `e194f134aefab5f9eb3b768cedb2ed42cbda4fc2495f65bf57160a97d3a60157`,
 package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
-1003 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 a servi à
-l'export précédent), versionName 0.10.0). Contrôles statiques : `bundletool validate`,
+1004 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 et 1003 ont
+servi aux exports précédents), versionName 0.10.0). Contrôles statiques : `bundletool validate`,
 `jarsigner -verify`, et sur l'APK universel dérivé `aapt` (`package:
 name='galaxysiegereborn.apk'`, label `Galaxy Siege Reborn`), `apksigner verify`
 (v2 + v3) et `zipalign -c 4` OK. Le contenu embarqué porte 141 scripts `.gdc`,
@@ -886,7 +887,8 @@ jar `bundletool` est cherché dans `BUNDLETOOL_JAR` ou, par défaut, dans
 `%LOCALAPPDATA%\Temp\godot_export_setup\bundletool.jar`.
 
 Le preset **`Android AAB Release`** (`[preset.4]`) exclut les tests et outils
-de développement (dont `scripts/menu/screen_layout_audit.gd`) ;
+de développement (dont `scripts/menu/screen_layout_audit.gd`), ainsi que
+`skills-lock.json` et `Data/render_screens.json` ;
 `tools/export_android_aab.sh` l'utilise, lit le mot de passe hors dépôt et
 écrit par défaut `build/android/GalaxySiegeReborn-0.10.0-release.aab` sans
 écraser les artefacts historiques. Les presets `Android APK` et `Android AAB`
