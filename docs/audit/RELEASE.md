@@ -55,11 +55,12 @@ Windows complètes, exclusions des tests et outils de développement) :
   avec la même clé de test locale, pour tester l'installation hors Play Console ;
   il est contrôlé statiquement (`aapt`, `apksigner`, `zipalign`) et n'a pas été
   installé sur appareil. Pour la nouvelle fiche Google Play, un AAB release
-  distinct `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 527 o,
+  distinct `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 523 o,
   SHA-256
-  `a609c612b2f356458515fed73a7e7372ea50edaf88847925baaf3fecb4091807`, package
+  `407321ce9349db7e2cbc6e8b02f33237921c93d37f504568e9e223a62200b58b`, package
   `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`) est exporté le
-  17 décembre 2026 avec la même clé de test locale et le code de version 1001 ;
+  17 décembre 2026 avec la même clé de test locale et le code de version 1002
+  (`1001` était déjà utilisé sur Google Play) ;
   il inclut les correctifs courants, la refonte UX (bienvenue, tableau de bord,
   progression, objectifs, tutoriel, infobulles, accessibilité) et le rendu du
   terrain, et est contrôlé statiquement
@@ -200,7 +201,7 @@ document, et l'état Android présent est détaillé dans [`ANDROID.md`](ANDROID
 ### Android
 
 - package : `galaxysiegereborn.apk` (AAB release Galaxy Siege Reborn du 17 décembre 2026, nom affiché `Galaxy Siege Reborn`, nouvelle fiche Google Play ; ancien AAB et APK universel release du 16 décembre 2026 : `voidframe.apk` ; APK historique du 1er décembre : `com.myplayyard.gs3.reconstruction`)
-- `versionCode` : `1001` (`1000` était déjà utilisé sur Google Play)
+- `versionCode` : `1002` (`1000` et `1001` étaient déjà utilisés sur Google Play)
 - `versionName` : `0.10.0`
 - minSdk 24, targetSdk 36, compileSdk 36
 - architectures : `arm64-v8a`, `armeabi-v7a`
@@ -213,10 +214,11 @@ document, et l'état Android présent est détaillé dans [`ANDROID.md`](ANDROID
   empreinte SHA-256
   `dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30`
 - AAB release Galaxy Siege Reborn présent (17 décembre 2026) :
-  `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 527 o, SHA-256
-  `a609c612b2f356458515fed73a7e7372ea50edaf88847925baaf3fecb4091807`, package
+  `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 523 o, SHA-256
+  `407321ce9349db7e2cbc6e8b02f33237921c93d37f504568e9e223a62200b58b`, package
   `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`), exporté pour la
-  nouvelle fiche Google Play avec le code de version 1001, signé avec la clé de
+  nouvelle fiche Google Play avec le code de version 1002 (`1001` était déjà
+  utilisé sur Google Play), signé avec la clé de
   test locale hors dépôt, contrôles statiques (`bundletool validate`,
   `jarsigner`, `apksigner` v2 + v3 et `aapt` sur l'APK universel dérivé) OK,
   refonte UX et correctif de rendu du terrain inclus, sans scripts de test ;

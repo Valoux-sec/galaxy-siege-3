@@ -820,10 +820,10 @@ Google Play.
 
 Le 17 décembre 2026, le même preset `Android AAB Release` et le même script
 `tools/export_android_aab.sh` ont exporté l'AAB de la nouvelle fiche Google
-Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 527 o,
-SHA-256 `a609c612b2f356458515fed73a7e7372ea50edaf88847925baaf3fecb4091807`,
+Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 523 o,
+SHA-256 `407321ce9349db7e2cbc6e8b02f33237921c93d37f504568e9e223a62200b58b`,
 package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
-1001, versionName 0.10.0). Contrôles statiques : `bundletool validate`,
+1002 (1001 était déjà utilisé sur Google Play), versionName 0.10.0). Contrôles statiques : `bundletool validate`,
 `jarsigner -verify`, et sur l'APK universel dérivé `aapt` (`package:
 name='galaxysiegereborn.apk'`, label `Galaxy Siege Reborn`), `apksigner verify`
 (v2 + v3) et `zipalign -c 4` OK. Le contenu embarqué porte 150 scripts `.gdc`,
