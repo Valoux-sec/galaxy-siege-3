@@ -32,7 +32,7 @@ Catégories : **B** bloquant, **D** différence importante avec l'original,
 | STEP10-R03 | D | `KILL3BOSS` lié à la victoire | `game_screen.gd` | validé au gain | `AlienHeart.onDie` ; chaque niveau a un cœur | — |
 | STEP10-R04 | D | IAP, cristaux premium, publicité récompensée | boutique / menu | absents | dépendances Google Play/Apple non reproductibles | décision produit ; ne pas simuler un achat |
 | STEP10-R05 | D | Modules niveaux 11–20 | `module_catalog.gd` | résolu (règles AS3) | armes 10/15/30 jusqu'à 20, module fabriqué 50 jusqu'à 38 ; autres types à 10 maximum (grappin relevé de 3 à 10), récompenses 3 pour `57`, 2 pour `55`, 1 pour `56` ; `UPGRADE20` couvert | validation visuelle sur appareil |
-| STEP10-R06 | D | Couverture EN/FR/RU partielle | textes / menu / réglages / `Data/ui_texts.json` | sélecteur + overlay résolus | 143 textes par langue + 156 libellés UI EN/FR/RU pour boutique, records, victoire, Faille et portail | étendre aux libellés codés en dur du hangar et de l'atelier |
+| STEP10-R06 | D | Couverture EN/FR/RU partielle | textes / réglages / `Data/ui_texts.json` | sélecteur + overlay résolus | 143 textes par langue + 133 libellés UI EN/FR/RU pour boutique, records, victoire, Faille et portail | étendre aux libellés codés en dur du hangar et de l'atelier |
 | STEP10-R07 | F | Animations de trophées | `trophy_overlay.gd` | résolu (logique) | auto-scroll, étoiles, son 1 et notification livrés | notification Android non testée |
 | STEP10-R08 | F | Retour `winroom` au menu au lieu de fermer | `winroom_screen.gd` | conservé | choix de sécurité pour une application de bureau | — |
 | STEP10-R09 | F | Défilement de la carte | `map_overlay.gd` | résolu | défilement continu avec élan ; rendu exact non comparé à une vidéo | — |

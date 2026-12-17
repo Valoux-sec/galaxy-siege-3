@@ -1,23 +1,18 @@
 @tool
 extends "res://scripts/ui/hud_skin.gd"
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
+const SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
+const SAFE_AREA_POLL_INTERVAL := 0.5
 ## Portail de la Faille, route `farm`.
 ##
 ## C'est un écran à part : il ne figure pas sur la carte des planètes et ne
 ## modifie ni `current_level`, ni les étoiles terminées. Il sert de sas entre le
-## hangar et le niveau ouvert infini, avec les règles économiques visibles
-## avant de risquer le butin.
+## hangar et le niveau ouvert infini, avec un résumé minimal avant de lancer.
 ##
 ## L'interface reprend celle du hangar : même fond, mêmes chips de ressources,
-## mêmes panneaux et mêmes commandes. Seul le contenu central est propre à la
+## mêmes panneaux et mêmes commandes. Seul le résumé central est propre à la
 ## Faille.
-##
-## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
-## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,
-## absent d'un export PCK, donc introuvable au chargement (même piège que
-## `docs/UI-SCREEN-PATTERN.md`).
 
-const FARM_RUN := preload("res://scripts/game/farm_run.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 const HANGAR_BACKGROUND_PATH := "res://assets/sprites/backgroundhangar.png"
 
@@ -32,10 +27,8 @@ const CRYSTAL_RECT := Rect2(640, 10, 170, 28)
 const PLANET_RECT := Rect2(20, 44, 260, 20)
 const BEST_RECT := Rect2(288, 44, 190, 20)
 
-## Cartes centrales, panneau de préparation et commandes du bas.
-const LEFT_CARD := Rect2(20, 72, 380, 298)
-const RIGHT_CARD := Rect2(412, 72, 388, 298)
-const DESCRIPTION_RECT := Rect2(8, 386, 438, 92)
+## Résumé compact et commandes du bas.
+const SUMMARY_RECT := Rect2(20, 84, 780, 96)
 const BACK_RECT := Rect2(560, 404, 64, 64)
 const LAUNCH_RECT := Rect2(712, 377, 90, 90)
 
@@ -43,6 +36,31 @@ var state: ShipState = null
 var mouse_position := Vector2.ZERO
 var notice := ""
 var _stage: Control = null
+## Couche HUD (repère logique replié dans la zone sûre Android) : le fond et
+## le voile restent plein stage, le HUD et les boutons suivent cette couche.
+var _hud_layer: Control = null
+## Taille logique du stage (fond plein écran) : 820 x 480 au cadrage commun,
+## plus large sur mobile 20:9 (largeur logique étendue, échelle uniforme).
+var _decor_size: Vector2 = Vector2(App.STAGE_SIZE)
+## Taille logique du HUD : celle du stage sans zone sûre, largeur du stage sûr
+## sur Android (encoche, coins arrondis).
+var _stage_size: Vector2 = Vector2(App.STAGE_SIZE)
+var _safe_area_poll := 0.0
+var _last_safe_area := Rect2i()
+## Rectangles du HUD pour la taille logique courante : layout d'origine à
+## 820 x 480, bandeau centré et commandes ancrées à droite sur stage étendu.
+var _title_rect := TITLE_RECT
+var _mode_rect := MODE_RECT
+var _top_fuel_rect := TOP_FUEL_RECT
+var _top_capacity_rect := TOP_CAPACITY_RECT
+var _top_modules_rect := TOP_MODULES_RECT
+var _ship_level_rect := SHIP_LEVEL_RECT
+var _crystal_rect := CRYSTAL_RECT
+var _planet_rect := PLANET_RECT
+var _best_rect := BEST_RECT
+var _summary_rect := SUMMARY_RECT
+var _back_rect := BACK_RECT
+var _launch_rect := LAUNCH_RECT
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
@@ -63,6 +81,7 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout_stage)
 	_layout_stage()
+	set_process(SAFE_AREA.is_supported())
 	if Engine.is_editor_hint():
 		# Aperçu statique dans l'éditeur : le portail se voit sans lancer le jeu.
 		state = ShipState.create_default(ModuleCatalog.new())
@@ -88,12 +107,81 @@ func _build() -> void:
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.clip_contents = true
 	add_child(_stage)
+	_hud_layer = Control.new()
+	_hud_layer.name = "FarmHud"
+	_hud_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_layer.size = Vector2(App.STAGE_SIZE)
+	_stage.add_child(_hud_layer)
+
+
+func _process(delta: float) -> void:
+	if not SAFE_AREA.is_supported():
+		return
+	_safe_area_poll += delta
+	if _safe_area_poll < SAFE_AREA_POLL_INTERVAL:
+		return
+	_safe_area_poll = 0.0
+	if _read_safe_area() != _last_safe_area:
+		_layout_stage()
+
+
+func _read_safe_area() -> Rect2i:
+	return SAFE_AREA.read_safe_area()
+
+
+func _safe_area_local(raw_safe: Rect2i, protect_corners: bool) -> Rect2:
+	return SAFE_AREA.control_rect_for(self, raw_safe, protect_corners)
 
 
 func _layout_stage() -> void:
-	if _stage != null:
-		STAGE_LAYOUT.apply(_stage, size)
-		queue_redraw()
+	if _stage == null:
+		return
+	## Le fond couvre tout le stage ; le HUD et les boutons sont repliés dans
+	## la zone sûre Android (encoche, coins arrondis).
+	_decor_size = STAGE_LAYOUT.fit_extended(_stage, Rect2(Vector2.ZERO, size))
+	var raw_safe := _read_safe_area()
+	_last_safe_area = raw_safe
+	var full_height := SAFE_AREA.stage_full_height(self, _stage, _decor_size)
+	_layout_hud_in_safe_area(_decor_size,
+		SAFE_AREA.stage_safe_pixels(self, _stage, _decor_size, raw_safe, full_height))
+
+
+func _layout_hud_in_safe_area(stage_logical: Vector2, safe_local: Rect2) -> void:
+	## Replie la couche HUD dans le stage sûr (cadrage étendu, comme le
+	## hangar) et recalcule les rectangles du HUD pour la taille logique.
+	if _hud_layer == null or _stage == null:
+		return
+	_stage_size = SAFE_AREA.layout_overlay(_hud_layer, _stage, stage_logical,
+		safe_local, true)
+	_layout_rects()
+	queue_redraw()
+
+
+func _layout_rects() -> void:
+	## Stage 820 x 480 : rectangles d'origine. Stage étendu (mobile 20:9) :
+	## titre et localisation à gauche, chips centrées, résumé sur toute la
+	## largeur, RETOUR et LANCER ancrés au bord droit.
+	var extra := maxf(0.0, _stage_size.x - App.STAGE_SIZE.x)
+	var top_shift := extra * 0.5
+	_title_rect = TITLE_RECT
+	_mode_rect = MODE_RECT
+	_planet_rect = PLANET_RECT
+	_top_fuel_rect = _shifted_x(TOP_FUEL_RECT, top_shift)
+	_top_capacity_rect = _shifted_x(TOP_CAPACITY_RECT, top_shift)
+	_top_modules_rect = _shifted_x(TOP_MODULES_RECT, top_shift)
+	_ship_level_rect = _shifted_x(SHIP_LEVEL_RECT, top_shift)
+	_crystal_rect = _shifted_x(CRYSTAL_RECT, top_shift)
+	_best_rect = _shifted_x(BEST_RECT, top_shift)
+	_summary_rect = Rect2(SUMMARY_RECT.position,
+		Vector2(SUMMARY_RECT.size.x + extra, SUMMARY_RECT.size.y))
+	_back_rect = _shifted_x(BACK_RECT, extra)
+	_launch_rect = _shifted_x(LAUNCH_RECT, extra)
+
+
+static func _shifted_x(rect: Rect2, dx: float) -> Rect2:
+	var shifted := rect
+	shifted.position.x += dx
+	return shifted
 
 
 func setup(params: Dictionary) -> void:
@@ -135,7 +223,7 @@ func handle_app_pause() -> void:
 
 
 func button_rects() -> Array:
-	return [BACK_RECT, LAUNCH_RECT]
+	return [_back_rect, _launch_rect]
 
 
 func launch_params() -> Dictionary:
@@ -153,13 +241,17 @@ func launch_params() -> Dictionary:
 func _draw() -> void:
 	if _stage == null:
 		return
-	# Le dessin est fait dans le stage : le HUD et les cartes suivent le même
-	# cadrage 820 x 480 que le reste du jeu.
+	# Le fond remplit tout le stage ; le HUD et les cartes sont dessinés dans le
+	# repère de la couche HUD, repliée dans la zone sûre Android.
 	var canvas = _paint_canvas()
 	canvas.draw_set_transform(_stage.position, 0.0, _stage.scale)
 	_draw_background()
+	var hud_position := _hud_layer.position if _hud_layer != null else Vector2.ZERO
+	var hud_scale := _hud_layer.scale if _hud_layer != null else Vector2.ONE
+	canvas.draw_set_transform(_stage.position + hud_position * _stage.scale,
+		0.0, _stage.scale * hud_scale)
 	_draw_header()
-	_draw_cards()
+	_draw_summary()
 	_draw_footer()
 	_draw_notice()
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -167,7 +259,7 @@ func _draw() -> void:
 
 func _draw_background() -> void:
 	var canvas = _paint_canvas()
-	var stage_size := Vector2(App.STAGE_SIZE)
+	var stage_size := _decor_size
 	canvas.draw_rect(Rect2(Vector2.ZERO, stage_size), Color("#050912"))
 	if _background_texture != null:
 		var texture_size := _background_texture.get_size()
@@ -196,141 +288,101 @@ func _draw_header() -> void:
 	var best_combo := state.farm_best_combo if state != null else 0
 
 	# Titre : même panneau que les chips du hangar, à la place du stock.
-	_draw_panel(TITLE_RECT, HUD_FILL_SOFT, HUD_BORDER, 8)
-	_draw_hud_icon("crystal", Vector2(34, 24), 6.5, HUD_GOLD)
-	_hud_text(Vector2(46, 21), _t("UI_FARM_PORTAL_TITLE"), 11, HUD_GOLD, 132)
-	_hud_text(Vector2(46, 33), _t("UI_FARM_PORTAL_SUBTITLE"), 7, _hud_tint(HUD_GOLD, 0.6), 132)
+	var title := _title_rect
+	_draw_panel(title, HUD_FILL_SOFT, HUD_BORDER)
+	_draw_hud_icon("crystal", Vector2(title.position.x + 14, title.get_center().y), 6.5, HUD_GOLD)
+	_hud_text(Vector2(title.position.x + 26, title.position.y + 11),
+		_t("UI_FARM_PORTAL_TITLE"), 11, HUD_GOLD, 132)
+	_hud_text(Vector2(title.position.x + 26, title.position.y + 23),
+		_t("UI_FARM_PORTAL_SUBTITLE"), 7, _hud_tint(HUD_GOLD, 0.6), 132)
 
 	# Badge de statut, pas un bouton : le chip FAILLE doré du hangar ouvre la
 	# Faille, ici on y est déjà.
-	_draw_panel(MODE_RECT, HUD_FILL_SOFT, HUD_BORDER, 8)
-	_draw_hud_icon("star", Vector2(202, 24), 6.0, HUD_ACCENT)
-	_hud_text(Vector2(214, 25), _t("UI_FARM_SEPARATE"), 8, HUD_ACCENT, 62)
+	var mode := _mode_rect
+	_draw_panel(mode, HUD_FILL_SOFT, HUD_BORDER)
+	_draw_hud_icon("star", Vector2(mode.position.x + 14, mode.get_center().y), 6.0, HUD_ACCENT)
+	_hud_text(Vector2(mode.position.x + 26, mode.position.y + 15),
+		_t("UI_FARM_SEPARATE"), 8, HUD_ACCENT, 62)
 
 	# Compteurs de ressources : mêmes icônes et mêmes valeurs que le hangar.
-	_draw_resource_chip(TOP_FUEL_RECT, "fuel", str(int(totals["fuel"])), HUD_FUEL)
-	_draw_resource_chip(TOP_CAPACITY_RECT, "capacity", str(int(totals["capacity"])),
+	_draw_resource_chip(_top_fuel_rect, "fuel", str(int(totals["fuel"])), HUD_FUEL)
+	_draw_resource_chip(_top_capacity_rect, "capacity", str(int(totals["capacity"])),
 		HUD_CAPACITY)
-	_draw_resource_chip(TOP_MODULES_RECT, "crew",
+	_draw_resource_chip(_top_modules_rect, "crew",
 		"%d/%d" % [int(totals["modules"]), port_size], HUD_CREW)
 
 	# Niveau du vaisseau : la Faille ne propose pas l'amélioration, elle renvoie
 	# au hangar pour cela.
-	_draw_panel(SHIP_LEVEL_RECT, HUD_FILL_SOFT, _hud_tint(HUD_ACCENT, 0.3), 9)
-	_draw_hud_icon("rocket", Vector2(542, 24), 7.0, HUD_ACCENT)
-	_hud_text(Vector2(556, 19), _t("UI_FARM_SHIP"), 7, HUD_MUTED, 70)
-	_hud_text(Vector2(556, 34), _t("UI_FARM_SHIP_LEVEL") % maxi(1, level), 12, HUD_ACCENT, 70)
+	var ship := _ship_level_rect
+	_draw_panel(ship, HUD_FILL_SOFT, _hud_tint(HUD_ACCENT, 0.3))
+	_draw_hud_icon("rocket", Vector2(ship.position.x + 14, ship.get_center().y), 7.0, HUD_ACCENT)
+	_hud_text(Vector2(ship.position.x + 28, ship.position.y + 9),
+		_t("UI_FARM_SHIP"), 7, HUD_MUTED, 70)
+	_hud_text(Vector2(ship.position.x + 28, ship.position.y + 24),
+		_t("UI_FARM_SHIP_LEVEL") % maxi(1, level), 12, HUD_ACCENT, 70)
 
 	# Cristaux : même chip que le hangar.
-	_draw_panel(CRYSTAL_RECT, HUD_FILL_SOFT, _hud_tint(HUD_GOLD, 0.3), 9)
-	_draw_hud_icon("crystal", Vector2(655, 24), 7.5, HUD_GOLD)
-	_hud_text(Vector2(668, 21), _t("UI_FARM_PORTAL_CRYSTALS"), 8, _hud_tint(HUD_GOLD, 0.6), 62)
-	_hud_text(Vector2(668, 24), str(crystals), 13, HUD_GOLD, 134,
-		HORIZONTAL_ALIGNMENT_RIGHT)
+	var crystal := _crystal_rect
+	_draw_panel(crystal, HUD_FILL_SOFT, _hud_tint(HUD_GOLD, 0.3))
+	_draw_hud_icon("crystal", Vector2(crystal.position.x + 15, crystal.get_center().y), 7.5, HUD_GOLD)
+	_hud_text(Vector2(crystal.position.x + 28, crystal.position.y + 11),
+		_t("UI_FARM_PORTAL_CRYSTALS"), 8, _hud_tint(HUD_GOLD, 0.6), 62)
+	_hud_text(Vector2(crystal.position.x + 28, crystal.position.y + 14),
+		str(crystals), 13, HUD_GOLD, 134, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	# Deuxième rangée : localisation et record de la Faille.
-	_draw_panel(PLANET_RECT, HUD_FILL_DIM,
-		_hud_tint(HUD_BORDER, 0.22), 8)
-	_draw_hud_icon("crystal", Vector2(32, 54), 5.5, HUD_ACCENT)
-	_hud_text(Vector2(46, 58), _t("UI_FARM_SECTOR"), 10, HUD_MUTED, 226)
+	var planet := _planet_rect
+	_draw_panel(planet, HUD_FILL_DIM,
+		_hud_tint(HUD_BORDER, 0.22))
+	_draw_hud_icon("crystal", Vector2(planet.position.x + 12, planet.get_center().y), 5.5, HUD_ACCENT)
+	_hud_text(Vector2(planet.position.x + 26, planet.position.y + 14),
+		_t("UI_FARM_SECTOR"), 10, HUD_MUTED, 226)
 
-	_draw_panel(BEST_RECT, HUD_FILL_SOFT, _hud_tint(HUD_GOLD, 0.3), 8)
-	_draw_hud_icon("star", Vector2(300, 54), 5.5, HUD_GOLD)
-	_hud_text(Vector2(312, 58), _t("UI_FARM_RECORD"), 8, _hud_tint(HUD_GOLD, 0.6), 80)
-	_hud_text(Vector2(312, 58), _t("UI_FARM_RECORD_VALUE") % [best_wave, best_combo], 9,
+	var best := _best_rect
+	_draw_panel(best, HUD_FILL_SOFT, _hud_tint(HUD_GOLD, 0.3))
+	_draw_hud_icon("star", Vector2(best.position.x + 12, best.get_center().y), 5.5, HUD_GOLD)
+	_hud_text(Vector2(best.position.x + 24, best.position.y + 14),
+		_t("UI_FARM_RECORD"), 8, _hud_tint(HUD_GOLD, 0.6), 80)
+	_hud_text(Vector2(best.position.x + 24, best.position.y + 14),
+		_t("UI_FARM_RECORD_VALUE") % [best_wave, best_combo], 9,
 		HUD_GOLD, 160, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
-func _draw_cards() -> void:
+func _draw_summary() -> void:
 	var canvas = _paint_canvas()
-	var font := HangarAssets.font()
-	_draw_panel(LEFT_CARD, HUD_FILL, HUD_BORDER, 10)
-	_draw_panel(RIGHT_CARD, HUD_FILL, HUD_BORDER, 10)
-	canvas.draw_line(Vector2(LEFT_CARD.position.x + 10, LEFT_CARD.position.y + 2),
-		Vector2(LEFT_CARD.end.x - 10, LEFT_CARD.position.y + 2),
+	var summary := _summary_rect
+	_draw_panel(summary, HUD_FILL, HUD_BORDER)
+	canvas.draw_line(Vector2(summary.position.x + 10, summary.position.y + 2),
+		Vector2(summary.end.x - 10, summary.position.y + 2),
 		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
-	canvas.draw_line(Vector2(RIGHT_CARD.position.x + 10, RIGHT_CARD.position.y + 2),
-		Vector2(RIGHT_CARD.end.x - 10, RIGHT_CARD.position.y + 2),
-		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
-
-	# Carte gauche : récit et état du vaisseau.
-	_hud_text(Vector2(40, 102), _t("UI_FARM_HEADING"), 14, HUD_ACCENT, 340)
-	canvas.draw_multiline_string(font, Vector2(40, 128), _t("UI_FARM_DESC"),
-		HORIZONTAL_ALIGNMENT_LEFT, 340, 11, 4, Color(0.78, 0.88, 0.92, 0.93))
-	canvas.draw_line(Vector2(40, 196), Vector2(360, 196), _hud_tint(HUD_BORDER, 0.22),
-		1.0, true)
-	_hud_text(Vector2(40, 218), _t("UI_FARM_YOUR_SHIP"), 9, HUD_MUTED, 340)
-	_hud_text(Vector2(40, 246),
-		_t("UI_FARM_SHIP_LEVEL_LONG") % (state.ship_level if state != null else 1),
-		18, HUD_TEXT, 340)
-	_hud_text(Vector2(40, 267),
-		_t("UI_FARM_CRYSTALS_COUNT") % (state.crystals if state != null else 0),
-		11, Color(0.62, 0.8, 0.94, 0.9), 340)
-	_hud_text(Vector2(40, 285), _t("UI_FARM_RUNS_TOTAL") % [
-		state.farm_runs if state != null else 0,
-		state.farm_total_crystals if state != null else 0],
-		9, HUD_MUTED, 340)
-	canvas.draw_line(Vector2(40, 304), Vector2(360, 304), _hud_tint(HUD_BORDER, 0.22),
-		1.0, true)
-	_hud_text(Vector2(40, 324), _t("UI_FARM_TIP_TITLE"), 8, HUD_GOLD, 340)
-	_hud_text(Vector2(40, 342), _t("UI_FARM_TIP_TEXT"),
-		9, HUD_MUTED, 340)
-
-	# Carte droite : les règles économiques, sans ambiguïté.
-	_hud_text(Vector2(432, 102), _t("UI_FARM_RULES_TITLE"), 14, HUD_ACCENT, 348)
-	var lines := [
-		[_t("UI_FARM_RULE_WAVES_LABEL"), _t("UI_FARM_RULE_WAVES_TEXT")],
-		[_t("UI_FARM_RULE_EXTRACT_LABEL"),
-			_t("UI_FARM_RULE_EXTRACT_TEXT") % FARM_RUN.EXTRACTION_SALVAGE],
-		[_t("UI_FARM_RULE_DESTROYED_LABEL"),
-			_t("UI_FARM_RULE_DESTROYED_TEXT") % FARM_RUN.LOSS_SALVAGE],
-		[_t("UI_FARM_RULE_STREAK_LABEL"), _t("UI_FARM_RULE_STREAK_TEXT") % [
-			int(round(FARM_RUN.COMBO_STEP * 100.0)), FARM_RUN.COMBO_MAX]],
-		[_t("UI_FARM_RULE_RISK_LABEL"), _t("UI_FARM_RULE_RISK_TEXT")],
-		[_t("UI_FARM_RULE_CAMPAIGN_LABEL"), _t("UI_FARM_RULE_CAMPAIGN_TEXT")],
-	]
-	for index in range(lines.size()):
-		var y := 132.0 + float(index) * 34.0
-		var entry: Array = lines[index]
-		_hud_text(Vector2(432, y), str(entry[0]), 9, Color(1.0, 0.78, 0.48, 0.95), 84)
-		_hud_text(Vector2(518, y), str(entry[1]), 9, Color(0.76, 0.86, 0.9, 0.93), 262)
-	canvas.draw_line(Vector2(432, 330), Vector2(780, 330), _hud_tint(HUD_BORDER, 0.22),
-		1.0, true)
-	_hud_text(Vector2(432, 352), _t("UI_FARM_BANK_NOTE"),
-		9, HUD_ACCENT, 338)
+	var runs := state.farm_runs if state != null else 0
+	var total_crystals := state.farm_total_crystals if state != null else 0
+	var text_width := summary.size.x - 40.0
+	_hud_text(Vector2(summary.position.x + 20, summary.position.y + 36),
+		_t("UI_FARM_RUNS_TOTAL") % [runs, total_crystals],
+		12, HUD_TEXT, text_width)
+	_draw_validation_line(Vector2(summary.position.x + 20, summary.position.y + 68),
+		text_width)
 
 
-func _draw_validation_line(at: Vector2) -> void:
+func _draw_validation_line(at: Vector2, width: float) -> void:
 	if state == null:
-		_hud_text(at, _t("UI_FARM_PROFILE_UNAVAILABLE"), 9, HUD_DANGER, 410)
+		_hud_text(at, _t("UI_FARM_PROFILE_UNAVAILABLE"), 9, HUD_DANGER, width)
 		return
 	if not state.pending_reward.is_empty():
-		_hud_text(at, _t("UI_FARM_PENDING_CAMPAIGN"), 9, HUD_DANGER, 410)
+		_hud_text(at, _t("UI_FARM_PENDING_CAMPAIGN"), 9, HUD_DANGER, width)
 		return
 	var validation := state.validate_ship()
 	if bool(validation.get("ok", false)):
 		_hud_text(at, _t("UI_FARM_SHIP_READY") % state.get_ship_modules().size(),
-			9, HUD_ACCENT, 410)
+			9, HUD_ACCENT, width)
 		return
-	_hud_text(at, DataStore.validation_reason(validation), 9, HUD_DANGER, 410)
+	_hud_text(at, DataStore.validation_reason(validation), 9, HUD_DANGER, width)
 
 
 func _draw_footer() -> void:
-	_draw_preparation()
-	_draw_action_button(BACK_RECT, _hover == "back", "back", _t("UI_BACK"))
-	_draw_launch_button(LAUNCH_RECT, _t("UI_FARM_LAUNCH"), _hover == "launch")
-
-
-func _draw_preparation() -> void:
-	var canvas = _paint_canvas()
-	_draw_panel(DESCRIPTION_RECT, HUD_FILL, HUD_BORDER, 10)
-	canvas.draw_line(Vector2(DESCRIPTION_RECT.position.x + 10, DESCRIPTION_RECT.position.y + 2),
-		Vector2(DESCRIPTION_RECT.end.x - 10, DESCRIPTION_RECT.position.y + 2),
-		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
-	_hud_text(Vector2(20, 406), _t("UI_FARM_PREP_TITLE"), 12, HUD_TEXT, 410)
-	_draw_validation_line(Vector2(20, 424))
-	_hud_text(Vector2(20, 442), _t("UI_FARM_PREP_NOTE"),
-		9, HUD_MUTED, 410)
+	_draw_action_button(_back_rect, _hover == "back", "back", _t("UI_BACK"))
+	_draw_launch_button(_launch_rect, _t("UI_FARM_LAUNCH"), _hover == "launch")
 
 
 func _draw_notice() -> void:
@@ -346,7 +398,7 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		_touch_active = false
-		mouse_position = _to_stage((event as InputEventMouseMotion).position)
+		mouse_position = _to_hud((event as InputEventMouseMotion).position)
 		_update_hover()
 		queue_redraw()
 		accept_event()
@@ -356,23 +408,23 @@ func _gui_input(event: InputEvent) -> void:
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if mouse.pressed:
-			_begin(_to_stage(mouse.position))
+			_begin(_to_hud(mouse.position))
 		else:
-			_end(_to_stage(mouse.position))
+			_end(_to_hud(mouse.position))
 		queue_redraw()
 		accept_event()
 	elif event is InputEventScreenTouch:
 		_touch_active = true
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
-			_begin(_to_stage(touch.position))
+			_begin(_to_hud(touch.position))
 		else:
-			_end(_to_stage(touch.position))
+			_end(_to_hud(touch.position))
 		queue_redraw()
 		accept_event()
 	elif event is InputEventScreenDrag:
 		_touch_active = true
-		mouse_position = _to_stage((event as InputEventScreenDrag).position)
+		mouse_position = _to_hud((event as InputEventScreenDrag).position)
 		_update_hover()
 		queue_redraw()
 		accept_event()
@@ -384,10 +436,18 @@ func _to_stage(position: Vector2) -> Vector2:
 	return (position - _stage.position) / _stage.scale
 
 
+func _to_hud(position: Vector2) -> Vector2:
+	## Position fenêtre -> repère du HUD (identique au stage sans zone sûre).
+	var stage_position := _to_stage(position)
+	if _hud_layer == null or _hud_layer.scale.x <= 0.0 or _hud_layer.scale.y <= 0.0:
+		return stage_position
+	return (stage_position - _hud_layer.position) / _hud_layer.scale
+
+
 func _key_at(position: Vector2) -> String:
-	if LAUNCH_RECT.has_point(position):
+	if _launch_rect.has_point(position):
 		return "launch"
-	if BACK_RECT.has_point(position):
+	if _back_rect.has_point(position):
 		return "back"
 	return ""
 

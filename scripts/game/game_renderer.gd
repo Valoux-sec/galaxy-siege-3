@@ -606,7 +606,7 @@ func _capture_hud_scale(catalog: ModuleCatalog, spec: Dictionary) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var hud_report := _hud_scale_report(screen, size)
-	if not bool(hud_report["texture"]) or not bool(hud_report["insideFrame"]) \
+	if not bool(hud_report["vector"]) or not bool(hud_report["insideFrame"]) \
 			or not bool(hud_report["insideViewport"]) \
 			or not bool(hud_report["centered"]) or not bool(hud_report["hovered"]):
 		_fail_capture(screen, "bouton retour hors cadre à %s : %s" %
@@ -625,11 +625,10 @@ func _capture_hud_scale(catalog: ModuleCatalog, spec: Dictionary) -> void:
 
 func _hud_scale_report(screen: GameScreen, size: Vector2i) -> Dictionary:
 	var back_rect := HUD_GEOMETRY.back_rect()
-	var texture := HangarAssets.texture(HUD_GEOMETRY.BACK_TEXTURE)
-	var image := HUD_SKIN.button_image_rect(texture, back_rect)
+	var image := HUD_SKIN.back_button_rect(back_rect, false)
 	var stage := screen._stage
 	if stage == null:
-		return {"texture": texture != null, "insideFrame": false,
+		return {"vector": true, "insideFrame": false,
 			"insideViewport": false, "centered": false, "hovered": false}
 	var scale := stage.scale
 	var origin := stage.position
@@ -646,7 +645,7 @@ func _hud_scale_report(screen: GameScreen, size: Vector2i) -> Dictionary:
 		"stagePosition": [origin.x, origin.y],
 		"backFrame": [frame.position.x, frame.position.y, frame.size.x, frame.size.y],
 		"backImage": [drawn.position.x, drawn.position.y, drawn.size.x, drawn.size.y],
-		"texture": texture != null,
+		"vector": true,
 		"insideFrame": frame.grow(0.01).encloses(drawn),
 		"insideViewport": viewport_rect.grow(0.01).encloses(frame),
 		"centered": drawn.get_center().is_equal_approx(frame.get_center()),
@@ -854,7 +853,7 @@ func _capture_back_button_state(catalog: ModuleCatalog, spec: Dictionary) -> voi
 	var report := _back_button_state_report(screen, size, str(spec["state"]))
 	var pressed_ok := str(spec["state"]) != "pressed" \
 		or float(report["imageScale"]) <= 0.95
-	if not bool(report["texture"]) or not bool(report["insideFrame"]) \
+	if not bool(report["vector"]) or not bool(report["insideFrame"]) \
 			or not bool(report["insideViewport"]) \
 			or not bool(report["centered"]) or not bool(report["stateOk"]) \
 			or not pressed_ok:
@@ -875,13 +874,11 @@ func _capture_back_button_state(catalog: ModuleCatalog, spec: Dictionary) -> voi
 func _back_button_state_report(screen: GameScreen, size: Vector2i,
 		button_state: String) -> Dictionary:
 	var back_rect := HUD_GEOMETRY.back_rect()
-	var texture := HangarAssets.texture(HUD_GEOMETRY.BACK_TEXTURE)
 	var pressed := button_state == "pressed"
-	var target := HUD_SKIN.back_press_rect(back_rect) if pressed else back_rect
-	var image := HUD_SKIN.button_image_rect(texture, target)
+	var image := HUD_SKIN.back_button_rect(back_rect, pressed)
 	var stage := screen._stage
 	if stage == null:
-		return {"texture": texture != null, "state": button_state,
+		return {"vector": true, "state": button_state,
 			"stateOk": false, "insideFrame": false, "insideViewport": false,
 			"centered": false, "imageScale": 0.0}
 	var scale := stage.scale
@@ -910,7 +907,7 @@ func _back_button_state_report(screen: GameScreen, size: Vector2i,
 		"stagePosition": [origin.x, origin.y],
 		"backFrame": [frame.position.x, frame.position.y, frame.size.x, frame.size.y],
 		"backImage": [drawn.position.x, drawn.position.y, drawn.size.x, drawn.size.y],
-		"texture": texture != null,
+		"vector": true,
 		"insideFrame": back_rect.grow(0.01).encloses(image),
 		"insideViewport": viewport_rect.grow(0.01).encloses(frame),
 		"centered": drawn.get_center().is_equal_approx(frame.get_center()),

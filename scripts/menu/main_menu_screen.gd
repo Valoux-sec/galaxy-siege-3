@@ -1,12 +1,11 @@
-extends Control
-const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
+extends "res://scripts/ui/safe_area_screen.gd"
 ## Écran `mainMenu` original, route `main_menu`.
 ##
-## Le décor, le logo et les quatre boutons viennent de la scène extraite. La
+## Le décor, le logo et les cinq boutons viennent de la scène extraite. La
 ## couche interactive reproduit les actions de MainMenu.as : continuer vers le
-## hangar, ouvrir les réglages, les trophées et le classement externe. Le
-## classement Google Play n'existe pas dans la reconstruction : le bouton reste
-## fidèle à l'original mais affiche une explication au lieu d'un faux écran.
+## hangar, ouvrir les réglages, les trophées et les records. Le classement
+## Google Play n'existe pas dans la reconstruction : Records ouvre l'écran
+## local (score, niveau, essais) au lieu d'un faux classement.
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const OVERLAY := preload("res://scripts/menu/main_menu_overlay.gd")
@@ -39,6 +38,7 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout_stage)
 	_layout_stage()
+	_enable_safe_area_poll()
 
 
 func _build() -> void:
@@ -171,6 +171,11 @@ func _layout_stage() -> void:
 	if _stage == null:
 		return
 	STAGE_LAYOUT.apply(_stage, size)
+	## Le décor et le fond restent plein écran ; seuls le logo et les boutons
+	## (l'overlay) sont repliés dans la zone sûre Android.
+	var logical := Vector2(App.STAGE_SIZE)
+	_layout_overlay_in_safe_area(overlay, _stage, logical,
+		_safe_stage_local(_stage, logical))
 
 
 func _on_continue_requested() -> void:

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Vérifie que les compteurs publiés suivent les rapports des suites.
 
-Usage : python tools/check_counters.py
+Usage : python tools/check_counters.py [--report-dir DOSSIER]
 
 Les valeurs lues dans docs/TECHNICAL.md et
 docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md doivent être égales aux
-compteurs de docs/renders/**/*-report.json. Les deux totaux doivent être
-la somme des 14 suites. Le contrôle ne modifie aucun fichier.
+compteurs de build/reports/**/*-report.json (ou du dossier GS3_REPORT_DIR /
+--report-dir). Les deux totaux doivent être la somme des 14 suites. Le
+contrôle ne modifie aucun fichier.
 
 Deux rapports n'utilisent pas la clé `checks` :
 - hangar/verify-report.json : somme des compteurs de ses 12 `cases` ;
@@ -15,29 +16,31 @@ Deux rapports n'utilisent pas la clé `checks` :
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# suite -> (rapport, mode de lecture)
+# suite -> (rapport relatif à report_root(), mode de lecture)
 REPORTS = {
-    "ship": ("docs/renders/hangar/verify-report.json", "cases"),
-    "hangar-ui": ("docs/renders/hangar/hangar-ui-report.json", "checks"),
-    "game": ("docs/renders/game/verify-report.json", "checks"),
-    "farm": ("docs/renders/farm/verify-report.json", "checks"),
-    "progress": ("docs/renders/progress/verify-report.json", "checks"),
-    "screens": ("docs/renders/screens/verify-report.json", "checks"),
-    "ui-geometry": ("docs/renders/screens/ui-geometry-report.json", "checks"),
-    "modules": ("docs/renders/modules/verify-report.json", "checks"),
-    "map-nav": ("docs/renders/progress/map-navigation-report.json", "checks"),
-    "crystal-return": ("docs/renders/progress/crystal-return-report.json", "checks"),
-    "reward-recovery": ("docs/renders/progress/reward-recovery-report.json", "checks"),
-    "audio": ("docs/renders/audio/verify-report.json", "checks"),
-    "enemies": ("docs/renders/enemies/verify-report.json", "checks"),
-    "generators": ("docs/renders/generators/verify-report.json", "checked"),
+    "ship": ("hangar/verify-report.json", "cases"),
+    "hangar-ui": ("hangar/hangar-ui-report.json", "checks"),
+    "game": ("game/verify-report.json", "checks"),
+    "farm": ("farm/verify-report.json", "checks"),
+    "progress": ("progress/verify-report.json", "checks"),
+    "screens": ("screens/verify-report.json", "checks"),
+    "ui-geometry": ("screens/ui-geometry-report.json", "checks"),
+    "modules": ("modules/verify-report.json", "checks"),
+    "map-nav": ("progress/map-navigation-report.json", "checks"),
+    "crystal-return": ("progress/crystal-return-report.json", "checks"),
+    "reward-recovery": ("progress/reward-recovery-report.json", "checks"),
+    "audio": ("audio/verify-report.json", "checks"),
+    "enemies": ("enemies/verify-report.json", "checks"),
+    "generators": ("generators/verify-report.json", "checked"),
 }
 
 DOCUMENTS = (
@@ -47,6 +50,22 @@ DOCUMENTS = (
 
 ROW = re.compile(r"^\|\s*`--verify-([a-z0-9-]+)`\s*\|\s*(\d[\d ]*)\s*\|")
 TOTAL = re.compile(r"^\|\s*\*\*Total\*\*\s*\|\s*\*\*(\d[\d ]*)\*\*\s*\|")
+
+
+def report_root(value: str | None = None) -> Path:
+    if value is None:
+        value = os.environ.get("GS3_REPORT_DIR", "").strip()
+    if not value:
+        value = "build/reports"
+    path = Path(value)
+    return path if path.is_absolute() else ROOT / path
+
+
+def display_path(path: Path) -> str:
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def fail(message: str) -> None:
@@ -83,14 +102,15 @@ def check_case_results(suite: str, report: dict, problems: list[str]) -> None:
                 problems.append(f"{suite}: {key} entrée {index} non ok")
 
 
-def read_reports() -> tuple[dict[str, int], list[str], dict[str, dict]]:
+def read_reports(report_dir: str | None = None) -> tuple[dict[str, int], list[str], dict[str, dict]]:
     counts: dict[str, int] = {}
     problems: list[str] = []
     raw: dict[str, dict] = {}
+    root = report_root(report_dir)
     for suite, (relative, mode) in REPORTS.items():
-        path = ROOT / relative
+        path = root / relative
         if not path.is_file():
-            problems.append(f"{suite}: rapport absent ({relative})")
+            problems.append(f"{suite}: rapport absent ({display_path(path)})")
             continue
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
@@ -161,7 +181,11 @@ def read_document(document: str) -> tuple[dict[str, int], int | None, list[str]]
 
 
 def main() -> int:
-    counts, problems, _raw = read_reports()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report-dir", default=None,
+                        help="racine des rapports (défaut : GS3_REPORT_DIR ou build/reports)")
+    args = parser.parse_args()
+    counts, problems, _raw = read_reports(args.report_dir)
     declared = app_suites()
     known = set(REPORTS)
     if not declared:
@@ -188,7 +212,7 @@ def main() -> int:
     print(f"{'suite':<16} {'rapport':<16} {'contrôles':>9}  {'docs':>10}  échecs")
     for suite in REPORTS:
         report_file = REPORTS[suite][0]
-        short = report_file.replace("docs/renders/", "").replace("-report.json", "")
+        short = report_file.replace("-report.json", "")
         state = "OK" if reference[suite] == counts[suite] else "ÉCART"
         print(f"{suite:<16} {short:<16} {counts[suite]:>9}  {reference[suite]:>10}  "
               f"{failure_count(_raw[suite]):>2}  {state}")

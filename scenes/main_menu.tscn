@@ -51,15 +51,7 @@ offset_bottom = 456.0
 [node name="RECORDS_RECT" type="Control" parent="MainMenuLayout"]
 layout_mode = 3
 anchors_preset = 0
-offset_left = 15.0
-offset_top = 15.0
-offset_right = 103.0
-offset_bottom = 47.0
-
-[node name="LANG_RECT" type="Control" parent="MainMenuLayout"]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 732.0
+offset_left = 24.0
 offset_top = 24.0
-offset_right = 790.0
-offset_bottom = 76.0
+offset_right = 128.0
+offset_bottom = 60.0

@@ -16,6 +16,9 @@ const DEFAULT_LANGUAGE := "default"
 ## dans le profil réel du joueur (`user://galaxy_siege_ship.json`).
 var test_mode := false
 var verify_mode := false
+## Racine des rapports des suites --verify-* (dossier ignoré par Git).
+## `GS3_REPORT_DIR` ou `--report-dir=` la remplacent.
+var report_dir := "build/reports"
 var viewer := false
 var render_all := false
 var render_output := "docs/renders/godot"
@@ -101,8 +104,18 @@ func _ready() -> void:
 
 
 func _parse_args(args: PackedStringArray) -> void:
+	var env_report_dir := OS.get_environment("GS3_REPORT_DIR").strip_edges()
+	if not env_report_dir.is_empty():
+		report_dir = env_report_dir
 	for arg in args:
-		if arg == "--verify-data":
+		if arg.begins_with("--report-dir="):
+			var report_value := arg.substr("--report-dir=".length()).strip_edges()
+			if not report_value.is_empty():
+				report_dir = report_value
+		elif arg == "--fill-width":
+			## Aperçu et captures sur bureau : simule le cadrage mobile.
+			StageLayout.force_fill_width = true
+		elif arg == "--verify-data":
 			verify_mode = true
 		elif arg == "--viewer":
 			viewer = true
@@ -283,6 +296,14 @@ func absolute_path(path: String) -> String:
 	if path.is_absolute_path():
 		return path
 	return ProjectSettings.globalize_path("res://" + path)
+
+
+func report_path(relative: String) -> String:
+	## Chemin disque d'un rapport de suite sous `report_dir`.
+	var base := report_dir.strip_edges()
+	if base.is_absolute_path():
+		return base.path_join(relative)
+	return absolute_path(base.path_join(relative))
 
 
 ## Cache des textures déjà chargées : `load()` sur une grande texture importée

@@ -5,13 +5,29 @@ extends RefCounted
 ## Le stage de référence fait 820 x 480. Sur un écran plus large que ce
 ## rapport (16:9, fenêtre maximisée 1920 x 1111), le centrer uniformément
 ## laisse de fines bandes sur les côtés. On remplit alors toute la fenêtre en
-## étirant très légèrement l'axe horizontal (au plus 8 %), sans jamais rogner
-## le haut ni le bas. Sur un écran plus étroit (16:10, 4:3), la largeur est
-## déjà remplie par la mise à l'échelle uniforme ; on garde donc les
-## proportions et les éventuelles bandes en haut et en bas. Au-delà de 8 % d'écart
-## (ultra-large), on revient aussi aux proportions.
+## étirant l'axe horizontal (au plus 8 % sur bureau), sans jamais rogner le
+## haut ni le bas. Sur mobile, l'étirement est autorisé jusqu'à 60 % pour
+## remplir toute la largeur des téléphones 20:9 et 21:9 sans bandes noires.
+## Sur un écran plus étroit (16:10, 4:3), la largeur est déjà remplie par la
+## mise à l'échelle uniforme ; on garde donc les proportions et les éventuelles
+## bandes en haut et en bas. Au-delà de la limite (ultra-large sur bureau), on
+## revient aussi aux proportions.
 
 const MAX_HORIZONTAL_STRETCH := 1.08
+## Sur mobile, les téléphones 20:9 dépassent le stage de 30 % : on autorise un
+## étirement plus large pour occuper toute la largeur de l'écran.
+const MAX_MOBILE_HORIZONTAL_STRETCH := 1.6
+## Force le cadrage mobile dans les tests, les captures et l'aperçu
+## `--fill-width` (hors appareil).
+static var force_fill_width := false
+
+
+static func fill_width_enabled() -> bool:
+	return force_fill_width or OS.has_feature("mobile")
+
+
+static func max_horizontal_stretch() -> float:
+	return MAX_MOBILE_HORIZONTAL_STRETCH if fill_width_enabled() else MAX_HORIZONTAL_STRETCH
 
 
 static func apply(stage: Control, available: Vector2) -> void:
@@ -28,13 +44,12 @@ static func apply_in_rect(stage: Control, available: Rect2) -> void:
 	var stage_aspect := stage_size.x / stage_size.y
 	var window_aspect := available.size.x / available.size.y
 	var scale: Vector2
-	if window_aspect > stage_aspect \
-			and window_aspect / stage_aspect <= MAX_HORIZONTAL_STRETCH:
-		# Plus large que le stage : largeur et hauteur remplies, avec un
-		# étirement horizontal de quelques pour cent seulement.
+	var stretch_limit := max_horizontal_stretch()
+	if window_aspect > stage_aspect and window_aspect / stage_aspect <= stretch_limit:
+		# Plus large que le stage : largeur et hauteur remplies.
 		scale = Vector2(scale_x, scale_y)
 	else:
-		# Plus étroit ou ultra-large : proportions conservées.
+		# Plus étroit ou au-delà de la limite : proportions conservées.
 		var fit := minf(scale_x, scale_y)
 		scale = Vector2(fit, fit)
 	scale.x = maxf(0.1, scale.x)
@@ -54,11 +69,16 @@ static func apply_in_rect(stage: Control, available: Rect2) -> void:
 
 
 static func fit_hangar(control: Control, available: Rect2) -> Vector2:
-	## Cadrage du hangar, partagé par le stage et son overlay : au-delà de
-	## 16:9 + 8 %, le contrôle étend sa largeur logique à hauteur d'échelle
-	## constante (le fond remplit l'écran, la grille gagne de la place) ; sinon
-	## cadrage commun `apply_in_rect`. Retourne la taille logique à passer à
-	## `HangarOverlay.apply_stage_layout()`.
+	## Cadrage du hangar : même extension de largeur logique que `fit_extended`.
+	return fit_extended(control, available)
+
+
+static func fit_extended(control: Control, available: Rect2) -> Vector2:
+	## Cadrage à largeur logique étendue (hangar, partie, portail Faille) :
+	## au-delà de 16:9 + 8 %, le contrôle garde une échelle uniforme et étend sa
+	## largeur logique à `available.size.x / scale_y` (aucun étirement, le fond
+	## remplit l'écran) ; sinon cadrage commun `apply_in_rect`. Retourne la
+	## taille logique du stage.
 	var base_size := Vector2(App.STAGE_SIZE)
 	if control == null or available.size.x < 1.0 or available.size.y < 1.0:
 		return base_size

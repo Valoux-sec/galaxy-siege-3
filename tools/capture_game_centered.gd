@@ -9,6 +9,7 @@ extends SceneTree
 ## Lancer avec le binaire Godot du projet, sans `--headless` :
 ##   godot --path . --script res://tools/capture_game_centered.gd
 
+const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const SPECS := [
 	{"size": Vector2i(1600, 720), "path": "docs/renders/responsive/mobile/game.png"},
 	{"size": Vector2i(1180, 820), "path": "docs/renders/responsive/tablet/game.png"},
@@ -29,6 +30,8 @@ func _process(_delta: float) -> bool:
 func _run() -> void:
 	var catalog = load("res://scripts/ship/module_catalog.gd").new()
 	for spec in SPECS:
+		# La capture mobile simule le cadrage mobile (pleine largeur).
+		STAGE_LAYOUT.force_fill_width = spec["size"] == Vector2i(1600, 720)
 		var viewport := SubViewport.new()
 		viewport.size = spec["size"]
 		viewport.transparent_bg = false
@@ -60,4 +63,5 @@ func _run() -> void:
 		viewport.remove_child(screen)
 		screen.free()
 		viewport.free()
+	STAGE_LAYOUT.force_fill_width = false
 	quit()

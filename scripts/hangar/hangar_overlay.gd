@@ -6,7 +6,7 @@ const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Couche interactive du hangar : grille, modules, glisser-déposer, sélection
 ## et informations. Le décor statique (planètes, vaisseau vide) reste rendu en
 ## dessous par le SceneView ; le HUD du SWF (panneaux, compteurs, boutons) est
-## masqué et redessiné ici en vectoriel : panneaux arrondis, icônes dessinées
+## masqué et redessiné ici en vectoriel : panneaux à coins vifs, icônes dessinées
 ## et textes TTF, sans agrandir les bitmaps d'origine.
 
 signal state_changed
@@ -31,8 +31,8 @@ const UX_KIT := preload("res://scripts/ux/ux_kit.gd")
 const TOOLTIPS := preload("res://scripts/ux/tooltip_catalog.gd")
 const GUIDE_MODEL := preload("res://scripts/ux/guide_model.gd")
 
-## `go` (757, 422) : le bouton HD est un cercle de 90 px centré sur `go` ; la
-## zone cliquable couvre tout le cercle (l'ancien MButton faisait 78 px de
+## `go` (757, 422) : le bouton HD est un carré de 90 px centré sur `go` ; la
+## zone cliquable couvre tout le carré (l'ancien MButton faisait 78 px de
 ## haut, laissant deux bandes mortes sous l'icône).
 const LAUNCH_RECT := GEOMETRY.LAUNCH_RECT
 const MAP_RECT := GEOMETRY.MAP_RECT
@@ -228,6 +228,10 @@ var _sell_down := false
 var _farm_down := false
 var _container_down := false
 var _hover_key := ""
+## Infobulle épinglée par un clic sur un compteur du haut : elle reste
+## affichée jusqu'au prochain clic ailleurs, ou sur le même compteur.
+var _pinned_tip_key := ""
+var _chip_down := ""
 var _flash_cells: Array = []
 var _flash_timer := 0.0
 var _lab_flash_timer := 0.0
@@ -326,6 +330,8 @@ func set_state(value: ShipState, select_id: String = "") -> void:
 	_flash_timer = 0.0
 	_status_message = ""
 	_status_timer = 0.0
+	_pinned_tip_key = ""
+	_chip_down = ""
 	queue_redraw()
 
 
@@ -483,7 +489,15 @@ func _hover_rect(key: String) -> Rect2:
 	if key == "ship_upgrade":
 		return current.ship_upgrade_rect
 	if key == "ship_level":
-		return current.ship_level_rect
+		return current.ship_level_click_rect
+	if key == "fuel":
+		return current.top_fuel_rect
+	if key == "capacity":
+		return current.top_capacity_rect
+	if key == "modules":
+		return current.top_modules_rect
+	if key == "crystals":
+		return current.crystal_rect
 	if key == "map":
 		return current.map_rect
 	if key == "shop":
@@ -520,9 +534,10 @@ func _draw_ux_overlays() -> void:
 	if badges.has("farm"):
 		UX_KIT.draw_badge(self, current.farm_rect.position
 			+ Vector2(current.farm_rect.size.x - 5.0, 5.0), "!", UX_KIT.AMBER)
-	if not _hover_key.is_empty():
-		var tip := TOOLTIPS.get_tip(_hover_key)
-		var anchor := _hover_rect(_hover_key)
+	var tip_key := _pinned_tip_key if not _pinned_tip_key.is_empty() else _hover_key
+	if not tip_key.is_empty():
+		var tip := TOOLTIPS.get_tip(tip_key)
+		var anchor := _hover_rect(tip_key)
 		if not tip.is_empty() and anchor.size.x > 0.0:
 			UX_KIT.draw_tooltip(self, anchor, tip, Vector2(App.STAGE_SIZE))
 
@@ -637,7 +652,7 @@ func _draw_stock_panel(canvas: CanvasItem) -> void:
 	## Panneau de stock HD : en-tête, compteur et séparation, peint sous les
 	## modules dans la couche découpée. Le cadre pixelisé `defaultAcceptor` du
 	## SWF est masqué par HangarScreen.
-	canvas.draw_style_box(_panel_style(HUD_FILL, HUD_BORDER, 10), _responsive.current.stock_panel_rect)
+	canvas.draw_style_box(_panel_style(HUD_FILL, HUD_BORDER), _responsive.current.stock_panel_rect)
 	canvas.draw_line(Vector2(_responsive.current.stock_panel_rect.position.x + 10, 47),
 		Vector2(_responsive.current.stock_panel_rect.end.x - 10, 47),
 		_hud_tint(HUD_BORDER, 0.28), 1.0, true)
@@ -647,7 +662,7 @@ func _draw_stock_panel(canvas: CanvasItem) -> void:
 	var count := state.get_store_modules().size() if state != null else 0
 	var badge := Rect2(_responsive.current.stock_panel_rect.end.x - 40, 26, 30, 16)
 	canvas.draw_style_box(_panel_style(_hud_tint(HUD_ACCENT, 0.12),
-		_hud_tint(HUD_ACCENT, 0.35), 8), badge)
+		_hud_tint(HUD_ACCENT, 0.35)), badge)
 	canvas.draw_string(font_asset, Vector2(badge.position.x, badge.position.y + 12),
 		str(count), HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, 9, HUD_ACCENT)
 	if count == 0:
@@ -683,22 +698,21 @@ func _draw_store_levels(canvas: CanvasItem) -> void:
 	if count == 0:
 		return
 	var font_size := store_level_badge_font_size(count)
-	var radius := maxi(2, roundi(4.0 * store_level_badge_scale(count)))
 	for index in range(count):
 		var module: ShipModule = store[index]
 		var center := _store_position(index, count)
 		var text := str(module.level)
 		var rect := store_level_badge_rect(center, count, text)
-		_paint_store_level_badge(canvas, rect, text, font_size, radius)
+		_paint_store_level_badge(canvas, rect, text, font_size)
 
 
 func _paint_store_level_badge(canvas: CanvasItem, rect: Rect2, text: String,
-		font_size: int, radius: int) -> void:
+		font_size: int) -> void:
 	## Point unique du dessin de la pastille : voile translucide, liseré et
 	## numéro centré verticalement sur la hauteur de la police.
 	var font_asset := HangarAssets.font()
 	canvas.draw_style_box(_panel_style(STORE_LEVEL_BADGE_FILL,
-		_hud_tint(HUD_ACCENT, STORE_LEVEL_BADGE_BORDER_ALPHA), radius), rect)
+		_hud_tint(HUD_ACCENT, STORE_LEVEL_BADGE_BORDER_ALPHA)), rect)
 	var ascent := font_asset.get_ascent(font_size)
 	var descent := font_asset.get_descent(font_size)
 	var baseline := rect.position.y + (rect.size.y - (ascent + descent)) * 0.5 + ascent
@@ -929,17 +943,23 @@ func _draw_highlight(center: Vector2, alpha: float, canvas: CanvasItem,
 
 
 func _draw_top_bar() -> void:
-	## Compteurs HD : carburant, capacité, modules/port et cristaux. Les icônes
-	## sont dessinées (pas les petits PNG du SWF) et les valeurs restent les
-	## mêmes qu'avant : totals(), state.crystals et state.port_size.
+	## Compteurs HD agrandis : carburant, capacité, modules/port, vaisseau et
+	## cristaux. Les icônes sont dessinées (pas les petits PNG du SWF), les
+	## libellés et valeurs sont sur deux lignes, et les valeurs restent celles
+	## de totals(), state.crystals et state.port_size. Chaque compteur ouvre
+	## son infobulle au clic (voir `_chip_at`).
 	if state == null:
 		return
 	var totals := state.totals()
-	_draw_resource_chip(_responsive.current.top_fuel_rect, "fuel", str(int(totals["fuel"])), HUD_FUEL)
-	_draw_resource_chip(_responsive.current.top_capacity_rect, "capacity", str(int(totals["capacity"])),
-		HUD_CAPACITY)
-	_draw_resource_chip(_responsive.current.top_modules_rect, "crew",
-		"%d/%d" % [int(totals["modules"]), state.port_size], HUD_CREW)
+	var current = _responsive.current
+	_draw_hangar_resource_chip(current.top_fuel_rect, "fuel", "CARBURANT",
+		str(int(totals["fuel"])), HUD_FUEL, "fuel", HUD_TEXT, HORIZONTAL_ALIGNMENT_LEFT)
+	_draw_hangar_resource_chip(current.top_capacity_rect, "capacity", "CAPACITÉ",
+		str(int(totals["capacity"])), HUD_CAPACITY, "capacity", HUD_TEXT,
+		HORIZONTAL_ALIGNMENT_LEFT)
+	_draw_hangar_resource_chip(current.top_modules_rect, "crew", "MODULES",
+		"%d/%d" % [int(totals["modules"]), state.port_size], HUD_CREW, "modules",
+		HUD_TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	_draw_ship_level_chip()
 	_draw_planet_chip()
 	_draw_crystal_chip()
@@ -962,11 +982,11 @@ func _draw_farm_chip() -> void:
 	var hovered := _hover_key == "farm"
 	var pulse := _farm_pulse_level()
 	_draw_panel(rect.grow(3.0), _hud_tint(FARM_GLOW_COLOR,
-		0.16 if hovered else float(FARM_GLOW_ALPHAS[pulse])), Color(0, 0, 0, 0), 13)
+		0.16 if hovered else float(FARM_GLOW_ALPHAS[pulse])), Color(0, 0, 0, 0))
 	_draw_panel(rect.grow(1.5), _hud_tint(FARM_GLOW_COLOR,
-		0.12 if hovered else float(FARM_GLOW_INNER_ALPHAS[pulse])), Color(0, 0, 0, 0), 12)
+		0.12 if hovered else float(FARM_GLOW_INNER_ALPHAS[pulse])), Color(0, 0, 0, 0))
 	_draw_panel(rect, FARM_FILL_HOVER if hovered else FARM_FILL,
-		FARM_BORDER_HOVER if hovered else FARM_BORDER, 11)
+		FARM_BORDER_HOVER if hovered else FARM_BORDER)
 	var canvas = _paint_canvas()
 	canvas.draw_line(Vector2(rect.position.x + 10.0, rect.position.y + 30.0),
 		Vector2(rect.end.x - 10.0, rect.position.y + 30.0),
@@ -981,14 +1001,57 @@ func _draw_farm_chip() -> void:
 		rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
+func _chip_active(key: String) -> bool:
+	return _hover_key == key or _pinned_tip_key == key
+
+
+func _draw_hangar_resource_chip(rect: Rect2, icon: String, label: String,
+		value: String, accent: Color, key: String, value_color: Color,
+		alignment: int) -> void:
+	## Compteur du haut agrandi : icône plus grande, libellé et valeur sur deux
+	## lignes. Survolé ou cliqué (infobulle épinglée), le panneau s'éclaire et
+	## s'entoure d'un halo pour montrer qu'il est la source de l'information.
+	var active := _chip_active(key)
+	if active:
+		_draw_panel(rect.grow(2.0), _hud_tint(accent, 0.12), Color(0, 0, 0, 0))
+		_draw_panel(rect.grow(1.0), _hud_tint(accent, 0.2), Color(0, 0, 0, 0))
+	_draw_panel(rect, HUD_FILL_RAISED if active else HUD_FILL_SOFT,
+		accent if active else _hud_tint(accent, 0.32))
+	_draw_hud_icon(icon, rect.position + Vector2(17.0, rect.size.y * 0.5), 9.0, accent)
+	var text_x := rect.position.x + 30.0
+	var text_width := rect.size.x - 34.0
+	_hud_text(Vector2(text_x, rect.position.y + 15.0),
+		_fit_text(label, text_width, 7), 7, _hud_tint(accent, 0.85), text_width)
+	## Les grands nombres (cristaux, carburant) réduisent leur taille avant
+	## d'être tronqués : la valeur reste lisible en entier.
+	var value_size := 17
+	var value_font := HangarAssets.font()
+	if value_font != null:
+		while value_size > 12 and value_font.get_string_size(value,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, value_size).x > text_width:
+			value_size -= 1
+	_hud_text(Vector2(text_x, rect.position.y + 34.0),
+		_fit_text(value, text_width, value_size), value_size, value_color, text_width,
+		alignment)
+
+
 func _draw_ship_level_chip() -> void:
-	_draw_panel(_responsive.current.ship_level_rect, HUD_FILL_SOFT, _hud_tint(HUD_ACCENT, 0.3), 9)
-	_draw_hud_icon("rocket", _responsive.current.ship_level_rect.position + Vector2(15, 14), 7.0,
+	var rect: Rect2 = _responsive.current.ship_level_rect
+	var click_rect: Rect2 = _responsive.current.ship_level_click_rect
+	var active := _chip_active("ship_level")
+	if active:
+		_draw_panel(rect.grow(2.0), _hud_tint(HUD_ACCENT, 0.12), Color(0, 0, 0, 0))
+		_draw_panel(rect.grow(1.0), _hud_tint(HUD_ACCENT, 0.2), Color(0, 0, 0, 0))
+	_draw_panel(rect, HUD_FILL_RAISED if active else HUD_FILL_SOFT,
+		HUD_BORDER_BRIGHT if active else _hud_tint(HUD_ACCENT, 0.3))
+	_draw_hud_icon("rocket", rect.position + Vector2(17.0, rect.size.y * 0.5), 9.0,
 		HUD_ACCENT)
-	_hud_text(Vector2(_responsive.current.ship_level_rect.position.x + 28, _responsive.current.ship_level_rect.position.y + 11),
-		"VAISSEAU", 7, HUD_MUTED, 82)
-	_hud_text(Vector2(_responsive.current.ship_level_rect.position.x + 28, _responsive.current.ship_level_rect.position.y + 24),
-		ship_level_text(), 13, HUD_ACCENT, 82)
+	var text_x := click_rect.position.x + 30.0
+	var text_width := click_rect.size.x - 34.0
+	_hud_text(Vector2(text_x, rect.position.y + 15.0), "VAISSEAU", 7,
+		_hud_tint(HUD_ACCENT, 0.8), text_width)
+	_hud_text(Vector2(text_x, rect.position.y + 34.0),
+		_fit_text(ship_level_text(), text_width, 15), 15, HUD_ACCENT, text_width)
 	var preview := state.ship_upgrade_preview() if state != null else {}
 	var enabled := bool(preview.get("ok", false))
 	var hovered := _hover_key == "ship_upgrade"
@@ -998,21 +1061,20 @@ func _draw_ship_level_chip() -> void:
 		border = HUD_BORDER_BRIGHT
 	elif enabled:
 		border = _hud_tint(HUD_ACCENT, 0.55)
-	_draw_panel(_responsive.current.ship_upgrade_rect, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
-		border, 7)
+	var upgrade_rect: Rect2 = _responsive.current.ship_upgrade_rect
+	_draw_panel(upgrade_rect, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
+		border)
 	if state != null and state.ship_level >= ShipState.MAX_SHIP_LEVEL:
-		_hud_text(Vector2(_responsive.current.ship_upgrade_rect.position.x,
-			_responsive.current.ship_upgrade_rect.position.y + 18), "MAX", 9,
-			HUD_MUTED, _responsive.current.ship_upgrade_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		_hud_text(Vector2(upgrade_rect.position.x, upgrade_rect.position.y + 25.0),
+			"MAX", 10, HUD_MUTED, upgrade_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		## Deux lignes : le verbe rend l'action explicite, le coût reste lisible.
-		_hud_text(Vector2(_responsive.current.ship_upgrade_rect.position.x,
-			_responsive.current.ship_upgrade_rect.position.y + 9), ship_upgrade_caption(),
-			SHIP_UPGRADE_CAPTION_SIZE,
-			accent, _responsive.current.ship_upgrade_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
-		_hud_text(Vector2(_responsive.current.ship_upgrade_rect.position.x,
-			_responsive.current.ship_upgrade_rect.position.y + 22), ship_upgrade_label(), 9,
-			accent, _responsive.current.ship_upgrade_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		_hud_text(Vector2(upgrade_rect.position.x, upgrade_rect.position.y + 14.0),
+			ship_upgrade_caption(), SHIP_UPGRADE_CAPTION_SIZE,
+			accent, upgrade_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		_hud_text(Vector2(upgrade_rect.position.x, upgrade_rect.position.y + 32.0),
+			ship_upgrade_label(), 10, accent, upgrade_rect.size.x,
+			HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func ship_upgrade_caption() -> String:
@@ -1055,7 +1117,7 @@ func _draw_planet_chip() -> void:
 	if state.current_level.x > 0:
 		planet_name += " (%d)" % state.current_level.x
 	_draw_panel(_responsive.current.top_planet_rect, HUD_FILL_DIM,
-		_hud_tint(HUD_BORDER, 0.22), 8)
+		_hud_tint(HUD_BORDER, 0.22))
 	_draw_hud_icon("planet", _responsive.current.top_planet_rect.position + Vector2(11, 10), 5.5,
 		HUD_ACCENT)
 	_hud_text(Vector2(_responsive.current.top_planet_rect.position.x + 25, _responsive.current.top_planet_rect.position.y + 14),
@@ -1063,20 +1125,15 @@ func _draw_planet_chip() -> void:
 
 
 func _draw_crystal_chip() -> void:
-	_draw_panel(_responsive.current.crystal_rect, HUD_FILL_SOFT, _hud_tint(HUD_GOLD, 0.3), 9)
-	_draw_hud_icon("crystal", _responsive.current.crystal_rect.position + Vector2(15, 14), 7.5, HUD_GOLD)
-	_hud_text(Vector2(_responsive.current.crystal_rect.position.x + 28, _responsive.current.crystal_rect.position.y + 18),
-		"CRISTAUX", 8, _hud_tint(HUD_GOLD, 0.6), 62)
-	_hud_text(Vector2(_responsive.current.crystal_rect.position.x + 28, _responsive.current.crystal_rect.position.y + 19),
-		str(state.crystals), 13, HUD_GOLD, _responsive.current.crystal_rect.size.x - 36,
-		HORIZONTAL_ALIGNMENT_RIGHT)
+	_draw_hangar_resource_chip(_responsive.current.crystal_rect, "crystal", "CRISTAUX",
+		str(state.crystals), HUD_GOLD, "crystals", HUD_GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _draw_description() -> void:
 	## Fiche HD sans portrait : titre, niveau, statistiques sur deux rangées et
 	## rappel de revente. Le DescriptionFrame du SWF (et sa photo de pilote) est
 	## masqué par HangarScreen.
-	_draw_panel(_responsive.current.description_rect, HUD_FILL, HUD_BORDER, 10)
+	_draw_panel(_responsive.current.description_rect, HUD_FILL, HUD_BORDER)
 	draw_line(Vector2(_responsive.current.description_rect.position.x + 10, _responsive.current.description_rect.position.y + 2),
 		Vector2(_responsive.current.description_rect.end.x - 10, _responsive.current.description_rect.position.y + 2),
 		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
@@ -1100,7 +1157,7 @@ func _draw_description() -> void:
 		var badge := Rect2(370, 390, 64, 16)
 		var special := ShipState.SPECIAL_MODULE_TYPES.has(module.type_id)
 		_draw_panel(badge, _hud_tint(HUD_GOLD, 0.1) if special else _hud_tint(HUD_ACCENT, 0.1),
-			_hud_tint(HUD_GOLD, 0.4) if special else _hud_tint(HUD_ACCENT, 0.35), 8)
+			_hud_tint(HUD_GOLD, 0.4) if special else _hud_tint(HUD_ACCENT, 0.35))
 		_hud_text(Vector2(badge.position.x, badge.position.y + 12),
 			module_badge_text(module), 8, HUD_GOLD if special else HUD_ACCENT, badge.size.x,
 			HORIZONTAL_ALIGNMENT_CENTER)
@@ -1170,8 +1227,8 @@ func _draw_sell_target(module: ShipModule, quote: Dictionary) -> void:
 		label = "BLOQUÉ"
 	if can_sell and hovered:
 		_draw_panel(_responsive.current.sell_rect.grow(2.0), _hud_tint(HUD_ACCENT, 0.1),
-			Color(0, 0, 0, 0), 12)
-	_draw_panel(_responsive.current.sell_rect, fill, border, 11)
+			Color(0, 0, 0, 0))
+	_draw_panel(_responsive.current.sell_rect, fill, border)
 	_hud_text(Vector2(_responsive.current.sell_rect.position.x, _responsive.current.sell_rect.position.y + 15), label, 9,
 		text_color, _responsive.current.sell_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
@@ -1181,7 +1238,7 @@ func _draw_containers() -> void:
 		return
 	var hovered := _hover_key == "containers"
 	_draw_panel(_responsive.current.container_rect, HUD_FILL_RAISED if hovered else HUD_FILL_SOFT,
-		HUD_BORDER_BRIGHT if hovered else HUD_BORDER, 8)
+		HUD_BORDER_BRIGHT if hovered else HUD_BORDER)
 	_draw_hud_icon("capacity", _responsive.current.container_rect.position + Vector2(13, 12), 5.5,
 		HUD_ACCENT)
 	_hud_text(Vector2(_responsive.current.container_rect.position.x + 24, _responsive.current.container_rect.position.y + 16),
@@ -1190,7 +1247,7 @@ func _draw_containers() -> void:
 
 
 func _draw_controls() -> void:
-	## Commandes HD aux zones des MButton du SWF (lancement élargi au cercle,
+	## Commandes HD aux zones des MButton du SWF (bouton LANCER carré élargi,
 	## vente et conteneurs déplacés). Le bouton atelier n'apparaît qu'avec
 	## quatre ingénieurs (Hangar.labIsVisible).
 	_draw_action_button(_responsive.current.settings_rect, _hover_key == "settings", "settings", "RÉGLAGES")
@@ -1271,25 +1328,64 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+func _chip_at(position: Vector2) -> String:
+	## Compteurs du haut dont le clic ouvre l'infobulle : le bouton + reste hors
+	## de la zone du vaisseau pour garder l'amélioration séparée de l'info.
+	var current = _responsive.current
+	if current.top_fuel_rect.has_point(position):
+		return "fuel"
+	if current.top_capacity_rect.has_point(position):
+		return "capacity"
+	if current.top_modules_rect.has_point(position):
+		return "modules"
+	if current.ship_level_click_rect.has_point(position):
+		return "ship_level"
+	if current.crystal_rect.has_point(position):
+		return "crystals"
+	return ""
+
+
+func _pinned_tooltip_rect() -> Rect2:
+	if _pinned_tip_key.is_empty() or state == null:
+		return Rect2()
+	var tip := TOOLTIPS.get_tip(_pinned_tip_key)
+	var anchor := _hover_rect(_pinned_tip_key)
+	if tip.is_empty() or anchor.size.x <= 0.0:
+		return Rect2()
+	return UX_KIT.tooltip_rect(anchor, tip, Vector2(App.STAGE_SIZE))
+
+
 func _begin_press(position: Vector2) -> void:
 	grab_focus()
 	mouse_position = position
 	mouse_inside = true
 	_update_hover(position)
+	if not _pinned_tip_key.is_empty() and _pinned_tooltip_rect().has_point(position):
+		## L'infobulle épinglée est au-dessus de la grille : un clic dedans la
+		## referme sans toucher au module situé dessous.
+		_pinned_tip_key = ""
+		press_id = ""
+		drag_id = ""
+		_chip_down = ""
+		queue_redraw()
+		return
+	var chip_key := _chip_at(position) if state != null else ""
+	if chip_key.is_empty():
+		_pinned_tip_key = ""
 	if _responsive.current.launch_rect.has_point(position):
 		_launch_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if _responsive.current.ship_level_rect.has_point(position) and state != null:
+	if _responsive.current.ship_upgrade_rect.has_point(position) and state != null:
 		_ship_upgrade_down = true
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
 		return
-	if _responsive.current.ship_upgrade_rect.has_point(position) and state != null:
-		_ship_upgrade_down = true
+	if not chip_key.is_empty():
+		_chip_down = chip_key
 		press_id = ""
 		drag_id = ""
 		queue_redraw()
@@ -1359,12 +1455,13 @@ func _begin_press(position: Vector2) -> void:
 
 func _update_hover(position: Vector2) -> void:
 	var key := ""
+	var chip_key := _chip_at(position)
 	if _responsive.current.launch_rect.has_point(position):
 		key = "launch"
 	elif _responsive.current.ship_upgrade_rect.has_point(position):
 		key = "ship_upgrade"
-	elif _responsive.current.ship_level_rect.has_point(position):
-		key = "ship_level"
+	elif not chip_key.is_empty():
+		key = chip_key
 	elif _responsive.current.map_rect.has_point(position):
 		key = "map"
 	elif _responsive.current.shop_rect.has_point(position):
@@ -1420,8 +1517,16 @@ func _end_press(position: Vector2) -> void:
 			launch_requested.emit()
 		queue_redraw()
 		return
+	if not _chip_down.is_empty():
+		var chip := _chip_down
+		_chip_down = ""
+		if chip == _chip_at(position):
+			_pinned_tip_key = "" if _pinned_tip_key == chip else chip
+			Audio.play_sfx(2)
+		queue_redraw()
+		return
 	if _ship_upgrade_down:
-		var upgrade := _responsive.current.ship_level_rect.has_point(position)
+		var upgrade := _responsive.current.ship_upgrade_rect.has_point(position)
 		_ship_upgrade_down = false
 		if upgrade:
 			_upgrade_ship()
@@ -1585,6 +1690,8 @@ func _cancel_drag() -> void:
 	_sell_down = false
 	_farm_down = false
 	_container_down = false
+	_chip_down = ""
+	_pinned_tip_key = ""
 	queue_redraw()
 
 

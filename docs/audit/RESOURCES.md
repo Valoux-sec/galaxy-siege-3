@@ -107,3 +107,26 @@ Les IDs 39 et 62 restent les deux seuls non joués.
 - son 1 joué avec la notification animée livrée, 41 avec `details` ; 1 incertain (39), 1 inutilisé (62) ;
 - écoute et mesure de volume non réalisées ;
 - aucun test Android audio (pas d'appareil).
+
+## 5. Provenance et licences
+
+- **VFX Free Pack** : 22 effets de CodeManu, sous **CC0 1.0 Universal** ;
+  dossier source `VFX Free Pack/` et cinq feuilles dérivées
+  `assets/sprites/vfx/` (`Effect_SmallHit`, `Effect_BigHit`, `Effect_Impact`,
+  `Effect_Explosion`, `Effect_Explosion2`). Aucun crédit obligatoire ; crédit
+  apprécié « VFX by CodeManu (CC0 1.0) ».
+- **Galaxy Siege 3** : sprites, audio, données, polices et décompilation
+  extraits de l'APK MyPlayYard (`com.myplayyard.gs3`, 1.1.0) ; **tous droits
+  réservés**, aucune licence accordée, usage privé uniquement.
+- **Galaxy Siege 2** : décompilation de l'APK MyPlayYard (1.2.25) dans
+  `apk2-work/` ; **tous droits réservés**, usage privé uniquement.
+- **Space Arena 3.35.0** : assets extraits de l'APK HeroCraft dans
+  `space-arena-assets/` ; **tous droits réservés**, étude/préservation/
+  interopérabilité uniquement.
+- **Polices** : `DaysOne-Regular.ttf` sous SIL OFL 1.1
+  (`assets/fonts/OFL-DaysOne.txt`) ; `172_Days.ttf`, extraite de l'APK
+  Galaxy Siege 3, tous droits réservés.
+
+Voir `THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la racine du dépôt.
+Le dépôt distant est privé et ne doit pas être publié avec ces assets sans
+autorisation écrite des ayants droit.

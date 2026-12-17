@@ -2,8 +2,8 @@
 extends Control
 ## Palette et helpers du HUD HD, partagés par le hangar et la Faille.
 ##
-## Les deux écrans dessinent le même HUD : panneaux arrondis, chips de
-## ressources, boutons d'action et bouton LANCER rond. Ce socle ne garde aucun
+## Les deux écrans dessinent le même HUD : panneaux à coins vifs, chips de
+## ressources, boutons d'action et bouton LANCER carré. Ce socle ne garde aucun
 ## état de jeu : l'écran fournit les rectangles, les couleurs et son cache de
 ## styles. Les deux écrans héritent de ce script et n'ajoutent que leur contenu.
 ##
@@ -50,10 +50,11 @@ func _hud_tint(color: Color, alpha: float) -> Color:
 	return Color(color.r, color.g, color.b, alpha)
 
 
-func _panel_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
-	## StyleBoxFlat antialiasé, mis en cache : les panneaux restent nets à toute
-	## taille de fenêtre, sans dépendre de l'agrandissement des PNG du SWF.
-	var key := "%s|%s|%d" % [fill.to_html(), border.to_html(), radius]
+func _panel_style(fill: Color, border: Color) -> StyleBoxFlat:
+	## StyleBoxFlat à coins vifs, mis en cache : les panneaux restent nets à toute
+	## taille de fenêtre, sans dépendre de l'agrandissement des PNG du SWF. Le
+	## design system impose des angles droits, sans paramètre de rayon.
+	var key := "%s|%s|square" % [fill.to_html(), border.to_html()]
 	var cached: Variant = _styles.get(key)
 	if cached is StyleBoxFlat:
 		return cached as StyleBoxFlat
@@ -61,15 +62,15 @@ func _panel_style(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(radius)
-	style.corner_detail = 8
+	style.set_corner_radius_all(0)
 	style.anti_aliasing = true
 	_styles[key] = style
 	return style
 
 
-func _draw_panel(rect: Rect2, fill: Color, border: Color, radius: int) -> void:
-	_paint_canvas().draw_style_box(_panel_style(fill, border, radius), rect)
+func _draw_panel(rect: Rect2, fill: Color, border: Color) -> void:
+	## Tous les panneaux du HUD et des boutons gardent des coins vifs.
+	_paint_canvas().draw_style_box(_panel_style(fill, border), rect)
 
 
 func _hud_text(position: Vector2, text: String, size: int, color: Color,
@@ -114,7 +115,7 @@ func _draw_back_icon(center: Vector2, radius: float, color: Color) -> void:
 
 
 func _draw_resource_chip(rect: Rect2, icon: String, value: String, accent: Color) -> void:
-	_draw_panel(rect, HUD_FILL_SOFT, Color(accent.r, accent.g, accent.b, 0.28), 9)
+	_draw_panel(rect, HUD_FILL_SOFT, Color(accent.r, accent.g, accent.b, 0.28))
 	_draw_hud_icon(icon, rect.position + Vector2(15, rect.size.y / 2.0), 7.0, accent)
 	_hud_text(Vector2(rect.position.x + 27, rect.position.y + 19), value, 13,
 		HUD_TEXT, rect.size.x - 33)
@@ -123,9 +124,9 @@ func _draw_resource_chip(rect: Rect2, icon: String, value: String, accent: Color
 func _draw_action_button(rect: Rect2, hovered: bool, icon: String, label: String) -> void:
 	if hovered:
 		_draw_panel(rect.grow(2.0), _hud_tint(HUD_ACCENT, 0.09),
-			Color(0, 0, 0, 0), 12)
+			Color(0, 0, 0, 0))
 	_draw_panel(rect, HUD_FILL_RAISED if hovered else HUD_FILL,
-		HUD_BORDER_BRIGHT if hovered else HUD_BORDER, 10)
+		HUD_BORDER_BRIGHT if hovered else HUD_BORDER)
 	_draw_hud_icon(icon, Vector2(rect.get_center().x, rect.position.y + 18), 8.5,
 		HUD_ACCENT if hovered else Color(0.72, 0.87, 0.9))
 	_hud_text(Vector2(rect.position.x, rect.position.y + 45), label, 8,
@@ -133,17 +134,15 @@ func _draw_action_button(rect: Rect2, hovered: bool, icon: String, label: String
 
 
 func _draw_launch_button(rect: Rect2, label: String, hovered: bool) -> void:
+	## Bouton carré à coins vifs, aligné sur les autres commandes du HUD.
 	var canvas = _paint_canvas()
-	var center := rect.get_center()
-	var radius := rect.size.x * 0.5
 	if hovered:
-		canvas.draw_circle(center, radius + 2.5, _hud_tint(HUD_ACCENT, 0.12),
-			true, -1.0, true)
-	canvas.draw_circle(center, radius, Color(0.03, 0.09, 0.14, 0.98), true, -1.0, true)
-	canvas.draw_arc(center, radius - 1.0, 0.0, TAU, 64,
-		HUD_BORDER_BRIGHT if hovered else Color(0.32, 0.74, 0.76, 0.55), 1.5, true)
-	canvas.draw_arc(center, radius - 6.0, -2.6, -0.5, 24, _hud_tint(HUD_ACCENT, 0.35),
-		2.0, true)
+		_draw_panel(rect.grow(2.0), _hud_tint(HUD_ACCENT, 0.12), Color(0, 0, 0, 0))
+	_draw_panel(rect, Color(0.03, 0.09, 0.14, 0.98),
+		HUD_BORDER_BRIGHT if hovered else Color(0.32, 0.74, 0.76, 0.55))
+	canvas.draw_rect(rect.grow(-5.0), _hud_tint(HUD_ACCENT, 0.18 if hovered else 0.08),
+		false, 1.0)
+	var center := rect.get_center()
 	_draw_hud_icon("rocket", center + Vector2(0, -4), 12.0,
 		Color(0.92, 1.0, 0.98))
 	_hud_text(Vector2(rect.position.x, center.y + 28), label, 9,

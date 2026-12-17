@@ -9,13 +9,15 @@ d'un écran ni le rendu d'une animation en jeu.
 `tools/compare_renders.py` compare, pour les 11 scènes de `Data/scenes.json`,
 la référence courante d'une route applicative (`docs/renders/reference/`) et
 son rendu Godot 820 × 480. La mesure publiée dans
-`docs/renders/compare/report.json` compare les rendus frais de
-`--render-screens=build/renders` avec
-`python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2`
+`docs/renders/compare/report.json` compare les instantanés versionnés
+`docs/renders/screens/` avec
+`python tools/compare_renders.py --strict --threshold-pct 0.2 --force`
 (image entière). `docs/renders/screens/` contient les instantanés exacts des
 routes produits par `--render-screens` : chaque PNG est identique au rendu
-frais et, pour une route comparée, à sa référence. `farm` et `modules` sont
-rendus sans référence et ne sont pas comparés. L'ancien
+frais ; pour 10 routes comparées il est identique à sa référence, et pour
+`hangar` il porte l'écart connu des coins vifs (la référence SWF d'origine est
+conservée). `farm` et `modules` sont rendus sans référence et ne sont pas
+comparés. L'ancien
 `records-1920x1080.png`, hors table et sans rendu frais, a été retiré. Les
 anciens jeux `viewer/` et `godot/` restent disponibles localement pour la
 comparaison de design (`viewer/` n'est pas versionné), avec `--references` et
@@ -33,8 +35,8 @@ Seuils du rapport publié : `meanAbs ≤ 2,0` et `pctOver16 ≤ 0,2 %` sur
 l'image entière (`strict: true`). `pctOver16` est le pourcentage de pixels
 dont au moins un canal diffère de plus de 16/255.
 
-Rapport régénéré le 16 décembre 2026 à partir de rendus frais dans
-`build/renders`. Les références et les instantanés des cinq scènes à
+Rapport régénéré le 17 décembre 2026 à partir des instantanés
+`docs/renders/screens/`. Les références et les instantanés des cinq scènes à
 nébuleuse `l2` (`mapScene`, `trophyRoom`, `shop`, `settings`, `craft`) ont été
 régénérés après correction des bordures de décor : `Space_StarF` se raccorde
 sans couture et les tuiles `l1`, `l2` et `Pic_grid` sont coupées au cadre. La boutique (`shop`) a aussi été régénérée après restauration des aperçus de
@@ -42,14 +44,17 @@ modules dans les cartes ; `--verify-screens` vérifie que chaque carte visible
 dessine son aperçu dans la vignette. Le corpus du hangar (référence,
 instantané et captures comparatives) a été régénéré après assombrissement de
 son arrière-plan et renforcement de la portée des armes ; `compare_hangar.py`
-donne 3 configurations OK.
+donne 3 configurations OK. La référence `hangar` reste la capture SWF d'origine
+(boutons arrondis) ; le rendu Godot utilise des boutons et panneaux à coins
+vifs depuis la demande du 17 décembre 2026, écart déclaré dans
+`KNOWN_DIFFERENCES` de `tools/compare_renders.py`.
 Les références et les instantanés ont été figés après contrôle visuel. Le rendu force la langue anglaise par défaut et les réglages
 audio par défaut sans les persister (`_reset_preview_state` dans
 `screens_renderer.gd`), donc les images ne dépendent pas du profil local.
 
 | Scène (route) | Écart absolu moyen | Pixels > 16 | Canal max | État |
 | --- | ---: | ---: | ---: | :---: |
-| hangar (hangar) | 0,000 | 0,000 % | 0 | OK |
+| hangar (hangar) | 2,287 | 3,425 % | 246 | ÉCART CONNU |
 | mapScene (map) | 0,000 | 0,000 % | 0 | OK |
 | trophyRoom (trophies) | 0,000 | 0,000 % | 0 | OK |
 | shop (shop) | 0,000 | 0,000 % | 0 | OK |
@@ -62,10 +67,11 @@ audio par défaut sans les persister (`_reset_preview_state` dans
 | craft (craft) | 0,000 | 0,000 % | 0 | OK |
 
 Le rapport `docs/renders/compare/report.json` indique `ok: true` et
-`rawOk: true`, sans erreur. Le contrôle Godot
+`rawOk: true`, sans erreur, avec un écart connu documenté pour `hangar`
+(`knownDifference`). Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK. Le rapport porte `tool`, `command`, `note`,
-`strict: true` et `godotDir: build/renders`.
+`strict: true` et `godotDir: docs/renders/screens`.
 
 Différences amplifiées disponibles pour chaque scène :
 `docs/renders/compare/<scene>.diff.png`.
@@ -77,7 +83,9 @@ si :
 
 - le rapport `docs/renders/compare/report.json` manque ou dépasse l'âge maximal
   (24 h par défaut, option `--max-age-hours`) ;
-- `ok` ou `rawOk` n'est pas vrai globalement ou pour une scène ;
+- `ok` ou `rawOk` n'est pas vrai globalement ou pour une scène (un écart
+  connu déclaré dans `KNOWN_DIFFERENCES` reste accepté et publié dans
+  `knownDifference` ; aujourd'hui seul `hangar`, coins vifs, en porte un) ;
 - une scène de `Data/render_screens.json` manque, ou une scène inconnue
   apparaît, ou un chemin `reference`/`rendered` manque ou est plus récent que
   le rapport ;

@@ -113,7 +113,7 @@ func _build_profiles() -> void:
 		"label": "Faisceau mobile", "as3": "gameObjects.AlienBeamer", "object": "beamM",
 		"role": "boss_beam", "texture": 83, "frames": 1,
 		"damage": 1, "certainty": "exact",
-		"source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+		"source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
 	})
 	_add("lair_ray", {
 		"label": "Rayon de base", "as3": "gameObjects.AlienBaseRay", "object": "lair_i_er4",

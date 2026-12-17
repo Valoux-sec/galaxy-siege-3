@@ -9,6 +9,7 @@ extends Node
 
 const FARM_SCREEN := preload("res://scripts/farm/farm_screen.gd")
 const FARM_ALERTS := preload("res://scripts/game/farm_alerts.gd")
+const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 ## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
 ## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,
@@ -66,6 +67,7 @@ func _run() -> void:
 	await _test_loss()
 	await _test_abandon()
 	_test_portal()
+	await _test_wide_portal()
 	_test_hit_zones()
 	_test_entry_buttons()
 
@@ -75,7 +77,7 @@ func _run() -> void:
 		"failures": _failures,
 		"failureDetails": _details,
 	}
-	var output := App.absolute_path("docs/renders/farm/verify-report.json")
+	var output := App.report_path("farm/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:
@@ -711,10 +713,14 @@ func _test_extract_confirmation() -> void:
 	screen.controller.environment.crystals_collected = 0
 	farm.pending_crystals = 0
 	farm.risk_bonus = 5
-	var center := GameUI.FARM_EXTRACT_RECT.get_center()
+	var old_top := Vector2(592, 29)
+	screen.call("_begin_pointer", old_top)
+	var top_inactive := screen.controller.state.is_playing() \
+		and int(screen.get("_farm_confirm_frames")) == 0
+	var center := GameUI.BACK_RECT.get_center()
 	screen.call("_begin_pointer", center)
-	_check("premier clic d'extraction sans effet",
-		screen.controller.state.is_playing()
+	_check("premier clic d'extraction sans effet, ancien bouton du haut inactif",
+		top_inactive and screen.controller.state.is_playing()
 		and int(screen.get("_farm_confirm_frames")) > 0)
 	screen.call("_begin_pointer", center)
 	_check("second clic d'extraction confirmé",
@@ -778,13 +784,24 @@ func _test_loss() -> void:
 
 func _test_abandon() -> void:
 	_start("abandon")
+	var prep_state := ShipState.create_default()
+	var prep_screen := _make_screen(prep_state, FARM_ABANDON_SAVE)
+	prep_screen.set("_render_mode", true)
+	prep_screen.call("_begin_pointer", GameUI.BACK_RECT.get_center())
+	_check("retour au portail pendant la préparation sans abandon",
+		bool(prep_screen.get("_leaving"))
+		and prep_screen.controller.state.is_playing()
+		and prep_screen.controller.farm_result.is_empty()
+		and prep_state.farm_runs == 0)
+	prep_screen.queue_free()
+	await get_tree().process_frame
 	var state := ShipState.create_default()
 	state.crystals = 2
 	var screen := _make_screen(state, FARM_ABANDON_SAVE)
 	_check("écran Faille d'abandon démarré", screen.controller != null)
 	if screen.controller == null:
 		return
-	screen.advance_frames(20)
+	screen.advance_frames(170)
 	var farm := screen.controller.enemies.farm
 	_check("directeur d'abandon présent", farm != null)
 	if farm != null:
@@ -830,6 +847,42 @@ func _test_portal() -> void:
 	_check("graine de Faille renouvelée", int(launch.get("farmSeed", 0)) == 1337 + state.farm_runs * 7919)
 	screen.queue_free()
 	await get_tree().process_frame
+
+
+func _test_wide_portal() -> void:
+	## Portail Faille sur mobile 20:9 : largeur logique étendue, sans étirement.
+	_start("portail 20:9")
+	STAGE_LAYOUT.force_fill_width = true
+	var host := Control.new()
+	host.size = Vector2(2400, 1080)
+	add_child(host)
+	var screen := FARM_SCREEN.new()
+	host.add_child(screen)
+	screen.call("setup", {"renderMode": true, "state": ShipState.create_default()})
+	await get_tree().process_frame
+	var stage: Control = screen.get("_stage")
+	var stage_size: Vector2 = screen.get("_stage_size")
+	_check("portail 20:9 : stage étendu sans étirement",
+		stage != null and is_equal_approx(stage_size.x, 2400.0 / 2.25)
+		and is_equal_approx(stage_size.y, 480.0)
+		and stage.scale.is_equal_approx(Vector2.ONE * 2.25),
+		"%s / %s" % [stage_size, stage.scale if stage != null else Vector2.ZERO])
+	var back: Rect2 = screen.get("_back_rect")
+	var launch: Rect2 = screen.get("_launch_rect")
+	var summary: Rect2 = screen.get("_summary_rect")
+	_check("portail 20:9 : commandes ancrées au bord droit",
+		back.end.x <= stage_size.x - 4.0 and back.position.x > 560.0
+		and launch.end.x <= stage_size.x - 4.0
+		and str(screen.call("_key_at", back.get_center())) == "back"
+		and str(screen.call("_key_at", launch.get_center())) == "launch",
+		"%s / %s" % [back, launch])
+	_check("portail 20:9 : résumé sur toute la largeur",
+		is_equal_approx(summary.position.x, 20.0)
+		and is_equal_approx(summary.end.x, stage_size.x - 20.0),
+		str(summary))
+	host.queue_free()
+	await get_tree().process_frame
+	STAGE_LAYOUT.force_fill_width = false
 
 
 func _test_hit_zones() -> void:
@@ -883,14 +936,33 @@ func _test_entry_buttons() -> void:
 		not HangarOverlay.FARM_RECT.intersects(HangarOverlay.SELL_RECT)
 		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.DESCRIPTION_RECT))
 	_check("carte FAILLE plus haute que les chips et sans chevauchement",
-		HangarOverlay.FARM_RECT.size.y >= HangarOverlay.TOP_FUEL_RECT.size.y * 2.0
+		HangarOverlay.FARM_RECT.size.y >= HangarOverlay.TOP_FUEL_RECT.size.y + 10.0
 		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.TOP_FUEL_RECT)
 		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.TOP_PLANET_RECT)
 		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.STOCK_PANEL_RECT)
 		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.GRID_RECT))
-	_check("extraction dans le HUD",
-		stage.encloses(GameUI.FARM_EXTRACT_RECT))
-	_check("extraction séparée du bouton retour et des cristaux",
-		not GameUI.FARM_EXTRACT_RECT.intersects(GameUI.BACK_RECT)
-		and GameUI.FARM_EXTRACT_RECT.end.x <= 660.0
-		and GameUI.FARM_EXTRACT_RECT.position.x > 306.0)
+	_check("bouton rouge d'extraction dans le HUD",
+		stage.encloses(GameUI.BACK_RECT)
+		and GameUI.BACK_RECT.position.x >= 700.0
+		and GameUI.BACK_RECT.position.y >= 400.0)
+	var caption := GameUI.farm_extract_caption_rect()
+	var caption_ok := (stage.encloses(caption)
+		and not caption.intersects(GameUI.BACK_RECT)
+		and caption.end.x <= GameUI.BACK_RECT.position.x)
+	var original_back := GameUI.BACK_RECT
+	var layout := Control.new()
+	var moved := Control.new()
+	moved.name = "BACK_RECT"
+	moved.position = Vector2(700, 400)
+	moved.size = Vector2(64, 52)
+	layout.add_child(moved)
+	var probe := GameUI.new()
+	probe.sync_game_hud_layout(layout)
+	var moved_caption := GameUI.farm_extract_caption_rect()
+	var follows := (moved_caption.position.x < caption.position.x
+		and moved_caption.end.x <= GameUI.BACK_RECT.position.x)
+	GameUI.BACK_RECT = original_back
+	probe.free()
+	layout.free()
+	_check("légende d'extraction près du bouton rouge et suit son déplacement",
+		caption_ok and follows)

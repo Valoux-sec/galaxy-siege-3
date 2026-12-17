@@ -13,7 +13,7 @@ bloquant, **P1** important, **P2** moyen, **P3** mineur ou limite de validation.
 - **Cause** : `GameController.damage_ship_module()` appelait `module.stat()`,
   méthode de `ShipModule` absente du module runtime.
 - **Correction** : `float(module.weapon_range)`.
-- **Validation actuelle** : `--verify-game` 897/897 ; l'erreur n'apparaît plus.
+- **Validation actuelle** : `--verify-game` 946/946 ; l'erreur n'apparaît plus.
 
 ### ANO-02 — Principal corrompu après restauration `.bak`
 
@@ -44,7 +44,7 @@ bloquant, **P1** important, **P2** moyen, **P3** mineur ou limite de validation.
 - **Correction** : `_population()` reproduit `Unit.enemies` (aliens vivants et
   unités de la base éveillées, cœur compris) sans les espions ; le plafond des
   œufs passe par la même population.
-- **Validation actuelle** : `--verify-enemies` 766/766, dont quatre contrôles
+- **Validation actuelle** : `--verify-enemies` 779/779, dont quatre contrôles
   sur le niveau 4 avec l'espion vivant, y compris un pas de jeu complet qui
   vérifie que la caméra suit le vaisseau après les 35 frames de verrou.
 
@@ -70,8 +70,8 @@ bloquant, **P1** important, **P2** moyen, **P3** mineur ou limite de validation.
 | ANO-R02 | Modules premium et paquets de cristaux absents | P2 | ouvert | IAP Google/Apple non reproductible localement |
 | ANO-R03 | Niveaux de modules 11–20 | P2 | résolu (règles AS3) | armes 10/15/30 jusqu'à 20, module 50 jusqu'à 38 ; autres types à 10 maximum (grappin relevé de 3 à 10), récompenses 3 pour `57`, 2 pour `55`, 1 pour `56` |
 | ANO-R04 | Animations de trophées et notifications | P3 | résolu (logique) | auto-scroll, étoiles, son 1 et notification livrés ; notification Android non testée sur appareil |
-| ANO-R05 | Langue EN/RU non sélectionnable | P3 | résolu (sélecteur + overlay) | sélecteur EN/FR/RU menu et réglages ; `Data/ui_texts.json` (156 clés EN/FR/RU) couvre boutique, records, victoire, Faille et portail ; hangar et atelier encore partiellement codés en dur |
-| ANO-R06 | Terrain, RNG, rendu de boss et glow approximés | P2 | partiel | rayons et bras alignés AS3 ; faisceaux à oscillation lente autour du cœur (période ~177 frames, timings des timelines approchés), collision et cadence testées ; restent terrain fBm, RNG variante B et glow, sans vidéo de comparaison |
+| ANO-R05 | Langue EN/RU non sélectionnable | P3 | résolu (sélecteur + overlay) | sélecteur EN/FR/RU dans les réglages ; `Data/ui_texts.json` (133 clés EN/FR/RU) couvre boutique, records, victoire, Faille et portail ; hangar et atelier encore partiellement codés en dur |
+| ANO-R06 | Terrain, RNG, rendu de boss et glow approximés | P2 | partiel | rayons et bras alignés AS3 ; faisceaux à oscillation lente autour du cœur (période ~177 frames, timings des timelines approchés), collision sur le faisceau visible, un module par impact et recharge 36 frames par faisceau et par cible testées (faisceaux superposés au niveau 32) ; restent terrain fBm, RNG variante B et glow, sans vidéo de comparaison |
 | ANO-R07 | Aucun test Android physique/émulateur | P1 (validation) | bloqué | pas d'appareil, pas d'émulateur, hyperviseur absent |
 | ANO-R08 | 1 son incertain (39), 1 inutilisé (62) | P3 | documenté | son 1 joué avec l'animation de trophée, son 41 avec `details`, 58/60/61 dans `GameScreen`, 26/38/56 sur les modules à bouton |
 | ANO-R09 | Avertissements ObjectDB des suites de test | P3 | résolu | `--verify-game`, `--verify-audio` et `--verify-enemies` sans instance ObjectDB, RID ni ressource restante ; `--verify-screens` et audit propres |

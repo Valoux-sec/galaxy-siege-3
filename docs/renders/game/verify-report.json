@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 897,
+  "checks": 946,
   "failures": 0,
-  "cases": 41,
+  "cases": 43,
   "failureDetails": [],
   "caseResults": [
     {
@@ -147,12 +147,22 @@
     },
     {
       "case": "HUD à l'échelle",
-      "checks": 27,
+      "checks": 32,
       "ok": true
     },
     {
       "case": "résolution du monde",
-      "checks": 4,
+      "checks": 12,
+      "ok": true
+    },
+    {
+      "case": "panneaux étendus 20:9",
+      "checks": 13,
+      "ok": true
+    },
+    {
+      "case": "navigation des récompenses",
+      "checks": 23,
       "ok": true
     },
     {

@@ -60,7 +60,8 @@ exécutable exporté. Sans lui, Godot ne transmet pas les options au jeu.
 
 L'écran de chargement vidéo a été ajouté après le build du 16 décembre 2026 :
 il est vérifié en éditeur le 17 décembre 2026 (capture `--loading --capture-ui`,
-passage automatique au menu après 10 s, `--verify-screens` à 205 contrôles) et
+passage automatique au menu à la fin de la vidéo (signal `finished` ou délai
+de secours), `--verify-screens` à 238 contrôles) et
 n'est pas encore dans `GalaxySiege3.exe`.
 
 Au lancement normal, la fenêtre s'ouvre agrandie sur ordinateur ; les modes
@@ -92,7 +93,7 @@ par `--verify-progress` (308 contrôles), `--verify-crystal-return` (271) et
 Les entrées clavier/souris/tactile sont testées en logique headless. Cette
 campagne n'a **pas** piloté manuellement la souris ou le clavier et n'a pas
 testé de gamepad. Les boutons des écrans sont définis par des rectangles et
-testés par `--verify-screens` (205 contrôles) et `--verify-ui-geometry` (69) ;
+testés par `--verify-screens` (238 contrôles) et `--verify-ui-geometry` (69) ;
 aucun clic humain n'a été effectué. La fiche de recette manuelle est dans
 [`RECETTE.md`](RECETTE.md).
 
@@ -103,11 +104,11 @@ Les constats sont limités à :
 
 - export release et lancements de validation sans crash, code 0 ;
 - aucune erreur de script dans les lancements de validation ;
-- **14 suites, 3 645 contrôles, 0 échec** dans les rapports des
+- **14 suites, 3 744 contrôles, 0 échec** dans les rapports des
   16 et 17 décembre 2026 (détail dans [`TECHNICAL.md`](../TECHNICAL.md) §4) ;
 - audit des 128 niveaux : **128/128**, 1 408 contrôles, sortie propre ;
-- comparaison visuelle stricte : **11/11**, `ok` et `rawOk`, garde-fou
-  automatique `tools/check_visual_guard.py` ;
+- comparaison visuelle stricte : **11/11**, `ok` et `rawOk`, 1 écart connu
+  sur le hangar (coins vifs), garde-fou automatique `tools/check_visual_guard.py` ;
 - `--verify-game`, `--verify-audio` et `--verify-enemies` libèrent leurs
   contrôleurs et effets (voir TECHNICAL §4 pour les sorties exactes) ;
 - un lancement headless normal laisse encore 2 instances ObjectDB et

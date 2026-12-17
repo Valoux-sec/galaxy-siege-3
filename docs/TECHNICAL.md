@@ -72,11 +72,11 @@ profondeur 3). Le contrôle multilingue de `--verify-screens` dessine les écran
 (boutique, records, victoire, HUD, Faille, portail) par leur vrai `_draw()`
 (victoire comprise via `GameUI._draw()`) et mesure la pause sur ses vrais
 contrôles Godot (`Label`, `Button`, `PanelContainer`, tailles minimales
-combinées), avec les textes réels EN/FR/RU de `Data/ui_texts.json` (156 clés
+combinées), avec les textes réels EN/FR/RU de `Data/ui_texts.json` (133 clés
 par langue), sur un canevas strict : largeur de texte non bornée refusée,
 texte hors cadre ou tronqué refusé, collision de glyphes refusée, sans seuil
 élargi ni locale ignorée. Il exige aussi que chaque écran diffère de
-l'anglais en FR et RU et que les 156 clés soient couvertes dans chaque
+l'anglais en FR et RU et que les 133 clés soient couvertes dans chaque
 langue, avec une recherche bornée par mots : textes émis par les scénarios
 d'écran, et pour les six libellés d'aide ou de repli non affichés aujourd'hui
 (`UI_SHOP_RELEASE_ON_SELL`, `UI_SHOP_EQUIPPED`, `UI_SHOP_DRAG_MODULE`,
@@ -133,8 +133,11 @@ de bouche garde la même famille (trame 0 rouge-orangé, trame 1 bleu).
 
 Le démarrage normal lit la vidéo de chargement (`assets/video/loading.ogv`,
 convertie du `loading.mp4` fourni car Godot 4.7 ne lit que Theora/Ogg), puis
-ouvre `main_menu` ; un clic, un appui tactile, une touche ou Retour passe la
-vidéo après 0,35 s. Conversion reproductible :
+ouvre `main_menu` automatiquement à la fin de la vidéo, sans action
+utilisateur ; un délai de secours de 1 s après la durée couvre l'absence du
+signal `finished`. Un clic, un appui tactile, une touche, un bouton de joypad
+ou Retour permet seulement de passer plus tôt, après 0,35 s. Conversion
+reproductible :
 `ffmpeg -i S:/loading.mp4 -map 0:v:0 -map 0:a:0 -c:v libtheora -q:v 6 -c:a libvorbis -q:a 5 -ar 48000 assets/video/loading.ogv`.
 Le splash Godot est désactivé (`boot_splash/show_image=false`, presets Android
 `disable_godot_boot_splash=true`). `--loading`, `--hangar`, `--main-menu`,
@@ -144,13 +147,51 @@ Le splash Godot est désactivé (`boot_splash/show_image=false`, presets Android
 La refonte UX ajoute le tutoriel guidé du hangar (7 ou 8 étapes), les
 infobulles et les badges d'action. Le hangar reste le centre de commandement :
 Continuer y mène directement (ou le jeu si une récompense attend). Les textes
-vivent dans `Data/ux_texts.json` (84 clés EN/FR/RU) et l'état du tutoriel dans
+vivent dans `Data/ux_texts.json` (96 clés EN/FR/RU) et l'état du tutoriel dans
 l'autoload `UxState`. Les infobulles et badges s'affichent au survol ou en jeu,
-jamais en mode rendu : les 11 rendus de référence restent identiques. Les
-écrans reprennent les coins vifs du design system et ouvrent sur un focus
-clavier utile ; le tutoriel modal piège le focus. Captures avant/après :
+jamais en mode rendu : les captures de référence ne contiennent aucune infobulle
+ni badge. Dans le hangar, les compteurs du haut (carburant, capacité,
+modules/port, vaisseau, cristaux) sont agrandis et cliquables : un clic épingle
+l'infobulle qui explique à quoi sert le compteur, un clic dans l'infobulle ou
+ailleurs la referme sans traverser jusqu'à la grille, et le bouton `+` du
+vaisseau garde l'amélioration. Les
+écrans reprennent les coins vifs du design system : les panneaux, chips et
+boutons du hangar et de la Faille, dont le bouton LANCER carré, n'ont aucun
+bord arrondi ; le tutoriel modal piège le focus. Captures avant/après :
 `docs/renders/ux/` (menu et hangar avant, tutoriel et infobulles du hangar
-après).
+après). En jeu, le compteur de cristaux, la jauge de carburant, le bouton rouge
+d'extraction et le panneau de fin (campagne et Faille) sont aussi dessinés en
+vectoriel à coins vifs : panneaux rectangulaires à bordure et accents de coins,
+icônes polygonales, textes aux mêmes positions. Les informations affichées
+(ratio de carburant et alerte rouge, icône et nombre de cristaux, action
+d'extraction ou de retour, titre, secteur, temps, statistiques, récompenses,
+erreurs et boutons) restent identiques ; les captures `docs/renders/game/` et
+`docs/renders/responsive/*/game.png` sont régénérées.
+
+La navigation clavier et joypad couvre le menu principal et l'écran de jeu :
+
+- **Menu principal** : le halo qui suit la souris sert aussi de focus. Hors
+  `renderMode`, il sélectionne `continue` à l'ouverture. Les flèches, la croix
+  ou le stick gauche déplacent la sélection sur les rectangles courants
+  (`continue`, `trophies`, `settings`, `info`, `records`) ; les voisins
+  presque alignés sont écartés pour garder une direction lisible. Le sélecteur
+  de langue EN/FR/RU est uniquement dans les réglages. Entrée (y
+  compris pavé numérique), Espace ou A activent le bouton sélectionné. Le
+  stick ne délivre qu'un cran par poussée (déclenchement à 0,55, réarmement
+  sous 0,30). Alt+Entrée et F11 ne sont pas consommés et gardent leur rôle de
+  plein écran.
+- **Écran de jeu** : en vol, les flèches et ZQSD/WASD pilotent le vaisseau ;
+  la souris et le tactile gardent le pointeur et le joystick libre. À la fin de
+  la partie (victoire, défaite ou fin de Faille), le panneau de fin reçoit le
+  focus hors `renderMode`. Les flèches, la croix ou le stick gauche choisissent
+  la carte de récompense (ou le bouton OK quand il n'y a pas deux cartes) ;
+  Entrée (y compris pavé numérique), Espace ou A valident la sélection avec les
+  mêmes effets que les boutons dessinés. B fait la même action qu'Échap : il
+  reprend la pause, sinon quitte la partie (retour au hangar ; en Faille, le
+  panneau de fin du butin s'affiche d'abord). À une victoire avec des cartes de
+  récompense en attente, Échap/B ne quitte pas : le jeu demande de choisir une
+  carte. Un mouvement de souris, un appui ou un glissement tactile efface le
+  focus clavier et met à jour la surbrillance.
 
 Hors mode `--headless`, `Router` lance une seule préparation en arrière-plan
 dès que le premier écran s'affiche : `SceneView.prewarm_space_tints()` calcule
@@ -159,6 +200,18 @@ et les résultats sont réutilisés par toutes les scènes. Aucune scène n'est
 chargée en arrière-plan avec `ResourceLoader.load_threaded_request` : un
 chargement encore actif retardait fortement une bascule synchrone demandée
 entre-temps (plus de 600 ms mesurés).
+
+### Licences et provenance
+
+Le code de reconstruction est privé. Les ressources extraites des APK
+commerciaux Galaxy Siege 3 et Galaxy Siege 2 (MyPlayYard) et de Space Arena
+(HeroCraft) restent la propriété de leurs ayants droit : aucune licence n'est
+accordée et aucune redistribution publique n'est autorisée. Le VFX Free Pack
+de CodeManu est sous CC0 1.0 Universal (domaine public) ; la police Days One
+est sous SIL Open Font License 1.1. Les notices complètes sont dans
+`THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la racine. Les presets
+d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
+`assets/fonts/OFL-DaysOne.txt`.
 
 ## 2. Systèmes de jeu
 
@@ -209,8 +262,12 @@ entre-temps (plus de 600 ms mesurés).
   œufs, faisceaux, rayons et bras. `AlienHeart.onDie` correspond à `_defeat()`.
   Les émetteurs des faisceaux oscillent lentement autour du cœur sous forme
   d'éventail bas (période ~177–199 frames, proche des timelines `lair_i_p*`),
-  au lieu de tourner en continu ; un contact continu ne blesse qu'une fois
-  par module (ou bouclier).
+  au lieu de tourner en continu ; la collision suit le segment visible
+  `mount -> end` (290 px) : le faisceau blesse le premier module traversé
+  (ou le bouclier qui l'arrête), avec `1 + niveau/3`, une recharge de
+  36 frames (0,6 s) par faisceau et une recharge partagée par cible :
+  plusieurs faisceaux superposés ne cumulent pas leurs dégâts sur la même
+  frame, ce qui garde le jeu jouable.
 - **Progression** : `ShipState`, `ProgressRules`, carte 128 niveaux, boutique,
   récompenses et trophées.
 - **Sauvegarde** : JSON `user://galaxy_siege_ship.json`, écriture atomique
@@ -223,10 +280,17 @@ entre-temps (plus de 600 ms mesurés).
   hiérarchique lorsque deux nœuds partagent le même nom.
 - **Cadrage** : `StageLayout.apply()` remplit toute la largeur de la fenêtre
   sur les formats proches du stage (16:9, fenêtre Windows maximisée) avec un
-  étirement horizontal d'au plus 8 %, sans rogner le haut ni le bas ; les
-  formats plus étroits (16:10, 4:3) conservent les proportions avec la largeur
-  pleine et des bandes en haut et en bas ; l'ultra-large revient aux
-  proportions.
+  étirement horizontal d'au plus 8 %, sans rogner le haut ni le bas. Sur
+  mobile (Android/iOS), l'étirement est autorisé jusqu'à 60 % pour remplir
+  toute la largeur des écrans 20:9 et 21:9 sans bandes noires. Les formats
+  plus étroits (16:10, 4:3) conservent les proportions avec la largeur pleine
+  et des bandes en haut et en bas ; l'ultra-large sur bureau revient aux
+  proportions. Le hangar, l'écran de jeu (campagne et Faille) et le portail
+  Faille utilisent `StageLayout.fit_extended()` : au-delà de 16:9 + 8 %,
+  l'échelle reste uniforme et la largeur logique s'étend (1067 × 480 sur
+  20:9) au lieu d'étirer l'image ; le cadre de jeu 820 × 480 reste centré,
+  le décor (nébuleuse, planètes, terrain) déborde dans les marges et le HUD
+  s'ancre aux bords réels du stage.
 - **Zones sûres Android du hangar** : en paysage, le fond et le décor restent
   plein écran ; le HUD, la grille et le vaisseau (l'overlay) sont placés par
   `StageLayout.fit_hangar()` dans la zone lue par
@@ -243,8 +307,8 @@ entre-temps (plus de 600 ms mesurés).
   translucide avec son niveau (`HangarOverlay.STORE_LEVEL_BADGE_*`), peinte
   au-dessus du cadre de sélection ; elle reste dans la case du module et
   réduit avec l'art quand les rangées se resserrent. L'entrée de la Faille
-  est une carte or (`HangarOverlay.FARM_RECT`, 96 × 56 px) deux fois plus
-  haute que les chips de ressources, avec une icône de faille dédiée (`rift`),
+  est une carte or (`HangarOverlay.FARM_RECT`, 96 × 56 px) plus haute que les
+  chips de ressources agrandies (40 px), avec une icône de faille dédiée (`rift`),
   le titre `FAILLE`, le sous-titre `HORS CAMPAGNE` et un halo pulsé ; en
   cadrage large elle reste ancrée à gauche avec le stock pour ne pas réduire
   la grille. Le bouton `MODULES` du hangar a été retiré : la route `modules`
@@ -371,28 +435,30 @@ passent, 0 échec.
 | --- | ---: |
 | `--verify-ship` | 194 |
 | `--verify-hangar-ui` | 351 |
-| `--verify-game` | 897 |
-| `--verify-farm` | 159 |
+| `--verify-game` | 946 |
+| `--verify-farm` | 163 |
 | `--verify-progress` | 308 |
-| `--verify-screens` | 205 |
+| `--verify-screens` | 238 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 113 |
 | `--verify-crystal-return` | 271 |
 | `--verify-reward-recovery` | 64 |
 | `--verify-audio` | 110 |
-| `--verify-enemies` | 766 |
+| `--verify-enemies` | 779 |
 | `--verify-generators` | 93 |
-| **Total** | **3 645** |
+| **Total** | **3 744** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
-(**1 408** contrôles). Les rapports des suites sont dans
-`docs/renders/**/*-report.json` ; l'audit des niveaux est dans
+(**1 408** contrôles). Les rapports des suites sont écrits dans
+`build/reports/**/*-report.json` (dossier ignoré par Git ; `GS3_REPORT_DIR`
+ou `--report-dir=` changent la racine pour Godot et pour `check_counters.py`,
+`check_docs.py` et `validate_generators.py`) ; l'audit des niveaux reste dans
 `docs/audit/levels.json`.
 
 Deux rapports n'utilisent pas la clé `checks` :
-`docs/renders/hangar/verify-report.json` publie un compteur par `cases`, dont
-la somme forme la ligne `--verify-ship` ; `docs/renders/generators/verify-report.json`
+`build/reports/hangar/verify-report.json` publie un compteur par `cases`, dont
+la somme forme la ligne `--verify-ship` ; `build/reports/generators/verify-report.json`
 publie `checked`. `python tools/check_counters.py` applique ces deux règles et
 confronte les deux tableaux à ces rapports.
 
@@ -427,9 +493,11 @@ routes, les scènes et les références. Dans le dossier comparé, la comparaiso
 la table ; elle échoue aussi si la table omet une scène de `Data/scenes.json`
 ou cite une scène absente.
 
-Le rapport du 16 décembre 2026 donne **11/11 OK**, tous les écarts à 0,0000,
-`report.ok = true`, `rawOk = true`, aucune erreur. `farm` et `modules` sont
-rendus sans référence et non comparés. Le contrôle Godot
+Le rapport du 17 décembre 2026 donne **11/11 OK** (`report.ok = true`,
+`rawOk = true`, aucune erreur) : 10 scènes à écart 0,0000 et 1 écart connu
+documenté pour `hangar` (boutons et panneaux à coins vifs ; la référence SWF
+d'origine garde les coins arrondis : `meanAbs` 2,287, `pctOver16` 3,42 %).
+`farm` et `modules` sont rendus sans référence et non comparés. Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK. `python tools/compare_renders.py` avec ses
 options par défaut sur les PNG versionnés `docs/renders/screens/` donnerait le
@@ -736,7 +804,7 @@ losange jaune et le nombre de tirs. Le bandeau indique donc immédiatement
 d'où vient la menace sans ajouter une icône par unité.
 
 Les positions évitent les panneaux de la Faille, la jauge de carburant, le
-bouton retour et le joystick tactile. Le bord droit passe au-dessus ou sous la
+bouton rouge d'extraction et le joystick tactile. Le bord droit passe au-dessus ou sous la
 jauge selon la hauteur moyenne des menaces. Les tirs alliés, les tirs qui
 s'éloignent et les tirs réfléchis sont ignorés. Le modèle `farm_alerts.gd` est
 testé par `--verify-farm` ; le banc de la Faille ajoute une sonde déterministe
@@ -750,6 +818,13 @@ après une destruction ou un abandon. Le **bonus de risque** est séparé : il
 n'est jamais inclus dans cette décote. Il est versé à **100 %** uniquement
 quand `farm_extract()` termine la Faille ; une destruction ou un abandon le
 perdent entièrement.
+
+En jeu, l'extraction se déclenche avec le bouton rouge en bas à droite : un
+premier clic arme la confirmation, un second extrait. Le bouton EXTRAIRE du
+haut a été retiré ; Échap, B et le retour Android restent l'abandon. Le portail
+de la Faille n'affiche plus les règles ni le panneau PRÉPARATION : il garde
+les compteurs du haut (niveau du vaisseau, cristaux, record) et un résumé
+réduit aux runs, au butin total et à la validation du vaisseau.
 
 Le bonus monte à la fin de chaque vague sans dégât :
 
@@ -846,8 +921,8 @@ Google Play.
 
 Le 17 décembre 2026, le même preset `Android AAB Release` et le même script
 `tools/export_android_aab.sh` ont exporté l'AAB de la nouvelle fiche Google
-Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (207 692 460 o,
-SHA-256 `e194f134aefab5f9eb3b768cedb2ed42cbda4fc2495f65bf57160a97d3a60157`,
+Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (148 374 018 o,
+SHA-256 `ed1042c19b6f5ab29681f4152413faf91a530d689a7adbec6b34e846f832f356`,
 package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
 1004 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 et 1003 ont
 servi aux exports précédents), versionName 0.10.0). Contrôles statiques : `bundletool validate`,
@@ -858,9 +933,10 @@ name='galaxysiegereborn.apk'`, label `Galaxy Siege Reborn`), `apksigner verify`
 `skills-lock.json` absent, `assets/video/loading.ogv` (737 337 o), sans script
 de test, renderer ni `screen_layout_audit` ; il inclut
 l'écran de chargement vidéo (splash Godot désactivé), les boîtiers de roquette
-2 à 10 simplifiés en pinces à liseré et le correctif de rendu du terrain. Aucun
-appareil ou émulateur n'a permis de l'exécuter ; la clé reste la clé de test
-locale.
+2 à 10 simplifiés en pinces à liseré et le correctif de rendu du terrain. Le
+pack `VFX Free Pack/*` est exclu du preset release et de l'AAB, ce qui réduit
+sa taille d'environ 28,6 %. Aucun appareil ou émulateur n'a permis de
+l'exécuter ; la clé reste la clé de test locale.
 
 Un APK universel release `build/android/GalaxySiege3-0.10.0-release.apk`
 (304 237 280 o, SHA-256

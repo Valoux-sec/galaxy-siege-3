@@ -1910,12 +1910,12 @@
           78.0
         ],
         "backImage": [
-          1170.21142578125,
+          1167.60974121094,
           631.5,
-          94.6991882324219,
+          99.9024353027344,
           78.0
         ],
-        "texture": true,
+        "vector": true,
         "insideFrame": true,
         "insideViewport": true,
         "centered": true,
@@ -2020,12 +2020,12 @@
           117.0
         ],
         "backImage": [
-          1755.31701660156,
+          1751.41455078125,
           947.25,
-          142.048782348633,
+          149.853652954102,
           117.0
         ],
-        "texture": true,
+        "vector": true,
         "insideFrame": true,
         "insideViewport": true,
         "centered": true,
@@ -2130,12 +2130,12 @@
           45.6585350036621
         ],
         "backImage": [
-          658.243896484375,
+          656.780456542969,
           798.658569335938,
-          53.2682952880859,
+          56.1951217651367,
           45.6585350036621
         ],
-        "texture": true,
+        "vector": true,
         "insideFrame": true,
         "insideViewport": true,
         "centered": true,
@@ -2241,19 +2241,19 @@
           78.0
         ],
         "backImage": [
-          1170.21142578125,
+          1167.60974121094,
           631.5,
-          94.6991882324219,
+          99.9024353027344,
           78.0
         ],
-        "texture": true,
+        "vector": true,
         "insideFrame": true,
         "insideViewport": true,
         "centered": true,
         "hovered": false,
         "pressed": false,
         "stateOk": true,
-        "imageScale": 0.947916686534882
+        "imageScale": 1.0
       }
     },
     {
@@ -2355,19 +2355,19 @@
           78.0
         ],
         "backImage": [
-          1170.21142578125,
+          1167.60974121094,
           631.5,
-          94.6991882324219,
+          99.9024353027344,
           78.0
         ],
-        "texture": true,
+        "vector": true,
         "insideFrame": true,
         "insideViewport": true,
         "centered": true,
         "hovered": true,
         "pressed": false,
         "stateOk": true,
-        "imageScale": 0.947916686534882
+        "imageScale": 1.0
       }
     },
     {
@@ -2469,19 +2469,19 @@
           78.0
         ],
         "backImage": [
-          1181.13818359375,
+          1176.9755859375,
           640.5,
-          72.8455276489258,
+          81.1707305908203,
           60.0
         ],
-        "texture": true,
+        "vector": true,
         "insideFrame": true,
         "insideViewport": true,
         "centered": true,
         "hovered": true,
         "pressed": true,
         "stateOk": true,
-        "imageScale": 0.729166686534882
+        "imageScale": 0.8125
       }
     },
     {

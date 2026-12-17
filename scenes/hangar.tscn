@@ -115,62 +115,62 @@ script = ExtResource("3_hud_element")
 layout_mode = 0
 offset_left = 288.0
 offset_top = 10.0
-offset_right = 354.0
-offset_bottom = 38.0
+offset_right = 376.0
+offset_bottom = 50.0
 mouse_filter = 2
 script = ExtResource("3_hud_element")
 
 [node name="TopCapacity" type="Control" parent="HudLayout"]
 layout_mode = 0
-offset_left = 362.0
+offset_left = 381.0
 offset_top = 10.0
-offset_right = 428.0
-offset_bottom = 38.0
+offset_right = 461.0
+offset_bottom = 50.0
 mouse_filter = 2
 script = ExtResource("3_hud_element")
 
 [node name="TopModules" type="Control" parent="HudLayout"]
 layout_mode = 0
-offset_left = 436.0
+offset_left = 466.0
 offset_top = 10.0
-offset_right = 520.0
-offset_bottom = 38.0
+offset_right = 560.0
+offset_bottom = 50.0
 mouse_filter = 2
 script = ExtResource("3_hud_element")
 
 [node name="ShipLevel" type="Control" parent="HudLayout"]
 layout_mode = 0
-offset_left = 528.0
+offset_left = 565.0
 offset_top = 10.0
-offset_right = 676.0
-offset_bottom = 38.0
+offset_right = 701.0
+offset_bottom = 50.0
 mouse_filter = 2
 script = ExtResource("3_hud_element")
 
 [node name="ShipUpgrade" type="Control" parent="HudLayout"]
 layout_mode = 0
-offset_left = 632.0
+offset_left = 657.0
 offset_top = 10.0
-offset_right = 676.0
-offset_bottom = 38.0
+offset_right = 701.0
+offset_bottom = 50.0
 mouse_filter = 2
 script = ExtResource("3_hud_element")
 
 [node name="TopPlanet" type="Control" parent="HudLayout"]
 layout_mode = 0
 offset_left = 288.0
-offset_top = 44.0
+offset_top = 54.0
 offset_right = 478.0
-offset_bottom = 64.0
+offset_bottom = 74.0
 mouse_filter = 2
 script = ExtResource("3_hud_element")
 
 [node name="Crystal" type="Control" parent="HudLayout"]
 layout_mode = 0
-offset_left = 684.0
+offset_left = 706.0
 offset_top = 10.0
 offset_right = 810.0
-offset_bottom = 38.0
+offset_bottom = 50.0
 mouse_filter = 2
 script = ExtResource("3_hud_element")
 

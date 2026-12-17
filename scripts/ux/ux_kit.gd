@@ -205,10 +205,13 @@ static func draw_chip(canvas: Control, rect: Rect2, icon: String, label: String,
 	draw_text(canvas, text_font, rect.position + Vector2(32.0, 30.0), value, 11, TEXT, rect.size.x - 36.0)
 
 
-static func draw_tooltip(canvas: Control, anchor: Rect2, tip: Dictionary,
-		stage_size: Vector2 = Vector2(820, 480)) -> Rect2:
+static func tooltip_layout(anchor: Rect2, tip: Dictionary,
+		stage_size: Vector2 = Vector2(820, 480)) -> Dictionary:
+	## Calcule la mise en page d'une infobulle sans la dessiner : le même
+	## rectangle sert au rendu et au hit-test qui empêche un clic de traverser
+	## l'infobulle épinglée jusqu'à la grille.
 	if tip.is_empty():
-		return Rect2()
+		return {}
 	var text_font := font()
 	var width := 256.0
 	var pad := 10.0
@@ -231,7 +234,38 @@ static func draw_tooltip(canvas: Control, anchor: Rect2, tip: Dictionary,
 	if y < 8.0:
 		y = anchor.end.y + 8.0
 	y = clampf(y, 8.0, maxf(8.0, stage_size.y - height - 8.0))
-	var rect := Rect2(Vector2(x, y), Vector2(width, height))
+	return {
+		"font": text_font,
+		"rect": Rect2(Vector2(x, y), Vector2(width, height)),
+		"pad": pad,
+		"inner": inner,
+		"title": title,
+		"sections": sections,
+		"wrapped": wrapped,
+	}
+
+
+static func tooltip_rect(anchor: Rect2, tip: Dictionary,
+		stage_size: Vector2 = Vector2(820, 480)) -> Rect2:
+	var layout := tooltip_layout(anchor, tip, stage_size)
+	if layout.is_empty():
+		return Rect2()
+	var rect: Rect2 = layout["rect"]
+	return rect
+
+
+static func draw_tooltip(canvas: Control, anchor: Rect2, tip: Dictionary,
+		stage_size: Vector2 = Vector2(820, 480)) -> Rect2:
+	var layout := tooltip_layout(anchor, tip, stage_size)
+	if layout.is_empty():
+		return Rect2()
+	var text_font: Font = layout["font"]
+	var rect: Rect2 = layout["rect"]
+	var pad: float = layout["pad"]
+	var inner: float = layout["inner"]
+	var title := str(layout["title"])
+	var sections: Array = layout["sections"]
+	var wrapped: Array = layout["wrapped"]
 	draw_panel(canvas, rect, Color(0.025, 0.05, 0.095, 0.985), Color(CYAN.r, CYAN.g, CYAN.b, 0.75), 8, true)
 	canvas.draw_rect(Rect2(rect.position + Vector2(0.0, 8.0), Vector2(2.0, rect.size.y - 16.0)), CYAN)
 	var cursor := rect.position + Vector2(pad, pad + 10.0)

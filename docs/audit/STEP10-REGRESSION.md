@@ -6,7 +6,7 @@ racine du projet avec Git Bash et le binaire Godot 4.7.2 fourni.
 > **Photo historique de l'étape 10.** Les compteurs de ce rapport (972) ne
 > sont pas l'état courant ; voir `TECHNICAL.md` §4 et
 > `COMPARAISON-ORIGINAL-RECONSTRUCTION.md` §13 pour le total courant
-> (14 suites, 3 645 contrôles au 17 décembre 2026).
+> (14 suites, 3 744 contrôles au 17 décembre 2026).
 
 ```bash
 GODOT="${GODOT:-godot}"
@@ -51,7 +51,8 @@ chaque niveau, pas seulement par un appel direct à `win()`.
 ## 3. Comparaison statique
 
 La comparaison stricte `python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2`
-donne `report.ok = true`, `rawOk = true` et un écart nul. Le contrôle Godot
+donne `report.ok = true`, `rawOk = true`, 10 scènes à écart nul et 1 écart
+connu sur le hangar (coins vifs). Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK. Voir `TECHNICAL.md` §4 et `audit/VISUAL.md` pour
 le tableau des métriques. Cette mesure porte sur les rendus statiques, pas

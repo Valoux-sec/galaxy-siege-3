@@ -40,12 +40,12 @@ de transformer une absence de test en validation.
 12. IAP, paquets de cristaux, publicité récompensée et classement Google Play
     absents ; modules premium visibles mais non achetables.
 13. Couverture EN/FR/RU partielle malgré le sélecteur fonctionnel et l'overlay
-    `Data/ui_texts.json` (156 clés) : le hangar et l'atelier gardent des libellés
+    `Data/ui_texts.json` (133 clés) : le hangar et l'atelier gardent des libellés
     codés en dur. `--verify-screens` contrôle en revanche les écrans localisés
     (boutique, records, victoire, HUD, Faille, portail, pause) par leur vrai
     `_draw()` avec les textes réels EN/FR/RU, sans seuil élargi ni locale
     ignorée : largeur non bornée, texte hors cadre ou tronqué et collision de
-    glyphes font échouer le contrôle, et les 156 clés doivent être couvertes
+    glyphes font échouer le contrôle, et les 133 clés doivent être couvertes
     dans chaque langue (textes des écrans et, pour six libellés d'aide ou de
     repli non affichés aujourd'hui, leurs helpers de dessin réels ; détail
     dans `docs/TECHNICAL.md`).
@@ -54,9 +54,12 @@ de transformer une absence de test en validation.
 15. Intérieurs du boss, certaines frames, animations et timings ne sont pas
     comparés à une vidéo originale ; les rayons et le bras sont alignés sur
     l'AS3, mais l'oscillation des faisceaux reste approchée (période
-    ~177 frames, timeline d'origine non rejouée).
+    ~177 frames, timeline d'origine non rejouée) ; la collision sur le faisceau
+    visible, un seul module par impact et la recharge de 36 frames par faisceau
+    et par cible sont testés.
 16. Textes et overlays d'interface calés sur captures, sans pixel-diff des
-    overlays ; la comparaison statique des 11 routes est à écart nul.
+    overlays ; la comparaison statique des 11 routes est à écart nul, sauf
+    l'écart connu des coins vifs du hangar.
 17. Notifications Android non testées sur appareil réel.
 18. Les écrans `details` et `records` sont livrés (fiche planète, records
     locaux, musique 41 jouée) ; seuls le classement et la soumission Google
@@ -96,7 +99,8 @@ de transformer une absence de test en validation.
     un lancement normal n'a pas été profilé.
 36. Les tests headless ne mesurent ni FPS ni mémoire.
 37. La comparaison statique stricte courante (15 décembre 2026, `strict: true`)
-    compare l'image entière : 11/11 scènes à écart 0,000 et **0 zone ignorée**.
+    compare l'image entière : 11/11 scènes (`ok`/`rawOk`), dont 10 à écart
+    0,000 et 1 écart connu sur le hangar (coins vifs), et **0 zone ignorée**.
     Le garde-fou `tools/check_visual_guard.py` vérifie la fraîcheur du rapport,
     `ok`/`rawOk` et l'absence de zone ignorée ; si un rapport non strict
     réintroduisait des zones, il faudrait qu'elles restent limitées aux quatre

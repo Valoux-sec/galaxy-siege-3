@@ -542,57 +542,107 @@ func _test_boss_attacks() -> void:
 	shooter_controller.enemies.boss.update(2, shooter_controller.enemies._context(2))
 	_check("œuf pond", shooter_controller.enemies.enemies.size() > population_before
 		or _has_event(shooter_controller.enemies.events, "egg_spawned"))
-	# Faisceau : dégâts au point d'impact.
+	# Faisceau : le laser visible blesse le module traversé, même loin de
+	# l'émetteur (le faisceau mesure 290 px).
 	var beam_controller := _controller(0)
 	beam_controller.debug_activate_boss()
 	var boss := beam_controller.enemies.boss
-	boss._update_beams(0)
 	var beam := boss.beams[0] as Dictionary
-	var mount_now: Vector2 = beam.get("mount", Vector2.ZERO)
-	var mount_prev: Vector2 = beam.get("prevMount", mount_now)
-	# AlienBeamer : la collision se fait autour de l'émetteur au frame suivant.
-	var next_mount := mount_now + (mount_now - mount_prev)
-	var module_target := beam_controller.enemies.module_targets[0] as ShipModuleTarget
-	beam_controller.ship.position = next_mount - module_target.module.local_offset
-	beam_controller.ship.update_module_positions()
-	for value in beam_controller.enemies.module_targets:
-		(value as ShipModuleTarget).sync()
-	beam["damageDelay"] = 0
-	var module_hp := module_target.module.hp
-	boss.update(1, beam_controller.enemies._context(1))
-	_check("faisceau blesse un module", module_target.module.hp < module_hp,
-		"%d -> %d" % [module_hp, module_target.module.hp])
-	_check("délai faisceau", int(beam.get("damageDelay", 0)) >= 1)
-	# Contact prolongé : l'émetteur ralenti reste dans le rayon 30 px ; il ne
-	# doit blesser le même module qu'une fois par contact.
-	var contact_hp := module_target.module.hp
-	var contact_events := 0
-	for event_value in boss.attack_events:
-		var hit_event := event_value as Dictionary
-		if str(hit_event.get("type", "")) == "beam_hit" \
-				and str(hit_event.get("target", "")) == module_target.module_id:
-			contact_events += 1
-	if boss.beams.size() > 1:
+	while boss.beams.size() > 1:
 		boss.beams.remove_at(1)
-	for step in range(12):
-		boss.update(2 + step, beam_controller.enemies._context(2 + step))
-	var contact_events_after := 0
-	for event_value in boss.attack_events:
-		var hit_event := event_value as Dictionary
-		if str(hit_event.get("type", "")) == "beam_hit" \
-				and str(hit_event.get("target", "")) == module_target.module_id:
-			contact_events_after += 1
-	_check("faisceau : un impact par contact prolongé",
-		module_target.module.hp == contact_hp \
-			and contact_events_after == contact_events \
-			and str(beam.get("contactTarget", "")) == module_target.module_id,
-		"pv=%d événements=%d" % [module_target.module.hp, contact_events_after])
-	# Champ de force : un rayon de la base qui entre dans le rond est arrêté.
+	# Axe vertical déterministe : émetteur sous le cœur, faisceau vers le bas.
+	beam["baseAngle"] = PI / 2.0
+	beam["swing"] = 0.0
+	beam["phase"] = 0.0
+	beam["speed"] = 0.0
+	boss._update_beams(0)
+	var mount_now: Vector2 = beam.get("mount", Vector2.ZERO)
+	var beam_end: Vector2 = beam.get("end", mount_now)
+	_check("faisceau vertical de 290 px",
+		absf(beam_end.x - mount_now.x) < 0.5 \
+			and absf(beam_end.y - mount_now.y - BossController.BEAM_LENGTH) < 0.5,
+		"%s -> %s" % [mount_now, beam_end])
+	# Module placé à 180 px de l'émetteur, hors du cercle 30 px.
+	var module_target := beam_controller.enemies.module_targets[0] as ShipModuleTarget
+	_place_module(beam_controller, module_target.module, mount_now + Vector2(0, 180))
+	var distant_distance := module_target.position.distance_to(mount_now)
+	var module_hp := module_target.module.hp
+	# Grâce à l'apparition : le faisceau ne blesse pas encore.
+	boss.update(1, beam_controller.enemies._context(1))
+	_check("faisceau : aucune blessure pendant la grâce d'apparition",
+		module_target.module.hp == module_hp and int(beam.get("damageDelay", 0)) > 0,
+		"pv=%d délai=%d" % [module_target.module.hp, int(beam.get("damageDelay", 0))])
+	beam["damageDelay"] = 0
+	boss.update(2, beam_controller.enemies._context(2))
+	_check("faisceau blesse un module loin de l'émetteur",
+		module_target.module.hp < module_hp,
+		"%d -> %d (distance %.0f)" % [module_hp, module_target.module.hp, distant_distance])
+	_check("délai faisceau",
+		int(beam.get("damageDelay", 0)) == BossController.BEAM_HIT_COOLDOWN,
+		str(beam.get("damageDelay", 0)))
+	# Un seul module par impact : le premier le long du faisceau.
+	var first_target := module_target
+	var other_hp := {}
+	for value in beam_controller.enemies.module_targets:
+		var other := value as ShipModuleTarget
+		if other != null and other != first_target:
+			other_hp[other.module_id] = other.module.hp
+	var contact_hp := first_target.module.hp
+	var contact_events := _event_count(boss.attack_events, "beam_hit",
+		first_target.module_id)
+	_check("faisceau : un seul événement par impact", contact_events == 1,
+		str(contact_events))
+	var cooled := true
+	for step in range(BossController.BEAM_HIT_COOLDOWN - 2):
+		boss.update(3 + step, beam_controller.enemies._context(3 + step))
+		if first_target.module.hp != contact_hp:
+			cooled = false
+	var others_intact := true
+	for value in beam_controller.enemies.module_targets:
+		var other := value as ShipModuleTarget
+		if other != null and other != first_target \
+				and other.module.hp != int(other_hp.get(other.module_id, -1)):
+			others_intact = false
+	_check("faisceau : un seul module par impact", others_intact)
+	_check("faisceau : recharge avant un nouvel impact",
+		cooled and first_target.module.hp == contact_hp,
+		"pv=%d" % first_target.module.hp)
+	# Après la recharge (36 frames), un module toujours dans le faisceau est
+	# touché de nouveau, avec un seul nouvel événement.
+	var rehit_start := 3 + (BossController.BEAM_HIT_COOLDOWN - 2)
+	for step in range(4):
+		boss.update(rehit_start + step,
+			beam_controller.enemies._context(rehit_start + step))
+	var rehit_events := _event_count(boss.attack_events, "beam_hit",
+		first_target.module_id)
+	_check("faisceau : nouvel impact après recharge",
+		first_target.module.hp < contact_hp and rehit_events == contact_events + 1,
+		"%d -> %d, événements %d -> %d" % [contact_hp, first_target.module.hp,
+			contact_events, rehit_events])
+	# Hors de l'axe ou au-delà de la portée : aucun dégât.
+	var after_rehit_hp := first_target.module.hp
+	beam["damageDelay"] = 0
+	boss.beam_target_cooldowns.clear()
+	_place_module(beam_controller, first_target.module, mount_now + Vector2(80, 100))
+	boss.update(80, beam_controller.enemies._context(80))
+	var off_axis_hp := first_target.module.hp
+	beam["damageDelay"] = 0
+	_place_module(beam_controller, first_target.module,
+		mount_now + Vector2(0, BossController.BEAM_LENGTH + 80))
+	boss.update(81, beam_controller.enemies._context(81))
+	_check("faisceau : hors axe ou hors portée sans dégât",
+		after_rehit_hp > 0 and off_axis_hp == after_rehit_hp \
+			and first_target.module.hp == after_rehit_hp,
+		"%d / %d / %d" % [after_rehit_hp, off_axis_hp, first_target.module.hp])
+	# Champ de force : un faisceau qui entre dans le rond est arrêté, même
+	# avec une cabine réellement alignée derrière le bouclier.
 	var shield_state := _state()
 	shield_state.add_module(20, 1, "ship", Vector2i(5, 2))
 	var field_controller := _controller(0, shield_state)
 	field_controller.debug_activate_boss()
 	var field_boss := field_controller.enemies.boss
+	while field_boss.beams.size() > 1:
+		field_boss.beams.remove_at(1)
 	var field: ShipModuleTarget = null
 	if not field_controller.enemies.shield_fields.is_empty():
 		field = field_controller.enemies.shield_fields[0] as ShipModuleTarget
@@ -612,13 +662,19 @@ func _test_boss_attacks() -> void:
 			+ f_direction * BossController.BEAM_ORBIT_RADIUS
 		var f_next_end := f_next_mount \
 			+ f_direction * BossController.BEAM_LENGTH
-		# Le champ est posé au milieu du faisceau du frame suivant.
-		field_controller.ship.position = (f_next_mount + f_next_end) / 2.0 \
-			- field_module.local_offset
-		field_controller.ship.update_module_positions()
-		for value in field_controller.enemies.module_targets:
-			(value as ShipModuleTarget).sync()
+		# Le bouclier est à 140 px de l'émetteur ; la cabine est 50 px
+		# derrière lui sur le même axe, hors du rond de 40 px.
+		_place_module(field_controller, field_module,
+			f_next_mount + f_direction * 140.0, f_direction.angle() - PI)
+		var cabin_axis := CollisionSystem.point_segment_distance(
+			cabin.position, f_next_mount, f_next_end)
+		_check("cabine alignée derrière le champ sur le faisceau",
+			cabin_axis <= ShipModuleTarget.DEFAULT_BOUNDS \
+				and cabin.position.distance_to(field_module.position) > field.bounds,
+			"écart %.1f, distance au bouclier %.1f" % [cabin_axis,
+				cabin.position.distance_to(field_module.position)])
 		field_beam["damageDelay"] = 0
+		field_boss.beam_target_cooldowns.clear()
 		var field_hp := field_module.hp
 		field_boss.update(1, field_controller.enemies._context(1))
 		_check("faisceau arrêté par le champ", field_module.hp < field_hp,
@@ -681,11 +737,7 @@ func _test_boss_attacks() -> void:
 		var path_end: Vector2 = guard_ray["end"]
 		var guard_module := guard_field.module
 		# Le bouclier est placé au milieu du rayon : il doit l'arrêter là.
-		ray_guard.ship.position = (path_start + path_end) / 2.0 \
-			- guard_module.local_offset
-		ray_guard.ship.update_module_positions()
-		for value in ray_guard.enemies.module_targets:
-			(value as ShipModuleTarget).sync()
+		_place_module(ray_guard, guard_module, (path_start + path_end) / 2.0)
 		guard_ray["delay"] = -14
 		guard_ray["cw"] = 1.0
 		guard_ray["firing"] = true
@@ -702,6 +754,86 @@ func _test_boss_attacks() -> void:
 		_check("arc au contact vers le rayon", guard_arc != null
 			and guard_arc.direction.dot(toward_ray) > 0.99,
 			str(guard_arc.direction if guard_arc != null else Vector2.ZERO))
+	# Rayon de la base : un module aligné sans bouclier est bien blessé.
+	if ray_level >= 0:
+		var ray_hit_controller := _controller(ray_level)
+		ray_hit_controller.debug_activate_boss()
+		var ray_boss := ray_hit_controller.enemies.boss
+		ray_boss.update(1, ray_hit_controller.enemies._context(1))
+		var direct_ray := ray_boss.rays[0] as Dictionary
+		var direct_start: Vector2 = direct_ray["start"]
+		var direct_direction := Vector2(cos(float(direct_ray["angle"])),
+			sin(float(direct_ray["angle"])))
+		var direct_target := ray_hit_controller.enemies.module_targets[0] as ShipModuleTarget
+		_place_module(ray_hit_controller, direct_target.module,
+			direct_start + direct_direction * 120.0)
+		direct_ray["delay"] = -14
+		direct_ray["cw"] = 1.0
+		direct_ray["firing"] = true
+		var direct_hp := direct_target.module.hp
+		ray_boss._update_rays(3)
+		var direct_hit := false
+		for event_value in ray_boss.attack_events:
+			var ray_event := event_value as Dictionary
+			if str(ray_event.get("type", "")) == "ray_hit" \
+					and str(ray_event.get("target", "")) == direct_target.module_id:
+				direct_hit = true
+		_check("rayon de la base blesse un module aligné",
+			direct_target.module.hp < direct_hp and direct_hit,
+			"%d -> %d" % [direct_hp, direct_target.module.hp])
+		_check("rayon coupé sur le premier module",
+			(direct_ray["end"] as Vector2).distance_to(direct_target.position) <= 36.0,
+			str(direct_ray["end"]))
+	# Faisceaux superposés (niveau 32 : 4 faisceaux, dégâts 11, cabine 25 PV) :
+	# la recharge partagée par cible empêche quatre lasers de tuer la cabine
+	# en une frame ; le pas de jeu réel reste jouable.
+	var multi_controller := _controller(32)
+	multi_controller.enemies.waves.local_waves.clear()
+	multi_controller.enemies.waves.global_wave["trigger"] = 1000000000.0
+	multi_controller.debug_activate_boss()
+	var multi_boss := multi_controller.enemies.boss
+	multi_boss.parts.clear()
+	multi_controller.enemies.spies.clear()
+	var stack_count := multi_boss.beams.size()
+	_check("quatre faisceaux superposés au niveau 32", stack_count == 4,
+		str(stack_count))
+	for value in multi_boss.beams:
+		var stacked := value as Dictionary
+		stacked["baseAngle"] = PI / 2.0
+		stacked["swing"] = 0.0
+		stacked["phase"] = 0.0
+		stacked["speed"] = 0.0
+		stacked["damageDelay"] = 0
+	multi_boss._update_beams(0)
+	var stack_mount: Vector2 = (multi_boss.beams[0] as Dictionary).get(
+		"mount", Vector2.ZERO)
+	var stack_cabin := multi_controller.ship.first_cabin()
+	_place_module(multi_controller, stack_cabin, stack_mount + Vector2(0, 180))
+	var stack_target := _module_target(multi_controller, stack_cabin)
+	var stack_target_id := stack_target.module_id if stack_target != null else ""
+	var stack_hp := stack_cabin.hp
+	var stack_damage := 1 + int(32.0 / 3.0)
+	multi_controller.step()
+	var stack_events := _event_count(multi_boss.attack_events, "beam_hit",
+		stack_target_id)
+	_check("faisceaux superposés : un seul impact par frame",
+		stack_cabin.alive and stack_cabin.hp == stack_hp - stack_damage \
+			and stack_events == 1,
+		"%d -> %d, événements=%d" % [stack_hp, stack_cabin.hp, stack_events])
+	for _step in range(BossController.BEAM_HIT_COOLDOWN - 1):
+		multi_controller.step()
+	stack_events = _event_count(multi_boss.attack_events, "beam_hit",
+		stack_target_id)
+	_check("faisceaux superposés : aucun impact avant recharge",
+		stack_cabin.hp == stack_hp - stack_damage and stack_events == 1,
+		"pv=%d, événements=%d" % [stack_cabin.hp, stack_events])
+	multi_controller.step()
+	stack_events = _event_count(multi_boss.attack_events, "beam_hit",
+		stack_target_id)
+	_check("faisceaux superposés : un seul impact après recharge",
+		stack_cabin.alive and stack_cabin.hp == stack_hp - stack_damage * 2 \
+			and stack_events == 2,
+		"%d -> %d, événements=%d" % [stack_hp, stack_cabin.hp, stack_events])
 	# Bras ravisseur niveau 1.
 	var taker_controller := _controller(1)
 	taker_controller.debug_activate_boss()
@@ -1308,3 +1440,36 @@ func _has_event(events: Array, kind: String) -> bool:
 		if value is Dictionary and str((value as Dictionary).get("type", "")) == kind:
 			return true
 	return false
+
+
+func _event_count(events: Array, kind: String, target_id: String = "") -> int:
+	var total := 0
+	for value in events:
+		if not value is Dictionary:
+			continue
+		var entry := value as Dictionary
+		if str(entry.get("type", "")) == kind \
+				and (target_id.is_empty() \
+					or str(entry.get("target", "")) == target_id):
+			total += 1
+	return total
+
+
+func _place_module(controller: GameController, module: GameShipModule,
+		at: Vector2, rotation: float = 0.0) -> void:
+	## Place le vaisseau pour que `module` soit exactement en `at`, puis recale
+	## les cibles comme le fait GameController.step().
+	controller.ship.rotation = rotation
+	controller.ship.position = at - module.local_offset.rotated(rotation)
+	controller.ship.velocity = Vector2.ZERO
+	controller.ship.update_module_positions()
+	controller.enemies.sync_module_targets()
+
+
+func _module_target(controller: GameController,
+		module: GameShipModule) -> ShipModuleTarget:
+	for value in controller.enemies.module_targets:
+		var target := value as ShipModuleTarget
+		if target != null and target.module == module:
+			return target
+	return null

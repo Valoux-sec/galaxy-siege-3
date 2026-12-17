@@ -3,7 +3,7 @@
 **Version consolidée : `0.10.0-step10`** — Godot 4.7.2.stable — 1er décembre 2026.
 
 > **Document historique de l'étape 10.** Les compteurs de cette étape sont un
-> instantané daté ; l'état courant (17 décembre 2026 : 14 suites, 3 645
+> instantané daté ; l'état courant (17 décembre 2026 : 14 suites, 3 744
 > contrôles, `details`/`records` livrés, reset final, modules 11–20, exports
 > release séparés) est dans `TECHNICAL.md` et `docs/audit/`.
 
@@ -588,7 +588,7 @@ derrière le projectile par `GameView` et ancré sur la tuyère réelle
 9) ; le niveau 1 fourni n'en a pas. Les `.import` des roquettes, des boîtiers
 et de la flamme sont versionnés (exception dans `.gitignore`).
 
-Contrôles : `--verify-game` **897 / 897** (roquettes et boîtiers HD distincts
+Contrôles : `--verify-game` **920 / 920** (roquettes et boîtiers HD distincts
 aux niveaux 1 à 10, même silhouette de pince que le niveau 1, niveau 11 =
 niveau 10, flamme séparée, ancrage tuyère, nez vert à droite, corps rouge,
 fond transparent, liseré vert aux niveaux 2 à 9 et or au niveau 10, tailles
@@ -688,7 +688,7 @@ Elles ne sont plus présentes dans le dossier courant ; voir
 4. Les niveaux 11–20 des armes 10/15/30 sont désormais proposés ; les valeurs sont calculées depuis le modèle AS3 et restent à valider sur appareil.
 5. Les animations de trophée (auto-défilement, étoiles, son de révélation) et
    les notifications Android ne sont pas reproduites.
-6. Le sélecteur de langue EN/FR/RU est présent dans le menu et les réglages ; la couverture des libellés reste partielle.
+6. Le sélecteur de langue EN/FR/RU est présent uniquement dans les réglages ; la couverture des libellés reste partielle.
 7. Le retour depuis `winroom` va au hangar ; l'original ferme les scènes et
    réinitialise la partie.
 8. La carte se parcourt par pas, pas par défilement continu.

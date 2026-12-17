@@ -1,23 +1,35 @@
 extends RefCounted
-## Zone sûre Android du hangar en paysage.
+## Zone sûre Android en paysage (hangar et tous les autres écrans).
 ##
 ## `DisplayServer.get_display_safe_area()` rapporte la zone non masquée par
 ## l'encoche et les découpes d'affichage, en pixels de fenêtre. Godot 4.7 ne
 ## rapporte pas les coins arrondis de l'écran : en paysage, une garde latérale
-## de 6 % du petit côté écarte le HUD et la grille des quatre coins. Cette
-## garde n'est appliquée que si le stage touche le haut et le bas de l'écran
-## (téléphones 16:9 et plus larges) ; un stage 4:3 déjà en bandes garde son
-## cadrage. Bureau et headless ne passent jamais par ce helper.
+## de 6 % du petit côté écarte le HUD, les boutons et la grille des quatre
+## coins. Cette garde n'est appliquée que si le stage touche le haut et le bas
+## de l'écran (téléphones 16:9 et plus larges) ; un stage 4:3 déjà en bandes
+## garde son cadrage. Bureau et headless ne passent jamais par ce helper.
+##
+## Sur chaque écran, le décor et le fond restent plein écran ; seul l'overlay
+## interactif (HUD, boutons, contenu) est replié dans le stage sûr par
+## `layout_overlay`.
 ##
 ## Sans `class_name` : une classe globale est enregistrée dans
 ## `.godot/global_script_class_cache.cfg`, absent d'un export PCK, donc
 ## introuvable au chargement. Les appelants font `const ... := preload(...)`.
 
+const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const CORNER_GUARD_RATIO := 0.06
 
 
 static func is_supported() -> bool:
 	return OS.has_feature("android")
+
+
+static func read_safe_area() -> Rect2i:
+	## Zone sûre système brute ; vide hors Android (repli plein écran).
+	if not is_supported():
+		return Rect2i()
+	return DisplayServer.get_display_safe_area()
 
 
 static func control_rect(viewport_size: Vector2, window_size: Vector2,
@@ -50,6 +62,43 @@ static func control_rect(viewport_size: Vector2, window_size: Vector2,
 		(right - left) * factor.x, (bottom - top) * factor.y)
 
 
+static func control_rect_for(control: Control, raw_safe: Rect2i,
+		protect_corners: bool) -> Rect2:
+	## Zone sûre en pixels locaux du contrôle. Hors Android, ou si la zone est
+	## vide, le contrôle entier reste utilisable.
+	if control == null:
+		return Rect2()
+	var full := Rect2(Vector2.ZERO, control.size)
+	if not is_supported():
+		return full
+	var window_size := Vector2(DisplayServer.window_get_size())
+	return control_rect(control.size, window_size, raw_safe, protect_corners)
+
+
+static func stage_safe_pixels(owner: Control, stage: Control,
+		stage_logical: Vector2, raw_safe: Rect2i, protect_corners: bool) -> Rect2:
+	## Zone sûre en pixels locaux prête pour `stage_rect`. Hors Android, le
+	## stage entier (un pixel de marge pour un cadrage exact) est couvert :
+	## aucun repli, même si la fenêtre est plus petite que le stage.
+	if stage == null or owner == null:
+		return Rect2()
+	if not is_supported():
+		return Rect2(stage.position - Vector2.ONE,
+			Vector2(stage_logical.x * stage.scale.x, stage_logical.y * stage.scale.y)
+				+ Vector2(2.0, 2.0))
+	return control_rect_for(owner, raw_safe, protect_corners)
+
+
+static func stage_full_height(owner: Control, stage: Control,
+		stage_logical: Vector2) -> bool:
+	## Vrai si le stage touche le haut et le bas du contrôle : la garde des
+	## coins arrondis ne s'applique qu'à ce cas, comme pour le hangar.
+	if owner == null or stage == null:
+		return false
+	return stage.position.y <= 0.5 \
+		and stage.position.y + stage_logical.y * stage.scale.y >= owner.size.y - 0.5
+
+
 static func stage_rect(safe_local: Rect2, stage_position: Vector2,
 		stage_scale: Vector2, stage_size: Vector2) -> Rect2:
 	## Convertit la zone sûre locale en repère logique du stage, bornée au
@@ -68,3 +117,22 @@ static func stage_rect(safe_local: Rect2, stage_position: Vector2,
 	if clipped.size.x < 1.0 or clipped.size.y < 1.0:
 		return full_stage
 	return clipped
+
+
+static func layout_overlay(overlay: Control, stage: Control,
+		stage_logical: Vector2, safe_local: Rect2, extended: bool) -> Vector2:
+	## Replie l'overlay (HUD, boutons, contenu interactif) dans la zone sûre du
+	## stage, en repère logique du stage ; le décor reste plein écran. Cadrage
+	## commun (`extended` faux) ou à largeur logique étendue (`extended` vrai).
+	## Retourne la taille logique de l'overlay.
+	var base_size := Vector2(App.STAGE_SIZE)
+	if overlay == null or stage == null:
+		return base_size
+	var safe_stage := stage_rect(safe_local, stage.position, stage.scale,
+		stage_logical)
+	if not extended:
+		overlay.custom_minimum_size = base_size
+		overlay.size = base_size
+		STAGE_LAYOUT.apply_in_rect(overlay, safe_stage)
+		return base_size
+	return STAGE_LAYOUT.fit_extended(overlay, safe_stage)

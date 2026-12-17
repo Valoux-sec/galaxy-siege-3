@@ -1,7 +1,7 @@
 {
  "tool": "tools/compare_renders.py",
- "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'Rendus du 17 décembre 2026 après l'\"'\"'audit ergonomique (focus clavier, coins vifs du design system, indicateur d'\"'\"'alertes).'",
- "note": "Rendus du 17 décembre 2026 après l'audit ergonomique (focus clavier, coins vifs du design system, indicateur d'alertes).",
+ "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'Menu principal : bouton Records visible et sélecteur de langue retiré (réglages uniquement).'",
+ "note": "Menu principal : bouton Records visible et sélecteur de langue retiré (réglages uniquement).",
  "thresholds": {
   "meanAbs": 2.0,
   "pctOver16": 0.2
@@ -12,14 +12,15 @@
  "strict": true,
  "scenes": {
   "hangar": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 2.287,
+   "pctOver8": 4.54,
+   "pctOver16": 3.425,
+   "maxChannel": 246,
    "reference": "docs/renders/reference/hangar.png",
    "rendered": "docs/renders/screens/hangar.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence d'origine garde les coins arrondis du SWF."
   },
   "mapScene": {
    "meanAbs": 0.0,

@@ -18,8 +18,8 @@ extends RefCounted
 
 # --- Zones cliquables du HUD ------------------------------------------------
 
-## `go` (757, 422) : le bouton HD est un cercle de 90 px centré sur `go` ; la
-## zone cliquable couvre tout le cercle (l'ancien MButton faisait 78 px de
+## `go` (757, 422) : le bouton HD est un carré de 90 px centré sur `go` ; la
+## zone cliquable couvre tout le carré (l'ancien MButton faisait 78 px de
 ## haut, laissant deux bandes mortes sous l'icône).
 const LAUNCH_RECT := Rect2(712, 377, 90, 90)
 const MAP_RECT := Rect2(554, 415, 60, 52)
@@ -39,30 +39,32 @@ const CONTAINER_RECT := Rect2(16, 318, 152, 24)
 const DESCRIPTION_RECT := Rect2(8, 386, 438, 92)
 ## Panneau de stock HD, à l'intérieur de la zone découpée `STORE_HUD_RECT`.
 const STOCK_PANEL_RECT := Rect2(8, 20, 168, 343)
-## Compteurs et cristaux HD, en haut au-dessus de la grille.
-const TOP_FUEL_RECT := Rect2(288, 10, 66, 28)
-const TOP_CAPACITY_RECT := Rect2(362, 10, 66, 28)
-const TOP_MODULES_RECT := Rect2(436, 10, 84, 28)
+## Compteurs et cristaux HD, agrandis en haut au-dessus de la grille : 40 px
+## de haut, libellé et valeur sur deux lignes. Chaque compteur est cliquable
+## pour ouvrir son infobulle explicative, comme le bouton + du vaisseau.
+const TOP_FUEL_RECT := Rect2(288, 10, 88, 40)
+const TOP_CAPACITY_RECT := Rect2(381, 10, 80, 40)
+const TOP_MODULES_RECT := Rect2(466, 10, 94, 40)
 ## Niveau global, entre les modules et les cristaux : le joueur voit que le
-## vaisseau possède sa propre progression, indépendante des modules.
-const SHIP_LEVEL_RECT := Rect2(528, 10, 148, 28)
-# Zone de clic du panneau, réduite au bouton d'amelioration : deux zones
-# cliquables ne doivent jamais se recouvrir (voir --verify-ui-geometry).
-const SHIP_LEVEL_CLICK_RECT := Rect2(528, 10, 104, 28)
+## vaisseau possède sa propre progression, indépendante des modules. La zone
+## de clic de l'info occupe la pastille hors bouton + ; les deux zones
+## cliquables ne se recouvrent jamais (voir --verify-ui-geometry).
+const SHIP_LEVEL_RECT := Rect2(565, 10, 136, 40)
+const SHIP_LEVEL_CLICK_RECT := Rect2(565, 10, 92, 40)
 ## Bouton « + » de la pastille : montée payante du vaisseau, sans dépendre du
 ## niveau des modules installés.
-const SHIP_UPGRADE_RECT := Rect2(632, 10, 44, 28)
+const SHIP_UPGRADE_RECT := Rect2(657, 10, 44, 40)
 ## Taille du libellé « AMÉLIORER » : 6 px pour tenir dans les 44 px du bouton.
 const SHIP_UPGRADE_CAPTION_SIZE := 6
 ## Largeur et taille de la ligne basse de la fiche (statut/aide).
 const DESCRIPTION_HINT_WIDTH := 410.0
 const DESCRIPTION_HINT_SIZE := 9
-const TOP_PLANET_RECT := Rect2(288, 44, 190, 20)
-const CRYSTAL_RECT := Rect2(684, 10, 126, 28)
+const TOP_PLANET_RECT := Rect2(288, 54, 190, 20)
+const CRYSTAL_RECT := Rect2(706, 10, 104, 40)
 ## Carte FAILLE du hangar : l'entrée de la Faille est un mode de jeu à part
-## (hors campagne), pas un compteur. Carte or deux fois plus haute que les
-## chips de ressources, posée à gauche du bandeau dans l'espace libre au-dessus
-## de la grille ; elle ne touche ni le stock ni la planète.
+## (hors campagne), pas un compteur. Carte or plus haute que les chips de
+## ressources, posée à gauche du bandeau dans l'espace libre au-dessus de la
+## grille ; elle ne touche ni le stock ni la planète.
 const FARM_RECT := Rect2(188, 10, 96, 56)
 ## Durée du rappel visuel sur l'atelier quand il vient d'être débloqué.
 const LAB_FLASH_DURATION := 3.0

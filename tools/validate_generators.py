@@ -6,6 +6,7 @@ une lecture Pillow des dimensions, de l'alpha et des boîtes visibles.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from collections import Counter, defaultdict
@@ -13,10 +14,11 @@ from pathlib import Path
 
 from PIL import Image
 
+from check_counters import display_path, report_root
+
 ROOT = Path(__file__).resolve().parent.parent
 VALIDATION = ROOT / "docs" / "renders" / "generators" / "validation"
 MANIFEST = VALIDATION / "manifest.json"
-VERIFY = ROOT / "docs" / "renders" / "generators" / "verify-report.json"
 OUTPUT = ROOT / "docs" / "renders" / "generators" / "validation-report.json"
 EXPECTED_COUNTS = {"gun": 12, "module": 12, "rocket": 12, "alien": 36}
 EXPECTED_SIZES = {"gun": (64, 64), "module": (64, 64), "rocket": (64, 32)}
@@ -37,6 +39,11 @@ def expected_size(entry: dict) -> tuple[int, int]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report-dir", default=None,
+                        help="racine des rapports (défaut : GS3_REPORT_DIR ou build/reports)")
+    args = parser.parse_args()
+    verify_path = report_root(args.report_dir) / "generators" / "verify-report.json"
     if not MANIFEST.exists():
         raise SystemExit(f"manifeste absent : {MANIFEST} (lancer --render-generators)")
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
@@ -93,7 +100,7 @@ def main() -> None:
         if len(hashes_by_category[category]) < 2:
             failures.append(f"{category}: aucune variation entre seeds")
 
-    verify = json.loads(VERIFY.read_text(encoding="utf-8")) if VERIFY.exists() else None
+    verify = json.loads(verify_path.read_text(encoding="utf-8")) if verify_path.exists() else None
     if verify is None:
         failures.append("verify-report.json absent (lancer --verify-generators)")
     elif not verify.get("ok"):
@@ -107,7 +114,7 @@ def main() -> None:
         "categoryCounts": dict(category_counts),
         "seedCountPerCategory": {key: len(value) for key, value in seeds_by_category.items()},
         "categories": stats,
-        "verifyReport": str(VERIFY.relative_to(ROOT)) if verify else None,
+        "verifyReport": display_path(verify_path) if verify else None,
         "seedSensitivity": verify.get("seedSensitivity") if verify else None,
         "failures": failures,
         "notes": [

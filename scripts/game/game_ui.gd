@@ -2,10 +2,11 @@ class_name GameUI
 extends Control
 ## Interface de partie et écrans de fin.
 ##
-## Le HUD reprend les éléments réellement présents dans l'objet `UIpanel` de la
-## scène `level1` : compteur de cristaux (750/18), bouton retour (780/447),
-## jauge de carburant et joystick (70/412). La petite jauge d'origine est
-## remplacée par le grand cadre fourni `fuelreserve.png`, à droite.
+## Le HUD reprend les éléments de l'objet `UIpanel` de la scène `level1` :
+## compteur de cristaux (750/18), bouton retour (780/447), jauge de carburant
+## et joystick (70/412). Le compteur, la jauge, le bouton rouge d'extraction et
+## le panneau de fin sont dessinés en vectoriel à coins vifs, sans changer les
+## informations affichées.
 ## La vie n'est PAS une barre globale dans l'original : chaque module porte sa
 ## barre de PV, dessinée par GameView. Les boucliers sont des modules et sont
 ## donc représentés par leurs propres PV.
@@ -58,16 +59,19 @@ func sync_game_hud_layout(layout: Node, hide_layout: bool = true) -> void:
 		layout.visible = false
 	queue_redraw()
 
-const FARM_EXTRACT_RECT := Rect2(536, 12, 112, 34)
 const WIN_PANEL_RECT := Rect2(158, 70, 504, 340)
-const WIN_SLICE9_ANIM := 10
-const WIN_BTN_ANIM := 144
+## Bande basse du panneau de Faille : le bouton reste à la même place
+## (WIN_OK_RECT) et la bande commence au-dessus de la consigne.
+const WIN_PANEL_FOOTER_HEIGHT := 110.0
 const WIN_CARD_SIZE := Vector2(210, 160)
 const WIN_CARD_TOP_LEFT := Vector2(182, 220)
 const WIN_CARD_TOP_RIGHT := Vector2(428, 220)
 const WIN_CARD_BUTTON_Y := 122.0
 
 var controller: GameController = null
+## Taille logique du stage : 820 x 480 au cadrage commun, plus large sur
+## mobile 20:9 (largeur logique étendue, sans étirement).
+var stage_size: Vector2 = Vector2(App.STAGE_SIZE)
 var mouse_position := Vector2.ZERO
 var reward_options: Array = []
 var reward_error := ""
@@ -90,8 +94,6 @@ var _alert_start_frame := -1
 ## `null` = valeurs du JSON (tests et captures en code).
 var _win_panel = null
 var _win_time := 0.0
-var _win_module_anims := [0, 0]  # frame index for mb1/mb2
-var _win_highlight_anims := [0, 0]  # frame index for a1/a2
 
 
 func _ready() -> void:
@@ -100,6 +102,40 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
 	set_process(true)
+
+
+func set_stage_size(value: Vector2) -> void:
+	## Largeur logique étendue du stage (partie 20:9) : le HUD ancre ses
+	## groupes aux bords réels et le voile de fin couvre tout le stage.
+	var logical := Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
+	if logical.is_equal_approx(stage_size):
+		return
+	stage_size = logical
+	custom_minimum_size = logical
+	size = logical
+	queue_redraw()
+
+
+func extra_x() -> float:
+	## Largeur logique ajoutée par rapport au stage 820 x 480.
+	return maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+
+
+func back_rect() -> Rect2:
+	## Bouton retour (extraction en Faille) ancré au bord droit du stage.
+	return Rect2(BACK_RECT.position + Vector2(extra_x(), 0.0), BACK_RECT.size)
+
+
+func win_ok_rect() -> Rect2:
+	## Bouton OK du panneau de fin, centré dans le stage.
+	return Rect2(WIN_OK_RECT.position + Vector2(extra_x() * 0.5, 0.0),
+		WIN_OK_RECT.size)
+
+
+func reward_card_screen_rect(index: int, count: int) -> Rect2:
+	## Carte de récompense dans le repère du stage (panneau centré).
+	return Rect2(reward_card_rect(index, count).position
+		+ Vector2(extra_x() * 0.5, 0.0), WIN_CARD_SIZE)
 
 
 func set_controller(value: GameController) -> void:
@@ -165,12 +201,6 @@ func _sync_animations() -> void:
 	_flash = float(frames) * ANIM_STEP
 	if _win_start_frame >= 0:
 		_win_time = float(frames - _win_start_frame) * GEOMETRY.WIN_TIME_STEP
-		_win_module_anims[0] = int(_win_time * GEOMETRY.WIN_MODULE_FRAME_RATE) % 8
-		_win_module_anims[1] = int(_win_time * GEOMETRY.WIN_MODULE_FRAME_RATE
-			+ GEOMETRY.WIN_MODULE_FRAME_OFFSET) % 8
-		_win_highlight_anims[0] = int(_win_time * GEOMETRY.WIN_HIGHLIGHT_FRAME_RATE) % 8
-		_win_highlight_anims[1] = int(_win_time * GEOMETRY.WIN_HIGHLIGHT_FRAME_RATE
-			+ GEOMETRY.WIN_HIGHLIGHT_FRAME_OFFSET) % 8
 	if _alert_start_frame >= 0:
 		_fuel_alert_timer = maxf(0.0, GEOMETRY.ALERT_DURATION
 			- float(frames - _alert_start_frame) * ANIM_STEP)
@@ -185,20 +215,43 @@ func _draw() -> void:
 			_draw_farm_end_panel(canvas)
 		else:
 			# Les alertes restent au-dessus du monde réduit, sous le HUD de la
-			# Faille : leurs bandeaux évitent les zones du HUD.
-			FARM_ALERTS.draw(canvas, controller, Vector2(App.STAGE_SIZE))
+			# Faille : leurs bandeaux évitent les zones du HUD. La fenêtre
+			# visible est centrée dans le stage étendu (marge `extra_x()/2`).
+			FARM_ALERTS.draw(canvas, controller, stage_size,
+				Vector2(extra_x() * 0.5, 0.0), back_rect())
 			SKIN.draw(canvas, controller, mouse_position, _flash, _fuel_alert_timer,
-				_win_time, _win_module_anims, _win_highlight_anims,
-				reward_options, reward_error, back_pressed, _win_panel)
+				_win_time, reward_options, reward_error, back_pressed, _win_panel,
+				stage_size)
 			_draw_farm_hud(canvas)
 		return
 	SKIN.draw(canvas, controller, mouse_position, _flash, _fuel_alert_timer, _win_time,
-		_win_module_anims, _win_highlight_anims, reward_options, reward_error,
-		back_pressed, _win_panel)
+		reward_options, reward_error, back_pressed, _win_panel, stage_size)
 
 
 static func _t(key: String) -> String:
 	return DataStore.get_text(key, "default")
+
+
+static func farm_extract_caption_rect() -> Rect2:
+	## Légende collée à gauche du bouton rouge ; elle suit `BACK_RECT` quand
+	## le layout éditable le déplace, puis passe au-dessus s'il manque de place.
+	return _caption_rect(BACK_RECT, Vector2(App.STAGE_SIZE))
+
+
+func farm_extract_caption_screen_rect() -> Rect2:
+	## Même légende dans le repère du stage étendu (bouton ancré à droite).
+	return _caption_rect(back_rect(), stage_size)
+
+
+static func _caption_rect(back: Rect2, stage: Vector2) -> Rect2:
+	var width := 124.0
+	var height := 42.0
+	var x := back.position.x - 12.0 - width
+	var y := back.get_center().y - height * 0.5
+	if x < 8.0:
+		x = clampf(back.get_center().x - width * 0.5, 8.0, stage.x - width - 8.0)
+		y = back.position.y - 8.0 - height
+	return Rect2(x, clampf(y, 8.0, stage.y - height - 8.0), width, height)
 
 
 func _draw_farm_hud(canvas) -> void:
@@ -238,31 +291,34 @@ func _draw_farm_hud(canvas) -> void:
 		risk_color = Color(1.0, 0.78, 0.42, 0.96)
 	canvas.draw_string(font, Vector2(20, 84), risk_text,
 		HORIZONTAL_ALIGNMENT_LEFT, 270, 8, risk_color)
-	_draw_farm_extract_button(canvas)
+	_draw_farm_extract_caption(canvas)
 
 
 
-func _draw_farm_extract_button(canvas) -> void:
-	## Le bouton n'apparaît que pendant une vague : on ne peut pas extraire
-	## depuis l'écran de fin, et un clic ne doit pas doubler la sortie.
+func _draw_farm_extract_caption(canvas) -> void:
+	## L'extraction se fait avec le bouton rouge en bas à droite : cette
+	## légende rappelle son action et l'état de confirmation. Elle n'apparaît
+	## que pendant une vague, quand l'extraction est ouverte.
 	if not controller.farm_can_extract():
 		return
-	var hovered := FARM_EXTRACT_RECT.has_point(mouse_position)
-	canvas.draw_rect(FARM_EXTRACT_RECT, Color(0.16, 0.11, 0.05, 0.95) if not hovered
-		else Color(0.32, 0.22, 0.08, 0.98), true)
-	canvas.draw_rect(FARM_EXTRACT_RECT, Color(1.0, 0.72, 0.34, 0.95 if hovered else 0.65),
-		false, 1.0)
-	canvas.draw_string(HangarAssets.font(), FARM_EXTRACT_RECT.position + Vector2(0, 22),
+	var hovered := back_rect().has_point(mouse_position)
+	var active := farm_confirm or hovered
+	var caption := farm_extract_caption_screen_rect()
+	canvas.draw_rect(caption,
+		Color(0.16, 0.11, 0.05, 0.95) if not active else Color(0.32, 0.22, 0.08, 0.98), true)
+	canvas.draw_rect(caption,
+		Color(1.0, 0.72, 0.34, 0.95 if active else 0.65), false, 1.0)
+	canvas.draw_string(HangarAssets.font(), caption.position + Vector2(0, 17),
 		_t("UI_FARM_CONFIRM") if farm_confirm else _t("UI_FARM_EXTRACT"),
-		HORIZONTAL_ALIGNMENT_CENTER, FARM_EXTRACT_RECT.size.x, 11,
+		HORIZONTAL_ALIGNMENT_CENTER, caption.size.x, 10,
 		Color(1.0, 0.9, 0.66, 0.98))
 	var farm = controller.enemies.farm if controller.enemies != null else null
 	var hint := _t("UI_FARM_FULL_LOOT")
 	if farm != null and farm.risk_bonus > 0:
 		hint = _t("UI_FARM_LOOT_PLUS_BONUS") % farm.risk_bonus
-	canvas.draw_string(HangarAssets.font(), FARM_EXTRACT_RECT.position + Vector2(0, 32),
+	canvas.draw_string(HangarAssets.font(), caption.position + Vector2(0, 33),
 		_t("UI_FARM_CLICK_AGAIN") if farm_confirm else hint,
-		HORIZONTAL_ALIGNMENT_CENTER, FARM_EXTRACT_RECT.size.x, 6,
+		HORIZONTAL_ALIGNMENT_CENTER, caption.size.x, 7,
 		Color(1.0, 0.78, 0.46, 0.78))
 
 
@@ -278,11 +334,10 @@ func set_farm_confirm(value: bool) -> void:
 func _draw_farm_end_panel(canvas) -> void:
 	## Panneau de fin dédié : aucune planète, aucun choix de module, aucune
 	## récompense de campagne. Le joueur voit exactement ce qui a été bancarisé.
-	canvas.draw_rect(Rect2(0, 0, 820, 480), Color(0.015, 0.025, 0.045, 0.86))
-	var slice9_tex := HangarAssets.texture(WIN_SLICE9_ANIM)
-	if slice9_tex != null:
-		canvas.draw_texture_rect(slice9_tex, WIN_PANEL_RECT, false,
-			Color(1, 1, 1, 0.94))
+	canvas.draw_rect(Rect2(0, 0, stage_size.x, stage_size.y),
+		Color(0.015, 0.025, 0.045, 0.86))
+	canvas = SKIN.shifted(canvas, Vector2(extra_x() * 0.5, 0.0))
+	SKIN.draw_end_panel_frame(canvas, WIN_PANEL_RECT, WIN_PANEL_FOOTER_HEIGHT)
 	var font := HangarAssets.font()
 	var result := controller.farm_result
 	var extracted := bool(result.get("extracted", false))
@@ -349,12 +404,8 @@ func _draw_end_button(font: Font, label := "", canvas = null) -> void:
 	var target = canvas if canvas != null else (draw_target if draw_target != null else self)
 	if label.is_empty():
 		label = _t("UI_WIN_CONTINUE")
-	var hovered := WIN_OK_RECT.has_point(mouse_position)
-	var btn := HangarAssets.texture(WIN_BTN_ANIM, 1 if hovered else 0)
-	if hovered:
-		target.draw_rect(WIN_OK_RECT, Color(0.35, 1.0, 0.7, 0.22), true)
-	if btn != null:
-		SKIN.draw_button(target, btn, WIN_OK_RECT, Color.WHITE)
+	var hovered := win_ok_rect().has_point(mouse_position)
+	SKIN.draw_win_button(target, WIN_OK_RECT, hovered)
 	target.draw_string(font, Vector2(WIN_PANEL_RECT.position.x, 376), label,
 		HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x, 9,
 		Color(0.72, 0.88, 0.94, 0.92))
@@ -385,7 +436,29 @@ static func reward_button_rect(index: int, count: int) -> Rect2:
 	## Une seule carte : le bouton est le bouton OK dessiné par le SKIN.
 	if count == 1 and index == 0:
 		return WIN_OK_RECT
+	## Deux cartes : même source que le dessin par défaut (`WIN_PANEL.defaults`),
+	## sinon le centre de focus tombait à côté du bouton dessiné.
+	if count > 1:
+		var slots: Array = WIN_PANEL.defaults().slots
+		if index >= 0 and index < slots.size():
+			var slot: Dictionary = slots[index]
+			if not slot.is_empty() and slot.has("button"):
+				return slot["button"]
 	var card := reward_card_rect(index, count)
 	return Rect2(card.get_center().x - WIN_REWARD_BTN_RECT_SIZE.x / 2.0,
 		card.position.y + WIN_CARD_BUTTON_Y - WIN_REWARD_BTN_RECT_SIZE.y / 2.0,
 		WIN_REWARD_BTN_RECT_SIZE.x, WIN_REWARD_BTN_RECT_SIZE.y)
+
+
+func reward_button_center(index: int, count: int) -> Vector2:
+	## Centre du bouton réellement dessiné, y compris quand la scène a déplacé
+	## les marqueurs du panneau. Sert au focus clavier/joypad. Repère du stage
+	## (panneau centré décalé de `extra_x()/2`).
+	var shift := Vector2(extra_x() * 0.5, 0.0)
+	if count > 1:
+		if _win_panel != null and index >= 0 and index < _win_panel.slots.size():
+			var slot: Dictionary = _win_panel.slots[index]
+			if not slot.is_empty() and slot.has("button"):
+				return (slot["button"] as Rect2).get_center() + shift
+		return reward_button_rect(index, count).get_center() + shift
+	return WIN_OK_RECT.get_center() + shift

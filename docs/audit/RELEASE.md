@@ -1,5 +1,13 @@
 # Versions finales compilées
 
+> **Droits :** ces builds embarquent des ressources extraites de l'APK
+> commercial Galaxy Siege 3 (MyPlayYard), ainsi que les feuilles VFX CC0 et la
+> police Days One (OFL). Ils sont réservés à un usage privé. Ne pas les publier
+> sur Google Play ou ailleurs sans autorisation écrite des ayants droit. Voir
+> [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md). Les presets
+> d'export incluent désormais les notices ; les binaires déjà construits avant
+> cette modification ne les embarquent pas encore.
+
 > Les chemins `build/...` désignent des productions locales non versionnées ;
 > `build/` est ignoré par Git et peut être absent d'un checkout propre. Les
 > tailles et hashes documentent les passes de build, pas le contenu du dépôt.
@@ -34,18 +42,24 @@ Windows complètes, exclusions des tests et outils de développement) :
   ciblées rejouées les 16 et 17 décembre 2026 (`--verify-progress`,
   `--verify-crystal-return`, `--verify-hangar-ui` et `--verify-farm` le 16 ;
   `--verify-game`, `--verify-audio` et `--verify-farm` le 17, puis
-  `--verify-screens` le 17 pour l'écran de chargement vidéo) portent le
-  total des rapports à **3 645 contrôles, 0 échec** ;
+  `--verify-screens` le 17 pour l'écran de chargement vidéo, et
+  `--verify-enemies` le 17 après la correction des faisceaux) portent le
+  total des rapports à **3 744 contrôles, 0 échec** (dont `--verify-game` à 946,
+  `--verify-screens` à 238 après les tests de navigation clavier/joypad et
+  `--verify-enemies` à 779) ;
   `--audit-levels` **128/128** (1 408 contrôles) ; comparaison visuelle stricte
-  **11/11** (`ok`/`rawOk`, zones portrait vérifiées par
-  `tools/check_visual_guard.py`) ; `python tools/check_docs.py` et
+  **11/11** (`ok`/`rawOk`, 1 écart connu sur le hangar pour les coins vifs,
+  zones portrait vérifiées par `tools/check_visual_guard.py`) ;
+  `python tools/check_docs.py` et
   `python tools/check_counters.py` passent.
 - **Écran de chargement vidéo** : ajouté aux sources le 17 décembre 2026
   (`assets/video/loading.ogv` dérivé de `S:/loading.mp4`, splash Godot
-  désactivé, `--verify-screens` à 205 contrôles, capture source et passage au
+  désactivé, `--verify-screens` à 238 contrôles, capture source et passage au
   menu après 10 s vérifiés) ; il est dans le nouvel AAB release Reborn du
   17 décembre 2026 (versionCode 1004), mais pas encore dans `GalaxySiege3.exe`
-  ni dans les APK présents.
+  ni dans les APK présents. Le délai de secours ajouté ensuite dans
+  `loading_screen.gd` n'est pas dans ces binaires : les réexporter pour
+  l'embarquer.
 - **Android** : l'APK et l'AAB historiques de `build/android/` datent du
   1er décembre 2026 et n'ont pas été modifiés ; un nouvel AAB release
   `build/android/GalaxySiege3-0.10.0-release.aab` (204 013 934 o, SHA-256
@@ -63,9 +77,9 @@ Windows complètes, exclusions des tests et outils de développement) :
   avec la même clé de test locale, pour tester l'installation hors Play Console ;
   il est contrôlé statiquement (`aapt`, `apksigner`, `zipalign`) et n'a pas été
   installé sur appareil. Pour la nouvelle fiche Google Play, un AAB release
-  distinct `build/android/GalaxySiegeReborn-0.10.0-release.aab` (207 692 460 o,
+  distinct `build/android/GalaxySiegeReborn-0.10.0-release.aab` (148 374 018 o,
   SHA-256
-  `e194f134aefab5f9eb3b768cedb2ed42cbda4fc2495f65bf57160a97d3a60157`, package
+  `ed1042c19b6f5ab29681f4152413faf91a530d689a7adbec6b34e846f832f356`, package
   `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`) est exporté le
   17 décembre 2026 avec la même clé de test locale et le code de version 1004
   (`1000` et `1001` étaient déjà utilisés sur Google Play ; `1002` et `1003`
@@ -76,7 +90,9 @@ Windows complètes, exclusions des tests et outils de développement) :
   statiquement
   (`bundletool validate`, `jarsigner`, `apksigner` v2 + v3 et `aapt` sur l'APK
   universel dérivé), sans scripts de test, sans `skills-lock.json` ni
-  `Data/render_screens.json` ; aucun APK debug n'est présent ; voir
+  `Data/render_screens.json` ; le pack `VFX Free Pack/*` est exclu du preset
+  release et de l'AAB, ce qui réduit sa taille d'environ 28,6 % ; aucun APK
+  debug n'est présent ; voir
   [`ANDROID.md`](ANDROID.md). Aucun test Android réel n'a été exécuté.
 
 ---
@@ -225,8 +241,8 @@ document, et l'état Android présent est détaillé dans [`ANDROID.md`](ANDROID
   empreinte SHA-256
   `dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30`
 - AAB release Galaxy Siege Reborn présent (17 décembre 2026) :
-  `build/android/GalaxySiegeReborn-0.10.0-release.aab` (207 692 460 o, SHA-256
-  `e194f134aefab5f9eb3b768cedb2ed42cbda4fc2495f65bf57160a97d3a60157`, package
+  `build/android/GalaxySiegeReborn-0.10.0-release.aab` (148 374 018 o, SHA-256
+  `ed1042c19b6f5ab29681f4152413faf91a530d689a7adbec6b34e846f832f356`, package
   `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`), exporté pour la
   nouvelle fiche Google Play avec le code de version 1004 (`1000` et `1001`
   étaient déjà utilisés sur Google Play ; `1002` et `1003` ont servi aux exports précédents),
@@ -298,9 +314,10 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 17 décembre 2026** : 14 suites, 3 645 contrôles, 0 échec
+**État courant au 17 décembre 2026** : 14 suites, 3 744 contrôles, 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
-visuelle stricte 11/11 sans zone ignorée ; AAB release Reborn du 17 décembre
+visuelle stricte 11/11 (`ok`/`rawOk`, 1 écart connu sur le hangar pour les coins
+vifs) sans zone ignorée ; AAB release Reborn du 17 décembre
 2026 (versionCode 1004), AAB et APK release du 16 décembre 2026 (package
 `voidframe.apk`) et APK/AAB historiques du 1er décembre 2026 présents, aucun
 APK debug ; Android réel non exécuté (voir

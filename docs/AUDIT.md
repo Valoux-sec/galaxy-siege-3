@@ -117,8 +117,9 @@ effets, et l'intégralité des données.**
 
 Les ressources restent la propriété de l'éditeur (MyPlayYard / ayant-droits). L'extraction est faite pour
 un usage de reconstruction privée ; **aucune redistribution publique** (APK, dépôt public, store) ne doit
-être faite sans autorisation. À prévoir : un `README` de provenance et une exclusion des assets du
-versionnement si le dépôt devient public.
+être faite sans autorisation. Le dépôt distant est privé et doit le rester. Les notices de provenance et
+de licence sont dans `THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la racine ; elles couvrent
+Galaxy Siege 3, Galaxy Siege 2, Space Arena, le VFX Free Pack (CC0 1.0) et la police Days One (OFL 1.1).
 
 ---
 
@@ -487,7 +488,7 @@ Godot/                                   (nouveau projet, dossier galaxy-siege-3
 │   ├── scenes/           # 11 layouts convertis (positions, tailles, animations)
 │   ├── texts.json        # 143 clés EN/RU (généré)
 │   ├── texts_fr.json     # 143 clés FR (overlay)
-│   ├── ui_texts.json     # 156 libellés UI EN/FR/RU (overlay)
+│   ├── ui_texts.json     # 133 libellés UI EN/FR/RU (overlay)
 │   ├── sounds.json       # id → ressource
 │   ├── textures.json     # 205 enregistrements greest
 │   ├── achievements.json

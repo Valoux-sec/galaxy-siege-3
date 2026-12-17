@@ -3,9 +3,10 @@ extends Control
 ## Boutons de `mainMenu`, superposés au décor original rendu par SceneView.
 ##
 ## Les rectangles reprennent les MButton de Data/scenes.json : play
-## (759/415, 96 × 96), trophées (517/431), réglages (597/431) et classement
-## (673/431). Les icônes sont déjà dessinées par la scène ; cette couche ajoute
-## les zones de clic, les libellés et le retour visuel du survol.
+## (759/415, 96 × 96), trophées (517/431), réglages (597/431), informations
+## (673/431) et records (24/24, 104 × 36). Les icônes sont déjà dessinées par
+## la scène ; cette couche ajoute les zones de clic, les libellés et le retour
+## visuel du survol.
 ##
 ## Découpage en trois fichiers (docs/UI-SCREEN-PATTERN.md) :
 ##   main_menu_geometry.gd : nombres, accès au JSON, libellés des boutons
@@ -16,19 +17,30 @@ const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 const SKIN := preload("res://scripts/menu/main_menu_skin.gd")
 const UX_KIT := preload("res://scripts/ux/ux_kit.gd")
 const TOOLTIPS := preload("res://scripts/ux/tooltip_catalog.gd")
+const NAV_STICK_DEADZONE := 0.55
+const NAV_STICK_RELEASE := 0.30
 
 signal continue_requested
 signal settings_requested
 signal trophies_requested
 signal records_requested
 
-static var CONTINUE_RECT := GEOMETRY.continue_rect()
-static var TROPHY_RECT := GEOMETRY.trophy_rect()
-static var SETTINGS_RECT := GEOMETRY.settings_rect()
-static var INFO_RECT := GEOMETRY.info_rect()
-## Records : remplace le classement Google Play absent de l'original.
-static var RECORDS_RECT := GEOMETRY.records_rect()
-static var LANG_RECT := GEOMETRY.lang_rect()
+## Rectangles courants des boutons, lus dans le layout de la scène puis dans
+## le JSON en repli. Une seule source sert le dessin, le clic et le focus.
+var _rects: Dictionary = {}
+## Cible d'audit : les contrôles headless remplacent `self` pour enregistrer le
+## vrai `_draw()` sans rendre d'image.
+var draw_target = null
+var state: ShipState = null
+var mouse_position := Vector2.ZERO
+var _hover_key := ""
+var _pressed_key := ""
+var _stick_axes := Vector2.ZERO
+var _stick_direction := Vector2i.ZERO
+var _touch_active := false
+var _status_timer := 0.0
+var notice := ""
+var render_mode := false
 
 
 func sync_main_menu_layout(layout: Node, hide_layout: bool = true) -> void:
@@ -37,36 +49,38 @@ func sync_main_menu_layout(layout: Node, hide_layout: bool = true) -> void:
 	## dessiner. Sans nœuds (tests, captures), les valeurs du JSON restent.
 	## Même mécanisme que `HangarOverlay.sync_hud_layout`, qui en est le
 	## modèle.
-	if layout == null:
-		return
-	var origin := Vector2.ZERO
-	if layout is Control:
-		origin = (layout as Control).position
-	for value in layout.get_children():
-		var control := value as Control
-		if control == null:
-			continue
-		var rect := Rect2(control.position + origin, control.size)
-		match String(control.name):
-			"CONTINUE_RECT": CONTINUE_RECT = rect
-			"TROPHY_RECT": TROPHY_RECT = rect
-			"SETTINGS_RECT": SETTINGS_RECT = rect
-			"INFO_RECT": INFO_RECT = rect
-			"RECORDS_RECT": RECORDS_RECT = rect
-			"LANG_RECT": LANG_RECT = rect
-	if hide_layout:
-		layout.visible = false
+	_rects.clear()
+	for button in GEOMETRY.BUTTONS:
+		var key := str(button["key"])
+		_rects[key] = GEOMETRY.rect_for(key)
+	if layout != null:
+		var origin := Vector2.ZERO
+		if layout is Control:
+			origin = (layout as Control).position
+		for value in layout.get_children():
+			var control := value as Control
+			if control == null:
+				continue
+			var node_key: String = GEOMETRY.LAYOUT_NODES.get(String(control.name), "")
+			if node_key.is_empty():
+				continue
+			_rects[node_key] = Rect2(control.position + origin, control.size)
+		if hide_layout:
+			layout.visible = false
 	queue_redraw()
 
 
-var state: ShipState = null
-var mouse_position := Vector2.ZERO
-var _hover_key := ""
-var _pressed_key := ""
-var _touch_active := false
-var _status_timer := 0.0
-var notice := ""
-var render_mode := false
+func _rect_for(key: String) -> Rect2:
+	if _rects.has(key):
+		return _rects[key] as Rect2
+	return GEOMETRY.rect_for(key)
+
+
+func _all_rects() -> Dictionary:
+	var rects: Dictionary = {}
+	for key in _focus_keys():
+		rects[str(key)] = _rect_for(str(key))
+	return rects
 
 
 func _ready() -> void:
@@ -89,8 +103,13 @@ func _ready() -> void:
 
 func _grab_initial_focus() -> void:
 	## Le noeud peut avoir été retiré entre-temps (navigation rapide).
-	if is_inside_tree():
-		grab_focus()
+	if not is_inside_tree():
+		return
+	grab_focus()
+	## Le halo sert aussi de focus clavier/joypad : Continuer est proposé
+	## d'emblée, sans modifier les rendus de référence (`render_mode`).
+	if not render_mode and (_hover_key.is_empty() or not _focus_keys().has(_hover_key)):
+		_set_focus("continue", false)
 
 
 func set_state(value: ShipState) -> void:
@@ -107,11 +126,17 @@ func set_render_mode(value: bool) -> void:
 	render_mode = value
 	if render_mode:
 		_hover_key = ""
+		_pressed_key = ""
+		_stick_axes = Vector2.ZERO
+		_stick_direction = Vector2i.ZERO
 	queue_redraw()
 
 
 func button_rects() -> Array:
-	return [CONTINUE_RECT, TROPHY_RECT, SETTINGS_RECT, INFO_RECT]
+	var rects: Array = []
+	for key in _focus_keys():
+		rects.append(_rect_for(str(key)))
+	return rects
 
 
 func _on_language_changed(language: String) -> void:
@@ -125,23 +150,16 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	SKIN.draw(self, state, _hover_key, notice, _status_timer > 0.0,
-		_language_label())
+	var target = draw_target if draw_target != null else self
+	SKIN.draw(target, state, _hover_key, notice, _status_timer > 0.0, _all_rects())
 	# Infobulle au survol uniquement : les rendus de référence sans survol
 	# restent identiques au pixel près.
-	if not render_mode and not _hover_key.is_empty():
+	if draw_target == null and not render_mode and not _hover_key.is_empty():
 		var tip := TOOLTIPS.get_tip(_hover_key)
 		if not tip.is_empty():
-			var anchor := GEOMETRY.rect_for(_hover_key)
+			var anchor := _rect_for(_hover_key)
 			if anchor.size.x > 0.0:
 				UX_KIT.draw_tooltip(self, anchor, tip, Vector2(App.STAGE_SIZE))
-
-
-func _language_label() -> String:
-	## Dans l'éditeur, Localizer n'est pas disponible : l'aperçu affiche EN.
-	if Engine.is_editor_hint():
-		return "EN"
-	return Localizer.label()
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -181,6 +199,164 @@ func _gui_input(event: InputEvent) -> void:
 		_update_hover(drag.position)
 		queue_redraw()
 		accept_event()
+	elif event is InputEventKey:
+		var key := event as InputEventKey
+		if key.pressed and not key.echo and _handle_key(key):
+			accept_event()
+	elif event is InputEventJoypadButton:
+		var button := event as InputEventJoypadButton
+		if button.pressed and _handle_joypad_button(button.button_index):
+			accept_event()
+	elif event is InputEventJoypadMotion:
+		if _handle_joypad_motion(event as InputEventJoypadMotion):
+			accept_event()
+
+
+func _handle_key(key: InputEventKey) -> bool:
+	## Alt+Entrée (plein écran) et les raccourcis modifiés restent au jeu.
+	if key.alt_pressed or key.ctrl_pressed or key.meta_pressed:
+		return false
+	match key.keycode:
+		KEY_LEFT:
+			_move_focus(Vector2.LEFT)
+		KEY_RIGHT:
+			_move_focus(Vector2.RIGHT)
+		KEY_UP:
+			_move_focus(Vector2.UP)
+		KEY_DOWN:
+			_move_focus(Vector2.DOWN)
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			_confirm_focus()
+		_:
+			return false
+	return true
+
+
+func _handle_joypad_button(button_index: int) -> bool:
+	match button_index:
+		JOY_BUTTON_DPAD_LEFT:
+			_move_focus(Vector2.LEFT)
+		JOY_BUTTON_DPAD_RIGHT:
+			_move_focus(Vector2.RIGHT)
+		JOY_BUTTON_DPAD_UP:
+			_move_focus(Vector2.UP)
+		JOY_BUTTON_DPAD_DOWN:
+			_move_focus(Vector2.DOWN)
+		JOY_BUTTON_A:
+			_confirm_focus()
+		_:
+			return false
+	return true
+
+
+func _handle_joypad_motion(motion: InputEventJoypadMotion) -> bool:
+	if motion.axis == JOY_AXIS_LEFT_X:
+		_stick_axes.x = motion.axis_value
+	elif motion.axis == JOY_AXIS_LEFT_Y:
+		_stick_axes.y = motion.axis_value
+	else:
+		return false
+	var direction := _consume_stick_direction()
+	if direction != Vector2i.ZERO:
+		_move_focus(Vector2(direction))
+	return true
+
+
+func _consume_stick_direction() -> Vector2i:
+	## Un cran par passage de seuil : maintenir le stick ne répète pas.
+	var strength := _stick_axes.length()
+	if strength < NAV_STICK_RELEASE:
+		_stick_direction = Vector2i.ZERO
+		return Vector2i.ZERO
+	if strength < NAV_STICK_DEADZONE:
+		return Vector2i.ZERO
+	var direction := Vector2i.ZERO
+	if absf(_stick_axes.x) >= absf(_stick_axes.y):
+		direction = Vector2i(1 if _stick_axes.x > 0.0 else -1, 0)
+	else:
+		direction = Vector2i(0, 1 if _stick_axes.y > 0.0 else -1)
+	if direction == _stick_direction:
+		return Vector2i.ZERO
+	_stick_direction = direction
+	return direction
+
+
+func _focus_keys() -> Array:
+	var keys: Array = []
+	for button in GEOMETRY.BUTTONS:
+		var key := str(button["key"])
+		if not keys.has(key):
+			keys.append(key)
+	return keys
+
+
+func _move_focus(direction: Vector2) -> void:
+	## Navigation spatiale sur les rectangles courants : le layout éditable
+	## déplace les boutons sans casser l'ordre de tabulation.
+	var keys := _focus_keys()
+	var current := _hover_key if keys.has(_hover_key) else ""
+	if current.is_empty():
+		_set_focus("continue" if keys.has("continue") else str(keys[0]))
+		return
+	var origin := _rect_for(current).get_center()
+	var best_key := ""
+	var best_score := INF
+	for key in keys:
+		if key == current:
+			continue
+		var rect := _rect_for(key)
+		if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+			continue
+		var delta := rect.get_center() - origin
+		var primary := delta.dot(direction)
+		if primary <= 0.5:
+			continue
+		var perpendicular := absf(delta.x * direction.y - delta.y * direction.x)
+		# Un voisin presque à la même hauteur ne compte pas comme un voisin
+		# vertical : sinon ↑ depuis Trophées choisit Continuer (15 px plus haut)
+		# au lieu de Records.
+		if primary < perpendicular * 0.5:
+			continue
+		var score := primary + perpendicular * 2.0
+		if score < best_score:
+			best_score = score
+			best_key = str(key)
+	if not best_key.is_empty():
+		_set_focus(best_key)
+
+
+func _set_focus(key: String, play_sound: bool = true) -> void:
+	if key == _hover_key:
+		return
+	_hover_key = key
+	if play_sound and not key.is_empty():
+		Audio.play_sfx(3)
+	queue_redraw()
+
+
+func _confirm_focus() -> void:
+	var keys := _focus_keys()
+	if _hover_key.is_empty() or not keys.has(_hover_key):
+		_hover_key = "continue" if keys.has("continue") else str(keys[0])
+	if _hover_key.is_empty():
+		return
+	_activate(_hover_key)
+	queue_redraw()
+
+
+func _activate(key: String) -> void:
+	match key:
+		"continue":
+			continue_requested.emit()
+		"trophies":
+			trophies_requested.emit()
+		"settings":
+			settings_requested.emit()
+		"info":
+			_status_timer = GEOMETRY.STATUS_DURATION
+		"records":
+			records_requested.emit()
+			Audio.play_sfx(2)
 
 
 func _update_hover(position: Vector2) -> void:
@@ -194,12 +370,8 @@ func _update_hover(position: Vector2) -> void:
 func _key_at(position: Vector2) -> String:
 	for button in GEOMETRY.BUTTONS:
 		var key := str(button["key"])
-		if GEOMETRY.rect_for(key).has_point(position):
+		if _rect_for(key).has_point(position):
 			return key
-	if LANG_RECT.has_point(position):
-		return "lang"
-	if RECORDS_RECT.has_point(position):
-		return "records"
 	return ""
 
 
@@ -218,19 +390,5 @@ func _end_press(position: Vector2) -> void:
 	_pressed_key = ""
 	if pressed.is_empty() or _key_at(position) != pressed:
 		return
-	match pressed:
-		"continue":
-			continue_requested.emit()
-		"trophies":
-			trophies_requested.emit()
-		"settings":
-			settings_requested.emit()
-		"info":
-			_status_timer = GEOMETRY.STATUS_DURATION
-		"lang":
-			Localizer.cycle_language()
-			Audio.play_sfx(2)
-		"records":
-			records_requested.emit()
-			Audio.play_sfx(2)
+	_activate(pressed)
 	queue_redraw()

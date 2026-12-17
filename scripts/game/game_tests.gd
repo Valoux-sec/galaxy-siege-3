@@ -34,6 +34,75 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Source unique du tirage du tileset de sol (`Galaxy.recreateTextures`).
 const TILESETS := preload("res://scripts/generators/palettes.gd")
 const GAME_VIEW := preload("res://scripts/game/game_view.gd")
+const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
+const FARM_ALERTS := preload("res://scripts/game/farm_alerts.gd")
+
+
+## Enregistre les primitives du HUD sans rendre d'image : vérifie que le
+## compteur de cristaux, la jauge, le bouton rouge et le panneau de fin sont
+## dessinés en rectangles et polygones à coins vifs, sans texture ni cercle.
+class HudDrawRecorder:
+	var rects: Array = []
+	var polygons: Array = []
+	var strings: Array = []
+	var textures := 0
+	## Textures dessinées hors transformation locale : le HUD ne doit en
+	## utiliser aucune (les seules textures du panneau de fin sont les modules,
+	## dessinés sous `draw_set_transform`).
+	var ui_textures := 0
+	var circles := 0
+	var arcs := 0
+	var transforms := 0
+	var _transformed := false
+
+	func draw_rect(rect: Rect2, color: Color, filled: bool = true,
+			width: float = -1.0, _antialiased: bool = false) -> void:
+		rects.append({"rect": rect, "color": color, "filled": filled,
+			"width": width})
+
+	func draw_colored_polygon(points: PackedVector2Array, color: Color) -> void:
+		polygons.append({"points": points, "color": color})
+
+	func draw_string(font: Font, position: Vector2, text: String,
+			alignment: int = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0,
+			font_size: int = 16, modulate: Color = Color.WHITE) -> void:
+		strings.append({"font": font, "position": position, "text": text,
+			"alignment": alignment, "width": width, "font_size": font_size,
+			"color": modulate})
+
+	func draw_string_outline(_font: Font, _position: Vector2, _text: String,
+			_alignment: int = HORIZONTAL_ALIGNMENT_LEFT, _width: float = -1.0,
+			_font_size: int = 16, _size: int = 1,
+			_modulate: Color = Color.WHITE) -> void:
+		pass
+
+	func draw_multiline_string(_font: Font, _position: Vector2, _text: String,
+			_alignment: int = HORIZONTAL_ALIGNMENT_LEFT, _width: float = -1.0,
+			_font_size: int = 16, _max_lines: int = -1,
+			_modulate: Color = Color.WHITE) -> void:
+		pass
+
+	func draw_texture_rect(_texture: Texture2D, _rect: Rect2, _tile: bool,
+			_modulate: Color = Color.WHITE) -> void:
+		textures += 1
+		if not _transformed:
+			ui_textures += 1
+
+	func draw_circle(_position: Vector2, _radius: float, _color: Color,
+			_filled: bool = true, _width: float = -1.0,
+			_antialiased: bool = false) -> void:
+		circles += 1
+
+	func draw_arc(_center: Vector2, _radius: float, _start_angle: float,
+			_end_angle: float, _point_count: int, _color: Color,
+			_width: float = -1.0, _antialiased: bool = false) -> void:
+		arcs += 1
+
+	func draw_set_transform(position: Vector2, rotation: float = 0.0,
+			scale: Vector2 = Vector2.ONE) -> void:
+		transforms += 1
+		_transformed = not (position.is_zero_approx()
+			and is_zero_approx(rotation) and scale.is_equal_approx(Vector2.ONE))
 
 
 func run() -> Dictionary:
@@ -70,6 +139,8 @@ func run() -> Dictionary:
 	_test_assets()
 	await _test_hud_scaling()
 	await _test_world_resolution()
+	await _test_wide_panels()
+	await _test_reward_navigation()
 	_test_render_golden_metric()
 	_test_hd_turret_l1_model()
 	_test_hd_turret_l2_model()
@@ -2515,45 +2586,56 @@ func _test_assets() -> void:
 	_end()
 
 	_start("ressources graphiques de partie")
-	var required := [26, 32, 50, 82, 84, 100, 117, 118, 131]
+	var required := [26, 32, 50, 82, 84, 100, 117, 118]
 	for texture_id in required:
 		var texture := HangarAssets.texture(int(texture_id))
 		_check("texture %d" % texture_id, texture != null)
-	# Le PNG HD du bouton retour est bien plus grand que son rectangle.
-	# Le HUD doit l'ajuster au cadre, sinon l'image déborde et paraît trop grande.
-	var back_texture: Texture2D = HangarAssets.texture(HUD_GEOMETRY.BACK_TEXTURE)
-	var back_rect := HUD_GEOMETRY.back_rect()
-	# Même rectangle que celui utilisé par le dessin du HUD.
-	var back_image := GAME_HUD_SKIN.button_image_rect(back_texture, back_rect)
-	_check("bouton retour ajusté au rectangle",
-		back_texture != null and back_rect.encloses(back_image)
-		and back_image.get_center().is_equal_approx(back_rect.get_center()),
-		"%s / %s" % [back_image, back_rect])
-	var back_ratio := back_image.size.x / maxf(back_image.size.y, 0.001)
-	_check("bouton retour sans déformation", is_equal_approx(back_ratio, 70.0 / 60.0),
-		"ratio %.4f" % back_ratio)
-	var back_halo := GAME_HUD_SKIN.back_halo_radius(back_rect)
-	_check("halo du bouton retour dans son rectangle",
-		back_halo * 2.0 <= minf(back_rect.size.x, back_rect.size.y),
-		"halo %.1f / rect %s" % [back_halo, back_rect.size])
-	# Les boutons du panneau de fin utilisent le même contrat de taille.
-	var win_btn_texture := HangarAssets.texture(HUD_GEOMETRY.WIN_BTN_ANIM)
-	var win_ok_rect := HUD_GEOMETRY.win_ok_rect()
-	var win_ok_image := GAME_HUD_SKIN.button_image_rect(win_btn_texture, win_ok_rect)
-	_check("bouton OK dans son rectangle",
-		win_btn_texture != null and win_ok_rect.encloses(win_ok_image),
-		"%s / %s" % [win_ok_image, win_ok_rect])
-	for center in [HUD_GEOMETRY.win_reward_btn_left(), HUD_GEOMETRY.win_reward_btn_right()]:
-		var reward_rect := HUD_GEOMETRY.reward_btn_rect(center)
-		var reward_image := GAME_HUD_SKIN.button_image_rect(win_btn_texture, reward_rect)
-		_check("bouton de récompense dans son rectangle",
-			win_btn_texture != null and reward_rect.encloses(reward_image),
-			"%s / %s" % [reward_image, reward_rect])
-	# La jauge globale fournie remplace les trois petits sprites 112/113/114.
-	var fuel_reserve := HangarAssets.fuel_reserve_art()
-	_check("jauge de carburant fournie", fuel_reserve != null
-		and fuel_reserve.get_size().is_equal_approx(Vector2(864, 1152)),
-		str(fuel_reserve.get_size()) if fuel_reserve != null else "aucune")
+	# Les quatre éléments du HUD passent par leurs vraies fonctions de dessin
+	# (contrôleur réel), enregistrées sans rendu : rectangles et polygones à
+	# coins vifs, aucune texture de HUD, aucun cercle ni arc.
+	var hud_controller := _controller(ShipState.create_demo(catalog))
+	var crystal_recorder := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_crystals(crystal_recorder, hud_controller)
+	var crystal_rect := HUD_GEOMETRY.CRYSTAL_PANEL_RECT
+	_check("compteur de cristaux à coins vifs",
+		crystal_recorder.textures == 0 and crystal_recorder.circles == 0
+		and crystal_recorder.arcs == 0 and crystal_recorder.polygons.size() >= 4
+		and crystal_recorder.rects.size() >= 5
+		and (crystal_recorder.rects[0]["rect"] as Rect2) == crystal_rect,
+		"rects %d / polygones %d / textures %d" % [crystal_recorder.rects.size(),
+			crystal_recorder.polygons.size(), crystal_recorder.textures])
+	var crystal_expected := str(hud_controller.crystals_display())
+	_check("compteur de cristaux : texte inchangé",
+		crystal_recorder.strings.size() == 1
+		and str(crystal_recorder.strings[0]["text"]) == crystal_expected
+		and (crystal_recorder.strings[0]["position"] as Vector2).is_equal_approx(
+			HUD_GEOMETRY.CRYSTAL_TEXT_POSITION)
+		and is_equal_approx(float(crystal_recorder.strings[0]["width"]),
+			HUD_GEOMETRY.CRYSTAL_TEXT_WIDTH)
+		and int(crystal_recorder.strings[0]["alignment"]) == HORIZONTAL_ALIGNMENT_RIGHT
+		and int(crystal_recorder.strings[0]["font_size"]) == HUD_GEOMETRY.CRYSTAL_TEXT_SIZE
+		and (crystal_recorder.strings[0]["color"] as Color) == HUD_GEOMETRY.CRYSTAL_TEXT_COLOR,
+		str(crystal_recorder.strings))
+	_check("compteur de cristaux dans le coin droit",
+		crystal_rect.position.x > 600.0 and crystal_rect.end.x <= App.STAGE_SIZE.x
+		and crystal_rect.position.y >= 0.0 and crystal_rect.end.y <= 48.0
+		and crystal_rect.has_point(HUD_GEOMETRY.CRYSTAL_ICON_POSITION)
+		and crystal_rect.has_point(HUD_GEOMETRY.CRYSTAL_TEXT_POSITION),
+		"%s" % crystal_rect)
+	# La jauge de carburant passe aussi par `_draw_fuel` (ratio du vaisseau).
+	var fuel_recorder := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_fuel(fuel_recorder, hud_controller, 0.0)
+	_check("jauge de carburant à coins vifs",
+		fuel_recorder.textures == 0 and fuel_recorder.circles == 0
+		and fuel_recorder.arcs == 0 and fuel_recorder.rects.size() >= 12
+		and fuel_recorder.polygons.is_empty(),
+		"rects %d / textures %d" % [fuel_recorder.rects.size(), fuel_recorder.textures])
+	var fuel_letters := ""
+	for entry in fuel_recorder.strings:
+		fuel_letters += str(entry["text"])
+	_check("jauge de carburant : repères F et E",
+		fuel_recorder.strings.size() == 2 and fuel_letters == "FE",
+		fuel_letters)
 	var fuel_rect := HUD_GEOMETRY.fuel_reserve_rect()
 	var fuel_visible := HUD_GEOMETRY.fuel_reserve_visible_rect()
 	var fuel_window := HUD_GEOMETRY.fuel_reserve_window()
@@ -2580,6 +2662,76 @@ func _test_assets() -> void:
 		fuel_low_color.r > 0.9 and fuel_low_color.g < 0.4
 		and fuel_normal_color == HUD_GEOMETRY.FUEL_RESERVE_FILL_COLOR,
 		"%s / %s" % [fuel_low_color, fuel_normal_color])
+	# Bouton rouge d'extraction : icône de sortie vectorielle, sans cercle.
+	var back_rect := HUD_GEOMETRY.back_rect()
+	var back_recorder := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_back_button(back_recorder, Vector2(8, 8), false)
+	var hover_recorder := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_back_button(hover_recorder, back_rect.get_center(), false)
+	var press_recorder := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_back_button(press_recorder, back_rect.get_center(), true)
+	var press_rect := GAME_HUD_SKIN.back_button_rect(back_rect, true)
+	var back_icon := GAME_HUD_SKIN.back_icon_rect(back_rect)
+	_check("bouton retour à coins vifs",
+		back_recorder.textures == 0 and back_recorder.circles == 0
+		and back_recorder.arcs == 0 and back_recorder.rects.size() >= 6
+		and back_recorder.polygons.size() >= 1 and back_recorder.strings.is_empty()
+		and hover_recorder.textures == 0 and hover_recorder.circles == 0
+		and hover_recorder.rects.size() > back_recorder.rects.size()
+		and press_recorder.textures == 0 and press_recorder.circles == 0
+		and press_recorder.polygons.size() >= 1
+		and back_rect.encloses(back_icon)
+		and back_icon.get_center().is_equal_approx(back_rect.get_center())
+		and back_rect.encloses(press_rect) and press_rect.encloses(back_icon)
+		and press_rect.size.x < back_rect.size.x and press_rect.size.y < back_rect.size.y
+		and press_rect.get_center().is_equal_approx(back_rect.get_center()),
+		"rects %d / appui %s / icône %s" % [back_recorder.rects.size(),
+			press_rect, back_icon])
+	# Panneau de fin sans récompense : cadre, titre, stats et bouton OK réels.
+	var win_controller := _controller(ShipState.create_demo(catalog))
+	win_controller.state.level_number = 3
+	win_controller.state.time_frames = 7540
+	win_controller.state.reward_crystals = 25
+	if not win_controller.state.win():
+		win_controller.state.phase = GameState.Phase.WON
+	if win_controller.ship.source_state != null:
+		win_controller.ship.source_state.pending_reward = {"grabber": 2}
+	var panel_geom = WIN_PANEL.defaults()
+	var panel_frame: Rect2 = GAME_HUD_SKIN.end_panel_frame_rect(panel_geom)
+	var end_ok_recorder := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_end_panel(end_ok_recorder, end_ok_recorder, win_controller,
+		Vector2(8, 8), 0.0, [], "", null)
+	var panel_border_ok := false
+	for entry in end_ok_recorder.rects:
+		if (entry["rect"] as Rect2) == panel_frame and not bool(entry["filled"]):
+			panel_border_ok = true
+	var names_below_frame: bool = panel_geom.slots.size() >= 2 \
+		and panel_frame.end.y <= (panel_geom.slots[0]["name"] as Rect2).position.y \
+		and panel_frame.end.y <= (panel_geom.slots[1]["name"] as Rect2).position.y
+	_check("bouton OK et panneau de fin à coins vifs",
+		end_ok_recorder.textures == 0 and end_ok_recorder.circles == 0
+		and end_ok_recorder.arcs == 0 and end_ok_recorder.polygons.size() >= 1
+		and end_ok_recorder.strings.size() >= 5
+		and end_ok_recorder.rects.size() >= 12
+		and panel_border_ok and names_below_frame
+		and HUD_GEOMETRY.END_PANEL_FOOTER_HEIGHT <= panel_frame.size.y,
+		"rects %d / polygones %d / cadre %s" % [end_ok_recorder.rects.size(),
+			end_ok_recorder.polygons.size(), panel_frame])
+	# Deux récompenses : flèches et boutons restent vectoriels, les seules
+	# textures sont les aperçus de modules, dessinés sous transformation.
+	var end_rewards_recorder := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_end_panel(end_rewards_recorder, end_rewards_recorder,
+		win_controller, Vector2(8, 8), 0.0,
+		[{"type": 10, "level": 2}, {"type": 30, "level": 1}], "", null)
+	_check("panneau de fin à deux récompenses à coins vifs",
+		end_rewards_recorder.ui_textures == 0
+		and end_rewards_recorder.circles == 0 and end_rewards_recorder.arcs == 0
+		and end_rewards_recorder.polygons.size() >= 7
+		and end_rewards_recorder.strings.size() >= 8
+		and end_rewards_recorder.textures > 0,
+		"rects %d / polygones %d / textures UI %d / modules %d" % [
+			end_rewards_recorder.rects.size(), end_rewards_recorder.polygons.size(),
+			end_rewards_recorder.ui_textures, end_rewards_recorder.textures])
 	var layers := HangarAssets.module_layers(_catalog_state().get_ship_modules()[0], _catalog_state().get_ship_modules()[0].level)
 	_check("couches de module", not layers.is_empty())
 	# `base.png` est la base personnalisée du dépôt ; elle doit remplacer le
@@ -3563,9 +3715,8 @@ func _test_assets() -> void:
 
 func _test_hud_scaling() -> void:
 	_start("HUD à l'échelle")
-	var texture: Texture2D = HangarAssets.texture(HUD_GEOMETRY.BACK_TEXTURE)
 	var back_rect := HUD_GEOMETRY.back_rect()
-	var image := GAME_HUD_SKIN.button_image_rect(texture, back_rect)
+	var image := GAME_HUD_SKIN.back_button_rect(back_rect, false)
 	var sizes := [
 		{"name": "1280x720", "size": Vector2(1280, 720)},
 		{"name": "1920x1080", "size": Vector2(1920, 1080)},
@@ -3581,7 +3732,9 @@ func _test_hud_scaling() -> void:
 			image.size * stage.scale)
 		var screen_rect := Rect2(Vector2.ZERO, size)
 		_check("bouton retour dans son cadre à %s" % spec["name"],
-			texture != null and frame.grow(0.01).encloses(drawn),
+			frame.grow(0.01).encloses(drawn)
+			and drawn.position.is_equal_approx(frame.position)
+			and drawn.size.is_equal_approx(frame.size),
 			"image %s / cadre %s" % [drawn, frame])
 		_check("cadre retour dans l'écran à %s" % spec["name"],
 			screen_rect.grow(0.01).encloses(frame),
@@ -3589,12 +3742,12 @@ func _test_hud_scaling() -> void:
 		_check("bouton retour centré à %s" % spec["name"],
 			drawn.get_center().is_equal_approx(frame.get_center()),
 			"%s / %s" % [drawn.get_center(), frame.get_center()])
-		var press_frame := GAME_HUD_SKIN.back_press_rect(back_rect)
-		var press_image := GAME_HUD_SKIN.button_image_rect(texture, press_frame)
+		var press_frame := GAME_HUD_SKIN.back_button_rect(back_rect, true)
+		var press_image := press_frame
 		var pressed := Rect2(stage.position + press_image.position * stage.scale,
 			press_image.size * stage.scale)
 		_check("image appuyée dans son cadre à %s" % spec["name"],
-			texture != null and frame.grow(0.01).encloses(pressed),
+			frame.grow(0.01).encloses(pressed),
 			"image appuyée %s / cadre %s" % [pressed, frame])
 		_check("appui plus petit que le survol à %s" % spec["name"],
 			pressed.size.x < drawn.size.x and pressed.size.y < drawn.size.y,
@@ -3624,8 +3777,8 @@ func _test_hud_scaling() -> void:
 		_check("bouton retour réel dans son cadre à %s" % spec["name"],
 			real_frame.grow(0.01).encloses(real_drawn),
 			"image %s / cadre %s" % [real_drawn, real_frame])
-		var real_press_frame := GAME_HUD_SKIN.back_press_rect(back_rect)
-		var real_press_image := GAME_HUD_SKIN.button_image_rect(texture, real_press_frame)
+		var real_press_frame := GAME_HUD_SKIN.back_button_rect(back_rect, true)
+		var real_press_image := real_press_frame
 		var real_pressed := Rect2(
 			real_stage.position + real_press_image.position * real_stage.scale,
 			real_press_image.size * real_stage.scale)
@@ -3647,6 +3800,61 @@ func _test_hud_scaling() -> void:
 			"leaving=%s paused=%s" % [screen._leaving, screen._paused])
 		host.queue_free()
 		await get_tree().process_frame
+	# Mobile 20:9 : largeur logique étendue, échelle uniforme, HUD ancré aux
+	# bords réels du stage et bouton retour cliquable à sa position dessinée.
+	STAGE_LAYOUT.force_fill_width = true
+	var wide_host := Control.new()
+	wide_host.size = Vector2(2400, 1080)
+	add_child(wide_host)
+	var wide_screen := GameScreen.new()
+	wide_host.add_child(wide_screen)
+	wide_screen.setup({"state": ShipState.create_default(catalog), "renderMode": true})
+	wide_screen.set_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var wide_stage := wide_screen._stage
+	var wide_info := wide_screen.debug_render_info()
+	var wide_logical: Array = wide_info["stageLogical"]
+	var wide_scale: Array = wide_info["stageScale"]
+	_check("mobile 20:9 : stage étendu sans étirement",
+		wide_stage != null
+		and is_equal_approx(float(wide_logical[0]), 2400.0 / 2.25)
+		and is_equal_approx(float(wide_logical[1]), 480.0)
+		and is_equal_approx(float(wide_scale[0]), float(wide_scale[1]))
+		and is_equal_approx(float(wide_scale[0]), 2.25),
+		"%s / %s" % [str(wide_logical), str(wide_scale)])
+	if wide_stage != null:
+		var wide_back: Rect2 = wide_screen.ui.back_rect()
+		var wide_frame := Rect2(wide_stage.position + wide_back.position * wide_stage.scale,
+			wide_back.size * wide_stage.scale)
+		var wide_screen_rect := Rect2(Vector2.ZERO, Vector2(2400, 1080))
+		_check("mobile 20:9 : bouton retour ancré au bord droit",
+			wide_screen_rect.grow(0.01).encloses(wide_frame)
+			and wide_back.end.x <= float(wide_logical[0]) - 4.0
+			and wide_back.position.x > 820.0,
+			"%s / %s" % [wide_back, str(wide_logical)])
+		var wide_ok: Rect2 = wide_screen.ui.win_ok_rect()
+		var wide_gutter := (float(wide_logical[0]) - 820.0) * 0.5
+		_check("mobile 20:9 : bouton OK centré sur le panneau",
+			is_equal_approx(wide_ok.get_center().x,
+				GameUI.WIN_OK_RECT.get_center().x + wide_gutter),
+			str(wide_ok))
+		var wide_motion := InputEventMouseMotion.new()
+		wide_motion.position = wide_frame.get_center()
+		wide_screen._gui_input(wide_motion)
+		_check("mobile 20:9 : survol retour réel",
+			wide_screen._ui_hover == "back", wide_screen._ui_hover)
+		var wide_click := InputEventMouseButton.new()
+		wide_click.button_index = MOUSE_BUTTON_LEFT
+		wide_click.pressed = true
+		wide_click.position = wide_frame.get_center()
+		wide_screen._gui_input(wide_click)
+		_check("mobile 20:9 : clic retour réel",
+			wide_screen._leaving and not wide_screen._paused,
+			"leaving=%s paused=%s" % [wide_screen._leaving, wide_screen._paused])
+	wide_host.queue_free()
+	await get_tree().process_frame
+	STAGE_LAYOUT.force_fill_width = false
 	_end()
 
 
@@ -3662,8 +3870,15 @@ func _test_world_resolution() -> void:
 			"farm": false, "world": Vector2i(1920, 1080), "cap": 4.0},
 		{"name": "Faille 1920 x 1080", "size": Vector2(1920, 1080),
 			"farm": true, "world": Vector2i(1312, 768), "cap": 1.6},
+		{"name": "campagne mobile 20:9", "size": Vector2(2400, 1080),
+			"farm": false, "world": Vector2i(2400, 1080), "cap": 4.0,
+			"fill": true, "logical": 2400.0 / 2.25},
+		{"name": "Faille mobile 20:9", "size": Vector2(2400, 1080),
+			"farm": true, "world": Vector2i(1707, 768), "cap": 1.6,
+			"fill": true, "logical": 2400.0 / 2.25},
 	]
 	for spec in specs:
+		STAGE_LAYOUT.force_fill_width = bool(spec.get("fill", false))
 		var host := Control.new()
 		host.size = spec["size"]
 		add_child(host)
@@ -3685,9 +3900,333 @@ func _test_world_resolution() -> void:
 		_check("%s : plafond %.1f" % [spec["name"], spec["cap"]],
 			is_equal_approx(float(info["worldScaleCap"]), float(spec["cap"])),
 			str(info["worldScaleCap"]))
+		var logical: Array = info["stageLogical"]
+		var expected_logical := float(spec.get("logical", 820.0))
+		var gutter := maxf(0.0, (expected_logical - 820.0) * 0.5)
+		_check("%s : largeur logique %.2f" % [spec["name"], expected_logical],
+			is_equal_approx(float(logical[0]), expected_logical)
+			and is_equal_approx(float(logical[1]), 480.0)
+			and is_equal_approx(float(info["worldGutter"]), gutter)
+			and screen.view != null
+			and is_equal_approx(screen.view.backdrop_margin, gutter)
+			and is_equal_approx(screen.view.position.x, gutter),
+			"%s / %s" % [str(logical), str(info["worldGutter"])])
 		host.queue_free()
 		await get_tree().process_frame
+	STAGE_LAYOUT.force_fill_width = false
 	_end()
+
+
+func _test_wide_panels() -> void:
+	## Mobile 20:9 : panneaux de fin, cartes de récompense, extraction Faille et
+	## alertes de bord dans le stage étendu (repère décalé du cadre 820).
+	_start("panneaux étendus 20:9")
+	STAGE_LAYOUT.force_fill_width = true
+	var logical := Vector2(2400.0 / 2.25, 480.0)
+	var gutter := (logical.x - 820.0) * 0.5
+	var wide_save := "user://game_wide_panels_test.json"
+	# Campagne : deux cartes de récompense centrées sur le panneau.
+	var host := Control.new()
+	host.size = Vector2(2400, 1080)
+	add_child(host)
+	var screen := GameScreen.new()
+	host.add_child(screen)
+	screen.setup({"state": _default_state(), "renderMode": true, "savePath": wide_save})
+	screen.set_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if screen.controller == null:
+		_check("écran campagne 20:9 prêt", false, "contrôleur absent")
+	else:
+		screen.controller.environment.resources.clear()
+		screen.controller.state.win()
+		var options: Array = screen.get("_reward_options")
+		_check("campagne 20:9 : deux cartes proposées", options.size() == 2, str(options.size()))
+		if options.size() == 2:
+			var card_left: Rect2 = screen.ui.reward_card_screen_rect(0, 2)
+			var card_right: Rect2 = screen.ui.reward_card_screen_rect(1, 2)
+			var base_left := GameUI.reward_card_rect(0, 2)
+			var base_right := GameUI.reward_card_rect(1, 2)
+			_check("campagne 20:9 : cartes décalées avec le panneau",
+				is_equal_approx(card_left.position.x, base_left.position.x + gutter)
+				and is_equal_approx(card_right.position.x, base_right.position.x + gutter)
+				and card_left.position.x >= 0.0 and card_right.end.x <= logical.x,
+				"%s / %s" % [card_left, card_right])
+			screen._update_ui_hover(card_right.get_center())
+			_check("campagne 20:9 : survol carte droite",
+				str(screen.get("_ui_hover")) == "reward:1", str(screen.get("_ui_hover")))
+			screen._update_ui_hover(card_left.get_center())
+			_check("campagne 20:9 : survol carte gauche",
+				str(screen.get("_ui_hover")) == "reward:0", str(screen.get("_ui_hover")))
+			screen._begin_pointer(card_right.get_center())
+			_check("campagne 20:9 : clic carte droite validé",
+				bool(screen.get("_outcome_claimed")), "récompense non réclamée")
+	host.queue_free()
+	await get_tree().process_frame
+	# Faille : extraction, légende, bouton de fin et alertes de bord.
+	host = Control.new()
+	host.size = Vector2(2400, 1080)
+	add_child(host)
+	screen = GameScreen.new()
+	host.add_child(screen)
+	screen.setup({"state": ShipState.create_demo(catalog), "renderMode": true,
+		"savePath": wide_save, "farm": true, "farmSeed": 12345})
+	screen.set_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if screen.controller == null or screen.controller.enemies == null \
+			or screen.controller.enemies.farm == null:
+		_check("écran Faille 20:9 prêt", false, "Faille absente")
+	else:
+		var farm = screen.controller.enemies.farm
+		farm.phase = "active"
+		farm.wave = 1
+		farm.timer = 60.0
+		var back: Rect2 = screen.ui.back_rect()
+		var caption: Rect2 = screen.ui.farm_extract_caption_screen_rect()
+		_check("Faille 20:9 : légende d'extraction près du bouton",
+			caption.position.x >= 0.0 and caption.end.x <= back.position.x
+			and not caption.intersects(back) and back.end.x <= logical.x,
+			"%s / %s" % [caption, back])
+		screen._update_ui_hover(back.get_center())
+		_check("Faille 20:9 : survol extraction",
+			str(screen.get("_ui_hover")) == "farm_extract", str(screen.get("_ui_hover")))
+		screen._begin_pointer(back.get_center())
+		_check("Faille 20:9 : premier clic demande confirmation",
+			int(screen.get("_farm_confirm_frames")) > 0 and screen.ui.farm_confirm)
+		screen._begin_pointer(back.get_center())
+		_check("Faille 20:9 : second clic extrait",
+			screen.controller.state.is_finished()
+			and not screen.controller.farm_result.is_empty(),
+			str(screen.controller.farm_result))
+		var ok_rect: Rect2 = screen.ui.win_ok_rect()
+		screen._update_ui_hover(ok_rect.get_center())
+		_check("Faille 20:9 : survol bouton de fin",
+			str(screen.get("_ui_hover")) == "end", str(screen.get("_ui_hover")))
+		screen._begin_pointer(ok_rect.get_center())
+		_check("Faille 20:9 : clic bouton de fin quitte",
+			bool(screen.get("_leaving")), "sortie non déclenchée")
+		# Alertes de bord : fenêtre visible centrée dans le stage étendu.
+		var camera: Vector2 = screen.controller.camera
+		var profile := {"id": "audit_wide", "bounds": 12.0, "hpBase": 1,
+			"role": "alien", "size": 1}
+		var above := EnemyAlien.new()
+		above.setup_from_profile(profile, camera + Vector2(410, -40), 1)
+		screen.controller.enemies.enemies.append(above)
+		var alerts := FARM_ALERTS.collect(screen.controller, logical, Vector2(gutter, 0.0))
+		var top_entry: Dictionary = alerts["top"]
+		var anchor := FARM_ALERTS.alert_anchor("top", top_entry, logical, 120.0)
+		var bottom_anchor := FARM_ALERTS.alert_anchor("bottom", top_entry, logical, 120.0, back)
+		_check("Faille 20:9 : alerte haute centrée sur le stage",
+			int(top_entry["enemies"]) == 1
+			and absf(anchor.x - logical.x * 0.5) <= 80.0
+			and is_equal_approx(anchor.y, 112.0),
+			"%s / %s" % [str(top_entry), str(anchor)])
+		_check("Faille 20:9 : alerte basse avant le bouton retour",
+			bottom_anchor.x + 60.0 < back.position.x
+			and bottom_anchor.x >= logical.x * 0.5 - 180.0,
+			"%s / %s" % [str(bottom_anchor), str(back)])
+	host.queue_free()
+	await get_tree().process_frame
+	for suffix in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(wide_save + suffix))
+	STAGE_LAYOUT.force_fill_width = false
+	_end()
+
+
+func _test_reward_navigation() -> void:
+	## Panneaux de fin : flèches/stick/croix choisissent une carte, Entrée ou A
+	## valident ; la souris garde le survol et ne laisse pas un focus clavier.
+	_start("navigation des récompenses")
+	var host := Control.new()
+	host.size = Vector2(App.STAGE_SIZE)
+	add_child(host)
+	var state := _default_state()
+	var screen := GameScreen.new()
+	host.add_child(screen)
+	screen.setup({"state": state, "renderMode": true})
+	screen.set_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("écran de récompense prêt", screen.controller != null)
+	if screen.controller == null:
+		host.queue_free()
+		await get_tree().process_frame
+		_end()
+		return
+	# B reprend la pause même quand le bouton Continuer a le focus.
+	screen.handle_app_pause()
+	_check("pause ouverte avec focus sur Continuer",
+		bool(screen.get("_paused"))
+		and get_viewport().gui_get_focus_owner() == screen.get("_pause_resume"))
+	get_viewport().push_input(_nav_joy_button(JOY_BUTTON_B))
+	await get_tree().process_frame
+	_check("B reprend la pause", not bool(screen.get("_paused"))
+		and get_viewport().gui_get_focus_owner() == screen)
+	screen.controller.environment.resources.clear()
+	screen.controller.state.win()
+	var options: Array = screen.get("_reward_options")
+	_check("deux cartes proposées", options.size() == 2, str(options.size()))
+	if options.size() != 2:
+		host.queue_free()
+		await get_tree().process_frame
+		_end()
+		return
+	_check("aucun focus clavier avant la saisie", not bool(screen.get("_end_focus_active")))
+	screen._gui_input(_nav_key(KEY_RIGHT, true))
+	_check("écho clavier ignoré", int(screen.get("_reward_focus")) == 0)
+	screen._gui_input(_nav_key(KEY_RIGHT))
+	_check("flèche droite sélectionne la seconde carte",
+		int(screen.get("_reward_focus")) == 1 and bool(screen.get("_end_focus_active")))
+	var second_center := screen.ui.reward_button_center(1, 2)
+	var second_button: Rect2 = WIN_PANEL.defaults().slots[1]["button"]
+	_check("surbrillance sur le bouton de la seconde carte",
+		screen.ui.mouse_position.is_equal_approx(second_center)
+		and second_center.is_equal_approx(second_button.get_center())
+		and GameUI.reward_button_rect(1, 2) == second_button
+		and second_button.has_point(screen.ui.mouse_position)
+		and str(screen.get("_ui_hover")) == "reward:1",
+		"%s / %s" % [screen.ui.mouse_position, second_center])
+	screen._gui_input(_nav_key(KEY_LEFT))
+	_check("flèche gauche revient à la première carte", int(screen.get("_reward_focus")) == 0)
+	screen._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 1.0))
+	_check("stick droit sélectionne la seconde carte", int(screen.get("_reward_focus")) == 1)
+	screen._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 0.9))
+	_check("stick maintenu ne répète pas", int(screen.get("_reward_focus")) == 1)
+	screen._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 0.0))
+	screen._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, -1.0))
+	_check("stick gauche revient à la première carte", int(screen.get("_reward_focus")) == 0)
+	screen._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 0.0))
+	var chosen: Dictionary = options[1]
+	screen._gui_input(_nav_joy_button(JOY_BUTTON_DPAD_RIGHT))
+	_check("croix droite sélectionne la seconde carte", int(screen.get("_reward_focus")) == 1)
+	screen._gui_input(_nav_joy_button(JOY_BUTTON_A, false))
+	_check("relâchement A sans validation", not bool(screen.get("_outcome_claimed")))
+	screen._gui_input(_nav_joy_button(JOY_BUTTON_A))
+	_check("A valide la carte sélectionnée", bool(screen.get("_outcome_claimed")))
+	_check("récompense de la seconde carte créditée",
+		ProgressRules.is_unlocked(screen.controller.ship.source_state,
+			int(chosen["type"]), int(chosen["level"])))
+	host.queue_free()
+	await get_tree().process_frame
+	# Deuxième écran : la souris ne laisse pas de focus clavier et Entrée valide
+	# la première carte par défaut.
+	host = Control.new()
+	host.size = Vector2(App.STAGE_SIZE)
+	add_child(host)
+	state = _default_state()
+	screen = GameScreen.new()
+	host.add_child(screen)
+	screen.setup({"state": state, "renderMode": true})
+	screen.set_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if screen.controller != null:
+		screen.controller.environment.resources.clear()
+		screen.controller.state.win()
+		var options_default: Array = screen.get("_reward_options")
+		if options_default.size() == 2:
+			var motion := InputEventMouseMotion.new()
+			motion.position = GameUI.reward_card_rect(1, 2).get_center()
+			screen._gui_input(motion)
+			_check("souris seule : pas de focus clavier", not bool(screen.get("_end_focus_active")))
+			var touch := InputEventScreenTouch.new()
+			touch.pressed = true
+			touch.position = Vector2(20, 20)
+			screen._gui_input(touch)
+			_check("toucher hors bouton efface la surbrillance",
+				not bool(screen.get("_end_focus_active"))
+				and str(screen.get("_ui_hover")) == ""
+				and screen.ui.mouse_position.is_equal_approx(
+					screen._to_stage(Vector2(20, 20))))
+			screen._gui_input(_nav_key(KEY_ENTER, true))
+			_check("Entrée en écho ignorée", not bool(screen.get("_outcome_claimed")))
+			screen._gui_input(_nav_key(KEY_ENTER))
+			var first: Dictionary = options_default[0]
+			_check("Entrée valide la première carte par défaut",
+				bool(screen.get("_outcome_claimed"))
+				and ProgressRules.is_unlocked(screen.controller.ship.source_state,
+					int(first["type"]), int(first["level"])))
+		else:
+			_check("second écran à deux cartes", false, str(options_default.size()))
+	else:
+		_check("second écran prêt", false)
+	host.queue_free()
+	await get_tree().process_frame
+	# Défaite : le bouton OK unique se valide aussi au joypad.
+	host = Control.new()
+	host.size = Vector2(App.STAGE_SIZE)
+	add_child(host)
+	state = _default_state()
+	screen = GameScreen.new()
+	host.add_child(screen)
+	screen.setup({"state": state, "renderMode": true})
+	screen.set_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if screen.controller != null:
+		var nav_save := "user://game_nav_focus_test.json"
+		screen.set("_save_path", nav_save)
+		screen.set("_render_mode", false)
+		screen.controller.state.lose("test_navigation")
+		await get_tree().process_frame
+		_check("défaite : focus rendu au panneau de fin",
+			get_viewport().gui_get_focus_owner() == screen)
+		screen.set("_render_mode", true)
+		screen._gui_input(_nav_joy_button(JOY_BUTTON_A))
+		_check("défaite : A valide le bouton OK",
+			bool(screen.get("_leaving"))
+			and screen.ui.mouse_position.is_equal_approx(GameUI.WIN_OK_RECT.get_center())
+			and str(screen.get("_ui_hover")) == "end")
+		for suffix in ["", ".bak", ".tmp"]:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(nav_save + suffix))
+	else:
+		_check("écran de défaite prêt", false)
+	host.queue_free()
+	await get_tree().process_frame
+	# B en vol fait la même action qu'Échap.
+	host = Control.new()
+	host.size = Vector2(App.STAGE_SIZE)
+	add_child(host)
+	state = _default_state()
+	screen = GameScreen.new()
+	host.add_child(screen)
+	screen.setup({"state": state, "renderMode": true})
+	screen.set_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if screen.controller != null:
+		screen.grab_focus()
+		get_viewport().push_input(_nav_joy_button(JOY_BUTTON_B))
+		_check("B en vol quitte la partie", bool(screen.get("_leaving")))
+	else:
+		_check("écran de vol prêt", false)
+	host.queue_free()
+	await get_tree().process_frame
+	_end()
+
+
+func _nav_key(code: int, echo: bool = false) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	event.echo = echo
+	return event
+
+
+func _nav_joy_button(button: int, pressed: bool = true) -> InputEventJoypadButton:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	return event
+
+
+func _nav_joy_axis(axis: int, value: float) -> InputEventJoypadMotion:
+	var event := InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	return event
 
 
 func _test_render_golden_metric() -> void:

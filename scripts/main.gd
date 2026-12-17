@@ -353,7 +353,7 @@ func _verify_and_quit() -> void:
 
 func _verify_ship_and_quit() -> void:
 	var report: Dictionary = load("res://scripts/ship/ship_tests.gd").new().run()
-	var output := App.absolute_path("docs/renders/hangar/verify-report.json")
+	var output := App.report_path("hangar/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:
@@ -544,7 +544,7 @@ func _verify_game_and_quit() -> void:
 	add_child(tests)
 	var report: Dictionary = await tests.run()
 	tests.queue_free()
-	var output := App.absolute_path("docs/renders/game/verify-report.json")
+	var output := App.report_path("game/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:
@@ -565,7 +565,7 @@ func _verify_enemies_and_quit() -> void:
 	# Suite synchrone : le nœud n'est jamais ajouté à l'arbre ; sans free()
 	# explicite, le nœud, son script et ses données restent vivants à la sortie.
 	tests.free()
-	var output := App.absolute_path("docs/renders/enemies/verify-report.json")
+	var output := App.report_path("enemies/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:
@@ -577,7 +577,7 @@ func _verify_enemies_and_quit() -> void:
 
 func _verify_audio_and_quit() -> void:
 	var report: Dictionary = load("res://scripts/audio/audio_tests.gd").new().run()
-	var output := App.absolute_path("docs/renders/audio/verify-report.json")
+	var output := App.report_path("audio/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:
@@ -594,7 +594,7 @@ func _verify_audio_and_quit() -> void:
 
 func _verify_progress_and_quit() -> void:
 	var report: Dictionary = load("res://scripts/progression/progress_tests.gd").new().run()
-	var output := App.absolute_path("docs/renders/progress/verify-report.json")
+	var output := App.report_path("progress/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:
@@ -614,7 +614,7 @@ func _verify_progress_and_quit() -> void:
 
 func _verify_screens_and_quit() -> void:
 	var report: Dictionary = load("res://scripts/menu/menu_tests.gd").new().run()
-	var output := App.absolute_path("docs/renders/screens/verify-report.json")
+	var output := App.report_path("screens/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:
@@ -633,7 +633,7 @@ func _verify_screens_and_quit() -> void:
 
 func _verify_ui_geometry_and_quit() -> void:
 	var report: Dictionary = load("res://scripts/ui/ui_geometry_tests.gd").new().run()
-	var output := App.absolute_path("docs/renders/screens/ui-geometry-report.json")
+	var output := App.report_path("screens/ui-geometry-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:
@@ -645,7 +645,7 @@ func _verify_ui_geometry_and_quit() -> void:
 
 func _verify_modules_and_quit() -> void:
 	var report: Dictionary = load("res://scripts/viewer/module_lab_tests.gd").new().run()
-	var output := App.absolute_path("docs/renders/modules/verify-report.json")
+	var output := App.report_path("modules/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:
@@ -657,7 +657,7 @@ func _verify_modules_and_quit() -> void:
 
 func _verify_generators_and_quit() -> void:
 	var report: Dictionary = load("res://scripts/generators/generator_batch.gd").verify()
-	var output := App.absolute_path("docs/renders/generators/verify-report.json")
+	var output := App.report_path("generators/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:

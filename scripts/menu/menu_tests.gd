@@ -10,6 +10,7 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const DETAILS_SKIN := preload("res://scripts/menu/details_skin.gd")
 const DETAILS_GEOMETRY := preload("res://scripts/menu/details_geometry.gd")
 const DETAILS_HUD_LAYOUT := preload("res://scripts/menu/details_hud_layout.gd")
+const MAIN_MENU_GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 const UX_TEXTS := preload("res://scripts/ux/ux_texts.gd")
 const UX_GUIDE := preload("res://scripts/ux/guide_model.gd")
 const UX_TOOLTIPS := preload("res://scripts/ux/tooltip_catalog.gd")
@@ -23,6 +24,7 @@ class DrawRecorder:
 	var draws: Array = []
 	var circles: Array = []
 	var strings: Array = []
+	var rects: Array = []
 	var _current := {
 		"position": Vector2.ZERO, "rotation": 0.0, "scale": Vector2.ONE,
 	}
@@ -41,9 +43,10 @@ class DrawRecorder:
 	func draw_circle(center: Vector2, radius: float, color: Color) -> void:
 		circles.append({"center": center, "radius": radius, "color": color})
 
-	func draw_rect(_rect: Rect2, _color: Color, _filled: bool = true,
-			_width: float = -1.0, _antialiased: bool = false) -> void:
-		pass
+	func draw_rect(rect: Rect2, color: Color, filled: bool = true,
+			width: float = -1.0, _antialiased: bool = false) -> void:
+		rects.append({"rect": rect, "color": color, "filled": filled,
+			"width": width})
 
 	func draw_line(_from: Vector2, _to: Vector2, _color: Color,
 			_width: float = -1.0, _antialiased: bool = false) -> void:
@@ -90,6 +93,7 @@ func run() -> Dictionary:
 	_test_layout()
 	_test_loading_screen()
 	_test_main_menu()
+	_test_main_menu_navigation()
 	_test_main_menu_backdrop()
 	_test_trophies()
 	_test_winroom()
@@ -146,8 +150,9 @@ func _test_routes() -> void:
 
 
 func _test_layout() -> void:
-	## Le stage doit remplir la largeur sur les formats proches, sans rogner le
-	## contenu ; les formats très différents conservent leurs proportions.
+	## Le stage doit remplir la largeur sur les formats proches et sur mobile,
+	## sans rogner le contenu ; les formats très différents conservent leurs
+	## proportions sur bureau.
 	_start("layout")
 	var stage := Control.new()
 	stage.size = Vector2(App.STAGE_SIZE)
@@ -168,13 +173,56 @@ func _test_layout() -> void:
 	STAGE_LAYOUT.apply(stage, Vector2(3440, 1440))
 	_check("ultra-large conserve les proportions",
 		stage.scale.is_equal_approx(Vector2.ONE * stage.scale.x))
+	STAGE_LAYOUT.force_fill_width = true
+	STAGE_LAYOUT.apply(stage, Vector2(2400, 1080))
+	_check("mobile 20:9 remplit toute la largeur", stage.position.is_zero_approx()
+		and is_equal_approx(stage.size.x * stage.scale.x, 2400.0)
+		and is_equal_approx(stage.size.y * stage.scale.y, 1080.0)
+		and stage.scale.x > stage.scale.y,
+		"%s / %s" % [stage.position, stage.scale])
+	STAGE_LAYOUT.force_fill_width = false
 	stage.free()
+	# Largeur logique étendue (hangar, partie, portail Faille) : au-delà de
+	# 16:9 + 8 %, l'échelle reste uniforme et le stage s'élargit.
+	var wide := Control.new()
+	wide.size = Vector2(App.STAGE_SIZE)
+	var logical := STAGE_LAYOUT.fit_extended(wide, Rect2(Vector2.ZERO, Vector2(1280, 720)))
+	_check("16:9 garde le cadrage commun",
+		logical.is_equal_approx(Vector2(App.STAGE_SIZE))
+		and is_equal_approx(wide.size.x * wide.scale.x, 1280.0)
+		and is_equal_approx(wide.size.y * wide.scale.y, 720.0),
+		"%s / %s" % [logical, wide.scale])
+	logical = STAGE_LAYOUT.fit_extended(wide, Rect2(Vector2.ZERO, Vector2(1536, 960)))
+	_check("16:10 étendu garde les proportions",
+		logical.is_equal_approx(Vector2(App.STAGE_SIZE))
+		and wide.scale.is_equal_approx(Vector2.ONE * wide.scale.x)
+		and is_equal_approx(wide.size.x * wide.scale.x, 1536.0),
+		"%s / %s" % [logical, wide.scale])
+	STAGE_LAYOUT.force_fill_width = true
+	logical = STAGE_LAYOUT.fit_extended(wide, Rect2(Vector2.ZERO, Vector2(2400, 1080)))
+	_check("mobile 20:9 étend la largeur logique sans étirer",
+		is_equal_approx(logical.x, 2400.0 / (1080.0 / 480.0))
+		and is_equal_approx(logical.y, 480.0)
+		and wide.scale.is_equal_approx(Vector2.ONE * 2.25)
+		and wide.position.is_zero_approx()
+		and is_equal_approx(wide.size.x * wide.scale.x, 2400.0)
+		and is_equal_approx(wide.size.y * wide.scale.y, 1080.0),
+		"%s / %s / %s" % [logical, wide.scale, wide.position])
+	STAGE_LAYOUT.force_fill_width = false
+	logical = STAGE_LAYOUT.fit_extended(wide, Rect2(Vector2.ZERO, Vector2(3440, 1440)))
+	_check("ultra-large étendu sans étirement",
+		wide.scale.is_equal_approx(Vector2.ONE * 3.0)
+		and is_equal_approx(logical.x, 3440.0 / 3.0)
+		and is_equal_approx(wide.size.x * wide.scale.x, 3440.0),
+		"%s / %s" % [logical, wide.scale])
+	wide.free()
 	_end()
 
 
 func _test_loading_screen() -> void:
 	## Vidéo de chargement : plein écran sans déformation, pas de lecture dans
-	## les suites, saut clavier/souris après le délai et Retour Android géré.
+	## les suites, saut clavier/souris après le délai, Retour Android géré et
+	## passage automatique au menu (signal `finished` ou délai de secours).
 	_start("loading")
 	var state := ShipState.create_default()
 	var screen := _instantiate("loading", state)
@@ -268,8 +316,13 @@ func _test_loading_screen() -> void:
 		_check("saut tactile dans la hiérarchie réelle",
 			bool(touch_screen.get("_finished")))
 		touch_host.free()
-	## Fin naturelle : `finished` route vers le menu principal.
-	_check("fin de vidéo vers le menu principal", _loading_finishes_to_menu(tree))
+	## Passage automatique : le signal `finished` route vers le menu principal,
+	## et le délai de secours fait de même sans aucune saisie.
+	var natural_ok := _loading_finishes_to_menu(tree, "finished")
+	var fallback_ok := _loading_finishes_to_menu(tree, "fallback")
+	_check("passage automatique vers le menu principal",
+		natural_ok and fallback_ok,
+		"fin=%s secours=%s" % [str(natural_ok), str(fallback_ok)])
 	_end()
 
 
@@ -291,9 +344,10 @@ func _mount_loading(tree: SceneTree) -> Dictionary:
 	return {"host": host, "screen": screen}
 
 
-func _loading_finishes_to_menu(tree: SceneTree) -> bool:
-	## Routeur réel : la fin de la vidéo doit ouvrir `main_menu`. L'hôte et
-	## l'état du routeur sont restaurés pour ne pas perturber les autres cas.
+func _loading_finishes_to_menu(tree: SceneTree, trigger: String = "finished") -> bool:
+	## Routeur réel : le signal `finished` ou le délai de secours doit ouvrir
+	## `main_menu`. L'hôte et l'état du routeur sont restaurés pour ne pas
+	## perturber les autres cas.
 	var host := Control.new()
 	host.name = "LoadingRouterHost"
 	host.size = Vector2(1280, 720)
@@ -312,7 +366,16 @@ func _loading_finishes_to_menu(tree: SceneTree) -> bool:
 	if Router.goto("loading"):
 		var screen := Router.current_screen
 		if screen != null:
-			screen.call("_finish")
+			if trigger == "fallback":
+				## Simule une durée écoulée supérieure à la fin de la vidéo : le
+				## délai de secours doit router sans attendre 10 s dans la suite.
+				screen.set("_started", true)
+				screen.set("_played_seconds", 999.0)
+				screen.call("_process", 0.0)
+			else:
+				var player := screen.get("_player") as VideoStreamPlayer
+				if player != null:
+					player.finished.emit()
 			ok = Router.current_route == "main_menu" \
 				and Router.current_screen != null \
 				and Router.current_screen.get_script() \
@@ -345,8 +408,153 @@ func _test_main_menu() -> void:
 	_check("état conservé", screen.call("get_state") == state)
 	_check("continuer vers le hangar", str(screen.call("continue_route")) == "hangar")
 	_check("overlay présent", screen.get("overlay") != null)
-	_check("quatre boutons", screen.get("overlay") != null
+	_check("cinq boutons", screen.get("overlay") != null
 		and _overlay_rects(screen.get("overlay")))
+	var overlay = screen.get("overlay")
+	if overlay != null:
+		var records_rect: Rect2 = overlay.call("_rect_for", "records")
+		var screen_rect := Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE))
+		_check("rectangles du menu : scène = JSON",
+			records_rect == MAIN_MENU_GEOMETRY.records_rect()
+			and (overlay.call("_all_rects") as Dictionary).size() == 5,
+			"%s / %s" % [records_rect, MAIN_MENU_GEOMETRY.records_rect()])
+		# Le vrai _draw doit dessiner le panneau et le libellé au même endroit
+		# que la zone cliquable.
+		var recorder := DrawRecorder.new()
+		var saved_target = overlay.get("draw_target")
+		var saved_hover = overlay.get("_hover_key")
+		overlay.set("draw_target", recorder)
+		overlay.set("_hover_key", "")
+		overlay.call("_draw")
+		overlay.set("draw_target", saved_target)
+		overlay.set("_hover_key", saved_hover)
+		var fill_ok := false
+		var border_ok := false
+		for entry in recorder.rects:
+			if (entry as Dictionary).get("rect", Rect2()) != records_rect:
+				continue
+			if bool((entry as Dictionary).get("filled", false)):
+				fill_ok = true
+			else:
+				border_ok = true
+		var label_draw: Dictionary = {}
+		for entry in recorder.strings:
+			if str((entry as Dictionary).get("text", "")) \
+					== MAIN_MENU_GEOMETRY.label_of("text:RECORDS"):
+				label_draw = entry
+				break
+		var label_ok := false
+		var label_aligned := false
+		var label_rect := Rect2()
+		var label_font := label_draw.get("font") as Font
+		if label_font != null:
+			var label_size := int(label_draw.get("font_size", 0))
+			var baseline: Vector2 = label_draw.get("position", Vector2.ZERO)
+			var ascent := label_font.get_ascent(label_size)
+			var descent := label_font.get_descent(label_size)
+			label_rect = Rect2(baseline.x, baseline.y - ascent,
+				float(label_draw.get("width", 0.0)), ascent + descent)
+			label_ok = label_size == MAIN_MENU_GEOMETRY.RECORDS_LABEL_SIZE \
+				and label_rect.position.y >= records_rect.position.y \
+				and label_rect.end.y <= records_rect.end.y \
+				and screen_rect.encloses(label_rect)
+			label_aligned = int(label_draw.get("alignment", -1)) \
+				== HORIZONTAL_ALIGNMENT_CENTER
+		_check("bouton records visible et dessiné dans l'écran",
+			screen_rect.encloses(records_rect) and fill_ok and border_ok
+			and label_ok and label_aligned,
+			"%s / %s / %s" % [records_rect, label_rect, label_draw.get("text", "")])
+		var fired := {"records": 0}
+		overlay.records_requested.connect(func() -> void: fired["records"] += 1)
+		var center := records_rect.get_center()
+		overlay.call("_begin_press", center)
+		overlay.call("_end_press", center)
+		_check("clic sur Records demande l'écran records",
+			int(fired["records"]) == 1
+			and str(overlay.call("_key_at", center)) == "records")
+		_check("pas de sélecteur de langue sur l'accueil",
+			str(overlay.call("_key_at", Vector2(760, 50))) == "")
+	_release(screen)
+	_end()
+
+
+func _test_main_menu_navigation() -> void:
+	## Menu principal : flèches, Entrée/Espace et joypad (croix, stick gauche, A)
+	## déplacent le halo et activent les mêmes boutons que la souris.
+	_start("main-menu navigation")
+	var state := ShipState.create_default()
+	var screen := _instantiate("main_menu", state)
+	if screen == null or screen.get("overlay") == null:
+		_check("overlay du menu présent", false)
+		_end()
+		return
+	var overlay = screen.get("overlay")
+	var fired := {"continue": 0, "settings": 0, "records": 0}
+	overlay.continue_requested.connect(func() -> void: fired["continue"] = int(fired["continue"]) + 1)
+	overlay.settings_requested.connect(func() -> void: fired["settings"] = int(fired["settings"]) + 1)
+	overlay.records_requested.connect(func() -> void: fired["records"] = int(fired["records"]) + 1)
+	overlay.set("_hover_key", "")
+	overlay._gui_input(_nav_key(KEY_ENTER))
+	_check("Entrée initiale active Continuer", str(overlay.get("_hover_key")) == "continue"
+		and int(fired["continue"]) == 1, str(fired))
+	overlay.set("_hover_key", "")
+	overlay._gui_input(_nav_key(KEY_LEFT))
+	_check("première flèche sélectionne Continuer", str(overlay.get("_hover_key")) == "continue")
+	overlay._gui_input(_nav_key(KEY_LEFT))
+	_check("gauche : Informations", str(overlay.get("_hover_key")) == "info")
+	overlay._gui_input(_nav_key(KEY_LEFT))
+	_check("gauche : Réglages", str(overlay.get("_hover_key")) == "settings")
+	overlay._gui_input(_nav_key(KEY_LEFT))
+	_check("gauche : Trophées", str(overlay.get("_hover_key")) == "trophies")
+	overlay._gui_input(_nav_key(KEY_UP))
+	_check("haut : Records", str(overlay.get("_hover_key")) == "records")
+	overlay._gui_input(_nav_key(KEY_DOWN))
+	_check("bas : Trophées", str(overlay.get("_hover_key")) == "trophies")
+	overlay._gui_input(_nav_key(KEY_RIGHT))
+	_check("droite : Réglages", str(overlay.get("_hover_key")) == "settings")
+	overlay._gui_input(_nav_key(KEY_RIGHT))
+	_check("droite : Informations", str(overlay.get("_hover_key")) == "info")
+	overlay._gui_input(_nav_key(KEY_RIGHT))
+	_check("droite : Continuer", str(overlay.get("_hover_key")) == "continue")
+	overlay._gui_input(_nav_key(KEY_LEFT))
+	overlay._gui_input(_nav_key(KEY_LEFT))
+	overlay._gui_input(_nav_key(KEY_ENTER, true))
+	_check("écho d'Entrée ignoré", int(fired["settings"]) == 0)
+	overlay._gui_input(_nav_key(KEY_ENTER))
+	_check("Entrée active Réglages", int(fired["settings"]) == 1)
+	overlay._gui_input(_nav_key(KEY_SPACE))
+	_check("Espace active Réglages", int(fired["settings"]) == 2)
+	var alt_enter := _nav_key(KEY_ENTER)
+	alt_enter.alt_pressed = true
+	overlay._gui_input(alt_enter)
+	_check("Alt+Entrée non consommé", int(fired["settings"]) == 2
+		and str(overlay.get("_hover_key")) == "settings")
+	overlay._gui_input(_nav_key(KEY_F11))
+	_check("F11 laisse le focus en place", str(overlay.get("_hover_key")) == "settings")
+	overlay.set("_hover_key", "continue")
+	overlay._gui_input(_nav_joy_button(JOY_BUTTON_DPAD_LEFT))
+	_check("croix gauche : Informations", str(overlay.get("_hover_key")) == "info")
+	overlay._gui_input(_nav_joy_button(JOY_BUTTON_DPAD_LEFT))
+	overlay._gui_input(_nav_joy_button(JOY_BUTTON_A, false))
+	_check("relâchement A sans activation", int(fired["settings"]) == 2)
+	overlay._gui_input(_nav_joy_button(JOY_BUTTON_A))
+	_check("A active Réglages", int(fired["settings"]) == 3)
+	overlay.set("_hover_key", "continue")
+	overlay.set("_stick_axes", Vector2.ZERO)
+	overlay.set("_stick_direction", Vector2i.ZERO)
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, -1.0))
+	_check("stick gauche : Informations", str(overlay.get("_hover_key")) == "info")
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, -0.9))
+	_check("stick maintenu ne répète pas", str(overlay.get("_hover_key")) == "info")
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 0.0))
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 1.0))
+	_check("stick droit : retour à Continuer", str(overlay.get("_hover_key")) == "continue")
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 0.0))
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_Y, -1.0))
+	_check("stick haut : Records", str(overlay.get("_hover_key")) == "records")
+	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_Y, 0.0))
+	overlay._gui_input(_nav_key(KEY_ENTER))
+	_check("Entrée active Records", int(fired["records"]) == 1, str(fired))
 	_release(screen)
 	_end()
 
@@ -494,6 +702,20 @@ func _test_secondary_screens() -> void:
 			continue
 		_check("couche interactive : %s" % route, screen.get("overlay") != null)
 		_release(screen)
+	# La langue se change uniquement dans les réglages.
+	var settings_screen := _instantiate("settings", state)
+	if settings_screen != null:
+		var settings_overlay = settings_screen.get("overlay")
+		if settings_overlay != null:
+			var previous_language := Localizer.language
+			var lang_center := SettingsOverlay.LANG_RECT.get_center()
+			settings_overlay.call("_begin_press", lang_center)
+			settings_overlay.call("_end_press", lang_center)
+			_check("réglages : le bouton langue change la langue",
+				Localizer.language != previous_language,
+				"%s -> %s" % [previous_language, Localizer.language])
+			Localizer._apply(previous_language, false)
+		_release(settings_screen)
 	# La flèche de retour a bougé de la scène d'origine vers le dessin HD :
 	# vérifier que la flèche et le libellé restent tous deux cliquables.
 	var details := _instantiate("details", state)
@@ -2497,7 +2719,7 @@ func _ux_placeholders(regex: RegEx, text: String) -> Array:
 func _test_ux_texts() -> void:
 	_start("textes UX")
 	var keys := UX_TEXTS.keys()
-	_check("textes UX : 84 clés exactement", keys.size() == 84, str(keys.size()))
+	_check("textes UX : 96 clés exactement", keys.size() == 96, str(keys.size()))
 	var aligned := true
 	var non_empty := true
 	var placeholders_ok := true
@@ -2532,7 +2754,7 @@ func _test_ux_texts() -> void:
 				if str(tip.get(field, "")).is_empty():
 					tips_ok = false
 	Localizer._apply(previous_language, false)
-	_check("infobulles : 15 clés complètes en EN/FR/RU", tip_keys.size() == 15 and tips_ok, str(tip_keys.size()))
+	_check("infobulles : 18 clés complètes en EN/FR/RU", tip_keys.size() == 18 and tips_ok, str(tip_keys.size()))
 	# Chaque clé déclarée est référencée par un script UX (ou générée par
 	# les boucles d'infobulles).
 	var sources := [
@@ -2594,7 +2816,7 @@ func _test_ux_guide_model() -> void:
 		UX_GUIDE.tutorial_steps("hangar", false).size() == 7
 		and UX_GUIDE.tutorial_steps("hangar", true).size() == 8
 		and UX_GUIDE.tutorial_steps("inconnu", false).is_empty())
-	_check("infobulles : 15 clés", UX_GUIDE.tooltip_keys().size() == 15)
+	_check("infobulles : 18 clés", UX_GUIDE.tooltip_keys().size() == 18)
 	_end()
 
 
@@ -2740,6 +2962,29 @@ func _test_ux_screens() -> void:
 	_end()
 
 
+func _nav_key(code: int, echo: bool = false) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	event.echo = echo
+	return event
+
+
+func _nav_joy_button(button: int, pressed: bool = true) -> InputEventJoypadButton:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	return event
+
+
+func _nav_joy_axis(axis: int, value: float) -> InputEventJoypadMotion:
+	var event := InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	return event
+
+
 func _instantiate(route: String, state: ShipState, extra: Dictionary = {}) -> Node:
 	var packed := load(str(SCENES[route])) as PackedScene
 	if packed == null:
@@ -2783,7 +3028,7 @@ func _cover_size(source: Vector2, target: Vector2) -> Vector2:
 
 func _overlay_rects(overlay) -> bool:
 	var rects: Array = overlay.call("button_rects")
-	if rects.size() != 4:
+	if rects.size() != 5:
 		return false
 	for rect in rects:
 		if rect == null or not (rect is Rect2) or (rect as Rect2).size.x <= 0.0:

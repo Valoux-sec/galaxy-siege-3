@@ -20,6 +20,15 @@ const BUTTONS := [
 	{"key": "records", "label": "text:RECORDS"},
 ]
 
+## Nœuds du layout éditable `MainMenuLayout` → clé de bouton.
+const LAYOUT_NODES := {
+	"CONTINUE_RECT": "continue",
+	"TROPHY_RECT": "trophies",
+	"SETTINGS_RECT": "settings",
+	"INFO_RECT": "info",
+	"RECORDS_RECT": "records",
+}
+
 
 ## Libellé : centré sur une boîte plus large que la zone cliquable.
 const LABEL_MARGIN_X := -24.0
@@ -31,8 +40,12 @@ const HALO_COLOR := Color(0.32, 0.92, 0.72, 0.24)
 const LABEL_COLOR_HOVERED := Color(0.86, 0.94, 1.0, 0.94)
 const LABEL_COLOR_IDLE := Color(0.86, 0.94, 1.0, 0.72)
 
-## Le libellé de langue est plus grand que les autres (11 au lieu de 9).
-const LANG_LABEL_SIZE := 11
+## Bouton Records : panneau à coins vifs, libellé centré (11 au lieu de 9).
+const RECORDS_FILL_COLOR := Color(0.05, 0.08, 0.12, 0.82)
+const RECORDS_BORDER_COLOR := Color(0.4, 0.82, 0.7, 0.55)
+const RECORDS_BORDER_COLOR_HOVERED := Color(0.4, 0.92, 0.78, 0.95)
+const RECORDS_BORDER_WIDTH := 1.0
+const RECORDS_LABEL_SIZE := 11
 
 ## Ligne de niveau : « Niveau <courant> / <final> ».
 const LEVEL_POSITION := Vector2(36, 448)
@@ -95,10 +108,6 @@ static func records_rect() -> Rect2:
 	return UIGeometry.rect("mainMenu", "RECORDS_RECT")
 
 
-static func lang_rect() -> Rect2:
-	return UIGeometry.rect("mainMenu", "LANG_RECT")
-
-
 ## Zone cliquable d'un bouton, par clé.
 static func rect_for(key: String) -> Rect2:
 	match key:
@@ -112,8 +121,6 @@ static func rect_for(key: String) -> Rect2:
 			return info_rect()
 		"records":
 			return records_rect()
-		"lang":
-			return lang_rect()
 	return Rect2()
 
 

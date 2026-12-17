@@ -99,19 +99,92 @@ func _run() -> void:
 	_check("cible VENDRE dans l'écran", hud_stage.encloses(HangarOverlay.SELL_RECT))
 	_check("bouton conteneurs dans le panneau de stock",
 		HangarOverlay.STOCK_PANEL_RECT.encloses(HangarOverlay.CONTAINER_RECT))
-	_check("compteurs du haut dans l'écran",
+	_check("compteurs du haut agrandis dans l'écran",
 		hud_stage.encloses(HangarOverlay.TOP_FUEL_RECT)
 		and hud_stage.encloses(HangarOverlay.TOP_CAPACITY_RECT)
 		and hud_stage.encloses(HangarOverlay.TOP_MODULES_RECT)
 		and hud_stage.encloses(HangarOverlay.SHIP_LEVEL_RECT)
 		and hud_stage.encloses(HangarOverlay.TOP_PLANET_RECT)
-		and hud_stage.encloses(HangarOverlay.CRYSTAL_RECT))
-	_check("compteurs du haut séparés",
+		and hud_stage.encloses(HangarOverlay.CRYSTAL_RECT)
+		and HangarOverlay.TOP_FUEL_RECT.size.y >= 40.0
+		and HangarOverlay.CRYSTAL_RECT.size.y >= 40.0
+		and HangarOverlay.SHIP_LEVEL_RECT.size.y >= 40.0
+		and HangarOverlay.TOP_PLANET_RECT.position.y >= HangarOverlay.TOP_FUEL_RECT.end.y)
+	var chip_rects := {
+		"fuel": HangarOverlay.TOP_FUEL_RECT,
+		"capacity": HangarOverlay.TOP_CAPACITY_RECT,
+		"modules": HangarOverlay.TOP_MODULES_RECT,
+		"ship_level": HangarOverlay.SHIP_LEVEL_CLICK_RECT,
+		"crystals": HangarOverlay.CRYSTAL_RECT,
+	}
+	var chip_failures: Array = []
+	for chip_key in ["fuel", "capacity", "modules", "ship_level", "crystals"]:
+		var chip_rect: Rect2 = chip_rects[chip_key]
+		var chip_center := chip_rect.get_center()
+		_overlay.call("_update_hover", chip_center)
+		var chip_tip: Dictionary = HangarOverlay.TOOLTIPS.get_tip(chip_key)
+		if str(_overlay.get("_hover_key")) != chip_key \
+				or chip_tip.is_empty() \
+				or str(chip_tip.get("use", "")).is_empty() \
+				or str(chip_tip.get("when", "")).is_empty() \
+				or str(chip_tip.get("gain", "")).is_empty():
+			chip_failures.append("%s survol" % chip_key)
+		_overlay.call("_begin_press", chip_center)
+		_overlay.call("_end_press", chip_center)
+		if str(_overlay.get("_pinned_tip_key")) != chip_key:
+			chip_failures.append("%s ouverture" % chip_key)
+		_overlay.call("_begin_press", chip_center)
+		_overlay.call("_end_press", chip_center)
+		if not str(_overlay.get("_pinned_tip_key")).is_empty():
+			chip_failures.append("%s fermeture" % chip_key)
+	var fuel_chip: Rect2 = chip_rects["fuel"]
+	_overlay.call("_begin_press", fuel_chip.get_center())
+	_overlay.call("_end_press", fuel_chip.get_center())
+	var crystals_chip: Rect2 = chip_rects["crystals"]
+	_overlay.call("_begin_press", crystals_chip.get_center())
+	_overlay.call("_end_press", crystals_chip.get_center())
+	if str(_overlay.get("_pinned_tip_key")) != "crystals":
+		chip_failures.append("changement de compteur")
+	var blank_point := Vector2(40, 470)
+	_overlay.call("_begin_press", blank_point)
+	_overlay.call("_end_press", blank_point)
+	if not str(_overlay.get("_pinned_tip_key")).is_empty():
+		chip_failures.append("fermeture au clic vide")
+	# Un clic dans l'infobulle épinglée la referme sans traverser jusqu'à la
+	# grille ni changer le module sélectionné.
+	var ship_modules: Array = _state.get_ship_modules()
+	if not ship_modules.is_empty():
+		var selected_module: ShipModule = ship_modules[0]
+		var module_point: Vector2 = _overlay.call("cell_center", selected_module.cell)
+		_overlay.call("_begin_press", module_point)
+		_overlay.call("_end_press", module_point)
+		if str(_overlay.get("selected_id")) != selected_module.id:
+			chip_failures.append("sélection module")
+		_overlay.call("_begin_press", fuel_chip.get_center())
+		_overlay.call("_end_press", fuel_chip.get_center())
+		var fuel_tip_rect: Rect2 = HangarOverlay.UX_KIT.tooltip_rect(fuel_chip,
+			HangarOverlay.TOOLTIPS.get_tip("fuel"), Vector2(App.STAGE_SIZE))
+		if fuel_tip_rect.size.x <= 0.0 or not hud_stage.encloses(fuel_tip_rect):
+			chip_failures.append("rectangle infobulle")
+		_overlay.call("_begin_press", fuel_tip_rect.get_center())
+		_overlay.call("_end_press", fuel_tip_rect.get_center())
+		if not str(_overlay.get("_pinned_tip_key")).is_empty():
+			chip_failures.append("fermeture infobulle")
+		if str(_overlay.get("selected_id")) != selected_module.id:
+			chip_failures.append("clic traversant l'infobulle")
+	else:
+		chip_failures.append("aucun module du vaisseau")
+	_overlay.set("selected_id", "")
+	_overlay.set("_pinned_tip_key", "")
+	_check("compteurs du haut séparés, agrandis et cliquables",
 		not HangarOverlay.TOP_FUEL_RECT.intersects(HangarOverlay.TOP_CAPACITY_RECT)
 		and not HangarOverlay.TOP_CAPACITY_RECT.intersects(HangarOverlay.TOP_MODULES_RECT)
 		and not HangarOverlay.TOP_MODULES_RECT.intersects(HangarOverlay.SHIP_LEVEL_RECT)
 		and not HangarOverlay.SHIP_LEVEL_RECT.intersects(HangarOverlay.CRYSTAL_RECT)
-		and not HangarOverlay.TOP_MODULES_RECT.intersects(HangarOverlay.CRYSTAL_RECT))
+		and not HangarOverlay.TOP_MODULES_RECT.intersects(HangarOverlay.CRYSTAL_RECT)
+		and not HangarOverlay.TOP_FUEL_RECT.intersects(HangarOverlay.FARM_RECT)
+		and chip_failures.is_empty(),
+		str(chip_failures))
 	_check("cible VENDRE sans recouvrement des commandes",
 		not HangarOverlay.SELL_RECT.intersects(HangarOverlay.SETTINGS_RECT)
 		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.SHOP_RECT)
@@ -124,8 +197,8 @@ func _run() -> void:
 		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.GRID_RECT))
 	_check("carte FAILLE mise en avant",
 		hud_stage.encloses(HangarOverlay.FARM_RECT)
-		and HangarOverlay.FARM_RECT.size.y >= HangarOverlay.TOP_FUEL_RECT.size.y * 2.0
-		and HangarOverlay.FARM_RECT.get_area() >= HangarOverlay.TOP_FUEL_RECT.get_area() * 2.5
+		and HangarOverlay.FARM_RECT.size.y >= HangarOverlay.TOP_FUEL_RECT.size.y + 10.0
+		and HangarOverlay.FARM_RECT.get_area() >= HangarOverlay.TOP_FUEL_RECT.get_area() * 1.5
 		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.STOCK_PANEL_RECT)
 		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.STORE_HUD_RECT)
 		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.TOP_FUEL_RECT)
@@ -1683,15 +1756,14 @@ func _run() -> void:
 		and str(max_overlay.status_hint(null).get("text", "")).contains("maximal"),
 		str(max_overlay.status_hint(null).get("text", "")))
 	max_overlay.set("_status_message", "")
-	var max_chip_point := HangarOverlay.SHIP_LEVEL_RECT.position + Vector2(24, 14)
+	var max_chip_point := HangarOverlay.SHIP_LEVEL_CLICK_RECT.get_center()
 	max_overlay.call("_begin_press", max_chip_point)
 	max_overlay.call("_end_press", max_chip_point)
-	var max_chip_hint := max_overlay.status_hint(null)
-	_check("pastille au niveau max : clic entier sans changement",
+	_check("pastille au niveau max : clic affiche l'info sans changement",
 		max_state.ship_level == ShipState.MAX_SHIP_LEVEL
-		and bool(max_chip_hint.get("error", false))
-		and str(max_chip_hint.get("text", "")).contains("maximal"),
-		str(max_chip_hint))
+		and str(max_overlay.get("_pinned_tip_key")) == "ship_level"
+		and not HangarOverlay.TOOLTIPS.get_tip("ship_level").is_empty(),
+		"%s / niv=%d" % [str(max_overlay.get("_pinned_tip_key")), max_state.ship_level])
 	max_overlay.free()
 	var level_two := level_state.add_module(10, 2, "store")
 	var install_two := level_state.place_from_store(level_two.id, Vector2i(3, 2))
@@ -1848,7 +1920,7 @@ func _run() -> void:
 	chip_overlay.size = Vector2(App.STAGE_SIZE)
 	add_child(chip_overlay)
 	chip_overlay.set_state(chip_state, "")
-	var chip_point := HangarOverlay.SHIP_LEVEL_RECT.position + Vector2(24, 14)
+	var chip_point := HangarOverlay.SHIP_LEVEL_CLICK_RECT.get_center()
 	var chip_press := InputEventMouseButton.new()
 	chip_press.button_index = MOUSE_BUTTON_LEFT
 	chip_press.pressed = true
@@ -1857,9 +1929,18 @@ func _run() -> void:
 	var chip_release := chip_press.duplicate() as InputEventMouseButton
 	chip_release.pressed = false
 	chip_overlay.call("_gui_input", chip_release)
-	_check("pastille entière : clic hors du bouton améliore le vaisseau",
-		chip_state.ship_level == 2 and chip_state.crystals == 0,
-		"niv=%d cristaux=%d" % [chip_state.ship_level, chip_state.crystals])
+	var info_shown := chip_state.ship_level == 1 and chip_state.crystals == 80 \
+		and str(chip_overlay.get("_pinned_tip_key")) == "ship_level"
+	# Le bouton + garde l'amélioration payante, séparée de l'info.
+	chip_press.position = HangarOverlay.SHIP_UPGRADE_RECT.get_center()
+	chip_release.position = chip_press.position
+	chip_overlay.call("_gui_input", chip_press)
+	chip_overlay.call("_gui_input", chip_release)
+	_check("pastille : clic gauche ouvre l'info, bouton + améliore",
+		info_shown and chip_state.ship_level == 2 and chip_state.crystals == 0
+		and str(chip_overlay.get("_pinned_tip_key")).is_empty(),
+		"info=%s niv=%d cristaux=%d" % [str(info_shown), chip_state.ship_level,
+			chip_state.crystals])
 	chip_overlay.free()
 	level_overlay.free()
 	var no_module_cost := ShipState.create_default(catalog).ship_upgrade_cost(3)
@@ -2390,6 +2471,7 @@ func _run() -> void:
 	spy_state.containers.append({})
 	spy.state = spy_state
 	spy.size = Vector2(App.STAGE_SIZE)
+	spy.set("_pinned_tip_key", "fuel")
 	add_child(spy)
 	spy.queue_redraw()
 	await get_tree().process_frame
@@ -2414,7 +2496,9 @@ func _run() -> void:
 		and spy.icons.has("map") and spy.icons.has("rift"), str(spy.icons))
 	_check("textes du HUD dessinés", spy.texts.has("CRISTAUX") and spy.texts.has("LANCER")
 		and spy.texts.has("VENDRE") and spy.texts.has("FAILLE")
-		and spy.texts.has("HORS CAMPAGNE"), str(spy.texts))
+		and spy.texts.has("HORS CAMPAGNE") and spy.texts.has("CARBURANT")
+		and spy.texts.has("CAPACITÉ") and spy.texts.has("MODULES")
+		and spy.texts.has("VAISSEAU"), str(spy.texts))
 	var spy_store_modules := spy_state.get_store_modules()
 	var spy_badges_ok := spy.level_badges.size() == spy_store_modules.size() \
 		and spy_store_modules.size() >= 2
@@ -2439,6 +2523,9 @@ func _run() -> void:
 	spy.queue_redraw()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	spy.set("_pinned_tip_key", "")
+	spy.queue_redraw()
+	await get_tree().process_frame
 	_check("bouton atelier avec quatre ingénieurs",
 		spy.panel_rects.has(HangarOverlay.LAB_RECT), str(spy.panel_rects))
 	spy.queue_free()
@@ -2449,7 +2536,7 @@ func _run() -> void:
 		"failures": _failures,
 		"failureDetails": _cases,
 	}
-	var output := App.absolute_path("docs/renders/hangar/hangar-ui-report.json")
+	var output := App.report_path("hangar/hangar-ui-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:
@@ -2520,14 +2607,14 @@ class HudSpy extends HangarOverlay:
 	var icons: Array[String] = []
 	var level_badges: Array = []
 
-	func _draw_panel(rect: Rect2, _fill: Color, _border: Color, _radius: int) -> void:
+	func _draw_panel(rect: Rect2, _fill: Color, _border: Color) -> void:
 		panel_rects.append(rect)
 
 	func _paint_store_level_badge(canvas: CanvasItem, rect: Rect2, text: String,
-			font_size: int, radius: int) -> void:
+			font_size: int) -> void:
 		## L'espion laisse le vrai dessin s'exécuter (voile, liseré, numéro) et
 		## retient seulement ce qui a été peint, sans doublon entre deux frames.
-		super._paint_store_level_badge(canvas, rect, text, font_size, radius)
+		super._paint_store_level_badge(canvas, rect, text, font_size)
 		for entry in level_badges:
 			if (entry["rect"] as Rect2) == rect and str(entry["text"]) == text:
 				return

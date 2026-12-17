@@ -735,7 +735,7 @@ func _column_of(overlay: MapOverlay) -> int:
 
 func _finish() -> void:
 	var report := {"checks": checks, "failures": failures, "ok": failures.is_empty()}
-	var output := App.absolute_path("docs/renders/progress/map-navigation-report.json")
+	var output := App.report_path("progress/map-navigation-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
 	if file != null:

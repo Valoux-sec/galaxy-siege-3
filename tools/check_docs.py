@@ -5,6 +5,8 @@ Usage : python tools/check_docs.py
 
 Vérifie :
 - les compteurs des rapports et des tableaux (via tools/check_counters.py) ;
+- la présence des fichiers de licence/notice et leur inclusion dans les
+  presets d'export ;
 - la grille LEVELS.md/levels.csv régénérée depuis docs/audit/levels.json ;
 - les totaux et statuts publiés dans RELEASE, WINDOWS, RECETTE, BALANCE,
   FUNCTIONS, GAMEPLAY, ANOMALIES, LIMITATIONS, ANDROID, VISUAL et README ;
@@ -28,6 +30,7 @@ Le contrôle ne modifie aucun fichier.
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -62,8 +65,8 @@ def require(relative: str, needles: list[str], errors: list[str]) -> None:
             errors.append(f"{relative}: mention requise absente : {needle!r}")
 
 
-def check_counter_tables(errors: list[str]) -> tuple[dict[str, int], int]:
-    counts, problems, _raw = counters_tool.read_reports()
+def check_counter_tables(errors: list[str], report_dir: str | None = None) -> tuple[dict[str, int], int]:
+    counts, problems, _raw = counters_tool.read_reports(report_dir)
     errors.extend(problems)
     declared = counters_tool.app_suites()
     known = set(counters_tool.REPORTS)
@@ -121,6 +124,44 @@ def check_level_audit_tables(errors: list[str]) -> None:
             "docs/audit/levels.csv ne correspond pas à docs/audit/levels.json "
             "(relancer tools/render_level_audit.py)"
         )
+
+
+def check_licenses(errors: list[str]) -> None:
+    required = (
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md",
+        "licenses/CC0-1.0.txt",
+        "licenses/OFL-1.1-DaysOne.txt",
+        "assets/fonts/OFL-DaysOne.txt",
+        "VFX Free Pack/README.md",
+        "assets/sprites/vfx/README.md",
+    )
+    for relative in required:
+        if not (ROOT / relative).is_file():
+            errors.append(f"{relative}: fichier absent")
+    notice_path = ROOT / "THIRD_PARTY_NOTICES.md"
+    if notice_path.is_file():
+        notice = notice_path.read_text(encoding="utf-8").casefold()
+        for needle in ("codemanu", "cc0 1.0", "myplayyard", "herocraft",
+                       "days one", "sil open font license 1.1", "privé"):
+            if needle not in notice:
+                errors.append(
+                    f"THIRD_PARTY_NOTICES.md: mention requise absente : {needle!r}"
+                )
+    presets = read("export_presets.cfg")
+    include_lines = [line for line in presets.splitlines()
+                     if line.startswith("include_filter=")]
+    if len(include_lines) != 5:
+        errors.append(
+            f"export_presets.cfg: {len(include_lines)} include_filter, 5 attendus"
+        )
+    for index, line in enumerate(include_lines, start=1):
+        for needle in ("LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/*",
+                       "assets/fonts/OFL-DaysOne.txt"):
+            if needle not in line:
+                errors.append(
+                    f"export_presets.cfg: include_filter {index} omet {needle}"
+                )
 
 
 def check_stale_claims(errors: list[str]) -> None:
@@ -770,10 +811,15 @@ def check_android(errors: list[str]) -> None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report-dir", default=None,
+                        help="racine des rapports (défaut : GS3_REPORT_DIR ou build/reports)")
+    args = parser.parse_args()
     errors: list[str] = []
     warnings: list[str] = []
 
-    counts, total = check_counter_tables(errors)
+    counts, total = check_counter_tables(errors, args.report_dir)
+    check_licenses(errors)
     check_level_audit_tables(errors)
     total_text = f"{total:,}".replace(",", " ")
     check_stale_claims(errors)

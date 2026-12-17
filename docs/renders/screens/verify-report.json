@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 205,
+  "checks": 234,
   "failures": [],
   "cases": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "case": "layout",
-      "checks": 4,
+      "checks": 5,
       "ok": true
     },
     {
@@ -21,7 +21,12 @@
     },
     {
       "case": "main-menu",
-      "checks": 4,
+      "checks": 8,
+      "ok": true
+    },
+    {
+      "case": "main-menu navigation",
+      "checks": 23,
       "ok": true
     },
     {
@@ -46,7 +51,7 @@
     },
     {
       "case": "écrans secondaires",
-      "checks": 39,
+      "checks": 40,
       "ok": true
     },
     {

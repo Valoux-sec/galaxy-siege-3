@@ -1,8 +1,7 @@
 @tool
-extends Control
+extends "res://scripts/ui/safe_area_screen.gd"
 
 const MapGeometry := preload("res://scripts/progression/map_geometry.gd")
-const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Écran de carte (route `map`), d'après MapScene.as.
 ##
 ## Le décor statique et ses boutons viennent de la scène extraite ; MapOverlay
@@ -27,6 +26,7 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout_stage)
 	_layout_stage()
+	_enable_safe_area_poll()
 	if Engine.is_editor_hint():
 		# Aperçu statique dans l'éditeur : la carte complète avec ses étoiles
 		# et son cadre de sélection, sans lancer le jeu ni toucher à Audio.
@@ -109,6 +109,11 @@ func _layout_stage() -> void:
 	if _stage == null:
 		return
 	STAGE_LAYOUT.apply(_stage, size)
+	## Le décor reste plein écran ; la carte et ses boutons (l'overlay) sont
+	## repliés dans la zone sûre Android.
+	var logical := Vector2(App.STAGE_SIZE)
+	_layout_overlay_in_safe_area(overlay, _stage, logical,
+		_safe_stage_local(_stage, logical))
 
 
 func _on_state_changed() -> void:

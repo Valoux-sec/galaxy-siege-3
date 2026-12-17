@@ -90,7 +90,7 @@ engine/system/formatTime.as,engine.system,formatTime,Moteur AS3,remplacé,script
 engine/system/getNextPowerOfTwo.as,engine.system,getNextPowerOfTwo,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
 engine/system/getObjectByName.as,engine.system,getObjectByName,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
 engine/system/Keys.as,engine.system,Keys,Entrées,porté,GameScreen / overlays,"Clavier, clic, échappement et suppression."
-engine/system/MLocale.as,engine.system,MLocale,Texte,partiel,DataStore / Localizer,"Tables EN/FR/RU chargées, overlay Data/ui_texts.json (156 clés) ; sélecteur menu/réglages ; hangar et atelier encore partiellement codés en dur."
+engine/system/MLocale.as,engine.system,MLocale,Texte,partiel,DataStore / Localizer,"Tables EN/FR/RU chargées, overlay Data/ui_texts.json (133 clés) ; sélecteur dans les réglages ; hangar et atelier encore partiellement codés en dur."
 engine/system/MT.as,engine.system,MT,Rendu,remplacé,TextureGenerator,Utilitaires de texture Flash remplacés.
 engine/system/randItem.as,engine.system,randItem,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.
 engine/system/randItemRemove.as,engine.system,randItemRemove,Moteur AS3,remplacé,scripts Godot,Utilitaires du moteur Flash remplacés ou réimplémentés.

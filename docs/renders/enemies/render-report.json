@@ -101,7 +101,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -329,7 +329,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371950166898998>",
+              "texture": "():<ImageTexture#-9223371948807944500>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
               "eyesSeed": 571920,
@@ -690,7 +690,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -918,7 +918,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371950166898998>",
+              "texture": "():<ImageTexture#-9223371948807944500>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
               "eyesSeed": 571920,
@@ -1573,7 +1573,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -1801,7 +1801,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371950166898998>",
+              "texture": "():<ImageTexture#-9223371948807944500>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
               "eyesSeed": 571920,
@@ -2076,7 +2076,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -2304,7 +2304,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371950166898998>",
+              "texture": "():<ImageTexture#-9223371948807944500>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
               "eyesSeed": 571920,
@@ -2549,7 +2549,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -2828,7 +2828,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371917568768007>",
+              "texture": "():<ImageTexture#-9223371916109150213>",
               "attackPoint": -4.0,
               "tint": "(0.6327, 0.5407, 1.0, 1.0)",
               "eyesSeed": 569475,
@@ -2837,7 +2837,7 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371915253512311>",
+              "texture": "():<ImageTexture#-9223371913793894517>",
               "attackPoint": -4.0,
               "tint": "(0.6327, 0.5407, 1.0, 1.0)",
               "eyesSeed": 569475,
@@ -3369,7 +3369,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -3795,7 +3795,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371907384998315>",
+              "texture": "():<ImageTexture#-9223371905875048873>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -3804,7 +3804,7 @@
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371904448985160>",
+              "texture": "():<ImageTexture#-9223371902939035718>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -3813,7 +3813,7 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371903710787740>",
+              "texture": "():<ImageTexture#-9223371902200838298>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -4903,7 +4903,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -5498,7 +5498,7 @@
           "appearances": {
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371894818863478>",
+              "texture": "():<ImageTexture#-9223371893241805172>",
               "attackPoint": -4.0,
               "tint": "(0.2633, 0.4422, 1.0, 1.0)",
               "eyesSeed": 572246,
@@ -7305,7 +7305,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -7533,7 +7533,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371950166898998>",
+              "texture": "():<ImageTexture#-9223371948807944500>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
               "eyesSeed": 571920,
@@ -7556,6 +7556,11 @@
         "hits": [
           {
             "target": "m13",
+            "amount": 1,
+            "destroyed": false
+          },
+          {
+            "target": "m1",
             "amount": 1,
             "destroyed": false
           }
@@ -7666,6 +7671,11 @@
               "type": "beam_hit",
               "frame": 1,
               "target": "m13"
+            },
+            {
+              "type": "beam_hit",
+              "frame": 1,
+              "target": "m1"
             }
           ]
         },
@@ -7789,7 +7799,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -8087,7 +8097,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371866834466497>",
+              "texture": "():<ImageTexture#-9223371865005749950>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
@@ -8096,7 +8106,7 @@
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371866096269160>",
+              "texture": "():<ImageTexture#-9223371864267552613>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
@@ -8105,7 +8115,7 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371865978828478>",
+              "texture": "():<ImageTexture#-9223371864150111931>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
@@ -8753,7 +8763,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -9051,7 +9061,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371866834466497>",
+              "texture": "():<ImageTexture#-9223371865005749950>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
@@ -9060,7 +9070,7 @@
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371866096269160>",
+              "texture": "():<ImageTexture#-9223371864267552613>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
@@ -9069,7 +9079,7 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371865978828478>",
+              "texture": "():<ImageTexture#-9223371864150111931>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
@@ -9235,11 +9245,6 @@
         ],
         "hits": [
           {
-            "target": "m7",
-            "amount": 3,
-            "destroyed": false
-          },
-          {
             "target": "m3",
             "amount": 3,
             "destroyed": false
@@ -9250,7 +9255,7 @@
             "destroyed": false
           },
           {
-            "target": "m3",
+            "target": "m6",
             "amount": 3,
             "destroyed": false
           },
@@ -9525,7 +9530,7 @@
                 -180.0,
                 0.0
               ],
-              "attackDelay": 127,
+              "attackDelay": 120,
               "level": 7
             }
           ],
@@ -9640,16 +9645,6 @@
               "frame": 0
             },
             {
-              "type": "beam_hit",
-              "frame": 1,
-              "target": "m7"
-            },
-            {
-              "type": "beam_hit",
-              "frame": 1,
-              "target": "m3"
-            },
-            {
               "type": "lair_shot",
               "frame": 14,
               "part": "lair_shoot",
@@ -9657,13 +9652,18 @@
             },
             {
               "type": "beam_hit",
-              "frame": 19,
+              "frame": 37,
+              "target": "m3"
+            },
+            {
+              "type": "beam_hit",
+              "frame": 37,
               "target": "m7"
             },
             {
               "type": "beam_hit",
-              "frame": 22,
-              "target": "m3"
+              "frame": 37,
+              "target": "m6"
             },
             {
               "type": "ray_hit",
@@ -9797,7 +9797,7 @@
               "bounds": 0.0,
               "hpBase": 0,
               "certainty": "exact",
-              "source": "AlienBeamer : oscillation lente, contact rayon 30, un impact par passage",
+              "source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
               "note": ""
             },
             {
@@ -10223,7 +10223,7 @@
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371907384998315>",
+              "texture": "():<ImageTexture#-9223371905875048873>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -10232,7 +10232,7 @@
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371904448985160>",
+              "texture": "():<ImageTexture#-9223371902939035718>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -10241,7 +10241,7 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371903710787740>",
+              "texture": "():<ImageTexture#-9223371902200838298>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,

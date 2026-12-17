@@ -24,6 +24,7 @@ documentés.
 | 7 | Documentation technique | [`../TECHNICAL.md`](../TECHNICAL.md) |
 | 8 | Fiche de recette manuelle | [`RECETTE.md`](RECETTE.md) |
 | 9 | Comparaison avec l'original | [`../COMPARAISON-ORIGINAL-RECONSTRUCTION.md`](../COMPARAISON-ORIGINAL-RECONSTRUCTION.md) |
+| 10 | Licences et provenance des assets | [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md) |
 
 ## Rapports de référence
 

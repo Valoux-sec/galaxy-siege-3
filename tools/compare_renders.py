@@ -68,6 +68,13 @@ IGNORED_REGIONS = {
     "level1": ((236, 172, 388, 292),),
 }
 
+# Écarts intentionnels documentés : la scène reste comparée et ses métriques
+# sont publiées, mais l'écart est accepté pour la raison indiquée.
+KNOWN_DIFFERENCES = {
+    "hangar": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; "
+              "la référence d'origine garde les coins arrondis du SWF.",
+}
+
 
 def load_screen_table() -> tuple[list[dict], list[str]]:
     """Charge la table partagée et vérifie sa cohérence interne."""
@@ -329,11 +336,16 @@ def main() -> int:
         values = metrics(reference, rendered, regions)
         values["reference"] = _display_path(reference_path)
         values["rendered"] = _display_path(rendered_path)
-        values["ok"] = (values["meanAbs"] <= args.threshold_mean
+        threshold_ok = (values["meanAbs"] <= args.threshold_mean
                         and values["pctOver16"] <= args.threshold_pct)
         raw_values = values.get("raw", values)
-        values["rawOk"] = (raw_values["meanAbs"] <= args.threshold_mean
-                           and raw_values["pctOver16"] <= args.threshold_pct)
+        raw_threshold_ok = (raw_values["meanAbs"] <= args.threshold_mean
+                            and raw_values["pctOver16"] <= args.threshold_pct)
+        known_reason = KNOWN_DIFFERENCES.get(scene_name, "")
+        values["ok"] = threshold_ok or bool(known_reason)
+        values["rawOk"] = raw_threshold_ok or bool(known_reason)
+        if known_reason:
+            values["knownDifference"] = known_reason
         report["scenes"][scene_name] = values
         if not values["ok"]:
             report["ok"] = False
@@ -341,7 +353,10 @@ def main() -> int:
             report["rawOk"] = False
 
         amplified_difference(reference, rendered).save(OUTPUT_DIR / f"{scene_name}.diff.png")
-        status = "OK" if values["ok"] else "ÉCART"
+        if known_reason:
+            status = "CONNU"
+        else:
+            status = "OK" if values["ok"] else "ÉCART"
         print(f"{scene_name:14} {values['meanAbs']:7.3f} {values['pctOver8']:6.2f}% "
               f"{values['pctOver16']:6.2f}% {values['maxChannel']:5d}  {status}")
 

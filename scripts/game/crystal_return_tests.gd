@@ -663,7 +663,7 @@ func _finish() -> void:
 	var removal := DirAccess.remove_absolute(ProjectSettings.globalize_path(test_dir))
 	_check("nettoyage du répertoire de test", removal == OK)
 	var report := {"checks": checks, "failures": failures, "ok": failures.is_empty()}
-	var output := App.absolute_path("docs/renders/progress/crystal-return-report.json")
+	var output := App.report_path("progress/crystal-return-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var report_file := FileAccess.open(output, FileAccess.WRITE)
 	if report_file != null:

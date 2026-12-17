@@ -1,5 +1,4 @@
-extends Control
-const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
+extends "res://scripts/ui/safe_area_screen.gd"
 ## Écran de réglages (route `settings`), reconstruit depuis SettingsScene.as.
 ##
 ## Le décor, la musique 40 et les boutons music/fx proviennent de la scène
@@ -24,6 +23,7 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout_stage)
 	_layout_stage()
+	_enable_safe_area_poll()
 
 
 func _build() -> void:
@@ -87,6 +87,11 @@ func _layout_stage() -> void:
 	if _stage == null:
 		return
 	STAGE_LAYOUT.apply(_stage, size)
+	## Le décor reste plein écran ; les réglages et leurs boutons (l'overlay)
+	## sont repliés dans la zone sûre Android.
+	var logical := Vector2(App.STAGE_SIZE)
+	_layout_overlay_in_safe_area(overlay, _stage, logical,
+		_safe_stage_local(_stage, logical))
 
 
 func _on_back_requested() -> void:

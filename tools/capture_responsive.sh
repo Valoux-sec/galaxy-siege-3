@@ -25,8 +25,14 @@ run_capture() {
 	local delay="$5"
 	mkdir -p "$OUT/$view"
 	echo "== $view/$name ($resolution)"
-	"$GODOT" --path "$ROOT" --resolution "$resolution" -- \
-		"$flag" --capture-delay="$delay" --capture-ui="$OUT/$view/$name.png"
+	if [ "$view" = "mobile" ]; then
+		# Simule le cadrage mobile (étirement plein largeur) sur Windows.
+		"$GODOT" --path "$ROOT" --resolution "$resolution" -- \
+			--fill-width "$flag" --capture-delay="$delay" --capture-ui="$OUT/$view/$name.png"
+	else
+		"$GODOT" --path "$ROOT" --resolution "$resolution" -- \
+			"$flag" --capture-delay="$delay" --capture-ui="$OUT/$view/$name.png"
+	fi
 }
 
 for spec in "mobile 1600x720" "tablet 1180x820" "desktop 1600x900"; do

@@ -28,6 +28,13 @@ const BEAM_SWAY_STEP := 0.08
 const BEAM_SWAY_PERIOD := 177.0
 const BEAM_SWAY_PERIOD_STEP := 22.0
 const BEAM_LENGTH := 290.0
+## Le faisceau blessé est le segment visible `mount -> end` : marge de 6 px
+## autour du disque de cible du module pour coller au dessin.
+const BEAM_HIT_PADDING := 6.0
+## Recharge entre deux impacts d'un même faisceau : 36 frames (0,6 s).
+## Un faisceau ne blesse qu'un module à la fois et ne mitraille pas : le
+## joueur garde le temps de sortir du laser.
+const BEAM_HIT_COOLDOWN := 36
 
 var config: EnemyLevelConfig = null
 var heart: ObjectiveTarget = null
@@ -46,6 +53,11 @@ var parts_frame2 := 0
 var last_heart_hp := 25
 
 var beams: Array = []
+## Dernier impact de faisceau par cible (module ou bouclier) : comme le
+## `tint` d'AlienBeamer, une cible touchée ne peut plus l'être par un autre
+## faisceau pendant la recharge. Plusieurs lasers superposés ne cumulent
+## donc pas leurs dégâts sur la même frame.
+var beam_target_cooldowns: Dictionary = {}
 var rays: Array = []
 var taker: Dictionary = {}
 var rng: AS3Random = null
@@ -84,6 +96,7 @@ func setup(config_value: EnemyLevelConfig, heart_target: ObjectiveTarget) -> voi
 	parts_frame2 = 0
 	last_heart_hp = heart.hp
 	beams.clear()
+	beam_target_cooldowns.clear()
 	rays.clear()
 	taker = {}
 	events.clear()
@@ -164,6 +177,7 @@ func release() -> void:
 	parts.clear()
 	side_parts.clear()
 	beams.clear()
+	beam_target_cooldowns.clear()
 	rays.clear()
 	taker.clear()
 	events.clear()
@@ -279,6 +293,7 @@ func _update_parts(frame: int, context: Dictionary) -> void:
 
 func _build_hazards() -> void:
 	beams.clear()
+	beam_target_cooldowns.clear()
 	rays.clear()
 	taker = {}
 	var heart_position := heart.position
@@ -301,15 +316,14 @@ func _build_hazards() -> void:
 			+ Vector2(cos(orbit_angle), sin(orbit_angle)) * BEAM_ORBIT_RADIUS
 		beams.append({
 			"mount": mount,
-			"prevMount": mount,
 			"orbitAngle": orbit_angle,
 			"baseAngle": base,
 			"swing": swing,
 			"phase": phase,
 			"speed": sway_speed,
 			"length": BEAM_LENGTH,
-			"damageDelay": 0,
-			"contactTarget": "",
+			# Grâce à l'apparition : le temps de voir le faisceau et de sortir.
+			"damageDelay": BEAM_HIT_COOLDOWN,
 		})
 	var ray_count := int(plan.get("rayCount", 0))
 	for index in range(ray_count):
@@ -340,7 +354,19 @@ func _build_hazards() -> void:
 		}
 
 
+func _tick_beam_target_cooldowns() -> void:
+	if beam_target_cooldowns.is_empty():
+		return
+	for target_id in beam_target_cooldowns.keys():
+		var remaining := int(beam_target_cooldowns[target_id]) - 1
+		if remaining <= 0:
+			beam_target_cooldowns.erase(target_id)
+		else:
+			beam_target_cooldowns[target_id] = remaining
+
+
 func _update_beams(frame: int) -> void:
+	_tick_beam_target_cooldowns()
 	for value in beams:
 		var beam := value as Dictionary
 		var phase := float(beam.get("phase", 0.0)) + float(beam.get("speed", 0.0))
@@ -351,62 +377,45 @@ func _update_beams(frame: int) -> void:
 		var mount := heart.position \
 			+ Vector2(cos(orbit_angle), sin(orbit_angle)) * BEAM_ORBIT_RADIUS
 		beam["mount"] = mount
-		var prev_mount: Vector2 = beam.get("prevMount", mount) as Vector2
-		beam["prevMount"] = mount
-		var delta := mount - prev_mount
 		var direction := Vector2(cos(orbit_angle), sin(orbit_angle))
 		var endpoint := mount + direction * float(beam.get("length", BEAM_LENGTH))
 		var blocker := _shield_blocking(mount, endpoint)
-		beam["end"] = blocker.get("point", endpoint)
-		# Un contact continu (module ou bouclier) ne blesse qu'une fois :
-		# l'émetteur ralenti peut rester plusieurs frames dans le rayon 30.
-		var target: ShipModuleTarget = null
-		var contact_id := ""
-		if not blocker.is_empty():
-			var field := blocker.get("target") as CombatTarget
-			if field != null:
-				contact_id = field.id
-		else:
-			target = _closest_module(mount, 30.0)
-			if target != null:
-				contact_id = target.id
-		if str(beam.get("contactTarget", "")) != contact_id:
-			beam["contactTarget"] = ""
+		var end := blocker.get("point", endpoint) as Vector2
+		beam["end"] = end
 		var delay := int(beam.get("damageDelay", 0))
 		if delay > 0:
-			beam["damageDelay"] = delay - 1
-			continue
-		# AlienBeamer.update : p = position - position précédente ; le seuil
-		# AS3 (> 50 px²) supposait l'orbite rapide. L'oscillation lente garde
-		# le contact dès que l'émetteur se déplace réellement.
-		if delta.length_squared() <= 0.0001:
-			continue
-		if not blocker.is_empty():
-			if str(beam.get("contactTarget", "")) == contact_id:
+			delay -= 1
+			beam["damageDelay"] = delay
+			if delay > 0:
 				continue
+		if not blocker.is_empty():
 			# Le champ arrête le faisceau : le bouclier encaisse, et l'arc au
 			# contact regarde l'émetteur du faisceau.
+			var field := blocker.get("target") as CombatTarget
+			if field == null or beam_target_cooldowns.has(field.id):
+				continue
 			var shield_amount := 1 + int(float(level_number) / 3.0)
 			if _hit_shield(mount, blocker, shield_amount, frame, "beam_hit"):
-				beam["damageDelay"] = maxi(0, mini(4, 20 - level_number))
-				beam["contactTarget"] = contact_id
+				beam["damageDelay"] = BEAM_HIT_COOLDOWN
+				beam_target_cooldowns[field.id] = BEAM_HIT_COOLDOWN
 				var shield_volume := minf(1.0, 0.3 + float(shield_amount) / 7.0)
 				audio_events.append({"id": _beam_sound_id(),
 					"volume": shield_volume})
 			continue
-		# AlienBeamer : test circulaire de rayon 30 autour de l'émetteur.
-		if target == null or str(beam.get("contactTarget", "")) == contact_id:
+		# Le trait visible blesse le premier module qu'il traverse, même
+		# loin de l'émetteur ; un seul module par impact, puis recharge.
+		var target := _first_module_on_segment(mount, end, BEAM_HIT_PADDING)
+		if target == null or not damage_callback.is_valid() \
+				or beam_target_cooldowns.has(target.module_id):
 			continue
-		if damage_callback.is_valid():
-			var amount := 1 + int(float(level_number) / 3.0)
-			var impulse := delta.normalized() * 8.0
-			damage_callback.call(target, amount, impulse)
-			beam["damageDelay"] = maxi(0, mini(4, 20 - level_number))
-			beam["contactTarget"] = contact_id
-			attack_events.append({
-				"type": "beam_hit", "frame": frame, "target": target.module_id})
-			var hit_volume := minf(1.0, 0.3 + float(amount) / 7.0)
-			audio_events.append({"id": _beam_sound_id(), "volume": hit_volume})
+		var amount := 1 + int(float(level_number) / 3.0)
+		damage_callback.call(target, amount, direction * 8.0)
+		beam["damageDelay"] = BEAM_HIT_COOLDOWN
+		beam_target_cooldowns[target.module_id] = BEAM_HIT_COOLDOWN
+		attack_events.append({
+			"type": "beam_hit", "frame": frame, "target": target.module_id})
+		var hit_volume := minf(1.0, 0.3 + float(amount) / 7.0)
+		audio_events.append({"id": _beam_sound_id(), "volume": hit_volume})
 
 
 func _update_rays(frame: int) -> void:
@@ -647,27 +656,29 @@ func _closest_module(from: Vector2, radius: float) -> ShipModuleTarget:
 	return best
 
 
-func _closest_to_segment(start: Vector2, end: Vector2, radius: float) -> ShipModuleTarget:
+func _first_module_on_segment(start: Vector2, end: Vector2,
+		padding: float) -> ShipModuleTarget:
+	## Premier module dont le disque de cible touche le segment visible du
+	## faisceau, en partant de l'émetteur : le laser blesse ce qu'il traverse
+	## et le module le plus proche protège ceux qui sont derrière lui.
+	var segment := end - start
+	var length_squared := segment.length_squared()
 	var best: ShipModuleTarget = null
-	var best_distance := radius
+	var best_t := INF
 	for value in module_targets:
 		var target := value as ShipModuleTarget
 		if target == null or not target.is_targetable():
 			continue
-		var distance := _point_segment_distance(target.position, start, end)
-		if distance < best_distance:
-			best_distance = distance
+		if not CollisionSystem.segment_hits_target(start, end, target, padding):
+			continue
+		var t := 0.0
+		if length_squared > 0.000001:
+			t = clampf((target.position - start).dot(segment) / length_squared,
+				0.0, 1.0)
+		if t < best_t:
+			best_t = t
 			best = target
 	return best
-
-
-func _point_segment_distance(point: Vector2, start: Vector2, end: Vector2) -> float:
-	var segment := end - start
-	var length_squared := segment.length_squared()
-	if length_squared <= 0.001:
-		return point.distance_to(start)
-	var t := clampf((point - start).dot(segment) / length_squared, 0.0, 1.0)
-	return point.distance_to(start + segment * t)
 
 
 func _defeat() -> void:

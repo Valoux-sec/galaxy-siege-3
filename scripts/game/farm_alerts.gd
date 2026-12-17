@@ -26,9 +26,10 @@ const MAX_COUNT := 99
 const TOP_Y := 112.0
 const BOTTOM_Y := 414.0
 const LEFT_X := 20.0
-const TOP_MIN_X := 330.0
-const TOP_MAX_X := 490.0
-const BOTTOM_MIN_X := 230.0
+## Amplitude du bandeau haut autour du centre du stage (330..490 à 820).
+const TOP_HALF_RANGE := 80.0
+## Décalage minimal du bandeau bas par rapport au centre (230 à 820).
+const BOTTOM_CENTER_OFFSET := 180.0
 const LEFT_MIN_Y := 130.0
 const LEFT_MAX_Y := 340.0
 const EDGE_INSET := 10.0
@@ -40,9 +41,12 @@ const PILL_FILL := Color(0.02, 0.035, 0.05, 0.92)
 const PILL_SHADOW := Color(0.0, 0.0, 0.0, 0.5)
 
 
-static func collect(controller: GameController, screen_size: Vector2) -> Dictionary:
+static func collect(controller: GameController, screen_size: Vector2,
+		view_origin: Vector2 = Vector2.ZERO) -> Dictionary:
 	## Compte les aliens vivants et les tirs ennemis entrants qui sont hors
 	## champ, par bord. `sum` sert à placer le bandeau du côté moyen.
+	## `view_origin` décale la fenêtre visible dans le repère du stage (partie
+	## à largeur logique étendue) ; nul pour le cadrage 820 x 480 d'origine.
 	var result := {}
 	for edge in EDGES:
 		result[edge] = {"enemies": 0, "shots": 0, "sum": Vector2.ZERO}
@@ -52,7 +56,7 @@ static func collect(controller: GameController, screen_size: Vector2) -> Diction
 	var center := screen_size * 0.5
 	# Le tir est une menace s'il se dirige vers le vaisseau, pas seulement vers
 	# le centre géométrique de l'écran.
-	var aim_point := camera + center
+	var aim_point := camera + center - view_origin
 	if controller.ship != null:
 		aim_point = controller.ship.position
 	if controller.enemies != null:
@@ -60,12 +64,12 @@ static func collect(controller: GameController, screen_size: Vector2) -> Diction
 			var alien := value as EnemyAlien
 			if alien == null or not alien.alive():
 				continue
-			_add(result, alien.position - camera, screen_size, "enemies")
+			_add(result, alien.position - camera + view_origin, screen_size, "enemies")
 		for value in controller.enemies.spies:
 			var spy := value as EnemySpy
 			if spy == null or not spy.alive():
 				continue
-			_add(result, spy.position - camera, screen_size, "enemies")
+			_add(result, spy.position - camera + view_origin, screen_size, "enemies")
 	if controller.projectiles != null:
 		for value in controller.projectiles.projectiles:
 			var projectile := value as GameProjectile
@@ -76,7 +80,7 @@ static func collect(controller: GameController, screen_size: Vector2) -> Diction
 			# Un tir qui s'éloigne n'est pas une menace pour le vaisseau.
 			if projectile.velocity.dot(aim_point - projectile.position) <= 0.0:
 				continue
-			_add(result, projectile.position - camera, screen_size, "shots")
+			_add(result, projectile.position - camera + view_origin, screen_size, "shots")
 	return result
 
 
@@ -113,22 +117,26 @@ static func total(entry: Dictionary) -> int:
 
 
 static func alert_anchor(edge: String, entry: Dictionary, screen_size: Vector2,
-		width: float) -> Vector2:
+		width: float, back_rect: Rect2 = Rect2()) -> Vector2:
 	## Le bandeau reste dans une zone libre du HUD. Le côté droit est au-dessus
 	## du bouton retour et sous la jauge de carburant ; le bas évite le joystick.
+	## `back_rect` : bouton retour dans le repère du stage (vide = cadrage 820).
 	var average := screen_size * 0.5
 	var count := total(entry)
 	if count > 0:
 		var sum: Vector2 = entry["sum"]
 		average = sum / float(count)
+	var center_x := screen_size.x * 0.5
 	match edge:
 		"top":
-			return Vector2(clampf(average.x, TOP_MIN_X, TOP_MAX_X), TOP_Y)
+			return Vector2(clampf(average.x, center_x - TOP_HALF_RANGE,
+				center_x + TOP_HALF_RANGE), TOP_Y)
 		"bottom":
 			# Le bord droit du bandeau reste à gauche du halo du bouton retour.
-			var back := GEOMETRY.back_rect()
-			var max_x := maxf(BOTTOM_MIN_X, back.position.x - 10.0 - width * 0.5)
-			return Vector2(clampf(average.x, BOTTOM_MIN_X, max_x), BOTTOM_Y)
+			var back := back_rect if back_rect.size.x > 0.0 else GEOMETRY.back_rect()
+			var min_x := maxf(0.0, center_x - BOTTOM_CENTER_OFFSET)
+			var max_x := maxf(min_x, back.position.x - 10.0 - width * 0.5)
+			return Vector2(clampf(average.x, min_x, max_x), BOTTOM_Y)
 		"left":
 			return Vector2(LEFT_X, clampf(average.y, LEFT_MIN_Y, LEFT_MAX_Y))
 		_:
@@ -142,13 +150,14 @@ static func alert_anchor(edge: String, entry: Dictionary, screen_size: Vector2,
 
 
 static func draw(overlay, controller: GameController,
-		screen_size: Vector2) -> void:
+		screen_size: Vector2, view_origin: Vector2 = Vector2.ZERO,
+		back_rect: Rect2 = Rect2()) -> void:
 	if controller == null or overlay == null:
 		return
 	var font := HangarAssets.font()
 	if font == null:
 		return
-	var data := collect(controller, screen_size)
+	var data := collect(controller, screen_size, view_origin)
 	var pulse := 0.82 + 0.18 * sin(float(controller.state.time_frames) * 0.22)
 	for edge in EDGES:
 		var entry: Dictionary = data[edge]
@@ -156,12 +165,13 @@ static func draw(overlay, controller: GameController,
 		var shots := int(entry.get("shots", 0))
 		if enemies + shots <= 0:
 			continue
-		_draw_edge(overlay, font, edge, entry, enemies, shots, screen_size, pulse)
+		_draw_edge(overlay, font, edge, entry, enemies, shots, screen_size, pulse,
+			back_rect)
 
 
 static func _draw_edge(overlay, font: Font, edge: String,
 		entry: Dictionary, enemies: int, shots: int, screen_size: Vector2,
-		pulse: float) -> void:
+		pulse: float, back_rect: Rect2 = Rect2()) -> void:
 	var segments: Array = []
 	if enemies > 0:
 		segments.append({
@@ -189,7 +199,7 @@ static func _draw_edge(overlay, font: Font, edge: String,
 		if index < segments.size() - 1:
 			width += PILL_GAP
 	width = maxf(width, MIN_PILL_WIDTH)
-	var center := alert_anchor(edge, entry, screen_size, width)
+	var center := alert_anchor(edge, entry, screen_size, width, back_rect)
 	var rect := Rect2(center - Vector2(width, PILL_HEIGHT) * 0.5,
 		Vector2(width, PILL_HEIGHT))
 	rect.position.x = clampf(rect.position.x, 6.0, screen_size.x - width - 6.0)

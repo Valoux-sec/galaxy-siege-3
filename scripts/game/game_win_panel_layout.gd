@@ -50,7 +50,7 @@ func _draw() -> void:
 	var font := ASSETS.font()
 	# Voile sombre.
 	draw_rect(geom.scrim, GEOMETRY.END_SCRIM_COLOR, true)
-	# Panneau central : même 9-slice et même échelle relative qu'en jeu.
+	# Panneau central : même cadre vectoriel à coins vifs qu'en jeu.
 	var panel := _draw_panel(geom)
 	# Titre réel, comme en jeu : la texture 5 est un aplat noir.
 	if font != null:
@@ -87,33 +87,22 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, geom.error.size.x, GEOMETRY.END_ERROR_SIZE,
 			GEOMETRY.END_ERROR_COLOR)
 	# Bouton OK du panneau sans choix.
-	var ok := ASSETS.texture(GEOMETRY.WIN_BTN_ANIM)
-	if ok != null:
-		GAME_HUD_SKIN.draw_button(self, ok, geom.ok, Color(1, 1, 1, 0.92))
+	GAME_HUD_SKIN.draw_win_button(self, geom.ok, false)
 	# Deux cartes de récompense.
 	for index in range(geom.slots.size()):
-		_draw_slot(geom.slots[index], font, ok)
+		_draw_slot(geom.slots[index], font)
 	# Repères des cadres éditables : sans eux, l'éditeur ne montre que le dessin.
 	_draw_marker_frames(geom, panel)
 
 
 func _draw_panel(geom) -> Rect2:
 	## Retourne la boîte du panneau, pratique pour les repères.
-	var texture := ASSETS.texture(GEOMETRY.WIN_SLICE9_ANIM)
-	if texture == null:
-		return Rect2()
-	var natural: Vector2 = texture.get_size()
-	if natural.x <= 0.0 or natural.y <= 0.0:
-		return Rect2()
-	draw_set_transform(geom.panel.get_center(), 0.0,
-		Vector2(geom.panel.size.x / natural.x, geom.panel.size.y / natural.y))
-	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false,
-		Color(1, 1, 1, 0.88))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	return geom.panel
+	var rect: Rect2 = GAME_HUD_SKIN.end_panel_frame_rect(geom)
+	GAME_HUD_SKIN.draw_end_panel_frame(self, rect)
+	return rect
 
 
-func _draw_slot(slot: Dictionary, font, button_texture) -> void:
+func _draw_slot(slot: Dictionary, font) -> void:
 	if slot.is_empty():
 		return
 	# Aperçu du module : le jeu dessine les couches du module choisi, ce qui
@@ -125,31 +114,18 @@ func _draw_slot(slot: Dictionary, font, button_texture) -> void:
 		draw_string(font, module_rect.position + Vector2(4, 40), "MODULE",
 			HORIZONTAL_ALIGNMENT_LEFT, 64, GEOMETRY.WIN_NAME_SIZE,
 			GEOMETRY.WIN_NAME_COLOR)
-	# Flèche animée : première image, la position est ce qui se règle ici.
-	var arrow := ASSETS.texture(GEOMETRY.WIN_ARROW_ANIM, 0)
-	if arrow != null:
-		_draw_centered(arrow, slot["arrow"], GEOMETRY.WIN_ARROW_TINT)
-	# Halo pulsé.
-	var highlight := ASSETS.texture(GEOMETRY.WIN_HIGHLIGHT_ANIM, 0)
-	if highlight != null:
-		_draw_centered(highlight, slot["highlight"],
-			Color(1, 1, 1, GEOMETRY.WIN_HIGHLIGHT_PULSE_BASE))
-	# Bouton de choix.
-	if button_texture != null:
-		GAME_HUD_SKIN.draw_button(self, button_texture, slot["button"],
-			Color(1, 1, 1, GEOMETRY.WIN_BUTTON_ALPHA_IDLE))
+	# Flèches vectorielles à coins vifs (direction puis repère).
+	GAME_HUD_SKIN.draw_win_arrow(self, slot["arrow"], GEOMETRY.WIN_ARROW_TINT.a)
+	GAME_HUD_SKIN.draw_win_arrow(self, slot["highlight"],
+		GEOMETRY.WIN_HIGHLIGHT_PULSE_BASE)
+	# Bouton de choix à coins vifs.
+	GAME_HUD_SKIN.draw_win_button(self, slot["button"], false)
 	# Nom (valeur d'exemple) : le jeu n'ajoute pas de ligne « Niveau ».
 	if font != null:
 		draw_string(font, slot["name"].position, "Tourelle laser",
 			HORIZONTAL_ALIGNMENT_CENTER, slot["name"].size.x,
 			GEOMETRY.WIN_NAME_SIZE, GEOMETRY.WIN_NAME_COLOR)
 
-
-
-func _draw_centered(texture: Texture2D, center: Vector2, tint: Color) -> void:
-	var size: Vector2 = texture.get_size()
-	var rect := Rect2(center - size / 2.0, size)
-	draw_texture_rect(texture, rect, false, tint)
 
 
 func _draw_marker_frames(geom, panel: Rect2) -> void:

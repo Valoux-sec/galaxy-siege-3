@@ -44,6 +44,10 @@ const SPACE_TILE_SOURCE_MAX := 2048
 
 var controller: GameController = null
 var show_debug := false
+## Marge de décor ajoutée de chaque côté du cadre de jeu 820 x 480 quand le
+## stage étend sa largeur logique (mobile 20:9) : le fond, les planètes et le
+## terrain débordent dans les marges, la simulation reste dans le cadre.
+var backdrop_margin := 0.0
 var _planets: Array = []
 var _planet_seed := -1
 
@@ -100,8 +104,13 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
+func _frame_width() -> float:
+	return 820.0 + backdrop_margin * 2.0
+
+
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE)), Color("03060d"))
+	draw_rect(Rect2(-backdrop_margin, 0.0, _frame_width(), 480.0),
+		Color("03060d"))
 	if controller == null:
 		return
 	_draw_background()
@@ -160,8 +169,8 @@ func _draw_background() -> void:
 	# Background/Galaxy. On garde son défilement vertical d'origine.
 	var ground_y := fposmod(camera.y * 0.8, 600.0) + 540.0
 	if ground_y < 520.0:
-		draw_rect(Rect2(0, ground_y, 820, 480 - ground_y + 40),
-			Color(0.08, 0.11, 0.13, 0.34))
+		draw_rect(Rect2(-backdrop_margin, ground_y, _frame_width(),
+			480 - ground_y + 40), Color(0.08, 0.11, 0.13, 0.34))
 
 
 func _draw_space_layer(offset: Vector2, tile_size: float) -> void:
@@ -170,9 +179,12 @@ func _draw_space_layer(offset: Vector2, tile_size: float) -> void:
 	_ensure_space_texture()
 	if _space_texture == null:
 		return
-	var start_x := -fposmod(offset.x, tile_size)
+	var phase_x := -fposmod(offset.x, tile_size)
+	# La grille de tuiles reste calée sur la même phase dans les marges du
+	# décor : aucun raccord visible au bord du cadre 820 x 480.
+	var start_x := phase_x + floorf((-backdrop_margin - phase_x) / tile_size) * tile_size
 	var start_y := -fposmod(offset.y, tile_size)
-	var columns := int(ceil(820.0 / tile_size)) + 1
+	var columns := int(ceil((820.0 + backdrop_margin - start_x) / tile_size)) + 1
 	var rows := int(ceil(480.0 / tile_size)) + 1
 	for column in range(columns):
 		for row in range(rows):
@@ -247,7 +259,9 @@ func _ensure_planets() -> void:
 
 func _wrap_screen(position: Vector2, size: Vector2) -> Vector2:
 	var margin := maxf(size.x, size.y) * 0.5 + 20.0
-	var x := fposmod(position.x + margin, 820.0 + margin * 2.0) - margin
+	var width := _frame_width()
+	var x := fposmod(position.x + margin + backdrop_margin,
+		width + margin * 2.0) - margin - backdrop_margin
 	var y := fposmod(position.y + margin, 480.0 + margin * 2.0) - margin
 	return Vector2(x, y)
 
@@ -341,8 +355,9 @@ func _draw_terrain() -> void:
 				(visible_source.position - source.position) * dest_scale])
 		_terrain_frames_cache[atlas_index] = {"atlas": atlas, "frames": frame_data}
 	var camera := controller.camera
-	var min_x := maxi(0, int(floor(camera.x / CELL)) - 1)
-	var max_x := mini(terrain.width - 1, int(floor((camera.x + 820.0) / CELL)) + 1)
+	var min_x := maxi(0, int(floor((camera.x - backdrop_margin) / CELL)) - 1)
+	var max_x := mini(terrain.width - 1,
+		int(floor((camera.x + 820.0 + backdrop_margin) / CELL)) + 1)
 	var min_y := maxi(0, int(floor(camera.y / CELL)) - 1)
 	var max_y := mini(terrain.height - 1, int(floor((camera.y + 480.0) / CELL)) + 1)
 	var tile_half := Vector2(TILE_DRAW / 2.0, TILE_DRAW / 2.0)
@@ -379,7 +394,8 @@ func _draw_resources(held_only := false) -> void:
 		if node.state != "tractor":
 			world += ResourceNode.bob_offset(node.bob_phase)
 		var screen := world - camera
-		if screen.x < -50 or screen.y < -50 or screen.x > 870 or screen.y > 530:
+		if screen.x < -50 - backdrop_margin or screen.y < -50 \
+				or screen.x > 870 + backdrop_margin or screen.y > 530:
 			continue
 		var texture := HangarAssets.texture(ResourceNode.texture_id(node.kind))
 		if texture == null:
@@ -394,7 +410,8 @@ func _draw_objective() -> void:
 	if target == null:
 		return
 	var screen := target.position - controller.camera
-	if screen.x < -120 or screen.y < -120 or screen.x > 940 or screen.y > 600:
+	if screen.x < -120 - backdrop_margin or screen.y < -120 \
+			or screen.x > 940 + backdrop_margin or screen.y > 600:
 		return
 	var boss_pulse := controller.enemies.boss.heart_pulse if controller.enemies != null else 1.0
 	var pulse := boss_pulse * (1.0 + sin(float(controller.state.time_frames) * 0.1) * 0.04)
@@ -422,7 +439,8 @@ func _draw_boss_health() -> void:
 	if target == null or not target.activated or target.hp <= 0:
 		return
 	var screen := target.position - controller.camera
-	if screen.x < -160.0 or screen.y < -160.0 or screen.x > 980.0 or screen.y > 640.0:
+	if screen.x < -160.0 - backdrop_margin or screen.y < -160.0 \
+			or screen.x > 980.0 + backdrop_margin or screen.y > 640.0:
 		return
 	var rect := boss_bar_rect(screen)
 	var ratio := target.health_ratio()
@@ -483,7 +501,8 @@ func _draw_enemies() -> void:
 		if profile.is_empty():
 			continue
 		var screen := part.position - camera
-		if screen.x < -100 or screen.y < -100 or screen.x > 920 or screen.y > 600:
+		if screen.x < -100 - backdrop_margin or screen.y < -100 \
+				or screen.x > 920 + backdrop_margin or screen.y > 600:
 			continue
 		var texture_id := int(profile.get("texture", 0))
 		var frames := maxi(1, int(profile.get("frames", 1)))
@@ -503,7 +522,8 @@ func _draw_enemies() -> void:
 		if alien == null or not alien.alive():
 			continue
 		var screen := alien.position - camera
-		if screen.x < -100 or screen.y < -100 or screen.x > 920 or screen.y > 540:
+		if screen.x < -100 - backdrop_margin or screen.y < -100 \
+				or screen.x > 920 + backdrop_margin or screen.y > 540:
 			continue
 		_draw_alien(alien, screen)
 	# Espions.
@@ -794,8 +814,9 @@ func _draw_shield_fields() -> void:
 			continue
 		var center := module.position - controller.camera
 		var radius := module.shield_field_radius()
-		if center.x < -radius - 40.0 or center.y < -radius - 40.0 \
-				or center.x > 860.0 + radius or center.y > 520.0 + radius:
+		if center.x < -radius - 40.0 - backdrop_margin or center.y < -radius - 40.0 \
+				or center.x > 860.0 + radius + backdrop_margin \
+				or center.y > 520.0 + radius:
 			continue
 		var phase := float(module.cell.x) * 0.9 + float(module.cell.y) * 1.7
 		# Un bouclier abîmé respire plus vite et plus fort.
@@ -857,7 +878,8 @@ func _draw_support_wings() -> void:
 			if module == null:
 				continue
 			var screen := module.position - controller.camera
-			if screen.x < -70 or screen.y < -70 or screen.x > 890 or screen.y > 550:
+			if screen.x < -70 - backdrop_margin or screen.y < -70 \
+					or screen.x > 890 + backdrop_margin or screen.y > 550:
 				continue
 			var art_rotation := MODULE_ART_ROTATION
 			for layer_value in _layers_for(module):
@@ -1349,7 +1371,8 @@ func _draw_projectiles() -> void:
 		if projectile == null:
 			continue
 		var screen := projectile.position - controller.camera
-		if screen.x < -30 or screen.y < -30 or screen.x > 850 or screen.y > 510:
+		if screen.x < -30 - backdrop_margin or screen.y < -30 \
+				or screen.x > 850 + backdrop_margin or screen.y > 510:
 			continue
 		if projectile.kind == "laser_beam":
 			# Faisceau cyan à trois épaisseurs : halo, corps et cœur blanc.
@@ -1432,8 +1455,9 @@ func _draw_effects() -> void:
 			# culling doit couvrir toute la cellule visible.
 			margin = maxf(margin, VFX.cell_size(effect.vfx).length()
 				* effect.scale * 0.5)
-		if screen.x < -margin or screen.y < -margin \
-				or screen.x > 820.0 + margin or screen.y > 480.0 + margin:
+		if screen.x < -margin - backdrop_margin or screen.y < -margin \
+				or screen.x > 820.0 + margin + backdrop_margin \
+				or screen.y > 480.0 + margin:
 			continue
 		if not effect.vfx.is_empty():
 			_draw_vfx(effect, screen)

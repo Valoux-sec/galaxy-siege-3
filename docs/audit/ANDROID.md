@@ -1,5 +1,10 @@
 # Rapport de tests Android
 
+> **Droits :** les APK et AAB embarquent des ressources extraites de l'APK
+> commercial Galaxy Siege 3 (MyPlayYard). Ils sont réservés à un usage privé.
+> Ne pas les publier sur Google Play ou ailleurs sans autorisation écrite des
+> ayants droit. Voir [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md).
+
 Version **0.10.0-step10**, état au **17 décembre 2026**. **Aucun test Android
 sur appareil ou émulateur n'a pu être exécuté.** Ce rapport distingue les
 contrôles statiques des artefacts présents localement des tests d'exécution,
@@ -17,7 +22,7 @@ qui sont absents.
 | `build/android/GalaxySiege3-0.10.0.aab` | 1er décembre 2026 | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
 | `build/android/GalaxySiege3-0.10.0-release.aab` | 16 décembre 2026 | 204 013 934 o | `261156ccf31e94e77e11c44bec5479801de6072f01ed6b547d10942a9c252efd` |
 | `build/android/GalaxySiege3-0.10.0-release.apk` | 16 décembre 2026 | 304 237 280 o | `8e35680ba5858e2dbbb7cd13dbd8ded4eb9401b19d364fc5360bac412789c166` |
-| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 17 décembre 2026 | 207 692 460 o | `e194f134aefab5f9eb3b768cedb2ed42cbda4fc2495f65bf57160a97d3a60157` |
+| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 17 décembre 2026 | 148 374 018 o | `ed1042c19b6f5ab29681f4152413faf91a530d689a7adbec6b34e846f832f356` |
 
 Il n'y a **pas** d'APK debug, ni de `build/android/BUILD-INFO.txt` ou
 `SHA256SUMS.txt` dans le dossier au 17 décembre 2026. L'APK et l'AAB du
@@ -100,7 +105,7 @@ Google Play ; 1002 a servi à l'export antérieur).
 | `bundletool dump manifest` | `package="voidframe.apk"`, `versionCode=1001`, `versionName=0.10.0`, `screenOrientation="11"` (paysage utilisateur/capteur), `resizeableActivity="true"`, `configChanges=0x3ff4`, minSdk 24, targetSdk 36, `allowBackup=false` |
 | APK universel dérivé (`bundletool build-apks --mode=universal`) | `apksigner verify` : schémas v2 et v3 valides, 1 signataire ; `aapt` : `voidframe.apk`, versionCode 1001, versionName 0.10.0, `arm64-v8a` + `armeabi-v7a` |
 | Contenu embarqué (`assetPackInstallTime/assets`) | 133 scripts `.gdc`, 28/28 fichiers `Data` identiques aux sources ; aucun script de test, renderer ni `screen_layout_audit` |
-| Cadrage paysage (hors appareil) | `StageLayout` et 12 écrans vérifiés en headless à 2400x1080, 2340x1080, 1280x720 et 1024x600, rotation portrait puis retour paysage : 69 contrôles, 0 échec |
+| Cadrage paysage (hors appareil) | Géométrie des zones cliquables (`--verify-ui-geometry`) : 69 contrôles, 0 échec ; cadrage mobile 20:9 (`--verify-screens`) : 238 contrôles, 0 échec |
 
 ### APK release universel précédent (package `voidframe.apk`) du 16 décembre 2026
 
@@ -142,6 +147,22 @@ doivent pas servir de référence.
 | Pause / reprise | **non exécuté** | aucun appareil |
 | Mémoire, chauffe, performances | **non exécuté** | aucun appareil, aucun profiler |
 | Zones sûres du hangar (encoche, coins arrondis) | **non exécuté** | aucun appareil ; 11 contrôles simulés dans `--verify-hangar-ui` |
+
+### Pleine largeur sur mobile
+
+`StageLayout.apply()` lit `OS.has_feature("mobile")` : sur Android et iOS,
+l'étirement horizontal est autorisé jusqu'à 60 % pour remplir toute la largeur
+des écrans 20:9 et 21:9 pour les écrans qui gardent ce cadrage. Le hangar,
+l'écran de jeu (campagne et Faille) et le portail Faille passent par
+`StageLayout.fit_extended()` : sur 20:9, l'échelle reste uniforme et la
+largeur logique s'étend (1067 × 480) au lieu d'étirer l'image de 30 % ; le
+cadre de jeu 820 × 480 reste centré, le décor déborde dans les marges et le
+HUD s'ancre aux bords réels du stage. Sur bureau, la limite reste 8 % et
+l'ultra-large étend aussi la largeur logique sans étirement. Le cadrage
+mobile est contrôlé en headless par `--verify-screens` (238 contrôles, dont
+« mobile 20:9 remplit toute la largeur » et « mobile 20:9 étend la largeur
+logique sans étirer »), `--verify-game` (946) et `--verify-farm` (163) ;
+aucun appareil n'a permis de le voir en conditions réelles.
 
 ### Zones sûres Android du hangar
 

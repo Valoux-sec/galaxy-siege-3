@@ -224,7 +224,7 @@ l'objet extrait ; repli documenté à 15 px.
 - œufs : délai + 15 aléatoire, apparition d'un petit alien orienté ;
 - tourelles : ciblage du module le plus proche dans 1000 px, tir vers l'avant ;
 - blocs : inertes ;
-- faisceaux : dégâts, rayon 30, cooldown 4 ;
+- faisceaux : dégâts `1 + niveau/3`, collision sur le segment visible (290 px), premier module touché, recharge 36 frames (0,6 s) par faisceau et par cible ;
 - rayons : 44 pas, rayon 25, dégâts tous les 16 pas ;
 - bras : approche, accroche, traction, destruction du module, retrait ;
 - cœur : impulsion, cadence dépendante des PV, destruction de toutes les parties.

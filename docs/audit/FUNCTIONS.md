@@ -32,15 +32,15 @@ absent/non conforme, **NV** non vérifiable.
 | F04 | Carte, sélection et retour | 113 contrôles `--verify-map-nav`, défilement continu avec élan, captures carte, audit des 128 nœuds | **C** (logique) |
 | F05 | 128 niveaux : chargement et configuration | `--audit-levels` 128/128, 1 408 contrôles | **P** (pas de partie manuelle par niveau) |
 | F06 | Progression, déblocages, étoiles | 308 contrôles `--verify-progress`, 128 niveaux modélisés | **C** |
-| F07 | Combat complet d'une mission | 897 contrôles `--verify-game`, tests d'états | **P** (pas de session intégrale) |
+| F07 | Combat complet d'une mission | 946 contrôles `--verify-game`, tests d'états | **P** (pas de session intégrale) |
 | F08 | Physique du vaisseau, carburant, bords | 9 contrôles de déplacement, 4 caméra/limites | **C** |
 | F09 | Armes, cadence, ciblage, améliorations | 39 contrôles d'armes, 7 cadence, 4 bonus cabine | **P** |
 | F10 | Collisions, dégâts, projectiles | 7 collisions, 10 boucliers/PV, régression d'impact bouclier | **C** (logique) |
 | F11 | Modules, destruction, dernière cabine, défaite | 7 contrôles de défaite, tests de dégâts | **C** |
-| F12 | Ennemis petits/moyens/grands | 766 contrôles `--verify-enemies`, captures de tailles | **P** (timings/animations non comparés) |
+| F12 | Ennemis petits/moyens/grands | 779 contrôles `--verify-enemies`, captures de tailles | **P** (timings/animations non comparés) |
 | F13 | Espion alien | 11 contrôles dédiés | **C** (règles) |
 | F14 | Vagues, apparitions, plafond | 16 contrôles vagues, configurations des 128 niveaux | **C** (configuration) |
-| F15 | Base-boss, phases, tourelles, faisceaux, rayons, bras | contrôles boss et ennemis ; rayons (44 pas) et bras (`dragTarget`/`rSpeed`) alignés AS3 ; faisceaux : oscillation lente des émetteurs autour du cœur (période ~177–199 frames, proche des timelines AS3), collision rayon 30 avec un impact par contact, captures | **P** (faisceaux, visuel et timings non comparés à une vidéo) |
+| F15 | Base-boss, phases, tourelles, faisceaux, rayons, bras | contrôles boss et ennemis ; rayons (44 pas) et bras (`dragTarget`/`rSpeed`) alignés AS3 ; faisceaux : oscillation lente des émetteurs autour du cœur (période ~177–199 frames, proche des timelines AS3), collision sur le faisceau visible (segment 290 px, premier module par impact, recharge 36 frames par faisceau et par cible, faisceaux superposés testés), captures | **P** (faisceaux, visuel et timings non comparés à une vidéo) |
 | F16 | Projectiles ennemis | 11 contrôles, même `ProjectileSystem` | **C** (logique) |
 | F17 | Ressources, grappin, conteneurs | 8 contrôles ressources/grappin, audit par niveau | **P** (type exact des conteneurs incertain) |
 | F18 | Économie : cristaux, achat, revente | 16 contrôles économie, 3 récompenses | **P** (IAP exclu) |
@@ -54,10 +54,10 @@ absent/non conforme, **NV** non vérifiable.
 | F26 | Audio : 62 MP3, musiques, effets, volumes | 110 contrôles, catalogue et associations AS3 | **P** (pas d'écoute intégrale) |
 | F27 | Graphismes, animations, effets | 11 comparaisons statiques, 766 PNG, captures | **P** (runtime non comparé image par image) |
 | F28 | HUD de partie | captures jeu, contrôles de ressources graphiques | **P** |
-| F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, auto-scroll, étoiles, son 1 et notification, 205 contrôles écran | **P** (notification Android physique non testée) |
+| F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, auto-scroll, étoiles, son 1 et notification, 238 contrôles écran | **P** (notification Android physique non testée) |
 | F30 | Achats intégrés, paquets de cristaux | volontairement absents | **NC** |
 | F31 | Niveaux de modules 11–20 | 1–20 pour les armes 10/15/30 (plafond 20), 1–38 pour le module fabriqué 50 ; autres types à 10 maximum (grappin relevé de 3 à 10), récompenses 3 pour `57`, 2 pour `55`, 1 pour `56` ; 45 contrôles modules | **C** (règles AS3) |
-| F32 | Langues EN/FR/RU | 143 textes par langue + 156 libellés UI EN/FR/RU (`Data/ui_texts.json`) ; sélecteur menu et réglages, boutique, records, victoire, Faille et portail couverts ; `--verify-screens` contrôle en strict les écrans localisés dans les trois langues (débordements, troncatures, collisions) et les 156 clés couvertes par langue ; hangar et atelier partiellement codés en dur | **P** |
+| F32 | Langues EN/FR/RU | 143 textes par langue + 133 libellés UI EN/FR/RU (`Data/ui_texts.json`) ; sélecteur dans les réglages, boutique, records, victoire, Faille et portail couverts ; `--verify-screens` contrôle en strict les écrans localisés dans les trois langues (débordements, troncatures, collisions) et les 133 clés couvertes par langue ; hangar et atelier partiellement codés en dur | **P** |
 | F33 | `details`, `recordsRoom` | routes et scènes livrées, fiche planète et records locaux, musique 41 jouée, captures | **C** (hors classement Google Play) |
 | F34 | Session de jeu complète, du lancement à la fin | couverte par suites (`--verify-crystal-return`, `--verify-reward-recovery`, `--verify-progress`) ; pas de session humaine | **NV** (manuel) |
 | F35 | Version Windows installable et stable | exe release autonome reconstruit le 15 décembre 2026, testé après export, 0 crash observé | **P** (pas de test longue durée/FPS) |
@@ -74,7 +74,7 @@ absent/non conforme, **NV** non vérifiable.
 | `mapScene` | fonctionnel | route, modèle de carte, captures |
 | `shop` | fonctionnel pour les modules standards | route, capture, tests économie |
 | `settings` | fonctionnel | route, capture, contrôles audio, `returnRoute` |
-| `level1` / jeu | fonctionnel | route, captures, 897 contrôles |
+| `level1` / jeu | fonctionnel | route, captures, 946 contrôles |
 | `trophyRoom` | fonctionnel | route, 5 trophées, capture, animations et son |
 | `winroom` | fonctionnel | route, capture, `WINNER` |
 | `viewer` | outil de rendu, pas un écran de jeu | route de développement |

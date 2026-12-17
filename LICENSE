@@ -1,0 +1,18 @@
+# Licence du dépôt
+
+Ce dépôt est privé. Aucune licence n'est accordée pour le code, la
+documentation ou les binaires de reconstruction, sauf accord écrit du
+propriétaire du dépôt. Tous droits réservés.
+
+Les ressources originales de Galaxy Siege 3 et Galaxy Siege 2 (MyPlayYard),
+les ressources de Space Arena (HeroCraft) et les autres éléments tiers ne sont
+pas couverts par ce fichier de licence. Ils restent la propriété de leurs
+ayants droit et ne peuvent pas être redistribués sans autorisation. Voir
+`THIRD_PARTY_NOTICES.md`.
+
+Exceptions documentées :
+
+- `VFX Free Pack/` et les feuilles dérivées `assets/sprites/vfx/` : CC0 1.0
+  Universal (domaine public), voir `licenses/CC0-1.0.txt` ;
+- police `assets/fonts/DaysOne-Regular.ttf` : SIL Open Font License 1.1,
+  voir `assets/fonts/OFL-DaysOne.txt` et `licenses/OFL-1.1-DaysOne.txt`.

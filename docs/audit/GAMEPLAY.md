@@ -18,18 +18,18 @@ les données extraites ; les résultats sont ceux de `--verify-game`,
 | Dégâts et boucliers | `Unit.damageIt`, `Module.onDie` | 10 contrôles boucliers/PV | Conforme (logique) |
 | Modules détruits | retrait des cabines, carburant, drops | contrôles de destruction et défaite | Conforme (logique) |
 | Dernière cabine | `goHome()` / défaite | 7 contrôles de défaite | Conforme (logique) |
-| Aliens trois tailles | `Alien.as`, `AlienSettings.as` | 766 contrôles ennemis | Partiel (timings non comparés) |
+| Aliens trois tailles | `Alien.as`, `AlienSettings.as` | 779 contrôles ennemis | Partiel (timings non comparés) |
 | Espion | `AlienSpy.as` | 11 contrôles | Conforme (règles) |
 | Vagues et plafond | `Wave.as`, `Galaxy.generate`, `Unit.enemies` | 16 contrôles, 128 configurations ; verrou caméra et caméra qui suit le vaisseau malgré l'espion vivant (niveau 4) | Conforme (configuration) |
 | Base-boss | `AlienBaseGenerator.as`, `AlienHeart.as` | contrôles boss (dans ennemis et jeu), 30 attaques | Partiel (visuel/timings non comparés) |
-| Faisceaux/rayons/bras | `AlienBeamer.as`, `AlienBaseRay.as`, `AlieBaseTaker.as` | rayons (44 pas) et bras (`dragTarget`/`rSpeed`) alignés ; faisceaux : oscillation lente des émetteurs autour du cœur (période ~177–199 frames, proche des timelines), collision circulaire rayon 30 avec un impact par contact ; contrôles et captures | Partiel (faisceaux, visuel) |
+| Faisceaux/rayons/bras | `AlienBeamer.as`, `AlienBaseRay.as`, `AlieBaseTaker.as` | rayons (44 pas) et bras (`dragTarget`/`rSpeed`) alignés ; faisceaux : oscillation lente des émetteurs autour du cœur (période ~177–199 frames, proche des timelines), collision sur le faisceau visible (segment 290 px), premier module touché par impact avec recharge 36 frames (0,6 s) par faisceau et par cible (quatre faisceaux superposés testés) ; contrôles et captures | Partiel (faisceaux, visuel) |
 | Ressources/grappin | `Module`/`Resource` | 12 contrôles | Partiel (conteneurs incertains) |
 | Récompenses | `AwardRecord`, `winOkClick` | 3 contrôles récompenses, 8 victoire | Partiel (choix non cliqué manuellement) |
 | Victoire | cœur détruit et phase `WON` | audit par projectile sur 128 niveaux | Conforme (condition) / Partiel (parcours) |
 | Défaite | plus de cabine vivante | 7 contrôles | Conforme |
 
-Total : **14 suites**, **3 645 contrôles** (dont 897 jeu, 766 ennemis, 308
-progression, 205 écran, 110 audio, 45 modules, 113 carte), plus **1 408
+Total : **14 suites**, **3 744 contrôles** (dont 946 jeu, 779 ennemis, 308
+progression, 238 écran, 110 audio, 45 modules, 113 carte), plus **1 408
 contrôles d'audit de niveau**. Aucun échec dans les rapports des 16 et
 17 décembre 2026.
 
@@ -76,8 +76,9 @@ ne prouve pas leur équilibre sur une partie longue.
   variante B calculée.
 - **Boss** : les rayons et le bras suivent les formules et étapes AS3 ; les
   faisceaux ont une oscillation lente autour du cœur (période ~177–199
-  frames, timings approchés des timelines) avec collision rayon 30 et un
-  impact par contact ; les
+  frames, timings approchés des timelines) avec collision sur le faisceau
+  visible (premier module touché, recharge 36 frames par faisceau et par
+  cible) ; les
   intérieurs, certaines frames et les timings visuels ne sont pas comparés à
   une vidéo.
 - **Effets** : le `GlowFilter` original est approximé par un shader.

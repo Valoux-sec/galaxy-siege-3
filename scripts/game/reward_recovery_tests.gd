@@ -252,7 +252,7 @@ func _finish() -> void:
 				_check("suppression fichier isolé", DirAccess.remove_absolute(path) == OK)
 	_check("suppression répertoire isolé", DirAccess.remove_absolute(ProjectSettings.globalize_path(test_dir)) == OK)
 	var report := {"checks": checks, "failures": failures, "ok": failures.is_empty()}
-	var output := App.absolute_path("docs/renders/progress/reward-recovery-report.json")
+	var output := App.report_path("progress/reward-recovery-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var report_file := FileAccess.open(output, FileAccess.WRITE)
 	if report_file != null:

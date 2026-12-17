@@ -2,9 +2,8 @@
 ##
 ## Toutes les méthodes sont statiques et reçoivent le `Control` à dessiner :
 ## le skin ne garde aucun état. Les seules valeurs animées (`_flash`,
-## `_fuel_alert_timer`, `_win_time`, `_win_module_anims`,
-## `_win_highlight_anims`) sont passées en paramètre par `game_ui.gd`, qui reste
-## propriétaire du temps : elles suivent les frames de simulation
+## `_fuel_alert_timer`, `_win_time`) sont passées en paramètre par `game_ui.gd`,
+## qui reste propriétaire du temps : elles suivent les frames de simulation
 ## (`state.time_frames`), donc les captures `--render-game` sont reproductibles.
 ##
 ## Pas de `class_name` (cache de l'éditeur absent d'un export).
@@ -15,54 +14,211 @@ const GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
 
 
+## Calque décalé : ajoute un offset horizontal aux primitives du HUD sans
+## toucher aux fonctions de dessin. Les transformations locales (textures
+## tournées) reçoivent l'offset une seule fois ; le retour à l'identité remet
+## la cible à zéro.
+class ShiftedCanvas extends RefCounted:
+	var target
+	var offset := Vector2.ZERO
+	var _local := false
+
+	func _init(p_target, p_offset: Vector2) -> void:
+		target = p_target
+		offset = p_offset
+
+	func _at(position: Vector2) -> Vector2:
+		return position if _local else position + offset
+
+	func _rect(rect: Rect2) -> Rect2:
+		return rect if _local else Rect2(rect.position + offset, rect.size)
+
+	func draw_set_transform(position: Vector2, rotation: float = 0.0,
+			scale: Vector2 = Vector2.ONE) -> void:
+		if position.is_zero_approx() and is_zero_approx(rotation) \
+				and scale.is_equal_approx(Vector2.ONE):
+			_local = false
+			target.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			return
+		_local = true
+		target.draw_set_transform(position + offset, rotation, scale)
+
+	func draw_string(font: Font, position: Vector2, text: String,
+			alignment: int = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0,
+			font_size: int = 16, modulate: Color = Color.WHITE) -> void:
+		target.draw_string(font, _at(position), text, alignment, width,
+			font_size, modulate)
+
+	func draw_string_outline(font: Font, position: Vector2, text: String,
+			alignment: int = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0,
+			font_size: int = 16, size: int = 1,
+			modulate: Color = Color.WHITE) -> void:
+		target.draw_string_outline(font, _at(position), text, alignment, width,
+			font_size, size, modulate)
+
+	func draw_multiline_string(font: Font, position: Vector2, text: String,
+			alignment: int = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0,
+			font_size: int = 16, max_lines: int = -1,
+			modulate: Color = Color.WHITE) -> void:
+		target.draw_multiline_string(font, _at(position), text, alignment, width,
+			font_size, max_lines, modulate)
+
+	func draw_rect(rect: Rect2, color: Color, filled: bool = true,
+			width: float = -1.0, antialiased: bool = false) -> void:
+		if width < 0.0 and not antialiased:
+			target.draw_rect(_rect(rect), color, filled)
+		else:
+			target.draw_rect(_rect(rect), color, filled, width, antialiased)
+
+	func draw_circle(position: Vector2, radius: float, color: Color,
+			filled: bool = true, width: float = -1.0,
+			antialiased: bool = false) -> void:
+		if filled and width < 0.0 and not antialiased:
+			target.draw_circle(_at(position), radius, color)
+		else:
+			target.draw_circle(_at(position), radius, color, filled, width,
+				antialiased)
+
+	func draw_arc(center: Vector2, radius: float, start_angle: float,
+			end_angle: float, point_count: int, color: Color,
+			width: float = -1.0, antialiased: bool = false) -> void:
+		if width < 0.0 and not antialiased:
+			target.draw_arc(_at(center), radius, start_angle, end_angle,
+				point_count, color)
+		else:
+			target.draw_arc(_at(center), radius, start_angle, end_angle,
+				point_count, color, width, antialiased)
+
+	func draw_texture_rect(texture: Texture2D, rect: Rect2, tile: bool,
+			modulate: Color = Color.WHITE) -> void:
+		if modulate == Color.WHITE:
+			target.draw_texture_rect(texture, _rect(rect), tile)
+		else:
+			target.draw_texture_rect(texture, _rect(rect), tile, modulate)
+
+	func draw_colored_polygon(points: PackedVector2Array, color: Color) -> void:
+		if _local:
+			target.draw_colored_polygon(points, color)
+			return
+		var shifted_points := PackedVector2Array()
+		shifted_points.resize(points.size())
+		for index in range(points.size()):
+			shifted_points[index] = points[index] + offset
+		target.draw_colored_polygon(shifted_points, color)
+
+
+static func shifted(canvas, offset: Vector2):
+	## Calque décalé horizontalement pour ancrer un groupe du HUD ; le canvas
+	## d'origine est rendu tel quel quand le décalage est nul (cadrage 820).
+	if canvas == null or offset.is_zero_approx():
+		return canvas
+	return ShiftedCanvas.new(canvas, offset)
+
+
 static func _t(key: String) -> String:
 	return DataStore.get_text(key, "default")
 
 
 static func draw(overlay, controller: GameController, mouse_position: Vector2,
 		flash: float, fuel_alert_timer: float, win_time: float,
-		win_module_anims: Array, win_highlight_anims: Array,
 		reward_options: Array, reward_error: String,
-		back_pressed: bool = false, win_panel = null) -> void:
+		back_pressed: bool = false, win_panel = null,
+		stage_size: Vector2 = Vector2.ZERO) -> void:
 	## Point d'entrée unique appelé par `GameUI._draw()`.
 	## `win_panel` : géométrie du panneau de victoire lue dans
 	## `scenes/game_win_panel.tscn` (éditable). `null` (tests, captures en code)
 	## fait garder les valeurs du JSON.
+	## `stage_size` : largeur logique étendue (partie 20:9) ; zéro = 820 x 480.
 	if controller == null:
 		return
-	_draw_hud(overlay, controller, mouse_position, flash, back_pressed)
-	_draw_wave_banner(overlay, controller)
+	if stage_size.x < 1.0:
+		stage_size = Vector2(App.STAGE_SIZE)
+	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+	var right = shifted(overlay, Vector2(extra, 0.0))
+	var center = shifted(overlay, Vector2(extra * 0.5, 0.0))
+	_draw_hud(overlay, right, center, controller, mouse_position, flash,
+		back_pressed, extra)
+	_draw_wave_banner(center, controller)
 	if fuel_alert_timer > 0.0:
-		_draw_fuel_alert(overlay, fuel_alert_timer)
+		_draw_fuel_alert(center, fuel_alert_timer)
 	if controller.state.is_finished() and not controller.farm_mode:
-		_draw_end_panel(overlay, controller, mouse_position, win_time,
-			win_module_anims, win_highlight_anims, reward_options, reward_error,
-			win_panel)
+		_draw_end_panel(overlay, center, controller, mouse_position, win_time,
+			reward_options, reward_error, win_panel, stage_size)
 
 
-static func _draw_hud(overlay, controller: GameController,
-		mouse_position: Vector2, flash: float, back_pressed: bool) -> void:
-	_draw_crystals(overlay, controller)
-	_draw_fuel(overlay, controller, flash)
-	_draw_back_button(overlay, mouse_position, back_pressed)
+static func _draw_hud(overlay, right, center, controller: GameController,
+		mouse_position: Vector2, flash: float, back_pressed: bool,
+		extra: float) -> void:
+	## `right` : bord droit (cristaux, carburant, retour) ; `center` : bandeau
+	## et pointeur centrés ; `overlay` : repère du joystick, ancré à gauche.
+	_draw_crystals(right, controller)
+	_draw_fuel(right, controller, flash)
+	_draw_back_button(right, mouse_position - Vector2(extra, 0.0), back_pressed)
 	# Repère discret du joystick sur mobile ; pendant un glissement, l'overlay
 	# de GameScreen dessine le joystick libre par-dessus tout l'écran.
 	if OS.has_feature("mobile") and not controller.joystick_active:
 		_draw_joystick(overlay, controller)
 	# La Faille n'a aucun objectif de campagne : pas de flèche ni de distance.
 	if not controller.farm_mode:
-		_draw_objective_pointer(overlay, controller)
+		_draw_objective_pointer(center, controller)
+
+
+static func draw_corner_accents(overlay, rect: Rect2, size: float,
+		color: Color) -> void:
+	## Coins vifs du design system : quatre carrés d'accent, sans arrondi.
+	var corner := minf(size, minf(rect.size.x, rect.size.y) * 0.5)
+	if corner <= 0.0:
+		return
+	overlay.draw_rect(Rect2(rect.position, Vector2(corner, corner)), color, true)
+	overlay.draw_rect(Rect2(rect.position + Vector2(rect.size.x - corner, 0.0),
+		Vector2(corner, corner)), color, true)
+	overlay.draw_rect(Rect2(rect.position + Vector2(0.0, rect.size.y - corner),
+		Vector2(corner, corner)), color, true)
+	overlay.draw_rect(Rect2(rect.end - Vector2(corner, corner),
+		Vector2(corner, corner)), color, true)
+
+
+static func _polygon(center: Vector2, points: Array,
+		scale_value: float = 1.0) -> PackedVector2Array:
+	var result := PackedVector2Array()
+	for value in points:
+		result.append(center + (value as Vector2) * scale_value)
+	return result
+
+
+static func _draw_crystal_icon(overlay, at: Vector2) -> void:
+	## Gemme à facettes, entièrement polygonale et à angles droits.
+	var shape := [Vector2(0, -8), Vector2(6, -3), Vector2(6, 4),
+		Vector2(0, 8), Vector2(-6, 4), Vector2(-6, -3)]
+	overlay.draw_colored_polygon(_polygon(at, shape, 1.0),
+		GEOMETRY.CRYSTAL_ICON_OUTLINE)
+	overlay.draw_colored_polygon(_polygon(at, shape, 0.78),
+		GEOMETRY.CRYSTAL_ICON_FILL)
+	overlay.draw_colored_polygon(_polygon(at, [Vector2(0, -8),
+		Vector2(6, -3), Vector2(0, -1), Vector2(-6, -3)], 0.78),
+		GEOMETRY.CRYSTAL_ICON_LIGHT)
+	overlay.draw_colored_polygon(_polygon(at, [Vector2(0, -1),
+		Vector2(6, -3), Vector2(6, 4), Vector2(0, 8)], 0.78),
+		GEOMETRY.CRYSTAL_ICON_DARK)
+
+
+static func draw_crystal_counter(overlay, value: String) -> void:
+	## Compteur de cristaux : panneau rectangulaire, icône gemme et valeur à
+	## droite (même position, même largeur et même couleur de texte).
+	var rect := GEOMETRY.CRYSTAL_PANEL_RECT
+	overlay.draw_rect(rect, GEOMETRY.CRYSTAL_PANEL_FILL, true)
+	overlay.draw_rect(Rect2(rect.position.x + 28.0, rect.position.y + 3.0, 1.0,
+		rect.size.y - 6.0), GEOMETRY.CRYSTAL_PANEL_DIVIDER, true)
+	_draw_crystal_icon(overlay, GEOMETRY.CRYSTAL_ICON_POSITION)
+	draw_corner_accents(overlay, rect, 3.0, GEOMETRY.CRYSTAL_PANEL_ACCENT)
+	overlay.draw_rect(rect, GEOMETRY.CRYSTAL_PANEL_BORDER, false, 1.0)
+	overlay.draw_string(HangarAssets.font(), GEOMETRY.CRYSTAL_TEXT_POSITION, value,
+		HORIZONTAL_ALIGNMENT_RIGHT, GEOMETRY.CRYSTAL_TEXT_WIDTH,
+		GEOMETRY.CRYSTAL_TEXT_SIZE, GEOMETRY.CRYSTAL_TEXT_COLOR)
 
 
 static func _draw_crystals(overlay, controller: GameController) -> void:
-	var icon := HangarAssets.texture(GEOMETRY.CRYSTAL_TEXTURE)
-	if icon != null:
-		_draw_centered(overlay, icon, GEOMETRY.CRYSTAL_ICON_POSITION, 0.0, Vector2.ONE,
-			Color(1, 1, 1, 0.95))
-	overlay.draw_string(HangarAssets.font(), GEOMETRY.CRYSTAL_TEXT_POSITION,
-		str(controller.crystals_display()), HORIZONTAL_ALIGNMENT_RIGHT,
-		GEOMETRY.CRYSTAL_TEXT_WIDTH, GEOMETRY.CRYSTAL_TEXT_SIZE,
-		GEOMETRY.CRYSTAL_TEXT_COLOR)
+	draw_crystal_counter(overlay, str(controller.crystals_display()))
 
 
 static func _draw_wave_banner(overlay, controller: GameController) -> void:
@@ -93,28 +249,84 @@ static func fuel_reserve_fill_color(ratio: float, flash: float) -> Color:
 	return GEOMETRY.FUEL_RESERVE_FILL_COLOR
 
 
-static func _draw_fuel(overlay, controller: GameController, flash: float) -> void:
-	var frame := HangarAssets.fuel_reserve_art()
-	if frame == null:
-		return
-	var ship := controller.ship
-	var total := float(maxi(1, ship.total_fuel))
-	var ratio := clampf(ship.current_fuel / total, 0.0, 1.0)
-	# La fenêtre du cadre est semi-transparente : un fond sombre rend le
-	# niveau lisible sur le terrain, puis le carburant est dessiné dessous.
-	var window := GEOMETRY.fuel_reserve_inner_window()
+static func _draw_fuel_pump_icon(overlay, at: Vector2, color: Color) -> void:
+	## Pictogramme de pompe à essence à angles droits (corps, socle, pistolet).
+	overlay.draw_rect(Rect2(at.x - 7.0, at.y - 7.0, 9.0, 14.0), color, true)
+	overlay.draw_rect(Rect2(at.x - 5.0, at.y - 4.0, 5.0, 4.0),
+		GEOMETRY.FUEL_RESERVE_FRAME_RAISED, true)
+	overlay.draw_rect(Rect2(at.x - 10.0, at.y + 6.0, 12.0, 2.0), color, true)
+	overlay.draw_rect(Rect2(at.x + 2.0, at.y - 4.0, 2.0, 7.0), color, true)
+	overlay.draw_rect(Rect2(at.x + 2.0, at.y - 4.0, 5.0, 2.0), color, true)
+
+
+static func draw_fuel_gauge(overlay, ratio: float, flash: float) -> void:
+	## Jauge de carburant à coins vifs : cadre rectangulaire, bandeau avec pompe
+	## et repère F, fenêtre graduée avec repère E et remplissage montant inchangé.
+	## Sous le seuil d'alerte, le remplissage et les accents passent au rouge pulsé.
+	ratio = clampf(ratio, 0.0, 1.0)
+	var rect := GEOMETRY.fuel_reserve_visible_rect()
+	var window := GEOMETRY.fuel_reserve_window()
+	var inner := GEOMETRY.fuel_reserve_inner_window()
+	var low := ratio < GEOMETRY.FUEL_RESERVE_LOW_RATIO
+	var accent := fuel_reserve_fill_color(ratio, flash) if low \
+		else GEOMETRY.FUEL_RESERVE_FRAME_ACCENT
+	var border := GEOMETRY.FUEL_RESERVE_FRAME_LOW_BORDER if low \
+		else GEOMETRY.FUEL_RESERVE_FRAME_BORDER
+	overlay.draw_rect(rect, GEOMETRY.FUEL_RESERVE_FRAME_FILL, true)
+	var header := Rect2(rect.position + Vector2(6.0, 6.0),
+		Vector2(rect.size.x - 12.0, 22.0))
+	overlay.draw_rect(header, GEOMETRY.FUEL_RESERVE_FRAME_RAISED, true)
+	overlay.draw_rect(header, Color(border.r, border.g, border.b, 0.55), false, 1.0)
+	_draw_fuel_pump_icon(overlay, header.position + Vector2(22.0, 11.0), accent)
+	overlay.draw_string(HangarAssets.font(),
+		header.position + Vector2(34.0, 15.5), "F", HORIZONTAL_ALIGNMENT_LEFT,
+		GEOMETRY.FUEL_RESERVE_LETTER_WIDTH, GEOMETRY.FUEL_RESERVE_LETTER_SIZE,
+		Color(accent.r, accent.g, accent.b, 0.95))
+	var bars_x := header.end.x - 31.0
+	for index in range(3):
+		overlay.draw_rect(Rect2(bars_x + float(index) * 9.0,
+			header.position.y + 8.0, 5.0, 6.0),
+			Color(accent.r, accent.g, accent.b, 0.9), true)
+	overlay.draw_rect(Rect2(rect.position.x + 18.0, rect.end.y - 10.0,
+		rect.size.x - 36.0, 3.0), accent, true)
+	# Fenêtre : fond sombre, remplissage montant, séparateurs de quart.
 	overlay.draw_rect(window, GEOMETRY.FUEL_RESERVE_BACK_COLOR, true)
 	if ratio > 0.0:
 		var fill := GEOMETRY.fuel_reserve_fill_rect(ratio)
-		var fill_color := fuel_reserve_fill_color(ratio, flash)
-		overlay.draw_rect(fill, fill_color, true)
+		overlay.draw_rect(fill, fuel_reserve_fill_color(ratio, flash), true)
+		var surface := GEOMETRY.FUEL_RESERVE_FILL_TOP_COLOR if not low \
+			else Color(1.0, 0.82, 0.66, 0.78)
 		overlay.draw_rect(Rect2(fill.position.x, fill.position.y, fill.size.x,
-			GEOMETRY.FUEL_RESERVE_SURFACE_HEIGHT),
-			GEOMETRY.FUEL_RESERVE_FILL_TOP_COLOR, true)
-	var frame_size := HangarAssets.display_size(frame)
-	if frame_size.x > 0.0 and frame_size.y > 0.0:
-		_draw_centered(overlay, frame, GEOMETRY.FUEL_RESERVE_CENTER, 0.0,
-			GEOMETRY.FUEL_RESERVE_IMAGE_SIZE / frame_size, Color(1, 1, 1, 1))
+			GEOMETRY.FUEL_RESERVE_SURFACE_HEIGHT), surface, true)
+	for index in range(1, 4):
+		var line_y := inner.position.y + inner.size.y * float(index) / 4.0
+		overlay.draw_rect(Rect2(inner.position.x, line_y - 0.5, inner.size.x, 1.0),
+			GEOMETRY.FUEL_RESERVE_GRID_COLOR, true)
+	overlay.draw_rect(window, Color(border.r, border.g, border.b, 0.85), false, 1.0)
+	# Graduations à gauche de la fenêtre.
+	for index in range(5):
+		var fraction := float(index) / 4.0
+		var tick_y := inner.end.y - inner.size.y * fraction
+		var tick_color := accent if (low or fraction <= ratio + 0.001) \
+			else GEOMETRY.FUEL_RESERVE_TICK_COLOR
+		overlay.draw_rect(Rect2(inner.position.x - 10.0, tick_y - 1.0, 6.0, 2.0),
+			tick_color, true)
+	# Repère E en bas à droite de la fenêtre, lisible sur le carburant ou le fond.
+	var letter_pos := Vector2(window.end.x - 4.0, window.end.y - 4.0)
+	overlay.draw_string_outline(HangarAssets.font(), letter_pos, "E",
+		HORIZONTAL_ALIGNMENT_RIGHT, GEOMETRY.FUEL_RESERVE_LETTER_WIDTH,
+		GEOMETRY.FUEL_RESERVE_LETTER_SIZE, 2, Color(0.03, 0.06, 0.09, 0.9))
+	overlay.draw_string(HangarAssets.font(), letter_pos, "E",
+		HORIZONTAL_ALIGNMENT_RIGHT, GEOMETRY.FUEL_RESERVE_LETTER_WIDTH,
+		GEOMETRY.FUEL_RESERVE_LETTER_SIZE, Color(0.95, 0.97, 1.0, 0.94))
+	overlay.draw_rect(rect, border, false, 1.0)
+	draw_corner_accents(overlay, rect, 4.0, accent)
+
+
+static func _draw_fuel(overlay, controller: GameController, flash: float) -> void:
+	var ship := controller.ship
+	var total := float(maxi(1, ship.total_fuel))
+	draw_fuel_gauge(overlay, ship.current_fuel / total, flash)
 
 
 static func _draw_fuel_alert(overlay, timer: float) -> void:
@@ -137,23 +349,49 @@ static func _draw_fuel_alert(overlay, timer: float) -> void:
 			GEOMETRY.ALERT_TEXT_COLOR.b, GEOMETRY.ALERT_TEXT_COLOR.a * alpha))
 
 
+static func back_button_rect(rect: Rect2, pressed: bool = false) -> Rect2:
+	## Corps réellement dessiné : le rectangle d'origine, réduit à l'appui.
+	return back_press_rect(rect) if pressed else rect
+
+
+static func back_icon_rect(rect: Rect2) -> Rect2:
+	## Boîte de l'icône de sortie, centrée dans le bouton.
+	return Rect2(rect.get_center() - GEOMETRY.BACK_ICON_SIZE * 0.5,
+		GEOMETRY.BACK_ICON_SIZE)
+
+
+static func _draw_back_icon(overlay, center: Vector2, color: Color) -> void:
+	## Flèche de sortie à angles droits : support en U, hampe et pointe.
+	overlay.draw_rect(Rect2(center.x - 14.0, center.y - 11.0, 3.0, 22.0), color, true)
+	overlay.draw_rect(Rect2(center.x - 14.0, center.y - 11.0, 9.0, 3.0), color, true)
+	overlay.draw_rect(Rect2(center.x - 14.0, center.y + 8.0, 9.0, 3.0), color, true)
+	overlay.draw_rect(Rect2(center.x - 7.0, center.y - 1.5, 13.0, 3.0), color, true)
+	overlay.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(3, -8), center + Vector2(14, 0), center + Vector2(3, 8),
+	]), color)
+
+
 static func _draw_back_button(overlay, mouse_position: Vector2,
 		pressed: bool) -> void:
-	var texture := HangarAssets.texture(GEOMETRY.BACK_TEXTURE)
-	if texture == null:
-		return
+	## Bouton rouge d'extraction (et retour au hangar) : rectangle à coins vifs,
+	## halo rectangulaire au survol et corps réduit à l'appui.
 	var rect := GEOMETRY.back_rect()
 	var hovered := rect.has_point(mouse_position)
+	var body := back_button_rect(rect, pressed)
 	if hovered or pressed:
-		overlay.draw_circle(rect.get_center(), back_halo_radius(rect),
-			GEOMETRY.BACK_HALO_PRESSED_COLOR if pressed else GEOMETRY.BACK_HALO_COLOR)
-	var alpha := GEOMETRY.BACK_ALPHA_IDLE
-	if pressed:
-		alpha = GEOMETRY.BACK_ALPHA_PRESSED
-	elif hovered:
-		alpha = GEOMETRY.BACK_ALPHA_HOVER
-	draw_button(overlay, texture, back_press_rect(rect) if pressed else rect,
-		Color(1, 1, 1, alpha))
+		overlay.draw_rect(rect.grow(2.0), GEOMETRY.BACK_BUTTON_GLOW, true)
+	var fill := GEOMETRY.BACK_BUTTON_FILL_PRESSED if pressed \
+		else (GEOMETRY.BACK_BUTTON_FILL_HOVER if hovered else GEOMETRY.BACK_BUTTON_FILL)
+	var border := GEOMETRY.BACK_BUTTON_BORDER_PRESSED if pressed \
+		else (GEOMETRY.BACK_BUTTON_BORDER_HOVER if hovered else GEOMETRY.BACK_BUTTON_BORDER)
+	overlay.draw_rect(body, fill, true)
+	overlay.draw_rect(body.grow(-4.0), Color(border.r, border.g, border.b, 0.32), false, 1.0)
+	overlay.draw_rect(body, border, false, 1.0)
+	var accent := Color(GEOMETRY.BACK_BUTTON_ACCENT.r, GEOMETRY.BACK_BUTTON_ACCENT.g,
+		GEOMETRY.BACK_BUTTON_ACCENT.b,
+		0.75 if pressed else GEOMETRY.BACK_BUTTON_ACCENT.a)
+	draw_corner_accents(overlay, body, 4.0, accent)
+	_draw_back_icon(overlay, body.get_center(), GEOMETRY.BACK_BUTTON_ICON)
 
 
 static func draw_joystick_knob(overlay, at: Vector2, scale_value: float = 1.0) -> void:
@@ -212,28 +450,26 @@ static func _draw_objective_pointer(overlay, controller: GameController) -> void
 		GEOMETRY.POINTER_DISTANCE_SIZE, GEOMETRY.POINTER_DISTANCE_COLOR)
 
 
-static func _draw_end_panel(overlay, controller: GameController,
-		mouse_position: Vector2, win_time: float, win_module_anims: Array,
-		win_highlight_anims: Array, reward_options: Array, reward_error: String,
-		win_panel = null) -> void:
+static func _draw_end_panel(overlay, center, controller: GameController,
+		mouse_position: Vector2, win_time: float, reward_options: Array,
+		reward_error: String, win_panel = null,
+		stage_size: Vector2 = Vector2.ZERO) -> void:
 	## `win_panel` : géométrie lue dans `scenes/game_win_panel.tscn` (éditable)
-	## ; `null` garde les valeurs du JSON.
+	## ; `null` garde les valeurs du JSON. `overlay` : canvas du stage (voile
+	## plein écran) ; `center` : canvas décalé du panneau centré.
 	var won := controller.state.phase == GameState.Phase.WON
 	var geom = win_panel if win_panel != null else WIN_PANEL.defaults()
+	if stage_size.x < 1.0:
+		stage_size = Vector2(App.STAGE_SIZE)
+	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+	mouse_position -= Vector2(extra * 0.5, 0.0)
+	# Fond semi-transparent : couvre toute la largeur logique du stage.
+	overlay.draw_rect(Rect2(geom.scrim.position,
+		Vector2(stage_size.x, geom.scrim.size.y)), GEOMETRY.END_SCRIM_COLOR, true)
+	overlay = center
 
-	# Fond semi-transparent
-	overlay.draw_rect(geom.scrim, GEOMETRY.END_SCRIM_COLOR, true)
-
-	# Panneau central MSlice9 (animation 10) - cadre et échelle du win_panel
-	var slice9_tex := HangarAssets.texture(GEOMETRY.WIN_SLICE9_ANIM)
-	if slice9_tex != null:
-		var natural := slice9_tex.get_size()
-		if natural.x > 0.0 and natural.y > 0.0:
-			overlay.draw_set_transform(geom.panel.get_center(), 0.0,
-				Vector2(geom.panel.size.x / natural.x, geom.panel.size.y / natural.y))
-			overlay.draw_texture_rect(slice9_tex, Rect2(-natural / 2.0, natural), false,
-				Color(1, 1, 1, 0.88))
-			overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Panneau central à coins vifs, partagé avec la Faille et l'aperçu éditeur.
+	draw_end_panel_frame(overlay, end_panel_frame_rect(geom))
 
 	# Titre réel : MTextField `title` de win_panel. La texture 5 est un aplat
 	# noir (`Pic_fill_black`) : la dessiner cachait le panneau et le décor.
@@ -260,9 +496,9 @@ static func _draw_end_panel(overlay, controller: GameController,
 	if reward_options.size() > 1:
 		# Deux choix : slot gauche puis droit, et consigne de choix.
 		_draw_win_reward_slot(overlay, controller, geom, reward_options, 0, win_time,
-			int(win_module_anims[0]), int(win_highlight_anims[0]), mouse_position)
+			mouse_position)
 		_draw_win_reward_slot(overlay, controller, geom, reward_options, 1, win_time,
-			int(win_module_anims[1]), int(win_highlight_anims[1]), mouse_position)
+			mouse_position)
 		overlay.draw_string(HangarAssets.font(), geom.pick.position,
 			_t("UI_WIN_PICK"), HORIZONTAL_ALIGNMENT_LEFT,
 			geom.pick.size.x, GEOMETRY.END_PICK_SIZE, GEOMETRY.END_PICK_COLOR)
@@ -313,17 +549,82 @@ static func _draw_win_story(overlay, controller: GameController,
 			GEOMETRY.END_ERROR_SIZE, GEOMETRY.END_ERROR_COLOR)
 
 
+static func end_panel_frame_rect(geom) -> Rect2:
+	## Le cadre du panneau s'arrête au-dessus des noms de modules, dessinés
+	## sous le panneau comme dans l'original.
+	var rect: Rect2 = geom.panel
+	var height := maxf(60.0, rect.size.y - GEOMETRY.END_PANEL_BOTTOM_TRIM)
+	return Rect2(rect.position, Vector2(rect.size.x, height))
+
+
+static func draw_end_panel_frame(overlay, rect: Rect2,
+		footer_height: float = GEOMETRY.END_PANEL_FOOTER_HEIGHT) -> void:
+	## Cadre du panneau de fin : fond, bandeau de titre, bande basse, accolades
+	## de coins et bordure, tout en rectangles à coins vifs.
+	overlay.draw_rect(rect, GEOMETRY.END_PANEL_FILL, true)
+	var header_height := minf(GEOMETRY.END_PANEL_HEADER_HEIGHT, rect.size.y * 0.25)
+	overlay.draw_rect(Rect2(rect.position, Vector2(rect.size.x, header_height)),
+		GEOMETRY.END_PANEL_HEADER_FILL, true)
+	var footer := clampf(footer_height, 24.0,
+		maxf(24.0, rect.size.y - header_height - 12.0))
+	var footer_top := rect.end.y - footer
+	overlay.draw_rect(Rect2(rect.position.x, footer_top, rect.size.x, footer),
+		GEOMETRY.END_PANEL_FOOTER_FILL, true)
+	overlay.draw_rect(Rect2(rect.position.x + 12.0, rect.position.y + header_height,
+		rect.size.x - 24.0, 1.0), GEOMETRY.END_PANEL_SEPARATOR, true)
+	overlay.draw_rect(Rect2(rect.position.x + 12.0, footer_top,
+		rect.size.x - 24.0, 1.0), GEOMETRY.END_PANEL_SEPARATOR, true)
+	overlay.draw_rect(rect.grow(-6.0), GEOMETRY.END_PANEL_INNER_BORDER, false, 1.0)
+	draw_corner_accents(overlay, rect, GEOMETRY.END_PANEL_CORNER_SIZE,
+		GEOMETRY.END_PANEL_ACCENT)
+	overlay.draw_rect(rect, GEOMETRY.END_PANEL_BORDER, false, 1.0)
+
+
+static func draw_win_arrow(overlay, at: Vector2, alpha: float) -> void:
+	## Flèche de récompense à coins vifs : rectangle pour la hampe, triangle pour
+	## la pointe, contour sombre d'un pixel.
+	if alpha <= 0.0:
+		return
+	var outline := Color(GEOMETRY.WIN_ARROW_OUTLINE.r, GEOMETRY.WIN_ARROW_OUTLINE.g,
+		GEOMETRY.WIN_ARROW_OUTLINE.b, GEOMETRY.WIN_ARROW_OUTLINE.a * alpha)
+	var fill := Color(GEOMETRY.WIN_ARROW_FILL.r, GEOMETRY.WIN_ARROW_FILL.g,
+		GEOMETRY.WIN_ARROW_FILL.b, GEOMETRY.WIN_ARROW_FILL.a * alpha)
+	overlay.draw_rect(Rect2(at.x - 15.0, at.y - 6.0, 17.0, 12.0), outline, true)
+	overlay.draw_colored_polygon(PackedVector2Array([
+		at + Vector2(1, -11), at + Vector2(16, 0), at + Vector2(1, 11),
+	]), outline)
+	overlay.draw_rect(Rect2(at.x - 14.0, at.y - 5.0, 15.0, 10.0), fill, true)
+	overlay.draw_colored_polygon(PackedVector2Array([
+		at + Vector2(1, -9.5), at + Vector2(14, 0), at + Vector2(1, 9.5),
+	]), fill)
+
+
+static func _draw_check_icon(overlay, center: Vector2, color: Color) -> void:
+	## Coche pleine à angles vifs, tracée en un seul polygone concave.
+	overlay.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(-14.77, 0.77), center + Vector2(-2.91, 12.63),
+		center + Vector2(15.86, -8.33), center + Vector2(12.14, -11.67),
+		center + Vector2(-3.11, 5.35), center + Vector2(-11.23, -2.77),
+	]), color)
+
+
+static func draw_win_button(overlay, rect: Rect2, hovered: bool = false) -> void:
+	## Bouton OK / choix à coins vifs : carré vert, accents de coins et coche.
+	if hovered:
+		overlay.draw_rect(rect.grow(3.0), GEOMETRY.WIN_BUTTON_GLOW, true)
+	overlay.draw_rect(rect, GEOMETRY.WIN_BUTTON_FILL_HOVER if hovered
+		else GEOMETRY.WIN_BUTTON_FILL, true)
+	overlay.draw_rect(rect.grow(-4.0), GEOMETRY.WIN_BUTTON_INNER_BORDER, false, 1.0)
+	overlay.draw_rect(rect, GEOMETRY.WIN_BUTTON_BORDER_HOVER if hovered
+		else GEOMETRY.WIN_BUTTON_BORDER, false, 1.0)
+	draw_corner_accents(overlay, rect, 4.0, GEOMETRY.WIN_BUTTON_ACCENT)
+	_draw_check_icon(overlay, rect.get_center(), GEOMETRY.WIN_BUTTON_CHECK)
+
+
 static func _draw_win_ok_button(overlay, geom, mouse_position: Vector2) -> void:
 	## Pas de choix à faire : bouton OK centré.
-	var btn_tex := HangarAssets.texture(GEOMETRY.WIN_BTN_ANIM)
-	if btn_tex == null:
-		return
 	var rect: Rect2 = geom.ok
-	var hovered := rect.has_point(mouse_position)
-	if hovered:
-		overlay.draw_rect(rect, GEOMETRY.WIN_BUTTON_HOVER_FILL, true)
-	draw_button(overlay, btn_tex, rect,
-		Color(1, 1, 1, GEOMETRY.WIN_BUTTON_ALPHA_HOVER if hovered else GEOMETRY.WIN_BUTTON_ALPHA_IDLE))
+	draw_win_button(overlay, rect, rect.has_point(mouse_position))
 
 
 static func _draw_win_single_reward(overlay, controller: GameController,
@@ -347,13 +648,12 @@ static func _draw_win_single_reward(overlay, controller: GameController,
 
 
 static func _draw_win_reward_slot(overlay, controller: GameController,
-		geom, reward_options: Array, index: int, win_time: float, module_frame: int,
-		highlight_frame: int, mouse_position: Vector2) -> void:
+		geom, reward_options: Array, index: int, win_time: float,
+		mouse_position: Vector2) -> void:
 	## Dessine un slot de récompense LevelCongrats :
 	## - Module tourné -90° (scale 0.8)
-	## - Flèche (animation 1) à frame variable
-	## - Highlight pulsé (animation 1, frame variable, alpha pulsé)
-	## - Bouton de choix (animation 144)
+	## - Flèches vectorielles à coins vifs, la seconde pulsée
+	## - Bouton de choix à coins vifs
 	if index < 0 or index >= geom.slots.size() or index >= reward_options.size():
 		return
 	var slot: Dictionary = geom.slots[index]
@@ -366,27 +666,14 @@ static func _draw_win_reward_slot(overlay, controller: GameController,
 	# Module preview (comme mb1/mb2 dans win_panel)
 	_draw_win_module(overlay, controller, option, slot["module"])
 
-	# Flèche animée (animation 1, frame variable)
-	var arrow_tex := HangarAssets.texture(GEOMETRY.WIN_ARROW_ANIM, module_frame)
-	if arrow_tex != null:
-		_draw_transformed(overlay, arrow_tex, slot["arrow"], 0.0, Vector2.ONE,
-			GEOMETRY.WIN_ARROW_TINT)
+	# Flèches vectorielles : direction de la récompense, puis repère pulsé.
+	draw_win_arrow(overlay, slot["arrow"], GEOMETRY.WIN_ARROW_TINT.a)
+	var pulse_alpha := GEOMETRY.WIN_HIGHLIGHT_PULSE_BASE \
+		+ GEOMETRY.WIN_HIGHLIGHT_PULSE_AMPLITUDE * sin(win_time * GEOMETRY.WIN_HIGHLIGHT_PULSE_SPEED + float(index))
+	draw_win_arrow(overlay, slot["highlight"], pulse_alpha)
 
-	# Highlight pulsé (animation 1, frame variable, alpha pulsé)
-	var highlight_tex := HangarAssets.texture(GEOMETRY.WIN_HIGHLIGHT_ANIM, highlight_frame)
-	if highlight_tex != null:
-		var pulse_alpha := GEOMETRY.WIN_HIGHLIGHT_PULSE_BASE \
-			+ GEOMETRY.WIN_HIGHLIGHT_PULSE_AMPLITUDE * sin(win_time * GEOMETRY.WIN_HIGHLIGHT_PULSE_SPEED + float(index))
-		_draw_transformed(overlay, highlight_tex, slot["highlight"], 0.0, Vector2.ONE,
-			Color(1, 1, 1, pulse_alpha))
-
-	# Bouton de choix (animation 144)
-	var btn_tex := HangarAssets.texture(GEOMETRY.WIN_BTN_ANIM)
-	if btn_tex != null:
-		if hovered_btn:
-			overlay.draw_rect(btn_rect, GEOMETRY.WIN_BUTTON_HOVER_FILL, true)
-		draw_button(overlay, btn_tex, btn_rect,
-			Color(1, 1, 1, GEOMETRY.WIN_BUTTON_ALPHA_HOVER if hovered_btn else GEOMETRY.WIN_BUTTON_ALPHA_IDLE))
+	# Bouton de choix à coins vifs.
+	draw_win_button(overlay, btn_rect, hovered_btn)
 
 	# Nom du module sous le bouton
 	var font := HangarAssets.font()
@@ -437,40 +724,12 @@ static func _format_time(controller: GameController) -> String:
 	return "%02d:%02d" % [seconds / 60, seconds % 60]
 
 
-static func back_halo_radius(rect: Rect2) -> float:
-	## Le halo de survol reste dans le cadre, même si le rayon de base est
-	## plus grand que la demi-hauteur du rectangle.
-	return minf(GEOMETRY.BACK_HALO_RADIUS, minf(rect.size.x, rect.size.y) * 0.5)
-
-
 static func back_press_rect(rect: Rect2) -> Rect2:
-	## Cadre réduit de l'appui : l'image reste centrée dans le cadre d'origine
-	## et plus petite que l'image au repos.
+	## Cadre réduit de l'appui : le corps reste centré dans le cadre d'origine
+	## et plus petit que le bouton au repos.
 	var inset := minf(GEOMETRY.BACK_PRESS_INSET,
 		minf(rect.size.x, rect.size.y) * 0.25)
 	return rect.grow(-inset)
-
-
-static func button_image_rect(texture: Texture2D, rect: Rect2) -> Rect2:
-	## Ajuste un PNG de bouton à son rectangle, avec une échelle uniforme.
-	## Le bouton retour et les boutons du panneau de fin utilisent ce même
-	## contrat : la taille logique du PNG ne peut plus déborder du cadre.
-	var natural := HangarAssets.display_size(texture)
-	if natural.x <= 0.0 or natural.y <= 0.0:
-		return rect
-	var fit := minf(rect.size.x / natural.x, rect.size.y / natural.y)
-	return centered_rect(texture, rect.get_center(), Vector2.ONE * fit)
-
-
-static func draw_button(overlay, texture: Texture2D, rect: Rect2,
-		tint: Color) -> void:
-	## Dessine un bouton ajusté à son rectangle, sans dépasser le cadre.
-	if texture == null:
-		return
-	var image := button_image_rect(texture, rect)
-	overlay.draw_set_transform(image.get_center(), 0.0, Vector2.ONE)
-	overlay.draw_texture_rect(texture, Rect2(-image.size / 2.0, image.size), false, tint)
-	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 static func centered_rect(texture: Texture2D, at: Vector2,

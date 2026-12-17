@@ -1,6 +1,5 @@
 @tool
-extends Control
-const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
+extends "res://scripts/ui/safe_area_screen.gd"
 ## Écran atelier (route `craft`) : décor craft extrait, répartition des cristaux
 ## R/G/B dans la limite des ingénieurs, aperçu du module type 50 et fabrication
 ## vers le stock.
@@ -34,6 +33,7 @@ func _ready() -> void:
 	_build()
 	resized.connect(_layout_stage)
 	_layout_stage()
+	_enable_safe_area_poll()
 	if Engine.is_editor_hint():
 		# Aperçu statique dans l'éditeur : le décor et la couche interactive
 		# restent visibles sans lancer le jeu ni toucher à Audio/Router.
@@ -107,7 +107,12 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
+	var logical := Vector2(App.STAGE_SIZE)
 	STAGE_LAYOUT.apply(_stage, size)
+	## Le décor reste plein écran ; l'atelier et ses boutons (l'overlay) sont
+	## repliés dans la zone sûre Android.
+	_layout_overlay_in_safe_area(overlay, _stage, logical,
+		_safe_stage_local(_stage, logical))
 
 
 func _on_state_changed() -> void:

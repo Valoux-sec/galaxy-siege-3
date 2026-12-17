@@ -1,13 +1,18 @@
 extends Control
 ## Écran de chargement : lit `loading.ogv` (converti de `S:/loading.mp4`) en
-## plein écran, puis ouvre le menu principal. Un clic, une touche ou le bouton
-## Retour d'Android passe la vidéo après un court délai de garde.
+## plein écran, puis ouvre le menu principal automatiquement à la fin de la
+## vidéo, sans action utilisateur. Un clic, une touche ou le bouton Retour
+## d'Android peut seulement passer la vidéo plus tôt après un court délai.
 
 const VIDEO_PATH := "res://assets/video/loading.ogv"
 const NEXT_ROUTE := "main_menu"
 ## Laisse le temps au premier clic de focus de la fenêtre de ne pas sauter la
 ## vidéo par accident.
 const SKIP_GUARD_SECONDS := 0.35
+## Délai de secours si le signal `finished` n'arrive pas (fin de vidéo ou
+## plateforme qui ne l'émet pas).
+const AUTO_ADVANCE_MARGIN_SECONDS := 1.0
+const FALLBACK_DURATION_SECONDS := 11.0
 ## Format source de la vidéo (1280 x 720). La couverture garde ce rapport.
 const VIDEO_SIZE := Vector2(1280.0, 720.0)
 const BACKGROUND_COLOR := Color("#0b0618")
@@ -18,11 +23,13 @@ var _auto_play := true
 var _started := false
 var _finished := false
 var _started_msec := 0
+var _played_seconds := 0.0
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_process(false)
 	_build()
 	resized.connect(_layout_video)
 	_layout_video()
@@ -55,6 +62,9 @@ func setup(params: Dictionary = {}) -> void:
 	_render_mode = bool(params.get("renderMode", false))
 	_auto_play = not _render_mode and not App.test_mode
 	if not _auto_play:
+		set_process(false)
+		_started = false
+		_played_seconds = 0.0
 		if _player != null and is_inside_tree() and _player.is_playing():
 			_player.stop()
 		return
@@ -71,8 +81,23 @@ func _begin_playback() -> void:
 		return
 	_started = true
 	_started_msec = Time.get_ticks_msec()
+	_played_seconds = 0.0
+	set_process(true)
 	_layout_video()
 	_player.play()
+
+
+func _process(delta: float) -> void:
+	## Passage automatique de secours : même si le signal `finished` est perdu,
+	## la durée écoulée depuis `play()` dépasse la fin de la vidéo.
+	if _finished or not _started or _player == null:
+		return
+	_played_seconds += delta
+	var limit := _player.get_stream_length()
+	if limit <= 0.0:
+		limit = FALLBACK_DURATION_SECONDS
+	if _played_seconds >= limit + AUTO_ADVANCE_MARGIN_SECONDS:
+		_finish()
 
 
 func _layout_video() -> void:
@@ -127,6 +152,7 @@ func _finish() -> void:
 		return
 	_finished = true
 	_started = false
+	set_process(false)
 	if _player != null and _player.is_playing():
 		_player.stop()
 	if _render_mode or not is_inside_tree():
