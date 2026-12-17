@@ -17,7 +17,7 @@ qui sont absents.
 | `build/android/GalaxySiege3-0.10.0.aab` | 1er décembre 2026 | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
 | `build/android/GalaxySiege3-0.10.0-release.aab` | 16 décembre 2026 | 204 013 934 o | `261156ccf31e94e77e11c44bec5479801de6072f01ed6b547d10942a9c252efd` |
 | `build/android/GalaxySiege3-0.10.0-release.apk` | 16 décembre 2026 | 304 237 280 o | `8e35680ba5858e2dbbb7cd13dbd8ded4eb9401b19d364fc5360bac412789c166` |
-| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 17 décembre 2026 | 204 219 523 o | `407321ce9349db7e2cbc6e8b02f33237921c93d37f504568e9e223a62200b58b` |
+| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 17 décembre 2026 | 207 692 468 o | `e376fbd7fd745a2994b102aecadf7a70551c897437d3df5e0cda95ecdaea3f73` |
 
 Il n'y a **pas** d'APK debug, ni de `build/android/BUILD-INFO.txt` ou
 `SHA256SUMS.txt` dans le dossier au 17 décembre 2026. L'APK et l'AAB du
@@ -32,10 +32,12 @@ dans `%LOCALAPPDATA%\Android\keystores`. Pour la nouvelle fiche Google Play,
 l'AAB release `build/android/GalaxySiegeReborn-0.10.0-release.aab` (package
 `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`) est exporté le
 17 décembre 2026 par `tools/export_android_aab.sh` avec cette clé, le code de
-version 1002 (1001 était déjà utilisé sur Google Play), les correctifs
-courants (dont le rendu du terrain) et la refonte UX de l'époque (bienvenue,
-tableau de bord, progression, objectifs, tutoriel, infobulles, accessibilité),
-depuis retirée des sources courantes. L'ancien
+version 1003 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 a servi
+à l'export précédent), les correctifs courants, l'écran de chargement vidéo
+(`assets/video/loading.ogv`, splash Godot désactivé), les boîtiers de roquette
+2 à 10 simplifiés en pinces à liseré et le retrait de l'ancienne refonte UX
+(bienvenue, tableau de bord). Le preset release exclut aussi `skills-lock.json`
+et `Data/render_screens.json`. L'ancien
 AAB release `build/android/GalaxySiege3-0.10.0-release.aab` et son APK
 universel `build/android/GalaxySiege3-0.10.0-release.apk` (package
 `voidframe.apk`) sont conservés comme artefacts de la passe précédente, avec
@@ -58,8 +60,8 @@ l'AAB de la nouvelle fiche avec cette clé.
 C'est une **clé de test Android**, pas une identité de production Google Play.
 L'AAB présent du 1er décembre (artefact historique) n'a pas été revalidé dans
 cette passe et reste conservé comme artefact historique ; il n'a pas été
-réexporté. L'AAB release Reborn du 17 décembre a été réexporté, contrôlé et
-signé avec la même clé release.
+réexporté. L'AAB release Reborn du 17 décembre 2026 a été réexporté avec le code 1003,
+contrôlé et signé avec la même clé release.
 
 ### AAB release Galaxy Siege Reborn du 17 décembre 2026
 
@@ -75,16 +77,18 @@ pas une clé de production Google Play.
 à la nouvelle fiche Google Play `galaxysiegereborn.apk` (nom affiché
 `Galaxy Siege Reborn`). Il est exporté le 17 décembre 2026 depuis l'arbre
 courant avec `tools/export_android_aab.sh`, le preset `Android AAB Release`
-(`[preset.4]`) et cette clé de test locale. Le code de version 1002 remplace
-le code 1001, refusé par Google Play car déjà utilisé.
+(`[preset.4]`) et cette clé de test locale. Le code de version 1003 remplace
+le code 1002 de l'export précédent (1000 et 1001 étaient déjà utilisés sur
+Google Play).
 
 | Contrôle | Résultat sur `GalaxySiegeReborn-0.10.0-release.aab` |
 | --- | --- |
 | `bundletool validate` (1.18.3) | OK, code 0 |
 | `jarsigner -verify` | signature JAR valide, 1 signataire, certificat de test auto-signé, SHA256withRSA 4096 |
-| `bundletool dump manifest` | `package="galaxysiegereborn.apk"`, `versionCode=1002`, `versionName=0.10.0`, `screenOrientation="11"` (paysage utilisateur/capteur), `resizeableActivity="true"`, `configChanges=0x3ff4`, minSdk 24, targetSdk 36, `allowBackup=false` |
-| APK universel dérivé (`bundletool build-apks --mode=universal`) | `apksigner verify` : schémas v2 et v3 valides, 1 signataire ; `aapt` : `package: name='galaxysiegereborn.apk'`, `application-label:'Galaxy Siege Reborn'`, versionCode 1002, versionName 0.10.0, `arm64-v8a` + `armeabi-v7a` ; `zipalign -c 4` OK |
-| Contenu embarqué (`assetPackInstallTime/assets`) | 150 scripts `.gdc`, 29/29 fichiers `Data` identiques aux sources ; aucun script de test, renderer ni `screen_layout_audit` |
+| `bundletool dump manifest` | `package="galaxysiegereborn.apk"`, `versionCode=1003`, `versionName=0.10.0`, `screenOrientation="11"` (paysage utilisateur/capteur), `resizeableActivity="true"`, `configChanges=0x3ff4`, minSdk 24, targetSdk 36, `allowBackup=false` |
+| APK universel dérivé (`bundletool build-apks --mode=universal`) | `apksigner verify` : schémas v2 et v3 valides, 1 signataire ; `aapt` : `package: name='galaxysiegereborn.apk'`, `application-label:'Galaxy Siege Reborn'`, versionCode 1003, versionName 0.10.0, `arm64-v8a` + `armeabi-v7a` ; `zipalign -c 4` OK |
+| Contenu embarqué (`assetPackInstallTime/assets`) | 141 scripts `.gdc`, 28/29 fichiers `Data` identiques aux sources (`Data/render_screens.json` exclu car réservé aux renderers de dev) ; `skills-lock.json` absent ; aucun script de test, renderer ni `screen_layout_audit` |
+| Écran de chargement | `assets/video/loading.ogv` (737 337 o), `scripts/menu/loading_screen.gdc` et `scenes/loading.tscn.remap` (vers `loading.scn`) embarqués ; splash Godot désactivé dans le preset |
 | Installation sur appareil | non exécutée : aucun appareil ou émulateur connecté |
 
 ### AAB release précédent (package `voidframe.apk`) du 16 décembre 2026
@@ -166,9 +170,10 @@ tenté.
 - la mort du processus en arrière-plan et la restauration exacte du profil ;
 - les performances, la mémoire, la chauffe et la batterie ;
 - le comportement de l'installation de l'APK de test sur Android 15/16 ;
-- le placement réel du HUD autour de l'encoche et des coins arrondis.
-- l'écran de chargement vidéo (Theora) et le splash Godot désactivé dans les
-  presets ne sont pas encore dans l'AAB release présent du 17 décembre 2026.
+- le placement réel du HUD autour de l'encoche et des coins arrondis ;
+- l'exécution réelle de l'écran de chargement vidéo (Theora) et du splash Godot
+  désactivé, embarqués dans l'AAB release Reborn du 17 décembre 2026
+  (versionCode 1003), n'a pas été vérifiée sur appareil.
 
 La logique de sauvegarde Android est testée sous Windows via Godot, mais son
 exécution dans le wrapper Android n'est pas prouvée. L'APK et l'AAB du
@@ -183,9 +188,12 @@ mais n'ont pas été installés sur un appareil.
 **Version Android : non vérifiée en exécution.** L'APK et l'AAB du
 1er décembre 2026 sont signés avec une clé de test et cohérents statiquement.
 L'AAB release `GalaxySiegeReborn-0.10.0-release.aab` du 17 décembre 2026
-(package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`), destiné
-à la nouvelle fiche Google Play, est signé avec la clé de test locale, sans
-scripts de test ni outils de dev, et contrôlé statiquement ; l'ancien AAB
+(package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`,
+versionCode 1003), destiné à la nouvelle fiche Google Play, est signé avec la
+clé de test locale, sans scripts de test, sans `skills-lock.json` ni
+`Data/render_screens.json`, et contrôlé
+statiquement ; il inclut l'écran de chargement vidéo et les boîtiers de
+roquette 2 à 10 simplifiés en pinces à liseré ; l'ancien AAB
 release `GalaxySiege3-0.10.0-release.aab` et l'APK universel
 `GalaxySiege3-0.10.0-release.apk` (package `voidframe.apk`) restent présents
 comme artefacts de la passe précédente. Aucun appareil n'a permis de tester

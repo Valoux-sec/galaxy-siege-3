@@ -845,18 +845,21 @@ Google Play.
 
 Le 17 décembre 2026, le même preset `Android AAB Release` et le même script
 `tools/export_android_aab.sh` ont exporté l'AAB de la nouvelle fiche Google
-Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 523 o,
-SHA-256 `407321ce9349db7e2cbc6e8b02f33237921c93d37f504568e9e223a62200b58b`,
+Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (207 692 468 o,
+SHA-256 `e376fbd7fd745a2994b102aecadf7a70551c897437d3df5e0cda95ecdaea3f73`,
 package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
-1002 (1001 était déjà utilisé sur Google Play), versionName 0.10.0). Contrôles statiques : `bundletool validate`,
+1003 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 a servi à
+l'export précédent), versionName 0.10.0). Contrôles statiques : `bundletool validate`,
 `jarsigner -verify`, et sur l'APK universel dérivé `aapt` (`package:
 name='galaxysiegereborn.apk'`, label `Galaxy Siege Reborn`), `apksigner verify`
-(v2 + v3) et `zipalign -c 4` OK. Le contenu embarqué porte 150 scripts `.gdc`,
-29/29 fichiers `Data` identiques aux sources, sans script de test, renderer ni
-`screen_layout_audit` ; il inclut la refonte UX de l'époque (bienvenue, tableau de bord,
-progression, objectifs, tutoriel, infobulles, accessibilité), depuis retirée
-des sources courantes, et le correctif de rendu du terrain. Aucun appareil ou émulateur n'a permis de l'exécuter ; la clé
-reste la clé de test locale.
+(v2 + v3) et `zipalign -c 4` OK. Le contenu embarqué porte 141 scripts `.gdc`,
+28/29 fichiers `Data` identiques aux sources (`Data/render_screens.json` exclu),
+`skills-lock.json` absent, `assets/video/loading.ogv` (737 337 o), sans script
+de test, renderer ni `screen_layout_audit` ; il inclut
+l'écran de chargement vidéo (splash Godot désactivé), les boîtiers de roquette
+2 à 10 simplifiés en pinces à liseré et le correctif de rendu du terrain. Aucun
+appareil ou émulateur n'a permis de l'exécuter ; la clé reste la clé de test
+locale.
 
 Un APK universel release `build/android/GalaxySiege3-0.10.0-release.apk`
 (304 237 280 o, SHA-256
