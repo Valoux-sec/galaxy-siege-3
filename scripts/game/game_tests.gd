@@ -3073,7 +3073,7 @@ func _test_assets() -> void:
 	var rocket_source := HangarAssets.rocket_module_source_size(2)
 	var rocket_drawn := Vector2(HangarAssets.rocket_module_size(2))
 	_check("roquette du module en haute résolution",
-		rocket_source.x > float(HangarAssets.ROCKET_MODULE_TEXTURE_WIDTH)
+		rocket_source.x > float(HangarAssets.rocket_module_width())
 		and rocket_module_texture.get_size() == rocket_source
 		and is_equal_approx(
 			rocket_source.x * HangarAssets.rocket_module_draw_scale(2).x,
@@ -3090,13 +3090,12 @@ func _test_assets() -> void:
 		and bool(rocket_child_layer.get("rocket", false))
 	_check("base, boîtier-tourelle sous la roquette", rocket_base_under,
 		"%d couches" % rocket_layers.size())
-	var rocket_shell_target := Vector2(
-		float(HangarAssets.BASE_TEXTURE_SIZE.x), float(HangarAssets.BASE_TEXTURE_SIZE.y))
-	var housing_size := rocket_shell_target \
-		- Vector2.ONE * 2.0 * float(HangarAssets.ROCKET_BASE_INSET)
+	var housing_size := Vector2(HangarAssets.ROCKET_BASE_TEXTURE_SIZE)
 	_check("boîtier de roquette contenu dans la base",
 		rocket_base_texture != null
-		and rocket_base_texture.get_size() == housing_size,
+		and rocket_base_texture.get_size() == housing_size
+		and HangarAssets.rocket_module_width() == int(round(
+			float(HangarAssets.ROCKET_BASE_TEXTURE_SIZE.x) * 20.0 / 24.0)),
 		"%s / attendu %s" % [
 			rocket_base_texture.get_size() if rocket_base_texture != null else "aucun",
 			housing_size])
@@ -3104,27 +3103,39 @@ func _test_assets() -> void:
 	# rocket_module_draw_scale, pas d'un resize au chargement.
 	var rocket_expected_height := 0
 	if rocket_projectile_texture != null and rocket_projectile_texture.get_size().x > 0.0:
-		rocket_expected_height = int(round(52.0 * rocket_projectile_texture.get_size().y
+		rocket_expected_height = int(round(
+			float(HangarAssets.rocket_module_width())
+			* rocket_projectile_texture.get_size().y
 			/ rocket_projectile_texture.get_size().x))
-	_check("roquette chargée à l'échelle du module",
+	_check("roquette chargée dans le boîtier à l'échelle du module",
 		rocket_module_texture != null and rocket_projectile_texture != null
 		and rocket_module_texture.get_size() == HangarAssets.rocket_module_source_size(2)
-		and rocket_module_size == Vector2(52, rocket_expected_height)
+		and rocket_module_size == Vector2(HangarAssets.rocket_module_width(),
+			rocket_expected_height)
+		and rocket_module_size.x <= housing_size.x
+		and rocket_module_size.y <= housing_size.y
+		and rocket_module_size.x >= housing_size.x * 0.75
+		and rocket_child_layer.has("offset")
+		and rocket_child_layer.get("offset") == Vector2.ZERO
 		and is_equal_approx(
 			rocket_module_texture.get_size().x * HangarAssets.rocket_module_draw_scale(2).x,
 			rocket_module_size.x)
 		and rocket_projectile_texture.get_width() > 64.0
 		and rocket_projectile_texture.get_size().x == rocket_module_texture.get_size().x,
-		"%s / %s" % [
+		"%s / %s / boîtier %s" % [
 			rocket_module_texture.get_size() if rocket_module_texture != null else "aucune",
-			rocket_projectile_texture.get_size() if rocket_projectile_texture != null else "aucune"])
+			rocket_projectile_texture.get_size() if rocket_projectile_texture != null else "aucune",
+			housing_size])
 	var supplied_module_texture := HangarAssets.rocket_module_art(1)
 	var supplied_module_size := HangarAssets.rocket_module_size(1)
 	var supplied_projectile_texture := HangarAssets.rocket_art(1, false)
-	_check("roquette chargée niveau 1 à l'échelle du module",
+	_check("roquette chargée niveau 1 dans le boîtier",
 		supplied_module_texture != null and supplied_projectile_texture != null
 		and supplied_module_texture.get_size() == HangarAssets.rocket_module_source_size(1)
-		and supplied_module_size == Vector2(52, 13)
+		and supplied_module_size == Vector2(HangarAssets.rocket_module_width(), 7)
+		and supplied_module_size.x <= housing_size.x
+		and supplied_module_size.y <= housing_size.y
+		and supplied_module_size.x >= housing_size.x * 0.75
 		and is_equal_approx(
 			supplied_module_texture.get_size().x * HangarAssets.rocket_module_draw_scale(1).x,
 			supplied_module_size.x)
@@ -3141,12 +3152,17 @@ func _test_assets() -> void:
 		var full_texture := HangarAssets.rocket_art(level, false)
 		var expected_height := 0
 		if full_texture != null and full_texture.get_size().x > 0.0:
-			expected_height = int(round(52.0 * full_texture.get_size().y
-				/ full_texture.get_size().x))
+			expected_height = int(round(
+				float(HangarAssets.rocket_module_width())
+				* full_texture.get_size().y / full_texture.get_size().x))
 		if module_texture == null or full_texture == null \
 				or module_texture.get_size() != HangarAssets.rocket_module_source_size(level) \
-				or not is_equal_approx(module_size.x, 52.0) \
-				or int(module_size.y) != expected_height:
+				or not is_equal_approx(module_size.x,
+					float(HangarAssets.rocket_module_width())) \
+				or int(module_size.y) != expected_height \
+				or module_size.x > housing_size.x \
+				or module_size.y > housing_size.y \
+				or module_size.x < housing_size.x * 0.75:
 			rocket_levels_ok = false
 			rocket_levels_report += "%d:%s/%s " % [level,
 				module_texture.get_size() if module_texture != null else "aucune",
@@ -3165,7 +3181,7 @@ func _test_assets() -> void:
 			rocket_composition_ok = false
 			rocket_levels_report += "composition %d:%d (%d arme, %d roquette) " % [
 				level, level_layers.size(), level_weapons, level_rockets]
-	_check("roquettes de module à l'échelle du module aux niveaux 1 à 10",
+	_check("roquettes de module tenues dans le boîtier aux niveaux 1 à 10",
 		rocket_levels_ok, rocket_levels_report)
 	_check("base + boîtier-tourelle + roquette + PV aux niveaux 1 à 10",
 		rocket_composition_ok, rocket_levels_report)

@@ -449,8 +449,8 @@ Les 30 captures de `--render-game` sont dans `docs/renders/game/` :
 - `protoshield-module.png` — PROTOSHIELD niveaux 1 et 5, art fourni droit sur
   un vaisseau tourné ;
 - `weapon-rocket.png` — lance-roquettes monté avec son boîtier-tourelle,
-  roquette chargée à l'échelle du module, recouvrant le boîtier comme
-  `Module_rock` dans l'original ;
+  roquette chargée tenue entre les pinces du boîtier, plus courte que lui
+  comme `Module_rock` sur `ModuleT_rocket` dans l'original ;
 - `weapon-rocket-flight.png` — projectile complet en vol, module vide
   pendant la première moitié de la recharge ;
 - `weapon-rocket-level10.png` — roquette et boîtier HD de niveau 10 chargés

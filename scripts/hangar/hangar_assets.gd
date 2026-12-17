@@ -52,7 +52,7 @@ const ROCKET_BASE_LEVEL_PATH := "res://assets/sprites/roquette_base%d.png"
 # Le boîtier rouge fourni débordait largement du châssis 52 x 50 à 48 x 46 :
 # les deux ailes rouges sortaient du cadre et mangeaient tout le module. Il est
 # réduit à 34 x 32 (9 px de marge de chaque côté), ce qui le garde lisible sur la
-# base et laisse la place au sur-module et à la roquette chargée.
+# base comme des pinces autour de la roquette chargée.
 const ROCKET_BASE_INSET := 9
 const ROCKET_BASE_TEXTURE_SIZE := Vector2i(
 	BASE_TEXTURE_SIZE.x - ROCKET_BASE_INSET * 2,
@@ -72,12 +72,13 @@ const ROCKET_FLAME_LENGTH_RATIO := 0.375
 const ROCKET_TAIL_ANCHORS := [3.0, 23.0, 7.0, 5.0, 3.0, 62.0, 45.0, 52.0, 35.0, 6.0]
 const ROCKET_FLAME_OVERLAP_RATIO := 0.0625
 # Sur le module, la roquette chargée est l'image complète du projectile
-# (sans feu), mise à l'échelle de la largeur du module : 52 x 13 pour le PNG
-# du niveau 1, 52 x 13 à 16 pour les PNG HD des niveaux 2 à 10, 52 x 26 pour
-# le repli généré 64 x 32. Comme Module_rock sur ModuleT_rocket dans
-# l'original, elle recouvre le boîtier ; le projectile, lui, garde l'image
-# complète, à l'échelle de vol 64 px de large.
-const ROCKET_MODULE_TEXTURE_WIDTH := BASE_TEXTURE_SIZE.x
+# (sans feu), réduite pour tenir dans le boîtier : dans l'original,
+# Module_rock (20 px de long) est plus court que ModuleT_rocket (24 px), soit
+# 20/24. Le boîtier fait 34 px de long ; la roquette fait 28 px (28 x 7 à
+# 28 x 9 selon le PNG HD, 28 x 14 pour le repli généré 64 x 32). Elle reste
+# ainsi tenue entre les pinces du boîtier au lieu de dépasser. Le projectile,
+# lui, garde l'image complète, à l'échelle de vol 64 px de large.
+const ROCKET_MODULE_LENGTH_RATIO := 20.0 / 24.0
 ## Largeur de référence d'un projectile-roquette, celle sur laquelle
 ## l'échelle de vol est calibrée : la texture est maintenant HD.
 const ROCKET_PROJECTILE_REFERENCE_WIDTH := 64.0
@@ -1027,21 +1028,28 @@ static func rocket_tail_anchor(level: int) -> float:
 	return float(ROCKET_TAIL_ANCHORS[art_level - 1])
 
 
+static func rocket_module_width() -> int:
+	## Largeur dessinée de la roquette chargée : 20/24 de la longueur du
+	## boîtier (Module_rock 20 px sur ModuleT_rocket 24 px dans l'original).
+	return int(round(float(ROCKET_BASE_TEXTURE_SIZE.x) * ROCKET_MODULE_LENGTH_RATIO))
+
+
 static func rocket_module_size(level: int) -> Vector2:
 	## Empreinte cible de l'enfant `rocket` : même image que le projectile
-	## (sans feu), à l'échelle de la largeur du module. L'original place le
-	## `rocketHolder` complet sur la base 64 x 64 ; ici la base fait 52 x 50,
-	## donc 52 x 13 à 52 x 16 selon le PNG HD (52 x 13 pour le niveau 1,
-	## 52 x 26 pour le repli généré), sans limite de hauteur.
+	## (sans feu), réduite pour tenir dans le boîtier. Dans l'original,
+	## Module_rock (20 px) est plus court que ModuleT_rocket (24 px) ; ici le
+	## boîtier fait 34 px de long, donc la roquette fait 28 x 7 à 28 x 9 selon
+	## le PNG HD (28 x 7 pour le niveau 1, 28 x 14 pour le repli généré).
 	var full := rocket_art(level, false)
 	if full == null:
 		return Vector2.ZERO
 	var source_size := full.get_size()
 	if source_size.x <= 0.0 or source_size.y <= 0.0:
 		return source_size
+	var target_width := rocket_module_width()
 	var target_height := maxi(1, int(round(
-		float(ROCKET_MODULE_TEXTURE_WIDTH) * source_size.y / source_size.x)))
-	return Vector2(ROCKET_MODULE_TEXTURE_WIDTH, target_height)
+		float(target_width) * source_size.y / source_size.x)))
+	return Vector2(target_width, target_height)
 
 
 static func rocket_module_source_size(level: int) -> Vector2:
@@ -1053,12 +1061,12 @@ static func rocket_module_source_size(level: int) -> Vector2:
 
 
 static func rocket_module_draw_scale(level: int) -> Vector2:
-	## Échelle qui ramène la texture HAUTE RÉSOLUTION à ses 52 px de large :
+	## Échelle qui ramène la texture HAUTE RÉSOLUTION à la largeur du module :
 	## le dessin garde le détail du PNG au lieu d'une image déjà réduite.
 	var source_size := rocket_module_source_size(level)
 	if source_size.x <= 0.0:
 		return Vector2.ONE
-	return Vector2.ONE * (float(ROCKET_MODULE_TEXTURE_WIDTH) / source_size.x)
+	return Vector2.ONE * (float(rocket_module_width()) / source_size.x)
 
 
 static func rocket_hd_factor(level: int) -> float:
@@ -1737,7 +1745,7 @@ static func _add_rocket_child(layers: Array, rocket: Texture2D,
 		art_scale: Vector2 = Vector2.ONE) -> void:
 	## Enfant `rocket` du lance-roquettes : couche `weapon` marquée `rocket` pour
 	## que GameView ne lui applique pas le recul du canon. La texture est en
-	## haute résolution : `art_scale` la ramène à ses 52 px de large.
+	## haute résolution : `art_scale` la ramène à la largeur du boîtier (20/24).
 	_add(layers, rocket, Vector2.ZERO, 0.0, art_scale, true, false, true)
 
 

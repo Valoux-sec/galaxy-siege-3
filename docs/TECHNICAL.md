@@ -116,10 +116,13 @@ comme les dix trames de l'original. Le boîtier `module_roquette` suit le
 niveau : `roquette_base.png` au niveau 1, `roquette_base2.png` à
 `roquette_base10.png` aux niveaux 2 à 10 (même silhouette, liseré vert,
 blindages, évents, or au niveau 10), niveau 10 réutilisé au-delà, chargé par
-`HangarAssets.rocket_base_art(level)`. La flamme des niveaux 2 à 10 est un
-calque HD séparé (`assets/sprites/roquette_flamme.png`), dessiné derrière le
-projectile par `GameView` et ancré sur la tuyère réelle
-(`rocket_tail_anchor()`) ; le niveau 1 fourni n'en a pas.
+`HangarAssets.rocket_base_art(level)`. La roquette chargée sur le module est
+réduite à 28 px de long (28 × 7 à 28 × 9) pour tenir entre les pinces du
+boîtier de 34 px, comme `Module_rock` (20 px) sur `ModuleT_rocket` (24 px)
+dans l'original. La flamme des niveaux 2 à 10 est un calque HD séparé
+(`assets/sprites/roquette_flamme.png`), dessiné derrière le projectile par
+`GameView` et ancré sur la tuyère réelle (`rocket_tail_anchor()`) ; le niveau
+1 fourni n'en a pas.
 
 La couleur du tir suit celle de la tourelle (`GameShipModule.shot_frame_for`) :
 Laser 1-5 rouge (trame 0 de `Bullet_1`), Laser 6-20 bleu (feu de bouche bleu

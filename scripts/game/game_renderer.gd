@@ -337,7 +337,7 @@ func _capture_protoshield(catalog: ModuleCatalog) -> void:
 
 func _capture_rocket(catalog: ModuleCatalog) -> void:
 	await _capture_rocket_level(catalog, 1, "weapon-rocket", "weapon-rocket-flight",
-		"ROCKET : lance-roquettes monté avec son boîtier-tourelle, roquette chargée à l'échelle du module",
+		"ROCKET : lance-roquettes monté avec son boîtier-tourelle, roquette chargée dans le boîtier",
 		"ROCKET : projectile complet en vol, module vide pendant la recharge")
 
 
@@ -398,20 +398,19 @@ func _capture_rocket_level(catalog: ModuleCatalog, level: int, module_name: Stri
 	var projectile_texture := HangarAssets.rocket_art(level, true)
 	var housing_texture := HangarAssets.rocket_base_art(level)
 	var flame_texture := HangarAssets.rocket_flame_art()
-	var expected_housing := Vector2(
-		float(HangarAssets.BASE_TEXTURE_SIZE.x) - 2.0 * float(HangarAssets.ROCKET_BASE_INSET),
-		float(HangarAssets.BASE_TEXTURE_SIZE.y) - 2.0 * float(HangarAssets.ROCKET_BASE_INSET))
-	var expected_height := 0
-	if loaded_texture != null and loaded_texture.get_size().x > 0.0:
-		expected_height = int(round(52.0 * loaded_texture.get_size().y
-			/ loaded_texture.get_size().x))
+	var expected_housing := Vector2(HangarAssets.ROCKET_BASE_TEXTURE_SIZE)
+	var expected_width := float(HangarAssets.rocket_module_width())
 	var expects_flame := level > 1
 	if loaded_texture == null or projectile_texture == null or housing_texture == null \
 			or loaded_texture.get_size() != HangarAssets.rocket_module_source_size(level) \
-			or not is_equal_approx(loaded_size.x, 52.0) \
-			or int(loaded_size.y) != expected_height \
+			or not is_equal_approx(loaded_size.x, expected_width) \
+			or loaded_size.x <= 0.0 or loaded_size.y <= 0.0 \
+			or loaded_size.x > expected_housing.x \
+			or loaded_size.y > expected_housing.y \
+			or loaded_size.x < expected_housing.x * 0.75 \
 			or not is_equal_approx(
-				loaded_texture.get_size().x * HangarAssets.rocket_module_draw_scale(level).x, 52.0) \
+				loaded_texture.get_size().x * HangarAssets.rocket_module_draw_scale(level).x,
+				expected_width) \
 			or projectile_texture.get_width() < 64.0 \
 			or housing_texture.get_size() != expected_housing \
 			or HangarAssets.rocket_has_flame(level) != expects_flame \

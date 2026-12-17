@@ -574,7 +574,11 @@ même silhouette avec des améliorations progressives (liseré vert dès le
 niveau 2, plaques de blindage, évents, nœuds verts, bandes et pointes dorées
 au niveau 10). `HangarAssets.rocket_base_art(level)` les charge et
 `module_layers()` les utilise pour le type 30 ; les niveaux 11 à 20
-réutilisent le niveau 10.
+réutilisent le niveau 10. La roquette chargée est réduite pour tenir dans le
+boîtier : dans l'original, `Module_rock` (20 px de long) est plus court que
+`ModuleT_rocket` (24 px) ; ici le boîtier fait 34 px de long et la roquette
+28 px (28 × 7 à 28 × 9 selon le niveau), centrée entre les pinces. Elle ne
+dépasse plus du boîtier.
 
 `HangarAssets.rocket_art()` charge le PNG du niveau 1 à 10 et réutilise le
 niveau 10 pour les niveaux 11 à 20, comme les dix trames d'origine. La flamme
@@ -587,7 +591,7 @@ et de la flamme sont versionnés (exception dans `.gitignore`).
 Contrôles : `--verify-game` **897 / 897** (roquettes et boîtiers HD distincts
 aux niveaux 1 à 10, niveau 11 = niveau 10, flamme séparée, ancrage tuyère,
 nez vert à droite, corps rouge, fond transparent, liseré vert et or, tailles
-de module 52 × 13 à 52 × 16) ; `--verify-modules` **45 / 45** (156 modules,
+de module 28 × 7 à 28 × 9, roquette contenue dans le boîtier) ; `--verify-modules` **45 / 45** (156 modules,
 459 couches, 0 art manquant) ; `--render-game` **30 captures, 0 échec**
 (nouvelles captures `weapon-rocket-level10.png`,
 `weapon-rocket-level10-flight.png` et `weapon-rocket-level7-flight.png`,
