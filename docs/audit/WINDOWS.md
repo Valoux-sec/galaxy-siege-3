@@ -87,7 +87,7 @@ par `--verify-progress` (308 contrôles), `--verify-crystal-return` (271) et
 Les entrées clavier/souris/tactile sont testées en logique headless. Cette
 campagne n'a **pas** piloté manuellement la souris ou le clavier et n'a pas
 testé de gamepad. Les boutons des écrans sont définis par des rectangles et
-testés par `--verify-screens` (152 contrôles) et `--verify-ui-geometry` (69) ;
+testés par `--verify-screens` (260 contrôles) et `--verify-ui-geometry` (69) ;
 aucun clic humain n'a été effectué. La fiche de recette manuelle est dans
 [`RECETTE.md`](RECETTE.md).
 
@@ -98,7 +98,7 @@ Les constats sont limités à :
 
 - export release et lancements de validation sans crash, code 0 ;
 - aucune erreur de script dans les lancements de validation ;
-- **14 suites, 3 531 contrôles, 0 échec** dans les rapports du
+- **14 suites, 3 650 contrôles, 0 échec** dans les rapports du
   16 décembre 2026 (détail dans [`TECHNICAL.md`](../TECHNICAL.md) §4) ;
 - audit des 128 niveaux : **128/128**, 1 408 contrôles, sortie propre ;
 - comparaison visuelle stricte : **11/11**, `ok` et `rawOk`, garde-fou

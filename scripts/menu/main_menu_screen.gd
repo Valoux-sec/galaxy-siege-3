@@ -161,6 +161,8 @@ func setup(params: Dictionary) -> void:
 				push_warning("[MainMenu] sauvegarde conservée : %s" % load_error)
 				overlay.set_notice("Sauvegarde illisible : conservée, non remplacée")
 	overlay.set_state(state)
+	if overlay.has_method("set_render_mode"):
+		overlay.call("set_render_mode", _render_mode)
 	Audio.enter_scene("mainMenu")
 	queue_redraw()
 
@@ -216,6 +218,7 @@ func get_state() -> ShipState:
 
 func continue_route() -> String:
 	## Une victoire interrompue doit rouvrir les choix avant toute autre partie.
+	## Sinon Continuer ouvre le centre de commandement (tableau de bord).
 	if state != null and not state.pending_reward.is_empty():
 		return "game"
-	return "hangar"
+	return "dashboard"

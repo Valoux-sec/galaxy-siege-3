@@ -46,7 +46,8 @@ func update(time_frames: int) -> void:
 		if module == null or not module.can_shoot():
 			continue
 		var gun := module.gun
-		if module.uses_charged_laser():
+		var charged_laser := module.uses_charged_laser()
+		if charged_laser:
 			_update_charged_laser_timers(module)
 		else:
 			_update_standard_timers(module)
@@ -61,13 +62,13 @@ func update(time_frames: int) -> void:
 				acquisition_events += 1
 		# Une cible perdue pendant la charge annule la charge ; le faisceau
 		# déjà actif, lui, termine sa durée puis laisse la recharge repartir.
-		if module.uses_charged_laser() and module.laser_charge_frames > 0 \
+		if charged_laser and module.laser_charge_frames > 0 \
 				and gun.target == null:
 			module.reset_laser_state()
 			module.current_delay = 0
 		gun.rotate_step(gun.rotation_speed)
 		gun.update_recoil()
-		if module.uses_charged_laser():
+		if charged_laser:
 			_update_charged_laser(module)
 		elif module.current_delay <= 0 and gun.target != null:
 			if gun.aim_error() <= gun.rotation_speed + 0.0001:

@@ -518,7 +518,10 @@ static func hd_button_texture(sprite_dir: String, frame: int,
 
 
 static func texture(animation_id: int, frame: int = 0) -> Texture2D:
-	var key := "%d:%d" % [animation_id, frame]
+	# Clé entière (sans allocation) pour le cas courant ; repli sur la clé
+	# chaîne historique si la frame sort de la plage encodée.
+	var key: Variant = animation_id * 4096 + frame \
+		if frame >= 0 and frame < 4096 else "%d:%d" % [animation_id, frame]
 	if _textures.has(key):
 		return _textures[key] as Texture2D
 	if GeneratorAssets.has_hd_enemy(animation_id):

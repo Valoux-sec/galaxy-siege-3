@@ -14,6 +14,8 @@ extends Control
 
 const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 const SKIN := preload("res://scripts/menu/main_menu_skin.gd")
+const UX_KIT := preload("res://scripts/ux/ux_kit.gd")
+const TOOLTIPS := preload("res://scripts/ux/tooltip_catalog.gd")
 
 signal continue_requested
 signal settings_requested
@@ -64,6 +66,7 @@ var _pressed_key := ""
 var _touch_active := false
 var _status_timer := 0.0
 var notice := ""
+var render_mode := false
 
 
 func _ready() -> void:
@@ -100,6 +103,13 @@ func set_notice(text: String) -> void:
 	queue_redraw()
 
 
+func set_render_mode(value: bool) -> void:
+	render_mode = value
+	if render_mode:
+		_hover_key = ""
+	queue_redraw()
+
+
 func button_rects() -> Array:
 	return [CONTINUE_RECT, TROPHY_RECT, SETTINGS_RECT, INFO_RECT]
 
@@ -117,6 +127,14 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	SKIN.draw(self, state, _hover_key, notice, _status_timer > 0.0,
 		_language_label())
+	# Infobulle au survol uniquement : les rendus de référence sans survol
+	# restent identiques au pixel près.
+	if not render_mode and not _hover_key.is_empty():
+		var tip := TOOLTIPS.get_tip(_hover_key)
+		if not tip.is_empty():
+			var anchor := GEOMETRY.rect_for(_hover_key)
+			if anchor.size.x > 0.0:
+				UX_KIT.draw_tooltip(self, anchor, tip, Vector2(App.STAGE_SIZE))
 
 
 func _language_label() -> String:

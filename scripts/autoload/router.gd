@@ -8,6 +8,10 @@ extends Node
 
 const ROUTES := {
 	"main_menu": "res://scenes/main_menu.tscn",
+	"welcome": "res://scenes/welcome.tscn",
+	"dashboard": "res://scenes/dashboard.tscn",
+	"progress": "res://scenes/progress.tscn",
+	"objectives": "res://scenes/objectives.tscn",
 	"trophies": "res://scenes/trophies.tscn",
 	"winroom": "res://scenes/winroom.tscn",
 	"details": "res://scenes/details.tscn",

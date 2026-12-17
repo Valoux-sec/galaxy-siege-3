@@ -189,9 +189,18 @@ func _on_state_phase(phase: int) -> void:
 
 
 func set_input(value: Dictionary) -> void:
-	for key in ["up", "down", "left", "right"]:
-		key_input[key] = bool(value.get(key, false))
-	input = key_input.duplicate()
+	var up := bool(value.get("up", false))
+	var down := bool(value.get("down", false))
+	var left := bool(value.get("left", false))
+	var right := bool(value.get("right", false))
+	key_input["up"] = up
+	key_input["down"] = down
+	key_input["left"] = left
+	key_input["right"] = right
+	input["up"] = up
+	input["down"] = down
+	input["left"] = left
+	input["right"] = right
 
 
 func _clear_joystick() -> void:
@@ -233,39 +242,37 @@ func cancel_pointer() -> void:
 	_clear_joystick()
 
 
-func _stick_direction(delta: Vector2) -> Dictionary:
-	var result := {}
+func _apply_stick_direction(delta: Vector2) -> void:
 	if delta.length() <= HUD_GEOMETRY.JOYSTICK_DEADZONE:
-		return result
+		return
 	if absf(delta.x) > absf(delta.y) * 0.5:
-		result["right" if delta.x > 0 else "left"] = true
+		input["right" if delta.x > 0 else "left"] = true
 	if absf(delta.y) > absf(delta.x) * 0.5:
-		result["down" if delta.y > 0 else "up"] = true
-	return result
+		input["down" if delta.y > 0 else "up"] = true
 
 
-func _input_from_pointer() -> Dictionary:
+func _apply_pointer_input() -> void:
 	if not pointer_down:
-		return {}
+		return
 	if joystick_active:
-		return _stick_direction(joystick_offset)
+		_apply_stick_direction(joystick_offset)
+		return
 	var screen_ship := ship.screen_position(camera)
 	if pointer.x < HUD_GEOMETRY.JOYSTICK_TOUCH_X \
 			and pointer.y > HUD_GEOMETRY.JOYSTICK_TOUCH_Y:
 		# Zone du joystick fixe de UIpanel (70, 412), rect 140 x 125.
-		return _stick_direction(pointer - HUD_GEOMETRY.JOYSTICK_CENTER)
+		_apply_stick_direction(pointer - HUD_GEOMETRY.JOYSTICK_CENTER)
+		return
 	# GameplayScene.update : la souris maintient une direction par rapport au
 	# vaisseau, avec une zone morte de 20 px.
-	var result := {}
 	if pointer.y < screen_ship.y - 20.0:
-		result["up"] = true
+		input["up"] = true
 	elif pointer.y > screen_ship.y + 20.0:
-		result["down"] = true
+		input["down"] = true
 	if pointer.x < screen_ship.x - 20.0:
-		result["left"] = true
+		input["left"] = true
 	elif pointer.x > screen_ship.x + 20.0:
-		result["right"] = true
-	return result
+		input["right"] = true
 
 
 func step() -> void:
@@ -284,10 +291,11 @@ func step() -> void:
 	if enemies != null:
 		screen_lock = enemies.screen_lock_frames()
 	state.time_frames += 1
-	input = key_input.duplicate()
-	var pointer_input := _input_from_pointer()
-	for key in pointer_input.keys():
-		input[key] = true
+	input["up"] = key_input["up"]
+	input["down"] = key_input["down"]
+	input["left"] = key_input["left"]
+	input["right"] = key_input["right"]
+	_apply_pointer_input()
 	ship.step(state, level, camera, input, screen_lock > 0)
 	# Ship.as : alerte unique lorsque le carburant atteint zéro.
 	if ship.current_fuel <= 0.0 and not ship.fuel_alerted:
@@ -532,41 +540,44 @@ func activate_module_button(module_id: String) -> Dictionary:
 
 
 func _update_special_modules() -> void:
-	for value in nuclear_blasts.duplicate():
-		var blast := value as NuclearBlast
-		if blast == null:
-			nuclear_blasts.erase(value)
-			continue
-		blast.update(enemies.enemies, enemies.spies, enemies.boss.parts,
-			level.terrain)
-		if blast.finished:
-			nuclear_blasts.erase(blast)
-	for value in repair_waves.duplicate():
-		var wave := value as RepairWave
-		if wave == null:
-			repair_waves.erase(value)
-			continue
-		wave.update(ship, projectiles.effects)
-		if wave.finished:
-			repair_waves.erase(wave)
-	for value in support_wings.duplicate():
-		var wing := value as SupportWing
-		if wing == null:
-			support_wings.erase(value)
-			continue
-		wing.update(state.time_frames, ship.position, weapons.targets)
-		for shot in wing.shot_events:
-			var entry := shot as Dictionary
-			var damage := int(entry.get("damage", 1))
-			var muzzle: Vector2 = entry.get("position", wing.center)
-			audio_events.append({"id": 16,
-				"volume": AudioCatalog.weapon_volume(35, damage)})
-			projectiles.effects.append(GameEffect.create_muzzle(
-				muzzle, float(entry.get("angle", 0.0)),
-				damage, int(entry.get("bulletType", 4))))
-		if wing.finished:
-			wing.release()
-			support_wings.erase(wing)
+	if not nuclear_blasts.is_empty():
+		for value in nuclear_blasts.duplicate():
+			var blast := value as NuclearBlast
+			if blast == null:
+				nuclear_blasts.erase(value)
+				continue
+			blast.update(enemies.enemies, enemies.spies, enemies.boss.parts,
+				level.terrain)
+			if blast.finished:
+				nuclear_blasts.erase(blast)
+	if not repair_waves.is_empty():
+		for value in repair_waves.duplicate():
+			var wave := value as RepairWave
+			if wave == null:
+				repair_waves.erase(value)
+				continue
+			wave.update(ship, projectiles.effects)
+			if wave.finished:
+				repair_waves.erase(wave)
+	if not support_wings.is_empty():
+		for value in support_wings.duplicate():
+			var wing := value as SupportWing
+			if wing == null:
+				support_wings.erase(value)
+				continue
+			wing.update(state.time_frames, ship.position, weapons.targets)
+			for shot in wing.shot_events:
+				var entry := shot as Dictionary
+				var damage := int(entry.get("damage", 1))
+				var muzzle: Vector2 = entry.get("position", wing.center)
+				audio_events.append({"id": 16,
+					"volume": AudioCatalog.weapon_volume(35, damage)})
+				projectiles.effects.append(GameEffect.create_muzzle(
+					muzzle, float(entry.get("angle", 0.0)),
+					damage, int(entry.get("bulletType", 4))))
+			if wing.finished:
+				wing.release()
+				support_wings.erase(wing)
 
 
 func damage_ship_module(module_id: String, amount: int,

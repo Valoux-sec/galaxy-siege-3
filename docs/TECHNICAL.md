@@ -41,11 +41,13 @@ docs/                         documentation et rapports de validation
 | `DataStore` | chargement et validation des 12 fichiers JSON, puis fusion des overlays `texts_fr.json` et `ui_texts.json` |
 | `Audio` | bus musique/SFX, catalogue, transitions |
 | `Router` | route → `PackedScene`, transitions, historique borné à 32 |
+| `UxState` | état UX persistant (bienvenue, tutoriel, écrans vus), fichier `user://galaxy_siege_ux.json` |
 
 ### Écrans routés
 
-`main_menu`, `hangar`, `map`, `shop`, `settings`, `game`, `trophies`,
-`winroom`, `craft`, `details` et `records`. `modules` est un laboratoire
+`main_menu`, `welcome`, `dashboard`, `progress`, `objectives`, `hangar`,
+`map`, `shop`, `settings`, `game`, `trophies`, `winroom`, `craft`, `details`
+et `records`. `modules` est un laboratoire
 d'inspection ; `viewer`, `render` et `generators` servent aux outils.
 L'écran `details` utilise un décor HD reconstruit (nébuleuse, grille et
 planètes HD) au lieu de la scène SWF d'origine. La nébuleuse suit la graine
@@ -107,9 +109,23 @@ Plasma 1-10, Arme artisanale 1-38) suivent la même règle :
 (`HD_GUN_SCALE`), puis la texture est dessinée à 64 px. Les pièces `_ship_detail_s` et `_alien_details1` sont ré-exportées par
 `tools/build_hd_enemy_assets.py`.
 
-Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`,
-`--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--details`,
-`--records`, `--game` et `--craft` permettent de cibler un écran.
+Le démarrage normal ouvre `welcome` au premier lancement, puis `main_menu`
+quand la bienvenue a été vue. `--welcome`, `--dashboard`, `--progress-screen`,
+`--objectives`, `--hangar`, `--main-menu`, `--trophies`, `--winroom`, `--map`,
+`--shop`, `--settings`, `--details`, `--records`, `--game` et `--craft`
+permettent de cibler un écran.
+
+La refonte UX ajoute quatre écrans en Controls natifs (thème et composants
+`scripts/ux/`) : `welcome` (4 étapes illustrées), `dashboard` (centre de
+contrôle), `progress` (progression réelle) et `objectives` (objectifs
+dynamiques). Leurs textes vivent dans `Data/ux_texts.json` (269 clés EN/FR/RU)
+et leur état dans l'autoload `UxState`. Le tutoriel guidé comporte 4 étapes
+sur le tableau de bord et 7 ou 8 dans le hangar ; il peut être passé puis
+relancé. Les infobulles et badges s'affichent au survol ou en jeu, jamais en
+mode rendu : les 11 rendus de référence restent identiques. Les écrans reprennent les
+coins vifs du design system, ouvrent sur un focus clavier utile et piègent le focus
+pendant le tutoriel modal. Captures avant/après :
+`docs/renders/ux/` (menu et hangar avant, écrans et tutoriels après).
 
 Hors mode `--headless`, `Router` lance une seule préparation en arrière-plan
 dès que le premier écran s'affiche : `SceneView.prewarm_space_tints()` calcule
@@ -198,7 +214,16 @@ entre-temps (plus de 600 ms mesurés).
   posé entre le décor et l'overlay) assombrit la nébuleuse fournie sans
   changer le vaisseau ni le HUD. La portée du module sélectionné est dessinée
   par `HangarOverlay` : disque translucide, halo et anneau épais ; la fiche
-  affiche `PORTÉE` en accent.
+  affiche `PORTÉE` en accent. Dans le stock, chaque module porte une pastille
+  translucide avec son niveau (`HangarOverlay.STORE_LEVEL_BADGE_*`), peinte
+  au-dessus du cadre de sélection ; elle reste dans la case du module et
+  réduit avec l'art quand les rangées se resserrent. L'entrée de la Faille
+  est une carte or (`HangarOverlay.FARM_RECT`, 96 × 56 px) deux fois plus
+  haute que les chips de ressources, avec une icône de faille dédiée (`rift`),
+  le titre `FAILLE`, le sous-titre `HORS CAMPAGNE` et un halo pulsé ; en
+  cadrage large elle reste ancrée à gauche avec le stock pour ne pas réduire
+  la grille. Le bouton `MODULES` du hangar a été retiré : la route `modules`
+  reste un laboratoire d'inspection accessible par `--module-lab`.
 
 ### Trophées
 
@@ -311,7 +336,7 @@ bash tools/verify_all.sh
 # Rendu frais + mesure publiée dans docs/renders/compare/report.json
 "$GODOT" --path . -- --render-screens=build/renders
 python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
-  --note "Références et instantanés régénérés le 16 décembre 2026 après correction des bordures de décor (Space_StarF raccordable, tuiles coupées au cadre) et ajout des aperçus de modules dans la boutique."
+  --note "Références et instantanés régénérés le 16 décembre 2026 après la carte FAILLE mise en avant et le retrait du bouton MODULES du hangar."
 ```
 
 Résultat de référence (rapports du 14 et 15 décembre 2026) : toutes les suites
@@ -320,11 +345,11 @@ passent, 0 échec.
 | suite | contrôles |
 | --- | ---: |
 | `--verify-ship` | 194 |
-| `--verify-hangar-ui` | 343 |
+| `--verify-hangar-ui` | 351 |
 | `--verify-game` | 847 |
-| `--verify-farm` | 156 |
+| `--verify-farm` | 159 |
 | `--verify-progress` | 308 |
-| `--verify-screens` | 152 |
+| `--verify-screens` | 260 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 113 |
@@ -333,7 +358,7 @@ passent, 0 échec.
 | `--verify-audio` | 110 |
 | `--verify-enemies` | 766 |
 | `--verify-generators` | 93 |
-| **Total** | **3 531** |
+| **Total** | **3 650** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans
@@ -358,7 +383,7 @@ Git) comparés aux références `docs/renders/reference/` ; elle écrit
 ```bash
 "$GODOT" --path . -- --render-screens=build/renders
 python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
-  --note "Références et instantanés régénérés le 16 décembre 2026 après correction des bordures de décor (Space_StarF raccordable, tuiles coupées au cadre) et ajout des aperçus de modules dans la boutique."
+  --note "Références et instantanés régénérés le 16 décembre 2026 après la carte FAILLE mise en avant et le retrait du bouton MODULES du hangar."
 ```
 
 Seuils du rapport : `meanAbs` <= 2,0 et `pctOver16` <= 0,2 %, sur l'image
@@ -627,6 +652,14 @@ ennemis est aussi au-delà du maximum réel du plan de la Faille. Une passe
 courte ou une machine chargée peut donner des chiffres plus bas : comparer des
 passes de même durée, sur la même machine.
 
+Passe d'optimisation mesurée le 16 décembre 2026 sur NVIDIA GeForce RTX 4060
+(GL Compatibility, 1920 x 1200), même protocole, deux passes : à 37 ennemis,
+la phase active passe de 1,99 à 1,91–1,92 ms de moyenne (FPS médian 515 → 534)
+et les boucliers de 2,17 à 2,08 ms ; à 42 ennemis, la phase active passe de
+2,10 à 2,04 ms (FPS médian 493 → 501) et son p99 de 3,21 à 2,45–2,51 ms. Les
+autres phases gagnent 1 à 3 % en moyenne ; le rendu de contrôle (`--render-game`)
+reste identique au pixel près.
+
 Le pic naturel du boss est de **4 VFX** (une nova) ; la saturation forcée du
 banc atteint **12/12**, puis reste à 12 après 8 tentatives supplémentaires dans
 les deux cas. Relancer le banc après ces modifications peut donner des valeurs
@@ -785,19 +818,20 @@ appareil ou émulateur n'a permis de l'exécuter ; cette clé de test ne peut pa
 mettre à jour une installation signée avec l'ancienne clé et n'est pas une clé
 Google Play.
 
-Le 16 décembre 2026, le même preset `Android AAB Release` et le même script
+Le 17 décembre 2026, le même preset `Android AAB Release` et le même script
 `tools/export_android_aab.sh` ont exporté l'AAB de la nouvelle fiche Google
-Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 078 318 o,
-SHA-256 `99af95af1988550bb2dab110638953989e841221392f58607e2ecee61e1f6626`,
+Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 527 o,
+SHA-256 `a609c612b2f356458515fed73a7e7372ea50edaf88847925baaf3fecb4091807`,
 package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
 1001, versionName 0.10.0). Contrôles statiques : `bundletool validate`,
 `jarsigner -verify`, et sur l'APK universel dérivé `aapt` (`package:
 name='galaxysiegereborn.apk'`, label `Galaxy Siege Reborn`), `apksigner verify`
-(v2 + v3) et `zipalign -c 4` OK. Le contenu embarqué porte 133 scripts `.gdc`,
-28/28 fichiers `Data` identiques aux sources, sans script de test, renderer ni
-`screen_layout_audit` ; le correctif de rendu du terrain du 16 décembre est
-inclus. Aucun appareil ou émulateur n'a permis de l'exécuter ; la clé reste la
-clé de test locale.
+(v2 + v3) et `zipalign -c 4` OK. Le contenu embarqué porte 150 scripts `.gdc`,
+29/29 fichiers `Data` identiques aux sources, sans script de test, renderer ni
+`screen_layout_audit` ; il inclut la refonte UX (bienvenue, tableau de bord,
+progression, objectifs, tutoriel, infobulles, accessibilité) et le correctif de
+rendu du terrain. Aucun appareil ou émulateur n'a permis de l'exécuter ; la clé
+reste la clé de test locale.
 
 Un APK universel release `build/android/GalaxySiege3-0.10.0-release.apk`
 (304 237 280 o, SHA-256

@@ -61,6 +61,9 @@ var _world_display: TextureRect = null
 var _render_mode := false
 var _configured := false
 var _accumulator := 0.0
+var _keyboard_input: Dictionary = {
+	"up": false, "down": false, "left": false, "right": false,
+}
 var _escape_down := false
 var _mouse_position := Vector2.ZERO
 var _touch_index := -1
@@ -403,13 +406,11 @@ func _process(delta: float) -> void:
 	_handle_keyboard_state()
 	if _paused:
 		return
-	var keyboard := {
-		"up": Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z),
-		"down": Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S),
-		"left": Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_Q),
-		"right": Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D),
-	}
-	controller.set_input(keyboard)
+	_keyboard_input["up"] = Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z)
+	_keyboard_input["down"] = Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S)
+	_keyboard_input["left"] = Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_Q)
+	_keyboard_input["right"] = Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D)
+	controller.set_input(_keyboard_input)
 	_accumulator += delta
 	var steps := 0
 	while _accumulator >= FIXED_STEP and steps < MAX_CATCHUP:

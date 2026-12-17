@@ -60,6 +60,33 @@ var dropped_total := 0
 var spawned_total := 0
 var last_error := ""
 var _setup_done := false
+## Dictionnaire de contexte réutilisé à chaque frame (aucune allocation de
+## dictionnaire ni de Callable dans `update`).
+var _context_data: Dictionary = {}
+
+
+func _init() -> void:
+	_context_data = {
+		"frame": 0,
+		"global_target": Vector2.ZERO,
+		"camera": Vector2.ZERO,
+		"ship_rotation": 0.0,
+		"ship_position": Vector2.ZERO,
+		"module_targets": module_targets,
+		"shields": shield_fields,
+		"population": 0,
+		"screen_lock": 0,
+		"damage_module": Callable(self, "_damage_module_target"),
+		"drag_ship": Callable(self, "_drag_ship"),
+		"shoot": Callable(self, "_shoot_enemy"),
+		"melee_effect": Callable(self, "_melee_effect"),
+		"scream": Callable(self, "_scream"),
+		"spawn_small": Callable(self, "_spawn_small_from_boss"),
+		"spy_attached": Callable(self, "_on_spy_attached"),
+		"spy_target": Callable(self, "_on_spy_target"),
+	}
+
+
 
 
 func setup(level_data: Dictionary, ship_ref: ShipController,
@@ -193,7 +220,7 @@ func update(frame: int) -> void:
 	for target in module_targets:
 		(target as ShipModuleTarget).sync()
 	_update_global_target()
-	var context := _context(frame)
+	var context := _fill_context(frame)
 	if farm_mode:
 		if farm != null:
 			farm.update(frame)
@@ -208,14 +235,17 @@ func update(frame: int) -> void:
 		boss.update(frame, context)
 		for cue in boss.audio_events:
 			audio_events.append(cue)
-	# Les œufs et tourelles peuvent avoir créé des unités : on parcourt une copie.
-	for value in enemies.duplicate():
-		var enemy := value as EnemyAlien
+	# Les œufs et tourelles peuvent ajouter des unités en fin de tableau ;
+	# aucune unité n'est retirée pendant la boucle, donc l'index suffit.
+	var enemy_count := enemies.size()
+	for index in range(enemy_count):
+		var enemy := enemies[index] as EnemyAlien
 		if enemy == null or not enemy.alive():
 			continue
 		enemy.update_logic(context)
-	for value in spies.duplicate():
-		var spy := value as EnemySpy
+	var spy_count := spies.size()
+	for index in range(spy_count):
+		var spy := spies[index] as EnemySpy
 		if spy != null and spy.alive():
 			spy.update_logic(context)
 	_cleanup_dead(frame)
@@ -241,28 +271,23 @@ func post_projectiles(frame: int) -> void:
 		objective.active = false
 
 
+func _fill_context(frame: int) -> Dictionary:
+	# `target.r_Global` d'AlieBaseTaker : modules et vaisseau tournent
+	# ensemble, sans rotation propre.
+	_context_data["frame"] = frame
+	_context_data["global_target"] = global_target
+	_context_data["camera"] = camera
+	_context_data["ship_rotation"] = ship.rotation if ship != null else 0.0
+	_context_data["ship_position"] = ship.position if ship != null else Vector2.ZERO
+	_context_data["population"] = _population()
+	_context_data["screen_lock"] = waves.camera_lock_frames
+	return _context_data
+
+
 func _context(frame: int) -> Dictionary:
-	return {
-		"frame": frame,
-		"global_target": global_target,
-		"camera": camera,
-		# `target.r_Global` d'AlieBaseTaker : modules et vaisseau tournent
-		# ensemble, sans rotation propre.
-		"ship_rotation": ship.rotation if ship != null else 0.0,
-		"ship_position": ship.position if ship != null else Vector2.ZERO,
-		"module_targets": module_targets,
-		"shields": shield_fields,
-		"population": _population(),
-		"screen_lock": waves.camera_lock_frames,
-		"damage_module": _damage_module_target,
-		"drag_ship": _drag_ship,
-		"shoot": _shoot_enemy,
-		"melee_effect": _melee_effect,
-		"scream": _scream,
-		"spawn_small": _spawn_small_from_boss,
-		"spy_attached": _on_spy_attached,
-		"spy_target": _on_spy_target,
-	}
+	## Copie indépendante pour les appelants externes (rendu, tests) : le
+	## dictionnaire interne réutilisé par `update` ne doit pas les écraser.
+	return _fill_context(frame).duplicate()
 
 
 func _update_global_target() -> void:
@@ -505,9 +530,15 @@ func _on_spy_target() -> void:
 
 
 func _cleanup_dead(frame: int) -> void:
-	for value in enemies.duplicate():
-		var enemy := value as EnemyAlien
+	# Compaction en place : les survivants (et les entrées nulles) gardent leur
+	# ordre, les morts sont retirés sans `duplicate()` ni `erase()` répétés.
+	var enemy_write := 0
+	var enemy_count := enemies.size()
+	for index in range(enemy_count):
+		var enemy := enemies[index] as EnemyAlien
 		if enemy == null or not enemy.dead:
+			enemies[enemy_write] = enemies[index]
+			enemy_write += 1
 			continue
 		if not enemy.death_processed:
 			enemy.death_processed = true
@@ -528,27 +559,32 @@ func _cleanup_dead(frame: int) -> void:
 			if projectiles != null:
 				projectiles.effects.append(GameEffect.create_enemy_explosion(
 					enemy.position, death_id != 47))
-		enemies.erase(enemy)
 		if weapons != null:
 			weapons.targets.erase(enemy)
-	for value in spies.duplicate():
-		var spy := value as EnemySpy
+	enemies.resize(enemy_write)
+	var spy_write := 0
+	var spy_count := spies.size()
+	for index in range(spy_count):
+		var spy := spies[index] as EnemySpy
 		if spy == null or not spy.dead:
+			spies[spy_write] = spies[index]
+			spy_write += 1
 			continue
 		if not spy.death_processed:
 			spy.death_processed = true
 			destroyed_total += 1
 			if projectiles != null:
-				for index in range(3):
+				for index_effect in range(3):
 					projectiles.effects.append(GameEffect.create_enemy_explosion(
-						spy.position + Vector2(index - 1, 0) * 4.0, true))
+						spy.position + Vector2(index_effect - 1, 0) * 4.0, true))
 			events.append({"type": "spy_destroyed",
 				"position": [spy.position.x, spy.position.y]})
 			audio_events.append({"id": 48, "volume": 0.7})
-		spies.erase(spy)
 		if weapons != null:
 			weapons.targets.erase(spy)
-	for value in boss.parts.duplicate():
+	spies.resize(spy_write)
+	# Aucune part n'est retirée de `boss.parts` pendant la boucle.
+	for value in boss.parts:
 		var part := value as BossPart
 		if part != null and part.dead and not part.death_processed:
 			part.death_processed = true

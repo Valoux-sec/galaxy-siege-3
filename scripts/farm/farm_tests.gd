@@ -868,12 +868,26 @@ func _test_entry_buttons() -> void:
 	overlay._begin_press(farm_center)
 	overlay._end_press(farm_center)
 	_check("le clic FAILLE émet la navigation", int(hits[0]) == 1, str(hits[0]))
+	var farm_bottom := Vector2(farm_center.x, HangarOverlay.FARM_RECT.end.y - 6.0)
+	overlay._begin_press(farm_bottom)
+	overlay._end_press(farm_bottom)
+	_check("le bas de la carte FAILLE émet aussi la navigation",
+		int(hits[0]) == 2, str(hits[0]))
+	overlay._update_hover(farm_bottom)
+	var farm_hover_key: String = str(overlay.get("_hover_key"))
 	overlay.queue_free()
+	_check("survol de la carte FAILLE", farm_hover_key == "farm", farm_hover_key)
 	_check("bouton FAILLE dans le HUD",
 		stage.encloses(HangarOverlay.FARM_RECT))
 	_check("bouton FAILLE hors vente et fiche",
 		not HangarOverlay.FARM_RECT.intersects(HangarOverlay.SELL_RECT)
 		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.DESCRIPTION_RECT))
+	_check("carte FAILLE plus haute que les chips et sans chevauchement",
+		HangarOverlay.FARM_RECT.size.y >= HangarOverlay.TOP_FUEL_RECT.size.y * 2.0
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.TOP_FUEL_RECT)
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.TOP_PLANET_RECT)
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.STOCK_PANEL_RECT)
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.GRID_RECT))
 	_check("extraction dans le HUD",
 		stage.encloses(GameUI.FARM_EXTRACT_RECT))
 	_check("extraction séparée du bouton retour et des cristaux",

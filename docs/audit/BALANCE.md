@@ -78,7 +78,7 @@ référence et les validations impossibles dans cet environnement.
 ## 5. Stabilité
 
 **Windows :** pas de crash observé pendant les lancements de validation, les
-captures et l'audit. Les **14 suites** passent (**3 531 contrôles**, 0 échec),
+captures et l'audit. Les **14 suites** passent (**3 650 contrôles**, 0 échec),
 l'audit des niveaux est propre (**128/128**, 1 408 contrôles) et la comparaison
 visuelle stricte donne **11/11** à écart nul. `--verify-game`,
 `--verify-audio` et `--verify-enemies` ne laissent plus d'instance ObjectDB,
@@ -106,7 +106,7 @@ appareil n'a été connecté.
 | Projet entièrement revisité | **Oui**, rapports d'audit et comparaison |
 | Écarts importants traités ou documentés | **Oui** ; services Google Play et Android réel documentés |
 | 128 niveaux revérifiés | **Oui automatisé** (1 408 contrôles), pas manuellement |
-| Suites logiques | **14 suites, 3 531 contrôles, 0 échec** |
+| Suites logiques | **14 suites, 3 650 contrôles, 0 échec** |
 | Comparaison visuelle | **11/11**, `ok` et `rawOk`, garde-fou automatique |
 | Versions Windows/Android retestées | Windows **oui** (release 15 déc.) ; Android **statique seulement** |
 | Aucun défaut bloquant connu | **Aucun P0 Windows** ; Android inconnu |

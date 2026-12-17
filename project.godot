@@ -27,6 +27,7 @@ Localizer="*res://scripts/autoload/localizer.gd"
 GeneratorAssets="*res://scripts/autoload/generator_assets.gd"
 Router="*res://scripts/autoload/router.gd"
 Audio="*res://scripts/autoload/audio.gd"
+UxState="*res://scripts/ux/ux_state.gd"
 
 [display]
 

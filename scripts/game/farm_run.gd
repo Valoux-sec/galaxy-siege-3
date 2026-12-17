@@ -474,13 +474,14 @@ func _spawn_position() -> Vector2:
 
 
 func _update_boss_attacks(frame: int) -> void:
-	for value in boss_attacks.duplicate():
-		var attack: Variant = value
-		if bool(attack.finished):
-			boss_attacks.erase(attack)
-			continue
-		if bool(attack.advance()):
-			_resolve_boss_attack(attack, frame)
+	if not boss_attacks.is_empty():
+		for value in boss_attacks.duplicate():
+			var attack: Variant = value
+			if bool(attack.finished):
+				boss_attacks.erase(attack)
+				continue
+			if bool(attack.advance()):
+				_resolve_boss_attack(attack, frame)
 	if boss == null or not boss.alive():
 		return
 	if boss_attacks.is_empty():

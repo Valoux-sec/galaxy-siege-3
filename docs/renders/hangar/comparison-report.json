@@ -90,9 +90,9 @@
       "description": "Démo : 10 modules, armes, bouclier, réacteur",
       "rendered": "docs\\renders\\hangar\\hangar-demo.png",
       "full": {
-        "meanAbs": 10.0029,
-        "pctOver8": 36.429,
-        "pctOver16": 35.217,
+        "meanAbs": 10.0511,
+        "pctOver8": 36.453,
+        "pctOver16": 35.269,
         "maxChannel": 247
       },
       "outsideOverlay": {
@@ -103,33 +103,33 @@
       },
       "zones": {
         "grille 9 x 5": {
-          "meanAbs": 17.6407,
-          "pctOver8": 77.254,
-          "pctOver16": 75.866,
+          "meanAbs": 17.6677,
+          "pctOver8": 77.286,
+          "pctOver16": 75.926,
           "maxChannel": 241
         },
         "portée": {
-          "meanAbs": 17.9063,
-          "pctOver8": 73.432,
-          "pctOver16": 71.952,
+          "meanAbs": 17.9574,
+          "pctOver8": 73.484,
+          "pctOver16": 72.048,
           "maxChannel": 243
         },
         "stock": {
-          "meanAbs": 2.4874,
-          "pctOver8": 3.948,
-          "pctOver16": 3.385,
+          "meanAbs": 2.6408,
+          "pctOver8": 3.943,
+          "pctOver16": 3.436,
           "maxChannel": 247
         },
         "compteurs": {
-          "meanAbs": 7.7359,
-          "pctOver8": 21.462,
-          "pctOver16": 20.719,
+          "meanAbs": 7.5624,
+          "pctOver8": 21.252,
+          "pctOver16": 20.522,
           "maxChannel": 243
         },
         "description et commandes": {
-          "meanAbs": 7.3218,
-          "pctOver8": 17.644,
-          "pctOver16": 15.704,
+          "meanAbs": 7.4875,
+          "pctOver8": 17.828,
+          "pctOver16": 15.959,
           "maxChannel": 238
         }
       },
@@ -139,9 +139,9 @@
       "description": "Catalogue : les 17 types, port 45",
       "rendered": "docs\\renders\\hangar\\hangar-catalogue.png",
       "full": {
-        "meanAbs": 12.8284,
-        "pctOver8": 34.107,
-        "pctOver16": 31.717,
+        "meanAbs": 12.85,
+        "pctOver8": 34.1,
+        "pctOver16": 31.707,
         "maxChannel": 247
       },
       "outsideOverlay": {
@@ -164,10 +164,10 @@
           "maxChannel": 247
         },
         "stock": {
-          "meanAbs": 2.2787,
-          "pctOver8": 4.743,
-          "pctOver16": 4.479,
-          "maxChannel": 195
+          "meanAbs": 2.4117,
+          "pctOver8": 4.699,
+          "pctOver16": 4.419,
+          "maxChannel": 210
         },
         "compteurs": {
           "meanAbs": 6.5764,

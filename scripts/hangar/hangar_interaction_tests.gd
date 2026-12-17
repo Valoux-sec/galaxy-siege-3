@@ -116,13 +116,22 @@ func _run() -> void:
 		not HangarOverlay.SELL_RECT.intersects(HangarOverlay.SETTINGS_RECT)
 		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.SHOP_RECT)
 		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.MAP_RECT)
-		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.MODULES_RECT)
 		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.LAB_RECT)
 		and not HangarOverlay.SELL_RECT.intersects(HangarOverlay.DESCRIPTION_RECT))
 	_check("HUD hors de la grille",
 		not HangarOverlay.DESCRIPTION_RECT.intersects(HangarOverlay.GRID_RECT)
 		and not HangarOverlay.STOCK_PANEL_RECT.intersects(HangarOverlay.GRID_RECT)
-		and not HangarOverlay.MODULES_RECT.intersects(HangarOverlay.GRID_RECT))
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.GRID_RECT))
+	_check("carte FAILLE mise en avant",
+		hud_stage.encloses(HangarOverlay.FARM_RECT)
+		and HangarOverlay.FARM_RECT.size.y >= HangarOverlay.TOP_FUEL_RECT.size.y * 2.0
+		and HangarOverlay.FARM_RECT.get_area() >= HangarOverlay.TOP_FUEL_RECT.get_area() * 2.5
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.STOCK_PANEL_RECT)
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.STORE_HUD_RECT)
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.TOP_FUEL_RECT)
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.TOP_PLANET_RECT)
+		and not HangarOverlay.FARM_RECT.intersects(HangarOverlay.DESCRIPTION_RECT),
+		str(HangarOverlay.FARM_RECT))
 	_check("en-tête du stock au-dessus de la première rangée",
 		HangarOverlay.STORE_TOP_Y - HangarOverlay.STORE_ART_MAX_HALF >= 47.0)
 
@@ -231,11 +240,12 @@ func _run() -> void:
 		]
 		for base_rect in [HangarOverlay.SELL_RECT, HangarOverlay.SETTINGS_RECT,
 				HangarOverlay.SHOP_RECT, HangarOverlay.MAP_RECT,
-				HangarOverlay.MODULES_RECT, HangarOverlay.LAB_RECT,
+				HangarOverlay.LAB_RECT,
 				HangarOverlay.LAUNCH_RECT]:
 			expected_obstacles.append(Rect2(base_rect.position + Vector2(extra, 0.0),
 				base_rect.size))
-		for base_rect in [HangarOverlay.FARM_RECT, HangarOverlay.TOP_FUEL_RECT,
+		expected_obstacles.append(HangarOverlay.FARM_RECT)
+		for base_rect in [HangarOverlay.TOP_FUEL_RECT,
 				HangarOverlay.TOP_CAPACITY_RECT, HangarOverlay.TOP_MODULES_RECT,
 				HangarOverlay.SHIP_LEVEL_RECT, HangarOverlay.SHIP_UPGRADE_RECT,
 				HangarOverlay.CRYSTAL_RECT]:
@@ -261,15 +271,17 @@ func _run() -> void:
 		_check("téléphone 20:9 : vaisseau sans chevauchement du HUD",
 			not collision, str(expected_visual))
 		var launch: Rect2 = responsive_overlay.get("_launch_rect")
-		var modules_rect: Rect2 = responsive_overlay.get("_modules_rect")
+		var shop_rect: Rect2 = responsive_overlay.get("_shop_rect")
+		var farm_rect: Rect2 = responsive_overlay.get("_farm_rect")
 		var planet: Rect2 = responsive_overlay.get("_top_planet_rect")
 		_check("téléphone 20:9 : commandes au bord droit et planète dégagée",
 			is_equal_approx(launch.end.x, responsive_stage.size.x - 18.0)
-			and is_equal_approx(modules_rect.position.x,
-				HangarOverlay.MODULES_RECT.position.x + extra)
+			and is_equal_approx(shop_rect.position.x,
+				HangarOverlay.SHOP_RECT.position.x + extra)
+			and farm_rect == HangarOverlay.FARM_RECT
 			and planet.is_equal_approx(expected_planet)
 			and not expected_visual.intersects(expected_planet),
-			"%s / %s / %s" % [launch, modules_rect, planet])
+			"%s / %s / %s / %s" % [launch, shop_rect, farm_rect, planet])
 		var wide_state := ShipState.create_default(catalog)
 		responsive_overlay.set_state(wide_state, "")
 		var cabin := wide_state.find_ship_module_at(Vector2i(4, 2))
@@ -291,7 +303,8 @@ func _run() -> void:
 		var rifle_index := _store_index_in(wide_state, rifle.id) if rifle != null else 0
 		var drag_source := responsive_overlay.call("_store_position", rifle_index,
 			wide_state.get_store_modules().size()) as Vector2
-		var drag_target := phone_grid.position + Vector2(3.5, 2.5) * phone_cell
+		var drag_target := phone_grid.position + Vector2(3.5, 2.5) * phone_cell \
+			+ Vector2(0.25, 0.25)
 		responsive_overlay.call("_begin_press", drag_source)
 		responsive_overlay.call("_move_pointer", drag_target)
 		responsive_overlay.call("_end_press", drag_target)
@@ -322,11 +335,12 @@ func _run() -> void:
 			planet_18]
 		for base_rect in [HangarOverlay.SELL_RECT, HangarOverlay.SETTINGS_RECT,
 				HangarOverlay.SHOP_RECT, HangarOverlay.MAP_RECT,
-				HangarOverlay.MODULES_RECT, HangarOverlay.LAB_RECT,
+				HangarOverlay.LAB_RECT,
 				HangarOverlay.LAUNCH_RECT]:
 			obstacles_18.append(Rect2(base_rect.position + Vector2(extra_18, 0.0),
 				base_rect.size))
-		for base_rect in [HangarOverlay.FARM_RECT, HangarOverlay.TOP_FUEL_RECT,
+		obstacles_18.append(HangarOverlay.FARM_RECT)
+		for base_rect in [HangarOverlay.TOP_FUEL_RECT,
 				HangarOverlay.TOP_CAPACITY_RECT, HangarOverlay.TOP_MODULES_RECT,
 				HangarOverlay.SHIP_LEVEL_RECT, HangarOverlay.SHIP_UPGRADE_RECT,
 				HangarOverlay.CRYSTAL_RECT]:
@@ -570,6 +584,92 @@ func _run() -> void:
 	_check("module de la deuxième ligne du stock déplaçable", fourth_moved != null
 		and fourth_moved.location == "ship" and fourth_moved.cell == Vector2i(3, 4))
 	layout_overlay.queue_free()
+
+	_start("pastille de niveau du stock")
+	var stock_badge_state := ShipState.create_demo(catalog)
+	stock_badge_state.add_module(15, 12, "store")
+	stock_badge_state.add_module(30, 3, "store")
+	stock_badge_state.add_module(50, 38, "store", Vector2i(-1, -1), 0,
+		{"R": 20, "G": 10, "B": 10})
+	var stock_badge_overlay := HudSpy.new()
+	stock_badge_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(stock_badge_overlay)
+	stock_badge_overlay.set_state(stock_badge_state, "")
+	stock_badge_overlay.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var stock_badge_scale_full := float(stock_badge_overlay.call("store_level_badge_scale", 12))
+	var stock_badge_scale_dense := float(stock_badge_overlay.call("store_level_badge_scale", 40))
+	var stock_badge_font_full := int(stock_badge_overlay.call("store_level_badge_font_size", 12))
+	var stock_badge_font_dense := int(stock_badge_overlay.call("store_level_badge_font_size", 40))
+	_check("pastille de niveau : voile translucide et réduction avec le stock dense",
+		is_equal_approx(stock_badge_scale_full, 1.0) and stock_badge_scale_dense < stock_badge_scale_full
+		and stock_badge_scale_dense >= HangarOverlay.STORE_LEVEL_BADGE_MIN_SCALE
+		and stock_badge_font_full == HangarOverlay.STORE_LEVEL_BADGE_FONT_SIZE
+		and stock_badge_font_dense < stock_badge_font_full
+		and stock_badge_font_dense >= HangarOverlay.STORE_LEVEL_BADGE_MIN_FONT_SIZE
+		and HangarOverlay.STORE_LEVEL_BADGE_FILL.a > 0.5
+		and HangarOverlay.STORE_LEVEL_BADGE_FILL.a < 1.0
+		and HangarOverlay.STORE_LEVEL_BADGE_BORDER_ALPHA > 0.2
+		and HangarOverlay.STORE_LEVEL_BADGE_BORDER_ALPHA < 1.0,
+		"%s / %s / %s / %s" % [stock_badge_scale_full, stock_badge_scale_dense, stock_badge_font_full, stock_badge_font_dense])
+	var stock_badge_store := stock_badge_state.get_store_modules()
+	var stock_badge_paint_ok := stock_badge_overlay.level_badges.size() == stock_badge_store.size() \
+		and stock_badge_store.size() == 7
+	var stock_badge_wide_ok := false
+	if stock_badge_paint_ok:
+		for stock_badge_index in range(stock_badge_store.size()):
+			var stock_badge_module: ShipModule = stock_badge_store[stock_badge_index]
+			var stock_badge_center := stock_badge_overlay.call("_store_position",
+				stock_badge_index, stock_badge_store.size()) as Vector2
+			var stock_badge_rect := stock_badge_overlay.call("store_level_badge_rect",
+				stock_badge_center, stock_badge_store.size(), str(stock_badge_module.level)) as Rect2
+			var stock_badge_found := false
+			for stock_badge_entry in stock_badge_overlay.level_badges:
+				if (stock_badge_entry["rect"] as Rect2) == stock_badge_rect \
+						and str(stock_badge_entry["text"]) == str(stock_badge_module.level):
+					stock_badge_found = true
+					break
+			if not stock_badge_found:
+				stock_badge_paint_ok = false
+			if stock_badge_module.level == 38:
+				var stock_badge_single := stock_badge_overlay.call("store_level_badge_rect",
+					stock_badge_center, stock_badge_store.size(), "8") as Rect2
+				stock_badge_wide_ok = stock_badge_rect.size.x > stock_badge_single.size.x
+	_check("pastille de niveau : niveau réel peint sur chaque module, largeur pour deux chiffres",
+		stock_badge_paint_ok and stock_badge_wide_ok,
+		"%s / large=%s" % [str(stock_badge_overlay.level_badges), str(stock_badge_wide_ok)])
+	var stock_badges_inside := true
+	var stock_badges_separate := true
+	var stock_badge_rects_seen := 0
+	for stock_badges_with_containers in [false, true]:
+		stock_badge_state.containers.clear()
+		if stock_badges_with_containers:
+			stock_badge_state.containers.append("test")
+		for stock_badge_count in [4, 12, 18, 24, 40]:
+			var stock_badge_rects: Array = []
+			for stock_badge_index in range(stock_badge_count):
+				var stock_badge_center := stock_badge_overlay.call("_store_position",
+					stock_badge_index, stock_badge_count) as Vector2
+				var stock_badge_rect := stock_badge_overlay.call("store_level_badge_rect",
+					stock_badge_center, stock_badge_count, "38") as Rect2
+				stock_badge_rects.append(stock_badge_rect)
+				stock_badge_rects_seen += 1
+				if not HangarOverlay.STORE_HUD_RECT.encloses(stock_badge_rect):
+					stock_badges_inside = false
+				if not Rect2(stock_badge_center - Vector2(25, 25), Vector2(50, 50)).encloses(stock_badge_rect):
+					stock_badges_inside = false
+			for stock_badge_first in range(stock_badge_rects.size()):
+				for stock_badge_second in range(stock_badge_first + 1, stock_badge_rects.size()):
+					if (stock_badge_rects[stock_badge_first] as Rect2).intersects(
+							stock_badge_rects[stock_badge_second] as Rect2):
+						stock_badges_separate = false
+	stock_badge_state.containers.clear()
+	_check("pastille de niveau : dans la case et le panneau, sans chevauchement (4 à 40 modules)",
+		stock_badges_inside and stock_badges_separate \
+			and stock_badge_rects_seen == (4 + 12 + 18 + 24 + 40) * 2,
+		"dedans=%s séparées=%s rects=%d" % [stock_badges_inside, stock_badges_separate, stock_badge_rects_seen])
+	stock_badge_overlay.queue_free()
 
 	_start("glisser stock vers grille")
 	var rifle := _store_module(10)
@@ -1209,19 +1309,50 @@ func _run() -> void:
 	unlock_overlay.queue_free()
 	again_overlay.queue_free()
 
-	_start("inspection des modules : bouton du hangar")
-	var module_events: Array = []
-	_overlay.modules_requested.connect(func() -> void: module_events.append(true))
-	_check("zones des deux boutons disjointes",
-		not HangarOverlay.MODULES_RECT.intersects(HangarOverlay.LAB_RECT))
-	_overlay.call("_begin_press", HangarOverlay.LAB_RECT.get_center())
-	_overlay.call("_end_press", HangarOverlay.LAB_RECT.get_center())
-	_check("le bouton LAB n'ouvre pas l'inspection", module_events.is_empty(),
-		str(module_events.size()))
-	_overlay.call("_begin_press", HangarOverlay.MODULES_RECT.get_center())
-	_overlay.call("_end_press", HangarOverlay.MODULES_RECT.get_center())
-	_check("bouton inspection actif", module_events.size() == 1,
-		str(module_events.size()))
+	_start("FAILLE : carte d'entrée")
+	var farm_events: Array = []
+	_overlay.farm_requested.connect(func() -> void: farm_events.append(true))
+	var farm_bottom := Vector2(HangarOverlay.FARM_RECT.position.x + 20.0,
+		HangarOverlay.FARM_RECT.end.y - 8.0)
+	_overlay.call("_update_hover", farm_bottom)
+	_check("la carte FAILLE répond sur toute sa hauteur",
+		str(_overlay.get("_hover_key")) == "farm", str(_overlay.get("_hover_key")))
+	_overlay.call("_begin_press", farm_bottom)
+	_overlay.call("_end_press", farm_bottom)
+	_check("un clic dans le bas de la carte ouvre la Faille",
+		farm_events.size() == 1, str(farm_events.size()))
+	_overlay.call("_begin_press", farm_bottom)
+	_overlay.call("_cancel_drag")
+	_overlay.call("_end_press", farm_bottom)
+	_check("clic droit ou Échap annule l'appui FAILLE",
+		not bool(_overlay.get("_farm_down")) and farm_events.size() == 1,
+		str(farm_events.size()))
+	var former_modules_slot := Rect2(554, 362, 60, 52)
+	_overlay.call("_update_hover", former_modules_slot.get_center())
+	_check("l'ancien bouton MODULES n'existe plus",
+		str(_overlay.get("_hover_key")).is_empty()
+		and _overlay.get("_modules_rect") == null
+		and _overlay.get("_modules_down") == null
+		and not _overlay.has_signal("modules_requested"),
+		str(_overlay.get("_hover_key")))
+	_overlay.call("_begin_press", former_modules_slot.get_center())
+	_overlay.call("_end_press", former_modules_slot.get_center())
+	_check("un clic à l'ancienne place MODULES ne déclenche rien",
+		farm_events.size() == 1 and str(_overlay.get("selected_id")).is_empty(),
+		str(farm_events.size()))
+	var pulse_ok := true
+	for frame in [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.5]:
+		_overlay.flame_clock = float(frame)
+		var level := int(_overlay.call("_farm_pulse_level"))
+		if level < 0 or level >= HangarOverlay.FARM_GLOW_ALPHAS.size():
+			pulse_ok = false
+	_overlay.set_render_mode(true)
+	var frozen_pulse := int(_overlay.call("_farm_pulse_level"))
+	_overlay.call("_process", 0.75)
+	pulse_ok = pulse_ok and int(_overlay.call("_farm_pulse_level")) == frozen_pulse
+	_overlay.set_render_mode(false)
+	_overlay.flame_clock = 0.0
+	_check("halo FAILLE borné et figé en mode rendu", pulse_ok)
 
 	_start("atelier : entrée depuis le hangar")
 	var lab_state := ShipState.create_default()
@@ -1265,26 +1396,30 @@ func _run() -> void:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 
-	_start("inspection des modules : entrée depuis le hangar")
-	var modules_hangar: Control = HANGAR_SCREEN.new()
-	modules_hangar.size = Vector2(App.STAGE_SIZE)
-	host.add_child(modules_hangar)
-	modules_hangar.call("setup", {"state": lab_state,
-		"savePath": "user://modules_route_test.json"})
+	_start("FAILLE : entrée depuis le hangar")
+	var farm_screen_state := ShipState.create_default()
+	var farm_hangar: Control = HANGAR_SCREEN.new()
+	farm_hangar.size = Vector2(App.STAGE_SIZE)
+	host.add_child(farm_hangar)
+	farm_hangar.call("setup", {"state": farm_screen_state,
+		"savePath": "user://farm_route_test.json"})
 	await get_tree().process_frame
-	var modules_overlay := modules_hangar.get("overlay") as HangarOverlay
-	modules_overlay.call("_begin_press", HangarOverlay.MODULES_RECT.get_center())
-	modules_overlay.call("_end_press", HangarOverlay.MODULES_RECT.get_center())
+	var farm_hangar_overlay := farm_hangar.get("overlay") as HangarOverlay
+	var farm_click := Vector2(HangarOverlay.FARM_RECT.position.x + 24.0,
+		HangarOverlay.FARM_RECT.end.y - 8.0)
+	farm_hangar_overlay.call("_begin_press", farm_click)
+	farm_hangar_overlay.call("_end_press", farm_click)
 	await get_tree().process_frame
-	_check("route modules active", Router.current_route == "modules", Router.current_route)
-	_check("écran d'inspection instancié", Router.current_screen != null \
-		and Router.current_screen.scene_file_path == "res://scenes/module_lab.tscn",
+	_check("route farm active", Router.current_route == "farm", Router.current_route)
+	_check("écran Faille instancié", Router.current_screen != null \
+		and Router.current_screen.scene_file_path == "res://scenes/farm.tscn",
 		str(Router.current_screen))
 	for suffix in ["", ".bak", ".tmp"]:
-		var modules_path := ProjectSettings.globalize_path(
-			"user://modules_route_test.json" + suffix)
-		if FileAccess.file_exists(modules_path):
-			DirAccess.remove_absolute(modules_path)
+		var farm_path := ProjectSettings.globalize_path(
+			"user://farm_route_test.json" + suffix)
+		if FileAccess.file_exists(farm_path):
+			DirAccess.remove_absolute(farm_path)
+	farm_hangar.queue_free()
 
 	_start("échange sauvegardé par l'écran")
 	var screen_state := ShipState.create_default()
@@ -2259,24 +2394,47 @@ func _run() -> void:
 	spy.queue_redraw()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	var former_modules_rect := Rect2(554, 362, 60, 52)
 	_check("panneaux du HUD dessinés", spy.panel_rects.has(HangarOverlay.DESCRIPTION_RECT)
 		and spy.panel_rects.has(HangarOverlay.SELL_RECT)
 		and spy.panel_rects.has(HangarOverlay.CONTAINER_RECT)
 		and spy.panel_rects.has(HangarOverlay.TOP_FUEL_RECT)
 		and spy.panel_rects.has(HangarOverlay.SHIP_LEVEL_RECT)
 		and spy.panel_rects.has(HangarOverlay.TOP_PLANET_RECT)
-		and spy.panel_rects.has(HangarOverlay.CRYSTAL_RECT), str(spy.panel_rects))
+		and spy.panel_rects.has(HangarOverlay.CRYSTAL_RECT)
+		and spy.panel_rects.has(HangarOverlay.FARM_RECT), str(spy.panel_rects))
 	_check("boutons d'action dessinés", spy.panel_rects.has(HangarOverlay.SETTINGS_RECT)
 		and spy.panel_rects.has(HangarOverlay.SHOP_RECT)
 		and spy.panel_rects.has(HangarOverlay.MAP_RECT)
-		and spy.panel_rects.has(HangarOverlay.MODULES_RECT)
+		and not spy.panel_rects.has(former_modules_rect)
 		and not spy.panel_rects.has(HangarOverlay.LAB_RECT), str(spy.panel_rects))
 	_check("icônes du HUD dessinées", spy.icons.has("fuel") and spy.icons.has("capacity")
 		and spy.icons.has("crew") and spy.icons.has("rocket") and spy.icons.has("planet")
 		and spy.icons.has("crystal") and spy.icons.has("settings") and spy.icons.has("shop")
-		and spy.icons.has("map") and spy.icons.has("modules"), str(spy.icons))
+		and spy.icons.has("map") and spy.icons.has("rift"), str(spy.icons))
 	_check("textes du HUD dessinés", spy.texts.has("CRISTAUX") and spy.texts.has("LANCER")
-		and spy.texts.has("VENDRE"), str(spy.texts))
+		and spy.texts.has("VENDRE") and spy.texts.has("FAILLE")
+		and spy.texts.has("HORS CAMPAGNE"), str(spy.texts))
+	var spy_store_modules := spy_state.get_store_modules()
+	var spy_badges_ok := spy.level_badges.size() == spy_store_modules.size() \
+		and spy_store_modules.size() >= 2
+	if spy_badges_ok:
+		for spy_store_index in range(spy_store_modules.size()):
+			var spy_stored: ShipModule = spy_store_modules[spy_store_index]
+			var spy_badge_center := spy.call("_store_position", spy_store_index,
+				spy_store_modules.size()) as Vector2
+			var spy_badge_rect := spy.call("store_level_badge_rect", spy_badge_center,
+				spy_store_modules.size(), str(spy_stored.level)) as Rect2
+			var spy_badge_found := false
+			for spy_entry in spy.level_badges:
+				if (spy_entry["rect"] as Rect2) == spy_badge_rect \
+						and str(spy_entry["text"]) == str(spy_stored.level):
+					spy_badge_found = true
+					break
+			if not spy_badge_found:
+				spy_badges_ok = false
+	_check("pastilles de niveau du stock dessinées avec le niveau du module", spy_badges_ok,
+		"%s" % str(spy.level_badges))
 	spy_state.engineers = 4
 	spy.queue_redraw()
 	await get_tree().process_frame
@@ -2360,9 +2518,20 @@ class HudSpy extends HangarOverlay:
 	var panel_rects: Array[Rect2] = []
 	var texts: Array[String] = []
 	var icons: Array[String] = []
+	var level_badges: Array = []
 
 	func _draw_panel(rect: Rect2, _fill: Color, _border: Color, _radius: int) -> void:
 		panel_rects.append(rect)
+
+	func _paint_store_level_badge(canvas: CanvasItem, rect: Rect2, text: String,
+			font_size: int, radius: int) -> void:
+		## L'espion laisse le vrai dessin s'exécuter (voile, liseré, numéro) et
+		## retient seulement ce qui a été peint, sans doublon entre deux frames.
+		super._paint_store_level_badge(canvas, rect, text, font_size, radius)
+		for entry in level_badges:
+			if (entry["rect"] as Rect2) == rect and str(entry["text"]) == text:
+				return
+		level_badges.append({"rect": rect, "text": text})
 
 	func _hud_text(_position: Vector2, text: String, _size: int, _color: Color,
 			_width: float = -1.0,

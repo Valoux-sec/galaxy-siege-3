@@ -1,6 +1,8 @@
 extends Control
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
+const TUTORIAL := preload("res://scripts/ux/tutorial_overlay.gd")
+const GUIDE_MODEL := preload("res://scripts/ux/guide_model.gd")
 ## Écran de hangar Godot : décor statique de l'étape 1 + couche interactive.
 ##
 ## L'écran reçoit un ShipState, le rend et sauvegarde cet état. Seul le
@@ -56,6 +58,7 @@ var _save_path := SAVE_PATH
 const SAFE_AREA_POLL_INTERVAL := 0.5
 var _safe_area_poll := 0.0
 var _last_safe_area := Rect2i()
+var _tutorial_overlay: Control = null
 
 
 func _ready() -> void:
@@ -139,7 +142,6 @@ func _build() -> void:
 	overlay.shop_requested.connect(_on_shop_requested)
 	overlay.settings_requested.connect(_on_settings_requested)
 	overlay.craft_requested.connect(_on_craft_requested)
-	overlay.modules_requested.connect(_on_modules_requested)
 	overlay.farm_requested.connect(_on_farm_requested)
 	overlay.sync_hud_layout(get_node_or_null("HudLayout"))
 	_stage.add_child(overlay)
@@ -174,6 +176,7 @@ func _configure(params: Dictionary) -> void:
 	overlay.set_render_mode(_render_mode)
 	_apply_base_hud_mask()
 	Audio.enter_scene("hangar")
+	_sync_tutorial()
 	queue_redraw()
 
 
@@ -191,6 +194,7 @@ func _layout_stage() -> void:
 	var full_height := _stage.position.y <= 0.5 \
 		and _stage.position.y + stage_size.y * _stage.scale.y >= size.y - 0.5
 	_layout_overlay_in_safe_area(stage_size, _safe_area_local(raw_safe, full_height))
+	_update_tutorial_rects()
 
 
 func _read_safe_area() -> Rect2i:
@@ -297,15 +301,6 @@ func _on_craft_requested() -> void:
 	Router.goto("craft", {"state": state, "savePath": _save_path})
 
 
-func _on_modules_requested() -> void:
-	## Inspection des modules (`--module-lab`) : outil hors partie, on sauvegarde
-	## la progression avant de quitter le hangar.
-	if _render_mode or state == null:
-		return
-	state.save_to_file(_save_path)
-	Router.goto("modules")
-
-
 func _on_farm_requested() -> void:
 	## La Faille est un sas séparé : le hangar sauvegarde d'abord l'état
 	## courant, puis le portail décide si le vaisseau peut entrer. Aucun niveau
@@ -339,6 +334,95 @@ func set_preview_state(value: ShipState, selected: String = "") -> void:
 
 func get_state() -> ShipState:
 	return state
+
+
+func get_tutorial_overlay() -> Control:
+	return _tutorial_overlay
+
+
+func _tutorial_rects() -> Dictionary:
+	if overlay == null:
+		return {}
+	return overlay.tutorial_rects()
+
+
+func _sync_tutorial() -> void:
+	## Tutoriel guidé du hangar : ajouté comme enfant de l'overlay pour suivre
+	## exactement sa zone sûre et ses coordonnées. Jamais en mode rendu.
+	var had_tutorial := _tutorial_overlay != null
+	if _tutorial_overlay != null:
+		_tutorial_overlay.queue_free()
+		_tutorial_overlay = null
+	if _render_mode or state == null or overlay == null:
+		return
+	if not UxState.tutorial_active() or UxState.tutorial_stage != UxState.STAGE_HANGAR:
+		if had_tutorial and overlay is Control:
+			(overlay as Control).focus_mode = Control.FOCUS_ALL
+			if is_inside_tree():
+				overlay.call_deferred("grab_focus")
+		return
+	if overlay is Control:
+		(overlay as Control).focus_mode = Control.FOCUS_NONE
+	var steps := GUIDE_MODEL.tutorial_steps("hangar", overlay.lab_visible())
+	_tutorial_overlay = TUTORIAL.new()
+	_tutorial_overlay.name = "TutorialOverlay"
+	_tutorial_overlay.position = Vector2.ZERO
+	_tutorial_overlay.size = Vector2(App.STAGE_SIZE)
+	overlay.add_child(_tutorial_overlay)
+	_tutorial_overlay.step_changed.connect(_on_tutorial_step_changed)
+	_tutorial_overlay.finished.connect(_on_tutorial_finished)
+	_tutorial_overlay.skipped.connect(_on_tutorial_skipped)
+	_tutorial_overlay.target_clicked.connect(_on_tutorial_target_clicked)
+	_tutorial_overlay.call("setup", steps, _tutorial_rects(), UxState.tutorial_step, false)
+
+
+func _update_tutorial_rects() -> void:
+	if _tutorial_overlay != null:
+		_tutorial_overlay.call("set_rects", _tutorial_rects())
+
+
+func _on_tutorial_step_changed(index: int) -> void:
+	UxState.set_tutorial_step(index)
+
+
+func _on_tutorial_finished() -> void:
+	if _tutorial_overlay == null:
+		return
+	var step: Dictionary = _tutorial_overlay.call("current_step")
+	var count := int(_tutorial_overlay.call("step_count"))
+	UxState.advance_tutorial(count)
+	var ready := str(step.get("id", "")) == "hangar_ready"
+	_sync_tutorial()
+	if ready and not _render_mode and state != null:
+		state.save_to_file(_save_path)
+		Router.goto("map", {"state": state, "savePath": _save_path})
+
+
+func _on_tutorial_target_clicked(step_id: String) -> void:
+	## Le clic sur la cible surlignée exécute la vraie action du hangar.
+	## L'étape avance d'abord, l'action part au tour suivant.
+	if _render_mode or state == null or overlay == null:
+		return
+	match step_id:
+		"hangar_module":
+			overlay.call_deferred("_tutorial_select_module")
+		"hangar_upgrade":
+			overlay.call_deferred("_upgrade_ship")
+		"hangar_map":
+			call_deferred("_on_map_requested")
+		"hangar_shop":
+			call_deferred("_on_shop_requested")
+		"hangar_farm":
+			call_deferred("_on_farm_requested")
+		"hangar_launch":
+			call_deferred("_on_launch_requested")
+		"hangar_craft":
+			call_deferred("_on_craft_requested")
+
+
+func _on_tutorial_skipped() -> void:
+	UxState.skip_tutorial()
+	_sync_tutorial()
 
 
 

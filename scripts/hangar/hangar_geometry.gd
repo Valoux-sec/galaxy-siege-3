@@ -29,11 +29,8 @@ const SETTINGS_RECT := Rect2(485, 415, 60, 52)
 ## n'apparaît que si `engineers > 3` (Hangar.labIsVisible) ; la zone s'arrête
 ## au-dessus du bouton boutique (415).
 const LAB_RECT := Rect2(623, 362, 60, 52)
-## Bouton d'inspection des modules (route `modules`), dessiné par l'overlay
-## au-dessus du bouton carte : il ne touche pas `LAB_RECT` (atelier craft).
-const MODULES_RECT := Rect2(554, 362, 60, 52)
 ## Cible de revente : au-dessus des commandes et à droite de la fiche, sans
-## recouvrir les boutons (l'ancienne zone mordait sur MODULES et RÉGLAGES).
+## recouvrir les boutons ni la fiche.
 const SELL_RECT := Rect2(456, 392, 94, 22)
 ## Button conteneurs : à l'intérieur du panneau de stock, sous les rangées.
 const CONTAINER_RECT := Rect2(16, 318, 152, 24)
@@ -62,8 +59,11 @@ const DESCRIPTION_HINT_WIDTH := 410.0
 const DESCRIPTION_HINT_SIZE := 9
 const TOP_PLANET_RECT := Rect2(288, 44, 190, 20)
 const CRYSTAL_RECT := Rect2(684, 10, 126, 28)
-## Chip FAILLE du hangar : il ouvre le portail, il n'existe pas sur la Faille.
-const FARM_RECT := Rect2(188, 10, 92, 28)
+## Carte FAILLE du hangar : l'entrée de la Faille est un mode de jeu à part
+## (hors campagne), pas un compteur. Carte or deux fois plus haute que les
+## chips de ressources, posée à gauche du bandeau dans l'espace libre au-dessus
+## de la grille ; elle ne touche ni le stock ni la planète.
+const FARM_RECT := Rect2(188, 10, 96, 56)
 ## Durée du rappel visuel sur l'atelier quand il vient d'être débloqué.
 const LAB_FLASH_DURATION := 3.0
 
@@ -109,5 +109,13 @@ const STORE_GRID_LEFT := 40.0
 const STORE_TOP_Y := 72.0
 const STORE_BOTTOM_Y := 328.0
 const STORE_CONTAINER_GAP := 3.0
+## Pastille de niveau des modules du stock : voile sombre translucide et
+## numéro, posée au coin bas droit de l'art. 18 x 14 px tient dans la case de
+## 50 px sans mordre le module voisin ; quand les rangées se resserrent, la
+## pastille réduit avec l'art, avec un plancher de lisibilité.
+const STORE_LEVEL_BADGE_SIZE := Vector2(18.0, 14.0)
+const STORE_LEVEL_BADGE_FONT_SIZE := 9
+const STORE_LEVEL_BADGE_MIN_FONT_SIZE := 7
+const STORE_LEVEL_BADGE_MIN_SCALE := 0.6
 
 # La palette du HUD HD vit dans `scripts/ui/hud_skin.gd` (source unique).

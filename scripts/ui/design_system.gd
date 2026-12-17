@@ -244,8 +244,8 @@ static func _draw_hud_icon(canvas, kind: String, center: Vector2, radius: float,
 			_icon_shop(canvas, center, radius, color)
 		"map":
 			_icon_map(canvas, center, radius, color)
-		"modules":
-			_icon_modules(canvas, center, radius, color)
+		"rift":
+			_icon_rift(canvas, center, radius, color)
 		"craft":
 			_icon_flask(canvas, center, radius, color)
 		"rocket":
@@ -336,12 +336,21 @@ static func _icon_map(canvas, center: Vector2, r: float, color: Color) -> void:
 	]), color)
 
 
-static func _icon_modules(canvas, center: Vector2, r: float, color: Color) -> void:
-	for dx in [-1.0, 1.0]:
-		for dy in [-1.0, 1.0]:
-			var corner := center + Vector2(dx * r * 0.52, dy * r * 0.52)
-			var half := r * 0.34
-			canvas.draw_rect(Rect2(corner - Vector2(half, half), Vector2(half * 2.0, half * 2.0)), color, false, r * 0.14, true)
+static func _icon_rift(canvas, center: Vector2, r: float, color: Color) -> void:
+	## Faille : anneau de portail brisé autour d'une déchirure verticale.
+	var ring := Color(color.r, color.g, color.b, color.a * 0.62)
+	canvas.draw_arc(center, r * 0.88, -2.55, -0.55, 16, ring, r * 0.16, true)
+	canvas.draw_arc(center, r * 0.88, 0.6, 2.6, 16, ring, r * 0.16, true)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		center + Vector2(r * 0.05, -r),
+		center + Vector2(r * 0.34, -r * 0.15),
+		center + Vector2(r * 0.1, r * 0.05),
+		center + Vector2(r * 0.28, r),
+		center + Vector2(-r * 0.34, r * 0.12),
+		center + Vector2(-r * 0.08, -r * 0.05),
+	]), color)
+	canvas.draw_line(center + Vector2(0.0, -r * 0.5), center + Vector2(0.0, r * 0.5),
+		Color(1, 1, 1, 0.32), 1.0, true)
 
 
 static func _icon_flask(canvas, center: Vector2, r: float, color: Color) -> void:

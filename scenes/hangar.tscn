@@ -75,15 +75,6 @@ offset_bottom = 414.0
 mouse_filter = 2
 script = ExtResource("3_hud_element")
 
-[node name="Modules" type="Control" parent="HudLayout"]
-layout_mode = 0
-offset_left = 554.0
-offset_top = 362.0
-offset_right = 614.0
-offset_bottom = 414.0
-mouse_filter = 2
-script = ExtResource("3_hud_element")
-
 [node name="Sell" type="Control" parent="HudLayout"]
 layout_mode = 0
 offset_left = 456.0
@@ -187,8 +178,8 @@ script = ExtResource("3_hud_element")
 layout_mode = 0
 offset_left = 188.0
 offset_top = 10.0
-offset_right = 280.0
-offset_bottom = 38.0
+offset_right = 284.0
+offset_bottom = 66.0
 mouse_filter = 2
 script = ExtResource("3_hud_element")
 

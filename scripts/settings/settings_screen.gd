@@ -117,6 +117,7 @@ func _on_reset_requested() -> void:
 	if _render_mode:
 		return
 	Audio.reset_settings()
+	UxState.reset_all()
 	var catalog := ModuleCatalog.new()
 	var fresh := ShipState.create_default(catalog)
 	# Réinitialisation explicitement demandée : les fichiers illisibles sont

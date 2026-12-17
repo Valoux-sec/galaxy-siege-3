@@ -49,6 +49,14 @@ var _planet_seed := -1
 
 var _space_texture: Texture2D = null
 var _space_texture_level := -1
+## Caches de rendu : couches de modules, tailles logiques des textures,
+## données de tuiles du terrain et cellules de liens du vaisseau.
+var _layers_cache: Dictionary = {}
+var _display_sizes: Dictionary = {}
+var _terrain_frames_cache: Dictionary = {}
+var _link_cells: Array[Vector2i] = []
+var _link_offsets: Array[Vector2] = []
+var _link_frames: PackedInt32Array = PackedInt32Array()
 
 
 func _base_level() -> int:
@@ -75,6 +83,11 @@ func set_controller(value: GameController) -> void:
 	_planet_seed = -1
 	_space_texture = null
 	_space_texture_level = -1
+	_layers_cache.clear()
+	_display_sizes.clear()
+	_link_cells.clear()
+	_link_offsets.clear()
+	_link_frames.clear()
 	if controller != null:
 		_ensure_planets()
 	queue_redraw()
@@ -307,29 +320,46 @@ func _draw_terrain() -> void:
 	if atlas == null:
 		return
 	var crop := terrain_atlas_crop(atlas_index)
-	var frame_size := Vector2.ONE * (TERRAIN_TILE_SOURCE * terrain_atlas_zoom(atlas))
-	var dest_scale := Vector2(TILE_DRAW / frame_size.x, TILE_DRAW / frame_size.y)
-	var atlas_bounds := Rect2(Vector2.ZERO, atlas.get_size())
+	# Les 16 variantes d'autotile sont indépendantes de la caméra : on
+	# précalcule source visible, taille destination et décalage une fois.
+	var frame_data: Array = []
+	var cached: Variant = _terrain_frames_cache.get(atlas_index, null)
+	if cached is Dictionary \
+			and (cached as Dictionary).get("atlas", null) == atlas:
+		frame_data = (cached as Dictionary)["frames"] as Array
+	else:
+		var frame_size := Vector2.ONE * (TERRAIN_TILE_SOURCE * terrain_atlas_zoom(atlas))
+		var dest_scale := Vector2(TILE_DRAW / frame_size.x, TILE_DRAW / frame_size.y)
+		var atlas_bounds := Rect2(Vector2.ZERO, atlas.get_size())
+		for frame in range(16):
+			var source := terrain_source_rect(frame, frame_size, crop)
+			var visible_source := source.intersection(atlas_bounds)
+			if visible_source.size.x <= 0.0 or visible_source.size.y <= 0.0:
+				frame_data.append(null)
+				continue
+			frame_data.append([visible_source, visible_source.size * dest_scale,
+				(visible_source.position - source.position) * dest_scale])
+		_terrain_frames_cache[atlas_index] = {"atlas": atlas, "frames": frame_data}
 	var camera := controller.camera
 	var min_x := maxi(0, int(floor(camera.x / CELL)) - 1)
 	var max_x := mini(terrain.width - 1, int(floor((camera.x + 820.0) / CELL)) + 1)
 	var min_y := maxi(0, int(floor(camera.y / CELL)) - 1)
 	var max_y := mini(terrain.height - 1, int(floor((camera.y + 480.0) / CELL)) + 1)
+	var tile_half := Vector2(TILE_DRAW / 2.0, TILE_DRAW / 2.0)
 	for cell_x in range(min_x, max_x + 1):
 		for cell_y in range(min_y, max_y + 1):
 			var variant := terrain.tile_variant(cell_x, cell_y)
 			if variant < 0 or variant >= 255:
 				continue
 			var frame := clampi(variant, 0, 15)
-			var source := terrain_source_rect(frame, frame_size, crop)
-			var visible_source := source.intersection(atlas_bounds)
-			if visible_source.size.x <= 0.0 or visible_source.size.y <= 0.0:
+			var info: Variant = frame_data[frame]
+			if info == null:
 				continue
+			var tile := info as Array
 			var center := terrain.cell_center(cell_x, cell_y) - camera
-			var dest_origin := center - Vector2(TILE_DRAW / 2.0, TILE_DRAW / 2.0) \
-				+ (visible_source.position - source.position) * dest_scale
 			draw_texture_rect_region(atlas,
-				Rect2(dest_origin, visible_source.size * dest_scale), visible_source)
+				Rect2(center - tile_half + (tile[2] as Vector2), tile[1] as Vector2),
+				tile[0] as Rect2)
 
 
 func _draw_resources(held_only := false) -> void:
@@ -657,7 +687,7 @@ func _draw_boss_hazards() -> void:
 		var texture := HangarAssets.texture(83)
 		if texture != null:
 			var midpoint := (start + end) / 2.0
-			var natural := HangarAssets.display_size(texture)
+			var natural := _texture_size(texture)
 			draw_set_transform(midpoint, direction.angle(),
 				Vector2(length / 16.0, 1.2))
 			draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false,
@@ -673,7 +703,7 @@ func _draw_boss_hazards() -> void:
 		var direction := start.direction_to(end)
 		var texture := HangarAssets.texture(124)
 		if texture != null:
-			var natural := HangarAssets.display_size(texture)
+			var natural := _texture_size(texture)
 			draw_set_transform((start + end) / 2.0, direction.angle(),
 				Vector2(start.distance_to(end) / 128.0, 0.8))
 			draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false,
@@ -830,7 +860,7 @@ func _draw_support_wings() -> void:
 			if screen.x < -70 or screen.y < -70 or screen.x > 890 or screen.y > 550:
 				continue
 			var art_rotation := MODULE_ART_ROTATION
-			for layer_value in HangarAssets.module_layers(module.source, _base_level()):
+			for layer_value in _layers_for(module):
 				var layer := layer_value as Dictionary
 				var texture := layer.get("texture", null) as Texture2D
 				if texture == null:
@@ -891,11 +921,13 @@ func _draw_grabbers() -> void:
 	# la ramène au module. Seul le taker du niveau 1 porte le fil (enfant `l`
 	# de objects.json) ; les drones Taker2 des niveaux 2-3 volent sans câble.
 	# TakerMagnet (niveau 4+) reste fixe : ses couches statiques suffisent.
-	for value in controller.ship.grabbers():
+	for value in controller.ship.modules:
 		var module := value as GameShipModule
 		# Les niveaux 1-3 ont des entrées de sortie ; les niveaux 4+ (aimant)
 		# n'en ont aucune mais doivent être dessinés eux aussi.
-		if module == null or not (HangarAssets.grabber_extends(module.level)
+		if module == null or not module.alive or not module.is_grabber():
+			continue
+		if not (HangarAssets.grabber_extends(module.level)
 				or HangarAssets.uses_magnet(module.level)):
 			continue
 		var entries := controller.environment.taker_entries(module.id)
@@ -987,9 +1019,43 @@ func _grabber_claw_texture(level_value: int, closed: bool) -> Texture2D:
 
 func _draw_links() -> void:
 	var ship := controller.ship
+	# La liste des cellules occupées ne change qu'à l'achat ou à la perte
+	# d'un module : offsets et frames de liens sont mémorisés.
+	if _links_changed(ship.modules):
+		_rebuild_links(ship)
+	var camera := controller.camera
+	for index in range(_link_frames.size()):
+		var texture := HangarAssets.texture(53, _link_frames[index])
+		if texture == null:
+			continue
+		var world := ship.position + _link_offsets[index].rotated(ship.rotation)
+		_draw_texture_centered(texture, world - camera,
+			ship.rotation, Vector2.ONE, Color(1, 1, 1, 0.72))
+
+
+func _links_changed(modules: Array) -> bool:
+	if modules.size() != _link_cells.size():
+		return true
+	for index in range(modules.size()):
+		var module := modules[index] as GameShipModule
+		var cell := module.cell if module != null else Vector2i(-999, -999)
+		if cell != _link_cells[index]:
+			return true
+	return false
+
+
+func _rebuild_links(ship: ShipController) -> void:
+	_link_cells.clear()
+	_link_offsets.clear()
+	_link_frames.clear()
 	var occupied := {}
 	for module in ship.modules:
-		occupied[module.cell] = module
+		if module != null:
+			var ship_module := module as GameShipModule
+			_link_cells.append(ship_module.cell)
+			occupied[ship_module.cell] = ship_module
+		else:
+			_link_cells.append(Vector2i(-999, -999))
 	var center_shift := _ship_center_shift()
 	for cell_y in range(-2, 3):
 		for cell_x in range(-4, 5):
@@ -1012,13 +1078,8 @@ func _draw_links() -> void:
 				frame = 5
 			elif code == 12 and occupied.has(cell + Vector2i.LEFT) and occupied.has(cell + Vector2i.DOWN):
 				frame = 1
-			var texture := HangarAssets.texture(53, frame)
-			if texture == null:
-				continue
-			var local := Vector2(cell_x * 50.0, cell_y * 50.0) + center_shift
-			var world := ship.position + local.rotated(ship.rotation)
-			_draw_texture_centered(texture, world - controller.camera,
-				ship.rotation, Vector2.ONE, Color(1, 1, 1, 0.72))
+			_link_offsets.append(Vector2(cell_x * 50.0, cell_y * 50.0) + center_shift)
+			_link_frames.append(frame)
 
 
 func _ship_center_shift() -> Vector2:
@@ -1041,22 +1102,22 @@ static func engine_modules(modules: Array) -> Array:
 	## Chaque module sans voisin directement en dessous reçoit un réacteur.
 	## L'original n'en posait que deux aux extrémités ; on équipe ici toute la
 	## rangée inférieure pour rester cohérent avec le hangar.
+	var occupied := {}
+	for value in modules:
+		var candidate := value as GameShipModule
+		if candidate != null:
+			occupied[candidate.cell] = true
 	var bottom_modules: Array = []
 	for value in modules:
 		var current := value as GameShipModule
-		if current == null:
-			continue
-		var has_below := false
-		for other in modules:
-			var candidate := other as GameShipModule
-			if candidate != null and candidate.cell == current.cell + Vector2i.DOWN:
-				has_below = true
-				break
-		if not has_below:
+		if current != null and not occupied.has(current.cell + Vector2i.DOWN):
 			bottom_modules.append(current)
-	bottom_modules.sort_custom(func(a: GameShipModule, b: GameShipModule) -> bool:
-		return a.position.x < b.position.x)
+	bottom_modules.sort_custom(_engine_order)
 	return bottom_modules
+
+
+static func _engine_order(a: GameShipModule, b: GameShipModule) -> bool:
+	return a.position.x < b.position.x
 
 
 static func engine_flame_visible(ship: ShipController) -> bool:
@@ -1110,7 +1171,7 @@ func _draw_engines() -> void:
 
 func _module_visual_bottom(module: GameShipModule) -> float:
 	var bottom := 25.0
-	for value in HangarAssets.module_layers(module.source, _base_level()):
+	for value in _layers_for(module):
 		var layer := value as Dictionary
 		var texture := layer.get("texture", null) as Texture2D
 		if texture == null:
@@ -1129,7 +1190,7 @@ func _module_visual_bottom(module: GameShipModule) -> float:
 		# Même taille que celle réellement dessinée : sans `display_size`, un
 		# bouton HD (328 x 328) repoussait le bas du module à 160 px et décollait
 		# le réacteur du vaisseau.
-		var size := HangarAssets.display_size(texture)
+		var size := _texture_size(texture)
 		var half_height := (absf(sin(layer_rotation)) * size.x * scale_value.x \
 			+ absf(cos(layer_rotation)) * size.y * scale_value.y) * 0.5
 		bottom = maxf(bottom, offset.rotated(MODULE_ART_ROTATION).y + half_height)
@@ -1146,7 +1207,7 @@ func _player_fuel_ratio() -> float:
 
 
 func _draw_module(module: GameShipModule) -> void:
-	var layers := HangarAssets.module_layers(module.source, _base_level())
+	var layers := _layers_for(module)
 	# Quand un collecteur est sorti, sa couche statique est remplacée dans
 	# `_draw_grabbers` : câble + pince au niveau 1, drone sans câble aux
 	# niveaux 2-3.
@@ -1314,7 +1375,7 @@ func _draw_projectiles() -> void:
 		else:
 			var texture := HangarAssets.texture(82, clampi(projectile.bullet_type, 0, 17))
 			if texture != null:
-				var size := HangarAssets.display_size(texture)
+				var size := _texture_size(texture)
 				var stretch := projectile.stretch
 				draw_set_transform(screen, projectile.rotation,
 					Vector2(projectile.scale * stretch, projectile.scale))
@@ -1385,7 +1446,57 @@ func _draw_texture_centered(texture: Texture2D, at: Vector2, rotation: float,
 	# et leur châssis) font 328 x 328 à 416 x 400 sur le disque, mais doivent
 	# être dessinés à leur empreinte d'origine (52 x 50 et 41 x 41). La même
 	# règle que `display_size` partout ailleurs.
-	var natural := HangarAssets.display_size(texture)
+	var natural := _texture_size(texture)
 	draw_set_transform(at, rotation, scale_value)
 	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _texture_size(texture: Texture2D) -> Vector2:
+	## Taille logique d'une texture, mémorisée par instance (la référence est
+	## gardée pour qu'un id recyclé ne serve jamais une ancienne taille).
+	var key := texture.get_instance_id()
+	var cached: Variant = _display_sizes.get(key, null)
+	if cached is Array:
+		var entry := cached as Array
+		if entry[0] == texture:
+			return entry[1] as Vector2
+	var size := HangarAssets.display_size(texture)
+	_display_sizes[key] = [texture, size]
+	return size
+
+
+func _layers_for(module: GameShipModule) -> Array:
+	## `HangarAssets.module_layers` duplique le tableau mis en cache : on garde
+	## ici la référence tant que la source du module et le niveau de base n'ont
+	## pas changé (mêmes entrées que `HangarAssets._generated_key`).
+	if module == null or module.source == null:
+		return []
+	var source := module.source
+	var base := _base_level()
+	var damage := int(source.stat("damage", 0))
+	var range_value := int(source.stat("range", 0))
+	var bullets := int(source.stat("bulletsCount", 0))
+	var key := module.get_instance_id()
+	var cached: Variant = _layers_cache.get(key, null)
+	if cached is Dictionary:
+		var entry := cached as Dictionary
+		if int(entry["base"]) == base and entry["source"] == source \
+				and int(entry["type"]) == source.type_id \
+				and int(entry["level"]) == source.level \
+				and int(entry["damage"]) == damage \
+				and int(entry["range"]) == range_value \
+				and int(entry["bullets"]) == bullets:
+			return entry["layers"] as Array
+	var layers := HangarAssets.module_layers(source, base)
+	_layers_cache[key] = {
+		"source": source,
+		"base": base,
+		"type": source.type_id,
+		"level": source.level,
+		"damage": damage,
+		"range": range_value,
+		"bullets": bullets,
+		"layers": layers,
+	}
+	return layers

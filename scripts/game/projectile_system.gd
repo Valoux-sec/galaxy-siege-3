@@ -109,44 +109,51 @@ func update(targets: Array, shields: Array) -> void:
 	## `shields` : champs de force des modules 20/40 (ShipModuleTarget). Un tir
 	## ennemi qui entre dans le rond est bloqué sur le cercle puis renvoyé.
 	hits.clear()
-	var kept: Array = []
-	for projectile in projectiles:
-		var value := projectile as GameProjectile
-		if value == null or value.finished:
+	# Compaction en place : aucun tableau temporaire par frame.
+	var projectile_write := 0
+	var projectile_index := 0
+	while projectile_index < projectiles.size():
+		var projectile := projectiles[projectile_index] as GameProjectile
+		projectile_index += 1
+		if projectile == null or projectile.finished:
 			removed_total += 1
 			continue
-		var before := value.damage
-		value.update_logic(world_size, targets, effects, shields)
+		var before := projectile.damage
+		projectile.update_logic(world_size, targets, effects, shields)
 		# Les impacts du faisceau sont produits à chaque tick, pas seulement
 		# à sa disparition : on les remonte au contrôleur pour les statistiques.
-		if value.kind == "laser_beam" and not value.beam_hit_events.is_empty():
-			for hit in value.beam_hit_events:
+		if projectile.kind == "laser_beam" and not projectile.beam_hit_events.is_empty():
+			for hit in projectile.beam_hit_events:
 				hits.append(hit)
-			value.beam_hit_events.clear()
-		if value.finished:
+			projectile.beam_hit_events.clear()
+		if projectile.finished:
 			removed_total += 1
 			# Un faisceau renseigne déjà ses vrais impacts au fil de ses ticks :
 			# ne pas ajouter ici un "hit" fantôme à pleins dégâts à sa fin.
-			if value.kind != "laser_beam" and value.target != null:
+			if projectile.kind != "laser_beam" and projectile.target != null:
 				hits.append({
-					"target": value.target.id,
+					"target": projectile.target.id,
 					"damage": before,
-					"kind": value.kind,
-					"ownerType": value.owner_type,
-					"position": [value.position.x, value.position.y],
+					"kind": projectile.kind,
+					"ownerType": projectile.owner_type,
+					"position": [projectile.position.x, projectile.position.y],
 				})
 		else:
-			kept.append(value)
-	projectiles = kept
-	var kept_effects: Array = []
-	for effect in effects:
-		var value := effect as GameEffect
-		if value == null:
+			projectiles[projectile_write] = projectile
+			projectile_write += 1
+	projectiles.resize(projectile_write)
+	var effect_write := 0
+	var effect_index := 0
+	while effect_index < effects.size():
+		var effect := effects[effect_index] as GameEffect
+		effect_index += 1
+		if effect == null:
 			continue
-		value.update()
-		if not value.finished:
-			kept_effects.append(value)
-	effects = kept_effects
+		effect.update()
+		if not effect.finished:
+			effects[effect_write] = effect
+			effect_write += 1
+	effects.resize(effect_write)
 
 
 func clear() -> void:

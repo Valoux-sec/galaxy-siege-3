@@ -40,6 +40,9 @@ var loaded := false
 ## Les données restent intactes : seule la clé de langue lue varie.
 var active_language := "default"
 var _ui_text_keys: PackedStringArray = PackedStringArray()
+## Cache des libellés traduits par langue : `get_text` est appelé des dizaines
+## de fois par frame par le HUD. Vidé à chaque `load_all`.
+var _text_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -52,6 +55,7 @@ func load_all() -> bool:
 	warnings.clear()
 	counts.clear()
 	_ui_text_keys.clear()
+	_text_cache.clear()
 
 	for key in FILES.keys():
 		_load_file(str(key), str(FILES[key]))
@@ -326,14 +330,25 @@ func set_active_language(language: String) -> bool:
 
 
 func get_text(key: String, language: String = "default") -> String:
-	var languages := _dict_from(_dict("texts").get("languages", {}))
 	var requested := active_language if language == "default" else language
+	var cache_value: Variant = _text_cache.get(requested, null)
+	if not (cache_value is Dictionary):
+		cache_value = {}
+		_text_cache[requested] = cache_value
+	var cached := cache_value as Dictionary
+	if cached.has(key):
+		return str(cached[key])
+	var languages := _dict_from(_dict("texts").get("languages", {}))
 	var entries := _dict_from(languages.get(requested, {}))
+	var value := ""
 	if entries.has(key):
-		return str(entries[key])
-	# Les données de l'APK garantissent l'anglais ; le repli conserve une UI
-	# lisible si un futur pack de langue est incomplet.
-	return str(_dict_from(languages.get("default", {})).get(key, ""))
+		value = str(entries[key])
+	else:
+		# Les données de l'APK garantissent l'anglais ; le repli conserve une UI
+		# lisible si un futur pack de langue est incomplet.
+		value = str(_dict_from(languages.get("default", {})).get(key, ""))
+	cached[key] = value
+	return value
 
 
 func has_ui_text_key(key: String) -> bool:

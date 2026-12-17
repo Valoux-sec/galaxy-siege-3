@@ -19,7 +19,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests** : 14 suites, 3 531 contrôles, aucun échec ; 128/128 niveaux audités ; comparaison visuelle 11/11. Les détails sont au §13.
+- **Les suites de tests** : 14 suites, 3 650 contrôles, aucun échec ; 128/128 niveaux audités ; comparaison visuelle 11/11. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -37,7 +37,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 | 10 | **Audio câblé sauf 39/62** | Son 1 joué avec l'animation de trophée, son 41 avec `details`, 58/60/61 dans `GameScreen` ; 39 reste incertain et 62 inutilisé. | Faible |
 | 11 | **Sauvegarde non compatible SharedObject** | Format JSON `gs3.ship/1` avec `.tmp/.bak`, plus robuste mais non importable directement depuis l'APK. | Moyen |
 | 12 | **Terrain et RNG approximés** | Bruit fBm Godot au lieu du `perlinNoise` Flash ; RNG AS3 variante B validée sur tests, pas contre toutes les sorties Flash. | Moyen |
-| 13 | **Android non exécuté sur appareil** | APK et AAB historiques (1er décembre 2026), ancien AAB/APK universel release (`voidframe.apk`) et AAB release Reborn du 16 décembre 2026 (package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, nouvelle fiche Google Play) présents et signés avec une clé de test ; pas d'APK debug ; aucun test réel de tactile, cycle de vie ou performance. | Risque de validation |
+| 13 | **Android non exécuté sur appareil** | APK et AAB historiques (1er décembre 2026), ancien AAB/APK universel release (`voidframe.apk`) et AAB release Reborn du 17 décembre 2026 (package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, nouvelle fiche Google Play) présents et signés avec une clé de test ; pas d'APK debug ; aucun test réel de tactile, cycle de vie ou performance. | Risque de validation |
 | 14 | **Atelier : transitions non rejouées** | Fabrication, formules et textes volants livrés ; transitions d'ouverture d'origine non rejouées. | Faible |
 
 ### 0.3 Ce que ce document n'est pas
@@ -144,7 +144,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 | Scène originale | Nœuds | Route actuelle | État | Écart principal |
 |---|---:|---|---|---|
 | `mainMenu` | 16 | `main_menu` | porté (partiel) | Logo/letters non animés ; classement indisponible ; textes en TTF |
-| `hangar` | 68 | `hangar` | porté (interactif) | Tutoriels masqués ; HUD HD vectoriel sans portrait ; bouton `MODULES` ajouté (outil) |
+| `hangar` | 68 | `hangar` | porté (interactif) | Tutoriels masqués ; HUD HD vectoriel sans portrait ; carte FAILLE mise en avant |
 | `mapScene` | 32 | `map` | porté (interactif) | Défilement continu avec élan ; bouton info ouvre `details` ; rendu exact des animations non comparé à une vidéo |
 | `shop` | 51 | `shop` | porté (partiel) | IAP premium, packs de cristaux et `Coin.spawn` absents |
 | `craft` | 91 | `craft` | porté (interactif) | Formules, fabrication et textes volants ; transitions d'ouverture non rejouées |
@@ -176,12 +176,12 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** 68 nœuds. Grille 9×5, port de 13 cases au départ, deux modules au stock (Riffle, Grabber), cabine + grappin + réservoir sur le vaisseau. Glisser-déposer, achat/vente, conteneurs, extension du port, ingénieurs, atelier débloqué à partir de 4 ingénieurs, tutoriels `dragHelp`/`launchHelp`, flamme de réacteur animée, décors et boutons.
 
-**Reconstruction.** `SceneView` + `HangarOverlay` ; grille, modules, drag & drop, sélection, description, vente, conteneurs, port, ingénieurs, boutique, carte, réglages, atelier et lancement. La flamme est animée par une horloge custom (`HangarAssets.flame_scale_x`). Les nœuds `dragHelp` et `launchHelp` (aides), `shopAlert` (alerte de boutique, non reprise en HD) et `highlight` (surbrillance statique) sont explicitement masqués (`HIDDEN_BASE_NAMES`). Le HUD statique du SWF est également retiré : panneau de stock, cadre de description et son portrait de pilote, compteurs et boutons sont masqués (`HIDDEN_BASE_NAMES` + `HIDDEN_BASE_ANIMATIONS`), puis redessinés par `HangarOverlay` en vectoriel (panneaux `StyleBoxFlat` antialiasés, icônes dessinées, textes TTF), dans des zones proches de celles du SWF : lancement élargi au cercle, cible `VENDRE` et bouton conteneurs déplacés. Le « + » de cristaux (IAP) n'est pas repris. La fiche de module n'a plus de photo et la cible `VENDRE` est déplacée au-dessus des commandes pour ne plus les recouvrir. Un bouton `MODULES` ouvre le laboratoire d'inspection (`module_lab`), qui n'existe pas dans l'original. Sur un écran plus large que 16:9 (téléphone 20:9), le hangar étend son stage jusqu'aux bordures, ancre les commandes à droite et agrandit automatiquement la grille du vaisseau dans l'espace libre entre le HUD et les bordures. L'arrière-plan du hangar est assombri par un voile placé sous le HUD (la nébuleuse fournie reste visible) ; la portée du module sélectionné est dessinée par un disque translucide, un halo et un anneau épais, et la fiche reprend `PORTÉE` en accent.
+**Reconstruction.** `SceneView` + `HangarOverlay` ; grille, modules, drag & drop, sélection, description, vente, conteneurs, port, ingénieurs, boutique, carte, réglages, atelier et lancement. La flamme est animée par une horloge custom (`HangarAssets.flame_scale_x`). Les nœuds `dragHelp` et `launchHelp` (aides), `shopAlert` (alerte de boutique, non reprise en HD) et `highlight` (surbrillance statique) sont explicitement masqués (`HIDDEN_BASE_NAMES`). Le HUD statique du SWF est également retiré : panneau de stock, cadre de description et son portrait de pilote, compteurs et boutons sont masqués (`HIDDEN_BASE_NAMES` + `HIDDEN_BASE_ANIMATIONS`), puis redessinés par `HangarOverlay` en vectoriel (panneaux `StyleBoxFlat` antialiasés, icônes dessinées, textes TTF), dans des zones proches de celles du SWF : lancement élargi au cercle, cible `VENDRE` et bouton conteneurs déplacés. Le « + » de cristaux (IAP) n'est pas repris. La fiche de module n'a plus de photo et la cible `VENDRE` est déplacée au-dessus des commandes pour ne plus les recouvrir. L'entrée de la Faille est une carte or plus haute que les compteurs, avec une icône de faille dédiée, le sous-titre `HORS CAMPAGNE` et un halo pulsé ; le bouton `MODULES` a été retiré de l'interface (la route `modules` reste accessible par `--module-lab`). Sur un écran plus large que 16:9 (téléphone 20:9), le hangar étend son stage jusqu'aux bordures, ancre les commandes à droite et agrandit automatiquement la grille du vaisseau dans l'espace libre entre le HUD et les bordures. L'arrière-plan du hangar est assombri par un voile placé sous le HUD (la nébuleuse fournie reste visible) ; la portée du module sélectionné est dessinée par un disque translucide, un halo et un anneau épais, et la fiche reprend `PORTÉE` en accent.
 
 **Écarts.**
 - Tutoriels et aides contextuelles absents.
 - Animations de décor (hors flamme) non rejouées ; la flamme est une approximation, pas la timeline `engine.f.tl`.
-- Bouton `MODULES` supplémentaire (outil de développement).
+- Carte FAILLE ajoutée au HUD (mode hors campagne).
 - Niveau global du vaisseau (`shipLevel`) : le vaisseau possède sa propre progression, indépendante des modules. Le bouton de la pastille affiche le coût fixe en cristaux du palier suivant (80 à 1 400) pour les niveaux 2 à 10. Il ne change que le châssis de base affiché sous les modules qui en utilisent un (`baseniveau2..10`) : aucun module ne monte ni ne descend de niveau, et aucune statistique, PV ou prix de module n'est modifié. Les cabines 0–3 et les modules à bouton 55–57 gardent leur art fixe. Les modules fabriqués ou à bouton affichent un badge `FABRIQUÉ`/`SPÉCIAL` et gardent leur niveau propre. Ce mécanisme n'existe pas dans l'original.
 - Achats premium impossibles ; pas d'effet `Coin.spawn` après achat/vente.
 - HUD redessiné en vectoriel (panneaux, icônes, textes TTF) et portrait de pilote retiré : écart visuel volontaire avec les bitmaps du SWF.
@@ -298,7 +298,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Modules de départ et économie.** Le profil démarre avec 0 cristal, 1 cristal R/G/B et 3 ingénieurs. Les deux modules au stock et les trois modules du vaisseau sont placés par `ShipState.create_default`. Le joueur peut déplacer, retirer, vendre, acheter et ouvrir des conteneurs.
 
-**Écart volontaire : bouton `MODULES`.** Le hangar expose un bouton `MODULES` qui ouvre le laboratoire d'inspection. Ce n'est pas un écran original ; c'est un outil de développement ajouté à l'interface. Il devrait être masqué dans une build de production si l'on veut une interface strictement fidèle.
+**Ajout : carte FAILLE.** Le hangar expose l'entrée de la Faille sous forme de carte or (96 × 56 px, icône `rift`, titre `FAILLE`, sous-titre `HORS CAMPAGNE`, halo pulsé), distincte des chips de ressources ; la Faille est un mode hors campagne. Le bouton `MODULES` qui ouvrait le laboratoire d'inspection a été retiré de l'interface ; la route `modules` reste accessible par `--module-lab`.
 
 **Écart volontaire : niveau global du vaisseau.** `ShipState.ship_level` est une progression propre, indépendante du niveau des modules installés. La pastille `VAISSEAU NIV. X` et son bouton demandent un coût fixe en cristaux : 80 pour le niveau 2, puis 140, 230, 340, 480, 650, 850, 1 080 et 1 400 pour le niveau 10, soit 5 250 cristaux du niveau 2 au niveau 10. Ce montant est volontairement supérieur au set de départ monté au niveau 10 (3 747 cristaux) et représente environ 40 % du set standard complet (12 969). Ce coût ne dépend jamais des modules installés et la montée est purement cosmétique : elle n'apporte aucun avantage de puissance. L'amélioration ne modifie jamais les modules eux-mêmes : leur niveau propre, leurs PV et leur prix restent ceux du catalogue. Elle change uniquement le châssis de base affiché sous les modules installés qui en utilisent un (`baseniveau2..10` via `HangarAssets.module_layers(module, ship_level)`), y compris les modules fabriqués (50). Les cabines 0–3 et les modules à bouton 55–57 gardent leur art fixe comme leurs statistiques propres. Le niveau est sauvegardé (`shipLevel`) ; une ancienne sauvegarde sans ce champ démarre au niveau 1. Le prix payé (`paidPrice`) reste distinct du prix courant pour que la revente ne crée pas de cristaux.
 
@@ -799,7 +799,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 | Multijoueur | non (classement seulement) | non |
 | Cloud | non | non |
 | Export Windows | — | `GalaxySiege3.exe` release, x86_64, PCK embarqué ; preset de développement vers `build/windows/GalaxySiege3.exe` |
-| Export Android | APK/AAB AIR | APK et AAB Godot signés avec une clé de test, minSdk 24, targetSdk 36, armv7 + arm64 ; pas d'APK debug ; AAB release Reborn (package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`) exporté le 16 décembre 2026 pour la nouvelle fiche Google Play, ancien AAB/APK universel release (`voidframe.apk`) conservé ; clé de test locale hors dépôt |
+| Export Android | APK/AAB AIR | APK et AAB Godot signés avec une clé de test, minSdk 24, targetSdk 36, armv7 + arm64 ; pas d'APK debug ; AAB release Reborn (package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`) exporté le 17 décembre 2026 pour la nouvelle fiche Google Play, ancien AAB/APK universel release (`voidframe.apk`) conservé ; clé de test locale hors dépôt |
 | Signature Android | build original | APK Signature Scheme v2, certificat de test vérifié |
 | Version | — | `0.10.0` |
 
@@ -812,11 +812,11 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 | `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` | 1er décembre 2026 | présent, contrôle statique du 1er décembre ; non revalidé le 15 décembre (`jarsigner` et `bundletool` absents), non réexporté ni soumis ; non exécuté |
 | `build/android/GalaxySiege3-0.10.0-release.aab` | 204 013 934 o | `261156ccf31e94e77e11c44bec5479801de6072f01ed6b547d10942a9c252efd` | 16 décembre 2026 | présent, réexporté avec les correctifs courants (joystick libre, latences, pause, zones sûres du hangar, compteur de cristaux de la boutique), signé avec une nouvelle clé de test locale hors dépôt, package `voidframe.apk`, contrôles statiques `bundletool`/`jarsigner`/`apksigner` OK, sans scripts de test ; non exécuté sur appareil |
 | `build/android/GalaxySiege3-0.10.0-release.apk` | 304 237 280 o | `8e35680ba5858e2dbbb7cd13dbd8ded4eb9401b19d364fc5360bac412789c166` | 16 décembre 2026 | présent, APK universel dérivé de l'AAB release, signé avec la même clé de test locale hors dépôt, package `voidframe.apk`, contrôles statiques `aapt`/`apksigner`/`zipalign` OK, sans scripts de test ; destiné aux tests d'installation hors Play Console, non installé sur appareil |
-| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 204 078 318 o | `99af95af1988550bb2dab110638953989e841221392f58607e2ecee61e1f6626` | 16 décembre 2026 | présent, AAB release de la nouvelle fiche Google Play (package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`), correctif de rendu du terrain inclus, signé avec la clé de test locale hors dépôt, contrôles statiques `bundletool`/`jarsigner`/`apksigner`/`zipalign` OK, sans scripts de test ; non exécuté sur appareil |
-| `build/android/GalaxySiege3-0.10.0-debug.apk` | absent | — | — | absent du dossier au 16 décembre 2026 |
+| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 204 219 527 o | `a609c612b2f356458515fed73a7e7372ea50edaf88847925baaf3fecb4091807` | 17 décembre 2026 | présent, AAB release de la nouvelle fiche Google Play (package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`), refonte UX et correctif de rendu du terrain inclus, signé avec la clé de test locale hors dépôt, contrôles statiques `bundletool`/`jarsigner`/`apksigner`/`zipalign` OK, sans scripts de test ; non exécuté sur appareil |
+| `build/android/GalaxySiege3-0.10.0-debug.apk` | absent | — | — | absent du dossier au 17 décembre 2026 |
 
 Seuls les APK et l'AAB listés ci-dessus sont présents dans `build/android/` au
-16 décembre 2026.
+17 décembre 2026.
 
 ### 12.3 Manifeste Android
 
@@ -850,7 +850,7 @@ L'APK présent (`build/android/GalaxySiege3-0.10.0.apk`, 1er décembre 2026) est
 
 Le 15 décembre 2026, une nouvelle clé de test locale créée hors dépôt a permis d'exporter `build/android/GalaxySiege3-0.10.0-release.aab`, réexporté le 16 décembre 2026 avec les correctifs courants et le code de version 1001 (`1000` déjà utilisé sur Google Play) : 204 013 934 o, SHA-256 `261156ccf31e94e77e11c44bec5479801de6072f01ed6b547d10942a9c252efd`, package `voidframe.apk` ; contrôlé statiquement (`bundletool`, `jarsigner`, `apksigner` sur l'APK universel dérivé) et sans scripts de test ; il n'a pas été testé sur appareil et n'a pas encore été soumis à Google Play. Les artefacts historiques du 1er décembre conservent `com.myplayyard.gs3.reconstruction`. La clé perdue de l'APK du 1er décembre n'est pas remplacée : la nouvelle clé de test ne peut pas mettre à jour une installation signée avec l'ancienne. Un APK universel release `GalaxySiege3-0.10.0-release.apk` (304 237 280 o, SHA-256 `8e35680ba5858e2dbbb7cd13dbd8ded4eb9401b19d364fc5360bac412789c166`, package `voidframe.apk`) est aussi dérivé de cet AAB le 16 décembre 2026 avec `bundletool` et signé avec la même clé de test locale, pour tester l'installation hors Play Console ; il est contrôlé statiquement et n'a pas été installé sur appareil.
 
-Le 16 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de la nouvelle fiche Google Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 078 318 o, SHA-256 `99af95af1988550bb2dab110638953989e841221392f58607e2ecee61e1f6626`, package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, code de version 1001). Il inclut les correctifs courants, dont le rendu du terrain ; il est signé avec la même clé de test locale, sans scripts de test, et contrôlé statiquement (`bundletool`, `jarsigner`, `apksigner` v2 + v3 et `aapt` sur l'APK universel dérivé) ; il n'a pas été testé sur appareil et n'a pas encore été soumis à Google Play.
+Le 17 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de la nouvelle fiche Google Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 527 o, SHA-256 `a609c612b2f356458515fed73a7e7372ea50edaf88847925baaf3fecb4091807`, package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, code de version 1001). Il inclut les correctifs courants, la refonte UX (bienvenue, tableau de bord, progression, objectifs, tutoriel, infobulles, accessibilité) et le rendu du terrain ; il est signé avec la même clé de test locale, sans scripts de test, et contrôlé statiquement (`bundletool`, `jarsigner`, `apksigner` v2 + v3 et `aapt` sur l'APK universel dérivé) ; il n'a pas été testé sur appareil et n'a pas encore été soumis à Google Play.
 
 ---
 
@@ -861,11 +861,11 @@ Le 16 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de 
 | Suite | Contrôles | Couverture |
 |---|---:|---|
 | `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
-| `--verify-hangar-ui` | 343 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser, zones sûres Android |
+| `--verify-hangar-ui` | 351 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser, zones sûres Android, pastilles de niveau du stock, carte FAILLE mise en avant |
 | `--verify-game` | 847 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu, objets et butin hors des bordures rocheuses |
-| `--verify-farm` | 156 | Faille, banque, extraction |
+| `--verify-farm` | 159 | Faille, banque, extraction |
 | `--verify-progress` | 308 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 152 | routes, scènes, transitions, fond d'accueil, fiche de planète, nébuleuse seedée, équipage, corps et bras d'aliens, rectangles synchronisés, aperçu éditeur, audit strict multilingue EN/FR/RU des écrans localisés (156 clés couvertes par langue, débordements, troncatures et collisions contrôlés), tuiles de décor (raccord de `Space_StarF`, découpage au cadre de `l1`, `l2` et grille) et aperçus des cartes de la boutique (art présent et contenu dans la vignette pour tous les types) |
+| `--verify-screens` | 260 | routes, scènes, transitions, fond d'accueil, fiche de planète, nébuleuse seedée, équipage, corps et bras d'aliens, rectangles synchronisés, aperçu éditeur, audit strict multilingue EN/FR/RU des écrans localisés (156 clés couvertes par langue, débordements, troncatures et collisions contrôlés), tuiles de décor (raccord de `Space_StarF`, découpage au cadre de `l1`, `l2` et grille) et aperçus des cartes de la boutique (art présent et contenu dans la vignette pour tous les types), refonte UX (bienvenue, tableau de bord, progression, objectifs, tutoriel, infobulles, 269 clés UX EN/FR/RU) |
 | `--verify-ui-geometry` | 69 | géométrie des écrans, zones |
 | `--verify-modules` | 45 | types, niveaux, boutons, stats, libellés d'aperçu |
 | `--verify-map-nav` | 113 | 128 nœuds, verrous, liens, navigation, parallaxe, bouton info et retour de fiche |
@@ -875,7 +875,7 @@ Le 16 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de 
 | `--verify-enemies` | 766 | formules, vagues, boss, espion, ciblage |
 | `--verify-generators` | 93 | textures, aliens, modules, roquettes |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **3 531** | **aucun échec** |
+| **Total** | **3 650** | **aucun échec** |
 
 `--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans le total.
 
@@ -939,7 +939,6 @@ bash tools/verify_all.sh
 | **P2** | Terrain et RNG approximés | Comparer `perlinNoise` Flash et fBm Godot, valider le RNG sur des sorties de référence |
 | **P2** | Sauvegarde non importable depuis l'original | Écrire un convertisseur SharedObject → JSON, ou conserver l'incompatibilité documentée |
 | **P3** | FPS, mémoire et chauffe non instrumentés | Profiler le binaire Windows et la version Android sur un appareil réel |
-| **P3** | Interface de développement | Masquer le bouton `MODULES` (outil) dans une build de production si nécessaire |
 
 ---
 
@@ -1019,7 +1018,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **complète fonctionnellement** au 15 décembre 2026 : 11 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, reset final, animations de trophées et d'atelier, carte à défilement continu, modules 11–20 des armes, rayons et bras du boss alignés AS3 (oscillation lente des faisceaux) et sauvegarde robuste. Les 14 suites passent (3 531 contrôles), les 128 niveaux sont audités (1 408 contrôles) et la comparaison visuelle stricte donne 11/11.
+La reconstruction est **complète fonctionnellement** au 15 décembre 2026 : 11 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, reset final, animations de trophées et d'atelier, carte à défilement continu, modules 11–20 des armes, rayons et bras du boss alignés AS3 (oscillation lente des faisceaux) et sauvegarde robuste. Les 14 suites passent (3 650 contrôles), les 128 niveaux sont audités (1 408 contrôles) et la comparaison visuelle stricte donne 11/11.
 
 Les écarts restants sont **les services Google Play/IAP**, la couverture complète EN/FR/RU, les timelines Flash et textes bitmap d'origine, certaines animations et le rendu temporel du boss sans vidéo de référence, le menu de pause/tutoriels d'origine et la validation Android sur appareil réel. La recette humaine complète reste à jouer (voir `audit/RECETTE.md`).
 

@@ -47,7 +47,6 @@ class Frame extends RefCounted:
 	var shop_rect: Rect2 = GEOMETRY.SHOP_RECT
 	var settings_rect: Rect2 = GEOMETRY.SETTINGS_RECT
 	var lab_rect: Rect2 = GEOMETRY.LAB_RECT
-	var modules_rect: Rect2 = GEOMETRY.MODULES_RECT
 	var sell_rect: Rect2 = GEOMETRY.SELL_RECT
 	var container_rect: Rect2 = GEOMETRY.CONTAINER_RECT
 	var description_rect: Rect2 = GEOMETRY.DESCRIPTION_RECT
@@ -74,7 +73,6 @@ class Frame extends RefCounted:
 		shop_rect = other.shop_rect
 		settings_rect = other.settings_rect
 		lab_rect = other.lab_rect
-		modules_rect = other.modules_rect
 		sell_rect = other.sell_rect
 		container_rect = other.container_rect
 		description_rect = other.description_rect
@@ -135,7 +133,6 @@ func read_layout(layout: Node) -> void:
 			"Shop": current.shop_rect = rect
 			"Settings": current.settings_rect = rect
 			"Lab": current.lab_rect = rect
-			"Modules": current.modules_rect = rect
 			"Sell": current.sell_rect = rect
 			"Container": current.container_rect = rect
 			"Description": current.description_rect = rect
@@ -188,11 +185,12 @@ func _recompute_derived_layout() -> void:
 
 
 func _apply_wide_layout(extra: float) -> void:
-	## Bandeau du haut centré ; stock et fiche au bord gauche ; commandes
-	## collées au bord droit. La planète passe en haut à droite pour libérer
-	## la rangée haute du vaisseau.
+	## Bandeau du haut centré ; stock, carte FAILLE et fiche au bord gauche ;
+	## commandes collées au bord droit. La planète passe en haut à droite pour
+	## libérer la rangée haute du vaisseau. La carte FAILLE reste à gauche avec
+	## le stock : centrée avec le bandeau, sa hauteur enlèverait au vaisseau la
+	## place nécessaire pour grandir sur un écran 20:9.
 	var top_shift := extra * 0.5
-	current.farm_rect = _shifted_x(_base.farm_rect, top_shift)
 	current.top_fuel_rect = _shifted_x(_base.top_fuel_rect, top_shift)
 	current.top_capacity_rect = _shifted_x(_base.top_capacity_rect, top_shift)
 	current.top_modules_rect = _shifted_x(_base.top_modules_rect, top_shift)
@@ -207,7 +205,6 @@ func _apply_wide_layout(extra: float) -> void:
 	current.shop_rect = _shifted_x(_base.shop_rect, extra)
 	current.settings_rect = _shifted_x(_base.settings_rect, extra)
 	current.lab_rect = _shifted_x(_base.lab_rect, extra)
-	current.modules_rect = _shifted_x(_base.modules_rect, extra)
 	current.sell_rect = _shifted_x(_base.sell_rect, extra)
 	var fitted := _fit_ship_grid()
 	current.grid_cell = fitted.cell
@@ -326,7 +323,7 @@ func hud_obstacles() -> Array[Rect2]:
 	return [
 		current.store_hud_rect, current.stock_panel_rect, current.container_rect,
 		current.description_rect, current.sell_rect, current.settings_rect,
-		current.shop_rect, current.map_rect, current.modules_rect,
+		current.shop_rect, current.map_rect,
 		current.lab_rect, current.launch_rect, current.farm_rect,
 		current.top_fuel_rect, current.top_capacity_rect, current.top_modules_rect,
 		current.ship_level_rect, current.ship_upgrade_rect,

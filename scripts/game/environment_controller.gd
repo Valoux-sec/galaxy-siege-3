@@ -48,6 +48,7 @@ var takers: Dictionary = {}
 ## laisser l'aimant figé sur le module comme les autres couches.
 var magnet_targets: Dictionary = {}
 var crystals_collected := 0
+var _magnet_collected: Array = []
 var resources_stored := 0
 var fuel_collected := 0
 var pickup_events: Array = []
@@ -197,8 +198,8 @@ func _resource_fits(at: Vector2, kind: String = "res_C") -> bool:
 	if at.x < half.x or at.y < half.y \
 			or at.x > size.x - half.x or at.y > size.y - half.y:
 		return false
-	for gx in [-1.0, 0.0, 1.0]:
-		for gy in [-1.0, 0.0, 1.0]:
+	for gx in range(-1, 2):
+		for gy in range(-1, 2):
 			var sample := at + Vector2(half.x * float(gx), half.y * float(gy))
 			if terrain.is_ground_world(sample):
 				return false
@@ -348,9 +349,9 @@ func _find_open_position(kind: String = "res_C") -> Vector2:
 
 func update(ship: ShipController, state: GameState) -> void:
 	pickup_events.clear()
-	for value in ship.grabbers():
+	for value in ship.modules:
 		var module := value as GameShipModule
-		if module == null or not module.alive:
+		if module == null or not module.alive or not module.is_grabber():
 			continue
 		if HangarAssets.grabber_extends(module.level):
 			_update_takers(module, ship, state)
@@ -606,10 +607,11 @@ func _update_magnet(module: GameShipModule, ship: ShipController, state: GameSta
 	## TakerMagnet : l'aimant reste attaché au module et attire les ressources
 	## de son rayon ; elles sont collectées à moins de 13 px. La ressource la
 	## plus proche est mémorisée pour que la vue oriente l'aimant vers elle.
+	var collected: Array = _magnet_collected
+	collected.clear()
 	if module.current_loading >= module.capacity:
 		magnet_targets.erase(module.id)
 		return
-	var collected: Array = []
 	var nearest: ResourceNode = null
 	var best_distance := module.weapon_range
 	for value in resources:
@@ -632,6 +634,7 @@ func _update_magnet(module: GameShipModule, ship: ShipController, state: GameSta
 		if module.current_loading >= module.capacity:
 			break
 		_collect(node_value as ResourceNode, module, ship, state)
+	collected.clear()
 
 
 func _nearest_resource(from: Vector2, radius: float) -> ResourceNode:

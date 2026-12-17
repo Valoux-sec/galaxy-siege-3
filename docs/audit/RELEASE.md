@@ -31,8 +31,9 @@ Windows complètes, exclusions des tests et outils de développement) :
     (limite connue d'un lancement normal, sans incidence sur les tests).
 - **Contrôles en éditeur** : `tools/verify_all.sh` et les suites du
   15 décembre 2026 donnent **14 suites, 3 495 contrôles, 0 échec** ; les suites
-  ciblées `--verify-progress` et `--verify-crystal-return` rejouées le
-  16 décembre 2026 portent le total des rapports à **3 531 contrôles, 0 échec** ;
+  ciblées rejouées le 16 décembre 2026 (`--verify-progress`,
+  `--verify-crystal-return`, `--verify-hangar-ui` et `--verify-farm`) portent le
+  total des rapports à **3 650 contrôles, 0 échec** ;
   `--audit-levels` **128/128** (1 408 contrôles) ; comparaison visuelle stricte
   **11/11** (`ok`/`rawOk`, zones portrait vérifiées par
   `tools/check_visual_guard.py`) ; `python tools/check_docs.py` et
@@ -54,12 +55,14 @@ Windows complètes, exclusions des tests et outils de développement) :
   avec la même clé de test locale, pour tester l'installation hors Play Console ;
   il est contrôlé statiquement (`aapt`, `apksigner`, `zipalign`) et n'a pas été
   installé sur appareil. Pour la nouvelle fiche Google Play, un AAB release
-  distinct `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 078 318 o,
+  distinct `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 527 o,
   SHA-256
-  `99af95af1988550bb2dab110638953989e841221392f58607e2ecee61e1f6626`, package
+  `a609c612b2f356458515fed73a7e7372ea50edaf88847925baaf3fecb4091807`, package
   `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`) est exporté le
-  16 décembre 2026 avec la même clé de test locale et le code de version 1001 ;
-  il inclut le correctif de rendu du terrain et est contrôlé statiquement
+  17 décembre 2026 avec la même clé de test locale et le code de version 1001 ;
+  il inclut les correctifs courants, la refonte UX (bienvenue, tableau de bord,
+  progression, objectifs, tutoriel, infobulles, accessibilité) et le rendu du
+  terrain, et est contrôlé statiquement
   (`bundletool validate`, `jarsigner`, `apksigner` v2 + v3 et `aapt` sur l'APK
   universel dérivé), sans scripts de test ; aucun APK debug n'est présent ; voir
   [`ANDROID.md`](ANDROID.md). Aucun test Android réel n'a été exécuté.
@@ -174,7 +177,7 @@ a été remplacé depuis par le build courant du 15 décembre 2026 décrit au d�
 de ce document. Dans `build/android/`, les fichiers présents au 16 décembre
 2026 sont l'APK et l'AAB du 1er décembre listés ci-dessus, l'AAB release et
 l'APK universel release du 16 décembre 2026 (package `voidframe.apk`), ainsi
-que l'AAB release `GalaxySiegeReborn-0.10.0-release.aab` du 16 décembre 2026
+que l'AAB release `GalaxySiegeReborn-0.10.0-release.aab` du 17 décembre 2026
 (package `galaxysiegereborn.apk`, nouvelle fiche Google Play), avec les
 correctifs courants (joystick tactile libre, latences, menu de pause, zones
 sûres du hangar, compteur de cristaux de la boutique et rendu du terrain) ; les
@@ -196,7 +199,7 @@ document, et l'état Android présent est détaillé dans [`ANDROID.md`](ANDROID
 
 ### Android
 
-- package : `galaxysiegereborn.apk` (AAB release Galaxy Siege Reborn du 16 décembre 2026, nom affiché `Galaxy Siege Reborn`, nouvelle fiche Google Play ; ancien AAB et APK universel release du 16 décembre 2026 : `voidframe.apk` ; APK historique du 1er décembre : `com.myplayyard.gs3.reconstruction`)
+- package : `galaxysiegereborn.apk` (AAB release Galaxy Siege Reborn du 17 décembre 2026, nom affiché `Galaxy Siege Reborn`, nouvelle fiche Google Play ; ancien AAB et APK universel release du 16 décembre 2026 : `voidframe.apk` ; APK historique du 1er décembre : `com.myplayyard.gs3.reconstruction`)
 - `versionCode` : `1001` (`1000` était déjà utilisé sur Google Play)
 - `versionName` : `0.10.0`
 - minSdk 24, targetSdk 36, compileSdk 36
@@ -209,15 +212,15 @@ document, et l'état Android présent est détaillé dans [`ANDROID.md`](ANDROID
   `CN=Galaxy Siege 3 Reconstruction, OU=Build, O=MyPlayYard, L=Local, ST=Local, C=FR`,
   empreinte SHA-256
   `dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30`
-- AAB release Galaxy Siege Reborn présent (16 décembre 2026) :
-  `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 078 318 o, SHA-256
-  `99af95af1988550bb2dab110638953989e841221392f58607e2ecee61e1f6626`, package
+- AAB release Galaxy Siege Reborn présent (17 décembre 2026) :
+  `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 527 o, SHA-256
+  `a609c612b2f356458515fed73a7e7372ea50edaf88847925baaf3fecb4091807`, package
   `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`), exporté pour la
   nouvelle fiche Google Play avec le code de version 1001, signé avec la clé de
   test locale hors dépôt, contrôles statiques (`bundletool validate`,
   `jarsigner`, `apksigner` v2 + v3 et `aapt` sur l'APK universel dérivé) OK,
-  correctif de rendu du terrain inclus, sans scripts de test ; non exécuté sur
-  appareil
+  refonte UX et correctif de rendu du terrain inclus, sans scripts de test ;
+  non exécuté sur appareil
 - AAB release précédent présent (16 décembre 2026) :
   `build/android/GalaxySiege3-0.10.0-release.aab` (204 013 934 o, SHA-256
   `261156ccf31e94e77e11c44bec5479801de6072f01ed6b547d10942a9c252efd`, package
@@ -281,7 +284,7 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 16 décembre 2026** : 14 suites, 3 531 contrôles, 0 échec
+**État courant au 16 décembre 2026** : 14 suites, 3 650 contrôles, 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
 visuelle stricte 11/11 sans zone ignorée ; AAB et APK release du 16 décembre
 2026 (package `voidframe.apk`) et APK/AAB historiques du 1er décembre 2026
