@@ -218,7 +218,7 @@ func get_state() -> ShipState:
 
 func continue_route() -> String:
 	## Une victoire interrompue doit rouvrir les choix avant toute autre partie.
-	## Sinon Continuer ouvre le centre de commandement (tableau de bord).
+	## Sinon Continuer ouvre le hangar, centre de commandement du joueur.
 	if state != null and not state.pending_reward.is_empty():
 		return "game"
-	return "dashboard"
+	return "hangar"

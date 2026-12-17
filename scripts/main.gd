@@ -193,30 +193,6 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
-	if App.welcome:
-		if not Router.goto("welcome", {"renderMode": true, "state": _new_player_state()}):
-			push_error("[Main] impossible d'ouvrir la bienvenue")
-		if not App.capture_ui.is_empty():
-			_capture_ui.call_deferred()
-		return
-	if App.dashboard:
-		if not Router.goto("dashboard", {"renderMode": true, "state": _new_player_state()}):
-			push_error("[Main] impossible d'ouvrir le tableau de bord")
-		if not App.capture_ui.is_empty():
-			_capture_ui.call_deferred()
-		return
-	if App.progress_screen:
-		if not Router.goto("progress", {"renderMode": true, "state": _new_player_state()}):
-			push_error("[Main] impossible d'ouvrir la progression")
-		if not App.capture_ui.is_empty():
-			_capture_ui.call_deferred()
-		return
-	if App.objectives:
-		if not Router.goto("objectives", {"renderMode": true, "state": _new_player_state()}):
-			push_error("[Main] impossible d'ouvrir les objectifs")
-		if not App.capture_ui.is_empty():
-			_capture_ui.call_deferred()
-		return
 	if App.main_menu:
 		if not Router.goto("main_menu"):
 			push_error("[Main] impossible d'ouvrir le menu principal")
@@ -273,21 +249,15 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
-	# Exécution normale : la bienvenue illustrée au premier lancement, puis le
-	# menu principal ; Continuer ouvre le tableau de bord (ou le jeu si une
-	# récompense attend), avec la sauvegarde ou une progression neuve.
+	# Exécution normale : le menu principal ; Continuer ouvre le hangar (ou le
+	# jeu si une récompense attend), avec la sauvegarde ou une progression neuve.
 	# Sur ordinateur, ouvrir la fenêtre agrandie : le cadrage remplit alors
 	# l'écran au lieu de rester une fenêtre 1280 x 720. Les modes CLI et les
 	# captures gardent leur résolution demandée.
 	if OS.has_feature("pc") and App.capture_ui.is_empty() \
 			and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
-	# Premier lancement : la bienvenue illustrée précède le menu. Une fois
-	# vue (ou passée), le menu principal reste le point d'entrée.
-	if UxState.needs_welcome():
-		if not Router.goto("welcome"):
-			push_error("[Main] impossible d'ouvrir la bienvenue")
-	elif not Router.goto("main_menu"):
+	if not Router.goto("main_menu"):
 		push_error("[Main] impossible d'ouvrir le menu principal")
 
 	if not App.capture_ui.is_empty():
@@ -364,11 +334,6 @@ func _fresh_state() -> ShipState:
 	if not state.load_from_file(ShipState.PROFILE_PATH) or state.modules.is_empty():
 		state = ShipState.create_default(catalog)
 	return state
-
-
-func _new_player_state() -> ShipState:
-	## Profil de départ déterministe pour les captures des nouveaux écrans.
-	return ShipState.create_default(ModuleCatalog.new())
 
 
 func _verify_and_quit() -> void:

@@ -34,7 +34,7 @@ Windows complètes, exclusions des tests et outils de développement) :
   ciblées rejouées les 16 et 17 décembre 2026 (`--verify-progress`,
   `--verify-crystal-return`, `--verify-hangar-ui` et `--verify-farm` le 16 ;
   `--verify-game`, `--verify-audio` et `--verify-farm` le 17) portent le
-  total des rapports à **3 700 contrôles, 0 échec** ;
+  total des rapports à **3 628 contrôles, 0 échec** ;
   `--audit-levels` **128/128** (1 408 contrôles) ; comparaison visuelle stricte
   **11/11** (`ok`/`rawOk`, zones portrait vérifiées par
   `tools/check_visual_guard.py`) ; `python tools/check_docs.py` et
@@ -62,9 +62,10 @@ Windows complètes, exclusions des tests et outils de développement) :
   `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`) est exporté le
   17 décembre 2026 avec la même clé de test locale et le code de version 1002
   (`1001` était déjà utilisé sur Google Play) ;
-  il inclut les correctifs courants, la refonte UX (bienvenue, tableau de bord,
-  progression, objectifs, tutoriel, infobulles, accessibilité) et le rendu du
-  terrain, et est contrôlé statiquement
+  il inclut les correctifs courants, la refonte UX de l'époque (bienvenue,
+  tableau de bord, progression, objectifs, tutoriel, infobulles, accessibilité),
+  depuis retirée des sources courantes, et le rendu du terrain, et est contrôlé
+  statiquement
   (`bundletool validate`, `jarsigner`, `apksigner` v2 + v3 et `aapt` sur l'APK
   universel dérivé), sans scripts de test ; aucun APK debug n'est présent ; voir
   [`ANDROID.md`](ANDROID.md). Aucun test Android réel n'a été exécuté.
@@ -287,7 +288,7 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 17 décembre 2026** : 14 suites, 3 700 contrôles, 0 échec
+**État courant au 17 décembre 2026** : 14 suites, 3 628 contrôles, 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
 visuelle stricte 11/11 sans zone ignorée ; AAB et APK release du 16 décembre
 2026 (package `voidframe.apk`) et APK/AAB historiques du 1er décembre 2026

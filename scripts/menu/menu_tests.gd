@@ -60,14 +60,9 @@ class DrawRecorder:
 ## Toutes les routes d'écran du jeu : une scène qui ne se construit plus
 ## (comme trophées avant sa réparation) doit faire échouer la suite.
 const ROUTES := ["main_menu", "trophies", "winroom", "craft",
-	"settings", "shop", "map", "details", "records",
-	"welcome", "dashboard", "progress", "objectives"]
+	"settings", "shop", "map", "details", "records"]
 const SCENES := {
 	"main_menu": "res://scenes/main_menu.tscn",
-	"welcome": "res://scenes/welcome.tscn",
-	"dashboard": "res://scenes/dashboard.tscn",
-	"progress": "res://scenes/progress.tscn",
-	"objectives": "res://scenes/objectives.tscn",
 	"trophies": "res://scenes/trophies.tscn",
 	"winroom": "res://scenes/winroom.tscn",
 	"craft": "res://scenes/craft.tscn",
@@ -184,7 +179,7 @@ func _test_main_menu() -> void:
 		_end()
 		return
 	_check("état conservé", screen.call("get_state") == state)
-	_check("continuer vers le tableau de bord", str(screen.call("continue_route")) == "dashboard")
+	_check("continuer vers le hangar", str(screen.call("continue_route")) == "hangar")
 	_check("overlay présent", screen.get("overlay") != null)
 	_check("quatre boutons", screen.get("overlay") != null
 		and _overlay_rects(screen.get("overlay")))
@@ -2338,7 +2333,7 @@ func _ux_placeholders(regex: RegEx, text: String) -> Array:
 func _test_ux_texts() -> void:
 	_start("textes UX")
 	var keys := UX_TEXTS.keys()
-	_check("textes UX : 269 clés exactement", keys.size() == 269, str(keys.size()))
+	_check("textes UX : 84 clés exactement", keys.size() == 84, str(keys.size()))
 	var aligned := true
 	var non_empty := true
 	var placeholders_ok := true
@@ -2359,8 +2354,8 @@ func _test_ux_texts() -> void:
 	_check("textes UX : traductions non vides", non_empty)
 	_check("textes UX : marqueurs de format alignés", placeholders_ok)
 	_check("textes UX : FR et RU diffèrent de l'anglais",
-		UX_TEXTS.t("UX_DASHBOARD_TITLE", "fr") != UX_TEXTS.t("UX_DASHBOARD_TITLE", "default")
-		and UX_TEXTS.t("UX_DASHBOARD_TITLE", "ru") != UX_TEXTS.t("UX_DASHBOARD_TITLE", "default"))
+		UX_TEXTS.t("UX_TUT_NEXT", "fr") != UX_TEXTS.t("UX_TUT_NEXT", "default")
+		and UX_TEXTS.t("UX_TUT_NEXT", "ru") != UX_TEXTS.t("UX_TUT_NEXT", "default"))
 	# Infobulles : 4 champs non vides dans les trois langues.
 	var previous_language := Localizer.language
 	var tips_ok := true
@@ -2373,19 +2368,14 @@ func _test_ux_texts() -> void:
 				if str(tip.get(field, "")).is_empty():
 					tips_ok = false
 	Localizer._apply(previous_language, false)
-	_check("infobulles : 22 clés complètes en EN/FR/RU", tip_keys.size() == 22 and tips_ok, str(tip_keys.size()))
+	_check("infobulles : 15 clés complètes en EN/FR/RU", tip_keys.size() == 15 and tips_ok, str(tip_keys.size()))
 	# Chaque clé déclarée est référencée par un script UX (ou générée par
-	# les boucles d'infobulles et de bienvenue).
+	# les boucles d'infobulles).
 	var sources := [
 		"res://scripts/ux/ux_texts.gd", "res://scripts/ux/ux_state.gd",
 		"res://scripts/ux/guide_model.gd", "res://scripts/ux/tooltip_catalog.gd",
 		"res://scripts/ux/ux_kit.gd", "res://scripts/ux/ux_theme.gd",
-		"res://scripts/ux/ux_action_button.gd", "res://scripts/ux/tooltip_layer.gd",
-		"res://scripts/ux/tutorial_overlay.gd", "res://scripts/ux/welcome_overlay.gd",
-		"res://scripts/ux/welcome_screen.gd", "res://scripts/ux/dashboard_overlay.gd",
-		"res://scripts/ux/dashboard_screen.gd", "res://scripts/ux/progress_overlay.gd",
-		"res://scripts/ux/progress_screen.gd", "res://scripts/ux/objectives_overlay.gd",
-		"res://scripts/ux/objectives_screen.gd",
+		"res://scripts/ux/tutorial_overlay.gd",
 	]
 	var key_regex := RegEx.new()
 	key_regex.compile("\"UX_[A-Z0-9_]+\"")
@@ -2399,9 +2389,6 @@ func _test_ux_texts() -> void:
 		var upper := str(key_value).to_upper()
 		for suffix in ["TITLE", "USE", "WHEN", "GAIN"]:
 			referenced["UX_TIP_%s_%s" % [upper, suffix]] = true
-	for slide in range(1, 5):
-		for suffix in ["TITLE", "BODY", "B1", "B2", "B3"]:
-			referenced["UX_WELCOME_%d_%s" % [slide, suffix]] = true
 	var key_set := {}
 	for key_value in keys:
 		key_set[str(key_value)] = true
@@ -2422,173 +2409,52 @@ func _test_ux_texts() -> void:
 func _test_ux_guide_model() -> void:
 	_start("modèle UX")
 	var state := ShipState.create_default()
-	var summary: Dictionary = UX_GUIDE.progression_summary(state)
-	_check("départ : campagne 0 / 128", int(summary["campaign_done"]) == 0
-		and int(summary["campaign_total"]) == 128 and int(summary["next_planet"]) == 1)
-	_check("départ : vaisseau 1 / 10, coût 80", int(summary["ship_level"]) == 1
-		and int(summary["ship_next_cost"]) == 80 and not bool(summary["ship_affordable"]))
-	_check("départ : 4 technologies sur 13", int(summary["tech_unlocked"]) == 4
-		and int(summary["tech_total"]) == 13)
-	_check("départ : 5 modules, port 13, 3 ingénieurs", int(summary["modules_total"]) == 5
-		and int(summary["port_size"]) == 13 and int(summary["engineers"]) == 3)
-	_check("départ : aucun trophée, atelier indisponible", int(summary["trophies_done"]) == 0
-		and not bool(summary["can_craft"]) and not bool(summary["has_crafted"]))
-	var active: Array = UX_GUIDE.active_objectives(state)
-	var done: Array = UX_GUIDE.done_objectives(state)
-	_check("départ : 9 objectifs actifs, 0 accompli", active.size() == 9 and done.is_empty(),
-		"%d / %d" % [active.size(), done.size()])
-	var top: Dictionary = UX_GUIDE.top_objective(state)
-	_check("objectif prioritaire : première planète", str(top.get("id", "")) == "first_planet"
-		and str(top.get("route", "")) == "hangar")
-	var allowed_routes := ["hangar", "map", "shop", "craft", "farm", "progress", "game"]
-	var objectives_ok := true
-	var details: Array = []
-	for objective_value in UX_GUIDE.objectives(state):
-		var objective: Dictionary = objective_value
-		if not allowed_routes.has(str(objective.get("route", ""))):
-			objectives_ok = false
-			details.append("route " + str(objective.get("route", "")))
-		for field in ["title_key", "desc_key", "next_key", "action_key"]:
-			var key := str(objective.get(field, ""))
-			if UX_TEXTS.t(key, "default") == key:
-				objectives_ok = false
-				details.append(key)
-		if int(objective.get("progress", 0)) > int(objective.get("target", 1)):
-			objectives_ok = false
-			details.append("progression > cible : " + str(objective.get("id", "")))
-		var expected_ratio := clampf(float(int(objective.get("progress", 0)))
-			/ float(maxi(1, int(objective.get("target", 1)))), 0.0, 1.0)
-		if not is_equal_approx(float(objective.get("ratio", -1.0)), expected_ratio):
-			objectives_ok = false
-			details.append("ratio " + str(objective.get("id", "")))
-	_check("objectifs : routes, clés et ratios cohérents", objectives_ok, ", ".join(details.slice(0, 4)))
-	# État modifié : les objectifs et alertes suivent les compteurs réels.
+	var badges: Dictionary = UX_GUIDE.hangar_badges(state)
+	_check("badges : faille à découvrir au départ", badges.has("farm")
+		and not badges.has("ship_upgrade") and not badges.has("shop") and not badges.has("craft"))
 	state.crystals = 100
-	summary = UX_GUIDE.progression_summary(state)
-	_check("100 cristaux : amélioration et boutique abordables",
-		bool(summary["ship_affordable"]) and bool(summary["affordable_shop"]))
-	var alert_keys: Array = []
-	for alert_value in UX_GUIDE.alerts(state):
-		alert_keys.append(str((alert_value as Dictionary).get("key", "")))
-	_check("alertes : amélioration et boutique", alert_keys.has("upgrade") and alert_keys.has("shop"))
-	state.pending_reward = {"type": 10, "level": 2}
-	_check("alertes : plus de 3 événements signalés par +N",
-		UX_GUIDE.alerts(state).size() > 3 and UX_TEXTS.t("UX_DASH_ALERT_MORE").contains("%d"))
-	state.pending_reward = {}
-	var badges: Dictionary = UX_GUIDE.dashboard_badges(state)
-	_check("badges tableau de bord : hangar et boutique", badges.has("hangar") and badges.has("shop"))
-	state.containers.append(5)
-	active = UX_GUIDE.active_objectives(state)
-	var has_container := false
-	for objective_value in active:
-		if str((objective_value as Dictionary).get("id", "")) == "container":
-			has_container = true
-	_check("conteneur en stock : objectif d'ouverture", has_container)
+	badges = UX_GUIDE.hangar_badges(state)
+	_check("100 cristaux : amélioration et boutique signalées",
+		badges.has("ship_upgrade") and badges.has("shop"))
 	state.engineers = 4
-	summary = UX_GUIDE.progression_summary(state)
-	_check("4 ingénieurs : atelier prêt", bool(summary["can_craft"]))
-	var has_craft := false
-	var has_lab := false
-	for objective_value in UX_GUIDE.active_objectives(state):
-		var id := str((objective_value as Dictionary).get("id", ""))
-		if id == "craft":
-			has_craft = true
-		if id == "lab":
-			has_lab = true
-	_check("atelier débloqué : objectif de fabrication", has_craft and not has_lab)
-	var crafted := state.add_module(50, 1, "store", Vector2i(-1, -1), 0, {"R": 1, "G": 1, "B": 1})
-	summary = UX_GUIDE.progression_summary(state)
-	var craft_done := false
-	for objective_value in UX_GUIDE.done_objectives(state):
-		if str((objective_value as Dictionary).get("id", "")) == "craft":
-			craft_done = true
-	_check("arme fabriquée : objectif accompli", crafted != null and bool(summary["has_crafted"]) and craft_done)
-	state.pending_reward = {"type": 10, "level": 2}
-	top = UX_GUIDE.top_objective(state)
-	_check("récompense en attente : objectif prioritaire", str(top.get("id", "")) == "reward"
-		and str(top.get("route", "")) == "game")
-	state.completed_levels["0:0"] = true
-	state.max_completed_level = 0
-	summary = UX_GUIDE.progression_summary(state)
-	_check("première planète : campagne 1 / 128, suivante 2", int(summary["campaign_done"]) == 1
-		and int(summary["next_planet"]) == 2)
-	var first_done := false
-	var first_active := false
-	for objective_value in UX_GUIDE.done_objectives(state):
-		if str((objective_value as Dictionary).get("id", "")) == "first_planet":
-			first_done = true
-	for objective_value in UX_GUIDE.active_objectives(state):
-		if str((objective_value as Dictionary).get("id", "")) == "first_planet":
-			first_active = true
-	_check("première planète : objectif conservé dans Accomplis",
-		first_done and not first_active)
-	state.ship_level = 10
-	state.farm_best_wave = 5
-	state.port_size = 45
-	for name in ["KILL3BOSS", "SAVE20", "BUILD45", "UPGRADE20", "WINNER"]:
-		state.achievements[name] = true
-	state.unlocked_modules.clear()
-	for type_id in [0, 5, 10, 15, 20, 25, 30, 35, 40, 50, 55, 56, 57]:
-		state.unlocked_modules.append([type_id, 1])
-	state.completed_levels.clear()
-	for level in range(128):
-		state.completed_levels["%d:0" % level] = true
-	state.max_completed_level = 127
-	state.pending_reward.clear()
-	state.containers.clear()
-	summary = UX_GUIDE.progression_summary(state)
-	_check("état final : campagne, vaisseau, trophées, technologies",
-		int(summary["campaign_done"]) == 128 and is_equal_approx(float(summary["campaign_ratio"]), 1.0)
-		and bool(summary["ship_maxed"]) and int(summary["trophies_done"]) == 5
-		and int(summary["tech_unlocked"]) == 13 and int(summary["milestones_done"]) == 8)
-	_check("état final : tous les objectifs accomplis", UX_GUIDE.active_objectives(state).is_empty()
-		and UX_GUIDE.top_objective(state).is_empty())
-	_check("tutoriel : 4 étapes tableau de bord, 7 ou 8 hangar",
-		UX_GUIDE.tutorial_steps("dashboard", false).size() == 4
-		and UX_GUIDE.tutorial_steps("hangar", false).size() == 7
-		and UX_GUIDE.tutorial_steps("hangar", true).size() == 8)
-	_check("résumé vide sans état", int(UX_GUIDE.progression_summary(null)["campaign_total"]) == 128)
+	state.crystals_r = 1
+	state.crystals_g = 1
+	state.crystals_b = 1
+	badges = UX_GUIDE.hangar_badges(state)
+	_check("atelier prêt : badge atelier", badges.has("craft"))
+	state.farm_runs = 1
+	badges = UX_GUIDE.hangar_badges(state)
+	_check("faille jouée : badge retiré", not badges.has("farm"))
+	_check("badges sans état", UX_GUIDE.hangar_badges(null).is_empty())
+	_check("tutoriel : 7 ou 8 étapes hangar",
+		UX_GUIDE.tutorial_steps("hangar", false).size() == 7
+		and UX_GUIDE.tutorial_steps("hangar", true).size() == 8
+		and UX_GUIDE.tutorial_steps("inconnu", false).is_empty())
+	_check("infobulles : 15 clés", UX_GUIDE.tooltip_keys().size() == 15)
 	_end()
 
 
 func _test_ux_state_and_tutorial_flow() -> void:
 	_start("état UX et tutoriel")
 	UxState.reset_memory()
-	_check("départ : bienvenue et tutoriel à voir", UxState.needs_welcome()
-		and UxState.tutorial_active() and UxState.tutorial_stage == UxState.STAGE_DASHBOARD
+	_check("départ : tutoriel du hangar à voir", UxState.tutorial_active()
+		and UxState.tutorial_stage == UxState.STAGE_HANGAR
 		and UxState.tutorial_step == 0)
-	UxState.mark_welcome_seen()
-	_check("bienvenue vue : plus de bienvenue", not UxState.needs_welcome())
-	UxState.start_tutorial(false)
-	_check("tutoriel actif au tableau de bord", UxState.tutorial_active()
-		and UxState.tutorial_stage == UxState.STAGE_DASHBOARD)
 	UxState.set_tutorial_step(2)
 	_check("étape de tutoriel enregistrée", UxState.tutorial_step == 2)
-	UxState.set_tutorial_step(3)
-	var stage_after_dashboard := UxState.advance_tutorial(4)
-	_check("fin du tableau de bord : suite dans le hangar",
-		stage_after_dashboard == UxState.STAGE_HANGAR and UxState.tutorial_step == 0
-		and UxState.tutorial_active())
 	UxState.set_tutorial_step(6)
 	var stage_after_hangar := UxState.advance_tutorial(7)
 	_check("fin du hangar : tutoriel terminé", stage_after_hangar == UxState.STAGE_DONE
 		and UxState.tutorial_done and not UxState.tutorial_active())
-	UxState.replay_tutorial()
-	_check("revoir le tutoriel : retour au tableau de bord", UxState.tutorial_active()
-		and not UxState.tutorial_done and UxState.tutorial_stage == UxState.STAGE_DASHBOARD
-		and UxState.tutorial_step == 0)
+	UxState.reset_memory()
 	UxState.skip_tutorial()
-	_check("passer le tutoriel : inactif mais relançable", not UxState.tutorial_active()
+	_check("passer le tutoriel : inactif", not UxState.tutorial_active()
 		and UxState.tutorial_skipped and not UxState.tutorial_done)
-	UxState.start_tutorial(false)
-	_check("start_tutorial(false) ne relance pas un tutoriel passé",
-		not UxState.tutorial_active() and UxState.tutorial_skipped)
-	UxState.replay_tutorial()
-	_check("replay_tutorial relance après Passer", UxState.tutorial_active()
-		and not UxState.tutorial_skipped)
+	UxState.reset_memory()
+	_check("réinitialisation : tutoriel du hangar à revoir", UxState.tutorial_active()
+		and UxState.tutorial_stage == UxState.STAGE_HANGAR and UxState.tutorial_step == 0)
 	# Persistance dans un fichier de test dédié (jamais le fichier réel).
 	var path := "user://ux_state_test.json"
-	UxState.welcome_seen = true
 	UxState.tutorial_done = true
 	UxState.tutorial_skipped = false
 	UxState.tutorial_stage = UxState.STAGE_DONE
@@ -2596,14 +2462,53 @@ func _test_ux_state_and_tutorial_flow() -> void:
 	var saved := UxState.save_to(path)
 	UxState.reset_memory()
 	var loaded := UxState.load_from(path)
-	_check("état UX : sauvegarde et relecture", saved and loaded and UxState.welcome_seen
-		and UxState.tutorial_done)
+	_check("état UX : sauvegarde et relecture", saved and loaded and UxState.tutorial_done
+		and UxState.tutorial_stage == UxState.STAGE_DONE)
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(App.absolute_path(path))
+	# Migration : un ancien état bloqué sur le tableau de bord repart au hangar.
+	var legacy_path := "user://ux_state_legacy_test.json"
+	var legacy_file := FileAccess.open(legacy_path, FileAccess.WRITE)
+	if legacy_file != null:
+		legacy_file.store_string(JSON.stringify({
+			"schema": "gs3.ux/1",
+			"welcomeSeen": true,
+			"tutorialDone": false,
+			"tutorialSkipped": false,
+			"tutorialStage": "dashboard",
+			"tutorialStep": 2,
+		}))
+		legacy_file.close()
+	UxState.reset_memory()
+	var legacy_loaded := UxState.load_from(legacy_path)
+	_check("état UX : ancien tableau de bord migré vers le hangar",
+		legacy_loaded and UxState.tutorial_active()
+		and UxState.tutorial_stage == UxState.STAGE_HANGAR and UxState.tutorial_step == 0)
+	if FileAccess.file_exists(legacy_path):
+		DirAccess.remove_absolute(App.absolute_path(legacy_path))
+	# Cohérence : une étape terminée sans drapeau done reste terminée.
+	var done_path := "user://ux_state_done_test.json"
+	var done_file := FileAccess.open(done_path, FileAccess.WRITE)
+	if done_file != null:
+		done_file.store_string(JSON.stringify({
+			"schema": "gs3.ux/2",
+			"tutorialDone": false,
+			"tutorialSkipped": true,
+			"tutorialStage": "done",
+			"tutorialStep": 3,
+		}))
+		done_file.close()
+	UxState.reset_memory()
+	var done_loaded := UxState.load_from(done_path)
+	_check("état UX : étape done normalisée", done_loaded and UxState.tutorial_done
+		and not UxState.tutorial_skipped and not UxState.tutorial_active()
+		and UxState.tutorial_stage == UxState.STAGE_DONE and UxState.tutorial_step == 0)
+	if FileAccess.file_exists(done_path):
+		DirAccess.remove_absolute(App.absolute_path(done_path))
 	_check("état UX : fichier réel protégé en mode test", not UxState.save_state())
 	var reloaded := UxState.load_state()
-	_check("état UX : load_state test remet à zéro", not reloaded and UxState.needs_welcome()
-		and UxState.tutorial_active())
+	_check("état UX : load_state test remet à zéro", not reloaded
+		and UxState.tutorial_active() and UxState.tutorial_stage == UxState.STAGE_HANGAR)
 	UxState.reset_memory()
 	_end()
 
@@ -2612,210 +2517,19 @@ func _test_ux_screens() -> void:
 	_start("écrans UX")
 	UxState.reset_memory()
 	var state := ShipState.create_default()
-	for route in ["welcome", "dashboard", "progress", "objectives"]:
-		var screen := _instantiate(route, state)
-		_check("écran construit : %s" % route, screen != null)
-		if screen == null:
-			continue
-		_check("état conservé : %s" % route, screen.call("get_state") == state)
-		_check("overlay présent : %s" % route, screen.get("overlay") != null)
-		_release(screen)
-	# Bienvenue : 4 étapes, navigation clavier et boutons.
-	var welcome := _instantiate("welcome", state)
-	if welcome != null:
-		var welcome_overlay = welcome.get("overlay")
-		var finished := {"value": false}
-		var skipped := {"value": false}
-		welcome_overlay.finished.connect(func() -> void: finished["value"] = true)
-		welcome_overlay.skipped.connect(func() -> void: skipped["value"] = true)
-		_check("bienvenue : 4 étapes, départ 0", int(welcome_overlay.call("slide_count")) == 4
-			and int(welcome_overlay.call("current_slide")) == 0)
-		var prev_button := welcome_overlay.call("prev_button") as Button
-		var next_button := welcome_overlay.call("next_button") as Button
-		_check("bienvenue : boutons natifs Précédent / Suivant / Passer",
-			prev_button != null and next_button != null and welcome_overlay.call("skip_button") != null)
-		_check("bienvenue : Précédent désactivé au départ", prev_button != null and prev_button.disabled)
-		welcome_overlay.call("_go", 3)
-		_check("bienvenue : dernière étape, bouton d'ouverture",
-			int(welcome_overlay.call("current_slide")) == 3 and next_button != null
-			and next_button.text == UX_TEXTS.t("UX_START"))
-		welcome_overlay.call("handle_key", KEY_LEFT)
-		_check("bienvenue : flèche gauche revient", int(welcome_overlay.call("current_slide")) == 2)
-		welcome_overlay.call("handle_key", KEY_RIGHT)
-		welcome_overlay.call("handle_key", KEY_ENTER)
-		_check("bienvenue : Entrée termine la bienvenue", bool(finished["value"]))
-		welcome_overlay.call("handle_key", KEY_ESCAPE)
-		_check("bienvenue : Échap passe la bienvenue", bool(skipped["value"]))
-		_release(welcome)
-	# Tableau de bord : boutons, résumé, objectif prioritaire, infobulles.
-	var dashboard := _instantiate("dashboard", state)
-	if dashboard != null:
-		var dash = dashboard.get("overlay")
-		var dash_buttons: Dictionary = dash.call("buttons")
-		_check("tableau de bord : 11 boutons natifs", dash_buttons.size() == 11, str(dash_buttons.size()))
-		dash.call("set_focus_enabled", false)
-		var locked_ok := true
-		for button_value in dash_buttons.values():
-			if (button_value as Button).focus_mode != Control.FOCUS_NONE:
-				locked_ok = false
-		dash.call("set_focus_enabled", true)
-		var unlocked_ok := true
-		for button_value in dash_buttons.values():
-			if (button_value as Button).focus_mode != Control.FOCUS_ALL:
-				unlocked_ok = false
-		_check("tableau de bord : verrouillage clavier sous le tutoriel", locked_ok and unlocked_ok)
-		var quick_ok := true
-		for key in ["hangar", "map", "shop", "craft", "farm", "progress", "objectives"]:
-			if not dash_buttons.has(key):
-				quick_ok = false
-		_check("tableau de bord : 7 accès rapides", quick_ok)
-		var dash_summary: Dictionary = dash.call("get_summary")
-		_check("tableau de bord : résumé réel", int(dash_summary.get("campaign_total", 0)) == 128
-			and int(dash_summary.get("ship_next_cost", 0)) == 80)
-		var dash_top: Dictionary = dash.call("get_top_objective")
-		_check("tableau de bord : objectif prioritaire affiché", str(dash_top.get("id", "")) == "first_planet")
-		_check("tableau de bord : alertes présentes", not (dash.call("get_alerts") as Array).is_empty())
-		_check("tableau de bord : pas de tutoriel en mode rendu", dashboard.call("get_tutorial_overlay") == null)
-		var tooltip_layer = dash.call("get_tooltip_layer")
-		dash.set("_render_mode", false)
-		dash.call("_on_button_hover", "map")
-		_check("tableau de bord : infobulle au survol", tooltip_layer != null
-			and str(tooltip_layer.call("current_key")) == "map")
-		dash.call("_on_button_unhover", "map")
-		_check("tableau de bord : infobulle masquée", tooltip_layer != null
-			and str(tooltip_layer.call("current_key")) == "")
-		var routes: Array = []
-		var tutorial_asked := {"value": false}
-		var settings_asked := {"value": false}
-		var menu_asked := {"value": false}
-		dash.route_requested.connect(func(route: String) -> void: routes.append(route))
-		dash.tutorial_requested.connect(func() -> void: tutorial_asked["value"] = true)
-		dash.settings_requested.connect(func() -> void: settings_asked["value"] = true)
-		dash.menu_requested.connect(func() -> void: menu_asked["value"] = true)
-		dash.call("_on_button_pressed", "shop")
-		dash.call("_on_button_pressed", "goal_action")
-		dash.call("_on_button_pressed", "tutorial")
-		dash.call("_on_button_pressed", "settings")
-		dash.call("_on_button_pressed", "menu")
-		_check("tableau de bord : actions routées", routes == ["shop", "hangar"]
-			and bool(tutorial_asked["value"]) and bool(settings_asked["value"]) and bool(menu_asked["value"]),
-			str(routes))
-		var craft_button := dash.call("get_button", "craft") as Button
-		_check("tableau de bord : atelier verrouillé à 3 ingénieurs", craft_button != null
-			and str(craft_button.get("icon_kind")) == "lock")
-		var routes_before := routes.size()
-		dash.call("_on_button_pressed", "craft")
-		_check("tableau de bord : atelier verrouillé expliqué sans quitter l'écran",
-			routes.size() == routes_before and str(dash.get("_notice")).contains("4"))
-		state.engineers = 4
-		dash.call("_refresh")
-		_check("tableau de bord : atelier prêt à 4 ingénieurs", craft_button != null
-			and str(craft_button.get("icon_kind")) == "craft" and str(craft_button.get("badge_text")) == "!")
-		state.engineers = 3
-		_release(dashboard)
-	# Progression : ratios réels, boutons et infobulles.
-	var progress := _instantiate("progress", state)
-	if progress != null:
-		var prog = progress.get("overlay")
-		var ratios: Dictionary = prog.call("get_ratios")
-		_check("progression : ratios campagne / vaisseau / technologies",
-			is_zero_approx(float(ratios.get("campaign", -1.0)))
-			and is_equal_approx(float(ratios.get("ship", 0.0)), 0.1)
-			and is_equal_approx(float(ratios.get("tech", 0.0)), 4.0 / 13.0))
-		var prog_buttons: Dictionary = prog.call("buttons")
-		_check("progression : boutons Retour / Objectifs / Tutoriel",
-			prog_buttons.has("back") and prog_buttons.has("objectives") and prog_buttons.has("tutorial"))
-		prog.set("_render_mode", false)
-		var prog_signals := {"back": false, "objectives": false, "tutorial": false}
-		prog.back_requested.connect(func() -> void: prog_signals["back"] = true)
-		prog.objectives_requested.connect(func() -> void: prog_signals["objectives"] = true)
-		prog.tutorial_requested.connect(func() -> void: prog_signals["tutorial"] = true)
-		prog.call("_on_button_pressed", "back")
-		prog.call("_on_button_pressed", "objectives")
-		prog.call("_on_button_pressed", "tutorial")
-		_check("progression : actions routées", bool(prog_signals["back"])
-			and bool(prog_signals["objectives"]) and bool(prog_signals["tutorial"]))
-		prog.call("_on_button_hover", "back")
-		var prog_tip = prog.call("get_tooltip_layer")
-		_check("progression : infobulle Retour", prog_tip != null
-			and str(prog_tip.call("current_key")) == "back")
-		_release(progress)
-	# Objectifs : liste dynamique, pagination, boutons d'action.
-	var objectives := _instantiate("objectives", state)
-	if objectives != null:
-		var obj = objectives.get("overlay")
-		var obj_active: Array = obj.call("get_active")
-		_check("objectifs : 9 recommandés au départ, 3 pages", obj_active.size() == 9
-			and int(obj.call("page_count")) == 3, "%d / %d" % [obj_active.size(), int(obj.call("page_count"))])
-		var first_id := str((obj_active[0] as Dictionary).get("id", ""))
-		var action_button := obj.call("get_action_button", first_id) as Button
-		_check("objectifs : bouton d'action du premier objectif", action_button != null
-			and action_button.text == UX_TEXTS.t("UX_OBJ_GO_HANGAR"))
-		obj.set("_render_mode", false)
-		var obj_routes: Array = []
-		var obj_signals := {"back": false, "tutorial": false, "progress": false}
-		obj.route_requested.connect(func(route: String) -> void: obj_routes.append(route))
-		obj.back_requested.connect(func() -> void: obj_signals["back"] = true)
-		obj.tutorial_requested.connect(func() -> void: obj_signals["tutorial"] = true)
-		obj.progress_requested.connect(func() -> void: obj_signals["progress"] = true)
-		if action_button != null:
-			action_button.pressed.emit()
-		_check("objectifs : action vers le bon écran", obj_routes == ["hangar"], str(obj_routes))
-		obj.call("_on_button_pressed", "next")
-		var page_two_ids: Array = []
-		for objective_value in obj.call("visible_objectives"):
-			page_two_ids.append(str((objective_value as Dictionary).get("id", "")))
-		_check("objectifs : page 2 différente", int(obj.call("current_page")) == 1
-			and not page_two_ids.has(first_id))
-		obj.call("_on_button_pressed", "prev")
-		obj.call("_on_button_pressed", "back")
-		obj.call("_on_button_pressed", "tutorial")
-		obj.call("_on_button_pressed", "progress")
-		_check("objectifs : retour, tutoriel et progression", int(obj.call("current_page")) == 0
-			and bool(obj_signals["back"]) and bool(obj_signals["tutorial"]) and bool(obj_signals["progress"]))
-		obj.call("_on_action_hover", first_id)
-		var obj_tip = obj.call("get_tooltip_layer")
-		_check("objectifs : infobulle de l'action", obj_tip != null
-			and str(obj_tip.call("current_key")) == "hangar")
-		# Tous les libellés d'action tiennent dans leur bouton, dans les trois
-		# langues et sur toutes les pages (FR et RU sont plus longs que EN).
-		var previous_language := Localizer.language
-		var fit_ok := true
-		var fit_detail: Array = []
-		for language in ["default", "fr", "ru"]:
-			Localizer._apply(language, false)
-			for page in range(int(obj.call("page_count"))):
-				obj.set("_page", page)
-				obj.call("_refresh")
-				for entry in obj.get("_action_buttons"):
-					var fit_button := (entry as Dictionary).get("button", null) as Button
-					if fit_button == null:
-						continue
-					var font_size := fit_button.get_theme_font_size("font_size")
-					var available := fit_button.size.x - 34.0 - 10.0
-					var width := UX_KIT.text_width(UX_KIT.font(), fit_button.text, font_size)
-					if width > available + 0.5:
-						fit_ok = false
-						fit_detail.append("%s/%d/%s" % [language, page, fit_button.text])
-		obj.set("_page", 0)
-		Localizer._apply(previous_language, false)
-		obj.call("_refresh")
-		_check("objectifs : boutons d'action ajustés en EN/FR/RU", fit_ok,
-			", ".join(fit_detail.slice(0, 4)))
-		_release(objectives)
 	# Surcouche de tutoriel : étapes, cible, clavier, boutons.
 	var tutorial := UX_TUTORIAL.new()
-	var steps := UX_GUIDE.tutorial_steps("dashboard", false)
-	var rects := {"hangar": Rect2(310, 290, 232, 66), "objectives": Rect2(682, 366, 108, 66),
-		"progress": Rect2(558, 366, 116, 66)}
+	var steps := UX_GUIDE.tutorial_steps("hangar", false)
+	var rects := {"grid": Rect2(16, 96, 300, 280), "ship_upgrade": Rect2(330, 360, 140, 40),
+		"launch": Rect2(650, 400, 150, 50)}
 	tutorial.call("setup", steps, rects, 0, true)
 	var tut_signals := {"step": -1, "finished": false, "skipped": false, "target": ""}
 	tutorial.step_changed.connect(func(index: int) -> void: tut_signals["step"] = index)
 	tutorial.finished.connect(func() -> void: tut_signals["finished"] = true)
 	tutorial.skipped.connect(func() -> void: tut_signals["skipped"] = true)
 	tutorial.target_clicked.connect(func(id: String) -> void: tut_signals["target"] = id)
-	_check("tutoriel : première étape et cible", str((tutorial.call("current_step") as Dictionary).get("id", "")) == "dash_goal"
-		and (tutorial.call("button_rects") as Dictionary)["target"] == rects["hangar"])
+	_check("tutoriel : première étape et cible", str((tutorial.call("current_step") as Dictionary).get("id", "")) == "hangar_module"
+		and (tutorial.call("button_rects") as Dictionary)["target"] == rects["grid"])
 	var tut_next := tutorial.call("next_button") as Button
 	var tut_skip := tutorial.call("skip_button") as Button
 	_check("tutoriel : boutons natifs Suivant / Passer", tut_next != null and tut_skip != null
@@ -2825,38 +2539,26 @@ func _test_ux_screens() -> void:
 	_check("tutoriel : Suivant avance d'une étape", int(tut_signals["step"]) == 1)
 	tutorial.call("handle_key", KEY_ENTER)
 	_check("tutoriel : Entrée avance",
-		str((tutorial.call("current_step") as Dictionary).get("id", "")) == "dash_progress")
+		str((tutorial.call("current_step") as Dictionary).get("id", "")) == "hangar_map")
 	tutorial.call("_on_target")
 	_check("tutoriel : clic sur la cible signalé et étape suivante",
-		str(tut_signals["target"]) == "dash_progress"
-		and str((tutorial.call("current_step") as Dictionary).get("id", "")) == "dash_ready")
-	_check("tutoriel : dernière étape, bouton Ouvrir le hangar", tut_next != null
-		and tut_next.text == UX_TEXTS.t("UX_TUT_OPEN_HANGAR"))
+		str(tut_signals["target"]) == "hangar_map"
+		and str((tutorial.call("current_step") as Dictionary).get("id", "")) == "hangar_shop")
+	tutorial.call("setup", steps, rects, steps.size() - 1, true)
+	_check("tutoriel : dernière étape, bouton Ouvrir la carte", tut_next != null
+		and tut_next.text == UX_TEXTS.t("UX_TUT_OPEN_MAP"))
 	if tut_next != null:
 		tut_next.pressed.emit()
 	_check("tutoriel : fin signalée", bool(tut_signals["finished"]))
 	tutorial.call("handle_key", KEY_ESCAPE)
 	_check("tutoriel : Échap passe", bool(tut_signals["skipped"]))
 	tutorial.free()
-	# Tutoriel actif : surcouche présente sur le tableau de bord et le hangar.
+	# Tutoriel actif : surcouche présente sur le hangar.
 	UxState.reset_memory()
-	UxState.start_tutorial(true)
-	var dash_tutorial := _instantiate("dashboard", state, {"renderMode": false})
-	if dash_tutorial != null:
-		var dash_tut = dash_tutorial.call("get_tutorial_overlay")
-		_check("tableau de bord : tutoriel superposé au premier lancement", dash_tut != null
-			and int(dash_tut.call("step_count")) == 4)
-		UxState.skip_tutorial()
-		dash_tutorial.call("_sync_tutorial")
-		_check("tableau de bord : Passer retire la surcouche", dash_tutorial.call("get_tutorial_overlay") == null)
-		_release(dash_tutorial)
-	UxState.replay_tutorial()
-	UxState.set_tutorial_step(3)
-	UxState.advance_tutorial(4)
 	var hangar_tutorial := _instantiate("hangar", state, {"renderMode": false})
 	if hangar_tutorial != null:
 		var hangar_tut = hangar_tutorial.call("get_tutorial_overlay")
-		_check("hangar : tutoriel superposé après le tableau de bord", hangar_tut != null
+		_check("hangar : tutoriel superposé au premier lancement", hangar_tut != null
 			and int(hangar_tut.call("step_count")) == 7)
 		var hangar_rects: Dictionary = hangar_tutorial.call("_tutorial_rects")
 		_check("hangar : cibles du tutoriel présentes", hangar_rects.has("grid")

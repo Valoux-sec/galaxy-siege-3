@@ -41,12 +41,12 @@ docs/                         documentation et rapports de validation
 | `DataStore` | chargement et validation des 12 fichiers JSON, puis fusion des overlays `texts_fr.json` et `ui_texts.json` |
 | `Audio` | bus musique/SFX, catalogue, transitions |
 | `Router` | route → `PackedScene`, transitions, historique borné à 32 |
-| `UxState` | état UX persistant (bienvenue, tutoriel, écrans vus), fichier `user://galaxy_siege_ux.json` |
+| `UxState` | état UX persistant (tutoriel du hangar), fichier `user://galaxy_siege_ux.json` |
 
 ### Écrans routés
 
-`main_menu`, `welcome`, `dashboard`, `progress`, `objectives`, `hangar`,
-`map`, `shop`, `settings`, `game`, `trophies`, `winroom`, `craft`, `details`
+`main_menu`, `hangar`, `map`, `shop`, `settings`, `game`, `trophies`,
+`winroom`, `craft`, `details`
 et `records`. `modules` est un laboratoire
 d'inspection ; `viewer`, `render` et `generators` servent aux outils.
 L'écran `details` utilise un décor HD reconstruit (nébuleuse, grille et
@@ -130,23 +130,20 @@ et faisceau cyan/bleu), Riffle rouge-orangé (trame 0), ALIENGUN rouge
 (trame 0), Plasma vert (trame 5) et arme artisanale violette (trame 2). Le feu
 de bouche garde la même famille (trame 0 rouge-orangé, trame 1 bleu).
 
-Le démarrage normal ouvre `welcome` au premier lancement, puis `main_menu`
-quand la bienvenue a été vue. `--welcome`, `--dashboard`, `--progress-screen`,
-`--objectives`, `--hangar`, `--main-menu`, `--trophies`, `--winroom`, `--map`,
-`--shop`, `--settings`, `--details`, `--records`, `--game` et `--craft`
-permettent de cibler un écran.
+Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`, `--trophies`,
+`--winroom`, `--map`, `--shop`, `--settings`, `--details`, `--records`,
+`--game` et `--craft` permettent de cibler un écran.
 
-La refonte UX ajoute quatre écrans en Controls natifs (thème et composants
-`scripts/ux/`) : `welcome` (4 étapes illustrées), `dashboard` (centre de
-contrôle), `progress` (progression réelle) et `objectives` (objectifs
-dynamiques). Leurs textes vivent dans `Data/ux_texts.json` (269 clés EN/FR/RU)
-et leur état dans l'autoload `UxState`. Le tutoriel guidé comporte 4 étapes
-sur le tableau de bord et 7 ou 8 dans le hangar ; il peut être passé puis
-relancé. Les infobulles et badges s'affichent au survol ou en jeu, jamais en
-mode rendu : les 11 rendus de référence restent identiques. Les écrans reprennent les
-coins vifs du design system, ouvrent sur un focus clavier utile et piègent le focus
-pendant le tutoriel modal. Captures avant/après :
-`docs/renders/ux/` (menu et hangar avant, écrans et tutoriels après).
+La refonte UX ajoute le tutoriel guidé du hangar (7 ou 8 étapes), les
+infobulles et les badges d'action. Le hangar reste le centre de commandement :
+Continuer y mène directement (ou le jeu si une récompense attend). Les textes
+vivent dans `Data/ux_texts.json` (84 clés EN/FR/RU) et l'état du tutoriel dans
+l'autoload `UxState`. Les infobulles et badges s'affichent au survol ou en jeu,
+jamais en mode rendu : les 11 rendus de référence restent identiques. Les
+écrans reprennent les coins vifs du design system et ouvrent sur un focus
+clavier utile ; le tutoriel modal piège le focus. Captures avant/après :
+`docs/renders/ux/` (menu et hangar avant, tutoriel et infobulles du hangar
+après).
 
 Hors mode `--headless`, `Router` lance une seule préparation en arrière-plan
 dès que le premier écran s'affiche : `SceneView.prewarm_space_tints()` calcule
@@ -370,7 +367,7 @@ passent, 0 échec.
 | `--verify-game` | 897 |
 | `--verify-farm` | 159 |
 | `--verify-progress` | 308 |
-| `--verify-screens` | 260 |
+| `--verify-screens` | 188 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 113 |
@@ -379,7 +376,7 @@ passent, 0 échec.
 | `--verify-audio` | 110 |
 | `--verify-enemies` | 766 |
 | `--verify-generators` | 93 |
-| **Total** | **3 700** |
+| **Total** | **3 628** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans
@@ -849,9 +846,9 @@ package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
 name='galaxysiegereborn.apk'`, label `Galaxy Siege Reborn`), `apksigner verify`
 (v2 + v3) et `zipalign -c 4` OK. Le contenu embarqué porte 150 scripts `.gdc`,
 29/29 fichiers `Data` identiques aux sources, sans script de test, renderer ni
-`screen_layout_audit` ; il inclut la refonte UX (bienvenue, tableau de bord,
-progression, objectifs, tutoriel, infobulles, accessibilité) et le correctif de
-rendu du terrain. Aucun appareil ou émulateur n'a permis de l'exécuter ; la clé
+`screen_layout_audit` ; il inclut la refonte UX de l'époque (bienvenue, tableau de bord,
+progression, objectifs, tutoriel, infobulles, accessibilité), depuis retirée
+des sources courantes, et le correctif de rendu du terrain. Aucun appareil ou émulateur n'a permis de l'exécuter ; la clé
 reste la clé de test locale.
 
 Un APK universel release `build/android/GalaxySiege3-0.10.0-release.apk`

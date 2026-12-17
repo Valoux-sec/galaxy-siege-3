@@ -26,13 +26,3 @@ static func get_tip(key: String) -> Dictionary:
 		"when": UX_TEXTS.t("UX_TIP_%s_WHEN" % upper),
 		"gain": UX_TEXTS.t("UX_TIP_%s_GAIN" % upper),
 	}
-
-
-static func tooltip_key_for_route(route: String) -> String:
-	if route == "game":
-		return "continue"
-	if route == "progress":
-		return "progress"
-	if route == "hangar" or route == "map" or route == "shop" or route == "craft" or route == "farm":
-		return route
-	return "objectives"

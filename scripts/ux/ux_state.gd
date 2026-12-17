@@ -1,21 +1,19 @@
 extends Node
-## État persistant de l'expérience joueur : bienvenue vue, tutoriel guidé
-## (étape, passé, terminé). Stocké dans un fichier dédié
-## `user://galaxy_siege_ux.json` pour ne pas modifier le schéma du profil
-## `ShipState`. En mode test, le fichier réel n'est jamais lu ni écrit.
+## État persistant de l'expérience joueur : tutoriel guidé (étape, passé,
+## terminé). Stocké dans un fichier dédié `user://galaxy_siege_ux.json` pour
+## ne pas modifier le schéma du profil `ShipState`. En mode test, le fichier
+## réel n'est jamais lu ni écrit.
 
 signal changed
 
 const SAVE_PATH := "user://galaxy_siege_ux.json"
-const SCHEMA := "gs3.ux/1"
-const STAGE_DASHBOARD := "dashboard"
+const SCHEMA := "gs3.ux/2"
 const STAGE_HANGAR := "hangar"
 const STAGE_DONE := "done"
 
-var welcome_seen := false
 var tutorial_done := false
 var tutorial_skipped := false
-var tutorial_stage := STAGE_DASHBOARD
+var tutorial_stage := STAGE_HANGAR
 var tutorial_step := 0
 var _loaded := false
 
@@ -25,10 +23,9 @@ func _ready() -> void:
 
 
 func reset_memory() -> void:
-	welcome_seen = false
 	tutorial_done = false
 	tutorial_skipped = false
-	tutorial_stage = STAGE_DASHBOARD
+	tutorial_stage = STAGE_HANGAR
 	tutorial_step = 0
 
 
@@ -42,7 +39,8 @@ func load_state() -> bool:
 
 func load_from(path: String) -> bool:
 	## Lecture tolérante : un fichier absent ou illisible laisse l'état par
-	## défaut (bienvenue et tutoriel à voir), sans jamais bloquer le jeu.
+	## défaut (tutoriel du hangar à voir), sans jamais bloquer le jeu. Un
+	## ancien état `dashboard` repart au début du tutoriel du hangar.
 	reset_memory()
 	_loaded = true
 	if path.is_empty() or not FileAccess.file_exists(path):
@@ -53,14 +51,22 @@ func load_from(path: String) -> bool:
 		changed.emit()
 		return false
 	var data := parsed as Dictionary
-	welcome_seen = bool(data.get("welcomeSeen", false))
-	tutorial_done = bool(data.get("tutorialDone", false))
-	tutorial_skipped = bool(data.get("tutorialSkipped", false))
-	var stage := str(data.get("tutorialStage", STAGE_DASHBOARD))
-	if stage != STAGE_DASHBOARD and stage != STAGE_HANGAR and stage != STAGE_DONE:
-		stage = STAGE_DASHBOARD
+	var done := bool(data.get("tutorialDone", false))
+	var skipped := bool(data.get("tutorialSkipped", false))
+	var stage := str(data.get("tutorialStage", STAGE_HANGAR))
+	var step := maxi(0, int(data.get("tutorialStep", 0)))
+	if stage == "dashboard" or (stage != STAGE_HANGAR and stage != STAGE_DONE):
+		stage = STAGE_HANGAR
+		step = 0
+	if stage == STAGE_DONE or done:
+		stage = STAGE_DONE
+		done = true
+		skipped = false
+		step = 0
+	tutorial_done = done
+	tutorial_skipped = skipped
 	tutorial_stage = stage
-	tutorial_step = maxi(0, int(data.get("tutorialStep", 0)))
+	tutorial_step = step
 	changed.emit()
 	return true
 
@@ -93,7 +99,6 @@ func save_to(path: String) -> bool:
 func to_json() -> String:
 	return JSON.stringify({
 		"schema": SCHEMA,
-		"welcomeSeen": welcome_seen,
 		"tutorialDone": tutorial_done,
 		"tutorialSkipped": tutorial_skipped,
 		"tutorialStage": tutorial_stage,
@@ -101,35 +106,8 @@ func to_json() -> String:
 	})
 
 
-func needs_welcome() -> bool:
-	return not welcome_seen
-
-
-func mark_welcome_seen() -> void:
-	if welcome_seen:
-		return
-	welcome_seen = true
-	save_state()
-	changed.emit()
-
-
 func tutorial_active() -> bool:
 	return not tutorial_done and not tutorial_skipped
-
-
-func start_tutorial(force: bool = false) -> void:
-	if not force and not tutorial_active():
-		return
-	tutorial_done = false
-	tutorial_skipped = false
-	tutorial_stage = STAGE_DASHBOARD
-	tutorial_step = 0
-	save_state()
-	changed.emit()
-
-
-func replay_tutorial() -> void:
-	start_tutorial(true)
 
 
 func set_tutorial_step(step: int) -> void:
@@ -139,19 +117,14 @@ func set_tutorial_step(step: int) -> void:
 
 
 func advance_tutorial(step_count: int) -> String:
-	## Passe à l'étape suivante. À la fin du tableau de bord, le tutoriel
-	## continue dans le hangar ; à la fin du hangar, il est terminé.
+	## Passe à l'étape suivante ; à la fin du hangar, le tutoriel est terminé.
 	if tutorial_step + 1 < step_count:
 		tutorial_step += 1
 	else:
-		if tutorial_stage == STAGE_DASHBOARD:
-			tutorial_stage = STAGE_HANGAR
-			tutorial_step = 0
-		else:
-			tutorial_done = true
-			tutorial_skipped = false
-			tutorial_stage = STAGE_DONE
-			tutorial_step = 0
+		tutorial_done = true
+		tutorial_skipped = false
+		tutorial_stage = STAGE_DONE
+		tutorial_step = 0
 	save_state()
 	changed.emit()
 	return tutorial_stage
@@ -160,15 +133,6 @@ func advance_tutorial(step_count: int) -> String:
 func skip_tutorial() -> void:
 	tutorial_skipped = true
 	tutorial_done = false
-	save_state()
-	changed.emit()
-
-
-func finish_tutorial() -> void:
-	tutorial_done = true
-	tutorial_skipped = false
-	tutorial_stage = STAGE_DONE
-	tutorial_step = 0
 	save_state()
 	changed.emit()
 

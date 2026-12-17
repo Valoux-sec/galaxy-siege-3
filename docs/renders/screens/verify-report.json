@@ -1,12 +1,12 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 260,
+  "checks": 188,
   "failures": [],
   "cases": [
     {
       "case": "routes",
-      "checks": 27,
+      "checks": 19,
       "ok": true
     },
     {
@@ -76,17 +76,17 @@
     },
     {
       "case": "modèle UX",
-      "checks": 23,
+      "checks": 7,
       "ok": true
     },
     {
       "case": "état UX et tutoriel",
-      "checks": 13,
+      "checks": 10,
       "ok": true
     },
     {
       "case": "écrans UX",
-      "checks": 57,
+      "checks": 12,
       "ok": true
     }
   ]

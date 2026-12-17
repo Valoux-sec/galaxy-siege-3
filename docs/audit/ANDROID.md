@@ -33,8 +33,9 @@ l'AAB release `build/android/GalaxySiegeReborn-0.10.0-release.aab` (package
 `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`) est exporté le
 17 décembre 2026 par `tools/export_android_aab.sh` avec cette clé, le code de
 version 1002 (1001 était déjà utilisé sur Google Play), les correctifs
-courants (dont le rendu du terrain) et la refonte UX (bienvenue, tableau de
-bord, progression, objectifs, tutoriel, infobulles, accessibilité). L'ancien
+courants (dont le rendu du terrain) et la refonte UX de l'époque (bienvenue,
+tableau de bord, progression, objectifs, tutoriel, infobulles, accessibilité),
+depuis retirée des sources courantes. L'ancien
 AAB release `build/android/GalaxySiege3-0.10.0-release.aab` et son APK
 universel `build/android/GalaxySiege3-0.10.0-release.apk` (package
 `voidframe.apk`) sont conservés comme artefacts de la passe précédente, avec

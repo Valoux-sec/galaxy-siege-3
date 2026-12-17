@@ -19,7 +19,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests** : 14 suites, 3 700 contrôles, aucun échec ; 128/128 niveaux audités ; comparaison visuelle 11/11. Les détails sont au §13.
+- **Les suites de tests** : 14 suites, 3 628 contrôles, aucun échec ; 128/128 niveaux audités ; comparaison visuelle 11/11. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -850,7 +850,7 @@ L'APK présent (`build/android/GalaxySiege3-0.10.0.apk`, 1er décembre 2026) est
 
 Le 15 décembre 2026, une nouvelle clé de test locale créée hors dépôt a permis d'exporter `build/android/GalaxySiege3-0.10.0-release.aab`, réexporté le 16 décembre 2026 avec les correctifs courants et le code de version 1001 (`1000` déjà utilisé sur Google Play) : 204 013 934 o, SHA-256 `261156ccf31e94e77e11c44bec5479801de6072f01ed6b547d10942a9c252efd`, package `voidframe.apk` ; contrôlé statiquement (`bundletool`, `jarsigner`, `apksigner` sur l'APK universel dérivé) et sans scripts de test ; il n'a pas été testé sur appareil et n'a pas encore été soumis à Google Play. Les artefacts historiques du 1er décembre conservent `com.myplayyard.gs3.reconstruction`. La clé perdue de l'APK du 1er décembre n'est pas remplacée : la nouvelle clé de test ne peut pas mettre à jour une installation signée avec l'ancienne. Un APK universel release `GalaxySiege3-0.10.0-release.apk` (304 237 280 o, SHA-256 `8e35680ba5858e2dbbb7cd13dbd8ded4eb9401b19d364fc5360bac412789c166`, package `voidframe.apk`) est aussi dérivé de cet AAB le 16 décembre 2026 avec `bundletool` et signé avec la même clé de test locale, pour tester l'installation hors Play Console ; il est contrôlé statiquement et n'a pas été installé sur appareil.
 
-Le 17 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de la nouvelle fiche Google Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 523 o, SHA-256 `407321ce9349db7e2cbc6e8b02f33237921c93d37f504568e9e223a62200b58b`, package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, code de version 1002, `1001` étant déjà utilisé sur Google Play). Il inclut les correctifs courants, la refonte UX (bienvenue, tableau de bord, progression, objectifs, tutoriel, infobulles, accessibilité) et le rendu du terrain ; il est signé avec la même clé de test locale, sans scripts de test, et contrôlé statiquement (`bundletool`, `jarsigner`, `apksigner` v2 + v3 et `aapt` sur l'APK universel dérivé) ; il n'a pas été testé sur appareil et n'a pas encore été soumis à Google Play.
+Le 17 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de la nouvelle fiche Google Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (204 219 523 o, SHA-256 `407321ce9349db7e2cbc6e8b02f33237921c93d37f504568e9e223a62200b58b`, package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, code de version 1002, `1001` étant déjà utilisé sur Google Play). Il inclut les correctifs courants, la refonte UX de l'époque (bienvenue, tableau de bord, progression, objectifs, tutoriel, infobulles, accessibilité), depuis retirée des sources courantes, et le rendu du terrain ; il est signé avec la même clé de test locale, sans scripts de test, et contrôlé statiquement (`bundletool`, `jarsigner`, `apksigner` v2 + v3 et `aapt` sur l'APK universel dérivé) ; il n'a pas été testé sur appareil et n'a pas encore été soumis à Google Play.
 
 ---
 
@@ -865,7 +865,7 @@ Le 17 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de 
 | `--verify-game` | 897 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu, objets et butin hors des bordures rocheuses |
 | `--verify-farm` | 159 | Faille, banque, extraction |
 | `--verify-progress` | 308 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 260 | routes, scènes, transitions, fond d'accueil, fiche de planète, nébuleuse seedée, équipage, corps et bras d'aliens, rectangles synchronisés, aperçu éditeur, audit strict multilingue EN/FR/RU des écrans localisés (156 clés couvertes par langue, débordements, troncatures et collisions contrôlés), tuiles de décor (raccord de `Space_StarF`, découpage au cadre de `l1`, `l2` et grille) et aperçus des cartes de la boutique (art présent et contenu dans la vignette pour tous les types), refonte UX (bienvenue, tableau de bord, progression, objectifs, tutoriel, infobulles, 269 clés UX EN/FR/RU) |
+| `--verify-screens` | 188 | routes, scènes, transitions, fond d'accueil, fiche de planète, nébuleuse seedée, équipage, corps et bras d'aliens, rectangles synchronisés, aperçu éditeur, audit strict multilingue EN/FR/RU des écrans localisés (156 clés couvertes par langue, débordements, troncatures et collisions contrôlés), tuiles de décor (raccord de `Space_StarF`, découpage au cadre de `l1`, `l2` et grille) et aperçus des cartes de la boutique (art présent et contenu dans la vignette pour tous les types), tutoriel du hangar, infobulles et badges (84 clés UX EN/FR/RU) |
 | `--verify-ui-geometry` | 69 | géométrie des écrans, zones |
 | `--verify-modules` | 45 | types, niveaux, boutons, stats, libellés d'aperçu |
 | `--verify-map-nav` | 113 | 128 nœuds, verrous, liens, navigation, parallaxe, bouton info et retour de fiche |
@@ -875,7 +875,7 @@ Le 17 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de 
 | `--verify-enemies` | 766 | formules, vagues, boss, espion, ciblage |
 | `--verify-generators` | 93 | textures, aliens, modules, roquettes |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **3 700** | **aucun échec** |
+| **Total** | **3 628** | **aucun échec** |
 
 `--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans le total.
 
@@ -1019,7 +1019,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **complète fonctionnellement** au 15 décembre 2026 : 11 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, reset final, animations de trophées et d'atelier, carte à défilement continu, modules 11–20 des armes, rayons et bras du boss alignés AS3 (oscillation lente des faisceaux) et sauvegarde robuste. Les 14 suites passent (3 700 contrôles), les 128 niveaux sont audités (1 408 contrôles) et la comparaison visuelle stricte donne 11/11.
+La reconstruction est **complète fonctionnellement** au 15 décembre 2026 : 11 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, reset final, animations de trophées et d'atelier, carte à défilement continu, modules 11–20 des armes, rayons et bras du boss alignés AS3 (oscillation lente des faisceaux) et sauvegarde robuste. Les 14 suites passent (3 628 contrôles), les 128 niveaux sont audités (1 408 contrôles) et la comparaison visuelle stricte donne 11/11.
 
 Les écarts restants sont **les services Google Play/IAP**, la couverture complète EN/FR/RU, les timelines Flash et textes bitmap d'origine, certaines animations et le rendu temporel du boss sans vidéo de référence, le menu de pause/tutoriels d'origine et la validation Android sur appareil réel. La recette humaine complète reste à jouer (voir `audit/RECETTE.md`).
 

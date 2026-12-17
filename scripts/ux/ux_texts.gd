@@ -1,6 +1,6 @@
 extends RefCounted
-## Textes de l'expérience joueur (bienvenue, tableau de bord, progression,
-## objectifs, tutoriel, infobulles). Fichier séparé de Data/ui_texts.json pour
+## Textes de l'expérience joueur (tutoriel du hangar, infobulles).
+## Fichier séparé de Data/ui_texts.json pour
 ## ne pas modifier les compteurs des écrans existants. Trois langues alignées :
 ## default (EN), fr, ru.
 
