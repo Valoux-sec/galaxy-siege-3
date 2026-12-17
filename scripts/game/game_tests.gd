@@ -3311,6 +3311,7 @@ func _test_assets() -> void:
 		rocket_visual_ok, rocket_visual_report)
 	var base_visual_ok := true
 	var base_visual_report := ""
+	var base_reference_alpha := PackedByteArray()
 	for level in range(1, 11):
 		var visual_base_tex := HangarAssets.rocket_base_art(level)
 		if visual_base_tex == null:
@@ -3318,6 +3319,7 @@ func _test_assets() -> void:
 			base_visual_report += "%d:nul " % level
 			continue
 		var base_visual_image := visual_base_tex.get_image()
+		base_visual_image.convert(Image.FORMAT_RGBA8)
 		var base_visual_width := base_visual_image.get_width()
 		var base_visual_height := base_visual_image.get_height()
 		var base_corners_clear: bool = base_visual_image.get_pixel(0, 0).a <= 0.1 \
@@ -3326,6 +3328,11 @@ func _test_assets() -> void:
 			and base_visual_image.get_pixel(base_visual_width - 1, base_visual_height - 1).a <= 0.1
 		var base_green_pixels := 0
 		var base_gold_pixels := 0
+		var base_data := base_visual_image.get_data()
+		var base_alpha := PackedByteArray()
+		base_alpha.resize(base_visual_width * base_visual_height)
+		for index in range(base_alpha.size()):
+			base_alpha[index] = base_data[index * 4 + 3]
 		for y in range(base_visual_height):
 			for x in range(base_visual_width):
 				var base_color := base_visual_image.get_pixel(x, y)
@@ -3336,14 +3343,81 @@ func _test_assets() -> void:
 				if base_color.r > 0.706 and base_color.g > 0.51 and base_color.b < 0.47 \
 						and base_color.r > base_color.b + 0.314:
 					base_gold_pixels += 1
-		var expected_green := level >= 2
+		var silhouette_same := true
+		if level == 1:
+			base_reference_alpha = base_alpha
+		elif base_alpha != base_reference_alpha:
+			silhouette_same = false
+		var expected_green := level >= 2 and level < 10
 		var expected_gold := level >= 10
-		if not base_corners_clear or (base_green_pixels > 0) != expected_green \
+		if not base_corners_clear or not silhouette_same \
+				or (base_green_pixels > 0) != expected_green \
 				or (base_gold_pixels > 0) != expected_gold:
 			base_visual_ok = false
-			base_visual_report += "%d:coins=%s vert=%d or=%d " % [
-				level, base_corners_clear, base_green_pixels, base_gold_pixels]
-	_check("boîtiers HD : liseré vert dès le niveau 2, or au niveau 10",
+			base_visual_report += "%d:coins=%s pince=%s vert=%d or=%d " % [
+				level, base_corners_clear, silhouette_same, base_green_pixels, base_gold_pixels]
+	# Vérifie aussi les PNG source 1024 × 1024 : hors du liseré (et de son
+	# contour d'un pixel), chaque boîtier 2 à 10 est identique au niveau 1,
+	# sans plaque ni évent, et son alpha est le même partout.
+	var base_source_ok := true
+	var base_source_report := ""
+	var base_source_image := Image.load_from_file(ProjectSettings.globalize_path(
+		HangarAssets.ROCKET_BASE_OVERRIDE_PATH))
+	var base2_source_image := Image.load_from_file(ProjectSettings.globalize_path(
+		HangarAssets.ROCKET_BASE_LEVEL_PATH % 2))
+	if base_source_image == null or base_source_image.is_empty() \
+			or base2_source_image == null or base2_source_image.is_empty():
+		base_source_ok = false
+		base_source_report = "source absente "
+	else:
+		base_source_image.convert(Image.FORMAT_RGBA8)
+		base2_source_image.convert(Image.FORMAT_RGBA8)
+		var source_width := base_source_image.get_width()
+		var source_height := base_source_image.get_height()
+		var base_source_data := base_source_image.get_data()
+		var base2_source_data := base2_source_image.get_data()
+		var rim_mask := PackedByteArray()
+		rim_mask.resize(source_width * source_height)
+		for y in range(1, source_height - 1):
+			for x in range(1, source_width - 1):
+				var source_offset := (y * source_width + x) * 4
+				if base2_source_data[source_offset + 3] > 128 \
+						and base2_source_data[source_offset + 1] > base2_source_data[source_offset] + 25 \
+						and base2_source_data[source_offset + 1] > base2_source_data[source_offset + 2] + 25:
+					for dy in range(-1, 2):
+						for dx in range(-1, 2):
+							rim_mask[(y + dy) * source_width + x + dx] = 1
+		var rim_pixels: Array[int] = []
+		for index in range(rim_mask.size()):
+			if rim_mask[index] == 1:
+				rim_pixels.append(index)
+		for level in range(2, 11):
+			var level_source := Image.load_from_file(ProjectSettings.globalize_path(
+				HangarAssets.ROCKET_BASE_LEVEL_PATH % level))
+			if level_source == null or level_source.is_empty() \
+					or level_source.get_size() != base_source_image.get_size():
+				base_source_ok = false
+				base_source_report += "%d:source " % level
+				continue
+			level_source.convert(Image.FORMAT_RGBA8)
+			var level_data := level_source.get_data()
+			var masked_data := level_data.duplicate()
+			var alpha_same := true
+			for pixel_index in rim_pixels:
+				var rim_offset := pixel_index * 4
+				if level_data[rim_offset + 3] != base_source_data[rim_offset + 3]:
+					alpha_same = false
+				masked_data[rim_offset] = base_source_data[rim_offset]
+				masked_data[rim_offset + 1] = base_source_data[rim_offset + 1]
+				masked_data[rim_offset + 2] = base_source_data[rim_offset + 2]
+				masked_data[rim_offset + 3] = base_source_data[rim_offset + 3]
+			if not alpha_same or masked_data != base_source_data:
+				base_source_ok = false
+				base_source_report += "%d:hors-liseré " % level
+	if not base_source_ok:
+		base_visual_ok = false
+		base_visual_report += base_source_report
+	_check("boîtiers HD : même silhouette de pince que le niveau 1, liseré vert aux niveaux 2 à 9, or au niveau 10",
 		base_visual_ok, base_visual_report)
 	# Positions mesurées sur les PNG HD recadrés (pixels source depuis le bord
 	# gauche) : la table fixe évite une analyse d'image au premier tir.

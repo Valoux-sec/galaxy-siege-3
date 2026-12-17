@@ -47,12 +47,16 @@ NOTES = {
         "Le module garde le châssis de base et un boîtier de roquette\n"
         "(`assets/sprites/roquette_base.png` au niveau 1, `roquette_base2.png` à\n"
         "`roquette_base10.png` aux niveaux 2 à 10, niveau 10 réutilisé aux niveaux 11\n"
-        "à 20), qui sert de sur-module et tourne avec la roquette chargée. La roquette\n"
+        "à 20), même silhouette de pince que le niveau 1 avec un liseré vert aux\n"
+        "niveaux 2 à 9 et or au niveau 10, sans plaques ni évents ; il sert de\n"
+        "sur-module et tourne avec la roquette chargée. La roquette\n"
         "chargée utilise le PNG HD du niveau (`assets/sprites/roquette_niveau1.png` à\n"
         "`roquette_niveau10.png`) ; les niveaux 11 à 20 réutilisent le niveau 10, comme\n"
-        "les dix trames d'origine. En vol, la flamme des niveaux 2 à 10 est un calque\n"
-        "HD séparé (`assets/sprites/roquette_flamme.png`) ; le niveau 1 n'en a pas. La\n"
-        "roquette ne subit pas le recul du tir."
+        "les dix trames d'origine. Elle est réduite à 28 px de long (28 × 7 à 28 × 9)\n"
+        "pour tenir entre les pinces du boîtier de 34 px, comme `Module_rock` (20 px)\n"
+        "sur `ModuleT_rocket` (24 px) dans l'original. En vol, la flamme des niveaux 2\n"
+        "à 10 est un calque HD séparé (`assets/sprites/roquette_flamme.png`) ; le\n"
+        "niveau 1 n'en a pas. La roquette ne subit pas le recul du tir."
     ),
 }
 

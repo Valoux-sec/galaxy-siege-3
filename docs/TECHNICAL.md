@@ -114,8 +114,9 @@ Les roquettes (type 30) ont leur PNG HD aux niveaux 1 à 10
 `HangarAssets.rocket_art()` ; les niveaux 11 à 20 réutilisent le niveau 10,
 comme les dix trames de l'original. Le boîtier `module_roquette` suit le
 niveau : `roquette_base.png` au niveau 1, `roquette_base2.png` à
-`roquette_base10.png` aux niveaux 2 à 10 (même silhouette, liseré vert,
-blindages, évents, or au niveau 10), niveau 10 réutilisé au-delà, chargé par
+`roquette_base10.png` aux niveaux 2 à 10 (même silhouette de pince que le
+niveau 1, liseré vert aux niveaux 2 à 9, liseré or au niveau 10, sans plaques
+ni évents), niveau 10 réutilisé au-delà, chargé par
 `HangarAssets.rocket_base_art(level)`. La roquette chargée sur le module est
 réduite à 28 px de long (28 × 7 à 28 × 9) pour tenir entre les pinces du
 boîtier de 34 px, comme `Module_rock` (20 px) sur `ModuleT_rocket` (24 px)

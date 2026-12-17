@@ -88,7 +88,9 @@ Les armes 10, 15 et 30 sont calculées jusqu'au niveau 20, plafond d'`AwardRecor
 Le module garde le châssis de base et un boîtier de roquette
 (`assets/sprites/roquette_base.png` au niveau 1, `roquette_base2.png` à
 `roquette_base10.png` aux niveaux 2 à 10, niveau 10 réutilisé aux niveaux 11
-à 20), qui sert de sur-module et tourne avec la roquette chargée. La roquette
+à 20), même silhouette de pince que le niveau 1 avec un liseré vert aux
+niveaux 2 à 9 et or au niveau 10, sans plaques ni évents ; il sert de
+sur-module et tourne avec la roquette chargée. La roquette
 chargée utilise le PNG HD du niveau (`assets/sprites/roquette_niveau1.png` à
 `roquette_niveau10.png`) ; les niveaux 11 à 20 réutilisent le niveau 10, comme
 les dix trames d'origine. Elle est réduite à 28 px de long (28 × 7 à 28 × 9)

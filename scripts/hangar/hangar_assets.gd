@@ -46,8 +46,9 @@ const CABIN_ART_ROTATION := PI / 2.0
 # PNG HD, recadré sur ses pixels opaques sans réduction ni mipmaps (comme les
 # autres sprites 2D du hangar).
 const ROCKET_BASE_OVERRIDE_PATH := "res://assets/sprites/roquette_base.png"
-# Boîtiers HD des niveaux 2 à 10 : même silhouette que le boîtier fourni, avec
-# des améliorations progressives (liseré vert, blindages, évents, or au 10).
+# Boîtiers HD des niveaux 2 à 10 : même silhouette de pince que le boîtier
+# fourni, avec un liseré vert aux niveaux 2 à 9 et or au niveau 10, sans
+# plaques ni évents.
 const ROCKET_BASE_LEVEL_PATH := "res://assets/sprites/roquette_base%d.png"
 # Le boîtier rouge fourni débordait largement du châssis 52 x 50 à 48 x 46 :
 # les deux ailes rouges sortaient du cadre et mangeaient tout le module. Il est

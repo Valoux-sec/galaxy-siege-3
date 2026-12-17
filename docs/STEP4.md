@@ -454,7 +454,7 @@ Les 30 captures de `--render-game` sont dans `docs/renders/game/` :
 - `weapon-rocket-flight.png` — projectile complet en vol, module vide
   pendant la première moitié de la recharge ;
 - `weapon-rocket-level10.png` — roquette et boîtier HD de niveau 10 chargés
-  sur le module (liseré vert, bandes dorées) ;
+  sur le module (liseré or) ;
 - `weapon-rocket-level10-flight.png` — projectile HD de niveau 10 en vol avec
   sa flamme séparée ;
 - `weapon-rocket-level7-flight.png` — projectile HD de niveau 7 à pointe
