@@ -1,0 +1,29 @@
+{
+  "skills": {
+    "frontend-ui-engineering": {
+      "commit": "2f602974951250f2e4273d23eeec323e46cce90f",
+      "computedHash": "4798cd69956a47e4d5dc97bf61b405b7bb0cb7b9bcc6bb1d2986399ebb40fb27",
+      "installMode": "copy",
+      "skillPath": "skills/frontend-ui-engineering/SKILL.md",
+      "source": "mydsoftware/freebuff-skills",
+      "sourceType": "github"
+    },
+    "game-ux-ui-design": {
+      "commit": "b13b9cb70b1b5a906c0eec6cd7054e2df4a1337b",
+      "computedHash": "85d9a69eec2c46479c0db8a9421486c172243d8ce29865fd62e0001a8ffd5346",
+      "installMode": "copy",
+      "skillPath": ".claude/skills/game-ux-ui-design/SKILL.md",
+      "source": "SillyToolValley/game-ux-ui-skill",
+      "sourceType": "github"
+    },
+    "scenario-godot-ui": {
+      "commit": "ba5474f9524b504f77834029e88bc6eac863325d",
+      "computedHash": "1bfe6d51bf3f1e70a8db857c5376c5599c88366bba912e1ba69d8edb39b9a968",
+      "installMode": "copy",
+      "skillPath": "skills/game-engines/godot/scenario-godot-ui/SKILL.md",
+      "source": "scenario-labs/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
