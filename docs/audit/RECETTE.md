@@ -19,19 +19,19 @@ couvre déjà et ce qu'elle ne remplace pas.
 
 | # | Étape | Résultat manuel (15 déc. 2026) | Couverture automatisée disponible |
 | ---: | --- | --- | --- |
-| 1 | Démarrage → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (188 contrôles), captures et comparaison statique 11/11 |
+| 1 | Démarrage → vidéo de chargement → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (205 contrôles), captures et comparaison statique 11/11 |
 | 2 | Menu → hangar : modules, glisser-déposer, achat/vente, amélioration | **Non joué** | `--verify-hangar-ui` (351), `--verify-ship` (194), `--verify-modules` (45) |
 | 3 | Hangar → carte : défilement, sélection, verrouillage, fiche `details` | **Non joué** | `--verify-map-nav` (113), `--verify-progress` (308), `--verify-screens` |
 | 4 | Carte → partie (`level1`) : pilotage, carburant, armes, ennemis, boss | **Non joué** | `--verify-game` (897), `--verify-enemies` (766), audit 128/128 |
 | 5 | Victoire (cœur détruit) et défaite (dernière cabine détruite) | **Non joué** | `--verify-game` (897), `--verify-crystal-return` (271), audit 128/128 par projectile réel |
 | 6 | Récompense : choix, crédit des cristaux/modules, retour carte | **Non joué** | `--verify-reward-recovery` (64), `--verify-crystal-return` (271), `--verify-game` |
 | 7 | Sauvegarde : fermeture, `.bak`, corruption volontaire, reprise | **Non joué** | `--verify-progress` (308), `--verify-crystal-return` (271), `--verify-reward-recovery` (64) |
-| 8 | Écrans annexes : boutique, atelier, trophées, records, réglages, winroom | **Non joué** | `--verify-screens` (188), `--verify-ui-geometry` (69), `--verify-audio` (110) |
-| 9 | Fin de partie : défaite puis nouvelle partie, fermeture/réouverture | **Non joué** | `--verify-reward-recovery` (64), `--verify-screens` (188) |
+| 8 | Écrans annexes : boutique, atelier, trophées, records, réglages, winroom | **Non joué** | `--verify-screens` (205), `--verify-ui-geometry` (69), `--verify-audio` (110) |
+| 9 | Fin de partie : défaite puis nouvelle partie, fermeture/réouverture | **Non joué** | `--verify-reward-recovery` (64), `--verify-screens` (205) |
 | 10 | Android réel : installation, tactile, paysage, pause/reprise, mémoire | **Non exécuté** | aucun appareil (`adb devices` vide), hyperviseur indisponible |
 
-Total des rapports au 17 décembre 2026 : **14 suites, 3 628 contrôles, 0 échec**
-(suites jeu et audio rejouées le 17 décembre, les autres rapports datent du 16 ou du 17 décembre)
+Total des rapports au 17 décembre 2026 : **14 suites, 3 645 contrôles, 0 échec**
+(suites jeu, audio et écrans rejouées le 17 décembre, les autres rapports datent du 16 ou du 17 décembre)
 (rapports dans `docs/renders/**/*-report.json`) ; audit des 128 niveaux :
 **1 408 contrôles, 0 échec** ; comparaison visuelle stricte : **11/11** à écart
 nul. Voir [`TECHNICAL.md`](../TECHNICAL.md) §4 et [`GAMEPLAY.md`](GAMEPLAY.md).
@@ -40,6 +40,8 @@ nul. Voir [`TECHNICAL.md`](../TECHNICAL.md) §4 et [`GAMEPLAY.md`](GAMEPLAY.md).
 
 - le ressenti réel des contrôles clavier/souris/tactile et de la caméra ;
 - la lisibilité des textes, boutons et HUD aux résolutions usuelles ;
+- la lecture de la vidéo de chargement puis le passage au menu (fin naturelle,
+  clic, touche ou Retour Android) ;
 - la compréhension des écrans sans connaître les tests (menu, hangar, carte,
   boutique, atelier, trophées, records, `details`, réglages, `winroom`) ;
 - le déroulé complet sans blocage : `menu → hangar → carte → partie →

@@ -54,7 +54,7 @@ absent/non conforme, **NV** non vérifiable.
 | F26 | Audio : 62 MP3, musiques, effets, volumes | 110 contrôles, catalogue et associations AS3 | **P** (pas d'écoute intégrale) |
 | F27 | Graphismes, animations, effets | 11 comparaisons statiques, 766 PNG, captures | **P** (runtime non comparé image par image) |
 | F28 | HUD de partie | captures jeu, contrôles de ressources graphiques | **P** |
-| F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, auto-scroll, étoiles, son 1 et notification, 188 contrôles écran | **P** (notification Android physique non testée) |
+| F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, auto-scroll, étoiles, son 1 et notification, 205 contrôles écran | **P** (notification Android physique non testée) |
 | F30 | Achats intégrés, paquets de cristaux | volontairement absents | **NC** |
 | F31 | Niveaux de modules 11–20 | 1–20 pour les armes 10/15/30 (plafond 20), 1–38 pour le module fabriqué 50 ; autres types à 10 maximum (grappin relevé de 3 à 10), récompenses 3 pour `57`, 2 pour `55`, 1 pour `56` ; 45 contrôles modules | **C** (règles AS3) |
 | F32 | Langues EN/FR/RU | 143 textes par langue + 156 libellés UI EN/FR/RU (`Data/ui_texts.json`) ; sélecteur menu et réglages, boutique, records, victoire, Faille et portail couverts ; `--verify-screens` contrôle en strict les écrans localisés dans les trois langues (débordements, troncatures, collisions) et les 156 clés couvertes par langue ; hangar et atelier partiellement codés en dur | **P** |

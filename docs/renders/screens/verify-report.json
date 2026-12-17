@@ -1,17 +1,22 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 188,
+  "checks": 205,
   "failures": [],
   "cases": [
     {
       "case": "routes",
-      "checks": 19,
+      "checks": 21,
       "ok": true
     },
     {
       "case": "layout",
       "checks": 4,
+      "ok": true
+    },
+    {
+      "case": "loading",
+      "checks": 15,
       "ok": true
     },
     {

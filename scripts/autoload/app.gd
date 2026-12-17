@@ -79,6 +79,7 @@ var render_progress := false
 var settings := false
 var verify_audio := false
 var progress_output := "docs/renders/progress"
+var loading := false
 var main_menu := false
 var trophies := false
 var winroom := false
@@ -222,6 +223,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			verify_progress = true
 		elif arg == "--settings":
 			settings = true
+		elif arg == "--loading":
+			loading = true
 		elif arg == "--main-menu":
 			main_menu = true
 		elif arg == "--trophies":

@@ -45,8 +45,8 @@ docs/                         documentation et rapports de validation
 
 ### Écrans routés
 
-`main_menu`, `hangar`, `map`, `shop`, `settings`, `game`, `trophies`,
-`winroom`, `craft`, `details`
+`loading` (vidéo de chargement), `main_menu`, `hangar`, `map`, `shop`,
+`settings`, `game`, `trophies`, `winroom`, `craft`, `details`
 et `records`. `modules` est un laboratoire
 d'inspection ; `viewer`, `render` et `generators` servent aux outils.
 L'écran `details` utilise un décor HD reconstruit (nébuleuse, grille et
@@ -130,9 +130,15 @@ et faisceau cyan/bleu), Riffle rouge-orangé (trame 0), ALIENGUN rouge
 (trame 0), Plasma vert (trame 5) et arme artisanale violette (trame 2). Le feu
 de bouche garde la même famille (trame 0 rouge-orangé, trame 1 bleu).
 
-Le démarrage normal ouvre `main_menu`. `--hangar`, `--main-menu`, `--trophies`,
-`--winroom`, `--map`, `--shop`, `--settings`, `--details`, `--records`,
-`--game` et `--craft` permettent de cibler un écran.
+Le démarrage normal lit la vidéo de chargement (`assets/video/loading.ogv`,
+convertie du `loading.mp4` fourni car Godot 4.7 ne lit que Theora/Ogg), puis
+ouvre `main_menu` ; un clic, un appui tactile, une touche ou Retour passe la
+vidéo après 0,35 s. Conversion reproductible :
+`ffmpeg -i S:/loading.mp4 -map 0:v:0 -map 0:a:0 -c:v libtheora -q:v 6 -c:a libvorbis -q:a 5 -ar 48000 assets/video/loading.ogv`.
+Le splash Godot est désactivé (`boot_splash/show_image=false`, presets Android
+`disable_godot_boot_splash=true`). `--loading`, `--hangar`, `--main-menu`,
+`--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--details`,
+`--records`, `--game` et `--craft` permettent de cibler un écran.
 
 La refonte UX ajoute le tutoriel guidé du hangar (7 ou 8 étapes), les
 infobulles et les badges d'action. Le hangar reste le centre de commandement :
@@ -367,7 +373,7 @@ passent, 0 échec.
 | `--verify-game` | 897 |
 | `--verify-farm` | 159 |
 | `--verify-progress` | 308 |
-| `--verify-screens` | 188 |
+| `--verify-screens` | 205 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 113 |
@@ -376,7 +382,7 @@ passent, 0 échec.
 | `--verify-audio` | 110 |
 | `--verify-enemies` | 766 |
 | `--verify-generators` | 93 |
-| **Total** | **3 628** |
+| **Total** | **3 645** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans

@@ -33,12 +33,18 @@ Windows complètes, exclusions des tests et outils de développement) :
   15 décembre 2026 donnent **14 suites, 3 495 contrôles, 0 échec** ; les suites
   ciblées rejouées les 16 et 17 décembre 2026 (`--verify-progress`,
   `--verify-crystal-return`, `--verify-hangar-ui` et `--verify-farm` le 16 ;
-  `--verify-game`, `--verify-audio` et `--verify-farm` le 17) portent le
-  total des rapports à **3 628 contrôles, 0 échec** ;
+  `--verify-game`, `--verify-audio` et `--verify-farm` le 17, puis
+  `--verify-screens` le 17 pour l'écran de chargement vidéo) portent le
+  total des rapports à **3 645 contrôles, 0 échec** ;
   `--audit-levels` **128/128** (1 408 contrôles) ; comparaison visuelle stricte
   **11/11** (`ok`/`rawOk`, zones portrait vérifiées par
   `tools/check_visual_guard.py`) ; `python tools/check_docs.py` et
   `python tools/check_counters.py` passent.
+- **Écran de chargement vidéo** : ajouté aux sources le 17 décembre 2026
+  (`assets/video/loading.ogv` dérivé de `S:/loading.mp4`, splash Godot
+  désactivé, `--verify-screens` à 205 contrôles, capture source et passage au
+  menu après 10 s vérifiés) ; il n'est pas encore dans `GalaxySiege3.exe` ni
+  dans les APK/AAB présents.
 - **Android** : l'APK et l'AAB historiques de `build/android/` datent du
   1er décembre 2026 et n'ont pas été modifiés ; un nouvel AAB release
   `build/android/GalaxySiege3-0.10.0-release.aab` (204 013 934 o, SHA-256
@@ -288,7 +294,7 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 17 décembre 2026** : 14 suites, 3 628 contrôles, 0 échec
+**État courant au 17 décembre 2026** : 14 suites, 3 645 contrôles, 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
 visuelle stricte 11/11 sans zone ignorée ; AAB et APK release du 16 décembre
 2026 (package `voidframe.apk`) et APK/AAB historiques du 1er décembre 2026

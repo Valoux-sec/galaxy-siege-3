@@ -2,8 +2,8 @@ extends Control
 ## Point d'entrée : vérification des données, rendu CLI, ou jeu jouable.
 ##
 ## Les modes CLI restent disponibles pour les contrôles de régression. Une
-## exécution normale (Windows/Android) démarre sur le hangar ; le viewer de
-## référence reste accessible avec `--viewer`.
+## exécution normale (Windows/Android) lit la vidéo de chargement puis ouvre le
+## menu principal ; le viewer de référence reste accessible avec `--viewer`.
 
 const BACK_DEBOUNCE_MSEC := 250
 ## Échéance du rendu enfant : un pilote figé ne doit pas bloquer le parent.
@@ -193,6 +193,12 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
+	if App.loading:
+		if not Router.goto("loading"):
+			push_error("[Main] impossible d'ouvrir l'écran de chargement")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
 	if App.main_menu:
 		if not Router.goto("main_menu"):
 			push_error("[Main] impossible d'ouvrir le menu principal")
@@ -249,16 +255,19 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
-	# Exécution normale : le menu principal ; Continuer ouvre le hangar (ou le
-	# jeu si une récompense attend), avec la sauvegarde ou une progression neuve.
+	# Exécution normale : la vidéo de chargement puis le menu principal ;
+	# Continuer ouvre le hangar (ou le jeu si une récompense attend), avec la
+	# sauvegarde ou une progression neuve.
 	# Sur ordinateur, ouvrir la fenêtre agrandie : le cadrage remplit alors
 	# l'écran au lieu de rester une fenêtre 1280 x 720. Les modes CLI et les
 	# captures gardent leur résolution demandée.
 	if OS.has_feature("pc") and App.capture_ui.is_empty() \
 			and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
-	if not Router.goto("main_menu"):
-		push_error("[Main] impossible d'ouvrir le menu principal")
+	if not Router.goto("loading"):
+		push_error("[Main] impossible d'ouvrir l'écran de chargement")
+		if not Router.goto("main_menu"):
+			push_error("[Main] impossible d'ouvrir le menu principal")
 
 	if not App.capture_ui.is_empty():
 		_capture_ui.call_deferred()

@@ -10,7 +10,7 @@ Catégories : **B** bloquant, **D** différence importante avec l'original,
 
 | ID | Cat. | Description | Correction | Résultat |
 | --- | :---: | --- | --- | --- |
-| STEP10-01 | D | Menu principal absent | route `main_menu`, écran `scenes/main_menu.tscn`, overlay à quatre boutons | route par défaut, 4 boutons, captures, contrôles écran |
+| STEP10-01 | D | Menu principal absent | route `main_menu`, écran `scenes/main_menu.tscn`, overlay à quatre boutons | route après l'écran de chargement vidéo, 4 boutons, captures, contrôles écran |
 | STEP10-02 | D | Écran des trophées absent | `scenes/trophies.tscn`, sélection, compteurs, défilement, description | 5 noms, `WINNER` sélectionné, bornes testées, capture |
 | STEP10-03 | D | Écran final absent | route `winroom`, affichage final, validation `WINNER`, retour menu | capture du binaire, `WINNER` validé |
 | STEP10-04 | D | `SAVE20` validé au premier sauvetage | compteur `achievementCounts`, seuil 10, compteur figé | 0/10 à 9, validé à 10 |

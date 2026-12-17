@@ -167,6 +167,8 @@ tenté.
 - les performances, la mémoire, la chauffe et la batterie ;
 - le comportement de l'installation de l'APK de test sur Android 15/16 ;
 - le placement réel du HUD autour de l'encoche et des coins arrondis.
+- l'écran de chargement vidéo (Theora) et le splash Godot désactivé dans les
+  presets ne sont pas encore dans l'AAB release présent du 17 décembre 2026.
 
 La logique de sauvegarde Android est testée sous Windows via Godot, mais son
 exécution dans le wrapper Android n'est pas prouvée. L'APK et l'AAB du

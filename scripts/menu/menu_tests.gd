@@ -59,9 +59,10 @@ class DrawRecorder:
 			"color": modulate})
 ## Toutes les routes d'écran du jeu : une scène qui ne se construit plus
 ## (comme trophées avant sa réparation) doit faire échouer la suite.
-const ROUTES := ["main_menu", "trophies", "winroom", "craft",
+const ROUTES := ["loading", "main_menu", "trophies", "winroom", "craft",
 	"settings", "shop", "map", "details", "records"]
 const SCENES := {
+	"loading": "res://scenes/loading.tscn",
 	"main_menu": "res://scenes/main_menu.tscn",
 	"trophies": "res://scenes/trophies.tscn",
 	"winroom": "res://scenes/winroom.tscn",
@@ -87,6 +88,7 @@ var _big_arms_reason := ""
 func run() -> Dictionary:
 	_test_routes()
 	_test_layout()
+	_test_loading_screen()
 	_test_main_menu()
 	_test_main_menu_backdrop()
 	_test_trophies()
@@ -168,6 +170,168 @@ func _test_layout() -> void:
 		stage.scale.is_equal_approx(Vector2.ONE * stage.scale.x))
 	stage.free()
 	_end()
+
+
+func _test_loading_screen() -> void:
+	## Vidéo de chargement : plein écran sans déformation, pas de lecture dans
+	## les suites, saut clavier/souris après le délai et Retour Android géré.
+	_start("loading")
+	var state := ShipState.create_default()
+	var screen := _instantiate("loading", state)
+	if screen == null:
+		_check("écran construit", false)
+		_end()
+		return
+	var player := screen.get("_player") as VideoStreamPlayer
+	_check("lecteur vidéo présent", player != null)
+	var stream: VideoStream = player.stream if player != null else null
+	_check("vidéo Theora chargée", stream != null
+		and stream.get_class() == "VideoStreamTheora")
+	_check("vidéo non bouclée", player != null and not player.loop)
+	_check("vidéo étirée dans le cadre", player != null and player.expand)
+	_check("vidéo sur le bus musique", player != null
+		and player.bus == Audio.MUSIC_BUS)
+	var length := player.get_stream_length() if player != null else 0.0
+	_check("durée de la vidéo (10 s)", length > 9.5 and length < 10.5,
+		"%.2f s" % length)
+	_check("pas de lecture en mode rendu", player != null
+		and not player.is_playing())
+	## Couverture sans déformation : 16:9 remplit l'écran, un format plus large
+	## est rogné au centre sans étirer la vidéo.
+	screen.size = Vector2(1920, 1080)
+	screen.call("_layout_video")
+	_check("couverture 16:9", player != null
+		and player.position.is_zero_approx()
+		and player.size.is_equal_approx(Vector2(1920, 1080)),
+		str(player.position) + " " + str(player.size) if player != null else "")
+	screen.size = Vector2(2400, 1080)
+	screen.call("_layout_video")
+	_check("couverture 20:9 sans déformation", player != null
+		and is_equal_approx(player.size.x / maxf(player.size.y, 1.0), 16.0 / 9.0)
+		and player.size.x >= 2400.0 and player.size.y >= 1080.0
+		and is_equal_approx(player.position.x + player.size.x * 0.5, 1200.0)
+		and is_equal_approx(player.position.y + player.size.y * 0.5, 540.0),
+		str(player.position) + " " + str(player.size) if player != null else "")
+	_release(screen)
+	## Saut : la saisie passe par l'arbre réel (Main et ScreenHost gardent leur
+	## filtre STOP), donc un `_unhandled_input` serait avalé par le parent.
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		_check("arbre de test disponible", false)
+		_end()
+		return
+	var key_mount := _mount_loading(tree)
+	var key_screen := key_mount.get("screen") as Node
+	var key_host := key_mount.get("host") as Control
+	if key_screen != null and key_host != null:
+		key_screen.set("_started", true)
+		key_screen.set("_started_msec", Time.get_ticks_msec())
+		var key := InputEventKey.new()
+		key.keycode = KEY_SPACE
+		key.physical_keycode = KEY_SPACE
+		key.pressed = true
+		tree.root.push_input(key)
+		_check("saut ignoré pendant le délai",
+			not bool(key_screen.get("_finished")))
+		key_screen.set("_started_msec", Time.get_ticks_msec() - 2000)
+		tree.root.push_input(key)
+		_check("saut clavier après le délai",
+			bool(key_screen.get("_finished")))
+		key_host.free()
+	var pointer_mount := _mount_loading(tree)
+	var pointer_screen := pointer_mount.get("screen") as Node
+	var pointer_host := pointer_mount.get("host") as Control
+	if pointer_screen != null and pointer_host != null:
+		pointer_screen.set("_started", true)
+		pointer_screen.set("_started_msec", Time.get_ticks_msec() - 2000)
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.position = Vector2(640, 360)
+		click.global_position = Vector2(640, 360)
+		tree.root.push_input(click)
+		_check("saut souris dans la hiérarchie réelle",
+			bool(pointer_screen.get("_finished")))
+		_check("Retour Android géré", bool(pointer_screen.call("handle_back")))
+		pointer_host.free()
+	var touch_mount := _mount_loading(tree)
+	var touch_screen := touch_mount.get("screen") as Node
+	var touch_host := touch_mount.get("host") as Control
+	if touch_screen != null and touch_host != null:
+		touch_screen.set("_started", true)
+		touch_screen.set("_started_msec", Time.get_ticks_msec() - 2000)
+		var tap := InputEventScreenTouch.new()
+		tap.index = 0
+		tap.pressed = true
+		tap.position = Vector2(640, 360)
+		tree.root.push_input(tap)
+		_check("saut tactile dans la hiérarchie réelle",
+			bool(touch_screen.get("_finished")))
+		touch_host.free()
+	## Fin naturelle : `finished` route vers le menu principal.
+	_check("fin de vidéo vers le menu principal", _loading_finishes_to_menu(tree))
+	_end()
+
+
+func _mount_loading(tree: SceneTree) -> Dictionary:
+	## Reproduit la hiérarchie réelle `Main > ScreenHost > LoadingScreen`, avec
+	## des parents STOP comme dans `scenes/main.tscn`.
+	var host := Control.new()
+	host.name = "LoadingTestHost"
+	host.mouse_filter = Control.MOUSE_FILTER_STOP
+	host.size = Vector2(1280, 720)
+	tree.root.add_child(host)
+	var packed := load(str(SCENES["loading"])) as PackedScene
+	if packed == null:
+		host.free()
+		return {}
+	var screen := packed.instantiate()
+	host.add_child(screen)
+	screen.call("setup", {"renderMode": true})
+	return {"host": host, "screen": screen}
+
+
+func _loading_finishes_to_menu(tree: SceneTree) -> bool:
+	## Routeur réel : la fin de la vidéo doit ouvrir `main_menu`. L'hôte et
+	## l'état du routeur sont restaurés pour ne pas perturber les autres cas.
+	var host := Control.new()
+	host.name = "LoadingRouterHost"
+	host.size = Vector2(1280, 720)
+	tree.root.add_child(host)
+	var saved_host = Router.get("_host")
+	var saved_route: String = Router.current_route
+	var saved_screen: Node = Router.current_screen
+	var saved_history: Array[String] = Router.history.duplicate()
+	var saved_transition = Router.get("_transition")
+	var saved_token: int = int(Router.get("_transition_token"))
+	Router.set_host(host)
+	Router.current_route = ""
+	Router.current_screen = null
+	Router.history.clear()
+	var ok := false
+	if Router.goto("loading"):
+		var screen := Router.current_screen
+		if screen != null:
+			screen.call("_finish")
+			ok = Router.current_route == "main_menu" \
+				and Router.current_screen != null \
+				and Router.current_screen.get_script() \
+					== load("res://scripts/menu/main_menu_screen.gd")
+	if Router.current_screen != null and Router.current_screen != saved_screen:
+		var parent := Router.current_screen.get_parent()
+		if parent != null:
+			parent.remove_child(Router.current_screen)
+		Router.current_screen.queue_free()
+	Router.set_host(saved_host)
+	Router.current_route = saved_route
+	Router.current_screen = saved_screen
+	Router.history.clear()
+	for route in saved_history:
+		Router.history.append(route)
+	Router.set("_transition", saved_transition)
+	Router.set("_transition_token", saved_token)
+	host.free()
+	return ok
 
 
 func _test_main_menu() -> void:
