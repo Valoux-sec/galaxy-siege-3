@@ -39,13 +39,16 @@ const DEAD_TEXTURE_SIZE := Vector2i(53, 50)
 const CABIN_OVERRIDE_PATH := "res://assets/sprites/cockpit.png"
 const CABIN_TEXTURE_SIZE := Vector2i(54, 53)
 const CABIN_ART_ROTATION := PI / 2.0
-# Roquettes fournies : le châssis de base reste celui des modules ; le module
-# de roquette fourni (le boîtier rouge) se pose dessus ; la roquette chargée
-# garde l'art complet du projectile, à l'échelle du module, comme Module_rock
-# (64 x 32) sur ModuleT_rocket (64 x 64) dans l'original. Les PNG sont
-# recadrés sur leurs pixels opaques puis réduits aux empreintes du jeu, sans
-# mipmaps (comme les autres sprites 2D du hangar).
+# Roquettes fournies : le châssis de base reste celui des modules ; le boîtier
+# rouge fourni se pose dessus ; la roquette chargée garde l'art complet du
+# projectile, à l'échelle du module, comme Module_rock (64 x 32) sur
+# ModuleT_rocket (64 x 64) dans l'original. Les niveaux 1 à 10 ont chacun leur
+# PNG HD, recadré sur ses pixels opaques sans réduction ni mipmaps (comme les
+# autres sprites 2D du hangar).
 const ROCKET_BASE_OVERRIDE_PATH := "res://assets/sprites/roquette_base.png"
+# Boîtiers HD des niveaux 2 à 10 : même silhouette que le boîtier fourni, avec
+# des améliorations progressives (liseré vert, blindages, évents, or au 10).
+const ROCKET_BASE_LEVEL_PATH := "res://assets/sprites/roquette_base%d.png"
 # Le boîtier rouge fourni débordait largement du châssis 52 x 50 à 48 x 46 :
 # les deux ailes rouges sortaient du cadre et mangeaient tout le module. Il est
 # réduit à 34 x 32 (9 px de marge de chaque côté), ce qui le garde lisible sur la
@@ -54,12 +57,26 @@ const ROCKET_BASE_INSET := 9
 const ROCKET_BASE_TEXTURE_SIZE := Vector2i(
 	BASE_TEXTURE_SIZE.x - ROCKET_BASE_INSET * 2,
 	BASE_TEXTURE_SIZE.y - ROCKET_BASE_INSET * 2)
-const ROCKET_LEVEL1_OVERRIDE_PATH := "res://assets/sprites/roquette_niveau1.png"
+const ROCKET_LEVEL_PATH := "res://assets/sprites/roquette_niveau%d.png"
+const ROCKET_LEVEL_MIN := 1
+const ROCKET_LEVEL_MAX := 10
+# Flamme HD des roquettes en vol (niveaux 2 à 10) : calque séparé, car les
+# PNG fournis remplissent leur cadre et le niveau 1 n'a pas de flamme.
+const ROCKET_FLAME_PATH := "res://assets/sprites/roquette_flamme.png"
+## Longueur de la flamme et chevauchement sur la tuyère, en fraction de la
+## largeur dessinée de la roquette (64 px de référence).
+const ROCKET_FLAME_LENGTH_RATIO := 0.375
+## Positions mesurées de la sortie de tuyère dans les PNG HD recadrés (pixels
+## source depuis le bord gauche) : les niveaux 6 à 9 ont une pointe arrière
+## plus fine que la tuyère. Table fixe, sans analyse d'image au premier tir.
+const ROCKET_TAIL_ANCHORS := [3.0, 23.0, 7.0, 5.0, 3.0, 62.0, 45.0, 52.0, 35.0, 6.0]
+const ROCKET_FLAME_OVERLAP_RATIO := 0.0625
 # Sur le module, la roquette chargée est l'image complète du projectile
 # (sans feu), mise à l'échelle de la largeur du module : 52 x 13 pour le PNG
-# fourni, 52 x 26 pour les roquettes générées 64 x 32. Comme Module_rock sur
-# ModuleT_rocket dans l'original, elle recouvre le boîtier ; le projectile,
-# lui, garde l'image complète 64 x 16 / 64 x 32.
+# du niveau 1, 52 x 13 à 16 pour les PNG HD des niveaux 2 à 10, 52 x 26 pour
+# le repli généré 64 x 32. Comme Module_rock sur ModuleT_rocket dans
+# l'original, elle recouvre le boîtier ; le projectile, lui, garde l'image
+# complète, à l'échelle de vol 64 px de large.
 const ROCKET_MODULE_TEXTURE_WIDTH := BASE_TEXTURE_SIZE.x
 ## Largeur de référence d'un projectile-roquette, celle sur laquelle
 ## l'échelle de vol est calibrée : la texture est maintenant HD.
@@ -929,12 +946,14 @@ static func draw_fuel_fill(canvas: CanvasItem, center: Vector2, layer: Dictionar
 
 static func rocket_art(level: int, with_fire: bool) -> Texture2D:
 	## Rocket.frame = (niveau - 1) * 2 + 1 pour le projectile (avec feu) ; le
-	## module du hangar utilise l'image paire, sans feu. Le niveau 1 utilise
-	## l'art fourni, avec ou sans feu (le PNG n'a pas de flamme).
-	if level == 1:
-		var custom := rocket_level1_art()
-		if custom != null:
-			return custom
+	## module du hangar utilise l'image paire, sans feu. Les niveaux 1 à 10
+	## utilisent leur PNG HD fourni ; au-delà, le niveau 10 est réutilisé
+	## (l'original ne génère que dix trames). La flamme des niveaux 2 à 10 est
+	## un calque séparé (`rocket_flame_art`) dessiné par GameView.
+	var art_level := clampi(level, ROCKET_LEVEL_MIN, ROCKET_LEVEL_MAX)
+	var custom := rocket_level_art(art_level)
+	if custom != null:
+		return custom
 	var frames := _rocket_frames()
 	if frames.is_empty():
 		return null
@@ -962,23 +981,58 @@ static func _rocket_frames() -> Array:
 	return _rocket_art
 
 
-static func rocket_base_art() -> Texture2D:
-	## Module fourni pour le lance-roquettes (tous les niveaux).
-	return _rocket_override("rocket_base", ROCKET_BASE_OVERRIDE_PATH,
-		ROCKET_BASE_TEXTURE_SIZE)
+static func rocket_base_art(level: int = 1) -> Texture2D:
+	## Boîtier du lance-roquettes : niveau 1 fourni, niveaux 2 à 10 HD
+	## progressifs, niveaux 11 à 20 = niveau 10.
+	var art_level := clampi(level, ROCKET_LEVEL_MIN, ROCKET_LEVEL_MAX)
+	if art_level == 1:
+		return _rocket_override("rocket_base", ROCKET_BASE_OVERRIDE_PATH,
+			ROCKET_BASE_TEXTURE_SIZE)
+	return _rocket_override("rocket_base%d" % art_level,
+		ROCKET_BASE_LEVEL_PATH % art_level, ROCKET_BASE_TEXTURE_SIZE)
 
 
-static func rocket_level1_art() -> Texture2D:
-	## Roquette fournie pour le niveau 1 ; les niveaux suivants gardent l'art
-	## généré (le joueur n'a fourni que cette image).
-	return _rocket_override("rocket_level1", ROCKET_LEVEL1_OVERRIDE_PATH, Vector2i.ZERO)
+static func rocket_level_art(level: int) -> Texture2D:
+	## Roquette HD fournie pour ce niveau (1 à 10) ; null hors de cette plage
+	## ou si le PNG manque.
+	if level < ROCKET_LEVEL_MIN or level > ROCKET_LEVEL_MAX:
+		return null
+	return _rocket_override("rocket_level%d" % level,
+		ROCKET_LEVEL_PATH % level, Vector2i.ZERO)
+
+
+static func rocket_flame_art() -> Texture2D:
+	## Flamme HD du projectile, dessinée derrière la roquette par GameView.
+	return _rocket_override("rocket_flame", ROCKET_FLAME_PATH, Vector2i.ZERO)
+
+
+static func rocket_uses_hd_art(level: int) -> bool:
+	## Vrai quand le PNG HD du niveau est disponible ; le repli généré
+	## contient déjà sa propre flamme dans `with_fire`.
+	return rocket_level_art(clampi(level, ROCKET_LEVEL_MIN,
+		ROCKET_LEVEL_MAX)) != null
+
+
+static func rocket_has_flame(level: int) -> bool:
+	## Le PNG du niveau 1 n'a pas de flamme ; les niveaux 2 à 10 en ont une.
+	## Le calque séparé n'est dessiné que pour l'art HD et si sa texture existe.
+	return level > 1 and rocket_uses_hd_art(level) and rocket_flame_art() != null
+
+
+static func rocket_tail_anchor(level: int) -> float:
+	## Position de la sortie de tuyère dans la texture recadrée (pixels source
+	## depuis le bord gauche). Table mesurée sur les PNG HD : le bord gauche
+	## peut être une pointe arrière plus fine que la tuyère (niveaux 6 à 9).
+	var art_level := clampi(level, ROCKET_LEVEL_MIN, ROCKET_LEVEL_MAX)
+	return float(ROCKET_TAIL_ANCHORS[art_level - 1])
 
 
 static func rocket_module_size(level: int) -> Vector2:
 	## Empreinte cible de l'enfant `rocket` : même image que le projectile
 	## (sans feu), à l'échelle de la largeur du module. L'original place le
 	## `rocketHolder` complet sur la base 64 x 64 ; ici la base fait 52 x 50,
-	## donc 52 x 13 (fourni) / 52 x 26 (généré), sans limite de hauteur.
+	## donc 52 x 13 à 52 x 16 selon le PNG HD (52 x 13 pour le niveau 1,
+	## 52 x 26 pour le repli généré), sans limite de hauteur.
 	var full := rocket_art(level, false)
 	if full == null:
 		return Vector2.ZERO
@@ -1133,7 +1187,7 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 			# Le châssis de base reste en place ; le boîtier de roquette fourni
 			# se pose dessus et sert de sur-module : c'est lui qui tourne avec
 			# la roquette, avec la même logique de visée/recul que les canons.
-			var rocket_base := rocket_base_art()
+			var rocket_base := rocket_base_art(module.level)
 			if rocket_base != null:
 				_add_module_base(layers, base_level)
 				_add(layers, rocket_base, Vector2.ZERO, 0.0, Vector2.ONE, true)

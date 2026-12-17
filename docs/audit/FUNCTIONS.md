@@ -32,7 +32,7 @@ absent/non conforme, **NV** non vérifiable.
 | F04 | Carte, sélection et retour | 113 contrôles `--verify-map-nav`, défilement continu avec élan, captures carte, audit des 128 nœuds | **C** (logique) |
 | F05 | 128 niveaux : chargement et configuration | `--audit-levels` 128/128, 1 408 contrôles | **P** (pas de partie manuelle par niveau) |
 | F06 | Progression, déblocages, étoiles | 308 contrôles `--verify-progress`, 128 niveaux modélisés | **C** |
-| F07 | Combat complet d'une mission | 887 contrôles `--verify-game`, tests d'états | **P** (pas de session intégrale) |
+| F07 | Combat complet d'une mission | 897 contrôles `--verify-game`, tests d'états | **P** (pas de session intégrale) |
 | F08 | Physique du vaisseau, carburant, bords | 9 contrôles de déplacement, 4 caméra/limites | **C** |
 | F09 | Armes, cadence, ciblage, améliorations | 39 contrôles d'armes, 7 cadence, 4 bonus cabine | **P** |
 | F10 | Collisions, dégâts, projectiles | 7 collisions, 10 boucliers/PV, régression d'impact bouclier | **C** (logique) |
@@ -74,7 +74,7 @@ absent/non conforme, **NV** non vérifiable.
 | `mapScene` | fonctionnel | route, modèle de carte, captures |
 | `shop` | fonctionnel pour les modules standards | route, capture, tests économie |
 | `settings` | fonctionnel | route, capture, contrôles audio, `returnRoute` |
-| `level1` / jeu | fonctionnel | route, captures, 887 contrôles |
+| `level1` / jeu | fonctionnel | route, captures, 897 contrôles |
 | `trophyRoom` | fonctionnel | route, 5 trophées, capture, animations et son |
 | `winroom` | fonctionnel | route, capture, `WINNER` |
 | `viewer` | outil de rendu, pas un écran de jeu | route de développement |

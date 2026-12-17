@@ -389,7 +389,7 @@ Résultats :
 | `--verify-hangar-ui` | **311 contrôles, 0 échec**, dont lancement routé |
 | `--verify-data` | 12 JSON, 0 erreur |
 | `--verify-generators` | 72 textures, 0 échec |
-| `--render-game` | 27 captures, 0 échec |
+| `--render-game` | 30 captures, 0 échec |
 | `--render-all` | 11 scènes, 0 échec |
 | `--render-hangar` | 4 captures, 0 échec |
 | `compare_renders.py` | OK |
@@ -430,7 +430,7 @@ vaisseau et les cinq armes de la démo.
 
 ### 13.1 Captures
 
-Les 27 captures de `--render-game` sont dans `docs/renders/game/` :
+Les 30 captures de `--render-game` sont dans `docs/renders/game/` :
 
 - `launch-default.png` — lancement réel du vaisseau par défaut en bas du
   niveau 1 ;
@@ -453,6 +453,12 @@ Les 27 captures de `--render-game` sont dans `docs/renders/game/` :
   `Module_rock` dans l'original ;
 - `weapon-rocket-flight.png` — projectile complet en vol, module vide
   pendant la première moitié de la recharge ;
+- `weapon-rocket-level10.png` — roquette et boîtier HD de niveau 10 chargés
+  sur le module (liseré vert, bandes dorées) ;
+- `weapon-rocket-level10-flight.png` — projectile HD de niveau 10 en vol avec
+  sa flamme séparée ;
+- `weapon-rocket-level7-flight.png` — projectile HD de niveau 7 à pointe
+  arrière, flamme ancrée sur la tuyère réelle ;
 - `grabber-hold.png` — pince du niveau 1 pendant le retour, cristal tenu
   entre les mâchoires ;
 - `victory.png`, `defeat.png` — panneaux de fin ;

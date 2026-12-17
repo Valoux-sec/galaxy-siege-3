@@ -3054,14 +3054,14 @@ func _test_assets() -> void:
 		and (alien_base.get_size() * alien_base_scale).is_equal_approx(
 			Vector2(HangarAssets.ALIEN_BASE_TEXTURE_SIZE)))
 	# Type 30 : le module porte la roquette chargée à l'échelle du module ; le
-	# projectile garde l'image complète, déjà mise à l'échelle du niveau par le
-	# générateur.
+	# projectile garde l'image HD complète du niveau (niveaux 1 à 10, puis
+	# niveau 10 au-delà).
 	var rocket_module := catalog.make_module(30, 2)
 	var rocket_layers := HangarAssets.module_layers(rocket_module, rocket_module.level)
 	var rocket_module_texture := HangarAssets.rocket_module_art(2)
 	var rocket_module_size := HangarAssets.rocket_module_size(2)
 	var rocket_projectile_texture := HangarAssets.rocket_art(2, false)
-	var rocket_base_texture := HangarAssets.rocket_base_art()
+	var rocket_base_texture := HangarAssets.rocket_base_art(2)
 	var rocket_layer_found := false
 	for value in rocket_layers:
 		var layer := value as Dictionary
@@ -3102,14 +3102,19 @@ func _test_assets() -> void:
 			housing_size])
 	# La texture est haute résolution : la taille à l'écran vient de
 	# rocket_module_draw_scale, pas d'un resize au chargement.
+	var rocket_expected_height := 0
+	if rocket_projectile_texture != null and rocket_projectile_texture.get_size().x > 0.0:
+		rocket_expected_height = int(round(52.0 * rocket_projectile_texture.get_size().y
+			/ rocket_projectile_texture.get_size().x))
 	_check("roquette chargée à l'échelle du module",
 		rocket_module_texture != null and rocket_projectile_texture != null
 		and rocket_module_texture.get_size() == HangarAssets.rocket_module_source_size(2)
-		and rocket_module_size == Vector2(52, 26)
+		and rocket_module_size == Vector2(52, rocket_expected_height)
 		and is_equal_approx(
 			rocket_module_texture.get_size().x * HangarAssets.rocket_module_draw_scale(2).x,
 			rocket_module_size.x)
-		and rocket_projectile_texture.get_size() == Vector2(64, 32),
+		and rocket_projectile_texture.get_width() > 64.0
+		and rocket_projectile_texture.get_size().x == rocket_module_texture.get_size().x,
 		"%s / %s" % [
 			rocket_module_texture.get_size() if rocket_module_texture != null else "aucune",
 			rocket_projectile_texture.get_size() if rocket_projectile_texture != null else "aucune"])
@@ -3164,6 +3169,188 @@ func _test_assets() -> void:
 		rocket_levels_ok, rocket_levels_report)
 	_check("base + boîtier-tourelle + roquette + PV aux niveaux 1 à 10",
 		rocket_composition_ok, rocket_levels_report)
+	var rocket_hd_ok := true
+	var rocket_hd_report := ""
+	var rocket_hd_hashes: Dictionary = {}
+	for level in range(1, 11):
+		var hd_texture := HangarAssets.rocket_module_art(level)
+		if hd_texture == null or hd_texture.get_width() <= 64:
+			rocket_hd_ok = false
+			rocket_hd_report += "%d:%s " % [level,
+				hd_texture.get_size() if hd_texture != null else "aucune"]
+			continue
+		var image_hash := hash(hd_texture.get_image().get_data())
+		if rocket_hd_hashes.has(image_hash):
+			rocket_hd_ok = false
+			rocket_hd_report += "%d=identique(%d) " % [level, rocket_hd_hashes[image_hash]]
+		rocket_hd_hashes[image_hash] = level
+	_check("roquettes HD fournies pour les niveaux 1 à 10", rocket_hd_ok,
+		rocket_hd_report)
+	var rocket_base_hd_ok := true
+	var rocket_base_hd_report := ""
+	var rocket_base_hashes: Dictionary = {}
+	for level in range(1, 11):
+		var rocket_base_tex := HangarAssets.rocket_base_art(level)
+		if rocket_base_tex == null or rocket_base_tex.get_size() != housing_size:
+			rocket_base_hd_ok = false
+			rocket_base_hd_report += "%d:%s " % [level,
+				rocket_base_tex.get_size() if rocket_base_tex != null else "aucune"]
+			continue
+		var rocket_base_hash := hash(rocket_base_tex.get_image().get_data())
+		if rocket_base_hashes.has(rocket_base_hash):
+			rocket_base_hd_ok = false
+			rocket_base_hd_report += "%d=identique(%d) " % [level, rocket_base_hashes[rocket_base_hash]]
+		rocket_base_hashes[rocket_base_hash] = level
+	_check("boîtiers de roquette HD distincts aux niveaux 1 à 10", rocket_base_hd_ok,
+		rocket_base_hd_report)
+	var base_clamped := HangarAssets.rocket_base_art(11)
+	var base_level10 := HangarAssets.rocket_base_art(10)
+	_check("boîtier de roquette des niveaux 11 à 20 : niveau 10 réutilisé",
+		base_clamped != null and base_level10 != null
+		and base_clamped.get_image().get_data() == base_level10.get_image().get_data())
+	var rocket_clamped := HangarAssets.rocket_art(11, false)
+	var rocket_level10 := HangarAssets.rocket_art(10, false)
+	_check("roquette HD des niveaux 11 à 20 : niveau 10 réutilisé",
+		rocket_clamped != null and rocket_level10 != null
+		and rocket_clamped.get_image().get_data() == rocket_level10.get_image().get_data())
+	var rocket_flame := HangarAssets.rocket_flame_art()
+	_check("flamme HD des roquettes niveaux 2 à 10",
+		rocket_flame != null and rocket_flame.get_width() > 64
+		and not HangarAssets.rocket_has_flame(1)
+		and HangarAssets.rocket_has_flame(2)
+		and HangarAssets.rocket_has_flame(10)
+		and HangarAssets.rocket_has_flame(11),
+		"%s" % (rocket_flame.get_size() if rocket_flame != null else "aucune"))
+	var flame_visual_ok := false
+	var flame_visual_report := "aucune"
+	if rocket_flame != null:
+		var rocket_flame_image := rocket_flame.get_image()
+		var flame_width := rocket_flame_image.get_width()
+		var flame_height := rocket_flame_image.get_height()
+		var flame_opaque := 0
+		var flame_blue := 0
+		var flame_white := 0
+		for y in range(0, flame_height, 3):
+			for x in range(0, flame_width, 3):
+				var flame_color := rocket_flame_image.get_pixel(x, y)
+				if flame_color.a <= 0.5:
+					continue
+				flame_opaque += 1
+				if flame_color.b > flame_color.r + 0.157 and flame_color.b > flame_color.g + 0.04:
+					flame_blue += 1
+				if flame_color.r > 0.78 and flame_color.g > 0.78 and flame_color.b > 0.78:
+					flame_white += 1
+		flame_visual_ok = flame_opaque > 0 \
+			and float(flame_blue) / float(flame_opaque) > 0.4 and flame_white > 0
+		flame_visual_report = "opaque=%d bleu=%d blanc=%d" % [
+			flame_opaque, flame_blue, flame_white]
+	_check("flamme HD bleue avec cœur clair", flame_visual_ok, flame_visual_report)
+	var rocket_visual_ok := true
+	var rocket_visual_report := ""
+	for level in range(1, 11):
+		var rocket_visual_texture := HangarAssets.rocket_module_art(level)
+		if rocket_visual_texture == null:
+			rocket_visual_ok = false
+			rocket_visual_report += "%d:nulle " % level
+			continue
+		var rocket_visual_image := rocket_visual_texture.get_image()
+		var rocket_visual_width := rocket_visual_image.get_width()
+		var rocket_visual_height := rocket_visual_image.get_height()
+		if rocket_visual_width <= 0 or rocket_visual_height <= 0:
+			rocket_visual_ok = false
+			rocket_visual_report += "%d:vide " % level
+			continue
+		var rocket_corners_clear: bool = rocket_visual_image.get_pixel(0, 0).a == 0.0 \
+			and rocket_visual_image.get_pixel(rocket_visual_width - 1, 0).a == 0.0 \
+			and rocket_visual_image.get_pixel(0, rocket_visual_height - 1).a == 0.0 \
+			and rocket_visual_image.get_pixel(rocket_visual_width - 1, rocket_visual_height - 1).a == 0.0
+		var right_opaque := 0
+		var right_green := 0
+		var center_opaque := 0
+		var center_red := 0
+		var blue_residual := 0
+		for y in range(0, rocket_visual_height, 3):
+			for x in range(0, rocket_visual_width, 3):
+				var rocket_color := rocket_visual_image.get_pixel(x, y)
+				if rocket_color.a <= 0.5:
+					continue
+				if rocket_color.b > rocket_color.r + 0.157 and rocket_color.b > rocket_color.g + 0.157:
+					blue_residual += 1
+				if x >= int(rocket_visual_width * 0.85):
+					right_opaque += 1
+					if rocket_color.g > rocket_color.r + 0.08 and rocket_color.g > rocket_color.b + 0.08:
+						right_green += 1
+				if x >= int(rocket_visual_width * 0.3) and x < int(rocket_visual_width * 0.7):
+					center_opaque += 1
+					if rocket_color.r > rocket_color.g + 0.157 and rocket_color.r > rocket_color.b + 0.157:
+						center_red += 1
+		var right_green_ratio := float(right_green) / float(maxi(1, right_opaque))
+		var center_red_ratio := float(center_red) / float(maxi(1, center_opaque))
+		if not rocket_corners_clear or blue_residual > 0 \
+				or right_green_ratio < 0.4 or center_red_ratio < 0.5:
+			rocket_visual_ok = false
+			rocket_visual_report += "%d:coins=%s bleu=%d vert=%.2f rouge=%.2f " % [
+				level, rocket_corners_clear, blue_residual, right_green_ratio, center_red_ratio]
+	_check("roquettes HD : nez vert à droite, corps rouge, fond transparent",
+		rocket_visual_ok, rocket_visual_report)
+	var base_visual_ok := true
+	var base_visual_report := ""
+	for level in range(1, 11):
+		var visual_base_tex := HangarAssets.rocket_base_art(level)
+		if visual_base_tex == null:
+			base_visual_ok = false
+			base_visual_report += "%d:nul " % level
+			continue
+		var base_visual_image := visual_base_tex.get_image()
+		var base_visual_width := base_visual_image.get_width()
+		var base_visual_height := base_visual_image.get_height()
+		var base_corners_clear: bool = base_visual_image.get_pixel(0, 0).a <= 0.1 \
+			and base_visual_image.get_pixel(base_visual_width - 1, 0).a <= 0.1 \
+			and base_visual_image.get_pixel(0, base_visual_height - 1).a <= 0.1 \
+			and base_visual_image.get_pixel(base_visual_width - 1, base_visual_height - 1).a <= 0.1
+		var base_green_pixels := 0
+		var base_gold_pixels := 0
+		for y in range(base_visual_height):
+			for x in range(base_visual_width):
+				var base_color := base_visual_image.get_pixel(x, y)
+				if base_color.a <= 0.5:
+					continue
+				if base_color.g > base_color.r + 0.098 and base_color.g > base_color.b + 0.098:
+					base_green_pixels += 1
+				if base_color.r > 0.706 and base_color.g > 0.51 and base_color.b < 0.47 \
+						and base_color.r > base_color.b + 0.314:
+					base_gold_pixels += 1
+		var expected_green := level >= 2
+		var expected_gold := level >= 10
+		if not base_corners_clear or (base_green_pixels > 0) != expected_green \
+				or (base_gold_pixels > 0) != expected_gold:
+			base_visual_ok = false
+			base_visual_report += "%d:coins=%s vert=%d or=%d " % [
+				level, base_corners_clear, base_green_pixels, base_gold_pixels]
+	_check("boîtiers HD : liseré vert dès le niveau 2, or au niveau 10",
+		base_visual_ok, base_visual_report)
+	# Positions mesurées sur les PNG HD recadrés (pixels source depuis le bord
+	# gauche) : la table fixe évite une analyse d'image au premier tir.
+	var expected_tail_anchors := [3.0, 23.0, 7.0, 5.0, 3.0, 62.0, 45.0, 52.0, 35.0, 6.0]
+	var tail_anchor_ok := true
+	var tail_anchor_report := ""
+	for level in range(1, 11):
+		var tail_anchor := HangarAssets.rocket_tail_anchor(level)
+		var tail_source_width := HangarAssets.rocket_module_source_size(level).x
+		if not is_equal_approx(tail_anchor, expected_tail_anchors[level - 1]) \
+				or tail_anchor < 0.0 or tail_anchor >= tail_source_width * 0.25:
+			tail_anchor_ok = false
+			tail_anchor_report += "%d:%.1f " % [level, tail_anchor]
+	_check("ancrage de flamme sur la tuyère réelle", tail_anchor_ok,
+		tail_anchor_report)
+	var spiky_anchor_ok := true
+	for level in [6, 7, 8, 9]:
+		if HangarAssets.rocket_tail_anchor(level) < 20.0:
+			spiky_anchor_ok = false
+	_check("tuyère distincte des pointes arrière (niveaux 6 à 9)", spiky_anchor_ok,
+		"n6=%.1f n7=%.1f n8=%.1f n9=%.1f" % [
+			HangarAssets.rocket_tail_anchor(6), HangarAssets.rocket_tail_anchor(7),
+			HangarAssets.rocket_tail_anchor(8), HangarAssets.rocket_tail_anchor(9)])
 	var static_rocket := HangarAssets.texture(50, (2 - 1) * 2)
 	_check("roquette détachée de la texture fixe", static_rocket != null
 		and rocket_module_texture != null
@@ -3179,12 +3366,15 @@ func _test_assets() -> void:
 			claw_texture = layer.get("texture", null)
 	_check("pince du grappin au repos", claw_texture != null)
 	_check("fil du grappin disponible", HangarAssets.grabber_wire() != null)
-	# Rocket.frame = (niveau - 1) * 2 + 1 : le projectile prend l'image avec
-	# feu et n'ajoute pas l'échelle du niveau déjà comprise dans l'art.
+	# Rocket.frame = (niveau - 1) * 2 + 1 : le projectile utilise le PNG HD du
+	# niveau ; la flamme des niveaux 2 à 10 est un calque séparé.
 	var rocket_art := HangarAssets.rocket_art(3, true)
 	var rocket_body := HangarAssets.rocket_art(3, false)
-	_check("image de roquette avec feu", rocket_art != null and rocket_body != null
-		and rocket_art.get_image().get_data() != rocket_body.get_image().get_data())
+	_check("roquette HD avec flamme séparée", rocket_art != null and rocket_body != null
+		and rocket_flame != null
+		and rocket_art.get_image().get_data() == rocket_body.get_image().get_data()
+		and HangarAssets.rocket_has_flame(3)
+		and not HangarAssets.rocket_has_flame(1))
 	var rocket_controller := _controller(_catalog_state())
 	var rocket_owner := _module_of_type(rocket_controller, 30)
 	_check("module roquette en jeu", rocket_owner != null)
@@ -3257,9 +3447,10 @@ func _test_assets() -> void:
 	# La roquette suit la même règle de mise à l'échelle (`body` en 31,16).
 	var rockets := 0
 	for level in [1, 5, 11]:
-		if HangarAssets.rocket_art(level, false) != null:
+		var rocket_texture := HangarAssets.rocket_art(level, false)
+		if rocket_texture != null and rocket_texture.get_width() > 64:
 			rockets += 1
-	_check("roquettes générées aux niveaux 1/5/11", rockets == 3, str(rockets))
+	_check("roquettes HD aux niveaux 1/5/11", rockets == 3, str(rockets))
 	var game_font := HangarAssets.font()
 	## `HangarAssets.font()` retombe sur la police système si l'import manque :
 	## vérifier la ressource réelle, sinon le test des accents passerait à tort.

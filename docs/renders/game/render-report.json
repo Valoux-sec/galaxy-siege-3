@@ -1168,6 +1168,247 @@
       }
     },
     {
+      "name": "weapon-rocket-level10",
+      "file": "weapon-rocket-level10.png",
+      "description": "ROCKET niveau 10 : roquette et boîtier HD chargés sur le module",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        983.691223144531
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1245.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 25.0,
+        "height": 100.0,
+        "fuel": 4.81849999999999,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 4,
+        "aliveModules": 4
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1
+      },
+      "weapons": {
+        "weapons": 1,
+        "withTarget": 1,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 1
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 6,
+        "kinds": {
+          "res_C": 5,
+          "res_cont": 1
+        },
+        "crystalsCollected": 1,
+        "stored": 1,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "weapon-rocket-level10-flight",
+      "file": "weapon-rocket-level10-flight.png",
+      "description": "ROCKET niveau 10 : projectile HD en vol avec sa flamme",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        790.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1045.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 25.0,
+        "height": 100.0,
+        "fuel": 4.78099999999999,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 4,
+        "aliveModules": 4
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": true,
+        "targetable": true,
+        "activated": true,
+        "activationFrame": 121
+      },
+      "weapons": {
+        "weapons": 1,
+        "withTarget": 1,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 1
+      },
+      "projectiles": {
+        "active": 1,
+        "created": 1,
+        "removed": 0,
+        "shots": 1,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {
+          "30": 1
+        },
+        "cap": 512
+      },
+      "environment": {
+        "resources": 6,
+        "kinds": {
+          "res_C": 5,
+          "res_cont": 1
+        },
+        "crystalsCollected": 1,
+        "stored": 1,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "weapon-rocket-level7-flight",
+      "file": "weapon-rocket-level7-flight.png",
+      "description": "ROCKET niveau 7 : projectile HD à pointe arrière, flamme ancrée sur la tuyère",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        790.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1045.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 25.0,
+        "height": 100.0,
+        "fuel": 4.78099999999999,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 4,
+        "aliveModules": 4
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": true,
+        "targetable": true,
+        "activated": true,
+        "activationFrame": 121
+      },
+      "weapons": {
+        "weapons": 1,
+        "withTarget": 1,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 1
+      },
+      "projectiles": {
+        "active": 1,
+        "created": 1,
+        "removed": 0,
+        "shots": 1,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {
+          "30": 1
+        },
+        "cap": 512
+      },
+      "environment": {
+        "resources": 6,
+        "kinds": {
+          "res_C": 5,
+          "res_cont": 1
+        },
+        "crystalsCollected": 1,
+        "stored": 1,
+        "fuelCollected": 0
+      }
+    },
+    {
       "name": "victory",
       "file": "victory.png",
       "description": "Cœur alien détruit, panneau de résultats",

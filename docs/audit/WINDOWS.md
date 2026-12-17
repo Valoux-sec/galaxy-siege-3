@@ -98,7 +98,7 @@ Les constats sont limités à :
 
 - export release et lancements de validation sans crash, code 0 ;
 - aucune erreur de script dans les lancements de validation ;
-- **14 suites, 3 690 contrôles, 0 échec** dans les rapports des
+- **14 suites, 3 700 contrôles, 0 échec** dans les rapports des
   16 et 17 décembre 2026 (détail dans [`TECHNICAL.md`](../TECHNICAL.md) §4) ;
 - audit des 128 niveaux : **128/128**, 1 408 contrôles, sortie propre ;
 - comparaison visuelle stricte : **11/11**, `ok` et `rawOk`, garde-fou

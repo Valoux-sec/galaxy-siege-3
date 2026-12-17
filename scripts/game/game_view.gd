@@ -1369,15 +1369,39 @@ func _draw_projectiles() -> void:
 			draw_circle(end, 3.0, Color(0.55, 0.9, 1.0, 0.7), true, -1.0, true)
 			continue
 		if projectile.kind == "rocket":
-			# Rocket.frame = (niveau - 1) * 2 + 1 : l'image avec feu de la
-			# séquence générée. L'art contient déjà l'échelle du niveau.
+			# Roquette HD du niveau (niveaux 1 à 10, puis niveau 10 au-delà) :
+			# le PNG contient déjà l'échelle du niveau. La flamme des niveaux
+			# 2 à 10 est un calque séparé dessiné derrière, aligné sur la tuyère.
 			var texture := HangarAssets.rocket_art(projectile.level, true)
 			if texture != null:
 				# La texture est en haute résolution : rocket_hd_factor ramène
 				# l'échelle du projectile (calibrée sur la largeur de référence).
 				var hd := HangarAssets.rocket_hd_factor(projectile.level)
+				var scale_value := projectile.scale * hd
+				var rocket_width := texture.get_size().x * scale_value
+				var flame := HangarAssets.rocket_flame_art() \
+					if HangarAssets.rocket_has_flame(projectile.level) else null
+				if flame != null and rocket_width > 0.0:
+					var direction := Vector2.RIGHT.rotated(projectile.rotation)
+					var flame_scale := rocket_width \
+						* HangarAssets.ROCKET_FLAME_LENGTH_RATIO / flame.get_size().x
+					var flame_length := flame.get_size().x * flame_scale
+					# La tuyère peut être en retrait derrière une pointe arrière
+					# (niveaux 6 à 9) : on ancre la flamme sur la tuyère réelle.
+					var tail_offset := (texture.get_size().x * 0.5 \
+						- HangarAssets.rocket_tail_anchor(projectile.level)) * scale_value
+					var overlap := rocket_width \
+						* HangarAssets.ROCKET_FLAME_OVERLAP_RATIO
+					var flame_center := screen - direction \
+						* (tail_offset + flame_length * 0.5 - overlap)
+					draw_set_transform(flame_center, projectile.rotation,
+						Vector2(flame_scale, flame_scale))
+					draw_texture_rect(flame, Rect2(-flame.get_size() / 2.0,
+						flame.get_size()), false,
+						Color(1, 1, 1, projectile.alpha))
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				_draw_texture_centered(texture, screen, projectile.rotation,
-					Vector2(projectile.scale * hd, projectile.scale * hd),
+					Vector2(scale_value, scale_value),
 					Color(1, 1, 1, projectile.alpha))
 		else:
 			# Trame alignée sur la couleur de la tourelle : Laser 1-5 rouge (0),

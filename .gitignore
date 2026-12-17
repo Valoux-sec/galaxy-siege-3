@@ -43,6 +43,28 @@
 !assets/sprites/aliengun3.png.import
 !assets/sprites/aliengun4.png.import
 !assets/sprites/aliengun5.png.import
+# Et pour le boîtier de roquette, les roquettes HD 1 à 10 et leur flamme.
+!assets/sprites/roquette_base.png.import
+!assets/sprites/roquette_base2.png.import
+!assets/sprites/roquette_base3.png.import
+!assets/sprites/roquette_base4.png.import
+!assets/sprites/roquette_base5.png.import
+!assets/sprites/roquette_base6.png.import
+!assets/sprites/roquette_base7.png.import
+!assets/sprites/roquette_base8.png.import
+!assets/sprites/roquette_base9.png.import
+!assets/sprites/roquette_base10.png.import
+!assets/sprites/roquette_niveau1.png.import
+!assets/sprites/roquette_niveau2.png.import
+!assets/sprites/roquette_niveau3.png.import
+!assets/sprites/roquette_niveau4.png.import
+!assets/sprites/roquette_niveau5.png.import
+!assets/sprites/roquette_niveau6.png.import
+!assets/sprites/roquette_niveau7.png.import
+!assets/sprites/roquette_niveau8.png.import
+!assets/sprites/roquette_niveau9.png.import
+!assets/sprites/roquette_niveau10.png.import
+!assets/sprites/roquette_flamme.png.import
 
 # Moteur portable local (non versionné)
 tools/godot/

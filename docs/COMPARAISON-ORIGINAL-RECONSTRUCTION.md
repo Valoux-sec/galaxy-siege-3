@@ -19,7 +19,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests** : 14 suites, 3 690 contrôles, aucun échec ; 128/128 niveaux audités ; comparaison visuelle 11/11. Les détails sont au §13.
+- **Les suites de tests** : 14 suites, 3 700 contrôles, aucun échec ; 128/128 niveaux audités ; comparaison visuelle 11/11. Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -862,7 +862,7 @@ Le 17 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de 
 |---|---:|---|
 | `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
 | `--verify-hangar-ui` | 351 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser, zones sûres Android, pastilles de niveau du stock, carte FAILLE mise en avant |
-| `--verify-game` | 887 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu, objets et butin hors des bordures rocheuses |
+| `--verify-game` | 897 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu, objets et butin hors des bordures rocheuses |
 | `--verify-farm` | 159 | Faille, banque, extraction |
 | `--verify-progress` | 308 | récompenses, trophées, déblocages, économie, validation des caisses |
 | `--verify-screens` | 260 | routes, scènes, transitions, fond d'accueil, fiche de planète, nébuleuse seedée, équipage, corps et bras d'aliens, rectangles synchronisés, aperçu éditeur, audit strict multilingue EN/FR/RU des écrans localisés (156 clés couvertes par langue, débordements, troncatures et collisions contrôlés), tuiles de décor (raccord de `Space_StarF`, découpage au cadre de `l1`, `l2` et grille) et aperçus des cartes de la boutique (art présent et contenu dans la vignette pour tous les types), refonte UX (bienvenue, tableau de bord, progression, objectifs, tutoriel, infobulles, 269 clés UX EN/FR/RU) |
@@ -875,7 +875,7 @@ Le 17 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de 
 | `--verify-enemies` | 766 | formules, vagues, boss, espion, ciblage |
 | `--verify-generators` | 93 | textures, aliens, modules, roquettes |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **3 690** | **aucun échec** |
+| **Total** | **3 700** | **aucun échec** |
 
 `--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans le total.
 
@@ -968,6 +968,7 @@ bash tools/verify_all.sh
 - [`docs/STEP6.md`](STEP6.md) : progression et récompenses.
 - [`docs/MODULE-TABLE.md`](MODULE-TABLE.md) : table détaillée des statistiques de modules.
 - `assets/sprites/newmodelelaserniveau1hd.png` et `assets/sprites/laserniveau2.png` à `laserniveau5.png` : tourelles HD du Laser aux niveaux 1 à 5 ; `assets/sprites/riffle1.png` à `riffle5.png` : tourelles HD du Riffle aux mêmes niveaux. Chaque PNG est livré avec son `.import` et branché dans `HangarAssets` (rendu, boutique, ateliers, icônes et vue en vol). Les deux armes à tir direct ont désormais leur propre art ; les niveaux 6 à 10 gardent leur canon généré. Chacune conserve ses statistiques, sa cadence et ses projectiles propres.
+- `assets/sprites/roquette_niveau1.png` à `roquette_niveau10.png` : roquettes HD des niveaux 1 à 10 (niveau 1 fourni, niveaux 2 à 10 refaits dans le même style avec des détails progressifs) ; `assets/sprites/roquette_base.png` (niveau 1) et `roquette_base2.png` à `roquette_base10.png` (niveaux 2 à 10) : boîtiers HD du module roquette, même silhouette avec liseré vert, blindages, évents et or au niveau 10 ; `assets/sprites/roquette_flamme.png` : flamme HD des niveaux 2 à 10. Chaque PNG est livré avec son `.import` et branché dans `HangarAssets` (module et projectiles en vol) ; les niveaux 11 à 20 réutilisent le niveau 10 et `GameView` dessine la flamme derrière la roquette, ancrée sur la tuyère réelle.
 
 ### 15.3 Régénérer les CSV
 
@@ -1018,7 +1019,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **complète fonctionnellement** au 15 décembre 2026 : 11 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, reset final, animations de trophées et d'atelier, carte à défilement continu, modules 11–20 des armes, rayons et bras du boss alignés AS3 (oscillation lente des faisceaux) et sauvegarde robuste. Les 14 suites passent (3 690 contrôles), les 128 niveaux sont audités (1 408 contrôles) et la comparaison visuelle stricte donne 11/11.
+La reconstruction est **complète fonctionnellement** au 15 décembre 2026 : 11 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, reset final, animations de trophées et d'atelier, carte à défilement continu, modules 11–20 des armes, rayons et bras du boss alignés AS3 (oscillation lente des faisceaux) et sauvegarde robuste. Les 14 suites passent (3 700 contrôles), les 128 niveaux sont audités (1 408 contrôles) et la comparaison visuelle stricte donne 11/11.
 
 Les écarts restants sont **les services Google Play/IAP**, la couverture complète EN/FR/RU, les timelines Flash et textes bitmap d'origine, certaines animations et le rendu temporel du boss sans vidéo de référence, le menu de pause/tutoriels d'origine et la validation Android sur appareil réel. La recette humaine complète reste à jouer (voir `audit/RECETTE.md`).
 

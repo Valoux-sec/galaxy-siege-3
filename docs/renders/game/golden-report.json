@@ -165,6 +165,24 @@
       "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
+    },
+    "weapon-rocket-level10": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-rocket-level10-flight": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-rocket-level7-flight": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
     }
   },
   "failures": []

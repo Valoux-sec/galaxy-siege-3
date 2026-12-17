@@ -85,10 +85,15 @@ Les armes 10, 15 et 30 sont calculées jusqu'au niveau 20, plafond d'`AwardRecor
 | 19 | 408 | 1447 | 607 | 300 | 195 |
 | 20 | 452 | 2040 | 607 | 330 | 195 |
 
-Le module garde le châssis de base et le boîtier fourni
-`assets/sprites/roquette_base.png`. Une tourelle générée réduite (échelle
-0,55) se place entre le boîtier et la roquette chargée ; elle suit l'angle
-du canon. La roquette ne subit pas le recul du tir.
+Le module garde le châssis de base et un boîtier de roquette
+(`assets/sprites/roquette_base.png` au niveau 1, `roquette_base2.png` à
+`roquette_base10.png` aux niveaux 2 à 10, niveau 10 réutilisé aux niveaux 11
+à 20), qui sert de sur-module et tourne avec la roquette chargée. La roquette
+chargée utilise le PNG HD du niveau (`assets/sprites/roquette_niveau1.png` à
+`roquette_niveau10.png`) ; les niveaux 11 à 20 réutilisent le niveau 10, comme
+les dix trames d'origine. En vol, la flamme des niveaux 2 à 10 est un calque
+HD séparé (`assets/sprites/roquette_flamme.png`) ; le niveau 1 n'en a pas. La
+roquette ne subit pas le recul du tir.
 
 ## CABIN (type `0`)
 

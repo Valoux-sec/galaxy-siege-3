@@ -9,6 +9,54 @@ import json
 from gs3modules import MODULE_SPEC, RngA, RngB, compute_values, max_level, module_records
 
 
+# Notes manuelles conservées par la régénération du tableau.
+NOTES = {
+    5: (
+        "Les dix niveaux utilisent `fuellevel1.png` à `fuellevel10.png`. L'art reste\n"
+        "en haute résolution ; la couche de dessin l'ajuste dans une boîte de\n"
+        "50 × 48 px visibles, comme les boucliers. Le fond sombre et le liquide sont\n"
+        "des masques de 256 px au plus, dessinés à la même taille que l'art.\n\n"
+        "Capture reproductible de l'aperçu ×3 en 1280 × 720 :\n"
+        "`godot --path . res://scenes/fuel_preview_capture.tscn` (sans `--headless`)."
+    ),
+    20: (
+        "Les dix niveaux utilisent l'art fourni `shield1.png` à `shield10.png`\n"
+        "(50 px visibles sur le châssis du module). Le PROTOSHIELD ci-dessous a son\n"
+        "propre art fourni aux niveaux 1 à 5."
+    ),
+    40: (
+        "Les niveaux 1 à 5 utilisent `protoshield1.png` à `protoshield5.png`\n"
+        "(50 px visibles sur le châssis du module) ; les niveaux 6 à 10, sans PNG\n"
+        "fourni, gardent l'art généré."
+    ),
+    25: (
+        "Le niveau 1 utilise la pince fermée fournie `grabberferme.png` ; la pince\n"
+        "ouverte `grabberouvert.png` sert pendant la sortie. L'art 886×1152 est\n"
+        "conservé, recadré sur son alpha et dessiné à 50 px de haut, réduit de moitié\n"
+        "au niveau 1 (25 px). La pince est fermée au repos, pendant la prise et pendant\n"
+        "le retour, ouverte pendant la sortie. Le niveau 1 ajoute le fil\n"
+        "`filgrabber.png` (1152×864). Les niveaux 2-3 gardent le drone d'origine\n"
+        "(animation 107) ; les niveaux 4 à 10 l'aimant fourni, immobile.\n\n"
+        "Pendant le retour, la ressource tenue est dessinée au-dessus de la pince, au\n"
+        "niveau de ses pointes visibles (9,1 px du centre), et non à x = 15 comme l'art\n"
+        "d'origine : la pince fournie, réduite de moitié, laissait sinon le cristal\n"
+        "~5 px devant les mâchoires. `grabber-hold.png` et `detail-grabber-hold.png`\n"
+        "montrent la prise."
+    ),
+    30: (
+        "Le module garde le châssis de base et un boîtier de roquette\n"
+        "(`assets/sprites/roquette_base.png` au niveau 1, `roquette_base2.png` à\n"
+        "`roquette_base10.png` aux niveaux 2 à 10, niveau 10 réutilisé aux niveaux 11\n"
+        "à 20), qui sert de sur-module et tourne avec la roquette chargée. La roquette\n"
+        "chargée utilise le PNG HD du niveau (`assets/sprites/roquette_niveau1.png` à\n"
+        "`roquette_niveau10.png`) ; les niveaux 11 à 20 réutilisent le niveau 10, comme\n"
+        "les dix trames d'origine. En vol, la flamme des niveaux 2 à 10 est un calque\n"
+        "HD séparé (`assets/sprites/roquette_flamme.png`) ; le niveau 1 n'en a pas. La\n"
+        "roquette ne subit pas le recul du tir."
+    ),
+}
+
+
 def main():
     records = module_records()
     out = {}
@@ -61,6 +109,10 @@ def main():
                 continue
             md.append(f"| {level} | " + " | ".join(str(values.get(c, "-")) for c in cols) + " |")
         md.append("")
+        note = NOTES.get(type_id)
+        if note:
+            md.append(note)
+            md.append("")
 
     with open("docs/MODULE-TABLE.md", "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")

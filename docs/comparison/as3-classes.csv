@@ -221,7 +221,7 @@ Module_btn_nuke.as,,Module_btn_nuke,Asset UI,asset importé,HangarOverlay / Game
 Module_dead.as,,Module_dead,Asset généré,partiel,GameEffect,Module détruit ; explosion simplifiée.
 Module_eng_fire.as,,Module_eng_fire,Asset généré,partiel,GameEffect,Flamme de module ; effet simplifié.
 Module_gun.as,,Module_gun,Asset généré,porté (généré),TextureGenerator,Canon de module généré.
-Module_rock.as,,Module_rock,Asset généré,porté (généré),TextureGenerator,Rocher de module généré.
+Module_rock.as,,Module_rock,Asset,asset importé,HangarAssets,Roquette chargée du lance-roquettes : PNG HD du niveau 1 à 10 et flamme séparée en vol.
 Module_shield_f.as,,Module_shield_f,Asset généré,porté (généré),GameEffect,Arc de bouclier 111 ; animation courte reconstruite.
 ModuleT_aliengun.as,,ModuleT_aliengun,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.
 ModuleT_cabin.as,,ModuleT_cabin,Asset généré,porté (généré),TextureGenerator,Texture de module générée depuis les calques d'origine.

@@ -13,7 +13,7 @@ bloquant, **P1** important, **P2** moyen, **P3** mineur ou limite de validation.
 - **Cause** : `GameController.damage_ship_module()` appelait `module.stat()`,
   méthode de `ShipModule` absente du module runtime.
 - **Correction** : `float(module.weapon_range)`.
-- **Validation actuelle** : `--verify-game` 887/887 ; l'erreur n'apparaît plus.
+- **Validation actuelle** : `--verify-game` 897/897 ; l'erreur n'apparaît plus.
 
 ### ANO-02 — Principal corrompu après restauration `.bak`
 

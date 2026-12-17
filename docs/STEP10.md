@@ -3,7 +3,7 @@
 **Version consolidée : `0.10.0-step10`** — Godot 4.7.2.stable — 1er décembre 2026.
 
 > **Document historique de l'étape 10.** Les compteurs de cette étape sont un
-> instantané daté ; l'état courant (17 décembre 2026 : 14 suites, 3 690
+> instantané daté ; l'état courant (17 décembre 2026 : 14 suites, 3 700
 > contrôles, `details`/`records` livrés, reset final, modules 11–20, exports
 > release séparés) est dans `TECHNICAL.md` et `docs/audit/`.
 
@@ -554,6 +554,48 @@ importée, tir, queue du trait, cinq images distinctes et canon généré du
 niveau 6) ; le cas
 du niveau 1 reste détaillé à part. Les PNG et leurs `.import` sont versionnés
 (exception dans `.gitignore`).
+
+### 2.15 Roquettes et boîtiers de roquette HD niveaux 1 à 10 (17 décembre 2026)
+
+Demandes : « Les roquettes y'a que le premier module qui est bien, les autres
+n'ont pas de version refaite en HD » et « Tu sais qu'il y a aussi
+module_roquette qui doit s'améliorer avec la roquette ». Les neuf PNG HD
+`assets/sprites/roquette_niveau2.png` à `roquette_niveau10.png` rejoignent
+celui du niveau 1. Chaque roquette est un PNG HD distinct au style vectoriel :
+même corps rouge, même nez et mêmes ailerons verts, même tuyère grise et mêmes
+contours noirs, avec des détails progressifs (ailerons, blindages, pods,
+boosts, cœur vert, bandes dorées au niveau 10). Chaque PNG fait 1024 × 1024 et
+contient une roquette de 996 px de large, recadrée au chargement comme le
+niveau 1.
+
+Le boîtier `module_roquette` suit aussi le niveau : `roquette_base.png` reste
+celui du niveau 1 ; `roquette_base2.png` à `roquette_base10.png` reprennent la
+même silhouette avec des améliorations progressives (liseré vert dès le
+niveau 2, plaques de blindage, évents, nœuds verts, bandes et pointes dorées
+au niveau 10). `HangarAssets.rocket_base_art(level)` les charge et
+`module_layers()` les utilise pour le type 30 ; les niveaux 11 à 20
+réutilisent le niveau 10.
+
+`HangarAssets.rocket_art()` charge le PNG du niveau 1 à 10 et réutilise le
+niveau 10 pour les niveaux 11 à 20, comme les dix trames d'origine. La flamme
+des niveaux 2 à 10 est un calque HD séparé (`roquette_flamme.png`), dessiné
+derrière le projectile par `GameView` et ancré sur la tuyère réelle
+(`rocket_tail_anchor()`, qui tient compte des pointes arrière des niveaux 6 à
+9) ; le niveau 1 fourni n'en a pas. Les `.import` des roquettes, des boîtiers
+et de la flamme sont versionnés (exception dans `.gitignore`).
+
+Contrôles : `--verify-game` **897 / 897** (roquettes et boîtiers HD distincts
+aux niveaux 1 à 10, niveau 11 = niveau 10, flamme séparée, ancrage tuyère,
+nez vert à droite, corps rouge, fond transparent, liseré vert et or, tailles
+de module 52 × 13 à 52 × 16) ; `--verify-modules` **45 / 45** (156 modules,
+459 couches, 0 art manquant) ; `--render-game` **30 captures, 0 échec**
+(nouvelles captures `weapon-rocket-level10.png`,
+`weapon-rocket-level10-flight.png` et `weapon-rocket-level7-flight.png`,
+écart golden 0,0000) ;
+`--render-modules=docs/renders/modules` régénéré (`module-lab.png` montre les
+dix roquettes et leurs boîtiers HD). Captures temporaires de vol aux niveaux
+2, 5 et 10 comparées à la roquette du niveau 1 : orientation, échelle, tuyère
+et flamme alignées.
 
 ## 3. Vérifications réellement exécutées
 

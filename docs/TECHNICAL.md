@@ -109,6 +109,18 @@ Plasma 1-10, Arme artisanale 1-38) suivent la même règle :
 (`HD_GUN_SCALE`), puis la texture est dessinée à 64 px. Les pièces `_ship_detail_s` et `_alien_details1` sont ré-exportées par
 `tools/build_hd_enemy_assets.py`.
 
+Les roquettes (type 30) ont leur PNG HD aux niveaux 1 à 10
+(`assets/sprites/roquette_niveau1.png` à `roquette_niveau10.png`), chargé par
+`HangarAssets.rocket_art()` ; les niveaux 11 à 20 réutilisent le niveau 10,
+comme les dix trames de l'original. Le boîtier `module_roquette` suit le
+niveau : `roquette_base.png` au niveau 1, `roquette_base2.png` à
+`roquette_base10.png` aux niveaux 2 à 10 (même silhouette, liseré vert,
+blindages, évents, or au niveau 10), niveau 10 réutilisé au-delà, chargé par
+`HangarAssets.rocket_base_art(level)`. La flamme des niveaux 2 à 10 est un
+calque HD séparé (`assets/sprites/roquette_flamme.png`), dessiné derrière le
+projectile par `GameView` et ancré sur la tuyère réelle
+(`rocket_tail_anchor()`) ; le niveau 1 fourni n'en a pas.
+
 La couleur du tir suit celle de la tourelle (`GameShipModule.shot_frame_for`) :
 Laser 1-5 rouge (trame 0 de `Bullet_1`), Laser 6-20 bleu (feu de bouche bleu
 et faisceau cyan/bleu), Riffle rouge-orangé (trame 0), ALIENGUN rouge
@@ -352,7 +364,7 @@ passent, 0 échec.
 | --- | ---: |
 | `--verify-ship` | 194 |
 | `--verify-hangar-ui` | 351 |
-| `--verify-game` | 887 |
+| `--verify-game` | 897 |
 | `--verify-farm` | 159 |
 | `--verify-progress` | 308 |
 | `--verify-screens` | 260 |
@@ -364,7 +376,7 @@ passent, 0 échec.
 | `--verify-audio` | 110 |
 | `--verify-enemies` | 766 |
 | `--verify-generators` | 93 |
-| **Total** | **3 690** |
+| **Total** | **3 700** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans
@@ -519,7 +531,7 @@ Sans runner à jour, les deux commandes marchent avec l'éditeur :
   dépendent donc ni de `user://galaxy_siege_locale.json` ni de
   `user://galaxy_siege_audio.json`.
 
-**Rendus de jeu.** `--render-game` produit les 27 captures de partie dans
+**Rendus de jeu.** `--render-game` produit les 30 captures de partie dans
 `docs/renders/game/` (délai maximal de 600 s), puis compare
 chaque PNG à `docs/renders/game/baseline/` : 0,2 % de pixels différents au
 plus, avec 16 niveaux de tolérance par canal. Une capture sans référence ou
@@ -532,7 +544,7 @@ délai.
 Pour refaire les références après un changement visuel voulu :
 
 ```bash
-# 1. Régénère les 27 captures ; les anciennes références ne bloquent pas.
+# 1. Régénère les 30 captures ; les anciennes références ne bloquent pas.
 "$GODOT" --path . -- --render-game=docs/renders/game --no-game-compare
 
 # 2. Contrôle visuel des PNG de docs/renders/game/, puis fige les captures
@@ -546,7 +558,7 @@ done
 "$GODOT" --path . -- --render-game=docs/renders/game
 ```
 
-`golden-report.json` doit donner `"ok": true` et, sur les 27 captures,
+`golden-report.json` doit donner `"ok": true` et, sur les 30 captures,
 `"changedPixels": 0` et `"diff": 0.0`. Un écart au-dessus du seuil sur une
 seule capture fait échouer la passe (code de sortie 1) : la capture n'est pas
 déterministe, ou une référence n'a pas été copiée. `baseline/` doit contenir
