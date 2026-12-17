@@ -109,6 +109,12 @@ Plasma 1-10, Arme artisanale 1-38) suivent la même règle :
 (`HD_GUN_SCALE`), puis la texture est dessinée à 64 px. Les pièces `_ship_detail_s` et `_alien_details1` sont ré-exportées par
 `tools/build_hd_enemy_assets.py`.
 
+La couleur du tir suit celle de la tourelle (`GameShipModule.shot_frame_for`) :
+Laser 1-5 rouge (trame 0 de `Bullet_1`), Laser 6-20 bleu (feu de bouche bleu
+et faisceau cyan/bleu), Riffle rouge-orangé (trame 0), ALIENGUN rouge
+(trame 0), Plasma vert (trame 5) et arme artisanale violette (trame 2). Le feu
+de bouche garde la même famille (trame 0 rouge-orangé, trame 1 bleu).
+
 Le démarrage normal ouvre `welcome` au premier lancement, puis `main_menu`
 quand la bienvenue a été vue. `--welcome`, `--dashboard`, `--progress-screen`,
 `--objectives`, `--hangar`, `--main-menu`, `--trophies`, `--winroom`, `--map`,
@@ -339,14 +345,14 @@ python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0
   --note "Références et instantanés régénérés le 16 décembre 2026 après la carte FAILLE mise en avant et le retrait du bouton MODULES du hangar."
 ```
 
-Résultat de référence (rapports du 14 et 15 décembre 2026) : toutes les suites
+Résultat de référence (rapports des 16 et 17 décembre 2026) : toutes les suites
 passent, 0 échec.
 
 | suite | contrôles |
 | --- | ---: |
 | `--verify-ship` | 194 |
 | `--verify-hangar-ui` | 351 |
-| `--verify-game` | 847 |
+| `--verify-game` | 887 |
 | `--verify-farm` | 159 |
 | `--verify-progress` | 308 |
 | `--verify-screens` | 260 |
@@ -358,7 +364,7 @@ passent, 0 échec.
 | `--verify-audio` | 110 |
 | `--verify-enemies` | 766 |
 | `--verify-generators` | 93 |
-| **Total** | **3 650** |
+| **Total** | **3 690** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont dans

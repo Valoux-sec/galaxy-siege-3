@@ -51,7 +51,7 @@ func spawn_weapon_projectile(module: GameShipModule, origin: Vector2, angle: flo
 			and module.source != null \
 			and HangarAssets.uses_hd_turret_art(module.source)
 		projectile.setup_bullet(origin, angle, module.damage, module.bullet_type,
-			target, module, world_size, align_tail)
+			target, module, world_size, align_tail, module.bullet_frame)
 	projectiles.append(projectile)
 	shots += 1
 	created_total += 1

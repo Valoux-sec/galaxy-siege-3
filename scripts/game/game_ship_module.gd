@@ -21,6 +21,12 @@ const CHARGED_LASER_MIN_LEVEL := 6
 const CHARGED_LASER_CHARGE_FRAMES := 36
 const CHARGED_LASER_BEAM_BASE_FRAMES := 18
 const CHARGED_LASER_BEAM_STEP_FRAMES := 6
+## Trames de la texture 82 (`Bullet_1`) choisies pour que la couleur du tir
+## reprenne celle de la tourelle : 0 rouge-orangé, 1 bleu, 2 violet, 5 vert.
+const SHOT_FRAME_RED := 0
+const SHOT_FRAME_BLUE := 1
+const SHOT_FRAME_PURPLE := 2
+const SHOT_FRAME_GREEN := 5
 
 var source: ShipModule = null
 var id := ""
@@ -49,6 +55,10 @@ var laser_charge_frames := 0
 var laser_charge_total := 0
 var laser_beam_frames := 0
 var bullet_type := 0
+## Trame d'affichage du projectile : elle suit la couleur de la tourelle sans
+## changer `bullet_type`, qui garde la mécanique d'origine (vitesse et
+## étirement du Laser 1-5 notamment).
+var bullet_frame := 0
 var is_shooter := false
 var is_shield := false
 var is_button := false
@@ -92,6 +102,7 @@ func setup(module: ShipModule) -> void:
 			bullet_type = 5
 		_:
 			bullet_type = 0
+	bullet_frame = shot_frame_for(type_id, level)
 	if is_shooter:
 		gun = GameGun.new()
 		gun.setup(self)
@@ -104,6 +115,30 @@ func health_ratio() -> float:
 func uses_charged_laser() -> bool:
 	## Le changement de comportement est réservé aux niveaux 6 à 10.
 	return type_id == 15 and level >= CHARGED_LASER_MIN_LEVEL
+
+
+func muzzle_frame() -> int:
+	## Feu de bouche 87 (deux images : 0 rouge-orangé, 1 bleu) : même famille
+	## que le projectile pour que le Laser 1-5 n'ait plus d'éclair bleu.
+	return bullet_frame % 2
+
+
+static func shot_frame_for(module_type: int, module_level: int) -> int:
+	## Couleur du tir alignée sur la tourelle : Laser 1-5 rouge (tourelles HD
+	## rouges) ; Laser 6-20 bleu (HD cyan/bleues puis générées bleu-violet ;
+	## feu de bouche bleu, le tir étant un faisceau cyan/bleu) ; ALIENGUN rouge
+	## (accents rouges) ; Plasma vert ; arme artisanale violette ; Riffle
+	## rouge-orangé.
+	match module_type:
+		15:
+			return SHOT_FRAME_BLUE if module_level >= CHARGED_LASER_MIN_LEVEL \
+				else SHOT_FRAME_RED
+		36:
+			return SHOT_FRAME_GREEN
+		50:
+			return SHOT_FRAME_PURPLE
+		_:
+			return SHOT_FRAME_RED
 
 
 func is_laser_beam_active() -> bool:

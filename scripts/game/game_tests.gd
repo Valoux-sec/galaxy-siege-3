@@ -49,6 +49,7 @@ func run() -> Dictionary:
 	_test_pointer_control()
 	_test_camera_bounds()
 	_test_weapon_differences()
+	_test_weapon_shot_colors()
 	_test_weapon_cadence()
 	_test_fire_rate_bonus()
 	_test_charged_laser()
@@ -921,6 +922,126 @@ func _test_weapon_differences() -> void:
 			HangarAssets._textures[housing_key] = cached_housing
 		else:
 			HangarAssets._textures.erase(housing_key)
+	_end()
+
+
+func _test_weapon_shot_colors() -> void:
+	_start("couleur des tirs alignée sur la tourelle")
+	# Trame de la texture 82 (`Bullet_1`) attendue pour chaque plage de niveaux :
+	# Laser 1-5 rouge, Laser 6-20 bleu (faisceau cyan/bleu compris), Riffle
+	# rouge-orangé, ALIENGUN rouge, Plasma vert, arme artisanale violette.
+	var ranges := [
+		[15, 1, 5, 0], [15, 6, 10, 1], [15, 11, 20, 1],
+		[10, 1, 20, 0], [35, 1, 10, 0], [36, 1, 10, 5], [50, 1, 38, 2],
+	]
+	for entry in ranges:
+		var type_id := int(entry[0])
+		var from_level := int(entry[1])
+		var to_level := int(entry[2])
+		var frame := int(entry[3])
+		var all_ok := true
+		var bad_level := 0
+		for level in range(from_level, to_level + 1):
+			if GameShipModule.shot_frame_for(type_id, level) != frame:
+				all_ok = false
+				bad_level = level
+				break
+		_check("type %d niveaux %d-%d : trame %d" % [type_id, from_level,
+			to_level, frame], all_ok,
+			"niveau %d" % bad_level if not all_ok else "")
+	# Données réelles : les trames choisies portent bien ces familles de couleur.
+	var frame_families := {0: "rouge", 1: "bleu", 2: "violet", 5: "vert"}
+	var frames_ok := true
+	var frame_details: Array = []
+	for frame_key in frame_families.keys():
+		var frame_value := int(frame_key)
+		var frame_texture := HangarAssets.texture(82, frame_value)
+		var image := frame_texture.get_image() if frame_texture != null else null
+		if image == null:
+			frames_ok = false
+			frame_details.append("%d sans image" % frame_value)
+			continue
+		var red := 0.0
+		var green := 0.0
+		var blue := 0.0
+		for y in range(image.get_height()):
+			for x in range(image.get_width()):
+				var pixel := image.get_pixel(x, y)
+				if pixel.a < 0.4:
+					continue
+				red += pixel.r
+				green += pixel.g
+				blue += pixel.b
+		var family := str(frame_families[frame_key])
+		var matches := false
+		match family:
+			"rouge":
+				matches = red > green * 1.3 and red > blue * 1.8
+			"bleu":
+				matches = blue > red * 1.4 and blue > green * 1.4
+			"violet":
+				matches = blue > green * 1.8 and red > green * 1.4
+			"vert":
+				matches = green > red * 1.4 and green >= blue * 0.95
+		if not matches:
+			frames_ok = false
+			frame_details.append("%d %s (%.0f,%.0f,%.0f)" % [
+				frame_value, family, red, green, blue])
+	_check("trames 82 réelles : rouge 0, bleu 1, violet 2, vert 5",
+		frames_ok, ", ".join(frame_details))
+	# Modules réels : la trame du module et son feu de bouche suivent la règle.
+	var samples := [
+		[15, 1, 0], [15, 5, 0], [15, 6, 1], [15, 10, 1],
+		[10, 5, 0], [35, 3, 0], [36, 5, 5], [50, 1, 2],
+	]
+	for sample in samples:
+		var type_id := int(sample[0])
+		var level := int(sample[1])
+		var frame := int(sample[2])
+		var crafted := {"R": 2, "G": 3, "B": 4} if type_id == 50 else {}
+		var source := catalog.make_module(type_id, level, "store", Vector2i(-1, -1), 0,
+			crafted)
+		if source == null:
+			_check("type %d niveau %d disponible" % [type_id, level], false)
+			continue
+		var runtime := _runtime_module(source)
+		_check("type %d niveau %d : trame de tir %d" % [type_id, level, frame],
+			runtime.bullet_frame == frame, "%d" % runtime.bullet_frame)
+		_check("type %d niveau %d : feu de bouche %d" % [type_id, level,
+			frame % 2], runtime.muzzle_frame() == frame % 2,
+			"%d" % runtime.muzzle_frame())
+	# Tirs réels : le projectile porte la trame du module sans changer sa
+	# mécanique (le Laser 1 garde le type 1, l'étirement x4 et la vitesse 10).
+	var controller := _controller(_catalog_state())
+	controller.debug_activate_objective()
+	var expected_projectiles := {15: 0, 10: 0, 35: 0, 36: 5, 50: 2}
+	for type_key in expected_projectiles.keys():
+		var type_id := int(type_key)
+		var expected_frame := int(expected_projectiles[type_key])
+		var module := _module_of_type(controller, type_id)
+		_check("type %d présent pour le tir réel" % type_id, module != null)
+		if module == null:
+			continue
+		controller.projectiles.clear()
+		var projectile := controller.projectiles.spawn_weapon_projectile(
+			module, module.gun.muzzle_position(), -PI / 2.0, controller.objective)
+		_check("type %d : projectile de trame %d" % [type_id, expected_frame],
+			projectile != null and projectile.bullet_frame == expected_frame
+			and projectile.bullet_type == module.bullet_type,
+			"" if projectile == null else "trame %d / type %d" % [
+				projectile.bullet_frame, projectile.bullet_type])
+		if projectile != null:
+			_check("type %d : vue sur la trame %d" % [type_id, expected_frame],
+				GAME_VIEW.projectile_frame(projectile) == expected_frame,
+				"%d" % GAME_VIEW.projectile_frame(projectile))
+		if type_id == 15 and projectile != null:
+			_check("laser 1 : mécanique laser conservée",
+				projectile.kind == "bullet" and projectile.bullet_type == 1
+				and is_equal_approx(projectile.stretch, 4.0)
+				and is_equal_approx(projectile.velocity.length(), 10.0),
+				"type %d, étirement %.1f, vitesse %.1f" % [
+					projectile.bullet_type, projectile.stretch,
+					projectile.velocity.length()])
 	_end()
 
 

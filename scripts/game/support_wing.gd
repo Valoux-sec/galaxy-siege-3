@@ -168,6 +168,7 @@ func _shoot(module: GameShipModule, gun: GameGun) -> void:
 		"damage": module.damage,
 		"angle": gun.angle,
 		"bulletType": module.bullet_type,
+		"muzzleFrame": module.muzzle_frame(),
 		"position": gun.flash_position(),
 	})
 

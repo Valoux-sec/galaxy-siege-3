@@ -22,16 +22,16 @@ couvre déjà et ce qu'elle ne remplace pas.
 | 1 | Démarrage → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (260 contrôles), captures et comparaison statique 11/11 |
 | 2 | Menu → hangar : modules, glisser-déposer, achat/vente, amélioration | **Non joué** | `--verify-hangar-ui` (351), `--verify-ship` (194), `--verify-modules` (45) |
 | 3 | Hangar → carte : défilement, sélection, verrouillage, fiche `details` | **Non joué** | `--verify-map-nav` (113), `--verify-progress` (308), `--verify-screens` |
-| 4 | Carte → partie (`level1`) : pilotage, carburant, armes, ennemis, boss | **Non joué** | `--verify-game` (847), `--verify-enemies` (766), audit 128/128 |
-| 5 | Victoire (cœur détruit) et défaite (dernière cabine détruite) | **Non joué** | `--verify-game` (847), `--verify-crystal-return` (271), audit 128/128 par projectile réel |
+| 4 | Carte → partie (`level1`) : pilotage, carburant, armes, ennemis, boss | **Non joué** | `--verify-game` (887), `--verify-enemies` (766), audit 128/128 |
+| 5 | Victoire (cœur détruit) et défaite (dernière cabine détruite) | **Non joué** | `--verify-game` (887), `--verify-crystal-return` (271), audit 128/128 par projectile réel |
 | 6 | Récompense : choix, crédit des cristaux/modules, retour carte | **Non joué** | `--verify-reward-recovery` (64), `--verify-crystal-return` (271), `--verify-game` |
 | 7 | Sauvegarde : fermeture, `.bak`, corruption volontaire, reprise | **Non joué** | `--verify-progress` (308), `--verify-crystal-return` (271), `--verify-reward-recovery` (64) |
 | 8 | Écrans annexes : boutique, atelier, trophées, records, réglages, winroom | **Non joué** | `--verify-screens` (260), `--verify-ui-geometry` (69), `--verify-audio` (110) |
 | 9 | Fin de partie : défaite puis nouvelle partie, fermeture/réouverture | **Non joué** | `--verify-reward-recovery` (64), `--verify-screens` (260) |
 | 10 | Android réel : installation, tactile, paysage, pause/reprise, mémoire | **Non exécuté** | aucun appareil (`adb devices` vide), hyperviseur indisponible |
 
-Total des rapports au 16 décembre 2026 : **14 suites, 3 650 contrôles, 0 échec**
-(deux suites rejouées le 16 décembre, les autres rapports datent du 15 décembre)
+Total des rapports au 17 décembre 2026 : **14 suites, 3 690 contrôles, 0 échec**
+(suites jeu et audio rejouées le 17 décembre, les autres rapports datent du 16 ou du 17 décembre)
 (rapports dans `docs/renders/**/*-report.json`) ; audit des 128 niveaux :
 **1 408 contrôles, 0 échec** ; comparaison visuelle stricte : **11/11** à écart
 nul. Voir [`TECHNICAL.md`](../TECHNICAL.md) §4 et [`GAMEPLAY.md`](GAMEPLAY.md).

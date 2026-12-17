@@ -31,6 +31,8 @@ var speed := 5.0
 var damage := 1
 var target: CombatTarget = null
 var bullet_type := 0
+## Trame affichée de la texture 82 : couleur du tir alignée sur la tourelle.
+var bullet_frame := 0
 var level := 1
 var redirects := MAX_REDIRECTS
 var alpha := 1.0
@@ -59,12 +61,17 @@ var deflected_by := ""
 
 func setup_bullet(origin: Vector2, angle: float, damage_value: int,
 		bullet_type_value: int, target_ref: CombatTarget, owner_module: GameShipModule,
-		world_size: Vector2, align_tail_to_muzzle := false) -> void:
+		world_size: Vector2, align_tail_to_muzzle := false,
+		frame_value: int = -1) -> void:
 	kind = "bullet"
 	position = origin
 	previous_position = origin
 	damage = maxi(1, damage_value)
 	bullet_type = bullet_type_value
+	# Trame d'affichage : celle du module (couleur de la tourelle) pour un tir
+	# réel ; les balles de test ou ennemies gardent `bullet_type_value`.
+	bullet_frame = clampi(frame_value if frame_value >= 0 else bullet_type_value,
+		0, 17)
 	target = target_ref
 	owner_type = owner_module.type_id
 	owner_id = owner_module.id
@@ -132,6 +139,7 @@ func setup_enemy(origin: Vector2, angle: float, damage_value: int,
 	previous_position = origin
 	damage = maxi(1, damage_value)
 	bullet_type = bullet_type_value
+	bullet_frame = clampi(bullet_type_value, 0, 17)
 	target = target_ref
 	owner_type = -1
 	owner_id = "enemy"

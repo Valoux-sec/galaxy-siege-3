@@ -144,6 +144,7 @@ func _start_charged_beam(module: GameShipModule) -> void:
 		"target": gun.target.id if gun.target != null else "",
 		"projectile": "laser_beam",
 		"bulletType": module.bullet_type,
+		"muzzleFrame": module.muzzle_frame(),
 		"cooldown": 0,
 		"beam": true,
 		"duration": duration,
@@ -183,6 +184,7 @@ func _shoot(module: GameShipModule) -> void:
 		"target": gun.target.id,
 		"projectile": projectile.kind,
 		"bulletType": module.bullet_type,
+		"muzzleFrame": module.muzzle_frame(),
 		"cooldown": module.current_delay,
 	})
 

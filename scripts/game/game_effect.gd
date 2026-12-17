@@ -187,7 +187,8 @@ static func create_muzzle(at: Vector2, angle: float, damage: int,
 	effect.position = at
 	effect.texture_id = 87
 	# Gun.fire : `fire.frame = module.bulletType` ; Bullet_shoot n'a que deux
-	# images, donc la frame affichée suit la parité du type de balle.
+	# images. Les appelants passent la trame alignée sur la couleur du tir
+	# (`GameShipModule.muzzle_frame()`) : 0 rouge-orangé, 1 bleu.
 	effect.frame = float(bullet_type % 2)
 	effect.frame_count = 2
 	effect.frame_speed = 0.0

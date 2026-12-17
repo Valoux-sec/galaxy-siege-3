@@ -574,7 +574,8 @@ func _update_special_modules() -> void:
 					"volume": AudioCatalog.weapon_volume(35, damage)})
 				projectiles.effects.append(GameEffect.create_muzzle(
 					muzzle, float(entry.get("angle", 0.0)),
-					damage, int(entry.get("bulletType", 4))))
+					damage, int(entry.get("muzzleFrame",
+						entry.get("bulletType", 4)))))
 			if wing.finished:
 				wing.release()
 				support_wings.erase(wing)

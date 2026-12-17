@@ -1336,6 +1336,13 @@ func _draw_laser_charges() -> void:
 				Color(0.6, 0.94, 1.0, 0.35 + 0.35 * progress), 1.2, true)
 
 
+static func projectile_frame(projectile: GameProjectile) -> int:
+	## Trame de `Bullet_1` dessinée pour un projectile : celle du module,
+	## alignée sur la couleur de la tourelle. Les tirs ennemis ou de test
+	## gardent leur propre trame.
+	return clampi(projectile.bullet_frame, 0, 17)
+
+
 func _draw_projectiles() -> void:
 	for value in controller.projectiles.projectiles:
 		var projectile := value as GameProjectile
@@ -1373,7 +1380,11 @@ func _draw_projectiles() -> void:
 					Vector2(projectile.scale * hd, projectile.scale * hd),
 					Color(1, 1, 1, projectile.alpha))
 		else:
-			var texture := HangarAssets.texture(82, clampi(projectile.bullet_type, 0, 17))
+			# Trame alignée sur la couleur de la tourelle : Laser 1-5 rouge (0),
+			# Laser 6-20 bleu (1, feu de bouche ; le faisceau est dessiné à part),
+			# ALIENGUN rouge (0), Plasma vert (5), arme artisanale violette (2),
+			# Riffle rouge-orangé (0).
+			var texture := HangarAssets.texture(82, projectile_frame(projectile))
 			if texture != null:
 				var size := _texture_size(texture)
 				var stretch := projectile.stretch

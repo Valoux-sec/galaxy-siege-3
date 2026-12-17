@@ -31,9 +31,10 @@ Windows complètes, exclusions des tests et outils de développement) :
     (limite connue d'un lancement normal, sans incidence sur les tests).
 - **Contrôles en éditeur** : `tools/verify_all.sh` et les suites du
   15 décembre 2026 donnent **14 suites, 3 495 contrôles, 0 échec** ; les suites
-  ciblées rejouées le 16 décembre 2026 (`--verify-progress`,
-  `--verify-crystal-return`, `--verify-hangar-ui` et `--verify-farm`) portent le
-  total des rapports à **3 650 contrôles, 0 échec** ;
+  ciblées rejouées les 16 et 17 décembre 2026 (`--verify-progress`,
+  `--verify-crystal-return`, `--verify-hangar-ui` et `--verify-farm` le 16 ;
+  `--verify-game`, `--verify-audio` et `--verify-farm` le 17) portent le
+  total des rapports à **3 690 contrôles, 0 échec** ;
   `--audit-levels` **128/128** (1 408 contrôles) ; comparaison visuelle stricte
   **11/11** (`ok`/`rawOk`, zones portrait vérifiées par
   `tools/check_visual_guard.py`) ; `python tools/check_docs.py` et
@@ -286,7 +287,7 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 16 décembre 2026** : 14 suites, 3 650 contrôles, 0 échec
+**État courant au 17 décembre 2026** : 14 suites, 3 690 contrôles, 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
 visuelle stricte 11/11 sans zone ignorée ; AAB et APK release du 16 décembre
 2026 (package `voidframe.apk`) et APK/AAB historiques du 1er décembre 2026

@@ -1,8 +1,8 @@
 {
   "ok": true,
-  "checks": 847,
+  "checks": 887,
   "failures": 0,
-  "cases": 40,
+  "cases": 41,
   "failureDetails": [],
   "caseResults": [
     {
@@ -43,6 +43,11 @@
     {
       "case": "différences entre armes",
       "checks": 48,
+      "ok": true
+    },
+    {
+      "case": "couleur des tirs alignée sur la tourelle",
+      "checks": 40,
       "ok": true
     },
     {
