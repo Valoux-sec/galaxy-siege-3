@@ -48,8 +48,9 @@ Windows complètes, exclusions des tests et outils de développement) :
   `--verify-screens` à 238 après les tests de navigation clavier/joypad et
   `--verify-enemies` à 779) ;
   `--audit-levels` **128/128** (1 408 contrôles) ; comparaison visuelle stricte
-  **11/11** (`ok`/`rawOk`, 1 écart connu sur le hangar pour les coins vifs,
-  zones portrait vérifiées par `tools/check_visual_guard.py`) ;
+  **11/11** (`ok`/`rawOk`, 6 écarts connus bornés dont les coins vifs sur
+  hangar, boutique, records, trophées et menu principal, plus `level1`,
+  métriques recalculées par `tools/check_visual_guard.py`) ;
   `python tools/check_docs.py` et
   `python tools/check_counters.py` passent.
 - **Écran de chargement vidéo** : ajouté aux sources le 17 décembre 2026
@@ -316,8 +317,9 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 
 **État courant au 17 décembre 2026** : 14 suites, 3 744 contrôles, 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
-visuelle stricte 11/11 (`ok`/`rawOk`, 1 écart connu sur le hangar pour les coins
-vifs) sans zone ignorée ; AAB release Reborn du 17 décembre
+visuelle stricte 11/11 (`ok`/`rawOk`, 6 écarts connus bornés dont les coins vifs
+sur hangar, boutique, records, trophées et menu principal, plus `level1`) sans
+zone ignorée ; AAB release Reborn du 17 décembre
 2026 (versionCode 1004), AAB et APK release du 16 décembre 2026 (package
 `voidframe.apk`) et APK/AAB historiques du 1er décembre 2026 présents, aucun
 APK debug ; Android réel non exécuté (voir

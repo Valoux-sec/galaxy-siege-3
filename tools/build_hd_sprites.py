@@ -44,7 +44,7 @@ MANIFEST = HD_ROOT / "manifest-sprites.json"
 TARGET_SIDE = 1536
 
 EXCLUDE_IDS = {15, 16, 33, 36, 38, 44, 55, 81, 182}
-ZOOM_OVERRIDES = {28: 4, 29: 8, 30: 8, 40: 8, 42: 8, 96: 8}
+ZOOM_OVERRIDES = {28: 4, 29: 8, 30: 8, 40: 8, 42: 8, 96: 8, 195: 5}
 ## Textures répétées en fond dont les bords doivent se raccorder.
 # 27 = Space_StarF_pic (couche l2 des décors) : l'original FFDec a des formes
 # coupées aux bords. Le fondu périodique ci-dessous rend la tuile raccordable.

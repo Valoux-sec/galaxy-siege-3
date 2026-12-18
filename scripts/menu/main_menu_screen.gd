@@ -13,6 +13,11 @@ const SAVE_PATH := ShipState.PROFILE_PATH
 ## Fond d'accueil fourni : obligatoire, affiché en couverture plein écran.
 ## Le décor BG_mainMenu d'origine est toujours masqué derrière lui.
 const BACKDROP_PATH := "res://assets/sprites/fonddujeu.png"
+## Version 3x (4128 x 2304, Lanczos + netteté) utilisée dès que le stage
+## dépasse 1,5x : en 1080p/1440p/4K le fond est réduit au lieu d'être agrandi.
+## Le rendu 820 x 480 garde la source d'origine, pour les références visuelles.
+const BACKDROP_HD_PATH := "res://assets/sprites/hd/fonddujeu_hd.webp"
+const BACKDROP_HD_MIN_SCALE := 1.5
 ## Animation 168 de `mainMenu` : le fond spatial d'origine, toujours masqué.
 const BACKDROP_ANIMATION := 168
 ## Animation 169 de `mainMenu` : le logo bitmap « GALAXY SIEGE 3 » d'origine.
@@ -106,6 +111,25 @@ func _read_backdrop_texture() -> Texture2D:
 	return null
 
 
+func _update_backdrop_resolution() -> void:
+	## Choisit la source HD quand l'écran affiche le fond au-delà de 1,5x, avec
+	## les mipmaps pour éviter le scintillement en réduction. En 820 x 480
+	## (référence visuelle), la source d'origine reste utilisée à l'identique.
+	if _backdrop == null or _stage == null:
+		return
+	var source := App.backdrop_source(BACKDROP_PATH, BACKDROP_HD_PATH,
+		_stage.scale.x, BACKDROP_HD_MIN_SCALE)
+	var texture: Texture2D = source.get("texture") as Texture2D
+	var use_hd := bool(source.get("hd", false))
+	if texture == null:
+		use_hd = false
+		texture = _read_backdrop_texture()
+	if _backdrop.texture != texture:
+		_backdrop.texture = texture
+	_backdrop.texture_filter = (CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if use_hd else CanvasItem.TEXTURE_FILTER_LINEAR)
+
+
 func _apply_backdrop(texture: Texture2D) -> void:
 	## Active le fond plein écran derrière le logo et les boutons. Le décor
 	## d'origine est masqué sans condition : le fond fourni est la référence.
@@ -170,12 +194,12 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	STAGE_LAYOUT.apply(_stage, size)
-	## Le décor et le fond restent plein écran ; seuls le logo et les boutons
-	## (l'overlay) sont repliés dans la zone sûre Android.
-	var logical := Vector2(App.STAGE_SIZE)
-	_layout_overlay_in_safe_area(overlay, _stage, logical,
-		_safe_stage_local(_stage, logical))
+	## Largeur logique étendue sans étirement (mobile 20:9) : le fond reste
+	## plein écran, les icônes et boutons s'ancrent au bord droit.
+	var logical := _layout_extended_stage(_stage, overlay, _frame)
+	var extra := maxf(0.0, _overlay_logical_size.x - App.STAGE_SIZE.x)
+	_layout_base_view(_base_view, logical, extra)
+	_update_backdrop_resolution()
 
 
 func _on_continue_requested() -> void:

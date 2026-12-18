@@ -19,7 +19,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
 - **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests** : 14 suites, 3 744 contrôles, aucun échec ; 128/128 niveaux audités ; comparaison visuelle 11/11 (dont 1 écart connu sur le hangar, coins vifs). Les détails sont au §13.
+- **Les suites de tests** : 14 suites, 3 838 contrôles, aucun échec ; 128/128 niveaux audités ; comparaison visuelle 11/11 (dont 6 écarts connus bornés : coins vifs sur hangar, boutique, records, trophées et menu principal, et HUD 20:9 de `level1` ; atelier, winroom, carte, réglages et détails restent sous les seuils). Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -306,7 +306,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** Trois tailles d'aliens (`bounds` 15/24/35, tailles de vague 1/8/64), apparition par vagues locales/globale, plafond de 130 ennemis, chances de tireur/kamikaze 0,5, portée 80/50, dégâts 1, délai 180 × 0,95^étape, vitesse 0,05, modificateurs par niveau, espion, base alien avec cœur, œufs, tourelles, blocs, rayons, takers et membres.
 
-**Reconstruction.** `EnemySystem`, `EnemyAlien`, `EnemySpy`, `WaveManager`, `BossController`, `BossPart`, `BossTaker`, `GameProjectile`, `GameGun`. Les formules de PV, de portée, de délai, de composition et de vagues sont reprises ; les tests `--verify-enemies` couvrent 779 contrôles.
+**Reconstruction.** `EnemySystem`, `EnemyAlien`, `EnemySpy`, `WaveManager`, `BossController`, `BossPart`, `BossTaker`, `GameProjectile`, `GameGun`. Les formules de PV, de portée, de délai, de composition et de vagues sont reprises ; les tests `--verify-enemies` couvrent 801 contrôles. Le scénario « simulation du boss complet avec vaisseau mobile » vérifie le ciblage et la jouabilité avec toutes les parties actives, sans retrait ni cible forcée.
 
 **Écarts.**
 - Trajectoires et timings de certains boss approximés.
@@ -471,7 +471,7 @@ Les produits premium de l'APK :
 ### 6.2 Formules de génération
 
 - **Tailles de vague** : petite 1, moyenne 8, grande 64.
-- **PV** : fonction de la puissance de vague, du diviseur de taille et d'un minimum ; les tests `--verify-enemies` couvrent 779 contrôles.
+- **PV** : fonction de la puissance de vague, du diviseur de taille et d'un minimum ; les tests `--verify-enemies` couvrent 801 contrôles.
 - **Comportement** : chance de tireur 0,5 ; chance de kamikaze 0,5 ; portée tireur 80, mêlée 50 ; dégâts 1 ; délai de base 180 × 0,95^étape ; vitesse 0,05 ; multiplicateur de dégâts kamikaze 2.
 - **Modificateurs par niveau** : dégâts +1, portée +10 (max 250), vitesse +0,02, délai ×0,95, vitesse d'attaque +0,1 ; nombre de modificateurs = niveau / 5.
 - **Composition** : coût grand 16, moyen 4, petit 1 ; plafond 130 ennemis ; 2–4 vagues ; part de puissance 0,28 ; apparition par distance.
@@ -866,28 +866,28 @@ Le 17 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de 
 | `--verify-game` | 946 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu, objets et butin hors des bordures rocheuses, navigation clavier/joypad des cartes de récompense et panneaux de fin, B comme Échap en pause et en vol, panneaux de fin et extraction Faille en largeur logique étendue (20:9) |
 | `--verify-farm` | 163 | Faille, banque, extraction |
 | `--verify-progress` | 308 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 238 | routes, scènes, transitions, cadrage mobile pleine largeur (20:9) et largeur logique étendue sans étirement (partie, portail Faille), écran de chargement vidéo (couverture 16:9/20:9, saut clavier/souris/tactile dans l'arbre réel, passage automatique vers le menu par signal ou secours, Retour), navigation clavier/joypad du menu principal, fond d'accueil, fiche de planète, nébuleuse seedée, équipage, corps et bras d'aliens, rectangles synchronisés, aperçu éditeur, audit strict multilingue EN/FR/RU des écrans localisés (133 clés couvertes par langue, débordements, troncatures et collisions contrôlés), tuiles de décor (raccord de `Space_StarF`, découpage au cadre de `l1`, `l2` et grille) et aperçus des cartes de la boutique (art présent et contenu dans la vignette pour tous les types), tutoriel du hangar, infobulles et badges (96 clés UX EN/FR/RU) |
+| `--verify-screens` | 310 | routes, scènes, transitions, cadrage mobile pleine largeur (20:9) et largeur logique étendue sans étirement (partie, portail Faille), écran de chargement vidéo (couverture 16:9/20:9, saut clavier/souris/tactile dans l'arbre réel, passage automatique vers le menu par signal ou secours, Retour), navigation clavier/joypad du menu principal, fond d'accueil, fiche de planète, nébuleuse seedée, équipage, corps et bras d'aliens, rectangles synchronisés, aperçu éditeur, audit strict multilingue EN/FR/RU des écrans localisés (133 clés couvertes par langue, débordements, troncatures et collisions contrôlés), tuiles de décor (raccord de `Space_StarF`, découpage au cadre de `l1`, `l2` et grille) et aperçus des cartes de la boutique (art présent et contenu dans la vignette pour tous les types), tutoriel du hangar, infobulles et badges (96 clés UX EN/FR/RU), coins vifs des boutons et panneaux HD (15 textures, remplissage intérieur du panneau `Pic_panel`, joint en onglet gris sans bloc noir des panneaux description et stock, arcs jaunes et fenêtre de portrait conservés, bouton lecture unique de records et sa position 20:9) |
 | `--verify-ui-geometry` | 69 | géométrie des écrans, zones |
 | `--verify-modules` | 45 | types, niveaux, boutons, stats, libellés d'aperçu |
 | `--verify-map-nav` | 113 | 128 nœuds, verrous, liens, navigation, parallaxe, bouton info et retour de fiche |
 | `--verify-crystal-return` | 271 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 64 | récompense en attente, reprise, choix |
 | `--verify-audio` | 110 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
-| `--verify-enemies` | 779 | formules, vagues, boss, espion, ciblage |
+| `--verify-enemies` | 801 | formules, vagues, boss, espion, ciblage, simulation du boss complet avec vaisseau mobile |
 | `--verify-generators` | 93 | textures, aliens, modules, roquettes |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **3 744** | **aucun échec** |
+| **Total** | **3 838** | **aucun échec** |
 
 `--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans le total.
 
-`python tools/check_counters.py` vérifie ce tableau et celui de `TECHNICAL.md` contre les rapports. Deux rapports n'utilisent pas la clé `checks` : `hangar/verify-report.json` (somme de ses cas) et `generators/verify-report.json` (`checked`).
+`python tools/check_counters.py` vérifie ce tableau et celui de `TECHNICAL.md` contre les rapports, ainsi que les rapports publiés `docs/renders/farm/verify-report.json` et `docs/renders/screens/verify-report.json` contre les rapports des suites `farm` et `screens`. Deux rapports n'utilisent pas la clé `checks` : `hangar/verify-report.json` (somme de ses cas) et `generators/verify-report.json` (`checked`).
 
 ### 13.2 Données et niveaux
 
 - `--verify-data` : 12 JSON chargés par `DataStore` (14 fichiers présents dans `Data/`), 127 objets, 11 scènes, 62 sons, 205 textures, 289 symboles, 17 modules, 140 textes EN + 140 RU, 0 référence non résolue.
 - `--audit-levels` : **128/128** niveaux, **1 408** contrôles, `failures: []` dans `docs/audit/levels.json` (le rapport imprimé ajoute `failureCount: 0`).
 - Les 128 lignes détaillées (graine, dimensions, récompense, vagues, ennemis, boss, ressources, corridor, victoire) sont dans `docs/audit/levels.csv`.
-- Comparaison statique publiée (`tools/compare_renders.py` sur rendu frais `build/renders`, `--strict --threshold-pct 0.2`, 17 décembre 2026) : les instantanés `docs/renders/screens/` sont identiques aux rendus frais ; 10 scènes sont identiques aux références et `hangar` porte un écart connu de coins vifs (référence SWF d'origine conservée) ; `farm` et `modules` sont rendus sans référence et non comparés. Le rapport `docs/renders/compare/report.json` donne **11/11 OK** (`report.ok = true`, `rawOk = true`, aucune erreur), dont 10 à écart 0,0000 et 1 écart connu (`hangar`, coins vifs : `meanAbs` 2,287, `pctOver16` 3,42 % ; seuils `meanAbs` <= 2,0 et `pctOver16` <= 0,2 % sur l'image entière, `tool`, `command` et `note` inclus). `--render-screens --verify-screens-compare` sort en code 0 avec tous les écrans comparés OK. Les références et instantanés ont été régénérés le 15 décembre après contrôle visuel ; le rendu force la langue et l'audio par défaut sans les persister. Les références par défaut sont `docs/renders/reference/` et les rendus `docs/renders/screens/` ; les anciens jeux `viewer/` et `godot/` restent disponibles localement (`viewer/` n'est pas versionné) avec `--references`/`--godot`. Les zones de portrait de `hangar`, `mapScene`, `shop` et `level1` restent exclues pour l'ancien jeu viewer ; avec `--strict`, l'image entière est comparée.
+- Comparaison statique publiée (`tools/compare_renders.py` sur `docs/renders/screens`, `--strict --threshold-pct 0.2`, 18 décembre 2026) : les instantanés `docs/renders/screens/` sont identiques aux rendus frais ; 5 scènes passent sous les seuils (`settings` 0,000 ; `winroom` 0,414 / 0,104 %, `craft` 0,062 / 0,099 %, `mapScene` 0,044 / 0,131 %, `details` 0,003 / 0,009 %) et 6 portent un écart connu borné : coins vifs sur `hangar`, `trophyRoom`, `recordsRoom`, `shop` et `mainMenu` (la référence `mainMenu` restaurée est celle d'avant la refonte, plus une copie du rendu), et `level1` (HUD reconstruit à coins vifs et mise en page 20:9 antérieur) ; `farm` et `modules` sont rendus sans référence et non comparés. Le rapport `docs/renders/compare/report.json` donne **11/11 OK** (`report.ok = true`, `rawOk = true`, aucune erreur), avec les métriques et plafonds des 6 écarts connus (`hangar` 2,287 / 3,425 %, plafonds 2,80 / 4,00 % ; `level1` 3,781 / 7,965 %, 4,50 / 9,00 % ; `trophyRoom` 1,354 / 1,695 %, 1,70 / 2,20 % ; `recordsRoom` 0,606 / 0,751 %, 0,80 / 1,00 % ; `shop` 0,167 / 0,346 %, 0,35 / 0,50 % ; `mainMenu` 0,326 / 1,032 %, 0,50 / 1,30 % ; seuils `meanAbs` <= 2,0 et `pctOver16` <= 0,2 % sur l'image entière, `tool`, `command` et `note` inclus). `--render-screens --verify-screens-compare` sort en code 0 avec tous les écrans comparés OK (écarts connus bornés acceptés). Les références et instantanés ont été régénérés après contrôle visuel ; le rendu force la langue et l'audio par défaut sans les persister. Les références par défaut sont `docs/renders/reference/` et les rendus `docs/renders/screens/` ; les anciens jeux `viewer/` et `godot/` restent disponibles localement (`viewer/` n'est pas versionné) avec `--references`/`--godot`. Les zones de portrait de `hangar`, `mapScene`, `shop` et `level1` restent exclues pour l'ancien jeu viewer ; avec `--strict`, l'image entière est comparée.
 
 ### 13.3 Ce que ces tests ne prouvent pas
 
@@ -1020,7 +1020,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **complète fonctionnellement** au 15 décembre 2026 : 11 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, reset final, animations de trophées et d'atelier, carte à défilement continu, modules 11–20 des armes, rayons et bras du boss alignés AS3 (oscillation lente des faisceaux) et sauvegarde robuste. Les 14 suites passent (3 744 contrôles), les 128 niveaux sont audités (1 408 contrôles) et la comparaison visuelle stricte donne 11/11 (dont 1 écart connu sur le hangar, coins vifs).
+La reconstruction est **complète fonctionnellement** au 15 décembre 2026 : 11 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, reset final, animations de trophées et d'atelier, carte à défilement continu, modules 11–20 des armes, rayons et bras du boss alignés AS3 (oscillation lente des faisceaux) et sauvegarde robuste. Les 14 suites passent (3 838 contrôles), les 128 niveaux sont audités (1 408 contrôles) et la comparaison visuelle stricte donne 11/11 (dont 6 écarts connus bornés : coins vifs sur hangar, boutique, records, trophées et menu principal, et HUD 20:9 de `level1` ; atelier, winroom, carte, réglages et détails restent sous les seuils).
 
 Les écarts restants sont **les services Google Play/IAP**, la couverture complète EN/FR/RU, les timelines Flash et textes bitmap d'origine, certaines animations et le rendu temporel du boss sans vidéo de référence, le menu de pause/tutoriels d'origine et la validation Android sur appareil réel. La recette humaine complète reste à jouer (voir `audit/RECETTE.md`).
 

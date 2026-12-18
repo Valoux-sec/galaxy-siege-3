@@ -10,9 +10,10 @@ const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 
 
 static func draw(overlay, state: ShipState, hover_key: String,
-		notice: String, status_active: bool, rects: Dictionary = {}) -> void:
+		notice: String, status_active: bool, rects: Dictionary = {},
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
 	var font := HangarAssets.font()
-	_draw_logo(overlay, font)
+	_draw_logo(overlay, font, stage_size)
 	for button in GEOMETRY.BUTTONS:
 		var key := str(button["key"])
 		var rect: Rect2 = rects.get(key, GEOMETRY.rect_for(key))
@@ -53,14 +54,18 @@ static func _draw_label(overlay, font: Font, rect: Rect2, key: String,
 		GEOMETRY.LABEL_COLOR_HOVERED if hovered else GEOMETRY.LABEL_COLOR_IDLE)
 
 
-static func _draw_logo(overlay, font: Font) -> void:
+static func _draw_logo(overlay, font: Font,
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
 	## Titre de l'accueil (voir main_menu_geometry.LOGO_TEXT) : texte TTF centré,
 	## avec une ombre portée d'un pixel pour la densité.
+	var logo_position := GEOMETRY.LOGO_POSITION
+	if stage_size.x > App.STAGE_SIZE.x + 0.5:
+		logo_position.x = (stage_size.x - GEOMETRY.LOGO_WIDTH) * 0.5
 	overlay.draw_string(font,
-		GEOMETRY.LOGO_POSITION + GEOMETRY.LOGO_SHADOW_OFFSET, GEOMETRY.LOGO_TEXT,
+		logo_position + GEOMETRY.LOGO_SHADOW_OFFSET, GEOMETRY.LOGO_TEXT,
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.LOGO_WIDTH, GEOMETRY.LOGO_SIZE,
 		GEOMETRY.LOGO_SHADOW_COLOR)
-	overlay.draw_string(font, GEOMETRY.LOGO_POSITION, GEOMETRY.LOGO_TEXT,
+	overlay.draw_string(font, logo_position, GEOMETRY.LOGO_TEXT,
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.LOGO_WIDTH, GEOMETRY.LOGO_SIZE,
 		GEOMETRY.LOGO_COLOR)
 

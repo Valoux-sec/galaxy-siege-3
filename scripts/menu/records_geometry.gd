@@ -22,6 +22,13 @@ const TITLE_COLOR := Color(0.86, 0.9, 1.0, 0.98)
 ## constante, donc un bouton déplacé change la mesure.
 const GPLAY_ANIMATION := 3
 
+## Bouton lecture : texture 2 (`Pic_arrow_btn`), ré-exportée en carré jaune à
+## coins vifs par `tools/square_ui_corners.py`. Le nœud `waiter` du SWF est
+## masqué : il empile huit copies tournées à 45°, ce qui ferait une étoile.
+const PLAY_TEXTURE := 2
+const PLAY_CENTER := Vector2(525, 240)
+const PLAY_ALPHA := 0.99
+
 ## Les trois lignes de records, lues en boucle par le skin. Elles restent
 ## au-dessus des deux boutons verts : « Niveau max » chevauchait ce bord.
 const ROWS := [

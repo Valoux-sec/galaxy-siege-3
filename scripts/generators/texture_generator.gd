@@ -54,15 +54,13 @@ const ALIEN_SPECS := {
 ## garde l'empreinte de jeu avec des bords nets à 1080p.
 const HD_ALIEN_SCALE := 8.0
 ## Échelle des apparences d'aliens réellement affichées en jeu (partie et
-## fiche de planète). À 1080p, les canevas logiques de 64 px (petit) et 128 px
-## (moyen, grand) occupent 144 et 288 px de haut (150 et 300 px de large avec
-## l'étirement 16:9) : 2,5x fournit 160 et 320 px de source, soit un surplus
-## de 1,07 à 1,11x. À 1440p (192 et 384 px de haut), ces sources sont
-## agrandies de 1,2 à 1,25x : léger flou sur les traits fins ; 3,5x couvrirait
-## 1440p avec le même surplus, sans payer le canevas 8x. La composition 8x
-## (`HD_ALIEN_SCALE`) reste réservée aux contrôles HD (`--verify-generators`) ;
+## fiche de planète). En 4K, les canevas logiques de 64 px (petit) et 128 px
+## (moyen, grand) occupent 288 et 576 px de haut (306 et 612 px de large avec
+## l'étirement 16:9) : 5x fournit 320 et 640 px de source, soit un surplus
+## d'environ 1,05 à 1,11x à toutes les résolutions jusqu'en 4K. La composition
+## 8x (`HD_ALIEN_SCALE`) reste réservée aux contrôles HD (`--verify-generators`) ;
 ## le laboratoire des générateurs compose à 1x.
-const ALIEN_APPEARANCE_SCALE := 2.5
+const ALIEN_APPEARANCE_SCALE := 5.0
 ## Les tourelles générées utilisent les corps et détails 8x de la passe HD.
 ## Le canevas 64x64 devient 512x512, puis le jeu le dessine à 64 px.
 const HD_GUN_SCALE := 8.0

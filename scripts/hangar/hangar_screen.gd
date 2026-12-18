@@ -16,6 +16,11 @@ const GUIDE_MODEL := preload("res://scripts/ux/guide_model.gd")
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 const HANGAR_BACKGROUND_PATH := "res://assets/sprites/backgroundhangar.png"
+## Version 3x (4032 x 2268, Lanczos + netteté) utilisée dès que le stage
+## dépasse 1,5x : en 1080p/1440p/4K le décor est réduit au lieu d'être agrandi.
+## Le rendu 820 x 480 garde la source d'origine, pour les références visuelles.
+const HANGAR_BACKGROUND_HD_PATH := "res://assets/sprites/hd/backgroundhangar_hd.webp"
+const HANGAR_BACKGROUND_HD_MIN_SCALE := 1.5
 ## Les mains d'aide du SWF (glisser, lancer, boutique) ne sont pas des éléments
 ## du décor. `highlight` : Hangar.as masque cette copie statique (UI_module_hl,
 ## 56 x 56, alpha 0.51, à 218, 329) et la déplace sur le module survolé ; laisser
@@ -184,6 +189,7 @@ func _layout_stage() -> void:
 	if _stage == null or size.x <= 0.0 or size.y <= 0.0:
 		return
 	var stage_size := STAGE_LAYOUT.fit_hangar(_stage, Rect2(Vector2.ZERO, size))
+	_update_background_resolution()
 	if _frame != null:
 		_frame.position = Vector2(-2, -2)
 		_frame.size = stage_size + Vector2(4, 4)
@@ -195,6 +201,21 @@ func _layout_stage() -> void:
 		and _stage.position.y + stage_size.y * _stage.scale.y >= size.y - 0.5
 	_layout_overlay_in_safe_area(stage_size, _safe_area_local(raw_safe, full_height))
 	_update_tutorial_rects()
+
+
+func _update_background_resolution() -> void:
+	## Source HD au-delà de 1,5x, avec mipmaps pour la réduction ; la référence
+	## visuelle 820 x 480 garde la texture d'origine à l'identique.
+	if _background == null or _stage == null:
+		return
+	var source := App.backdrop_source(HANGAR_BACKGROUND_PATH,
+		HANGAR_BACKGROUND_HD_PATH, _stage.scale.x, HANGAR_BACKGROUND_HD_MIN_SCALE)
+	var texture: Texture2D = source.get("texture") as Texture2D
+	var use_hd := bool(source.get("hd", false))
+	if texture != null and _background.texture != texture:
+		_background.texture = texture
+	_background.texture_filter = (CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if use_hd else CanvasItem.TEXTURE_FILTER_LINEAR)
 
 
 func _read_safe_area() -> Rect2i:

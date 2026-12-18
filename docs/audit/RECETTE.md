@@ -19,7 +19,7 @@ couvre déjà et ce qu'elle ne remplace pas.
 
 | # | Étape | Résultat manuel (15 déc. 2026) | Couverture automatisée disponible |
 | ---: | --- | --- | --- |
-| 1 | Démarrage → vidéo de chargement → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (238 contrôles), captures et comparaison statique 11/11 (1 écart connu, hangar) |
+| 1 | Démarrage → vidéo de chargement → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (238 contrôles), captures et comparaison statique 11/11 (6 écarts connus bornés) |
 | 2 | Menu → hangar : modules, glisser-déposer, achat/vente, amélioration | **Non joué** | `--verify-hangar-ui` (351), `--verify-ship` (194), `--verify-modules` (45) |
 | 3 | Hangar → carte : défilement, sélection, verrouillage, fiche `details` | **Non joué** | `--verify-map-nav` (113), `--verify-progress` (308), `--verify-screens` |
 | 4 | Carte → partie (`level1`) : pilotage, carburant, armes, ennemis, boss | **Non joué** | `--verify-game` (946), `--verify-enemies` (779), audit 128/128 |
@@ -34,7 +34,8 @@ Total des rapports au 17 décembre 2026 : **14 suites, 3 744 contrôles, 0 éche
 (suites jeu, audio, écrans et ennemis rejouées le 17 décembre, les autres rapports datent du 16 ou du 17 décembre)
 (rapports dans `build/reports/**/*-report.json`, dossier ignoré) ; audit des 128 niveaux :
 **1 408 contrôles, 0 échec** ; comparaison visuelle stricte : **11/11**
-(`ok`/`rawOk`), dont 1 écart connu sur le hangar (coins vifs). Voir
+(`ok`/`rawOk`), dont 6 écarts connus bornés (coins vifs sur hangar, boutique,
+records, trophées et menu principal, plus `level1`). Voir
 [`TECHNICAL.md`](../TECHNICAL.md) §4 et [`GAMEPLAY.md`](GAMEPLAY.md).
 
 ## 2. Ce que la recette manuelle doit vérifier en plus

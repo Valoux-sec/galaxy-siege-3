@@ -110,3 +110,15 @@ const COLOR_DANGER := Color(1.0, 0.45, 0.38, 1.0)
 const COLOR_CARD := Color(0.043, 0.078, 0.114, 0.94)
 const COLOR_TILE := Color(0.055, 0.1, 0.14, 0.97)
 const COLOR_BORDER := Color(0.13, 0.25, 0.3, 0.9)
+
+# --- Panneau d'information du module ---------------------------------------
+
+## Remplace l'ancien HUD portrait + description (`descFrame` masqué dans la
+## scène de base). Il s'arrête à x = 420 pour laisser intact le panneau
+## VENDRE qui commence à x = 421.
+const MODULE_PANEL_RECT := Rect2(8, 380, 412, 98)
+const MODULE_ART_RECT := Rect2(18, 390, 80, 80)
+## Nœuds du décor de base masqués dans la boutique (jeu et aperçu éditeur) :
+## `highlight` (copie statique du cadre de sélection) et `descFrame` (ancien
+## HUD portrait + description).
+const HIDDEN_BASE_NAMES := ["highlight", "descFrame"]

@@ -1,6 +1,7 @@
 @tool
 extends Control
 const SCENE_VIEW := preload("res://scripts/viewer/scene_view.gd")
+const SHOP_GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
 ## Aperçu éditeur de la scène `shop` : dessine le vrai overlay sous
 ## les nœuds du layout, pour que les zones soient éditables à la souris.
 ##
@@ -114,6 +115,9 @@ func _ensure_backdrop() -> void:
 	_backdrop.set("scene_name", "shop")
 	if _backdrop.has_method("set_scene"):
 		_backdrop.call("set_scene", "shop")
+	if _backdrop.has_method("set_hidden_names"):
+		_backdrop.call("set_hidden_names",
+			PackedStringArray(SHOP_GEOMETRY.HIDDEN_BASE_NAMES))
 
 
 func _remove_backdrop() -> void:

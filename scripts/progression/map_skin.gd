@@ -14,36 +14,40 @@ const GEOMETRY := preload("res://scripts/progression/map_geometry.gd")
 const CULL_MARGIN := 260.0
 
 
-static func _offscreen(center: Vector2) -> bool:
-	var stage := Vector2(App.STAGE_SIZE)
+static func _offscreen(center: Vector2,
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> bool:
 	return center.x < -CULL_MARGIN or center.y < -CULL_MARGIN \
-		or center.x > stage.x + CULL_MARGIN or center.y > stage.y + CULL_MARGIN
+		or center.x > stage_size.x + CULL_MARGIN or center.y > stage_size.y + CULL_MARGIN
 
 
 static func draw(overlay: Control, model: Dictionary, state: ShipState,
 		view_offset: Vector2, hover_key: String, mouse_position: Vector2,
 		mouse_inside: bool, pulse_time: float,
-		selected_node_data: Dictionary, described_node_data: Dictionary) -> void:
+		selected_node_data: Dictionary, described_node_data: Dictionary,
+		center_offset: Vector2 = Vector2.ZERO,
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE),
+		button_rects: Dictionary = {}) -> void:
 	## Point d'entrée unique appelé par `MapOverlay._draw()`.
-	_draw_decorations(overlay, model, view_offset)
-	_draw_links(overlay, model, view_offset)
-	_draw_nodes(overlay, model, view_offset, pulse_time)
-	_draw_focus(overlay, selected_node_data, view_offset)
+	_draw_decorations(overlay, model, view_offset, center_offset, stage_size)
+	_draw_links(overlay, model, view_offset, center_offset, stage_size)
+	_draw_nodes(overlay, model, view_offset, pulse_time, center_offset, stage_size)
+	_draw_focus(overlay, selected_node_data, view_offset, center_offset)
 	_draw_description(overlay, described_node_data)
 	_draw_buttons(overlay, state, view_offset, mouse_position, mouse_inside,
-		selected_node_data)
+		selected_node_data, button_rects)
 
 
 static func _draw_decorations(overlay: Control, model: Dictionary,
-		view_offset: Vector2) -> void:
+		view_offset: Vector2, center_offset: Vector2 = Vector2.ZERO,
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
 	var texture := HangarAssets.texture(GEOMETRY.DECOR_TEXTURE, 0)
 	if texture == null:
 		return
 	var size := HangarAssets.display_size(texture)
 	for value in model.get("decorations", []):
 		var item: Dictionary = value
-		var center := Vector2(float(item["x"]), float(item["y"])) + view_offset
-		if _offscreen(center):
+		var center := Vector2(float(item["x"]), float(item["y"])) + view_offset + center_offset
+		if _offscreen(center, stage_size):
 			continue
 		overlay.draw_set_transform(center,
 			float(item["rotation"]), Vector2.ONE * float(item["scale"]))
@@ -53,15 +57,16 @@ static func _draw_decorations(overlay: Control, model: Dictionary,
 
 
 static func _draw_links(overlay: Control, model: Dictionary,
-		view_offset: Vector2) -> void:
+		view_offset: Vector2, center_offset: Vector2 = Vector2.ZERO,
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
 	var texture := HangarAssets.texture(GEOMETRY.LINK_TEXTURE, 0)
 	if texture == null:
 		return
 	var size := HangarAssets.display_size(texture)
 	for value in model.get("links", []):
 		var link: Dictionary = value
-		var center := Vector2(float(link["x"]), float(link["y"])) + view_offset
-		if _offscreen(center):
+		var center := Vector2(float(link["x"]), float(link["y"])) + view_offset + center_offset
+		if _offscreen(center, stage_size):
 			continue
 		var link_scale := float(link["scaleX"])
 		overlay.draw_set_transform(center,
@@ -72,7 +77,8 @@ static func _draw_links(overlay: Control, model: Dictionary,
 
 
 static func _draw_nodes(overlay: Control, model: Dictionary, view_offset: Vector2,
-		pulse_time: float) -> void:
+		pulse_time: float, center_offset: Vector2 = Vector2.ZERO,
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
 	var font := HangarAssets.font()
 	var planet_texture := HangarAssets.texture(GEOMETRY.PLANET_TEXTURE, 0)
 	var lock_texture := HangarAssets.texture(GEOMETRY.LOCK_TEXTURE, 0)
@@ -81,8 +87,8 @@ static func _draw_nodes(overlay: Control, model: Dictionary, view_offset: Vector
 		return
 	for value in model.get("nodes", []):
 		var node: Dictionary = value
-		var center := Vector2(float(node["x"]), float(node["y"])) + view_offset
-		if _offscreen(center):
+		var center := Vector2(float(node["x"]), float(node["y"])) + view_offset + center_offset
+		if _offscreen(center, stage_size):
 			continue
 		var planet_scale := float(node["planetScale"])
 		var modulate: Color = GEOMETRY.PLANET_MODULE_DEFAULT
@@ -106,10 +112,15 @@ static func _draw_nodes(overlay: Control, model: Dictionary, view_offset: Vector
 		var label_scale := float(node["labelScale"])
 		var label_position := center + GEOMETRY.LABEL_OFFSET * label_scale
 		var label := str(node["name"])
-		overlay.draw_string(font, label_position + GEOMETRY.LABEL_SHADOW, label,
-			HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.LABEL_WIDTH,
-			maxi(GEOMETRY.LABEL_MIN_SIZE, int(GEOMETRY.LABEL_BASE_SIZE * label_scale)),
-			GEOMETRY.LABEL_COLOR)
+		var label_size := maxi(GEOMETRY.LABEL_MIN_SIZE, int(GEOMETRY.LABEL_BASE_SIZE * label_scale))
+		## Un libellé coupé par le bord du plateau n'est pas dessiné : la planète
+		## peut entrer par le bord, mais jamais un fragment de texte.
+		var text_half := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			label_size).x * 0.5
+		if label_position.x - text_half >= 0.0 and label_position.x + text_half <= stage_size.x:
+			overlay.draw_string(font, label_position + GEOMETRY.LABEL_SHADOW, label,
+				HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.LABEL_WIDTH, label_size,
+				GEOMETRY.LABEL_COLOR)
 		if bool(node["current"]):
 			var ship_texture := HangarAssets.texture(GEOMETRY.SHIP_TEXTURE,
 				int(pulse_time * GEOMETRY.SHIP_FRAME_RATE) % 8)
@@ -130,10 +141,11 @@ static func _draw_texture_centered(overlay: Control, _fallback: Texture2D,
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-static func _draw_focus(overlay: Control, node: Dictionary, view_offset: Vector2) -> void:
+static func _draw_focus(overlay: Control, node: Dictionary, view_offset: Vector2,
+		center_offset: Vector2 = Vector2.ZERO) -> void:
 	if node.is_empty():
 		return
-	var center := Vector2(float(node["x"]), float(node["y"])) + view_offset
+	var center := Vector2(float(node["x"]), float(node["y"])) + view_offset + center_offset
 	var texture := HangarAssets.texture(GEOMETRY.FOCUS_TEXTURE, 0)
 	if texture == null:
 		overlay.draw_arc(center, GEOMETRY.FOCUS_FALLBACK_RADIUS, 0.0, TAU,
@@ -177,7 +189,7 @@ static func _draw_description(overlay: Control, node: Dictionary) -> void:
 
 static func _draw_buttons(overlay: Control, state: ShipState, view_offset: Vector2,
 		mouse_position: Vector2, mouse_inside: bool,
-		selected_node_data: Dictionary) -> void:
+		selected_node_data: Dictionary, button_rects: Dictionary = {}) -> void:
 	if state == null:
 		return
 	# La sélection peut avoir quitté la fenêtre : les boutons suivent l'overlay.
@@ -188,7 +200,8 @@ static func _draw_buttons(overlay: Control, state: ShipState, view_offset: Vecto
 			texture_id = GEOMETRY.OK_TEXTURE
 		elif name == "info":
 			texture_id = GEOMETRY.INFO_TEXTURE
-		_draw_button(overlay, GEOMETRY.rect_for(name), texture_id,
+		var rect: Rect2 = button_rects.get(name, GEOMETRY.rect_for(name))
+		_draw_button(overlay, rect, texture_id,
 			bool(buttons[name]), mouse_position, mouse_inside)
 
 

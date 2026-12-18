@@ -39,11 +39,12 @@ static func text(canvas, position: Vector2, value: String, size: int,
 
 # --- Bandeau du haut --------------------------------------------------------
 
-static func draw_header(canvas, crystals: int) -> void:
+static func draw_header(canvas, crystals: int,
+		offset: Vector2 = Vector2.ZERO) -> void:
 	text(canvas, Vector2(12, 22), _t("UI_SHOP_TITLE"), 10, GEOMETRY.COLOR_TITLE, 120)
 	## Le fond du compteur est dessiné par la scène de base (panneau en haut à
 	## droite, après l'icône cristal) : le solde s'aligne à droite dedans.
-	text(canvas, GEOMETRY.CRYSTAL_COUNTER_TEXT_POSITION, str(crystals), 13,
+	text(canvas, GEOMETRY.CRYSTAL_COUNTER_TEXT_POSITION + offset, str(crystals), 13,
 		Color(1.0, 0.9, 0.62, 0.95), GEOMETRY.CRYSTAL_COUNTER_TEXT_WIDTH,
 		HORIZONTAL_ALIGNMENT_RIGHT)
 
@@ -51,9 +52,12 @@ static func draw_header(canvas, crystals: int) -> void:
 # --- Contrôles de défilement ------------------------------------------------
 
 static func draw_scroll_controls(canvas, mouse_position: Vector2,
-		scroll_row: int, max_row: int) -> void:
-	for control in [[GEOMETRY.previous_rect(), "<", scroll_row > 0],
-			[GEOMETRY.next_rect(), ">", scroll_row < max_row]]:
+		scroll_row: int, max_row: int,
+		previous_rect: Rect2 = Rect2(), next_rect: Rect2 = Rect2()) -> void:
+	var prev := previous_rect if previous_rect.size.x > 0.0 else GEOMETRY.previous_rect()
+	var next := next_rect if next_rect.size.x > 0.0 else GEOMETRY.next_rect()
+	for control in [[prev, "<", scroll_row > 0],
+			[next, ">", scroll_row < max_row]]:
 		var rect: Rect2 = control[0]
 		var enabled: bool = control[2]
 		var hovered := rect.has_point(mouse_position)
@@ -69,32 +73,38 @@ static func draw_scroll_controls(canvas, mouse_position: Vector2,
 			HORIZONTAL_ALIGNMENT_CENTER)
 
 
-static func scroll_track_hit_rect() -> Rect2:
-	var track := GEOMETRY.scroll_track_rect()
+static func scroll_track_hit_rect(track_rect: Rect2 = Rect2()) -> Rect2:
+	var track := track_rect if track_rect.size.x > 0.0 else GEOMETRY.scroll_track_rect()
 	return track.grow(6.0)
 
 
-static func scroll_thumb_rect(scroll_offset: float, max_scroll_px: float) -> Rect2:
-	var track := GEOMETRY.scroll_track_rect()
-	var height := maxf(28.0, track.size.y * GEOMETRY.shop_view_rect().size.y / 400.0)
+static func scroll_thumb_rect(scroll_offset: float, max_scroll_px: float,
+		track_rect: Rect2 = Rect2(), view_rect: Rect2 = Rect2()) -> Rect2:
+	var track := track_rect if track_rect.size.x > 0.0 else GEOMETRY.scroll_track_rect()
+	var view := view_rect if view_rect.size.x > 0.0 else GEOMETRY.shop_view_rect()
+	var height := maxf(28.0, track.size.y * view.size.y / 400.0)
 	var ratio := clampf(scroll_offset / maxf(1.0, max_scroll_px), 0.0, 1.0)
 	var y := track.position.y + ratio * (track.size.y - height)
 	return Rect2(track.position.x, y, track.size.x, height)
 
 
 static func draw_scroll_track(canvas, mouse_position: Vector2,
-		scroll_offset: float, max_scroll_px: float) -> void:
-	var track := GEOMETRY.scroll_track_rect()
+		scroll_offset: float, max_scroll_px: float,
+		track_rect: Rect2 = Rect2(), view_rect: Rect2 = Rect2()) -> void:
+	var track := track_rect if track_rect.size.x > 0.0 else GEOMETRY.scroll_track_rect()
+	var view := view_rect if view_rect.size.x > 0.0 else GEOMETRY.shop_view_rect()
 	canvas.draw_rect(track, Color(0.02, 0.05, 0.07, 0.8), true)
-	var hot := scroll_track_hit_rect().has_point(mouse_position)
-	var thumb := scroll_thumb_rect(scroll_offset, max_scroll_px)
+	var hot := scroll_track_hit_rect(track).has_point(mouse_position)
+	var thumb := scroll_thumb_rect(scroll_offset, max_scroll_px, track, view)
 	canvas.draw_rect(thumb, Color(0.16, 0.4, 0.44, 0.95 if hot else 0.8), true)
 	canvas.draw_rect(thumb, Color(0.35, 0.85, 0.78, 0.9), false, 1.0)
 
 
-static func scroll_to_track(y: float, scroll_offset: float, max_scroll_px: float) -> float:
-	var track := GEOMETRY.scroll_track_rect()
-	var thumb := scroll_thumb_rect(scroll_offset, max_scroll_px)
+static func scroll_to_track(y: float, scroll_offset: float, max_scroll_px: float,
+		track_rect: Rect2 = Rect2(), view_rect: Rect2 = Rect2()) -> float:
+	var track := track_rect if track_rect.size.x > 0.0 else GEOMETRY.scroll_track_rect()
+	var view := view_rect if view_rect.size.x > 0.0 else GEOMETRY.shop_view_rect()
+	var thumb := scroll_thumb_rect(scroll_offset, max_scroll_px, track, view)
 	var travel := maxf(1.0, track.size.y - thumb.size.y)
 	var ratio := clampf((y - track.position.y - thumb.size.y * 0.5) / travel, 0.0, 1.0)
 	return ratio * maxf(0.0, max_scroll_px)
@@ -141,8 +151,9 @@ static func paint_group_header(canvas, group: String, y: float,
 		view_rect: Rect2) -> void:
 	var baseline := y + 15.0
 	var card_size := GEOMETRY.card_size()
+	var base_view_x := GEOMETRY.shop_view_rect().position.x
 	var center := GEOMETRY.GRID_LEFT + 2.0 * GEOMETRY.COLUMN_STEP \
-		+ card_size.x / 2.0 - view_rect.position.x
+		+ card_size.x / 2.0 - base_view_x
 	var width := 150.0
 	var label := group
 	if GROUP_KEYS.has(group):
@@ -152,9 +163,9 @@ static func paint_group_header(canvas, group: String, y: float,
 	var label_width := HangarAssets.font().get_string_size(label,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 	var gap := label_width / 2.0 + 12.0
-	var left_start := GEOMETRY.GRID_LEFT - view_rect.position.x
+	var left_start := GEOMETRY.GRID_LEFT - base_view_x
 	var right_end := GEOMETRY.GRID_LEFT + 4.0 * GEOMETRY.COLUMN_STEP \
-		+ card_size.x - view_rect.position.x
+		+ card_size.x - base_view_x
 	canvas.draw_line(Vector2(left_start, baseline - 5.0),
 		Vector2(center - gap, baseline - 5.0), Color(0.12, 0.3, 0.34, 0.75), 1.0)
 	canvas.draw_line(Vector2(center + gap, baseline - 5.0),
@@ -170,7 +181,7 @@ static func paint_card(canvas, item: Dictionary, rect: Rect2,
 	var affordable := true # le prix réel est comparé par l'appelant via item
 	var buy_rect := Rect2(rect.position + Vector2(0, GEOMETRY.BUY_TOP),
 		Vector2(rect.size.x, GEOMETRY.BUY_HEIGHT))
-	var buy_hovered := hovered and buy_rect.has_point(mouse_position)
+	var buy_hovered := hovered and buy_rect.has_point(mouse_position - view_rect.position)
 
 	canvas.draw_rect(Rect2(rect.position + Vector2(0, 2), rect.size),
 		Color(0, 0, 0, 0.3 * alpha), true)
@@ -328,7 +339,10 @@ static func draw_inventory(canvas, inventory_rect: Rect2,
 		mouse_position: Vector2, selected_id: String, flash_id: String,
 		flash_timer: float, hovered_module, drag_id: String,
 		scroll_row: int, max_scroll_row: int,
-		slot_rect: Callable, module_art_painter: Callable) -> void:
+		slot_rect: Callable, module_art_painter: Callable,
+		offset: Vector2 = Vector2.ZERO,
+		inventory_prev_rect: Rect2 = Rect2(),
+		inventory_next_rect: Rect2 = Rect2()) -> void:
 	var valid := dragging and drag_index >= 0
 	var edge := Color(0.34, 0.95, 0.67, 0.85) if valid \
 		else Color(1.0, 0.43, 0.36, 0.9)
@@ -336,13 +350,14 @@ static func draw_inventory(canvas, inventory_rect: Rect2,
 		var hovered := inventory_rect.has_point(mouse_position)
 		canvas.draw_rect(inventory_rect, Color(0.28, 0.9, 0.58, 0.12 if valid else 0.09), true)
 		canvas.draw_rect(inventory_rect, edge, false, 2.0 if hovered else 1.0)
-		text(canvas, Vector2(12, 36), _t("UI_SHOP_DROP_HERE"), 9, edge, 180)
+		text(canvas, Vector2(12, 36) + offset, _t("UI_SHOP_DROP_HERE"), 9, edge, 180)
 	else:
-		text(canvas, Vector2(12, 36), _t("UI_SHOP_INVENTORY"), 10,
+		text(canvas, Vector2(12, 36) + offset, _t("UI_SHOP_INVENTORY"), 10,
 			Color(0.64, 0.86, 0.82, 0.95), 120)
-		text(canvas, Vector2(96, 36), str(modules.size()), 10, GEOMETRY.COLOR_GOLD, 68,
+		text(canvas, Vector2(96, 36) + offset, str(modules.size()), 10, GEOMETRY.COLOR_GOLD, 68,
 			HORIZONTAL_ALIGNMENT_RIGHT)
-	canvas.draw_line(Vector2(12, 42), Vector2(168, 42), Color(0.16, 0.38, 0.4, 0.7), 1.0)
+	canvas.draw_line(Vector2(12, 42) + offset, Vector2(168, 42) + offset,
+		Color(0.16, 0.38, 0.4, 0.7), 1.0)
 
 	for index in range(visible.size()):
 		var module: ShipModule = visible[index]
@@ -370,11 +385,17 @@ static func draw_inventory(canvas, inventory_rect: Rect2,
 
 
 static func draw_inventory_scroll(canvas, scroll_row: int,
-		max_row: int) -> void:
+		max_row: int, offset: Vector2 = Vector2.ZERO,
+		inventory_prev_rect: Rect2 = Rect2(),
+		inventory_next_rect: Rect2 = Rect2()) -> void:
 	if max_row == 0:
 		return
-	for control in [[GEOMETRY.inventory_prev_rect(), "^", scroll_row > 0],
-			[GEOMETRY.inventory_next_rect(), "v", scroll_row < max_row]]:
+	var prev := inventory_prev_rect if inventory_prev_rect.size.x > 0.0 \
+		else GEOMETRY.inventory_prev_rect()
+	var next := inventory_next_rect if inventory_next_rect.size.x > 0.0 \
+		else GEOMETRY.inventory_next_rect()
+	for control in [[prev, "^", scroll_row > 0],
+			[next, "v", scroll_row < max_row]]:
 		var rect: Rect2 = control[0]
 		var enabled: bool = control[2]
 		canvas.draw_rect(rect, Color(0.09, 0.16, 0.2, 0.9), true)
@@ -382,12 +403,13 @@ static func draw_inventory_scroll(canvas, scroll_row: int,
 		text(canvas, rect.position + Vector2(0, 13), str(control[1]), 9,
 			Color(0.8, 0.95, 0.9, 0.95 if enabled else 0.3), rect.size.x,
 			HORIZONTAL_ALIGNMENT_CENTER)
-	text(canvas, Vector2(32, 300), "%d / %d" % [scroll_row + 1, max_row + 1],
+	text(canvas, Vector2(32, 300) + offset, "%d / %d" % [scroll_row + 1, max_row + 1],
 		9, GEOMETRY.COLOR_MUTED, 120, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 static func draw_inventory_hint(canvas, hovered_module,
-		selected_id: String, drag_id: String, state) -> void:
+		selected_id: String, drag_id: String, state,
+		offset: Vector2 = Vector2.ZERO) -> void:
 	var text_value := ""
 	var color := GEOMETRY.COLOR_MUTED
 	if not drag_id.is_empty():
@@ -406,23 +428,32 @@ static func draw_inventory_hint(canvas, hovered_module,
 				title, module.level]
 		else:
 			text_value = _t("UI_SHOP_DRAG_MODULE")
-	text(canvas, Vector2(12, 332), text_value, 8, color, 164)
+	text(canvas, Vector2(12, 332) + offset, text_value, 8, color, 164)
 
 
 # --- Description ------------------------------------------------------------
 
 static func draw_description(canvas, item: Dictionary, module,
-		values_painter: Callable, hint_painter: Callable) -> void:
+		values_painter: Callable, hint_painter: Callable,
+		offset: Vector2 = Vector2.ZERO,
+		art_painter: Callable = Callable()) -> void:
+	## Nouveau panneau d'information du module, à la place de l'ancien HUD
+	## portrait + description (`descFrame` masqué dans la scène de base).
 	## `item` (carte de boutique) et `module` (module possédé) sont mutuellement
 	## exclusifs : l'appelant passe celui qui concerne, l'autre à vide.
+	var panel_rect := Rect2(GEOMETRY.MODULE_PANEL_RECT.position + offset,
+		GEOMETRY.MODULE_PANEL_RECT.size)
+	var art_rect := Rect2(GEOMETRY.MODULE_ART_RECT.position + offset,
+		GEOMETRY.MODULE_ART_RECT.size)
+	draw_module_panel_frame(canvas, panel_rect)
 	if not item.is_empty():
 		var item_level := _t("UI_SHOP_LEVEL_SHORT") % int(item.get("level", 1))
 		var title := "%s%s  ·  %s" % [
 			"★ " if bool(item.get("premium", false)) else "",
 			str(item.get("shortName", "")), item_level]
-		text(canvas, Vector2(196, 410), title, 11, Color(0.93, 0.87, 1.0, 0.98), 210)
-		draw_values(canvas, values_painter.call(item))
-		draw_hint(canvas, str(hint_painter.call(item)))
+		draw_module_panel_content(canvas, panel_rect, art_rect, title,
+			values_painter.call(item), str(hint_painter.call(item)),
+			item.get("art") as ShipModule, art_painter)
 		return
 	var owned := module as ShipModule
 	if owned != null:
@@ -430,47 +461,144 @@ static func draw_description(canvas, item: Dictionary, module,
 		if title.is_empty():
 			title = owned.name_key
 		var owned_level := _t("UI_SHOP_LEVEL_SHORT") % owned.level
-		text(canvas, Vector2(196, 410), "%s%s  ·  %s" % [
-			"★ " if owned.premium else "", title, owned_level], 11,
-			Color(0.93, 0.87, 1.0, 0.98), 210)
-		draw_values(canvas, values_painter.call(owned))
-		draw_hint(canvas, str(hint_painter.call(owned)))
+		draw_module_panel_content(canvas, panel_rect, art_rect,
+			"%s%s  ·  %s" % ["★ " if owned.premium else "", title, owned_level],
+			values_painter.call(owned), str(hint_painter.call(owned)), owned,
+			art_painter)
 		return
-	text(canvas, Vector2(196, 410), _t("UI_SHOP_SELECT_MODULE"), 10,
-		Color(0.58, 0.72, 0.8, 0.85), 210)
-	text(canvas, Vector2(196, 430), _t("UI_SHOP_BUY_OR_DRAG"),
-		9, GEOMETRY.COLOR_MUTED, 210)
+	draw_module_panel_empty(canvas, panel_rect, art_rect)
 
 
-static func draw_values(canvas, values: Array) -> void:
+static func module_content_rect(panel_rect: Rect2) -> Rect2:
+	## Zone de texte à droite de la vignette d'art du module.
+	return Rect2(panel_rect.position + Vector2(102.0, 0.0),
+		Vector2(panel_rect.size.x - 112.0, panel_rect.size.y))
+
+
+static func draw_module_panel_frame(canvas, rect: Rect2) -> void:
+	## Cadre à coins vifs, cohérent avec les panneaux de la boutique.
+	var accent := GEOMETRY.COLOR_ACCENT
+	canvas.draw_rect(Rect2(rect.position + Vector2(0, 2), rect.size),
+		Color(0, 0, 0, 0.35), true)
+	canvas.draw_rect(rect, Color(0.025, 0.055, 0.08, 0.97), true)
+	canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 2)),
+		Color(accent.r, accent.g, accent.b, 0.7), true)
+	canvas.draw_rect(Rect2(rect.position, Vector2(3, rect.size.y)),
+		Color(accent.r, accent.g, accent.b, 0.55), true)
+	canvas.draw_line(rect.position + Vector2(1, 1),
+		rect.position + Vector2(rect.size.x - 1, 1), Color(1, 1, 1, 0.06), 1.0)
+	canvas.draw_rect(rect, Color(0.13, 0.25, 0.3, 0.95), false, 1.5)
+
+
+static func draw_module_art_slot(canvas, art_rect: Rect2, art: ShipModule,
+		art_painter: Callable) -> void:
+	canvas.draw_rect(art_rect.grow(1.0), Color(0, 0, 0, 0.35), true)
+	canvas.draw_rect(art_rect, Color(0.045, 0.085, 0.12, 0.98), true)
+	canvas.draw_rect(art_rect, Color(0.18, 0.42, 0.46, 0.9), false, 1.0)
+	canvas.draw_line(art_rect.position + Vector2(1, 1),
+		art_rect.position + Vector2(art_rect.size.x - 1, 1),
+		Color(1, 1, 1, 0.05), 1.0)
+	var bracket := 9.0
+	var accent := GEOMETRY.COLOR_ACCENT
+	var edge := Color(accent.r, accent.g, accent.b, 0.85)
+	var top_left := art_rect.position
+	var bottom_right := art_rect.end
+	canvas.draw_line(top_left + Vector2(0, bracket), top_left, edge, 1.5)
+	canvas.draw_line(top_left, top_left + Vector2(bracket, 0), edge, 1.5)
+	canvas.draw_line(Vector2(bottom_right.x - bracket, top_left.y),
+		Vector2(bottom_right.x, top_left.y), edge, 1.5)
+	canvas.draw_line(Vector2(bottom_right.x, top_left.y),
+		Vector2(bottom_right.x, top_left.y + bracket), edge, 1.5)
+	canvas.draw_line(Vector2(top_left.x, bottom_right.y - bracket),
+		Vector2(top_left.x, bottom_right.y), edge, 1.5)
+	canvas.draw_line(Vector2(top_left.x, bottom_right.y),
+		Vector2(top_left.x + bracket, bottom_right.y), edge, 1.5)
+	canvas.draw_line(Vector2(bottom_right.x - bracket, bottom_right.y),
+		bottom_right, edge, 1.5)
+	canvas.draw_line(Vector2(bottom_right.x, bottom_right.y - bracket),
+		bottom_right, edge, 1.5)
+	if art != null and art_painter.is_valid():
+		art_painter.call(canvas, art, art_rect.get_center(), 0.86, 1.0)
+	else:
+		draw_gem(canvas, art_rect.get_center(), 12.0, Color(0.25, 0.45, 0.5, 0.65))
+
+
+static func draw_module_panel_content(canvas, panel_rect: Rect2,
+		art_rect: Rect2, title: String, values: Array, hint: String,
+		art: ShipModule, art_painter: Callable) -> void:
+	draw_module_art_slot(canvas, art_rect, art, art_painter)
 	var font := HangarAssets.font()
+	var content := module_content_rect(panel_rect)
+	var content_x := content.position.x
+	var content_width := content.size.x
+	var title_size := 12
+	while title_size > 9 and font.get_string_size(title,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, title_size).x > content_width:
+		title_size -= 1
+	text(canvas, Vector2(content_x, panel_rect.position.y + 24.0), title,
+		title_size, Color(0.93, 0.87, 1.0, 0.98), content_width)
+	canvas.draw_line(Vector2(content_x, panel_rect.position.y + 31.0),
+		Vector2(content_x + content_width, panel_rect.position.y + 31.0),
+		Color(0.16, 0.38, 0.4, 0.7), 1.0)
+	var column_width := (content_width - 12.0) / 3.0
+	var column_step := column_width + 6.0
 	for index in range(values.size()):
 		var column := index % 3
 		var row := index / 3
 		var pair: Array = values[index]
-		var line := "%s %s" % [pair[0], pair[1]]
-		var font_size := 9
-		while font_size > 7 and font.get_string_size(line,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > 69.0:
+		var label_text := str(pair[0])
+		var value_text := str(pair[1])
+		var font_size := 10
+		while font_size > 8 and font.get_string_size(label_text + " " + value_text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > column_width:
 			font_size -= 1
-		text(canvas, Vector2(196 + column * 71, 425 + row * 13),
-			line, font_size, Color(0.8, 0.89, 0.94, 0.92), 69)
+		var label_width := font.get_string_size(label_text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var value_width := maxf(8.0, column_width - label_width - 5.0)
+		var x := content_x + column * column_step
+		var y := panel_rect.position.y + 48.0 + row * 17.0
+		text(canvas, Vector2(x, y), label_text, font_size,
+			Color(0.58, 0.72, 0.8, 0.92), column_width)
+		text(canvas, Vector2(x + label_width + 5.0, y), value_text, font_size,
+			Color(0.92, 0.95, 0.97, 0.98), value_width)
+	draw_module_hint(canvas, hint, panel_rect)
 
 
-static func draw_hint(canvas, value: String) -> void:
-	text(canvas, Vector2(196, 455), value, 9, GEOMETRY.COLOR_MUTED, 212)
+static func draw_module_hint(canvas, value: String, panel_rect: Rect2) -> void:
+	## Aide du panneau (prix, revente ou raison de refus), sur une ligne.
+	if value.is_empty():
+		return
+	var font := HangarAssets.font()
+	var content := module_content_rect(panel_rect)
+	var hint_size := 9
+	while hint_size > 7 and font.get_string_size(value,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x > content.size.x:
+		hint_size -= 1
+	text(canvas, Vector2(content.position.x, panel_rect.position.y + 86.0),
+		value, hint_size, GEOMETRY.COLOR_GOLD, content.size.x)
+
+
+static func draw_module_panel_empty(canvas, panel_rect: Rect2,
+		art_rect: Rect2) -> void:
+	draw_module_art_slot(canvas, art_rect, null, Callable())
+	var content := module_content_rect(panel_rect)
+	text(canvas, Vector2(content.position.x, panel_rect.position.y + 44.0),
+		_t("UI_SHOP_SELECT_MODULE"), 11, Color(0.58, 0.72, 0.8, 0.9),
+		content.size.x)
+	text(canvas, Vector2(content.position.x, panel_rect.position.y + 64.0),
+		_t("UI_SHOP_BUY_OR_DRAG"), 9, GEOMETRY.COLOR_MUTED, content.size.x)
 
 
 # --- Message de retour ------------------------------------------------------
 
 static func paint_toast(canvas, status: String, status_error: bool,
-		status_timer: float) -> void:
+		status_timer: float, offset: Vector2 = Vector2.ZERO) -> void:
 	## Retour d'achat ou de refus, au-dessus de la grille : le joueur voit la
 	## réponse sans quitter la carte qu'il vient de cliquer.
 	if status_timer <= 0.0 or status.is_empty():
 		return
 	var fade := clampf(status_timer / 0.35, 0.0, 1.0)
-	var rect := Rect2(290, 350, 400, 26)
+	var rect := Rect2(Vector2(290, 350) + offset, Vector2(400, 26))
 	var color := GEOMETRY.COLOR_DANGER if status_error else Color(0.4, 1.0, 0.7, 1.0)
 	canvas.draw_rect(rect, Color(0.015, 0.04, 0.06, 0.92 * fade), true)
 	canvas.draw_rect(rect, Color(color.r, color.g, color.b, 0.85 * fade), false, 1.0)

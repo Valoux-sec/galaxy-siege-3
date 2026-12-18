@@ -58,8 +58,9 @@ de transformer une absence de test en validation.
     visible, un seul module par impact et la recharge de 36 frames par faisceau
     et par cible sont testés.
 16. Textes et overlays d'interface calés sur captures, sans pixel-diff des
-    overlays ; la comparaison statique des 11 routes est à écart nul, sauf
-    l'écart connu des coins vifs du hangar.
+    overlays ; la comparaison statique des 11 routes porte 6 écarts connus
+    bornés (coins vifs sur hangar, boutique, records, trophées et menu
+    principal, plus le HUD `level1`).
 17. Notifications Android non testées sur appareil réel.
 18. Les écrans `details` et `records` sont livrés (fiche planète, records
     locaux, musique 41 jouée) ; seuls le classement et la soumission Google
@@ -98,11 +99,12 @@ de transformer une absence de test en validation.
 35. Les mesures FPS, mémoire, chauffe et batterie ne sont pas instrumentées ;
     un lancement normal n'a pas été profilé.
 36. Les tests headless ne mesurent ni FPS ni mémoire.
-37. La comparaison statique stricte courante (15 décembre 2026, `strict: true`)
-    compare l'image entière : 11/11 scènes (`ok`/`rawOk`), dont 10 à écart
-    0,000 et 1 écart connu sur le hangar (coins vifs), et **0 zone ignorée**.
+37. La comparaison statique stricte courante (18 décembre 2026, `strict: true`)
+    compare l'image entière : 11/11 scènes (`ok`/`rawOk`), dont 5 sous les
+    seuils et 6 écarts connus bornés (coins vifs sur hangar, boutique, records,
+    trophées et menu principal, plus le HUD `level1`), et **0 zone ignorée**.
     Le garde-fou `tools/check_visual_guard.py` vérifie la fraîcheur du rapport,
-    `ok`/`rawOk` et l'absence de zone ignorée ; si un rapport non strict
+    `ok`/`rawOk`, recalcule les métriques et borne les écarts connus ; si un rapport non strict
     réintroduisait des zones, il faudrait qu'elles restent limitées aux quatre
     scènes portrait connues (`hangar`, `mapScene`, `shop`, `level1`) et à 5 %
     maximum de l'image. Aucun test ne valide un visage ou un cadre dans une

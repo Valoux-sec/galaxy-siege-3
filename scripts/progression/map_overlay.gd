@@ -22,15 +22,16 @@ signal grid_shift_changed(value: Vector2)
 const GEOMETRY := preload("res://scripts/progression/map_geometry.gd")
 const SKIN := preload("res://scripts/progression/map_skin.gd")
 
-## Rectangles de la scène. Exposés en FONCTIONS statiques, pas en static var :
-## `map_navigation_tests.gd` les lit, et un static var initialise par appel n a
-## pas de type resolvable statiquement (voir docs/UI-SCREEN-PATTERN.md).
+## Rectangles de la scène, adaptés à la largeur logique courante.
+static var _ok_rect := GEOMETRY.ok_rect()
+static var _cancel_rect := GEOMETRY.cancel_rect()
+static var _info_rect := GEOMETRY.info_rect()
 static func ok_rect() -> Rect2:
-	return GEOMETRY.ok_rect()
+	return _ok_rect
 static func cancel_rect() -> Rect2:
-	return GEOMETRY.cancel_rect()
+	return _cancel_rect
 static func info_rect() -> Rect2:
-	return GEOMETRY.info_rect()
+	return _info_rect
 
 ## Constantes de comportement (deplacement, clic) : elles restent ici parce
 ## qu elles gouvernent l entree, pas le dessin.
@@ -73,6 +74,29 @@ var _home_offset := Vector2.ZERO
 ## Dernière planète décrite : le cadre de description reste rempli pendant
 ## le défilement, même quand l'étoile sort de la fenêtre.
 var _described: Dictionary = {}
+var stage_size := Vector2(App.STAGE_SIZE)
+## Décalage du centre de la carte pour la largeur logique étendue.
+var center_offset := Vector2.ZERO
+
+
+func apply_stage_layout(value: Vector2) -> void:
+	## Largeur logique étendue (mobile 20:9) : la carte reste centrée, OK et
+	## Annuler s'ancrent au bord droit, Info reste centré en bas.
+	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
+	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+	var gutter := extra * 0.5
+	center_offset = Vector2(gutter, 0.0)
+	var base_ok := GEOMETRY.ok_rect()
+	var base_cancel := GEOMETRY.cancel_rect()
+	var base_info := GEOMETRY.info_rect()
+	_ok_rect = Rect2(base_ok.position + Vector2(extra, 0.0), base_ok.size)
+	_cancel_rect = Rect2(base_cancel.position + Vector2(extra, 0.0), base_cancel.size)
+	if extra > 0.5:
+		_info_rect = Rect2(Vector2((stage_size.x - base_info.size.x) * 0.5,
+			base_info.position.y), base_info.size)
+	else:
+		_info_rect = base_info
+	queue_redraw()
 
 
 func _ready() -> void:
@@ -86,6 +110,7 @@ func _ready() -> void:
 		mouse_inside = false
 		hover_key = ""
 		queue_redraw())
+	apply_stage_layout(Vector2(App.STAGE_SIZE))
 	set_process(true)
 	queue_redraw()
 
@@ -309,7 +334,9 @@ func _clamp_view() -> void:
 
 func _draw() -> void:
 	SKIN.draw(self, model, state, view_offset, hover_key, mouse_position,
-		mouse_inside, _time, selected_node(), described_node())
+		mouse_inside, _time, selected_node(), described_node(),
+		center_offset, stage_size,
+		{"ok": ok_rect(), "info": info_rect(), "cancel": cancel_rect()})
 
 
 func button_visibility() -> Dictionary:
@@ -489,7 +516,7 @@ func _node_at_point(position: Vector2) -> Dictionary:
 	var best_distance := INF
 	for value in model.get("nodes", []):
 		var node: Dictionary = value
-		var center := Vector2(float(node["x"]), float(node["y"])) + view_offset
+		var center := Vector2(float(node["x"]), float(node["y"])) + view_offset + center_offset
 		var radius := maxf(18.0, NODE_RADIUS * float(node["planetScale"]))
 		var distance := position.distance_to(center)
 		if distance <= radius and distance < best_distance:

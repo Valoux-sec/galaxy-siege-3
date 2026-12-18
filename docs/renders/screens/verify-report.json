@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 234,
+  "checks": 398,
   "failures": [],
   "cases": [
     {
@@ -11,12 +11,12 @@
     },
     {
       "case": "layout",
-      "checks": 5,
+      "checks": 9,
       "ok": true
     },
     {
       "case": "loading",
-      "checks": 15,
+      "checks": 32,
       "ok": true
     },
     {
@@ -31,7 +31,7 @@
     },
     {
       "case": "main-menu backdrop",
-      "checks": 10,
+      "checks": 14,
       "ok": true
     },
     {
@@ -80,6 +80,11 @@
       "ok": true
     },
     {
+      "case": "panneau module boutique",
+      "checks": 6,
+      "ok": true
+    },
+    {
       "case": "textes UX",
       "checks": 7,
       "ok": true
@@ -97,6 +102,21 @@
     {
       "case": "écrans UX",
       "checks": 12,
+      "ok": true
+    },
+    {
+      "case": "écrans 20:9",
+      "checks": 35,
+      "ok": true
+    },
+    {
+      "case": "écrans zone sûre Android",
+      "checks": 65,
+      "ok": true
+    },
+    {
+      "case": "coins vifs",
+      "checks": 33,
       "ok": true
     }
   ]

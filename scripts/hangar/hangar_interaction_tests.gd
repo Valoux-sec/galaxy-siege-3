@@ -357,6 +357,41 @@ func _run() -> void:
 			"%s / %s / %s / %s" % [launch, shop_rect, farm_rect, planet])
 		var wide_state := ShipState.create_default(catalog)
 		responsive_overlay.set_state(wide_state, "")
+		## L'infobulle épinglée utilise la largeur réelle du stage : sur le
+		## compteur de cristaux à droite, elle reste centrée sur son bouton au
+		## lieu d'être ramenée vers le bord de l'ancien stage 820 x 480.
+		responsive_overlay.set("_pinned_tip_key", "crystals")
+		var crystal_anchor: Rect2 = responsive_overlay.call("_hover_rect", "crystals")
+		var tip_stage := Vector2(responsive_stage.size)
+		var expected_tip: Rect2 = HangarOverlay.UX_KIT.tooltip_rect(crystal_anchor,
+			HangarOverlay.TOOLTIPS.get_tip("crystals"), tip_stage)
+		var pinned_tip: Rect2 = responsive_overlay.call("_pinned_tooltip_rect")
+		responsive_overlay.queue_redraw()
+		await get_tree().process_frame
+		var drawn_tip: Rect2 = responsive_overlay.get("_last_tooltip_rect")
+		_check("téléphone 20:9 : infobulle centrée sur son bouton et dessinée au même endroit",
+			pinned_tip == expected_tip and drawn_tip == pinned_tip
+			and absf(pinned_tip.get_center().x - crystal_anchor.get_center().x) <= 0.01
+			and pinned_tip.position.x >= 8.0
+			and pinned_tip.end.x <= tip_stage.x - 8.0 + 0.01
+			and pinned_tip.end.x > App.STAGE_SIZE.x - 8.0,
+			"%s / %s / %s / %s" % [pinned_tip, drawn_tip, crystal_anchor, expected_tip])
+		## Bouton près du bord droit : l'infobulle est bornée à 8 px du bord
+		## réel du stage, alors qu'elle déborderait de l'ancien cadre 820.
+		responsive_overlay.set("_pinned_tip_key", "launch")
+		var launch_anchor: Rect2 = responsive_overlay.call("_hover_rect", "launch")
+		var launch_expected: Rect2 = HangarOverlay.UX_KIT.tooltip_rect(launch_anchor,
+			HangarOverlay.TOOLTIPS.get_tip("launch"), tip_stage)
+		var launch_pinned: Rect2 = responsive_overlay.call("_pinned_tooltip_rect")
+		responsive_overlay.queue_redraw()
+		await get_tree().process_frame
+		var launch_drawn: Rect2 = responsive_overlay.get("_last_tooltip_rect")
+		_check("téléphone 20:9 : infobulle bornée au bord droit du stage",
+			launch_pinned == launch_expected and launch_drawn == launch_pinned
+			and is_equal_approx(launch_pinned.end.x, tip_stage.x - 8.0)
+			and launch_pinned.get_center().x < launch_anchor.get_center().x - 1.0,
+			"%s / %s / %s / %s" % [launch_pinned, launch_drawn, launch_anchor, launch_expected])
+		responsive_overlay.set("_pinned_tip_key", "")
 		var cabin := wide_state.find_ship_module_at(Vector2i(4, 2))
 		var cabin_center := phone_grid.position + Vector2(4.5, 2.5) * phone_cell
 		var click_position := cabin_center + Vector2(phone_cell * 0.62, 0.0)
@@ -2458,6 +2493,14 @@ func _run() -> void:
 		and base_view.get_index() < shade_rect.get_index()
 		and shade_rect.get_index() < screen_overlay.get_index(),
 		"voile=%s" % str(shade_rect != null))
+	shade_screen.size = Vector2(1920, 1080)
+	shade_screen.call("_layout_stage")
+	var hd_background: Texture2D = background_rect.texture if background_rect != null else null
+	_check("fond de hangar HD utilisé en 1920 x 1080",
+		hd_background != null and hd_background.get_width() >= 3840
+		and hd_background.get_height() >= 2160
+		and background_rect.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS,
+		str(hd_background.get_size()) if hd_background != null else "absent")
 	shade_screen.queue_free()
 	await get_tree().process_frame
 

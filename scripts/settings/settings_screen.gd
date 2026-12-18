@@ -10,6 +10,7 @@ const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState = null
 var overlay: SettingsOverlay = null
+var _frame: ColorRect = null
 var _stage: Control = null
 var _base_view: Control = null
 var _render_mode := false
@@ -38,11 +39,11 @@ func _build() -> void:
 	_stage.clip_contents = true
 	add_child(_stage)
 
-	var frame := ColorRect.new()
-	frame.color = Color("#263042")
-	frame.position = Vector2(-2, -2)
-	frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
-	_stage.add_child(frame)
+	_frame = ColorRect.new()
+	_frame.color = Color("#263042")
+	_frame.position = Vector2(-2, -2)
+	_frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
+	_stage.add_child(_frame)
 
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -86,12 +87,10 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	STAGE_LAYOUT.apply(_stage, size)
-	## Le décor reste plein écran ; les réglages et leurs boutons (l'overlay)
-	## sont repliés dans la zone sûre Android.
-	var logical := Vector2(App.STAGE_SIZE)
-	_layout_overlay_in_safe_area(overlay, _stage, logical,
-		_safe_stage_local(_stage, logical))
+	## Largeur logique étendue sans étirement (mobile 20:9) : le fond couvre
+	## toute la largeur, les réglages restent centrés, Continuer à droite.
+	var logical := _layout_extended_stage(_stage, overlay, _frame)
+	_layout_base_view(_base_view, logical, 0.0)
 
 
 func _on_back_requested() -> void:

@@ -12,6 +12,10 @@ contrôle ne modifie aucun fichier.
 Deux rapports n'utilisent pas la clé `checks` :
 - hangar/verify-report.json : somme des compteurs de ses 12 `cases` ;
 - generators/verify-report.json : compteur `checked`.
+
+Les rapports publiés docs/renders/farm/verify-report.json et
+docs/renders/screens/verify-report.json doivent correspondre aux rapports
+des suites farm et screens.
 """
 
 from __future__ import annotations
@@ -48,6 +52,11 @@ DOCUMENTS = (
     "docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md",
 )
 
+PUBLISHED_REPORTS = {
+    "farm": "docs/renders/farm/verify-report.json",
+    "screens": "docs/renders/screens/verify-report.json",
+}
+
 ROW = re.compile(r"^\|\s*`--verify-([a-z0-9-]+)`\s*\|\s*(\d[\d ]*)\s*\|")
 TOTAL = re.compile(r"^\|\s*\*\*Total\*\*\s*\|\s*\*\*(\d[\d ]*)\*\*\s*\|")
 
@@ -76,7 +85,27 @@ def failure_count(report: dict) -> int:
     failures = report.get("failures", 0)
     if isinstance(failures, list):
         return len(failures)
-    return int(failures)
+    if isinstance(failures, bool):
+        return int(failures)
+    if isinstance(failures, int):
+        return failures
+    if isinstance(failures, float) and failures.is_integer():
+        return int(failures)
+    if isinstance(failures, str) and failures.strip().isdigit():
+        return int(failures.strip())
+    return 1
+
+
+def report_count(value: object) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, str) and value.strip().isdigit():
+        return int(value.strip())
+    return None
 
 
 def app_suites() -> set[str]:
@@ -102,6 +131,43 @@ def check_case_results(suite: str, report: dict, problems: list[str]) -> None:
                 problems.append(f"{suite}: {key} entrée {index} non ok")
 
 
+def validate_report(label: str, report: dict, mode: str, problems: list[str]) -> int | None:
+    """Valide un rapport et retourne son compteur de contrôles, ou None."""
+    check_case_results(label, report, problems)
+    if report.get("ok") is not True:
+        problems.append(f"{label}: le rapport n'est pas ok")
+    failures = failure_count(report)
+    if failures != 0:
+        problems.append(f"{label}: {failures} échec(s) dans le rapport")
+    if mode == "cases":
+        cases = report.get("cases", {})
+        if not isinstance(cases, dict) or not cases:
+            problems.append(f"{label}: champ `cases` absent ou vide")
+            return None
+        total = 0
+        for name, case in cases.items():
+            if not isinstance(case, dict) or "checks" not in case:
+                problems.append(f"{label}: cas `{name}` sans compteur")
+                continue
+            case_count = report_count(case["checks"])
+            if case_count is None:
+                problems.append(f"{label}: cas `{name}` compteur invalide")
+                continue
+            total += case_count
+            if failure_count(case) != 0:
+                problems.append(f"{label}: cas `{name}` en échec")
+        return total
+    value = report.get(mode)
+    if value is None:
+        problems.append(f"{label}: champ `{mode}` absent")
+        return None
+    count = report_count(value)
+    if count is None:
+        problems.append(f"{label}: champ `{mode}` invalide ({value!r})")
+        return None
+    return count
+
+
 def read_reports(report_dir: str | None = None) -> tuple[dict[str, int], list[str], dict[str, dict]]:
     counts: dict[str, int] = {}
     problems: list[str] = []
@@ -118,32 +184,41 @@ def read_reports(report_dir: str | None = None) -> tuple[dict[str, int], list[st
             problems.append(f"{suite}: rapport illisible ({exc})")
             continue
         raw[suite] = report
-        check_case_results(suite, report, problems)
-        if report.get("ok") is not True:
-            problems.append(f"{suite}: le rapport n'est pas ok")
-        if failure_count(report) != 0:
-            problems.append(f"{suite}: {failure_count(report)} échec(s) dans le rapport")
-        if mode == "cases":
-            cases = report.get("cases", {})
-            if not isinstance(cases, dict) or not cases:
-                problems.append(f"{suite}: champ `cases` absent ou vide")
-                continue
-            total = 0
-            for name, case in cases.items():
-                if not isinstance(case, dict) or "checks" not in case:
-                    problems.append(f"{suite}: cas `{name}` sans compteur")
-                    continue
-                total += int(case["checks"])
-                if int(case.get("failures", 0)) != 0:
-                    problems.append(f"{suite}: cas `{name}` en échec")
-            counts[suite] = total
-        else:
-            value = report.get(mode)
-            if value is None:
-                problems.append(f"{suite}: champ `{mode}` absent")
-                continue
-            counts[suite] = int(value)
+        count = validate_report(suite, report, mode, problems)
+        if count is not None:
+            counts[suite] = count
     return counts, problems, raw
+
+
+def check_published_reports(
+    counts: dict[str, int],
+    raw: dict[str, dict],
+    problems: list[str],
+) -> dict[str, int]:
+    """Vérifie les rapports publiés farm et screens contre les rapports des suites."""
+    published: dict[str, int] = {}
+    for suite, relative in PUBLISHED_REPORTS.items():
+        label = f"{suite} publié"
+        path = ROOT / relative
+        if not path.is_file():
+            problems.append(f"{label}: rapport absent ({relative})")
+            continue
+        try:
+            report = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            problems.append(f"{label}: rapport illisible ({relative} : {exc})")
+            continue
+        count = validate_report(label, report, REPORTS[suite][1], problems)
+        if count is None:
+            continue
+        published[suite] = count
+        if suite in counts and count != counts[suite]:
+            problems.append(
+                f"{label}: {count} contrôles, rapport de suite = {counts[suite]} ({relative})"
+            )
+        elif suite in raw and report != raw[suite]:
+            problems.append(f"{label}: différent du rapport de suite ({relative})")
+    return published
 
 
 def read_document(document: str) -> tuple[dict[str, int], int | None, list[str]]:
@@ -185,7 +260,8 @@ def main() -> int:
     parser.add_argument("--report-dir", default=None,
                         help="racine des rapports (défaut : GS3_REPORT_DIR ou build/reports)")
     args = parser.parse_args()
-    counts, problems, _raw = read_reports(args.report_dir)
+    counts, problems, raw = read_reports(args.report_dir)
+    published = check_published_reports(counts, raw, problems)
     declared = app_suites()
     known = set(REPORTS)
     if not declared:
@@ -215,7 +291,7 @@ def main() -> int:
         short = report_file.replace("-report.json", "")
         state = "OK" if reference[suite] == counts[suite] else "ÉCART"
         print(f"{suite:<16} {short:<16} {counts[suite]:>9}  {reference[suite]:>10}  "
-              f"{failure_count(_raw[suite]):>2}  {state}")
+              f"{failure_count(raw[suite]):>2}  {state}")
 
     for document in DOCUMENTS:
         values, total = documents[document]
@@ -238,11 +314,13 @@ def main() -> int:
     print(f"Rapports : {len(REPORTS)} suites, {expected_total} contrôles, 0 échec.")
     print(f"TECHNICAL.md : total {documents[DOCUMENTS[0]][1]}")
     print(f"COMPARAISON : total {documents[DOCUMENTS[1]][1]}")
+    for suite, relative in PUBLISHED_REPORTS.items():
+        print(f"Rapport publié {relative} : {published.get(suite, '?')} contrôles")
     if problems:
         for problem in problems:
             fail(problem)
         return 1
-    print("OK: les deux tableaux et leurs totaux suivent les rapports.")
+    print("OK: les deux tableaux, leurs totaux et les rapports publiés suivent les rapports.")
     return 0
 
 

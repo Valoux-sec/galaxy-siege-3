@@ -98,12 +98,11 @@ func _apply_details() -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	STAGE_LAYOUT.apply(_stage, size)
-	## La planète et le fond restent plein écran ; la fiche et ses boutons
-	## (l'overlay) sont repliés dans la zone sûre Android.
-	var logical := Vector2(App.STAGE_SIZE)
-	_layout_overlay_in_safe_area(overlay, _stage, logical,
-		_safe_stage_local(_stage, logical))
+	## Largeur logique étendue sans étirement (mobile 20:9) : le décor
+	## couvre toute la largeur, la fiche reste à gauche et l'icône à droite.
+	var logical := _layout_extended_stage(_stage, overlay)
+	if _backdrop != null and _backdrop.has_method("set_stage_size"):
+		_backdrop.call("set_stage_size", logical)
 
 
 func _on_back_requested() -> void:

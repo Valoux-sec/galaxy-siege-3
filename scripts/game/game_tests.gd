@@ -3859,22 +3859,30 @@ func _test_hud_scaling() -> void:
 
 
 func _test_world_resolution() -> void:
-	## Le monde doit suivre l'échelle réelle du stage : natif en 1920 x 1080
-	## pour la campagne, plafonné à 1,6x pour la Faille. Le test monte un vrai
-	## GameScreen, car `setup()` doit recalculer la taille après avoir appris le
-	## mode ; sans cet appel, la Faille gardait le plafond de la campagne.
+	## Le monde doit suivre l'échelle réelle du stage, sans agrandissement : natif
+	## en 1080p, 1440p et 4K pour la campagne comme pour la Faille. Le test monte
+	## un vrai GameScreen, car `setup()` doit recalculer la taille après avoir
+	## appris le mode et la configuration d'affichage.
 	_start("résolution du monde")
 	var catalog := ModuleCatalog.new()
 	var specs := [
 		{"name": "campagne 1920 x 1080", "size": Vector2(1920, 1080),
-			"farm": false, "world": Vector2i(1920, 1080), "cap": 4.0},
+			"farm": false, "world": Vector2i(1920, 1080), "cap": 5.0},
 		{"name": "Faille 1920 x 1080", "size": Vector2(1920, 1080),
-			"farm": true, "world": Vector2i(1312, 768), "cap": 1.6},
+			"farm": true, "world": Vector2i(1920, 1080), "cap": 5.0},
+		{"name": "campagne 2560 x 1440", "size": Vector2(2560, 1440),
+			"farm": false, "world": Vector2i(2560, 1440), "cap": 5.0},
+		{"name": "Faille 2560 x 1440", "size": Vector2(2560, 1440),
+			"farm": true, "world": Vector2i(2560, 1440), "cap": 5.0},
+		{"name": "campagne 3840 x 2160", "size": Vector2(3840, 2160),
+			"farm": false, "world": Vector2i(3840, 2160), "cap": 5.0},
+		{"name": "Faille 3840 x 2160", "size": Vector2(3840, 2160),
+			"farm": true, "world": Vector2i(3840, 2160), "cap": 5.0},
 		{"name": "campagne mobile 20:9", "size": Vector2(2400, 1080),
-			"farm": false, "world": Vector2i(2400, 1080), "cap": 4.0,
+			"farm": false, "world": Vector2i(2400, 1080), "cap": 5.0,
 			"fill": true, "logical": 2400.0 / 2.25},
 		{"name": "Faille mobile 20:9", "size": Vector2(2400, 1080),
-			"farm": true, "world": Vector2i(1707, 768), "cap": 1.6,
+			"farm": true, "world": Vector2i(2400, 1080), "cap": 5.0,
 			"fill": true, "logical": 2400.0 / 2.25},
 	]
 	for spec in specs:
@@ -4000,6 +4008,29 @@ func _test_wide_panels() -> void:
 			and not screen.controller.farm_result.is_empty(),
 			str(screen.controller.farm_result))
 		var ok_rect: Rect2 = screen.ui.win_ok_rect()
+		var farm_ok := GameUI.farm_ok_rect()
+		_check("Faille : bouton OK centré dans le panneau 820x480",
+			is_equal_approx(farm_ok.get_center().x,
+				GameUI.WIN_PANEL_RECT.get_center().x)
+			and GameUI.WIN_PANEL_RECT.encloses(farm_ok),
+			"%s / %s" % [farm_ok, GameUI.WIN_PANEL_RECT])
+		_check("Faille 20:9 : bouton OK centré dans le panneau",
+			is_equal_approx(ok_rect.get_center().x,
+				GameUI.WIN_PANEL_RECT.get_center().x + gutter)
+			and ok_rect.size.is_equal_approx(farm_ok.size)
+			and is_equal_approx(ok_rect.position.x, farm_ok.position.x + gutter),
+			"%s / %s" % [ok_rect, GameUI.WIN_PANEL_RECT])
+		var farm_canvas := HudDrawRecorder.new()
+		screen.ui.set("draw_target", farm_canvas)
+		screen.ui.call("_draw")
+		screen.ui.set("draw_target", null)
+		var drawn_ok := false
+		for entry in farm_canvas.rects:
+			if (entry["rect"] as Rect2).is_equal_approx(ok_rect):
+				drawn_ok = true
+				break
+		_check("Faille 20:9 : bouton OK dessiné à sa zone cliquable",
+			drawn_ok, "%s absent de %d rectangles" % [ok_rect, farm_canvas.rects.size()])
 		screen._update_ui_hover(ok_rect.get_center())
 		_check("Faille 20:9 : survol bouton de fin",
 			str(screen.get("_ui_hover")) == "end", str(screen.get("_ui_hover")))
@@ -4072,12 +4103,13 @@ func _test_reward_navigation() -> void:
 		await get_tree().process_frame
 		_end()
 		return
-	_check("aucun focus clavier avant la saisie", not bool(screen.get("_end_focus_active")))
+	_check("aucun focus clavier avant la saisie",
+		str(screen.get("_ui_hover")) == "" and int(screen.get("_reward_focus")) == 0)
 	screen._gui_input(_nav_key(KEY_RIGHT, true))
 	_check("écho clavier ignoré", int(screen.get("_reward_focus")) == 0)
 	screen._gui_input(_nav_key(KEY_RIGHT))
 	_check("flèche droite sélectionne la seconde carte",
-		int(screen.get("_reward_focus")) == 1 and bool(screen.get("_end_focus_active")))
+		int(screen.get("_reward_focus")) == 1 and str(screen.get("_ui_hover")) == "reward:1")
 	var second_center := screen.ui.reward_button_center(1, 2)
 	var second_button: Rect2 = WIN_PANEL.defaults().slots[1]["button"]
 	_check("surbrillance sur le bouton de la seconde carte",
@@ -4129,13 +4161,15 @@ func _test_reward_navigation() -> void:
 			var motion := InputEventMouseMotion.new()
 			motion.position = GameUI.reward_card_rect(1, 2).get_center()
 			screen._gui_input(motion)
-			_check("souris seule : pas de focus clavier", not bool(screen.get("_end_focus_active")))
+			_check("souris seule : pas de focus clavier",
+				int(screen.get("_reward_focus")) == 0
+				and str(screen.get("_ui_hover")) == "reward:1")
 			var touch := InputEventScreenTouch.new()
 			touch.pressed = true
 			touch.position = Vector2(20, 20)
 			screen._gui_input(touch)
 			_check("toucher hors bouton efface la surbrillance",
-				not bool(screen.get("_end_focus_active"))
+				int(screen.get("_reward_focus")) == 0
 				and str(screen.get("_ui_hover")) == ""
 				and screen.ui.mouse_position.is_equal_approx(
 					screen._to_stage(Vector2(20, 20))))

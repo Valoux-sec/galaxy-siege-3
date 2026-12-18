@@ -13,20 +13,23 @@ const GEOMETRY := preload("res://scripts/craft/craft_geometry.gd")
 static func draw(overlay: Control, state: ShipState, preview: ShipModule,
 		remaining_values: Dictionary, allocated_values: Dictionary,
 		engineers_used: int, alert_timer: float, error_text: String,
-		fly_texts: Array, hover_key: String) -> void:
+		fly_texts: Array, hover_key: String,
+		layout_offset: Vector2 = Vector2.ZERO,
+		right_offset: Vector2 = Vector2.ZERO,
+		hover_rect: Rect2 = Rect2()) -> void:
 	## Point d'entrée unique appelé par `CraftOverlay._draw()`.
 	## Toutes les valeurs affichées sont calculées par l'overlay (règles de
 	## l'original) et passées ici : le skin ne recalcule rien.
 	if state == null:
 		return
-	_draw_preview(overlay, state, preview)
-	_draw_remaining_counts(overlay, remaining_values)
-	_draw_allocation_counts(overlay, allocated_values)
-	_draw_engineers(overlay, state, engineers_used, alert_timer)
-	_draw_message(overlay, error_text)
-	_draw_description(overlay, state, preview)
+	_draw_preview(overlay, state, preview, layout_offset)
+	_draw_remaining_counts(overlay, remaining_values, right_offset)
+	_draw_allocation_counts(overlay, allocated_values, layout_offset)
+	_draw_engineers(overlay, state, engineers_used, alert_timer, layout_offset)
+	_draw_message(overlay, error_text, layout_offset)
+	_draw_description(overlay, state, preview, layout_offset)
 	_draw_fly_texts(overlay, fly_texts)
-	_draw_hover(overlay, hover_key)
+	_draw_hover(overlay, hover_key, hover_rect)
 
 
 static func preview_range_radius(range_value: float) -> float:
@@ -35,16 +38,18 @@ static func preview_range_radius(range_value: float) -> float:
 	return clampf(range_value, 0.0, GEOMETRY.MAX_PREVIEW_RANGE)
 
 
-static func _draw_preview(overlay: Control, state: ShipState, preview: ShipModule) -> void:
+static func _draw_preview(overlay: Control, state: ShipState, preview: ShipModule,
+		layout_offset: Vector2 = Vector2.ZERO) -> void:
 	if preview == null:
 		return
+	var preview_position := GEOMETRY.preview_position() + layout_offset
 	var range_value := float(preview.stat("range", 0))
 	if range_value > 0.0:
-		overlay.draw_arc(GEOMETRY.preview_position(),
+		overlay.draw_arc(preview_position,
 			preview_range_radius(range_value), 0.0, TAU, GEOMETRY.RANGE_ARC_POINTS,
 			GEOMETRY.RANGE_COLOR, GEOMETRY.RANGE_WIDTH, true)
 	# Module.getNew place le module à alpha 0.5 dans CraftRoom.updateModule.
-	HangarAssets.draw_layers(overlay, GEOMETRY.preview_position(),
+	HangarAssets.draw_layers(overlay, preview_position,
 		HangarAssets.module_layers(preview,
 			state.ship_level if state != null else preview.level),
 		GEOMETRY.PREVIEW_LAYER_SCALE, GEOMETRY.PREVIEW_ALPHA)
@@ -85,30 +90,32 @@ static func _draw_counter(overlay: Control, text: String, position: Vector2,
 			GEOMETRY.COUNTER_TEXT.b, GEOMETRY.COUNTER_TEXT.a * alpha))
 
 
-static func _draw_remaining_counts(overlay: Control, remaining_values: Dictionary) -> void:
+static func _draw_remaining_counts(overlay: Control, remaining_values: Dictionary,
+		right_offset: Vector2 = Vector2.ZERO) -> void:
 	## `crystollsG/R/B` : `x(cristaux restants)`, à gauche du cristal d'ajout.
 	for color in GEOMETRY.ROW_ORDER:
 		var y: float = GEOMETRY.REMAINING_Y[color]
 		_draw_counter(overlay, "x%d" % int(remaining_values.get(color, 0)),
-			Vector2(GEOMETRY.REMAINING_X, y + GEOMETRY.REMAINING_DY),
+			Vector2(GEOMETRY.REMAINING_X + right_offset.x, y + GEOMETRY.REMAINING_DY),
 			HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.REMAINING_WIDTH)
 
 
-static func _draw_allocation_counts(overlay: Control, allocated_values: Dictionary) -> void:
+static func _draw_allocation_counts(overlay: Control, allocated_values: Dictionary,
+		layout_offset: Vector2 = Vector2.ZERO) -> void:
 	## `crystollsGa/Ra/Ba` : `x(cristaux alloués)`, sur la plateforme.
 	for color in GEOMETRY.ROW_ORDER:
-		var x: float = GEOMETRY.SLOT_X[color]
+		var x: float = GEOMETRY.SLOT_X[color] + layout_offset.x
 		_draw_counter(overlay, "x%d" % int(allocated_values.get(color, 0)),
 			Vector2(x - GEOMETRY.SLOT_DX, GEOMETRY.SLOT_Y),
 			HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.SLOT_WIDTH)
 
 
 static func _draw_engineers(overlay: Control, state: ShipState, used: int,
-		alert_timer: float) -> void:
+		alert_timer: float, layout_offset: Vector2 = Vector2.ZERO) -> void:
 	var label := DataStore.get_text("INGENERS", "default").replace("\n", " ")
 	if label.is_empty():
 		label = GEOMETRY.ENGINEERS_FALLBACK_LABEL
-	var engineers_pos := GEOMETRY.engineers_position()
+	var engineers_pos := GEOMETRY.engineers_position() + layout_offset
 	if alert_timer > 0.0:
 		_draw_counter(overlay, "%s %d/%d" % [label, used, state.engineers],
 			Vector2(engineers_pos.x - GEOMETRY.ENGINEERS_DX,
@@ -127,12 +134,13 @@ static func _draw_engineers(overlay: Control, state: ShipState, used: int,
 			GEOMETRY.COUNTER_ALPHA_IDLE)
 
 
-static func _draw_message(overlay: Control, error_text: String) -> void:
+static func _draw_message(overlay: Control, error_text: String,
+		layout_offset: Vector2 = Vector2.ZERO) -> void:
 	if error_text.is_empty():
 		return
 	var lines := error_text.split("\n")
 	var font_asset := HangarAssets.font()
-	var origin := GEOMETRY.message_position()
+	var origin := GEOMETRY.message_position() + layout_offset
 	var y := origin.y - (lines.size() - 1) * GEOMETRY.MESSAGE_LINE_DY
 	for line in lines:
 		overlay.draw_string(font_asset, Vector2(origin.x - GEOMETRY.MESSAGE_DX, y), line,
@@ -158,19 +166,20 @@ static func description_lines(preview: ShipModule) -> Array:
 	return lines
 
 
-static func _draw_description(overlay: Control, state: ShipState, preview: ShipModule) -> void:
+static func _draw_description(overlay: Control, state: ShipState, preview: ShipModule,
+		layout_offset: Vector2 = Vector2.ZERO) -> void:
 	if preview == null:
 		return
 	var panel := HangarAssets.texture(GEOMETRY.DESC_PANEL_TEXTURE)
 	if panel != null:
 		var panel_size := HangarAssets.display_size(panel)
 		overlay.draw_texture_rect(panel,
-			Rect2(GEOMETRY.desc_panel_position() - panel_size / 2.0, panel_size), false,
+			Rect2(GEOMETRY.desc_panel_position() + layout_offset - panel_size / 2.0, panel_size), false,
 			Color(1, 1, 1, 0.95))
 	var portrait := HangarAssets.texture(GEOMETRY.DESC_PORTRAIT_TEXTURE)
 	if portrait != null:
 		var portrait_size := HangarAssets.display_size(portrait)
-		overlay.draw_set_transform(GEOMETRY.desc_portrait_position(), 0.0,
+		overlay.draw_set_transform(GEOMETRY.desc_portrait_position() + layout_offset, 0.0,
 			Vector2(GEOMETRY.DESC_PORTRAIT_SCALE, GEOMETRY.DESC_PORTRAIT_SCALE))
 		overlay.draw_texture_rect(portrait, Rect2(-portrait_size / 2.0, portrait_size),
 			false, Color(1, 1, 1, 0.95))
@@ -184,19 +193,20 @@ static func _draw_description(overlay: Control, state: ShipState, preview: ShipM
 	var level_text := DataStore.get_text("LEVEL_D", "default")
 	if level_text.is_empty():
 		level_text = GEOMETRY.DESC_TITLE_FALLBACK_LEVEL
-	overlay.draw_string(font_asset, GEOMETRY.DESC_TITLE_POSITION,
+	overlay.draw_string(font_asset, GEOMETRY.DESC_TITLE_POSITION + layout_offset,
 		"%s %s" % [title, level_text.replace("%", str(preview.level))],
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.DESC_TITLE_WIDTH, GEOMETRY.DESC_TITLE_SIZE,
 		GEOMETRY.DESC_TITLE_COLOR)
 	var lines := description_lines(preview)
 	for index in mini(lines.size(), GEOMETRY.DESC_LINES.size()):
-		var position: Vector2 = GEOMETRY.DESC_LINES[index]
+		var position: Vector2 = GEOMETRY.DESC_LINES[index] + layout_offset
 		overlay.draw_string(font_asset, position, str(lines[index]),
 			HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.DESC_LINE_WIDTH, GEOMETRY.DESC_LINE_SIZE,
 			GEOMETRY.DESC_TEXT_COLOR)
 
 
-static func _draw_hover(overlay: Control, hover_key: String) -> void:
-	var rect := GEOMETRY.hover_rect(hover_key)
+static func _draw_hover(overlay: Control, hover_key: String,
+		hover_rect: Rect2 = Rect2()) -> void:
+	var rect := hover_rect if hover_rect.size.x > 0.0 else GEOMETRY.hover_rect(hover_key)
 	if rect.size.x > 0.0:
 		overlay.draw_rect(rect, GEOMETRY.HOVER_COLOR, false, GEOMETRY.HOVER_WIDTH)

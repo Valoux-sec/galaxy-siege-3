@@ -4,14 +4,17 @@ extends "res://scripts/ui/safe_area_screen.gd"
 ## dépendent du service IAP de l'APK, non reproductible localement.
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
+const SHOP_GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
-## `highlight` : copie statique du cadre de sélection de ShopItem.as
-## (UI_module_hl, 56 x 56, à 212, 330). L'overlay dessine sa propre sélection ;
-## laisser le décor la dessiner fige un carré vert à gauche des modules.
-const HIDDEN_BASE_NAMES := ["highlight"]
+## Nœuds anonymes du décor décalés au bord droit en largeur étendue :
+## croix de fermeture, panneau du compteur de cristaux, bouton « + ».
+const CLOSE_ANIMATION := 4
+const CRYSTAL_COUNTER_ANIMATION := 131
+const CRYSTAL_PLUS_ANIMATION := 203
 
 var state: ShipState = null
 var overlay: ShopOverlay = null
+var _frame: ColorRect = null
 var _stage: Control = null
 var _base_view: Control = null
 var _render_mode := false
@@ -39,16 +42,17 @@ func _build() -> void:
 	_stage.clip_contents = true
 	add_child(_stage)
 
-	var frame := ColorRect.new()
-	frame.color = Color("#263042")
-	frame.position = Vector2(-2, -2)
-	frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
-	_stage.add_child(frame)
+	_frame = ColorRect.new()
+	_frame.color = Color("#263042")
+	_frame.position = Vector2(-2, -2)
+	_frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
+	_stage.add_child(_frame)
 
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "shop")
-	_base_view.call("set_hidden_names", PackedStringArray(HIDDEN_BASE_NAMES))
+	_base_view.call("set_hidden_names",
+		PackedStringArray(SHOP_GEOMETRY.HIDDEN_BASE_NAMES))
 	_stage.add_child(_base_view)
 
 	overlay = ShopOverlay.new()
@@ -87,12 +91,21 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	STAGE_LAYOUT.apply(_stage, size)
-	## Le décor reste plein écran ; la boutique et ses boutons (l'overlay)
-	## sont repliés dans la zone sûre Android.
-	var logical := Vector2(App.STAGE_SIZE)
-	_layout_overlay_in_safe_area(overlay, _stage, logical,
-		_safe_stage_local(_stage, logical))
+	## Largeur logique étendue sans étirement (mobile 20:9) : le fond couvre
+	## toute la largeur, la boutique suit la gouttière, la croix et le compteur
+	## s'ancrent au bord droit.
+	var logical := _layout_extended_stage(_stage, overlay, _frame)
+	var extra := maxf(0.0, _overlay_logical_size.x - App.STAGE_SIZE.x)
+	var gutter := extra * 0.5
+	var shifts := {
+		"defaultAcceptor": gutter,
+		"trash": gutter,
+		"restoreBtn": extra,
+	}
+	shifts["anim:%d" % CLOSE_ANIMATION] = extra
+	shifts["anim:%d" % CRYSTAL_COUNTER_ANIMATION] = extra
+	shifts["anim:%d" % CRYSTAL_PLUS_ANIMATION] = extra
+	_layout_base_view(_base_view, logical, 0.0, shifts)
 
 
 func _on_state_changed() -> void:

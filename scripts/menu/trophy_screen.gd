@@ -7,6 +7,7 @@ extends "res://scripts/ui/safe_area_screen.gd"
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const OVERLAY := preload("res://scripts/menu/trophy_overlay.gd")
+const GEOMETRY := preload("res://scripts/menu/trophy_geometry.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState = null
@@ -80,12 +81,26 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	STAGE_LAYOUT.apply(_stage, size)
-	## Le décor reste plein écran ; les trophées et le retour (l'overlay) sont
-	## repliés dans la zone sûre Android.
-	var logical := Vector2(App.STAGE_SIZE)
-	_layout_overlay_in_safe_area(overlay, _stage, logical,
-		_safe_stage_local(_stage, logical))
+	## Largeur logique étendue sans étirement (mobile 20:9) : le fond et la
+	## rangée suivent la gouttière, la croix et la flèche droite le bord.
+	var logical := _layout_extended_stage(_stage, overlay)
+	var extra := maxf(0.0, _overlay_logical_size.x - App.STAGE_SIZE.x)
+	var gutter := extra * 0.5
+	## Quand les cinq cartes tiennent (20:9), le défilement est inutile : les
+	## flèches du décor sont masquées avec la sélection d'origine.
+	var hidden := PackedStringArray(["selection"])
+	if GEOMETRY.max_scroll(_overlay_logical_size.x) <= 0.0:
+		hidden.append("scrollLeft")
+		hidden.append("scrollRight")
+	_base_view.call("set_hidden_names", hidden)
+	_layout_base_view(_base_view, logical, 0.0, {
+		"p": gutter,
+		"titleBG": gutter,
+		"pane": gutter,
+		"container": gutter,
+		"close": extra,
+		"scrollRight": extra,
+	})
 
 
 func _on_close_requested() -> void:

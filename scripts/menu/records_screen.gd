@@ -40,6 +40,10 @@ func _build() -> void:
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "recordsRoom")
+	## Le bouton lecture du SWF est un empilement de huit copies tournées à
+	## 45° : avec un bouton carré, leurs coins dépasseraient en étoile.
+	## L'overlay dessine une seule copie à coins vifs, à la même place.
+	_base_view.call("set_hidden_names", PackedStringArray(["waiter"]))
 	_stage.add_child(_base_view)
 
 	overlay = OVERLAY.new()
@@ -76,12 +80,13 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	STAGE_LAYOUT.apply(_stage, size)
-	## Le décor reste plein écran ; les records et le retour (l'overlay) sont
-	## repliés dans la zone sûre Android.
-	var logical := Vector2(App.STAGE_SIZE)
-	_layout_overlay_in_safe_area(overlay, _stage, logical,
-		_safe_stage_local(_stage, logical))
+	## Largeur logique étendue sans étirement (mobile 20:9) : le fond couvre
+	## toute la largeur, les lignes s'étendent et le titre reste centré.
+	var logical := _layout_extended_stage(_stage, overlay)
+	var extra := maxf(0.0, _overlay_logical_size.x - App.STAGE_SIZE.x)
+	_layout_base_view(_base_view, logical, 0.0, {
+		"close": extra,
+	})
 
 
 func _on_back_requested() -> void:

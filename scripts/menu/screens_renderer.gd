@@ -20,17 +20,21 @@ extends Node
 ## est vrai (`set_render_mode`). Les frames reelles qui precedent `setup()`
 ## font varier une horloge non gelee d'une execution a l autre.
 
-## Table unique scene -> route, partagee avec `tools/compare_renders.py`.
-## `ref` est le nom du PNG de reference (nom de scene d'origine, pas la route).
-## `modules` et `farm` n'ont pas de reference : ils sont rendus mais pas compares.
+## Table unique scene -> route et écarts connus bornés, partagée avec
+## `tools/compare_renders.py`. `ref` est le nom du PNG de référence (nom de
+## scène d'origine, pas la route). `modules` et `farm` n'ont pas de référence :
+## ils sont rendus mais pas comparés.
 const SCREENS_TABLE := "res://Data/render_screens.json"
 
 const REFERENCE_DIR := "docs/renders/reference"
-## Seuil en fraction de pixels differents. Le rendu est deterministe (RNG seme)
-## donc le bruit de fond mesure est ~0.0001 ; 0.002 = 0.2% des pixels, ce qui
-## attrape un objet deplace d'une quarantaine de pixels tout en tolerant les
-## arrondis d'anti-aliasing.
-const DEFAULT_THRESHOLD := 0.002
+## Seuils du rapport publié : 0,2 % de pixels au-delà de 16/255 et écart
+## absolu moyen <= 2,0, alignés sur `tools/compare_renders.py`.
+const DEFAULT_THRESHOLD_PCT := 0.2
+const DEFAULT_MEAN_ABS := 2.0
+## Écarts connus chargés depuis `knownDifferences` de `Data/render_screens.json`
+## (source unique partagée avec `tools/compare_renders.py`). Clés = nom de
+## référence, pas la route. Un écart n'est accepté que sous ses deux plafonds.
+var _known_differences: Dictionary = {}
 
 var compare := false
 var failures: Array = []
@@ -105,13 +109,25 @@ func _run() -> void:
 				failures.append({"case": route, "label": "reference absente", "ok": false})
 				continue
 			var reference := Image.load_from_file(ref_path)
-			var diff := _compare_images(image, reference)
-			var ok: bool = diff <= DEFAULT_THRESHOLD
+			var metrics := _compare_metrics(image, reference)
+			var mean_abs := float(metrics["meanAbs"])
+			var pct_over16 := float(metrics["pctOver16"])
+			var standard_ok := mean_abs <= DEFAULT_MEAN_ABS \
+				and pct_over16 <= DEFAULT_THRESHOLD_PCT
+			var known: Dictionary = _known_differences.get(ref_name, {})
+			var known_ok := false
+			if not standard_ok and not known.is_empty():
+				known_ok = mean_abs <= float(known["maxMeanAbs"]) \
+					and pct_over16 <= float(known["maxPctOver16"])
+			var ok: bool = standard_ok or known_ok
 			if not ok:
-				failures.append({"case": route, "label": "ecart visuel %.4f" % diff,
+				failures.append({"case": route,
+					"label": "ecart visuel %.4f%% / moyenne %.3f" % [pct_over16, mean_abs],
 					"ok": false})
-			print("[ScreensRender] %s diff=%.4f %s" % [route, diff,
-				"OK" if ok else "FAIL"])
+			var status := "OK" if standard_ok else (
+				"OK (ecart connu borne)" if known_ok else "FAIL")
+			print("[ScreensRender] %s diff=%.4f%% mean=%.3f %s" % [route,
+				pct_over16, mean_abs, status])
 
 	if rendered == screens.size():
 		## Manifeste relu par `tools/compare_renders.py` : il prouve que le rendu
@@ -151,6 +167,32 @@ func _load_screens() -> Array:
 	var parsed: Variant = JSON.parse_string(text)
 	if not parsed is Dictionary:
 		return _table_failure("JSON invalide : %s" % SCREENS_TABLE)
+	_known_differences = {}
+	var known_raw: Variant = (parsed as Dictionary).get("knownDifferences", {})
+	if not known_raw is Dictionary:
+		return _table_failure("objet knownDifferences invalide")
+	for known_key in (known_raw as Dictionary).keys():
+		var ref_key := str(known_key)
+		var spec_value: Variant = (known_raw as Dictionary)[known_key]
+		if ref_key.is_empty() or not spec_value is Dictionary:
+			return _table_failure("ecart connu invalide : %s" % ref_key)
+		var spec := spec_value as Dictionary
+		var reason_value: Variant = spec.get("reason", "")
+		var mean_value: Variant = spec.get("maxMeanAbs", null)
+		var pct_value: Variant = spec.get("maxPctOver16", null)
+		if not reason_value is String or str(reason_value).strip_edges().is_empty():
+			return _table_failure("ecart connu %s : raison absente" % ref_key)
+		var mean_type := typeof(mean_value)
+		var pct_type := typeof(pct_value)
+		if (mean_type != TYPE_FLOAT and mean_type != TYPE_INT) \
+				or (pct_type != TYPE_FLOAT and pct_type != TYPE_INT):
+			return _table_failure("ecart connu %s : plafonds invalides" % ref_key)
+		var mean_limit := float(mean_value)
+		var pct_limit := float(pct_value)
+		if mean_limit < 0.0 or pct_limit < 0.0:
+			return _table_failure("ecart connu %s : plafond negatif" % ref_key)
+		_known_differences[ref_key] = {"reason": str(reason_value),
+			"maxMeanAbs": mean_limit, "maxPctOver16": pct_limit}
 	var raw: Variant = (parsed as Dictionary).get("screens", [])
 	if not raw is Array or (raw as Array).is_empty():
 		return _table_failure("liste screens absente")
@@ -188,6 +230,9 @@ func _load_screens() -> Array:
 		if not ref_name.is_empty():
 			seen_refs[ref_name] = true
 		result.append({"route": route, "scene": scene_path, "ref": ref_name})
+	for known_key in _known_differences.keys():
+		if not seen_refs.has(known_key):
+			return _table_failure("ecart connu sans reference : %s" % str(known_key))
 	return result
 
 
@@ -229,18 +274,27 @@ func _render_screen(scene_path: String, catalog: ModuleCatalog) -> Image:
 	return texture
 
 
-func _compare_images(a: Image, b: Image) -> float:
-	## Retourne la fraction de pixels significativement differents (>16/255).
+func _compare_metrics(a: Image, b: Image) -> Dictionary:
+	## Memes metriques que `tools/compare_renders.py` : moyenne des ecarts
+	## absolus par canal (0-255) et pourcentage de pixels au-dela de 16/255.
 	if a.get_width() != b.get_width() or a.get_height() != b.get_height():
-		return 1.0
+		return {"meanAbs": 255.0, "pctOver16": 100.0}
 	var diff_pixels := 0
+	var sum_abs := 0.0
 	var total := a.get_width() * a.get_height()
 	for y in range(a.get_height()):
 		for x in range(a.get_width()):
 			var ca := a.get_pixel(x, y)
 			var cb := b.get_pixel(x, y)
-			var d := maxf(maxf(absf(ca.r - cb.r), absf(ca.g - cb.g)),
+			var max_diff := maxf(maxf(absf(ca.r - cb.r), absf(ca.g - cb.g)),
 				absf(ca.b - cb.b))
-			if d > 0.0627451:
+			# Seuil strict > 16/255, comme `compare_renders.py` (HARD_THRESHOLD) ;
+			# marge de float pour ne pas compter un ecart de 16/255 exact.
+			if max_diff > 0.06275:
 				diff_pixels += 1
-	return float(diff_pixels) / float(total)
+			sum_abs += (absf(ca.r - cb.r) + absf(ca.g - cb.g)
+				+ absf(ca.b - cb.b)) / 3.0
+	return {
+		"meanAbs": sum_abs / float(maxi(total, 1)) * 255.0,
+		"pctOver16": float(diff_pixels) / float(maxi(total, 1)) * 100.0,
+	}

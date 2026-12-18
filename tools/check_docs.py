@@ -66,8 +66,9 @@ def require(relative: str, needles: list[str], errors: list[str]) -> None:
 
 
 def check_counter_tables(errors: list[str], report_dir: str | None = None) -> tuple[dict[str, int], int]:
-    counts, problems, _raw = counters_tool.read_reports(report_dir)
+    counts, problems, raw = counters_tool.read_reports(report_dir)
     errors.extend(problems)
+    counters_tool.check_published_reports(counts, raw, errors)
     declared = counters_tool.app_suites()
     known = set(counters_tool.REPORTS)
     if not declared:

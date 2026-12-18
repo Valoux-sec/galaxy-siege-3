@@ -108,12 +108,10 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	STAGE_LAYOUT.apply(_stage, size)
-	## Le décor reste plein écran ; la carte et ses boutons (l'overlay) sont
-	## repliés dans la zone sûre Android.
-	var logical := Vector2(App.STAGE_SIZE)
-	_layout_overlay_in_safe_area(overlay, _stage, logical,
-		_safe_stage_local(_stage, logical))
+	## Largeur logique étendue sans étirement (mobile 20:9) : le fond et la
+	## grille couvrent toute la largeur, la carte reste centrée.
+	var logical := _layout_extended_stage(_stage, overlay)
+	_layout_base_view(_base_view, logical, 0.0)
 
 
 func _on_state_changed() -> void:

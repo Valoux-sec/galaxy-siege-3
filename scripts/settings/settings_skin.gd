@@ -11,26 +11,38 @@ const GEOMETRY := preload("res://scripts/settings/settings_geometry.gd")
 
 
 static func draw(overlay: Control, hover_key: String, pressed_key: String,
-		pulse_time: float, show_confirm: bool, language_label: String) -> void:
+		pulse_time: float, show_confirm: bool, language_label: String,
+		layout: Dictionary = {}) -> void:
 	## Point d'entrée unique appelé par `SettingsOverlay._draw()`.
-	_draw_title(overlay)
-	_draw_button(overlay, "music", GEOMETRY.music_rect(), GEOMETRY.music_position(),
+	_draw_title(overlay, layout)
+	_draw_button(overlay, "music",
+		layout.get("music_rect", GEOMETRY.music_rect()),
+		layout.get("music_position", GEOMETRY.music_position()),
 		GEOMETRY.MUSIC_TEXTURE, GEOMETRY.music_frame(), hover_key, pressed_key, pulse_time)
-	_draw_button(overlay, "fx", GEOMETRY.fx_rect(), GEOMETRY.fx_position(),
+	_draw_button(overlay, "fx",
+		layout.get("fx_rect", GEOMETRY.fx_rect()),
+		layout.get("fx_position", GEOMETRY.fx_position()),
 		GEOMETRY.FX_TEXTURE, GEOMETRY.fx_frame(), hover_key, pressed_key, pulse_time)
-	_draw_button(overlay, "home", GEOMETRY.home_rect(), GEOMETRY.home_position(),
+	_draw_button(overlay, "home",
+		layout.get("home_rect", GEOMETRY.home_rect()),
+		layout.get("home_position", GEOMETRY.home_position()),
 		GEOMETRY.HOME_TEXTURE, 0, hover_key, pressed_key, pulse_time)
-	_draw_button(overlay, "reset", GEOMETRY.reset_rect(), GEOMETRY.reset_position(),
+	_draw_button(overlay, "reset",
+		layout.get("reset_rect", GEOMETRY.reset_rect()),
+		layout.get("reset_position", GEOMETRY.reset_position()),
 		GEOMETRY.RESET_TEXTURE, 0, hover_key, pressed_key, pulse_time)
-	_draw_button(overlay, "continue", GEOMETRY.continue_rect(), GEOMETRY.continue_position(),
+	_draw_button(overlay, "continue",
+		layout.get("continue_rect", GEOMETRY.continue_rect()),
+		layout.get("continue_position", GEOMETRY.continue_position()),
 		GEOMETRY.CONT_TEXTURE, 0, hover_key, pressed_key, pulse_time)
-	_draw_lang_button(overlay, hover_key, pressed_key, pulse_time, language_label)
+	_draw_lang_button(overlay, hover_key, pressed_key, pulse_time, language_label, layout)
 	if show_confirm:
-		_draw_confirm(overlay, hover_key)
+		_draw_confirm(overlay, hover_key, layout)
 
 
-static func _draw_title(overlay: Control) -> void:
-	overlay.draw_string(HangarAssets.font(), GEOMETRY.TITLE_POSITION,
+static func _draw_title(overlay: Control, layout: Dictionary = {}) -> void:
+	overlay.draw_string(HangarAssets.font(),
+		layout.get("title_position", GEOMETRY.TITLE_POSITION),
 		DataStore.get_text("SETTINGS", "default"),
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.TITLE_WIDTH, GEOMETRY.TITLE_SIZE,
 		Color(0.86, 0.9, 1.0, 0.98))
@@ -66,7 +78,8 @@ static func _draw_button(overlay: Control, key: String, rect: Rect2, at: Vector2
 
 
 static func _draw_lang_button(overlay: Control, hover_key: String,
-		pressed_key: String, pulse_time: float, language_label: String) -> void:
+		pressed_key: String, pulse_time: float, language_label: String,
+		layout: Dictionary = {}) -> void:
 	var lang := language_label
 	var hovered := hover_key == "lang"
 	var pressed := pressed_key == "lang"
@@ -75,9 +88,11 @@ static func _draw_lang_button(overlay: Control, hover_key: String,
 		scale_value = GEOMETRY.SCALE_PRESSED
 	var tint := Color(1, 1, 1, 1.0 if hovered else GEOMETRY.ALPHA_IDLE)
 	if hovered:
-		_pulse(overlay, GEOMETRY.LANG_PULSE_CENTER, scale_value, pulse_time)
+		_pulse(overlay, layout.get("lang_pulse_center", GEOMETRY.LANG_PULSE_CENTER),
+			scale_value, pulse_time)
 	var font := HangarAssets.font()
-	overlay.draw_string(font, GEOMETRY.LANG_LABEL_POSITION, lang,
+	overlay.draw_string(font,
+		layout.get("lang_label_position", GEOMETRY.LANG_LABEL_POSITION), lang,
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.LANG_LABEL_WIDTH, 14,
 		Color(0.86, 0.94, 1.0, 1.0 if hovered else GEOMETRY.ALPHA_IDLE))
 
@@ -89,22 +104,29 @@ static func _pulse(overlay: Control, at: Vector2, scale_value: float,
 		Color(0.3, 0.92, 0.72, pulse))
 
 
-static func _draw_confirm(overlay: Control, hover_key: String) -> void:
-	overlay.draw_rect(GEOMETRY.CONFIRM_SCRIM, Color(0.01, 0.02, 0.04, 0.82))
-	overlay.draw_rect(GEOMETRY.CONFIRM_PANEL, Color(0.05, 0.08, 0.12, 0.99))
-	overlay.draw_rect(GEOMETRY.CONFIRM_PANEL, Color(0.4, 0.82, 0.7, 0.55), false, 1.5)
+static func _draw_confirm(overlay: Control, hover_key: String,
+		layout: Dictionary = {}) -> void:
+	var panel: Rect2 = layout.get("confirm_panel", GEOMETRY.CONFIRM_PANEL)
+	overlay.draw_rect(layout.get("confirm_scrim", GEOMETRY.CONFIRM_SCRIM),
+		Color(0.01, 0.02, 0.04, 0.82))
+	overlay.draw_rect(panel, Color(0.05, 0.08, 0.12, 0.99))
+	overlay.draw_rect(panel, Color(0.4, 0.82, 0.7, 0.55), false, 1.5)
 	var font := HangarAssets.font()
-	overlay.draw_string(font, GEOMETRY.CONFIRM_TITLE_POSITION,
+	overlay.draw_string(font,
+		layout.get("confirm_title_position", GEOMETRY.CONFIRM_TITLE_POSITION),
 		DataStore.get_text("SUREENEW_TITLE", "default"),
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.CONFIRM_TITLE_WIDTH,
 		GEOMETRY.CONFIRM_TITLE_SIZE, Color(0.9, 0.84, 1.0, 0.98))
-	overlay.draw_string(font, GEOMETRY.CONFIRM_TEXT_POSITION,
+	overlay.draw_string(font,
+		layout.get("confirm_text_position", GEOMETRY.CONFIRM_TEXT_POSITION),
 		DataStore.get_text("SUREENEW_TEXT", "default"),
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.CONFIRM_TITLE_WIDTH,
 		GEOMETRY.CONFIRM_TEXT_SIZE, Color(0.76, 0.86, 0.92, 0.9))
-	_draw_confirm_button(overlay, GEOMETRY.confirm_yes_rect(),
+	_draw_confirm_button(overlay,
+		layout.get("confirm_yes_rect", GEOMETRY.confirm_yes_rect()),
 		DataStore.get_text("YES", "default"), "yes", hover_key, Color(0.28, 0.9, 0.58))
-	_draw_confirm_button(overlay, GEOMETRY.confirm_no_rect(),
+	_draw_confirm_button(overlay,
+		layout.get("confirm_no_rect", GEOMETRY.confirm_no_rect()),
 		DataStore.get_text("NO", "default"), "no", hover_key, Color(1.0, 0.45, 0.38))
 
 

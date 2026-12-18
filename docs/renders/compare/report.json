@@ -1,7 +1,7 @@
 {
  "tool": "tools/compare_renders.py",
- "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'Menu principal : bouton Records visible et sélecteur de langue retiré (réglages uniquement).'",
- "note": "Menu principal : bouton Records visible et sélecteur de langue retiré (réglages uniquement).",
+ "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'Nouveau panneau d information du module dans la boutique (demande du 18 decembre 2026) ; la reference garde l ancien HUD portrait + description.'",
+ "note": "Nouveau panneau d information du module dans la boutique (demande du 18 decembre 2026) ; la reference garde l ancien HUD portrait + description.",
  "thresholds": {
   "meanAbs": 2.0,
   "pctOver16": 0.2
@@ -20,37 +20,56 @@
    "rendered": "docs/renders/screens/hangar.png",
    "ok": true,
    "rawOk": true,
-   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence d'origine garde les coins arrondis du SWF."
+   "knownDifferenceLimits": {
+    "meanAbs": 2.8,
+    "pctOver16": 4.0
+   },
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF."
   },
   "mapScene": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 0.0849,
+   "pctOver8": 0.279,
+   "pctOver16": 0.214,
+   "maxChannel": 167,
    "reference": "docs/renders/reference/mapScene.png",
    "rendered": "docs/renders/screens/map.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifferenceLimits": {
+    "meanAbs": 0.25,
+    "pctOver16": 0.35
+   },
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF."
   },
   "trophyRoom": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 1.4728,
+   "pctOver8": 2.24,
+   "pctOver16": 1.87,
+   "maxChannel": 255,
    "reference": "docs/renders/reference/trophyRoom.png",
    "rendered": "docs/renders/screens/trophies.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifferenceLimits": {
+    "meanAbs": 1.7,
+    "pctOver16": 2.2
+   },
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF."
   },
   "shop": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 3.8426,
+   "pctOver8": 9.892,
+   "pctOver16": 6.239,
+   "maxChannel": 255,
    "reference": "docs/renders/reference/shop.png",
    "rendered": "docs/renders/screens/shop.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifferenceLimits": {
+    "meanAbs": 4.2,
+    "pctOver16": 6.8
+   },
+   "knownDifference": "Nouveau panneau d'information du module à la place de l'ancien HUD portrait + description (demande du 18 décembre 2026) ; la référence garde l'ancien HUD du SWF."
   },
   "settings": {
    "meanAbs": 0.0,
@@ -63,64 +82,91 @@
    "rawOk": true
   },
   "level1": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 3.7809,
+   "pctOver8": 8.504,
+   "pctOver16": 7.965,
+   "maxChannel": 244,
    "reference": "docs/renders/reference/level1.png",
    "rendered": "docs/renders/screens/game.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifferenceLimits": {
+    "meanAbs": 4.5,
+    "pctOver16": 9.0
+   },
+   "knownDifference": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) ; la référence garde le HUD du SWF."
   },
   "mainMenu": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 0.3257,
+   "pctOver8": 1.048,
+   "pctOver16": 1.032,
+   "maxChannel": 176,
    "reference": "docs/renders/reference/mainMenu.png",
    "rendered": "docs/renders/screens/main_menu.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifferenceLimits": {
+    "meanAbs": 0.5,
+    "pctOver16": 1.3
+   },
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence conservée est celle d'avant ce changement."
   },
   "winroom": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 0.4384,
+   "pctOver8": 1.274,
+   "pctOver16": 0.143,
+   "maxChannel": 219,
    "reference": "docs/renders/reference/winroom.png",
    "rendered": "docs/renders/screens/winroom.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifferenceLimits": {
+    "meanAbs": 0.6,
+    "pctOver16": 0.35
+   }
   },
   "details": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 0.0238,
+   "pctOver8": 0.049,
+   "pctOver16": 0.042,
+   "maxChannel": 200,
    "reference": "docs/renders/reference/details.png",
    "rendered": "docs/renders/screens/details.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifferenceLimits": {
+    "meanAbs": 0.25,
+    "pctOver16": 0.35
+   }
   },
   "recordsRoom": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 0.7222,
+   "pctOver8": 1.221,
+   "pctOver16": 1.004,
+   "maxChannel": 255,
    "reference": "docs/renders/reference/recordsRoom.png",
    "rendered": "docs/renders/screens/records.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifferenceLimits": {
+    "meanAbs": 0.8,
+    "pctOver16": 1.2
+   },
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF."
   },
   "craft": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 0.1103,
+   "pctOver8": 0.227,
+   "pctOver16": 0.181,
+   "maxChannel": 227,
    "reference": "docs/renders/reference/craft.png",
    "rendered": "docs/renders/screens/craft.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifferenceLimits": {
+    "meanAbs": 0.2,
+    "pctOver16": 0.3
+   }
   }
  },
  "ok": true,

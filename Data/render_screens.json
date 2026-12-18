@@ -1,4 +1,56 @@
 {
+  "knownDifferences": {
+    "hangar": {
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
+      "maxMeanAbs": 2.8,
+      "maxPctOver16": 4.0
+    },
+    "shop": {
+      "reason": "Nouveau panneau d'information du module à la place de l'ancien HUD portrait + description (demande du 18 décembre 2026) ; la référence garde l'ancien HUD du SWF.",
+      "maxMeanAbs": 4.2,
+      "maxPctOver16": 6.8
+    },
+    "craft": {
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
+      "maxMeanAbs": 0.2,
+      "maxPctOver16": 0.3
+    },
+    "recordsRoom": {
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
+      "maxMeanAbs": 0.8,
+      "maxPctOver16": 1.2
+    },
+    "trophyRoom": {
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
+      "maxMeanAbs": 1.7,
+      "maxPctOver16": 2.2
+    },
+    "winroom": {
+      "reason": "Fond BG_theend ré-exporté en HD et boutons à coins vifs (demande du 17 décembre 2026) ; la référence garde le fond et les coins arrondis d'origine.",
+      "maxMeanAbs": 0.6,
+      "maxPctOver16": 0.35
+    },
+    "mapScene": {
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
+      "maxMeanAbs": 0.25,
+      "maxPctOver16": 0.35
+    },
+    "details": {
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
+      "maxMeanAbs": 0.25,
+      "maxPctOver16": 0.35
+    },
+    "level1": {
+      "reason": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) ; la référence garde le HUD du SWF.",
+      "maxMeanAbs": 4.5,
+      "maxPctOver16": 9.0
+    },
+    "mainMenu": {
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence conservée est celle d'avant ce changement.",
+      "maxMeanAbs": 0.5,
+      "maxPctOver16": 1.3
+    }
+  },
   "screens": [
     {"route": "settings", "scene": "res://scenes/settings.tscn", "ref": "settings"},
     {"route": "game", "scene": "res://scenes/game.tscn", "ref": "level1"},

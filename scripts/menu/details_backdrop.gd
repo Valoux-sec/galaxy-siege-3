@@ -17,18 +17,27 @@ const MOON_SIZE := 76.0
 ## dans `PlanetDetails.onShow` : le fond n'est plus fixe, et deux graines
 ## différentes peuvent choisir deux nébuleuses différentes.
 const TILE_SIZE := 512.0
-const NEBULA_SOURCE_MAX := 2048
+## Une tuile de 512 px occupe 2304 px en 4K : garder les sources 4096 px
+## intactes évite de réduire puis d'agrandir les nébuleuses 4K. Sur mobile, la
+## copie mipmappée est bornée à 2048 px pour limiter la VRAM.
+const NEBULA_SOURCE_MAX := 4096
+const NEBULA_SOURCE_MAX_MOBILE := 2048
+## Une seule nébuleuse préparée en cache : la fiche n'en affiche qu'une, et
+## borner le cache évite d'empiler plusieurs copies 4096 px (mipmaps comprises).
+const NEBULA_CACHE_LIMIT := 1
 const GRID_STEP := 64.0
 const GRID_COLOR := Color(0.35, 0.58, 0.82, 0.10)
 const SPACE_TINT := Color(0.72, 0.84, 1.0, 1.0)
 const VEIL_COLOR := Color(0.02, 0.04, 0.08, 0.20)
 
-## Nébuleuses préparées (bornées à 2048 px, mipmaps), partagées entre les
-## ouvertures de la fiche : la même graine réutilise la texture et son envoi GPU.
+## Nébuleuses préparées (bornées à 4096 px, 2048 px sur mobile, mipmaps),
+## partagées entre les ouvertures de la fiche : la même graine réutilise la
+## texture et son envoi GPU.
 static var _nebula_cache: Dictionary = {}
 
 var _glow_texture: GradientTexture2D = null
 var _nebula_texture: ImageTexture = null
+var stage_size := Vector2(App.STAGE_SIZE)
 ## Graine du niveau (`GameplayScene.xyToSeed`), appliquée par `set_seed`.
 var seed_value := 0
 ## Index réellement chargé, pas seulement recalculé depuis la graine.
@@ -56,6 +65,19 @@ func set_planet(frame: int) -> void:
 	queue_redraw()
 
 
+func set_stage_size(value: Vector2) -> void:
+	## Largeur logique étendue (mobile 20:9) : la nébuleuse et la grille
+	## couvrent toute la largeur, les planètes suivent la gouttière.
+	var next_size := Vector2(maxf(App.STAGE_SIZE.x, value.x),
+		maxf(App.STAGE_SIZE.y, value.y))
+	if stage_size.is_equal_approx(next_size):
+		return
+	stage_size = next_size
+	custom_minimum_size = stage_size
+	size = stage_size
+	queue_redraw()
+
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -80,8 +102,8 @@ func _make_glow_texture() -> GradientTexture2D:
 
 
 func _make_nebula_texture() -> ImageTexture:
-	## Même préparation que le fond des niveaux : source bornée à 2048 px et
-	## mipmaps, pour un fond 1080p lisse et sans scintillement. La graine sert
+	## Même préparation que le fond des niveaux : source bornée à 4096 px et
+	## mipmaps, pour un fond 1080p/4K lisse et sans scintillement. La graine sert
 	## de clé de décor : approximation discrète du décor seedé AS3
 	## (`Random.seed(SEED)`).
 	nebula_index = HangarAssets.nebula_index(seed_value)
@@ -96,14 +118,18 @@ func _make_nebula_texture() -> ImageTexture:
 	image = image.duplicate()
 	if image.is_compressed():
 		image.decompress()
-	if image.get_width() > NEBULA_SOURCE_MAX:
-		var ratio := float(NEBULA_SOURCE_MAX) / float(image.get_width())
-		image.resize(NEBULA_SOURCE_MAX,
+	var max_side := NEBULA_SOURCE_MAX_MOBILE if OS.has_feature("mobile") \
+		else NEBULA_SOURCE_MAX
+	if image.get_width() > max_side:
+		var ratio := float(max_side) / float(image.get_width())
+		image.resize(max_side,
 			maxi(1, roundi(float(image.get_height()) * ratio)),
 			Image.INTERPOLATE_LANCZOS)
 	if not image.has_mipmaps():
 		image.generate_mipmaps()
 	var texture := ImageTexture.create_from_image(image)
+	if _nebula_cache.size() >= NEBULA_CACHE_LIMIT:
+		_nebula_cache.clear()
 	_nebula_cache[nebula_index] = texture
 	return texture
 
@@ -111,25 +137,27 @@ func _make_nebula_texture() -> ImageTexture:
 func _draw() -> void:
 	_draw_nebula()
 	_draw_grid()
-	_draw_planet(MAIN_CENTER, MAIN_SIZE, planet_frame, Color(0.78, 0.92, 1.0, 1.0))
-	_draw_planet(MOON_CENTER, MOON_SIZE, MOON_FRAME, Color(0.68, 0.84, 0.96, 0.92))
+	var gutter := maxf(0.0, stage_size.x - App.STAGE_SIZE.x) * 0.5
+	var offset := Vector2(gutter, 0.0)
+	_draw_planet(MAIN_CENTER + offset, MAIN_SIZE, planet_frame, Color(0.78, 0.92, 1.0, 1.0))
+	_draw_planet(MOON_CENTER + offset, MOON_SIZE, MOON_FRAME, Color(0.68, 0.84, 0.96, 0.92))
 
 
 func _draw_nebula() -> void:
 	if _nebula_texture == null:
-		draw_rect(Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE)), Color("#080d18"))
+		draw_rect(Rect2(Vector2.ZERO, stage_size), Color("#080d18"))
 		return
-	# Deux tuiles de 512 px couvrent les 820 px de scène ; une seule rangée
-	# suffit pour 480 px.
-	for column in range(0, 2):
+	# Tuiles de 512 px : assez pour couvrir la largeur logique étendue.
+	var columns := maxi(2, int(ceilf(stage_size.x / TILE_SIZE)))
+	for column in range(0, columns):
 		draw_texture_rect(_nebula_texture,
 			Rect2(column * TILE_SIZE, 0.0, TILE_SIZE, TILE_SIZE),
 			false, SPACE_TINT)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE)), VEIL_COLOR)
+	draw_rect(Rect2(Vector2.ZERO, stage_size), VEIL_COLOR)
 
 
 func _draw_grid() -> void:
-	var size := Vector2(App.STAGE_SIZE)
+	var size := stage_size
 	for x in range(0, int(size.x) + 1, int(GRID_STEP)):
 		draw_line(Vector2(x, 0), Vector2(x, size.y), GRID_COLOR, 1.0)
 	for y in range(0, int(size.y) + 1, int(GRID_STEP)):

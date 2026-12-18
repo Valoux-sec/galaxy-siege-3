@@ -59,12 +59,10 @@ var _background: ColorRect = null
 ## 1,4x agrandi et flou. Le HUD, les pièces et les cris restent dessinés à la
 ## résolution du stage.
 ##
-## La Faille enchaîne des centaines d'effets (98 impacts simultanés mesurés par
-## `--bench-farm`) : sur le GPU de référence, un monde natif y descend sous le
-## budget p99. Elle garde donc un plafond réduit (1,6x, mesuré au banc),
-## tandis que la campagne, beaucoup plus légère, profite du rendu natif.
-const WORLD_RENDER_SCALE_CAP := 4.0
-const FARM_WORLD_RENDER_SCALE_CAP := 1.6
+## La campagne et la Faille (portail de farm) utilisent le même rendu natif :
+## aucun agrandissement flou du monde, y compris en 1440p et 4K. Le plafond
+## 5,0 couvre 4K (échelle 4,5) avec une petite marge.
+const WORLD_RENDER_SCALE_CAP := 5.0
 var _world_viewport: SubViewport = null
 var _world_display: TextureRect = null
 var _render_mode := false
@@ -86,7 +84,6 @@ var _metadata_applied := false
 var _leaving := false
 var _ui_hover := ""
 var _reward_focus := 0
-var _end_focus_active := false
 var _nav_stick_axes := Vector2.ZERO
 var _nav_stick_direction := Vector2i.ZERO
 var _boss_music_started := false
@@ -104,7 +101,6 @@ var _farm_confirm_frames := 0
 var _farm_result: Dictionary = {}
 ## Taille logique du stage : 820 x 480 au cadrage commun, plus large sur
 ## mobile 20:9 (largeur logique étendue, échelle uniforme).
-var _stage_logical_size: Vector2 = Vector2(App.STAGE_SIZE)
 ## Marge de décor de chaque côté du cadre de jeu 820 x 480 centré.
 var _world_gutter := 0.0
 var _frame: ColorRect = null
@@ -356,7 +352,7 @@ func debug_render_info() -> Dictionary:
 
 
 func _world_scale_cap() -> float:
-	return FARM_WORLD_RENDER_SCALE_CAP if _farm_mode else WORLD_RENDER_SCALE_CAP
+	return WORLD_RENDER_SCALE_CAP
 
 
 func setup(params: Dictionary) -> void:
@@ -365,9 +361,8 @@ func setup(params: Dictionary) -> void:
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
 	_farm_mode = bool(params.get("farm", false))
-	# Le plafond du monde dépend du mode (la Faille garde 1,6x) : recalculer la
-	# résolution tout de suite, `_ready` ayant configuré le monde sans savoir
-	# encore qu'il s'agit de la Faille.
+	# Recalculer la résolution du monde après avoir appris le mode et les
+	# paramètres d'affichage.
 	_update_world_resolution()
 	# Quelle que soit l'origine du lancement (carte ou hangar), la fin de partie
 	# ramène au hangar ; seule la dernière planète ouvre la winroom.
@@ -577,7 +572,6 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
-		_end_focus_active = false
 		_mouse_position = motion.position
 		var stage_position := _to_stage(motion.position)
 		ui.mouse_position = _to_ui(stage_position)
@@ -619,7 +613,6 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
-		_end_focus_active = false
 		var stage_position := _to_stage(drag.position)
 		if ui != null:
 			ui.mouse_position = _to_ui(stage_position)
@@ -636,7 +629,6 @@ func _begin_pointer(stage_position: Vector2, allow_move := true,
 		return false
 	if is_inside_tree():
 		grab_focus()
-	_end_focus_active = false
 	if ui != null:
 		ui.mouse_position = _to_ui(stage_position)
 	_update_ui_hover(stage_position)
@@ -874,7 +866,6 @@ func _end_focus_key() -> String:
 func _sync_end_focus_visual() -> void:
 	if controller == null or not controller.state.is_finished() or ui == null:
 		return
-	_end_focus_active = true
 	_ui_hover = _end_focus_key()
 	if not _farm_mode and controller.state.phase == GameState.Phase.WON \
 			and _reward_options.size() > 1:
@@ -1031,7 +1022,6 @@ func _on_phase_changed(phase: int) -> void:
 	queue_redraw()
 	if phase == GameState.Phase.WON or phase == GameState.Phase.LOST:
 		_reward_focus = 0
-		_end_focus_active = false
 	if not _render_mode:
 		if phase == GameState.Phase.WON:
 			# GameplayScene.playWinMusic : Mus_win ne boucle pas.
@@ -1183,7 +1173,6 @@ func _restore_pending_reward() -> void:
 	_victory_saved = true
 	ui.set_reward_options(_reward_options)
 	_reward_focus = 0
-	_end_focus_active = false
 
 
 func _claim_reward(index: int) -> void:

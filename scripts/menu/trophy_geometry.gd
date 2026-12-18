@@ -145,6 +145,29 @@ static func card_center(entry: Dictionary, scroll_x: float) -> Vector2:
 	return Vector2(float(entry["x"]) - scroll_x, CARD_Y)
 
 
+## Largeur totale de la rangée des cinq cartes, dérivée des positions d'origine.
+static func row_span() -> float:
+	return float(TROPHIES[TROPHIES.size() - 1]["x"]) - float(TROPHIES[0]["x"]) + CARD_SIZE
+
+
+## Décalage horizontal de la rangée pour la centrer quand elle tient dans le
+## stage étendu (20:9). En 820 px, elle garde son origine et défile.
+static func row_offset(stage_width: float) -> float:
+	var span := row_span()
+	if stage_width < span:
+		return 0.0
+	var first_left := float(TROPHIES[0]["x"]) - CARD_SIZE * 0.5
+	return (stage_width - span) * 0.5 - first_left
+
+
+## Défilement maximal : nul dès que les cinq cartes tiennent dans la largeur,
+## ce qui neutralise aussi l'auto-scroll et les flèches.
+static func max_scroll(stage_width: float) -> float:
+	if stage_width >= row_span():
+		return 0.0
+	return SCROLL_MAX
+
+
 ## Rectangle de survol / de collision d'une carte.
 static func card_rect(center: Vector2) -> Rect2:
 	return Rect2(center - FRAME_HALF, FRAME_SIZE)

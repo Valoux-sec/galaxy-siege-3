@@ -51,8 +51,9 @@ chaque niveau, pas seulement par un appel direct à `win()`.
 ## 3. Comparaison statique
 
 La comparaison stricte `python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2`
-donne `report.ok = true`, `rawOk = true`, 10 scènes à écart nul et 1 écart
-connu sur le hangar (coins vifs). Le contrôle Godot
+donne `report.ok = true`, `rawOk = true`, 5 scènes sous les seuils et 6 écarts
+connus bornés (coins vifs sur hangar, boutique, records, trophées et menu
+principal, plus le HUD `level1`). Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK. Voir `TECHNICAL.md` §4 et `audit/VISUAL.md` pour
 le tableau des métriques. Cette mesure porte sur les rendus statiques, pas

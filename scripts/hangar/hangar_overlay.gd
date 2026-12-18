@@ -231,6 +231,9 @@ var _hover_key := ""
 ## Infobulle épinglée par un clic sur un compteur du haut : elle reste
 ## affichée jusqu'au prochain clic ailleurs, ou sur le même compteur.
 var _pinned_tip_key := ""
+## Rectangle réellement dessiné pour l'infobulle courante (dernier `_draw`),
+## exposé aux tests pour comparer le dessin au hit-test.
+var _last_tooltip_rect := Rect2()
 var _chip_down := ""
 var _flash_cells: Array = []
 var _flash_timer := 0.0
@@ -518,6 +521,7 @@ func _hover_rect(key: String) -> Rect2:
 func _draw_ux_overlays() -> void:
 	## Badges d'action disponible et infobulle au survol. Jamais dessinés en
 	## mode rendu (`time_frozen`) : les captures de référence restent intactes.
+	_last_tooltip_rect = Rect2()
 	if state == null:
 		return
 	var badges := GUIDE_MODEL.hangar_badges(state)
@@ -539,7 +543,8 @@ func _draw_ux_overlays() -> void:
 		var tip := TOOLTIPS.get_tip(tip_key)
 		var anchor := _hover_rect(tip_key)
 		if not tip.is_empty() and anchor.size.x > 0.0:
-			UX_KIT.draw_tooltip(self, anchor, tip, Vector2(App.STAGE_SIZE))
+			_last_tooltip_rect = UX_KIT.draw_tooltip(self, anchor, tip,
+				_responsive.stage_size)
 
 
 # --- Géométrie et dessin ----------------------------------------------------
@@ -1352,7 +1357,7 @@ func _pinned_tooltip_rect() -> Rect2:
 	var anchor := _hover_rect(_pinned_tip_key)
 	if tip.is_empty() or anchor.size.x <= 0.0:
 		return Rect2()
-	return UX_KIT.tooltip_rect(anchor, tip, Vector2(App.STAGE_SIZE))
+	return UX_KIT.tooltip_rect(anchor, tip, _responsive.stage_size)
 
 
 func _begin_press(position: Vector2) -> void:

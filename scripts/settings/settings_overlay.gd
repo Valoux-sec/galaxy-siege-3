@@ -36,6 +36,16 @@ static var CONT_POSITION := GEOMETRY.continue_position()
 static var CONFIRM_YES_RECT := GEOMETRY.confirm_yes_rect()
 static var CONFIRM_NO_RECT := GEOMETRY.confirm_no_rect()
 
+var _base_music_rect := GEOMETRY.music_rect()
+var _base_fx_rect := GEOMETRY.fx_rect()
+var _base_home_rect := GEOMETRY.home_rect()
+var _base_reset_rect := GEOMETRY.reset_rect()
+var _base_cont_rect := GEOMETRY.continue_rect()
+var _base_lang_rect := GEOMETRY.lang_rect()
+var _base_confirm_yes_rect := GEOMETRY.confirm_yes_rect()
+var _base_confirm_no_rect := GEOMETRY.confirm_no_rect()
+var stage_size := Vector2(App.STAGE_SIZE)
+
 
 func sync_settings_layout(layout: Node, hide_layout: bool = true) -> void:
 	## Les rectangles viennent des nœuds `SettingsLayout` de
@@ -43,34 +53,93 @@ func sync_settings_layout(layout: Node, hide_layout: bool = true) -> void:
 	## leurs positions avant de dessiner. Sans nœuds (tests, captures), les
 	## valeurs du JSON restent. Même mécanisme que
 	## `HangarOverlay.sync_hud_layout`, qui en est le modèle.
-	if layout == null:
-		return
-	var origin := Vector2.ZERO
-	if layout is Control:
-		origin = (layout as Control).position
-	for value in layout.get_children():
-		var control := value as Control
-		if control == null:
-			continue
-		var rect := Rect2(control.position + origin, control.size)
-		match String(control.name):
-			"Music": MUSIC_RECT = rect
-			"Fx": FX_RECT = rect
-			"Home": HOME_RECT = rect
-			"Reset": RESET_RECT = rect
-			"Continue": CONT_RECT = rect
-			"Lang": LANG_RECT = rect
-			"ConfirmYes": CONFIRM_YES_RECT = rect
-			"ConfirmNo": CONFIRM_NO_RECT = rect
-	# Les centres sont déduits des rectangles : les déplacer déplace l'étiquette.
+	_base_music_rect = GEOMETRY.music_rect()
+	_base_fx_rect = GEOMETRY.fx_rect()
+	_base_home_rect = GEOMETRY.home_rect()
+	_base_reset_rect = GEOMETRY.reset_rect()
+	_base_cont_rect = GEOMETRY.continue_rect()
+	_base_lang_rect = GEOMETRY.lang_rect()
+	_base_confirm_yes_rect = GEOMETRY.confirm_yes_rect()
+	_base_confirm_no_rect = GEOMETRY.confirm_no_rect()
+	if layout != null:
+		var origin := Vector2.ZERO
+		if layout is Control:
+			origin = (layout as Control).position
+		for value in layout.get_children():
+			var control := value as Control
+			if control == null:
+				continue
+			var rect := Rect2(control.position + origin, control.size)
+			match String(control.name):
+				"Music": _base_music_rect = rect
+				"Fx": _base_fx_rect = rect
+				"Home": _base_home_rect = rect
+				"Reset": _base_reset_rect = rect
+				"Continue": _base_cont_rect = rect
+				"Lang": _base_lang_rect = rect
+				"ConfirmYes": _base_confirm_yes_rect = rect
+				"ConfirmNo": _base_confirm_no_rect = rect
+		if hide_layout:
+			layout.visible = false
+	_apply_layout()
+	queue_redraw()
+
+
+func apply_stage_layout(value: Vector2) -> void:
+	## Largeur logique étendue (mobile 20:9) : titre et rangée de réglages
+	## centrés, Continuer ancré au bord droit, confirmation centrée.
+	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
+	_apply_layout()
+	queue_redraw()
+
+
+func _apply_layout() -> void:
+	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+	var gutter := extra * 0.5
+	MUSIC_RECT = _shift(_base_music_rect, gutter)
+	FX_RECT = _shift(_base_fx_rect, gutter)
+	HOME_RECT = _shift(_base_home_rect, gutter)
+	RESET_RECT = _shift(_base_reset_rect, gutter)
+	LANG_RECT = _shift(_base_lang_rect, gutter)
+	CONT_RECT = _shift(_base_cont_rect, extra)
 	MUSIC_POSITION = MUSIC_RECT.get_center()
 	FX_POSITION = FX_RECT.get_center()
 	HOME_POSITION = HOME_RECT.get_center()
 	RESET_POSITION = RESET_RECT.get_center()
 	CONT_POSITION = CONT_RECT.get_center()
-	if hide_layout:
-		layout.visible = false
-	queue_redraw()
+	CONFIRM_YES_RECT = _shift(_base_confirm_yes_rect, gutter)
+	CONFIRM_NO_RECT = _shift(_base_confirm_no_rect, gutter)
+
+
+static func _shift(rect: Rect2, dx: float) -> Rect2:
+	return Rect2(rect.position + Vector2(dx, 0.0), rect.size)
+
+
+func _layout_dict() -> Dictionary:
+	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+	var gutter := extra * 0.5
+	return {
+		"title_position": Vector2(GEOMETRY.TITLE_POSITION.x + gutter, GEOMETRY.TITLE_POSITION.y),
+		"music_rect": MUSIC_RECT,
+		"music_position": MUSIC_POSITION,
+		"fx_rect": FX_RECT,
+		"fx_position": FX_POSITION,
+		"home_rect": HOME_RECT,
+		"home_position": HOME_POSITION,
+		"reset_rect": RESET_RECT,
+		"reset_position": RESET_POSITION,
+		"continue_rect": CONT_RECT,
+		"continue_position": CONT_POSITION,
+		"lang_rect": LANG_RECT,
+		"lang_label_position": Vector2(GEOMETRY.LANG_LABEL_POSITION.x + gutter, GEOMETRY.LANG_LABEL_POSITION.y),
+		"lang_pulse_center": Vector2(GEOMETRY.LANG_PULSE_CENTER.x + gutter, GEOMETRY.LANG_PULSE_CENTER.y),
+		"confirm_scrim": Rect2(0.0, 0.0, stage_size.x, App.STAGE_SIZE.y),
+		"confirm_panel": _shift(GEOMETRY.CONFIRM_PANEL, gutter),
+		"confirm_title_position": Vector2(GEOMETRY.CONFIRM_TITLE_POSITION.x + gutter, GEOMETRY.CONFIRM_TITLE_POSITION.y),
+		"confirm_text_position": Vector2(GEOMETRY.CONFIRM_TEXT_POSITION.x + gutter, GEOMETRY.CONFIRM_TEXT_POSITION.y),
+		"confirm_yes_rect": CONFIRM_YES_RECT,
+		"confirm_no_rect": CONFIRM_NO_RECT,
+	}
 
 var show_confirm := false
 var mouse_position := Vector2.ZERO
@@ -87,6 +156,7 @@ func _ready() -> void:
 	size = Vector2(App.STAGE_SIZE)
 	set_process(true)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	apply_stage_layout(Vector2(App.STAGE_SIZE))
 	queue_redraw()
 	if Engine.is_editor_hint():
 		## Aperçu du layout : image fixe, sans souris ni autoloads non-tool.
@@ -112,7 +182,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	SKIN.draw(self, _hover_key, _pressed_key, _time, show_confirm,
-		_language_label())
+		_language_label(), _layout_dict())
 
 
 func _language_label() -> String:

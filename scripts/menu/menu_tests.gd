@@ -7,6 +7,7 @@ extends RefCounted
 ## conservation de l'état, les cinq trophées et la validation de WINNER.
 
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
+const ANDROID_SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
 const DETAILS_SKIN := preload("res://scripts/menu/details_skin.gd")
 const DETAILS_GEOMETRY := preload("res://scripts/menu/details_geometry.gd")
 const DETAILS_HUD_LAYOUT := preload("res://scripts/menu/details_hud_layout.gd")
@@ -104,10 +105,14 @@ func run() -> Dictionary:
 	_test_space_tint()
 	_test_decor_tiles()
 	_test_shop_previews()
+	_test_shop_module_panel()
 	_test_ux_texts()
 	_test_ux_guide_model()
 	_test_ux_state_and_tutorial_flow()
 	_test_ux_screens()
+	_test_wide_screens()
+	_test_android_safe_area_screens()
+	_test_sharp_ui_corners()
 	return {
 		"ok": failures.is_empty(),
 		"version": App.VERSION,
@@ -219,6 +224,281 @@ func _test_layout() -> void:
 	_end()
 
 
+func _test_wide_screens() -> void:
+	## Mobile 20:9 : tous les écrans hors partie étendent leur largeur logique
+	## sans étirement, et leurs commandes restent dans le cadre.
+	_start("écrans 20:9")
+	STAGE_LAYOUT.force_fill_width = true
+	var state := ShipState.create_default()
+	var expected := Vector2(2400.0 / 2.25, 480.0)
+	var extra := expected.x - App.STAGE_SIZE.x
+	var gutter := extra * 0.5
+	for route in ["main_menu", "winroom", "settings", "shop", "map", "craft",
+			"trophies", "records", "details"]:
+		var screen := _instantiate(route, state)
+		if screen == null:
+			_check("écran 20:9 construit : %s" % route, false)
+			continue
+		screen.size = Vector2(2400, 1080)
+		screen.call("_layout_stage")
+		var stage: Control = screen.get("_stage")
+		var logical: Vector2 = screen.get("_stage_logical_size")
+		var overlay: Control = screen.get("overlay")
+		_check("%s 20:9 : stage étendu sans étirement" % route,
+			stage != null and is_equal_approx(logical.x, expected.x)
+			and is_equal_approx(logical.y, 480.0)
+			and stage.scale.is_equal_approx(Vector2.ONE * 2.25)
+			and is_equal_approx(stage.size.x, expected.x),
+			"%s / %s / %s" % [logical,
+				stage.scale if stage != null else Vector2.ZERO,
+				stage.size if stage != null else Vector2.ZERO])
+		_check("%s 20:9 : overlay à la largeur logique" % route,
+			overlay != null and is_equal_approx(overlay.size.x, expected.x)
+			and overlay.scale.is_equal_approx(Vector2.ONE),
+			"%s / %s" % [overlay.size if overlay != null else Vector2.ZERO,
+				overlay.scale if overlay != null else Vector2.ZERO])
+		var base_view: Control = screen.get("_base_view")
+		if base_view != null:
+			var base_stage: Vector2 = base_view.get("stage_size")
+			_check("%s 20:9 : décor étendu" % route,
+				base_stage.is_equal_approx(logical), str(base_stage))
+		match route:
+			"main_menu":
+				var cont: Rect2 = overlay.call("_rect_for", "continue")
+				var records: Rect2 = overlay.call("_rect_for", "records")
+				_check("menu 20:9 : boutons au bord droit, records à gauche",
+					cont.end.x <= logical.x - 4.0 and cont.position.x > 820.0
+					and is_equal_approx(records.position.x, 24.0)
+					and str(overlay.call("_key_at", cont.get_center())) == "continue"
+					and str(overlay.call("_key_at", records.get_center())) == "records",
+					"%s / %s" % [cont, records])
+			"winroom":
+				var close: Rect2 = WinRoomOverlay.CLOSE_RECT
+				_check("victoire 20:9 : croix au bord droit, textes sur le décor",
+					close.end.x <= logical.x - 4.0 and close.position.x > 820.0
+						and is_equal_approx(float(overlay.get("text_x")), extra),
+					"%s / %s" % [close, overlay.get("text_x")])
+			"settings":
+				var cont: Rect2 = SettingsOverlay.CONT_RECT
+				var lang: Rect2 = SettingsOverlay.LANG_RECT
+				var base_lang: Rect2 = overlay.get("_base_lang_rect")
+				_check("réglages 20:9 : Continuer à droite, rangée décalée",
+					cont.end.x <= logical.x - 4.0 and cont.position.x > 820.0
+					and is_equal_approx(lang.position.x, base_lang.position.x + gutter)
+					and str(overlay.call("_key_at", cont.get_center())) == "continue"
+					and str(overlay.call("_key_at", lang.get_center())) == "lang",
+					"%s / %s" % [cont, lang])
+			"shop":
+				var close: Rect2 = ShopOverlay.CLOSE_RECT
+				var view: Rect2 = ShopOverlay.SHOP_VIEW_RECT
+				var trash: Rect2 = ShopOverlay.TRASH_RECT
+				var base_view_rect: Rect2 = overlay.get("_base_shop_view_rect")
+				var base_trash: Rect2 = overlay.get("_base_trash_rect")
+				var item_rect: Rect2 = overlay.call("_item_rect", 0)
+				var slot_rect: Rect2 = overlay.call("_inventory_slot_rect", 0)
+				var shifts: Dictionary = base_view.get("node_shifts") if base_view != null else {}
+				_check("boutique 20:9 : croix à droite, grille et compteur alignés",
+					close.end.x <= logical.x - 4.0 and close.position.x > 820.0
+					and is_equal_approx(view.position.x, base_view_rect.position.x + gutter)
+					and is_equal_approx(trash.position.x, base_trash.position.x + gutter)
+					and is_equal_approx(float(shifts.get("anim:4", 0.0)), extra)
+					and is_equal_approx(float(shifts.get("anim:131", 0.0)), extra)
+					and is_equal_approx(float(shifts.get("anim:203", 0.0)), extra)
+					and item_rect.position.x > 269.0
+					and int(overlay.call("_item_at", item_rect.get_center())) == 0
+					and slot_rect.position.x > 8.0,
+					"%s / %s / %s / %s" % [close, view, trash, item_rect])
+			"map":
+				var cancel: Rect2 = MapOverlay.cancel_rect()
+				var info: Rect2 = MapOverlay.info_rect()
+				var nodes: Array = (overlay.get("model") as Dictionary).get("nodes", [])
+				var node_hit := false
+				if not nodes.is_empty():
+					var node: Dictionary = nodes[0]
+					var node_center := (Vector2(float(node["x"]), float(node["y"]))
+						+ (overlay.get("view_offset") as Vector2)
+						+ (overlay.get("center_offset") as Vector2))
+					var hit: Dictionary = overlay.call("_node_at_point", node_center)
+					node_hit = not hit.is_empty() \
+						and int(hit.get("level", -1)) == int(node.get("level", -2))
+				_check("carte 20:9 : Annuler à droite, Info centré",
+					cancel.end.x <= logical.x - 4.0 and cancel.position.x > 820.0
+					and is_equal_approx(info.get_center().x, logical.x * 0.5)
+					and is_equal_approx((overlay.get("center_offset") as Vector2).x, gutter)
+					and node_hit,
+					"%s / %s" % [cancel, info])
+			"craft":
+				var back: Rect2 = CraftOverlay.back_rect()
+				var preview: Vector2 = CraftOverlay.preview_position()
+				var add: Rect2 = (CraftOverlay.add_rects() as Dictionary)["R"]
+				var base_preview: Vector2 = overlay.get("_base_preview_position")
+				var base_add: Rect2 = (overlay.get("_base_add_rects") as Dictionary)["R"]
+				_check("atelier 20:9 : retour à droite, aperçu décalé",
+					back.end.x <= logical.x - 4.0 and back.position.x > 820.0
+					and is_equal_approx(preview.x, base_preview.x + gutter)
+					and is_equal_approx(add.position.x, base_add.position.x + extra)
+					and str(overlay.call("_hit_key", add.get_center())) == "add:R"
+					and str(overlay.call("_hit_key", back.get_center())) == "back",
+					"%s / %s / %s" % [back, preview, add])
+			"trophies":
+				var close: Rect2 = TrophyOverlay.CLOSE_RECT
+				var right: Rect2 = TrophyOverlay.RIGHT_RECT
+				var left: Rect2 = TrophyOverlay.LEFT_RECT
+				var trophy_geometry := preload("res://scripts/menu/trophy_geometry.gd")
+				var row_ok := true
+				for entry in trophy_geometry.TROPHIES:
+					var center: Vector2 = overlay.call("card_center", entry)
+					if center.x - trophy_geometry.FRAME_HALF.x < 0.0 \
+							or center.x + trophy_geometry.FRAME_HALF.x > logical.x:
+						row_ok = false
+				overlay.call("set_scroll", 218.0)
+				row_ok = row_ok and is_equal_approx(float(overlay.get("scroll_x")), 0.0)
+				var hidden: PackedStringArray = base_view.get("hidden_names") if base_view != null \
+					else PackedStringArray()
+				_check("trophées 20:9 : cinq cartes centrées, flèches masquées, croix ancrée",
+					row_ok and hidden.has("scrollLeft") and hidden.has("scrollRight")
+					and close.end.x <= logical.x - 4.0 and close.position.x > 820.0
+					and right.end.x <= logical.x - 4.0 and right.position.x > 820.0
+					and is_equal_approx(left.position.x, (overlay.get("_base_left_rect") as Rect2).position.x)
+					and str(overlay.call("_key_at", close.get_center())) == "close"
+					and str(overlay.call("_key_at", right.get_center())).is_empty()
+					and str(overlay.call("_key_at", left.get_center())).is_empty(),
+					"%s / %s / %s / %s" % [close, left, right, hidden])
+			"records":
+				var back: Rect2 = RecordsOverlay.BACK_RECT
+				var shifts: Dictionary = base_view.get("node_shifts") if base_view != null else {}
+				var recorder := DrawRecorder.new()
+				var records_skin := preload("res://scripts/menu/records_skin.gd")
+				records_skin.draw(recorder, state, "", logical)
+				var play_texture := HangarAssets.texture(2, 0)
+				var play_pos := Vector2.INF
+				for draw_value in recorder.draws:
+					var draw: Dictionary = draw_value
+					if draw["texture"] == play_texture:
+						play_pos = draw["position"]
+				var records_geometry := preload("res://scripts/menu/records_geometry.gd")
+				var expected_play: Vector2 = records_geometry.PLAY_CENTER + Vector2(gutter, 0.0)
+				_check("records 20:9 : retour à gauche, croix et lecture décalées",
+					back.position.x < 100.0 and back.end.x < 820.0
+					and str(overlay.call("_key_at", back.get_center())) == "back"
+					and is_equal_approx(float(shifts.get("close", 0.0)), extra)
+					and play_pos.is_equal_approx(expected_play),
+					"%s / %s / %s" % [back, shifts, play_pos])
+			"details":
+				var icon: Rect2 = overlay.get("icon_rect")
+				var back: Rect2 = overlay.get("back_rect")
+				_check("détails 20:9 : icône à droite, libellé à gauche",
+					icon.end.x <= logical.x - 4.0 and icon.position.x > 820.0
+					and back.position.x < 100.0
+					and str(overlay.call("_key_at", icon.get_center())) == "back"
+					and str(overlay.call("_key_at", back.get_center())) == "back",
+					"%s / %s" % [icon, back])
+		_release(screen)
+	_reset_wide_static_layouts()
+	STAGE_LAYOUT.force_fill_width = false
+	_end()
+
+
+func _test_android_safe_area_screens() -> void:
+	## Repli Android : la scène de base (boutons, icônes, panneaux) doit suivre
+	## exactement la transformation de l'overlay dans la zone sûre, sinon les
+	## visuels restent sous l'encoche et ne correspondent plus aux clics.
+	## Deux cadrages : 20:9 étendu (overlay à l'échelle 1) et 16:9 avec encoche
+	## (overlay réduit et recentré dans la hauteur sûre).
+	_start("écrans zone sûre Android")
+	var state := ShipState.create_default()
+	var configs := [
+		{"label": "20:9", "viewport": Vector2(1600, 720),
+			"safe": ANDROID_SAFE_AREA.control_rect(Vector2(1600, 720),
+				Vector2(1600, 720), Rect2i(60, 0, 1480, 720), true)},
+		{"label": "16:9", "viewport": Vector2(1920, 1080),
+			"safe": ANDROID_SAFE_AREA.control_rect(Vector2(1920, 1080),
+				Vector2(1920, 1080), Rect2i(80, 0, 1840, 1080), true)},
+	]
+	for config_value in configs:
+		var config: Dictionary = config_value
+		var format_label := str(config["label"])
+		var viewport: Vector2 = config["viewport"]
+		var safe: Rect2 = config["safe"]
+		for route in ["main_menu", "winroom", "settings", "shop", "map", "craft",
+				"trophies", "records", "details"]:
+			var screen := _instantiate(route, state)
+			if screen == null:
+				_check("écran zone sûre construit : %s" % route, false)
+				continue
+			screen.size = viewport
+			screen.set("_forced_safe_local", safe)
+			screen.call("_layout_stage")
+			var stage: Control = screen.get("_stage")
+			var logical: Vector2 = screen.get("_stage_logical_size")
+			var overlay: Control = screen.get("overlay")
+			var overlay_frame := Rect2(overlay.position,
+				overlay.size * overlay.scale)
+			var screen_frame := Rect2(
+				stage.position + overlay.position * stage.scale,
+				overlay.size * overlay.scale * stage.scale)
+			_check("%s %s zone sûre : overlay replié dans la zone sûre" % [route, format_label],
+				safe.grow(0.5).encloses(screen_frame)
+					and overlay_frame.end.x <= logical.x + 0.01,
+				"%s / %s / %s" % [safe, screen_frame, overlay_frame])
+			if format_label == "16:9":
+				_check("16:9 encoche : overlay réduit et centré",
+					overlay.scale.x < 0.999 and is_equal_approx(overlay.scale.x, overlay.scale.y),
+					"%s" % overlay.scale)
+			var base_view: Control = screen.get("_base_view")
+			if base_view != null:
+				var base_frame := Rect2(base_view.position,
+					(base_view.get("stage_size") as Vector2) * base_view.scale)
+				_check("%s %s zone sûre : base et overlay même transformation" % [route, format_label],
+					base_frame.is_equal_approx(overlay_frame)
+						and base_view.position.is_equal_approx(overlay.position)
+						and base_view.scale.is_equal_approx(overlay.scale),
+					"%s / %s / %s / %s" % [base_frame, overlay_frame,
+						base_view.position, base_view.scale])
+				if route == "main_menu":
+					var shift := float(base_view.get("content_shift_x"))
+					var icon_stage := base_view.position \
+						+ Vector2(759.0 + shift, 415.0) * base_view.scale
+					var icon_screen := stage.position + icon_stage * stage.scale
+					var cont: Rect2 = overlay.call("_rect_for", "continue")
+					var click_stage := overlay.position + cont.get_center() * overlay.scale
+					var click_screen := stage.position + click_stage * stage.scale
+					_check("menu %s zone sûre : icône Continuer alignée sur le clic" % format_label,
+						icon_screen.distance_to(click_screen) < 0.05
+							and str(overlay.call("_key_at", cont.get_center())) == "continue",
+						"%s / %s / %s" % [icon_screen, click_screen, cont])
+			else:
+				var backdrop: Control = screen.get("_backdrop")
+				_check("%s %s zone sûre : décor de fond plein stage" % [route, format_label],
+					backdrop != null
+						and (backdrop.get("stage_size") as Vector2).is_equal_approx(logical),
+					"%s / %s" % [logical,
+						backdrop.get("stage_size") if backdrop != null else Vector2.ZERO])
+			screen.set("_forced_safe_local", Rect2())
+			screen.call("_layout_stage")
+			var restored_base := base_view == null or (base_view.position.is_zero_approx()
+				and base_view.scale.is_equal_approx(Vector2.ONE)
+				and (base_view.get("stage_size") as Vector2).is_equal_approx(logical))
+			_check("%s %s sans encoche : base et overlay restaurés" % [route, format_label],
+				restored_base and overlay.position.is_zero_approx()
+					and overlay.scale.is_equal_approx(Vector2.ONE)
+					and overlay.size.is_equal_approx(logical),
+				"%s / %s / %s" % [overlay.position, overlay.scale, overlay.size])
+			_release(screen)
+	_reset_wide_static_layouts()
+	_end()
+
+
+func _reset_wide_static_layouts() -> void:
+	## Les overlays réexposent leur géométrie en `static var` : remettre le
+	## cadrage 820 après le test 20:9 pour ne pas polluer un test suivant.
+	for script in [SettingsOverlay, MapOverlay, TrophyOverlay, ShopOverlay,
+			CraftOverlay, WinRoomOverlay, RecordsOverlay]:
+		var overlay = script.new()
+		overlay.call("apply_stage_layout", Vector2(App.STAGE_SIZE))
+		overlay.free()
+
+
 func _test_loading_screen() -> void:
 	## Vidéo de chargement : plein écran sans déformation, pas de lecture dans
 	## les suites, saut clavier/souris après le délai, Retour Android géré et
@@ -242,24 +522,70 @@ func _test_loading_screen() -> void:
 	var length := player.get_stream_length() if player != null else 0.0
 	_check("durée de la vidéo (10 s)", length > 9.5 and length < 10.5,
 		"%.2f s" % length)
+	var constants: Dictionary = screen.get_script().get_script_constant_map()
+	_check("source vidéo HD 1920 x 1080",
+		constants.get("VIDEO_SIZE") == Vector2(1920.0, 1080.0),
+		str(constants.get("VIDEO_SIZE")))
+	_check("durée de l'écran de chargement : 2 s",
+		is_equal_approx(float(constants.get("LOADING_DURATION_SECONDS", 0.0)), 2.0),
+		str(constants.get("LOADING_DURATION_SECONDS")))
+	var title := screen.get("_title") as Label
+	_check("nom du jeu présent au centre de l'écran de chargement",
+		title != null and title.text == MAIN_MENU_GEOMETRY.LOGO_TEXT
+		and title.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER
+		and title.vertical_alignment == VERTICAL_ALIGNMENT_CENTER
+		and title.anchor_left == 0.0 and title.anchor_top == 0.0
+		and title.anchor_right == 1.0 and title.anchor_bottom == 1.0
+		and is_zero_approx(title.offset_right) and is_zero_approx(title.offset_bottom)
+		and title.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and is_zero_approx(title.modulate.a),
+		str(title.text) if title != null else "absent")
 	_check("pas de lecture en mode rendu", player != null
 		and not player.is_playing())
 	## Couverture sans déformation : 16:9 remplit l'écran, un format plus large
 	## est rogné au centre sans étirer la vidéo.
 	screen.size = Vector2(1920, 1080)
-	screen.call("_layout_video")
+	screen.call("_layout_loading")
 	_check("couverture 16:9", player != null
 		and player.position.is_zero_approx()
 		and player.size.is_equal_approx(Vector2(1920, 1080)),
 		str(player.position) + " " + str(player.size) if player != null else "")
+	_check("nom du jeu dimensionné en 1080p",
+		title != null and int(title.get_theme_font_size("font_size")) >= 60,
+		str(title.get_theme_font_size("font_size")) if title != null else "absent")
 	screen.size = Vector2(2400, 1080)
-	screen.call("_layout_video")
+	screen.call("_layout_loading")
 	_check("couverture 20:9 sans déformation", player != null
 		and is_equal_approx(player.size.x / maxf(player.size.y, 1.0), 16.0 / 9.0)
 		and player.size.x >= 2400.0 and player.size.y >= 1080.0
 		and is_equal_approx(player.position.x + player.size.x * 0.5, 1200.0)
 		and is_equal_approx(player.position.y + player.size.y * 0.5, 540.0),
 		str(player.position) + " " + str(player.size) if player != null else "")
+	## Fondu du nom puis passage automatique au menu à 2 s, sans action.
+	screen.set("_started", true)
+	screen.set("_played_seconds", 0.0)
+	screen.call("_process", 0.15)
+	_check("nom encore transparent avant le fondu",
+		title != null and is_zero_approx(title.modulate.a),
+		"%.2f" % (title.modulate.a if title != null else -1.0))
+	screen.call("_process", 0.3)
+	var mid_alpha := title.modulate.a if title != null else -1.0
+	_check("nom en fondu au milieu du délai", mid_alpha > 0.1 and mid_alpha < 0.9,
+		"%.2f" % mid_alpha)
+	screen.call("_process", 0.5)
+	_check("nom pleinement visible après le fondu",
+		title != null and is_equal_approx(title.modulate.a, 1.0),
+		"%.2f" % (title.modulate.a if title != null else -1.0))
+	screen.call("_process", 1.04)
+	_check("écran de chargement encore affiché avant 2 s",
+		not bool(screen.get("_finished")))
+	screen.call("_process", 0.02)
+	_check("écran de chargement terminé à 2 s sans action",
+		bool(screen.get("_finished")))
+	_check("fondu du son sur la fin du chargement",
+		is_equal_approx(float(screen.call("_audio_gain_at", 1.5)), 1.0)
+		and is_equal_approx(float(screen.call("_audio_gain_at", 1.875)), 0.5)
+		and is_zero_approx(float(screen.call("_audio_gain_at", 2.0))))
 	_release(screen)
 	## Saut : la saisie passe par l'arbre réel (Main et ScreenHost gardent leur
 	## filtre STOP), donc un `_unhandled_input` serait avalé par le parent.
@@ -302,6 +628,28 @@ func _test_loading_screen() -> void:
 			bool(pointer_screen.get("_finished")))
 		_check("Retour Android géré", bool(pointer_screen.call("handle_back")))
 		pointer_host.free()
+	var back_mount := _mount_loading(tree)
+	var back_screen := back_mount.get("screen") as Node
+	var back_host := back_mount.get("host") as Control
+	if back_screen != null and back_host != null:
+		_check("Retour Android géré avant le démarrage",
+			bool(back_screen.call("handle_back")))
+		_check("Retour Android ignoré avant le démarrage",
+			not bool(back_screen.get("_finished")))
+		back_screen.set("_started", true)
+		back_screen.set("_started_msec", Time.get_ticks_msec())
+		_check("Retour Android géré pendant le délai",
+			bool(back_screen.call("handle_back")))
+		_check("Retour Android ignoré pendant le délai",
+			not bool(back_screen.get("_finished")))
+		back_screen.set("_started_msec", Time.get_ticks_msec() - 2000)
+		_check("Retour Android géré après le délai",
+			bool(back_screen.call("handle_back")))
+		_check("Retour Android passe la vidéo après le délai",
+			bool(back_screen.get("_finished")))
+		_check("Retour Android géré après fermeture",
+			bool(back_screen.call("handle_back")))
+		back_host.free()
 	var touch_mount := _mount_loading(tree)
 	var touch_screen := touch_mount.get("screen") as Node
 	var touch_host := touch_mount.get("host") as Control
@@ -316,13 +664,13 @@ func _test_loading_screen() -> void:
 		_check("saut tactile dans la hiérarchie réelle",
 			bool(touch_screen.get("_finished")))
 		touch_host.free()
-	## Passage automatique : le signal `finished` route vers le menu principal,
-	## et le délai de secours fait de même sans aucune saisie.
+	## Passage automatique : la durée de 2 s route vers le menu principal sans
+	## aucune saisie, et un signal `finished` trop tôt ne raccourcit pas l'écran.
 	var natural_ok := _loading_finishes_to_menu(tree, "finished")
-	var fallback_ok := _loading_finishes_to_menu(tree, "fallback")
+	var fallback_ok := _loading_finishes_to_menu(tree, "duration")
 	_check("passage automatique vers le menu principal",
 		natural_ok and fallback_ok,
-		"fin=%s secours=%s" % [str(natural_ok), str(fallback_ok)])
+		"fin=%s durée=%s" % [str(natural_ok), str(fallback_ok)])
 	_end()
 
 
@@ -344,10 +692,11 @@ func _mount_loading(tree: SceneTree) -> Dictionary:
 	return {"host": host, "screen": screen}
 
 
-func _loading_finishes_to_menu(tree: SceneTree, trigger: String = "finished") -> bool:
-	## Routeur réel : le signal `finished` ou le délai de secours doit ouvrir
-	## `main_menu`. L'hôte et l'état du routeur sont restaurés pour ne pas
-	## perturber les autres cas.
+func _loading_finishes_to_menu(tree: SceneTree, trigger: String = "duration") -> bool:
+	## Routeur réel : l'écran doit ouvrir `main_menu` après 2 s sans action.
+	## Un signal `finished` reçu trop tôt ne doit pas raccourcir l'écran.
+	## L'hôte et l'état du routeur sont restaurés pour ne pas perturber les
+	## autres cas.
 	var host := Control.new()
 	host.name = "LoadingRouterHost"
 	host.size = Vector2(1280, 720)
@@ -366,17 +715,20 @@ func _loading_finishes_to_menu(tree: SceneTree, trigger: String = "finished") ->
 	if Router.goto("loading"):
 		var screen := Router.current_screen
 		if screen != null:
-			if trigger == "fallback":
-				## Simule une durée écoulée supérieure à la fin de la vidéo : le
-				## délai de secours doit router sans attendre 10 s dans la suite.
-				screen.set("_started", true)
-				screen.set("_played_seconds", 999.0)
-				screen.call("_process", 0.0)
-			else:
+			var duration := float(screen.get_script().get_script_constant_map()
+				.get("LOADING_DURATION_SECONDS", 2.0))
+			screen.set("_started", true)
+			screen.set("_started_msec", Time.get_ticks_msec() - 2000)
+			screen.set("_played_seconds", 0.0)
+			if trigger == "finished":
 				var player := screen.get("_player") as VideoStreamPlayer
 				if player != null:
 					player.finished.emit()
-			ok = Router.current_route == "main_menu" \
+			ok = Router.current_route == "loading"
+			screen.call("_process", maxf(0.0, duration - 0.02))
+			ok = ok and Router.current_route == "loading"
+			screen.call("_process", 0.03)
+			ok = ok and Router.current_route == "main_menu" \
 				and Router.current_screen != null \
 				and Router.current_screen.get_script() \
 					== load("res://scripts/menu/main_menu_screen.gd")
@@ -610,6 +962,35 @@ func _test_main_menu_backdrop() -> void:
 	var menu_scene := DataStore.get_scene("mainMenu")
 	var bg_animation := _find_animation_by_texture(menu_scene, "BG_mainMenu")
 	_check("animation du fond BG_mainMenu identifiée", bg_animation == 168)
+	## Fonds HD 3x : sources plus larges que le 4K, choisies dès que l'écran
+	## dépasse 1,5x pour que le fond soit réduit (mipmaps) et non agrandi.
+	var constants: Dictionary = screen.get_script().get_script_constant_map()
+	var menu_hd := App.load_mipmapped_texture(str(constants.get("BACKDROP_HD_PATH", "")))
+	var hangar_hd := App.load_mipmapped_texture(
+		"res://assets/sprites/hd/backgroundhangar_hd.webp")
+	_check("fond d'accueil HD 4K présent", menu_hd != null
+		and menu_hd.get_width() >= 3840 and menu_hd.get_height() >= 2160,
+		str(menu_hd.get_size()) if menu_hd != null else "absent")
+	_check("fond de hangar HD 4K présent", hangar_hd != null
+		and hangar_hd.get_width() >= 3840 and hangar_hd.get_height() >= 2160,
+		str(hangar_hd.get_size()) if hangar_hd != null else "absent")
+	screen.size = Vector2(820, 480)
+	screen.call("_layout_stage")
+	_check("fond d'accueil d'origine conservé en 820 x 480",
+		backdrop != null and texture != null and menu_hd != null
+		and backdrop.texture == texture
+		and backdrop.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR)
+	screen.size = Vector2(1920, 1080)
+	screen.call("_layout_stage")
+	var hd_stage := screen.get("_stage") as Control
+	_check("fond d'accueil HD utilisé en 1920 x 1080",
+		backdrop != null and menu_hd != null and backdrop.texture != null
+		and backdrop.texture.get_width() >= 3840
+		and backdrop.texture.get_height() >= 2160
+		and backdrop.texture != texture
+		and backdrop.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		and hd_stage != null and hd_stage.scale.x >= 1.5,
+		"filtre=%d" % (backdrop.texture_filter if backdrop != null else -1))
 	_release(screen)
 	_end()
 
@@ -1200,6 +1581,7 @@ func _test_localization() -> void:
 const LAYOUT_AUDIT := preload("res://scripts/menu/screen_layout_audit.gd")
 const SHOP_SKIN := preload("res://scripts/shop/shop_skin.gd")
 const SHOP_GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
+const SHOP_HUD_LAYOUT := preload("res://scripts/shop/shop_hud_layout.gd")
 const GAME_HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
 const FARM_BOSS_ATTACK := preload("res://scripts/game/farm_boss_attack.gd")
 const AUDIT_SCREEN_RECT := Rect2(0.0, 0.0, 820.0, 480.0)
@@ -1580,15 +1962,17 @@ func _audit_shop(result: Dictionary) -> void:
 			SHOP_SKIN.draw_inventory_hint(canvas, null, equipped.id, "", state)
 			_audit_record(result, "boutique", canvas)
 			break
+	var panel_rect := Rect2(SHOP_GEOMETRY.MODULE_PANEL_RECT.position,
+		SHOP_GEOMETRY.MODULE_PANEL_RECT.size)
 	for item_value in items:
 		var hint_item: Dictionary = item_value
 		var hint := str(overlay.call("_drop_hint", int(hint_item.get("index", -1))))
 		canvas = _audit_new("boutique/aide-depot")
-		SHOP_SKIN.draw_hint(canvas, hint)
+		SHOP_SKIN.draw_module_hint(canvas, hint, panel_rect)
 		_audit_record(result, "boutique", canvas)
 	var repli := DataStore.validation_reason({"code": "autre"})
 	canvas = _audit_new("boutique/aide-repli")
-	SHOP_SKIN.draw_hint(canvas, repli)
+	SHOP_SKIN.draw_module_hint(canvas, repli, panel_rect)
 	_audit_record(result, "boutique", canvas)
 	# Module premium possédé : description et zone VENDRE refusent la revente.
 	var premium_module := state.add_module(36, 1, "store")
@@ -2375,6 +2759,107 @@ func _test_shop_previews() -> void:
 	_end()
 
 
+func _test_shop_module_panel() -> void:
+	## La boutique remplace l'ancien HUD portrait + description par un panneau
+	## d'information du module, sans photo de personne, avec les mêmes textes.
+	_start("panneau module boutique")
+	var state := ShipState.create_default()
+	state.crystals = 1234
+	var screen := _instantiate("shop", state)
+	if screen == null:
+		_check("écran boutique construit", false)
+		_end()
+		return
+	var base_view = screen.get("_base_view")
+	var hidden_names: PackedStringArray = base_view.get("hidden_names") \
+		if base_view != null else PackedStringArray()
+	var portrait_animation := _find_animation_by_texture(
+		DataStore.get_scene("shop"), "UI_shop_portr")
+	_check("boutique : ancien HUD portrait + description masqué",
+		hidden_names.has("descFrame") and portrait_animation == 166,
+		"%s / portrait=%d" % [hidden_names, portrait_animation])
+	var layout = SHOP_HUD_LAYOUT.new()
+	layout.call("_ensure_backdrop")
+	var backdrop = layout.get("_backdrop")
+	var preview_hidden: PackedStringArray = backdrop.get("hidden_names") \
+		if backdrop != null else PackedStringArray()
+	layout.free()
+	_check("boutique : aperçu éditeur masque aussi highlight et descFrame",
+		preview_hidden.has("highlight") and preview_hidden.has("descFrame"),
+		str(preview_hidden))
+	var overlay = screen.get("overlay")
+	if overlay == null:
+		_check("overlay boutique présent", false)
+		_release(screen)
+		_end()
+		return
+	var items: Array = overlay.get("items")
+	if items.is_empty():
+		_check("boutique : cartes présentes", false)
+		_release(screen)
+		_end()
+		return
+	overlay.set("selected_index", 0)
+	overlay.set("_inventory_selected_id", "")
+	var recorder := DrawRecorder.new()
+	overlay.call("_draw_description", recorder)
+	var panel_rect: Rect2 = SHOP_GEOMETRY.MODULE_PANEL_RECT
+	var panel_drawn := false
+	for rect_value in recorder.rects:
+		var entry := rect_value as Dictionary
+		if bool(entry.get("filled", false)) \
+				and (entry.get("rect", Rect2()) as Rect2) == panel_rect:
+			panel_drawn = true
+			break
+	_check("boutique : nouveau panneau dessiné à la place de l'ancien HUD",
+		panel_drawn, str(panel_rect))
+	var item: Dictionary = items[0]
+	var short_name := str(item.get("shortName", ""))
+	var expected_hint := str(overlay.call("_shop_hint", item))
+	var price_label := DataStore.get_text("UI_SHOP_STAT_PRICE", "default")
+	var price_value := str(int(item.get("price", 0)))
+	var title_found := false
+	var hint_found := false
+	var price_found := false
+	var price_value_found := false
+	for string_value in recorder.strings:
+		var entry := string_value as Dictionary
+		var value := str(entry.get("text", ""))
+		if not short_name.is_empty() and value.contains(short_name):
+			title_found = true
+		if value == expected_hint:
+			hint_found = true
+		if value == price_label:
+			price_found = true
+		if value == price_value:
+			price_value_found = true
+	_check("boutique : titre, statistiques et aide du module conservés",
+		title_found and hint_found and price_found and price_value_found,
+		"%s / %s / %s / %s" % [title_found, hint_found, price_found,
+			price_value_found])
+	var art_drawn := false
+	for draw_value in recorder.draws:
+		var draw := draw_value as Dictionary
+		var position: Vector2 = draw.get("position", Vector2.ZERO)
+		if SHOP_GEOMETRY.MODULE_ART_RECT.grow(0.5).has_point(position):
+			art_drawn = true
+			break
+	_check("boutique : art du module dans la vignette du panneau", art_drawn)
+	overlay.set("selected_index", -1)
+	overlay.set("_inventory_selected_id", "")
+	var empty_recorder := DrawRecorder.new()
+	overlay.call("_draw_description", empty_recorder)
+	var empty_texts: Array = []
+	for string_value in empty_recorder.strings:
+		empty_texts.append(str((string_value as Dictionary).get("text", "")))
+	_check("boutique : panneau vide garde les deux textes d'aide",
+		empty_texts.has(DataStore.get_text("UI_SHOP_SELECT_MODULE", "default"))
+		and empty_texts.has(DataStore.get_text("UI_SHOP_BUY_OR_DRAG", "default")),
+		str(empty_texts))
+	_release(screen)
+	_end()
+
+
 func _draw_record_bounds(draw: Dictionary) -> Rect2:
 	var rect: Rect2 = draw["rect"]
 	var scale_value: Vector2 = draw["scale"]
@@ -2983,6 +3468,253 @@ func _nav_joy_axis(axis: int, value: float) -> InputEventJoypadMotion:
 	event.axis = axis
 	event.axis_value = value
 	return event
+
+
+func _test_sharp_ui_corners() -> void:
+	## Boutons et panneaux des écrans boutique, atelier, records, trophées,
+	## winroom, carte et détails : les coins des textures HD doivent être
+	## opaques (coins vifs), y compris le remplissage intérieur des panneaux.
+	_start("coins vifs")
+	var square_points := [Vector2i(36, 36), Vector2i(516, 36),
+		Vector2i(36, 436), Vector2i(516, 436)]
+	var specs := [
+		{"id": 2, "frames": [0], "label": "bouton lecture carré",
+			"points": [Vector2i(32, 32), Vector2i(463, 32),
+				Vector2i(32, 463), Vector2i(463, 463)]},
+		{"id": 3, "frames": [0, 1], "label": "bouton vert large",
+			"points": [Vector2i(0, 0), Vector2i(1013, 0),
+				Vector2i(0, 245), Vector2i(1013, 245)]},
+		{"id": 4, "frames": [0, 1], "label": "bouton fermer",
+			"points": square_points},
+		{"id": 10, "frames": [0], "label": "panneau Pic_panel",
+			"points": [Vector2i(0, 0), Vector2i(495, 0),
+				Vector2i(0, 479), Vector2i(495, 479)]},
+		{"id": 21, "frames": [0, 1], "label": "carte trophée verrouillée",
+			"points": [Vector2i(0, 2), Vector2i(1024, 2),
+				Vector2i(0, 1001), Vector2i(1024, 1001)]},
+		{"id": 68, "frames": [0], "label": "panneau de stock",
+			"points": [Vector2i(3, 46), Vector2i(1462, 48),
+				Vector2i(114, 1740), Vector2i(130, 1734)]},
+		{"id": 77, "frames": [0], "label": "panneau de description",
+			"points": [Vector2i(10, 2), Vector2i(400, 2),
+				Vector2i(10, 505), Vector2i(1740, 100)]},
+		{"id": 78, "frames": [0], "full_corners": true, "label": "portrait carte"},
+		{"id": 100, "frames": [0, 1], "label": "bouton retour",
+			"points": square_points},
+		{"id": 105, "frames": [0, 1], "label": "bouton info",
+			"points": square_points},
+		{"id": 129, "frames": [0], "label": "cadre vendre",
+			"points": [Vector2i(0, 0), Vector2i(447, 0),
+				Vector2i(0, 447), Vector2i(447, 447)]},
+		{"id": 131, "frames": [0], "label": "compteur cristaux",
+			"points": [Vector2i(0, 0), Vector2i(982, 0),
+				Vector2i(0, 206), Vector2i(982, 206)]},
+		{"id": 144, "frames": [0, 1], "label": "bouton valider",
+			"points": square_points},
+		{"id": 156, "frames": [0], "full_corners": true, "label": "portrait ingénieur"},
+		{"id": 166, "frames": [0], "full_corners": true, "label": "portrait boutique"},
+	]
+	for spec_value in specs:
+		var spec: Dictionary = spec_value
+		var ok := true
+		var detail := ""
+		for frame_value in spec["frames"]:
+			var frame := int(frame_value)
+			var texture := HangarAssets.texture(int(spec["id"]), frame)
+			if texture == null:
+				ok = false
+				detail = "texture absente"
+				break
+			var image := texture.get_image()
+			if image == null or image.is_empty():
+				ok = false
+				detail = "image absente"
+				break
+			var points: Array = spec.get("points", [])
+			if bool(spec.get("full_corners", false)):
+				points = [Vector2i(0, 0),
+					Vector2i(image.get_width() - 1, 0),
+					Vector2i(0, image.get_height() - 1),
+					Vector2i(image.get_width() - 1, image.get_height() - 1)]
+			for point_value in points:
+				var color := image.get_pixelv(point_value)
+				if color.a < 0.8:
+					ok = false
+					detail = "frame %d pixel %s alpha %.2f" % [frame,
+						str(point_value), color.a]
+					break
+			if not ok:
+				break
+		_check("coins vifs : %s" % str(spec["label"]), ok, detail)
+	var panel := HangarAssets.texture(10, 0)
+	var panel_ok := false
+	var panel_shadow_ok := false
+	if panel != null:
+		var panel_image := panel.get_image()
+		if panel_image != null and not panel_image.is_empty():
+			var fill := panel_image.get_pixel(20, 20)
+			panel_ok = fill.r > 0.15 and fill.g > 0.25 and fill.b > 0.2
+			panel_shadow_ok = true
+			for point_value in [Vector2i(0, 480), Vector2i(495, 480),
+					Vector2i(0, 503), Vector2i(495, 503)]:
+				var shadow := panel_image.get_pixelv(point_value)
+				if shadow.a < 0.3 or shadow.a > 0.5 \
+						or maxf(shadow.r, maxf(shadow.g, shadow.b)) > 0.1:
+					panel_shadow_ok = false
+					break
+	_check("panneau Pic_panel : remplissage intérieur à coins vifs", panel_ok)
+	_check("panneau Pic_panel : ombre basse à coins vifs", panel_shadow_ok)
+	# Coins intérieurs : la bordure et le remplissage doivent être carrés, pas
+	# seulement le coin extérieur opaque.
+	var inner_specs := [
+		{"id": 4, "frames": [0, 1], "label": "bouton fermer",
+			"points": [[Vector2i(56, 56), "dark"], [Vector2i(66, 66), "bright"]]},
+		{"id": 100, "frames": [0, 1], "label": "bouton retour",
+			"points": [[Vector2i(56, 56), "dark"], [Vector2i(66, 66), "bright"]]},
+		{"id": 105, "frames": [0, 1], "label": "bouton info",
+			"points": [[Vector2i(56, 56), "dark"], [Vector2i(66, 66), "bright"]]},
+		{"id": 144, "frames": [0, 1], "label": "bouton valider",
+			"points": [[Vector2i(56, 56), "dark"], [Vector2i(66, 66), "bright"]]},
+		{"id": 3, "frames": [0, 1], "label": "bouton vert large",
+			"points": [[Vector2i(20, 20), "gray"], [Vector2i(30, 30), "green_yellow"]]},
+		{"id": 21, "frames": [0, 1], "label": "carte trophée verrouillée",
+			"points": [[Vector2i(20, 20), "opaque"], [Vector2i(40, 40), "bright"]]},
+		{"id": 131, "frames": [0], "label": "compteur cristaux",
+			"points": [[Vector2i(8, 8), "light_olive"],
+				[Vector2i(974, 8), "light_olive"],
+				[Vector2i(8, 198), "light_olive"],
+				[Vector2i(974, 198), "light_olive"],
+				[Vector2i(20, 20), "dark_olive"],
+				[Vector2i(962, 20), "dark_olive"],
+				[Vector2i(20, 186), "dark_olive"],
+				[Vector2i(962, 186), "dark_olive"]]},
+		{"id": 68, "frames": [0], "label": "panneau de stock",
+			"points": [[Vector2i(1462, 46), "dark"],
+				[Vector2i(1440, 1740), "bar_gray"]]},
+		# Le hublot circulaire du cadre gauche (380,480) reste intact.
+		{"id": 77, "frames": [0], "label": "panneau de description",
+			"points": [[Vector2i(10, 2), "dark"], [Vector2i(400, 2), "dark"],
+				[Vector2i(10, 505), "dark"], [Vector2i(1745, 100), "opaque"],
+				[Vector2i(380, 480), "opaque"]]},
+	]
+	for spec_value in inner_specs:
+		var spec: Dictionary = spec_value
+		var ok := true
+		var detail := ""
+		for frame_value in spec["frames"]:
+			var frame := int(frame_value)
+			var texture := HangarAssets.texture(int(spec["id"]), frame)
+			if texture == null:
+				ok = false
+				detail = "texture absente"
+				break
+			var image := texture.get_image()
+			if image == null or image.is_empty():
+				ok = false
+				detail = "image absente"
+				break
+			for point_value in spec["points"]:
+				var point: Vector2i = point_value[0]
+				var kind := str(point_value[1])
+				if not _sharp_pixel_ok(image, point, kind):
+					ok = false
+					detail = "frame %d pixel %s (%s)" % [frame, str(point), kind]
+					break
+			if not ok:
+				break
+		_check("coins vifs intérieurs : %s" % str(spec["label"]), ok, detail)
+	# Les joints des panneaux à contour noir gardent le gris de la bordure,
+	# les arcs jaunes et la fenêtre de portrait (pas de bloc noir ajouté).
+	var joint_checks := [
+		{"id": 77, "label": "description", "points": [
+			[Vector2i(30, 30), 0.15], [Vector2i(70, 10), 0.25],
+			[Vector2i(1740, 100), 0.25]]},
+		{"id": 68, "label": "stock", "points": [
+			[Vector2i(10, 50), 0.30], [Vector2i(30, 70), 0.18],
+			[Vector2i(130, 1740), 0.30]]},
+	]
+	for joint_value in joint_checks:
+		var joint: Dictionary = joint_value
+		var texture := HangarAssets.texture(int(joint["id"]), 0)
+		var colors_ok := texture != null
+		var image: Image = texture.get_image() if texture != null else null
+		if image == null or image.is_empty():
+			colors_ok = false
+		else:
+			for point_value in joint["points"]:
+				var pixel: Vector2i = point_value[0]
+				var color := image.get_pixelv(pixel)
+				if color.a < 0.8 or maxf(color.r, maxf(color.g, color.b)) < float(point_value[1]):
+					colors_ok = false
+					break
+		_check("coins vifs : joint gris sans bloc noir (%s)" % str(joint["label"]),
+			colors_ok)
+	var desc_texture := HangarAssets.texture(77, 0)
+	var desc_image: Image = desc_texture.get_image() if desc_texture != null else null
+	var desc_ok := desc_image != null and not desc_image.is_empty()
+	if desc_ok:
+		var arc_a := desc_image.get_pixel(50, 442)
+		var arc_b := desc_image.get_pixel(1700, 111)
+		desc_ok = arc_a.r > 0.6 and arc_a.g > 0.5 and arc_a.b < 0.1 \
+			and arc_b.r > 0.6 and arc_b.g > 0.5 and arc_b.b < 0.1
+	_check("panneau description : arcs jaunes conservés", desc_ok)
+	var window_ok := desc_image != null and not desc_image.is_empty() \
+		and desc_image.get_pixel(100, 100).a < 0.05 \
+		and desc_image.get_pixel(80, 80).a < 0.05
+	_check("panneau description : fenêtre de portrait restée transparente", window_ok)
+	var stock_texture := HangarAssets.texture(68, 0)
+	var stock_image: Image = stock_texture.get_image() if stock_texture != null else null
+	var stock_ok := stock_image != null and not stock_image.is_empty() \
+		and stock_image.get_pixel(1448, 1740).a < 0.05
+	_check("panneau stock : extrémité biseautée droite non remplie", stock_ok)
+	var state := ShipState.create_default()
+	var screen := _instantiate("records", state)
+	if screen == null:
+		_check("records : écran construit", false)
+	else:
+		var base_view = screen.get("_base_view")
+		var hidden_names: PackedStringArray = base_view.get("hidden_names") \
+			if base_view != null else PackedStringArray()
+		_check("records : empilement tourné waiter masqué", hidden_names.has("waiter"))
+		var recorder := DrawRecorder.new()
+		var records_skin := preload("res://scripts/menu/records_skin.gd")
+		records_skin.draw(recorder, state, "", Vector2(820, 480))
+		var play_texture := HangarAssets.texture(2, 0)
+		var play_draws := 0
+		for draw_value in recorder.draws:
+			var draw: Dictionary = draw_value
+			if draw["texture"] == play_texture:
+				play_draws += 1
+		_check("records : un seul bouton lecture carré dessiné", play_draws == 1,
+			str(play_draws))
+		_release(screen)
+	_end()
+
+
+func _sharp_pixel_ok(image: Image, point: Vector2i, kind: String) -> bool:
+	var color := image.get_pixelv(point)
+	if color.a < 0.8:
+		return false
+	match kind:
+		"opaque":
+			return true
+		"dark":
+			return maxf(color.r, maxf(color.g, color.b)) < 0.25
+		"bright":
+			return minf(color.r, minf(color.g, color.b)) > 0.75
+		"gray":
+			return minf(color.r, minf(color.g, color.b)) > 0.5
+		"green_yellow":
+			return (color.g > 0.7 and color.r < 0.3 and color.b < 0.3) \
+				or (color.r > 0.8 and color.g > 0.7 and color.b < 0.4)
+		"light_olive":
+			return color.r > 0.4 and color.g > 0.4 and color.b > 0.3
+		"dark_olive":
+			return color.r < 0.3 and color.g < 0.3 and color.b < 0.3
+		"bar_gray":
+			return maxf(color.r, maxf(color.g, color.b)) \
+				- minf(color.r, minf(color.g, color.b)) < 0.05 and color.r > 0.25
+	return false
 
 
 func _instantiate(route: String, state: ShipState, extra: Dictionary = {}) -> Node:

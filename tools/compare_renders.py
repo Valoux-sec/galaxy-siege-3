@@ -25,9 +25,12 @@ de tolérance sont dépassés ou si la table/manifeste diverge.
 
 Les zones de portrait de `IGNORED_REGIONS` ne servent qu'à l'ancien jeu viewer :
 elles masquent le bruit de transition `noice` que la capture de référence fige.
-Avec les références de routes, les deux images viennent du même rendu et sont
-identiques ; `raw` passe aussi. Les métriques complètes restent publiées dans
-`raw`.
+Avec les références de routes, certaines images viennent du même rendu ; `raw`
+passe aussi et les métriques complètes restent publiées dans `raw`. Un écart
+intentionnel déclaré dans `knownDifferences` de `Data/render_screens.json`
+n'est accepté que sous ses deux plafonds `maxMeanAbs` et `maxPctOver16` ;
+au-delà la scène échoue. Cette table est la source unique lue aussi par
+`scripts/menu/screens_renderer.gd`.
 
 Usage :
     python tools/compare_renders.py
@@ -40,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import shlex
 import sys
 from pathlib import Path
@@ -68,12 +72,53 @@ IGNORED_REGIONS = {
     "level1": ((236, 172, 388, 292),),
 }
 
-# Écarts intentionnels documentés : la scène reste comparée et ses métriques
-# sont publiées, mais l'écart est accepté pour la raison indiquée.
-KNOWN_DIFFERENCES = {
-    "hangar": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; "
-              "la référence d'origine garde les coins arrondis du SWF.",
-}
+def load_known_differences(entries: list[dict] | None = None
+                           ) -> tuple[dict[str, dict], list[str]]:
+    """Charge les écarts connus bornés depuis `Data/render_screens.json`.
+
+    Source unique partagée avec `scripts/menu/screens_renderer.gd`. Chaque
+    entrée porte une raison et deux plafonds numériques ; une référence citée
+    doit exister dans la table des écrans.
+    """
+    errors: list[str] = []
+    try:
+        data = json.loads(TABLE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {}, [f"table illisible {_display_path(TABLE_PATH)} : {exc}"]
+    raw = data.get("knownDifferences") if isinstance(data, dict) else None
+    if not isinstance(raw, dict):
+        return {}, ["table sans objet `knownDifferences`"]
+    refs = ({entry["ref"] for entry in entries if entry.get("ref")}
+            if entries is not None else None)
+    known: dict[str, dict] = {}
+    for name, spec in raw.items():
+        if not isinstance(name, str) or not name:
+            errors.append("écart connu : nom de référence invalide")
+            continue
+        if refs is not None and name not in refs:
+            errors.append(f"écart connu sans référence dans la table : {name}")
+        if not isinstance(spec, dict):
+            errors.append(f"écart connu {name} : objet attendu")
+            continue
+        reason = spec.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            errors.append(f"écart connu {name} : raison absente")
+            continue
+        limits: dict[str, float] = {}
+        valid = True
+        for key in ("maxMeanAbs", "maxPctOver16"):
+            value = spec.get(key)
+            if (not isinstance(value, (int, float)) or isinstance(value, bool)
+                    or not math.isfinite(float(value)) or float(value) < 0.0):
+                errors.append(f"écart connu {name} : plafond `{key}` invalide")
+                valid = False
+                continue
+            limits[key] = float(value)
+        if not valid:
+            continue
+        known[name] = {"reason": reason, "maxMeanAbs": limits["maxMeanAbs"],
+                       "maxPctOver16": limits["maxPctOver16"]}
+    return known, errors
 
 
 def load_screen_table() -> tuple[list[dict], list[str]]:
@@ -262,6 +307,8 @@ def main() -> int:
     scene_names = list(scenes.keys())
 
     entries, table_errors = load_screen_table()
+    known_differences, known_errors = load_known_differences(entries)
+    table_errors += known_errors
     if entries:
         # Table illisible : une seule erreur suffit, pas une par scène.
         table_errors += check_table(entries, scenes, args.godot)
@@ -341,11 +388,25 @@ def main() -> int:
         raw_values = values.get("raw", values)
         raw_threshold_ok = (raw_values["meanAbs"] <= args.threshold_mean
                             and raw_values["pctOver16"] <= args.threshold_pct)
-        known_reason = KNOWN_DIFFERENCES.get(scene_name, "")
-        values["ok"] = threshold_ok or bool(known_reason)
-        values["rawOk"] = raw_threshold_ok or bool(known_reason)
-        if known_reason:
-            values["knownDifference"] = known_reason
+        known = known_differences.get(scene_name)
+        known_ok = False
+        if known and not (threshold_ok and raw_threshold_ok):
+            known_ok = (values["meanAbs"] <= known["maxMeanAbs"]
+                        and values["pctOver16"] <= known["maxPctOver16"]
+                        and raw_values["meanAbs"] <= known["maxMeanAbs"]
+                        and raw_values["pctOver16"] <= known["maxPctOver16"])
+        values["ok"] = threshold_ok or known_ok
+        values["rawOk"] = raw_threshold_ok or known_ok
+        if known:
+            values["knownDifferenceLimits"] = {
+                "meanAbs": known["maxMeanAbs"],
+                "pctOver16": known["maxPctOver16"],
+            }
+            if not (threshold_ok and raw_threshold_ok):
+                if known_ok:
+                    values["knownDifference"] = known["reason"]
+                else:
+                    values["knownDifferenceExceeded"] = known["reason"]
         report["scenes"][scene_name] = values
         if not values["ok"]:
             report["ok"] = False
@@ -353,8 +414,10 @@ def main() -> int:
             report["rawOk"] = False
 
         amplified_difference(reference, rendered).save(OUTPUT_DIR / f"{scene_name}.diff.png")
-        if known_reason:
+        if known_ok:
             status = "CONNU"
+        elif known and (not threshold_ok or not raw_threshold_ok):
+            status = "HORS BORNE"
         else:
             status = "OK" if values["ok"] else "ÉCART"
         print(f"{scene_name:14} {values['meanAbs']:7.3f} {values['pctOver8']:6.2f}% "

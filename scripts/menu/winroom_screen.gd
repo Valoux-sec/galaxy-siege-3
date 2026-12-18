@@ -87,12 +87,11 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	STAGE_LAYOUT.apply(_stage, size)
-	## La salle de victoire reste plein écran ; son contenu et ses boutons
-	## (l'overlay) sont repliés dans la zone sûre Android.
-	var logical := Vector2(App.STAGE_SIZE)
-	_layout_overlay_in_safe_area(overlay, _stage, logical,
-		_safe_stage_local(_stage, logical))
+	## Largeur logique étendue sans étirement (mobile 20:9) : la planète et
+	## la croix suivent le bord droit, les textes restent centrés.
+	var logical := _layout_extended_stage(_stage, overlay)
+	var extra := maxf(0.0, _overlay_logical_size.x - App.STAGE_SIZE.x)
+	_layout_base_view(_base_view, logical, extra)
 
 
 func _on_close_requested() -> void:

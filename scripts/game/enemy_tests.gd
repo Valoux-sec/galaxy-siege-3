@@ -26,6 +26,8 @@ func run() -> Dictionary:
 	_test_spy()
 	_test_boss_structure()
 	_test_boss_attacks()
+	_test_boss_combat_simulation()
+	_test_full_boss_simulation()
 	_test_projectiles()
 	_test_lifecycle()
 	_test_levels_and_configs()
@@ -910,6 +912,570 @@ func _test_boss_attacks() -> void:
 	_check("fréquence cardiaque formule", absf(frequency
 		- (pow(heart_controller.objective.health_ratio(), 2.0) * 200.0 + 10.0)) < 0.001)
 	_end()
+
+
+func _test_boss_combat_simulation() -> void:
+	## Combat réel : le vaisseau mobile pilote sous le cœur, son laser chargé
+	## vise et blesse le boss pendant que les faisceaux balaient la zone. Le
+	## niveau 32 couvre les premiers combats à quatre faisceaux ; le niveau 124
+	## couvre le pire cas de la campagne : dix faisceaux et 42 dégâts par
+	## impact. Le vaisseau doit rester vivant, armé et contrôlable dans les deux
+	## cas, y compris pendant les dernières frames.
+	_start("simulation de combat réel avec le boss")
+	for scenario in [
+		{"level": 32, "beams": 4},
+		{"level": 124, "beams": 10},
+	]:
+		var level_x := int(scenario["level"])
+		var expected_beams := int(scenario["beams"])
+		var prefix := "niveau %d" % level_x
+		var result := _simulate_boss_combat(level_x, 420)
+		_check(prefix + " : vaisseau de simulation équipé",
+			bool(result.get("ready", false)), str(result.get("error", "")))
+		if not bool(result.get("ready", false)):
+			continue
+		_check(prefix + " : %d faisceaux actifs" % expected_beams,
+			int(result.get("beams", 0)) == expected_beams,
+			str(result.get("beams", 0)))
+		_check(prefix + " : vaisseau réellement déplacé",
+			float(result.get("travelled", 0.0)) > 80.0
+				and float(result.get("max_away", 0.0)) > 40.0,
+			"trajet=%.1f, écart max=%.1f" % [
+				float(result.get("travelled", 0.0)),
+				float(result.get("max_away", 0.0))])
+		_check(prefix + " : le laser joueur blesse le cœur",
+			int(result.get("shots", 0)) > 0
+				and int(result.get("laser_hits", 0)) > 0
+				and int(result.get("heart_after", 0)) < int(result.get("heart_before", 0))
+				and int(result.get("heart_after", 0)) > 0,
+			"tirs=%d, impacts=%d, PV=%d -> %d" % [
+				int(result.get("shots", 0)), int(result.get("laser_hits", 0)),
+				int(result.get("heart_before", 0)), int(result.get("heart_after", 0))])
+		var expected_damage := 1 + int(level_x / 3)
+		_check(prefix + " : les faisceaux blessent plusieurs modules",
+			int(result.get("beam_hits", 0)) > 0
+				and int(result.get("beam_targets", 0)) > 1
+				and int(result.get("hull_after", 0)) < int(result.get("hull_before", 0))
+				and bool(result.get("beam_damage_ok", false)),
+			"impacts=%d, cibles=%d, dégâts=%d attendus/impact, PV=%d -> %d" % [
+				int(result.get("beam_hits", 0)), int(result.get("beam_targets", 0)),
+				expected_damage, int(result.get("hull_before", 0)),
+				int(result.get("hull_after", 0))])
+		_check(prefix + " : partie toujours jouable en fin de combat",
+			int(result.get("death_frame", 0)) < 0
+				and bool(result.get("playing", false))
+				and bool(result.get("laser_alive", false))
+				and bool(result.get("cabin_alive", false))
+				and str(result.get("boss_phase", "")) == "active"
+				and float(result.get("tail_travel", 0.0)) > 3.0
+				and int(result.get("tail_shots", 0)) > 0,
+			"mort=%d, état=%s, cabine=%s, laser=%s, boss=%s, trajet fin=%.1f, tirs fin=%d" % [
+				int(result.get("death_frame", 0)), str(result.get("phase", "")),
+				str(result.get("cabin_alive", false)),
+				str(result.get("laser_alive", false)),
+				str(result.get("boss_phase", "")),
+				float(result.get("tail_travel", 0.0)), int(result.get("tail_shots", 0))])
+	_end()
+
+
+func _simulate_boss_combat(level_x: int, frames: int) -> Dictionary:
+	## Prépare le vaisseau de test puis exécute de vrais pas de jeu : entrée
+	## clavier simulée, ciblage et tir du laser, faisceaux du boss et résolution
+	## des collisions. Retourne les mesures vérifiées par le cas.
+	var result := {"ready": false, "error": ""}
+	# Vaisseau de haut niveau plausible : trois cabines blindées en première
+	# ligne, le laser au centre sous elles, grappin et réservoir au milieu.
+	var state := ShipState.new(catalog)
+	var hull_ready := true
+	for cell in [Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2)]:
+		hull_ready = state.add_module(0, 6, "ship", cell) != null and hull_ready
+	hull_ready = state.add_module(25, 1, "ship", Vector2i(4, 3)) != null and hull_ready
+	hull_ready = state.add_module(5, 6, "ship", Vector2i(5, 3)) != null and hull_ready
+	var laser_source := state.add_module(15, 6, "ship", Vector2i(4, 4))
+	result["error"] = state.error
+	if not hull_ready or laser_source == null:
+		return result
+	var controller := _controller(level_x, state)
+	controller.enemies.waves.local_waves.clear()
+	controller.enemies.waves.global_wave["trigger"] = 1000000000.0
+	controller.enemies.spies.clear()
+	var boss := controller.enemies.boss
+	controller.debug_activate_boss()
+	boss.parts.clear()
+	var heart := controller.objective
+	# Les parties retirées du boss ne doivent plus détourner le ciblage du
+	# laser : seule le cœur reste une cible enregistrée.
+	controller.weapons.clear_targets()
+	controller.weapons.register_target(heart)
+	controller.debug_place_ship(heart.position + Vector2(0, 160))
+	var laser: GameShipModule = null
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module != null and module.type_id == 15:
+			laser = module
+	if laser == null or controller.ship.first_cabin() == null:
+		result["error"] = "laser ou cabine absent"
+		return result
+	result["ready"] = true
+	result["beams"] = boss.beams.size()
+	var start_position := controller.ship.position
+	var last_position := start_position
+	var travelled := 0.0
+	var tail_travel := 0.0
+	var max_away := 0.0
+	var shots := 0
+	var tail_shots := 0
+	var death_frame := -1
+	var heart_hp_before := heart.hp
+	var hull_before := 0
+	for value in controller.ship.modules:
+		var module_before := value as GameShipModule
+		if module_before != null and module_before.alive:
+			hull_before += module_before.hp
+	for frame in range(frames):
+		var command := {}
+		if frame % 360 < 180:
+			command["right"] = true
+		else:
+			command["left"] = true
+		controller.set_input(command)
+		controller.step()
+		var step_distance := controller.ship.position.distance_to(last_position)
+		travelled += step_distance
+		if frame >= frames - 60:
+			tail_travel += step_distance
+		last_position = controller.ship.position
+		var step_shots := controller.weapons.shot_events.size()
+		shots += step_shots
+		if frame >= frames - 150:
+			tail_shots += step_shots
+		max_away = maxf(max_away, controller.ship.position.distance_to(start_position))
+		if death_frame < 0 and not controller.state.is_playing():
+			death_frame = frame
+	var hull_after := 0
+	for value in controller.ship.modules:
+		var module_after := value as GameShipModule
+		if module_after != null and module_after.alive:
+			hull_after += module_after.hp
+	var laser_hits := 0
+	for value in controller.module_hit_events:
+		var entry := value as Dictionary
+		if str(entry.get("target", "")) == heart.id:
+			laser_hits += 1
+	var beam_hits := _event_count(boss.attack_events, "beam_hit")
+	var beam_target_ids := {}
+	for value in boss.attack_events:
+		if value is Dictionary and str((value as Dictionary).get("type", "")) == "beam_hit":
+			beam_target_ids[str((value as Dictionary).get("target", ""))] = true
+	var expected_beam_damage := 1 + int(level_x / 3)
+	var beam_damage_ok := controller.enemies.hit_events.size() == beam_hits
+	for value in controller.enemies.hit_events:
+		var entry := value as Dictionary
+		if int(entry.get("amount", 0)) != expected_beam_damage:
+			beam_damage_ok = false
+	result["travelled"] = travelled
+	result["tail_travel"] = tail_travel
+	result["max_away"] = max_away
+	result["shots"] = shots
+	result["tail_shots"] = tail_shots
+	result["laser_hits"] = laser_hits
+	result["heart_before"] = heart_hp_before
+	result["heart_after"] = heart.hp
+	result["beam_hits"] = beam_hits
+	result["beam_targets"] = beam_target_ids.size()
+	result["beam_damage_ok"] = beam_damage_ok
+	result["hull_before"] = hull_before
+	result["hull_after"] = hull_after
+	result["death_frame"] = death_frame
+	result["playing"] = controller.state.is_playing()
+	result["laser_alive"] = laser.alive
+	result["cabin_alive"] = controller.ship.first_cabin() != null
+	result["boss_phase"] = boss.phase_name()
+	result["phase"] = controller.state.phase
+	controller.set_input({})
+	return result
+
+
+func _test_full_boss_simulation() -> void:
+	## Scénario sans raccourci : toutes les parties du boss restent en place et
+	## enregistrées comme cibles. Le vaisseau part hors de la zone d'éveil,
+	## entre par ses propres entrées, puis manoeuvre pendant que le laser
+	## acquiert seul sa cible et que le boss complet riposte.
+	_start("simulation du boss complet avec vaisseau mobile")
+	var result := _simulate_full_boss(32, 420)
+	_check("vaisseau de simulation équipé", bool(result.get("ready", false)),
+		str(result.get("error", "")))
+	if not bool(result.get("ready", false)):
+		_end()
+		return
+	_check("boss complet conservé : parties, tourelles, œufs et blocs",
+		int(result.get("parts_before", 0)) >= 20
+			and int(result.get("parts_after", 0)) == int(result.get("parts_before", 0))
+			and int(result.get("shooters_before", 0)) > 0
+			and int(result.get("eggs_before", 0)) > 0
+			and int(result.get("blocks_before", 0)) > 0,
+		"parties=%d -> %d, tourelles=%d, œufs=%d, blocs=%d" % [
+			int(result.get("parts_before", 0)), int(result.get("parts_after", 0)),
+			int(result.get("shooters_before", 0)), int(result.get("eggs_before", 0)),
+			int(result.get("blocks_before", 0))])
+	_check("toutes les parties et le cœur restent enregistrés comme cibles",
+		bool(result.get("targets_initial", false))
+			and bool(result.get("targets_end", false)),
+		"initial=%s, fin=%s" % [str(result.get("targets_initial", false)),
+			str(result.get("targets_end", false))])
+	_check("boss dormant et hors de portée au départ",
+		bool(result.get("dormant_before", false))
+			and float(result.get("start_gap", 0.0)) > 300.0,
+		"dormant=%s, écart=%.1f" % [str(result.get("dormant_before", false)),
+			float(result.get("start_gap", 0.0))])
+	_check("activation naturelle par l'approche du vaisseau",
+		int(result.get("activation_frame", -1)) > 0
+			and bool(result.get("activation_inside", false))
+			and int(result.get("activation_events", 0)) == 1
+			and bool(result.get("activation_event_frame_ok", false))
+			and int(result.get("boss_activated_events", 0)) == 1
+			and float(result.get("approach_travel", 0.0)) > 60.0
+			and int(result.get("pre_activation_acquisitions", -1)) == 0
+			and int(result.get("pre_activation_shots", -1)) == 0,
+		"frame=%d, zone=(%.1f×%.1f), événements=%d, activation=%d, approche=%.1f, acquisitions avant=%d, tirs avant=%d" % [
+			int(result.get("activation_frame", -1)),
+			float(result.get("activation_dx", 0.0)), float(result.get("activation_dy", 0.0)),
+			int(result.get("activation_events", 0)), int(result.get("boss_activated_events", 0)),
+			float(result.get("approach_travel", 0.0)),
+			int(result.get("pre_activation_acquisitions", -1)),
+			int(result.get("pre_activation_shots", -1))])
+	_check("toutes les parties s'éveillent et le boss passe actif",
+		str(result.get("boss_phase", "")) == "active"
+			and int(result.get("active_parts_after", 0)) == int(result.get("parts_before", 0))
+			and int(result.get("beams", 0)) > 0
+			and int(result.get("beams", 0)) == int(result.get("beams_expected", -1)),
+		"phase=%s, parties actives=%d/%d, faisceaux=%d attendus=%d" % [
+			str(result.get("boss_phase", "")), int(result.get("active_parts_after", 0)),
+			int(result.get("parts_before", 0)), int(result.get("beams", 0)),
+			int(result.get("beams_expected", -1))])
+	_check("ciblage naturel : la plus proche cible valide est acquise",
+		int(result.get("first_target_frame", -1)) >= int(result.get("activation_frame", 0))
+			and bool(result.get("first_target_is_part", false))
+			and bool(result.get("first_target_targetable", false))
+			and bool(result.get("first_target_registered", false))
+			and int(result.get("first_target_candidates", 0)) >= 3
+			and bool(result.get("first_target_expected", false))
+			and int(result.get("acquisition_count", 0)) >= 1,
+		"cible=%s, partie=%s, cible valide=%s, enregistrée=%s, candidates=%d, attendue=%s, frame=%d" % [
+			str(result.get("first_target", "")), str(result.get("first_target_is_part", false)),
+			str(result.get("first_target_targetable", false)),
+			str(result.get("first_target_registered", false)),
+			int(result.get("first_target_candidates", 0)),
+			str(result.get("first_target_expected", false)),
+			int(result.get("first_target_frame", -1))])
+	_check("le laser blesse les parties du boss sans cible forcée",
+		int(result.get("shots", 0)) > 0
+			and int(result.get("shots_on_boss", 0)) == int(result.get("shots", 0))
+			and bool(result.get("first_target_damaged", false))
+			and int(result.get("damaged_parts", 0)) > 0
+			and int(result.get("part_damage", 0)) > 0
+			and int(result.get("heart_after", 0)) > 0,
+		"tirs=%d, sur le boss=%d, cible blessée=%s, parties blessées=%d, dégâts=%d, cœur=%d/%d" % [
+			int(result.get("shots", 0)), int(result.get("shots_on_boss", 0)),
+			str(result.get("first_target_damaged", false)),
+			int(result.get("damaged_parts", 0)), int(result.get("part_damage", 0)),
+			int(result.get("heart_after", 0)), int(result.get("heart_before", 0))])
+	_check("le boss complet attaque : tourelles, œufs et faisceaux",
+		int(result.get("lair_shots", 0)) > 0
+			and int(result.get("egg_spawns", 0)) > 0
+			and int(result.get("beam_hits", 0)) > 0,
+		"tourelles=%d, œufs=%d, faisceaux=%d" % [
+			int(result.get("lair_shots", 0)), int(result.get("egg_spawns", 0)),
+			int(result.get("beam_hits", 0))])
+	_check("vaisseau mobile et jouable jusqu'à la fin",
+		int(result.get("death_frame", 0)) < 0
+			and bool(result.get("playing", false))
+			and bool(result.get("laser_alive", false))
+			and bool(result.get("cabin_alive", false))
+			and float(result.get("fuel", 0.0)) > 0.0
+			and int(result.get("hull_after", 0)) > 0
+			and int(result.get("hull_after", 0)) < int(result.get("hull_before", 0))
+			and float(result.get("travelled", 0.0)) > 150.0
+			and float(result.get("max_away", 0.0)) > 60.0
+			and float(result.get("tail_travel", 0.0)) > 3.0
+			and int(result.get("tail_shots", 0)) > 0,
+		"mort=%d, en jeu=%s, laser=%s, cabine=%s, carburant=%.1f, coque=%d/%d, trajet=%.1f, écart max=%.1f, fin=%.1f, tirs fin=%d" % [
+			int(result.get("death_frame", -1)), str(result.get("playing", false)),
+			str(result.get("laser_alive", false)), str(result.get("cabin_alive", false)),
+			float(result.get("fuel", 0.0)), int(result.get("hull_after", 0)),
+			int(result.get("hull_before", 0)), float(result.get("travelled", 0.0)),
+			float(result.get("max_away", 0.0)), float(result.get("tail_travel", 0.0)),
+			int(result.get("tail_shots", 0))])
+	_end()
+
+
+func _simulate_full_boss(level_x: int, frames: int) -> Dictionary:
+	## Vaisseau de test plausible : trois cabines blindées, laser chargé,
+	## grappin et réservoir. Aucun appel de débogage n'active le boss, ne retire
+	## une partie ni ne remplace les cibles enregistrées par `EnemySystem`.
+	var result := {"ready": false, "error": ""}
+	var state := ShipState.new(catalog)
+	var hull_ready := true
+	for cell in [Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2)]:
+		hull_ready = state.add_module(0, 6, "ship", cell) != null and hull_ready
+	hull_ready = state.add_module(25, 1, "ship", Vector2i(4, 3)) != null and hull_ready
+	hull_ready = state.add_module(5, 6, "ship", Vector2i(5, 3)) != null and hull_ready
+	var laser_source := state.add_module(15, 6, "ship", Vector2i(4, 4))
+	result["error"] = state.error
+	if not hull_ready or laser_source == null:
+		return result
+	var controller := _controller(level_x, state)
+	# Les vagues et les espions sont écartés pour isoler le boss ; le ciblage
+	# des parties reste celui du jeu, sans toucher à `weapons.targets`.
+	controller.enemies.waves.local_waves.clear()
+	controller.enemies.waves.global_wave["trigger"] = 1000000000.0
+	controller.enemies.spies.clear()
+	var boss := controller.enemies.boss
+	var heart := controller.objective
+	var laser: GameShipModule = null
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module != null and module.type_id == 15:
+			laser = module
+	if laser == null or controller.ship.first_cabin() == null:
+		result["error"] = "laser ou cabine absent"
+		return result
+	result["ready"] = true
+	var parts_before := boss.parts.size()
+	var shooters_before := 0
+	var eggs_before := 0
+	var blocks_before := 0
+	for value in boss.parts:
+		var part := value as BossPart
+		if part == null:
+			continue
+		if part.role == "boss_shooter":
+			shooters_before += 1
+		elif part.role == "boss_egg":
+			eggs_before += 1
+		elif part.role == "boss_block":
+			blocks_before += 1
+	result["parts_before"] = parts_before
+	result["shooters_before"] = shooters_before
+	result["eggs_before"] = eggs_before
+	result["blocks_before"] = blocks_before
+	result["targets_initial"] = _targets_include_boss(
+		controller.weapons.targets, boss, heart)
+	result["dormant_before"] = not heart.activated \
+		and boss.phase_name() == "dormant" and boss.active_part_count() == 0
+	result["beams_expected"] = int(boss.plan.get("beamCount", 0))
+	# Départ hors de la boîte d'éveil (500 × 300) : le vaisseau doit monter
+	# lui-même dans la zone. L'emplacement est un simple cadrage de scénario.
+	controller.debug_place_ship(heart.position + Vector2(0, 420))
+	result["start_gap"] = absf(controller.ship.position.y - heart.position.y)
+	var start_position := controller.ship.position
+	var hull_before := 0
+	for value in controller.ship.modules:
+		var module_before := value as GameShipModule
+		if module_before != null and module_before.alive:
+			hull_before += module_before.hp
+	var heart_before := heart.hp
+	var last_position := start_position
+	var travelled := 0.0
+	var approach_travel := 0.0
+	var tail_travel := 0.0
+	var max_away := 0.0
+	var shots := 0
+	var shots_on_boss := 0
+	var tail_shots := 0
+	var activation_frame := -1
+	var activation_time_frame := -1
+	var active_frame := -1
+	var death_frame := -1
+	var pre_activation_acquisitions := 0
+	var pre_activation_shots := 0
+	var first_target_frame := -1
+	var first_target: CombatTarget = null
+	var first_target_name := ""
+	var first_target_is_part := false
+	var first_target_targetable := false
+	var first_target_registered := false
+	var first_target_candidates := 0
+	var first_target_expected := false
+	for frame in range(1500):
+		var command := {}
+		if not heart.activated:
+			command["up"] = true
+		else:
+			if frame % 180 < 90:
+				command["right"] = true
+			else:
+				command["left"] = true
+			var dy := controller.ship.position.y - heart.position.y
+			if dy > 190.0:
+				command["up"] = true
+			elif dy < 140.0:
+				command["down"] = true
+		controller.set_input(command)
+		if not heart.activated:
+			pre_activation_acquisitions = controller.weapons.acquisition_events
+			pre_activation_shots = shots
+		controller.step()
+		var step_distance := controller.ship.position.distance_to(last_position)
+		travelled += step_distance
+		if activation_frame < 0:
+			approach_travel += step_distance
+		if active_frame >= 0 and frame >= active_frame + frames - 150:
+			tail_travel += step_distance
+		last_position = controller.ship.position
+		max_away = maxf(max_away, controller.ship.position.distance_to(start_position))
+		var step_shots := controller.weapons.shot_events.size()
+		shots += step_shots
+		if active_frame >= 0 and frame >= active_frame + frames - 150:
+			tail_shots += step_shots
+		if step_shots > 0 and laser.gun != null and laser.gun.target != null \
+				and (boss.parts.has(laser.gun.target) or laser.gun.target == heart):
+			shots_on_boss += step_shots
+		if heart.activated and activation_frame < 0:
+			activation_frame = frame
+			activation_time_frame = controller.state.time_frames
+			result["activation_dx"] = absf(controller.ship.position.x - heart.position.x)
+			result["activation_dy"] = absf(controller.ship.position.y - heart.position.y)
+			result["activation_inside"] = float(result["activation_dx"]) < 500.0 \
+				and float(result["activation_dy"]) < 300.0
+			result["pre_activation_acquisitions"] = pre_activation_acquisitions
+			result["pre_activation_shots"] = pre_activation_shots
+		if boss.phase_name() == "active" and active_frame < 0:
+			active_frame = frame
+		if laser.gun != null and laser.gun.target != null:
+			var target_now := laser.gun.target as CombatTarget
+			if first_target == null:
+				first_target = target_now
+				first_target_frame = frame
+				first_target_name = str(target_now.id)
+				first_target_is_part = boss.parts.has(target_now)
+				first_target_targetable = target_now.is_targetable()
+				first_target_registered = controller.weapons.targets.has(target_now)
+				first_target_candidates = _count_laser_candidates(
+					laser, controller.weapons.targets)
+				first_target_expected = _expected_laser_target(
+					laser, controller.weapons.targets) == target_now
+		if death_frame < 0 and not controller.state.is_playing():
+			death_frame = frame
+		if active_frame >= 0 and frame >= active_frame + frames:
+			break
+	controller.set_input({})
+	var first_target_damaged := false
+	if first_target is BossPart:
+		var first_part := first_target as BossPart
+		first_target_damaged = first_part.hp < first_part.max_hp
+	var damaged_parts := 0
+	var part_damage := 0
+	for value in boss.parts:
+		var part_after := value as BossPart
+		if part_after != null and part_after.hp < part_after.max_hp:
+			damaged_parts += 1
+			part_damage += part_after.max_hp - part_after.hp
+	var hull_after := 0
+	for value in controller.ship.modules:
+		var module_after := value as GameShipModule
+		if module_after != null and module_after.alive:
+			hull_after += module_after.hp
+	var attack_counts := {}
+	for value in boss.attack_events:
+		if value is Dictionary:
+			var event := value as Dictionary
+			var event_type := str(event.get("type", ""))
+			attack_counts[event_type] = int(attack_counts.get(event_type, 0)) + 1
+	var activation_events := 0
+	var activation_event_frame_ok := false
+	for value in controller.objective_events:
+		if value is Dictionary:
+			var event := value as Dictionary
+			if str(event.get("type", "")) == "activated":
+				activation_events += 1
+				if int(event.get("frame", -1)) == activation_time_frame:
+					activation_event_frame_ok = true
+	result["parts_after"] = boss.parts.size()
+	result["active_parts_after"] = boss.active_part_count()
+	result["targets_end"] = _targets_include_boss(
+		controller.weapons.targets, boss, heart)
+	result["activation_frame"] = activation_frame
+	result["activation_events"] = activation_events
+	result["activation_event_frame_ok"] = activation_event_frame_ok
+	result["boss_activated_events"] = int(attack_counts.get("boss_activated", 0))
+	result["boss_phase"] = boss.phase_name()
+	result["beams"] = boss.beams.size()
+	result["first_target_frame"] = first_target_frame
+	result["first_target"] = first_target_name
+	result["first_target_is_part"] = first_target_is_part
+	result["first_target_targetable"] = first_target_targetable
+	result["first_target_registered"] = first_target_registered
+	result["first_target_candidates"] = first_target_candidates
+	result["first_target_expected"] = first_target_expected
+	result["acquisition_count"] = controller.weapons.acquisition_events
+	result["shots"] = shots
+	result["shots_on_boss"] = shots_on_boss
+	result["first_target_damaged"] = first_target_damaged
+	result["damaged_parts"] = damaged_parts
+	result["part_damage"] = part_damage
+	result["heart_before"] = heart_before
+	result["heart_after"] = heart.hp
+	result["lair_shots"] = int(attack_counts.get("lair_shot", 0))
+	result["egg_spawns"] = int(attack_counts.get("egg_spawn", 0))
+	result["beam_hits"] = int(attack_counts.get("beam_hit", 0))
+	result["hull_before"] = hull_before
+	result["hull_after"] = hull_after
+	result["travelled"] = travelled
+	result["approach_travel"] = approach_travel
+	result["tail_travel"] = tail_travel
+	result["max_away"] = max_away
+	result["tail_shots"] = tail_shots
+	result["death_frame"] = death_frame
+	result["playing"] = controller.state.is_playing()
+	result["laser_alive"] = laser.alive
+	result["cabin_alive"] = controller.ship.first_cabin() != null
+	result["fuel"] = controller.ship.current_fuel
+	return result
+
+
+func _targets_include_boss(targets: Array, boss: BossController,
+		heart: ObjectiveTarget) -> bool:
+	if not targets.has(heart):
+		return false
+	for value in boss.parts:
+		if not targets.has(value):
+			return false
+	return true
+
+
+func _expected_laser_target(laser: GameShipModule, targets: Array) -> CombatTarget:
+	## Même règle que le laser chargé : priorité aux tireurs, sinon la cible
+	## valide la plus proche dans la portée.
+	var shooter: CombatTarget = null
+	var shooter_distance := laser.weapon_range
+	var other: CombatTarget = null
+	var other_distance := laser.weapon_range
+	for value in targets:
+		var candidate := value as CombatTarget
+		if candidate == null or not candidate.is_targetable():
+			continue
+		var distance := laser.position.distance_to(candidate.position) - candidate.bounds
+		if candidate.is_shooter:
+			if distance < shooter_distance:
+				shooter_distance = distance
+				shooter = candidate
+		elif distance < other_distance:
+			other_distance = distance
+			other = candidate
+	return shooter if shooter != null else other
+
+
+func _count_laser_candidates(laser: GameShipModule, targets: Array) -> int:
+	var count := 0
+	for value in targets:
+		var candidate := value as CombatTarget
+		if candidate == null or not candidate.is_targetable():
+			continue
+		if laser.position.distance_to(candidate.position) - candidate.bounds \
+				<= laser.weapon_range:
+			count += 1
+	return count
 
 
 func _test_projectiles() -> void:

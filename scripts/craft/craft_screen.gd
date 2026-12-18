@@ -21,6 +21,7 @@ const HIDDEN_NODES := ["descFrame", "defaultAcceptor", "enginersAlert", "circle"
 
 var state: ShipState = null
 var overlay: CraftOverlay = null
+var _frame: ColorRect = null
 var _stage: Control = null
 var _base_view: Control = null
 var _render_mode := false
@@ -58,11 +59,11 @@ func _build() -> void:
 	_stage.clip_contents = true
 	add_child(_stage)
 
-	var frame := ColorRect.new()
-	frame.color = Color("#263042")
-	frame.position = Vector2(-2, -2)
-	frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
-	_stage.add_child(frame)
+	_frame = ColorRect.new()
+	_frame.color = Color("#263042")
+	_frame.position = Vector2(-2, -2)
+	_frame.size = Vector2(App.STAGE_SIZE) + Vector2(4, 4)
+	_stage.add_child(_frame)
 
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -107,12 +108,32 @@ func setup(params: Dictionary) -> void:
 func _layout_stage() -> void:
 	if _stage == null:
 		return
-	var logical := Vector2(App.STAGE_SIZE)
-	STAGE_LAYOUT.apply(_stage, size)
-	## Le décor reste plein écran ; l'atelier et ses boutons (l'overlay) sont
-	## repliés dans la zone sûre Android.
-	_layout_overlay_in_safe_area(overlay, _stage, logical,
-		_safe_stage_local(_stage, logical))
+	## Largeur logique étendue sans étirement (mobile 20:9) : le fond couvre
+	## toute la largeur, l'atelier reste centré, la colonne d'ajout et les
+	## commandes s'ancrent au bord droit.
+	var logical := _layout_extended_stage(_stage, overlay, _frame)
+	var extra := maxf(0.0, _overlay_logical_size.x - App.STAGE_SIZE.x)
+	var gutter := extra * 0.5
+	_layout_base_view(_base_view, logical, 0.0, {
+		"platform": gutter,
+		"crystallsGa": gutter,
+		"crystallsRa": gutter,
+		"crystallsBa": gutter,
+		"A": gutter,
+		"ingeners": gutter,
+		"t1": gutter,
+		"t2": gutter,
+		"anim:10": gutter,
+		"crystallsR": extra,
+		"crystallsG": extra,
+		"crystallsB": extra,
+		"anim:145": extra,
+		"anim:146": extra,
+		"anim:147": extra,
+		"anim:203": extra,
+		"anim:144": extra,
+		"anim:100": extra,
+	})
 
 
 func _on_state_changed() -> void:

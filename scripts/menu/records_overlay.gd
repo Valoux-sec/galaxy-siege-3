@@ -16,6 +16,7 @@ const SKIN := preload("res://scripts/menu/records_skin.gd")
 signal back_requested
 
 static var BACK_RECT := GEOMETRY.back_rect()
+var stage_size := Vector2(App.STAGE_SIZE)
 
 
 func sync_records_layout(layout: Node, hide_layout: bool = true) -> void:
@@ -24,20 +25,26 @@ func sync_records_layout(layout: Node, hide_layout: bool = true) -> void:
 	## dessiner. Sans nœuds (tests, captures), les valeurs du JSON restent.
 	## Même mécanisme que `HangarOverlay.sync_hud_layout`, qui en est le
 	## modèle.
-	if layout == null:
-		return
-	var origin := Vector2.ZERO
-	if layout is Control:
-		origin = (layout as Control).position
-	for value in layout.get_children():
-		var control := value as Control
-		if control == null:
-			continue
-		var rect := Rect2(control.position + origin, control.size)
-		match String(control.name):
-			"BACK_RECT": BACK_RECT = rect
-	if hide_layout:
-		layout.visible = false
+	if layout != null:
+		var origin := Vector2.ZERO
+		if layout is Control:
+			origin = (layout as Control).position
+		for value in layout.get_children():
+			var control := value as Control
+			if control == null:
+				continue
+			var rect := Rect2(control.position + origin, control.size)
+			match String(control.name):
+				"BACK_RECT": BACK_RECT = rect
+		if hide_layout:
+			layout.visible = false
+	queue_redraw()
+
+
+func apply_stage_layout(value: Vector2) -> void:
+	## Largeur logique étendue (mobile 20:9) : titre centré, lignes et note
+	## étirées en largeur, retour ancré à gauche.
+	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
 	queue_redraw()
 
 
@@ -56,6 +63,7 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
+	BACK_RECT = GEOMETRY.back_rect()
 	if is_inside_tree():
 		_grab_initial_focus.call_deferred()
 
@@ -72,7 +80,7 @@ func set_state(value: ShipState) -> void:
 
 func _draw() -> void:
 	var target = draw_target if draw_target != null else self
-	SKIN.draw(target, state, _hover_key)
+	SKIN.draw(target, state, _hover_key, stage_size, BACK_RECT)
 
 
 func _gui_input(event: InputEvent) -> void:

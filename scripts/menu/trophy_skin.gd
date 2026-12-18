@@ -11,14 +11,20 @@ const GEOMETRY := preload("res://scripts/menu/trophy_geometry.gd")
 
 
 static func draw(overlay: Control, stars: Array, state: ShipState,
-		selected_name: String, scroll_x: float, hover_key: String) -> void:
+		selected_name: String, scroll_x: float, hover_key: String,
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE),
+		layout_offset: Vector2 = Vector2.ZERO,
+		close_rect: Rect2 = Rect2(), left_rect: Rect2 = Rect2(),
+		right_rect: Rect2 = Rect2(),
+		card_offset: Vector2 = Vector2.ZERO) -> void:
 	## Point d'entrée unique appelé par `TrophyOverlay._draw()`.
 	_draw_stars(overlay, stars)
-	_draw_title(overlay)
-	_draw_trophies(overlay, state, selected_name, scroll_x, hover_key)
-	_draw_description(overlay, state, selected_name)
-	_draw_close(overlay, hover_key)
-	_draw_arrows(overlay, hover_key)
+	_draw_title(overlay, stage_size)
+	_draw_trophies(overlay, state, selected_name, scroll_x, hover_key,
+		card_offset, stage_size)
+	_draw_description(overlay, state, selected_name, layout_offset)
+	_draw_close(overlay, hover_key, close_rect)
+	_draw_arrows(overlay, hover_key, left_rect, right_rect)
 
 
 static func _draw_stars(overlay: Control, stars: Array) -> void:
@@ -50,19 +56,24 @@ static func _envelope(age: float) -> float:
 	return rest * rest * (3.0 - 2.0 * rest)
 
 
-static func _draw_title(overlay: Control) -> void:
-	overlay.draw_string(HangarAssets.font(), GEOMETRY.TITLE_POSITION,
+static func _draw_title(overlay: Control,
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
+	overlay.draw_string(HangarAssets.font(),
+		Vector2(0.0, GEOMETRY.TITLE_POSITION.y),
 		DataStore.get_text("TROPHYROOM", "default"), HORIZONTAL_ALIGNMENT_CENTER,
-		GEOMETRY.TITLE_WIDTH, GEOMETRY.TITLE_SIZE, GEOMETRY.TITLE_COLOR)
+		stage_size.x, GEOMETRY.TITLE_SIZE, GEOMETRY.TITLE_COLOR)
 
 
 static func _draw_trophies(overlay: Control, state: ShipState, selected_name: String,
-		scroll_x: float, hover_key: String) -> void:
+		scroll_x: float, hover_key: String,
+		layout_offset: Vector2 = Vector2.ZERO,
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
 	if state == null:
 		return
 	for entry in GEOMETRY.TROPHIES:
-		var center := GEOMETRY.card_center(entry, scroll_x)
-		if not GEOMETRY.card_visible(center):
+		var center := GEOMETRY.card_center(entry, scroll_x) + layout_offset
+		if center.x < GEOMETRY.CARD_CULL_LEFT \
+				or center.x > maxf(GEOMETRY.CARD_CULL_RIGHT, stage_size.x + 100.0):
 			continue
 		var name := str(entry["name"])
 		var achieved := bool(state.achievements.get(name, false))
@@ -111,9 +122,11 @@ static func _draw_selection(overlay: Control, center: Vector2) -> void:
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-static func _draw_description(overlay: Control, state: ShipState, selected_name: String) -> void:
+static func _draw_description(overlay: Control, state: ShipState, selected_name: String,
+		layout_offset: Vector2 = Vector2.ZERO) -> void:
 	if state == null or selected_name.is_empty():
-		overlay.draw_string(HangarAssets.font(), GEOMETRY.DESC_EMPTY_POSITION,
+		overlay.draw_string(HangarAssets.font(),
+			GEOMETRY.DESC_EMPTY_POSITION + layout_offset,
 			GEOMETRY.DESC_EMPTY_TEXT, HORIZONTAL_ALIGNMENT_CENTER,
 			GEOMETRY.DESC_TITLE_WIDTH, GEOMETRY.LABEL_SIZE,
 			Color(0.65, 0.76, 0.84, 0.75))
@@ -127,26 +140,33 @@ static func _draw_description(overlay: Control, state: ShipState, selected_name:
 			DataStore.get_text("CURRENTCOUNT:", "default"),
 			state.achievement_progress(selected_name),
 			state.achievement_target(selected_name)]
-	overlay.draw_string(HangarAssets.font(), GEOMETRY.DESC_TITLE_POSITION, title,
+	overlay.draw_string(HangarAssets.font(),
+		GEOMETRY.DESC_TITLE_POSITION + layout_offset, title,
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.DESC_TITLE_WIDTH, GEOMETRY.DESC_TITLE_SIZE,
 		GEOMETRY.DESC_TITLE_COLOR_ACHIEVED if achieved else GEOMETRY.DESC_TITLE_COLOR_LOCKED)
-	overlay.draw_multiline_string(HangarAssets.font(), GEOMETRY.DESC_TEXT_POSITION, detail,
+	overlay.draw_multiline_string(HangarAssets.font(),
+		GEOMETRY.DESC_TEXT_POSITION + layout_offset, detail,
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.DESC_TEXT_WIDTH, GEOMETRY.DESC_TEXT_SIZE,
 		GEOMETRY.DESC_TEXT_LINES, GEOMETRY.DESC_TEXT_COLOR)
 
 
-static func _draw_close(overlay: Control, hover_key: String) -> void:
+static func _draw_close(overlay: Control, hover_key: String,
+		close_rect: Rect2 = Rect2()) -> void:
 	if hover_key == "close":
-		overlay.draw_circle(GEOMETRY.close_rect().get_center(),
+		var rect := close_rect if close_rect.size.x > 0.0 else GEOMETRY.close_rect()
+		overlay.draw_circle(rect.get_center(),
 			GEOMETRY.HOVER_CLOSE_RADIUS, GEOMETRY.HOVER_CLOSE_COLOR)
 
 
-static func _draw_arrows(overlay: Control, hover_key: String) -> void:
+static func _draw_arrows(overlay: Control, hover_key: String,
+		left_rect: Rect2 = Rect2(), right_rect: Rect2 = Rect2()) -> void:
 	if hover_key == "left":
-		overlay.draw_circle(GEOMETRY.left_rect().get_center(),
+		var rect := left_rect if left_rect.size.x > 0.0 else GEOMETRY.left_rect()
+		overlay.draw_circle(rect.get_center(),
 			GEOMETRY.HOVER_ARROW_RADIUS, GEOMETRY.HOVER_ARROW_COLOR)
 	if hover_key == "right":
-		overlay.draw_circle(GEOMETRY.right_rect().get_center(),
+		var rect := right_rect if right_rect.size.x > 0.0 else GEOMETRY.right_rect()
+		overlay.draw_circle(rect.get_center(),
 			GEOMETRY.HOVER_ARROW_RADIUS, GEOMETRY.HOVER_ARROW_COLOR)
 
 

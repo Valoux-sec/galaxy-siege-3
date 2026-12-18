@@ -229,7 +229,7 @@
   "195": {
    "name": "BG_theend",
    "dir": "DefineSprite_981_BG_theend",
-   "zoom": 2,
+   "zoom": 5,
    "logicalSize": [
     817,
     485
@@ -238,12 +238,12 @@
     {
      "file": "1.png",
      "size": [
-      1634,
-      970
+      4084,
+      2425
      ]
     }
    ],
-   "sha256": "3037fd298ded78b6ce3751dc48bbaf87b0396a078f75f7c2c4a872bb7eee8f72"
+   "sha256": "e82d9630b4e85ee16d4e0bcf88dd23785b394716543f8481986a975efd213140"
   },
   "26": {
    "name": "Tiles_s1",
@@ -357,7 +357,7 @@
      ]
     }
    ],
-   "sha256": "9a48979da9ef06fd39fda689777fb4229822b517f6a1457b87354aabd639c95a"
+   "sha256": "34b63a5a8072b8402410b21c1592208d07e15c0b167fc66014a618d160463d96"
   },
   "77": {
    "name": "UI_descriptinPanel",
@@ -376,7 +376,7 @@
      ]
     }
    ],
-   "sha256": "c052d5ca72cb8f37fa3e61e7f3ac01fcdb0b766905d6619d83505b9a3a542098"
+   "sha256": "b30232aa29e596b7cfd5b6ace5e81d5efd3a1d5ce7caa80d91dd0afd5ea059cf"
   },
   "25": {
    "name": "Space_StarB_pic",
@@ -605,7 +605,7 @@
      ]
     }
    ],
-   "sha256": "32eb4908afa6ce52a4c8b7672de5dabc85868a0ce8bebb359edda8016878ed28"
+   "sha256": "afa847b6af1ff36488a299877f997868b64bb17ef57afb68fa87ac20128cf552"
   },
   "12": {
    "name": "Pic_selectCorner",
@@ -733,7 +733,7 @@
      ]
     }
    ],
-   "sha256": "41bde5c14c9d36b203c62630819cf2b15059f900f07ce72bd1db0ea9a07f945b"
+   "sha256": "bd71ce7ac630e11002562ccbd8ce7c99a37feaaa6c06f155ce45b11a3b0839d1"
   },
   "23": {
    "name": "Pic_recPlace",
@@ -1599,7 +1599,7 @@
      ]
     }
    ],
-   "sha256": "7b894e070893d8037d5e1d30fcecf5d507ca53efa1072c07db3bdfe0465d729a"
+   "sha256": "6fb55ec9f007a2fb7daba9e04584c21196b214107d1c3a9e9a63754d55725e12"
   },
   "79": {
    "name": "Ship_engine",
@@ -2983,7 +2983,7 @@
      ]
     }
    ],
-   "sha256": "88b20cacd5100ab72db3827139e60bc53eaf228a217ce8fbe96385530260cb70"
+   "sha256": "a6ddec20bbb78cf4994e7e54f4d9349ff7ac271ca17968245c1a4e154dc83255"
   },
   "130": {
    "name": "UI_coin",
@@ -3042,7 +3042,7 @@
      ]
     }
    ],
-   "sha256": "a2cf86b0e9551f3f75f13d3a373d17b942ce47645ce66dd6df8de2ef43b945b5"
+   "sha256": "09e55c1bf7104322deb711bf62568d8684d41f30972519b097601285ae342820"
   },
   "132": {
    "name": "Ship_magnet",
@@ -3365,7 +3365,7 @@
      ]
     }
    ],
-   "sha256": "2773b2ee487f3a0a23ce82f53c82623c4682c6050e0eba1980812b4f33b70e42"
+   "sha256": "43fe40d188c839d42d49680a1d9237b99a848c51967d05a077072a586b719388"
   },
   "157": {
    "name": "Pic_groundDestroy",
@@ -3570,7 +3570,7 @@
      ]
     }
    ],
-   "sha256": "1d55556b255e6cc2814c58b828b9ad18f19499d571ce698b13e074139a8da0b3"
+   "sha256": "7835605ba30b4007b66719c7962a3e6a771c0921add302e4c54417d1787e3d36"
   },
   "167": {
    "name": "UI_mech_portr",

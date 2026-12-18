@@ -49,6 +49,19 @@ static var TRASH_RECT := GEOMETRY.trash_rect()
 ## Taille d'une carte (module + prix + bouton).
 static var CARD_SIZE := GEOMETRY.card_size()
 
+var _base_close_rect := GEOMETRY.close_rect()
+var _base_shop_view_rect := GEOMETRY.shop_view_rect()
+var _base_previous_rect := GEOMETRY.previous_rect()
+var _base_next_rect := GEOMETRY.next_rect()
+var _base_scroll_track_rect := GEOMETRY.scroll_track_rect()
+var _base_inventory_rect := GEOMETRY.inventory_rect()
+var _base_inventory_prev_rect := GEOMETRY.inventory_prev_rect()
+var _base_inventory_next_rect := GEOMETRY.inventory_next_rect()
+var _base_trash_rect := GEOMETRY.trash_rect()
+var stage_size := Vector2(App.STAGE_SIZE)
+var layout_offset := Vector2.ZERO
+var header_offset := Vector2.ZERO
+
 
 func sync_shop_layout(layout: Node, hide_layout: bool = true) -> void:
 	## Les rectangles viennent des nœuds du layout de la scène : l'éditeur
@@ -56,31 +69,72 @@ func sync_shop_layout(layout: Node, hide_layout: bool = true) -> void:
 	## dessiner. Sans nœuds (tests, captures), les valeurs du JSON restent.
 	## Même mécanisme que `HangarOverlay.sync_hud_layout`, qui en est le
 	## modèle.
-	if layout == null:
-		return
-	var origin := Vector2.ZERO
-	if layout is Control:
-		origin = (layout as Control).position
-	for value in layout.get_children():
-		var control := value as Control
-		if control == null:
-			continue
-		var rect := Rect2(control.position + origin, control.size)
-		match String(control.name):
-			"CLOSE_RECT": CLOSE_RECT = rect
-			"SHOP_VIEW_RECT": SHOP_VIEW_RECT = rect
-			"PREVIOUS_RECT": PREVIOUS_RECT = rect
-			"NEXT_RECT": NEXT_RECT = rect
-			"SCROLL_TRACK_RECT": SCROLL_TRACK_RECT = rect
-			"INVENTORY_RECT": INVENTORY_RECT = rect
-			"INVENTORY_PREV_RECT": INVENTORY_PREV_RECT = rect
-			"INVENTORY_NEXT_RECT": INVENTORY_NEXT_RECT = rect
-			"TRASH_RECT": TRASH_RECT = rect
-			"CARD_SIZE": CARD_SIZE = rect.size
+	_base_close_rect = GEOMETRY.close_rect()
+	_base_shop_view_rect = GEOMETRY.shop_view_rect()
+	_base_previous_rect = GEOMETRY.previous_rect()
+	_base_next_rect = GEOMETRY.next_rect()
+	_base_scroll_track_rect = GEOMETRY.scroll_track_rect()
+	_base_inventory_rect = GEOMETRY.inventory_rect()
+	_base_inventory_prev_rect = GEOMETRY.inventory_prev_rect()
+	_base_inventory_next_rect = GEOMETRY.inventory_next_rect()
+	_base_trash_rect = GEOMETRY.trash_rect()
+	CARD_SIZE = GEOMETRY.card_size()
+	if layout != null:
+		var origin := Vector2.ZERO
+		if layout is Control:
+			origin = (layout as Control).position
+		for value in layout.get_children():
+			var control := value as Control
+			if control == null:
+				continue
+			var rect := Rect2(control.position + origin, control.size)
+			match String(control.name):
+				"CLOSE_RECT": _base_close_rect = rect
+				"SHOP_VIEW_RECT": _base_shop_view_rect = rect
+				"PREVIOUS_RECT": _base_previous_rect = rect
+				"NEXT_RECT": _base_next_rect = rect
+				"SCROLL_TRACK_RECT": _base_scroll_track_rect = rect
+				"INVENTORY_RECT": _base_inventory_rect = rect
+				"INVENTORY_PREV_RECT": _base_inventory_prev_rect = rect
+				"INVENTORY_NEXT_RECT": _base_inventory_next_rect = rect
+				"TRASH_RECT": _base_trash_rect = rect
+				"CARD_SIZE": CARD_SIZE = rect.size
+		if hide_layout:
+			layout.visible = false
+	_apply_layout()
 	_place_view()
-	if hide_layout:
-		layout.visible = false
 	queue_redraw()
+
+
+func apply_stage_layout(value: Vector2) -> void:
+	## Largeur logique étendue (mobile 20:9) : la boutique suit la gouttière,
+	## la croix et le compteur de cristaux s'ancrent au bord droit.
+	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
+	_apply_layout()
+	_place_view()
+	if _drag_layer != null:
+		_drag_layer.size = stage_size
+	queue_redraw()
+
+
+func _apply_layout() -> void:
+	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+	var gutter := extra * 0.5
+	layout_offset = Vector2(gutter, 0.0)
+	header_offset = Vector2(extra, 0.0)
+	CLOSE_RECT = _shift_rect(_base_close_rect, extra)
+	SHOP_VIEW_RECT = _shift_rect(_base_shop_view_rect, gutter)
+	PREVIOUS_RECT = _shift_rect(_base_previous_rect, gutter)
+	NEXT_RECT = _shift_rect(_base_next_rect, gutter)
+	SCROLL_TRACK_RECT = _shift_rect(_base_scroll_track_rect, gutter)
+	INVENTORY_RECT = _shift_rect(_base_inventory_rect, gutter)
+	INVENTORY_PREV_RECT = _shift_rect(_base_inventory_prev_rect, gutter)
+	INVENTORY_NEXT_RECT = _shift_rect(_base_inventory_next_rect, gutter)
+	TRASH_RECT = _shift_rect(_base_trash_rect, gutter)
+
+
+static func _shift_rect(rect: Rect2, dx: float) -> Rect2:
+	return Rect2(rect.position + Vector2(dx, 0.0), rect.size)
 
 
 
@@ -145,7 +199,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	CARD_SIZE = GEOMETRY.card_size()
 	_build_layers()
+	apply_stage_layout(Vector2(App.STAGE_SIZE))
 	set_process(true)
 	queue_redraw()
 
@@ -333,7 +389,7 @@ func _text(canvas, position: Vector2, value: String, size: int,
 func _draw_header(canvas = null) -> void:
 	var target = _canvas_or_self(canvas)
 	var crystals := state.crystals if state != null else 0
-	SKIN.draw_header(target, crystals)
+	SKIN.draw_header(target, crystals, header_offset)
 
 
 func _draw_scroll_controls(canvas = null) -> void:
@@ -341,7 +397,8 @@ func _draw_scroll_controls(canvas = null) -> void:
 	var maximum := _max_scroll_row()
 	if maximum == 0:
 		return
-	SKIN.draw_scroll_controls(target, mouse_position, _scroll_row, maximum)
+	SKIN.draw_scroll_controls(target, mouse_position, _scroll_row, maximum,
+		PREVIOUS_RECT, NEXT_RECT)
 
 
 func _scroll_track_hit_rect() -> Rect2:
@@ -363,7 +420,8 @@ func _draw_scroll_track(canvas = null) -> void:
 	if _max_scroll_row() == 0 or _max_scroll_px() <= 0.0:
 		return
 	var target = _canvas_or_self(canvas)
-	SKIN.draw_scroll_track(target, mouse_position, _scroll_offset(), _max_scroll_px())
+	SKIN.draw_scroll_track(target, mouse_position, _scroll_offset(), _max_scroll_px(),
+		SCROLL_TRACK_RECT, SHOP_VIEW_RECT)
 
 
 func _scroll_to_track(y: float) -> void:
@@ -420,7 +478,8 @@ func _draw_inventory(canvas = null) -> void:
 		_inventory_visible_modules(store), dragging, drag_index, mouse_position,
 		_inventory_selected_id, _inventory_flash_id, _inventory_flash_timer,
 		_inventory_hover_module(), _inventory_drag_id, _inventory_scroll_row,
-		_inventory_max_scroll_row(), _inventory_slot_rect, _draw_module_art_on)
+		_inventory_max_scroll_row(), _inventory_slot_rect, _draw_module_art_on,
+		layout_offset, INVENTORY_PREV_RECT, INVENTORY_NEXT_RECT)
 
 
 
@@ -430,7 +489,7 @@ func _draw_inventory(canvas = null) -> void:
 func _draw_description(canvas = null) -> void:
 	var target = _canvas_or_self(canvas)
 	SKIN.draw_description(target, _focus_shop_item(), _focus_inventory_module(),
-		_shop_values, _shop_hint)
+		_shop_values, _shop_hint, layout_offset, _draw_module_art_on)
 
 
 
@@ -438,7 +497,7 @@ func _draw_description(canvas = null) -> void:
 
 
 func _paint_toast(canvas) -> void:
-	SKIN.paint_toast(canvas, status, status_error, _status_timer)
+	SKIN.paint_toast(canvas, status, status_error, _status_timer, layout_offset)
 
 
 func trash_preview() -> Dictionary:
@@ -582,7 +641,8 @@ func _scroll_inventory_by(rows: int) -> void:
 func _inventory_slot_rect(index: int) -> Rect2:
 	var column := index % GEOMETRY.INVENTORY_COLUMNS
 	var row := index / GEOMETRY.INVENTORY_COLUMNS
-	return Rect2(GEOMETRY.INVENTORY_GRID_LEFT + column * GEOMETRY.INVENTORY_CELL_STEP,
+	return Rect2(GEOMETRY.INVENTORY_GRID_LEFT + layout_offset.x
+		+ column * GEOMETRY.INVENTORY_CELL_STEP,
 		GEOMETRY.INVENTORY_GRID_TOP + row * GEOMETRY.INVENTORY_CELL_STEP, GEOMETRY.INVENTORY_SLOT,
 		GEOMETRY.INVENTORY_SLOT)
 
@@ -655,7 +715,8 @@ func _item_rect(index: int) -> Rect2:
 	if index < 0 or index >= items.size():
 		return Rect2()
 	var item: Dictionary = items[index]
-	return Rect2(Vector2(GEOMETRY.GRID_LEFT + float(item["column"]) * GEOMETRY.COLUMN_STEP,
+	return Rect2(Vector2(GEOMETRY.GRID_LEFT + layout_offset.x
+		+ float(item["column"]) * GEOMETRY.COLUMN_STEP,
 		SHOP_VIEW_RECT.position.y + float(item["contentY"]) - _scroll_offset()),
 		CARD_SIZE)
 

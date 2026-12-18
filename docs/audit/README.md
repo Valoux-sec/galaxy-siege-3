@@ -46,13 +46,18 @@ documentés.
 ## Contrôles automatiques
 
 - `python tools/check_counters.py` : compteurs des 14 suites alignés sur les
-  rapports et les tableaux de `TECHNICAL.md` et de la comparaison.
+  rapports et les tableaux de `TECHNICAL.md` et de la comparaison ; les rapports
+  publiés `docs/renders/farm/verify-report.json` et
+  `docs/renders/screens/verify-report.json` sont comparés aux rapports des
+  suites `farm` et `screens`.
 - `python tools/check_docs.py` : statuts documentés cohérents avec les sources
   et le build courant, aucune mention périmée.
 - `python tools/check_visual_guard.py` : rapport visuel présent et frais,
-  `ok`/`rawOk` vrais partout, aucune zone ignorée dans le rapport strict courant
-  (et, pour un rapport non strict, zones portrait limitées aux quatre scènes
-  connues et à 5 % de l'image).
+  `ok`/`rawOk` vrais partout, métriques recalculées depuis les PNG, écarts
+  connus bornés par `Data/render_screens.json` et référence différente du rendu
+  pour ces écarts ; aucune zone ignorée dans le rapport strict courant (et, pour
+  un rapport non strict, zones portrait limitées aux quatre scènes connues et à
+  5 % de l'image). `--self-test` rejoue les tests négatifs.
 - `tools/verify_all.sh` : suites, compteurs, statuts et garde-fou visuel.
 
 ## Légende

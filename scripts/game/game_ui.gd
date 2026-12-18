@@ -60,8 +60,8 @@ func sync_game_hud_layout(layout: Node, hide_layout: bool = true) -> void:
 	queue_redraw()
 
 const WIN_PANEL_RECT := Rect2(158, 70, 504, 340)
-## Bande basse du panneau de Faille : le bouton reste à la même place
-## (WIN_OK_RECT) et la bande commence au-dessus de la consigne.
+## Bande basse du panneau de Faille : le bouton OK est centré dans le panneau
+## (`farm_ok_rect`) et la bande commence au-dessus de la consigne.
 const WIN_PANEL_FOOTER_HEIGHT := 110.0
 const WIN_CARD_SIZE := Vector2(210, 160)
 const WIN_CARD_TOP_LEFT := Vector2(182, 220)
@@ -126,10 +126,18 @@ func back_rect() -> Rect2:
 	return Rect2(BACK_RECT.position + Vector2(extra_x(), 0.0), BACK_RECT.size)
 
 
+static func farm_ok_rect() -> Rect2:
+	## Bouton OK du panneau de fin de la Faille : centré horizontalement dans
+	## le panneau, même hauteur et même taille que le bouton de campagne.
+	var base := GEOMETRY.win_ok_rect()
+	return Rect2(Vector2(WIN_PANEL_RECT.get_center().x - base.size.x * 0.5,
+		base.position.y), base.size)
+
+
 func win_ok_rect() -> Rect2:
-	## Bouton OK du panneau de fin, centré dans le stage.
-	return Rect2(WIN_OK_RECT.position + Vector2(extra_x() * 0.5, 0.0),
-		WIN_OK_RECT.size)
+	## Bouton OK du panneau de fin, centré dans le panneau courant.
+	var rect := farm_ok_rect() if controller != null and controller.farm_mode else WIN_OK_RECT
+	return Rect2(rect.position + Vector2(extra_x() * 0.5, 0.0), rect.size)
 
 
 func reward_card_screen_rect(index: int, count: int) -> Rect2:
@@ -399,13 +407,14 @@ func _draw_farm_end_panel(canvas) -> void:
 
 
 func _draw_end_button(font: Font, label := "", canvas = null) -> void:
-	## Bouton unique quand il n'y a rien à choisir (défaite, niveau sans
-	## récompense, sortie de Faille). Même géométrie que le clic (WIN_OK_RECT).
+	## Bouton unique du panneau de fin de la Faille : même géométrie que le clic
+	## (`win_ok_rect()` en mode Faille).
 	var target = canvas if canvas != null else (draw_target if draw_target != null else self)
 	if label.is_empty():
 		label = _t("UI_WIN_CONTINUE")
+	var rect := farm_ok_rect()
 	var hovered := win_ok_rect().has_point(mouse_position)
-	SKIN.draw_win_button(target, WIN_OK_RECT, hovered)
+	SKIN.draw_win_button(target, rect, hovered)
 	target.draw_string(font, Vector2(WIN_PANEL_RECT.position.x, 376), label,
 		HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x, 9,
 		Color(0.72, 0.88, 0.94, 0.92))

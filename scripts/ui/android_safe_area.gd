@@ -9,9 +9,10 @@ extends RefCounted
 ## de l'écran (téléphones 16:9 et plus larges) ; un stage 4:3 déjà en bandes
 ## garde son cadrage. Bureau et headless ne passent jamais par ce helper.
 ##
-## Sur chaque écran, le décor et le fond restent plein écran ; seul l'overlay
-## interactif (HUD, boutons, contenu) est replié dans le stage sûr par
-## `layout_overlay`.
+## Le fond de l'écran reste plein écran. L'overlay interactif (HUD, boutons,
+## contenu) est replié dans le stage sûr par `layout_overlay` ; les écrans à
+## scène de base recopient la même transformation sur celle-ci pour que ses
+## boutons et icônes restent alignés sur les zones cliquables.
 ##
 ## Sans `class_name` : une classe globale est enregistrée dans
 ## `.godot/global_script_class_cache.cfg`, absent d'un export PCK, donc
@@ -122,9 +123,9 @@ static func stage_rect(safe_local: Rect2, stage_position: Vector2,
 static func layout_overlay(overlay: Control, stage: Control,
 		stage_logical: Vector2, safe_local: Rect2, extended: bool) -> Vector2:
 	## Replie l'overlay (HUD, boutons, contenu interactif) dans la zone sûre du
-	## stage, en repère logique du stage ; le décor reste plein écran. Cadrage
-	## commun (`extended` faux) ou à largeur logique étendue (`extended` vrai).
-	## Retourne la taille logique de l'overlay.
+	## stage, en repère logique du stage ; le fond de l'écran reste plein écran.
+	## Cadrage commun (`extended` faux) ou à largeur logique étendue
+	## (`extended` vrai). Retourne la taille logique de l'overlay.
 	var base_size := Vector2(App.STAGE_SIZE)
 	if overlay == null or stage == null:
 		return base_size

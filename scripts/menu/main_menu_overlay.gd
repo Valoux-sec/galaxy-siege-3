@@ -28,6 +28,8 @@ signal records_requested
 ## Rectangles courants des boutons, lus dans le layout de la scène puis dans
 ## le JSON en repli. Une seule source sert le dessin, le clic et le focus.
 var _rects: Dictionary = {}
+var _base_rects: Dictionary = {}
+var stage_size := Vector2(App.STAGE_SIZE)
 ## Cible d'audit : les contrôles headless remplacent `self` pour enregistrer le
 ## vrai `_draw()` sans rendre d'image.
 var draw_target = null
@@ -49,10 +51,10 @@ func sync_main_menu_layout(layout: Node, hide_layout: bool = true) -> void:
 	## dessiner. Sans nœuds (tests, captures), les valeurs du JSON restent.
 	## Même mécanisme que `HangarOverlay.sync_hud_layout`, qui en est le
 	## modèle.
-	_rects.clear()
+	_base_rects.clear()
 	for button in GEOMETRY.BUTTONS:
 		var key := str(button["key"])
-		_rects[key] = GEOMETRY.rect_for(key)
+		_base_rects[key] = GEOMETRY.rect_for(key)
 	if layout != null:
 		var origin := Vector2.ZERO
 		if layout is Control:
@@ -64,15 +66,47 @@ func sync_main_menu_layout(layout: Node, hide_layout: bool = true) -> void:
 			var node_key: String = GEOMETRY.LAYOUT_NODES.get(String(control.name), "")
 			if node_key.is_empty():
 				continue
-			_rects[node_key] = Rect2(control.position + origin, control.size)
+			_base_rects[node_key] = Rect2(control.position + origin, control.size)
 		if hide_layout:
 			layout.visible = false
+	_apply_layout()
 	queue_redraw()
+
+
+func apply_stage_layout(value: Vector2) -> void:
+	## Largeur logique étendue (mobile 20:9) : le groupe de boutons de droite
+	## suit le bord droit, Records reste ancré à gauche.
+	_ensure_base_rects()
+	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
+	_apply_layout()
+	queue_redraw()
+
+
+func _ensure_base_rects() -> void:
+	## Un appel direct à `apply_stage_layout()` sans `sync_main_menu_layout()`
+	## doit partir de la géométrie JSON, jamais d'un dictionnaire vide.
+	if not _base_rects.is_empty():
+		return
+	for button in GEOMETRY.BUTTONS:
+		var key := str(button["key"])
+		_base_rects[key] = GEOMETRY.rect_for(key)
+
+
+func _apply_layout() -> void:
+	_rects.clear()
+	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+	for key in _base_rects:
+		var rect: Rect2 = _base_rects[key]
+		if str(key) != "records":
+			rect.position.x += extra
+		_rects[key] = rect
 
 
 func _rect_for(key: String) -> Rect2:
 	if _rects.has(key):
 		return _rects[key] as Rect2
+	if _base_rects.has(key):
+		return _base_rects[key] as Rect2
 	return GEOMETRY.rect_for(key)
 
 
@@ -88,6 +122,8 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
+	_ensure_base_rects()
+	_apply_layout()
 	if Engine.is_editor_hint():
 		## Aperçu du layout : image fixe, la souris reste aux zones éditables.
 		## Localizer n'est pas un autoload @tool : ne pas le toucher ici.
@@ -151,7 +187,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var target = draw_target if draw_target != null else self
-	SKIN.draw(target, state, _hover_key, notice, _status_timer > 0.0, _all_rects())
+	SKIN.draw(target, state, _hover_key, notice, _status_timer > 0.0, _all_rects(),
+		stage_size)
 	# Infobulle au survol uniquement : les rendus de référence sans survol
 	# restent identiques au pixel près.
 	if draw_target == null and not render_mode and not _hover_key.is_empty():
@@ -159,7 +196,7 @@ func _draw() -> void:
 		if not tip.is_empty():
 			var anchor := _rect_for(_hover_key)
 			if anchor.size.x > 0.0:
-				UX_KIT.draw_tooltip(self, anchor, tip, Vector2(App.STAGE_SIZE))
+				UX_KIT.draw_tooltip(self, anchor, tip, stage_size)
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -18,6 +18,8 @@ signal back_requested
 var back_rect := GEOMETRY.back_rect()
 var label_rect := GEOMETRY.back_label_rect()
 var icon_rect := GEOMETRY.icon_rect()
+var _base_icon_rect := GEOMETRY.icon_rect()
+var stage_size := Vector2(App.STAGE_SIZE)
 var draw_target = null
 
 
@@ -28,7 +30,7 @@ func sync_details_layout(layout: Node, hide_layout: bool = true) -> void:
 	## On repart toujours du JSON pour ne pas garder les rectangles d'un
 	## autre écran, puis le libellé suit le rectangle réel de la flèche.
 	back_rect = GEOMETRY.back_rect()
-	icon_rect = GEOMETRY.icon_rect()
+	_base_icon_rect = GEOMETRY.icon_rect()
 	if layout != null:
 		var origin := Vector2.ZERO
 		if layout is Control:
@@ -40,11 +42,26 @@ func sync_details_layout(layout: Node, hide_layout: bool = true) -> void:
 			var rect := Rect2(control.position + origin, control.size)
 			match String(control.name):
 				"BACK_RECT": back_rect = rect
-				"ICON_RECT": icon_rect = rect
+				"ICON_RECT": _base_icon_rect = rect
 		if hide_layout:
 			layout.visible = false
 	label_rect = GEOMETRY.back_label_rect(back_rect)
+	_apply_layout()
 	queue_redraw()
+
+
+func apply_stage_layout(value: Vector2) -> void:
+	## Largeur logique étendue (mobile 20:9) : la fiche et le retour restent à
+	## gauche, l'icône de retour s'ancre au bord droit.
+	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
+	_apply_layout()
+	queue_redraw()
+
+
+func _apply_layout() -> void:
+	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+	icon_rect = Rect2(_base_icon_rect.position + Vector2(extra, 0.0),
+		_base_icon_rect.size)
 
 
 ## Fiche construite par PlanetDetails : nom, danger, ennemis, équipage.

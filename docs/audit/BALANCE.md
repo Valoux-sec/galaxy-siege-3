@@ -80,8 +80,9 @@ référence et les validations impossibles dans cet environnement.
 **Windows :** pas de crash observé pendant les lancements de validation, les
 captures et l'audit. Les **14 suites** passent (**3 744 contrôles**, 0 échec),
 l'audit des niveaux est propre (**128/128**, 1 408 contrôles) et la comparaison
-visuelle stricte donne **11/11** (`ok`/`rawOk`), dont 1 écart connu sur le
-hangar (coins vifs). `--verify-game`,
+visuelle stricte donne **11/11** (`ok`/`rawOk`), dont 6 écarts connus bornés
+(coins vifs sur hangar, boutique, records, trophées et menu principal, plus
+`level1`). `--verify-game`,
 `--verify-audio` et `--verify-enemies` ne laissent plus d'instance ObjectDB,
 de RID ni de ressource à la sortie.
 
@@ -108,7 +109,7 @@ appareil n'a été connecté.
 | Écarts importants traités ou documentés | **Oui** ; services Google Play et Android réel documentés |
 | 128 niveaux revérifiés | **Oui automatisé** (1 408 contrôles), pas manuellement |
 | Suites logiques | **14 suites, 3 744 contrôles, 0 échec** |
-| Comparaison visuelle | **11/11**, `ok` et `rawOk`, 1 écart connu (hangar, coins vifs), garde-fou automatique |
+| Comparaison visuelle | **11/11**, `ok` et `rawOk`, 6 écarts connus bornés (hangar, boutique, records, trophées, menu principal, `level1`), garde-fou automatique |
 | Versions Windows/Android retestées | Windows **oui** (release 15 déc.) ; Android **statique seulement** |
 | Aucun défaut bloquant connu | **Aucun P0 Windows** ; Android inconnu |
 | Documentation à jour | **Oui**, contrôlée par `tools/check_docs.py` |

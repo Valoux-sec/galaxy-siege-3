@@ -15,6 +15,9 @@ const SAFE_AREA_POLL_INTERVAL := 0.5
 
 const SAVE_PATH := ShipState.PROFILE_PATH
 const HANGAR_BACKGROUND_PATH := "res://assets/sprites/backgroundhangar.png"
+## Fond 3x (4032 x 2268) : le portail Faille couvre tout le stage en 1080p,
+## 1440p et 4K, donc la version d'origine serait toujours agrandie.
+const HANGAR_BACKGROUND_HD_PATH := "res://assets/sprites/hd/backgroundhangar_hd.webp"
 
 ## Barre haute : mêmes zones que le hangar, titre à la place du stock.
 const TITLE_RECT := Rect2(20, 10, 160, 28)
@@ -99,7 +102,11 @@ func _build() -> void:
 	# tout le portail (bug visible uniquement au rendu, pas dans les tests).
 	background.show_behind_parent = true
 	add_child(background)
-	_background_texture = App.load_texture(HANGAR_BACKGROUND_PATH)
+	var backdrop := App.backdrop_source(HANGAR_BACKGROUND_PATH,
+		HANGAR_BACKGROUND_HD_PATH, 2.0)
+	_background_texture = backdrop.get("texture") as Texture2D
+	if bool(backdrop.get("hd", false)):
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_stage = Control.new()
 	_stage.name = "FarmStage"
 	_stage.custom_minimum_size = Vector2(App.STAGE_SIZE)

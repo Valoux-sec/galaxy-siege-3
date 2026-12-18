@@ -110,6 +110,10 @@ fi
 
 echo
 echo "===== Garde-fou visuel ====="
+if ! python "$ROOT/tools/check_visual_guard.py" --self-test; then
+	echo "ÉCHEC : auto-test du garde-fou visuel." >&2
+	exit 1
+fi
 if ! python "$ROOT/tools/check_visual_guard.py"; then
 	echo "ÉCHEC : le rapport visuel manque, vieillit ou sort des seuils." >&2
 	exit 1

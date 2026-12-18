@@ -9,13 +9,15 @@
 const GEOMETRY := preload("res://scripts/menu/winroom_geometry.gd")
 
 
-static func draw(overlay: Control, hover_close: bool) -> void:
+static func draw(overlay: Control, hover_close: bool,
+		close_rect: Rect2 = Rect2(), text_x: float = 0.0) -> void:
 	var font := HangarAssets.font()
 	for entry in GEOMETRY.TEXTS:
-		overlay.draw_string(font, Vector2(GEOMETRY.TEXT_X, float(entry["y"])),
+		overlay.draw_string(font, Vector2(text_x, float(entry["y"])),
 			DataStore.get_text(str(entry["key"]), "default"),
 			HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.TEXT_WIDTH,
 			int(entry["size"]), entry["color"] as Color)
 	if hover_close:
-		overlay.draw_circle(GEOMETRY.close_rect().get_center(),
+		var rect := close_rect if close_rect.size.x > 0.0 else GEOMETRY.close_rect()
+		overlay.draw_circle(rect.get_center(),
 			GEOMETRY.CLOSE_HALO_RADIUS, GEOMETRY.CLOSE_HALO_COLOR)

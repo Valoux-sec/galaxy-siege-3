@@ -68,6 +68,20 @@ static var ENGINEERS_POSITION := GEOMETRY.engineers_position()
 static var DESC_PANEL_POSITION := GEOMETRY.desc_panel_position()
 static var DESC_PORTRAIT_POSITION := GEOMETRY.desc_portrait_position()
 
+var _base_add_rects := GEOMETRY.ADD_RECTS.duplicate()
+var _base_remove_rects := GEOMETRY.REMOVE_RECTS.duplicate()
+var _base_shop_rects := GEOMETRY.SHOP_RECTS.duplicate()
+var _base_ok_rect := GEOMETRY.ok_rect()
+var _base_back_rect := GEOMETRY.back_rect()
+var _base_preview_position := GEOMETRY.preview_position()
+var _base_message_position := GEOMETRY.message_position()
+var _base_engineers_position := GEOMETRY.engineers_position()
+var _base_desc_panel_position := GEOMETRY.desc_panel_position()
+var _base_desc_portrait_position := GEOMETRY.desc_portrait_position()
+var stage_size := Vector2(App.STAGE_SIZE)
+var layout_offset := Vector2.ZERO
+var right_offset := Vector2.ZERO
+
 
 func sync_craft_layout(layout: Node, hide_layout: bool = true) -> void:
 	## Les zones viennent des nœuds du layout de la scène : l'éditeur les
@@ -75,37 +89,92 @@ func sync_craft_layout(layout: Node, hide_layout: bool = true) -> void:
 	## Les boutons couleur sont un nœud par famille ("AddR", "RemoveR",
 	## "ShopR") et par couleur (G, R, B). Sans nœuds (tests, captures), les
 	## valeurs de la géométrie restent.
-	if layout == null:
-		return
-	var origin := Vector2.ZERO
-	if layout is Control:
-		origin = (layout as Control).position
-	for value in layout.get_children():
-		var control := value as Control
-		if control == null:
-			continue
-		var rect := Rect2(control.position + origin, control.size)
-		var name := String(control.name)
-		match name:
-			"OK": OK_RECT = rect
-			"Back": BACK_RECT = rect
-			"PreviewCenter": PREVIEW_POSITION = rect.get_center()
-			"Message": MESSAGE_POSITION = rect.get_center()
-			"Engineers": ENGINEERS_POSITION = rect.get_center()
-			"DescPanel": DESC_PANEL_POSITION = rect.get_center()
-			"DescPortrait": DESC_PORTRAIT_POSITION = rect.get_center()
-			"AddG": ADD_RECTS["G"] = rect
-			"AddR": ADD_RECTS["R"] = rect
-			"AddB": ADD_RECTS["B"] = rect
-			"RemoveG": REMOVE_RECTS["G"] = rect
-			"RemoveR": REMOVE_RECTS["R"] = rect
-			"RemoveB": REMOVE_RECTS["B"] = rect
-			"ShopG": SHOP_RECTS["G"] = rect
-			"ShopR": SHOP_RECTS["R"] = rect
-			"ShopB": SHOP_RECTS["B"] = rect
-	if hide_layout:
-		layout.visible = false
+	_base_add_rects = GEOMETRY.ADD_RECTS.duplicate()
+	_base_remove_rects = GEOMETRY.REMOVE_RECTS.duplicate()
+	_base_shop_rects = GEOMETRY.SHOP_RECTS.duplicate()
+	_base_ok_rect = GEOMETRY.ok_rect()
+	_base_back_rect = GEOMETRY.back_rect()
+	_base_preview_position = GEOMETRY.preview_position()
+	_base_message_position = GEOMETRY.message_position()
+	_base_engineers_position = GEOMETRY.engineers_position()
+	_base_desc_panel_position = GEOMETRY.desc_panel_position()
+	_base_desc_portrait_position = GEOMETRY.desc_portrait_position()
+	if layout != null:
+		var origin := Vector2.ZERO
+		if layout is Control:
+			origin = (layout as Control).position
+		for value in layout.get_children():
+			var control := value as Control
+			if control == null:
+				continue
+			var rect := Rect2(control.position + origin, control.size)
+			var name := String(control.name)
+			match name:
+				"OK": _base_ok_rect = rect
+				"Back": _base_back_rect = rect
+				"PreviewCenter": _base_preview_position = rect.get_center()
+				"Message": _base_message_position = rect.get_center()
+				"Engineers": _base_engineers_position = rect.get_center()
+				"DescPanel": _base_desc_panel_position = rect.get_center()
+				"DescPortrait": _base_desc_portrait_position = rect.get_center()
+				"AddG": _base_add_rects["G"] = rect
+				"AddR": _base_add_rects["R"] = rect
+				"AddB": _base_add_rects["B"] = rect
+				"RemoveG": _base_remove_rects["G"] = rect
+				"RemoveR": _base_remove_rects["R"] = rect
+				"RemoveB": _base_remove_rects["B"] = rect
+				"ShopG": _base_shop_rects["G"] = rect
+				"ShopR": _base_shop_rects["R"] = rect
+				"ShopB": _base_shop_rects["B"] = rect
+		if hide_layout:
+			layout.visible = false
+	_apply_layout()
 	queue_redraw()
+
+
+func apply_stage_layout(value: Vector2) -> void:
+	## Largeur logique étendue (mobile 20:9) : plateforme, aperçu et
+	## description suivent la gouttière ; colonne d'ajout et commandes
+	## s'ancrent au bord droit.
+	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
+	_apply_layout()
+	queue_redraw()
+
+
+func _apply_layout() -> void:
+	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
+	var gutter := extra * 0.5
+	layout_offset = Vector2(gutter, 0.0)
+	right_offset = Vector2(extra, 0.0)
+	for color in GEOMETRY.ROW_ORDER:
+		ADD_RECTS[color] = _shift_rect(_base_add_rects[color], extra)
+		REMOVE_RECTS[color] = _shift_rect(_base_remove_rects[color], gutter)
+		SHOP_RECTS[color] = _shift_rect(_base_shop_rects[color], extra)
+	OK_RECT = _shift_rect(_base_ok_rect, extra)
+	BACK_RECT = _shift_rect(_base_back_rect, extra)
+	PREVIEW_POSITION = _base_preview_position + layout_offset
+	MESSAGE_POSITION = _base_message_position + layout_offset
+	ENGINEERS_POSITION = _base_engineers_position + layout_offset
+	DESC_PANEL_POSITION = _base_desc_panel_position + layout_offset
+	DESC_PORTRAIT_POSITION = _base_desc_portrait_position + layout_offset
+
+
+static func _shift_rect(rect: Rect2, dx: float) -> Rect2:
+	return Rect2(rect.position + Vector2(dx, 0.0), rect.size)
+
+
+func _hover_rect(key: String) -> Rect2:
+	if key == "ok":
+		return OK_RECT
+	if key == "back":
+		return BACK_RECT
+	if key.begins_with(GEOMETRY.PREFIX_ADD):
+		return ADD_RECTS.get(key.trim_prefix(GEOMETRY.PREFIX_ADD), Rect2())
+	if key.begins_with(GEOMETRY.PREFIX_REMOVE):
+		return REMOVE_RECTS.get(key.trim_prefix(GEOMETRY.PREFIX_REMOVE), Rect2())
+	if key.begins_with(GEOMETRY.PREFIX_SHOP):
+		return SHOP_RECTS.get(key.trim_prefix(GEOMETRY.PREFIX_SHOP), Rect2())
+	return Rect2()
 
 
 var state: ShipState = null
@@ -129,6 +198,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	apply_stage_layout(Vector2(App.STAGE_SIZE))
 	set_process(true)
 	queue_redraw()
 
@@ -334,7 +404,8 @@ func _draw() -> void:
 	## Tout le dessin est dans `craft_skin.gd` : on lui passe les valeurs
 	## calculées ici (règles de l original), jamais du calcul implicite.
 	SKIN.draw(self, state, preview_module(), _remaining_values(),
-		_allocated_values(), total(), _alert_timer, _error_text(), _fly_texts, _hover_key)
+		_allocated_values(), total(), _alert_timer, _error_text(), _fly_texts, _hover_key,
+		layout_offset, right_offset, _hover_rect(_hover_key))
 
 
 func preview_range_radius(range_value: float) -> float:

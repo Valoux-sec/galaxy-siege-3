@@ -574,6 +574,15 @@ Passe complète (`tools/build_hd_sprites.py`, manifeste `manifest-sprites.json`)
 153 textures, 284 images, zoom 2× à 8×, 9,3 Mo. Elle couvre l'interface, les
 décors, le terrain, les effets, les icônes, les planètes et les scènes SWF.
 Les boutons (`hd_buttons`) et les polices bitmap 15/16 restent hors passe.
+La passe `tools/square_ui_corners.py` (17 décembre 2026) remplace les coins
+arrondis par des coins vifs sur 21 images HD (10 dans `hd`, 11 dans
+`hd_buttons`) : panneaux, cadres, portraits et boutons de la boutique, de
+l'atelier, de records, des trophées, de la winroom, de la carte et des
+détails. Les panneaux à contour noir sont reconstruits par joint en onglet
+masqué par le contour extérieur érodé : les barres du panneau de stock
+deviennent rectangulaires, et les arcs jaunes, la fenêtre de portrait et le
+hublot du panneau de description restent intacts. Elle met à jour `sha256`
+et `outputSize` dans les deux manifestes.
 
 Les tourelles sans PNG fourni sont composées à 8× (`TextureGenerator.HD_GUN_SCALE`) :
 Riffle 6-20, ALIENGUN 6-10, Laser 11-20, Plasma 1-10 et Arme artisanale 1-38.

@@ -18,8 +18,8 @@ const TEXTS := [
 	{"key": "THANKSFP", "y": 444.0, "size": 11, "color": Color(0.72, 0.84, 0.92, 0.82)},
 ]
 
-## Toutes les lignes sont centrées sur la largeur du scène.
-const TEXT_X := 0.0
+## Toutes les lignes sont centrées sur la largeur du scène d'origine (820 px),
+## puis décalées avec le décor sur une largeur logique étendue.
 const TEXT_WIDTH := 820.0
 
 ## Halo de survol du bouton fermer.

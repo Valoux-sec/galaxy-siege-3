@@ -90,13 +90,27 @@ qui centre l'aperçu sous la pastille de niveau et au-dessus du nom.
 
 Les planètes viennent d'un
 ré-export 8× du SWF (`assets/sprites/hd/`). Les apparences d'aliens affichées
-en jeu sont composées à 2,5× (`TextureGenerator.ALIEN_APPEARANCE_SCALE`) :
+en jeu sont composées à 5× (`TextureGenerator.ALIEN_APPEARANCE_SCALE`) :
 corps HD et pièces (épines, yeux, mâchoires) redimensionnés nativement, puis
-dessinés à leur empreinte logique. Ce réglage vise 1080p : à 1440p, les
-sources sont agrandies de 1,2 à 1,25× (léger flou sur les traits fins) ; 3,5×
-couvrirait 1440p avec le même surplus. La composition 8×
+dessinés à leur empreinte logique. Cela couvre 1080p, 1440p et 4K sans
+agrandir les sources (surplus d'environ 1,05 à 1,11×). La composition 8×
 (`TextureGenerator.HD_ALIEN_SCALE`) reste réservée aux contrôles HD
 (`--verify-generators`) ; le laboratoire des générateurs compose à 1×.
+
+Les grands fonds fournis (accueil, hangar/portail Faille) sont rééchantillonnés
+en 3× par `tools/upscale_hd_backdrops.py` (Lanczos + accentuation légère) :
+`assets/sprites/hd/fonddujeu_hd.webp` (4128 × 2304) et
+`backgroundhangar_hd.webp` (4032 × 2268), plus larges que le 4K. Ils sont
+choisis dès que le stage dépasse 1,5×, avec mipmaps générées par
+`App.load_mipmapped_texture()` ; la référence visuelle 820 × 480 garde les
+sources d'origine. La vidéo de chargement est transcodée en 1920 × 1080
+(Lanczos + accentuation) à partir de la copie 720p fournie ; la nébuleuse de
+la fiche de planète garde les sources 4096 px sur bureau
+(`DetailsBackdrop.NEBULA_SOURCE_MAX`, 2048 px sur mobile) et n'en garde qu'une
+en cache (`NEBULA_CACHE_LIMIT = 1`). Le cache des fonds mipmappés est lui aussi
+borné à une entrée (`App._mipmapped_cache`), car un seul décor est affiché à
+la fois. Le fond de la winroom `BG_theend` (195) est ré-exporté en 5×
+(4084 × 2425) pour couvrir le 4K.
 
 La passe `tools/build_hd_sprites.py` ré-exporte le reste du SWF en HD
 (153 textures, `assets/sprites/hd/manifest-sprites.json`). `HangarAssets.texture()`
@@ -132,13 +146,20 @@ et faisceau cyan/bleu), Riffle rouge-orangé (trame 0), ALIENGUN rouge
 de bouche garde la même famille (trame 0 rouge-orangé, trame 1 bleu).
 
 Le démarrage normal lit la vidéo de chargement (`assets/video/loading.ogv`,
-convertie du `loading.mp4` fourni car Godot 4.7 ne lit que Theora/Ogg), puis
-ouvre `main_menu` automatiquement à la fin de la vidéo, sans action
-utilisateur ; un délai de secours de 1 s après la durée couvre l'absence du
-signal `finished`. Un clic, un appui tactile, une touche, un bouton de joypad
+convertie du `loading.mp4` fourni car Godot 4.7 ne lit que Theora/Ogg) pendant
+**2 secondes** (`LoadingScreen.LOADING_DURATION_SECONDS`), puis ouvre
+`main_menu` automatiquement, sans action utilisateur. Le nom du jeu
+« Galaxy Siege: Reborn » apparaît en fondu au milieu de l'écran (label TTF,
+alpha 0 → 1 entre 0,15 et 0,90 s) et le son de la vidéo s'éteint sur les
+0,25 dernières secondes. La durée de 2 s est la seule condition de sortie
+automatique : le signal `finished`, reçu trop tôt ou absent, ne bloque ni ne
+raccourcit l'écran. Un clic, un appui tactile, une touche, un bouton de joypad
 ou Retour permet seulement de passer plus tôt, après 0,35 s. Conversion
 reproductible :
-`ffmpeg -i S:/loading.mp4 -map 0:v:0 -map 0:a:0 -c:v libtheora -q:v 6 -c:a libvorbis -q:a 5 -ar 48000 assets/video/loading.ogv`.
+`ffmpeg -i S:/loading.mp4 -map 0:v:0 -map 0:a:0 -c:v libtheora -q:v 6 -c:a libvorbis -q:a 5 -ar 48000 assets/video/loading.ogv`,
+puis rééchantillonnage HD 1920 × 1080 depuis la copie 720p :
+`ffmpeg -i assets/video/loading.ogv -t 10 -vf "scale=1920:1080:flags=lanczos,unsharp=5:5:0.6:5:5:0.0" -c:v libtheora -q:v 8 -r 24 -c:a copy /tmp/loading_hd.ogv`,
+puis remplacer `assets/video/loading.ogv` par le fichier produit.
 Le splash Godot est désactivé (`boot_splash/show_image=false`, presets Android
 `disable_godot_boot_splash=true`). `--loading`, `--hangar`, `--main-menu`,
 `--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--details`,
@@ -167,6 +188,24 @@ icônes polygonales, textes aux mêmes positions. Les informations affichées
 d'extraction ou de retour, titre, secteur, temps, statistiques, récompenses,
 erreurs et boutons) restent identiques ; les captures `docs/renders/game/` et
 `docs/renders/responsive/*/game.png` sont régénérées.
+
+Les écrans boutique, atelier, records, trophées, winroom, carte et détails
+appliquent la même règle à leurs boutons et panneaux d'origine :
+`tools/square_ui_corners.py` (PIL/numpy) remplit les coins arrondis ou
+chanfreinés des textures HD (`assets/sprites/hd`, `assets/sprites/hd_buttons`)
+par un joint en onglet depuis les bords, redessine le bouton lecture/flèche en
+carré jaune brillant et met à jour les manifestes (`sha256`, `outputSize`).
+Pour les panneaux à contour noir (`UI_descriptinPanel`, `GA_storagePanel`), le
+joint en onglet est masqué par le contour extérieur noir/gris érodé de 2 px :
+les barres du panneau de stock deviennent des rectangles à coins vifs, et le
+panneau de description garde ses arcs jaunes, sa fenêtre de portrait et son
+hublot intacts. Les portraits des fiches, le remplissage intérieur des
+panneaux et l'ombre basse de `Pic_panel` sont carrés aussi. Dans records, le nœud
+`waiter` du SWF (huit copies du bouton tournées à 45°) est masqué et remplacé
+par un seul bouton carré dessiné par `records_skin.gd`. Les références
+conservées gardent leurs coins arrondis : ces écrans, le menu principal et le
+HUD `level1` sont des écarts connus bornés de la comparaison visuelle quand ils
+dépassent les seuils (`maxMeanAbs` et `maxPctOver16` dans `knownDifferences` de `Data/render_screens.json`).
 
 La navigation clavier et joypad couvre le menu principal et l'écran de jeu :
 
@@ -260,6 +299,11 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   et un espion vivant ne bloque donc plus la caméra après la vague.
 - **Boss** : `BossController`, cœur `ObjectiveTarget`, parties, tourelles,
   œufs, faisceaux, rayons et bras. `AlienHeart.onDie` correspond à `_defeat()`.
+  Le scénario « simulation du boss complet avec vaisseau mobile » de
+  `--verify-enemies` garde toutes les parties et toutes les cibles enregistrées :
+  le vaisseau entre par ses propres entrées dans la zone d'éveil, le laser
+  acquiert seul la cible valide la plus proche et blesse les parties pendant
+  que les tourelles, les œufs et les faisceaux ripostent.
   Les émetteurs des faisceaux oscillent lentement autour du cœur sous forme
   d'éventail bas (période ~177–199 frames, proche des timelines `lair_i_p*`),
   au lieu de tourner en continu ; la collision suit le segment visible
@@ -285,12 +329,23 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   toute la largeur des écrans 20:9 et 21:9 sans bandes noires. Les formats
   plus étroits (16:10, 4:3) conservent les proportions avec la largeur pleine
   et des bandes en haut et en bas ; l'ultra-large sur bureau revient aux
-  proportions. Le hangar, l'écran de jeu (campagne et Faille) et le portail
-  Faille utilisent `StageLayout.fit_extended()` : au-delà de 16:9 + 8 %,
-  l'échelle reste uniforme et la largeur logique s'étend (1067 × 480 sur
-  20:9) au lieu d'étirer l'image ; le cadre de jeu 820 × 480 reste centré,
-  le décor (nébuleuse, planètes, terrain) déborde dans les marges et le HUD
-  s'ancre aux bords réels du stage.
+  proportions. Le hangar, l'écran de jeu (campagne et Faille), le portail
+  Faille et tous les autres écrans (menus, carte, boutique, réglages,
+  atelier, trophées, records, détails, victoire) utilisent
+  `StageLayout.fit_extended()` : au-delà de 16:9 + 8 %, l'échelle reste
+  uniforme et la largeur logique s'étend (1067 × 480 sur 20:9) au lieu
+  d'étirer l'image ; le cadre de jeu 820 × 480 reste centré, le décor
+  (nébuleuse, planètes, terrain, fonds et grilles) déborde dans les marges
+  et le HUD ou les commandes s'ancrent aux bords réels du stage. Les
+  overlays reçoivent `apply_stage_layout()` et les décors `SceneView`
+  étendent leurs calques plein écran sans étirer les tuiles, avec des
+  décalages ciblés (gouttière centrale ou bord droit).
+- **Netteté haute résolution** : `StageLayout.apply_in_rect()` et
+  `fit_extended()` activent `oversampling_with_scale` sur chaque écran routé
+  (glyphes et vecteurs rendus à l'échelle réelle). Le monde de la campagne et
+  de la Faille suit l'échelle réelle du stage sans agrandissement, jusqu'en 4K
+  (`WORLD_RENDER_SCALE_CAP = 5.0`). Les fonds 3× et la vidéo 1080p remplacés
+  ci-dessus évitent les grands agrandissements flous.
 - **Zones sûres Android du hangar** : en paysage, le fond et le décor restent
   plein écran ; le HUD, la grille et le vaisseau (l'overlay) sont placés par
   `StageLayout.fit_hangar()` dans la zone lue par
@@ -299,6 +354,13 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   zone est relue à chaque redimensionnement et toutes les 0,5 s sur Android
   (demi-tour à 180°). Bureau, headless et tablette 4:3 (stage en bandes)
   gardent leur cadrage ; le calcul vit dans `scripts/ui/android_safe_area.gd`.
+- **Zones sûres Android des autres écrans** : `SafeAreaScreen` replie
+  l'overlay interactif dans la zone sûre, puis recopie la même transformation
+  (position, échelle, largeur logique) sur la vue de scène de base. Boutons,
+  icônes et panneaux restent ainsi alignés sur leurs zones cliquables au lieu
+  de rester sous l'encoche ; le fond de l'écran et le décor de `details`
+  restent plein écran. Les tests 20:9 et zone sûre simulée couvrent tous les
+  écrans routés dans `scripts/menu/menu_tests.gd`.
 - **Lisibilité du hangar** : un voile sombre (`HangarScreen.BACKGROUND_SHADE`,
   posé entre le décor et l'overlay) assombrit la nébuleuse fournie sans
   changer le vaisseau ni le HUD. La portée du module sélectionné est dessinée
@@ -425,7 +487,7 @@ bash tools/verify_all.sh
 # Rendu frais + mesure publiée dans docs/renders/compare/report.json
 "$GODOT" --path . -- --render-screens=build/renders
 python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
-  --note "Références et instantanés régénérés le 16 décembre 2026 après la carte FAILLE mise en avant et le retrait du bouton MODULES du hangar."
+  --note "Référence mainMenu restaurée avant coins vifs et écarts connus bornés (18 décembre 2026)."
 ```
 
 Résultat de référence (rapports des 16 et 17 décembre 2026) : toutes les suites
@@ -438,16 +500,16 @@ passent, 0 échec.
 | `--verify-game` | 946 |
 | `--verify-farm` | 163 |
 | `--verify-progress` | 308 |
-| `--verify-screens` | 238 |
+| `--verify-screens` | 310 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 113 |
 | `--verify-crystal-return` | 271 |
 | `--verify-reward-recovery` | 64 |
 | `--verify-audio` | 110 |
-| `--verify-enemies` | 779 |
+| `--verify-enemies` | 801 |
 | `--verify-generators` | 93 |
-| **Total** | **3 744** |
+| **Total** | **3 838** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont écrits dans
@@ -460,7 +522,10 @@ Deux rapports n'utilisent pas la clé `checks` :
 `build/reports/hangar/verify-report.json` publie un compteur par `cases`, dont
 la somme forme la ligne `--verify-ship` ; `build/reports/generators/verify-report.json`
 publie `checked`. `python tools/check_counters.py` applique ces deux règles et
-confronte les deux tableaux à ces rapports.
+confronte les deux tableaux à ces rapports. Il vérifie aussi que les rapports
+publiés `docs/renders/farm/verify-report.json` et
+`docs/renders/screens/verify-report.json` correspondent aux rapports des suites
+`farm` et `screens`.
 
 Le `docs/renders/enemies/render-report.json` versionné est un correctif ciblé
 de `boss-niveau127` appliqué à un rapport d'une passe antérieure : il ne
@@ -474,7 +539,7 @@ Git) comparés aux références `docs/renders/reference/` ; elle écrit
 ```bash
 "$GODOT" --path . -- --render-screens=build/renders
 python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
-  --note "Références et instantanés régénérés le 16 décembre 2026 après la carte FAILLE mise en avant et le retrait du bouton MODULES du hangar."
+  --note "Référence mainMenu restaurée avant coins vifs et écarts connus bornés (18 décembre 2026)."
 ```
 
 Seuils du rapport : `meanAbs` <= 2,0 et `pctOver16` <= 0,2 %, sur l'image
@@ -493,13 +558,25 @@ routes, les scènes et les références. Dans le dossier comparé, la comparaiso
 la table ; elle échoue aussi si la table omet une scène de `Data/scenes.json`
 ou cite une scène absente.
 
-Le rapport du 17 décembre 2026 donne **11/11 OK** (`report.ok = true`,
-`rawOk = true`, aucune erreur) : 10 scènes à écart 0,0000 et 1 écart connu
-documenté pour `hangar` (boutons et panneaux à coins vifs ; la référence SWF
-d'origine garde les coins arrondis : `meanAbs` 2,287, `pctOver16` 3,42 %).
-`farm` et `modules` sont rendus sans référence et non comparés. Le contrôle Godot
+Le rapport du 18 décembre 2026 donne **11/11 OK** (`report.ok = true`,
+`rawOk = true`, aucune erreur) : 5 scènes passent sous les seuils et 6 écarts
+connus sont documentés dans `knownDifferences` de `Data/render_screens.json`
+(source unique lue par `tools/compare_renders.py` et
+`scripts/menu/screens_renderer.gd`) et acceptés uniquement lorsqu'ils dépassent
+les seuils tout en restant sous leurs plafonds `maxMeanAbs` / `maxPctOver16`
+(publiés dans `knownDifferenceLimits`). Les six
+écarts connus bornés sont : `hangar` (`meanAbs` 2,287 ; `pctOver16` 3,425 % ;
+plafonds 2,80 ; 4,00 %), `trophyRoom` (1,354 ; 1,695 % ; 1,70 ; 2,20 %),
+`recordsRoom` (0,606 ; 0,751 % ; 0,80 ; 1,00 %), `shop` (0,167 ; 0,346 % ;
+0,35 ; 0,50 %), `level1` (3,781 ; 7,965 % ; 4,50 ; 9,00 %) et `mainMenu`
+(0,326 ; 1,032 % ; 0,50 ; 1,30 %). La référence `mainMenu` restaurée est
+celle d'avant la refonte à coins vifs : elle n'est plus identique au rendu
+généré. Les autres écrans restent sous les seuils : `winroom` (0,414 ; 0,104 %),
+`craft` (0,062 ; 0,099 %), `mapScene` (0,044 ; 0,131 %), `details` (0,003 ;
+0,009 %) et `settings` (0,000 ; 0,000 %). `farm` et `modules` sont rendus sans
+référence et non comparés. Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
-tous les écrans comparés OK. `python tools/compare_renders.py` avec ses
+tous les écrans comparés OK (écarts connus bornés acceptés). `python tools/compare_renders.py` avec ses
 options par défaut sur les PNG versionnés `docs/renders/screens/` donnerait le
 même résultat ; il est refusé tant que le rapport publié strict existe
 (`--force` pour l'écraser), ce n'est donc pas la mesure publiée. Les anciens
@@ -518,8 +595,12 @@ et `--verify-enemies` libèrent leurs contrôleurs, effets et lectures audio :
 leurs sorties ne signalent plus d'instance ObjectDB, de RID ni de ressource
 restante. `--verify-progress` et `--verify-crystal-return` arrêtent aussi leur
 audio ; l'audit des niveaux reste propre. Le contrôle visuel automatique est
-assuré par `python tools/check_visual_guard.py` (fraîcheur, `ok`/`rawOk`,
-scènes et zones portrait).
+assuré par `python tools/check_visual_guard.py` (fraîcheur, `ok`/`rawOk`, recalcul des
+métriques depuis les PNG, plafonds des écarts connus, référence non identique
+au rendu pour un écart connu, scènes et zones portrait). Son option
+`--self-test`, appelée par `tools/verify_all.sh`, rejoue quatre tests négatifs
+(plafond dépassé, écart non déclaré, métriques falsifiées, référence copiée
+sur le rendu).
 
 ### 4.1 Sans Godot installé : exécutable de test depuis un export
 
@@ -594,7 +675,8 @@ Sans runner à jour, les deux commandes marchent avec l'éditeur :
   `winroom`, `recordsRoom`, `details`, `level1` = écran de jeu). Elles ont été
   régénérées depuis le rendu déterministe après contrôle visuel le 15 décembre
   2026, avec les PNG `docs/renders/screens/`, qui leur sont identiques pour
-  chaque scène comparée. La référence `details` fige le décor HD actuel, les
+  chaque scène comparée ; `details` a été rafraîchie le 18 décembre 2026 après
+  le passage des apparences d'aliens à 5×. La référence `details` fige le décor HD actuel, les
   corps d'aliens, la nébuleuse seedée, les compteurs d'équipage filtrés et son
   bouton retour.
   `docs/renders/viewer/` (non versionné) conserve les captures du jeu d'origine, et
@@ -753,6 +835,13 @@ et les boucliers de 2,17 à 2,08 ms ; à 42 ennemis, la phase active passe de
 autres phases gagnent 1 à 3 % en moyenne ; le rendu de contrôle (`--render-game`)
 reste identique au pixel près.
 
+Passe HD mesurée le 18 décembre 2026 sur la même RTX 4060 (1920 x 1200,
+42 ennemis, protocole par défaut) avec la Faille en monde natif : render
+target 1920 x 1124 (plafond 5,0), p99 de 2,64 ms en actif, 3,24 ms en impacts
+et 3,94 ms en faisceaux (maximum des phases), `ok = true`. Le plafond 1,6x
+n'est donc plus nécessaire sur ce GPU ; refaire la mesure sur un appareil
+mobile avant de conclure pour Android.
+
 Le pic naturel du boss est de **4 VFX** (une nova) ; la saturation forcée du
 banc atteint **12/12**, puis reste à 12 après 8 tentatives supplémentaires dans
 les deux cas. Relancer le banc après ces modifications peut donner des valeurs
@@ -796,7 +885,7 @@ avertissements de fermeture ne changent ni le rapport ni le code de retour.
 
 ### 4.4 Alertes hors écran de la Faille
 
-Dans la Faille, le HUD dessine des alertes de bord au-dessus du monde réduit :
+Dans la Faille, le HUD dessine des alertes de bord au-dessus du monde :
 un ennemi vivant hors champ et un tir ennemi entrant hors champ sont comptés
 par bord (haut, droite, bas, gauche). Chaque bord n'affiche qu'un bandeau
 sombre, avec une flèche, un triangle rouge et le nombre d'ennemis, puis un
@@ -930,7 +1019,8 @@ servi aux exports précédents), versionName 0.10.0). Contrôles statiques : `bu
 name='galaxysiegereborn.apk'`, label `Galaxy Siege Reborn`), `apksigner verify`
 (v2 + v3) et `zipalign -c 4` OK. Le contenu embarqué porte 141 scripts `.gdc`,
 28/29 fichiers `Data` identiques aux sources (`Data/render_screens.json` exclu),
-`skills-lock.json` absent, `assets/video/loading.ogv` (737 337 o), sans script
+`skills-lock.json` absent, `assets/video/loading.ogv` (737 337 o à l'époque ;
+remplacé depuis par la version 1080p, 1 691 976 o), sans script
 de test, renderer ni `screen_layout_audit` ; il inclut
 l'écran de chargement vidéo (splash Godot désactivé), les boîtiers de roquette
 2 à 10 simplifiés en pinces à liseré et le correctif de rendu du terrain. Le

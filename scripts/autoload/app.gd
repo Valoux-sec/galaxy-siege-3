@@ -326,6 +326,53 @@ func load_texture(path: String) -> Texture2D:
 	return texture
 
 
+## Cache à une entrée pour les grands fonds mipmappés : un seul décor est
+## affiché à la fois (accueil, hangar ou Faille), donc garder les deux textures
+## 4K en mémoire sur Android ferait ~100 Mo de VRAM inutiles. La texture reste
+## référencée par l'écran tant qu'il vit.
+var _mipmapped_cache: Dictionary = {}
+
+
+func load_mipmapped_texture(path: String) -> Texture2D:
+	## Texture HD avec mipmaps générées sans dépendre du réglage d'import (non
+	## versionné) : les grands fonds réduits en 1080p/4K restent nets et sans
+	## scintillement.
+	if _mipmapped_cache.has(path):
+		return _mipmapped_cache[path] as Texture2D
+	if not ResourceLoader.exists(path):
+		return null
+	var source := load(path) as Texture2D
+	if source == null:
+		return null
+	var image := source.get_image()
+	if image == null or image.is_empty():
+		return source
+	if image.is_compressed():
+		image.decompress()
+	if not image.has_mipmaps():
+		image.generate_mipmaps()
+	var texture := ImageTexture.create_from_image(image)
+	_mipmapped_cache.clear()
+	_mipmapped_cache[path] = texture
+	return texture
+
+
+func backdrop_source(base_path: String, hd_path: String, display_scale: float,
+		min_scale: float = 1.5) -> Dictionary:
+	## Choix unique d'un grand fond : version HD mipmappée dès que l'échelle
+	## d'affichage atteint `min_scale`, sinon source d'origine. `hd` indique à
+	## l'appelant s'il doit activer le filtre LINEAR_WITH_MIPMAPS.
+	var texture: Texture2D = null
+	var use_hd := display_scale >= min_scale and ResourceLoader.exists(hd_path)
+	if use_hd:
+		texture = load_mipmapped_texture(hd_path)
+		if texture == null:
+			use_hd = false
+	if texture == null:
+		texture = load_texture(base_path)
+	return {"texture": texture, "hd": use_hd}
+
+
 func load_image(path: String) -> Image:
 	## Variante Image pour les générateurs qui manipulent les pixels.
 	var texture := load_texture(path)
