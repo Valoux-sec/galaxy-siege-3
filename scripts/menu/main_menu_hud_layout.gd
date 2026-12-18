@@ -1,6 +1,7 @@
 @tool
 extends Control
 const SCENE_VIEW := preload("res://scripts/viewer/scene_view.gd")
+const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 ## Aperçu éditeur de la scène `mainMenu` : dessine le vrai overlay sous
 ## les nœuds du layout, pour que les zones soient éditables à la souris.
 ##
@@ -77,6 +78,10 @@ func _ensure_backdrop() -> void:
 	_backdrop.set("scene_name", "mainMenu")
 	if _backdrop.has_method("set_scene"):
 		_backdrop.call("set_scene", "mainMenu")
+	## Même aperçu que le jeu : fond, logo, vaisseau, anciens boutons rouges
+	## et bouton « Plus de jeux » masqués, nouveaux boutons dessinés.
+	if _backdrop.has_method("set_hidden_animations"):
+		_backdrop.call("set_hidden_animations", GEOMETRY.hidden_animations())
 
 
 func _remove_backdrop() -> void:

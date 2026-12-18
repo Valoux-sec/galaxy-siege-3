@@ -70,14 +70,14 @@ ligne pour ne pas chevaucher la ligne suivante) et compare les dessins des
 bras du grand alien au gabarit brut et aux tirages AS3 au niveau 30, plus un
 rendu synthétique des quatre variantes (plusieurs paires, `enemyHand_1` en
 profondeur 3). Le contrôle multilingue de `--verify-screens` dessine les écrans localisés
-(boutique, records, victoire, HUD, Faille, portail) par leur vrai `_draw()`
+(menu, trophées, boutique, records, victoire, HUD, Faille, portail) par leur vrai `_draw()`
 (victoire comprise via `GameUI._draw()`) et mesure la pause sur ses vrais
 contrôles Godot (`Label`, `Button`, `PanelContainer`, tailles minimales
-combinées), avec les textes réels EN/FR/RU de `Data/ui_texts.json` (133 clés
+combinées), avec les textes réels EN/FR/RU de `Data/ui_texts.json` (134 clés
 par langue), sur un canevas strict : largeur de texte non bornée refusée,
 texte hors cadre ou tronqué refusé, collision de glyphes refusée, sans seuil
 élargi ni locale ignorée. Il exige aussi que chaque écran diffère de
-l'anglais en FR et RU et que les 133 clés soient couvertes dans chaque
+l'anglais en FR et RU et que les 134 clés soient couvertes dans chaque
 langue, avec une recherche bornée par mots : textes émis par les scénarios
 d'écran, et pour les six libellés d'aide ou de repli non affichés aujourd'hui
 (`UI_SHOP_RELEASE_ON_SELL`, `UI_SHOP_EQUIPPED`, `UI_SHOP_DRAG_MODULE`,
@@ -89,8 +89,14 @@ chaque carte visible dessine l'aperçu de son module à l'intérieur de la
 vignette : `ShopSkin.paint_shop` transmet le peintre d'art à `paint_card`,
 qui centre l'aperçu sous la pastille de niveau et au-dessus du nom.
 
-Les planètes viennent d'un
-ré-export 8× du SWF (`assets/sprites/hd/`). Les apparences d'aliens affichées
+Les planètes de la carte et de la fiche (`Pic_mapStar`) viennent d'un
+ré-export 8× du SWF (`assets/sprites/hd/`). Les planètes de fond
+(`Space_p1/p2/p3`, textures 28/29/30) sont redessinées par
+`tools/build_background_planets.py` à partir d'une même base (bandes, nuages,
+éclairage) déclinée en 3 palettes et variations (anneau doré, tempête, calotte
+polaire, rotation), avec les mêmes tailles logiques ; `GameView` les dessine
+avec leur couleur naturelle (alpha 0,70 à 0,84) sans l'ancienne teinte
+aléatoire. Les apparences d'aliens affichées
 en jeu sont composées à 5× (`TextureGenerator.ALIEN_APPEARANCE_SCALE`) :
 corps HD et pièces (épines, yeux, mâchoires) redimensionnés nativement, puis
 dessinés à leur empreinte logique. Cela couvre 1080p, 1440p et 4K sans
@@ -169,7 +175,7 @@ Le splash Godot est désactivé (`boot_splash/show_image=false`, presets Android
 La refonte UX ajoute le tutoriel guidé du hangar (7 ou 8 étapes), les
 infobulles et les badges d'action. Le hangar reste le centre de commandement :
 Continuer y mène directement (ou le jeu si une récompense attend). Les textes
-vivent dans `Data/ux_texts.json` (97 clés EN/FR/RU) et l'état du tutoriel dans
+vivent dans `Data/ux_texts.json` (93 clés EN/FR/RU) et l'état du tutoriel dans
 l'autoload `UxState`. Au premier lancement sans préférence enregistrée, la
 langue suit la locale du système (français ou russe, sinon anglais) ; le
 tutoriel propose aussi un bouton langue EN/FR/RU qui change les textes
@@ -204,19 +210,23 @@ joint en onglet est masqué par le contour extérieur noir/gris érodé de 2 px 
 les barres du panneau de stock deviennent des rectangles à coins vifs, et le
 panneau de description garde ses arcs jaunes, sa fenêtre de portrait et son
 hublot intacts. Les portraits des fiches, le remplissage intérieur des
-panneaux et l'ombre basse de `Pic_panel` sont carrés aussi. Dans records, le nœud
-`waiter` du SWF (huit copies du bouton tournées à 45°) est masqué et remplacé
-par un seul bouton carré dessiné par `records_skin.gd`. Les références
+panneaux et l'ombre basse de `Pic_panel` sont carrés aussi. Dans records, le nœud `waiter` du SWF (huit copies du bouton tournées à 45°)
+et les deux boutons verts inertes de l'animation 3 sont masqués ; le bouton
+lecture dessiné par l'overlay est supprimé, la croix `close` (animation 4,
+frame 3) est câblée sur `back_requested` et le bouton RETOUR est encadré
+(72 × 52, texte 12 px). Les références
 conservées gardent leurs coins arrondis : ces écrans, le menu principal et le
 HUD `level1` sont des écarts connus bornés de la comparaison visuelle quand ils
 dépassent les seuils (`maxMeanAbs` et `maxPctOver16` dans `knownDifferences` de `Data/render_screens.json`).
 
 La navigation clavier et joypad couvre le menu principal et l'écran de jeu :
 
-- **Menu principal** : le halo qui suit la souris sert aussi de focus. Hors
-  `renderMode`, il sélectionne `continue` à l'ouverture. Les flèches, la croix
+- **Menu principal** : un cadre carré à coins vifs suit la souris et sert
+  aussi de focus ; l'infobulle ne s'affiche qu'au survol du pointeur. Hors
+  `renderMode`, rien n'est sélectionné ni affiché à l'ouverture : le premier
+  appui (flèche, validation ou stick) choisit `continue`. Les flèches, la croix
   ou le stick gauche déplacent la sélection sur les rectangles courants
-  (`continue`, `trophies`, `settings`, `info`, `records`) ; les voisins
+  (`continue`, `trophies`, `settings`, `records`) ; les voisins
   presque alignés sont écartés pour garder une direction lisible. Le sélecteur
   de langue EN/FR/RU est dans les réglages et un bouton langue est dans le
   tutoriel. Entrée (y
@@ -288,7 +298,13 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   remet ce décalage dans le cadre source avant de couper hors du PNG, pour que
   chaque cadre de 64 px (case de 50 px + 7 px de débord) retombe pile sur sa
   case et que les tuiles à bosse s'alignent sur les tuiles carrées. La Faille
-  n'a pas de tirage : `Tiles_s1` y reste utilisé.
+  n'a pas de tirage : `Tiles_s1` y reste utilisé. Pour les marges latérales
+  des écrans larges (paysage 20:9, 21:9), `TerrainGenerator.render_variant()`
+  prolonge le terrain par des colonnes décoratives hors du monde
+  (`SIDE_PAD` = 12 cases de chaque côté) : le bruit et l'autotile
+  continuent, les colonnes de bord ne montrent plus de coupure et la grille
+  jouable, la collision et `fingerprint()` restent inchangés. Dans la Faille,
+  seul le sol de la rangée du bas se prolonge, sans mur latéral.
 - **Combat** : `GameController` orchestre état, vaisseau, ennemis, boss,
   collisions, ressources et récompenses. `EnvironmentController` garde chaque
   objet au sol entièrement dans l'espace libre : le butin lâché ou relâché
@@ -345,6 +361,23 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   overlays reçoivent `apply_stage_layout()` et les décors `SceneView`
   étendent leurs calques plein écran sans étirer les tuiles, avec des
   décalages ciblés (gouttière centrale ou bord droit).
+- **HUD d'inventaire de la boutique mobile** : sur mobile/Android (y compris
+  dans les tests de zone sûre), le panneau `defaultAcceptor` du décor est
+  masqué et remplacé par un panneau cadré en surimpression, à l'intérieur de
+  la zone sûre déjà repliée hors encoche et coins par `SafeAreaScreen`. En
+  16:9 ou avec une grande encoche (< 968 px logiques), le panneau est compact
+  (8 px de marge sur les quatre côtés, 4 × 6 cases de 40 px, au-dessus de la
+  rangée basse). Au-delà de 968 px logiques (20:9), il s'agrandit : 12 px de
+  marge, cases de 40 à 54 px selon la place, et la grille boutique et la
+  rangée information + VENDRE sont centrées entre ce panneau et la croix.
+  La vue boutique prend la largeur de la rangée information + VENDRE
+  (657,4 px logiques) : les cartes passent de 62 à 74 px et la grille de 5 à
+  6 colonnes (pas de 113,28 px, écart de 39,28 px), soit jusqu'à 18 cartes
+  (3 rangées de 6) au lieu de 15 sans réduire les cartes ; la piste de
+  défilement reste au bord droit de la vue. Ce gain ne s'applique qu'au
+  format large 20:9 ; en 820 bureau/éditeur (référence visuelle 16:9) et en
+  compact, le panneau du décor, les 5 colonnes (15 cartes) et les positions
+  d'origine restent inchangés.
 - **Netteté haute résolution** : `StageLayout.apply_in_rect()` et
   `fit_extended()` activent `oversampling_with_scale` sur chaque écran routé
   (glyphes et vecteurs rendus à l'échelle réelle). Le monde de la campagne et
@@ -364,8 +397,16 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   (position, échelle, largeur logique) sur la vue de scène de base. Boutons,
   icônes et panneaux restent ainsi alignés sur leurs zones cliquables au lieu
   de rester sous l'encoche ; le fond de l'écran et le décor de `details`
-  restent plein écran. Les tests 20:9 et zone sûre simulée couvrent tous les
-  écrans routés dans `scripts/menu/menu_tests.gd`.
+  restent plein écran. Quand l'overlay est replié (position ou échelle non
+  identité), `SafeAreaScreen` ajoute derrière la vue de base une copie
+  `SceneView` en mode `background_only` (couleur de fond et calques plein
+  stage seulement) pour remplir les bandes latérales avec le décor de la
+  scène ; cette copie est supprimée sinon. Les tests 20:9 et zone sûre simulée
+  couvrent tous les écrans routés dans `scripts/menu/menu_tests.gd` ; en
+  boutique avec encoche, un glissement tactile d'une case de l'inventaire
+  cadré vers VENDRE vérifie la vente et la transformation repliée, en 20:9
+  (HUD large, overlay à l'échelle 1) et en 16:9 (HUD compact, overlay réduit
+  et centré, grille à 5 colonnes).
 - **Lisibilité du hangar** : un voile sombre (`HangarScreen.BACKGROUND_SHADE`,
   posé entre le décor et l'overlay) assombrit la nébuleuse fournie sans
   changer le vaisseau ni le HUD. La portée du module sélectionné est dessinée
@@ -489,10 +530,10 @@ la comparaison :
 ```bash
 bash tools/verify_all.sh
 "$GODOT" --headless --path . -- --audit-levels
-# Rendu frais + mesure publiée dans docs/renders/compare/report.json
-"$GODOT" --path . -- --render-screens=build/renders
-python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
-  --note "Référence mainMenu restaurée avant coins vifs et écarts connus bornés (18 décembre 2026)."
+# Rendu publié + mesure dans docs/renders/compare/report.json
+"$GODOT" --path . -- --render-screens=docs/renders/screens
+python tools/compare_renders.py --strict --threshold-pct 0.2 \
+  --note "Boutons du menu redessinés en panneaux sombres à coins vifs et icônes vectorielles, anciens boutons rouges masqués (18 décembre 2026)."
 ```
 
 Résultat de référence (rapports du 18 décembre 2026) : toutes les suites
@@ -504,8 +545,8 @@ passent, 0 échec.
 | `--verify-hangar-ui` | 354 |
 | `--verify-game` | 961 |
 | `--verify-farm` | 163 |
-| `--verify-progress` | 308 |
-| `--verify-screens` | 398 |
+| `--verify-progress` | 316 |
+| `--verify-screens` | 439 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 113 |
@@ -515,7 +556,7 @@ passent, 0 échec.
 | `--verify-audio` | 110 |
 | `--verify-enemies` | 801 |
 | `--verify-generators` | 93 |
-| **Total** | **4 077** |
+| **Total** | **4 126** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont écrits dans
@@ -538,14 +579,14 @@ de `boss-niveau127` appliqué à un rapport d'une passe antérieure : il ne
 remplace pas un `--render-enemies` complet et n'entre dans aucun total.
 
 La comparaison statique publiée est produite par `tools/compare_renders.py`
-sur des rendus frais de `--render-screens=build/renders` (dossier ignoré par
-Git) comparés aux références `docs/renders/reference/` ; elle écrit
+sur les rendus publiés de `--render-screens=docs/renders/screens` comparés aux
+références `docs/renders/reference/` ; elle écrit
 `docs/renders/compare/report.json`. Commande publiée :
 
 ```bash
-"$GODOT" --path . -- --render-screens=build/renders
-python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2 \
-  --note "Référence mainMenu restaurée avant coins vifs et écarts connus bornés (18 décembre 2026)."
+"$GODOT" --path . -- --render-screens=docs/renders/screens
+python tools/compare_renders.py --strict --threshold-pct 0.2 \
+  --note "Boutons du menu redessinés en panneaux sombres à coins vifs et icônes vectorielles, anciens boutons rouges masqués (18 décembre 2026)."
 ```
 
 Seuils du rapport : `meanAbs` <= 2,0 et `pctOver16` <= 0,2 %, sur l'image
@@ -565,21 +606,31 @@ la table ; elle échoue aussi si la table omet une scène de `Data/scenes.json`
 ou cite une scène absente.
 
 Le rapport du 18 décembre 2026 donne **11/11 OK** (`report.ok = true`,
-`rawOk = true`, aucune erreur) : 5 scènes passent sous les seuils et 6 écarts
+`rawOk = true`, aucune erreur) : 2 scènes passent sous les seuils et 9 écarts
 connus sont documentés dans `knownDifferences` de `Data/render_screens.json`
 (source unique lue par `tools/compare_renders.py` et
 `scripts/menu/screens_renderer.gd`) et acceptés uniquement lorsqu'ils dépassent
 les seuils tout en restant sous leurs plafonds `maxMeanAbs` / `maxPctOver16`
-(publiés dans `knownDifferenceLimits`). Les six
-écarts connus bornés sont : `hangar` (`meanAbs` 2,287 ; `pctOver16` 3,425 % ;
-plafonds 2,80 ; 4,00 %), `trophyRoom` (1,354 ; 1,695 % ; 1,70 ; 2,20 %),
-`recordsRoom` (0,606 ; 0,751 % ; 0,80 ; 1,00 %), `shop` (0,167 ; 0,346 % ;
-0,35 ; 0,50 %), `level1` (3,781 ; 7,965 % ; 4,50 ; 9,00 %) et `mainMenu`
-(0,326 ; 1,032 % ; 0,50 ; 1,30 %). La référence `mainMenu` restaurée est
-celle d'avant la refonte à coins vifs : elle n'est plus identique au rendu
-généré. Les autres écrans restent sous les seuils : `winroom` (0,414 ; 0,104 %),
-`craft` (0,062 ; 0,099 %), `mapScene` (0,044 ; 0,131 %), `details` (0,003 ;
-0,009 %) et `settings` (0,000 ; 0,000 %). `farm` et `modules` sont rendus sans
+(publiés dans `knownDifferenceLimits`). Les neuf écarts connus bornés sont :
+`hangar` (`meanAbs` 2,287 ; `pctOver16` 3,425 % ; plafonds 2,80 ; 4,00 %),
+`mapScene` (3,865 ; 9,424 % ; 4,20 ; 10,00 %), `trophyRoom` (3,347 ; 7,747 % ;
+3,70 ; 8,40 %), `shop` (8,830 ; 15,785 % ; 9,60 ; 16,60 %), `settings` (3,998 ;
+10,080 % ; 4,40 ; 10,90 %), `craft` (3,798 ; 9,023 % ; 4,20 ; 9,70 %),
+`level1` (6,261 ; 13,743 % ; 6,90 ; 14,80 %), `mainMenu` (4,228 ; 6,939 % ;
+4,60 ; 7,60 %) et `recordsRoom` (11,235 ; 10,402 % ; 12,00 ; 11,00 %). Les
+écrans `mapScene`, `trophyRoom`, `shop`, `settings`, `craft` et `level1` ont
+aussi un écart connu depuis le 18 décembre 2026 parce que leurs décors de
+scène SWF dessinaient les anciennes planètes de fond `Space_p1/p2/p3`,
+remplacées par les planètes redessinées sur une base commune (3 palettes et
+variations) ; leurs références gardent les anciennes planètes du SWF. La
+référence `mainMenu` restaurée est celle
+d'avant la refonte à coins vifs et garde les anciens boutons rouges de la
+scène, remplacés par les boutons sombres à icônes vectorielles le 18 décembre
+2026, le bouton « Plus de jeux », retiré le même jour, et l'ancien vaisseau de
+la scène, masqué car le fond en contient déjà un : elle n'est plus identique au
+rendu généré.
+Les autres écrans restent sous les seuils : `winroom` (0,438 ; 0,143 %) et
+`details` (0,024 ; 0,042 %). `farm` et `modules` sont rendus sans
 référence et non comparés. Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK (écarts connus bornés acceptés). `python tools/compare_renders.py` avec ses
@@ -608,22 +659,26 @@ au rendu pour un écart connu, scènes et zones portrait). Son option
 (plafond dépassé, écart non déclaré, métriques falsifiées, référence copiée
 sur le rendu).
 
-### 4.1 Sans Godot installé : exécutable de test depuis un export
+### 4.1 Binaire Godot et exécutable de test de secours
 
 Les suites ci-dessus demandent un binaire Godot capable d'ouvrir le projet
-(`--path .`). Or les binaires distribués — éditeur comme template d'export —
-sont compilés avec `disable_path_overrides` : ils refusent systématiquement
-`--path`, donc impossible de compiler ou de vérifier le projet sans l'éditeur.
-Comme l'éditeur n'est pas installable partout (y compris là où travaille une
-IA), `tools/pck/` reconstruit un exécutable de test à partir d'un export :
+(`--path .`). Le binaire éditeur
+`tools/godot/Godot_v4.7.2-stable_win64_console.exe` le fait :
+
+```bash
+GODOT=tools/godot/Godot_v4.7.2-stable_win64_console.exe
+"$GODOT" --headless --path . -- --verify-ship --verify-screens
+"$GODOT" --path . -- --render-screens=docs/renders/screens
+```
+
+`tools/verify_all.sh` utilise ce binaire (`GODOT=... bash tools/verify_all.sh`).
+Si seul un export Windows est disponible (sans binaire éditeur), `tools/pck/`
+reconstruit un exécutable de test à partir de cet export :
 
 ```bash
 # Nécessite un export Windows produit par l'éditeur (ex GalaxySiege3.exe).
 node tools/pck/build_runner.mjs --exe GalaxySiege3.exe --out build/gs3-run.exe
-
-build/gs3-run.exe --headless --quit-after 40                 # fumigation
-build/gs3-run.exe -- --verify-ship --verify-screens          # mêmes suites
-build/gs3-run.exe -- --render-screens=<dossier>              # golden images
+build/gs3-run.exe --headless --quit-after 40
 ```
 
 Le principe : `tools/pck/extract_pck.mjs` ouvre le PCK embarqué dans l'export,
@@ -634,19 +689,13 @@ alors les sources au démarrage, comme le fait l'éditeur. Tout ce qui est
 produit ici est en lecture sur le dépôt et en écriture sous `build/`
 (ignoré par git).
 
-**Limite connue de ce runner** : les *assets* du PCK sont ceux que l'export a
-choisi d'embarquer. Un asset ajouté au dépôt après l'export n'y est pas, donc
-deux suites signalent des absences qui sont des artefacts du runner et non des
-régressions :
-
-- `--verify-audio` : 1 échec (les 62 MP3 ne sont pas dans le PCK) ;
-- `--verify-game` : 6 échecs (images de « module détruit », modules à bouton
-  55/56/57) et 1 RID `CanvasItem` fuité à la sortie.
-
-Les suites du tableau passent côté éditeur ; les compteurs du runner PCK ne
-sont pas rejoués dans cette passe. Le rendu local `--render-screens` passe
-pour tous les écrans de la table. Pour vérifier les assets manquants il faut
-régénérer l'export depuis l'éditeur.
+**Limites connues de ce runner** : les *assets* du PCK sont ceux que l'export a
+choisi d'embarquer ; un asset ajouté au dépôt après l'export n'y est pas. De
+plus, le `project.binary` de l'export ne connaît pas les autoloads ajoutés
+depuis (`UxState`), ce qui provoque `Identifier "UxState" not declared` dans
+`--verify-screens`. Le runner n'est donc pas la commande de référence pour les
+suites : utiliser le binaire éditeur avec `--path .` (ci-dessus). Les rendus
+`--render-screens` passent par le binaire éditeur.
 
 ### 4.2 Golden images : la seule protection visuelle
 
@@ -658,15 +707,12 @@ pixels la capture :
 
 ```bash
 # 1. Fige l'état courant comme référence (à ne faire qu'après contrôle visuel)
-build/gs3-run.exe -- --render-screens=build/renders
+"$GODOT" --path . -- --render-screens=build/renders
 # copier build/renders/<route>.png vers docs/renders/reference/<ref>.png
 
 # 2. Vérifie que rien n'a bougé
-build/gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
+"$GODOT" --path . -- --render-screens=build/renders --verify-screens-compare
 ```
-
-Sans runner à jour, les deux commandes marchent avec l'éditeur :
-`"$GODOT" --path . -- --render-screens=build/renders --verify-screens-compare`.
 
 - Chaque écran est rendu dans un `SubViewport` 820 × 480 (`scripts/menu/screens_renderer.gd`).
 - Le seuil est de 0,2 % de pixels différents. Le rendu est **déterministe** :
@@ -1015,25 +1061,37 @@ appareil ou émulateur n'a permis de l'exécuter ; cette clé de test ne peut pa
 mettre à jour une installation signée avec l'ancienne clé et n'est pas une clé
 Google Play.
 
-Le 17 décembre 2026, le même preset `Android AAB Release` et le même script
-`tools/export_android_aab.sh` ont exporté l'AAB de la nouvelle fiche Google
-Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (148 374 018 o,
-SHA-256 `ed1042c19b6f5ab29681f4152413faf91a530d689a7adbec6b34e846f832f356`,
+Le 18 décembre 2026, le même preset `Android AAB Release` et le même script
+`tools/export_android_aab.sh` ont réexporté l'AAB de la nouvelle fiche Google
+Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (157 248 638 o,
+SHA-256 `18e604063610105fa7e3c1c9a32585dda5c42fea474f44c305da4d2ebbc718b1`,
 package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
-1004 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 et 1003 ont
-servi aux exports précédents), versionName 0.10.0). Contrôles statiques : `bundletool validate`,
-`jarsigner -verify`, et sur l'APK universel dérivé `aapt` (`package:
-name='galaxysiegereborn.apk'`, label `Galaxy Siege Reborn`), `apksigner verify`
-(v2 + v3) et `zipalign -c 4` OK. Le contenu embarqué porte 141 scripts `.gdc`,
-28/29 fichiers `Data` identiques aux sources (`Data/render_screens.json` exclu),
-`skills-lock.json` absent, `assets/video/loading.ogv` (737 337 o à l'époque ;
-remplacé depuis par la version 1080p, 1 691 976 o), sans script
-de test, renderer ni `screen_layout_audit` ; il inclut
-l'écran de chargement vidéo (splash Godot désactivé), les boîtiers de roquette
-2 à 10 simplifiés en pinces à liseré et le correctif de rendu du terrain. Le
-pack `VFX Free Pack/*` est exclu du preset release et de l'AAB, ce qui réduit
-sa taille d'environ 28,6 %. Aucun appareil ou émulateur n'a permis de
-l'exécuter ; la clé reste la clé de test locale.
+1006 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002, 1003, 1004 et
+1005 ont servi aux exports précédents), versionName 0.10.0). Contrôles statiques
+de l'AAB : `bundletool validate`, `jarsigner -verify`, manifeste (`versionCode=1006`,
+package `galaxysiegereborn.apk`, label `Galaxy Siege Reborn`). L'APK universel
+présent (dérivé de l'AAB précédent 1005) a été contrôlé séparément (`aapt`,
+`apksigner`, `zipalign`). Le contenu embarqué de l'AAB 1006 porte
+137 scripts `.gdc`, 28/29 fichiers `Data` identiques aux sources d'alors
+(`Data/render_screens.json` exclu), `Data/ui_texts.json` à 135 clés et
+`Data/ui/recordsRoom.json` avec retour 72 × 52 et croix `CLOSE_RECT`,
+`skills-lock.json` absent,
+`assets/video/loading.ogv` (1 691 976 o), sans script de test, renderer ni
+`screen_layout_audit` ; il inclut l'écran de chargement vidéo avec son délai de
+secours (splash Godot désactivé), les boîtiers de roquette 2 à 10 simplifiés
+en pinces à liseré, le correctif de rendu du terrain, le tutoriel multilingue
+EN/FR/RU, les correctifs du parcours utilisateur, l'inventaire de la boutique
+agrandi à 24 cases avec flèches et aide, la grille boutique à 6 colonnes en
+20:9 (les contrôles tactiles 20:9 et 16:9 sont des tests, exclus de l'AAB ; le
+bouton « Plus de jeux » a été retiré des sources après cet export) et
+le retrait du code mort RetroUI/demo. Le pack `VFX Free Pack/*` est exclu du preset release et de
+l'AAB, ce qui réduit sa taille d'environ 28,6 %. Aucun appareil ou émulateur
+n'a permis de l'exécuter ; la clé reste la clé de test locale. L'APK universel
+`build/android/GalaxySiegeReborn-0.10.0-release.apk` (256 978 677 o,
+SHA-256 `d9f6803de466f218ef8a2b67d2aeb9d0832e32cffb84b04e7808d811e4bcc94f`,
+package `galaxysiegereborn.apk`) reste présent ; il est dérivé de l'AAB
+précédent (versionCode 1005), n'a pas été régénéré pour le code 1006 et a été
+contrôlé (`aapt`, `apksigner`, `zipalign`).
 
 Un APK universel release `build/android/GalaxySiege3-0.10.0-release.apk`
 (304 237 280 o, SHA-256

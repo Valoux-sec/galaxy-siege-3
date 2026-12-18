@@ -3,10 +3,11 @@ extends Control
 ## Boutons de `mainMenu`, superposés au décor original rendu par SceneView.
 ##
 ## Les rectangles reprennent les MButton de Data/scenes.json : play
-## (759/415, 96 × 96), trophées (517/431), réglages (597/431), informations
-## (673/431) et records (24/24, 104 × 36). Les icônes sont déjà dessinées par
-## la scène ; cette couche ajoute les zones de clic, les libellés et le retour
-## visuel du survol.
+## (759/415, 96 × 96), trophées (517/431), réglages (597/431) et records
+## (24/24, 104 × 36). Le bouton « Plus de jeux » (673/431) est retiré, et les
+## anciens boutons rouges de la scène sont masqués : le skin redessine les
+## quatre boutons (panneaux sombres, icônes vectorielles). Cette couche gère
+## l'état, les zones de clic, les libellés et le retour visuel du survol.
 ##
 ## Découpage en trois fichiers (docs/UI-SCREEN-PATTERN.md) :
 ##   main_menu_geometry.gd : nombres, accès au JSON, libellés des boutons
@@ -36,11 +37,13 @@ var draw_target = null
 var state: ShipState = null
 var mouse_position := Vector2.ZERO
 var _hover_key := ""
+## Clé survolée par le pointeur : seule source de l'infobulle. Le focus
+## clavier/joypad change `_hover_key` sans ouvrir d'infobulle.
+var _tooltip_key := ""
 var _pressed_key := ""
 var _stick_axes := Vector2.ZERO
 var _stick_direction := Vector2i.ZERO
 var _touch_active := false
-var _status_timer := 0.0
 var notice := ""
 var render_mode := false
 
@@ -142,10 +145,9 @@ func _grab_initial_focus() -> void:
 	if not is_inside_tree():
 		return
 	grab_focus()
-	## Le halo sert aussi de focus clavier/joypad : Continuer est proposé
-	## d'emblée, sans modifier les rendus de référence (`render_mode`).
-	if not render_mode and (_hover_key.is_empty() or not _focus_keys().has(_hover_key)):
-		_set_focus("continue", false)
+	## Aucune sélection visible à l'ouverture : le premier appui (flèche,
+	## validation ou stick) choisit Continuer, sans cadre ni infobulle.
+	## Les rendus de référence (`render_mode`) restent inchangés.
 
 
 func set_state(value: ShipState) -> void:
@@ -162,6 +164,7 @@ func set_render_mode(value: bool) -> void:
 	render_mode = value
 	if render_mode:
 		_hover_key = ""
+		_tooltip_key = ""
 		_pressed_key = ""
 		_stick_axes = Vector2.ZERO
 		_stick_direction = Vector2i.ZERO
@@ -179,22 +182,15 @@ func _on_language_changed(language: String) -> void:
 	queue_redraw()
 
 
-func _process(delta: float) -> void:
-	if _status_timer > 0.0:
-		_status_timer = maxf(0.0, _status_timer - delta)
-		queue_redraw()
-
-
 func _draw() -> void:
 	var target = draw_target if draw_target != null else self
-	SKIN.draw(target, state, _hover_key, notice, _status_timer > 0.0, _all_rects(),
-		stage_size)
+	SKIN.draw(target, state, _hover_key, notice, _all_rects(), stage_size)
 	# Infobulle au survol uniquement : les rendus de référence sans survol
 	# restent identiques au pixel près.
-	if draw_target == null and not render_mode and not _hover_key.is_empty():
-		var tip := TOOLTIPS.get_tip(_hover_key)
+	if draw_target == null and not render_mode and not _tooltip_key.is_empty():
+		var tip := TOOLTIPS.get_tip(_tooltip_key)
 		if not tip.is_empty():
-			var anchor := _rect_for(_hover_key)
+			var anchor := _rect_for(_tooltip_key)
 			if anchor.size.x > 0.0:
 				UX_KIT.draw_tooltip(self, anchor, tip, stage_size)
 
@@ -363,6 +359,7 @@ func _move_focus(direction: Vector2) -> void:
 
 
 func _set_focus(key: String, play_sound: bool = true) -> void:
+	_tooltip_key = ""
 	if key == _hover_key:
 		return
 	_hover_key = key
@@ -389,8 +386,6 @@ func _activate(key: String) -> void:
 			trophies_requested.emit()
 		"settings":
 			settings_requested.emit()
-		"info":
-			_status_timer = GEOMETRY.STATUS_DURATION
 		"records":
 			records_requested.emit()
 			Audio.play_sfx(2)
@@ -398,6 +393,7 @@ func _activate(key: String) -> void:
 
 func _update_hover(position: Vector2) -> void:
 	var key := _key_at(position)
+	_tooltip_key = key
 	if key != _hover_key:
 		_hover_key = key
 		if not key.is_empty():
@@ -418,6 +414,7 @@ func _begin_press(position: Vector2) -> void:
 	mouse_position = position
 	_pressed_key = _key_at(position)
 	_hover_key = _pressed_key
+	_tooltip_key = ""
 	if not _pressed_key.is_empty():
 		Audio.play_sfx(2)
 

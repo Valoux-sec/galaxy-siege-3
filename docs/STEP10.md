@@ -3,7 +3,7 @@
 **Version consolidée : `0.10.0-step10`** — Godot 4.7.2.stable — 1er décembre 2026.
 
 > **Document historique de l'étape 10.** Les compteurs de cette étape sont un
-> instantané daté ; l'état courant (18 décembre 2026 : 15 suites, 4 077
+> instantané daté ; l'état courant (18 décembre 2026 : 15 suites, 4 126
 > contrôles, `details`/`records` livrés, reset final, modules 11–20, exports
 > release séparés) est dans `TECHNICAL.md` et `docs/audit/`.
 
@@ -37,7 +37,8 @@ désormais construits à partir de la scène extraite, avec une couche
 interactive qui reprend les rectangles de `Data/scenes.json` :
 
 - `scenes/main_menu.tscn` — décor et logo originaux, quatre boutons
-  (Continuer, Trophées, Réglages, More games), niveau courant affiché ;
+  (Continuer, Trophées, Réglages, Records ; le bouton « Plus de jeux » d'origine
+  est retiré), niveau courant affiché ;
 - `scenes/trophies.tscn` — cinq trophées, verrous, compteurs, flèches de
   défilement et panneau de description ;
 - `scenes/winroom.tscn` — félicitations, « Galaxy is saved », remerciement et

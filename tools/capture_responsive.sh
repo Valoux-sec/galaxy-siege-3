@@ -46,4 +46,7 @@ done
 echo "== captures de jeu, caméra centrée"
 "$GODOT" --path "$ROOT" --script res://tools/capture_game_centered.gd
 
+echo "== boutique mobile avec 35 modules (dernière page, flèches et aide)"
+"$GODOT" --path "$ROOT" res://tools/capture_shop_inventory.tscn
+
 echo "Captures écrites dans $OUT"

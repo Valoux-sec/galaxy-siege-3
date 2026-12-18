@@ -100,10 +100,10 @@ Le décor de la scène (rendu par SceneView) reste visible, donc l'écran a l'ai
    changé et ce n'est plus un refactor :
 
 ```bash
-node tools/pck/build_runner.mjs --exe GalaxySiege3.exe --out build/gs3-run.exe
-build\gs3-run.exe -- --render-screens=build/renders --verify-screens-compare
-build\gs3-run.exe -- --verify-screens
-build\gs3-run.exe -- --verify-hangar-ui      # pour les écrans liés au hangar
+GODOT=tools/godot/Godot_v4.7.2-stable_win64_console.exe
+"$GODOT" --path . -- --render-screens=build/renders --verify-screens-compare
+"$GODOT" --headless --path . -- --verify-screens
+"$GODOT" --headless --path . -- --verify-hangar-ui   # pour les écrans liés au hangar
 ```
 
 Un `diff` non nul sur l'écran découpé signifie une différence de dessin
@@ -129,7 +129,7 @@ Trois raccourcis apparus en découpant les écrans de menu, à reprendre partout
   (`{"key", "y", "size", "color"}`) et son skin n'est plus qu'une boucle ;
 - `recordsRoom` décrit ses trois lignes de records de la même façon, avec la
   valeur choisie par nom (`score`, `level_plus_one`, `tries`) ;
-- `mainMenu` décrit ses cinq boutons en données (`{"key", "label"}`), avec
+- `mainMenu` décrit ses quatre boutons en données (`{"key", "label"}`), avec
   `label_of()` qui résout `text:CLÉ` depuis `Data/texts.json`. Le survol et la
   détection de clic se font alors par une boucle sur la même liste : un bouton
   ajouté au JSON et à `BUTTONS` fonctionne sans toucher au dessin ni aux

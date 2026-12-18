@@ -99,8 +99,9 @@ const SELECTION_CORNER_HALF := Vector2(70, 70)
 const SELECTION_FALLBACK_COLOR := Color(0.5, 1, 0.8, 0.7)
 const SELECTION_TINT := Color(0.55, 1, 0.8, 0.9)
 
-## Description.
-const DESC_TITLE_POSITION := Vector2(180, 349)
+## Description. Le titre est centré dans le bandeau haut du panneau
+## (au-dessus de la bordure à y ≈ 332-338), pas sur cette bordure.
+const DESC_TITLE_POSITION := Vector2(180, 326)
 const DESC_TITLE_WIDTH := 460.0
 const DESC_TITLE_SIZE := 17
 const DESC_TITLE_COLOR_ACHIEVED := Color(0.55, 1.0, 0.78, 0.98)
@@ -111,7 +112,7 @@ const DESC_TEXT_SIZE := 11
 const DESC_TEXT_LINES := 3
 const DESC_TEXT_COLOR := Color(0.76, 0.86, 0.92, 0.92)
 const DESC_EMPTY_POSITION := Vector2(180, 402)
-const DESC_EMPTY_TEXT := "Cliquez sur un trophée"
+const DESC_EMPTY_KEY := "UI_TROPHY_EMPTY"
 
 ## Halos de survol (boutons fermer et flèches).
 const HOVER_CLOSE_RADIUS := 30.0
@@ -171,3 +172,7 @@ static func max_scroll(stage_width: float) -> float:
 ## Rectangle de survol / de collision d'une carte.
 static func card_rect(center: Vector2) -> Rect2:
 	return Rect2(center - FRAME_HALF, FRAME_SIZE)
+
+
+static func desc_empty_text() -> String:
+	return DataStore.get_text(DESC_EMPTY_KEY, "default")

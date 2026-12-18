@@ -10,7 +10,7 @@
 const GEOMETRY := preload("res://scripts/menu/trophy_geometry.gd")
 
 
-static func draw(overlay: Control, stars: Array, state: ShipState,
+static func draw(overlay, stars: Array, state: ShipState,
 		selected_name: String, scroll_x: float, hover_key: String,
 		stage_size: Vector2 = Vector2(App.STAGE_SIZE),
 		layout_offset: Vector2 = Vector2.ZERO,
@@ -27,7 +27,7 @@ static func draw(overlay: Control, stars: Array, state: ShipState,
 	_draw_arrows(overlay, hover_key, left_rect, right_rect)
 
 
-static func _draw_stars(overlay: Control, stars: Array) -> void:
+static func _draw_stars(overlay, stars: Array) -> void:
 	## Poussière chaude : un halo large et très transparent avec un noyau clair
 	## et une pupille presque blanche. Les trois couches remplacent l'aplat brut,
 	## qui se lisait comme des boutons de confetti.
@@ -56,7 +56,7 @@ static func _envelope(age: float) -> float:
 	return rest * rest * (3.0 - 2.0 * rest)
 
 
-static func _draw_title(overlay: Control,
+static func _draw_title(overlay,
 		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
 	overlay.draw_string(HangarAssets.font(),
 		Vector2(0.0, GEOMETRY.TITLE_POSITION.y),
@@ -64,7 +64,7 @@ static func _draw_title(overlay: Control,
 		stage_size.x, GEOMETRY.TITLE_SIZE, GEOMETRY.TITLE_COLOR)
 
 
-static func _draw_trophies(overlay: Control, state: ShipState, selected_name: String,
+static func _draw_trophies(overlay, state: ShipState, selected_name: String,
 		scroll_x: float, hover_key: String,
 		layout_offset: Vector2 = Vector2.ZERO,
 		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
@@ -107,7 +107,7 @@ static func _draw_trophies(overlay: Control, state: ShipState, selected_name: St
 				GEOMETRY.PROGRESS_COLOR)
 
 
-static func _draw_selection(overlay: Control, center: Vector2) -> void:
+static func _draw_selection(overlay, center: Vector2) -> void:
 	var texture := HangarAssets.texture(GEOMETRY.CORNER_TEXTURE, 0)
 	if texture == null:
 		# Repli vectoriel : un cadre vert doit rester visible sans l'art d'origine.
@@ -122,12 +122,12 @@ static func _draw_selection(overlay: Control, center: Vector2) -> void:
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-static func _draw_description(overlay: Control, state: ShipState, selected_name: String,
+static func _draw_description(overlay, state: ShipState, selected_name: String,
 		layout_offset: Vector2 = Vector2.ZERO) -> void:
 	if state == null or selected_name.is_empty():
 		overlay.draw_string(HangarAssets.font(),
 			GEOMETRY.DESC_EMPTY_POSITION + layout_offset,
-			GEOMETRY.DESC_EMPTY_TEXT, HORIZONTAL_ALIGNMENT_CENTER,
+			GEOMETRY.desc_empty_text(), HORIZONTAL_ALIGNMENT_CENTER,
 			GEOMETRY.DESC_TITLE_WIDTH, GEOMETRY.LABEL_SIZE,
 			Color(0.65, 0.76, 0.84, 0.75))
 		return
@@ -150,7 +150,7 @@ static func _draw_description(overlay: Control, state: ShipState, selected_name:
 		GEOMETRY.DESC_TEXT_LINES, GEOMETRY.DESC_TEXT_COLOR)
 
 
-static func _draw_close(overlay: Control, hover_key: String,
+static func _draw_close(overlay, hover_key: String,
 		close_rect: Rect2 = Rect2()) -> void:
 	if hover_key == "close":
 		var rect := close_rect if close_rect.size.x > 0.0 else GEOMETRY.close_rect()
@@ -158,7 +158,7 @@ static func _draw_close(overlay: Control, hover_key: String,
 			GEOMETRY.HOVER_CLOSE_RADIUS, GEOMETRY.HOVER_CLOSE_COLOR)
 
 
-static func _draw_arrows(overlay: Control, hover_key: String,
+static func _draw_arrows(overlay, hover_key: String,
 		left_rect: Rect2 = Rect2(), right_rect: Rect2 = Rect2()) -> void:
 	if hover_key == "left":
 		var rect := left_rect if left_rect.size.x > 0.0 else GEOMETRY.left_rect()

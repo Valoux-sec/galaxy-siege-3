@@ -131,7 +131,6 @@ func _layout_dict() -> Dictionary:
 		"continue_rect": CONT_RECT,
 		"continue_position": CONT_POSITION,
 		"lang_rect": LANG_RECT,
-		"lang_label_position": Vector2(GEOMETRY.LANG_LABEL_POSITION.x + gutter, GEOMETRY.LANG_LABEL_POSITION.y),
 		"lang_pulse_center": Vector2(GEOMETRY.LANG_PULSE_CENTER.x + gutter, GEOMETRY.LANG_PULSE_CENTER.y),
 		"confirm_scrim": Rect2(0.0, 0.0, stage_size.x, App.STAGE_SIZE.y),
 		"confirm_panel": _shift(GEOMETRY.CONFIRM_PANEL, gutter),

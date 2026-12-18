@@ -16,6 +16,7 @@ extends Control
 
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
+const SCENE_VIEW := preload("res://scripts/viewer/scene_view.gd")
 const SAFE_AREA_POLL_INTERVAL := 0.5
 
 var _safe_area_poll := 0.0
@@ -23,6 +24,10 @@ var _last_safe_area := Rect2i()
 var _stage_logical_size := Vector2(App.STAGE_SIZE)
 var _overlay_logical_size := Vector2(App.STAGE_SIZE)
 var _folded_overlay: Control = null
+## Fond plein stage des bandes latérales : quand l'overlay et la scène de base
+## sont repliés dans la zone sûre Android, cette copie ne dessine que le fond
+## (couleur et calques plein écran) sur toute la largeur logique du stage.
+var _background_view: Control = null
 ## Rectangle local forcé par les tests de repli Android (vide en jeu).
 var _forced_safe_local := Rect2()
 
@@ -109,15 +114,73 @@ func _layout_base_view(base_view: Control, logical: Vector2,
 	## ciblés (gouttière centrale, bord droit, colonnes). Quand l'overlay est
 	## replié dans la zone sûre Android, la base reçoit exactement la même
 	## transformation (position, échelle, largeur logique) : les boutons et
-	## icônes de la scène restent alignés sur les rectangles cliquables.
+	## icônes de la scène restent alignés sur les rectangles cliquables. Un
+	## fond plein stage, derrière la base repliée, couvre les bandes latérales
+	## avec la couleur et les calques plein écran de la scène.
 	if base_view == null:
 		return
 	var base_logical := logical
-	if _folded_overlay != null:
+	var folded := _folded_overlay != null and (not _folded_overlay.position.is_zero_approx()
+		or not _folded_overlay.scale.is_equal_approx(Vector2.ONE))
+	if folded:
 		base_view.position = _folded_overlay.position
 		base_view.scale = _folded_overlay.scale
 		base_logical = _overlay_logical_size
+		_ensure_background_view(base_view, logical)
+	else:
+		base_view.position = Vector2.ZERO
+		base_view.scale = Vector2.ONE
+		_remove_background_view()
 	if base_view.has_method("set_stage_layout"):
 		base_view.call("set_stage_layout", base_logical, shift_x)
 	if base_view.has_method("set_node_shifts"):
 		base_view.call("set_node_shifts", shifts)
+
+
+func _ensure_background_view(base_view: Control, logical: Vector2) -> void:
+	## Crée (ou met à jour) la copie de fond plein stage derrière `base_view`.
+	## Elle ne dessine que la couleur de fond et les calques plein écran, sans
+	## transformation de zone sûre, pour remplir les bandes latérales.
+	if _background_view == null or not is_instance_valid(_background_view):
+		_background_view = SCENE_VIEW.new()
+		_background_view.name = "SafeAreaBackdrop"
+		_background_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var parent := base_view.get_parent()
+		if parent != null:
+			parent.add_child(_background_view)
+			parent.move_child(_background_view, base_view.get_index())
+	var scene_name := str(base_view.get("scene_name"))
+	if str(_background_view.get("scene_name")) != scene_name:
+		_background_view.call("set_scene", scene_name)
+	var shifts_value: Variant = base_view.get("fill_shifts")
+	if shifts_value is Dictionary:
+		_background_view.set("fill_shifts", (shifts_value as Dictionary).duplicate())
+	_background_view.call("set_background_only", true)
+	_background_view.set("draw_background_color",
+		bool(base_view.get("draw_background_color")))
+	_background_view.call("set_hidden_names", base_view.get("hidden_names"))
+	_background_view.call("set_hidden_animations",
+		base_view.get("hidden_animations"))
+	_background_view.call("set_hidden_paths", base_view.get("hidden_paths"))
+	_background_view.position = Vector2.ZERO
+	_background_view.scale = Vector2.ONE
+	_background_view.call("set_stage_layout", logical, 0.0)
+	_background_view.call("set_node_shifts", {})
+
+
+func _set_background_fill_shift(node_name: String, value: Vector2) -> void:
+	## Propage un décalage de remplissage (parallaxe de grille) au fond plein
+	## stage, pour qu'il reste aligné avec la vue de base repliée.
+	if _background_view != null and is_instance_valid(_background_view):
+		_background_view.call("set_fill_shift", node_name, value)
+
+
+func _remove_background_view() -> void:
+	if _background_view == null or not is_instance_valid(_background_view):
+		_background_view = null
+		return
+	var parent := _background_view.get_parent()
+	if parent != null:
+		parent.remove_child(_background_view)
+	_background_view.queue_free()
+	_background_view = null

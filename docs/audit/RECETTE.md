@@ -19,18 +19,18 @@ couvre déjà et ce qu'elle ne remplace pas.
 
 | # | Étape | Résultat manuel (15 déc. 2026) | Couverture automatisée disponible |
 | ---: | --- | --- | --- |
-| 1 | Démarrage → vidéo de chargement → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (398 contrôles), `--verify-user-path` (133), captures et comparaison statique 11/11 (6 écarts connus bornés) |
+| 1 | Démarrage → vidéo de chargement → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (439 contrôles), `--verify-user-path` (133), captures et comparaison statique 11/11 (9 écarts connus bornés) |
 | 2 | Menu → hangar : modules, glisser-déposer, achat/vente, amélioration | **Non joué** | `--verify-hangar-ui` (354), `--verify-ship` (194), `--verify-modules` (45), `--verify-user-path` (133) |
-| 3 | Hangar → carte : défilement, sélection, verrouillage, fiche `details` | **Non joué** | `--verify-map-nav` (113), `--verify-progress` (308), `--verify-screens`, `--verify-user-path` (133) |
+| 3 | Hangar → carte : défilement, sélection, verrouillage, fiche `details` | **Non joué** | `--verify-map-nav` (113), `--verify-progress` (316), `--verify-screens`, `--verify-user-path` (133) |
 | 4 | Carte → partie (`level1`) : pilotage, carburant, armes, ennemis, boss | **Non joué** | `--verify-game` (961), `--verify-enemies` (801), audit 128/128 |
 | 5 | Victoire (cœur détruit) et défaite (dernière cabine détruite) | **Non joué** | `--verify-game` (961), `--verify-crystal-return` (271), audit 128/128 par projectile réel |
 | 6 | Récompense : choix, crédit des cristaux/modules, retour hangar | **Non joué** | `--verify-reward-recovery` (64), `--verify-crystal-return` (271), `--verify-game`, `--verify-user-path` (133) |
-| 7 | Sauvegarde : fermeture, `.bak`, corruption volontaire, reprise | **Non joué** | `--verify-progress` (308), `--verify-crystal-return` (271), `--verify-reward-recovery` (64), `--verify-user-path` (133) |
-| 8 | Écrans annexes : boutique, atelier, trophées, records, réglages, winroom | **Non joué** | `--verify-screens` (398), `--verify-ui-geometry` (69), `--verify-audio` (110), `--verify-user-path` (133) |
-| 9 | Fin de partie : défaite puis nouvelle partie, fermeture/réouverture | **Non joué** | `--verify-reward-recovery` (64), `--verify-screens` (398), `--verify-user-path` (133) |
+| 7 | Sauvegarde : fermeture, `.bak`, corruption volontaire, reprise | **Non joué** | `--verify-progress` (316), `--verify-crystal-return` (271), `--verify-reward-recovery` (64), `--verify-user-path` (133) |
+| 8 | Écrans annexes : boutique, atelier, trophées, records, réglages, winroom | **Non joué** | `--verify-screens` (439), `--verify-ui-geometry` (69), `--verify-audio` (110), `--verify-user-path` (133) |
+| 9 | Fin de partie : défaite puis nouvelle partie, fermeture/réouverture | **Non joué** | `--verify-reward-recovery` (64), `--verify-screens` (439), `--verify-user-path` (133) |
 | 10 | Android réel : installation, tactile, paysage, pause/reprise, mémoire | **Non exécuté** | aucun appareil (`adb devices` vide), hyperviseur indisponible |
 
-Total des rapports au 18 décembre 2026 : **15 suites, 4 077 contrôles, 0 échec**
+Total des rapports au 18 décembre 2026 : **15 suites, 4 126 contrôles, 0 échec**
 (toutes les suites rejouées le 18 décembre 2026)
 
 Le parcours automatisé `--verify-user-path` (133 contrôles) enchaîne sur un
@@ -41,8 +41,12 @@ récompense, niveau final et `winroom`, en vérifiant le profil et son chemin de
 sauvegarde à chaque transition.
 (rapports dans `build/reports/**/*-report.json`, dossier ignoré) ; audit des 128 niveaux :
 **1 408 contrôles, 0 échec** ; comparaison visuelle stricte : **11/11**
-(`ok`/`rawOk`), dont 6 écarts connus bornés (coins vifs sur hangar, boutique,
-records, trophées et menu principal, plus `level1`). Voir
+(`ok`/`rawOk`), dont 9 écarts connus bornés (coins vifs sur hangar, carte,
+trophées, atelier et menu principal, panneau boutique rétréci, VENDRE décalé et bouton
+restaurer masqué, bouton langue FR encadré, boutons inertes masqués et retour encadré
+dans records, HUD `level1`, et planètes de fond redessinées sur une base commune
+dans les décors de carte, trophées, boutique, réglages, atelier et jeu ; `winroom`
+et `details` restent sous les seuils). Voir
 [`TECHNICAL.md`](../TECHNICAL.md) §4 et [`GAMEPLAY.md`](GAMEPLAY.md).
 
 ## 2. Ce que la recette manuelle doit vérifier en plus

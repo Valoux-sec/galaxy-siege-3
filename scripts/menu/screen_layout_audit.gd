@@ -31,11 +31,17 @@ var check_bounds := true
 var errors: Array = []
 var records: Array = []
 var texts: Array = []
+## Couleurs de dessins techniques à ignorer (ombre portée d'un même texte).
+var ignored_colors: Array = []
 var _finalized := false
 
 
 func _init(audit_label: String = "") -> void:
 	label = audit_label
+
+
+func ignore_color(color: Color) -> void:
+	ignored_colors.append(color)
 
 
 func _norm_alignment(alignment: int) -> int:
@@ -104,7 +110,7 @@ func draw_string(font: Font, pos: Vector2, text: String,
 		_justification_flags: int = 3, _direction: int = 0,
 		_orientation: int = 0) -> void:
 	var value := str(text)
-	if value.is_empty() or font == null:
+	if value.is_empty() or font == null or ignored_colors.has(_modulate):
 		return
 	_note_text(font, value, font_size)
 	var align := _norm_alignment(alignment)

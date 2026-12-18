@@ -566,7 +566,7 @@ Images HD ré-exportées (`assets/sprites/hd/`, manifeste `manifest.json`) :
 | `DefineSprite_912__enemy_jaws` | 14 frames 8× des mâchoires |
 | `DefineSprite_281_Enemy_hand`, `DefineSprite_294_Enemy_neck` | membres du grand alien, 8× |
 | `DefineSprite_568_Pic_mapStar` | 7 planètes 8× (carte et Détails) |
-| `DefineSprite_630_Space_p1`, `632_Space_p2`, `634_Space_p3` | planètes de fond, 4×/8× |
+| `DefineSprite_630_Space_p1`, `632_Space_p2`, `634_Space_p3` | planètes de fond redessinées sur une base commune, 3 palettes et variations (images HD 4×/8× logiques) |
 | `DefineSprite_404/413/417/421/425/493` | corps de tourelles 8× (ALIENGUN, Laser, Plasma, Riffle, Roquette, artisanale) |
 | `DefineSprite_972__ship_detail_s`, `826__alien_details1` | détails 8× des tourelles générées |
 
@@ -601,7 +601,7 @@ l'art fourni du grappin.
 | élément | symbole | rôle |
 | --- | --- | --- |
 | Fonds d'espace | `BG_mainMenu` (979), `BG_theend` (981), `BGG_1` (184) | fonds plein écran |
-| Planètes de fond | `Space_p1/p2/p3` (630/632/634), `Space_StarB_pic`, `Space_StarF_pic` | parallaxe |
+| Planètes de fond | `Space_p1/p2/p3` (630/632/634), `Space_StarB_pic`, `Space_StarF_pic` | parallaxe ; images HD redessinées sur une base commune (3 palettes et variations) |
 | Tilesets de sol | `Tiles_s1..s4` (655/684/706/724) | 4 variantes, choisies par le générateur |
 | Sol / bordures | `GA_groundPart` (328), `GA_cell`, `GA_lockedCell`, `GA_noise` | assemblage des bordures |
 | Lave / lair | `Lair_pipes`, `Lair_pipes2`, `Lair_pipesS`, `Lair_past`, `Lair_eye`, `Lair_shield` | base alien |

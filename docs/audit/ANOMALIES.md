@@ -22,7 +22,7 @@ bloquant, **P1** important, **P2** moyen, **P3** mineur ou limite de validation.
   principal restait corrompu et la récupération se répétait.
 - **Correction** : `_rewrite_recovered_save()` réécrit le principal via `.tmp`
   sans supprimer le `.bak`.
-- **Validation actuelle** : `--verify-progress` 308/308, corruption réelle et
+- **Validation actuelle** : `--verify-progress` 316/316, corruption réelle et
   secours conservé.
 
 ### ANO-03 — Cycles de références dans l'audit des niveaux
@@ -70,7 +70,7 @@ bloquant, **P1** important, **P2** moyen, **P3** mineur ou limite de validation.
 | ANO-R02 | Modules premium et paquets de cristaux absents | P2 | ouvert | IAP Google/Apple non reproductible localement |
 | ANO-R03 | Niveaux de modules 11–20 | P2 | résolu (règles AS3) | armes 10/15/30 jusqu'à 20, module 50 jusqu'à 38 ; autres types à 10 maximum (grappin relevé de 3 à 10), récompenses 3 pour `57`, 2 pour `55`, 1 pour `56` |
 | ANO-R04 | Animations de trophées et notifications | P3 | résolu (logique) | auto-scroll, étoiles, son 1 et notification livrés ; notification Android non testée sur appareil |
-| ANO-R05 | Langue EN/RU non sélectionnable | P3 | résolu (sélecteurs + overlays) | sélecteur EN/FR/RU dans les réglages et bouton langue dans le tutoriel ; locale système au premier lancement ; `Data/ui_texts.json` (133 clés EN/FR/RU) couvre boutique, records, victoire, Faille et portail, `Data/ux_texts.json` (97 clés) le tutoriel et les infobulles ; hangar et atelier encore partiellement codés en dur |
+| ANO-R05 | Langue EN/RU non sélectionnable | P3 | résolu (sélecteurs + overlays) | sélecteur EN/FR/RU dans les réglages et bouton langue dans le tutoriel ; locale système au premier lancement ; `Data/ui_texts.json` (134 clés EN/FR/RU) couvre menu, trophées, boutique, records, victoire, Faille et portail, `Data/ux_texts.json` (93 clés) le tutoriel et les infobulles ; hangar et atelier encore partiellement codés en dur |
 | ANO-R06 | Terrain, RNG, rendu de boss et glow approximés | P2 | partiel | rayons et bras alignés AS3 ; faisceaux à oscillation lente autour du cœur (période ~177 frames, timings des timelines approchés), collision sur le faisceau visible, un module par impact et recharge 36 frames par faisceau et par cible testées (faisceaux superposés au niveau 32) ; restent terrain fBm, RNG variante B et glow, sans vidéo de comparaison |
 | ANO-R07 | Aucun test Android physique/émulateur | P1 (validation) | bloqué | pas d'appareil, pas d'émulateur, hyperviseur absent |
 | ANO-R08 | 1 son incertain (39), 1 inutilisé (62) | P3 | documenté | son 1 joué avec l'animation de trophée, son 41 avec `details`, 58/60/61 dans `GameScreen`, 26/38/56 sur les modules à bouton |
@@ -81,6 +81,7 @@ bloquant, **P1** important, **P2** moyen, **P3** mineur ou limite de validation.
 | ANO-R13 | Exe non signé ; APK et AAB présents avec clé de test (pas d'APK debug) | P3 | documenté | aucun certificat de production fourni ; build Windows release du 15 décembre 2026 non signé |
 | ANO-R14 | `GameplayScene.reset()` final après `winroom` | P2 | résolu | reset appliqué et persisté par `winroom`, trophées permanents conservés, reprise après kill couverte |
 | ANO-R15 | Scripts de test compilés dans les exports | P3 | résolu | `main.gd` charge les suites à la demande ; presets release Windows et AAB excluent tests et outils de dev |
+| ANO-R16 | Défauts des écrans mobiles (Scores, Boutique, Trophées, Menu, Réglages) | P2 | résolu | croix de fermeture active et bouton retour encadré dans records, boutons verts et lecteur inertes masqués, panneau boutique rétréci, VENDRE décalé et bouton restaurer masqué, titre de trophée remonté et texte vide localisé, CONTINUE localisé (le bouton « Plus de jeux » a ensuite été retiré le 18 décembre 2026), bouton FR encadré, fond plein stage des bandes latérales Android ; `--verify-screens` 439 contrôles |
 
 ## 4. Priorisation finale
 

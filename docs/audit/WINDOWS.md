@@ -61,7 +61,7 @@ exécutable exporté. Sans lui, Godot ne transmet pas les options au jeu.
 L'écran de chargement vidéo a été ajouté après le build du 16 décembre 2026 :
 il est vérifié en éditeur le 17 décembre 2026 (capture `--loading --capture-ui`,
 passage automatique au menu à la fin de la vidéo (signal `finished` ou délai
-de secours), `--verify-screens` à 398 contrôles) et
+de secours), `--verify-screens` à 439 contrôles) et
 n'est pas encore dans `GalaxySiege3.exe`.
 
 Au lancement normal, la fenêtre s'ouvre agrandie sur ordinateur ; les modes
@@ -85,7 +85,7 @@ Sur le profil isolé lors de la campagne antérieure :
 
 La lecture transactionnelle de `ShipState` refuse un module inconnu ou une
 cellule invalide sans modifier le profil en mémoire. Ces cas sont couverts
-par `--verify-progress` (308 contrôles), `--verify-crystal-return` (271) et
+par `--verify-progress` (316 contrôles), `--verify-crystal-return` (271) et
 `--verify-reward-recovery` (64).
 
 ## 4. Contrôles et périphériques
@@ -93,7 +93,7 @@ par `--verify-progress` (308 contrôles), `--verify-crystal-return` (271) et
 Les entrées clavier/souris/tactile sont testées en logique headless. Cette
 campagne n'a **pas** piloté manuellement la souris ou le clavier et n'a pas
 testé de gamepad. Les boutons des écrans sont définis par des rectangles et
-testés par `--verify-screens` (398 contrôles) et `--verify-ui-geometry` (69) ;
+testés par `--verify-screens` (439 contrôles) et `--verify-ui-geometry` (69) ;
 aucun clic humain n'a été effectué. La fiche de recette manuelle est dans
 [`RECETTE.md`](RECETTE.md).
 
@@ -104,12 +104,17 @@ Les constats sont limités à :
 
 - export release et lancements de validation sans crash, code 0 ;
 - aucune erreur de script dans les lancements de validation ;
-- **15 suites, 4 077 contrôles, 0 échec** dans les rapports du
+- **15 suites, 4 126 contrôles, 0 échec** dans les rapports du
   18 décembre 2026 (détail dans [`TECHNICAL.md`](../TECHNICAL.md) §4) ;
 - audit des 128 niveaux : **128/128**, 1 408 contrôles, sortie propre ;
-- comparaison visuelle stricte : **11/11**, `ok` et `rawOk`, 6 écarts connus
-  bornés (coins vifs sur hangar, boutique, records, trophées et menu principal,
-  plus `level1`), garde-fou automatique `tools/check_visual_guard.py` ;
+- comparaison visuelle stricte : **11/11**, `ok` et `rawOk`, 9 écarts connus
+  bornés (coins vifs sur hangar, carte, trophées, atelier et menu principal, panneau
+  boutique rétréci et bouton restaurer masqué, bouton langue FR encadré,
+  boutons inertes masqués et retour encadré dans records, HUD `level1`, et
+  planètes de fond redessinées sur une base commune dans les décors de carte,
+  trophées, boutique, réglages, atelier et jeu ; `winroom` et `details` restent
+  sous les seuils),
+  garde-fou automatique `tools/check_visual_guard.py` ;
 - `--verify-game`, `--verify-audio` et `--verify-enemies` libèrent leurs
   contrôleurs et effets (voir TECHNICAL §4 pour les sorties exactes) ;
 - un lancement headless normal laisse encore 2 instances ObjectDB et

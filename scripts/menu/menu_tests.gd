@@ -44,6 +44,11 @@ class DrawRecorder:
 	func draw_circle(center: Vector2, radius: float, color: Color) -> void:
 		circles.append({"center": center, "radius": radius, "color": color})
 
+	func draw_arc(_center: Vector2, _radius: float, _start_angle: float,
+			_end_angle: float, _point_count: int, _color: Color,
+			_width: float = 1.0, _antialiased: bool = false) -> void:
+		pass
+
 	func draw_rect(rect: Rect2, color: Color, filled: bool = true,
 			width: float = -1.0, _antialiased: bool = false) -> void:
 		rects.append({"rect": rect, "color": color, "filled": filled,
@@ -292,22 +297,80 @@ func _test_wide_screens() -> void:
 				var close: Rect2 = ShopOverlay.CLOSE_RECT
 				var view: Rect2 = ShopOverlay.SHOP_VIEW_RECT
 				var trash: Rect2 = ShopOverlay.TRASH_RECT
+				var inventory: Rect2 = ShopOverlay.INVENTORY_RECT
 				var base_view_rect: Rect2 = overlay.get("_base_shop_view_rect")
 				var base_trash: Rect2 = overlay.get("_base_trash_rect")
 				var item_rect: Rect2 = overlay.call("_item_rect", 0)
 				var slot_rect: Rect2 = overlay.call("_inventory_slot_rect", 0)
 				var shifts: Dictionary = base_view.get("node_shifts") if base_view != null else {}
-				_check("boutique 20:9 : croix à droite, grille et compteur alignés",
+				var hidden_names: PackedStringArray = base_view.get("hidden_names") \
+					if base_view != null else PackedStringArray()
+				var bottom := SHOP_GEOMETRY.bottom_offset(logical.x)
+				var wide_inventory := SHOP_GEOMETRY.wide_inventory_rect(logical.x)
+				var shop_offset_x := float(overlay.get("shop_offset").x)
+				var panel_left := SHOP_GEOMETRY.MODULE_PANEL_RECT.position.x + bottom
+				var sell_right := SHOP_GEOMETRY.SELL_FRAME_LEFT + SHOP_GEOMETRY.SELL_SHIFT \
+					+ SHOP_GEOMETRY.SELL_FRAME_WIDTH + bottom
+				var card_size: Vector2 = overlay.get("card_size")
+				var column_step := float(overlay.get("column_step"))
+				var grid_left := float(overlay.get("grid_left"))
+				var columns := int(overlay.get("columns"))
+				var track: Rect2 = ShopOverlay.SCROLL_TRACK_RECT
+				var cards_right := grid_left \
+					+ float(columns - 1) * column_step + card_size.x
+				var first_premium: Rect2 = overlay.call("_item_rect", 4)
+				var sixth_premium: Rect2 = overlay.call("_item_rect", 9)
+				var seventh_premium: Rect2 = overlay.call("_item_rect", 10)
+				_check("boutique 20:9 : panneau cadré, grille et rangée centrées",
 					close.end.x <= logical.x - 4.0 and close.position.x > 820.0
-					and is_equal_approx(view.position.x, base_view_rect.position.x + gutter)
-					and is_equal_approx(trash.position.x, base_trash.position.x + gutter)
+					and inventory.is_equal_approx(wide_inventory)
+					and is_equal_approx(inventory.position.x, SHOP_GEOMETRY.SAFE_MARGIN)
+					and is_equal_approx(inventory.position.y, SHOP_GEOMETRY.SAFE_MARGIN)
+					and inventory.end.x > SHOP_GEOMETRY.inventory_rect().end.x
+					and inventory.end.y <= logical.y - SHOP_GEOMETRY.SAFE_MARGIN + 0.01
+					and hidden_names.has("defaultAcceptor")
+					and is_equal_approx(view.position.x, base_view_rect.position.x + shop_offset_x)
+					and is_equal_approx(view.position.x, panel_left)
+					and is_equal_approx(view.end.x, sell_right)
+					and is_equal_approx(view.size.x, sell_right - panel_left)
+					and is_equal_approx(view.position.x - inventory.end.x,
+						close.position.x - view.end.x)
+					and is_equal_approx(trash.position.x, base_trash.position.x + bottom)
+					and is_equal_approx(float(shifts.get("trash", 0.0)),
+						SHOP_GEOMETRY.SELL_SHIFT + bottom)
+					and not shifts.has("defaultAcceptor")
 					and is_equal_approx(float(shifts.get("anim:4", 0.0)), extra)
 					and is_equal_approx(float(shifts.get("anim:131", 0.0)), extra)
 					and is_equal_approx(float(shifts.get("anim:203", 0.0)), extra)
-					and item_rect.position.x > 269.0
+					and is_equal_approx(card_size.x, SHOP_GEOMETRY.SHOP_WIDE_CARD_WIDTH)
+					and is_equal_approx(card_size.y, SHOP_GEOMETRY.card_size().y)
+					and is_equal_approx(grid_left, view.position.x)
+					and columns == SHOP_GEOMETRY.SHOP_WIDE_COLUMNS
+					and is_equal_approx(column_step, (view.size.x
+						- SHOP_GEOMETRY.SHOP_WIDE_TRACK_STRIP - card_size.x)
+						/ float(SHOP_GEOMETRY.SHOP_WIDE_COLUMNS - 1))
+					and is_equal_approx(cards_right,
+						view.end.x - SHOP_GEOMETRY.SHOP_WIDE_TRACK_STRIP)
+					and is_equal_approx(sixth_premium.position.y,
+						first_premium.position.y)
+					and is_equal_approx(sixth_premium.position.x,
+						grid_left + 5.0 * column_step)
+					and sixth_premium.end.x <= view.end.x
+						- SHOP_GEOMETRY.SHOP_WIDE_TRACK_STRIP + 0.01
+					and seventh_premium.position.y > first_premium.position.y
+					and is_equal_approx(track.position.x,
+						view.end.x - SHOP_GEOMETRY.SHOP_WIDE_TRACK_OFFSET)
+					and is_equal_approx(item_rect.position.x, view.position.x)
+					and is_equal_approx(item_rect.size.x, SHOP_GEOMETRY.SHOP_WIDE_CARD_WIDTH)
 					and int(overlay.call("_item_at", item_rect.get_center())) == 0
-					and slot_rect.position.x > 8.0,
-					"%s / %s / %s / %s" % [close, view, trash, item_rect])
+					and is_equal_approx(slot_rect.position.x, 26.0)
+					and is_equal_approx(slot_rect.size.x, 54.0)
+					and is_equal_approx(float(overlay.get("bottom_offset").x), bottom)
+					and SHOP_GEOMETRY.MODULE_PANEL_RECT.end.x + 12.0
+						<= SHOP_GEOMETRY.SELL_FRAME_LEFT + SHOP_GEOMETRY.SELL_SHIFT
+					and is_equal_approx(panel_left - inventory.end.x, close.position.x - sell_right),
+					"%s / %s / %s / %s / %s / %d col. / 6e %s / bas %.2f" % [close, view,
+						trash, inventory, item_rect, columns, sixth_premium, bottom])
 			"map":
 				var cancel: Rect2 = MapOverlay.cancel_rect()
 				var info: Rect2 = MapOverlay.info_rect()
@@ -366,24 +429,24 @@ func _test_wide_screens() -> void:
 					"%s / %s / %s / %s" % [close, left, right, hidden])
 			"records":
 				var back: Rect2 = RecordsOverlay.BACK_RECT
+				var close: Rect2 = RecordsOverlay.CLOSE_RECT
 				var shifts: Dictionary = base_view.get("node_shifts") if base_view != null else {}
+				var hidden_anims: PackedInt32Array = base_view.get("hidden_animations") \
+					if base_view != null else PackedInt32Array()
+				var records_geometry := preload("res://scripts/menu/records_geometry.gd")
 				var recorder := DrawRecorder.new()
 				var records_skin := preload("res://scripts/menu/records_skin.gd")
 				records_skin.draw(recorder, state, "", logical)
-				var play_texture := HangarAssets.texture(2, 0)
-				var play_pos := Vector2.INF
-				for draw_value in recorder.draws:
-					var draw: Dictionary = draw_value
-					if draw["texture"] == play_texture:
-						play_pos = draw["position"]
-				var records_geometry := preload("res://scripts/menu/records_geometry.gd")
-				var expected_play: Vector2 = records_geometry.PLAY_CENTER + Vector2(gutter, 0.0)
-				_check("records 20:9 : retour à gauche, croix et lecture décalées",
+				_check("records 20:9 : retour à gauche, croix décalée, boutons inertes masqués",
 					back.position.x < 100.0 and back.end.x < 820.0
 					and str(overlay.call("_key_at", back.get_center())) == "back"
 					and is_equal_approx(float(shifts.get("close", 0.0)), extra)
-					and play_pos.is_equal_approx(expected_play),
-					"%s / %s / %s" % [back, shifts, play_pos])
+					and is_equal_approx(close.position.x,
+						records_geometry.close_rect().position.x + extra)
+					and str(overlay.call("_key_at", close.get_center())) == "close"
+					and hidden_anims.has(records_geometry.GPLAY_ANIMATION)
+					and recorder.draws.is_empty(),
+					"%s / %s / %s / %s" % [back, close, shifts, hidden_anims])
 			"details":
 				var icon: Rect2 = overlay.get("icon_rect")
 				var back: Rect2 = overlay.get("back_rect")
@@ -437,14 +500,47 @@ func _test_android_safe_area_screens() -> void:
 			var screen_frame := Rect2(
 				stage.position + overlay.position * stage.scale,
 				overlay.size * overlay.scale * stage.scale)
+			var safe_ok: bool = safe.grow(0.5).encloses(screen_frame) \
+				and overlay_frame.end.x <= logical.x + 0.01
+			var safe_detail := ""
+			if route == "shop":
+				var base_early: Control = screen.get("_base_view")
+				var hidden_early: PackedStringArray = base_early.get("hidden_names") \
+					if base_early != null else PackedStringArray()
+				var overlay_logical: Vector2 = screen.get("_overlay_logical_size")
+				var inventory: Rect2 = ShopOverlay.INVENTORY_RECT
+				var wide := SHOP_GEOMETRY.is_wide_layout(overlay_logical.x)
+				# Sur mobile, le HUD cadré remplace le panneau du décor dans les
+				# deux formats : large en 20:9, compact en 16:9 ou grande encoche.
+				var framed_margin := SHOP_GEOMETRY.SAFE_MARGIN \
+					if wide else SHOP_GEOMETRY.INVENTORY_COMPACT_RECT.position.x
+				var expected_inventory := SHOP_GEOMETRY.wide_inventory_rect(overlay_logical.x) \
+					if wide else SHOP_GEOMETRY.INVENTORY_COMPACT_RECT
+				safe_ok = safe_ok \
+					and inventory.is_equal_approx(expected_inventory) \
+					and inventory.position.x >= framed_margin - 0.01 \
+					and inventory.position.y >= framed_margin - 0.01 \
+					and inventory.end.x <= overlay_logical.x - framed_margin + 0.01 \
+					and inventory.end.y <= overlay_logical.y - framed_margin + 0.01 \
+					and hidden_early.has("defaultAcceptor")
+				safe_detail = " / inventaire %s / large=%s" % [inventory, str(wide)]
 			_check("%s %s zone sûre : overlay replié dans la zone sûre" % [route, format_label],
-				safe.grow(0.5).encloses(screen_frame)
-					and overlay_frame.end.x <= logical.x + 0.01,
-				"%s / %s / %s" % [safe, screen_frame, overlay_frame])
+				safe_ok,
+				"%s / %s / %s%s" % [safe, screen_frame, overlay_frame, safe_detail])
 			if format_label == "16:9":
+				var folded_frame := Rect2(
+					stage.position + overlay.position * stage.scale,
+					overlay.size * overlay.scale * stage.scale)
+				var centered := safe.grow(0.5).encloses(folded_frame) \
+					and absf((folded_frame.position.x - safe.position.x)
+						- (safe.end.x - folded_frame.end.x)) <= 1.0 \
+					and absf((folded_frame.position.y - safe.position.y)
+						- (safe.end.y - folded_frame.end.y)) <= 1.0
 				_check("16:9 encoche : overlay réduit et centré",
-					overlay.scale.x < 0.999 and is_equal_approx(overlay.scale.x, overlay.scale.y),
-					"%s" % overlay.scale)
+					overlay.scale.x < 0.999
+						and is_equal_approx(overlay.scale.x, overlay.scale.y)
+						and centered,
+					"%s / %s / %s" % [overlay.scale, folded_frame, safe])
 			var base_view: Control = screen.get("_base_view")
 			if base_view != null:
 				var base_frame := Rect2(base_view.position,
@@ -455,6 +551,30 @@ func _test_android_safe_area_screens() -> void:
 						and base_view.scale.is_equal_approx(overlay.scale),
 					"%s / %s / %s / %s" % [base_frame, overlay_frame,
 						base_view.position, base_view.scale])
+				var backdrop: Control = screen.get("_background_view")
+				_check("%s %s zone sûre : fond plein stage derrière la base" % [route, format_label],
+					backdrop != null and backdrop.position.is_zero_approx()
+						and backdrop.scale.is_equal_approx(Vector2.ONE)
+						and (backdrop.get("stage_size") as Vector2).is_equal_approx(logical)
+						and backdrop.get_index() < base_view.get_index(),
+					"%s / %s / %s" % [backdrop.position if backdrop != null else Vector2.INF,
+						backdrop.scale if backdrop != null else Vector2.INF,
+						backdrop.get("stage_size") if backdrop != null else Vector2.ZERO])
+				_check("%s %s zone sûre : fond seul et décalages de remplissage copiés" % [route, format_label],
+					backdrop != null and bool(backdrop.get("background_only"))
+						and backdrop.get("fill_shifts") == base_view.get("fill_shifts"),
+					"%s / %s" % [backdrop.get("background_only") if backdrop != null else false,
+						backdrop.get("fill_shifts") if backdrop != null else {}])
+				if route == "map" and backdrop != null:
+					screen.call("_on_grid_shift_changed", Vector2(0.25, 0.5))
+					var base_shifts: Dictionary = base_view.get("fill_shifts")
+					var backdrop_shifts: Dictionary = backdrop.get("fill_shifts")
+					_check("carte %s zone sûre : grille du fond décalée comme la base" % format_label,
+						base_shifts.has(MAP_GEOMETRY.GRID_NODE)
+							and backdrop_shifts.has(MAP_GEOMETRY.GRID_NODE)
+							and (base_shifts[MAP_GEOMETRY.GRID_NODE] as Vector2).is_equal_approx(
+								backdrop_shifts[MAP_GEOMETRY.GRID_NODE]),
+						"%s / %s" % [base_shifts, backdrop_shifts])
 				if route == "main_menu":
 					var shift := float(base_view.get("content_shift_x"))
 					var icon_stage := base_view.position \
@@ -482,11 +602,148 @@ func _test_android_safe_area_screens() -> void:
 			_check("%s %s sans encoche : base et overlay restaurés" % [route, format_label],
 				restored_base and overlay.position.is_zero_approx()
 					and overlay.scale.is_equal_approx(Vector2.ONE)
-					and overlay.size.is_equal_approx(logical),
-				"%s / %s / %s" % [overlay.position, overlay.scale, overlay.size])
+					and overlay.size.is_equal_approx(logical)
+					and screen.get("_background_view") == null,
+				"%s / %s / %s / %s" % [overlay.position, overlay.scale, overlay.size,
+					screen.get("_background_view")])
 			_release(screen)
+	# Glissement tactile réel dans la boutique avec encoche : le doigt part
+	# d'une case du HUD cadré et se pose sur VENDRE, via le routage GUI d'un
+	# SubViewport (coordonnées écran, hit-testing compris). En 20:9 le HUD est
+	# large ; en 16:9 l'overlay est réduit et centré, donc le HUD est compact.
+	for config_value in configs:
+		var config: Dictionary = config_value
+		var format_label := str(config["label"])
+		var touch_result := _touch_drag_inventory_to_sell(
+			config["viewport"], config["safe"])
+		var touch_label := "boutique %s encoche : glissement tactile inventaire → VENDRE" % format_label
+		if format_label == "16:9":
+			touch_label += " (HUD compact)"
+		_check(touch_label, bool(touch_result.get("ok", false)),
+			str(touch_result.get("detail", "")))
 	_reset_wide_static_layouts()
 	_end()
+
+
+func _touch_drag_inventory_to_sell(viewport_size: Vector2, safe: Rect2) -> Dictionary:
+	## Monte une boutique dans un SubViewport avec encoche simulée, vérifie que
+	## son HUD cadré est actif (large en 20:9, compact en 16:9), puis glisse le
+	## premier module de l'inventaire vers VENDRE avec de vrais événements
+	## tactiles routés par le viewport (hit-testing GUI, transformation repliée
+	## de l'overlay).
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return {"ok": false, "detail": "arbre de scène indisponible"}
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(int(viewport_size.x), int(viewport_size.y))
+	viewport.gui_disable_input = false
+	tree.root.add_child(viewport)
+	var host := Control.new()
+	host.size = viewport_size
+	viewport.add_child(host)
+	var packed := load(str(SCENES["shop"])) as PackedScene
+	var screen := packed.instantiate() as Control
+	host.add_child(screen)
+	screen.size = viewport_size
+	screen.position = Vector2.ZERO
+	screen.set("_forced_safe_local", safe)
+	screen.call("_layout_stage")
+	var state := ShipState.create_default()
+	screen.call("setup", {"renderMode": true, "state": state})
+	var overlay: Control = screen.get("overlay")
+	var stage: Control = screen.get("_stage")
+	var base_view: Control = screen.get("_base_view")
+	var result := {"ok": false, "detail": "overlay ou scène absent"}
+	if overlay != null and stage != null:
+		var hidden: PackedStringArray = base_view.get("hidden_names") \
+			if base_view != null else PackedStringArray()
+		var overlay_logical: Vector2 = screen.get("_overlay_logical_size")
+		var panel: Rect2 = overlay.get("inventory_panel_rect")
+		var inventory: Rect2 = ShopOverlay.INVENTORY_RECT
+		var wide := SHOP_GEOMETRY.is_wide_layout(overlay_logical.x)
+		var expected_inventory := SHOP_GEOMETRY.wide_inventory_rect(overlay_logical.x) \
+			if wide else SHOP_GEOMETRY.INVENTORY_COMPACT_RECT
+		var card_size: Vector2 = overlay.get("card_size")
+		var wide_ok: bool = wide \
+			and overlay.scale.is_equal_approx(Vector2.ONE) \
+			and int(overlay.get("columns")) == SHOP_GEOMETRY.SHOP_WIDE_COLUMNS
+		var compact_ok: bool = not wide \
+			and is_equal_approx(overlay_logical.x, App.STAGE_SIZE.x) \
+			and overlay.scale.x < 0.999 \
+			and is_equal_approx(overlay.scale.x, overlay.scale.y) \
+			and int(overlay.get("columns")) == SHOP_GEOMETRY.COLUMNS \
+			and is_equal_approx(float(overlay.get("column_step")),
+				SHOP_GEOMETRY.COLUMN_STEP) \
+			and is_equal_approx(card_size.x, SHOP_GEOMETRY.card_size().x)
+		var overlay_frame := Rect2(
+			stage.position + overlay.position * stage.scale,
+			overlay.size * overlay.scale * stage.scale)
+		var panel_frame := Rect2(
+			stage.position + (overlay.position + panel.position * overlay.scale) * stage.scale,
+			panel.size * overlay.scale * stage.scale)
+		var frame_ok: bool = safe.grow(0.5).encloses(overlay_frame) \
+			and safe.grow(0.5).encloses(panel_frame) \
+			and absf((overlay_frame.position.x - safe.position.x)
+				- (safe.end.x - overlay_frame.end.x)) <= 1.0 \
+			and absf((overlay_frame.position.y - safe.position.y)
+				- (safe.end.y - overlay_frame.end.y)) <= 1.0
+		var framed_ok: bool = overlay.is_inside_tree() and overlay.visible \
+			and overlay.mouse_filter == Control.MOUSE_FILTER_STOP \
+			and hidden.has("defaultAcceptor") \
+			and panel.is_equal_approx(expected_inventory) \
+			and inventory.is_equal_approx(expected_inventory) \
+			and (wide_ok or compact_ok) and frame_ok
+		var visible: Array = overlay.call("_inventory_visible_modules")
+		if visible.is_empty():
+			result = {"ok": false, "detail": "inventaire vide"}
+		else:
+			var module: ShipModule = visible[0]
+			var refund := ProgressRules.sell_price(module.price)
+			var total_before := state.modules.size()
+			var crystals_before := state.crystals
+			var slot_local: Vector2 = overlay.call("_inventory_slot_center", 0)
+			var trash_local: Vector2 = ShopOverlay.TRASH_RECT.get_center()
+			var slot_screen := stage.position \
+				+ (overlay.position + slot_local * overlay.scale) * stage.scale
+			var trash_screen := stage.position \
+				+ (overlay.position + trash_local * overlay.scale) * stage.scale
+			var down := InputEventScreenTouch.new()
+			down.index = 0
+			down.pressed = true
+			down.position = slot_screen
+			viewport.push_input(down, true)
+			var drag := InputEventScreenDrag.new()
+			drag.index = 0
+			drag.position = trash_screen
+			drag.relative = trash_screen - slot_screen
+			viewport.push_input(drag, true)
+			var drag_active := str(overlay.get("_inventory_drag_id")) == module.id
+			var up := InputEventScreenTouch.new()
+			up.index = 0
+			up.pressed = false
+			up.position = trash_screen
+			viewport.push_input(up, true)
+			var sold_text := str(DataStore.get_text("UI_SHOP_SOLD", "default")) % refund
+			var ok: bool = framed_ok and frame_ok \
+				and safe.has_point(slot_screen) and safe.has_point(trash_screen) \
+				and ShopOverlay.INVENTORY_RECT.has_point(slot_local) \
+				and ShopOverlay.TRASH_RECT.has_point(trash_local) \
+				and drag_active \
+				and state.modules.size() == total_before - 1 \
+				and state.crystals == crystals_before + refund \
+				and state.get_module(module.id) == null \
+				and str(overlay.get("_inventory_drag_id")).is_empty() \
+				and not bool(overlay.get("_touch_active")) \
+				and str(overlay.get("status")) == sold_text
+			result = {"ok": ok, "detail": "HUD cadré=%s (large=%s, compact=%s, cadre=%s, échelle %s) / case %s -> VENDRE %s / écran %s -> %s / glissement=%s / modules %d -> %d / cristaux %d -> %d / statut %s" % [
+				str(framed_ok), str(wide_ok), str(compact_ok), str(frame_ok),
+				str(overlay.scale), slot_local, trash_local, slot_screen, trash_screen,
+				str(drag_active), total_before, state.modules.size(), crystals_before,
+				state.crystals, str(overlay.get("status"))]}
+	tree.root.remove_child(viewport)
+	viewport.free()
+	return result
+
 
 
 func _reset_wide_static_layouts() -> void:
@@ -760,7 +1017,7 @@ func _test_main_menu() -> void:
 	_check("état conservé", screen.call("get_state") == state)
 	_check("continuer vers le hangar", str(screen.call("continue_route")) == "hangar")
 	_check("overlay présent", screen.get("overlay") != null)
-	_check("cinq boutons", screen.get("overlay") != null
+	_check("quatre boutons", screen.get("overlay") != null
 		and _overlay_rects(screen.get("overlay")))
 	var overlay = screen.get("overlay")
 	if overlay != null:
@@ -768,7 +1025,7 @@ func _test_main_menu() -> void:
 		var screen_rect := Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE))
 		_check("rectangles du menu : scène = JSON",
 			records_rect == MAIN_MENU_GEOMETRY.records_rect()
-			and (overlay.call("_all_rects") as Dictionary).size() == 5,
+			and (overlay.call("_all_rects") as Dictionary).size() == 4,
 			"%s / %s" % [records_rect, MAIN_MENU_GEOMETRY.records_rect()])
 		# Le vrai _draw doit dessiner le panneau et le libellé au même endroit
 		# que la zone cliquable.
@@ -812,10 +1069,25 @@ func _test_main_menu() -> void:
 				and screen_rect.encloses(label_rect)
 			label_aligned = int(label_draw.get("alignment", -1)) \
 				== HORIZONTAL_ALIGNMENT_CENTER
-		_check("bouton records visible et dessiné dans l'écran",
+		# Le survol/focus dessine un cadre carré coloré, sans disque rond.
+		overlay.set("_hover_key", "continue")
+		var hovered_recorder := DrawRecorder.new()
+		overlay.set("draw_target", hovered_recorder)
+		overlay.call("_draw")
+		overlay.set("draw_target", saved_target)
+		overlay.set("_hover_key", saved_hover)
+		var focus_ok := false
+		var focus_rect: Rect2 = MAIN_MENU_GEOMETRY.continue_rect().grow(MAIN_MENU_GEOMETRY.FOCUS_MARGIN)
+		for entry in hovered_recorder.rects:
+			if not bool((entry as Dictionary).get("filled", true)) \
+					and ((entry as Dictionary).get("rect", Rect2()) as Rect2).is_equal_approx(focus_rect):
+				focus_ok = true
+		_check("bouton records visible et survol en cadre carré sans disque",
 			screen_rect.encloses(records_rect) and fill_ok and border_ok
-			and label_ok and label_aligned,
-			"%s / %s / %s" % [records_rect, label_rect, label_draw.get("text", "")])
+			and label_ok and label_aligned and focus_ok
+			and hovered_recorder.circles.is_empty(),
+			"%s / %s / %s / %s" % [records_rect, label_rect, label_draw.get("text", ""),
+				focus_rect if focus_ok else hovered_recorder.rects])
 		var fired := {"records": 0}
 		overlay.records_requested.connect(func() -> void: fired["records"] += 1)
 		var center := records_rect.get_center()
@@ -826,13 +1098,16 @@ func _test_main_menu() -> void:
 			and str(overlay.call("_key_at", center)) == "records")
 		_check("pas de sélecteur de langue sur l'accueil",
 			str(overlay.call("_key_at", Vector2(760, 50))) == "")
+		_check("bouton Plus de jeux retiré",
+			not (overlay.call("_all_rects") as Dictionary).has("info")
+			and str(overlay.call("_key_at", Vector2(671, 430))) == "")
 	_release(screen)
 	_end()
 
 
 func _test_main_menu_navigation() -> void:
 	## Menu principal : flèches, Entrée/Espace et joypad (croix, stick gauche, A)
-	## déplacent le halo et activent les mêmes boutons que la souris.
+	## déplacent le cadre de sélection et activent les mêmes boutons que la souris.
 	_start("main-menu navigation")
 	var state := ShipState.create_default()
 	var screen := _instantiate("main_menu", state)
@@ -853,8 +1128,6 @@ func _test_main_menu_navigation() -> void:
 	overlay._gui_input(_nav_key(KEY_LEFT))
 	_check("première flèche sélectionne Continuer", str(overlay.get("_hover_key")) == "continue")
 	overlay._gui_input(_nav_key(KEY_LEFT))
-	_check("gauche : Informations", str(overlay.get("_hover_key")) == "info")
-	overlay._gui_input(_nav_key(KEY_LEFT))
 	_check("gauche : Réglages", str(overlay.get("_hover_key")) == "settings")
 	overlay._gui_input(_nav_key(KEY_LEFT))
 	_check("gauche : Trophées", str(overlay.get("_hover_key")) == "trophies")
@@ -865,10 +1138,7 @@ func _test_main_menu_navigation() -> void:
 	overlay._gui_input(_nav_key(KEY_RIGHT))
 	_check("droite : Réglages", str(overlay.get("_hover_key")) == "settings")
 	overlay._gui_input(_nav_key(KEY_RIGHT))
-	_check("droite : Informations", str(overlay.get("_hover_key")) == "info")
-	overlay._gui_input(_nav_key(KEY_RIGHT))
 	_check("droite : Continuer", str(overlay.get("_hover_key")) == "continue")
-	overlay._gui_input(_nav_key(KEY_LEFT))
 	overlay._gui_input(_nav_key(KEY_LEFT))
 	overlay._gui_input(_nav_key(KEY_ENTER, true))
 	_check("écho d'Entrée ignoré", int(fired["settings"]) == 0)
@@ -885,8 +1155,7 @@ func _test_main_menu_navigation() -> void:
 	_check("F11 laisse le focus en place", str(overlay.get("_hover_key")) == "settings")
 	overlay.set("_hover_key", "continue")
 	overlay._gui_input(_nav_joy_button(JOY_BUTTON_DPAD_LEFT))
-	_check("croix gauche : Informations", str(overlay.get("_hover_key")) == "info")
-	overlay._gui_input(_nav_joy_button(JOY_BUTTON_DPAD_LEFT))
+	_check("croix gauche : Réglages", str(overlay.get("_hover_key")) == "settings")
 	overlay._gui_input(_nav_joy_button(JOY_BUTTON_A, false))
 	_check("relâchement A sans activation", int(fired["settings"]) == 2)
 	overlay._gui_input(_nav_joy_button(JOY_BUTTON_A))
@@ -895,9 +1164,9 @@ func _test_main_menu_navigation() -> void:
 	overlay.set("_stick_axes", Vector2.ZERO)
 	overlay.set("_stick_direction", Vector2i.ZERO)
 	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, -1.0))
-	_check("stick gauche : Informations", str(overlay.get("_hover_key")) == "info")
+	_check("stick gauche : Réglages", str(overlay.get("_hover_key")) == "settings")
 	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, -0.9))
-	_check("stick maintenu ne répète pas", str(overlay.get("_hover_key")) == "info")
+	_check("stick maintenu ne répète pas", str(overlay.get("_hover_key")) == "settings")
 	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 0.0))
 	overlay._gui_input(_nav_joy_axis(JOY_AXIS_LEFT_X, 1.0))
 	_check("stick droit : retour à Continuer", str(overlay.get("_hover_key")) == "continue")
@@ -955,13 +1224,29 @@ func _test_main_menu_backdrop() -> void:
 			str(cover))
 	_check("ancien décor masqué", frame != null and not frame.visible
 		and base_view != null and not bool(base_view.get("draw_background_color")))
-	_check("animation de fond d'origine masquée", base_view != null
-		and (base_view.get("hidden_animations") as PackedInt32Array).has(168))
-	## L'identifiant masqué doit bien être l'animation du fond BG_mainMenu,
-	## pas un autre nœud de la scène qui changerait avec les données.
+	var hidden_main: PackedInt32Array = base_view.get("hidden_animations") \
+		if base_view != null else PackedInt32Array()
+	_check("fond, logo, vaisseau, boutons rouges d'origine et bouton Plus de jeux masqués",
+		base_view != null and hidden_main.has(168) and hidden_main.has(169)
+		and hidden_main.has(170) and hidden_main.has(173)
+		and hidden_main.has(18) and hidden_main.has(171) and hidden_main.has(172),
+		str(hidden_main))
+	## L'identifiant masqué doit bien être l'animation du fond BG_mainMenu, du
+	## vaisseau UI_titlePic (déjà dans le fond fourni), des trois boutons rouges
+	## d'origine et du bouton Plus de jeux, pas un autre nœud de la scène qui
+	## changerait avec les données.
 	var menu_scene := DataStore.get_scene("mainMenu")
 	var bg_animation := _find_animation_by_texture(menu_scene, "BG_mainMenu")
-	_check("animation du fond BG_mainMenu identifiée", bg_animation == 168)
+	var ship_animation := _find_animation_by_texture(menu_scene, "UI_titlePic")
+	var button_animations := _main_menu_button_animations(menu_scene)
+	_check("animations du fond BG_mainMenu, du vaisseau, des boutons et du bouton Plus de jeux identifiées",
+		bg_animation == 168 and ship_animation == 170
+		and _find_moregames_animation(menu_scene) == 173
+		and button_animations.has(18) and button_animations.has(171)
+		and button_animations.has(172) and button_animations.has(173)
+		and hidden_main.has(bg_animation) and hidden_main.has(ship_animation)
+		and hidden_main.has(18) and hidden_main.has(171)
+		and hidden_main.has(172) and hidden_main.has(173))
 	## Fonds HD 3x : sources plus larges que le 4K, choisies dès que l'écran
 	## dépasse 1,5x pour que le fond soit réduit (mipmaps) et non agrandi.
 	var constants: Dictionary = screen.get_script().get_script_constant_map()
@@ -1427,12 +1712,9 @@ func _test_secondary_screens() -> void:
 			"%d dessins%s" % [big_draws,
 				"" if big_arms_detail.is_empty() else " (%s)" % big_arms_detail])
 		_release(full)
-	# Les trois lignes de records restent au-dessus des deux boutons verts
-	# d'origine (classement Google Play) : « Niveau max » chevauchait leur
-	# bord haut. Le test mesure ce bord sur le décor de l'écran, il ne le
-	# recopie pas dans une constante : déplacer un bouton ou une ligne change
-	# la mesure et fait échouer le contrôle. Le bas réel d'une ligne est la
-	# ligne de base plus la descente de la police, pas la taille nominale.
+	# Les deux boutons verts du classement Google Play (anim 3) et le lecteur
+	# `waiter` sont inertes dans la reconstruction : ils doivent être masqués
+	# au lieu de rester cliquables sans effet.
 	var records := preload("res://scripts/menu/records_geometry.gd")
 	var records_screen := _instantiate("records", state)
 	var backdrop: SceneView = null
@@ -1440,22 +1722,16 @@ func _test_secondary_screens() -> void:
 		var views := records_screen.find_children("*", "SceneView", true, false)
 		if not views.is_empty():
 			backdrop = views[0] as SceneView
-	var button_tops := PackedFloat32Array()
+	var hidden_anims := PackedInt32Array()
+	var hidden_names := PackedStringArray()
 	if backdrop != null:
-		button_tops = backdrop.animation_tops(records.GPLAY_ANIMATION)
+		hidden_anims = backdrop.get("hidden_animations")
+		hidden_names = backdrop.get("hidden_names")
+	_check("records : boutons verts et lecteur inertes masqués",
+		hidden_anims.has(records.GPLAY_ANIMATION) and hidden_names.has("waiter"),
+		"%s / %s" % [hidden_anims, hidden_names])
 	if records_screen != null:
 		_release(records_screen)
-	_check("records : deux boutons verts mesurés", button_tops.size() == 2,
-		str(button_tops))
-	var button_top := INF
-	for top in button_tops:
-		button_top = minf(button_top, top)
-	var descent := HangarAssets.font().get_descent(records.ROW_SIZE)
-	for row in records.ROWS:
-		var bottom := records.ROW_FIRST_Y + float(row["offset"]) + descent
-		_check("records : ligne %s au-dessus des boutons" % str(row["value"]),
-			button_top != INF and bottom < button_top,
-			"bas %.1f, bord mesuré %.1f" % [bottom, button_top])
 	_end()
 
 
@@ -1523,6 +1799,8 @@ func _test_localization() -> void:
 		"res://scripts/shop/shop_skin.gd",
 		"res://scripts/menu/records_geometry.gd",
 		"res://scripts/menu/records_skin.gd",
+		"res://scripts/menu/main_menu_geometry.gd",
+		"res://scripts/menu/trophy_geometry.gd",
 		"res://scripts/game/game_ui.gd",
 		"res://scripts/game/game_hud_skin.gd",
 		"res://scripts/game/game_screen.gd",
@@ -1580,12 +1858,14 @@ func _test_localization() -> void:
 
 const LAYOUT_AUDIT := preload("res://scripts/menu/screen_layout_audit.gd")
 const SHOP_SKIN := preload("res://scripts/shop/shop_skin.gd")
+const MAIN_MENU_SKIN := preload("res://scripts/menu/main_menu_skin.gd")
+const MAP_GEOMETRY := preload("res://scripts/progression/map_geometry.gd")
 const SHOP_GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
 const SHOP_HUD_LAYOUT := preload("res://scripts/shop/shop_hud_layout.gd")
 const GAME_HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
 const FARM_BOSS_ATTACK := preload("res://scripts/game/farm_boss_attack.gd")
 const AUDIT_SCREEN_RECT := Rect2(0.0, 0.0, 820.0, 480.0)
-const AUDIT_SCREENS := ["boutique", "records", "victoire", "hud",
+const AUDIT_SCREENS := ["boutique", "records", "menu", "trophees", "victoire", "hud",
 	"faille_hud", "faille_boss", "faille_fin", "portail", "pause"]
 
 
@@ -1797,6 +2077,8 @@ func _audit_localized_screens() -> Dictionary:
 	var result := {}
 	_audit_shop(result)
 	_audit_records(result)
+	_audit_menu(result)
+	_audit_trophies(result)
 	_audit_hud(result)
 	_audit_victory(result)
 	_audit_faille_hud(result)
@@ -1879,7 +2161,8 @@ func _audit_shop(result: Dictionary) -> void:
 	_audit_record(result, "boutique", canvas)
 	for group in ["WEAPONS", "SERVICES", "PREMIUM"]:
 		canvas = _audit_new("boutique/groupe")
-		SHOP_SKIN.paint_group_header(canvas, group, 8.0, ShopOverlay.SHOP_VIEW_RECT)
+		SHOP_SKIN.paint_group_header(canvas, group, 8.0, ShopOverlay.SHOP_VIEW_RECT,
+			SHOP_GEOMETRY.COLUMNS)
 		_audit_record(result, "boutique", canvas)
 	if not items.is_empty():
 		overlay.set("selected_index", 0)
@@ -2029,6 +2312,58 @@ func _audit_records(result: Dictionary) -> void:
 	overlay.call("_draw")
 	overlay.set("draw_target", null)
 	_audit_record(result, "records", canvas)
+	_release(screen)
+
+
+func _audit_menu(result: Dictionary) -> void:
+	var state := _audit_state()
+	var screen := _instantiate("main_menu", state)
+	if screen == null:
+		_audit_fail(result, "menu", "scène menu absente")
+		return
+	var overlay = screen.get("overlay")
+	if overlay == null:
+		_audit_fail(result, "menu", "overlay menu absent")
+		_release(screen)
+		return
+	# Le menu est dessiné par le vrai skin et contrôlé comme les autres textes.
+	# L'ombre du logo (copie décalée du même texte) est ignorée par sa couleur.
+	var canvas = _audit_new("menu")
+	canvas.ignore_color(MAIN_MENU_GEOMETRY.LOGO_SHADOW_COLOR)
+	MAIN_MENU_SKIN.draw(canvas, state, "", "",
+		overlay.call("_all_rects"), overlay.get("stage_size"))
+	_audit_record(result, "menu", canvas)
+	_release(screen)
+
+
+func _audit_trophies(result: Dictionary) -> void:
+	var state := _audit_state()
+	var screen := _instantiate("trophies", state)
+	if screen == null:
+		_audit_fail(result, "trophees", "scène trophées absente")
+		return
+	var overlay = screen.get("overlay")
+	if overlay == null:
+		_audit_fail(result, "trophees", "overlay trophées absent")
+		_release(screen)
+		return
+	# Sans trophée obtenu : le texte d'invite est dessiné. Défilement au
+	# maximum pour que les cinq cartes restent dans le cadre 820 x 480.
+	overlay.call("set_scroll", 218.0)
+	var canvas = _audit_new("trophees")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw")
+	overlay.set("draw_target", null)
+	_audit_record(result, "trophees", canvas)
+	# Avec un trophée sélectionné : titre et description du panneau.
+	state.give_achievement("WINNER")
+	overlay.call("set_state", state)
+	overlay.call("set_scroll", 218.0)
+	canvas = _audit_new("trophees/description")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw")
+	overlay.set("draw_target", null)
+	_audit_record(result, "trophees", canvas)
 	_release(screen)
 
 
@@ -2778,15 +3113,39 @@ func _test_shop_module_panel() -> void:
 	_check("boutique : ancien HUD portrait + description masqué",
 		hidden_names.has("descFrame") and portrait_animation == 166,
 		"%s / portrait=%d" % [hidden_names, portrait_animation])
+	_check("boutique : bouton restaurer les achats masqué",
+		hidden_names.has("restoreBtn") and not hidden_names.has("defaultAcceptor"),
+		str(hidden_names))
+	var base_shifts: Dictionary = base_view.get("node_shifts") \
+		if base_view != null else {}
+	var hidden_self: PackedInt32Array = base_view.get("hidden_self_animations") \
+		if base_view != null else PackedInt32Array()
+	_check("boutique : icône VENDRE du décor masquée",
+		hidden_self.has(SHOP_GEOMETRY.TRASH_ICON_ANIMATION), str(hidden_self))
+	_check("boutique : panneau d'information ne masque pas VENDRE",
+		SHOP_GEOMETRY.MODULE_PANEL_RECT.end.x + 12.0
+			<= SHOP_GEOMETRY.SELL_FRAME_LEFT + SHOP_GEOMETRY.SELL_SHIFT
+		and SHOP_GEOMETRY.MODULE_PANEL_RECT.end.x + 12.0 <= ShopOverlay.TRASH_RECT.position.x
+		and is_equal_approx(float(base_shifts.get("trash", 0.0)), SHOP_GEOMETRY.SELL_SHIFT)
+		and not base_shifts.has("defaultAcceptor"),
+		"%s / cadre %.1f / %s / %s" % [SHOP_GEOMETRY.MODULE_PANEL_RECT,
+			SHOP_GEOMETRY.SELL_FRAME_LEFT + SHOP_GEOMETRY.SELL_SHIFT,
+			ShopOverlay.TRASH_RECT, base_shifts])
 	var layout = SHOP_HUD_LAYOUT.new()
 	layout.call("_ensure_backdrop")
 	var backdrop = layout.get("_backdrop")
 	var preview_hidden: PackedStringArray = backdrop.get("hidden_names") \
 		if backdrop != null else PackedStringArray()
+	var preview_hidden_self: PackedInt32Array = backdrop.get("hidden_self_animations") \
+		if backdrop != null else PackedInt32Array()
+	var preview_shifts: Dictionary = backdrop.get("node_shifts") \
+		if backdrop != null else {}
 	layout.free()
 	_check("boutique : aperçu éditeur masque aussi highlight et descFrame",
-		preview_hidden.has("highlight") and preview_hidden.has("descFrame"),
-		str(preview_hidden))
+		preview_hidden.has("highlight") and preview_hidden.has("descFrame")
+		and preview_hidden_self.has(SHOP_GEOMETRY.TRASH_ICON_ANIMATION)
+		and is_equal_approx(float(preview_shifts.get("trash", 0.0)), SHOP_GEOMETRY.SELL_SHIFT),
+		"%s / %s / %s" % [preview_hidden, preview_hidden_self, preview_shifts])
 	var overlay = screen.get("overlay")
 	if overlay == null:
 		_check("overlay boutique présent", false)
@@ -3204,7 +3563,7 @@ func _ux_placeholders(regex: RegEx, text: String) -> Array:
 func _test_ux_texts() -> void:
 	_start("textes UX")
 	var keys := UX_TEXTS.keys()
-	_check("textes UX : 97 clés exactement", keys.size() == 97, str(keys.size()))
+	_check("textes UX : 93 clés exactement", keys.size() == 93, str(keys.size()))
 	var aligned := true
 	var non_empty := true
 	var placeholders_ok := true
@@ -3239,7 +3598,7 @@ func _test_ux_texts() -> void:
 				if str(tip.get(field, "")).is_empty():
 					tips_ok = false
 	Localizer._apply(previous_language, false)
-	_check("infobulles : 18 clés complètes en EN/FR/RU", tip_keys.size() == 18 and tips_ok, str(tip_keys.size()))
+	_check("infobulles : 17 clés complètes en EN/FR/RU", tip_keys.size() == 17 and tips_ok, str(tip_keys.size()))
 	# Chaque clé déclarée est référencée par un script UX (ou générée par
 	# les boucles d'infobulles).
 	var sources := [
@@ -3301,7 +3660,7 @@ func _test_ux_guide_model() -> void:
 		UX_GUIDE.tutorial_steps("hangar", false).size() == 7
 		and UX_GUIDE.tutorial_steps("hangar", true).size() == 8
 		and UX_GUIDE.tutorial_steps("inconnu", false).is_empty())
-	_check("infobulles : 18 clés", UX_GUIDE.tooltip_keys().size() == 18)
+	_check("infobulles : 17 clés", UX_GUIDE.tooltip_keys().size() == 17)
 	_end()
 
 
@@ -3682,14 +4041,16 @@ func _test_sharp_ui_corners() -> void:
 		var recorder := DrawRecorder.new()
 		var records_skin := preload("res://scripts/menu/records_skin.gd")
 		records_skin.draw(recorder, state, "", Vector2(820, 480))
-		var play_texture := HangarAssets.texture(2, 0)
-		var play_draws := 0
-		for draw_value in recorder.draws:
-			var draw: Dictionary = draw_value
-			if draw["texture"] == play_texture:
-				play_draws += 1
-		_check("records : un seul bouton lecture carré dessiné", play_draws == 1,
-			str(play_draws))
+		var back_rect: Rect2 = RecordsOverlay.BACK_RECT
+		var back_framed := false
+		for rect_value in recorder.rects:
+			var entry: Dictionary = rect_value
+			if (entry.get("rect", Rect2()) as Rect2) == back_rect:
+				back_framed = true
+				break
+		_check("records : bouton retour encadré, aucun bouton lecture inerte",
+			recorder.draws.is_empty() and back_framed,
+			"%d dessins / cadre=%s" % [recorder.draws.size(), str(back_framed)])
 		_release(screen)
 	_end()
 
@@ -3753,6 +4114,29 @@ func _find_animation_by_texture(node: Dictionary, texture_name: String) -> int:
 	return -1
 
 
+func _find_moregames_animation(node: Dictionary) -> int:
+	## Animation du bouton d'origine dont l'action appelle `MainMenu.moreGames`.
+	var attrs: Dictionary = node.get("attrs", {})
+	if str(attrs.get("onClick", "")).contains("moreGames"):
+		return int(attrs.get("animation", -1))
+	for child in node.get("children", []):
+		var found := _find_moregames_animation(child as Dictionary)
+		if found >= 0:
+			return found
+	return -1
+
+
+func _main_menu_button_animations(node: Dictionary) -> Array:
+	## Animations des MButton d'origine de `mainMenu` (boutons rouges et Plus de jeux).
+	var found: Array = []
+	var attrs: Dictionary = node.get("attrs", {})
+	if str(node.get("class", "")).ends_with("MButton") and attrs.has("animation"):
+		found.append(int(attrs["animation"]))
+	for child in node.get("children", []):
+		found.append_array(_main_menu_button_animations(child as Dictionary))
+	return found
+
+
 func _cover_size(source: Vector2, target: Vector2) -> Vector2:
 	## Taille affichée par STRETCH_KEEP_ASPECT_COVERED : le plus grand facteur
 	## qui remplit la cible, sans changer le rapport de l'image.
@@ -3763,7 +4147,7 @@ func _cover_size(source: Vector2, target: Vector2) -> Vector2:
 
 func _overlay_rects(overlay) -> bool:
 	var rects: Array = overlay.call("button_rects")
-	if rects.size() != 5:
+	if rects.size() != 4:
 		return false
 	for rect in rects:
 		if rect == null or not (rect is Rect2) or (rect as Rect2).size.x <= 0.0:

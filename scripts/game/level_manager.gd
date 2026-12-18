@@ -168,6 +168,9 @@ func load_farm(seed_value: int) -> Dictionary:
 					solid_cells += 1
 		row -= 9 + int(rocks.g() % 8)
 	arena.solid_cells = solid_cells
+	# En cadrage large, seul le sol se prolonge dans les marges latérales :
+	# la Faille garde ses côtés ouverts, sans mur latéral.
+	arena.floor_extension = true
 	var world_size := arena.world_size()
 	current = {
 		"farm": true,

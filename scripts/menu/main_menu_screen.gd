@@ -1,14 +1,16 @@
 extends "res://scripts/ui/safe_area_screen.gd"
 ## Écran `mainMenu` original, route `main_menu`.
 ##
-## Le décor, le logo et les cinq boutons viennent de la scène extraite. La
+## Le décor, le logo et les quatre boutons viennent de la scène extraite. La
 ## couche interactive reproduit les actions de MainMenu.as : continuer vers le
-## hangar, ouvrir les réglages, les trophées et les records. Le classement
-## Google Play n'existe pas dans la reconstruction : Records ouvre l'écran
-## local (score, niveau, essais) au lieu d'un faux classement.
+## hangar, ouvrir les réglages, les trophées et les records. Le bouton « Plus
+## de jeux » (moreGames) est retiré, icône comprise. Le classement Google Play
+## n'existe pas dans la reconstruction : Records ouvre l'écran local (score,
+## niveau, essais) au lieu d'un faux classement.
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const OVERLAY := preload("res://scripts/menu/main_menu_overlay.gd")
+const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 ## Fond d'accueil fourni : obligatoire, affiché en couverture plein écran.
 ## Le décor BG_mainMenu d'origine est toujours masqué derrière lui.
@@ -18,13 +20,11 @@ const BACKDROP_PATH := "res://assets/sprites/fonddujeu.png"
 ## Le rendu 820 x 480 garde la source d'origine, pour les références visuelles.
 const BACKDROP_HD_PATH := "res://assets/sprites/hd/fonddujeu_hd.webp"
 const BACKDROP_HD_MIN_SCALE := 1.5
-## Animation 168 de `mainMenu` : le fond spatial d'origine, toujours masqué.
-const BACKDROP_ANIMATION := 168
-## Animation 169 de `mainMenu` : le logo bitmap « GALAXY SIEGE 3 » d'origine.
-## Il est masqué et remplacé par un titre dessiné en TTF par
-## `main_menu_skin.gd` (« Galaxy Siege: Reborn »), qui suit la langue et la
-## charte du projet au lieu d'un bitmap figé de l'APK.
-const TITLE_ANIMATION := 169
+## Les animations 168 (fond), 169 (logo bitmap), 170 (vaisseau d'origine,
+## déjà dans le fond), 18/171/172 (anciens boutons rouges d'origine) et 173
+## (bouton « Plus de jeux ») de la scène d'origine sont masquées : voir
+## `main_menu_geometry.gd`. Le logo est remplacé par un titre TTF et les
+## boutons par les panneaux vectoriels de `main_menu_skin.gd`.
 
 var state: ShipState = null
 var overlay = null
@@ -67,10 +67,10 @@ func _build() -> void:
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "mainMenu")
-	## Le fond spatial ET le logo bitmap d'origine sont masqués : le titre est
-	## réécrit par la couche interactive (voir TITLE_ANIMATION).
-	_base_view.call("set_hidden_animations",
-		PackedInt32Array([BACKDROP_ANIMATION, TITLE_ANIMATION]))
+	## Le fond spatial, le logo bitmap, le vaisseau, les anciens boutons rouges
+	## et le bouton « Plus de jeux » d'origine sont masqués (voir
+	## `main_menu_geometry.gd`).
+	_base_view.call("set_hidden_animations", GEOMETRY.hidden_animations())
 	_stage.add_child(_base_view)
 
 	overlay = OVERLAY.new()
@@ -157,10 +157,9 @@ func _apply_backdrop(texture: Texture2D) -> void:
 		_frame.visible = false
 	if _base_view != null:
 		_base_view.draw_background_color = false
-		## Réappliquer les deux masques : `set_hidden_animations` remplace la
-		## liste entière, et le logo ne doit pas réapparaître avec le fond.
-		_base_view.set_hidden_animations(
-			PackedInt32Array([BACKDROP_ANIMATION, TITLE_ANIMATION]))
+		## Réappliquer les masques : `set_hidden_animations` remplace la liste
+		## entière, et ni le logo ni le bouton ne doivent réapparaître avec le fond.
+		_base_view.set_hidden_animations(GEOMETRY.hidden_animations())
 	queue_redraw()
 
 

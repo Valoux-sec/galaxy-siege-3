@@ -1,6 +1,8 @@
 # Captures responsive
 
-Captures Windows du jeu à trois tailles de fenêtre, avec cinq écrans par taille.
+Captures Windows du jeu à trois tailles de fenêtre, avec cinq écrans par taille,
+plus une capture mobile de contrôle de l'inventaire de la boutique
+(`mobile/shop-inventory-35.png`).
 
 | Vue | Résolution | Dossier |
 | --- | --- | --- |
@@ -9,6 +11,23 @@ Captures Windows du jeu à trois tailles de fenêtre, avec cinq écrans par tail
 | Bureau | 1600 × 900 (16:9) | `desktop/` |
 
 Écrans : `main-menu`, `hangar`, `map`, `shop`, `game`.
+
+La capture `mobile/shop-inventory-35.png` montre la boutique mobile avec
+35 modules : nouvel HUD d'inventaire cadré à 12 px des bords de la zone sûre
+(4 colonnes de cases agrandies, en-tête, flèches et aide dans le panneau),
+grille boutique élargie à la largeur de la rangée information + VENDRE
+(cartes de 74 px, 6 colonnes, pas de 113,28 px, jusqu'à 18 cartes sur 3
+rangées, piste de défilement au bord droit de la vue ; 20 articles débloqués :
+6 armes, 7 services, 7 premium ; en 820/compact, la grille reste à 5 colonnes),
+derrière page (23 modules visibles sur 35, dernière rangée partielle),
+et rangée panneau d'information + VENDRE centrée, sans recouvrement. Sur mobile, le HUD cadré remplace le
+panneau du décor dans tous les formats : en 16:9 ou avec une grande encoche
+(< 968 px logiques), il devient un panneau compact à 8 px des bords (cases de
+40 px) au-dessus de la rangée basse. Ces deux cadrages avec encoche Android
+sont simulés dans `--verify-screens` : l'overlay est replié dans la zone sûre
+et le panneau garde ses marges. Avec encoche, un glissement tactile d'une
+case de l'inventaire cadré vers VENDRE vérifie la vente en 20:9 (HUD large)
+et en 16:9 (HUD compact, overlay réduit et centré).
 
 ## Régénération
 
@@ -20,7 +39,9 @@ Le script utilise `tools/godot/Godot_v4.7.2-stable_win64_console.exe` et
 `--capture-ui`. Il faut une session Windows avec rendu OpenGL : `--headless`
 ne produit pas d'image. Les captures `game` passent par
 `tools/capture_game_centered.gd`, qui reprend le cadrage des rendus de
-référence (vaisseau de démonstration, caméra centrée).
+référence (vaisseau de démonstration, caméra centrée). La capture de
+l'inventaire passe par `tools/capture_shop_inventory.tscn` (1600 × 720,
+35 modules, dernière page).
 
 ## Cadrage
 

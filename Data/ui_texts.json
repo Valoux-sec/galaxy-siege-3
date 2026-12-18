@@ -132,7 +132,8 @@
     "UI_PAUSE_RESUME": "CONTINUE",
     "UI_HUD_WAVE": "WAVE %d",
     "UI_HUD_FUEL_ALERT_TITLE": "FLIGHT MECHANIC",
-    "UI_HUD_FUEL_ALERT_TEXT": "Fuel is over!\nEvacuation is required."
+    "UI_HUD_FUEL_ALERT_TEXT": "Fuel is over!\nEvacuation is required.",
+    "UI_TROPHY_EMPTY": "Click a trophy"
   },
   "fr": {
     "UI_PAUSE_QUIT_FARM": "QUITTER (50 % DU BUTIN)",
@@ -267,7 +268,8 @@
     "UI_PAUSE_RESUME": "CONTINUER",
     "UI_HUD_WAVE": "VAGUE %d",
     "UI_HUD_FUEL_ALERT_TITLE": "MÉCANICIEN DE VOL",
-    "UI_HUD_FUEL_ALERT_TEXT": "Carburant épuisé !\nÉvacuation nécessaire."
+    "UI_HUD_FUEL_ALERT_TEXT": "Carburant épuisé !\nÉvacuation nécessaire.",
+    "UI_TROPHY_EMPTY": "Cliquez sur un trophée"
   },
   "ru": {
     "UI_PAUSE_QUIT_FARM": "ВЫЙТИ (50 % ДОБЫЧИ)",
@@ -402,6 +404,7 @@
     "UI_PAUSE_RESUME": "ПРОДОЛЖИТЬ",
     "UI_HUD_WAVE": "ВОЛНА %d",
     "UI_HUD_FUEL_ALERT_TITLE": "БОРТМЕХАНИК",
-    "UI_HUD_FUEL_ALERT_TEXT": "Топливо закончилось!\nНужна эвакуация."
+    "UI_HUD_FUEL_ALERT_TEXT": "Топливо закончилось!\nНужна эвакуация.",
+    "UI_TROPHY_EMPTY": "Нажмите на награду"
   }
 }

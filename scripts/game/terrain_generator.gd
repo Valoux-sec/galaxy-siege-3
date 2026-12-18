@@ -23,6 +23,10 @@ const CELL := 50
 const THRESHOLD := 13
 const CORRIDOR_HALF := 4
 const START_ROW := 4
+## Colonnes décoratives dessinées hors du monde, de chaque côté, pour les
+## marges latérales des écrans larges (paysage 20:9, 21:9...). Elles ne
+## touchent ni la grille de jeu, ni la collision, ni l'empreinte du terrain.
+const SIDE_PAD := 12
 
 # Table de permutation standard de Ken Perlin (identique à Flash / GPU Gems 2)
 const PERLIN_PERMUTATION := [
@@ -75,6 +79,14 @@ var solid_cells := 0
 var cleared_isolated := 0
 ## Cases dont le masque d'autotile doit être recalculé après un creux.
 var _dirty_cells: Dictionary = {}
+## Variantes rendues des colonnes décoratives (gauche puis droite), quand la
+## vue déborde dans les marges. Les bords du monde restent dynamiques : un
+## creusement au bord se voit aussi dans la marge.
+var _left_variants: Array = []
+var _right_variants: Array = []
+## Faille : seul le sol de la rangée du bas se prolonge sur les côtés, sans
+## mur latéral.
+var floor_extension := false
 var octaves := 5
 var noise_seed := 0
 var rng: AS3Random = AS3Random.new(0)
@@ -107,6 +119,7 @@ func generate(level_number: int, seed_value: int) -> void:
 	_clear_spawn_area()
 	_clear_lair_area()
 	_build_autotiles()
+	_build_side_extension()
 
 
 func _height_for_level(level_number: int, rng_ref: AS3Random) -> int:
@@ -241,6 +254,156 @@ func _build_autotiles() -> void:
 				code = 15
 			tiles[x][y] = code
 			solid_cells += 1
+
+
+func _build_side_extension() -> void:
+	## Calcule le terrain décoratif hors des colonnes [0, width) : le bruit et
+	## l'autotile restent les mêmes, mais le bord du monde ne montre plus de
+	## coupure. Aucun tirage sur `rng` n'est consommé : la grille de jeu ne
+	## bouge pas. Les variantes de bord sont dérivées à l'affichage de l'état
+	## courant, pour qu'un creusement au bord reste visible.
+	_left_variants.clear()
+	_right_variants.clear()
+	var pad_width := width + SIDE_PAD * 2
+	var ext_ground: Array = []
+	for column in range(pad_width):
+		var cell_x := column - SIDE_PAD
+		var samples: Array = []
+		samples.resize(height)
+		for cell_y in range(height):
+			if cell_x >= 0 and cell_x < width:
+				samples[cell_y] = 1 if int(ground[cell_x][cell_y]) != 0 else 0
+			else:
+				# Même test que `_is_ground_sample`, sans le bruit quand le biais
+				# de bord rend déjà la case toujours pleine (quantized >= 0).
+				var mid := width / 2
+				var edge := maxi(absi(cell_x - mid), -cell_y + 11)
+				if edge >= THRESHOLD + 1:
+					samples[cell_y] = 1
+				else:
+					samples[cell_y] = 1 if _is_ground_sample(cell_x, cell_y) else 0
+		ext_ground.append(samples)
+	for column in range(pad_width):
+		var cell_x := column - SIDE_PAD
+		if cell_x >= 0 and cell_x < width:
+			continue
+		var variants: Array = []
+		variants.resize(height)
+		for cell_y in range(height):
+			var variant := -1
+			if _ext_is_ground(ext_ground, cell_x, cell_y):
+				var code := _ext_code(ext_ground, cell_x, cell_y)
+				if code == 15:
+					variant = -1
+				elif code == 0:
+					variant = 15 if (_decor_bit(cell_x, cell_y) != 0) else 0
+				else:
+					variant = code
+			variants[cell_y] = variant
+		if cell_x < 0:
+			_left_variants.append(variants)
+		else:
+			_right_variants.append(variants)
+
+
+func _ext_code(ext_ground: Array, cell_x: int, cell_y: int) -> int:
+	var code := 0
+	if not _ext_is_ground(ext_ground, cell_x + 1, cell_y):
+		code += 1
+	if not _ext_is_ground(ext_ground, cell_x, cell_y - 1):
+		code += 2
+	if not _ext_is_ground(ext_ground, cell_x - 1, cell_y):
+		code += 4
+	if not _ext_is_ground(ext_ground, cell_x, cell_y + 1):
+		code += 8
+	return code
+
+
+func _ext_is_ground(ext_ground: Array, cell_x: int, cell_y: int) -> bool:
+	if cell_y < 0 or cell_y >= height:
+		return false
+	if cell_x < -SIDE_PAD or cell_x >= width + SIDE_PAD:
+		## Au-delà de la bande décorative, le biais de bord rend le terrain
+		## plein : la colonne extrême se répète sans raccord.
+		return true
+	return int(ext_ground[cell_x + SIDE_PAD][cell_y]) != 0
+
+
+func _decor_bit(cell_x: int, cell_y: int) -> int:
+	## Choix stable entre les deux tuiles pleines (0 et 15) des zones
+	## décoratives, sans toucher au flux aléatoire du niveau.
+	var value := (cell_x * 73856093) ^ (cell_y * 19349663) \
+		^ (noise_seed * 83492791)
+	return value & 1
+
+
+func render_variant(cell_x: int, cell_y: int, extended: bool = false) -> int:
+	## Variante à dessiner. Sans `extended`, c'est exactement `tile_variant`.
+	## En cadrage large, les colonnes décoratives hors du monde prolongent le
+	## terrain dans les marges et les colonnes de bord n'ont plus de coupure.
+	if not extended:
+		return tile_variant(cell_x, cell_y)
+	if _inside(cell_x, cell_y):
+		if cell_x == 0 or cell_x == width - 1:
+			return _extended_edge_variant(cell_x, cell_y)
+		return tile_variant(cell_x, cell_y)
+	if cell_y < 0 or cell_y >= height:
+		return -1
+	if floor_extension:
+		return 0 if cell_y == height - 1 else -1
+	if cell_x < 0:
+		if _left_variants.is_empty():
+			return -1
+		var left_index := clampi(cell_x + SIDE_PAD, 0, SIDE_PAD - 1)
+		var left_variant := int((_left_variants[left_index] as Array)[cell_y])
+		if left_index == SIDE_PAD - 1:
+			left_variant = _band_edge_variant(left_variant, 1,
+				not is_ground_cell(0, cell_y))
+		return left_variant
+	if _right_variants.is_empty():
+		return -1
+	var right_index := clampi(cell_x - width, 0, SIDE_PAD - 1)
+	var right_variant := int((_right_variants[right_index] as Array)[cell_y])
+	if right_index == 0:
+		right_variant = _band_edge_variant(right_variant, 4,
+			not is_ground_cell(width - 1, cell_y))
+	return right_variant
+
+
+func _extended_edge_variant(cell_x: int, cell_y: int) -> int:
+	## Colonne de bord du monde en cadrage large : la coupure extérieure est
+	## retirée quand la bande décorative voisine est pleine, et la case
+	## disparaît si un creusement l'a vidée.
+	var base := tile_variant(cell_x, cell_y)
+	if base < 0:
+		return -1
+	var outer_bit := 4 if cell_x == 0 else 1
+	var neighbor_present := false
+	if cell_x == 0:
+		neighbor_present = not _left_variants.is_empty() \
+			and int((_left_variants[SIDE_PAD - 1] as Array)[cell_y]) >= 0
+	else:
+		neighbor_present = not _right_variants.is_empty() \
+			and int((_right_variants[0] as Array)[cell_y]) >= 0
+	if not neighbor_present:
+		return base
+	var code := 0 if base == 15 else (base & ~outer_bit)
+	if code == 0:
+		return 15 if _decor_bit(cell_x, cell_y) != 0 else 0
+	return code
+
+
+func _band_edge_variant(base: int, bit: int, missing: bool) -> int:
+	## Case de bande collée au monde : la coupure vers le monde suit l'état
+	## courant de la colonne de bord (un cratère au bord ouvre la marge).
+	if base < 0:
+		return -1
+	if base == 0 or base == 15:
+		return bit if missing else base
+	if missing:
+		return base | bit
+	var code := base & ~bit
+	return 0 if code == 0 else code
 
 
 func is_ground_cell(cell_x: int, cell_y: int) -> bool:

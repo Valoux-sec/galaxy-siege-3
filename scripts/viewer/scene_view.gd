@@ -54,6 +54,10 @@ var hidden_paths: PackedStringArray = []
 ## on les masque par leur identifiant d'animation. Un écran qui redessine son
 ## propre HUD peut ainsi retirer les bitmaps statiques qu'il remplace.
 var hidden_animations: PackedInt32Array = []
+## Animations dont on masque le dessin propre sans masquer les enfants :
+## l'icône VENDRE du décor (`trash`, animation 128) disparaît tandis que son
+## cadre rouge (enfant `MSlice9`, animation 129) reste visible.
+var hidden_self_animations: PackedInt32Array = []
 ## Décalage des remplissages `MFillSprite`, en tours de texture. La carte
 ## s'en sert pour le parallaxe de sa grille ; à zéro, le tracé historique est
 ## conservé pour que les captures restent identiques.
@@ -68,6 +72,11 @@ var root_position_override := Vector2.ZERO
 ## `hidden_animations`, sans toucher au logo ni aux boutons dessinés par le
 ## même SceneView.
 var draw_background_color := true
+## Décor de fond seul : ne dessine que la couleur de fond et les calques
+## plein écran (`fill_factor > 0`), en traversant les conteneurs et les
+## références. Sert au fond plein écran des bandes latérales de la zone sûre
+## Android, derrière une scène repliée dans la zone sûre.
+var background_only := false
 ## Largeur logique étendue (mobile 20:9) : le fond et les calques plein écran
 ## couvrent `stage_size`, les autres nœuds peuvent être décalés par écran.
 var stage_size := Vector2(App.STAGE_SIZE)
@@ -97,6 +106,13 @@ func set_hidden_names(names: PackedStringArray) -> void:
 	queue_redraw()
 
 
+func set_background_only(value: bool) -> void:
+	if background_only == value:
+		return
+	background_only = value
+	queue_redraw()
+
+
 func set_root_position_override(position: Vector2) -> void:
 	## `craft` est `isScrollable` : sa racine porte le décalage de la dernière
 	## session, qui sortirait la moitié de l'atelier de l'écran.
@@ -109,6 +125,13 @@ func set_hidden_animations(ids: PackedInt32Array) -> void:
 	if hidden_animations == ids:
 		return
 	hidden_animations = ids
+	queue_redraw()
+
+
+func set_hidden_self_animations(ids: PackedInt32Array) -> void:
+	if hidden_self_animations == ids:
+		return
+	hidden_self_animations = ids
 	queue_redraw()
 
 
@@ -238,20 +261,29 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 		return
 
 	var child_parent_shifted := parent_shifted or shifted_here
+	var hide_self := hidden_self_animations.has(int(attrs.get("animation", -1)))
 	if measure_id >= 0:
-		if int(attrs.get("animation", -1)) == measure_id:
+		if not hide_self and int(attrs.get("animation", -1)) == measure_id:
 			var frame := _frame_rect(DataStore.get_texture(int(attrs["animation"])))
 			if frame.size.x > 0.0 and frame.size.y > 0.0:
 				tops.append(_rect_top(frame, transform))
-		if attrs.has("libReference"):
+		if not hide_self and attrs.has("libReference"):
 			_draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects,
 				measure_id, tops, child_parent_shifted)
 	else:
-		draw_set_transform_matrix(transform)
-		var drawn := false
-		if attrs.has("animation"):
-			drawn = _draw_animation(attrs, alpha, node_name, fill_factor)
-		if not drawn and attrs.has("libReference"):
+		# En mode « fond seul », un nœud qui n'est pas plein écran ne se dessine
+		# pas, mais ses enfants et références sont parcourus : les calques de
+		# fond peuvent vivre dans un conteneur ou un objet référencé.
+		var draw_self := (not background_only or fill_factor > 0.0) and not hide_self
+		if draw_self:
+			draw_set_transform_matrix(transform)
+			var drawn := false
+			if attrs.has("animation"):
+				drawn = _draw_animation(attrs, alpha, node_name, fill_factor)
+			if not drawn and attrs.has("libReference"):
+				_draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects,
+					measure_id, tops, child_parent_shifted)
+		elif not hide_self and attrs.has("libReference"):
 			_draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects,
 				measure_id, tops, child_parent_shifted)
 	# Les MTextField ne sont pas dessinés à l'étape 1 (police bitmap + contenu
@@ -347,7 +379,7 @@ func _node_shift(attrs: Dictionary, node_name: String, node_path: String,
 
 func _full_stage_fill_factor(attrs: Dictionary, local_position: Vector2,
 		scale_x: float) -> float:
-	if stage_size.x <= App.STAGE_SIZE.x + 0.5 or not attrs.has("animation"):
+	if not attrs.has("animation"):
 		return 0.0
 	var texture_data := DataStore.get_texture(int(attrs["animation"]))
 	if texture_data.is_empty():
@@ -359,6 +391,10 @@ func _full_stage_fill_factor(attrs: Dictionary, local_position: Vector2,
 		return 0.0
 	if absf(local_position.x - App.STAGE_SIZE.x * 0.5) > 80.0:
 		return 0.0
+	if stage_size.x <= App.STAGE_SIZE.x + 0.5:
+		# À la taille de référence, les calques plein écran ne sont étendus
+		# que pour le fond seul (bandes latérales de la zone sûre).
+		return 1.0 if background_only else 0.0
 	return stage_size.x / maxf(original_width, 1.0)
 
 

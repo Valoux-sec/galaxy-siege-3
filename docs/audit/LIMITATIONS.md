@@ -41,13 +41,13 @@ de transformer une absence de test en validation.
     absents ; modules premium visibles mais non achetables.
 13. Couverture EN/FR/RU partielle malgré les sélecteurs fonctionnels (réglages
     et tutoriel), la locale système au premier lancement et les overlays
-    `Data/ui_texts.json` (133 clés) et `Data/ux_texts.json` (97 clés pour le
+    `Data/ui_texts.json` (134 clés) et `Data/ux_texts.json` (93 clés pour le
     tutoriel et les infobulles) : le hangar et l'atelier gardent des libellés
     codés en dur. `--verify-screens` contrôle en revanche les écrans localisés
-    (boutique, records, victoire, HUD, Faille, portail, pause) par leur vrai
+    (menu, trophées, boutique, records, victoire, HUD, Faille, portail, pause) par leur vrai
     `_draw()` avec les textes réels EN/FR/RU, sans seuil élargi ni locale
     ignorée : largeur non bornée, texte hors cadre ou tronqué et collision de
-    glyphes font échouer le contrôle, et les 133 clés doivent être couvertes
+    glyphes font échouer le contrôle, et les 134 clés doivent être couvertes
     dans chaque langue (textes des écrans et, pour six libellés d'aide ou de
     repli non affichés aujourd'hui, leurs helpers de dessin réels ; détail
     dans `docs/TECHNICAL.md`).
@@ -60,9 +60,13 @@ de transformer une absence de test en validation.
     visible, un seul module par impact et la recharge de 36 frames par faisceau
     et par cible sont testés.
 16. Textes et overlays d'interface calés sur captures, sans pixel-diff des
-    overlays ; la comparaison statique des 11 routes porte 6 écarts connus
-    bornés (coins vifs sur hangar, boutique, records, trophées et menu
-    principal, plus le HUD `level1`).
+    overlays ; la comparaison statique des 11 routes porte 9 écarts connus
+    bornés (coins vifs sur hangar, carte, trophées, atelier et menu principal, panneau
+    boutique rétréci et bouton restaurer masqué, bouton langue FR encadré,
+    boutons inertes masqués et retour encadré dans records, HUD `level1`, et
+    planètes de fond redessinées sur une base commune dans les décors de carte,
+    trophées, boutique, réglages, atelier et jeu ; `winroom` et `details` restent
+    sous les seuils).
 17. Notifications Android non testées sur appareil réel.
 18. Les écrans `details` et `records` sont livrés (fiche planète, records
     locaux, musique 41 jouée) ; seuls le classement et la soumission Google
@@ -102,9 +106,12 @@ de transformer une absence de test en validation.
     un lancement normal n'a pas été profilé.
 36. Les tests headless ne mesurent ni FPS ni mémoire.
 37. La comparaison statique stricte courante (18 décembre 2026, `strict: true`)
-    compare l'image entière : 11/11 scènes (`ok`/`rawOk`), dont 5 sous les
-    seuils et 6 écarts connus bornés (coins vifs sur hangar, boutique, records,
-    trophées et menu principal, plus le HUD `level1`), et **0 zone ignorée**.
+    compare l'image entière : 11/11 scènes (`ok`/`rawOk`), dont 2 sous les
+    seuils et 9 écarts connus bornés (coins vifs sur hangar, carte, trophées,
+    atelier et menu principal, panneau boutique rétréci, VENDRE décalé et bouton restaurer masqué, bouton
+    langue FR encadré, boutons inertes masqués et retour encadré dans records,
+    HUD `level1`, et planètes de fond redessinées sur une base commune dans les
+    décors de carte, trophées, boutique, réglages, atelier et jeu), et **0 zone ignorée**.
     Le garde-fou `tools/check_visual_guard.py` vérifie la fraîcheur du rapport,
     `ok`/`rawOk`, recalcule les métriques et borne les écarts connus ; si un rapport non strict
     réintroduisait des zones, il faudrait qu'elles restent limitées aux quatre

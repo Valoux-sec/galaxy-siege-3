@@ -15,9 +15,12 @@ son rendu Godot 820 × 480. La mesure publiée dans
 (image entière). `docs/renders/screens/` contient les instantanés exacts des
 routes produits par `--render-screens` : chaque PNG est identique au rendu
 frais. Les références `hangar`, `mainMenu`, `mapScene`, `trophyRoom`, `shop`,
-`winroom`, `craft`, `recordsRoom`, `details` et `level1` conservent l'état
-visuel d'origine ou d'avant la refonte à coins vifs ; `settings` est à écart
-nul. `farm` et `modules` sont rendus sans référence et ne sont pas comparés.
+`winroom`, `craft`, `recordsRoom`, `details`, `level1` et `settings`
+conservent l'état visuel d'origine ou d'avant les changements ; `settings`
+garde la référence sans bouton langue. Les références des écrans à décor SWF
+(`mapScene`, `trophyRoom`, `shop`, `settings`, `craft`, `level1`) gardent aussi
+les anciennes planètes de fond `Space_p1/p2/p3`, remplacées par des planètes
+redessinées sur une base commune en 3 palettes et variations. `farm` et `modules` sont rendus sans référence et ne sont pas comparés.
 L'ancien `records-1920x1080.png`, hors table et sans rendu frais, a été retiré.
 Les anciens jeux `viewer/` et `godot/` restent disponibles localement pour la
 comparaison de design (`viewer/` n'est pas versionné), avec `--references` et
@@ -38,9 +41,18 @@ dont au moins un canal diffère de plus de 16/255.
 Rapport régénéré le 18 décembre 2026 à partir des instantanés
 `docs/renders/screens/`. La référence `mainMenu` a été restaurée depuis l'état
 d'avant la refonte à coins vifs du menu principal (elle n'est plus une copie du
-rendu généré). Les références `hangar`, `mapScene`, `trophyRoom`, `shop`,
-`winroom`, `craft`, `recordsRoom`, `details` et `level1` gardent également
-l'état d'origine ou d'avant les changements de coins vifs. Le rendu force la
+rendu généré) et garde les anciens boutons rouges d'origine, le bouton
+« Plus de jeux », retiré du menu le 18 décembre 2026 avec son icône d'origine,
+ainsi que l'ancien vaisseau de la scène (animation 170), masqué le 18 décembre
+2026 car le fond fourni contient déjà un vaisseau ; les boutons du menu ont été
+redessinés en panneaux sombres à coins vifs avec icônes vectorielles le
+18 décembre 2026. Les références `hangar`, `mapScene`, `trophyRoom`, `shop`,
+`winroom`, `craft`, `recordsRoom`, `details`, `level1` et `settings` gardent
+également l'état d'origine ou d'avant les changements. Les corrections des
+écrans du 18 décembre 2026 (Scores, Boutique, Trophées, Menu, Réglages) sont
+reflétées dans les rendus et les écarts connus, ainsi que les planètes de fond
+redessinées sur une base commune en 3 palettes et variations dans les décors
+SWF de carte, trophées, boutique, réglages, atelier et jeu. Le rendu force la
 langue anglaise par défaut et les réglages audio par défaut sans les persister
 (`_reset_preview_state` dans `screens_renderer.gd`), donc les images ne
 dépendent pas du profil local.
@@ -55,21 +67,22 @@ plafonds sont publiés dans le rapport (`knownDifferenceLimits`).
 | Scène (route) | Écart absolu moyen | Pixels > 16 | Canal max | Plafonds (moy. ; >16) | État |
 | --- | ---: | ---: | ---: | ---: | :---: |
 | hangar (hangar) | 2,287 | 3,425 % | 246 | 2,80 ; 4,00 % | ÉCART CONNU BORNÉ |
-| mapScene (map) | 0,044 | 0,131 % | 144 | 0,25 ; 0,35 % | OK |
-| trophyRoom (trophies) | 1,354 | 1,695 % | 255 | 1,70 ; 2,20 % | ÉCART CONNU BORNÉ |
-| shop (shop) | 0,167 | 0,346 % | 255 | 0,35 ; 0,50 % | ÉCART CONNU BORNÉ |
-| settings (settings) | 0,000 | 0,000 % | 0 | — | OK |
-| level1 (game) | 3,781 | 7,965 % | 244 | 4,50 ; 9,00 % | ÉCART CONNU BORNÉ |
-| mainMenu (main_menu) | 0,326 | 1,032 % | 176 | 0,50 ; 1,30 % | ÉCART CONNU BORNÉ |
-| winroom (winroom) | 0,414 | 0,104 % | 89 | 0,60 ; 0,35 % | OK |
-| details (details) | 0,003 | 0,009 % | 68 | 0,25 ; 0,35 % | OK |
-| recordsRoom (records) | 0,606 | 0,751 % | 255 | 0,80 ; 1,00 % | ÉCART CONNU BORNÉ |
-| craft (craft) | 0,062 | 0,099 % | 140 | 0,20 ; 0,30 % | OK |
+| mapScene (map) | 3,865 | 9,424 % | 196 | 4,20 ; 10,00 % | ÉCART CONNU BORNÉ |
+| trophyRoom (trophies) | 3,347 | 7,747 % | 255 | 3,70 ; 8,40 % | ÉCART CONNU BORNÉ |
+| shop (shop) | 8,830 | 15,785 % | 255 | 9,60 ; 16,60 % | ÉCART CONNU BORNÉ |
+| settings (settings) | 3,998 | 10,080 % | 226 | 4,40 ; 10,90 % | ÉCART CONNU BORNÉ |
+| level1 (game) | 6,261 | 13,743 % | 244 | 6,90 ; 14,80 % | ÉCART CONNU BORNÉ |
+| mainMenu (main_menu) | 4,228 | 6,939 % | 251 | 4,60 ; 7,60 % | ÉCART CONNU BORNÉ |
+| winroom (winroom) | 0,438 | 0,143 % | 219 | 0,60 ; 0,35 % | OK |
+| details (details) | 0,024 | 0,042 % | 200 | 0,25 ; 0,35 % | OK |
+| recordsRoom (records) | 11,235 | 10,402 % | 255 | 12,00 ; 11,00 % | ÉCART CONNU BORNÉ |
+| craft (craft) | 3,798 | 9,023 % | 227 | 4,20 ; 9,70 % | ÉCART CONNU BORNÉ |
 
 Le rapport `docs/renders/compare/report.json` indique `ok: true` et
-`rawOk: true`, sans erreur, avec six écarts connus bornés et documentés
-(`hangar`, `trophyRoom`, `shop`, `recordsRoom`, `level1`, `mainMenu`) et cinq
-scènes sous les seuils. Le contrôle Godot
+`rawOk: true`, sans erreur, avec neuf écarts connus bornés et documentés
+(`hangar`, `mapScene`, `trophyRoom`, `shop`, `settings`, `craft`, `level1`,
+`mainMenu`, `recordsRoom`) et deux scènes sous les seuils (`winroom`,
+`details`). Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK (écarts connus bornés acceptés). Le rapport porte
 `tool`, `command`, `note`, `strict: true` et `godotDir: docs/renders/screens`.
@@ -132,6 +145,18 @@ boutique, les réglages et le jeu sont dessinés et non vides, avec les élémen
 d'interface attendus. Elles ne constituent pas un pixel-diff : l'état du
 profil, les modules installés, le niveau et les textes dynamiques diffèrent
 légitimement des références de routes.
+
+La capture mobile `docs/renders/responsive/mobile/shop-inventory-35.png`
+(1600 × 720, 35 modules) vérifie la dernière page de l'inventaire : 23 modules
+visibles, dernière rangée à trois cases remplies, flèches `<` active et `>`
+inactive sous la grille, et aide « Drag a module to SELL » lisible. Elle a
+révélé que `scenes/shop.tscn` gardait les flèches à y=286 (recouvrement de la
+dernière rangée) ; la scène est maintenant alignée sur `Data/ui/shop.json`
+(y=318) et un test de `--verify-progress` contrôle cet alignement ainsi que la
+position des flèches sous la grille. La capture vérifie aussi que l'inventaire
+mobile est collé à gauche, que la boutique ne suit plus de gouttière et que le
+panneau d'information laisse un écart avec VENDRE ; l'icône blanche du décor
+`trash` est masquée sans masquer son cadre rouge.
 
 ## 4. Animations, transitions et effets
 

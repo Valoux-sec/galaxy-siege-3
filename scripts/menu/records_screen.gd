@@ -5,6 +5,7 @@ extends "res://scripts/ui/safe_area_screen.gd"
 ## Bouton retour pour revenir au menu/trophées.
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
+const GEOMETRY := preload("res://scripts/menu/records_geometry.gd")
 const OVERLAY := preload("res://scripts/menu/records_overlay.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 
@@ -40,10 +41,11 @@ func _build() -> void:
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "recordsRoom")
-	## Le bouton lecture du SWF est un empilement de huit copies tournées à
-	## 45° : avec un bouton carré, leurs coins dépasseraient en étoile.
-	## L'overlay dessine une seule copie à coins vifs, à la même place.
+	## Le bouton lecture du SWF (`waiter`) et les deux boutons verts du
+	## classement Google Play (anim 3) sont inertes dans la reconstruction :
+	## on les masque au lieu de laisser des boutons cliquables sans effet.
 	_base_view.call("set_hidden_names", PackedStringArray(["waiter"]))
+	_base_view.call("set_hidden_animations", PackedInt32Array([GEOMETRY.GPLAY_ANIMATION]))
 	_stage.add_child(_base_view)
 
 	overlay = OVERLAY.new()

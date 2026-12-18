@@ -11,6 +11,8 @@ extends RefCounted
 
 const TEST_SAVE := "user://step6_profile_test.json"
 const LAYOUT_AUDIT := preload("res://scripts/menu/screen_layout_audit.gd")
+const SHOP_SKIN := preload("res://scripts/shop/shop_skin.gd")
+const SHOP_GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
 
 var checks: Array = []
 var failures: Array = []
@@ -800,6 +802,72 @@ func _test_shop_layout() -> void:
 	shop._end_press(ShopOverlay.TRASH_RECT.get_center())
 	_check("vente d'un ancien module après défilement",
 		state.modules.size() == oldest_before - 1 and state.crystals > oldest_crystals)
+	# Défilement aligné sur les rangées même quand le total n'est pas un
+	# multiple de 4 : la dernière page montre le module le plus récent.
+	var odd := _state()
+	while odd.modules.size() < 35 or odd.modules.size() % ShopOverlay.INVENTORY_COLUMNS == 0:
+		odd.add_module(10, 1, "store")
+	var odd_shop := ShopOverlay.new()
+	odd_shop.set_state(odd)
+	var odd_all := odd_shop._inventory_modules()
+	var odd_max := odd_shop._inventory_max_scroll_row()
+	odd_shop._scroll_inventory_by(-odd_max)
+	var odd_first := odd_shop._inventory_visible_modules()
+	odd_shop._scroll_inventory_by(1)
+	var odd_next := odd_shop._inventory_visible_modules()
+	odd_shop._scroll_inventory_by(odd_max)
+	var odd_last := odd_shop._inventory_visible_modules()
+	_check("défilement d'inventaire aligné sur les rangées",
+		odd_all.size() % ShopOverlay.INVENTORY_COLUMNS != 0
+		and odd_first[0].id == odd_all[0].id
+		and odd_next[0].id == odd_all[ShopOverlay.INVENTORY_COLUMNS].id
+		and odd_last[0].id == odd_all[odd_max * ShopOverlay.INVENTORY_COLUMNS].id
+		and odd_last[odd_last.size() - 1].id == odd_all[odd_all.size() - 1].id)
+	# Les flèches de défilement de l'inventaire sont réellement dessinées
+	# quand la grille dépasse les 24 cases visibles.
+	var probe := InventoryDrawProbe.new()
+	SHOP_SKIN.draw_inventory(probe, ShopOverlay.INVENTORY_RECT, odd_all,
+		odd_shop._inventory_visible_modules(), false, -1, Vector2.ZERO, "", "", 0.0,
+		null, "", odd_shop._inventory_scroll_row, odd_shop._inventory_max_scroll_row(),
+		odd_shop._inventory_slot_rect, func(_canvas, _module, _center, _scale): pass,
+		Vector2.ZERO, ShopOverlay.INVENTORY_PREV_RECT, ShopOverlay.INVENTORY_NEXT_RECT)
+	var arrow_prev := false
+	var arrow_next := false
+	for rect in probe.rects:
+		if rect == ShopOverlay.INVENTORY_PREV_RECT:
+			arrow_prev = true
+		elif rect == ShopOverlay.INVENTORY_NEXT_RECT:
+			arrow_next = true
+	_check("flèches d'inventaire dessinées quand il défile", arrow_prev and arrow_next)
+	odd_shop.free()
+	# L'aide d'inventaire reste dans la largeur du panneau pour tous les
+	# modules, niveaux et langues, même avec un nom long et le préfixe équipé.
+	var hint_probe := InventoryDrawProbe.new()
+	var previous_language := Localizer.language
+	var hint_overflow := ""
+	var hint_count := 0
+	for language in ["default", "fr", "ru"]:
+		Localizer._apply(language, false)
+		for type_id in catalog.type_order:
+			for level in [1, 10]:
+				var hint_module := catalog.make_module(int(type_id), level, "ship")
+				if hint_module == null:
+					continue
+				hint_probe.strings.clear()
+				SHOP_SKIN.draw_inventory_hint(hint_probe, hint_module, "", "", null)
+				for entry in hint_probe.strings:
+					hint_count += 1
+					var hint_text := str(entry["text"])
+					var hint_width := float(entry["width"])
+					var hint_size := int(entry["size"])
+					var measured := HangarAssets.font().get_string_size(hint_text,
+						HORIZONTAL_ALIGNMENT_LEFT, -1, hint_size).x
+					if measured > hint_width + 0.01:
+						hint_overflow = "%s/%d/%s : %.1f > %.1f" % [
+							language, int(type_id), hint_text, measured, hint_width]
+	Localizer._apply(previous_language, false)
+	_check("aide d'inventaire bornée pour tous les modules et langues",
+		hint_count > 0 and hint_overflow.is_empty(), hint_overflow)
 	# Dernier groupe à trois rangées : le bas de liste doit montrer la dernière
 	# carte entière, prix et bouton compris.
 	var deep := _state()
@@ -848,6 +916,182 @@ func _test_shop_layout() -> void:
 		and poor_shop.status == DataStore.get_text("UI_SHOP_NOT_ENOUGH_CRYSTALS", "default") \
 			% int(poor_shop.items[0]["price"]))
 	poor_shop.free()
+	# Mobile 20:9 : l'inventaire devient un panneau cadré à 12 px des bords de
+	# la zone sûre, avec des cases agrandies ; la grille boutique et la rangée
+	# information + VENDRE sont centrées entre ce panneau et la croix.
+	var mobile_width := 1066.6667
+	var mobile_bottom := SHOP_GEOMETRY.bottom_offset(mobile_width)
+	var mobile_shop := ShopOverlay.new()
+	mobile_shop.apply_stage_layout(Vector2(mobile_width, 480.0))
+	var mobile_inventory := ShopOverlay.INVENTORY_RECT
+	var mobile_slot := mobile_shop._inventory_slot_rect(0)
+	var mobile_step := mobile_shop._inventory_slot_rect(1).position.x - mobile_slot.position.x
+	# Mobile 16:9 ou grande encoche (< 968 px logiques) : panneau cadré compact
+	# au-dessus de la rangée basse, même grille 4 × 6 de cases de 40 px.
+	var compact_shop := ShopOverlay.new()
+	compact_shop.framed_inventory = true
+	compact_shop.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	var compact_inventory := ShopOverlay.INVENTORY_RECT
+	var compact_slot := compact_shop._inventory_slot_rect(0)
+	var compact_ok: bool = compact_inventory.is_equal_approx(SHOP_GEOMETRY.INVENTORY_COMPACT_RECT) \
+		and compact_inventory.position.x >= 8.0 \
+		and compact_inventory.position.y >= 8.0 \
+		and compact_inventory.end.x <= App.STAGE_SIZE.x - 8.0 + 0.01 \
+		and compact_inventory.end.y <= SHOP_GEOMETRY.MODULE_PANEL_RECT.position.y - 8.0 \
+		and is_equal_approx(compact_slot.size.x, 40.0) \
+		and is_equal_approx(compact_slot.position.x, 20.0) \
+		and is_equal_approx(compact_slot.position.y, 54.0) \
+		and compact_shop.inventory_panel_rect.size.x > 0.0 \
+		and is_zero_approx(compact_shop.bottom_offset.x) \
+		and is_zero_approx(compact_shop.shop_offset.x) \
+		and is_equal_approx(compact_shop.card_size.x, 62.0) \
+		and is_equal_approx(compact_shop.column_step, 95.0) \
+		and compact_shop.columns == SHOP_GEOMETRY.COLUMNS \
+		and is_equal_approx(compact_shop.grid_left, 269.0) \
+		and is_equal_approx(ShopOverlay.SHOP_VIEW_RECT.size.x, 512.0) \
+		and compact_shop.inventory_hint_pos.x > compact_inventory.position.x
+	compact_shop.apply_stage_layout(Vector2(900.0, 480.0))
+	var compact_extra_ok: bool = compact_shop.bottom_offset.x > 0.0 \
+		and is_equal_approx(compact_shop.shop_offset.x, 40.0) \
+		and compact_shop.columns == SHOP_GEOMETRY.COLUMNS \
+		and is_equal_approx(compact_shop.grid_left, 309.0) \
+		and is_equal_approx(ShopOverlay.SHOP_VIEW_RECT.position.x, 256.0) \
+		and ShopOverlay.SHOP_VIEW_RECT.end.x < ShopOverlay.CLOSE_RECT.position.x \
+		and ShopOverlay.TRASH_RECT.end.x < ShopOverlay.CLOSE_RECT.position.x \
+		and compact_inventory.end.y < SHOP_GEOMETRY.MODULE_PANEL_RECT.position.y
+	compact_shop.framed_inventory = false
+	compact_shop.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	compact_shop.free()
+	# Rétablit l'état statique mobile pour les contrôles ci-dessous.
+	mobile_shop.apply_stage_layout(Vector2(mobile_width, 480.0))
+	_check("inventaire mobile cadré et détaché des bords",
+		is_equal_approx(mobile_inventory.position.x, SHOP_GEOMETRY.SAFE_MARGIN)
+		and is_equal_approx(mobile_inventory.position.y, SHOP_GEOMETRY.SAFE_MARGIN)
+		and mobile_inventory.end.x > SHOP_GEOMETRY.inventory_rect().end.x
+		and mobile_inventory.end.y <= 480.0 - SHOP_GEOMETRY.SAFE_MARGIN + 0.01
+		and is_equal_approx(mobile_slot.size.x, 54.0)
+		and is_equal_approx(mobile_step, 58.0)
+		and is_equal_approx(mobile_slot.position.x, 26.0)
+		and is_equal_approx(mobile_slot.position.y, 62.0)
+		and compact_ok and compact_extra_ok,
+		"inventaire %s, case %s, pas %.1f, compact %s" % [mobile_inventory,
+			mobile_slot, mobile_step, compact_inventory])
+	var mobile_view := ShopOverlay.SHOP_VIEW_RECT
+	var mobile_row_left := SHOP_GEOMETRY.MODULE_PANEL_RECT.position.x + mobile_bottom
+	var mobile_row_right := SHOP_GEOMETRY.SELL_FRAME_LEFT + SHOP_GEOMETRY.SELL_SHIFT \
+		+ SHOP_GEOMETRY.SELL_FRAME_WIDTH + mobile_bottom
+	var mobile_row_width := mobile_row_right - mobile_row_left
+	var mobile_card := mobile_shop.card_size
+	var mobile_track := ShopOverlay.SCROLL_TRACK_RECT
+	var mobile_cards_right := mobile_shop.grid_left \
+		+ float(SHOP_GEOMETRY.SHOP_WIDE_COLUMNS - 1) * mobile_shop.column_step \
+		+ mobile_card.x
+	# Interactions en 20:9 large : achat au bouton, glissement vers
+	# l'inventaire, vente par glissement et piste de défilement.
+	var mobile_state := _state()
+	mobile_state.crystals = 10000
+	mobile_shop.set_state(mobile_state)
+	# Six colonnes en large : les 7 articles premium tiennent sur 6 + 1 ;
+	# un retour en 820 regroupe à 5 colonnes, puis le large revient à 6.
+	var mobile_first_premium := mobile_shop._item_rect(4)
+	var mobile_sixth_premium := mobile_shop._item_rect(9)
+	var mobile_seventh_premium := mobile_shop._item_rect(10)
+	var mobile_columns_ok: bool = mobile_shop.items.size() >= 11 \
+		and is_equal_approx(mobile_sixth_premium.position.y,
+			mobile_first_premium.position.y) \
+		and is_equal_approx(mobile_sixth_premium.position.x,
+			mobile_shop.grid_left + 5.0 * mobile_shop.column_step) \
+		and mobile_sixth_premium.end.x \
+			<= mobile_view.end.x - SHOP_GEOMETRY.SHOP_WIDE_TRACK_STRIP + 0.01 \
+		and mobile_seventh_premium.position.y > mobile_first_premium.position.y
+	mobile_shop.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	var mobile_switch_ok: bool = mobile_shop.columns == SHOP_GEOMETRY.COLUMNS \
+		and mobile_shop._item_rect(9).position.y > mobile_shop._item_rect(4).position.y
+	mobile_shop.apply_stage_layout(Vector2(mobile_width, 480.0))
+	mobile_switch_ok = mobile_switch_ok \
+		and mobile_shop.columns == SHOP_GEOMETRY.SHOP_WIDE_COLUMNS \
+		and is_equal_approx(mobile_shop._item_rect(9).position.y,
+			mobile_shop._item_rect(4).position.y)
+	var mobile_buy_point := mobile_shop._buy_rect(0).get_center()
+	var mobile_modules_before := mobile_state.modules.size()
+	var mobile_crystals_before := mobile_state.crystals
+	var mobile_price := int(mobile_shop.items[0]["price"])
+	mobile_shop._begin_press(mobile_buy_point)
+	mobile_shop._end_press(mobile_buy_point)
+	var mobile_buy_ok: bool = mobile_state.modules.size() == mobile_modules_before + 1 \
+		and mobile_state.crystals == mobile_crystals_before - mobile_price \
+		and is_equal_approx(mobile_shop._buy_rect(0).size.x, mobile_card.x)
+	var mobile_drag_before := mobile_state.get_store_modules().size()
+	var mobile_drag_start := mobile_shop._item_rect(0).get_center()
+	var mobile_drag_target := ShopOverlay.INVENTORY_RECT.get_center()
+	mobile_shop._begin_press(mobile_drag_start)
+	mobile_shop._move_pointer(mobile_drag_target, true)
+	mobile_shop._end_press(mobile_drag_target)
+	var mobile_drag_ok: bool = mobile_state.get_store_modules().size() == mobile_drag_before + 1
+	var mobile_sell_ok := false
+	if not mobile_shop._inventory_visible_modules().is_empty():
+		var mobile_total := mobile_state.modules.size()
+		var mobile_slot_center := mobile_shop._inventory_slot_center(0)
+		var mobile_trash_center := ShopOverlay.TRASH_RECT.get_center()
+		mobile_shop._begin_press(mobile_slot_center)
+		mobile_shop._move_pointer(mobile_trash_center, true)
+		mobile_shop._end_press(mobile_trash_center)
+		mobile_sell_ok = mobile_state.modules.size() == mobile_total - 1
+	var mobile_track_point := Vector2(mobile_track.position.x + 2.0,
+		mobile_track.get_center().y)
+	var mobile_scroll_ok: bool = mobile_shop._scroll_track_hit_rect().has_point(mobile_track_point) \
+		and mobile_shop._max_scroll_row() > 0 \
+		and mobile_shop._scrollbar_press(mobile_track_point)
+	mobile_shop._scroll_drag_active = false
+	_check("boutique mobile centrée entre le panneau et la croix",
+		is_equal_approx(mobile_view.position.x, mobile_row_left)
+		and is_equal_approx(mobile_view.end.x, mobile_row_right)
+		and is_equal_approx(mobile_view.size.x, mobile_row_width)
+		and is_equal_approx(mobile_view.position.x - mobile_inventory.end.x,
+			ShopOverlay.CLOSE_RECT.position.x - mobile_view.end.x)
+		and is_equal_approx(mobile_shop.shop_offset.x,
+			mobile_view.position.x - SHOP_GEOMETRY.shop_view_rect().position.x)
+		and is_equal_approx(mobile_card.x, SHOP_GEOMETRY.SHOP_WIDE_CARD_WIDTH)
+		and is_equal_approx(mobile_card.y, SHOP_GEOMETRY.card_size().y)
+		and is_equal_approx(mobile_shop.grid_left, mobile_view.position.x)
+		and mobile_shop.columns == SHOP_GEOMETRY.SHOP_WIDE_COLUMNS
+		and is_equal_approx(mobile_shop.column_step,
+			(mobile_row_width - SHOP_GEOMETRY.SHOP_WIDE_TRACK_STRIP
+				- SHOP_GEOMETRY.SHOP_WIDE_CARD_WIDTH)
+				/ float(SHOP_GEOMETRY.SHOP_WIDE_COLUMNS - 1))
+		and is_equal_approx(mobile_cards_right,
+			mobile_view.end.x - SHOP_GEOMETRY.SHOP_WIDE_TRACK_STRIP)
+		and is_equal_approx(mobile_track.position.x,
+			mobile_view.end.x - SHOP_GEOMETRY.SHOP_WIDE_TRACK_OFFSET)
+		and is_equal_approx(ShopOverlay.TRASH_RECT.position.x,
+			SHOP_GEOMETRY.trash_rect().position.x + mobile_bottom)
+		and is_equal_approx(mobile_shop.bottom_offset.x, mobile_bottom)
+		and mobile_columns_ok and mobile_switch_ok
+		and mobile_buy_ok and mobile_drag_ok and mobile_sell_ok and mobile_scroll_ok,
+		"vue %s, cartes %s / pas %.2f / %d colonnes, 6e %s, VENDRE %s, bas %.2f, colonnes %s/%s, interactions %s/%s/%s/%s" % [
+			mobile_view, mobile_card, mobile_shop.column_step, mobile_shop.columns,
+			mobile_sixth_premium, ShopOverlay.TRASH_RECT, mobile_bottom,
+			str(mobile_columns_ok), str(mobile_switch_ok), str(mobile_buy_ok),
+			str(mobile_drag_ok), str(mobile_sell_ok), str(mobile_scroll_ok)])
+	var notch_width := 986.6667
+	var notch_panel := SHOP_GEOMETRY.wide_inventory_rect(notch_width)
+	var notch_bottom := SHOP_GEOMETRY.bottom_offset(notch_width)
+	_check("panneau d'information séparé du cadre VENDRE et de l'inventaire",
+		SHOP_GEOMETRY.MODULE_PANEL_RECT.end.x + 12.0
+			<= SHOP_GEOMETRY.SELL_FRAME_LEFT + SHOP_GEOMETRY.SELL_SHIFT
+		and SHOP_GEOMETRY.MODULE_PANEL_RECT.position.x + mobile_bottom
+			> mobile_inventory.end.x
+		and ShopOverlay.TRASH_RECT.position.x - mobile_bottom
+			>= SHOP_GEOMETRY.trash_rect().position.x
+		and SHOP_GEOMETRY.wide_inventory_slot(notch_width) < 54.0
+		and SHOP_GEOMETRY.wide_inventory_slot(notch_width) >= SHOP_GEOMETRY.INVENTORY_SLOT
+		and SHOP_GEOMETRY.MODULE_PANEL_RECT.position.x + notch_bottom > notch_panel.end.x,
+		"panneau %s, cadre %.1f, VENDRE %s, encoche %s / %.2f" % [
+			SHOP_GEOMETRY.MODULE_PANEL_RECT,
+			SHOP_GEOMETRY.SELL_FRAME_LEFT + SHOP_GEOMETRY.SELL_SHIFT,
+			ShopOverlay.TRASH_RECT, notch_panel, notch_bottom])
+	mobile_shop.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	mobile_shop.free()
 	_end()
 
 
@@ -1195,6 +1439,46 @@ func _test_shop_scene_input() -> void:
 		return
 	_check("scène boutique à l'échelle 1", stage.scale.is_equal_approx(Vector2.ONE)
 		and stage.position.is_equal_approx(Vector2.ZERO))
+	# La scène écrase `Data/ui/shop.json` via `sync_shop_layout` : un nœud
+	# déplacé à la main ne doit pas pouvoir désaligner les zones cliquables.
+	var layout := screen.get_node_or_null("shopLayout")
+	var expected_rects := {
+		"CLOSE_RECT": SHOP_GEOMETRY.close_rect(),
+		"SHOP_VIEW_RECT": SHOP_GEOMETRY.shop_view_rect(),
+		"PREVIOUS_RECT": SHOP_GEOMETRY.previous_rect(),
+		"NEXT_RECT": SHOP_GEOMETRY.next_rect(),
+		"SCROLL_TRACK_RECT": SHOP_GEOMETRY.scroll_track_rect(),
+		"INVENTORY_RECT": SHOP_GEOMETRY.inventory_rect(),
+		"INVENTORY_PREV_RECT": SHOP_GEOMETRY.inventory_prev_rect(),
+		"INVENTORY_NEXT_RECT": SHOP_GEOMETRY.inventory_next_rect(),
+		"TRASH_RECT": SHOP_GEOMETRY.trash_rect(),
+		"CARD_SIZE": Rect2(SHOP_GEOMETRY.card_size(), SHOP_GEOMETRY.card_size()),
+	}
+	var scene_mismatches: Array = []
+	var matched_rects := 0
+	if layout != null:
+		for child in layout.get_children():
+			var control := child as Control
+			if control == null:
+				continue
+			var key := String(control.name)
+			if not expected_rects.has(key):
+				continue
+			matched_rects += 1
+			var actual := Rect2(control.position, control.size)
+			if not actual.is_equal_approx(expected_rects[key]):
+				scene_mismatches.append("%s=%s" % [key, actual])
+	_check("rectangles de shopLayout alignés sur Data/ui/shop.json",
+		layout != null and matched_rects == expected_rects.size()
+		and scene_mismatches.is_empty(), ", ".join(scene_mismatches))
+	var last_slot_rect := overlay._inventory_slot_rect(
+		SHOP_GEOMETRY.INVENTORY_COLUMNS * SHOP_GEOMETRY.INVENTORY_VISIBLE_ROWS - 1)
+	_check("flèches d'inventaire sous la dernière rangée dans la scène",
+		overlay.INVENTORY_PREV_RECT.position.y >= last_slot_rect.end.y
+		and overlay.INVENTORY_NEXT_RECT.position.y >= last_slot_rect.end.y
+		and overlay.INVENTORY_PREV_RECT.end.y < SHOP_GEOMETRY.inventory_rect().end.y,
+		"flèches %s / %s, dernière case %s" % [overlay.INVENTORY_PREV_RECT,
+			overlay.INVENTORY_NEXT_RECT, last_slot_rect])
 	var start := overlay._item_rect(0).get_center()
 	var target := ShopOverlay.INVENTORY_RECT.get_center()
 	var before := state.get_store_modules().size()
@@ -1429,6 +1713,27 @@ func _test_save_validation() -> void:
 		state.is_valid() and state.modules.size() == 5)
 	_remove_test_save()
 	_end()
+
+
+class InventoryDrawProbe:
+	var rects: Array = []
+	var strings: Array = []
+
+	func draw_rect(rect: Rect2, _color: Color, _filled: bool = true,
+			_width: float = -1.0) -> void:
+		rects.append(rect)
+
+	func draw_line(_from: Vector2, _to: Vector2, _color: Color,
+			_width: float = -1.0) -> void:
+		pass
+
+	func draw_circle(_position: Vector2, _radius: float, _color: Color) -> void:
+		pass
+
+	func draw_string(_font: Font, _pos: Vector2, text: String,
+			_alignment: int = 0, width: float = -1.0, size: int = 16,
+			_color: Color = Color.WHITE) -> void:
+		strings.append({"text": text, "width": width, "size": size})
 
 
 func _remove_test_save() -> void:

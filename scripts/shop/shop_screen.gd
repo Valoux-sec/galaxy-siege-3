@@ -53,6 +53,8 @@ func _build() -> void:
 	_base_view.call("set_scene", "shop")
 	_base_view.call("set_hidden_names",
 		PackedStringArray(SHOP_GEOMETRY.HIDDEN_BASE_NAMES))
+	_base_view.call("set_hidden_self_animations",
+		PackedInt32Array([SHOP_GEOMETRY.TRASH_ICON_ANIMATION]))
 	_stage.add_child(_base_view)
 
 	overlay = ShopOverlay.new()
@@ -92,20 +94,37 @@ func _layout_stage() -> void:
 	if _stage == null:
 		return
 	## Largeur logique étendue sans étirement (mobile 20:9) : le fond couvre
-	## toute la largeur, la boutique suit la gouttière, la croix et le compteur
-	## s'ancrent au bord droit.
+	## toute la largeur. Sur mobile (ou dans les tests de zone sûre), le panneau
+	## d'inventaire du décor est remplacé par le HUD cadré de l'overlay : compact
+	## en 16:9 ou avec une grande encoche, large et responsive au-delà de
+	## 968 px logiques. La grille boutique et la rangée information + VENDRE sont
+	## recentrées, la croix et le compteur s'ancrent au bord droit. Le nœud
+	## `trash` du décor reçoit le décalage du cadre VENDRE (SELL_SHIFT) et celui
+	## de la rangée basse calculé par l'overlay.
+	overlay.framed_inventory = _uses_framed_inventory()
 	var logical := _layout_extended_stage(_stage, overlay, _frame)
 	var extra := maxf(0.0, _overlay_logical_size.x - App.STAGE_SIZE.x)
-	var gutter := extra * 0.5
+	var bottom := overlay.bottom_offset.x
+	var hidden := PackedStringArray(SHOP_GEOMETRY.HIDDEN_BASE_NAMES)
+	if overlay.inventory_panel_rect.size.x > 0.0:
+		hidden.append("defaultAcceptor")
+	if _base_view != null and _base_view.has_method("set_hidden_names"):
+		_base_view.call("set_hidden_names", hidden)
 	var shifts := {
-		"defaultAcceptor": gutter,
-		"trash": gutter,
-		"restoreBtn": extra,
+		"trash": SHOP_GEOMETRY.SELL_SHIFT + bottom,
 	}
 	shifts["anim:%d" % CLOSE_ANIMATION] = extra
 	shifts["anim:%d" % CRYSTAL_COUNTER_ANIMATION] = extra
 	shifts["anim:%d" % CRYSTAL_PLUS_ANIMATION] = extra
 	_layout_base_view(_base_view, logical, 0.0, shifts)
+
+
+func _uses_framed_inventory() -> bool:
+	## HUD cadré actif sur mobile/Android (y compris 16:9 et grande encoche),
+	## dans les tests de zone sûre et en capture mobile. En 820 bureau/éditeur,
+	## le panneau du décor reste pour la comparaison visuelle de référence.
+	return SAFE_AREA.is_supported() or _forced_safe_local.size.x > 0.0 \
+		or STAGE_LAYOUT.fill_width_enabled()
 
 
 func _on_state_changed() -> void:

@@ -124,6 +124,7 @@ func _on_state_changed() -> void:
 func _on_grid_shift_changed(value: Vector2) -> void:
 	if _base_view != null:
 		_base_view.call("set_fill_shift", MapGeometry.GRID_NODE, value)
+	_set_background_fill_shift(MapGeometry.GRID_NODE, value)
 
 
 func _on_details_requested(level_x: int, level_y: int) -> void:

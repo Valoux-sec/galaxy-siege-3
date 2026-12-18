@@ -80,21 +80,28 @@ static func _draw_button(overlay: Control, key: String, rect: Rect2, at: Vector2
 static func _draw_lang_button(overlay: Control, hover_key: String,
 		pressed_key: String, pulse_time: float, language_label: String,
 		layout: Dictionary = {}) -> void:
-	var lang := language_label
+	## Bouton langue encadré, dans le même style carré que les autres boutons
+	## de l'écran : le libellé « FR »/« EN »/« RU » n'est plus un texte nu.
+	var rect: Rect2 = layout.get("lang_rect", GEOMETRY.lang_rect())
 	var hovered := hover_key == "lang"
 	var pressed := pressed_key == "lang"
 	var scale_value := GEOMETRY.SCALE_HOVER if hovered else 1.0
 	if pressed:
 		scale_value = GEOMETRY.SCALE_PRESSED
-	var tint := Color(1, 1, 1, 1.0 if hovered else GEOMETRY.ALPHA_IDLE)
 	if hovered:
-		_pulse(overlay, layout.get("lang_pulse_center", GEOMETRY.LANG_PULSE_CENTER),
+		_pulse(overlay, layout.get("lang_pulse_center", rect.get_center()),
 			scale_value, pulse_time)
+	overlay.draw_rect(rect, Color(0.16, 0.05, 0.05, 0.92), true)
+	overlay.draw_rect(rect,
+		Color(0.9, 0.35, 0.3, 0.95) if hovered else Color(0.55, 0.16, 0.16, 0.9),
+		false, 1.5)
 	var font := HangarAssets.font()
-	overlay.draw_string(font,
-		layout.get("lang_label_position", GEOMETRY.LANG_LABEL_POSITION), lang,
-		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.LANG_LABEL_WIDTH, 14,
-		Color(0.86, 0.94, 1.0, 1.0 if hovered else GEOMETRY.ALPHA_IDLE))
+	var size := 16
+	var baseline := rect.position.y + rect.size.y * 0.5 \
+		+ (font.get_ascent(size) - font.get_descent(size)) * 0.5
+	overlay.draw_string(font, Vector2(rect.position.x, baseline), language_label,
+		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, size,
+		Color(0.95, 0.9, 0.86, 1.0 if hovered else 0.92))
 
 
 static func _pulse(overlay: Control, at: Vector2, scale_value: float,

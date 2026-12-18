@@ -15,5 +15,13 @@ layout_mode = 3
 anchors_preset = 0
 offset_left = 36.0
 offset_top = 404.0
-offset_right = 94.0
+offset_right = 108.0
 offset_bottom = 456.0
+
+[node name="CLOSE_RECT" type="Control" parent="RecordsLayout"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 677.0
+offset_top = 0.0
+offset_right = 747.0
+offset_bottom = 52.0

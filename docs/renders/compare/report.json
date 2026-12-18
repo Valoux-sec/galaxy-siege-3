@@ -1,7 +1,7 @@
 {
  "tool": "tools/compare_renders.py",
- "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'Nouveau panneau d information du module dans la boutique (demande du 18 decembre 2026) ; la reference garde l ancien HUD portrait + description.'",
- "note": "Nouveau panneau d information du module dans la boutique (demande du 18 decembre 2026) ; la reference garde l ancien HUD portrait + description.",
+ "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'Planètes de fond redessinées sur une base commune en 3 palettes et variations, ancienne teinte aléatoire retirée (18 décembre 2026).'",
+ "note": "Planètes de fond redessinées sur une base commune en 3 palettes et variations, ancienne teinte aléatoire retirée (18 décembre 2026).",
  "thresholds": {
   "meanAbs": 2.0,
   "pctOver16": 0.2
@@ -27,89 +27,94 @@
    "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF."
   },
   "mapScene": {
-   "meanAbs": 0.0849,
-   "pctOver8": 0.279,
-   "pctOver16": 0.214,
-   "maxChannel": 167,
+   "meanAbs": 3.8645,
+   "pctOver8": 9.688,
+   "pctOver16": 9.424,
+   "maxChannel": 196,
    "reference": "docs/renders/reference/mapScene.png",
    "rendered": "docs/renders/screens/map.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 0.25,
-    "pctOver16": 0.35
+    "meanAbs": 4.2,
+    "pctOver16": 10.0
    },
-   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF."
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF."
   },
   "trophyRoom": {
-   "meanAbs": 1.4728,
-   "pctOver8": 2.24,
-   "pctOver16": 1.87,
+   "meanAbs": 3.3468,
+   "pctOver8": 9.559,
+   "pctOver16": 7.747,
    "maxChannel": 255,
    "reference": "docs/renders/reference/trophyRoom.png",
    "rendered": "docs/renders/screens/trophies.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 1.7,
-    "pctOver16": 2.2
+    "meanAbs": 3.7,
+    "pctOver16": 8.4
    },
-   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF."
+   "knownDifference": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF."
   },
   "shop": {
-   "meanAbs": 3.8426,
-   "pctOver8": 9.892,
-   "pctOver16": 6.239,
+   "meanAbs": 8.8301,
+   "pctOver8": 19.769,
+   "pctOver16": 15.785,
    "maxChannel": 255,
    "reference": "docs/renders/reference/shop.png",
    "rendered": "docs/renders/screens/shop.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 4.2,
-    "pctOver16": 6.8
+    "meanAbs": 9.6,
+    "pctOver16": 16.6
    },
-   "knownDifference": "Nouveau panneau d'information du module à la place de l'ancien HUD portrait + description (demande du 18 décembre 2026) ; la référence garde l'ancien HUD du SWF."
+   "knownDifference": "Panneau d'information du module rétréci et VENDRE décalé pour ne plus se recouvrir, inventaire collé à gauche, grille et rangée d'information centrées (24 cases, aide et flèches de défilement) et bouton « restaurer les achats » masqué (demande du 18 décembre 2026) ; planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde l'ancien HUD, le bouton vert du SWF, l'inventaire à 20 cases sans aide et les anciennes planètes de fond du SWF."
   },
   "settings": {
-   "meanAbs": 0.0,
-   "pctOver8": 0.0,
-   "pctOver16": 0.0,
-   "maxChannel": 0,
+   "meanAbs": 3.9983,
+   "pctOver8": 10.237,
+   "pctOver16": 10.08,
+   "maxChannel": 226,
    "reference": "docs/renders/reference/settings.png",
    "rendered": "docs/renders/screens/settings.png",
    "ok": true,
-   "rawOk": true
+   "rawOk": true,
+   "knownDifferenceLimits": {
+    "meanAbs": 4.4,
+    "pctOver16": 10.9
+   },
+   "knownDifference": "Bouton langue FR encadré dans le style des autres boutons et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence n'a pas ce bouton et garde les anciennes planètes de fond du SWF."
   },
   "level1": {
-   "meanAbs": 3.7809,
-   "pctOver8": 8.504,
-   "pctOver16": 7.965,
+   "meanAbs": 6.2608,
+   "pctOver8": 14.493,
+   "pctOver16": 13.743,
    "maxChannel": 244,
    "reference": "docs/renders/reference/level1.png",
    "rendered": "docs/renders/screens/game.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 4.5,
-    "pctOver16": 9.0
+    "meanAbs": 6.9,
+    "pctOver16": 14.8
    },
-   "knownDifference": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) ; la référence garde le HUD du SWF."
+   "knownDifference": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations avec teinte aléatoire retirée (demande du 18 décembre 2026) ; la référence garde le HUD et les anciennes planètes de fond du SWF."
   },
   "mainMenu": {
-   "meanAbs": 0.3257,
-   "pctOver8": 1.048,
-   "pctOver16": 1.032,
-   "maxChannel": 176,
+   "meanAbs": 4.2279,
+   "pctOver8": 7.611,
+   "pctOver16": 6.939,
+   "maxChannel": 251,
    "reference": "docs/renders/reference/mainMenu.png",
    "rendered": "docs/renders/screens/main_menu.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 0.5,
-    "pctOver16": 1.3
+    "meanAbs": 4.6,
+    "pctOver16": 7.6
    },
-   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence conservée est celle d'avant ce changement."
+   "knownDifference": "Boutons du menu redessinés en panneaux sombres à coins vifs avec icônes vectorielles, anciens boutons rouges de la scène masqués (demande du 18 décembre 2026) ; bouton « Plus de jeux » retiré du menu avec son icône d'origine et vaisseau d'origine (animation 170) masqué car déjà présent dans le fond fourni (demande du 18 décembre 2026) ; la référence conservée garde les anciens boutons rouges, ce bouton, l'ancien style et l'ancien vaisseau de la scène."
   },
   "winroom": {
    "meanAbs": 0.4384,
@@ -140,33 +145,34 @@
    }
   },
   "recordsRoom": {
-   "meanAbs": 0.7222,
-   "pctOver8": 1.221,
-   "pctOver16": 1.004,
+   "meanAbs": 11.2354,
+   "pctOver8": 10.424,
+   "pctOver16": 10.402,
    "maxChannel": 255,
    "reference": "docs/renders/reference/recordsRoom.png",
    "rendered": "docs/renders/screens/records.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 0.8,
-    "pctOver16": 1.2
+    "meanAbs": 12.0,
+    "pctOver16": 11.0
    },
-   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF."
+   "knownDifference": "Boutons verts du classement et lecteur inertes masqués, croix de fermeture active et bouton retour encadré lisible (demande du 18 décembre 2026) ; la référence garde les boutons et le petit libellé du SWF."
   },
   "craft": {
-   "meanAbs": 0.1103,
-   "pctOver8": 0.227,
-   "pctOver16": 0.181,
+   "meanAbs": 3.7978,
+   "pctOver8": 9.257,
+   "pctOver16": 9.023,
    "maxChannel": 227,
    "reference": "docs/renders/reference/craft.png",
    "rendered": "docs/renders/screens/craft.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 0.2,
-    "pctOver16": 0.3
-   }
+    "meanAbs": 4.2,
+    "pctOver16": 9.7
+   },
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF."
   }
  },
  "ok": true,

@@ -8,9 +8,11 @@ Pièces assemblées et membres : ré-export vectoriel FFDec à 8x depuis le SWF
 de l'APK. Ce ne sont donc pas des agrandissements de pixels : les formes
 d'origine sont redessinées à la résolution demandée.
 
-Planètes : Pic_mapStar (96) et Space_p1/p2/p3 (28/29/30) sont aussi
-ré-exportées, car elles restaient des PNG de 63 à 256 px dessinés jusqu'à
-190 px dans Détails.
+Planètes : Pic_mapStar (96) est aussi ré-exportée, car elle restait un PNG de
+63 px dessiné jusqu'à 190 px dans Détails. Les planètes de fond Space_p1/p2/p3
+(28/29/30) ne sont plus exportées ici : elles sont redessinées sur une base
+commune par tools/build_background_planets.py, qui reste seul propriétaire de
+leurs images et de leurs entrées du manifeste.
 
 Sorties :
     assets/sprites/enemy_s.png, enemy_m.png, enemy_b.png   (corps 8x)
@@ -65,11 +67,9 @@ LIMBS = {
     42: 294,
 }
 
-# Décor spatial : planètes de la carte et du fond de jeu.
+# Décor spatial : planète de la carte et de la fiche (Pic_mapStar uniquement ;
+# les planètes de fond 28/29/30 viennent de tools/build_background_planets.py).
 SPACE = {
-    28: (630, 4),   # Space_p1, 256 x 128
-    29: (632, 8),   # Space_p2, 128 x 128
-    30: (634, 8),   # Space_p3, 128 x 128
     96: (568, 8),   # Pic_mapStar, 63 x 63
 }
 
@@ -186,18 +186,16 @@ def main() -> int:
                 "sha256": sha256(path),
             }]
 
-        # Pièces et membres : ré-export vectoriel groupé par zoom.
-        zoom8: list[int] = list(PARTS.values()) + list(LIMBS.values()) + [568, 632, 634]
-        zoom4: list[int] = [630]
+        # Pièces et membres : ré-export vectoriel à 8x.
+        zoom8: list[int] = list(PARTS.values()) + list(LIMBS.values()) + [568]
         export_sprites(swf, sorted(set(zoom8)), 8, temp / "zoom8")
-        export_sprites(swf, zoom4, 4, temp / "zoom4")
 
         groups: dict[str, int] = {}
         groups.update({name: char_id for name, char_id in PARTS.items()})
         groups.update({f"limb:{texture_id}": char_id for texture_id, char_id in LIMBS.items()})
         groups.update({f"space:{texture_id}": char_id for texture_id, (char_id, _zoom) in SPACE.items()})
         for key, char_id in groups.items():
-            folder = "zoom4" if char_id == 630 else "zoom8"
+            folder = "zoom8"
             sprite_dirs = sorted((temp / folder).glob(f"DefineSprite_{char_id}_*"))
             if not sprite_dirs:
                 raise SystemExit(f"export absent pour {key} ({char_id})")
@@ -207,20 +205,37 @@ def main() -> int:
             records[key] = [{
                 "dir": directory,
                 "frames": frames,
-                "zoom": 4 if folder == "zoom4" else 8,
+                "zoom": 8,
                 "sha256": sha256(target / frames[0]["file"]),
             }]
             print(f"{key:12} {directory}: {len(frames)} frame(s) -> {target.relative_to(ROOT)}")
 
+    # Les planètes de fond appartiennent à tools/build_background_planets.py :
+    # on conserve leurs entrées pour qu'un nouveau passage ne les efface pas.
+    if MANIFEST.is_file():
+        try:
+            existing = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            existing = {}
+        for key in ("space:28", "space:29", "space:30"):
+            value = existing.get("records", {}).get(key)
+            if value is not None:
+                records[key] = value
+
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
     MANIFEST.write_text(json.dumps({
-        "generator": "tools/build_hd_enemy_assets.py",
-        "source": "galaxy-siege-3.apk / assets/Executorandroid.swf",
+        "generator": "tools/build_hd_enemy_assets.py + tools/build_background_planets.py",
+        "source": (
+            "galaxy-siege-3.apk / assets/Executorandroid.swf ; "
+            "planètes de fond redessinées localement"
+        ),
         "note": (
             "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. "
-            "Pièces, membres et planètes : ré-export vectoriel FFDec à 8x "
-            "(4x pour Space_p1). Les images HD se dessinent à la taille "
-            "logique de la frame d'origine."
+            "Pièces, membres et Pic_mapStar : ré-export vectoriel FFDec à 8x. "
+            "Planètes de fond Space_p1/p2/p3 : même base redessinée en 3 "
+            "palettes et variations (tools/build_background_planets.py, "
+            "images 4x/8x). Les images HD se dessinent à la taille logique "
+            "de la frame d'origine."
         ),
         "records": records,
     }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

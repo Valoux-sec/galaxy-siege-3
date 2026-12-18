@@ -6,24 +6,29 @@
       "maxPctOver16": 4.0
     },
     "shop": {
-      "reason": "Nouveau panneau d'information du module à la place de l'ancien HUD portrait + description (demande du 18 décembre 2026) ; la référence garde l'ancien HUD du SWF.",
-      "maxMeanAbs": 4.2,
-      "maxPctOver16": 6.8
+      "reason": "Panneau d'information du module rétréci et VENDRE décalé pour ne plus se recouvrir, inventaire collé à gauche, grille et rangée d'information centrées (24 cases, aide et flèches de défilement) et bouton « restaurer les achats » masqué (demande du 18 décembre 2026) ; planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde l'ancien HUD, le bouton vert du SWF, l'inventaire à 20 cases sans aide et les anciennes planètes de fond du SWF.",
+      "maxMeanAbs": 9.6,
+      "maxPctOver16": 16.6
+    },
+    "settings": {
+      "reason": "Bouton langue FR encadré dans le style des autres boutons et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence n'a pas ce bouton et garde les anciennes planètes de fond du SWF.",
+      "maxMeanAbs": 4.4,
+      "maxPctOver16": 10.9
     },
     "craft": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
-      "maxMeanAbs": 0.2,
-      "maxPctOver16": 0.3
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF.",
+      "maxMeanAbs": 4.2,
+      "maxPctOver16": 9.7
     },
     "recordsRoom": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
-      "maxMeanAbs": 0.8,
-      "maxPctOver16": 1.2
+      "reason": "Boutons verts du classement et lecteur inertes masqués, croix de fermeture active et bouton retour encadré lisible (demande du 18 décembre 2026) ; la référence garde les boutons et le petit libellé du SWF.",
+      "maxMeanAbs": 12.0,
+      "maxPctOver16": 11.0
     },
     "trophyRoom": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
-      "maxMeanAbs": 1.7,
-      "maxPctOver16": 2.2
+      "reason": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF.",
+      "maxMeanAbs": 3.7,
+      "maxPctOver16": 8.4
     },
     "winroom": {
       "reason": "Fond BG_theend ré-exporté en HD et boutons à coins vifs (demande du 17 décembre 2026) ; la référence garde le fond et les coins arrondis d'origine.",
@@ -31,9 +36,9 @@
       "maxPctOver16": 0.35
     },
     "mapScene": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
-      "maxMeanAbs": 0.25,
-      "maxPctOver16": 0.35
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF.",
+      "maxMeanAbs": 4.2,
+      "maxPctOver16": 10.0
     },
     "details": {
       "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
@@ -41,14 +46,14 @@
       "maxPctOver16": 0.35
     },
     "level1": {
-      "reason": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) ; la référence garde le HUD du SWF.",
-      "maxMeanAbs": 4.5,
-      "maxPctOver16": 9.0
+      "reason": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations avec teinte aléatoire retirée (demande du 18 décembre 2026) ; la référence garde le HUD et les anciennes planètes de fond du SWF.",
+      "maxMeanAbs": 6.9,
+      "maxPctOver16": 14.8
     },
     "mainMenu": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence conservée est celle d'avant ce changement.",
-      "maxMeanAbs": 0.5,
-      "maxPctOver16": 1.3
+      "reason": "Boutons du menu redessinés en panneaux sombres à coins vifs avec icônes vectorielles, anciens boutons rouges de la scène masqués (demande du 18 décembre 2026) ; bouton « Plus de jeux » retiré du menu avec son icône d'origine et vaisseau d'origine (animation 170) masqué car déjà présent dans le fond fourni (demande du 18 décembre 2026) ; la référence conservée garde les anciens boutons rouges, ce bouton, l'ancien style et l'ancien vaisseau de la scène.",
+      "maxMeanAbs": 4.6,
+      "maxPctOver16": 7.6
     }
   },
   "screens": [

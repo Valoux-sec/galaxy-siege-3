@@ -78,11 +78,12 @@ référence et les validations impossibles dans cet environnement.
 ## 5. Stabilité
 
 **Windows :** pas de crash observé pendant les lancements de validation, les
-captures et l'audit. Les **15 suites** passent (**4 077 contrôles**, 0 échec),
+captures et l'audit. Les **15 suites** passent (**4 126 contrôles**, 0 échec),
 l'audit des niveaux est propre (**128/128**, 1 408 contrôles) et la comparaison
-visuelle stricte donne **11/11** (`ok`/`rawOk`), dont 6 écarts connus bornés
-(coins vifs sur hangar, boutique, records, trophées et menu principal, plus
-`level1`). `--verify-game`,
+visuelle stricte donne **11/11** (`ok`/`rawOk`), dont 9 écarts connus bornés
+(coins vifs sur hangar, carte, trophées, atelier et menu principal, panneau boutique
+rétréci, VENDRE décalé et bouton restaurer masqué, bouton langue FR encadré, boutons inertes
+masqués et retour encadré dans records, HUD `level1`, et planètes de fond redessinées sur une base commune dans les décors de carte, trophées, boutique, réglages, atelier et jeu ; `winroom` et `details` restent sous les seuils). `--verify-game`,
 `--verify-audio` et `--verify-enemies` ne laissent plus d'instance ObjectDB,
 de RID ni de ressource à la sortie.
 
@@ -108,8 +109,8 @@ appareil n'a été connecté.
 | Projet entièrement revisité | **Oui**, rapports d'audit et comparaison |
 | Écarts importants traités ou documentés | **Oui** ; services Google Play et Android réel documentés |
 | 128 niveaux revérifiés | **Oui automatisé** (1 408 contrôles), pas manuellement |
-| Suites logiques | **15 suites, 4 077 contrôles, 0 échec** |
-| Comparaison visuelle | **11/11**, `ok` et `rawOk`, 6 écarts connus bornés (hangar, boutique, records, trophées, menu principal, `level1`), garde-fou automatique |
+| Suites logiques | **15 suites, 4 126 contrôles, 0 échec** |
+| Comparaison visuelle | **11/11**, `ok` et `rawOk`, 9 écarts connus bornés (hangar, carte, trophées, atelier, menu principal, boutique, réglages, records, `level1`, planètes de fond redessinées), garde-fou automatique |
 | Versions Windows/Android retestées | Windows **oui** (release 15 déc.) ; Android **statique seulement** |
 | Aucun défaut bloquant connu | **Aucun P0 Windows** ; Android inconnu |
 | Documentation à jour | **Oui**, contrôlée par `tools/check_docs.py` |

@@ -40,8 +40,8 @@
       "description": "Lancement réel, vaisseau par défaut, niveau 1",
       "rendered": "docs\\renders\\game\\launch-default.png",
       "full": {
-        "meanAbs": 3.781,
-        "pctOver16": 7.96
+        "meanAbs": 6.261,
+        "pctOver16": 13.74
       },
       "hudZones": {
         "cristaux": {
@@ -57,8 +57,8 @@
           "pctOver16": 50.84
         },
         "carburant": {
-          "meanAbs": 27.776,
-          "pctOver16": 62.65
+          "meanAbs": 28.487,
+          "pctOver16": 65.3
         }
       },
       "phase": "playing",
@@ -85,8 +85,8 @@
       "description": "Vaisseau de démonstration au centre du niveau 1",
       "rendered": "docs\\renders\\game\\level1-start.png",
       "full": {
-        "meanAbs": 19.416,
-        "pctOver16": 43.51
+        "meanAbs": 20.079,
+        "pctOver16": 43.29
       },
       "hudZones": {
         "cristaux": {
@@ -102,8 +102,8 @@
           "pctOver16": 79.1
         },
         "carburant": {
-          "meanAbs": 32.398,
-          "pctOver16": 80.9
+          "meanAbs": 32.9,
+          "pctOver16": 80.85
         }
       },
       "phase": "playing",
@@ -130,8 +130,8 @@
       "description": "Combat : armes et cœur alien",
       "rendered": "docs\\renders\\game\\level1-combat.png",
       "full": {
-        "meanAbs": 25.957,
-        "pctOver16": 50.01
+        "meanAbs": 25.818,
+        "pctOver16": 49.22
       },
       "hudZones": {
         "cristaux": {
@@ -147,8 +147,8 @@
           "pctOver16": 76.27
         },
         "carburant": {
-          "meanAbs": 33.989,
-          "pctOver16": 82.37
+          "meanAbs": 34.468,
+          "pctOver16": 81.86
         }
       },
       "phase": "playing",
@@ -179,8 +179,8 @@
       "description": "Victoire : panneau de résultats",
       "rendered": "docs\\renders\\game\\victory.png",
       "full": {
-        "meanAbs": 36.201,
-        "pctOver16": 65.26
+        "meanAbs": 36.211,
+        "pctOver16": 65.12
       },
       "hudZones": {
         "cristaux": {
@@ -196,8 +196,8 @@
           "pctOver16": 99.97
         },
         "carburant": {
-          "meanAbs": 75.075,
-          "pctOver16": 91.85
+          "meanAbs": 75.105,
+          "pctOver16": 92.02
         }
       },
       "phase": "won",

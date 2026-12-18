@@ -6,7 +6,7 @@ racine du projet avec Git Bash et le binaire Godot 4.7.2 fourni.
 > **Photo historique de l'étape 10.** Les compteurs de ce rapport (972) ne
 > sont pas l'état courant ; voir `TECHNICAL.md` §4 et
 > `COMPARAISON-ORIGINAL-RECONSTRUCTION.md` §13 pour le total courant
-> (15 suites, 4 077 contrôles au 18 décembre 2026).
+> (15 suites, 4 126 contrôles au 18 décembre 2026).
 
 ```bash
 GODOT="${GODOT:-godot}"
@@ -51,9 +51,12 @@ chaque niveau, pas seulement par un appel direct à `win()`.
 ## 3. Comparaison statique
 
 La comparaison stricte `python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2`
-donne `report.ok = true`, `rawOk = true`, 5 scènes sous les seuils et 6 écarts
-connus bornés (coins vifs sur hangar, boutique, records, trophées et menu
-principal, plus le HUD `level1`). Le contrôle Godot
+donne `report.ok = true`, `rawOk = true`, 2 scènes sous les seuils et 9 écarts
+connus bornés (coins vifs sur hangar, carte, trophées, atelier et menu principal,
+panneau boutique rétréci, VENDRE décalé et bouton restaurer masqué, bouton langue FR encadré,
+boutons inertes masqués et retour encadré dans records, HUD `level1`, et planètes de fond
+redessinées sur une base commune dans les décors de carte, trophées, boutique, réglages,
+atelier et jeu ; `winroom` et `details` restent sous les seuils). Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK. Voir `TECHNICAL.md` §4 et `audit/VISUAL.md` pour
 le tableau des métriques. Cette mesure porte sur les rendus statiques, pas

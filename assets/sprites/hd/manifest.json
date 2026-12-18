@@ -1,7 +1,7 @@
 {
- "generator": "tools/build_hd_enemy_assets.py",
- "source": "galaxy-siege-3.apk / assets/Executorandroid.swf",
- "note": "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. Pièces, membres et planètes : ré-export vectoriel FFDec à 8x (4x pour Space_p1). Les images HD se dessinent à la taille logique de la frame d'origine.",
+ "generator": "tools/build_hd_enemy_assets.py + tools/build_background_planets.py",
+ "source": "galaxy-siege-3.apk / assets/Executorandroid.swf ; planètes de fond redessinées localement",
+ "note": "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. Pièces, membres et Pic_mapStar : ré-export vectoriel FFDec à 8x. Planètes de fond Space_p1/p2/p3 : même base redessinée en 3 palettes et variations (tools/build_background_planets.py, images 4x/8x). Les images HD se dessinent à la taille logique de la frame d'origine.",
  "records": {
   "texture:33": [
    {
@@ -703,7 +703,11 @@
      }
     ],
     "zoom": 4,
-    "sha256": "05cdd5a96160f9e673dbcece4b4eb36483d3ea9490f790814f0b938a778c3ad4"
+    "sha256": "da0660173ec44033e896a4ff8740e31961cb740c0d20c3912915eedbf3433b49",
+    "size": [
+     728,
+     476
+    ]
    }
   ],
   "space:29": [
@@ -719,7 +723,11 @@
      }
     ],
     "zoom": 8,
-    "sha256": "8edb500bf449b14f0df17768b7d4a1d49df4adfd7e47748d393b9fd6f59584d9"
+    "sha256": "2f2a359bdeb06571fc4e3319e7531eeea51b5d02d27068c6a850baf5706d7853",
+    "size": [
+     952,
+     952
+    ]
    }
   ],
   "space:30": [
@@ -735,7 +743,11 @@
      }
     ],
     "zoom": 8,
-    "sha256": "517a08cddfe7c5477eb290bad05dd5f4dd9852cbb9e76ab893c2011c39c72f49"
+    "sha256": "f450d58386c43d7d0789300348625c93b558c70f6ebf65c57d9e84372b514e33",
+    "size": [
+     976,
+     952
+    ]
    }
   ],
   "space:96": [

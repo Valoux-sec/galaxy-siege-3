@@ -118,6 +118,11 @@ func _ensure_backdrop() -> void:
 	if _backdrop.has_method("set_hidden_names"):
 		_backdrop.call("set_hidden_names",
 			PackedStringArray(SHOP_GEOMETRY.HIDDEN_BASE_NAMES))
+	if _backdrop.has_method("set_hidden_self_animations"):
+		_backdrop.call("set_hidden_self_animations",
+			PackedInt32Array([SHOP_GEOMETRY.TRASH_ICON_ANIMATION]))
+	if _backdrop.has_method("set_node_shifts"):
+		_backdrop.call("set_node_shifts", {"trash": SHOP_GEOMETRY.SELL_SHIFT})
 
 
 func _remove_backdrop() -> void:

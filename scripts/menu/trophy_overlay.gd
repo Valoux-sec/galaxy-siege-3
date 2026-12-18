@@ -91,6 +91,9 @@ func _apply_layout() -> void:
 
 
 var state: ShipState = null
+## Cible d'audit : les contrôles headless remplacent `self` pour enregistrer
+## le vrai `_draw()` sans rendre d'image.
+var draw_target = null
 var selected_name := ""
 var scroll_x := 0.0
 var mouse_position := Vector2.ZERO
@@ -274,7 +277,8 @@ func card_center(entry: Dictionary) -> Vector2:
 
 
 func _draw() -> void:
-	SKIN.draw(self, _stars, state, selected_name, scroll_x, _hover_key,
+	var target = draw_target if draw_target != null else self
+	SKIN.draw(target, _stars, state, selected_name, scroll_x, _hover_key,
 		stage_size, layout_offset, CLOSE_RECT, LEFT_RECT, RIGHT_RECT, row_offset)
 
 

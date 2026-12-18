@@ -241,19 +241,22 @@ func _ensure_planets() -> void:
 		var planet_texture := HangarAssets.texture(texture_id)
 		var natural := Vector2(110, 110)
 		if planet_texture != null:
-			# Taille logique : les planètes sont maintenant en HD 8x.
+			# Taille logique : les planètes de fond sont en HD (4x pour Space_p1, 8x pour Space_p2/p3).
 			natural = HangarAssets.display_size(planet_texture)
-		var color_value := Color(
-			0.45 + rng.rnd() * 0.5,
-			0.38 + rng.rnd() * 0.45,
-			0.55 + rng.rnd() * 0.45,
-			0.34)
+		# Les trois planètes de fond ont la même base redessinée en trois
+		# palettes et variations (anneau, tempête, calotte). On garde les
+		# mêmes tirages que l'ancienne teinte pour ne pas déplacer les
+		# positions et les échelles : seules la transparence et la couleur
+		# naturelle de l'image changent.
+		rng.rnd()
+		rng.rnd()
+		var alpha_value := 0.70 + rng.rnd() * 0.14
 		_planets.append({
 			"texture": texture_id,
 			"base": Vector2(float(rng.g() % 820), float(rng.g() % 480)),
 			"scale": 0.3 + rng.rnd() * 0.75,
 			"size": natural,
-			"tint": color_value,
+			"tint": Color(1.0, 1.0, 1.0, alpha_value),
 		})
 
 
@@ -355,15 +358,18 @@ func _draw_terrain() -> void:
 				(visible_source.position - source.position) * dest_scale])
 		_terrain_frames_cache[atlas_index] = {"atlas": atlas, "frames": frame_data}
 	var camera := controller.camera
-	var min_x := maxi(0, int(floor((camera.x - backdrop_margin) / CELL)) - 1)
-	var max_x := mini(terrain.width - 1,
-		int(floor((camera.x + 820.0 + backdrop_margin) / CELL)) + 1)
+	var extended := backdrop_margin > 0.0
+	var min_x := int(floor((camera.x - backdrop_margin) / CELL)) - 1
+	var max_x := int(floor((camera.x + 820.0 + backdrop_margin) / CELL)) + 1
+	if not extended:
+		min_x = maxi(0, min_x)
+		max_x = mini(terrain.width - 1, max_x)
 	var min_y := maxi(0, int(floor(camera.y / CELL)) - 1)
 	var max_y := mini(terrain.height - 1, int(floor((camera.y + 480.0) / CELL)) + 1)
 	var tile_half := Vector2(TILE_DRAW / 2.0, TILE_DRAW / 2.0)
 	for cell_x in range(min_x, max_x + 1):
 		for cell_y in range(min_y, max_y + 1):
-			var variant := terrain.tile_variant(cell_x, cell_y)
+			var variant := terrain.render_variant(cell_x, cell_y, extended)
 			if variant < 0 or variant >= 255:
 				continue
 			var frame := clampi(variant, 0, 15)

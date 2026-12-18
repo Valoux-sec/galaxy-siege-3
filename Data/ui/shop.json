@@ -39,18 +39,18 @@
 		],
 		"INVENTORY_PREV_RECT": [
 			8,
-			286,
+			318,
 			20,
 			18
 		],
 		"INVENTORY_NEXT_RECT": [
 			156,
-			286,
+			318,
 			20,
 			18
 		],
 		"TRASH_RECT": [
-			421,
+			461,
 			396,
 			188,
 			68

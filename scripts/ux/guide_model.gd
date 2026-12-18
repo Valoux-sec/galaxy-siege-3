@@ -60,7 +60,7 @@ static func tutorial_steps(stage: String, lab_visible: bool) -> Array:
 
 static func tooltip_keys() -> Array:
 	return [
-		"continue", "trophies", "settings", "records", "info",
+		"continue", "trophies", "settings", "records",
 		"map", "shop", "craft", "farm", "launch", "fuel", "capacity",
 		"modules", "crystals", "ship_upgrade", "ship_level", "containers", "sell",
 	]

@@ -5,8 +5,9 @@ const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## Boutique des modules.
 ##
 ## Géométrie reprise de ShopItem.as : cinq colonnes de 62 px à partir de
-## x = 300 (pas de 95), carte = module 62 x 62, prix sous le module, bouton
-## d'achat dessous, groupes empilés et défilement vertical. L'inventaire de
+## x = 300 (pas de 95) en 820/compact, six colonnes de 74 px en large (20:9),
+## carte = module 62 x 62, prix sous le module, bouton d'achat dessous,
+## groupes empilés et défilement vertical. L'inventaire de
 ## gauche est le `defaultAcceptor` du décor ; la zone VENDRE est le panneau
 ## rouge `trash`, comme dans l'original.
 ##
@@ -58,9 +59,42 @@ var _base_inventory_rect := GEOMETRY.inventory_rect()
 var _base_inventory_prev_rect := GEOMETRY.inventory_prev_rect()
 var _base_inventory_next_rect := GEOMETRY.inventory_next_rect()
 var _base_trash_rect := GEOMETRY.trash_rect()
+var _base_card_size := GEOMETRY.card_size()
+## Taille courante d'une carte : 62 × 97 en 820/compact, 74 × 97 en large.
+var card_size := GEOMETRY.card_size()
 var stage_size := Vector2(App.STAGE_SIZE)
-var layout_offset := Vector2.ZERO
+## Vrai sur mobile, dans les tests de zone sûre et en capture mobile : le HUD
+## d'inventaire cadré remplace le panneau du décor dès 820 px logiques (mode
+## compact) et s'agrandit au-delà de 968 px (mode large). Faux en 820
+## bureau/éditeur pour préserver la référence visuelle.
+var framed_inventory := false
+## Décalage de la vue boutique et de la rangée panneau d'information + VENDRE
+## (centrées entre l'inventaire et la croix).
+var shop_offset := Vector2.ZERO
+var bottom_offset := Vector2.ZERO
 var header_offset := Vector2.ZERO
+## Grille des cartes : première colonne et pas horizontal. En 820, la grille
+## garde 62 px de large, 5 colonnes et un pas de 95 ; en large, les cartes
+## passent à 74 px, la grille à 6 colonnes et le pas se resserre pour remplir
+## la vue alignée sur la rangée basse.
+var grid_left := GEOMETRY.GRID_LEFT
+var column_step := GEOMETRY.COLUMN_STEP
+## Colonnes de la grille : 5 en 820/compact, 6 en large.
+var columns := GEOMETRY.COLUMNS
+## HUD d'inventaire responsive des écrans larges : rectangle cadré, en-tête et
+## aide déplacés à l'intérieur. Vide en 820 (le panneau du décor reste).
+var inventory_panel_rect := Rect2()
+var inventory_title_pos := Vector2.ZERO
+var inventory_header_pos := Vector2.ZERO
+var inventory_count_pos := Vector2.ZERO
+var inventory_count_width := 68.0
+var inventory_line_start := Vector2.ZERO
+var inventory_line_end := Vector2.ZERO
+var inventory_hint_pos := Vector2(8, 346)
+var inventory_hint_width := 172.0
+var _inventory_slot_origin := Vector2(GEOMETRY.INVENTORY_GRID_LEFT, GEOMETRY.INVENTORY_GRID_TOP)
+var _inventory_slot_size := GEOMETRY.INVENTORY_SLOT
+var _inventory_cell_step := GEOMETRY.INVENTORY_CELL_STEP
 
 
 func sync_shop_layout(layout: Node, hide_layout: bool = true) -> void:
@@ -78,7 +112,9 @@ func sync_shop_layout(layout: Node, hide_layout: bool = true) -> void:
 	_base_inventory_prev_rect = GEOMETRY.inventory_prev_rect()
 	_base_inventory_next_rect = GEOMETRY.inventory_next_rect()
 	_base_trash_rect = GEOMETRY.trash_rect()
-	CARD_SIZE = GEOMETRY.card_size()
+	_base_card_size = GEOMETRY.card_size()
+	CARD_SIZE = _base_card_size
+	card_size = _base_card_size
 	if layout != null:
 		var origin := Vector2.ZERO
 		if layout is Control:
@@ -98,39 +134,131 @@ func sync_shop_layout(layout: Node, hide_layout: bool = true) -> void:
 				"INVENTORY_PREV_RECT": _base_inventory_prev_rect = rect
 				"INVENTORY_NEXT_RECT": _base_inventory_next_rect = rect
 				"TRASH_RECT": _base_trash_rect = rect
-				"CARD_SIZE": CARD_SIZE = rect.size
+				"CARD_SIZE":
+					_base_card_size = rect.size
+					CARD_SIZE = rect.size
+					card_size = rect.size
 		if hide_layout:
 			layout.visible = false
 	_apply_layout()
 	_place_view()
-	queue_redraw()
+	_redraw()
 
 
 func apply_stage_layout(value: Vector2) -> void:
-	## Largeur logique étendue (mobile 20:9) : la boutique suit la gouttière,
-	## la croix et le compteur de cristaux s'ancrent au bord droit.
+	## HUD cadré sur mobile : panneau compact au-dessus de la rangée basse en
+	## 820/16:9 ou avec une grande encoche, panneau large responsive au-delà de
+	## 968 px logiques. Dans les deux cas le panneau s'écarte des bords de la
+	## zone sûre (encoche, coins), la grille boutique est recentrée et la rangée
+	## d'information + VENDRE reste centrée entre ce panneau et la croix, qui
+	## s'ancre au bord droit avec le compteur de cristaux.
 	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
 	_apply_layout()
 	_place_view()
 	if _drag_layer != null:
 		_drag_layer.size = stage_size
-	queue_redraw()
+	_redraw()
 
 
 func _apply_layout() -> void:
+	var previous_columns := columns
 	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
-	var gutter := extra * 0.5
-	layout_offset = Vector2(gutter, 0.0)
 	header_offset = Vector2(extra, 0.0)
 	CLOSE_RECT = _shift_rect(_base_close_rect, extra)
-	SHOP_VIEW_RECT = _shift_rect(_base_shop_view_rect, gutter)
-	PREVIOUS_RECT = _shift_rect(_base_previous_rect, gutter)
-	NEXT_RECT = _shift_rect(_base_next_rect, gutter)
-	SCROLL_TRACK_RECT = _shift_rect(_base_scroll_track_rect, gutter)
-	INVENTORY_RECT = _shift_rect(_base_inventory_rect, gutter)
-	INVENTORY_PREV_RECT = _shift_rect(_base_inventory_prev_rect, gutter)
-	INVENTORY_NEXT_RECT = _shift_rect(_base_inventory_next_rect, gutter)
-	TRASH_RECT = _shift_rect(_base_trash_rect, gutter)
+	card_size = _base_card_size
+	var wide := GEOMETRY.is_wide_layout(stage_size.x)
+	if wide:
+		INVENTORY_RECT = GEOMETRY.wide_inventory_rect(stage_size.x)
+		var arrows: Array = GEOMETRY.wide_inventory_arrows(stage_size.x)
+		INVENTORY_PREV_RECT = arrows[0]
+		INVENTORY_NEXT_RECT = arrows[1]
+		_inventory_slot_origin = GEOMETRY.wide_inventory_grid_origin(stage_size.x)
+		_inventory_slot_size = GEOMETRY.wide_inventory_slot(stage_size.x)
+		_inventory_cell_step = GEOMETRY.wide_inventory_cell_step(stage_size.x)
+		inventory_panel_rect = INVENTORY_RECT
+		inventory_title_pos = GEOMETRY.INVENTORY_WIDE_TITLE_POS
+		inventory_header_pos = GEOMETRY.INVENTORY_WIDE_HEADER_POS
+		inventory_count_pos = GEOMETRY.wide_inventory_count_pos(stage_size.x)
+		inventory_count_width = GEOMETRY.INVENTORY_WIDE_COUNT_WIDTH
+		inventory_line_start = Vector2(GEOMETRY.INVENTORY_WIDE_TITLE_POS.x,
+			GEOMETRY.INVENTORY_WIDE_LINE_Y)
+		inventory_line_end = Vector2(INVENTORY_RECT.end.x - GEOMETRY.INVENTORY_PANEL_PADDING,
+			GEOMETRY.INVENTORY_WIDE_LINE_Y)
+		inventory_hint_pos = GEOMETRY.wide_inventory_hint_pos(stage_size.x)
+		inventory_hint_width = GEOMETRY.wide_inventory_hint_width(stage_size.x)
+		var available_left := INVENTORY_RECT.end.x
+		var available_right := CLOSE_RECT.position.x
+		var row_left := GEOMETRY.MODULE_PANEL_RECT.position.x
+		var row_right := GEOMETRY.SELL_FRAME_LEFT + GEOMETRY.SELL_SHIFT + GEOMETRY.SELL_FRAME_WIDTH
+		var row_width := row_right - row_left
+		bottom_offset = Vector2(available_left + (available_right - available_left - row_width) * 0.5 - row_left, 0.0)
+		var view_left := row_left + bottom_offset.x
+		SHOP_VIEW_RECT = Rect2(view_left, _base_shop_view_rect.position.y, row_width,
+			_base_shop_view_rect.size.y)
+		shop_offset = Vector2(view_left - _base_shop_view_rect.position.x, 0.0)
+		card_size = Vector2(GEOMETRY.SHOP_WIDE_CARD_WIDTH, _base_card_size.y)
+		grid_left = view_left
+		columns = GEOMETRY.SHOP_WIDE_COLUMNS
+		column_step = (row_width - GEOMETRY.SHOP_WIDE_TRACK_STRIP - card_size.x) \
+			/ float(columns - 1)
+		SCROLL_TRACK_RECT = Rect2(
+			SHOP_VIEW_RECT.end.x - GEOMETRY.SHOP_WIDE_TRACK_OFFSET,
+			_base_scroll_track_rect.position.y, _base_scroll_track_rect.size.x,
+			_base_scroll_track_rect.size.y)
+	elif framed_inventory:
+		INVENTORY_RECT = GEOMETRY.INVENTORY_COMPACT_RECT
+		INVENTORY_PREV_RECT = GEOMETRY.INVENTORY_COMPACT_PREV_RECT
+		INVENTORY_NEXT_RECT = GEOMETRY.INVENTORY_COMPACT_NEXT_RECT
+		_inventory_slot_origin = Vector2(GEOMETRY.INVENTORY_COMPACT_GRID_LEFT, GEOMETRY.INVENTORY_COMPACT_GRID_TOP)
+		_inventory_slot_size = GEOMETRY.INVENTORY_COMPACT_SLOT
+		_inventory_cell_step = GEOMETRY.INVENTORY_CELL_STEP
+		inventory_panel_rect = INVENTORY_RECT
+		inventory_title_pos = GEOMETRY.INVENTORY_COMPACT_TITLE_POS
+		inventory_header_pos = GEOMETRY.INVENTORY_COMPACT_HEADER_POS
+		inventory_count_pos = GEOMETRY.INVENTORY_COMPACT_COUNT_POS
+		inventory_count_width = GEOMETRY.INVENTORY_COMPACT_COUNT_WIDTH
+		inventory_line_start = Vector2(GEOMETRY.INVENTORY_COMPACT_TITLE_POS.x,
+			GEOMETRY.INVENTORY_COMPACT_LINE_Y)
+		inventory_line_end = Vector2(INVENTORY_RECT.end.x - 12.0,
+			GEOMETRY.INVENTORY_COMPACT_LINE_Y)
+		inventory_hint_pos = GEOMETRY.INVENTORY_COMPACT_HINT_POS
+		inventory_hint_width = GEOMETRY.INVENTORY_COMPACT_HINT_WIDTH
+		shop_offset = Vector2(extra * 0.5, 0.0)
+		bottom_offset = Vector2.ZERO
+		if extra > 0.0:
+			var row_left := GEOMETRY.MODULE_PANEL_RECT.position.x
+			var row_right := GEOMETRY.SELL_FRAME_LEFT + GEOMETRY.SELL_SHIFT + GEOMETRY.SELL_FRAME_WIDTH
+			var row_width := row_right - row_left
+			var left_margin := INVENTORY_RECT.position.x
+			bottom_offset = Vector2(left_margin + (CLOSE_RECT.position.x - left_margin
+				- row_width) * 0.5 - row_left, 0.0)
+		SHOP_VIEW_RECT = _shift_rect(_base_shop_view_rect, shop_offset.x)
+		SCROLL_TRACK_RECT = _shift_rect(_base_scroll_track_rect, shop_offset.x)
+		grid_left = GEOMETRY.GRID_LEFT + shop_offset.x
+		column_step = GEOMETRY.COLUMN_STEP
+		columns = GEOMETRY.COLUMNS
+	else:
+		INVENTORY_RECT = _base_inventory_rect
+		INVENTORY_PREV_RECT = _base_inventory_prev_rect
+		INVENTORY_NEXT_RECT = _base_inventory_next_rect
+		_inventory_slot_origin = Vector2(GEOMETRY.INVENTORY_GRID_LEFT, GEOMETRY.INVENTORY_GRID_TOP)
+		_inventory_slot_size = GEOMETRY.INVENTORY_SLOT
+		_inventory_cell_step = GEOMETRY.INVENTORY_CELL_STEP
+		inventory_panel_rect = Rect2()
+		inventory_hint_pos = Vector2(8, 346)
+		inventory_hint_width = 172.0
+		shop_offset = Vector2(extra * 0.5, 0.0)
+		bottom_offset = Vector2.ZERO
+		SHOP_VIEW_RECT = _shift_rect(_base_shop_view_rect, shop_offset.x)
+		SCROLL_TRACK_RECT = _shift_rect(_base_scroll_track_rect, shop_offset.x)
+		grid_left = GEOMETRY.GRID_LEFT + shop_offset.x
+		column_step = GEOMETRY.COLUMN_STEP
+		columns = GEOMETRY.COLUMNS
+	PREVIOUS_RECT = _shift_rect(_base_previous_rect, shop_offset.x)
+	NEXT_RECT = _shift_rect(_base_next_rect, shop_offset.x)
+	TRASH_RECT = _shift_rect(_base_trash_rect, bottom_offset.x)
+	if columns != previous_columns and state != null:
+		_refresh()
 
 
 static func _shift_rect(rect: Rect2, dx: float) -> Rect2:
@@ -295,11 +423,11 @@ func _refresh() -> void:
 		_headers.append({"group": group, "y": content})
 		_rows.append({"y": content, "height": GEOMETRY.GROUP_HEADER_HEIGHT})
 		content += GEOMETRY.GROUP_HEADER_HEIGHT
-		var card_rows := int(ceil(float(entries.size()) / GEOMETRY.COLUMNS))
+		var card_rows := int(ceil(float(entries.size()) / float(columns)))
 		for row in range(card_rows):
-			_rows.append({"y": content + row * GEOMETRY.ROW_PITCH, "height": CARD_SIZE.y})
-			for column in range(GEOMETRY.COLUMNS):
-				var offset := row * GEOMETRY.COLUMNS + column
+			_rows.append({"y": content + row * GEOMETRY.ROW_PITCH, "height": card_size.y})
+			for column in range(columns):
+				var offset := row * columns + column
 				if offset >= entries.size():
 					break
 				var item: Dictionary = entries[offset]
@@ -389,7 +517,7 @@ func _text(canvas, position: Vector2, value: String, size: int,
 func _draw_header(canvas = null) -> void:
 	var target = _canvas_or_self(canvas)
 	var crystals := state.crystals if state != null else 0
-	SKIN.draw_header(target, crystals, header_offset)
+	SKIN.draw_header(target, crystals, header_offset, inventory_panel_rect.size.x <= 0.0)
 
 
 func _draw_scroll_controls(canvas = null) -> void:
@@ -442,17 +570,18 @@ func _scrollbar_press(position: Vector2) -> bool:
 
 
 func _paint_shop(canvas) -> void:
-	SKIN.paint_shop(canvas, _headers, items, SHOP_VIEW_RECT, CARD_SIZE,
+	SKIN.paint_shop(canvas, _headers, items, SHOP_VIEW_RECT, card_size,
 		_scroll_offset(), mouse_position, selected_index, _drag_active,
 		_inventory_drag_id, _item_visible, _item_rect, _has_more_below(),
-		_draw_module_art_on, _success_index, _success_timer)
+		_draw_module_art_on, columns, grid_left, column_step, _success_index,
+		_success_timer)
 
 
 
 
 func _paint_card(canvas, item: Dictionary, rect: Rect2, selected: bool,
 		hovered: bool, alpha: float = 1.0) -> void:
-	SKIN.paint_card(canvas, item, rect, selected, hovered, SHOP_VIEW_RECT, CARD_SIZE,
+	SKIN.paint_card(canvas, item, rect, selected, hovered, SHOP_VIEW_RECT, card_size,
 		mouse_position, alpha, _draw_module_art_on, _success_index, _success_timer)
 
 
@@ -465,7 +594,7 @@ func _paint_overlay(canvas) -> void:
 func _paint_drag(canvas) -> void:
 	SKIN.paint_drag(canvas, mouse_position, _drag_active, drag_index, items,
 		_inventory_drag_id, _paint_card, _drop_is_valid, _module_of_id,
-		_sell_preview, _draw_module_art_on)
+		_sell_preview, _draw_module_art_on, card_size)
 
 
 func _draw_inventory(canvas = null) -> void:
@@ -474,12 +603,26 @@ func _draw_inventory(canvas = null) -> void:
 	var target = _canvas_or_self(canvas)
 	var store := _inventory_modules()
 	var dragging := _drag_active and drag_index >= 0 and drag_index < items.size()
+	var hud := {}
+	if inventory_panel_rect.size.x > 0.0:
+		hud = {
+			"panel_rect": inventory_panel_rect,
+			"title_pos": inventory_title_pos,
+			"header_pos": inventory_header_pos,
+			"count_pos": inventory_count_pos,
+			"count_width": inventory_count_width,
+			"line_start": inventory_line_start,
+			"line_end": inventory_line_end,
+		}
 	SKIN.draw_inventory(target, INVENTORY_RECT, store,
 		_inventory_visible_modules(store), dragging, drag_index, mouse_position,
 		_inventory_selected_id, _inventory_flash_id, _inventory_flash_timer,
 		_inventory_hover_module(), _inventory_drag_id, _inventory_scroll_row,
 		_inventory_max_scroll_row(), _inventory_slot_rect, _draw_module_art_on,
-		layout_offset, INVENTORY_PREV_RECT, INVENTORY_NEXT_RECT)
+		Vector2.ZERO, INVENTORY_PREV_RECT, INVENTORY_NEXT_RECT, hud)
+	SKIN.draw_inventory_hint(target, _inventory_hover_module(),
+		_inventory_selected_id, _inventory_drag_id, state, Vector2.ZERO,
+		inventory_hint_pos, inventory_hint_width)
 
 
 
@@ -489,7 +632,7 @@ func _draw_inventory(canvas = null) -> void:
 func _draw_description(canvas = null) -> void:
 	var target = _canvas_or_self(canvas)
 	SKIN.draw_description(target, _focus_shop_item(), _focus_inventory_module(),
-		_shop_values, _shop_hint, layout_offset, _draw_module_art_on)
+		_shop_values, _shop_hint, bottom_offset, _draw_module_art_on)
 
 
 
@@ -497,7 +640,7 @@ func _draw_description(canvas = null) -> void:
 
 
 func _paint_toast(canvas) -> void:
-	SKIN.paint_toast(canvas, status, status_error, _status_timer, layout_offset)
+	SKIN.paint_toast(canvas, status, status_error, _status_timer, bottom_offset)
 
 
 func trash_preview() -> Dictionary:
@@ -622,14 +765,21 @@ func _inventory_visible_modules(modules: Array = []) -> Array:
 	var max_slots := GEOMETRY.INVENTORY_COLUMNS * GEOMETRY.INVENTORY_VISIBLE_ROWS
 	if store.size() <= max_slots:
 		return store
-	var start := mini(_inventory_scroll_row * GEOMETRY.INVENTORY_COLUMNS,
-		store.size() - max_slots)
+	## Fenêtre alignée sur les rangées : la dernière page peut avoir des cases
+	## vides, mais aucun module n'est coupé ni décalé d'une colonne.
+	var max_scroll := _inventory_max_scroll_for(store.size())
+	var row := clampi(_inventory_scroll_row, 0, max_scroll)
+	var start := row * GEOMETRY.INVENTORY_COLUMNS
 	return store.slice(start, start + max_slots)
 
 
-func _inventory_max_scroll_row() -> int:
-	var rows := int(ceil(float(_inventory_modules().size()) / GEOMETRY.INVENTORY_COLUMNS))
+func _inventory_max_scroll_for(size: int) -> int:
+	var rows := int(ceil(float(size) / GEOMETRY.INVENTORY_COLUMNS))
 	return maxi(0, rows - GEOMETRY.INVENTORY_VISIBLE_ROWS)
+
+
+func _inventory_max_scroll_row() -> int:
+	return _inventory_max_scroll_for(_inventory_modules().size())
 
 
 func _scroll_inventory_by(rows: int) -> void:
@@ -641,10 +791,9 @@ func _scroll_inventory_by(rows: int) -> void:
 func _inventory_slot_rect(index: int) -> Rect2:
 	var column := index % GEOMETRY.INVENTORY_COLUMNS
 	var row := index / GEOMETRY.INVENTORY_COLUMNS
-	return Rect2(GEOMETRY.INVENTORY_GRID_LEFT + layout_offset.x
-		+ column * GEOMETRY.INVENTORY_CELL_STEP,
-		GEOMETRY.INVENTORY_GRID_TOP + row * GEOMETRY.INVENTORY_CELL_STEP, GEOMETRY.INVENTORY_SLOT,
-		GEOMETRY.INVENTORY_SLOT)
+	return Rect2(_inventory_slot_origin.x + column * _inventory_cell_step,
+		_inventory_slot_origin.y + row * _inventory_cell_step, _inventory_slot_size,
+		_inventory_slot_size)
 
 
 func _inventory_slot_center(index: int) -> Vector2:
@@ -715,10 +864,9 @@ func _item_rect(index: int) -> Rect2:
 	if index < 0 or index >= items.size():
 		return Rect2()
 	var item: Dictionary = items[index]
-	return Rect2(Vector2(GEOMETRY.GRID_LEFT + layout_offset.x
-		+ float(item["column"]) * GEOMETRY.COLUMN_STEP,
+	return Rect2(Vector2(grid_left + float(item["column"]) * column_step,
 		SHOP_VIEW_RECT.position.y + float(item["contentY"]) - _scroll_offset()),
-		CARD_SIZE)
+		card_size)
 
 
 func _item_visible(item: Dictionary) -> bool:
