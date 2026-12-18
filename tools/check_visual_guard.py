@@ -376,8 +376,14 @@ def run_self_test(report_path: Path) -> list[str]:
             errors.append("auto-test : le rapport valide est refusé")
 
         over_cap = json.loads(json.dumps(base))
-        over_cap["scenes"]["hangar"]["meanAbs"] = 3.1
-        over_cap["scenes"]["hangar"]["pctOver16"] = 4.5
+        # Dépassement calculé depuis les plafonds publiés dans le rapport :
+        # un plafond relevé dans Data/render_screens.json ne rend pas
+        # l'auto-test caduc.
+        hangar_limits = base["scenes"]["hangar"].get("knownDifferenceLimits") or {}
+        over_cap["scenes"]["hangar"]["meanAbs"] = float(
+            hangar_limits.get("meanAbs", 3.5)) + 0.5
+        over_cap["scenes"]["hangar"]["pctOver16"] = float(
+            hangar_limits.get("pctOver16", 5.9)) + 1.0
         messages = check(write_report("over-cap.json", over_cap), 24.0)
         if not any("hors borne" in message for message in messages):
             errors.append("auto-test : un écart connu hors plafond n'est pas refusé")

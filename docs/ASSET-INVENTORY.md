@@ -516,10 +516,11 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 | fichier | dimensions |
 | --- | --- |
 | `alien_base.png` | 53×53 (source FFDec historique, non rendue) |
-| `basealien.png` | 1024×1024 (coque alien fournie, dessinée à 53×53) |
+| `basealien.png` | 1024×1024 (coque alien redessinée par `tools/build_module_bases.py`, dessinée à 53×53) |
 | `alien_head.png` | 51×19 |
 | `aliengun.png` | 24×15 |
-| `base.png` | 1164×1130 (coque fournie, dessinée à 52×50) |
+| `base.png` | 1040×1000 (châssis du niveau 1 généré par `tools/build_module_bases.py`, dessiné à 52×50) |
+| `baseniveau2.png` … `baseniveau10.png` | 1040×1000 chacun (châssis des niveaux 2 à 10 générés par `tools/build_module_bases.py`, dessinés à 52×50) |
 | `beam.png` | 31×17 |
 | `bullet.png` | 9×8 |
 | `cabin.png` | 38×30 |
@@ -602,9 +603,9 @@ l'art fourni du grappin.
 | --- | --- | --- |
 | Fonds d'espace | `BG_mainMenu` (979), `BG_theend` (981), `BGG_1` (184) | fonds plein écran |
 | Planètes de fond | `Space_p1/p2/p3` (630/632/634), `Space_StarB_pic`, `Space_StarF_pic` | parallaxe ; images HD redessinées sur une base commune (3 palettes et variations) |
-| Tilesets de sol | `Tiles_s1..s4` (655/684/706/724) | 4 variantes, choisies par le générateur |
+| Tilesets de sol | `Tiles_s1..s4` (655/684/706/724) | 4 variantes, choisies par le générateur ; bords lissés par `tools/smooth_terrain_tiles.py` |
 | Sol / bordures | `GA_groundPart` (328), `GA_cell`, `GA_lockedCell`, `GA_noise` | assemblage des bordures |
 | Lave / lair | `Lair_pipes`, `Lair_pipes2`, `Lair_pipesS`, `Lair_past`, `Lair_eye`, `Lair_shield` | base alien |
 
-Le terrain est un autotile 8×8 sous-cellules par case de 50 px, rendu par `MTile8x8`/`MTileGrid` avec bitmask de voisinage (0-15) calculé dans `Galaxy.refreshMapTileView()`.
+Le terrain est un autotile 8×8 sous-cellules par case de 50 px, rendu par `MTile8x8`/`MTileGrid` avec bitmask de voisinage (0-15) calculé dans `Galaxy.refreshMapTileView()`. Les bordures des quatre atlas HD `Tiles_s1..s4` sont lissées par `tools/smooth_terrain_tiles.py` (contour commun, coins arrondis, lobes fondus) pour supprimer les coins à 90° des raccords.
 

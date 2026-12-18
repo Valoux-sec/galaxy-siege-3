@@ -38,7 +38,7 @@ Windows complètes, exclusions des tests et outils de développement) :
     script ; avertissement de sortie : 2 instances ObjectDB et 1 ressource
     (limite connue d'un lancement normal, sans incidence sur les tests).
 - **Contrôles en éditeur** : `tools/verify_all.sh` et toutes les suites
-  rejouées le 18 décembre 2026 donnent **15 suites, 4 126 contrôles, 0 échec**
+  rejouées le 18 décembre 2026 donnent **15 suites, 4 129 contrôles, 0 échec**
   (dont `--verify-game` à 961, `--verify-screens` à 439 et `--verify-enemies`
   à 801) ;
   `--audit-levels` **128/128** (1 408 contrôles) ; comparaison visuelle stricte
@@ -59,6 +59,20 @@ Windows complètes, exclusions des tests et outils de développement) :
   mais pas encore dans `GalaxySiege3.exe` ni dans les APK historiques
   `voidframe` (1er et 16 décembre) : les réexporter pour l'embarquer ; l'APK
   universel Reborn présent (code 1005) et l'AAB 1006 le contiennent.
+- **Châssis de modules régénérés** : les sources `base.png`, `baseniveau2.png`
+  à `baseniveau10.png` et `basealien.png` sont régénérées le 18 décembre 2026
+  par `tools/build_module_bases.py` (1040×1000 à coins vifs pour les châssis,
+  1024×1024 pour la coque alien ; `base.png` est désormais réduit à 156×150
+  avec mipmaps comme les niveaux 2 à 10). Elles sont dans les rendus et les
+  captures du dépôt, mais pas encore dans `GalaxySiege3.exe` ni dans l'AAB
+  Reborn 1006, qui embarquent les châssis précédents : les réexporter pour
+  les embarquer.
+- **Atelier des modules aligné sur le niveau du vaisseau** : le châssis de
+  chaque module suit désormais `ShipState.ship_level` (profil sauvegardé,
+  niveau 1 sans profil et en rendu), comme le hangar et la partie ; le
+  sous-titre nomme la case `GA_cell` et la fiche affiche « Châssis : niveau du
+  vaisseau (NIV. N) ». `--verify-modules` passe à 48 contrôles ; rendus
+  `docs/renders/modules` et `docs/renders/screens/modules.png` régénérés.
 - **Android** : l'APK et l'AAB historiques de `build/android/` datent du
   1er décembre 2026 et n'ont pas été modifiés ; un nouvel AAB release
   `build/android/GalaxySiege3-0.10.0-release.aab` (204 013 934 o, SHA-256
@@ -137,7 +151,7 @@ Build réexporté après l'intégration des châssis par niveau : le niveau 1 co
 Contrôles de cette passe : `--verify-game` **528/528**, code 0, et
 `--verify-hangar-ui` **274/274**, code 0, dans l'éditeur et sur le binaire
 `GalaxySiege3.exe` de la racine. Le châssis niveau 10 est bien chargé
-(`baseniveau10.png`, 970×970 réduit à 156×150 avec mipmaps) ; les neuf châssis 2 à 10 sont contrôlés à l'échelle 3× (conformité à leur source vérifiée dans l'éditeur), et le niveau 37 est ramené au châssis 10. Le contrôle des châssis a été renforcé après l'export (comparaison des neuf textures chargées à leur source réduite, module type 50 niveau 37 passé par `module_layers`) : il passe dans l'éditeur, 528/528, comme la variante précédente sur le binaire.
+(`baseniveau10.png`, 970×970 réduit à 156×150 avec mipmaps ; taille des sources de l'époque, régénérées à 1040×1000 le 18 décembre 2026) ; les neuf châssis 2 à 10 sont contrôlés à l'échelle 3× (conformité à leur source vérifiée dans l'éditeur), et le niveau 37 est ramené au châssis 10. Le contrôle des châssis a été renforcé après l'export (comparaison des neuf textures chargées à leur source réduite, module type 50 niveau 37 passé par `module_layers`) : il passe dans l'éditeur, 528/528, comme la variante précédente sur le binaire.
 Les logs sont dans `build/logs/export-windows-base10-cache-20261206-203035.log`,
 `build/logs/hangar-exe-base10-cache-20261206-203126.log`,
 `build/logs/game-exe-base10-cache-20261206-203126.log` et
@@ -331,7 +345,7 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 18 décembre 2026** : 15 suites, 4 126 contrôles, 0 échec
+**État courant au 18 décembre 2026** : 15 suites, 4 129 contrôles, 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
 visuelle stricte 11/11 (`ok`/`rawOk`, 9 écarts connus bornés dont les coins vifs
 sur hangar, carte, trophées, atelier et menu principal, le panneau boutique rétréci, VENDRE

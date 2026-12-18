@@ -1,7 +1,9 @@
 extends Control
 ## Atelier d'inspection des modules : les 17 types du catalogue à tous leurs
-## niveaux, dessinés exactement comme dans le hangar (cellule `Module_base` +
-## couches `HangarAssets.module_layers`, rotation -90° comprise).
+## niveaux, dessinés exactement comme dans le hangar (case `GA_cell` du hangar
+## + couches `HangarAssets.module_layers`, rotation -90° comprise). Le châssis
+## de chaque module suit le niveau global du vaisseau, comme dans le hangar et
+## la partie (profil sauvegardé, niveau 1 sans profil ; niveau 1 figé en rendu).
 ##
 ## Lancer :
 ##   godot --path . -- --module-lab
@@ -27,14 +29,19 @@ const COLOR_TEXT := Color("#e5e9f0")
 const COLOR_MUTED := Color("#8b97ab")
 const COLOR_ACCENT := Color("#53d39b")
 const COLOR_SELECTED := Color("#e9eef7")
-
+## Niveau global du vaisseau appliqué au châssis de tous les modules, comme
+## dans le hangar et la partie : profil sauvegardé (`ShipState.ship_level`),
+## ou 1 sans profil. En rendu, il reste figé à 1 sans lire le profil local.
+var ship_level := 1
 var catalog: ModuleCatalog = null
 var rows: Array = []
 var entry_count := 0
 var layer_total := 0
 var art_missing: Array = []
 var generated := false
+var _configured := false
 var _content: VBoxContainer = null
+var _subtitle: Label = null
 var _grid: Control = null
 var _preview: Control = null
 var _info: Label = null
@@ -55,6 +62,7 @@ class LabSurface extends Control:
 
 func _ready() -> void:
 	prepare()
+	_load_ship_level()
 	_generate_rows()
 
 
@@ -74,6 +82,69 @@ func prepare() -> void:
 	resized.connect(_layout)
 	_layout()
 	_refresh()
+
+
+func setup(params: Dictionary) -> void:
+	## Appelé par le routeur (`Router.goto("modules")`) et par le rendu
+	## d'écrans (`screens_renderer.gd`). Sans `state`, `shipLevel`, `savePath`
+	## ni `renderMode`, l'atelier garde le niveau du vaisseau lu dans le profil.
+	## En rendu, le niveau est figé à 1 sans lire le profil local.
+	if params.has("state") and params["state"] is ShipState:
+		_configured = true
+		_apply_ship_level((params["state"] as ShipState).ship_level)
+	elif params.has("shipLevel"):
+		_configured = true
+		_apply_ship_level(int(params["shipLevel"]))
+	elif params.has("savePath"):
+		_configured = true
+		_apply_ship_level(_ship_level_from_file(str(params["savePath"])))
+	elif bool(params.get("renderMode", false)):
+		_configured = true
+		_apply_ship_level(1)
+
+
+func _load_ship_level() -> void:
+	## Même source que le hangar et la partie : le profil sauvegardé
+	## (`ShipState.PROFILE_PATH`). Sans profil, ou en rendu/test, le niveau de
+	## départ reste 1 : les rendus ne dépendent pas du profil local.
+	if _configured or App.test_mode or App.render_modules or App.render_screens \
+			or App.render_all or not App.capture_ui.is_empty():
+		return
+	ship_level = _ship_level_from_file(ShipState.PROFILE_PATH)
+	_update_subtitle()
+
+
+func _ship_level_from_file(path: String) -> int:
+	## Niveau global du vaisseau lu dans un profil sauvegardé, borné à
+	## 1..`ShipState.MAX_SHIP_LEVEL` ; 1 si le fichier est absent ou illisible.
+	var ship_catalog := catalog
+	if ship_catalog == null:
+		ship_catalog = ModuleCatalog.new()
+	if not ship_catalog.loaded:
+		return 1
+	var state := ShipState.new(ship_catalog)
+	if not state.load_from_file(path):
+		return 1
+	return clampi(state.ship_level, 1, ShipState.MAX_SHIP_LEVEL)
+
+
+func _apply_ship_level(level: int) -> void:
+	var clamped := clampi(level, 1, ShipState.MAX_SHIP_LEVEL)
+	if clamped == ship_level:
+		return
+	ship_level = clamped
+	_update_subtitle()
+	if rows.is_empty():
+		return
+	generated = true
+	_fill_all()
+
+
+func _update_subtitle() -> void:
+	if _subtitle == null:
+		return
+	_subtitle.text = "%d types · %d modules · dessin identique au hangar (case GA_cell + couches module_layers) · châssis : niveau du vaisseau (NIV. %d)" % [
+		rows.size(), entry_count, ship_level]
 
 
 func _layout() -> void:
@@ -116,12 +187,11 @@ func _build_ui() -> void:
 	title.add_theme_color_override("font_color", COLOR_TEXT)
 	_content.add_child(title)
 
-	var subtitle := Label.new()
-	subtitle.text = "%d types · %d modules · dessin identique au hangar (cellule Module_base + couches module_layers)" % [
-		rows.size(), entry_count]
-	subtitle.add_theme_font_size_override("font_size", 12)
-	subtitle.add_theme_color_override("font_color", COLOR_MUTED)
-	_content.add_child(subtitle)
+	_subtitle = Label.new()
+	_subtitle.add_theme_font_size_override("font_size", 12)
+	_subtitle.add_theme_color_override("font_color", COLOR_MUTED)
+	_content.add_child(_subtitle)
+	_update_subtitle()
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -198,7 +268,7 @@ func _fill_all() -> void:
 
 
 func _fill_row(row: Dictionary) -> void:
-	art_missing.append_array(ModuleLabData.fill_row(row))
+	art_missing.append_array(ModuleLabData.fill_row(row, ship_level))
 	layer_total += int(row["layer_count"])
 
 
@@ -245,6 +315,7 @@ func _update_info() -> void:
 	var module: ShipModule = entry["module"]
 	var layers: Array = entry.get("layers", [])
 	var art_size := Vector2.ZERO
+	var chassis_line := ""
 	for value in layers:
 		if typeof(value) != TYPE_DICTIONARY:
 			continue
@@ -252,6 +323,9 @@ func _update_info() -> void:
 		# Le châssis est la plus grande couche, mais ce n'est pas l'art du
 		# module : on l'ignore pour annoncer la taille réellement dessinée.
 		if bool(layer.get("base", false)):
+			# Même règle que le hangar et la partie : le châssis suit le
+			# niveau global du vaisseau, pas celui du module.
+			chassis_line = "Châssis : niveau du vaisseau (NIV. %d)" % ship_level
 			continue
 		var texture: Texture2D = layer.get("texture", null)
 		if texture == null:
@@ -274,8 +348,10 @@ func _update_info() -> void:
 		ProgressRules.module_name(module.type_id, module.level),
 		details,
 		art_line,
-		"Repère : cellule 48 × 48, pas de 50 px du hangar",
 	])
+	if not chassis_line.is_empty():
+		lines.append(chassis_line)
+	lines.append("Repère : cellule 48 × 48, pas de 50 px du hangar")
 	_info.text = "\n".join(lines)
 
 
@@ -453,6 +529,7 @@ func report() -> Dictionary:
 		"modules": entry_count,
 		"layers": layer_total,
 		"missingArt": art_missing.duplicate(),
+		"shipLevel": ship_level,
 		"tile": TILE,
 		"detail": ModuleLabData.detail(rows),
 	}

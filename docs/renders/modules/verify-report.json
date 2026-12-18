@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 45,
+  "checks": 48,
   "failures": [],
   "cases": [
     {
@@ -16,12 +16,12 @@
     },
     {
       "case": "écran",
-      "checks": 8,
+      "checks": 9,
       "ok": true
     },
     {
       "case": "interaction",
-      "checks": 13,
+      "checks": 15,
       "ok": true
     }
   ]

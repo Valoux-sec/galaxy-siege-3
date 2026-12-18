@@ -1,8 +1,8 @@
 {
- "generator": "tools/build_hd_sprites.py",
+ "generator": "tools/build_hd_sprites.py + tools/smooth_terrain_tiles.py",
  "source": "galaxy-siege-3.apk / assets/Executorandroid.swf",
  "targetSide": 1536,
- "note": "Ré-export vectoriel FFDec des textures encore en basse résolution. Les images se dessinent à leur taille logique (Data/textures.json). Space_StarF_pic (27) reçoit un fondu périodique pour se raccorder aux bords.",
+ "note": "Ré-export vectoriel FFDec des textures encore en basse résolution. Les images se dessinent à leur taille logique (Data/textures.json). Space_StarF_pic (27) reçoit un fondu périodique pour se raccorder aux bords. Les bords des atlas de terrain Tiles_s1..s4 sont lissés par tools/smooth_terrain_tiles.py.",
  "count": 153,
  "skipped": [
   {
@@ -262,7 +262,8 @@
      ]
     }
    ],
-   "sha256": "9f84e2a9a2050e0004dd8f4377e9368d6622fc19768ae2f8840601c2cd04b5c8"
+   "sha256": "b365030e3daac766c2dc6dce4eb80b8d48c035549d4d943891beede1684270d4",
+   "smoothBorders": true
   },
   "31": {
    "name": "Tiles_s2",
@@ -281,7 +282,8 @@
      ]
     }
    ],
-   "sha256": "34598913efc8b7fb8555503b25a552876e718aa16e6ad727b5f564614e9b8cc5"
+   "sha256": "d9675d2bdc11eb8c9f9e3c80c9fa887f411a6c5a6a5a6748a89db9bc0161304b",
+   "smoothBorders": true
   },
   "35": {
    "name": "Tiles_s3",
@@ -300,7 +302,8 @@
      ]
     }
    ],
-   "sha256": "3e496db000f3e95e5208f0088d95553e0cb836e6c5cc054df34e22d74f89776c"
+   "sha256": "3c69d13b6fbb11367c25199dba0fcaddb153cdf7dd568ae1b5842a27e63ead0f",
+   "smoothBorders": true
   },
   "43": {
    "name": "Tiles_s4",
@@ -319,7 +322,8 @@
      ]
     }
    ],
-   "sha256": "5faa1e2273931beb522f0a6b77557b7cdb9f6ad6ea7b3a879ceccdd1ca97fe05"
+   "sha256": "9289a38b4d05111bb5df130abf0e5ee78f8c0baaacbdd7f3ac393c17139c9cd0",
+   "smoothBorders": true
   },
   "169": {
    "name": "UI_title",

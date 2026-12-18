@@ -120,7 +120,9 @@ la fois. Le fond de la winroom `BG_theend` (195) est ré-exporté en 5×
 (4084 × 2425) pour couvrir le 4K.
 
 La passe `tools/build_hd_sprites.py` ré-exporte le reste du SWF en HD
-(153 textures, `assets/sprites/hd/manifest-sprites.json`). `HangarAssets.texture()`
+(153 textures, `assets/sprites/hd/manifest-sprites.json`) ; elle appelle
+`tools/smooth_terrain_tiles.py` pour lisser les bords des quatre atlas de
+terrain `Tiles_s1..s4`. `HangarAssets.texture()`
 sert d'abord cette version ; `HangarAssets.display_size()` renvoie l'empreinte
 logique de la frame pour que les écrans gardent leurs coordonnées d'origine.
 
@@ -279,6 +281,16 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   modules à bouton 55–57 gardent leur art fixe. Une sauvegarde écrite
   par une version antérieure conserve les niveaux qu'elle contient ; seules
   les montées suivantes sont sans effet sur les modules.
+  Les châssis (« bases de module ») sont générés par
+  `tools/build_module_bases.py` : sources 1040×1000 au rapport exact 52:50,
+  plaques carrées à coins vifs (90°, aucun arrondi ni cercle), bordure sombre
+  épaisse et deux ou trois tons par élément. Niveaux 1 à 5 : bleu nuit et
+  liserés orange ; 6 à 9 : acier et cyan, sans palier blanc (l'ancien palier
+  blanc écrasait les modules) ; 10 : plaque sombre, armure or et cœur cyan.
+  `basealien.png` (1024×1024) redessine la coque alien en carapace carrée à
+  crocs osseux et yeux rouges. Tous les châssis, `base.png` compris, sont
+  réduits à 156×150 (3× l'empreinte 52×50) avec mipmaps au chargement, puis
+  dessinés à 52×50 (coque alien : 159×159, 53×53).
 - **Modules/armes** : `ModuleCatalog`, `GameShipModule`, `GameGun`,
   `ProjectileSystem` ; six familles d'armes et 17 types de modules.
 - **Terrain** : `TerrainGenerator` reproduit `MapGenerator.as` (Perlin, biais
@@ -297,7 +309,14 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   tileset (`TERRAIN_ATLAS_CROPS`, y compris vers le haut ou le bas). `GameView`
   remet ce décalage dans le cadre source avant de couper hors du PNG, pour que
   chaque cadre de 64 px (case de 50 px + 7 px de débord) retombe pile sur sa
-  case et que les tuiles à bosse s'alignent sur les tuiles carrées. La Faille
+  case et que les tuiles à bosse s'alignent sur les tuiles carrées. Les bords
+  de ces atlas sont lissés par `tools/smooth_terrain_tiles.py` (appelé aussi
+  par `tools/build_hd_sprites.py`) : le masque alpha des 16 cadres est
+  reconstruit avec un contour commun calé sur la grille de 50 px (bord ondulé
+  périodique, coins arrondis, lobes des variantes 7/11/13/14 fondus dans le
+  bord du mur), l'art d'origine est conservé et les zones ajoutées reçoivent
+  la texture périodique du cadre plein ; les coins à 90° des raccords
+  disparaissent, sans changer la grille, la collision ni `fingerprint()`. La Faille
   n'a pas de tirage : `Tiles_s1` y reste utilisé. Pour les marges latérales
   des écrans larges (paysage 20:9, 21:9), `TerrainGenerator.render_variant()`
   prolonge le terrain par des colonnes décoratives hors du monde
@@ -420,7 +439,9 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   le titre `FAILLE`, le sous-titre `HORS CAMPAGNE` et un halo pulsé ; en
   cadrage large elle reste ancrée à gauche avec le stock pour ne pas réduire
   la grille. Le bouton `MODULES` du hangar a été retiré : la route `modules`
-  reste un laboratoire d'inspection accessible par `--module-lab`.
+  reste un laboratoire d'inspection accessible par `--module-lab`. L'atelier
+  aligne le châssis de chaque module sur le niveau global du vaisseau (profil
+  sauvegardé, niveau 1 sans profil et en rendu), comme le hangar et la partie.
 
 ### Trophées
 
@@ -548,7 +569,7 @@ passent, 0 échec.
 | `--verify-progress` | 316 |
 | `--verify-screens` | 439 |
 | `--verify-ui-geometry` | 69 |
-| `--verify-modules` | 45 |
+| `--verify-modules` | 48 |
 | `--verify-map-nav` | 113 |
 | `--verify-crystal-return` | 271 |
 | `--verify-reward-recovery` | 64 |
@@ -556,7 +577,7 @@ passent, 0 échec.
 | `--verify-audio` | 110 |
 | `--verify-enemies` | 801 |
 | `--verify-generators` | 93 |
-| **Total** | **4 126** |
+| **Total** | **4 129** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont écrits dans
@@ -612,17 +633,24 @@ connus sont documentés dans `knownDifferences` de `Data/render_screens.json`
 `scripts/menu/screens_renderer.gd`) et acceptés uniquement lorsqu'ils dépassent
 les seuils tout en restant sous leurs plafonds `maxMeanAbs` / `maxPctOver16`
 (publiés dans `knownDifferenceLimits`). Les neuf écarts connus bornés sont :
-`hangar` (`meanAbs` 2,287 ; `pctOver16` 3,425 % ; plafonds 2,80 ; 4,00 %),
+`hangar` (`meanAbs` 2,686 ; `pctOver16` 4,731 % ; plafonds 3,50 ; 5,90 %),
 `mapScene` (3,865 ; 9,424 % ; 4,20 ; 10,00 %), `trophyRoom` (3,347 ; 7,747 % ;
-3,70 ; 8,40 %), `shop` (8,830 ; 15,785 % ; 9,60 ; 16,60 %), `settings` (3,998 ;
+3,70 ; 8,40 %), `shop` (9,149 ; 16,981 % ; 10,10 ; 18,20 %), `settings` (3,998 ;
 10,080 % ; 4,40 ; 10,90 %), `craft` (3,798 ; 9,023 % ; 4,20 ; 9,70 %),
-`level1` (6,261 ; 13,743 % ; 6,90 ; 14,80 %), `mainMenu` (4,228 ; 6,939 % ;
+`level1` (7,823 ; 16,279 % ; 8,60 ; 17,50 %), `mainMenu` (4,228 ; 6,939 % ;
 4,60 ; 7,60 %) et `recordsRoom` (11,235 ; 10,402 % ; 12,00 ; 11,00 %). Les
 écrans `mapScene`, `trophyRoom`, `shop`, `settings`, `craft` et `level1` ont
 aussi un écart connu depuis le 18 décembre 2026 parce que leurs décors de
 scène SWF dessinaient les anciennes planètes de fond `Space_p1/p2/p3`,
 remplacées par les planètes redessinées sur une base commune (3 palettes et
-variations) ; leurs références gardent les anciennes planètes du SWF. La
+variations) ; leurs références gardent les anciennes planètes du SWF. Le
+terrain de jeu est aussi lissé par `tools/smooth_terrain_tiles.py` (contours
+continus, coins arrondis, lobes fondus dans le bord) : l'écart connu `level1`
+et ses plafonds sont mis à jour, et sa référence garde les anciens bords à
+coins à 90°. Les châssis de modules régénérés à coins vifs le 18 décembre 2026
+(`tools/build_module_bases.py`) ajoutent un petit écart sur `hangar`, `shop`
+et `level1` : leurs plafonds sont relevés en conséquence et leurs références
+gardent les anciens châssis. La
 référence `mainMenu` restaurée est celle
 d'avant la refonte à coins vifs et garde les anciens boutons rouges de la
 scène, remplacés par les boutons sombres à icônes vectorielles le 18 décembre

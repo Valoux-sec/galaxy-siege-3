@@ -2975,14 +2975,26 @@ func _test_assets() -> void:
 	_check("grappin niveau 1 : le cristal tenu reste entre les mâchoires",
 		absf(hold_offset - 9.08) < 0.05,
 		"décalage de tenue %.2f px" % hold_offset)
-	# Chaque châssis 2 à 10 doit être la source de son niveau, réduite à 3×
-	# l'empreinte FFDec ; le niveau 1 garde base.png.
+	# Chaque châssis 1 à 10 doit être la source de son niveau, réduite à 3×
+	# l'empreinte FFDec avec mipmaps ; le niveau 1 garde base.png.
 	var chassis_ok := (HangarAssets.BASE_LEVEL_MIN == 2
 		and HangarAssets.BASE_LEVEL_MAX == 10
 		and HangarAssets.BASE_LEVEL_MAX - HangarAssets.BASE_LEVEL_MIN + 1 == 9
 		and HangarAssets.BASE_LEVEL_TEXTURE_SIZE == HangarAssets.BASE_TEXTURE_SIZE * 3
 		and HangarAssets._level_base_texture(1) == HangarAssets.texture(44))
 	var chassis_detail := ""
+	var level1_texture := HangarAssets._base_override_texture()
+	var level1_expected := Image.load_from_file(App.absolute_path(
+		HangarAssets.BASE_OVERRIDE_PATH))
+	if level1_expected != null:
+		level1_expected.resize(156, 150, Image.INTERPOLATE_LANCZOS)
+	var level1_loaded := level1_texture.get_image() if level1_texture != null else null
+	if not (level1_texture != null and level1_expected != null
+			and level1_texture.get_size().is_equal_approx(Vector2(156, 150))
+			and level1_loaded != null and level1_loaded.has_mipmaps()
+			and _image_pixels(level1_loaded, HangarAssets.BASE_LEVEL_TEXTURE_SIZE) == _image_pixels(level1_expected, HangarAssets.BASE_LEVEL_TEXTURE_SIZE)):
+		chassis_ok = false
+		chassis_detail = "niveau 1"
 	for level in range(HangarAssets.BASE_LEVEL_MIN, HangarAssets.BASE_LEVEL_MAX + 1):
 		var chassis_path := HangarAssets.BASE_LEVEL_PATH % level
 		var chassis := HangarAssets._level_base_texture(level)
@@ -2997,7 +3009,7 @@ func _test_assets() -> void:
 		if not matches and chassis_detail.is_empty():
 			chassis_detail = "niveau %d" % level
 		chassis_ok = chassis_ok and matches
-	_check("châssis niveaux 2 à 10 conformes à leur source (156×150)",
+	_check("châssis niveaux 1 à 10 conformes à leur source (156×150)",
 		chassis_ok, chassis_detail)
 	var crafted := catalog.make_module(50, 37, "store", Vector2i(-1, -1), 0,
 		{"damage": 1, "range": 1, "bulletsCount": 1})

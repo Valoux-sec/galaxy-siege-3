@@ -128,6 +128,22 @@ func _test_screen() -> void:
 		int(report.get("layers", 0)) == ModuleLabData.EXPECTED_LAYERS,
 		"%d" % int(report.get("layers", 0)))
 	_check("rapport : 17 types", int(report.get("types", 0)) == 17)
+	# Le châssis suit le niveau du vaisseau, pas celui du module : au niveau 1
+	# par défaut, le LASER niveau 10 garde le châssis du niveau 1.
+	var laser_layers: Array = []
+	var screen_rows: Array = screen.get("rows")
+	for row_value in screen_rows:
+		var row_map: Dictionary = row_value
+		if int(row_map.get("type_id", -1)) == 15:
+			var laser_slots: Array = row_map.get("slots", [])
+			var laser_slot: Dictionary = laser_slots[9] if laser_slots.size() > 9 else {}
+			laser_layers = laser_slot.get("layers", [])
+			break
+	var laser_base: Dictionary = laser_layers[0] if not laser_layers.is_empty() else {}
+	_check("châssis du niveau du vaisseau (NIV. 1 par défaut)",
+		int(report.get("shipLevel", 0)) == 1
+		and laser_base.get("texture", null) == HangarAssets.texture(44),
+		"shipLevel=%s" % str(report.get("shipLevel", "absent")))
 	_screen = screen
 	_end()
 
@@ -218,7 +234,7 @@ func _test_interaction() -> void:
 		if fuel_catalog != null else null
 	var fuel_art := Vector2.ZERO
 	if fuel_module != null:
-		for layer_value in HangarAssets.module_layers(fuel_module, fuel_module.level):
+		for layer_value in HangarAssets.module_layers(fuel_module, 1):
 			var layer_map: Dictionary = layer_value as Dictionary
 			var layer_tex: Texture2D = layer_map.get("texture", null)
 			# Le châssis est la plus grande couche, mais ce n'est pas l'art.
@@ -240,6 +256,45 @@ func _test_interaction() -> void:
 		cabin_info != null and cabin_info.text.contains("art ")
 		and not cabin_info.text.contains("Aucun module"),
 		cabin_info.text if cabin_info != null else "aucun libellé")
+	# Alignement sur le niveau du vaisseau : `setup({"shipLevel": 10})` applique
+	# le châssis du niveau 10 à tous les modules et la fiche le dit.
+	_screen.call("setup", {"shipLevel": 10})
+	_screen.set("_selected", Vector2i(4, 9))
+	_screen.call("_refresh")
+	var ship10_entry: Dictionary = _screen.call("_preview_entry")
+	var ship10_layers: Array = ship10_entry.get("layers", [])
+	var ship10_base: Dictionary = ship10_layers[0] if not ship10_layers.is_empty() else {}
+	var ship10_info: Label = _screen.get("_info")
+	var ship10_subtitle: Label = _screen.get("_subtitle")
+	_check("châssis et sous-titre alignés sur NIV. 10 du vaisseau",
+		ship10_base.get("texture", null) == HangarAssets._level_base_texture(10)
+		and ship10_info != null
+		and ship10_info.text.contains("niveau du vaisseau (NIV. 10)")
+		and ship10_subtitle != null
+		and ship10_subtitle.text.contains("niveau du vaisseau (NIV. 10)"),
+		ship10_info.text if ship10_info != null else "aucun libellé")
+	# Profil sauvegardé et état transmis par le routeur : le niveau du vaisseau
+	# (10) est relu depuis le fichier ou l'état, jamais depuis le niveau du module.
+	var save_catalog := ModuleCatalog.new()
+	var save_state := ShipState.create_default(save_catalog)
+	save_state.ship_level = 10
+	var save_path := "user://module_lab_ship_level_test.json"
+	var saved := save_state.save_to_file(save_path, true)
+	_screen.call("setup", {"shipLevel": 1})
+	_screen.call("setup", {"savePath": save_path})
+	var file_entry: Dictionary = _screen.call("_preview_entry")
+	var file_layers: Array = file_entry.get("layers", [])
+	var file_base: Dictionary = file_layers[0] if not file_layers.is_empty() else {}
+	var file_ok: bool = saved and file_base.get("texture", null) == HangarAssets._level_base_texture(10)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	_screen.call("setup", {"shipLevel": 1})
+	_screen.call("setup", {"state": save_state})
+	var state_entry: Dictionary = _screen.call("_preview_entry")
+	var state_layers: Array = state_entry.get("layers", [])
+	var state_base: Dictionary = state_layers[0] if not state_layers.is_empty() else {}
+	_check("profil et état : châssis au niveau du vaisseau",
+		file_ok and state_base.get("texture", null) == HangarAssets._level_base_texture(10),
+		"saved=%s" % str(saved))
 	_screen.free()
 	_screen = null
 	_end()

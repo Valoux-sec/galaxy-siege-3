@@ -12,6 +12,8 @@ func _ready() -> void:
 	get_window().size = Vector2i(1280, 720)
 	await get_tree().process_frame
 	var lab: Control = LAB.new()
+	# Rendu reproductible : châssis au niveau 1 du vaisseau, sans lire le profil.
+	lab.call("setup", {"renderMode": true})
 	add_child(lab)
 	await get_tree().process_frame
 	lab.set("_hover", Vector2i(-1, -1))

@@ -3,7 +3,7 @@
 **Version consolidée : `0.10.0-step10`** — Godot 4.7.2.stable — 1er décembre 2026.
 
 > **Document historique de l'étape 10.** Les compteurs de cette étape sont un
-> instantané daté ; l'état courant (18 décembre 2026 : 15 suites, 4 126
+> instantané daté ; l'état courant (18 décembre 2026 : 15 suites, 4 129
 > contrôles, `details`/`records` livrés, reset final, modules 11–20, exports
 > release séparés) est dans `TECHNICAL.md` et `docs/audit/`.
 
@@ -282,9 +282,11 @@ Elle affiche **tous les modules du catalogue** en une grille, un type par
 ligne et un niveau par colonne, et les dessine exactement comme le hangar :
 `HangarAssets.module_layers()` + `layer_pose()` (rotation −90° de
 `Module.getNew`, offsets des couches compris), avec derrière chaque module la
-case `Module_base` (texture 69) à l'échelle 1:1 et à l'alpha 0,78 du hangar —
-la référence de placement du hangar. La colonne de droite agrandit le module survolé (×3, damier, croix
-de centrage) avec son nom localisé, son type, ses niveaux disponibles, son
+case `GA_cell` (texture 69) à l'échelle 1:1 et à l'alpha 0,78 du hangar —
+la référence de placement du hangar. Le châssis de chaque module suit le niveau
+global du vaisseau (profil sauvegardé, niveau 1 sans profil et en rendu), comme
+dans le hangar et la partie (§ 2.17). La colonne de droite agrandit le module
+survolé (×3, damier, croix de centrage) avec son nom localisé, son type, ses niveaux disponibles, son
 nombre de couches et la taille d'art réellement dessinée.
 
 Couverture : 17 types × niveaux 1 à 10, soit **156 modules** et 459 couches.
@@ -602,6 +604,107 @@ de module 28 × 7 à 28 × 9, roquette contenue dans le boîtier) ; `--verify-mo
 dix roquettes et leurs boîtiers HD). Captures temporaires de vol aux niveaux
 2, 5 et 10 comparées à la roquette du niveau 1 : orientation, échelle, tuyère
 et flamme alignées.
+
+### 2.16 Châssis de modules régénérés à coins vifs (18 décembre 2026)
+
+Demande : « regénère tout dans le même style corrige tout, fais que ce soit
+bien carré, améliore le rendu ». Les onze châssis (`base.png`,
+`baseniveau2.png` à `baseniveau10.png`, `basealien.png`) sont redessinés par
+un générateur reproductible, `tools/build_module_bases.py` (Python,
+numpy/PIL, même principe que `tools/build_background_planets.py`).
+
+- **Style commun** : plaque carrée pleine à coins vifs (90°, aucun arrondi ni
+  cercle, plaque entièrement opaque — alpha 255 partout, contrôlé par le
+  générateur à chaque rendu), bordure sombre épaisse, biseaux clairs en haut à
+  gauche, deux ou trois tons par élément, boulons carrés, rails à voyants
+  carrés et liserés en L sur les bords extérieurs des blocs de coin.
+- **Corrections de l'analyse** : `base.png` et `baseniveau2..10.png` passent
+  de 1164×1130 / 970×970 (coins arrondis) à 1040×1000, rapport exact 52:50
+  (52:50 × 20) ; l'ensemble des sources pèse environ 0,4 Mo au lieu de
+  ~41 Mo. Le palier blanc des niveaux 6 à 10 (luminance du cadre
+  190–203/255, ~90 % de la surface) est remplacé par de l'acier et du cyan
+  sur plaque sombre : luminance du cadre mesurée de 39/255 (niveau 1) à
+  54/255 (niveau 5), 55 à 69/255 (niveaux 6 à 9), 58/255 (niveau 10 sombre
+  à armure or et cœur cyan). Niveaux 1 à 5 : bleu nuit et orange à partir du
+  niveau 2, comme l'original. La bascule 5→6 devient douce (54 → 55/255) et
+  chaque palier ajoute ou allonge voyants, liserés et évents.
+- **Coque alien** : `basealien.png` reste 1024×1024 ; carapace carrée prune,
+  blocs-crocs osseux aux quatre coins, crocs carrés sur les bords, yeux rouges
+  carrés en haut et en bas, gueule sombre à membranes rouges.
+- **Code** : `_base_override_texture()` réduit `base.png` à 156×150 (LANCZOS
+  puis mipmaps) comme les châssis 2 à 10, au lieu de garder la source pleine
+  résolution avec mipmaps ; la géométrie dessinée reste 52×50. Le sous-titre
+  de l'atelier des modules nomme la bonne case (`GA_cell`) ; le châssis de
+  l'atelier est aligné sur le niveau du vaisseau au § 2.17.
+- **Documentation et écarts connus** : inventaire (tailles 1040×1000),
+  `TECHNICAL.md` (§ 2 et § 4.2), `Data/render_screens.json` (raisons et
+  plafonds de `hangar`, `shop` et `level1`), tableau `VISUAL.md` (`hangar`
+  2,686 / 4,731 %, plafonds 3,50 ; 5,90 % ; `shop` 9,149 / 16,981 %,
+  10,10 ; 18,20 % ; `level1` 7,823 / 16,279 %, 8,60 ; 17,50 %),
+  `COMPARAISON-ORIGINAL-RECONSTRUCTION.md` et `audit/RELEASE.md`.
+
+Contrôles : `--verify-game` **961 / 961** (châssis 1 à 10 conformes à leur
+source réduite à 156×150 avec mipmaps — niveau 1 `base.png` comparé pixel à
+pixel à sa source comme les niveaux 2 à 10 —, module fabriqué type 50
+niveau 37 = châssis 10, coque alien 1024×1024 réduite à 159×159) ;
+`--verify-modules` **48 / 48** (156 modules, 459 couches, 0 art manquant, dont
+3 contrôles d'alignement du châssis sur le niveau du vaisseau, § 2.17) ;
+`--verify-hangar-ui` **354 / 354** ; `--verify-ship` **194 / 194** ;
+`--verify-screens` **439 / 439** ; `--verify-generators` **93 / 93** ;
+deux générations successives donnent des PNG identiques (SHA-256) et le
+générateur refuse toute plaque non opaque ;
+`--render-modules=docs/renders/modules` régénéré (`module-lab.png`, 1280×1420 ;
+`fuel-preview-1280x720.png` et `fuel-preview-level10-1280x720.png` par
+`scenes/fuel_preview_capture.tscn`) ; `--render-hangar=docs/renders/hangar`
+régénéré ; `--render-screens` (13 écrans) puis
+`python tools/compare_renders.py --strict --threshold-pct 0.2` → 11/11 OK,
+`python tools/check_visual_guard.py` et `--self-test` OK (le dépassement simulé
+se calcule désormais depuis les plafonds publiés, au lieu de valeurs codées en
+dur devenues caduques) ; `--render-game=docs/renders/game` **30 captures,
+0 échec**, références `baseline/` figées, `golden-report.json` `ok: true`, écart
+maximal 0,0000 ; `bash tools/capture_responsive.sh` régénéré (mobile, tablette,
+bureau et boutique 35 modules, code 0) ; `python tools/check_counters.py` et
+`python tools/check_docs.py` passent (15 suites, 4 129 contrôles). Planches de
+contrôle 1040×1000, 156×150 et 52×50 inspectées ; `module-lab.png`, les aperçus
+carburant et les captures `game`, `craft` et `hangar-default` inspectées.
+
+### 2.17 Atelier des modules aligné sur le niveau du vaisseau (18 décembre 2026)
+
+Demande : « dans l'atelier des modules, le châssis suit le niveau du module
+alors que le hangar et le jeu utilisent le niveau du vaisseau : un module
+niveau 10 apparaît en blanc dans l'atelier mais en bleu nuit en jeu. Aligne
+l'atelier sur le niveau du vaisseau (et corrige au passage le sous-titre qui
+parle de "cellule Module_base" au lieu de GA_cell). »
+
+- **Châssis** : `ModuleLabData.fill_row(row, ship_level)` et
+  `ModuleLabData.audit(catalog, ship_level)` passent le niveau global du
+  vaisseau à `HangarAssets.module_layers()` au lieu du niveau du module.
+  `ModuleLab` lit ce niveau dans le profil sauvegardé
+  (`ShipState.PROFILE_PATH`, comme le hangar et la partie) au démarrage ;
+  sans profil, en test, en capture ou en rendu, il reste à 1. `setup(params)`
+  accepte `state` (rendu d'écrans), `shipLevel`, `savePath` ou `renderMode` et
+  recharge les couches de tous les modules ; `fuel_preview_capture.gd` fige le
+  niveau à 1 avant d'ajouter la scène.
+- **Textes** : le sous-titre affiche « dessin identique au hangar (case
+  GA_cell + couches module_layers) · châssis : niveau du vaisseau (NIV. N) »
+  et la fiche « Châssis : niveau du vaisseau (NIV. N) » ; `report()` publie
+  `shipLevel`. La note § 2.9 qui citait la case `Module_base` est corrigée en
+  `GA_cell`.
+- **Contrôles** : `--verify-modules` **48 / 48** (trois nouveaux contrôles :
+  châssis du niveau 1 par défaut sur le LASER niveau 10 ;
+  `setup({"shipLevel": 10})` qui applique le châssis 10 et met à jour fiche et
+  sous-titre ; relecture du niveau depuis un profil sauvegardé ou un `state`
+  transmis par le routeur).
+- **Rendus et documentation** : `--render-modules=docs/renders/modules`
+  régénéré (tous les châssis au niveau 1, `shipLevel: 1` dans
+  `module-lab-report.json`), aperçus carburant régénérés
+  (`scenes/fuel_preview_capture.tscn`), `--render-screens` puis
+  `python tools/compare_renders.py --strict --threshold-pct 0.2` → 11/11 OK
+  (métriques inchangées sauf `level1` 7,823 / 16,279 %, dérive d'animation de
+  la capture), `python tools/check_visual_guard.py` et `--self-test` OK ;
+  compteurs `TECHNICAL.md`, `COMPARAISON`, `STEP10`, `audit/*` mis à jour
+  (15 suites, 4 129 contrôles) ; `check_counters.py` et `check_docs.py`
+  passent.
 
 ## 3. Vérifications réellement exécutées
 

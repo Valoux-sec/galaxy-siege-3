@@ -1,7 +1,7 @@
 {
  "tool": "tools/compare_renders.py",
- "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'Planètes de fond redessinées sur une base commune en 3 palettes et variations, ancienne teinte aléatoire retirée (18 décembre 2026).'",
- "note": "Planètes de fond redessinées sur une base commune en 3 palettes et variations, ancienne teinte aléatoire retirée (18 décembre 2026).",
+ "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'Terrain de jeu lissé : contours organiques continus, coins arrondis et lobes fondus dans les bords du mur, sans changer la grille (18 décembre 2026).'",
+ "note": "Terrain de jeu lissé : contours organiques continus, coins arrondis et lobes fondus dans les bords du mur, sans changer la grille (18 décembre 2026).",
  "thresholds": {
   "meanAbs": 2.0,
   "pctOver16": 0.2
@@ -12,19 +12,19 @@
  "strict": true,
  "scenes": {
   "hangar": {
-   "meanAbs": 2.287,
-   "pctOver8": 4.54,
-   "pctOver16": 3.425,
+   "meanAbs": 2.6858,
+   "pctOver8": 6.037,
+   "pctOver16": 4.731,
    "maxChannel": 246,
    "reference": "docs/renders/reference/hangar.png",
    "rendered": "docs/renders/screens/hangar.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 2.8,
-    "pctOver16": 4.0
+    "meanAbs": 3.5,
+    "pctOver16": 5.9
    },
-   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF."
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis."
   },
   "mapScene": {
    "meanAbs": 3.8645,
@@ -57,19 +57,19 @@
    "knownDifference": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF."
   },
   "shop": {
-   "meanAbs": 8.8301,
-   "pctOver8": 19.769,
-   "pctOver16": 15.785,
+   "meanAbs": 9.1491,
+   "pctOver8": 21.378,
+   "pctOver16": 16.981,
    "maxChannel": 255,
    "reference": "docs/renders/reference/shop.png",
    "rendered": "docs/renders/screens/shop.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 9.6,
-    "pctOver16": 16.6
+    "meanAbs": 10.1,
+    "pctOver16": 18.2
    },
-   "knownDifference": "Panneau d'information du module rétréci et VENDRE décalé pour ne plus se recouvrir, inventaire collé à gauche, grille et rangée d'information centrées (24 cases, aide et flèches de défilement) et bouton « restaurer les achats » masqué (demande du 18 décembre 2026) ; planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde l'ancien HUD, le bouton vert du SWF, l'inventaire à 20 cases sans aide et les anciennes planètes de fond du SWF."
+   "knownDifference": "Panneau d'information du module rétréci et VENDRE décalé pour ne plus se recouvrir, inventaire collé à gauche, grille et rangée d'information centrées (24 cases, aide et flèches de défilement) et bouton « restaurer les achats » masqué (demande du 18 décembre 2026) ; planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde l'ancien HUD, le bouton vert du SWF, l'inventaire à 20 cases sans aide et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis."
   },
   "settings": {
    "meanAbs": 3.9983,
@@ -87,19 +87,19 @@
    "knownDifference": "Bouton langue FR encadré dans le style des autres boutons et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence n'a pas ce bouton et garde les anciennes planètes de fond du SWF."
   },
   "level1": {
-   "meanAbs": 6.2608,
-   "pctOver8": 14.493,
-   "pctOver16": 13.743,
-   "maxChannel": 244,
+   "meanAbs": 7.823,
+   "pctOver8": 17.638,
+   "pctOver16": 16.279,
+   "maxChannel": 245,
    "reference": "docs/renders/reference/level1.png",
    "rendered": "docs/renders/screens/game.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 6.9,
-    "pctOver16": 14.8
+    "meanAbs": 8.6,
+    "pctOver16": 17.5
    },
-   "knownDifference": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations avec teinte aléatoire retirée (demande du 18 décembre 2026) ; la référence garde le HUD et les anciennes planètes de fond du SWF."
+   "knownDifference": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations avec teinte aléatoire retirée (demande du 18 décembre 2026) et terrain de jeu lissé (contours organiques continus, coins arrondis et lobes fondus dans les bords du mur) le 18 décembre 2026 ; la référence garde le HUD et les anciens bords du terrain à coins à 90° et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis."
   },
   "mainMenu": {
    "meanAbs": 4.2279,

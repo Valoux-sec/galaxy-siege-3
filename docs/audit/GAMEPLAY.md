@@ -28,9 +28,9 @@ les données extraites ; les résultats sont ceux de `--verify-game`,
 | Victoire | cœur détruit et phase `WON` | audit par projectile sur 128 niveaux | Conforme (condition) / Partiel (parcours) |
 | Défaite | plus de cabine vivante | 7 contrôles | Conforme |
 
-Total : **15 suites**, **4 126 contrôles** (dont 961 jeu, 801 ennemis, 439
+Total : **15 suites**, **4 129 contrôles** (dont 961 jeu, 801 ennemis, 439
 écran, 316 progression, 271 retour des cristaux, 133 parcours utilisateur,
-113 carte, 110 audio, 64 reprise de récompense, 45 modules), plus **1 408
+113 carte, 110 audio, 64 reprise de récompense, 48 modules), plus **1 408
 contrôles d'audit de niveau**. Aucun échec dans les rapports du
 18 décembre 2026.
 

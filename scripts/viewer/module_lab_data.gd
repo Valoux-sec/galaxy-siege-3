@@ -52,19 +52,22 @@ static func build_rows(catalog: ModuleCatalog) -> Array:
 	return rows
 
 
-static func fill_row(row: Dictionary) -> Array:
+static func fill_row(row: Dictionary, ship_level: int = 1) -> Array:
 	## Génère les couches d'une ligne et retourne les problèmes d'art détectés
-	## (« type X niveau Y : … »). Une couche sans texture est un problème :
-	## `draw_layers` la sauterait silencieusement.
+	## (« type X niveau Y : … »). Le châssis suit le niveau global du vaisseau
+	## (`ship_level`), comme dans le hangar et la partie, jamais le niveau du
+	## module. Une couche sans texture est un problème : `draw_layers` la
+	## sauterait silencieusement.
 	var issues: Array = []
 	var count := 0
 	var slots: Array = row["slots"]
+	var chassis_level := maxi(1, ship_level)
 	for value in slots:
 		if typeof(value) != TYPE_DICTIONARY:
 			continue
 		var entry: Dictionary = value
 		var module: ShipModule = entry["module"]
-		var layers := HangarAssets.module_layers(module, module.level)
+		var layers := HangarAssets.module_layers(module, chassis_level)
 		entry["layers"] = layers
 		count += layers.size()
 		if layers.is_empty():
@@ -88,7 +91,7 @@ static func state_ok(modules: int, layers: int, issues: Array) -> bool:
 		and issues.is_empty()
 
 
-static func audit(catalog: ModuleCatalog) -> Dictionary:
+static func audit(catalog: ModuleCatalog, ship_level: int = 1) -> Dictionary:
 	## Contrôle complet sans interface, utilisé par `--verify-modules`.
 	var rows := build_rows(catalog)
 	var issues: Array = []
@@ -96,7 +99,7 @@ static func audit(catalog: ModuleCatalog) -> Dictionary:
 	var layers := 0
 	var empty_types: Array = []
 	for row in rows:
-		issues.append_array(fill_row(row))
+		issues.append_array(fill_row(row, ship_level))
 		layers += int(row["layer_count"])
 		var levels: Array = row["levels"]
 		modules += levels.size()

@@ -30,7 +30,7 @@ couvre déjà et ce qu'elle ne remplace pas.
 | 9 | Fin de partie : défaite puis nouvelle partie, fermeture/réouverture | **Non joué** | `--verify-reward-recovery` (64), `--verify-screens` (439), `--verify-user-path` (133) |
 | 10 | Android réel : installation, tactile, paysage, pause/reprise, mémoire | **Non exécuté** | aucun appareil (`adb devices` vide), hyperviseur indisponible |
 
-Total des rapports au 18 décembre 2026 : **15 suites, 4 126 contrôles, 0 échec**
+Total des rapports au 18 décembre 2026 : **15 suites, 4 129 contrôles, 0 échec**
 (toutes les suites rejouées le 18 décembre 2026)
 
 Le parcours automatisé `--verify-user-path` (133 contrôles) enchaîne sur un

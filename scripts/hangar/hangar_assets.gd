@@ -12,16 +12,18 @@ const TG := preload("res://scripts/generators/texture_generator.gd")
 ## Version complète OFL de Days (350 glyphes, accents français) : l'extrait
 ## de l'APK n'avait que 155 glyphes, sans é, è, à, ç ni guillemets.
 const FONT_PATH := "res://assets/fonts/DaysOne-Regular.ttf"
-# Base de module personnalisée : le fichier source est le grand PNG du dépôt,
-# tandis que les données d'origine pointent vers le sprite FFDec 52 x 50.
+# Base de module personnalisée : le fichier source est le grand PNG du dépôt
+# (1040×1000, rapport exact 52:50, coins vifs), tandis que les données
+# d'origine pointent vers le sprite FFDec 52 x 50.
 const BASE_OVERRIDE_PATH := "res://assets/sprites/base.png"
 const BASE_LEVEL_PATH := "res://assets/sprites/baseniveau%d.png"
 const BASE_LEVEL_MIN := 2
 const BASE_LEVEL_MAX := 10
 const BASE_TEXTURE_SIZE := Vector2i(52, 50)
-# Les châssis 2 à 10 sont affichés à 3× dans l'atelier des modules : on
-# les garde à 3× l'empreinte FFDec (156×150) avec mipmaps, et le hangar
-# les réduit à 52×50 au dessin.
+# Les châssis 1 à 10 (base.png et baseniveau2..10.png, sources 1040×1000
+# générées par tools/build_module_bases.py) sont affichés à 3× dans
+# l'atelier des modules : on les garde tous à 3× l'empreinte FFDec
+# (156×150) avec mipmaps, et le hangar les réduit à 52×50 au dessin.
 const BASE_LEVEL_TEXTURE_SIZE := Vector2i(156, 150)
 # Coque alien fournie : le PNG 1024×1024 remplace le sprite FFDec
 # Module_alienBase 53×53. Comme les châssis 44, elle est gardée à 3×
@@ -595,11 +597,19 @@ static func texture(animation_id: int, frame: int = 0) -> Texture2D:
 
 
 static func _base_override_texture() -> Texture2D:
+	## Niveau 1 : même traitement que les châssis 2 à 10, source 1040×1000
+	## réduite à 156×150 (3× l'empreinte FFDec) avec mipmaps.
 	if _base_override_attempted:
 		return _base_override
 	_base_override_attempted = true
-	var image := _override_image(BASE_OVERRIDE_PATH)
+	# Pas de mipmaps sur la source 1040×1000 : elles seraient jetées par le
+	# redimensionnement. On les génère une fois la texture à sa taille finale.
+	var image := _override_image(BASE_OVERRIDE_PATH, false, false)
 	if image != null:
+		if image.get_size() != BASE_LEVEL_TEXTURE_SIZE:
+			image.resize(BASE_LEVEL_TEXTURE_SIZE.x, BASE_LEVEL_TEXTURE_SIZE.y,
+				Image.INTERPOLATE_LANCZOS)
+		image.generate_mipmaps()
 		_base_override = ImageTexture.create_from_image(image)
 	return _base_override
 
@@ -629,7 +639,7 @@ static func _level_base_texture(level: int) -> Texture2D:
 	var index := clampi(level, BASE_LEVEL_MIN, BASE_LEVEL_MAX)
 	if _level_bases.has(index):
 		return _level_bases[index] as Texture2D
-	# Pas de mipmaps sur la source 970×970 : elles seraient jetées par le
+	# Pas de mipmaps sur la source 1040×1000 : elles seraient jetées par le
 	# redimensionnement. On les génère une fois la texture à sa taille finale.
 	var image := _override_image(BASE_LEVEL_PATH % index, false, false)
 	var base: Texture2D = null
@@ -1111,10 +1121,11 @@ static func font() -> Font:
 
 
 static func module_layers(module: ShipModule, base_level: int) -> Array:
-	## `base_level` est toujours fourni explicitement : niveau du vaisseau pour
-	## les écrans de jeu, niveau propre du module pour le viewer catalogue. Le
-	## châssis (baseniveau2..10.png) suit ce niveau de base et jamais le niveau
-	## du module : améliorer le vaisseau ne monte ni ne rétrograde les modules.
+	## `base_level` est toujours fourni explicitement : niveau global du vaisseau
+	## pour les écrans de jeu, le hangar, la boutique, l'atelier de craft et
+	## l'atelier des modules. Le châssis (baseniveau2..10.png) suit ce niveau de
+	## base et jamais le niveau du module : améliorer le vaisseau ne monte ni ne
+	## rétrograde les modules.
 	if module == null:
 		return []
 	var generated_key := _generated_key(module, base_level)

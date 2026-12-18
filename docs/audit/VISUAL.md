@@ -52,7 +52,7 @@ redessinés en panneaux sombres à coins vifs avec icônes vectorielles le
 écrans du 18 décembre 2026 (Scores, Boutique, Trophées, Menu, Réglages) sont
 reflétées dans les rendus et les écarts connus, ainsi que les planètes de fond
 redessinées sur une base commune en 3 palettes et variations dans les décors
-SWF de carte, trophées, boutique, réglages, atelier et jeu. Le rendu force la
+SWF de carte, trophées, boutique, réglages, atelier et jeu. Les bords du terrain de jeu (`Tiles_s1..s4`) sont lissés par `tools/smooth_terrain_tiles.py` (contours organiques continus, coins arrondis, lobes fondus dans le bord) ; la référence `level1` garde les anciens bords à coins à 90°. Les châssis de modules (`base.png`, `baseniveau2.png` à `baseniveau10.png`, `basealien.png`) sont régénérés à coins vifs par `tools/build_module_bases.py` le 18 décembre 2026 (paliers bleu nuit/orange, acier/cyan, or) ; les références `hangar`, `shop` et `level1` gardent les anciens châssis. L'atelier des modules aligne son châssis sur le niveau du vaisseau (niveau 1 dans les rendus). Le rendu force la
 langue anglaise par défaut et les réglages audio par défaut sans les persister
 (`_reset_preview_state` dans `screens_renderer.gd`), donc les images ne
 dépendent pas du profil local.
@@ -66,12 +66,12 @@ plafonds sont publiés dans le rapport (`knownDifferenceLimits`).
 
 | Scène (route) | Écart absolu moyen | Pixels > 16 | Canal max | Plafonds (moy. ; >16) | État |
 | --- | ---: | ---: | ---: | ---: | :---: |
-| hangar (hangar) | 2,287 | 3,425 % | 246 | 2,80 ; 4,00 % | ÉCART CONNU BORNÉ |
+| hangar (hangar) | 2,686 | 4,731 % | 246 | 3,50 ; 5,90 % | ÉCART CONNU BORNÉ |
 | mapScene (map) | 3,865 | 9,424 % | 196 | 4,20 ; 10,00 % | ÉCART CONNU BORNÉ |
 | trophyRoom (trophies) | 3,347 | 7,747 % | 255 | 3,70 ; 8,40 % | ÉCART CONNU BORNÉ |
-| shop (shop) | 8,830 | 15,785 % | 255 | 9,60 ; 16,60 % | ÉCART CONNU BORNÉ |
+| shop (shop) | 9,149 | 16,981 % | 255 | 10,10 ; 18,20 % | ÉCART CONNU BORNÉ |
 | settings (settings) | 3,998 | 10,080 % | 226 | 4,40 ; 10,90 % | ÉCART CONNU BORNÉ |
-| level1 (game) | 6,261 | 13,743 % | 244 | 6,90 ; 14,80 % | ÉCART CONNU BORNÉ |
+| level1 (game) | 7,823 | 16,279 % | 245 | 8,60 ; 17,50 % | ÉCART CONNU BORNÉ |
 | mainMenu (main_menu) | 4,228 | 6,939 % | 251 | 4,60 ; 7,60 % | ÉCART CONNU BORNÉ |
 | winroom (winroom) | 0,438 | 0,143 % | 219 | 0,60 ; 0,35 % | OK |
 | details (details) | 0,024 | 0,042 % | 200 | 0,25 ; 0,35 % | OK |

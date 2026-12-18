@@ -28,12 +28,19 @@ import json
 import math
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import smooth_terrain_tiles as terrain_smoothing
+
+SMOOTH_TILESETS = {entry[0]: entry
+                   for entry in terrain_smoothing.TILESETS}
 
 ROOT = Path(__file__).resolve().parents[1]
 APK = ROOT / "galaxy-siege-3.apk"
@@ -200,6 +207,10 @@ def main() -> int:
                 target = HD_ROOT / directory
                 seamless = texture_id in SEAMLESS_TEXTURE_IDS
                 frames = copy_frames(destination, char_id, target, seamless)
+                smooth_entry = SMOOTH_TILESETS.get(texture_id)
+                if smooth_entry is not None and len(frames) == 1:
+                    terrain_smoothing.smooth_file(target / frames[0]["file"],
+                                                  smooth_entry[2], smooth_entry[3])
                 record = {
                     "name": texture.get("name", ""),
                     "dir": directory,
