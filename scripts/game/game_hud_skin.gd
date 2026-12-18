@@ -747,9 +747,3 @@ static func _draw_centered(overlay, texture: Texture2D, at: Vector2,
 	overlay.draw_set_transform(at, rotation, Vector2.ONE)
 	overlay.draw_texture_rect(texture, Rect2(-size / 2.0, size), false, tint)
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-static func _draw_transformed(overlay, texture: Texture2D, at: Vector2,
-		rotation: float, scale_value: Vector2, tint: Color) -> void:
-	## Alias conservé pour les appels existants : une seule conversion de taille.
-	_draw_centered(overlay, texture, at, rotation, scale_value, tint)

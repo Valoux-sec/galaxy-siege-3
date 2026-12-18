@@ -168,15 +168,6 @@ func draw_string_outline(_font: Font, _pos: Vector2, _text: String,
 	pass
 
 
-func draw_multiline_string_outline(_font: Font, _pos: Vector2, _text: String,
-		_alignment: int = HORIZONTAL_ALIGNMENT_LEFT, _width: float = -1.0,
-		_font_size: int = 16, _max_lines: int = -1, _size: int = 1,
-		_modulate: Color = Color.WHITE, _brk_flags: int = 3,
-		_justification_flags: int = 3, _direction: int = 0,
-		_orientation: int = 0) -> void:
-	pass
-
-
 func draw_rect(_rect: Rect2, _color: Color, _filled: bool = true,
 		_width: float = -1.0, _antialiased: bool = false) -> void:
 	pass

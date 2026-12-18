@@ -1083,7 +1083,7 @@ func _test_secondary_screens() -> void:
 			continue
 		_check("couche interactive : %s" % route, screen.get("overlay") != null)
 		_release(screen)
-	# La langue se change uniquement dans les réglages.
+	# La langue se change dans les réglages (et dans le tutoriel).
 	var settings_screen := _instantiate("settings", state)
 	if settings_screen != null:
 		var settings_overlay = settings_screen.get("overlay")
@@ -3204,7 +3204,7 @@ func _ux_placeholders(regex: RegEx, text: String) -> Array:
 func _test_ux_texts() -> void:
 	_start("textes UX")
 	var keys := UX_TEXTS.keys()
-	_check("textes UX : 96 clés exactement", keys.size() == 96, str(keys.size()))
+	_check("textes UX : 97 clés exactement", keys.size() == 97, str(keys.size()))
 	var aligned := true
 	var non_empty := true
 	var placeholders_ok := true
@@ -3403,8 +3403,11 @@ func _test_ux_screens() -> void:
 		and (tutorial.call("button_rects") as Dictionary)["target"] == rects["grid"])
 	var tut_next := tutorial.call("next_button") as Button
 	var tut_skip := tutorial.call("skip_button") as Button
-	_check("tutoriel : boutons natifs Suivant / Passer", tut_next != null and tut_skip != null
-		and tut_next.text == UX_TEXTS.t("UX_TUT_NEXT") and tut_skip.text == UX_TEXTS.t("UX_TUT_SKIP"))
+	var tut_lang := tutorial.call("language_button") as Button
+	_check("tutoriel : boutons natifs Suivant / Passer / Langue", tut_next != null and tut_skip != null
+		and tut_lang != null and tut_next.text == UX_TEXTS.t("UX_TUT_NEXT")
+		and tut_skip.text == UX_TEXTS.t("UX_TUT_SKIP")
+		and tut_lang.text == UX_TEXTS.format("UX_TUT_LANGUAGE", [Localizer.label()]))
 	if tut_next != null:
 		tut_next.pressed.emit()
 	_check("tutoriel : Suivant avance d'une étape", int(tut_signals["step"]) == 1)

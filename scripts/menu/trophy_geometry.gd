@@ -171,8 +171,3 @@ static func max_scroll(stage_width: float) -> float:
 ## Rectangle de survol / de collision d'une carte.
 static func card_rect(center: Vector2) -> Rect2:
 	return Rect2(center - FRAME_HALF, FRAME_SIZE)
-
-
-## Une carte est-elle visible (marge de sécurité pour ne pas la couper net) ?
-static func card_visible(center: Vector2) -> bool:
-	return center.x >= CARD_CULL_LEFT and center.x <= CARD_CULL_RIGHT

@@ -59,6 +59,11 @@ func _ready() -> void:
 		add_child(load("res://scripts/game/reward_recovery_tests.gd").new())
 		return
 
+	if App.verify_user_path:
+		## Parcours utilisateur complet sur un profil isolé : suite asynchrone.
+		add_child(load("res://scripts/progression/user_path_tests.gd").new())
+		return
+
 	if App.verify_game:
 		_verify_game_and_quit()
 		return

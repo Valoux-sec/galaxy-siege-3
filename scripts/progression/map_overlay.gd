@@ -125,7 +125,14 @@ func set_state(value: ShipState) -> void:
 	# Sans focus, les flèches ne font rien : la carte doit pouvoir se déplacer
 	# au clavier dès son ouverture, sans clic préalable.
 	if is_inside_tree() and not Engine.is_editor_hint():
-		grab_focus.call_deferred()
+		_grab_initial_focus.call_deferred()
+
+
+func _grab_initial_focus() -> void:
+	## L'overlay peut avoir quitté l'arbre avant l'appel différé.
+	if not is_inside_tree() or Engine.is_editor_hint() or focus_mode == Control.FOCUS_NONE:
+		return
+	grab_focus()
 
 
 func _recenter_on_current(reset_selection := false) -> void:
@@ -446,7 +453,8 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _begin_press(position: Vector2) -> void:
-	grab_focus()
+	if is_inside_tree() and focus_mode != Control.FOCUS_NONE:
+		grab_focus()
 	mouse_position = position
 	var visible_buttons := button_visibility()
 	if bool(visible_buttons["ok"]) and ok_rect().has_point(position):

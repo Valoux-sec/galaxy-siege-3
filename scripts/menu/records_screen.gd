@@ -96,7 +96,7 @@ func _on_back_requested() -> void:
 		state.save_to_file(_save_path)
 	# Records est ouvert depuis le menu principal ; le retour y revient plutôt
 	# que d'atterrir sur l'écran des trophées.
-	Router.goto("main_menu", {"state": state})
+	Router.goto("main_menu", {"state": state, "savePath": _save_path})
 
 
 func handle_back() -> bool:

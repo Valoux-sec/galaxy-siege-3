@@ -6,8 +6,6 @@ extends Node
 ## Les rendus de contrôle utilisent un SubViewport de cette taille exacte.
 
 const STAGE_SIZE := Vector2i(820, 480)
-const STAGE_RECT := Rect2(0, 0, 820, 480)
-const DATA_DIR := "res://Data"
 const SPRITE_DIR := "res://assets/sprites/decompiled"
 const VERSION := "0.10.0-step10"
 const DEFAULT_LANGUAGE := "default"
@@ -15,6 +13,9 @@ const DEFAULT_LANGUAGE := "default"
 ## Vrai pendant les suites --verify-* : les écrans ne doivent jamais écrire
 ## dans le profil réel du joueur (`user://galaxy_siege_ship.json`).
 var test_mode := false
+## Modes déterministes (tests et rendus) : la langue reste l'anglais par
+## défaut, sans dépendre de la locale système ni du fichier de langue.
+var fixed_language := false
 var verify_mode := false
 ## Racine des rapports des suites --verify-* (dossier ignoré par Git).
 ## `GS3_REPORT_DIR` ou `--report-dir=` la remplacent.
@@ -32,6 +33,7 @@ var verify_modules := false
 var verify_map_nav := false
 var verify_crystal_return := false
 var verify_reward_recovery := false
+var verify_user_path := false
 var module_output := "docs/renders/modules"
 var render_generators := false
 var generator_output := "docs/renders/generators"
@@ -260,6 +262,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			verify_crystal_return = true
 		elif arg == "--verify-reward-recovery":
 			verify_reward_recovery = true
+		elif arg == "--verify-user-path":
+			verify_user_path = true
 		elif arg == "--verify-audio":
 			verify_audio = true
 		elif arg.begins_with("--render-progress"):
@@ -282,9 +286,13 @@ func _parse_args(args: PackedStringArray) -> void:
 	# alors sans son et sans toucher à la sauvegarde, sans le moindre message.
 	test_mode = (verify_mode or verify_generators or verify_ship
 		or verify_hangar_ui or verify_map_nav or verify_crystal_return
-		or verify_reward_recovery or verify_game or verify_enemies
+		or verify_reward_recovery or verify_user_path or verify_game or verify_enemies
 		or verify_progress or verify_audio or verify_screens
 		or verify_modules or verify_ui_geometry or audit_levels or bench_farm)
+	fixed_language = (test_mode or render_all or render_hangar or render_screens
+		or render_game or render_modules or render_generators or render_enemies
+		or render_progress or generator_lab or module_lab or hangar_demo
+		or game_demo or not capture_ui.is_empty())
 
 
 func absolute_path(path: String) -> String:

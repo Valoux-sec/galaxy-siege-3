@@ -3,7 +3,7 @@
 **Version consolidée : `0.10.0-step10`** — Godot 4.7.2.stable — 1er décembre 2026.
 
 > **Document historique de l'étape 10.** Les compteurs de cette étape sont un
-> instantané daté ; l'état courant (17 décembre 2026 : 14 suites, 3 744
+> instantané daté ; l'état courant (18 décembre 2026 : 15 suites, 4 077
 > contrôles, `details`/`records` livrés, reset final, modules 11–20, exports
 > release séparés) est dans `TECHNICAL.md` et `docs/audit/`.
 
@@ -688,7 +688,7 @@ Elles ne sont plus présentes dans le dossier courant ; voir
 4. Les niveaux 11–20 des armes 10/15/30 sont désormais proposés ; les valeurs sont calculées depuis le modèle AS3 et restent à valider sur appareil.
 5. Les animations de trophée (auto-défilement, étoiles, son de révélation) et
    les notifications Android ne sont pas reproduites.
-6. Le sélecteur de langue EN/FR/RU est présent uniquement dans les réglages ; la couverture des libellés reste partielle.
+6. Le sélecteur de langue EN/FR/RU est présent dans les réglages et dans le tutoriel, et la langue suit la locale système au premier lancement ; la couverture des libellés reste partielle.
 7. Le retour depuis `winroom` va au hangar ; l'original ferme les scènes et
    réinitialise la partie.
 8. La carte se parcourt par pas, pas par défilement continu.

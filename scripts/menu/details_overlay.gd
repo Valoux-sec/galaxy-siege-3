@@ -158,7 +158,8 @@ func _key_at(position: Vector2) -> String:
 
 
 func _begin_press(position: Vector2) -> void:
-	grab_focus()
+	if is_inside_tree() and focus_mode != Control.FOCUS_NONE:
+		grab_focus()
 	_pressed_key = _key_at(position)
 	_hover_key = _pressed_key
 	if not _pressed_key.is_empty():

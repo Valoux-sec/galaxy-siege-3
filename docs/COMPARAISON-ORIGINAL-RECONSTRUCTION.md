@@ -1,8 +1,8 @@
 # Galaxy Siege 3 — comparaison exhaustive de l'APK décompilé et de la reconstruction Godot
 
-**État courant :** 15 décembre 2026 ; arbre de travail avec les compléments de fidélité (écrans `details` et `records`, reset final, animations de trophées et d'atelier, défilement continu de la carte, modules 11–20 des armes et module fabriqué 50 jusqu'à 38, rayons et bras du boss alignés AS3, faisceaux à oscillation lente approchée des timelines, tests hors exports release). Build Windows release reconstruit le 15 décembre 2026 (hash dans `docs/audit/RELEASE.md`). La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
+**État courant :** 18 décembre 2026 ; arbre de travail avec les compléments de fidélité (écrans `details` et `records`, reset final, animations de trophées et d'atelier, défilement continu de la carte, modules 11–20 des armes et module fabriqué 50 jusqu'à 38, rayons et bras du boss alignés AS3, faisceaux à oscillation lente approchée des timelines, tests hors exports release). Build Windows release reconstruit le 15 décembre 2026 (hash dans `docs/audit/RELEASE.md`). La comparaison initiale datait du 4 décembre 2026 (`ff5bad02`) ;
 les sections historiques sont signalées lorsqu'elles diffèrent.
-**Original :** APK Android décompilé, 427 classes AS3, 11 scènes, 127 objets, 205 textures, 289 symboles, 62 sons, 2 polices, 140 textes EN + 140 textes RU, 128 niveaux, 17 types de modules, 5 trophées.
+**Original :** APK Android décompilé, 427 classes AS3, 11 scènes, 127 objets, 205 textures, 289 symboles, 62 sons, 2 polices, 143 textes EN + 143 textes RU, 128 niveaux, 17 types de modules, 5 trophées.
 **Reconstruction :** projet Godot 4.7.2, version `0.10.0`, export Windows et Android.
 
 > **Mise à jour du 15 décembre 2026 :** resynchronisation de l'état courant. `details` et `records` sont livrés, le reset final de `winroom` est appliqué et persisté, les trophées sont animés, la carte défile en continu, les modules 10/15/30 vont jusqu'au niveau 20 et le module fabriqué 50 jusqu'au niveau 38 (autres plafonds conformes à `AwardRecord.as`), les rayons et le bras du boss sont alignés AS3 (oscillation lente des faisceaux), et les scripts de test sont exclus des presets release. Les tableaux et mentions datés du 4–6 décembre dans les sous-sections détaillées sont des instantanés historiques ; les synthèses §0, §2, §3, §8, §10, §12, §13 et §18 reflètent l'état courant.
@@ -18,8 +18,8 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 - **11 écrans sur 11** : menu principal, hangar, carte, boutique, atelier, trophées, réglages, jeu, écran final, `details` (PlanetDetails) et `records` (RecordsRoom, records locaux).
 - **Le cœur du jeu est porté** : grille 9×5, 17 types de modules, combat, ennemis, boss, ressources, terrain, vagues, économie, récompenses, 128 niveaux, sauvegarde transactionnelle.
 - **Les modules 55/56/57 sont actifs** : Nuke, Heal et Call ont un bouton à usage unique, leurs prix, leurs effets et leurs sons 26/38/56.
-- **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 140 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
-- **Les suites de tests** : 14 suites, 3 838 contrôles, aucun échec ; 128/128 niveaux audités ; comparaison visuelle 11/11 (dont 6 écarts connus bornés : coins vifs sur hangar, boutique, records, trophées et menu principal, et HUD 20:9 de `level1` ; atelier, winroom, carte, réglages et détails restent sous les seuils). Les détails sont au §13.
+- **Les données sont complètes** : les 427 classes sont analysées dans `docs/comparison/as3-classes.csv` (`Data/class_registry.json` n'enregistre que 75 entrées) ; 127 objets, 11 scènes, 205 textures, 62 sons, 289 symboles, 143 textes EN/RU et 128 niveaux sont extraits dans `Data/`.
+- **Les suites de tests** : 15 suites, 4 077 contrôles, aucun échec ; 128/128 niveaux audités ; comparaison visuelle 11/11 (dont 6 écarts connus bornés : coins vifs sur hangar, boutique, records, trophées et menu principal, et HUD 20:9 de `level1` ; atelier, winroom, carte, réglages et détails restent sous les seuils). Les détails sont au §13.
 
 ### 0.2 Les écarts majeurs, par ordre d'impact
 
@@ -29,7 +29,7 @@ les sections historiques sont signalées lorsqu'elles diffèrent.
 | 2 | **`UPGRADE20` atteignable (résolu)** | Les armes 10/15/30 montent au niveau 20 ; `UPGRADE20` est couvert par les tests. | Résolu le 15 déc. |
 | 3 | **Niveau 20 des armes (résolu)** | Armes 10/15/30 jusqu'à 20, module fabriqué 50 jusqu'à 38 ; autres types : 10 pour les modules standards (grappin relevé de 3 à 10), 3 pour `57`, 2 pour `55`, 1 pour `56`. | Résolu le 15 déc. |
 | 4 | **IAP, packs de cristaux et classement Google Play absents** | Modules premium visibles mais aucun achat possible ; pas de packs 100/250/700/2000 cristaux ; pas de HiscoreManager. | Élevé, dépend d'une décision produit |
-| 5 | **Localisation étendue, hangar/atelier encore partiels** | Sélecteur EN/FR/RU dans les réglages et overlay `Data/ui_texts.json` (133 clés : boutique, records, victoire, Faille et portail) ; le hangar et l'atelier gardent des libellés codés en dur. | Moyen (couverture restante) |
+| 5 | **Localisation étendue, hangar/atelier encore partiels** | Sélecteur EN/FR/RU dans les réglages, bouton langue dans le tutoriel et locale système au premier lancement ; overlay `Data/ui_texts.json` (133 clés : boutique, records, victoire, Faille et portail) et `Data/ux_texts.json` (97 clés : tutoriel, infobulles) ; le hangar et l'atelier gardent des libellés codés en dur. | Moyen (couverture restante) |
 | 6 | **Timelines et textes bitmap non rejoués** | `SceneView` dessine la première frame des scènes ; les `MTextField` ne sont pas rendus ; logo, tutoriaux et nombreuses animations manquent. | Moyen pour la fidélité visuelle |
 | 7 | **Tutoriels et pause partiels ; notification de trophée livrée** | La notification animée de trophée est livrée avec auto-scroll, étoiles et son 1 ; `dragHelp`, `launchHelp`, `shopAlert`, `bubble` et le menu de pause original restent absents. | Moyen pour l'UX |
 | 8 | **Reset final de `WinRoom` (résolu)** | La reconstruction applique et persiste le reset de la progression de partie ; les trophées permanents sont conservés ; le retour ouvre le menu. | Résolu le 15 déc. |
@@ -93,7 +93,7 @@ Ce n'est pas un pourcentage unique de « fidélité ». Un même jeu peut avoir 
 | SVG | 679 | 0 chargé par Godot | Le rendu utilise les PNG ; les SVG ne sont pas utilisés au runtime |
 | Sons | 62 (18 musiques, 44 effets) | 62 importés | 60 IDs joués, 2 non joués (39 incertain, 62 inutilisé) ; 58/60/61 joués selon `niveau % 3`, son 1 joué avec la notification animée livrée |
 | Polices | 2 (`Days`, `Walibi0615`) | 1 d'exécution (`DaysOne-Regular.ttf`, OFL et accents) + `172_Days.ttf` en référence | `179_Walibi0615.ttf` non copiée |
-| Textes | 140 EN + 140 RU | 140 EN + 140 RU chargés ; 133 libellés UI EN/FR/RU (`Data/ui_texts.json`) ; sélecteur FR/EN/RU | Boutique, records, victoire, Faille et portail couverts ; hangar et atelier partiellement codés en dur |
+| Textes | 143 EN + 143 RU | 143 EN + 143 RU chargés ; 133 libellés UI EN/FR/RU (`Data/ui_texts.json`) et 97 libellés UX EN/FR/RU (`Data/ux_texts.json`) ; sélecteur FR/EN/RU dans les réglages et le tutoriel, locale système au premier lancement | Boutique, records, victoire, Faille et portail couverts ; hangar et atelier partiellement codés en dur |
 | Niveaux | 128 | 128 | Audit 128/128 |
 | Types de modules | 17 | 17 | 4 premium, 3 à bouton, 1 artisanal |
 | Trophées | 5 | 5 | 5 trophées, `UPGRADE20` atteignable et testé ; envoi Google Play absent |
@@ -151,7 +151,7 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 | `trophyRoom` | 37 | `trophies` | porté (interactif) | Auto-scroll, étoiles, son 1 et notification livrés ; records Google Play absents |
 | `settings` | 16 | `settings` | porté | Sélecteur EN/FR/RU présent, couverture des libellés partielle |
 | `level1` | 28 | `game` | porté (custom) | HUD/panneaux reconstruits à coins vifs ; rayons et bras du boss alignés AS3, faisceaux à oscillation lente ; timelines, effets et pause partiels |
-| `winroom` | 9 | `winroom` | porté | Reset final appliqué et persisté, trophées permanents conservés ; retour au menu |
+| `winroom` | 9 | `winroom` | porté | Reset final appliqué et persisté, trophées permanents conservés ; retour au hangar |
 | `details` | 58 | `details` | porté | Fiche planète, musique 41 ; classement Google Play absent |
 | `recordsRoom` | 22 | `records` | porté (local) | Records locaux ; soumission Google Play absente |
 
@@ -241,11 +241,11 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** 16 nœuds. Musique on/off et volume, FX on/off et volume, retour, remise à zéro avec confirmation (`sureQuestion`), sans sélecteur de langue dans cette scène.
 
-**Reconstruction.** `SettingsScreen` + `SettingsOverlay` : volumes musique/FX, activation, sélecteur FR/EN/RU (unique sélecteur de langue), retour, confirmation de remise à zéro custom, sauvegarde du profil. `Localizer` est appelé par les réglages et le menu lit la langue active ; les écrans principaux (boutique, records, victoire, Faille et portail) lisent aussi l'overlay `Data/ui_texts.json`, tandis que le hangar et l'atelier gardent des libellés codés en dur.
+**Reconstruction.** `SettingsScreen` + `SettingsOverlay` : volumes musique/FX, activation, sélecteur FR/EN/RU, retour, confirmation de remise à zéro custom, sauvegarde du profil. Un bouton langue est aussi présent dans le tutoriel ; au premier lancement sans préférence enregistrée, `Localizer` suit la locale du système (français ou russe, sinon anglais) et persiste le choix. Les écrans principaux (boutique, records, victoire, Faille et portail) lisent `Data/ui_texts.json`, le tutoriel et les infobulles lisent `Data/ux_texts.json`, tandis que le hangar et l'atelier gardent des libellés codés en dur.
 
 **Écarts.**
 - Confirmation redessinée, pas le `sureQuestion` original.
-- Couverture des libellés FR/EN/RU étendue par `Data/ui_texts.json` (133 clés) ; le hangar et l'atelier restent partiellement codés en dur.
+- Couverture des libellés FR/EN/RU étendue par `Data/ui_texts.json` (133 clés) et `Data/ux_texts.json` (97 clés pour le tutoriel et les infobulles) ; le hangar et l'atelier restent partiellement codés en dur.
 - Les volumes sont appliqués par `Audio`, pas par le `SoundVols` AS3.
 
 #### 3.2.8 Jeu (`level1` → `game`)
@@ -265,9 +265,9 @@ Les 6 classes `hors périmètre` sont les services de `engine/ads/` (IAP, AdMob,
 
 **Original.** 9 nœuds. `WinRoom.onShow` valide `WINNER`, puis appelle `GameplayScene.reset()` : `Settings.clearAll()`, `Hangar.reset()`, `Hangar.load()`, remise des drapeaux `b25-1`/`b10-1`. Autrement dit, **l'original repart d'un profil neuf après la victoire finale**.
 
-**Reconstruction.** `WinRoomScreen` + `WinRoomOverlay` : décor, textes, bouton de fermeture, trophée `WINNER`, retour au menu principal, **reset final appliqué et persisté** (`reset_after_win`), trophées permanents conservés. La reprise après fermeture forcée est couverte.
+**Reconstruction.** `WinRoomScreen` + `WinRoomOverlay` : décor, textes, bouton de fermeture, trophée `WINNER`, retour au hangar, **reset final appliqué et persisté** (`reset_after_win`), trophées permanents conservés. La reprise après fermeture forcée est couverte.
 
-**Écart restant.** Le retour ouvre le menu au lieu de fermer les scènes ; le profil de partie est bien réinitialisé comme dans l'AS3.
+**Écart restant.** Le retour ouvre le hangar au lieu de fermer les scènes ; le profil de partie est bien réinitialisé comme dans l'AS3.
 
 #### 3.2.10 `details` et `records`
 
@@ -776,7 +776,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 
 ### 11.3 Langue et audio
 
-- La langue est stockée séparément dans `user://galaxy_siege_locale.json` (`Localizer`) ; un sélecteur EN/FR/RU est présent uniquement dans les réglages. `Data/ui_texts.json` fournit 133 libellés EN/FR/RU pour la boutique, les records, le panneau de victoire, la Faille et son portail ; le hangar et l'atelier restent partiellement codés en dur.
+- La langue est stockée séparément dans `user://galaxy_siege_locale.json` (`Localizer`) ; un sélecteur EN/FR/RU est présent dans les réglages et un bouton langue dans le tutoriel. Sans préférence enregistrée, la langue suit la locale du système (français ou russe, sinon anglais). `Data/ui_texts.json` fournit 133 libellés EN/FR/RU pour la boutique, les records, le panneau de victoire, la Faille et son portail, et `Data/ux_texts.json` 97 libellés pour le tutoriel et les infobulles ; le hangar et l'atelier restent partiellement codés en dur.
 - Les volumes audio sont gérés par `Audio`, qui réutilise les noms `MUSVOL`/`FXVOL` dans son propre fichier de réglages ; le SharedObject original n'est pas relu.
 - Les réglages ne sont donc pas migrés depuis l'APK.
 
@@ -792,7 +792,7 @@ le remplacent, et un champ présent dans une ancienne sauvegarde reste ignoré �
 | Résolution logique | 820×480 | 820×480 |
 | Fenêtre desktop | — | 1280×720 |
 | Sauvegarde | `SharedObject` | JSON transactionnel |
-| Langues | EN/RU (tables) | FR/EN/RU avec sélecteur (réglages) et overlay `Data/ui_texts.json` (133 clés) ; hangar et atelier partiellement codés en dur |
+| Langues | EN/RU (tables) | FR/EN/RU avec sélecteur (réglages, tutoriel) et locale système au premier lancement, overlays `Data/ui_texts.json` (133 clés) et `Data/ux_texts.json` (97 clés) ; hangar et atelier partiellement codés en dur |
 | IAP | 7 modules + 4 packs | 0 |
 | Publicité | AdMob (module présent) | 0 |
 | Classement/succès | Google Play (`HiscoreManager`) | 0 |
@@ -842,7 +842,7 @@ Seuls les APK et l'AAB listés ci-dessus sont présents dans `build/android/` au
 - soumission de score/pseudo et classement Google Play (l'écran de records local existe) ;
 - splash original ;
 - menu de pause original ;
-- couverture EN/FR/RU complète (le sélecteur existe et l'overlay couvre boutique, records, victoire, Faille et portail ; le hangar et l'atelier gardent des libellés codés en dur) ;
+- couverture EN/FR/RU complète (les sélecteurs existent et les overlays couvrent boutique, records, victoire, Faille, portail, tutoriel et infobulles ; le hangar et l'atelier gardent des libellés codés en dur) ;
 - import de sauvegarde SharedObject complète.
 
 ### 12.5 Android : artefacts présents, non validés en exécution
@@ -862,21 +862,22 @@ Le 17 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de 
 | Suite | Contrôles | Couverture |
 |---|---:|---|
 | `--verify-ship` | 194 | grille, modules, sauvegarde, économie |
-| `--verify-hangar-ui` | 351 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser, zones sûres Android, pastilles de niveau du stock, carte FAILLE mise en avant |
-| `--verify-game` | 946 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu, objets et butin hors des bordures rocheuses, navigation clavier/joypad des cartes de récompense et panneaux de fin, B comme Échap en pause et en vol, panneaux de fin et extraction Faille en largeur logique étendue (20:9) |
+| `--verify-hangar-ui` | 354 | zones, drag & drop, boutons (dont AMÉLIORER), description, HUD HD, niveau global, fiche PV, tourelles Riffle/Laser, zones sûres Android, pastilles de niveau du stock, carte FAILLE mise en avant |
+| `--verify-game` | 961 | boucle de niveau, combat, récompenses, caisses garanties, modules 55/56/57, montée niveau 2→3 en jeu, objets et butin hors des bordures rocheuses, navigation clavier/joypad des cartes de récompense et panneaux de fin, B comme Échap en pause et en vol, panneaux de fin et extraction Faille en largeur logique étendue (20:9) |
 | `--verify-farm` | 163 | Faille, banque, extraction |
 | `--verify-progress` | 308 | récompenses, trophées, déblocages, économie, validation des caisses |
-| `--verify-screens` | 310 | routes, scènes, transitions, cadrage mobile pleine largeur (20:9) et largeur logique étendue sans étirement (partie, portail Faille), écran de chargement vidéo (couverture 16:9/20:9, saut clavier/souris/tactile dans l'arbre réel, passage automatique vers le menu par signal ou secours, Retour), navigation clavier/joypad du menu principal, fond d'accueil, fiche de planète, nébuleuse seedée, équipage, corps et bras d'aliens, rectangles synchronisés, aperçu éditeur, audit strict multilingue EN/FR/RU des écrans localisés (133 clés couvertes par langue, débordements, troncatures et collisions contrôlés), tuiles de décor (raccord de `Space_StarF`, découpage au cadre de `l1`, `l2` et grille) et aperçus des cartes de la boutique (art présent et contenu dans la vignette pour tous les types), tutoriel du hangar, infobulles et badges (96 clés UX EN/FR/RU), coins vifs des boutons et panneaux HD (15 textures, remplissage intérieur du panneau `Pic_panel`, joint en onglet gris sans bloc noir des panneaux description et stock, arcs jaunes et fenêtre de portrait conservés, bouton lecture unique de records et sa position 20:9) |
+| `--verify-screens` | 398 | routes, scènes, transitions, cadrage mobile pleine largeur (20:9) et largeur logique étendue sans étirement (partie, portail Faille), écran de chargement vidéo (couverture 16:9/20:9, saut clavier/souris/tactile dans l'arbre réel, passage automatique vers le menu par signal ou secours, Retour), navigation clavier/joypad du menu principal, fond d'accueil, fiche de planète, nébuleuse seedée, équipage, corps et bras d'aliens, rectangles synchronisés, aperçu éditeur, audit strict multilingue EN/FR/RU des écrans localisés (133 clés couvertes par langue, débordements, troncatures et collisions contrôlés), tuiles de décor (raccord de `Space_StarF`, découpage au cadre de `l1`, `l2` et grille) et aperçus des cartes de la boutique (art présent et contenu dans la vignette pour tous les types), tutoriel du hangar avec bouton langue EN/FR/RU, infobulles et badges (97 clés UX EN/FR/RU), coins vifs des boutons et panneaux HD (15 textures, remplissage intérieur du panneau `Pic_panel`, joint en onglet gris sans bloc noir des panneaux description et stock, arcs jaunes et fenêtre de portrait conservés, bouton lecture unique de records et sa position 20:9) |
 | `--verify-ui-geometry` | 69 | géométrie des écrans, zones |
 | `--verify-modules` | 45 | types, niveaux, boutons, stats, libellés d'aperçu |
 | `--verify-map-nav` | 113 | 128 nœuds, verrous, liens, navigation, parallaxe, bouton info et retour de fiche |
 | `--verify-crystal-return` | 271 | retour des cristaux, collecte, butin resté au sol |
 | `--verify-reward-recovery` | 64 | récompense en attente, reprise, choix |
+| `--verify-user-path` | 133 | parcours complet sur profil isolé : tutoriel (dont bouton langue EN/FR/RU et détection de locale), menu, hangar, boutique, réglages, carte, fiche, partie, victoire/récompense, défaite, Faille, atelier, reset, trophées, records, reprise de récompense, niveau final, `winroom` |
 | `--verify-audio` | 110 | catalogue, musiques de scène, variantes de niveau, mappings ; pas la couverture de chaque ID |
 | `--verify-enemies` | 801 | formules, vagues, boss, espion, ciblage, simulation du boss complet avec vaisseau mobile |
 | `--verify-generators` | 93 | textures, aliens, modules, roquettes |
 | `--verify-data` | — | 12 JSON chargés par `DataStore`, 0 référence non résolue ; pas de compteur `checks`, hors total |
-| **Total** | **3 838** | **aucun échec** |
+| **Total** | **4 077** | **aucun échec** |
 
 `--verify-data` est bien exécuté par `tools/verify_all.sh` ; il publie un `DATA_REPORT` mais pas de compteur `checks`, c'est pourquoi il n'entre pas dans le total.
 
@@ -884,7 +885,7 @@ Le 17 décembre 2026, le même preset `Android AAB Release` a exporté l'AAB de 
 
 ### 13.2 Données et niveaux
 
-- `--verify-data` : 12 JSON chargés par `DataStore` (14 fichiers présents dans `Data/`), 127 objets, 11 scènes, 62 sons, 205 textures, 289 symboles, 17 modules, 140 textes EN + 140 RU, 0 référence non résolue.
+- `--verify-data` : 12 JSON chargés par `DataStore` (14 fichiers présents dans `Data/`), 127 objets, 11 scènes, 62 sons, 205 textures, 289 symboles, 17 modules, 143 textes EN + 143 RU, 0 référence non résolue.
 - `--audit-levels` : **128/128** niveaux, **1 408** contrôles, `failures: []` dans `docs/audit/levels.json` (le rapport imprimé ajoute `failureCount: 0`).
 - Les 128 lignes détaillées (graine, dimensions, récompense, vagues, ennemis, boss, ressources, corridor, victoire) sont dans `docs/audit/levels.csv`.
 - Comparaison statique publiée (`tools/compare_renders.py` sur `docs/renders/screens`, `--strict --threshold-pct 0.2`, 18 décembre 2026) : les instantanés `docs/renders/screens/` sont identiques aux rendus frais ; 5 scènes passent sous les seuils (`settings` 0,000 ; `winroom` 0,414 / 0,104 %, `craft` 0,062 / 0,099 %, `mapScene` 0,044 / 0,131 %, `details` 0,003 / 0,009 %) et 6 portent un écart connu borné : coins vifs sur `hangar`, `trophyRoom`, `recordsRoom`, `shop` et `mainMenu` (la référence `mainMenu` restaurée est celle d'avant la refonte, plus une copie du rendu), et `level1` (HUD reconstruit à coins vifs et mise en page 20:9 antérieur) ; `farm` et `modules` sont rendus sans référence et non comparés. Le rapport `docs/renders/compare/report.json` donne **11/11 OK** (`report.ok = true`, `rawOk = true`, aucune erreur), avec les métriques et plafonds des 6 écarts connus (`hangar` 2,287 / 3,425 %, plafonds 2,80 / 4,00 % ; `level1` 3,781 / 7,965 %, 4,50 / 9,00 % ; `trophyRoom` 1,354 / 1,695 %, 1,70 / 2,20 % ; `recordsRoom` 0,606 / 0,751 %, 0,80 / 1,00 % ; `shop` 0,167 / 0,346 %, 0,35 / 0,50 % ; `mainMenu` 0,326 / 1,032 %, 0,50 / 1,30 % ; seuils `meanAbs` <= 2,0 et `pctOver16` <= 0,2 % sur l'image entière, `tool`, `command` et `note` inclus). `--render-screens --verify-screens-compare` sort en code 0 avec tous les écrans comparés OK (écarts connus bornés acceptés). Les références et instantanés ont été régénérés après contrôle visuel ; le rendu force la langue et l'audio par défaut sans les persister. Les références par défaut sont `docs/renders/reference/` et les rendus `docs/renders/screens/` ; les anciens jeux `viewer/` et `godot/` restent disponibles localement (`viewer/` n'est pas versionné) avec `--references`/`--godot`. Les zones de portrait de `hangar`, `mapScene`, `shop` et `level1` restent exclues pour l'ancien jeu viewer ; avec `--strict`, l'image entière est comparée.
@@ -1011,7 +1012,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 |---:|---|---|---|
 | 1 | **Variantes musicales de niveau** | `GameplayScene.as:654-670` : `niveau % 3 = 0 → 9/8`, `1 → 61/60`, `2 → 58/8` | **Corrigé le 5 décembre 2026 :** `GameScreen` appelle `Audio.enter_level(controller.state.level_number)`, qui résout la paire via `AudioCatalog.level_music`. Les IDs 58/60/61 sont désormais joués et testés par `--verify-audio`. |
 | 2 | **`NEW GAME` dans le menu principal** | `MainMenu.as` ne définit aucune action de nouvelle partie ; les quatre actions de `mainMenu` sont `continueGame`, `moreGames`, `settings` et `trophyRoom` | La reconstruction n'a pas de bouton `NEW GAME` et cela correspond à l'original. L'affirmation de `AUDIT.md` était un faux écart. |
-| 3 | **Connexité obligatoire du vaisseau** | `Hangar.shipIsWrong()` (`Hangar.as:913-928`) ne teste que `TOTAL_CAPACITY`, `TOTAL_CABINS` et `TOTAL_FUEL` | `ShipState.validate_ship()` applique les mêmes trois seuils ; `is_ship_connected()` reste un diagnostic visuel. L'affirmation de `AUDIT.md` était fausse. |
+| 3 | **Connexité obligatoire du vaisseau** | `Hangar.shipIsWrong()` (`Hangar.as:913-928`) ne teste que `TOTAL_CAPACITY`, `TOTAL_CABINS` et `TOTAL_FUEL` | `ShipState.validate_ship()` applique les mêmes trois seuils, sans contrôle de connexité. L'affirmation de `AUDIT.md` était fausse. |
 | 4 | **Documents d'audit périmés** | Modules 55/57 et écran `craft` présents dans le code ; 26/56 joués ; 58/60/61 désormais câblés | `STEP7`, `STEP10`, `RESOURCES.md`, `LIMITATIONS.md`, `FUNCTIONS.md`, `VISUAL.md`, `ANOMALIES.md`, `BALANCE.md` et `STEP10-REGISTRY.md` contenaient encore l'état de l'étape 10. Le tableau §16 les corrige ; ils ne doivent plus servir de référence fonctionnelle. |
 
 **Décision de cette passe.** La revue initiale n'avait modifié aucun gameplay ; elle a documenté les variantes manquantes dans le catalogue (`USAGE`) et les annexes. Elles ont depuis été câblées dans `GameScreen` et couvertes par `--verify-audio` (voir §17.1).
@@ -1020,7 +1021,7 @@ Cette passe a confronté les affirmations du document aux sources AS3 et au code
 
 ## 18. Conclusion
 
-La reconstruction est **complète fonctionnellement** au 15 décembre 2026 : 11 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, reset final, animations de trophées et d'atelier, carte à défilement continu, modules 11–20 des armes, rayons et bras du boss alignés AS3 (oscillation lente des faisceaux) et sauvegarde robuste. Les 14 suites passent (3 838 contrôles), les 128 niveaux sont audités (1 408 contrôles) et la comparaison visuelle stricte donne 11/11 (dont 6 écarts connus bornés : coins vifs sur hangar, boutique, records, trophées et menu principal, et HUD 20:9 de `level1` ; atelier, winroom, carte, réglages et détails restent sous les seuils).
+La reconstruction est **complète fonctionnellement** au 15 décembre 2026 : 11 écrans sur 11, 17 modules, 128 niveaux, 62 sons, 5 trophées, reset final, animations de trophées et d'atelier, carte à défilement continu, modules 11–20 des armes, rayons et bras du boss alignés AS3 (oscillation lente des faisceaux) et sauvegarde robuste. Les 15 suites passent (4 077 contrôles), les 128 niveaux sont audités (1 408 contrôles) et la comparaison visuelle stricte donne 11/11 (dont 6 écarts connus bornés : coins vifs sur hangar, boutique, records, trophées et menu principal, et HUD 20:9 de `level1` ; atelier, winroom, carte, réglages et détails restent sous les seuils).
 
 Les écarts restants sont **les services Google Play/IAP**, la couverture complète EN/FR/RU, les timelines Flash et textes bitmap d'origine, certaines animations et le rendu temporel du boss sans vidéo de référence, le menu de pause/tutoriels d'origine et la validation Android sur appareil réel. La recette humaine complète reste à jouer (voir `audit/RECETTE.md`).
 

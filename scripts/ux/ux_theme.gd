@@ -5,7 +5,6 @@ extends RefCounted
 const HANGAR_ASSETS := preload("res://scripts/hangar/hangar_assets.gd")
 
 const TEXT := Color("#d8f3ff")
-const MUTED := Color("#7f9bb0")
 const CYAN := Color("#00ffe1")
 const AMBER := Color("#ffcc00")
 const DARK_TEXT := Color("#061018")
@@ -70,18 +69,6 @@ static func apply_primary(button: Button) -> void:
 	button.add_theme_color_override("font_pressed_color", DARK_TEXT)
 	button.add_theme_color_override("font_focus_color", DARK_TEXT)
 	button.add_theme_color_override("font_disabled_color", Color("#b8aa7c"))
-
-
-static func apply_icon_margin(button: Button, left: float = 34.0) -> void:
-	if button == null:
-		return
-	button.theme = build()
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var source: StyleBox = button.get_theme_stylebox(state)
-		if source is StyleBoxFlat:
-			var copy := (source as StyleBoxFlat).duplicate() as StyleBoxFlat
-			copy.content_margin_left = left
-			button.add_theme_stylebox_override(state, copy)
 
 
 static func make_button(text: String, primary: bool = false,

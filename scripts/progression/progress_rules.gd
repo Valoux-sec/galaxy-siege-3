@@ -20,7 +20,6 @@ const FINAL_LEVEL := 127
 const MAX_PORT_SIZE := 45
 const CATALOG_MAX_LEVEL := 20
 const GRABBER_MAX_LEVEL := 10
-const SELL_COEFFICIENT := 0.5
 
 ## Équilibrage de progression (écarts volontaires, pas des valeurs de l'APK) :
 ## grappin proposé dès la première victoire, jusqu'au niveau 10 du catalogue,
@@ -128,13 +127,6 @@ static func max_owned(state, type_id: int) -> int:
 		if module != null and module.type_id == type_id:
 			result = maxi(result, module.level)
 	return result
-
-
-static func effective_level(state, type_id: int) -> int:
-	## Niveau connu du joueur pour un type : le plus haut entre le déblocage et
-	## la possession. C'est ce niveau que la proposition de fin de niveau doit
-	## dépasser.
-	return maxi(max_unlocked(state, type_id), max_owned(state, type_id))
 
 
 static func is_unlocked(state, type_id: int, level: int) -> bool:

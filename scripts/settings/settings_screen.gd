@@ -98,7 +98,7 @@ func _on_back_requested() -> void:
 		return
 	if state != null:
 		state.save_to_file(_save_path)
-	Router.goto(_return_route, {"state": state})
+	Router.goto(_return_route, {"state": state, "savePath": _save_path})
 
 
 func handle_back() -> bool:
@@ -129,7 +129,7 @@ func _on_reset_requested() -> void:
 	if not fresh.save_to_file(_save_path, true):
 		push_warning("[Settings] réinitialisation non sauvegardée : %s" % fresh.error)
 	state = fresh
-	Router.goto(_return_route, {"state": fresh})
+	Router.goto(_return_route, {"state": fresh, "savePath": _save_path})
 
 
 func set_preview_state(value: ShipState) -> void:

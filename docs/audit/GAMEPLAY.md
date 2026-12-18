@@ -3,8 +3,8 @@
 Version **0.10.0-step10**, état des vérifications au **15 décembre 2026**.
 Les références sont les classes AS3 décompilées et
 les données extraites ; les résultats sont ceux de `--verify-game`,
-`--verify-enemies`, `--verify-progress`, `--verify-screens` et
-`--audit-levels`.
+`--verify-enemies`, `--verify-progress`, `--verify-screens`,
+`--verify-user-path` et `--audit-levels`.
 
 ## 1. Mécaniques vérifiées
 
@@ -18,7 +18,7 @@ les données extraites ; les résultats sont ceux de `--verify-game`,
 | Dégâts et boucliers | `Unit.damageIt`, `Module.onDie` | 10 contrôles boucliers/PV | Conforme (logique) |
 | Modules détruits | retrait des cabines, carburant, drops | contrôles de destruction et défaite | Conforme (logique) |
 | Dernière cabine | `goHome()` / défaite | 7 contrôles de défaite | Conforme (logique) |
-| Aliens trois tailles | `Alien.as`, `AlienSettings.as` | 779 contrôles ennemis | Partiel (timings non comparés) |
+| Aliens trois tailles | `Alien.as`, `AlienSettings.as` | 801 contrôles ennemis | Partiel (timings non comparés) |
 | Espion | `AlienSpy.as` | 11 contrôles | Conforme (règles) |
 | Vagues et plafond | `Wave.as`, `Galaxy.generate`, `Unit.enemies` | 16 contrôles, 128 configurations ; verrou caméra et caméra qui suit le vaisseau malgré l'espion vivant (niveau 4) | Conforme (configuration) |
 | Base-boss | `AlienBaseGenerator.as`, `AlienHeart.as` | contrôles boss (dans ennemis et jeu), 30 attaques | Partiel (visuel/timings non comparés) |
@@ -28,10 +28,11 @@ les données extraites ; les résultats sont ceux de `--verify-game`,
 | Victoire | cœur détruit et phase `WON` | audit par projectile sur 128 niveaux | Conforme (condition) / Partiel (parcours) |
 | Défaite | plus de cabine vivante | 7 contrôles | Conforme |
 
-Total : **14 suites**, **3 744 contrôles** (dont 946 jeu, 779 ennemis, 308
-progression, 238 écran, 110 audio, 45 modules, 113 carte), plus **1 408
-contrôles d'audit de niveau**. Aucun échec dans les rapports des 16 et
-17 décembre 2026.
+Total : **15 suites**, **4 077 contrôles** (dont 961 jeu, 801 ennemis, 398
+écran, 308 progression, 271 retour des cristaux, 133 parcours utilisateur,
+113 carte, 110 audio, 64 reprise de récompense, 45 modules), plus **1 408
+contrôles d'audit de niveau**. Aucun échec dans les rapports du
+18 décembre 2026.
 
 ## 2. Scénario de combat
 

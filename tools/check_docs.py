@@ -482,8 +482,6 @@ def check_presets(errors: list[str]) -> list[str]:
         "scripts/audit/*",
         "scripts/render/*",
         "scripts/farm/farm_bench.gd",
-        "scripts/ui/demo.gd",
-        "scripts/ui/demo.tscn",
         "scenes/render.tscn",
         "skills-lock.json",
         "Data/render_screens.json",
@@ -620,7 +618,6 @@ def check_exe(errors: list[str], warnings: list[str]) -> None:
         b"scripts/audit/",
         b"scripts/render/",
         b"scripts/farm/farm_bench.gd",
-        b"scripts/ui/demo.gd",
         b"scripts/game/game_renderer.gd",
         b"scripts/game/game_render_golden.gd",
         b"scripts/generators/generator_batch.gd",
@@ -872,7 +869,7 @@ def main() -> int:
     require("docs/audit/STEP10-REGISTRY.md", [
         "STEP10-R01", "STEP10-R02",
     ], errors)
-    require("docs/STEP10.md", [total_text, "14 suites"], errors)
+    require("docs/STEP10.md", [total_text, f"{len(counts)} suites"], errors)
 
     visual_errors = visual_guard.check(
         visual_guard.REPORT_PATH,

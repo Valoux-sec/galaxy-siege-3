@@ -413,7 +413,7 @@ func _key_at(position: Vector2) -> String:
 
 
 func _begin_press(position: Vector2) -> void:
-	if is_inside_tree():
+	if is_inside_tree() and focus_mode != Control.FOCUS_NONE:
 		grab_focus()
 	mouse_position = position
 	_pressed_key = _key_at(position)

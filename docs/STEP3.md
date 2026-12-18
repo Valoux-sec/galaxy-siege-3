@@ -136,8 +136,8 @@ Les règles sont centralisées dans `ShipState`, jamais dans le rendu :
 
 La sixième règle reprend `Hangar.shipIsWrong()`. La **connexité n'est pas une
 règle de validation** dans l'original : `shipIsWrong()` ne teste que cabine,
-carburant et capacité. `ShipState.is_ship_connected()` existe uniquement comme
-diagnostic visuel et n'est pas appelé pour accepter ou refuser un placement.
+carburant et capacité. La reconstruction n'ajoute aucun contrôle de connexité
+pour accepter ou refuser un placement.
 
 ## 4. Catalogue des 17 types
 

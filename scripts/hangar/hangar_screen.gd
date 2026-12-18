@@ -298,21 +298,21 @@ func _on_map_requested() -> void:
 	if _render_mode or state == null:
 		return
 	state.save_to_file(_save_path)
-	Router.goto("map", {"state": state})
+	Router.goto("map", {"state": state, "savePath": _save_path})
 
 
 func _on_shop_requested() -> void:
 	if _render_mode or state == null:
 		return
 	state.save_to_file(_save_path)
-	Router.goto("shop", {"state": state})
+	Router.goto("shop", {"state": state, "savePath": _save_path})
 
 
 func _on_settings_requested() -> void:
 	if _render_mode or state == null:
 		return
 	state.save_to_file(_save_path)
-	Router.goto("settings", {"state": state, "returnRoute": "hangar"})
+	Router.goto("settings", {"state": state, "returnRoute": "hangar", "savePath": _save_path})
 
 
 func _on_craft_requested() -> void:
@@ -338,7 +338,7 @@ func handle_back() -> bool:
 	if _render_mode or state == null:
 		return false
 	state.save_to_file(_save_path)
-	Router.goto("main_menu")
+	Router.goto("main_menu", {"state": state, "savePath": _save_path})
 	return true
 
 
@@ -380,7 +380,7 @@ func _sync_tutorial() -> void:
 		if had_tutorial and overlay is Control:
 			(overlay as Control).focus_mode = Control.FOCUS_ALL
 			if is_inside_tree():
-				overlay.call_deferred("grab_focus")
+				call_deferred("_focus_overlay")
 		return
 	if overlay is Control:
 		(overlay as Control).focus_mode = Control.FOCUS_NONE
@@ -395,6 +395,14 @@ func _sync_tutorial() -> void:
 	_tutorial_overlay.skipped.connect(_on_tutorial_skipped)
 	_tutorial_overlay.target_clicked.connect(_on_tutorial_target_clicked)
 	_tutorial_overlay.call("setup", steps, _tutorial_rects(), UxState.tutorial_step, false)
+
+
+func _focus_overlay() -> void:
+	## Appel différé : l'écran ou l'overlay peut avoir quitté l'arbre entre-temps.
+	if not is_inside_tree() or overlay == null or not is_instance_valid(overlay):
+		return
+	if overlay is Control and (overlay as Control).is_inside_tree():
+		(overlay as Control).grab_focus()
 
 
 func _update_tutorial_rects() -> void:

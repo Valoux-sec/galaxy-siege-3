@@ -151,10 +151,9 @@ func _run() -> void:
 
 
 func _reset_preview_state() -> void:
-	## Golden images reproductibles : le rendu ne dépend ni de la langue ni des
-	## réglages audio persistés dans le profil local. Les deux appels sont sans
-	## écriture disque (`persist=false`, `apply_settings` ne sauvegarde pas).
-	Localizer._apply(Localizer.DEFAULT_LANGUAGE, false)
+	## Golden images reproductibles : la langue est fixée à l'anglais par
+	## `Localizer._ready()` (App.fixed_language) et les réglages audio sont
+	## remis par défaut sans écriture disque.
 	Audio.apply_settings({})
 
 

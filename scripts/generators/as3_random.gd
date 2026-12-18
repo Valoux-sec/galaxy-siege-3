@@ -77,13 +77,3 @@ func hash(value: int) -> int:
 	var unsigned := product & 0xFFFFFFFF
 	var signed := unsigned if unsigned < 0x80000000 else unsigned - 0x100000000
 	return int(((signed >> 6) & 0xFFFFFFFF) / 7493.0)
-
-
-## Crée une instance avec la variante A (modulo 2^32 immédiat).
-static func create_variant_a(seed_value: int = 0) -> AS3Random:
-	return AS3Random.new(seed_value, Variant.A)
-
-
-## Crée une instance avec la variante B (ToInt32 64 bits, défaut).
-static func create_variant_b(seed_value: int = 0) -> AS3Random:
-	return AS3Random.new(seed_value, Variant.B)

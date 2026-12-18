@@ -44,7 +44,7 @@ référence et les validations impossibles dans cet environnement.
 - écran final `winroom`, reset final persistant et validation `WINNER` ;
 - sauvegarde atomique, secours `.bak`, récupération persistante et lecture
   transactionnelle ;
-- routeur, transitions, retours menu/hangar/réglages et sélecteur EN/FR/RU ;
+- routeur, transitions, retours menu/hangar/réglages, sélecteurs EN/FR/RU (réglages, tutoriel) et locale système au premier lancement ;
 - 766 PNG et 62 MP3 intégrés aux données et aux exports ;
 - build Windows release autonome sans scripts de test, presets release
   Windows/AAB excluant tests et outils de développement.
@@ -68,7 +68,7 @@ référence et les validations impossibles dans cet environnement.
 
 - IAP, paquets de cristaux, publicité et classement Google Play absents ;
 - couverture EN/FR/RU partielle malgré le sélecteur fonctionnel ;
-- retour `winroom` au menu plutôt que fermeture des scènes ;
+- retour `winroom` au hangar plutôt que fermeture des scènes ;
 - terrain fBm, RNG AS3 (variante B), glow et rendu temporel du boss non
   comparés à une vidéo originale ; rayons et bras alignés AS3, faisceaux à
   oscillation lente proche des timelines ;
@@ -78,7 +78,7 @@ référence et les validations impossibles dans cet environnement.
 ## 5. Stabilité
 
 **Windows :** pas de crash observé pendant les lancements de validation, les
-captures et l'audit. Les **14 suites** passent (**3 744 contrôles**, 0 échec),
+captures et l'audit. Les **15 suites** passent (**4 077 contrôles**, 0 échec),
 l'audit des niveaux est propre (**128/128**, 1 408 contrôles) et la comparaison
 visuelle stricte donne **11/11** (`ok`/`rawOk`), dont 6 écarts connus bornés
 (coins vifs sur hangar, boutique, records, trophées et menu principal, plus
@@ -108,7 +108,7 @@ appareil n'a été connecté.
 | Projet entièrement revisité | **Oui**, rapports d'audit et comparaison |
 | Écarts importants traités ou documentés | **Oui** ; services Google Play et Android réel documentés |
 | 128 niveaux revérifiés | **Oui automatisé** (1 408 contrôles), pas manuellement |
-| Suites logiques | **14 suites, 3 744 contrôles, 0 échec** |
+| Suites logiques | **15 suites, 4 077 contrôles, 0 échec** |
 | Comparaison visuelle | **11/11**, `ok` et `rawOk`, 6 écarts connus bornés (hangar, boutique, records, trophées, menu principal, `level1`), garde-fou automatique |
 | Versions Windows/Android retestées | Windows **oui** (release 15 déc.) ; Android **statique seulement** |
 | Aucun défaut bloquant connu | **Aucun P0 Windows** ; Android inconnu |

@@ -669,14 +669,8 @@ func cleanup() -> void:
 	key_input = {"up": false, "down": false, "left": false, "right": false}
 
 
-func add_external_target(target: CombatTarget) -> void:
-	weapons.register_target(target)
-
-
 func screen_ship_position() -> Vector2:
 	return ship.screen_position(camera)
-
-
 
 
 func farm_extract() -> bool:

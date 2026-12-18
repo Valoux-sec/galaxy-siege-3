@@ -45,7 +45,6 @@ const ROW_COLOR := Color(0.86, 0.94, 1.0, 0.94)
 ## Note sur le classement Google Play (absent de l'APK reconstruit).
 const NOTE_POSITION := Vector2(120, 380)
 const NOTE_KEY := "UI_RECORDS_NOTE"
-const NOTE_WIDTH := 580.0
 const NOTE_SIZE := 11
 const NOTE_COLOR := Color(1.0, 0.72, 0.52, 0.9)
 

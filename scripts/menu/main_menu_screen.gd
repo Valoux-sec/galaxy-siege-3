@@ -213,19 +213,19 @@ func _on_continue_requested() -> void:
 func _on_settings_requested() -> void:
 	if _render_mode or state == null:
 		return
-	Router.goto("settings", {"state": state, "returnRoute": "main_menu"})
+	Router.goto("settings", {"state": state, "returnRoute": "main_menu", "savePath": _save_path})
 
 
 func _on_trophies_requested() -> void:
 	if _render_mode or state == null:
 		return
-	Router.goto("trophies", {"state": state})
+	Router.goto("trophies", {"state": state, "savePath": _save_path})
 
 
 func _on_records_requested() -> void:
 	if _render_mode or state == null:
 		return
-	Router.goto("records", {"state": state})
+	Router.goto("records", {"state": state, "savePath": _save_path})
 
 
 func handle_app_pause() -> void:

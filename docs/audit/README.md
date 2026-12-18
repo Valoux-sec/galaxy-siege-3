@@ -45,7 +45,7 @@ documentés.
 
 ## Contrôles automatiques
 
-- `python tools/check_counters.py` : compteurs des 14 suites alignés sur les
+- `python tools/check_counters.py` : compteurs des 15 suites alignés sur les
   rapports et les tableaux de `TECHNICAL.md` et de la comparaison ; les rapports
   publiés `docs/renders/farm/verify-report.json` et
   `docs/renders/screens/verify-report.json` sont comparés aux rapports des

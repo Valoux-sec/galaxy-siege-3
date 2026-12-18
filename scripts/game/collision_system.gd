@@ -40,21 +40,6 @@ static func segment_hits_target(start: Vector2, end: Vector2, target: CombatTarg
 		<= target.bounds + maxf(0.0, padding)
 
 
-static func segment_hits_ground(start: Vector2, end: Vector2, terrain: TerrainGenerator,
-		step: float = 10.0) -> bool:
-	if terrain == null:
-		return false
-	var distance := start.distance_to(end)
-	if distance <= 0.001:
-		return terrain.is_ground_world(end)
-	var samples := maxi(1, int(ceil(distance / step)))
-	for index in range(samples + 1):
-		var point := start.lerp(end, float(index) / float(samples))
-		if terrain.is_ground_world(point):
-			return true
-	return false
-
-
 static func segment_circle_entry(start: Vector2, end: Vector2, center: Vector2,
 		radius: float) -> Dictionary:
 	## Entrée d'un segment dans un disque. Renvoie `{"hit": bool, "point": ...}`

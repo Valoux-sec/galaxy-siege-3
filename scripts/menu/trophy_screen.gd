@@ -108,7 +108,7 @@ func _on_close_requested() -> void:
 		return
 	if state != null:
 		state.save_to_file(_save_path)
-	Router.goto("main_menu")
+	Router.goto("main_menu", {"state": state, "savePath": _save_path})
 
 
 func handle_back() -> bool:

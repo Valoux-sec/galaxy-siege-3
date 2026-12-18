@@ -95,9 +95,6 @@ const FUEL_TANK_DRAW_SIZE := Vector2(50.0, 48.0)
 # Les masques du verre sont des aplats : 256 px au plus suffisent pour un
 # réservoir dessiné sur ~50 px. Seul l'art source garde sa résolution 1024.
 const FUEL_TANK_MASK_MAX_SIZE := 256
-# Grand cadre fourni pour la jauge globale de carburant du HUD. Le PNG source
-# fait 864 x 1152 ; le HUD le réduit à 180 x 240 et remplit sa fenêtre interne.
-const FUEL_RESERVE_PATH := "res://assets/sprites/fuelreserve.png"
 const FUEL_TANK_ART_ROTATION := PI / 2.0
 const FUEL_TANK_LIQUID_COLOR := Color(0.49, 0.28, 0.13, 1.0)
 const FUEL_TANK_INTERIOR_COLOR := Color(0.035, 0.05, 0.075, 0.93)
@@ -357,7 +354,6 @@ static var _hd_turret_metrics_cache: Dictionary = {}
 static var _hd_sprite_textures: Dictionary = {}
 static var _hd_button_textures: Dictionary = {}
 static var _fuel_tanks: Dictionary = {}
-static var _fuel_reserve: Texture2D = null
 static var _shield_textures: Dictionary = {}
 static var _shield_texture_attempted: Dictionary = {}
 static var _protoshield_textures: Dictionary = {}
@@ -1415,17 +1411,6 @@ static func grabber_uses_wire(level: int) -> bool:
 	## Enfant `l` du taker niveau 1 : le fil n'existe qu'à ce niveau.
 	return level == 1
 
-
-static func fuel_reserve_art() -> Texture2D:
-	## Cadre de la jauge globale de carburant (`fuelreserve.png`). La texture
-	## reste en haute résolution : le HUD la dessine à 180 x 240 avec mipmaps.
-	if _fuel_reserve != null:
-		return _fuel_reserve
-	var image := _override_image(FUEL_RESERVE_PATH, false, true)
-	if image == null or image.is_empty():
-		return null
-	_fuel_reserve = ImageTexture.create_from_image(image)
-	return _fuel_reserve
 
 
 static func fuel_tank_art(level: int) -> Dictionary:

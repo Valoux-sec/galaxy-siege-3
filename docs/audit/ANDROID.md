@@ -5,7 +5,7 @@
 > Ne pas les publier sur Google Play ou ailleurs sans autorisation écrite des
 > ayants droit. Voir [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md).
 
-Version **0.10.0-step10**, état au **17 décembre 2026**. **Aucun test Android
+Version **0.10.0-step10**, état au **18 décembre 2026**. **Aucun test Android
 sur appareil ou émulateur n'a pu être exécuté.** Ce rapport distingue les
 contrôles statiques des artefacts présents localement des tests d'exécution,
 qui sont absents.
@@ -105,7 +105,7 @@ Google Play ; 1002 a servi à l'export antérieur).
 | `bundletool dump manifest` | `package="voidframe.apk"`, `versionCode=1001`, `versionName=0.10.0`, `screenOrientation="11"` (paysage utilisateur/capteur), `resizeableActivity="true"`, `configChanges=0x3ff4`, minSdk 24, targetSdk 36, `allowBackup=false` |
 | APK universel dérivé (`bundletool build-apks --mode=universal`) | `apksigner verify` : schémas v2 et v3 valides, 1 signataire ; `aapt` : `voidframe.apk`, versionCode 1001, versionName 0.10.0, `arm64-v8a` + `armeabi-v7a` |
 | Contenu embarqué (`assetPackInstallTime/assets`) | 133 scripts `.gdc`, 28/28 fichiers `Data` identiques aux sources ; aucun script de test, renderer ni `screen_layout_audit` |
-| Cadrage paysage (hors appareil) | Géométrie des zones cliquables (`--verify-ui-geometry`) : 69 contrôles, 0 échec ; cadrage mobile 20:9 (`--verify-screens`) : 238 contrôles, 0 échec |
+| Cadrage paysage (hors appareil) | Géométrie des zones cliquables (`--verify-ui-geometry`) : 69 contrôles, 0 échec ; cadrage mobile 20:9 (`--verify-screens`) : 398 contrôles, 0 échec |
 
 ### APK release universel précédent (package `voidframe.apk`) du 16 décembre 2026
 
@@ -159,9 +159,9 @@ largeur logique s'étend (1067 × 480) au lieu d'étirer l'image de 30 % ; le
 cadre de jeu 820 × 480 reste centré, le décor déborde dans les marges et le
 HUD s'ancre aux bords réels du stage. Sur bureau, la limite reste 8 % et
 l'ultra-large étend aussi la largeur logique sans étirement. Le cadrage
-mobile est contrôlé en headless par `--verify-screens` (238 contrôles, dont
+mobile est contrôlé en headless par `--verify-screens` (398 contrôles, dont
 « mobile 20:9 remplit toute la largeur » et « mobile 20:9 étend la largeur
-logique sans étirer »), `--verify-game` (946) et `--verify-farm` (163) ;
+logique sans étirer »), `--verify-game` (961) et `--verify-farm` (163) ;
 aucun appareil n'a permis de le voir en conditions réelles.
 
 ### Zones sûres Android du hangar
@@ -173,7 +173,7 @@ ne rapporte pas les coins arrondis : une garde latérale de 6 % du petit côté
 les protège quand le stage occupe toute la hauteur. Bureau, headless et
 tablette 4:3 (stage en bandes) gardent leur cadrage. La géométrie avec
 encoches et garde simulées est contrôlée en headless, dont 11 contrôles dans
-`--verify-hangar-ui` (351 contrôles) ; aucun appareil n'a permis de vérifier le
+`--verify-hangar-ui` (354 contrôles) ; aucun appareil n'a permis de vérifier le
 placement réel.
 
 `adb devices` (platform-tools) répond « List of devices attached » sans aucune

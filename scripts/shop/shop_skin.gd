@@ -100,16 +100,6 @@ static func draw_scroll_track(canvas, mouse_position: Vector2,
 	canvas.draw_rect(thumb, Color(0.35, 0.85, 0.78, 0.9), false, 1.0)
 
 
-static func scroll_to_track(y: float, scroll_offset: float, max_scroll_px: float,
-		track_rect: Rect2 = Rect2(), view_rect: Rect2 = Rect2()) -> float:
-	var track := track_rect if track_rect.size.x > 0.0 else GEOMETRY.scroll_track_rect()
-	var view := view_rect if view_rect.size.x > 0.0 else GEOMETRY.shop_view_rect()
-	var thumb := scroll_thumb_rect(scroll_offset, max_scroll_px, track, view)
-	var travel := maxf(1.0, track.size.y - thumb.size.y)
-	var ratio := clampf((y - track.position.y - thumb.size.y * 0.5) / travel, 0.0, 1.0)
-	return ratio * maxf(0.0, max_scroll_px)
-
-
 # --- Grille des cartes ------------------------------------------------------
 
 static func paint_shop(canvas, headers: Array, items: Array,
@@ -382,29 +372,6 @@ static func draw_inventory(canvas, inventory_rect: Rect2,
 		module_art_painter.call(canvas, module, rect.get_center(), 0.54)
 		if module.id == flash_id and flash_timer > 0.0:
 			canvas.draw_rect(rect.grow(1.0), Color(0.4, 1.0, 0.7, flash_timer), false, 2.0)
-
-
-static func draw_inventory_scroll(canvas, scroll_row: int,
-		max_row: int, offset: Vector2 = Vector2.ZERO,
-		inventory_prev_rect: Rect2 = Rect2(),
-		inventory_next_rect: Rect2 = Rect2()) -> void:
-	if max_row == 0:
-		return
-	var prev := inventory_prev_rect if inventory_prev_rect.size.x > 0.0 \
-		else GEOMETRY.inventory_prev_rect()
-	var next := inventory_next_rect if inventory_next_rect.size.x > 0.0 \
-		else GEOMETRY.inventory_next_rect()
-	for control in [[prev, "^", scroll_row > 0],
-			[next, "v", scroll_row < max_row]]:
-		var rect: Rect2 = control[0]
-		var enabled: bool = control[2]
-		canvas.draw_rect(rect, Color(0.09, 0.16, 0.2, 0.9), true)
-		canvas.draw_rect(rect, Color(0.32, 0.8, 0.72, 0.6 if enabled else 0.2), false, 1.0)
-		text(canvas, rect.position + Vector2(0, 13), str(control[1]), 9,
-			Color(0.8, 0.95, 0.9, 0.95 if enabled else 0.3), rect.size.x,
-			HORIZONTAL_ALIGNMENT_CENTER)
-	text(canvas, Vector2(32, 300) + offset, "%d / %d" % [scroll_row + 1, max_row + 1],
-		9, GEOMETRY.COLOR_MUTED, 120, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 static func draw_inventory_hint(canvas, hovered_module,

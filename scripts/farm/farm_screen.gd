@@ -462,7 +462,8 @@ func _key_at(position: Vector2) -> String:
 func _begin(position: Vector2) -> void:
 	if not is_inside_tree():
 		return
-	grab_focus()
+	if focus_mode != Control.FOCUS_NONE:
+		grab_focus()
 	mouse_position = position
 	_press = _key_at(position)
 	_update_hover()

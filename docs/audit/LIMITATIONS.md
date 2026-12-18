@@ -39,8 +39,10 @@ de transformer une absence de test en validation.
 
 12. IAP, paquets de cristaux, publicité récompensée et classement Google Play
     absents ; modules premium visibles mais non achetables.
-13. Couverture EN/FR/RU partielle malgré le sélecteur fonctionnel et l'overlay
-    `Data/ui_texts.json` (133 clés) : le hangar et l'atelier gardent des libellés
+13. Couverture EN/FR/RU partielle malgré les sélecteurs fonctionnels (réglages
+    et tutoriel), la locale système au premier lancement et les overlays
+    `Data/ui_texts.json` (133 clés) et `Data/ux_texts.json` (97 clés pour le
+    tutoriel et les infobulles) : le hangar et l'atelier gardent des libellés
     codés en dur. `--verify-screens` contrôle en revanche les écrans localisés
     (boutique, records, victoire, HUD, Faille, portail, pause) par leur vrai
     `_draw()` avec les textes réels EN/FR/RU, sans seuil élargi ni locale
@@ -49,7 +51,7 @@ de transformer une absence de test en validation.
     dans chaque langue (textes des écrans et, pour six libellés d'aide ou de
     repli non affichés aujourd'hui, leurs helpers de dessin réels ; détail
     dans `docs/TECHNICAL.md`).
-14. Le retour de `winroom` ouvre le menu au lieu de fermer les scènes ; le
+14. Le retour de `winroom` ouvre le hangar au lieu de fermer les scènes ; le
     reset final de la progression est bien appliqué et persisté.
 15. Intérieurs du boss, certaines frames, animations et timings ne sont pas
     comparés à une vidéo originale ; les rayons et le bras sont alignés sur

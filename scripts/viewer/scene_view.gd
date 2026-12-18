@@ -13,7 +13,6 @@ class_name SceneView
 ## - `fader` ignoré (voile de transition) ;
 ## - ancrage des MTextField (le texte n'est pas rendu à l'étape 1).
 
-const TEXT_COLOR := Color("#c86bd8")
 ## Le portrait du DescriptionFrame est extrait à gauche du panneau (x = -135
 ## depuis descFrame) alors que la fenêtre du cadre se trouve à x = -54.
 ## `noice` est le bruit de transition qui recouvre le portrait à l'apparition :

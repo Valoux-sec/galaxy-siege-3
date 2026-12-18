@@ -103,7 +103,7 @@ func _on_close_requested() -> void:
 		_reset_applied = state.reset_after_win()
 	if _reset_applied:
 		_persist_state()
-	Router.goto("hangar", {"state": state})
+	Router.goto("hangar", {"state": state, "savePath": _save_path})
 
 
 func handle_back() -> bool:

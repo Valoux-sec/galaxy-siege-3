@@ -337,7 +337,6 @@ scenes/game.tscn            route `game`
 Interfaces stables prévues pour l'étape 5 :
 
 - `CombatTarget.configure(id, position, bounds, hp, active, is_shooter, kind)` ;
-- `GameController.add_external_target(target)` pour enregistrer un ennemi ;
 - `WeaponSystem.register_target` / `clear_targets` ;
 - `ProjectileSystem.spawn_test_bullet` et
   `spawn_weapon_projectile` pour les tirs scriptés ;

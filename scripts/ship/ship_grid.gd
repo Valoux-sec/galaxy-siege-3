@@ -86,21 +86,6 @@ func place(id: String, cell: Vector2i, footprint: Vector2i = Vector2i.ONE,
 	return {"ok": true, "cells": check["cells"], "resolvedFootprint": check["resolvedFootprint"]}
 
 
-func move(id: String, cell: Vector2i, footprint: Vector2i, rotation: int,
-		allowed_rotations: Array = [0]) -> Dictionary:
-	if not placements.has(id):
-		return _failure("missing", "Module absent de la grille.")
-	var check := can_place(cell, footprint, rotation, id, allowed_rotations)
-	if not bool(check.get("ok", false)):
-		return check
-	placements[id]["cell"] = cell
-	placements[id]["footprint"] = footprint
-	placements[id]["rotation"] = normalize_rotation(rotation)
-	placements[id]["cells"] = check["cells"]
-	placements[id]["resolvedFootprint"] = check["resolvedFootprint"]
-	return {"ok": true, "cells": check["cells"], "resolvedFootprint": check["resolvedFootprint"]}
-
-
 func remove(id: String) -> bool:
 	if not placements.has(id):
 		return false

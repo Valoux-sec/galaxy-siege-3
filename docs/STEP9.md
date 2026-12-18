@@ -66,7 +66,7 @@ La liste détaillée, les priorités et les preuves figurent dans
 - niveaux 11–20 des armes désormais proposés, avec des valeurs calculées
   depuis le modèle AS3 à valider sur appareil ;
 - trophées enregistrés mais écran/raccordements incomplets ;
-- sélecteur de langue EN/FR/RU présent dans le menu et les réglages (depuis, uniquement dans les réglages) ;
+- sélecteur de langue EN/FR/RU présent dans le menu et les réglages (depuis, réglages, tutoriel et locale système) ;
   couverture des libellés encore partielle ;
 - plusieurs approximations graphiques et de trajectoires de boss ;
 - aucune vidéo de gameplay original fournie, donc timings, difficulté,

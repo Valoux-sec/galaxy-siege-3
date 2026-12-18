@@ -120,7 +120,7 @@ func _on_back_requested() -> void:
 		return
 	if state != null:
 		state.save_to_file(_save_path)
-	Router.goto("hangar", {"state": state})
+	Router.goto("hangar", {"state": state, "savePath": _save_path})
 
 
 func handle_back() -> bool:

@@ -1361,7 +1361,8 @@ func _pinned_tooltip_rect() -> Rect2:
 
 
 func _begin_press(position: Vector2) -> void:
-	grab_focus()
+	if is_inside_tree() and focus_mode != Control.FOCUS_NONE:
+		grab_focus()
 	mouse_position = position
 	mouse_inside = true
 	_update_hover(position)
@@ -1487,7 +1488,7 @@ func _update_hover(position: Vector2) -> void:
 			Audio.play_sfx(3)
 
 
-# --- Styles et textes (DesignSystem) ---------------------------------------
+# --- Styles et textes (HUD HD) ---------------------------------------------
 
 func module_hp_text(module: ShipModule) -> String:
 	## Valeur affichée dans la fiche : PV propres du module, sans bonus du

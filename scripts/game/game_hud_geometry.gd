@@ -143,7 +143,6 @@ const POINTER_DISTANCE_COLOR := Color(1, 0.76, 0.62, 0.82)
 const POINTER_MIN_DIRECTION_SQ := 0.001
 
 ## Panneau de fin (victoire comme défaite).
-const END_SCRIM := Rect2(0, 0, 820, 480)
 const END_SCRIM_COLOR := Color(0.015, 0.025, 0.045, 0.82)
 ## Titre : MTextField `title` de `win_panel` (375/101), pas la texture 5
 ## (`Pic_fill_black`), qui est un aplat noir et cachait tout le panneau.
@@ -194,8 +193,6 @@ const END_PANEL_BOTTOM_TRIM := 10.0
 const WIN_TIME_STEP := 1.0 / 60.0
 
 ## LevelCongrats / win_panel (objet 133 de l'APK).
-const WIN_PANEL_SCALE_X := 8.0
-const WIN_PANEL_SCALE_Y := 5.0
 const WIN_MODULE_SCALE := 0.8
 const WIN_MODULE_ROTATION := -PI / 2.0  # -90°
 
@@ -267,10 +264,6 @@ static func fuel_reserve_fill_rect(ratio: float) -> Rect2:
 
 static func back_rect() -> Rect2:
 	return UIGeometry.rect("gameHud", "BACK_RECT")
-
-
-static func win_panel_center() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_PANEL_CENTER")
 
 
 static func win_title_pos() -> Vector2:

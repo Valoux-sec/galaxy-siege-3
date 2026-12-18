@@ -1,7 +1,8 @@
 extends Control
 ## Surcouche de tutoriel guidé : assombrit l'écran, perce la zone à utiliser,
-## trace une flèche et affiche une carte courte avec Suivant / Passer.
-## Les boutons sont des Button natifs (thème, focus clavier, tactile).
+## trace une flèche et affiche une carte courte avec Suivant / Passer et un
+## bouton de langue EN/FR/RU. Les boutons sont des Button natifs (thème, focus
+## clavier, tactile).
 
 signal step_changed(index: int)
 signal finished
@@ -25,10 +26,13 @@ var _card_rect := Rect2()
 var _target_rect := Rect2()
 var _next_button: Button = null
 var _skip_button: Button = null
+var _language_button: Button = null
 
 
 func _ready() -> void:
 	_ensure_ready()
+	if not Engine.is_editor_hint() and not Localizer.language_changed.is_connected(_on_language_changed):
+		Localizer.language_changed.connect(_on_language_changed)
 	_refresh_texts()
 	_layout()
 	_focus_default()
@@ -81,14 +85,22 @@ func skip_button() -> Button:
 	return _skip_button
 
 
+func language_button() -> Button:
+	return _language_button
+
+
 func button_rects() -> Dictionary:
 	var next_rect := Rect2()
 	var skip_rect := Rect2()
+	var language_rect := Rect2()
 	if _next_button != null:
 		next_rect = Rect2(_next_button.position, _next_button.size)
 	if _skip_button != null:
 		skip_rect = Rect2(_skip_button.position, _skip_button.size)
-	return {"next": next_rect, "skip": skip_rect, "target": _target_rect, "card": _card_rect}
+	if _language_button != null:
+		language_rect = Rect2(_language_button.position, _language_button.size)
+	return {"next": next_rect, "skip": skip_rect, "language": language_rect,
+		"target": _target_rect, "card": _card_rect}
 
 
 func _ensure_buttons() -> void:
@@ -99,6 +111,11 @@ func _ensure_buttons() -> void:
 	_skip_button.add_theme_font_size_override("font_size", 8)
 	_skip_button.pressed.connect(_on_skip)
 	add_child(_skip_button)
+	_language_button = UX_THEME.make_button("", false, Vector2(140.0, 32.0))
+	_language_button.name = "LanguageButton"
+	_language_button.add_theme_font_size_override("font_size", 8)
+	_language_button.pressed.connect(_on_language)
+	add_child(_language_button)
 	_next_button = UX_THEME.make_button(UX_TEXTS.t("UX_TUT_NEXT"), true, Vector2(140.0, 32.0))
 	_next_button.name = "NextButton"
 	_next_button.add_theme_font_size_override("font_size", 9)
@@ -109,6 +126,8 @@ func _ensure_buttons() -> void:
 func _refresh_texts() -> void:
 	if _skip_button != null:
 		_skip_button.text = UX_TEXTS.t("UX_TUT_SKIP")
+	if _language_button != null:
+		_language_button.text = UX_TEXTS.format("UX_TUT_LANGUAGE", [_language_label()])
 	if _next_button == null:
 		return
 	var step := current_step()
@@ -144,6 +163,9 @@ func _layout() -> void:
 	_skip_button.size = Vector2(150.0, 26.0)
 	_next_button.position = _card_rect.position + Vector2(_card_rect.size.x - 152.0, _card_rect.size.y - 42.0)
 	_next_button.size = Vector2(140.0, 32.0)
+	if _language_button != null:
+		_language_button.position = _card_rect.position + Vector2(16.0, _card_rect.size.y - 42.0)
+		_language_button.size = Vector2(140.0, 32.0)
 
 
 func _process(delta: float) -> void:
@@ -291,6 +313,27 @@ func _focus_default() -> void:
 
 func _on_skip() -> void:
 	skipped.emit()
+
+
+func _language_label() -> String:
+	if Engine.is_editor_hint():
+		return "EN"
+	return Localizer.label()
+
+
+func _on_language() -> void:
+	## Change la langue sans quitter l'étape ni le tutoriel ; Localizer persiste
+	## le choix et émet `language_changed` pour rafraîcher l'écran.
+	var before := Localizer.language
+	Localizer.cycle_language()
+	if Localizer.language == before or not Localizer.language_changed.is_connected(_on_language_changed):
+		_refresh_texts()
+		queue_redraw()
+
+
+func _on_language_changed(_language: String) -> void:
+	_refresh_texts()
+	queue_redraw()
 
 
 func _on_target() -> void:

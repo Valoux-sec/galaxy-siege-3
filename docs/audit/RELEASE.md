@@ -37,16 +37,10 @@ Windows complètes, exclusions des tests et outils de développement) :
   - `--headless --quit-after 30` → code 0, données chargées, aucune erreur de
     script ; avertissement de sortie : 2 instances ObjectDB et 1 ressource
     (limite connue d'un lancement normal, sans incidence sur les tests).
-- **Contrôles en éditeur** : `tools/verify_all.sh` et les suites du
-  15 décembre 2026 donnent **14 suites, 3 495 contrôles, 0 échec** ; les suites
-  ciblées rejouées les 16 et 17 décembre 2026 (`--verify-progress`,
-  `--verify-crystal-return`, `--verify-hangar-ui` et `--verify-farm` le 16 ;
-  `--verify-game`, `--verify-audio` et `--verify-farm` le 17, puis
-  `--verify-screens` le 17 pour l'écran de chargement vidéo, et
-  `--verify-enemies` le 17 après la correction des faisceaux) portent le
-  total des rapports à **3 744 contrôles, 0 échec** (dont `--verify-game` à 946,
-  `--verify-screens` à 238 après les tests de navigation clavier/joypad et
-  `--verify-enemies` à 779) ;
+- **Contrôles en éditeur** : `tools/verify_all.sh` et toutes les suites
+  rejouées le 18 décembre 2026 donnent **15 suites, 4 077 contrôles, 0 échec**
+  (dont `--verify-game` à 961, `--verify-screens` à 398 et `--verify-enemies`
+  à 801) ;
   `--audit-levels` **128/128** (1 408 contrôles) ; comparaison visuelle stricte
   **11/11** (`ok`/`rawOk`, 6 écarts connus bornés dont les coins vifs sur
   hangar, boutique, records, trophées et menu principal, plus `level1`,
@@ -55,7 +49,7 @@ Windows complètes, exclusions des tests et outils de développement) :
   `python tools/check_counters.py` passent.
 - **Écran de chargement vidéo** : ajouté aux sources le 17 décembre 2026
   (`assets/video/loading.ogv` dérivé de `S:/loading.mp4`, splash Godot
-  désactivé, `--verify-screens` à 238 contrôles, capture source et passage au
+  désactivé, `--verify-screens` à 398 contrôles, capture source et passage au
   menu après 10 s vérifiés) ; il est dans le nouvel AAB release Reborn du
   17 décembre 2026 (versionCode 1004), mais pas encore dans `GalaxySiege3.exe`
   ni dans les APK présents. Le délai de secours ajouté ensuite dans
@@ -315,7 +309,7 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 17 décembre 2026** : 14 suites, 3 744 contrôles, 0 échec
+**État courant au 18 décembre 2026** : 15 suites, 4 077 contrôles, 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
 visuelle stricte 11/11 (`ok`/`rawOk`, 6 écarts connus bornés dont les coins vifs
 sur hangar, boutique, records, trophées et menu principal, plus `level1`) sans

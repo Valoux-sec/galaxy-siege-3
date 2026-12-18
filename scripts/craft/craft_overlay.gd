@@ -485,7 +485,8 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _begin_press(position: Vector2) -> void:
-	grab_focus()
+	if is_inside_tree() and focus_mode != Control.FOCUS_NONE:
+		grab_focus()
 	mouse_position = position
 	_down_key = _hit_key(position)
 	_update_hover()

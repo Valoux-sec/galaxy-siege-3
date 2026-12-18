@@ -351,10 +351,6 @@ func get_text(key: String, language: String = "default") -> String:
 	return value
 
 
-func has_ui_text_key(key: String) -> bool:
-	return _ui_text_keys.has(key)
-
-
 func ui_text_keys() -> PackedStringArray:
 	return _ui_text_keys.duplicate()
 

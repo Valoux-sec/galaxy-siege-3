@@ -39,6 +39,7 @@ docs/                         documentation et rapports de validation
 | --- | --- |
 | `App` | chemins, options CLI, chargement d'images/textures, version |
 | `DataStore` | chargement et validation des 12 fichiers JSON, puis fusion des overlays `texts_fr.json` et `ui_texts.json` |
+| `Localizer` | langue active EN/FR/RU, détection de la locale système au premier lancement, fichier `user://galaxy_siege_locale.json` |
 | `Audio` | bus musique/SFX, catalogue, transitions |
 | `Router` | route → `PackedScene`, transitions, historique borné à 32 |
 | `UxState` | état UX persistant (tutoriel du hangar), fichier `user://galaxy_siege_ux.json` |
@@ -168,8 +169,11 @@ Le splash Godot est désactivé (`boot_splash/show_image=false`, presets Android
 La refonte UX ajoute le tutoriel guidé du hangar (7 ou 8 étapes), les
 infobulles et les badges d'action. Le hangar reste le centre de commandement :
 Continuer y mène directement (ou le jeu si une récompense attend). Les textes
-vivent dans `Data/ux_texts.json` (96 clés EN/FR/RU) et l'état du tutoriel dans
-l'autoload `UxState`. Les infobulles et badges s'affichent au survol ou en jeu,
+vivent dans `Data/ux_texts.json` (97 clés EN/FR/RU) et l'état du tutoriel dans
+l'autoload `UxState`. Au premier lancement sans préférence enregistrée, la
+langue suit la locale du système (français ou russe, sinon anglais) ; le
+tutoriel propose aussi un bouton langue EN/FR/RU qui change les textes
+immédiatement sans quitter l'étape et persiste le choix. Les infobulles et badges s'affichent au survol ou en jeu,
 jamais en mode rendu : les captures de référence ne contiennent aucune infobulle
 ni badge. Dans le hangar, les compteurs du haut (carburant, capacité,
 modules/port, vaisseau, cristaux) sont agrandis et cliquables : un clic épingle
@@ -179,8 +183,8 @@ vaisseau garde l'amélioration. Les
 écrans reprennent les coins vifs du design system : les panneaux, chips et
 boutons du hangar et de la Faille, dont le bouton LANCER carré, n'ont aucun
 bord arrondi ; le tutoriel modal piège le focus. Captures avant/après :
-`docs/renders/ux/` (menu et hangar avant, tutoriel et infobulles du hangar
-après). En jeu, le compteur de cristaux, la jauge de carburant, le bouton rouge
+`docs/renders/ux/` (menu et hangar avant, tutoriel avec bouton langue et
+infobulles du hangar après). En jeu, le compteur de cristaux, la jauge de carburant, le bouton rouge
 d'extraction et le panneau de fin (campagne et Faille) sont aussi dessinés en
 vectoriel à coins vifs : panneaux rectangulaires à bordure et accents de coins,
 icônes polygonales, textes aux mêmes positions. Les informations affichées
@@ -214,7 +218,8 @@ La navigation clavier et joypad couvre le menu principal et l'écran de jeu :
   ou le stick gauche déplacent la sélection sur les rectangles courants
   (`continue`, `trophies`, `settings`, `info`, `records`) ; les voisins
   presque alignés sont écartés pour garder une direction lisible. Le sélecteur
-  de langue EN/FR/RU est uniquement dans les réglages. Entrée (y
+  de langue EN/FR/RU est dans les réglages et un bouton langue est dans le
+  tutoriel. Entrée (y
   compris pavé numérique), Espace ou A activent le bouton sélectionné. Le
   stick ne délivre qu'un cran par poussée (déclenchement à 0,55, réarmement
   sous 0,30). Alt+Entrée et F11 ne sont pas consommés et gardent leur rôle de
@@ -490,26 +495,27 @@ python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0
   --note "Référence mainMenu restaurée avant coins vifs et écarts connus bornés (18 décembre 2026)."
 ```
 
-Résultat de référence (rapports des 16 et 17 décembre 2026) : toutes les suites
+Résultat de référence (rapports du 18 décembre 2026) : toutes les suites
 passent, 0 échec.
 
 | suite | contrôles |
 | --- | ---: |
 | `--verify-ship` | 194 |
-| `--verify-hangar-ui` | 351 |
-| `--verify-game` | 946 |
+| `--verify-hangar-ui` | 354 |
+| `--verify-game` | 961 |
 | `--verify-farm` | 163 |
 | `--verify-progress` | 308 |
-| `--verify-screens` | 310 |
+| `--verify-screens` | 398 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 45 |
 | `--verify-map-nav` | 113 |
 | `--verify-crystal-return` | 271 |
 | `--verify-reward-recovery` | 64 |
+| `--verify-user-path` | 133 |
 | `--verify-audio` | 110 |
 | `--verify-enemies` | 801 |
 | `--verify-generators` | 93 |
-| **Total** | **3 838** |
+| **Total** | **4 077** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont écrits dans
@@ -682,11 +688,12 @@ Sans runner à jour, les deux commandes marchent avec l'éditeur :
   `docs/renders/viewer/` (non versionné) conserve les captures du jeu d'origine, et
   `docs/renders/godot/` leurs rendus statiques : ces deux jeux servent de
   référence de *design*, pas de non-régression.
-- Le rendu des golden images force la langue (`default`) et les réglages
-  audio par défaut (volumes à 1, activés) sans les persister, via
-  `_reset_preview_state()` dans `screens_renderer.gd`. Les références ne
-  dépendent donc ni de `user://galaxy_siege_locale.json` ni de
-  `user://galaxy_siege_audio.json`.
+- Les modes de test et de rendu (`--verify-*`, `--render-*`, laboratoires,
+  captures) forcent la langue `default` via `App.fixed_language` et
+  `Localizer._ready()`, sans la persister. Les réglages audio par défaut
+  (volumes à 1, activés) sont remis par `_reset_preview_state()` dans
+  `screens_renderer.gd`. Les références ne dépendent donc ni de
+  `user://galaxy_siege_locale.json` ni de `user://galaxy_siege_audio.json`.
 
 **Rendus de jeu.** `--render-game` produit les 30 captures de partie dans
 `docs/renders/game/` (délai maximal de 600 s), puis compare
@@ -721,8 +728,8 @@ seule capture fait échouer la passe (code de sortie 1) : la capture n'est pas
 déterministe, ou une référence n'a pas été copiée. `baseline/` doit contenir
 exactement les captures du rapport : supprimer la référence d'une capture
 retirée. Versionner ensemble les captures, `baseline/` et le rapport. La
-langue persistée s'applique aussi : un rendu hors français change les textes
-du HUD et casse la comparaison.
+Les rendus forcent la langue `default` sans la persister : les captures ne
+dépendent pas de `user://galaxy_siege_locale.json`.
 
 ### 4.3 Banc de performance de la Faille
 

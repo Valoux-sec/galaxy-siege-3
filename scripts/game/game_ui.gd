@@ -31,8 +31,6 @@ static var WIN_OK_RECT := GEOMETRY.win_ok_rect()
 ## Cible d'audit : les contrôles headless remplacent `self` pour enregistrer
 ## le vrai `_draw()` sans rendre d'image.
 var draw_target = null
-static var WIN_REWARD_BTN_LEFT := GEOMETRY.win_reward_btn_left()
-static var WIN_REWARD_BTN_RIGHT := GEOMETRY.win_reward_btn_right()
 static var WIN_REWARD_BTN_RECT_SIZE := GEOMETRY.win_reward_btn_rect_size()
 
 

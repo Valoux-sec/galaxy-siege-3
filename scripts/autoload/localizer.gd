@@ -12,21 +12,35 @@ const DEFAULT_LANGUAGE := "default"
 const SUPPORTED: Array[String] = ["default", "fr", "ru"]
 
 var language := DEFAULT_LANGUAGE
+## Chemin du fichier de langue : surchargeable par les tests sur un dossier isolé.
+var settings_path := SETTINGS_PATH
 
 
 func _ready() -> void:
-	if App.test_mode:
-		_apply(DEFAULT_LANGUAGE, false)
-		return
-	var stored := DEFAULT_LANGUAGE
-	if FileAccess.file_exists(SETTINGS_PATH):
-		var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
-		if file != null:
-			var parsed: Variant = JSON.parse_string(file.get_as_text())
-			file.close()
-			if typeof(parsed) == TYPE_DICTIONARY:
-				stored = str((parsed as Dictionary).get("language", DEFAULT_LANGUAGE))
-	_apply(stored, false)
+	_apply(startup_language(OS.get_locale(), App.test_mode or App.fixed_language), false)
+
+
+func startup_language(locale: String = "", fixed: bool = false) -> String:
+	## Langue au démarrage : anglais en mode test/rendu, sinon préférence
+	## enregistrée, sinon locale du système (FR/RU), sinon anglais.
+	if fixed:
+		return DEFAULT_LANGUAGE
+	var code := locale if not locale.is_empty() else OS.get_locale()
+	return initial_language(read_stored_language(), code)
+
+
+func read_stored_language(path: String = "") -> String:
+	var target := path if not path.is_empty() else settings_path
+	if target.is_empty() or not FileAccess.file_exists(target):
+		return ""
+	var file := FileAccess.open(target, FileAccess.READ)
+	if file == null:
+		return ""
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if typeof(parsed) == TYPE_DICTIONARY:
+		return str((parsed as Dictionary).get("language", ""))
+	return ""
 
 
 
@@ -58,14 +72,32 @@ func text(key: String) -> String:
 	return DataStore.get_text(key, language)
 
 
+static func initial_language(stored: String, locale: String = "") -> String:
+	## Choix enregistré prioritaire ; sinon langue du système (FR/RU), sinon EN.
+	if SUPPORTED.has(stored):
+		return stored
+	return language_for_locale(locale)
+
+
+static func language_for_locale(locale: String) -> String:
+	var code := locale.to_lower().substr(0, 2)
+	match code:
+		"fr":
+			return "fr"
+		"ru":
+			return "ru"
+		_:
+			return DEFAULT_LANGUAGE
+
+
 func _apply(value: String, persist: bool) -> bool:
 	var next := value if SUPPORTED.has(value) else DEFAULT_LANGUAGE
 	if not DataStore.set_active_language(next):
 		return false
 	var changed := language != next
 	language = next
-	if persist and not App.test_mode:
-		var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if persist and not App.test_mode and not settings_path.is_empty():
+		var file := FileAccess.open(settings_path, FileAccess.WRITE)
 		if file != null:
 			file.store_string(JSON.stringify({"language": language}) + "\n")
 			file.close()

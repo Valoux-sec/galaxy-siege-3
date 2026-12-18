@@ -5,7 +5,6 @@ extends RefCounted
 ## default (EN), fr, ru.
 
 const PATH := "res://Data/ux_texts.json"
-const LANGUAGES := ["default", "fr", "ru"]
 
 static var _entries: Dictionary = {}
 static var _loaded := false

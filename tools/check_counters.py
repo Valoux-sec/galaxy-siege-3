@@ -6,7 +6,7 @@ Usage : python tools/check_counters.py [--report-dir DOSSIER]
 Les valeurs lues dans docs/TECHNICAL.md et
 docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md doivent être égales aux
 compteurs de build/reports/**/*-report.json (ou du dossier GS3_REPORT_DIR /
---report-dir). Les deux totaux doivent être la somme des 14 suites. Le
+--report-dir). Les deux totaux doivent être la somme des 15 suites. Le
 contrôle ne modifie aucun fichier.
 
 Deux rapports n'utilisent pas la clé `checks` :
@@ -42,6 +42,7 @@ REPORTS = {
     "map-nav": ("progress/map-navigation-report.json", "checks"),
     "crystal-return": ("progress/crystal-return-report.json", "checks"),
     "reward-recovery": ("progress/reward-recovery-report.json", "checks"),
+    "user-path": ("progress/user-path-report.json", "checks"),
     "audio": ("audio/verify-report.json", "checks"),
     "enemies": ("enemies/verify-report.json", "checks"),
     "generators": ("generators/verify-report.json", "checked"),

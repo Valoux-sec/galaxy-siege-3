@@ -493,26 +493,6 @@ func upgrade_ship() -> Dictionary:
 		"modules": get_ship_modules().size(), "crystals": crystals}
 
 
-func is_ship_connected() -> bool:
-	## Diagnostic visuel uniquement : Hangar.shipIsWrong() ne l'utilise pas.
-	var ship_modules := get_ship_modules()
-	if ship_modules.size() <= 1:
-		return true
-	var occupied := grid.occupied_cells()
-	var start: Vector2i = ship_modules[0].cell
-	var seen := {start: true}
-	var queue: Array = [start]
-	while not queue.is_empty():
-		var current: Vector2i = queue.pop_front()
-		for value in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			var delta: Vector2i = value
-			var neighbor := current + delta
-			if occupied.has(neighbor) and not seen.has(neighbor):
-				seen[neighbor] = true
-				queue.append(neighbor)
-	return seen.size() >= ship_modules.size()
-
-
 func get_configuration() -> Dictionary:
 	var entries: Array = []
 	for module in get_ship_modules():
@@ -786,10 +766,6 @@ static func is_save_protected(path: String) -> bool:
 		_protected_saves.erase(key)
 		return false
 	return true
-
-
-static func protected_save_paths() -> Array:
-	return _protected_saves.keys()
 
 
 func _persist_recovered_profile(path: String) -> bool:

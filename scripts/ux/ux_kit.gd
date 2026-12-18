@@ -4,61 +4,17 @@ extends RefCounted
 ## horloge) pour des captures reproductibles.
 
 const HANGAR_ASSETS := preload("res://scripts/hangar/hangar_assets.gd")
-const DESIGN := preload("res://scripts/ui/design_system.gd")
 
-const BG_DEEP := Color("#05070d")
 const BG_PANEL := Color("#0a1220")
-const BG_PANEL_RAISED := Color("#0e1a2c")
 const BORDER := Color("#1d3a52")
-const BORDER_BRIGHT := Color("#2f6a86")
 const CYAN := Color("#00ffe1")
-const MAGENTA := Color("#ff4fd8")
 const AMBER := Color("#ffcc00")
 const GREEN := Color("#4fe3a1")
-const RED := Color("#ff5a6e")
 const TEXT := Color("#d8f3ff")
-const MUTED := Color("#7f9bb0")
-const DIM := Color("#7893a8")
-const CRYSTAL_R := Color("#ff6b7a")
-const CRYSTAL_G := Color("#5fe38f")
-const CRYSTAL_B := Color("#5aa8ff")
 
 
 static func font() -> Font:
 	return HANGAR_ASSETS.font()
-
-
-static func draw_backdrop(canvas: Control, accent: Color = CYAN, seed_value: int = 20261216) -> void:
-	var stage := Vector2(App.STAGE_SIZE)
-	canvas.draw_rect(Rect2(Vector2.ZERO, stage), BG_DEEP)
-	# Dégradé vertical en bandes discrètes (pas de shader).
-	for band in range(16):
-		var t := float(band) / 15.0
-		var color := Color(0.02 + 0.025 * t, 0.035 + 0.05 * t, 0.07 + 0.09 * t, 1.0)
-		canvas.draw_rect(Rect2(0.0, t * stage.y, stage.x, stage.y / 15.0 + 1.0), color)
-	# Nébuleuses très discrètes.
-	canvas.draw_circle(Vector2(120, 90), 150.0, Color(accent.r, accent.g, accent.b, 0.035))
-	canvas.draw_circle(Vector2(720, 380), 190.0, Color(0.35, 0.25, 0.85, 0.05))
-	canvas.draw_circle(Vector2(420, 470), 120.0, Color(0.95, 0.35, 0.65, 0.025))
-	# Étoiles déterministes.
-	var state := seed_value & 0x7fffffff
-	for index in range(84):
-		state = (state * 1103515245 + 12345) & 0x7fffffff
-		var x := float(state % 820)
-		state = (state * 1103515245 + 12345) & 0x7fffffff
-		var y := float(state % 480)
-		state = (state * 1103515245 + 12345) & 0x7fffffff
-		var brightness := 0.25 + float(state % 60) / 100.0
-		var radius := 0.6 + float(state % 3) * 0.35
-		canvas.draw_circle(Vector2(x, y), radius, Color(0.75, 0.9, 1.0, brightness))
-	# Planète d'horizon en bas à droite.
-	canvas.draw_circle(Vector2(760, 520), 170.0, Color(0.05, 0.12, 0.2, 0.9))
-	canvas.draw_arc(Vector2(760, 520), 170.0, PI * 1.05, PI * 1.95, 48, Color(accent.r, accent.g, accent.b, 0.25), 1.5, true)
-	canvas.draw_arc(Vector2(760, 520), 186.0, PI * 1.15, PI * 1.85, 48, Color(0.45, 0.65, 0.95, 0.16), 1.0, true)
-	# Lignes de repère horizontales très faibles.
-	for row in range(1, 6):
-		var y := float(row) * 80.0
-		canvas.draw_line(Vector2(0, y), Vector2(stage.x, y), Color(0.3, 0.6, 0.8, 0.035), 1.0)
 
 
 static func draw_panel(canvas: Control, rect: Rect2, fill: Color = BG_PANEL,
@@ -132,51 +88,6 @@ static func draw_wrapped(canvas: Control, text_font: Font, pos: Vector2, text: S
 	return y
 
 
-static func draw_bar(canvas: Control, rect: Rect2, ratio: float, color: Color,
-		bg: Color = Color(0.04, 0.08, 0.13, 0.95), progress_scale: float = 1.0) -> void:
-	var clamped := clampf(ratio, 0.0, 1.0) * clampf(progress_scale, 0.0, 1.0)
-	var radius := 0
-	var back := StyleBoxFlat.new()
-	back.bg_color = bg
-	back.border_color = Color(0.25, 0.42, 0.55, 0.55)
-	back.set_border_width_all(1)
-	back.set_corner_radius_all(radius)
-	back.anti_aliasing = true
-	canvas.draw_style_box(back, rect)
-	if clamped > 0.0:
-		var fill_width := maxf(2.0, (rect.size.x - 2.0) * clamped)
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = color
-		fill.set_corner_radius_all(radius)
-		fill.anti_aliasing = true
-		canvas.draw_style_box(fill, Rect2(rect.position + Vector2(1.0, 1.0),
-			Vector2(fill_width, rect.size.y - 2.0)))
-		canvas.draw_line(rect.position + Vector2(3.0, 2.0),
-			rect.position + Vector2(maxf(3.0, fill_width), 2.0),
-			Color(1, 1, 1, 0.28), 1.0)
-
-
-static func draw_icon(canvas: Control, kind: String, center: Vector2, radius: float, color: Color) -> void:
-	if kind == "back":
-		canvas.draw_line(center + Vector2(radius * 0.55, 0), center + Vector2(-radius * 0.45, 0), color, 2.0, true)
-		canvas.draw_line(center + Vector2(-radius * 0.45, 0), center + Vector2(0, -radius * 0.55), color, 2.0, true)
-		canvas.draw_line(center + Vector2(-radius * 0.45, 0), center + Vector2(0, radius * 0.55), color, 2.0, true)
-		return
-	if kind == "check":
-		canvas.draw_polyline(PackedVector2Array([
-			center + Vector2(-radius * 0.55, 0.0),
-			center + Vector2(-radius * 0.1, radius * 0.45),
-			center + Vector2(radius * 0.6, -radius * 0.45),
-		]), color, 2.0, true)
-		return
-	if kind == "lock":
-		canvas.draw_rect(Rect2(center + Vector2(-radius * 0.55, -radius * 0.1),
-			Vector2(radius * 1.1, radius * 0.85)), color, false, 1.5)
-		canvas.draw_arc(center + Vector2(0, -radius * 0.1), radius * 0.4, PI, TAU, 12, color, 1.5, true)
-		return
-	DESIGN._draw_hud_icon(canvas, kind, center, radius, color)
-
-
 static func draw_badge(canvas: Control, center: Vector2, text: String, color: Color = AMBER) -> void:
 	if text.is_empty():
 		return
@@ -185,24 +96,6 @@ static func draw_badge(canvas: Control, center: Vector2, text: String, color: Co
 	var text_font := font()
 	canvas.draw_string(text_font, center + Vector2(-8.0, 3.0), text,
 		HORIZONTAL_ALIGNMENT_CENTER, 16.0, 8, color)
-
-
-static func draw_check(canvas: Control, center: Vector2, radius: float, done: bool, color: Color) -> void:
-	canvas.draw_circle(center, radius, Color(0.04, 0.08, 0.13, 0.95), true, -1.0, true)
-	canvas.draw_arc(center, radius, 0.0, TAU, 24, color if done else DIM, 1.5, true)
-	if done:
-		draw_icon(canvas, "check", center, radius * 0.75, color)
-	else:
-		canvas.draw_circle(center, radius * 0.28, DIM)
-
-
-static func draw_chip(canvas: Control, rect: Rect2, icon: String, label: String,
-		value: String, accent: Color) -> void:
-	draw_panel(canvas, rect, Color(0.05, 0.09, 0.15, 0.95), Color(accent.r, accent.g, accent.b, 0.3), 8)
-	draw_icon(canvas, icon, rect.position + Vector2(18.0, rect.size.y / 2.0), 7.0, accent)
-	var text_font := font()
-	draw_text(canvas, text_font, rect.position + Vector2(32.0, 15.0), label, 7, MUTED, rect.size.x - 36.0)
-	draw_text(canvas, text_font, rect.position + Vector2(32.0, 30.0), value, 11, TEXT, rect.size.x - 36.0)
 
 
 static func tooltip_layout(anchor: Rect2, tip: Dictionary,

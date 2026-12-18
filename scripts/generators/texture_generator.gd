@@ -742,18 +742,3 @@ static func _add_part(layer: Image, part_name: String, frame: int) -> void:
 
 static func _dict(value: Variant) -> Dictionary:
 	return value if typeof(value) == TYPE_DICTIONARY else {}
-
-
-static func recolor_alien_part(texture: Texture2D, palette_seed: int,
-		border: int = 2) -> Image:
-	## aplyColorsToTexture(40/42, aliensColor, 2, ...) : les mains et cous du
-	## grand alien sont recolorés par niveau comme le corps.
-	if texture == null:
-		return null
-	var image := texture.get_image()
-	if image == null or image.is_empty():
-		return null
-	image = image.duplicate()
-	if image.is_compressed():
-		image.decompress()
-	return OPS.filter(image, PALETTES.alien(palette_seed), border)

@@ -168,9 +168,3 @@ static func _draw_arrows(overlay: Control, hover_key: String,
 		var rect := right_rect if right_rect.size.x > 0.0 else GEOMETRY.right_rect()
 		overlay.draw_circle(rect.get_center(),
 			GEOMETRY.HOVER_ARROW_RADIUS, GEOMETRY.HOVER_ARROW_COLOR)
-
-
-## Rendu de la poussière seule : utilisé par les tests qui veulent vérifier les
-## particules sans monter tout l'écran.
-static func draw_stars_only(overlay: Control, stars: Array) -> void:
-	_draw_stars(overlay, stars)

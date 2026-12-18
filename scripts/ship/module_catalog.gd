@@ -226,16 +226,6 @@ func level_data(type_id: int, level: int) -> Dictionary:
 	return _dict(_dict(data.get("levels", {})).get(str(level), {}))
 
 
-func is_premium(type_id: int) -> bool:
-	return bool(get_type(type_id).get("premium", false))
-
-
-
-
-
-
-
-
 func report() -> Dictionary:
 	return {
 		"ok": loaded and error.is_empty(),
