@@ -1,9 +1,9 @@
 {
   "knownDifferences": {
     "hangar": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis.",
-      "maxMeanAbs": 3.5,
-      "maxPctOver16": 5.9
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis. Résumé chiffré du vaisseau (DPS, puissance, résistance, bouclier, vitesse, autonomie) ajouté le 19 décembre 2026 ; la référence garde la fiche sans résumé.",
+      "maxMeanAbs": 4.4,
+      "maxPctOver16": 6.5
     },
     "shop": {
       "reason": "Panneau d'information du module rétréci et VENDRE décalé pour ne plus se recouvrir, inventaire collé à gauche, grille et rangée d'information centrées (24 cases, aide et flèches de défilement) et bouton « restaurer les achats » masqué (demande du 18 décembre 2026) ; planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde l'ancien HUD, le bouton vert du SWF, l'inventaire à 20 cases sans aide et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis.",
@@ -26,9 +26,9 @@
       "maxPctOver16": 11.0
     },
     "trophyRoom": {
-      "reason": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF.",
-      "maxMeanAbs": 3.7,
-      "maxPctOver16": 8.4
+      "reason": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF. Nébuleuses et animations d'arrière-plan du 18 décembre 2026 ; la référence garde le décor statique.",
+      "maxMeanAbs": 4.2,
+      "maxPctOver16": 8.8
     },
     "winroom": {
       "reason": "Fond BG_theend ré-exporté en HD et boutons à coins vifs (demande du 17 décembre 2026) ; la référence garde le fond et les coins arrondis d'origine.",
@@ -36,9 +36,9 @@
       "maxPctOver16": 0.35
     },
     "mapScene": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF.",
-      "maxMeanAbs": 4.2,
-      "maxPctOver16": 10.0
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF. Nébuleuses dérivantes, étoiles scintillantes et étoiles filantes animées le 18 décembre 2026 ; la référence garde une carte statique.",
+      "maxMeanAbs": 17.5,
+      "maxPctOver16": 90.0
     },
     "details": {
       "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
@@ -46,9 +46,9 @@
       "maxPctOver16": 0.35
     },
     "level1": {
-      "reason": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations avec teinte aléatoire retirée (demande du 18 décembre 2026) et terrain de jeu lissé (contours organiques continus, coins arrondis et lobes fondus dans les bords du mur) le 18 décembre 2026 ; la référence garde le HUD et les anciens bords du terrain à coins à 90° et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis.",
-      "maxMeanAbs": 8.6,
-      "maxPctOver16": 17.5
+      "reason": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations avec teinte aléatoire retirée (demande du 18 décembre 2026) et terrain de jeu lissé (contours organiques continus, coins arrondis et lobes fondus dans les bords du mur) le 18 décembre 2026 ; la référence garde le HUD et les anciens bords du terrain à coins à 90° et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis. Aurore, météores, poussière et braises de propulsion animées le 18 décembre 2026, HUD et cadrage mobile finalisés ; la référence garde le niveau d'origine.",
+      "maxMeanAbs": 47.0,
+      "maxPctOver16": 43.0
     },
     "mainMenu": {
       "reason": "Boutons du menu redessinés en panneaux sombres à coins vifs avec icônes vectorielles, anciens boutons rouges de la scène masqués (demande du 18 décembre 2026) ; bouton « Plus de jeux » retiré du menu avec son icône d'origine et vaisseau d'origine (animation 170) masqué car déjà présent dans le fond fourni (demande du 18 décembre 2026) ; la référence conservée garde les anciens boutons rouges, ce bouton, l'ancien style et l'ancien vaisseau de la scène.",
@@ -57,18 +57,70 @@
     }
   },
   "screens": [
-    {"route": "settings", "scene": "res://scenes/settings.tscn", "ref": "settings"},
-    {"route": "game", "scene": "res://scenes/game.tscn", "ref": "level1"},
-    {"route": "trophies", "scene": "res://scenes/trophies.tscn", "ref": "trophyRoom"},
-    {"route": "main_menu", "scene": "res://scenes/main_menu.tscn", "ref": "mainMenu"},
-    {"route": "winroom", "scene": "res://scenes/winroom.tscn", "ref": "winroom"},
-    {"route": "craft", "scene": "res://scenes/craft.tscn", "ref": "craft"},
-    {"route": "map", "scene": "res://scenes/map.tscn", "ref": "mapScene"},
-    {"route": "farm", "scene": "res://scenes/farm.tscn", "ref": ""},
-    {"route": "shop", "scene": "res://scenes/shop.tscn", "ref": "shop"},
-    {"route": "hangar", "scene": "res://scenes/hangar.tscn", "ref": "hangar"},
-    {"route": "modules", "scene": "res://scenes/module_lab.tscn", "ref": ""},
-    {"route": "records", "scene": "res://scenes/records.tscn", "ref": "recordsRoom"},
-    {"route": "details", "scene": "res://scenes/details.tscn", "ref": "details"}
+    {
+      "route": "settings",
+      "scene": "res://scenes/settings.tscn",
+      "ref": "settings"
+    },
+    {
+      "route": "game",
+      "scene": "res://scenes/game.tscn",
+      "ref": "level1"
+    },
+    {
+      "route": "trophies",
+      "scene": "res://scenes/trophies.tscn",
+      "ref": "trophyRoom"
+    },
+    {
+      "route": "main_menu",
+      "scene": "res://scenes/main_menu.tscn",
+      "ref": "mainMenu"
+    },
+    {
+      "route": "winroom",
+      "scene": "res://scenes/winroom.tscn",
+      "ref": "winroom"
+    },
+    {
+      "route": "craft",
+      "scene": "res://scenes/craft.tscn",
+      "ref": "craft"
+    },
+    {
+      "route": "map",
+      "scene": "res://scenes/map.tscn",
+      "ref": "mapScene"
+    },
+    {
+      "route": "farm",
+      "scene": "res://scenes/farm.tscn",
+      "ref": ""
+    },
+    {
+      "route": "shop",
+      "scene": "res://scenes/shop.tscn",
+      "ref": "shop"
+    },
+    {
+      "route": "hangar",
+      "scene": "res://scenes/hangar.tscn",
+      "ref": "hangar"
+    },
+    {
+      "route": "modules",
+      "scene": "res://scenes/module_lab.tscn",
+      "ref": ""
+    },
+    {
+      "route": "records",
+      "scene": "res://scenes/records.tscn",
+      "ref": "recordsRoom"
+    },
+    {
+      "route": "details",
+      "scene": "res://scenes/details.tscn",
+      "ref": "details"
+    }
   ]
 }

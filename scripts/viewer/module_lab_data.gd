@@ -2,28 +2,29 @@ class_name ModuleLabData
 extends RefCounted
 ## Données de l'atelier d'inspection des modules, partagées par la scène
 ## (`module_lab.gd`), le rendu (`module_lab_renderer.gd`) et les tests
-## (`module_lab_tests.gd`) : énumération des 17 types à leurs niveaux réels et
+## (`module_lab_tests.gd`) : énumération des 20 types à leurs niveaux réels et
 ## contrôle de l'art couche par couche.
 ##
 ## Le type 50 (artisané) n'a pas de niveaux au sens du catalogue : le jeu le
 ## fabrique avec `Module.getNew(50, R + G + B - 2)` et son art dépend des
-## statistiques. L'atelier montre ses dix premiers niveaux avec
+## statistiques. L'atelier montre ses vingt premiers niveaux avec
 ## `R = niveau, G = B = 1` ; au-delà, l'échelle de base sature (niveau 11) et
 ## seuls les détails changent avec les statistiques.
 
 const CRAFTED_TYPE := 50
-const MAX_LEVEL := 10
-const EXPECTED_TYPES := 17
-const EXPECTED_MODULES := 156
-## 459 : le lance-roquettes fourni garde le châssis de base, son boîtier sert
-## de sur-module qui tourne avec la roquette, puis la roquette chargée est à
-## l'échelle du module, avec la barre de PV : quatre couches par module.
-const EXPECTED_LAYERS := 459
+const MAX_LEVEL := 20
+const EXPECTED_TYPES := 20
+const EXPECTED_MODULES := 347
+## 1002 : 20 types, niveaux 1-20 (3 pour 55/57, 1 pour 56), 20 pour 50 ;
+## le lance-roquettes fourni garde quatre couches par module, les autres
+## modules trois couches (châssis, art, barre de PV).
+const EXPECTED_LAYERS := 1002
 
 
 static func build_rows(catalog: ModuleCatalog) -> Array:
-	## Une ligne par type, une colonne par niveau 1-10. Les niveaux qui
-	## n'existent pas (55 et 57 au-delà de 3) laissent la case vide.
+	## Une ligne par type, une colonne par niveau 1-20. Les niveaux qui
+	## n'existent pas (55 et 57 au-delà de 3, 56 au-delà de 1) laissent la
+	## case vide.
 	var rows: Array = []
 	if catalog == null or not catalog.loaded:
 		return rows
@@ -61,13 +62,12 @@ static func fill_row(row: Dictionary, ship_level: int = 1) -> Array:
 	var issues: Array = []
 	var count := 0
 	var slots: Array = row["slots"]
-	var chassis_level := maxi(1, ship_level)
 	for value in slots:
 		if typeof(value) != TYPE_DICTIONARY:
 			continue
 		var entry: Dictionary = value
 		var module: ShipModule = entry["module"]
-		var layers := HangarAssets.module_layers(module, chassis_level)
+		var layers := HangarAssets.module_layers(module, ship_level)
 		entry["layers"] = layers
 		count += layers.size()
 		if layers.is_empty():
@@ -85,13 +85,13 @@ static func fill_row(row: Dictionary, ship_level: int = 1) -> Array:
 
 
 static func state_ok(modules: int, layers: int, issues: Array) -> bool:
-	## Règle unique du contrôle : les 156 modules, les 459 couches et aucun
+	## Règle unique du contrôle : les 347 modules, les 1002 couches et aucun
 	## problème d'art. Partagée par `audit()` et par `ModuleLab.report()`.
 	return modules == EXPECTED_MODULES and layers == EXPECTED_LAYERS \
 		and issues.is_empty()
 
 
-static func audit(catalog: ModuleCatalog, ship_level: int = 1) -> Dictionary:
+static func audit(catalog: ModuleCatalog) -> Dictionary:
 	## Contrôle complet sans interface, utilisé par `--verify-modules`.
 	var rows := build_rows(catalog)
 	var issues: Array = []
@@ -99,7 +99,7 @@ static func audit(catalog: ModuleCatalog, ship_level: int = 1) -> Dictionary:
 	var layers := 0
 	var empty_types: Array = []
 	for row in rows:
-		issues.append_array(fill_row(row, ship_level))
+		issues.append_array(fill_row(row))
 		layers += int(row["layer_count"])
 		var levels: Array = row["levels"]
 		modules += levels.size()

@@ -151,7 +151,7 @@ func _test_recovery() -> void:
 func _test_single_choice() -> void:
 	var path := test_dir.path_join("single.json")
 	var profile := ShipState.create_default(catalog)
-	profile.unlocked_modules = [[5, 10], [10, 20], [15, 20], [20, 10], [25, 10], [30, 19], [40, 10], [55, 2], [56, 1], [57, 3]]
+	profile.unlocked_modules = [[5, 20], [10, 20], [15, 20], [20, 20], [25, 20], [30, 19], [40, 20], [55, 2], [56, 1], [57, 3]]
 	var game := _start_game(profile, path)
 	if game == null or game.controller == null:
 		return
@@ -195,7 +195,7 @@ func _test_single_choice() -> void:
 func _test_no_choice() -> void:
 	var path := test_dir.path_join("empty.json")
 	var profile := ShipState.create_default(catalog)
-	profile.unlocked_modules = [[5, 10], [10, 20], [15, 20], [20, 10], [25, 10], [30, 20], [40, 10], [55, 2], [56, 1], [57, 3]]
+	profile.unlocked_modules = [[5, 20], [10, 20], [15, 20], [20, 20], [25, 20], [30, 20], [40, 20], [55, 2], [56, 1], [57, 3]]
 	var game := _start_game(profile, path)
 	if game == null or game.controller == null:
 		return

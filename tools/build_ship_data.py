@@ -3,8 +3,8 @@
 
 Sources :
 - Data/modules.json : prix de départ, modèle de croissance, visuels, déblocages ;
-- docs/module_stats.json (variante B) : niveaux 1-10 (1-20 pour les armes
-  10/15/30) calculés par le portage AS3.
+- docs/module_stats.json (variante B) : niveaux 1-20 (38 pour le module 50)
+  calculés par le portage AS3.
 
 Le fichier produit est volontairement explicite sur son statut : seul le niveau 1
 est certain, les autres niveaux sont calculés et restent à confirmer sur appareil.
@@ -29,7 +29,7 @@ def main() -> None:
     stats = json.loads(STATS_PATH.read_text(encoding="utf-8"))
 
     type_ids = sorted(int(value) for value in modules["types"].keys())
-    expected = [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57]
+    expected = [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57, 60, 61, 62]
     if type_ids != expected:
         raise SystemExit(f"types inattendus : {type_ids}")
 
@@ -68,9 +68,9 @@ def main() -> None:
         "variant": "B",
         "calculated": True,
         "warning": (
-            "Niveau 1 certain. Niveaux 2-10 (et 11-20 pour les armes 10/15/30) "
-            "calculés avec la variante B du RNG AS3 (débordement uint) ; à "
-            "confirmer sur appareil."
+            "Niveau 1 certain. Niveaux 2-20 (38 pour le module 50) calculés "
+            "avec la variante B du RNG AS3 (débordement uint) ; à confirmer "
+            "sur appareil."
         ),
         "grid": {"width": 9, "height": 5, "cellPixels": 50, "portSizeDefault": 13,
                  "portSizeMax": 45},

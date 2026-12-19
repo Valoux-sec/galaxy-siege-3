@@ -8,6 +8,7 @@ extends Node
 ## Lancer : godot --headless --path . -- --verify-user-path
 
 const UX_TEXTS := preload("res://scripts/ux/ux_texts.gd")
+const CONTAINER_POPUP := preload("res://scripts/hangar/container_popup.gd")
 const TEST_ROOT := "user://user-path-test-%d"
 
 var checks := 0
@@ -55,6 +56,30 @@ func _path_of(screen: Variant) -> String:
 	if screen == null or not is_instance_valid(screen):
 		return ""
 	return str(screen.get("_save_path"))
+
+
+func _open_pending_containers(screen: Variant) -> void:
+	## Le popup modal des conteneurs bloque le hangar tant qu'ils ne sont pas
+	## ouverts ; le parcours les ouvre comme le joueur avant de continuer.
+	if screen == null or not is_instance_valid(screen):
+		return
+	if not screen.has_method("get_container_popup"):
+		return
+	var guard := 0
+	while guard < 64:
+		guard += 1
+		var popup = screen.call("get_container_popup")
+		if popup == null or not is_instance_valid(popup):
+			return
+		if not bool(popup.call("is_active")):
+			return
+		match str(popup.call("current_phase")):
+			"closed":
+				popup.call("_open")
+			"opening":
+				popup.call("_process", CONTAINER_POPUP.OPEN_DURATION)
+			"revealed", "error":
+				popup.call("_continue")
 
 
 func _saved_profile(path: String = "") -> ShipState:
@@ -311,7 +336,14 @@ func _walk_fresh_profile() -> void:
 	shop.call("_on_back_requested")
 	await _frames(2)
 	hangar = _route()
-	_check("boutique revient au hangar", _route_name() == "hangar", _route_name())
+	var all_shop_seen := true
+	for pair_value in state.unlocked_modules:
+		if typeof(pair_value) != TYPE_ARRAY or (pair_value as Array).size() < 2:
+			continue
+		if not UxState.is_shop_seen(int(pair_value[0]), int(pair_value[1])):
+			all_shop_seen = false
+	_check("boutique revient au hangar", _route_name() == "hangar"
+		and all_shop_seen, _route_name())
 	_check("retour boutique garde le chemin", _path_of(hangar) == save_path, _path_of(hangar))
 
 	hangar.call("_on_settings_requested")
@@ -394,6 +426,7 @@ func _walk_fresh_profile() -> void:
 		state != null and state.is_level_completed(0, 0)
 		and _saved_profile().is_level_completed(0, 0))
 	_check("hangar apres victoire garde le chemin", _path_of(hangar) == save_path, _path_of(hangar))
+	_open_pending_containers(hangar)
 	hangar.call("_on_launch_requested")
 	await _frames(2)
 	_check("relancer apres victoire ouvre la carte", _route_name() == "map", _route_name())
@@ -418,6 +451,7 @@ func _walk_fresh_profile() -> void:
 	_check("niveau suivant courant", state != null
 		and state.current_level == Vector2i(next_level, next_y),
 		str(state.current_level) if state != null else "sans etat")
+	_open_pending_containers(hangar)
 	hangar.call("_on_launch_requested")
 	await _frames(2)
 	game = _route()
@@ -447,6 +481,7 @@ func _walk_farm_and_annexes() -> void:
 		await _frames(2)
 		hangar = _route()
 	var hangar_state := _state_of(hangar)
+	_open_pending_containers(hangar)
 	var expected_level := hangar_state.current_level if hangar_state != null else Vector2i.ZERO
 	hangar.call("_on_farm_requested")
 	await _frames(2)
@@ -479,6 +514,7 @@ func _walk_farm_and_annexes() -> void:
 	await _frames(2)
 	hangar = _route()
 	_check("portail Faille revient au hangar", _route_name() == "hangar", _route_name())
+	_open_pending_containers(hangar)
 
 	state = _state_of(hangar)
 	if state != null:
@@ -499,6 +535,7 @@ func _walk_farm_and_annexes() -> void:
 	await _frames(2)
 	hangar = _route()
 	_check("atelier revient au hangar", _route_name() == "hangar", _route_name())
+	_open_pending_containers(hangar)
 	state = _state_of(hangar)
 	if state != null:
 		state.crystals = 999
@@ -517,6 +554,7 @@ func _walk_farm_and_annexes() -> void:
 	_check("reset reglages relance le tutoriel",
 		hangar.call("get_tutorial_overlay") != null)
 	hangar.call("_on_tutorial_skipped")
+	_open_pending_containers(hangar)
 
 	hangar.call("handle_back")
 	await _frames(2)
@@ -591,6 +629,7 @@ func _walk_pending_reward_recovery() -> void:
 	game.call("_claim_reward", 0)
 	await _frames(4)
 	var hangar := _route()
+	_open_pending_containers(hangar)
 	var after := _state_of(hangar)
 	_check("reprise de recompense revient au hangar", _route_name() == "hangar", _route_name())
 	_check("recompense reprise creditee une fois",
@@ -615,6 +654,7 @@ func _walk_final_level() -> void:
 	await _frames(2)
 	var hangar := _route()
 	_check("hangar final ouvert", _route_name() == "hangar")
+	_open_pending_containers(hangar)
 	hangar.call("_on_launch_requested")
 	await _frames(2)
 	var game := _route()
@@ -646,5 +686,6 @@ func _walk_final_level() -> void:
 	await _frames(2)
 	hangar = _route()
 	_check("winroom revient au hangar", _route_name() == "hangar", _route_name())
+	_open_pending_containers(hangar)
 	_check("hangar apres reset garde le chemin", _path_of(hangar) == final_path,
 		_path_of(hangar))

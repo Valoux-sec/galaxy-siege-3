@@ -64,11 +64,18 @@ var _time := 0.0
 ## la carte ne se redessine plus à chaque image quand rien ne bouge, seulement
 ## pendant un glissement, son élan ou un changement de frame animée.
 var _last_animation_frame := -1
-const ANIMATION_FRAME_RATE := 8.0
+## 24 images/s : les étoiles filantes, les orbites et les éclats de liens
+## restent fluides sans redessiner toute la carte à 60 Hz.
+const ANIMATION_FRAME_RATE := 24.0
 var _panning := false
 var _pan_last := Vector2.ZERO
 var _pan_velocity := Vector2.ZERO
 var _last_motion := 0.0
+## Bouton de l'overlay ciblé par Tab / les goupilles / la manette.
+var _button_focus := ""
+## Stick gauche de la manette : direction déjà traitée pour ne pas répéter.
+var _stick_axes := Vector2.ZERO
+var _stick_direction := Vector2i.ZERO
 ## Position de repos de la vue sur la planète courante.
 var _home_offset := Vector2.ZERO
 ## Dernière planète décrite : le cadre de description reste rempli pendant
@@ -111,7 +118,14 @@ func _ready() -> void:
 		hover_key = ""
 		queue_redraw())
 	apply_stage_layout(Vector2(App.STAGE_SIZE))
+	if not Engine.is_editor_hint() and not Localizer.language_changed.is_connected(
+			_on_language_changed):
+		Localizer.language_changed.connect(_on_language_changed)
 	set_process(true)
+	queue_redraw()
+
+
+func _on_language_changed(_language: String) -> void:
 	queue_redraw()
 
 
@@ -340,10 +354,14 @@ func _clamp_view() -> void:
 # --- Dessin -----------------------------------------------------------------
 
 func _draw() -> void:
+	var visibility := button_visibility()
+	if not _button_focus.is_empty() and not bool(visibility.get(_button_focus, false)):
+		_button_focus = ""
 	SKIN.draw(self, model, state, view_offset, hover_key, mouse_position,
 		mouse_inside, _time, selected_node(), described_node(),
 		center_offset, stage_size,
-		{"ok": ok_rect(), "info": info_rect(), "cancel": cancel_rect()})
+		{"ok": ok_rect(), "info": info_rect(), "cancel": cancel_rect()},
+		_button_focus)
 
 
 func button_visibility() -> Dictionary:
@@ -427,7 +445,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventKey:
 		var key := event as InputEventKey
-		if not key.pressed or key.echo:
+		if not key.pressed or key.echo or key.alt_pressed:
 			return
 		# Seules les touches traitées sont consommées : F11 et Alt+Entrée
 		# (plein écran, `main.gd`) doivent continuer à passer.
@@ -437,18 +455,76 @@ func _gui_input(event: InputEvent) -> void:
 				Audio.play_sfx(2)
 				_cancel()
 			KEY_LEFT:
+				_button_focus = ""
 				_scroll_continuous(-KEY_SCROLL_SPEED)
+				_select_neighbor_column(-1)
 			KEY_RIGHT:
+				_button_focus = ""
 				_scroll_continuous(KEY_SCROLL_SPEED)
-			KEY_UP:
+				_select_neighbor_column(1)
+			KEY_A, KEY_G:
+				_button_focus = ""
+				_select_neighbor_column(-1)
+			KEY_D:
+				_button_focus = ""
+				_select_neighbor_column(1)
+			KEY_UP, KEY_W, KEY_H:
+				_button_focus = ""
 				_select_vertical(-1)
-			KEY_DOWN:
+			KEY_DOWN, KEY_S, KEY_B:
+				_button_focus = ""
 				_select_vertical(1)
-			KEY_ENTER, KEY_KP_ENTER:
-				_confirm()
+			KEY_TAB:
+				_cycle_button_focus(-1 if key.shift_pressed else 1)
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+				if _button_focus.is_empty():
+					_confirm()
+				else:
+					_activate_button(_button_focus)
 			_:
 				handled = false
 		if handled:
+			accept_event()
+	elif event is InputEventJoypadButton:
+		var button := event as InputEventJoypadButton
+		if not button.pressed:
+			return
+		var handled := true
+		match button.button_index:
+			JOY_BUTTON_DPAD_LEFT:
+				_button_focus = ""
+				_select_neighbor_column(-1)
+			JOY_BUTTON_DPAD_RIGHT:
+				_button_focus = ""
+				_select_neighbor_column(1)
+			JOY_BUTTON_DPAD_UP:
+				_button_focus = ""
+				_select_vertical(-1)
+			JOY_BUTTON_DPAD_DOWN:
+				_button_focus = ""
+				_select_vertical(1)
+			JOY_BUTTON_A:
+				if _button_focus.is_empty():
+					_confirm()
+				else:
+					_activate_button(_button_focus)
+			JOY_BUTTON_B:
+				Audio.play_sfx(2)
+				_cancel()
+			JOY_BUTTON_LEFT_SHOULDER:
+				_cycle_button_focus(-1)
+			JOY_BUTTON_RIGHT_SHOULDER:
+				_cycle_button_focus(1)
+			JOY_BUTTON_Y:
+				_activate_button("info")
+			_:
+				handled = false
+		if handled:
+			accept_event()
+	elif event is InputEventJoypadMotion:
+		var motion := event as InputEventJoypadMotion
+		if motion.axis == JOY_AXIS_LEFT_X or motion.axis == JOY_AXIS_LEFT_Y:
+			_handle_stick_motion(motion)
 			accept_event()
 
 
@@ -459,16 +535,20 @@ func _begin_press(position: Vector2) -> void:
 	var visible_buttons := button_visibility()
 	if bool(visible_buttons["ok"]) and ok_rect().has_point(position):
 		_press_key = "ok"
+		_button_focus = "ok"
 		Audio.play_sfx(2)
 		return
 	if bool(visible_buttons["info"]) and info_rect().has_point(position):
 		_press_key = "info"
+		_button_focus = "info"
 		Audio.play_sfx(2)
 		return
 	if bool(visible_buttons["cancel"]) and cancel_rect().has_point(position):
 		_press_key = "cancel"
+		_button_focus = "cancel"
 		Audio.play_sfx(2)
 		return
+	_button_focus = ""
 	var node := _node_at_point(position)
 	if not node.is_empty():
 		# La sélection se fait au relâchement : un glissement amorcé sur une
@@ -557,6 +637,123 @@ func _window_mid() -> Dictionary:
 	return best
 
 
+func _visible_button_keys() -> Array:
+	var visible := button_visibility()
+	var keys: Array = []
+	for key in ["info", "ok", "cancel"]:
+		if bool(visible.get(key, false)):
+			keys.append(key)
+	return keys
+
+
+func _cycle_button_focus(direction: int) -> void:
+	## Tab / goupilles / Shift+Tab : cycle entre les boutons visibles, puis
+	## revient à la carte quand aucun bouton n'est ciblé.
+	var keys := _visible_button_keys()
+	if keys.is_empty():
+		_button_focus = ""
+		return
+	var index := keys.find(_button_focus)
+	if index < 0:
+		_button_focus = str(keys[0] if direction > 0 else keys[keys.size() - 1])
+	else:
+		_button_focus = str(keys[posmod(index + direction, keys.size())])
+	Audio.play_sfx(3)
+	queue_redraw()
+
+
+func _activate_button(key: String) -> void:
+	if not _visible_button_keys().has(key):
+		_button_focus = ""
+		return
+	match key:
+		"info":
+			var node := selected_node()
+			if not node.is_empty():
+				Audio.play_sfx(2)
+				details_requested.emit(int(node["level"]), int(node["yLevel"]))
+		"ok":
+			_confirm()
+		"cancel":
+			Audio.play_sfx(2)
+			_cancel()
+
+
+func _select_neighbor_column(direction: int) -> void:
+	## Multi-colonnes cohérent : choisit la planète la plus proche en hauteur
+	## dans la colonne voisine, puis garde la sélection visible à l'écran.
+	var node := selected_node()
+	if node.is_empty():
+		node = _window_mid()
+	if node.is_empty():
+		_choose_default()
+		node = selected_node()
+	if node.is_empty():
+		return
+	var target_level := int(node["level"]) + direction
+	if target_level < 0 or target_level >= MapModel.TOTAL_LEVELS:
+		return
+	var best := {}
+	var best_score := INF
+	for value in model.get("nodes", []):
+		var candidate: Dictionary = value
+		if int(candidate["level"]) != target_level:
+			continue
+		var score := absf(float(candidate["y"]) - float(node["y"]))
+		if not bool(candidate["isMid"]):
+			score += 1.0
+		if score < best_score:
+			best_score = score
+			best = candidate
+	if best.is_empty():
+		return
+	_select(best)
+	_ensure_selected_visible()
+	Audio.play_sfx(3)
+	queue_redraw()
+
+
+func _ensure_selected_visible() -> void:
+	var node := selected_node()
+	if node.is_empty():
+		return
+	var before := _scroll_position()
+	var point := Vector2(float(node["x"]), float(node["y"])) + view_offset + center_offset
+	var margin_x := 30.0
+	var max_x := maxf(margin_x, stage_size.x - margin_x)
+	if point.x < margin_x:
+		view_offset.x += margin_x - point.x
+	elif point.x > max_x:
+		view_offset.x -= point.x - max_x
+	if point.y < 40.0:
+		view_offset.y += 40.0 - point.y
+	elif point.y > 440.0:
+		view_offset.y -= point.y - 440.0
+	_clamp_view()
+	_advance_grid_shift(before)
+
+
+func _handle_stick_motion(motion: InputEventJoypadMotion) -> void:
+	if motion.axis == JOY_AXIS_LEFT_X:
+		_stick_axes.x = motion.axis_value
+	else:
+		_stick_axes.y = motion.axis_value
+	var direction := Vector2i.ZERO
+	if absf(_stick_axes.x) >= 0.5:
+		direction.x = 1 if _stick_axes.x > 0.0 else -1
+	if absf(_stick_axes.y) >= 0.5:
+		direction.y = 1 if _stick_axes.y > 0.0 else -1
+	if direction == _stick_direction:
+		return
+	_stick_direction = direction
+	if direction.x != 0:
+		_button_focus = ""
+		_select_neighbor_column(direction.x)
+	elif direction.y != 0:
+		_button_focus = ""
+		_select_vertical(direction.y)
+
+
 func _select_vertical(direction: int) -> void:
 	## Flèches haut/bas : planète la plus proche dans la colonne sélectionnée, pour
 	## parcourir la carte sans souris (les flèches gauche/droite changent de
@@ -605,6 +802,7 @@ func _confirm() -> void:
 
 
 func _cancel() -> void:
+	_button_focus = ""
 	# Esc ramène d'abord la vue sur la planète courante, puis sort au second
 	# appui. Le recentrage est explicite : un simple relâchement de glissement
 	# ne déplace plus la carte.

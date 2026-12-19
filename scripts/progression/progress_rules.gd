@@ -11,18 +11,18 @@ extends RefCounted
 ## - Acceptor.as : revente à floor(prix / 2 + 0,6) ;
 ## - Hangar.as / Resource.as : port, ingénieurs, conteneurs et cristaux R/G/B.
 ##
-## Le catalogue Godot contient les niveaux 1 à 20 des armes 10/15/30, plafond
-## d'AwardRecord.as, et les niveaux 1 à 10 des autres types. Les statistiques
-## des niveaux 11 à 20 sont calculées avec le même modèle de croissance AS3
-## (variante B) ; ce sont des valeurs calculées, pas observées.
+## Le catalogue Godot contient les niveaux 1 à 20 des modules standards et des
+## nouvelles armes 60/61/62, et jusqu'au niveau 38 pour le module fabriqué 50.
+## Les statistiques des niveaux 11 à 20 sont calculées avec le même modèle de
+## croissance AS3 (variante B) ; ce sont des valeurs calculées, pas observées.
 
 const FINAL_LEVEL := 127
 const MAX_PORT_SIZE := 45
 const CATALOG_MAX_LEVEL := 20
-const GRABBER_MAX_LEVEL := 10
+const GRABBER_MAX_LEVEL := 20
 
 ## Équilibrage de progression (écarts volontaires, pas des valeurs de l'APK) :
-## grappin proposé dès la première victoire, jusqu'au niveau 10 du catalogue,
+## grappin proposé dès la première victoire, jusqu'au niveau 20 du catalogue,
 ## une victoire sur deux ; récompense de victoire environ ×1,6.
 const GRABBER_TYPE := 25
 const GRABBER_FORTUNE := 0.5
@@ -35,21 +35,25 @@ const REWARD_SPREAD := 8
 const ALIENGUN_TYPE := 35
 
 ## AwardRecord.as, dans l'ordre exact du tableau `all`, avec un équilibrage
-## volontaire du grappin : le catalogue contient ses niveaux 1 à 10 et, à la
+## volontaire du grappin : le catalogue contient ses niveaux 1 à 20 et, à la
 ## première victoire d'un niveau sur deux, `auto_unlock_grabber` débloque le
 ## niveau suivant sans consommer une des deux propositions aléatoires.
+## Les nouvelles armes 60/61/62 apparaissent tard (minLimit 60/80/100).
 const AWARDS := [
-	{"type": 5, "maxLevel": 10, "minLimit": 0, "fortune": 0.5},
+	{"type": 5, "maxLevel": 20, "minLimit": 0, "fortune": 0.5},
 	{"type": GRABBER_TYPE, "maxLevel": GRABBER_MAX_LEVEL, "minLimit": 0,
 		"fortune": GRABBER_FORTUNE},
 	{"type": 15, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
 	{"type": 10, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
 	{"type": 30, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
-	{"type": 20, "maxLevel": 10, "minLimit": -2, "fortune": 1.0},
-	{"type": 40, "maxLevel": 10, "minLimit": 40, "fortune": 0.3},
+	{"type": 20, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
+	{"type": 40, "maxLevel": 20, "minLimit": 40, "fortune": 0.3},
 	{"type": 55, "maxLevel": 2, "minLimit": 9, "fortune": 0.1},
 	{"type": 57, "maxLevel": 3, "minLimit": 7, "fortune": 0.1},
 	{"type": 56, "maxLevel": 1, "minLimit": 11, "fortune": 0.1},
+	{"type": 60, "maxLevel": 20, "minLimit": 60, "fortune": 0.8},
+	{"type": 61, "maxLevel": 20, "minLimit": 80, "fortune": 0.7},
+	{"type": 62, "maxLevel": 20, "minLimit": 100, "fortune": 0.6},
 ]
 
 

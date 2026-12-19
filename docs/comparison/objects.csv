@@ -85,7 +85,7 @@ notify,UI/tutoriel,partiel,TrophyOverlay / Notify,"Notification animée de troph
 nuclear,Boss,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 nuclear2,Boss,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 particleG,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-pauseLabel,UI/tutoriel,absent,aucun,"Écran pauseLabel original non reproduit ; retour direct au hangar ; pause minimale custom (PAUSE / CONTINUE / BACK) affichée après mise en arrière-plan."
+pauseLabel,UI/tutoriel,absent,aucun,Pas de menu de pause original ; retour direct au hangar ; pause minimale custom (PAUSE / CONTINUE / BACK) affichée après mise en arrière-plan.
 pointer_bad,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 pointer_good,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
 port_a,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.

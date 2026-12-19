@@ -5,6 +5,7 @@ extends Node
 ## Lancer : godot --headless --path . -- --verify-map-nav
 
 const TEST_ROOT := "user://map-navigation-test-%d"
+const MAP_SKIN := preload("res://scripts/progression/map_skin.gd")
 
 var checks := 0
 var failures: Array[String] = []
@@ -42,6 +43,7 @@ func _run() -> void:
 		await _test_map_edges()
 		await _test_cancel_button()
 		await _test_info_button()
+		_test_map_background()
 	await _finish()
 
 
@@ -720,6 +722,52 @@ func _test_info_button() -> void:
 			back_overlay != null
 			and back_overlay.view_offset.distance_to(before_offset) <= 0.5,
 			str(back_overlay.view_offset) if back_overlay != null else "sans carte")
+
+
+func _test_map_background() -> void:
+	var start_level := MAP_SKIN.background_level_at(Vector2.ZERO, Vector2.ZERO)
+	var end_level := MAP_SKIN.background_level_at(Vector2(-MapModel.MAP_WIDTH, 0), Vector2.ZERO)
+	_check("fond de carte : niveau au centre au départ",
+		start_level >= 0.0 and start_level <= 0.5, str(start_level))
+	_check("fond de carte : niveau au centre en fin de carte",
+		end_level >= 126.5, str(end_level))
+	var boundary_level := MAP_SKIN.background_level_at(
+		Vector2(-32.0 * MapModel.X_STEP, 0), Vector2.ZERO)
+	_check("fond de carte : niveau 32 à la frontière de secteur",
+		absf(boundary_level - 32.0) <= 0.01, str(boundary_level))
+	var start_state := MAP_SKIN.background_state_at(0.0)
+	var mid_state := MAP_SKIN.background_state_at(47.0)
+	_check("fond de carte : ambiance différente selon le secteur",
+		int(start_state["zoneA"]) == 0 and int(mid_state["zoneA"]) == 2
+		and (start_state["accentA"] as Color) != (mid_state["accentA"] as Color),
+		"%d / %d" % [int(start_state["zoneA"]), int(mid_state["zoneA"])])
+	var blend_state := MAP_SKIN.background_state_at(31.5)
+	_check("fond de carte : fondu entre deux secteurs",
+		int(blend_state["zoneA"]) == 1 and int(blend_state["zoneB"]) == 2
+		and float(blend_state["blend"]) > 0.0 and float(blend_state["blend"]) < 1.0,
+		"%s" % str(blend_state["blend"]))
+	_check("fond de carte : nébuleuses distinctes par secteur",
+		int(start_state["nebulaA"]) != int(mid_state["nebulaA"])
+		and int(start_state["accentNebulaA"]) != int(start_state["nebulaA"]))
+	_check("fond de carte : teintes principales variées",
+		(start_state["primaryA"] as Color) != (mid_state["primaryA"] as Color))
+	var twinkle_a := MAP_SKIN.map_star_twinkle(1.0, 3, 1.4)
+	var twinkle_b := MAP_SKIN.map_star_twinkle(2.5, 3, 1.4)
+	_check("fond de carte : étoiles scintillantes animées",
+		twinkle_a >= 0.0 and twinkle_a <= 1.0
+		and twinkle_b >= 0.0 and twinkle_b <= 1.0
+		and not is_equal_approx(twinkle_a, twinkle_b)
+		and MAP_SKIN.map_star_twinkle(1.0, 3, 1.4) == twinkle_a)
+	var streak_rest := MAP_SKIN.shooting_star_state(0.0, 0)
+	var streak_active := MAP_SKIN.shooting_star_state(6.0, 0)
+	_check("fond de carte : étoiles filantes par cycle",
+		not bool(streak_rest["active"]) and bool(streak_active["active"])
+		and float(streak_active["progress"]) > 0.0
+		and float(streak_active["progress"]) <= 1.0
+		and streak_active == MAP_SKIN.shooting_star_state(6.0, 0),
+		"%s / %s" % [str(streak_rest["active"]), str(streak_active["active"])])
+	_check("fond de carte : animation fluide à 24 images/s",
+		MapOverlay.ANIMATION_FRAME_RATE >= 24.0, str(MapOverlay.ANIMATION_FRAME_RATE))
 
 
 func _set_column(overlay: MapOverlay, column: int) -> void:

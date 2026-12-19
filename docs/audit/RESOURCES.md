@@ -13,9 +13,9 @@ Version **0.10.0-step10**. Sources : `Data/*.json`, `assets/`, inventaire
 | Symboles | 289 | registre chargé |
 | Objets | 127 | registre chargé |
 | Animations utilisées | 156 | références résolues |
-| Sons / musiques MP3 | 62 | 18 musiques + 44 effets |
+| Sons / musiques MP3 | 65 | 18 musiques + 47 effets |
 | Polices TTF | 2 définitions, 1 d'exécution | `Data/fonts.json` ; la police d'exécution est `DaysOne-Regular.ttf` (OFL, accents français), `172_Days.ttf` reste copiée comme référence d'inventaire |
-| Modules | 17 types | catalogue chargé |
+| Modules | 20 types | catalogue chargé |
 
 Les 766 PNG sont copiés vers `assets/sprites/decompiled/` par
 `tools/sync_export_assets.py` avant l'export ; l'APK présent (1er décembre 2026) contient **808
@@ -59,23 +59,23 @@ explosions, faisceaux) ne sont pas comparés image par image à l'original : le
 Les PNG et les compositions statiques sont donc **conformes visuellement au
 niveau statique**, pas les animations.
 
-## 3. Audio : les 62 MP3
+## 3. Audio : les 65 MP3
 
-`Data/sounds.json` contient 62 entrées : **18 musiques** et **44 effets**.
-`--verify-audio` effectue 110 contrôles (inventaire, catalogue, musiques de
+`Data/sounds.json` contient 65 entrées : **18 musiques** et **47 effets**.
+`--verify-audio` effectue 114 contrôles (inventaire, catalogue, musiques de
 scène, variantes de niveau, boss, mappings gameplay/UI, gestionnaire et audio
-de partie), sans échec. Les 62 fichiers sont présents et importables. L'écoute physique de
+de partie), sans échec. Les 65 fichiers sont présents et importables. L'écoute physique de
 chaque piste n'a pas été réalisée.
 
 ### 3.1 Statuts d'utilisation
 
 Les statuts du catalogue ne se confondent pas avec les IDs réellement joués :
-60 IDs sont joués (les 59 `confirmed` et le 1 `confirmed-unreachable`), tandis
+63 IDs sont joués (les 62 `confirmed` et le 1 `confirmed-unreachable`), tandis
 que 39 (incertain) et 62 (inutilisé) ne le sont pas.
 
 | Statut | Nombre | Identifiants / justification |
 | --- | ---: | --- |
-| Confirmés (`confirmed`) | **59** | musiques de scènes, boss, 58/60/61 selon le niveau, tirs, impacts, modules 55/56/57, UI, victoire/défaite |
+| Confirmés (`confirmed`) | **62** | musiques de scènes, boss, 58/60/61 selon le niveau, tirs (dont 63/64/65 des armes 60/61/62), impacts, modules 55/56/57, UI, victoire/défaite |
 | Confirmé, inatteignable (`confirmed-unreachable`) | **1** | 1 : notification de trophée, jouée avec la notification animée livrée |
 | Incertains (`uncertain`) | **1** | 39 téléportation : aucun appel `Sounder.snd()` identifié |
 | Inutilisés (`unused`) | **1** | 62 : aucune musique de scène ni appel `Music.playMusic()` |

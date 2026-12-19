@@ -19,7 +19,7 @@ static func draw(overlay, details: Dictionary, hover_key: String,
 		GEOMETRY.back_label(), hover_key)
 
 
-static func _draw_card(overlay: Control, font: Font, details: Dictionary) -> void:
+static func _draw_card(overlay, font: Font, details: Dictionary) -> void:
 	overlay.draw_rect(GEOMETRY.PANEL_RECT, GEOMETRY.PANEL_FILL, true)
 	overlay.draw_rect(GEOMETRY.PANEL_RECT, GEOMETRY.PANEL_BORDER, false, 1.5)
 	var title := str(details.get("name", ""))
@@ -48,15 +48,18 @@ static func _draw_card(overlay: Control, font: Font, details: Dictionary) -> voi
 		Vector2(GEOMETRY.SEPARATOR_RIGHT, GEOMETRY.SEPARATOR_Y),
 		GEOMETRY.PANEL_ACCENT, 1.0)
 	if not bool(details.get("ok", true)):
+		var error_text := str(details.get("error", ""))
+		if error_text == "base d'ennemis indisponible" or error_text.is_empty():
+			error_text = DataStore.get_text("UI_DETAILS_ENEMY_UNAVAILABLE", "default")
 		overlay.draw_string(font, GEOMETRY.EMPTY_POSITION,
-			str(details.get("error", "")), HORIZONTAL_ALIGNMENT_LEFT,
+			error_text, HORIZONTAL_ALIGNMENT_LEFT,
 			GEOMETRY.EMPTY_WIDTH, GEOMETRY.EMPTY_SIZE, GEOMETRY.EMPTY_COLOR)
 	else:
 		_draw_enemies(overlay, font, details.get("enemies", []))
 	_draw_crew(overlay, font, details)
 
 
-static func _draw_enemies(overlay: Control, font: Font, enemies: Array) -> void:
+static func _draw_enemies(overlay, font: Font, enemies: Array) -> void:
 	var health := DataStore.get_text("HEALTH", "default")
 	var damage := DataStore.get_text("DAMAGE", "default")
 	for index in range(mini(enemies.size(), 3)):

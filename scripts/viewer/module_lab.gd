@@ -1,5 +1,5 @@
 extends Control
-## Atelier d'inspection des modules : les 17 types du catalogue à tous leurs
+## Atelier d'inspection des modules : les 20 types du catalogue à tous leurs
 ## niveaux, dessinés exactement comme dans le hangar (case `GA_cell` du hangar
 ## + couches `HangarAssets.module_layers`, rotation -90° comprise). Le châssis
 ## de chaque module suit le niveau global du vaisseau, comme dans le hangar et
@@ -29,9 +29,7 @@ const COLOR_TEXT := Color("#e5e9f0")
 const COLOR_MUTED := Color("#8b97ab")
 const COLOR_ACCENT := Color("#53d39b")
 const COLOR_SELECTED := Color("#e9eef7")
-## Niveau global du vaisseau appliqué au châssis de tous les modules, comme
-## dans le hangar et la partie : profil sauvegardé (`ShipState.ship_level`),
-## ou 1 sans profil. En rendu, il reste figé à 1 sans lire le profil local.
+## Niveau global du vaisseau appliqué au châssis de tous les modules.
 var ship_level := 1
 var catalog: ModuleCatalog = null
 var rows: Array = []
@@ -39,7 +37,7 @@ var entry_count := 0
 var layer_total := 0
 var art_missing: Array = []
 var generated := false
-var _configured := false
+var _ship_level_fixed := false
 var _content: VBoxContainer = null
 var _subtitle: Label = null
 var _grid: Control = null
@@ -52,7 +50,7 @@ var _hover := Vector2i(-1, -1)
 
 class LabSurface extends Control:
 	## Surface dessinée à la main : un peintre reçoit la surface pendant son
-	## `_draw`, ce qui évite un nœud par vignette (156 modules).
+	## `_draw`, ce qui évite un nœud par vignette (347 modules).
 	var painter: Callable = Callable()
 
 	func _draw() -> void:
@@ -85,47 +83,40 @@ func prepare() -> void:
 
 
 func setup(params: Dictionary) -> void:
-	## Appelé par le routeur (`Router.goto("modules")`) et par le rendu
-	## d'écrans (`screens_renderer.gd`). Sans `state`, `shipLevel`, `savePath`
-	## ni `renderMode`, l'atelier garde le niveau du vaisseau lu dans le profil.
-	## En rendu, le niveau est figé à 1 sans lire le profil local.
+	## Appelé par le routeur (`Router.goto("modules")`) et par les rendus :
+	## `state` applique le niveau du vaisseau qu'il porte, `renderMode` fige le
+	## niveau à 1 sans lire le profil local.
 	if params.has("state") and params["state"] is ShipState:
-		_configured = true
+		_ship_level_fixed = true
 		_apply_ship_level((params["state"] as ShipState).ship_level)
-	elif params.has("shipLevel"):
-		_configured = true
-		_apply_ship_level(int(params["shipLevel"]))
-	elif params.has("savePath"):
-		_configured = true
-		_apply_ship_level(_ship_level_from_file(str(params["savePath"])))
 	elif bool(params.get("renderMode", false)):
-		_configured = true
+		_ship_level_fixed = true
 		_apply_ship_level(1)
 
 
-func _load_ship_level() -> void:
+func _load_ship_level(path: String = "") -> void:
 	## Même source que le hangar et la partie : le profil sauvegardé
-	## (`ShipState.PROFILE_PATH`). Sans profil, ou en rendu/test, le niveau de
-	## départ reste 1 : les rendus ne dépendent pas du profil local.
-	if _configured or App.test_mode or App.render_modules or App.render_screens \
-			or App.render_all or not App.capture_ui.is_empty():
-		return
-	ship_level = _ship_level_from_file(ShipState.PROFILE_PATH)
+	## (`ShipState.PROFILE_PATH`) ; sans profil, le niveau reste 1. Sans `path`
+	## explicite, ne lit rien si `setup()` a fixé le niveau, en rendu d'écrans,
+	## en capture ou en test.
+	if path.is_empty():
+		if _ship_level_fixed or App.test_mode or App.render_screens \
+				or not App.capture_ui.is_empty():
+			return
+		path = ShipState.PROFILE_PATH
+	ship_level = _ship_level_from_file(path)
 	_update_subtitle()
 
 
 func _ship_level_from_file(path: String) -> int:
-	## Niveau global du vaisseau lu dans un profil sauvegardé, borné à
-	## 1..`ShipState.MAX_SHIP_LEVEL` ; 1 si le fichier est absent ou illisible.
-	var ship_catalog := catalog
-	if ship_catalog == null:
-		ship_catalog = ModuleCatalog.new()
-	if not ship_catalog.loaded:
+	## Niveau global du vaisseau lu dans un profil sauvegardé ; 1 si le
+	## fichier est absent ou illisible. `ShipState` borne déjà le niveau.
+	if catalog == null or not catalog.loaded:
 		return 1
-	var state := ShipState.new(ship_catalog)
+	var state := ShipState.new(catalog)
 	if not state.load_from_file(path):
 		return 1
-	return clampi(state.ship_level, 1, ShipState.MAX_SHIP_LEVEL)
+	return state.ship_level
 
 
 func _apply_ship_level(level: int) -> void:
@@ -140,11 +131,15 @@ func _apply_ship_level(level: int) -> void:
 	_fill_all()
 
 
+func _chassis_label() -> String:
+	return "niveau du vaisseau (NIV. %d)" % ship_level
+
+
 func _update_subtitle() -> void:
 	if _subtitle == null:
 		return
-	_subtitle.text = "%d types · %d modules · dessin identique au hangar (case GA_cell + couches module_layers) · châssis : niveau du vaisseau (NIV. %d)" % [
-		rows.size(), entry_count, ship_level]
+	_subtitle.text = "%d types · %d modules · dessin identique au hangar (case GA_cell + couches module_layers) · châssis : %s" % [
+		rows.size(), entry_count, _chassis_label()]
 
 
 func _layout() -> void:
@@ -273,7 +268,7 @@ func _fill_row(row: Dictionary) -> void:
 
 
 func _generate_rows() -> void:
-	## Génération progressive (≈ 2,7 s pour 156 modules) : la fenêtre s'ouvre
+	## Génération progressive (≈ 2,7 s pour 347 modules) : la fenêtre s'ouvre
 	## tout de suite et les lignes se remplissent une à une. Sous `--capture-ui`
 	## tout est généré avant la première frame, sinon la capture montre des
 	## lignes encore vides.
@@ -323,9 +318,8 @@ func _update_info() -> void:
 		# Le châssis est la plus grande couche, mais ce n'est pas l'art du
 		# module : on l'ignore pour annoncer la taille réellement dessinée.
 		if bool(layer.get("base", false)):
-			# Même règle que le hangar et la partie : le châssis suit le
-			# niveau global du vaisseau, pas celui du module.
-			chassis_line = "Châssis : niveau du vaisseau (NIV. %d)" % ship_level
+			# Le châssis suit le niveau du vaisseau, pas celui du module.
+			chassis_line = "Châssis : " + _chassis_label()
 			continue
 		var texture: Texture2D = layer.get("texture", null)
 		if texture == null:
@@ -338,7 +332,7 @@ func _update_info() -> void:
 	var levels := _level_span(key)
 	var details := "Type %d · niveaux %s" % [module.type_id, levels]
 	if module.type_id == ModuleLabData.CRAFTED_TYPE:
-		details += " · artisané : R = niveau, G = B = 1 (10 premiers des 37 niveaux)"
+		details += " · artisané : R = niveau, G = B = 1 (20 premiers des 37 niveaux)"
 	var art_line := "%d couches" % layers.size()
 	if art_size != Vector2.ZERO:
 		art_line = "%d couche%s · art %d × %d px" % [layers.size(),

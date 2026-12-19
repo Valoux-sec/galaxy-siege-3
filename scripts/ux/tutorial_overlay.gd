@@ -27,6 +27,10 @@ var _target_rect := Rect2()
 var _next_button: Button = null
 var _skip_button: Button = null
 var _language_button: Button = null
+## Focus courant du tutoriel (boutons natifs) pour le pilotage manette.
+var _focus_key := "next"
+var _pad_stick_axes := Vector2.ZERO
+var _pad_stick_direction := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -261,15 +265,77 @@ func _gui_input(event: InputEvent) -> void:
 				accept_event()
 	elif event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
-		if touch.pressed and _target_rect.size.x > 0.0 \
-				and _target_rect.has_point(touch.position) \
-				and not _card_rect.has_point(touch.position):
-			_on_target()
+		if touch.pressed and handle_touch(touch.position):
 			accept_event()
 	elif event is InputEventKey:
 		var key := event as InputEventKey
 		if key.pressed and not key.echo and handle_key(key.keycode):
 			accept_event()
+	elif event is InputEventJoypadButton:
+		var button := event as InputEventJoypadButton
+		if button.pressed and handle_pad_button(button.button_index):
+			accept_event()
+	elif event is InputEventJoypadMotion:
+		if handle_pad_motion(event as InputEventJoypadMotion):
+			accept_event()
+
+
+func _input(event: InputEvent) -> void:
+	## Le tactile n'est pas converti en souris (`emulate_mouse_from_touch`
+	## désactivé) : les boutons natifs ne reçoivent pas les touchers. On traite
+	## donc ici les touchers dans le repère local de la surcouche.
+	if _render_mode or not is_visible_in_tree():
+		return
+	if not (event is InputEventScreenTouch):
+		return
+	var raw_touch := event as InputEventScreenTouch
+	if raw_touch == null or not raw_touch.pressed:
+		return
+	# Un écran affiché au-dessus (nouvelle route, test) ne doit pas laisser le
+	# tutoriel d'un ancien écran capter ses touchers.
+	if _covered_by_foreground(raw_touch.position):
+		return
+	var touch := make_input_local(event) as InputEventScreenTouch
+	if touch == null:
+		return
+	if handle_touch(touch.position):
+		get_viewport().set_input_as_handled()
+
+
+func _covered_by_foreground(viewport_position: Vector2) -> bool:
+	## Vrai si un Control visible et non ignoré d'un frère plus récent couvre
+	## le point touché (le tutoriel est alors masqué par un autre écran).
+	var branch: Node = self
+	while branch != null and branch.get_parent() != null:
+		var parent := branch.get_parent()
+		var after_branch := false
+		for sibling in parent.get_children():
+			if sibling == branch:
+				after_branch = true
+				continue
+			if not after_branch or not (sibling is Control):
+				continue
+			var control := sibling as Control
+			if not control.is_visible_in_tree():
+				continue
+			if control.mouse_filter == Control.MOUSE_FILTER_IGNORE:
+				continue
+			if control.get_global_rect().has_point(viewport_position):
+				return true
+		branch = parent
+	return false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _render_mode or not is_visible_in_tree():
+		return
+	if event is InputEventJoypadButton:
+		var button := event as InputEventJoypadButton
+		if button.pressed and handle_pad_button(button.button_index):
+			get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadMotion:
+		if handle_pad_motion(event as InputEventJoypadMotion):
+			get_viewport().set_input_as_handled()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -278,6 +344,119 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if handle_key(key.keycode):
 		get_viewport().set_input_as_handled()
+
+
+func _button_for_key(key: String) -> Button:
+	match key:
+		"skip":
+			return _skip_button
+		"language":
+			return _language_button
+		_:
+			return _next_button
+
+
+func _current_focus_key() -> String:
+	if is_inside_tree():
+		var owner := get_viewport().gui_get_focus_owner()
+		if owner == _skip_button:
+			return "skip"
+		if owner == _language_button:
+			return "language"
+		if owner == _next_button:
+			return "next"
+	return _focus_key if not _focus_key.is_empty() else "next"
+
+
+func _set_focus_key(key: String) -> void:
+	_focus_key = key
+	var button := _button_for_key(key)
+	if button != null and is_inside_tree() and not _render_mode:
+		button.grab_focus()
+	queue_redraw()
+
+
+func _cycle_focus(step: int) -> bool:
+	if _next_button == null or _skip_button == null or _language_button == null:
+		return false
+	var order := ["next", "skip", "language"]
+	var current := order.find(_current_focus_key())
+	if current < 0:
+		current = 0
+	_set_focus_key(order[posmod(current + step, order.size())])
+	return true
+
+
+func _activate_key(key: String) -> bool:
+	var button := _button_for_key(key)
+	if button == null:
+		return false
+	_focus_key = key
+	if is_inside_tree() and not _render_mode:
+		button.grab_focus()
+	button.emit_signal("pressed")
+	return true
+
+
+func handle_touch(local_position: Vector2) -> bool:
+	## Toucher sur un bouton natif ou sur la cible : même action que la souris.
+	var rects_now := button_rects()
+	for key in ["next", "skip", "language"]:
+		var rect: Rect2 = rects_now.get(key, Rect2())
+		if rect.size.x > 0.0 and rect.has_point(local_position):
+			return _activate_key(key)
+	if _target_rect.size.x > 0.0 and _target_rect.has_point(local_position) \
+			and not _card_rect.has_point(local_position):
+		_on_target()
+		return true
+	return false
+
+
+func handle_pad_button(button_index: int) -> bool:
+	if steps.is_empty():
+		return false
+	match button_index:
+		JOY_BUTTON_A:
+			return _activate_key(_current_focus_key())
+		JOY_BUTTON_B:
+			_on_skip()
+			return true
+		JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP:
+			return _cycle_focus(-1)
+		JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN:
+			return _cycle_focus(1)
+		_:
+			return false
+
+
+func handle_pad_motion(motion: InputEventJoypadMotion) -> bool:
+	if motion == null:
+		return false
+	if motion.axis == JOY_AXIS_LEFT_X:
+		_pad_stick_axes.x = motion.axis_value
+	elif motion.axis == JOY_AXIS_LEFT_Y:
+		_pad_stick_axes.y = motion.axis_value
+	else:
+		return false
+	if _render_mode:
+		return false
+	var strength := _pad_stick_axes.length()
+	if strength < 0.30:
+		_pad_stick_direction = Vector2i.ZERO
+		return false
+	if strength < 0.55:
+		return false
+	var direction := Vector2i.ZERO
+	if absf(_pad_stick_axes.x) >= absf(_pad_stick_axes.y):
+		direction = Vector2i(1 if _pad_stick_axes.x > 0.0 else -1, 0)
+	else:
+		direction = Vector2i(0, 1 if _pad_stick_axes.y > 0.0 else -1)
+	if direction == _pad_stick_direction:
+		return false
+	_pad_stick_direction = direction
+	if direction.x < 0 or direction.y < 0:
+		return _cycle_focus(-1)
+	return _cycle_focus(1)
 
 
 func handle_key(keycode: int) -> bool:
@@ -307,6 +486,9 @@ func _on_next() -> void:
 func _focus_default() -> void:
 	## Garde le focus clavier dans la surcouche : les boutons dessous ne
 	## doivent pas être atteints par Tab pendant le tutoriel.
+	_focus_key = "next"
+	_pad_stick_axes = Vector2.ZERO
+	_pad_stick_direction = Vector2i.ZERO
 	if not _render_mode and is_inside_tree() and _next_button != null:
 		_next_button.grab_focus()
 

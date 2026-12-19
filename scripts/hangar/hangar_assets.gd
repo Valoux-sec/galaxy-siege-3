@@ -54,9 +54,9 @@ const ROCKET_BASE_OVERRIDE_PATH := "res://assets/sprites/roquette_base.png"
 const ROCKET_BASE_LEVEL_PATH := "res://assets/sprites/roquette_base%d.png"
 # Le boîtier rouge fourni débordait largement du châssis 52 x 50 à 48 x 46 :
 # les deux ailes rouges sortaient du cadre et mangeaient tout le module. Il est
-# réduit à 34 x 32 (9 px de marge de chaque côté), ce qui le garde lisible sur la
+# réduit à 32 x 30 (10 px de marge de chaque côté), ce qui le garde lisible sur la
 # base comme des pinces autour de la roquette chargée.
-const ROCKET_BASE_INSET := 9
+const ROCKET_BASE_INSET := 10
 const ROCKET_BASE_TEXTURE_SIZE := Vector2i(
 	BASE_TEXTURE_SIZE.x - ROCKET_BASE_INSET * 2,
 	BASE_TEXTURE_SIZE.y - ROCKET_BASE_INSET * 2)
@@ -77,11 +77,14 @@ const ROCKET_FLAME_OVERLAP_RATIO := 0.0625
 # Sur le module, la roquette chargée est l'image complète du projectile
 # (sans feu), réduite pour tenir dans le boîtier : dans l'original,
 # Module_rock (20 px de long) est plus court que ModuleT_rocket (24 px), soit
-# 20/24. Le boîtier fait 34 px de long ; la roquette fait 28 px (28 x 7 à
-# 28 x 9 selon le PNG HD, 28 x 14 pour le repli généré 64 x 32). Elle reste
-# ainsi tenue entre les pinces du boîtier au lieu de dépasser. Le projectile,
+# 20/24. Ici le boîtier fait 32 px de long et la roquette 30 px (30/32), pour
+# qu'elle reste bien visible entre les pinces sans les dépasser : 30 x 8 à
+# 30 x 9 selon le PNG HD, 30 x 15 pour le repli généré 64 x 32. Le projectile,
 # lui, garde l'image complète, à l'échelle de vol 64 px de large.
-const ROCKET_MODULE_LENGTH_RATIO := 20.0 / 24.0
+const ROCKET_MODULE_LENGTH_RATIO := 30.0 / 32.0
+## Part minimale de la largeur du boîtier occupée par la roquette chargée :
+## les contrôles refusent une roquette redevenue trop petite.
+const ROCKET_MODULE_MIN_WIDTH_RATIO := 0.9
 ## Largeur de référence d'un projectile-roquette, celle sur laquelle
 ## l'échelle de vol est calibrée : la texture est maintenant HD.
 const ROCKET_PROJECTILE_REFERENCE_WIDTH := 64.0
@@ -289,6 +292,14 @@ const HD_TURRET_DENSE_MIN_PIXELS := 8
 ## `pivotX` déduit le pivot pour retrouver exactement ces deux valeurs.
 const HD_TURRET_VISIBLE_WIDTH := 60.0
 const HD_TURRET_MUZZLE := 46.0
+## Nouvelles armes 60/61/62 : trois paliers d'art fourni (niveaux 1-7, 8-14,
+## 15-20). Le chemin est déduit du préfixe ; le pivot reste calculé depuis
+## l'empreinte pour garder la bouche à `HD_TURRET_MUZZLE`.
+const NEW_TURRET_SPECS := {
+	60: {"prefix": "railgun", "base": 37, "seed": 6100},
+	61: {"prefix": "scatter", "base": 37, "seed": 6101},
+	62: {"prefix": "tesla", "base": 37, "seed": 6102},
+}
 ## Module.getNew fixe `r = 4.71238898` sur chaque module : le hangar doit
 ## tourner l'art exactement comme le jeu (GameView.MODULE_ART_ROTATION).
 const MODULE_ART_ROTATION := -PI / 2.0
@@ -678,14 +689,14 @@ static func _hd_turret_spec(type_id: int, level: int) -> Dictionary:
 	## mode dense et pivot. Un `pivotX` absent vaut -1 et sera déduit de
 	## l'empreinte du PNG pour retrouver la bouche de `HD_TURRET_MUZZLE`.
 	var by_level: Variant = HD_TURRET_OVERRIDES.get(type_id, {})
-	if typeof(by_level) != TYPE_DICTIONARY:
-		return {}
+	if typeof(by_level) != TYPE_DICTIONARY or (by_level as Dictionary).is_empty():
+		return _new_turret_spec(type_id, level)
 	var value: Variant = (by_level as Dictionary).get(level, {})
 	if typeof(value) != TYPE_DICTIONARY:
-		return {}
+		return _new_turret_spec(type_id, level)
 	var spec := (value as Dictionary).duplicate()
 	if not spec.has("path"):
-		return {}
+		return _new_turret_spec(type_id, level)
 	if not spec.has("visibleWidth"):
 		spec["visibleWidth"] = HD_TURRET_VISIBLE_WIDTH
 	if not spec.has("dense"):
@@ -693,6 +704,20 @@ static func _hd_turret_spec(type_id: int, level: int) -> Dictionary:
 	if not spec.has("pivotX"):
 		spec["pivotX"] = -1.0
 	return spec
+
+
+static func _new_turret_spec(type_id: int, level: int) -> Dictionary:
+	## Art des nouvelles armes : un PNG par palier (1-7, 8-14, 15-20).
+	if not NEW_TURRET_SPECS.has(type_id) or level < 1 or level > 20:
+		return {}
+	var info: Dictionary = NEW_TURRET_SPECS[type_id]
+	var tier := 1 if level <= 7 else (2 if level <= 14 else 3)
+	return {
+		"path": "res://assets/sprites/%s_tier%d.png" % [str(info["prefix"]), tier],
+		"visibleWidth": HD_TURRET_VISIBLE_WIDTH,
+		"dense": true,
+		"pivotX": -1.0,
+	}
 
 
 static func hd_turret_art_path(type_id: int, level: int) -> String:
@@ -817,8 +842,8 @@ static func _dense_used_rect(image: Image,
 
 
 static func uses_hd_turret_art(module: ShipModule) -> bool:
-	## Vrai quand `HD_TURRET_OVERRIDES` fournit un PNG pour cette arme et ce
-	## niveau : la table est la seule source des niveaux couverts.
+	## Vrai quand `HD_TURRET_OVERRIDES` (armes d'origine) ou `NEW_TURRET_SPECS`
+	## (armes 60/61/62, paliers 1-7/8-14/15-20) fournit un PNG pour ce niveau.
 	return module != null and not _hd_turret_spec(module.type_id, module.level).is_empty()
 
 
@@ -1036,8 +1061,8 @@ static func rocket_tail_anchor(level: int) -> float:
 
 
 static func rocket_module_width() -> int:
-	## Largeur dessinée de la roquette chargée : 20/24 de la longueur du
-	## boîtier (Module_rock 20 px sur ModuleT_rocket 24 px dans l'original).
+	## Largeur dessinée de la roquette chargée : 30/32 de la longueur du
+	## boîtier (30 px sur 32 px), pour rester bien visible entre les pinces.
 	return int(round(float(ROCKET_BASE_TEXTURE_SIZE.x) * ROCKET_MODULE_LENGTH_RATIO))
 
 
@@ -1045,8 +1070,8 @@ static func rocket_module_size(level: int) -> Vector2:
 	## Empreinte cible de l'enfant `rocket` : même image que le projectile
 	## (sans feu), réduite pour tenir dans le boîtier. Dans l'original,
 	## Module_rock (20 px) est plus court que ModuleT_rocket (24 px) ; ici le
-	## boîtier fait 34 px de long, donc la roquette fait 28 x 7 à 28 x 9 selon
-	## le PNG HD (28 x 7 pour le niveau 1, 28 x 14 pour le repli généré).
+	## boîtier fait 32 px de long, donc la roquette fait 30 x 8 à 30 x 9 selon
+	## le PNG HD (30 x 8 pour le niveau 1, 30 x 15 pour le repli généré).
 	var full := rocket_art(level, false)
 	if full == null:
 		return Vector2.ZERO
@@ -1218,7 +1243,7 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 				if fallback_rocket != null:
 					_add_rocket_child(layers, fallback_rocket,
 						rocket_module_draw_scale(module.level))
-		10, 15, 36, 50:
+		10, 15, 36, 50, 60, 61, 62:
 			_add_module_base(layers, base_level)
 			_add_gun(layers, module)
 		55, 56, 57:
@@ -1359,12 +1384,13 @@ static func grabber_claw_scale(level: int) -> Vector2:
 
 
 static func magnet_art(level: int) -> Texture2D:
-	## Aimant fourni du GRABBER de ce niveau : `MAGNET_OVERRIDES` est la seule
-	## source des niveaux couverts (4 à 10), comme `HD_TURRET_OVERRIDES`.
-	var key := "magnet:%d" % level
+	## Aimant fourni du GRABBER de ce niveau : `MAGNET_OVERRIDES` couvre 4 à
+	## 10 ; les niveaux 11 à 20 réutilisent l'aimant du niveau 10.
+	var art_level := clampi(level, 4, 10)
+	var key := "magnet:%d" % art_level
 	if _grabber_textures.has(key):
 		return _grabber_textures[key] as Texture2D
-	var path: Variant = MAGNET_OVERRIDES.get(level, "")
+	var path: Variant = MAGNET_OVERRIDES.get(art_level, "")
 	var texture: Texture2D = null
 	if typeof(path) == TYPE_STRING and not str(path).is_empty():
 		var image := _override_image(str(path), true, false)
@@ -1408,8 +1434,8 @@ static func grabber_claw_offsets(level: int) -> Array:
 
 
 static func uses_magnet(level: int) -> bool:
-	## Niveaux 4-10 : l'aimant reste au module et attire les ressources.
-	return level >= 4 and level <= 10
+	## Niveaux 4 et plus : l'aimant reste au module et attire les ressources.
+	return level >= 4
 
 
 static func grabber_extends(level: int) -> bool:
@@ -1690,6 +1716,10 @@ static func _gun_spec(module: ShipModule) -> Dictionary:
 		10:
 			base_id = 37
 			seed = 2221 if module.level == 2 else 53
+		60, 61, 62:
+			var info: Dictionary = NEW_TURRET_SPECS.get(module.type_id, {})
+			base_id = int(info.get("base", 37))
+			seed = int(info.get("seed", 53))
 	return {"base": base_id, "seed": seed}
 
 
@@ -1742,7 +1772,7 @@ static func _add_rocket_child(layers: Array, rocket: Texture2D,
 		art_scale: Vector2 = Vector2.ONE) -> void:
 	## Enfant `rocket` du lance-roquettes : couche `weapon` marquée `rocket` pour
 	## que GameView ne lui applique pas le recul du canon. La texture est en
-	## haute résolution : `art_scale` la ramène à la largeur du boîtier (20/24).
+	## haute résolution : `art_scale` la ramène à la largeur du boîtier (30/32).
 	_add(layers, rocket, Vector2.ZERO, 0.0, art_scale, true, false, true)
 
 

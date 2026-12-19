@@ -9,6 +9,9 @@ extends RefCounted
 signal achievement_earned(name: String)
 
 const SCHEMA := "gs3.ship/1"
+## Version du format de sauvegarde. Les versions antérieures restent lisibles
+## via `migrate_save` ; une version future est refusée proprement.
+const SAVE_VERSION := 3
 ## Le catalogue normal s'arrête au niveau 10 ; un module fabriqué (type 50) est
 ## hors de cette échelle et garde ses propres statistiques R/G/B.
 const MAX_SHIP_LEVEL := 10
@@ -80,6 +83,23 @@ var farm_total_crystals := 0
 var pending_reward: Dictionary = {}
 var award_rng: AS3Random = AS3Random.new(0)
 
+# --- Confort de pilotage et accessibilité ----------------------------------
+# Préférences du joueur, persistées avec la sauvegarde sans toucher aux
+# sauvegardes antérieures (champs absents = valeurs par défaut historiques).
+const TOUCH_SCALE_STEPS := [0.8, 1.0, 1.2]
+const TOUCH_OPACITY_STEPS := [0.4, 0.6, 0.8, 1.0]
+const TOUCH_SENSITIVITY_STEPS := [0.7, 0.85, 1.0, 1.15, 1.3]
+var touch_mode := "float"
+var touch_left_handed := false
+var touch_anchor_slot := 0
+var touch_scale := 1.0
+var touch_opacity := 1.0
+var touch_sensitivity := 1.0
+var reduced_effects := false
+var effects_quality := "high"
+var fps_cap := 60
+var touch_haptics_enabled := true
+
 
 func _init(catalog_ref: ModuleCatalog = null) -> void:
 	catalog = catalog_ref if catalog_ref != null else ModuleCatalog.new()
@@ -118,7 +138,7 @@ static func create_demo(catalog_ref: ModuleCatalog = null) -> ShipState:
 
 
 static func create_catalog_demo(catalog_ref: ModuleCatalog = null) -> ShipState:
-	## Les 17 types sur un port entièrement débloqué. Sert aux tests et à la
+	## Les 20 types sur un port entièrement débloqué. Sert aux tests et à la
 	## planche de comparaison, jamais de configuration initiale.
 	var state := ShipState.new(catalog_ref)
 	if state.catalog == null or not state.catalog.loaded:
@@ -129,7 +149,7 @@ static func create_catalog_demo(catalog_ref: ModuleCatalog = null) -> ShipState:
 		Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0), Vector2i(7, 0),
 		Vector2i(8, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1),
 		Vector2i(3, 1), Vector2i(4, 1), Vector2i(5, 1), Vector2i(6, 1),
-		Vector2i(7, 1),
+		Vector2i(7, 1), Vector2i(8, 1), Vector2i(0, 2), Vector2i(1, 2),
 	]
 	var crafted := {"R": 2, "G": 3, "B": 4}
 	for index in range(state.catalog.type_order.size()):
@@ -458,10 +478,11 @@ func totals() -> Dictionary:
 func ship_upgrade_preview() -> Dictionary:
 	var target := ship_level + 1
 	if target > MAX_SHIP_LEVEL:
-		return {"ok": false, "reason": "Niveau maximal atteint.", "level": ship_level}
+		return {"ok": false, "code": "max_level", "reason": "Niveau maximal atteint.", "level": ship_level}
 	var cost := ship_upgrade_cost(target)
 	if crystals < cost:
-		return {"ok": false, "reason": "Cristaux insuffisants : %d cristaux requis" % cost,
+		return {"ok": false, "code": "no_crystals",
+			"reason": "Cristaux insuffisants : %d cristaux requis" % cost,
 			"cost": cost, "level": target}
 	return {"ok": true, "cost": cost, "level": target,
 		"modules": get_ship_modules().size()}
@@ -509,6 +530,103 @@ func get_configuration() -> Dictionary:
 		"totals": totals(), "modules": entries}
 
 
+func touch_settings() -> Dictionary:
+	return {
+		"touchMode": touch_mode,
+		"leftHanded": touch_left_handed,
+		"anchorSlot": touch_anchor_slot,
+		"scale": touch_scale,
+		"opacity": touch_opacity,
+		"sensitivity": touch_sensitivity,
+		"reducedEffects": reduced_effects,
+		"effectsQuality": effects_quality,
+		"fpsCap": fps_cap,
+		"haptics": touch_haptics_enabled,
+	}
+
+
+func apply_touch_settings(settings: Dictionary) -> void:
+	## Assainit les valeurs relues d'une sauvegarde ou d'un test : une entrée
+	## invalide retombe sur le réglage par défaut sans jamais bloquer le jeu.
+	var mode := str(settings.get("touchMode", "float"))
+	touch_mode = mode if mode in ["fixed", "dynamic"] else "float"
+	touch_left_handed = bool(settings.get("leftHanded", false))
+	touch_anchor_slot = clampi(int(settings.get("anchorSlot", 0)), 0, 1)
+	touch_scale = clampf(float(settings.get("scale", 1.0)), 0.75, 1.35)
+	touch_opacity = clampf(float(settings.get("opacity", 1.0)), 0.25, 1.0)
+	touch_sensitivity = clampf(float(settings.get("sensitivity", 1.0)), 0.5, 2.0)
+	var quality := str(settings.get("effectsQuality", ""))
+	if quality not in ["low", "medium", "high"]:
+		# Anciennes sauvegardes : le booléen effets réduits donne faible/élevé.
+		quality = "low" if bool(settings.get("reducedEffects", false)) else "high"
+	effects_quality = quality
+	reduced_effects = quality == "low"
+	fps_cap = 30 if int(settings.get("fpsCap", 60)) == 30 else 60
+	touch_haptics_enabled = bool(settings.get("haptics", true))
+
+
+func cycle_touch_setting(setting: String) -> void:
+	## Fait tourner un réglage tactile parmi ses paliers préréglés. Les paliers
+	## sont volontairement discrets pour rester faciles à doser au doigt.
+	apply_touch_settings(cycled_touch_settings(touch_settings(), setting))
+
+
+static func cycled_touch_settings(settings: Dictionary, setting: String) -> Dictionary:
+	## Version sans état d'un cycle de réglage : partagée par le menu de pause
+	## et les tests, elle ne dépend d'aucun catalogue chargé.
+	var out := settings.duplicate(true)
+	match setting:
+		"mode":
+			# Trois comportements : libre (base sous le doigt), fixe (base
+			# ancrée) et dynamique (la base suit le pouce en butée).
+			match str(out.get("touchMode", "float")):
+				"float":
+					out["touchMode"] = "fixed"
+				"fixed":
+					out["touchMode"] = "dynamic"
+				_:
+					out["touchMode"] = "float"
+		"handed":
+			out["leftHanded"] = not bool(out.get("leftHanded", false))
+		"anchor":
+			out["anchorSlot"] = 1 - clampi(int(out.get("anchorSlot", 0)), 0, 1)
+		"scale":
+			out["scale"] = _next_step(TOUCH_SCALE_STEPS,
+				clampf(float(out.get("scale", 1.0)), 0.75, 1.35))
+		"opacity":
+			out["opacity"] = _next_step(TOUCH_OPACITY_STEPS,
+				clampf(float(out.get("opacity", 1.0)), 0.25, 1.0))
+		"sensitivity":
+			out["sensitivity"] = _next_step(TOUCH_SENSITIVITY_STEPS,
+				clampf(float(out.get("sensitivity", 1.0)), 0.5, 2.0))
+		"effects":
+			# Profils graphiques : élevé → moyen → faible → élevé.
+			var quality := str(out.get("effectsQuality",
+				"low" if bool(out.get("reducedEffects", false)) else "high"))
+			var next_quality := "high"
+			if quality == "high":
+				next_quality = "medium"
+			elif quality == "medium":
+				next_quality = "low"
+			out["effectsQuality"] = next_quality
+			out["reducedEffects"] = next_quality == "low"
+		"fps":
+			out["fpsCap"] = 30 if int(out.get("fpsCap", 60)) == 60 else 60
+		"haptics":
+			out["haptics"] = not bool(out.get("haptics", true))
+	return out
+
+
+static func _next_step(steps: Array, current: float) -> float:
+	for index in range(steps.size()):
+		if is_equal_approx(float(steps[index]), current):
+			return float(steps[(index + 1) % steps.size()])
+	for step in steps:
+		if float(step) > current + 0.001:
+			return float(step)
+	return float(steps[0])
+
+
 func to_dict() -> Dictionary:
 	var entries: Array = []
 	for module in modules.values():
@@ -517,7 +635,7 @@ func to_dict() -> Dictionary:
 		return _id_number(str(a["id"])) < _id_number(str(b["id"])))
 	return {
 		"schema": SCHEMA,
-		"saveVersion": 1,
+		"saveVersion": SAVE_VERSION,
 		"portSize": port_size,
 		"shipLevel": ship_level,
 		"crystals": crystals,
@@ -541,6 +659,7 @@ func to_dict() -> Dictionary:
 		"farmBestCombo": farm_best_combo,
 		"farmTotalCrystals": farm_total_crystals,
 		"pendingReward": pending_reward.duplicate(true),
+		"accessibility": touch_settings(),
 		"nextId": next_id,
 		"modules": entries,
 	}
@@ -550,15 +669,58 @@ func to_json(indent: String = "  ") -> String:
 	return JSON.stringify(to_dict(), indent, false)
 
 
+static func migrate_save(data: Dictionary) -> Dictionary:
+	## Migration explicite des sauvegardes antérieures vers `SAVE_VERSION`.
+	## Version 1 → 2 : ajout des retours haptiques (actifs par défaut) et des
+	## trois modes de joystick. Les champs absents gardent leur valeur par défaut,
+	## aucune progression existante n'est modifiée.
+	var out := data.duplicate(true)
+	var version := int(out.get("saveVersion", 1))
+	if version < 1:
+		version = 1
+	var raw_accessibility: Variant = out.get("accessibility", {})
+	var accessibility: Dictionary = raw_accessibility \
+		if typeof(raw_accessibility) == TYPE_DICTIONARY else {}
+	if version <= 1:
+		if not accessibility.has("haptics"):
+			accessibility["haptics"] = true
+	if version <= 2:
+		# Version 3 : trois profils graphiques et limite 30/60 FPS.
+		if not accessibility.has("effectsQuality"):
+			accessibility["effectsQuality"] = "low" \
+				if bool(accessibility.get("reducedEffects", false)) else "high"
+		if not accessibility.has("fpsCap"):
+			accessibility["fpsCap"] = 60
+	if version <= 2:
+		out["accessibility"] = accessibility
+	out["saveVersion"] = SAVE_VERSION
+	return out
+
+
 func from_dict(data: Dictionary) -> bool:
 	if str(data.get("schema", SCHEMA)) != SCHEMA:
 		error = "schéma de sauvegarde inconnu"
 		return false
+	var raw_version: Variant = data.get("saveVersion", 1)
+	if typeof(raw_version) != TYPE_INT and typeof(raw_version) != TYPE_FLOAT:
+		error = "version de sauvegarde invalide"
+		return false
+	if typeof(raw_version) == TYPE_FLOAT and not is_equal_approx(raw_version, floor(raw_version)):
+		error = "version de sauvegarde invalide"
+		return false
+	var version := int(raw_version)
+	if version < 1:
+		error = "version de sauvegarde invalide"
+		return false
+	if version > SAVE_VERSION:
+		error = "sauvegarde trop récente (version %d)" % version
+		return false
+	var migrated := migrate_save(data)
 	# La lecture est transactionnelle : une sauvegarde corrompue ne doit pas
 	# laisser un profil partiellement chargé (modules déjà ajoutés, progression
 	# déjà remplacée). Le candidat n'est adopté qu'après validation complète.
 	var candidate := ShipState.new(catalog)
-	if not candidate._from_dict_in_place(data):
+	if not candidate._from_dict_in_place(migrated):
 		error = candidate.error
 		return false
 	_adopt(candidate)
@@ -662,6 +824,16 @@ func _adopt(candidate: ShipState) -> void:
 	farm_total_crystals = candidate.farm_total_crystals
 	pending_reward = candidate.pending_reward.duplicate(true)
 	award_rng = candidate.award_rng
+	touch_mode = candidate.touch_mode
+	touch_left_handed = candidate.touch_left_handed
+	touch_anchor_slot = candidate.touch_anchor_slot
+	touch_scale = candidate.touch_scale
+	touch_opacity = candidate.touch_opacity
+	touch_sensitivity = candidate.touch_sensitivity
+	reduced_effects = candidate.reduced_effects
+	effects_quality = candidate.effects_quality
+	fps_cap = candidate.fps_cap
+	touch_haptics_enabled = candidate.touch_haptics_enabled
 	next_id = candidate.next_id
 
 
@@ -1078,6 +1250,7 @@ func reset_after_win() -> bool:
 	## profil que d'en sauvegarder un vide.
 	var saved_achievements: Dictionary = achievements.duplicate(true)
 	var saved_counts: Dictionary = achievement_counts.duplicate(true)
+	var saved_accessibility := touch_settings()
 	var fresh := ShipState.create_default(catalog)
 	if fresh == null:
 		error = "reset impossible : profil de départ indisponible"
@@ -1090,11 +1263,13 @@ func reset_after_win() -> bool:
 	_adopt(fresh)
 	achievements = saved_achievements
 	achievement_counts = saved_counts
+	apply_touch_settings(saved_accessibility)
 	error = ""
 	return true
 
 
 func _reset_progress() -> void:
+	apply_touch_settings({})
 	ship_level = 1
 	crystals_r = 1
 	crystals_g = 1
@@ -1122,6 +1297,9 @@ func _reset_progress() -> void:
 
 
 func _load_progress(data: Dictionary) -> void:
+	var raw_accessibility: Variant = data.get("accessibility", {})
+	apply_touch_settings((raw_accessibility as Dictionary) \
+		if typeof(raw_accessibility) == TYPE_DICTIONARY else {})
 	crystals_r = int(data.get("crystalsR", data.get("crystals_r", 1)))
 	crystals_g = int(data.get("crystalsG", data.get("crystals_g", 1)))
 	crystals_b = int(data.get("crystalsB", data.get("crystals_b", 1)))
@@ -1505,13 +1683,10 @@ func grant_award(type_id: int, level: int) -> Dictionary:
 	if catalog.make_module(type_id, level) == null:
 		return {"ok": false, "code": "missing_catalog", "reason": "récompense absente du catalogue"}
 	var unlocked := ProgressRules.unlock_module(self, type_id, level)
-	# Le trophée UPGRADE20 tire son nom du « niveau 20 » de l'original AS3,
-	# mais le catalogue des modules plafonne à MAX_SHIP_LEVEL (10) : la garde
-	# ci-dessus rejetait déjà tout niveau supérieur, donc la condition
-	# `level == 20` ne pouvait jamais être vraie et le trophée restait
-	# inatteignable. On le délivre au palier maximal du catalogue, seul
-	# équivalent atteignable dans cette reconstruction.
-	if level >= MAX_SHIP_LEVEL:
+	# Le trophée UPGRADE20 tire son nom du « niveau 20 » de l'original AS3 :
+	# il est délivré au niveau 20 d'un module, pas au niveau cosmétique 10 du
+	# vaisseau.
+	if level >= ProgressRules.CATALOG_MAX_LEVEL:
 		give_achievement("UPGRADE20")
 	return {"ok": true, "type": type_id, "level": level, "unlocked": unlocked}
 

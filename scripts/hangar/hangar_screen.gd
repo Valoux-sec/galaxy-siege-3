@@ -2,6 +2,7 @@ extends Control
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
 const TUTORIAL := preload("res://scripts/ux/tutorial_overlay.gd")
+const CONTAINER_POPUP := preload("res://scripts/hangar/container_popup.gd")
 const GUIDE_MODEL := preload("res://scripts/ux/guide_model.gd")
 ## Écran de hangar Godot : décor statique de l'étape 1 + couche interactive.
 ##
@@ -64,6 +65,7 @@ const SAFE_AREA_POLL_INTERVAL := 0.5
 var _safe_area_poll := 0.0
 var _last_safe_area := Rect2i()
 var _tutorial_overlay: Control = null
+var _container_popup: Control = null
 
 
 func _ready() -> void:
@@ -148,6 +150,7 @@ func _build() -> void:
 	overlay.settings_requested.connect(_on_settings_requested)
 	overlay.craft_requested.connect(_on_craft_requested)
 	overlay.farm_requested.connect(_on_farm_requested)
+	overlay.containers_requested.connect(_on_containers_requested)
 	overlay.sync_hud_layout(get_node_or_null("HudLayout"))
 	_stage.add_child(overlay)
 
@@ -182,6 +185,9 @@ func _configure(params: Dictionary) -> void:
 	_apply_base_hud_mask()
 	Audio.enter_scene("hangar")
 	_sync_tutorial()
+	_sync_container_popup()
+	if not _render_mode and not _container_popup_active() and overlay is Control:
+		call_deferred("_focus_overlay")
 	queue_redraw()
 
 
@@ -272,7 +278,7 @@ func handle_app_pause() -> void:
 
 
 func _on_launch_requested() -> void:
-	if _render_mode or state == null:
+	if _render_mode or state == null or _container_popup_active():
 		return
 	if not state.pending_reward.is_empty():
 		Router.goto("game", {"state": state, "savePath": _save_path})
@@ -295,28 +301,28 @@ func _on_launch_requested() -> void:
 
 
 func _on_map_requested() -> void:
-	if _render_mode or state == null:
+	if _render_mode or state == null or _container_popup_active():
 		return
 	state.save_to_file(_save_path)
 	Router.goto("map", {"state": state, "savePath": _save_path})
 
 
 func _on_shop_requested() -> void:
-	if _render_mode or state == null:
+	if _render_mode or state == null or _container_popup_active():
 		return
 	state.save_to_file(_save_path)
 	Router.goto("shop", {"state": state, "savePath": _save_path})
 
 
 func _on_settings_requested() -> void:
-	if _render_mode or state == null:
+	if _render_mode or state == null or _container_popup_active():
 		return
 	state.save_to_file(_save_path)
 	Router.goto("settings", {"state": state, "returnRoute": "hangar", "savePath": _save_path})
 
 
 func _on_craft_requested() -> void:
-	if _render_mode or state == null or not overlay.lab_visible():
+	if _render_mode or state == null or _container_popup_active() or not overlay.lab_visible():
 		return
 	state.save_to_file(_save_path)
 	Router.goto("craft", {"state": state, "savePath": _save_path})
@@ -326,7 +332,7 @@ func _on_farm_requested() -> void:
 	## La Faille est un sas séparé : le hangar sauvegarde d'abord l'état
 	## courant, puis le portail décide si le vaisseau peut entrer. Aucun niveau
 	## de campagne n'est sélectionné par ce chemin.
-	if _render_mode or state == null:
+	if _render_mode or state == null or _container_popup_active():
 		return
 	state.save_to_file(_save_path)
 	Router.goto("farm", {"state": state, "savePath": _save_path})
@@ -335,6 +341,8 @@ func _on_farm_requested() -> void:
 func handle_back() -> bool:
 	## Depuis l'ajout de mainMenu, le retour quitte le hangar vers le menu au
 	## lieu de fermer directement l'application.
+	if _container_popup_active():
+		return true
 	if _render_mode or state == null:
 		return false
 	state.save_to_file(_save_path)
@@ -346,6 +354,10 @@ func set_preview_state(value: ShipState, selected: String = "") -> void:
 	state = value
 	_render_mode = true
 	_configured = true
+	if _container_popup != null:
+		if is_instance_valid(_container_popup):
+			_container_popup.queue_free()
+		_container_popup = null
 	if overlay != null:
 		overlay.set_state(value, selected)
 		# Aperçu des rendus : flammes figées sur la pose de la frame 0.
@@ -359,6 +371,10 @@ func get_state() -> ShipState:
 
 func get_tutorial_overlay() -> Control:
 	return _tutorial_overlay
+
+
+func get_container_popup() -> Control:
+	return _container_popup
 
 
 func _tutorial_rects() -> Dictionary:
@@ -377,7 +393,7 @@ func _sync_tutorial() -> void:
 	if _render_mode or state == null or overlay == null:
 		return
 	if not UxState.tutorial_active() or UxState.tutorial_stage != UxState.STAGE_HANGAR:
-		if had_tutorial and overlay is Control:
+		if had_tutorial and overlay is Control and not _container_popup_active():
 			(overlay as Control).focus_mode = Control.FOCUS_ALL
 			if is_inside_tree():
 				call_deferred("_focus_overlay")
@@ -397,11 +413,83 @@ func _sync_tutorial() -> void:
 	_tutorial_overlay.call("setup", steps, _tutorial_rects(), UxState.tutorial_step, false)
 
 
+func _sync_container_popup() -> void:
+	## Popup modal des conteneurs : ajouté après le tutoriel pour rester
+	## au-dessus, jamais en mode rendu. Tant qu'il est actif, il bloque les
+	## clics, les raccourcis et le retour vers le menu.
+	if _container_popup != null:
+		if is_instance_valid(_container_popup):
+			_container_popup.queue_free()
+		_container_popup = null
+	if _render_mode or state == null or overlay == null:
+		return
+	if state.containers.is_empty():
+		return
+	if overlay is Control:
+		(overlay as Control).focus_mode = Control.FOCUS_NONE
+	_container_popup = CONTAINER_POPUP.new()
+	_container_popup.name = "ContainerPopup"
+	_container_popup.size = Vector2(App.STAGE_SIZE)
+	overlay.add_child(_container_popup)
+	_container_popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_container_popup.connect("container_opened", _on_container_opened)
+	_container_popup.connect("closed", _on_container_popup_closed)
+	# Le popup est déplacé au-dessus du tutoriel avant de prendre le focus :
+	# réordonner un enfant ensuite ferait perdre le focus clavier.
+	if overlay.get_child_count() > 0:
+		overlay.move_child(_container_popup, overlay.get_child_count() - 1)
+	_container_popup.call("setup", state)
+
+
+func _container_popup_active() -> bool:
+	if _container_popup == null or not is_instance_valid(_container_popup):
+		return false
+	return bool(_container_popup.call("is_active"))
+
+
+func _on_containers_requested() -> void:
+	## Le popup reste le seul chemin d'ouverture dans l'écran : même après
+	## PLUS TARD, le bouton CONTENEURS rouvre le popup.
+	if _render_mode or state == null or overlay == null:
+		return
+	if _container_popup_active():
+		return
+	_sync_container_popup()
+
+
+func _on_container_opened(_result: Dictionary) -> void:
+	if _render_mode or state == null:
+		return
+	_on_state_changed()
+	if overlay != null:
+		overlay.queue_redraw()
+
+
+func _on_container_popup_closed() -> void:
+	if _container_popup != null:
+		if is_instance_valid(_container_popup):
+			_container_popup.queue_free()
+		_container_popup = null
+	if _render_mode or state == null or overlay == null:
+		return
+	if _tutorial_overlay != null and overlay is Control:
+		(overlay as Control).focus_mode = Control.FOCUS_NONE
+		_tutorial_overlay.call("_focus_default")
+	elif overlay is Control:
+		(overlay as Control).focus_mode = Control.FOCUS_ALL
+		if is_inside_tree():
+			call_deferred("_focus_overlay")
+	overlay.queue_redraw()
+
+
 func _focus_overlay() -> void:
 	## Appel différé : l'écran ou l'overlay peut avoir quitté l'arbre entre-temps.
 	if not is_inside_tree() or overlay == null or not is_instance_valid(overlay):
 		return
-	if overlay is Control and (overlay as Control).is_inside_tree():
+	if _container_popup_active():
+		return
+	if overlay is Control and (overlay as Control).is_inside_tree() \
+			and (overlay as Control).focus_mode != Control.FOCUS_NONE:
 		(overlay as Control).grab_focus()
 
 
@@ -422,7 +510,7 @@ func _on_tutorial_finished() -> void:
 	UxState.advance_tutorial(count)
 	var ready := str(step.get("id", "")) == "hangar_ready"
 	_sync_tutorial()
-	if ready and not _render_mode and state != null:
+	if ready and not _render_mode and state != null and not _container_popup_active():
 		state.save_to_file(_save_path)
 		Router.goto("map", {"state": state, "savePath": _save_path})
 
@@ -430,7 +518,7 @@ func _on_tutorial_finished() -> void:
 func _on_tutorial_target_clicked(step_id: String) -> void:
 	## Le clic sur la cible surlignée exécute la vraie action du hangar.
 	## L'étape avance d'abord, l'action part au tour suivant.
-	if _render_mode or state == null or overlay == null:
+	if _render_mode or state == null or overlay == null or _container_popup_active():
 		return
 	match step_id:
 		"hangar_module":

@@ -1,12 +1,12 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 439,
+  "checks": 543,
   "failures": [],
   "cases": [
     {
       "case": "routes",
-      "checks": 21,
+      "checks": 23,
       "ok": true
     },
     {
@@ -17,6 +17,11 @@
     {
       "case": "loading",
       "checks": 32,
+      "ok": true
+    },
+    {
+      "case": "choix de langue",
+      "checks": 23,
       "ok": true
     },
     {
@@ -61,7 +66,7 @@
     },
     {
       "case": "mise en page multilingue",
-      "checks": 38,
+      "checks": 50,
       "ok": true
     },
     {
@@ -105,6 +110,11 @@
       "ok": true
     },
     {
+      "case": "sélection complète",
+      "checks": 65,
+      "ok": true
+    },
+    {
       "case": "écrans 20:9",
       "checks": 35,
       "ok": true
@@ -116,7 +126,7 @@
     },
     {
       "case": "coins vifs",
-      "checks": 33,
+      "checks": 35,
       "ok": true
     }
   ]

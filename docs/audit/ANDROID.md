@@ -176,9 +176,9 @@ largeur logique s'étend (1067 × 480) au lieu d'étirer l'image de 30 % ; le
 cadre de jeu 820 × 480 reste centré, le décor déborde dans les marges et le
 HUD s'ancre aux bords réels du stage. Sur bureau, la limite reste 8 % et
 l'ultra-large étend aussi la largeur logique sans étirement. Le cadrage
-mobile est contrôlé en headless par `--verify-screens` (439 contrôles, dont
+mobile est contrôlé en headless par `--verify-screens` (543 contrôles, dont
 « mobile 20:9 remplit toute la largeur » et « mobile 20:9 étend la largeur
-logique sans étirer »), `--verify-game` (961) et `--verify-farm` (163) ;
+logique sans étirer »), `--verify-game` (1027) et `--verify-farm` (163) ;
 aucun appareil n'a permis de le voir en conditions réelles.
 
 ### Zones sûres Android du hangar
@@ -190,7 +190,7 @@ ne rapporte pas les coins arrondis : une garde latérale de 6 % du petit côté
 les protège quand le stage occupe toute la hauteur. Bureau, headless et
 tablette 4:3 (stage en bandes) gardent leur cadrage. La géométrie avec
 encoches et garde simulées est contrôlée en headless, dont 11 contrôles dans
-`--verify-hangar-ui` (354 contrôles) ; aucun appareil n'a permis de vérifier le
+`--verify-hangar-ui` (413 contrôles) ; aucun appareil n'a permis de vérifier le
 placement réel.
 
 ### Zones sûres Android des autres écrans
@@ -199,7 +199,7 @@ placement réel.
 transformation sur la vue de base ; quand l'overlay est replié, une copie
 `SceneView` en mode `background_only` remplit les bandes latérales avec la
 couleur de fond et les calques plein stage de la scène. Les tests 20:9 et
-zone sûre simulée couvrent tous les écrans routés (`--verify-screens`, 439
+zone sûre simulée couvrent tous les écrans routés (`--verify-screens`, 543
 contrôles), dont un glissement tactile d'un module de l'inventaire cadré vers
 VENDRE avec encoche en 20:9 (HUD large) et en 16:9 (HUD compact, overlay
 réduit et centré) ; aucun appareil n'a permis de vérifier le placement réel.

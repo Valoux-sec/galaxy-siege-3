@@ -7,6 +7,7 @@ extends Node
 
 
 const ROUTES := {
+	"language_select": "res://scenes/language_select.tscn",
 	"loading": "res://scenes/loading.tscn",
 	"main_menu": "res://scenes/main_menu.tscn",
 	"trophies": "res://scenes/trophies.tscn",

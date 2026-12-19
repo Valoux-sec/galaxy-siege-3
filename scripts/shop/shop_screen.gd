@@ -63,6 +63,7 @@ func _build() -> void:
 	overlay.position = Vector2.ZERO
 	overlay.state_changed.connect(_on_state_changed)
 	overlay.back_requested.connect(_on_back_requested)
+	overlay.module_bought.connect(_on_module_bought)
 	_stage.add_child(overlay)
 	# Les rectangles éditables vivent dans les nœuds du layout : le jeu
 	# les lit puis cache le layout, donc un seul overlay dessine.
@@ -134,11 +135,18 @@ func _on_state_changed() -> void:
 		push_warning("[Shop] sauvegarde impossible : %s" % state.error)
 
 
+func _on_module_bought(type_id: int, level: int) -> void:
+	if _render_mode:
+		return
+	UxState.mark_shop_seen_up_to(type_id, level)
+
+
 func _on_back_requested() -> void:
 	if _render_mode:
 		return
 	if state != null:
 		state.save_to_file(_save_path)
+		UxState.mark_shop_seen(state.unlocked_modules)
 	Router.goto("hangar", {"state": state, "savePath": _save_path})
 
 

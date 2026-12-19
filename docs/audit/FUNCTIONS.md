@@ -28,11 +28,11 @@ absent/non conforme, **NV** non vérifiable.
 | --- | --- | --- | --- |
 | F01 | Lancement et chargement des données | exe Windows autonome, 12 JSON, 0 référence non résolue | **C** |
 | F02 | Menu principal original | route `main_menu`, 4 boutons, captures 3 résolutions, 5 contrôles écran | **P** (classement externe absent, clics non manuels) |
-| F03 | Hangar : affichage, modules, zones, lancement | 354 contrôles `--verify-hangar-ui` (dont 194 navires), captures | **P** (pas de parcours clic complet) |
-| F04 | Carte, sélection et retour | 113 contrôles `--verify-map-nav`, défilement continu avec élan, captures carte, audit des 128 nœuds | **C** (logique) |
+| F03 | Hangar : affichage, modules, zones, lancement | 417 contrôles `--verify-hangar-ui` (dont 194 navires), captures | **P** (pas de parcours clic complet) |
+| F04 | Carte, sélection et retour | 123 contrôles `--verify-map-nav`, défilement continu avec élan, captures carte, audit des 128 nœuds | **C** (logique) |
 | F05 | 128 niveaux : chargement et configuration | `--audit-levels` 128/128, 1 408 contrôles | **P** (pas de partie manuelle par niveau) |
-| F06 | Progression, déblocages, étoiles | 316 contrôles `--verify-progress`, 128 niveaux modélisés | **C** |
-| F07 | Combat complet d'une mission | 961 contrôles `--verify-game`, tests d'états | **P** (pas de session intégrale) |
+| F06 | Progression, déblocages, étoiles | 320 contrôles `--verify-progress`, 128 niveaux modélisés | **C** |
+| F07 | Combat complet d'une mission | 1036 contrôles `--verify-game`, tests d'états | **P** (pas de session intégrale) |
 | F08 | Physique du vaisseau, carburant, bords | 9 contrôles de déplacement, 4 caméra/limites | **C** |
 | F09 | Armes, cadence, ciblage, améliorations | 39 contrôles d'armes, 7 cadence, 4 bonus cabine | **P** |
 | F10 | Collisions, dégâts, projectiles | 7 collisions, 10 boucliers/PV, régression d'impact bouclier | **C** (logique) |
@@ -50,14 +50,14 @@ absent/non conforme, **NV** non vérifiable.
 | F22 | Victoire par destruction du cœur | 8 contrôles, audit par projectile réel sur 128 niveaux | **C** (condition) / **P** (parcours manuel) |
 | F23 | Défaite par destruction du vaisseau | 7 contrôles défaite et dernière cabine | **C** |
 | F24 | Boutique et catégories | capture réelle, tests de prix/vente | **P** (premium non achetable) |
-| F25 | Réglages audio et retour | route, capture, 110 contrôles audio, `returnRoute` | **P** (boutons non cliqués manuellement) |
-| F26 | Audio : 62 MP3, musiques, effets, volumes | 110 contrôles, catalogue et associations AS3 | **P** (pas d'écoute intégrale) |
+| F25 | Réglages audio et retour | route, capture, 114 contrôles audio, `returnRoute` | **P** (boutons non cliqués manuellement) |
+| F26 | Audio : 65 MP3, musiques, effets, volumes | 114 contrôles, catalogue et associations AS3 | **P** (pas d'écoute intégrale) |
 | F27 | Graphismes, animations, effets | 11 comparaisons statiques, 766 PNG, captures | **P** (runtime non comparé image par image) |
 | F28 | HUD de partie | captures jeu, contrôles de ressources graphiques | **P** |
-| F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, auto-scroll, étoiles, son 1 et notification, 439 contrôles écran | **P** (notification Android physique non testée) |
+| F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, auto-scroll, étoiles, son 1 et notification, 543 contrôles écran | **P** (notification Android physique non testée) |
 | F30 | Achats intégrés, paquets de cristaux | volontairement absents | **NC** |
-| F31 | Niveaux de modules 11–20 | 1–20 pour les armes 10/15/30 (plafond 20), 1–38 pour le module fabriqué 50 ; autres types à 10 maximum (grappin relevé de 3 à 10), récompenses 3 pour `57`, 2 pour `55`, 1 pour `56` ; 45 contrôles modules | **C** (règles AS3) |
-| F32 | Langues EN/FR/RU | 143 textes par langue + 134 libellés UI (`Data/ui_texts.json`) et 93 libellés UX (`Data/ux_texts.json`) EN/FR/RU ; sélecteur dans les réglages, bouton langue dans le tutoriel, locale système au premier lancement ; menu, trophées, boutique, records, victoire, Faille et portail couverts ; `--verify-screens` contrôle en strict les écrans localisés dans les trois langues (débordements, troncatures, collisions) et les 134 clés couvertes par langue ; `--verify-user-path` vérifie le bouton langue du tutoriel et la détection de locale ; hangar et atelier partiellement codés en dur | **P** |
+| F31 | Niveaux de modules 11–20 | 1–20 pour les modules standards et les nouvelles armes 60/61/62, 1–38 pour le module fabriqué 50 ; autres types à 20 maximum (grappin relevé de 3 à 20), récompenses 3 pour `57`, 2 pour `55`, 1 pour `56` ; 51 contrôles modules | **C** (règles AS3) |
+| F32 | Langues EN/FR/RU | 143 textes par langue + 271 libellés UI (`Data/ui_texts.json`) et 101 libellés UX (`Data/ux_texts.json`) EN/FR/RU ; écran `language_select` avant l'accueil au premier lancement (choix persisté), sélecteur dans les réglages, bouton langue dans le tutoriel ; tous les écrans couverts ; sélection clavier/manette/souris/tactile et focus visibles sur tous les écrans ; `--verify-screens` (543 contrôles) contrôle en strict les écrans dans les trois langues (débordements, troncatures, collisions), les 271 clés couvertes par langue et la sélection ; `--verify-user-path` vérifie le bouton langue du tutoriel et la détection de locale | **P** (relecture native non faite) |
 | F33 | `details`, `recordsRoom` | routes et scènes livrées, fiche planète et records locaux, musique 41 jouée, captures | **C** (hors classement Google Play) |
 | F34 | Session de jeu complète, du lancement à la fin | couverte par suites (`--verify-crystal-return`, `--verify-reward-recovery`, `--verify-progress`) ; pas de session humaine | **NV** (manuel) |
 | F35 | Version Windows installable et stable | exe release autonome reconstruit le 15 décembre 2026, testé après export, 0 crash observé | **P** (pas de test longue durée/FPS) |
@@ -70,11 +70,11 @@ absent/non conforme, **NV** non vérifiable.
 | Écran original | État dans la reconstruction | Preuve |
 | --- | --- | --- |
 | `mainMenu` | fonctionnel | route par défaut, 4 boutons, captures |
-| `hangar` | fonctionnel | route, captures, 354 contrôles |
+| `hangar` | fonctionnel | route, captures, 417 contrôles |
 | `mapScene` | fonctionnel | route, modèle de carte, captures |
 | `shop` | fonctionnel pour les modules standards | route, capture, tests économie |
 | `settings` | fonctionnel | route, capture, contrôles audio, `returnRoute` |
-| `level1` / jeu | fonctionnel | route, captures, 961 contrôles |
+| `level1` / jeu | fonctionnel | route, captures, 1036 contrôles |
 | `trophyRoom` | fonctionnel | route, 5 trophées, capture, animations et son |
 | `winroom` | fonctionnel | route, capture, `WINNER` |
 | `viewer` | outil de rendu, pas un écran de jeu | route de développement |
@@ -104,10 +104,9 @@ vérifiée** (F34), et non un succès déduit des tests unitaires ; voir
 
 - Les modules premium, l'IAP, les paquets de cristaux et le classement
   Google Play ne sont pas reproductibles localement.
-- Les plafonds courants sont 10 maximum pour les autres types (grappin
-  relevé de 3 à 10), avec les récompenses limitées à 3 pour `57`, 2 pour `55`
-  et 1 pour `56` ; seuls les armes 10/15/30 (20) et le module fabriqué 50 (38)
-  dépassent 10.
+- Les plafonds courants sont 20 pour les modules standards, les nouvelles
+  armes 60/61/62 et le grappin (relevé de 3 à 20), 38 pour le module fabriqué
+  50, avec les récompenses limitées à 3 pour `57`, 2 pour `55` et 1 pour `56`.
 - La difficulté, les timings, le rendu visuel et les animations ne sont pas
   comparés à une vidéo originale ; les notifications Android ne sont pas
   testées sur appareil.

@@ -7,7 +7,7 @@ extends RefCounted
 ## ici. `currentDelay`, `currentBullet`, `delay` et `bulletsCount` reprennent
 ## exactement les champs de Unit.as et Module.as.
 
-const SHOOTER_TYPES := [10, 15, 30, 35, 36, 50]
+const SHOOTER_TYPES := [10, 15, 30, 35, 36, 50, 60, 61, 62]
 const CABIN_TYPES := [0, 1, 2, 3]
 const SHIELD_TYPES := [20, 40]
 ## Module.updateView : les types 55/56/57 portent un bouton `mod_*` cliquable
@@ -45,7 +45,18 @@ var damage_flash := 0.0
 var damage := 0
 var weapon_range := 0.0
 var delay := 90
+## Valeurs de catalogue conservées avant synergies : `ShipController` les
+## réapplique à chaque recalcul pour que la perte d'un partenaire retire
+## exactement le bonus sans dérive cumulative.
+var base_damage := 0
+var base_weapon_range := 0.0
+var base_delay := 90
+var base_max_hp := 1
 var bullets_per_volley := 1
+## Nouvelles armes : nombre de plombs du canon à plomb (61) et nombre de
+## cibles enchaînées par la bobine Tesla (62).
+var pellets := 1
+var chain_count := 1
 var current_bullet := 1
 var current_delay := 22
 ## État du Laser chargé (niveaux 6 à 10). Les compteurs sont en frames ;
@@ -82,7 +93,13 @@ func setup(module: ShipModule) -> void:
 	damage = int(module.stat("damage", 0))
 	weapon_range = float(module.stat("range", 0))
 	delay = maxi(1, int(module.stat("delay", 90)))
+	base_max_hp = max_hp
+	base_damage = damage
+	base_weapon_range = weapon_range
+	base_delay = delay
 	bullets_per_volley = maxi(1, int(module.stat("bulletsCount", 1)))
+	pellets = maxi(1, int(module.stat("pellets", 1)))
+	chain_count = maxi(1, int(module.stat("chain", 1)))
 	current_bullet = bullets_per_volley
 	current_delay = int(delay / 4.0)
 	reset_laser_state()
@@ -137,6 +154,12 @@ static func shot_frame_for(module_type: int, module_level: int) -> int:
 			return SHOT_FRAME_GREEN
 		50:
 			return SHOT_FRAME_PURPLE
+		60:
+			return SHOT_FRAME_BLUE
+		61:
+			return SHOT_FRAME_RED
+		62:
+			return SHOT_FRAME_PURPLE
 		_:
 			return SHOT_FRAME_RED
 
@@ -190,6 +213,18 @@ func is_grabber() -> bool:
 	return type_id == 25
 
 
+func is_railgun() -> bool:
+	return type_id == 60
+
+
+func is_scatter() -> bool:
+	return type_id == 61
+
+
+func is_tesla() -> bool:
+	return type_id == 62
+
+
 
 
 func can_use_button() -> bool:
@@ -208,6 +243,25 @@ func shield_field_radius() -> float:
 	if not is_shield:
 		return 0.0
 	return weapon_range
+
+
+func apply_synergies(bonus: Dictionary) -> void:
+	## Applique les multiplicateurs de placement calculés par `ShipStats`.
+	## Sans bonus (cas par défaut), les valeurs de catalogue sont restaurées
+	## à l'identique : aucune dérive pour les tests et les anciennes parties.
+	var damage_scale := float(bonus.get("damage", 1.0))
+	var delay_scale := float(bonus.get("delay", 1.0))
+	var range_scale := float(bonus.get("range", 1.0))
+	var hp_scale := float(bonus.get("hp", 1.0))
+	damage = int(round(float(base_damage) * damage_scale))
+	delay = maxi(1, int(floor(float(base_delay) * delay_scale)))
+	weapon_range = base_weapon_range * range_scale
+	var new_max_hp := maxi(1, int(ceil(float(base_max_hp) * hp_scale)))
+	if alive and new_max_hp != max_hp:
+		hp = clampi(hp + (new_max_hp - max_hp), 0, new_max_hp)
+	max_hp = new_max_hp
+	if current_delay > delay:
+		current_delay = delay
 
 
 func take_raw_damage(amount: int) -> int:

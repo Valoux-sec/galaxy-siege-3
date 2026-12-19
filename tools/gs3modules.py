@@ -17,10 +17,10 @@ import copy
 
 MASK = 0xFFFFFFFF
 
-# AwardRecord.as plafonne les armes 10/15/30 au niveau 20 ; les autres types
-# restent aux niveaux déjà calculés/validés par la reconstruction (10 max).
-MAX_LEVEL_BY_TYPE = {10: 20, 15: 20, 30: 20, 50: 38, 55: 3, 56: 1, 57: 3}
-DEFAULT_MAX_LEVEL = 10
+# Plafonds : 20 niveaux pour les modules standards et les nouvelles armes
+# 60/61/62 ; 38 pour le module fabriqué 50 ; plafonds propres pour 55/56/57.
+MAX_LEVEL_BY_TYPE = {50: 38, 55: 3, 56: 1, 57: 3}
+DEFAULT_MAX_LEVEL = 20
 
 
 def to_int32(x: int) -> int:
@@ -230,6 +230,29 @@ MODULE_SPEC = {
         "visual": {"animation": 44, "gunTexture": 45, "bulletType": 0, "isShooter": True},
         "params": [],
         "crafted": True,
+    },
+    60: {
+        "nameKey": "RAILGUN",
+        "price": 18,
+        "visual": {"animation": 44, "gunTexture": 37, "bulletType": 6, "isShooter": True},
+        "params": [("HP", hp(14)), ("delay", delay(160, 0.7, 0.7)),
+                   ("damage", dmg(8)), ("range", rng(260, 0.8))],
+    },
+    61: {
+        "nameKey": "SCATTER",
+        "price": 16,
+        "visual": {"animation": 44, "gunTexture": 37, "bulletType": 7, "isShooter": True},
+        "params": [("HP", hp(10)), ("delay", delay(120, 0.7, 0.7)),
+                   ("damage", dmg(3)), ("range", rng(110, 0.5)),
+                   ("pellets", bullets(3, 0.5, 0.5))],
+    },
+    62: {
+        "nameKey": "TESLA",
+        "price": 20,
+        "visual": {"animation": 44, "gunTexture": 37, "bulletType": 8, "isShooter": True},
+        "params": [("HP", hp(12)), ("delay", delay(110, 0.7, 0.7)),
+                   ("damage", dmg(4)), ("range", rng(170, 0.8)),
+                   ("chain", bullets(2, 0.5, 0.5))],
     },
     55: {
         "nameKey": "NUKE",

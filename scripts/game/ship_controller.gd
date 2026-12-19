@@ -15,6 +15,7 @@ extends RefCounted
 ## Le vaisseau n'est jamais déplacé directement par la souris : les entrées
 ## sont converties en poussées, comme dans le jeu d'origine.
 
+const SHIP_STATS := preload("res://scripts/ship/ship_stats.gd")
 const SPEED := 0.015
 const FRICTION_FUEL := 0.99
 const FRICTION_EMPTY := 0.995
@@ -95,6 +96,20 @@ func recalc_stats() -> Dictionary:
 	total_cabins = 0
 	total_capacity = 0
 	for module in modules:
+		if module != null and module.source != null:
+			module.apply_synergies({})
+	var entries: Array = []
+	for module in modules:
+		if module == null or not module.alive:
+			continue
+		entries.append({"id": module.id, "type_id": module.type_id,
+			"cell": module.cell, "alive": true})
+	var bonuses: Dictionary = SHIP_STATS.synergy_bonuses(entries).get("byId", {})
+	for module in modules:
+		if module == null:
+			continue
+		if module.alive:
+			module.apply_synergies(bonuses.get(module.id, {}))
 		if not module.alive:
 			continue
 		if module.type_id == 1:

@@ -34,6 +34,18 @@ const ROW_WIDTH := 580.0
 const ROW_SIZE := 18
 const ROW_COLOR := Color(0.86, 0.94, 1.0, 0.94)
 
+## Objectifs de carrière : lecture des statistiques déjà sauvegardées, sans
+## nouvelle donnée ni récompense artificielle. Cinq lignes compactes
+## remplissent la zone vide entre les records et la note.
+const CAREER_TITLE_Y := 206.0
+const CAREER_FIRST_Y := 226.0
+const CAREER_ROW_STEP := 18.0
+const CAREER_TITLE_SIZE := 12
+const CAREER_SIZE := 11
+const CAREER_TITLE_COLOR := Color(0.46, 0.96, 0.8, 0.96)
+const CAREER_COLOR := Color(0.82, 0.92, 1.0, 0.9)
+const CAREER_TITLE_KEY := "UI_RECORDS_CAREER_TITLE"
+
 ## Note sur le classement Google Play (absent de l'APK reconstruit).
 const NOTE_POSITION := Vector2(120, 380)
 const NOTE_KEY := "UI_RECORDS_NOTE"

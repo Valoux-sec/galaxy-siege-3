@@ -19,14 +19,14 @@
   "textures": 205,
   "texturesWithSprite": 202,
   "symbols": 289,
-  "sounds": 62,
+  "sounds": 65,
   "fonts": 2,
   "textKeys": {
-   "default": 143,
-   "fr": 143,
-   "ru": 143
+   "default": 146,
+   "fr": 146,
+   "ru": 146
   },
-  "modules": 17
+  "modules": 20
  },
  "outputs": {
   "registry": {
@@ -56,8 +56,8 @@
   },
   "sounds": {
    "file": "sounds.json",
-   "bytes": 9129,
-   "sha256": "83258818316ecfda667f24b35efd52574ce0475e96ca57fd3dbfd0e0f4ee0912"
+   "bytes": 9573,
+   "sha256": "07c262d1fb0651fc45c217f5c0447c9f78440c24da9d65204ec0b501297ee7f9"
   },
   "fonts": {
    "file": "fonts.json",
@@ -66,18 +66,18 @@
   },
   "texts": {
    "file": "texts.json",
-   "bytes": 13742,
-   "sha256": "a20a93220069313b3f271ed4530cb8827364a60499bf6220dd110ef44d32e22a"
+   "bytes": 13776,
+   "sha256": "4da619a651b3f261ddcbc839cb2f92dce0caae272641b5721f8131288d473d62"
   },
   "textsFr": {
    "file": "texts_fr.json",
-   "bytes": 5654,
-   "sha256": "a332a7c8d80dc782ccfd4690cced7b289d12cbabf4b268cc7c461abc03c4d02f"
+   "bytes": 5734,
+   "sha256": "dc22a0c9c566b1a3bf73155b9b4fd2467ef41b9c257e27e6252be15fece53152"
   },
   "modules": {
    "file": "modules.json",
-   "bytes": 14996,
-   "sha256": "e43d44613ce1811b6675855dd3ab155dfe7ecb1d225c4e802475f7fcc4ee9bfc"
+   "bytes": 19013,
+   "sha256": "72ca6b0a4b521089a2a8741e1a5cbb3a6590e58cbcdb24acfd506ea00a303bb1"
   },
   "enemies": {
    "file": "enemies.json",

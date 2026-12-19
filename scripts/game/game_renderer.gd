@@ -407,7 +407,7 @@ func _capture_rocket_level(catalog: ModuleCatalog, level: int, module_name: Stri
 			or loaded_size.x <= 0.0 or loaded_size.y <= 0.0 \
 			or loaded_size.x > expected_housing.x \
 			or loaded_size.y > expected_housing.y \
-			or loaded_size.x < expected_housing.x * 0.75 \
+			or loaded_size.x < expected_housing.x * HangarAssets.ROCKET_MODULE_MIN_WIDTH_RATIO \
 			or not is_equal_approx(
 				loaded_texture.get_size().x * HangarAssets.rocket_module_draw_scale(level).x,
 				expected_width) \
@@ -521,8 +521,9 @@ func _capture_victory_single(catalog: ModuleCatalog) -> void:
 	## référence couvre le dessin du module, du nom et du bouton OK unique.
 	var state := ShipState.create_demo(catalog)
 	state.unlocked_modules = [
-		[5, 10], [10, 1], [15, 20], [20, 10], [25, 10],
-		[30, 20], [40, 10], [55, 2], [56, 1], [57, 3],
+		[5, 20], [10, 1], [15, 20], [20, 20], [25, 20],
+		[30, 20], [40, 20], [55, 2], [56, 1], [57, 3],
+		[60, 20], [61, 20], [62, 20],
 	]
 	var screen := _new_screen(state)
 	_center(screen, Vector2(0, 180))

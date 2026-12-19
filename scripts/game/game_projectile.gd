@@ -22,6 +22,12 @@ const WORLD_MARGIN := 400.0
 const LASER_BEAM_WIDTH := 9.0
 ## Cadence de dégâts du faisceau chargé : une frappe toutes les 6 frames.
 const LASER_BEAM_TICK_FRAMES := 6
+## Railgun (type 60) : trait perforant rapide, limité à la portée du module.
+const RAIL_SPEED := 18.0
+const RAIL_WIDTH := 4.0
+## Tesla (type 62) : éclair instantané en chaîne, visible quelques frames.
+const TESLA_CHAIN_RANGE := 140.0
+const TESLA_ARC_FRAMES := 8
 
 var kind := "bullet"
 var position := Vector2.ZERO
@@ -30,6 +36,9 @@ var velocity := Vector2.ZERO
 var speed := 5.0
 var damage := 1
 var target: CombatTarget = null
+## Les plombs du canon 61 gardent leur angle d'éventail : ils ne poursuivent
+## pas la cible et touchent le premier ennemi croisé.
+var homing := true
 var bullet_type := 0
 ## Trame affichée de la texture 82 : couleur du tir alignée sur la tourelle.
 var bullet_frame := 0
@@ -47,6 +56,19 @@ var beam_width := 10.0
 var beam_tick := 0
 var beam_damage := 1
 var beam_hit_events: Array = []
+## Railgun : cibles déjà traversées et impacts remontés au contrôleur.
+var rail_hit_events: Array = []
+var rail_hit_ids: Dictionary = {}
+var rail_distance := 0.0
+var rail_max_distance := 0.0
+var rail_width := RAIL_WIDTH
+## Tesla : points de l'éclair (bouche puis cibles enchaînées).
+var arc_points: Array = []
+var arc_frames := 0
+var arc_hit_events: Array = []
+## Portée maximale des projectiles à durée limitée (plombs du canon 61).
+var max_distance := 0.0
+var traveled := 0.0
 var rotation := 0.0
 var lifetime := 0
 var finished := false
@@ -73,6 +95,7 @@ func setup_bullet(origin: Vector2, angle: float, damage_value: int,
 	bullet_frame = clampi(frame_value if frame_value >= 0 else bullet_type_value,
 		0, 17)
 	target = target_ref
+	homing = true
 	owner_type = owner_module.type_id
 	owner_id = owner_module.id
 	speed = 5.0
@@ -83,6 +106,8 @@ func setup_bullet(origin: Vector2, angle: float, damage_value: int,
 	lifetime = 0
 	finished = false
 	redirects = MAX_REDIRECTS
+	max_distance = 0.0
+	traveled = 0.0
 	if bullet_type == 1:
 		# Bullet.init : frame 1, scaleX * 4, vitesse * 2, avance de 3 pas.
 		stretch = 4.0
@@ -129,6 +154,114 @@ func setup_laser_beam(origin: Vector2, angle: float,
 	lifetime = 0
 	finished = false
 	redirects = 0
+
+
+func setup_rail(origin: Vector2, angle: float, damage_value: int,
+		range_value: float, target_ref: CombatTarget, owner_module: GameShipModule,
+		world_size: Vector2, frame_value: int = -1) -> void:
+	## Railgun : projectile rapide qui traverse toutes les cibles alignées
+	## jusqu'à sa portée maximale, sans s'arrêter à la première.
+	kind = "rail"
+	position = origin
+	previous_position = origin
+	damage = maxi(1, damage_value)
+	bullet_type = 0
+	bullet_frame = clampi(frame_value if frame_value >= 0 else 1, 0, 17)
+	target = target_ref
+	owner_type = owner_module.type_id
+	owner_id = owner_module.id
+	speed = RAIL_SPEED
+	velocity = Vector2(cos(angle), sin(angle)) * speed
+	rotation = angle
+	scale = 1.0
+	stretch = 1.0
+	alpha = 1.0
+	lifetime = 0
+	finished = false
+	redirects = 0
+	rail_hit_events.clear()
+	rail_hit_ids.clear()
+	rail_distance = 0.0
+	rail_max_distance = maxf(1.0, range_value)
+	rail_width = RAIL_WIDTH
+	max_distance = 0.0
+	traveled = 0.0
+
+
+func setup_tesla(origin: Vector2, angle: float, damage_value: int,
+		chain_count: int, chain_range: float, range_value: float,
+		target_ref: CombatTarget, targets: Array, owner_module: GameShipModule,
+		world_size: Vector2, frame_value: int = -1) -> void:
+	## Tesla : l'éclair frappe immédiatement la cible puis les cibles les plus
+	## proches non encore touchées, dans la limite de `chain_count`.
+	kind = "arc"
+	position = origin
+	previous_position = origin
+	damage = maxi(1, damage_value)
+	bullet_type = 0
+	bullet_frame = clampi(frame_value if frame_value >= 0 else 2, 0, 17)
+	target = target_ref
+	owner_type = owner_module.type_id
+	owner_id = owner_module.id
+	speed = 0.0
+	velocity = Vector2.ZERO
+	rotation = angle
+	scale = 1.0
+	stretch = 1.0
+	alpha = 1.0
+	lifetime = 0
+	finished = false
+	redirects = 0
+	arc_points.clear()
+	arc_hit_events.clear()
+	arc_frames = TESLA_ARC_FRAMES
+	arc_points.append(origin)
+	var hit_ids: Dictionary = {}
+	var current := target_ref
+	var from := origin
+	var jumps := maxi(1, chain_count)
+	for index in range(jumps):
+		if current == null or not current.is_targetable():
+			break
+		# La portée du premier saut est déjà vérifiée par WeaponSystem avant
+		# le tir ; les sauts suivants restent bornés par `chain_range`.
+		if index > 0 and from.distance_to(current.position) - current.bounds > chain_range:
+			break
+		var direction := from.direction_to(current.position)
+		if direction.length_squared() <= 0.000001:
+			direction = Vector2.RIGHT.rotated(angle)
+		if current.has_method("set_hit_direction"):
+			current.set_hit_direction(direction)
+		var applied := current.take_damage(damage)
+		if applied > 0:
+			if current.has_method("apply_impact"):
+				current.apply_impact(direction * 2.0)
+			arc_points.append(current.position)
+			arc_hit_events.append({
+				"target": current.id,
+				"damage": applied,
+				"kind": "arc",
+				"ownerType": owner_type,
+				"position": [current.position.x, current.position.y],
+			})
+		hit_ids[current.id] = true
+		from = current.position
+		current = _find_chain_target(from, targets, hit_ids, chain_range)
+
+
+func _find_chain_target(from: Vector2, targets: Array, hit_ids: Dictionary,
+		max_range: float) -> CombatTarget:
+	var best: CombatTarget = null
+	var best_distance := max_range
+	for value in targets:
+		var candidate := value as CombatTarget
+		if candidate == null or not candidate.is_targetable() or hit_ids.has(candidate.id):
+			continue
+		var distance := from.distance_to(candidate.position) - candidate.bounds
+		if distance < best_distance:
+			best_distance = distance
+			best = candidate
+	return best
 
 
 func setup_enemy(origin: Vector2, angle: float, damage_value: int,
@@ -182,6 +315,13 @@ func update_logic(world_size: Vector2, targets: Array, effects: Array,
 	if kind == "laser_beam":
 		_update_laser_beam(targets, effects)
 		return
+	if kind == "arc":
+		previous_position = position
+		lifetime += 1
+		arc_frames -= 1
+		if arc_frames <= 0:
+			finished = true
+		return
 	previous_position = position
 	lifetime += 1
 	if is_enemy and not reflected and not shields.is_empty():
@@ -191,6 +331,8 @@ func update_logic(world_size: Vector2, targets: Array, effects: Array,
 			return
 	if kind == "rocket":
 		_update_rocket(world_size, targets, effects)
+	elif kind == "rail":
+		_update_rail(world_size, targets, effects)
 	else:
 		_update_bullet(world_size, targets, effects)
 
@@ -245,7 +387,55 @@ func _damage_beam_targets(targets: Array, effects: Array) -> void:
 		})
 
 
+func _update_rail(world_size: Vector2, targets: Array, effects: Array) -> void:
+	## Le segment parcouru cette frame est testé contre toutes les cibles :
+	## chacune n'est touchée qu'une fois, même si elle reste sur le trajet.
+	var next := position + velocity
+	var direction := velocity.normalized()
+	for value in targets:
+		var target_value := value as CombatTarget
+		if target_value == null or not target_value.is_targetable() \
+				or rail_hit_ids.has(target_value.id):
+			continue
+		if not CollisionSystem.segment_hits_target(position, next, target_value,
+				rail_width * 0.5):
+			continue
+		if target_value.has_method("set_hit_direction"):
+			target_value.set_hit_direction(direction)
+		var applied := target_value.take_damage(damage)
+		if applied > 0:
+			if target_value.has_method("apply_impact"):
+				target_value.apply_impact(direction * 3.0)
+			effects.append(GameEffect.create_hit(target_value.position, applied, direction))
+			rail_hit_events.append({
+				"target": target_value.id,
+				"damage": applied,
+				"kind": "rail",
+				"ownerType": owner_type,
+				"position": [target_value.position.x, target_value.position.y],
+			})
+		rail_hit_ids[target_value.id] = true
+	position = next
+	rail_distance += velocity.length()
+	if rail_distance >= rail_max_distance:
+		finished = true
+	_check_bounds(world_size)
+
+
 func _update_bullet(world_size: Vector2, targets: Array, effects: Array) -> void:
+	if not homing:
+		for value in targets:
+			var candidate := value as CombatTarget
+			if CollisionSystem.projectile_hits_target(position, candidate):
+				if CollisionSystem.apply_projectile_damage(self, candidate, effects):
+					return
+		position += velocity
+		traveled += speed
+		if max_distance > 0.0 and traveled >= max_distance:
+			finished = true
+			return
+		_check_bounds(world_size)
+		return
 	if target != null and target.is_targetable():
 		if CollisionSystem.projectile_hits_target(position, target):
 			CollisionSystem.apply_projectile_damage(self, target, effects)
@@ -262,6 +452,10 @@ func _update_bullet(world_size: Vector2, targets: Array, effects: Array) -> void
 				finished = true
 				return
 	position += velocity
+	traveled += speed
+	if max_distance > 0.0 and traveled >= max_distance:
+		finished = true
+		return
 	_check_bounds(world_size)
 
 
@@ -382,4 +576,10 @@ func to_dict() -> Dictionary:
 	if kind == "laser_beam":
 		data["beamFrames"] = beam_owner.laser_beam_frames if beam_owner != null else 0
 		data["beamLength"] = beam_length
+	elif kind == "rail":
+		data["railDistance"] = rail_distance
+		data["railMaxDistance"] = rail_max_distance
+	elif kind == "arc":
+		data["arcFrames"] = arc_frames
+		data["arcPoints"] = arc_points.size()
 	return data

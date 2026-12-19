@@ -1,7 +1,7 @@
 {
  "tool": "tools/compare_renders.py",
- "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'Terrain de jeu lissé : contours organiques continus, coins arrondis et lobes fondus dans les bords du mur, sans changer la grille (18 décembre 2026).'",
- "note": "Terrain de jeu lissé : contours organiques continus, coins arrondis et lobes fondus dans les bords du mur, sans changer la grille (18 décembre 2026).",
+ "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'Bouton pause ajouté au HUD (à gauche du bouton retour), joystick fixe et panneau de pause tactile ; refonte du 19 décembre 2026.'",
+ "note": "Bouton pause ajouté au HUD (à gauche du bouton retour), joystick fixe et panneau de pause tactile ; refonte du 19 décembre 2026.",
  "thresholds": {
   "meanAbs": 2.0,
   "pctOver16": 0.2
@@ -12,54 +12,54 @@
  "strict": true,
  "scenes": {
   "hangar": {
-   "meanAbs": 2.6858,
-   "pctOver8": 6.037,
-   "pctOver16": 4.731,
+   "meanAbs": 4.0062,
+   "pctOver8": 7.397,
+   "pctOver16": 6.014,
    "maxChannel": 246,
    "reference": "docs/renders/reference/hangar.png",
    "rendered": "docs/renders/screens/hangar.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 3.5,
-    "pctOver16": 5.9
+    "meanAbs": 4.4,
+    "pctOver16": 6.5
    },
-   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis."
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis. Résumé chiffré du vaisseau (DPS, puissance, résistance, bouclier, vitesse, autonomie) ajouté le 19 décembre 2026 ; la référence garde la fiche sans résumé."
   },
   "mapScene": {
-   "meanAbs": 3.8645,
-   "pctOver8": 9.688,
-   "pctOver16": 9.424,
-   "maxChannel": 196,
+   "meanAbs": 16.7348,
+   "pctOver8": 95.881,
+   "pctOver16": 88.282,
+   "maxChannel": 232,
    "reference": "docs/renders/reference/mapScene.png",
    "rendered": "docs/renders/screens/map.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 4.2,
-    "pctOver16": 10.0
+    "meanAbs": 17.5,
+    "pctOver16": 90.0
    },
-   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF."
+   "knownDifference": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF. Nébuleuses dérivantes, étoiles scintillantes et étoiles filantes animées le 18 décembre 2026 ; la référence garde une carte statique."
   },
   "trophyRoom": {
-   "meanAbs": 3.3468,
-   "pctOver8": 9.559,
-   "pctOver16": 7.747,
+   "meanAbs": 3.8525,
+   "pctOver8": 10.09,
+   "pctOver16": 8.275,
    "maxChannel": 255,
    "reference": "docs/renders/reference/trophyRoom.png",
    "rendered": "docs/renders/screens/trophies.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 3.7,
-    "pctOver16": 8.4
+    "meanAbs": 4.2,
+    "pctOver16": 8.8
    },
-   "knownDifference": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF."
+   "knownDifference": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF. Nébuleuses et animations d'arrière-plan du 18 décembre 2026 ; la référence garde le décor statique."
   },
   "shop": {
-   "meanAbs": 9.1491,
-   "pctOver8": 21.378,
-   "pctOver16": 16.981,
+   "meanAbs": 9.3621,
+   "pctOver8": 21.751,
+   "pctOver16": 17.239,
    "maxChannel": 255,
    "reference": "docs/renders/reference/shop.png",
    "rendered": "docs/renders/screens/shop.png",
@@ -87,19 +87,19 @@
    "knownDifference": "Bouton langue FR encadré dans le style des autres boutons et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence n'a pas ce bouton et garde les anciennes planètes de fond du SWF."
   },
   "level1": {
-   "meanAbs": 7.823,
-   "pctOver8": 17.638,
-   "pctOver16": 16.279,
-   "maxChannel": 245,
+   "meanAbs": 45.1016,
+   "pctOver8": 84.561,
+   "pctOver16": 41.111,
+   "maxChannel": 255,
    "reference": "docs/renders/reference/level1.png",
    "rendered": "docs/renders/screens/game.png",
    "ok": true,
    "rawOk": true,
    "knownDifferenceLimits": {
-    "meanAbs": 8.6,
-    "pctOver16": 17.5
+    "meanAbs": 47.0,
+    "pctOver16": 43.0
    },
-   "knownDifference": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations avec teinte aléatoire retirée (demande du 18 décembre 2026) et terrain de jeu lissé (contours organiques continus, coins arrondis et lobes fondus dans les bords du mur) le 18 décembre 2026 ; la référence garde le HUD et les anciens bords du terrain à coins à 90° et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis."
+   "knownDifference": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations avec teinte aléatoire retirée (demande du 18 décembre 2026) et terrain de jeu lissé (contours organiques continus, coins arrondis et lobes fondus dans les bords du mur) le 18 décembre 2026 ; la référence garde le HUD et les anciens bords du terrain à coins à 90° et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis. Aurore, météores, poussière et braises de propulsion animées le 18 décembre 2026, HUD et cadrage mobile finalisés ; la référence garde le niveau d'origine."
   },
   "mainMenu": {
    "meanAbs": 4.2279,
@@ -131,10 +131,10 @@
    }
   },
   "details": {
-   "meanAbs": 0.0238,
-   "pctOver8": 0.049,
-   "pctOver16": 0.042,
-   "maxChannel": 200,
+   "meanAbs": 0.0936,
+   "pctOver8": 0.13,
+   "pctOver16": 0.119,
+   "maxChannel": 217,
    "reference": "docs/renders/reference/details.png",
    "rendered": "docs/renders/screens/details.png",
    "ok": true,
@@ -145,9 +145,9 @@
    }
   },
   "recordsRoom": {
-   "meanAbs": 11.2354,
-   "pctOver8": 10.424,
-   "pctOver16": 10.402,
+   "meanAbs": 11.3832,
+   "pctOver8": 10.635,
+   "pctOver16": 10.601,
    "maxChannel": 255,
    "reference": "docs/renders/reference/recordsRoom.png",
    "rendered": "docs/renders/screens/records.png",
@@ -160,10 +160,10 @@
    "knownDifference": "Boutons verts du classement et lecteur inertes masqués, croix de fermeture active et bouton retour encadré lisible (demande du 18 décembre 2026) ; la référence garde les boutons et le petit libellé du SWF."
   },
   "craft": {
-   "meanAbs": 3.7978,
-   "pctOver8": 9.257,
-   "pctOver16": 9.023,
-   "maxChannel": 227,
+   "meanAbs": 4.1533,
+   "pctOver8": 9.578,
+   "pctOver16": 9.323,
+   "maxChannel": 246,
    "reference": "docs/renders/reference/craft.png",
    "rendered": "docs/renders/screens/craft.png",
    "ok": true,

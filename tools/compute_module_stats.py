@@ -36,7 +36,7 @@ NOTES = {
         "au niveau 1 (25 px). La pince est fermée au repos, pendant la prise et pendant\n"
         "le retour, ouverte pendant la sortie. Le niveau 1 ajoute le fil\n"
         "`filgrabber.png` (1152×864). Les niveaux 2-3 gardent le drone d'origine\n"
-        "(animation 107) ; les niveaux 4 à 10 l'aimant fourni, immobile.\n\n"
+        "(animation 107) ; les niveaux 4 à 20 l'aimant fourni, immobile.\n\n"
         "Pendant le retour, la ressource tenue est dessinée au-dessus de la pince, au\n"
         "niveau de ses pointes visibles (9,1 px du centre), et non à x = 15 comme l'art\n"
         "d'origine : la pince fournie, réduite de moitié, laissait sinon le cristal\n"
@@ -52,9 +52,11 @@ NOTES = {
         "sur-module et tourne avec la roquette chargée. La roquette\n"
         "chargée utilise le PNG HD du niveau (`assets/sprites/roquette_niveau1.png` à\n"
         "`roquette_niveau10.png`) ; les niveaux 11 à 20 réutilisent le niveau 10, comme\n"
-        "les dix trames d'origine. Elle est réduite à 28 px de long (28 × 7 à 28 × 9)\n"
-        "pour tenir entre les pinces du boîtier de 34 px, comme `Module_rock` (20 px)\n"
-        "sur `ModuleT_rocket` (24 px) dans l'original. En vol, la flamme des niveaux 2\n"
+        "les dix trames d'origine. Elle est réduite à 30 px de long (30 × 8 à 30 × 9)\n"
+        "dans un boîtier de 32 × 30 px (10 px de marge de chaque côté), soit 30/32 de\n"
+        "sa longueur : elle reste bien visible entre les pinces sans les dépasser\n"
+        "(l'original utilisait 20/24, `Module_rock` 20 px sur `ModuleT_rocket` 24 px).\n"
+        "En vol, la flamme des niveaux 2\n"
         "à 10 est un calque HD séparé (`assets/sprites/roquette_flamme.png`) ; le\n"
         "niveau 1 n'en a pas. La roquette ne subit pas le recul du tir."
     ),
@@ -93,8 +95,9 @@ def main():
     md.append("Le **prix** ne subit aucun pas aléatoire : `ParametersSet.setPrice()` n'ajoute pas "
               "`price` à `all`, il ne croît que par `priceStep()` (addition de `start * max(2, niveau) / 3`).")
     md.append("")
-    md.append("Les armes 10, 15 et 30 sont calculées jusqu'au niveau 20, plafond d'`AwardRecord.as` ; "
-              "les autres types s'arrêtent à leur plafond de récompense (10, 3 ou 1).")
+    md.append("Les modules standards et les nouvelles armes 60/61/62 sont calculés jusqu'au "
+              "niveau 20 ; le module fabriqué 50 va jusqu'au niveau 38 ; les types 55, 56 et 57 "
+              "s'arrêtent à leur plafond propre (3, 1 et 3).")
     md.append("")
     for type_id, spec in MODULE_SPEC.items():
         md.append(f"## {spec['nameKey']} (type `{type_id}`)")

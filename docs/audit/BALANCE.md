@@ -4,6 +4,8 @@ Version auditée : **0.10.0-step10** (Godot 4.7.2.stable), état des vérificati
 au **15 décembre 2026**. Build Windows release reconstruit le 15 décembre 2026
 (voir [`RELEASE.md`](RELEASE.md)).
 
+> Matrice d'équilibrage détaillée des 128 niveaux, armes, boss et récompenses : [`../BALANCE-MATRIX.md`](../BALANCE-MATRIX.md).
+
 ## 1. Verdict
 
 **La reconstruction est consolidée comme version Windows jouable, testée et
@@ -45,7 +47,7 @@ référence et les validations impossibles dans cet environnement.
 - sauvegarde atomique, secours `.bak`, récupération persistante et lecture
   transactionnelle ;
 - routeur, transitions, retours menu/hangar/réglages, sélecteurs EN/FR/RU (réglages, tutoriel) et locale système au premier lancement ;
-- 766 PNG et 62 MP3 intégrés aux données et aux exports ;
+- 766 PNG et 65 MP3 intégrés aux données et aux exports ;
 - build Windows release autonome sans scripts de test, presets release
   Windows/AAB excluant tests et outils de développement.
 
@@ -55,7 +57,7 @@ référence et les validations impossibles dans cet environnement.
    `craft` et `details` routés.
 2. Reset final de `winroom` appliqué et persisté, trophées permanents conservés.
 3. Modules 1–20 pour les armes 10/15/30, module fabriqué 50 jusqu'à 38 ;
-   autres types à 10 maximum (grappin relevé de 3 à 10), avec les plafonds de
+   autres types à 20 maximum (grappin relevé de 3 à 20), avec les plafonds de
    récompense 3 pour `57`, 2 pour `55`, 1 pour `56`.
 4. Animations de trophées et de l'atelier, défilement continu de la carte.
 5. Rayons et bras du boss alignés sur les classes AS3 ; faisceaux à émetteurs oscillants lents autour du cœur (période ~177–199 frames, proche des timelines ; collision sur le faisceau visible, un seul module par impact et recharge 36 frames (0,6 s) par faisceau et par cible testés, y compris quatre faisceaux superposés au niveau 32).
@@ -67,7 +69,7 @@ référence et les validations impossibles dans cet environnement.
 ## 4. Différences restantes
 
 - IAP, paquets de cristaux, publicité et classement Google Play absents ;
-- couverture EN/FR/RU partielle malgré le sélecteur fonctionnel ;
+- relecture par des locuteurs natifs non faite malgré des écrans traduits EN/FR/RU et un choix de langue dès le premier lancement ;
 - retour `winroom` au hangar plutôt que fermeture des scènes ;
 - terrain fBm, RNG AS3 (variante B), glow et rendu temporel du boss non
   comparés à une vidéo originale ; rayons et bras alignés AS3, faisceaux à
@@ -78,7 +80,7 @@ référence et les validations impossibles dans cet environnement.
 ## 5. Stabilité
 
 **Windows :** pas de crash observé pendant les lancements de validation, les
-captures et l'audit. Les **15 suites** passent (**4 129 contrôles**, 0 échec),
+captures et l'audit. Les **15 suites** passent (**4 422 contrôles**, 0 échec),
 l'audit des niveaux est propre (**128/128**, 1 408 contrôles) et la comparaison
 visuelle stricte donne **11/11** (`ok`/`rawOk`), dont 9 écarts connus bornés
 (coins vifs sur hangar, carte, trophées, atelier et menu principal, panneau boutique
@@ -97,7 +99,7 @@ appareil n'a été connecté.
 - tactile, paysage, interruptions, arrière-plan, reprise et bouton Retour ;
 - mémoire, chauffe, consommation et performances ;
 - comparaison temporelle avec une vidéo de gameplay originale ;
-- écoute intégrale des 62 MP3 ;
+- écoute intégrale des 65 MP3 ;
 - comportement d'une manette Windows ;
 - session humaine complète de recette (voir [`RECETTE.md`](RECETTE.md)) ;
 - compatibilité Play Store / signature de production.
@@ -109,7 +111,7 @@ appareil n'a été connecté.
 | Projet entièrement revisité | **Oui**, rapports d'audit et comparaison |
 | Écarts importants traités ou documentés | **Oui** ; services Google Play et Android réel documentés |
 | 128 niveaux revérifiés | **Oui automatisé** (1 408 contrôles), pas manuellement |
-| Suites logiques | **15 suites, 4 129 contrôles, 0 échec** |
+| Suites logiques | **15 suites, 4 422 contrôles, 0 échec** |
 | Comparaison visuelle | **11/11**, `ok` et `rawOk`, 9 écarts connus bornés (hangar, carte, trophées, atelier, menu principal, boutique, réglages, records, `level1`, planètes de fond redessinées), garde-fou automatique |
 | Versions Windows/Android retestées | Windows **oui** (release 15 déc.) ; Android **statique seulement** |
 | Aucun défaut bloquant connu | **Aucun P0 Windows** ; Android inconnu |

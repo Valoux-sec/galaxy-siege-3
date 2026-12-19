@@ -644,6 +644,209 @@
    "parameters": [],
    "crafted": true
   },
+  "60": {
+   "type": 60,
+   "nameKey": "RAILGUN",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "gunTexture": 37,
+    "bulletType": 6,
+    "isShooter": true
+   },
+   "effects": {},
+   "price": {
+    "start": 18,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 14,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "delay",
+     "start": 160,
+     "fortune": 0.35,
+     "stepMin": 0.872372,
+     "stepRange": -0.122807,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": 8
+    },
+    {
+     "key": "damage",
+     "start": 8,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "range",
+     "start": 260,
+     "fortune": 0.4,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 30,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "61": {
+   "type": 61,
+   "nameKey": "SCATTER",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "gunTexture": 37,
+    "bulletType": 7,
+    "isShooter": true
+   },
+   "effects": {},
+   "price": {
+    "start": 16,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 10,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "delay",
+     "start": 120,
+     "fortune": 0.35,
+     "stepMin": 0.872372,
+     "stepRange": -0.122807,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": 8
+    },
+    {
+     "key": "damage",
+     "start": 3,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "range",
+     "start": 110,
+     "fortune": 0.25,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 30,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "pellets",
+     "start": 3,
+     "fortune": 0.25,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 0.5,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
+  "62": {
+   "type": 62,
+   "nameKey": "TESLA",
+   "premium": false,
+   "premiumPriceUsd": null,
+   "visual": {
+    "animation": 44,
+    "gunTexture": 37,
+    "bulletType": 8,
+    "isShooter": true
+   },
+   "effects": {},
+   "price": {
+    "start": 20,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "parameters": [
+    {
+     "key": "HP",
+     "start": 12,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "delay",
+     "start": 110,
+     "fortune": 0.35,
+     "stepMin": 0.872372,
+     "stepRange": -0.122807,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": 8
+    },
+    {
+     "key": "damage",
+     "start": 4,
+     "fortune": 0.5,
+     "stepMin": 1.209,
+     "stepRange": 0.2,
+     "stepAbs": 0.0,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "range",
+     "start": 170,
+     "fortune": 0.4,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 30,
+     "minAbs": 0.0,
+     "minVal": null
+    },
+    {
+     "key": "chain",
+     "start": 2,
+     "fortune": 0.25,
+     "stepMin": 1,
+     "stepRange": 0,
+     "stepAbs": 0.5,
+     "minAbs": 0.0,
+     "minVal": null
+    }
+   ]
+  },
   "55": {
    "type": 55,
    "nameKey": "NUKE",

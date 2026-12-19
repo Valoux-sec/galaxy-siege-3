@@ -23,9 +23,12 @@ const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## PREVIOUS_RECT et les deux flèches de l'inventaire.
 
 const GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
+const NAV_STICK_DEADZONE := 0.55
+const NAV_STICK_RELEASE := 0.3
 
 signal state_changed
 signal back_requested
+signal module_bought(type_id: int, level: int)
 
 static var CLOSE_RECT := GEOMETRY.close_rect()
 ## Fenêtre de défilement des cartes ; la description et VENDRE restent fixes.
@@ -301,6 +304,12 @@ var _touch_scroll_last := 0.0
 var _touch_scroll_accum := 0.0
 var _scroll_drag_active := false
 var _hover_key := ""
+## Navigation clavier / manette : cible de focus courante et anneau visible.
+## La souris et le tactile gardent leurs chemins ; ils masquent juste l'anneau.
+var _focus_key := ""
+var _focus_visible := false
+var _stick_axes := Vector2.ZERO
+var _stick_direction := Vector2i.ZERO
 var _success_index := -1
 var _success_timer := 0.0
 var _scroll_row := 0
@@ -330,8 +339,25 @@ func _ready() -> void:
 	CARD_SIZE = GEOMETRY.card_size()
 	_build_layers()
 	apply_stage_layout(Vector2(App.STAGE_SIZE))
+	if not Localizer.language_changed.is_connected(_on_language_changed):
+		Localizer.language_changed.connect(_on_language_changed)
 	set_process(true)
+	_grab_initial_focus.call_deferred()
 	queue_redraw()
+
+
+func _grab_initial_focus() -> void:
+	if is_inside_tree() and is_visible_in_tree():
+		grab_focus()
+
+
+func _on_language_changed() -> void:
+	## Les noms de modules et les libellés changent : on reconstruit la liste
+	## sans perdre la sélection ni le focus.
+	_refresh()
+	if selected_index >= items.size():
+		selected_index = items.size() - 1
+	_redraw()
 
 
 func _build_layers() -> void:
@@ -353,6 +379,11 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_hover_key = ""
 		_cancel_drag()
+	elif what == NOTIFICATION_FOCUS_EXIT:
+		_focus_visible = false
+		_stick_axes = Vector2.ZERO
+		_stick_direction = Vector2i.ZERO
+		_redraw()
 
 
 func set_state(value: ShipState) -> void:
@@ -372,6 +403,12 @@ func set_state(value: ShipState) -> void:
 	# premier module plutôt que de rester vide.
 	selected_index = 0 if not items.is_empty() else -1
 	_inventory_scroll_row = _inventory_max_scroll_row()
+	_focus_key = "item:0" if not items.is_empty() else "close"
+	_focus_visible = false
+	_stick_axes = Vector2.ZERO
+	_stick_direction = Vector2i.ZERO
+	if is_inside_tree() and not has_focus() and is_visible_in_tree():
+		_grab_initial_focus.call_deferred()
 	_redraw()
 
 
@@ -400,7 +437,7 @@ func _refresh() -> void:
 			continue
 		var premium := ProgressRules.is_premium_type(type_id)
 		var group := "PREMIUM" if premium \
-			else ("WEAPONS" if type_id in [10, 15, 30, 35, 36, 50] else "SERVICES")
+			else ("WEAPONS" if type_id in [10, 15, 30, 35, 36, 50, 60, 61, 62] else "SERVICES")
 		var type_data := catalog.get_type(type_id)
 		var short_name := DataStore.get_text(str(type_data.get("nameKey", "")), "default")
 		if short_name.is_empty():
@@ -496,6 +533,13 @@ func _canvas_or_self(canvas = null):
 	return draw_target if draw_target != null else self
 
 
+func _pointer_position() -> Vector2:
+	## Le survol souris est ignoré pendant la navigation clavier/manette : sans
+	## cela, un pointeur resté sur un autre contrôle dessinerait un second cadre
+	## décalé en plus du focus.
+	return Vector2(-1.0, -1.0) if _focus_visible else mouse_position
+
+
 func _draw() -> void:
 	var canvas = _canvas_or_self()
 	_draw_header(canvas)
@@ -504,7 +548,7 @@ func _draw() -> void:
 	_draw_scroll_track(canvas)
 	_draw_description(canvas)
 	_draw_trash(canvas)
-	if CLOSE_RECT.has_point(mouse_position):
+	if not _focus_visible and CLOSE_RECT.has_point(mouse_position):
 		canvas.draw_rect(CLOSE_RECT, Color(1, 1, 1, 0.08), true)
 
 
@@ -525,7 +569,7 @@ func _draw_scroll_controls(canvas = null) -> void:
 	var maximum := _max_scroll_row()
 	if maximum == 0:
 		return
-	SKIN.draw_scroll_controls(target, mouse_position, _scroll_row, maximum,
+	SKIN.draw_scroll_controls(target, _pointer_position(), _scroll_row, maximum,
 		PREVIOUS_RECT, NEXT_RECT)
 
 
@@ -548,7 +592,7 @@ func _draw_scroll_track(canvas = null) -> void:
 	if _max_scroll_row() == 0 or _max_scroll_px() <= 0.0:
 		return
 	var target = _canvas_or_self(canvas)
-	SKIN.draw_scroll_track(target, mouse_position, _scroll_offset(), _max_scroll_px(),
+	SKIN.draw_scroll_track(target, _pointer_position(), _scroll_offset(), _max_scroll_px(),
 		SCROLL_TRACK_RECT, SHOP_VIEW_RECT)
 
 
@@ -571,7 +615,7 @@ func _scrollbar_press(position: Vector2) -> bool:
 
 func _paint_shop(canvas) -> void:
 	SKIN.paint_shop(canvas, _headers, items, SHOP_VIEW_RECT, card_size,
-		_scroll_offset(), mouse_position, selected_index, _drag_active,
+		_scroll_offset(), _pointer_position(), selected_index, _drag_active,
 		_inventory_drag_id, _item_visible, _item_rect, _has_more_below(),
 		_draw_module_art_on, columns, grid_left, column_step, _success_index,
 		_success_timer)
@@ -588,13 +632,40 @@ func _paint_card(canvas, item: Dictionary, rect: Rect2, selected: bool,
 
 
 func _paint_overlay(canvas) -> void:
-	SKIN.paint_overlay(canvas, _paint_drag, _paint_toast)
+	SKIN.paint_overlay(canvas, _paint_drag, _paint_toast, _paint_focus)
 
 
 func _paint_drag(canvas) -> void:
 	SKIN.paint_drag(canvas, mouse_position, _drag_active, drag_index, items,
 		_inventory_drag_id, _paint_card, _drop_is_valid, _module_of_id,
 		_sell_preview, _draw_module_art_on, card_size)
+
+
+func _paint_focus(canvas) -> void:
+	## Peint sur le calque supérieur (après la vue découpée) pour que l'anneau
+	## reste au-dessus des cartes et ne soit pas rogné par le clip.
+	if not _focus_visible or _focus_key.is_empty():
+		return
+	## La case d'inventaire sélectionnée et le panneau VENDRE actif dessinent
+	## déjà leur propre liseré : un anneau extérieur décalé ferait doublon.
+	if _focus_key.begins_with("inv:"):
+		return
+	if _focus_key == "trash" and not trash_preview().is_empty():
+		return
+	var rect := _focus_rect_for_key(_focus_key)
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return
+	if _focus_key.begins_with("item:"):
+		var clipped := rect.intersection(SHOP_VIEW_RECT)
+		if clipped.size.x <= 2.0 or clipped.size.y <= 2.0:
+			return
+		SKIN.draw_focus(canvas, clipped.grow(-1.0), "card")
+		var index := int(_focus_key.trim_prefix("item:"))
+		var buy := _buy_rect(index).intersection(SHOP_VIEW_RECT)
+		if buy.size.x > 2.0 and buy.size.y > 2.0:
+			SKIN.draw_focus(canvas, buy.grow(-1.0), "button")
+	else:
+		SKIN.draw_focus(canvas, rect, "button")
 
 
 func _draw_inventory(canvas = null) -> void:
@@ -615,7 +686,7 @@ func _draw_inventory(canvas = null) -> void:
 			"line_end": inventory_line_end,
 		}
 	SKIN.draw_inventory(target, INVENTORY_RECT, store,
-		_inventory_visible_modules(store), dragging, drag_index, mouse_position,
+		_inventory_visible_modules(store), dragging, drag_index, _pointer_position(),
 		_inventory_selected_id, _inventory_flash_id, _inventory_flash_timer,
 		_inventory_hover_module(), _inventory_drag_id, _inventory_scroll_row,
 		_inventory_max_scroll_row(), _inventory_slot_rect, _draw_module_art_on,
@@ -801,7 +872,8 @@ func _inventory_slot_center(index: int) -> Vector2:
 
 
 func _inventory_hover_module() -> ShipModule:
-	if state == null or _drag_active or not _inventory_drag_id.is_empty():
+	if state == null or _focus_visible or _drag_active \
+			or not _inventory_drag_id.is_empty():
 		return null
 	if not INVENTORY_RECT.has_point(mouse_position):
 		return null
@@ -939,6 +1011,7 @@ func _purchase_item(index: int) -> void:
 	_inventory_scroll_row = _inventory_max_scroll_row()
 	_inventory_flash_id = str(result.get("moduleId", ""))
 	_inventory_flash_timer = 1.0
+	module_bought.emit(int(item["type"]), int(item["level"]))
 	state_changed.emit()
 
 
@@ -993,14 +1066,17 @@ func _sell_module(module_id: String) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		if _touch_active:
-			return
+		# Un vrai mouvement souris reprend la main après un toucher : sans
+		# cela, la souris resterait ignorée jusqu'au toucher suivant.
+		_touch_active = false
+		if _focus_visible:
+			_focus_visible = false
+			_redraw()
 		var motion := event as InputEventMouseMotion
 		_move_pointer(motion.position, (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0)
 		accept_event()
 	elif event is InputEventMouseButton:
-		if _touch_active:
-			return
+		_touch_active = false
 		var mouse := event as InputEventMouseButton
 		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,
 				MOUSE_BUTTON_WHEEL_DOWN]:
@@ -1024,6 +1100,9 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventScreenTouch:
 		_touch_active = true
+		if _focus_visible:
+			_focus_visible = false
+			_redraw()
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
 			if SHOP_VIEW_RECT.has_point(touch.position):
@@ -1061,13 +1140,399 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventKey:
 		var key := event as InputEventKey
-		if key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
+		if key.pressed and _handle_key(key):
+			accept_event()
+	elif event is InputEventJoypadButton:
+		var button := event as InputEventJoypadButton
+		if button.pressed and _handle_joypad_button(button.button_index):
+			accept_event()
+	elif event is InputEventJoypadMotion:
+		if _handle_joypad_motion(event as InputEventJoypadMotion):
+			accept_event()
+
+
+func _handle_key(key: InputEventKey) -> bool:
+	if key.alt_pressed or key.ctrl_pressed or key.meta_pressed:
+		return false
+	if key.echo and key.keycode not in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN,
+			KEY_TAB, KEY_PAGEUP, KEY_PAGEDOWN]:
+		return false
+	match key.keycode:
+		KEY_ESCAPE:
 			if _drag_active or _press_index >= 0 or not _inventory_drag_id.is_empty():
 				_cancel_drag()
 			else:
 				Audio.play_sfx(2)
 				back_requested.emit()
-			accept_event()
+			return true
+		KEY_TAB:
+			_move_focus_tab(-1 if key.shift_pressed else 1)
+			return true
+		KEY_LEFT:
+			_move_focus(Vector2.LEFT)
+			return true
+		KEY_RIGHT:
+			_move_focus(Vector2.RIGHT)
+			return true
+		KEY_UP:
+			_move_focus(Vector2.UP)
+			return true
+		KEY_DOWN:
+			_move_focus(Vector2.DOWN)
+			return true
+		KEY_PAGEUP:
+			_scroll_by(-1)
+			_focus_after_page_scroll()
+			return true
+		KEY_PAGEDOWN:
+			_scroll_by(1)
+			_focus_after_page_scroll()
+			return true
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			_activate_focus()
+			return true
+	return false
+
+
+func _handle_joypad_button(button_index: int) -> bool:
+	match button_index:
+		JOY_BUTTON_DPAD_LEFT:
+			_move_focus(Vector2.LEFT)
+		JOY_BUTTON_DPAD_RIGHT:
+			_move_focus(Vector2.RIGHT)
+		JOY_BUTTON_DPAD_UP:
+			_move_focus(Vector2.UP)
+		JOY_BUTTON_DPAD_DOWN:
+			_move_focus(Vector2.DOWN)
+		JOY_BUTTON_A:
+			_activate_focus()
+		JOY_BUTTON_B:
+			if _drag_active or _press_index >= 0 or not _inventory_drag_id.is_empty():
+				_cancel_drag()
+			else:
+				Audio.play_sfx(2)
+				back_requested.emit()
+		_:
+			return false
+	return true
+
+
+func _handle_joypad_motion(motion: InputEventJoypadMotion) -> bool:
+	if motion.axis == JOY_AXIS_LEFT_X:
+		_stick_axes.x = motion.axis_value
+	elif motion.axis == JOY_AXIS_LEFT_Y:
+		_stick_axes.y = motion.axis_value
+	else:
+		return false
+	var direction := _consume_stick_direction()
+	if direction != Vector2i.ZERO:
+		_move_focus(Vector2(direction))
+	return true
+
+
+func _consume_stick_direction() -> Vector2i:
+	## Un cran par passage de seuil : maintenir le stick ne répète pas.
+	var strength := _stick_axes.length()
+	if strength < NAV_STICK_RELEASE:
+		_stick_direction = Vector2i.ZERO
+		return Vector2i.ZERO
+	if strength < NAV_STICK_DEADZONE:
+		return Vector2i.ZERO
+	var direction := Vector2i.ZERO
+	if absf(_stick_axes.x) >= absf(_stick_axes.y):
+		direction = Vector2i(1 if _stick_axes.x > 0.0 else -1, 0)
+	else:
+		direction = Vector2i(0, 1 if _stick_axes.y > 0.0 else -1)
+	if direction == _stick_direction:
+		return Vector2i.ZERO
+	_stick_direction = direction
+	return direction
+
+
+func _focus_keys() -> Array:
+	var keys: Array = ["close"]
+	if _max_scroll_row() > 0:
+		keys.append("prev")
+		keys.append("next")
+	if _inventory_max_scroll_row() > 0:
+		keys.append("inv_prev")
+		keys.append("inv_next")
+	for index in range(items.size()):
+		keys.append("item:%d" % index)
+	if state != null:
+		var visible := _inventory_visible_modules()
+		if visible.is_empty():
+			keys.append("inventory")
+		else:
+			for value in visible:
+				var module := value as ShipModule
+				if module != null:
+					keys.append("inv:" + module.id)
+	keys.append("trash")
+	return keys
+
+
+func _default_focus_key() -> String:
+	var keys := _focus_keys()
+	if not _focus_key.is_empty() and keys.has(_focus_key):
+		return _focus_key
+	if selected_index >= 0 and selected_index < items.size():
+		return "item:%d" % selected_index
+	for key in keys:
+		if str(key).begins_with("item:"):
+			return str(key)
+	return str(keys[0]) if not keys.is_empty() else ""
+
+
+func _focus_rect_for_key(key: String) -> Rect2:
+	match key:
+		"close":
+			return CLOSE_RECT
+		"prev":
+			return PREVIOUS_RECT if _max_scroll_row() > 0 else Rect2()
+		"next":
+			return NEXT_RECT if _max_scroll_row() > 0 else Rect2()
+		"inv_prev":
+			return INVENTORY_PREV_RECT if _inventory_max_scroll_row() > 0 else Rect2()
+		"inv_next":
+			return INVENTORY_NEXT_RECT if _inventory_max_scroll_row() > 0 else Rect2()
+		"inventory":
+			return inventory_panel_rect if inventory_panel_rect.size.x > 0.0 else INVENTORY_RECT
+		"trash":
+			return TRASH_RECT
+	if key.begins_with("item:"):
+		var index := int(key.trim_prefix("item:"))
+		if index >= 0 and index < items.size():
+			return _item_rect(index)
+	elif key.begins_with("inv:"):
+		var module_id := key.trim_prefix("inv:")
+		var visible := _inventory_visible_modules()
+		for index in range(visible.size()):
+			var module := visible[index] as ShipModule
+			if module != null and module.id == module_id:
+				return _inventory_slot_rect(index)
+	return Rect2()
+
+
+func _ensure_item_visible(index: int) -> void:
+	if index < 0 or index >= items.size():
+		return
+	var item: Dictionary = items[index]
+	var content_y := float(item.get("contentY", 0.0))
+	var current := _scroll_offset()
+	var target := current
+	if content_y < current:
+		target = content_y
+	elif content_y + card_size.y > current + SHOP_VIEW_RECT.size.y:
+		target = content_y + card_size.y - SHOP_VIEW_RECT.size.y
+	else:
+		return
+	var best_row := clampi(_scroll_row, 0, _max_scroll_row())
+	var best_distance := INF
+	for row in range(_stops.size()):
+		var distance := absf(float(_stops[row]) - target)
+		if distance < best_distance:
+			best_distance = distance
+			best_row = row
+	_scroll_row = clampi(best_row, 0, _max_scroll_row())
+
+
+func _ensure_inventory_module_visible(module_id: String) -> void:
+	var all := _inventory_modules()
+	for index in range(all.size()):
+		if (all[index] as ShipModule).id == module_id:
+			var row := index / GEOMETRY.INVENTORY_COLUMNS
+			var scroll := _inventory_scroll_row
+			if row < scroll:
+				scroll = row
+			elif row >= scroll + GEOMETRY.INVENTORY_VISIBLE_ROWS:
+				scroll = row - GEOMETRY.INVENTORY_VISIBLE_ROWS + 1
+			_inventory_scroll_row = clampi(scroll, 0, _inventory_max_scroll_row())
+			return
+
+
+func _sync_focus_selection() -> void:
+	if _focus_key.begins_with("item:"):
+		var index := int(_focus_key.trim_prefix("item:"))
+		if index < 0 or index >= items.size():
+			return
+		if selected_index != index or not _inventory_selected_id.is_empty():
+			selected_index = index
+			_inventory_selected_id = ""
+			status = ""
+		_ensure_item_visible(index)
+	elif _focus_key.begins_with("inv:"):
+		var module_id := _focus_key.trim_prefix("inv:")
+		if state == null or state.get_module(module_id) == null:
+			return
+		if _inventory_selected_id != module_id or selected_index != -1:
+			_inventory_selected_id = module_id
+			selected_index = -1
+			status = ""
+		_ensure_inventory_module_visible(module_id)
+
+
+func _set_focus(key: String) -> void:
+	if key.is_empty():
+		return
+	if key == _focus_key:
+		_sync_focus_selection()
+		_redraw()
+		return
+	_focus_key = key
+	_sync_focus_selection()
+	Audio.play_sfx(3)
+	_redraw()
+
+
+func _move_focus_tab(step: int) -> void:
+	_focus_visible = true
+	var keys := _focus_keys()
+	if keys.is_empty():
+		return
+	var index := keys.find(_focus_key)
+	if index < 0:
+		_set_focus(_default_focus_key())
+		return
+	index = (index + step + keys.size()) % keys.size()
+	_set_focus(str(keys[index]))
+
+
+func _move_inventory_focus(direction: Vector2) -> bool:
+	## Déplacement en grille dans l'inventaire, avec défilement automatique
+	## quand la rangée visée est hors de la fenêtre.
+	var module_id := _focus_key.trim_prefix("inv:")
+	var all := _inventory_modules()
+	var index := -1
+	for value in range(all.size()):
+		if (all[value] as ShipModule).id == module_id:
+			index = value
+			break
+	if index < 0:
+		return false
+	var columns := GEOMETRY.INVENTORY_COLUMNS
+	var column := index % columns
+	var row := index / columns
+	var target := -1
+	if direction == Vector2.LEFT and column > 0:
+		target = index - 1
+	elif direction == Vector2.RIGHT and column < columns - 1 and index + 1 < all.size():
+		target = index + 1
+	elif direction == Vector2.UP and row > 0:
+		target = index - columns
+	elif direction == Vector2.DOWN and index + columns < all.size():
+		target = index + columns
+	if target < 0:
+		return false
+	_set_focus("inv:" + (all[target] as ShipModule).id)
+	return true
+
+
+func _move_focus(direction: Vector2) -> void:
+	_focus_visible = true
+	var keys := _focus_keys()
+	if keys.is_empty():
+		return
+	if not keys.has(_focus_key):
+		_set_focus(_default_focus_key())
+		return
+	if _focus_key.begins_with("inv:") and _move_inventory_focus(direction):
+		return
+	var current_rect := _focus_rect_for_key(_focus_key)
+	if current_rect.size.x <= 0.0 or current_rect.size.y <= 0.0:
+		_focus_key = _default_focus_key()
+		current_rect = _focus_rect_for_key(_focus_key)
+	if current_rect.size.x <= 0.0 or current_rect.size.y <= 0.0:
+		return
+	var origin := current_rect.get_center()
+	var best_key := ""
+	var best_score := INF
+	for key in keys:
+		var candidate := str(key)
+		if candidate == _focus_key:
+			continue
+		var rect := _focus_rect_for_key(candidate)
+		if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+			continue
+		var delta := rect.get_center() - origin
+		var primary := delta.dot(direction)
+		if primary <= 4.0:
+			continue
+		var secondary := absf(delta.x * direction.y - delta.y * direction.x)
+		var score := primary + secondary * 1.8
+		if score < best_score:
+			best_score = score
+			best_key = candidate
+	if not best_key.is_empty():
+		_set_focus(best_key)
+
+
+func _focus_after_page_scroll() -> void:
+	_focus_visible = true
+	for index in range(items.size()):
+		if _item_visible(items[index]):
+			_set_focus("item:%d" % index)
+			return
+	_normalize_focus_after_scroll()
+
+
+func _normalize_focus_after_scroll() -> void:
+	var keys := _focus_keys()
+	if keys.has(_focus_key):
+		if _focus_key != "prev" and _focus_key != "next" 				and _focus_key != "inv_prev" and _focus_key != "inv_next":
+			_sync_focus_selection()
+		_redraw()
+		return
+	if _focus_key == "inv_prev" or _focus_key == "inv_next":
+		var visible := _inventory_visible_modules()
+		if not visible.is_empty():
+			_set_focus("inv:" + (visible[0] as ShipModule).id)
+			return
+	_focus_key = _default_focus_key()
+	_sync_focus_selection()
+	_redraw()
+
+
+func _activate_focus() -> void:
+	_focus_visible = true
+	var keys := _focus_keys()
+	if not keys.has(_focus_key):
+		_set_focus(_default_focus_key())
+		return
+	match _focus_key:
+		"close":
+			Audio.play_sfx(2)
+			back_requested.emit()
+		"prev":
+			_scroll_by(-1)
+			_normalize_focus_after_scroll()
+		"next":
+			_scroll_by(1)
+			_normalize_focus_after_scroll()
+		"inv_prev":
+			_scroll_inventory_by(-1)
+			_normalize_focus_after_scroll()
+		"inv_next":
+			_scroll_inventory_by(1)
+			_normalize_focus_after_scroll()
+		"trash":
+			if _inventory_selected_id.is_empty():
+				Audio.play_sfx(15)
+			else:
+				_sell_module(_inventory_selected_id)
+			_redraw()
+		"inventory":
+			Audio.play_sfx(2)
+		_:
+			if _focus_key.begins_with("item:"):
+				var index := int(_focus_key.trim_prefix("item:"))
+				if index >= 0 and index < items.size():
+					_purchase_item(index)
+					_redraw()
+			elif _focus_key.begins_with("inv:"):
+				## Le module est déjà sélectionné par le focus ; on avance vers
+				## VENDRE pour confirmer la revente sans glisser.
+				_set_focus("trash")
 
 
 func _touch_scroll(position: Vector2) -> void:
@@ -1108,6 +1573,9 @@ func _touch_scroll(position: Vector2) -> void:
 
 
 func _begin_press(position: Vector2) -> void:
+	if is_inside_tree() and not has_focus() and is_visible_in_tree():
+		grab_focus()
+	_focus_visible = false
 	mouse_position = position
 	_update_hover(position)
 	_press_index = -1
@@ -1120,17 +1588,21 @@ func _begin_press(position: Vector2) -> void:
 		back_requested.emit()
 		return
 	if _max_scroll_row() > 0 and PREVIOUS_RECT.has_point(position):
+		_focus_key = "prev"
 		_scroll_by(-1)
 		return
 	if _max_scroll_row() > 0 and NEXT_RECT.has_point(position):
+		_focus_key = "next"
 		_scroll_by(1)
 		return
 	if _scrollbar_press(position):
 		return
 	if _inventory_max_scroll_row() > 0 and INVENTORY_PREV_RECT.has_point(position):
+		_focus_key = "inv_prev"
 		_scroll_inventory_by(-1)
 		return
 	if _inventory_max_scroll_row() > 0 and INVENTORY_NEXT_RECT.has_point(position):
+		_focus_key = "inv_next"
 		_scroll_inventory_by(1)
 		return
 	var index := _item_at(position)
@@ -1138,6 +1610,7 @@ func _begin_press(position: Vector2) -> void:
 		_press_index = index
 		_press_buy_index = index if _buy_rect(index).has_point(position) else -1
 		selected_index = index
+		_focus_key = "item:%d" % index
 		_inventory_selected_id = ""
 		status = ""
 		Audio.play_sfx(2)
@@ -1147,6 +1620,7 @@ func _begin_press(position: Vector2) -> void:
 	if module != null:
 		_inventory_press_id = module.id
 		_inventory_selected_id = module.id
+		_focus_key = "inv:" + module.id
 		selected_index = -1
 		status = ""
 		Audio.play_sfx(2)

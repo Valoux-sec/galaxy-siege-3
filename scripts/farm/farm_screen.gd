@@ -71,6 +71,10 @@ var _hover := ""
 var _press := ""
 var _touch_active := false
 var _background_texture: Texture2D = null
+## Focus clavier/manette : bouton ciblé et anneau visible.
+var _focus := "launch"
+var _focus_visible := false
+var _joy_axis_latch := false
 
 
 func _ready() -> void:
@@ -81,6 +85,9 @@ func _ready() -> void:
 	else:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		focus_mode = Control.FOCUS_ALL
+		focus_entered.connect(_on_focus_entered)
+		if not Localizer.language_changed.is_connected(_on_language_changed):
+			Localizer.language_changed.connect(_on_language_changed)
 	_build()
 	resized.connect(_layout_stage)
 	_layout_stage()
@@ -90,6 +97,7 @@ func _ready() -> void:
 		state = ShipState.create_default(ModuleCatalog.new())
 		queue_redraw()
 		return
+	call_deferred("_grab_initial_focus")
 
 
 func _build() -> void:
@@ -388,8 +396,16 @@ func _draw_validation_line(at: Vector2, width: float) -> void:
 
 
 func _draw_footer() -> void:
-	_draw_action_button(_back_rect, _hover == "back", "back", _t("UI_BACK"))
-	_draw_launch_button(_launch_rect, _t("UI_FARM_LAUNCH"), _hover == "launch")
+	var back_active := _hover == "back" or (_focus_visible and _focus == "back")
+	var launch_active := _hover == "launch" or (_focus_visible and _focus == "launch")
+	_draw_action_button(_back_rect, back_active, "back", _t("UI_BACK"))
+	_draw_launch_button(_launch_rect, _t("UI_FARM_LAUNCH"), launch_active)
+	if not _focus_visible or _render_mode:
+		return
+	var focus_rect := _launch_rect if _focus == "launch" else _back_rect
+	var canvas = _paint_canvas()
+	canvas.draw_rect(focus_rect.grow(4.0), Color(1.0, 0.92, 0.45, 0.95), false, 2.0, true)
+	canvas.draw_rect(focus_rect.grow(1.0), Color(1.0, 0.92, 0.45, 0.38), false, 1.0, true)
 
 
 func _draw_notice() -> void:
@@ -403,14 +419,28 @@ func _draw_notice() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if _render_mode:
 		return
+	if event is InputEventKey:
+		if _handle_key(event as InputEventKey):
+			accept_event()
+		return
+	if event is InputEventJoypadButton:
+		if _handle_joy_button(event as InputEventJoypadButton):
+			accept_event()
+		return
+	if event is InputEventJoypadMotion:
+		if _handle_joy_motion(event as InputEventJoypadMotion):
+			accept_event()
+		return
 	if event is InputEventMouseMotion:
 		_touch_active = false
+		_focus_visible = false
 		mouse_position = _to_hud((event as InputEventMouseMotion).position)
 		_update_hover()
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
 		_touch_active = false
+		_focus_visible = false
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -464,11 +494,15 @@ func _begin(position: Vector2) -> void:
 		return
 	if focus_mode != Control.FOCUS_NONE:
 		grab_focus()
+	_focus_visible = false
 	mouse_position = position
 	_press = _key_at(position)
+	if not _press.is_empty():
+		_focus = _press
 	_update_hover()
 	if not _press.is_empty():
 		Audio.play_sfx(2)
+	queue_redraw()
 
 
 func _end(position: Vector2) -> void:
@@ -491,6 +525,112 @@ func _update_hover() -> void:
 		_hover = key
 		if not key.is_empty():
 			Audio.play_sfx(3)
+
+
+func _grab_initial_focus() -> void:
+	if not is_inside_tree() or focus_mode == Control.FOCUS_NONE or _render_mode:
+		return
+	if is_visible_in_tree():
+		grab_focus()
+
+
+func _on_focus_entered() -> void:
+	if _render_mode:
+		_focus_visible = false
+		return
+	if _focus.is_empty():
+		_focus = "launch"
+	_focus_visible = true
+	_hover = _focus
+	queue_redraw()
+
+
+func _on_language_changed(_language: String) -> void:
+	queue_redraw()
+
+
+func _set_focus(key: String) -> void:
+	if key != "back" and key != "launch":
+		return
+	if key == _focus and _focus_visible:
+		return
+	_focus = key
+	_focus_visible = true
+	_hover = key
+	Audio.play_sfx(3)
+	queue_redraw()
+
+
+func _activate_focus() -> void:
+	if _focus.is_empty():
+		_focus = "launch"
+	_focus_visible = true
+	_hover = _focus
+	match _focus:
+		"back":
+			handle_back()
+		"launch":
+			_launch()
+	queue_redraw()
+
+
+func _handle_key(event: InputEventKey) -> bool:
+	if not event.pressed or event.echo:
+		return false
+	match event.keycode:
+		KEY_LEFT, KEY_UP:
+			_set_focus("back")
+		KEY_RIGHT, KEY_DOWN:
+			_set_focus("launch")
+		KEY_TAB:
+			_set_focus("launch" if _focus_visible and _focus == "back" else "back")
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			if not _focus_visible:
+				_focus_visible = true
+				_hover = _focus
+			_activate_focus()
+		KEY_ESCAPE:
+			handle_back()
+		_:
+			return false
+	return true
+
+
+func _handle_joy_button(event: InputEventJoypadButton) -> bool:
+	if not event.pressed:
+		return false
+	match event.button_index:
+		JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP:
+			_set_focus("back")
+		JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN:
+			_set_focus("launch")
+		JOY_BUTTON_A:
+			if not _focus_visible:
+				_focus_visible = true
+				_hover = _focus
+			_activate_focus()
+		JOY_BUTTON_B:
+			handle_back()
+		_:
+			return false
+	return true
+
+
+func _handle_joy_motion(event: InputEventJoypadMotion) -> bool:
+	if event.axis != JOY_AXIS_LEFT_X and event.axis != JOY_AXIS_LEFT_Y:
+		return false
+	var value := event.axis_value
+	if absf(value) < 0.35:
+		_joy_axis_latch = false
+		return false
+	if absf(value) < 0.65 or _joy_axis_latch:
+		return true
+	_joy_axis_latch = true
+	if event.axis == JOY_AXIS_LEFT_X:
+		_set_focus("launch" if value > 0.0 else "back")
+	else:
+		_set_focus("launch" if value > 0.0 else "back")
+	return true
 
 
 func _launch() -> void:

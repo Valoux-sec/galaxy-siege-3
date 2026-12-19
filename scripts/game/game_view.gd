@@ -52,12 +52,17 @@ var _planets: Array = []
 var _planet_seed := -1
 
 var _space_texture: Texture2D = null
+var _space_accent_texture: Texture2D = null
 var _space_texture_level := -1
 ## Caches de rendu : couches de modules, tailles logiques des textures,
 ## données de tuiles du terrain et cellules de liens du vaisseau.
 var _layers_cache: Dictionary = {}
 var _display_sizes: Dictionary = {}
 var _terrain_frames_cache: Dictionary = {}
+## Atlas de terrain colorisable (luminance neutre), dérivé une fois par atlas :
+## les tuiles rouges d'origine ne peuvent pas recevoir une teinte cyan ou
+## verte par simple multiplication.
+var _terrain_variation_cache: Dictionary = {}
 var _link_cells: Array[Vector2i] = []
 var _link_offsets: Array[Vector2] = []
 var _link_frames: PackedInt32Array = PackedInt32Array()
@@ -86,6 +91,7 @@ func set_controller(value: GameController) -> void:
 	controller = value
 	_planet_seed = -1
 	_space_texture = null
+	_space_accent_texture = null
 	_space_texture_level = -1
 	_layers_cache.clear()
 	_display_sizes.clear()
@@ -142,16 +148,138 @@ func _draw() -> void:
 	_draw_effects()
 	_draw_farm_boss_hazards()
 	_draw_farm_boss_bar()
+	_draw_danger_vignette()
 	if show_debug:
 		_draw_debug_grid()
 
 
 # --- Décor ------------------------------------------------------------------
 
+static func _variety_hash(first: int, second: int, third: int) -> int:
+	## Hachage stable et léger pour les variations visuelles : il ne touche ni
+	## au RNG du terrain ni à la grille de jeu.
+	var value := (first * 73856093) ^ (second * 19349663) ^ (third * 83492791)
+	return absi(value)
+
+
+static func sparkle_alpha(time_frames: int, phase: float, speed: float = 0.12) -> float:
+	## Pulsation d'animation entre 0 et 1, pilotée par les frames de simulation :
+	## les rendus hors écran restent reproductibles.
+	return clampf(0.5 + 0.5 * sin(float(time_frames) * speed + phase), 0.0, 1.0)
+
+
+static func danger_strength(hull_ratio: float, fuel_ratio: float) -> float:
+	## Intensité du voile d'alerte : 0 quand la coque et le carburant vont bien,
+	## 1 quand la coque est détruite. Le carburant seul pèse un peu moins.
+	var hull_risk := clampf((0.55 - hull_ratio) / 0.55, 0.0, 1.0)
+	var fuel_risk := clampf((0.25 - fuel_ratio) / 0.25, 0.0, 1.0) * 0.75
+	return clampf(maxf(hull_risk, fuel_risk), 0.0, 1.0)
+
+
+static func border_tile_style(level_number: int, cell_x: int, cell_y: int,
+		frame: int, salt: int = 0) -> Dictionary:
+	## Style d'une tuile de terrain : les tuiles de bordure (masque 1..14)
+	## reçoivent une couleur de l'ambiance du secteur, mélangée à une seconde
+	## couleur et à une luminosité propres à la case. Les tuiles pleines (0 et
+	## 15) ne reçoivent qu'une teinte discrète pour ne pas charger le sol.
+	var palette := PALETTES.zone_palette(level_number)
+	var colors: Array = palette["borders"]
+	var frame_salt := frame if frame == 0 or frame == 15 else 1 + frame % 14
+	var hash_a := _variety_hash(cell_x, cell_y,
+		level_number * 17 + frame_salt + salt * 131)
+	var hash_b := _variety_hash(cell_y + 53, cell_x + 97,
+		level_number * 29 + frame_salt * 3 + salt * 197)
+	if frame == 0 or frame == 15:
+		var primary: Color = palette["primary"] as Color
+		var neutral := Color.WHITE.lerp(primary, 0.42)
+		var gentle := 0.80 + float((hash_a >> 5) % 100) / 100.0 * 0.10
+		return {
+			"tint": Color(minf(1.0, neutral.r * gentle),
+				minf(1.0, neutral.g * gentle), minf(1.0, neutral.b * gentle), 1.0),
+			"edge": Color(0.0, 0.0, 0.0, 0.0),
+		}
+	var base: Color = colors[hash_a % colors.size()] as Color
+	var other: Color = colors[hash_b % colors.size()] as Color
+	var mixed := base.lerp(other, float((hash_a >> 7) % 100) / 100.0 * 0.55)
+	var brightness := 0.84 + float((hash_b >> 3) % 100) / 100.0 * 0.30
+	var tint := Color(minf(1.0, mixed.r * brightness + 0.06),
+		minf(1.0, mixed.g * brightness + 0.06),
+		minf(1.0, mixed.b * brightness + 0.06), 1.0)
+	var edge := base.lerp(Color.WHITE, 0.40)
+	return {"tint": tint, "edge": Color(edge.r, edge.g, edge.b, 0.42)}
+
+
+static func border_tile_tint(level_number: int, cell_x: int, cell_y: int,
+		frame: int, salt: int = 0) -> Color:
+	return border_tile_style(level_number, cell_x, cell_y, frame, salt)["tint"] as Color
+
+
+func _draw_border_accent(center: Vector2, frame: int, edge: Color) -> void:
+	## Liseré lumineux sur les côtés exposés de la roche (droite=1, haut=2,
+	## gauche=4, bas=8), dans la couleur d'accent de la case.
+	if edge.a <= 0.01:
+		return
+	var half := CELL * 0.5 - 1.0
+	var left := center.x - half
+	var right := center.x + half
+	var top := center.y - half
+	var bottom := center.y + half
+	if (frame & 1) != 0:
+		draw_line(Vector2(right, top), Vector2(right, bottom), edge, 1.5, true)
+	if (frame & 2) != 0:
+		draw_line(Vector2(left, top), Vector2(right, top), edge, 1.5, true)
+	if (frame & 4) != 0:
+		draw_line(Vector2(left, top), Vector2(left, bottom), edge, 1.5, true)
+	if (frame & 8) != 0:
+		draw_line(Vector2(left, bottom), Vector2(right, bottom), edge, 1.5, true)
+
+
+static func ambient_detail_level(controller_ref) -> int:
+	## Profils graphiques : 0 faible (aucune couche d'ambiance), 1 moyen
+	## (poussière d'étoiles seule), 2 élevé (aurore, poussière et météores).
+	## Les projectiles, les boucliers et les avertissements de boss ne sont
+	## jamais coupés par ce réglage.
+	if controller_ref == null:
+		return 2
+	var quality := ""
+	if "effects_quality" in controller_ref:
+		quality = str(controller_ref.effects_quality)
+	if quality == "low":
+		return 0
+	if quality == "medium":
+		return 1
+	if quality == "high":
+		return 2
+	return 0 if bool(controller_ref.reduced_effects) else 2
+
+
+static func ambient_layers_enabled(controller_ref) -> bool:
+	## Compatibilité booléenne : faux uniquement en profil faible.
+	return ambient_detail_level(controller_ref) > 0
+
+
 func _draw_background() -> void:
 	# Le fond parallaxe ne subit pas le décalage du rebase de la Faille.
 	var camera := controller.background_camera()
-	_draw_space_layer(camera * 0.018, HangarAssets.NEBULA_TILE_SIZE)
+	var level_number := int(controller.state.level_number)
+	var palette := PALETTES.zone_palette(level_number)
+	var primary_tint: Color = palette["primary"] as Color
+	var accent_tint: Color = palette["accent"] as Color
+	_draw_space_layer(camera * 0.018, HangarAssets.NEBULA_TILE_SIZE, primary_tint)
+	# Deuxième nébuleuse, plus lente et plus large, teintée par l'ambiance du
+	# secteur : deux niveaux voisins n'ont plus le même fond même quand ils
+	# partagent la même image de base.
+	var accent_offset := camera * 0.042 \
+		+ Vector2(float(level_number % 7) * 73.0, float(level_number % 5) * 61.0)
+	_draw_nebula_layer(_space_accent_texture, accent_offset,
+		HangarAssets.NEBULA_TILE_SIZE * 1.35,
+		Color(accent_tint.r, accent_tint.g, accent_tint.b, 0.34))
+	var detail_level := ambient_detail_level(controller)
+	if detail_level >= 1:
+		_draw_star_dust(camera, level_number, palette)
+	if detail_level >= 2:
+		_draw_aurora_bands(camera, palette)
+		_draw_background_meteors(camera, level_number, palette)
 	_ensure_planets()
 	for value in _planets:
 		var planet := value as Dictionary
@@ -166,18 +294,32 @@ func _draw_background() -> void:
 			_draw_texture_centered(texture, position, 0.0,
 				Vector2(scale_value, scale_value), tint)
 	# Bande de sol lointaine : `bgGround` est une texture 1 x 1 teintée dans
-	# Background/Galaxy. On garde son défilement vertical d'origine.
+	# Background/Galaxy. On garde son défilement vertical d'origine, avec la
+	# couleur de l'ambiance du secteur.
 	var ground_y := fposmod(camera.y * 0.8, 600.0) + 540.0
 	if ground_y < 520.0:
+		var ground: Color = palette["ground"] as Color
 		draw_rect(Rect2(-backdrop_margin, ground_y, _frame_width(),
-			480 - ground_y + 40), Color(0.08, 0.11, 0.13, 0.34))
+			480 - ground_y + 40), Color(ground.r, ground.g, ground.b, 0.40))
 
 
-func _draw_space_layer(offset: Vector2, tile_size: float) -> void:
-	## Fond du niveau : une seule nébuleuse, copiée en grille. Les textures
+static func accent_nebula_key(level_number: int) -> int:
+	## Clé de la nébuleuse secondaire : décalée de 3 dans la table de 10, donc
+	## toujours différente de la nébuleuse principale du même niveau.
+	return level_number + 3
+
+
+func _draw_space_layer(offset: Vector2, tile_size: float,
+		tint: Color = Color.WHITE) -> void:
+	## Fond principal du niveau : une nébuleuse copiée en grille. Les textures
 	## sont seamless, donc aucun raccord ne se voit entre les tuiles.
 	_ensure_space_texture()
-	if _space_texture == null:
+	_draw_nebula_layer(_space_texture, offset, tile_size, tint)
+
+
+func _draw_nebula_layer(texture: Texture2D, offset: Vector2, tile_size: float,
+		tint: Color) -> void:
+	if texture == null:
 		return
 	var phase_x := -fposmod(offset.x, tile_size)
 	# La grille de tuiles reste calée sur la même phase dans les marges du
@@ -188,9 +330,139 @@ func _draw_space_layer(offset: Vector2, tile_size: float) -> void:
 	var rows := int(ceil(480.0 / tile_size)) + 1
 	for column in range(columns):
 		for row in range(rows):
-			draw_texture_rect(_space_texture,
+			draw_texture_rect(texture,
 				Rect2(start_x + column * tile_size, start_y + row * tile_size,
-					tile_size, tile_size), false, Color.WHITE)
+					tile_size, tile_size), false, tint)
+
+
+func _draw_star_dust(camera: Vector2, level_number: int, palette: Dictionary) -> void:
+	## Poussière d'étoiles colorée propre au niveau, en parallaxe lente. Les
+	## positions sont déterministes : un rendu hors écran reste reproductible.
+	var accent: Color = palette["accent"] as Color
+	var star_seed := level_number * 7919 + 1337
+	if controller.level != null:
+		star_seed = star_seed * 31 + int(controller.level.current.get("seed", 0))
+	var frames := float(controller.state.time_frames)
+	var margin := backdrop_margin
+	for index in range(26):
+		var hash_a := _variety_hash(star_seed + index * 19, index * 7, 5)
+		var hash_b := _variety_hash(star_seed + index * 43, index * 13, 11)
+		var span_x := 820.0 + margin * 2.0
+		var base_x := float(hash_a % 10000) / 10000.0 * span_x - margin
+		var base_y := float(hash_b % 10000) / 10000.0 * 480.0
+		var x := -margin + fposmod(base_x + margin - camera.x * 0.06
+			- frames * 0.012, span_x)
+		var y := fposmod(base_y - camera.y * 0.06 - frames * 0.025, 480.0)
+		var pulse := 0.55 + 0.45 * sin(frames * 0.035 + float(index) * 1.7)
+		var light := accent.lerp(Color.WHITE, 0.55)
+		var alpha_value := (0.22 + float((hash_a >> 5) % 45) / 100.0) * pulse
+		var radius := 0.7 + float((hash_b >> 4) % 3) * 0.25
+		draw_circle(Vector2(x, y), radius,
+			Color(light.r, light.g, light.b, alpha_value), true, -1.0, true)
+
+
+func _draw_aurora_bands(camera: Vector2, palette: Dictionary) -> void:
+	## Rubans translucides lentement ondulants dans la nébuleuse : une touche
+	## d'ambiance par secteur, derrière les planètes et le terrain.
+	var frames := float(controller.state.time_frames)
+	var accent: Color = palette["accent"] as Color
+	var primary: Color = palette["primary"] as Color
+	var span := 820.0 + backdrop_margin * 2.0
+	for band in range(2):
+		var color := accent.lerp(primary, 0.22 + 0.15 * float(band))
+		var points := PackedVector2Array()
+		var phase := frames * 0.006 + float(band) * 1.9
+		var base_y := 95.0 + float(band) * 58.0 - camera.y * 0.018
+		for step in range(25):
+			var x := -backdrop_margin - 20.0 + (span + 40.0) * float(step) / 24.0
+			var world_x := x + camera.x * 0.025
+			var y := base_y + sin(world_x * 0.0085 + phase) * 22.0 \
+				+ sin(world_x * 0.021 - phase * 1.7) * 9.0
+			points.append(Vector2(x, y))
+		draw_polyline(points,
+			Color(color.r, color.g, color.b, 0.055 - 0.015 * float(band)),
+			20.0 - float(band) * 8.0, true)
+
+
+func _draw_background_meteors(camera: Vector2, level_number: int,
+		palette: Dictionary) -> void:
+	## Étoiles filantes : trois cycles déterministes par niveau, en parallaxe
+	## lente dans le fond.
+	var frames := float(controller.state.time_frames)
+	var accent: Color = palette["accent"] as Color
+	var light := accent.lerp(Color.WHITE, 0.65)
+	var span := 820.0 + backdrop_margin * 2.0
+	for index in range(3):
+		var period := 340.0 + float(index) * 137.0
+		var seed_base := level_number * 97 + index * 53
+		var offset := float((seed_base * 37) % int(period))
+		var phase := fposmod(frames + offset, period) / period
+		if phase > 0.26:
+			continue
+		var travel := phase / 0.26
+		var hash_a := _variety_hash(seed_base, index, 17)
+		var start_x := -backdrop_margin - 80.0 \
+			+ float(hash_a % 1000) / 1000.0 * (span * 0.55)
+		var start_y := 20.0 + float((hash_a >> 7) % 1000) / 1000.0 * 170.0
+		var angle := 0.24 + float(index) * 0.07
+		var direction := Vector2(cos(angle), sin(angle))
+		var travel_distance := 170.0 + float(index) * 50.0
+		var head := Vector2(start_x, start_y) - camera * 0.03 \
+			+ direction * (travel * travel_distance)
+		if head.x < -backdrop_margin - 120.0 \
+				or head.x > 940.0 + backdrop_margin or head.y > 520.0:
+			continue
+		var fade := sin(PI * travel)
+		var tail_len := 46.0 + travel * 30.0
+		draw_line(head - direction * tail_len, head,
+			Color(accent.r, accent.g, accent.b, 0.22 * fade), 3.5, true)
+		draw_line(head - direction * (tail_len * 0.55), head,
+			Color(light.r, light.g, light.b, 0.65 * fade), 1.8, true)
+		draw_line(head - direction * (tail_len * 0.28), head,
+			Color(1.0, 1.0, 1.0, 0.85 * fade), 0.9, true)
+		draw_circle(head, 4.8, Color(accent.r, accent.g, accent.b, 0.16 * fade),
+			true, -1.0, true)
+		draw_circle(head, 2.2 + 0.8 * fade,
+			Color(light.r, light.g, light.b, 0.9 * fade), true, -1.0, true)
+
+
+func _draw_danger_vignette() -> void:
+	## Voile d'alerte sur les bords de l'écran : rouge quand la coque est
+	## abîmée, ambre quand le carburant manque. Il pulse avec les frames de jeu.
+	if controller == null or controller.ship == null or controller.state == null:
+		return
+	if not controller.state.is_playing():
+		return
+	var total_max := 0.0
+	var total_hp := 0.0
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module == null:
+			continue
+		total_max += float(module.max_hp)
+		if module.alive:
+			total_hp += float(maxi(0, module.hp))
+	var hull_ratio := total_hp / maxf(1.0, total_max)
+	var fuel_ratio := _player_fuel_ratio()
+	var strength := danger_strength(hull_ratio, fuel_ratio)
+	if strength <= 0.01:
+		return
+	var hull_risk := clampf((0.55 - hull_ratio) / 0.55, 0.0, 1.0)
+	var fuel_risk := clampf((0.25 - fuel_ratio) / 0.25, 0.0, 1.0) * 0.75
+	var base_color := Color(1.0, 0.16, 0.14) if hull_risk >= fuel_risk \
+		else Color(1.0, 0.62, 0.12)
+	var pulse := 0.68 + 0.32 * sin(float(controller.state.time_frames) * 0.16)
+	var left := -backdrop_margin
+	var full_width := _frame_width()
+	for band in range(3):
+		var thickness := 12.0 + float(band) * 14.0
+		var alpha_value := strength * pulse * (0.22 - float(band) * 0.06)
+		var color := Color(base_color.r, base_color.g, base_color.b, alpha_value)
+		draw_rect(Rect2(left, 0.0, full_width, thickness), color, true)
+		draw_rect(Rect2(left, 480.0 - thickness, full_width, thickness), color, true)
+		var side := thickness * 0.62
+		draw_rect(Rect2(left, 0.0, side, 480.0), color, true)
+		draw_rect(Rect2(left + full_width - side, 0.0, side, 480.0), color, true)
 
 
 func _ensure_space_texture() -> void:
@@ -202,14 +474,17 @@ func _ensure_space_texture() -> void:
 	if _space_texture != null and _space_texture_level == level_number:
 		return
 	_space_texture_level = level_number
-	var source := HangarAssets.nebula_art(level_number)
+	_space_texture = _nebula_texture_for(level_number)
+	_space_accent_texture = _nebula_texture_for(accent_nebula_key(level_number))
+
+
+func _nebula_texture_for(key: int) -> Texture2D:
+	var source := HangarAssets.nebula_art(key)
 	if source == null:
-		_space_texture = null
-		return
+		return null
 	var image := source.get_image()
 	if image == null or image.is_empty():
-		_space_texture = null
-		return
+		return null
 	image = image.duplicate()
 	if image.is_compressed():
 		image.decompress()
@@ -224,7 +499,7 @@ func _ensure_space_texture() -> void:
 			Image.INTERPOLATE_LANCZOS)
 	if not image.has_mipmaps():
 		image.generate_mipmaps()
-	_space_texture = ImageTexture.create_from_image(image)
+	return ImageTexture.create_from_image(image)
 
 
 func _ensure_planets() -> void:
@@ -313,6 +588,57 @@ static func terrain_atlas_zoom(atlas: Texture2D) -> float:
 	return maxf(1.0, maxf(zoom_x, zoom_y))
 
 
+func _variation_atlas(atlas: Texture2D) -> Texture2D:
+	## Convertit l'atlas en luminance neutre pour que la teinte de chaque tuile
+	## (ambiance du secteur + case) donne une vraie couleur, sans garder le rouge
+	## d'origine. La géométrie, l'alpha et les cadres ne changent pas.
+	if atlas == null:
+		return null
+	if _terrain_variation_cache.has(atlas):
+		return _terrain_variation_cache[atlas] as Texture2D
+	var source := atlas.get_image()
+	if source == null or source.is_empty():
+		return atlas
+	var image := source.duplicate() as Image
+	if image.is_compressed():
+		image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	if image.has_mipmaps():
+		image.clear_mipmaps()
+	var data := image.get_data()
+	if data.size() < 4:
+		return atlas
+	# Première passe : luminance maximale des pixels opaques de l'atlas.
+	var max_luma := 1
+	var index := 0
+	while index + 3 < data.size():
+		if data[index + 3] > 8:
+			var luma := (54 * data[index] + 183 * data[index + 1]
+				+ 18 * data[index + 2]) >> 8
+			if luma > max_luma:
+				max_luma = luma
+		index += 4
+	# Deuxième passe : luminance normalisée, contraste gardé, éclaircie.
+	index = 0
+	while index + 3 < data.size():
+		if data[index + 3] > 0:
+			var luma := (54 * data[index] + 183 * data[index + 1]
+				+ 18 * data[index + 2]) >> 8
+			var norm := clampf(float(luma) / float(max_luma), 0.0, 1.0)
+			var value := clampi(44 + int(round(211.0 * pow(norm, 0.78))), 0, 255)
+			data[index] = value
+			data[index + 1] = value
+			data[index + 2] = value
+		index += 4
+	var result := Image.create_from_data(image.get_width(), image.get_height(),
+		false, Image.FORMAT_RGBA8, data)
+	if result != null and not result.has_mipmaps():
+		result.generate_mipmaps()
+	var texture: Texture2D = ImageTexture.create_from_image(result)
+	_terrain_variation_cache[atlas] = texture
+	return texture
+
+
 static func terrain_source_rect(frame: int, frame_size: Vector2,
 		crop: Vector2) -> Rect2:
 	## Cadre source d'une variante dans la grille logique 8 × 2, recalé sur la
@@ -337,6 +663,8 @@ func _draw_terrain() -> void:
 	if atlas == null:
 		return
 	var crop := terrain_atlas_crop(atlas_index)
+	var color_atlas := _variation_atlas(atlas)
+	var drawn_atlas := color_atlas if color_atlas != null else atlas
 	# Les 16 variantes d'autotile sont indépendantes de la caméra : on
 	# précalcule source visible, taille destination et décalage une fois.
 	var frame_data: Array = []
@@ -367,6 +695,8 @@ func _draw_terrain() -> void:
 	var min_y := maxi(0, int(floor(camera.y / CELL)) - 1)
 	var max_y := mini(terrain.height - 1, int(floor((camera.y + 480.0) / CELL)) + 1)
 	var tile_half := Vector2(TILE_DRAW / 2.0, TILE_DRAW / 2.0)
+	var level_number := int(controller.state.level_number)
+	var tile_salt := int(terrain.seed) & 0xFF
 	for cell_x in range(min_x, max_x + 1):
 		for cell_y in range(min_y, max_y + 1):
 			var variant := terrain.render_variant(cell_x, cell_y, extended)
@@ -378,9 +708,12 @@ func _draw_terrain() -> void:
 				continue
 			var tile := info as Array
 			var center := terrain.cell_center(cell_x, cell_y) - camera
-			draw_texture_rect_region(atlas,
+			var style := border_tile_style(level_number, cell_x, cell_y, frame, tile_salt)
+			draw_texture_rect_region(drawn_atlas,
 				Rect2(center - tile_half + (tile[2] as Vector2), tile[1] as Vector2),
-				tile[0] as Rect2)
+				tile[0] as Rect2, style["tint"] as Color)
+			if frame != 0 and frame != 15:
+				_draw_border_accent(center, frame, style["edge"] as Color)
 
 
 func _draw_resources(held_only := false) -> void:
@@ -388,6 +721,9 @@ func _draw_resources(held_only := false) -> void:
 	## au-dessus. Un Taker porte sa cible comme un enfant ; l'objet tenu doit
 	## donc rester visible entre les mâchoires, pas disparaître derrière elles.
 	var camera := controller.camera
+	var frames := float(controller.state.time_frames)
+	var glow_color: Color = PALETTES.zone_palette(
+		int(controller.state.level_number))["accent"] as Color
 	for value in controller.environment.resources:
 		var node := value as ResourceNode
 		if node == null:
@@ -407,6 +743,33 @@ func _draw_resources(held_only := false) -> void:
 		if texture == null:
 			continue
 		var scale_value := ResourceNode.draw_scale(node.kind)
+		if not held_only and node.state != "tractor":
+			# Halo et éclats en orbite : les ressources flottantes respirent.
+			var pulse := sparkle_alpha(controller.state.time_frames,
+				node.bob_phase, 0.09)
+			draw_circle(screen, 16.0 + 2.0 * pulse,
+				Color(glow_color.r, glow_color.g, glow_color.b,
+					0.10 + 0.06 * pulse), true, -1.0, true)
+			draw_arc(screen, 14.0 + 3.0 * pulse, 0.0, TAU, 20,
+				Color(glow_color.r, glow_color.g, glow_color.b,
+					0.20 + 0.16 * pulse), 1.2, true)
+			for spark_index in range(2):
+				var angle := frames * 0.05 + node.bob_phase \
+					+ float(spark_index) * PI
+				var orbit := Vector2.RIGHT.rotated(angle) \
+					* (15.5 + 2.5 * sin(frames * 0.07 + float(spark_index)))
+				var sparkle := 0.5 + 0.5 * sin(frames * 0.11
+					+ float(spark_index) * 2.1 + node.bob_phase)
+				var sparkle_at := screen + orbit
+				draw_circle(sparkle_at, 1.4,
+					Color(1.0, 1.0, 0.92, 0.35 + 0.5 * sparkle),
+					true, -1.0, true)
+				draw_line(sparkle_at - Vector2(2.6, 0.0),
+					sparkle_at + Vector2(2.6, 0.0),
+					Color(1.0, 0.98, 0.85, 0.28 * sparkle), 1.0, true)
+				draw_line(sparkle_at - Vector2(0.0, 2.6),
+					sparkle_at + Vector2(0.0, 2.6),
+					Color(1.0, 0.98, 0.85, 0.28 * sparkle), 1.0, true)
 		_draw_texture_centered(texture, screen, 0.0,
 			Vector2(scale_value, scale_value), Color(1, 1, 1, 0.92))
 
@@ -423,6 +786,14 @@ func _draw_objective() -> void:
 	var pulse := boss_pulse * (1.0 + sin(float(controller.state.time_frames) * 0.1) * 0.04)
 	var alpha := 0.95 if target.activated else 0.48
 	var scale_value := pulse * (1.0 if target.activated else 0.75)
+	if target.activated:
+		var frames_now := float(controller.state.time_frames)
+		for ring in range(2):
+			var ring_phase := fposmod(frames_now * 0.012 + float(ring) * 0.5, 1.0)
+			var ring_radius := 24.0 + ring_phase * 36.0
+			draw_arc(screen, ring_radius, 0.0, TAU, 28,
+				Color(1.0, 0.42, 0.3, 0.30 * (1.0 - ring_phase)),
+				1.8, true)
 	for texture_id in [117, 118]:
 		var texture := HangarAssets.texture(texture_id)
 		if texture == null:
@@ -454,6 +825,14 @@ func _draw_boss_health() -> void:
 	draw_rect(rect, Color(0.12, 0.04, 0.06, 0.9))
 	draw_rect(Rect2(rect.position, Vector2(rect.size.x * ratio, rect.size.y)),
 		Color(0.95, 0.2, 0.25, 0.95))
+	var frames := float(controller.state.time_frames)
+	var pulse := 0.5 + 0.5 * sin(frames * 0.12)
+	draw_rect(rect.grow(1.5 + pulse),
+		Color(1.0, 0.38, 0.32, 0.14 + 0.18 * pulse), false, 1.0)
+	var edge_x := rect.position.x + rect.size.x * ratio
+	draw_line(Vector2(edge_x, rect.position.y - 2.0),
+		Vector2(edge_x, rect.end.y + 2.0),
+		Color(1.0, 0.93, 0.72, 0.45 + 0.45 * sin(frames * 0.22)), 2.0, true)
 
 
 static func boss_bar_rect(screen_position: Vector2) -> Rect2:
@@ -699,9 +1078,71 @@ func _draw_farm_boss_bar(canvas = null) -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, width, 8, Color(1.0, 0.78, 0.66, 0.8))
 
 
+func boss_ray_telegraphs() -> Array:
+	## Télégraphes des rayons du cœur : uniquement pendant le compte à rebours
+	## de 30 pas qui précède le tir (delay 1..30). Le long délai de recharge
+	## (delay > 30) et le tir en cours ne dessinent aucun télégraphe.
+	var result: Array = []
+	if controller == null or controller.state == null \
+			or controller.enemies == null or controller.enemies.boss == null:
+		return result
+	var boss := controller.enemies.boss
+	var camera := controller.camera
+	var frames := float(controller.state.time_frames)
+	for value in boss.rays:
+		var aiming := value as Dictionary
+		if aiming == null or bool(aiming.get("firing", false)):
+			continue
+		var wait := int(aiming.get("delay", 0))
+		if wait <= 0 or wait > 30:
+			continue
+		var aim_start: Vector2 = aiming.get("start", boss.heart.position) - camera
+		var aim_angle := float(aiming.get("angle", 0.0))
+		var aim_direction := Vector2(cos(aim_angle), sin(aim_angle))
+		var aim_length := float(aiming.get("length", 440.0))
+		var urgency := clampf(1.0 - float(wait) / 30.0, 0.0, 1.0)
+		var pulse := 0.55 + 0.45 * sin(frames * (0.18 + urgency * 0.22))
+		var aim_alpha := 0.18 + 0.34 * urgency + 0.18 * pulse
+		result.append({
+			"start": aim_start, "direction": aim_direction,
+			"length": aim_length, "urgency": urgency, "pulse": pulse,
+			"color": Color(1.0, 0.32, 0.24, clampf(aim_alpha, 0.0, 0.86)),
+			"glow": Color(1.0, 0.28, 0.2, aim_alpha * 0.32),
+		})
+	return result
+
+
 func _draw_boss_hazards() -> void:
 	var boss := controller.enemies.boss
 	var camera := controller.camera
+	## Télégraphes des rayons du cœur : pendant le compte à rebours (30 pas),
+	## une ligne pointillée pulsée montre exactement la trajectoire avant le tir.
+	for value in boss_ray_telegraphs():
+		var telegraph := value as Dictionary
+		var aim_start: Vector2 = telegraph["start"]
+		var aim_direction: Vector2 = telegraph["direction"]
+		var aim_length: float = float(telegraph["length"])
+		var urgency: float = float(telegraph["urgency"])
+		var pulse: float = float(telegraph["pulse"])
+		var aim_color: Color = telegraph["color"]
+		var aim_alpha: float = aim_color.a
+		draw_line(aim_start, aim_start + aim_direction * aim_length,
+			telegraph["glow"], 1.2, true)
+		var dash_length := 18.0
+		var gap := 14.0
+		var travelled := 14.0
+		while travelled < aim_length:
+			var dash_start := aim_start + aim_direction * travelled
+			var dash_end := aim_start + aim_direction * minf(travelled + dash_length, aim_length)
+			draw_line(dash_start, dash_end, aim_color, 1.8 + urgency * 0.8, true)
+			travelled += dash_length + gap
+		var aim_tip := aim_start + aim_direction * (aim_length - 18.0)
+		var aim_side := Vector2(-aim_direction.y, aim_direction.x) * 7.0
+		draw_line(aim_tip, aim_tip - aim_direction * 12.0 + aim_side, aim_color, 2.0, true)
+		draw_line(aim_tip, aim_tip - aim_direction * 12.0 - aim_side, aim_color, 2.0, true)
+		if urgency > 0.6:
+			draw_arc(aim_start, 10.0 + 4.0 * pulse, 0.0, TAU, 16,
+				Color(1.0, 0.6, 0.42, 0.7 * urgency), 2.0, true)
 	for value in boss.beams:
 		var beam := value as Dictionary
 		if not beam.has("end"):
@@ -987,6 +1428,16 @@ func _draw_grabbers() -> void:
 					_draw_texture_centered(wire,
 						(base_screen + claw_screen) * 0.5, angle,
 						wire_scale, Color(1, 1, 1, 0.95))
+					var wire_frames := float(controller.state.time_frames)
+					for spark_index in range(2):
+						var travel := fposmod(wire_frames * 0.045
+							+ float(spark_index) * 0.5, 1.0)
+						var spark_at := claw_screen.lerp(base_screen, travel)
+						draw_circle(spark_at, 2.0,
+							Color(0.55, 0.95, 1.0, 0.75 - 0.45 * travel),
+							true, -1.0, true)
+						draw_circle(spark_at, 4.6,
+							Color(0.35, 0.8, 1.0, 0.16), true, -1.0, true)
 			# Taker oriente sa pince avec `r`, l'angle de déplacement.
 			var heading := float(taker.get("heading", 0.0)) + art_rotation
 			# Ouverte pendant la sortie, refermée dès qu'elle tient l'objet.
@@ -1161,8 +1612,8 @@ func _draw_engines() -> void:
 	# que pendant une commande de déplacement (`engine_on`), comme dans l'AS3.
 	var frames := float(controller.state.time_frames)
 	var bottom_modules := engine_modules(controller.ship.modules)
-	for value in bottom_modules:
-		var module := value as GameShipModule
+	for module_index in range(bottom_modules.size()):
+		var module := bottom_modules[module_index] as GameShipModule
 		var texture := HangarAssets.texture(79)
 		if texture == null:
 			continue
@@ -1195,6 +1646,22 @@ func _draw_engines() -> void:
 			ship_rotation + MODULE_ART_ROTATION,
 			Vector2(flame_scale, 1),
 			Color(1, 1, 1, 1))
+		# Étincelles de propulsion : trois braises par réacteur, en cycle
+		# déterministe derrière la flamme (coupées en effets réduits).
+		if ambient_layers_enabled(controller):
+			for spark_index in range(3):
+				var cycle := fposmod(frames * 0.055 + float(spark_index) * 0.33
+					+ float(module_index) * 0.19, 1.0)
+				var side := (float(spark_index) - 1.0) * 5.0 \
+					+ sin(frames * 0.2 + float(spark_index) * 1.7
+						+ float(module_index)) * 2.2 * cycle
+				var ember := screen + Vector2(side, 8.0 + cycle * 27.0).rotated(ship_rotation)
+				var ember_alpha := (1.0 - cycle) * 0.8
+				if ember_alpha > 0.04:
+					draw_circle(ember, 1.0 + 1.5 * (1.0 - cycle),
+						Color(1.0, 0.72, 0.32, ember_alpha), true, -1.0, true)
+					draw_circle(ember, 0.6 + 0.7 * (1.0 - cycle),
+						Color(1.0, 0.96, 0.78, ember_alpha), true, -1.0, true)
 
 
 func _module_visual_bottom(module: GameShipModule) -> float:
@@ -1292,6 +1759,37 @@ func _draw_module(module: GameShipModule) -> void:
 			_draw_texture_centered(texture, screen + offset.rotated(art_rotation),
 				rotation + art_rotation, scale_value, tint)
 	_draw_module_health(module, screen)
+	_draw_module_damage_sparks(module, screen)
+
+
+func _draw_module_damage_sparks(module: GameShipModule, screen: Vector2) -> void:
+	## Étincelles de panne : elles apparaissent sur un module touché ou très
+	## abîmé et changent toutes les 4 frames de simulation.
+	var ratio := module.health_ratio()
+	if module.damage_flash <= 0.0 and ratio >= 0.45:
+		return
+	var frames := int(controller.state.time_frames)
+	var step := int(frames / 4)
+	var count := 2 if ratio >= 0.2 else 3
+	for index in range(count):
+		var seed_a := _variety_hash(step, module.cell.x * 7 + index * 13,
+			module.cell.y * 5 + index + 3)
+		if seed_a % 6 == 0:
+			continue
+		var seed_b := _variety_hash(step + 11, module.cell.y * 9 + index * 3,
+			module.cell.x + 17)
+		var angle := float(seed_a % 628) / 100.0
+		var radius := 14.0 + float((seed_b >> 3) % 120) / 10.0
+		var at := screen + Vector2(cos(angle), sin(angle)) * radius
+		var direction := Vector2.RIGHT.rotated(angle + 1.1)
+		var length := 3.5 + float((seed_b >> 7) % 30) / 10.0
+		var flicker := 0.65 + 0.35 * sin(float(frames) * 0.3 + float(index) * 2.0)
+		var alpha_value := clampf(0.35 + 0.45 * module.damage_flash, 0.0, 0.95) * flicker
+		draw_line(at, at + direction * length,
+			Color(1.0, 0.8, 0.38, alpha_value), 1.6, true)
+		draw_line(at, at - direction * (length * 0.6),
+			Color(1.0, 0.97, 0.75, alpha_value * 0.75), 1.0, true)
+		draw_circle(at, 1.2, Color(1.0, 0.95, 0.7, alpha_value), true, -1.0, true)
 
 
 func _draw_dead_module(module: GameShipModule) -> void:
@@ -1397,6 +1895,35 @@ func _draw_projectiles() -> void:
 				Color(0.62, 0.95, 1.0, 0.85), true, -1.0, true)
 			draw_circle(end, 3.0, Color(0.55, 0.9, 1.0, 0.7), true, -1.0, true)
 			continue
+		if projectile.kind == "rail":
+			# Railgun : trait bleu-blanc très fin, avec un halo et une traînée.
+			var direction := Vector2.RIGHT.rotated(projectile.rotation)
+			var tail := screen - direction * minf(projectile.rail_distance, 48.0)
+			draw_line(tail, screen, Color(0.12, 0.45, 1.0, 0.22), 10.0, true)
+			draw_line(tail, screen, Color(0.35, 0.85, 1.0, 0.72), 4.0, true)
+			draw_line(tail, screen, Color(0.92, 1.0, 1.0, 0.98), 1.6, true)
+			draw_circle(screen, 3.2, Color(0.78, 0.97, 1.0, 0.95), true, -1.0, true)
+			continue
+		if projectile.kind == "arc":
+			# Tesla : éclair violet/cyan en zigzag entre la bouche et les cibles.
+			var points: Array = projectile.arc_points
+			if points.size() >= 2:
+				var pulse := 0.7 + 0.3 * sin(float(projectile.lifetime) * 1.9)
+				for index in range(points.size() - 1):
+					var from := (points[index] as Vector2) - controller.camera
+					var to := (points[index + 1] as Vector2) - controller.camera
+					var segment := to - from
+					var normal := Vector2(-segment.y, segment.x).normalized()
+					var mid := from + segment * 0.5 \
+						+ normal * sin(float(projectile.lifetime) * 1.3 + float(index) * 2.1) * 9.0
+					draw_line(from, mid, Color(0.45, 0.25, 1.0, 0.22 * pulse), 9.0, true)
+					draw_line(mid, to, Color(0.45, 0.25, 1.0, 0.22 * pulse), 9.0, true)
+					draw_line(from, mid, Color(0.45, 0.85, 1.0, 0.78 * pulse), 3.0, true)
+					draw_line(mid, to, Color(0.45, 0.85, 1.0, 0.78 * pulse), 3.0, true)
+					draw_line(from, mid, Color(0.95, 0.98, 1.0, 0.95), 1.2, true)
+					draw_line(mid, to, Color(0.95, 0.98, 1.0, 0.95), 1.2, true)
+					draw_circle(to, 3.0, Color(0.8, 0.95, 1.0, 0.85 * pulse), true, -1.0, true)
+			continue
 		if projectile.kind == "rocket":
 			# Roquette HD du niveau (niveaux 1 à 10, puis niveau 10 au-delà) :
 			# le PNG contient déjà l'échelle du niveau. La flamme des niveaux
@@ -1441,6 +1968,13 @@ func _draw_projectiles() -> void:
 			if texture != null:
 				var size := _texture_size(texture)
 				var stretch := projectile.stretch
+				var direction := Vector2.RIGHT.rotated(projectile.rotation)
+				var tail_length := 9.0 + projectile.scale * 6.0 \
+					+ 2.5 * sin(float(projectile.lifetime) * 0.9)
+				var trail_color := Color(1.0, 0.45, 0.35, 0.26 * projectile.alpha) \
+					if projectile.is_enemy \
+					else Color(0.62, 0.9, 1.0, 0.24 * projectile.alpha)
+				draw_line(screen - direction * tail_length, screen, trail_color, 2.6, true)
 				draw_set_transform(screen, projectile.rotation,
 					Vector2(projectile.scale * stretch, projectile.scale))
 				var tint := Color(1, 0.62, 0.52, projectile.alpha) if projectile.is_enemy \

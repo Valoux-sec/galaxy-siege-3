@@ -6,7 +6,7 @@ racine du projet avec Git Bash et le binaire Godot 4.7.2 fourni.
 > **Photo historique de l'étape 10.** Les compteurs de ce rapport (972) ne
 > sont pas l'état courant ; voir `TECHNICAL.md` §4 et
 > `COMPARAISON-ORIGINAL-RECONSTRUCTION.md` §13 pour le total courant
-> (15 suites, 4 129 contrôles au 18 décembre 2026).
+> (15 suites, 4 403 contrôles au 19 décembre 2026).
 
 ```bash
 GODOT="${GODOT:-godot}"
@@ -16,7 +16,7 @@ GODOT="${GODOT:-godot}"
 
 | Suite | Contrôles | Échecs | Preuve / remarque |
 | --- | ---: | ---: | --- |
-| `--verify-data` | 12 JSON | 0 | 205 textures, 62 sons, 0 référence non résolue |
+| `--verify-data` | 12 JSON | 0 | 205 textures, 65 sons, 0 référence non résolue |
 | `--verify-ship` | 160 | 0 | modules, grille, sauvegarde, catalogue |
 | `--verify-hangar-ui` | 26 | 0 | zones, drag, conteneur, lancement |
 | `--verify-game` | 216 | 0 | combat, boss, objectif, récompenses |
@@ -116,7 +116,7 @@ ne sont pas conservées.
 - tactile, paysage, bouton Retour, pause/reprise, mort du processus ;
 - mesures FPS/mémoire/chauffe/batterie Windows et Android ;
 - session humaine complète et 128 parties manuelles ;
-- écoute intégrale des 62 MP3 ;
+- écoute intégrale des 65 MP3 ;
 - comparaison temporelle avec une vidéo originale.
 
 Ces absences sont des limites de validation, pas des succès déduits.

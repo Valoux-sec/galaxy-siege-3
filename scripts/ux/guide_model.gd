@@ -7,7 +7,10 @@ extends RefCounted
 const LAB_ENGINEERS := 4
 
 
-static func hangar_badges(state: ShipState) -> Dictionary:
+static func hangar_badges(state: ShipState, shop_seen: Array = []) -> Dictionary:
+	## `shop_seen` contient les clés « type-niveau » déjà vues dans la boutique :
+	## la pastille boutique ne signale que les modules débloqués non vus et
+	## abordables, comme ShopItem.alertNeed dans l'original.
 	var badges := {}
 	if state == null:
 		return badges
@@ -16,22 +19,22 @@ static func hangar_badges(state: ShipState) -> Dictionary:
 		next_cost = state.ship_upgrade_cost(state.ship_level + 1)
 	if next_cost > 0 and state.crystals >= next_cost:
 		badges["ship_upgrade"] = "!"
-	var affordable := false
-	for pair_value in state.unlocked_modules:
-		if typeof(pair_value) != TYPE_ARRAY or (pair_value as Array).size() < 2:
-			continue
-		var pair := pair_value as Array
-		var type_id := int(pair[0])
-		var level := int(pair[1])
-		if ProgressRules.is_premium_type(type_id):
-			continue
-		if state.catalog == null:
-			continue
-		var price := int(state.catalog.stats_for(type_id, level).get("price", -1))
-		if price >= 0 and price <= state.crystals:
-			affordable = true
-			break
-	if affordable:
+	var new_affordable := false
+	if state.catalog != null:
+		for pair_value in state.unlocked_modules:
+			if typeof(pair_value) != TYPE_ARRAY or (pair_value as Array).size() < 2:
+				continue
+			var pair := pair_value as Array
+			var type_id := int(pair[0])
+			var level := int(pair[1])
+			if ProgressRules.is_premium_type(type_id):
+				continue
+			var price := int(state.catalog.stats_for(type_id, level).get("price", -1))
+			var unseen := not shop_seen.has("%d-%d" % [type_id, level])
+			if price >= 0 and price <= state.crystals and unseen:
+				new_affordable = true
+				break
+	if new_affordable:
 		badges["shop"] = "!"
 	if state.engineers >= LAB_ENGINEERS and state.crystals_r >= 1 \
 			and state.crystals_g >= 1 and state.crystals_b >= 1:

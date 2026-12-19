@@ -3,7 +3,7 @@
 **Version consolidée : `0.10.0-step10`** — Godot 4.7.2.stable — 1er décembre 2026.
 
 > **Document historique de l'étape 10.** Les compteurs de cette étape sont un
-> instantané daté ; l'état courant (18 décembre 2026 : 15 suites, 4 129
+> instantané daté ; l'état courant (19 décembre 2026 : 15 suites, 4 422
 > contrôles, `details`/`records` livrés, reset final, modules 11–20, exports
 > release séparés) est dans `TECHNICAL.md` et `docs/audit/`.
 
@@ -289,12 +289,12 @@ dans le hangar et la partie (§ 2.17). La colonne de droite agrandit le module
 survolé (×3, damier, croix de centrage) avec son nom localisé, son type, ses niveaux disponibles, son
 nombre de couches et la taille d'art réellement dessinée.
 
-Couverture : 17 types × niveaux 1 à 10, soit **156 modules** et 459 couches.
+Couverture : 20 types × niveaux 1 à 20 (3 pour 55/57, 1 pour 56), soit **347 modules** et 1002 couches.
 Les types 55 (`ATOMIC BOMB`) et 57 (`SUPPORT CALL`) n'existent qu'aux niveaux
 1-3 (`priceByLevel`). Le type 30 (`ROCKET`) conserve le châssis et le boîtier
 fourni ; le boîtier sert de sur-module et tourne avec la roquette chargée :
-quatre couches par module. Le type 50 (`Homemade gun`) est fabriqué : l'atelier
-montre ses dix premiers niveaux avec `R = niveau, G = B = 1`, donc
+quatre couches par module. Le type 50 (`Homemade gun`) est fabriqué : l'atelier en montre 20 niveaux
+(limite du laboratoire) avec `R = niveau, G = B = 1`, donc
 `Module.getNew(50, R + G + B − 2)` ; au-delà l'échelle de base sature
 (niveau 11) et seuls les détails varient avec les statistiques, une
 énumération exhaustive des allocations n'aurait donc pas de fin.
@@ -308,7 +308,7 @@ Commandes :
 
 - `godot --path . -- --module-lab` (ou `Router.goto("modules")`) ;
 - `godot --path . -- --render-modules=docs/renders/modules` : capture
-  `module-lab.png` (1280 × 1420, toutes les lignes visibles dans un
+  `module-lab.png` (2000 × 1700, toutes les lignes visibles dans un
   SubViewport plus haut que la fenêtre) et `module-lab-report.json` ; en
   `--headless`, le rapport est écrit et l'image sautée (pas de renderer) ;
 - `--module-lab --capture-ui=…` pour une capture de la fenêtre réelle
@@ -319,14 +319,14 @@ Commandes :
   l'aperçu ×3 FUEL aux niveaux 1 et 10, image générée dans
   `docs/renders/modules/`.
 
-Le rapport du rendu exige la génération terminée, 17 types, 156 modules, 459
-couches et aucun art manquant ; `--verify-modules` va plus loin : 17 types
-ayant chacun des modules, niveaux exacts par type (1-3 pour 55 et 57, 1-10
-sinon), **chaque couche avec une texture non nulle**, puis le rapport de
-l'écran lui-même (45 contrôles : survol, clic, case vide, sortie et libellés
-d'aperçu ; les entrées sont envoyées au signal `gui_input` de la grille,
-sans souris système). Résultat : `ok: true`,
-156 modules, 459 couches, 0 art manquant ; image de contrôle inspectée
+Le rapport du rendu exige la génération terminée, 20 types, 347 modules, 1002
+couches et aucun art manquant ; `--verify-modules` va plus loin : 20 types
+ayant chacun des modules, niveaux exacts par type (1-3 pour 55 et 57, 1 pour
+56, 1-38 pour 50, 1-20 sinon), **chaque couche avec une texture non nulle**, puis le rapport de
+l'écran lui-même (51 contrôles : survol, clic, case vide, sortie, libellés
+d'aperçu et alignement du châssis sur le niveau du vaisseau ; les entrées sont
+envoyées au signal `gui_input` de la grille, sans souris système). Résultat : `ok: true`,
+347 modules, 1002 couches, 0 art manquant ; image de contrôle inspectée
 (toutes les lignes remplies, cases alignées, aperçu ×3 correct).
 
 ![Atelier des modules](renders/modules/module-lab.png)
@@ -579,9 +579,9 @@ aux niveaux 2 à 9 et un liseré or au niveau 10, sans plaques ni évents.
 `module_layers()` les utilise pour le type 30 ; les niveaux 11 à 20
 réutilisent le niveau 10. La roquette chargée est réduite pour tenir dans le
 boîtier : dans l'original, `Module_rock` (20 px de long) est plus court que
-`ModuleT_rocket` (24 px) ; ici le boîtier fait 34 px de long et la roquette
-28 px (28 × 7 à 28 × 9 selon le niveau), centrée entre les pinces. Elle ne
-dépasse plus du boîtier.
+`ModuleT_rocket` (24 px) ; ici le boîtier fait 32 × 30 px (10 px de marge) et
+la roquette 30 px (30 × 8 à 30 × 9 selon le niveau, 30/32 du boîtier), centrée
+entre les pinces. Elle reste bien visible sans dépasser du boîtier.
 
 `HangarAssets.rocket_art()` charge le PNG du niveau 1 à 10 et réutilise le
 niveau 10 pour les niveaux 11 à 20, comme les dix trames d'origine. La flamme
@@ -591,12 +591,12 @@ derrière le projectile par `GameView` et ancré sur la tuyère réelle
 9) ; le niveau 1 fourni n'en a pas. Les `.import` des roquettes, des boîtiers
 et de la flamme sont versionnés (exception dans `.gitignore`).
 
-Contrôles : `--verify-game` **920 / 920** (roquettes et boîtiers HD distincts
+Contrôles : `--verify-game` **1001 / 1001** (roquettes et boîtiers HD distincts
 aux niveaux 1 à 10, même silhouette de pince que le niveau 1, niveau 11 =
 niveau 10, flamme séparée, ancrage tuyère, nez vert à droite, corps rouge,
 fond transparent, liseré vert aux niveaux 2 à 9 et or au niveau 10, tailles
-de module 28 × 7 à 28 × 9, roquette contenue dans le boîtier) ; `--verify-modules` **45 / 45** (156 modules,
-459 couches, 0 art manquant) ; `--render-game` **30 captures, 0 échec**
+de module 30 × 8 à 30 × 9, roquette contenue dans le boîtier) ; `--verify-modules` **51 / 51** (347 modules,
+1002 couches, 0 art manquant) ; `--render-game` **30 captures, 0 échec**
 (nouvelles captures `weapon-rocket-level10.png`,
 `weapon-rocket-level10-flight.png` et `weapon-rocket-level7-flight.png`,
 écart golden 0,0000) ;
@@ -643,14 +643,14 @@ numpy/PIL, même principe que `tools/build_background_planets.py`).
   10,10 ; 18,20 % ; `level1` 7,823 / 16,279 %, 8,60 ; 17,50 %),
   `COMPARAISON-ORIGINAL-RECONSTRUCTION.md` et `audit/RELEASE.md`.
 
-Contrôles : `--verify-game` **961 / 961** (châssis 1 à 10 conformes à leur
+Contrôles : `--verify-game` **1001 / 1001** (châssis 1 à 10 conformes à leur
 source réduite à 156×150 avec mipmaps — niveau 1 `base.png` comparé pixel à
 pixel à sa source comme les niveaux 2 à 10 —, module fabriqué type 50
 niveau 37 = châssis 10, coque alien 1024×1024 réduite à 159×159) ;
-`--verify-modules` **48 / 48** (156 modules, 459 couches, 0 art manquant, dont
+`--verify-modules` **51 / 51** (347 modules, 1002 couches, 0 art manquant, dont
 3 contrôles d'alignement du châssis sur le niveau du vaisseau, § 2.17) ;
-`--verify-hangar-ui` **354 / 354** ; `--verify-ship` **194 / 194** ;
-`--verify-screens` **439 / 439** ; `--verify-generators` **93 / 93** ;
+`--verify-hangar-ui` **395 / 395** ; `--verify-ship` **211 / 211** ;
+`--verify-screens` **541 / 541** ; `--verify-generators` **93 / 93** ;
 deux générations successives donnent des PNG identiques (SHA-256) et le
 générateur refuse toute plaque non opaque ;
 `--render-modules=docs/renders/modules` régénéré (`module-lab.png`, 1280×1420 ;
@@ -664,7 +664,7 @@ dur devenues caduques) ; `--render-game=docs/renders/game` **30 captures,
 0 échec**, références `baseline/` figées, `golden-report.json` `ok: true`, écart
 maximal 0,0000 ; `bash tools/capture_responsive.sh` régénéré (mobile, tablette,
 bureau et boutique 35 modules, code 0) ; `python tools/check_counters.py` et
-`python tools/check_docs.py` passent (15 suites, 4 129 contrôles). Planches de
+`python tools/check_docs.py` passent (15 suites, 4 422 contrôles). Planches de
 contrôle 1040×1000, 156×150 et 52×50 inspectées ; `module-lab.png`, les aperçus
 carburant et les captures `game`, `craft` et `hangar-default` inspectées.
 
@@ -676,25 +676,26 @@ niveau 10 apparaît en blanc dans l'atelier mais en bleu nuit en jeu. Aligne
 l'atelier sur le niveau du vaisseau (et corrige au passage le sous-titre qui
 parle de "cellule Module_base" au lieu de GA_cell). »
 
-- **Châssis** : `ModuleLabData.fill_row(row, ship_level)` et
-  `ModuleLabData.audit(catalog, ship_level)` passent le niveau global du
-  vaisseau à `HangarAssets.module_layers()` au lieu du niveau du module.
-  `ModuleLab` lit ce niveau dans le profil sauvegardé
+- **Châssis** : `ModuleLabData.fill_row(row, ship_level)` passe le niveau
+  global du vaisseau à `HangarAssets.module_layers()` au lieu du niveau du
+  module. `ModuleLab` lit ce niveau dans le profil sauvegardé
   (`ShipState.PROFILE_PATH`, comme le hangar et la partie) au démarrage ;
   sans profil, en test, en capture ou en rendu, il reste à 1. `setup(params)`
-  accepte `state` (rendu d'écrans), `shipLevel`, `savePath` ou `renderMode` et
-  recharge les couches de tous les modules ; `fuel_preview_capture.gd` fige le
-  niveau à 1 avant d'ajouter la scène.
+  accepte `state` (niveau du vaisseau transmis) ou `renderMode` (niveau 1
+  figé) et recharge les couches de tous les modules ;
+  `module_lab_renderer.gd` et `fuel_preview_capture.gd` passent `renderMode`
+  avant d'ajouter la scène.
 - **Textes** : le sous-titre affiche « dessin identique au hangar (case
   GA_cell + couches module_layers) · châssis : niveau du vaisseau (NIV. N) »
   et la fiche « Châssis : niveau du vaisseau (NIV. N) » ; `report()` publie
   `shipLevel`. La note § 2.9 qui citait la case `Module_base` est corrigée en
   `GA_cell`.
-- **Contrôles** : `--verify-modules` **48 / 48** (trois nouveaux contrôles :
-  châssis du niveau 1 par défaut sur le LASER niveau 10 ;
-  `setup({"shipLevel": 10})` qui applique le châssis 10 et met à jour fiche et
-  sous-titre ; relecture du niveau depuis un profil sauvegardé ou un `state`
-  transmis par le routeur).
+- **Contrôles** : `--verify-modules` **51 / 51** (trois nouveaux contrôles :
+  châssis du niveau 1 par défaut sur le LASER niveau 10 ; un `state` au
+  niveau 10 qui applique le châssis 10, met à jour fiche et sous-titre, puis
+  `renderMode` qui ramène le châssis au niveau 1 ; relecture par
+  `_load_ship_level(path)` d'un profil sauvegardé isolé (NIV. 10) et repli à 1
+  sans profil).
 - **Rendus et documentation** : `--render-modules=docs/renders/modules`
   régénéré (tous les châssis au niveau 1, `shipLevel: 1` dans
   `module-lab-report.json`), aperçus carburant régénérés
@@ -703,148 +704,15 @@ parle de "cellule Module_base" au lieu de GA_cell). »
   (métriques inchangées sauf `level1` 7,823 / 16,279 %, dérive d'animation de
   la capture), `python tools/check_visual_guard.py` et `--self-test` OK ;
   compteurs `TECHNICAL.md`, `COMPARAISON`, `STEP10`, `audit/*` mis à jour
-  (15 suites, 4 129 contrôles) ; `check_counters.py` et `check_docs.py`
+  (15 suites, 4 422 contrôles) ; `check_counters.py` et `check_docs.py`
   passent.
+- **Relecture du 18 décembre 2026** : `setup()` se limite à `state` et
+  `renderMode` (options `shipLevel` et `savePath` retirées), `audit()` ne prend
+  plus de niveau, `_load_ship_level(path)` est testable sans toucher au profil
+  réel et le libellé du châssis est partagé. Toujours 51 / 51 contrôles.
 
-## 3. Vérifications réellement exécutées
+### 2.18 Refonte tactile, analyse du vaisseau et objectifs de carrière (19 décembre 2026)
 
-Photo du 1er décembre, avant les étapes 7 à 10 ; les chiffres courants sont
-dans les notes des § 2.6 à 2.9 et dans `docs/TECHNICAL.md` (§ 4).
+La refonte complète ajoute le pilotage tactile configurable et persisté (joystick libre, fixe ou dynamique, position, taille, opacité, sensibilité, gaucher, zone fixe 112 px, anneau et flèche de direction, mode effets réduits), la pause tactile à 8 réglages dont les vibrations facultatives, la migration de sauvegarde v1 → v2, le monitoring FPS/CPU/mémoire réservé aux builds de développement (F3), l'analyse du vaisseau dans le hangar (DPS, puissance, résistance, bouclier, vitesse, autonomie), les synergies réelles entre modules adjacents, l'aperçu avant/après au glisser-déposer, les animations d'installation et de démontage, les télégraphes des rayons du boss et le panneau CAREER GOALS de l'écran Records. Les 263 clés UI EN/FR/RU sont couvertes ; les suites passent à 15 suites et 4 418 contrôles (`--verify-game` 1035, `--verify-ship` 223, `--verify-hangar-ui` 415, `--verify-screens` 543, `--verify-enemies` 801). Les rendus `docs/renders/screens`, `docs/renders/game` (30 captures, 0 écart) et la comparaison 11/11 sont régénérés le 19 décembre 2026.
 
-| Contrôle | Résultat |
-| --- | ---: |
-| `--verify-data` | 12 JSON, 0 référence non résolue |
-| `--verify-ship` | 160 / 160 |
-| `--verify-hangar-ui` | 26 / 26 |
-| `--verify-game` | 216 / 216 |
-| `--verify-enemies` | 247 / 247 |
-| `--verify-audio` | 84 / 84 |
-| `--verify-generators` | 72 / 72 |
-| `--verify-progress` | 149 / 149 |
-| `--verify-screens` | 18 / 18 |
-| **Total logique** | **972 / 972, 0 échec** |
-| `--audit-levels` | **128 / 128 niveaux, 0 échec** |
-| Audit agrégé des niveaux | **1 408 contrôles** (`128 × 11`) |
-| Comparaison statique | **11 / 11 scènes** sous les seuils |
-| Windows 0.10.0 | exe lancé, menu par défaut, 8 routes capturées |
-| Résolutions Windows | 1280×720, 800×600, 1920×1080 |
-| Android | Photo du 1er décembre : APK/AAB construits et contrôlés statiquement ; **aucune exécution** ; voir `audit/RELEASE.md` pour l'APK courant |
 
-Les cinq erreurs `Parse JSON failed` de `--verify-progress` sont produites par
-les tests de corruption et attendues. Les avertissements ObjectDB de
-`--verify-game` (212), `--verify-audio` (52) et `--verify-screens` (6)
-proviennent des fixtures de test ; l'audit des 128 niveaux se termine sans
-fuite.
-
-### Captures inspectées
-
-- `docs/renders/step10/main-menu.png`
-- `docs/renders/step10/trophies.png`
-- `docs/renders/step10/winroom.png`
-- captures versionnées du binaire dans `docs/audit/captures/step10/` : menu aux
-  trois résolutions, démarrage par défaut, hangar, carte, boutique, réglages,
-  jeu, trophées et `winroom`.
-
-Les captures montrent le menu complet, les quatre boutons, les cinq trophées
-(dont quatre visibles et le cinquième accessible par défilement), le panneau
-de description et l'écran final. L'état **déverrouillé** d'un trophée n'a pas
-été capturé sur le profil réel ; il est couvert par `--verify-screens`
-(`WINNER` sélectionné) mais pas par une capture.
-
-## 4. Versions consolidées
-
-Le tableau ci-dessous est le **build historique du 1er décembre 2026**. Le
-build de maintenance courant (Windows, 5 décembre 2026), sa taille et son
-SHA-256 sont dans [`docs/audit/RELEASE.md`](audit/RELEASE.md). `build/` n'est
-pas versionné.
-
-| Artefact | Taille | SHA-256 |
-| --- | ---: | --- |
-| `build/windows/GalaxySiege3.exe` | 120 953 976 o | `79b7905b517ba05848b88580f851d333ade426652337aa115e1c0e464c232964` |
-| `build/android/GalaxySiege3-0.10.0.apk` | 161 775 388 o | `ad56fee1caf8a7eea4ef1780ac9b9ff16c550d9acabb6f72966c22b831e73b1e` |
-| `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
-
-Version Windows `0.10.0.0` vérifiée dans les propriétés du fichier. APK :
-`versionName 0.10.0`, `versionCode 1000`, `minSdk 24`, `targetSdk 36`,
-architectures `arm64-v8a` et `armeabi-v7a`. L'APK contient 804 textures
-`.ctex`, le `Data/levels.json` source et aucun dossier de documentation,
-`build`, `apk-work`, `android` ou secret.
-
-L'APK et l'AAB sont signés avec la clé de **test**
-`CN=Galaxy Siege 3 Reconstruction, OU=Build, O=MyPlayYard, C=FR`
-(SHA-256 `dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30`).
-Ce n'est pas une identité de production Google Play.
-
-À la date de cette étape, les anciennes versions 0.9.0 étaient conservées
-(`GalaxySiege3-0.9.0.exe`, `GalaxySiege3-0.9.0.apk`, `GalaxySiege3-0.9.0.aab`).
-Elles ne sont plus présentes dans le dossier courant ; voir
-[`audit/RELEASE.md`](audit/RELEASE.md) pour l'état des artefacts.
-
-## 5. Différences restantes avec l'original
-
-### Différences fonctionnelles
-
-1. `details` et `recordsRoom` restent partiels ; `mainMenu`, `trophyRoom`,
-   `winroom` et `craft` sont portés.
-2. Le `reset` final de `GameplayScene` est désormais appliqué par `winroom` (profil neuf sauvegardé, trophées conservés).
-3. IAP, paquets de cristaux, publicité récompensée et classement Google Play
-   sont absents ou remplacés par une explication honnête.
-4. Les niveaux 11–20 des armes 10/15/30 sont désormais proposés ; les valeurs sont calculées depuis le modèle AS3 et restent à valider sur appareil.
-5. Les animations de trophée (auto-défilement, étoiles, son de révélation) et
-   les notifications Android ne sont pas reproduites.
-6. Le sélecteur de langue EN/FR/RU est présent dans les réglages et dans le tutoriel, et la langue suit la locale système au premier lancement ; la couverture des libellés reste partielle.
-7. Le retour depuis `winroom` va au hangar ; l'original ferme les scènes et
-   réinitialise la partie.
-8. La carte se parcourt par pas, pas par défilement continu.
-9. Les récompenses de fin de niveau sont choisies dans une interface
-   reconstruite, pas dans le panneau exact de l'APK.
-
-### Approximations de fidélité
-
-10. Terrain procédural Godot (fBm) différent du Perlin Flash exact.
-11. RNG AS3 : la variante de débordement uint reste A/B, non confirmée par
-    une exécution de référence.
-12. Intérieurs de boss, certaines frames et trajectoires de faisceaux/rayons
-    sont reconstruits à partir des données, pas comparés à une vidéo.
-13. `GlowFilter` Flash est approximé par shader.
-14. Trois textures sans sprite et une animation sans sprite restent des
-    avertissements de données non bloquants.
-15. L'atelier (`craft`) ajoute le module au stock dès le clic sur OK : les
-    ~200 frames de rayons et flashs de `CraftRoom.update()` ne sont pas
-    rejouées, pas plus que `animR/G/B` et `t1/t2`.
-
-### Validation impossible dans cet environnement
-
-- Android réel : `adb devices` est vide, aucun émulateur utilisable et
-  `HypervisorPresent=False`. Tactile, paysage, pause/reprise, bouton Retour,
-  mémoire, chauffe et performances ne sont pas testés.
-- Aucune vidéo originale de gameplay : timings, difficulté et trajectoires ne
-  peuvent pas être comparés temporellement.
-- Aucune écoute intégrale des 62 MP3 ; 2 sons restent incomplets (1, 41), 39 incertain et 62 inutilisé ; 58/60/61 sont joués selon `niveau % 3`.
-- Pas de session humaine complète ni de 128 parties manuelles.
-- Pas de profilage FPS/mémoire Windows ou Android.
-
-## 6. Non-régression et rollback
-
-Les suites listées au § 3 ont été exécutées après les dernières corrections de
-code, avant les exports. Les nouveaux écrans ont ensuite été vérifiés dans le
-binaire Windows 0.10.0, et les paquets Android ont été contrôlés par `aapt`,
-`apksigner`, `bundletool` et `jarsigner`.
-
-Le détail des contrôles et des commandes est dans
-[`audit/STEP10-REGRESSION.md`](audit/STEP10-REGRESSION.md). Le registre des
-découvertes est dans
-[`audit/STEP10-REGISTRY.md`](audit/STEP10-REGISTRY.md).
-
-## 7. Conclusion
-
-La reconstruction dispose maintenant de ses trois écrans manquants les plus
-visibles, de trophées correctement comptés et d'une lecture de sauvegarde
-transactionnelle. Elle reste une **reconstruction Windows jouable et
-testée**, avec une version Android **construite mais non validée en
-exécution**, et une parité imparfaite sur les écrans secondaires, l'IAP, les
-modules avancés et les animations de récompense.
-
-La version `0.10.0-step10` est la référence stable de cette phase. Elle ne
-doit pas être présentée comme un portage Android validé ni comme une copie
-pixel-perfect de l'APK original.

@@ -198,6 +198,12 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
+	if App.language_select:
+		if not Router.goto("language_select"):
+			push_error("[Main] impossible d'ouvrir le choix de langue")
+		if not App.capture_ui.is_empty():
+			_capture_ui.call_deferred()
+		return
 	if App.loading:
 		if not Router.goto("loading"):
 			push_error("[Main] impossible d'ouvrir l'écran de chargement")
@@ -260,7 +266,8 @@ func _ready() -> void:
 		if not App.capture_ui.is_empty():
 			_capture_ui.call_deferred()
 		return
-	# Exécution normale : la vidéo de chargement puis le menu principal ;
+	# Exécution normale : au tout premier lancement, l'écran de choix de langue
+	# précède la vidéo de chargement ; ensuite la vidéo puis le menu principal.
 	# Continuer ouvre le hangar (ou le jeu si une récompense attend), avec la
 	# sauvegarde ou une progression neuve.
 	# Sur ordinateur, ouvrir la fenêtre agrandie : le cadrage remplit alors
@@ -269,6 +276,11 @@ func _ready() -> void:
 	if OS.has_feature("pc") and App.capture_ui.is_empty() \
 			and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MAXIMIZED)
+	if Localizer.needs_language_prompt(App.test_mode or App.fixed_language):
+		if Router.goto("language_select"):
+			if not App.capture_ui.is_empty():
+				_capture_ui.call_deferred()
+			return
 	if not Router.goto("loading"):
 		push_error("[Main] impossible d'ouvrir l'écran de chargement")
 		if not Router.goto("main_menu"):

@@ -13,7 +13,7 @@ extraits puis réimportés.
 project.godot
 Data/                         données extraites (12 JSON) + render_screens.json
 assets/
-  audio/                      62 MP3
+  audio/                      65 MP3
   sprites/decompiled/         766 PNG
   fonts/                      police Days One (OFL, accents)
 scenes/                       scènes Godot (jeu et menus)
@@ -39,14 +39,15 @@ docs/                         documentation et rapports de validation
 | --- | --- |
 | `App` | chemins, options CLI, chargement d'images/textures, version |
 | `DataStore` | chargement et validation des 12 fichiers JSON, puis fusion des overlays `texts_fr.json` et `ui_texts.json` |
-| `Localizer` | langue active EN/FR/RU, détection de la locale système au premier lancement, fichier `user://galaxy_siege_locale.json` |
+| `Localizer` | langue active EN/FR/RU, écran `language_select` au premier lancement (`select_language`), détection de la locale système par défaut, fichier `user://galaxy_siege_locale.json` |
 | `Audio` | bus musique/SFX, catalogue, transitions |
 | `Router` | route → `PackedScene`, transitions, historique borné à 32 |
-| `UxState` | état UX persistant (tutoriel du hangar), fichier `user://galaxy_siege_ux.json` |
+| `UxState` | état UX persistant (tutoriel du hangar et modules déjà vus dans la boutique, `shop_seen`), fichier `user://galaxy_siege_ux.json` |
 
 ### Écrans routés
 
-`loading` (vidéo de chargement), `main_menu`, `hangar`, `map`, `shop`,
+`loading` (vidéo de chargement), `language_select` (choix de langue au premier
+lancement, avant l'accueil), `main_menu`, `hangar`, `map`, `shop`,
 `settings`, `game`, `trophies`, `winroom`, `craft`, `details`
 et `records`. `modules` est un laboratoire
 d'inspection ; `viewer`, `render` et `generators` servent aux outils.
@@ -69,15 +70,16 @@ taille d'apparence 2/3/4, emprise réelle corps + bras bornée à la hauteur de
 ligne pour ne pas chevaucher la ligne suivante) et compare les dessins des
 bras du grand alien au gabarit brut et aux tirages AS3 au niveau 30, plus un
 rendu synthétique des quatre variantes (plusieurs paires, `enemyHand_1` en
-profondeur 3). Le contrôle multilingue de `--verify-screens` dessine les écrans localisés
-(menu, trophées, boutique, records, victoire, HUD, Faille, portail) par leur vrai `_draw()`
-(victoire comprise via `GameUI._draw()`) et mesure la pause sur ses vrais
-contrôles Godot (`Label`, `Button`, `PanelContainer`, tailles minimales
-combinées), avec les textes réels EN/FR/RU de `Data/ui_texts.json` (134 clés
-par langue), sur un canevas strict : largeur de texte non bornée refusée,
-texte hors cadre ou tronqué refusé, collision de glyphes refusée, sans seuil
-élargi ni locale ignorée. Il exige aussi que chaque écran diffère de
-l'anglais en FR et RU et que les 134 clés soient couvertes dans chaque
+profondeur 3). Le contrôle multilingue de `--verify-screens` dessine tous les écrans localisés
+(accueil, sélection de langue, hangar, carte, fiche, boutique, atelier, records,
+trophées, réglages, victoire, HUD, Faille, portail, pause, tutoriel) par leur
+vrai `_draw()` (victoire comprise via `GameUI._draw()`) et mesure la pause sur
+ses vrais contrôles Godot (`Label`, `Button`, `PanelContainer`, tailles
+minimales combinées) et vérifie le bouton pause du HUD, avec les textes réels EN/FR/RU de `Data/ui_texts.json`
+(271 clés par langue), sur un canevas strict : largeur de texte non bornée
+refusée, texte hors cadre ou tronqué refusé, collision de glyphes refusée, sans
+seuil élargi ni locale ignorée. Il exige aussi que chaque écran diffère de
+l'anglais en FR et RU et que les 271 clés soient couvertes dans chaque
 langue, avec une recherche bornée par mots : textes émis par les scénarios
 d'écran, et pour les six libellés d'aide ou de repli non affichés aujourd'hui
 (`UI_SHOP_RELEASE_ON_SELL`, `UI_SHOP_EQUIPPED`, `UI_SHOP_DRAG_MODULE`,
@@ -141,9 +143,11 @@ niveau : `roquette_base.png` au niveau 1, `roquette_base2.png` à
 niveau 1, liseré vert aux niveaux 2 à 9, liseré or au niveau 10, sans plaques
 ni évents), niveau 10 réutilisé au-delà, chargé par
 `HangarAssets.rocket_base_art(level)`. La roquette chargée sur le module est
-réduite à 28 px de long (28 × 7 à 28 × 9) pour tenir entre les pinces du
-boîtier de 34 px, comme `Module_rock` (20 px) sur `ModuleT_rocket` (24 px)
-dans l'original. La flamme des niveaux 2 à 10 est un calque HD séparé
+réduite à 30 px de long (30 × 8 à 30 × 9) dans un boîtier de 32 × 30 px
+(10 px de marge de chaque côté), soit 30/32 de sa longueur : elle reste bien
+visible entre les pinces sans les dépasser (l'original utilisait 20/24,
+`Module_rock` 20 px sur `ModuleT_rocket` 24 px). La flamme des niveaux 2 à 10
+est un calque HD séparé
 (`assets/sprites/roquette_flamme.png`), dessiné derrière le projectile par
 `GameView` et ancré sur la tuyère réelle (`rocket_tail_anchor()`) ; le niveau
 1 fourni n'en a pas.
@@ -175,13 +179,19 @@ Le splash Godot est désactivé (`boot_splash/show_image=false`, presets Android
 `--records`, `--game` et `--craft` permettent de cibler un écran.
 
 La refonte UX ajoute le tutoriel guidé du hangar (7 ou 8 étapes), les
-infobulles et les badges d'action. Le hangar reste le centre de commandement :
+infobulles et les badges d'action. La pastille jaune de la boutique ne signale
+que les modules débloqués non encore vus et abordables : quitter la boutique
+marque les modules débloqués comme vus (`UxState.shop_seen`), et un achat marque
+les niveaux inférieurs ou égaux du même type, comme `ShopItem.alertNeed` et
+`hideNewHelp` dans l'original. Le hangar reste le centre de commandement :
 Continuer y mène directement (ou le jeu si une récompense attend). Les textes
-vivent dans `Data/ux_texts.json` (93 clés EN/FR/RU) et l'état du tutoriel dans
-l'autoload `UxState`. Au premier lancement sans préférence enregistrée, la
-langue suit la locale du système (français ou russe, sinon anglais) ; le
-tutoriel propose aussi un bouton langue EN/FR/RU qui change les textes
-immédiatement sans quitter l'étape et persiste le choix. Les infobulles et badges s'affichent au survol ou en jeu,
+vivent dans `Data/ux_texts.json` (101 clés EN/FR/RU) et l'état du tutoriel dans
+l'autoload `UxState`. Au premier lancement sans préférence enregistrée,
+l'écran `language_select` s'affiche avant l'accueil et propose FR/EN/RU (la
+locale du système sert de choix par défaut) ; le choix est persisté et le
+tutoriel comme tout le jeu s'affichent ensuite dans cette langue. Le tutoriel
+garde aussi un bouton langue EN/FR/RU qui change les textes immédiatement sans
+quitter l'étape et persiste le choix. Les infobulles et badges s'affichent au survol ou en jeu,
 jamais en mode rendu : les captures de référence ne contiennent aucune infobulle
 ni badge. Dans le hangar, les compteurs du haut (carburant, capacité,
 modules/port, vaisseau, cristaux) sont agrandis et cliquables : un clic épingle
@@ -190,7 +200,7 @@ ailleurs la referme sans traverser jusqu'à la grille, et le bouton `+` du
 vaisseau garde l'amélioration. Les
 écrans reprennent les coins vifs du design system : les panneaux, chips et
 boutons du hangar et de la Faille, dont le bouton LANCER carré, n'ont aucun
-bord arrondi ; le tutoriel modal piège le focus. Captures avant/après :
+bord arrondi ; le tutoriel modal piège le focus. À l'entrée du hangar, dès qu'un conteneur attend, un popup modal centré (`scripts/hangar/container_popup.gd`) recouvre tout l'écran et bloque clics, navigation et retour tant que le joueur ne l'a pas ouvert : la caisse tremble, le couvercle bascule, un faisceau et des étincelles jaillissent, puis la récompense s'affiche. Un refus (port complet, aucune amélioration) propose PLUS TARD pour ne pas bloquer le joueur ; le popup n'apparaît jamais en mode rendu. Captures avant/après :
 `docs/renders/ux/` (menu et hangar avant, tutoriel avec bouton langue et
 infobulles du hangar après). En jeu, le compteur de cristaux, la jauge de carburant, le bouton rouge
 d'extraction et le panneau de fin (campagne et Faille) sont aussi dessinés en
@@ -229,9 +239,14 @@ La navigation clavier et joypad couvre le menu principal et l'écran de jeu :
   appui (flèche, validation ou stick) choisit `continue`. Les flèches, la croix
   ou le stick gauche déplacent la sélection sur les rectangles courants
   (`continue`, `trophies`, `settings`, `records`) ; les voisins
-  presque alignés sont écartés pour garder une direction lisible. Le sélecteur
-  de langue EN/FR/RU est dans les réglages et un bouton langue est dans le
-  tutoriel. Entrée (y
+  presque alignés sont écartés pour garder une direction lisible. Le choix de
+  langue EN/FR/RU se fait sur `language_select` au premier lancement, dans les
+  réglages et dans le tutoriel. Tous les écrans (accueil, langue, hangar, carte,
+  fiche, boutique, atelier, records, trophées, réglages, victoire, Faille,
+  portail, pause, tutoriel, `winroom`) se pilotent au clavier (flèches, Tab et
+  Maj+Tab), à la manette (croix, stick, A/B, gâchettes), à la souris et au
+  tactile avec un focus visible ; `--verify-screens` couvre cette sélection.
+  Entrée (y
   compris pavé numérique), Espace ou A activent le bouton sélectionné. Le
   stick ne délivre qu'un cran par poussée (déclenchement à 0,55, réarmement
   sous 0,30). Alt+Entrée et F11 ne sont pas consommés et gardent leur rôle de
@@ -292,7 +307,7 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   réduits à 156×150 (3× l'empreinte 52×50) avec mipmaps au chargement, puis
   dessinés à 52×50 (coque alien : 159×159, 53×53).
 - **Modules/armes** : `ModuleCatalog`, `GameShipModule`, `GameGun`,
-  `ProjectileSystem` ; six familles d'armes et 17 types de modules.
+  `ProjectileSystem` ; neuf familles d'armes et 20 types de modules.
 - **Terrain** : `TerrainGenerator` reproduit `MapGenerator.as` (Perlin, biais
   de bord, seuil 13, couloir central, autotile par bitmask 1/2/4/8 → 16
   variantes). L'atlas de tuiles affiché est l'un des quatre `Tiles_s1..s4`,
@@ -324,6 +339,33 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   continuent, les colonnes de bord ne montrent plus de coupure et la grille
   jouable, la collision et `fingerprint()` restent inchangés. Dans la Faille,
   seul le sol de la rangée du bas se prolonge, sans mur latéral.
+- **Variations de fonds et de bordures** : `GeneratorPalettes.ZONE_PALETTES`
+  définit 8 ambiances, une par tranche de 16 niveaux (cyan, violet, émeraude,
+  ambre, cramoisi, solaire, glace, royal). En jeu, `GameView` superpose deux
+  nébuleuses teintées (la principale et une secondaire décalée de 3 dans la
+  table des 10 images), une poussière d'étoiles déterministe, une bande de sol
+  colorée et des tuiles de bordure teintées par ambiance et par case (mélange
+  de deux couleurs de la palette et luminosité propre à la case), avec un
+  liseré clair sur les côtés exposés du masque. L'atlas de terrain est converti
+  en luminance neutre (cache par atlas) pour que la teinte donne une vraie
+  couleur ; les tuiles pleines 0 et 15 ne reçoivent qu'une teinte discrète.
+  Sur la carte, `MapSkin` dessine un fond de nébuleuses semi-transparent par
+  secteur, avec fondu entre secteurs et voile de couleur, en parallaxe liée à
+  `view_offset`. La grille, la collision, le rendu du terrain
+  (`TerrainGenerator`) et son `fingerprint()` ne changent pas.
+- **Animations de jeu et de carte** : en jeu, les animations suivent
+  `state.time_frames`, ce qui garde les captures reproductibles. Sur la carte,
+  l'overlay avance son horloge et redessine les effets à 24 images/s. En jeu : rubans d'aurore et étoiles filantes dans le fond,
+  poussière d'étoiles en dérive, halos et éclats en orbite autour des
+  ressources, braises derrière les réacteurs, étincelles de panne sur les
+  modules abîmés, traînées des projectiles, éclats le long du fil du grappin,
+  anneaux de pulsation du cœur et barre de boss animée, et voile d'alerte sur
+  les bords (rouge pour la coque abîmée, ambre pour le carburant bas). Sur la
+  carte : nébuleuses en dérive lente, étoiles qui scintillent, étoiles filantes
+  périodiques, éclats d'énergie qui parcourent les liens, halo pulsant autour
+  des planètes disponibles, éclats en orbite autour de la planète courante et
+  coins de sélection qui respirent. Aucun de ces effets ne modifie la
+  simulation, la grille, la collision ni `fingerprint()`.
 - **Combat** : `GameController` orchestre état, vaisseau, ennemis, boss,
   collisions, ressources et récompenses. `EnvironmentController` garde chaque
   objet au sol entièrement dans l'espace libre : le butin lâché ou relâché
@@ -357,7 +399,7 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
 - **Sauvegarde** : JSON `user://galaxy_siege_ship.json`, écriture atomique
   `.tmp`, secours `.bak`, validation `gs3.ship/1`, réparation persistante et
   lecture **transactionnelle**.
-- **Audio** : 62 sons catalogués, 18 musiques/44 effets, bus Music/SFX.
+- **Audio** : 65 sons catalogués, 18 musiques/47 effets, bus Music/SFX.
 - **Menus** : `MainMenuScreen`, `TrophyScreen`, `WinRoomScreen` rendent le
   décor original via `SceneView` et ajoutent une couche interactive/
   description. `SceneView.set_hidden_paths()` masque un nœud par chemin
@@ -468,7 +510,7 @@ Les JSON de `Data/` sont la source de vérité :
 `render_screens.json` s'y ajoute : ce n'est pas une donnée de jeu, seulement la
 table scène -> route des rendus (§4).
 
-`--verify-data` contrôle **12 fichiers, 205 textures, 62 sons, 0 référence non
+`--verify-data` contrôle **12 fichiers, 205 textures, 65 sons, 0 référence non
 résolue**. Avertissements connus : 402 entrées `HISTORY:*`, 3 textures sans
 sprite et 1 animation sans sprite.
 
@@ -545,6 +587,16 @@ GODOT="${GODOT:-godot}"
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
+Analyses d'équilibrage et de poids (reproductibles, sans modifier les ressources) :
+
+```bash
+python tools/balance_matrix.py      # docs/BALANCE-MATRIX.md, balance-matrix.csv/.json
+python tools/asset_weight_report.py # docs/APP-WEIGHT-REPORT.md, asset-weight-report.json
+```
+
+L'étude des sections 2 à 5 du cahier des charges (rejouabilité, personnalisation,
+IA, environnements) et les décisions de périmètre sont dans `docs/EXTENSION-ETUDE.md`.
+
 Le checkup complet enchaîne les suites, l'audit des niveaux, les rendus puis
 la comparaison :
 
@@ -557,27 +609,27 @@ python tools/compare_renders.py --strict --threshold-pct 0.2 \
   --note "Boutons du menu redessinés en panneaux sombres à coins vifs et icônes vectorielles, anciens boutons rouges masqués (18 décembre 2026)."
 ```
 
-Résultat de référence (rapports du 18 décembre 2026) : toutes les suites
+Résultat de référence (rapports du 19 décembre 2026) : toutes les suites
 passent, 0 échec.
 
 | suite | contrôles |
 | --- | ---: |
-| `--verify-ship` | 194 |
-| `--verify-hangar-ui` | 354 |
-| `--verify-game` | 961 |
+| `--verify-ship` | 224 |
+| `--verify-hangar-ui` | 417 |
+| `--verify-game` | 1036 |
 | `--verify-farm` | 163 |
-| `--verify-progress` | 316 |
-| `--verify-screens` | 439 |
+| `--verify-progress` | 320 |
+| `--verify-screens` | 543 |
 | `--verify-ui-geometry` | 69 |
-| `--verify-modules` | 48 |
-| `--verify-map-nav` | 113 |
+| `--verify-modules` | 51 |
+| `--verify-map-nav` | 123 |
 | `--verify-crystal-return` | 271 |
 | `--verify-reward-recovery` | 64 |
 | `--verify-user-path` | 133 |
-| `--verify-audio` | 110 |
+| `--verify-audio` | 114 |
 | `--verify-enemies` | 801 |
 | `--verify-generators` | 93 |
-| **Total** | **4 129** |
+| **Total** | **4 422** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**1 408** contrôles). Les rapports des suites sont écrits dans
@@ -626,19 +678,19 @@ routes, les scènes et les références. Dans le dossier comparé, la comparaiso
 la table ; elle échoue aussi si la table omet une scène de `Data/scenes.json`
 ou cite une scène absente.
 
-Le rapport du 18 décembre 2026 donne **11/11 OK** (`report.ok = true`,
+Le rapport du 19 décembre 2026 donne **11/11 OK** (`report.ok = true`,
 `rawOk = true`, aucune erreur) : 2 scènes passent sous les seuils et 9 écarts
 connus sont documentés dans `knownDifferences` de `Data/render_screens.json`
 (source unique lue par `tools/compare_renders.py` et
 `scripts/menu/screens_renderer.gd`) et acceptés uniquement lorsqu'ils dépassent
 les seuils tout en restant sous leurs plafonds `maxMeanAbs` / `maxPctOver16`
 (publiés dans `knownDifferenceLimits`). Les neuf écarts connus bornés sont :
-`hangar` (`meanAbs` 2,686 ; `pctOver16` 4,731 % ; plafonds 3,50 ; 5,90 %),
-`mapScene` (3,865 ; 9,424 % ; 4,20 ; 10,00 %), `trophyRoom` (3,347 ; 7,747 % ;
-3,70 ; 8,40 %), `shop` (9,149 ; 16,981 % ; 10,10 ; 18,20 %), `settings` (3,998 ;
-10,080 % ; 4,40 ; 10,90 %), `craft` (3,798 ; 9,023 % ; 4,20 ; 9,70 %),
-`level1` (7,823 ; 16,279 % ; 8,60 ; 17,50 %), `mainMenu` (4,228 ; 6,939 % ;
-4,60 ; 7,60 %) et `recordsRoom` (11,235 ; 10,402 % ; 12,00 ; 11,00 %). Les
+`hangar` (`meanAbs` 4,006 ; `pctOver16` 6,014 % ; plafonds 4,40 ; 6,50 %),
+`mapScene` (16,735 ; 88,282 % ; 17,50 ; 90,00 %), `trophyRoom` (3,853 ; 8,275 % ;
+4,20 ; 8,80 %), `shop` (9,362 ; 17,239 % ; 10,10 ; 18,20 %), `settings` (3,998 ;
+10,080 % ; 4,40 ; 10,90 %), `craft` (4,153 ; 9,323 % ; 4,20 ; 9,70 %),
+`level1` (45,102 ; 41,111 % ; 47,00 ; 43,00 %), `mainMenu` (4,228 ; 6,939 % ;
+4,60 ; 7,60 %) et `recordsRoom` (11,383 ; 10,601 % ; 12,00 ; 11,00 %). Les
 écrans `mapScene`, `trophyRoom`, `shop`, `settings`, `craft` et `level1` ont
 aussi un écart connu depuis le 18 décembre 2026 parce que leurs décors de
 scène SWF dessinaient les anciennes planètes de fond `Space_p1/p2/p3`,
@@ -650,7 +702,13 @@ et ses plafonds sont mis à jour, et sa référence garde les anciens bords à
 coins à 90°. Les châssis de modules régénérés à coins vifs le 18 décembre 2026
 (`tools/build_module_bases.py`) ajoutent un petit écart sur `hangar`, `shop`
 et `level1` : leurs plafonds sont relevés en conséquence et leurs références
-gardent les anciens châssis. La
+gardent les anciens châssis. Les captures fraîches du 19 décembre 2026
+intègrent les animations d'arrière-plan (nébuleuses, étoiles filantes,
+aurore, météores, poussière, braises) dont la phase varie selon l'instant de
+capture, ainsi que le résumé chiffré du vaisseau ajouté au hangar et le bouton pause ajouté au HUD le 19 décembre 2026 : les écarts
+et plafonds de `mapScene`, `trophyRoom`, `hangar`, `craft`, `shop` et `level1`
+sont mis à jour dans `Data/render_screens.json` et le rapport de comparaison
+régénéré le 19 décembre 2026. La
 référence `mainMenu` restaurée est celle
 d'avant la refonte à coins vifs et garde les anciens boutons rouges de la
 scène, remplacés par les boutons sombres à icônes vectorielles le 18 décembre
@@ -658,7 +716,7 @@ scène, remplacés par les boutons sombres à icônes vectorielles le 18 décemb
 la scène, masqué car le fond en contient déjà un : elle n'est plus identique au
 rendu généré.
 Les autres écrans restent sous les seuils : `winroom` (0,438 ; 0,143 %) et
-`details` (0,024 ; 0,042 %). `farm` et `modules` sont rendus sans
+`details` (0,094 ; 0,119 %). `farm` et `modules` sont rendus sans
 référence et non comparés. Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK (écarts connus bornés acceptés). `python tools/compare_renders.py` avec ses

@@ -1670,7 +1670,7 @@
         ],
         "rotation": 0.0,
         "width": 225.0,
-        "height": 50.0,
+        "height": 75.0,
         "fuel": 4.964,
         "totalFuel": 5,
         "cabins": 4,
@@ -1678,8 +1678,8 @@
         "fireRate": 1,
         "shield": 1,
         "speed": 0.0195,
-        "modules": 17,
-        "aliveModules": 17
+        "modules": 20,
+        "aliveModules": 20
       },
       "objective": {
         "id": "alien_heart",
@@ -1697,20 +1697,22 @@
         "activationFrame": -1
       },
       "weapons": {
-        "weapons": 6,
-        "withTarget": 0,
-        "ready": 5,
+        "weapons": 9,
+        "withTarget": 2,
+        "ready": 4,
         "shots": 0,
-        "acquisitions": 0
+        "acquisitions": 3
       },
       "projectiles": {
-        "active": 0,
-        "created": 0,
+        "active": 1,
+        "created": 1,
         "removed": 0,
-        "shots": 0,
+        "shots": 1,
         "enemyShots": 0,
         "effects": 3,
-        "byType": {},
+        "byType": {
+          "15": 1
+        },
         "cap": 512
       },
       "environment": {

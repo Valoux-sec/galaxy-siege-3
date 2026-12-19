@@ -32,11 +32,18 @@ func setup(size_value: Vector2) -> void:
 
 
 func spawn_weapon_projectile(module: GameShipModule, origin: Vector2, angle: float,
-		target: CombatTarget) -> GameProjectile:
+		target: CombatTarget, targets: Array = []) -> GameProjectile:
 	if module == null or not module.can_shoot():
 		return null
 	if projectiles.size() >= MAX_PROJECTILES:
 		return null
+	if module.type_id == 60:
+		return spawn_rail_projectile(module, origin, angle, target)
+	if module.type_id == 61:
+		var volley := spawn_scatter_volley(module, origin, angle, target)
+		return volley[0] if not volley.is_empty() else null
+	if module.type_id == 62:
+		return spawn_tesla_arc(module, origin, angle, target, targets)
 	var projectile: GameProjectile
 	if module.type_id == 30:
 		projectile = GameProjectile.new()
@@ -58,6 +65,71 @@ func spawn_weapon_projectile(module: GameShipModule, origin: Vector2, angle: flo
 	var type_key := str(module.type_id)
 	spawns_by_type[type_key] = int(spawns_by_type.get(type_key, 0)) + 1
 	return projectile
+
+
+func spawn_rail_projectile(module: GameShipModule, origin: Vector2,
+		angle: float, target: CombatTarget) -> GameProjectile:
+	## Railgun : un seul projectile perforant par tir.
+	if module == null or not module.can_shoot() or projectiles.size() >= MAX_PROJECTILES:
+		return null
+	var projectile := GameProjectile.new()
+	projectile.setup_rail(origin, angle, module.damage, module.weapon_range, target,
+		module, world_size, module.bullet_frame)
+	projectiles.append(projectile)
+	_count_shot(module)
+	return projectile
+
+
+func spawn_scatter_volley(module: GameShipModule, origin: Vector2,
+		angle: float, target: CombatTarget) -> Array:
+	## Canon à plomb : une salve en éventail de `pellets` balles courtes.
+	var result: Array = []
+	if module == null or not module.can_shoot():
+		return result
+	var count := maxi(1, module.pellets)
+	var spread := 0.18
+	for index in range(count):
+		if projectiles.size() >= MAX_PROJECTILES:
+			break
+		var offset := (float(index) - float(count - 1) * 0.5) * spread
+		var projectile := GameProjectile.new()
+		projectile.setup_bullet(origin, angle + offset, module.damage, 0, target,
+			module, world_size, false, module.bullet_frame)
+		projectile.homing = false
+		projectile.max_distance = maxf(1.0, module.weapon_range)
+		projectile.scale *= 0.8
+		projectiles.append(projectile)
+		result.append(projectile)
+	if not result.is_empty():
+		_count_shot(module, result.size())
+	return result
+
+
+func spawn_tesla_arc(module: GameShipModule, origin: Vector2, angle: float,
+		target: CombatTarget, targets: Array = []) -> GameProjectile:
+	## Bobine Tesla : éclair instantané qui enchaîne jusqu'à `chain_count`
+	## cibles proches. Les dégâts sont appliqués dès la création.
+	if module == null or not module.can_shoot() or projectiles.size() >= MAX_PROJECTILES:
+		return null
+	var chain_targets: Array = targets
+	if chain_targets.is_empty() and target != null:
+		chain_targets = [target]
+	var projectile := GameProjectile.new()
+	projectile.setup_tesla(origin, angle, module.damage, module.chain_count,
+		GameProjectile.TESLA_CHAIN_RANGE, module.weapon_range, target,
+		chain_targets, module, world_size, module.bullet_frame)
+	if projectile.arc_points.size() <= 1:
+		return null
+	projectiles.append(projectile)
+	_count_shot(module)
+	return projectile
+
+
+func _count_shot(module: GameShipModule, created: int = 1) -> void:
+	shots += 1
+	created_total += created
+	var type_key := str(module.type_id)
+	spawns_by_type[type_key] = int(spawns_by_type.get(type_key, 0)) + 1
 
 
 func spawn_laser_beam(module: GameShipModule, origin: Vector2,
@@ -126,11 +198,20 @@ func update(targets: Array, shields: Array) -> void:
 			for hit in projectile.beam_hit_events:
 				hits.append(hit)
 			projectile.beam_hit_events.clear()
+		if projectile.kind == "rail" and not projectile.rail_hit_events.is_empty():
+			for hit in projectile.rail_hit_events:
+				hits.append(hit)
+			projectile.rail_hit_events.clear()
+		if projectile.kind == "arc" and not projectile.arc_hit_events.is_empty():
+			for hit in projectile.arc_hit_events:
+				hits.append(hit)
+			projectile.arc_hit_events.clear()
 		if projectile.finished:
 			removed_total += 1
-			# Un faisceau renseigne déjà ses vrais impacts au fil de ses ticks :
-			# ne pas ajouter ici un "hit" fantôme à pleins dégâts à sa fin.
-			if projectile.kind != "laser_beam" and projectile.target != null:
+			# Faisceau, rail et éclair renseignent déjà leurs vrais impacts :
+			# ne pas ajouter ici un "hit" fantôme à pleins dégâts à leur fin.
+			if projectile.kind not in ["laser_beam", "rail", "arc"] \
+					and projectile.target != null:
 				hits.append({
 					"target": projectile.target.id,
 					"damage": before,

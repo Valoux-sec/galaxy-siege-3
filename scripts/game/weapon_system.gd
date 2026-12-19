@@ -172,11 +172,14 @@ func _shoot(module: GameShipModule) -> void:
 		module.current_delay = int(float(module.current_delay)
 			- float(module.current_delay) / 4.0 * float(ship.improve_firerate))
 	var origin := gun.muzzle_position()
-	var projectile := projectiles.spawn_weapon_projectile(module, origin, gun.angle, gun.target)
+	var created_before := projectiles.created_total
+	var projectile := projectiles.spawn_weapon_projectile(module, origin, gun.angle,
+		gun.target, targets)
 	if projectile == null:
 		return
+	var pellets := maxi(1, projectiles.created_total - created_before)
 	gun.kick()
-	shot_events.append({
+	var event := {
 		"module": module.id,
 		"type": module.type_id,
 		"damage": module.damage,
@@ -186,7 +189,10 @@ func _shoot(module: GameShipModule) -> void:
 		"bulletType": module.bullet_type,
 		"muzzleFrame": module.muzzle_frame(),
 		"cooldown": module.current_delay,
-	})
+	}
+	if module.is_scatter():
+		event["pellets"] = pellets
+	shot_events.append(event)
 
 
 func _find_target(module: GameShipModule) -> CombatTarget:

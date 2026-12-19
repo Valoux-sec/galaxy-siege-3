@@ -1,17 +1,17 @@
 extends Node
 ## Rendu hors écran de l'atelier des modules : une image de toutes les lignes
-## (17 types × niveaux) et un rapport JSON qui vérifie la présence de l'art.
+## (20 types × niveaux) et un rapport JSON qui vérifie la présence de l'art.
 ##
 ## Lancer :
 ##   godot --path . -- --render-modules=docs/renders/modules
 ##
-## Le SubViewport est plus haut que la fenêtre (1420 px) pour que la grille
-## entière tienne dans l'image ; aucun état utilisateur n'est lu ni écrit.
+## Le SubViewport est plus grand que la fenêtre (2000 × 1700) pour que la
+## grille entière tienne dans l'image ; aucun état utilisateur n'est lu ni écrit.
 ## En `--headless` il n'y a pas de renderer : le rapport est écrit, l'image
 ## est sautée.
 
 const LAB_SCENE := preload("res://scenes/module_lab.tscn")
-const RENDER_SIZE := Vector2i(1280, 1420)
+const RENDER_SIZE := Vector2i(2000, 1700)
 const IMAGE_NAME := "module-lab.png"
 const REPORT_NAME := "module-lab-report.json"
 
@@ -36,6 +36,8 @@ func _run() -> void:
 	add_child(viewport)
 
 	var screen := LAB_SCENE.instantiate() as Control
+	# Rendu reproductible : châssis au niveau 1 du vaisseau, sans lire le profil.
+	screen.call("setup", {"renderMode": true})
 	viewport.add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# Génération synchrone : le rendu n'a pas besoin de la progression ligne à

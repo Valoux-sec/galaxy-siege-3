@@ -488,7 +488,7 @@ Godot/                                   (nouveau projet, dossier galaxy-siege-3
 │   ├── scenes/           # 11 layouts convertis (positions, tailles, animations)
 │   ├── texts.json        # 143 clés EN/RU (généré)
 │   ├── texts_fr.json     # 143 clés FR (overlay)
-│   ├── ui_texts.json     # 134 libellés UI EN/FR/RU (overlay)
+│   ├── ui_texts.json     # 271 libellés UI EN/FR/RU (overlay)
 │   ├── sounds.json       # id → ressource
 │   ├── textures.json     # 205 enregistrements greest
 │   ├── achievements.json

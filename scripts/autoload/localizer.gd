@@ -43,6 +43,29 @@ func read_stored_language(path: String = "") -> String:
 	return ""
 
 
+func has_stored_language(path: String = "") -> bool:
+	## Vrai seulement si un choix valide a déjà été enregistré : un fichier
+	## absent, illisible ou contenant une langue inconnue déclenche l'écran de
+	## choix du premier lancement.
+	return SUPPORTED.has(read_stored_language(path))
+
+
+func needs_language_prompt(fixed: bool = false, path: String = "") -> bool:
+	## Écran de choix obligatoire au tout premier lancement (hors tests et
+	## rendus, où la langue reste fixée à l'anglais).
+	if fixed:
+		return false
+	return not has_stored_language(path)
+
+
+func select_language(value: String, persist: bool = true) -> bool:
+	## Choix explicite d'une langue (écran du premier lancement ou test) :
+	## l'applique immédiatement et la persiste hors mode test.
+	if not SUPPORTED.has(value):
+		return false
+	return _apply(value, persist)
+
+
 
 
 func cycle_language() -> String:

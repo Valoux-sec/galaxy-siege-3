@@ -182,7 +182,7 @@ func setup(params: Dictionary) -> void:
 			state = ShipState.create_default(catalog)
 			if preserved and not _render_mode:
 				push_warning("[MainMenu] sauvegarde conservée : %s" % load_error)
-				overlay.set_notice("Sauvegarde illisible : conservée, non remplacée")
+				overlay.set_notice(DataStore.get_text("UI_MENU_SAVE_CORRUPT", "default"))
 	overlay.set_state(state)
 	if overlay.has_method("set_render_mode"):
 		overlay.call("set_render_mode", _render_mode)

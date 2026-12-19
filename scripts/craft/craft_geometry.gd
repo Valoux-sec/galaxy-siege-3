@@ -60,7 +60,7 @@ const ENGINEERS_WIDTH := 140.0
 const ENGINEERS_ALERT_DY := 8.0
 const ENGINEERS_ALERT_HEIGHT := 16.0
 const ENGINEERS_ALERT_FILL := Color(1.0, 0.42, 0.32, 0.22)
-const ENGINEERS_FALLBACK_LABEL := "Ingeners involved:"
+const ENGINEERS_FALLBACK_LABEL := "Engineers involved:"
 
 ## Messages NEED_* sous la plateforme.
 const MESSAGE_DX := 80.0
@@ -113,6 +113,13 @@ const HOVER_WIDTH := 1.5
 const PREFIX_ADD := "add:"
 const PREFIX_REMOVE := "remove:"
 const PREFIX_SHOP := "shop:"
+
+## Anneau de focus clavier/manette (sélection courante distincte du survol).
+const FOCUS_COLOR := Color(1.0, 0.9, 0.48, 0.96)
+const FOCUS_SHADOW := Color(0, 0, 0, 0.65)
+const FOCUS_INNER := Color(1.0, 1.0, 1.0, 0.55)
+const FOCUS_WIDTH := 2.0
+const FOCUS_GROW := 2.0
 
 
 # --- Accès à la géométrie (JSON) -------------------------------------------------

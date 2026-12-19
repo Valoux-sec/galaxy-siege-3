@@ -182,6 +182,13 @@ dans les limites.
 - Les conteneurs sont ouverts depuis le hangar par un bouton
   `CONTENEURS xN` ; un conteneur de module utilise le tirage d'amélioration,
   faute de type explicite dans les données de conteneur.
+- À l'entrée du hangar, dès qu'un conteneur attend, un popup modal centré
+  (`scripts/hangar/container_popup.gd`) recouvre l'écran et oblige à ouvrir
+  chaque conteneur : caisse secouée, couvercle qui bascule, faisceau,
+  étincelles et carte de récompense. Échap, le retour et la navigation
+  restent bloqués tant que le popup est actif ; un refus (port complet,
+  aucune amélioration) propose un bouton PLUS TARD. Le popup n'apparaît
+  jamais en mode rendu.
 - Le port est borné à 45 et le déblocage `BUILD45` est enregistré.
 - Les drapeaux `SAVE20`, `BUILD45` et `UPGRADE20` sont conservés dans le
   profil ; ils ne disposent pas encore d'écran de trophées.
@@ -189,7 +196,7 @@ dans les limites.
 ## 5. Sauvegarde
 
 Le profil unifié est écrit dans `user://galaxy_siege_ship.json` avec
-`"schema": "gs3.ship/1"` et `"saveVersion": 1`. Il contient :
+`"schema": "gs3.ship/1"` et `"saveVersion": 3` (les sauvegardes versions 1 et 2 sont migrées automatiquement au chargement par `ShipState.migrate_save`). Il contient :
 
 - cristaux, cristaux R/G/B, ingénieurs, port, modules et stock ;
 - niveau courant, niveau terminé, `maxCompleted`, table des niveaux terminés ;

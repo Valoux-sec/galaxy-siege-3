@@ -26,6 +26,10 @@ const GAME_HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
 const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
 const ASSETS := preload("res://scripts/hangar/hangar_assets.gd")
 
+## Cible d'audit : les contrôles headless remplacent `self` pour enregistrer
+## le vrai `_draw()` sans rendre d'image. `null` garde le dessin normal.
+var draw_target = null
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -43,105 +47,112 @@ func read_geometry():
 	return WIN_PANEL.from_layout(self)
 
 
+func _canvas():
+	return draw_target if draw_target != null else self
+
+
 func _draw() -> void:
-	if not Engine.is_editor_hint() or not preview_win_panel:
+	if not preview_win_panel:
 		return
+	if not Engine.is_editor_hint() and draw_target == null:
+		return
+	var canvas = _canvas()
 	var geom = read_geometry()
 	var font := ASSETS.font()
 	# Voile sombre.
-	draw_rect(geom.scrim, GEOMETRY.END_SCRIM_COLOR, true)
+	canvas.draw_rect(geom.scrim, GEOMETRY.END_SCRIM_COLOR, true)
 	# Panneau central : même cadre vectoriel à coins vifs qu'en jeu.
 	var panel := _draw_panel(geom)
 	# Titre réel, comme en jeu : la texture 5 est un aplat noir.
 	if font != null:
-		var title := "COMPLETE"
+		var title := DataStore.get_text("UI_WIN_TITLE_WON", "default")
 		var title_pos := Vector2(
 			geom.title.x - GEOMETRY.END_TITLE_WIDTH / 2.0,
 			geom.title.y + font.get_ascent(GEOMETRY.END_TITLE_SIZE) * 0.5)
-		draw_string_outline(font, title_pos, title, HORIZONTAL_ALIGNMENT_CENTER,
+		canvas.draw_string_outline(font, title_pos, title, HORIZONTAL_ALIGNMENT_CENTER,
 			GEOMETRY.END_TITLE_WIDTH, GEOMETRY.END_TITLE_SIZE,
 			GEOMETRY.END_TITLE_OUTLINE_SIZE, GEOMETRY.END_TITLE_OUTLINE_COLOR)
-		draw_string(font, title_pos, title, HORIZONTAL_ALIGNMENT_CENTER,
+		canvas.draw_string(font, title_pos, title, HORIZONTAL_ALIGNMENT_CENTER,
 			GEOMETRY.END_TITLE_WIDTH, GEOMETRY.END_TITLE_SIZE, GEOMETRY.END_TITLE_COLOR)
 	# Lignes de texte (valeurs d'exemple : seules les positions comptent ici).
 	if font != null:
-		draw_string(font, geom.sector.position, "SECTEUR 01  ·  00:42",
+		canvas.draw_string(font, geom.sector.position,
+			DataStore.get_text("UI_WIN_SECTOR", "default") % [1, "00:42"],
 			HORIZONTAL_ALIGNMENT_CENTER, geom.sector.size.x, GEOMETRY.END_SECTOR_SIZE,
 			GEOMETRY.END_SECTOR_COLOR)
 		var lines := [
-			"Modules : 5 / 9",
-			"Ressources récupérées : 12",
-			"Cristaux : 340",
-			"Récompense : 21 cristaux",
-			"Cœur alien détruit",
+			DataStore.get_text("UI_WIN_MODULES", "default") % [5, 9, 12],
+			DataStore.get_text("UI_WIN_CRYSTALS", "default") % [340, 21],
+			DataStore.get_text("UI_WIN_CORE_DESTROYED", "default"),
 		]
 		for index in range(lines.size()):
-			draw_string(font, Vector2(geom.lines.position.x,
+			canvas.draw_string(font, Vector2(geom.lines.position.x,
 				geom.lines.position.y + index * GEOMETRY.END_LINES_STEP),
 				lines[index], HORIZONTAL_ALIGNMENT_CENTER, geom.lines.size.x,
 				GEOMETRY.END_LINES_SIZE, GEOMETRY.END_LINES_COLOR)
-		draw_string(font, geom.pick.position, "Choisissez une amélioration :",
+		canvas.draw_string(font, geom.pick.position, DataStore.get_text("UI_WIN_PICK", "default"),
 			HORIZONTAL_ALIGNMENT_LEFT, geom.pick.size.x, GEOMETRY.END_PICK_SIZE,
 			GEOMETRY.END_PICK_COLOR)
-		draw_string(font, geom.error.position, "Récompense impossible pour l'instant",
+		canvas.draw_string(font, geom.error.position,
+			DataStore.get_text("UI_WIN_REWARD_PENDING", "default"),
 			HORIZONTAL_ALIGNMENT_LEFT, geom.error.size.x, GEOMETRY.END_ERROR_SIZE,
 			GEOMETRY.END_ERROR_COLOR)
 	# Bouton OK du panneau sans choix.
-	GAME_HUD_SKIN.draw_win_button(self, geom.ok, false)
+	GAME_HUD_SKIN.draw_win_button(canvas, geom.ok, false)
 	# Deux cartes de récompense.
 	for index in range(geom.slots.size()):
-		_draw_slot(geom.slots[index], font)
+		_draw_slot(canvas, geom.slots[index], font)
 	# Repères des cadres éditables : sans eux, l'éditeur ne montre que le dessin.
-	_draw_marker_frames(geom, panel)
+	_draw_marker_frames(canvas, geom, panel)
 
 
 func _draw_panel(geom) -> Rect2:
 	## Retourne la boîte du panneau, pratique pour les repères.
 	var rect: Rect2 = GAME_HUD_SKIN.end_panel_frame_rect(geom)
-	GAME_HUD_SKIN.draw_end_panel_frame(self, rect)
+	GAME_HUD_SKIN.draw_end_panel_frame(_canvas(), rect)
 	return rect
 
 
-func _draw_slot(slot: Dictionary, font) -> void:
+func _draw_slot(canvas, slot: Dictionary, font) -> void:
 	if slot.is_empty():
 		return
 	# Aperçu du module : le jeu dessine les couches du module choisi, ce qui
 	# demande un contrôleur. Un cadre suffit pour placer les éléments.
 	var module_rect := Rect2(slot["module"] - Vector2(32, 32), Vector2(64, 64))
-	draw_rect(module_rect, Color(0.4, 0.9, 0.8, 0.16), true)
-	draw_rect(module_rect, Color(0.55, 0.95, 0.85, 0.4), false, 1.0)
+	canvas.draw_rect(module_rect, Color(0.4, 0.9, 0.8, 0.16), true)
+	canvas.draw_rect(module_rect, Color(0.55, 0.95, 0.85, 0.4), false, 1.0)
 	if font != null:
-		draw_string(font, module_rect.position + Vector2(4, 40), "MODULE",
+		canvas.draw_string(font, module_rect.position + Vector2(4, 40), "MODULE",
 			HORIZONTAL_ALIGNMENT_LEFT, 64, GEOMETRY.WIN_NAME_SIZE,
 			GEOMETRY.WIN_NAME_COLOR)
 	# Flèches vectorielles à coins vifs (direction puis repère).
-	GAME_HUD_SKIN.draw_win_arrow(self, slot["arrow"], GEOMETRY.WIN_ARROW_TINT.a)
-	GAME_HUD_SKIN.draw_win_arrow(self, slot["highlight"],
+	GAME_HUD_SKIN.draw_win_arrow(canvas, slot["arrow"], GEOMETRY.WIN_ARROW_TINT.a)
+	GAME_HUD_SKIN.draw_win_arrow(canvas, slot["highlight"],
 		GEOMETRY.WIN_HIGHLIGHT_PULSE_BASE)
 	# Bouton de choix à coins vifs.
-	GAME_HUD_SKIN.draw_win_button(self, slot["button"], false)
+	GAME_HUD_SKIN.draw_win_button(canvas, slot["button"], false)
 	# Nom (valeur d'exemple) : le jeu n'ajoute pas de ligne « Niveau ».
 	if font != null:
-		draw_string(font, slot["name"].position, "Tourelle laser",
+		canvas.draw_string(font, slot["name"].position, ProgressRules.module_name(35, 1),
 			HORIZONTAL_ALIGNMENT_CENTER, slot["name"].size.x,
 			GEOMETRY.WIN_NAME_SIZE, GEOMETRY.WIN_NAME_COLOR)
 
 
 
-func _draw_marker_frames(geom, panel: Rect2) -> void:
+func _draw_marker_frames(canvas, geom, panel: Rect2) -> void:
 	## Contours discrets des zones déplaçables, pour voir ce qu'on sélectionne.
 	var outline := Color(0.35, 0.95, 0.8, 0.28)
 	for key in ["scrim", "sector", "lines", "pick", "error", "ok"]:
 		var rect: Rect2 = geom[key]
 		if rect.size.x <= 0.0 or rect.size.y <= 0.0:
 			continue
-		draw_rect(rect, outline, false, 1.0)
+		canvas.draw_rect(rect, outline, false, 1.0)
 	for index in range(geom.slots.size()):
 		var slot: Dictionary = geom.slots[index]
 		if slot.is_empty():
 			continue
-		draw_rect(slot["button"], outline, false, 1.0)
+		canvas.draw_rect(slot["button"], outline, false, 1.0)
 	if panel.size.x > 0.0 and panel.size.y > 0.0:
-		draw_rect(panel, Color(0.4, 0.8, 1.0, 0.3), false, 1.0)
+		canvas.draw_rect(panel, Color(0.4, 0.8, 1.0, 0.3), false, 1.0)
 	for point in [geom.title]:
-		draw_circle(point, 3.0, outline)
+		canvas.draw_circle(point, 3.0, outline)

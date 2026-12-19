@@ -16,6 +16,7 @@ signal shop_requested
 signal settings_requested
 signal craft_requested
 signal farm_requested
+signal containers_requested
 
 ## Découpage étape 4 : les rectangles par défaut et la grille vivent dans
 ## `hangar_geometry.gd`, leur adaptation responsive dans
@@ -30,6 +31,8 @@ const RESPONSIVE_GEOMETRY := preload("res://scripts/hangar/hangar_responsive_geo
 const UX_KIT := preload("res://scripts/ux/ux_kit.gd")
 const TOOLTIPS := preload("res://scripts/ux/tooltip_catalog.gd")
 const GUIDE_MODEL := preload("res://scripts/ux/guide_model.gd")
+const SHIP_STATS := preload("res://scripts/ship/ship_stats.gd")
+const HAPTICS := preload("res://scripts/game/game_haptics.gd")
 
 ## `go` (757, 422) : le bouton HD est un carré de 90 px centré sur `go` ; la
 ## zone cliquable couvre tout le carré (l'ancien MButton faisait 78 px de
@@ -247,8 +250,20 @@ var _status_timer := 0.0
 var time_frozen := false
 var flame_clock := 0.0
 var _status_error := false
+## Animation courte d'installation / retrait / vente sur une case du port.
+var _action_fx_timer := 0.0
+var _action_fx_kind := ""
+var _action_fx_cell := Vector2i(-1, -1)
+const ACTION_FX_DURATION := 0.42
 var _store_clip: Control = null
 var _store_layer: StoreLayer = null
+## Focus clavier/manette : action ou module ciblé, anneau visible, déplacement
+## d'un module case par case au clavier/manette.
+var _focus_key := ""
+var _focus_visible := false
+var _key_move_id := ""
+var _key_cell := Vector2i.ZERO
+var _joy_axis_latch := false
 
 
 func _ready() -> void:
@@ -258,6 +273,10 @@ func _ready() -> void:
 	mouse_entered.connect(_mouse_entered)
 	mouse_exited.connect(_mouse_exited)
 	_build_store_layer()
+	if not Engine.is_editor_hint():
+		focus_entered.connect(_on_focus_entered)
+		if not Localizer.language_changed.is_connected(_on_language_changed):
+			Localizer.language_changed.connect(_on_language_changed)
 	set_process(true)
 	queue_redraw()
 
@@ -335,6 +354,10 @@ func set_state(value: ShipState, select_id: String = "") -> void:
 	_status_timer = 0.0
 	_pinned_tip_key = ""
 	_chip_down = ""
+	_key_move_id = ""
+	drag_id = ""
+	if not _focus_key.is_empty() and not _focus_keys().has(_focus_key):
+		_focus_key = ""
 	queue_redraw()
 
 
@@ -346,17 +369,172 @@ func selected_module() -> ShipModule:
 	return state.get_module(selected_id)
 
 
+func _t(key: String) -> String:
+	return DataStore.get_text(key, "default")
+
+
+func _localized_reason(result: Dictionary, fallback_key: String) -> String:
+	## Traduit les refus de `ShipState`/`ShipGrid` par leur code stable ; les
+	## anciens libellés français restent un repli si aucun code n'est fourni.
+	var code := str(result.get("code", ""))
+	var reason := str(result.get("reason", ""))
+	match code:
+		"missing", "not_found":
+			return _t("UI_HANGAR_ERR_NOT_FOUND")
+		"premium":
+			return DataStore.get_text("UI_SHOP_ERR_PREMIUM")
+		"not_in_store":
+			return _t("UI_HANGAR_ERR_ALREADY_ON_SHIP")
+		"not_on_ship":
+			return _t("UI_HANGAR_ALREADY_IN_STOCK")
+		"same":
+			return _t("UI_HANGAR_ERR_SAME")
+		"both_in_store":
+			return _t("UI_HANGAR_ERR_BOTH_IN_STORE")
+		"locked":
+			return _t("UI_HANGAR_ERR_LOCKED") % (state.port_size if state != null else 0)
+		"no_cabin":
+			return DataStore.get_text("UI_SHOP_ERR_NO_CABIN")
+		"no_fuel":
+			return DataStore.get_text("UI_SHOP_ERR_NO_FUEL")
+		"no_capacity":
+			return DataStore.get_text("UI_SHOP_ERR_NO_CAPACITY")
+		"rotation":
+			return _t("UI_HANGAR_ERR_ROTATION")
+		"orientation":
+			return _t("UI_HANGAR_ERR_ORIENTATION")
+		"footprint":
+			return _t("UI_HANGAR_ERR_FOOTPRINT")
+		"bounds":
+			return _t("UI_HANGAR_ERR_OUTSIDE")
+		"collision":
+			return _t("UI_HANGAR_ERR_OCCUPIED")
+		"id":
+			return _t("UI_HANGAR_ERR_EMPTY_ID")
+		"max_level":
+			return _t("UI_HANGAR_ERR_UPGRADE_MAX")
+		"no_crystals":
+			var cost := int(result.get("cost", 0))
+			if cost <= 0 and state != null:
+				cost = state.ship_upgrade_cost()
+			return _t("UI_HANGAR_ERR_UPGRADE_CRYSTALS") % cost
+		"invalid":
+			if not reason.is_empty() and reason != "module introuvable":
+				return _localized_reason_text(reason)
+			return _t("UI_HANGAR_ERR_INVALID_SHIP")
+	match reason:
+		"Module introuvable.", "module introuvable":
+			return _t("UI_HANGAR_ERR_NOT_FOUND")
+		"Ce module est déjà sur le vaisseau.":
+			return _t("UI_HANGAR_ERR_ALREADY_ON_SHIP")
+		"Ce module est déjà au stock.":
+			return _t("UI_HANGAR_ALREADY_IN_STOCK")
+		"Modules identiques.":
+			return _t("UI_HANGAR_ERR_SAME")
+		"Les deux modules sont déjà dans le stock.":
+			return _t("UI_HANGAR_ERR_BOTH_IN_STORE")
+		"Emplacement de module inconnu.":
+			return _t("UI_HANGAR_ERR_INVALID_SLOT")
+		"Vaisseau invalide.", "vaisseau invalide":
+			return _t("UI_HANGAR_ERR_INVALID_SHIP")
+		"Placement impossible.", "placement impossible":
+			return _t("UI_HANGAR_PLACEMENT_IMPOSSIBLE")
+		"Premium non revendable":
+			return DataStore.get_text("UI_SHOP_ERR_PREMIUM")
+		"Module absent de la grille.":
+			return _t("UI_HANGAR_ERR_NOT_ON_GRID")
+		"module impossible":
+			return _t("UI_HANGAR_ERR_MODULE_IMPOSSIBLE")
+		"aucun conteneur":
+			return _t("UI_HANGAR_CONTAINER_EMPTY")
+		"port déjà complet":
+			return _t("UI_HANGAR_PORT_FULL")
+		"aucune amélioration disponible":
+			return _t("UI_HANGAR_NO_UPGRADE")
+		"Niveau maximal atteint.":
+			return _t("UI_HANGAR_ERR_UPGRADE_MAX")
+		"Amélioration impossible.":
+			return _t("UI_HANGAR_UPGRADE_IMPOSSIBLE")
+	if not reason.is_empty() and DataStore.get_text(reason, "default") != "":
+		return DataStore.get_text(reason, "default")
+	if not reason.is_empty() and code.is_empty() \
+			and not reason.contains(" ") and not reason.contains("."):
+		return _localized_reason_text(reason)
+	if not reason.is_empty() and DataStore.get_text(reason, "default").is_empty() \
+			and not DataStore.get_text(fallback_key, "default").is_empty():
+		## Un code inconnu sans texte traduit ne doit jamais laisser fuiter le
+	## message interne français d'origine.
+		if reason != "" and DataStore.get_text(_reason_key_for_text(reason), "default") == "":
+			return _t(fallback_key)
+	return reason if not reason.is_empty() else _t(fallback_key)
+
+
+func _reason_key_for_text(reason: String) -> String:
+	match reason:
+		"Module introuvable.", "module introuvable":
+			return "UI_HANGAR_ERR_NOT_FOUND"
+		"Ce module est déjà sur le vaisseau.":
+			return "UI_HANGAR_ERR_ALREADY_ON_SHIP"
+		"Ce module est déjà au stock.":
+			return "UI_HANGAR_ALREADY_IN_STOCK"
+		"Modules identiques.":
+			return "UI_HANGAR_ERR_SAME"
+		"Les deux modules sont déjà dans le stock.":
+			return "UI_HANGAR_ERR_BOTH_IN_STORE"
+		"Emplacement de module inconnu.":
+			return "UI_HANGAR_ERR_INVALID_SLOT"
+		"Vaisseau invalide.", "vaisseau invalide":
+			return "UI_HANGAR_ERR_INVALID_SHIP"
+		"Placement impossible.", "placement impossible":
+			return "UI_HANGAR_PLACEMENT_IMPOSSIBLE"
+		"Premium non revendable":
+			return "UI_SHOP_ERR_PREMIUM"
+		"Module absent de la grille.":
+			return "UI_HANGAR_ERR_NOT_ON_GRID"
+		"module impossible":
+			return "UI_HANGAR_ERR_MODULE_IMPOSSIBLE"
+		"aucun conteneur":
+			return "UI_HANGAR_CONTAINER_EMPTY"
+		"port déjà complet":
+			return "UI_HANGAR_PORT_FULL"
+		"aucune amélioration disponible":
+			return "UI_HANGAR_NO_UPGRADE"
+		"Niveau maximal atteint.":
+			return "UI_HANGAR_ERR_UPGRADE_MAX"
+		"Amélioration impossible.":
+			return "UI_HANGAR_UPGRADE_IMPOSSIBLE"
+	return ""
+
+
+func _localized_reason_text(reason: String) -> String:
+	var key := _reason_key_for_text(reason)
+	return _t(key) if not key.is_empty() else reason
+
+
+func _localized_message(message: String) -> String:
+	match message:
+		"Modules échangés.":
+			return _t("UI_HANGAR_SWAPPED")
+		"Module déplacé vers le stock.":
+			return _t("UI_HANGAR_MOVED_TO_STORE")
+		"Module installé.":
+			return _t("UI_HANGAR_INSTALLED")
+		"Module déplacé.":
+			return _t("UI_HANGAR_MOVED")
+	return message
+
+
 func sell_hint(module: ShipModule) -> String:
 	## Le panneau de description annonce la revente comme le cadre `trash` de
 	## l'original : le montant exact avant de glisser, ou la raison du refus.
 	if module == null:
-		return "Cliquez-glissez  -  Suppr. pour retirer"
+		return _t("UI_HANGAR_HINT_REMOVE")
 	if state == null:
-		return "Vente impossible"
+		return _t("UI_HANGAR_SELL_IMPOSSIBLE")
 	var quote := state.sell_preview(module.id)
 	if not bool(quote.get("ok", false)):
-		return str(quote.get("reason", "Vente impossible"))
-	return "Glissez vers VENDRE (+%d)" % int(quote.get("refund", 0))
+		return _localized_reason(quote, "UI_HANGAR_SELL_IMPOSSIBLE")
+	return _t("UI_HANGAR_HINT_DRAG_SELL") % int(quote.get("refund", 0))
 
 
 func status_hint(module: ShipModule) -> Dictionary:
@@ -369,28 +547,42 @@ func status_hint(module: ShipModule) -> Dictionary:
 		var preview := state.ship_upgrade_preview()
 		if bool(preview.get("ok", false)):
 			var cost := int(preview.get("cost", 0))
-			return {"text": "Améliorer le vaisseau NIV. %d : %d cristaux — améliore le châssis de base des modules concernés" % [
+			return {"text": _t("UI_HANGAR_UPGRADE_HINT") % [
 				int(preview["level"]), cost], "error": false, "status": true}
-		var reason := str(preview.get("reason", "Amélioration impossible."))
-		if reason.to_lower().contains("cristaux insuffisants"):
-			reason += " — améliore le châssis de base des modules concernés"
-		return {"text": reason, "error": true, "status": true}
+		if str(preview.get("code", "")) == "no_crystals":
+			return {"text": _t("UI_HANGAR_UPGRADE_NO_CRYSTALS") % int(preview.get("cost", 0)),
+				"error": true, "status": true}
+		return {"text": _localized_reason(preview, "UI_HANGAR_UPGRADE_IMPOSSIBLE"),
+			"error": true, "status": true}
 	if _hover_key == "ship_level" and state != null:
 		if state.ship_level >= ShipState.MAX_SHIP_LEVEL:
-			return {"text": "Vaisseau NIV. %d : niveau maximal, châssis de base des modules concernés au maximum" % state.ship_level,
+			return {"text": _t("UI_HANGAR_UPGRADE_MAX_HINT") % state.ship_level,
 				"error": false, "status": true}
 		var next_cost := state.ship_upgrade_cost()
-		return {"text": "Vaisseau NIV. %d : AMÉLIORER (+%d) améliore le châssis de base des modules concernés, sans changer leur niveau" % [
+		return {"text": _t("UI_HANGAR_LEVEL_RULE_HINT") % [
 			state.ship_level, next_cost], "error": false, "status": true}
 	if module == null and state != null:
+		## Une synergie active est plus utile à lire que le rappel d'amélioration.
+		var synergy := _synergy_hint(null)
+		if not synergy.is_empty():
+			return synergy
+		## Conseil de construction fondé sur les statistiques réelles : signale
+		## le premier manque important (arme, bouclier, carburant, synergie).
+		var advice := _recommendation_hint()
+		if not advice.is_empty():
+			return advice
 		## Sans sélection, la fiche explique l'action principale du hangar :
 		## améliorer le vaisseau, qui change le châssis de base des modules.
 		if state.ship_level >= ShipState.MAX_SHIP_LEVEL:
-			return {"text": "Vaisseau NIV. %d (maximal) : châssis de base des modules concernés au maximum" % state.ship_level,
+			return {"text": _t("UI_HANGAR_LEVEL_MAX_HINT") % state.ship_level,
 				"error": false, "status": true}
 		var cta_cost := state.ship_upgrade_cost()
-		return {"text": "AMÉLIORER LE VAISSEAU EN HAUT (+%d) : améliore le châssis de base" % cta_cost,
+		return {"text": _t("UI_HANGAR_UPGRADE_CTA_HINT") % cta_cost,
 			"error": false, "status": true}
+	if module != null and module.location == "ship":
+		var synergy := _synergy_hint(module)
+		if not synergy.is_empty():
+			return synergy
 	return {"text": sell_hint(module), "error": false, "status": false}
 
 
@@ -405,7 +597,7 @@ func announce_lab_unlock() -> void:
 	## inaperçu au milieu de l'écran du hangar.
 	_lab_flash_timer = LAB_FLASH_DURATION
 	_status_error = false
-	_status_message = "Ingénieur recruté (%d) : atelier débloqué" % (
+	_status_message = _t("UI_HANGAR_LAB_UNLOCKED") % (
 		state.engineers if state != null else 0)
 	_status_timer = 4.0
 	queue_redraw()
@@ -427,6 +619,43 @@ func _process(delta: float) -> void:
 		if _status_timer == 0.0:
 			_status_message = ""
 			queue_redraw()
+	if _action_fx_timer > 0.0:
+		_action_fx_timer = maxf(0.0, _action_fx_timer - delta)
+		if _action_fx_timer == 0.0:
+			_action_fx_kind = ""
+		queue_redraw()
+
+
+func _start_action_fx(kind: String, cell: Vector2i) -> void:
+	_action_fx_kind = kind
+	_action_fx_cell = cell
+	_action_fx_timer = ACTION_FX_DURATION
+	queue_redraw()
+
+
+func _draw_action_fx() -> void:
+	## Onde colorée sur la case touchée : verte pour une installation ou un
+	## déplacement, ambre pour un retrait ou une vente. Repère visuel court
+	## qui ne bloque ni les entrées ni les tests de géométrie.
+	if _action_fx_timer <= 0.0 or _action_fx_kind.is_empty() or state == null:
+		return
+	if not state.cell_is_unlocked(_action_fx_cell):
+		return
+	var progress := clampf(1.0 - _action_fx_timer / ACTION_FX_DURATION, 0.0, 1.0)
+	var center := cell_center(_action_fx_cell)
+	var scale_value := _cell_scale()
+	var base_color := Color(0.35, 0.96, 0.62) if _action_fx_kind in ["install", "move"] \
+		else Color(1.0, 0.72, 0.32)
+	var alpha := (1.0 - progress) * 0.9
+	var radius := (20.0 + progress * 16.0) * scale_value
+	draw_circle(center, radius, Color(base_color.r, base_color.g, base_color.b, 0.08 * (1.0 - progress)), true, -1.0, true)
+	draw_arc(center, radius, 0.0, TAU, 32, Color(base_color.r, base_color.g, base_color.b, alpha),
+		2.0, true)
+	for index in range(4):
+		var angle := PI * 0.25 + float(index) * PI * 0.5
+		var inner := center + Vector2(cos(angle), sin(angle)) * radius * 0.72
+		var outer := center + Vector2(cos(angle), sin(angle)) * radius * (1.08 + progress * 0.25)
+		draw_line(inner, outer, Color(base_color.r, base_color.g, base_color.b, alpha), 2.0, true)
 
 
 func _draw() -> void:
@@ -444,7 +673,9 @@ func _draw() -> void:
 	_draw_description()
 	_draw_containers()
 	_draw_lab_flash()
+	_draw_action_fx()
 	_draw_flash()
+	_draw_focus_ring()
 	if not time_frozen:
 		_draw_ux_overlays()
 
@@ -518,13 +749,19 @@ func _hover_rect(key: String) -> Rect2:
 	return Rect2()
 
 
+func hangar_badges() -> Dictionary:
+	## Badges du hangar, dont la pastille boutique qui tient compte des modules
+	## déjà vus (`UxState.shop_seen`).
+	return GUIDE_MODEL.hangar_badges(state, UxState.shop_seen)
+
+
 func _draw_ux_overlays() -> void:
 	## Badges d'action disponible et infobulle au survol. Jamais dessinés en
 	## mode rendu (`time_frozen`) : les captures de référence restent intactes.
 	_last_tooltip_rect = Rect2()
 	if state == null:
 		return
-	var badges := GUIDE_MODEL.hangar_badges(state)
+	var badges := hangar_badges()
 	var current = _responsive.current
 	if badges.has("ship_upgrade"):
 		UX_KIT.draw_badge(self, current.ship_upgrade_rect.position
@@ -653,7 +890,7 @@ func _draw_store_layer(canvas: CanvasItem) -> void:
 	_draw_store_levels(canvas)
 
 
-func _draw_stock_panel(canvas: CanvasItem) -> void:
+func _draw_stock_panel(canvas) -> void:
 	## Panneau de stock HD : en-tête, compteur et séparation, peint sous les
 	## modules dans la couche découpée. Le cadre pixelisé `defaultAcceptor` du
 	## SWF est masqué par HangarScreen.
@@ -663,7 +900,8 @@ func _draw_stock_panel(canvas: CanvasItem) -> void:
 		_hud_tint(HUD_BORDER, 0.28), 1.0, true)
 	var font_asset := HangarAssets.font()
 	canvas.draw_string(font_asset, Vector2(_responsive.current.stock_panel_rect.position.x + 10, 41),
-		"STOCK", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, HUD_ACCENT)
+		_t("UI_HANGAR_STOCK"), HORIZONTAL_ALIGNMENT_LEFT,
+		_responsive.current.stock_panel_rect.size.x - 48.0, 11, HUD_ACCENT)
 	var count := state.get_store_modules().size() if state != null else 0
 	var badge := Rect2(_responsive.current.stock_panel_rect.end.x - 40, 26, 30, 16)
 	canvas.draw_style_box(_panel_style(_hud_tint(HUD_ACCENT, 0.12),
@@ -672,7 +910,7 @@ func _draw_stock_panel(canvas: CanvasItem) -> void:
 		str(count), HORIZONTAL_ALIGNMENT_CENTER, badge.size.x, 9, HUD_ACCENT)
 	if count == 0:
 		canvas.draw_string(font_asset, Vector2(_responsive.current.stock_panel_rect.position.x, 210),
-			"AUCUN MODULE", HORIZONTAL_ALIGNMENT_CENTER, _responsive.current.stock_panel_rect.size.x,
+			_t("UI_HANGAR_NO_MODULE"), HORIZONTAL_ALIGNMENT_CENTER, _responsive.current.stock_panel_rect.size.x,
 			9, _hud_tint(HUD_MUTED, 0.8))
 
 
@@ -957,12 +1195,12 @@ func _draw_top_bar() -> void:
 		return
 	var totals := state.totals()
 	var current = _responsive.current
-	_draw_hangar_resource_chip(current.top_fuel_rect, "fuel", "CARBURANT",
+	_draw_hangar_resource_chip(current.top_fuel_rect, "fuel", _t("UI_HANGAR_FUEL"),
 		str(int(totals["fuel"])), HUD_FUEL, "fuel", HUD_TEXT, HORIZONTAL_ALIGNMENT_LEFT)
-	_draw_hangar_resource_chip(current.top_capacity_rect, "capacity", "CAPACITÉ",
+	_draw_hangar_resource_chip(current.top_capacity_rect, "capacity", _t("UI_HANGAR_CAPACITY"),
 		str(int(totals["capacity"])), HUD_CAPACITY, "capacity", HUD_TEXT,
 		HORIZONTAL_ALIGNMENT_LEFT)
-	_draw_hangar_resource_chip(current.top_modules_rect, "crew", "MODULES",
+	_draw_hangar_resource_chip(current.top_modules_rect, "crew", _t("UI_HANGAR_MODULES"),
 		"%d/%d" % [int(totals["modules"]), state.port_size], HUD_CREW, "modules",
 		HUD_TEXT, HORIZONTAL_ALIGNMENT_LEFT)
 	_draw_ship_level_chip()
@@ -998,9 +1236,18 @@ func _draw_farm_chip() -> void:
 		Color(1.0, 0.82, 0.5, 0.5 if hovered else 0.3), 1.0, true)
 	_draw_hud_icon("rift", rect.position + Vector2(19.0, 17.0), 10.0,
 		FARM_TITLE_COLOR_HOVER if hovered else FARM_ICON_COLOR)
-	_hud_text(Vector2(rect.position.x + 33.0, rect.position.y + 22.0), "FAILLE",
-		FARM_TITLE_SIZE, FARM_TITLE_COLOR_HOVER if hovered else FARM_TITLE_COLOR, 59.0)
-	_hud_text(Vector2(rect.position.x, rect.position.y + 46.0), "HORS CAMPAGNE",
+	var farm_title := _t("UI_HANGAR_FARM_TITLE")
+	var farm_title_width := rect.size.x - 34.0
+	var farm_title_size := FARM_TITLE_SIZE
+	var farm_title_font := HangarAssets.font()
+	while farm_title_size > 9 and farm_title_font != null \
+			and farm_title_font.get_string_size(farm_title, HORIZONTAL_ALIGNMENT_LEFT,
+				-1, farm_title_size).x > farm_title_width:
+		farm_title_size -= 1
+	_hud_text(Vector2(rect.position.x + 33.0, rect.position.y + 22.0), farm_title,
+		farm_title_size, FARM_TITLE_COLOR_HOVER if hovered else FARM_TITLE_COLOR,
+		farm_title_width)
+	_hud_text(Vector2(rect.position.x, rect.position.y + 46.0), _t("UI_HANGAR_FARM_SUBTITLE"),
 		FARM_SUBTITLE_SIZE,
 		FARM_SUBTITLE_COLOR_HOVER if hovered else FARM_SUBTITLE_COLOR,
 		rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
@@ -1053,7 +1300,7 @@ func _draw_ship_level_chip() -> void:
 		HUD_ACCENT)
 	var text_x := click_rect.position.x + 30.0
 	var text_width := click_rect.size.x - 34.0
-	_hud_text(Vector2(text_x, rect.position.y + 15.0), "VAISSEAU", 7,
+	_hud_text(Vector2(text_x, rect.position.y + 15.0), _t("UI_HANGAR_SHIP"), 7,
 		_hud_tint(HUD_ACCENT, 0.8), text_width)
 	_hud_text(Vector2(text_x, rect.position.y + 34.0),
 		_fit_text(ship_level_text(), text_width, 15), 15, HUD_ACCENT, text_width)
@@ -1071,7 +1318,7 @@ func _draw_ship_level_chip() -> void:
 		border)
 	if state != null and state.ship_level >= ShipState.MAX_SHIP_LEVEL:
 		_hud_text(Vector2(upgrade_rect.position.x, upgrade_rect.position.y + 25.0),
-			"MAX", 10, HUD_MUTED, upgrade_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+			_t("UI_HANGAR_MAX"), 10, HUD_MUTED, upgrade_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		## Deux lignes : le verbe rend l'action explicite, le coût reste lisible.
 		_hud_text(Vector2(upgrade_rect.position.x, upgrade_rect.position.y + 14.0),
@@ -1086,7 +1333,7 @@ func ship_upgrade_caption() -> String:
 	## Libellé explicite du bouton : le coût seul ne disait pas l'action.
 	if state == null or state.ship_level >= ShipState.MAX_SHIP_LEVEL:
 		return ""
-	return "AMÉLIORER"
+	return _t("UI_HANGAR_UPGRADE")
 
 
 func ship_upgrade_label() -> String:
@@ -1095,13 +1342,13 @@ func ship_upgrade_label() -> String:
 	if state == null:
 		return "+"
 	if state.ship_level >= ShipState.MAX_SHIP_LEVEL:
-		return "MAX"
+		return _t("UI_HANGAR_MAX")
 	var cost := state.ship_upgrade_cost()
 	return "+%d" % cost
 
 
 func ship_level_text() -> String:
-	return "NIV. %d" % maxi(1, state.ship_level if state != null else 1)
+	return _t("UI_HANGAR_LEVEL_SHORT") % maxi(1, state.ship_level if state != null else 1)
 
 
 func module_badge_text(module: ShipModule) -> String:
@@ -1110,10 +1357,10 @@ func module_badge_text(module: ShipModule) -> String:
 	if module == null:
 		return ""
 	if module.type_id == 50:
-		return "FABRIQUÉ"
+		return _t("UI_HANGAR_BADGE_CRAFTED")
 	if ShipState.SPECIAL_MODULE_TYPES.has(module.type_id):
-		return "SPÉCIAL"
-	return "NIV. %d" % module.level
+		return _t("UI_HANGAR_BADGE_SPECIAL")
+	return _t("UI_HANGAR_LEVEL_SHORT") % module.level
 
 
 func _draw_planet_chip() -> void:
@@ -1126,11 +1373,12 @@ func _draw_planet_chip() -> void:
 	_draw_hud_icon("planet", _responsive.current.top_planet_rect.position + Vector2(11, 10), 5.5,
 		HUD_ACCENT)
 	_hud_text(Vector2(_responsive.current.top_planet_rect.position.x + 25, _responsive.current.top_planet_rect.position.y + 14),
-		_fit_text(planet_name, _responsive.current.top_planet_rect.size.x - 33, 10), 10, HUD_MUTED)
+		_fit_text(planet_name, _responsive.current.top_planet_rect.size.x - 33, 10), 10, HUD_MUTED,
+		_responsive.current.top_planet_rect.size.x - 33)
 
 
 func _draw_crystal_chip() -> void:
-	_draw_hangar_resource_chip(_responsive.current.crystal_rect, "crystal", "CRISTAUX",
+	_draw_hangar_resource_chip(_responsive.current.crystal_rect, "crystal", _t("UI_HANGAR_CRYSTALS"),
 		str(state.crystals), HUD_GOLD, "crystals", HUD_GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
@@ -1139,16 +1387,17 @@ func _draw_description() -> void:
 	## rappel de revente. Le DescriptionFrame du SWF (et sa photo de pilote) est
 	## masqué par HangarScreen.
 	_draw_panel(_responsive.current.description_rect, HUD_FILL, HUD_BORDER)
-	draw_line(Vector2(_responsive.current.description_rect.position.x + 10, _responsive.current.description_rect.position.y + 2),
+	var canvas = _paint_canvas()
+	canvas.draw_line(Vector2(_responsive.current.description_rect.position.x + 10, _responsive.current.description_rect.position.y + 2),
 		Vector2(_responsive.current.description_rect.end.x - 10, _responsive.current.description_rect.position.y + 2),
 		_hud_tint(HUD_ACCENT, 0.35), 1.0, true)
 	var module := selected_module()
 	var quote := state.sell_preview(module.id) \
 		if state != null and module != null else {}
 	if module == null:
-		_hud_text(Vector2(20, 406), "Aucun module sélectionné", 12,
-			Color(0.72, 0.83, 0.88, 0.9))
-		_draw_description_hint(null)
+		_hud_text(Vector2(20, 406), _t("UI_HANGAR_NO_SELECTION"), 12,
+			Color(0.72, 0.83, 0.88, 0.9), 360.0)
+		_draw_ship_summary(canvas)
 	else:
 		var title := DataStore.get_text(module.name_key, "default")
 		if title.is_empty():
@@ -1158,7 +1407,7 @@ func _draw_description() -> void:
 			_draw_hud_icon("star", Vector2(26, 402), 6.0, HUD_GOLD)
 			title_x = 38.0
 		_hud_text(Vector2(title_x, 406), _fit_text(title, 338.0 - title_x, 12), 12,
-			HUD_GOLD if module.premium else HUD_TEXT)
+			HUD_GOLD if module.premium else HUD_TEXT, 338.0 - title_x)
 		var badge := Rect2(370, 390, 64, 16)
 		var special := ShipState.SPECIAL_MODULE_TYPES.has(module.type_id)
 		_draw_panel(badge, _hud_tint(HUD_GOLD, 0.1) if special else _hud_tint(HUD_ACCENT, 0.1),
@@ -1166,21 +1415,21 @@ func _draw_description() -> void:
 		_hud_text(Vector2(badge.position.x, badge.position.y + 12),
 			module_badge_text(module), 8, HUD_GOLD if special else HUD_ACCENT, badge.size.x,
 			HORIZONTAL_ALIGNMENT_CENTER)
-		draw_line(Vector2(20, 416), Vector2(434, 416),
+		canvas.draw_line(Vector2(20, 416), Vector2(434, 416),
 			_hud_tint(HUD_BORDER, 0.22), 1.0, true)
 		var values: Array = []
-		values.append(["PRIX", str(module.price)])
-		values.append(["PV", module_hp_text(module)])
+		values.append([_t("UI_HANGAR_STAT_PRICE"), str(module.price)])
+		values.append([_t("UI_HANGAR_STAT_HP"), module_hp_text(module)])
 		if int(module.stat("damage", 0)) > 0:
-			values.append(["DGT", str(int(module.stat("damage", 0)))])
+			values.append([_t("UI_HANGAR_STAT_DAMAGE"), str(int(module.stat("damage", 0)))])
 		if int(module.stat("range", 0)) > 0:
-			values.append(["PORTÉE", str(int(module.stat("range", 0))), true])
+			values.append([_t("UI_HANGAR_STAT_RANGE"), str(int(module.stat("range", 0))), true])
 		if int(module.stat("capacity", 0)) > 0:
-			values.append(["CAP", str(int(module.stat("capacity", 0)))])
+			values.append([_t("UI_HANGAR_STAT_CAPACITY"), str(int(module.stat("capacity", 0)))])
 		if int(module.stat("fuel", 0)) > 0:
-			values.append(["CARB", str(int(module.stat("fuel", 0)))])
+			values.append([_t("UI_HANGAR_STAT_FUEL"), str(int(module.stat("fuel", 0)))])
 		if float(module.stat("delay", 0)) > 0:
-			values.append(["RECH", "%.2f s" % (float(module.stat("delay")) / 60.0)])
+			values.append([_t("UI_HANGAR_STAT_RELOAD"), "%.2f s" % (float(module.stat("delay")) / 60.0)])
 		var font_asset := HangarAssets.font()
 		for index in range(values.size()):
 			var column := index % 4
@@ -1188,24 +1437,124 @@ func _draw_description() -> void:
 			var x := 20.0 + column * 106.0
 			var baseline := 434.0 + row * 16.0
 			var label_text := str(values[index][0])
+			var column_right := x + 106.0
+			if column == 3:
+				column_right = _responsive.current.description_rect.end.x - 12.0
 			_hud_text(Vector2(x, baseline), label_text, 8,
-				_hud_tint(HUD_MUTED, 0.95))
+				_hud_tint(HUD_MUTED, 0.95), 96.0)
 			var label_width := font_asset.get_string_size(label_text,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 			var value_color := HUD_ACCENT if values[index].size() > 2 else HUD_TEXT
 			_hud_text(Vector2(x + label_width + 5.0, baseline), str(values[index][1]),
-				11, value_color)
+				11, value_color, maxf(20.0, column_right - (x + label_width + 5.0)))
 	_draw_description_hint(module)
 	_draw_sell_target(module, quote)
 
 
+func ship_stats_snapshot() -> Dictionary:
+	## Analyse courante du vaisseau (mêmes règles que le combat).
+	if state == null:
+		return {}
+	return SHIP_STATS.evaluate(SHIP_STATS.entries_for_ship(state), state.catalog)
+
+
+func _draw_ship_summary(canvas) -> void:
+	## Bandeau de synthèse sous « Aucun module sélectionné » : DPS, puissance,
+	## résistance, bouclier, vitesse et autonomie de carburant. Deux rangées de
+	## trois colonnes pour rester lisible en EN/FR/RU sans toucher au reste.
+	var stats := ship_stats_snapshot()
+	if stats.is_empty():
+		return
+	var right_edge := _responsive.current.description_rect.end.x - 12.0
+	var columns := [20.0, 160.0, 300.0]
+	var rows := [
+		[
+			[_t("UI_HANGAR_STAT_DPS"), "%.1f" % float(stats.get("dps", 0.0)), HUD_ACCENT],
+			[_t("UI_HANGAR_STAT_POWER"), str(int(stats.get("power", 0))), HUD_TEXT],
+			[_t("UI_HANGAR_STAT_RESIST"), str(int(stats.get("resistance", 0))), HUD_TEXT],
+		],
+		[
+			[_t("UI_HANGAR_STAT_SHIELD"), str(int(stats.get("shield", 0))), HUD_ACCENT],
+			[_t("UI_HANGAR_STAT_SPEED"), "%d%%" % int(stats.get("speedPercent", 100)), HUD_TEXT],
+			[_t("UI_HANGAR_STAT_ENDURANCE"), "%ds" % int(ceil(float(stats.get("fuelEndurance", 0.0)))), HUD_TEXT],
+		],
+	]
+	var font_asset := HangarAssets.font()
+	for row_index in range(rows.size()):
+		var baseline := 432.0 + row_index * 16.0
+		var row: Array = rows[row_index]
+		for col_index in range(row.size()):
+			var x := float(columns[col_index])
+			var col_right := float(columns[col_index + 1]) - 6.0 if col_index < 2 else right_edge
+			var label_text := str(row[col_index][0])
+			var value_text := str(row[col_index][1])
+			_hud_text(Vector2(x, baseline), label_text, 8, _hud_tint(HUD_MUTED, 0.95),
+				maxf(16.0, col_right - x))
+			var label_width := font_asset.get_string_size(label_text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+			var value_x := x + label_width + 5.0
+			_hud_text(Vector2(value_x, baseline), value_text, 10,
+				row[col_index][2] as Color, maxf(16.0, col_right - value_x))
+
+
+func _drag_preview_hint() -> Dictionary:
+	## Aperçu avant/après pendant un glissement sur la grille. Retourne un
+	## texte vide hors glissement ou si les statistiques ne changent pas.
+	if state == null or drag_id.is_empty() or not point_in_grid(drag_position):
+		return {"text": "", "error": false, "status": false}
+	var module := state.get_module(drag_id)
+	if module == null:
+		return {"text": "", "error": false, "status": false}
+	var target := cell_at(drag_position)
+	if not _can_preview(module, target):
+		return {"text": _t("UI_HANGAR_FORBIDDEN_CELL"), "error": true, "status": true}
+	var before := ship_stats_snapshot()
+	var entries := SHIP_STATS.preview_placement(state, drag_id, target)
+	var after := SHIP_STATS.evaluate(entries, state.catalog)
+	var text := SHIP_STATS.format_delta(before, after, 3)
+	return {"text": text, "error": false, "status": not text.is_empty()}
+
+
+func _synergy_hint(module: ShipModule) -> Dictionary:
+	## Première synergie active qui concerne le module, pour la ligne basse.
+	if state == null:
+		return {}
+	var stats := ship_stats_snapshot()
+	var active: Array = []
+	if module != null and module.location == "ship":
+		active = SHIP_STATS.active_for_module(stats, module.id)
+	elif module == null:
+		active = stats.get("synergies", [])
+	if active.is_empty():
+		return {}
+	var synergy: Dictionary = active[0]
+	var name := _t(str(synergy.get("nameKey", "")))
+	var desc := _t(str(synergy.get("descKey", "")))
+	return {"text": _t("UI_HANGAR_SYNERGY_STATUS") % [name, desc],
+		"error": false, "status": true}
+
+
+func _recommendation_hint() -> Dictionary:
+	if state == null:
+		return {}
+	var advice := SHIP_STATS.recommendation(ship_stats_snapshot())
+	if advice.is_empty():
+		return {}
+	var text := _t(str(advice.get("key", "")))
+	if text.is_empty():
+		return {}
+	return {"text": text, "error": false, "status": true}
+
+
 func _draw_description_hint(module: ShipModule) -> void:
-	var hint := status_hint(module)
+	var hint := _drag_preview_hint()
+	if str(hint.get("text", "")).is_empty():
+		hint = status_hint(module)
 	var color := HUD_DANGER if bool(hint.get("error", false)) \
 		else HUD_ACCENT if bool(hint.get("status", false)) \
 		else _hud_tint(HUD_MUTED, 0.9)
 	_hud_text(Vector2(20, 464), _fit_text(str(hint.get("text", "")), DESCRIPTION_HINT_WIDTH,
-		DESCRIPTION_HINT_SIZE), DESCRIPTION_HINT_SIZE, color)
+		DESCRIPTION_HINT_SIZE), DESCRIPTION_HINT_SIZE, color, DESCRIPTION_HINT_WIDTH)
 
 
 func _draw_sell_target(module: ShipModule, quote: Dictionary) -> void:
@@ -1218,18 +1567,19 @@ func _draw_sell_target(module: ShipModule, quote: Dictionary) -> void:
 	var fill := Color(0.09, 0.16, 0.2, 0.92)
 	var border := _hud_tint(HUD_MUTED, 0.35)
 	var text_color := Color(0.62, 0.72, 0.76, 0.85)
-	var label := "VENDRE"
+	var label := _t("UI_HANGAR_SELL")
 	if can_sell:
 		var active := dropping or hovered
 		fill = Color(0.06, 0.26, 0.19, 0.96) if active else Color(0.05, 0.18, 0.15, 0.9)
 		border = HUD_ACCENT if active else _hud_tint(HUD_ACCENT, 0.55)
 		text_color = HUD_ACCENT
-		label = ("LÂCHER  +%d" if dropping else "VENDRE  +%d") % int(quote.get("refund", 0))
+		label = (_t("UI_HANGAR_RELEASE_REFUND") if dropping else _t("UI_HANGAR_SELL_REFUND")) \
+			% int(quote.get("refund", 0))
 	elif module != null:
 		fill = Color(0.22, 0.08, 0.08, 0.9)
 		border = _hud_tint(HUD_DANGER, 0.6)
 		text_color = HUD_DANGER
-		label = "BLOQUÉ"
+		label = _t("UI_HANGAR_BLOCKED")
 	if can_sell and hovered:
 		_draw_panel(_responsive.current.sell_rect.grow(2.0), _hud_tint(HUD_ACCENT, 0.1),
 			Color(0, 0, 0, 0))
@@ -1247,7 +1597,7 @@ func _draw_containers() -> void:
 	_draw_hud_icon("capacity", _responsive.current.container_rect.position + Vector2(13, 12), 5.5,
 		HUD_ACCENT)
 	_hud_text(Vector2(_responsive.current.container_rect.position.x + 24, _responsive.current.container_rect.position.y + 16),
-		"CONTENEURS x%d" % state.containers.size(), 8, HUD_TEXT,
+		_t("UI_HANGAR_CONTAINERS") % state.containers.size(), 8, HUD_TEXT,
 		_responsive.current.container_rect.size.x - 30)
 
 
@@ -1255,12 +1605,12 @@ func _draw_controls() -> void:
 	## Commandes HD aux zones des MButton du SWF (bouton LANCER carré élargi,
 	## vente et conteneurs déplacés). Le bouton atelier n'apparaît qu'avec
 	## quatre ingénieurs (Hangar.labIsVisible).
-	_draw_action_button(_responsive.current.settings_rect, _hover_key == "settings", "settings", "RÉGLAGES")
-	_draw_action_button(_responsive.current.shop_rect, _hover_key == "shop", "shop", "BOUTIQUE")
-	_draw_action_button(_responsive.current.map_rect, _hover_key == "map", "map", "CARTE")
+	_draw_action_button(_responsive.current.settings_rect, _hover_key == "settings", "settings", _t("UI_HANGAR_SETTINGS"))
+	_draw_action_button(_responsive.current.shop_rect, _hover_key == "shop", "shop", _t("UI_HANGAR_SHOP"))
+	_draw_action_button(_responsive.current.map_rect, _hover_key == "map", "map", _t("UI_HANGAR_MAP"))
 	if lab_visible():
-		_draw_action_button(_responsive.current.lab_rect, _hover_key == "craft", "craft", "ATELIER")
-	_draw_launch_button(_responsive.current.launch_rect, "LANCER", _hover_key == "launch")
+		_draw_action_button(_responsive.current.lab_rect, _hover_key == "craft", "craft", _t("UI_HANGAR_CRAFT"))
+	_draw_launch_button(_responsive.current.launch_rect, _t("UI_HANGAR_LAUNCH"), _hover_key == "launch")
 
 
 func _draw_lab_flash() -> void:
@@ -1291,7 +1641,7 @@ func _draw_flash() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if _touch_active:
-			return
+			_touch_active = false
 		var mouse_event := event as InputEventMouseButton
 		if mouse_event.button_index != MOUSE_BUTTON_LEFT:
 			if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_RIGHT:
@@ -1303,8 +1653,7 @@ func _gui_input(event: InputEvent) -> void:
 			_end_press(mouse_event.position)
 		accept_event()
 	elif event is InputEventMouseMotion:
-		if _touch_active:
-			return
+		_touch_active = false
 		var motion := event as InputEventMouseMotion
 		_move_pointer(motion.position)
 		accept_event()
@@ -1322,14 +1671,13 @@ func _gui_input(event: InputEvent) -> void:
 		_move_pointer(touch_drag.position)
 		accept_event()
 	elif event is InputEventKey:
-		var key := event as InputEventKey
-		if not key.pressed or key.echo:
-			return
-		if key.keycode == KEY_ESCAPE:
-			_cancel_drag()
+		if _handle_key(event as InputEventKey):
 			accept_event()
-		elif key.keycode == KEY_DELETE or key.keycode == KEY_BACKSPACE:
-			_remove_selected()
+	elif event is InputEventJoypadButton:
+		if _handle_joy_button(event as InputEventJoypadButton):
+			accept_event()
+	elif event is InputEventJoypadMotion:
+		if _handle_joy_motion(event as InputEventJoypadMotion):
 			accept_event()
 
 
@@ -1365,7 +1713,9 @@ func _begin_press(position: Vector2) -> void:
 		grab_focus()
 	mouse_position = position
 	mouse_inside = true
+	_focus_visible = false
 	_update_hover(position)
+	_focus_key = _hover_key if not _hover_key.is_empty() else ""
 	if not _pinned_tip_key.is_empty() and _pinned_tooltip_rect().has_point(position):
 		## L'infobulle épinglée est au-dessus de la grille : un clic dedans la
 		## referme sans toucher au module situé dessous.
@@ -1450,6 +1800,8 @@ func _begin_press(position: Vector2) -> void:
 		queue_redraw()
 		return
 	selected_id = module_id
+	_focus_key = "module:" + module_id
+	_focus_visible = false
 	_status_message = ""
 	_status_timer = 0.0
 	press_id = module_id
@@ -1501,6 +1853,7 @@ func module_hp_text(module: ShipModule) -> String:
 func _move_pointer(position: Vector2) -> void:
 	mouse_position = position
 	mouse_inside = point_in_grid(position) or Rect2(0, 0, 260, 380).has_point(position)
+	_focus_visible = false
 	_update_hover(position)
 	if press_id.is_empty():
 		queue_redraw()
@@ -1582,7 +1935,7 @@ func _end_press(position: Vector2) -> void:
 		var open := _responsive.current.container_rect.has_point(position)
 		_container_down = false
 		if open:
-			_open_container()
+			_request_container_open()
 		queue_redraw()
 		return
 	if _sell_down:
@@ -1607,7 +1960,7 @@ func _end_press(position: Vector2) -> void:
 			drag_id = ""
 			press_id = ""
 			_sell_down = false
-			_status_message = str(quote.get("reason", "Vente impossible"))
+			_status_message = _localized_reason(quote, "UI_HANGAR_SELL_IMPOSSIBLE")
 			_status_error = true
 			_status_timer = 2.5
 			Audio.play_sfx(15)
@@ -1623,6 +1976,8 @@ func _end_press(position: Vector2) -> void:
 		return
 	var result: Dictionary
 	var target := Vector2i(-1, -1)
+	var from_location := module.location
+	var from_cell := module.cell
 	if point_in_grid(position):
 		target = cell_at(position)
 		var occupant := state.find_ship_module_at(target)
@@ -1639,18 +1994,36 @@ func _end_press(position: Vector2) -> void:
 			result = {"ok": true, "ignored": true}
 	if bool(result.get("ok", false)):
 		if not bool(result.get("ignored", false)):
-			_status_message = str(result.get("message", ""))
+			_status_message = _localized_message(str(result.get("message", "")))
 			_status_error = false
 			_status_timer = 2.5
 			Audio.play_sfx(19)
+			if from_location == "store":
+				_start_action_fx("install", target)
+				HAPTICS.pulse(state.touch_haptics_enabled, "light")
+			elif not point_in_grid(position):
+				_start_action_fx("remove", from_cell)
+			else:
+				_start_action_fx("move", target)
 			state_changed.emit()
 	else:
 		Audio.play_sfx(20)
-		_flash_result(module, str(result.get("reason", "Placement impossible.")), target)
+		_flash_result(module, _localized_reason(result, "UI_HANGAR_PLACEMENT_IMPOSSIBLE"), target)
 	selected_id = module.id
 	drag_id = ""
 	press_id = ""
 	queue_redraw()
+
+
+func _request_container_open() -> void:
+	## Le bouton CONTENEURS passe par le popup modal quand l'écran l'écoute ;
+	## sans écoute (overlay seul, tests), il garde l'ouverture directe.
+	if state == null or state.containers.is_empty():
+		return
+	if containers_requested.get_connections().is_empty():
+		_open_container()
+	else:
+		containers_requested.emit()
 
 
 func _open_container() -> void:
@@ -1662,7 +2035,7 @@ func _open_container() -> void:
 	_status_error = not opened
 	_status_timer = 2.5
 	if not opened:
-		_status_message = str(result.get("reason", "Ouverture impossible."))
+		_status_message = _localized_reason(result, "UI_HANGAR_OPEN_IMPOSSIBLE")
 	elif lab_visible() and not lab_before:
 		# Le bouton atelier vient d'apparaître : `announce_lab_unlock` est alors
 		# le seul à écrire le message (et à armer le cadre animé).
@@ -1671,14 +2044,14 @@ func _open_container() -> void:
 		var kind := str(result.get("kind", ""))
 		match kind:
 			"module":
-				_status_message = "Module %d niveau %d ajouté au stock" % [
+				_status_message = _t("UI_HANGAR_CONTAINER_MODULE") % [
 					int(result.get("type", 0)), int(result.get("level", 1))]
 			"port":
-				_status_message = "Port étendu à %d" % int(result.get("portSize", 0))
+				_status_message = _t("UI_HANGAR_CONTAINER_PORT") % int(result.get("portSize", 0))
 			"engineer":
-				_status_message = "Ingénieur recruté (%d)" % int(result.get("engineers", 0))
+				_status_message = _t("UI_HANGAR_CONTAINER_ENGINEER") % int(result.get("engineers", 0))
 			_:
-				_status_message = "Conteneur ouvert : " + kind
+				_status_message = _t("UI_HANGAR_CONTAINER_OPENED") % kind
 	if opened:
 		state_changed.emit()
 	queue_redraw()
@@ -1687,6 +2060,7 @@ func _open_container() -> void:
 func _cancel_drag() -> void:
 	press_id = ""
 	drag_id = ""
+	_key_move_id = ""
 	_launch_down = false
 	_map_down = false
 	_shop_down = false
@@ -1720,15 +2094,13 @@ func _upgrade_ship() -> void:
 	_status_timer = 3.5
 	if ok:
 		var cost := int(result.get("cost", 0))
-		var paid := " (-%d cristaux)" % cost
-		_status_message = "Vaisseau NIV. %d : châssis de base des modules concernés amélioré%s" % [
-			int(result.get("level", state.ship_level)), paid]
+		_status_message = _t("UI_HANGAR_UPGRADE_DONE") % [
+			int(result.get("level", state.ship_level)), cost]
 		Audio.play_sfx(18)
+		HAPTICS.pulse(state.touch_haptics_enabled, "light")
 		state_changed.emit()
 	else:
-		_status_message = str(result.get("reason", "Amélioration impossible."))
-		if _status_message.to_lower().contains("cristaux insuffisants"):
-			_status_message += " — améliore le châssis de base des modules concernés"
+		_status_message = _localized_reason(result, "UI_HANGAR_UPGRADE_IMPOSSIBLE")
 		Audio.play_sfx(15)
 	queue_redraw()
 
@@ -1739,10 +2111,14 @@ func _sell_module(module_id: String) -> void:
 	var module := state.get_module(module_id)
 	if module == null:
 		return
+	var sold_cell := module.cell
+	var sold_on_ship := module.location == "ship"
 	var result := state.sell_module(module_id)
 	if bool(result.get("ok", false)):
-		_status_message = "Vendu : +%d cristaux" % int(result.get("refund", 0))
+		_status_message = _t("UI_HANGAR_SOLD") % int(result.get("refund", 0))
 		_status_error = false
+		if sold_on_ship:
+			_start_action_fx("sell", sold_cell)
 		_status_timer = 2.5
 		Audio.play_sfx(18)
 		selected_id = ""
@@ -1757,7 +2133,7 @@ func _sell_module(module_id: String) -> void:
 		drag_id = ""
 		press_id = ""
 		_sell_down = false
-		_status_message = str(result.get("reason", "Revente impossible"))
+		_status_message = _localized_reason(result, "UI_HANGAR_SELL_IMPOSSIBLE")
 		_status_error = true
 		_status_timer = 2.5
 		Audio.play_sfx(15)
@@ -1771,19 +2147,23 @@ func _remove_selected() -> void:
 	if module == null:
 		return
 	if module.location != "ship":
-		_status_message = "Ce module est déjà dans le stock."
+		_status_message = _t("UI_HANGAR_ALREADY_IN_STOCK")
 		_status_error = true
 		_status_timer = 2.5
 		queue_redraw()
 		return
+	var removed_cell := module.cell
 	var result := state.remove_to_store(selected_id)
 	if bool(result.get("ok", false)):
-		_status_message = str(result.get("message", "Module retiré."))
+		_status_message = _localized_message(str(result.get("message", _t("UI_HANGAR_REMOVED"))))
+		if _status_message.is_empty():
+			_status_message = _t("UI_HANGAR_REMOVED")
 		_status_error = false
 		_status_timer = 2.5
+		_start_action_fx("remove", removed_cell)
 		state_changed.emit()
 	else:
-		_flash_result(module, str(result.get("reason", "Retrait impossible.")))
+		_flash_result(module, _localized_reason(result, "UI_HANGAR_REMOVE_IMPOSSIBLE"))
 	queue_redraw()
 
 
@@ -1904,6 +2284,488 @@ func _mouse_entered() -> void:
 
 func _mouse_exited() -> void:
 	mouse_inside = false
-	_hover_key = ""
+	if not _focus_visible:
+		_hover_key = ""
 	if drag_id.is_empty():
 		queue_redraw()
+
+
+func _on_language_changed(_language: String) -> void:
+	queue_redraw()
+
+
+# --- Focus clavier, manette et déplacement au clavier -----------------------
+
+func _focus_keys() -> Array:
+	if state == null:
+		return []
+	var keys: Array = [
+		"ship_upgrade", "fuel", "capacity", "modules", "ship_level", "crystals",
+		"farm", "launch", "map", "shop", "settings",
+	]
+	if lab_visible():
+		keys.append("craft")
+	if not state.containers.is_empty():
+		keys.append("containers")
+	if selected_module() != null:
+		keys.append("sell")
+	for module in state.get_ship_modules():
+		keys.append("module:" + module.id)
+	for module in _visible_store_modules():
+		keys.append("module:" + module.id)
+	return keys
+
+
+func _default_focus_key() -> String:
+	if state == null:
+		return ""
+	if selected_module() != null:
+		return "module:" + selected_id
+	return "ship_upgrade"
+
+
+func _focus_module_rect(module_id: String) -> Rect2:
+	if state == null:
+		return Rect2()
+	var module := state.get_module(module_id)
+	if module == null:
+		return Rect2()
+	var center := Vector2.ZERO
+	var half := 26.0
+	if module.location == "ship":
+		center = cell_center(module.cell)
+		half = 26.0 * _cell_scale()
+	else:
+		var store := _visible_store_modules()
+		var index := -1
+		for i in range(store.size()):
+			if (store[i] as ShipModule).id == module_id:
+				index = i
+				break
+		if index < 0:
+			return Rect2()
+		center = _store_position(index, store.size())
+		half = 26.0 * store_frame_scale(store.size())
+	return Rect2(center - Vector2(half, half), Vector2(half * 2.0, half * 2.0))
+
+
+func _focus_rect(key: String) -> Rect2:
+	if key.begins_with("module:"):
+		return _focus_module_rect(key.substr(7))
+	return _hover_rect(key)
+
+
+func _focus_center(key: String) -> Vector2:
+	var rect := _focus_rect(key)
+	if rect.size.x > 0.0 and rect.size.y > 0.0:
+		return rect.get_center()
+	if state != null and key.begins_with("module:"):
+		var module := state.get_module(key.substr(7))
+		if module != null and module.location == "ship":
+			return cell_center(module.cell)
+	return Vector2.ZERO
+
+
+func _sync_focus_hover() -> void:
+	## Le focus clavier/manette est montré par l'anneau, pas par l'infobulle du
+	## survol : aucune infobulle ne s'ouvre toute seule à l'ouverture du hangar.
+	_hover_key = ""
+
+
+func _on_focus_entered() -> void:
+	if time_frozen or state == null or _focus_visible:
+		return
+	var keys := _focus_keys()
+	if keys.is_empty():
+		return
+	if _focus_key.is_empty() or not keys.has(_focus_key):
+		_focus_key = _default_focus_key()
+	_focus_visible = true
+	_sync_focus_hover()
+	queue_redraw()
+
+
+func _ensure_focus_visible() -> void:
+	if state == null:
+		return
+	var keys := _focus_keys()
+	if keys.is_empty():
+		return
+	if _focus_key.is_empty() or not keys.has(_focus_key):
+		_focus_key = _default_focus_key()
+	_focus_visible = true
+	_sync_focus_hover()
+
+
+func _set_focus_key(key: String) -> void:
+	if key.is_empty():
+		return
+	_focus_key = key
+	_focus_visible = true
+	if key.begins_with("module:"):
+		var module_id := key.substr(7)
+		if state != null and state.get_module(module_id) != null:
+			selected_id = module_id
+			_status_message = ""
+			_status_timer = 0.0
+			_hover_key = ""
+			Audio.play_sfx(3)
+			queue_redraw()
+		return
+	_hover_key = ""
+	Audio.play_sfx(3)
+	queue_redraw()
+
+
+func _move_focus(direction: Vector2, cycle_step: int = 0) -> void:
+	if state == null or not _key_move_id.is_empty():
+		return
+	var keys := _focus_keys()
+	if keys.is_empty():
+		return
+	if cycle_step != 0:
+		var index := keys.find(_focus_key)
+		if index < 0:
+			index = 0 if cycle_step > 0 else keys.size() - 1
+		else:
+			index = posmod(index + cycle_step, keys.size())
+		_set_focus_key(str(keys[index]))
+		return
+	if not _focus_visible or not keys.has(_focus_key):
+		_ensure_focus_visible()
+		return
+	var origin := _focus_center(_focus_key)
+	var best_key := ""
+	var best_score := INF
+	for value in keys:
+		var key := str(value)
+		if key == _focus_key:
+			continue
+		var delta := _focus_center(key) - origin
+		var primary := delta.x * direction.x + delta.y * direction.y
+		if primary <= 4.0:
+			continue
+		var perpendicular := absf(delta.x * direction.y - delta.y * direction.x)
+		var score := primary + perpendicular * 2.2
+		if score < best_score:
+			best_score = score
+			best_key = key
+	if not best_key.is_empty():
+		_set_focus_key(best_key)
+
+
+func _activate_focus() -> void:
+	if state == null and not (_focus_key in ["map", "shop", "settings", "farm"]):
+		return
+	if _focus_key.begins_with("module:"):
+		var module_id := _focus_key.substr(7)
+		if state != null and state.get_module(module_id) != null:
+			selected_id = module_id
+			_start_key_move(module_id)
+		return
+	match _focus_key:
+		"ship_upgrade":
+			_upgrade_ship()
+		"launch":
+			Audio.play_sfx(42)
+			launch_requested.emit()
+		"map":
+			Audio.play_sfx(2)
+			map_requested.emit()
+		"shop":
+			Audio.play_sfx(2)
+			shop_requested.emit()
+		"settings":
+			Audio.play_sfx(2)
+			settings_requested.emit()
+		"craft":
+			if lab_visible():
+				Audio.play_sfx(2)
+				craft_requested.emit()
+		"farm":
+			Audio.play_sfx(2)
+			farm_requested.emit()
+		"containers":
+			_request_container_open()
+		"sell":
+			if selected_module() != null:
+				_sell_selected()
+		"fuel", "capacity", "modules", "ship_level", "crystals":
+			_pinned_tip_key = "" if _pinned_tip_key == _focus_key else _focus_key
+			Audio.play_sfx(2)
+	queue_redraw()
+
+
+func _first_valid_cell(module: ShipModule) -> Vector2i:
+	for row in range(ShipGrid.HEIGHT):
+		for column in range(ShipGrid.WIDTH):
+			var cell := Vector2i(column, row)
+			if _can_preview(module, cell):
+				return cell
+	if state != null and state.grid.in_bounds(module.cell):
+		return module.cell
+	return Vector2i.ZERO
+
+
+func _start_key_move(module_id: String) -> void:
+	if state == null:
+		return
+	var module := state.get_module(module_id)
+	if module == null:
+		return
+	selected_id = module_id
+	_key_move_id = module_id
+	drag_id = module_id
+	press_id = ""
+	if module.location == "ship":
+		_key_cell = module.cell
+	else:
+		_key_cell = _first_valid_cell(module)
+	drag_position = cell_center(_key_cell)
+	_focus_visible = false
+	_hover_key = ""
+	_status_message = ""
+	_status_timer = 0.0
+	Audio.play_sfx(21)
+	queue_redraw()
+
+
+func _move_key_cell(step: Vector2i) -> void:
+	if _key_move_id.is_empty():
+		return
+	var target := _key_cell + step
+	target.x = clampi(target.x, 0, ShipGrid.WIDTH - 1)
+	target.y = clampi(target.y, 0, ShipGrid.HEIGHT - 1)
+	_key_cell = target
+	drag_position = cell_center(_key_cell)
+	queue_redraw()
+
+
+func _confirm_key_move() -> void:
+	if state == null or _key_move_id.is_empty():
+		return
+	var module := state.get_module(_key_move_id)
+	if module == null:
+		_cancel_key_move()
+		return
+	var target := _key_cell
+	var result: Dictionary
+	var from_location := module.location
+	var occupant := state.find_ship_module_at(target)
+	if occupant != null and occupant.id != module.id:
+		result = state.swap_modules(module.id, occupant.id)
+	elif module.location == "store":
+		result = state.place_from_store(module.id, target, module.rotation)
+	else:
+		result = state.move_module(module.id, target, module.rotation)
+	if bool(result.get("ok", false)):
+		_status_message = _localized_message(str(result.get("message", "")))
+		if _status_message.is_empty() and module.location == "store":
+			_status_message = _t("UI_HANGAR_INSTALLED")
+		_status_error = false
+		_status_timer = 2.5
+		Audio.play_sfx(19)
+		_start_action_fx("install" if from_location == "store" else "move", target)
+		if from_location == "store":
+			HAPTICS.pulse(state.touch_haptics_enabled, "light")
+		selected_id = module.id
+		drag_id = ""
+		_key_move_id = ""
+		_focus_key = "module:" + module.id
+		_focus_visible = true
+		_hover_key = ""
+		state_changed.emit()
+		queue_redraw()
+	else:
+		Audio.play_sfx(20)
+		_flash_result(module, _localized_reason(result, "UI_HANGAR_PLACEMENT_IMPOSSIBLE"), target)
+		queue_redraw()
+
+
+func _cancel_key_move() -> void:
+	if _key_move_id.is_empty():
+		return
+	var module_id := _key_move_id
+	_key_move_id = ""
+	drag_id = ""
+	press_id = ""
+	if state != null and state.get_module(module_id) != null:
+		selected_id = module_id
+		_focus_key = "module:" + module_id
+	else:
+		_focus_key = _default_focus_key()
+	_focus_visible = true
+	_sync_focus_hover()
+	queue_redraw()
+
+
+func _handle_back_input() -> void:
+	if not _key_move_id.is_empty():
+		_cancel_key_move()
+		return
+	var had_press := _launch_down or _map_down or _shop_down or _settings_down \
+		or _lab_down or _ship_upgrade_down or _sell_down or _farm_down \
+		or _container_down or not _chip_down.is_empty() or not _pinned_tip_key.is_empty() \
+		or not drag_id.is_empty()
+	if had_press:
+		_cancel_drag()
+		if _focus_key.is_empty() or not _focus_keys().has(_focus_key):
+			_focus_key = _default_focus_key()
+		_focus_visible = true
+		_sync_focus_hover()
+		queue_redraw()
+		return
+	if not selected_id.is_empty():
+		selected_id = ""
+		_status_message = ""
+		_status_timer = 0.0
+		_focus_key = ""
+		_focus_visible = false
+		_hover_key = ""
+		queue_redraw()
+		return
+	_focus_visible = false
+	_hover_key = ""
+	queue_redraw()
+
+
+func _handle_key(event: InputEventKey) -> bool:
+	if not event.pressed:
+		return false
+	if event.echo:
+		if _key_move_id.is_empty():
+			return false
+		match event.keycode:
+			KEY_LEFT:
+				_move_key_cell(Vector2i(-1, 0))
+				return true
+			KEY_RIGHT:
+				_move_key_cell(Vector2i(1, 0))
+				return true
+			KEY_UP:
+				_move_key_cell(Vector2i(0, -1))
+				return true
+			KEY_DOWN:
+				_move_key_cell(Vector2i(0, 1))
+				return true
+		return false
+	if not _key_move_id.is_empty():
+		match event.keycode:
+			KEY_LEFT:
+				_move_key_cell(Vector2i(-1, 0))
+			KEY_RIGHT:
+				_move_key_cell(Vector2i(1, 0))
+			KEY_UP:
+				_move_key_cell(Vector2i(0, -1))
+			KEY_DOWN:
+				_move_key_cell(Vector2i(0, 1))
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+				_confirm_key_move()
+			KEY_ESCAPE:
+				_cancel_key_move()
+			_:
+				return false
+		return true
+	match event.keycode:
+		KEY_LEFT:
+			_move_focus(Vector2.LEFT)
+			return true
+		KEY_RIGHT:
+			_move_focus(Vector2.RIGHT)
+			return true
+		KEY_UP:
+			_move_focus(Vector2.UP)
+			return true
+		KEY_DOWN:
+			_move_focus(Vector2.DOWN)
+			return true
+		KEY_TAB:
+			_move_focus(Vector2.ZERO, -1 if event.shift_pressed else 1)
+			return true
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			_ensure_focus_visible()
+			_activate_focus()
+			return true
+		KEY_ESCAPE:
+			_handle_back_input()
+			return true
+		KEY_DELETE, KEY_BACKSPACE:
+			_remove_selected()
+			return true
+	return false
+
+
+func _joy_direction(direction: Vector2) -> void:
+	if not _key_move_id.is_empty():
+		if direction == Vector2.LEFT:
+			_move_key_cell(Vector2i(-1, 0))
+		elif direction == Vector2.RIGHT:
+			_move_key_cell(Vector2i(1, 0))
+		elif direction == Vector2.UP:
+			_move_key_cell(Vector2i(0, -1))
+		elif direction == Vector2.DOWN:
+			_move_key_cell(Vector2i(0, 1))
+		return
+	if not _focus_visible:
+		_ensure_focus_visible()
+	_move_focus(direction)
+
+
+func _handle_joy_button(event: InputEventJoypadButton) -> bool:
+	if not event.pressed:
+		return false
+	match event.button_index:
+		JOY_BUTTON_DPAD_LEFT:
+			_joy_direction(Vector2.LEFT)
+		JOY_BUTTON_DPAD_RIGHT:
+			_joy_direction(Vector2.RIGHT)
+		JOY_BUTTON_DPAD_UP:
+			_joy_direction(Vector2.UP)
+		JOY_BUTTON_DPAD_DOWN:
+			_joy_direction(Vector2.DOWN)
+		JOY_BUTTON_A:
+			if not _key_move_id.is_empty():
+				_confirm_key_move()
+			else:
+				_ensure_focus_visible()
+				_activate_focus()
+		JOY_BUTTON_B:
+			_handle_back_input()
+		JOY_BUTTON_X, JOY_BUTTON_Y:
+			if _key_move_id.is_empty():
+				_remove_selected()
+		_:
+			return false
+	return true
+
+
+func _handle_joy_motion(event: InputEventJoypadMotion) -> bool:
+	if event.axis != JOY_AXIS_LEFT_X and event.axis != JOY_AXIS_LEFT_Y:
+		return false
+	var value := event.axis_value
+	if absf(value) < 0.35:
+		_joy_axis_latch = false
+		return false
+	if absf(value) < 0.65 or _joy_axis_latch:
+		return true
+	_joy_axis_latch = true
+	var direction := Vector2.ZERO
+	if event.axis == JOY_AXIS_LEFT_X:
+		direction = Vector2(signf(value), 0.0)
+	else:
+		direction = Vector2(0.0, signf(value))
+	_joy_direction(direction)
+	return true
+
+
+func _draw_focus_ring() -> void:
+	if not _focus_visible or time_frozen or state == null or not _key_move_id.is_empty():
+		return
+	if _focus_key.is_empty():
+		return
+	var rect := _focus_rect(_focus_key)
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return
+	var canvas = _paint_canvas()
+	canvas.draw_rect(rect.grow(4.0), Color(1.0, 0.92, 0.45, 0.95), false, 2.0, true)
+	canvas.draw_rect(rect.grow(1.0), Color(1.0, 0.92, 0.45, 0.38), false, 1.0, true)

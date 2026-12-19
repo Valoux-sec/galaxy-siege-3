@@ -1,6 +1,6 @@
 # Limitations restantes
 
-Version **0.10.0-step10**, état au **15 décembre 2026**. Cette liste empêche
+Version **0.10.0-step10**, état au **18 décembre 2026**. Cette liste empêche
 de transformer une absence de test en validation.
 
 ## 1. Validation impossible dans cet environnement
@@ -14,7 +14,7 @@ de transformer une absence de test en validation.
    comparés image par image ou temporellement.
 3. **APK original en exécution** : les données et classes AS3 sont extraites,
    mais l'APK n'a pas été rejoué sur un appareil de référence.
-4. **Écoute audio** : les 62 MP3 sont présents et catalogués, mais aucune
+4. **Écoute audio** : les 65 MP3 sont présents et catalogués, mais aucune
    écoute intégrale ni mesure de volume/boucle n'a été faite.
 5. **Signature de production** : l'APK release et l'AAB présents utilisent
    un certificat de test `CN=Galaxy Siege 3 Reconstruction` ; l'exe Windows
@@ -39,18 +39,19 @@ de transformer une absence de test en validation.
 
 12. IAP, paquets de cristaux, publicité récompensée et classement Google Play
     absents ; modules premium visibles mais non achetables.
-13. Couverture EN/FR/RU partielle malgré les sélecteurs fonctionnels (réglages
-    et tutoriel), la locale système au premier lancement et les overlays
-    `Data/ui_texts.json` (134 clés) et `Data/ux_texts.json` (93 clés pour le
-    tutoriel et les infobulles) : le hangar et l'atelier gardent des libellés
-    codés en dur. `--verify-screens` contrôle en revanche les écrans localisés
-    (menu, trophées, boutique, records, victoire, HUD, Faille, portail, pause) par leur vrai
-    `_draw()` avec les textes réels EN/FR/RU, sans seuil élargi ni locale
-    ignorée : largeur non bornée, texte hors cadre ou tronqué et collision de
-    glyphes font échouer le contrôle, et les 134 clés doivent être couvertes
-    dans chaque langue (textes des écrans et, pour six libellés d'aide ou de
-    repli non affichés aujourd'hui, leurs helpers de dessin réels ; détail
-    dans `docs/TECHNICAL.md`).
+13. Couverture EN/FR/RU : tous les écrans sont localisés par 271 libellés UI
+    (`Data/ui_texts.json`), 101 libellés UX (`Data/ux_texts.json`) et 143 textes
+    de données par langue. Au premier lancement, l'écran `language_select`
+    précède l'accueil et enregistre la langue choisie, utilisée par le tutoriel
+    et tout le jeu. La sélection clavier, manette, souris et tactile avec
+    focus visible est couverte par `--verify-screens` (543 contrôles) sur tous
+    les écrans. L'audit strict dessine chaque écran dans les trois langues
+    (largeur bornée, texte dans le cadre, sans troncature ni collision) et
+    exige que les 271 clés soient couvertes dans chaque langue (textes émis
+    par les scénarios et, pour les libellés d'aide ou de repli non affichés,
+    leurs helpers de dessin réels ; détail dans `docs/TECHNICAL.md`). Limite :
+    ces contrôles automatiques ne remplacent pas une relecture par des
+    locuteurs natifs ni un test sur un appareil réel.
 14. Le retour de `winroom` ouvre le hangar au lieu de fermer les scènes ; le
     reset final de la progression est bien appliqué et persisté.
 15. Intérieurs du boss, certaines frames, animations et timings ne sont pas

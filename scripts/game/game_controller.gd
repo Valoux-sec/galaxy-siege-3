@@ -20,6 +20,9 @@ const CAMERA_TARGET := Vector2(375, 300)
 const CAMERA_LOCK_FRICTION := 0.98
 const CAMERA_START_Y := 240.0
 const SCREEN_SIZE := Vector2(820, 480)
+## Rayon tactile autour du joystick fixe : zone assez large pour poser le
+## pouce sans viser, sans voler les boutons du HUD.
+const FIXED_STICK_TOUCH_RADIUS := 112.0
 const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 
 var state: GameState = GameState.new()
@@ -49,8 +52,21 @@ var pointer_down := false
 var joystick_active := false
 var joystick_origin := Vector2.ZERO
 var joystick_offset := Vector2.ZERO
+## Préférences tactiles recopiées de `ShipState` au démarrage : mode libre ou
+## fixe, côté gaucher, position, taille, opacité, sensibilité et effets réduits.
+var touch_mode := "float"
+var touch_left_handed := false
+var touch_anchor_slot := 0
+var touch_scale := 1.0
+var touch_opacity := 1.0
+var touch_sensitivity := 1.0
+var reduced_effects := false
+var effects_quality := "high"
+var fps_cap := 60
 var module_hit_events: Array = []
 var objective_events: Array = []
+## Copie du réglage de vibrations pour les replis sans profil (tests, écrans).
+var haptics_enabled := true
 var audio_events: Array = []
 ## Sons produits hors pas de jeu (clic sur un bouton de module) : ils sont
 ## recopiés dans `audio_events` au début du pas suivant, avant que l'écran ne
@@ -85,6 +101,7 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	state.configure(level_data, int(level_data.get("seed", 0)),
 		int(level_data.get("rewardCrystals", 0)))
 	ship.setup(ship_state)
+	apply_touch_settings(ship_state.touch_settings())
 	ship.unlimited_fuel = false
 	ship.position = level.ship_start(ship.height)
 	ship.update_module_positions()
@@ -137,6 +154,7 @@ func setup_farm(ship_state: ShipState, seed_value: int = 424242) -> bool:
 	state = GameState.new()
 	state.configure(level_data, seed_value, 0)
 	ship.setup(ship_state)
+	apply_touch_settings(ship_state.touch_settings())
 	ship.unlimited_fuel = true
 	ship.position = level.ship_start(ship.height)
 	ship.update_module_positions()
@@ -203,6 +221,52 @@ func set_input(value: Dictionary) -> void:
 	input["right"] = right
 
 
+func apply_touch_settings(settings: Dictionary) -> void:
+	var mode := str(settings.get("touchMode", "float"))
+	touch_mode = mode if mode in ["fixed", "dynamic"] else "float"
+	touch_left_handed = bool(settings.get("leftHanded", false))
+	touch_anchor_slot = clampi(int(settings.get("anchorSlot", 0)), 0, 1)
+	touch_scale = clampf(float(settings.get("scale", 1.0)), 0.75, 1.35)
+	touch_opacity = clampf(float(settings.get("opacity", 1.0)), 0.25, 1.0)
+	touch_sensitivity = clampf(float(settings.get("sensitivity", 1.0)), 0.5, 2.0)
+	var quality := str(settings.get("effectsQuality", ""))
+	if quality not in ["low", "medium", "high"]:
+		quality = "low" if bool(settings.get("reducedEffects", false)) else "high"
+	effects_quality = quality
+	reduced_effects = quality == "low"
+	fps_cap = 30 if int(settings.get("fpsCap", 60)) == 30 else 60
+	haptics_enabled = bool(settings.get("haptics", true))
+	if joystick_active and touch_mode == "fixed":
+		joystick_origin = stick_center()
+		joystick_offset = Vector2.ZERO
+	elif joystick_active and touch_mode == "dynamic":
+		# La base reste sous le pouce ; le décalage est recalculé depuis
+		# cette base pour conserver une direction continue.
+		joystick_offset = (pointer - joystick_origin).limit_length(stick_limit())
+
+
+func stick_center() -> Vector2:
+	## Ancre du joystick en repère de jeu 820 x 480 : gauche/bas par défaut
+	## (repère historique), miroir à droite en mode gaucher, variante milieu.
+	var center_x := 750.0 if touch_left_handed else 70.0
+	var center_y := 240.0 if touch_anchor_slot == 1 else 412.0
+	return Vector2(center_x, center_y)
+
+
+func stick_limit() -> float:
+	return HUD_GEOMETRY.JOYSTICK_LIMIT * touch_scale
+
+
+func stick_deadzone() -> float:
+	## La sensibilité élargit ou resserre la zone morte : à 130 %, un petit
+	## geste suffit ; à 70 %, il faut pousser plus loin pour partir.
+	return HUD_GEOMETRY.JOYSTICK_DEADZONE * touch_scale / maxf(0.1, touch_sensitivity)
+
+
+func inside_fixed_stick_zone(point: Vector2) -> bool:
+	return point.distance_to(stick_center()) <= FIXED_STICK_TOUCH_RADIUS * touch_scale
+
+
 func _clear_joystick() -> void:
 	joystick_active = false
 	joystick_origin = Vector2.ZERO
@@ -217,9 +281,11 @@ func set_pointer(value: Vector2, down: bool) -> void:
 
 
 func begin_joystick(origin: Vector2) -> void:
-	## Début d'un glissement tactile : le joystick naît sous le doigt.
+	## Début d'un glissement tactile. En mode libre, le joystick naît sous le
+	## doigt ; en mode fixe, il reste ancré à sa base et le glissement se
+	## mesure depuis cette base (le pouce peut se poser dans la zone large).
 	joystick_active = true
-	joystick_origin = origin
+	joystick_origin = stick_center() if touch_mode == "fixed" else origin
 	joystick_offset = Vector2.ZERO
 	pointer = origin
 	pointer_down = true
@@ -229,7 +295,16 @@ func move_joystick(value: Vector2) -> void:
 	if not joystick_active:
 		return
 	pointer = value
-	joystick_offset = (value - joystick_origin).limit_length(HUD_GEOMETRY.JOYSTICK_LIMIT)
+	var delta := value - joystick_origin
+	var limit := stick_limit()
+	if touch_mode == "dynamic" and delta.length() > limit:
+		# Joystick dynamique : en butée, la base suit le doigt pour rester
+		# sous le pouce ; inverser le geste répond sans avoir à lever le doigt.
+		var direction := delta.normalized()
+		joystick_origin = value - direction * limit
+		joystick_offset = direction * limit
+	else:
+		joystick_offset = delta.limit_length(limit)
 
 
 func end_joystick() -> void:
@@ -243,7 +318,7 @@ func cancel_pointer() -> void:
 
 
 func _apply_stick_direction(delta: Vector2) -> void:
-	if delta.length() <= HUD_GEOMETRY.JOYSTICK_DEADZONE:
+	if delta.length() <= stick_deadzone():
 		return
 	if absf(delta.x) > absf(delta.y) * 0.5:
 		input["right" if delta.x > 0 else "left"] = true
@@ -256,6 +331,11 @@ func _apply_pointer_input() -> void:
 		return
 	if joystick_active:
 		_apply_stick_direction(joystick_offset)
+		return
+	if touch_mode == "fixed":
+		var fixed_center := stick_center()
+		if pointer.distance_to(fixed_center) <= FIXED_STICK_TOUCH_RADIUS * touch_scale:
+			_apply_stick_direction(pointer - fixed_center)
 		return
 	var screen_ship := ship.screen_position(camera)
 	if pointer.x < HUD_GEOMETRY.JOYSTICK_TOUCH_X \

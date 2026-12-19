@@ -9,8 +9,10 @@ extends RefCounted
 
 const SCENE := "res://scenes/module_lab.tscn"
 const ROUTE := "modules"
-## Types dont `priceByLevel` ne définit que trois niveaux.
+## Types dont `priceByLevel` ne définit que trois niveaux, et type 56 à un
+## seul niveau.
 const THREE_LEVEL_TYPES := [55, 57]
+const ONE_LEVEL_TYPES := [56]
 
 var checks: Array = []
 var failures: Array = []
@@ -56,6 +58,20 @@ func _check(label: String, condition: bool, detail: String = "") -> void:
 		failures.append(entry)
 
 
+func _preview_base_texture(screen: Control) -> Texture2D:
+	## Texture de la couche marquée `base` (le châssis) dans l'aperçu.
+	var entry: Dictionary = screen.call("_preview_entry")
+	var layers: Array = entry.get("layers", [])
+	for value in layers:
+		if typeof(value) != TYPE_DICTIONARY:
+			continue
+		var layer: Dictionary = value
+		if bool(layer.get("base", false)):
+			var texture: Texture2D = layer.get("texture", null)
+			return texture
+	return null
+
+
 func _test_catalog() -> void:
 	_start("catalogue")
 	var catalog := ModuleCatalog.new()
@@ -65,7 +81,7 @@ func _test_catalog() -> void:
 	var empty_text: Array = []
 	for value in empty_types:
 		empty_text.append(str(value))
-	_check("17 types", int(report["types"]) == ModuleLabData.EXPECTED_TYPES,
+	_check("20 types", int(report["types"]) == ModuleLabData.EXPECTED_TYPES,
 		"%d" % int(report["types"]))
 	_check("chaque type a des modules", empty_types.is_empty(),
 		", ".join(empty_text))
@@ -83,18 +99,23 @@ func _test_catalog() -> void:
 
 func _test_levels() -> void:
 	## Chaque type doit être présent à tous ses niveaux réels : 1-3 pour les
-	## types à `priceByLevel`, 1-10 sinon.
+	## types à `priceByLevel`, 1 pour le type 56, 1-20 sinon.
 	_start("niveaux")
 	var rows := ModuleLabData.build_rows(ModuleCatalog.new())
 	for row in rows:
 		var type_id := int(row["type_id"])
 		var levels: Array = row["levels"]
 		var expected: Array = []
-		for level in range(1, 4 if THREE_LEVEL_TYPES.has(type_id) else ModuleLabData.MAX_LEVEL + 1):
+		var last_level := ModuleLabData.MAX_LEVEL
+		if THREE_LEVEL_TYPES.has(type_id):
+			last_level = 3
+		elif ONE_LEVEL_TYPES.has(type_id):
+			last_level = 1
+		for level in range(1, last_level + 1):
 			expected.append(level)
 		_check("niveaux du type %d" % type_id, levels == expected,
 			"attendu %s, obtenu %s" % [str(expected), str(levels)])
-	_check("17 types énumérés", rows.size() == ModuleLabData.EXPECTED_TYPES)
+	_check("20 types énumérés", rows.size() == ModuleLabData.EXPECTED_TYPES)
 	_end()
 
 
@@ -127,23 +148,15 @@ func _test_screen() -> void:
 	_check("rapport : %d couches" % ModuleLabData.EXPECTED_LAYERS,
 		int(report.get("layers", 0)) == ModuleLabData.EXPECTED_LAYERS,
 		"%d" % int(report.get("layers", 0)))
-	_check("rapport : 17 types", int(report.get("types", 0)) == 17)
+	_check("rapport : 20 types", int(report.get("types", 0)) == 20)
 	# Le châssis suit le niveau du vaisseau, pas celui du module : au niveau 1
-	# par défaut, le LASER niveau 10 garde le châssis du niveau 1.
-	var laser_layers: Array = []
-	var screen_rows: Array = screen.get("rows")
-	for row_value in screen_rows:
-		var row_map: Dictionary = row_value
-		if int(row_map.get("type_id", -1)) == 15:
-			var laser_slots: Array = row_map.get("slots", [])
-			var laser_slot: Dictionary = laser_slots[9] if laser_slots.size() > 9 else {}
-			laser_layers = laser_slot.get("layers", [])
-			break
-	var laser_base: Dictionary = laser_layers[0] if not laser_layers.is_empty() else {}
+	# par défaut, le LASER niveau 10 (ligne 6) garde le châssis du niveau 1.
+	screen.set("_selected", Vector2i(6, 9))
 	_check("châssis du niveau du vaisseau (NIV. 1 par défaut)",
 		int(report.get("shipLevel", 0)) == 1
-		and laser_base.get("texture", null) == HangarAssets.texture(44),
+		and _preview_base_texture(screen) == HangarAssets._level_base_texture(1),
 		"shipLevel=%s" % str(report.get("shipLevel", "absent")))
+	screen.set("_selected", Vector2i(0, 0))
 	_screen = screen
 	_end()
 
@@ -256,45 +269,46 @@ func _test_interaction() -> void:
 		cabin_info != null and cabin_info.text.contains("art ")
 		and not cabin_info.text.contains("Aucun module"),
 		cabin_info.text if cabin_info != null else "aucun libellé")
-	# Alignement sur le niveau du vaisseau : `setup({"shipLevel": 10})` applique
-	# le châssis du niveau 10 à tous les modules et la fiche le dit.
-	_screen.call("setup", {"shipLevel": 10})
+	# Alignement sur le niveau du vaisseau : un `state` au niveau 10 applique le
+	# châssis 10 à tous les modules, fiche et sous-titre le disent ; `renderMode`
+	# ramène le châssis au niveau 1.
+	var ship10 := ShipState.create_default(ModuleCatalog.new())
+	ship10.ship_level = 10
+	_screen.call("setup", {"state": ship10})
 	_screen.set("_selected", Vector2i(4, 9))
 	_screen.call("_refresh")
-	var ship10_entry: Dictionary = _screen.call("_preview_entry")
-	var ship10_layers: Array = ship10_entry.get("layers", [])
-	var ship10_base: Dictionary = ship10_layers[0] if not ship10_layers.is_empty() else {}
 	var ship10_info: Label = _screen.get("_info")
 	var ship10_subtitle: Label = _screen.get("_subtitle")
-	_check("châssis et sous-titre alignés sur NIV. 10 du vaisseau",
-		ship10_base.get("texture", null) == HangarAssets._level_base_texture(10)
-		and ship10_info != null
-		and ship10_info.text.contains("niveau du vaisseau (NIV. 10)")
-		and ship10_subtitle != null
-		and ship10_subtitle.text.contains("niveau du vaisseau (NIV. 10)"),
+	var applied_10: bool = _preview_base_texture(_screen) == HangarAssets._level_base_texture(10) \
+		and ship10_info != null \
+		and ship10_info.text.contains("niveau du vaisseau (NIV. 10)") \
+		and ship10_subtitle != null \
+		and ship10_subtitle.text.contains("niveau du vaisseau (NIV. 10)")
+	_screen.call("setup", {"renderMode": true})
+	var rendered_1: bool = _preview_base_texture(_screen) == HangarAssets._level_base_texture(1) \
+		and ship10_subtitle != null \
+		and ship10_subtitle.text.contains("niveau du vaisseau (NIV. 1)")
+	_check("état NIV. 10 puis rendu figé NIV. 1", applied_10 and rendered_1,
 		ship10_info.text if ship10_info != null else "aucun libellé")
-	# Profil sauvegardé et état transmis par le routeur : le niveau du vaisseau
-	# (10) est relu depuis le fichier ou l'état, jamais depuis le niveau du module.
-	var save_catalog := ModuleCatalog.new()
-	var save_state := ShipState.create_default(save_catalog)
+	# Profil sauvegardé : `_load_ship_level(path)` relit le niveau 10, met à
+	# jour le sous-titre et les couches ; un profil absent laisse le niveau 1.
+	var save_state := ShipState.create_default(ModuleCatalog.new())
 	save_state.ship_level = 10
 	var save_path := "user://module_lab_ship_level_test.json"
 	var saved := save_state.save_to_file(save_path, true)
-	_screen.call("setup", {"shipLevel": 1})
-	_screen.call("setup", {"savePath": save_path})
-	var file_entry: Dictionary = _screen.call("_preview_entry")
-	var file_layers: Array = file_entry.get("layers", [])
-	var file_base: Dictionary = file_layers[0] if not file_layers.is_empty() else {}
-	var file_ok: bool = saved and file_base.get("texture", null) == HangarAssets._level_base_texture(10)
+	_screen.call("_load_ship_level", save_path)
+	_screen.call("_fill_all")
+	var loaded_level: int = int(_screen.get("ship_level"))
+	var loaded_ok: bool = loaded_level == 10 \
+		and _preview_base_texture(_screen) == HangarAssets._level_base_texture(10) \
+		and ship10_subtitle != null \
+		and ship10_subtitle.text.contains("niveau du vaisseau (NIV. 10)")
+	var absent_level := int(_screen.call("_ship_level_from_file",
+		"user://module_lab_absent_profile_test.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
-	_screen.call("setup", {"shipLevel": 1})
-	_screen.call("setup", {"state": save_state})
-	var state_entry: Dictionary = _screen.call("_preview_entry")
-	var state_layers: Array = state_entry.get("layers", [])
-	var state_base: Dictionary = state_layers[0] if not state_layers.is_empty() else {}
-	_check("profil et état : châssis au niveau du vaisseau",
-		file_ok and state_base.get("texture", null) == HangarAssets._level_base_texture(10),
-		"saved=%s" % str(saved))
+	_check("profil : NIV. 10 relu, NIV. 1 si absent",
+		saved and loaded_ok and absent_level == 1,
+		"niveau=%d absent=%d" % [loaded_level, absent_level])
 	_screen.free()
 	_screen = null
 	_end()

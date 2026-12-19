@@ -1,24 +1,24 @@
 class_name ModuleCatalog
 extends RefCounted
-## Catalogue des 17 types de modules, construit depuis les données extraites.
+## Catalogue des 20 types de modules, construit depuis les données extraites.
 ##
 ## `Data/ship_modules.json` est généré par `tools/build_ship_data.py` à partir
 ## de `Data/modules.json` et de `docs/module_stats.json` (variante B). Les
 ## statistiques des niveaux 2 à 20 sont calculées, pas observées : le catalogue
 ## conserve donc le drapeau `calculated` et ne prétend pas les valider.
 ##
-## `AwardRecord.as` propose les armes 10/15/30 jusqu'au niveau 20 ; les autres
-## types restent plafonnés à 10 (ou à leur plafond propre pour 50/55/56/57).
+## Les modules standards et les nouvelles armes 60/61/62 vont jusqu'au niveau
+## 20 ; le module fabriqué 50 jusqu'à 38 ; 55/56/57 gardent leur plafond propre.
 
 const DATA_PATH := "res://Data/ship_modules.json"
-const EXPECTED_TYPES := [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57]
+const EXPECTED_TYPES := [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57, 60, 61, 62]
 ## `Module.updateView` initialise `delay` à 90 avant son switch ; le type 50
 ## (`CRAFTED`) ne le remplace pas.
 const CRAFTED_DELAY := 90
 ## Plafonds de `AwardRecord.as` et de `Module.updateView()`. Le type 50 est
 ## fabriqué jusqu'au niveau 38 (R+G+B-2 avec 40 ingénieurs au maximum).
-const MAX_LEVELS := {10: 20, 15: 20, 30: 20, 50: 38}
-const DEFAULT_MAX_LEVEL := 10
+const MAX_LEVELS := {50: 38, 55: 3, 56: 1, 57: 3}
+const DEFAULT_MAX_LEVEL := 20
 
 var types: Dictionary = {}
 var type_order: Array = []
@@ -69,7 +69,7 @@ func load_catalog() -> bool:
 		type_order.sort()
 	loaded = type_order.size() == EXPECTED_TYPES.size()
 	if not loaded:
-		error = "catalogue : %d types au lieu de 17" % type_order.size()
+		error = "catalogue : %d types au lieu de 20" % type_order.size()
 	return loaded
 
 
@@ -91,9 +91,10 @@ func make_module(type_id: int, level: int = 1, location: String = "store",
 		crafted: Dictionary = {}) -> ShipModule:
 	if not has_type(type_id):
 		return null
-	# Les modules fabriqués (type 50) dépassent le niveau 10 : CraftRoom.as crée
+	# Les modules fabriqués (type 50) dépassent le niveau 20 : CraftRoom.as crée
 	# `Module.getNew(50, R+G+B-2, ...)`, soit jusqu'au niveau 38 avec 40
-	# ingénieurs. Les armes 10/15/30 suivent le plafond 20 d'AwardRecord.as.
+	# ingénieurs. Les modules standards et les armes 60/61/62 suivent le
+	# plafond 20 ; 55/56/57 gardent leur plafond propre.
 	if level < 1 or level > max_level_for(type_id):
 		return null
 	var data := get_type(type_id)

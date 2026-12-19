@@ -28,9 +28,9 @@ les données extraites ; les résultats sont ceux de `--verify-game`,
 | Victoire | cœur détruit et phase `WON` | audit par projectile sur 128 niveaux | Conforme (condition) / Partiel (parcours) |
 | Défaite | plus de cabine vivante | 7 contrôles | Conforme |
 
-Total : **15 suites**, **4 129 contrôles** (dont 961 jeu, 801 ennemis, 439
-écran, 316 progression, 271 retour des cristaux, 133 parcours utilisateur,
-113 carte, 110 audio, 64 reprise de récompense, 48 modules), plus **1 408
+Total : **15 suites**, **4 422 contrôles** (dont 1036 jeu, 801 ennemis, 541
+écran, 320 progression, 271 retour des cristaux, 133 parcours utilisateur,
+123 carte, 114 audio, 64 reprise de récompense, 51 modules), plus **1 408
 contrôles d'audit de niveau**. Aucun échec dans les rapports du
 18 décembre 2026.
 
@@ -86,8 +86,8 @@ ne prouve pas leur équilibre sur une partie longue.
 - **Vagues** : la composition et les compteurs sont vérifiés ; la difficulté
   réelle et les timings ne sont pas comparés à une vidéo.
 - **Modules** : les armes 10/15/30 proposent les niveaux 1–20 et le module
-  fabriqué 50 va jusqu'au niveau 38 ; les autres types restent à 10 maximum
-  (grappin relevé de 3 à 10), avec les plafonds de récompense 3 pour `57`,
+  fabriqué 50 va jusqu'au niveau 38 ; les autres types restent à 20 maximum
+  (grappin relevé de 3 à 20), avec les plafonds de récompense 3 pour `57`,
   2 pour `55`, 1 pour `56`. Les statistiques 11–20 sont calculées par le
   modèle AS3, pas observées sur appareil.
 - **Premium/IAP** : les cartes premium sont visibles mais non achetables.

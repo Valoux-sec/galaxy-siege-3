@@ -66,17 +66,17 @@ plafonds sont publiés dans le rapport (`knownDifferenceLimits`).
 
 | Scène (route) | Écart absolu moyen | Pixels > 16 | Canal max | Plafonds (moy. ; >16) | État |
 | --- | ---: | ---: | ---: | ---: | :---: |
-| hangar (hangar) | 2,686 | 4,731 % | 246 | 3,50 ; 5,90 % | ÉCART CONNU BORNÉ |
-| mapScene (map) | 3,865 | 9,424 % | 196 | 4,20 ; 10,00 % | ÉCART CONNU BORNÉ |
-| trophyRoom (trophies) | 3,347 | 7,747 % | 255 | 3,70 ; 8,40 % | ÉCART CONNU BORNÉ |
-| shop (shop) | 9,149 | 16,981 % | 255 | 10,10 ; 18,20 % | ÉCART CONNU BORNÉ |
+| hangar (hangar) | 4,006 | 6,014 % | 246 | 4,40 ; 6,50 % | ÉCART CONNU BORNÉ |
+| mapScene (map) | 16,735 | 88,282 % | 232 | 17,50 ; 90,00 % | ÉCART CONNU BORNÉ |
+| trophyRoom (trophies) | 3,853 | 8,275 % | 255 | 4,20 ; 8,80 % | ÉCART CONNU BORNÉ |
+| shop (shop) | 9,362 | 17,239 % | 255 | 10,10 ; 18,20 % | ÉCART CONNU BORNÉ |
 | settings (settings) | 3,998 | 10,080 % | 226 | 4,40 ; 10,90 % | ÉCART CONNU BORNÉ |
-| level1 (game) | 7,823 | 16,279 % | 245 | 8,60 ; 17,50 % | ÉCART CONNU BORNÉ |
+| level1 (game) | 45,102 | 41,111 % | 255 | 47,00 ; 43,00 % | ÉCART CONNU BORNÉ |
 | mainMenu (main_menu) | 4,228 | 6,939 % | 251 | 4,60 ; 7,60 % | ÉCART CONNU BORNÉ |
 | winroom (winroom) | 0,438 | 0,143 % | 219 | 0,60 ; 0,35 % | OK |
-| details (details) | 0,024 | 0,042 % | 200 | 0,25 ; 0,35 % | OK |
-| recordsRoom (records) | 11,235 | 10,402 % | 255 | 12,00 ; 11,00 % | ÉCART CONNU BORNÉ |
-| craft (craft) | 3,798 | 9,023 % | 227 | 4,20 ; 9,70 % | ÉCART CONNU BORNÉ |
+| details (details) | 0,094 | 0,119 % | 217 | 0,25 ; 0,35 % | OK |
+| recordsRoom (records) | 11,383 | 10,601 % | 255 | 12,00 ; 11,00 % | ÉCART CONNU BORNÉ |
+| craft (craft) | 4,153 | 9,323 % | 246 | 4,20 ; 9,70 % | ÉCART CONNU BORNÉ |
 
 Le rapport `docs/renders/compare/report.json` indique `ok: true` et
 `rawOk: true`, sans erreur, avec neuf écarts connus bornés et documentés

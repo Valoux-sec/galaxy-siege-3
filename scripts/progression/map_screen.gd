@@ -186,6 +186,15 @@ func set_preview_state(value: ShipState) -> void:
 		overlay.set_state(value)
 
 
+func set_preview_shift(value: float) -> void:
+	## Centre la carte sur une colonne de niveau pour un rendu reproductible.
+	if overlay == null:
+		return
+	overlay.view_offset.x = -value * MapModel.X_STEP
+	overlay.call("_clamp_view")
+	overlay.queue_redraw()
+
+
 func set_preview_grid_shift(value: Vector2) -> void:
 	## Décalage fixe pour un rendu reproductible du parallaxe.
 	if overlay != null:

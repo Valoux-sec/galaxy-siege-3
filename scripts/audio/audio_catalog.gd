@@ -11,11 +11,11 @@ extends RefCounted
 ## que le gestionnaire audio, l'interface et les tests partagent la même
 ## correspondance.
 
-const SOUND_COUNT := 62
+const SOUND_COUNT := 65
 const MUSIC_IDS := [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 40, 41, 55, 57, 58, 60, 61, 62]
 const FX_IDS := [1, 2, 3, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
 	28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 42, 43, 44, 45, 46, 47, 48,
-	49, 50, 51, 52, 53, 54, 56, 59]
+	49, 50, 51, 52, 53, 54, 56, 59, 63, 64, 65]
 
 const BOSS_LOOP_ID := 6
 const BOSS_INTROS := [7, 55, 57]
@@ -164,6 +164,12 @@ const USAGE := {
 		"evidence": "GameplayScene.as:654-670 ; GameScreen.setup via AudioCatalog.level_music"},
 	62: {"label": "Musique alternative fn3 intro 2", "status": "unused",
 		"evidence": "Aucun appel Music.playMusic(62, ...) ni attribut de scène"},
+	63: {"label": "Tir railgun (type 60)", "status": "confirmed",
+		"evidence": "Reconstruction : arme 60, son dédié joué par GameScreen._consume_audio"},
+	64: {"label": "Tir canon à plomb (type 61)", "status": "confirmed",
+		"evidence": "Reconstruction : arme 61, son dédié joué par GameScreen._consume_audio"},
+	65: {"label": "Tir bobine Tesla (type 62)", "status": "confirmed",
+		"evidence": "Reconstruction : arme 62, son dédié joué par GameScreen._consume_audio"},
 }
 
 
@@ -225,6 +231,12 @@ static func weapon_sound_ids(type_id: int) -> Array:
 			return [16]
 		30:
 			return [45, 46]
+		60:
+			return [63]
+		61:
+			return [64]
+		62:
+			return [65]
 		_:
 			return [22, 23, 24]
 
@@ -235,6 +247,8 @@ static func weapon_volume(type_id: int, damage: int) -> float:
 			return minf(1.0, 0.5 + float(damage) / 3.0)
 		30:
 			return minf(0.7, 0.3 + float(damage) / 10.0)
+		60, 61, 62:
+			return minf(0.8, 0.35 + float(damage) / 12.0)
 		_:
 			return minf(0.7, 0.3 + float(damage) / 10.0)
 

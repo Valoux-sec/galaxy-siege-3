@@ -258,11 +258,24 @@ func _handle_key(key: InputEventKey) -> bool:
 			_move_focus(Vector2.UP)
 		KEY_DOWN:
 			_move_focus(Vector2.DOWN)
+		KEY_TAB:
+			_cycle_tab_focus(-1 if key.shift_pressed else 1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			_confirm_focus()
 		_:
 			return false
 	return true
+
+
+func _cycle_tab_focus(step: int) -> void:
+	var keys := _focus_keys()
+	if keys.is_empty():
+		return
+	var index := keys.find(_hover_key)
+	if index < 0:
+		_set_focus(str(keys[0] if step > 0 else keys[keys.size() - 1]))
+		return
+	_set_focus(str(keys[(index + step + keys.size()) % keys.size()]))
 
 
 func _handle_joypad_button(button_index: int) -> bool:

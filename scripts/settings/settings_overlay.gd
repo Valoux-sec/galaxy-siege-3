@@ -140,11 +140,20 @@ func _layout_dict() -> Dictionary:
 		"confirm_no_rect": CONFIRM_NO_RECT,
 	}
 
+const NAV_STICK_DEADZONE := 0.5
+const NAV_STICK_RELEASE := 0.25
+const MAIN_KEYS := ["music", "fx", "home", "reset", "continue", "lang"]
+const CONFIRM_KEYS := ["yes", "no"]
+
 var show_confirm := false
 var mouse_position := Vector2.ZERO
 var _hover_key := ""
 var _pressed_key := ""
+var _focus_key := "music"
+var _focus_visible := false
 var _touch_active := false
+var _stick_axes := Vector2.ZERO
+var _stick_direction := Vector2i.ZERO
 var _time := 0.0
 
 
@@ -164,7 +173,10 @@ func _ready() -> void:
 		set_process(false)
 		return
 	# Écouter les changements de langue pour rafraîchir l'UI
-	Localizer.language_changed.connect(_on_language_changed)
+	if not Localizer.language_changed.is_connected(_on_language_changed):
+		Localizer.language_changed.connect(_on_language_changed)
+	if not mouse_exited.is_connected(_clear_hover):
+		mouse_exited.connect(_clear_hover)
 	if is_inside_tree():
 		_grab_initial_focus.call_deferred()
 
@@ -180,8 +192,16 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	SKIN.draw(self, _hover_key, _pressed_key, _time, show_confirm,
+	SKIN.draw(self, _visual_key(), _pressed_key, _time, show_confirm,
 		_language_label(), _layout_dict())
+
+
+func _visual_key() -> String:
+	if not _pressed_key.is_empty():
+		return _pressed_key
+	if not _hover_key.is_empty():
+		return _hover_key
+	return _focus_key if _focus_visible else ""
 
 
 func _language_label() -> String:
@@ -194,6 +214,7 @@ func _language_label() -> String:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_touch_active = false
+		_focus_visible = false
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		_update_hover(motion.position)
@@ -201,6 +222,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventMouseButton:
 		_touch_active = false
+		_focus_visible = false
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -212,6 +234,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventScreenTouch:
 		_touch_active = true
+		_focus_visible = false
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
 			_begin_press(touch.position)
@@ -221,6 +244,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventScreenDrag:
 		_touch_active = true
+		_focus_visible = false
 		var drag := event as InputEventScreenDrag
 		mouse_position = drag.position
 		_update_hover(drag.position)
@@ -228,15 +252,144 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventKey:
 		var key := event as InputEventKey
-		if not key.pressed or key.echo:
-			return
-		if key.keycode == KEY_ESCAPE:
-			if show_confirm:
-				show_confirm = false
-				_update_hover(mouse_position)
-			else:
-				back_requested.emit()
+		if key.pressed and not key.echo and _handle_key(key):
 			accept_event()
+	elif event is InputEventJoypadButton:
+		var button := event as InputEventJoypadButton
+		if button.pressed and _handle_joypad_button(button.button_index):
+			accept_event()
+	elif event is InputEventJoypadMotion:
+		if _handle_joypad_motion(event as InputEventJoypadMotion):
+			accept_event()
+
+
+func _handle_key(key: InputEventKey) -> bool:
+	if key.alt_pressed or key.ctrl_pressed or key.meta_pressed:
+		return false
+	match key.keycode:
+		KEY_LEFT, KEY_UP:
+			_move_focus(-1)
+		KEY_RIGHT, KEY_DOWN:
+			_move_focus(1)
+		KEY_TAB:
+			_move_focus(-1 if key.shift_pressed else 1)
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			_focus_visible = true
+			_confirm_focus()
+		KEY_ESCAPE:
+			_handle_back()
+		_:
+			return false
+	return true
+
+
+func _handle_joypad_button(button_index: int) -> bool:
+	match button_index:
+		JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP:
+			_move_focus(-1)
+		JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN:
+			_move_focus(1)
+		JOY_BUTTON_A:
+			_focus_visible = true
+			_confirm_focus()
+		JOY_BUTTON_B:
+			_handle_back()
+		_:
+			return false
+	return true
+
+
+func _handle_joypad_motion(motion: InputEventJoypadMotion) -> bool:
+	if motion.axis == JOY_AXIS_LEFT_X:
+		_stick_axes.x = motion.axis_value
+	elif motion.axis == JOY_AXIS_LEFT_Y:
+		_stick_axes.y = motion.axis_value
+	else:
+		return false
+	var strength := _stick_axes.length()
+	if strength < NAV_STICK_RELEASE:
+		_stick_direction = Vector2i.ZERO
+		return true
+	if strength < NAV_STICK_DEADZONE:
+		return true
+	var horizontal := absf(_stick_axes.x) >= absf(_stick_axes.y)
+	var sign_value := 1 if (_stick_axes.x if horizontal else _stick_axes.y) > 0.0 else -1
+	var next := Vector2i(sign_value, 0) if horizontal else Vector2i(0, sign_value)
+	if next == _stick_direction:
+		return true
+	_stick_direction = next
+	_move_focus(1 if sign_value > 0 else -1)
+	return true
+
+
+func _nav_keys() -> Array:
+	return CONFIRM_KEYS if show_confirm else MAIN_KEYS
+
+
+func _move_focus(step: int) -> void:
+	_focus_visible = true
+	var keys := _nav_keys()
+	var index := keys.find(_focus_key)
+	if index < 0:
+		index = 0
+	else:
+		index = posmod(index + step, keys.size())
+	_focus_key = str(keys[index])
+	_hover_key = ""
+	Audio.play_sfx(3)
+	queue_redraw()
+
+
+func _confirm_focus() -> void:
+	_focus_visible = true
+	var keys := _nav_keys()
+	if not keys.has(_focus_key):
+		_focus_key = str(keys[0]) if not keys.is_empty() else ""
+	if _focus_key.is_empty():
+		return
+	Audio.play_sfx(15 if _focus_key in ["home", "reset", "continue"] else 2)
+	_activate_key(_focus_key)
+
+
+func _handle_back() -> void:
+	if show_confirm:
+		show_confirm = false
+		_focus_key = "reset"
+		_hover_key = ""
+		_pressed_key = ""
+		_focus_visible = true
+		Audio.play_sfx(2)
+		queue_redraw()
+	else:
+		back_requested.emit()
+
+
+func _activate_key(key: String) -> void:
+	match key:
+		"music":
+			_toggle_music()
+		"fx":
+			_toggle_fx()
+		"home", "continue":
+			back_requested.emit()
+		"reset":
+			show_confirm = true
+			_focus_key = "yes"
+			_hover_key = ""
+			_pressed_key = ""
+		"yes":
+			show_confirm = false
+			_focus_key = "reset"
+			_hover_key = ""
+			reset_requested.emit()
+		"no":
+			show_confirm = false
+			_focus_key = "reset"
+			_hover_key = ""
+		"lang":
+			Localizer.cycle_language()
+			Audio.play_sfx(2)
+	queue_redraw()
 
 
 func cancel_confirm() -> bool:
@@ -244,7 +397,10 @@ func cancel_confirm() -> bool:
 	if not show_confirm:
 		return false
 	show_confirm = false
+	_focus_key = "reset"
 	_hover_key = ""
+	_pressed_key = ""
+	_focus_visible = true
 	queue_redraw()
 	return true
 
@@ -254,7 +410,16 @@ func _update_hover(position: Vector2) -> void:
 	if key != _hover_key:
 		_hover_key = key
 		if not key.is_empty():
+			_focus_key = key
 			Audio.play_sfx(3)
+
+
+func _clear_hover() -> void:
+	if _hover_key.is_empty():
+		return
+	_hover_key = ""
+	_pressed_key = ""
+	queue_redraw()
 
 
 func _key_at(position: Vector2) -> String:
@@ -282,10 +447,12 @@ func _key_at(position: Vector2) -> String:
 func _begin_press(position: Vector2) -> void:
 	if is_inside_tree() and focus_mode != Control.FOCUS_NONE:
 		grab_focus()
+	_focus_visible = false
 	mouse_position = position
 	_pressed_key = _key_at(position)
 	_hover_key = _pressed_key
 	if not _pressed_key.is_empty():
+		_focus_key = _pressed_key
 		Audio.play_sfx(15 if _pressed_key in ["home", "reset", "continue"] else 2)
 
 
@@ -295,26 +462,7 @@ func _end_press(position: Vector2) -> void:
 	if pressed.is_empty() or _key_at(position) != pressed:
 		queue_redraw()
 		return
-	match pressed:
-		"music":
-			_toggle_music()
-		"fx":
-			_toggle_fx()
-		"home", "continue":
-			back_requested.emit()
-		"reset":
-			show_confirm = true
-			_hover_key = ""
-		"yes":
-			show_confirm = false
-			reset_requested.emit()
-		"no":
-			show_confirm = false
-			_hover_key = ""
-		"lang":
-			Localizer.cycle_language()
-			Audio.play_sfx(2)
-	queue_redraw()
+	_activate_key(pressed)
 
 
 func _toggle_music() -> void:

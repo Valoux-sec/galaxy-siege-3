@@ -36,6 +36,9 @@ const TILESETS := preload("res://scripts/generators/palettes.gd")
 const GAME_VIEW := preload("res://scripts/game/game_view.gd")
 const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
 const FARM_ALERTS := preload("res://scripts/game/farm_alerts.gd")
+const SHIP_STATS := preload("res://scripts/ship/ship_stats.gd")
+const HAPTICS := preload("res://scripts/game/game_haptics.gd")
+const PERF_MONITOR := preload("res://scripts/game/perf_monitor.gd")
 
 
 ## Enregistre les primitives du HUD sans rendre d'image : vérifie que le
@@ -116,8 +119,11 @@ func run() -> Dictionary:
 	_test_ship_configurations()
 	_test_ship_movement()
 	_test_pointer_control()
+	_test_touch_settings_and_synergies()
+	_test_boss_ray_and_pause_hud()
 	_test_camera_bounds()
 	_test_weapon_differences()
+	_test_new_weapon_mechanics()
 	_test_weapon_shot_colors()
 	_test_weapon_cadence()
 	_test_fire_rate_bonus()
@@ -137,6 +143,7 @@ func run() -> Dictionary:
 	_test_container_supply()
 	_test_container_persistence()
 	_test_assets()
+	_test_background_variety()
 	await _test_hud_scaling()
 	await _test_world_resolution()
 	await _test_wide_panels()
@@ -696,9 +703,9 @@ func _test_ship_configurations() -> void:
 		str(demo_controller.weapons.modules.size()))
 	_check("démo : bouclier amélioré", demo_controller.ship.improve_shield == 0)
 	var catalog_state := _catalog_state()
-	_check("catalogue : 17 modules", catalog_state.get_ship_modules().size() == 17)
+	_check("catalogue : 20 modules", catalog_state.get_ship_modules().size() == 20)
 	var catalog_controller := _controller(catalog_state)
-	_check("catalogue : 6 armes", catalog_controller.weapons.modules.size() == 6,
+	_check("catalogue : 9 armes", catalog_controller.weapons.modules.size() == 9,
 		str(catalog_controller.weapons.modules.size()))
 	_check("catalogue : 4 cabines", catalog_controller.ship.total_cabins == 4,
 		str(catalog_controller.ship.total_cabins))
@@ -837,6 +844,350 @@ func _test_pointer_control() -> void:
 	_end()
 
 
+func _test_touch_settings_and_synergies() -> void:
+	_start("pilotage tactile et synergies")
+	## --- Joystick libre, fixe, gaucher, taille, sensibilité -----------------
+	var controller := _controller(_default_state(), 0, 0, false)
+	controller.state.time_frames = 0
+	_check("joystick : réglages par défaut historiques",
+		controller.touch_mode == "float" and not controller.touch_left_handed
+		and controller.touch_anchor_slot == 0 and is_equal_approx(controller.touch_scale, 1.0)
+		and is_equal_approx(controller.touch_opacity, 1.0)
+		and is_equal_approx(controller.touch_sensitivity, 1.0)
+		and controller.effects_quality == "high" and controller.fps_cap == 60
+		and controller.stick_center().is_equal_approx(HUD_GEOMETRY.JOYSTICK_CENTER)
+		and is_equal_approx(controller.stick_limit(), HUD_GEOMETRY.JOYSTICK_LIMIT)
+		and is_equal_approx(controller.stick_deadzone(), HUD_GEOMETRY.JOYSTICK_DEADZONE))
+	controller.begin_joystick(Vector2(300, 200))
+	controller.move_joystick(Vector2(200, 200))
+	controller.input = {"up": false, "down": false, "left": false, "right": false}
+	controller.call("_apply_pointer_input")
+	_check("joystick libre : origine sous le doigt, course bornée",
+		controller.joystick_origin.is_equal_approx(Vector2(300, 200))
+		and controller.joystick_offset.is_equal_approx(Vector2(-46, 0))
+		and bool(controller.input.get("left", false))
+		and not bool(controller.input.get("right", false)))
+	controller.end_joystick()
+	controller.apply_touch_settings({"touchMode": "fixed", "leftHanded": false,
+		"anchorSlot": 0, "scale": 1.0, "opacity": 1.0, "sensitivity": 1.0})
+	controller.begin_joystick(Vector2(120, 400))
+	_check("joystick fixe : origine ancrée à la base",
+		controller.joystick_active
+		and controller.joystick_origin.is_equal_approx(Vector2(70, 412)))
+	controller.move_joystick(Vector2(70, 365))
+	controller.input = {"up": false, "down": false, "left": false, "right": false}
+	controller.call("_apply_pointer_input")
+	_check("joystick fixe : glissement vers le haut",
+		bool(controller.input.get("up", false))
+		and not bool(controller.input.get("down", false))
+		and not bool(controller.input.get("left", false))
+		and not bool(controller.input.get("right", false)))
+	_check("joystick fixe : zone tactile large",
+		controller.inside_fixed_stick_zone(Vector2(170, 412))
+		and not controller.inside_fixed_stick_zone(Vector2(230, 412)))
+	controller.end_joystick()
+	controller.apply_touch_settings({"touchMode": "dynamic", "scale": 1.0,
+		"sensitivity": 1.0, "haptics": false})
+	controller.begin_joystick(Vector2(300, 200))
+	controller.move_joystick(Vector2(200, 200))
+	controller.input = {"up": false, "down": false, "left": false, "right": false}
+	controller.call("_apply_pointer_input")
+	_check("joystick dynamique : la base suit le pouce en butée",
+		controller.touch_mode == "dynamic"
+		and controller.joystick_origin.is_equal_approx(Vector2(246, 200))
+		and controller.joystick_offset.is_equal_approx(Vector2(-46, 0))
+		and bool(controller.input.get("left", false)) and not controller.haptics_enabled)
+	controller.move_joystick(Vector2(250, 200))
+	controller.input = {"up": false, "down": false, "left": false, "right": false}
+	controller.call("_apply_pointer_input")
+	var dynamic_neutral := not bool(controller.input.get("left", false)) \
+		and not bool(controller.input.get("right", false))
+	controller.move_joystick(Vector2(330, 200))
+	controller.input = {"up": false, "down": false, "left": false, "right": false}
+	controller.call("_apply_pointer_input")
+	_check("joystick dynamique : inversion immédiate sans lever le doigt",
+		dynamic_neutral and controller.joystick_origin.is_equal_approx(Vector2(284, 200))
+		and controller.joystick_offset.is_equal_approx(Vector2(46, 0))
+		and bool(controller.input.get("right", false)))
+	controller.end_joystick()
+	controller.apply_touch_settings({"touchMode": "fixed", "leftHanded": true,
+		"anchorSlot": 1, "scale": 1.2, "opacity": 0.4, "sensitivity": 1.0})
+	_check("joystick : gaucher, position milieu, taille et opacité",
+		controller.stick_center().is_equal_approx(Vector2(750, 240))
+		and is_equal_approx(controller.stick_limit(), HUD_GEOMETRY.JOYSTICK_LIMIT * 1.2)
+		and is_equal_approx(controller.touch_opacity, 0.4))
+	controller.apply_touch_settings({"touchMode": "fixed", "sensitivity": 0.7})
+	controller.begin_joystick(Vector2(70, 412))
+	controller.move_joystick(Vector2(85, 412))
+	controller.input = {"up": false, "down": false, "left": false, "right": false}
+	controller.call("_apply_pointer_input")
+	_check("joystick : sensibilité basse exige un geste plus long",
+		not bool(controller.input.get("left", false))
+		and is_equal_approx(controller.stick_deadzone(), 12.0 / 0.7))
+	controller.apply_touch_settings({"touchMode": "fixed", "sensitivity": 1.3})
+	controller.begin_joystick(Vector2(70, 412))
+	controller.move_joystick(Vector2(85, 412))
+	controller.input = {"up": false, "down": false, "left": false, "right": false}
+	controller.call("_apply_pointer_input")
+	_check("joystick : sensibilité haute réagit plus tôt",
+		bool(controller.input.get("right", false))
+		and not bool(controller.input.get("left", false)),
+		"%s / %.2f" % [str(controller.input), controller.stick_deadzone()])
+	controller.end_joystick()
+	controller.apply_touch_settings({"reducedEffects": true})
+	var ambient_off := not GameView.ambient_layers_enabled(controller) \
+		and GameView.ambient_detail_level(controller) == 0
+	controller.apply_touch_settings({"effectsQuality": "medium"})
+	var medium_detail := GameView.ambient_layers_enabled(controller) \
+		and GameView.ambient_detail_level(controller) == 1 \
+		and controller.effects_quality == "medium" and not controller.reduced_effects
+	controller.apply_touch_settings({"effectsQuality": "high", "fpsCap": 30})
+	_check("profils graphiques : faible, moyen, élevé et limite FPS",
+		ambient_off and medium_detail and GameView.ambient_detail_level(controller) == 2
+		and not controller.reduced_effects and controller.fps_cap == 30)
+	## --- Persistance des préférences dans ShipState --------------------------
+	var persistent := _default_state()
+	persistent.apply_touch_settings({"touchMode": "fixed", "leftHanded": true,
+		"anchorSlot": 1, "scale": 1.2, "opacity": 0.6, "sensitivity": 1.3,
+		"effectsQuality": "medium", "fpsCap": 30, "haptics": false})
+	var loaded := ShipState.new(catalog)
+	var parsed: Variant = JSON.parse_string(persistent.to_json())
+	var parsed_ok := typeof(parsed) == TYPE_DICTIONARY and loaded.from_dict(parsed)
+	_check("réglages tactiles : sauvegarde et relecture", parsed_ok
+		and loaded.touch_settings() == persistent.touch_settings(), str(loaded.touch_settings()))
+	var legacy_data: Dictionary = persistent.to_dict()
+	legacy_data.erase("accessibility")
+	var legacy := ShipState.new(catalog)
+	var legacy_ok := legacy.from_dict(legacy_data)
+	_check("réglages tactiles : ancienne sauvegarde sans champ = défauts",
+		legacy_ok and legacy.touch_mode == "float" and not legacy.touch_left_handed
+		and not legacy.reduced_effects and legacy.touch_haptics_enabled
+		and legacy.effects_quality == "high" and legacy.fps_cap == 60
+		and is_equal_approx(legacy.touch_scale, 1.0))
+	var sanitized := ShipState.new(catalog)
+	sanitized.apply_touch_settings({"touchMode": "turbo", "anchorSlot": 9,
+		"scale": 50.0, "opacity": -3.0, "sensitivity": 99.0,
+		"effectsQuality": "ultra", "fpsCap": 99})
+	_check("réglages tactiles : valeurs invalides bornées",
+		sanitized.touch_mode == "float" and sanitized.touch_anchor_slot == 1
+		and is_equal_approx(sanitized.touch_scale, 1.35)
+		and is_equal_approx(sanitized.touch_opacity, 0.25)
+		and sanitized.effects_quality == "high" and sanitized.fps_cap == 60
+		and is_equal_approx(sanitized.touch_sensitivity, 2.0))
+	var cycled := _default_state()
+	cycled.cycle_touch_setting("mode")
+	var mode_fixed := cycled.touch_mode == "fixed"
+	cycled.cycle_touch_setting("mode")
+	var mode_dynamic := cycled.touch_mode == "dynamic"
+	cycled.cycle_touch_setting("mode")
+	var mode_wraps := cycled.touch_mode == "float"
+	cycled.cycle_touch_setting("anchor")
+	cycled.cycle_touch_setting("scale")
+	var scale_up := is_equal_approx(cycled.touch_scale, 1.2)
+	cycled.cycle_touch_setting("scale")
+	var scale_low := is_equal_approx(cycled.touch_scale, 0.8)
+	cycled.cycle_touch_setting("opacity")
+	cycled.cycle_touch_setting("sensitivity")
+	cycled.cycle_touch_setting("handed")
+	cycled.cycle_touch_setting("effects")
+	var quality_medium := cycled.effects_quality == "medium" and not cycled.reduced_effects
+	cycled.cycle_touch_setting("effects")
+	cycled.cycle_touch_setting("fps")
+	cycled.cycle_touch_setting("haptics")
+	_check("réglages tactiles : trois modes, paliers, graphismes et FPS", mode_fixed
+		and mode_dynamic and mode_wraps and scale_up and scale_low and quality_medium
+		and cycled.touch_anchor_slot == 1 and is_equal_approx(cycled.touch_opacity, 0.4)
+		and is_equal_approx(cycled.touch_sensitivity, 1.15)
+		and cycled.effects_quality == "low" and cycled.reduced_effects
+		and cycled.fps_cap == 30 and not cycled.touch_haptics_enabled)
+	var preserved := persistent.touch_settings()
+	persistent.reset_after_win()
+	_check("réglages tactiles : conservés après réinitialisation finale",
+		persistent.touch_settings() == preserved)
+	## --- Vibrations facultatives --------------------------------------------
+	HAPTICS.reset()
+	var haptic_first := HAPTICS.pulse(true, "medium", 1000)
+	var haptic_short := HAPTICS.pulse(true, "medium", 1050)
+	var haptic_later := HAPTICS.pulse(true, "medium", 1120)
+	var haptic_disabled := HAPTICS.pulse(false, "strong", 2000)
+	var haptic_unknown := HAPTICS.pulse(true, "warp", 3000)
+	_check("vibrations : délai minimal, option coupée et type inconnu",
+		haptic_first and not haptic_short and haptic_later
+		and not haptic_disabled and not haptic_unknown)
+	HAPTICS.reset()
+	## --- Monitoring de performance (développement uniquement) ----------------
+	var sample := PERF_MONITOR.lines({"fps": 60.0, "frameMs": 16.67,
+		"cpuMs": 4.5, "gpuMs": -1.0, "memoryMb": 128.0, "particles": 7,
+		"enemies": 3, "projectiles": 12})
+	_check("monitoring : lignes FPS, CPU, mémoire et entités",
+		sample.size() == 4 and sample[0].contains("FPS 60")
+		and sample[1].contains("GPU n/a") and sample[2].contains("FX 7")
+		and sample[3].contains("ENEMIES 3") and sample[3].contains("PROJECTILES 12"),
+		" ".join(sample))
+	_check("monitoring : masqué dans une version distribuée",
+		not PERF_MONITOR.should_show(false, true)
+		and PERF_MONITOR.should_show(true, true)
+		and not PERF_MONITOR.should_show(true, false))
+	var collected := PERF_MONITOR.collect(controller, 60.0)
+	_check("monitoring : mesures réelles collectées",
+		is_equal_approx(float(collected.get("fps", 0.0)), 60.0)
+		and is_equal_approx(float(collected.get("frameMs", 0.0)), 1000.0 / 60.0)
+		and float(collected.get("memoryMb", 0.0)) > 0.0
+		and int(collected.get("enemies", -1)) >= 0)
+	## Déclencheur réel : profil sans vibrations puis profil actif + délai.
+	HAPTICS.reset()
+	var haptic_profile := _default_state()
+	haptic_profile.apply_touch_settings({"haptics": false})
+	var haptic_screen := GameScreen.new()
+	haptic_screen.set("_profile", haptic_profile)
+	var haptic_blocked := not haptic_screen.haptic_feedback("medium")
+	haptic_profile.apply_touch_settings({"haptics": true})
+	var haptic_triggered := haptic_screen.haptic_feedback("medium")
+	var haptic_repeated := haptic_screen.haptic_feedback("medium")
+	haptic_screen.free()
+	HAPTICS.reset()
+	_check("vibrations : déclencheur de jeu filtré par le réglage et le délai",
+		haptic_blocked and haptic_triggered and not haptic_repeated)
+	var perf_screen := GameScreen.new()
+	perf_screen.call("_set_perf_visible", true)
+	var perf_shown := bool(perf_screen.get("_perf_visible"))
+	var perf_toggle := perf_screen.toggle_perf_overlay()
+	var perf_hidden := not bool(perf_screen.get("_perf_visible"))
+	var perf_state_ok := perf_shown == OS.is_debug_build() \
+		and perf_toggle == OS.is_debug_build() and perf_hidden
+	perf_screen.free()
+	_check("monitoring : overlay réservé aux builds de développement", perf_state_ok)
+	## --- Synergies réelles en combat ------------------------------------------
+	var synergy_state := _default_state()
+	var extra_fuel := synergy_state.add_module(5, 1, "ship", Vector2i(2, 3))
+	var rifle_a := synergy_state.add_module(10, 1, "ship", Vector2i(3, 3))
+	var rifle_b := synergy_state.add_module(10, 1, "ship", Vector2i(3, 2))
+	var shield_a := synergy_state.add_module(20, 1, "ship", Vector2i(5, 2))
+	var shield_b := synergy_state.add_module(20, 1, "ship", Vector2i(5, 3))
+	_check("modules de synergie placés", extra_fuel != null and rifle_a != null
+		and rifle_b != null and shield_a != null and shield_b != null)
+	var syn_ctrl := _controller(synergy_state, 0, 0, true)
+	var runtime_a := syn_ctrl.ship.module_by_id(rifle_a.id)
+	var runtime_b := syn_ctrl.ship.module_by_id(rifle_b.id)
+	var runtime_sa := syn_ctrl.ship.module_by_id(shield_a.id)
+	var runtime_sb := syn_ctrl.ship.module_by_id(shield_b.id)
+	_check("synergie feu concentré + liaison réacteur appliquées",
+		runtime_a != null and runtime_b != null
+		and runtime_a.delay == 81 and runtime_b.delay == 81
+		and is_equal_approx(runtime_a.weapon_range, 135.0 * 1.15)
+		and is_equal_approx(runtime_b.weapon_range, 135.0),
+		"%s %s" % [str(runtime_a.delay) if runtime_a != null else "?",
+			str(runtime_a.weapon_range) if runtime_a != null else "?"])
+	_check("synergie bouclier en réseau : +15 % PV",
+		runtime_sa != null and runtime_sb != null and runtime_sa.max_hp == 29
+		and runtime_sb.max_hp == 29 and runtime_sa.base_max_hp == 25,
+		"%d / %d" % [runtime_sa.max_hp if runtime_sa != null else 0,
+			runtime_sb.max_hp if runtime_sb != null else 0])
+	if runtime_sa != null and runtime_sb != null:
+		runtime_sa.take_raw_damage(4)
+		runtime_sb.take_raw_damage(100)
+		syn_ctrl.ship.recalc_stats()
+		_check("synergie bouclier retirée à la destruction du partenaire",
+			not runtime_sb.alive and runtime_sa.max_hp == 25 and runtime_sa.hp == 21,
+			"max=%d hp=%d" % [runtime_sa.max_hp, runtime_sa.hp])
+	var default_eval := SHIP_STATS.evaluate(
+		SHIP_STATS.entries_for_ship(_default_state()), catalog)
+	var demo_eval := SHIP_STATS.evaluate(
+		SHIP_STATS.entries_for_ship(_demo_state()), catalog)
+	_check("configurations par défaut et démo sans synergie",
+		(default_eval.get("synergies", []) as Array).is_empty()
+		and (demo_eval.get("synergies", []) as Array).is_empty())
+	var preview_state := _default_state()
+	var store_rifle: ShipModule = null
+	for value in preview_state.get_store_modules():
+		if (value as ShipModule).type_id == 10:
+			store_rifle = value as ShipModule
+			break
+	var before_eval := SHIP_STATS.evaluate(SHIP_STATS.entries_for_ship(preview_state), catalog)
+	var after_eval := SHIP_STATS.evaluate(SHIP_STATS.preview_placement(
+		preview_state, store_rifle.id, Vector2i(3, 2)), catalog)
+	var delta_text := SHIP_STATS.format_delta(before_eval, after_eval)
+	_check("aperçu d'installation : DPS global et comparaison avant/après",
+		store_rifle != null and float(after_eval.get("dps", 0.0)) > float(before_eval.get("dps", 0.0))
+		and delta_text.contains("→") and delta_text.contains("DPS")
+		and SHIP_STATS.format_delta(before_eval, before_eval).is_empty(), delta_text)
+	_check("analyse vaisseau : résistance, puissance et autonomie",
+		int(before_eval.get("resistance", 0)) > 0 and int(demo_eval.get("power", 0)) > 0
+		and float(before_eval.get("fuelEndurance", 0.0)) > 0.0
+		and int(before_eval.get("speedPercent", 0)) == 100,
+		"res=%d power=%d endurance=%.1f" % [int(before_eval.get("resistance", 0)),
+			int(demo_eval.get("power", 0)), float(before_eval.get("fuelEndurance", 0.0))])
+	var no_weapon_advice := SHIP_STATS.recommendation(before_eval)
+	var low_advice := SHIP_STATS.recommendations({"weapons": 1, "dps": 2.0,
+		"shieldCount": 0, "fuelEndurance": 20.0, "synergies": []})
+	var complete_advice := SHIP_STATS.recommendation({"weapons": 1, "dps": 12.0,
+		"shieldCount": 1, "fuelEndurance": 90.0, "synergies": [{"id": "focused_fire"}]})
+	_check("conseils de construction : ciblés depuis les statistiques réelles",
+		str(no_weapon_advice.get("key", "")) == "UI_ADVICE_NO_WEAPON"
+		and low_advice.size() == 4 and str((low_advice[0] as Dictionary).get("key", "")) == "UI_ADVICE_LOW_DPS"
+		and complete_advice.is_empty(), str(low_advice))
+	_end()
+
+
+func _test_boss_ray_and_pause_hud() -> void:
+	_start("télégraphes des rayons et bouton pause")
+	## --- Bouton pause du HUD ------------------------------------------------
+	var pause_rect := HUD_GEOMETRY.pause_rect()
+	var back_rect := HUD_GEOMETRY.back_rect()
+	var stage_rect := Rect2(Vector2.ZERO, App.STAGE_SIZE)
+	var caption := GameUI.farm_extract_caption_rect()
+	_check("pause HUD : rectangle dans le stage, sans chevauchement",
+		stage_rect.encloses(pause_rect) and not pause_rect.intersects(back_rect)
+		and pause_rect.end.x <= back_rect.position.x
+		and not pause_rect.intersects(caption) and caption.end.x <= pause_rect.position.x,
+		"pause %s / retour %s / légende %s" % [pause_rect, back_rect, caption])
+	var pause_idle := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_pause_button(pause_idle, Vector2(8, 8), false)
+	var pause_hover := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_pause_button(pause_hover, pause_rect.get_center(), false)
+	var pause_pressed := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_pause_button(pause_pressed, pause_rect.get_center(), true)
+	_check("pause HUD : panneau à coins vifs et deux barres, halo au survol",
+		pause_idle.textures == 0 and pause_idle.circles == 0 and pause_idle.arcs == 0
+		and pause_idle.rects.size() >= 6 and pause_idle.polygons.is_empty()
+		and pause_hover.rects.size() > pause_idle.rects.size()
+		and pause_pressed.rects.size() >= pause_idle.rects.size(),
+		"%d / %d / %d" % [pause_idle.rects.size(), pause_hover.rects.size(),
+			pause_pressed.rects.size()])
+	## --- Télégraphes des rayons du boss ------------------------------------
+	var controller := _controller(_default_state(), 0, 0, false)
+	controller.state.time_frames = 45
+	var view := GameView.new()
+	view.controller = controller
+	var boss := controller.enemies.boss
+	boss.rays.clear()
+	var start := Vector2(320, 140)
+	boss.rays.append({"delay": 12, "firing": false, "start": start,
+		"angle": 0.0, "length": 440.0})
+	var aiming := view.boss_ray_telegraphs()
+	var aiming_ok := aiming.size() == 1
+	if aiming_ok:
+		var entry := aiming[0] as Dictionary
+		aiming_ok = (is_equal_approx(float(entry.get("urgency", -1.0)), 0.6)
+			and (entry.get("start", Vector2.ZERO) as Vector2).is_equal_approx(start - controller.camera)
+			and (entry.get("direction", Vector2.ZERO) as Vector2).is_equal_approx(Vector2.RIGHT))
+	boss.rays[0]["delay"] = 120
+	var cooldown := view.boss_ray_telegraphs()
+	boss.rays[0]["delay"] = 30
+	boss.rays[0]["firing"] = true
+	var firing := view.boss_ray_telegraphs()
+	boss.rays[0]["delay"] = 0
+	boss.rays[0]["firing"] = false
+	var idle := view.boss_ray_telegraphs()
+	_check("télégraphe rayon : compte à rebours 30 pas seulement",
+		aiming_ok and cooldown.is_empty() and firing.is_empty() and idle.is_empty(),
+		"aiming=%d cooldown=%d firing=%d idle=%d" % [aiming.size(), cooldown.size(),
+			firing.size(), idle.size()])
+	boss.rays.clear()
+	view.free()
+	_end()
+
+
 func _test_camera_bounds() -> void:
 	_start("caméra et limites")
 	var controller := _controller(_default_state())
@@ -869,6 +1220,9 @@ func _test_weapon_differences() -> void:
 		35: {"damage": 2, "speed": 5.0, "kind": "bullet", "stretch": 1.0},
 		36: {"damage": 10, "speed": 5.0, "kind": "bullet", "stretch": 1.0},
 		50: {"damage": 3, "speed": 5.0, "kind": "bullet", "stretch": 1.0},
+		60: {"damage": 8, "speed": 18.0, "kind": "rail", "stretch": 1.0},
+		61: {"damage": 3, "speed": 5.0, "kind": "bullet", "stretch": 1.0},
+		62: {"damage": 4, "speed": 0.0, "kind": "arc", "stretch": 1.0},
 	}
 	for type_id in expected.keys():
 		var module := _module_of_type(controller, int(type_id))
@@ -895,7 +1249,7 @@ func _test_weapon_differences() -> void:
 		if type_id == 30:
 			_check("roquette : 4 redirections", projectile.redirects == 4)
 			_check("roquette : niveau conservé", projectile.level == module.level)
-	_check("six armes distinctes", controller.weapons.modules.size() == 6)
+	_check("neuf armes distinctes", controller.weapons.modules.size() == 9)
 	# Gun.updtaeView : `fire.midX = 3` n'est jamais écrasé (l'AS3 n'appelle pas
 	# `getMidpointFromTexture`), le feu est donc 3 px devant la sortie de balle.
 	var laser_module := _module_of_type(controller, 15)
@@ -974,17 +1328,26 @@ func _test_weapon_differences() -> void:
 		var fallback_layers := HangarAssets.module_layers(fallback_module, 1)
 		var fallback_weapons := 0
 		var fallback_rockets := 0
+		var fallback_rocket_scale := Vector2.ZERO
 		for value in fallback_layers:
 			var layer := value as Dictionary
 			if bool(layer.get("rocket", false)):
 				fallback_rockets += 1
+				fallback_rocket_scale = layer.get("scale", Vector2.ONE) as Vector2
 			elif bool(layer.get("weapon", false)):
 				fallback_weapons += 1
+		var fallback_size := HangarAssets.rocket_module_size(1)
+		var fallback_housing := Vector2(HangarAssets.ROCKET_BASE_TEXTURE_SIZE)
 		_check("repli sans tourelle générée",
 			fallback_layers.size() == 3 and fallback_weapons == 0
-			and fallback_rockets == 1,
-			"%d couches / %d arme / %d roquette" % [
-				fallback_layers.size(), fallback_weapons, fallback_rockets])
+			and fallback_rockets == 1
+			and fallback_rocket_scale.is_equal_approx(
+				HangarAssets.rocket_module_draw_scale(1))
+			and fallback_size.x <= fallback_housing.x
+			and fallback_size.y <= fallback_housing.y,
+			"%d couches / %d arme / %d roquette / %s" % [
+				fallback_layers.size(), fallback_weapons, fallback_rockets,
+				fallback_size])
 		if cached_layers != null:
 			HangarAssets._generated[fallback_key] = cached_layers
 		else:
@@ -993,6 +1356,83 @@ func _test_weapon_differences() -> void:
 			HangarAssets._textures[housing_key] = cached_housing
 		else:
 			HangarAssets._textures.erase(housing_key)
+	_end()
+
+
+func _test_new_weapon_mechanics() -> void:
+	_start("armes 60/61/62 : art, salve, perforation et chaîne")
+	var tier_ok := true
+	var metrics_ok := true
+	var prefixes := {60: "railgun", 61: "scatter", 62: "tesla"}
+	for type_id in prefixes.keys():
+		for level in [1, 8, 15]:
+			var source := catalog.make_module(int(type_id), level)
+			if source == null:
+				tier_ok = false
+				continue
+			var expected_tier := 1 if level <= 7 else (2 if level <= 14 else 3)
+			var expected_path := "res://assets/sprites/%s_tier%d.png" % [prefixes[type_id], expected_tier]
+			if not HangarAssets.uses_hd_turret_art(source) \
+					or HangarAssets.hd_turret_art_path(int(type_id), level) != expected_path:
+				tier_ok = false
+			var metrics := HangarAssets.hd_turret_art_metrics(int(type_id), level)
+			if metrics.is_empty() \
+					or absf(float(metrics.get("muzzle", 0.0)) - 46.0) > 0.05 \
+					or absf(float(metrics.get("visibleWidth", 0.0)) - 60.0) > 0.05:
+				metrics_ok = false
+	_check("tourelles 60/61/62 : 9 PNG utilisés", tier_ok)
+	_check("tourelles 60/61/62 : bouche 46 px, largeur 60 px", metrics_ok)
+	var controller := _controller(_catalog_state())
+	controller.debug_activate_objective()
+	var scatter := _module_of_type(controller, 61)
+	controller.projectiles.clear()
+	var far_target := CombatTarget.new()
+	far_target.configure("loin", Vector2(400, 100), 15.0, 50)
+	var volley := controller.projectiles.spawn_scatter_volley(
+		scatter, Vector2(200, 400), -PI / 2.0, far_target)
+	_check("canon 61 : 3 plombs", scatter != null and volley.size() == scatter.pellets
+		and volley.size() >= 3, str(volley.size()))
+	var spread_ok := volley.size() >= 3 \
+		and absf(angle_difference(volley[0].velocity.angle(), volley[volley.size() - 1].velocity.angle())) > 0.2
+	_check("canon 61 : éventail de 3 directions", spread_ok)
+	var angles_before: Array = []
+	for pellet in volley:
+		angles_before.append(pellet.velocity.angle())
+	controller.projectiles.update([far_target], [])
+	var stable := true
+	for index in range(volley.size()):
+		var pellet: GameProjectile = volley[index]
+		if not pellet.finished \
+				and absf(angle_difference(pellet.velocity.angle(), float(angles_before[index]))) > 0.001:
+			stable = false
+	_check("canon 61 : les plombs ne convergent pas", stable)
+	var rail := _module_of_type(controller, 60)
+	controller.projectiles.clear()
+	var first := CombatTarget.new()
+	first.configure("rail-a", Vector2(300, 200), 12.0, 30)
+	var second := CombatTarget.new()
+	second.configure("rail-b", Vector2(360, 200), 12.0, 30)
+	var rail_shot := controller.projectiles.spawn_rail_projectile(
+		rail, Vector2(240, 200), 0.0, first)
+	_check("railgun : projectile créé", rail_shot != null)
+	for _index in range(10):
+		controller.projectiles.update([first, second], [])
+	_check("railgun : deux cibles perforées", first.hp < 30 and second.hp < 30,
+		"%d/%d" % [first.hp, second.hp])
+	var tesla := _module_of_type(controller, 62)
+	controller.projectiles.clear()
+	var chain_a := CombatTarget.new()
+	chain_a.configure("tesla-a", Vector2(300, 300), 10.0, 30)
+	var chain_b := CombatTarget.new()
+	chain_b.configure("tesla-b", Vector2(340, 300), 10.0, 30)
+	var chain_c := CombatTarget.new()
+	chain_c.configure("tesla-c", Vector2(420, 300), 10.0, 30)
+	var arc := controller.projectiles.spawn_tesla_arc(
+		tesla, Vector2(260, 300), 0.0, chain_a, [chain_a, chain_b, chain_c])
+	_check("tesla : éclair créé", arc != null)
+	_check("tesla : chaîne sur 2 cibles",
+		chain_a.hp < 30 and chain_b.hp < 30 and chain_c.hp == 30,
+		"%d/%d/%d" % [chain_a.hp, chain_b.hp, chain_c.hp])
 	_end()
 
 
@@ -2557,6 +2997,115 @@ func _test_resources() -> void:
 	_end()
 
 
+func _test_background_variety() -> void:
+	_start("variété des fonds et des bordures")
+	_check("huit ambiances de secteur", TILESETS.ZONE_PALETTES.size() == 8,
+		str(TILESETS.ZONE_PALETTES.size()))
+	var accents: Dictionary = {}
+	var borders_ok := true
+	for palette_value in TILESETS.ZONE_PALETTES:
+		var palette := palette_value as Dictionary
+		var accent := palette.get("accent", Color.BLACK) as Color
+		accents[accent.to_html()] = true
+		var borders: Array = palette.get("borders", [])
+		if borders.size() < 4:
+			borders_ok = false
+		var unique_colors: Dictionary = {}
+		for color_value in borders:
+			unique_colors[(color_value as Color).to_html()] = true
+		if unique_colors.size() < 4:
+			borders_ok = false
+	_check("ambiances de couleurs distinctes", accents.size() == 8 and borders_ok,
+		"%d accents" % accents.size())
+	_check("ambiance par tranche de 16 niveaux",
+		TILESETS.zone_index(0) == 0 and TILESETS.zone_index(15) == 0
+		and TILESETS.zone_index(16) == 1 and TILESETS.zone_index(127) == 7
+		and (TILESETS.zone_palette(0)["accent"] as Color)
+			!= (TILESETS.zone_palette(16)["accent"] as Color))
+	var second_ok := true
+	for level_value in range(128):
+		if HangarAssets.nebula_index(GAME_VIEW.accent_nebula_key(level_value)) \
+				== HangarAssets.nebula_index(level_value):
+			second_ok = false
+	_check("nébuleuse secondaire différente de la principale", second_ok)
+	var deterministic := true
+	var variety_ok := true
+	var neutral_ok := true
+	for level_value in [0, 15, 16, 47, 48, 95, 112, 127]:
+		var seen: Dictionary = {}
+		for cell_x in range(6):
+			for cell_y in range(6):
+				var frame := 1 + ((cell_x * 3 + cell_y * 5) % 14)
+				var first := GAME_VIEW.border_tile_tint(level_value, cell_x, cell_y, frame, 7)
+				var again := GAME_VIEW.border_tile_tint(level_value, cell_x, cell_y, frame, 7)
+				if first != again:
+					deterministic = false
+				if first.r > 0.999 and first.g > 0.999 and first.b > 0.999:
+					variety_ok = false
+				seen[first.to_html()] = true
+				var full := GAME_VIEW.border_tile_style(level_value, cell_x, cell_y, 0, 7)
+				var full_tint: Color = full["tint"] as Color
+				if full_tint.r < 0.62 or full_tint.g < 0.62 or full_tint.b < 0.62:
+					neutral_ok = false
+		if seen.size() < 10:
+			variety_ok = false
+	_check("bordures : teinte stable et variée", deterministic and variety_ok)
+	_check("tuiles pleines : teinte discrète", neutral_ok)
+	var zone_a: Color = GAME_VIEW.border_tile_tint(0, 2, 3, 5, 7)
+	var zone_b: Color = GAME_VIEW.border_tile_tint(16, 2, 3, 5, 7)
+	_check("bordures : couleur différente selon le secteur", zone_a != zone_b)
+	var style := GAME_VIEW.border_tile_style(32, 2, 3, 5, 7)
+	var edge: Color = style["edge"] as Color
+	_check("bordures : liseré coloré", edge.a > 0.3 and edge.a < 0.6, str(edge.a))
+	var neutral_style := GAME_VIEW.border_tile_style(32, 2, 3, 0, 7)
+	_check("tuiles pleines : pas de liseré", (neutral_style["edge"] as Color).a == 0.0)
+	var probe_image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+	probe_image.fill(Color(0.0, 0.0, 0.0, 0.0))
+	probe_image.set_pixel(0, 0, Color(1.0, 0.0, 0.0, 1.0))
+	probe_image.set_pixel(1, 0, Color(0.35, 0.08, 0.08, 1.0))
+	probe_image.set_pixel(0, 1, Color(0.0, 1.0, 0.0, 0.0))
+	var probe_texture := ImageTexture.create_from_image(probe_image)
+	var view := GAME_VIEW.new()
+	var varied := view._variation_atlas(probe_texture)
+	var varied_again := view._variation_atlas(probe_texture)
+	var neutral_atlas := false
+	var alpha_atlas := false
+	if varied != null:
+		var result := varied.get_image()
+		if result != null and not result.is_empty():
+			var bright := result.get_pixel(0, 0)
+			var dark := result.get_pixel(1, 0)
+			var clear := result.get_pixel(0, 1)
+			neutral_atlas = is_equal_approx(bright.r, bright.g) \
+				and is_equal_approx(bright.g, bright.b) \
+				and bright.r > dark.r and bright.r > 0.6 and dark.r > 0.05
+			alpha_atlas = clear.a < 0.01 and bright.a > 0.99
+	_check("atlas de variation : luminance neutre", neutral_atlas)
+	_check("atlas de variation : alpha gardé et cache",
+		alpha_atlas and varied != null and varied == varied_again)
+	view.free()
+	var pulse_values: Dictionary = {}
+	var pulse_ok := true
+	for frame_value in range(0, 240, 15):
+		var pulse_value := GAME_VIEW.sparkle_alpha(frame_value, 0.7, 0.09)
+		if pulse_value < 0.0 or pulse_value > 1.0:
+			pulse_ok = false
+		pulse_values[snappedf(pulse_value, 0.001)] = true
+	_check("animations : pulsation bornée et variée",
+		pulse_ok and pulse_values.size() >= 6
+		and GAME_VIEW.sparkle_alpha(42, 0.7, 0.09)
+			== GAME_VIEW.sparkle_alpha(42, 0.7, 0.09),
+		"%d valeurs" % pulse_values.size())
+	_check("animations : alerte coque et carburant",
+		GAME_VIEW.danger_strength(1.0, 1.0) == 0.0
+		and GAME_VIEW.danger_strength(0.5, 1.0) > 0.0
+		and GAME_VIEW.danger_strength(1.0, 0.1) > 0.0
+		and GAME_VIEW.danger_strength(0.0, 1.0) == 1.0
+		and GAME_VIEW.danger_strength(1.0, 0.0)
+			< GAME_VIEW.danger_strength(0.0, 1.0))
+	_end()
+
+
 func _test_assets() -> void:
 	_start("nebuleuses de fond")
 	_check("dix nebuleuses fournies", HangarAssets.NEBULA_PATHS.size() == 10,
@@ -3258,8 +3807,8 @@ func _test_assets() -> void:
 	_check("boîtier de roquette contenu dans la base",
 		rocket_base_texture != null
 		and rocket_base_texture.get_size() == housing_size
-		and HangarAssets.rocket_module_width() == int(round(
-			float(HangarAssets.ROCKET_BASE_TEXTURE_SIZE.x) * 20.0 / 24.0)),
+		and housing_size == Vector2(32, 30)
+		and HangarAssets.rocket_module_width() == 30,
 		"%s / attendu %s" % [
 			rocket_base_texture.get_size() if rocket_base_texture != null else "aucun",
 			housing_size])
@@ -3278,7 +3827,7 @@ func _test_assets() -> void:
 			rocket_expected_height)
 		and rocket_module_size.x <= housing_size.x
 		and rocket_module_size.y <= housing_size.y
-		and rocket_module_size.x >= housing_size.x * 0.75
+		and rocket_module_size.x >= housing_size.x * HangarAssets.ROCKET_MODULE_MIN_WIDTH_RATIO
 		and rocket_child_layer.has("offset")
 		and rocket_child_layer.get("offset") == Vector2.ZERO
 		and is_equal_approx(
@@ -3296,10 +3845,10 @@ func _test_assets() -> void:
 	_check("roquette chargée niveau 1 dans le boîtier",
 		supplied_module_texture != null and supplied_projectile_texture != null
 		and supplied_module_texture.get_size() == HangarAssets.rocket_module_source_size(1)
-		and supplied_module_size == Vector2(HangarAssets.rocket_module_width(), 7)
+		and supplied_module_size == Vector2(HangarAssets.rocket_module_width(), 8)
 		and supplied_module_size.x <= housing_size.x
 		and supplied_module_size.y <= housing_size.y
-		and supplied_module_size.x >= housing_size.x * 0.75
+		and supplied_module_size.x >= housing_size.x * HangarAssets.ROCKET_MODULE_MIN_WIDTH_RATIO
 		and is_equal_approx(
 			supplied_module_texture.get_size().x * HangarAssets.rocket_module_draw_scale(1).x,
 			supplied_module_size.x)
@@ -3326,7 +3875,7 @@ func _test_assets() -> void:
 				or int(module_size.y) != expected_height \
 				or module_size.x > housing_size.x \
 				or module_size.y > housing_size.y \
-				or module_size.x < housing_size.x * 0.75:
+				or module_size.x < housing_size.x * HangarAssets.ROCKET_MODULE_MIN_WIDTH_RATIO:
 			rocket_levels_ok = false
 			rocket_levels_report += "%d:%s/%s " % [level,
 				module_texture.get_size() if module_texture != null else "aucune",
@@ -3958,6 +4507,29 @@ func _test_wide_panels() -> void:
 	if screen.controller == null:
 		_check("écran campagne 20:9 prêt", false, "contrôleur absent")
 	else:
+		# Joystick fixe dessiné et touché dans le même repère, même avec
+		# gouttière 20:9 et repli du HUD dans une zone sûre à encoche.
+		screen.controller.apply_touch_settings({"touchMode": "fixed", "leftHanded": false,
+			"anchorSlot": 0, "scale": 0.8, "opacity": 1.0, "sensitivity": 1.0})
+		screen.set("_forced_safe_local", Rect2(96, 12, 2400 - 192, 1080 - 24))
+		screen.call("_layout_stage")
+		var drawn_base: Vector2 = screen.call("joystick_base_overlay_position") as Vector2
+		var base_stage: Vector2 = screen.call("_to_stage", drawn_base) as Vector2
+		var base_playfield: Vector2 = screen.call("_playfield_position", base_stage) as Vector2
+		var expected_base := screen.controller.stick_center()
+		_check("joystick fixe 20:9 zone sûre : base dessinée sur la zone tactile",
+			base_playfield.is_equal_approx(expected_base)
+			and screen.controller.inside_fixed_stick_zone(base_playfield),
+			"%s / attendu %s" % [base_playfield, expected_base])
+		var engaged: bool = screen.call("_begin_pointer", base_stage, true, true)
+		_check("joystick fixe 20:9 zone sûre : toucher la base dessinée l'engage",
+			engaged and screen.controller.joystick_active
+			and screen.controller.joystick_origin.is_equal_approx(expected_base),
+			str(screen.controller.joystick_origin))
+		screen.call("_end_pointer", base_stage, true)
+		screen.set("_forced_safe_local", Rect2())
+		screen.call("_layout_stage")
+		screen.controller.apply_touch_settings({})
 		screen.controller.environment.resources.clear()
 		screen.controller.state.win()
 		var options: Array = screen.get("_reward_options")
@@ -4859,7 +5431,7 @@ func _test_multiple_levels_and_configs() -> void:
 	_start("plusieurs niveaux et configurations")
 	var states := [_default_state(), _demo_state(), _catalog_state()]
 	var levels := [0, 30, 127]
-	var expected_weapons := [0, 5, 6]
+	var expected_weapons := [0, 5, 9]
 	var index := 0
 	for state in states:
 		for level_x in levels:

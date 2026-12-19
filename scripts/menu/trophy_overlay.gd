@@ -100,6 +100,15 @@ var mouse_position := Vector2.ZERO
 var _hover_key := ""
 var _pressed_key := ""
 var _touch_active := false
+## Focus clavier / manette : carte, flèche ou fermer. `_hover_key` reste la
+## cible de la souris, `_focus_key` celle du clavier et de la manette.
+var _focus_key := ""
+var _pointer_down := false
+var _pointer_dragging := false
+var _pointer_start_x := 0.0
+var _pointer_start_scroll := 0.0
+var _stick_axes := Vector2.ZERO
+var _stick_direction := Vector2i.ZERO
 
 # Auto-scroll
 var _auto_scroll_timer := 0.0
@@ -131,6 +140,14 @@ func _ready() -> void:
 	add_child(_notify)
 
 	_init_stars()
+	if not Engine.is_editor_hint() and not Localizer.language_changed.is_connected(
+			_on_language_changed):
+		Localizer.language_changed.connect(_on_language_changed)
+	_grab_initial_focus.call_deferred()
+
+
+func _on_language_changed(_language: String) -> void:
+	queue_redraw()
 
 
 func _init_stars() -> void:
@@ -184,6 +201,9 @@ func set_state(value: ShipState) -> void:
 			if bool(value.achievements.get(str(entry["name"]), false)):
 				selected_name = str(entry["name"])
 				break
+	_focus_key = ""
+	if is_inside_tree() and not Engine.is_editor_hint():
+		_grab_initial_focus.call_deferred()
 	queue_redraw()
 
 
@@ -279,26 +299,32 @@ func card_center(entry: Dictionary) -> Vector2:
 func _draw() -> void:
 	var target = draw_target if draw_target != null else self
 	SKIN.draw(target, _stars, state, selected_name, scroll_x, _hover_key,
-		stage_size, layout_offset, CLOSE_RECT, LEFT_RECT, RIGHT_RECT, row_offset)
+		stage_size, layout_offset, CLOSE_RECT, LEFT_RECT, RIGHT_RECT, row_offset,
+		_focus_key)
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		if _touch_active:
-			return
+		# La souris reprend toujours la main après un toucher (pas de souris
+		# morte sur un appareil tactile), même en glissant pour défiler.
+		_touch_active = false
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
-		_update_hover(motion.position)
+		if _pointer_down:
+			_update_pointer_drag(motion.position)
+		else:
+			_update_hover(motion.position)
 		accept_event()
 	elif event is InputEventMouseButton:
-		if _touch_active:
-			return
+		_touch_active = false
 		var mouse := event as InputEventMouseButton
-		if mouse.button_index == MOUSE_BUTTON_WHEEL_LEFT:
+		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_LEFT,
+				MOUSE_BUTTON_WHEEL_UP]:
 			_scroll(-GEOMETRY.SCROLL_STEP)
 			accept_event()
 			return
-		if mouse.button_index == MOUSE_BUTTON_WHEEL_RIGHT:
+		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_RIGHT,
+				MOUSE_BUTTON_WHEEL_DOWN]:
 			_scroll(GEOMETRY.SCROLL_STEP)
 			accept_event()
 			return
@@ -312,6 +338,7 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventScreenTouch:
 		_touch_active = true
 		var touch := event as InputEventScreenTouch
+		mouse_position = touch.position
 		if touch.pressed:
 			_begin_press(touch.position)
 		else:
@@ -321,22 +348,67 @@ func _gui_input(event: InputEvent) -> void:
 		_touch_active = true
 		var drag := event as InputEventScreenDrag
 		mouse_position = drag.position
-		_update_hover(drag.position)
+		_update_pointer_drag(drag.position)
 		accept_event()
 	elif event is InputEventKey:
+		_touch_active = false
 		var key := event as InputEventKey
-		if not key.pressed or key.echo:
+		if not key.pressed or key.echo or key.alt_pressed:
 			return
-		if key.keycode == KEY_ESCAPE:
-			close_requested.emit()
+		var handled := true
+		match key.keycode:
+			KEY_ESCAPE:
+				Audio.play_sfx(2)
+				close_requested.emit()
+			KEY_LEFT, KEY_A:
+				_move_focus(-1)
+			KEY_RIGHT, KEY_D:
+				_move_focus(1)
+			KEY_UP, KEY_W:
+				_move_focus_vertical(-1)
+			KEY_DOWN, KEY_S:
+				_move_focus_vertical(1)
+			KEY_TAB:
+				_move_focus(-1 if key.shift_pressed else 1)
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+				_activate_focus()
+			_:
+				handled = false
+		if handled:
 			accept_event()
-		elif key.keycode == KEY_LEFT:
-			_scroll(-GEOMETRY.SCROLL_STEP)
+	elif event is InputEventJoypadButton:
+		_touch_active = false
+		var button := event as InputEventJoypadButton
+		if not button.pressed:
+			return
+		var handled := true
+		match button.button_index:
+			JOY_BUTTON_DPAD_LEFT:
+				_move_focus(-1)
+			JOY_BUTTON_DPAD_RIGHT:
+				_move_focus(1)
+			JOY_BUTTON_DPAD_UP:
+				_move_focus_vertical(-1)
+			JOY_BUTTON_DPAD_DOWN:
+				_move_focus_vertical(1)
+			JOY_BUTTON_A:
+				_activate_focus()
+			JOY_BUTTON_B:
+				Audio.play_sfx(2)
+				close_requested.emit()
+			JOY_BUTTON_LEFT_SHOULDER:
+				_move_focus(-1)
+			JOY_BUTTON_RIGHT_SHOULDER:
+				_move_focus(1)
+			_:
+				handled = false
+		if handled:
 			accept_event()
-		elif key.keycode == KEY_RIGHT:
-			_scroll(GEOMETRY.SCROLL_STEP)
+	elif event is InputEventJoypadMotion:
+		var motion := event as InputEventJoypadMotion
+		if motion.axis == JOY_AXIS_LEFT_X or motion.axis == JOY_AXIS_LEFT_Y:
+			_handle_stick_motion(motion)
 			accept_event()
-
 
 func _update_hover(position: Vector2) -> void:
 	var key := _key_at(position)
@@ -366,18 +438,48 @@ func _begin_press(position: Vector2) -> void:
 	if is_inside_tree() and focus_mode != Control.FOCUS_NONE:
 		grab_focus()
 	mouse_position = position
+	_pointer_down = true
+	_pointer_dragging = false
+	_pointer_start_x = position.x
+	_pointer_start_scroll = scroll_x
 	_pressed_key = _key_at(position)
 	_hover_key = _pressed_key
 	if not _pressed_key.is_empty():
+		_focus_key = _pressed_key
 		Audio.play_sfx(2)
 
 
 func _end_press(position: Vector2) -> void:
 	var pressed := _pressed_key
 	_pressed_key = ""
+	_pointer_down = false
+	if _pointer_dragging:
+		_pointer_dragging = false
+		queue_redraw()
+		return
 	if pressed.is_empty() or _key_at(position) != pressed:
 		return
-	match pressed:
+	_activate_key(pressed)
+	queue_redraw()
+
+
+func _update_pointer_drag(position: Vector2) -> void:
+	## Glissement horizontal (tactile ou souris) : la rangée suit le doigt.
+	if not _pointer_down:
+		return
+	if not _pointer_dragging and absf(position.x - _pointer_start_x) > 8.0:
+		_pointer_dragging = true
+		_pressed_key = ""
+		_hover_key = ""
+		Audio.play_sfx(2)
+	if _pointer_dragging:
+		set_scroll(_pointer_start_scroll + (_pointer_start_x - position.x))
+		_reset_auto_scroll()
+		queue_redraw()
+
+
+func _activate_key(key: String) -> void:
+	match key:
 		"close":
 			close_requested.emit()
 		"left":
@@ -387,10 +489,128 @@ func _end_press(position: Vector2) -> void:
 			_scroll(GEOMETRY.SCROLL_STEP)
 			_reset_auto_scroll()
 		_:
-			if pressed.begins_with("card:"):
-				selected_name = pressed.substr("card:".length())
+			if key.begins_with("card:"):
+				selected_name = key.substr("card:".length())
+				_focus_key = key
 				Audio.play_sfx(1)
+				_reset_auto_scroll()
+
+
+func _focus_targets() -> Array:
+	var targets: Array = []
+	if state == null:
+		targets.append("close")
+		return targets
+	if _scroll_max > 0.0:
+		targets.append("left")
+	for entry in GEOMETRY.TROPHIES:
+		targets.append("card:" + str(entry["name"]))
+	if _scroll_max > 0.0:
+		targets.append("right")
+	targets.append("close")
+	return targets
+
+
+func _default_focus_key() -> String:
+	if state != null:
+		if not selected_name.is_empty():
+			return "card:" + selected_name
+		for target in _focus_targets():
+			if str(target).begins_with("card:"):
+				return str(target)
+	return "close"
+
+
+func _grab_initial_focus() -> void:
+	## L'overlay peut avoir quitté l'arbre avant l'appel différé.
+	if not is_inside_tree() or Engine.is_editor_hint() or focus_mode == Control.FOCUS_NONE:
+		return
+	grab_focus()
+	if _focus_key.is_empty() or not _focus_targets().has(_focus_key):
+		_focus_key = _default_focus_key()
+		_ensure_focus_visible()
 	queue_redraw()
+
+
+func _move_focus(direction: int) -> void:
+	var targets := _focus_targets()
+	if targets.is_empty():
+		return
+	var index := targets.find(_focus_key)
+	if index < 0:
+		index = 0 if direction > 0 else targets.size() - 1
+	else:
+		index = posmod(index + direction, targets.size())
+	_focus_key = str(targets[index])
+	_ensure_focus_visible()
+	Audio.play_sfx(3)
+	queue_redraw()
+
+
+func _move_focus_vertical(direction: int) -> void:
+	if state == null:
+		_focus_key = "close"
+		queue_redraw()
+		return
+	if direction < 0:
+		_focus_key = "close"
+	elif not _focus_key.begins_with("card:"):
+		var index := _card_at_scroll_center()
+		if index < 0:
+			index = 0
+		_focus_key = "card:" + str(GEOMETRY.TROPHIES[index]["name"])
+	_ensure_focus_visible()
+	Audio.play_sfx(3)
+	queue_redraw()
+
+
+func _ensure_focus_visible() -> void:
+	if not _focus_key.begins_with("card:") or _scroll_max <= 0.0:
+		return
+	var focus_name := _focus_key.substr("card:".length())
+	for entry in GEOMETRY.TROPHIES:
+		if str(entry["name"]) != focus_name:
+			continue
+		var center_x := float(entry["x"]) - scroll_x + row_offset.x
+		var margin := minf(150.0, stage_size.x * 0.25)
+		var target := scroll_x
+		if center_x < margin:
+			target = float(entry["x"]) + row_offset.x - margin
+		elif center_x > stage_size.x - margin:
+			target = float(entry["x"]) + row_offset.x - (stage_size.x - margin)
+		if not is_equal_approx(target, scroll_x):
+			set_scroll(target)
+			_reset_auto_scroll()
+		return
+
+
+func _activate_focus() -> void:
+	if _focus_key.is_empty() or not _focus_targets().has(_focus_key):
+		_focus_key = _default_focus_key()
+		_ensure_focus_visible()
+		queue_redraw()
+		return
+	_activate_key(_focus_key)
+	queue_redraw()
+
+
+func _handle_stick_motion(motion: InputEventJoypadMotion) -> void:
+	if motion.axis == JOY_AXIS_LEFT_X:
+		_stick_axes.x = motion.axis_value
+	else:
+		_stick_axes.y = motion.axis_value
+	var direction := Vector2i.ZERO
+	if absf(_stick_axes.x) >= 0.5:
+		direction.x = 1 if _stick_axes.x > 0.0 else -1
+	if absf(_stick_axes.y) >= 0.5:
+		direction.y = 1 if _stick_axes.y > 0.0 else -1
+	if direction == _stick_direction:
+		return
+	_stick_direction = direction
+	if direction.x != 0:
+		_move_focus(direction.x)
+	elif direction.y != 0:
+		_move_focus_vertical(direction.y)
 
 
 func _reset_auto_scroll() -> void:

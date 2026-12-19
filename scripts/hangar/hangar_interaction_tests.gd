@@ -9,6 +9,9 @@ extends Node
 
 const HANGAR_SCREEN := preload("res://scripts/hangar/hangar_screen.gd")
 const ANDROID_SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
+const CONTAINER_POPUP := preload("res://scripts/hangar/container_popup.gd")
+const UX_TEXTS := preload("res://scripts/ux/ux_texts.gd")
+const SHIP_STATS := preload("res://scripts/ship/ship_stats.gd")
 
 var _overlay: HangarOverlay
 var _state: ShipState
@@ -89,6 +92,89 @@ func _run() -> void:
 	add_child(_overlay)
 	_overlay.set_state(_state, "")
 	await get_tree().process_frame
+
+	_start("analyse vaisseau, synergies et animations")
+	var analysis_state := ShipState.create_default(catalog)
+	var analysis_overlay := HangarOverlay.new()
+	analysis_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(analysis_overlay)
+	analysis_overlay.set_state(analysis_state, "")
+	var base_eval: Dictionary = analysis_overlay.call("ship_stats_snapshot")
+	var analysis_rifle: ShipModule = null
+	for value in analysis_state.get_store_modules():
+		if (value as ShipModule).type_id == 10:
+			analysis_rifle = value as ShipModule
+			break
+	var analysis_store := analysis_state.get_store_modules()
+	var rifle_store_index := analysis_store.find(analysis_rifle)
+	var rifle_store_pos: Vector2 = analysis_overlay.call("_store_position",
+		rifle_store_index, analysis_store.size())
+	analysis_overlay.call("_begin_press", rifle_store_pos)
+	var test_cell := Vector2i(3, 2)
+	var test_cell_pos: Vector2 = analysis_overlay.call("cell_center", test_cell)
+	analysis_overlay.call("_move_pointer", test_cell_pos)
+	var placement_preview: Dictionary = analysis_overlay.call("_drag_preview_hint")
+	_check("aperçu avant/après pendant le glissement",
+		bool(placement_preview.get("status", false))
+		and str(placement_preview.get("text", "")).contains("→")
+		and not bool(placement_preview.get("error", true)), str(placement_preview))
+	analysis_overlay.call("_end_press", test_cell_pos)
+	var analysis_installed := analysis_state.get_module(analysis_rifle.id) if analysis_rifle != null else null
+	_check("installation : module posé et animation verte",
+		analysis_installed != null and analysis_installed.location == "ship" and analysis_installed.cell == test_cell
+		and str(analysis_overlay.get("_action_fx_kind")) == "install"
+		and analysis_overlay.get("_action_fx_cell") == test_cell
+		and float(analysis_overlay.get("_action_fx_timer")) > 0.0)
+	var after_eval: Dictionary = analysis_overlay.call("ship_stats_snapshot")
+	_check("installation : DPS global mis à jour",
+		float(after_eval.get("dps", 0.0)) > float(base_eval.get("dps", 0.0)),
+		"%.2f -> %.2f" % [float(base_eval.get("dps", 0.0)), float(after_eval.get("dps", 0.0))])
+	var fx_before := float(analysis_overlay.get("_action_fx_timer"))
+	await get_tree().process_frame
+	var fx_after := float(analysis_overlay.get("_action_fx_timer"))
+	_check("animation d'installation : progression dans le temps",
+		fx_before > 0.0 and fx_after <= fx_before and fx_after >= 0.0,
+		"%.3f -> %.3f" % [fx_before, fx_after])
+	var analysis_grabber: ShipModule = null
+	for value in analysis_state.get_store_modules():
+		if (value as ShipModule).type_id == 25:
+			analysis_grabber = value as ShipModule
+			break
+	var grabber_store := analysis_state.get_store_modules()
+	var grabber_index := grabber_store.find(analysis_grabber)
+	analysis_overlay.call("_begin_press", analysis_overlay.call("_store_position",
+		grabber_index, grabber_store.size()))
+	analysis_overlay.call("_move_pointer", analysis_overlay.call("cell_center", Vector2i(0, 0)))
+	var forbidden_preview: Dictionary = analysis_overlay.call("_drag_preview_hint")
+	_check("case interdite : indication claire",
+		bool(forbidden_preview.get("error", false))
+		and str(forbidden_preview.get("text", "")) == DataStore.get_text("UI_HANGAR_FORBIDDEN_CELL"),
+		str(forbidden_preview))
+	analysis_overlay.call("_end_press", analysis_overlay.call("cell_center", Vector2i(0, 0)))
+	_check("case interdite : installation refusée",
+		analysis_grabber != null and analysis_state.get_module(analysis_grabber.id).location == "store")
+	var second_rifle := analysis_state.add_module(10, 1, "store")
+	if second_rifle != null:
+		analysis_state.place_from_store(second_rifle.id, Vector2i(3, 3), 0)
+	analysis_overlay.set_state(analysis_state, analysis_rifle.id)
+	var synergy_stats: Dictionary = analysis_overlay.call("ship_stats_snapshot")
+	var focused_active := false
+	for entry in synergy_stats.get("synergies", []):
+		if str((entry as Dictionary).get("id", "")) == "focused_fire":
+			focused_active = true
+	var synergy_hint: Dictionary = analysis_overlay.call("_synergy_hint",
+		analysis_state.get_module(analysis_rifle.id))
+	_check("synergie active affichée dans la fiche", focused_active
+		and bool(synergy_hint.get("status", false))
+		and str(synergy_hint.get("text", "")).contains(
+			DataStore.get_text("UI_SYNERGY_FOCUSED_FIRE")), str(synergy_hint))
+	analysis_overlay.set("selected_id", analysis_rifle.id)
+	analysis_overlay.call("_remove_selected")
+	_check("démontage : module au stock et animation ambre",
+		analysis_state.get_module(analysis_rifle.id).location == "store"
+		and str(analysis_overlay.get("_action_fx_kind")) == "remove"
+		and float(analysis_overlay.get("_action_fx_timer")) > 0.0)
+	analysis_overlay.queue_free()
 
 	_start("HUD HD")
 	var hud_stage := Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE))
@@ -819,7 +905,7 @@ func _run() -> void:
 		var still := _state.get_module(grabber.id)
 		_check("grabber non installé", still != null and still.location == "store")
 		_check("refus pour la cabine",
-			str(_overlay.get("_status_message")).contains("cabine"),
+			str(_overlay.get("_status_message")) == DataStore.get_text("UI_SHOP_ERR_NO_CABIN"),
 			str(_overlay.get("_status_message")))
 		_check("flash sur la case cible",
 			(_overlay.get("_flash_cells") as Array) == [Vector2i(4, 2)],
@@ -877,7 +963,8 @@ func _run() -> void:
 			and swapped_target.location == "ship")
 		_check("compteur inchangé après échange", _state.get_ship_modules().size() == 4,
 			str(_state.get_ship_modules().size()))
-		_check("message d'échange", str(_overlay.get("_status_message")) == "Modules échangés.",
+		_check("message d'échange",
+			str(_overlay.get("_status_message")) == DataStore.get_text("UI_HANGAR_SWAPPED"),
 			str(_overlay.get("_status_message")))
 		_check("sélection conservée après échange",
 			str(_overlay.get("selected_id")) == rifle.id, str(_overlay.get("selected_id")))
@@ -1088,6 +1175,115 @@ func _run() -> void:
 			and not bool(game.controller.input.get("left", false))
 			and not bool(game.controller.input.get("right", false)),
 			str(game.controller.input))
+		_start("joystick fixe et pause tactile en jeu")
+		game.controller.apply_touch_settings({"touchMode": "fixed", "leftHanded": false,
+			"anchorSlot": 0, "scale": 1.0, "opacity": 1.0, "sensitivity": 1.0})
+		var world_gutter := float(game.get("_world_gutter"))
+		var gutter_offset := Vector2(world_gutter, 0.0)
+		_push_touch(0, stage_transform * (Vector2(400, 200) + gutter_offset), true)
+		_check("mode fixe : toucher hors zone n'engage pas le joystick",
+			not game.controller.joystick_active)
+		_push_touch(0, stage_transform * (Vector2(400, 200) + gutter_offset), false)
+		_push_touch(0, stage_transform * (Vector2(100, 412) + gutter_offset), true)
+		_check("mode fixe : base ancrée au centre fixe",
+			game.controller.joystick_active
+			and game.controller.joystick_origin.is_equal_approx(Vector2(70, 412)),
+			str(game.controller.joystick_origin))
+		_push_touch_drag(0, stage_transform * (Vector2(70, 368) + gutter_offset))
+		await _wait_game_steps(game, 3)
+		_check("mode fixe : glissement vers le haut",
+			bool(game.controller.input.get("up", false))
+			and not bool(game.controller.input.get("down", false))
+			and not bool(game.controller.input.get("left", false))
+			and not bool(game.controller.input.get("right", false)),
+			str(game.controller.input))
+		_push_touch(0, stage_transform * (Vector2(70, 368) + gutter_offset), false)
+		await _wait_game_steps(game, 2)
+		_check("mode fixe : relâchement arrête le pilotage",
+			not game.controller.joystick_active
+			and not bool(game.controller.input.get("up", false)), str(game.controller.input))
+		var pause_rect: Rect2 = game.call("_pause_rect") as Rect2
+		game.call("_update_ui_hover", pause_rect.get_center())
+		_check("bouton pause du HUD : survol", str(game.get("_ui_hover")) == "pause",
+			str(game.get("_ui_hover")))
+		game.call("_begin_pointer", pause_rect.get_center())
+		await get_tree().process_frame
+		var pause_buttons: Dictionary = game.get("_pause_touch_buttons")
+		var mode_button := pause_buttons.get("mode") as Button
+		_check("pause tactile : bouton HUD ouvre le panneau et ses réglages",
+			bool(game.get("_paused")) and mode_button != null
+			and mode_button.is_visible_in_tree())
+		if mode_button != null:
+			var profile := game.controller.ship.source_state
+			var mode_center := mode_button.get_global_rect().get_center()
+			var raw_touch := InputEventScreenTouch.new()
+			raw_touch.index = 2
+			raw_touch.position = mode_center
+			raw_touch.pressed = true
+			get_viewport().push_input(raw_touch, true)
+			_check("pause tactile : événement brut _input bascule vers fixe",
+				game.controller.touch_mode == "fixed"
+				and profile.touch_mode == "fixed"
+				and mode_button.text == DataStore.get_text("UI_PAUSE_STICK_FIXED"),
+				"%s / %s" % [game.controller.touch_mode, mode_button.text])
+			get_viewport().push_input(raw_touch, true)
+			_check("pause tactile : second toucher brut passe au mode dynamique",
+				game.controller.touch_mode == "dynamic" and profile.touch_mode == "dynamic"
+				and mode_button.text == DataStore.get_text("UI_PAUSE_STICK_DYNAMIC"),
+				"%s / %s" % [game.controller.touch_mode, mode_button.text])
+			get_viewport().push_input(raw_touch, true)
+			_check("pause tactile : troisième toucher brut revient au mode libre",
+				game.controller.touch_mode == "float" and profile.touch_mode == "float"
+				and mode_button.text == DataStore.get_text("UI_PAUSE_STICK_FLOAT"))
+			var haptics_button := pause_buttons.get("haptics") as Button
+			if haptics_button != null:
+				var haptics_before := profile.touch_haptics_enabled
+				game.call("handle_pause_touch", haptics_button.get_global_rect().get_center())
+				_check("pause tactile : vibrations désactivables et persistées",
+					profile.touch_haptics_enabled != haptics_before
+					and haptics_button.text == DataStore.get_text(
+						"UI_PAUSE_HAPTICS_ON" if profile.touch_haptics_enabled else "UI_PAUSE_HAPTICS_OFF"),
+					"%s / %s" % [str(profile.touch_haptics_enabled), haptics_button.text])
+				game.call("handle_pause_touch", haptics_button.get_global_rect().get_center())
+			var effects_button := pause_buttons.get("effects") as Button
+			var fps_button := pause_buttons.get("fps") as Button
+			var perf_ok := effects_button != null and fps_button != null
+			if effects_button != null:
+				game.call("handle_pause_touch", effects_button.get_global_rect().get_center())
+				perf_ok = perf_ok and profile.effects_quality == "medium" \
+					and effects_button.text == DataStore.get_text("UI_PAUSE_FX_MEDIUM")
+				game.call("handle_pause_touch", effects_button.get_global_rect().get_center())
+				perf_ok = perf_ok and profile.effects_quality == "low" \
+					and effects_button.text == DataStore.get_text("UI_PAUSE_FX_REDUCED")
+				game.call("handle_pause_touch", effects_button.get_global_rect().get_center())
+				perf_ok = perf_ok and profile.effects_quality == "high" \
+					and effects_button.text == DataStore.get_text("UI_PAUSE_FX_FULL")
+			if fps_button != null:
+				game.call("handle_pause_touch", fps_button.get_global_rect().get_center())
+				perf_ok = perf_ok and profile.fps_cap == 30 and Engine.max_fps == 30 \
+					and fps_button.text == DataStore.get_text("UI_PAUSE_FPS_30")
+				game.call("handle_pause_touch", fps_button.get_global_rect().get_center())
+				perf_ok = perf_ok and profile.fps_cap == 60 and Engine.max_fps == 60 \
+					and fps_button.text == DataStore.get_text("UI_PAUSE_FPS_60")
+			_check("pause tactile : qualité graphique et limite FPS persistées", perf_ok)
+			var scale_button := pause_buttons.get("scale") as Button
+			if scale_button != null:
+				game.call("handle_pause_touch", scale_button.get_global_rect().get_center())
+				_check("pause tactile : taille réglable et texte mis à jour",
+					is_equal_approx(game.controller.touch_scale, 1.2)
+					and is_equal_approx(profile.touch_scale, 1.2)
+					and scale_button.text == DataStore.get_text("UI_PAUSE_SIZE") % 120,
+					"%s / %s" % [str(game.controller.touch_scale), scale_button.text])
+				game.call("_activate_pause_setting", "scale")
+				game.call("_activate_pause_setting", "scale")
+			_check("pause tactile : réglages restaurés",
+				is_equal_approx(game.controller.touch_scale, 1.0)
+				and is_equal_approx(profile.touch_scale, 1.0))
+		game.call("_set_paused", false)
+		game.controller.apply_touch_settings({})
+		if game.controller.ship.source_state != null:
+			game.controller.ship.source_state.apply_touch_settings({})
+		Engine.max_fps = 60
 		game.size = previous_size
 		game.call("_layout_stage")
 		_check("partie démarrée", game.controller != null and game.controller.state.is_playing())
@@ -1359,15 +1555,28 @@ func _run() -> void:
 	add_child(plain_overlay)
 	plain_overlay.set_state(ShipState.create_default(), "")
 	var plain_hint := plain_overlay.call("status_hint", null) as Dictionary
-	_check("fiche vide : consigne d'amélioration du vaisseau",
-		str(plain_hint.get("text", "")).contains("AMÉLIORER LE VAISSEAU")
-		and str(plain_hint.get("text", "")).contains("améliore le châssis de base"),
+	_check("fiche vide : conseil de construction sans arme",
+		str(plain_hint.get("text", "")) == DataStore.get_text("UI_ADVICE_NO_WEAPON"),
 		str(plain_hint))
-	var cta_text := str(plain_hint.get("text", ""))
-	var cta_fitted := str(plain_overlay.call("_fit_text", cta_text,
+	var advice_text := str(plain_hint.get("text", ""))
+	var advice_fitted := str(plain_overlay.call("_fit_text", advice_text,
 		HangarOverlay.DESCRIPTION_HINT_WIDTH, HangarOverlay.DESCRIPTION_HINT_SIZE))
-	_check("fiche vide : consigne entièrement lisible",
-		cta_fitted == cta_text, cta_fitted)
+	_check("fiche vide : conseil de construction entièrement lisible",
+		advice_fitted == advice_text, advice_fitted)
+	# Après l'installation d'une arme, le conseil suivant remplace « sans arme ».
+	var advice_state := ShipState.create_default()
+	var advice_rifle := advice_state.add_module(10, 1, "store")
+	var advice_placed := advice_rifle != null \
+		and bool(advice_state.place_from_store(advice_rifle.id, Vector2i(3, 2), 0).get("ok", false))
+	plain_overlay.set_state(advice_state, "")
+	var advice_stats := SHIP_STATS.evaluate(SHIP_STATS.entries_for_ship(advice_state), catalog)
+	var next_advice := SHIP_STATS.recommendation(advice_stats)
+	var next_hint := plain_overlay.call("status_hint", null) as Dictionary
+	_check("fiche vide : conseil actualisé après ajout d'une arme",
+		advice_placed and not next_advice.is_empty()
+		and str(next_advice.get("key", "")) != "UI_ADVICE_NO_WEAPON"
+		and str(next_hint.get("text", "")) == DataStore.get_text(str(next_advice.get("key", ""))),
+		"%s / %s" % [str(next_advice), str(next_hint)])
 	var fitted := str(plain_overlay.call("_fit_text",
 		"Module expérimental à très longue portée", 34, 9))
 	_check("troncature ASCII", fitted.ends_with("...") and not fitted.contains("…"),
@@ -1391,11 +1600,13 @@ func _run() -> void:
 		unlock_state.engineers == 4 and unlock_state.containers.is_empty(),
 		str(unlock_state.containers))
 	_check("message de déblocage",
-		str(unlock_overlay.get("_status_message")).contains("atelier"),
+		str(unlock_overlay.get("_status_message"))
+			== DataStore.get_text("UI_HANGAR_LAB_UNLOCKED") % 4,
 		str(unlock_overlay.get("_status_message")))
 	var unlock_hint := unlock_overlay.call("status_hint", null) as Dictionary
 	_check("statut de déblocage lisible sans sélection",
-		str(unlock_hint.get("text", "")).contains("atelier"), str(unlock_hint))
+		str(unlock_hint.get("text", "")) == DataStore.get_text("UI_HANGAR_LAB_UNLOCKED") % 4,
+		str(unlock_hint))
 	_check("cadre animé sur le bouton atelier",
 		float(unlock_overlay.get("_lab_flash_timer")) > 0.0)
 	unlock_overlay.call("_process", HangarOverlay.LAB_FLASH_DURATION + 0.1)
@@ -1412,10 +1623,265 @@ func _run() -> void:
 	_check("pas de cadre quand l'atelier est déjà ouvert",
 		is_zero_approx(float(again_overlay.get("_lab_flash_timer"))))
 	_check("message d'ingénieur simple",
-		str(again_overlay.get("_status_message")) == "Ingénieur recruté (5)",
+		str(again_overlay.get("_status_message"))
+			== DataStore.get_text("UI_HANGAR_CONTAINER_ENGINEER") % 5,
 		str(again_overlay.get("_status_message")))
 	unlock_overlay.queue_free()
 	again_overlay.queue_free()
+
+	_start("popup conteneurs : ouverture animée")
+	var popup_state := ShipState.create_default()
+	popup_state.engineers = 3
+	popup_state.containers = [-30, -20]
+	var popup_port_before := popup_state.port_size
+	var popup := CONTAINER_POPUP.new()
+	popup.size = Vector2(App.STAGE_SIZE)
+	add_child(popup)
+	var popup_events: Array = []
+	var popup_closed := [0]
+	popup.connect("container_opened", func(result: Dictionary) -> void: popup_events.append(result))
+	popup.connect("closed", func() -> void: popup_closed[0] += 1)
+	popup.call("setup", popup_state)
+	var popup_button := popup.get_action_button() as Button
+	_check("popup actif avec deux conteneurs",
+		bool(popup.call("is_active")) and str(popup.call("current_phase")) == "closed")
+	_check("bouton OUVRIR prêt", popup_button != null and popup_button.visible
+		and popup_button.text == UX_TEXTS.t("UX_CONTAINER_POPUP_OPEN"),
+		str(popup_button.text) if popup_button != null else "absent")
+	_check("Échap bloqué avant ouverture", bool(popup.call("handle_key", KEY_ESCAPE))
+		and str(popup.call("current_phase")) == "closed")
+	popup_button.pressed.emit()
+	_check("animation d'ouverture démarrée", str(popup.call("current_phase")) == "opening"
+		and not popup_button.visible)
+	popup.call("_process", 0.2)
+	_check("conteneur pas encore ouvert pendant l'animation",
+		popup_state.containers.size() == 2 and popup_events.is_empty()
+		and popup_state.engineers == 3)
+	popup.call("_process", CONTAINER_POPUP.OPEN_DURATION)
+	_check("conteneur ingénieur ouvert par le popup", popup_state.engineers == 4
+		and popup_state.containers == [-20], str(popup_state.containers))
+	_check("phase récompense et signal émis", str(popup.call("current_phase")) == "revealed"
+		and popup_events.size() == 1 and int(popup.call("opened_count")) == 1)
+	_check("bouton suivant proposé", popup_button.visible
+		and popup_button.text == UX_TEXTS.t("UX_CONTAINER_POPUP_NEXT"), popup_button.text)
+	popup.call("_handle_click", Vector2(10, 10))
+	_check("conteneur suivant en attente", str(popup.call("current_phase")) == "closed"
+		and popup_state.containers == [-20] and popup_button.text == UX_TEXTS.t("UX_CONTAINER_POPUP_OPEN"))
+	popup.call("_handle_click", Vector2(10, 10))
+	popup.call("_process", CONTAINER_POPUP.OPEN_DURATION)
+	_check("conteneur port ouvert par le popup",
+		popup_state.port_size == popup_port_before + 1 and popup_state.containers.is_empty(),
+		"%d / %s" % [popup_state.port_size, str(popup_state.containers)])
+	_check("bouton récupérer proposé", popup_button.text == UX_TEXTS.t("UX_CONTAINER_POPUP_CLOSE"),
+		popup_button.text)
+	var escape_after_open := bool(popup.call("handle_key", KEY_ESCAPE))
+	popup.call("_continue")
+	_check("popup fermé après récupération", escape_after_open
+		and not bool(popup.call("is_active")) and popup_closed[0] == 1)
+	popup.free()
+
+	_start("popup conteneurs : module, erreur et PLUS TARD")
+	var module_state := ShipState.create_default()
+	module_state.containers = [4]
+	var module_popup := CONTAINER_POPUP.new()
+	module_popup.size = Vector2(App.STAGE_SIZE)
+	add_child(module_popup)
+	module_popup.call("setup", module_state)
+	module_popup.call("_open")
+	module_popup.call("_process", CONTAINER_POPUP.OPEN_DURATION)
+	var module_result := module_popup.get("result") as Dictionary
+	_check("conteneur module ouvert par le popup",
+		bool(module_result.get("ok", false)) and str(module_result.get("kind", "")) == "module"
+		and module_state.containers.is_empty(), str(module_result))
+	module_popup.free()
+	var error_state := ShipState.create_default()
+	error_state.port_size = ProgressRules.MAX_PORT_SIZE
+	error_state.containers = [-20]
+	var error_popup := CONTAINER_POPUP.new()
+	error_popup.size = Vector2(App.STAGE_SIZE)
+	add_child(error_popup)
+	var error_closed := [0]
+	error_popup.connect("closed", func() -> void: error_closed[0] += 1)
+	error_popup.call("setup", error_state)
+	error_popup.call("_open")
+	error_popup.call("_process", CONTAINER_POPUP.OPEN_DURATION)
+	var error_button := error_popup.get_action_button() as Button
+	_check("port complet : phase erreur sans consommer le conteneur",
+		str(error_popup.call("current_phase")) == "error"
+		and error_state.port_size == ProgressRules.MAX_PORT_SIZE
+		and error_state.containers == [-20])
+	_check("port complet : bouton PLUS TARD", error_button != null and error_button.visible
+		and error_button.text == UX_TEXTS.t("UX_CONTAINER_POPUP_LATER"),
+		str(error_button.text) if error_button != null else "absent")
+	_check("erreur : Échap toujours bloqué", bool(error_popup.call("handle_key", KEY_ESCAPE))
+		and bool(error_popup.call("is_active")))
+	error_popup.call("_handle_click", Vector2(10, 10))
+	_check("erreur : clic hors bouton ne ferme pas", bool(error_popup.call("is_active")))
+	error_popup.call("handle_key", KEY_ENTER)
+	_check("erreur : PLUS TARD ferme le popup", not bool(error_popup.call("is_active"))
+		and error_closed[0] == 1)
+	error_popup.free()
+
+	_start("popup conteneurs : entrées réelles")
+	var input_state := ShipState.create_default()
+	input_state.engineers = 3
+	input_state.containers = [-30, -20]
+	var input_host := Control.new()
+	input_host.size = Vector2(App.STAGE_SIZE)
+	add_child(input_host)
+	var input_popup := CONTAINER_POPUP.new()
+	input_popup.size = Vector2(App.STAGE_SIZE)
+	input_host.add_child(input_popup)
+	input_popup.call("setup", input_state)
+	await get_tree().process_frame
+	var input_button := input_popup.get_action_button() as Button
+	var input_button_center := input_button.get_global_rect().get_center()
+	_push_mouse_button(input_button_center, true)
+	_push_mouse_button(input_button_center, false)
+	_check("clic souris réel sur OUVRIR lance l'animation",
+		str(input_popup.call("current_phase")) == "opening")
+	input_popup.call("_process", CONTAINER_POPUP.OPEN_DURATION)
+	_check("récompense après clic souris réel", str(input_popup.call("current_phase")) == "revealed"
+		and input_state.engineers == 4)
+	_push_touch(0, Vector2(12, 12), true)
+	_push_touch(0, Vector2(12, 12), false)
+	_check("toucher réel hors bouton passe au conteneur suivant",
+		str(input_popup.call("current_phase")) == "closed" and input_state.containers == [-20])
+	var escape_event := InputEventKey.new()
+	escape_event.keycode = KEY_ESCAPE
+	escape_event.pressed = true
+	get_viewport().push_input(escape_event)
+	_check("Échap réel bloqué", str(input_popup.call("current_phase")) == "closed"
+		and bool(input_popup.call("is_active")))
+	var enter_event := InputEventKey.new()
+	enter_event.keycode = KEY_ENTER
+	enter_event.pressed = true
+	get_viewport().push_input(enter_event)
+	_check("Entrée réelle ouvre le conteneur", str(input_popup.call("current_phase")) == "opening")
+	input_popup.call("_process", CONTAINER_POPUP.OPEN_DURATION)
+	var joy_b := InputEventJoypadButton.new()
+	joy_b.button_index = JOY_BUTTON_B
+	joy_b.pressed = true
+	get_viewport().push_input(joy_b)
+	_check("manette B bloquée", str(input_popup.call("current_phase")) == "revealed"
+		and bool(input_popup.call("is_active")))
+	var joy_a := InputEventJoypadButton.new()
+	joy_a.button_index = JOY_BUTTON_A
+	joy_a.pressed = true
+	get_viewport().push_input(joy_a)
+	_check("manette A ferme après récupération", not bool(input_popup.call("is_active")))
+	input_host.queue_free()
+	await get_tree().process_frame
+
+	_start("popup conteneurs : rouvrir après PLUS TARD")
+	var reopen_state := ShipState.create_default()
+	reopen_state.port_size = ProgressRules.MAX_PORT_SIZE
+	reopen_state.containers = [-20]
+	var reopen_host := Control.new()
+	reopen_host.size = Vector2(App.STAGE_SIZE)
+	add_child(reopen_host)
+	var reopen_screen: Control = HANGAR_SCREEN.new()
+	reopen_screen.size = Vector2(App.STAGE_SIZE)
+	reopen_host.add_child(reopen_screen)
+	reopen_screen.call("setup", {"state": reopen_state,
+		"savePath": "user://container_popup_reopen_test.json"})
+	await get_tree().process_frame
+	var reopen_popup := reopen_screen.call("get_container_popup") as Control
+	_check("popup présent pour le conteneur en erreur", reopen_popup != null)
+	reopen_popup.call("_open")
+	reopen_popup.call("_process", CONTAINER_POPUP.OPEN_DURATION)
+	_check("port complet : phase erreur", str(reopen_popup.call("current_phase")) == "error")
+	reopen_popup.call("_continue")
+	await get_tree().process_frame
+	_check("PLUS TARD ferme le popup sans consommer",
+		reopen_screen.call("get_container_popup") == null and reopen_state.containers == [-20])
+	var reopen_overlay := reopen_screen.get("overlay") as HangarOverlay
+	reopen_overlay.call("_begin_press", HangarOverlay.CONTAINER_RECT.get_center())
+	reopen_overlay.call("_end_press", HangarOverlay.CONTAINER_RECT.get_center())
+	await get_tree().process_frame
+	var reopened := reopen_screen.call("get_container_popup") as Control
+	_check("le bouton CONTENEURS rouvre le popup", reopened != null
+		and bool(reopened.call("is_active")) and reopen_state.containers == [-20])
+	reopen_screen.queue_free()
+	reopen_host.queue_free()
+	await get_tree().process_frame
+
+	_start("popup conteneurs : blocage du hangar")
+	var modal_state := ShipState.create_default()
+	modal_state.containers = [-30]
+	var modal_host := Control.new()
+	modal_host.size = Vector2(App.STAGE_SIZE)
+	add_child(modal_host)
+	var modal_save := "user://container_popup_test.json"
+	var modal_save_abs := App.absolute_path(modal_save)
+	for suffix in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(modal_save_abs + suffix):
+			DirAccess.remove_absolute(modal_save_abs + suffix)
+	var modal_screen: Control = HANGAR_SCREEN.new()
+	modal_screen.size = Vector2(App.STAGE_SIZE)
+	modal_host.add_child(modal_screen)
+	# Laisser les transitions des tests précédents se terminer avant de mesurer
+	# le focus du popup : un autre écran ne doit pas voler le focus en plein test.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	modal_screen.call("setup", {"state": modal_state, "savePath": modal_save})
+	await get_tree().process_frame
+	var route_before_popup := Router.current_route
+	var modal_popup := modal_screen.call("get_container_popup") as Control
+	var modal_overlay := modal_screen.get("overlay") as HangarOverlay
+	_check("popup présent à l'entrée avec un conteneur",
+		modal_popup != null and modal_popup.get_parent() == modal_overlay)
+	_check("popup au-dessus du reste du hangar",
+		modal_popup != null and modal_popup.get_index() == modal_overlay.get_child_count() - 1
+		and modal_popup.z_index >= 50)
+	_check("overlay ne prend plus le focus", modal_overlay != null
+		and modal_overlay.focus_mode == Control.FOCUS_NONE)
+	_check("popup prend le focus", modal_popup != null and modal_popup.has_focus())
+	_check("retour bloqué par le popup", bool(modal_screen.call("handle_back"))
+		and Router.current_route == route_before_popup)
+	modal_screen.call("_on_shop_requested")
+	await get_tree().process_frame
+	_check("navigation boutique bloquée par le popup",
+		Router.current_route == route_before_popup)
+	modal_screen.call("_on_launch_requested")
+	await get_tree().process_frame
+	_check("lancement bloqué par le popup", Router.current_route == route_before_popup)
+	modal_popup.call("_open")
+	modal_popup.call("_process", CONTAINER_POPUP.OPEN_DURATION)
+	await get_tree().process_frame
+	_check("conteneur ouvert depuis le popup du hangar", modal_state.engineers == 4
+		and modal_state.containers.is_empty(), str(modal_state.containers))
+	var modal_saved := ShipState.new()
+	_check("ouverture sauvegardée par l'écran", modal_saved.load_from_file(modal_save)
+		and modal_saved.engineers == 4, modal_saved.error)
+	modal_popup.call("_continue")
+	await get_tree().process_frame
+	var tutorial_after_popup := modal_screen.get("_tutorial_overlay") as Control
+	var expected_overlay_focus := Control.FOCUS_NONE if tutorial_after_popup != null 		else Control.FOCUS_ALL
+	_check("popup retiré et focus rendu au hangar",
+		modal_screen.call("get_container_popup") == null
+		and modal_overlay.focus_mode == expected_overlay_focus,
+		"focus overlay=%d" % modal_overlay.focus_mode)
+	for suffix in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(modal_save_abs + suffix):
+			DirAccess.remove_absolute(modal_save_abs + suffix)
+	modal_screen.queue_free()
+	await get_tree().process_frame
+
+	_start("popup conteneurs : absent en mode rendu")
+	var preview_state := ShipState.create_default()
+	preview_state.containers = [-30]
+	var preview_screen: Control = HANGAR_SCREEN.new()
+	preview_screen.size = Vector2(App.STAGE_SIZE)
+	add_child(preview_screen)
+	preview_screen.call("setup", {"renderMode": true, "state": preview_state})
+	await get_tree().process_frame
+	_check("aucun popup en mode rendu", preview_screen.call("get_container_popup") == null
+		and preview_state.containers == [-30])
+	preview_screen.call("set_preview_state", preview_state, "")
+	_check("aucun popup en aperçu", preview_screen.call("get_container_popup") == null)
+	preview_screen.queue_free()
+	await get_tree().process_frame
 
 	_start("FAILLE : carte d'entrée")
 	var farm_events: Array = []
@@ -1601,11 +2067,12 @@ func _run() -> void:
 		_check("revente par glissement",
 			sell_state.get_module(sell_module.id) == null
 			and sell_state.crystals == sell_crystals + sell_refund)
+		var sold_text := DataStore.get_text("UI_HANGAR_SOLD") % sell_refund
 		_check("statut de revente affiché",
-			str(sell_overlay.get("_status_message")).contains("Vendu"))
+			str(sell_overlay.get("_status_message")) == sold_text)
 		var empty_status := sell_overlay.call("status_hint", null) as Dictionary
 		_check("statut de revente lisible sans sélection",
-			str(empty_status.get("text", "")).contains("Vendu"), str(empty_status))
+			str(empty_status.get("text", "")) == sold_text, str(empty_status))
 	var vital_cabin: ShipModule = null
 	for value in sell_state.get_ship_modules():
 		if (value as ShipModule).type_id == 0:
@@ -1628,8 +2095,7 @@ func _run() -> void:
 		_check("module vital : pas de montant",
 			not vital_hint.contains("+"), vital_hint)
 		_check("module vital : raison annoncée",
-			vital_hint.to_lower().contains("vaisseau")
-			or vital_hint.to_lower().contains("cabine"), vital_hint)
+			vital_hint == DataStore.get_text("UI_SHOP_ERR_NO_CABIN"), vital_hint)
 		var vital_before_click := sell_state.crystals
 		sell_overlay.call("_begin_press", HangarOverlay.SELL_RECT.get_center())
 		_check("module vital : cible de vente inactive",
@@ -1782,13 +2248,15 @@ func _run() -> void:
 	max_overlay.size = Vector2(App.STAGE_SIZE)
 	add_child(max_overlay)
 	max_overlay.set_state(max_state, "")
-	_check("bouton : MAX affiché", max_overlay.ship_upgrade_label() == "MAX",
+	_check("bouton : MAX affiché",
+		max_overlay.ship_upgrade_label() == DataStore.get_text("UI_HANGAR_MAX"),
 		max_overlay.ship_upgrade_label())
 	max_overlay.call("_begin_press", HangarOverlay.SHIP_UPGRADE_RECT.get_center())
 	max_overlay.call("_end_press", HangarOverlay.SHIP_UPGRADE_RECT.get_center())
 	_check("niveau maximal : message affiché",
 		max_state.ship_level == ShipState.MAX_SHIP_LEVEL
-		and str(max_overlay.status_hint(null).get("text", "")).contains("maximal"),
+		and str(max_overlay.status_hint(null).get("text", ""))
+			== DataStore.get_text("UI_HANGAR_ERR_UPGRADE_MAX"),
 		str(max_overlay.status_hint(null).get("text", "")))
 	max_overlay.set("_status_message", "")
 	var max_chip_point := HangarOverlay.SHIP_LEVEL_CLICK_RECT.get_center()
@@ -1811,11 +2279,12 @@ func _run() -> void:
 	add_child(level_overlay)
 	level_overlay.set_state(level_state, "")
 	_check("pastille : niveau 1 affiché",
-		level_overlay.ship_level_text() == "NIV. 1", level_overlay.ship_level_text())
+		level_overlay.ship_level_text() == DataStore.get_text("UI_HANGAR_LEVEL_SHORT") % 1,
+		level_overlay.ship_level_text())
 	_check("bouton : coût du niveau 2 affiché",
 		level_overlay.ship_upgrade_label() == "+80", level_overlay.ship_upgrade_label())
 	_check("bouton : libellé AMÉLIORER",
-		level_overlay.ship_upgrade_caption() == "AMÉLIORER",
+		level_overlay.ship_upgrade_caption() == DataStore.get_text("UI_HANGAR_UPGRADE"),
 		level_overlay.ship_upgrade_caption())
 	var caption_width := HangarAssets.font().get_string_size(
 		level_overlay.ship_upgrade_caption(), HORIZONTAL_ALIGNMENT_LEFT, -1,
@@ -1826,8 +2295,8 @@ func _run() -> void:
 	level_overlay.call("_update_hover", HangarOverlay.SHIP_UPGRADE_RECT.get_center())
 	var poor_hint := level_overlay.status_hint(null)
 	_check("bouton + : cristaux insuffisants au niveau 1",
-		str(poor_hint.get("text", "")).contains("Cristaux insuffisants")
-		and str(poor_hint.get("text", "")).contains("améliore le châssis de base"),
+		str(poor_hint.get("text", ""))
+			== DataStore.get_text("UI_HANGAR_UPGRADE_NO_CRYSTALS") % 80,
 		str(poor_hint.get("text", "")))
 	var refusal_hp := int((level_state.get_ship_modules()[0] as ShipModule).stat("HP", 0))
 	var upgrade_press := InputEventMouseButton.new()
@@ -1847,9 +2316,8 @@ func _run() -> void:
 	level_overlay.call("_update_hover", HangarOverlay.SHIP_UPGRADE_RECT.get_center())
 	var upgrade_hint := level_overlay.status_hint(null)
 	_check("bouton + : coût du niveau 2 annoncé",
-		str(upgrade_hint.get("text", "")).contains("Améliorer le vaisseau")
-		and str(upgrade_hint.get("text", "")).contains("80 cristaux")
-		and str(upgrade_hint.get("text", "")).contains("améliore le châssis de base"),
+		str(upgrade_hint.get("text", ""))
+			== DataStore.get_text("UI_HANGAR_UPGRADE_HINT") % [2, 80],
 		str(upgrade_hint.get("text", "")))
 	level_overlay.call("_gui_input", upgrade_press)
 	level_overlay.call("_gui_input", upgrade_release)
@@ -1939,15 +2407,16 @@ func _run() -> void:
 			- fposmod(HangarAssets.MODULE_ART_ROTATION, TAU)) < 0.01,
 		"rotation %.2f" % grabber_rotation)
 	_check("pastille : niveau 2 affiché",
-		level_overlay.ship_level_text() == "NIV. 2", level_overlay.ship_level_text())
+		level_overlay.ship_level_text() == DataStore.get_text("UI_HANGAR_LEVEL_SHORT") % 2,
+		level_overlay.ship_level_text())
 	_check("bouton : coût du niveau 3 affiché",
 		level_overlay.ship_upgrade_label() == "+140", level_overlay.ship_upgrade_label())
 	level_overlay.set("_status_message", "")
 	level_overlay.call("_update_hover", HangarOverlay.SHIP_LEVEL_RECT.get_center())
 	var level_hint := level_overlay.status_hint(null)
 	_check("pastille : règle expliquée",
-		str(level_hint.get("text", "")).contains("AMÉLIORER")
-		and str(level_hint.get("text", "")).contains("sans changer leur niveau"),
+		str(level_hint.get("text", ""))
+			== DataStore.get_text("UI_HANGAR_LEVEL_RULE_HINT") % [2, 140],
 		str(level_hint.get("text", "")))
 	var chip_state := ShipState.create_default(catalog)
 	chip_state.crystals = 80
@@ -2054,7 +2523,8 @@ func _run() -> void:
 	_check("bouton + : vaisseau niveau 3",
 		level_state.ship_level == 3, str(level_state.ship_level))
 	_check("bouton + : message de débit affiché",
-		str(paid_overlay.status_hint(null).get("text", "")).contains("-140 cristaux"),
+		str(paid_overlay.status_hint(null).get("text", ""))
+			== DataStore.get_text("UI_HANGAR_UPGRADE_DONE") % [3, 140],
 		str(paid_overlay.status_hint(null).get("text", "")))
 	paid_overlay.set_state(level_state, cabin_two.id if cabin_two != null else "")
 	_check("fiche niveau 3 : PV du module inchangés",
@@ -2085,7 +2555,8 @@ func _run() -> void:
 	add_child(badge_overlay)
 	badge_overlay.set_state(level_state, crafted.id)
 	_check("module fabriqué : badge FABRIQUÉ",
-		badge_overlay.module_badge_text(crafted) == "FABRIQUÉ",
+		badge_overlay.module_badge_text(crafted)
+			== DataStore.get_text("UI_HANGAR_BADGE_CRAFTED"),
 		badge_overlay.module_badge_text(crafted))
 	var exported_crafted_hp := -1
 	for raw in level_state.export_as3_ship().split("#"):
@@ -2120,7 +2591,8 @@ func _run() -> void:
 	_check("module à bouton hors échelle du vaisseau",
 		level_state.ship_level == 3 and nuke.level == 3)
 	_check("module à bouton : badge SPÉCIAL",
-		badge_overlay.module_badge_text(nuke) == "SPÉCIAL",
+		badge_overlay.module_badge_text(nuke)
+			== DataStore.get_text("UI_HANGAR_BADGE_SPECIAL"),
 		badge_overlay.module_badge_text(nuke))
 	var nuke_hp_three := int(nuke.stat("HP", 0))
 	var swap_store := level_state.add_module(15, 1, "store")
@@ -2465,7 +2937,8 @@ func _run() -> void:
 	if spy_weapon != null and not spy_weapon.id.is_empty():
 		var badge_text_found := false
 		for text_value in range_spy.texts:
-			if str(text_value).begins_with("PORTÉE "):
+			if str(text_value).begins_with(
+					DataStore.get_text("UI_HANGAR_STAT_RANGE") + " "):
 				badge_text_found = true
 		spy_ok = not badge_text_found
 	_check("anneau de portée renforcé sans pastille hors HUD", spy_ok \
@@ -2537,11 +3010,16 @@ func _run() -> void:
 		and spy.icons.has("crew") and spy.icons.has("rocket") and spy.icons.has("planet")
 		and spy.icons.has("crystal") and spy.icons.has("settings") and spy.icons.has("shop")
 		and spy.icons.has("map") and spy.icons.has("rift"), str(spy.icons))
-	_check("textes du HUD dessinés", spy.texts.has("CRISTAUX") and spy.texts.has("LANCER")
-		and spy.texts.has("VENDRE") and spy.texts.has("FAILLE")
-		and spy.texts.has("HORS CAMPAGNE") and spy.texts.has("CARBURANT")
-		and spy.texts.has("CAPACITÉ") and spy.texts.has("MODULES")
-		and spy.texts.has("VAISSEAU"), str(spy.texts))
+	_check("textes du HUD dessinés",
+		spy.texts.has(DataStore.get_text("UI_HANGAR_CRYSTALS"))
+		and spy.texts.has(DataStore.get_text("UI_HANGAR_LAUNCH"))
+		and spy.texts.has(DataStore.get_text("UI_HANGAR_SELL"))
+		and spy.texts.has(DataStore.get_text("UI_HANGAR_FARM_TITLE"))
+		and spy.texts.has(DataStore.get_text("UI_HANGAR_FARM_SUBTITLE"))
+		and spy.texts.has(DataStore.get_text("UI_HANGAR_FUEL"))
+		and spy.texts.has(DataStore.get_text("UI_HANGAR_CAPACITY"))
+		and spy.texts.has(DataStore.get_text("UI_HANGAR_MODULES"))
+		and spy.texts.has(DataStore.get_text("UI_HANGAR_SHIP")), str(spy.texts))
 	var spy_store_modules := spy_state.get_store_modules()
 	var spy_badges_ok := spy.level_badges.size() == spy_store_modules.size() \
 		and spy_store_modules.size() >= 2

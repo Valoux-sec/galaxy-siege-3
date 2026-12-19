@@ -57,8 +57,12 @@ func _apply_layout() -> void:
 		_base_close_rect.size)
 
 
+const FOCUS_KEY := "close"
+
 var mouse_position := Vector2.ZERO
 var _hover_close := false
+var _focus_visible := false
+var _stick_axes := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -67,6 +71,9 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(App.STAGE_SIZE)
 	size = Vector2(App.STAGE_SIZE)
 	apply_stage_layout(Vector2(App.STAGE_SIZE))
+	if not Engine.is_editor_hint() \
+			and not Localizer.language_changed.is_connected(_on_language_changed):
+		Localizer.language_changed.connect(_on_language_changed)
 	if is_inside_tree():
 		_grab_initial_focus.call_deferred()
 
@@ -77,33 +84,98 @@ func _grab_initial_focus() -> void:
 
 
 func _draw() -> void:
-	SKIN.draw(self, _hover_close, CLOSE_RECT, text_x)
+	SKIN.draw(self, _hover_close or (_focus_visible and FOCUS_KEY == "close"),
+		CLOSE_RECT, text_x)
+
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
+		_focus_visible = false
 		var motion := event as InputEventMouseMotion
 		mouse_position = motion.position
 		_set_hover(CLOSE_RECT.has_point(motion.position))
 		accept_event()
 	elif event is InputEventMouseButton:
+		_focus_visible = false
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index == MOUSE_BUTTON_LEFT and mouse.pressed \
 				and CLOSE_RECT.has_point(mouse.position):
-			Audio.play_sfx(2)
-			close_requested.emit()
+			_trigger_close()
 			accept_event()
 	elif event is InputEventScreenTouch:
+		_focus_visible = false
 		var touch := event as InputEventScreenTouch
 		if touch.pressed and CLOSE_RECT.has_point(touch.position):
-			Audio.play_sfx(2)
-			close_requested.emit()
+			_trigger_close()
 			accept_event()
 	elif event is InputEventKey:
 		var key := event as InputEventKey
-		if key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
-			close_requested.emit()
+		if key.pressed and not key.echo and _handle_key(key):
 			accept_event()
+	elif event is InputEventJoypadButton:
+		var button := event as InputEventJoypadButton
+		if button.pressed and _handle_joypad_button(button.button_index):
+			accept_event()
+	elif event is InputEventJoypadMotion:
+		if _handle_joypad_motion(event as InputEventJoypadMotion):
+			accept_event()
+
+
+func _handle_key(key: InputEventKey) -> bool:
+	if key.alt_pressed or key.ctrl_pressed or key.meta_pressed:
+		return false
+	match key.keycode:
+		KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			_focus_visible = true
+			_trigger_close()
+		KEY_LEFT, KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_TAB:
+			_focus_visible = true
+			_hover_close = false
+			Audio.play_sfx(3)
+			queue_redraw()
+		_:
+			return false
+	return true
+
+
+func _handle_joypad_button(button_index: int) -> bool:
+	match button_index:
+		JOY_BUTTON_A, JOY_BUTTON_B:
+			_focus_visible = true
+			_trigger_close()
+		JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP, \
+				JOY_BUTTON_DPAD_DOWN:
+			_focus_visible = true
+			_hover_close = false
+			Audio.play_sfx(3)
+			queue_redraw()
+		_:
+			return false
+	return true
+
+
+func _handle_joypad_motion(motion: InputEventJoypadMotion) -> bool:
+	if motion.axis == JOY_AXIS_LEFT_X:
+		_stick_axes.x = motion.axis_value
+	elif motion.axis == JOY_AXIS_LEFT_Y:
+		_stick_axes.y = motion.axis_value
+	else:
+		return false
+	if motion.axis_value != 0.0:
+		_focus_visible = true
+		_hover_close = false
+		queue_redraw()
+	return true
+
+
+func _trigger_close() -> void:
+	Audio.play_sfx(2)
+	close_requested.emit()
+
+
+func _on_language_changed(_language: String) -> void:
+	queue_redraw()
 
 
 func _set_hover(value: bool) -> void:

@@ -122,6 +122,16 @@ const JOYSTICK_ARC_POINTS := 24
 ## Zone du joystick fixe de l'original : utilisée par la souris et les tests
 ## qui appellent directement `set_pointer`. Le doigt, lui, pilote avec un
 ## joystick libre centré sur son point de contact.
+## Bouton pause du HUD (mêmes coins vifs que le bouton retour).
+const PAUSE_BUTTON_FILL := Color(0.06, 0.1, 0.16, 0.94)
+const PAUSE_BUTTON_FILL_HOVER := Color(0.1, 0.2, 0.28, 0.98)
+const PAUSE_BUTTON_FILL_PRESSED := Color(0.05, 0.12, 0.17, 0.98)
+const PAUSE_BUTTON_BORDER := Color(0.36, 0.86, 0.74, 0.7)
+const PAUSE_BUTTON_BORDER_HOVER := Color(0.55, 1.0, 0.86, 0.95)
+const PAUSE_BUTTON_GLOW := Color(0.32, 0.92, 0.76, 0.18)
+const PAUSE_BUTTON_ACCENT := Color(0.46, 0.96, 0.8, 0.92)
+const PAUSE_BUTTON_ICON := Color(0.84, 1.0, 0.94, 0.96)
+
 const JOYSTICK_TOUCH_X := 210.0
 const JOYSTICK_TOUCH_Y := 330.0
 
@@ -264,6 +274,11 @@ static func fuel_reserve_fill_rect(ratio: float) -> Rect2:
 
 static func back_rect() -> Rect2:
 	return UIGeometry.rect("gameHud", "BACK_RECT")
+
+
+static func pause_rect() -> Rect2:
+	## Bouton pause du HUD, à gauche du bouton retour.
+	return UIGeometry.rect("gameHud", "PAUSE_RECT")
 
 
 static func win_title_pos() -> Vector2:

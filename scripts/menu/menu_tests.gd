@@ -68,10 +68,11 @@ class DrawRecorder:
 			"color": modulate})
 ## Toutes les routes d'écran du jeu : une scène qui ne se construit plus
 ## (comme trophées avant sa réparation) doit faire échouer la suite.
-const ROUTES := ["loading", "main_menu", "trophies", "winroom", "craft",
-	"settings", "shop", "map", "details", "records"]
+const ROUTES := ["loading", "language_select", "main_menu", "trophies",
+	"winroom", "craft", "settings", "shop", "map", "details", "records"]
 const SCENES := {
 	"loading": "res://scenes/loading.tscn",
+	"language_select": "res://scenes/language_select.tscn",
 	"main_menu": "res://scenes/main_menu.tscn",
 	"trophies": "res://scenes/trophies.tscn",
 	"winroom": "res://scenes/winroom.tscn",
@@ -98,6 +99,7 @@ func run() -> Dictionary:
 	_test_routes()
 	_test_layout()
 	_test_loading_screen()
+	_test_language_select()
 	_test_main_menu()
 	_test_main_menu_navigation()
 	_test_main_menu_backdrop()
@@ -115,6 +117,7 @@ func run() -> Dictionary:
 	_test_ux_guide_model()
 	_test_ux_state_and_tutorial_flow()
 	_test_ux_screens()
+	_test_selection_complete()
 	_test_wide_screens()
 	_test_android_safe_area_screens()
 	_test_sharp_ui_corners()
@@ -931,6 +934,252 @@ func _test_loading_screen() -> void:
 	_end()
 
 
+func _test_language_select() -> void:
+	## Premier lancement : écran de choix avant le chargement et le tutoriel.
+	## Vérifie la détection d'absence de préférence, les trois boutons, la
+	## sélection souris/tactile/clavier/joypad, le focus visible peint, la
+	## persistance du choix et la navigation réelle vers l'écran de chargement.
+	_start("choix de langue")
+	var previous_language := Localizer.language
+	var previous_path := Localizer.settings_path
+	var previous_test_mode := App.test_mode
+	var temp_path := "user://language_select_test.json"
+	if FileAccess.file_exists(temp_path):
+		DirAccess.remove_absolute(temp_path)
+	Localizer._apply("default", false)
+	Localizer.settings_path = temp_path
+	_check("premier lancement : choix de langue demandé",
+		Localizer.needs_language_prompt(false, temp_path)
+		and not Localizer.has_stored_language(temp_path))
+	_check("mode test/rendu : pas de choix de langue",
+		not Localizer.needs_language_prompt(true, temp_path)
+		and not Localizer.needs_language_prompt(true, ""))
+	var bad_file := FileAccess.open(temp_path, FileAccess.WRITE)
+	if bad_file != null:
+		bad_file.store_string("{illisible")
+		bad_file.close()
+	_check("preference illisible : choix redemandé",
+		Localizer.needs_language_prompt(false, temp_path))
+	var unknown_file := FileAccess.open(temp_path, FileAccess.WRITE)
+	if unknown_file != null:
+		unknown_file.store_string("{\"language\":\"de\"}\n")
+		unknown_file.close()
+	_check("langue inconnue : choix redemandé",
+		Localizer.needs_language_prompt(false, temp_path))
+	App.test_mode = false
+	var stored := Localizer.select_language("fr", true)
+	App.test_mode = previous_test_mode
+	_check("choix persisté : langue enregistrée",
+		stored and FileAccess.file_exists(temp_path)
+		and Localizer.read_stored_language(temp_path) == "fr"
+		and Localizer.has_stored_language(temp_path)
+		and not Localizer.needs_language_prompt(false, temp_path))
+	var state := ShipState.create_default()
+	var screen := _instantiate("language_select", state)
+	if screen == null:
+		_check("écran de langue construit", false)
+		Localizer.settings_path = previous_path
+		Localizer._apply(previous_language, false)
+		DirAccess.remove_absolute(temp_path)
+		_end()
+		return
+	var rects: Dictionary = screen.call("button_rects")
+	var rects_ok: bool = rects.size() == 3 and rects.has("en") and rects.has("fr") \
+		and rects.has("ru")
+	if rects_ok:
+		var en_rect: Rect2 = rects["en"]
+		var fr_rect: Rect2 = rects["fr"]
+		var ru_rect: Rect2 = rects["ru"]
+		var stage := Vector2(App.STAGE_SIZE)
+		rects_ok = en_rect.size.x > 40.0 and en_rect.size.y > 30.0 \
+			and not en_rect.intersects(fr_rect) and not fr_rect.intersects(ru_rect) \
+			and Rect2(Vector2.ZERO, stage).encloses(en_rect) \
+			and Rect2(Vector2.ZERO, stage).encloses(fr_rect) \
+			and Rect2(Vector2.ZERO, stage).encloses(ru_rect) \
+			and str(screen.call("_key_at", en_rect.get_center())) == "en" \
+			and str(screen.call("_key_at", fr_rect.get_center())) == "fr" \
+			and str(screen.call("_key_at", ru_rect.get_center())) == "ru"
+		_check("trois boutons de langue cliquables et bornés", rects_ok, str(rects))
+	else:
+		_check("trois boutons de langue cliquables et bornés", false, str(rects))
+	_check("libellés natifs des trois langues",
+		DataStore.get_text("UI_LANG_EN") == "English"
+		and DataStore.get_text("UI_LANG_FR") == "Français"
+		and DataStore.get_text("UI_LANG_RU") == "Русский"
+		and not str(DataStore.get_text("UI_LANG_TITLE")).is_empty()
+		and not str(DataStore.get_text("UI_LANG_SUBTITLE")).is_empty()
+		and not str(DataStore.get_text("UI_LANG_HINT")).is_empty())
+	_check("focus initial sur la langue active", str(screen.get("_focus_key")) == "fr")
+	screen.size = Vector2(2400, 1080)
+	screen.call("_refresh_layout")
+	var wide_stage: Vector2 = screen.get("stage_size")
+	var wide_rects: Dictionary = screen.call("button_rects")
+	var wide_ok := is_equal_approx(wide_stage.x, 2400.0 / 2.25) \
+		and is_equal_approx(wide_stage.y, 480.0) \
+		and Rect2(Vector2.ZERO, wide_stage).encloses(wide_rects["en"] as Rect2) \
+		and Rect2(Vector2.ZERO, wide_stage).encloses(wide_rects["ru"] as Rect2)
+	_check("mobile 20:9 : panneau et boutons dans le cadre étendu", wide_ok,
+		"%s / %s" % [wide_stage, wide_rects])
+	screen.size = Vector2(App.STAGE_SIZE)
+	screen.call("_refresh_layout")
+	var chosen: Array = []
+	screen.connect("language_chosen", func(value: String) -> void: chosen.append(value))
+	Localizer._apply("default", false)
+	var fr_center: Vector2 = (screen.call("button_rects") as Dictionary)["fr"].get_center()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = fr_center
+	screen.call("_gui_input", press)
+	var release := press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	screen.call("_gui_input", release)
+	_check("sélection souris : français appliqué",
+		Localizer.language == "fr" and chosen == ["fr"] and _signals_ok(screen),
+		"%s / %s" % [Localizer.language, str(chosen)])
+	_check("sélection souris : tutoriel et accueil en français",
+		DataStore.get_text("UI_LANG_TITLE") == "CHOISISSEZ VOTRE LANGUE"
+		and DataStore.get_text("UI_SHOP_TITLE") == "BOUTIQUE")
+	Localizer._apply("default", false)
+	var ru_center: Vector2 = (screen.call("button_rects") as Dictionary)["ru"].get_center()
+	var touch_down := InputEventScreenTouch.new()
+	touch_down.index = 0
+	touch_down.pressed = true
+	touch_down.position = ru_center
+	screen.call("_gui_input", touch_down)
+	var touch_up := InputEventScreenTouch.new()
+	touch_up.index = 0
+	touch_up.pressed = false
+	touch_up.position = ru_center
+	screen.call("_gui_input", touch_up)
+	_check("sélection tactile : russe appliqué",
+		Localizer.language == "ru" and chosen == ["fr", "ru"],
+		"%s / %s" % [Localizer.language, str(chosen)])
+	screen.set("_touch_active", false)
+	Localizer._apply("default", false)
+	screen.set("_focus_key", "en")
+	var key_right := InputEventKey.new()
+	key_right.keycode = KEY_RIGHT
+	key_right.pressed = true
+	screen.call("_gui_input", key_right)
+	var key_enter := InputEventKey.new()
+	key_enter.keycode = KEY_ENTER
+	key_enter.pressed = true
+	screen.call("_gui_input", key_enter)
+	_check("sélection clavier : flèche puis Entrée applique français",
+		Localizer.language == "fr" and str(screen.get("_focus_key")) == "fr")
+	Localizer._apply("default", false)
+	screen.set("_focus_key", "en")
+	var key_tab := InputEventKey.new()
+	key_tab.keycode = KEY_TAB
+	key_tab.shift_pressed = true
+	key_tab.pressed = true
+	screen.call("_gui_input", key_tab)
+	_check("clavier : Maj+Tab boucle le focus", str(screen.get("_focus_key")) == "ru")
+	var key_space := InputEventKey.new()
+	key_space.keycode = KEY_SPACE
+	key_space.pressed = true
+	screen.call("_gui_input", key_space)
+	_check("clavier : Espace valide le focus",
+		Localizer.language == "ru" and str(screen.get("_focus_key")) == "ru")
+	Localizer._apply("default", false)
+	screen.set("_focus_key", "en")
+	var pad_right := InputEventJoypadButton.new()
+	pad_right.button_index = JOY_BUTTON_DPAD_RIGHT
+	pad_right.pressed = true
+	screen.call("_gui_input", pad_right)
+	_check("joypad : croix droite déplace le focus",
+		str(screen.get("_focus_key")) == "fr")
+	var pad_a := InputEventJoypadButton.new()
+	pad_a.button_index = JOY_BUTTON_A
+	pad_a.pressed = true
+	screen.call("_gui_input", pad_a)
+	_check("joypad : A valide le focus",
+		Localizer.language == "fr" and str(screen.get("_focus_key")) == "fr")
+	Localizer._apply("default", false)
+	screen.set("_focus_key", "en")
+	var motion := InputEventJoypadMotion.new()
+	motion.axis = JOY_AXIS_LEFT_X
+	motion.axis_value = 1.0
+	screen.call("_gui_input", motion)
+	_check("joypad : stick gauche déplace le focus",
+		str(screen.get("_focus_key")) == "fr")
+	var motion_release := InputEventJoypadMotion.new()
+	motion_release.axis = JOY_AXIS_LEFT_X
+	motion_release.axis_value = 0.0
+	screen.call("_gui_input", motion_release)
+	var mouse_move := InputEventMouseMotion.new()
+	mouse_move.position = en_center_for(screen)
+	screen.call("_gui_input", mouse_move)
+	_check("souris : survol met à jour focus et survol",
+		str(screen.get("_hover_key")) == "en" \
+		and str(screen.get("_focus_key")) == "en")
+	_check("choix invalide refusé", not bool(screen.call("choose_language", "de")) \
+		and Localizer.language == "default")
+	_check("Retour laisse quitter le premier écran",
+		not bool(screen.call("handle_back")))
+	_check("mode rendu : choix sans navigation",
+		bool(screen.call("choose_language", "fr"))
+		and Localizer.language == "fr")
+	_release(screen)
+	# Navigation réelle : le choix ouvre l'écran de chargement (avant le menu
+	# et le tutoriel), avec la langue choisie déjà active.
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		Localizer._apply("default", false)
+		var host := Control.new()
+		host.name = "LanguageRouterHost"
+		host.size = Vector2(1280, 720)
+		tree.root.add_child(host)
+		var saved_host = Router.get("_host")
+		var saved_route: String = Router.current_route
+		var saved_screen: Node = Router.current_screen
+		var saved_history: Array[String] = Router.history.duplicate()
+		var saved_transition = Router.get("_transition")
+		var saved_token: int = int(Router.get("_transition_token"))
+		Router.set_host(host)
+		Router.current_route = ""
+		Router.current_screen = null
+		Router.history.clear()
+		var routed := Router.goto("language_select")
+		var routed_screen := Router.current_screen
+		var nav_ok: bool = routed and routed_screen != null
+		if nav_ok:
+						nav_ok = (bool(routed_screen.call("choose_language", "fr"))
+				and Router.current_route == "loading"
+				and Localizer.language == "fr"
+				and UX_TEXTS.t("UX_TUT_NEXT") == "SUIVANT")
+		_check("premier lancement : choix puis chargement en français", nav_ok,
+			"route=%s langue=%s" % [Router.current_route, Localizer.language])
+		if Router.current_screen != null and Router.current_screen != saved_screen:
+			var parent := Router.current_screen.get_parent()
+			if parent != null:
+				parent.remove_child(Router.current_screen)
+			Router.current_screen.queue_free()
+		Router.set_host(saved_host)
+		Router.current_route = saved_route
+		Router.current_screen = saved_screen
+		Router.history.clear()
+		for route in saved_history:
+			Router.history.append(route)
+		Router.set("_transition", saved_transition)
+		Router.set("_transition_token", saved_token)
+		host.free()
+	Localizer.settings_path = previous_path
+	Localizer._apply(previous_language, false)
+	if FileAccess.file_exists(temp_path):
+		DirAccess.remove_absolute(temp_path)
+	_end()
+
+
+func en_center_for(screen: Node) -> Vector2:
+	return ((screen.call("button_rects") as Dictionary)["en"] as Rect2).get_center()
+
+
+func _signals_ok(screen: Node) -> bool:
+	return screen.get("_focus_key") == "fr"
+
+
 func _mount_loading(tree: SceneTree) -> Dictionary:
 	## Reproduit la hiérarchie réelle `Main > ScreenHost > LoadingScreen`, avec
 	## des parents STOP comme dans `scenes/main.tscn`.
@@ -1344,7 +1593,8 @@ func _test_craft() -> void:
 			and preview.level == 1)
 		var description: Array = overlay.call("description_lines")
 		_check("recharge dans la description", description.size() == 5
-			and description.has("Recharge : 1.50 s"), str(description))
+			and description.has(DataStore.get_text("UI_CRAFT_DESC_RELOAD") % 1.5),
+			str(description))
 		var count := state.get_store_modules().size()
 		var result: Dictionary = overlay.call("craft")
 		_check("fabrication acceptée", bool(result.get("ok", false)))
@@ -1795,6 +2045,14 @@ func _test_localization() -> void:
 		complete and markers_ok, ", ".join(details.slice(0, 5)))
 	var sources := [
 		"res://scripts/autoload/data_store.gd",
+		"res://scripts/menu/language_select_screen.gd",
+		"res://scripts/menu/main_menu_screen.gd",
+		"res://scripts/menu/details_skin.gd",
+		"res://scripts/game/game_win_panel_layout.gd",
+		"res://scripts/hangar/hangar_overlay.gd",
+		"res://scripts/ship/ship_stats.gd",
+		"res://scripts/craft/craft_overlay.gd",
+		"res://scripts/craft/craft_skin.gd",
 		"res://scripts/shop/shop_overlay.gd",
 		"res://scripts/shop/shop_skin.gd",
 		"res://scripts/menu/records_geometry.gd",
@@ -1866,7 +2124,8 @@ const GAME_HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
 const FARM_BOSS_ATTACK := preload("res://scripts/game/farm_boss_attack.gd")
 const AUDIT_SCREEN_RECT := Rect2(0.0, 0.0, 820.0, 480.0)
 const AUDIT_SCREENS := ["boutique", "records", "menu", "trophees", "victoire", "hud",
-	"faille_hud", "faille_boss", "faille_fin", "portail", "pause"]
+	"faille_hud", "faille_boss", "faille_fin", "portail", "pause", "langue",
+	"atelier", "details", "hangar"]
 
 
 func _test_localized_screen_layout() -> void:
@@ -2086,7 +2345,328 @@ func _audit_localized_screens() -> Dictionary:
 	_audit_faille_end(result)
 	_audit_farm_portal(result)
 	_audit_pause(result)
+	_audit_language_select(result)
+	_audit_craft_overlay(result)
+	_audit_details_error(result)
+	_audit_hangar(result)
 	return result
+
+
+func _audit_language_select(result: Dictionary) -> void:
+	var state := ShipState.create_default()
+	var screen := _instantiate("language_select", state)
+	if screen == null:
+		_audit_fail(result, "langue", "scène de langue absente")
+		return
+	var canvas = _audit_new("langue")
+	screen.set("draw_target", canvas)
+	screen.call("_draw")
+	screen.set("draw_target", null)
+	_audit_record(result, "langue", canvas)
+	_release(screen)
+
+
+func _audit_craft_overlay(result: Dictionary) -> void:
+	var state := _audit_state()
+	state.engineers = 4
+	state.crystals_r = 2
+	state.crystals_g = 2
+	state.crystals_b = 2
+	var overlay = CraftOverlay.new()
+	overlay.size = Vector2(App.STAGE_SIZE)
+	overlay.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	overlay.set_state(state)
+	overlay.add("R")
+	overlay.add("G")
+	overlay.add("B")
+	var skin := preload("res://scripts/craft/craft_skin.gd")
+	var craft_geom := preload("res://scripts/craft/craft_geometry.gd")
+	var shadow_alphas: Array = [0.95, craft_geom.COUNTER_ALPHA_ALERT,
+		craft_geom.COUNTER_ALPHA_IDLE]
+	var canvas = _audit_new("atelier/description")
+	_audit_ignore_craft_shadows(canvas, craft_geom, shadow_alphas)
+	skin.draw(canvas, state, overlay.preview_module(),
+		overlay.call("_remaining_values"), overlay.call("_allocated_values"),
+		overlay.total(), 0.0, overlay.call("_error_text"),
+		overlay.get("_fly_texts"), "", Vector2.ZERO, Vector2.ZERO, Rect2())
+	_audit_record(result, "atelier", canvas)
+	var craft_result: Dictionary = overlay.craft()
+	var success = _audit_new("atelier/succes")
+	_audit_ignore_craft_shadows(success, craft_geom, shadow_alphas)
+	skin.draw(success, overlay.state, overlay.preview_module(),
+		overlay.call("_remaining_values"), overlay.call("_allocated_values"),
+		overlay.total(), 0.0, overlay.call("_error_text"),
+		overlay.get("_fly_texts"), "", Vector2.ZERO, Vector2.ZERO, Rect2())
+	_audit_record(result, "atelier", success)
+	if not bool(craft_result.get("ok", false)):
+		_audit_fail(result, "atelier", "fabrication d'audit refusée")
+	overlay.get("_fly_texts").clear()
+	overlay.call("_activate", "shop:G")
+	var unavailable = _audit_new("atelier/boutique")
+	_audit_ignore_craft_shadows(unavailable, craft_geom, shadow_alphas)
+	skin.draw(unavailable, overlay.state, overlay.preview_module(),
+		overlay.call("_remaining_values"), overlay.call("_allocated_values"),
+		overlay.total(), 0.0, overlay.call("_error_text"),
+		overlay.get("_fly_texts"), "", Vector2.ZERO, Vector2.ZERO, Rect2())
+	_audit_record(result, "atelier", unavailable)
+	overlay.free()
+
+
+func _audit_ignore_craft_shadows(canvas, craft_geom, alphas: Array) -> void:
+	for alpha in alphas:
+		canvas.ignore_color(Color(craft_geom.COUNTER_SHADOW.r, craft_geom.COUNTER_SHADOW.g,
+			craft_geom.COUNTER_SHADOW.b, craft_geom.COUNTER_SHADOW.a * float(alpha)))
+	canvas.ignore_color(craft_geom.FLY_SHADOW)
+
+
+func _audit_details_error(result: Dictionary) -> void:
+	var skin := preload("res://scripts/menu/details_skin.gd")
+	var canvas = _audit_new("details")
+	skin.draw(canvas, {
+		"ok": false,
+		"error": "base d'ennemis indisponible",
+		"name": "Kepler",
+		"danger": 2,
+		"video": "vid_01",
+		"pilots": 0,
+		"engineers": 0,
+	}, "", DETAILS_GEOMETRY.back_rect(), DETAILS_GEOMETRY.icon_rect())
+	_audit_record(result, "details", canvas)
+	# Aperçu éditeur du panneau de victoire (mêmes textes que le jeu).
+	var preview_script := preload("res://scripts/game/game_win_panel_layout.gd")
+	var preview = preview_script.new()
+	preview.size = Vector2(App.STAGE_SIZE)
+	var win_canvas = _audit_new("victoire_editeur")
+	preview.draw_target = win_canvas
+	preview.call("_draw")
+	preview.draw_target = null
+	preview.free()
+	_audit_record(result, "victoire", win_canvas)
+
+
+func _audit_hangar(result: Dictionary) -> void:
+	## HUD du hangar : dessine les textes par les vrais peintres (`_hud_text`,
+	## `_draw_panel`) dans le canevas strict, dans les trois langues. Chaque
+	## catégorie a son canevas pour isoler les collisions utiles.
+	var overlay = HangarOverlay.new()
+	overlay.size = Vector2(App.STAGE_SIZE)
+	overlay.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	var state := _audit_state()
+	state.engineers = 4
+	state.crystals = 100
+	state.containers.append(0)
+	overlay.set_state(state, "")
+	var canvas = _audit_new("hangar/hud")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_top_bar")
+	overlay.call("_draw_controls")
+	overlay.call("_draw_containers")
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	# Résumé du vaisseau sans sélection : DPS, puissance, résistance, bouclier,
+	# vitesse et autonomie doivent tenir dans la fiche dans les trois langues.
+	overlay.set_state(state, "")
+	canvas = _audit_new("hangar/resume")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_description")
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	# Bouton et pastille au niveau maximal.
+	var max_state := _audit_state()
+	max_state.engineers = 4
+	max_state.ship_level = ShipState.MAX_SHIP_LEVEL
+	overlay.set_state(max_state, "")
+	canvas = _audit_new("hangar/max")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_top_bar")
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	# Stock vide et stock rempli.
+	var empty_overlay = HangarOverlay.new()
+	empty_overlay.size = Vector2(App.STAGE_SIZE)
+	empty_overlay.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	empty_overlay.set_state(ShipState.new(ModuleCatalog.new()), "")
+	canvas = _audit_new("hangar/stock-vide")
+	empty_overlay.call("_draw_stock_panel", canvas)
+	_audit_record(result, "hangar", canvas)
+	empty_overlay.free()
+	canvas = _audit_new("hangar/stock")
+	overlay.call("_draw_stock_panel", canvas)
+	_audit_record(result, "hangar", canvas)
+	# Sans état : consigne de retrait et vente de base.
+	overlay.set_state(null, "")
+	canvas = _audit_new("hangar/sans-etat")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_description")
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	# Fiches des modules : stats, badges, revente et blocage.
+	var select_state := _audit_state()
+	select_state.engineers = 4
+	select_state.crystals = 100
+	for value in select_state.get_store_modules():
+		if (value as ShipModule).type_id == 10:
+			select_state.place_from_store((value as ShipModule).id, Vector2i(3, 2))
+			break
+	var crafted := select_state.add_module(50, 2, "store", Vector2i(-1, -1), 0,
+		{"R": 1, "G": 1, "B": 1})
+	var special := select_state.add_module(55, 2, "store")
+	var candidates: Array = []
+	for value in select_state.get_ship_modules():
+		candidates.append(value)
+	for value in select_state.get_store_modules():
+		candidates.append(value)
+	if crafted != null:
+		candidates.append(crafted)
+	if special != null:
+		candidates.append(special)
+	var seen_types := {}
+	for value in candidates:
+		var module := value as ShipModule
+		if module == null or seen_types.has(module.type_id):
+			continue
+		seen_types[module.type_id] = true
+		overlay.set_state(select_state, module.id)
+		canvas = _audit_new("hangar/module")
+		overlay.set("draw_target", canvas)
+		overlay.call("_draw_description")
+		overlay.set("draw_target", null)
+		_audit_record(result, "hangar", canvas)
+	# Revente autorisée et glissement vers VENDRE.
+	var sellable: ShipModule = null
+	for value in select_state.get_ship_modules():
+		var module := value as ShipModule
+		if module != null and bool(select_state.sell_preview(module.id).get("ok", false)):
+			sellable = module
+			break
+	if sellable != null:
+		overlay.set_state(select_state, sellable.id)
+		overlay.set("drag_id", sellable.id)
+		overlay.set("drag_position", HangarOverlay.SELL_RECT.get_center())
+		canvas = _audit_new("hangar/revente")
+		overlay.set("draw_target", canvas)
+		overlay.call("_draw_sell_target", sellable, select_state.sell_preview(sellable.id))
+		overlay.set("draw_target", null)
+		_audit_record(result, "hangar", canvas)
+		overlay.set_state(select_state, "")
+	# Statuts, aides et erreurs : chaque message passe par la vraie ligne basse.
+	var status_cases: Array = [
+		"UI_HANGAR_INSTALLED", "UI_HANGAR_MOVED", "UI_HANGAR_MOVED_TO_STORE",
+		"UI_HANGAR_SWAPPED", "UI_HANGAR_REMOVED", "UI_HANGAR_SELL_IMPOSSIBLE",
+		"UI_HANGAR_REMOVE_IMPOSSIBLE", "UI_HANGAR_PLACEMENT_IMPOSSIBLE",
+		"UI_HANGAR_OPEN_IMPOSSIBLE", "UI_HANGAR_UPGRADE_IMPOSSIBLE",
+		"UI_HANGAR_CONTAINER_EMPTY", "UI_HANGAR_PORT_FULL",
+		"UI_HANGAR_NO_UPGRADE", "UI_HANGAR_ERR_NOT_FOUND",
+		"UI_HANGAR_ERR_ALREADY_ON_SHIP", "UI_HANGAR_ALREADY_IN_STOCK",
+		"UI_HANGAR_ERR_SAME", "UI_HANGAR_ERR_BOTH_IN_STORE",
+		"UI_HANGAR_ERR_INVALID_SLOT", "UI_HANGAR_ERR_INVALID_SHIP",
+		"UI_HANGAR_ERR_ROTATION", "UI_HANGAR_ERR_ORIENTATION",
+		"UI_HANGAR_ERR_FOOTPRINT", "UI_HANGAR_ERR_OUTSIDE",
+		"UI_HANGAR_ERR_OCCUPIED", "UI_HANGAR_ERR_EMPTY_ID",
+		"UI_HANGAR_ERR_NOT_ON_GRID", "UI_HANGAR_ERR_MODULE_IMPOSSIBLE",
+		"UI_HANGAR_ERR_UPGRADE_MAX",
+	]
+	for key in status_cases:
+		_audit_hangar_status(result, overlay, key,
+			DataStore.get_text(key, "default"))
+	var formatted_cases: Array = [
+		["UI_HANGAR_SOLD", [12]],
+		["UI_HANGAR_LAB_UNLOCKED", [4]],
+		["UI_HANGAR_UPGRADE_DONE", [2, 80]],
+		["UI_HANGAR_CONTAINER_MODULE", [12, 2]],
+		["UI_HANGAR_CONTAINER_PORT", [24]],
+		["UI_HANGAR_CONTAINER_ENGINEER", [5]],
+		["UI_HANGAR_CONTAINER_OPENED", ["module"]],
+		["UI_HANGAR_ERR_LOCKED", [24]],
+		["UI_HANGAR_ERR_UPGRADE_CRYSTALS", [80]],
+		["UI_HANGAR_UPGRADE_HINT", [1, 80]],
+		["UI_HANGAR_UPGRADE_NO_CRYSTALS", [80]],
+		["UI_HANGAR_LEVEL_RULE_HINT", [1, 80]],
+		["UI_HANGAR_UPGRADE_MAX_HINT", [10]],
+		["UI_HANGAR_LEVEL_MAX_HINT", [10]],
+		["UI_HANGAR_UPGRADE_CTA_HINT", [80]],
+		["UI_HANGAR_HINT_DRAG_SELL", [12]],
+	]
+	# Conseils de construction : les cinq messages passent par la vraie ligne basse.
+	for advice_key in ["UI_ADVICE_NO_WEAPON", "UI_ADVICE_LOW_DPS", "UI_ADVICE_NO_SHIELD",
+			"UI_ADVICE_LOW_FUEL", "UI_ADVICE_SYNERGY"]:
+		_audit_hangar_status(result, overlay, advice_key,
+			DataStore.get_text(advice_key, "default"))
+	for entry in formatted_cases:
+		var item: Array = entry
+		_audit_hangar_status(result, overlay, str(item[0]),
+			DataStore.get_text(str(item[0]), "default") % item[1])
+	# Synergies de placement : les trois couples nom + description passent par
+	# la vraie ligne basse, avec le format localisé à deux marqueurs.
+	var synergy_keys: Array = [
+		["UI_SYNERGY_FOCUSED_FIRE", "UI_SYNERGY_FOCUSED_FIRE_DESC"],
+		["UI_SYNERGY_REACTOR_LINK", "UI_SYNERGY_REACTOR_LINK_DESC"],
+		["UI_SYNERGY_SHIELD_NET", "UI_SYNERGY_SHIELD_NET_DESC"],
+	]
+	for pair in synergy_keys:
+		var names: Array = pair
+		var name_text := DataStore.get_text(str(names[0]), "default")
+		var desc_text := DataStore.get_text(str(names[1]), "default")
+		_audit_hangar_status(result, overlay, str(names[0]),
+			DataStore.get_text("UI_HANGAR_SYNERGY_STATUS", "default") % [name_text, desc_text])
+	# Configuration réelle avec synergies : le résumé et la fiche doivent tenir.
+	var synergy_state := _audit_state()
+	var extra_fuel := synergy_state.add_module(5, 1, "store")
+	var rifle_a := synergy_state.add_module(10, 1, "store")
+	var rifle_b := synergy_state.add_module(10, 1, "store")
+	var shield_a := synergy_state.add_module(20, 1, "store")
+	var shield_b := synergy_state.add_module(20, 1, "store")
+	if extra_fuel != null:
+		synergy_state.place_from_store(extra_fuel.id, Vector2i(2, 3), 0)
+	if rifle_a != null:
+		synergy_state.place_from_store(rifle_a.id, Vector2i(3, 3), 0)
+	if rifle_b != null:
+		synergy_state.place_from_store(rifle_b.id, Vector2i(3, 2), 0)
+	if shield_a != null:
+		synergy_state.place_from_store(shield_a.id, Vector2i(5, 2), 0)
+	if shield_b != null:
+		synergy_state.place_from_store(shield_b.id, Vector2i(5, 3), 0)
+	overlay.set_state(synergy_state, "")
+	canvas = _audit_new("hangar/synergies")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_ship_summary", canvas)
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	if rifle_a != null:
+		overlay.set_state(synergy_state, rifle_a.id)
+		canvas = _audit_new("hangar/synergie-module")
+		overlay.set("draw_target", canvas)
+		overlay.call("_draw_description")
+		overlay.set("draw_target", null)
+		_audit_record(result, "hangar", canvas)
+	# Emplacement interdit pendant un glissement réel vers une case verrouillée.
+	var forbidden_module: ShipModule = null
+	for value in synergy_state.get_store_modules():
+		forbidden_module = value as ShipModule
+		if forbidden_module != null:
+			break
+	if forbidden_module != null:
+		overlay.set_state(synergy_state, "")
+		overlay.set("drag_id", forbidden_module.id)
+		overlay.set("drag_position", overlay.call("cell_center", Vector2i(0, 0)))
+		canvas = _audit_new("hangar/apercu-interdit")
+		overlay.set("draw_target", canvas)
+		overlay.call("_draw_description_hint", forbidden_module)
+		overlay.set("draw_target", null)
+		_audit_record(result, "hangar", canvas)
+		overlay.set("drag_id", "")
+	overlay.free()
+
+
+func _audit_hangar_status(result: Dictionary, overlay, key: String,
+		text: String) -> void:
+	overlay.set("_status_message", text)
+	overlay.set("_status_error", true)
+	var canvas = _audit_new("hangar/%s" % key)
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_description_hint", null)
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
 
 
 func _audit_shop(result: Dictionary) -> void:
@@ -2333,6 +2913,12 @@ func _audit_menu(result: Dictionary) -> void:
 	MAIN_MENU_SKIN.draw(canvas, state, "", "",
 		overlay.call("_all_rects"), overlay.get("stage_size"))
 	_audit_record(result, "menu", canvas)
+	var notice = _audit_new("menu/notice")
+	notice.ignore_color(MAIN_MENU_GEOMETRY.LOGO_SHADOW_COLOR)
+	MAIN_MENU_SKIN.draw(notice, state, "",
+		DataStore.get_text("UI_MENU_SAVE_CORRUPT", "default"),
+		overlay.call("_all_rects"), overlay.get("stage_size"))
+	_audit_record(result, "menu", notice)
 	_release(screen)
 
 
@@ -2724,6 +3310,50 @@ func _audit_pause(result: Dictionary) -> void:
 		entry["texts"].append(title.text)
 		entry["texts"].append(resume.text)
 		entry["texts"].append(quit.text)
+		var section: Label = screen.get("_pause_touch_section")
+		var touch_buttons: Dictionary = screen.get("_pause_touch_buttons")
+		if section == null or touch_buttons.size() != 9:
+			entry["errors"].append("pause : réglages tactiles incomplets (mode %s)" % str(farm_mode))
+			screen.free()
+			continue
+		entry["texts"].append(section.text)
+		var extra_controls: Array = [section]
+		for setting in screen.PAUSE_TOUCH_SETTINGS:
+			var touch_button := touch_buttons.get(setting) as Button
+			if touch_button == null:
+				entry["errors"].append("pause : bouton tactile « %s » absent (mode %s)" % [
+					str(setting), str(farm_mode)])
+				continue
+			entry["texts"].append(touch_button.text)
+			extra_controls.append(touch_button)
+		# Variante opposée : couvre les libellés FIXE, GAUCHER, MILIEU,
+		# EFFETS RÉDUITS et les valeurs formatées dans les trois langues.
+		var controller := GameController.new()
+		screen.set("controller", controller)
+		controller.apply_touch_settings({"touchMode": "fixed", "leftHanded": true,
+			"anchorSlot": 1, "scale": 1.2, "opacity": 0.4, "sensitivity": 0.7,
+			"effectsQuality": "low", "fpsCap": 30, "haptics": false})
+		screen.call("_refresh_pause_text")
+		entry["texts"].append(section.text)
+		for setting in screen.PAUSE_TOUCH_SETTINGS:
+			var variant_button := touch_buttons.get(setting) as Button
+			if variant_button != null:
+				entry["texts"].append(variant_button.text)
+		# Variante graphismes moyens : couvre le libellé intermédiaire.
+		controller.apply_touch_settings({"effectsQuality": "medium", "fpsCap": 60})
+		screen.call("_refresh_pause_text")
+		for setting in screen.PAUSE_TOUCH_SETTINGS:
+			var medium_button := touch_buttons.get(setting) as Button
+			if medium_button != null:
+				entry["texts"].append(medium_button.text)
+		# Variante dynamique : couvre le troisième libellé de mode.
+		controller.apply_touch_settings({"touchMode": "dynamic"})
+		screen.call("_refresh_pause_text")
+		for setting in screen.PAUSE_TOUCH_SETTINGS:
+			var dynamic_button := touch_buttons.get(setting) as Button
+			if dynamic_button != null:
+				entry["texts"].append(dynamic_button.text)
+		screen.set("controller", null)
 		var box := title.get_parent() as VBoxContainer
 		var panel := box.get_parent() as PanelContainer if box != null else null
 		if panel == null or box == null:
@@ -2742,7 +3372,7 @@ func _audit_pause(result: Dictionary) -> void:
 		if box_min.x > panel_min.x + 0.01 and box_min.x > panel.size.x + 0.01:
 			entry["errors"].append("pause : boîte %.2f > panneau %.2f (mode %s)" % [
 				box_min.x, panel.size.x, str(farm_mode)])
-		for control_value in [title, resume, quit]:
+		for control_value in [title, resume, quit] + extra_controls:
 			var control := control_value as Control
 			var control_min := control.get_combined_minimum_size()
 			if control_min.x > panel.size.x + 0.01:
@@ -3563,7 +4193,7 @@ func _ux_placeholders(regex: RegEx, text: String) -> Array:
 func _test_ux_texts() -> void:
 	_start("textes UX")
 	var keys := UX_TEXTS.keys()
-	_check("textes UX : 93 clés exactement", keys.size() == 93, str(keys.size()))
+	_check("textes UX : 101 clés exactement", keys.size() == 101, str(keys.size()))
 	var aligned := true
 	var non_empty := true
 	var placeholders_ok := true
@@ -3606,6 +4236,7 @@ func _test_ux_texts() -> void:
 		"res://scripts/ux/guide_model.gd", "res://scripts/ux/tooltip_catalog.gd",
 		"res://scripts/ux/ux_kit.gd", "res://scripts/ux/ux_theme.gd",
 		"res://scripts/ux/tutorial_overlay.gd",
+		"res://scripts/hangar/container_popup.gd",
 	]
 	var key_regex := RegEx.new()
 	key_regex.compile("\"UX_[A-Z0-9_]+\"")
@@ -3644,8 +4275,25 @@ func _test_ux_guide_model() -> void:
 		and not badges.has("ship_upgrade") and not badges.has("shop") and not badges.has("craft"))
 	state.crystals = 100
 	badges = UX_GUIDE.hangar_badges(state)
+	var seen_all: Array = []
+	for pair_value in state.unlocked_modules:
+		if typeof(pair_value) == TYPE_ARRAY and (pair_value as Array).size() >= 2:
+			seen_all.append("%d-%d" % [int(pair_value[0]), int(pair_value[1])])
+	var seen_badges: Dictionary = UX_GUIDE.hangar_badges(state, seen_all)
+	ProgressRules.unlock_module(state, 10, 2)
+	var new_badges: Dictionary = UX_GUIDE.hangar_badges(state, seen_all)
+	var overlay := HangarOverlay.new()
+	overlay.state = state
+	UxState.reset_memory()
+	UxState.shop_seen = seen_all.duplicate()
+	var overlay_new: Dictionary = overlay.hangar_badges()
+	UxState.mark_shop_seen_up_to(10, 2)
+	var overlay_seen: Dictionary = overlay.hangar_badges()
+	overlay.free()
 	_check("100 cristaux : amélioration et boutique signalées",
-		badges.has("ship_upgrade") and badges.has("shop"))
+		badges.has("ship_upgrade") and badges.has("shop")
+		and not seen_badges.has("shop") and new_badges.has("shop")
+		and overlay_new.has("shop") and not overlay_seen.has("shop"))
 	state.engineers = 4
 	state.crystals_r = 1
 	state.crystals_g = 1
@@ -3667,9 +4315,13 @@ func _test_ux_guide_model() -> void:
 func _test_ux_state_and_tutorial_flow() -> void:
 	_start("état UX et tutoriel")
 	UxState.reset_memory()
+	UxState.mark_shop_seen([[10, 1]])
+	UxState.mark_shop_seen_up_to(15, 2)
 	_check("départ : tutoriel du hangar à voir", UxState.tutorial_active()
 		and UxState.tutorial_stage == UxState.STAGE_HANGAR
-		and UxState.tutorial_step == 0)
+		and UxState.tutorial_step == 0
+		and UxState.is_shop_seen(10, 1) and UxState.is_shop_seen(15, 2)
+		and not UxState.is_shop_seen(15, 3))
 	UxState.set_tutorial_step(2)
 	_check("étape de tutoriel enregistrée", UxState.tutorial_step == 2)
 	UxState.set_tutorial_step(6)
@@ -3679,7 +4331,8 @@ func _test_ux_state_and_tutorial_flow() -> void:
 	UxState.reset_memory()
 	UxState.skip_tutorial()
 	_check("passer le tutoriel : inactif", not UxState.tutorial_active()
-		and UxState.tutorial_skipped and not UxState.tutorial_done)
+		and UxState.tutorial_skipped and not UxState.tutorial_done
+		and not UxState.is_shop_seen(10, 1))
 	UxState.reset_memory()
 	_check("réinitialisation : tutoriel du hangar à revoir", UxState.tutorial_active()
 		and UxState.tutorial_stage == UxState.STAGE_HANGAR and UxState.tutorial_step == 0)
@@ -3689,11 +4342,13 @@ func _test_ux_state_and_tutorial_flow() -> void:
 	UxState.tutorial_skipped = false
 	UxState.tutorial_stage = UxState.STAGE_DONE
 	UxState.tutorial_step = 0
+	UxState.shop_seen = ["10-1", "15-2"]
 	var saved := UxState.save_to(path)
 	UxState.reset_memory()
 	var loaded := UxState.load_from(path)
 	_check("état UX : sauvegarde et relecture", saved and loaded and UxState.tutorial_done
-		and UxState.tutorial_stage == UxState.STAGE_DONE)
+		and UxState.tutorial_stage == UxState.STAGE_DONE
+		and UxState.is_shop_seen(10, 1) and UxState.is_shop_seen(15, 2))
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(App.absolute_path(path))
 	# Migration : un ancien état bloqué sur le tableau de bord repart au hangar.
@@ -3713,7 +4368,8 @@ func _test_ux_state_and_tutorial_flow() -> void:
 	var legacy_loaded := UxState.load_from(legacy_path)
 	_check("état UX : ancien tableau de bord migré vers le hangar",
 		legacy_loaded and UxState.tutorial_active()
-		and UxState.tutorial_stage == UxState.STAGE_HANGAR and UxState.tutorial_step == 0)
+		and UxState.tutorial_stage == UxState.STAGE_HANGAR and UxState.tutorial_step == 0
+		and not UxState.is_shop_seen(10, 1))
 	if FileAccess.file_exists(legacy_path):
 		DirAccess.remove_absolute(App.absolute_path(legacy_path))
 	# Cohérence : une étape terminée sans drapeau done reste terminée.
@@ -3830,6 +4486,347 @@ func _nav_joy_axis(axis: int, value: float) -> InputEventJoypadMotion:
 	event.axis = axis
 	event.axis_value = value
 	return event
+
+
+func _test_selection_complete() -> void:
+	## Chaque écran jouable doit se piloter au clavier, à la manette et au
+	## tactile (ou à la souris), avec un focus visible et un retour B/Échap.
+	_start("sélection complète")
+
+	# Tutoriel : tactile, clavier/manette, focus.
+	var tutorial := UX_TUTORIAL.new()
+	var steps := UX_GUIDE.tutorial_steps("hangar", false)
+	var rects := {"grid": Rect2(16, 96, 300, 280),
+		"ship_upgrade": Rect2(330, 360, 140, 40), "launch": Rect2(650, 400, 150, 50)}
+	tutorial.call("setup", steps, rects, 0, false)
+	var tut_events := {"step": 0, "skipped": 0}
+	tutorial.step_changed.connect(func(index: int) -> void: tut_events["step"] = index)
+	tutorial.skipped.connect(func() -> void: tut_events["skipped"] = int(tut_events["skipped"]) + 1)
+	var tut_rects: Dictionary = tutorial.call("button_rects")
+	var next_rect: Rect2 = tut_rects["next"]
+	_check("tutoriel : toucher Suivant avance",
+		tutorial.call("handle_touch", next_rect.get_center()) and int(tut_events["step"]) == 1)
+	_check("tutoriel : manette A valide le focus",
+		tutorial.call("handle_pad_button", JOY_BUTTON_A) and int(tut_events["step"]) == 2)
+	var tut_focus_before: String = str(tutorial.call("_current_focus_key"))
+	_check("tutoriel : croix change le focus",
+		tutorial.call("handle_pad_button", JOY_BUTTON_DPAD_RIGHT)
+		and str(tutorial.call("_current_focus_key")) != tut_focus_before)
+	_check("tutoriel : manette B passe",
+		tutorial.call("handle_pad_button", JOY_BUTTON_B) and int(tut_events["skipped"]) == 1)
+	var skip_rect: Rect2 = (tutorial.call("button_rects") as Dictionary)["skip"]
+	_check("tutoriel : toucher Passer",
+		tutorial.call("handle_touch", skip_rect.get_center()) and int(tut_events["skipped"]) == 2)
+	tutorial.free()
+
+	# Pause : flèches et manette A/B.
+	var game_screen := GameScreen.new()
+	var pause_stage := Control.new()
+	pause_stage.size = Vector2(App.STAGE_SIZE)
+	game_screen.add_child(pause_stage)
+	game_screen.set("_stage", pause_stage)
+	game_screen.call("_build_pause_layer")
+	game_screen.set("_paused", true)
+	_check("pause : flèche bas change le focus",
+		game_screen.call("_handle_pause_key", _nav_key(KEY_DOWN)))
+	_check("pause : manette B reprend",
+		game_screen.call("_handle_pause_joy_button", JOY_BUTTON_B)
+		and not bool(game_screen.get("_paused")))
+	game_screen.set("_paused", true)
+	_check("pause : manette A valide Reprendre",
+		game_screen.call("_handle_pause_joy_button", JOY_BUTTON_A)
+		and not bool(game_screen.get("_paused")))
+	game_screen.free()
+
+	# Accueil : Tab parcourt le focus.
+	var menu_screen := _instantiate("main_menu", ShipState.create_default())
+	var menu_overlay = menu_screen.get("overlay") if menu_screen != null else null
+	_check("accueil : overlay présent", menu_overlay != null)
+	if menu_overlay != null:
+		menu_overlay.set("_hover_key", "")
+		menu_overlay.call("_gui_input", _nav_key(KEY_TAB))
+		_check("accueil : Tab sélectionne un bouton",
+			not str(menu_overlay.get("_hover_key")).is_empty())
+	_release(menu_screen)
+
+	# Boutique : clavier, manette, focus visible, fermeture, langue.
+	var shop_screen := _instantiate("shop", ShipState.create_default())
+	var shop_overlay = shop_screen.get("overlay") if shop_screen != null else null
+	_check("boutique : overlay présent", shop_overlay != null)
+	if shop_overlay != null:
+		var shop_back := {"count": 0}
+		shop_overlay.back_requested.connect(func() -> void:
+			shop_back["count"] = int(shop_back["count"]) + 1)
+		_check("boutique : clavier navigue",
+			shop_overlay.call("_handle_key", _nav_key(KEY_TAB)))
+		_check("boutique : manette navigue",
+			shop_overlay.call("_handle_joypad_button", JOY_BUTTON_DPAD_RIGHT))
+		_check("boutique : focus visible", bool(shop_overlay.get("_focus_visible")))
+		var shop_inventory: Array = shop_overlay.call("_inventory_modules")
+		if not shop_inventory.is_empty():
+			shop_overlay.set("mouse_position", shop_overlay.call("_inventory_slot_center", 0))
+			shop_overlay.call("_set_focus", "inv:" + (shop_inventory[0] as ShipModule).id)
+			shop_overlay.set("_focus_visible", true)
+			var focus_recorder := DrawRecorder.new()
+			shop_overlay.call("_paint_focus", focus_recorder)
+			var focused_inventory := str(shop_overlay.get("_inventory_selected_id"))
+			shop_overlay.set("_focus_key", "trash")
+			var trash_recorder := DrawRecorder.new()
+			shop_overlay.call("_paint_focus", trash_recorder)
+			_check("boutique : survol souris ignoré et aucun anneau décalé pendant le focus inventaire",
+				shop_overlay.call("_inventory_hover_module") == null
+				and focused_inventory == (shop_inventory[0] as ShipModule).id
+				and focus_recorder.rects.is_empty()
+				and trash_recorder.rects.is_empty())
+		_check("boutique : Échap ferme",
+			shop_overlay.call("_handle_key", _nav_key(KEY_ESCAPE))
+			and int(shop_back["count"]) == 1)
+		_check("boutique : B ferme",
+			shop_overlay.call("_handle_joypad_button", JOY_BUTTON_B)
+			and int(shop_back["count"]) == 2)
+	var live_shop := ShopOverlay.new()
+	live_shop.call("_ready")
+	_check("boutique : langue connectée",
+		Localizer.language_changed.is_connected(
+			Callable(live_shop, "_on_language_changed")))
+	live_shop.free()
+	_release(shop_screen)
+
+	# Atelier : focus initial, navigation, B retour, langue.
+	var craft_state := ShipState.create_default()
+	craft_state.engineers = 4
+	craft_state.crystals_r = 2
+	craft_state.crystals_g = 2
+	craft_state.crystals_b = 2
+	var craft_screen := _instantiate("craft", craft_state)
+	var craft_overlay = craft_screen.get("overlay") if craft_screen != null else null
+	_check("atelier : overlay présent", craft_overlay != null)
+	if craft_overlay != null:
+		var craft_focus_before: String = str(craft_overlay.call("focus_key"))
+		_check("atelier : focus initial",
+			not craft_focus_before.is_empty()
+			and (craft_overlay.call("focus_rect") as Rect2).size.x > 0.0)
+		_check("atelier : Tab change le focus",
+			craft_overlay.call("_handle_key", _nav_key(KEY_TAB))
+			and str(craft_overlay.call("focus_key")) != craft_focus_before)
+		_check("atelier : manette navigue",
+			craft_overlay.call("_handle_joypad_button", JOY_BUTTON_DPAD_DOWN))
+		var craft_back := {"count": 0}
+		craft_overlay.back_requested.connect(func() -> void:
+			craft_back["count"] = int(craft_back["count"]) + 1)
+		_check("atelier : B retour",
+			craft_overlay.call("_handle_joypad_button", JOY_BUTTON_B)
+			and int(craft_back["count"]) == 1)
+	var live_craft := CraftOverlay.new()
+	live_craft.call("_ready")
+	_check("atelier : langue connectée",
+		Localizer.language_changed.is_connected(
+			Callable(live_craft, "_on_language_changed")))
+	live_craft.free()
+	_release(craft_screen)
+
+	# Réglages : navigation, confirmation OUI/NON, retour.
+	var settings_screen := _instantiate("settings", ShipState.create_default())
+	var settings_overlay = settings_screen.get("overlay") if settings_screen != null else null
+	_check("réglages : overlay présent", settings_overlay != null)
+	if settings_overlay != null:
+		settings_overlay.call("_move_focus", 1)
+		_check("réglages : focus visible", bool(settings_overlay.get("_focus_visible")))
+		settings_overlay.set("_focus_key", "reset")
+		settings_overlay.call("_confirm_focus")
+		_check("réglages : confirmation OUI/NON ouverte",
+			bool(settings_overlay.get("show_confirm"))
+			and str(settings_overlay.get("_focus_key")) == "yes")
+		settings_overlay.call("_handle_key", _nav_key(KEY_ESCAPE))
+		_check("réglages : Échap ferme la confirmation",
+			not bool(settings_overlay.get("show_confirm"))
+			and str(settings_overlay.get("_focus_key")) == "reset")
+		var settings_back := {"count": 0}
+		settings_overlay.back_requested.connect(func() -> void:
+			settings_back["count"] = int(settings_back["count"]) + 1)
+		_check("réglages : manette B retour",
+			settings_overlay.call("_handle_joypad_button", JOY_BUTTON_B)
+			and int(settings_back["count"]) == 1)
+	_release(settings_screen)
+
+	# Détails, records, winroom : Entrée/Espace/A/B et focus visible.
+	var details_screen := _instantiate("details", ShipState.create_default())
+	var details_overlay = details_screen.get("overlay") if details_screen != null else null
+	_check("détails : overlay présent", details_overlay != null)
+	if details_overlay != null:
+		var details_back := {"count": 0}
+		details_overlay.back_requested.connect(func() -> void:
+			details_back["count"] = int(details_back["count"]) + 1)
+		_check("détails : Entrée valide le retour",
+			details_overlay.call("_handle_key", _nav_key(KEY_ENTER))
+			and bool(details_overlay.get("_focus_visible"))
+			and int(details_back["count"]) == 1)
+		_check("détails : manette B retour",
+			details_overlay.call("_handle_joypad_button", JOY_BUTTON_B)
+			and int(details_back["count"]) == 2)
+		_check("détails : manette A retour",
+			details_overlay.call("_handle_joypad_button", JOY_BUTTON_A)
+			and int(details_back["count"]) == 3)
+	_release(details_screen)
+
+	var records_screen := _instantiate("records", ShipState.create_default())
+	var records_overlay = records_screen.get("overlay") if records_screen != null else null
+	_check("records : overlay présent", records_overlay != null)
+	if records_overlay != null:
+		var records_back := {"count": 0}
+		records_overlay.back_requested.connect(func() -> void:
+			records_back["count"] = int(records_back["count"]) + 1)
+		_check("records : Tab change le focus",
+			records_overlay.call("_handle_key", _nav_key(KEY_TAB))
+			and bool(records_overlay.get("_focus_visible")))
+		_check("records : Entrée valide",
+			records_overlay.call("_handle_key", _nav_key(KEY_ENTER))
+			and int(records_back["count"]) == 1)
+		_check("records : manette A valide",
+			records_overlay.call("_handle_joypad_button", JOY_BUTTON_A)
+			and int(records_back["count"]) == 2)
+		_check("records : manette B retour",
+			records_overlay.call("_handle_joypad_button", JOY_BUTTON_B)
+			and int(records_back["count"]) == 3)
+	_release(records_screen)
+
+	var winroom_screen := _instantiate("winroom", ShipState.create_default())
+	var winroom_overlay = winroom_screen.get("overlay") if winroom_screen != null else null
+	_check("winroom : overlay présent", winroom_overlay != null)
+	if winroom_overlay != null:
+		var winroom_close := {"count": 0}
+		winroom_overlay.close_requested.connect(func() -> void:
+			winroom_close["count"] = int(winroom_close["count"]) + 1)
+		_check("winroom : flèche affiche le focus",
+			winroom_overlay.call("_handle_key", _nav_key(KEY_LEFT))
+			and bool(winroom_overlay.get("_focus_visible")))
+		_check("winroom : Entrée ferme",
+			winroom_overlay.call("_handle_key", _nav_key(KEY_ENTER))
+			and int(winroom_close["count"]) == 1)
+		_check("winroom : manette A ferme",
+			winroom_overlay.call("_handle_joypad_button", JOY_BUTTON_A)
+			and int(winroom_close["count"]) == 2)
+		_check("winroom : manette B ferme",
+			winroom_overlay.call("_handle_joypad_button", JOY_BUTTON_B)
+			and int(winroom_close["count"]) == 3)
+	_release(winroom_screen)
+
+	# Carte : multi-colonnes clavier, boutons Tab/Entrée, manette.
+	var map_screen := _instantiate("map", ShipState.create_default())
+	var map_overlay = map_screen.get("overlay") if map_screen != null else null
+	_check("carte : overlay présent", map_overlay != null)
+	if map_overlay != null:
+		var level_before: int = int((map_overlay.call("selected_node") as Dictionary)
+			.get("level", -1))
+		map_overlay.call("_gui_input", _nav_key(KEY_RIGHT))
+		var level_after: int = int((map_overlay.call("selected_node") as Dictionary)
+			.get("level", -1))
+		_check("carte : flèche droite change de colonne",
+			level_after == level_before + 1,
+			"%d -> %d" % [level_before, level_after])
+		map_overlay.call("_gui_input", _nav_key(KEY_TAB))
+		_check("carte : Tab cible un bouton",
+			not str(map_overlay.get("_button_focus")).is_empty())
+		var map_details := {"count": 0}
+		map_overlay.details_requested.connect(func(_x: int, _y: int) -> void:
+			map_details["count"] = int(map_details["count"]) + 1)
+		map_overlay.set("_button_focus", "info")
+		map_overlay.call("_gui_input", _nav_key(KEY_ENTER))
+		_check("carte : Entrée active INFOS",
+			int(map_details["count"]) == 1)
+		map_overlay.call("_gui_input", _nav_joy_button(JOY_BUTTON_Y))
+		_check("carte : manette Y active INFOS",
+			int(map_details["count"]) == 2)
+		var level_before_pad: int = int((map_overlay.call("selected_node") as Dictionary)
+			.get("level", -1))
+		map_overlay.call("_gui_input", _nav_joy_button(JOY_BUTTON_DPAD_RIGHT))
+		var level_after_pad: int = int((map_overlay.call("selected_node") as Dictionary)
+			.get("level", -1))
+		_check("carte : croix droite change de colonne",
+			level_after_pad == level_before_pad + 1)
+	_release(map_screen)
+
+	# Trophées : focus clavier, manette, tactile, retour souris après toucher.
+	var trophy_screen := _instantiate("trophies", ShipState.create_default())
+	var trophy_overlay = trophy_screen.get("overlay") if trophy_screen != null else null
+	_check("trophées : overlay présent", trophy_overlay != null)
+	if trophy_overlay != null:
+		var trophy_close := {"count": 0}
+		trophy_overlay.close_requested.connect(func() -> void:
+			trophy_close["count"] = int(trophy_close["count"]) + 1)
+		var trophy_focus_before: String = str(trophy_overlay.get("_focus_key"))
+		trophy_overlay.call("_gui_input", _nav_key(KEY_TAB))
+		_check("trophées : Tab change le focus",
+			str(trophy_overlay.get("_focus_key")) != trophy_focus_before)
+		trophy_overlay.set("_focus_key", "close")
+		trophy_overlay.call("_gui_input", _nav_key(KEY_ENTER))
+		_check("trophées : Entrée ferme",
+			int(trophy_close["count"]) == 1)
+		trophy_overlay.call("_gui_input", _nav_joy_button(JOY_BUTTON_DPAD_LEFT))
+		trophy_overlay.call("_gui_input", _nav_joy_button(JOY_BUTTON_B))
+		_check("trophées : manette B ferme",
+			int(trophy_close["count"]) == 2)
+		var close_center: Vector2 = TrophyOverlay.CLOSE_RECT.get_center()
+		var press := InputEventScreenTouch.new()
+		press.position = close_center
+		press.pressed = true
+		trophy_overlay.call("_gui_input", press)
+		_check("trophées : toucher actif", bool(trophy_overlay.get("_touch_active")))
+		var release_touch := InputEventScreenTouch.new()
+		release_touch.position = close_center
+		release_touch.pressed = false
+		trophy_overlay.call("_gui_input", release_touch)
+		_check("trophées : toucher Fermer ferme",
+			int(trophy_close["count"]) == 3)
+		var motion := InputEventMouseMotion.new()
+		motion.position = Vector2(10, 10)
+		trophy_overlay.call("_gui_input", motion)
+		_check("trophées : souris active après toucher",
+			not bool(trophy_overlay.get("_touch_active")))
+	_release(trophy_screen)
+
+	# Faille : clavier et manette entre Retour et Lancer.
+	var farm = (load("res://scripts/farm/farm_screen.gd") as GDScript).new()
+	farm.call("_handle_key", _nav_key(KEY_LEFT))
+	_check("faille : flèche gauche sélectionne Retour",
+		str(farm.get("_focus")) == "back" and bool(farm.get("_focus_visible")))
+	farm.call("_handle_key", _nav_key(KEY_RIGHT))
+	_check("faille : flèche droite sélectionne Lancer",
+		str(farm.get("_focus")) == "launch")
+	farm.call("_handle_joy_button", _nav_joy_button(JOY_BUTTON_DPAD_LEFT))
+	_check("faille : manette sélectionne Retour", str(farm.get("_focus")) == "back")
+	farm.call("_handle_joy_button", _nav_joy_button(JOY_BUTTON_DPAD_RIGHT))
+	_check("faille : manette sélectionne Lancer", str(farm.get("_focus")) == "launch")
+	farm.free()
+
+	# Hangar : focus clavier/manette, module sélectionnable, B annule.
+	var hangar_state := ShipState.create_default()
+	var hangar := HangarOverlay.new()
+	hangar.size = Vector2(App.STAGE_SIZE)
+	hangar.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	hangar.set_state(hangar_state, "")
+	_check("hangar : focus initial",
+		not (hangar.call("_focus_keys") as Array).is_empty())
+	hangar.set("_focus_key", "ship_upgrade")
+	hangar.set("_focus_visible", true)
+	var hangar_before: String = str(hangar.get("_focus_key"))
+	_check("hangar : Tab change le focus",
+		hangar.call("_handle_key", _nav_key(KEY_TAB))
+		and str(hangar.get("_focus_key")) != hangar_before)
+	_check("hangar : manette navigue",
+		hangar.call("_handle_joy_button", _nav_joy_button(JOY_BUTTON_DPAD_RIGHT)))
+	var ship_module: ShipModule = hangar_state.get_ship_modules()[0]
+	hangar.set("_focus_key", "module:" + ship_module.id)
+	hangar.call("_activate_focus")
+	_check("hangar : A sélectionne un module",
+		str(hangar.get("_key_move_id")) == ship_module.id
+		and str(hangar.get("selected_id")) == ship_module.id)
+	hangar.call("_handle_joy_button", _nav_joy_button(JOY_BUTTON_B))
+	_check("hangar : B annule le déplacement",
+		str(hangar.get("_key_move_id")).is_empty()
+		and bool(hangar.get("_focus_visible")))
+	hangar.free()
+	_end()
 
 
 func _test_sharp_ui_corners() -> void:
@@ -4051,6 +5048,29 @@ func _test_sharp_ui_corners() -> void:
 		_check("records : bouton retour encadré, aucun bouton lecture inerte",
 			recorder.draws.is_empty() and back_framed,
 			"%d dessins / cadre=%s" % [recorder.draws.size(), str(back_framed)])
+		var career_state := ShipState.create_default()
+		career_state.completed_levels = {0: true, 1: true, 2: true}
+		career_state.unlocked_modules = [[10, 1], [15, 1], [50, 1]]
+		career_state.achievements = {"first": true, "boss": true}
+		career_state.ship_level = 4
+		career_state.farm_best_wave = 7
+		career_state.farm_runs = 3
+		career_state.farm_total_crystals = 123
+		var catalog_types := 20
+		if career_state.catalog != null and not career_state.catalog.type_order.is_empty():
+			catalog_types = career_state.catalog.type_order.size()
+		var career: Array = records_skin.career_lines(career_state)
+		var career_ok := career.size() == 5 \
+			and str(career[0]) == DataStore.get_text("UI_RECORDS_CAREER_LEVELS", "default") % 3 \
+			and str(career[1]) == DataStore.get_text("UI_RECORDS_CAREER_MODULES", "default") % [3, catalog_types] \
+			and str(career[2]) == DataStore.get_text("UI_RECORDS_CAREER_TROPHIES", "default") % 2 \
+			and str(career[3]) == DataStore.get_text("UI_RECORDS_CAREER_FLEET", "default") \
+				% [4, ShipState.MAX_SHIP_LEVEL, career_state.get_ship_modules().size()] \
+			and str(career[4]) == DataStore.get_text("UI_RECORDS_CAREER_RIFT", "default") % [7, 3, 123]
+		_check("records : objectifs de carrière calculés depuis la progression",
+			career_ok, str(career))
+		_check("records : objectifs de carrière vides sans état",
+			records_skin.career_lines(null).is_empty())
 		_release(screen)
 	_end()
 

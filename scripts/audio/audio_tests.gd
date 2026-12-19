@@ -10,7 +10,7 @@ const VFX := preload("res://scripts/game/vfx_assets.gd")
 ##   godot --headless --path . -- --verify-audio
 ##
 ## Les tests ne comparent pas le rendu sonore à l'oreille : ils vérifient que
-## les 62 MP3 extraits sont présents et chargeables, que chaque identifiant a
+## les 65 MP3 (62 extraits + 3 sons d'armes) sont présents et chargeables, que chaque identifiant a
 ## une affectation documentée, que les musiques de scène et de boss suivent les
 ## attributs de l'APK et que le gestionnaire applique les réglages indépendants.
 
@@ -68,7 +68,7 @@ func _entries() -> Array:
 func _test_inventory() -> void:
 	_start("inventory")
 	var entries := _entries()
-	_check("62 entrées dans Data/sounds.json", entries.size() == 62,
+	_check("65 entrées dans Data/sounds.json", entries.size() == 65,
 		"reçu : %d" % entries.size())
 	var seen := {}
 	var missing_files := 0
@@ -96,17 +96,17 @@ func _test_inventory() -> void:
 	_check("durées audio non nulles", bad_duration == 0,
 		"durées invalides : %d" % bad_duration)
 	var consecutive := true
-	for index in range(1, 63):
+	for index in range(1, 66):
 		if not seen.has(index):
 			consecutive = false
-	_check("identifiants 1 à 62 sans trou", consecutive)
+	_check("identifiants 1 à 65 sans trou", consecutive)
 	var music_count := 0
 	for value in entries:
 		if bool((value as Dictionary).get("music", false)):
 			music_count += 1
 	_check("18 musiques déclarées", music_count == 18, "reçu : %d" % music_count)
 	_check("18 identifiants musicaux dans le catalogue", Catalog.MUSIC_IDS.size() == 18)
-	_check("44 identifiants d'effets dans le catalogue", Catalog.FX_IDS.size() == 44)
+	_check("47 identifiants d'effets dans le catalogue", Catalog.FX_IDS.size() == 47)
 	_end()
 
 
@@ -116,7 +116,7 @@ func _test_catalog() -> void:
 	var empty_evidence := 0
 	var unknown_status := 0
 	var statuses := {}
-	for index in range(1, 63):
+	for index in range(1, 66):
 		var usage := Catalog.usage_for(index)
 		if usage.is_empty():
 			missing_usage += 1
@@ -127,13 +127,13 @@ func _test_catalog() -> void:
 			unknown_status += 1
 		if status.begins_with("confirmed") and str(usage.get("evidence", "")).is_empty():
 			empty_evidence += 1
-	_check("affectation documentée pour les 62 sons", missing_usage == 0,
+	_check("affectation documentée pour les 65 sons", missing_usage == 0,
 		"manquants : %d" % missing_usage)
 	_check("aucun statut inconnu", unknown_status == 0)
 	_check("les usages confirmés citent une preuve", empty_evidence == 0)
 	_check("tous les identifiants ont un nom", _all_named())
 	_check("musiques et effets forment une partition",
-		_partition_ok(), "doublons ou identifiant hors 1..62")
+		_partition_ok(), "doublons ou identifiant hors 1..65")
 	_check("les sons incertains restent documentés", int(statuses.get("uncertain", 0)) >= 1,
 		JSON.stringify(statuses))
 	_check("bombe atomique, soin et appel confirmés",
@@ -145,11 +145,15 @@ func _test_catalog() -> void:
 		and Catalog.usage_status(60) == "confirmed"
 		and Catalog.usage_status(61) == "confirmed")
 	_check("62 seule musique inutilisée", Catalog.usage_status(62) == "unused")
+	_check("sons 63/64/65 des nouvelles armes confirmés",
+		Catalog.usage_status(63) == "confirmed"
+		and Catalog.usage_status(64) == "confirmed"
+		and Catalog.usage_status(65) == "confirmed")
 	_end()
 
 
 func _all_named() -> bool:
-	for index in range(1, 63):
+	for index in range(1, 66):
 		if str(Catalog.sound_entry(index).get("name", "")).is_empty():
 			return false
 	return true
@@ -158,14 +162,14 @@ func _all_named() -> bool:
 func _partition_ok() -> bool:
 	var union := {}
 	for index in Catalog.MUSIC_IDS:
-		if index < 1 or index > 62 or union.has(index):
+		if index < 1 or index > 65 or union.has(index):
 			return false
 		union[index] = true
 	for index in Catalog.FX_IDS:
-		if index < 1 or index > 62 or union.has(index):
+		if index < 1 or index > 65 or union.has(index):
 			return false
 		union[index] = true
-	return union.size() == 62
+	return union.size() == 65
 
 
 func _test_scene_music() -> void:
@@ -288,15 +292,18 @@ func _test_weapon_and_enemy_mapping() -> void:
 		and Catalog.weapon_sound_ids(36) == [16])
 	_check("roquette 30 -> 45/46", Catalog.weapon_sound_ids(30) == [45, 46])
 	_check("arme standard -> 22/23/24", Catalog.weapon_sound_ids(10) == [22, 23, 24])
+	_check("railgun 60 -> 63", Catalog.weapon_sound_ids(60) == [63])
+	_check("scatter 61 -> 64", Catalog.weapon_sound_ids(61) == [64])
+	_check("tesla 62 -> 65", Catalog.weapon_sound_ids(62) == [65])
 	_check("volume laser plafonné à 1", is_equal_approx(Catalog.weapon_volume(15, 20), 1.0))
 	_check("volume roquette plafonné à 0.7", is_equal_approx(Catalog.weapon_volume(30, 20), 0.7))
 	_check("petit alien -> 47", Catalog.enemy_death_sound("alien_small", 10.0) == 47)
 	_check("alien moyen -> 48", Catalog.enemy_death_sound("alien_middle", 30.0) == 48)
 	_check("gros alien -> 49", Catalog.enemy_death_sound("alien_big", 70.0) == 49)
 	var valid := true
-	for type_id in [10, 15, 30, 35, 36, 50]:
+	for type_id in [10, 15, 30, 35, 36, 50, 60, 61, 62]:
 		for id in Catalog.weapon_sound_ids(type_id):
-			if id < 1 or id > 62 or Catalog.is_music(id):
+			if id < 1 or id > 65 or Catalog.is_music(id):
 				valid = false
 	_check("tous les sons d'armes sont des effets valides", valid)
 	_check("bouclier 20/40 utilise 33/34", Catalog.USAGE[33]["status"] == "confirmed"

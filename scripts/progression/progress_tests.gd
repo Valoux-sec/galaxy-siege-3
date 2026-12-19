@@ -435,24 +435,24 @@ func _test_awards() -> void:
 	_check("arme alien jamais proposée en fin de niveau",
 		not alien_types.has(ProgressRules.ALIENGUN_TYPE), str(alien_types))
 	var deep := _state()
-	ProgressRules.unlock_module(deep, 25, 9)
+	ProgressRules.unlock_module(deep, 25, 19)
 	deep.completed_levels["8:0"] = true
-	var auto_ten := ProgressRules.auto_unlock_grabber(deep)
-	_check("grappin niveau 10 débloqué",
-		auto_ten == 10 and ProgressRules.is_unlocked(deep, 25, 10), str(auto_ten))
+	var auto_twenty := ProgressRules.auto_unlock_grabber(deep)
+	_check("grappin niveau 20 débloqué",
+		auto_twenty == 20 and ProgressRules.is_unlocked(deep, 25, 20), str(auto_twenty))
 	_check("grappin maxé sans nouveau déblocage",
 		ProgressRules.auto_unlock_grabber(deep) == 0)
 	deep.pending_reward = {
 		"levelX": 9, "levelY": 0, "crystals": 12,
-		"options": [{"type": 25, "level": 10}],
-		"returnRoute": "map", "stored": 0, "grabber": 10,
+		"options": [{"type": 25, "level": 20}],
+		"returnRoute": "map", "stored": 0, "grabber": 20,
 	}
 	var reloaded := ShipState.new(catalog)
 	var restored := reloaded.from_dict(deep.to_dict())
 	var saved_options: Array = reloaded.pending_reward.get("options", [])
-	_check("récompense grappin 10 relue", restored and saved_options.size() == 1 \
-		and int((saved_options[0] as Dictionary).get("level", 0)) == 10 \
-		and int(reloaded.pending_reward.get("grabber", 0)) == 10)
+	_check("récompense grappin 20 relue", restored and saved_options.size() == 1 \
+		and int((saved_options[0] as Dictionary).get("level", 0)) == 20 \
+		and int(reloaded.pending_reward.get("grabber", 0)) == 20)
 	var level_twenty := _state()
 	ProgressRules.unlock_module(level_twenty, 10, 19)
 	var level_twenty_offered := false
@@ -460,6 +460,12 @@ func _test_awards() -> void:
 		if int(candidate.get("type", -1)) == 10:
 			level_twenty_offered = int(candidate.get("level", 0)) == 20
 	_check("arme 10 niveau 20 proposée après le niveau 19", level_twenty_offered)
+	var level_ten := _state()
+	ProgressRules.unlock_module(level_ten, 10, 9)
+	var tenth := level_ten.grant_award(10, 10)
+	_check("UPGRADE20 non validé au niveau 10",
+		bool(tenth.get("ok", false))
+		and not bool(level_ten.achievements.get("UPGRADE20", false)))
 	var twentieth := level_twenty.grant_award(10, 20)
 	_check("arme 10 niveau 20 acceptée", bool(twentieth.get("ok", false)),
 		str(twentieth))
@@ -473,8 +479,20 @@ func _test_awards() -> void:
 	_check("achat arme 10 niveau 20", bool(bought_twenty.get("ok", false)),
 		str(bought_twenty))
 	_check("catalogue : arme 10 niveau 21 refusée", catalog.make_module(10, 21) == null)
-	_check("catalogue : grappin toujours plafonné à 10",
-		catalog.make_module(25, 10) != null and catalog.make_module(25, 11) == null)
+	_check("catalogue : grappin étendu à 20",
+		catalog.make_module(25, 20) != null and catalog.make_module(25, 21) == null)
+	_check("catalogue : modules standards étendus à 20",
+		catalog.make_module(5, 20) != null and catalog.make_module(20, 20) != null
+		and catalog.make_module(40, 20) != null and catalog.make_module(5, 21) == null)
+	_check("catalogue : nouvelles armes 60/61/62 jusqu'à 20",
+		catalog.make_module(60, 20) != null and catalog.make_module(61, 20) != null
+		and catalog.make_module(62, 20) != null and catalog.make_module(60, 21) == null)
+	var late_state := _state()
+	var late_types: Array = []
+	for candidate in ProgressRules.award_candidates(late_state, 100):
+		late_types.append(int(candidate.get("type", -1)))
+	_check("nouvelles armes proposées tard", late_types.has(60) and late_types.has(61)
+		and late_types.has(62), str(late_types))
 	_end()
 
 
@@ -1404,6 +1422,7 @@ func _test_shop_sell() -> void:
 
 func _test_shop_scene_input() -> void:
 	_start("shop scene input")
+	UxState.reset_memory()
 	var tree := Engine.get_main_loop() as SceneTree
 	var packed := load("res://scenes/shop.tscn") as PackedScene
 	if tree == null or packed == null:
@@ -1428,6 +1447,9 @@ func _test_shop_scene_input() -> void:
 	var state := _state()
 	state.crystals = 10000
 	screen.call("setup", {"renderMode": true, "state": state})
+	# Le glissement réel doit aussi mémoriser le module acheté comme vu.
+	screen.set("_render_mode", false)
+	screen.set("_save_path", "user://step10_shop_test.json")
 	var overlay := screen.get("overlay") as ShopOverlay
 	var stage := screen.get("_stage") as Control
 	if overlay == null or stage == null:
@@ -1503,7 +1525,8 @@ func _test_shop_scene_input() -> void:
 	var bought: ShipModule = state.get_store_modules()[state.get_store_modules().size() - 1]
 	var inventory := overlay._inventory_modules()
 	var bought_slot := inventory.find(bought)
-	_check("module acheté visible dans l'inventaire de la scène", bought_slot >= 0)
+	_check("module acheté visible dans l'inventaire de la scène",
+		bought_slot >= 0 and UxState.is_shop_seen(bought.type_id, bought.level))
 	if bought_slot >= 0:
 		var crystals_after_buy := state.crystals
 		var sell_start := overlay._inventory_slot_center(bought_slot)
@@ -1528,6 +1551,8 @@ func _test_shop_scene_input() -> void:
 	parent.remove_child(host)
 	host.free()
 	tree.root.size = old_window_size
+	if FileAccess.file_exists("user://step10_shop_test.json"):
+		DirAccess.remove_absolute(App.absolute_path("user://step10_shop_test.json"))
 	_end()
 
 

@@ -33,13 +33,13 @@ sur les mêmes entrées produisent des fichiers identiques.
 | `Data/objects.json` | 127 objets de bibliothèque référencés par `libReference` | `8_objects_xml.bin` |
 | `Data/textures.json` | 205 textures : nom de classe, rect, point milieu, sprite lié | `1_greest_xml.bin` + `symbols.csv` |
 | `Data/symbols.json` | 289 symboles `id → nom`, dossier de frames, taille | `symbolClass/symbols.csv` |
-| `Data/sounds.json` | 62 sons : index, classe, id de caractère, MP3, taille | `2_sounds_xml.bin` + `sounds/*.mp3` |
+| `Data/sounds.json` | 65 sons : index, classe, id de caractère, MP3, taille | `2_sounds_xml.bin` + `sounds/*.mp3` |
 | `Data/fonts.json` | 2 polices bitmap (155/189 glyphes) + TTF | `4_fonts_xml.bin` + `fonts/*.ttf` |
-| `Data/texts.json` | 143 clés, sections `default` et `ru` | `3_text_txt*.bin` |
-| `Data/texts_fr.json` | 143 clés françaises ajoutées par la reconstruction | traduction manuelle |
-| `Data/ui_texts.json` | 134 libellés d'interface EN/FR/RU ajoutés par la reconstruction (fusionnés après validation) | traduction manuelle |
+| `Data/texts.json` | 146 clés, sections `default` et `ru` | `3_text_txt*.bin` |
+| `Data/texts_fr.json` | 146 clés françaises ajoutées par la reconstruction | traduction manuelle |
+| `Data/ui_texts.json` | 271 libellés d'interface EN/FR/RU ajoutés par la reconstruction (fusionnés après validation) | traduction manuelle |
 | `Data/class_registry.json` | `classID → nom de classe` | `7_classes_xml.bin` |
-| `Data/modules.json` | 17 types : prix, ordre des paramètres, croissance, visuel, déblocages | `Player.as`, `ParametersSet.as`, `Module.as` |
+| `Data/modules.json` | 20 types : prix, ordre des paramètres, croissance, visuel, déblocages | `Player.as`, `ParametersSet.as`, `Module.as` |
 | `Data/enemies.json` | tailles, génération, vagues, plafond d'ennemis | `Alien*.as`, `Wave.as`, `Galaxy.as` |
 | `Data/levels.json` | 128 niveaux, carte, récompenses, économie, port 9×5, schéma de sauvegarde | `Galaxy.as`, `Hangar.as`, `Player.as` |
 | `Data/control/index.html` | rendu de contrôle (voir plus bas) | `tools/control_viewer.html` |
@@ -69,7 +69,7 @@ sur les mêmes entrées produisent des fichiers identiques.
   dynamique). Le contenu est dans `texts.json`. Les libellés d'interface ajoutés
   par la reconstruction vivent dans `Data/ui_texts.json` (EN/FR/RU), fusionnés
   par `DataStore` après validation du manifeste.
-- **Sons** : 62 fichiers (18 musiques, 44 effets), liés par le nom de classe.
+- **Sons** : 65 fichiers (18 musiques, 47 effets), liés par le nom de classe.
 
 ## Rendu de contrôle
 

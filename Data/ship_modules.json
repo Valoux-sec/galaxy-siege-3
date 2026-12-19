@@ -7,7 +7,7 @@
  },
  "variant": "B",
  "calculated": true,
- "warning": "Niveau 1 certain. Niveaux 2-10 (et 11-20 pour les armes 10/15/30) calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
+ "warning": "Niveau 1 certain. Niveaux 2-20 (38 pour le module 50) calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
  "grid": {
   "width": 9,
   "height": 5,
@@ -32,7 +32,10 @@
   50,
   55,
   56,
-  57
+  57,
+  60,
+  61,
+  62
  ],
  "types": {
   "0": {
@@ -94,6 +97,46 @@
     "10": {
      "price": 735,
      "HP": 11976
+    },
+    "11": {
+     "price": 885,
+     "HP": 23777
+    },
+    "12": {
+     "price": 1050,
+     "HP": 47204
+    },
+    "13": {
+     "price": 1230,
+     "HP": 93713
+    },
+    "14": {
+     "price": 1425,
+     "HP": 186048
+    },
+    "15": {
+     "price": 1635,
+     "HP": 369358
+    },
+    "16": {
+     "price": 1860,
+     "HP": 733279
+    },
+    "17": {
+     "price": 2100,
+     "HP": 1455766
+    },
+    "18": {
+     "price": 2355,
+     "HP": 2890106
+    },
+    "19": {
+     "price": 2625,
+     "HP": 5737672
+    },
+    "20": {
+     "price": 2910,
+     "HP": 11390892
     }
    }
   },
@@ -158,6 +201,46 @@
     "10": {
      "price": 81,
      "HP": 3353
+    },
+    "11": {
+     "price": 98,
+     "HP": 6657
+    },
+    "12": {
+     "price": 116,
+     "HP": 13217
+    },
+    "13": {
+     "price": 136,
+     "HP": 26239
+    },
+    "14": {
+     "price": 158,
+     "HP": 52093
+    },
+    "15": {
+     "price": 181,
+     "HP": 103420
+    },
+    "16": {
+     "price": 206,
+     "HP": 205318
+    },
+    "17": {
+     "price": 233,
+     "HP": 407614
+    },
+    "18": {
+     "price": 261,
+     "HP": 809229
+    },
+    "19": {
+     "price": 291,
+     "HP": 1606548
+    },
+    "20": {
+     "price": 323,
+     "HP": 3189449
     }
    }
   },
@@ -222,6 +305,46 @@
     "10": {
      "price": 81,
      "HP": 3832
+    },
+    "11": {
+     "price": 98,
+     "HP": 7608
+    },
+    "12": {
+     "price": 116,
+     "HP": 15105
+    },
+    "13": {
+     "price": 136,
+     "HP": 29988
+    },
+    "14": {
+     "price": 158,
+     "HP": 59535
+    },
+    "15": {
+     "price": 181,
+     "HP": 118194
+    },
+    "16": {
+     "price": 206,
+     "HP": 234649
+    },
+    "17": {
+     "price": 233,
+     "HP": 465845
+    },
+    "18": {
+     "price": 261,
+     "HP": 924833
+    },
+    "19": {
+     "price": 291,
+     "HP": 1836055
+    },
+    "20": {
+     "price": 323,
+     "HP": 3645085
     }
    }
   },
@@ -286,6 +409,46 @@
     "10": {
      "price": 81,
      "HP": 2874
+    },
+    "11": {
+     "price": 98,
+     "HP": 5706
+    },
+    "12": {
+     "price": 116,
+     "HP": 11329
+    },
+    "13": {
+     "price": 136,
+     "HP": 22491
+    },
+    "14": {
+     "price": 158,
+     "HP": 44651
+    },
+    "15": {
+     "price": 181,
+     "HP": 88645
+    },
+    "16": {
+     "price": 206,
+     "HP": 175987
+    },
+    "17": {
+     "price": 233,
+     "HP": 349384
+    },
+    "18": {
+     "price": 261,
+     "HP": 693625
+    },
+    "19": {
+     "price": 291,
+     "HP": 1377041
+    },
+    "20": {
+     "price": 323,
+     "HP": 2733814
     }
    }
   },
@@ -357,6 +520,56 @@
      "price": 49,
      "fuel": 306,
      "HP": 31
+    },
+    "11": {
+     "price": 59,
+     "fuel": 431,
+     "HP": 44
+    },
+    "12": {
+     "price": 70,
+     "fuel": 856,
+     "HP": 44
+    },
+    "13": {
+     "price": 82,
+     "fuel": 856,
+     "HP": 87
+    },
+    "14": {
+     "price": 95,
+     "fuel": 1206,
+     "HP": 123
+    },
+    "15": {
+     "price": 109,
+     "fuel": 1700,
+     "HP": 173
+    },
+    "16": {
+     "price": 124,
+     "fuel": 2395,
+     "HP": 244
+    },
+    "17": {
+     "price": 140,
+     "fuel": 4755,
+     "HP": 244
+    },
+    "18": {
+     "price": 157,
+     "fuel": 6700,
+     "HP": 345
+    },
+    "19": {
+     "price": 175,
+     "fuel": 9440,
+     "HP": 486
+    },
+    "20": {
+     "price": 194,
+     "fuel": 13302,
+     "HP": 685
     }
    }
   },
@@ -774,6 +987,56 @@
      "price": 81,
      "HP": 574,
      "range": 120
+    },
+    "11": {
+     "price": 98,
+     "HP": 785,
+     "range": 130
+    },
+    "12": {
+     "price": 116,
+     "HP": 1074,
+     "range": 140
+    },
+    "13": {
+     "price": 136,
+     "HP": 1470,
+     "range": 150
+    },
+    "14": {
+     "price": 158,
+     "HP": 2011,
+     "range": 160
+    },
+    "15": {
+     "price": 181,
+     "HP": 3765,
+     "range": 160
+    },
+    "16": {
+     "price": 206,
+     "HP": 5151,
+     "range": 170
+    },
+    "17": {
+     "price": 233,
+     "HP": 7047,
+     "range": 180
+    },
+    "18": {
+     "price": 261,
+     "HP": 13191,
+     "range": 180
+    },
+    "19": {
+     "price": 291,
+     "HP": 18047,
+     "range": 190
+    },
+    "20": {
+     "price": 323,
+     "HP": 24690,
+     "range": 200
     }
    }
   },
@@ -853,6 +1116,66 @@
      "price": 130,
      "capacity": 3397,
      "range": 720,
+     "HP": 5
+    },
+    "11": {
+     "price": 157,
+     "capacity": 6871,
+     "range": 790,
+     "HP": 5
+    },
+    "12": {
+     "price": 186,
+     "capacity": 13897,
+     "range": 860,
+     "HP": 5
+    },
+    "13": {
+     "price": 218,
+     "capacity": 28106,
+     "range": 930,
+     "HP": 5
+    },
+    "14": {
+     "price": 253,
+     "capacity": 56846,
+     "range": 1000,
+     "HP": 5
+    },
+    "15": {
+     "price": 290,
+     "capacity": 114971,
+     "range": 1070,
+     "HP": 5
+    },
+    "16": {
+     "price": 330,
+     "capacity": 232530,
+     "range": 1140,
+     "HP": 5
+    },
+    "17": {
+     "price": 373,
+     "capacity": 470292,
+     "range": 1210,
+     "HP": 5
+    },
+    "18": {
+     "price": 418,
+     "capacity": 951165,
+     "range": 1280,
+     "HP": 5
+    },
+    "19": {
+     "price": 466,
+     "capacity": 1923733,
+     "range": 1350,
+     "HP": 5
+    },
+    "20": {
+     "price": 517,
+     "capacity": 3890749,
+     "range": 1420,
      "HP": 5
     }
    }
@@ -1120,6 +1443,86 @@
      "bulletsCount": 6,
      "damage": 11,
      "range": 180
+    },
+    "11": {
+     "price": 275,
+     "HP": 39,
+     "delay": 8,
+     "bulletsCount": 6,
+     "damage": 15,
+     "range": 180
+    },
+    "12": {
+     "price": 326,
+     "HP": 78,
+     "delay": 8,
+     "bulletsCount": 6,
+     "damage": 15,
+     "range": 180
+    },
+    "13": {
+     "price": 382,
+     "HP": 110,
+     "delay": 8,
+     "bulletsCount": 6,
+     "damage": 22,
+     "range": 180
+    },
+    "14": {
+     "price": 443,
+     "HP": 155,
+     "delay": 8,
+     "bulletsCount": 6,
+     "damage": 22,
+     "range": 210
+    },
+    "15": {
+     "price": 508,
+     "HP": 155,
+     "delay": 8,
+     "bulletsCount": 7,
+     "damage": 31,
+     "range": 210
+    },
+    "16": {
+     "price": 578,
+     "HP": 218,
+     "delay": 8,
+     "bulletsCount": 8,
+     "damage": 31,
+     "range": 210
+    },
+    "17": {
+     "price": 653,
+     "HP": 308,
+     "delay": 8,
+     "bulletsCount": 8,
+     "damage": 43,
+     "range": 210
+    },
+    "18": {
+     "price": 732,
+     "HP": 434,
+     "delay": 8,
+     "bulletsCount": 8,
+     "damage": 61,
+     "range": 210
+    },
+    "19": {
+     "price": 816,
+     "HP": 434,
+     "delay": 8,
+     "bulletsCount": 9,
+     "damage": 86,
+     "range": 210
+    },
+    "20": {
+     "price": 905,
+     "HP": 612,
+     "delay": 8,
+     "bulletsCount": 9,
+     "damage": 122,
+     "range": 210
     }
    }
   },
@@ -1225,6 +1628,86 @@
      "HP": 437,
      "delay": 46,
      "bulletsCount": 2
+    },
+    "11": {
+     "price": 275,
+     "damage": 55,
+     "range": 340,
+     "HP": 616,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "12": {
+     "price": 326,
+     "damage": 78,
+     "range": 370,
+     "HP": 616,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "13": {
+     "price": 382,
+     "damage": 110,
+     "range": 370,
+     "HP": 869,
+     "delay": 46,
+     "bulletsCount": 2
+    },
+    "14": {
+     "price": 443,
+     "damage": 155,
+     "range": 370,
+     "HP": 869,
+     "delay": 46,
+     "bulletsCount": 3
+    },
+    "15": {
+     "price": 508,
+     "damage": 218,
+     "range": 400,
+     "HP": 869,
+     "delay": 46,
+     "bulletsCount": 3
+    },
+    "16": {
+     "price": 578,
+     "damage": 308,
+     "range": 430,
+     "HP": 869,
+     "delay": 46,
+     "bulletsCount": 3
+    },
+    "17": {
+     "price": 653,
+     "damage": 308,
+     "range": 460,
+     "HP": 1224,
+     "delay": 46,
+     "bulletsCount": 3
+    },
+    "18": {
+     "price": 732,
+     "damage": 308,
+     "range": 490,
+     "HP": 1224,
+     "delay": 46,
+     "bulletsCount": 4
+    },
+    "19": {
+     "price": 816,
+     "damage": 308,
+     "range": 520,
+     "HP": 1224,
+     "delay": 30,
+     "bulletsCount": 4
+    },
+    "20": {
+     "price": 905,
+     "damage": 612,
+     "range": 520,
+     "HP": 1224,
+     "delay": 30,
+     "bulletsCount": 4
     }
    }
   },
@@ -1296,6 +1779,56 @@
      "price": 1470,
      "HP": 25796,
      "range": 140
+    },
+    "11": {
+     "price": 1770,
+     "HP": 35292,
+     "range": 150
+    },
+    "12": {
+     "price": 2100,
+     "HP": 48283,
+     "range": 160
+    },
+    "13": {
+     "price": 2460,
+     "HP": 66057,
+     "range": 170
+    },
+    "14": {
+     "price": 2850,
+     "HP": 123638,
+     "range": 170
+    },
+    "15": {
+     "price": 3270,
+     "HP": 169150,
+     "range": 180
+    },
+    "16": {
+     "price": 3720,
+     "HP": 231414,
+     "range": 190
+    },
+    "17": {
+     "price": 4200,
+     "HP": 316597,
+     "range": 200
+    },
+    "18": {
+     "price": 4710,
+     "HP": 433137,
+     "range": 210
+    },
+    "19": {
+     "price": 5250,
+     "HP": 592575,
+     "range": 220
+    },
+    "20": {
+     "price": 5820,
+     "HP": 810702,
+     "range": 230
     }
    }
   },
@@ -1380,6 +1913,535 @@
    "startingUnlock": false,
    "premiumUnlock": false,
    "levels": {}
+  },
+  "60": {
+   "nameKey": "RAILGUN",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 18,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 44,
+    "gunTexture": 37,
+    "bulletType": 6,
+    "isShooter": true
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 18,
+     "HP": 14,
+     "delay": 160,
+     "damage": 8,
+     "range": 260
+    },
+    "2": {
+     "price": 30,
+     "HP": 27,
+     "delay": 160,
+     "damage": 8,
+     "range": 260
+    },
+    "3": {
+     "price": 42,
+     "HP": 39,
+     "delay": 160,
+     "damage": 11,
+     "range": 260
+    },
+    "4": {
+     "price": 60,
+     "HP": 55,
+     "delay": 160,
+     "damage": 15,
+     "range": 260
+    },
+    "5": {
+     "price": 84,
+     "HP": 55,
+     "delay": 119,
+     "damage": 22,
+     "range": 260
+    },
+    "6": {
+     "price": 114,
+     "HP": 109,
+     "delay": 119,
+     "damage": 22,
+     "range": 260
+    },
+    "7": {
+     "price": 150,
+     "HP": 109,
+     "delay": 119,
+     "damage": 44,
+     "range": 260
+    },
+    "8": {
+     "price": 192,
+     "HP": 154,
+     "delay": 119,
+     "damage": 62,
+     "range": 260
+    },
+    "9": {
+     "price": 240,
+     "HP": 306,
+     "delay": 119,
+     "damage": 62,
+     "range": 260
+    },
+    "10": {
+     "price": 294,
+     "HP": 431,
+     "delay": 89,
+     "damage": 62,
+     "range": 260
+    },
+    "11": {
+     "price": 354,
+     "HP": 608,
+     "delay": 89,
+     "damage": 88,
+     "range": 260
+    },
+    "12": {
+     "price": 420,
+     "HP": 857,
+     "delay": 89,
+     "damage": 124,
+     "range": 260
+    },
+    "13": {
+     "price": 492,
+     "HP": 1207,
+     "delay": 89,
+     "damage": 175,
+     "range": 260
+    },
+    "14": {
+     "price": 570,
+     "HP": 1207,
+     "delay": 89,
+     "damage": 347,
+     "range": 260
+    },
+    "15": {
+     "price": 654,
+     "HP": 1701,
+     "delay": 89,
+     "damage": 347,
+     "range": 290
+    },
+    "16": {
+     "price": 744,
+     "HP": 2397,
+     "delay": 89,
+     "damage": 489,
+     "range": 290
+    },
+    "17": {
+     "price": 840,
+     "HP": 3378,
+     "delay": 67,
+     "damage": 489,
+     "range": 290
+    },
+    "18": {
+     "price": 942,
+     "HP": 3378,
+     "delay": 50,
+     "damage": 489,
+     "range": 320
+    },
+    "19": {
+     "price": 1050,
+     "HP": 3378,
+     "delay": 50,
+     "damage": 972,
+     "range": 320
+    },
+    "20": {
+     "price": 1164,
+     "HP": 4760,
+     "delay": 50,
+     "damage": 972,
+     "range": 350
+    }
+   }
+  },
+  "61": {
+   "nameKey": "SCATTER",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 16,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 44,
+    "gunTexture": 37,
+    "bulletType": 7,
+    "isShooter": true
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 16,
+     "HP": 10,
+     "delay": 120,
+     "damage": 3,
+     "range": 110,
+     "pellets": 3
+    },
+    "2": {
+     "price": 26,
+     "HP": 14,
+     "delay": 89,
+     "damage": 3,
+     "range": 110,
+     "pellets": 3
+    },
+    "3": {
+     "price": 37,
+     "HP": 19,
+     "delay": 67,
+     "damage": 3,
+     "range": 110,
+     "pellets": 3
+    },
+    "4": {
+     "price": 53,
+     "HP": 27,
+     "delay": 50,
+     "damage": 3,
+     "range": 110,
+     "pellets": 3
+    },
+    "5": {
+     "price": 74,
+     "HP": 39,
+     "delay": 50,
+     "damage": 4,
+     "range": 110,
+     "pellets": 3
+    },
+    "6": {
+     "price": 101,
+     "HP": 55,
+     "delay": 37,
+     "damage": 4,
+     "range": 110,
+     "pellets": 3
+    },
+    "7": {
+     "price": 133,
+     "HP": 55,
+     "delay": 37,
+     "damage": 5,
+     "range": 110,
+     "pellets": 3
+    },
+    "8": {
+     "price": 170,
+     "HP": 78,
+     "delay": 37,
+     "damage": 8,
+     "range": 110,
+     "pellets": 3
+    },
+    "9": {
+     "price": 213,
+     "HP": 78,
+     "delay": 37,
+     "damage": 11,
+     "range": 140,
+     "pellets": 3
+    },
+    "10": {
+     "price": 261,
+     "HP": 110,
+     "delay": 28,
+     "damage": 11,
+     "range": 140,
+     "pellets": 3
+    },
+    "11": {
+     "price": 314,
+     "HP": 110,
+     "delay": 21,
+     "damage": 16,
+     "range": 140,
+     "pellets": 3
+    },
+    "12": {
+     "price": 373,
+     "HP": 110,
+     "delay": 15,
+     "damage": 16,
+     "range": 140,
+     "pellets": 4
+    },
+    "13": {
+     "price": 437,
+     "HP": 155,
+     "delay": 11,
+     "damage": 16,
+     "range": 140,
+     "pellets": 4
+    },
+    "14": {
+     "price": 506,
+     "HP": 218,
+     "delay": 8,
+     "damage": 16,
+     "range": 140,
+     "pellets": 4
+    },
+    "15": {
+     "price": 581,
+     "HP": 308,
+     "delay": 8,
+     "damage": 16,
+     "range": 140,
+     "pellets": 4
+    },
+    "16": {
+     "price": 661,
+     "HP": 308,
+     "delay": 8,
+     "damage": 23,
+     "range": 170,
+     "pellets": 4
+    },
+    "17": {
+     "price": 746,
+     "HP": 434,
+     "delay": 8,
+     "damage": 33,
+     "range": 170,
+     "pellets": 4
+    },
+    "18": {
+     "price": 837,
+     "HP": 612,
+     "delay": 8,
+     "damage": 33,
+     "range": 200,
+     "pellets": 4
+    },
+    "19": {
+     "price": 933,
+     "HP": 612,
+     "delay": 8,
+     "damage": 46,
+     "range": 230,
+     "pellets": 4
+    },
+    "20": {
+     "price": 1034,
+     "HP": 862,
+     "delay": 8,
+     "damage": 65,
+     "range": 230,
+     "pellets": 4
+    }
+   }
+  },
+  "62": {
+   "nameKey": "TESLA",
+   "premium": false,
+   "crafted": false,
+   "price": {
+    "start": 20,
+    "growth": "additive",
+    "stepRule": "start * max(2, level) / 3",
+    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+   },
+   "visual": {
+    "animation": 44,
+    "gunTexture": 37,
+    "bulletType": 8,
+    "isShooter": true
+   },
+   "effects": {},
+   "special": null,
+   "startingUnlock": false,
+   "premiumUnlock": false,
+   "levels": {
+    "1": {
+     "price": 20,
+     "HP": 12,
+     "delay": 110,
+     "damage": 4,
+     "range": 170,
+     "chain": 2
+    },
+    "2": {
+     "price": 33,
+     "HP": 16,
+     "delay": 110,
+     "damage": 4,
+     "range": 200,
+     "chain": 2
+    },
+    "3": {
+     "price": 46,
+     "HP": 23,
+     "delay": 82,
+     "damage": 4,
+     "range": 200,
+     "chain": 2
+    },
+    "4": {
+     "price": 66,
+     "HP": 33,
+     "delay": 61,
+     "damage": 4,
+     "range": 200,
+     "chain": 2
+    },
+    "5": {
+     "price": 93,
+     "HP": 33,
+     "delay": 46,
+     "damage": 4,
+     "range": 200,
+     "chain": 2
+    },
+    "6": {
+     "price": 126,
+     "HP": 33,
+     "delay": 34,
+     "damage": 5,
+     "range": 200,
+     "chain": 2
+    },
+    "7": {
+     "price": 166,
+     "HP": 47,
+     "delay": 34,
+     "damage": 7,
+     "range": 200,
+     "chain": 2
+    },
+    "8": {
+     "price": 213,
+     "HP": 47,
+     "delay": 26,
+     "damage": 7,
+     "range": 230,
+     "chain": 2
+    },
+    "9": {
+     "price": 266,
+     "HP": 66,
+     "delay": 26,
+     "damage": 11,
+     "range": 230,
+     "chain": 2
+    },
+    "10": {
+     "price": 326,
+     "HP": 66,
+     "delay": 19,
+     "damage": 15,
+     "range": 230,
+     "chain": 2
+    },
+    "11": {
+     "price": 393,
+     "HP": 93,
+     "delay": 19,
+     "damage": 22,
+     "range": 230,
+     "chain": 2
+    },
+    "12": {
+     "price": 466,
+     "HP": 132,
+     "delay": 14,
+     "damage": 22,
+     "range": 230,
+     "chain": 2
+    },
+    "13": {
+     "price": 546,
+     "HP": 132,
+     "delay": 14,
+     "damage": 22,
+     "range": 260,
+     "chain": 3
+    },
+    "14": {
+     "price": 633,
+     "HP": 132,
+     "delay": 10,
+     "damage": 31,
+     "range": 260,
+     "chain": 3
+    },
+    "15": {
+     "price": 726,
+     "HP": 186,
+     "delay": 10,
+     "damage": 31,
+     "range": 290,
+     "chain": 3
+    },
+    "16": {
+     "price": 826,
+     "HP": 370,
+     "delay": 10,
+     "damage": 31,
+     "range": 290,
+     "chain": 3
+    },
+    "17": {
+     "price": 933,
+     "HP": 521,
+     "delay": 8,
+     "damage": 31,
+     "range": 290,
+     "chain": 3
+    },
+    "18": {
+     "price": 1046,
+     "HP": 521,
+     "delay": 8,
+     "damage": 44,
+     "range": 290,
+     "chain": 3
+    },
+    "19": {
+     "price": 1166,
+     "HP": 734,
+     "delay": 8,
+     "damage": 62,
+     "range": 290,
+     "chain": 3
+    },
+    "20": {
+     "price": 1293,
+     "HP": 1035,
+     "delay": 8,
+     "damage": 87,
+     "range": 290,
+     "chain": 3
+    }
+   }
   }
  }
 }

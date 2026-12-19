@@ -27,6 +27,7 @@ const FARM_ALERTS := preload("res://scripts/game/farm_alerts.gd")
 const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
 
 static var BACK_RECT := GEOMETRY.back_rect()
+static var PAUSE_RECT := GEOMETRY.pause_rect()
 static var WIN_OK_RECT := GEOMETRY.win_ok_rect()
 ## Cible d'audit : les contrôles headless remplacent `self` pour enregistrer
 ## le vrai `_draw()` sans rendre d'image.
@@ -53,6 +54,7 @@ func sync_game_hud_layout(layout: Node, hide_layout: bool = true) -> void:
 		var rect := Rect2(control.position + origin, control.size)
 		match String(control.name):
 			"BACK_RECT": BACK_RECT = rect
+			"PAUSE_RECT": PAUSE_RECT = rect
 	if hide_layout:
 		layout.visible = false
 	queue_redraw()
@@ -122,6 +124,11 @@ func extra_x() -> float:
 func back_rect() -> Rect2:
 	## Bouton retour (extraction en Faille) ancré au bord droit du stage.
 	return Rect2(BACK_RECT.position + Vector2(extra_x(), 0.0), BACK_RECT.size)
+
+
+func pause_rect() -> Rect2:
+	## Bouton pause du HUD, ancré au bord droit avec le bouton retour.
+	return Rect2(PAUSE_RECT.position + Vector2(extra_x(), 0.0), PAUSE_RECT.size)
 
 
 static func farm_ok_rect() -> Rect2:
@@ -239,8 +246,9 @@ static func _t(key: String) -> String:
 
 
 static func farm_extract_caption_rect() -> Rect2:
-	## Légende collée à gauche du bouton rouge ; elle suit `BACK_RECT` quand
-	## le layout éditable le déplace, puis passe au-dessus s'il manque de place.
+	## Légende collée à gauche du bouton pause, entre lui et le bouton rouge :
+	## elle suit `BACK_RECT` quand le layout éditable le déplace, puis passe
+	## au-dessus s'il manque de place.
 	return _caption_rect(BACK_RECT, Vector2(App.STAGE_SIZE))
 
 
@@ -252,7 +260,8 @@ func farm_extract_caption_screen_rect() -> Rect2:
 static func _caption_rect(back: Rect2, stage: Vector2) -> Rect2:
 	var width := 124.0
 	var height := 42.0
-	var x := back.position.x - 12.0 - width
+	## Réserve la largeur du bouton pause et son espacement à gauche du retour.
+	var x := back.position.x - 12.0 - PAUSE_RECT.size.x - 12.0 - width
 	var y := back.get_center().y - height * 0.5
 	if x < 8.0:
 		x = clampf(back.get_center().x - width * 0.5, 8.0, stage.x - width - 8.0)

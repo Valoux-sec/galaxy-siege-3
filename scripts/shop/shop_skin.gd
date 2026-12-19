@@ -234,13 +234,17 @@ static func paint_card(canvas, item: Dictionary, rect: Rect2,
 		Color(0.78, 0.9, 0.97, 0.95 * alpha), name_width,
 		HORIZONTAL_ALIGNMENT_CENTER)
 
-	# Niveau, en pastille sur la vignette.
-	canvas.draw_rect(Rect2(rect.position + Vector2(3, 3), Vector2(21, 11)),
-		Color(0.02, 0.06, 0.09, 0.82 * alpha), true)
-	canvas.draw_rect(Rect2(rect.position + Vector2(3, 3), Vector2(21, 11)),
-		Color(0.18, 0.45, 0.45, 0.7 * alpha), false, 1.0)
-	text(canvas, rect.position + Vector2(3, 12), "N%d" % int(item.get("level", 1)),
-		8, Color(0.6, 0.92, 0.86, 0.95 * alpha), 21, HORIZONTAL_ALIGNMENT_CENTER)
+	# Niveau, en pastille localisée sur la vignette (largeur adaptée au libellé).
+	var level_text := _t("UI_SHOP_LEVEL_SHORT") % int(item.get("level", 1))
+	var level_width := maxf(21.0, HangarAssets.font().get_string_size(level_text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 8.0)
+	level_width = minf(level_width, rect.size.x - 6.0)
+	var level_rect := Rect2(rect.position + Vector2(3, 3), Vector2(level_width, 11))
+	canvas.draw_rect(level_rect, Color(0.02, 0.06, 0.09, 0.82 * alpha), true)
+	canvas.draw_rect(level_rect, Color(0.18, 0.45, 0.45, 0.7 * alpha), false, 1.0)
+	text(canvas, rect.position + Vector2(3, 12), level_text,
+		8, Color(0.6, 0.92, 0.86, 0.95 * alpha), level_width,
+		HORIZONTAL_ALIGNMENT_CENTER)
 
 	# Prix, sur le bandeau du bas.
 	var price_rect := Rect2(rect.position + Vector2(0, GEOMETRY.PRICE_TOP),
@@ -314,9 +318,11 @@ static func draw_gem(canvas, center: Vector2, radius: float,
 # --- Calque de glissement ---------------------------------------------------
 
 static func paint_overlay(canvas, drag_painter: Callable,
-		toast_painter: Callable) -> void:
+		toast_painter: Callable, focus_painter: Callable = Callable()) -> void:
 	drag_painter.call(canvas)
 	toast_painter.call(canvas)
+	if focus_painter.is_valid():
+		focus_painter.call(canvas)
 
 
 static func paint_drag(canvas, mouse_position: Vector2,
@@ -476,7 +482,7 @@ static func draw_inventory_hint(canvas, hovered_module,
 			if title.is_empty():
 				title = module.name_key
 			var prefix := _t("UI_SHOP_EQUIPPED") if module.location == "ship" else ""
-			var suffix := "  ·  N%d" % module.level
+			var suffix := "  ·  %s" % (_t("UI_SHOP_LEVEL_SHORT") % module.level)
 			var fixed_width := HangarAssets.font().get_string_size(prefix + suffix,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 			var fitted_title := _fit_text(title, 8,
@@ -612,12 +618,12 @@ static func draw_module_panel_content(canvas, panel_rect: Rect2,
 			font_size -= 1
 		var label_width := font.get_string_size(label_text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		var value_width := maxf(8.0, column_width - label_width - 4.0)
+		var value_width := maxf(8.0, column_width - label_width - 3.0)
 		var x := content_x + column * column_step
 		var y := panel_rect.position.y + 48.0 + row * 17.0
 		text(canvas, Vector2(x, y), label_text, font_size,
 			Color(0.58, 0.72, 0.8, 0.92), column_width)
-		text(canvas, Vector2(x + label_width + 4.0, y), value_text, font_size,
+		text(canvas, Vector2(x + label_width + 3.0, y), value_text, font_size,
 			Color(0.92, 0.95, 0.97, 0.98), value_width)
 	draw_module_hint(canvas, hint, panel_rect)
 
@@ -709,6 +715,37 @@ static func draw_trash(canvas, trash_rect: Rect2, dragging: bool,
 		canvas.draw_string(font, trash_rect.position + Vector2(0, 53),
 			_t("UI_SHOP_RESALE_HALF"), HORIZONTAL_ALIGNMENT_CENTER,
 			trash_rect.size.x, 8, Color(0.52, 0.66, 0.7, 0.7))
+
+
+# --- Focus clavier / manette -------------------------------------------------
+
+static func draw_focus(canvas, rect: Rect2, style: String = "button") -> void:
+	## Anneau de focus visible, distinct de la sélection au repos : un liseré
+	## sombre puis un liseré doré, pour rester lisible sur tous les fonds.
+	if rect.size.x <= 2.0 or rect.size.y <= 2.0:
+		return
+	var outer := rect.grow(2.0)
+	var halo := Color(0.02, 0.05, 0.07, 0.92)
+	var gold := Color(1.0, 0.88, 0.55, 0.98)
+	canvas.draw_rect(outer.grow(1.5), halo, false, 4.0)
+	canvas.draw_rect(outer, gold, false, 2.0)
+	if style == "card":
+		var corner := 6.0
+		var white := Color(1.0, 0.97, 0.82, 0.95)
+		var top_left := outer.position
+		var top_right := Vector2(outer.end.x, outer.position.y)
+		var bottom_left := Vector2(outer.position.x, outer.end.y)
+		var bottom_right := outer.end
+		canvas.draw_line(top_left + Vector2(0, corner), top_left, white, 2.0)
+		canvas.draw_line(top_left, top_left + Vector2(corner, 0), white, 2.0)
+		canvas.draw_line(top_right - Vector2(corner, 0), top_right, white, 2.0)
+		canvas.draw_line(top_right, top_right + Vector2(0, corner), white, 2.0)
+		canvas.draw_line(bottom_left - Vector2(0, corner), bottom_left, white, 2.0)
+		canvas.draw_line(bottom_left, bottom_left + Vector2(corner, 0), white, 2.0)
+		canvas.draw_line(bottom_right - Vector2(corner, 0), bottom_right, white, 2.0)
+		canvas.draw_line(bottom_right - Vector2(0, corner), bottom_right, white, 2.0)
+	elif style == "button":
+		canvas.draw_rect(rect.grow(-1.0), Color(1.0, 1.0, 0.88, 0.85), false, 1.0)
 
 
 # --- Art des modules --------------------------------------------------------

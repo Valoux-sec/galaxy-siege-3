@@ -23,11 +23,12 @@ func run() -> Dictionary:
 	_test_module_swap()
 	_test_remove_and_mandatory_modules()
 	_test_limits_and_edges()
-	_test_all_seventeen_types()
+	_test_all_twenty_types()
 	_test_serialization_and_as3()
 	_test_level_resource_isolation()
 	_test_orientation_rules()
 	_test_reproducibility()
+	_test_touch_preferences()
 	return _report()
 
 
@@ -45,10 +46,10 @@ func _check(label: String, condition: bool, detail: String = "") -> void:
 
 
 func _test_catalog() -> void:
-	_start("catalogue 17 types")
+	_start("catalogue 20 types")
 	_check("catalogue chargé", catalog.loaded, catalog.error)
-	_check("17 types", catalog.type_order.size() == 17, str(catalog.type_order))
-	_check("ordre original", catalog.type_order == [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57],
+	_check("20 types", catalog.type_order.size() == 20, str(catalog.type_order))
+	_check("ordre original + nouvelles armes", catalog.type_order == [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57, 60, 61, 62],
 		str(catalog.type_order))
 	var crafted := {"R": 2, "G": 3, "B": 4}
 	for type_id in catalog.type_order:
@@ -72,6 +73,20 @@ func _test_catalog() -> void:
 		str(catalog.stats_for(50, 1, crafted)))
 	_check("CRAFTED recharge 90 frames", _stats_int(50, 1, "delay") == 90,
 		str(catalog.stats_for(50, 1, crafted)))
+	_check("RAILGUN niveau 1", _stats_int(60, 1, "price") == 18
+		and _stats_int(60, 1, "HP") == 14 and _stats_int(60, 1, "damage") == 8
+		and _stats_int(60, 1, "range") == 260)
+	_check("SCATTER niveau 1", _stats_int(61, 1, "price") == 16
+		and _stats_int(61, 1, "pellets") == 3 and _stats_int(61, 1, "damage") == 3)
+	_check("TESLA niveau 1", _stats_int(62, 1, "price") == 20
+		and _stats_int(62, 1, "chain") == 2 and _stats_int(62, 1, "damage") == 4)
+	_check("plafonds 20 des modules standards", catalog.max_level_for(5) == 20
+		and catalog.max_level_for(20) == 20 and catalog.max_level_for(25) == 20
+		and catalog.max_level_for(40) == 20 and catalog.max_level_for(60) == 20
+		and catalog.max_level_for(61) == 20 and catalog.max_level_for(62) == 20)
+	_check("plafonds propres 50/55/56/57", catalog.max_level_for(50) == 38
+		and catalog.max_level_for(55) == 3 and catalog.max_level_for(56) == 1
+		and catalog.max_level_for(57) == 3)
 
 
 func _test_simple_placement() -> void:
@@ -296,7 +311,7 @@ func _test_limits_and_edges() -> void:
 	_check("port 45 = 45 cases", _unlocked_count(state) == 45, str(_unlocked_count(state)))
 	var full := ShipState.new(catalog)
 	full.port_size = 45
-	var types := [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57]
+	var types := [0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 36, 40, 50, 55, 56, 57, 60, 61, 62]
 	var index := 0
 	for row in range(ShipGrid.HEIGHT):
 		for column in range(ShipGrid.WIDTH):
@@ -317,11 +332,11 @@ func _test_limits_and_edges() -> void:
 	_check("cellule hors grille", not full.cell_is_unlocked(Vector2i(9, 4)))
 
 
-func _test_all_seventeen_types() -> void:
-	_start("17 types")
+func _test_all_twenty_types() -> void:
+	_start("20 types")
 	var state := ShipState.create_catalog_demo(catalog)
 	_check("état catalogue valide", state.is_valid(), str(state.error))
-	_check("17 modules sur le vaisseau", state.get_ship_modules().size() == 17,
+	_check("20 modules sur le vaisseau", state.get_ship_modules().size() == 20,
 		str(state.get_ship_modules().size()))
 	var found: Dictionary = {}
 	for module in state.get_ship_modules():
@@ -329,8 +344,8 @@ func _test_all_seventeen_types() -> void:
 	for type_id in catalog.type_order:
 		_check("type %d présent" % type_id, found.has(type_id))
 	_check("port 45", state.port_size == 45)
-	_check("configuration 17 entrées", state.get_configuration()["modules"].size() == 17)
-	_check("types uniques", found.size() == 17, str(found.size()))
+	_check("configuration 20 entrées", state.get_configuration()["modules"].size() == 20)
+	_check("types uniques", found.size() == 20, str(found.size()))
 
 
 func _test_serialization_and_as3() -> void:
@@ -423,6 +438,133 @@ func _test_reproducibility() -> void:
 	_check("même JSON", a.to_json() == b.to_json())
 	_check("même configuration", JSON.stringify(a.get_configuration()) ==
 		JSON.stringify(b.get_configuration()))
+
+
+func _test_touch_preferences() -> void:
+	_start("préférences tactiles et accessibilité")
+	var state := ShipState.create_default(catalog)
+	_check("défauts tactiles : libre, droitier, graphismes élevés 60 FPS, vibrations actives",
+		state.touch_mode == "float" and not state.touch_left_handed
+		and state.touch_anchor_slot == 0 and is_equal_approx(state.touch_scale, 1.0)
+		and is_equal_approx(state.touch_opacity, 1.0)
+		and is_equal_approx(state.touch_sensitivity, 1.0) and not state.reduced_effects
+		and state.effects_quality == "high" and state.fps_cap == 60
+		and state.touch_haptics_enabled)
+	state.apply_touch_settings({"touchMode": "fixed", "leftHanded": true,
+		"anchorSlot": 1, "scale": 1.2, "opacity": 0.6, "sensitivity": 1.3,
+		"effectsQuality": "low", "fpsCap": 30, "haptics": false})
+	var data: Dictionary = state.to_dict()
+	var restored := ShipState.new(catalog)
+	var restored_ok := restored.from_dict(data)
+	_check("sauvegarde JSON : réglages tactiles relus à l'identique",
+		restored_ok and restored.touch_settings() == state.touch_settings()
+		and restored.reduced_effects and restored.effects_quality == "low"
+		and restored.fps_cap == 30 and not restored.touch_haptics_enabled,
+		str(restored.touch_settings()))
+	var legacy: Dictionary = state.to_dict()
+	legacy.erase("accessibility")
+	var legacy_state := ShipState.new(catalog)
+	var legacy_ok := legacy_state.from_dict(legacy)
+	_check("ancienne sauvegarde sans réglages : défauts appliqués",
+		legacy_ok and legacy_state.touch_settings() == ShipState.create_default(catalog).touch_settings())
+	var invalid := ShipState.new(catalog)
+	invalid.apply_touch_settings({"touchMode": "warp", "leftHanded": 1,
+		"anchorSlot": 7, "scale": 0.1, "opacity": 9.0, "sensitivity": 0.0,
+		"effectsQuality": "ultra", "fpsCap": 99})
+	_check("valeurs hors bornes : assainies sans erreur",
+		invalid.touch_mode == "float" and invalid.touch_left_handed
+		and invalid.touch_anchor_slot == 1 and is_equal_approx(invalid.touch_scale, 0.75)
+		and is_equal_approx(invalid.touch_opacity, 1.0)
+		and invalid.effects_quality == "high" and invalid.fps_cap == 60
+		and is_equal_approx(invalid.touch_sensitivity, 0.5))
+	state.cycle_touch_setting("mode")
+	var mode_dynamic := state.touch_mode == "dynamic"
+	state.cycle_touch_setting("mode")
+	var mode_float := state.touch_mode == "float"
+	state.cycle_touch_setting("mode")
+	state.cycle_touch_setting("handed")
+	state.cycle_touch_setting("anchor")
+	state.cycle_touch_setting("effects")
+	state.cycle_touch_setting("fps")
+	state.cycle_touch_setting("haptics")
+	_check("cycle : trois modes, main, position, graphismes, FPS et vibrations",
+		mode_dynamic and mode_float and state.touch_mode == "fixed"
+		and not state.touch_left_handed and state.touch_anchor_slot == 0
+		and state.effects_quality == "high" and state.fps_cap == 60
+		and not state.reduced_effects and state.touch_haptics_enabled)
+	state.apply_touch_settings({"scale": 1.0, "opacity": 1.0, "sensitivity": 1.0})
+	state.cycle_touch_setting("scale")
+	var scale_step := is_equal_approx(state.touch_scale, 1.2)
+	state.cycle_touch_setting("scale")
+	state.cycle_touch_setting("scale")
+	var scale_wrap := is_equal_approx(state.touch_scale, 1.0)
+	state.cycle_touch_setting("opacity")
+	var opacity_step := is_equal_approx(state.touch_opacity, 0.4)
+	state.cycle_touch_setting("sensitivity")
+	var sens_step := is_equal_approx(state.touch_sensitivity, 1.15)
+	_check("cycle : paliers taille, opacité et sensibilité",
+		scale_step and scale_wrap and opacity_step and sens_step)
+	var saved := state.touch_settings()
+	var reset_ok := state.reset_after_win()
+	_check("reset final : préférences tactiles conservées",
+		reset_ok and state.touch_settings() == saved)
+	# --- Version de schéma et migrations ------------------------------------
+	state.apply_touch_settings({"touchMode": "dynamic", "haptics": false})
+	var current: Dictionary = state.to_dict()
+	_check("sauvegarde : version de schéma courante écrite",
+		int(current.get("saveVersion", 0)) == ShipState.SAVE_VERSION
+		and ShipState.SAVE_VERSION == 3)
+	var v1: Dictionary = current.duplicate(true)
+	v1["saveVersion"] = 1
+	# Profil v1 : accessibilité sans champ haptics (absent à l'époque).
+	v1["accessibility"] = {"touchMode": "fixed", "leftHanded": true,
+		"anchorSlot": 1, "scale": 1.2, "opacity": 0.6, "sensitivity": 1.3,
+		"reducedEffects": true}
+	var migrated_v1 := ShipState.new(catalog)
+	var v1_ok := migrated_v1.from_dict(v1)
+	_check("migration v1 → v3 : réglages conservés, défauts ajoutés",
+		v1_ok and migrated_v1.touch_mode == "fixed" and migrated_v1.touch_left_handed
+		and is_equal_approx(migrated_v1.touch_scale, 1.2) and migrated_v1.reduced_effects
+		and migrated_v1.effects_quality == "low" and migrated_v1.fps_cap == 60
+		and migrated_v1.touch_haptics_enabled and migrated_v1.crystals == state.crystals)
+	var v2: Dictionary = current.duplicate(true)
+	v2["saveVersion"] = 2
+	v2["accessibility"] = {"touchMode": "dynamic", "reducedEffects": true,
+		"haptics": false}
+	var migrated_v2 := ShipState.new(catalog)
+	var v2_ok := migrated_v2.from_dict(v2)
+	_check("migration v2 → v3 : graphismes faible et 60 FPS dérivés",
+		v2_ok and migrated_v2.effects_quality == "low" and migrated_v2.fps_cap == 60
+		and not migrated_v2.touch_haptics_enabled and migrated_v2.touch_mode == "dynamic")
+	var future: Dictionary = current.duplicate(true)
+	future["saveVersion"] = ShipState.SAVE_VERSION + 1
+	var future_state := ShipState.new(catalog)
+	_check("sauvegarde future : refusée proprement",
+		not future_state.from_dict(future) and future_state.error.contains("trop récente"),
+		future_state.error)
+	var bad_version: Dictionary = current.duplicate(true)
+	bad_version["saveVersion"] = "deux"
+	var fractional_version: Dictionary = current.duplicate(true)
+	fractional_version["saveVersion"] = 2.5
+	_check("versions non numérique ou fractionnaire : refusées",
+		not ShipState.new(catalog).from_dict(bad_version)
+		and not ShipState.new(catalog).from_dict(fractional_version))
+	# Relecture disque réelle : mode dynamique et vibrations coupées survivent.
+	var disk_path := "user://ship_touch_disk_test.json"
+	state.apply_touch_settings({"touchMode": "dynamic", "haptics": false,
+		"effectsQuality": "medium", "fpsCap": 30})
+	var written := state.save_to_file(disk_path, true)
+	var disk_state := ShipState.new(catalog)
+	var disk_loaded := disk_state.load_from_file(disk_path)
+	var disk_version := int((JSON.parse_string(FileAccess.get_file_as_string(disk_path))
+		as Dictionary).get("saveVersion", 0))
+	_check("sauvegarde disque : joystick, graphismes et vibrations relus",
+		written and disk_loaded and disk_state.touch_mode == "dynamic"
+		and not disk_state.touch_haptics_enabled and disk_state.effects_quality == "medium"
+		and disk_state.fps_cap == 30 and disk_version == ShipState.SAVE_VERSION)
+	for suffix in ["", ".tmp", ".bak", ".prev"]:
+		if FileAccess.file_exists(disk_path + suffix):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(disk_path + suffix))
 
 
 func _first_store_of_type(state: ShipState, type_id: int) -> ShipModule:

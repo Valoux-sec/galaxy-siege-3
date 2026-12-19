@@ -61,3 +61,6 @@ id,classe,fichier,type,usage_original,statut_catalogue,lecture_actuelle
 60,Mus_fn3,1127_Mus_fn3.mp3,musique,"Musique de niveau fn3 (boucle, niveau % 3 = 1)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 1, boucle)"
 61,Mus_fn3_i,1128_Mus_fn3_i.mp3,musique,"Musique de niveau fn3 (intro, niveau % 3 = 1)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 1, intro)"
 62,Mus_fn3_i2,1129_Mus_fn3_i2.mp3,musique,Musique alternative fn3 intro 2,unused,inutilisé : aucune référence dans l'APK
+63,Snd_railgun,1181_Snd_railgun.mp3,effet,Tir railgun (type 60),confirmed,module 60 (Railgun)
+64,Snd_scatter,1182_Snd_scatter.mp3,effet,Tir canon à plomb (type 61),confirmed,module 61 (Canon à plomb)
+65,Snd_tesla,1183_Snd_tesla.mp3,effet,Tir bobine Tesla (type 62),confirmed,module 62 (Bobine Tesla)

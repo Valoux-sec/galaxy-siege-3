@@ -38,8 +38,8 @@ Windows complètes, exclusions des tests et outils de développement) :
     script ; avertissement de sortie : 2 instances ObjectDB et 1 ressource
     (limite connue d'un lancement normal, sans incidence sur les tests).
 - **Contrôles en éditeur** : `tools/verify_all.sh` et toutes les suites
-  rejouées le 18 décembre 2026 donnent **15 suites, 4 129 contrôles, 0 échec**
-  (dont `--verify-game` à 961, `--verify-screens` à 439 et `--verify-enemies`
+  rejouées le 19 décembre 2026 donnent **15 suites, 4 422 contrôles, 0 échec**
+  (dont `--verify-game` à 1036, `--verify-screens` à 543 et `--verify-enemies`
   à 801) ;
   `--audit-levels` **128/128** (1 408 contrôles) ; comparaison visuelle stricte
   **11/11** (`ok`/`rawOk`, 9 écarts connus bornés dont les coins vifs sur
@@ -53,7 +53,7 @@ Windows complètes, exclusions des tests et outils de développement) :
   `python tools/check_counters.py` passent.
 - **Écran de chargement vidéo** : ajouté aux sources le 17 décembre 2026
   (`assets/video/loading.ogv` dérivé de `S:/loading.mp4`, splash Godot
-  désactivé, `--verify-screens` à 439 contrôles, capture source et passage au
+  désactivé, `--verify-screens` à 543 contrôles, capture source et passage au
   menu après 10 s vérifiés) ; il est dans l'AAB release Reborn du 18 décembre
   2026 (versionCode 1006), avec le délai de secours de `loading_screen.gd`,
   mais pas encore dans `GalaxySiege3.exe` ni dans les APK historiques
@@ -71,7 +71,7 @@ Windows complètes, exclusions des tests et outils de développement) :
   chaque module suit désormais `ShipState.ship_level` (profil sauvegardé,
   niveau 1 sans profil et en rendu), comme le hangar et la partie ; le
   sous-titre nomme la case `GA_cell` et la fiche affiche « Châssis : niveau du
-  vaisseau (NIV. N) ». `--verify-modules` passe à 48 contrôles ; rendus
+  vaisseau (NIV. N) ». `--verify-modules` passe à 51 contrôles ; rendus
   `docs/renders/modules` et `docs/renders/screens/modules.png` régénérés.
 - **Android** : l'APK et l'AAB historiques de `build/android/` datent du
   1er décembre 2026 et n'ont pas été modifiés ; un nouvel AAB release
@@ -345,7 +345,7 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 18 décembre 2026** : 15 suites, 4 129 contrôles, 0 échec
+**État courant au 19 décembre 2026** : 15 suites, 4 422 contrôles, 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
 visuelle stricte 11/11 (`ok`/`rawOk`, 9 écarts connus bornés dont les coins vifs
 sur hangar, carte, trophées, atelier et menu principal, le panneau boutique rétréci, VENDRE

@@ -197,7 +197,7 @@ CORE_CLASSES = {
     "Settings": ("Sauvegarde/options", "remplacé", "ShipState / Audio / Localizer",
                  "SharedObject remplacé par un JSON transactionnel ; clés d'origine converties."),
     "MLocale": ("Texte", "partiel", "DataStore / Localizer",
-                "Tables EN/FR/RU chargées ; sélecteur dans le menu et les réglages, couverture partielle des libellés."),
+                "Tables EN/FR/RU chargées ; écran de choix de langue au premier lancement, sélecteur dans les réglages et le tutoriel, tous les écrans localisés."),
     "MFont": ("Texte", "partiel", "HangarAssets.font",
               "Police Days utilisée en TTF ; Walibi0615 non copiée."),
     "MTextField": ("Texte", "absent", "draw_string",
@@ -595,7 +595,7 @@ def build_scenes() -> list[list]:
 
 
 # ---------------------------------------------------------------------------
-# Modules (17 types)
+# Modules (20 types)
 # ---------------------------------------------------------------------------
 MODULE_ROLES = {
     0: "Cabine de contrôle (1 module de contrôle)",
@@ -615,6 +615,9 @@ MODULE_ROLES = {
     55: "Nuke : bouton à usage unique, creuse le terrain",
     56: "Heal : bouton à usage unique, vague de réparation",
     57: "Call : bouton à usage unique, vaisseau support",
+    60: "Railgun : tir perforant, 8 dégâts, portée 260",
+    61: "Canon à plomb : salve en éventail de 3 plombs",
+    62: "Bobine Tesla : éclair en chaîne sur 2 cibles",
 }
 
 
@@ -630,6 +633,19 @@ def module_price(data: dict) -> str:
     if data.get("crafted"):
         return "calculé (R/G/B)"
     return "—"
+
+
+def module_levels_text(type_id: int, data: dict) -> str:
+    if type_id == 50:
+        return "38 niveaux (formule)"
+    if type_id in (55, 57):
+        return "3 niveaux"
+    if type_id == 56:
+        return "1 niveau"
+    levels = data.get("levels")
+    if isinstance(levels, dict) and levels:
+        return f"{max(int(key) for key in levels)} niveaux"
+    return "formule"
 
 
 def module_hp(data: dict) -> str:
@@ -656,10 +672,9 @@ def build_modules() -> list[list]:
             module_price(data),
             module_hp(data),
             MODULE_ROLES.get(int(type_id), ""),
-            "10 niveaux" if isinstance(data.get("levels"), dict) and data.get("levels") else
-            ("formule" if data.get("crafted") else "3 niveaux / formule"),
+            module_levels_text(int(type_id), data),
             "actif",
-            "Premium visible mais achat IAP indisponible ; niveaux limités à 10 dans le catalogue." if data.get("premium")
+            "Premium visible mais achat IAP indisponible ; niveaux jusqu'à 20 dans le catalogue." if data.get("premium")
             else ("Bouton à usage unique, prix 100/300/600." if int(type_id) in (55, 57)
                   else ("Bouton à usage unique, soin." if int(type_id) == 56
                         else ("Statistiques calculées à partir de R/G/B." if int(type_id) == 50
@@ -767,7 +782,7 @@ def build_iap() -> list[list]:
 
 
 # ---------------------------------------------------------------------------
-# Audio (62)
+# Audio (65)
 # ---------------------------------------------------------------------------
 AUDIO_USAGE_RE = re.compile(
     r'(\d+): \{"label": "([^"]+)", "status": "([^"]+)"')
@@ -775,7 +790,7 @@ AUDIO_USAGE_RE = re.compile(
 # musiques de scène, armes, morts d'ennemis, modules à bouton et surtout
 # `audio_events` de GameController / BossController / EnemySystem.
 # Restent hors circuit : 39 (incertain) et 62 (aucune référence dans l'APK).
-CURRENT_PLAYED = set(range(1, 63)) - {39, 62}
+CURRENT_PLAYED = set(range(1, 66)) - {39, 62}
 CURRENT_AUDIO = {
     1: "joué à l'obtention de WINNER et à la sélection d'une carte",
     41: "joué par DetailsScreen (musique de l'écran details)",
@@ -786,6 +801,9 @@ CURRENT_AUDIO = {
     60: "joué par GameScreen : variante de niveau (niveau % 3 = 1, boucle)",
     61: "joué par GameScreen : variante de niveau (niveau % 3 = 1, intro)",
     62: "inutilisé : aucune référence dans l'APK",
+    63: "module 60 (Railgun)",
+    64: "module 61 (Canon à plomb)",
+    65: "module 62 (Bobine Tesla)",
 }
 
 

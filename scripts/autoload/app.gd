@@ -84,6 +84,7 @@ var render_progress := false
 var settings := false
 var verify_audio := false
 var progress_output := "docs/renders/progress"
+var language_select := false
 var loading := false
 var main_menu := false
 var trophies := false
@@ -96,6 +97,7 @@ var verify_ui_geometry := false
 
 func _ready() -> void:
 	_parse_args(OS.get_cmdline_user_args())
+	_apply_saved_fps_cap()
 	print("[App] Galaxy Siege 3 — étape 10 — Godot %s" % Engine.get_version_info()["string"])
 	if verify_mode:
 		print("[App] mode vérification des données")
@@ -103,6 +105,24 @@ func _ready() -> void:
 		print("[App] mode rendu de référence -> %s" % render_output)
 	if bench_farm:
 		print("[App] banc de performance de la Faille")
+
+
+func _apply_saved_fps_cap() -> void:
+	## La limite 30/60 FPS est une préférence globale : elle s'applique dès le
+	## démarrage (menu, carte, hangar, tutoriel) et pas seulement en partie.
+	## Les tests, rendus et captures gardent la cadence d'origine.
+	if test_mode or fixed_language:
+		return
+	var path := "user://galaxy_siege_ship.json"
+	if not FileAccess.file_exists(path):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var accessibility: Variant = (parsed as Dictionary).get("accessibility", {})
+	if typeof(accessibility) != TYPE_DICTIONARY:
+		return
+	Engine.max_fps = 30 if int((accessibility as Dictionary).get("fpsCap", 60)) == 30 else 60
 
 
 func _parse_args(args: PackedStringArray) -> void:
@@ -238,6 +258,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			verify_progress = true
 		elif arg == "--settings":
 			settings = true
+		elif arg == "--language-select":
+			language_select = true
 		elif arg == "--loading":
 			loading = true
 		elif arg == "--main-menu":

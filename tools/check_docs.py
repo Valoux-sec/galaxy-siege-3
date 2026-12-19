@@ -256,13 +256,13 @@ def check_source_truth(errors: list[str]) -> None:
         errors.append("map_overlay.gd: _scroll_continuous absent")
 
     catalog = re.sub(r"\s+", " ", read("scripts/ship/module_catalog.gd"))
-    if "const MAX_LEVELS := {10: 20, 15: 20, 30: 20, 50: 38}" not in catalog:
+    if "const MAX_LEVELS := {50: 38, 55: 3, 56: 1, 57: 3}" not in catalog:
         errors.append("module_catalog.gd: MAX_LEVELS inattendu")
-    if "const DEFAULT_MAX_LEVEL := 10" not in catalog:
+    if "const DEFAULT_MAX_LEVEL := 20" not in catalog:
         errors.append("module_catalog.gd: DEFAULT_MAX_LEVEL inattendu")
     progress = read("scripts/progression/progress_rules.gd")
     for needle in (
-        "const GRABBER_MAX_LEVEL := 10",
+        "const GRABBER_MAX_LEVEL := 20",
         '{"type": 55, "maxLevel": 2',
         '{"type": 57, "maxLevel": 3',
         '{"type": 56, "maxLevel": 1',
@@ -362,8 +362,8 @@ def check_comparison_data(errors: list[str]) -> None:
                 f"COMPARAISON-ORIGINAL-RECONSTRUCTION.md: ligne d'objet {status!r} non alignée sur objects.csv ({counts.get(status, 0)})"
             )
     for needle in (
-        "1–20 pour les armes 10/15/30 et 1–38 pour le module fabriqué 50",
-        "grappin `25`, volontairement relevé de 3 à 10",
+        "1–20 pour les modules standards et les nouvelles armes 60/61/62 et 1–38 pour le module fabriqué 50",
+        "grappin `25`, volontairement relevé de 3 à 20",
         "3 pour `57`, 2 pour `55` et 1 pour `56`",
     ):
         if needle not in comparison:
@@ -808,6 +808,88 @@ def check_android(errors: list[str]) -> None:
             errors.append(f"docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md: mention périmée {pattern!r}")
 
 
+def check_generated_reports(errors: list[str]) -> None:
+    """Vérifie la fraîcheur et la cohérence des rapports d'équilibrage et de poids."""
+    balance_json = ROOT / "docs" / "balance-matrix.json"
+    balance_md = ROOT / "docs" / "BALANCE-MATRIX.md"
+    balance_csv = ROOT / "docs" / "balance-matrix.csv"
+    weight_json = ROOT / "docs" / "asset-weight-report.json"
+    weight_md = ROOT / "docs" / "APP-WEIGHT-REPORT.md"
+    for path in (balance_json, balance_md, balance_csv, weight_json, weight_md):
+        if not path.is_file():
+            errors.append(f"{path.relative_to(ROOT)}: fichier absent")
+    if any(not p.is_file() for p in (balance_json, balance_md, balance_csv,
+                                      weight_json, weight_md)):
+        return
+    try:
+        balance = json.loads(balance_json.read_text(encoding="utf-8"))
+        weight = json.loads(weight_json.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        errors.append(f"rapports générés illisibles : {exc}")
+        return
+
+    digest = hashlib.sha256()
+    for rel in ("docs/audit/levels.json", "Data/levels.json", "Data/modules.json",
+                "docs/module_stats.json", "scripts/progression/progress_rules.gd",
+                "scripts/ship/ship_stats.gd"):
+        digest.update(rel.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update((ROOT / rel).read_bytes())
+        digest.update(b"\0")
+    balance_fp = digest.hexdigest()[:16]
+    if balance.get("sourceFingerprint") != balance_fp:
+        errors.append("docs/BALANCE-MATRIX.md : rapport périmé (relancer tools/balance_matrix.py)")
+    if balance_fp not in balance_md.read_text(encoding="utf-8"):
+        errors.append("docs/BALANCE-MATRIX.md : empreinte des sources absente")
+    if int(balance.get("levelCount", 0)) != 128:
+        errors.append(f"docs/balance-matrix.json : {balance.get('levelCount')} niveaux au lieu de 128")
+    if balance.get("auditErrors"):
+        errors.append(f"docs/balance-matrix.json : erreurs d'audit {balance['auditErrors']}")
+    with balance_csv.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    if len(rows) != int(balance.get("levelCount", -1)):
+        errors.append(f"docs/balance-matrix.csv : {len(rows)} lignes au lieu de {balance.get('levelCount')}")
+
+    digest = hashlib.sha256()
+    asset_files = []
+    for path in sorted((ROOT / "assets").rglob("*")):
+        if path.is_file() and path.suffix != ".import":
+            asset_files.append(path)
+            digest.update(path.relative_to(ROOT).as_posix().encode("utf-8"))
+            digest.update(b":")
+            digest.update(str(path.stat().st_size).encode("ascii"))
+            digest.update(b"\n")
+    for pattern in ("scripts/**/*.gd", "scenes/**/*.tscn", "Data/*.json",
+                    "project.godot", "export_presets.cfg"):
+        for path in sorted(ROOT.glob(pattern)):
+            if path.is_file():
+                digest.update(path.relative_to(ROOT).as_posix().encode("utf-8"))
+                digest.update(b"\0")
+                digest.update(path.read_bytes())
+                digest.update(b"\0")
+    weight_fp = digest.hexdigest()[:16]
+    if weight.get("sourceFingerprint") != weight_fp:
+        errors.append("docs/APP-WEIGHT-REPORT.md : rapport périmé (relancer tools/asset_weight_report.py)")
+    weight_md_text = weight_md.read_text(encoding="utf-8")
+    if weight_fp not in weight_md_text:
+        errors.append("docs/APP-WEIGHT-REPORT.md : empreinte des sources absente")
+    if int(weight.get("assets", {}).get("fileCount", -1)) != len(asset_files):
+        errors.append(
+            f"docs/asset-weight-report.json : {weight.get('assets', {}).get('fileCount')} "
+            f"fichiers au lieu de {len(asset_files)}")
+    if f"**{len(asset_files)} fichiers**" not in weight_md_text:
+        errors.append("docs/APP-WEIGHT-REPORT.md : total de fichiers incohérent")
+    resolved = int(weight.get("dynamicReferencesResolved", {}).get("count", -1))
+    if f"**{resolved} fichiers**" not in weight_md_text:
+        errors.append("docs/APP-WEIGHT-REPORT.md : références dynamiques incohérentes")
+    unref = int(weight.get("unreferencedCandidates", {}).get("count", -1))
+    if f"**{unref} candidats**" not in weight_md_text:
+        errors.append("docs/APP-WEIGHT-REPORT.md : candidats non référencés incohérents")
+    for archive in weight.get("archives", []):
+        if archive.get("path") and archive["path"] not in weight_md_text:
+            errors.append(f"docs/APP-WEIGHT-REPORT.md : archive absente {archive['path']}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report-dir", default=None,
@@ -827,6 +909,7 @@ def main() -> int:
     check_presets(errors)
     check_android(errors)
     check_exe(errors, warnings)
+    check_generated_reports(errors)
 
     require("docs/audit/RELEASE.md", [
         total_text, "NotSigned", "2 instances ObjectDB", "exclusions",

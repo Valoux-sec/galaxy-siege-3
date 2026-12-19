@@ -16,15 +16,16 @@ static func draw(overlay, stars: Array, state: ShipState,
 		layout_offset: Vector2 = Vector2.ZERO,
 		close_rect: Rect2 = Rect2(), left_rect: Rect2 = Rect2(),
 		right_rect: Rect2 = Rect2(),
-		card_offset: Vector2 = Vector2.ZERO) -> void:
+		card_offset: Vector2 = Vector2.ZERO,
+		focus_key: String = "") -> void:
 	## Point d'entrée unique appelé par `TrophyOverlay._draw()`.
 	_draw_stars(overlay, stars)
 	_draw_title(overlay, stage_size)
 	_draw_trophies(overlay, state, selected_name, scroll_x, hover_key,
-		card_offset, stage_size)
+		card_offset, stage_size, focus_key)
 	_draw_description(overlay, state, selected_name, layout_offset)
-	_draw_close(overlay, hover_key, close_rect)
-	_draw_arrows(overlay, hover_key, left_rect, right_rect)
+	_draw_close(overlay, hover_key, close_rect, focus_key)
+	_draw_arrows(overlay, hover_key, left_rect, right_rect, focus_key)
 
 
 static func _draw_stars(overlay, stars: Array) -> void:
@@ -67,7 +68,8 @@ static func _draw_title(overlay,
 static func _draw_trophies(overlay, state: ShipState, selected_name: String,
 		scroll_x: float, hover_key: String,
 		layout_offset: Vector2 = Vector2.ZERO,
-		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE),
+		focus_key: String = "") -> void:
 	if state == null:
 		return
 	for entry in GEOMETRY.TROPHIES:
@@ -78,6 +80,7 @@ static func _draw_trophies(overlay, state: ShipState, selected_name: String,
 		var name := str(entry["name"])
 		var achieved := bool(state.achievements.get(name, false))
 		var hovered := hover_key == "card:" + name
+		var focused := focus_key == "card:" + name
 		var texture := HangarAssets.texture(int(entry["animation"]), 0) if achieved \
 			else HangarAssets.texture(GEOMETRY.LOCKED_TEXTURE, 0)
 		if texture != null:
@@ -90,8 +93,13 @@ static func _draw_trophies(overlay, state: ShipState, selected_name: String,
 		var frame_color: Color = GEOMETRY.FRAME_COLOR_LOCKED
 		if achieved:
 			frame_color = GEOMETRY.FRAME_COLOR_ACHIEVED if hovered else GEOMETRY.FRAME_COLOR_ACHIEVED_IDLE
+		if focused:
+			frame_color = Color(0.55, 1.0, 0.8, 0.95)
 		overlay.draw_rect(GEOMETRY.card_rect(center), frame_color, false,
-			GEOMETRY.FRAME_HOVER_WIDTH if hovered else GEOMETRY.FRAME_IDLE_WIDTH)
+			2.5 if focused else (GEOMETRY.FRAME_HOVER_WIDTH if hovered else GEOMETRY.FRAME_IDLE_WIDTH))
+		if focused:
+			overlay.draw_rect(GEOMETRY.card_rect(center).grow(5.0),
+				Color(0.55, 1.0, 0.8, 0.35), false, 1.5)
 		if selected_name == name:
 			_draw_selection(overlay, center)
 		overlay.draw_string(HangarAssets.font(),
@@ -151,20 +159,33 @@ static func _draw_description(overlay, state: ShipState, selected_name: String,
 
 
 static func _draw_close(overlay, hover_key: String,
-		close_rect: Rect2 = Rect2()) -> void:
-	if hover_key == "close":
+		close_rect: Rect2 = Rect2(), focus_key: String = "") -> void:
+	if hover_key == "close" or focus_key == "close":
 		var rect := close_rect if close_rect.size.x > 0.0 else GEOMETRY.close_rect()
 		overlay.draw_circle(rect.get_center(),
 			GEOMETRY.HOVER_CLOSE_RADIUS, GEOMETRY.HOVER_CLOSE_COLOR)
+	if focus_key == "close":
+		var rect := close_rect if close_rect.size.x > 0.0 else GEOMETRY.close_rect()
+		overlay.draw_arc(rect.get_center(), GEOMETRY.HOVER_CLOSE_RADIUS + 4.0,
+			0.0, TAU, 32, Color(0.55, 1.0, 0.8, 0.95), 2.0)
 
 
 static func _draw_arrows(overlay, hover_key: String,
-		left_rect: Rect2 = Rect2(), right_rect: Rect2 = Rect2()) -> void:
-	if hover_key == "left":
+		left_rect: Rect2 = Rect2(), right_rect: Rect2 = Rect2(),
+		focus_key: String = "") -> void:
+	if hover_key == "left" or focus_key == "left":
 		var rect := left_rect if left_rect.size.x > 0.0 else GEOMETRY.left_rect()
 		overlay.draw_circle(rect.get_center(),
 			GEOMETRY.HOVER_ARROW_RADIUS, GEOMETRY.HOVER_ARROW_COLOR)
-	if hover_key == "right":
+	if focus_key == "left":
+		var rect := left_rect if left_rect.size.x > 0.0 else GEOMETRY.left_rect()
+		overlay.draw_arc(rect.get_center(), GEOMETRY.HOVER_ARROW_RADIUS + 4.0,
+			0.0, TAU, 32, Color(0.55, 1.0, 0.8, 0.95), 2.0)
+	if hover_key == "right" or focus_key == "right":
 		var rect := right_rect if right_rect.size.x > 0.0 else GEOMETRY.right_rect()
 		overlay.draw_circle(rect.get_center(),
 			GEOMETRY.HOVER_ARROW_RADIUS, GEOMETRY.HOVER_ARROW_COLOR)
+	if focus_key == "right":
+		var rect := right_rect if right_rect.size.x > 0.0 else GEOMETRY.right_rect()
+		overlay.draw_arc(rect.get_center(), GEOMETRY.HOVER_ARROW_RADIUS + 4.0,
+			0.0, TAU, 32, Color(0.55, 1.0, 0.8, 0.95), 2.0)

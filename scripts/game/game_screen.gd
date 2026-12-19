@@ -15,8 +15,9 @@ extends "res://scripts/ui/safe_area_screen.gd"
 ##   - clavier : flèches ou ZQSD/WASD ;
 ##   - souris : maintenir le bouton, direction par rapport au vaisseau ;
 ##   - tactile : poser le doigt sur le terrain puis glisser, avec un joystick
-##     virtuel libre centré sur le point de contact ; les boutons du HUD et des
-##     modules restent prioritaires ;
+##     virtuel libre centré sur le point de contact ou fixe selon les
+##     préférences ; les boutons du HUD (pause, retour, modules) restent
+##     prioritaires et utilisables avec un autre doigt ;
 ##   - clavier/joypad des panneaux de fin : flèches ou croix/stick gauche pour
 ##     choisir une carte, Entrée/Espace ou A pour valider ; B comme Échap.
 ## Aucun de ces chemins ne déplace directement le vaisseau : tous alimentent
@@ -29,11 +30,15 @@ const FIXED_STEP := 1.0 / 60.0
 const MAX_CATCHUP := 6
 const NAV_STICK_DEADZONE := 0.55
 const NAV_STICK_RELEASE := 0.30
+const PAD_MOVE_DEADZONE := 0.30
+const UX_THEME := preload("res://scripts/ux/ux_theme.gd")
 ## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
 ## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,
 ## absent d'un export PCK, donc introuvable au chargement (même piège que
 ## `docs/UI-SCREEN-PATTERN.md`).
 const FARM_RUN := preload("res://scripts/game/farm_run.gd")
+const HAPTICS := preload("res://scripts/game/game_haptics.gd")
+const PERF_MONITOR := preload("res://scripts/game/perf_monitor.gd")
 
 
 ## Calque au-dessus du stage : le joystick tactile libre suit le doigt même
@@ -86,6 +91,12 @@ var _ui_hover := ""
 var _reward_focus := 0
 var _nav_stick_axes := Vector2.ZERO
 var _nav_stick_direction := Vector2i.ZERO
+## Focus clavier/manette des commandes HUD en partie (modules 55/56/57 et
+## bouton retour). Vide quand le joueur utilise la souris ou le tactile.
+var _hud_focus_key := ""
+## Navigation manette dans la pause (un cran par passage de seuil).
+var _pause_stick_axes := Vector2.ZERO
+var _pause_stick_direction := Vector2i.ZERO
 var _boss_music_started := false
 ## Dernier pas de jeu dont les files audio ont été lues.
 var _audio_frame := -1
@@ -109,6 +120,16 @@ var _pause_layer: Control = null
 var _pause_title: Label = null
 var _pause_resume: Button = null
 var _pause_quit: Button = null
+var _pause_touch_section: Label = null
+## Boutons tactiles de la pause, indexés par réglage (`mode`, `handed`,
+## `anchor`, `scale`, `opacity`, `sensitivity`, `effects`).
+var _pause_touch_buttons: Dictionary = {}
+const PAUSE_TOUCH_SETTINGS := ["mode", "handed", "anchor", "scale", "opacity",
+	"sensitivity", "effects", "fps", "haptics"]
+## Overlay de performance : visible uniquement en build de développement via F3.
+var _perf_layer: JoystickLayer = null
+var _perf_visible := false
+var _perf_delta_ms := 0.0
 ## Route mémorisée avec la récompense en attente (galaxy-siege sauvegarde
 ## `returnRoute`) : elle est relue au rechargement mais la fin de partie
 ## revient toujours au hangar.
@@ -191,12 +212,24 @@ func _build() -> void:
 	_joystick_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_joystick_layer)
 	_joystick_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_perf_layer = JoystickLayer.new()
+	_perf_layer.name = "PerfLayer"
+	_perf_layer.painter = Callable(self, "_draw_perf_overlay")
+	_perf_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_perf_layer.visible = false
+	add_child(_perf_layer)
+	_perf_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if PERF_MONITOR.should_show(OS.is_debug_build(), "--perf-hud" in OS.get_cmdline_args()
+			or "--perf-hud" in OS.get_cmdline_user_args()):
+		_set_perf_visible(true)
 
 
 func _build_pause_layer() -> void:
-	# Pause minimale affichée après une mise en arrière-plan de l'application :
-	# elle gèle la simulation et propose de reprendre ou de quitter vers le
-	# hangar. La flèche rouge et Échap reviennent directement au hangar.
+	# Panneau de pause : il gèle la simulation, propose de reprendre ou de
+	# quitter vers le hangar et porte les neuf réglages persistants (tactile,
+	# qualité graphique, limite FPS, vibrations).
+	# Il s'ouvre par le bouton pause du HUD ou à la mise en arrière-plan. La
+	# flèche rouge et Échap reviennent directement au hangar.
 	_pause_layer = Control.new()
 	_pause_layer.name = "PauseLayer"
 	_pause_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -211,25 +244,55 @@ func _build_pause_layer() -> void:
 	_pause_layer.add_child(dim)
 
 	_pause_panel = PanelContainer.new()
-	_pause_panel.position = Vector2(260, 140)
-	_pause_panel.size = Vector2(300, 200)
+	_pause_panel.position = Vector2(110, 40)
+	_pause_panel.size = Vector2(600, 400)
 	_pause_layer.add_child(_pause_panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
+	box.add_theme_constant_override("separation", 6)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_pause_panel.add_child(box)
 	_pause_title = Label.new()
 	_pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pause_title.add_theme_font_size_override("font_size", 24)
+	_pause_title.add_theme_font_size_override("font_size", 22)
 	box.add_child(_pause_title)
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 10)
+	box.add_child(actions)
 	_pause_resume = Button.new()
-	_pause_resume.custom_minimum_size = Vector2(220, 42)
+	_pause_resume.theme = UX_THEME.build()
+	_pause_resume.focus_mode = Control.FOCUS_ALL
+	_pause_resume.custom_minimum_size = Vector2(220, 34)
 	_pause_resume.pressed.connect(_set_paused.bind(false))
-	box.add_child(_pause_resume)
+	actions.add_child(_pause_resume)
 	_pause_quit = Button.new()
-	_pause_quit.custom_minimum_size = Vector2(220, 42)
+	_pause_quit.theme = UX_THEME.build()
+	_pause_quit.focus_mode = Control.FOCUS_ALL
+	_pause_quit.custom_minimum_size = Vector2(220, 34)
 	_pause_quit.pressed.connect(_return_to_hangar)
-	box.add_child(_pause_quit)
+	actions.add_child(_pause_quit)
+	_pause_touch_section = Label.new()
+	_pause_touch_section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pause_touch_section.add_theme_font_size_override("font_size", 12)
+	box.add_child(_pause_touch_section)
+	var grid_center := CenterContainer.new()
+	box.add_child(grid_center)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
+	grid_center.add_child(grid)
+	var pause_theme := UX_THEME.build()
+	_pause_touch_buttons.clear()
+	for setting in PAUSE_TOUCH_SETTINGS:
+		var button := Button.new()
+		button.theme = pause_theme
+		button.focus_mode = Control.FOCUS_ALL
+		button.custom_minimum_size = Vector2(250, 30)
+		button.add_theme_font_size_override("font_size", 12)
+		button.pressed.connect(_activate_pause_setting.bind(str(setting)))
+		grid.add_child(button)
+		_pause_touch_buttons[str(setting)] = button
 	_refresh_pause_text()
 	Localizer.language_changed.connect(_refresh_pause_text)
 
@@ -247,6 +310,25 @@ func _reward_error_reason(granted: Dictionary) -> String:
 	return _t("UI_WIN_ERR_INVALID_AWARD")
 
 
+func _current_touch_settings() -> Dictionary:
+	if _profile != null:
+		return _profile.touch_settings()
+	if controller != null:
+		return {"touchMode": controller.touch_mode,
+			"leftHanded": controller.touch_left_handed,
+			"anchorSlot": controller.touch_anchor_slot,
+			"scale": controller.touch_scale,
+			"opacity": controller.touch_opacity,
+			"sensitivity": controller.touch_sensitivity,
+			"reducedEffects": controller.reduced_effects,
+			"effectsQuality": controller.effects_quality,
+			"fpsCap": controller.fps_cap,
+			"haptics": _haptics_enabled()}
+	return {"touchMode": "float", "leftHanded": false, "anchorSlot": 0,
+		"scale": 1.0, "opacity": 1.0, "sensitivity": 1.0, "reducedEffects": false,
+		"effectsQuality": "high", "fpsCap": 60, "haptics": true}
+
+
 func _refresh_pause_text() -> void:
 	if _pause_title != null:
 		var title := _t("UI_PAUSE_TITLE")
@@ -261,6 +343,87 @@ func _refresh_pause_text() -> void:
 		else:
 			var back := _t("UI_BACK")
 			_pause_quit.text = back if not back.is_empty() else "BACK"
+	if _pause_touch_section != null:
+		_pause_touch_section.text = _t("UI_PAUSE_SECTION_TOUCH")
+	if _pause_touch_buttons.is_empty():
+		return
+	var settings := _current_touch_settings()
+	var mode := str(settings.get("touchMode", "float"))
+	var handed := bool(settings.get("leftHanded", false))
+	var anchor := int(settings.get("anchorSlot", 0))
+	var mode_key := "UI_PAUSE_STICK_FLOAT"
+	if mode == "fixed":
+		mode_key = "UI_PAUSE_STICK_FIXED"
+	elif mode == "dynamic":
+		mode_key = "UI_PAUSE_STICK_DYNAMIC"
+	_set_pause_button_text("mode", _t(mode_key))
+	_set_pause_button_text("handed", _t("UI_PAUSE_HAND_LEFT" if handed
+		else "UI_PAUSE_HAND_RIGHT"))
+	_set_pause_button_text("anchor", _t("UI_PAUSE_ANCHOR_MIDDLE" if anchor == 1
+		else "UI_PAUSE_ANCHOR_BOTTOM"))
+	_set_pause_button_text("scale", _t("UI_PAUSE_SIZE") % int(round(
+		float(settings.get("scale", 1.0)) * 100.0)))
+	_set_pause_button_text("opacity", _t("UI_PAUSE_OPACITY") % int(round(
+		float(settings.get("opacity", 1.0)) * 100.0)))
+	_set_pause_button_text("sensitivity", _t("UI_PAUSE_SENS") % int(round(
+		float(settings.get("sensitivity", 1.0)) * 100.0)))
+	var quality := str(settings.get("effectsQuality", "high"))
+	var quality_key := "UI_PAUSE_FX_FULL"
+	if quality == "low":
+		quality_key = "UI_PAUSE_FX_REDUCED"
+	elif quality == "medium":
+		quality_key = "UI_PAUSE_FX_MEDIUM"
+	_set_pause_button_text("effects", _t(quality_key))
+	_set_pause_button_text("fps", _t("UI_PAUSE_FPS_30"
+		if int(settings.get("fpsCap", 60)) == 30 else "UI_PAUSE_FPS_60"))
+	_set_pause_button_text("haptics", _t("UI_PAUSE_HAPTICS_ON"
+		if bool(settings.get("haptics", true)) else "UI_PAUSE_HAPTICS_OFF"))
+
+
+func _set_pause_button_text(setting: String, text: String) -> void:
+	var button := _pause_touch_buttons.get(setting) as Button
+	if button != null:
+		button.text = text
+
+
+func _activate_pause_setting(setting: String) -> void:
+	## Applique un réglage tactile immédiatement : le contrôleur et le profil
+	## sont mis à jour ensemble, puis la sauvegarde est écrite pour que le
+	## choix survive à la fermeture de l'application.
+	var settings := ShipState.cycled_touch_settings(_current_touch_settings(), setting)
+	if _profile != null:
+		_profile.apply_touch_settings(settings)
+		_save_profile()
+	if controller != null:
+		controller.apply_touch_settings(settings)
+	if not _render_mode:
+		_apply_fps_cap(int(settings.get("fpsCap", 60)))
+	_refresh_pause_text()
+	_refresh_joystick_layer()
+	if not _render_mode:
+		Audio.play_sfx(2)
+	if setting == "haptics":
+		# Confirmation courte au moment où l'option vient d'être activée.
+		HAPTICS.pulse(bool(settings.get("haptics", true)), "light")
+
+
+func _apply_fps_cap(value: int) -> void:
+	## Limite réelle du moteur : 30 FPS pour les appareils modestes, 60 sinon.
+	Engine.max_fps = 30 if value == 30 else 60
+
+
+func _haptics_enabled() -> bool:
+	if _profile != null:
+		return _profile.touch_haptics_enabled
+	if controller != null and "haptics_enabled" in controller:
+		return bool(controller.haptics_enabled)
+	return true
+
+
+func haptic_feedback(kind: String) -> bool:
+	## Point d'entrée unique des déclencheurs de vibration du jeu : respecte
+	## l'option du profil et le délai minimal par type.
+	return HAPTICS.pulse(_haptics_enabled(), kind)
 
 
 func _layout_stage() -> void:
@@ -283,11 +446,7 @@ func _layout_stage() -> void:
 	if ui != null:
 		## Le monde reste plein stage ; le HUD (jauges, boutons, panneaux) est
 		## replié dans la zone sûre Android.
-		var raw_safe := _read_safe_area()
-		_last_safe_area = raw_safe
-		var full_height := SAFE_AREA.stage_full_height(self, _stage, logical)
-		_layout_hud_in_safe_area(logical,
-			SAFE_AREA.stage_safe_pixels(self, _stage, logical, raw_safe, full_height))
+		_layout_hud_in_safe_area(logical, _safe_stage_local(_stage, logical))
 	_update_world_resolution()
 	_refresh_joystick_layer()
 
@@ -406,6 +565,8 @@ func setup(params: Dictionary) -> void:
 			push_error("[Game] chargement impossible : %s" % controller.level.error)
 			return
 	_profile = controller.ship.source_state
+	if _profile != null and not _render_mode:
+		_apply_fps_cap(_profile.fps_cap)
 	if _farm_mode:
 		_refresh_pause_text()
 	if _profile != null and not _farm_mode:
@@ -464,6 +625,10 @@ func _process(delta: float) -> void:
 		_farm_confirm_frames -= 1
 		if _farm_confirm_frames <= 0 and ui != null:
 			ui.set_farm_confirm(false)
+	if _perf_visible and _perf_layer != null:
+		_perf_delta_ms = delta * 1000.0 if _perf_delta_ms <= 0.0 \
+			else lerpf(_perf_delta_ms, delta * 1000.0, 0.2)
+		_perf_layer.queue_redraw()
 	_handle_keyboard_state()
 	if _paused:
 		return
@@ -471,7 +636,11 @@ func _process(delta: float) -> void:
 	_keyboard_input["down"] = Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S)
 	_keyboard_input["left"] = Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_Q)
 	_keyboard_input["right"] = Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D)
+	_apply_gamepad_movement()
 	controller.set_input(_keyboard_input)
+	if not _hud_focus_key.is_empty():
+		_refresh_hud_focus()
+		_refresh_joystick_layer()
 	_accumulator += delta
 	var steps := 0
 	while _accumulator >= FIXED_STEP and steps < MAX_CATCHUP:
@@ -481,6 +650,23 @@ func _process(delta: float) -> void:
 		steps += 1
 	if steps == MAX_CATCHUP:
 		_accumulator = 0.0
+
+
+func _apply_gamepad_movement() -> void:
+	## Manette en partie : stick gauche ou croix pour piloter. Le tir reste
+	## automatique (pas de bouton de tir séparé dans le jeu d'origine).
+	if controller == null or not controller.state.is_playing():
+		return
+	var axis_x := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
+	var axis_y := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+	if axis_x < -PAD_MOVE_DEADZONE or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_LEFT):
+		_keyboard_input["left"] = true
+	if axis_x > PAD_MOVE_DEADZONE or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_RIGHT):
+		_keyboard_input["right"] = true
+	if axis_y < -PAD_MOVE_DEADZONE or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_UP):
+		_keyboard_input["up"] = true
+	if axis_y > PAD_MOVE_DEADZONE or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN):
+		_keyboard_input["down"] = true
 
 
 func _handle_keyboard_state() -> void:
@@ -520,6 +706,46 @@ func _notification(what: int) -> void:
 func _refresh_joystick_layer() -> void:
 	if _joystick_layer != null:
 		_joystick_layer.queue_redraw()
+	if _perf_visible and _perf_layer != null:
+		_perf_layer.queue_redraw()
+
+
+func _set_perf_visible(value: bool) -> void:
+	var shown := PERF_MONITOR.should_show(OS.is_debug_build(), value)
+	_perf_visible = shown
+	if _perf_layer != null:
+		_perf_layer.visible = shown
+		_perf_layer.queue_redraw()
+
+
+func toggle_perf_overlay() -> bool:
+	## Retourne vrai si la touche a été traitée (build de développement).
+	if not OS.is_debug_build():
+		return false
+	_set_perf_visible(not _perf_visible)
+	return true
+
+
+func perf_overlay_lines() -> PackedStringArray:
+	if not PERF_MONITOR.should_show(OS.is_debug_build(), _perf_visible):
+		return PackedStringArray()
+	var metrics := PERF_MONITOR.collect(controller if controller != null else null,
+		Engine.get_frames_per_second(), -1.0, _perf_delta_ms)
+	return PERF_MONITOR.lines(metrics)
+
+
+func _draw_perf_overlay(canvas: Control) -> void:
+	var lines := perf_overlay_lines()
+	if lines.is_empty() or canvas == null:
+		return
+	var font := ThemeDB.fallback_font
+	var font_size := 13
+	var box := Rect2(12.0, 10.0, 356.0, 18.0 + float(lines.size()) * 17.0)
+	canvas.draw_rect(box, Color(0.02, 0.04, 0.07, 0.82))
+	canvas.draw_rect(box, Color(0.32, 0.9, 1.0, 0.7), false, 1.0)
+	for index in range(lines.size()):
+		canvas.draw_string(font, Vector2(22.0, 28.0 + float(index) * 17.0), lines[index],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0.76, 0.95, 1.0, 0.96))
 
 
 func _cancel_pointer() -> void:
@@ -528,6 +754,8 @@ func _cancel_pointer() -> void:
 	_touch_index = -1
 	_nav_stick_axes = Vector2.ZERO
 	_nav_stick_direction = Vector2i.ZERO
+	_pause_stick_axes = Vector2.ZERO
+	_pause_stick_direction = Vector2i.ZERO
 	if ui != null:
 		# L'état visuel d'appui ne doit jamais rester collé après une pause.
 		ui.back_pressed = false
@@ -536,20 +764,160 @@ func _cancel_pointer() -> void:
 	_refresh_joystick_layer()
 
 
+func _input(event: InputEvent) -> void:
+	## F3 bascule le monitoring de performance en build de développement.
+	if not _leaving and event is InputEventKey:
+		var perf_key := event as InputEventKey
+		if perf_key.pressed and not perf_key.echo and perf_key.keycode == KEY_F3:
+			if toggle_perf_overlay():
+				get_viewport().set_input_as_handled()
+			return
+	## Tactile de la pause : `emulate_mouse_from_touch` est désactivé, donc les
+	## Button natifs ne reçoivent pas les touchers. On teste leurs rectangles
+	## réels dans l'événement brut avant l'interface.
+	if _leaving or not _paused:
+		return
+	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+		if handle_pause_touch((event as InputEventScreenTouch).position):
+			get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	## B reste actif même quand un bouton de la pause a le focus : le bouton
 	## consomme Entrée/A, pas B.
 	if _leaving or controller == null:
 		return
+	if _paused:
+		if event is InputEventJoypadButton:
+			var pad := event as InputEventJoypadButton
+			if pad.pressed and _handle_pause_joy_button(pad.button_index):
+				get_viewport().set_input_as_handled()
+		elif event is InputEventJoypadMotion:
+			if _handle_pause_joy_motion(event as InputEventJoypadMotion):
+				get_viewport().set_input_as_handled()
+		elif event is InputEventKey:
+			var pause_key := event as InputEventKey
+			if pause_key.pressed and not pause_key.echo and _handle_pause_key(pause_key):
+				get_viewport().set_input_as_handled()
+		return
 	if event is InputEventJoypadButton:
 		var button := event as InputEventJoypadButton
-		if button.pressed and button.button_index == JOY_BUTTON_B:
-			_handle_escape()
-			get_viewport().set_input_as_handled()
+		if not button.pressed:
+			return
+		match button.button_index:
+			JOY_BUTTON_B:
+				_handle_escape()
+				get_viewport().set_input_as_handled()
+			JOY_BUTTON_A:
+				if not _hud_focus_key.is_empty():
+					_activate_hud_focus()
+					get_viewport().set_input_as_handled()
+			JOY_BUTTON_RIGHT_SHOULDER:
+				if _cycle_hud_focus(1):
+					get_viewport().set_input_as_handled()
+			JOY_BUTTON_LEFT_SHOULDER:
+				if _cycle_hud_focus(-1):
+					get_viewport().set_input_as_handled()
+
+
+func handle_pause_touch(viewport_position: Vector2) -> bool:
+	## Toucher sur Reprendre / Quitter / réglages : rectangles réels des
+	## boutons natifs, testés dans l'événement brut (pas de souris émulée).
+	if _pause_resume != null and _pause_resume.is_visible_in_tree() \
+			and _pause_resume.get_global_rect().has_point(viewport_position):
+		_set_paused(false)
+		return true
+	if _pause_quit != null and _pause_quit.is_visible_in_tree() \
+			and _pause_quit.get_global_rect().has_point(viewport_position):
+		Audio.play_sfx(2)
+		_return_to_hangar()
+		return true
+	for setting in PAUSE_TOUCH_SETTINGS:
+		var button := _pause_touch_buttons.get(setting) as Button
+		if button != null and button.is_visible_in_tree() \
+				and button.get_global_rect().has_point(viewport_position):
+			_activate_pause_setting(str(setting))
+			return true
+	return false
+
+
+func _pause_focused_button() -> Button:
+	if is_inside_tree() and get_viewport().gui_get_focus_owner() == _pause_quit:
+		return _pause_quit
+	return _pause_resume
+
+
+func _toggle_pause_focus() -> void:
+	var target := _pause_quit if _pause_focused_button() == _pause_resume else _pause_resume
+	if target != null and target.is_inside_tree():
+		target.grab_focus()
+
+
+func _confirm_pause_focus() -> void:
+	var target := _pause_focused_button()
+	if target == _pause_quit:
+		Audio.play_sfx(2)
+		_return_to_hangar()
+	else:
+		_set_paused(false)
+
+
+func _handle_pause_joy_button(button_index: int) -> bool:
+	match button_index:
+		JOY_BUTTON_B:
+			_set_paused(false)
+			return true
+		JOY_BUTTON_A:
+			_confirm_pause_focus()
+			return true
+		JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
+			_toggle_pause_focus()
+			return true
+		_:
+			return false
+
+
+func _handle_pause_joy_motion(motion: InputEventJoypadMotion) -> bool:
+	if motion.axis == JOY_AXIS_LEFT_X:
+		_pause_stick_axes.x = motion.axis_value
+	elif motion.axis == JOY_AXIS_LEFT_Y:
+		_pause_stick_axes.y = motion.axis_value
+	else:
+		return false
+	var strength := _pause_stick_axes.length()
+	if strength < NAV_STICK_RELEASE:
+		_pause_stick_direction = Vector2i.ZERO
+		return true
+	if strength < NAV_STICK_DEADZONE:
+		return true
+	var direction := Vector2i.ZERO
+	if absf(_pause_stick_axes.x) >= absf(_pause_stick_axes.y):
+		direction = Vector2i(1 if _pause_stick_axes.x > 0.0 else -1, 0)
+	else:
+		direction = Vector2i(0, 1 if _pause_stick_axes.y > 0.0 else -1)
+	if direction == _pause_stick_direction:
+		return true
+	_pause_stick_direction = direction
+	_toggle_pause_focus()
+	return true
+
+
+func _handle_pause_key(key: InputEventKey) -> bool:
+	match key.keycode:
+		KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT:
+			_toggle_pause_focus()
+			return true
+		_:
+			return false
 
 
 func _gui_input(event: InputEvent) -> void:
 	if _paused:
+		if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+			var local_touch := event as InputEventScreenTouch
+			var viewport_pos := get_global_transform_with_canvas() * local_touch.position
+			if handle_pause_touch(viewport_pos):
+				accept_event()
 		return
 	if event is InputEventKey:
 		var key := event as InputEventKey
@@ -571,6 +939,7 @@ func _gui_input(event: InputEvent) -> void:
 			and not (event is InputEventScreenDrag):
 		return
 	if event is InputEventMouseMotion:
+		_clear_hud_focus()
 		var motion := event as InputEventMouseMotion
 		_mouse_position = motion.position
 		var stage_position := _to_stage(motion.position)
@@ -588,6 +957,7 @@ func _gui_input(event: InputEvent) -> void:
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if mouse.pressed:
+			_clear_hud_focus()
 			_begin_pointer(_to_stage(mouse.position))
 		else:
 			_end_pointer(_to_stage(mouse.position))
@@ -595,6 +965,7 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
+			_clear_hud_focus()
 			# Un seul doigt pilote, mais un second doigt peut encore activer
 			# un bouton de module ou un bouton de récompense.
 			if touch.index == _touch_index:
@@ -660,6 +1031,10 @@ func _begin_pointer(stage_position: Vector2, allow_move := true,
 			Audio.play_sfx(2)
 			_return_to_hangar()
 		return false
+	if _pause_rect().has_point(stage_position) and controller.state.is_playing():
+		Audio.play_sfx(2)
+		_set_paused(true)
+		return false
 	if _farm_mode and controller.farm_can_extract() \
 			and _back_rect().has_point(stage_position):
 		if _farm_confirm_frames <= 0:
@@ -690,6 +1065,11 @@ func _begin_pointer(stage_position: Vector2, allow_move := true,
 	if not allow_move:
 		return false
 	if touch_joystick:
+		# En mode fixe, seul le toucher dans la large zone autour de la base
+		# engage le joystick : ailleurs, le toucher reste libre pour le HUD.
+		if controller.touch_mode == "fixed" \
+				and not controller.inside_fixed_stick_zone(playfield):
+			return false
 		controller.begin_joystick(playfield)
 	else:
 		controller.set_pointer(playfield, true)
@@ -707,17 +1087,177 @@ func _end_pointer(stage_position: Vector2, touch_joystick := false) -> void:
 	_refresh_joystick_layer()
 
 
+func _playfield_to_overlay(point: Vector2) -> Vector2:
+	## Repère de jeu 820 x 480 -> pixels du calque plein écran : tient compte
+	## de la gouttière du stage étendu, de sa position et de son échelle.
+	if _stage == null:
+		return point
+	return _stage.position + (point + Vector2(_world_gutter, 0.0)) * _stage.scale
+
+
+func joystick_base_overlay_position() -> Vector2:
+	## Position dessinée de la base du joystick, dans le repère du calque.
+	return _playfield_to_overlay(controller.stick_center()) if controller != null else Vector2.ZERO
+
+
 func _draw_joystick_overlay(canvas: Control) -> void:
-	if controller == null or not controller.joystick_active or _stage == null:
+	if controller == null or _stage == null:
+		return
+	_draw_hud_focus(canvas)
+	var stage_scale := _stage.scale
+	var size_scale: float = controller.touch_scale
+	var opacity: float = controller.touch_opacity
+	var average_scale := (stage_scale.x + stage_scale.y) * 0.5
+	if not controller.joystick_active:
+		## Repère discret du joystick sur mobile, dessiné dans le même repère
+		## que le joystick actif : la base reste alignée sur la zone tactile
+		## même sur 20:9 avec gouttière et zone sûre Android.
+		if OS.has_feature("mobile"):
+			var base_alpha := opacity * (0.82 if controller.touch_mode == "fixed" else 0.55)
+			HUD_SKIN.draw_joystick_base(canvas, joystick_base_overlay_position(),
+				stage_scale * size_scale, Color(1, 1, 1, base_alpha))
+		return
+	var origin := _playfield_to_overlay(controller.joystick_origin)
+	var knob := _playfield_to_overlay(controller.joystick_origin + controller.joystick_offset)
+	var limit_px: float = controller.stick_limit() * average_scale
+	# Anneau de course et flèche de direction : le joueur voit d'un coup d'œil
+	# où est la base, jusqu'où le pouce peut aller et dans quel sens il pousse.
+	canvas.draw_arc(origin, limit_px, 0.0, TAU, 32,
+		Color(0.7, 1.0, 0.85, 0.22 * opacity), maxf(1.0, 1.5 * size_scale), true)
+	HUD_SKIN.draw_joystick_base(canvas, origin, stage_scale * size_scale,
+		Color(1, 1, 1, 0.94 * opacity))
+	var deadzone: float = controller.stick_deadzone()
+	if controller.joystick_offset.length() > deadzone:
+		var direction := controller.joystick_offset.normalized()
+		var arrow_start := origin + direction * limit_px * 0.28
+		var arrow_tip := origin + direction * limit_px * 1.16
+		var arrow_color := Color(0.55, 1.0, 0.82, 0.92 * opacity)
+		canvas.draw_line(arrow_start, arrow_tip, arrow_color,
+			maxf(2.0, 2.5 * average_scale), true)
+		var side := Vector2(-direction.y, direction.x) * maxf(5.0, 7.0 * size_scale * average_scale)
+		var arrow_base := arrow_tip - direction * maxf(6.0, 9.0 * size_scale * average_scale)
+		canvas.draw_colored_polygon(PackedVector2Array([arrow_tip,
+			arrow_base + side, arrow_base - side]), arrow_color)
+	HUD_SKIN.draw_joystick_knob(canvas, knob, average_scale * size_scale,
+		Color(1, 1, 1, opacity))
+
+
+func _draw_hud_focus(canvas: Control) -> void:
+	## Anneau de focus clavier/manette sur le contrôle HUD sélectionné.
+	if _hud_focus_key.is_empty() or controller == null or _stage == null:
 		return
 	var stage_scale := _stage.scale
-	var gutter := Vector2(_world_gutter, 0.0)
-	var origin := _stage.position + (controller.joystick_origin + gutter) * stage_scale
-	var knob := _stage.position \
-		+ (controller.joystick_origin + controller.joystick_offset + gutter) * stage_scale
-	HUD_SKIN.draw_joystick_base(canvas, origin, stage_scale, Color(1, 1, 1, 0.94))
-	var knob_scale := (stage_scale.x + stage_scale.y) * 0.5
-	HUD_SKIN.draw_joystick_knob(canvas, knob, knob_scale)
+	var focus_color := Color(0.0, 1.0, 0.88, 0.95)
+	if _hud_focus_key.begins_with("module:"):
+		var module_id := _hud_focus_key.trim_prefix("module:")
+		var module = controller.ship.module_by_id(module_id) if controller.ship != null else null
+		if module == null or not module.can_use_button():
+			return
+		var stage_pos: Vector2 = module.position - controller.camera + Vector2(_world_gutter, 0.0)
+		var center: Vector2 = _stage.position + stage_pos * stage_scale
+		var radius := 25.0 * maxf(stage_scale.x, stage_scale.y)
+		canvas.draw_arc(center, radius, 0.0, TAU, 32, Color(0.0, 0.0, 0.0, 0.65), 4.0, true)
+		canvas.draw_arc(center, radius, 0.0, TAU, 32, focus_color, 2.0, true)
+	elif _hud_focus_key == "back":
+		var rect := _back_rect()
+		var screen_rect := Rect2(_stage.position + rect.position * stage_scale,
+			rect.size * stage_scale)
+		canvas.draw_rect(screen_rect.grow(4.0), Color(0.0, 0.0, 0.0, 0.6), false, 4.0)
+		canvas.draw_rect(screen_rect.grow(3.0), focus_color, false, 2.0)
+
+
+func _hud_focus_keys() -> Array:
+	var keys: Array = []
+	if controller == null or controller.ship == null or controller.state.is_finished():
+		return keys
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module != null and module.can_use_button():
+			keys.append("module:" + module.id)
+	keys.append("back")
+	return keys
+
+
+func _cycle_hud_focus(step: int) -> bool:
+	var keys := _hud_focus_keys()
+	if keys.is_empty():
+		_set_hud_focus("")
+		return false
+	var index_now := keys.find(_hud_focus_key)
+	var next_index := 0
+	if index_now < 0:
+		next_index = 0 if step > 0 else keys.size() - 1
+	else:
+		next_index = posmod(index_now + step, keys.size())
+	_set_hud_focus(str(keys[next_index]))
+	return true
+
+
+func _set_hud_focus(key: String) -> void:
+	if key == _hud_focus_key:
+		_sync_hud_focus_hover()
+		return
+	_hud_focus_key = key
+	if not key.is_empty() and not _render_mode:
+		Audio.play_sfx(3)
+	_sync_hud_focus_hover()
+	_refresh_joystick_layer()
+
+
+func _clear_hud_focus() -> void:
+	if _hud_focus_key.is_empty():
+		return
+	_hud_focus_key = ""
+	if _ui_hover == "back" or _ui_hover == "farm_extract" or _ui_hover == "pause":
+		_ui_hover = ""
+	_refresh_joystick_layer()
+
+
+func _sync_hud_focus_hover() -> void:
+	if ui == null:
+		return
+	if _hud_focus_key == "back":
+		_ui_hover = "farm_extract" if _farm_mode and controller != null \
+			and controller.farm_can_extract() else "back"
+		ui.mouse_position = ui.back_rect().get_center()
+	elif _hud_focus_key.begins_with("module:"):
+		if _ui_hover == "back" or _ui_hover == "farm_extract" or _ui_hover == "pause":
+			_ui_hover = ""
+		ui.mouse_position = Vector2(-1000.0, -1000.0)
+	elif _ui_hover == "back" or _ui_hover == "farm_extract" or _ui_hover == "pause":
+		_ui_hover = ""
+	ui.queue_redraw()
+
+
+func _refresh_hud_focus() -> void:
+	if _hud_focus_key.is_empty():
+		return
+	var keys := _hud_focus_keys()
+	if keys.has(_hud_focus_key):
+		_sync_hud_focus_hover()
+		return
+	var fallback := "back" if _hud_focus_key.begins_with("module:") and keys.has("back") \
+		else (str(keys[0]) if not keys.is_empty() else "")
+	_hud_focus_key = ""
+	_set_hud_focus(fallback)
+
+
+func _activate_hud_focus() -> void:
+	if controller == null or _hud_focus_key.is_empty():
+		return
+	if _hud_focus_key.begins_with("module:"):
+		var module_id := _hud_focus_key.trim_prefix("module:")
+		var module = controller.ship.module_by_id(module_id) if controller.ship != null else null
+		if module == null or not module.can_use_button():
+			_refresh_hud_focus()
+			return
+		controller.activate_module_button(module_id)
+		_hud_focus_key = ""
+		_cycle_hud_focus(1)
+		_refresh_joystick_layer()
+	elif _hud_focus_key == "back":
+		Audio.play_sfx(2)
+		_begin_pointer(_back_rect().get_center(), false)
 
 
 func _to_stage(global_position: Vector2) -> Vector2:
@@ -735,6 +1275,10 @@ func _playfield_position(stage_position: Vector2) -> Vector2:
 
 func _back_rect() -> Rect2:
 	return _ui_rect_to_stage(ui.back_rect()) if ui != null else GameUI.BACK_RECT
+
+
+func _pause_rect() -> Rect2:
+	return _ui_rect_to_stage(ui.pause_rect()) if ui != null else GameUI.PAUSE_RECT
 
 
 func _win_ok_rect() -> Rect2:
@@ -761,10 +1305,21 @@ func _ui_rect_to_stage(rect: Rect2) -> Rect2:
 
 
 func _handle_navigation_key(key: InputEventKey) -> bool:
-	if controller == null or not controller.state.is_finished():
+	if controller == null:
 		return false
 	## Alt+Entrée (plein écran) et les raccourcis modifiés restent au jeu.
 	if key.alt_pressed or key.ctrl_pressed or key.meta_pressed:
+		return false
+	if not controller.state.is_finished():
+		## En partie, Tab parcourt les commandes HUD (modules 55/56/57 et
+		## retour) ; Entrée/Espace valide la commande sélectionnée. Les flèches
+		## restent le pilotage du vaisseau.
+		if key.keycode == KEY_TAB:
+			return _cycle_hud_focus(-1 if key.shift_pressed else 1)
+		if key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER or key.keycode == KEY_SPACE:
+			if not _hud_focus_key.is_empty():
+				_activate_hud_focus()
+				return true
 		return false
 	match key.keycode:
 		KEY_LEFT:
@@ -783,8 +1338,23 @@ func _handle_navigation_key(key: InputEventKey) -> bool:
 
 
 func _handle_navigation_button(button_index: int) -> bool:
-	if controller == null or not controller.state.is_finished():
+	if controller == null:
 		return false
+	if not controller.state.is_finished():
+		## En partie : A valide le focus HUD, les gâchettes gauche/droite
+		## parcourent les commandes. Le stick et la croix pilotent le vaisseau.
+		match button_index:
+			JOY_BUTTON_A:
+				if not _hud_focus_key.is_empty():
+					_activate_hud_focus()
+					return true
+				return false
+			JOY_BUTTON_RIGHT_SHOULDER:
+				return _cycle_hud_focus(1)
+			JOY_BUTTON_LEFT_SHOULDER:
+				return _cycle_hud_focus(-1)
+			_:
+				return false
 	match button_index:
 		JOY_BUTTON_DPAD_LEFT:
 			return _move_end_focus(Vector2i.LEFT)
@@ -939,6 +1509,8 @@ func _update_ui_hover(stage_position: Vector2) -> void:
 					key = "end"
 			elif _win_ok_rect().has_point(stage_position):
 				key = "end"
+	elif _pause_rect().has_point(stage_position) and controller.state.is_playing():
+		key = "pause"
 	elif _farm_mode and controller.farm_can_extract() \
 			and _back_rect().has_point(stage_position):
 		key = "farm_extract"
@@ -975,6 +1547,9 @@ func _consume_audio() -> void:
 	for pickup in controller.environment.pickup_events:
 		var kind := str((pickup as Dictionary).get("kind", ""))
 		Audio.play_sfx(14 if kind == "res_C" else 17)
+	for event in controller.objective_events:
+		if str((event as Dictionary).get("type", "")) == "destroyed":
+			haptic_feedback("strong")
 	for shot in controller.weapons.shot_events:
 		var entry := shot as Dictionary
 		var type_id := int(entry.get("type", 0))
@@ -1020,6 +1595,10 @@ func advance_frames(count: int) -> void:
 
 func _on_phase_changed(phase: int) -> void:
 	queue_redraw()
+	if phase == GameState.Phase.WON:
+		haptic_feedback("strong")
+	elif phase == GameState.Phase.LOST:
+		haptic_feedback("medium")
 	if phase == GameState.Phase.WON or phase == GameState.Phase.LOST:
 		_reward_focus = 0
 	if not _render_mode:
@@ -1300,7 +1879,10 @@ func _set_paused(value: bool) -> void:
 		controller.set_input({})
 		controller.set_pointer(Vector2.ZERO, false)
 	_accumulator = 0.0
+	_pause_stick_axes = Vector2.ZERO
+	_pause_stick_direction = Vector2i.ZERO
 	if value:
+		_refresh_pause_text()
 		if _pause_resume != null and _pause_resume.is_inside_tree():
 			_pause_resume.grab_focus()
 	elif is_inside_tree():

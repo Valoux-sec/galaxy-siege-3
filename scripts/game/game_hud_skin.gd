@@ -153,11 +153,8 @@ static func _draw_hud(overlay, right, center, controller: GameController,
 	## et pointeur centrés ; `overlay` : repère du joystick, ancré à gauche.
 	_draw_crystals(right, controller)
 	_draw_fuel(right, controller, flash)
+	_draw_pause_button(right, mouse_position - Vector2(extra, 0.0), false)
 	_draw_back_button(right, mouse_position - Vector2(extra, 0.0), back_pressed)
-	# Repère discret du joystick sur mobile ; pendant un glissement, l'overlay
-	# de GameScreen dessine le joystick libre par-dessus tout l'écran.
-	if OS.has_feature("mobile") and not controller.joystick_active:
-		_draw_joystick(overlay, controller)
 	# La Faille n'a aucun objectif de campagne : pas de flèche ni de distance.
 	if not controller.farm_mode:
 		_draw_objective_pointer(center, controller)
@@ -371,6 +368,34 @@ static func _draw_back_icon(overlay, center: Vector2, color: Color) -> void:
 	]), color)
 
 
+static func _draw_pause_button(overlay, mouse_position: Vector2,
+		pressed: bool) -> void:
+	## Bouton pause du HUD : panneau sombre à coins vifs et deux barres.
+	var rect := GEOMETRY.pause_rect()
+	var hovered := rect.has_point(mouse_position)
+	if hovered or pressed:
+		overlay.draw_rect(rect.grow(2.0), GEOMETRY.PAUSE_BUTTON_GLOW, true)
+	var fill := GEOMETRY.PAUSE_BUTTON_FILL_PRESSED if pressed \
+		else (GEOMETRY.PAUSE_BUTTON_FILL_HOVER if hovered else GEOMETRY.PAUSE_BUTTON_FILL)
+	var border := GEOMETRY.PAUSE_BUTTON_BORDER_HOVER if hovered or pressed \
+		else GEOMETRY.PAUSE_BUTTON_BORDER
+	var body := rect.grow(-1.0) if pressed else rect
+	overlay.draw_rect(body, fill, true)
+	overlay.draw_rect(body, border, false, 1.0)
+	draw_corner_accents(overlay, body, 4.0,
+		GEOMETRY.PAUSE_BUTTON_ACCENT if not pressed else Color(0.55, 1.0, 0.86, 0.6))
+	var center := body.get_center()
+	var bar_height := 20.0 if not pressed else 18.0
+	var bar_width := 5.0
+	var gap := 7.0
+	var left_bar := Rect2(center.x - gap * 0.5 - bar_width,
+		center.y - bar_height * 0.5, bar_width, bar_height)
+	var right_bar := Rect2(center.x + gap * 0.5,
+		center.y - bar_height * 0.5, bar_width, bar_height)
+	overlay.draw_rect(left_bar, GEOMETRY.PAUSE_BUTTON_ICON, true)
+	overlay.draw_rect(right_bar, GEOMETRY.PAUSE_BUTTON_ICON, true)
+
+
 static func _draw_back_button(overlay, mouse_position: Vector2,
 		pressed: bool) -> void:
 	## Bouton rouge d'extraction (et retour au hangar) : rectangle à coins vifs,
@@ -394,13 +419,16 @@ static func _draw_back_button(overlay, mouse_position: Vector2,
 	_draw_back_icon(overlay, body.get_center(), GEOMETRY.BACK_BUTTON_ICON)
 
 
-static func draw_joystick_knob(overlay, at: Vector2, scale_value: float = 1.0) -> void:
+static func draw_joystick_knob(overlay, at: Vector2, scale_value: float = 1.0,
+		tint: Color = Color.WHITE) -> void:
 	## Bouton du joystick, partagé par le repère fixe du HUD et le joystick
-	## tactile libre dessiné par GameScreen.
+	## tactile libre dessiné par GameScreen. `tint` porte l'opacité réglable.
 	var radius := GEOMETRY.JOYSTICK_KNOB_RADIUS * scale_value
-	overlay.draw_circle(at, radius, GEOMETRY.JOYSTICK_KNOB_FILL)
+	var fill := GEOMETRY.JOYSTICK_KNOB_FILL
+	var edge := GEOMETRY.JOYSTICK_KNOB_EDGE
+	overlay.draw_circle(at, radius, Color(fill.r, fill.g, fill.b, fill.a * tint.a))
 	overlay.draw_arc(at, radius, 0.0, TAU, GEOMETRY.JOYSTICK_ARC_POINTS,
-		GEOMETRY.JOYSTICK_KNOB_EDGE,
+		Color(edge.r, edge.g, edge.b, edge.a * tint.a),
 		maxf(1.0, GEOMETRY.JOYSTICK_KNOB_WIDTH * scale_value))
 
 
@@ -410,17 +438,6 @@ static func draw_joystick_base(overlay, at: Vector2, scale_value: Vector2 = Vect
 	if texture == null:
 		return
 	_draw_centered(overlay, texture, at, 0.0, scale_value, tint)
-
-
-static func _draw_joystick(overlay, controller: GameController) -> void:
-	var center := GEOMETRY.JOYSTICK_CENTER
-	# Repère d'aide en retrait : le joystick libre naît sous le doigt, n'importe
-	# où sur l'écran, et remplace ce repère dès que le doigt se pose.
-	draw_joystick_base(overlay, center, Vector2.ONE, Color(1, 1, 1, 0.55))
-	if controller.pointer_down and controller.pointer.x < GEOMETRY.JOYSTICK_TOUCH_X \
-			and controller.pointer.y > GEOMETRY.JOYSTICK_TOUCH_Y:
-		var offset := (controller.pointer - center).limit_length(GEOMETRY.JOYSTICK_LIMIT)
-		draw_joystick_knob(overlay, center + offset)
 
 
 static func _draw_objective_pointer(overlay, controller: GameController) -> void:

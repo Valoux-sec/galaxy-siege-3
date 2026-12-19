@@ -188,8 +188,17 @@ var status_error := false
 var _alert_timer := 0.0
 ## FlyText : messages éphémères au-dessus du bouton cliqué.
 var _fly_texts: Array = []
+const NAV_STICK_DEADZONE := 0.55
+const NAV_STICK_RELEASE := 0.30
+const FOCUS_DEFAULT := "add:G"
+const FOCUS_RETURN := "back"
+
 var _down_key := ""
 var _hover_key := ""
+var _focus_key := FOCUS_DEFAULT
+var _keyboard_nav := true
+var _stick_axes := Vector2.ZERO
+var _stick_direction := Vector2i.ZERO
 var _touch_active := false
 var _preview: ShipModule = null
 
@@ -199,8 +208,35 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	apply_stage_layout(Vector2(App.STAGE_SIZE))
+	_normalize_focus()
+	if not Localizer.language_changed.is_connected(_on_language_changed):
+		Localizer.language_changed.connect(_on_language_changed)
 	set_process(true)
+	call_deferred("_grab_initial_focus")
 	queue_redraw()
+
+
+func _exit_tree() -> void:
+	if Localizer.language_changed.is_connected(_on_language_changed):
+		Localizer.language_changed.disconnect(_on_language_changed)
+
+
+func _grab_initial_focus() -> void:
+	if not is_inside_tree() or not is_visible_in_tree():
+		return
+	_normalize_focus()
+	if focus_mode != Control.FOCUS_NONE:
+		grab_focus()
+	queue_redraw()
+
+
+func _on_language_changed(_language: String) -> void:
+	queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_FOCUS_ENTER or what == NOTIFICATION_FOCUS_EXIT:
+		queue_redraw()
 
 
 func set_state(value: ShipState) -> void:
@@ -212,7 +248,13 @@ func set_state(value: ShipState) -> void:
 	_fly_texts.clear()
 	_down_key = ""
 	_hover_key = ""
+	normalize_focus()
 	queue_redraw()
+
+
+func normalize_focus() -> void:
+	## Clé de focus cohérente avec les commandes disponibles.
+	_normalize_focus()
 
 
 func clear_allocation() -> void:
@@ -304,6 +346,7 @@ func remove(color: String) -> bool:
 		return false
 	_set_color(color, color_value(color) - 1)
 	_refresh_preview()
+	_normalize_focus()
 	queue_redraw()
 	return true
 
@@ -319,14 +362,15 @@ func craft() -> Dictionary:
 			_alert()
 		else:
 			var text := DataStore.get_text(reason, "default")
-			_status(text if not text.is_empty() else reason, true,
-				OK_RECT.get_center())
+			if text.is_empty():
+				text = DataStore.get_text("UI_HANGAR_ERR_MODULE_IMPOSSIBLE", "default")
+			_status(text, true, OK_RECT.get_center())
 			Audio.play_sfx(15)
 		return result
 	var title := DataStore.get_text("CRAFTED", "default")
 	if title.is_empty():
 		title = "CRAFTED"
-	_status("%s · niveau %d → stock" % [title, int(result.get("level", 1))],
+	_status(DataStore.get_text("UI_CRAFT_SUCCESS", "default") % [title, int(result.get("level", 1))],
 		false, OK_RECT.get_center())
 	Audio.play_sfx(18)
 	clear_allocation()
@@ -403,9 +447,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	## Tout le dessin est dans `craft_skin.gd` : on lui passe les valeurs
 	## calculées ici (règles de l original), jamais du calcul implicite.
+	var focus_visible := _keyboard_nav and has_focus()
 	SKIN.draw(self, state, preview_module(), _remaining_values(),
 		_allocated_values(), total(), _alert_timer, _error_text(), _fly_texts, _hover_key,
-		layout_offset, right_offset, _hover_rect(_hover_key))
+		layout_offset, right_offset, _hover_rect(_hover_key),
+		_focus_key if focus_visible else "", _focus_rect(_focus_key), focus_visible)
 
 
 func preview_range_radius(range_value: float) -> float:
@@ -446,15 +492,15 @@ func _error_text() -> String:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		if _touch_active:
-			return
+		_touch_active = false
+		_keyboard_nav = false
 		mouse_position = (event as InputEventMouseMotion).position
 		_update_hover()
 		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseButton:
-		if _touch_active:
-			return
+		_touch_active = false
+		_keyboard_nav = false
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -465,6 +511,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventScreenTouch:
 		_touch_active = true
+		_keyboard_nav = false
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
 			_begin_press(touch.position)
@@ -473,22 +520,220 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 	elif event is InputEventScreenDrag:
 		_touch_active = true
+		_keyboard_nav = false
 		mouse_position = (event as InputEventScreenDrag).position
 		queue_redraw()
 		accept_event()
 	elif event is InputEventKey:
 		var key := event as InputEventKey
-		if key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
-			Audio.play_sfx(2)
-			back_requested.emit()
+		if not key.pressed or key.echo:
+			return
+		if _handle_key(key):
 			accept_event()
+	elif event is InputEventJoypadButton:
+		var button := event as InputEventJoypadButton
+		if button.pressed and _handle_joypad_button(button.button_index):
+			accept_event()
+	elif event is InputEventJoypadMotion:
+		if _handle_joypad_motion(event as InputEventJoypadMotion):
+			accept_event()
+
+
+func _handle_key(key: InputEventKey) -> bool:
+	if key.alt_pressed or key.ctrl_pressed or key.meta_pressed:
+		return false
+	match key.keycode:
+		KEY_ESCAPE:
+			_request_back()
+		KEY_LEFT:
+			_nav_direction(Vector2.LEFT)
+		KEY_RIGHT:
+			_nav_direction(Vector2.RIGHT)
+		KEY_UP:
+			_nav_direction(Vector2.UP)
+		KEY_DOWN:
+			_nav_direction(Vector2.DOWN)
+		KEY_TAB:
+			_nav_cycle(-1 if key.shift_pressed else 1)
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+			_confirm_focus()
+		_:
+			return false
+	return true
+
+
+func _handle_joypad_button(button_index: int) -> bool:
+	match button_index:
+		JOY_BUTTON_DPAD_LEFT:
+			_nav_direction(Vector2.LEFT)
+		JOY_BUTTON_DPAD_RIGHT:
+			_nav_direction(Vector2.RIGHT)
+		JOY_BUTTON_DPAD_UP:
+			_nav_direction(Vector2.UP)
+		JOY_BUTTON_DPAD_DOWN:
+			_nav_direction(Vector2.DOWN)
+		JOY_BUTTON_A:
+			_confirm_focus()
+		JOY_BUTTON_B:
+			_request_back()
+		_:
+			return false
+	return true
+
+
+func _handle_joypad_motion(motion: InputEventJoypadMotion) -> bool:
+	if motion.axis == JOY_AXIS_LEFT_X:
+		_stick_axes.x = motion.axis_value
+	elif motion.axis == JOY_AXIS_LEFT_Y:
+		_stick_axes.y = motion.axis_value
+	else:
+		return false
+	var direction := _consume_stick_direction()
+	if direction != Vector2i.ZERO:
+		_nav_direction(Vector2(direction))
+	return true
+
+
+func _consume_stick_direction() -> Vector2i:
+	var strength := _stick_axes.length()
+	if strength < NAV_STICK_RELEASE:
+		_stick_direction = Vector2i.ZERO
+		return Vector2i.ZERO
+	if strength < NAV_STICK_DEADZONE:
+		return Vector2i.ZERO
+	var direction := Vector2i.ZERO
+	if absf(_stick_axes.x) >= absf(_stick_axes.y):
+		direction = Vector2i(1 if _stick_axes.x > 0.0 else -1, 0)
+	else:
+		direction = Vector2i(0, 1 if _stick_axes.y > 0.0 else -1)
+	if direction == _stick_direction:
+		return Vector2i.ZERO
+	_stick_direction = direction
+	return direction
+
+
+func focus_key() -> String:
+	## Sélection courante (clavier/manette/souris), exposée aux tests.
+	return _focus_key
+
+
+func focus_rect() -> Rect2:
+	return _focus_rect(_focus_key)
+
+
+func _focus_keys() -> Array:
+	var keys: Array = []
+	for color in GEOMETRY.ROW_ORDER:
+		keys.append(GEOMETRY.PREFIX_ADD + str(color))
+	for color in GEOMETRY.ROW_ORDER:
+		if can_decrease(color):
+			keys.append(GEOMETRY.PREFIX_REMOVE + str(color))
+	for color in GEOMETRY.ROW_ORDER:
+		keys.append(GEOMETRY.PREFIX_SHOP + str(color))
+	keys.append("ok")
+	keys.append(FOCUS_RETURN)
+	return keys
+
+
+func _focus_rect(key: String) -> Rect2:
+	return _hover_rect(key)
+
+
+func _normalize_focus() -> void:
+	var keys := _focus_keys()
+	if keys.has(_focus_key):
+		return
+	if keys.has(FOCUS_DEFAULT):
+		_focus_key = FOCUS_DEFAULT
+	elif not keys.is_empty():
+		_focus_key = str(keys[0])
+	else:
+		_focus_key = ""
+
+
+func _nav_direction(direction: Vector2) -> void:
+	_keyboard_nav = true
+	var keys := _focus_keys()
+	if keys.is_empty():
+		return
+	if not keys.has(_focus_key):
+		_set_focus(str(keys[0]))
+		return
+	var origin := _focus_rect(_focus_key).get_center()
+	var best_key := ""
+	var best_score := INF
+	for value in keys:
+		var key := str(value)
+		if key == _focus_key:
+			continue
+		var rect := _focus_rect(key)
+		if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+			continue
+		var delta := rect.get_center() - origin
+		var primary := delta.dot(direction)
+		if primary <= 0.5:
+			continue
+		var perpendicular := absf(delta.x * direction.y - delta.y * direction.x)
+		if primary < perpendicular * 0.35:
+			continue
+		var score := primary + perpendicular * 2.0
+		if score < best_score:
+			best_score = score
+			best_key = key
+	if not best_key.is_empty():
+		_set_focus(best_key)
+	else:
+		queue_redraw()
+
+
+func _nav_cycle(step: int) -> void:
+	_keyboard_nav = true
+	var keys := _focus_keys()
+	if keys.is_empty():
+		return
+	var index := keys.find(_focus_key)
+	if index < 0:
+		index = 0
+	else:
+		index = posmod(index + step, keys.size())
+	_set_focus(str(keys[index]))
+
+
+func _set_focus(key: String, play_sound: bool = true) -> void:
+	if key.is_empty():
+		return
+	_focus_key = key
+	_hover_key = ""
+	if play_sound:
+		Audio.play_sfx(3)
+	queue_redraw()
+
+
+func _confirm_focus() -> void:
+	_keyboard_nav = true
+	_normalize_focus()
+	if _focus_key.is_empty():
+		return
+	_activate(_focus_key)
+	_normalize_focus()
+	queue_redraw()
+
+
+func _request_back() -> void:
+	if _down_key == FOCUS_RETURN:
+		_down_key = ""
+	Audio.play_sfx(2)
+	back_requested.emit()
 
 
 func _begin_press(position: Vector2) -> void:
 	if is_inside_tree() and focus_mode != Control.FOCUS_NONE:
 		grab_focus()
+	_keyboard_nav = false
 	mouse_position = position
 	_down_key = _hit_key(position)
+	if not _down_key.is_empty():
+		_focus_key = _down_key
 	_update_hover()
 	queue_redraw()
 
@@ -523,8 +768,7 @@ func _activate(key: String) -> void:
 		"ok":
 			craft()
 		"back":
-			Audio.play_sfx(2)
-			back_requested.emit()
+			_request_back()
 		_:
 			var parts := key.split(":")
 			if parts.size() != 2:
@@ -535,8 +779,8 @@ func _activate(key: String) -> void:
 				remove(parts[1])
 			elif parts[0] == "shop":
 				# ShopItem.showCrystalsShop : achat intégré, non porté.
-				_status("Boutique de cristaux non disponible", true,
-					(SHOP_RECTS[parts[1]] as Rect2).get_center())
+				_status(DataStore.get_text("UI_CRAFT_CRYSTAL_SHOP_UNAVAILABLE", "default"),
+					true, (SHOP_RECTS[parts[1]] as Rect2).get_center())
 
 
 func _update_hover() -> void:
@@ -545,4 +789,5 @@ func _update_hover() -> void:
 		return
 	_hover_key = key
 	if not key.is_empty():
+		_focus_key = key
 		Audio.play_sfx(3)
