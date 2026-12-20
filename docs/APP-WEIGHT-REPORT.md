@@ -1,21 +1,21 @@
 # Rapport de poids des ressources — Galaxy Siege 3
 
-Généré le 2026-12-20 par `python tools/asset_weight_report.py`. Empreinte des sources : `5ab7d6b5dcce98a4`.
+Généré le 2026-12-20 par `python tools/asset_weight_report.py`. Empreinte des sources : `9f34f6b86af04a3a`.
 Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
 
 ## 1. Synthèse des ressources intégrées (`assets/`)
 
-- **1438 fichiers** pour **257.3 Mio** (269830595 octets), hors fichiers `.import`.
-- Images PNG : **1360** fichiers ; pixels totaux **279,877,650** ; décodage RGBA 32 bits indicatif **1.0 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
+- **1500 fichiers** pour **259.0 Mio** (271610417 octets), hors fichiers `.import`.
+- Images PNG : **1421** fichiers ; pixels totaux **287,350,290** ; décodage RGBA 32 bits indicatif **1.1 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
 
 | Extension | Fichiers | Taille |
 | --- | ---: | ---: |
-| `.png` | 1360 | 247.0 Mio |
+| `.png` | 1421 | 248.7 Mio |
 | `.mp3` | 65 | 6.6 Mio |
 | `.webp` | 3 | 1.8 Mio |
 | `.ogv` | 1 | 1.6 Mio |
+| `.json` | 4 | 163.9 Kio |
 | `.ico` | 1 | 113.5 Kio |
-| `.json` | 3 | 102.7 Kio |
 | `.ttf` | 2 | 99.7 Kio |
 | `.txt` | 1 | 4.4 Kio |
 | `.md` | 1 | 1.2 Kio |
@@ -66,7 +66,7 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 ## 3. Références dynamiques et ressources candidates non référencées
 
 - **67 fichiers** (77.4 Mio) sont référencés par un format dynamique (`fuellevel%d.png`, `shield%d.png`, `protoshield%d.png`, `roquette_niveau%d.png`, etc.) : ils sont comptés comme utilisés et exclus des candidats.
-- **38 candidats** pour **6.8 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
+- **99 candidats** pour **8.5 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
 - Cette détection reste indicative : un chemin assemblé par concaténation ou passé par une table de données non lue par l'outil peut échapper à la recherche. Aucun fichier n'est supprimé sans vérification manuelle et test de rendu.
 
 | Taille | Candidat |
@@ -78,24 +78,24 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 | 223.7 Kio | `assets/sprites/Alpha_-70095416111.png` |
 | 137.0 Kio | `assets/sprites/fonddujeu.webp` |
 | 86.3 Kio | `assets/sprites/planet_676673457136.png` |
+| 85.7 Kio | `assets/sprites/turrets/tesla/tier3/turret_base.png` |
+| 83.7 Kio | `assets/sprites/turrets/railgun/tier3/turret_base.png` |
+| 83.3 Kio | `assets/sprites/turrets/scatter/tier3/turret_base.png` |
+| 80.5 Kio | `assets/sprites/turrets/tesla/effects/turret_charge.png` |
+| 79.4 Kio | `assets/sprites/turrets/scatter/effects/turret_charge.png` |
 | 77.4 Kio | `assets/sprites/blackHole_decor_413365654620.png` |
+| 73.7 Kio | `assets/sprites/turrets/railgun/effects/turret_charge.png` |
+| 66.3 Kio | `assets/sprites/turrets/tesla/tier2/turret_base.png` |
+| 66.2 Kio | `assets/sprites/turrets/railgun/tier2/turret_base.png` |
+| 66.2 Kio | `assets/sprites/turrets/scatter/tier2/turret_base.png` |
+| 65.9 Kio | `assets/sprites/turrets/tesla/tier1/turret_base.png` |
+| 64.8 Kio | `assets/sprites/turrets/railgun/tier1/turret_base.png` |
 | 64.8 Kio | `assets/sprites/hd/manifest-sprites.json` |
+| 64.8 Kio | `assets/sprites/turrets/scatter/tier1/turret_base.png` |
+| 55.2 Kio | `assets/sprites/turrets/effects/turret_explosion.png` |
+| 48.9 Kio | `assets/sprites/turrets/tesla/tier3/turret_cannon.png` |
+| 47.6 Kio | `assets/sprites/turrets/tesla/tier1/turret_cannon.png` |
 | 45.2 Kio | `assets/sprites/decor_planet_banner_3_-91921443365.png` |
-| 34.6 Kio | `assets/sprites/star_far.png` |
-| 5.8 Kio | `assets/sprites/alien_base.png` |
-| 4.6 Kio | `assets/sprites/explosion_6.png` |
-| 4.5 Kio | `assets/sprites/explosion_5.png` |
-| 4.3 Kio | `assets/sprites/selection_outline.png` |
-| 4.3 Kio | `assets/sprites/SelectionOutline_-88034706390.png` |
-| 4.0 Kio | `assets/sprites/explosion_7.png` |
-| 3.9 Kio | `assets/sprites/explosion_4.png` |
-| 3.3 Kio | `assets/sprites/explosion_3.png` |
-| 3.1 Kio | `assets/sprites/explosion_8.png` |
-| 1.9 Kio | `assets/sprites/cabin.png` |
-| 1.3 Kio | `assets/sprites/alien_head.png` |
-| 1.2 Kio | `assets/sprites/vfx/README.md` |
-| 1.2 Kio | `assets/sprites/shield.png` |
-| 1.1 Kio | `assets/sprites/star_big.png` |
 
 ## 4. Dossiers présents dans le dépôt mais exclus de l'export
 
@@ -108,7 +108,7 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 | `tools/` | 292.5 Mio |
 | `apk2-work/` | 192.4 Mio |
 | `apk-work/` | 155.7 Mio |
-| `docs/` | 105.2 Mio |
+| `docs/` | 113.5 Mio |
 
 ## 5. Paquets Android et exécutables présents
 

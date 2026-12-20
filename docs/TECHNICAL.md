@@ -153,6 +153,19 @@ dessin est tourné de -90° dans le hangar et le lab, vers la cible en jeu. Le
 contrôle `--verify-game` vérifie le chemin des 9 PNG, la bouche, la largeur et
 la hauteur visible (22 à 34 px).
 
+Pour l'animation 2D, `tools/build_turret_kit.py` dérive de ces 9 PNG un kit de
+calques séparés dans `assets/sprites/turrets/` (51 calques : 9 statiques `A`,
+21 animables `B`, 21 effets `C`, plus 10 effets partagés et `manifest.json`) :
+`turret_base.png` (socle statique), `turret_cannon.png` (orientation, recul),
+`turret_energy_core*.png`, `turret_beam.png`, `turret_muzzle_glow*.png`,
+`turret_vent_glow_barrel*.png`, `turret_energy_orb.png`, `turret_lightning.png`,
+effets `turret_muzzle_flash.png`, `turret_projectile.png`, `turret_charge.png`
+et `turret_explosion.png`. Tous partagent le canevas source et s'assemblent à
+(0, 0) par `z` croissant pour redonner le PNG source au pixel près ; pivots,
+catégories et géométrie de jeu sont dans le manifeste. Documentation :
+`docs/TURRET-KIT.md` ; planche : `docs/renders/turrets/parts-sheet.png`. Le kit
+n'est pas encore chargé par les écrans du jeu.
+
 Les roquettes (type 30) ont leur PNG HD aux niveaux 1 à 10
 (`assets/sprites/roquette_niveau1.png` à `roquette_niveau10.png`), chargé par
 `HangarAssets.rocket_art()` ; les niveaux 11 à 20 réutilisent le niveau 10,

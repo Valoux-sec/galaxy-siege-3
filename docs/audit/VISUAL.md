@@ -180,6 +180,19 @@ détourage et de recadrage est archivée dans
 `tools/postprocess_extension_turrets.py` avec les prompts des neuf rendus ;
 l'ancien générateur procédural `tools/build_extension_turrets.py` est supprimé.
 
+### Kit de calques séparés (20 décembre 2026)
+
+Le kit `assets/sprites/turrets/` sépare chaque tourelle en calques PNG
+transparents indépendants sur le canevas exact de sa source : **A. statique**
+(`turret_base.png`, 9 calques), **B. animable** (`turret_cannon.png`,
+`turret_energy_core*.png`, 21 calques), **C. effets visuels** (`turret_beam.png`,
+`turret_muzzle_glow*.png`, `turret_vent_glow_barrel*.png`,
+`turret_energy_orb.png`, `turret_lightning.png`, 21 calques), plus 10 effets partagés (flash de tir,
+projectile, chargement par famille, explosion) de style cel-shaded assorti.
+L'assemblage par `z` croissant redonne chaque PNG source au pixel près ; aucun
+halo, éclair, lueur ni noyau n'est fusionné avec le socle. Planche :
+`docs/renders/turrets/parts-sheet.png` ; documentation : `docs/TURRET-KIT.md`.
+
 ## 1.4 Écran de fin de mission refondu (20 décembre 2026)
 
 Les captures `docs/renders/game/victory.png`, `victory-single.png`,

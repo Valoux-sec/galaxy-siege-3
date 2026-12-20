@@ -1,13 +1,13 @@
 {
   "generated": "2026-12-20",
-  "sourceFingerprint": "5ab7d6b5dcce98a4",
+  "sourceFingerprint": "9f34f6b86af04a3a",
   "assets": {
-    "fileCount": 1438,
-    "totalBytes": 269830595,
+    "fileCount": 1500,
+    "totalBytes": 271610417,
     "byExtension": {
       ".png": {
-        "count": 1360,
-        "bytes": 259043915
+        "count": 1421,
+        "bytes": 260761063
       },
       ".mp3": {
         "count": 65,
@@ -21,13 +21,13 @@
         "count": 1,
         "bytes": 1691976
       },
+      ".json": {
+        "count": 4,
+        "bytes": 167873
+      },
       ".ico": {
         "count": 1,
         "bytes": 116206
-      },
-      ".json": {
-        "count": 3,
-        "bytes": 105199
       },
       ".ttf": {
         "count": 2,
@@ -46,8 +46,8 @@
         "bytes": 20
       }
     },
-    "pngPixels": 279877650,
-    "decodedRgbaBytes": 1119510600,
+    "pngPixels": 287350290,
+    "decodedRgbaBytes": 1149401160,
     "largest": [
       {
         "path": "assets/sprites/Nebula Aqua-Pink.png",
@@ -612,8 +612,8 @@
     ]
   },
   "unreferencedCandidates": {
-    "count": 38,
-    "bytes": 7171727,
+    "count": 99,
+    "bytes": 8888875,
     "items": [
       {
         "path": "assets/sprites/fuelreserve.png",
@@ -663,6 +663,41 @@
         "height": 450
       },
       {
+        "path": "assets/sprites/turrets/tesla/tier3/turret_base.png",
+        "bytes": 87712,
+        "ext": ".png",
+        "width": 512,
+        "height": 261
+      },
+      {
+        "path": "assets/sprites/turrets/railgun/tier3/turret_base.png",
+        "bytes": 85758,
+        "ext": ".png",
+        "width": 512,
+        "height": 249
+      },
+      {
+        "path": "assets/sprites/turrets/scatter/tier3/turret_base.png",
+        "bytes": 85311,
+        "ext": ".png",
+        "width": 512,
+        "height": 294
+      },
+      {
+        "path": "assets/sprites/turrets/tesla/effects/turret_charge.png",
+        "bytes": 82395,
+        "ext": ".png",
+        "width": 256,
+        "height": 256
+      },
+      {
+        "path": "assets/sprites/turrets/scatter/effects/turret_charge.png",
+        "bytes": 81330,
+        "ext": ".png",
+        "width": 256,
+        "height": 256
+      },
+      {
         "path": "assets/sprites/blackHole_decor_413365654620.png",
         "bytes": 79217,
         "ext": ".png",
@@ -670,9 +705,79 @@
         "height": 250
       },
       {
+        "path": "assets/sprites/turrets/railgun/effects/turret_charge.png",
+        "bytes": 75468,
+        "ext": ".png",
+        "width": 256,
+        "height": 256
+      },
+      {
+        "path": "assets/sprites/turrets/tesla/tier2/turret_base.png",
+        "bytes": 67855,
+        "ext": ".png",
+        "width": 512,
+        "height": 232
+      },
+      {
+        "path": "assets/sprites/turrets/railgun/tier2/turret_base.png",
+        "bytes": 67832,
+        "ext": ".png",
+        "width": 512,
+        "height": 293
+      },
+      {
+        "path": "assets/sprites/turrets/scatter/tier2/turret_base.png",
+        "bytes": 67832,
+        "ext": ".png",
+        "width": 512,
+        "height": 305
+      },
+      {
+        "path": "assets/sprites/turrets/tesla/tier1/turret_base.png",
+        "bytes": 67465,
+        "ext": ".png",
+        "width": 512,
+        "height": 211
+      },
+      {
+        "path": "assets/sprites/turrets/railgun/tier1/turret_base.png",
+        "bytes": 66324,
+        "ext": ".png",
+        "width": 512,
+        "height": 215
+      },
+      {
         "path": "assets/sprites/hd/manifest-sprites.json",
         "bytes": 66323,
         "ext": ".json"
+      },
+      {
+        "path": "assets/sprites/turrets/scatter/tier1/turret_base.png",
+        "bytes": 66318,
+        "ext": ".png",
+        "width": 512,
+        "height": 283
+      },
+      {
+        "path": "assets/sprites/turrets/effects/turret_explosion.png",
+        "bytes": 56547,
+        "ext": ".png",
+        "width": 256,
+        "height": 256
+      },
+      {
+        "path": "assets/sprites/turrets/tesla/tier3/turret_cannon.png",
+        "bytes": 50048,
+        "ext": ".png",
+        "width": 512,
+        "height": 261
+      },
+      {
+        "path": "assets/sprites/turrets/tesla/tier1/turret_cannon.png",
+        "bytes": 48692,
+        "ext": ".png",
+        "width": 512,
+        "height": 211
       },
       {
         "path": "assets/sprites/decor_planet_banner_3_-91921443365.png",
@@ -680,116 +785,13 @@
         "ext": ".png",
         "width": 400,
         "height": 390
-      },
-      {
-        "path": "assets/sprites/star_far.png",
-        "bytes": 35455,
-        "ext": ".png",
-        "width": 250,
-        "height": 246
-      },
-      {
-        "path": "assets/sprites/alien_base.png",
-        "bytes": 5896,
-        "ext": ".png",
-        "width": 53,
-        "height": 53
-      },
-      {
-        "path": "assets/sprites/explosion_6.png",
-        "bytes": 4754,
-        "ext": ".png",
-        "width": 68,
-        "height": 67
-      },
-      {
-        "path": "assets/sprites/explosion_5.png",
-        "bytes": 4651,
-        "ext": ".png",
-        "width": 68,
-        "height": 67
-      },
-      {
-        "path": "assets/sprites/selection_outline.png",
-        "bytes": 4403,
-        "ext": ".png",
-        "width": 133,
-        "height": 133
-      },
-      {
-        "path": "assets/sprites/SelectionOutline_-88034706390.png",
-        "bytes": 4403,
-        "ext": ".png",
-        "width": 133,
-        "height": 133
-      },
-      {
-        "path": "assets/sprites/explosion_7.png",
-        "bytes": 4103,
-        "ext": ".png",
-        "width": 68,
-        "height": 67
-      },
-      {
-        "path": "assets/sprites/explosion_4.png",
-        "bytes": 3970,
-        "ext": ".png",
-        "width": 68,
-        "height": 67
-      },
-      {
-        "path": "assets/sprites/explosion_3.png",
-        "bytes": 3385,
-        "ext": ".png",
-        "width": 68,
-        "height": 67
-      },
-      {
-        "path": "assets/sprites/explosion_8.png",
-        "bytes": 3169,
-        "ext": ".png",
-        "width": 68,
-        "height": 67
-      },
-      {
-        "path": "assets/sprites/cabin.png",
-        "bytes": 1955,
-        "ext": ".png",
-        "width": 38,
-        "height": 30
-      },
-      {
-        "path": "assets/sprites/alien_head.png",
-        "bytes": 1382,
-        "ext": ".png",
-        "width": 51,
-        "height": 19
-      },
-      {
-        "path": "assets/sprites/vfx/README.md",
-        "bytes": 1190,
-        "ext": ".md"
-      },
-      {
-        "path": "assets/sprites/shield.png",
-        "bytes": 1185,
-        "ext": ".png",
-        "width": 25,
-        "height": 25
-      },
-      {
-        "path": "assets/sprites/star_big.png",
-        "bytes": 1152,
-        "ext": ".png",
-        "width": 258,
-        "height": 258
       }
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 110274086,
-    "tools": 306665874,
-    "build": 2791151149,
+    "docs": 119016142,
+    "tools": 306704414,
+    "build": 2791151482,
     "android": 1744029211,
     "apk-work": 163243675,
     "apk2-work": 201714451

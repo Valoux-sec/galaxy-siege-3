@@ -1005,6 +1005,59 @@ côté ».
   `docs/ART-INSPIRATION-APK.md` mis à jour ; `docs/APP-WEIGHT-REPORT.md`
   régénéré.
 
+### 2.27 Kit de calques séparés des tourelles 60/61/62 : statique, animable, effets (20 décembre 2026)
+
+Demande : concevoir les éléments graphiques des tourelles avec une séparation
+absolue entre statique, animable et effets visuels, chaque composant en PNG
+indépendant transparent, classé A / B / C, avec pivots cohérents et assemblage
+programmatique (moteur 2D).
+
+- **Kit livré** : `assets/sprites/turrets/` (61 PNG + `manifest.json`, 1,9 Mio)
+  dérivé des 9 PNG sources sans les modifier. Chaque calque d'une tourelle
+garde le canevas exact de sa source (512 × H) et l'assemblage par `z`
+croissant redonne le PNG source **au pixel près** (assertion dans le script) :
+  51 calques de tourelle, dont **9 statiques A** (`turret_base.png`),
+  **21 animables B** (`turret_cannon.png`, `turret_energy_core*.png`) et
+  **21 effets C** (`turret_beam.png`, `turret_muzzle_glow.png`,
+  `turret_muzzle_glow_barrelN.png`, `turret_vent_glow_barrelN.png`,
+  `turret_energy_orb.png`, `turret_lightning.png`).
+- **Décomposition par famille** : Railgun = socle, canon, canal d'énergie cyan
+  (entre les rails), lueur de bouche, 1 à 3 noyaux ; Scatter = socle avec grille
+  fixe du foyer, feu du foyer derrière la grille (`z = 0`), canon, 2 à 4 lueurs
+  de bouche/évent ; Tesla = socle, canon (bobines et fourche), noyau violet,
+  orbe violet entre les branches et calque d'éclairs/halo cyan-blanc distincts,
+  la fourche restant creuse sans l'orbe. Aucun halo, éclair, lueur ni noyau
+  n'est fusionné avec le socle statique.
+- **Effets partagés** : 10 PNG détourés (fond vert chroma) générés par Gemini
+  le 20 décembre 2026 : flash de tir, projectile et anneaux de chargement par
+  famille (Railgun cyan, Scatter orange, Tesla violet) et explosion commune ;
+  canevas 256×256 (320×160 pour les projectiles), ancrage bouche ou centre,
+  `game_width`, échelle et pivot dans le manifeste. Les dix rendus bruts
+  (`fx_*.png`, 7,9 Mio) sont archivés dans `docs/art-sources/turrets-fx/` ;
+  les prompts et la chaîne de détourage sont dans `tools/build_turret_kit.py`.
+- **Manifeste et géométrie** : `assets/sprites/turrets/manifest.json` donne
+  pour chaque tourelle les catégories A/B/C, rôles, `z`, pivots, boîtes,
+  pixels opaques et la géométrie de jeu calquée sur
+  `HangarAssets._hd_turret_metrics` (`scale = 60 / largeur_dense`,
+  `game_pivot_x`, `game_center_y`, `game_rear` −14, bouche 46 px) ; pivots des
+  noyaux, axe du canon, `muzzle_point`, `tip_point`, `orb_point` pour Tesla.
+- **Planche et documentation** : `docs/renders/turrets/parts-sheet.png` (les 9
+  tourelles assemblées puis chaque calque par `z` croissant) ;
+  `docs/TURRET-KIT.md` (classement, tableaux des calques et effets, recette
+  d'assemblage Godot, reconstruction) ; `docs/TECHNICAL.md` § tourelles et
+  `docs/audit/VISUAL.md` §1.3 complétés.
+- **Contrôles** : `python tools/build_turret_kit.py --out <temp>` reconstruit
+  depuis un dossier vide les 9 tourelles (assemblage exact 0 pixel d'écart) et
+  les 10 effets depuis `docs/art-sources/turrets-fx/`, à l'identique du kit
+  versionné ; un préflight refuse avant écriture toute sortie neuve dont un
+  rendu brut manque. `tools/asset_weight_report.py` régénéré (1 500 fichiers,
+  259,0 Mio, kit compris) ; `tools/check_docs.py` OK (15 suites,
+  5 021 contrôles). Limites : zones cachées reconstruites (coque sombre, foyer
+  éteint, fourche creuse), culasse du canon coupée sous le socle, résidus de
+  masque bornés (6 px violets dans le canon Tesla tier 3, liserés cyan sombres
+  aux logements de lentille Railgun tiers 2-3), kit non encore branché dans le
+  jeu.
+
 
 
 

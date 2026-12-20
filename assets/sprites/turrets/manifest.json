@@ -1,0 +1,1996 @@
+{
+  "kit": "tourelles 60/61/62 — calques séparés (statique / animable / effets)",
+  "version": 1,
+  "conventions": {
+    "canvas": "chaque calque d'une tourelle partage le canevas exact du PNG source (512 px de large) : superposition à (0, 0), ordre z croissant.",
+    "categories": {
+      "A": "statique : aucun mouvement propre",
+      "B": "animable : orientation, recul, pulsation",
+      "C": "effet visuel : apparition, disparition, scintillement"
+    },
+    "assemblage": "composition alpha normale des calques par z croissant = PNG source exact, pixel pour pixel.",
+    "couleur": "alpha droit, aucun fond, aucune ombre au sol, aucun vert chroma."
+  },
+  "counts": {
+    "turrets": 9,
+    "turret_layers": 51,
+    "static_layers": 9,
+    "animable_layers": 21,
+    "effect_layers": 21,
+    "shared_effects": 10
+  },
+  "turrets": {
+    "railgun_tier1": {
+      "turret": "railgun_tier1",
+      "family": "railgun",
+      "tier": 1,
+      "weapon_type": 60,
+      "source": "assets/sprites/railgun_tier1.png",
+      "source_md5_raw": "bc710eb716f051494ae08c43e555bb74",
+      "canvas": [
+        512,
+        215
+      ],
+      "classification": {
+        "A_static": [
+          "railgun/tier1/turret_base.png"
+        ],
+        "B_animable": [
+          "railgun/tier1/turret_cannon.png",
+          "railgun/tier1/turret_energy_core.png"
+        ],
+        "C_effects": [
+          "railgun/tier1/turret_beam.png",
+          "railgun/tier1/turret_muzzle_glow.png"
+        ]
+      },
+      "geometry": {
+        "ring_pivot": [
+          111.0,
+          98.5
+        ],
+        "barrel_axis_y": 102.0,
+        "muzzle_point": [
+          504.0,
+          102.0
+        ],
+        "dense_rect": [
+          5,
+          3,
+          499,
+          209
+        ],
+        "scale": 0.12024,
+        "game_visible_width": 60.0,
+        "game_pivot_x": 121.43,
+        "game_center_y": 107.5,
+        "game_muzzle": 46.0,
+        "game_rear": -14.0,
+        "game_visible_height": 25.13,
+        "recipe": "calques au même canevas : dessiner chaque calque centré sur le module, tourné de l'angle du module, à l'échelle `scale` ; la position du centre reste (centre_canevas - game_pivot) * scale."
+      },
+      "layers": [
+        {
+          "file": "railgun/tier1/turret_cannon.png",
+          "role": "cannon",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            111.0,
+            102.0
+          ],
+          "bbox": [
+            203,
+            49,
+            303,
+            117
+          ],
+          "size": [
+            512,
+            215
+          ],
+          "opaque_pixels": 20712,
+          "description": "Double rail, colliers et bloc de bouche : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon (axe Y = axe du canon), recul sur -X."
+        },
+        {
+          "file": "railgun/tier1/turret_base.png",
+          "role": "base",
+          "category": "A",
+          "z": 10,
+          "pivot": [
+            111.0,
+            98.5
+          ],
+          "bbox": [
+            5,
+            3,
+            198,
+            209
+          ],
+          "size": [
+            512,
+            215
+          ],
+          "opaque_pixels": 32222,
+          "description": "Socle blindé, couronne, plaques et éléments fixes.",
+          "animation": "aucune : calque statique du module."
+        },
+        {
+          "file": "railgun/tier1/turret_beam.png",
+          "role": "beam",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            336.5,
+            102.0
+          ],
+          "bbox": [
+            203,
+            74,
+            267,
+            56
+          ],
+          "size": [
+            512,
+            215
+          ],
+          "opaque_pixels": 7113,
+          "description": "Canal d'énergie cyan entre les rails : chargement, tir, pulsation.",
+          "animation": "lueur du canon : intensité, échelle Y ou défilement le long de +X."
+        },
+        {
+          "file": "railgun/tier1/turret_muzzle_glow.png",
+          "role": "muzzle_glow",
+          "category": "C",
+          "z": 16,
+          "pivot": [
+            487.5,
+            106.5
+          ],
+          "bbox": [
+            470,
+            72,
+            35,
+            69
+          ],
+          "size": [
+            512,
+            215
+          ],
+          "opaque_pixels": 1368,
+          "description": "Lueurs cyan des pointes de rail et de la bouche : charge et flash.",
+          "animation": "scintillement ou flash court à chaque tir."
+        },
+        {
+          "file": "railgun/tier1/turret_energy_core.png",
+          "role": "energy_core",
+          "category": "B",
+          "z": 20,
+          "pivot": [
+            111.0,
+            98.5
+          ],
+          "bbox": [
+            79,
+            66,
+            65,
+            66
+          ],
+          "size": [
+            512,
+            215
+          ],
+          "opaque_pixels": 3370,
+          "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
+          "animation": "pulsation (échelle, intensité) autour de son centre."
+        }
+      ],
+      "notes": "Socle octogonal bleu acier, grand noyau cyan, double rail, canal d'énergie."
+    },
+    "railgun_tier2": {
+      "turret": "railgun_tier2",
+      "family": "railgun",
+      "tier": 2,
+      "weapon_type": 60,
+      "source": "assets/sprites/railgun_tier2.png",
+      "source_md5_raw": "72f228c75f6938d9c828dff83871e9cd",
+      "canvas": [
+        512,
+        293
+      ],
+      "classification": {
+        "A_static": [
+          "railgun/tier2/turret_base.png"
+        ],
+        "B_animable": [
+          "railgun/tier2/turret_cannon.png",
+          "railgun/tier2/turret_energy_core.png",
+          "railgun/tier2/turret_energy_core_rear.png"
+        ],
+        "C_effects": [
+          "railgun/tier2/turret_beam.png",
+          "railgun/tier2/turret_muzzle_glow.png"
+        ]
+      },
+      "geometry": {
+        "ring_pivot": [
+          147.5,
+          96.5
+        ],
+        "barrel_axis_y": 100.0,
+        "muzzle_point": [
+          507.0,
+          100.0
+        ],
+        "dense_rect": [
+          38,
+          3,
+          469,
+          211
+        ],
+        "scale": 0.127932,
+        "game_visible_width": 60.0,
+        "game_pivot_x": 147.43,
+        "game_center_y": 108.5,
+        "game_muzzle": 46.0,
+        "game_rear": -14.0,
+        "game_visible_height": 26.99,
+        "recipe": "calques au même canevas : dessiner chaque calque centré sur le module, tourné de l'angle du module, à l'échelle `scale` ; la position du centre reste (centre_canevas - game_pivot) * scale."
+      },
+      "layers": [
+        {
+          "file": "railgun/tier2/turret_cannon.png",
+          "role": "cannon",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            147.5,
+            100.0
+          ],
+          "bbox": [
+            233,
+            51,
+            274,
+            100
+          ],
+          "size": [
+            512,
+            293
+          ],
+          "opaque_pixels": 22860,
+          "description": "Double rail, colliers et bloc de bouche : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon (axe Y = axe du canon), recul sur -X."
+        },
+        {
+          "file": "railgun/tier2/turret_base.png",
+          "role": "base",
+          "category": "A",
+          "z": 10,
+          "pivot": [
+            147.5,
+            96.5
+          ],
+          "bbox": [
+            37,
+            3,
+            196,
+            212
+          ],
+          "size": [
+            512,
+            293
+          ],
+          "opaque_pixels": 33114,
+          "description": "Socle blindé, couronne, plaques et éléments fixes.",
+          "animation": "aucune : calque statique du module."
+        },
+        {
+          "file": "railgun/tier2/turret_beam.png",
+          "role": "beam",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            339.5,
+            100.0
+          ],
+          "bbox": [
+            233,
+            81,
+            213,
+            38
+          ],
+          "size": [
+            512,
+            293
+          ],
+          "opaque_pixels": 4796,
+          "description": "Canal d'énergie cyan entre les rails : chargement, tir, pulsation.",
+          "animation": "lueur du canon : intensité, échelle Y ou défilement le long de +X."
+        },
+        {
+          "file": "railgun/tier2/turret_muzzle_glow.png",
+          "role": "muzzle_glow",
+          "category": "C",
+          "z": 16,
+          "pivot": [
+            498.0,
+            101.0
+          ],
+          "bbox": [
+            493,
+            79,
+            10,
+            44
+          ],
+          "size": [
+            512,
+            293
+          ],
+          "opaque_pixels": 324,
+          "description": "Lueurs cyan des pointes de rail et de la bouche : charge et flash.",
+          "animation": "scintillement ou flash court à chaque tir."
+        },
+        {
+          "file": "railgun/tier2/turret_energy_core.png",
+          "role": "energy_core",
+          "category": "B",
+          "z": 20,
+          "pivot": [
+            147.5,
+            96.5
+          ],
+          "bbox": [
+            117,
+            64,
+            62,
+            66
+          ],
+          "size": [
+            512,
+            293
+          ],
+          "opaque_pixels": 3220,
+          "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
+          "animation": "pulsation (échelle, intensité) autour de son centre."
+        },
+        {
+          "file": "railgun/tier2/turret_energy_core_rear.png",
+          "role": "energy_core_rear",
+          "category": "B",
+          "z": 20,
+          "pivot": [
+            147.5,
+            196.5
+          ],
+          "bbox": [
+            134,
+            185,
+            28,
+            24
+          ],
+          "size": [
+            512,
+            293
+          ],
+          "opaque_pixels": 532,
+          "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
+          "animation": "pulsation (échelle, intensité) autour de son centre."
+        }
+      ],
+      "notes": "Socle agrandi, noyau cyan principal et noyau arrière, rail allongé."
+    },
+    "railgun_tier3": {
+      "turret": "railgun_tier3",
+      "family": "railgun",
+      "tier": 3,
+      "weapon_type": 60,
+      "source": "assets/sprites/railgun_tier3.png",
+      "source_md5_raw": "d5ab2898e66cdfc09926a7b742a77bd2",
+      "canvas": [
+        512,
+        249
+      ],
+      "classification": {
+        "A_static": [
+          "railgun/tier3/turret_base.png"
+        ],
+        "B_animable": [
+          "railgun/tier3/turret_cannon.png",
+          "railgun/tier3/turret_energy_core.png",
+          "railgun/tier3/turret_energy_core_front.png",
+          "railgun/tier3/turret_energy_core_left.png"
+        ],
+        "C_effects": [
+          "railgun/tier3/turret_beam.png",
+          "railgun/tier3/turret_muzzle_glow.png"
+        ]
+      },
+      "geometry": {
+        "ring_pivot": [
+          135.0,
+          120.0
+        ],
+        "barrel_axis_y": 120.0,
+        "muzzle_point": [
+          506.0,
+          120.0
+        ],
+        "dense_rect": [
+          5,
+          3,
+          501,
+          243
+        ],
+        "scale": 0.11976,
+        "game_visible_width": 60.0,
+        "game_pivot_x": 121.9,
+        "game_center_y": 124.5,
+        "game_muzzle": 46.0,
+        "game_rear": -14.0,
+        "game_visible_height": 29.1,
+        "recipe": "calques au même canevas : dessiner chaque calque centré sur le module, tourné de l'angle du module, à l'échelle `scale` ; la position du centre reste (centre_canevas - game_pivot) * scale."
+      },
+      "layers": [
+        {
+          "file": "railgun/tier3/turret_cannon.png",
+          "role": "cannon",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            135.0,
+            120.0
+          ],
+          "bbox": [
+            233,
+            74,
+            273,
+            93
+          ],
+          "size": [
+            512,
+            249
+          ],
+          "opaque_pixels": 16368,
+          "description": "Double rail, colliers et bloc de bouche : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon (axe Y = axe du canon), recul sur -X."
+        },
+        {
+          "file": "railgun/tier3/turret_base.png",
+          "role": "base",
+          "category": "A",
+          "z": 10,
+          "pivot": [
+            135.0,
+            120.0
+          ],
+          "bbox": [
+            5,
+            3,
+            228,
+            243
+          ],
+          "size": [
+            512,
+            249
+          ],
+          "opaque_pixels": 39668,
+          "description": "Socle blindé, couronne, plaques et éléments fixes.",
+          "animation": "aucune : calque statique du module."
+        },
+        {
+          "file": "railgun/tier3/turret_beam.png",
+          "role": "beam",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            347.5,
+            120.0
+          ],
+          "bbox": [
+            233,
+            101,
+            229,
+            38
+          ],
+          "size": [
+            512,
+            249
+          ],
+          "opaque_pixels": 7070,
+          "description": "Canal d'énergie cyan entre les rails : chargement, tir, pulsation.",
+          "animation": "lueur du canon : intensité, échelle Y ou défilement le long de +X."
+        },
+        {
+          "file": "railgun/tier3/turret_muzzle_glow.png",
+          "role": "muzzle_glow",
+          "category": "C",
+          "z": 16,
+          "pivot": [
+            489.5,
+            120.0
+          ],
+          "bbox": [
+            486,
+            107,
+            7,
+            26
+          ],
+          "size": [
+            512,
+            249
+          ],
+          "opaque_pixels": 146,
+          "description": "Lueurs cyan des pointes de rail et de la bouche : charge et flash.",
+          "animation": "scintillement ou flash court à chaque tir."
+        },
+        {
+          "file": "railgun/tier3/turret_energy_core.png",
+          "role": "energy_core",
+          "category": "B",
+          "z": 20,
+          "pivot": [
+            135.0,
+            120.0
+          ],
+          "bbox": [
+            106,
+            89,
+            59,
+            63
+          ],
+          "size": [
+            512,
+            249
+          ],
+          "opaque_pixels": 2917,
+          "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
+          "animation": "pulsation (échelle, intensité) autour de son centre."
+        },
+        {
+          "file": "railgun/tier3/turret_energy_core_front.png",
+          "role": "energy_core_front",
+          "category": "B",
+          "z": 20,
+          "pivot": [
+            218.0,
+            120.0
+          ],
+          "bbox": [
+            205,
+            104,
+            26,
+            32
+          ],
+          "size": [
+            512,
+            249
+          ],
+          "opaque_pixels": 458,
+          "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
+          "animation": "pulsation (échelle, intensité) autour de son centre."
+        },
+        {
+          "file": "railgun/tier3/turret_energy_core_left.png",
+          "role": "energy_core_left",
+          "category": "B",
+          "z": 20,
+          "pivot": [
+            48.0,
+            120.5
+          ],
+          "bbox": [
+            42,
+            100,
+            13,
+            42
+          ],
+          "size": [
+            512,
+            249
+          ],
+          "opaque_pixels": 434,
+          "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
+          "animation": "pulsation (échelle, intensité) autour de son centre."
+        }
+      ],
+      "notes": "Socle lourd à liseré or, noyau principal, regard gauche et optique avant."
+    },
+    "scatter_tier1": {
+      "turret": "scatter_tier1",
+      "family": "scatter",
+      "tier": 1,
+      "weapon_type": 61,
+      "source": "assets/sprites/scatter_tier1.png",
+      "source_md5_raw": "2201e7e09fdeb62c022303d3eb0daedd",
+      "canvas": [
+        512,
+        283
+      ],
+      "classification": {
+        "A_static": [
+          "scatter/tier1/turret_base.png"
+        ],
+        "B_animable": [
+          "scatter/tier1/turret_energy_core.png",
+          "scatter/tier1/turret_cannon.png"
+        ],
+        "C_effects": [
+          "scatter/tier1/turret_muzzle_glow_barrel1.png",
+          "scatter/tier1/turret_muzzle_glow_barrel2.png"
+        ]
+      },
+      "geometry": {
+        "ring_pivot": [
+          150.0,
+          96.5
+        ],
+        "barrel_axis_y": 95.75,
+        "muzzle_point": [
+          507.0,
+          95.75
+        ],
+        "dense_rect": [
+          51,
+          3,
+          456,
+          179
+        ],
+        "scale": 0.131579,
+        "game_visible_width": 60.0,
+        "game_pivot_x": 157.4,
+        "game_center_y": 92.5,
+        "game_muzzle": 46.0,
+        "game_rear": -14.0,
+        "game_visible_height": 23.55,
+        "recipe": "calques au même canevas : dessiner chaque calque centré sur le module, tourné de l'angle du module, à l'échelle `scale` ; la position du centre reste (centre_canevas - game_pivot) * scale."
+      },
+      "layers": [
+        {
+          "file": "scatter/tier1/turret_energy_core.png",
+          "role": "energy_core",
+          "category": "B",
+          "z": 0,
+          "pivot": [
+            150.0,
+            96.5
+          ],
+          "bbox": [
+            117,
+            63,
+            67,
+            68
+          ],
+          "size": [
+            512,
+            283
+          ],
+          "opaque_pixels": 3201,
+          "description": "Feu du foyer vu à travers la grille fixe : pulsation et vacillement.",
+          "animation": "pulsation et vacillement ; se dessine SOUS le socle (z 0 < 10)."
+        },
+        {
+          "file": "scatter/tier1/turret_cannon.png",
+          "role": "cannon",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            150.0,
+            95.75
+          ],
+          "bbox": [
+            257,
+            47,
+            250,
+            99
+          ],
+          "size": [
+            512,
+            283
+          ],
+          "opaque_pixels": 10952,
+          "description": "Canons, colliers et bouches : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X."
+        },
+        {
+          "file": "scatter/tier1/turret_base.png",
+          "role": "base",
+          "category": "A",
+          "z": 10,
+          "pivot": [
+            150.0,
+            96.5
+          ],
+          "bbox": [
+            51,
+            3,
+            206,
+            179
+          ],
+          "size": [
+            512,
+            283
+          ],
+          "opaque_pixels": 26398,
+          "description": "Socle blindé fonte, plaques orange, couronne et grille fixe du foyer.",
+          "animation": "aucune : calque statique du module."
+        },
+        {
+          "file": "scatter/tier1/turret_muzzle_glow_barrel1.png",
+          "role": "muzzle_glow_barrel1",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            493.0,
+            63.5
+          ],
+          "bbox": [
+            488,
+            53,
+            10,
+            21
+          ],
+          "size": [
+            512,
+            283
+          ],
+          "opaque_pixels": 77,
+          "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
+          "animation": "flash et pulsation désynchronisables par canon."
+        },
+        {
+          "file": "scatter/tier1/turret_muzzle_glow_barrel2.png",
+          "role": "muzzle_glow_barrel2",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            493.5,
+            128.0
+          ],
+          "bbox": [
+            488,
+            118,
+            11,
+            20
+          ],
+          "size": [
+            512,
+            283
+          ],
+          "opaque_pixels": 99,
+          "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
+          "animation": "flash et pulsation désynchronisables par canon."
+        }
+      ],
+      "notes": "Socle fonte et plaques orange, foyer sous grille, deux canons courts."
+    },
+    "scatter_tier2": {
+      "turret": "scatter_tier2",
+      "family": "scatter",
+      "tier": 2,
+      "weapon_type": 61,
+      "source": "assets/sprites/scatter_tier2.png",
+      "source_md5_raw": "832a6134c0ee767a4a539d524357a35d",
+      "canvas": [
+        512,
+        305
+      ],
+      "classification": {
+        "A_static": [
+          "scatter/tier2/turret_base.png"
+        ],
+        "B_animable": [
+          "scatter/tier2/turret_energy_core.png",
+          "scatter/tier2/turret_cannon.png"
+        ],
+        "C_effects": [
+          "scatter/tier2/turret_vent_glow_barrel1.png",
+          "scatter/tier2/turret_vent_glow_barrel2.png",
+          "scatter/tier2/turret_vent_glow_barrel3.png"
+        ]
+      },
+      "geometry": {
+        "ring_pivot": [
+          157.0,
+          92.5
+        ],
+        "barrel_axis_y": 93.67,
+        "muzzle_point": [
+          507.0,
+          93.67
+        ],
+        "dense_rect": [
+          63,
+          3,
+          444,
+          189
+        ],
+        "scale": 0.135135,
+        "game_visible_width": 60.0,
+        "game_pivot_x": 166.6,
+        "game_center_y": 97.5,
+        "game_muzzle": 46.0,
+        "game_rear": -14.0,
+        "game_visible_height": 25.54,
+        "recipe": "calques au même canevas : dessiner chaque calque centré sur le module, tourné de l'angle du module, à l'échelle `scale` ; la position du centre reste (centre_canevas - game_pivot) * scale."
+      },
+      "layers": [
+        {
+          "file": "scatter/tier2/turret_energy_core.png",
+          "role": "energy_core",
+          "category": "B",
+          "z": 0,
+          "pivot": [
+            157.0,
+            92.5
+          ],
+          "bbox": [
+            124,
+            57,
+            67,
+            72
+          ],
+          "size": [
+            512,
+            305
+          ],
+          "opaque_pixels": 3502,
+          "description": "Feu du foyer vu à travers la grille fixe : pulsation et vacillement.",
+          "animation": "pulsation et vacillement ; se dessine SOUS le socle (z 0 < 10)."
+        },
+        {
+          "file": "scatter/tier2/turret_cannon.png",
+          "role": "cannon",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            157.0,
+            93.67
+          ],
+          "bbox": [
+            272,
+            46,
+            235,
+            103
+          ],
+          "size": [
+            512,
+            305
+          ],
+          "opaque_pixels": 18659,
+          "description": "Canons, colliers et bouches : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X."
+        },
+        {
+          "file": "scatter/tier2/turret_base.png",
+          "role": "base",
+          "category": "A",
+          "z": 10,
+          "pivot": [
+            157.0,
+            92.5
+          ],
+          "bbox": [
+            63,
+            3,
+            209,
+            189
+          ],
+          "size": [
+            512,
+            305
+          ],
+          "opaque_pixels": 29495,
+          "description": "Socle blindé fonte, plaques orange, couronne et grille fixe du foyer.",
+          "animation": "aucune : calque statique du module."
+        },
+        {
+          "file": "scatter/tier2/turret_vent_glow_barrel1.png",
+          "role": "vent_glow_barrel1",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            292.5,
+            63.5
+          ],
+          "bbox": [
+            280,
+            58,
+            25,
+            11
+          ],
+          "size": [
+            512,
+            305
+          ],
+          "opaque_pixels": 245,
+          "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
+          "animation": "flash et pulsation désynchronisables par canon."
+        },
+        {
+          "file": "scatter/tier2/turret_vent_glow_barrel2.png",
+          "role": "vent_glow_barrel2",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            290.5,
+            93.5
+          ],
+          "bbox": [
+            277,
+            88,
+            27,
+            11
+          ],
+          "size": [
+            512,
+            305
+          ],
+          "opaque_pixels": 269,
+          "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
+          "animation": "flash et pulsation désynchronisables par canon."
+        },
+        {
+          "file": "scatter/tier2/turret_vent_glow_barrel3.png",
+          "role": "vent_glow_barrel3",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            293.0,
+            124.0
+          ],
+          "bbox": [
+            280,
+            118,
+            26,
+            12
+          ],
+          "size": [
+            512,
+            305
+          ],
+          "opaque_pixels": 257,
+          "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
+          "animation": "flash et pulsation désynchronisables par canon."
+        }
+      ],
+      "notes": "Socle fonte, foyer sous grille en étoile, trois canons à évents ardents."
+    },
+    "scatter_tier3": {
+      "turret": "scatter_tier3",
+      "family": "scatter",
+      "tier": 3,
+      "weapon_type": 61,
+      "source": "assets/sprites/scatter_tier3.png",
+      "source_md5_raw": "de4c4402fc3b82fca3d5d71e21a287f4",
+      "canvas": [
+        512,
+        294
+      ],
+      "classification": {
+        "A_static": [
+          "scatter/tier3/turret_base.png"
+        ],
+        "B_animable": [
+          "scatter/tier3/turret_energy_core.png",
+          "scatter/tier3/turret_cannon.png"
+        ],
+        "C_effects": [
+          "scatter/tier3/turret_muzzle_glow_barrel1.png",
+          "scatter/tier3/turret_muzzle_glow_barrel2.png",
+          "scatter/tier3/turret_muzzle_glow_barrel3.png",
+          "scatter/tier3/turret_muzzle_glow_barrel4.png"
+        ]
+      },
+      "geometry": {
+        "ring_pivot": [
+          162.0,
+          119.5
+        ],
+        "barrel_axis_y": 132.62,
+        "muzzle_point": [
+          507.0,
+          132.62
+        ],
+        "dense_rect": [
+          30,
+          3,
+          477,
+          247
+        ],
+        "scale": 0.125786,
+        "game_visible_width": 60.0,
+        "game_pivot_x": 141.3,
+        "game_center_y": 126.5,
+        "game_muzzle": 46.0,
+        "game_rear": -14.0,
+        "game_visible_height": 31.07,
+        "recipe": "calques au même canevas : dessiner chaque calque centré sur le module, tourné de l'angle du module, à l'échelle `scale` ; la position du centre reste (centre_canevas - game_pivot) * scale."
+      },
+      "layers": [
+        {
+          "file": "scatter/tier3/turret_energy_core.png",
+          "role": "energy_core",
+          "category": "B",
+          "z": 0,
+          "pivot": [
+            162.0,
+            119.5
+          ],
+          "bbox": [
+            118,
+            78,
+            89,
+            84
+          ],
+          "size": [
+            512,
+            294
+          ],
+          "opaque_pixels": 5838,
+          "description": "Feu du foyer vu à travers la grille fixe : pulsation et vacillement.",
+          "animation": "pulsation et vacillement ; se dessine SOUS le socle (z 0 < 10)."
+        },
+        {
+          "file": "scatter/tier3/turret_cannon.png",
+          "role": "cannon",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            162.0,
+            132.62
+          ],
+          "bbox": [
+            275,
+            60,
+            232,
+            146
+          ],
+          "size": [
+            512,
+            294
+          ],
+          "opaque_pixels": 25503,
+          "description": "Canons, colliers et bouches : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X."
+        },
+        {
+          "file": "scatter/tier3/turret_base.png",
+          "role": "base",
+          "category": "A",
+          "z": 10,
+          "pivot": [
+            162.0,
+            119.5
+          ],
+          "bbox": [
+            30,
+            3,
+            245,
+            247
+          ],
+          "size": [
+            512,
+            294
+          ],
+          "opaque_pixels": 39305,
+          "description": "Socle blindé fonte, plaques orange, couronne et grille fixe du foyer.",
+          "animation": "aucune : calque statique du module."
+        },
+        {
+          "file": "scatter/tier3/turret_muzzle_glow_barrel1.png",
+          "role": "muzzle_glow_barrel1",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            456.5,
+            82.5
+          ],
+          "bbox": [
+            440,
+            72,
+            33,
+            21
+          ],
+          "size": [
+            512,
+            294
+          ],
+          "opaque_pixels": 426,
+          "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
+          "animation": "flash et pulsation désynchronisables par canon."
+        },
+        {
+          "file": "scatter/tier3/turret_muzzle_glow_barrel2.png",
+          "role": "muzzle_glow_barrel2",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            457.5,
+            116.5
+          ],
+          "bbox": [
+            441,
+            106,
+            33,
+            21
+          ],
+          "size": [
+            512,
+            294
+          ],
+          "opaque_pixels": 424,
+          "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
+          "animation": "flash et pulsation désynchronisables par canon."
+        },
+        {
+          "file": "scatter/tier3/turret_muzzle_glow_barrel3.png",
+          "role": "muzzle_glow_barrel3",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            457.5,
+            151.0
+          ],
+          "bbox": [
+            441,
+            141,
+            33,
+            20
+          ],
+          "size": [
+            512,
+            294
+          ],
+          "opaque_pixels": 421,
+          "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
+          "animation": "flash et pulsation désynchronisables par canon."
+        },
+        {
+          "file": "scatter/tier3/turret_muzzle_glow_barrel4.png",
+          "role": "muzzle_glow_barrel4",
+          "category": "C",
+          "z": 15,
+          "pivot": [
+            457.0,
+            180.5
+          ],
+          "bbox": [
+            441,
+            170,
+            32,
+            21
+          ],
+          "size": [
+            512,
+            294
+          ],
+          "opaque_pixels": 391,
+          "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
+          "animation": "flash et pulsation désynchronisables par canon."
+        }
+      ],
+      "notes": "Socle lourd à liseré or, foyer sous grille, quatre canons à bagues dorées."
+    },
+    "tesla_tier1": {
+      "turret": "tesla_tier1",
+      "family": "tesla",
+      "tier": 1,
+      "weapon_type": 62,
+      "source": "assets/sprites/tesla_tier1.png",
+      "source_md5_raw": "8a0081f6aedd1f87ee85a0c2e4d27b25",
+      "canvas": [
+        512,
+        211
+      ],
+      "classification": {
+        "A_static": [
+          "tesla/tier1/turret_base.png"
+        ],
+        "B_animable": [
+          "tesla/tier1/turret_cannon.png",
+          "tesla/tier1/turret_energy_core.png"
+        ],
+        "C_effects": [
+          "tesla/tier1/turret_energy_orb.png",
+          "tesla/tier1/turret_lightning.png"
+        ]
+      },
+      "geometry": {
+        "ring_pivot": [
+          127.5,
+          105.5
+        ],
+        "barrel_axis_y": 104.5,
+        "muzzle_point": [
+          457.5,
+          104.5
+        ],
+        "orb_point": [
+          457.5,
+          104.5
+        ],
+        "tip_point": [
+          502.0,
+          104.5
+        ],
+        "dense_rect": [
+          5,
+          3,
+          500,
+          205
+        ],
+        "scale": 0.12,
+        "game_visible_width": 60.0,
+        "game_pivot_x": 121.67,
+        "game_center_y": 105.5,
+        "game_muzzle": 46.0,
+        "game_rear": -14.0,
+        "game_visible_height": 24.6,
+        "recipe": "calques au même canevas : dessiner chaque calque centré sur le module, tourné de l'angle du module, à l'échelle `scale` ; la position du centre reste (centre_canevas - game_pivot) * scale."
+      },
+      "layers": [
+        {
+          "file": "tesla/tier1/turret_cannon.png",
+          "role": "cannon",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            127.5,
+            104.5
+          ],
+          "bbox": [
+            198,
+            23,
+            304,
+            165
+          ],
+          "size": [
+            512,
+            211
+          ],
+          "opaque_pixels": 20776,
+          "description": "Bobines de cuivre et fourche d'émission : orientation et recul.",
+          "animation": "rotation autour du pivot canon, recul sur -X."
+        },
+        {
+          "file": "tesla/tier1/turret_base.png",
+          "role": "base",
+          "category": "A",
+          "z": 10,
+          "pivot": [
+            127.5,
+            105.5
+          ],
+          "bbox": [
+            5,
+            3,
+            193,
+            205
+          ],
+          "size": [
+            512,
+            211
+          ],
+          "opaque_pixels": 32619,
+          "description": "Socle indigo blindé, couronne, condensateurs arrière et support de bobine.",
+          "animation": "aucune : calque statique du module."
+        },
+        {
+          "file": "tesla/tier1/turret_energy_core.png",
+          "role": "energy_core",
+          "category": "B",
+          "z": 20,
+          "pivot": [
+            127.5,
+            105.5
+          ],
+          "bbox": [
+            89,
+            66,
+            78,
+            80
+          ],
+          "size": [
+            512,
+            211
+          ],
+          "opaque_pixels": 4904,
+          "description": "Noyau énergétique violet du socle : pulsation et chargement.",
+          "animation": "pulsation (échelle, intensité) autour de son centre."
+        },
+        {
+          "file": "tesla/tier1/turret_energy_orb.png",
+          "role": "energy_orb",
+          "category": "C",
+          "z": 30,
+          "pivot": [
+            457.5,
+            104.5
+          ],
+          "bbox": [
+            423,
+            69,
+            70,
+            72
+          ],
+          "size": [
+            512,
+            211
+          ],
+          "opaque_pixels": 3982,
+          "description": "Boule d'énergie violette entre les branches de la fourche.",
+          "animation": "flottement, pulsation et apparition/disparition autour de son centre."
+        },
+        {
+          "file": "tesla/tier1/turret_lightning.png",
+          "role": "lightning",
+          "category": "C",
+          "z": 40,
+          "pivot": [
+            457.5,
+            104.5
+          ],
+          "bbox": [
+            198,
+            47,
+            308,
+            106
+          ],
+          "size": [
+            512,
+            211
+          ],
+          "opaque_pixels": 5093,
+          "description": "Arcs et halo électriques blanc-cyan autour de l'orbe et des branches.",
+          "animation": "scintillement, rotation ou fondu autour du centre de l'orbe."
+        }
+      ],
+      "notes": "Socle indigo, noyau violet, bobine cuivre, fourche à branches et orbe."
+    },
+    "tesla_tier2": {
+      "turret": "tesla_tier2",
+      "family": "tesla",
+      "tier": 2,
+      "weapon_type": 62,
+      "source": "assets/sprites/tesla_tier2.png",
+      "source_md5_raw": "b29151ce09da813aee66cd0f98e27efa",
+      "canvas": [
+        512,
+        232
+      ],
+      "classification": {
+        "A_static": [
+          "tesla/tier2/turret_base.png"
+        ],
+        "B_animable": [
+          "tesla/tier2/turret_cannon.png",
+          "tesla/tier2/turret_energy_core.png"
+        ],
+        "C_effects": [
+          "tesla/tier2/turret_energy_orb.png",
+          "tesla/tier2/turret_lightning.png"
+        ]
+      },
+      "geometry": {
+        "ring_pivot": [
+          103.0,
+          108.5
+        ],
+        "barrel_axis_y": 117.0,
+        "muzzle_point": [
+          426.0,
+          117.0
+        ],
+        "orb_point": [
+          426.0,
+          117.0
+        ],
+        "tip_point": [
+          505.0,
+          117.0
+        ],
+        "dense_rect": [
+          5,
+          3,
+          500,
+          226
+        ],
+        "scale": 0.12,
+        "game_visible_width": 60.0,
+        "game_pivot_x": 121.67,
+        "game_center_y": 116.0,
+        "game_muzzle": 46.0,
+        "game_rear": -14.0,
+        "game_visible_height": 27.12,
+        "recipe": "calques au même canevas : dessiner chaque calque centré sur le module, tourné de l'angle du module, à l'échelle `scale` ; la position du centre reste (centre_canevas - game_pivot) * scale."
+      },
+      "layers": [
+        {
+          "file": "tesla/tier2/turret_cannon.png",
+          "role": "cannon",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            103.0,
+            117.0
+          ],
+          "bbox": [
+            199,
+            49,
+            306,
+            137
+          ],
+          "size": [
+            512,
+            232
+          ],
+          "opaque_pixels": 18621,
+          "description": "Bobines de cuivre et fourche d'émission : orientation et recul.",
+          "animation": "rotation autour du pivot canon, recul sur -X."
+        },
+        {
+          "file": "tesla/tier2/turret_base.png",
+          "role": "base",
+          "category": "A",
+          "z": 10,
+          "pivot": [
+            103.0,
+            108.5
+          ],
+          "bbox": [
+            5,
+            3,
+            194,
+            226
+          ],
+          "size": [
+            512,
+            232
+          ],
+          "opaque_pixels": 33223,
+          "description": "Socle indigo blindé, couronne, condensateurs arrière et support de bobine.",
+          "animation": "aucune : calque statique du module."
+        },
+        {
+          "file": "tesla/tier2/turret_energy_core.png",
+          "role": "energy_core",
+          "category": "B",
+          "z": 20,
+          "pivot": [
+            103.0,
+            108.5
+          ],
+          "bbox": [
+            62,
+            63,
+            83,
+            92
+          ],
+          "size": [
+            512,
+            232
+          ],
+          "opaque_pixels": 6004,
+          "description": "Noyau énergétique violet du socle : pulsation et chargement.",
+          "animation": "pulsation (échelle, intensité) autour de son centre."
+        },
+        {
+          "file": "tesla/tier2/turret_energy_orb.png",
+          "role": "energy_orb",
+          "category": "C",
+          "z": 30,
+          "pivot": [
+            426.0,
+            117.0
+          ],
+          "bbox": [
+            391,
+            77,
+            72,
+            80
+          ],
+          "size": [
+            512,
+            232
+          ],
+          "opaque_pixels": 4508,
+          "description": "Boule d'énergie violette entre les branches de la fourche.",
+          "animation": "flottement, pulsation et apparition/disparition autour de son centre."
+        },
+        {
+          "file": "tesla/tier2/turret_lightning.png",
+          "role": "lightning",
+          "category": "C",
+          "z": 40,
+          "pivot": [
+            426.0,
+            117.0
+          ],
+          "bbox": [
+            337,
+            47,
+            170,
+            139
+          ],
+          "size": [
+            512,
+            232
+          ],
+          "opaque_pixels": 5033,
+          "description": "Arcs et halo électriques blanc-cyan autour de l'orbe et des branches.",
+          "animation": "scintillement, rotation ou fondu autour du centre de l'orbe."
+        }
+      ],
+      "notes": "Socle indigo agrandi, condensateurs arrière, bobines cuivre, orbe."
+    },
+    "tesla_tier3": {
+      "turret": "tesla_tier3",
+      "family": "tesla",
+      "tier": 3,
+      "weapon_type": 62,
+      "source": "assets/sprites/tesla_tier3.png",
+      "source_md5_raw": "09d101a66d2f6d03d0e6f9ef2806a995",
+      "canvas": [
+        512,
+        261
+      ],
+      "classification": {
+        "A_static": [
+          "tesla/tier3/turret_base.png"
+        ],
+        "B_animable": [
+          "tesla/tier3/turret_cannon.png",
+          "tesla/tier3/turret_energy_core.png"
+        ],
+        "C_effects": [
+          "tesla/tier3/turret_energy_orb.png",
+          "tesla/tier3/turret_lightning.png"
+        ]
+      },
+      "geometry": {
+        "ring_pivot": [
+          114.0,
+          129.5
+        ],
+        "barrel_axis_y": 127.5,
+        "muzzle_point": [
+          410.5,
+          127.5
+        ],
+        "orb_point": [
+          410.5,
+          127.5
+        ],
+        "tip_point": [
+          506.0,
+          127.5
+        ],
+        "dense_rect": [
+          5,
+          3,
+          501,
+          255
+        ],
+        "scale": 0.11976,
+        "game_visible_width": 60.0,
+        "game_pivot_x": 121.9,
+        "game_center_y": 130.5,
+        "game_muzzle": 46.0,
+        "game_rear": -14.0,
+        "game_visible_height": 30.54,
+        "recipe": "calques au même canevas : dessiner chaque calque centré sur le module, tourné de l'angle du module, à l'échelle `scale` ; la position du centre reste (centre_canevas - game_pivot) * scale."
+      },
+      "layers": [
+        {
+          "file": "tesla/tier3/turret_cannon.png",
+          "role": "cannon",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            114.0,
+            127.5
+          ],
+          "bbox": [
+            199,
+            54,
+            307,
+            154
+          ],
+          "size": [
+            512,
+            261
+          ],
+          "opaque_pixels": 23436,
+          "description": "Bobines de cuivre et fourche d'émission : orientation et recul.",
+          "animation": "rotation autour du pivot canon, recul sur -X."
+        },
+        {
+          "file": "tesla/tier3/turret_base.png",
+          "role": "base",
+          "category": "A",
+          "z": 10,
+          "pivot": [
+            114.0,
+            129.5
+          ],
+          "bbox": [
+            5,
+            3,
+            194,
+            255
+          ],
+          "size": [
+            512,
+            261
+          ],
+          "opaque_pixels": 41642,
+          "description": "Socle indigo blindé, couronne, condensateurs arrière et support de bobine.",
+          "animation": "aucune : calque statique du module."
+        },
+        {
+          "file": "tesla/tier3/turret_energy_core.png",
+          "role": "energy_core",
+          "category": "B",
+          "z": 20,
+          "pivot": [
+            114.0,
+            129.5
+          ],
+          "bbox": [
+            80,
+            95,
+            69,
+            70
+          ],
+          "size": [
+            512,
+            261
+          ],
+          "opaque_pixels": 3790,
+          "description": "Noyau énergétique violet du socle : pulsation et chargement.",
+          "animation": "pulsation (échelle, intensité) autour de son centre."
+        },
+        {
+          "file": "tesla/tier3/turret_energy_orb.png",
+          "role": "energy_orb",
+          "category": "C",
+          "z": 30,
+          "pivot": [
+            410.5,
+            127.5
+          ],
+          "bbox": [
+            375,
+            92,
+            72,
+            72
+          ],
+          "size": [
+            512,
+            261
+          ],
+          "opaque_pixels": 4146,
+          "description": "Boule d'énergie violette entre les branches de la fourche.",
+          "animation": "flottement, pulsation et apparition/disparition autour de son centre."
+        },
+        {
+          "file": "tesla/tier3/turret_lightning.png",
+          "role": "lightning",
+          "category": "C",
+          "z": 40,
+          "pivot": [
+            410.5,
+            127.5
+          ],
+          "bbox": [
+            200,
+            63,
+            293,
+            135
+          ],
+          "size": [
+            512,
+            261
+          ],
+          "opaque_pixels": 5278,
+          "description": "Arcs et halo électriques blanc-cyan autour de l'orbe et des branches.",
+          "animation": "scintillement, rotation ou fondu autour du centre de l'orbe."
+        }
+      ],
+      "notes": "Socle lourd à liseré or, cinq bobines, fourche dorée, grand orbe."
+    }
+  },
+  "effects": {
+    "rail_muzzle_flash": {
+      "key": "rail_muzzle_flash",
+      "file": "railgun/effects/turret_muzzle_flash.png",
+      "family": "railgun",
+      "kind": "muzzle_flash",
+      "role": "muzzle_flash",
+      "category": "C",
+      "z": "above turret layers",
+      "canvas": [
+        256,
+        256
+      ],
+      "dense_rect": [
+        31,
+        29,
+        195,
+        197
+      ],
+      "pivot": [
+        128.5,
+        127.5
+      ],
+      "anchor": "muzzle",
+      "game_width": 26.0,
+      "scale": 0.133333,
+      "description": "Flash de tir cyan (railgun), à ancrer sur le point de bouche.",
+      "prompt": "2D game sprite seen from directly above, orthographic top-down bird's-eye view, of one sci-fi railgun muzzle flash: a sharp starburst of electric cyan energy spikes radiating from a white-hot center, with six long angular spikes and four short spikes, bright cyan (#3DF2FF) glowing petals, crisp white core, thick dark navy outlines around the petals. Flat top-down shape, no side view, no perspective. Clean cel-shaded cartoon game art, crisp highlights, matching top-down space shooter module sprites. Centered and symmetric, the burst fills about 70% of the image width. Isolated on a flat uniform pure chroma green (#00FF00) background. No weapon, no turret, no ship, no floor, no cast shadow, no green reflections, no haze veil covering the background, no text, no logo, no watermark, no other objects.",
+      "raw": "fx_rail_muzzle_flash.png"
+    },
+    "scatter_muzzle_flash": {
+      "key": "scatter_muzzle_flash",
+      "file": "scatter/effects/turret_muzzle_flash.png",
+      "family": "scatter",
+      "kind": "muzzle_flash",
+      "role": "muzzle_flash",
+      "category": "C",
+      "z": "above turret layers",
+      "canvas": [
+        256,
+        256
+      ],
+      "dense_rect": [
+        25,
+        26,
+        205,
+        202
+      ],
+      "pivot": [
+        127.5,
+        127.0
+      ],
+      "anchor": "muzzle",
+      "game_width": 26.0,
+      "scale": 0.126829,
+      "description": "Flash de tir orange (scatter), à ancrer sur le point de bouche.",
+      "prompt": "2D game sprite seen from directly above, orthographic top-down bird's-eye view, of one sci-fi scatter cannon muzzle flash: a jagged starburst of fiery orange and yellow flame petals radiating from a white-yellow hot center, six long angular flame spikes and four short spikes, bright orange (#FFA01E) with yellow (#FFE24A) inner glow, crisp white-yellow core, thick dark outlines around the petals. Flat top-down shape, no side view, no perspective. Clean cel-shaded cartoon game art, crisp highlights, matching top-down space shooter module sprites. Centered and symmetric, the burst fills about 70% of the image width. Isolated on a flat uniform pure chroma green (#00FF00) background. No weapon, no turret, no ship, no smoke cloud, no floor, no cast shadow, no green reflections, no haze veil covering the background, no text, no logo, no watermark, no other objects.",
+      "raw": "fx_scatter_muzzle_flash.png"
+    },
+    "tesla_muzzle_flash": {
+      "key": "tesla_muzzle_flash",
+      "file": "tesla/effects/turret_muzzle_flash.png",
+      "family": "tesla",
+      "kind": "muzzle_flash",
+      "role": "muzzle_flash",
+      "category": "C",
+      "z": "above turret layers",
+      "canvas": [
+        256,
+        256
+      ],
+      "dense_rect": [
+        31,
+        27,
+        194,
+        201
+      ],
+      "pivot": [
+        128.0,
+        127.5
+      ],
+      "anchor": "muzzle",
+      "game_width": 28.0,
+      "scale": 0.14433,
+      "description": "Flash de tir violet (tesla), à ancrer sur le point de bouche.",
+      "prompt": "2D game sprite seen from directly above, orthographic top-down bird's-eye view, of one sci-fi Tesla coil muzzle flash: a sharp starburst of violet and white-blue electric energy spikes radiating from a white-lavender hot center, six long jagged lightning spikes and four short spikes, bright violet (#D45CFF) glowing petals with pale blue-white rims, crisp white core, thick dark indigo outlines around the petals. Flat top-down shape, no side view, no perspective. Clean cel-shaded cartoon game art, crisp highlights, matching top-down space shooter module sprites. Centered and symmetric, the burst fills about 70% of the image width. Isolated on a flat uniform pure chroma green (#00FF00) background. No weapon, no turret, no ship, no floor, no cast shadow, no green reflections, no haze veil covering the background, no text, no logo, no watermark, no other objects.",
+      "raw": "fx_tesla_muzzle_flash.png"
+    },
+    "rail_projectile": {
+      "key": "rail_projectile",
+      "file": "railgun/effects/turret_projectile.png",
+      "family": "railgun",
+      "kind": "projectile",
+      "role": "projectile",
+      "category": "C",
+      "z": "above turret layers",
+      "canvas": [
+        320,
+        160
+      ],
+      "dense_rect": [
+        27,
+        52,
+        273,
+        56
+      ],
+      "pivot": [
+        163.5,
+        80.0
+      ],
+      "anchor": "center",
+      "game_width": 22.0,
+      "scale": 0.080586,
+      "description": "Trait perforant cyan (railgun) orienté vers la droite, pivot au centre.",
+      "prompt": "2D game sprite seen from directly above, orthographic top-down bird's-eye view, of one sci-fi railgun projectile flying horizontally to the right: an elongated glowing cyan-white energy bolt shaped like a sleek spearhead, bright white-hot core, electric cyan (#3DF2FF) aura, sharp pointed white tip on the right, short forked cyan energy tail on the left, thin thick dark navy outline around the bolt shape. Flat top-down shape, no side view, no perspective, horizontal. Clean cel-shaded cartoon game art, crisp highlights, matching top-down space shooter module sprites. Centered, the bolt spans about 82% of the image width. Isolated on a flat uniform pure chroma green (#00FF00) background. No weapon, no turret, no ship, no floor, no cast shadow, no green reflections, no haze veil covering the background, no text, no logo, no watermark, no other objects.",
+      "raw": "fx_rail_projectile.png"
+    },
+    "scatter_projectile": {
+      "key": "scatter_projectile",
+      "file": "scatter/effects/turret_projectile.png",
+      "family": "scatter",
+      "kind": "projectile",
+      "role": "projectile",
+      "category": "C",
+      "z": "above turret layers",
+      "canvas": [
+        320,
+        160
+      ],
+      "dense_rect": [
+        48,
+        33,
+        243,
+        94
+      ],
+      "pivot": [
+        169.5,
+        80.0
+      ],
+      "anchor": "center",
+      "game_width": 16.0,
+      "scale": 0.065844,
+      "description": "Plomb incandescent orange (scatter) orienté vers la droite, pivot au centre.",
+      "prompt": "2D game sprite seen from directly above, orthographic top-down bird's-eye view, of one sci-fi scatter cannon projectile flying horizontally to the right: a compact superheated round pellet, white-yellow hot core, bright orange (#FFA01E) and yellow (#FFE24A) fiery rim, with a short jagged flame trail streaming to the left, thin dark outline around the pellet and trail. Flat top-down shape, no side view, no perspective, horizontal. Clean cel-shaded cartoon game art, crisp highlights, matching top-down space shooter module sprites. Centered, the projectile spans about 82% of the image width. Isolated on a flat uniform pure chroma green (#00FF00) background. No weapon, no turret, no ship, no floor, no cast shadow, no green reflections, no haze veil covering the background, no text, no logo, no watermark, no other objects.",
+      "raw": "fx_scatter_projectile.png"
+    },
+    "tesla_projectile": {
+      "key": "tesla_projectile",
+      "file": "tesla/effects/turret_projectile.png",
+      "family": "tesla",
+      "kind": "projectile",
+      "role": "projectile",
+      "category": "C",
+      "z": "above turret layers",
+      "canvas": [
+        320,
+        160
+      ],
+      "dense_rect": [
+        59,
+        27,
+        223,
+        105
+      ],
+      "pivot": [
+        170.5,
+        79.5
+      ],
+      "anchor": "center",
+      "game_width": 18.0,
+      "scale": 0.080717,
+      "description": "Boule d'éclair violette (tesla) orientée vers la droite, pivot au centre.",
+      "prompt": "2D game sprite seen from directly above, orthographic top-down bird's-eye view, of one sci-fi Tesla coil projectile flying horizontally to the right: a crackling ball of violet-white ball lightning, white-lavender hot core, bright violet (#D45CFF) and pale blue-white electric shell, tiny white-cyan arcs curling around it, and a short forked violet-blue electric trail streaming to the left, thin dark indigo outline around the orb. Flat top-down shape, no side view, no perspective, horizontal. Clean cel-shaded cartoon game art, crisp highlights, matching top-down space shooter module sprites. Centered, the projectile spans about 78% of the image width. Isolated on a flat uniform pure chroma green (#00FF00) background. No weapon, no turret, no ship, no floor, no cast shadow, no green reflections, no haze veil covering the background, no text, no logo, no watermark, no other objects.",
+      "raw": "fx_tesla_projectile.png"
+    },
+    "rail_charge": {
+      "key": "rail_charge",
+      "file": "railgun/effects/turret_charge.png",
+      "family": "railgun",
+      "kind": "charge",
+      "role": "charge",
+      "category": "C",
+      "z": "above turret layers",
+      "canvas": [
+        256,
+        256
+      ],
+      "dense_rect": [
+        16,
+        15,
+        224,
+        227
+      ],
+      "pivot": [
+        128.0,
+        128.5
+      ],
+      "anchor": "muzzle",
+      "game_width": 26.0,
+      "scale": 0.116071,
+      "description": "Anneaux de chargement cyan (railgun), centrés sur la bouche.",
+      "prompt": "2D game sprite seen from directly above, orthographic top-down bird's-eye view, of one sci-fi energy charging effect for a turret: three concentric broken energy rings of glowing cyan (#3DF2FF) light converging toward a bright white-cyan core dot, crisp white highlights, electric sparks between the rings, thin dark navy outlines on the ring segments. Flat top-down shape, no side view, no perspective, perfectly centered and radial. Clean cel-shaded cartoon game art, crisp highlights, matching top-down space shooter module sprites. The rings fill about 72% of the image width. Isolated on a flat uniform pure chroma green (#00FF00) background. No weapon, no turret, no ship, no floor, no cast shadow, no green reflections, no haze veil covering the background, no text, no logo, no watermark, no other objects.",
+      "raw": "fx_rail_charge.png"
+    },
+    "scatter_charge": {
+      "key": "scatter_charge",
+      "file": "scatter/effects/turret_charge.png",
+      "family": "scatter",
+      "kind": "charge",
+      "role": "charge",
+      "category": "C",
+      "z": "above turret layers",
+      "canvas": [
+        256,
+        256
+      ],
+      "dense_rect": [
+        15,
+        16,
+        226,
+        223
+      ],
+      "pivot": [
+        128.0,
+        127.5
+      ],
+      "anchor": "muzzle",
+      "game_width": 26.0,
+      "scale": 0.115044,
+      "description": "Anneaux de chargement orange (scatter), centrés sur la bouche.",
+      "prompt": "2D game sprite seen from directly above, orthographic top-down bird's-eye view, of one sci-fi energy charging effect for a turret: three concentric broken energy rings of glowing orange (#FFA01E) and yellow (#FFE24A) fire light converging toward a bright white-yellow core dot, crisp white-yellow highlights, small flame sparks between the rings, thin dark brown-navy outlines on the ring segments. Flat top-down shape, no side view, no perspective, perfectly centered and radial. Clean cel-shaded cartoon game art, crisp highlights, matching top-down space shooter module sprites. The rings fill about 72% of the image width. Isolated on a flat uniform pure chroma green (#00FF00) background. No weapon, no turret, no ship, no floor, no cast shadow, no green reflections, no haze veil covering the background, no text, no logo, no watermark, no other objects.",
+      "raw": "fx_scatter_charge.png"
+    },
+    "tesla_charge": {
+      "key": "tesla_charge",
+      "file": "tesla/effects/turret_charge.png",
+      "family": "tesla",
+      "kind": "charge",
+      "role": "charge",
+      "category": "C",
+      "z": "above turret layers",
+      "canvas": [
+        256,
+        256
+      ],
+      "dense_rect": [
+        16,
+        15,
+        224,
+        224
+      ],
+      "pivot": [
+        128.0,
+        127.0
+      ],
+      "anchor": "muzzle",
+      "game_width": 26.0,
+      "scale": 0.116071,
+      "description": "Anneaux de chargement violets (tesla), centrés sur la bouche.",
+      "prompt": "2D game sprite seen from directly above, orthographic top-down bird's-eye view, of one sci-fi energy charging effect for a turret: three concentric broken energy rings of glowing violet (#D45CFF) light converging toward a bright white-lavender core dot, crisp pale blue-white highlights, tiny electric sparks between the rings, thin dark indigo outlines on the ring segments. Flat top-down shape, no side view, no perspective, perfectly centered and radial. Clean cel-shaded cartoon game art, crisp highlights, matching top-down space shooter module sprites. The rings fill about 72% of the image width. Isolated on a flat uniform pure chroma green (#00FF00) background. No weapon, no turret, no ship, no floor, no cast shadow, no green reflections, no haze veil covering the background, no text, no logo, no watermark, no other objects.",
+      "raw": "fx_tesla_charge.png"
+    },
+    "explosion": {
+      "key": "explosion",
+      "file": "effects/turret_explosion.png",
+      "family": "shared",
+      "kind": "explosion",
+      "role": "explosion",
+      "category": "C",
+      "z": "above turret layers",
+      "canvas": [
+        256,
+        256
+      ],
+      "dense_rect": [
+        19,
+        20,
+        217,
+        216
+      ],
+      "pivot": [
+        127.5,
+        128.0
+      ],
+      "anchor": "center",
+      "game_width": 40.0,
+      "scale": 0.184332,
+      "description": "Explosion commune orange/jaune, centrée sur le point d'impact.",
+      "prompt": "2D game sprite seen from directly above, orthographic top-down bird's-eye view, of one sci-fi explosion burst: a jagged fireball starburst of fiery orange (#FF8A1E) and yellow (#FFE24A) flame petals with a white-hot center, chunky dark charcoal smoke-lump silhouette chunks around the outer edge, thick dark navy outline around the whole burst, crisp cel-shaded highlights. Flat top-down shape, no side view, no perspective, centered and radial, the burst fills about 72% of the image width. Clean cel-shaded cartoon game art matching top-down space shooter module sprites. Isolated on a flat uniform pure chroma green (#00FF00) background. No weapon, no turret, no ship, no floor, no cast shadow, no green reflections, no haze veil covering the background, no text, no logo, no watermark, no other objects.",
+      "raw": "fx_explosion.png"
+    }
+  }
+}
