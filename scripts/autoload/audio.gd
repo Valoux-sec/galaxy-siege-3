@@ -2,8 +2,10 @@ extends Node
 ## Gestionnaire audio centralisé de Galaxy Siege 3.
 ##
 ## Reprend les responsabilités de Sounder.as et Music.as :
-## - un seul canal par identifiant d'effet : un nouveau son du même type coupe
-##   le précédent, sans empiler des instances ;
+## - polyphonie bornée pour les effets : jusqu'à 3 voix simultanées par
+##   identifiant (tirs rapides, impacts) et 16 voix au total ; quand un effet
+##   dépasse sa limite, sa voix la plus ancienne est réutilisée sans couper
+##   les autres effets ;
 ## - musiques intro → boucle, fondu de sortie et reprise de la position lors
 ##   d'une désactivation ;
 ## - volumes musique/effets indépendants et sauvegardés avec les clés AS3
@@ -12,8 +14,8 @@ extends Node
 ## - arrêt de la musique quand l'application perd le focus, reprise au retour.
 ##
 ## Les MP3 sont les copies importables de `assets/audio/`. Aucun nœud audio
-## n'est créé par frame : au plus un AudioStreamPlayer par identifiant d'effet
-## et deux lecteurs de musique (fondu croisé).
+## n'est créé par frame : le pool d'effets est plafonné à SFX_VOICE_LIMIT
+## AudioStreamPlayer, plus deux lecteurs de musique (fondu croisé).
 
 const Catalog := preload("res://scripts/audio/audio_catalog.gd")
 const SETTINGS_PATH := "user://galaxy_siege_audio.json"
@@ -21,6 +23,11 @@ const MUSIC_BUS := "Music"
 const SFX_BUS := "SFX"
 const FADE_TIME := 0.35
 const DUCK_FACTOR := 0.33
+## Plafond global de voix d'effets : protège le téléphone des saturations
+## quand plusieurs armes et explosions se superposent.
+const SFX_VOICE_LIMIT := 16
+## Voix simultanées maximales pour un même identifiant d'effet.
+const SFX_VOICES_PER_ID := 3
 
 var music_volume := 1.0
 var fx_volume := 1.0
@@ -31,7 +38,10 @@ var last_sfx_id := 0
 var sfx_play_count := 0
 
 var _stream_cache: Dictionary = {}
-var _sfx_players: Dictionary = {}
+var _sfx_pool: Array[AudioStreamPlayer] = []
+var _sfx_voice_ids: Array[int] = []
+var _sfx_voice_serials: Array[int] = []
+var _sfx_serial := 0
 var _music_players: Array[AudioStreamPlayer] = []
 var _music_tweens: Dictionary = {}
 var _music_player_index := 0
@@ -42,6 +52,9 @@ var _music_modal := false
 var _music_settings_paused := false
 var _focus_paused := false
 var _scene_generation := 0
+## Génération par identifiant : `stop_sfx(index)` invalide les effets différés
+## de cet identifiant sans toucher à ceux des autres.
+var _sfx_id_generations: Dictionary = {}
 var _settings_path := SETTINGS_PATH
 var _remove_test_settings := false
 var _music_bus_index := -1
@@ -57,8 +70,11 @@ func _exit_tree() -> void:
 		if tween != null:
 			tween.kill()
 	_music_tweens.clear()
-	for value in _sfx_players.values():
-		_release_sfx_player(value as AudioStreamPlayer)
+	for player in _sfx_pool:
+		_release_sfx_player(player)
+	_sfx_pool.clear()
+	_sfx_voice_ids.clear()
+	_sfx_voice_serials.clear()
 	for player in _music_players:
 		_release_music_player(player)
 	_stream_cache.clear()
@@ -108,17 +124,21 @@ func play_sfx(index: int, volume: float = 1.0, pitch: float = 1.0) -> bool:
 	var stream := _stream_for(index, false)
 	if stream == null:
 		return false
-	var player := _sfx_player(index)
+	var voice := _acquire_sfx_voice(index)
+	if voice < 0:
+		return false
+	var player := _sfx_pool[voice] as AudioStreamPlayer
 	if player == null:
 		return false
-	# Sounder.snd : le canal précédent du même identifiant est arrêté avant
-	# de rejouer. Cela évite les superpositions involontaires du même son.
 	if player.playing:
 		player.stop()
 	player.stream = stream
 	player.volume_db = linear_to_db(clampf(volume, 0.001, 2.0))
 	player.pitch_scale = clampf(pitch, 0.25, 4.0)
 	player.play()
+	_sfx_serial += 1
+	_sfx_voice_ids[voice] = index
+	_sfx_voice_serials[voice] = _sfx_serial
 	last_sfx_id = index
 	sfx_play_count += 1
 	return true
@@ -136,19 +156,32 @@ func schedule_sfx(index: int, delay: float, volume: float = 1.0) -> void:
 	if not _ready_done:
 		return
 	var generation := _scene_generation
+	var id_generation := int(_sfx_id_generations.get(index, 0))
 	var timer := get_tree().create_timer(maxf(delay, 0.01), true, false, true)
 	timer.timeout.connect(func() -> void:
-		if generation == _scene_generation:
+		if generation == _scene_generation \
+				and id_generation == int(_sfx_id_generations.get(index, 0)):
 			play_sfx(index, volume))
 
 
 func stop_sfx(index: int) -> void:
-	_release_sfx_player(_sfx_players.get(index, null) as AudioStreamPlayer)
+	_sfx_id_generations[index] = int(_sfx_id_generations.get(index, 0)) + 1
+	for voice in range(_sfx_pool.size()):
+		if _sfx_voice_ids[voice] != index:
+			continue
+		_release_sfx_player(_sfx_pool[voice])
+		_sfx_voice_ids[voice] = 0
+		_sfx_voice_serials[voice] = 0
 
 
 func stop_all_sfx() -> void:
-	for value in _sfx_players.values():
-		_release_sfx_player(value as AudioStreamPlayer)
+	# Annule aussi les effets différés (`schedule_sfx`) : un son programmé
+	# avant une transition ou une fermeture ne doit pas rejouer après l'arrêt.
+	_scene_generation += 1
+	for voice in range(_sfx_pool.size()):
+		_release_sfx_player(_sfx_pool[voice])
+		_sfx_voice_ids[voice] = 0
+		_sfx_voice_serials[voice] = 0
 
 
 func _release_sfx_player(player: AudioStreamPlayer) -> void:
@@ -171,34 +204,85 @@ func _stop_combat_sfx() -> void:
 	# Les clics et survols d'interface (2/3/15) peuvent finir naturellement
 	# pendant la transition ; les effets de combat ne doivent pas survivre
 	# au changement d'écran.
-	for key in _sfx_players.keys():
-		if int(key) in [2, 3, 15]:
+	for voice in range(_sfx_pool.size()):
+		if _sfx_voice_ids[voice] in [2, 3, 15]:
 			continue
-		stop_sfx(int(key))
+		if not _sfx_pool[voice].playing and _sfx_pool[voice].stream == null:
+			continue
+		_release_sfx_player(_sfx_pool[voice])
+		_sfx_voice_ids[voice] = 0
+		_sfx_voice_serials[voice] = 0
 
 
 func active_sfx_count() -> int:
 	var count := 0
-	for value in _sfx_players.values():
-		var player := value as AudioStreamPlayer
+	for player in _sfx_pool:
 		if player != null and player.playing:
 			count += 1
 	return count
 
 
 func sfx_player_count() -> int:
-	return _sfx_players.size()
+	## Taille du pool alloué (plafonné à SFX_VOICE_LIMIT), pas les voix actives.
+	return _sfx_pool.size()
 
 
-func _sfx_player(index: int) -> AudioStreamPlayer:
-	if _sfx_players.has(index):
-		return _sfx_players[index] as AudioStreamPlayer
-	var player := AudioStreamPlayer.new()
-	player.bus = SFX_BUS
-	player.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(player)
-	_sfx_players[index] = player
-	return player
+func sfx_voice_count_for(index: int) -> int:
+	## Nombre de voix en cours de lecture pour un identifiant donné.
+	var count := 0
+	for voice in range(_sfx_pool.size()):
+		var player := _sfx_pool[voice] as AudioStreamPlayer
+		if _sfx_voice_ids[voice] == index and player != null and player.playing:
+			count += 1
+	return count
+
+
+func _acquire_sfx_voice(index: int) -> int:
+	## Choisit une voix libre, sinon la voix la plus ancienne du même effet
+	## quand sa limite est atteinte, sinon la plus ancienne du pool.
+	var active_same_id := 0
+	var oldest_same := -1
+	var oldest_same_serial := 0
+	var oldest_any := -1
+	var oldest_any_serial := 0
+	var free_reuse := -1
+	var free_any := -1
+	for voice in range(_sfx_pool.size()):
+		var player := _sfx_pool[voice] as AudioStreamPlayer
+		if player == null:
+			continue
+		if not player.playing:
+			if _sfx_voice_ids[voice] == index and free_reuse < 0:
+				free_reuse = voice
+			elif free_any < 0:
+				free_any = voice
+			continue
+		if _sfx_voice_ids[voice] == index:
+			active_same_id += 1
+			var serial := _sfx_voice_serials[voice]
+			if oldest_same < 0 or serial < oldest_same_serial:
+				oldest_same = voice
+				oldest_same_serial = serial
+		var any_serial := _sfx_voice_serials[voice]
+		if oldest_any < 0 or any_serial < oldest_any_serial:
+			oldest_any = voice
+			oldest_any_serial = any_serial
+	if active_same_id >= SFX_VOICES_PER_ID and oldest_same >= 0:
+		return oldest_same
+	if free_reuse >= 0:
+		return free_reuse
+	if free_any >= 0:
+		return free_any
+	if _sfx_pool.size() < SFX_VOICE_LIMIT:
+		var player := AudioStreamPlayer.new()
+		player.bus = SFX_BUS
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(player)
+		_sfx_pool.append(player)
+		_sfx_voice_ids.append(0)
+		_sfx_voice_serials.append(0)
+		return _sfx_pool.size() - 1
+	return oldest_any
 
 
 # --- Musiques ---------------------------------------------------------------

@@ -8,11 +8,10 @@ Pièces assemblées et membres : ré-export vectoriel FFDec à 8x depuis le SWF
 de l'APK. Ce ne sont donc pas des agrandissements de pixels : les formes
 d'origine sont redessinées à la résolution demandée.
 
-Planètes : Pic_mapStar (96) est aussi ré-exportée, car elle restait un PNG de
-63 px dessiné jusqu'à 190 px dans Détails. Les planètes de fond Space_p1/p2/p3
-(28/29/30) ne sont plus exportées ici : elles sont redessinées sur une base
-commune par tools/build_background_planets.py, qui reste seul propriétaire de
-leurs images et de leurs entrées du manifeste.
+Planètes : Pic_mapStar (96) et les planètes de fond Space_p1/p2/p3
+(28/29/30) sont régénérées par IA (tools/build_ai_assets.py et
+tools/build_background_planets.py). Ces quatre entrées du manifeste sont
+conservées telles quelles et aucun de ces sprites n'est exporté ici.
 
 Sorties :
     assets/sprites/enemy_s.png, enemy_m.png, enemy_b.png   (corps 8x)
@@ -67,11 +66,9 @@ LIMBS = {
     42: 294,
 }
 
-# Décor spatial : planète de la carte et de la fiche (Pic_mapStar uniquement ;
-# les planètes de fond 28/29/30 viennent de tools/build_background_planets.py).
-SPACE = {
-    96: (568, 8),   # Pic_mapStar, 63 x 63
-}
+# Entrées du manifeste produites ailleurs (planètes de fond régénérées par IA,
+# Pic_mapStar régénérée par IA) : conservées sans être écrasées.
+PRESERVED_KEYS = ("space:28", "space:29", "space:30", "space:96")
 
 
 def sha256(path: Path) -> str:
@@ -187,13 +184,12 @@ def main() -> int:
             }]
 
         # Pièces et membres : ré-export vectoriel à 8x.
-        zoom8: list[int] = list(PARTS.values()) + list(LIMBS.values()) + [568]
+        zoom8: list[int] = list(PARTS.values()) + list(LIMBS.values())
         export_sprites(swf, sorted(set(zoom8)), 8, temp / "zoom8")
 
         groups: dict[str, int] = {}
         groups.update({name: char_id for name, char_id in PARTS.items()})
         groups.update({f"limb:{texture_id}": char_id for texture_id, char_id in LIMBS.items()})
-        groups.update({f"space:{texture_id}": char_id for texture_id, (char_id, _zoom) in SPACE.items()})
         for key, char_id in groups.items():
             folder = "zoom8"
             sprite_dirs = sorted((temp / folder).glob(f"DefineSprite_{char_id}_*"))
@@ -210,14 +206,14 @@ def main() -> int:
             }]
             print(f"{key:12} {directory}: {len(frames)} frame(s) -> {target.relative_to(ROOT)}")
 
-    # Les planètes de fond appartiennent à tools/build_background_planets.py :
-    # on conserve leurs entrées pour qu'un nouveau passage ne les efface pas.
+    # Entrées produites ailleurs : on les conserve pour qu'un nouveau passage
+    # n'efface ni les planètes de fond ni Pic_mapStar régénérée par IA.
     if MANIFEST.is_file():
         try:
             existing = json.loads(MANIFEST.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             existing = {}
-        for key in ("space:28", "space:29", "space:30"):
+        for key in PRESERVED_KEYS:
             value = existing.get("records", {}).get(key)
             if value is not None:
                 records[key] = value
@@ -227,15 +223,18 @@ def main() -> int:
         "generator": "tools/build_hd_enemy_assets.py + tools/build_background_planets.py",
         "source": (
             "galaxy-siege-3.apk / assets/Executorandroid.swf ; "
-            "planètes de fond redessinées localement"
+            "planètes de fond régénérées par IA (docs/art-sources)"
         ),
         "note": (
             "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. "
-            "Pièces, membres et Pic_mapStar : ré-export vectoriel FFDec à 8x. "
-            "Planètes de fond Space_p1/p2/p3 : même base redessinée en 3 "
-            "palettes et variations (tools/build_background_planets.py, "
-            "images 4x/8x). Les images HD se dessinent à la taille logique "
-            "de la frame d'origine."
+            "Pièces et membres : ré-export vectoriel FFDec à 8x. "
+            "Planètes de fond Space_p1/p2/p3 : images originales générées par "
+            "IA le 20 décembre 2026 (inspiration Space Arena, voir "
+            "docs/ART-INSPIRATION-APK.md), détourées et normalisées par "
+            "tools/build_background_planets.py (images 4x/8x). Pic_mapStar : "
+            "planètes régénérées par IA, cadrage normalisé "
+            "(tools/build_ai_assets.py, docs/ART-INSPIRATION-APK.md). Les "
+            "images HD se dessinent à la taille logique de la frame d'origine."
         ),
         "records": records,
     }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

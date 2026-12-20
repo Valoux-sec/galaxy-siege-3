@@ -1,0 +1,1040 @@
+{
+  "version": 1,
+  "generator": "tools/ship_parity.py",
+  "reference": "tools/balance_matrix.py::evaluate_ship",
+  "cases": [
+    {
+      "group": "cadence",
+      "name": "rifle_l1",
+      "description": "RIFFLE niv. 1 seul : salve de 2 balles sur 100 images",
+      "modules": [
+        {
+          "id": "r1",
+          "type_id": 10,
+          "level": 1,
+          "cell": [
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 1.2,
+        "multiDps": 1.2,
+        "burst": 2.0,
+        "power": 16,
+        "hull": 12,
+        "shield": 0,
+        "resistance": 12,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 135.0,
+        "shieldRange": 0.0,
+        "cost": 3,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "cadence",
+      "name": "rifle_l10",
+      "description": "RIFFLE niv. 10 seul : recharge plancher 10 images",
+      "modules": [
+        {
+          "id": "r10",
+          "type_id": 10,
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 18.0,
+        "multiDps": 18.0,
+        "burst": 15.0,
+        "power": 210,
+        "hull": 48,
+        "shield": 0,
+        "resistance": 48,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 165.0,
+        "shieldRange": 0.0,
+        "cost": 49,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "cadence",
+      "name": "rifle_l20",
+      "description": "RIFFLE niv. 20 seul : cadence maximale",
+      "modules": [
+        {
+          "id": "r20",
+          "type_id": 10,
+          "level": 20,
+          "cell": [
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 126.0,
+        "multiDps": 126.0,
+        "burst": 168.0,
+        "power": 1596,
+        "hull": 1458,
+        "shield": 0,
+        "resistance": 1458,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 225.0,
+        "shieldRange": 0.0,
+        "cost": 194,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "cadence",
+      "name": "rocket_l10",
+      "description": "ROCKET niv. 10 seul : tir unique de 250 images",
+      "modules": [
+        {
+          "id": "k10",
+          "type_id": 30,
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 22.32,
+        "multiDps": 22.32,
+        "burst": 93.0,
+        "power": 409,
+        "hull": 77,
+        "shield": 0,
+        "resistance": 77,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 210.0,
+        "shieldRange": 0.0,
+        "cost": 114,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "cadence",
+      "name": "scatter_l10",
+      "description": "SCATTER niv. 10 seul : multi-projectiles par salve",
+      "modules": [
+        {
+          "id": "s10",
+          "type_id": 61,
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 70.71,
+        "multiDps": 70.71,
+        "burst": 33.0,
+        "power": 773,
+        "hull": 110,
+        "shield": 0,
+        "resistance": 110,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 140.0,
+        "shieldRange": 0.0,
+        "cost": 261,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "cadence",
+      "name": "tesla_l10",
+      "description": "TESLA niv. 10 seul : multiDps par chaîne",
+      "modules": [
+        {
+          "id": "t10",
+          "type_id": 62,
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 47.37,
+        "multiDps": 94.74,
+        "burst": 15.0,
+        "power": 504,
+        "hull": 67,
+        "shield": 0,
+        "resistance": 67,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 230.0,
+        "shieldRange": 0.0,
+        "cost": 326,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "cadence",
+      "name": "crafted_r5g1b4",
+      "description": "CRAFTED R5 G1 B4 : 4 balles espacées de 10 images",
+      "modules": [
+        {
+          "id": "c",
+          "type_id": 50,
+          "level": 1,
+          "cell": [
+            0,
+            0
+          ],
+          "crafted": {
+            "R": 5,
+            "G": 1,
+            "B": 4
+          }
+        }
+      ],
+      "expected": {
+        "dps": 12.0,
+        "multiDps": 12.0,
+        "burst": 24.0,
+        "power": 168,
+        "hull": 25,
+        "shield": 0,
+        "resistance": 25,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 120.0,
+        "shieldRange": 0.0,
+        "cost": 40,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "cadence",
+      "name": "crafted_saved_stats",
+      "description": "CRAFTED importé avec statistiques précalculées",
+      "modules": [
+        {
+          "id": "cs",
+          "type_id": 50,
+          "level": 1,
+          "cell": [
+            0,
+            0
+          ],
+          "crafted": {
+            "price": 36,
+            "HP": 23,
+            "damage": 3,
+            "range": 170,
+            "bulletsCount": 4,
+            "engineersUsed": 9
+          }
+        }
+      ],
+      "expected": {
+        "dps": 6.0,
+        "multiDps": 6.0,
+        "burst": 12.0,
+        "power": 84,
+        "hull": 23,
+        "shield": 0,
+        "resistance": 23,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 170.0,
+        "shieldRange": 0.0,
+        "cost": 36,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "cadence",
+      "name": "crafted_level_hors_plafond",
+      "description": "CRAFTED niveau 39 hors plafond : ignoré",
+      "modules": [
+        {
+          "id": "cx",
+          "type_id": 50,
+          "level": 39,
+          "cell": [
+            0,
+            0
+          ],
+          "crafted": {
+            "R": 5,
+            "G": 1,
+            "B": 4
+          }
+        }
+      ],
+      "expected": {
+        "dps": 0.0,
+        "multiDps": 0.0,
+        "burst": 0.0,
+        "power": 0,
+        "hull": 0,
+        "shield": 0,
+        "resistance": 0,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 0.0,
+        "shieldRange": 0.0,
+        "cost": 0,
+        "synergies": [],
+        "modules": 0
+      }
+    },
+    {
+      "group": "cadence",
+      "name": "cabin1_rifle_l1",
+      "description": "CABIN_1 + RIFFLE niv. 1 : bonus de cadence -25 %",
+      "modules": [
+        {
+          "id": "r",
+          "type_id": 10,
+          "level": 1,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "c1",
+          "type_id": 1,
+          "level": 1,
+          "cell": [
+            1,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 1.62,
+        "multiDps": 1.62,
+        "burst": 2.0,
+        "power": 20,
+        "hull": 19,
+        "shield": 0,
+        "resistance": 19,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 135.0,
+        "shieldRange": 0.0,
+        "cost": 8,
+        "synergies": [],
+        "modules": 2
+      }
+    },
+    {
+      "group": "cadence",
+      "name": "cabin1_rifle_l10",
+      "description": "CABIN_1 + RIFFLE niv. 10 : plancher puis cadence",
+      "modules": [
+        {
+          "id": "r",
+          "type_id": 10,
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "c1",
+          "type_id": 1,
+          "level": 1,
+          "cell": [
+            1,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 25.71,
+        "multiDps": 25.71,
+        "burst": 15.0,
+        "power": 287,
+        "hull": 55,
+        "shield": 0,
+        "resistance": 55,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 165.0,
+        "shieldRange": 0.0,
+        "cost": 54,
+        "synergies": [],
+        "modules": 2
+      }
+    },
+    {
+      "group": "focused",
+      "name": "focused_rifle_pair_l10",
+      "description": "2 RIFFLE niv. 10 adjacents : Feu concentré",
+      "modules": [
+        {
+          "id": "a",
+          "type_id": 10,
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "b",
+          "type_id": 10,
+          "level": 10,
+          "cell": [
+            1,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 40.0,
+        "multiDps": 40.0,
+        "burst": 30.0,
+        "power": 460,
+        "hull": 96,
+        "shield": 0,
+        "resistance": 96,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 165.0,
+        "shieldRange": 0.0,
+        "cost": 98,
+        "synergies": [
+          "focused_fire"
+        ],
+        "modules": 2
+      }
+    },
+    {
+      "group": "focused",
+      "name": "rifle_pair_apart_l10",
+      "description": "2 RIFFLE niv. 10 espacés : aucune synergie",
+      "modules": [
+        {
+          "id": "a",
+          "type_id": 10,
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "b",
+          "type_id": 10,
+          "level": 10,
+          "cell": [
+            2,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 36.0,
+        "multiDps": 36.0,
+        "burst": 30.0,
+        "power": 420,
+        "hull": 96,
+        "shield": 0,
+        "resistance": 96,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 165.0,
+        "shieldRange": 0.0,
+        "cost": 98,
+        "synergies": [],
+        "modules": 2
+      }
+    },
+    {
+      "group": "focused",
+      "name": "focused_rifle_triple_l6",
+      "description": "3 RIFFLE niv. 6 en ligne : multiplicateur unique",
+      "modules": [
+        {
+          "id": "r1",
+          "type_id": 10,
+          "level": 6,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "r2",
+          "type_id": 10,
+          "level": 6,
+          "cell": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "r3",
+          "type_id": 10,
+          "level": 6,
+          "cell": [
+            2,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 16.36,
+        "multiDps": 16.36,
+        "burst": 9.0,
+        "power": 182,
+        "hull": 72,
+        "shield": 0,
+        "resistance": 72,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 165.0,
+        "shieldRange": 0.0,
+        "cost": 57,
+        "synergies": [
+          "focused_fire"
+        ],
+        "modules": 3
+      }
+    },
+    {
+      "group": "focused",
+      "name": "focused_crafted_pair",
+      "description": "2 CRAFTED R5 G1 B4 adjacents : Feu concentré et plancher",
+      "modules": [
+        {
+          "id": "ca",
+          "type_id": 50,
+          "level": 1,
+          "cell": [
+            0,
+            0
+          ],
+          "crafted": {
+            "R": 5,
+            "G": 1,
+            "B": 4
+          }
+        },
+        {
+          "id": "cb",
+          "type_id": 50,
+          "level": 1,
+          "cell": [
+            1,
+            0
+          ],
+          "crafted": {
+            "R": 5,
+            "G": 1,
+            "B": 4
+          }
+        }
+      ],
+      "expected": {
+        "dps": 31.11,
+        "multiDps": 31.11,
+        "burst": 56.0,
+        "power": 423,
+        "hull": 50,
+        "shield": 0,
+        "resistance": 50,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 120.0,
+        "shieldRange": 0.0,
+        "cost": 80,
+        "synergies": [
+          "focused_fire"
+        ],
+        "modules": 2
+      }
+    },
+    {
+      "group": "focused",
+      "name": "focused_rifle_pair_cabin1",
+      "description": "Feu concentré + CABIN_1 : remise puis cadence",
+      "modules": [
+        {
+          "id": "a",
+          "type_id": 10,
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "b",
+          "type_id": 10,
+          "level": 10,
+          "cell": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "c1",
+          "type_id": 1,
+          "level": 1,
+          "cell": [
+            2,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 60.0,
+        "multiDps": 60.0,
+        "burst": 30.0,
+        "power": 660,
+        "hull": 103,
+        "shield": 0,
+        "resistance": 103,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 165.0,
+        "shieldRange": 0.0,
+        "cost": 103,
+        "synergies": [
+          "focused_fire"
+        ],
+        "modules": 3
+      }
+    },
+    {
+      "group": "focused",
+      "name": "reactor_link_laser_l1",
+      "description": "LASER niv. 1 + FUEL niv. 1 : Liaison réacteur",
+      "modules": [
+        {
+          "id": "l",
+          "type_id": 15,
+          "level": 1,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "f",
+          "type_id": 5,
+          "level": 1,
+          "cell": [
+            1,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 0.67,
+        "multiDps": 0.67,
+        "burst": 1.0,
+        "power": 9,
+        "hull": 9,
+        "shield": 0,
+        "resistance": 9,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 12.8,
+        "range": 241.5,
+        "shieldRange": 0.0,
+        "cost": 8,
+        "synergies": [
+          "reactor_link"
+        ],
+        "modules": 2
+      }
+    },
+    {
+      "group": "focused",
+      "name": "shield_net_pair",
+      "description": "SHIELD niv. 4 + SHIELD2 niv. 1 : Bouclier en réseau",
+      "modules": [
+        {
+          "id": "s1",
+          "type_id": 20,
+          "level": 4,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "s2",
+          "type_id": 40,
+          "level": 1,
+          "cell": [
+            1,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 0.0,
+        "multiDps": 0.0,
+        "burst": 0.0,
+        "power": 0,
+        "hull": 743,
+        "shield": 743,
+        "resistance": 743,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 80.0,
+        "shieldRange": 80.0,
+        "cost": 106,
+        "synergies": [
+          "shield_net"
+        ],
+        "modules": 2
+      }
+    },
+    {
+      "group": "focused",
+      "name": "defensive_balanced_profile",
+      "description": "Profil Défensif équilibré : trois synergies",
+      "modules": [
+        {
+          "id": "s2",
+          "type_id": 40,
+          "level": 1,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "sh1",
+          "type_id": 20,
+          "level": 4,
+          "cell": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "sh2",
+          "type_id": 20,
+          "level": 4,
+          "cell": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "r1",
+          "type_id": 10,
+          "level": 3,
+          "cell": [
+            2,
+            0
+          ]
+        },
+        {
+          "id": "r2",
+          "type_id": 10,
+          "level": 3,
+          "cell": [
+            3,
+            0
+          ]
+        },
+        {
+          "id": "fuel",
+          "type_id": 5,
+          "level": 3,
+          "cell": [
+            2,
+            1
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 5.45,
+        "multiDps": 5.45,
+        "burst": 4.0,
+        "power": 63,
+        "hull": 835,
+        "shield": 796,
+        "resistance": 835,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 23.1,
+        "range": 155.25,
+        "shieldRange": 155.25,
+        "cost": 143,
+        "synergies": [
+          "focused_fire",
+          "reactor_link",
+          "shield_net"
+        ],
+        "modules": 6
+      }
+    },
+    {
+      "group": "laser",
+      "name": "laser_l5",
+      "description": "LASER niv. 5 : dernier niveau non chargé",
+      "modules": [
+        {
+          "id": "l5",
+          "type_id": 15,
+          "level": 5,
+          "cell": [
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 1.54,
+        "multiDps": 1.54,
+        "burst": 1.0,
+        "power": 17,
+        "hull": 9,
+        "shield": 0,
+        "resistance": 9,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 330.0,
+        "shieldRange": 0.0,
+        "cost": 23,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "laser",
+      "name": "laser_l6",
+      "description": "LASER niv. 6 : premier faisceau chargé (18 images)",
+      "modules": [
+        {
+          "id": "l6",
+          "type_id": 15,
+          "level": 6,
+          "cell": [
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 1.94,
+        "multiDps": 1.94,
+        "burst": 3.0,
+        "power": 25,
+        "hull": 10,
+        "shield": 0,
+        "resistance": 10,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 330.0,
+        "shieldRange": 0.0,
+        "cost": 31,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "laser",
+      "name": "laser_l10",
+      "description": "LASER niv. 10 : faisceau chargé de 42 images",
+      "modules": [
+        {
+          "id": "l10",
+          "type_id": 15,
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 13.26,
+        "multiDps": 13.26,
+        "burst": 21.0,
+        "power": 175,
+        "hull": 14,
+        "shield": 0,
+        "resistance": 14,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 390.0,
+        "shieldRange": 0.0,
+        "cost": 81,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "laser",
+      "name": "laser_l20",
+      "description": "LASER niv. 20 : faisceau chargé de 102 images",
+      "modules": [
+        {
+          "id": "l20",
+          "type_id": 15,
+          "level": 20,
+          "cell": [
+            0,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 151.62,
+        "multiDps": 151.62,
+        "burst": 374.0,
+        "power": 2264,
+        "hull": 55,
+        "shield": 0,
+        "resistance": 55,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 630.0,
+        "shieldRange": 0.0,
+        "cost": 323,
+        "synergies": [],
+        "modules": 1
+      }
+    },
+    {
+      "group": "laser",
+      "name": "focused_laser_pair_l15",
+      "description": "2 LASER niv. 15 adjacents : Feu concentré sur faisceau",
+      "modules": [
+        {
+          "id": "la",
+          "type_id": 15,
+          "level": 15,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "lb",
+          "type_id": 15,
+          "level": 15,
+          "cell": [
+            1,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 73.85,
+        "multiDps": 73.85,
+        "burst": 144.0,
+        "power": 1026,
+        "hull": 54,
+        "shield": 0,
+        "resistance": 54,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 510.0,
+        "shieldRange": 0.0,
+        "cost": 362,
+        "synergies": [
+          "focused_fire"
+        ],
+        "modules": 2
+      }
+    },
+    {
+      "group": "laser",
+      "name": "cabin1_laser_l10",
+      "description": "CABIN_1 + LASER niv. 10 : cadence du faisceau chargé",
+      "modules": [
+        {
+          "id": "l10",
+          "type_id": 15,
+          "level": 10,
+          "cell": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "c1",
+          "type_id": 1,
+          "level": 1,
+          "cell": [
+            1,
+            0
+          ]
+        }
+      ],
+      "expected": {
+        "dps": 14.0,
+        "multiDps": 14.0,
+        "burst": 21.0,
+        "power": 182,
+        "hull": 21,
+        "shield": 0,
+        "resistance": 21,
+        "shieldReductionPercent": 0,
+        "speedPercent": 100,
+        "fuelEndurance": 0.0,
+        "range": 390.0,
+        "shieldRange": 0.0,
+        "cost": 86,
+        "synergies": [],
+        "modules": 2
+      }
+    }
+  ]
+}

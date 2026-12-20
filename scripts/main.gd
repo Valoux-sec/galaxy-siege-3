@@ -96,6 +96,10 @@ func _ready() -> void:
 		_audit_levels_and_quit()
 		return
 
+	if App.balance_sim:
+		_balance_sim_and_quit()
+		return
+
 	if App.render_progress:
 		add_child(load("res://scripts/progression/progress_renderer.gd").new())
 		return
@@ -593,7 +597,7 @@ func _verify_enemies_and_quit() -> void:
 
 
 func _verify_audio_and_quit() -> void:
-	var report: Dictionary = load("res://scripts/audio/audio_tests.gd").new().run()
+	var report: Dictionary = await load("res://scripts/audio/audio_tests.gd").new().run()
 	var output := App.report_path("audio/verify-report.json")
 	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
 	var file := FileAccess.open(output, FileAccess.WRITE)
@@ -700,6 +704,24 @@ func _audit_levels_and_quit() -> void:
 		"version": str(report.get("version", "")),
 	}
 	print("LEVEL_AUDIT_REPORT " + JSON.stringify(summary))
+	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
+
+
+func _balance_sim_and_quit() -> void:
+	var report: Dictionary = load("res://scripts/audit/balance_simulation.gd").new().run()
+	var output := App.absolute_path("docs/balance-simulations.json")
+	DirAccess.make_dir_recursive_absolute(output.get_base_dir())
+	var file := FileAccess.open(output, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(report, "  ", false) + "\n")
+		file.close()
+	var summary := {
+		"ok": bool(report.get("ok", false)),
+		"levels": (report.get("levels", []) as Array).size(),
+		"strategies": (report.get("strategies", []) as Array).size(),
+		"errors": (report.get("errors", []) as Array).size(),
+	}
+	print("BALANCE_SIM_REPORT " + JSON.stringify(summary))
 	get_tree().quit(0 if bool(report.get("ok", false)) else 1)
 
 

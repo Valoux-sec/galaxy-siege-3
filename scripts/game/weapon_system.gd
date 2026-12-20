@@ -78,7 +78,8 @@ func update(time_frames: int) -> void:
 func _update_standard_timers(module: GameShipModule) -> void:
 	## Comportement historique des armes à projectile : le compteur peut
 	## devenir négatif et remettre une salve en réserve.
-	if module.current_delay < -module.delay:
+	var cooldown := module.effective_cooldown_frames()
+	if module.current_delay < -cooldown:
 		module.current_bullet = module.bullets_per_volley
 	else:
 		module.current_delay -= 1
@@ -152,25 +153,30 @@ func _start_charged_beam(module: GameShipModule) -> void:
 
 
 func _set_charged_cooldown(module: GameShipModule) -> void:
-	module.current_delay = maxi(module.delay, 10)
+	module.current_delay = module.effective_cooldown_frames()
 	module.current_bullet = module.bullets_per_volley
 	if ship != null and ship.improve_firerate > 0:
-		module.current_delay = int(float(module.current_delay)
-			- float(module.current_delay) / 4.0 * float(ship.improve_firerate))
+		module.current_delay = maxi(1, int(float(module.current_delay)
+			- float(module.current_delay) / 4.0 * float(ship.improve_firerate)))
 
 
 func _shoot(module: GameShipModule) -> void:
 	var gun := module.gun
 	module.current_bullet -= 1
 	if module.current_bullet <= 0:
-		module.current_delay = maxi(module.delay, 10)
+		module.current_delay = module.effective_cooldown_frames()
 		module.current_bullet = module.bullets_per_volley
 	else:
-		module.current_delay = VOLLEY_DELAY
+		# L'espacement de salve suit aussi la remise Feu concentré (9 images
+		# au lieu de 10) : sans cela, les armes rapides ne gagnaient rien.
+		var volley_delay := float(VOLLEY_DELAY)
+		if module.synergy_delay_scale < 0.999:
+			volley_delay = maxf(1.0, floor(volley_delay * module.synergy_delay_scale))
+		module.current_delay = int(volley_delay)
 	if ship != null and ship.improve_firerate > 0:
 		# Unit.shoot : currentDelay -= currentDelay / 4 * IMPROVE_FIRERATE.
-		module.current_delay = int(float(module.current_delay)
-			- float(module.current_delay) / 4.0 * float(ship.improve_firerate))
+		module.current_delay = maxi(1, int(float(module.current_delay)
+			- float(module.current_delay) / 4.0 * float(ship.improve_firerate)))
 	var origin := gun.muzzle_position()
 	var created_before := projectiles.created_total
 	var projectile := projectiles.spawn_weapon_projectile(module, origin, gun.angle,

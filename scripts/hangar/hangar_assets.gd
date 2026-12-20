@@ -133,6 +133,27 @@ const GRABBER_OPEN_PATH := "res://assets/sprites/grabberouvert.png"
 const GRABBER_WIRE_PATH := "res://assets/sprites/filgrabber.png"
 const GRABBER_DRAW_HEIGHT := 50.0
 const GRABBER_WIRE_WIDTH := 8.0
+## Drones HD des GRABBER niveaux 2 et 3 : un drone au niveau 2, deux au
+## niveau 3 (mêmes offsets que Taker2). Ils remplacent la petite animation
+## 107 (Ship_droid_1, 33 x 33) ; leur flamme n'est dessinée qu'en vol.
+const GRABBER_DRONE_PATH := "res://assets/sprites/grabber%d.png"
+const GRABBER_DRONE_LEVEL_MIN := 2
+const GRABBER_DRONE_LEVEL_MAX := 3
+const GRABBER_DRONE_TEXTURE_SIZE := Vector2i(33, 33)
+## Flamme HD des drones, pointée vers la gauche, buse au bord droit. Sa
+## longueur varie selon une timeline déterministe, ancrée sur la tuyère.
+const GRABBER_FLAME_PATH := "res://assets/sprites/grabber_flamme.png"
+const GRABBER_FLAME_DRAW_SIZE := Vector2(24.0, 12.0)
+const GRABBER_FLAME_NOZZLE_X := 15.0
+const GRABBER_FLAME_CYCLE := 24.0
+## Décalage de phase par drone du niveau 3 et léger balancement de la flamme.
+const GRABBER_FLAME_PHASE_STEP := 0.37
+const GRABBER_FLAME_SWAY := 0.06
+const GRABBER_FLAME_SWAY_SPEED := 0.42
+const GRABBER_FLAME_KEYS := [
+	Vector2(0.0, 1.0), Vector2(4.0, 0.66), Vector2(8.0, 1.08),
+	Vector2(13.0, 0.54), Vector2(18.0, 0.94), Vector2(24.0, 1.0),
+]
 ## Pointe visible des mâchoires dans le PNG recadré (860 x 1107) : 402 px de
 ## l'axe. C'est la mesure qui fixe la tenue de la ressource au niveau 1.
 const GRABBER_JAW_TIP_X := 402.0
@@ -142,11 +163,8 @@ const GRABBER_JAW_TIP_X := 402.0
 ##
 ## À la différence de la pince du niveau 1 (qui sort puis revient) et des
 ## drones des niveaux 2-3 (qui se détachent entièrement), l'aimant reste
-## attaché au module : une tige le relie et il pivote vers la ressource qu'il
-## attire. `MAGNET_REACH_PIXELS` borne cette tige à une cellule de module, et
-## `MAGNET_ROD_WIDTH` donne son épaisseur à l'écran.
-const MAGNET_REACH_PIXELS := 52
-const MAGNET_ROD_WIDTH := 4.0
+## toujours fixe sur le module : il ne sort pas, ne pivote pas et n'est jamais
+## redessiné au bout d'une tige. Son rayon d'action attire les ressources.
 const MAGNET_OVERRIDES := {
 	4: "res://assets/sprites/magnet4.png",
 	5: "res://assets/sprites/magnet5.png",
@@ -292,9 +310,10 @@ const HD_TURRET_DENSE_MIN_PIXELS := 8
 ## `pivotX` déduit le pivot pour retrouver exactement ces deux valeurs.
 const HD_TURRET_VISIBLE_WIDTH := 60.0
 const HD_TURRET_MUZZLE := 46.0
-## Nouvelles armes 60/61/62 : trois paliers d'art fourni (niveaux 1-7, 8-14,
-## 15-20). Le chemin est déduit du préfixe ; le pivot reste calculé depuis
-## l'empreinte pour garder la bouche à `HD_TURRET_MUZZLE`.
+## Nouvelles armes 60/61/62 : trois paliers d'art HD (niveaux 1-7, 8-14,
+## 15-20) générés en vue de dessus (Gemini, 20 décembre 2026), fond vert
+## détouré et largeur 512 px. Le chemin est déduit du préfixe ; le pivot reste
+## calculé depuis l'empreinte pour garder la bouche à `HD_TURRET_MUZZLE`.
 const NEW_TURRET_SPECS := {
 	60: {"prefix": "railgun", "base": 37, "seed": 6100},
 	61: {"prefix": "scatter", "base": 37, "seed": 6101},
@@ -643,7 +662,7 @@ static func _alien_base_override_texture() -> Texture2D:
 
 static func _level_base_texture(level: int) -> Texture2D:
 	## Châssis fourni pour les niveaux 2 à 10 ; le niveau 1 garde base.png.
-	## Les modules fabriqués (type 50) montent au niveau 37 : faute d'art
+	## Les modules fabriqués (type 50) montent au niveau 38 : faute d'art
 	## au-delà de 10, ils gardent le châssis du niveau 10.
 	if level < BASE_LEVEL_MIN:
 		return _base_override_texture()
@@ -923,8 +942,10 @@ static func draw_layers(canvas, center: Vector2, layers: Array,
 		factor: float = 1.0, alpha: float = 1.0) -> void:
 	## Dessine les couches d'un module autour de `center` à l'échelle `factor`
 	## (offsets compris), même règle que Module.getNew : rotation -90° puis
-	## décalage de couche tourné. Utilisé par le hangar, l'atelier de craft et
-	## l'atelier d'inspection, pour qu'ils ne puissent pas diverger.
+	## décalage de couche tourné. Utilisé par le hangar, l'atelier de craft, la
+	## boutique et l'atelier d'inspection, pour qu'ils ne puissent pas diverger.
+	## Les couches sont statiques : les drones des grappins 2-3 n'ont aucune
+	## flamme au repos, la flamme n'existe qu'en vol (`GameView`).
 	for value in layers:
 		if typeof(value) != TYPE_DICTIONARY:
 			continue
@@ -1365,6 +1386,79 @@ static func grabber_wire() -> Texture2D:
 	return texture
 
 
+static func grabber_drone_art(level: int) -> Texture2D:
+	## Drone HD du GRABBER (niveaux 2-3), en cache. La taille logique reste
+	## 33 x 33 px pour que le hangar et le vol gardent les mêmes offsets et
+	## la même tenue de ressource que l'ancien Ship_droid_1.
+	if level < GRABBER_DRONE_LEVEL_MIN or level > GRABBER_DRONE_LEVEL_MAX:
+		return null
+	var key := "drone:%d" % level
+	if _grabber_textures.has(key):
+		return _grabber_textures[key] as Texture2D
+	var image := _override_image(GRABBER_DRONE_PATH % level, false, true)
+	var texture: Texture2D = null
+	if image != null and not image.is_empty():
+		texture = ImageTexture.create_from_image(image)
+		texture.set_meta("logical_size", Vector2(GRABBER_DRONE_TEXTURE_SIZE))
+	_grabber_textures[key] = texture
+	return texture
+
+
+static func grabber_flame_art() -> Texture2D:
+	## Flamme HD unique des drones 2-3. Le PNG est recadré sur son alpha :
+	## le bord droit est la buse, le bord gauche la pointe.
+	if _grabber_textures.has("flame"):
+		return _grabber_textures["flame"] as Texture2D
+	var image := _override_image(GRABBER_FLAME_PATH, true, true)
+	var texture: Texture2D = null
+	if image != null and not image.is_empty():
+		texture = ImageTexture.create_from_image(image)
+		texture.set_meta("logical_size", GRABBER_FLAME_DRAW_SIZE)
+	_grabber_textures["flame"] = texture
+	return texture
+
+
+static func grabber_uses_drone(level: int) -> bool:
+	## Vrai pour les GRABBER 2-3 : le drone se détache et vole avec sa flamme.
+	return level >= GRABBER_DRONE_LEVEL_MIN and level <= GRABBER_DRONE_LEVEL_MAX
+
+
+static func grabber_flame_scale_x(frame: float, phase: float = 0.0) -> float:
+	## Facteur de longueur de la flamme : cycle court et déterministe, décalé
+	## par `phase` (0..1) pour que deux drones du niveau 3 ne battent pas
+	## exactement en phase. Piloté par `state.time_frames`, jamais par l'horloge.
+	var local := fposmod(frame + phase * GRABBER_FLAME_CYCLE, GRABBER_FLAME_CYCLE)
+	for index in range(GRABBER_FLAME_KEYS.size() - 1):
+		var current: Vector2 = GRABBER_FLAME_KEYS[index]
+		var next: Vector2 = GRABBER_FLAME_KEYS[index + 1]
+		if local < next.x:
+			return lerpf(current.y, next.y, (local - current.x) / (next.x - current.x))
+	return float((GRABBER_FLAME_KEYS[GRABBER_FLAME_KEYS.size() - 1] as Vector2).y)
+
+
+static func grabber_flame_phase(slot: int) -> float:
+	## Décalage de phase d'un drone : le second drone du niveau 3 ne bat pas
+	## en même temps que le premier.
+	return float(slot) * GRABBER_FLAME_PHASE_STEP
+
+
+static func grabber_flame_pose(body_center: Vector2, heading: float,
+		frame: float, slot: int) -> Dictionary:
+	## Pose complète de la flamme d'un drone en vol : centre, rotation
+	## (léger balancement), échelle, ancre sur la tuyère et direction. Le
+	## centre du corps est celui du drone redessiné par `GameView` ; un drone
+	## au repos n'a pas de flamme.
+	var phase := grabber_flame_phase(slot)
+	var scale_x := grabber_flame_scale_x(frame, phase)
+	var direction := Vector2.RIGHT.rotated(heading)
+	var anchor := body_center - direction * GRABBER_FLAME_NOZZLE_X
+	var center := anchor - direction * (GRABBER_FLAME_DRAW_SIZE.x * scale_x * 0.5)
+	var sway := sin(frame * GRABBER_FLAME_SWAY_SPEED + phase * TAU) * GRABBER_FLAME_SWAY
+	return {"center": center, "rotation": heading + sway,
+		"scale": Vector2(scale_x, 1.0), "anchor": anchor,
+		"scale_x": scale_x, "direction": direction}
+
+
 static func grabber_draw_scale() -> Vector2:
 	## Hauteur visible de la pince : 50 px, comme la cellule du module. La
 	## pince ouverte et la pince fermée partagent cette échelle.
@@ -1376,11 +1470,15 @@ static func grabber_draw_scale() -> Vector2:
 
 static func grabber_claw_scale(level: int) -> Vector2:
 	## Échelle de l'art de la pince, identique au hangar et en jeu : la pince
-	## fournie du niveau 1 est réduite de moitié dans les deux vues.
-	var scale := grabber_draw_scale()
+	## fournie du niveau 1 est réduite de moitié dans les deux vues. Les drones
+	## HD 2-3 ont déjà une taille logique de 33 px : échelle 1. Ils étaient
+	## auparavant réduits par l'échelle de la pince (≈ 0,045), ce qui les
+	## rendait quasi invisibles en vol et pendant la prise d'un cristal.
 	if level == 1:
-		scale *= 0.5
-	return scale
+		return grabber_draw_scale() * 0.5
+	if grabber_uses_drone(level):
+		return Vector2.ONE
+	return grabber_draw_scale()
 
 
 static func magnet_art(level: int) -> Texture2D:
@@ -1777,26 +1875,34 @@ static func _add_rocket_child(layers: Array, rocket: Texture2D,
 
 
 static func _add_grabber(layers: Array, module: ShipModule) -> void:
-	# Au repos, le collecteur reste au module. En vol, GameView masque ces
-	# couches et le dessine à son extrémité : câble + pince au niveau 1,
-	# pince sans câble aux niveaux 2-3, aimant immobile aux niveaux 4-10.
+	# Les niveaux 1 à 3 sortent du module : GameView masque leurs couches
+	# statiques et les redessine à leur extrémité (câble + pince au niveau 1,
+	# pince sans câble aux niveaux 2-3). L'aimant des niveaux 4 à 20 reste
+	# toujours fixe sur le module : sa couche statique n'est jamais masquée.
 	# Le joueur n'a fourni que la pince DU NIVEAU 1 (grabberferme.png et sa
 	# variante ouverte) : elle ne doit remplacer que ce niveau. Les niveaux
-	# 2-3 gardent le drone `Ship_droid_1` du SWF (animation 107), et les
-	# niveaux 4-10 prennent leur aimant fourni (magnet4.png à magnet10.png).
+	# 2-3 utilisent leurs drones HD `grabber2.png` et `grabber3.png`, et les
+	# niveaux 4 à 20 leur aimant fourni (magnet4.png à magnet10.png, aimant
+	# du niveau 10 réutilisé jusqu'au niveau 20).
 	if module.level != 1:
-		if module.level >= 4:
+		if uses_magnet(module.level):
 			var magnet := magnet_art(module.level)
 			if magnet != null:
 				_add(layers, magnet, Vector2.ZERO, 0.0, magnet_draw_scale(module.level),
 					false, true)
 			return
-		# Taker2 niveaux 2-3 : une pince au niveau 2, deux au niveau 3.
-		if module.level == 3:
-			_add(layers, texture(107, 0), Vector2(-6, 9), 0.0, Vector2.ONE, false, true)
-			_add(layers, texture(107, 0), Vector2(6, -9), 0.0, Vector2.ONE, false, true)
-		else:
-			_add(layers, texture(107, 0), Vector2.ZERO, 0.0, Vector2.ONE, false, true)
+		# Taker2 niveaux 2-3 : un drone HD au niveau 2, deux au niveau 3.
+		# Les drones au repos n'ont aucune flamme : ni dans les couches
+		# statiques (hangar, boutique, atelier, lab), ni en jeu quand ils
+		# sont sur le module. `GameView` ne dessine la flamme que lorsque le
+		# drone sort, transporte ou revient.
+		var drone := grabber_drone_art(module.level)
+		if drone == null:
+			return
+		var offsets := grabber_claw_offsets(module.level)
+		for slot in range(offsets.size()):
+			_add(layers, drone, offsets[slot] as Vector2, 0.0, Vector2.ONE,
+				false, true, false, false, slot)
 		return
 	var art := grabber_art(true)
 	if art == null:
@@ -1816,7 +1922,8 @@ static func _add_grabber(layers: Array, module: ShipModule) -> void:
 static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO,
 		rotation: float = 0.0, scale: Vector2 = Vector2.ONE,
 		weapon: bool = false, grabber: bool = false,
-		rocket: bool = false, button: bool = false) -> void:
+		rocket: bool = false, button: bool = false,
+		grabber_slot: int = -1) -> void:
 	if value == null:
 		return
 	# L'échelle reste celle des données ; les renderers appliquent
@@ -1829,6 +1936,8 @@ static func _add(layers: Array, value: Texture2D, offset: Vector2 = Vector2.ZERO
 		layer["rocket"] = true
 	if button:
 		layer["button"] = true
+	if grabber_slot >= 0:
+		layer["grabber_slot"] = grabber_slot
 	layers.append(layer)
 
 

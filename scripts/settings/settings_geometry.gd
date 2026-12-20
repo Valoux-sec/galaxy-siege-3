@@ -45,6 +45,13 @@ const CONFIRM_TITLE_SIZE := 18
 const CONFIRM_TEXT_SIZE := 11
 const CONFIRM_LABEL_DY := 21
 const CONFIRM_LABEL_SIZE := 11
+## Export/import de sauvegarde : deux boutons discrets sous la rangée
+## d'origine et une ligne de statut au-dessus de Continuer.
+const EXPORT_IMPORT_LABEL_SIZE := 11
+const STATUS_WIDTH := 500.0
+const STATUS_SIZE := 10
+const STATUS_OK_COLOR := Color(0.55, 0.96, 0.72, 0.96)
+const STATUS_ERROR_COLOR := Color(1.0, 0.58, 0.44, 0.96)
 
 
 # --- Accès à la géométrie (JSON) -------------------------------------------------
@@ -71,6 +78,18 @@ static func continue_rect() -> Rect2:
 
 static func lang_rect() -> Rect2:
 	return UIGeometry.rect("settings", "LANG_RECT")
+
+
+static func export_rect() -> Rect2:
+	return UIGeometry.rect("settings", "EXPORT_RECT")
+
+
+static func import_rect() -> Rect2:
+	return UIGeometry.rect("settings", "IMPORT_RECT")
+
+
+static func status_position() -> Vector2:
+	return UIGeometry.vector("settings", "STATUS_POSITION")
 
 
 static func music_position() -> Vector2:

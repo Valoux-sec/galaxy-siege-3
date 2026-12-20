@@ -106,7 +106,7 @@ func _refresh_layout() -> void:
 	_offset = Vector2.ZERO
 	stage_size = base
 	if view_aspect > stage_aspect \
-			and view_aspect / stage_aspect <= StageLayout.max_horizontal_stretch():
+			and view_aspect / stage_aspect <= StageLayout.MAX_HORIZONTAL_STRETCH:
 		_scale = Vector2(view.x / base.x, view.y / base.y)
 	elif view_aspect > stage_aspect * StageLayout.MAX_HORIZONTAL_STRETCH:
 		var scale_y := view.y / base.y

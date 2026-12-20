@@ -8,6 +8,7 @@
 ## Pas de `class_name` (cache de l'éditeur absent d'un export).
 
 const GEOMETRY := preload("res://scripts/craft/craft_geometry.gd")
+const FX := preload("res://scripts/ui/screen_fx.gd")
 
 
 static func draw(overlay, state: ShipState, preview: ShipModule,
@@ -18,7 +19,12 @@ static func draw(overlay, state: ShipState, preview: ShipModule,
 		right_offset: Vector2 = Vector2.ZERO,
 		hover_rect: Rect2 = Rect2(),
 		focus_key: String = "", focus_rect: Rect2 = Rect2(),
-		show_focus: bool = false) -> void:
+		show_focus: bool = false,
+		comparison: Dictionary = {}, confirm_open: bool = false,
+		confirm_focus: String = "", confirm_hover: String = "",
+		confirm_title: String = "", confirm_text: String = "",
+		craft_fx_timer: float = 0.0,
+		stage_size: Vector2 = Vector2(App.STAGE_SIZE)) -> void:
 	## Point d'entrée unique appelé par `CraftOverlay._draw()`.
 	## Toutes les valeurs affichées sont calculées par l'overlay (règles de
 	## l'original) et passées ici : le skin ne recalcule rien.
@@ -29,11 +35,29 @@ static func draw(overlay, state: ShipState, preview: ShipModule,
 	_draw_allocation_counts(overlay, allocated_values, layout_offset)
 	_draw_engineers(overlay, state, engineers_used, alert_timer, layout_offset)
 	_draw_message(overlay, error_text, layout_offset)
-	_draw_description(overlay, state, preview, layout_offset)
+	_draw_description(overlay, state, preview, layout_offset, comparison)
 	_draw_fly_texts(overlay, fly_texts)
-	_draw_hover(overlay, hover_key, hover_rect)
-	if show_focus and not focus_key.is_empty():
-		_draw_focus(overlay, focus_key, focus_rect)
+	_draw_craft_fx(overlay, layout_offset, craft_fx_timer)
+	if confirm_open:
+		## Dialogue modal au-dessus de tout l'atelier : l'aperçu reste lisible
+		## derrière le voile sombre.
+		FX.draw_confirm(overlay, stage_size, confirm_title, confirm_text,
+			confirm_focus, confirm_hover, GEOMETRY.FOCUS_COLOR)
+	else:
+		_draw_hover(overlay, hover_key, hover_rect)
+		if show_focus and not focus_key.is_empty():
+			_draw_focus(overlay, focus_key, focus_rect)
+
+
+static func _draw_craft_fx(overlay, layout_offset: Vector2, timer: float) -> void:
+	## Éclats de réussite autour de l'aperçu : nuls hors fabrication.
+	if timer <= 0.0:
+		return
+	var progress := clampf(1.0 - timer / GEOMETRY.CRAFT_FX_DURATION, 0.0, 1.0)
+	if progress <= 0.0 or progress >= 1.0:
+		return
+	FX.draw_burst(overlay, GEOMETRY.preview_position() + layout_offset,
+		progress, GEOMETRY.FLY_OK, 88.0, 10, 2.0)
 
 
 static func preview_range_radius(range_value: float) -> float:
@@ -171,7 +195,7 @@ static func description_lines(preview: ShipModule) -> Array:
 
 
 static func _draw_description(overlay, state: ShipState, preview: ShipModule,
-		layout_offset: Vector2 = Vector2.ZERO) -> void:
+		layout_offset: Vector2 = Vector2.ZERO, comparison: Dictionary = {}) -> void:
 	if preview == null:
 		return
 	var panel := HangarAssets.texture(GEOMETRY.DESC_PANEL_TEXTURE)
@@ -202,11 +226,41 @@ static func _draw_description(overlay, state: ShipState, preview: ShipModule,
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.DESC_TITLE_WIDTH, GEOMETRY.DESC_TITLE_SIZE,
 		GEOMETRY.DESC_TITLE_COLOR)
 	var lines := description_lines(preview)
+	# Index des lignes de `description_lines` : prix, PV, dégâts, portée, recharge.
+	var delta_keys := ["", "HP", "damage", "range", "delay"]
 	for index in mini(lines.size(), GEOMETRY.DESC_LINES.size()):
 		var position: Vector2 = GEOMETRY.DESC_LINES[index] + layout_offset
-		overlay.draw_string(font_asset, position, str(lines[index]),
+		var line_text := str(lines[index])
+		overlay.draw_string(font_asset, position, line_text,
 			HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.DESC_LINE_WIDTH, GEOMETRY.DESC_LINE_SIZE,
 			GEOMETRY.DESC_TEXT_COLOR)
+		if comparison.is_empty() or index <= 0 or index >= delta_keys.size():
+			continue
+		var delta_key := str(delta_keys[index])
+		if not comparison.has(delta_key):
+			continue
+		var delta_value := float(comparison[delta_key])
+		var delta_text := ""
+		var better := delta_value > 0.0
+		if delta_key == "delay":
+			delta_text = " (%+.2f s)" % (delta_value / 60.0)
+			better = delta_value < 0.0
+		else:
+			delta_text = " (%+d)" % int(delta_value)
+		var line_width := font_asset.get_string_size(line_text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, GEOMETRY.DESC_LINE_SIZE).x
+		var delta_size := GEOMETRY.DESC_LINE_SIZE
+		while delta_size > 7 and line_width + font_asset.get_string_size(delta_text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, delta_size).x > GEOMETRY.DESC_LINE_WIDTH:
+			delta_size -= 1
+		var delta_width := font_asset.get_string_size(delta_text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, delta_size).x
+		if line_width + delta_width > GEOMETRY.DESC_LINE_WIDTH + 0.01:
+			continue
+		var delta_color := FX.delta_color(better)
+		overlay.draw_string(font_asset, Vector2(position.x + line_width + 2.0, position.y),
+			delta_text, HORIZONTAL_ALIGNMENT_LEFT, delta_width + 1.0, delta_size,
+			delta_color)
 
 
 static func _draw_hover(overlay, hover_key: String,

@@ -47,7 +47,7 @@ static func hangar_badges(state: ShipState, shop_seen: Array = []) -> Dictionary
 static func tutorial_steps(stage: String, lab_visible: bool) -> Array:
 	if stage == "hangar":
 		var steps: Array = [
-			{"id": "hangar_module", "screen": "hangar", "title_key": "UX_TUT_HANGAR_MODULE_TITLE", "text_key": "UX_TUT_HANGAR_MODULE_TEXT", "rect": "grid", "icon": "crew"},
+			{"id": "hangar_module", "screen": "hangar", "title_key": "UX_TUT_HANGAR_MODULE_TITLE", "text_key": "UX_TUT_HANGAR_MODULE_TEXT", "rect": "store", "icon": "crew"},
 			{"id": "hangar_upgrade", "screen": "hangar", "title_key": "UX_TUT_HANGAR_UPGRADE_TITLE", "text_key": "UX_TUT_HANGAR_UPGRADE_TEXT", "rect": "ship_upgrade", "icon": "rocket"},
 			{"id": "hangar_map", "screen": "hangar", "title_key": "UX_TUT_HANGAR_MAP_TITLE", "text_key": "UX_TUT_HANGAR_MAP_TEXT", "rect": "map", "icon": "map"},
 			{"id": "hangar_shop", "screen": "hangar", "title_key": "UX_TUT_HANGAR_SHOP_TITLE", "text_key": "UX_TUT_HANGAR_SHOP_TEXT", "rect": "shop", "icon": "shop"},

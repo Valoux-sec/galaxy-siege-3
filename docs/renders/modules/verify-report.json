@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 48,
+  "checks": 59,
   "failures": [],
   "cases": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "case": "niveaux",
-      "checks": 18,
+      "checks": 21,
       "ok": true
     },
     {
@@ -22,6 +22,11 @@
     {
       "case": "interaction",
       "checks": 15,
+      "ok": true
+    },
+    {
+      "case": "vue complète",
+      "checks": 8,
       "ok": true
     }
   ]

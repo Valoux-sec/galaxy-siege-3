@@ -10,8 +10,8 @@ set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 2
 # Les textures HD composées à 8× rendent les suites les plus lourdes
-# (`--verify-enemies` 639 s, `--verify-game` 376 s) proches de dix minutes ;
-# 300 s les coupaient en plein calcul et faisaient échouer un code sain.
+# (`--verify-enemies`, `--verify-game`) longues ; le délai par défaut reste
+# 1200 s pour ne pas couper un calcul sain.
 TIMEOUT="${VERIFY_TIMEOUT:-1200}"
 
 # Les suites viennent des littéraux `"--verify-…"` de App._parse_args
@@ -28,7 +28,16 @@ if [ -z "$SUITES" ]; then
 	exit 2
 fi
 
-GODOT="${GODOT:-$(command -v godot || ls /c/Users/*/Downloads/Godot_v*-stable_win64.exe/Godot_v*-stable_win64_console.exe 2>/dev/null | head -1)}"
+if [ -z "${GODOT:-}" ]; then
+	if command -v godot >/dev/null 2>&1; then
+		GODOT="$(command -v godot)"
+	else
+		GODOT="$(ls "$ROOT"/tools/godot/Godot_v*-stable_win64_console.exe 2>/dev/null | head -1)"
+		if [ -z "$GODOT" ]; then
+			GODOT="$(ls /c/Users/*/Downloads/Godot_v*-stable_win64.exe/Godot_v*-stable_win64_console.exe 2>/dev/null | head -1)"
+		fi
+	fi
+fi
 if [ ! -x "$GODOT" ]; then
 	echo "Godot introuvable : exporte GODOT=/chemin/vers/godot" >&2
 	exit 2
@@ -105,6 +114,13 @@ echo
 echo "===== Cohérence documentaire ====="
 if ! python "$ROOT/tools/check_docs.py"; then
 	echo "ÉCHEC : la documentation ou le build ne sont pas cohérents." >&2
+	exit 1
+fi
+
+echo
+echo "===== Hygiène des exports ====="
+if ! python "$ROOT/tools/check_export_hygiene.py"; then
+	echo "ÉCHEC : hygiène des exports ou licences." >&2
 	exit 1
 fi
 

@@ -29,16 +29,27 @@ const GRABBER_FORTUNE := 0.5
 const GRABBER_EVERY := 2
 const REWARD_BASE := 16
 const REWARD_SPREAD := 8
-## Arme alien (ALIENGUN). Elle est possédée dès le profil de départ mais ne
-## compte PAS comme débloquée : ni une caisse qui la donnerait, ni la
-## proposition de fin de niveau ne doivent la traiter comme acquise.
+## Supplément de fin de campagne : +1 cristal par tranche de 4 niveaux à
+## partir du niveau 63 (index 0-based). Porte le total effectif des 128 niveaux
+## de 12 972 à 13 468 cristaux (+496, +3,8 %), sans changer les premiers
+## niveaux ni la formule d'origine documentée dans Data/levels.json.
+const REWARD_LATE_START := 63
+const REWARD_LATE_STEP := 4
+## Arme alien (ALIENGUN). Depuis l'équilibrage du 19 décembre 2026, elle suit
+## la règle commune des récompenses à partir du niveau 20 (`minLimit` 20) et
+## peut aussi sortir des caisses ; elle n'est plus débloquée par défaut.
 const ALIENGUN_TYPE := 35
 
 ## AwardRecord.as, dans l'ordre exact du tableau `all`, avec un équilibrage
 ## volontaire du grappin : le catalogue contient ses niveaux 1 à 20 et, à la
 ## première victoire d'un niveau sur deux, `auto_unlock_grabber` débloque le
 ## niveau suivant sans consommer une des deux propositions aléatoires.
-## Les nouvelles armes 60/61/62 apparaissent tard (minLimit 60/80/100).
+## Équilibrage du 19 décembre 2026 : l'ALIENGUN (35), auparavant absent de
+## toutes les sources de déblocage, rejoint les récompenses à partir du
+## niveau 20 ; les nouvelles armes 60/61/62 apparaissent tard (minLimit
+## 60/80/100) ; le NUKE (55), dont le niveau 3 (prix 600 dans le catalogue et
+## `ModuleCatalog.MAX_LEVELS`) n'était atteignable par aucune source, passe à
+## maxLevel 3.
 const AWARDS := [
 	{"type": 5, "maxLevel": 20, "minLimit": 0, "fortune": 0.5},
 	{"type": GRABBER_TYPE, "maxLevel": GRABBER_MAX_LEVEL, "minLimit": 0,
@@ -48,9 +59,10 @@ const AWARDS := [
 	{"type": 30, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
 	{"type": 20, "maxLevel": 20, "minLimit": -2, "fortune": 1.0},
 	{"type": 40, "maxLevel": 20, "minLimit": 40, "fortune": 0.3},
-	{"type": 55, "maxLevel": 2, "minLimit": 9, "fortune": 0.1},
+	{"type": 55, "maxLevel": 3, "minLimit": 9, "fortune": 0.1},
 	{"type": 57, "maxLevel": 3, "minLimit": 7, "fortune": 0.1},
 	{"type": 56, "maxLevel": 1, "minLimit": 11, "fortune": 0.1},
+	{"type": ALIENGUN_TYPE, "maxLevel": 20, "minLimit": 20, "fortune": 0.75},
 	{"type": 60, "maxLevel": 20, "minLimit": 60, "fortune": 0.8},
 	{"type": 61, "maxLevel": 20, "minLimit": 80, "fortune": 0.7},
 	{"type": 62, "maxLevel": 20, "minLimit": 100, "fortune": 0.6},
@@ -100,9 +112,13 @@ static func level_reward(seed_value: int, level_x: int) -> int:
 	# Galaxy.genarateAward : 10 + Random.g() % 7 + niveau / 2 + niveau / 10.
 	# Équilibrage volontaire : environ 1,6× l'original, pour que le joueur
 	# puisse acheter les améliorations débloquées sans attendre plusieurs
-	# victoires (16 + g%8 + niveau + niveau/10).
+	# victoires (16 + g%8 + niveau + niveau/10). Le supplément tardif
+	# (REWARD_LATE_START/STEP) soutient l'économie des niveaux 64 à 128.
 	var rng := AS3Random.new(seed_value)
-	return REWARD_BASE + rng.g() % REWARD_SPREAD + level_x + int(level_x / 10.0)
+	var extra := maxi(0, level_x - REWARD_LATE_START)
+	var late_bonus := int(floor(float(extra) / float(REWARD_LATE_STEP)))
+	return REWARD_BASE + rng.g() % REWARD_SPREAD + level_x \
+		+ int(level_x / 10.0) + late_bonus
 
 
 static func max_unlocked(state, type_id: int) -> int:
@@ -122,9 +138,9 @@ static func max_owned(state, type_id: int) -> int:
 	## regarder les déblocages. Un module obtenu par une caisse est possédé :
 	## sans ce calcul, la proposition de fin de niveau reproposait le même
 	## niveau (« déjà débloqué » pour le joueur, inconnu du tableau des
-	## déblocages). Les armes aliens sont exclues : elles suivent leur propre
-	## règle et ne doivent jamais être considérées comme acquises.
-	if state == null or type_id == ALIENGUN_TYPE:
+	## déblocages). L'ALIENGUN suit désormais la règle commune depuis son
+	## ajout aux récompenses (niveau 20).
+	if state == null:
 		return 0
 	var result := 0
 	for module in state.modules.values():
@@ -207,18 +223,24 @@ static func award_candidates(state, level_number: int) -> Array:
 
 
 static func roll_award(state, level_number: int, exclude_type: int = -1) -> Dictionary:
-	## Tirage original : index = round((g % n / n)^2 * n), puis retrait.
-	## L'original peut produire un index hors tableau après arrondi ; on borne
-	## l'index au dernier élément au lieu de fabriquer un troisième recours.
+	## Tirage pondéré vers les petites fortunes, sans candidat inatteignable.
+	## L'original `round((g % n / n)^2 * n)` n'atteint jamais le dernier
+	## candidat (et saute plusieurs index hauts) : HEAL (56), dernier de la
+	## liste triée, n'était jamais proposé. On conserve un seul `rng.g()` par
+	## tirage, mais on étale le tirage sur n² valeurs avant la courbe
+	## quadratique : `floor((r / n²)^2 * n)`. L'index maximal est atteint et
+	## chaque candidat a une probabilité non nulle (les premiers restent
+	## favorisés).
 	var rng: AS3Random = state.award_rng
 	# AwardRecord construit et trie la liste une seule fois ; la boucle
 	# d'exclusion retire seulement l'élément déjà tiré.
 	var candidates := award_candidates(state, level_number)
 	while not candidates.is_empty():
 		var count := candidates.size()
-		var value := float(rng.g() % count) / float(count)
+		var slots := count * count
+		var value := float(rng.g() % slots) / float(slots)
 		value *= value
-		var index := clampi(int(round(value * count)), 0, count - 1)
+		var index := clampi(int(floor(value * float(count))), 0, count - 1)
 		var award: Dictionary = candidates[index]
 		candidates.remove_at(index)
 		if int(award["type"]) != exclude_type:

@@ -23,6 +23,7 @@ Vérifie :
   ANDROID/COMPARAISON, absence d'APK debug ;
 - si `GalaxySiege3.exe` est présent : taille et SHA-256 réels alignés dans
   RELEASE/WINDOWS/RECETTE, PCK embarqué sans script de test ni outil de dev ;
+- la référence de parité ShipStats / balance_matrix (tools/ship_parity.py) ;
 - le garde-fou visuel (tools/check_visual_guard.py).
 
 Le contrôle ne modifie aucun fichier.
@@ -34,6 +35,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import re
 import struct
 import sys
@@ -44,9 +46,11 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import balance_rules  # noqa: E402
 import check_counters as counters_tool  # noqa: E402
 import check_visual_guard as visual_guard  # noqa: E402
 import render_level_audit as level_audit_tool  # noqa: E402
+import ship_parity  # noqa: E402
 
 
 def read(relative: str) -> str:
@@ -263,7 +267,7 @@ def check_source_truth(errors: list[str]) -> None:
     progress = read("scripts/progression/progress_rules.gd")
     for needle in (
         "const GRABBER_MAX_LEVEL := 20",
-        '{"type": 55, "maxLevel": 2',
+        '{"type": 55, "maxLevel": 3',
         '{"type": 57, "maxLevel": 3',
         '{"type": 56, "maxLevel": 1',
     ):
@@ -364,7 +368,7 @@ def check_comparison_data(errors: list[str]) -> None:
     for needle in (
         "1–20 pour les modules standards et les nouvelles armes 60/61/62 et 1–38 pour le module fabriqué 50",
         "grappin `25`, volontairement relevé de 3 à 20",
-        "3 pour `57`, 2 pour `55` et 1 pour `56`",
+        "3 pour `57` et `55`, 1 pour `56`",
     ):
         if needle not in comparison:
             errors.append(
@@ -381,17 +385,24 @@ def check_comparison_data(errors: list[str]) -> None:
     progress = read("scripts/progression/progress_rules.gd")
     grabber_type_match = re.search(r"const GRABBER_TYPE := (\d+)", progress)
     grabber_max_match = re.search(r"const GRABBER_MAX_LEVEL := (\d+)", progress)
-    if not grabber_type_match or not grabber_max_match:
-        errors.append("progress_rules.gd: constantes GRABBER_TYPE/GRABBER_MAX_LEVEL absentes")
+    aliengun_type_match = re.search(r"const ALIENGUN_TYPE := (\d+)", progress)
+    if not grabber_type_match or not grabber_max_match or not aliengun_type_match:
+        errors.append("progress_rules.gd: constantes GRABBER_TYPE/GRABBER_MAX_LEVEL/ALIENGUN_TYPE absentes")
     else:
         grabber_type = int(grabber_type_match.group(1))
         grabber_max = int(grabber_max_match.group(1))
+        aliengun_type = int(aliengun_type_match.group(1))
         source_caps: dict[int, int] = {}
         for match in re.finditer(
             r'\{"type": ([A-Z_]+|\d+), "maxLevel": ([A-Z_]+|\d+)', progress
         ):
             type_token, max_token = match.groups()
-            type_id = grabber_type if type_token == "GRABBER_TYPE" else int(type_token)
+            if type_token == "GRABBER_TYPE":
+                type_id = grabber_type
+            elif type_token == "ALIENGUN_TYPE":
+                type_id = aliengun_type
+            else:
+                type_id = int(type_token)
             max_value = grabber_max if max_token == "GRABBER_MAX_LEVEL" else int(max_token)
             source_caps[type_id] = max_value
         table_match = re.search(
@@ -493,6 +504,10 @@ def check_presets(errors: list[str]) -> list[str]:
         "scripts/game/game_render_golden.gd",
         "scripts/generators/generator_batch.gd",
         "scripts/menu/screen_layout_audit.gd",
+        "apk-work/*",
+        "apk2-work/*",
+        "space-arena-assets/*",
+        "GalaxySiege3.exe",
     }
     required = excluded_paths | dev_paths | required_extra
     for index, label in ((3, "Windows Desktop Release"), (4, "Android AAB Release")):
@@ -557,6 +572,42 @@ def check_presets(errors: list[str]) -> list[str]:
     return sorted(excluded_paths)
 
 
+def pck_entries(pck: bytes) -> tuple[list[tuple[str, int, int]], str]:
+    """Lit une fois la table du PCK Godot 4 : (nom, offset, taille).
+
+    Retourne aussi un message d'erreur si la table est tronquée, hors bornes
+    ou ne se termine pas exactement à la fin du PCK.
+    """
+    entries: list[tuple[str, int, int]] = []
+    try:
+        dir_offset = struct.unpack_from("<Q", pck, 32)[0]
+        if dir_offset + 4 > len(pck):
+            return entries, "table du PCK hors bornes"
+        entry_count = struct.unpack_from("<I", pck, dir_offset)[0]
+    except (struct.error, IndexError):
+        return entries, "table du PCK illisible"
+    if entry_count <= 0:
+        return entries, "table du PCK vide"
+    pos = dir_offset + 4
+    for _ in range(entry_count):
+        if pos + 4 > len(pck):
+            return entries, "table du PCK tronquée"
+        length = struct.unpack_from("<I", pck, pos)[0]
+        pos += 4
+        if length <= 0 or pos + length + 36 > len(pck):
+            return entries, "entrée du PCK tronquée"
+        name = pck[pos:pos + length].decode("utf-8", errors="replace").rstrip("\x00")
+        pos += length
+        offset, size = struct.unpack_from("<QQ", pck, pos)
+        pos += 36
+        if offset < 0 or size < 0 or offset + size > len(pck):
+            return entries, f"entrée du PCK hors bornes : {name}"
+        entries.append((name, offset, size))
+    if pos != len(pck):
+        return entries, f"table du PCK mal terminée ({len(pck) - pos} octets restants)"
+    return entries, ""
+
+
 def check_exe(errors: list[str], warnings: list[str]) -> None:
     exe = ROOT / "GalaxySiege3.exe"
     if not exe.is_file():
@@ -593,12 +644,11 @@ def check_exe(errors: list[str], warnings: list[str]) -> None:
             f"docs/audit/RELEASE.md (section courante): taille du PCK non alignée "
             f"({pck_size_text} o)"
         )
-    try:
-        dir_offset = struct.unpack_from("<Q", pck, 32)[0]
-        entry_count = struct.unpack_from("<I", pck, dir_offset)[0]
-    except (struct.error, IndexError):
-        entry_count = -1
-    if entry_count > 0:
+    entries, table_error = pck_entries(pck)
+    entry_count = len(entries) if not table_error else -1
+    if table_error:
+        errors.append(f"GalaxySiege3.exe: {table_error}")
+    else:
         entries_text = f"{entry_count:,}".replace(",", " ") + " entrées"
         if entries_text not in current_release:
             errors.append(
@@ -609,23 +659,39 @@ def check_exe(errors: list[str], warnings: list[str]) -> None:
             errors.append(
                 f"docs/audit/WINDOWS.md: nombre d'entrées PCK non aligné ({entries_text})"
             )
-    else:
-        errors.append("GalaxySiege3.exe: table du PCK illisible")
-    if b"scripts/main.gd" not in pck:
+    entry_names = [name for name, _, _ in entries]
+    if not table_error and not any(
+            name.startswith("scripts/main.gd") or name.startswith("scripts/main.gdc")
+            for name in entry_names):
         errors.append("GalaxySiege3.exe: scripts/main.gd absent du PCK")
-    for forbidden in (
-        b"_tests.gd",
-        b"scripts/audit/",
-        b"scripts/render/",
-        b"scripts/farm/farm_bench.gd",
-        b"scripts/game/game_renderer.gd",
-        b"scripts/game/game_render_golden.gd",
-        b"scripts/generators/generator_batch.gd",
-    ):
-        if forbidden in pck:
+    # Contrôle sur les entrées réelles du PCK : un texte de données peut citer
+    # un chemin d'outil (par exemple la note de Data/levels.json) sans que
+    # l'outil soit embarqué.
+    forbidden_markers = (
+        "_tests.gd",
+        "scripts/audit/",
+        "scripts/render/",
+        "scripts/farm/farm_bench.gd",
+        "scripts/game/game_renderer.gd",
+        "scripts/game/game_render_golden.gd",
+        "scripts/generators/generator_batch.gd",
+    )
+    for forbidden in forbidden_markers:
+        if any(forbidden in name for name in entry_names):
             errors.append(
-                f"GalaxySiege3.exe: contenu interdit dans le PCK : {forbidden.decode()}"
+                f"GalaxySiege3.exe: entrée interdite dans le PCK : {forbidden}"
             )
+    # Filet de sécurité sur le contenu des scripts et scènes compilés inclus,
+    # sans scanner les données JSON ni les notices qui peuvent citer un outil.
+    for name, offset, size in entries:
+        if not name.endswith((".gdc", ".gd", ".gd.remap", ".tscn", ".scn", ".tscn.remap")):
+            continue
+        blob = pck[offset:offset + size]
+        for forbidden in forbidden_markers:
+            if forbidden.encode("utf-8") in blob:
+                errors.append(
+                    f"GalaxySiege3.exe: marqueur interdit dans {name} : {forbidden}"
+                )
 
 
 def check_android(errors: list[str]) -> None:
@@ -808,6 +874,120 @@ def check_android(errors: list[str]) -> None:
             errors.append(f"docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md: mention périmée {pattern!r}")
 
 
+RUNTIME_SCALE_EPSILON = 0.001
+RUNTIME_ROLE_HP_MULTIPLIERS = {"fast": 0.8, "ranged": 0.9,
+                               "support": 1.25, "tank": 1.6}
+
+
+def runtime_enemy_hp(base_hp: int, scale: float, role: str) -> int:
+    hp = int(base_hp)
+    if abs(scale - 1.0) > RUNTIME_SCALE_EPSILON:
+        hp = max(1, math.ceil(hp * scale))
+    if role in RUNTIME_ROLE_HP_MULTIPLIERS:
+        hp = max(1, math.ceil(hp * RUNTIME_ROLE_HP_MULTIPLIERS[role]))
+    return hp
+
+
+def runtime_enemy_damage(base_damage: int, scale: float, role: str) -> int:
+    damage = int(base_damage)
+    if abs(scale - 1.0) > RUNTIME_SCALE_EPSILON and damage > 0:
+        damage = max(1, math.ceil(damage * scale))
+    if role == "fast":
+        damage = max(1, math.ceil(damage * 0.75))
+    elif role == "tank":
+        damage += max(1, math.ceil(damage * 0.35))
+    elif role == "ranged":
+        damage = max(1, damage)
+    elif role == "support":
+        damage = 0
+    return damage
+
+
+def runtime_enemy_delay(base_delay: int, role: str) -> int:
+    delay = max(1, int(base_delay))
+    if role == "tank":
+        delay = max(30, math.ceil(delay * 1.15))
+    elif role == "ranged":
+        delay = max(60, math.ceil(delay * 1.1))
+    return delay
+
+
+def runtime_boss_part_hp(base_hp: int, scale: float) -> int:
+    if abs(scale - 1.0) <= RUNTIME_SCALE_EPSILON:
+        return int(base_hp)
+    return max(1, math.ceil(base_hp * scale))
+
+
+def runtime_spy_count(seed_value: int, level_index: int) -> int:
+    """Nombre d'espions de EnemySystem._spawn_level_spies (AS3Random variante B)."""
+    if level_index <= 0:
+        return 0
+    state = (int(seed_value) + 0x5EED) & 0xFFFFFFFF
+    product = state * 1500130885 + 1645853339
+    unsigned = product & 0xFFFFFFFF
+    signed = unsigned if unsigned < 0x80000000 else unsigned - 0x100000000
+    state = (signed >> 6) & 0xFFFFFFFF
+    draw = int(state / 7493.0)
+    remaining = min(2.0, float(draw % level_index) / 15.0)
+    count = 0
+    while remaining > 0.0:
+        count += 1
+        remaining -= 1.0
+    return count
+
+
+def check_phase4_docs(sim_summary: dict, errors: list[str]) -> None:
+    """Vérifie que les synthèses manuelles reprennent les chiffres générés."""
+    def fr(value: object, digits: int = 2) -> str:
+        return f"{float(value or 0):.{digits}f}".replace(".", ",")
+
+    corrections = sim_summary.get("corrections") or []
+    hard = [c for c in corrections if "difficile" in (c.get("tags") or [])]
+    easy = [c for c in corrections if "facile" in (c.get("tags") or [])]
+    variation = [c for c in corrections if "variation" in (c.get("tags") or [])]
+    base = sim_summary.get("baselineStats") or {}
+    current = sim_summary.get("currentStats") or {}
+    base_triplet = "/".join(fr(base.get(key)) for key in ("min", "median", "max"))
+    current_triplet = "/".join(fr(current.get(key)) for key in ("min", "median", "max"))
+    dmax = f"D max {fr(base.get('max'))} → {fr(current.get('max'))}"
+    peak = max(hard, key=lambda c: float(c.get("baselineDifficulty") or 0), default=None)
+    peak_text = f"pic {peak['number']} à {fr(peak.get('baselineDifficulty'))}" if peak else "pic aucun"
+    total_count = len(corrections)
+    needles = {
+        "docs/audit/BALANCE.md": [
+            base_triplet, current_triplet, f"{total_count} overrides",
+            f"{len(hard)} niveaux difficiles", f"{len(easy)} niveaux faciles tardifs",
+            f"{len(variation)} variations",
+        ],
+        "docs/EXTENSION-ETUDE.md": [
+            f"D médian {fr(base.get('median'))}, max {fr(base.get('max'))}", peak_text,
+            f"{total_count} overrides ciblés", f"{len(hard)} niveaux difficiles",
+            f"{len(easy)} niveaux faciles tardifs", current_triplet,
+        ],
+        "docs/TECHNICAL.md": [
+            f"{total_count} corrections reproductibles",
+            f"{len(hard)} difficiles, {len(easy)} faciles tardifs, {len(variation)}", dmax,
+        ],
+        "docs/COMPARAISON-ORIGINAL-RECONSTRUCTION.md": [
+            f"{total_count} overrides reproductibles", f"{len(hard)} niveaux difficiles",
+            f"{len(easy)} niveaux tardifs à D < 0,20",
+            f"{len(variation)} répétitions d'archétypes triples",
+            f"{int(sim_summary.get('repetitivePairCount', 0))} paires résiduelles", dmax,
+            f"{total_count} corrections ciblées, {dmax}",
+        ],
+    }
+    for relative, required in needles.items():
+        path = ROOT / relative
+        if not path.is_file():
+            errors.append(f"{relative}: fichier absent")
+            continue
+        normalized = " ".join(read(relative).split())
+        for needle in required:
+            if " ".join(needle.split()) not in normalized:
+                errors.append(
+                    f"{relative}: valeur d'équilibrage absente ou périmée {needle!r}")
+
+
 def check_generated_reports(errors: list[str]) -> None:
     """Vérifie la fraîcheur et la cohérence des rapports d'équilibrage et de poids."""
     balance_json = ROOT / "docs" / "balance-matrix.json"
@@ -828,15 +1008,7 @@ def check_generated_reports(errors: list[str]) -> None:
         errors.append(f"rapports générés illisibles : {exc}")
         return
 
-    digest = hashlib.sha256()
-    for rel in ("docs/audit/levels.json", "Data/levels.json", "Data/modules.json",
-                "docs/module_stats.json", "scripts/progression/progress_rules.gd",
-                "scripts/ship/ship_stats.gd"):
-        digest.update(rel.encode("utf-8"))
-        digest.update(b"\0")
-        digest.update((ROOT / rel).read_bytes())
-        digest.update(b"\0")
-    balance_fp = digest.hexdigest()[:16]
+    balance_fp = balance_rules.source_fingerprint()
     if balance.get("sourceFingerprint") != balance_fp:
         errors.append("docs/BALANCE-MATRIX.md : rapport périmé (relancer tools/balance_matrix.py)")
     if balance_fp not in balance_md.read_text(encoding="utf-8"):
@@ -849,6 +1021,182 @@ def check_generated_reports(errors: list[str]) -> None:
         rows = list(csv.DictReader(handle))
     if len(rows) != int(balance.get("levelCount", -1)):
         errors.append(f"docs/balance-matrix.csv : {len(rows)} lignes au lieu de {balance.get('levelCount')}")
+    sim_path = ROOT / "docs" / "balance-simulations.json"
+    if not sim_path.is_file():
+        errors.append("docs/balance-simulations.json : fichier absent")
+    else:
+        try:
+            sim = json.loads(sim_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            errors.append(f"docs/balance-simulations.json : illisible ({exc})")
+            sim = {}
+        sim_levels = sim.get("levels") or []
+        sim_ids = {str(item.get("id")) for item in sim.get("strategies") or []}
+        if not sim.get("ok") or sim.get("errors"):
+            errors.append("docs/balance-simulations.json : simulation en échec")
+        if len(sim_levels) != 128:
+            errors.append(
+                f"docs/balance-simulations.json : {len(sim_levels)} niveaux au lieu de 128")
+        if len(sim_ids) != 4 or len(sim.get("strategies") or []) != 4:
+            errors.append("docs/balance-simulations.json : 4 stratégies attendues")
+        for item in sim_levels:
+            for key in ("strategies", "baselineStrategies"):
+                if not isinstance(item.get(key), dict):
+                    errors.append(
+                        f"docs/balance-simulations.json : {key} absent au niveau {item.get('level')}")
+                    continue
+                if set(item[key]) != sim_ids:
+                    errors.append(
+                        f"docs/balance-simulations.json : stratégies incomplètes au niveau {item.get('level')}")
+        sim_summary = balance.get("simulation") or {}
+        for key in ("tooHardBefore", "tooHardAfter", "tooEasyBefore",
+                    "tooEasyAfter", "repetitiveGroups", "repetitivePairs",
+                    "repetitivePairCount", "corrections", "levels"):
+            if key not in sim_summary:
+                errors.append(f"docs/balance-matrix.json : simulation.{key} absent")
+        if len(sim_summary.get("levels") or []) != 128:
+            errors.append("docs/balance-matrix.json : simulation.levels incomplet")
+        thresholds = sim_summary.get("thresholds") or {}
+        if (float(thresholds.get("hard", -1)) != balance_rules.SIM_HARD_THRESHOLD
+                or float(thresholds.get("easy", -1)) != balance_rules.SIM_EASY_THRESHOLD
+                or int(thresholds.get("lateStartLevel", -1)) != balance_rules.SIM_LATE_START):
+            errors.append("docs/balance-matrix.json : seuils de simulation désynchronisés de balance_rules.py")
+        if sim:
+            expected_triples, expected_pairs = balance_rules.repetition_groups(sim)
+            if len(sim_summary.get("repetitiveGroups") or []) != len(expected_triples):
+                errors.append("docs/balance-matrix.json : groupes répétitifs triples incohérents")
+            if int(sim_summary.get("repetitivePairCount", -1)) != len(expected_pairs):
+                errors.append("docs/balance-matrix.json : paires répétitives résiduelles incohérentes")
+            for item in sim_levels:
+                level_index = int(item.get("level", 0))
+                enemy = float(item.get("enemyHp", 0.0))
+                boss = float(item.get("bossHp", 0.0))
+                total = float(item.get("totalHp", 0.0))
+                if abs(enemy + boss - total) > 0.011:
+                    errors.append(
+                        f"docs/balance-simulations.json : totalHp != enemyHp + bossHp au niveau {level_index}")
+                scales = item.get("balanceScales") or {}
+                enemy_scale = float(scales.get("enemyHp", 1.0))
+                damage_scale = float(scales.get("enemyDamage", 1.0))
+                units = item.get("enemyUnits")
+                if not isinstance(units, list) or not units:
+                    errors.append(
+                        f"docs/balance-simulations.json : enemyUnits absent au niveau {level_index}")
+                else:
+                    expected_base = 0
+                    expected_enemy_total = 0
+                    units_bad = False
+                    for unit in units:
+                        if not isinstance(unit, dict):
+                            units_bad = True
+                            continue
+                        role = str(unit.get("role", "plain"))
+                        count = int(unit.get("count", 0))
+                        base_hp = int(unit.get("baseHp", 0))
+                        base_damage = int(unit.get("baseDamage", 0))
+                        expected_hp = runtime_enemy_hp(base_hp, enemy_scale, role)
+                        expected_base_hp = runtime_enemy_hp(base_hp, 1.0, role)
+                        expected_damage = runtime_enemy_damage(
+                            base_damage, damage_scale, role)
+                        expected_delay = runtime_enemy_delay(
+                            int(unit.get("baseDelay", 0)), role)
+                        if (int(unit.get("hp", -1)) != expected_hp
+                                or int(unit.get("damage", -1)) != expected_damage
+                                or int(unit.get("delay", -1)) != expected_delay):
+                            units_bad = True
+                        expected_base += count * expected_base_hp
+                        expected_enemy_total += count * expected_hp
+                    expected_spies = runtime_spy_count(
+                        int(item.get("seed", 0)), level_index)
+                    if int(item.get("setupSpies", -1)) != expected_spies:
+                        errors.append(
+                            f"docs/balance-simulations.json : setupSpies incohérent au niveau {level_index}")
+                    spy_hp = expected_spies * (5 + level_index // 2)
+                    expected_base += spy_hp
+                    expected_enemy_total += spy_hp
+                    if units_bad:
+                        errors.append(
+                            f"docs/balance-simulations.json : unités runtime incohérentes au niveau {level_index}")
+                    if abs(float(item.get("baseEnemyHp", 0.0)) - round(expected_base, 2)) > 0.011:
+                        errors.append(
+                            f"docs/balance-simulations.json : baseEnemyHp incohérent au niveau {level_index}")
+                    if abs(enemy - round(expected_enemy_total, 2)) > 0.011:
+                        errors.append(
+                            f"docs/balance-simulations.json : enemyHp ceil() par ennemi incohérent au niveau {level_index}")
+                part_hps = item.get("bossPartHpBase")
+                if not isinstance(part_hps, list) or len(part_hps) != int(item.get("bossParts", -1)):
+                    errors.append(
+                        f"docs/balance-simulations.json : bossPartHpBase incohérent au niveau {level_index}")
+                else:
+                    base_parts = sum(int(hp) for hp in part_hps)
+                    boss_scale = float(scales.get("bossHp", 1.0))
+                    scaled_parts = 0
+                    for hp_value in part_hps:
+                        scaled_parts += runtime_boss_part_hp(int(hp_value), boss_scale)
+                    if abs(float(item.get("bossPartsHp", 0.0)) - base_parts) > 0.011:
+                        errors.append(
+                            f"docs/balance-simulations.json : bossPartsHp incohérent au niveau {level_index}")
+                    if abs(float(item.get("bossPartsHpScaled", 0.0)) - scaled_parts) > 0.011:
+                        errors.append(
+                            f"docs/balance-simulations.json : bossPartsHpScaled ceil() par partie incohérent au niveau {level_index}")
+                    expected_boss = round(scaled_parts + float(item.get("heartHp", 0.0)), 2)
+                    if abs(boss - expected_boss) > 0.011:
+                        errors.append(
+                            f"docs/balance-simulations.json : bossHp incohérent au niveau {level_index}")
+        if sim_summary.get("unresolvedRepetitive"):
+            errors.append(
+                "docs/balance-matrix.json : répétitions non traitées "
+                + str(sim_summary.get("unresolvedRepetitive")))
+        if sim_summary.get("tooHardAfter") or sim_summary.get("tooEasyAfter"):
+            errors.append(
+                "docs/balance-matrix.json : extrêmes simulés non corrigés "
+                f"(difficiles {sim_summary.get('tooHardAfter')}, faciles {sim_summary.get('tooEasyAfter')})")
+        try:
+            levels_data = json.loads((ROOT / "Data" / "levels.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            levels_data = {}
+        overrides = (levels_data.get("balance") or {}).get("overrides") or {}
+        if sim and overrides != balance_rules.compute_overrides(sim):
+            errors.append(
+                "Data/levels.json : overrides non reproductibles (relancer tools/balance_overrides.py --write)")
+        sim_by_level = {int(item.get("level", -1)): item for item in sim_levels}
+        valid_tags = set(balance_rules.VALID_TAGS)
+        allowed_keys = set(balance_rules.ALLOWED_OVERRIDE_KEYS)
+        for key, override in overrides.items():
+            try:
+                index = int(key)
+            except (TypeError, ValueError):
+                errors.append(f"Data/levels.json : index d'override invalide {key!r}")
+                continue
+            if index < 0 or index >= 128:
+                errors.append(f"Data/levels.json : override hors plage {index}")
+                continue
+            unknown = sorted(set(override) - allowed_keys)
+            if unknown:
+                errors.append(
+                    f"Data/levels.json : clés d'override inconnues au niveau {index + 1} : {unknown}")
+            for scale_key in ("enemyHpScale", "enemyDamageScale", "bossHpScale"):
+                value = override.get(scale_key, 1.0)
+                if not isinstance(value, (int, float)) or value < 0.25 or value > 4.0:
+                    errors.append(
+                        f"Data/levels.json : {scale_key} hors bornes au niveau {index + 1}")
+            tags = override.get("tags") or []
+            if not tags or not set(tags).issubset(valid_tags):
+                errors.append(f"Data/levels.json : tags invalides au niveau {index + 1}")
+            item = sim_by_level.get(index) or {}
+            scales = item.get("balanceScales") or {}
+            scale_keys = (("enemyHp", "enemyHpScale", "PV ennemis"),
+                          ("bossHp", "bossHpScale", "PV boss"),
+                          ("enemyDamage", "enemyDamageScale", "dégâts"))
+            for sim_key, override_key, label in scale_keys:
+                if abs(float(scales.get(sim_key, 1.0))
+                       - float(override.get(override_key, 1.0))) > 1e-6:
+                    errors.append(
+                        f"docs/balance-simulations.json : échelle {label} non appliquée au niveau {index + 1}")
+        if len(sim_summary.get("corrections") or []) != len(overrides):
+            errors.append(
+                "docs/balance-matrix.json : table des corrections incohérente avec Data/levels.json")
+        check_phase4_docs(sim_summary, errors)
 
     digest = hashlib.sha256()
     asset_files = []
@@ -910,13 +1258,14 @@ def main() -> int:
     check_android(errors)
     check_exe(errors, warnings)
     check_generated_reports(errors)
+    ship_parity.check(errors)
 
     require("docs/audit/RELEASE.md", [
         total_text, "NotSigned", "2 instances ObjectDB", "exclusions",
     ], errors)
     require("docs/audit/WINDOWS.md", [total_text, "ObjectDB"], errors)
     require("docs/audit/RECETTE.md", [
-        "15 décembre 2026", "session humaine NON exécutée",
+        "20 décembre 2026", "session humaine NON exécutée",
         "en attente de session humaine", "Non joué", total_text,
     ], errors)
     require("docs/audit/BALANCE.md", [total_text, "ObjectDB"], errors)

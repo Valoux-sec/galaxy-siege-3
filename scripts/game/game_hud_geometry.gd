@@ -162,16 +162,19 @@ const END_TITLE_COLOR := Color(0.61, 0.81, 1.0, 1.0)
 ## Contour proche du `borderAlpha` 0.41 du champ d'origine.
 const END_TITLE_OUTLINE_SIZE := 2
 const END_TITLE_OUTLINE_COLOR := Color(0.02, 0.05, 0.09, 0.55)
-## Les stats tiennent en trois lignes au-dessus des slots : deux lignes
-## groupées puis l'état de la récompense. Elles s'arrêtent avant les modules.
-const END_SECTOR_POSITION := Vector2(260, 170)
+## Rapport de combat compact au-dessus des slots : six lignes de 9 px
+## (dégâts, tirs, arme, objectifs, modules, cristaux) espacées de 12 px
+## pour s'arrêter avant la zone cliquable des cartes (haut y = 220). Le
+## bandeau de secteur porte le temps et le record personnel ; le statut
+## (grappin débloqué ou cœur détruit) partage la ligne de consigne.
+const END_SECTOR_POSITION := Vector2(260, 138)
 const END_SECTOR_WIDTH := 300.0
 const END_SECTOR_SIZE := 11
 const END_SECTOR_COLOR := Color(0.65, 0.78, 0.88, 0.9)
-const END_LINES_POSITION := Vector2(260, 198)
-const END_LINES_STEP := 17
+const END_LINES_POSITION := Vector2(260, 152)
+const END_LINES_STEP := 12
 const END_LINES_WIDTH := 300.0
-const END_LINES_SIZE := 11
+const END_LINES_SIZE := 9
 const END_LINES_COLOR := Color(0.82, 0.9, 0.95, 0.92)
 const END_PICK_POSITION := Vector2(252, 306)
 const END_PICK_WIDTH := 316.0
@@ -182,6 +185,20 @@ const END_ERROR_WIDTH := 316.0
 const END_ERROR_SIZE := 9
 const END_ERROR_COLOR := Color(1.0, 0.62, 0.45, 0.9)
 
+## Panneau de fin de campagne refondu (820 x 480) : grande fenêtre lisible,
+## colonne statistiques à gauche, récompenses et cartes d'amélioration à
+## droite, bouton de confirmation en pied. La Faille garde son propre cadre
+## (`GameUI.WIN_PANEL_RECT` et `GEOMETRY.win_ok_rect`).
+const WIN_END_PANEL_RECT := Rect2(24.0, 12.0, 772.0, 456.0)
+const WIN_END_CONFIRM_RECT := Rect2(230.0, 412.0, 360.0, 50.0)
+const WIN_END_HEADER_HEIGHT := 56.0
+const WIN_END_FOOTER_HEIGHT := 60.0
+const WIN_END_COLUMN_GAP := 12.0
+const WIN_END_LEFT_RATIO := 0.576
+const WIN_END_SECTION_SIZE := 8
+const WIN_END_TILE_HEIGHT := 46.0
+const WIN_END_OBJECTIVE_HEIGHT := 44.0
+const WIN_END_CARD_HEIGHT := 80.0
 ## Panneau de fin à coins vifs : fond, bandeau de titre, bande basse et cadre
 ## partagés par la campagne, la Faille et l'aperçu de l'éditeur.
 const END_PANEL_FILL := Color(0.04, 0.075, 0.095, 0.97)
@@ -335,8 +352,26 @@ static func reward_btn_rect(at: Vector2) -> Rect2:
 static func win_slot(index: int) -> Dictionary:
 	var positions := [
 		{"module": win_module_left_pos(), "arrow": win_arrow_left_pos(),
-		"highlight": win_highlight_left_pos(), "button": win_reward_btn_left()},
+			"highlight": win_highlight_left_pos(), "button": win_reward_btn_left()},
 		{"module": win_module_right_pos(), "arrow": win_arrow_right_pos(),
-		"highlight": win_highlight_right_pos(), "button": win_reward_btn_right()},
+			"highlight": win_highlight_right_pos(), "button": win_reward_btn_right()},
 	]
 	return positions[index] if index >= 0 and index < positions.size() else {}
+
+
+## Bandeau d'environnement : petit encart en haut à gauche, hors du bandeau
+## de vague et du panneau d'alerte. Le pointeur d'objectif l'évite. Les
+## libellés viennent de `LevelEnvironment` (EN/FR/RU) et sont mesurés par
+## `--verify-game`. Aucune texture n'est ajoutée.
+const ENV_BADGE_RECT := Rect2(8, 8, 168, 30)
+const ENV_BADGE_ICON := Vector2(22, 23)
+const ENV_BADGE_TEXT_X := 36.0
+const ENV_BADGE_TEXT_WIDTH := 132.0
+const ENV_BADGE_NAME_SIZE := 10
+const ENV_BADGE_STATUS_SIZE := 8
+const ENV_INTRO_PANEL := Rect2(205, 42, 410, 26)
+const ENV_INTRO_POSITION := Vector2(212, 59)
+const ENV_INTRO_WIDTH := 396.0
+const ENV_INTRO_SIZE := 11
+const ENV_INTRO_MIN_SIZE := 8
+const ENV_INTRO_FADE_FRAMES := 36.0

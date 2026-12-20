@@ -40,25 +40,25 @@
       "description": "Lancement réel, vaisseau par défaut, niveau 1",
       "rendered": "docs\\renders\\game\\launch-default.png",
       "full": {
-        "meanAbs": 7.823,
-        "pctOver16": 16.28
+        "meanAbs": 46.999,
+        "pctOver16": 41.12
       },
       "hudZones": {
         "cristaux": {
-          "meanAbs": 42.305,
-          "pctOver16": 87.92
+          "meanAbs": 51.894,
+          "pctOver16": 94.14
         },
         "joystick": {
-          "meanAbs": 4.558,
-          "pctOver16": 6.69
+          "meanAbs": 120.142,
+          "pctOver16": 73.38
         },
         "retour": {
-          "meanAbs": 35.574,
-          "pctOver16": 51.24
+          "meanAbs": 116.892,
+          "pctOver16": 99.59
         },
         "carburant": {
-          "meanAbs": 28.92,
-          "pctOver16": 65.82
+          "meanAbs": 70.623,
+          "pctOver16": 89.78
         }
       },
       "phase": "playing",
@@ -85,25 +85,25 @@
       "description": "Vaisseau de démonstration au centre du niveau 1",
       "rendered": "docs\\renders\\game\\level1-start.png",
       "full": {
-        "meanAbs": 19.706,
-        "pctOver16": 43.4
+        "meanAbs": 48.222,
+        "pctOver16": 56.46
       },
       "hudZones": {
         "cristaux": {
-          "meanAbs": 45.555,
-          "pctOver16": 95.62
+          "meanAbs": 56.601,
+          "pctOver16": 98.2
         },
         "joystick": {
-          "meanAbs": 17.934,
-          "pctOver16": 52.06
+          "meanAbs": 122.258,
+          "pctOver16": 79.66
         },
         "retour": {
-          "meanAbs": 41.788,
-          "pctOver16": 77.78
+          "meanAbs": 115.217,
+          "pctOver16": 99.57
         },
         "carburant": {
-          "meanAbs": 32.925,
-          "pctOver16": 80.82
+          "meanAbs": 72.887,
+          "pctOver16": 91.33
         }
       },
       "phase": "playing",
@@ -130,25 +130,25 @@
       "description": "Combat : armes et cœur alien",
       "rendered": "docs\\renders\\game\\level1-combat.png",
       "full": {
-        "meanAbs": 25.321,
-        "pctOver16": 49.03
+        "meanAbs": 53.77,
+        "pctOver16": 60.8
       },
       "hudZones": {
         "cristaux": {
-          "meanAbs": 47.486,
-          "pctOver16": 97.24
+          "meanAbs": 58.463,
+          "pctOver16": 99.14
         },
         "joystick": {
-          "meanAbs": 33.346,
-          "pctOver16": 57.57
+          "meanAbs": 91.019,
+          "pctOver16": 75.68
         },
         "retour": {
-          "meanAbs": 40.051,
-          "pctOver16": 76.19
+          "meanAbs": 116.942,
+          "pctOver16": 99.57
         },
         "carburant": {
-          "meanAbs": 34.625,
-          "pctOver16": 81.9
+          "meanAbs": 74.156,
+          "pctOver16": 91.39
         }
       },
       "phase": "playing",
@@ -179,25 +179,25 @@
       "description": "Victoire : panneau de résultats",
       "rendered": "docs\\renders\\game\\victory.png",
       "full": {
-        "meanAbs": 36.033,
-        "pctOver16": 65.4
+        "meanAbs": 39.698,
+        "pctOver16": 67.9
       },
       "hudZones": {
         "cristaux": {
-          "meanAbs": 53.688,
-          "pctOver16": 95.57
+          "meanAbs": 55.02,
+          "pctOver16": 97.03
         },
         "joystick": {
-          "meanAbs": 58.854,
-          "pctOver16": 95.61
+          "meanAbs": 64.615,
+          "pctOver16": 96.77
         },
         "retour": {
-          "meanAbs": 85.49,
-          "pctOver16": 99.97
+          "meanAbs": 93.447,
+          "pctOver16": 100.0
         },
         "carburant": {
-          "meanAbs": 75.078,
-          "pctOver16": 92.19
+          "meanAbs": 79.105,
+          "pctOver16": 92.17
         }
       },
       "phase": "won",

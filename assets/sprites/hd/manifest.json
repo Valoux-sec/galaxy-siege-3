@@ -1,7 +1,7 @@
 {
  "generator": "tools/build_hd_enemy_assets.py + tools/build_background_planets.py",
- "source": "galaxy-siege-3.apk / assets/Executorandroid.swf ; planètes de fond redessinées localement",
- "note": "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. Pièces, membres et Pic_mapStar : ré-export vectoriel FFDec à 8x. Planètes de fond Space_p1/p2/p3 : même base redessinée en 3 palettes et variations (tools/build_background_planets.py, images 4x/8x). Les images HD se dessinent à la taille logique de la frame d'origine.",
+ "source": "galaxy-siege-3.apk / assets/Executorandroid.swf ; planètes de fond régénérées par IA (docs/art-sources)",
+ "note": "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. Pièces et membres : ré-export vectoriel FFDec à 8x. Planètes de fond Space_p1/p2/p3 : images originales générées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md), détourées et normalisées par tools/build_background_planets.py (images 4x/8x). Pic_mapStar : planètes régénérées par IA, cadrage normalisé (tools/build_ai_assets.py, docs/ART-INSPIRATION-APK.md). Les images HD se dessinent à la taille logique de la frame d'origine.",
  "records": {
   "texture:33": [
    {
@@ -703,11 +703,13 @@
      }
     ],
     "zoom": 4,
-    "sha256": "da0660173ec44033e896a4ff8740e31961cb740c0d20c3912915eedbf3433b49",
+    "sha256": "2050d037be175607331983190b732b7719a24ab8b0a431dd5e04a745c000f1d2",
     "size": [
      728,
      476
-    ]
+    ],
+    "source": "ia",
+    "note": "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 (prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images originales, aucun pixel repris des APK. Cadrage, taille et masque alpha normalisés par tools/build_background_planets.py."
    }
   ],
   "space:29": [
@@ -723,11 +725,13 @@
      }
     ],
     "zoom": 8,
-    "sha256": "2f2a359bdeb06571fc4e3319e7531eeea51b5d02d27068c6a850baf5706d7853",
+    "sha256": "706f3659f9a86775164cca4ee0bf8319af4471b563a714fba8e3ea4c2cc86e43",
     "size": [
      952,
      952
-    ]
+    ],
+    "source": "ia",
+    "note": "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 (prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images originales, aucun pixel repris des APK. Cadrage, taille et masque alpha normalisés par tools/build_background_planets.py."
    }
   ],
   "space:30": [
@@ -743,11 +747,13 @@
      }
     ],
     "zoom": 8,
-    "sha256": "f450d58386c43d7d0789300348625c93b558c70f6ebf65c57d9e84372b514e33",
+    "sha256": "0d202f9459473f642727084588ff71a5792660ef71c78f6bdf552e18d861c584",
     "size": [
      976,
      952
-    ]
+    ],
+    "source": "ia",
+    "note": "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 (prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images originales, aucun pixel repris des APK. Cadrage, taille et masque alpha normalisés par tools/build_background_planets.py."
    }
   ],
   "space:96": [
@@ -759,53 +765,61 @@
       "size": [
        499,
        499
-      ]
+      ],
+      "sha256": "99bca51b2b0173998cbe256721eae5b68ef296da36750fd0cd847265472bc0f7"
      },
      {
       "file": "2.png",
       "size": [
        499,
        499
-      ]
+      ],
+      "sha256": "5c73d17a749d9a638c4b4d5808bfa9ac3f49802d8744679776860988ac4f14b6"
      },
      {
       "file": "3.png",
       "size": [
        499,
        499
-      ]
+      ],
+      "sha256": "da3061126805bee3437ef9129f5d31021db3180bcd8e16812ff49c507706de52"
      },
      {
       "file": "4.png",
       "size": [
        499,
        499
-      ]
+      ],
+      "sha256": "b6d048a5485a3e36bf8fa2c0223e45b60ecb7d1d3e58f2d3fc4263ff82b8efcb"
      },
      {
       "file": "5.png",
       "size": [
        499,
        499
-      ]
+      ],
+      "sha256": "e227895d8f22b8286d81308c8696afdb59c978baa6b7241badea4e0bd0fcbe8f"
      },
      {
       "file": "6.png",
       "size": [
        499,
        499
-      ]
+      ],
+      "sha256": "2999dd2af0d5d26432fa682282240befde10734d60f5a1aab2f3b7838381ec65"
      },
      {
       "file": "7.png",
       "size": [
        499,
        499
-      ]
+      ],
+      "sha256": "f644f55dcb311899e726365d1427a8cfc95e4ca22231ffbade46761bf2b34522"
      }
     ],
     "zoom": 8,
-    "sha256": "5c6517292c331d3a9b07fac4aa21ef0f8bcc129290d3d73b81c647c9c3cfab7b"
+    "source": "ia",
+    "note": "Planètes Pic_mapStar 1 à 7 régénérées par IA le 19 décembre 2026 (prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images originales, aucun pixel repris des APK. Cadrage, taille et masque circulaire normalisés par tools/build_ai_assets.py."
    }
   ]
  }

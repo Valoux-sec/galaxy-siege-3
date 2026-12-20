@@ -28,7 +28,7 @@ const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
 
 static var BACK_RECT := GEOMETRY.back_rect()
 static var PAUSE_RECT := GEOMETRY.pause_rect()
-static var WIN_OK_RECT := GEOMETRY.win_ok_rect()
+static var WIN_OK_RECT := GEOMETRY.WIN_END_CONFIRM_RECT
 ## Cible d'audit : les contrôles headless remplacent `self` pour enregistrer
 ## le vrai `_draw()` sans rendre d'image.
 var draw_target = null
@@ -63,10 +63,12 @@ const WIN_PANEL_RECT := Rect2(158, 70, 504, 340)
 ## Bande basse du panneau de Faille : le bouton OK est centré dans le panneau
 ## (`farm_ok_rect`) et la bande commence au-dessus de la consigne.
 const WIN_PANEL_FOOTER_HEIGHT := 110.0
-const WIN_CARD_SIZE := Vector2(210, 160)
-const WIN_CARD_TOP_LEFT := Vector2(182, 220)
-const WIN_CARD_TOP_RIGHT := Vector2(428, 220)
-const WIN_CARD_BUTTON_Y := 122.0
+## Cartes d'amélioration refondues : toute la carte est tactile (302 x 80),
+## empilées dans la colonne de droite du panneau de campagne.
+const WIN_CARD_SIZE := Vector2(302, 80)
+const WIN_CARD_TOP_LEFT := Vector2(478, 218)
+const WIN_CARD_TOP_RIGHT := Vector2(478, 304)
+const WIN_CARD_BUTTON_Y := 0.0
 
 var controller: GameController = null
 ## Taille logique du stage : 820 x 480 au cadrage commun, plus large sur
@@ -75,6 +77,10 @@ var stage_size: Vector2 = Vector2(App.STAGE_SIZE)
 var mouse_position := Vector2.ZERO
 var reward_options: Array = []
 var reward_error := ""
+## Index de la carte d'amélioration sélectionnée (-1 = aucune). Le clic sur
+## une carte ne fait que sélectionner ; seul le bouton de confirmation engage
+## la récompense.
+var reward_selected := -1
 var farm_confirm := false
 ## État visuel du bouton retour. Le clic réel déclenche le retour au hangar :
 ## ce drapeau sert aux captures et aux tests de l'état « appui ».
@@ -90,6 +96,10 @@ var _fuel_alert_timer := 0.0
 const ANIM_STEP := 1.0 / 60.0
 var _win_start_frame := -1
 var _alert_start_frame := -1
+## Horloge propre du panneau : avance en temps réel hors mode rendu (pour
+## l'animation d'attribution des récompenses) et reste gelée en capture.
+var _win_preview_time := -1.0
+var _render_mode_ui := false
 ## Géométrie du panneau de victoire, lue dans `scenes/game_win_panel.tscn`.
 ## `null` = valeurs du JSON (tests et captures en code).
 var _win_panel = null
@@ -146,9 +156,11 @@ func win_ok_rect() -> Rect2:
 
 
 func reward_card_screen_rect(index: int, count: int) -> Rect2:
-	## Carte de récompense dans le repère du stage (panneau centré).
-	return Rect2(reward_card_rect(index, count).position
-		+ Vector2(extra_x() * 0.5, 0.0), WIN_CARD_SIZE)
+	## Carte de récompense dans le repère du stage (panneau centré), en
+	## suivant les marqueurs de la scène quand elle est présente.
+	var shift := Vector2(extra_x() * 0.5, 0.0)
+	var local := _reward_card_slot_button(index, count)
+	return Rect2(local.position + shift, local.size)
 
 
 func set_controller(value: GameController) -> void:
@@ -162,16 +174,39 @@ func set_controller(value: GameController) -> void:
 func set_win_panel_layout(layout: Node) -> void:
 	## Panneau de victoire : `scenes/game_win_panel.tscn` porte des marqueurs
 	## éditables. Sans layout (tests, captures en code), `null` fait garder la
-	## géométrie du JSON.
+	## géométrie par défaut (nouveau bouton de confirmation).
 	_win_panel = WIN_PANEL.from_layout(layout) if layout != null else null
-	## Le clic et le survol du bouton OK lisent le rectangle dessiné
+	## Le clic et le survol du bouton de confirmation lisent le rectangle dessiné
 	## (`geom.ok`), même quand la scène déplace le marqueur OK_RECT.
-	WIN_OK_RECT = _win_panel.ok if _win_panel != null else GEOMETRY.win_ok_rect()
+	WIN_OK_RECT = _win_panel.ok if _win_panel != null else GEOMETRY.WIN_END_CONFIRM_RECT
+	queue_redraw()
+
+
+func set_render_mode(enabled: bool) -> void:
+	## En capture, l'horloge du panneau est gelée : `set_win_preview_time`
+	## choisit l'instant exact pour un rendu reproductible.
+	_render_mode_ui = enabled
+	if not enabled:
+		_win_preview_time = -1.0
+
+
+func set_win_preview_time(value: float) -> void:
+	_win_preview_time = maxf(0.0, value)
+	_win_time = _win_preview_time
 	queue_redraw()
 
 
 func set_reward_options(options: Array) -> void:
 	reward_options = options.duplicate(true)
+	if reward_selected >= reward_options.size():
+		reward_selected = -1
+	queue_redraw()
+
+
+func set_reward_selection(index: int) -> void:
+	if reward_selected == index:
+		return
+	reward_selected = index
 	queue_redraw()
 
 
@@ -181,11 +216,12 @@ func set_reward_error(message: String) -> void:
 
 
 func reset_win_time() -> void:
-	# Repère la frame de victoire : l'animation du panneau se recalcule ensuite
-	# à partir de `state.time_frames`, donc identique à chaque partie et à
-	# chaque capture.
+	# Départ de l'animation du panneau : l'horloge propre avance ensuite avec
+	# `delta` hors mode rendu (les captures utilisent `set_win_preview_time`).
 	_win_start_frame = _anim_frame()
-	_sync_animations()
+	_win_preview_time = -1.0
+	_win_time = 0.0
+	queue_redraw()
 
 
 func show_fuel_alert() -> void:
@@ -194,12 +230,12 @@ func show_fuel_alert() -> void:
 	queue_redraw()
 
 
-func _process(_delta: float) -> void:
-	# Aucun temps réel ici : `_draw()` et `_process()` doivent donner la même
-	# image pour une même frame de simulation, sinon les captures de référence
-	# varient d'un lancement à l'autre.
+func _process(delta: float) -> void:
+	# Le HUD reste calé sur les frames de simulation (captures reproductibles).
+	# Seule l'horloge du panneau de fin avance en temps réel hors mode rendu
+	# pour l'animation d'attribution des récompenses.
 	if controller != null:
-		_sync_animations()
+		_sync_animations(delta)
 	queue_redraw()
 
 
@@ -207,13 +243,15 @@ func _anim_frame() -> int:
 	return int(controller.state.time_frames) if controller != null else 0
 
 
-func _sync_animations() -> void:
+func _sync_animations(delta: float = 0.0) -> void:
 	if controller == null:
 		return
 	var frames := _anim_frame()
 	_flash = float(frames) * ANIM_STEP
-	if _win_start_frame >= 0:
-		_win_time = float(frames - _win_start_frame) * GEOMETRY.WIN_TIME_STEP
+	if _win_preview_time >= 0.0:
+		_win_time = _win_preview_time
+	elif _win_start_frame >= 0 and not _render_mode_ui and delta > 0.0:
+		_win_time += delta
 	if _alert_start_frame >= 0:
 		_fuel_alert_timer = maxf(0.0, GEOMETRY.ALERT_DURATION
 			- float(frames - _alert_start_frame) * ANIM_STEP)
@@ -234,11 +272,12 @@ func _draw() -> void:
 				Vector2(extra_x() * 0.5, 0.0), back_rect())
 			SKIN.draw(canvas, controller, mouse_position, _flash, _fuel_alert_timer,
 				_win_time, reward_options, reward_error, back_pressed, _win_panel,
-				stage_size)
+				stage_size, reward_selected)
 			_draw_farm_hud(canvas)
 		return
 	SKIN.draw(canvas, controller, mouse_position, _flash, _fuel_alert_timer, _win_time,
-		reward_options, reward_error, back_pressed, _win_panel, stage_size)
+		reward_options, reward_error, back_pressed, _win_panel, stage_size,
+		reward_selected)
 
 
 static func _t(key: String) -> String:
@@ -374,6 +413,7 @@ func _draw_farm_end_panel(canvas) -> void:
 	var risk_bonus := int(result.get("riskBonus", 0))
 	var risk_lost := int(result.get("riskBonusLost", 0))
 	var risk_secured := int(result.get("riskBonusSecured", 0))
+	var daily_reward := int(result.get("dailyReward", 0))
 	var lines := [
 		_t("UI_FARM_WAVE_REACHED") % wave_value,
 		_t("UI_FARM_BEST_STREAK") % best_combo,
@@ -381,8 +421,14 @@ func _draw_farm_end_panel(canvas) -> void:
 		_t("UI_FARM_LOOT_KEPT") % salvage,
 	]
 	for index in range(lines.size()):
-		canvas.draw_string(font, Vector2(240, 176 + index * 20), lines[index],
+		canvas.draw_string(font, Vector2(240, 176 + index * 18), lines[index],
 			HORIZONTAL_ALIGNMENT_CENTER, 340, 13, Color(0.86, 0.94, 0.96, 0.95))
+	var cursor_y := 250.0
+	if daily_reward > 0:
+		canvas.draw_string(font, Vector2(214, cursor_y),
+			_t("UI_FARM_DAILY_REWARD") % daily_reward,
+			HORIZONTAL_ALIGNMENT_CENTER, 392, 10, Color(1.0, 0.84, 0.36, 0.96))
+		cursor_y += 14.0
 	var unsecured := risk_bonus if not extracted else 0
 	var lost := risk_lost
 	if unsecured > 0:
@@ -394,9 +440,10 @@ func _draw_farm_end_panel(canvas) -> void:
 		if risk_secured > 0:
 			risk_text = _t("UI_FARM_RISK_SECURED") % risk_secured
 			risk_color = Color(0.55, 0.96, 0.72, 0.96)
-		canvas.draw_string(font, Vector2(240, 256), risk_text,
-			HORIZONTAL_ALIGNMENT_CENTER, 340, 11, risk_color)
-	var message_y := 276 if has_risk_line else 268
+		canvas.draw_string(font, Vector2(240, cursor_y), risk_text,
+			HORIZONTAL_ALIGNMENT_CENTER, 340, 10, risk_color)
+		cursor_y += 14.0
+	var message_y := cursor_y + 2.0
 	if abandoned:
 		canvas.draw_string(font, Vector2(214, message_y), _t("UI_FARM_ABANDON_MSG"),
 			HORIZONTAL_ALIGNMENT_CENTER, 392, 10, Color(1.0, 0.65, 0.48, 0.9))
@@ -407,7 +454,7 @@ func _draw_farm_end_panel(canvas) -> void:
 		canvas.draw_string(font, Vector2(214, message_y), _t("UI_FARM_SAFE_MSG"),
 			HORIZONTAL_ALIGNMENT_CENTER, 392, 10, Color(0.55, 0.92, 0.72, 0.9))
 	if bool(result.get("saveFailed", false)):
-		canvas.draw_string(font, Vector2(214, message_y + 18), _t("UI_FARM_SAVE_FAILED"),
+		canvas.draw_string(font, Vector2(214, message_y + 14.0), _t("UI_FARM_SAVE_FAILED"),
 			HORIZONTAL_ALIGNMENT_CENTER, 392, 8, Color(1.0, 0.55, 0.42, 0.95))
 	_draw_end_button(font, _t("UI_FARM_BACK"), canvas)
 
@@ -439,42 +486,34 @@ func _draw_centered(texture: Texture2D, at: Vector2, rotation: float,
 
 
 static func reward_card_rect(index: int, count: int) -> Rect2:
-	var origin := WIN_CARD_TOP_LEFT
-	if count <= 1:
-		origin = Vector2(WIN_PANEL_RECT.get_center().x - WIN_CARD_SIZE.x / 2.0,
-			WIN_CARD_TOP_LEFT.y)
-	elif index > 0:
-		origin = WIN_CARD_TOP_RIGHT
-	return Rect2(origin, WIN_CARD_SIZE)
+	## Carte entièrement tactile : avec une seule option, elle occupe la
+	## première carte (haut) ; avec deux, la première en haut et la seconde
+	## en dessous.
+	var slot_index := 0 if count <= 1 else clampi(index, 0, 1)
+	return WIN_PANEL.card_rect(slot_index)
 
 
 static func reward_button_rect(index: int, count: int) -> Rect2:
-	## Une seule carte : le bouton est le bouton OK dessiné par le SKIN.
-	if count == 1 and index == 0:
-		return WIN_OK_RECT
-	## Deux cartes : même source que le dessin par défaut (`WIN_PANEL.defaults`),
-	## sinon le centre de focus tombait à côté du bouton dessiné.
-	if count > 1:
-		var slots: Array = WIN_PANEL.defaults().slots
-		if index >= 0 and index < slots.size():
-			var slot: Dictionary = slots[index]
+	## La carte elle-même est la zone tactile de sélection.
+	return reward_card_rect(index, count)
+
+
+func _reward_card_slot_button(index: int, count: int) -> Rect2:
+	if _win_panel != null:
+		var slots: Array = _win_panel.slots
+		var slot_index := 0 if count <= 1 else clampi(index, 0, 1)
+		if slot_index >= 0 and slot_index < slots.size():
+			var slot: Dictionary = slots[slot_index]
 			if not slot.is_empty() and slot.has("button"):
-				return slot["button"]
-	var card := reward_card_rect(index, count)
-	return Rect2(card.get_center().x - WIN_REWARD_BTN_RECT_SIZE.x / 2.0,
-		card.position.y + WIN_CARD_BUTTON_Y - WIN_REWARD_BTN_RECT_SIZE.y / 2.0,
-		WIN_REWARD_BTN_RECT_SIZE.x, WIN_REWARD_BTN_RECT_SIZE.y)
+				var rect: Rect2 = slot["button"]
+				if rect.size.x > 0.0 and rect.size.y > 0.0:
+					return rect
+	return reward_card_rect(index, count)
 
 
 func reward_button_center(index: int, count: int) -> Vector2:
-	## Centre du bouton réellement dessiné, y compris quand la scène a déplacé
-	## les marqueurs du panneau. Sert au focus clavier/joypad. Repère du stage
+	## Centre de la carte réellement dessinée, y compris quand la scène a
+	## déplacé les marqueurs. Sert au focus clavier/joypad. Repère du stage
 	## (panneau centré décalé de `extra_x()/2`).
 	var shift := Vector2(extra_x() * 0.5, 0.0)
-	if count > 1:
-		if _win_panel != null and index >= 0 and index < _win_panel.slots.size():
-			var slot: Dictionary = _win_panel.slots[index]
-			if not slot.is_empty() and slot.has("button"):
-				return (slot["button"] as Rect2).get_center() + shift
-		return reward_button_rect(index, count).get_center() + shift
-	return WIN_OK_RECT.get_center() + shift
+	return _reward_card_slot_button(index, count).get_center() + shift

@@ -66,6 +66,11 @@ const CRYSTAL_RECT := Rect2(706, 10, 104, 40)
 ## ressources, posée à gauche du bandeau dans l'espace libre au-dessus de la
 ## grille ; elle ne touche ni le stock ni la planète.
 const FARM_RECT := Rect2(188, 10, 96, 56)
+## Entrée compacte des configurations : dans l'espace libre entre le panneau de
+## stock et la grille, sous la carte FAILLE. Le panneau modal couvre la grille
+## et la fiche sans déplacer les commandes du bas.
+const CONFIG_BUTTON_RECT := Rect2(184, 80, 62, 32)
+const CONFIG_PANEL_RECT := Rect2(182, 78, 520, 316)
 ## Durée du rappel visuel sur l'atelier quand il vient d'être débloqué.
 const LAB_FLASH_DURATION := 3.0
 

@@ -17,6 +17,15 @@ var created_total := 0
 var removed_total := 0
 var world_size := Vector2(900, 2100)
 var spawns_by_type: Dictionary = {}
+## Télémétrie : nombre de projectiles joueurs créés et numéro de tir.
+var player_shots_total := 0
+var player_shot_serial := 0
+
+
+func _next_player_shot_id() -> int:
+	player_shot_serial += 1
+	player_shots_total += 1
+	return player_shot_serial
 
 
 func setup(size_value: Vector2) -> void:
@@ -29,6 +38,8 @@ func setup(size_value: Vector2) -> void:
 	created_total = 0
 	removed_total = 0
 	spawns_by_type.clear()
+	player_shots_total = 0
+	player_shot_serial = 0
 
 
 func spawn_weapon_projectile(module: GameShipModule, origin: Vector2, angle: float,
@@ -59,6 +70,7 @@ func spawn_weapon_projectile(module: GameShipModule, origin: Vector2, angle: flo
 			and HangarAssets.uses_hd_turret_art(module.source)
 		projectile.setup_bullet(origin, angle, module.damage, module.bullet_type,
 			target, module, world_size, align_tail, module.bullet_frame)
+	projectile.shot_id = _next_player_shot_id()
 	projectiles.append(projectile)
 	shots += 1
 	created_total += 1
@@ -75,6 +87,7 @@ func spawn_rail_projectile(module: GameShipModule, origin: Vector2,
 	var projectile := GameProjectile.new()
 	projectile.setup_rail(origin, angle, module.damage, module.weapon_range, target,
 		module, world_size, module.bullet_frame)
+	projectile.shot_id = _next_player_shot_id()
 	projectiles.append(projectile)
 	_count_shot(module)
 	return projectile
@@ -98,6 +111,7 @@ func spawn_scatter_volley(module: GameShipModule, origin: Vector2,
 		projectile.homing = false
 		projectile.max_distance = maxf(1.0, module.weapon_range)
 		projectile.scale *= 0.8
+		projectile.shot_id = _next_player_shot_id()
 		projectiles.append(projectile)
 		result.append(projectile)
 	if not result.is_empty():
@@ -120,6 +134,12 @@ func spawn_tesla_arc(module: GameShipModule, origin: Vector2, angle: float,
 		chain_targets, module, world_size, module.bullet_frame)
 	if projectile.arc_points.size() <= 1:
 		return null
+	projectile.shot_id = _next_player_shot_id()
+	# L'éclair a déjà appliqué ses dégâts et rempli ses événements :
+	# tous portent le numéro unique du tir (un seul tir touché compté).
+	for hit in projectile.arc_hit_events:
+		if hit is Dictionary:
+			(hit as Dictionary)["shotId"] = projectile.shot_id
 	projectiles.append(projectile)
 	_count_shot(module)
 	return projectile
@@ -141,6 +161,7 @@ func spawn_laser_beam(module: GameShipModule, origin: Vector2,
 		return null
 	var projectile := GameProjectile.new()
 	projectile.setup_laser_beam(origin, angle, module)
+	projectile.shot_id = _next_player_shot_id()
 	projectiles.append(projectile)
 	shots += 1
 	created_total += 1
@@ -190,7 +211,6 @@ func update(targets: Array, shields: Array) -> void:
 		if projectile == null or projectile.finished:
 			removed_total += 1
 			continue
-		var before := projectile.damage
 		projectile.update_logic(world_size, targets, effects, shields)
 		# Les impacts du faisceau sont produits à chaque tick, pas seulement
 		# à sa disparition : on les remonte au contrôleur pour les statistiques.
@@ -208,15 +228,19 @@ func update(targets: Array, shields: Array) -> void:
 			projectile.arc_hit_events.clear()
 		if projectile.finished:
 			removed_total += 1
-			# Faisceau, rail et éclair renseignent déjà leurs vrais impacts :
-			# ne pas ajouter ici un "hit" fantôme à pleins dégâts à leur fin.
+			# Faisceau, rail et éclair renseignent déjà leurs vrais impacts.
+			# Un projectile qui sort du monde ou dépasse sa portée sans avoir
+			# touché (plombs manqués, cible disparue) n'émet aucun hit : seuls
+			# les impacts réellement appliqués par CollisionSystem comptent.
 			if projectile.kind not in ["laser_beam", "rail", "arc"] \
-					and projectile.target != null:
+					and projectile.last_hit_damage > 0 \
+					and not projectile.last_hit_target.is_empty():
 				hits.append({
-					"target": projectile.target.id,
-					"damage": before,
+					"target": projectile.last_hit_target,
+					"damage": projectile.last_hit_damage,
 					"kind": projectile.kind,
 					"ownerType": projectile.owner_type,
+					"shotId": projectile.shot_id,
 					"position": [projectile.position.x, projectile.position.y],
 				})
 		else:

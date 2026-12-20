@@ -1,7 +1,8 @@
 # Index des livrables d'audit
 
 Version consolidée : **0.10.0-step10** — Godot 4.7.2.stable — **état et
-vérifications au 15 décembre 2026**, build Windows release du 15 décembre 2026.
+vérifications au 20 décembre 2026** (15 suites, 5 021 contrôles, 0 échec),
+build Windows release du 16 décembre 2026.
 
 Les rapports `FUNCTIONS.md`, `GAMEPLAY.md`, `VISUAL.md`, `RESOURCES.md`,
 `WINDOWS.md`, `ANDROID.md`, `ANOMALIES.md`, `LIMITATIONS.md`,

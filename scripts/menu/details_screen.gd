@@ -7,6 +7,7 @@ extends "res://scripts/ui/safe_area_screen.gd"
 ## la planète sélectionnée ; le bouton retour ramène à la carte.
 
 const BACKDROP := preload("res://scripts/menu/details_backdrop.gd")
+const GLOW := preload("res://scripts/menu/background_glow.gd")
 const OVERLAY := preload("res://scripts/menu/details_overlay.gd")
 const MODEL := preload("res://scripts/menu/planet_details.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
@@ -17,6 +18,8 @@ var overlay = null
 var details: Dictionary = {}
 var _stage: Control = null
 var _backdrop: Control = null
+## Lueur d'ambiance très légère entre le décor statique et la fiche.
+var _glow: Control = null
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
@@ -49,6 +52,13 @@ func _build() -> void:
 	_backdrop.size = Vector2(App.STAGE_SIZE)
 	_stage.add_child(_backdrop)
 
+	_glow = GLOW.new()
+	_glow.name = "BackdropGlow"
+	_stage.add_child(_glow)
+	_glow.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_glow.size = Vector2(App.STAGE_SIZE)
+	_glow.call("set_glows", _glow_specs(Vector2(App.STAGE_SIZE)))
+
 	overlay = OVERLAY.new()
 	overlay.position = Vector2.ZERO
 	overlay.size = Vector2(App.STAGE_SIZE)
@@ -66,6 +76,8 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	if _glow != null:
+		_glow.call("set_render_mode", _render_mode)
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	if params.has("state") and params["state"] is ShipState:
@@ -95,6 +107,25 @@ func _apply_details() -> void:
 	queue_redraw()
 
 
+func _glow_specs(stage: Vector2) -> Array:
+	## Halos très légers autour de la planète et de la lune, alignés sur le
+	## décor (`DetailsBackdrop.MAIN_CENTER`, `MOON_CENTER`) pour toute largeur
+	## logique (gouttière 20:9). Rayon en fraction de la hauteur (480 px).
+	var width := maxf(stage.x, 1.0)
+	var height := maxf(stage.y, 1.0)
+	var gutter := maxf(0.0, stage.x - App.STAGE_SIZE.x) * 0.5
+	return [
+		{"center": Vector2((BACKDROP.MAIN_CENTER.x + gutter) / width,
+			BACKDROP.MAIN_CENTER.y / height),
+			"radius": 0.36, "color": Color(0.72, 0.88, 1.0), "alpha": 0.12,
+			"speed": 0.60},
+		{"center": Vector2((BACKDROP.MOON_CENTER.x + gutter) / width,
+			BACKDROP.MOON_CENTER.y / height),
+			"radius": 0.14, "color": Color(0.70, 0.82, 0.98), "alpha": 0.07,
+			"speed": 0.42},
+	]
+
+
 func _layout_stage() -> void:
 	if _stage == null:
 		return
@@ -103,6 +134,10 @@ func _layout_stage() -> void:
 	var logical := _layout_extended_stage(_stage, overlay)
 	if _backdrop != null and _backdrop.has_method("set_stage_size"):
 		_backdrop.call("set_stage_size", logical)
+	if _glow != null:
+		_glow.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_glow.size = logical
+		_glow.call("set_glows", _glow_specs(logical))
 
 
 func _on_back_requested() -> void:
@@ -133,6 +168,8 @@ func set_preview_state(value: ShipState) -> void:
 	state = value
 	_render_mode = true
 	_configured = true
+	if _glow != null:
+		_glow.call("set_render_mode", true)
 	if details.is_empty():
 		details = MODEL.build(state, state.current_level.x, state.current_level.y)
 	_apply_details()

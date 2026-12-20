@@ -33,6 +33,11 @@ var projectiles: ProjectileSystem = ProjectileSystem.new()
 var collisions: CollisionSystem = CollisionSystem.new()
 var health: HealthSystem = HealthSystem.new()
 var environment: EnvironmentController = EnvironmentController.new()
+## Environnement de niveau (astéroïdes, turbulence, gravité). Les tests de
+## boss isolés peuvent le désactiver avant `setup()` pour ne mesurer que le
+## combat ; la Faille reste toujours neutre.
+var environments_enabled := true
+var level_environment: LevelEnvironment = LevelEnvironment.new()
 var objective: ObjectiveTarget = ObjectiveTarget.new()
 var enemies: EnemySystem = EnemySystem.new()
 var effects: Effects = Effects.new()
@@ -65,6 +70,8 @@ var effects_quality := "high"
 var fps_cap := 60
 var module_hit_events: Array = []
 var objective_events: Array = []
+## Dernier total de projectiles joueurs comptabilisé dans la télémétrie.
+var _last_player_shots_total := 0
 ## Copie du réglage de vibrations pour les replis sans profil (tests, écrans).
 var haptics_enabled := true
 var audio_events: Array = []
@@ -86,7 +93,7 @@ var farm_result: Dictionary = {}
 
 
 func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
-		autostart: bool = true) -> bool:
+		autostart: bool = true, defer_appearances: bool = false) -> bool:
 	if ship_state == null:
 		return false
 	farm_mode = false
@@ -108,10 +115,13 @@ func setup(ship_state: ShipState, level_x: int = 0, level_y: int = 0,
 	ship.current_fuel = float(ship.total_fuel)
 	objective.setup(level.lair_position())
 	projectiles.setup(level.terrain.world_size())
+	_last_player_shots_total = 0
 	weapons.setup(ship, projectiles)
 	environment.setup(level_data, level.terrain, ship_state)
+	level_environment.setup(level_data, not environments_enabled)
 	enemies.setup(level_data, ship, projectiles, health, state, environment,
-		objective, weapons, Callable(self, "damage_ship_module"))
+		objective, weapons, Callable(self, "damage_ship_module"), -1,
+		defer_appearances)
 	enemies.effects = effects
 	weapons.register_target(objective)
 	camera = ship.position - Vector2(CAMERA_TARGET.x, CAMERA_START_Y)
@@ -161,8 +171,12 @@ func setup_farm(ship_state: ShipState, seed_value: int = 424242) -> bool:
 	ship.current_fuel = maxf(float(ship.total_fuel), 1.0)
 	objective.setup(level.lair_position())
 	projectiles.setup(level.terrain.world_size())
+	_last_player_shots_total = 0
 	weapons.setup(ship, projectiles)
 	environment.setup(level_data, level.terrain, ship_state)
+	# La Faille ne reçoit jamais d'environnement de campagne : son équilibre
+	# et sa montée libre restent inchangés.
+	level_environment.setup(level_data, true)
 	enemies.setup(level_data, ship, projectiles, health, state, environment,
 		objective, weapons, Callable(self, "damage_ship_module"), seed_value)
 	enemies.effects = effects
@@ -376,6 +390,8 @@ func step() -> void:
 	input["left"] = key_input["left"]
 	input["right"] = key_input["right"]
 	_apply_pointer_input()
+	# Poussée de rafale ou attraction gravitationnelle avant le pas du vaisseau.
+	level_environment.apply_forces(ship)
 	ship.step(state, level, camera, input, screen_lock > 0)
 	# Ship.as : alerte unique lorsque le carburant atteint zéro.
 	if ship.current_fuel <= 0.0 and not ship.fuel_alerted:
@@ -393,19 +409,27 @@ func step() -> void:
 	enemies.sync_module_targets()
 	enemies.update(state.time_frames)
 	weapons.update(state.time_frames)
+	# Les tirs créés cette frame sont comptés avant toute résolution de
+	# victoire par projectile, pour que le rapport les inclue.
+	_record_player_shots()
 	# Le champ de force des boucliers est vérifié avant les modules : un tir
 	# ennemi qui entre dans le rond est bloqué et renvoyé, même s'il visait
 	# une autre pièce. Les cibles ont été recalées avant le contexte, donc le
 	# disque de collision est le cercle dessiné à cette frame.
 	projectiles.update(weapons.targets, enemies.shield_fields)
+	level_environment.resolve_projectile_hits(projectiles,
+		projectiles.effects)
 	_resolve_projectile_hits()
 	# Bombes, vagues de réparation et vaisseaux support agissent après les
 	# projectiles mais avant le nettoyage des ennemis, pour que les morts de
 	# l'onde atomique soient comptées dans la même frame.
 	_update_special_modules()
+	_record_player_shots()
 	enemies.post_projectiles(state.time_frames)
 	health.regen_shields(ship, state.time_frames)
 	environment.update(ship, state)
+	level_environment.update(ship, camera,
+		Callable(self, "damage_ship_module"))
 	if not farm_mode:
 		_resolve_objective()
 	_update_camera(screen_lock)
@@ -458,6 +482,8 @@ func _extend_farm_world() -> void:
 		var effect := value as GameEffect
 		if effect != null:
 			effect.position.y += delta
+	if effects != null:
+		effects.shift(Vector2(0.0, delta))
 	for value in environment.resources:
 		var node := value as ResourceNode
 		if node != null:
@@ -477,12 +503,25 @@ func _extend_farm_world() -> void:
 			wing._place_units()
 
 
+func _record_player_shots() -> void:
+	var total := projectiles.player_shots_total
+	var delta := total - _last_player_shots_total
+	_last_player_shots_total = total
+	if delta > 0:
+		state.record_player_shots(delta)
+
+
 func _resolve_projectile_hits() -> void:
 	for hit in projectiles.hits:
 		var entry := hit as Dictionary
 		module_hit_events.append(entry)
-	if objective.hp <= 0 and objective.activated:
-		_resolve_objective()
+		# Seuls les projectiles joueurs (ownerType >= 0) alimentent le rapport.
+		# Les tirs ennemis touchant les modules sont comptés par HealthSystem.
+		var owner_type := int(entry.get("ownerType", -1))
+		if owner_type < 0:
+			continue
+		state.record_player_hit(owner_type, int(entry.get("damage", 0)),
+			int(entry.get("shotId", 0)))
 
 
 func _resolve_objective() -> void:
@@ -493,6 +532,10 @@ func _resolve_objective() -> void:
 	objective.active = false
 	if enemies != null:
 		enemies.finish_boss()
+		var boss := enemies.boss
+		if boss != null and boss.defeated and boss.claim_reward() > 0:
+			state.record_boss_reward(boss.reward_base(), boss.phase_reward(),
+				boss.stage_reached)
 	projectiles.effects.append(GameEffect.create_explosion(objective.position, 1.15))
 	objective_events.append({"type": "destroyed", "frame": state.time_frames})
 	audio_events.append({"id": 50, "volume": 1.0, "delay": 0.65})
@@ -734,6 +777,7 @@ func cleanup() -> void:
 	collisions = null
 	health = null
 	environment = null
+	level_environment = null
 	objective = null
 	if enemies != null:
 		enemies.release()
@@ -788,6 +832,7 @@ func snapshot() -> Dictionary:
 		"weaponSummary": weapons.summary(),
 		"projectiles": projectiles.summary(),
 		"environment": environment.summary(),
+		"levelEnvironment": level_environment.summary() if level_environment != null else {},
 		"enemies": enemies.summary(),
 		"moduleHits": module_hit_events.size(),
 		"objectiveEvents": objective_events.duplicate(true),

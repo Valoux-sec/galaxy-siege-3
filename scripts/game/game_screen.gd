@@ -26,6 +26,8 @@ extends "res://scripts/ui/safe_area_screen.gd"
 const SAVE_PATH := ShipState.PROFILE_PATH
 const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 const HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
+## Modèle du panneau de fin : télémétrie réelle, récompenses et états des cartes.
+const WIN_MODEL := preload("res://scripts/game/win_panel_model.gd")
 const FIXED_STEP := 1.0 / 60.0
 const MAX_CATCHUP := 6
 const NAV_STICK_DEADZONE := 0.55
@@ -37,8 +39,19 @@ const UX_THEME := preload("res://scripts/ux/ux_theme.gd")
 ## absent d'un export PCK, donc introuvable au chargement (même piège que
 ## `docs/UI-SCREEN-PATTERN.md`).
 const FARM_RUN := preload("res://scripts/game/farm_run.gd")
+const DAILY_CHALLENGE := preload("res://scripts/progression/daily_challenge.gd")
+const BATTLE_REPORT := preload("res://scripts/game/battle_report.gd")
 const HAPTICS := preload("res://scripts/game/game_haptics.gd")
-const PERF_MONITOR := preload("res://scripts/game/perf_monitor.gd")
+## Seul le monitoring (debug, F3) est chargé au premier usage : son script
+## n'entre plus dans la compilation de la première partie.
+const PERF_MONITOR_PATH := "res://scripts/game/perf_monitor.gd"
+static var _perf_monitor_cache: Script = null
+
+
+static func perf_monitor_script() -> Script:
+	if _perf_monitor_cache == null:
+		_perf_monitor_cache = load(PERF_MONITOR_PATH) as Script
+	return _perf_monitor_cache
 
 
 ## Calque au-dessus du stage : le joystick tactile libre suit le doigt même
@@ -89,6 +102,12 @@ var _metadata_applied := false
 var _leaving := false
 var _ui_hover := ""
 var _reward_focus := 0
+## Focus clavier/manette sur le bouton de confirmation (sinon sur une carte).
+var _confirm_focused := false
+## Index de la carte sélectionnée (-1 = aucune).
+var _reward_selected := -1
+## Verrou anti-double appui : une récompense ne peut être engagée qu'une fois.
+var _claim_in_progress := false
 var _nav_stick_axes := Vector2.ZERO
 var _nav_stick_direction := Vector2i.ZERO
 ## Focus clavier/manette des commandes HUD en partie (modules 55/56/57 et
@@ -102,10 +121,14 @@ var _boss_music_started := false
 var _audio_frame := -1
 var _completed_final := false
 var _victory_saved := false
+## Le rapport de combat n'est enregistré qu'une fois par fin de niveau.
+var _battle_recorded := false
 var _paused := false
 ## Mode Faille : le retour, la banque et l'écran de fin sont distincts de la
 ## campagne. Aucun `complete_level` ni choix de module n'est appelé.
 var _farm_mode := false
+var _daily_mode := false
+var _daily_date := ""
 var _farm_finished := false
 var _farm_abandoning := false
 var _farm_confirm_frames := 0
@@ -205,6 +228,10 @@ func _build() -> void:
 	# Effects system (Coin.spawn, LosedDetail, Scream)
 	effects_node = Effects.new()
 	_stage.add_child(effects_node)
+	# Effets sous le HUD : ils restent au-dessus du décor mais ne doivent
+	# jamais recouvrir les jauges, boutons ni panneaux de fin.
+	if ui != null:
+		_stage.move_child(effects_node, ui.get_index())
 	_build_pause_layer()
 	_joystick_layer = JoystickLayer.new()
 	_joystick_layer.name = "JoystickLayer"
@@ -219,7 +246,7 @@ func _build() -> void:
 	_perf_layer.visible = false
 	add_child(_perf_layer)
 	_perf_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if PERF_MONITOR.should_show(OS.is_debug_build(), "--perf-hud" in OS.get_cmdline_args()
+	if OS.is_debug_build() and ("--perf-hud" in OS.get_cmdline_args()
 			or "--perf-hud" in OS.get_cmdline_user_args()):
 		_set_perf_visible(true)
 
@@ -448,6 +475,7 @@ func _layout_stage() -> void:
 		## replié dans la zone sûre Android.
 		_layout_hud_in_safe_area(logical, _safe_stage_local(_stage, logical))
 	_update_world_resolution()
+	_sync_effects_position()
 	_refresh_joystick_layer()
 
 
@@ -520,6 +548,13 @@ func setup(params: Dictionary) -> void:
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
 	_farm_mode = bool(params.get("farm", false))
+	_daily_mode = _farm_mode and bool(params.get("daily", false))
+	_daily_date = str(params.get("dailyDate", "")) if _daily_mode else ""
+	if _daily_mode and _daily_date.is_empty():
+		_daily_date = DAILY_CHALLENGE.today_key()
+	if _daily_mode and not DAILY_CHALLENGE.is_valid_date_key(_daily_date):
+		push_warning("[Daily] date locale invalide : %s" % _daily_date)
+		return
 	# Recalculer la résolution du monde après avoir appris le mode et les
 	# paramètres d'affichage.
 	_update_world_resolution()
@@ -546,8 +581,12 @@ func setup(params: Dictionary) -> void:
 		if not state.pending_reward.is_empty():
 			push_error("[Farm] récompense de campagne en attente : Faille refusée")
 			return
+		if _daily_mode and state.daily_attempted_for(_daily_date):
+			push_warning("[Daily] tentative déjà enregistrée pour %s" % _daily_date)
+			return
 		controller = GameController.new()
-		var farm_seed := int(params.get("farmSeed", 1337 + state.farm_runs * 7919))
+		var farm_seed := DAILY_CHALLENGE.seed_for_date(_daily_date) if _daily_mode \
+			else int(params.get("farmSeed", 1337 + state.farm_runs * 7919))
 		if not controller.setup_farm(state, farm_seed):
 			push_error("[Farm] chargement impossible : %s" % controller.level.error)
 			return
@@ -561,7 +600,9 @@ func setup(params: Dictionary) -> void:
 			level_x = state.current_level.x
 			level_y = state.current_level.y
 		controller = GameController.new()
-		if not controller.setup(state, level_x, level_y, state.pending_reward.is_empty()):
+		var defer_appearances := not _render_mode and not App.test_mode
+		if not controller.setup(state, level_x, level_y,
+				state.pending_reward.is_empty(), defer_appearances):
 			push_error("[Game] chargement impossible : %s" % controller.level.error)
 			return
 	_profile = controller.ship.source_state
@@ -573,7 +614,7 @@ func setup(params: Dictionary) -> void:
 		# GameplayScene.currentLevelX/Y : le niveau lancé devient le point
 		# courant, y compris lorsqu'on rejoue une étoile accessible.
 		_profile.current_level = Vector2i(level_x, level_y)
-		if not _render_mode and _profile.pending_reward.is_empty():
+		if not _render_mode and App.capture_ui.is_empty() and _profile.pending_reward.is_empty():
 			# Hangar.launch incrémente triesCounter avant de sauvegarder.
 			_profile.mark_try()
 			_save_profile()
@@ -582,6 +623,7 @@ func setup(params: Dictionary) -> void:
 	Audio.enter_level(controller.state.level_number)
 	view.set_controller(controller)
 	ui.set_controller(controller)
+	ui.set_render_mode(_render_mode)
 	# Connect Effects node to controller. Le contrôleur crée un Effects de
 	# secours pour les tests sans écran ; ici il est remplacé par le nœud de
 	# l'écran, et l'ancien doit être libéré pour ne pas rester au exit.
@@ -591,6 +633,7 @@ func setup(params: Dictionary) -> void:
 	if previous_effects != null and previous_effects != effects_node \
 			and not previous_effects.is_inside_tree():
 		previous_effects.free()
+	_sync_effects_position()
 	controller.phase_changed.connect(_on_phase_changed)
 	if _profile != null and not _farm_mode and not _profile.pending_reward.is_empty():
 		_restore_pending_reward()
@@ -617,10 +660,21 @@ func _exit_tree() -> void:
 		effects_node = null
 
 
+func _sync_effects_position() -> void:
+	## Effects dessine des positions monde dans l'espace du stage : on
+	## compense la caméra et la marge du cadrage étendu (20:9) pour que
+	## pièces, cris et éclats restent sur l'entité qui les a créés.
+	if effects_node == null or controller == null:
+		return
+	effects_node.position = Vector2(_world_gutter - controller.camera.x,
+		-controller.camera.y)
+
+
 func _process(delta: float) -> void:
 	_poll_safe_area(delta)
 	if controller == null or _render_mode:
 		return
+	_sync_effects_position()
 	if _farm_confirm_frames > 0:
 		_farm_confirm_frames -= 1
 		if _farm_confirm_frames <= 0 and ui != null:
@@ -684,9 +738,27 @@ func _handle_escape() -> void:
 		return
 	if _paused:
 		_set_paused(false)
+	elif _farm_mode and controller != null and controller.farm_can_extract():
+		## En Faille, Échap/retour suit le même garde-fou que la flèche :
+		## premier appui = confirmation, second appui = extraction.
+		_toggle_farm_extract()
 	else:
 		Audio.play_sfx(2)
 		_return_to_hangar()
+
+
+func _toggle_farm_extract() -> void:
+	if _farm_confirm_frames <= 0:
+		_farm_confirm_frames = 150
+		if ui != null:
+			ui.set_farm_confirm(true)
+		Audio.play_sfx(2)
+		return
+	_farm_confirm_frames = 0
+	if ui != null:
+		ui.set_farm_confirm(false)
+	Audio.play_sfx(2)
+	controller.farm_extract()
 
 
 func _grab_initial_focus() -> void:
@@ -711,7 +783,7 @@ func _refresh_joystick_layer() -> void:
 
 
 func _set_perf_visible(value: bool) -> void:
-	var shown := PERF_MONITOR.should_show(OS.is_debug_build(), value)
+	var shown: bool = perf_monitor_script().should_show(OS.is_debug_build(), value)
 	_perf_visible = shown
 	if _perf_layer != null:
 		_perf_layer.visible = shown
@@ -727,11 +799,12 @@ func toggle_perf_overlay() -> bool:
 
 
 func perf_overlay_lines() -> PackedStringArray:
-	if not PERF_MONITOR.should_show(OS.is_debug_build(), _perf_visible):
+	var monitor := perf_monitor_script()
+	if not monitor.should_show(OS.is_debug_build(), _perf_visible):
 		return PackedStringArray()
-	var metrics := PERF_MONITOR.collect(controller if controller != null else null,
+	var metrics: Dictionary = monitor.collect(controller if controller != null else null,
 		Engine.get_frames_per_second(), -1.0, _perf_delta_ms)
-	return PERF_MONITOR.lines(metrics)
+	return monitor.lines(metrics)
 
 
 func _draw_perf_overlay(canvas: Control) -> void:
@@ -1011,21 +1084,15 @@ func _begin_pointer(stage_position: Vector2, allow_move := true,
 			return false
 		if controller.state.phase == GameState.Phase.WON:
 			var count := _reward_options.size()
-			if count == 1:
-				# Une seule récompense : le bouton OK dessiné est la zone
-				# cliquable (même rectangle).
-				if _win_ok_rect().has_point(stage_position):
-					_claim_reward(0)
-				return false
-			if count > 1:
-				# Les deux cartes de récompense restent cliquables en entier.
-				for index in range(mini(2, count)):
-					if _reward_card_rect(index, count).has_point(stage_position):
-						_claim_reward(index)
-						return false
-				return false
+			# Un clic sur une carte ne fait que la sélectionner ; aucune
+			# récompense n'est engagée avant le bouton de confirmation.
+			for index in range(mini(2, count)):
+				if _reward_card_rect(index, count).has_point(stage_position):
+					if _is_reward_selectable(index):
+						_select_reward(index)
+					return false
 			if _win_ok_rect().has_point(stage_position):
-				_claim_reward(-1)
+				_confirm_reward_selection()
 			return false
 		if _win_ok_rect().has_point(stage_position):
 			Audio.play_sfx(2)
@@ -1037,17 +1104,7 @@ func _begin_pointer(stage_position: Vector2, allow_move := true,
 		return false
 	if _farm_mode and controller.farm_can_extract() \
 			and _back_rect().has_point(stage_position):
-		if _farm_confirm_frames <= 0:
-			_farm_confirm_frames = 150
-			if ui != null:
-				ui.set_farm_confirm(true)
-			Audio.play_sfx(2)
-			return false
-		_farm_confirm_frames = 0
-		if ui != null:
-			ui.set_farm_confirm(false)
-		Audio.play_sfx(2)
-		controller.farm_extract()
+		_toggle_farm_extract()
 		return false
 	if _back_rect().has_point(stage_position):
 		Audio.play_sfx(2)
@@ -1411,12 +1468,66 @@ func _reward_choice_count() -> int:
 	return mini(2, _reward_options.size())
 
 
+func _selectable_reward_indices() -> Array:
+	## Index des cartes réellement sélectionnables (déblocage gratuit ; les
+	## cartes déjà possédées ou absentes du catalogue sont exclues).
+	var result: Array = []
+	if _farm_mode or controller == null or controller.state.phase != GameState.Phase.WON:
+		return result
+	for index in range(mini(2, _reward_options.size())):
+		if _is_reward_selectable(index):
+			result.append(index)
+	return result
+
+
+func _is_reward_selectable(index: int) -> bool:
+	if index < 0 or index >= _reward_options.size() or controller == null:
+		return false
+	if _farm_mode or controller.state.phase != GameState.Phase.WON:
+		return false
+	var raw: Variant = _reward_options[index]
+	if typeof(raw) != TYPE_DICTIONARY:
+		return false
+	var report := WIN_MODEL.report_for(controller)
+	var breakdown := WIN_MODEL.rewards(controller, report)
+	var info := WIN_MODEL.card(controller, raw as Dictionary, index,
+		int(breakdown.get("final", 0)))
+	return bool(info.get("selectable", false))
+
+
+func _sync_reward_selection_default() -> void:
+	var selectable := _selectable_reward_indices()
+	if not selectable.has(_reward_selected):
+		_reward_selected = int(selectable[0]) if not selectable.is_empty() else -1
+	if ui != null:
+		ui.set_reward_selection(_reward_selected)
+
+
+func _select_reward(index: int) -> void:
+	if not _is_reward_selectable(index):
+		return
+	if _reward_selected != index:
+		Audio.play_sfx(3)
+	_reward_selected = index
+	_reward_focus = index
+	_confirm_focused = false
+	if ui != null:
+		ui.set_reward_selection(index)
+		if not ui.reward_error.is_empty():
+			ui.set_reward_error("")
+
+
 func _ensure_reward_focus() -> int:
 	var count := _reward_choice_count()
 	if count <= 0:
 		_reward_focus = 0
 		return 0
-	_reward_focus = clampi(_reward_focus, 0, count - 1)
+	var selectable := _selectable_reward_indices()
+	if not selectable.is_empty():
+		if not selectable.has(_reward_focus):
+			_reward_focus = int(selectable[0])
+	else:
+		_reward_focus = clampi(_reward_focus, 0, count - 1)
 	return _reward_focus
 
 
@@ -1426,10 +1537,10 @@ func _end_focus_key() -> String:
 	if _farm_mode:
 		return "end"
 	if controller.state.phase == GameState.Phase.WON:
-		if _reward_options.size() > 1:
+		var selectable := _selectable_reward_indices()
+		if not selectable.is_empty() and not _confirm_focused:
 			return "reward:%d" % _ensure_reward_focus()
-		if _reward_options.size() == 1:
-			return "reward:0"
+		return "confirm"
 	return "end"
 
 
@@ -1438,7 +1549,7 @@ func _sync_end_focus_visual() -> void:
 		return
 	_ui_hover = _end_focus_key()
 	if not _farm_mode and controller.state.phase == GameState.Phase.WON \
-			and _reward_options.size() > 1:
+			and _ui_hover.begins_with("reward:"):
 		ui.mouse_position = ui.reward_button_center(_ensure_reward_focus(),
 			_reward_options.size())
 	else:
@@ -1449,20 +1560,58 @@ func _sync_end_focus_visual() -> void:
 func _move_end_focus(direction: Vector2i) -> bool:
 	if controller == null or not controller.state.is_finished():
 		return false
-	var count := _reward_choice_count()
-	if count > 1:
+	if not _farm_mode and controller.state.phase == GameState.Phase.WON:
+		# Parcours clavier/manette : cartes sélectionnables puis bouton de
+		# confirmation (jamais une carte indisponible).
+		var keys: Array = []
+		for index in _selectable_reward_indices():
+			keys.append("reward:%d" % int(index))
+		keys.append("confirm")
 		var step := 0
 		if direction.x < 0 or direction.y < 0:
 			step = -1
 		elif direction.x > 0 or direction.y > 0:
 			step = 1
 		if step != 0:
-			var previous := _ensure_reward_focus()
-			_reward_focus = posmod(previous + step, count)
-			if _reward_focus != previous:
-				Audio.play_sfx(3)
+			var current_key := _end_focus_key()
+			var position := keys.find(current_key)
+			if position < 0:
+				position = 0 if step > 0 else 0
+			else:
+				position = posmod(position + step, keys.size())
+			var next_key := str(keys[position])
+			if next_key == "confirm":
+				_confirm_focused = true
+			else:
+				_confirm_focused = false
+				_reward_focus = int(next_key.trim_prefix("reward:"))
+				_reward_selected = _reward_focus
+				if ui != null:
+					ui.set_reward_selection(_reward_focus)
+			Audio.play_sfx(3)
 	_sync_end_focus_visual()
 	return true
+
+
+func _confirm_reward_selection() -> void:
+	## Seul chemin d'engagement depuis l'interface : un appui sur le bouton
+	## de confirmation (ou A/Entrée sur celui-ci).
+	if controller == null or _farm_mode or controller.state.phase != GameState.Phase.WON:
+		return
+	if _claim_in_progress or _outcome_claimed:
+		return
+	var selectable := _selectable_reward_indices()
+	if selectable.is_empty():
+		# Aucune carte sélectionnable : continuer crédite la récompense.
+		_claim_reward(-1)
+		return
+	if not selectable.has(_reward_selected):
+		_sync_reward_selection_default()
+	if not selectable.has(_reward_selected):
+		if ui != null:
+			ui.set_reward_error(_t("UI_WIN_REWARD_REQUIRED"))
+		return
+	_claim_reward(_reward_selected)
 
 
 func _confirm_end_focus() -> void:
@@ -1474,13 +1623,18 @@ func _confirm_end_focus() -> void:
 		_return_to_hangar()
 		return
 	if controller.state.phase == GameState.Phase.WON:
-		var count := _reward_choice_count()
-		if count > 1:
-			_claim_reward(_ensure_reward_focus())
-		elif _reward_options.size() == 1:
-			_claim_reward(0)
-		else:
-			_claim_reward(-1)
+		var selectable := _selectable_reward_indices()
+		if selectable.is_empty() or _confirm_focused:
+			_confirm_reward_selection()
+			return
+		# Premier appui sur une carte : la sélectionner puis déplacer le focus
+		# sur le bouton de confirmation ; le second appui confirme.
+		var index := _ensure_reward_focus()
+		if _is_reward_selectable(index):
+			_select_reward(index)
+			_confirm_focused = true
+			Audio.play_sfx(3)
+			_sync_end_focus_visual()
 		return
 	Audio.play_sfx(2)
 	_return_to_hangar()
@@ -1497,16 +1651,13 @@ func _update_ui_hover(stage_position: Vector2) -> void:
 		else:
 			if controller.state.phase == GameState.Phase.WON:
 				var count := _reward_options.size()
-				if count == 1:
-					if _win_ok_rect().has_point(stage_position):
-						key = "reward:0"
-				elif count > 1:
-					for index in range(mini(2, count)):
-						if _reward_card_rect(index, count).has_point(stage_position):
+				for index in range(mini(2, count)):
+					if _reward_card_rect(index, count).has_point(stage_position):
+						if _is_reward_selectable(index):
 							key = "reward:%d" % index
-							break
-				elif _win_ok_rect().has_point(stage_position):
-					key = "end"
+						break
+				if key.is_empty() and _win_ok_rect().has_point(stage_position):
+					key = "confirm"
 			elif _win_ok_rect().has_point(stage_position):
 				key = "end"
 	elif _pause_rect().has_point(stage_position) and controller.state.is_playing():
@@ -1589,6 +1740,7 @@ func advance_frames(count: int) -> void:
 	for _index in range(count):
 		controller.step()
 		_consume_audio()
+	_sync_effects_position()
 	view.queue_redraw()
 	ui.queue_redraw()
 
@@ -1601,6 +1753,9 @@ func _on_phase_changed(phase: int) -> void:
 		haptic_feedback("medium")
 	if phase == GameState.Phase.WON or phase == GameState.Phase.LOST:
 		_reward_focus = 0
+		_confirm_focused = false
+		if phase == GameState.Phase.WON:
+			_reward_selected = -1
 	if not _render_mode:
 		if phase == GameState.Phase.WON:
 			# GameplayScene.playWinMusic : Mus_win ne boucle pas.
@@ -1632,20 +1787,57 @@ func _on_phase_changed(phase: int) -> void:
 		_reward_options = ProgressRules.award_choices(
 			_profile, controller.state.level_number, controller.state.seed, 2)
 		# Sauvegarder le butin et les choix avec la victoire avant toute sélection.
+		# Le solde d'avant mission est mémorisé pour la ventilation exacte des
+		# récompenses (butin crédité par `_apply_loot`, récompense plus tard).
+		var crystals_before := int(_profile.crystals)
 		_apply_loot()
+		var loot_crystals := maxi(0, int(_profile.crystals) - crystals_before)
+		_finalize_battle_report(true)
+		var performance_bonus := int(controller.state.battle_report.get("bonus", 0))
+		var boss_bonus := maxi(0, controller.state.boss_reward_bonus)
+		var total_reward := maxi(0, controller.state.reward_crystals)
 		_profile.pending_reward = {
 			"levelX": controller.state.level_x,
 			"levelY": controller.state.level_y,
-			"crystals": controller.state.reward_crystals,
+			"crystals": total_reward,
+			"baseCrystals": maxi(0, total_reward - performance_bonus - boss_bonus),
+			"performanceBonus": performance_bonus,
+			"bossBonus": boss_bonus,
+			"bossStages": maxi(0, controller.state.boss_stage_reached),
+			"crystalsBefore": crystals_before,
+			"lootCrystals": loot_crystals,
+			"modulesAlive": controller.ship.alive_modules().size(),
+			"modulesTotal": controller.ship.modules.size(),
+			"report": controller.state.battle_report.duplicate(true),
 			"options": _reward_options.duplicate(true),
 			"grabber": grabber_unlocked,
 			"returnRoute": _return_route,
 			"stored": controller.environment.resources_stored,
 		}
 		ui.set_reward_options(_reward_options)
+		ui.set_reward_error("")
+		_sync_reward_selection_default()
 		_victory_saved = _save_profile()
 		if not _victory_saved:
 			ui.set_reward_error(_t("UI_WIN_SAVE_FAILED"))
+	elif phase == GameState.Phase.LOST and _profile != null:
+		_finalize_battle_report(false)
+		_save_profile()
+
+
+func _finalize_battle_report(won: bool) -> void:
+	## Construit le rapport depuis la télémétrie réelle, compare au record du
+	## niveau, puis enregistre les totaux de carrière. En victoire, le bonus de
+	## performance est ajouté à la récompense avant la sauvegarde en attente.
+	if _battle_recorded or _profile == null or controller == null:
+		return
+	_battle_recorded = true
+	var report := BATTLE_REPORT.build(controller.state, _profile, won)
+	controller.state.battle_report = report
+	_profile.record_battle(controller.state.level_x, controller.state.level_y, report)
+	if won:
+		controller.state.reward_crystals = maxi(0, controller.state.reward_crystals) \
+			+ maxi(0, int(report.get("bonus", 0)))
 
 
 func _finish_farm(extracted: bool, abandoned: bool = false) -> void:
@@ -1688,12 +1880,16 @@ func _finish_farm(extracted: bool, abandoned: bool = false) -> void:
 	var secured_risk := risk_bonus if extracted else 0
 	var crystals := base_crystals + secured_risk
 	var kept_items := items if extracted else _halve_items(items)
-	_profile.crystals += crystals
+	_profile.credit_crystals(crystals, "farm", {"wave": wave_value})
 	_profile.apply_collected_resources(kept_items)
 	_profile.farm_runs += 1
 	_profile.farm_best_wave = maxi(_profile.farm_best_wave, wave_value)
 	_profile.farm_best_combo = maxi(_profile.farm_best_combo, combo_value)
 	_profile.farm_total_crystals += crystals
+	var daily_result: Dictionary = {}
+	if _daily_mode:
+		daily_result = _profile.record_daily_attempt(_daily_date, wave_value,
+			combo_value, extracted)
 	controller.environment.crystals_collected = 0
 	controller.environment.resources_stored = 0
 	controller.environment.resources.clear()
@@ -1712,6 +1908,10 @@ func _finish_farm(extracted: bool, abandoned: bool = false) -> void:
 		"riskBonusLost": 0 if extracted else risk_bonus_lost,
 		"riskBonusSecured": secured_risk,
 	}
+	if _daily_mode:
+		_farm_result["daily"] = daily_result.duplicate(true)
+		_farm_result["dailyDate"] = _daily_date
+		_farm_result["dailyReward"] = int(daily_result.get("reward", 0))
 	var saved := _save_profile()
 	if not saved:
 		_farm_result["saveFailed"] = true
@@ -1744,6 +1944,18 @@ func _restore_pending_reward() -> void:
 	controller.state.reason = "objective_destroyed"
 	controller.state.objective_destroyed = true
 	controller.state.reward_crystals = int(pending["crystals"])
+	var saved_report: Variant = pending.get("report", {})
+	controller.state.battle_report = BATTLE_REPORT.from_saved(
+		saved_report if typeof(saved_report) == TYPE_DICTIONARY else {},
+		controller.state, _profile, true)
+	var restored_report: Dictionary = controller.state.battle_report
+	controller.state.boss_reward_bonus = maxi(0, int(pending.get("bossBonus",
+		restored_report.get("bossBonus", 0))))
+	controller.state.boss_reward_base = maxi(0, int(restored_report.get("bossBase", 0)))
+	controller.state.boss_stage_bonus = maxi(0, int(restored_report.get("bossStageBonus", 0)))
+	controller.state.boss_stage_reached = maxi(0, int(pending.get("bossStages",
+		restored_report.get("bossStages", 0))))
+	_battle_recorded = true
 	# Le panneau doit retrouver le total de la victoire, même si l'environnement
 	# vient d'être régénéré et a remis son compteur à zéro.
 	controller.environment.resources_stored = maxi(0, int(pending.get("stored", 0)))
@@ -1752,18 +1964,33 @@ func _restore_pending_reward() -> void:
 	_victory_saved = true
 	ui.set_reward_options(_reward_options)
 	_reward_focus = 0
+	_confirm_focused = false
+	_reward_selected = -1
+	_sync_reward_selection_default()
+	if ui != null:
+		ui.set_reward_error("")
 
 
 func _claim_reward(index: int) -> void:
-	if _outcome_claimed or controller == null or _profile == null \
-			or _profile.pending_reward.is_empty():
+	## Engage réellement la récompense (déblocage gratuit ou continuation sans
+	## achat). Bloqué par `_claim_in_progress` : deux appuis rapides ne peuvent
+	## pas créditer deux fois ni débloquer deux modules.
+	if _claim_in_progress or _outcome_claimed or controller == null \
+			or _profile == null or _profile.pending_reward.is_empty():
 		return
-	if not ((index >= 0 and index < _reward_options.size()) \
-			or (index == -1 and _reward_options.is_empty())):
+	var valid_choice := index >= 0 and index < _reward_options.size()
+	var skip_allowed := index == -1 and _selectable_reward_indices().is_empty()
+	if not (valid_choice or skip_allowed):
 		return
+	# Une carte déjà possédée ou absente du catalogue ne peut jamais être
+	# créditée, même par un appel direct ou un ancien chemin d'interface.
+	if valid_choice and not _is_reward_selectable(index):
+		return
+	_claim_in_progress = true
 	if not _victory_saved:
 		_victory_saved = _save_profile()
 		if not _victory_saved:
+			_claim_in_progress = false
 			ui.set_reward_error(_t("UI_WIN_SAVE_FAILED"))
 			return
 	Audio.play_sfx(2)
@@ -1773,13 +2000,17 @@ func _claim_reward(index: int) -> void:
 		var granted := _profile.grant_award(int(chosen.get("type", -1)),
 			int(chosen.get("level", 1)))
 		if not bool(granted.get("ok", false)):
+			_claim_in_progress = false
 			ui.set_reward_error(_t("UI_WIN_REWARD_FAILED") % _reward_error_reason(granted))
 			return
-	_profile.crystals += int(_profile.pending_reward["crystals"])
+	var campaign_level := int(_profile.pending_reward.get("levelX", 0)) + 1
+	_profile.credit_crystals(int(_profile.pending_reward["crystals"]), "reward",
+		{"level": campaign_level})
 	_profile.pending_reward.clear()
 	if not _save_profile():
 		if not _profile.from_dict(before):
 			push_error("[Game] restauration de la récompense impossible : %s" % _profile.error)
+		_claim_in_progress = false
 		ui.set_reward_error(_t("UI_WIN_SAVE_FAILED"))
 		return
 	_outcome_claimed = true
@@ -1821,7 +2052,7 @@ func _apply_loot() -> void:
 	# Les cristaux ordinaires sont comptés en partie, puis crédités avec le
 	# butin à la victoire ou au retour ; les ressources tombées ne figurent
 	# plus dans les modules.
-	_profile.crystals += items.count("res_C")
+	_profile.credit_crystals(items.count("res_C"), "loot")
 	controller.environment.crystals_collected = 0
 	_profile.apply_collected_resources(items)
 
@@ -1842,6 +2073,11 @@ func handle_back() -> bool:
 		return false
 	if _paused:
 		_set_paused(false)
+		return true
+	if _farm_mode and controller.farm_can_extract():
+		## Retour Android : même confirmation en deux appuis que la flèche
+		## et Échap, pour ne pas perdre 50 % du butin sur un appui unique.
+		_toggle_farm_extract()
 		return true
 	_return_to_hangar()
 	return true
@@ -1867,6 +2103,21 @@ func _set_paused(value: bool) -> void:
 		return
 	_paused = value
 	_pause_layer.visible = value
+	# Le monde et le HUD sont figés pendant la pause : inutile de les
+	# redessiner à chaque image derrière le panneau. La reprise relance le
+	# traitement et redessine immédiatement l'état courant.
+	if view != null:
+		view.set_process(not value)
+		if not value:
+			view.queue_redraw()
+	if ui != null:
+		ui.set_process(not value)
+		if not value:
+			ui.queue_redraw()
+	if effects_node != null:
+		effects_node.set_process(not value)
+		if not value:
+			effects_node.queue_redraw()
 	if value and not _render_mode:
 		# Une pause manuelle doit protéger la progression comme la pause
 		# Android : un kill pendant que le menu est ouvert ne doit pas perdre
@@ -1922,8 +2173,10 @@ func _return_to_hangar() -> void:
 	if _paused:
 		_set_paused(false)
 	if controller.state.phase == GameState.Phase.WON and not _outcome_claimed:
-		if _reward_options.is_empty():
-			_claim_reward(-1)
+		# Continuer sans acheter n'est permis que s'il n'y a aucune carte
+		# sélectionnable (aucune option ou toutes déjà possédées/indisponibles).
+		if _selectable_reward_indices().is_empty():
+			_confirm_reward_selection()
 		else:
 			ui.set_reward_error(_t("UI_WIN_REWARD_REQUIRED"))
 		return

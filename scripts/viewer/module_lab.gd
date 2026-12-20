@@ -17,8 +17,19 @@ const LABEL_WIDTH := 158.0
 const PAD := 10.0
 const PREVIEW_SCALE := 3.0
 ## Largeur maximale du contenu : sur un écran large la scène reste centrée au
-## lieu de coller la grille à gauche et l'aperçu à droite.
-const CONTENT_MAX_WIDTH := 1240.0
+## lieu de coller la grille à gauche et l'aperçu à droite. 2000 laisse tenir
+## la grille complète (1568 px) et l'aperçu (340 px) côte à côte : le rendu
+## 2000 × 1700 montre les 20 niveaux à l'échelle 1:1, sans défilement.
+const CONTENT_MAX_WIDTH := 2000.0
+## Panneau d'aperçu à droite, gouttière entre la grille et lui, marges du
+## cadre et hauteur du reste de l'interface (titre, sous-titre, rapport et
+## séparations), retirée de la fenêtre pour ajuster la grille.
+const SIDE_WIDTH := 340.0
+const BODY_SEPARATION := 16.0
+const MARGINS := 20.0
+const CHROME_HEIGHT := 144.0
+## Échelle minimale de l'ajustement (fenêtre très petite).
+const MIN_GRID_SCALE := 0.05
 ## HangarOverlay._draw_cells : case déverrouillée de la grille (58 × 58).
 const CELL_TEXTURE := 69
 
@@ -40,7 +51,10 @@ var generated := false
 var _ship_level_fixed := false
 var _content: VBoxContainer = null
 var _subtitle: Label = null
+var _scroll: ScrollContainer = null
+var _grid_wrap: Control = null
 var _grid: Control = null
+var _grid_scale := 1.0
 var _preview: Control = null
 var _info: Label = null
 var _report: Label = null
@@ -143,11 +157,100 @@ func _update_subtitle() -> void:
 
 
 func _layout() -> void:
-	## Contenu centré et plafonné ; sur une petite fenêtre il rétrécit et la
-	## grille garde son défilement horizontal.
-	if _content != null:
-		_content.custom_minimum_size.x = clampf(size.x - 40.0, 480.0,
-			CONTENT_MAX_WIDTH)
+	## Contenu centré et plafonné ; la grille entière (20 niveaux × tous les
+	## types) est ajustée pour tenir dans la fenêtre sans défilement, à
+	## l'échelle 1:1 quand la place suffit (rendu 2000 × 1700). La largeur du
+	## contenu se resserre sur la grille réduite et l'aperçu, puis reste
+	## centrée par les deux marges extensibles de la rangée. Dans l'arbre, un
+	## second passage mesure la zone réelle du défilement (`_fit_actual`).
+	if _content == null:
+		return
+	_apply_grid_scale(grid_scale_for(size))
+	_resize_content()
+	if is_inside_tree():
+		_fit_actual.call_deferred()
+
+
+func _resize_content() -> void:
+	var max_content := clampf(size.x - MARGINS * 2.0, 480.0, CONTENT_MAX_WIDTH)
+	var needed := grid_base_size().x * _grid_scale + BODY_SEPARATION + SIDE_WIDTH
+	_content.custom_minimum_size.x = minf(max_content, needed)
+
+
+func _fit_actual() -> void:
+	## Ajuste sur la zone réellement laissée par les conteneurs : la hauteur
+	## du titre, du sous-titre et du rapport est mesurée, pas estimée. Une
+	## police ou un libellé plus haut ne peut pas rogner la grille.
+	if not is_inside_tree() or _scroll == null or _content == null:
+		return
+	var area := _scroll.size
+	var base := grid_base_size()
+	if area.x <= 0.0 or area.y <= 0.0 or base.x <= 0.0 or base.y <= 0.0:
+		return
+	var scale_value := clampf(minf(area.x / base.x, area.y / base.y),
+		MIN_GRID_SCALE, 1.0)
+	if not is_equal_approx(scale_value, _grid_scale):
+		_apply_grid_scale(scale_value)
+	_resize_content()
+
+
+func _on_scroll_resized() -> void:
+	if is_inside_tree():
+		_fit_actual.call_deferred()
+
+
+func grid_base_size() -> Vector2:
+	## Taille de la grille à l'échelle 1:1 : 20 colonnes de niveaux + libellés.
+	return Vector2(LABEL_WIDTH + ModuleLabData.MAX_LEVEL * TILE + PAD,
+		HEADER_ROW + rows.size() * TILE + PAD)
+
+
+func grid_available_size(viewport_size: Vector2) -> Vector2:
+	## Place réservée à la grille dans la fenêtre, sans l'aperçu ni le texte.
+	var content_width := clampf(viewport_size.x - MARGINS * 2.0, 480.0,
+		CONTENT_MAX_WIDTH)
+	return Vector2(
+		maxf(1.0, content_width - SIDE_WIDTH - BODY_SEPARATION),
+		maxf(1.0, viewport_size.y - MARGINS * 2.0 - CHROME_HEIGHT))
+
+
+func grid_scale_for(viewport_size: Vector2) -> float:
+	## Échelle d'ajustement : les 20 niveaux et toutes les lignes tiennent
+	## dans la fenêtre. 1.0 quand la place suffit (rendu 2000 × 1700).
+	var base := grid_base_size()
+	if base.x <= 0.0 or base.y <= 0.0:
+		return 1.0
+	var available := grid_available_size(viewport_size)
+	return clampf(minf(available.x / base.x, available.y / base.y),
+		MIN_GRID_SCALE, 1.0)
+
+
+func grid_fits(viewport_size: Vector2) -> bool:
+	## Vrai si la grille entière tient dans la place réservée à cette taille.
+	var displayed := grid_base_size() * grid_scale_for(viewport_size)
+	var available := grid_available_size(viewport_size)
+	return displayed.x <= available.x + 0.01 and displayed.y <= available.y + 0.01
+
+
+func _apply_grid_scale(scale_value: float) -> void:
+	## La grille garde ses coordonnées 1:1 (dessin, survol, clic) ; seule son
+	## enveloppe est mise à l'échelle pour que les 20 colonnes tiennent.
+	_grid_scale = scale_value
+	if _grid_wrap != null and _grid != null:
+		var base := grid_base_size()
+		_grid_wrap.custom_minimum_size = base * _grid_scale
+		_grid.size = base
+		_grid.scale = Vector2(_grid_scale, _grid_scale)
+		_grid.queue_redraw()
+	_update_report()
+
+
+func _update_report() -> void:
+	if _report == null:
+		return
+	_report.text = "%d types · %d modules · %d couches · %d sans art · grille %d %%" % [
+		rows.size(), entry_count, layer_total, art_missing.size(),
+		int(roundf(_grid_scale * 100.0))]
 
 
 func _build_ui() -> void:
@@ -193,32 +296,36 @@ func _build_ui() -> void:
 	body.add_theme_constant_override("separation", 16)
 	_content.add_child(body)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	body.add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_scroll.resized.connect(_on_scroll_resized)
+	body.add_child(_scroll)
+
+	_grid_wrap = Control.new()
+	_grid_wrap.name = "GridWrap"
+	_grid_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scroll.add_child(_grid_wrap)
 
 	_grid = LabSurface.new()
 	_grid.name = "Grid"
-	_grid.custom_minimum_size = Vector2(
-		LABEL_WIDTH + ModuleLabData.MAX_LEVEL * TILE + PAD,
-		HEADER_ROW + rows.size() * TILE + PAD)
+	_grid.custom_minimum_size = grid_base_size()
 	_grid.mouse_filter = Control.MOUSE_FILTER_PASS
 	_grid.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_grid.set("painter", Callable(self, "_paint_grid"))
 	_grid.gui_input.connect(_on_grid_input)
 	_grid.mouse_exited.connect(_on_grid_exit)
-	scroll.add_child(_grid)
+	_grid_wrap.add_child(_grid)
 
 	var side := VBoxContainer.new()
-	side.custom_minimum_size = Vector2(340, 0)
+	side.custom_minimum_size = Vector2(SIDE_WIDTH, 0)
 	side.add_theme_constant_override("separation", 10)
 	body.add_child(side)
 
 	_preview = LabSurface.new()
 	_preview.name = "Preview"
-	_preview.custom_minimum_size = Vector2(340, 340)
+	_preview.custom_minimum_size = Vector2(SIDE_WIDTH, SIDE_WIDTH)
 	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_preview.set("painter", Callable(self, "_paint_preview"))
 	side.add_child(_preview)
@@ -231,7 +338,7 @@ func _build_ui() -> void:
 	side.add_child(_info)
 
 	var note := Label.new()
-	note.text = "Survolez un module pour l'agrandir, cliquez pour l'épingler. Molette pour défiler. Les modules débordent volontairement de leur case, comme en jeu."
+	note.text = "Vue complète : les 20 niveaux et tous les types tiennent dans la fenêtre (réduits si elle est petite), avec l'aperçu ×3 à droite. Survolez un module pour l'agrandir, cliquez pour l'épingler. Les modules débordent volontairement de leur case, comme en jeu."
 	note.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 10)
@@ -299,9 +406,7 @@ func _refresh() -> void:
 func _update_info() -> void:
 	if _info == null:
 		return
-	if _report != null:
-		_report.text = "%d types · %d modules · %d couches · %d sans art" % [
-			rows.size(), entry_count, layer_total, art_missing.size()]
+	_update_report()
 	var key := _hover if _hover.x >= 0 else _selected
 	var entry := _entry_at(key)
 	if entry.is_empty():
@@ -332,7 +437,7 @@ func _update_info() -> void:
 	var levels := _level_span(key)
 	var details := "Type %d · niveaux %s" % [module.type_id, levels]
 	if module.type_id == ModuleLabData.CRAFTED_TYPE:
-		details += " · artisané : R = niveau, G = B = 1 (20 premiers des 37 niveaux)"
+		details += " · artisané : R = niveau, G = B = 1 (20 premiers des 38 niveaux)"
 	var art_line := "%d couches" % layers.size()
 	if art_size != Vector2.ZERO:
 		art_line = "%d couche%s · art %d × %d px" % [layers.size(),
@@ -513,17 +618,39 @@ func _paint_preview(canvas: Control) -> void:
 			module.type_id], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, COLOR_MUTED)
 
 
+func _grid_actually_visible() -> bool:
+	## Dans l'arbre, mesure la zone de défilement réelle : la grille affichée
+	## doit tenir entière et aucune barre de défilement ne doit apparaître.
+	## Hors arbre (tests), reprend la géométrie calculée.
+	if is_inside_tree() and _scroll != null and _scroll.size.x > 0.0 \
+			and _scroll.size.y > 0.0:
+		var displayed := grid_base_size() * _grid_scale
+		var scrollbar := _scroll.get_h_scroll_bar().visible \
+			or _scroll.get_v_scroll_bar().visible
+		return displayed.x <= _scroll.size.x + 0.5 \
+			and displayed.y <= _scroll.size.y + 0.5 and not scrollbar
+	if size.x > 0.0 and size.y > 0.0:
+		return grid_fits(size)
+	return true
+
+
 func report() -> Dictionary:
 	## Rapport utilisé par `--render-modules` (mêmes données que l'écran) ; le
 	## contrôle complet sans interface est `--verify-modules`.
+	var layout_ok := _grid_actually_visible()
 	return {
 		"ok": generated and rows.size() == ModuleLabData.EXPECTED_TYPES
-			and ModuleLabData.state_ok(entry_count, layer_total, art_missing),
+			and ModuleLabData.state_ok(entry_count, layer_total, art_missing)
+			and layout_ok,
 		"types": rows.size(),
 		"modules": entry_count,
 		"layers": layer_total,
 		"missingArt": art_missing.duplicate(),
 		"shipLevel": ship_level,
 		"tile": TILE,
+		"gridColumns": ModuleLabData.MAX_LEVEL,
+		"gridRows": rows.size(),
+		"gridScale": snappedf(_grid_scale, 0.0001),
+		"gridVisible": layout_ok,
 		"detail": ModuleLabData.detail(rows),
 	}

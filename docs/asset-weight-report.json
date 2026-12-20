@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-19",
-  "sourceFingerprint": "875ebfeb4f9ca9b4",
+  "generated": "2026-12-20",
+  "sourceFingerprint": "5ab7d6b5dcce98a4",
   "assets": {
-    "fileCount": 1435,
-    "totalBytes": 265043239,
+    "fileCount": 1438,
+    "totalBytes": 269830595,
     "byExtension": {
       ".png": {
-        "count": 1357,
-        "bytes": 254227803
+        "count": 1360,
+        "bytes": 259043915
       },
       ".mp3": {
         "count": 65,
@@ -23,11 +23,11 @@
       },
       ".ico": {
         "count": 1,
-        "bytes": 146910
+        "bytes": 116206
       },
       ".json": {
         "count": 3,
-        "bytes": 103251
+        "bytes": 105199
       },
       ".ttf": {
         "count": 2,
@@ -46,8 +46,8 @@
         "bytes": 20
       }
     },
-    "pngPixels": 279037224,
-    "decodedRgbaBytes": 1116148896,
+    "pngPixels": 279877650,
+    "decodedRgbaBytes": 1119510600,
     "largest": [
       {
         "path": "assets/sprites/Nebula Aqua-Pink.png",
@@ -502,7 +502,7 @@
   ],
   "dynamicReferencesResolved": {
     "count": 67,
-    "bytes": 80306870,
+    "bytes": 81140160,
     "items": [
       {
         "path": "assets/sprites/fuellevel1.png",
@@ -787,16 +787,16 @@
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 91222813,
-    "tools": 306568623,
-    "build": 2789017271,
-    "android": 1750519817,
+    "docs": 110274086,
+    "tools": 306665874,
+    "build": 2791151149,
+    "android": 1744029211,
     "apk-work": 163243675,
     "apk2-work": 201714451
   },
   "exportPresetExcludes": [
-    "docs/*,apk-work/*,android/*,build/*,tools/*,galaxy-siege-3.apk,game.js,index.html,styles.css",
-    "docs/*,apk-work/*,android/*,build/*,tools/*,galaxy-siege-3.apk,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*"
+    "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css",
+    "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*"
   ],
   "binaries": [
     {
@@ -817,7 +817,7 @@
     },
     {
       "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
-      "bytes": 157248638
+      "bytes": 155284691
     },
     {
       "path": "build/windows/GalaxySiege3.exe",
@@ -891,17 +891,17 @@
     },
     {
       "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
-      "bytes": 157248638,
+      "bytes": 155284691,
       "abiCompressedBytes": {
         "arm64-v8a": 24478799,
         "armeabi-v7a": 25912730
       },
       "groupsCompressedBytes": {
-        "assets": 103475507,
-        "dex": 1785578,
-        "media": 394498,
+        "assets": 101163957,
+        "dex": 1785577,
+        "media": 724692,
         "native": 50391529,
-        "other": 397316
+        "other": 402970
       }
     },
     {

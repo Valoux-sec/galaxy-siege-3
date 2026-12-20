@@ -22,6 +22,31 @@ const BIG_ARM_ORBIT_RADIUS := 20.0
 const SETTINGS_KEYS := {1: "small", 8: "middle", 64: "big"}
 ## Nombre maximum d'apparences de niveau gardées en mémoire.
 const APPEARANCE_CACHE_LIMIT := 6
+## Rôles étendus : assignation déterministe par taille et ordinal de spawn,
+## sans aucun tirage RNG supplémentaire. Le niveau 0 reste sans rôle.
+const ROLE_IDS := ["fast", "tank", "ranged", "support"]
+const ROLE_WAVE_KEYS := {
+	"fast": "small", "tank": "big", "ranged": "middle", "support": "middle",
+}
+## Seuils internes (index de niveau 0-based) ; niveau affiché = seuil + 1.
+const ROLE_MIN_LEVELS := {"fast": 1, "tank": 4, "ranged": 2, "support": 5}
+## Phase 3 : trois paliers de combat du boss, seuils de PV décroissants,
+## attaques télégraphiées, fenêtres de vulnérabilité et bonus de récompense.
+const BOSS_STAGES := [
+	{"stage": 1, "name": "assaut", "kind": "orbe", "threshold": 1.0, "strikeCount": 1,
+		"strikeRadius": 64.0, "telegraphFrames": 54, "impactFrames": 18,
+		"vulnerabilityFrames": 120, "vulnerabilityBonus": 0.5,
+		"cooldown": 120, "damageScale": 0.5},
+	{"stage": 2, "name": "pression", "kind": "nova", "threshold": 0.66, "strikeCount": 2,
+		"strikeRadius": 68.0, "telegraphFrames": 50, "impactFrames": 18,
+		"vulnerabilityFrames": 96, "vulnerabilityBonus": 0.75,
+		"cooldown": 100, "damageScale": 0.6},
+	{"stage": 3, "name": "dernier_souffle", "kind": "deluge", "threshold": 0.33, "strikeCount": 3,
+		"strikeRadius": 72.0, "telegraphFrames": 46, "impactFrames": 18,
+		"vulnerabilityFrames": 72, "vulnerabilityBonus": 1.0,
+		"cooldown": 80, "damageScale": 0.75},
+]
+const BOSS_STAGE_COUNT := 3
 
 var level_data: Dictionary = {}
 var database: EnemyDatabase = null
@@ -36,6 +61,11 @@ var bullet_type := 2
 var global_target_speed1 := 0.01
 var global_target_speed2 := 0.00273
 var resource_spawn_quantity := 6
+## Modificateurs ciblés de la matrice d'équilibrage (phase 4), lus dans
+## `Data/levels.json` et transmis par LevelManager. 1.0 = formules d'origine.
+var enemy_hp_scale := 1.0
+var enemy_damage_scale := 1.0
+var boss_hp_scale := 1.0
 var waves: Array = []
 var global_wave: Dictionary = {}
 var boss: Dictionary = {}
@@ -47,6 +77,11 @@ var error := ""
 ## Un Dictionary Godot 4 garde l'ordre d'insertion : la première clé est la
 ## plus ancienne.
 static var _appearance_cache: Dictionary = {}
+## Thread de composition asynchrone (lancement interactif uniquement) : le
+## worker publie chaque taille dès qu'elle est prête et le thread principal
+## n'attend que celle demandée par la vague en cours.
+var _appearance_thread: Thread = null
+var _appearance_job: Dictionary = {}
 
 
 ## Construit la configuration du niveau.
@@ -57,6 +92,7 @@ static var _appearance_cache: Dictionary = {}
 ## d'images.
 func configure(data: Dictionary, db: EnemyDatabase,
 		with_appearances: bool = true) -> bool:
+	_cancel_appearance_thread()
 	if not _configure_base(data, db):
 		return false
 	_build_waves()
@@ -86,6 +122,7 @@ func configure_details(data: Dictionary, db: EnemyDatabase) -> bool:
 func _configure_base(data: Dictionary, db: EnemyDatabase) -> bool:
 	level_data = data
 	database = db
+	_apply_balance_scales(data)
 	if database == null or not database.load_data():
 		error = "base d'ennemis indisponible"
 		return false
@@ -126,11 +163,15 @@ func configure_farm(data: Dictionary, db: EnemyDatabase, seed_input: int) -> boo
 	## Configuration de la Faille : les trois tailles sont toujours présentes,
 	## aucune vague de niveau ni base alien n'est construite. Les PV et dégâts
 	## de base restent ceux du niveau 1 ; FarmRun les module vague par vague.
+	_cancel_appearance_thread()
 	database = db
 	if database == null or not database.load_data():
 		error = "base d'ennemis indisponible"
 		return false
 	level_data = data
+	enemy_hp_scale = 1.0
+	enemy_damage_scale = 1.0
+	boss_hp_scale = 1.0
 	level_number = 0
 	level_y = 0
 	seed_value = seed_input
@@ -155,6 +196,15 @@ func configure_farm(data: Dictionary, db: EnemyDatabase, seed_input: int) -> boo
 	_build_appearances()
 	error = ""
 	return true
+
+
+func _apply_balance_scales(data: Dictionary) -> void:
+	## Les valeurs absentes ou invalides retombent à 1.0 (aucun changement).
+	var raw: Variant = data.get("balanceOverride", {})
+	var override: Dictionary = raw if typeof(raw) == TYPE_DICTIONARY else {}
+	enemy_hp_scale = clampf(float(override.get("enemyHpScale", 1.0)), 0.25, 4.0)
+	enemy_damage_scale = clampf(float(override.get("enemyDamageScale", 1.0)), 0.25, 4.0)
+	boss_hp_scale = clampf(float(override.get("bossHpScale", 1.0)), 0.25, 4.0)
 
 
 func _presence(rng: AS3Random) -> void:
@@ -396,6 +446,10 @@ func _build_boss() -> void:
 		# lair_i_el5 / lair_i_er5 : trois AlienBeamer de chaque côté.
 		beam_count += 6
 	var ray_count := 2 if side_key == "4" else 0
+	# Récompense adaptée au boss : base selon la progression et la complexité
+	# réelle de la variante, plus un palier par phase de combat franchie.
+	var reward_bonus := 4 + int(level_number / 8.0) \
+		+ (1 if beam_count >= 4 else 0) + (1 if ray_count > 0 else 0)
 	boss = {
 		"heart": heart,
 		"parts": parts,
@@ -410,6 +464,9 @@ func _build_boss() -> void:
 		"damage": 1 + int(level_number / 10.0),
 		"heartHp": 25,
 		"heartBounds": 17.0,
+		"stages": BOSS_STAGES.duplicate(true),
+		"stageCount": BOSS_STAGE_COUNT,
+		"rewardBonus": reward_bonus,
 	}
 
 
@@ -468,24 +525,159 @@ func _remember_appearances(cache_key: String) -> void:
 	_appearance_cache[cache_key] = appearances.duplicate(true)
 
 
+func _appearance_cache_key(archive: bool) -> String:
+	## Relancer le même niveau (ou rouvrir sa fiche) réutilise les textures
+	## déjà composées : la clé couvre tout ce qui influence la génération.
+	return "%d:%s:%s:%s:%s" % [seed_value,
+		str(bool(presence.get("small", false))),
+		str(bool(presence.get("middle", false))),
+		str(bool(presence.get("big", false))), str(archive)]
+
+
 func _build_appearances(archive: bool = false) -> void:
 	## Galaxy.recreateTextures : Random.seed(SEED + 1332), deux matrices de
 	## couleur à 6 rnd(), le tileset puis le cou entre elles, et enfin le
 	## tirage `_loc10_` (frame des yeux) partagé par les trois corps.
 	## `archive` applique la matrice grise de PlanetDetails.onShow.
+	_cancel_appearance_thread()
 	appearances.clear()
-	# Relancer le même niveau (ou rouvrir sa fiche) réutilise les textures
-	# déjà composées : la clé couvre tout ce qui influence la génération.
-	var cache_key := "%d:%s:%s:%s:%s" % [seed_value,
-		str(bool(presence.get("small", false))),
-		str(bool(presence.get("middle", false))),
-		str(bool(presence.get("big", false))), str(archive)]
+	var cache_key := _appearance_cache_key(archive)
 	if _cached_appearances(cache_key):
 		return
-	var palette: Array = GeneratorPalettes.alien(seed_value)
+	var composed := _compose_appearances(seed_value, presence, archive)
+	_apply_composed_appearances(composed)
+	_remember_appearances(cache_key)
+
+
+func begin_appearances_async() -> void:
+	## Variante non bloquante pour l'ouverture interactive de la partie : la
+	## composition des corps d'aliens part sur un thread et le lancement rend
+	## sa première image sans attendre. Le worker publie chaque taille dès
+	## qu'elle est prête (bras du grand alien compris) ; `appearance_for()` ne
+	## solde que la taille demandée, pour ne pas bloquer la première vague sur
+	## la génération des grandes tailles.
+	_cancel_appearance_thread()
+	appearances.clear()
+	var cache_key := _appearance_cache_key(false)
+	if _cached_appearances(cache_key):
+		return
+	_prewarm_appearance_images()
+	var job := {
+		"seed": seed_value,
+		"presence": presence.duplicate(),
+		"archive": false,
+		"cache_key": cache_key,
+		"composed": {},
+		"complete": false,
+		"mutex": Mutex.new(),
+	}
+	var thread := Thread.new()
+	if thread.start(Callable(EnemyLevelConfig, "_compose_appearances_worker").bind(job)) != OK:
+		var composed := _compose_appearances(seed_value, presence, false)
+		_apply_composed_appearances(composed)
+		_remember_appearances(cache_key)
+		return
+	_appearance_thread = thread
+	_appearance_job = job
+
+
+func wait_appearances() -> void:
+	## À la fermeture : solde le thread éventuel sans créer de texture inutile.
+	_cancel_appearance_thread()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _appearance_thread != null:
+		var thread := _appearance_thread
+		_appearance_thread = null
+		_appearance_job = {}
+		if thread.is_started():
+			thread.wait_to_finish()
+
+
+func _cancel_appearance_thread() -> void:
+	if _appearance_thread == null:
+		return
+	var thread := _appearance_thread
+	_appearance_thread = null
+	_appearance_job = {}
+	if thread.is_started():
+		thread.wait_to_finish()
+
+
+func _prewarm_appearance_images() -> void:
+	var base_ids: Array = []
+	for key in ["small", "middle", "big"]:
+		if not bool(presence.get(key, false)):
+			continue
+		var size_value := int(APPEARANCE_SIZES[key])
+		var spec := TextureGenerator.ALIEN_SPECS.get(size_value, {}) as Dictionary
+		base_ids.append(int(spec.get("base", 33)))
+	var include_jaws := bool(presence.get("middle", false)) 		or bool(presence.get("big", false))
+	GeneratorAssets.prewarm_alien_images(base_ids, include_jaws)
+
+
+func _finish_appearance_thread(apply_result: bool) -> void:
+	## Joint le thread et, sur demande, applique sur le thread principal les
+	## tailles composées qui n'ont pas encore été appliquées.
+	if _appearance_thread == null:
+		return
+	var thread := _appearance_thread
+	var job := _appearance_job
+	_appearance_thread = null
+	_appearance_job = {}
+	if thread.is_started():
+		thread.wait_to_finish()
+	if not apply_result or job.is_empty():
+		return
+	var composed := job.get("composed", {}) as Dictionary
+	for key in ["small", "middle", "big"]:
+		if appearances.has(key) or not composed.has(key):
+			continue
+		_apply_composed_entry(key, composed[key] as Dictionary)
+	if bool(job.get("complete", false)):
+		_remember_appearances(str(job.get("cache_key", "")))
+
+
+func _ensure_appearance(wave_key: String) -> void:
+	## Attend uniquement la taille demandée par la vague en cours (jamais les
+	## autres tailles encore en cours de composition sur le worker).
+	if appearances.has(wave_key) or _appearance_thread == null \
+			or _appearance_job.is_empty():
+		return
+	var job := _appearance_job
+	var mutex := job.get("mutex", null) as Mutex
+	var present := bool((job.get("presence", {}) as Dictionary).get(wave_key, false))
+	if present:
+		while true:
+			if mutex != null:
+				mutex.lock()
+			var composed := job.get("composed", {}) as Dictionary
+			var ready := composed.has(wave_key)
+			var complete := bool(job.get("complete", false))
+			var entry: Dictionary = (composed[wave_key] as Dictionary) if ready else {}
+			if mutex != null:
+				mutex.unlock()
+			if ready:
+				_apply_composed_entry(wave_key, entry)
+				break
+			if complete:
+				break
+			OS.delay_usec(1000)
+	var thread := _appearance_thread
+	if thread != null and not thread.is_alive():
+		_finish_appearance_thread(true)
+
+
+static func _compose_appearances_worker(job: Dictionary) -> void:
+	var seed_arg := int(job.get("seed", 0))
+	var presence_arg := job.get("presence", {}) as Dictionary
+	var archive := bool(job.get("archive", false))
+	var mutex := job.get("mutex", null) as Mutex
+	var palette: Array = GeneratorPalettes.alien(seed_arg)
 	if archive:
 		palette = GeneratorPalettes.grayscale(palette)
-	var rng := AS3Random.new(seed_value + TEXTURE_SEED_OFFSET)
+	var rng := AS3Random.new(seed_arg + TEXTURE_SEED_OFFSET)
 	for _index in range(6):
 		rng.rnd()
 	rng.g()
@@ -494,31 +686,93 @@ func _build_appearances(archive: bool = false) -> void:
 	rng.g()
 	var eyes_seed := rng.g()
 	for key in ["small", "middle", "big"]:
-		if not bool(presence.get(key, false)):
+		if not bool(presence_arg.get(key, false)):
 			continue
-		var size_value := int(APPEARANCE_SIZES[key])
-		var body := TextureGenerator.generate_alien(size_value, seed_value,
-			seed_value, eyes_seed, rng, TextureGenerator.ALIEN_APPEARANCE_SCALE,
-			archive)
-		var attack_point := float(body.get("attackPoint", 15.0))
-		var texture := TextureGenerator.appearance_texture(body)
-		if texture == null:
+		var entry := _compose_appearance_entry(key, seed_arg, palette,
+			eyes_seed, rng, archive)
+		if key == "big":
+			entry["arms"] = _build_big_arms(rng)
+		if mutex != null:
+			mutex.lock()
+		(job["composed"] as Dictionary)[key] = entry
+		if mutex != null:
+			mutex.unlock()
+	if mutex != null:
+		mutex.lock()
+	job["complete"] = true
+	if mutex != null:
+		mutex.unlock()
+
+
+static func _compose_appearance_entry(key: String, seed_value_arg: int,
+		palette: Array, eyes_seed: int, rng: AS3Random,
+		archive: bool) -> Dictionary:
+	var size_value := int(APPEARANCE_SIZES[key])
+	var body := TextureGenerator.generate_alien(size_value, seed_value_arg,
+		seed_value_arg, eyes_seed, rng, TextureGenerator.ALIEN_APPEARANCE_SCALE,
+		archive)
+	return {
+		"size": size_value,
+		"body": body,
+		"attackPoint": float(body.get("attackPoint", 15.0)),
+		"tint": _palette_tint(palette),
+		"eyesSeed": eyes_seed,
+		"archive": archive,
+		"arms": [],
+	}
+
+
+static func _compose_appearances(seed_value_arg: int, presence_arg: Dictionary,
+		archive: bool) -> Dictionary:
+	## Composition pure d'images (sans texture GPU) partagée par le chemin
+	## synchrone et le thread de préparation : mêmes tirages, même ordre.
+	var palette: Array = GeneratorPalettes.alien(seed_value_arg)
+	if archive:
+		palette = GeneratorPalettes.grayscale(palette)
+	var rng := AS3Random.new(seed_value_arg + TEXTURE_SEED_OFFSET)
+	for _index in range(6):
+		rng.rnd()
+	rng.g()
+	for _index in range(6):
+		rng.rnd()
+	rng.g()
+	var eyes_seed := rng.g()
+	var composed := {}
+	for key in ["small", "middle", "big"]:
+		if not bool(presence_arg.get(key, false)):
 			continue
-		appearances[key] = {
-			"size": size_value,
-			"texture": texture,
-			"attackPoint": attack_point,
-			"tint": _palette_tint(palette),
-			"eyesSeed": eyes_seed,
-			"archive": archive,
-			"arms": [],
-		}
-		# recreateTextures affecte aussi Alien.settings*.attackPoint.
-		if settings.has(key):
-			(settings[key] as Dictionary)["attackPoint"] = attack_point
-	if bool(presence.get("big", false)) and appearances.has("big"):
-		(appearances["big"] as Dictionary)["arms"] = _build_big_arms(rng)
-	_remember_appearances(cache_key)
+		composed[key] = _compose_appearance_entry(key, seed_value_arg, palette,
+			eyes_seed, rng, archive)
+	if bool(presence_arg.get("big", false)) and composed.has("big"):
+		(composed["big"] as Dictionary)["arms"] = _build_big_arms(rng)
+	return composed
+
+
+func _apply_composed_appearances(composed: Dictionary) -> void:
+	appearances.clear()
+	for key in ["small", "middle", "big"]:
+		if composed.has(key):
+			_apply_composed_entry(key, composed[key] as Dictionary)
+
+
+func _apply_composed_entry(key: String, entry: Dictionary) -> void:
+	var body := entry.get("body", {}) as Dictionary
+	var attack_point := float(entry.get("attackPoint", 15.0))
+	var texture := TextureGenerator.appearance_texture(body)
+	if texture == null:
+		return
+	appearances[key] = {
+		"size": int(entry.get("size", 0)),
+		"texture": texture,
+		"attackPoint": attack_point,
+		"tint": entry.get("tint", Color.WHITE) as Color,
+		"eyesSeed": int(entry.get("eyesSeed", 0)),
+		"archive": bool(entry.get("archive", false)),
+		"arms": entry.get("arms", []),
+	}
+	# recreateTextures affecte aussi Alien.settings*.attackPoint.
+	if settings.has(key):
+		(settings[key] as Dictionary)["attackPoint"] = attack_point
 
 
 static func _build_big_arms(rng: AS3Random) -> Array:
@@ -595,7 +849,7 @@ static func _rnd(rng: AS3Random) -> float:
 	return float(rng.g() % 200) / 199.0
 
 
-func _palette_tint(palette: Array) -> Color:
+static func _palette_tint(palette: Array) -> Color:
 	## Approximation de la ColorMatrixFilter appliquée aux cous (42) et mains
 	## (40) du grand alien : seul un modulate par niveau est appliqué à l'écran.
 	if palette.size() < 20:
@@ -613,14 +867,59 @@ func appearance_for_size(size_value: int) -> Dictionary:
 
 
 func appearance_for(wave_key: String) -> Dictionary:
+	_ensure_appearance(wave_key)
 	return appearances.get(wave_key, {}) as Dictionary
 
 
 func settings_for(wave_key: String) -> Dictionary:
+	_ensure_appearance(wave_key)
 	return (settings.get(wave_key, {}) as Dictionary).duplicate(true)
 
 
+static func role_for_spawn(level_value: int, wave_key: String, ordinal: int) -> String:
+	if ordinal < 0:
+		return ""
+	match wave_key:
+		"small":
+			if level_value >= int(ROLE_MIN_LEVELS["fast"]) and ordinal % 3 == 0:
+				return "fast"
+		"middle":
+			if level_value >= int(ROLE_MIN_LEVELS["support"]) and ordinal % 4 == 1:
+				return "support"
+			if level_value >= int(ROLE_MIN_LEVELS["ranged"]) and ordinal % 4 == 0:
+				return "ranged"
+		"big":
+			if level_value >= int(ROLE_MIN_LEVELS["tank"]) and ordinal % 3 == 0:
+				return "tank"
+	return ""
+
+
+static func role_profile_id(role_id: String) -> String:
+	if not ROLE_IDS.has(role_id):
+		return ""
+	return "alien_" + role_id
+
+
+static func role_wave_key(role_id: String) -> String:
+	return str(ROLE_WAVE_KEYS.get(role_id, ""))
+
+
+static func role_counts_for_wave_counts(level_value: int, wave_counts: Dictionary) -> Dictionary:
+	## Compte les rôles prévus à partir des totaux petite/moyenne/grande
+	## tailles. L'assignation par ordinal ne dépend que de la taille, donc
+	## l'entrelacement des vagues n'influe pas sur ces totaux.
+	var counts := {"fast": 0, "tank": 0, "ranged": 0, "support": 0}
+	for wave_key in ["small", "middle", "big"]:
+		var total := maxi(0, int(wave_counts.get(wave_key, 0)))
+		for ordinal in range(total):
+			var role_id := role_for_spawn(level_value, wave_key, ordinal)
+			if counts.has(role_id):
+				counts[role_id] = int(counts[role_id]) + 1
+	return counts
+
+
 func summary() -> Dictionary:
+	_finish_appearance_thread(true)
 	return {
 		"level": level_number,
 		"seed": seed_value,
@@ -632,6 +931,11 @@ func summary() -> Dictionary:
 		"globalTargetSpeed1": global_target_speed1,
 		"globalTargetSpeed2": global_target_speed2,
 		"resourceSpawnQuantity": resource_spawn_quantity,
+		"balanceScales": {
+			"enemyHp": enemy_hp_scale,
+			"enemyDamage": enemy_damage_scale,
+			"bossHp": boss_hp_scale,
+		},
 		"waves": waves.duplicate(true),
 		"globalWave": global_wave.duplicate(true),
 		"boss": boss.duplicate(true),

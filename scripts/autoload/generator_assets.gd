@@ -51,6 +51,9 @@ var _image_cache: Dictionary = {}
 var _hd_enemy_cache: Dictionary = {}
 var _hd_part_cache: Dictionary = {}
 var _hd_gun_base_cache: Dictionary = {}
+## Le thread de composition des apparences lit ces caches en même temps que
+## le rendu principal (HangarAssets) : un verrou unique protège les quatre.
+var _cache_mutex := Mutex.new()
 
 
 func _ready() -> void:
@@ -122,16 +125,24 @@ func hd_enemy_image(texture_id: int) -> Image:
 	## lit seulement). Les trois tailles sont les seules concernées.
 	if not HD_ENEMY_PATHS.has(texture_id):
 		return null
+	_cache_mutex.lock()
 	if _hd_enemy_cache.has(texture_id):
-		return _hd_enemy_cache[texture_id] as Image
+		var cached := _hd_enemy_cache[texture_id] as Image
+		_cache_mutex.unlock()
+		return cached
+	_cache_mutex.unlock()
 	var image := App.load_image(str(HD_ENEMY_PATHS[texture_id]))
 	if image == null or image.is_empty():
 		push_warning("[GeneratorAssets] PNG HD manquant : %s" % HD_ENEMY_PATHS[texture_id])
-		_hd_enemy_cache[texture_id] = null
-		return null
-	if image.is_compressed():
+		image = null
+	elif image.is_compressed():
 		image.decompress()
-	_hd_enemy_cache[texture_id] = image
+	_cache_mutex.lock()
+	if _hd_enemy_cache.has(texture_id):
+		image = _hd_enemy_cache[texture_id] as Image
+	else:
+		_hd_enemy_cache[texture_id] = image
+	_cache_mutex.unlock()
 	return image
 
 
@@ -144,17 +155,25 @@ func hd_part_image(name: String, frame: int = 1) -> Image:
 		return null
 	var index := maxi(1, frame)
 	var key := "%s:%d" % [name, index]
+	_cache_mutex.lock()
 	if _hd_part_cache.has(key):
-		return _hd_part_cache[key] as Image
+		var cached := _hd_part_cache[key] as Image
+		_cache_mutex.unlock()
+		return cached
+	_cache_mutex.unlock()
 	var path := "%s/%s/%d.png" % [HD_SPRITE_ROOT, directory, index]
 	var image := App.load_image(path)
 	if image == null or image.is_empty():
 		push_warning("[GeneratorAssets] pièce HD manquante : %s" % path)
-		_hd_part_cache[key] = null
-		return null
-	if image.is_compressed():
+		image = null
+	elif image.is_compressed():
 		image.decompress()
-	_hd_part_cache[key] = image
+	_cache_mutex.lock()
+	if _hd_part_cache.has(key):
+		image = _hd_part_cache[key] as Image
+	else:
+		_hd_part_cache[key] = image
+	_cache_mutex.unlock()
 	return image
 
 
@@ -169,17 +188,25 @@ func hd_gun_base_image(texture_id: int, frame: int = 1) -> Image:
 		return null
 	var index := maxi(1, frame)
 	var key := "%d:%d" % [texture_id, index]
+	_cache_mutex.lock()
 	if _hd_gun_base_cache.has(key):
-		return _hd_gun_base_cache[key] as Image
+		var cached := _hd_gun_base_cache[key] as Image
+		_cache_mutex.unlock()
+		return cached
+	_cache_mutex.unlock()
 	var path := "%s/%s/%d.png" % [HD_SPRITE_ROOT, HD_GUN_BASE_DIRS[texture_id], index]
 	var image := App.load_image(path)
 	if image == null or image.is_empty():
 		push_warning("[GeneratorAssets] corps de tourelle HD manquant : %s" % path)
-		_hd_gun_base_cache[key] = null
-		return null
-	if image.is_compressed():
+		image = null
+	elif image.is_compressed():
 		image.decompress()
-	_hd_gun_base_cache[key] = image
+	_cache_mutex.lock()
+	if _hd_gun_base_cache.has(key):
+		image = _hd_gun_base_cache[key] as Image
+	else:
+		_hd_gun_base_cache[key] = image
+	_cache_mutex.unlock()
 	return image
 
 
@@ -191,18 +218,46 @@ func _frame_image(cache_key: String, metadata: Dictionary, frame: int) -> Image:
 		return null
 	var index := clampi(frame - 1, 0, frames.size() - 1)
 	var key := "%s:%d" % [cache_key, index]
+	_cache_mutex.lock()
 	if _image_cache.has(key):
-		return _image_cache[key] as Image
+		var cached := _image_cache[key] as Image
+		_cache_mutex.unlock()
+		return cached
+	_cache_mutex.unlock()
 	var entry: Dictionary = frames[index]
 	var path := "%s/%s/%s" % [App.SPRITE_DIR, str(metadata.get("dir", "")),
 		str(entry.get("file", "1.png"))]
 	var image := App.load_image(path)
 	if image == null or image.is_empty():
 		push_warning("[GeneratorAssets] PNG manquant : %s" % path)
-		_image_cache[key] = null
-		return null
-	_image_cache[key] = image
+		image = null
+	_cache_mutex.lock()
+	if _image_cache.has(key):
+		image = _image_cache[key] as Image
+	else:
+		_image_cache[key] = image
+	_cache_mutex.unlock()
 	return image
+
+
+func prewarm_alien_images(base_ids: Array, include_jaws: bool) -> void:
+	## Charge sur le thread principal toutes les images que le worker de
+	## composition des apparences lira ensuite depuis ses caches : le worker
+	## ne touche jamais à `ResourceLoader` (un `load()` hors thread principal
+	## peut attendre la boucle principale). Pièces et corps HD compris.
+	for value in base_ids:
+		var base_id := int(value)
+		base_frame(base_id, 1)
+		hd_enemy_image(base_id)
+	var names: Array = ["_enemy_spike", "_enemy_eye"]
+	if include_jaws:
+		names.append("_enemy_jaws")
+	for name_value in names:
+		var part_name := str(name_value)
+		var count := frame_count(part_meta(part_name))
+		for frame in range(1, count + 1):
+			part_frame(part_name, frame)
+			hd_part_image(part_name, frame)
 
 
 func frame_origin(metadata: Dictionary, frame: int = 1) -> Vector2:

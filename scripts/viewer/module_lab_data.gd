@@ -17,7 +17,9 @@ const EXPECTED_TYPES := 20
 const EXPECTED_MODULES := 347
 ## 1002 : 20 types, niveaux 1-20 (3 pour 55/57, 1 pour 56), 20 pour 50 ;
 ## le lance-roquettes fourni garde quatre couches par module, les autres
-## modules trois couches (châssis, art, barre de PV).
+## modules trois couches (châssis, art, barre de PV). Les grappins de
+## niveaux 2 et 3 n'ajoutent aucune couche de flamme : leurs drones sont
+## dessinés sans flamme au repos.
 const EXPECTED_LAYERS := 1002
 
 

@@ -35,6 +35,7 @@ func run() -> Dictionary:
 	_test_ui_usage()
 	_test_audio_manager()
 	_test_gameplay_audio_and_effects()
+	await _test_deferred_cancellation()
 	Audio.apply_settings(_original_settings)
 	return _report()
 
@@ -299,7 +300,8 @@ func _test_weapon_and_enemy_mapping() -> void:
 	_check("volume roquette plafonné à 0.7", is_equal_approx(Catalog.weapon_volume(30, 20), 0.7))
 	_check("petit alien -> 47", Catalog.enemy_death_sound("alien_small", 10.0) == 47)
 	_check("alien moyen -> 48", Catalog.enemy_death_sound("alien_middle", 30.0) == 48)
-	_check("gros alien -> 49", Catalog.enemy_death_sound("alien_big", 70.0) == 49)
+	_check("gros alien et résistant -> 49", Catalog.enemy_death_sound("alien_big", 70.0) == 49
+		and Catalog.enemy_death_sound("alien_tank", 35.0) == 49)
 	var valid := true
 	for type_id in [10, 15, 30, 35, 36, 50, 60, 61, 62]:
 		for id in Catalog.weapon_sound_ids(type_id):
@@ -350,15 +352,44 @@ func _test_audio_manager() -> void:
 		"MUSENABLED": true, "FXENABLED": true})
 	var baseline_players := Audio.sfx_player_count()
 	_check("lecture d'un effet", Audio.play_sfx(22))
-	_check("lecture du même effet ne crée pas un second canal",
-		Audio.sfx_player_count() <= baseline_players + 1)
+	_check("première voix allouée dans un pool borné",
+		Audio.sfx_voice_count_for(22) == 1
+		and Audio.sfx_player_count() <= baseline_players + 1)
+	_check("lecture du même effet superpose une seconde voix",
+		Audio.play_sfx(22) and Audio.sfx_voice_count_for(22) == 2)
+	_check("lecture du même effet superpose une troisième voix",
+		Audio.play_sfx(22) and Audio.sfx_voice_count_for(22) == 3)
+	_check("polyphonie : la quatrième voix remplace la plus ancienne",
+		Audio.play_sfx(22) and Audio.sfx_voice_count_for(22) == 3
+		and Audio.active_sfx_count() == 3,
+		"voix 22 : %d, actives : %d" % [Audio.sfx_voice_count_for(22),
+			Audio.active_sfx_count()])
 	Audio.play_sfx(23)
-	_check("deux effets différents ont deux canaux",
-		Audio.sfx_player_count() <= baseline_players + 2)
+	_check("deux effets différents ont des voix distinctes",
+		Audio.sfx_voice_count_for(23) == 1 and Audio.sfx_voice_count_for(22) == 3
+		and Audio.sfx_player_count() <= baseline_players + 4)
 	Audio.stop_all_sfx()
-	_check("arrêt ciblé d'un effet", Audio.play_sfx(22))
+	_check("arrêt de toutes les voix", Audio.active_sfx_count() == 0)
+	_check("arrêt ciblé d'un effet", Audio.play_sfx(22) and Audio.play_sfx(22)
+		and Audio.play_sfx(23))
 	Audio.stop_sfx(22)
-	_check("effet ciblé libéré", Audio.active_sfx_count() == 0)
+	_check("effet ciblé libéré, les autres voix survivent",
+		Audio.sfx_voice_count_for(22) == 0 and Audio.sfx_voice_count_for(23) == 1)
+	Audio.stop_all_sfx()
+	# Plafond global : 16 voix au maximum, même avec plusieurs identifiants.
+	for step in range(30):
+		Audio.play_sfx(22 + (step % 4))
+	_check("polyphonie : plafond global de 16 voix respecté",
+		Audio.active_sfx_count() <= Audio.SFX_VOICE_LIMIT
+		and Audio.sfx_player_count() <= Audio.SFX_VOICE_LIMIT,
+		"actives : %d, pool : %d" % [Audio.active_sfx_count(),
+			Audio.sfx_player_count()])
+	var per_id_bounded := true
+	for id in [22, 23, 24, 25]:
+		if Audio.sfx_voice_count_for(id) > Audio.SFX_VOICES_PER_ID:
+			per_id_bounded = false
+	_check("polyphonie : trois voix maximum par identifiant", per_id_bounded)
+	Audio.stop_all_sfx()
 	_check("effets de combat actifs avant transition",
 		Audio.play_sfx(22) and Audio.play_sfx(23))
 	Audio.enter_scene("mapScene")
@@ -392,6 +423,29 @@ func _test_audio_manager() -> void:
 	_check("ancien lecteur de fondu libéré", fading_player.stream == null)
 	Audio.stop_music(false)
 	Audio.apply_settings(_original_settings)
+	_end()
+
+
+func _test_deferred_cancellation() -> void:
+	_start("deferred-cancellation")
+	Audio.stop_all_sfx()
+	var tree := Engine.get_main_loop() as SceneTree
+	var before := Audio.sfx_play_count
+	Audio.schedule_sfx(22, 0.03)
+	Audio.stop_sfx(22)
+	await tree.create_timer(0.08).timeout
+	_check("stop_sfx annule l'effet différé du même identifiant",
+		Audio.sfx_play_count == before and Audio.sfx_voice_count_for(22) == 0)
+	Audio.schedule_sfx(23, 0.03)
+	Audio.stop_all_sfx()
+	await tree.create_timer(0.08).timeout
+	_check("stop_all_sfx annule les effets différés",
+		Audio.sfx_play_count == before and Audio.active_sfx_count() == 0)
+	Audio.schedule_sfx(24, 0.02)
+	await tree.create_timer(0.08).timeout
+	_check("un effet différé non annulé se joue",
+		Audio.sfx_play_count == before + 1 and Audio.last_sfx_id == 24)
+	Audio.stop_all_sfx()
 	_end()
 
 

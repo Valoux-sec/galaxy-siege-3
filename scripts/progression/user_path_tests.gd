@@ -626,6 +626,14 @@ func _walk_pending_reward_recovery() -> void:
 	game.set_process(false)
 	_check("options de recompense restaurees",
 		(game.get("_reward_options") as Array).size() == 2)
+	var restored_state = game.get("controller").state
+	var restored_report: Dictionary = restored_state.battle_report
+	var pending_total := int(restored_state.reward_crystals)
+	_check("rapport de combat restaure avec la recompense",
+		not restored_report.is_empty() and bool(restored_report.get("won", false))
+		and int(restored_report.get("bonus", -1)) >= 0
+		and pending_total == int(profile.pending_reward.get("crystals", 0)),
+		str(restored_report))
 	game.call("_claim_reward", 0)
 	await _frames(4)
 	var hangar := _route()
@@ -633,7 +641,8 @@ func _walk_pending_reward_recovery() -> void:
 	var after := _state_of(hangar)
 	_check("reprise de recompense revient au hangar", _route_name() == "hangar", _route_name())
 	_check("recompense reprise creditee une fois",
-		after != null and after.pending_reward.is_empty() and after.crystals > before_claim)
+		after != null and after.pending_reward.is_empty()
+		and after.crystals == before_claim + pending_total)
 	_check("hangar de reprise garde le chemin", _path_of(hangar) == pending_path,
 		_path_of(hangar))
 

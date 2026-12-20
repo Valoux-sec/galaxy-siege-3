@@ -37,7 +37,7 @@ sur les mêmes entrées produisent des fichiers identiques.
 | `Data/fonts.json` | 2 polices bitmap (155/189 glyphes) + TTF | `4_fonts_xml.bin` + `fonts/*.ttf` |
 | `Data/texts.json` | 146 clés, sections `default` et `ru` | `3_text_txt*.bin` |
 | `Data/texts_fr.json` | 146 clés françaises ajoutées par la reconstruction | traduction manuelle |
-| `Data/ui_texts.json` | 271 libellés d'interface EN/FR/RU ajoutés par la reconstruction (fusionnés après validation) | traduction manuelle |
+| `Data/ui_texts.json` | 312 libellés d'interface EN/FR/RU ajoutés par la reconstruction (fusionnés après validation) | traduction manuelle |
 | `Data/class_registry.json` | `classID → nom de classe` | `7_classes_xml.bin` |
 | `Data/modules.json` | 20 types : prix, ordre des paramètres, croissance, visuel, déblocages | `Player.as`, `ParametersSet.as`, `Module.as` |
 | `Data/enemies.json` | tailles, génération, vagues, plafond d'ennemis | `Alien*.as`, `Wave.as`, `Galaxy.as` |

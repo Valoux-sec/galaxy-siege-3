@@ -28,6 +28,7 @@ func run() -> Dictionary:
 	_test_levels()
 	_test_screen()
 	_test_interaction()
+	_test_full_view()
 	return {
 		"ok": failures.is_empty(),
 		"version": App.VERSION,
@@ -311,4 +312,64 @@ func _test_interaction() -> void:
 		"niveau=%d absent=%d" % [loaded_level, absent_level])
 	_screen.free()
 	_screen = null
+	_end()
+
+
+func _test_full_view() -> void:
+	## Vue complète : les 20 niveaux (colonnes) et les 20 types (lignes)
+	## tiennent ensemble dans la fenêtre ; le rendu 2000 × 1700 les montre à
+	## l'échelle 1:1, sans défilement (anomalie ANO-R41).
+	_start("vue complète")
+	var pack := load(SCENE) as PackedScene
+	if pack == null:
+		_check("scène disponible", false)
+		_end()
+		return
+	var screen := pack.instantiate() as Control
+	screen.call("prepare")
+	screen.call("generate_now")
+	var rows: Array = screen.get("rows")
+	var base: Vector2 = screen.call("grid_base_size")
+	_check("grille 20 colonnes × %d lignes" % rows.size(),
+		int(rows.size()) == 20 and is_equal_approx(base.x,
+			158.0 + ModuleLabData.MAX_LEVEL * 70.0 + 10.0)
+		and is_equal_approx(base.y, 26.0 + rows.size() * 70.0 + 10.0),
+		str(base))
+	var render_scale: float = screen.call("grid_scale_for", Vector2(2000, 1700))
+	_check("rendu 2000 × 1700 à l'échelle 1:1",
+		is_equal_approx(render_scale, 1.0), "%.4f" % render_scale)
+	_check("rendu : les 20 colonnes tiennent",
+		bool(screen.call("grid_fits", Vector2(2000, 1700))))
+	for viewport in [Vector2(1920, 1080), Vector2(1280, 720), Vector2(820, 480)]:
+		var scale_value: float = screen.call("grid_scale_for", viewport)
+		var fits: bool = screen.call("grid_fits", viewport)
+		_check("fenêtre %d × %d : tous les modules visibles" % [
+			int(viewport.x), int(viewport.y)],
+			fits and scale_value > 0.0 and scale_value < 1.0,
+			"échelle=%.3f" % scale_value)
+	# Hors arbre, des ancres pleine fenêtre écraseraient la taille imposée.
+	screen.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	screen.size = Vector2(1920, 1080)
+	screen.call("_layout")
+	var wrap: Control = screen.get("_grid_wrap")
+	var grid: Control = screen.get("_grid")
+	var applied: float = float(screen.get("_grid_scale"))
+	_check("mise à l'échelle appliquée à la grille",
+		wrap != null and grid != null and applied < 1.0
+		and wrap.custom_minimum_size.is_equal_approx(base * applied)
+		and grid.scale.is_equal_approx(Vector2(applied, applied))
+		and is_equal_approx(grid.size.x, base.x)
+		and is_equal_approx(grid.size.y, base.y),
+		"échelle=%.3f" % applied)
+	screen.size = Vector2(2000, 1700)
+	screen.call("_layout")
+	var report: Dictionary = screen.call("report")
+	_check("rapport : 20 colonnes, grille visible, échelle 1 au rendu",
+		int(report.get("gridColumns", 0)) == 20
+		and int(report.get("gridRows", 0)) == rows.size()
+		and is_equal_approx(float(report.get("gridScale", 0.0)), 1.0)
+		and bool(report.get("gridVisible", false))
+		and bool(report.get("ok", false)),
+		"gridScale=%s" % str(report.get("gridScale", "absent")))
+	screen.free()
 	_end()

@@ -84,6 +84,8 @@ func load_level(level_x: int, level_y: int = 0) -> Dictionary:
 		float(_dict(data.get("lair", {})).get("y", 825)))
 	var reward := ProgressRules.level_reward(seed_value, level_x)
 	var rewards := _dict(data.get("rewards", {}))
+	var balance_overrides := _dict(_dict(data.get("balance", {})).get("overrides", {}))
+	var balance_override := _dict(balance_overrides.get(str(level_x), {}))
 	var definition := {
 		"x": level_x,
 		"y": level_y,
@@ -103,6 +105,7 @@ func load_level(level_x: int, level_y: int = 0) -> Dictionary:
 		"rewardCrystals": reward,
 		"guaranteedContainers": maxi(0, int(rewards.get("guaranteedContainers", 1))),
 		"containerChance": clampf(float(rewards.get("containerChance", 0.28)), 0.0, 1.0),
+		"balanceOverride": balance_override.duplicate(true),
 		"terrain": level_terrain.summary(),
 	}
 	level_cache[cache_key] = definition.duplicate(true)
@@ -245,6 +248,8 @@ func extend_farm_top(rows: int) -> float:
 		arena.tiles[x] = new_tiles[x] + arena.tiles[x]
 	arena.height += rows
 	arena.solid_cells += solid_added
+	# La grille de variantes en cache dans la vue devient obsolète.
+	arena.render_revision += 1
 	var delta := float(rows * CELL)
 	current["height"] = arena.height
 	var world := arena.world_size()

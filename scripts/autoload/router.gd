@@ -3,7 +3,9 @@ extends Node
 ##
 ## Étape 1 : une seule route réelle (`viewer`) ; `render` sert au mode CLI.
 ## Les écrans futurs (hangar, carte, boutique, mission) s'enregistreront ici
-## sans modifier les appelants.
+## sans modifier les appelants. Les bascules sont synchrones ; seule exception,
+## `start_route_preload()` permet à l'écran de chargement de préparer le menu
+## principal en arrière-plan, requête toujours consommée ou soldée par `goto()`.
 
 
 const ROUTES := {
@@ -33,21 +35,117 @@ var history: Array[String] = []
 
 var _host: Node = null
 var _transition: ColorRect = null
+var _transition_tween: Tween = null
 var _transition_token := 0
+var _preload_route := ""
+var _preload_path := ""
+var _preloaded_scenes: Dictionary = {}
 const MAX_HISTORY := 32
-## Durée du voile de fondu après le changement d'écran. L'ancien 0,28 s
-## ajoutait presque 300 ms de noir perçu à chaque bascule.
-const TRANSITION_FADE_SECONDS := 0.16
+## Durée du voile de fondu après le changement d'écran : 0,12 s avec une
+## sortie douce, au lieu de 0,28 s puis 0,16 s linéaires. Le voile ne part plus
+## d'un noir opaque : il démarre à 84 % pour laisser voir le nouvel écran dès
+## la première image.
+const TRANSITION_FADE_SECONDS := 0.12
+const TRANSITION_START_ALPHA := 0.84
 ## Préparation faite une seule fois après le premier écran : les deux
 ## textures de fond teintées (l1/l2) sont calculées sur des threads d'image.
-## Aucun chargement de scène en arrière-plan : un `load_threaded_request`
-## encore actif retardait fortement une bascule synchrone demandée entre-temps
-## (plus de 600 ms mesurés sur un clic pendant le préchargement).
+## Hors écran de chargement, aucun chargement de scène en arrière-plan : un
+## `load_threaded_request` encore actif retardait fortement une bascule
+## synchrone demandée entre-temps (plus de 600 ms mesurés sur un clic pendant
+## le préchargement). Seule route préchargée : `main_menu` pendant
+## `LoadingScreen`, requête soldée par `goto()`.
 var _prewarm_started := false
 
 
 func _exit_tree() -> void:
+	_preloaded_scenes.clear()
 	SceneView.wait_space_tints()
+
+
+func start_route_preload(route: String) -> bool:
+	## Prépare une route en arrière-plan sans bloquer : réservé à l'écran de
+	## chargement. Une seule requête à la fois ; le résultat est gardé pour le
+	## prochain `goto()` de cette route.
+	if App.test_mode or not ROUTES.has(route):
+		return false
+	if _preloaded_scenes.has(route):
+		return true
+	if not _preload_path.is_empty():
+		return _preload_route == route
+	var path := str(ROUTES[route])
+	if not ResourceLoader.exists(path):
+		return false
+	if ResourceLoader.load_threaded_request(path) != OK:
+		return false
+	_preload_route = route
+	_preload_path = path
+	return true
+
+
+func poll_route_preload() -> bool:
+	## Sondage non bloquant : récupère la scène dès qu'elle est prête, sans
+	## jamais attendre une requête encore en cours.
+	if _preload_path.is_empty():
+		return false
+	var status := ResourceLoader.load_threaded_get_status(_preload_path)
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		var path := _preload_path
+		var pending_route := _preload_route
+		_preload_path = ""
+		_preload_route = ""
+		var packed := ResourceLoader.load_threaded_get(path) as PackedScene
+		if packed == null:
+			return false
+		_preloaded_scenes[pending_route] = packed
+		return true
+	if status == ResourceLoader.THREAD_LOAD_FAILED \
+			or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		_preload_path = ""
+		_preload_route = ""
+	return false
+
+
+func route_preload_pending(route: String = "") -> bool:
+	if not _preload_path.is_empty() \
+			and (route.is_empty() or _preload_route == route):
+		return true
+	if route.is_empty():
+		return not _preloaded_scenes.is_empty()
+	return _preloaded_scenes.has(route)
+
+
+func _take_preloaded_scene(route: String) -> PackedScene:
+	## Consomme la requête de cette route (en attendant sa fin si elle court
+	## encore : `goto` a besoin de la scène maintenant) ou, sinon, solde la
+	## requête en cours pour ne jamais laisser un chargement actif qui
+	## retarderait le `load()` synchrone d'une autre route.
+	if _preload_route == route and not _preload_path.is_empty():
+		var path := _preload_path
+		_preload_route = ""
+		_preload_path = ""
+		return ResourceLoader.load_threaded_get(path) as PackedScene
+	if not _preload_path.is_empty():
+		_settle_pending_preload()
+	if _preloaded_scenes.has(route):
+		var cached := _preloaded_scenes[route] as PackedScene
+		_preloaded_scenes.erase(route)
+		return cached
+	return null
+
+
+func _settle_pending_preload() -> void:
+	if _preload_path.is_empty():
+		return
+	var path := _preload_path
+	var pending_route := _preload_route
+	_preload_path = ""
+	_preload_route = ""
+	var status := ResourceLoader.load_threaded_get_status(path)
+	if status == ResourceLoader.THREAD_LOAD_LOADED \
+			or status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		var packed := ResourceLoader.load_threaded_get(path) as PackedScene
+		if packed != null:
+			_preloaded_scenes[pending_route] = packed
 
 
 func _schedule_prewarm() -> void:
@@ -68,7 +166,9 @@ func goto(route: String, params: Dictionary = {}) -> bool:
 	if not ROUTES.has(route):
 		_fail(route, "route inconnue")
 		return false
-	var packed := load(str(ROUTES[route])) as PackedScene
+	var packed := _take_preloaded_scene(route)
+	if packed == null:
+		packed = load(str(ROUTES[route])) as PackedScene
 	if packed == null:
 		_fail(route, "scène introuvable : %s" % ROUTES[route])
 		return false
@@ -107,16 +207,26 @@ func _play_transition() -> void:
 		_transition.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	# L'APK utilise un voile de fondu entre les scènes. On conserve le même
 	# principe sans retarder le changement d'écran demandé par le routeur.
+	# Un nouveau passage tue le tween précédent : deux fondus qui se chevauchent
+	# lors de clics rapides ne se disputent pas l'alpha du voile.
+	if _transition_tween != null:
+		if is_instance_valid(_transition_tween) and _transition_tween.is_valid():
+			_transition_tween.kill()
+		_transition_tween = null
 	_transition_token += 1
 	var token := _transition_token
 	_transition.visible = true
-	_transition.modulate.a = 1.0
+	_transition.modulate.a = TRANSITION_START_ALPHA
 	_transition.move_to_front()
 	var tween := _transition.create_tween()
+	_transition_tween = tween
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_transition, "modulate:a", 0.0, TRANSITION_FADE_SECONDS)
 	tween.tween_callback(func() -> void:
 		if token == _transition_token:
-			_transition.visible = false)
+			_transition.visible = false
+		if _transition_tween == tween:
+			_transition_tween = null)
 
 
 func _fail(route: String, reason: String) -> void:

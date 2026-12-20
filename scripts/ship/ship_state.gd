@@ -8,10 +8,15 @@ extends RefCounted
 
 signal achievement_earned(name: String)
 
+const DAILY_CHALLENGE := preload("res://scripts/progression/daily_challenge.gd")
+
 const SCHEMA := "gs3.ship/1"
 ## Version du format de sauvegarde. Les versions antérieures restent lisibles
 ## via `migrate_save` ; une version future est refusée proprement.
-const SAVE_VERSION := 3
+## Version 4 : défi quotidien hors ligne et trois configurations de vaisseau.
+## Version 5 : rapports de combat, records par niveau et totaux de carrière.
+## Version 6 : historique économique borné (gains et dépenses consultables).
+const SAVE_VERSION := 6
 ## Le catalogue normal s'arrête au niveau 10 ; un module fabriqué (type 50) est
 ## hors de cette échelle et garde ses propres statistiques R/G/B.
 const MAX_SHIP_LEVEL := 10
@@ -19,8 +24,18 @@ const MAX_SHIP_LEVEL := 10
 ## compris le niveau 2. Le coût ne dépend jamais des modules installés : il ne
 ## peut donc pas être détourné en vidant le port. La montée ne change que le
 ## châssis de base affiché, jamais le niveau, les PV ou le prix des modules.
-## Index = niveau atteint. Total des niveaux 2 à 10 : 5 250 cristaux.
-const SHIP_UPGRADE_COSTS := [0, 0, 80, 140, 230, 340, 480, 650, 850, 1080, 1400]
+## Index = niveau atteint. Total des niveaux 2 à 10 : 3 800 cristaux, soit
+## 28,2 % du budget de campagne effectif (13 468 cristaux) au lieu de 40,5 %
+## auparavant : les premiers paliers restent 80 et 140, les paliers hauts
+## sont adoucis car la montée reste purement cosmétique.
+const SHIP_UPGRADE_COSTS := [0, 0, 80, 140, 200, 270, 360, 470, 600, 750, 930]
+## Historique économique : 100 dernières opérations, de la plus ancienne à la
+## plus récente. Chaque entrée : {seq, kind, currency, amount, balance, detail}.
+const ECONOMY_HISTORY_LIMIT := 100
+const ECONOMY_KINDS := ["buy", "sell", "upgrade", "craft", "reward", "farm",
+	"daily", "gather", "loot"]
+const ECONOMY_CURRENCIES := ["crystal", "R", "G", "B"]
+const ECONOMY_DETAIL_KEYS := ["type", "level", "wave"]
 ## Les modules fabriqués (50) et les modules à bouton (55/56/57) ont leurs
 ## propres statistiques ou une échelle de niveaux limitée : leur niveau propre
 ## ne suit jamais celui du vaisseau.
@@ -41,6 +56,12 @@ const PORT_ORDER := [
 ]
 
 const PROFILE_PATH := "user://galaxy_siege_ship.json"
+## Préfixe d'un code de sauvegarde exporté : `GS3-SAVE-1:<somme>:<base64>`.
+const EXPORT_PREFIX := "GS3-SAVE-1:"
+const EXPORT_FORMAT := "gs3-save-export"
+const EXPORT_VERSION := 1
+const EXPORT_MAX_CHARS := 8_000_000
+const EXPORT_MAX_JSON_BYTES := 4 * 1024 * 1024
 ## Chemins dont la sauvegarde principale et le secours sont illisibles : toute
 ## écriture est refusée pour ne pas remplacer des fichiers encore récupérables.
 static var _protected_saves: Dictionary = {}
@@ -80,6 +101,32 @@ var farm_best_wave := 0
 var farm_runs := 0
 var farm_best_combo := 0
 var farm_total_crystals := 0
+## Défi quotidien facultatif : une seule tentative enregistrée par date locale,
+## sans série punitive. La récompense est plafonnée par `DailyChallenge`.
+var daily_date := ""
+var daily_attempted := false
+var daily_wave := 0
+var daily_combo := 0
+var daily_reward := 0
+var daily_extracted := false
+var daily_runs := 0
+var daily_best_wave := 0
+## Rapports de combat : records par niveau et totaux de carrière.
+var battle_records: Dictionary = {}
+var career_battles := 0
+var career_wins := 0
+var career_losses := 0
+var career_damage_dealt := 0
+var career_damage_taken := 0
+var career_kills := 0
+var career_shots := 0
+var career_hits := 0
+var career_bonus_crystals := 0
+## Trois emplacements de construction : nom, modules et cases.
+var ship_configs: Array = [{}, {}, {}]
+## Historique des gains et dépenses (soldes après opération, plafonné).
+var economy_history: Array = []
+var economy_seq := 0
 var pending_reward: Dictionary = {}
 var award_rng: AS3Random = AS3Random.new(0)
 
@@ -510,6 +557,7 @@ func upgrade_ship() -> Dictionary:
 	ship_level = target
 	if cost > 0:
 		crystals = maxi(0, crystals - cost)
+		_record_economy("upgrade", "crystal", -cost, {"level": target})
 	return {"ok": true, "level": ship_level, "cost": cost,
 		"modules": get_ship_modules().size(), "crystals": crystals}
 
@@ -658,6 +706,21 @@ func to_dict() -> Dictionary:
 		"farmRuns": farm_runs,
 		"farmBestCombo": farm_best_combo,
 		"farmTotalCrystals": farm_total_crystals,
+		"dailyChallenge": {
+			"date": daily_date,
+			"attempted": daily_attempted,
+			"wave": daily_wave,
+			"combo": daily_combo,
+			"reward": daily_reward,
+			"extracted": daily_extracted,
+			"runs": daily_runs,
+			"bestWave": daily_best_wave,
+		},
+		"shipConfigs": ship_configs.duplicate(true),
+		"economyHistory": economy_history.duplicate(true),
+		"economySeq": economy_seq,
+		"battleRecords": battle_records.duplicate(true),
+		"battleCareer": battle_career_dict(),
 		"pendingReward": pending_reward.duplicate(true),
 		"accessibility": touch_settings(),
 		"nextId": next_id,
@@ -672,8 +735,9 @@ func to_json(indent: String = "  ") -> String:
 static func migrate_save(data: Dictionary) -> Dictionary:
 	## Migration explicite des sauvegardes antérieures vers `SAVE_VERSION`.
 	## Version 1 → 2 : ajout des retours haptiques (actifs par défaut) et des
-	## trois modes de joystick. Les champs absents gardent leur valeur par défaut,
-	## aucune progression existante n'est modifiée.
+	## trois modes de joystick. Version 3 : profils graphiques et limite FPS.
+	## Version 4 : défi quotidien et trois configurations de vaisseau. Les champs
+	## absents gardent leur valeur par défaut, aucune progression n'est modifiée.
 	var out := data.duplicate(true)
 	var version := int(out.get("saveVersion", 1))
 	if version < 1:
@@ -693,6 +757,30 @@ static func migrate_save(data: Dictionary) -> Dictionary:
 			accessibility["fpsCap"] = 60
 	if version <= 2:
 		out["accessibility"] = accessibility
+	if version <= 3:
+		if typeof(out.get("shipConfigs", null)) != TYPE_ARRAY:
+			out["shipConfigs"] = [{}, {}, {}]
+		if typeof(out.get("dailyChallenge", null)) != TYPE_DICTIONARY:
+			out["dailyChallenge"] = {
+				"date": "",
+				"attempted": false,
+				"wave": 0,
+				"combo": 0,
+				"reward": 0,
+				"extracted": false,
+				"runs": 0,
+				"bestWave": 0,
+			}
+	if version <= 4:
+		if typeof(out.get("battleRecords", null)) != TYPE_DICTIONARY:
+			out["battleRecords"] = {}
+		if typeof(out.get("battleCareer", null)) != TYPE_DICTIONARY:
+			out["battleCareer"] = {}
+	if version <= 5:
+		if typeof(out.get("economyHistory", null)) != TYPE_ARRAY:
+			out["economyHistory"] = []
+		if typeof(out.get("economySeq", null)) not in [TYPE_INT, TYPE_FLOAT]:
+			out["economySeq"] = 0
 	out["saveVersion"] = SAVE_VERSION
 	return out
 
@@ -732,7 +820,12 @@ func _from_dict_in_place(data: Dictionary) -> bool:
 	clear()
 	port_size = clampi(int(data.get("portSize", 13)), 1, 45)
 	crystals = maxi(0, int(data.get("crystals", 0)))
-	_load_progress(data)
+	if not _load_progress(data):
+		return false
+	_load_daily_challenge(data.get("dailyChallenge", {}))
+	_load_economy_history(data)
+	_load_battle_records(data)
+	_load_ship_configs(data.get("shipConfigs", []))
 	if not _load_pending_reward(data.get("pendingReward", {})):
 		return false
 	if not _load_level_resources(data.get("levelResources", {})):
@@ -822,6 +915,27 @@ func _adopt(candidate: ShipState) -> void:
 	farm_runs = candidate.farm_runs
 	farm_best_combo = candidate.farm_best_combo
 	farm_total_crystals = candidate.farm_total_crystals
+	daily_date = candidate.daily_date
+	daily_attempted = candidate.daily_attempted
+	daily_wave = candidate.daily_wave
+	daily_combo = candidate.daily_combo
+	daily_reward = candidate.daily_reward
+	daily_extracted = candidate.daily_extracted
+	daily_runs = candidate.daily_runs
+	daily_best_wave = candidate.daily_best_wave
+	battle_records = candidate.battle_records.duplicate(true)
+	career_battles = candidate.career_battles
+	career_wins = candidate.career_wins
+	career_losses = candidate.career_losses
+	career_damage_dealt = candidate.career_damage_dealt
+	career_damage_taken = candidate.career_damage_taken
+	career_kills = candidate.career_kills
+	career_shots = candidate.career_shots
+	career_hits = candidate.career_hits
+	career_bonus_crystals = candidate.career_bonus_crystals
+	ship_configs = candidate.ship_configs.duplicate(true)
+	economy_history = candidate.economy_history.duplicate(true)
+	economy_seq = candidate.economy_seq
 	pending_reward = candidate.pending_reward.duplicate(true)
 	award_rng = candidate.award_rng
 	touch_mode = candidate.touch_mode
@@ -838,6 +952,10 @@ func _adopt(candidate: ShipState) -> void:
 
 
 func load_from_file(path: String) -> bool:
+	# Les captures CLI ne lisent jamais le profil réel du joueur : elles
+	# démarrent sur un état par défaut reproductible, sans écriture.
+	if not App.capture_ui.is_empty() and _save_key(path) == _save_key(PROFILE_PATH):
+		return false
 	## Après une coupure entre le renommage de l'ancienne sauvegarde et celui
 	## du fichier temporaire, le fichier principal peut manquer ou être
 	## incomplet. `.bak` est alors le dernier profil complet connu.
@@ -1090,6 +1208,81 @@ func _mirror_reset_backup(path: String) -> bool:
 	return true
 
 
+func export_code() -> Dictionary:
+	## Produit un code texte autonome (base64 compressé) contenant le profil
+	## complet, sa version de schéma et une somme d'intégrité. Le code peut être
+	## copié dans le presse-papiers, un message ou un fichier sans dépendre du
+	## chemin de sauvegarde local.
+	var payload := {
+		"format": EXPORT_FORMAT,
+		"version": EXPORT_VERSION,
+		"saveVersion": SAVE_VERSION,
+		"createdAt": Time.get_datetime_string_from_system(true),
+		"data": to_dict(),
+	}
+	var json_bytes := JSON.stringify(payload, "", false).to_utf8_buffer()
+	var encoded := Marshalls.raw_to_base64(json_bytes.compress(FileAccess.COMPRESSION_DEFLATE))
+	var checksum := encoded.sha256_text().substr(0, 16)
+	return {
+		"ok": true,
+		"code": EXPORT_PREFIX + checksum + ":" + encoded,
+		"checksum": checksum,
+		"payloadBytes": json_bytes.size(),
+		"saveVersion": SAVE_VERSION,
+	}
+
+
+func import_code(code: String, save_path: String = "") -> Dictionary:
+	## Valide un code exporté (format, somme d'intégrité, migration et profil),
+	## puis l'adopte. Si `save_path` est fourni, le profil importé est d'abord
+	## écrit de façon atomique : la sauvegarde précédente reste en `.bak` et un
+	## échec d'écriture ne modifie pas l'état courant.
+	var text := code.strip_edges()
+	if text.is_empty():
+		return {"ok": false, "code": "empty"}
+	if not text.begins_with(EXPORT_PREFIX) or text.length() > EXPORT_MAX_CHARS:
+		return {"ok": false, "code": "format"}
+	var body := text.substr(EXPORT_PREFIX.length())
+	var separator := body.find(":")
+	if separator != 16:
+		return {"ok": false, "code": "format"}
+	var checksum := body.substr(0, separator)
+	var encoded := body.substr(separator + 1).strip_edges()
+	if encoded.is_empty() or encoded.sha256_text().substr(0, 16) != checksum:
+		return {"ok": false, "code": "checksum"}
+	var compressed := Marshalls.base64_to_raw(encoded)
+	if compressed.is_empty():
+		return {"ok": false, "code": "format"}
+	var json_bytes := compressed.decompress_dynamic(EXPORT_MAX_JSON_BYTES,
+		FileAccess.COMPRESSION_DEFLATE)
+	if json_bytes.is_empty():
+		return {"ok": false, "code": "format"}
+	var parsed: Variant = JSON.parse_string(json_bytes.get_string_from_utf8())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {"ok": false, "code": "format"}
+	var payload := parsed as Dictionary
+	if str(payload.get("format", "")) != EXPORT_FORMAT \
+			or int(payload.get("version", 0)) != EXPORT_VERSION:
+		return {"ok": false, "code": "format"}
+	var raw_data: Variant = payload.get("data")
+	if typeof(raw_data) != TYPE_DICTIONARY:
+		return {"ok": false, "code": "format"}
+	var candidate := ShipState.new(catalog if catalog != null else ModuleCatalog.new())
+	if not candidate.from_dict(raw_data as Dictionary):
+		error = candidate.error
+		return {"ok": false, "code": "invalid", "detail": candidate.error}
+	if candidate.get_ship_modules().is_empty():
+		return {"ok": false, "code": "invalid", "detail": "vaisseau vide"}
+	if not save_path.is_empty() and not candidate.save_to_file(save_path):
+		var save_error := candidate.error
+		error = save_error
+		return {"ok": false, "code": "save_failed", "detail": save_error}
+	_adopt(candidate)
+	error = ""
+	return {"ok": true, "code": "ok", "saveVersion": SAVE_VERSION,
+		"modules": candidate.modules.size(), "crystals": candidate.crystals}
+
+
 func save_to_file(path: String, force := false, keep_reset_marker := false) -> bool:
 	## Écriture atomique : le JSON complet est d'abord écrit dans `.tmp`, puis
 	## remplacé. Une fermeture pendant l'écriture ne peut pas tronquer le profil.
@@ -1292,58 +1485,111 @@ func _reset_progress() -> void:
 	farm_runs = 0
 	farm_best_combo = 0
 	farm_total_crystals = 0
+	daily_date = ""
+	daily_attempted = false
+	daily_wave = 0
+	daily_combo = 0
+	daily_reward = 0
+	daily_extracted = false
+	daily_runs = 0
+	daily_best_wave = 0
+	battle_records.clear()
+	career_battles = 0
+	career_wins = 0
+	career_losses = 0
+	career_damage_dealt = 0
+	career_damage_taken = 0
+	career_kills = 0
+	career_shots = 0
+	career_hits = 0
+	career_bonus_crystals = 0
+	ship_configs = [{}, {}, {}]
+	economy_history.clear()
+	economy_seq = 0
 	pending_reward.clear()
 	award_rng = AS3Random.new(0)
 
 
-func _load_progress(data: Dictionary) -> void:
+func _load_progress(data: Dictionary) -> bool:
+	## Valide et borne la progression : une sauvegarde ne doit jamais injecter
+	## de valeurs négatives, hors carte ou de conteneurs inconnus. Les profils
+	## existants valides restent relus à l'identique (aller-retour conservé).
 	var raw_accessibility: Variant = data.get("accessibility", {})
 	apply_touch_settings((raw_accessibility as Dictionary) \
 		if typeof(raw_accessibility) == TYPE_DICTIONARY else {})
-	crystals_r = int(data.get("crystalsR", data.get("crystals_r", 1)))
-	crystals_g = int(data.get("crystalsG", data.get("crystals_g", 1)))
-	crystals_b = int(data.get("crystalsB", data.get("crystals_b", 1)))
-	engineers = int(data.get("engineers", data.get("ingenersCount", 3)))
+	crystals_r = maxi(0, int(data.get("crystalsR", data.get("crystals_r", 1))))
+	crystals_g = maxi(0, int(data.get("crystalsG", data.get("crystals_g", 1))))
+	crystals_b = maxi(0, int(data.get("crystalsB", data.get("crystals_b", 1))))
+	engineers = maxi(0, int(data.get("engineers", data.get("ingenersCount", 3))))
 	var level_data: Variant = data.get("level", {})
+	var raw_level_x := 0
+	var raw_level_y := 0
 	if typeof(level_data) == TYPE_DICTIONARY:
-		current_level = Vector2i(int(level_data.get("x", 0)), int(level_data.get("y", 0)))
+		raw_level_x = int(level_data.get("x", 0))
+		raw_level_y = int(level_data.get("y", 0))
 	else:
-		current_level = Vector2i(int(data.get("currentLevelX", 0)), int(data.get("currentLevelY", 0)))
+		raw_level_x = int(data.get("currentLevelX", 0))
+		raw_level_y = int(data.get("currentLevelY", 0))
+	current_level = Vector2i(clampi(raw_level_x, 0, 127), clampi(raw_level_y, -2, 2))
 	var completed_data: Variant = data.get("completed", {})
+	var raw_completed_x := -1
+	var raw_completed_y := 0
 	if typeof(completed_data) == TYPE_DICTIONARY:
-		completed_level = Vector2i(int(completed_data.get("x", -1)), int(completed_data.get("y", 0)))
+		raw_completed_x = int(completed_data.get("x", -1))
+		raw_completed_y = int(completed_data.get("y", 0))
 	else:
-		completed_level = Vector2i(int(data.get("completedLevelX", -1)), int(data.get("completedLevelY", 0)))
-	max_completed_level = int(data.get("maxCompleted", data.get("maxCompletedLevelNum", 0)))
+		raw_completed_x = int(data.get("completedLevelX", -1))
+		raw_completed_y = int(data.get("completedLevelY", 0))
+	completed_level = Vector2i(clampi(raw_completed_x, -1, 127),
+		clampi(raw_completed_y, -2, 2))
+	if completed_level.x < 0:
+		completed_level.y = 0
+	max_completed_level = clampi(int(data.get("maxCompleted",
+		data.get("maxCompletedLevelNum", 0))), 0, 127)
 	completed_levels.clear()
 	var raw_levels: Variant = data.get("levels", {})
 	if typeof(raw_levels) == TYPE_DICTIONARY:
 		for key in raw_levels.keys():
 			if bool(raw_levels[key]):
-				completed_levels[str(key)] = true
+				_add_completed_level_key(str(key))
 	elif typeof(raw_levels) == TYPE_ARRAY:
 		for value in raw_levels:
-			completed_levels[str(value)] = true
+			_add_completed_level_key(str(value))
 	if completed_level.x >= 0:
 		completed_levels[_level_key(completed_level.x, completed_level.y)] = true
 		max_completed_level = maxi(max_completed_level, completed_level.x)
+	for key in completed_levels.keys():
+		max_completed_level = maxi(max_completed_level, int(str(key).split(":")[0]))
 	unlocked_modules.clear()
+	var seen_modules: Dictionary = {}
 	var raw_unlocked: Variant = data.get("unlockedModules", data.get("unlocked", []))
 	if typeof(raw_unlocked) == TYPE_ARRAY:
 		for value in raw_unlocked:
 			if typeof(value) == TYPE_ARRAY and value.size() >= 2:
-				unlocked_modules.append([int(value[0]), int(value[1])])
+				_append_unlocked_module(value[0], value[1], seen_modules)
 			elif typeof(value) == TYPE_DICTIONARY:
-				unlocked_modules.append([int(value.get("type", -1)), int(value.get("level", 1))])
+				_append_unlocked_module(value.get("type", -1),
+					value.get("level", 1), seen_modules)
 	elif typeof(raw_unlocked) == TYPE_DICTIONARY:
 		for key in raw_unlocked.keys():
-			unlocked_modules.append([int(key), int(raw_unlocked[key])])
+			_append_unlocked_module(key, raw_unlocked[key], seen_modules)
 	if unlocked_modules.is_empty():
 		for pair in ProgressRules.starting_unlocked():
 			unlocked_modules.append(pair.duplicate())
+	var raw_containers: Variant = data.get("containers", [])
+	if typeof(raw_containers) != TYPE_ARRAY:
+		error = "liste de conteneurs invalide"
+		return false
 	containers.clear()
-	for value in data.get("containers", []):
-		containers.append(int(value))
+	for value in raw_containers:
+		if not _is_finite_integer(value):
+			error = "valeur de conteneur invalide"
+			return false
+		var container_value := int(value)
+		if not (container_value in [-30, -20] or (container_value >= 0 and container_value <= 43)):
+			error = "valeur de conteneur hors bornes"
+			return false
+		containers.append(container_value)
 	var raw_achievements: Variant = data.get("achievements", {})
 	if typeof(raw_achievements) == TYPE_DICTIONARY:
 		achievements = (raw_achievements as Dictionary).duplicate(true)
@@ -1362,6 +1608,308 @@ func _load_progress(data: Dictionary) -> void:
 	farm_runs = maxi(0, int(data.get("farmRuns", 0)))
 	farm_best_combo = maxi(0, int(data.get("farmBestCombo", 0)))
 	farm_total_crystals = maxi(0, int(data.get("farmTotalCrystals", 0)))
+	return true
+
+
+func _add_completed_level_key(raw_key: String) -> void:
+	## N'accepte que les clés `x:y` de la carte (x 0..127, y -2..2).
+	var parts := raw_key.split(":")
+	if parts.size() != 2 or not parts[0].is_valid_int() or not parts[1].is_valid_int():
+		return
+	var level_x := int(parts[0])
+	var level_y := int(parts[1])
+	if level_x < 0 or level_x > 127 or level_y < -2 or level_y > 2:
+		return
+	completed_levels[_level_key(level_x, level_y)] = true
+
+
+func _append_unlocked_module(raw_type: Variant, raw_level: Variant,
+		seen: Dictionary) -> void:
+	if not _is_finite_integer(raw_type) or not _is_finite_integer(raw_level):
+		return
+	var type_id := int(raw_type)
+	var level := int(raw_level)
+	if catalog == null or not catalog.has_type(type_id):
+		return
+	if level < 1 or level > catalog.max_level_for(type_id):
+		return
+	var key := "%d:%d" % [type_id, level]
+	if seen.has(key):
+		return
+	seen[key] = true
+	unlocked_modules.append([type_id, level])
+
+
+static func _is_finite_integer(value: Variant) -> bool:
+	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
+		return false
+	var number := float(value)
+	return is_finite(number) and number == floor(number)
+
+
+func _load_daily_challenge(raw: Variant) -> void:
+	daily_date = ""
+	daily_attempted = false
+	daily_wave = 0
+	daily_combo = 0
+	daily_reward = 0
+	daily_extracted = false
+	daily_runs = 0
+	daily_best_wave = 0
+	if typeof(raw) != TYPE_DICTIONARY:
+		return
+	var saved := raw as Dictionary
+	daily_runs = maxi(0, int(saved.get("runs", 0)))
+	daily_best_wave = maxi(0, int(saved.get("bestWave", 0)))
+	var date_value := str(saved.get("date", ""))
+	if not DAILY_CHALLENGE.is_valid_date_key(date_value):
+		return
+	daily_date = date_value
+	daily_attempted = bool(saved.get("attempted", false))
+	if daily_attempted:
+		daily_wave = maxi(0, int(saved.get("wave", 0)))
+		daily_combo = maxi(0, int(saved.get("combo", 0)))
+		daily_reward = clampi(int(saved.get("reward", 0)), 0, DAILY_CHALLENGE.REWARD_CAP)
+		daily_extracted = bool(saved.get("extracted", false))
+
+
+func battle_career_dict() -> Dictionary:
+	return {
+		"battles": career_battles,
+		"wins": career_wins,
+		"losses": career_losses,
+		"damageDealt": career_damage_dealt,
+		"damageTaken": career_damage_taken,
+		"kills": career_kills,
+		"shots": career_shots,
+		"hits": career_hits,
+		"bonusCrystals": career_bonus_crystals,
+	}
+
+
+func _load_battle_records(data: Dictionary) -> void:
+	## Lecture tolérante (sauvegardes v4 sans ces champs) : seules les entrées
+	## bien formées sont conservées, les compteurs sont bornés à zéro.
+	battle_records.clear()
+	var raw_records: Variant = data.get("battleRecords", {})
+	if typeof(raw_records) == TYPE_DICTIONARY:
+		for raw_key in (raw_records as Dictionary).keys():
+			var key := str(raw_key)
+			if not key.contains(":"):
+				continue
+			var raw_entry: Variant = (raw_records as Dictionary)[raw_key]
+			if typeof(raw_entry) != TYPE_DICTIONARY:
+				continue
+			var entry: Dictionary = raw_entry
+			battle_records[key] = {
+				"clears": maxi(0, int(entry.get("clears", 0))),
+				"levelNumber": maxi(0, int(entry.get("levelNumber", 0))),
+				"bestRating": maxi(0, int(entry.get("bestRating", 0))),
+				"bestDamage": maxi(0, int(entry.get("bestDamage", 0))),
+				"bestTime": maxi(0, int(entry.get("bestTime", 0))),
+				"bestAccuracy": clampi(int(entry.get("bestAccuracy", 0)), 0, 100),
+				"bestBonus": maxi(0, int(entry.get("bestBonus", 0))),
+				"bestWeaponType": maxi(0, int(entry.get("bestWeaponType", 0))),
+				"bestWeaponDamage": maxi(0, int(entry.get("bestWeaponDamage", 0))),
+				"bestWeaponName": str(entry.get("bestWeaponName", "")),
+			}
+	var raw_career: Variant = data.get("battleCareer", {})
+	var career: Dictionary = raw_career if typeof(raw_career) == TYPE_DICTIONARY else {}
+	career_battles = maxi(0, int(career.get("battles", 0)))
+	career_wins = maxi(0, int(career.get("wins", 0)))
+	career_losses = maxi(0, int(career.get("losses", 0)))
+	career_damage_dealt = maxi(0, int(career.get("damageDealt", 0)))
+	career_damage_taken = maxi(0, int(career.get("damageTaken", 0)))
+	career_kills = maxi(0, int(career.get("kills", 0)))
+	career_shots = maxi(0, int(career.get("shots", 0)))
+	career_hits = maxi(0, int(career.get("hits", 0)))
+	career_bonus_crystals = maxi(0, int(career.get("bonusCrystals", 0)))
+
+
+func level_record(level_x: int, level_y: int) -> Dictionary:
+	var key := _level_key(level_x, level_y)
+	var raw_entry: Variant = battle_records.get(key, {})
+	return (raw_entry as Dictionary) if typeof(raw_entry) == TYPE_DICTIONARY else {}
+
+
+func best_rating_record() -> Dictionary:
+	## Record de niveau au meilleur score de performance (0 si aucun combat).
+	var best := {}
+	var best_rating := 0
+	for raw_key in battle_records.keys():
+		var entry: Variant = battle_records[raw_key]
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var rating := int((entry as Dictionary).get("bestRating", 0))
+		if rating > best_rating:
+			best_rating = rating
+			best = {"key": str(raw_key), "rating": rating,
+				"levelNumber": int((entry as Dictionary).get("levelNumber", 0))}
+	return best
+
+
+func fastest_clear_frames() -> int:
+	## Meilleur temps de victoire, en frames (0 si aucun niveau terminé).
+	var fastest := 0
+	for raw_key in battle_records.keys():
+		var entry: Variant = battle_records[raw_key]
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var frames := int((entry as Dictionary).get("bestTime", 0))
+		if frames > 0 and (fastest <= 0 or frames < fastest):
+			fastest = frames
+	return fastest
+
+
+func record_battle(level_x: int, level_y: int, report: Dictionary) -> void:
+	## Enregistre un rapport de combat une fois : totaux de carrière pour les
+	## victoires comme les défaites, records personnels pour les victoires.
+	if report.is_empty():
+		return
+	var won := bool(report.get("won", false))
+	career_battles += 1
+	if won:
+		career_wins += 1
+	else:
+		career_losses += 1
+	career_damage_dealt += maxi(0, int(report.get("damageDealt", 0)))
+	career_damage_taken += maxi(0, int(report.get("damageTaken", 0)))
+	career_kills += maxi(0, int(report.get("kills", 0)))
+	career_shots += maxi(0, int(report.get("shots", 0)))
+	career_hits += maxi(0, int(report.get("hits", 0)))
+	career_bonus_crystals += maxi(0, int(report.get("bonus", 0))) if won else 0
+	if not won or level_x < 0:
+		return
+	var key := _level_key(level_x, level_y)
+	var entry := level_record(level_x, level_y).duplicate(true)
+	var previous_weapon_damage := int(entry.get("bestWeaponDamage", 0))
+	entry["clears"] = int(entry.get("clears", 0)) + 1
+	entry["levelNumber"] = int(report.get("levelNumber", level_x))
+	entry["bestRating"] = maxi(int(entry.get("bestRating", 0)),
+		int(report.get("bestRating", report.get("rating", 0))))
+	entry["bestDamage"] = maxi(int(entry.get("bestDamage", 0)),
+		int(report.get("damageDealt", 0)))
+	var frames := int(report.get("frames", 0))
+	var previous_time := int(entry.get("bestTime", 0))
+	if frames > 0 and (previous_time <= 0 or frames < previous_time):
+		entry["bestTime"] = frames
+	entry["bestAccuracy"] = maxi(int(entry.get("bestAccuracy", 0)),
+		clampi(int(report.get("accuracy", 0)), 0, 100))
+	entry["bestBonus"] = maxi(int(entry.get("bestBonus", 0)),
+		maxi(0, int(report.get("bonus", 0))))
+	var weapon_damage := maxi(0, int(report.get("bestWeaponDamage", 0)))
+	if weapon_damage >= previous_weapon_damage and weapon_damage > 0:
+		entry["bestWeaponType"] = int(report.get("bestWeaponType", 0))
+		entry["bestWeaponDamage"] = weapon_damage
+		entry["bestWeaponName"] = str(report.get("bestWeaponName", ""))
+	battle_records[key] = entry
+
+
+func _load_ship_configs(raw: Variant) -> void:
+	ship_configs = [{}, {}, {}]
+	if typeof(raw) != TYPE_ARRAY:
+		return
+	var saved := raw as Array
+	for index in range(mini(3, saved.size())):
+		var value: Variant = saved[index]
+		if typeof(value) != TYPE_DICTIONARY:
+			continue
+		var slot := value as Dictionary
+		var raw_modules: Variant = slot.get("modules", [])
+		if typeof(raw_modules) != TYPE_ARRAY:
+			continue
+		var modules: Array = []
+		for raw_module in raw_modules:
+			if typeof(raw_module) != TYPE_DICTIONARY:
+				continue
+			var entry := raw_module as Dictionary
+			var raw_cell: Variant = entry.get("cell", [])
+			if typeof(raw_cell) != TYPE_ARRAY or (raw_cell as Array).size() < 2:
+				continue
+			var cell := raw_cell as Array
+			var cell_x := int(cell[0])
+			var cell_y := int(cell[1])
+			if cell_x < 0 or cell_y < 0 or cell_x >= ShipGrid.WIDTH \
+					or cell_y >= ShipGrid.HEIGHT:
+				continue
+			var module_id := str(entry.get("id", ""))
+			var type_id := int(entry.get("type_id", entry.get("type", -1)))
+			if module_id.is_empty() or type_id < 0:
+				continue
+			var raw_stats: Variant = entry.get("stats", {})
+			var raw_crafted: Variant = entry.get("crafted", {})
+			modules.append({
+				"id": module_id,
+				"type_id": type_id,
+				"level": maxi(1, int(entry.get("level", 1))),
+				"cell": [cell_x, cell_y],
+				"rotation": int(entry.get("rotation", 0)),
+				"stats": (raw_stats as Dictionary).duplicate(true) \
+					if typeof(raw_stats) == TYPE_DICTIONARY else {},
+				"crafted": (raw_crafted as Dictionary).duplicate(true) \
+					if typeof(raw_crafted) == TYPE_DICTIONARY else {},
+				"alive": true,
+			})
+		var slot_name := str(slot.get("name", "")).strip_edges()
+		if slot_name.length() > 40:
+			slot_name = slot_name.substr(0, 40)
+		if modules.is_empty() and slot_name.is_empty():
+			continue
+		ship_configs[index] = {"name": slot_name, "modules": modules}
+
+
+func daily_attempted_for(date_key: String) -> bool:
+	return not date_key.is_empty() and daily_date == date_key and daily_attempted
+
+
+func daily_status(date_key: String) -> Dictionary:
+	var attempted := daily_attempted_for(date_key)
+	return {
+		"date": date_key,
+		"attempted": attempted,
+		"wave": daily_wave if attempted else 0,
+		"combo": daily_combo if attempted else 0,
+		"reward": daily_reward if attempted else 0,
+		"extracted": daily_extracted if attempted else false,
+		"runs": daily_runs,
+		"bestWave": daily_best_wave,
+	}
+
+
+func record_daily_attempt(date_key: String, wave: int, combo: int,
+		extracted: bool) -> Dictionary:
+	## Enregistre l'unique tentative de la date locale et verse la récompense
+	## plafonnée. Une seconde tentative le même jour est refusée sans mutation ;
+	## une nouvelle date repart à zéro, sans série punitive.
+	if not DAILY_CHALLENGE.is_valid_date_key(date_key):
+		return {"ok": false, "code": "invalid_date", "reward": 0}
+	if daily_attempted_for(date_key):
+		return {"ok": false, "code": "already_attempted", "date": date_key,
+			"reward": 0}
+	if daily_date != date_key:
+		daily_date = date_key
+		daily_attempted = false
+		daily_wave = 0
+		daily_combo = 0
+		daily_reward = 0
+		daily_extracted = false
+	var wave_value := maxi(0, wave)
+	var combo_value := maxi(0, combo)
+	var reward := DAILY_CHALLENGE.reward_for_wave(wave_value)
+	daily_date = date_key
+	daily_attempted = true
+	daily_wave = wave_value
+	daily_combo = combo_value
+	daily_reward = reward
+	daily_extracted = extracted
+	daily_runs += 1
+	daily_best_wave = maxi(daily_best_wave, wave_value)
+	if reward > 0:
+		crystals += reward
+		_record_economy("daily", "crystal", reward, {"wave": wave_value})
+	return {"ok": true, "date": date_key, "wave": wave_value,
+		"combo": combo_value, "reward": reward,
+		"cap": DAILY_CHALLENGE.REWARD_CAP, "extracted": extracted}
 
 
 func _load_level_resources(raw: Variant) -> bool:
@@ -1416,6 +1964,14 @@ func _load_pending_reward(raw: Variant) -> bool:
 			or int(pending["grabber"]) < 0
 			or int(pending["grabber"]) > ProgressRules.GRABBER_MAX_LEVEL):
 		error = "déblocage de grappin en attente invalide"
+		return false
+	for key in ["baseCrystals", "performanceBonus", "bossBonus", "bossStages"]:
+		if pending.has(key) and (typeof(pending[key]) not in [TYPE_INT, TYPE_FLOAT]
+				or int(pending[key]) < 0):
+			error = "bonus de performance en attente invalide"
+			return false
+	if pending.has("report") and typeof(pending["report"]) != TYPE_DICTIONARY:
+		error = "rapport de combat en attente invalide"
 		return false
 	if typeof(pending.get("options")) != TYPE_ARRAY or (pending["options"] as Array).size() > 2:
 		error = "choix de récompense invalides"
@@ -1524,6 +2080,10 @@ func apply_collected_resources(items: Array) -> Dictionary:
 				add_container(-30)
 				give_achievement("SAVE20")
 				applied["containers"] = int(applied["containers"]) + 1
+	for currency in ["R", "G", "B"]:
+		var gained := int(applied[currency])
+		if gained > 0:
+			_record_economy("gather", currency, gained)
 	return applied
 
 
@@ -1555,10 +2115,11 @@ func open_container() -> Dictionary:
 		return {"ok": false, "reason": error}
 	# Une caisse qui donne une arme de niveau supérieur rend ce niveau acquis :
 	# il est enregistré comme débloqué, sinon la proposition de fin de niveau
-	# redemanderait le niveau que le joueur a déjà en main. Les armes aliens
-	# (ALIENGUN) sont exclues : elles ne comptent jamais comme débloquées.
-	if module.type_id != ProgressRules.ALIENGUN_TYPE:
-		ProgressRules.unlock_module(self, module.type_id, module.level)
+	# redemanderait le niveau que le joueur a déjà en main. L'ALIENGUN suit
+	# maintenant la règle commune (récompense à partir du niveau 20).
+	ProgressRules.unlock_module(self, module.type_id, module.level)
+	if module.level >= ProgressRules.CATALOG_MAX_LEVEL:
+		give_achievement("UPGRADE20")
 	return {"ok": true, "kind": "module", "type": module.type_id, "level": module.level}
 
 
@@ -1577,6 +2138,8 @@ func buy_module(type_id: int, level: int) -> Dictionary:
 	if module == null:
 		return {"ok": false, "reason": error}
 	crystals -= price
+	if price > 0:
+		_record_economy("buy", "crystal", -price, {"type": type_id, "level": level})
 	return {"ok": true, "price": price, "moduleId": module.id, "crystals": crystals}
 
 
@@ -1618,6 +2181,9 @@ func craft_module(red: int, green: int, blue: int) -> Dictionary:
 	crystals_r -= red
 	crystals_g -= green
 	crystals_b -= blue
+	_record_economy("craft", "R", -red, {"level": module.level})
+	_record_economy("craft", "G", -green, {"level": module.level})
+	_record_economy("craft", "B", -blue, {"level": module.level})
 	return {
 		"ok": true,
 		"moduleId": module.id,
@@ -1666,12 +2232,135 @@ func sell_module(id: String) -> Dictionary:
 	var module := get_module(id)
 	if module == null:
 		return {"ok": false, "reason": "module introuvable"}
+	var sold_type := module.type_id
+	var sold_level := module.level
 	if module.location == "ship":
 		grid.remove(module.id)
 	modules.erase(module.id)
 	var refund := int(quote.get("refund", 0))
 	crystals += refund
+	if refund > 0:
+		_record_economy("sell", "crystal", refund,
+			{"type": sold_type, "level": sold_level})
 	return {"ok": true, "refund": refund, "crystals": crystals, "module": module.name_key}
+
+
+func credit_crystals(amount: int, kind: String, detail: Dictionary = {}) -> void:
+	## Crédite des cristaux en traçant l'opération dans l'historique économique.
+	## Les montants nuls ou négatifs et les types inconnus sont ignorés (aucune
+	## écriture) pour que le solde et l'historique ne divergent jamais.
+	if amount <= 0 or kind not in ECONOMY_KINDS:
+		return
+	crystals += amount
+	_record_economy(kind, "crystal", amount, detail)
+
+
+func _record_economy(kind: String, currency: String, amount: int,
+		detail: Dictionary = {}) -> void:
+	## Ajoute une entrée d'historique avec le solde APRÈS l'opération. Le
+	## plafond conserve les ECONOMY_HISTORY_LIMIT entrées les plus récentes.
+	if amount == 0 or kind not in ECONOMY_KINDS or currency not in ECONOMY_CURRENCIES:
+		return
+	economy_seq += 1
+	economy_history.append({
+		"seq": economy_seq,
+		"kind": kind,
+		"currency": currency,
+		"amount": amount,
+		"balance": _currency_balance(currency),
+		"detail": _sanitize_economy_detail(detail),
+	})
+	if economy_history.size() > ECONOMY_HISTORY_LIMIT:
+		economy_history = economy_history.slice(
+			economy_history.size() - ECONOMY_HISTORY_LIMIT)
+
+
+func _currency_balance(currency: String) -> int:
+	match currency:
+		"R":
+			return crystals_r
+		"G":
+			return crystals_g
+		"B":
+			return crystals_b
+	return crystals
+
+
+func _sanitize_economy_detail(detail: Dictionary) -> Dictionary:
+	var out := {}
+	for key in ECONOMY_DETAIL_KEYS:
+		if not detail.has(key):
+			continue
+		var value: Variant = detail[key]
+		if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
+			continue
+		if typeof(value) == TYPE_FLOAT and not is_finite(float(value)):
+			continue
+		var number := int(value)
+		if number >= 0:
+			out[key] = number
+	return out
+
+
+func _load_economy_history(data: Dictionary) -> void:
+	## Lecture tolérante : les entrées inconnues ou mal formées sont ignorées,
+	## la séquence repart au maximum valide et le plafond est réappliqué.
+	economy_history.clear()
+	economy_seq = 0
+	var saved_seq: Variant = data.get("economySeq", 0)
+	if typeof(saved_seq) in [TYPE_INT, TYPE_FLOAT] \
+			and (typeof(saved_seq) == TYPE_INT or is_finite(float(saved_seq))):
+		economy_seq = maxi(0, int(saved_seq))
+	var raw: Variant = data.get("economyHistory", [])
+	var last_seq := 0
+	if typeof(raw) == TYPE_ARRAY:
+		for value in raw:
+			if typeof(value) != TYPE_DICTIONARY:
+				continue
+			var entry := value as Dictionary
+			var kind := str(entry.get("kind", ""))
+			var currency := str(entry.get("currency", ""))
+			if kind not in ECONOMY_KINDS or currency not in ECONOMY_CURRENCIES:
+				continue
+			var raw_amount: Variant = entry.get("amount", null)
+			var raw_balance: Variant = entry.get("balance", null)
+			if typeof(raw_amount) not in [TYPE_INT, TYPE_FLOAT] \
+					or typeof(raw_balance) not in [TYPE_INT, TYPE_FLOAT]:
+				continue
+			if (typeof(raw_amount) == TYPE_FLOAT and not is_finite(float(raw_amount))) \
+					or (typeof(raw_balance) == TYPE_FLOAT and not is_finite(float(raw_balance))):
+				continue
+			var amount := int(raw_amount)
+			if amount == 0:
+				continue
+			var raw_seq: Variant = entry.get("seq", 0)
+			var seq := 0
+			if typeof(raw_seq) in [TYPE_INT, TYPE_FLOAT] \
+					and (typeof(raw_seq) == TYPE_INT or is_finite(float(raw_seq))):
+				seq = maxi(0, int(raw_seq))
+			# Séquences normalisées : strictement croissantes et uniques, même
+			# pour une sauvegarde corrompue (doublons ou valeurs manquantes).
+			if seq <= 0:
+				seq = maxi(economy_seq, last_seq) + 1
+			elif seq <= last_seq:
+				seq = last_seq + 1
+			last_seq = seq
+			economy_seq = maxi(economy_seq, seq)
+			var raw_detail: Variant = entry.get("detail", {})
+			var detail: Dictionary = _sanitize_economy_detail(raw_detail) \
+				if typeof(raw_detail) == TYPE_DICTIONARY else {}
+			economy_history.append({
+				"seq": seq,
+				"kind": kind,
+				"currency": currency,
+				"amount": amount,
+				"balance": maxi(0, int(raw_balance)),
+				"detail": detail,
+			})
+	economy_seq = maxi(economy_seq, last_seq)
+	if economy_history.size() > ECONOMY_HISTORY_LIMIT:
+		economy_history = economy_history.slice(
+			economy_history.size() - ECONOMY_HISTORY_LIMIT)
 
 
 func grant_award(type_id: int, level: int) -> Dictionary:

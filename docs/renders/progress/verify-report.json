@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 316,
+  "checks": 370,
   "failures": [],
   "cases": [
     {
@@ -31,42 +31,47 @@
     },
     {
       "case": "rewards",
-      "checks": 5,
+      "checks": 7,
+      "ok": true
+    },
+    {
+      "case": "balance-overrides",
+      "checks": 14,
       "ok": true
     },
     {
       "case": "awards",
-      "checks": 32,
+      "checks": 44,
       "ok": true
     },
     {
       "case": "economy",
-      "checks": 16,
+      "checks": 19,
       "ok": true
     },
     {
       "case": "craft",
-      "checks": 39,
+      "checks": 41,
       "ok": true
     },
     {
       "case": "shop layout",
-      "checks": 45,
+      "checks": 47,
       "ok": true
     },
     {
       "case": "shop input",
-      "checks": 10,
+      "checks": 21,
       "ok": true
     },
     {
       "case": "shop sell",
-      "checks": 20,
+      "checks": 25,
       "ok": true
     },
     {
       "case": "shop scene input",
-      "checks": 8,
+      "checks": 10,
       "ok": true
     },
     {
@@ -86,7 +91,7 @@
     },
     {
       "case": "save",
-      "checks": 25,
+      "checks": 26,
       "ok": true
     },
     {

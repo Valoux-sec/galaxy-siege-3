@@ -515,19 +515,42 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 
 | fichier | dimensions |
 | --- | --- |
-| `alien_base.png` | 53×53 (source FFDec historique, non rendue) |
-| `basealien.png` | 1024×1024 (coque alien redessinée par `tools/build_module_bases.py`, dessinée à 53×53) |
+| `Alpha_-70095416111.png` | 512×512 |
+| `Nebula Aqua-Pink.png` | 4096×4096 |
+| `Nebula Blue.png` | 4096×4096 |
+| `Nebula Red.png` | 4096×4096 |
+| `SelectionOutline_-88034706390.png` | 133×133 |
+| `alien_base.png` | 53×53 |
 | `alien_head.png` | 51×19 |
 | `aliengun.png` | 24×15 |
-| `base.png` | 1040×1000 (châssis du niveau 1 généré par `tools/build_module_bases.py`, dessiné à 52×50) |
-| `baseniveau2.png` … `baseniveau10.png` | 1040×1000 chacun (châssis des niveaux 2 à 10 générés par `tools/build_module_bases.py`, dessinés à 52×50) |
+| `aliengun1.png` | 1024×1024 |
+| `aliengun2.png` | 1024×1024 |
+| `aliengun3.png` | 1024×1024 |
+| `aliengun4.png` | 1024×1024 |
+| `aliengun5.png` | 1024×1024 |
+| `backgroundhangar.png` | 1344×756 |
+| `base.png` | 1040×1000 |
+| `basealien.png` | 1024×1024 |
+| `baseniveau10.png` | 1040×1000 |
+| `baseniveau2.png` | 1040×1000 |
+| `baseniveau3.png` | 1040×1000 |
+| `baseniveau4.png` | 1040×1000 |
+| `baseniveau5.png` | 1040×1000 |
+| `baseniveau6.png` | 1040×1000 |
+| `baseniveau7.png` | 1040×1000 |
+| `baseniveau8.png` | 1040×1000 |
+| `baseniveau9.png` | 1040×1000 |
 | `beam.png` | 31×17 |
+| `blackHole_decor_413365654620.png` | 446×250 |
 | `bullet.png` | 9×8 |
 | `cabin.png` | 38×30 |
-| `dead.png` | 1164×1130 (module détruit fourni, dessiné à 53×50) |
-| `enemy_b.png` | 504×456 (corps HD 8×, dessiné à 63×57) |
-| `enemy_m.png` | 472×320 (corps HD 8×, dessiné à 59×40) |
-| `enemy_s.png` | 232×200 (corps HD 8×, dessiné à 29×25) |
+| `cockpit.png` | 1243×1265 |
+| `dead.png` | 1164×1130 |
+| `decor_-23832528864.png` | 540×540 |
+| `decor_planet_banner_3_-91921443365.png` | 400×390 |
+| `enemy_b.png` | 504×456 |
+| `enemy_m.png` | 472×320 |
+| `enemy_s.png` | 232×200 |
 | `engine.png` | 8×32 |
 | `explosion_1.png` | 68×67 |
 | `explosion_2.png` | 68×67 |
@@ -537,75 +560,130 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 | `explosion_6.png` | 68×67 |
 | `explosion_7.png` | 68×67 |
 | `explosion_8.png` | 68×67 |
+| `filgrabber.png` | 1152×864 |
+| `fonddujeu.png` | 1376×768 |
 | `fuel.png` | 27×22 |
+| `fuellevel1.png` | 1024×1024 |
+| `fuellevel10.png` | 1024×1024 |
+| `fuellevel2.png` | 1024×1024 |
+| `fuellevel3.png` | 1024×1024 |
+| `fuellevel4.png` | 1024×1024 |
+| `fuellevel5.png` | 1024×1024 |
+| `fuellevel6.png` | 1024×1024 |
+| `fuellevel7.png` | 1024×1024 |
+| `fuellevel8.png` | 1024×1024 |
+| `fuellevel9.png` | 1024×1024 |
+| `fuelreserve.png` | 864×1152 |
+| `grabber2.png` | 264×264 |
+| `grabber3.png` | 264×264 |
+| `grabber_flamme.png` | 602×353 |
+| `grabberferme.png` | 886×1152 |
+| `grabberouvert.png` | 886×1152 |
 | `gun.png` | 24×16 |
 | `laser.png` | 27×13 |
+| `laser10.png` | 1344×756 |
+| `laser6.png` | 1344×756 |
+| `laser7.png` | 1344×756 |
+| `laser8.png` | 1344×756 |
+| `laser9.png` | 1344×756 |
+| `laserniveau2.png` | 1440×720 |
+| `laserniveau3.png` | 1440×720 |
+| `laserniveau4.png` | 1376×768 |
+| `laserniveau5.png` | 1376×768 |
 | `magnet.png` | 26×26 |
-| `grabberferme.png`, `grabberouvert.png` | 886×1152, pince fournie du GRABBER niveau 1 |
-| `filgrabber.png` | 1152×864, fil fourni du GRABBER niveau 1 |
+| `magnet10.png` | 1024×1024 |
+| `magnet4.png` | 1024×1024 |
+| `magnet5.png` | 1024×1024 |
+| `magnet6.png` | 1024×1024 |
+| `magnet7.png` | 1024×1024 |
+| `magnet8.png` | 1024×1024 |
+| `magnet9.png` | 1024×1024 |
+| `nabula1.png` | 1024×1024 |
+| `nabula4.png` | 1024×1024 |
+| `nebula2.png` | 1024×1024 |
+| `nebula3.png` | 1024×1024 |
+| `nebula5.png` | 1024×1024 |
+| `nebula6.png` | 1024×1024 |
+| `nebula7.png` | 1024×1024 |
+| `nebula8.png` | 1024×1024 |
+| `nebula9.png` | 1024×1024 |
+| `newmodelelaserniveau1hd.png` | 746×373 |
+| `planet_676673457136.png` | 449×450 |
 | `plasma.png` | 26×15 |
-| `rifle.png` | 24×16 |
+| `protoshield1.png` | 1024×1024 |
+| `protoshield10.png` | 1024×1024 |
+| `protoshield2.png` | 1024×1024 |
+| `protoshield3.png` | 1024×1024 |
+| `protoshield4.png` | 1024×1024 |
+| `protoshield5.png` | 1024×1024 |
+| `protoshield6.png` | 1024×1024 |
+| `protoshield7.png` | 1024×1024 |
+| `protoshield8.png` | 1024×1024 |
+| `protoshield9.png` | 1024×1024 |
+| `railgun_tier1.png` | 512×215 |
+| `railgun_tier2.png` | 512×293 |
+| `railgun_tier3.png` | 512×249 |
+| `riffle1.png` | 1024×1024 |
+| `riffle2.png` | 1024×1024 |
+| `riffle3.png` | 1024×1024 |
+| `riffle4.png` | 1024×1024 |
+| `riffle5.png` | 1024×1024 |
 | `rock.png` | 20×8 |
 | `rocket.png` | 24×22 |
-| `fuellevel1.png` … `fuellevel10.png` | 1024×1024, art fourni des réservoirs (type 5) |
-| `grabberferme.png` | 886×1152, pince fermée fournie (GRABBER niveaux 1-10) |
-| `grabberouvert.png` | 886×1152, pince ouverte fournie (GRABBER niveaux 1-3) |
-| `filgrabber.png` | 1152×864, fil métallique fourni (GRABBER niveau 1) |
+| `roquette_base.png` | 1024×1024 |
+| `roquette_base10.png` | 1024×1024 |
+| `roquette_base2.png` | 1024×1024 |
+| `roquette_base3.png` | 1024×1024 |
+| `roquette_base4.png` | 1024×1024 |
+| `roquette_base5.png` | 1024×1024 |
+| `roquette_base6.png` | 1024×1024 |
+| `roquette_base7.png` | 1024×1024 |
+| `roquette_base8.png` | 1024×1024 |
+| `roquette_base9.png` | 1024×1024 |
+| `roquette_flamme.png` | 512×256 |
+| `roquette_niveau1.png` | 1024×1024 |
+| `roquette_niveau10.png` | 1024×1024 |
+| `roquette_niveau2.png` | 1024×1024 |
+| `roquette_niveau3.png` | 1024×1024 |
+| `roquette_niveau4.png` | 1024×1024 |
+| `roquette_niveau5.png` | 1024×1024 |
+| `roquette_niveau6.png` | 1024×1024 |
+| `roquette_niveau7.png` | 1024×1024 |
+| `roquette_niveau8.png` | 1024×1024 |
+| `roquette_niveau9.png` | 1024×1024 |
+| `scatter_tier1.png` | 512×283 |
+| `scatter_tier2.png` | 512×305 |
+| `scatter_tier3.png` | 512×294 |
+| `selection_outline.png` | 133×133 |
 | `shield.png` | 25×25 |
-| `shield1.png` … `shield10.png` | 1024×1024, art fourni des SHIELD (type 20) |
-| `protoshield1.png` … `protoshield5.png` | 1024×1024, art fourni des PROTOSHIELD (type 40, niveaux 1 à 5) |
+| `shield1.png` | 1024×1024 |
+| `shield10.png` | 1024×1024 |
+| `shield2.png` | 1024×1024 |
+| `shield3.png` | 1024×1024 |
+| `shield4.png` | 1024×1024 |
+| `shield5.png` | 1024×1024 |
+| `shield6.png` | 1024×1024 |
+| `shield7.png` | 1024×1024 |
+| `shield8.png` | 1024×1024 |
+| `shield9.png` | 1024×1024 |
 | `shield_front.png` | 16×64 |
 | `star_big.png` | 258×258 |
 | `star_far.png` | 250×246 |
+| `tesla_tier1.png` | 512×211 |
+| `tesla_tier2.png` | 512×232 |
+| `tesla_tier3.png` | 512×261 |
 
-Images HD ré-exportées (`assets/sprites/hd/`, manifeste `manifest.json`) :
-
-| dossier | contenu |
-| --- | --- |
-| `DefineSprite_937__enemy_spike` | 20 frames 8× des épines d'alien |
-| `DefineSprite_874__enemy_eye` | 13 frames 8× des yeux |
-| `DefineSprite_912__enemy_jaws` | 14 frames 8× des mâchoires |
-| `DefineSprite_281_Enemy_hand`, `DefineSprite_294_Enemy_neck` | membres du grand alien, 8× |
-| `DefineSprite_568_Pic_mapStar` | 7 planètes 8× (carte et Détails) |
-| `DefineSprite_630_Space_p1`, `632_Space_p2`, `634_Space_p3` | planètes de fond redessinées sur une base commune, 3 palettes et variations (images HD 4×/8× logiques) |
-| `DefineSprite_404/413/417/421/425/493` | corps de tourelles 8× (ALIENGUN, Laser, Plasma, Riffle, Roquette, artisanale) |
-| `DefineSprite_972__ship_detail_s`, `826__alien_details1` | détails 8× des tourelles générées |
-
-Passe complète (`tools/build_hd_sprites.py`, manifeste `manifest-sprites.json`) :
-153 textures, 284 images, zoom 2× à 8×, 9,3 Mo. Elle couvre l'interface, les
-décors, le terrain, les effets, les icônes, les planètes et les scènes SWF.
-Les boutons (`hd_buttons`) et les polices bitmap 15/16 restent hors passe.
-La passe `tools/square_ui_corners.py` (17 décembre 2026) remplace les coins
-arrondis par des coins vifs sur 21 images HD (10 dans `hd`, 11 dans
-`hd_buttons`) : panneaux, cadres, portraits et boutons de la boutique, de
-l'atelier, de records, des trophées, de la winroom, de la carte et des
-détails. Les panneaux à contour noir sont reconstruits par joint en onglet
-masqué par le contour extérieur érodé : les barres du panneau de stock
-deviennent rectangulaires, et les arcs jaunes, la fenêtre de portrait et le
-hublot du panneau de description restent intacts. Elle met à jour `sha256`
-et `outputSize` dans les deux manifestes.
-
-Les tourelles sans PNG fourni sont composées à 8× (`TextureGenerator.HD_GUN_SCALE`) :
-Riffle 6-20, ALIENGUN 6-10, Laser 11-20, Plasma 1-10 et Arme artisanale 1-38.
-Les niveaux 1-5 du Riffle, 1-10 du Laser et 1-5 de l'ALIENGUN gardent leurs
-PNG fournis.
-
-Ces images se dessinent à la taille logique de la frame d'origine :
-`HangarAssets.display_size()` lit la métadonnée `logical_size`.
-
-Art fourni (`assets/sprites/`, hors passe HD) : 36 fichiers, environ 3,1 Mo —
-quelques modules, les 8 images d'explosion, 3 ennemis, 2 fonds d'étoiles et
-l'art fourni du grappin.
+33 fichiers, 170 Ko : uniquement quelques modules, les 8 images d'explosion, 3 ennemis et 2 fonds d'étoiles. Aucun son, aucune police, aucune interface, aucun boss, aucun décor de terrain.
 
 ## 10. Décors et terrain
 
 | élément | symbole | rôle |
 | --- | --- | --- |
 | Fonds d'espace | `BG_mainMenu` (979), `BG_theend` (981), `BGG_1` (184) | fonds plein écran |
-| Planètes de fond | `Space_p1/p2/p3` (630/632/634), `Space_StarB_pic`, `Space_StarF_pic` | parallaxe ; images HD redessinées sur une base commune (3 palettes et variations) |
+| Planètes de fond | `Space_p1/p2/p3` (630/632/634), `Space_StarB_pic`, `Space_StarF_pic` | parallaxe ; images HD régénérées par IA le 20 décembre 2026 (inspiration Space Arena, `docs/ART-INSPIRATION-APK.md`) |
 | Tilesets de sol | `Tiles_s1..s4` (655/684/706/724) | 4 variantes, choisies par le générateur ; bords lissés par `tools/smooth_terrain_tiles.py` |
 | Sol / bordures | `GA_groundPart` (328), `GA_cell`, `GA_lockedCell`, `GA_noise` | assemblage des bordures |
 | Lave / lair | `Lair_pipes`, `Lair_pipes2`, `Lair_pipesS`, `Lair_past`, `Lair_eye`, `Lair_shield` | base alien |
 
-Le terrain est un autotile 8×8 sous-cellules par case de 50 px, rendu par `MTile8x8`/`MTileGrid` avec bitmask de voisinage (0-15) calculé dans `Galaxy.refreshMapTileView()`. Les bordures des quatre atlas HD `Tiles_s1..s4` sont lissées par `tools/smooth_terrain_tiles.py` (contour commun, coins arrondis, lobes fondus) pour supprimer les coins à 90° des raccords.
+Le terrain est un autotile 8×8 sous-cellules par case de 50 px, rendu par `MTile8x8`/`MTileGrid` avec bitmask de voisinage (0-15) calculé dans `Galaxy.refreshMapTileView()`.
 

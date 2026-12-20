@@ -10,6 +10,15 @@ extends "res://scripts/ui/safe_area_screen.gd"
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
+## Halos très légers du fond statique : centre en fractions de la scène
+## 820×480 (rayon en fraction de la hauteur), opacité maximale basse, vitesse
+## de respiration en rad/s. La couche recopie la transformation du décor
+## (`_layout_base_view` : scène calée à gauche ou décalée de la gouttière).
+const GLOW_SPECS := [
+	{"center": Vector2(0.17, 0.28), "radius": 0.26, "color": Color(0.35, 0.78, 0.92), "alpha": 0.07, "speed": 0.30},
+	{"center": Vector2(0.52, 0.29), "radius": 0.24, "color": Color(0.74, 0.55, 1.00), "alpha": 0.07, "speed": 0.37},
+	{"center": Vector2(0.77, 0.30), "radius": 0.24, "color": Color(1.00, 0.66, 0.38), "alpha": 0.06, "speed": 0.32},
+]
 ## Éléments dynamiques repris par la couche interactive : le cadre de
 ## description n'apparaît qu'avec un aperçu, l'alerte d'ingénieurs et les
 ## éclairs de fabrication sont pilotés par CraftOverlay. Le panneau de stock
@@ -24,6 +33,7 @@ var overlay: CraftOverlay = null
 var _frame: ColorRect = null
 var _stage: Control = null
 var _base_view: Control = null
+## Lueur d'ambiance très légère entre le décor et l'atelier.
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
@@ -71,6 +81,7 @@ func _build() -> void:
 	_base_view.call("set_root_position_override", Vector2.ZERO)
 	_base_view.call("set_hidden_names", PackedStringArray(HIDDEN_NODES))
 	_stage.add_child(_base_view)
+	_install_backdrop_glow(GLOW_SPECS, _base_view)
 
 	overlay = CraftOverlay.new()
 	overlay.size = Vector2(App.STAGE_SIZE)
@@ -89,6 +100,7 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	_freeze_backdrop_glow(_render_mode)
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	var catalog := ModuleCatalog.new()
@@ -127,9 +139,15 @@ func _layout_stage() -> void:
 		"crystallsR": extra,
 		"crystallsG": extra,
 		"crystallsB": extra,
-		"anim:145": extra,
-		"anim:146": extra,
-		"anim:147": extra,
+		## Cristaux de la colonne d'ajout (nœuds racine) au bord droit ;
+		## cristaux d'emplacement (enfants anonymes des groupes x=299/375/450)
+		## dans la gouttière centrale, comme leurs compteurs.
+		"root-anim:145": extra,
+		"root-anim:146": extra,
+		"root-anim:147": extra,
+		"anim:145": gutter,
+		"anim:146": gutter,
+		"anim:147": gutter,
 		"anim:203": extra,
 		"anim:144": extra,
 		"anim:100": extra,

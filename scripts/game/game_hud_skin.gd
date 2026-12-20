@@ -12,6 +12,12 @@ const GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 ## Geometrie du panneau de victoire : valeurs du JSON quand la scene
 ## editable `scenes/game_win_panel.tscn` n'est pas dans l'arbre.
 const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
+## Rapport de combat : construit depuis la télémétrie réelle de `GameState`.
+const BATTLE_REPORT := preload("res://scripts/game/battle_report.gd")
+## Dessin du panneau de fin de campagne refondu (le HUD de combat disparaît
+## derrière la fenêtre).
+const WIN_SKIN := preload("res://scripts/game/game_win_skin.gd")
+
 
 
 ## Calque décalé : ajoute un offset horizontal aux primitives du HUD sans
@@ -106,6 +112,13 @@ class ShiftedCanvas extends RefCounted:
 			shifted_points[index] = points[index] + offset
 		target.draw_colored_polygon(shifted_points, color)
 
+	func draw_line(from: Vector2, to: Vector2, color: Color,
+			width: float = -1.0, antialiased: bool = false) -> void:
+		if width < 0.0 and not antialiased:
+			target.draw_line(_at(from), _at(to), color)
+		else:
+			target.draw_line(_at(from), _at(to), color, width, antialiased)
+
 
 static func shifted(canvas, offset: Vector2):
 	## Calque décalé horizontalement pour ancrer un groupe du HUD ; le canvas
@@ -123,7 +136,7 @@ static func draw(overlay, controller: GameController, mouse_position: Vector2,
 		flash: float, fuel_alert_timer: float, win_time: float,
 		reward_options: Array, reward_error: String,
 		back_pressed: bool = false, win_panel = null,
-		stage_size: Vector2 = Vector2.ZERO) -> void:
+		stage_size: Vector2 = Vector2.ZERO, reward_selected: int = -1) -> void:
 	## Point d'entrée unique appelé par `GameUI._draw()`.
 	## `win_panel` : géométrie du panneau de victoire lue dans
 	## `scenes/game_win_panel.tscn` (éditable). `null` (tests, captures en code)
@@ -134,16 +147,21 @@ static func draw(overlay, controller: GameController, mouse_position: Vector2,
 	if stage_size.x < 1.0:
 		stage_size = Vector2(App.STAGE_SIZE)
 	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
-	var right = shifted(overlay, Vector2(extra, 0.0))
 	var center = shifted(overlay, Vector2(extra * 0.5, 0.0))
+	# Mission de campagne terminée : le HUD de combat (cristaux, carburant,
+	# pause, retour, environnement, bannière, alerte) n'est plus dessiné du
+	# tout, seul le voile sombre et la fenêtre de fin restent visibles.
+	if controller.state.is_finished() and not controller.farm_mode:
+		_draw_end_panel(overlay, center, controller, mouse_position, win_time,
+			reward_options, reward_error, win_panel, stage_size, reward_selected)
+		return
+	var right = shifted(overlay, Vector2(extra, 0.0))
 	_draw_hud(overlay, right, center, controller, mouse_position, flash,
 		back_pressed, extra)
+	_draw_environment(overlay, center, controller)
 	_draw_wave_banner(center, controller)
 	if fuel_alert_timer > 0.0:
 		_draw_fuel_alert(center, fuel_alert_timer)
-	if controller.state.is_finished() and not controller.farm_mode:
-		_draw_end_panel(overlay, center, controller, mouse_position, win_time,
-			reward_options, reward_error, win_panel, stage_size)
 
 
 static func _draw_hud(overlay, right, center, controller: GameController,
@@ -158,6 +176,117 @@ static func _draw_hud(overlay, right, center, controller: GameController,
 	# La Faille n'a aucun objectif de campagne : pas de flèche ni de distance.
 	if not controller.farm_mode:
 		_draw_objective_pointer(center, controller)
+
+
+static func _environment_color(kind_name: String) -> Color:
+	match kind_name:
+		"asteroids":
+			return Color(1.0, 0.68, 0.36)
+		"turbulence":
+			return Color(0.48, 0.86, 1.0)
+		"gravity":
+			return Color(0.72, 0.58, 1.0)
+	return Color(0.7, 0.85, 0.9)
+
+
+static func fit_font_size(font: Font, text: String, width: float,
+		size_value: int, min_size: int) -> int:
+	## Réduit la police au lieu de déborder la colonne, comme le bandeau de
+	## vague : les libellés longs FR/RU restent lisibles sur mobile.
+	var result := size_value
+	while result > min_size and font.get_string_size(text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1.0, result).x > width:
+		result -= 1
+	return result
+
+
+static func _draw_environment(overlay, center, controller: GameController) -> void:
+	if controller == null or controller.farm_mode \
+			or controller.level_environment == null:
+		return
+	var env: LevelEnvironment = controller.level_environment
+	if not env.hud_visible():
+		return
+	_draw_environment_badge(overlay, controller, env)
+	_draw_environment_intro(center, controller, env)
+
+
+static func _draw_environment_badge(overlay, controller: GameController,
+		env: LevelEnvironment) -> void:
+	var accent := _environment_color(env.kind_name)
+	var alert := env.hud_alert()
+	var pulse := 0.7 + 0.3 * sin(float(controller.state.time_frames) * 0.18)
+	overlay.draw_rect(GEOMETRY.ENV_BADGE_RECT, Color(0.035, 0.07, 0.105, 0.84), true)
+	overlay.draw_rect(GEOMETRY.ENV_BADGE_RECT, Color(accent.r, accent.g, accent.b,
+		0.65 + 0.35 * pulse if alert else 0.62), false, 1.0)
+	draw_corner_accents(overlay, GEOMETRY.ENV_BADGE_RECT, 3.0,
+		Color(accent.r, accent.g, accent.b, 0.92))
+	_draw_environment_icon(overlay, GEOMETRY.ENV_BADGE_ICON, env.kind_name, accent)
+	var font := HangarAssets.font()
+	var title := _t(env.name_key())
+	var status := _t(env.hud_status_key())
+	overlay.draw_string(font, Vector2(GEOMETRY.ENV_BADGE_TEXT_X, 20), title,
+		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.ENV_BADGE_TEXT_WIDTH, GEOMETRY.ENV_BADGE_NAME_SIZE,
+		Color(0.88, 0.96, 1.0, 0.96))
+	var status_color := Color(accent.r, accent.g, accent.b, 0.95) if alert \
+		else Color(0.68, 0.8, 0.86, 0.88)
+	overlay.draw_string(font, Vector2(GEOMETRY.ENV_BADGE_TEXT_X, 32), status,
+		HORIZONTAL_ALIGNMENT_LEFT, GEOMETRY.ENV_BADGE_TEXT_WIDTH,
+		GEOMETRY.ENV_BADGE_STATUS_SIZE, status_color)
+
+
+static func _draw_environment_icon(overlay, at: Vector2, kind_name: String,
+		accent: Color) -> void:
+	match kind_name:
+		"asteroids":
+			var rock := [Vector2(-7, 1), Vector2(-4, -5), Vector2(2, -7),
+				Vector2(7, -2), Vector2(5, 5), Vector2(-2, 6)]
+			overlay.draw_colored_polygon(_polygon(at, rock, 1.0),
+				Color(accent.r * 0.55, accent.g * 0.5, accent.b * 0.5, 0.96))
+			var facet := [Vector2(-2, -3), Vector2(2, -4), Vector2(4, 0),
+				Vector2(1, 2), Vector2(-3, 1)]
+			overlay.draw_colored_polygon(_polygon(at + Vector2(-1, -1),
+				facet, 1.0), Color(accent.r, accent.g, accent.b, 0.95))
+		"turbulence":
+			overlay.draw_line(at + Vector2(-8, -4), at + Vector2(5, -4),
+				accent, 1.8, true)
+			overlay.draw_line(at + Vector2(-6, 0), at + Vector2(9, 0),
+				Color(0.86, 0.97, 1.0, 0.95), 1.8, true)
+			overlay.draw_line(at + Vector2(-8, 4), at + Vector2(5, 4),
+				accent, 1.8, true)
+			overlay.draw_line(at + Vector2(9, 0), at + Vector2(5, -3),
+				accent, 1.6, true)
+			overlay.draw_line(at + Vector2(9, 0), at + Vector2(5, 3),
+				accent, 1.6, true)
+		"gravity":
+			overlay.draw_arc(at, 8.0, 0.0, TAU, 20,
+				Color(accent.r, accent.g, accent.b, 0.88), 1.5, true)
+			overlay.draw_arc(at, 4.0, 0.0, TAU, 14,
+				Color(0.88, 0.82, 1.0, 0.92), 1.2, true)
+			var core := [Vector2(0, -2.5), Vector2(2.5, 0), Vector2(0, 2.5),
+				Vector2(-2.5, 0)]
+			overlay.draw_colored_polygon(_polygon(at, core, 1.0),
+				Color(0.94, 0.9, 1.0, 0.98))
+
+
+static func _draw_environment_intro(overlay, controller: GameController,
+		env: LevelEnvironment) -> void:
+	if not env.intro_visible():
+		return
+	var alpha := clampf(float(LevelEnvironment.INTRO_FRAMES - env.frames)
+		/ GEOMETRY.ENV_INTRO_FADE_FRAMES, 0.0, 1.0)
+	var accent := _environment_color(env.kind_name)
+	overlay.draw_rect(GEOMETRY.ENV_INTRO_PANEL,
+		Color(0.035, 0.065, 0.095, 0.72 * alpha), true)
+	overlay.draw_rect(GEOMETRY.ENV_INTRO_PANEL,
+		Color(accent.r, accent.g, accent.b, 0.55 * alpha), false, 1.0)
+	var font := HangarAssets.font()
+	var text := _t(env.intro_key())
+	var font_size := fit_font_size(font, text, GEOMETRY.ENV_INTRO_WIDTH, GEOMETRY.ENV_INTRO_SIZE,
+		GEOMETRY.ENV_INTRO_MIN_SIZE)
+	overlay.draw_string(font, GEOMETRY.ENV_INTRO_POSITION, text,
+		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.ENV_INTRO_WIDTH, font_size,
+		Color(0.9, 0.97, 1.0, 0.96 * alpha))
 
 
 static func draw_corner_accents(overlay, rect: Rect2, size: float,
@@ -456,6 +585,12 @@ static func _draw_objective_pointer(overlay, controller: GameController) -> void
 		else GEOMETRY.POINTER_CENTER + direction.normalized() * GEOMETRY.POINTER_RANGE
 	marker.x = clampf(marker.x, GEOMETRY.POINTER_EDGE_LEFT, GEOMETRY.POINTER_EDGE_RIGHT)
 	marker.y = clampf(marker.y, GEOMETRY.POINTER_MARGIN_Y.x, GEOMETRY.POINTER_MARGIN_Y.y)
+	# Le bandeau d'environnement occupe le coin haut gauche : le pointeur
+	# d'objectif glisse sous lui au lieu de le recouvrir.
+	if controller.level_environment != null and controller.level_environment.hud_visible() \
+			and marker.x < GEOMETRY.ENV_BADGE_RECT.end.x + 14.0 \
+			and marker.y < GEOMETRY.ENV_BADGE_RECT.end.y + 16.0:
+		marker.y = GEOMETRY.ENV_BADGE_RECT.end.y + 18.0
 	var texture := HangarAssets.texture(GEOMETRY.POINTER_TEXTURE)
 	if texture != null:
 		_draw_centered(overlay, texture, marker, direction.angle(),
@@ -470,108 +605,41 @@ static func _draw_objective_pointer(overlay, controller: GameController) -> void
 static func _draw_end_panel(overlay, center, controller: GameController,
 		mouse_position: Vector2, win_time: float, reward_options: Array,
 		reward_error: String, win_panel = null,
-		stage_size: Vector2 = Vector2.ZERO) -> void:
-	## `win_panel` : géométrie lue dans `scenes/game_win_panel.tscn` (éditable)
-	## ; `null` garde les valeurs du JSON. `overlay` : canvas du stage (voile
-	## plein écran) ; `center` : canvas décalé du panneau centré.
+		stage_size: Vector2 = Vector2.ZERO, reward_selected: int = -1) -> void:
+	## Délègue au skin de campagne refondu (`game_win_skin.gd`). La signature
+	## garde les paramètres historiques pour les tests et les aperçus.
+	WIN_SKIN.draw(overlay, center, controller, mouse_position, win_time,
+		reward_options, reward_error, win_panel, stage_size, reward_selected)
+
+
+static func _report_for(controller: GameController) -> Dictionary:
+	## Rapport déjà calculé par l'écran (bonus et record compris), sinon
+	## reconstruit à la volée depuis la télémétrie (rendus et tests isolés).
 	var won := controller.state.phase == GameState.Phase.WON
-	var geom = win_panel if win_panel != null else WIN_PANEL.defaults()
-	if stage_size.x < 1.0:
-		stage_size = Vector2(App.STAGE_SIZE)
-	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
-	mouse_position -= Vector2(extra * 0.5, 0.0)
-	# Fond semi-transparent : couvre toute la largeur logique du stage.
-	overlay.draw_rect(Rect2(geom.scrim.position,
-		Vector2(stage_size.x, geom.scrim.size.y)), GEOMETRY.END_SCRIM_COLOR, true)
-	overlay = center
-
-	# Panneau central à coins vifs, partagé avec la Faille et l'aperçu éditeur.
-	draw_end_panel_frame(overlay, end_panel_frame_rect(geom))
-
-	# Titre réel : MTextField `title` de win_panel. La texture 5 est un aplat
-	# noir (`Pic_fill_black`) : la dessiner cachait le panneau et le décor.
-	var title := _t("UI_WIN_TITLE_WON" if won else "UI_WIN_TITLE_LOST")
-	var font := HangarAssets.font()
-	# `y` du champ d'origine sert d'ancrage : la ligne de base descend de la
-	# demi-hauteur des capitales pour poser le texte sous le cadre du panneau.
-	var title_pos := Vector2(
-		geom.title.x - GEOMETRY.END_TITLE_WIDTH / 2.0,
-		geom.title.y + font.get_ascent(GEOMETRY.END_TITLE_SIZE) * 0.5)
-	overlay.draw_string_outline(font, title_pos, title, HORIZONTAL_ALIGNMENT_CENTER,
-		GEOMETRY.END_TITLE_WIDTH, GEOMETRY.END_TITLE_SIZE,
-		GEOMETRY.END_TITLE_OUTLINE_SIZE, GEOMETRY.END_TITLE_OUTLINE_COLOR)
-	overlay.draw_string(font, title_pos, title, HORIZONTAL_ALIGNMENT_CENTER,
-		GEOMETRY.END_TITLE_WIDTH, GEOMETRY.END_TITLE_SIZE, GEOMETRY.END_TITLE_COLOR)
-
-	if not won:
-		# La défaite n'a pas de récompense à choisir : le bouton OK ramène au
-		# hangar (même rectangle que la victoire sans choix).
-		_draw_win_ok_button(overlay, geom, mouse_position)
-		return
-
-	_draw_win_story(overlay, controller, geom, reward_error)
-	if reward_options.size() > 1:
-		# Deux choix : slot gauche puis droit, et consigne de choix.
-		_draw_win_reward_slot(overlay, controller, geom, reward_options, 0, win_time,
-			mouse_position)
-		_draw_win_reward_slot(overlay, controller, geom, reward_options, 1, win_time,
-			mouse_position)
-		overlay.draw_string(HangarAssets.font(), geom.pick.position,
-			_t("UI_WIN_PICK"), HORIZONTAL_ALIGNMENT_LEFT,
-			geom.pick.size.x, GEOMETRY.END_PICK_SIZE, GEOMETRY.END_PICK_COLOR)
-	elif reward_options.size() == 1:
-		# Une seule récompense : pas de choix, le bouton OK la valide.
-		_draw_win_single_reward(overlay, controller, reward_options[0], geom,
-			mouse_position)
-	else:
-		_draw_win_ok_button(overlay, geom, mouse_position)
+	var raw: Variant = controller.state.battle_report
+	if typeof(raw) == TYPE_DICTIONARY and not (raw as Dictionary).is_empty() \
+			and bool((raw as Dictionary).get("won", false)) == won:
+		return raw as Dictionary
+	var profile: ShipState = controller.ship.source_state if controller.ship != null else null
+	return BATTLE_REPORT.build(controller.state, profile, won)
 
 
-static func _draw_win_story(overlay, controller: GameController,
-		geom, reward_error: String) -> void:
-	## Infos de base (secteur, temps, modules, ressources, cristaux).
-	var font := HangarAssets.font()
-	overlay.draw_string(font, geom.sector.position,
-		_t("UI_WIN_SECTOR") % [controller.state.level_number, _format_time(controller)],
-		HORIZONTAL_ALIGNMENT_CENTER, geom.sector.size.x,
-		GEOMETRY.END_SECTOR_SIZE, GEOMETRY.END_SECTOR_COLOR)
-
-	var alive := controller.ship.alive_modules().size()
-	## Trois lignes au plus pour rester au-dessus des slots de récompense.
-	var lines := [
-		_t("UI_WIN_MODULES") % [
-			alive, controller.ship.modules.size(), controller.environment.resources_stored],
-		_t("UI_WIN_CRYSTALS") % [
-			controller.crystals_display(), controller.state.reward_crystals],
-	]
+static func _win_status_text(controller: GameController) -> String:
+	## Statut de fin de niveau : grappin débloqué (à acheter en boutique) ou
+	## cœur alien détruit. Ligne secondaire, séparée du titre des cartes.
 	var grabber_level := 0
-	if controller.ship.source_state != null:
+	if controller.ship != null and controller.ship.source_state != null:
 		grabber_level = int(controller.ship.source_state.pending_reward.get("grabber", 0))
 	if grabber_level > 0:
-		lines.append(_t("UI_WIN_GRABBER_UNLOCKED") % [
-			ProgressRules.module_name(25, 0), grabber_level])
-	else:
-		lines.append(_t("UI_WIN_CORE_DESTROYED"))
-
-	var index := 0
-	for line in lines:
-		overlay.draw_string(font, Vector2(geom.lines.position.x,
-			geom.lines.position.y + index * GEOMETRY.END_LINES_STEP), line,
-			HORIZONTAL_ALIGNMENT_CENTER, geom.lines.size.x,
-			GEOMETRY.END_LINES_SIZE, GEOMETRY.END_LINES_COLOR)
-		index += 1
-	if not reward_error.is_empty():
-		overlay.draw_string(font, geom.error.position, reward_error,
-			HORIZONTAL_ALIGNMENT_LEFT, geom.error.size.x,
-			GEOMETRY.END_ERROR_SIZE, GEOMETRY.END_ERROR_COLOR)
+		return _t("UI_WIN_GRABBER_BONUS") % [ProgressRules.module_name(25, 0),
+			grabber_level]
+	return _t("UI_WIN_CORE_DESTROYED")
 
 
 static func end_panel_frame_rect(geom) -> Rect2:
-	## Le cadre du panneau s'arrête au-dessus des noms de modules, dessinés
-	## sous le panneau comme dans l'original.
-	var rect: Rect2 = geom.panel
-	var height := maxf(60.0, rect.size.y - GEOMETRY.END_PANEL_BOTTOM_TRIM)
-	return Rect2(rect.position, Vector2(rect.size.x, height))
+	## Fenêtre de campagne refondue : le cadre occupe tout le panneau (les
+	## cartes et le bouton de confirmation sont à l'intérieur).
+	return geom.panel
 
 
 static func draw_end_panel_frame(overlay, rect: Rect2,
@@ -638,106 +706,15 @@ static func draw_win_button(overlay, rect: Rect2, hovered: bool = false) -> void
 	_draw_check_icon(overlay, rect.get_center(), GEOMETRY.WIN_BUTTON_CHECK)
 
 
-static func _draw_win_ok_button(overlay, geom, mouse_position: Vector2) -> void:
-	## Pas de choix à faire : bouton OK centré.
-	var rect: Rect2 = geom.ok
-	draw_win_button(overlay, rect, rect.has_point(mouse_position))
-
-
-static func _draw_win_single_reward(overlay, controller: GameController,
-		option: Dictionary, geom, mouse_position: Vector2) -> void:
-	## Une seule récompense : le module est centré au-dessus du bouton OK.
-	## Le clic et le survol lisent le même rectangle que ce dessin
-	## (`GameUI.WIN_OK_RECT`, aligné sur `geom.ok` par `set_win_panel_layout`).
-	var ok_rect: Rect2 = geom.ok
-	var module_y: float = GEOMETRY.win_module_left_pos().y
-	if not geom.slots.is_empty() and not geom.slots[0].is_empty():
-		module_y = geom.slots[0]["module"].y
-	_draw_win_module(overlay, controller, option,
-		Vector2(ok_rect.get_center().x, module_y))
-	_draw_win_ok_button(overlay, geom, mouse_position)
-	var font := HangarAssets.font()
-	var type_id := int(option.get("type", -1))
-	var level := int(option.get("level", 1))
-	overlay.draw_string(font, ok_rect.get_center() + GEOMETRY.WIN_NAME_OFFSET,
-		ProgressRules.module_name(type_id, level), HORIZONTAL_ALIGNMENT_CENTER,
-		GEOMETRY.WIN_NAME_WIDTH, GEOMETRY.WIN_NAME_SIZE, GEOMETRY.WIN_NAME_COLOR)
-
-
-static func _draw_win_reward_slot(overlay, controller: GameController,
-		geom, reward_options: Array, index: int, win_time: float,
-		mouse_position: Vector2) -> void:
-	## Dessine un slot de récompense LevelCongrats :
-	## - Module tourné -90° (scale 0.8)
-	## - Flèches vectorielles à coins vifs, la seconde pulsée
-	## - Bouton de choix à coins vifs
-	if index < 0 or index >= geom.slots.size() or index >= reward_options.size():
-		return
-	var slot: Dictionary = geom.slots[index]
-	if slot.is_empty():
-		return
-	var option: Dictionary = reward_options[index]
-	var btn_rect: Rect2 = slot["button"]
-	var hovered_btn := btn_rect.has_point(mouse_position)
-
-	# Module preview (comme mb1/mb2 dans win_panel)
-	_draw_win_module(overlay, controller, option, slot["module"])
-
-	# Flèches vectorielles : direction de la récompense, puis repère pulsé.
-	draw_win_arrow(overlay, slot["arrow"], GEOMETRY.WIN_ARROW_TINT.a)
-	var pulse_alpha := GEOMETRY.WIN_HIGHLIGHT_PULSE_BASE \
-		+ GEOMETRY.WIN_HIGHLIGHT_PULSE_AMPLITUDE * sin(win_time * GEOMETRY.WIN_HIGHLIGHT_PULSE_SPEED + float(index))
-	draw_win_arrow(overlay, slot["highlight"], pulse_alpha)
-
-	# Bouton de choix à coins vifs.
-	draw_win_button(overlay, btn_rect, hovered_btn)
-
-	# Nom du module sous le bouton
-	var font := HangarAssets.font()
-	var type_id := int(option.get("type", -1))
-	var level := int(option.get("level", 1))
-	overlay.draw_string(font, slot["name"].position,
-		ProgressRules.module_name(type_id, level), HORIZONTAL_ALIGNMENT_CENTER,
-		slot["name"].size.x, GEOMETRY.WIN_NAME_SIZE, GEOMETRY.WIN_NAME_COLOR)
-
-
-static func _draw_win_module(overlay, controller: GameController,
-		option: Dictionary, at: Vector2) -> void:
-	var type_id := int(option.get("type", -1))
-	var level := int(option.get("level", 1))
-	if controller == null or controller.ship.source_state == null:
-		return
-	var module := controller.ship.source_state.catalog.make_module(type_id, level)
-	if module == null:
-		return
-	for value in HangarAssets.module_layers(module,
-			controller.ship.source_state.ship_level):
-		var layer: Dictionary = value
-		var texture: Texture2D = layer.get("texture", null)
-		if texture == null:
-			continue
-		# Taille LOGIQUE du PNG : les modules à bouton (55/56/57) et leur
-		# châssis sont des PNG HD de 328 x 328 à 416 x 400. Les dessiner à leur
-		# taille de fichier faisait déborder l'icône du slot de récompense.
-		var texture_size := HangarAssets.display_size(texture)
-		var layer_scale: Vector2 = layer.get("scale", Vector2.ONE)
-		var icon_offset: Vector2 = layer.get("offset", Vector2.ZERO)
-		# Ignorer la barre de PV statique (même logique que _draw_reward_choice)
-		if icon_offset == GEOMETRY.HEALTH_BAR_OFFSET and layer_scale == GEOMETRY.HEALTH_BAR_SCALE:
-			continue
-		# Dans LevelCongrats, le module est tourné de -90° (r = -1.57).
-		# Les arts fournis (réservoir, cabine) portent leur propre rotation de
-		# compensation : elle doit être ajoutée ici aussi, sinon ils sont couchés.
-		var layer_rotation := float(layer.get("rotation", 0.0))
-		overlay.draw_set_transform(at, GEOMETRY.WIN_MODULE_ROTATION + layer_rotation,
-			Vector2(GEOMETRY.WIN_MODULE_SCALE, GEOMETRY.WIN_MODULE_SCALE) * layer_scale)
-		overlay.draw_texture_rect(texture, Rect2(-texture_size / 2.0, texture_size), false,
-			GEOMETRY.WIN_SLOT_TINT)
-		overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
 static func _format_time(controller: GameController) -> String:
-	var seconds := int(controller.state.time_frames / 60.0)
+	## Durée réelle de la dernière mission : `report.frames`, pas
+	## `state.time_frames` (remis à zéro en reprenant une récompense en attente).
+	var frames := int(controller.state.battle_report.get("frames", 0)) \
+		if typeof(controller.state.battle_report) == TYPE_DICTIONARY else 0
+	if frames <= 0 and controller.state.phase == GameState.Phase.WON:
+		var profile = controller.ship.source_state if controller.ship != null else null
+		frames = int(BATTLE_REPORT.build(controller.state, profile, true).get("frames", 0))
+	var seconds := int(maxi(0, frames) / 60.0)
 	return "%02d:%02d" % [seconds / 60, seconds % 60]
 
 

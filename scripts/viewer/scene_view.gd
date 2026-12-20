@@ -82,6 +82,12 @@ var background_only := false
 var stage_size := Vector2(App.STAGE_SIZE)
 var content_shift_x := 0.0
 var node_shifts: Dictionary = {}
+## Animations étirées sur toute la largeur logique au-delà de 820 px (winroom
+## 20:9) : à 820 px rien ne change, au-delà le sprite est centré et étiré.
+var stage_fill_animations: PackedInt32Array = []
+## Largeur utile (sans marge transparente) des animations étirées, en pixels
+## logiques source ; absente = largeur de la frame entière.
+var stage_fill_visible_widths: Dictionary = {}
 var _scene: Dictionary = {}
 
 
@@ -164,6 +170,15 @@ func set_node_shifts(shifts: Dictionary) -> void:
 	queue_redraw()
 
 
+func set_stage_fill_animations(ids: PackedInt32Array,
+		visible_widths: Dictionary = {}) -> void:
+	if stage_fill_animations == ids and stage_fill_visible_widths == visible_widths:
+		return
+	stage_fill_animations = ids
+	stage_fill_visible_widths = visible_widths.duplicate()
+	queue_redraw()
+
+
 func set_fill_shift(name: String, shift: Vector2) -> void:
 	## Déplace le motif d'un MFillSprite sans déplacer son rectangle. `shift`
 	## est exprimé en tours de texture, comme les `x_shift`/`y_shift` AS3.
@@ -211,7 +226,7 @@ func _draw() -> void:
 func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: float,
 		seen_objects: Dictionary, parent_path: String = "", measure_id: int = -1,
 		tops: Array = [], parent_shifted: bool = false,
-		is_scene_root: bool = false) -> void:
+		is_scene_root: bool = false, depth: int = 0) -> void:
 	var attrs := _dict(node.get("attrs", {}))
 	if attrs.get("visible", true) == false:
 		return
@@ -238,18 +253,31 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 		local_position += DESC_PORTRAIT_OFFSET
 		local_scale *= DESC_PORTRAIT_SCALE
 	var fill_factor := _full_stage_fill_factor(attrs, local_position, scale_x)
+	if fill_factor <= 0.0 and stage_size.x > App.STAGE_SIZE.x + 0.5 \
+			and attrs.has("animation") \
+			and stage_fill_animations.has(int(attrs["animation"])):
+		fill_factor = _stage_fill_factor(attrs, scale_x)
 	var shifted_here := false
 	if fill_factor > 0.0:
 		# Calque plein écran (fond, grille, voile) : centré et étendu à la
-		# largeur logique, sans étirement des tuiles.
+		# largeur logique, sans étirement des tuiles. Une marge transparente
+		# à droite ou à gauche est compensée pour que l'art utile remplisse
+		# exactement la largeur.
 		local_position.x = stage_size.x * 0.5
 		if not (attrs.has("x_repeat") or attrs.has("y_repeat")):
+			var texture_data := DataStore.get_texture(int(attrs["animation"]))
+			var frame := _frame_rect(texture_data, Vector2.INF,
+				attrs.has("x_repeat") or attrs.has("y_repeat"))
+			var visible_width := _stage_fill_visible_width(
+				int(attrs["animation"]), frame.size.x)
 			local_scale.x *= fill_factor
+			if frame.size.x > visible_width:
+				local_position.x += (frame.size.x - visible_width) * 0.5 * local_scale.x
 		shifted_here = true
 	else:
 		## Le décalage global de scène ne s'applique qu'à la racine : les enfants
 		## héritent de la transformation, sinon ils seraient décalés deux fois.
-		var shift := _node_shift(attrs, node_name, node_path, parent_shifted)
+		var shift := _node_shift(attrs, node_name, node_path, parent_shifted, depth)
 		if is_scene_root:
 			shift += content_shift_x
 		local_position.x += shift
@@ -261,6 +289,7 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 		return
 
 	var child_parent_shifted := parent_shifted or shifted_here
+	var child_depth := depth + 1
 	var hide_self := hidden_self_animations.has(int(attrs.get("animation", -1)))
 	if measure_id >= 0:
 		if not hide_self and int(attrs.get("animation", -1)) == measure_id:
@@ -269,7 +298,7 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 				tops.append(_rect_top(frame, transform))
 		if not hide_self and attrs.has("libReference"):
 			_draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects,
-				measure_id, tops, child_parent_shifted)
+				measure_id, tops, child_parent_shifted, child_depth)
 	else:
 		# En mode « fond seul », un nœud qui n'est pas plein écran ne se dessine
 		# pas, mais ses enfants et références sont parcourus : les calques de
@@ -282,17 +311,17 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 				drawn = _draw_animation(attrs, alpha, node_name, fill_factor)
 			if not drawn and attrs.has("libReference"):
 				_draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects,
-					measure_id, tops, child_parent_shifted)
+					measure_id, tops, child_parent_shifted, child_depth)
 		elif not hide_self and attrs.has("libReference"):
 			_draw_reference(str(attrs["libReference"]), transform, alpha, seen_objects,
-				measure_id, tops, child_parent_shifted)
+				measure_id, tops, child_parent_shifted, child_depth)
 	# Les MTextField ne sont pas dessinés à l'étape 1 (police bitmap + contenu
 	# dynamique). Leur échelle 32/16 est une métrique de glyphes, pas un
 	# agrandissement d'objet.
 
 	for child_value in _array(node.get("children", [])):
 		_draw_node(_dict(child_value), transform, alpha, seen_objects, node_path,
-			measure_id, tops, child_parent_shifted)
+			measure_id, tops, child_parent_shifted, false, child_depth)
 
 
 func animation_tops(animation_id: int) -> PackedFloat32Array:
@@ -363,13 +392,20 @@ func _rect_top(bounds: Rect2, transform: Transform2D) -> float:
 
 
 func _node_shift(attrs: Dictionary, node_name: String, node_path: String,
-		parent_shifted: bool) -> float:
+		parent_shifted: bool, depth: int = 0) -> float:
 	if node_shifts.has(node_path):
 		return float(node_shifts[node_path])
 	if parent_shifted:
 		return 0.0
 	if node_shifts.has(node_name):
 		return float(node_shifts[node_name])
+	if depth == 1 and attrs.has("animation"):
+		## Décalage réservé aux nœuds racine de la scène : les enfants qui
+		## partagent le même identifiant d'animation (sprites d'emplacement de
+		## l'atelier) suivent déjà leur parent et ne doivent pas être décalés.
+		var root_key := "root-anim:%d" % int(attrs["animation"])
+		if node_shifts.has(root_key):
+			return float(node_shifts[root_key])
 	if attrs.has("animation"):
 		var key := "anim:%d" % int(attrs["animation"])
 		if node_shifts.has(key):
@@ -396,6 +432,29 @@ func _full_stage_fill_factor(attrs: Dictionary, local_position: Vector2,
 		# que pour le fond seul (bandes latérales de la zone sûre).
 		return 1.0 if background_only else 0.0
 	return stage_size.x / maxf(original_width, 1.0)
+
+
+func _stage_fill_factor(attrs: Dictionary, scale_x: float) -> float:
+	## Facteur d'étirement d'une animation listée dans `stage_fill_animations` :
+	## largeur logique / largeur d'origine, appliqué seulement au-delà de 820 px.
+	if stage_size.x <= App.STAGE_SIZE.x + 0.5:
+		return 0.0
+	var texture_data := DataStore.get_texture(int(attrs["animation"]))
+	if texture_data.is_empty():
+		return 0.0
+	var tiled := attrs.has("x_repeat") or attrs.has("y_repeat")
+	var frame := _frame_rect(texture_data, Vector2.INF, tiled)
+	var visible_width := _stage_fill_visible_width(
+		int(attrs["animation"]), frame.size.x)
+	var original_width := visible_width * absf(scale_x)
+	if original_width <= 0.0:
+		return 0.0
+	return stage_size.x / original_width
+
+
+func _stage_fill_visible_width(animation_id: int, frame_width: float) -> float:
+	var visible := float(stage_fill_visible_widths.get(animation_id, frame_width))
+	return visible if visible > 0.0 else frame_width
 
 
 func _draw_animation(attrs: Dictionary, alpha: float, node_name: String = "",
@@ -488,7 +547,7 @@ func _draw_tiled_fill(texture: Texture2D, frame: Rect2, repeat_x: float,
 
 func _draw_reference(ref: String, transform: Transform2D, alpha: float,
 		seen_objects: Dictionary, measure_id: int = -1, tops: Array = [],
-		parent_shifted: bool = false) -> bool:
+		parent_shifted: bool = false, depth: int = 0) -> bool:
 	if seen_objects.has(ref):
 		return false
 	var object := DataStore.get_object(ref)
@@ -497,7 +556,7 @@ func _draw_reference(ref: String, transform: Transform2D, alpha: float,
 	seen_objects[ref] = true
 	for child_value in _array(object.get("children", [])):
 		_draw_node(_dict(child_value), transform, alpha, seen_objects, "",
-			measure_id, tops, parent_shifted)
+			measure_id, tops, parent_shifted, false, depth)
 	seen_objects.erase(ref)
 	return true
 

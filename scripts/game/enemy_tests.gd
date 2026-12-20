@@ -23,8 +23,12 @@ func run() -> Dictionary:
 	_test_configuration()
 	_test_waves()
 	_test_aliens()
+	_test_enemy_roles()
+	_test_role_behaviors_phase3()
 	_test_spy()
 	_test_boss_structure()
+	_test_boss_phases_and_rewards()
+	_test_boss_stage_cycles()
 	_test_boss_attacks()
 	_test_boss_combat_simulation()
 	_test_full_boss_simulation()
@@ -32,6 +36,8 @@ func run() -> Dictionary:
 	_test_lifecycle()
 	_test_levels_and_configs()
 	_test_level_formulas()
+
+	_test_balance_scales()
 	_test_wave_side_order()
 	_test_boss_reference()
 	_test_appearances()
@@ -77,6 +83,9 @@ func _state() -> ShipState:
 func _controller(level_x: int = 0, state: ShipState = null) -> GameController:
 	var controller := GameController.new()
 	var used_state := state if state != null else _state()
+	# Cette suite mesure le combat et les boss : les environnements de niveau
+	# (astéroïdes, turbulence, gravité) sont testés dans --verify-game.
+	controller.environments_enabled = false
 	controller.setup(used_state, level_x, 0, true)
 	_controllers.append(controller)
 	return controller
@@ -106,11 +115,24 @@ func _last_shield_arc(controller: GameController, at: Vector2) -> GameEffect:
 func _test_inventory() -> void:
 	_start("inventaire des ennemis")
 	_check("base chargée", db != null and db.loaded)
-	_check("14 profils documentés", db.profiles.size() == 14, str(db.profiles.size()))
+	_check("18 profils documentés", db.profiles.size() == 18, str(db.profiles.size()))
 	for profile_id in ["alien_small", "alien_middle", "alien_big", "alien_spy",
+			"alien_fast", "alien_tank", "alien_ranged", "alien_support",
 			"lair_heart", "lair_egg", "lair_shoot", "lair_base",
 			"lair_beamer", "lair_ray", "lair_taker"]:
 		_check("profil " + profile_id, db.has_profile(profile_id))
+	for role_id in EnemyLevelConfig.ROLE_IDS:
+		var role_profile := db.get_profile("alien_" + str(role_id))
+		_check("rôle profil " + str(role_id),
+			str(role_profile.get("role", "")) == str(role_id)
+			and str(role_profile.get("certainty", "")) == "extension"
+			and str(role_profile.get("waveKey", ""))
+				== EnemyLevelConfig.role_wave_key(str(role_id)))
+	_check("tailles des rôles 1/64/8/8",
+		[int(db.get_profile("alien_fast").get("size", 0)),
+		int(db.get_profile("alien_tank").get("size", 0)),
+		int(db.get_profile("alien_ranged").get("size", 0)),
+		int(db.get_profile("alien_support").get("size", 0))] == [1, 64, 8, 8])
 	var small := db.get_profile("alien_small")
 	var middle := db.get_profile("alien_middle")
 	var big := db.get_profile("alien_big")
@@ -401,6 +423,611 @@ func _test_aliens() -> void:
 	_end()
 
 
+func _test_enemy_roles() -> void:
+	_start("rôles d'ennemis et attaques télégraphiées")
+	# 1. Assignation déterministe, sans RNG supplémentaire.
+	_check("niveau 0 sans rôle", EnemyLevelConfig.role_for_spawn(0, "small", 0) == ""
+		and EnemyLevelConfig.role_for_spawn(0, "small", 3) == "")
+	_check("rapide niveau 1 : un petit sur trois",
+		EnemyLevelConfig.role_for_spawn(1, "small", 0) == "fast"
+		and EnemyLevelConfig.role_for_spawn(1, "small", 1) == ""
+		and EnemyLevelConfig.role_for_spawn(1, "small", 2) == ""
+		and EnemyLevelConfig.role_for_spawn(1, "small", 3) == "fast")
+	_check("distance niveau 2 : un moyen sur quatre",
+		EnemyLevelConfig.role_for_spawn(2, "middle", 0) == "ranged"
+		and EnemyLevelConfig.role_for_spawn(2, "middle", 1) == ""
+		and EnemyLevelConfig.role_for_spawn(2, "middle", 4) == "ranged")
+	_check("soutien avant niveau 5 (affiché 6) interdit",
+		EnemyLevelConfig.role_for_spawn(2, "middle", 1) == ""
+		and EnemyLevelConfig.role_for_spawn(3, "middle", 5) == ""
+		and EnemyLevelConfig.role_for_spawn(4, "middle", 1) == "")
+	_check("soutien niveau 5 (affiché 6) : deuxième moyen",
+		EnemyLevelConfig.role_for_spawn(5, "middle", 1) == "support"
+		and EnemyLevelConfig.role_for_spawn(5, "middle", 2) == ""
+		and EnemyLevelConfig.role_for_spawn(5, "middle", 5) == "support")
+	_check("résistant niveau 4 : un grand sur trois",
+		EnemyLevelConfig.role_for_spawn(3, "big", 0) == ""
+		and EnemyLevelConfig.role_for_spawn(4, "big", 0) == "tank"
+		and EnemyLevelConfig.role_for_spawn(4, "big", 1) == ""
+		and EnemyLevelConfig.role_for_spawn(4, "big", 3) == "tank")
+	var sample_counts := EnemyLevelConfig.role_counts_for_wave_counts(30,
+		{"small": 7, "middle": 5, "big": 3})
+	_check("comptage rôles sur 7/5/3",
+		int(sample_counts["fast"]) == 3 and int(sample_counts["ranged"]) == 2
+		and int(sample_counts["support"]) == 1 and int(sample_counts["tank"]) == 1,
+		str(sample_counts))
+	_check("profils de rôle mappés",
+		EnemyLevelConfig.role_profile_id("fast") == "alien_fast"
+		and EnemyLevelConfig.role_profile_id("tank") == "alien_tank"
+		and EnemyLevelConfig.role_profile_id("ranged") == "alien_ranged"
+		and EnemyLevelConfig.role_profile_id("support") == "alien_support"
+		and EnemyLevelConfig.role_profile_id("inconnu") == "")
+	# 2. Les 128 niveaux : niveau 0 neutre, rôles présents et seuils respectés.
+	var levels := LevelManager.new()
+	var roles_level_counts := {"fast": 0, "tank": 0, "ranged": 0, "support": 0}
+	var level_zero_roles := -1
+	var early_roles := false
+	var early_ranged := false
+	var levels_configured := true
+	for level_x in range(128):
+		var config := EnemyLevelConfig.new()
+		if not config.configure(levels.load_level(level_x), db, false):
+			levels_configured = false
+			continue
+		var totals := {"small": 0, "middle": 0, "big": 0}
+		for wave in config.waves:
+			var entry := wave as Dictionary
+			for key in totals.keys():
+				totals[key] = int(totals[key]) + int(entry.get(key, 0))
+		for key in totals.keys():
+			totals[key] = int(totals[key]) + int(config.global_wave.get(key, 0))
+		var counts := EnemyLevelConfig.role_counts_for_wave_counts(level_x, totals)
+		if level_x == 0:
+			level_zero_roles = int(counts["fast"]) + int(counts["tank"]) + int(counts["ranged"]) + int(counts["support"])
+		if int(counts["ranged"]) > 0 and level_x < 2:
+			early_ranged = true
+		if int(counts["fast"]) > 0 and level_x < 1:
+			early_roles = true
+		if (int(counts["tank"]) > 0 and level_x < 4) \
+				or (int(counts["support"]) > 0 and level_x < 5):
+			early_roles = true
+		for role_id in roles_level_counts.keys():
+			if int(counts[role_id]) > 0:
+				roles_level_counts[role_id] = int(roles_level_counts[role_id]) + 1
+	_check("128 configurations pour les rôles", levels_configured)
+	_check("niveau 0 : aucun rôle planifié", level_zero_roles == 0, str(level_zero_roles))
+	_check("rôles absents avant leur niveau minimal", not early_roles
+		and not early_ranged)
+	_check("quatre rôles présents dans les 128 niveaux",
+		int(roles_level_counts["fast"]) > 0 and int(roles_level_counts["tank"]) > 0
+		and int(roles_level_counts["ranged"]) > 0
+		and int(roles_level_counts["support"]) > 0, str(roles_level_counts))
+
+	# 3. Rapide : ruée télégraphiée 32 images, kamikaze, plus rapide et plus fragile.
+	var fast_controller := _quiet_controller(1)
+	var fast_target := _cabin_target(fast_controller)
+	_check("cible module pour les rôles", fast_target != null)
+	if fast_target != null:
+		var small_settings := fast_controller.enemies.config.settings_for("small")
+		var reference_small := fast_controller.enemies.spawn_alien(
+			db.get_profile("alien_small"), small_settings,
+			fast_target.position + Vector2(-300, -80))
+		var fast := fast_controller.enemies.spawn_alien(db.get_profile("alien_fast"),
+			small_settings, fast_target.position + Vector2(120, 0))
+		_check("rapide : profil et rôle", fast != null and fast.profile_id == "alien_fast"
+			and fast.role == "fast")
+		_check("rapide : plus rapide et plus fragile",
+			fast.speed > reference_small.speed and fast.max_hp <= reference_small.max_hp
+			and fast.is_kamikaze and fast.damage >= 1,
+			"vitesse %.3f/%.3f PV %d/%d" % [fast.speed, reference_small.speed,
+				fast.max_hp, reference_small.max_hp])
+		reference_small.take_damage(999)
+		fast_controller.enemies.post_projectiles(0)
+		fast.target = fast_target
+		fast.current_delay = 0
+		fast.position = fast_target.position + Vector2(120, 0)
+		fast.velocity = Vector2.ZERO
+		var fast_frame := 1
+		for _step in range(8):
+			if fast.is_telegraphing():
+				break
+			fast_controller.enemies.update(fast_frame)
+			fast_frame += 1
+		_check("rapide : télégraphe de ruée", fast.telegraph_kind == "dash"
+			and fast.telegraph_total == 32
+			and fast.telegraph_total == EnemyAlien.FAST_TELEGRAPH_FRAMES
+			and fast.telegraph_frames == fast.telegraph_total)
+		_check("rapide : événement télégraphe",
+			_has_event_field(fast_controller.enemies.events, "enemy_telegraph",
+				"kind", "dash")
+			and _has_event_field(fast_controller.enemies.events, "enemy_telegraph",
+				"profile", "alien_fast"))
+		var fast_hold := fast.position
+		for _step in range(5):
+			fast_controller.enemies.update(fast_frame)
+			fast_frame += 1
+		_check("rapide : télégraphe en cours et freinage",
+			fast.is_telegraphing() and fast.telegraph_frames < fast.telegraph_total
+			and fast.position.distance_to(fast_hold) < 30.0)
+		for _step in range(EnemyAlien.FAST_TELEGRAPH_FRAMES + 4):
+			if not fast.is_telegraphing():
+				break
+			fast_controller.enemies.update(fast_frame)
+			fast_frame += 1
+		_check("rapide : ruée après le télégraphe",
+			not fast.is_telegraphing() and fast.attack_state
+			and fast.last_attack_kind == "dash"
+			and fast.velocity.length() > fast.speed * 20.0,
+			"vitesse %.2f" % fast.velocity.length())
+		var cabin_fast := fast_target.module
+		var hp_before_fast := cabin_fast.hp
+		for _step in range(50):
+			if not fast.alive() and cabin_fast.hp < hp_before_fast:
+				break
+			fast_controller.enemies.update(fast_frame)
+			fast_frame += 1
+		_check("rapide : impact télégraphié et mort kamikaze",
+			cabin_fast.hp < hp_before_fast and fast.dead,
+			"PV module %d -> %d" % [hp_before_fast, cabin_fast.hp])
+
+	# 4. Résistant : blindage 20 %, PV ×1,6, coup lourd télégraphié 42 images.
+	var tank_controller := _quiet_controller(30)
+	var tank_target := _cabin_target(tank_controller)
+	if tank_target != null:
+		var big_settings := tank_controller.enemies.config.settings_for("big")
+		var reference_big := tank_controller.enemies.spawn_alien(
+			db.get_profile("alien_big"), big_settings,
+			tank_target.position + Vector2(-300, -80))
+		var tank := tank_controller.enemies.spawn_alien(db.get_profile("alien_tank"),
+			big_settings, tank_target.position + Vector2(70, 0))
+		_check("résistant : profil et rôle", tank != null
+			and tank.profile_id == "alien_tank" and tank.role == "tank")
+		_check("résistant : PV ×1,6 et lent",
+			tank.max_hp == int(ceil(float(reference_big.max_hp) * EnemyAlien.TANK_HP_SCALE))
+			and tank.speed < reference_big.speed and tank.damage > reference_big.damage
+			and not tank.is_shooter and not tank.is_kamikaze,
+			"PV %d/%d vitesse %.3f/%.3f dégâts %d/%d" % [tank.max_hp,
+				reference_big.max_hp, tank.speed, reference_big.speed,
+				tank.damage, reference_big.damage])
+		_check("résistant : blindage 20 %",
+			absf(tank.damage_reduction - EnemyAlien.TANK_ARMOR) < 0.001
+			and reference_big.take_damage(10) == 10 and tank.take_damage(10) == 8,
+			"tank appliqué=%d" % (tank.max_hp - tank.hp))
+		tank.hp = tank.max_hp
+		reference_big.take_damage(999)
+		tank_controller.enemies.post_projectiles(0)
+		tank.target = tank_target
+		tank.current_delay = 0
+		tank.position = tank_target.position + Vector2(
+			tank.attack_point + tank_target.bounds + 10.0, 0)
+		tank.velocity = Vector2.ZERO
+		var tank_frame := 1
+		for _step in range(8):
+			if tank.is_telegraphing():
+				break
+			tank_controller.enemies.update(tank_frame)
+			tank_frame += 1
+		_check("résistant : télégraphe de coup lourd", tank.telegraph_kind == "slam"
+			and tank.telegraph_total == 42
+			and tank.telegraph_total == EnemyAlien.TANK_TELEGRAPH_FRAMES)
+		_check("résistant : événement télégraphe",
+			_has_event_field(tank_controller.enemies.events, "enemy_telegraph",
+				"kind", "slam")
+			and _has_event_field(tank_controller.enemies.events, "enemy_telegraph",
+				"profile", "alien_tank"))
+		for _step in range(EnemyAlien.TANK_TELEGRAPH_FRAMES + 4):
+			if not tank.is_telegraphing():
+				break
+			tank_controller.enemies.update(tank_frame)
+			tank_frame += 1
+		_check("résistant : coup lourd après télégraphe",
+			not tank.is_telegraphing() and tank.attack_state
+			and tank.last_attack_kind == "slam")
+		var cabin_tank := tank_target.module
+		var hp_before_tank := cabin_tank.hp
+		for _step in range(50):
+			if cabin_tank.hp < hp_before_tank and not tank.attack_state:
+				break
+			tank_controller.enemies.update(tank_frame)
+			tank_frame += 1
+		var hit_delay_ok := tank.current_delay > 0
+		tank.current_delay = 0
+		tank._release_slam(0.0)
+		var missed_delay_ok := tank.current_delay > 0
+		tank.attack_state = false
+		_check("résistant : impact lourd, survivant et recharge même ratée",
+			cabin_tank.hp < hp_before_tank and tank.alive()
+			and not tank.attack_state and hit_delay_ok and missed_delay_ok,
+			"PV module %d -> %d" % [hp_before_tank, cabin_tank.hp])
+
+	# 5. À distance : portée 150-280 px, visée télégraphiée 42 images avant tir.
+	var ranged_controller := _quiet_controller(30)
+	var ranged_target := _cabin_target(ranged_controller)
+	if ranged_target != null:
+		var middle_settings := ranged_controller.enemies.config.settings_for("middle")
+		var reference_middle := ranged_controller.enemies.spawn_alien(
+			db.get_profile("alien_middle"), middle_settings,
+			ranged_target.position + Vector2(-300, -80))
+		var ranged := ranged_controller.enemies.spawn_alien(
+			db.get_profile("alien_ranged"), middle_settings,
+			ranged_target.position + Vector2(110, 0))
+		_check("distance : profil et rôle", ranged != null
+			and ranged.profile_id == "alien_ranged" and ranged.role == "ranged")
+		_check("distance : portée étendue et fragile", ranged.is_shooter
+			and ranged.range >= EnemyAlien.RANGED_MIN_RANGE
+			and ranged.range <= EnemyAlien.RANGED_MAX_RANGE
+			and ranged.max_hp <= reference_middle.max_hp
+			and not ranged.is_kamikaze,
+			"portée %.0f PV %d/%d" % [ranged.range, ranged.max_hp,
+				reference_middle.max_hp])
+		reference_middle.take_damage(999)
+		ranged_controller.enemies.post_projectiles(0)
+		ranged.target = ranged_target
+		ranged.current_delay = 0
+		ranged.position = ranged_target.position + Vector2(110, 0)
+		ranged.velocity = Vector2.ZERO
+		var ranged_frame := 1
+		for _step in range(8):
+			if ranged.is_telegraphing():
+				break
+			ranged_controller.enemies.update(ranged_frame)
+			ranged_frame += 1
+		_check("distance : télégraphe de visée", ranged.telegraph_kind == "shot"
+			and ranged.telegraph_total == 42
+			and ranged.telegraph_total == EnemyAlien.RANGED_TELEGRAPH_FRAMES)
+		_check("distance : événement télégraphe",
+			_has_event_field(ranged_controller.enemies.events, "enemy_telegraph",
+				"kind", "shot")
+			and _has_event_field(ranged_controller.enemies.events, "enemy_telegraph",
+				"profile", "alien_ranged"))
+		var shots_before := ranged_controller.projectiles.enemy_shots
+		for _step in range(8):
+			ranged_controller.enemies.update(ranged_frame)
+			ranged_frame += 1
+		_check("distance : aucun tir pendant le télégraphe",
+			ranged.is_telegraphing() and ranged_controller.projectiles.enemy_shots == shots_before)
+		for _step in range(EnemyAlien.RANGED_TELEGRAPH_FRAMES + 4):
+			if not ranged.is_telegraphing():
+				break
+			ranged_controller.enemies.update(ranged_frame)
+			ranged_frame += 1
+		var last_projectile: GameProjectile = null
+		if not ranged_controller.projectiles.projectiles.is_empty():
+			last_projectile = ranged_controller.projectiles.projectiles[
+				ranged_controller.projectiles.projectiles.size() - 1] as GameProjectile
+		_check("distance : tir après le télégraphe",
+			not ranged.is_telegraphing() and ranged.alive()
+			and ranged.last_attack_kind == "shot" and ranged.current_delay > 0
+			and ranged_controller.projectiles.enemy_shots == shots_before + 1
+			and last_projectile != null and last_projectile.is_enemy
+			and _has_event_field(ranged_controller.enemies.events, "enemy_shot",
+				"target", ranged_target.module_id))
+
+	# 6. Soutien : soin télégraphié 48 images, 20 % dans 170 px, sans attaque.
+	var support_controller := _quiet_controller(30)
+	var support_target := _cabin_target(support_controller)
+	if support_target != null:
+		var support_settings := support_controller.enemies.config.settings_for("middle")
+		var reference_support := support_controller.enemies.spawn_alien(
+			db.get_profile("alien_middle"), support_settings,
+			support_target.position + Vector2(-300, -80))
+		var support := support_controller.enemies.spawn_alien(
+			db.get_profile("alien_support"), support_settings,
+			support_target.position + Vector2(260, 0))
+		_check("soutien : profil et rôle", support != null
+			and support.profile_id == "alien_support" and support.role == "support")
+		_check("soutien : inoffensif et plus résistant",
+			support.damage == 0 and not support.is_shooter
+			and not support.is_kamikaze
+			and support.max_hp == int(ceil(float(reference_support.max_hp) * 1.25))
+			and support.range >= EnemyAlien.SUPPORT_STANDOFF + 90.0,
+			"PV %d/%d portée %.0f" % [support.max_hp, reference_support.max_hp,
+				support.range])
+		var ally := support_controller.enemies.spawn_alien(db.get_profile("alien_middle"),
+			support_settings, support.position + Vector2(40, 0))
+		var far_ally := support_controller.enemies.spawn_alien(db.get_profile("alien_middle"),
+			support_settings, support.position + Vector2(420, 0))
+		reference_support.take_damage(999)
+		support_controller.enemies.post_projectiles(0)
+		var support_heal := maxi(1, int(ceil(float(ally.max_hp)
+			* EnemyAlien.SUPPORT_HEAL_RATIO)))
+		var damaged_hp := maxi(1, ally.max_hp - support_heal)
+		ally.hp = damaged_hp
+		far_ally.hp = damaged_hp
+		support.target = support_target
+		support.heal_cooldown = 1
+		var support_frame := 1
+		for _step in range(10):
+			if support.is_telegraphing():
+				break
+			support_controller.enemies.update(support_frame)
+			support_frame += 1
+		_check("soutien : télégraphe de soin", support.telegraph_kind == "heal"
+			and support.telegraph_total == 48
+			and support.telegraph_total == EnemyAlien.SUPPORT_TELEGRAPH_FRAMES)
+		_check("soutien : événement télégraphe",
+			_has_event_field(support_controller.enemies.events, "enemy_telegraph",
+				"kind", "heal")
+			and _has_event_field(support_controller.enemies.events, "enemy_telegraph",
+				"profile", "alien_support"))
+		for _step in range(10):
+			support_controller.enemies.update(support_frame)
+			support_frame += 1
+		_check("soutien : aucun soin pendant le télégraphe",
+			support.is_telegraphing() and ally.hp == damaged_hp
+			and far_ally.hp == damaged_hp)
+		for _step in range(EnemyAlien.SUPPORT_TELEGRAPH_FRAMES + 4):
+			if not support.is_telegraphing():
+				break
+			support_controller.enemies.update(support_frame)
+			support_frame += 1
+		var expected_ally := mini(ally.max_hp, damaged_hp
+			+ maxi(1, int(ceil(float(ally.max_hp) * EnemyAlien.SUPPORT_HEAL_RATIO))))
+		_check("soutien : allié proche soigné, allié éloigné intact",
+			not support.is_telegraphing() and ally.hp == expected_ally
+			and far_ally.hp == damaged_hp and support.last_attack_kind == "heal",
+			"proche %d/%d attendu %d, loin %d" % [ally.hp, ally.max_hp,
+				expected_ally, far_ally.hp])
+		_check("soutien : éclat, recharge et événement de soin",
+			support.heal_flash_frames > 0
+			and support.heal_cooldown == EnemyAlien.SUPPORT_COOLDOWN
+			and _has_event_field(support_controller.enemies.events, "enemy_heal",
+				"healed", expected_ally - damaged_hp))
+		support.heal_cooldown = 0
+		for _step in range(10):
+			support_controller.enemies.update(support_frame)
+			support_frame += 1
+		_check("soutien : pas de pulsation sans allié blessé à portée",
+			not support.is_telegraphing() and support.heal_cooldown > 0
+			and not support.attack_state)
+
+	# 7. Intégration aux vagues : profils et rôles déterministes, niveau 0 neutre.
+	var campaign_a := _quiet_controller(30)
+	var campaign_b := _quiet_controller(30)
+	for _index in range(6):
+		campaign_a.enemies._spawn_wave_unit("middle", 0, -15.0)
+		campaign_b.enemies._spawn_wave_unit("middle", 0, -15.0)
+	var campaign_profiles: Array = []
+	var campaign_roles: Array = []
+	var repeated_profiles: Array = []
+	for value in campaign_a.enemies.enemies:
+		var alien := value as EnemyAlien
+		campaign_profiles.append(alien.profile_id)
+		campaign_roles.append(alien.role)
+	for value in campaign_b.enemies.enemies:
+		repeated_profiles.append((value as EnemyAlien).profile_id)
+	_check("vagues : ordre des rôles moyens",
+		campaign_profiles == ["alien_ranged", "alien_support", "alien_middle",
+			"alien_middle", "alien_ranged", "alien_support"], str(campaign_profiles))
+	_check("vagues : déterminisme des rôles",
+		campaign_profiles == repeated_profiles and campaign_roles == ["ranged", "support",
+			"alien", "alien", "ranged", "support"])
+	_check("vagues : compteurs de rôles",
+		int(campaign_a.enemies.role_spawn_counts["middle"]) == 6
+		and int(campaign_a.enemies.role_spawns["ranged"]) == 2
+		and int(campaign_a.enemies.role_spawns["support"]) == 2
+		and int(campaign_a.enemies.summary().get("roleSpawns", {}).get("ranged", 0)) == 2)
+	for _index in range(3):
+		campaign_a.enemies._spawn_wave_unit("small", 0, 0.0)
+	campaign_a.enemies._spawn_wave_unit("big", 0, -35.0)
+	var small_profiles: Array = []
+	var big_profiles: Array = []
+	for value in campaign_a.enemies.enemies:
+		var alien := value as EnemyAlien
+		if alien.profile_id.begins_with("alien_fast") or alien.profile_id == "alien_small":
+			small_profiles.append(alien.profile_id)
+		elif alien.profile_id == "alien_tank" or alien.profile_id == "alien_big":
+			big_profiles.append(alien.profile_id)
+	_check("vagues : rapide puis grands résistants",
+		small_profiles == ["alien_fast", "alien_small", "alien_small"]
+		and big_profiles == ["alien_tank"],
+		"petits %s grands %s" % [str(small_profiles), str(big_profiles)])
+	var neutral_controller := _quiet_controller(0)
+	neutral_controller.enemies._spawn_wave_unit("small", 0, 0.0)
+	var neutral_alien := neutral_controller.enemies.enemies[0] as EnemyAlien
+	_check("vagues : niveau 0 sans rôle", neutral_alien != null
+		and neutral_alien.profile_id == "alien_small" and neutral_alien.role == "alien"
+		and int(neutral_controller.enemies.role_spawns["fast"]) == 0)
+	_end()
+
+
+func _test_role_behaviors_phase3() -> void:
+	_start("renforts des rôles : fureur, ciblage, surcharge, exposition")
+	# 1. Fureur : rapide, résistant et tireur accélèrent sous 50 % des PV.
+	var tank_controller := _quiet_controller(30)
+	var tank_target := _cabin_target(tank_controller)
+	if tank_target != null:
+		var big_settings := tank_controller.enemies.config.settings_for("big")
+		var tank := tank_controller.enemies.spawn_alien(db.get_profile("alien_tank"),
+			big_settings, tank_target.position + Vector2(120, 0))
+		var reference_big := tank_controller.enemies.spawn_alien(
+			db.get_profile("alien_big"), big_settings,
+			tank_target.position + Vector2(-300, -80))
+		tank.hp = maxi(1, int(tank.max_hp / 2))
+		var speed_before := tank.speed
+		var cooldown_before := tank._cooldown_frames()
+		tank_controller.enemies.update(1)
+		_check("fureur : déclenchée sous 50 % des PV",
+			tank.enraged and tank.speed > speed_before
+			and is_equal_approx(tank.speed, speed_before * EnemyAlien.ENRAGE_SPEED_SCALE)
+			and is_equal_approx(tank.cadence_scale, EnemyAlien.ENRAGE_ATTACK_SCALE)
+			and tank._cooldown_frames() < cooldown_before
+			and tank._cooldown_frames() == maxi(1, int(ceil(float(tank.delay) / EnemyAlien.ENRAGE_ATTACK_SCALE)))
+			and _has_event_field(tank_controller.enemies.events, "enemy_enraged",
+				"role", "tank"),
+			"vitesse %.3f -> %.3f, recharge %d -> %d" % [speed_before,
+				tank.speed, cooldown_before, tank._cooldown_frames()])
+		_check("fureur : blindage 20 % conservé",
+			absf(tank.damage_reduction - EnemyAlien.TANK_ARMOR) < 0.001)
+		reference_big.take_damage(999)
+		tank_controller.enemies.post_projectiles(0)
+	# 2. Tireur : préfère la cible la plus éloignée encore à portée.
+	var far_state := ShipState.new(catalog)
+	var first_ok := far_state.add_module(0, 1, "ship", Vector2i(1, 2)) != null
+	var second_ok := far_state.add_module(0, 1, "ship", Vector2i(6, 2)) != null
+	_check("distance : vaisseau à deux modules", first_ok and second_ok,
+		far_state.error)
+	if first_ok and second_ok:
+		var ranged_controller := _controller(30, far_state)
+		ranged_controller.enemies.waves.local_waves.clear()
+		ranged_controller.enemies.waves.global_wave["trigger"] = 1000000000.0
+		var module_targets := ranged_controller.enemies.module_targets
+		var aimed_at := (module_targets[0] as ShipModuleTarget).position + Vector2(0, -150)
+		var ranged := ranged_controller.enemies.spawn_alien(
+			db.get_profile("alien_ranged"),
+			ranged_controller.enemies.config.settings_for("middle"), aimed_at)
+		ranged.range = 320.0
+		ranged.current_delay = 9999
+		ranged.target = null
+		var farthest: ShipModuleTarget = null
+		var farthest_distance := -1.0
+		for value in module_targets:
+			var candidate := value as ShipModuleTarget
+			if candidate == null or not candidate.is_targetable():
+				continue
+			var distance := aimed_at.distance_to(candidate.position)
+			if distance > farthest_distance:
+				farthest_distance = distance
+				farthest = candidate
+		ranged_controller.enemies.update(1)
+		_check("distance : cible la plus éloignée à portée",
+			ranged.target != null and ranged.target == farthest
+				and farthest_distance > 250.0 and farthest_distance < 300.0,
+			"cible=%s attendue=%s distance=%.1f" % [
+				str(ranged.target.id if ranged.target != null else ""),
+				str(farthest.id if farthest != null else ""), farthest_distance])
+		var side_before := ranged._orbit_side()
+		ranged._release_shot({}, 0.0, ranged.target)
+		_check("distance : tir compté et côté de contournement inversé",
+			ranged.shots_fired == 1 and int(ranged.to_dict().get("shotsFired", 0)) == 1
+				and ranged.last_attack_kind == "shot"
+				and ranged._orbit_side() == -side_before
+				and ranged.current_delay == ranged._cooldown_frames(),
+			"tirs=%d côté=%.0f->%.0f recharge=%d" % [ranged.shots_fired,
+				side_before, ranged._orbit_side(), ranged.current_delay])
+	# 3. Soutien : les alliés soignés reçoivent une surcharge de 90 images.
+	var support_controller := _quiet_controller(30)
+	var support_target := _cabin_target(support_controller)
+	if support_target != null:
+		var support_settings := support_controller.enemies.config.settings_for("middle")
+		var support := support_controller.enemies.spawn_alien(
+			db.get_profile("alien_support"), support_settings,
+			support_target.position + Vector2(260, 0))
+		var ally := support_controller.enemies.spawn_alien(
+			db.get_profile("alien_middle"), support_settings,
+			support.position + Vector2(40, 0))
+		ally.hp = maxi(1, ally.max_hp - 4)
+		var ally_speed := ally.speed
+		var ally_cooldown := ally._cooldown_frames()
+		support.target = support_target
+		support.heal_cooldown = 1
+		var support_frame := 1
+		for _step in range(EnemyAlien.SUPPORT_TELEGRAPH_FRAMES + 12):
+			if support.last_attack_kind == "heal":
+				break
+			support_controller.enemies.update(support_frame)
+			support_frame += 1
+		_check("surcharge : allié soigné accéléré",
+			ally.overcharge_frames > 0 and ally.speed > ally_speed
+				and is_equal_approx(ally.speed, ally_speed * EnemyAlien.OVERCHARGE_SCALE)
+				and is_equal_approx(ally.cadence_scale, EnemyAlien.OVERCHARGE_SCALE)
+				and ally._cooldown_frames() < ally_cooldown
+				and _has_event_field(support_controller.enemies.events, "enemy_heal",
+					"overcharged", 1),
+			"surcharge=%d vitesse %.3f -> %.3f, recharge %d -> %d" % [
+				ally.overcharge_frames, ally_speed, ally.speed,
+				ally_cooldown, ally._cooldown_frames()])
+		for _step in range(EnemyAlien.OVERCHARGE_FRAMES + 4):
+			support_controller.enemies.update(support_frame)
+			support_frame += 1
+		_check("surcharge : expire et rend la vitesse d'origine",
+			ally.overcharge_frames == 0 and is_equal_approx(ally.speed, ally_speed)
+				and is_equal_approx(ally.cadence_scale, 1.0)
+				and ally.overcharge_total == 0
+				and ally._cooldown_frames() == ally_cooldown,
+			"vitesse %.4f attendue %.4f, cadence %.4f" % [ally.speed, ally_speed,
+				ally.cadence_scale])
+	# 4. Rapide : une ruée manquée laisse une récupération exposée (+25 %).
+	var fast_controller := _quiet_controller(1)
+	var fast_target := _cabin_target(fast_controller)
+	if fast_target != null:
+		var fast_settings := fast_controller.enemies.config.settings_for("small")
+		var fast := fast_controller.enemies.spawn_alien(db.get_profile("alien_fast"),
+			fast_settings, fast_target.position + Vector2(-400, 0))
+		fast.max_hp = 40
+		fast.hp = 40
+		fast.target = fast_target
+		fast.current_delay = 9999
+		fast._release_dash(PI)
+		for step in range(EnemyAlien.FAST_DASH_FRAMES + 2):
+			fast_controller.enemies.update(step + 1)
+		var exposed := fast.is_exposed()
+		var applied := fast.take_damage(10)
+		_check("rapide : ruée manquée exposée et dégâts accrus",
+			exposed and fast.recovery_frames > 0 and applied == 13
+				and fast.hp == 27 and bool(fast.to_dict().get("exposed", false)),
+			"exposé=%s récup=%d appliqué=%d PV=%d" % [str(exposed),
+				fast.recovery_frames, applied, fast.hp])
+	# 5. Rapide : zigzag alterné selon la parité de spawn avant la ruée.
+	var zig_controller := _quiet_controller(1)
+	var zig_target := _cabin_target(zig_controller)
+	if zig_target != null:
+		var zig_settings := zig_controller.enemies.config.settings_for("small")
+		var zig_a := zig_controller.enemies.spawn_alien(db.get_profile("alien_fast"),
+			zig_settings, zig_target.position + Vector2(-400, 0))
+		var zig_b := zig_controller.enemies.spawn_alien(db.get_profile("alien_fast"),
+			zig_settings, zig_target.position + Vector2(-400, 0))
+		zig_a.spawn_frame = 0
+		zig_b.spawn_frame = 1
+		for zig in [zig_a, zig_b]:
+			zig.velocity = Vector2.ZERO
+			zig.rotation = 0.0
+			zig.target = zig_target
+			zig.current_delay = 9999
+		var zig_context := zig_controller.enemies._context(1)
+		zig_a.update_logic(zig_context)
+		zig_b.update_logic(zig_context)
+		_check("rapide : zigzag latéral alterné",
+			zig_a.velocity.y > 0.01 and zig_b.velocity.y < -0.01,
+			"vitesses latérales %.3f / %.3f" % [zig_a.velocity.y, zig_b.velocity.y])
+	_end()
+
+
+func _quiet_controller(level_x: int) -> GameController:
+	var controller := _controller(level_x)
+	controller.enemies.waves.local_waves.clear()
+	controller.enemies.waves.global_wave["trigger"] = 1000000000.0
+	for value in controller.enemies.spies.duplicate():
+		var spy := value as EnemySpy
+		if spy != null:
+			spy.take_damage(spy.hp)
+	controller.enemies.post_projectiles(0)
+	return controller
+
+
+func _cabin_target(controller: GameController) -> ShipModuleTarget:
+	var cabin := controller.ship.first_cabin()
+	if cabin == null:
+		return null
+	return _module_target(controller, cabin)
+
+
+func _has_event_field(events: Array, event_type: String, field: String,
+		expected: Variant) -> bool:
+	for value in events:
+		if not value is Dictionary:
+			continue
+		var entry := value as Dictionary
+		if str(entry.get("type", "")) != event_type:
+			continue
+		var actual: Variant = entry.get(field, null)
+		if typeof(actual) == typeof(expected) and actual == expected:
+			return true
+		if str(actual) == str(expected) and typeof(expected) == TYPE_STRING:
+			return true
+	return false
+
+
 func _test_spy() -> void:
 	_start("espion alien")
 	var controller := _controller(0)
@@ -512,6 +1139,299 @@ func _test_boss_structure() -> void:
 	gated.enemies.boss.update(2, gated.enemies._context(2))
 	_check("activation après verrou", gated.enemies.boss.phase == 2)
 	_check("fin de combat", gated.enemies.boss.phase_name() == "active")
+	_end()
+
+
+func _test_boss_phases_and_rewards() -> void:
+	_start("paliers du boss, télégraphes, vulnérabilité et récompense")
+	# 1. Configuration des paliers et transitions par les PV du cœur.
+	var phase_controller := _quiet_controller(30)
+	var phase_boss := phase_controller.enemies.boss
+	_check("boss : trois paliers et assaut initial",
+		phase_boss.combat_stage == 1 and phase_boss.stage_reached == 1
+			and phase_boss.stage_plans().size() == 3
+			and phase_boss.stage_name() == "assaut")
+	_check("boss : récompense de base configurée",
+		phase_boss.reward_base() > 0
+			and phase_boss.reward_base() == int(phase_boss.plan.get("rewardBonus", 0))
+			and phase_boss.phase_reward() == 0
+			and phase_boss.claim_reward() == 0)
+	phase_controller.debug_activate_boss()
+	phase_controller.objective.hp = 16
+	phase_boss.update(2, phase_controller.enemies._context(2))
+	_check("boss : palier 2 sous 66 % des PV",
+		phase_boss.combat_stage == 2 and phase_boss.stage_reached == 2
+			and phase_boss.stage_name() == "pression"
+			and _has_event_field(phase_boss.attack_events, "boss_phase_changed", "to", 2)
+			and phase_boss.strike_cooldown <= BossController.STAGE_CHANGE_STRIKE_DELAY,
+		"palier=%d nom=%s" % [phase_boss.combat_stage, phase_boss.stage_name()])
+	phase_controller.objective.hp = 8
+	phase_boss.update(3, phase_controller.enemies._context(3))
+	_check("boss : palier 3 sous 33 % des PV",
+		phase_boss.combat_stage == 3 and phase_boss.stage_reached == 3
+			and phase_boss.stage_name() == "dernier_souffle"
+			and _has_event_field(phase_boss.attack_events, "boss_phase_changed", "to", 3)
+			and phase_boss.phase_reward() == 2,
+		"palier=%d nom=%s" % [phase_boss.combat_stage, phase_boss.stage_name()])
+	# 2. Attaque de zone télégraphiée, impact, vulnérabilité et reprise.
+	var strike_controller := _quiet_controller(30)
+	strike_controller.debug_activate_boss()
+	var strike_boss := strike_controller.enemies.boss
+	strike_boss.parts.clear()
+	strike_boss.rays.clear()
+	strike_boss.rays.append({
+		"start": strike_boss.heart.position + Vector2(-105.0, 40.0),
+		"angle": PI / 2.0, "delay": 30, "cw": 0.0, "firing": false,
+		"length": 440.0, "dark": false, "paused": false,
+	})
+	strike_boss.taker.clear()
+	for value in strike_boss.beams:
+		(value as Dictionary)["damageDelay"] = 999999
+	strike_boss.strike_cooldown = 0
+	var frame := 100
+	strike_boss.update(frame, strike_controller.enemies._context(frame))
+	_check("zone : un télégraphe d'orbe annoncé",
+		strike_boss.strikes.size() == 1
+			and _has_event_field(strike_boss.attack_events, "boss_strike_telegraph",
+				"kind", "orbe")
+			and _has_event_field(strike_boss.attack_events, "boss_strike_telegraph",
+				"frames", 54))
+	if strike_boss.strikes.size() == 1:
+		var strike := strike_boss.strikes[0] as Dictionary
+		var target_id := str(strike.get("target", ""))
+		var struck_target: ShipModuleTarget = null
+		for value in strike_controller.enemies.module_targets:
+			var candidate := value as ShipModuleTarget
+			if candidate != null and candidate.module_id == target_id:
+				struck_target = candidate
+				break
+		var struck_hp := struck_target.module.hp if struck_target != null else 0
+		_check("zone : télégraphe lisible, immobile et sans dégât",
+			struck_target != null and str(strike.get("state", "")) == "telegraph"
+				and int(strike.get("telegraph_total", 0)) == 54
+				and int(strike.get("telegraph_frames", 0)) == 54
+				and absf(float(strike.get("radius", 0.0)) - 64.0) < 0.01
+				and (strike.get("center", Vector2.ZERO) as Vector2).distance_to(struck_target.position) < 0.01,
+			"cible=%s rayon=%.1f" % [target_id, float(strike.get("radius", 0.0))])
+		var view := GameView.new()
+		view.controller = strike_controller
+		var telegraphs := view.boss_strike_telegraphs()
+		_check("zone : télégraphe rendu pour l'écran",
+			telegraphs.size() == 1
+				and str((telegraphs[0] as Dictionary).get("kind", "")) == "orbe"
+				and absf(float((telegraphs[0] as Dictionary).get("radius", 0.0)) - 64.0) < 0.01
+				and float((telegraphs[0] as Dictionary).get("progress", -1.0)) >= 0.0,
+			str(telegraphs))
+		view.free()
+		for _step in range(10):
+			frame += 1
+			strike_boss.update(frame, strike_controller.enemies._context(frame))
+		_check("zone : aucun dégât pendant le télégraphe",
+			str(strike.get("state", "")) == "telegraph"
+				and int(strike.get("telegraph_frames", 0)) > 0
+				and struck_hp > 0 and struck_target.module.hp == struck_hp)
+		for _step in range(60):
+			if str(strike.get("state", "")) != "telegraph":
+				break
+			frame += 1
+			strike_boss.update(frame, strike_controller.enemies._context(frame))
+		var resolved_hits := -1
+		for value in strike_boss.attack_events:
+			var event_entry := value as Dictionary
+			if event_entry != null and str(event_entry.get("type", "")) == "boss_strike_resolved":
+				resolved_hits = int(event_entry.get("hits", -1))
+		_check("zone : impact télégraphié sur le module",
+			str(strike.get("state", "")) == "impact"
+				and struck_target.module.hp == struck_hp - int(strike.get("damage", 0))
+				and _has_event_field(strike_boss.attack_events, "boss_strike_hit",
+					"target", target_id)
+				and resolved_hits >= 1,
+			"PV module %d -> %d, dégâts=%d, touches=%d" % [struck_hp,
+				struck_target.module.hp, int(strike.get("damage", 0)), resolved_hits])
+		# Fenêtre de vulnérabilité : cœur exposé, faisceaux et parties en pause.
+		var part := BossPart.new()
+		part.setup_part(db.get_profile("lair_shoot"),
+			strike_boss.heart.position + Vector2(60, 0), 30)
+		part.activate()
+		part.current_attack_delay = 0
+		strike_boss.parts.append(part)
+		var heart_hp := strike_controller.objective.hp
+		var heart_applied := strike_controller.objective.take_damage(4)
+		_check("vulnérabilité : cœur exposé et dégâts accrus",
+			strike_boss.is_vulnerable() and heart_applied == 6
+				and strike_controller.objective.hp == heart_hp - 6
+				and is_equal_approx(strike_controller.objective.damage_taken_scale, 1.5)
+				and _has_event_field(strike_boss.attack_events, "boss_vulnerable",
+					"frames", 120),
+			"appliqué=%d échelle=%.2f" % [heart_applied,
+				strike_controller.objective.damage_taken_scale])
+		var probe_beam := strike_boss.beams[0] as Dictionary
+		var probe_ray := strike_boss.rays[0] as Dictionary
+		var beam_phase_before := float(probe_beam.get("phase", 0.0))
+		var beam_delay_before := int(probe_beam.get("damageDelay", 0))
+		var ray_delay_before := int(probe_ray.get("delay", 0))
+		var ray_cw_before := float(probe_ray.get("cw", 0.0))
+		frame += 1
+		strike_boss.update(frame, strike_controller.enemies._context(frame))
+		_check("vulnérabilité : faisceaux, rayons et parties figés",
+			bool(probe_beam.get("paused", false))
+				and bool(probe_ray.get("paused", false))
+				and absf(float(probe_beam.get("phase", 0.0)) - beam_phase_before) < 0.0001
+				and int(probe_beam.get("damageDelay", 0)) == beam_delay_before
+				and int(probe_ray.get("delay", 0)) == ray_delay_before
+				and absf(float(probe_ray.get("cw", 0.0)) - ray_cw_before) < 0.0001
+				and part.current_attack_delay == 0
+				and not _has_event(strike_boss.attack_events, "lair_shot"),
+			"pause faisceau=%s rayon=%s délai partie=%d" % [
+				str(probe_beam.get("paused", false)),
+				str(probe_ray.get("paused", false)), part.current_attack_delay])
+		for _step in range(121):
+			frame += 1
+			strike_boss.update(frame, strike_controller.enemies._context(frame))
+		_check("vulnérabilité : fin, reprise des armes et échelle rendue",
+			not strike_boss.is_vulnerable()
+				and is_equal_approx(strike_controller.objective.damage_taken_scale, 1.0)
+				and _has_event(strike_boss.attack_events, "boss_vulnerable_end")
+				and not bool(probe_beam.get("paused", true))
+				and not bool(probe_ray.get("paused", true))
+				and strike_boss.strikes.is_empty(),
+			"vulnérable=%s échelle=%.2f" % [str(strike_boss.is_vulnerable()),
+				strike_controller.objective.damage_taken_scale])
+	# 3. Récompense adaptée : base + un palier par phase franchie.
+	var reward_controller := _quiet_controller(30)
+	var reward_boss := reward_controller.enemies.boss
+	var base_reward := reward_controller.state.reward_crystals
+	var expected_base := reward_boss.reward_base()
+	reward_controller.debug_activate_boss()
+	reward_boss.beams.clear()
+	reward_boss.parts.clear()
+	reward_boss.rays.clear()
+	reward_boss.taker.clear()
+	reward_controller.objective.hp = 16
+	reward_boss.update(1, reward_controller.enemies._context(1))
+	reward_controller.objective.hp = 8
+	reward_boss.update(2, reward_controller.enemies._context(2))
+	reward_controller.objective.take_damage(100)
+	reward_controller.step()
+	_check("récompense : base et bonus des trois paliers",
+		reward_controller.state.phase == GameState.Phase.WON
+			and reward_boss.stage_reached == 3
+			and reward_controller.state.boss_stage_reached == 3
+			and reward_controller.state.boss_reward_base == expected_base
+			and reward_controller.state.boss_stage_bonus == 2
+			and reward_controller.state.boss_reward_bonus == expected_base + 2
+			and reward_controller.state.reward_crystals == base_reward + expected_base + 2
+			and reward_controller.state.boss_reward_recorded
+			and reward_boss.claim_reward() == 0,
+		"récompense %d -> %d (base %d + %d)" % [base_reward,
+			reward_controller.state.reward_crystals, expected_base,
+			reward_controller.state.boss_stage_bonus])
+	var second_record := reward_controller.state.record_boss_reward(expected_base, 2, 3)
+	_check("récompense : crédit unique même après victoire",
+		second_record == 0
+			and reward_controller.state.reward_crystals == base_reward + expected_base + 2,
+		"second crédit=%d" % second_record)
+	var summary := reward_boss.summary()
+	_check("boss : résumé complet des paliers et de la récompense",
+		int(summary.get("combatStage", 0)) == 3
+			and int(summary.get("stageReached", 0)) == 3
+			and int(summary.get("stageCount", 0)) == 3
+			and int(summary.get("rewardBonus", 0)) == expected_base + 2
+			and summary.has("vulnerabilityFrames") and summary.has("strikes"))
+	# Victoire directe sans traverser de palier : bonus de base seul.
+	var direct_controller := _quiet_controller(30)
+	var direct_boss := direct_controller.enemies.boss
+	var direct_reward := direct_controller.state.reward_crystals
+	var direct_base := direct_boss.reward_base()
+	direct_controller.debug_activate_boss()
+	direct_controller.objective.take_damage(100)
+	direct_controller.step()
+	_check("récompense : victoire directe, bonus de base seul",
+		direct_controller.state.boss_stage_reached == 1
+			and direct_controller.state.boss_stage_bonus == 0
+			and direct_controller.state.boss_reward_bonus == direct_base
+			and direct_controller.state.reward_crystals == direct_reward + direct_base)
+	_end()
+
+
+func _test_boss_stage_cycles() -> void:
+	_start("paliers 2 et 3 du boss : vagues, vulnérabilité et reprise")
+	for target_stage in [2, 3]:
+		var target_stage_value: int = int(target_stage)
+		var spec: Dictionary = EnemyLevelConfig.BOSS_STAGES[target_stage_value - 1] as Dictionary
+		var cycle_controller := _quiet_controller(30)
+		var cycle_boss := cycle_controller.enemies.boss
+		cycle_controller.debug_activate_boss()
+		cycle_boss.parts.clear()
+		cycle_boss.rays.clear()
+		cycle_boss.taker.clear()
+		for value in cycle_boss.beams:
+			(value as Dictionary)["damageDelay"] = 999999
+		var max_hp := maxi(1, cycle_controller.objective.max_hp)
+		cycle_controller.objective.hp = maxi(1, int(floor(float(max_hp) * 0.60)))
+		cycle_boss.update(1, cycle_controller.enemies._context(1))
+		if target_stage_value == 3:
+			cycle_controller.objective.hp = maxi(1, int(floor(float(max_hp) * 0.25)))
+			cycle_boss.update(2, cycle_controller.enemies._context(2))
+		cycle_boss.strike_cooldown = 0
+		var launch_frame: int = 10 + target_stage_value
+		cycle_boss.update(launch_frame, cycle_controller.enemies._context(launch_frame))
+		var expected_count := int(spec.get("strikeCount", 1))
+		var kinds_ok := cycle_boss.strikes.size() == expected_count
+		for value in cycle_boss.strikes:
+			var strike := value as Dictionary
+			if str(strike.get("kind", "")) != str(spec.get("kind", "")) \
+					or int(strike.get("telegraph_total", 0)) != int(spec.get("telegraphFrames", 0)) \
+					or absf(float(strike.get("radius", 0.0)) - float(spec.get("strikeRadius", 0.0))) > 0.01:
+				kinds_ok = false
+		_check("palier %d : %d zones %s télégraphiées %d images" % [target_stage_value,
+			expected_count, str(spec.get("kind", "")), int(spec.get("telegraphFrames", 0))],
+			cycle_boss.combat_stage == target_stage_value and kinds_ok
+				and _has_event_field(cycle_boss.attack_events, "boss_strike_telegraph",
+					"stage", target_stage_value)
+				and _has_event_field(cycle_boss.attack_events, "boss_strike_telegraph",
+					"frames", int(spec.get("telegraphFrames", 0))),
+			"palier=%d zones=%d" % [cycle_boss.combat_stage, cycle_boss.strikes.size()])
+		var frame: int = launch_frame + 1
+		var guard := 0
+		while not cycle_boss.is_vulnerable() and guard < 80:
+			cycle_boss.update(frame, cycle_controller.enemies._context(frame))
+			frame += 1
+			guard += 1
+		var expected_frames := int(spec.get("vulnerabilityFrames", 0))
+		var expected_bonus := float(spec.get("vulnerabilityBonus", 0.0))
+		var heart_before := cycle_controller.objective.hp
+		var probe_damage := 4 if target_stage_value == 2 else 2
+		var heart_applied := cycle_controller.objective.take_damage(probe_damage)
+		var expected_applied := int(round(float(probe_damage) * (1.0 + expected_bonus)))
+		_check("palier %d : vulnérabilité %d images, cœur +%.0f %%" % [target_stage_value,
+			expected_frames, expected_bonus * 100.0],
+			cycle_boss.is_vulnerable()
+				and cycle_boss.vulnerability_total == expected_frames
+				and absf(cycle_boss.vulnerability_bonus - expected_bonus) < 0.001
+				and is_equal_approx(cycle_controller.objective.damage_taken_scale, 1.0 + expected_bonus)
+				and heart_applied == expected_applied
+				and cycle_controller.objective.hp == heart_before - expected_applied
+				and _has_event_field(cycle_boss.attack_events, "boss_vulnerable",
+					"frames", expected_frames),
+			"vulnérable=%s durée=%d bonus=%.2f appliqué=%d/%d" % [
+				str(cycle_boss.is_vulnerable()), cycle_boss.vulnerability_total,
+				cycle_boss.vulnerability_bonus, heart_applied, expected_applied])
+		var end_guard := 0
+		while cycle_boss.is_vulnerable() and end_guard < 130:
+			cycle_boss.update(frame, cycle_controller.enemies._context(frame))
+			frame += 1
+			end_guard += 1
+		_check("palier %d : fin de vulnérabilité et reprise" % target_stage_value,
+			not cycle_boss.is_vulnerable()
+				and is_equal_approx(cycle_controller.objective.damage_taken_scale, 1.0)
+				and _has_event_field(cycle_boss.attack_events, "boss_vulnerable_end",
+					"stage", target_stage_value)
+				and cycle_boss.strike_cooldown > 0
+				and cycle_boss.strike_cooldown <= int(spec.get("cooldown", 0)),
+			"vulnérable=%s échelle=%.2f recharge=%d" % [
+				str(cycle_boss.is_vulnerable()),
+				cycle_controller.objective.damage_taken_scale, cycle_boss.strike_cooldown])
 	_end()
 
 
@@ -975,6 +1895,17 @@ func _test_boss_combat_simulation() -> void:
 				str(result.get("laser_alive", false)),
 				str(result.get("boss_phase", "")),
 				float(result.get("tail_travel", 0.0)), int(result.get("tail_shots", 0))])
+		_check(prefix + " : attaque télégraphiée puis vulnérabilité",
+			int(result.get("strike_telegraphs", 0)) >= 1
+				and int(result.get("strike_resolved", 0)) >= 1
+				and int(result.get("vulnerable_frames", 0)) > 0
+				and int(result.get("phase_changes", 0)) >= 1,
+			"télégraphes=%d résolutions=%d coups=%d vulnérable=%d paliers=%d" % [
+				int(result.get("strike_telegraphs", 0)),
+				int(result.get("strike_resolved", 0)),
+				int(result.get("strike_hits", 0)),
+				int(result.get("vulnerable_frames", 0)),
+				int(result.get("phase_changes", 0))])
 	_end()
 
 
@@ -1026,6 +1957,7 @@ func _simulate_boss_combat(level_x: int, frames: int) -> Dictionary:
 	var shots := 0
 	var tail_shots := 0
 	var death_frame := -1
+	var vulnerable_frames := 0
 	var heart_hp_before := heart.hp
 	var hull_before := 0
 	for value in controller.ship.modules:
@@ -1050,6 +1982,8 @@ func _simulate_boss_combat(level_x: int, frames: int) -> Dictionary:
 		if frame >= frames - 150:
 			tail_shots += step_shots
 		max_away = maxf(max_away, controller.ship.position.distance_to(start_position))
+		if boss.is_vulnerable():
+			vulnerable_frames += 1
 		if death_frame < 0 and not controller.state.is_playing():
 			death_frame = frame
 	var hull_after := 0
@@ -1064,15 +1998,42 @@ func _simulate_boss_combat(level_x: int, frames: int) -> Dictionary:
 			laser_hits += 1
 	var beam_hits := _event_count(boss.attack_events, "beam_hit")
 	var beam_target_ids := {}
+	var strike_telegraphs := 0
+	var strike_resolved := 0
+	var strike_hits := 0
+	var phase_changes := 0
+	var strike_pairs: Array = []
 	for value in boss.attack_events:
-		if value is Dictionary and str((value as Dictionary).get("type", "")) == "beam_hit":
-			beam_target_ids[str((value as Dictionary).get("target", ""))] = true
+		if not value is Dictionary:
+			continue
+		var attack := value as Dictionary
+		match str(attack.get("type", "")):
+			"beam_hit":
+				beam_target_ids[str(attack.get("target", ""))] = true
+			"boss_strike_telegraph":
+				strike_telegraphs += 1
+			"boss_strike_resolved":
+				strike_resolved += 1
+			"boss_strike_hit":
+				strike_hits += 1
+				strike_pairs.append("%s:%d" % [str(attack.get("target", "")),
+					int(attack.get("amount", 0))])
+			"boss_phase_changed":
+				phase_changes += 1
 	var expected_beam_damage := 1 + int(level_x / 3)
-	var beam_damage_ok := controller.enemies.hit_events.size() == beam_hits
+	var beam_damage_ok := controller.enemies.hit_events.size() == beam_hits + strike_hits
 	for value in controller.enemies.hit_events:
 		var entry := value as Dictionary
-		if int(entry.get("amount", 0)) != expected_beam_damage:
-			beam_damage_ok = false
+		var amount := int(entry.get("amount", 0))
+		if amount == expected_beam_damage:
+			continue
+		var key := "%s:%d" % [str(entry.get("target", "")), amount]
+		if strike_pairs.has(key):
+			strike_pairs.erase(key)
+			continue
+		beam_damage_ok = false
+	if not strike_pairs.is_empty():
+		beam_damage_ok = false
 	result["travelled"] = travelled
 	result["tail_travel"] = tail_travel
 	result["max_away"] = max_away
@@ -1084,6 +2045,11 @@ func _simulate_boss_combat(level_x: int, frames: int) -> Dictionary:
 	result["beam_hits"] = beam_hits
 	result["beam_targets"] = beam_target_ids.size()
 	result["beam_damage_ok"] = beam_damage_ok
+	result["strike_telegraphs"] = strike_telegraphs
+	result["strike_resolved"] = strike_resolved
+	result["strike_hits"] = strike_hits
+	result["vulnerable_frames"] = vulnerable_frames
+	result["phase_changes"] = phase_changes
 	result["hull_before"] = hull_before
 	result["hull_after"] = hull_after
 	result["death_frame"] = death_frame
@@ -1187,6 +2153,14 @@ func _test_full_boss_simulation() -> void:
 		"tourelles=%d, œufs=%d, faisceaux=%d" % [
 			int(result.get("lair_shots", 0)), int(result.get("egg_spawns", 0)),
 			int(result.get("beam_hits", 0))])
+	_check("le boss complet télégraphie ses attaques de zone et s'expose",
+		int(result.get("strike_telegraphs", 0)) >= 1
+			and int(result.get("strike_resolved", 0)) >= 1
+			and int(result.get("vulnerable_frames", 0)) > 0,
+		"télégraphes=%d résolutions=%d vulnérable=%d" % [
+			int(result.get("strike_telegraphs", 0)),
+			int(result.get("strike_resolved", 0)),
+			int(result.get("vulnerable_frames", 0))])
 	_check("vaisseau mobile et jouable jusqu'à la fin",
 		int(result.get("death_frame", 0)) < 0
 			and bool(result.get("playing", false))
@@ -1287,6 +2261,7 @@ func _simulate_full_boss(level_x: int, frames: int) -> Dictionary:
 	var activation_time_frame := -1
 	var active_frame := -1
 	var death_frame := -1
+	var vulnerable_frames := 0
 	var pre_activation_acquisitions := 0
 	var pre_activation_shots := 0
 	var first_target_frame := -1
@@ -1355,6 +2330,8 @@ func _simulate_full_boss(level_x: int, frames: int) -> Dictionary:
 					laser, controller.weapons.targets)
 				first_target_expected = _expected_laser_target(
 					laser, controller.weapons.targets) == target_now
+		if boss.is_vulnerable():
+			vulnerable_frames += 1
 		if death_frame < 0 and not controller.state.is_playing():
 			death_frame = frame
 		if active_frame >= 0 and frame >= active_frame + frames:
@@ -1419,6 +2396,9 @@ func _simulate_full_boss(level_x: int, frames: int) -> Dictionary:
 	result["lair_shots"] = int(attack_counts.get("lair_shot", 0))
 	result["egg_spawns"] = int(attack_counts.get("egg_spawn", 0))
 	result["beam_hits"] = int(attack_counts.get("beam_hit", 0))
+	result["strike_telegraphs"] = int(attack_counts.get("boss_strike_telegraph", 0))
+	result["strike_resolved"] = int(attack_counts.get("boss_strike_resolved", 0))
+	result["vulnerable_frames"] = vulnerable_frames
 	result["hull_before"] = hull_before
 	result["hull_after"] = hull_after
 	result["travelled"] = travelled
@@ -2000,6 +2980,270 @@ func _test_determinism() -> void:
 	_check("seed fixe", a.enemies.config.seed_value == b.enemies.config.seed_value)
 	_end()
 
+
+
+
+func _simulation_runtime_matches(report: Dictionary, level_x: int,
+		controller: GameController) -> bool:
+	## Compare la ligne de simulation aux objets runtime réels (config, ennemis,
+	## espions, parties du boss et cœur) pour un niveau donné.
+	var rows: Array = report.get("levels", [])
+	if level_x < 0 or level_x >= rows.size():
+		return false
+	var row: Dictionary = rows[level_x]
+	if int(row.get("level", -1)) != level_x:
+		return false
+	var config: EnemyLevelConfig = controller.enemies.config
+	var scales: Dictionary = row.get("balanceScales", {})
+	if absf(float(scales.get("enemyHp", -1.0)) - config.enemy_hp_scale) > 0.001 \
+			or absf(float(scales.get("enemyDamage", -1.0)) - config.enemy_damage_scale) > 0.001 \
+			or absf(float(scales.get("bossHp", -1.0)) - config.boss_hp_scale) > 0.001:
+		return false
+	var units: Array = row.get("enemyUnits", [])
+	if units.is_empty():
+		return false
+	var current_total := 0.0
+	var base_total := 0.0
+	for value in units:
+		if not (value is Dictionary):
+			return false
+		var unit := value as Dictionary
+		var size_key := str(unit.get("size", ""))
+		var role := str(unit.get("role", "plain"))
+		var count := int(unit.get("count", 0))
+		if count <= 0 or not ["small", "middle", "big"].has(size_key) \
+				or not ["plain", "fast", "tank", "ranged", "support"].has(role):
+			return false
+		var settings := config.settings_for(size_key).duplicate(true)
+		var profile_id := "alien_" + (size_key if role == "plain" else role)
+		var profile := db.get_profile(profile_id)
+		if profile.is_empty():
+			return false
+		var runtime := EnemyAlien.new()
+		runtime.setup_alien(profile, settings, Vector2.ZERO, AS3Random.new(1), 0,
+			config.enemy_hp_scale, config.enemy_damage_scale)
+		var neutral := EnemyAlien.new()
+		neutral.setup_alien(profile, settings, Vector2.ZERO, AS3Random.new(1), 0,
+			1.0, 1.0)
+		if runtime.max_hp != int(unit.get("hp", -1)) \
+				or runtime.damage != int(unit.get("damage", -1)) \
+				or runtime.delay != int(unit.get("delay", -1)):
+			return false
+		current_total += float(count * runtime.max_hp)
+		base_total += float(count * neutral.max_hp)
+	var spies: Array = controller.enemies.spies
+	if spies.size() != int(row.get("setupSpies", -1)):
+		return false
+	var spy_base_hp := 5 + int(float(config.level_number) / 2.0)
+	var spy_total := 0.0
+	for value in spies:
+		var spy := value as EnemySpy
+		if spy == null or spy.max_hp != spy_base_hp or spy.hp != spy_base_hp:
+			return false
+		spy_total += float(spy.max_hp)
+	if absf(current_total + spy_total - float(row.get("enemyHp", -1.0))) > 0.001 \
+			or absf(base_total + spy_total - float(row.get("baseEnemyHp", -1.0))) > 0.001:
+		return false
+	var boss: BossController = controller.enemies.boss
+	if boss == null or boss.heart == null:
+		return false
+	var part_base: Array = row.get("bossPartHpBase", [])
+	if boss.parts.size() != part_base.size() \
+			or boss.parts.size() != int(row.get("bossParts", -1)):
+		return false
+	var runtime_part_total := 0.0
+	var base_part_total := 0.0
+	for index in range(boss.parts.size()):
+		var part := boss.parts[index] as BossPart
+		var base_hp := int(part_base[index])
+		var expected_hp := base_hp
+		if absf(float(config.boss_hp_scale) - 1.0) > 0.001:
+			expected_hp = maxi(1, int(ceil(float(base_hp) * float(config.boss_hp_scale))))
+		if part == null or part.max_hp != expected_hp or part.hp != expected_hp:
+			return false
+		runtime_part_total += float(part.max_hp)
+		base_part_total += float(base_hp)
+	if absf(runtime_part_total - float(row.get("bossPartsHpScaled", -1.0))) > 0.001 \
+			or absf(base_part_total - float(row.get("bossPartsHp", -1.0))) > 0.001:
+		return false
+	if boss.heart.max_hp != int(row.get("heartHp", -1)) or boss.heart.max_hp != 25:
+		return false
+	return absf(runtime_part_total + float(boss.heart.max_hp) \
+		- float(row.get("bossHp", -1.0))) <= 0.001
+
+
+func _test_balance_scales() -> void:
+	_start("échelles d'équilibrage")
+	var simulation_report: Dictionary = load("res://scripts/audit/balance_simulation.gd").new().run()
+	var simulation_levels: Array = simulation_report.get("levels", [])
+	var sampled := [0, 7, 16, 17, 52, 61, 120, 126, 127]
+	var levels := LevelManager.new()
+	var bad := 0
+	for level_x in sampled:
+		var data := levels.load_level(level_x, 0)
+		var config := EnemyLevelConfig.new()
+		if not config.configure(data, db):
+			bad += 1
+			continue
+		var override: Dictionary = data.get("balanceOverride", {})
+		var hp := float(override.get("enemyHpScale", 1.0))
+		var dmg := float(override.get("enemyDamageScale", 1.0))
+		var boss := float(override.get("bossHpScale", 1.0))
+		if absf(config.enemy_hp_scale - hp) > 0.001 \
+				or absf(config.enemy_damage_scale - dmg) > 0.001 \
+				or absf(config.boss_hp_scale - boss) > 0.001:
+			bad += 1
+		var summary := config.summary()
+		var scales: Dictionary = summary.get("balanceScales", {})
+		if absf(float(scales.get("enemyHp", 0.0)) - hp) > 0.001 \
+				or absf(float(scales.get("enemyDamage", 0.0)) - dmg) > 0.001 \
+				or absf(float(scales.get("bossHp", 0.0)) - boss) > 0.001:
+			bad += 1
+		if level_x >= simulation_levels.size():
+			bad += 1
+		else:
+			var sim_row: Dictionary = simulation_levels[level_x]
+			var sim_scales: Dictionary = sim_row.get("balanceScales", {})
+			if int(sim_row.get("level", -1)) != level_x \
+					or absf(float(sim_scales.get("enemyHp", 0.0)) - hp) > 0.001 \
+					or absf(float(sim_scales.get("enemyDamage", 0.0)) - dmg) > 0.001 \
+					or absf(float(sim_scales.get("bossHp", 0.0)) - boss) > 0.001:
+				bad += 1
+	_check("configs : échelles des overrides (9 niveaux témoins)",
+		bad == 0 and bool(simulation_report.get("ok", false))
+		and simulation_levels.size() == 128, str(bad))
+	var data0 := levels.load_level(0, 0)
+	var free_config := EnemyLevelConfig.new()
+	_check("config sans override = 1.0", free_config.configure(data0, db)
+		and is_equal_approx(free_config.enemy_hp_scale, 1.0)
+		and is_equal_approx(free_config.enemy_damage_scale, 1.0)
+		and is_equal_approx(free_config.boss_hp_scale, 1.0))
+	var clamped_data := data0.duplicate(true)
+	clamped_data["balanceOverride"] = {
+		"enemyHpScale": 9.0, "enemyDamageScale": 0.01,
+		"bossHpScale": 5.0,
+	}
+	var clamped := EnemyLevelConfig.new()
+	_check("échelles bornées [0.25 ; 4.0]", clamped.configure(clamped_data, db)
+		and is_equal_approx(clamped.enemy_hp_scale, 4.0)
+		and is_equal_approx(clamped.enemy_damage_scale, 0.25)
+		and is_equal_approx(clamped.boss_hp_scale, 4.0),
+		"%.2f / %.2f / %.2f" % [clamped.enemy_hp_scale,
+			clamped.enemy_damage_scale, clamped.boss_hp_scale])
+	var data17 := levels.load_level(16, 0)
+	var farm := EnemyLevelConfig.new()
+	_check("Faille : échelles remises à 1.0", farm.configure_farm(data17, db, 123)
+		and is_equal_approx(farm.enemy_hp_scale, 1.0)
+		and is_equal_approx(farm.enemy_damage_scale, 1.0)
+		and is_equal_approx(farm.boss_hp_scale, 1.0))
+	var c17 := _controller(16)
+	_check("contrôleur 17 : config 0.30 et simulation exacte",
+		is_equal_approx(c17.enemies.config.enemy_hp_scale, 0.30)
+		and is_equal_approx(c17.enemies.config.enemy_damage_scale, 0.30)
+		and is_equal_approx(c17.enemies.config.boss_hp_scale, 0.30)
+		and _simulation_runtime_matches(simulation_report, 16, c17))
+	var settings17 := c17.enemies.config.settings_for("big").duplicate(true)
+	var base_hp17 := int(settings17.get("hp", 1))
+	var base_dmg17 := int(settings17.get("damage", 1))
+	var alien17 := c17.enemies.spawn_alien(db.get_profile("alien_big"),
+		settings17, c17.ship.position + Vector2(120, 0))
+	_check("alien niveau 17 : PV et dégâts x0.30",
+		alien17 != null
+		and alien17.hp == maxi(1, int(ceil(float(base_hp17) * 0.30)))
+		and alien17.max_hp == alien17.hp
+		and alien17.damage == maxi(1, int(ceil(float(base_dmg17) * 0.30))),
+		"PV %d/%d dégâts %d/%d" % [
+			alien17.hp if alien17 != null else -1, base_hp17,
+			alien17.damage if alien17 != null else -1, base_dmg17])
+	# Arrondi runtime : un petit ennemi garde au moins 1 PV et 1 dégât.
+	var small17_settings := c17.enemies.config.settings_for("small").duplicate(true)
+	var small17 := c17.enemies.spawn_alien(db.get_profile("alien_small"),
+		small17_settings, c17.ship.position + Vector2(-120, 0))
+	_check("alien niveau 17 : petit ennemi arrondi ceil()",
+		small17 != null
+		and small17.hp == maxi(1, int(ceil(float(int(small17_settings.get("hp", 1))) * 0.30)))
+		and small17.damage == maxi(1, int(ceil(float(int(small17_settings.get("damage", 1))) * 0.30))),
+		"PV %d dégâts %d" % [small17.hp if small17 != null else -1,
+			small17.damage if small17 != null else -1])
+	var from_boss17 := c17.enemies._spawn_small_from_boss(
+		c17.ship.position + Vector2(0, 100), 0.0)
+	_check("spawn depuis le boss : échelles appliquées",
+		from_boss17 != null
+		and from_boss17.hp == maxi(1, int(ceil(float(int(small17_settings.get("hp", 1))) * 0.30)))
+		and from_boss17.damage == maxi(1, int(ceil(float(int(small17_settings.get("damage", 1))) * 0.30))))
+	var c128 := _controller(127)
+	var settings128 := c128.enemies.config.settings_for("middle").duplicate(true)
+	var base_hp128 := int(settings128.get("hp", 1))
+	var base_dmg128 := int(settings128.get("damage", 1))
+	var alien128 := c128.enemies.spawn_alien(db.get_profile("alien_middle"),
+		settings128, c128.ship.position + Vector2(120, 0))
+	_check("alien niveau 128 : PV x1.15 et dégâts x4",
+		alien128 != null
+		and alien128.hp == maxi(1, int(ceil(float(base_hp128) * 1.15)))
+		and alien128.damage == maxi(1, int(ceil(float(base_dmg128) * 4.0))),
+		"PV %d/%d dégâts %d/%d" % [
+			alien128.hp if alien128 != null else -1, base_hp128,
+			alien128.damage if alien128 != null else -1, base_dmg128])
+	var tank_profile := db.get_profile("alien_tank")
+	var tank_settings := {
+		"size": 1, "hp": 20, "damage": 10, "wavePower": 0.1,
+		"waveFrequ": 0.1, "speed": 0.2, "attackSpeed": 0.4, "range": 50,
+		"delay": 180, "isShoot": false, "isCamicadze": false, "attackPoint": 15.0,
+	}
+	var unscaled := EnemyAlien.new()
+	unscaled.setup_alien(tank_profile, tank_settings, Vector2.ZERO,
+		AS3Random.new(7), 0, 1.0, 1.0)
+	var scaled := EnemyAlien.new()
+	scaled.setup_alien(tank_profile, tank_settings, Vector2.ZERO,
+		AS3Random.new(7), 0, 0.5, 0.5)
+	var expected_hp := maxi(1, int(ceil(float(maxi(1, int(ceil(20.0 * 0.5))))
+		* EnemyAlien.TANK_HP_SCALE)))
+	var expected_damage := 5 + maxi(1, int(ceil(5.0 * 0.35)))
+	_check("rôle résistant : échelle appliquée avant le rôle",
+		scaled.hp == expected_hp and scaled.damage == expected_damage
+		and unscaled.hp == maxi(1, int(ceil(20.0 * EnemyAlien.TANK_HP_SCALE)))
+		and unscaled.damage == 10 + maxi(1, int(ceil(10.0 * 0.35))),
+		"PV %d/%d dégâts %d/%d" % [scaled.hp, expected_hp,
+			scaled.damage, expected_damage])
+	var boss17_plan: Array = c17.enemies.boss.plan.get("parts", [])
+	var boss17_ok := not boss17_plan.is_empty() \
+		and c17.enemies.boss.parts.size() == boss17_plan.size()
+	if boss17_ok:
+		for index in range(boss17_plan.size()):
+			var entry: Dictionary = boss17_plan[index]
+			var part := c17.enemies.boss.parts[index] as BossPart
+			var expected := maxi(1, int(ceil(float(int(entry.get("hp", 1))) * 0.30)))
+			if part == null or part.max_hp != expected or part.hp != expected:
+				boss17_ok = false
+				break
+	_check("parties du boss niveau 17 : PV x0.30", boss17_ok)
+	var boss128_plan: Array = c128.enemies.boss.plan.get("parts", [])
+	var boss128_ok := not boss128_plan.is_empty() \
+		and c128.enemies.boss.parts.size() == boss128_plan.size()
+	if boss128_ok:
+		for index in range(boss128_plan.size()):
+			var entry: Dictionary = boss128_plan[index]
+			var part := c128.enemies.boss.parts[index] as BossPart
+			var expected := maxi(1, int(ceil(float(int(entry.get("hp", 1))) * 1.15)))
+			if part == null or part.max_hp != expected or part.hp != expected:
+				boss128_ok = false
+				break
+	_check("parties du boss niveau 128 : PV x1.15 et simulation exacte",
+		boss128_ok and _simulation_runtime_matches(simulation_report, 127, c128))
+	var c3 := _controller(2)
+	var boss3_plan: Array = c3.enemies.boss.plan.get("parts", [])
+	var boss3_ok := not boss3_plan.is_empty() \
+		and c3.enemies.boss.parts.size() == boss3_plan.size()
+	if boss3_ok:
+		for index in range(boss3_plan.size()):
+			var entry: Dictionary = boss3_plan[index]
+			var part := c3.enemies.boss.parts[index] as BossPart
+			if part == null or part.max_hp != int(entry.get("hp", 0)):
+				boss3_ok = false
+				break
+	_check("parties du boss niveau 3 : PV d'origine et simulation exacte",
+		boss3_ok and _simulation_runtime_matches(simulation_report, 2, c3))
+	_end()
 
 func _has_event(events: Array, kind: String) -> bool:
 	for value in events:

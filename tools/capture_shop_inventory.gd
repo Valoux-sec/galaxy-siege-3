@@ -14,8 +14,10 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const SHOP_GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
 const SHOP_SCENE := preload("res://scenes/shop.tscn")
 
-## 30 modules ajoutés aux 5 modules du profil de départ : 35 au total, donc
-## une dernière page de 6 rangées dont la dernière rangée a 3 cases remplies.
+## 33 modules ajoutés aux 2 modules du stock de départ : 35 modules dans
+## l'inventaire de la boutique (les 3 modules installés sur le vaisseau
+## restent au hangar), donc une dernière page de 6 rangées dont la dernière
+## rangée a 3 cases remplies.
 const ADDITIONS := [
 	[15, 1], [30, 1], [20, 1], [40, 1], [35, 1], [55, 1], [56, 1], [57, 1],
 	[10, 2], [15, 2], [30, 2], [5, 2], [25, 2],
@@ -23,6 +25,7 @@ const ADDITIONS := [
 	[10, 4], [15, 4], [30, 4], [5, 4], [25, 4],
 	[40, 2], [20, 2], [35, 2], [10, 5],
 	[36, 1], [1, 1], [2, 1],
+	[36, 2], [1, 2], [2, 2],
 ]
 ## Articles débloqués en plus pour remplir les 6 colonnes de la boutique :
 ## 6 armes, 7 services et 7 premium (20 articles au total).
@@ -52,9 +55,10 @@ func _run() -> void:
 			push_error("[ShopInventoryCapture] module impossible : %s" % str(entry))
 			_finish(1)
 			return
-	if state.modules.size() != MODULE_COUNT:
-		push_error("[ShopInventoryCapture] %d modules au lieu de %d" % [
-			state.modules.size(), MODULE_COUNT])
+	var inventory_count := state.get_store_modules().size()
+	if inventory_count != MODULE_COUNT:
+		push_error("[ShopInventoryCapture] %d modules dans l'inventaire au lieu de %d" % [
+			inventory_count, MODULE_COUNT])
 		_finish(1)
 		return
 	for pair in UNLOCKED_ADDITIONS:

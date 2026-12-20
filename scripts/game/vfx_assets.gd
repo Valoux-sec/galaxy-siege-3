@@ -29,6 +29,9 @@ const SHEET_PATHS := {
 	EXPLOSION_2: "res://assets/sprites/vfx/explosion_2.png",
 }
 static var _sheets: Dictionary = {}
+## Demi-diagonale de la cellule par type, calculée une fois : le culling des
+## effets n'a pas à refaire la racine carrée à chaque image.
+static var _cell_radii: Dictionary = {}
 ## Taille d'une cellule dans la feuille, marges comprises.
 const CELL_SIZES := {
 	SMALL_HIT: Vector2(262.0, 235.0),
@@ -70,6 +73,14 @@ static func cell_size(kind: String) -> Vector2:
 
 static func frame_count(kind: String) -> int:
 	return int(FRAME_COUNTS.get(kind, 0))
+
+
+static func cell_radius(kind: String) -> float:
+	if _cell_radii.has(kind):
+		return float(_cell_radii[kind])
+	var radius := cell_size(kind).length() * 0.5
+	_cell_radii[kind] = radius
+	return radius
 
 
 static func frame_region(kind: String, index: int) -> Rect2:

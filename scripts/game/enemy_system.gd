@@ -58,6 +58,9 @@ var score := 0
 var destroyed_total := 0
 var dropped_total := 0
 var spawned_total := 0
+## Ordinal par taille pour l'assignation déterministe des rôles de vague.
+var role_spawn_counts := {"small": 0, "middle": 0, "big": 0}
+var role_spawns := {"fast": 0, "tank": 0, "ranged": 0, "support": 0}
 var last_error := ""
 var _setup_done := false
 ## Dictionnaire de contexte réutilisé à chaque frame (aucune allocation de
@@ -84,6 +87,10 @@ func _init() -> void:
 		"spawn_small": Callable(self, "_spawn_small_from_boss"),
 		"spy_attached": Callable(self, "_on_spy_attached"),
 		"spy_target": Callable(self, "_on_spy_target"),
+		"allies": enemies,
+		"telegraph": Callable(self, "_on_enemy_telegraph"),
+		"heal_pulse": Callable(self, "_on_enemy_heal_pulse"),
+		"enraged": Callable(self, "_on_enemy_enraged"),
 	}
 
 
@@ -93,7 +100,8 @@ func setup(level_data: Dictionary, ship_ref: ShipController,
 		projectile_ref: ProjectileSystem, health_ref: HealthSystem,
 		state_ref: GameState, environment_ref: EnvironmentController,
 		objective_ref: ObjectiveTarget, weapons_ref: WeaponSystem,
-		damage_module_callback: Callable, farm_seed: int = -1) -> bool:
+		damage_module_callback: Callable, farm_seed: int = -1,
+		defer_appearances: bool = false) -> bool:
 	level = level_data
 	ship = ship_ref
 	projectiles = projectile_ref
@@ -112,9 +120,11 @@ func setup(level_data: Dictionary, ship_ref: ShipController,
 			last_error = config.error
 			return false
 	else:
-		if not config.configure(level_data, database):
+		if not config.configure(level_data, database, not defer_appearances):
 			last_error = config.error
 			return false
+		if defer_appearances:
+			config.begin_appearances_async()
 	waves = WaveManager.new()
 	waves.setup(config)
 	farm_mode = farm_seed >= 0
@@ -139,6 +149,8 @@ func setup(level_data: Dictionary, ship_ref: ShipController,
 	destroyed_total = 0
 	dropped_total = 0
 	spawned_total = 0
+	role_spawn_counts = {"small": 0, "middle": 0, "big": 0}
+	role_spawns = {"fast": 0, "tank": 0, "ranged": 0, "support": 0}
 	camera = ship.position - Vector2(375, 300)
 	_build_module_targets(damage_module_callback)
 	boss = BossController.new()
@@ -204,6 +216,8 @@ func release() -> void:
 	weapons = null
 	effects = null
 	database = null
+	if config != null:
+		config.wait_appearances()
 	config = null
 	rng = null
 	level = {}
@@ -312,24 +326,28 @@ func _progress() -> float:
 
 
 func _spawn_wave_unit(kind: String, _side: int, offset: float) -> void:
-	var profile_id := "alien_small"
-	var settings_key := "small"
-	match kind:
-		"middle":
-			profile_id = "alien_middle"
-			settings_key = "middle"
-		"big":
-			profile_id = "alien_big"
-			settings_key = "big"
+	var settings_key := kind if kind in ["small", "middle", "big"] else "small"
 	if not config.settings.has(settings_key):
 		return
+	var profile_id := "alien_" + settings_key
+	var ordinal := int(role_spawn_counts.get(settings_key, 0))
+	var role_id := EnemyLevelConfig.role_for_spawn(config.level_number, settings_key, ordinal)
+	if not role_id.is_empty():
+		profile_id = EnemyLevelConfig.role_profile_id(role_id)
 	var profile := database.get_profile(profile_id)
 	var settings := config.settings_for(settings_key)
 	var spawn_rng := waves.active_spawn_rng if waves.active_spawn_rng != null else rng
 	var x := camera.x + 50.0 + float(spawn_rng.g() % 650)
 	var y := camera.y - 30.0 + offset
 	# Wave.spawnGlobal n'est pas soumise au plafond 130 des vagues locales.
-	spawn_alien(profile, settings, Vector2(x, y), spawn_rng, waves.active_global_spawn)
+	var spawned := spawn_alien(profile, settings, Vector2(x, y), spawn_rng,
+		waves.active_global_spawn)
+	if spawned == null:
+		return
+	# L'ordinal avance à chaque apparition réussie de cette taille, rôle ou non.
+	role_spawn_counts[settings_key] = ordinal + 1
+	if not role_id.is_empty() and role_spawns.has(role_id):
+		role_spawns[role_id] = int(role_spawns[role_id]) + 1
 
 
 func spawn_alien(profile: Dictionary, settings: Dictionary, at: Vector2,
@@ -338,7 +356,8 @@ func spawn_alien(profile: Dictionary, settings: Dictionary, at: Vector2,
 		return null
 	var spawn_rng := rng_override if rng_override != null else rng
 	var alien := EnemyAlien.new()
-	alien.setup_alien(profile, settings, at, spawn_rng, spawned_total)
+	alien.setup_alien(profile, settings, at, spawn_rng, spawned_total,
+		config.enemy_hp_scale, config.enemy_damage_scale)
 	alien.appearance = config.appearance_for_size(alien.size)
 	enemies.append(alien)
 	spawned_total += 1
@@ -347,7 +366,8 @@ func spawn_alien(profile: Dictionary, settings: Dictionary, at: Vector2,
 	events.append({
 		"type": "enemy_spawned", "profile": alien.profile_id,
 		"position": [at.x, at.y], "shooter": alien.is_shooter,
-		"kamikaze": alien.is_kamikaze,
+		"kamikaze": alien.is_kamikaze, "role": alien.role,
+		"damageReduction": alien.damage_reduction,
 	})
 	return alien
 
@@ -372,7 +392,8 @@ func _spawn_small_from_boss(at: Vector2, rotation_value: float) -> EnemyAlien:
 	var spawn_rng := waves.active_spawn_rng if waves.active_spawn_rng != null else rng
 	var spawn_at := at + Vector2(cos(rotation_value), sin(rotation_value)) * 34.0
 	var alien := EnemyAlien.new()
-	alien.setup_alien(profile, settings, spawn_at, spawn_rng, spawned_total)
+	alien.setup_alien(profile, settings, spawn_at, spawn_rng, spawned_total,
+		config.enemy_hp_scale, config.enemy_damage_scale)
 	alien.appearance = config.appearance_for_size(alien.size)
 	alien.velocity = Vector2(cos(rotation_value) * 2.0 + spawn_rng.rnd() - 0.5,
 		sin(rotation_value) * 2.0 + spawn_rng.rnd() - 0.5)
@@ -504,6 +525,60 @@ func _melee_effect(at: Vector2, angle: float, damage: int) -> void:
 	projectiles.effects.append(effect)
 
 
+func _on_enemy_telegraph(owner_enemy: Variant, kind: String) -> void:
+	var alien := owner_enemy as EnemyAlien
+	if alien == null:
+		return
+	events.append({
+		"type": "enemy_telegraph", "kind": kind, "role": alien.role,
+		"profile": alien.profile_id,
+		"position": [alien.position.x, alien.position.y],
+		"frames": alien.telegraph_total,
+	})
+
+
+func _on_enemy_enraged(owner_enemy: Variant) -> void:
+	var alien := owner_enemy as EnemyAlien
+	if alien == null:
+		return
+	events.append({
+		"type": "enemy_enraged", "role": alien.role, "profile": alien.profile_id,
+		"position": [alien.position.x, alien.position.y],
+	})
+
+
+func _on_enemy_heal_pulse(source_enemy: Variant, radius: float,
+		ratio: float) -> int:
+	var source := source_enemy as EnemyAlien
+	if source == null:
+		return 0
+	var healed_total := 0
+	var target_count := 0
+	var overcharged := 0
+	var origin := source.position
+	for value in enemies:
+		var other := value as EnemyAlien
+		if other == null or not other.alive() or other.hp >= other.max_hp:
+			continue
+		if other.position.distance_to(origin) > radius:
+			continue
+		var amount := maxi(1, int(ceil(float(other.max_hp) * ratio)))
+		var healed := other.heal(amount)
+		if healed > 0:
+			healed_total += healed
+			target_count += 1
+			# Relais de soutien : l'allié soigné reçoit une surcharge courte.
+			other.apply_overcharge(EnemyAlien.OVERCHARGE_FRAMES)
+			overcharged += 1
+	events.append({
+		"type": "enemy_heal", "role": source.role,
+		"position": [origin.x, origin.y], "radius": radius,
+		"healed": healed_total, "targets": target_count,
+		"overcharged": overcharged,
+	})
+	return healed_total
+
+
 func _scream(at: Vector2) -> void:
 	events.append({"type": "scream", "position": [at.x, at.y]})
 	# Spawn visual scream particles via Effects system
@@ -546,6 +621,7 @@ func _cleanup_dead(frame: int) -> void:
 			destroyed_total += 1
 			state.score += 1
 			state.enemies_destroyed += 1
+			state.record_kill(enemy.role)
 			_drop_enemy_resources(enemy)
 			events.append({
 				"type": "enemy_destroyed", "profile": enemy.profile_id,
@@ -699,6 +775,7 @@ func summary() -> Dictionary:
 		"spyCount": spies.size(),
 		"population": _population(),
 		"spawned": spawned_total,
+		"roleSpawns": role_spawns.duplicate(),
 		"destroyed": destroyed_total,
 		"score": score,
 		"dropped": dropped_total,

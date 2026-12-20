@@ -34,7 +34,11 @@ func _process(delta: float) -> void:
 		coin["position"] += coin["velocity"] * delta
 		coin["rotation"] += coin["rot_speed"] * delta
 		coin["life"] -= delta
-		if coin["life"] <= 0 or coin["position"].y > 600:
+		# Le nœud est décalé de -camera par GameScreen : le seuil de sortie
+		# se juge en coordonnées écran, pas en coordonnées monde (la Faille
+		# décale monde et caméra ensemble lors de l'extension du niveau).
+		var screen_y: float = coin["position"].y + position.y
+		if coin["life"] <= 0 or screen_y > 600.0:
 			_coins.remove_at(i)
 
 	# Update losed details
@@ -140,6 +144,18 @@ func _draw() -> void:
 	for scream in _screams:
 		draw_circle(scream["position"], scream["size"],
 			Color(scream["color"].r, scream["color"].g, scream["color"].b, scream["life"] / 1.2))
+
+
+func shift(offset: Vector2) -> void:
+	## Décale les effets en coordonnées monde quand la ferme étend le niveau
+	## vers le bas (les dessins restent attachés aux entités qui ont bougé).
+	for coin in _coins:
+		coin["position"] += offset
+	for detail in _losed_details:
+		detail["position"] += offset
+	for scream in _screams:
+		scream["position"] += offset
+	queue_redraw()
 
 
 func clear() -> void:

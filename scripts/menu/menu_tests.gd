@@ -103,10 +103,13 @@ func run() -> Dictionary:
 	_test_main_menu()
 	_test_main_menu_navigation()
 	_test_main_menu_backdrop()
+	_test_background_glow()
 	_test_trophies()
 	_test_winroom()
 	_test_craft()
 	_test_secondary_screens()
+	_test_records_history()
+	_test_settings_save_transfer()
 	_test_localization()
 	_test_localized_screen_layout()
 	_test_space_tint()
@@ -119,6 +122,7 @@ func run() -> Dictionary:
 	_test_ux_screens()
 	_test_selection_complete()
 	_test_wide_screens()
+	_test_ultrawide_screens()
 	_test_android_safe_area_screens()
 	_test_sharp_ui_corners()
 	return {
@@ -284,7 +288,7 @@ func _test_wide_screens() -> void:
 				var close: Rect2 = WinRoomOverlay.CLOSE_RECT
 				_check("victoire 20:9 : croix au bord droit, textes sur le décor",
 					close.end.x <= logical.x - 4.0 and close.position.x > 820.0
-						and is_equal_approx(float(overlay.get("text_x")), extra),
+						and is_equal_approx(float(overlay.get("text_x")), extra * 0.5),
 					"%s / %s" % [close, overlay.get("text_x")])
 			"settings":
 				var cont: Rect2 = SettingsOverlay.CONT_RECT
@@ -465,6 +469,108 @@ func _test_wide_screens() -> void:
 	_end()
 
 
+func _test_ultrawide_screens() -> void:
+	## Mobile 21:9 (2520 x 1080) : même cadrage étendu sans étirement que 20:9,
+	## largeur logique 1120, commandes ancrées aux bords réels du stage.
+	_start("écrans 21:9")
+	STAGE_LAYOUT.force_fill_width = true
+	var state := ShipState.create_default()
+	var expected := Vector2(2520.0 / 2.25, 480.0)
+	var extra := expected.x - App.STAGE_SIZE.x
+	var gutter := extra * 0.5
+	for route in ["main_menu", "winroom", "settings", "shop", "map", "craft",
+			"trophies", "records", "details"]:
+		var screen := _instantiate(route, state)
+		if screen == null:
+			_check("écran 21:9 construit : %s" % route, false)
+			continue
+		screen.size = Vector2(2520, 1080)
+		screen.call("_layout_stage")
+		var stage: Control = screen.get("_stage")
+		var logical: Vector2 = screen.get("_stage_logical_size")
+		var overlay: Control = screen.get("overlay")
+		_check("%s 21:9 : stage étendu sans étirement" % route,
+			stage != null and is_equal_approx(logical.x, expected.x)
+			and is_equal_approx(logical.y, 480.0)
+			and stage.scale.is_equal_approx(Vector2.ONE * 2.25)
+			and is_equal_approx(stage.size.x, expected.x),
+			"%s / %s / %s" % [logical,
+				stage.scale if stage != null else Vector2.ZERO,
+				stage.size if stage != null else Vector2.ZERO])
+		_check("%s 21:9 : overlay à la largeur logique" % route,
+			overlay != null and is_equal_approx(overlay.size.x, expected.x)
+			and overlay.size.y <= 480.0 + 0.01
+			and is_equal_approx(overlay.scale.x, overlay.scale.y),
+			"%s / %s" % [overlay.size if overlay != null else Vector2.ZERO,
+				overlay.scale if overlay != null else Vector2.ZERO])
+		var base_view: Control = screen.get("_base_view")
+		if base_view != null:
+			var base_stage: Vector2 = base_view.get("stage_size")
+			_check("%s 21:9 : décor étendu" % route,
+				base_stage.is_equal_approx(logical), str(base_stage))
+		if overlay == null:
+			_release(screen)
+			continue
+		match route:
+			"main_menu":
+				var cont: Rect2 = overlay.call("_rect_for", "continue")
+				var records: Rect2 = overlay.call("_rect_for", "records")
+				_check("menu 21:9 : boutons au bord droit, records à gauche",
+					cont.end.x <= logical.x - 4.0 and cont.position.x > 820.0
+					and is_equal_approx(records.position.x, 24.0)
+					and str(overlay.call("_key_at", cont.get_center())) == "continue"
+					and str(overlay.call("_key_at", records.get_center())) == "records",
+					"%s / %s" % [cont, records])
+			"settings":
+				var cont: Rect2 = SettingsOverlay.CONT_RECT
+				var export_rect: Rect2 = SettingsOverlay.EXPORT_RECT
+				var import_rect: Rect2 = SettingsOverlay.IMPORT_RECT
+				var base_export: Rect2 = overlay.get("_base_export_rect")
+				var base_import: Rect2 = overlay.get("_base_import_rect")
+				_check("réglages 21:9 : Continuer et échange de sauvegarde accessibles",
+					cont.end.x <= logical.x - 4.0 and cont.position.x > 820.0
+					and is_equal_approx(export_rect.position.x, base_export.position.x + gutter)
+					and is_equal_approx(import_rect.position.x, base_import.position.x + gutter)
+					and str(overlay.call("_key_at", cont.get_center())) == "continue"
+					and str(overlay.call("_key_at", export_rect.get_center())) == "export"
+					and str(overlay.call("_key_at", import_rect.get_center())) == "import",
+					"%s / %s / %s" % [cont, export_rect, import_rect])
+			"winroom":
+				var close: Rect2 = WinRoomOverlay.CLOSE_RECT
+				_check("victoire 21:9 : croix au bord droit, textes sur le décor",
+					close.end.x <= logical.x - 4.0 and close.position.x > 820.0
+						and is_equal_approx(float(overlay.get("text_x")), extra * 0.5),
+					"%s / %s" % [close, overlay.get("text_x")])
+			"shop":
+				var close: Rect2 = ShopOverlay.CLOSE_RECT
+				_check("boutique 21:9 : fermer ancré au bord droit",
+					close.end.x <= logical.x - 4.0 and close.position.x > 820.0,
+					str(close))
+			"trophies":
+				var close: Rect2 = TrophyOverlay.CLOSE_RECT
+				_check("trophées 21:9 : croix ancrée au bord droit",
+					close.end.x <= logical.x - 4.0 and close.position.x > 820.0
+					and str(overlay.call("_key_at", close.get_center())) == "close",
+					str(close))
+			"records":
+				var close: Rect2 = RecordsOverlay.CLOSE_RECT
+				_check("records 21:9 : croix décalée et cliquable",
+					is_equal_approx(close.position.x,
+						preload("res://scripts/menu/records_geometry.gd").close_rect().position.x + extra)
+					and str(overlay.call("_key_at", close.get_center())) == "close",
+					str(close))
+			"details":
+				var icon: Rect2 = overlay.get("icon_rect")
+				_check("détails 21:9 : icône au bord droit",
+					icon.end.x <= logical.x - 4.0 and icon.position.x > 820.0
+					and str(overlay.call("_key_at", icon.get_center())) == "back",
+					str(icon))
+		_release(screen)
+	_reset_wide_static_layouts()
+	STAGE_LAYOUT.force_fill_width = false
+	_end()
+
+
 func _test_android_safe_area_screens() -> void:
 	## Repli Android : la scène de base (boutons, icônes, panneaux) doit suivre
 	## exactement la transformation de l'overlay dans la zone sûre, sinon les
@@ -480,6 +586,9 @@ func _test_android_safe_area_screens() -> void:
 		{"label": "16:9", "viewport": Vector2(1920, 1080),
 			"safe": ANDROID_SAFE_AREA.control_rect(Vector2(1920, 1080),
 				Vector2(1920, 1080), Rect2i(80, 0, 1840, 1080), true)},
+		{"label": "21:9", "viewport": Vector2(2520, 1080),
+			"safe": ANDROID_SAFE_AREA.control_rect(Vector2(2520, 1080),
+				Vector2(2520, 1080), Rect2i(120, 0, 2280, 1080), true)},
 	]
 	for config_value in configs:
 		var config: Dictionary = config_value
@@ -726,9 +835,25 @@ func _touch_drag_inventory_to_sell(viewport_size: Vector2, safe: Rect2) -> Dicti
 			up.pressed = false
 			up.position = trash_screen
 			viewport.push_input(up, true)
+			# La vente valide demande confirmation : le doigt valide YES.
+			var confirm_open: bool = bool(overlay.call("confirm_open"))
+			var yes_local: Vector2 = (overlay.call("confirm_yes_rect") as Rect2).get_center()
+			var yes_screen := stage.position \
+				+ (overlay.position + yes_local * overlay.scale) * stage.scale
+			var yes_down := InputEventScreenTouch.new()
+			yes_down.index = 0
+			yes_down.pressed = true
+			yes_down.position = yes_screen
+			viewport.push_input(yes_down, true)
+			var yes_up := InputEventScreenTouch.new()
+			yes_up.index = 0
+			yes_up.pressed = false
+			yes_up.position = yes_screen
+			viewport.push_input(yes_up, true)
 			var sold_text := str(DataStore.get_text("UI_SHOP_SOLD", "default")) % refund
 			var ok: bool = framed_ok and frame_ok \
 				and safe.has_point(slot_screen) and safe.has_point(trash_screen) \
+				and confirm_open \
 				and ShopOverlay.INVENTORY_RECT.has_point(slot_local) \
 				and ShopOverlay.TRASH_RECT.has_point(trash_local) \
 				and drag_active \
@@ -800,8 +925,9 @@ func _test_loading_screen() -> void:
 		and title.mouse_filter == Control.MOUSE_FILTER_IGNORE
 		and is_zero_approx(title.modulate.a),
 		str(title.text) if title != null else "absent")
-	_check("pas de lecture en mode rendu", player != null
-		and not player.is_playing())
+	_check("pas de lecture ni de préchargement en mode rendu", player != null
+		and not player.is_playing()
+		and not Router.route_preload_pending())
 	## Couverture sans déformation : 16:9 remplit l'écran, un format plus large
 	## est rogné au centre sans étirer la vidéo.
 	screen.size = Vector2(1920, 1080)
@@ -1136,6 +1262,7 @@ func _test_language_select() -> void:
 		var saved_screen: Node = Router.current_screen
 		var saved_history: Array[String] = Router.history.duplicate()
 		var saved_transition = Router.get("_transition")
+		var saved_transition_tween = Router.get("_transition_tween")
 		var saved_token: int = int(Router.get("_transition_token"))
 		Router.set_host(host)
 		Router.current_route = ""
@@ -1163,6 +1290,7 @@ func _test_language_select() -> void:
 		for route in saved_history:
 			Router.history.append(route)
 		Router.set("_transition", saved_transition)
+		Router.set("_transition_tween", saved_transition_tween)
 		Router.set("_transition_token", saved_token)
 		host.free()
 	Localizer.settings_path = previous_path
@@ -1212,6 +1340,7 @@ func _loading_finishes_to_menu(tree: SceneTree, trigger: String = "duration") ->
 	var saved_screen: Node = Router.current_screen
 	var saved_history: Array[String] = Router.history.duplicate()
 	var saved_transition = Router.get("_transition")
+	var saved_transition_tween = Router.get("_transition_tween")
 	var saved_token: int = int(Router.get("_transition_token"))
 	Router.set_host(host)
 	Router.current_route = ""
@@ -1250,6 +1379,7 @@ func _loading_finishes_to_menu(tree: SceneTree, trigger: String = "duration") ->
 	for route in saved_history:
 		Router.history.append(route)
 	Router.set("_transition", saved_transition)
+	Router.set("_transition_tween", saved_transition_tween)
 	Router.set("_transition_token", saved_token)
 	host.free()
 	return ok
@@ -1499,14 +1629,19 @@ func _test_main_menu_backdrop() -> void:
 	## Fonds HD 3x : sources plus larges que le 4K, choisies dès que l'écran
 	## dépasse 1,5x pour que le fond soit réduit (mipmaps) et non agrandi.
 	var constants: Dictionary = screen.get_script().get_script_constant_map()
-	var menu_hd := App.load_mipmapped_texture(str(constants.get("BACKDROP_HD_PATH", "")))
-	var hangar_hd := App.load_mipmapped_texture(
-		"res://assets/sprites/hd/backgroundhangar_hd.webp")
+	var menu_hd_path := str(constants.get("BACKDROP_HD_PATH", ""))
+	var hangar_hd_path := "res://assets/sprites/hd/backgroundhangar_hd.webp"
+	var menu_hd := App.load_mipmapped_texture(menu_hd_path)
+	var hangar_hd := App.load_mipmapped_texture(hangar_hd_path)
+	var hd_pair_cached := App.mipmapped_cache_limit() < 2 \
+		or (App.load_mipmapped_texture(menu_hd_path) == menu_hd \
+			and App.load_mipmapped_texture(hangar_hd_path) == hangar_hd)
 	_check("fond d'accueil HD 4K présent", menu_hd != null
 		and menu_hd.get_width() >= 3840 and menu_hd.get_height() >= 2160,
 		str(menu_hd.get_size()) if menu_hd != null else "absent")
 	_check("fond de hangar HD 4K présent", hangar_hd != null
-		and hangar_hd.get_width() >= 3840 and hangar_hd.get_height() >= 2160,
+		and hangar_hd.get_width() >= 3840 and hangar_hd.get_height() >= 2160
+		and hd_pair_cached,
 		str(hangar_hd.get_size()) if hangar_hd != null else "absent")
 	screen.size = Vector2(820, 480)
 	screen.call("_layout_stage")
@@ -1526,6 +1661,127 @@ func _test_main_menu_backdrop() -> void:
 		and hd_stage != null and hd_stage.scale.x >= 1.5,
 		"filtre=%d" % (backdrop.texture_filter if backdrop != null else -1))
 	_release(screen)
+	_end()
+
+
+func _test_background_glow() -> void:
+	## Lueurs d'ambiance très légères : respiration nulle à l'instant 0 (les
+	## rendus figés restent identiques au fond seul), palier permanent ensuite,
+	## et horloge gelée par `set_render_mode(true)`.
+	_start("lueurs d'ambiance")
+	var glow_script := load("res://scripts/menu/background_glow.gd")
+	var glow = glow_script.new()
+	_check("lueur : respiration nulle à l'instant 0",
+		is_zero_approx(float(glow_script.pulse_value(0.0, 0.42))))
+	var mid := float(glow_script.pulse_value(10.0, 0.42))
+	var other := float(glow_script.pulse_value(15.0, 0.42))
+	_check("lueur : palier permanent entre 55 % et 100 %",
+		mid >= glow_script.BREATH_FLOOR * 0.99 and mid <= 1.0
+		and other >= glow_script.BREATH_FLOOR * 0.99 and other <= 1.0
+		and not is_equal_approx(mid, other),
+		"%.3f / %.3f" % [mid, other])
+	glow.set("_time", 4.0)
+	glow.call("set_render_mode", true)
+	_check("lueur : mode rendu gèle l'horloge et arrête le processus",
+		is_zero_approx(float(glow.get("_time"))) and not glow.is_processing())
+	glow.call("set_render_mode", false)
+	_check("lueur : hors rendu, horloge remise à zéro et processus actif",
+		glow.is_processing() and is_zero_approx(float(glow.get("_time"))))
+	glow.free()
+	var state := ShipState.create_default()
+	var menu := _instantiate("main_menu", state)
+	var menu_glow = menu.get("_glow") if menu != null else null
+	var menu_backdrop = menu.get("_backdrop") if menu != null else null
+	var menu_stage = menu.get("_stage") if menu != null else null
+	_check("accueil : lueur entre le fond et le menu, sans entrée, gelée au rendu",
+		menu_glow != null and menu_backdrop != null and menu_stage != null
+		and menu_glow.get_index() == menu_backdrop.get_index() + 1
+		and menu_glow.get_index() < menu_stage.get_index()
+		and (menu_glow as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and not (menu_glow as Node).is_processing()
+		and is_zero_approx(float(menu_glow.get("_time"))))
+	if menu != null:
+		_release(menu)
+	var fiche := _instantiate("details", state, {"levelX": 0, "levelY": 0})
+	var fiche_glow = fiche.get("_glow") if fiche != null else null
+	var fiche_backdrop = fiche.get("_backdrop") if fiche != null else null
+	var specs: Array = fiche.call("_glow_specs", Vector2(1066.67, 480.0)) if fiche != null else []
+	var center := Vector2.ZERO
+	if not specs.is_empty():
+		center = (specs[0] as Dictionary).get("center", Vector2.ZERO) as Vector2
+	_check("fiche : lueur séparée du décor statique, alignée sur la planète en 20:9",
+		fiche_glow != null and fiche_backdrop != null
+		and fiche_backdrop.get("_time") == null
+		and not (fiche_glow as Node).is_processing()
+		and absf(center.x * 1066.67 - 713.33) < 1.0
+		and absf(center.y * 480.0 - 250.0) < 0.01,
+		"%s" % [center])
+	if fiche != null:
+		_release(fiche)
+	for entry in [["shop", "_base_view"], ["settings", "_base_view"],
+			["records", "_base_view"], ["winroom", "_base_view"],
+			["craft", "_base_view"], ["hangar", "_background_shade"]]:
+		var route := str(entry[0])
+		var screen := _instantiate(route, state)
+		var glow_node = null
+		if screen != null:
+			glow_node = screen.get("_glow")
+			if glow_node == null:
+				glow_node = screen.get("_backdrop_glow")
+		var base_node = screen.get(str(entry[1])) if screen != null else null
+		var overlay_node = screen.get("overlay") if screen != null else null
+		var ok := glow_node != null and base_node != null and overlay_node != null
+		if ok:
+			ok = glow_node.get_index() > base_node.get_index() \
+				and glow_node.get_index() < overlay_node.get_index() \
+				and (glow_node as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE \
+				and not (glow_node as Node).is_processing() \
+				and is_zero_approx(float(glow_node.get("_time")))
+		_check("fond statique %s : lueur entre le décor et l'interface, gelée au rendu" % route, ok)
+		if screen != null:
+			_release(screen)
+	## Mobile 20:9 : les halos suivent le décor (scène 820 px calée à gauche,
+	## ou décor étiré sur winroom), pas la largeur logique bloquée à 820.
+	STAGE_LAYOUT.force_fill_width = true
+	var wide := Vector2(2400.0 / 2.25, 480.0)
+	for wide_entry in [["shop", 0.53, 0.36, 0.0], ["winroom", 0.55, 0.10, 0.0],
+			["craft", 0.17, 0.28, 0.0]]:
+		var wide_route := str(wide_entry[0])
+		var wide_screen := _instantiate(wide_route, state)
+		if wide_screen == null:
+			_check("%s 20:9 : lueur alignée sur le décor" % wide_route, false)
+			continue
+		wide_screen.size = Vector2(2400, 1080)
+		wide_screen.call("_layout_stage")
+		var wide_glow = wide_screen.get("_backdrop_glow")
+		var wide_specs: Array = wide_glow.get("_glows") if wide_glow != null else []
+		var wide_center := Vector2.ZERO
+		if not wide_specs.is_empty():
+			wide_center = (wide_specs[0] as Dictionary).get("center", Vector2.ZERO) as Vector2
+		var expected_x := float(wide_entry[1]) * App.STAGE_SIZE.x + float(wide_entry[3])
+		if wide_route == "winroom":
+			expected_x = float(wide_entry[1]) * wide.x
+		_check("%s 20:9 : lueur alignée sur le décor" % wide_route,
+			wide_glow != null and not wide_specs.is_empty()
+			and is_equal_approx((wide_glow as Control).size.x, wide.x)
+			and is_equal_approx((wide_glow as Control).size.y, 480.0)
+			and absf(wide_center.x * wide.x - expected_x) < 1.0
+			and absf(wide_center.y * 480.0 - float(wide_entry[2]) * 480.0) < 0.5,
+			"%s / %.2f" % [wide_center, expected_x])
+		_release(wide_screen)
+	STAGE_LAYOUT.force_fill_width = false
+	var preview := _instantiate("shop", state)
+	var preview_glow = preview.get("_backdrop_glow") if preview != null else null
+	if preview_glow != null:
+		preview_glow.set("_time", 3.0)
+		preview_glow.call("set_process", true)
+	if preview != null:
+		preview.call("set_preview_state", state)
+	_check("aperçu : set_preview_state regèle la lueur",
+		preview_glow != null and not (preview_glow as Node).is_processing()
+		and is_zero_approx(float(preview_glow.get("_time"))))
+	if preview != null:
+		_release(preview)
 	_end()
 
 
@@ -1985,6 +2241,276 @@ func _test_secondary_screens() -> void:
 	_end()
 
 
+func _test_records_history() -> void:
+	_start("records : historique économique")
+	var state := _audit_history_state()
+	var screen := _instantiate("records", state)
+	_check("records historique : écran construit", screen != null)
+	if screen == null:
+		_end()
+		return
+	var overlay = screen.get("overlay")
+	var skin := preload("res://scripts/menu/records_skin.gd")
+	var geometry := preload("res://scripts/menu/records_geometry.gd")
+	var back_count := {"count": 0}
+	overlay.back_requested.connect(func() -> void:
+		back_count["count"] = int(back_count["count"]) + 1)
+	var button_rect: Rect2 = overlay.call("_rect_for", "history")
+	_check("records historique : bouton présent sans chevaucher Retour",
+		button_rect.size == Vector2(144, 52)
+		and not button_rect.intersects(RecordsOverlay.BACK_RECT)
+		and str(overlay.call("_key_at", button_rect.get_center())) == "history")
+	var history_label := DataStore.get_text("UI_HISTORY_BUTTON")
+	_check("records historique : bouton encadré dessiné avec historique",
+		_records_has_text(skin, state, history_label))
+	var empty_screen := _instantiate("records", ShipState.create_default())
+	var empty_overlay = empty_screen.get("overlay") if empty_screen != null else null
+	_check("records historique : bouton masqué sans historique",
+		empty_overlay != null
+		and not _records_has_text(skin, ShipState.create_default(), history_label)
+		and str(empty_overlay.call("_key_at",
+			(empty_overlay.call("_rect_for", "history") as Rect2).get_center())).is_empty())
+	_release(empty_screen)
+	var totals: Dictionary = skin.history_crystal_totals(state)
+	var page_zero: Array = skin.history_page_entries(state, 0)
+	_check("records historique : résumé des gains et dépenses",
+		int(totals.get("gained", 0)) == 55 and int(totals.get("spent", 0)) == 90
+		and int(skin.history_page_count(state)) == 2 and page_zero.size() == 7
+		and int((page_zero[0] as Dictionary).get("seq", 0)) == 11
+		and str((page_zero[0] as Dictionary).get("kind", "")) == "loot",
+		"%s / %d" % [str(totals), page_zero.size()])
+	_check("records historique : libellés et montants formatés",
+		skin.history_entry_text({"kind": "buy", "detail": {"type": 10, "level": 1}})
+			== DataStore.get_text("UI_HISTORY_KIND_BUY") % ProgressRules.module_name(10, 1)
+		and skin.history_entry_text({"kind": "gather", "detail": {}})
+			== DataStore.get_text("UI_HISTORY_KIND_GATHER")
+		and skin.history_amount_text({"currency": "crystal", "amount": -5}) == "-5"
+		and skin.history_amount_text({"currency": "G", "amount": 2}) == "+2 G"
+		and skin.history_balance_text({"currency": "B", "balance": 7})
+			== DataStore.get_text("UI_HISTORY_COLOR_BALANCE") % ["B", 7])
+	overlay.call("_begin_press", button_rect.get_center())
+	overlay.call("_end_press", button_rect.get_center())
+	_check("records historique : clic sur le bouton ouvre le panneau",
+		bool(overlay.get("_history_open")) and int(overlay.get("_history_page")) == 0
+		and int(back_count["count"]) == 0)
+	var panel_rect: Rect2 = overlay.call("_rect_for", "history_panel")
+	_check("records historique : panneau centré dans le cadre",
+		panel_rect.size == Vector2(600, 344)
+		and is_equal_approx(panel_rect.get_center().x, 410.0)
+		and Rect2(0, 0, 820, 480).encloses(panel_rect))
+	var prev_rect: Rect2 = overlay.call("_rect_for", "history_prev")
+	var next_rect: Rect2 = overlay.call("_rect_for", "history_next")
+	_check("records historique : précédent inactif en première page",
+		str(overlay.call("_key_at", prev_rect.get_center())).is_empty()
+		and str(overlay.call("_key_at", next_rect.get_center())) == "history_next")
+	overlay.call("_begin_press", next_rect.get_center())
+	overlay.call("_end_press", next_rect.get_center())
+	_check("records historique : clic suivant passe à la page 2",
+		int(overlay.get("_history_page")) == 1
+		and str(overlay.call("_key_at", next_rect.get_center())).is_empty()
+		and str(overlay.call("_key_at", prev_rect.get_center())) == "history_prev")
+	overlay.call("_begin_press", prev_rect.get_center())
+	overlay.call("_end_press", prev_rect.get_center())
+	_check("records historique : clic précédent revient en page 1",
+		int(overlay.get("_history_page")) == 0)
+	# Tactile : toucher Suivant puis fermer.
+	var touch := InputEventScreenTouch.new()
+	touch.index = 0
+	touch.position = next_rect.get_center()
+	touch.pressed = true
+	overlay.call("_gui_input", touch)
+	var touch_up := InputEventScreenTouch.new()
+	touch_up.index = 0
+	touch_up.position = next_rect.get_center()
+	touch_up.pressed = false
+	overlay.call("_gui_input", touch_up)
+	_check("records historique : tactile suivant passe en page 2",
+		int(overlay.get("_history_page")) == 1)
+	var close_rect: Rect2 = overlay.call("_rect_for", "history_close")
+	overlay.call("_begin_press", close_rect.get_center())
+	overlay.call("_end_press", close_rect.get_center())
+	_check("records historique : fermeture par le bouton sans quitter records",
+		not bool(overlay.get("_history_open"))
+		and int(back_count["count"]) == 0
+		and str(overlay.get("_focus_key")) == "history")
+	# Clavier : Tab vers Historique, Entrée ouvre, flèches et Entrée tournent.
+	overlay.set("_focus_key", "back")
+	overlay.set("_focus_visible", false)
+	_check("records historique : Tab atteint le bouton Historique",
+		overlay.call("_handle_key", _nav_key(KEY_TAB))
+		and str(overlay.get("_focus_key")) == "history")
+	_check("records historique : Entrée ouvre le panneau",
+		overlay.call("_handle_key", _nav_key(KEY_ENTER))
+		and bool(overlay.get("_history_open"))
+		and str(overlay.get("_focus_key")) == "history_close")
+	overlay.call("_handle_key", _nav_key(KEY_RIGHT))
+	_check("records historique : flèche droite atteint Suivant",
+		str(overlay.get("_focus_key")) == "history_next")
+	overlay.call("_handle_key", _nav_key(KEY_ENTER))
+	_check("records historique : Entrée sur Suivant change de page",
+		int(overlay.get("_history_page")) == 1
+		and str(overlay.get("_focus_key")) == "history_prev")
+	overlay.call("_handle_key", _nav_key(KEY_PAGEUP))
+	_check("records historique : Page précédente revient en page 1",
+		int(overlay.get("_history_page")) == 0)
+	_check("records historique : Échap ferme le panneau sans quitter",
+		overlay.call("_handle_key", _nav_key(KEY_ESCAPE))
+		and not bool(overlay.get("_history_open"))
+		and int(back_count["count"]) == 0)
+	# Manette : A ouvre, A sur Suivant tourne, B ferme le panneau.
+	overlay.set("_focus_key", "history")
+	overlay.set("_focus_visible", false)
+	_check("records historique : manette A ouvre le panneau",
+		overlay.call("_handle_joypad_button", JOY_BUTTON_A)
+		and bool(overlay.get("_history_open")))
+	overlay.call("_handle_joypad_button", JOY_BUTTON_DPAD_RIGHT)
+	overlay.call("_handle_joypad_button", JOY_BUTTON_A)
+	_check("records historique : manette A sur Suivant tourne la page",
+		int(overlay.get("_history_page")) == 1)
+	_check("records historique : manette B ferme le panneau",
+		overlay.call("_handle_joypad_button", JOY_BUTTON_B)
+		and not bool(overlay.get("_history_open"))
+		and int(back_count["count"]) == 0)
+	# Retour système : ferme d'abord le panneau, reste sur records.
+	overlay.set("_focus_key", "history")
+	overlay.call("_handle_key", _nav_key(KEY_ENTER))
+	# Le mode rendu désactive handle_back : on repasse en mode jeu le temps
+	# de vérifier que le retour système consomme d'abord le panneau.
+	screen.set("_render_mode", false)
+	var dismissed := bool(screen.call("handle_back"))
+	screen.set("_render_mode", true)
+	_check("records historique : retour système ferme le panneau d'abord",
+		dismissed and not bool(overlay.get("_history_open"))
+		and int(back_count["count"]) == 0)
+	# Grand écran : panneau centré, bouton ancré à droite.
+	var logical := Vector2(1120.0, 480.0)
+	overlay.apply_stage_layout(logical)
+	var wide_button: Rect2 = overlay.call("_rect_for", "history")
+	var wide_panel: Rect2 = overlay.call("_rect_for", "history_panel")
+	_check("records historique 21:9 : bouton à droite et panneau centré",
+		is_equal_approx(wide_button.end.x, logical.x - 40.0)
+		and is_equal_approx(wide_panel.get_center().x, logical.x * 0.5)
+		and Rect2(Vector2.ZERO, logical).encloses(wide_panel))
+	overlay.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	# Rendu du panneau : aucun texte hors cadre ni collision.
+	overlay.call("_open_history")
+	var canvas = _audit_new("records/historique-test")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw")
+	overlay.set("draw_target", null)
+	canvas.finalize()
+	_check("records historique : panneau dessiné sans erreur de cadre",
+		canvas.errors.is_empty() and not canvas.texts.is_empty(),
+		_audit_detail(canvas.errors))
+	_check("records historique : géométrie du panneau cohérente",
+		geometry.history_button_rect() == geometry.history_button_rect(Vector2(820, 480))
+		and geometry.history_panel_rect() == geometry.history_panel_rect(Vector2(820, 480)))
+	_release(screen)
+	_end()
+
+
+func _records_has_text(skin, state: ShipState, expected: String) -> bool:
+	var recorder := DrawRecorder.new()
+	skin.draw(recorder, state, "", Vector2(820, 480))
+	for entry in recorder.strings:
+		if str((entry as Dictionary).get("text", "")) == expected:
+			return true
+	return false
+
+
+func _test_settings_save_transfer() -> void:
+	_start("réglages : export et import de sauvegarde")
+	var dir := OS.get_temp_dir().path_join("gs3_settings_transfer_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(dir)
+	var save_path := dir.path_join("profile.json")
+	var state := ShipState.create_default()
+	state.crystals = 456
+	state.crystals_g = 9
+	var screen := _instantiate("settings", state,
+		{"renderMode": false, "savePath": save_path})
+	_check("réglages : écran d'échange créé",
+		screen != null and screen.get("overlay") != null)
+	if screen != null and screen.get("overlay") != null:
+		var overlay = screen.get("overlay")
+		var export_center: Vector2 = SettingsOverlay.EXPORT_RECT.get_center()
+		overlay.call("_begin_press", export_center)
+		overlay.call("_end_press", export_center)
+		var exported_code := str(screen.get("last_export_code"))
+		_check("réglages : Exporter produit un code avec empreinte SHA-256 et un message",
+			exported_code.begins_with(ShipState.EXPORT_PREFIX)
+			and str(overlay.get("status_message"))
+				== DataStore.get_text("UI_SETTINGS_EXPORT_OK")
+			and bool(overlay.get("status_ok")))
+		state.crystals = 1
+		var imported: Dictionary = screen.call("_apply_import_code", exported_code)
+		_check("réglages : import restaure le profil et affiche le succès",
+			bool(imported.get("ok", false)) and state.crystals == 456
+			and state.crystals_g == 9
+			and str(overlay.get("status_message"))
+				== DataStore.get_text("UI_SETTINGS_IMPORT_OK")
+			and bool(overlay.get("status_ok")))
+		var file_state := ShipState.new(ModuleCatalog.new())
+		_check("réglages : import écrit la sauvegarde cible",
+			file_state.load_from_file(save_path) and file_state.crystals == 456)
+		var refused: Dictionary = screen.call("_apply_import_code", "code-invalide")
+		_check("réglages : import invalide affiche l'erreur sans mutation",
+			not bool(refused.get("ok", true)) and state.crystals == 456
+			and str(overlay.get("status_message"))
+				== DataStore.get_text("UI_SETTINGS_IMPORT_ERR")
+			and not bool(overlay.get("status_ok")))
+		overlay.call("clear_status")
+		_check("réglages : message d'état effaçable",
+			str(overlay.get("status_message")).is_empty())
+		# Un import valide demande d'abord confirmation : la progression
+		# courante reste intacte tant que l'utilisateur n'a pas répondu oui.
+		state.crystals = 7
+		screen.call("_offer_import_code", exported_code)
+		_check("réglages : import valide demande confirmation sans mutation",
+			state.crystals == 7 and bool(overlay.get("show_confirm"))
+			and str(overlay.get("confirm_mode")) == "import")
+		var no_center: Vector2 = SettingsOverlay.CONFIRM_NO_RECT.get_center()
+		overlay.call("_begin_press", no_center)
+		overlay.call("_end_press", no_center)
+		_check("réglages : refus de confirmation laisse la progression",
+			state.crystals == 7 and not bool(overlay.get("show_confirm")))
+		screen.call("_offer_import_code", exported_code)
+		var yes_center: Vector2 = SettingsOverlay.CONFIRM_YES_RECT.get_center()
+		overlay.call("_begin_press", yes_center)
+		overlay.call("_end_press", yes_center)
+		_check("réglages : confirmation applique l'import",
+			state.crystals == 456 and state.crystals_g == 9
+			and not bool(overlay.get("show_confirm"))
+			and str(overlay.get("status_message"))
+				== DataStore.get_text("UI_SETTINGS_IMPORT_OK"))
+		var import_clicks := [0]
+		var export_clicks := [0]
+		overlay.import_requested.connect(func() -> void:
+			import_clicks[0] = int(import_clicks[0]) + 1)
+		overlay.export_requested.connect(func() -> void:
+			export_clicks[0] = int(export_clicks[0]) + 1)
+		var import_center: Vector2 = SettingsOverlay.IMPORT_RECT.get_center()
+		overlay.call("_begin_press", import_center)
+		overlay.call("_end_press", import_center)
+		_check("réglages : presse-papiers vide refusé sans mutation",
+			state.crystals == 456 and not bool(overlay.get("status_ok"))
+			and str(overlay.get("status_message"))
+				== DataStore.get_text("UI_SETTINGS_IMPORT_ERR"))
+		overlay.call("_begin_press", export_center)
+		overlay.call("_end_press", export_center)
+		_check("réglages : boutons tactiles Exporter/Importer actifs",
+			int(import_clicks[0]) == 1 and int(export_clicks[0]) == 1)
+		_check("réglages : zones tactiles Exporter/Importer distinctes",
+			str(overlay.call("_key_at", export_center)) == "export"
+			and str(overlay.call("_key_at", import_center)) == "import")
+		_release(screen)
+	var dir_access := DirAccess.open(dir)
+	if dir_access != null:
+		for file_name in dir_access.get_files():
+			dir_access.remove(file_name)
+	DirAccess.remove_absolute(dir)
+	_end()
+
+
 func _test_localization() -> void:
 	## Les libellés codés en dur de la boutique, des records, du panneau de
 	## victoire et de la Faille vivent dans Data/ui_texts.json. Le test vérifie
@@ -2057,14 +2583,21 @@ func _test_localization() -> void:
 		"res://scripts/shop/shop_skin.gd",
 		"res://scripts/menu/records_geometry.gd",
 		"res://scripts/menu/records_skin.gd",
+		"res://scripts/settings/settings_geometry.gd",
+		"res://scripts/settings/settings_overlay.gd",
+		"res://scripts/settings/settings_skin.gd",
+		"res://scripts/settings/settings_screen.gd",
 		"res://scripts/menu/main_menu_geometry.gd",
 		"res://scripts/menu/trophy_geometry.gd",
 		"res://scripts/game/game_ui.gd",
 		"res://scripts/game/game_hud_skin.gd",
+		"res://scripts/game/game_win_skin.gd",
+		"res://scripts/game/win_panel_model.gd",
 		"res://scripts/game/game_screen.gd",
 		"res://scripts/game/farm_alerts.gd",
 		"res://scripts/game/farm_run.gd",
 		"res://scripts/game/game_view.gd",
+		"res://scripts/game/level_environment.gd",
 		"res://scripts/game/wave_manager.gd",
 		"res://scripts/game/farm_boss_attack.gd",
 		"res://scripts/farm/farm_screen.gd",
@@ -2091,16 +2624,19 @@ func _test_localization() -> void:
 			referenced.size(), str(unknown), str(unreferenced)])
 	var default_ok := DataStore.get_text("UI_SHOP_TITLE") == "SHOP" \
 		and DataStore.get_text("UI_WIN_PICK") == "Choose an upgrade:" \
-		and DataStore.get_text("UI_FARM_EXTRACT") == "EXTRACT"
+		and DataStore.get_text("UI_FARM_EXTRACT") == "EXTRACT" \
+		and DataStore.get_text("UI_HISTORY_BUTTON") == "HISTORY"
 	Localizer._apply("fr", false)
 	var fr_ok := DataStore.get_text("UI_SHOP_TITLE") == "BOUTIQUE" \
 		and DataStore.get_text("UI_WIN_PICK") == "Choisissez une amélioration :" \
-		and DataStore.get_text("UI_FARM_EXTRACT") == "EXTRAIRE"
+		and DataStore.get_text("UI_FARM_EXTRACT") == "EXTRAIRE" \
+		and DataStore.get_text("UI_HISTORY_BUTTON") == "HISTORIQUE"
 	Localizer._apply("ru", false)
 	var ru_title := DataStore.get_text("UI_SHOP_TITLE")
 	var ru_ok := ru_title != "SHOP" and ru_title != "" \
 		and DataStore.get_text("UI_WIN_PICK") != "Choose an upgrade:" \
-		and DataStore.get_text("UI_RECORDS_SCORE").contains("%d")
+		and DataStore.get_text("UI_RECORDS_SCORE").contains("%d") \
+		and DataStore.get_text("UI_HISTORY_BUTTON") == "ИСТОРИЯ"
 	Localizer._apply(previous_language, false)
 	_check("localisation : textes par défaut en anglais", default_ok)
 	_check("localisation : textes en français", fr_ok)
@@ -2116,6 +2652,7 @@ func _test_localization() -> void:
 
 const LAYOUT_AUDIT := preload("res://scripts/menu/screen_layout_audit.gd")
 const SHOP_SKIN := preload("res://scripts/shop/shop_skin.gd")
+const SETTINGS_SKIN := preload("res://scripts/settings/settings_skin.gd")
 const MAIN_MENU_SKIN := preload("res://scripts/menu/main_menu_skin.gd")
 const MAP_GEOMETRY := preload("res://scripts/progression/map_geometry.gd")
 const SHOP_GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
@@ -2125,7 +2662,7 @@ const FARM_BOSS_ATTACK := preload("res://scripts/game/farm_boss_attack.gd")
 const AUDIT_SCREEN_RECT := Rect2(0.0, 0.0, 820.0, 480.0)
 const AUDIT_SCREENS := ["boutique", "records", "menu", "trophees", "victoire", "hud",
 	"faille_hud", "faille_boss", "faille_fin", "portail", "pause", "langue",
-	"atelier", "details", "hangar"]
+	"atelier", "details", "hangar", "reglages"]
 
 
 func _test_localized_screen_layout() -> void:
@@ -2318,6 +2855,42 @@ func _audit_fail(result: Dictionary, screen_name: String, message: String) -> vo
 	result[screen_name] = entry
 
 
+func _audit_history_state() -> ShipState:
+	## État d'audit des records avec un historique couvrant les neuf types
+	## d'opérations et les quatre devises (deux pages de sept entrées).
+	var state := _audit_state()
+	state.crystals = 55
+	state.crystals_r = 4
+	state.crystals_g = 1
+	state.crystals_b = 3
+	state.economy_seq = 11
+	state.economy_history = [
+		{"seq": 1, "kind": "buy", "currency": "crystal", "amount": -10,
+			"balance": 80, "detail": {"type": 10, "level": 1}},
+		{"seq": 2, "kind": "sell", "currency": "crystal", "amount": 4,
+			"balance": 84, "detail": {"type": 10, "level": 1}},
+		{"seq": 3, "kind": "upgrade", "currency": "crystal", "amount": -80,
+			"balance": 4, "detail": {"level": 2}},
+		{"seq": 4, "kind": "craft", "currency": "R", "amount": -1,
+			"balance": 2, "detail": {"level": 2}},
+		{"seq": 5, "kind": "craft", "currency": "G", "amount": -2,
+			"balance": 1, "detail": {"level": 2}},
+		{"seq": 6, "kind": "craft", "currency": "B", "amount": -1,
+			"balance": 3, "detail": {"level": 2}},
+		{"seq": 7, "kind": "reward", "currency": "crystal", "amount": 25,
+			"balance": 29, "detail": {"level": 3}},
+		{"seq": 8, "kind": "farm", "currency": "crystal", "amount": 14,
+			"balance": 43, "detail": {"wave": 4}},
+		{"seq": 9, "kind": "daily", "currency": "crystal", "amount": 10,
+			"balance": 53, "detail": {"wave": 2}},
+		{"seq": 10, "kind": "gather", "currency": "R", "amount": 2,
+			"balance": 4, "detail": {}},
+		{"seq": 11, "kind": "loot", "currency": "crystal", "amount": 2,
+			"balance": 55, "detail": {}},
+	]
+	return state
+
+
 func _audit_state() -> ShipState:
 	var state := ShipState.create_default()
 	state.crystals = 1234
@@ -2349,6 +2922,7 @@ func _audit_localized_screens() -> Dictionary:
 	_audit_craft_overlay(result)
 	_audit_details_error(result)
 	_audit_hangar(result)
+	_audit_settings(result)
 	return result
 
 
@@ -2410,6 +2984,49 @@ func _audit_craft_overlay(result: Dictionary) -> void:
 		overlay.get("_fly_texts"), "", Vector2.ZERO, Vector2.ZERO, Rect2())
 	_audit_record(result, "atelier", unavailable)
 	overlay.free()
+	# Confirmation avant fabrication et comparaison avec un module fabriqué
+	# possédé : dessinées par le vrai skin dans la langue courante.
+	var confirm_state := _audit_state()
+	confirm_state.engineers = 8
+	confirm_state.crystals_r = 2
+	confirm_state.crystals_g = 2
+	confirm_state.crystals_b = 2
+	confirm_state.craft_module(2, 2, 2)
+	confirm_state.engineers = 4
+	confirm_state.crystals_r = 2
+	confirm_state.crystals_g = 2
+	confirm_state.crystals_b = 2
+	var confirm_overlay = CraftOverlay.new()
+	confirm_overlay.size = Vector2(App.STAGE_SIZE)
+	confirm_overlay.apply_stage_layout(Vector2(App.STAGE_SIZE))
+	confirm_overlay.set_state(confirm_state)
+	confirm_overlay.add("R")
+	confirm_overlay.add("G")
+	confirm_overlay.add("B")
+	confirm_overlay.call("_request_craft")
+	var dialog = _audit_new("atelier/confirmation")
+	_audit_ignore_craft_shadows(dialog, craft_geom, shadow_alphas)
+	skin.draw(dialog, confirm_state, confirm_overlay.preview_module(),
+		confirm_overlay.call("_remaining_values"), confirm_overlay.call("_allocated_values"),
+		confirm_overlay.total(), 0.0, confirm_overlay.call("_error_text"),
+		confirm_overlay.get("_fly_texts"), "",
+		confirm_overlay.get("layout_offset"), confirm_overlay.get("right_offset"),
+		Rect2(), "", Rect2(), false, confirm_overlay.preview_comparison(),
+		confirm_overlay.confirm_open(), "yes", "",
+		confirm_overlay.confirm_title_text(), confirm_overlay.confirm_text_value(),
+		confirm_overlay.get("_craft_fx_timer"), confirm_overlay.get("stage_size"))
+	_audit_record(result, "atelier", dialog)
+	var craft_fx = _audit_new("atelier/eclats")
+	_audit_ignore_craft_shadows(craft_fx, craft_geom, shadow_alphas)
+	skin.draw(craft_fx, confirm_state, confirm_overlay.preview_module(),
+		confirm_overlay.call("_remaining_values"), confirm_overlay.call("_allocated_values"),
+		confirm_overlay.total(), 0.0, confirm_overlay.call("_error_text"),
+		confirm_overlay.get("_fly_texts"), "",
+		confirm_overlay.get("layout_offset"), confirm_overlay.get("right_offset"),
+		Rect2(), "", Rect2(), false, {}, false, "", "", "", "", 0.3,
+		confirm_overlay.get("stage_size"))
+	_audit_record(result, "atelier", craft_fx)
+	confirm_overlay.free()
 
 
 func _audit_ignore_craft_shadows(canvas, craft_geom, alphas: Array) -> void:
@@ -2442,6 +3059,34 @@ func _audit_details_error(result: Dictionary) -> void:
 	preview.draw_target = null
 	preview.free()
 	_audit_record(result, "victoire", win_canvas)
+
+
+func _audit_settings(result: Dictionary) -> void:
+	var state := _audit_state()
+	var screen := _instantiate("settings", state)
+	if screen == null:
+		_audit_fail(result, "reglages", "scène réglages absente")
+		return
+	var overlay = screen.get("overlay")
+	if overlay == null:
+		_audit_fail(result, "reglages", "overlay réglages absent")
+		_release(screen)
+		return
+	var layout: Dictionary = overlay.call("_layout_dict")
+	var canvas = _audit_new("reglages")
+	SETTINGS_SKIN.draw(canvas, "", "", 0.0, false, Localizer.label(), layout)
+	_audit_record(result, "reglages", canvas)
+	for entry in [["UI_SETTINGS_EXPORT_OK", true], ["UI_SETTINGS_IMPORT_OK", true],
+			["UI_SETTINGS_IMPORT_ERR", false]]:
+		var status_canvas = _audit_new("reglages/etat")
+		SETTINGS_SKIN.draw(status_canvas, "", "", 0.0, false, Localizer.label(),
+			layout, DataStore.get_text(str(entry[0]), "default"), bool(entry[1]))
+		_audit_record(result, "reglages", status_canvas)
+	var confirm_canvas = _audit_new("reglages/import-confirmation")
+	SETTINGS_SKIN.draw(confirm_canvas, "", "", 0.0, true, Localizer.label(),
+		layout, "", true, true)
+	_audit_record(result, "reglages", confirm_canvas)
+	_release(screen)
 
 
 func _audit_hangar(result: Dictionary) -> void:
@@ -2532,6 +3177,19 @@ func _audit_hangar(result: Dictionary) -> void:
 		overlay.call("_draw_description")
 		overlay.set("draw_target", null)
 		_audit_record(result, "hangar", canvas)
+	# Module du stock sélectionné : la ligne d'aide affiche l'écart réel de
+	# statistiques avant installation (borné à la largeur de la fiche).
+	for value in select_state.get_store_modules():
+		var stock_module := value as ShipModule
+		if stock_module == null or stock_module.type_id in [50, 55]:
+			continue
+		overlay.set_state(select_state, stock_module.id)
+		canvas = _audit_new("hangar/apercu-installation")
+		overlay.set("draw_target", canvas)
+		overlay.call("_draw_description")
+		overlay.set("draw_target", null)
+		_audit_record(result, "hangar", canvas)
+		break
 	# Revente autorisée et glissement vers VENDRE.
 	var sellable: ShipModule = null
 	for value in select_state.get_ship_modules():
@@ -2655,6 +3313,63 @@ func _audit_hangar(result: Dictionary) -> void:
 		overlay.set("draw_target", null)
 		_audit_record(result, "hangar", canvas)
 		overlay.set("drag_id", "")
+	# Configurations : trois emplacements, comparaison A/B et statuts réels.
+	overlay.set_state(_audit_state(), "")
+	overlay.call("_toggle_configs")
+	canvas = _audit_new("hangar/configs-vides")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_configs_panel")
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	overlay.call("_config_save", 0)
+	var config_state: ShipState = overlay.get("state")
+	var config_rifle: ShipModule = null
+	for value in config_state.get_store_modules():
+		var stored := value as ShipModule
+		if stored != null and stored.type_id == 10:
+			config_rifle = stored
+			break
+	if config_rifle != null:
+		config_state.place_from_store(config_rifle.id, Vector2i(3, 2))
+	overlay.call("_config_save", 1)
+	canvas = _audit_new("hangar/configs-remplies")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_configs_panel")
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	overlay.call("_config_load", 0)
+	canvas = _audit_new("hangar/configs-chargees")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_configs_panel")
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	overlay.call("_config_load", 2)
+	canvas = _audit_new("hangar/configs-vide-erreur")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_configs_panel")
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	var missing_modules: Array = (config_state.ship_configs[1] as Dictionary).get("modules", [])
+	if not missing_modules.is_empty():
+		(missing_modules[0] as Dictionary)["id"] = "module-disparu"
+	overlay.call("_config_load", 1)
+	canvas = _audit_new("hangar/configs-module-manquant")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_configs_panel")
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	var invalid_config: Dictionary = (config_state.ship_configs[0] as Dictionary).duplicate(true)
+	var invalid_modules: Array = invalid_config.get("modules", [])
+	if not invalid_modules.is_empty():
+		(invalid_modules[0] as Dictionary)["cell"] = [0, 0]
+	config_state.ship_configs[2] = invalid_config
+	overlay.call("_config_load", 2)
+	canvas = _audit_new("hangar/configs-invalide")
+	overlay.set("draw_target", canvas)
+	overlay.call("_draw_configs_panel")
+	overlay.set("draw_target", null)
+	_audit_record(result, "hangar", canvas)
+	overlay.call("_close_configs")
 	overlay.free()
 
 
@@ -2818,13 +3533,6 @@ func _audit_shop(result: Dictionary) -> void:
 	canvas = _audit_new("boutique/aide-inventaire")
 	SHOP_SKIN.draw_inventory_hint(canvas, null, "", "m1", null)
 	_audit_record(result, "boutique", canvas)
-	for module_value in inventory:
-		var equipped := module_value as ShipModule
-		if equipped != null and equipped.location == "ship":
-			canvas = _audit_new("boutique/aide-inventaire")
-			SHOP_SKIN.draw_inventory_hint(canvas, null, equipped.id, "", state)
-			_audit_record(result, "boutique", canvas)
-			break
 	var panel_rect := Rect2(SHOP_GEOMETRY.MODULE_PANEL_RECT.position,
 		SHOP_GEOMETRY.MODULE_PANEL_RECT.size)
 	for item_value in items:
@@ -2873,11 +3581,62 @@ func _audit_shop(result: Dictionary) -> void:
 	overlay.set("status", "")
 	overlay.set("status_error", false)
 	overlay.set("_status_timer", 0.0)
+	# Fiche avec comparaison : module de niveau supérieur déjà possédé.
+	var compare_state := _audit_state()
+	var compare_high := compare_state.add_module(10, 2, "store")
+	if compare_high != null:
+		overlay.call("set_state", compare_state)
+		var compare_items: Array = overlay.get("items")
+		for index in range(compare_items.size()):
+			var candidate: Dictionary = compare_items[index]
+			if int(candidate.get("type", -1)) == 10 and int(candidate.get("level", 1)) == 1:
+				overlay.set("selected_index", index)
+				overlay.set("_inventory_selected_id", "")
+				canvas = _audit_new("boutique/comparaison")
+				overlay.set("draw_target", canvas)
+				overlay.call("_draw")
+				overlay.set("draw_target", null)
+				_audit_record(result, "boutique", canvas)
+				break
+		# Confirmations d'achat et de vente : voile, panneau et boutons YES/NO.
+		# Chaque article achetable et chaque module vendable est dessiné pour
+		# vérifier que la question tient (deux lignes au besoin).
+		for index in range(compare_items.size()):
+			var buy_candidate: Dictionary = compare_items[index]
+			if bool(buy_candidate.get("premium", false)) \
+					or compare_state.crystals < int(buy_candidate.get("price", 0)):
+				continue
+			overlay.call("_request_purchase", index)
+			canvas = _audit_new("boutique/confirmation-achat")
+			overlay.call("_paint_overlay", canvas)
+			_audit_record(result, "boutique", canvas)
+			overlay.call("_cancel_confirm")
+		var confirm_inventory: Array = overlay.call("_inventory_modules")
+		for module_value in confirm_inventory:
+			var sell_candidate := module_value as ShipModule
+			if sell_candidate != null and bool(compare_state.sell_preview(sell_candidate.id).get("ok", false)):
+				overlay.call("_request_sell", sell_candidate.id)
+				canvas = _audit_new("boutique/confirmation-vente")
+				overlay.call("_paint_overlay", canvas)
+				_audit_record(result, "boutique", canvas)
+				overlay.call("_cancel_confirm")
+		# Éclats actifs (achat et vente) : les primitives réelles passent aussi
+		# par le canevas strict.
+		overlay.set("_success_index", 0)
+		overlay.set("_success_timer", 0.35)
+		overlay.set("_sell_fx_timer", 0.3)
+		canvas = _audit_new("boutique/eclats")
+		overlay.call("_paint_overlay", canvas)
+		_audit_record(result, "boutique", canvas)
+		overlay.set("_success_timer", 0.0)
+		overlay.set("_success_index", -1)
+		overlay.set("_sell_fx_timer", 0.0)
+		overlay.call("set_state", state)
 	_release(screen)
 
 
 func _audit_records(result: Dictionary) -> void:
-	var state := _audit_state()
+	var state := _audit_history_state()
 	var screen := _instantiate("records", state)
 	if screen == null:
 		_audit_fail(result, "records", "scène records absente")
@@ -2892,6 +3651,20 @@ func _audit_records(result: Dictionary) -> void:
 	overlay.call("_draw")
 	overlay.set("draw_target", null)
 	_audit_record(result, "records", canvas)
+	# Panneau d'historique ouvert : page 1 puis page 2, pour couvrir tous les
+	# libellés d'opération et les trois devises colorées dans chaque langue.
+	overlay.call("_open_history")
+	var page_one = _audit_new("records/historique")
+	overlay.set("draw_target", page_one)
+	overlay.call("_draw")
+	overlay.set("draw_target", null)
+	_audit_record(result, "records", page_one)
+	if bool(overlay.call("_turn_history_page", 1)):
+		var page_two = _audit_new("records/historique-page-2")
+		overlay.set("draw_target", page_two)
+		overlay.call("_draw")
+		overlay.set("draw_target", null)
+		_audit_record(result, "records", page_two)
 	_release(screen)
 
 
@@ -2974,85 +3747,219 @@ func _audit_hud(result: Dictionary) -> void:
 	_audit_record(result, "hud", canvas)
 	ui.free()
 	controller.cleanup()
+	# Variantes d'environnement : bandeau, annonce et états des trois
+	# environnements, dessinés par le vrai `GameUI._draw()` dans les trois
+	# langues. Chaque variante a son canevas strict ; les textes sont
+	# regroupés sous « hud » pour la couverture des clés.
+	_audit_hud_environment(result, 3, "hud/asteroides", 30,
+		func(env: LevelEnvironment, camera: Vector2) -> void:
+			env.asteroid_phase = "telegraph"
+			env.asteroid_telegraph = {"lane_y": camera.y + 240.0,
+				"direction": 1.0, "count": 2})
+	_audit_hud_environment(result, 3, "hud/asteroides_actifs", 300,
+		func(env: LevelEnvironment, camera: Vector2) -> void:
+			env.asteroid_phase = "wait"
+			env.asteroids = [{"position": Vector2(410.0, camera.y + 240.0)}])
+	_audit_hud_environment(result, 4, "hud/turbulence_annonce", 30,
+		func(env: LevelEnvironment, _camera: Vector2) -> void:
+			env.turbulence_phase = "warning"
+			env.turbulence_direction = Vector2.RIGHT)
+	_audit_hud_environment(result, 4, "hud/turbulence_rafale", 60,
+		func(env: LevelEnvironment, _camera: Vector2) -> void:
+			env.turbulence_phase = "gust"
+			env.turbulence_direction = Vector2.RIGHT)
+	_audit_hud_environment(result, 4, "hud/turbulence_calme", 300,
+		func(env: LevelEnvironment, _camera: Vector2) -> void:
+			env.turbulence_phase = "calm")
+	_audit_hud_environment(result, 5, "hud/gravite", 30,
+		func(env: LevelEnvironment, _camera: Vector2) -> void:
+			env.gravity_in_field = true
+			env.gravity_field_index = 0)
+
+
+func _audit_hud_environment(result: Dictionary, level_x: int, label: String,
+		frames: int, configure: Callable) -> void:
+	var controller := GameController.new()
+	if not controller.setup(_audit_state(), level_x, 0, true):
+		_audit_fail(result, "hud",
+			"%s : setup campagne échoué : %s" % [label, controller.level.error])
+		controller.cleanup()
+		return
+	var env := controller.level_environment
+	env.frames = frames
+	configure.call(env, controller.camera)
+	controller.state.time_frames = frames
+	var ui := GameUI.new()
+	ui.size = Vector2(App.STAGE_SIZE)
+	ui.call("_ready")
+	ui.set_controller(controller)
+	var canvas = _audit_new(label)
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "hud", canvas)
+	ui.free()
+	controller.cleanup()
+
+
+func _audit_draw_victory(result: Dictionary, ui: GameUI, label: String) -> void:
+	var canvas = _audit_new(label)
+	ui.set("draw_target", canvas)
+	ui.call("_draw")
+	ui.set("draw_target", null)
+	_audit_record(result, "victoire", canvas)
+
+
+func _audit_base_pending(options: Array, include_grabber: bool = true) -> Dictionary:
+	var pending := {
+		"levelX": 0, "levelY": 0, "returnRoute": "hangar",
+		"crystals": 25, "baseCrystals": 18, "performanceBonus": 5,
+		"bossBonus": 2, "bossStages": 3, "crystalsBefore": 1200,
+		"lootCrystals": 4, "modulesAlive": 4, "modulesTotal": 5,
+		"stored": 12, "options": options.duplicate(true),
+	}
+	pending["grabber"] = 2 if include_grabber else 0
+	return pending
+
+
+func _audit_restore_report_telemetry(state: GameState) -> void:
+	state.time_frames = 3000
+	state.damage_dealt = 86
+	state.damage_received = 14
+	state.shots_fired = 12
+	state.shots_hit = 8
+	state.enemies_destroyed = 4
+	state.damage_by_weapon = {
+		"10": {"damage": 54, "hits": 6}, "15": {"damage": 32, "hits": 2},
+	}
+	state.battle_report = {}
 
 
 func _audit_victory(result: Dictionary) -> void:
 	var state := _audit_state()
-	state.pending_reward = {"grabber": 2}
+	state.crystals = 1204
+	var options := [{"type": 10, "level": 2}, {"type": 30, "level": 1}]
+	state.pending_reward = _audit_base_pending(options)
 	var controller := GameController.new()
 	if not controller.setup(state, 0, 0, true):
 		_audit_fail(result, "victoire", "setup campagne échoué : %s" % controller.level.error)
 		controller.cleanup()
 		return
 	controller.state.level_number = 3
-	controller.state.time_frames = 7540
 	controller.state.reward_crystals = 25
+	controller.state.boss_reward_bonus = 2
 	controller.environment.resources_stored = 12
+	_audit_restore_report_telemetry(controller.state)
 	if not controller.state.win():
 		controller.state.phase = GameState.Phase.WON
-	var options := [{"type": 10, "level": 2}, {"type": 30, "level": 1}]
 	## Le panneau de victoire passe par le vrai `GameUI._draw()` : HUD, animation
 	## et panneau de fin sont ainsi mesurés ensemble sur le canevas strict.
 	var ui := GameUI.new()
 	ui.size = Vector2(App.STAGE_SIZE)
 	ui.call("_ready")
 	ui.set_controller(controller)
-	ui.call("reset_win_time")
-	var canvas = _audit_new("victoire")
+	ui.set_render_mode(true)
+	ui.set_win_preview_time(1.5)
 	ui.set_reward_options(options)
+	ui.set_reward_selection(0)
 	ui.set_reward_error("")
-	ui.set("draw_target", canvas)
-	ui.call("_draw")
-	ui.set("draw_target", null)
-	_audit_record(result, "victoire", canvas)
+	_audit_draw_victory(result, ui, "victoire")
+	## Cartes : deux options disponibles, l'une sélectionnée, l'autre normale.
+	ui.set_reward_selection(1)
+	_audit_draw_victory(result, ui, "victoire/selection-seconde")
 	var error_text := DataStore.get_text("UI_WIN_REWARD_FAILED", "default") % DataStore.get_text("UI_WIN_ERR_MISSING_CATALOG", "default")
-	canvas = _audit_new("victoire/erreur")
+	ui.set_reward_selection(0)
 	ui.set_reward_error(error_text)
-	ui.set("draw_target", canvas)
-	ui.call("_draw")
-	ui.set("draw_target", null)
-	_audit_record(result, "victoire", canvas)
-	canvas = _audit_new("victoire/unique")
+	_audit_draw_victory(result, ui, "victoire/erreur")
+	## Une seule option : une seule carte sélectionnable, en haut.
 	ui.set_reward_options([options[0]])
+	ui.set_reward_selection(0)
 	ui.set_reward_error("")
-	ui.set("draw_target", canvas)
-	ui.call("_draw")
-	ui.set("draw_target", null)
-	_audit_record(result, "victoire", canvas)
-	canvas = _audit_new("victoire/sauvegarde")
+	_audit_draw_victory(result, ui, "victoire/unique")
 	ui.set_reward_error(DataStore.get_text("UI_WIN_SAVE_FAILED", "default"))
-	ui.set("draw_target", canvas)
-	ui.call("_draw")
-	ui.set("draw_target", null)
-	_audit_record(result, "victoire", canvas)
-	state.pending_reward = {}
-	ui.set_reward_options(options)
+	_audit_draw_victory(result, ui, "victoire/sauvegarde")
+	## Statistiques avant/après avec projectiles (Riffle niveau 1 -> 4).
+	ui.set_reward_options([{"type": 10, "level": 4}])
+	ui.set_reward_selection(0)
 	ui.set_reward_error("")
-	canvas = _audit_new("victoire/sans-grappin")
-	ui.set("draw_target", canvas)
-	ui.call("_draw")
-	ui.set("draw_target", null)
-	_audit_record(result, "victoire", canvas)
-	canvas = _audit_new("victoire/erreur-invalide")
+	_audit_draw_victory(result, ui, "victoire/projectiles")
 	ui.set_reward_error(DataStore.get_text("UI_WIN_REWARD_FAILED", "default") % DataStore.get_text("UI_WIN_ERR_INVALID_AWARD", "default"))
-	ui.set("draw_target", canvas)
-	ui.call("_draw")
-	ui.set("draw_target", null)
-	_audit_record(result, "victoire", canvas)
-	canvas = _audit_new("victoire/recompense-requise")
+	_audit_draw_victory(result, ui, "victoire/erreur-invalide")
 	ui.set_reward_error(DataStore.get_text("UI_WIN_REWARD_REQUIRED", "default"))
-	ui.set("draw_target", canvas)
-	ui.call("_draw")
-	ui.set("draw_target", null)
-	_audit_record(result, "victoire", canvas)
-	controller.state.phase = GameState.Phase.LOST
-	ui.set_reward_options([])
+	ui.set_reward_selection(-1)
+	_audit_draw_victory(result, ui, "victoire/recompense-requise")
+	## Mission gagnée sans dégâts et sans tir : précision « N/A ».
+	state.crystals = 1204
+	state.pending_reward = _audit_base_pending(options, false)
+	controller.state.reward_crystals = 25
+	controller.state.boss_reward_bonus = 0
+	controller.state.time_frames = 1800
+	controller.state.damage_dealt = 0
+	controller.state.damage_received = 0
+	controller.state.shots_fired = 0
+	controller.state.shots_hit = 0
+	controller.state.enemies_destroyed = 0
+	controller.state.damage_by_weapon = {}
+	controller.state.battle_report = {}
+	ui.set_reward_options(options)
+	ui.set_reward_selection(0)
 	ui.set_reward_error("")
-	canvas = _audit_new("victoire/défaite")
-	ui.set("draw_target", canvas)
-	ui.call("_draw")
-	ui.set("draw_target", null)
-	_audit_record(result, "victoire", canvas)
+	_audit_draw_victory(result, ui, "victoire/sans-tir")
+	## Grosse récompense et nombreuses éliminations : les grands nombres
+	## restent dans leurs tuiles et leurs lignes.
+	state.crystals = 4999
+	state.pending_reward = {
+		"levelX": 0, "levelY": 0, "returnRoute": "hangar",
+		"crystals": 2500, "baseCrystals": 2400, "performanceBonus": 60,
+		"bossBonus": 40, "bossStages": 3, "crystalsBefore": 4999,
+		"lootCrystals": 1, "modulesAlive": 5, "modulesTotal": 5,
+		"stored": 1234, "grabber": 0, "options": options.duplicate(true),
+	}
+	controller.state.reward_crystals = 2500
+	controller.state.boss_reward_bonus = 40
+	controller.state.time_frames = 360000
+	controller.state.damage_dealt = 987654
+	controller.state.damage_received = 12345
+	controller.state.shots_fired = 9999
+	controller.state.shots_hit = 9999
+	controller.state.enemies_destroyed = 9999
+	controller.state.damage_by_weapon = {"10": {"damage": 987654, "hits": 9999}}
+	controller.state.battle_report = {}
+	ui.set_reward_options(options)
+	ui.set_reward_selection(0)
+	ui.set_reward_error("")
+	_audit_draw_victory(result, ui, "victoire/grosse-recompense")
+	## Amélioration trop chère : sélectionnable (déblocage gratuit), solde
+	## insuffisant pour l'achat ensuite.
+	state.crystals = 0
+	state.pending_reward = {}
+	controller.state.reward_crystals = 0
+	controller.state.boss_reward_bonus = 0
+	controller.state.battle_report = {}
+	ui.set_reward_options(options)
+	ui.set_reward_selection(0)
+	ui.set_reward_error("")
+	_audit_draw_victory(result, ui, "victoire/trop-chere")
+	## Déjà possédée (Riffle niveau 1) : carte non sélectionnable, bouton
+	## CONTINUER, récompense conservée.
+	ui.set_reward_options([{"type": 10, "level": 1}])
+	ui.set_reward_selection(-1)
+	_audit_draw_victory(result, ui, "victoire/proprietaire")
+	## Absente du catalogue : état indisponible distinct.
+	ui.set_reward_options([{"type": 9999, "level": 1}])
+	ui.set_reward_selection(-1)
+	_audit_draw_victory(result, ui, "victoire/indisponible")
+	## Aucune amélioration proposée : encart dédié et continuation.
+	ui.set_reward_options([])
+	ui.set_reward_selection(-1)
+	_audit_draw_victory(result, ui, "victoire/aucune")
+	## Défaite : rapport, message et bouton de retour au hangar.
+	controller.state.phase = GameState.Phase.LOST
+	controller.state.battle_report = {}
+	ui.set_reward_options([])
+	ui.set_reward_selection(-1)
+	ui.set_reward_error("")
+	_audit_draw_victory(result, ui, "victoire/défaite")
 	ui.free()
 	controller.cleanup()
 
@@ -3223,7 +4130,8 @@ func _audit_faille_end(result: Dictionary) -> void:
 	var variants: Array = [
 		{"extracted": true, "abandoned": false, "wave": 12, "crystals": 345,
 			"salvage": 100, "maxCombo": 14, "riskBonus": 12,
-			"riskBonusSecured": 12, "riskBonusLost": 0, "saveFailed": true},
+			"riskBonusSecured": 12, "riskBonusLost": 0, "saveFailed": true,
+			"dailyReward": 20},
 		{"extracted": false, "abandoned": false, "wave": 12, "crystals": 345,
 			"salvage": 50, "maxCombo": 14, "riskBonus": 12,
 			"riskBonusSecured": 0, "riskBonusLost": 12, "saveFailed": false},
@@ -3250,7 +4158,7 @@ func _audit_farm_portal(result: Dictionary) -> void:
 	var screen := packed.instantiate()
 	screen.size = Vector2(App.STAGE_SIZE)
 	screen.call("_ready")
-	screen.call("setup", {"renderMode": true, "state": _audit_state()})
+	screen.call("setup", {"renderMode": true, "state": _audit_state(), "dailyDate": "2026-12-19"})
 	var state: ShipState = screen.get("state")
 	if state == null:
 		_audit_fail(result, "portail", "état du portail absent")
@@ -3280,7 +4188,12 @@ func _audit_farm_portal(result: Dictionary) -> void:
 	screen.call("_draw")
 	_audit_record(result, "portail", canvas)
 	screen.set("state", state)
-	for key in ["UI_FARM_PORTAL_SAVE_FAILED", "UI_FARM_LAUNCH_PENDING"]:
+	state.record_daily_attempt("2026-12-19", 3, 5, true)
+	canvas = _audit_new("portail/defi-termine")
+	screen.set("draw_target", canvas)
+	screen.call("_draw")
+	_audit_record(result, "portail", canvas)
+	for key in ["UI_FARM_PORTAL_SAVE_FAILED", "UI_FARM_LAUNCH_PENDING", "UI_DAILY_ALREADY"]:
 		screen.set("notice", DataStore.get_text(key, "default"))
 		canvas = _audit_new("portail/notice")
 		screen.set("draw_target", canvas)
@@ -4406,7 +5319,8 @@ func _test_ux_screens() -> void:
 	# Surcouche de tutoriel : étapes, cible, clavier, boutons.
 	var tutorial := UX_TUTORIAL.new()
 	var steps := UX_GUIDE.tutorial_steps("hangar", false)
-	var rects := {"grid": Rect2(16, 96, 300, 280), "ship_upgrade": Rect2(330, 360, 140, 40),
+	var rects := {"grid": Rect2(16, 96, 300, 280), "store": Rect2(0, 18, 180, 347),
+		"ship_upgrade": Rect2(330, 360, 140, 40),
 		"launch": Rect2(650, 400, 150, 50)}
 	tutorial.call("setup", steps, rects, 0, true)
 	var tut_signals := {"step": -1, "finished": false, "skipped": false, "target": ""}
@@ -4415,7 +5329,7 @@ func _test_ux_screens() -> void:
 	tutorial.skipped.connect(func() -> void: tut_signals["skipped"] = true)
 	tutorial.target_clicked.connect(func(id: String) -> void: tut_signals["target"] = id)
 	_check("tutoriel : première étape et cible", str((tutorial.call("current_step") as Dictionary).get("id", "")) == "hangar_module"
-		and (tutorial.call("button_rects") as Dictionary)["target"] == rects["grid"])
+		and (tutorial.call("button_rects") as Dictionary)["target"] == rects["store"])
 	var tut_next := tutorial.call("next_button") as Button
 	var tut_skip := tutorial.call("skip_button") as Button
 	var tut_lang := tutorial.call("language_button") as Button
@@ -4450,12 +5364,12 @@ func _test_ux_screens() -> void:
 		_check("hangar : tutoriel superposé au premier lancement", hangar_tut != null
 			and int(hangar_tut.call("step_count")) == 7)
 		var hangar_rects: Dictionary = hangar_tutorial.call("_tutorial_rects")
-		_check("hangar : cibles du tutoriel présentes", hangar_rects.has("grid")
+		_check("hangar : cibles du tutoriel présentes", hangar_rects.has("store")
 			and hangar_rects.has("ship_upgrade") and hangar_rects.has("launch"))
 		var hangar_overlay = hangar_tutorial.get("overlay")
 		if hangar_overlay != null:
 			hangar_overlay.call("_tutorial_select_module")
-			_check("hangar : cible grille sélectionne un vrai module",
+			_check("hangar : cible stock sélectionne un vrai module",
 				hangar_overlay.call("selected_module") != null)
 		UxState.skip_tutorial()
 		hangar_tutorial.call("_sync_tutorial")
@@ -5071,6 +5985,20 @@ func _test_sharp_ui_corners() -> void:
 			career_ok, str(career))
 		_check("records : objectifs de carrière vides sans état",
 			records_skin.career_lines(null).is_empty())
+		career_state.record_battle(0, 0, {
+			"won": true, "levelNumber": 4, "frames": 1800, "damageDealt": 210,
+			"damageTaken": 35, "kills": 9, "shots": 40, "hits": 24,
+			"accuracy": 60, "bonus": 7, "rating": 255, "bestRating": 255,
+		})
+		var battle_lines: Array = records_skin.battle_lines(career_state)
+		_check("records : lignes de combat et record personnel",
+			battle_lines.size() == 2 \
+			and str(battle_lines[0]) == DataStore.get_text("UI_RECORDS_BATTLES", "default") \
+				% [210, 35, 9] \
+			and str(battle_lines[1]) == DataStore.get_text("UI_RECORDS_BEST", "default") \
+				% [255, 4, "00:30"], str(battle_lines))
+		_check("records : lignes de combat vides sans état",
+			records_skin.battle_lines(null).is_empty())
 		_release(screen)
 	_end()
 

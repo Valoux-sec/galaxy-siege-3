@@ -7,12 +7,21 @@ extends "res://scripts/ui/safe_area_screen.gd"
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const GEOMETRY := preload("res://scripts/menu/records_geometry.gd")
 const OVERLAY := preload("res://scripts/menu/records_overlay.gd")
+## Halos très légers du fond statique : centre en fractions de la scène
+## 820×480 (rayon en fraction de la hauteur), opacité maximale basse, vitesse
+## de respiration en rad/s. La couche recopie la transformation du décor
+## (`_layout_base_view` : scène calée à gauche ou décalée de la gouttière).
+const GLOW_SPECS := [
+	{"center": Vector2(0.50, 0.30), "radius": 0.55, "color": Color(0.30, 0.45, 0.95), "alpha": 0.07, "speed": 0.26},
+	{"center": Vector2(0.68, 0.70), "radius": 0.38, "color": Color(0.25, 0.70, 0.80), "alpha": 0.05, "speed": 0.34},
+]
 const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState = null
 var overlay = null
 var _stage: Control = null
 var _base_view: Control = null
+## Lueur d'ambiance très légère entre le décor et les records.
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
@@ -47,6 +56,7 @@ func _build() -> void:
 	_base_view.call("set_hidden_names", PackedStringArray(["waiter"]))
 	_base_view.call("set_hidden_animations", PackedInt32Array([GEOMETRY.GPLAY_ANIMATION]))
 	_stage.add_child(_base_view)
+	_install_backdrop_glow(GLOW_SPECS, _base_view)
 
 	overlay = OVERLAY.new()
 	overlay.position = Vector2.ZERO
@@ -63,6 +73,7 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	_freeze_backdrop_glow(_render_mode)
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	if params.has("state") and params["state"] is ShipState:
@@ -104,6 +115,8 @@ func _on_back_requested() -> void:
 func handle_back() -> bool:
 	if _render_mode:
 		return false
+	if overlay != null and bool(overlay.call("dismiss_history")):
+		return true
 	_on_back_requested()
 	return true
 
@@ -117,6 +130,7 @@ func set_preview_state(value: ShipState) -> void:
 	state = value
 	_render_mode = true
 	_configured = true
+	_freeze_backdrop_glow(true)
 	if overlay != null:
 		overlay.set_state(value)
 

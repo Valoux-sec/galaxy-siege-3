@@ -21,6 +21,9 @@ const SKIN := preload("res://scripts/settings/settings_skin.gd")
 
 signal back_requested
 signal reset_requested
+signal export_requested
+signal import_requested
+signal import_confirmed
 
 static var MUSIC_RECT := GEOMETRY.music_rect()
 static var FX_RECT := GEOMETRY.fx_rect()
@@ -28,6 +31,9 @@ static var HOME_RECT := GEOMETRY.home_rect()
 static var RESET_RECT := GEOMETRY.reset_rect()
 static var CONT_RECT := GEOMETRY.continue_rect()
 static var LANG_RECT := GEOMETRY.lang_rect()
+static var EXPORT_RECT := GEOMETRY.export_rect()
+static var IMPORT_RECT := GEOMETRY.import_rect()
+static var STATUS_POSITION := GEOMETRY.status_position()
 static var MUSIC_POSITION := GEOMETRY.music_position()
 static var FX_POSITION := GEOMETRY.fx_position()
 static var HOME_POSITION := GEOMETRY.home_position()
@@ -42,6 +48,9 @@ var _base_home_rect := GEOMETRY.home_rect()
 var _base_reset_rect := GEOMETRY.reset_rect()
 var _base_cont_rect := GEOMETRY.continue_rect()
 var _base_lang_rect := GEOMETRY.lang_rect()
+var _base_export_rect := GEOMETRY.export_rect()
+var _base_import_rect := GEOMETRY.import_rect()
+var _base_status_position := GEOMETRY.status_position()
 var _base_confirm_yes_rect := GEOMETRY.confirm_yes_rect()
 var _base_confirm_no_rect := GEOMETRY.confirm_no_rect()
 var stage_size := Vector2(App.STAGE_SIZE)
@@ -59,6 +68,9 @@ func sync_settings_layout(layout: Node, hide_layout: bool = true) -> void:
 	_base_reset_rect = GEOMETRY.reset_rect()
 	_base_cont_rect = GEOMETRY.continue_rect()
 	_base_lang_rect = GEOMETRY.lang_rect()
+	_base_export_rect = GEOMETRY.export_rect()
+	_base_import_rect = GEOMETRY.import_rect()
+	_base_status_position = GEOMETRY.status_position()
 	_base_confirm_yes_rect = GEOMETRY.confirm_yes_rect()
 	_base_confirm_no_rect = GEOMETRY.confirm_no_rect()
 	if layout != null:
@@ -77,6 +89,9 @@ func sync_settings_layout(layout: Node, hide_layout: bool = true) -> void:
 				"Reset": _base_reset_rect = rect
 				"Continue": _base_cont_rect = rect
 				"Lang": _base_lang_rect = rect
+				"Export": _base_export_rect = rect
+				"Import": _base_import_rect = rect
+				"Status": _base_status_position = rect.position
 				"ConfirmYes": _base_confirm_yes_rect = rect
 				"ConfirmNo": _base_confirm_no_rect = rect
 		if hide_layout:
@@ -101,6 +116,9 @@ func _apply_layout() -> void:
 	HOME_RECT = _shift(_base_home_rect, gutter)
 	RESET_RECT = _shift(_base_reset_rect, gutter)
 	LANG_RECT = _shift(_base_lang_rect, gutter)
+	EXPORT_RECT = _shift(_base_export_rect, gutter)
+	IMPORT_RECT = _shift(_base_import_rect, gutter)
+	STATUS_POSITION = _base_status_position + Vector2(gutter, 0.0)
 	CONT_RECT = _shift(_base_cont_rect, extra)
 	MUSIC_POSITION = MUSIC_RECT.get_center()
 	FX_POSITION = FX_RECT.get_center()
@@ -131,6 +149,9 @@ func _layout_dict() -> Dictionary:
 		"continue_rect": CONT_RECT,
 		"continue_position": CONT_POSITION,
 		"lang_rect": LANG_RECT,
+		"export_rect": EXPORT_RECT,
+		"import_rect": IMPORT_RECT,
+		"status_position": STATUS_POSITION,
 		"lang_pulse_center": Vector2(GEOMETRY.LANG_PULSE_CENTER.x + gutter, GEOMETRY.LANG_PULSE_CENTER.y),
 		"confirm_scrim": Rect2(0.0, 0.0, stage_size.x, App.STAGE_SIZE.y),
 		"confirm_panel": _shift(GEOMETRY.CONFIRM_PANEL, gutter),
@@ -142,10 +163,14 @@ func _layout_dict() -> Dictionary:
 
 const NAV_STICK_DEADZONE := 0.5
 const NAV_STICK_RELEASE := 0.25
-const MAIN_KEYS := ["music", "fx", "home", "reset", "continue", "lang"]
+const MAIN_KEYS := ["music", "fx", "home", "reset", "continue", "lang", "export", "import"]
 const CONFIRM_KEYS := ["yes", "no"]
 
 var show_confirm := false
+## "reset" (effacement) ou "import" (remplacement par un code valide).
+var confirm_mode := "reset"
+var status_message := ""
+var status_ok := true
 var mouse_position := Vector2.ZERO
 var _hover_key := ""
 var _pressed_key := ""
@@ -193,7 +218,38 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	SKIN.draw(self, _visual_key(), _pressed_key, _time, show_confirm,
-		_language_label(), _layout_dict())
+		_language_label(), _layout_dict(), status_message, status_ok,
+		confirm_mode == "import")
+
+
+func show_status(message: String, ok: bool = true) -> void:
+	status_message = message
+	status_ok = ok
+	queue_redraw()
+
+
+func _exit_tree() -> void:
+	if show_confirm:
+		Audio.set_modal(false)
+
+
+func ask_import_confirm() -> void:
+	## Demande confirmation avant de remplacer la progression courante.
+	confirm_mode = "import"
+	show_confirm = true
+	Audio.set_modal(true)
+	_focus_key = "yes"
+	_hover_key = ""
+	_pressed_key = ""
+	status_message = ""
+	queue_redraw()
+
+
+func clear_status() -> void:
+	if status_message.is_empty():
+		return
+	status_message = ""
+	queue_redraw()
 
 
 func _visual_key() -> String:
@@ -354,7 +410,9 @@ func _confirm_focus() -> void:
 func _handle_back() -> void:
 	if show_confirm:
 		show_confirm = false
-		_focus_key = "reset"
+		Audio.set_modal(false)
+		_focus_key = "import" if confirm_mode == "import" else "reset"
+		confirm_mode = "reset"
 		_hover_key = ""
 		_pressed_key = ""
 		_focus_visible = true
@@ -373,22 +431,36 @@ func _activate_key(key: String) -> void:
 		"home", "continue":
 			back_requested.emit()
 		"reset":
+			confirm_mode = "reset"
 			show_confirm = true
+			Audio.set_modal(true)
 			_focus_key = "yes"
 			_hover_key = ""
 			_pressed_key = ""
 		"yes":
 			show_confirm = false
-			_focus_key = "reset"
+			Audio.set_modal(false)
+			var was_import := confirm_mode == "import"
+			confirm_mode = "reset"
+			_focus_key = "import" if was_import else "reset"
 			_hover_key = ""
-			reset_requested.emit()
+			if was_import:
+				import_confirmed.emit()
+			else:
+				reset_requested.emit()
 		"no":
 			show_confirm = false
-			_focus_key = "reset"
+			Audio.set_modal(false)
+			_focus_key = "import" if confirm_mode == "import" else "reset"
+			confirm_mode = "reset"
 			_hover_key = ""
 		"lang":
 			Localizer.cycle_language()
 			Audio.play_sfx(2)
+		"export":
+			export_requested.emit()
+		"import":
+			import_requested.emit()
 	queue_redraw()
 
 
@@ -397,7 +469,9 @@ func cancel_confirm() -> bool:
 	if not show_confirm:
 		return false
 	show_confirm = false
-	_focus_key = "reset"
+	Audio.set_modal(false)
+	_focus_key = "import" if confirm_mode == "import" else "reset"
+	confirm_mode = "reset"
 	_hover_key = ""
 	_pressed_key = ""
 	_focus_visible = true
@@ -441,6 +515,10 @@ func _key_at(position: Vector2) -> String:
 		return "reset"
 	if LANG_RECT.has_point(position):
 		return "lang"
+	if EXPORT_RECT.has_point(position):
+		return "export"
+	if IMPORT_RECT.has_point(position):
+		return "import"
 	return ""
 
 
@@ -449,6 +527,7 @@ func _begin_press(position: Vector2) -> void:
 		grab_focus()
 	_focus_visible = false
 	mouse_position = position
+	status_message = ""
 	_pressed_key = _key_at(position)
 	_hover_key = _pressed_key
 	if not _pressed_key.is_empty():
@@ -490,4 +569,6 @@ func _toggle_fx() -> void:
 
 
 func _on_language_changed(language: String) -> void:
+	## Un message d'état est rédigé dans une langue : on l'efface au changement.
+	status_message = ""
 	queue_redraw()

@@ -73,6 +73,40 @@ func _build_profiles() -> void:
 		"source": "AlienSettings.init(64, niveau, hpMultiplier)",
 		"parts": [40, 42],
 	})
+	# -- Rôles étendus : variantes déterministes des trois tailles. ---------
+	_add("alien_fast", {
+		"label": "Alien rapide", "as3": "gameObjects.Alien", "object": "alien_L",
+		"role": "fast", "waveKey": "small", "size": 1, "bounds": 15.0,
+		"texture": 33, "frames": 2, "spriteName": "Enemy_s",
+		"hpBase": 1, "certainty": "extension",
+		"source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+		"note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn",
+	})
+	_add("alien_tank", {
+		"label": "Alien résistant", "as3": "gameObjects.Alien", "object": "alien_B",
+		"role": "tank", "waveKey": "big", "size": 64, "bounds": 35.0,
+		"texture": 38, "frames": 2, "spriteName": "Enemy_b",
+		"hpBase": 32, "certainty": "extension",
+		"source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+		"note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65",
+		"parts": [40, 42],
+	})
+	_add("alien_ranged", {
+		"label": "Alien à distance", "as3": "gameObjects.Alien", "object": "alien_M",
+		"role": "ranged", "waveKey": "middle", "size": 8, "bounds": 24.0,
+		"texture": 36, "frames": 2, "spriteName": "Enemy_m",
+		"hpBase": 4, "certainty": "extension",
+		"source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+		"note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe",
+	})
+	_add("alien_support", {
+		"label": "Alien soutien", "as3": "gameObjects.Alien", "object": "alien_M",
+		"role": "support", "waveKey": "middle", "size": 8, "bounds": 24.0,
+		"texture": 36, "frames": 2, "spriteName": "Enemy_m",
+		"hpBase": 4, "certainty": "extension",
+		"source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+		"note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px",
+	})
 	# -- Ennemi spécial : la tête-espionne. ---------------------------------
 	_add("alien_spy", {
 		"label": "Espion alien", "as3": "gameObjects.AlienSpy", "object": "alien_spy",
@@ -151,6 +185,13 @@ func _add(id: String, values: Dictionary) -> void:
 
 func get_profile(id: String) -> Dictionary:
 	return (profiles.get(id, {}) as Dictionary).duplicate(true)
+
+
+func get_profile_shared(id: String) -> Dictionary:
+	## Référence en lecture seule au profil : les chemins chauds (rendu par
+	## image, IA) l'utilisent pour éviter une copie profonde par appel. Ne
+	## jamais modifier le dictionnaire retourné.
+	return profiles.get(id, {}) as Dictionary
 
 
 func has_profile(id: String) -> bool:

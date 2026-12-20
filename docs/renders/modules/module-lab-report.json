@@ -6,6 +6,10 @@
   "missingArt": [],
   "shipLevel": 1,
   "tile": 70.0,
+  "gridColumns": 20,
+  "gridRows": 20,
+  "gridScale": 1.0,
+  "gridVisible": true,
   "detail": [
     {
       "type": 0,

@@ -3,9 +3,11 @@
 **Version consolidée : `0.10.0-step10`** — Godot 4.7.2.stable — 1er décembre 2026.
 
 > **Document historique de l'étape 10.** Les compteurs de cette étape sont un
-> instantané daté ; l'état courant (19 décembre 2026 : 15 suites, 4 422
-> contrôles, `details`/`records` livrés, reset final, modules 11–20, exports
-> release séparés) est dans `TECHNICAL.md` et `docs/audit/`.
+> instantané daté ; l'état courant (19 décembre 2026 : 15 suites, 5 021
+> contrôles, `details`/`records` livrés avec historique économique, reset
+> final, modules 11–20, exports release séparés, rôles d'ennemis renforcés,
+> boss à trois paliers en phase 3 et rééquilibrage économique) est dans
+> `TECHNICAL.md` et `docs/audit/`.
 
 ## 1. Objet et méthode
 
@@ -308,12 +310,12 @@ Commandes :
 
 - `godot --path . -- --module-lab` (ou `Router.goto("modules")`) ;
 - `godot --path . -- --render-modules=docs/renders/modules` : capture
-  `module-lab.png` (2000 × 1700, toutes les lignes visibles dans un
-  SubViewport plus haut que la fenêtre) et `module-lab-report.json` ; en
+  `module-lab.png` (2000 × 1700, les 20 colonnes et toutes les lignes visibles
+  à l'échelle 1:1, sans défilement) et `module-lab-report.json` ; en
   `--headless`, le rapport est écrit et l'image sautée (pas de renderer) ;
 - `--module-lab --capture-ui=…` pour une capture de la fenêtre réelle
-  (1280 × 720, grille défilante) ; la génération y est synchrone, sinon la
-  capture tombait au milieu des lignes encore vides ;
+  (grille entière ajustée à la fenêtre, aperçu ×3 à droite) ; la génération y
+  est synchrone, sinon la capture tombait au milieu des lignes encore vides ;
 - `--verify-modules` : contrôle headless (`docs/renders/modules/verify-report.json`) ;
 - `scenes/fuel_preview_capture.tscn` : capture reproductible 1280 × 720 de
   l'aperçu ×3 FUEL aux niveaux 1 et 10, image générée dans
@@ -323,11 +325,12 @@ Le rapport du rendu exige la génération terminée, 20 types, 347 modules, 1002
 couches et aucun art manquant ; `--verify-modules` va plus loin : 20 types
 ayant chacun des modules, niveaux exacts par type (1-3 pour 55 et 57, 1 pour
 56, 1-38 pour 50, 1-20 sinon), **chaque couche avec une texture non nulle**, puis le rapport de
-l'écran lui-même (51 contrôles : survol, clic, case vide, sortie, libellés
-d'aperçu et alignement du châssis sur le niveau du vaisseau ; les entrées sont
-envoyées au signal `gui_input` de la grille, sans souris système). Résultat : `ok: true`,
-347 modules, 1002 couches, 0 art manquant ; image de contrôle inspectée
-(toutes les lignes remplies, cases alignées, aperçu ×3 correct).
+l'écran lui-même (59 contrôles : survol, clic, case vide, sortie, libellés
+d'aperçu, alignement du châssis sur le niveau du vaisseau et vue complète
+20 colonnes × 20 lignes ; les entrées sont envoyées au signal `gui_input` de
+la grille, sans souris système). Résultat : `ok: true`, 347 modules, 1002
+couches, 0 art manquant ; image de contrôle inspectée (toutes les lignes
+remplies, colonnes N1 à N20 visibles, cases alignées, aperçu ×3 correct).
 
 ![Atelier des modules](renders/modules/module-lab.png)
 
@@ -510,7 +513,7 @@ pivot et l'usage du rectangle dense, et les caches de texture et de métriques
 sont indexés par niveau. Les cinq tourelles partagent donc un seul mécanisme,
 et le niveau 3 n'a demandé aucune branche supplémentaire.
 
-- largeur visible **60 px** (échelle 0,04751), bouche à 45,75 px, arrière à
+- largeur visible **60 px** (échelle 0,04753), bouche à 45,75 px, arrière à
   −14,25 px, hauteur visible 29,2 px : la même empreinte que les niveaux 1 et
   2, avec une zone utile un peu plus étroite que celle du niveau 2
   (1263 × 615 contre 1312 × 638, x 97..1360, y 25..640) ;
@@ -539,10 +542,10 @@ Demande : « Je t'ai mis les tourelles 4 et 5 ». Les deux PNG
 `HD_TURRET_OVERRIDES` ; aucune branche nouvelle n'a été nécessaire.
 
 - niveau 4 : zone utile **1263 × 638** (x 65..1328, y 26..664), échelle
-  0,04751, pivot **x = 365**, bouche 45,75 px, arrière −14,25 px, hauteur
+  0,04753, pivot **x = 365**, bouche 45,75 px, arrière −14,25 px, hauteur
   visible 30,3 px (le carter est un peu plus haut que les autres) ;
 - niveau 5 : zone utile **1263 × 615** (x 65..1328, y 49..664), échelle
-  0,04751, pivot **x = 366**, bouche 45,70 px, arrière −14,30 px, hauteur
+  0,04753, pivot **x = 366**, bouche 45,70 px, arrière −14,30 px, hauteur
   visible 29,2 px ;
 - les deux PNG n'ont pas de pixel isolé ; le rectangle dense retrouve leurs
   bornes exactes, sans décalage. Les pivots sont choisis pour conserver
@@ -596,7 +599,7 @@ aux niveaux 1 à 10, même silhouette de pince que le niveau 1, niveau 11 =
 niveau 10, flamme séparée, ancrage tuyère, nez vert à droite, corps rouge,
 fond transparent, liseré vert aux niveaux 2 à 9 et or au niveau 10, tailles
 de module 30 × 8 à 30 × 9, roquette contenue dans le boîtier) ; `--verify-modules` **51 / 51** (347 modules,
-1002 couches, 0 art manquant) ; `--render-game` **30 captures, 0 échec**
+1005 couches, 0 art manquant) ; `--render-game` **30 captures, 0 échec**
 (nouvelles captures `weapon-rocket-level10.png`,
 `weapon-rocket-level10-flight.png` et `weapon-rocket-level7-flight.png`,
 écart golden 0,0000) ;
@@ -619,7 +622,7 @@ numpy/PIL, même principe que `tools/build_background_planets.py`).
   gauche, deux ou trois tons par élément, boulons carrés, rails à voyants
   carrés et liserés en L sur les bords extérieurs des blocs de coin.
 - **Corrections de l'analyse** : `base.png` et `baseniveau2..10.png` passent
-  de 1164×1130 / 970×970 (coins arrondis) à 1040×1000, rapport exact 52:50
+  de 1166×1130 / 970×970 (coins arrondis) à 1040×1000, rapport exact 52:50
   (52:50 × 20) ; l'ensemble des sources pèse environ 0,4 Mo au lieu de
   ~41 Mo. Le palier blanc des niveaux 6 à 10 (luminance du cadre
   190–203/255, ~90 % de la surface) est remplacé par de l'acier et du cyan
@@ -647,7 +650,7 @@ Contrôles : `--verify-game` **1001 / 1001** (châssis 1 à 10 conformes à leur
 source réduite à 156×150 avec mipmaps — niveau 1 `base.png` comparé pixel à
 pixel à sa source comme les niveaux 2 à 10 —, module fabriqué type 50
 niveau 37 = châssis 10, coque alien 1024×1024 réduite à 159×159) ;
-`--verify-modules` **51 / 51** (347 modules, 1002 couches, 0 art manquant, dont
+`--verify-modules` **51 / 51** (347 modules, 1005 couches, 0 art manquant, dont
 3 contrôles d'alignement du châssis sur le niveau du vaisseau, § 2.17) ;
 `--verify-hangar-ui` **395 / 395** ; `--verify-ship` **211 / 211** ;
 `--verify-screens` **541 / 541** ; `--verify-generators` **93 / 93** ;
@@ -713,6 +716,295 @@ parle de "cellule Module_base" au lieu de GA_cell). »
 
 ### 2.18 Refonte tactile, analyse du vaisseau et objectifs de carrière (19 décembre 2026)
 
-La refonte complète ajoute le pilotage tactile configurable et persisté (joystick libre, fixe ou dynamique, position, taille, opacité, sensibilité, gaucher, zone fixe 112 px, anneau et flèche de direction, mode effets réduits), la pause tactile à 8 réglages dont les vibrations facultatives, la migration de sauvegarde v1 → v2, le monitoring FPS/CPU/mémoire réservé aux builds de développement (F3), l'analyse du vaisseau dans le hangar (DPS, puissance, résistance, bouclier, vitesse, autonomie), les synergies réelles entre modules adjacents, l'aperçu avant/après au glisser-déposer, les animations d'installation et de démontage, les télégraphes des rayons du boss et le panneau CAREER GOALS de l'écran Records. Les 263 clés UI EN/FR/RU sont couvertes ; les suites passent à 15 suites et 4 418 contrôles (`--verify-game` 1035, `--verify-ship` 223, `--verify-hangar-ui` 415, `--verify-screens` 543, `--verify-enemies` 801). Les rendus `docs/renders/screens`, `docs/renders/game` (30 captures, 0 écart) et la comparaison 11/11 sont régénérés le 19 décembre 2026.
+La refonte complète ajoute le pilotage tactile configurable et persisté (joystick libre, fixe ou dynamique, position, taille, opacité, sensibilité, gaucher, zone fixe 112 px, anneau et flèche de direction, mode effets réduits), la pause tactile à 8 réglages dont les vibrations facultatives, la migration de sauvegarde v1 → v2, le monitoring FPS/CPU/mémoire réservé aux builds de développement (F3), l'analyse du vaisseau dans le hangar (DPS, puissance, résistance, bouclier, vitesse, autonomie), les synergies réelles entre modules adjacents, l'aperçu avant/après au glisser-déposer, les animations d'installation et de démontage, les télégraphes des rayons du boss et le panneau CAREER GOALS de l'écran Records. Les 263 clés UI EN/FR/RU sont couvertes ; les suites passent à 15 suites et 4 418 contrôles (`--verify-game` 1035, `--verify-ship` 223, `--verify-hangar-ui` 415, `--verify-screens` 559, `--verify-enemies` 801). Les rendus `docs/renders/screens`, `docs/renders/game` (30 captures, 0 écart) et la comparaison 11/11 sont régénérés le 19 décembre 2026.
+
+### 2.19 Environnements de niveau : astéroïdes, turbulence, gravité (19 décembre 2026)
+
+La passe ajoute trois environnements de niveau distincts, attribués de façon
+déterministe hors tutoriel (niveaux 0 à 2 neutres) en cycle strict
+astéroïdes → turbulence → gravité : 42, 42 et 41 niveaux, trois niveaux
+consécutifs toujours distincts. La Faille, les tests de boss isolés
+(`environments_enabled = false`) et les niveaux neutres gardent l'ancien
+comportement.
+
+- **Astéroïdes** : première annonce à 360 frames, puis 90 frames de télégraphe
+  (couloir pointillé et balise sur le bord d'entrée) et 480 frames d'attente
+  avant l'annonce suivante (cycle de 570 frames, première entrée à 450) ;
+  1–2 rochers de rayon 12–20 px (1 ou 2 PV, plafond 8) naissent hors du cadre
+  820 et des marges 20:9 puis traversent le terrain à 2,2–2,9 px/frame. Un impact retire `round(5 × intensité)` PV au
+  module touché ; un tir allié non laser/arc/rail détruit le rocher, les tirs
+  ennemis le traversent.
+- **Turbulence** : calme initial 240 frames puis 300, annonce de 90 frames avec
+  quatre flèches dans le sens de la rafale (8 directions), rafale de 180 frames
+  qui pousse le vaisseau de `direction × 0,0045 × intensité` par frame.
+- **Gravité** : deux puits alignés sur le centre du monde (rayon 230 px,
+  centres à 34 % et 68 % de la hauteur) attirent le vaisseau de
+  `0,005 × intensité` par frame dans leur rayon ; intensité bornée de 0,75 à
+  1,25 selon le niveau.
+- **Rendu et HUD mobiles** : aucun nouvel asset, aucun voile plein écran ;
+  `GameView` dessine polygones, arcs et lignes, les repères et télégraphes
+  restent visibles dans les profils faible, moyen et élevé (traînées de rafale
+  5/8/12, détails des rochers et anneaux au-dessus du profil faible). Le HUD
+  ajoute un badge coin haut gauche (icône, nom, état, alerte pulsée y compris
+  pendant une vague active) et une annonce centrée 240 frames ; le pointeur
+  d'objectif glisse sous le badge. Douze libellés EN/FR/RU rejoignent
+  `Data/ui_texts.json` (283 clés).
+- **Contrôles** : `--verify-game` passe à **1075 / 1075** (39 contrôles dédiés :
+  attribution, timings exacts, plafond, impact, tir allié/ennemi, départ hors
+  cadre 20:9, poussée, attraction (centre du puits compris), budget mobile,
+  libellés EN/FR/RU bornés) ; `--verify-screens`
+  reste à **559 / 559** en auditant le HUD des trois environnements et les
+  états calme/rafale/rochers actifs dans les trois langues ;
+  `python tools/check_counters.py` et `python tools/check_docs.py` passent
+  (15 suites, 4 829 contrôles).
+  Limites : aucun test sur appareil réel, aucune capture visuelle regardée dans
+  cette passe ; l'intensité et le ressenti ne sont pas validés par une session
+  humaine.
+
+### 2.20 Rôles d'ennemis télégraphiés et équilibrage (19 décembre 2026)
+
+La passe ajoute quatre rôles d'ennemis (`alien_fast`, `alien_tank`,
+`alien_ranged`, `alien_support`) qui remplacent une partie des aliens de leur
+taille, selon une assignation déterministe par taille et ordinal de spawn
+(`EnemyLevelConfig.role_for_spawn`) sans consommer le RNG AS3 des vagues. Le
+niveau 0 reste neutre ; le rapide apparaît dès le niveau 2, la distance dès le
+niveau 3, le résistant au niveau 5 et le soutien au niveau 6.
+
+- **Rapide** : PV ×0,8, vitesse ×1,45, ruée télégraphiée de 32 images puis
+  dash kamikaze de 22 images ; **résistant** : PV ×1,6, blindage 20 %,
+  vitesse ×0,65, coup lourd télégraphié de 42 images ; **à distance** : portée
+  150–280 px, visée télégraphiée de 42 images avant le tir homing ;
+  **soutien** : inoffensif, pulsation télégraphiée de 48 images, soin de 20 %
+  des PV maximaux dans 170 px, recharge 300 images.
+- **Rendu** : `GameView` dessine marqueurs, arcs de progression et lignes de
+  visée en primitives vectorielles, sans nouvel asset ; événements
+  `enemy_telegraph`, `enemy_heal` et `enemy_spawned.role`.
+- **Audit et matrice** : `--audit-levels` reste 128/128 (1 408 contrôles) et
+  ajoute `roleCounts`/`roleTotal` ; `tools/balance_matrix.py` ajoute les poids
+  0,15/0,70/0,25/0,35 au score de charge et une section Rôles (15 231 rapides,
+  1 446 résistants, 3 332 distances, 3 305 soutiens ; 127 niveaux avec au moins
+  un rôle, 75 avec les quatre), puis régénère `docs/BALANCE-MATRIX.md`,
+  `docs/balance-matrix.csv` et `docs/balance-matrix.json`.
+- **Contrôles** : `--verify-enemies` passe à **856 / 856** lors de cette
+  passe (46 contrôles dédiés : assignation, profils, télégraphes, dégâts,
+  soin, déterminisme, neutralité du niveau 0 et intégration aux vagues), puis
+  **881 / 881** après la phase 3, **890 / 890** après ses correctifs, **903 / 903** après la phase 4 ; `python tools/check_counters.py`,
+  `python tools/check_docs.py` et `python tools/check_visual_guard.py` passent
+  (15 suites, 4 829 contrôles à l'état courant ; instantané historique de la passe). Limites : aucun test sur appareil réel, aucune
+  capture visuelle regardée dans cette passe ; le ressenti et l'équilibre fin
+  ne sont pas validés par une session humaine.
+
+### 2.21 Correctifs et perfectionnement du 19 décembre 2026
+
+- **Audio** : pool de 16 voix globales, 3 voix par identifiant, vol de la plus
+  ancienne, arrêt ciblé et annulation des effets différés ; `--verify-audio`
+  123 contrôles.
+- **Sauvegardes** : export/import avec empreinte `GS3-SAVE-1:...` et somme de contrôle tronquée
+  SHA-256, décompression bornée, validation transactionnelle, écriture
+  atomique et `.bak` ; boutons Exporter/Importer et statut localisé dans les
+  réglages (329 clés UI EN/FR/RU) ; `--verify-ship` 272 contrôles,
+  `--verify-screens` 653.
+- **Cadrage mobile** : tests 21:9 ajoutés (écrans, partie, Faille, hangar,
+  zones sûres simulées) ; `--verify-game` 1085, `--verify-farm` 185,
+  `--verify-hangar-ui` 456.
+- **Licences et exports** : `apk2-work/*`, `space-arena-assets/*` et
+  `GalaxySiege3.exe` exclus des 5 presets ; outil
+  `tools/check_export_hygiene.py` ; dépôt public et assets commerciaux encore
+  présents dans `assets/` et l'historique, donc aucune version distribuable
+  100 % libre. Total courant : 15 suites, **4 829 contrôles**, 0 échec.
+
+### 2.22 Phase 3 — rôles renforcés et boss à paliers (19 décembre 2026)
+
+- **Rôles d'ennemis distincts** : fureur sous 50 % des PV pour le rapide, le
+  résistant et le tireur (vitesse ×1,25, cadence ×1,15, événement
+  `enemy_enraged`) ; zigzag du rapide et récupération exposée 24 images
+  (+25 % de dégâts subis) après une ruée manquée ; le tireur privilégie la
+  cible la plus éloignée encore à portée et change de côté après son tir ; le
+  soutien surcharge les alliés soignés (+15 % de vitesse et de cadence pendant
+  90 images, `apply_overcharge`).
+- **Boss à trois paliers** (`EnemyLevelConfig.BOSS_STAGES`) : `combat_stage`
+  1 assaut (> 66 %), 2 pression (≤ 66 %), 3 dernier souffle (≤ 33 %), sans
+  changer `BossController.phase` (0/2/3). Chaque palier déclenche 1/2/3 zones
+  télégraphiées (rayon 64/68/72 px, télégraphe 54/50/46 images, impact 18),
+  puis une vulnérabilité de 120/96/72 images : le cœur subit +50/+75/+100 % de
+  dégâts et faisceaux, rayons, parties et bras sont réellement figés
+  (`_pause_hazards()`). Rendu vectoriel (`GameView`) : pips de palier, halo
+  doré de vulnérabilité, zones de télégraphe et anneaux de progression.
+- **Récompense adaptée** : `rewardBonus = 4 + niveau/8 + 1 si ≥ 4 faisceaux +
+  1 si rayons`, plus 1 cristal par palier franchi (0 à 2), créditée une seule
+  fois avant `win()` (`claim_reward()`, `record_boss_reward()` gardé par
+  `boss_reward_recorded`) ; `bossBonus` et `bossStages` sont conservés dans le
+  rapport de combat et la récompense en attente. Bonus de base cumulé :
+  1 587 cristaux (maximum 21 par niveau) ; récompenses effectives garanties
+  cumulées : **12 972** cristaux contre **11 385** de base.
+- **Vérification** : audit des 128 niveaux **128/128**, **2 048 contrôles**
+  (`128 × 16`, 5 nouveaux par niveau : `rolesAssigned`, `bossPhases`,
+  `bossTelegraphs`, `bossVulnerability`, `bossRewards`), avec sonde
+  comportementale par niveau (franchissement réel des paliers 2 et 3, vague de
+  3 zones télégraphiées 46 images, impact, vulnérabilité 72 images avec
+  faisceaux/rayons/parties figés, reprise, victoire par projectile et
+  récompense de base + 2) et publication de `bossStageSpecs` dans
+  `levels.json` ; `--verify-enemies` **903 / 903** (+34 depuis la passe rôles,
+  dont 31 dédiés : 9 renforts, 16 paliers, 6 paliers 2 et 3), `--verify-game`
+  **1124 / 1124** (+2), total 15 suites **4 865 contrôles**, 0 échec ; matrice
+  régénérée (paliers lus dans `levels.json`, bonus de base cumulé 1 587
+  cristaux, maximum 21 par niveau, budget effectif 12 972 à cette passe).
+  Limites : lisibilité et tempo non jugés en main, aucun test sur appareil
+  réel.
+
+### 2.23 Historique économique et rééquilibrage (19 décembre 2026)
+
+- **Historique économique** : `ShipState` passe au schéma `saveVersion` 6
+  avec `economyHistory` (100 entrées glissantes `{seq, kind, currency,
+  amount, balance, detail}` pour `buy`, `sell`, `upgrade`, `craft`,
+  `reward`, `farm`, `daily`, `gather`, `loot` et les monnaies `crystal`,
+  `R`, `G`, `B` ; montants signés et solde après opération) ; migration
+  v5 → v6, crédits via `credit_crystals()`, rollback transactionnel par
+  `from_dict(before)`. L'écran records ajoute un bouton HISTORIQUE (masqué
+  tant que l'historique est vide, donc rendu par défaut inchangé) et un
+  panneau paginé de 7 entrées (totaux des gains par couleur, solde courant,
+  PRÉCÉDENT/SUIVANT, Échap/B pour fermer), avec 18 libellés EN/FR/RU (347
+  clés UI × 3 langues).
+- **Équilibrage** : supplément tardif `+max(0, (niveau - 63) // 4)` dans
+  `ProgressRules.level_reward` (+496 cristaux, niveaux 64 à 128 ; total des
+  récompenses de niveau 11 881, budget effectif **13 468** = base 11 385 +
+  supplément tardif 496 + bonus de boss 1 587) ; paliers cosmétiques du
+  vaisseau `[0, 0, 80, 140, 200, 270, 360, 470, 600, 750, 930]` soit
+  **3 800** cristaux (28,2 % du budget effectif, contre 5 250 = 40,5 %) ;
+  `ProgressRules.roll_award` corrigé (HEAL 56, CALL 57 et NUKE 55 sont
+  tirables, avec un seul `rng.g()`, une courbe étalée sur n² valeurs et le
+  biais vers les petites fortunes conservé). PLASMA et cabines 1 à 3
+  restent premium sans IAP. Le NUKE (55) passe aussi de maxLevel 2 à 3 (prix
+  600) : son niveau 3, prévu par le catalogue, devient récompensable ;
+  `credit_crystals()` refuse un type inconnu avant crédit et les séquences
+  relues sont normalisées.
+- **Vérification** : `--verify-ship` **310 / 310**, `--verify-progress`
+  **370 / 370**, `--verify-screens` **681 / 681**, `--verify-farm` **189 / 189**,
+  `--verify-crystal-return` **275 / 275**, `--verify-reward-recovery` **70 / 70**,
+  `--verify-game` **1124 / 1124**, `--audit-levels` **128/128** (2 048
+  contrôles), total 15 suites **5 021 contrôles**, 0 échec ; matrice
+  régénérée (aucune récompense hors plage, budget effectif 13 468). Limites :
+  pas de session jouée à la main ni de test Android réel.
+
+### 2.24 Atelier des modules : les 347 modules visibles d'un coup (20 décembre 2026)
+
+Demande : « Je veux voir tous les modules en même temps stp pour tous les
+inspecter graphiquement ». Le rendu `module-lab.png` n'affichait que N1 à N10
+(anomalie ANO-R41) : `CONTENT_MAX_WIDTH = 1240` plafonnait le contenu alors que
+la grille mesure 1568 px, et la fenêtre 820 × 480 de `modules.png` n'en montrait
+que quatre colonnes.
+
+- **Vue complète dans la scène** : `ModuleLab` calcule l'échelle d'ajustement
+  (`grid_scale_for`, `grid_fits`) pour que les 20 colonnes de niveaux et les
+  20 lignes de types tiennent dans la fenêtre sans défilement : 1:1 quand la
+  place suffit (rendu 2000 × 1700), réduite sinon (62 % en 1920 × 1080, 37 %
+  en 1280 × 720). Dans l'arbre, un second passage (`_fit_actual`) reprend
+  l'échelle sur la taille réelle du conteneur de défilement, donc sur la
+  hauteur mesurée du titre, du sous-titre et du rapport. La grille garde ses
+  coordonnées 1:1 pour le dessin, le survol et le clic ; seule une enveloppe
+  `GridWrap` est mise à l'échelle et le contenu se resserre autour de la
+  grille et de l'aperçu ×3, centré par les marges extensibles. Le libellé de
+  rapport affiche l'échelle (`grille 100 %`).
+- **Rendu et rapport** : `CONTENT_MAX_WIDTH` passe à 2000 px ; le rendu
+  2000 × 1700 montre les 20 colonnes N1 à N20 et les 20 types à l'échelle 1:1.
+  `report()` publie `gridColumns` (20), `gridRows` (20), `gridScale` (1.0) et
+  `gridVisible`, et n'est vert que si la grille entière tient dans la zone
+  réelle de défilement, sans barre de défilement.
+- **Contrôles** : `--verify-modules` **59 / 59** (cas « vue complète », 8
+  contrôles : grille 20 × 20, échelle 1:1 et colonnes visibles au rendu
+  2000 × 1700, ajustement sans défilement en 1920 × 1080, 1280 × 720 et
+  820 × 480, mise à l'échelle appliquée à la grille, rapport vert).
+- **Rendus et documentation** : `--render-modules=docs/renders/modules`
+  régénéré (`module-lab.png`, 2000 × 1700 ; rapport avec `gridVisible: true`),
+  aperçus carburant régénérés (`scenes/fuel_preview_capture.tscn`),
+  `docs/renders/screens/modules.png` régénéré ; ANO-R41 marquée résolue ;
+  compteurs mis à jour (15 suites, 5 021 contrôles).
+
+### 2.25 Grappins 2-3 : aucune flamme au repos (20 décembre 2026)
+
+Demande : « Les drônes qui sont les grabbers de niveau 2 et 3 ne doivent pas
+avoir de flammes à l'arrêt ».
+
+- **Couches statiques sans flamme** : `HangarAssets._add_grabber` ne crée plus
+  de couche `grabber_flame` pour les drones 2-3 ; les couches ne contiennent
+  que le ou les drones (un au niveau 2, deux au niveau 3), soit 1002 couches
+  au lieu de 1005. `HangarAssets.draw_layers` n'a plus de paramètre
+  `flame_frame` ni d'animation de flamme ; hangar, boutique, atelier et lab
+  dessinent donc les drones au repos sans flamme. `grabber_flame_offset`,
+  `grabber_flame_layer_pose`, les clés `grabber_flame`/`flame_phase` et
+  `GameView.PLAN_FLAME` sont supprimés.
+- **Flamme en vol seulement** : `GameView._draw_grabber_flame` reste appelée
+  par `_draw_grabbers` pour les niveaux 2-3, uniquement quand l'entrée du
+  drone n'est plus `idle` (sortie, transport, retour) ; `_draw_module` ne
+  dessine plus de flamme au repos. Le halo bleu passe par `_draw_flame_glow`
+  pour rester testable sans rendu.
+- **Contrôles** : `--verify-game` **1162 / 1162** (nouveau contrôle « drones
+  2-3 : aucune flamme au repos, flamme en vol » : niveaux 2 et 3, 0 dessin au
+  repos, une flamme et un drone dessinés par drone en vol ; couches statiques
+  sans flamme et `draw_layers` sans flamme pour les niveaux 1 à 10),
+  `--verify-modules` **59 / 59** (347 modules,
+  1002 couches, 0 art manquant). Total 15 suites **5 021 contrôles**, 0 échec.
+- **Rendus et documentation** : `docs/renders/modules/module-lab.png` et
+  `module-lab-report.json` régénérés (ligne GRABBER N2/N3 sans flamme, 1002
+  couches), aperçus carburant régénérés, planche de contrôle
+  `docs/renders/game/grabber-drones-2-3.png` refaite (repos sans flamme,
+  cristal tenu avec flamme) ; `docs/MODULE-TABLE.md`, `docs/audit/VISUAL.md`
+  et `tools/compute_module_stats.py` mis à jour. `docs/renders/screens/modules.png`
+    est identique au pixel près (grille trop réduite pour montrer la flamme).
+
+### 2.26 Tourelles 60/61/62 redessinées : Railgun, Scatter Cannon, Tesla Coil (20 décembre 2026)
+
+Demande : « RailGun Scatter Canon Et Testla Coil que tu as généré sont très
+moches, applique toi », puis « C'est une vue de haut qu'il faut, pas une vue de
+côté ».
+
+- **Neuf PNG remplacés** : `assets/sprites/railgun_tier{1,2,3}.png`,
+  `scatter_tier{1,2,3}.png` et `tesla_tier{1,2,3}.png` (512 px de large, 211 à
+  305 px de haut, 1 070 Kio au total) sont régénérés en **vue de dessus**
+  (orthographique, canon vers la droite) avec le modèle d'image Gemini via
+  l'outil de génération d'images, sur fond vert chroma retiré localement
+  (détourage alpha, désaturation du vert, réduction LANCZOS). Rendu cel-shaded
+  à contour sombre épais, blindage à dégradés, rivets et lueurs internes,
+  dans le style des tourelles HD fournies (`laser6..10.png`, `riffle5.png`).
+  Chaque famille a trois paliers de plus en plus lourds (niveaux 1-7, 8-14,
+  15-20) :
+  - Railgun : coque blindée bleu acier, optique cyan ronde, double rail à
+    canal d'énergie cyan et nœuds en losange, colliers de renfort ; palier 2 :
+    seconde optique à l'arrière ; palier 3 : lunette et colliers dorés,
+    second cœur cyan arrière ;
+  - Scatter Cannon : coque d'acier sombre à plaques orange, cœur-fourneau
+    orange derrière une grille, bande de danger, barillet arrière à cartouches,
+    canons parallèles à bouches évasées et évents orange : deux, trois puis
+    quatre canons ; bagues et plaques dorées au palier 3 ;
+  - Tesla Coil : coque indigo et violette, optique violette, bobines de cuivre,
+    condensateurs arrière, diapason à pointes cuivrées ou dorées autour d'un
+    orbe violet avec arcs électriques cyan-blanc ; palier 2 : deux
+    condensateurs et prises plus larges ; palier 3 : ornements dorés, second
+    condensateur et orbe agrandi.
+- **Provenance et géométrie** : art original généré par IA, aucun pixel des APK
+  n'est réutilisé ; la chaîne est archivée dans
+  `tools/postprocess_extension_turrets.py` (prompts des neuf rendus Gemini,
+  détourage chroma, désaturation du vert, recadrage 512 px et hauteurs cibles ;
+  sortie dans `assets/sprites/` depuis les rendus bruts `td_*.png`). L'ancien
+  générateur procédural `tools/build_extension_turrets.py` est supprimé. La
+  géométrie reste calculée sur les pixels opaques
+  (`HangarAssets._hd_turret_metrics`) : 60 px de large, bouche à 46 px du pivot,
+  hauteur visible 23,6 à 31,1 px.
+- **Contrôles** : `--verify-game` **1162 / 1162** (le contrôle existant
+  « tourelles 60/61/62 : bouche 46 px, largeur 60 px, hauteur 22-34 px »
+  vérifie aussi la hauteur visible, sans nouveau contrôle), `--verify-modules`
+  **59 / 59** (347 modules, 1002 couches, 0 art manquant).
+- **Rendus et documentation** : `docs/renders/modules/module-lab.png` et
+  `module-lab-report.json` régénérés (2000 × 1700 ; lignes RAILGUN, SCATTER
+  CANNON et TESLA COIL du niveau 1 à 20) ; `docs/renders/hangar/hangar-catalogue.png`
+  régénéré (les autres rendus du hangar et leurs rapports restent en l'état) ;
+  `docs/renders/game/level30-catalog.png` et sa baseline régénérés (seule
+  capture de jeu recopiée ; écart pixel 0,66 % avant mise à jour de la
+  baseline) ; `docs/ASSET-INVENTORY.md` (dimensions des 9 PNG),
+  `docs/audit/VISUAL.md` §1.3, `docs/TECHNICAL.md` et
+  `docs/ART-INSPIRATION-APK.md` mis à jour ; `docs/APP-WEIGHT-REPORT.md`
+  régénéré.
+
+
 
 

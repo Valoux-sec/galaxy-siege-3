@@ -39,6 +39,7 @@ var render_generators := false
 var generator_output := "docs/renders/generators"
 var verify_generators := false
 var audit_levels := false
+var balance_sim := false
 var hangar := false
 var hangar_demo := false
 var verify_ship := false
@@ -165,6 +166,8 @@ func _parse_args(args: PackedStringArray) -> void:
 			verify_generators = true
 		elif arg == "--audit-levels":
 			audit_levels = true
+		elif arg == "--balance-sim":
+			balance_sim = true
 		elif arg.begins_with("--render-generators"):
 			render_generators = true
 			var parts := arg.split("=", true, 1)
@@ -310,7 +313,8 @@ func _parse_args(args: PackedStringArray) -> void:
 		or verify_hangar_ui or verify_map_nav or verify_crystal_return
 		or verify_reward_recovery or verify_user_path or verify_game or verify_enemies
 		or verify_progress or verify_audio or verify_screens
-		or verify_modules or verify_ui_geometry or audit_levels or bench_farm)
+		or verify_modules or verify_ui_geometry or audit_levels or balance_sim or bench_farm
+		or not capture_ui.is_empty())
 	fixed_language = (test_mode or render_all or render_hangar or render_screens
 		or render_game or render_modules or render_generators or render_enemies
 		or render_progress or generator_lab or module_lab or hangar_demo
@@ -340,49 +344,86 @@ func report_path(relative: String) -> String:
 ## (fond du hangar, fond d'accueil) recrée une ImageTexture à chaque appel, ce
 ## qui fige un changement d'écran. Le cache garde la texture prête.
 var _texture_cache: Dictionary = {}
+## Le générateur d'apparences peut charger des images sur son thread pendant
+## que le rendu principal utilise ce cache : toute lecture/écriture passe par
+## ce verrou (les chargements eux-mêmes restent hors verrou).
+var _texture_cache_mutex := Mutex.new()
 
 
 func load_texture(path: String) -> Texture2D:
 	## Charge une texture importée, y compris depuis un PCK/APK. Le chemin
 	## source est remappé vers la texture importée par Godot. Les appels
 	## suivants réutilisent la texture du cache.
+	_texture_cache_mutex.lock()
 	if _texture_cache.has(path):
-		return _texture_cache[path] as Texture2D
+		var cached := _texture_cache[path] as Texture2D
+		_texture_cache_mutex.unlock()
+		return cached
+	_texture_cache_mutex.unlock()
 	if not ResourceLoader.exists(path):
 		return null
 	var texture := load(path) as Texture2D
 	if texture != null:
-		_texture_cache[path] = texture
+		_texture_cache_mutex.lock()
+		if _texture_cache.has(path):
+			texture = _texture_cache[path] as Texture2D
+		else:
+			_texture_cache[path] = texture
+		_texture_cache_mutex.unlock()
 	return texture
 
 
-## Cache à une entrée pour les grands fonds mipmappés : un seul décor est
-## affiché à la fois (accueil, hangar ou Faille), donc garder les deux textures
-## 4K en mémoire sur Android ferait ~100 Mo de VRAM inutiles. La texture reste
-## référencée par l'écran tant qu'il vit.
+## Cache LRU des grands fonds mipmappés. Sur bureau, deux entrées gardent
+## l'accueil et le hangar/Faille prêts pour les allers-retours : sans cela,
+## chaque retour recalculait 90 à 130 ms de mipmaps et d'envoi GPU. Sur mobile,
+## une seule entrée suffit et borne la VRAM (~100 Mo pour deux textures 4K).
+## La texture reste aussi référencée par l'écran tant qu'il vit.
+const MIPMAPPED_CACHE_LIMIT_DESKTOP := 2
+const MIPMAPPED_CACHE_LIMIT_MOBILE := 1
 var _mipmapped_cache: Dictionary = {}
+
+
+func mipmapped_cache_limit() -> int:
+	return MIPMAPPED_CACHE_LIMIT_DESKTOP if OS.has_feature("pc") \
+		else MIPMAPPED_CACHE_LIMIT_MOBILE
 
 
 func load_mipmapped_texture(path: String) -> Texture2D:
 	## Texture HD avec mipmaps générées sans dépendre du réglage d'import (non
 	## versionné) : les grands fonds réduits en 1080p/4K restent nets et sans
-	## scintillement.
+	## scintillement. Le cache est un LRU : une entrée retrouvée repasse en fin
+	## d'ordre, et la plus ancienne sort au-delà de la limite.
 	if _mipmapped_cache.has(path):
-		return _mipmapped_cache[path] as Texture2D
-	if not ResourceLoader.exists(path):
-		return null
-	var source := load(path) as Texture2D
-	if source == null:
-		return null
-	var image := source.get_image()
+		var cached := _mipmapped_cache[path] as Texture2D
+		_mipmapped_cache.erase(path)
+		_mipmapped_cache[path] = cached
+		return cached
+	var image: Image = null
+	# En développement, décoder directement le WebP/PNG source évite le
+	# détour par la texture importée (138 ms mesurés sur le fond 4K contre
+	# 80 ms). Dans un export, le fichier source n'est pas dans le PCK et on
+	# retombe sur la texture importée.
+	var absolute := absolute_path(path)
+	if FileAccess.file_exists(absolute):
+		image = Image.load_from_file(absolute)
 	if image == null or image.is_empty():
-		return source
+		if not ResourceLoader.exists(path):
+			return null
+		var source := load(path) as Texture2D
+		if source == null:
+			return null
+		image = source.get_image()
+	if image == null or image.is_empty():
+		return load(path) as Texture2D if ResourceLoader.exists(path) else null
 	if image.is_compressed():
 		image.decompress()
 	if not image.has_mipmaps():
 		image.generate_mipmaps()
 	var texture := ImageTexture.create_from_image(image)
-	_mipmapped_cache.clear()
+	var limit := mipmapped_cache_limit()
+	while _mipmapped_cache.size() >= limit:
+		var oldest: Variant = _mipmapped_cache.keys()[0]
+		_mipmapped_cache.erase(oldest)
 	_mipmapped_cache[path] = texture
 	return texture
 

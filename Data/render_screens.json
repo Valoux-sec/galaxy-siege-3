@@ -1,32 +1,32 @@
 {
   "knownDifferences": {
     "hangar": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis. Résumé chiffré du vaisseau (DPS, puissance, résistance, bouclier, vitesse, autonomie) ajouté le 19 décembre 2026 ; la référence garde la fiche sans résumé.",
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis. Résumé chiffré du vaisseau (DPS, puissance, résistance, bouclier, vitesse, autonomie) et bouton CONFIGS ajouté le 19 décembre 2026 ; la référence garde la fiche sans résumé et l'espace libre vide.",
       "maxMeanAbs": 4.4,
       "maxPctOver16": 6.5
     },
     "shop": {
-      "reason": "Panneau d'information du module rétréci et VENDRE décalé pour ne plus se recouvrir, inventaire collé à gauche, grille et rangée d'information centrées (24 cases, aide et flèches de défilement) et bouton « restaurer les achats » masqué (demande du 18 décembre 2026) ; planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde l'ancien HUD, le bouton vert du SWF, l'inventaire à 20 cases sans aide et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis.",
+      "reason": "Panneau d'information du module rétréci et VENDRE décalé pour ne plus se recouvrir, inventaire collé à gauche, grille et rangée d'information centrées (24 cases, aide et flèches de défilement) et bouton « restaurer les achats » masqué (demande du 18 décembre 2026) ; planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde l'ancien HUD, le bouton vert du SWF, l'inventaire à 20 cases sans aide et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis.",
       "maxMeanAbs": 10.1,
       "maxPctOver16": 18.2
     },
     "settings": {
-      "reason": "Bouton langue FR encadré dans le style des autres boutons et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence n'a pas ce bouton et garde les anciennes planètes de fond du SWF.",
-      "maxMeanAbs": 4.4,
-      "maxPctOver16": 10.9
+      "reason": "Bouton langue FR encadré dans le style des autres boutons et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; boutons Exporter/Importer la sauvegarde ajoutés sous la rangée le 19 décembre 2026 ; la référence n'a ni ces boutons ni le bouton langue et garde les anciennes planètes de fond du SWF.",
+      "maxMeanAbs": 5.6,
+      "maxPctOver16": 13.5
     },
     "craft": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF.",
-      "maxMeanAbs": 4.2,
-      "maxPctOver16": 9.7
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF.",
+      "maxMeanAbs": 4.8,
+      "maxPctOver16": 10.0
     },
     "recordsRoom": {
-      "reason": "Boutons verts du classement et lecteur inertes masqués, croix de fermeture active et bouton retour encadré lisible (demande du 18 décembre 2026) ; la référence garde les boutons et le petit libellé du SWF.",
-      "maxMeanAbs": 12.0,
-      "maxPctOver16": 11.0
+      "reason": "Boutons verts du classement et lecteur inertes masqués, croix de fermeture active et bouton retour encadré lisible (demande du 18 décembre 2026) ; deux lignes de records de combat ajoutées le 19 décembre 2026 (dégâts, précision, records par niveau) ; la référence garde les boutons, le petit libellé du SWF et aucun record de combat.",
+      "maxMeanAbs": 12.5,
+      "maxPctOver16": 11.5
     },
     "trophyRoom": {
-      "reason": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF. Nébuleuses et animations d'arrière-plan du 18 décembre 2026 ; la référence garde le décor statique.",
+      "reason": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF. Nébuleuses et animations d'arrière-plan du 18 décembre 2026 ; la référence garde le décor statique.",
       "maxMeanAbs": 4.2,
       "maxPctOver16": 8.8
     },
@@ -36,19 +36,19 @@
       "maxPctOver16": 0.35
     },
     "mapScene": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations (demande du 18 décembre 2026) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF. Nébuleuses dérivantes, étoiles scintillantes et étoiles filantes animées le 18 décembre 2026 ; la référence garde une carte statique.",
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF. Nébuleuses dérivantes, étoiles scintillantes et étoiles filantes animées le 18 décembre 2026 ; la référence garde une carte statique. Planètes de carte (Pic_mapStar) régénérées par IA le 19 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les anciennes planètes à plat.",
       "maxMeanAbs": 17.5,
       "maxPctOver16": 90.0
     },
     "details": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF.",
-      "maxMeanAbs": 0.25,
-      "maxPctOver16": 0.35
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF. Planète principale et petite planète (Pic_mapStar) régénérées par IA le 19 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les anciennes planètes à plat.",
+      "maxMeanAbs": 4.4,
+      "maxPctOver16": 8.7
     },
     "level1": {
-      "reason": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) et planètes de fond redessinées sur une base commune en 3 palettes et variations avec teinte aléatoire retirée (demande du 18 décembre 2026) et terrain de jeu lissé (contours organiques continus, coins arrondis et lobes fondus dans les bords du mur) le 18 décembre 2026 ; la référence garde le HUD et les anciens bords du terrain à coins à 90° et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis. Aurore, météores, poussière et braises de propulsion animées le 18 décembre 2026, HUD et cadrage mobile finalisés ; la référence garde le niveau d'origine.",
-      "maxMeanAbs": 47.0,
-      "maxPctOver16": 43.0
+      "reason": "HUD reconstruit à coins vifs et mise en page 20:9 (écart antérieur au 17 décembre 2026) et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) avec teinte aléatoire retirée et terrain de jeu lissé (contours organiques continus, coins arrondis et lobes fondus dans les bords du mur) le 18 décembre 2026 ; la référence garde le HUD et les anciens bords du terrain à coins à 90° et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis. Aurore, météores, poussière et braises de propulsion animées le 18 décembre 2026, HUD et cadrage mobile finalisés ; la référence garde le niveau d'origine.",
+      "maxMeanAbs": 49.5,
+      "maxPctOver16": 44.0
     },
     "mainMenu": {
       "reason": "Boutons du menu redessinés en panneaux sombres à coins vifs avec icônes vectorielles, anciens boutons rouges de la scène masqués (demande du 18 décembre 2026) ; bouton « Plus de jeux » retiré du menu avec son icône d'origine et vaisseau d'origine (animation 170) masqué car déjà présent dans le fond fourni (demande du 18 décembre 2026) ; la référence conservée garde les anciens boutons rouges, ce bouton, l'ancien style et l'ancien vaisseau de la scène.",

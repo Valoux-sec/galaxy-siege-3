@@ -1,12 +1,14 @@
 extends Node
-## Rendu hors écran de l'atelier des modules : une image de toutes les lignes
-## (20 types × niveaux) et un rapport JSON qui vérifie la présence de l'art.
+## Rendu hors écran de l'atelier des modules : une image de toute la grille
+## (20 types × 20 niveaux, colonnes N11 à N20 comprises) et un rapport JSON
+## qui vérifie la présence de l'art et la vue complète.
 ##
 ## Lancer :
 ##   godot --path . -- --render-modules=docs/renders/modules
 ##
 ## Le SubViewport est plus grand que la fenêtre (2000 × 1700) pour que la
-## grille entière tienne dans l'image ; aucun état utilisateur n'est lu ni écrit.
+## grille entière tienne dans l'image à l'échelle 1:1 (1568 × 1436 px, plus
+## l'aperçu 340 px) ; aucun état utilisateur n'est lu ni écrit.
 ## En `--headless` il n'y a pas de renderer : le rapport est écrit, l'image
 ## est sautée.
 

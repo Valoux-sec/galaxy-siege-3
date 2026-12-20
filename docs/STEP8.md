@@ -332,7 +332,7 @@ faire avant une diffusion grand public.
 | Retour Android pouvant être traité deux fois | debounce de 250 ms |
 | Pause/reprise Android | sauvegarde de l'écran puis pause de l'arbre, reprise au retour |
 | Démarrage dans le viewer au lieu du jeu | démarrage normal sur le hangar ; viewer conservé via `--viewer`/`--scene=` |
-| Icône Godot par défaut | icônes dérivées de l'icône originale, icône native Windows |
+| Icône Godot par défaut | icônes Reborn générées par IA, icône native Windows |
 
 ## 9. Reproduction des exports
 
@@ -357,9 +357,10 @@ python tools/build_export_icons.py
 ```
 
 Le premier script copie les 766 PNG et la police depuis `apk-work/` ; le
-second génère les icônes Windows et Android depuis
-`apk-work/apk/assets/icons/icon_200.png`. Les fichiers d'origine ne sont
-jamais modifiés.
+second génère les icônes Windows et Android depuis l'icône originale générée
+par IA `docs/art-sources/icon_reborn_1024.png` (voir
+`docs/ART-INSPIRATION-APK.md`). Les fichiers d'origine ne sont jamais
+modifiés.
 
 ### 9.3 Signature Android
 

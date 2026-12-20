@@ -68,6 +68,7 @@ func setup(state_ref: ShipState) -> void:
 	_particles.clear()
 	active = state != null and not state.containers.is_empty()
 	phase = PHASE_CLOSED
+	Audio.set_modal(active)
 	visible = active
 	set_process(active)
 	_ensure_button()
@@ -320,9 +321,16 @@ func _continue() -> void:
 		_close()
 
 
+func _exit_tree() -> void:
+	if active:
+		Audio.set_modal(false)
+
+
 func _close() -> void:
 	if phase == PHASE_CLOSED and state != null and not state.containers.is_empty():
 		return
+	if active:
+		Audio.set_modal(false)
 	active = false
 	phase = PHASE_CLOSED
 	_particles.clear()

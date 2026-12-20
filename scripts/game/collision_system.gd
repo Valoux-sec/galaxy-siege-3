@@ -111,6 +111,8 @@ static func apply_projectile_damage(projectile, target: CombatTarget, effects: A
 	var applied := target.take_damage(int(projectile.damage))
 	if applied <= 0:
 		return false
+	projectile.last_hit_target = target.id
+	projectile.last_hit_damage = applied
 	if target.has_method("apply_impact"):
 		target.apply_impact(projectile.velocity / 3.0)
 	effects.append(GameEffect.create_hit(target.position, int(projectile.damage),

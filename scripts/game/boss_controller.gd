@@ -8,8 +8,14 @@ extends RefCounted
 ##   ici dans la phase 0 pour conserver le comportement observé ;
 ##   2 active (`started == 2`) ;
 ##   3 destruction (`AlienHeart.onDie`).
-## Il n'existe pas de phase « enragée » inventée : la cadence du cœur dépend
-## seulement de `currentHP / HP` via `beamFrequ = ratio² * 200 + 10`.
+## La cadence du cœur d'origine dépend de `currentHP / HP` via
+## `beamFrequ = ratio² * 200 + 10`. La phase 3 ajoute, par-dessus les états
+## AS3 ci-dessus, trois paliers de combat (`combat_stage`) : assaut (> 66 %),
+## pression (≤ 66 %), dernier souffle (≤ 33 %). Chaque palier lance des
+## attaques de zone télégraphiées, puis ouvre une fenêtre de vulnérabilité où
+## faisceaux, parties, rayons et bras sont suspendus et le cœur subit des
+## dégâts accrus. La récompense de boss gagne un palier par phase franchie.
+## Les seuils, télégraphes et bonus sont dans `EnemyLevelConfig.BOSS_STAGES`.
 ##
 ## Les faisceaux, rayons et bras reprennent les classes AlienBeamer,
 ## AlienBaseRay et AlieBaseTaker. Leurs trajectoires exactes viennent des
@@ -35,6 +41,10 @@ const BEAM_HIT_PADDING := 6.0
 ## Un faisceau ne blesse qu'un module à la fois et ne mitraille pas : le
 ## joueur garde le temps de sortir du laser.
 const BEAM_HIT_COOLDOWN := 36
+## Délai avant la première attaque de zone d'un boss fraîchement activé.
+const STRIKE_INITIAL_DELAY := 180
+## Délai raccourci après un changement de palier pour annoncer le nouveau kit.
+const STAGE_CHANGE_STRIKE_DELAY := 60
 
 var config: EnemyLevelConfig = null
 var heart: ObjectiveTarget = null
@@ -51,6 +61,17 @@ var heart_delay := 0
 var beam_phase := 0
 var parts_frame2 := 0
 var last_heart_hp := 25
+## Palier de combat 1..3 (indépendant de `phase` : 0 dormant, 2 actif, 3
+## détruit) et fenêtre de vulnérabilité courante.
+var combat_stage := 1
+var stage_reached := 1
+var vulnerability_frames := 0
+var vulnerability_total := 0
+var vulnerability_bonus := 0.0
+var strikes: Array = []
+var strike_cooldown := STRIKE_INITIAL_DELAY
+var strike_sequence := 0
+var reward_claimed := false
 
 var beams: Array = []
 ## Dernier impact de faisceau par cible (module ou bouclier) : comme le
@@ -95,6 +116,16 @@ func setup(config_value: EnemyLevelConfig, heart_target: ObjectiveTarget) -> voi
 	beam_phase = 0
 	parts_frame2 = 0
 	last_heart_hp = heart.hp
+	combat_stage = 1
+	stage_reached = 1
+	vulnerability_frames = 0
+	vulnerability_total = 0
+	vulnerability_bonus = 0.0
+	strikes.clear()
+	strike_cooldown = STRIKE_INITIAL_DELAY
+	strike_sequence = 0
+	reward_claimed = false
+	heart.damage_taken_scale = 1.0
 	beams.clear()
 	beam_target_cooldowns.clear()
 	rays.clear()
@@ -115,6 +146,8 @@ func setup(config_value: EnemyLevelConfig, heart_target: ObjectiveTarget) -> voi
 		part.setup_part(profile, heart.position + offset, level_number)
 		part.offset = offset
 		part.max_hp = int(entry.get("hp", part.max_hp))
+		if absf(float(config.boss_hp_scale) - 1.0) > 0.001:
+			part.max_hp = maxi(1, int(ceil(float(part.max_hp) * float(config.boss_hp_scale))))
 		part.hp = part.max_hp
 		parts.append(part)
 
@@ -159,9 +192,23 @@ func update(frame: int, context: Dictionary) -> void:
 	ship_rotation = float(context.get("ship_rotation", 0.0))
 	ship_position = context.get("ship_position", Vector2.ZERO)
 	drag_callback = context.get("drag_ship", Callable())
+	_update_stage(frame, ratio)
+	_update_vulnerability(frame)
+	_update_strikes(frame)
+	if is_vulnerable():
+		# Fenêtre de vulnérabilité : la base est exposée, ses armes sont
+		# réellement figées (orbite, délais, rayons et pince ne progressent
+		# pas) mais restent visibles, et le cœur encaisse davantage.
+		_pause_hazards()
+		_update_paused_parts()
+		return
+	if strikes.is_empty():
+		strike_cooldown = maxi(0, strike_cooldown - 1)
+		if strike_cooldown <= 0:
+			_launch_strike_wave(frame)
 	_update_parts(frame, context)
-	_update_beams(frame)
-	_update_rays(frame)
+	_update_beams(frame, true)
+	_update_rays(frame, true)
 	_update_taker(frame)
 
 
@@ -179,6 +226,7 @@ func release() -> void:
 	beams.clear()
 	beam_target_cooldowns.clear()
 	rays.clear()
+	strikes.clear()
 	taker.clear()
 	events.clear()
 	attack_events.clear()
@@ -207,11 +255,14 @@ func activate(frame: int) -> void:
 		value.activate()
 		value.current_attack_delay = int(rng.rnd() * float(maxi(1, value.delay)))
 	_build_hazards()
-	events.append({
+	var activation := {
 		"type": "boss_activated", "frame": frame,
 		"parts": parts.size(), "interior": plan.get("interior", ""),
-	})
-	attack_events.append({"type": "boss_activated", "frame": frame})
+		"combatStage": combat_stage, "stageName": stage_name(),
+		"stageCount": stage_plans().size(),
+	}
+	events.append(activation.duplicate(true))
+	attack_events.append(activation)
 	audio_events.append({"id": _activate_sound_id(), "volume": 1.0})
 
 
@@ -322,6 +373,7 @@ func _build_hazards() -> void:
 			"phase": phase,
 			"speed": sway_speed,
 			"length": BEAM_LENGTH,
+			"paused": false,
 			# Grâce à l'apparition : le temps de voir le faisceau et de sortir.
 			"damageDelay": BEAM_HIT_COOLDOWN,
 		})
@@ -336,6 +388,7 @@ func _build_hazards() -> void:
 			"firing": false,
 			"length": 440.0,
 			"dark": false,
+			"paused": false,
 		})
 	if bool(plan.get("taker", false)):
 		# AlieBaseTaker : la pince oscille autour de la bouche de la base
@@ -365,10 +418,11 @@ func _tick_beam_target_cooldowns() -> void:
 			beam_target_cooldowns[target_id] = remaining
 
 
-func _update_beams(frame: int) -> void:
+func _update_beams(frame: int, allow_damage: bool = true) -> void:
 	_tick_beam_target_cooldowns()
 	for value in beams:
 		var beam := value as Dictionary
+		beam["paused"] = not allow_damage
 		var phase := float(beam.get("phase", 0.0)) + float(beam.get("speed", 0.0))
 		beam["phase"] = phase
 		var orbit_angle := float(beam.get("baseAngle", 0.0)) \
@@ -382,6 +436,8 @@ func _update_beams(frame: int) -> void:
 		var blocker := _shield_blocking(mount, endpoint)
 		var end := blocker.get("point", endpoint) as Vector2
 		beam["end"] = end
+		if not allow_damage:
+			continue
 		var delay := int(beam.get("damageDelay", 0))
 		if delay > 0:
 			delay -= 1
@@ -418,9 +474,10 @@ func _update_beams(frame: int) -> void:
 		audio_events.append({"id": _beam_sound_id(), "volume": hit_volume})
 
 
-func _update_rays(frame: int) -> void:
+func _update_rays(frame: int, allow_damage: bool = true) -> void:
 	for value in rays:
 		var ray := value as Dictionary
+		ray["paused"] = not allow_damage
 		var delay := int(ray.get("delay", 30))
 		var cw := float(ray.get("cw", 0.0))
 		if delay > 0:
@@ -459,7 +516,7 @@ func _update_rays(frame: int) -> void:
 			ray["cw"] = cw
 			ray["firing"] = cw > 0.0
 			var cadence := delay & 0x0F
-			if cadence == 2:
+			if cadence == 2 and allow_damage:
 				if not blocker.is_empty():
 					# Le champ arrête le rayon : le bouclier encaisse à la place.
 					_hit_shield(start, blocker, amount, frame, "ray_hit")
@@ -469,7 +526,7 @@ func _update_rays(frame: int) -> void:
 					attack_events.append({
 						"type": "ray_hit", "frame": frame,
 						"target": hit_target.module_id})
-			if cadence == 1:
+			if cadence == 1 and allow_damage:
 				audio_events.append({"id": 28,
 					"volume": clampf(cw, 0.0, 1.0)})
 			delay += 1
@@ -687,6 +744,12 @@ func _defeat() -> void:
 	defeated = true
 	phase = 3
 	camera_locked = true
+	if heart != null:
+		heart.damage_taken_scale = 1.0
+	vulnerability_frames = 0
+	vulnerability_total = 0
+	vulnerability_bonus = 0.0
+	strikes.clear()
 	beams.clear()
 	rays.clear()
 	taker = {}
@@ -707,8 +770,12 @@ func _defeat() -> void:
 	events.append({
 		"type": "boss_destroyed", "parts": parts.size(),
 		"position": [heart.position.x, heart.position.y],
+		"stage": combat_stage, "stages": stage_reached,
+		"rewardBonus": reward_bonus_total(),
 	})
-	attack_events.append({"type": "boss_destroyed", "frame": -1})
+	attack_events.append({"type": "boss_destroyed", "frame": -1,
+		"stage": combat_stage, "stages": stage_reached,
+		"rewardBonus": reward_bonus_total()})
 	audio_events.append({"id": 51, "volume": 1.0})
 
 
@@ -741,6 +808,58 @@ func phase_name() -> String:
 	return "unknown"
 
 
+func stage_plans() -> Array:
+	var raw: Variant = plan.get("stages", [])
+	if typeof(raw) == TYPE_ARRAY and not (raw as Array).is_empty():
+		return raw as Array
+	return EnemyLevelConfig.BOSS_STAGES
+
+
+func stage_plan_for(stage: int) -> Dictionary:
+	for value in stage_plans():
+		var entry := value as Dictionary
+		if int(entry.get("stage", 0)) == stage:
+			return entry
+	return {}
+
+
+func stage_name() -> String:
+	var entry := stage_plan_for(combat_stage)
+	if entry.is_empty():
+		return "assaut"
+	return str(entry.get("name", "assaut"))
+
+
+func is_vulnerable() -> bool:
+	return vulnerability_frames > 0 and phase == 2
+
+
+func vulnerability_ratio() -> float:
+	if vulnerability_total <= 0:
+		return 0.0
+	return clampf(float(vulnerability_frames) / float(vulnerability_total), 0.0, 1.0)
+
+
+func reward_base() -> int:
+	return maxi(0, int(plan.get("rewardBonus", 0)))
+
+
+func phase_reward() -> int:
+	return maxi(0, stage_reached - 1)
+
+
+func reward_bonus_total() -> int:
+	return reward_base() + phase_reward()
+
+
+func claim_reward() -> int:
+	## Récompense de boss réclamée une seule fois, à la victoire.
+	if not defeated or reward_claimed:
+		return 0
+	reward_claimed = true
+	return reward_bonus_total()
+
+
 func summary() -> Dictionary:
 	var part_data: Array = []
 	for value in parts:
@@ -749,6 +868,20 @@ func summary() -> Dictionary:
 		"phase": phase_name(),
 		"started": started,
 		"defeated": defeated,
+		"combatStage": combat_stage,
+		"stageName": stage_name(),
+		"stageReached": stage_reached,
+		"stageCount": stage_plans().size(),
+		"vulnerable": is_vulnerable(),
+		"vulnerabilityFrames": vulnerability_frames,
+		"vulnerabilityTotal": vulnerability_total,
+		"vulnerabilityBonus": vulnerability_bonus,
+		"strikes": strikes.duplicate(true),
+		"strikeCooldown": strike_cooldown,
+		"rewardBase": reward_base(),
+		"rewardPhaseBonus": phase_reward(),
+		"rewardBonus": reward_bonus_total(),
+		"rewardClaimed": reward_claimed,
 		"heart": heart.to_dict() if heart != null else {},
 		"parts": part_data,
 		"partCount": parts.size(),
@@ -765,3 +898,197 @@ func summary() -> Dictionary:
 		"events": events.duplicate(true),
 		"attackEvents": attack_events.duplicate(true),
 	}
+
+
+func _desired_stage(ratio: float) -> int:
+	var desired := 1
+	for value in stage_plans():
+		var entry := value as Dictionary
+		var stage := int(entry.get("stage", 1))
+		if stage <= 1:
+			continue
+		if ratio <= float(entry.get("threshold", 0.0)) + 0.000001:
+			desired = maxi(desired, stage)
+	return desired
+
+
+func _update_stage(frame: int, ratio: float) -> void:
+	var desired := _desired_stage(ratio)
+	if desired <= combat_stage:
+		return
+	var previous := combat_stage
+	if vulnerability_frames > 0:
+		_end_vulnerability(frame)
+	strikes.clear()
+	combat_stage = desired
+	stage_reached = maxi(stage_reached, desired)
+	strike_cooldown = STAGE_CHANGE_STRIKE_DELAY
+	var event := {
+		"type": "boss_phase_changed", "frame": frame,
+		"from": previous, "to": combat_stage, "stage": combat_stage,
+		"name": stage_name(),
+	}
+	events.append(event.duplicate(true))
+	attack_events.append(event)
+
+
+func _update_vulnerability(frame: int) -> void:
+	if vulnerability_frames <= 0:
+		return
+	vulnerability_frames -= 1
+	if vulnerability_frames <= 0:
+		_end_vulnerability(frame)
+
+
+func _begin_vulnerability(frame: int, stage: int) -> void:
+	if is_vulnerable():
+		return
+	var entry := stage_plan_for(stage)
+	vulnerability_total = maxi(1, int(entry.get("vulnerabilityFrames", 90)))
+	vulnerability_frames = vulnerability_total
+	vulnerability_bonus = maxf(0.0, float(entry.get("vulnerabilityBonus", 0.5)))
+	if heart != null:
+		heart.damage_taken_scale = 1.0 + vulnerability_bonus
+	var event := {
+		"type": "boss_vulnerable", "frame": frame, "stage": combat_stage,
+		"frames": vulnerability_total, "bonus": vulnerability_bonus,
+	}
+	events.append(event.duplicate(true))
+	attack_events.append(event)
+
+
+func _end_vulnerability(frame: int) -> void:
+	if vulnerability_frames <= 0 and vulnerability_total <= 0:
+		return
+	var stage := combat_stage
+	vulnerability_frames = 0
+	vulnerability_total = 0
+	vulnerability_bonus = 0.0
+	if heart != null:
+		heart.damage_taken_scale = 1.0
+	var event := {"type": "boss_vulnerable_end", "frame": frame, "stage": stage}
+	events.append(event.duplicate(true))
+	attack_events.append(event)
+	var entry := stage_plan_for(stage)
+	strike_cooldown = maxi(1, int(entry.get("cooldown", 100)))
+
+
+func _launch_strike_wave(frame: int) -> void:
+	var entry := stage_plan_for(combat_stage)
+	var targets: Array = []
+	for value in module_targets:
+		var target := value as ShipModuleTarget
+		if target != null and target.is_targetable():
+			targets.append(target)
+	if targets.is_empty():
+		strike_cooldown = 30
+		return
+	var count := mini(maxi(1, int(entry.get("strikeCount", 1))), targets.size())
+	var radius := float(entry.get("strikeRadius", 64.0))
+	var telegraph_frames := maxi(1, int(entry.get("telegraphFrames", 54)))
+	var impact_frames := maxi(1, int(entry.get("impactFrames", 18)))
+	var damage := maxi(1, int(ceil(float(int(plan.get("damage", 1)))
+		* float(entry.get("damageScale", 0.5)))))
+	var kind := str(entry.get("kind", "orbe"))
+	for offset_index in range(count):
+		var target := targets[(strike_sequence + offset_index) % targets.size()] as ShipModuleTarget
+		var center := target.position
+		var strike := {
+			"kind": kind, "stage": combat_stage, "center": center,
+			"radius": radius, "telegraph_frames": telegraph_frames,
+			"telegraph_total": telegraph_frames, "impactLeft": 0,
+			"impactTotal": impact_frames, "damage": damage,
+			"state": "telegraph", "target": target.module_id,
+		}
+		strikes.append(strike)
+		var event := {
+			"type": "boss_strike_telegraph", "frame": frame,
+			"stage": combat_stage, "kind": kind, "index": offset_index,
+			"target": target.module_id, "center": [center.x, center.y],
+			"radius": radius, "frames": telegraph_frames, "damage": damage,
+		}
+		events.append(event.duplicate(true))
+		attack_events.append(event)
+	strike_sequence = (strike_sequence + count) % maxi(1, targets.size())
+
+
+func _update_strikes(frame: int) -> void:
+	var index := 0
+	while index < strikes.size():
+		var strike := strikes[index] as Dictionary
+		if str(strike.get("state", "telegraph")) == "telegraph":
+			var left := int(strike.get("telegraph_frames", 0)) - 1
+			strike["telegraph_frames"] = maxi(0, left)
+			if left <= 0:
+				strike["state"] = "impact"
+				strike["impactLeft"] = int(strike.get("impactTotal", 18))
+				_resolve_strike(strike, frame)
+		else:
+			var impact_left := int(strike.get("impactLeft", 0)) - 1
+			strike["impactLeft"] = impact_left
+			if impact_left <= 0:
+				strikes.remove_at(index)
+				continue
+		index += 1
+
+
+func _resolve_strike(strike: Dictionary, frame: int) -> void:
+	## Impact de zone : touche les modules dans le rayon au moment de la
+	## résolution, puis ouvre la fenêtre de vulnérabilité du palier.
+	var center: Vector2 = strike.get("center", heart.position) as Vector2
+	var radius := float(strike.get("radius", 64.0))
+	var amount := maxi(1, int(strike.get("damage", 1)))
+	var kind := str(strike.get("kind", "orbe"))
+	var hits := 0
+	if damage_callback.is_valid():
+		for value in module_targets.duplicate():
+			var target := value as ShipModuleTarget
+			if target == null or not target.is_targetable():
+				continue
+			if target.position.distance_to(center) > radius + target.bounds:
+				continue
+			var impulse := target.position - center
+			if impulse.length_squared() < 0.0001:
+				impulse = Vector2.UP
+			var result: Variant = damage_callback.call(target, amount, impulse)
+			var applied := amount
+			if typeof(result) == TYPE_DICTIONARY:
+				applied = int((result as Dictionary).get("applied", 0))
+			if applied > 0:
+				hits += 1
+				attack_events.append({
+					"type": "boss_strike_hit", "frame": frame,
+					"stage": combat_stage, "kind": kind,
+					"target": target.module_id, "amount": applied,
+				})
+	var resolved := {
+		"type": "boss_strike_resolved", "frame": frame,
+		"stage": combat_stage, "kind": kind, "hits": hits,
+	}
+	events.append(resolved.duplicate(true))
+	attack_events.append(resolved)
+	_begin_vulnerability(frame, combat_stage)
+
+
+func _pause_hazards() -> void:
+	## Fige faisceaux et rayons sans avancer leur orbite, leurs délais ni
+	## leurs recharges ; ils restent visibles et marqués `paused` pour le rendu.
+	for value in beams:
+		var beam := value as Dictionary
+		if beam != null:
+			beam["paused"] = true
+	for value in rays:
+		var ray := value as Dictionary
+		if ray != null:
+			ray["paused"] = true
+
+
+func _update_paused_parts() -> void:
+	## Pendant la vulnérabilité les parties restent visibles et ciblables,
+	## mais leurs compteurs d'attaque sont figés.
+	for value in parts:
+		var part := value as BossPart
+		if part == null or not part.is_targetable():
+			continue
+		part.age += 1
+		part.tick_visual()

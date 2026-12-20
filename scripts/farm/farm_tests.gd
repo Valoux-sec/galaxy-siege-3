@@ -16,12 +16,14 @@ const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 ## absent d'un export PCK, donc introuvable au chargement (même piège que
 ## `docs/UI-SCREEN-PATTERN.md`).
 const FARM_RUN := preload("res://scripts/game/farm_run.gd")
+const DAILY_CHALLENGE := preload("res://scripts/progression/daily_challenge.gd")
 const FARM_SAVE := "user://farm_mode_extract_test.json"
 const FARM_LOSS_SAVE := "user://farm_mode_loss_test.json"
 const FARM_EMPTY_SAVE := "user://farm_mode_empty_test.json"
 const FARM_ABANDON_SAVE := "user://farm_mode_abandon_test.json"
 const FARM_CONFIRM_SAVE := "user://farm_mode_confirm_test.json"
 const FARM_ALERT_SAVE := "user://farm_mode_alert_test.json"
+const FARM_DAILY_SAVE := "user://farm_mode_daily_test.json"
 ## Anciennes zones du portail, avant la refonte HUD. Leurs centres doivent
 ## rester muets : seuls les boutons du hangar répondent. L'ancienne zone de
 ## LANCER chevauche les deux nouveaux boutons : seuls ses points hors des
@@ -66,6 +68,7 @@ func _run() -> void:
 	await _test_empty_extraction()
 	await _test_loss()
 	await _test_abandon()
+	await _test_daily_game()
 	_test_portal()
 	await _test_wide_portal()
 	_test_hit_zones()
@@ -657,6 +660,19 @@ func _test_extraction() -> void:
 	_check("rare conservé à 100 %", state.crystals_r == 2, str(state.crystals_r))
 	_check("run compté", state.farm_runs == 1 and state.farm_best_wave >= 1)
 	_check("butin total cumulé", state.farm_total_crystals == 50)
+	var farm_entry: Dictionary = state.economy_history[0] if state.economy_history.size() == 2 else {}
+	var farm_gather: Dictionary = state.economy_history[1] if state.economy_history.size() == 2 else {}
+	_check("historique Faille : butin et récolte tracés",
+		state.economy_history.size() == 2
+		and str(farm_entry.get("kind", "")) == "farm"
+		and int(farm_entry.get("amount", 0)) == 50
+		and int(farm_entry.get("balance", -1)) == 50
+		and int((farm_entry.get("detail", {}) as Dictionary).get("wave", 0)) == state.farm_best_wave
+		and str(farm_gather.get("kind", "")) == "gather"
+		and str(farm_gather.get("currency", "")) == "R"
+		and int(farm_gather.get("amount", 0)) == 1
+		and int(farm_gather.get("balance", -1)) == state.crystals_r,
+		str(state.economy_history))
 	_check("aucune planète complétée", state.completed_levels.is_empty())
 	_check("aucune récompense de campagne", state.pending_reward.is_empty())
 	_check("aucun essai de campagne", state.tries == 0)
@@ -691,6 +707,8 @@ func _test_empty_extraction() -> void:
 	_check("aucun cristal gratuit", state.crystals == 0, str(state.crystals))
 	_check("extraction vide tracée", state.farm_runs == 1
 		and int(screen.controller.farm_result.get("crystals", -1)) == 0)
+	_check("extraction vide : aucune opération nulle dans l'historique",
+		state.economy_history.is_empty(), str(state.economy_history))
 	screen.queue_free()
 	await get_tree().process_frame
 	_clean(FARM_EMPTY_SAVE)
@@ -768,6 +786,19 @@ func _test_loss() -> void:
 	_check("moitié des ressources rares conservée", state.crystals_r == 2,
 		str(state.crystals_r))
 	_check("run compté après perte", state.farm_runs == 1)
+	var loss_entry: Dictionary = state.economy_history[0] if state.economy_history.size() == 2 else {}
+	var loss_gather: Dictionary = state.economy_history[1] if state.economy_history.size() == 2 else {}
+	_check("historique Faille : perte à 50 % tracée",
+		state.economy_history.size() == 2
+		and str(loss_entry.get("kind", "")) == "farm"
+		and int(loss_entry.get("amount", 0)) == 6
+		and int(loss_entry.get("balance", -1)) == 6
+		and int((loss_entry.get("detail", {}) as Dictionary).get("wave", 0)) == state.farm_best_wave
+		and str(loss_gather.get("kind", "")) == "gather"
+		and str(loss_gather.get("currency", "")) == "R"
+		and int(loss_gather.get("amount", 0)) == 1
+		and int(loss_gather.get("balance", -1)) == state.crystals_r,
+		str(state.economy_history))
 	_check("aucune planète complétée après perte", state.completed_levels.is_empty())
 	_check("résultat de perte à 50 %",
 		int(screen.controller.farm_result.get("salvage", -1)) == 50
@@ -824,6 +855,122 @@ func _test_abandon() -> void:
 	_clean(FARM_ABANDON_SAVE)
 
 
+func _test_daily_game() -> void:
+	_start("défi quotidien hors ligne")
+	_clean(FARM_DAILY_SAVE)
+	var date_key := "2026-12-19"
+	var state := ShipState.create_default()
+	state.crystals = 0
+	var screen := GameScreen.new()
+	screen.size = Vector2(App.STAGE_SIZE)
+	add_child(screen)
+	screen.setup({
+		"state": state,
+		"savePath": FARM_DAILY_SAVE,
+		"farm": true,
+		"daily": true,
+		"dailyDate": date_key,
+		"farmSeed": 12345,
+	})
+	screen.set_process(false)
+	_check("écran défi démarré", screen.controller != null and screen.controller.farm_mode)
+	if screen.controller == null:
+		screen.queue_free()
+		await get_tree().process_frame
+		_clean(FARM_DAILY_SAVE)
+		return
+	var expected_seed := DAILY_CHALLENGE.seed_for_date(date_key)
+	_check("graine dérivée de la date, pas du paramètre",
+		screen.controller.farm_seed == expected_seed and screen.controller.farm_seed != 12345,
+		"%d / %d" % [screen.controller.farm_seed, expected_seed])
+	screen.advance_frames(170)
+	var farm := screen.controller.enemies.farm
+	_check("vague de défi en cours", farm != null and farm.wave >= 1)
+	if farm == null:
+		screen.queue_free()
+		await get_tree().process_frame
+		_clean(FARM_DAILY_SAVE)
+		return
+	var wave_value := farm.wave
+	var combo_value := farm.combo
+	var expected_reward := DAILY_CHALLENGE.reward_for_wave(wave_value)
+	screen.controller.environment.resources.clear()
+	screen.controller.environment.crystals_collected = 0
+	farm.pending_crystals = 40
+	farm.risk_bonus = 0
+	_check("extraction du défi acceptée", screen.controller.farm_extract())
+	var result: Dictionary = screen.controller.farm_result
+	var daily_result: Dictionary = result.get("daily", {})
+	_check("résultat quotidien joint à la Faille",
+		bool(daily_result.get("ok", false)) and str(result.get("dailyDate", "")) == date_key
+		and int(result.get("dailyReward", -1)) == expected_reward,
+		str(result))
+	_check("tentative unique enregistrée et récompensée",
+		state.daily_date == date_key and state.daily_attempted
+		and state.daily_wave == wave_value and state.daily_combo == combo_value
+		and state.daily_reward == expected_reward and state.daily_runs == 1
+		and state.daily_best_wave == wave_value and state.daily_extracted,
+		"vague %d / récompense %d / cristaux %d" % [state.daily_wave,
+			state.daily_reward, state.crystals])
+	var farm_crystals := int(result.get("crystals", 0))
+	_check("cristaux de Faille + récompense plafonnée",
+		farm_crystals == 40 and state.crystals == farm_crystals + expected_reward
+		and state.crystals == farm_crystals + state.daily_reward,
+		"%d + %d → %d" % [farm_crystals, expected_reward, state.crystals])
+	var daily_farm_entry: Dictionary = state.economy_history[0] if state.economy_history.size() == 2 else {}
+	var daily_entry: Dictionary = state.economy_history[1] if state.economy_history.size() == 2 else {}
+	_check("historique défi : Faille et défi quotidien tracés",
+		state.economy_history.size() == 2
+		and str(daily_farm_entry.get("kind", "")) == "farm"
+		and int(daily_farm_entry.get("amount", 0)) == 40
+		and int((daily_farm_entry.get("detail", {}) as Dictionary).get("wave", 0)) == wave_value
+		and str(daily_entry.get("kind", "")) == "daily"
+		and int(daily_entry.get("amount", 0)) == expected_reward
+		and int(daily_entry.get("balance", -1)) == state.crystals
+		and int((daily_entry.get("detail", {}) as Dictionary).get("wave", 0)) == wave_value,
+		str(state.economy_history))
+	_check("Faille reste hors campagne",
+		state.completed_levels.is_empty() and state.pending_reward.is_empty()
+		and state.tries == 0)
+	var reloaded := ShipState.new(ModuleCatalog.new())
+	_check("défi relu depuis la sauvegarde disque",
+		reloaded.load_from_file(FARM_DAILY_SAVE) and reloaded.daily_date == date_key
+		and reloaded.daily_attempted and reloaded.daily_reward == expected_reward
+		and reloaded.daily_runs == 1
+		and JSON.stringify(reloaded.economy_history) == JSON.stringify(state.economy_history),
+		reloaded.error)
+	screen.queue_free()
+	await get_tree().process_frame
+	var second_state := ShipState.create_default()
+	second_state.record_daily_attempt(date_key, 2, 0, true)
+	var second := GameScreen.new()
+	second.size = Vector2(App.STAGE_SIZE)
+	add_child(second)
+	second.setup({"state": second_state, "savePath": FARM_DAILY_SAVE, "farm": true,
+		"daily": true, "dailyDate": date_key, "farmSeed": 12345})
+	second.set_process(false)
+	_check("seconde tentative du même jour refusée",
+		second.controller == null and second_state.daily_runs == 1
+		and second_state.crystals == 10)
+	second.queue_free()
+	await get_tree().process_frame
+	var next_state := ShipState.create_default()
+	next_state.record_daily_attempt(date_key, 2, 0, true)
+	var next_screen := GameScreen.new()
+	next_screen.size = Vector2(App.STAGE_SIZE)
+	add_child(next_screen)
+	next_screen.setup({"state": next_state, "savePath": FARM_DAILY_SAVE, "farm": true,
+		"daily": true, "dailyDate": "2026-12-20", "farmSeed": 12345})
+	next_screen.set_process(false)
+	_check("jour suivant accepté avec sa propre graine",
+		next_screen.controller != null
+		and next_screen.controller.farm_seed == DAILY_CHALLENGE.seed_for_date("2026-12-20")
+		and next_screen.controller.farm_seed != expected_seed)
+	next_screen.queue_free()
+	await get_tree().process_frame
+	_clean(FARM_DAILY_SAVE)
+
+
 func _test_portal() -> void:
 	_start("portail")
 	var state := ShipState.create_default()
@@ -837,14 +984,68 @@ func _test_portal() -> void:
 		screen = FARM_SCREEN.new()
 	screen.size = Vector2(App.STAGE_SIZE)
 	add_child(screen)
-	screen.call("setup", {"renderMode": true, "state": state})
+	screen.call("setup", {"renderMode": true, "state": state, "dailyDate": "2026-12-19"})
 	_check("portail construit", screen.get("state") == state)
-	_check("deux boutons de portail", (screen.call("button_rects") as Array).size() == 2)
+	_check("trois boutons de portail", (screen.call("button_rects") as Array).size() == 3)
 	_check("état exposé", screen.call("get_state") == state)
 	var launch: Dictionary = screen.call("launch_params")
 	_check("le portail lance la Faille", bool(launch.get("farm", false))
 		and launch.get("state") == state and str(launch.get("returnRoute", "")) == "farm")
 	_check("graine de Faille renouvelée", int(launch.get("farmSeed", 0)) == 1337 + state.farm_runs * 7919)
+	var daily_launch: Dictionary = screen.call("launch_daily_params")
+	var daily_seed := DAILY_CHALLENGE.seed_for_date("2026-12-19")
+	_check("le défi se lance avec la date et la graine locales",
+		bool(daily_launch.get("farm", false)) and bool(daily_launch.get("daily", false))
+		and daily_launch.get("state") == state
+		and str(daily_launch.get("dailyDate", "")) == "2026-12-19"
+		and int(daily_launch.get("farmSeed", 0)) == daily_seed
+		and str(daily_launch.get("returnRoute", "")) == "farm", str(daily_launch))
+	var joy_up := InputEventJoypadButton.new()
+	joy_up.button_index = JOY_BUTTON_DPAD_UP
+	joy_up.pressed = true
+	var joy_down := InputEventJoypadButton.new()
+	joy_down.button_index = JOY_BUTTON_DPAD_DOWN
+	joy_down.pressed = true
+	var pad_focus: Array = []
+	for step in range(3):
+		screen.call("_handle_joy_button", joy_up if step < 2 else joy_down)
+		pad_focus.append(str(screen.get("_focus")))
+	_check("manette : le défi quotidien est atteignable",
+		pad_focus.has("daily") and pad_focus.has("launch"), str(pad_focus))
+	var ready: Dictionary = screen.call("daily_launch_eligibility")
+	_check("défi prêt le matin hors ligne",
+		bool(ready.get("ok", false)) and str(ready.get("date", "")) == "2026-12-19")
+	var status_before: Dictionary = screen.call("daily_status")
+	_check("statut quotidien expose date, graine et plafond",
+		bool(status_before.get("available", false))
+		and not bool(status_before.get("attempted", true))
+		and int(status_before.get("seed", 0)) == daily_seed
+		and int(status_before.get("rewardCap", 0)) == DAILY_CHALLENGE.REWARD_CAP)
+	state.pending_reward = {"grabber": 1}
+	var pending: Dictionary = screen.call("daily_launch_eligibility")
+	state.pending_reward = {}
+	_check("récompense de campagne en attente : défi refusé",
+		not bool(pending.get("ok", true)) and str(pending.get("code", "")) == "pending_reward"
+		and not str(pending.get("notice", "")).is_empty())
+	state.record_daily_attempt("2026-12-19", 3, 2, true)
+	var done: Dictionary = screen.call("daily_launch_eligibility")
+	var done_status: Dictionary = screen.call("daily_status")
+	_check("déjà tenté : second lancement refusé avec avis",
+		not bool(done.get("ok", true)) and str(done.get("code", "")) == "already_attempted"
+		and str(done.get("notice", "")) == DataStore.get_text("UI_DAILY_ALREADY", "default")
+		and not DataStore.get_text("UI_DAILY_ALREADY", "default").is_empty())
+	_check("statut du jour terminé",
+		not bool(done_status.get("available", true))
+		and bool(done_status.get("attempted", false))
+		and int(done_status.get("wave", 0)) == 3 and int(done_status.get("reward", 0)) == 15)
+	var invalid := ShipState.create_default()
+	invalid.modules.clear()
+	screen.set("state", invalid)
+	var invalid_eligibility: Dictionary = screen.call("daily_launch_eligibility")
+	_check("vaisseau invalide : défi refusé",
+		not bool(invalid_eligibility.get("ok", true))
+		and not str(invalid_eligibility.get("notice", "")).is_empty())
+	screen.set("state", state)
 	screen.queue_free()
 	await get_tree().process_frame
 
@@ -870,17 +1071,57 @@ func _test_wide_portal() -> void:
 	var back: Rect2 = screen.get("_back_rect")
 	var launch: Rect2 = screen.get("_launch_rect")
 	var summary: Rect2 = screen.get("_summary_rect")
+	var daily_rect: Rect2 = screen.get("_daily_rect")
+	var daily_launch: Rect2 = screen.get("_daily_launch_rect")
 	_check("portail 20:9 : commandes ancrées au bord droit",
 		back.end.x <= stage_size.x - 4.0 and back.position.x > 560.0
 		and launch.end.x <= stage_size.x - 4.0
 		and str(screen.call("_key_at", back.get_center())) == "back"
 		and str(screen.call("_key_at", launch.get_center())) == "launch",
 		"%s / %s" % [back, launch])
-	_check("portail 20:9 : résumé sur toute la largeur",
+	_check("portail 20:9 : résumé et carte défi sur toute la largeur",
 		is_equal_approx(summary.position.x, 20.0)
-		and is_equal_approx(summary.end.x, stage_size.x - 20.0),
-		str(summary))
+		and is_equal_approx(summary.end.x, stage_size.x - 20.0)
+		and is_equal_approx(daily_rect.position.x, 20.0)
+		and is_equal_approx(daily_rect.end.x, stage_size.x - 20.0)
+		and daily_launch.end.x <= stage_size.x - 4.0
+		and str(screen.call("_key_at", daily_launch.get_center())) == "daily",
+		"%s / %s / %s" % [summary, daily_rect, daily_launch])
 	host.queue_free()
+	await get_tree().process_frame
+	# Mobile 21:9 : même cadrage étendu, largeur logique 1120, sans déformation.
+	var ultra_host := Control.new()
+	ultra_host.size = Vector2(2520, 1080)
+	add_child(ultra_host)
+	var ultra_screen := FARM_SCREEN.new()
+	ultra_host.add_child(ultra_screen)
+	ultra_screen.call("setup", {"renderMode": true, "state": ShipState.create_default()})
+	await get_tree().process_frame
+	var ultra_stage: Control = ultra_screen.get("_stage")
+	var ultra_size: Vector2 = ultra_screen.get("_stage_size")
+	_check("portail 21:9 : stage étendu sans étirement",
+		ultra_stage != null and is_equal_approx(ultra_size.x, 2520.0 / 2.25)
+		and is_equal_approx(ultra_size.y, 480.0)
+		and ultra_stage.scale.is_equal_approx(Vector2.ONE * 2.25),
+		"%s / %s" % [ultra_size, ultra_stage.scale if ultra_stage != null else Vector2.ZERO])
+	var ultra_back: Rect2 = ultra_screen.get("_back_rect")
+	var ultra_launch: Rect2 = ultra_screen.get("_launch_rect")
+	var ultra_summary: Rect2 = ultra_screen.get("_summary_rect")
+	var ultra_daily: Rect2 = ultra_screen.get("_daily_rect")
+	var ultra_daily_launch: Rect2 = ultra_screen.get("_daily_launch_rect")
+	_check("portail 21:9 : commandes ancrées et résumé pleine largeur",
+		ultra_back.end.x <= ultra_size.x - 4.0 and ultra_back.position.x > 560.0
+		and ultra_launch.end.x <= ultra_size.x - 4.0
+		and ultra_daily_launch.end.x <= ultra_size.x - 4.0
+		and is_equal_approx(ultra_summary.position.x, 20.0)
+		and is_equal_approx(ultra_summary.end.x, ultra_size.x - 20.0)
+		and is_equal_approx(ultra_daily.position.x, 20.0)
+		and is_equal_approx(ultra_daily.end.x, ultra_size.x - 20.0)
+		and str(ultra_screen.call("_key_at", ultra_back.get_center())) == "back"
+		and str(ultra_screen.call("_key_at", ultra_launch.get_center())) == "launch"
+		and str(ultra_screen.call("_key_at", ultra_daily_launch.get_center())) == "daily",
+		"%s / %s / %s" % [ultra_summary, ultra_daily, ultra_launch])
+	ultra_host.queue_free()
 	await get_tree().process_frame
 	STAGE_LAYOUT.force_fill_width = false
 
@@ -895,6 +1136,8 @@ func _test_hit_zones() -> void:
 		str(screen.call("_key_at", FARM_SCREEN.BACK_RECT.get_center())) == "back")
 	_check("le centre de LANCER renvoie launch",
 		str(screen.call("_key_at", FARM_SCREEN.LAUNCH_RECT.get_center())) == "launch")
+	_check("le centre du défi renvoie daily",
+		str(screen.call("_key_at", FARM_SCREEN.DAILY_LAUNCH_RECT.get_center())) == "daily")
 	_check("l'ancien RETOUR ne répond plus",
 		str(screen.call("_key_at", LEGACY_BACK_RECT.get_center())) == "")
 	_check("l'ancien LANCER ne répond plus",

@@ -6,7 +6,7 @@ racine du projet avec Git Bash et le binaire Godot 4.7.2 fourni.
 > **Photo historique de l'étape 10.** Les compteurs de ce rapport (972) ne
 > sont pas l'état courant ; voir `TECHNICAL.md` §4 et
 > `COMPARAISON-ORIGINAL-RECONSTRUCTION.md` §13 pour le total courant
-> (15 suites, 4 403 contrôles au 19 décembre 2026).
+> (15 suites, 5 021 contrôles au 19 décembre 2026).
 
 ```bash
 GODOT="${GODOT:-godot}"
@@ -43,20 +43,26 @@ Avertissements de sortie connus, non comptés comme échecs :
 "$GODOT" --headless --path . -- --audit-levels
 ```
 
-Résultat : **128/128 niveaux**, **0 échec**, **1 408 contrôles** agrégés
-(`128 × 11`). Le rapport est `docs/audit/levels.json` ; la grille lisible est
-`docs/audit/LEVELS.md`. La victoire est provoquée par un projectile réel sur
-chaque niveau, pas seulement par un appel direct à `win()`.
+Résultat : **128/128 niveaux**, **0 échec**, **2 048 contrôles** agrégés
+(`128 × 16`, dont les 5 contrôles de phase 3 par niveau : rôles assignés,
+paliers du boss, télégraphes, vulnérabilité et récompense adaptée), avec une
+sonde comportementale par niveau : franchissement réel des paliers 2 et 3,
+vague de 3 zones télégraphiées 46 images, impact, vulnérabilité 72 images avec
+faisceaux, rayons et parties figés, reprise, victoire par projectile et
+récompense de base + 2 paliers créditée une seule fois. Le rapport est
+`docs/audit/levels.json` ; la grille lisible est `docs/audit/LEVELS.md`. La
+victoire est provoquée par un projectile réel sur chaque niveau, pas seulement
+par un appel direct à `win()`.
 
 ## 3. Comparaison statique
 
 La comparaison stricte `python tools/compare_renders.py --godot build/renders --strict --threshold-pct 0.2`
-donne `report.ok = true`, `rawOk = true`, 2 scènes sous les seuils et 9 écarts
+donne `report.ok = true`, `rawOk = true`, 1 scène sous les seuils et 10 écarts
 connus bornés (coins vifs sur hangar, carte, trophées, atelier et menu principal,
 panneau boutique rétréci, VENDRE décalé et bouton restaurer masqué, bouton langue FR encadré,
 boutons inertes masqués et retour encadré dans records, HUD `level1`, et planètes de fond
-redessinées sur une base commune dans les décors de carte, trophées, boutique, réglages,
-atelier et jeu ; `winroom` et `details` restent sous les seuils). Le contrôle Godot
+`Space_p1/p2/p3` régénérées par IA le 20 décembre 2026 dans les décors de carte,
+trophées, boutique, réglages, atelier et jeu ; `winroom` reste sous les seuils). Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK. Voir `TECHNICAL.md` §4 et `audit/VISUAL.md` pour
 le tableau des métriques. Cette mesure porte sur les rendus statiques, pas
@@ -120,3 +126,5 @@ ne sont pas conservées.
 - comparaison temporelle avec une vidéo originale.
 
 Ces absences sont des limites de validation, pas des succès déduits.
+
+

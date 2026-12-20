@@ -32,7 +32,15 @@ const UX_KIT := preload("res://scripts/ux/ux_kit.gd")
 const TOOLTIPS := preload("res://scripts/ux/tooltip_catalog.gd")
 const GUIDE_MODEL := preload("res://scripts/ux/guide_model.gd")
 const SHIP_STATS := preload("res://scripts/ship/ship_stats.gd")
+const SHIP_CONFIGS := preload("res://scripts/ship/ship_configs.gd")
 const HAPTICS := preload("res://scripts/game/game_haptics.gd")
+const FX := preload("res://scripts/ui/screen_fx.gd")
+## Rythme des animations d'ambiance (vaisseau, portée) et plafond de
+## rafraîchissement : 30 images par seconde suffisent pour les flammes et
+## les halos, et divisent par deux le travail de dessin sur mobile.
+const ANIMATION_INTERVAL := 1.0 / 30.0
+const SHIP_ANIM_SPEED := 2.4
+const UPGRADE_FX_DURATION := 0.9
 
 ## `go` (757, 422) : le bouton HD est un carré de 90 px centré sur `go` ; la
 ## zone cliquable couvre tout le carré (l'ancien MButton faisait 78 px de
@@ -127,6 +135,9 @@ static var STORE_LEVEL_BADGE_MIN_SCALE := GEOMETRY.STORE_LEVEL_BADGE_MIN_SCALE
 ## Faille. Plus haute que les chips de ressources, en or sur fond brun sombre,
 ## avec un halo qui pulse : c'est un mode de jeu à part, pas un compteur.
 const FARM_RECT := GEOMETRY.FARM_RECT
+## Bouton d'ouverture et panneau des trois configurations sauvegardées.
+const CONFIG_BUTTON_RECT := GEOMETRY.CONFIG_BUTTON_RECT
+const CONFIG_PANEL_RECT := GEOMETRY.CONFIG_PANEL_RECT
 const FARM_TITLE_SIZE := 13
 const FARM_SUBTITLE_SIZE := 7
 const FARM_FILL := Color(0.17, 0.115, 0.045, 0.96)
@@ -230,6 +241,13 @@ var _ship_upgrade_down := false
 var _sell_down := false
 var _farm_down := false
 var _container_down := false
+var _configs_open := false
+var _configs_down := false
+var _configs_press := ""
+var _configs_status := ""
+var _configs_status_error := false
+var _configs_compare_a := 0
+var _configs_compare_b := 1
 var _hover_key := ""
 ## Infobulle épinglée par un clic sur un compteur du haut : elle reste
 ## affichée jusqu'au prochain clic ailleurs, ou sur le même compteur.
@@ -255,6 +273,14 @@ var _action_fx_timer := 0.0
 var _action_fx_kind := ""
 var _action_fx_cell := Vector2i(-1, -1)
 const ACTION_FX_DURATION := 0.42
+## Retour visuel court : montée du vaisseau.
+var _upgrade_fx_timer := 0.0
+var _redraw_accum := 0.0
+## Mémo de l'aperçu d'installation : le redessin tourne à 30 i/s, inutile de
+## recalculer le delta complet tant que le module et l'état du vaisseau n'ont
+## pas changé.
+var _preview_delta_key := ""
+var _preview_delta_text := ""
 var _store_clip: Control = null
 var _store_layer: StoreLayer = null
 ## Focus clavier/manette : action ou module ciblé, anneau visible, déplacement
@@ -356,6 +382,11 @@ func set_state(value: ShipState, select_id: String = "") -> void:
 	_chip_down = ""
 	_key_move_id = ""
 	drag_id = ""
+	_configs_open = false
+	_configs_down = false
+	_configs_press = ""
+	_configs_status = ""
+	_configs_status_error = false
 	if not _focus_key.is_empty() and not _focus_keys().has(_focus_key):
 		_focus_key = ""
 	queue_redraw()
@@ -607,7 +638,10 @@ func _process(delta: float) -> void:
 	if time_frozen:
 		return
 	flame_clock += delta
-	queue_redraw()
+	_redraw_accum += delta
+	if _redraw_accum >= ANIMATION_INTERVAL:
+		_redraw_accum = 0.0
+		queue_redraw()
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
 		queue_redraw()
@@ -623,6 +657,9 @@ func _process(delta: float) -> void:
 		_action_fx_timer = maxf(0.0, _action_fx_timer - delta)
 		if _action_fx_timer == 0.0:
 			_action_fx_kind = ""
+		queue_redraw()
+	if _upgrade_fx_timer > 0.0:
+		_upgrade_fx_timer = maxf(0.0, _upgrade_fx_timer - delta)
 		queue_redraw()
 
 
@@ -656,6 +693,22 @@ func _draw_action_fx() -> void:
 		var inner := center + Vector2(cos(angle), sin(angle)) * radius * 0.72
 		var outer := center + Vector2(cos(angle), sin(angle)) * radius * (1.08 + progress * 0.25)
 		draw_line(inner, outer, Color(base_color.r, base_color.g, base_color.b, alpha), 2.0, true)
+	# Éclats courts autour de l'onde : même famille visuelle que la boutique
+	# et l'atelier, sans texture ni particule système.
+	FX.draw_burst(self, center, progress, base_color, radius * 1.25, 6, 1.5)
+
+
+func _draw_upgrade_fx() -> void:
+	## Montée du vaisseau : éclats dorés autour du vaisseau et liseré sur le
+	## bouton AMÉLIORER. Nul hors animation et en mode rendu.
+	if _upgrade_fx_timer <= 0.0 or state == null or time_frozen:
+		return
+	var progress := FX.burst_progress(_upgrade_fx_timer, UPGRADE_FX_DURATION)
+	FX.draw_burst(self, ship_visual_rect().get_center(), progress, HUD_GOLD,
+		96.0 * _cell_scale(), 10, 2.0)
+	var rect := _responsive.current.ship_upgrade_rect
+	_draw_panel(rect.grow(2.0), _hud_tint(HUD_GOLD, 0.22 * (1.0 - progress)),
+		Color(0, 0, 0, 0))
 
 
 func _draw() -> void:
@@ -674,10 +727,13 @@ func _draw() -> void:
 	_draw_containers()
 	_draw_lab_flash()
 	_draw_action_fx()
+	_draw_upgrade_fx()
 	_draw_flash()
 	_draw_focus_ring()
 	if not time_frozen:
 		_draw_ux_overlays()
+	if _configs_open:
+		_draw_configs_panel()
 
 
 func tutorial_rects() -> Dictionary:
@@ -687,6 +743,7 @@ func tutorial_rects() -> Dictionary:
 	var current = _responsive.current
 	return {
 		"grid": current.grid_rect,
+		"store": current.store_hud_rect,
 		"ship_upgrade": current.ship_upgrade_rect,
 		"map": current.map_rect,
 		"shop": current.shop_rect,
@@ -966,12 +1023,34 @@ func _paint_store_level_badge(canvas: CanvasItem, rect: Rect2, text: String,
 func _draw_ship_modules() -> void:
 	if state == null:
 		return
+	_draw_ship_aura()
 	var engines := _engine_module_ids()
 	for module in state.get_ship_modules():
 		if module.id == drag_id:
 			continue
 		_draw_module(module, cell_center(module.cell), false, self,
 			engines.has(module.id), _cell_scale())
+
+
+func _draw_ship_aura() -> void:
+	## Animation légère du vaisseau : les réacteurs respirent (halo et anneau
+	## cyan dont l'opacité suit une onde lente). Nulle à l'instant 0 et en
+	## mode rendu : les captures de référence restent identiques.
+	if state == null or time_frozen:
+		return
+	var pulse := FX.pulse(flame_clock * SHIP_ANIM_SPEED)
+	if pulse <= 0.001:
+		return
+	var scale_value := _cell_scale()
+	for module_id in _engine_module_ids():
+		var module := state.get_module(str(module_id))
+		if module == null:
+			continue
+		var center := cell_center(module.cell)
+		draw_circle(center, 24.0 * scale_value,
+			Color(0.32, 0.86, 1.0, 0.07 * pulse), true, -1.0, true)
+		draw_arc(center, (27.0 + 2.0 * pulse) * scale_value, 0.0, TAU, 20,
+			Color(0.42, 0.92, 1.0, 0.26 * pulse), 1.5, true)
 
 
 func _engine_module_ids() -> Array:
@@ -993,6 +1072,8 @@ func set_render_mode(value: bool) -> void:
 	time_frozen = value
 	if time_frozen:
 		flame_clock = 0.0
+		_upgrade_fx_timer = 0.0
+		_redraw_accum = 0.0
 	queue_redraw()
 
 
@@ -1066,7 +1147,8 @@ func _draw_module(module: ShipModule, center: Vector2, ghost: bool,
 	# suivent la même rotation qu'en vol (HangarAssets.layer_pose).
 	if with_engine:
 		_draw_engine(center, canvas, art_scale)
-	HangarAssets.draw_layers(canvas, center, layers, art_scale, 0.72 if ghost else 1.0)
+	HangarAssets.draw_layers(canvas, center, layers, art_scale,
+		0.72 if ghost else 1.0)
 
 
 func _draw_drag() -> void:
@@ -1139,6 +1221,12 @@ func _draw_range_circle() -> void:
 			RANGE_INNER_LINE_COLOR, RANGE_INNER_LINE_WIDTH, true)
 	draw_arc(center, radius, 0.0, TAU, RANGE_ARC_POINTS, RANGE_LINE_COLOR,
 		RANGE_LINE_WIDTH, true)
+	if not time_frozen:
+		var pulse := FX.pulse(flame_clock * SHIP_ANIM_SPEED)
+		if pulse > 0.001 and radius > 8.0:
+			draw_arc(center, radius + 3.0 * pulse, 0.0, TAU, RANGE_ARC_POINTS,
+				Color(RANGE_LINE_COLOR.r, RANGE_LINE_COLOR.g, RANGE_LINE_COLOR.b,
+					0.32 * pulse), 1.5, true)
 
 
 func _draw_highlights() -> void:
@@ -1151,6 +1239,12 @@ func _draw_highlights() -> void:
 		var center := cell_center(module.cell)
 		if module.id == selected_id:
 			_draw_highlight(center, 0.92, self, _cell_scale())
+			if module.location == "ship" and not time_frozen:
+				var pulse := FX.pulse(flame_clock * SHIP_ANIM_SPEED)
+				if pulse > 0.001:
+					var half := Vector2(29.0, 29.0) * _cell_scale()
+					draw_rect(Rect2(center - half, half * 2.0).grow(2.0 + 4.0 * pulse),
+						Color(0.36, 0.95, 0.68, 0.30 * pulse), false, 1.5, true)
 		elif module.id == hover_id:
 			_draw_highlight(center, 0.42, self, _cell_scale())
 
@@ -1378,7 +1472,8 @@ func _draw_planet_chip() -> void:
 
 
 func _draw_crystal_chip() -> void:
-	_draw_hangar_resource_chip(_responsive.current.crystal_rect, "crystal", _t("UI_HANGAR_CRYSTALS"),
+	var rect := _responsive.current.crystal_rect
+	_draw_hangar_resource_chip(rect, "crystal", _t("UI_HANGAR_CRYSTALS"),
 		str(state.crystals), HUD_GOLD, "crystals", HUD_GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
@@ -1546,10 +1641,47 @@ func _recommendation_hint() -> Dictionary:
 	return {"text": text, "error": false, "status": true}
 
 
+func _install_preview_key(module: ShipModule, target: Vector2i) -> String:
+	var parts := PackedStringArray([module.id, str(module.level), str(target.x),
+		str(target.y), str(state.ship_level), str(state.modules.size())])
+	for entry in state.get_ship_modules():
+		var ship_module := entry as ShipModule
+		if ship_module != null:
+			parts.append("%s:%d:%d:%d:%d" % [ship_module.id, ship_module.level,
+				ship_module.cell.x, ship_module.cell.y, ship_module.rotation])
+	return "|".join(parts)
+
+
+func install_preview_delta(module: ShipModule) -> String:
+	## Écart de statistiques si ce module du stock était installé sur la
+	## première case libre : le joueur voit l'apport réel avant de le poser.
+	if state == null or module == null or module.location != "store":
+		return ""
+	var target := _first_valid_cell(module)
+	if not _can_preview(module, target):
+		return ""
+	var key := _install_preview_key(module, target)
+	if key == _preview_delta_key:
+		return _preview_delta_text
+	var before := ship_stats_snapshot()
+	var entries := SHIP_STATS.preview_placement(state, module.id, target)
+	var after := SHIP_STATS.evaluate(entries, state.catalog)
+	_preview_delta_key = key
+	_preview_delta_text = SHIP_STATS.format_delta(before, after, 2)
+	return _preview_delta_text
+
+
 func _draw_description_hint(module: ShipModule) -> void:
 	var hint := _drag_preview_hint()
 	if str(hint.get("text", "")).is_empty():
-		hint = status_hint(module)
+		var base := status_hint(module)
+		hint = base
+		if module != null and module.location == "store" \
+				and _status_message.is_empty() and _hover_key != "ship_upgrade" \
+				and _hover_key != "ship_level":
+			var delta := install_preview_delta(module)
+			if not delta.is_empty():
+				hint = {"text": delta, "error": false, "status": true}
 	var color := HUD_DANGER if bool(hint.get("error", false)) \
 		else HUD_ACCENT if bool(hint.get("status", false)) \
 		else _hud_tint(HUD_MUTED, 0.9)
@@ -1610,7 +1742,203 @@ func _draw_controls() -> void:
 	_draw_action_button(_responsive.current.map_rect, _hover_key == "map", "map", _t("UI_HANGAR_MAP"))
 	if lab_visible():
 		_draw_action_button(_responsive.current.lab_rect, _hover_key == "craft", "craft", _t("UI_HANGAR_CRAFT"))
+	_draw_config_button()
 	_draw_launch_button(_responsive.current.launch_rect, _t("UI_HANGAR_LAUNCH"), _hover_key == "launch")
+
+
+func _draw_config_button() -> void:
+	## Bouton discret dans l'espace libre : contour et texte seuls au repos pour
+	## ne pas alourdir le rendu de référence du hangar.
+	if state == null:
+		return
+	var rect := CONFIG_BUTTON_RECT
+	var active := _hover_key == "configs" or _configs_open
+	if active:
+		_draw_panel(rect.grow(1.0), _hud_tint(HUD_ACCENT, 0.14), Color(0, 0, 0, 0))
+	_draw_panel(rect, HUD_FILL_SOFT if active else Color(0, 0, 0, 0),
+		HUD_BORDER_BRIGHT if active else HUD_BORDER)
+	_hud_text(Vector2(rect.position.x, rect.position.y + 15),
+		_fit_text(_t("UI_CONFIG_BUTTON"), rect.size.x - 6.0, 7), 7,
+		HUD_ACCENT if active else HUD_GOLD, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func configs_open() -> bool:
+	return _configs_open
+
+
+func config_button_rect() -> Rect2:
+	return CONFIG_BUTTON_RECT
+
+
+func config_close_rect() -> Rect2:
+	return Rect2(CONFIG_PANEL_RECT.end.x - 58.0, CONFIG_PANEL_RECT.position.y + 8.0,
+		46.0, 20.0)
+
+
+func _config_slot_rect(index: int) -> Rect2:
+	return Rect2(CONFIG_PANEL_RECT.position.x + 10.0,
+		CONFIG_PANEL_RECT.position.y + 30.0 + float(index) * 62.0,
+		CONFIG_PANEL_RECT.size.x - 20.0, 58.0)
+
+
+func config_action_rect(slot: int, action: String) -> Rect2:
+	## Rectangles cliquables d'un emplacement, exposés aux tests d'interaction.
+	if slot < 0 or slot >= SHIP_CONFIGS.SLOT_COUNT:
+		return Rect2()
+	var row := _config_slot_rect(slot)
+	if action == "save":
+		return Rect2(row.end.x - 172.0, row.position.y + 18.0, 52.0, 22.0)
+	if action == "load":
+		return Rect2(row.end.x - 116.0, row.position.y + 18.0, 52.0, 22.0)
+	if action == "a":
+		return Rect2(row.end.x - 60.0, row.position.y + 18.0, 24.0, 22.0)
+	if action == "b":
+		return Rect2(row.end.x - 32.0, row.position.y + 18.0, 24.0, 22.0)
+	return Rect2()
+
+
+func _config_key_at(position: Vector2) -> String:
+	if config_close_rect().has_point(position):
+		return "close"
+	for index in range(SHIP_CONFIGS.SLOT_COUNT):
+		for action in ["save", "load", "a", "b"]:
+			if config_action_rect(index, action).has_point(position):
+				return "%s:%d" % [action, index]
+	return ""
+
+
+func _draw_config_action(slot: int, action: String, label: String,
+		disabled: bool) -> void:
+	var rect := config_action_rect(slot, action)
+	var key := "%s:%d" % [action, slot]
+	var active := _hover_key == "configs:" + key or _configs_press == key
+	var fill := HUD_FILL_SOFT
+	var border := HUD_BORDER
+	var color := HUD_TEXT
+	if disabled:
+		color = _hud_tint(HUD_MUTED, 0.65)
+		border = _hud_tint(HUD_BORDER, 0.2)
+	elif active:
+		fill = HUD_FILL_RAISED
+		border = HUD_BORDER_BRIGHT
+		color = HUD_ACCENT
+	else:
+		color = HUD_ACCENT
+	_draw_panel(rect, fill, border)
+	_hud_text(Vector2(rect.position.x, rect.position.y + 15),
+		_fit_text(label, rect.size.x - 6.0, 7), 7, color, rect.size.x,
+		HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _draw_config_toggle(slot: int, action: String, label: String,
+		selected: bool, accent: Color) -> void:
+	var rect := config_action_rect(slot, action)
+	var key := "%s:%d" % [action, slot]
+	var active := _hover_key == "configs:" + key or _configs_press == key
+	var fill := _hud_tint(accent, 0.24) if selected else HUD_FILL_SOFT
+	var border := accent if selected or active else HUD_BORDER
+	_draw_panel(rect, HUD_FILL_RAISED if active and not selected else fill, border)
+	_hud_text(Vector2(rect.position.x, rect.position.y + 15), label, 8,
+		accent if selected else HUD_MUTED, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _draw_configs_panel() -> void:
+	if state == null:
+		return
+	var panel := CONFIG_PANEL_RECT
+	_draw_panel(panel.grow(2.0), Color(0.01, 0.02, 0.03, 0.55), Color(0, 0, 0, 0))
+	_draw_panel(panel, HUD_FILL, HUD_BORDER_BRIGHT)
+	_hud_text(Vector2(panel.position.x + 20, panel.position.y + 20),
+		_t("UI_CONFIG_TITLE"), 11, HUD_GOLD, panel.size.x - 100.0)
+	var close_rect := config_close_rect()
+	var close_active := _hover_key == "configs:close" or _configs_press == "close"
+	_draw_panel(close_rect, HUD_FILL_RAISED if close_active else HUD_FILL_SOFT,
+		HUD_BORDER_BRIGHT if close_active else HUD_BORDER)
+	_hud_text(Vector2(close_rect.position.x, close_rect.position.y + 14),
+		_t("UI_BACK"), 7, HUD_TEXT, close_rect.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	for index in range(SHIP_CONFIGS.SLOT_COUNT):
+		_draw_config_slot(index)
+	_draw_config_compare()
+	if not _configs_status.is_empty():
+		var status_width := panel.size.x - 40.0
+		_hud_text(Vector2(panel.position.x + 20, panel.position.y + 302),
+			_fit_text(_configs_status, status_width, 8), 8,
+			HUD_DANGER if _configs_status_error else HUD_ACCENT, status_width)
+
+
+func _draw_config_slot(index: int) -> void:
+	var row := _config_slot_rect(index)
+	var empty := SHIP_CONFIGS.is_empty_slot(state, index)
+	_draw_panel(row, HUD_FILL_SOFT, _hud_tint(HUD_BORDER, 0.75))
+	var name_text := _config_display_name(index)
+	var left_x := row.position.x + 10.0
+	var left_width := 310.0
+	_hud_text(Vector2(left_x, row.position.y + 16),
+		_fit_text(name_text, left_width, 9), 9,
+		HUD_MUTED if empty else HUD_GOLD, left_width)
+	var summary := _t("UI_CONFIG_EMPTY")
+	if not empty:
+		var stats := SHIP_CONFIGS.stats_for_slot(state, index)
+		summary = _t("UI_CONFIG_SUMMARY") % [
+			SHIP_CONFIGS.slot_module_count(state, index),
+			_t("UI_HANGAR_STAT_DPS"), float(stats.get("dps", 0.0)),
+			_t("UI_HANGAR_STAT_RESIST"), int(stats.get("resistance", 0)),
+		]
+	_hud_text(Vector2(left_x, row.position.y + 36),
+		_fit_text(summary, left_width, 8), 8,
+		HUD_MUTED if empty else HUD_TEXT, left_width)
+	_draw_config_action(index, "save", _t("UI_CONFIG_SAVE"), false)
+	_draw_config_action(index, "load", _t("UI_CONFIG_LOAD"), empty)
+	_draw_config_toggle(index, "a", "A", index == _configs_compare_a, HUD_GOLD)
+	_draw_config_toggle(index, "b", "B", index == _configs_compare_b, HUD_ACCENT)
+
+
+func _draw_config_compare() -> void:
+	var panel := CONFIG_PANEL_RECT
+	var x := panel.position.x + 20.0
+	var width := panel.size.x - 40.0
+	_hud_text(Vector2(x, panel.position.y + 234), _t("UI_CONFIG_COMPARE_TITLE"),
+		9, HUD_GOLD, width)
+	var comparison := SHIP_CONFIGS.compare(state, _configs_compare_a, _configs_compare_b)
+	if not bool(comparison.get("ok", false)):
+		_hud_text(Vector2(x, panel.position.y + 250),
+			_fit_text(_t("UI_CONFIG_COMPARE_EMPTY"), width, 8), 8, HUD_MUTED, width)
+		return
+	var a_data: Dictionary = comparison.get("a", {})
+	var b_data: Dictionary = comparison.get("b", {})
+	var pair_text := _t("UI_CONFIG_COMPARE_PAIR") % [
+		_config_display_name(int(a_data.get("slot", _configs_compare_a))),
+		_config_display_name(int(b_data.get("slot", _configs_compare_b)))]
+	_hud_text(Vector2(x, panel.position.y + 250),
+		_fit_text(pair_text, width, 8), 8, HUD_TEXT, width)
+	var raw_deltas: Dictionary = comparison.get("deltas", {})
+	var delta_texts := SHIP_CONFIGS.delta_texts(raw_deltas)
+	var metric_rows := [
+		[["dps", "UI_HANGAR_STAT_DPS"], ["resistance", "UI_HANGAR_STAT_RESIST"],
+			["shield", "UI_HANGAR_STAT_SHIELD"]],
+		[["speedPercent", "UI_HANGAR_STAT_SPEED"], ["power", "UI_HANGAR_STAT_POWER"],
+			["range", "UI_HANGAR_STAT_RANGE"]],
+	]
+	for row_index in range(metric_rows.size()):
+		var row_y := panel.position.y + (268.0 if row_index == 0 else 284.0)
+		var metrics: Array = metric_rows[row_index]
+		for column in range(metrics.size()):
+			var metric: Array = metrics[column]
+			var metric_key := str(metric[0])
+			var column_x := x + float(column) * 160.0
+			var label := _t(str(metric[1]))
+			var value := str(delta_texts.get(metric_key, "0"))
+			var raw_value := float(raw_deltas.get(metric_key, 0.0))
+			var value_color := HUD_MUTED
+			if raw_value > 0.01:
+				value_color = HUD_ACCENT
+			elif raw_value < -0.01:
+				value_color = HUD_DANGER
+			_hud_text(Vector2(column_x, row_y), _fit_text(label, 92.0, 8), 8,
+				_hud_tint(HUD_MUTED, 0.95), 92.0)
+			_hud_text(Vector2(column_x + 96.0, row_y),
+				_fit_text(value, 60.0, 8), 8, value_color, 60.0,
+				HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _draw_lab_flash() -> void:
@@ -1714,6 +2042,13 @@ func _begin_press(position: Vector2) -> void:
 	mouse_position = position
 	mouse_inside = true
 	_focus_visible = false
+	if _configs_open:
+		_update_hover(position)
+		_configs_press = _config_key_at(position)
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
 	_update_hover(position)
 	_focus_key = _hover_key if not _hover_key.is_empty() else ""
 	if not _pinned_tip_key.is_empty() and _pinned_tooltip_rect().has_point(position):
@@ -1728,6 +2063,12 @@ func _begin_press(position: Vector2) -> void:
 	var chip_key := _chip_at(position) if state != null else ""
 	if chip_key.is_empty():
 		_pinned_tip_key = ""
+	if CONFIG_BUTTON_RECT.has_point(position):
+		_configs_down = true
+		press_id = ""
+		drag_id = ""
+		queue_redraw()
+		return
 	if _responsive.current.launch_rect.has_point(position):
 		_launch_down = true
 		press_id = ""
@@ -1812,9 +2153,19 @@ func _begin_press(position: Vector2) -> void:
 
 
 func _update_hover(position: Vector2) -> void:
+	if _configs_open:
+		var config_key := _config_key_at(position)
+		var config_hover := ("configs:" + config_key) if not config_key.is_empty() else ""
+		if config_hover != _hover_key:
+			_hover_key = config_hover
+			if not config_hover.is_empty():
+				Audio.play_sfx(3)
+		return
 	var key := ""
 	var chip_key := _chip_at(position)
-	if _responsive.current.launch_rect.has_point(position):
+	if CONFIG_BUTTON_RECT.has_point(position):
+		key = "configs"
+	elif _responsive.current.launch_rect.has_point(position):
 		key = "launch"
 	elif _responsive.current.ship_upgrade_rect.has_point(position):
 		key = "ship_upgrade"
@@ -1852,6 +2203,12 @@ func module_hp_text(module: ShipModule) -> String:
 
 func _move_pointer(position: Vector2) -> void:
 	mouse_position = position
+	if _configs_open:
+		mouse_inside = false
+		_focus_visible = false
+		_update_hover(position)
+		queue_redraw()
+		return
 	mouse_inside = point_in_grid(position) or Rect2(0, 0, 260, 380).has_point(position)
 	_focus_visible = false
 	_update_hover(position)
@@ -1868,6 +2225,20 @@ func _move_pointer(position: Vector2) -> void:
 
 func _end_press(position: Vector2) -> void:
 	mouse_position = position
+	if _configs_open:
+		var config_press := _configs_press
+		_configs_press = ""
+		if not config_press.is_empty() and _config_key_at(position) == config_press:
+			_config_action(config_press)
+		queue_redraw()
+		return
+	if _configs_down:
+		var toggle_configs := CONFIG_BUTTON_RECT.has_point(position)
+		_configs_down = false
+		if toggle_configs:
+			_toggle_configs()
+		queue_redraw()
+		return
 	if _launch_down:
 		var launch := _responsive.current.launch_rect.has_point(position)
 		_launch_down = false
@@ -2061,6 +2432,8 @@ func _cancel_drag() -> void:
 	press_id = ""
 	drag_id = ""
 	_key_move_id = ""
+	_configs_down = false
+	_configs_press = ""
 	_launch_down = false
 	_map_down = false
 	_shop_down = false
@@ -2098,6 +2471,7 @@ func _upgrade_ship() -> void:
 			int(result.get("level", state.ship_level)), cost]
 		Audio.play_sfx(18)
 		HAPTICS.pulse(state.touch_haptics_enabled, "light")
+		_upgrade_fx_timer = UPGRADE_FX_DURATION
 		state_changed.emit()
 	else:
 		_status_message = _localized_reason(result, "UI_HANGAR_UPGRADE_IMPOSSIBLE")
@@ -2599,7 +2973,133 @@ func _cancel_key_move() -> void:
 	queue_redraw()
 
 
+func _toggle_configs() -> void:
+	if state == null:
+		return
+	if _configs_open:
+		_close_configs()
+		return
+	_configs_open = true
+	_configs_down = false
+	_configs_press = ""
+	_configs_status = ""
+	_configs_status_error = false
+	_pinned_tip_key = ""
+	drag_id = ""
+	press_id = ""
+	Audio.play_sfx(2)
+	queue_redraw()
+
+
+func _close_configs() -> void:
+	_configs_open = false
+	_configs_down = false
+	_configs_press = ""
+	_configs_status = ""
+	_configs_status_error = false
+	if _hover_key.begins_with("configs"):
+		_hover_key = ""
+	queue_redraw()
+
+
+func _config_action(key: String) -> void:
+	if state == null:
+		return
+	if key == "close":
+		_close_configs()
+		return
+	var parts := key.split(":")
+	if parts.size() != 2:
+		return
+	var action := parts[0]
+	var slot := int(parts[1])
+	if action == "save":
+		_config_save(slot)
+	elif action == "load":
+		_config_load(slot)
+	elif action == "a":
+		_config_select_compare(slot, 0)
+	elif action == "b":
+		_config_select_compare(slot, 1)
+
+
+func _config_display_name(slot: int) -> String:
+	var stored := SHIP_CONFIGS.stored_name(state, slot) if state != null else ""
+	return stored if not stored.is_empty() else _t("UI_CONFIG_DEFAULT_NAME") % (slot + 1)
+
+
+func _config_save(slot: int) -> void:
+	if state == null:
+		return
+	# Un nom vide reste vide dans la sauvegarde : le nom par défaut est résolu
+	# à l'affichage dans la langue active.
+	var config_name := SHIP_CONFIGS.stored_name(state, slot)
+	var result := SHIP_CONFIGS.save_slot(state, slot, config_name)
+	if bool(result.get("ok", false)):
+		_configs_status = _t("UI_CONFIG_SAVED") % (slot + 1)
+		_configs_status_error = false
+		state_changed.emit()
+		Audio.play_sfx(19)
+	else:
+		_configs_status = _t("UI_CONFIG_ERR_INVALID")
+		_configs_status_error = true
+		Audio.play_sfx(20)
+	queue_redraw()
+
+
+func _config_load(slot: int) -> void:
+	if state == null:
+		return
+	if SHIP_CONFIGS.is_empty_slot(state, slot):
+		_configs_status = _t("UI_CONFIG_ERR_EMPTY")
+		_configs_status_error = true
+		Audio.play_sfx(20)
+		queue_redraw()
+		return
+	var result := SHIP_CONFIGS.apply_slot(state, slot)
+	if bool(result.get("ok", false)):
+		_configs_status = _t("UI_CONFIG_LOADED") % (slot + 1)
+		_configs_status_error = false
+		selected_id = ""
+		drag_id = ""
+		press_id = ""
+		_status_message = ""
+		_status_timer = 0.0
+		_pinned_tip_key = ""
+		state_changed.emit()
+		Audio.play_sfx(19)
+	else:
+		var code := str(result.get("code", ""))
+		if code == "empty_slot":
+			_configs_status = _t("UI_CONFIG_ERR_EMPTY")
+		elif code == "missing_module":
+			_configs_status = _t("UI_CONFIG_ERR_MISSING")
+		else:
+			_configs_status = _t("UI_CONFIG_ERR_INVALID")
+		_configs_status_error = true
+		Audio.play_sfx(20)
+	queue_redraw()
+
+
+func _config_select_compare(slot: int, side: int) -> void:
+	if state == null or slot < 0 or slot >= SHIP_CONFIGS.SLOT_COUNT:
+		return
+	if side == 0:
+		if _configs_compare_b == slot:
+			_configs_compare_b = _configs_compare_a
+		_configs_compare_a = slot
+	else:
+		if _configs_compare_a == slot:
+			_configs_compare_a = _configs_compare_b
+		_configs_compare_b = slot
+	Audio.play_sfx(2)
+	queue_redraw()
+
+
 func _handle_back_input() -> void:
+	if _configs_open:
+		_close_configs()
+		return
 	if not _key_move_id.is_empty():
 		_cancel_key_move()
 		return
@@ -2632,6 +3132,10 @@ func _handle_back_input() -> void:
 func _handle_key(event: InputEventKey) -> bool:
 	if not event.pressed:
 		return false
+	if _configs_open:
+		if not event.echo and event.keycode == KEY_ESCAPE:
+			_close_configs()
+		return true
 	if event.echo:
 		if _key_move_id.is_empty():
 			return false
@@ -2712,6 +3216,10 @@ func _joy_direction(direction: Vector2) -> void:
 
 
 func _handle_joy_button(event: InputEventJoypadButton) -> bool:
+	if _configs_open:
+		if event.pressed and event.button_index == JOY_BUTTON_B:
+			_close_configs()
+		return true
 	if not event.pressed:
 		return false
 	match event.button_index:
@@ -2740,6 +3248,8 @@ func _handle_joy_button(event: InputEventJoypadButton) -> bool:
 
 
 func _handle_joy_motion(event: InputEventJoypadMotion) -> bool:
+	if _configs_open:
+		return true
 	if event.axis != JOY_AXIS_LEFT_X and event.axis != JOY_AXIS_LEFT_Y:
 		return false
 	var value := event.axis_value

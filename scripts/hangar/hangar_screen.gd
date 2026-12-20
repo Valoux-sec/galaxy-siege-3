@@ -1,8 +1,11 @@
 extends Control
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
-const TUTORIAL := preload("res://scripts/ux/tutorial_overlay.gd")
-const CONTAINER_POPUP := preload("res://scripts/hangar/container_popup.gd")
+## Chargés à la première utilisation : le tutoriel seulement s'il est actif,
+## le popup seulement si le joueur a des conteneurs. Cela retire leur
+## compilation du premier affichage du hangar quand ils ne servent pas.
+const TUTORIAL_PATH := "res://scripts/ux/tutorial_overlay.gd"
+const CONTAINER_POPUP_PATH := "res://scripts/hangar/container_popup.gd"
 const GUIDE_MODEL := preload("res://scripts/ux/guide_model.gd")
 ## Écran de hangar Godot : décor statique de l'étape 1 + couche interactive.
 ##
@@ -16,6 +19,14 @@ const GUIDE_MODEL := preload("res://scripts/ux/guide_model.gd")
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
+const GLOW := preload("res://scripts/menu/background_glow.gd")
+## Halos très légers du fond statique (image étirée à la largeur logique) :
+## centre et rayon en fractions de la couche, opacité maximale basse, vitesse
+## de respiration en rad/s.
+const GLOW_SPECS := [
+	{"center": Vector2(0.27, 0.62), "radius": 0.55, "color": Color(0.78, 0.52, 0.95), "alpha": 0.08, "speed": 0.36},
+	{"center": Vector2(0.78, 0.34), "radius": 0.42, "color": Color(0.95, 0.60, 0.72), "alpha": 0.06, "speed": 0.27},
+]
 const HANGAR_BACKGROUND_PATH := "res://assets/sprites/backgroundhangar.png"
 ## Version 3x (4032 x 2268, Lanczos + netteté) utilisée dès que le stage
 ## dépasse 1,5x : en 1080p/1440p/4K le décor est réduit au lieu d'être agrandi.
@@ -56,6 +67,8 @@ var _frame: ColorRect
 var _background: TextureRect
 var _base_view: Control
 var _background_shade: ColorRect
+## Lueur d'ambiance très légère entre le voile sombre et le HUD.
+var _glow: Control = null
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
@@ -108,15 +121,15 @@ func _build() -> void:
 	## Le fond du SWF est remplacé par l'image fournie. Elle reste dans le
 	## stage (et sous le vaisseau/HUD), pour suivre le même cadrage que le
 	## décor d'origine ; `bg` est masqué plus bas.
-	var background_texture := App.load_texture(HANGAR_BACKGROUND_PATH)
-	if background_texture != null:
-		_background = TextureRect.new()
-		_background.texture = background_texture
-		_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_stage.add_child(_background)
+	# Le fond est choisi par `_update_background_resolution`, après le calcul
+	# de l'échelle du stage : sur un écran large, charger d'abord l'image 1x
+	# puis la remplacer par la version HD coûtait un décodage PNG inutile.
+	_background = TextureRect.new()
+	_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(_background)
 
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -138,6 +151,14 @@ func _build() -> void:
 	_background_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_background_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stage.add_child(_background_shade)
+
+	_glow = GLOW.new()
+	_glow.name = "BackdropGlow"
+	_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(_glow)
+	_glow.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_glow.size = Vector2(App.STAGE_SIZE)
+	_glow.call("set_glows", GLOW_SPECS)
 
 	overlay = HangarOverlay.new()
 	overlay.size = Vector2(App.STAGE_SIZE)
@@ -163,6 +184,8 @@ func setup(params: Dictionary) -> void:
 func _configure(params: Dictionary) -> void:
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	if _glow != null:
+		_glow.call("set_render_mode", _render_mode)
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	if params.has("state") and params["state"] is ShipState:
@@ -195,6 +218,9 @@ func _layout_stage() -> void:
 	if _stage == null or size.x <= 0.0 or size.y <= 0.0:
 		return
 	var stage_size := STAGE_LAYOUT.fit_hangar(_stage, Rect2(Vector2.ZERO, size))
+	if _glow != null:
+		_glow.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_glow.size = stage_size
 	_update_background_resolution()
 	if _frame != null:
 		_frame.position = Vector2(-2, -2)
@@ -245,6 +271,8 @@ func _layout_overlay_in_safe_area(stage_size: Vector2, safe_local: Rect2) -> voi
 		_stage.scale, stage_size)
 	var logical_size := STAGE_LAYOUT.fit_hangar(overlay, safe_stage)
 	overlay.apply_stage_layout(logical_size)
+	if _tutorial_overlay != null:
+		_tutorial_overlay.call("apply_stage_layout", logical_size)
 
 
 func _on_state_changed() -> void:
@@ -354,6 +382,8 @@ func set_preview_state(value: ShipState, selected: String = "") -> void:
 	state = value
 	_render_mode = true
 	_configured = true
+	if _glow != null:
+		_glow.call("set_render_mode", true)
 	if _container_popup != null:
 		if is_instance_valid(_container_popup):
 			_container_popup.queue_free()
@@ -401,7 +431,10 @@ func _sync_tutorial() -> void:
 	if overlay is Control:
 		(overlay as Control).focus_mode = Control.FOCUS_NONE
 	var steps := GUIDE_MODEL.tutorial_steps("hangar", overlay.lab_visible())
-	_tutorial_overlay = TUTORIAL.new()
+	var tutorial_script := load(TUTORIAL_PATH) as Script
+	if tutorial_script == null:
+		return
+	_tutorial_overlay = tutorial_script.new()
 	_tutorial_overlay.name = "TutorialOverlay"
 	_tutorial_overlay.position = Vector2.ZERO
 	_tutorial_overlay.size = Vector2(App.STAGE_SIZE)
@@ -411,6 +444,10 @@ func _sync_tutorial() -> void:
 	_tutorial_overlay.skipped.connect(_on_tutorial_skipped)
 	_tutorial_overlay.target_clicked.connect(_on_tutorial_target_clicked)
 	_tutorial_overlay.call("setup", steps, _tutorial_rects(), UxState.tutorial_step, false)
+	if overlay is Control:
+		var overlay_size := (overlay as Control).size
+		if overlay_size.x > 0.0 and overlay_size.y > 0.0:
+			_tutorial_overlay.call("apply_stage_layout", overlay_size)
 
 
 func _sync_container_popup() -> void:
@@ -427,7 +464,10 @@ func _sync_container_popup() -> void:
 		return
 	if overlay is Control:
 		(overlay as Control).focus_mode = Control.FOCUS_NONE
-	_container_popup = CONTAINER_POPUP.new()
+	var popup_script := load(CONTAINER_POPUP_PATH) as Script
+	if popup_script == null:
+		return
+	_container_popup = popup_script.new()
 	_container_popup.name = "ContainerPopup"
 	_container_popup.size = Vector2(App.STAGE_SIZE)
 	overlay.add_child(_container_popup)

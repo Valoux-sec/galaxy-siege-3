@@ -24,6 +24,7 @@ signal back_requested
 
 const GEOMETRY := preload("res://scripts/craft/craft_geometry.gd")
 const SKIN := preload("res://scripts/craft/craft_skin.gd")
+const FX := preload("res://scripts/ui/screen_fx.gd")
 
 ## Les zones de la scène vivaient ici ; elles sont désormais dans
 ## `craft_geometry.gd`. Elles restent exposées sur la classe parce que les
@@ -164,6 +165,8 @@ static func _shift_rect(rect: Rect2, dx: float) -> Rect2:
 
 
 func _hover_rect(key: String) -> Rect2:
+	if key == "yes" or key == "no":
+		return (FX.confirm_button_rects(stage_size) as Dictionary)[key] as Rect2
 	if key == "ok":
 		return OK_RECT
 	if key == "back":
@@ -201,6 +204,10 @@ var _stick_axes := Vector2.ZERO
 var _stick_direction := Vector2i.ZERO
 var _touch_active := false
 var _preview: ShipModule = null
+## Confirmation avant fabrication et éclats de réussite : nuls au repos.
+var _confirm_pending := false
+var _confirm_press := ""
+var _craft_fx_timer := 0.0
 
 
 func _ready() -> void:
@@ -217,6 +224,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _confirm_pending:
+		Audio.set_modal(false)
 	if Localizer.language_changed.is_connected(_on_language_changed):
 		Localizer.language_changed.disconnect(_on_language_changed)
 
@@ -241,6 +250,11 @@ func _notification(what: int) -> void:
 
 func set_state(value: ShipState) -> void:
 	state = value
+	if _confirm_pending:
+		Audio.set_modal(false)
+	_confirm_pending = false
+	_confirm_press = ""
+	_craft_fx_timer = 0.0
 	clear_allocation()
 	status_message = ""
 	status_error = false
@@ -249,6 +263,75 @@ func set_state(value: ShipState) -> void:
 	_down_key = ""
 	_hover_key = ""
 	normalize_focus()
+	queue_redraw()
+
+
+func confirm_open() -> bool:
+	return _confirm_pending
+
+
+func confirm_yes_rect() -> Rect2:
+	return (FX.confirm_button_rects(stage_size) as Dictionary)["yes"] as Rect2
+
+
+func confirm_no_rect() -> Rect2:
+	return (FX.confirm_button_rects(stage_size) as Dictionary)["no"] as Rect2
+
+
+func confirm_title_text() -> String:
+	if not _confirm_pending or _preview == null:
+		return ""
+	return DataStore.get_text("UI_CRAFT_CONFIRM_TITLE", "default")
+
+
+func confirm_text_value() -> String:
+	if not _confirm_pending or _preview == null:
+		return ""
+	return DataStore.get_text("UI_CRAFT_CONFIRM_TEXT", "default") % [
+		_preview.level, red, green, blue]
+
+
+func _request_craft() -> void:
+	## Bouton OK : une répartition valide ouvre d'abord la confirmation ; une
+	## répartition incomplète garde le message NEED_* immédiat.
+	if state == null:
+		return
+	if _preview == null or not error_key().is_empty():
+		craft()
+		return
+	_confirm_pending = true
+	Audio.set_modal(true)
+	_confirm_press = ""
+	_down_key = ""
+	_hover_key = ""
+	_focus_key = "yes"
+	_keyboard_nav = true
+	Audio.play_sfx(2)
+	queue_redraw()
+
+
+func _accept_confirm() -> void:
+	if _confirm_pending:
+		Audio.set_modal(false)
+	_confirm_pending = false
+	_confirm_press = ""
+	_down_key = ""
+	_hover_key = ""
+	_focus_key = "ok"
+	craft()
+	_normalize_focus()
+	queue_redraw()
+
+
+func _cancel_confirm() -> void:
+	if _confirm_pending:
+		Audio.set_modal(false)
+	_confirm_pending = false
+	_confirm_press = ""
+	_down_key = ""
+	_hover_key = ""
+	_focus_key = "ok"
+	_normalize_focus()
 	queue_redraw()
 
 
@@ -373,6 +456,8 @@ func craft() -> Dictionary:
 	_status(DataStore.get_text("UI_CRAFT_SUCCESS", "default") % [title, int(result.get("level", 1))],
 		false, OK_RECT.get_center())
 	Audio.play_sfx(18)
+	_confirm_pending = false
+	_craft_fx_timer = GEOMETRY.CRAFT_FX_DURATION
 	clear_allocation()
 	state_changed.emit()
 	return result
@@ -429,6 +514,9 @@ func _process(delta: float) -> void:
 	if _alert_timer > 0.0:
 		_alert_timer = maxf(0.0, _alert_timer - delta)
 		active = true
+	if _craft_fx_timer > 0.0:
+		_craft_fx_timer = maxf(0.0, _craft_fx_timer - delta)
+		active = true
 	var index := _fly_texts.size() - 1
 	while index >= 0:
 		var entry: Dictionary = _fly_texts[index]
@@ -448,10 +536,46 @@ func _draw() -> void:
 	## Tout le dessin est dans `craft_skin.gd` : on lui passe les valeurs
 	## calculées ici (règles de l original), jamais du calcul implicite.
 	var focus_visible := _keyboard_nav and has_focus()
+	var confirm_title := confirm_title_text()
+	var confirm_text := confirm_text_value()
 	SKIN.draw(self, state, preview_module(), _remaining_values(),
 		_allocated_values(), total(), _alert_timer, _error_text(), _fly_texts, _hover_key,
 		layout_offset, right_offset, _hover_rect(_hover_key),
-		_focus_key if focus_visible else "", _focus_rect(_focus_key), focus_visible)
+		_focus_key if focus_visible else "", _focus_rect(_focus_key), focus_visible,
+		preview_comparison(), _confirm_pending,
+		_focus_key if _confirm_pending else "",
+		_hover_key if _confirm_pending else "", confirm_title, confirm_text,
+		_craft_fx_timer, stage_size)
+
+
+func preview_comparison() -> Dictionary:
+	## Écart entre l'aperçu et le meilleur module de type 50 déjà possédé :
+	## sert à colorer les deltas de la fiche de l'atelier.
+	if state == null or _preview == null:
+		return {}
+	var owned: ShipModule = null
+	for value in state.modules.values():
+		var module := value as ShipModule
+		if module == null or module.type_id != 50:
+			continue
+		if owned == null or module.level > owned.level:
+			owned = module
+	if owned == null:
+		return {}
+	var result := {}
+	var hp_delta := int(_preview.stat("HP", 0)) - int(owned.stat("HP", 0))
+	if hp_delta != 0:
+		result["HP"] = hp_delta
+	var damage_delta := int(_preview.stat("damage", 0)) - int(owned.stat("damage", 0))
+	if damage_delta != 0:
+		result["damage"] = damage_delta
+	var range_delta := int(_preview.stat("range", 0)) - int(owned.stat("range", 0))
+	if range_delta != 0:
+		result["range"] = range_delta
+	var delay_delta := float(_preview.stat("delay", 0.0)) - float(owned.stat("delay", 0.0))
+	if absf(delay_delta) > 0.001:
+		result["delay"] = delay_delta
+	return result
 
 
 func preview_range_radius(range_value: float) -> float:
@@ -622,6 +746,8 @@ func focus_rect() -> Rect2:
 
 
 func _focus_keys() -> Array:
+	if _confirm_pending:
+		return ["yes", "no"]
 	var keys: Array = []
 	for color in GEOMETRY.ROW_ORDER:
 		keys.append(GEOMETRY.PREFIX_ADD + str(color))
@@ -720,6 +846,10 @@ func _confirm_focus() -> void:
 
 
 func _request_back() -> void:
+	if _confirm_pending:
+		_cancel_confirm()
+		Audio.play_sfx(2)
+		return
 	if _down_key == FOCUS_RETURN:
 		_down_key = ""
 	Audio.play_sfx(2)
@@ -749,6 +879,12 @@ func _end_press(position: Vector2) -> void:
 
 
 func _hit_key(position: Vector2) -> String:
+	if _confirm_pending:
+		if confirm_yes_rect().has_point(position):
+			return "yes"
+		if confirm_no_rect().has_point(position):
+			return "no"
+		return ""
 	if OK_RECT.has_point(position):
 		return "ok"
 	if BACK_RECT.has_point(position):
@@ -765,8 +901,12 @@ func _hit_key(position: Vector2) -> String:
 
 func _activate(key: String) -> void:
 	match key:
+		"yes":
+			_accept_confirm()
+		"no":
+			_cancel_confirm()
 		"ok":
-			craft()
+			_request_craft()
 		"back":
 			_request_back()
 		_:

@@ -32,7 +32,6 @@ const TITLE_MIN_FONT_SIZE := 24
 const TITLE_MAX_FONT_SIZE := 180
 ## Fondu de sortie du son de la vidéo sur la fin des 2 secondes.
 const AUDIO_FADE_SECONDS := 0.25
-
 var _player: VideoStreamPlayer = null
 var _title: Label = null
 var _render_mode := false
@@ -91,7 +90,10 @@ func _build() -> void:
 
 func setup(params: Dictionary = {}) -> void:
 	_render_mode = bool(params.get("renderMode", false))
-	_auto_play = not _render_mode and not App.test_mode
+	## En capture CLI isolée, on rejoue la vidéo/titre pour obtenir une image
+	## représentative ; le mode test continue de bloquer sauvegarde et audio.
+	_auto_play = not _render_mode and (not App.test_mode \
+		or not App.capture_ui.is_empty())
 	if not _auto_play:
 		set_process(false)
 		_started = false
@@ -114,11 +116,26 @@ func _begin_playback() -> void:
 	_player.volume_db = 0.0
 	set_process(true)
 	_layout_loading()
+	_start_next_preload()
 	if _player.stream == null:
 		## Sans vidéo, le nom et le délai de 2 s suffisent : le passage au menu
 		## reste automatique.
 		return
 	_player.play()
+
+
+func _start_next_preload() -> void:
+	## Prépare le menu principal pendant que la vidéo défile : la compilation
+	## de sa scène n'est plus payée au moment de quitter l'écran de chargement.
+	## Le routeur possède la requête et la solde au `goto()`.
+	if Router != null:
+		Router.start_route_preload(NEXT_ROUTE)
+
+
+func _poll_next_preload() -> void:
+	## Sondage non bloquant : si la requête n'est pas prête, on n'attend pas.
+	if Router != null:
+		Router.poll_route_preload()
 
 
 func _process(delta: float) -> void:
@@ -127,6 +144,7 @@ func _process(delta: float) -> void:
 	if _finished or not _started or _player == null:
 		return
 	_played_seconds += delta
+	_poll_next_preload()
 	_set_title_alpha(_title_fade_at(_played_seconds))
 	if _player.is_playing():
 		var gain := _audio_gain_at(_played_seconds)
@@ -237,11 +255,16 @@ func handle_back() -> bool:
 func _finish() -> void:
 	if _finished:
 		return
+	## En capture CLI isolée, l'écran reste un aperçu fixe : ni minuterie,
+	## ni fin de vidéo, ni entrée ne doivent changer de route.
+	if not App.capture_ui.is_empty():
+		return
 	_finished = true
 	_started = false
 	set_process(false)
 	if _player != null and _player.is_playing():
 		_player.stop()
+	_poll_next_preload()
 	if _render_mode or not is_inside_tree():
 		return
 	Router.goto(NEXT_ROUTE)

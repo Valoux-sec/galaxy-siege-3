@@ -18,6 +18,7 @@ extends RefCounted
 ## `.godot/global_script_class_cache.cfg`, absent d'un export PCK.
 
 const GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
+const FX := preload("res://scripts/ui/screen_fx.gd")
 const GROUP_KEYS := {
 	"WEAPONS": "UI_SHOP_GROUP_WEAPONS",
 	"SERVICES": "UI_SHOP_GROUP_SERVICES",
@@ -126,7 +127,7 @@ static func paint_shop(canvas, headers: Array, items: Array,
 		visible_predicate: Callable, item_rect: Callable, has_more_below: bool,
 		art_painter: Callable, columns: int, grid_left: float = -1.0,
 		column_step: float = -1.0, success_index: int = -1,
-		success_timer: float = 0.0) -> void:
+		success_timer: float = 0.0, crystals: int = -1) -> void:
 	## `visible_predicate(item) -> bool` et `item_rect(index) -> Rect2` restent
 	## dans l'overlay : ils dépendent de la mise en page courante, pas du dessin.
 	for value in headers:
@@ -146,7 +147,7 @@ static func paint_shop(canvas, headers: Array, items: Array,
 			and not drag_active and inventory_drag_id.is_empty()
 		paint_card(canvas, item, Rect2(local, card_size), index == selected_index,
 			hovered, view_rect, card_size, mouse_position, 1.0, art_painter,
-			success_index, success_timer)
+			success_index, success_timer, crystals)
 	# Un dégradé au bas de la fenêtre signale la suite : la rangée suivante est
 	# volontairement coupée, comme dans une liste défilante, mais sans arête nette.
 	# En bas de liste, il disparaît pour ne pas assombrir le dernier bouton.
@@ -189,10 +190,13 @@ static func paint_group_header(canvas, group: String, y: float,
 static func paint_card(canvas, item: Dictionary, rect: Rect2,
 		selected: bool, hovered: bool, view_rect: Rect2, card_size: Vector2,
 		mouse_position: Vector2, alpha: float, art_painter: Callable,
-		success_index: int = -1, success_timer: float = 0.0) -> void:
+		success_index: int = -1, success_timer: float = 0.0,
+		crystals: int = -1) -> void:
 	var premium := bool(item.get("premium", false))
 	var price := int(item.get("price", 0))
-	var affordable := true # le prix réel est comparé par l'appelant via item
+	## Sans solde transmis (-1), l'ancien rendu neutre est conservé pour les
+	## appelants de test ; la boutique passe le solde réel en cristaux.
+	var affordable := premium or crystals < 0 or crystals >= price
 	var buy_rect := Rect2(rect.position + Vector2(0, GEOMETRY.BUY_TOP),
 		Vector2(rect.size.x, GEOMETRY.BUY_HEIGHT))
 	var buy_hovered := hovered and buy_rect.has_point(mouse_position - view_rect.position)
@@ -267,14 +271,14 @@ static func paint_card(canvas, item: Dictionary, rect: Rect2,
 	var edge := Color(0.25, 0.83, 0.6, 0.9 * alpha)
 	var label := _t("UI_SHOP_BUY")
 	var label_color := Color(0.74, 1.0, 0.89, alpha)
-	if buy_hovered and affordable:
-		fill = Color(0.08, 0.3, 0.23, 0.98 * alpha)
-		edge = Color(0.36, 0.96, 0.73, alpha)
-	elif premium:
+	if premium:
 		fill = Color(0.18, 0.15, 0.08, 0.95 * alpha)
 		edge = Color(0.62, 0.51, 0.26, 0.9 * alpha)
 		label = _t("UI_SHOP_GROUP_PREMIUM")
 		label_color = Color(0.95, 0.83, 0.55, alpha)
+	elif buy_hovered and affordable:
+		fill = Color(0.08, 0.3, 0.23, 0.98 * alpha)
+		edge = Color(0.36, 0.96, 0.73, alpha)
 	elif not affordable:
 		fill = Color(0.08, 0.11, 0.14, 0.92 * alpha)
 		edge = Color(0.2, 0.27, 0.31, 0.9 * alpha)
@@ -318,11 +322,23 @@ static func draw_gem(canvas, center: Vector2, radius: float,
 # --- Calque de glissement ---------------------------------------------------
 
 static func paint_overlay(canvas, drag_painter: Callable,
-		toast_painter: Callable, focus_painter: Callable = Callable()) -> void:
+		toast_painter: Callable, focus_painter: Callable = Callable(),
+		fx_painter: Callable = Callable(), confirm_painter: Callable = Callable()) -> void:
 	drag_painter.call(canvas)
+	if fx_painter.is_valid():
+		fx_painter.call(canvas)
 	toast_painter.call(canvas)
 	if focus_painter.is_valid():
 		focus_painter.call(canvas)
+	if confirm_painter.is_valid():
+		confirm_painter.call(canvas)
+
+
+static func draw_confirm(canvas, stage: Vector2, title: String, text: String,
+		focus_key: String, hover_key: String) -> void:
+	## Dialogue de confirmation d'achat ou de vente, au-dessus de la grille.
+	FX.draw_confirm(canvas, stage, title, text, focus_key, hover_key,
+		GEOMETRY.COLOR_ACCENT)
 
 
 static func paint_drag(canvas, mouse_position: Vector2,
@@ -451,9 +467,6 @@ static func draw_inventory(canvas, inventory_rect: Rect2,
 		canvas.draw_rect(rect, slot_edge, false, 1.0)
 		if dragging and drop_rect.has_point(mouse_position):
 			canvas.draw_rect(rect.grow(-1.0), Color(0.32, 0.95, 0.6, 0.08), true)
-		if module.location == "ship":
-			canvas.draw_circle(rect.position + Vector2(rect.size.x - 7.0 * slot_ratio,
-				7.0 * slot_ratio), 2.4 * slot_ratio, Color(0.35, 0.8, 0.95, 0.9))
 		if module.id == drag_id:
 			continue
 		module_art_painter.call(canvas, module, rect.get_center(), 0.54 * slot_ratio)
@@ -475,19 +488,24 @@ static func draw_inventory_hint(canvas, hovered_module,
 		color = GEOMETRY.COLOR_GOLD
 	else:
 		var module := hovered_module as ShipModule
+		if module != null and module.location != "store":
+			module = null
 		if module == null and not selected_id.is_empty() and state != null:
-			module = state.get_module(selected_id)
+			var selected_module: ShipModule = state.get_module(selected_id)
+			if selected_module != null and selected_module.location == "store":
+				module = selected_module
 		if module != null:
 			var title := DataStore.get_text(module.name_key, "default")
 			if title.is_empty():
 				title = module.name_key
-			var prefix := _t("UI_SHOP_EQUIPPED") if module.location == "ship" else ""
 			var suffix := "  ·  %s" % (_t("UI_SHOP_LEVEL_SHORT") % module.level)
-			var fixed_width := HangarAssets.font().get_string_size(prefix + suffix,
+			var fixed_width := HangarAssets.font().get_string_size(suffix,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 			var fitted_title := _fit_text(title, 8,
 				maxf(24.0, hint_width - fixed_width - 2.0))
-			text_value = "%s%s%s" % [prefix, fitted_title, suffix]
+			text_value = "%s%s" % [fitted_title, suffix]
+		elif state != null and state.get_store_modules().is_empty():
+			text_value = _t("UI_SHOP_BUY_OR_DRAG")
 		else:
 			text_value = _t("UI_SHOP_DRAG_MODULE")
 	text_value = _fit_text(text_value, 8, hint_width)
@@ -612,10 +630,25 @@ static func draw_module_panel_content(canvas, panel_rect: Rect2,
 		var pair: Array = values[index]
 		var label_text := str(pair[0])
 		var value_text := str(pair[1])
+		var display_text := value_text
+		var value_color := Color(0.92, 0.95, 0.97, 0.98)
+		if pair.size() > 2 and not str(pair[2]).is_empty():
+			display_text = "%s %s" % [value_text, str(pair[2])]
+			value_color = pair[3] as Color
 		var font_size := 10
-		while font_size > 8 and font.get_string_size(label_text + " " + value_text,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > column_width:
+		while font_size > 8 and not _stat_fits(font, label_text, display_text,
+				font_size, column_width):
 			font_size -= 1
+		if not _stat_fits(font, label_text, display_text, font_size, column_width) \
+				and display_text != value_text:
+			## L'écart ne doit jamais provoquer de débordement : on garde la
+			## valeur seule si la colonne est trop étroite dans cette langue.
+			display_text = value_text
+			value_color = Color(0.92, 0.95, 0.97, 0.98)
+			font_size = 10
+			while font_size > 8 and not _stat_fits(font, label_text, display_text,
+					font_size, column_width):
+				font_size -= 1
 		var label_width := font.get_string_size(label_text,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		var value_width := maxf(8.0, column_width - label_width - 3.0)
@@ -623,9 +656,21 @@ static func draw_module_panel_content(canvas, panel_rect: Rect2,
 		var y := panel_rect.position.y + 48.0 + row * 17.0
 		text(canvas, Vector2(x, y), label_text, font_size,
 			Color(0.58, 0.72, 0.8, 0.92), column_width)
-		text(canvas, Vector2(x + label_width + 3.0, y), value_text, font_size,
-			Color(0.92, 0.95, 0.97, 0.98), value_width)
+		text(canvas, Vector2(x + label_width + 3.0, y), display_text, font_size,
+			value_color, value_width)
 	draw_module_hint(canvas, hint, panel_rect)
+
+
+static func _stat_fits(font, label_text: String, value_text: String,
+		font_size: int, column_width: float) -> bool:
+	if font.get_string_size(label_text + " " + value_text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > column_width:
+		return false
+	var label_width: float = font.get_string_size(label_text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	return font.get_string_size(value_text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x \
+		<= maxf(8.0, column_width - label_width - 3.0) + 0.01
 
 
 static func draw_module_hint(canvas, value: String, panel_rect: Rect2) -> void:

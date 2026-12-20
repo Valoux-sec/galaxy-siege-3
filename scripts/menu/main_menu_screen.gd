@@ -10,6 +10,7 @@ extends "res://scripts/ui/safe_area_screen.gd"
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const OVERLAY := preload("res://scripts/menu/main_menu_overlay.gd")
+const GLOW := preload("res://scripts/menu/background_glow.gd")
 const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 const SAVE_PATH := ShipState.PROFILE_PATH
 ## Fond d'accueil fourni : obligatoire, affiché en couverture plein écran.
@@ -33,6 +34,8 @@ var _base_view: Control = null
 var _background: ColorRect = null
 var _frame: ColorRect = null
 var _backdrop: TextureRect = null
+## Lueur d'ambiance très légère entre le fond et le menu.
+var _glow: Control = null
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
@@ -85,6 +88,7 @@ func _build() -> void:
 	# les lit puis cache le layout, donc un seul overlay dessine.
 	overlay.sync_main_menu_layout(self.get_node_or_null("MainMenuLayout"))
 	_apply_backdrop(_read_backdrop_texture())
+	_add_backdrop_glow()
 
 
 ## Repli si l'asset n'est pas importé (exécution depuis les sources) : garder
@@ -130,6 +134,21 @@ func _update_backdrop_resolution() -> void:
 		if use_hd else CanvasItem.TEXTURE_FILTER_LINEAR)
 
 
+func _add_backdrop_glow() -> void:
+	## Lueur très légère au-dessus du fond, derrière le titre et les boutons :
+	## deux halos doux qui respirent lentement, sans capter d'entrée et
+	## éteints en mode rendu.
+	if _glow != null or _backdrop == null:
+		return
+	_glow = GLOW.new()
+	_glow.name = "BackdropGlow"
+	_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_glow)
+	move_child(_glow, _backdrop.get_index() + 1)
+	_glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_glow.call("set_glows", GLOW.MAIN_MENU_GLOWS)
+
+
 func _apply_backdrop(texture: Texture2D) -> void:
 	## Active le fond plein écran derrière le logo et les boutons. Le décor
 	## d'origine est masqué sans condition : le fond fourni est la référence.
@@ -168,6 +187,8 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	if _glow != null:
+		_glow.call("set_render_mode", _render_mode)
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	if params.has("state") and params["state"] is ShipState:
@@ -238,6 +259,8 @@ func set_preview_state(value: ShipState) -> void:
 	_configured = true
 	if overlay != null:
 		overlay.set_state(value)
+	if _glow != null:
+		_glow.call("set_render_mode", true)
 
 
 func get_state() -> ShipState:

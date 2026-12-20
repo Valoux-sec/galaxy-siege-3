@@ -19,6 +19,7 @@ const DIM_COLOR := Color(0.01, 0.02, 0.04, 0.74)
 
 var steps: Array = []
 var rects: Dictionary = {}
+var stage_size := STAGE
 var index := 0
 var _render_mode := false
 var _pulse := 0.0
@@ -47,8 +48,8 @@ func _ensure_ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
 	theme = UX_THEME.build()
-	size = STAGE
-	custom_minimum_size = STAGE
+	size = stage_size
+	custom_minimum_size = stage_size
 	_ensure_buttons()
 
 
@@ -67,6 +68,17 @@ func setup(steps_array: Array, rects_dict: Dictionary, start_index: int = 0,
 
 func set_rects(rects_dict: Dictionary) -> void:
 	rects = rects_dict
+	_layout()
+	queue_redraw()
+
+
+func apply_stage_layout(value: Vector2) -> void:
+	## Un stage large (hangar 20:9) étend le voile et recentre la carte ;
+	## un stage 820 x 480 garde exactement le layout d'origine.
+	if value.x <= 0.0 or value.y <= 0.0:
+		return
+	stage_size = value
+	_ensure_ready()
 	_layout()
 	queue_redraw()
 
@@ -110,7 +122,7 @@ func button_rects() -> Dictionary:
 func _ensure_buttons() -> void:
 	if _next_button != null:
 		return
-	_skip_button = UX_THEME.make_button(UX_TEXTS.t("UX_TUT_SKIP"), false, Vector2(150.0, 26.0))
+	_skip_button = UX_THEME.make_button(UX_TEXTS.t("UX_TUT_SKIP"), false, Vector2(150.0, 32.0))
 	_skip_button.name = "SkipButton"
 	_skip_button.add_theme_font_size_override("font_size", 8)
 	_skip_button.pressed.connect(_on_skip)
@@ -158,13 +170,13 @@ func _layout() -> void:
 				_target_rect = candidate
 	var card_y := 162.0
 	if _target_rect.size.x > 0.0:
-		if _target_rect.get_center().y < STAGE.y * 0.5:
-			card_y = STAGE.y - CARD_SIZE.y - 18.0
+		if _target_rect.get_center().y < stage_size.y * 0.5:
+			card_y = stage_size.y - CARD_SIZE.y - 18.0
 		else:
 			card_y = 18.0
-	_card_rect = Rect2(Vector2((STAGE.x - CARD_SIZE.x) * 0.5, card_y), CARD_SIZE)
+	_card_rect = Rect2(Vector2((stage_size.x - CARD_SIZE.x) * 0.5, card_y), CARD_SIZE)
 	_skip_button.position = _card_rect.position + Vector2(_card_rect.size.x - 160.0, 8.0)
-	_skip_button.size = Vector2(150.0, 26.0)
+	_skip_button.size = Vector2(150.0, 32.0)
 	_next_button.position = _card_rect.position + Vector2(_card_rect.size.x - 152.0, _card_rect.size.y - 42.0)
 	_next_button.size = Vector2(140.0, 32.0)
 	if _language_button != null:
@@ -184,13 +196,13 @@ func _draw() -> void:
 		return
 	if _target_rect.size.x > 0.0:
 		var top := _target_rect.position.y
-		var bottom := STAGE.y - _target_rect.end.y
+		var bottom := stage_size.y - _target_rect.end.y
 		var left := _target_rect.position.x
-		var right := STAGE.x - _target_rect.end.x
+		var right := stage_size.x - _target_rect.end.x
 		if top > 0.0:
-			draw_rect(Rect2(0.0, 0.0, STAGE.x, top), DIM_COLOR)
+			draw_rect(Rect2(0.0, 0.0, stage_size.x, top), DIM_COLOR)
 		if bottom > 0.0:
-			draw_rect(Rect2(0.0, _target_rect.end.y, STAGE.x, bottom), DIM_COLOR)
+			draw_rect(Rect2(0.0, _target_rect.end.y, stage_size.x, bottom), DIM_COLOR)
 		if left > 0.0:
 			draw_rect(Rect2(0.0, _target_rect.position.y, left, _target_rect.size.y), DIM_COLOR)
 		if right > 0.0:
@@ -201,7 +213,7 @@ func _draw() -> void:
 		_draw_corners(_target_rect.grow(5.0), Color(1.0, 0.8, 0.0, 0.95))
 		_draw_arrow()
 	else:
-		draw_rect(Rect2(Vector2.ZERO, STAGE), DIM_COLOR)
+		draw_rect(Rect2(Vector2.ZERO, stage_size), DIM_COLOR)
 	_draw_card()
 
 
@@ -247,8 +259,8 @@ func _draw_card() -> void:
 	var origin := _card_rect.position
 	UX_KIT.draw_text(self, text_font, origin + Vector2(16.0, 22.0),
 		UX_TEXTS.format("UX_TUT_STEP", [index + 1, steps.size()]), 8, UX_KIT.CYAN)
-	UX_KIT.draw_text(self, text_font, origin + Vector2(16.0, 42.0),
-		UX_KIT.fit_text(text_font, UX_TEXTS.t(str(step.get("title_key", ""))), 400.0, 13),
+	UX_KIT.draw_text(self, text_font, origin + Vector2(16.0, 46.0),
+		UX_KIT.fit_text(text_font, UX_TEXTS.t(str(step.get("title_key", ""))), 256.0, 13),
 		13, UX_KIT.TEXT)
 	UX_KIT.draw_wrapped(self, text_font, origin + Vector2(16.0, 62.0),
 		UX_TEXTS.t(str(step.get("text_key", ""))), 9, Color(0.82, 0.92, 0.98, 0.95),

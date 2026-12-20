@@ -236,9 +236,27 @@ func _test_victory_leftovers() -> void:
 		str(controller.environment.resources_stored))
 	var reward := controller.state.reward_crystals
 	controller.state.win()
+	var total_reward := int(profile.pending_reward.get("crystals", 0))
+	_check("butin restant : bonus de performance ajouté à la récompense",
+		total_reward == reward + 5,
+		"%d / base %d" % [total_reward, reward])
 	_check("butin restant : res_C crédités", profile.crystals == 7, str(profile.crystals))
 	_check("butin restant : R/G/B crédités", profile.crystals_r == 2
 		and profile.crystals_g == 2 and profile.crystals_b == 3)
+	var loot_entry: Dictionary = profile.economy_history[0] if profile.economy_history.size() >= 1 else {}
+	var gather_entries: Array = profile.economy_history.slice(1) if profile.economy_history.size() >= 4 else []
+	_check("butin restant : historique loot puis récoltes R/G/B",
+		profile.economy_history.size() == 4
+		and str(loot_entry.get("kind", "")) == "loot" and int(loot_entry.get("amount", 0)) == 2
+		and int(loot_entry.get("balance", -1)) == 7
+		and str(gather_entries[0].get("kind", "")) == "gather"
+		and str(gather_entries[0].get("currency", "")) == "R"
+		and int(gather_entries[0].get("amount", 0)) == 1
+		and str(gather_entries[1].get("currency", "")) == "G"
+		and int(gather_entries[1].get("balance", -1)) == 2
+		and str(gather_entries[2].get("currency", "")) == "B"
+		and int(gather_entries[2].get("amount", 0)) == 2,
+		str(profile.economy_history))
 	_check("butin restant : conteneurs crédités", profile.containers.size() == 3
 		and profile.containers.count(-20) == 1 and profile.containers.count(-30) == 1)
 	_check("butin restant : sauvetages comptés",
@@ -250,7 +268,8 @@ func _test_victory_leftovers() -> void:
 	game.call("_apply_loot")
 	_check("butin restant : pas de double crédit", profile.crystals == 7
 		and profile.crystals_r == 2 and profile.containers.size() == 3
-		and controller.environment.resources_stored == 9)
+		and controller.environment.resources_stored == 9
+		and profile.economy_history.size() == 4)
 	_check("butin restant : niveau non rejouable avec les restes",
 		not profile.has_level_resources(0, 0))
 	game.call("_claim_reward", 0)
@@ -259,8 +278,17 @@ func _test_victory_leftovers() -> void:
 	await get_tree().process_frame
 	var reloaded := ShipState.new(catalog)
 	_check("butin restant : profil relu", reloaded.load_from_file(path))
-	_check("butin restant : crédit persisté", reloaded.crystals == 7 + reward,
-		"%d != %d" % [reloaded.crystals, 7 + reward])
+	_check("butin restant : crédit persisté", reloaded.crystals == 7 + total_reward,
+		"%d != %d" % [reloaded.crystals, 7 + total_reward])
+	var reward_entry: Dictionary = reloaded.economy_history.back() \
+		if reloaded.economy_history.size() == 5 else {}
+	_check("butin restant : récompense de niveau tracée et persistée",
+		reloaded.economy_history.size() == 5
+		and str(reward_entry.get("kind", "")) == "reward"
+		and int(reward_entry.get("amount", 0)) == total_reward
+		and int(reward_entry.get("balance", -1)) == reloaded.crystals
+		and int((reward_entry.get("detail", {}) as Dictionary).get("level", 0)) == 1,
+		str(reloaded.economy_history))
 	_check("butin restant : couleurs persistées", reloaded.crystals_r == 2
 		and reloaded.crystals_g == 2 and reloaded.crystals_b == 3)
 	_check("butin restant : conteneurs persistés", reloaded.containers.size() == 3)
@@ -310,6 +338,10 @@ func _test_victory_after_drop() -> void:
 		str(controller.environment.resources_stored))
 	var reward := controller.state.reward_crystals
 	controller.state.win()
+	var total_reward := int(profile.pending_reward.get("crystals", 0))
+	_check("grappin détruit : bonus sans perte retiré",
+		total_reward == reward + 2,
+		"%d / base %d" % [total_reward, reward])
 	_check("grappin détruit : restes crédités", profile.crystals == 7
 		and profile.crystals_r == 2,
 		"%d / %d" % [profile.crystals, profile.crystals_r])
@@ -326,7 +358,7 @@ func _test_victory_after_drop() -> void:
 	await get_tree().process_frame
 	var reloaded := ShipState.new(catalog)
 	_check("grappin détruit : profil relu", reloaded.load_from_file(path))
-	_check("grappin détruit : crédit persisté", reloaded.crystals == 7 + reward)
+	_check("grappin détruit : crédit persisté", reloaded.crystals == 7 + total_reward)
 	_check("grappin détruit : restes non sauvegardés",
 		not reloaded.has_level_resources(0, 0))
 
@@ -616,7 +648,7 @@ func _test_defeat_ok_button() -> void:
 	## est déjà en coordonnées du stage.
 	var original_rect := Rect2(original, node.size)
 	var previous_rect := GameUI.WIN_OK_RECT
-	node.position = original + Vector2(40, 20)
+	node.position = original + Vector2(200, 0)
 	game.ui.set_win_panel_layout(layout)
 	var expected := Rect2(node.position, node.size)
 	_check("bouton OK défaite : rectangle synchronisé",

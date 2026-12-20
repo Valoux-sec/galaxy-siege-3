@@ -25,6 +25,9 @@ const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 const GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
 const NAV_STICK_DEADZONE := 0.55
 const NAV_STICK_RELEASE := 0.3
+const FX := preload("res://scripts/ui/screen_fx.gd")
+const SUCCESS_FX_DURATION := 0.7
+const SELL_FX_DURATION := 0.55
 
 signal state_changed
 signal back_requested
@@ -328,6 +331,17 @@ var _inventory_selected_id := ""
 var _inventory_scroll_row := 0
 var _inventory_flash_id := ""
 var _inventory_flash_timer := 0.0
+## Confirmation d'achat ou de vente : dialogue modal léger (YES/NO), souris,
+## tactile, clavier et manette. Action vide = aucun dialogue ouvert.
+var _confirm_action := ""
+var _confirm_index := -1
+var _confirm_module_id := ""
+var _confirm_title := ""
+var _confirm_text := ""
+var _confirm_focus := "yes"
+var _confirm_hover := ""
+var _confirm_press := ""
+var _sell_fx_timer := 0.0
 var _view: ShopLayer = null
 var _drag_layer: ShopLayer = null
 
@@ -357,6 +371,8 @@ func _on_language_changed() -> void:
 	_refresh()
 	if selected_index >= items.size():
 		selected_index = items.size() - 1
+	if confirm_open():
+		_refresh_confirm_texts()
 	_redraw()
 
 
@@ -397,6 +413,8 @@ func set_state(value: ShipState) -> void:
 	_touch_scroll_was_active = false
 	_scroll_drag_active = false
 	selected_index = -1
+	_clear_confirm()
+	_sell_fx_timer = 0.0
 	_cancel_drag()
 	_refresh()
 	# Sélection initiale : le panneau de description annonce tout de suite le
@@ -511,6 +529,9 @@ func _process(delta: float) -> void:
 	if _inventory_flash_timer > 0.0:
 		_inventory_flash_timer = maxf(0.0, _inventory_flash_timer - delta)
 		animated = true
+	if _sell_fx_timer > 0.0:
+		_sell_fx_timer = maxf(0.0, _sell_fx_timer - delta)
+		animated = true
 	if animated:
 		_redraw()
 
@@ -618,7 +639,7 @@ func _paint_shop(canvas) -> void:
 		_scroll_offset(), _pointer_position(), selected_index, _drag_active,
 		_inventory_drag_id, _item_visible, _item_rect, _has_more_below(),
 		_draw_module_art_on, columns, grid_left, column_step, _success_index,
-		_success_timer)
+		_success_timer, state.crystals if state != null else 0)
 
 
 
@@ -626,13 +647,37 @@ func _paint_shop(canvas) -> void:
 func _paint_card(canvas, item: Dictionary, rect: Rect2, selected: bool,
 		hovered: bool, alpha: float = 1.0) -> void:
 	SKIN.paint_card(canvas, item, rect, selected, hovered, SHOP_VIEW_RECT, card_size,
-		mouse_position, alpha, _draw_module_art_on, _success_index, _success_timer)
+		mouse_position, alpha, _draw_module_art_on, _success_index, _success_timer,
+		state.crystals if state != null else 0)
 
 
 
 
 func _paint_overlay(canvas) -> void:
-	SKIN.paint_overlay(canvas, _paint_drag, _paint_toast, _paint_focus)
+	SKIN.paint_overlay(canvas, _paint_drag, _paint_toast, _paint_focus,
+		_paint_fx, _paint_confirm)
+
+
+func _paint_fx(canvas) -> void:
+	## Éclats courts après un achat (carte) ou une vente (zone VENDRE) :
+	## nuls au repos, donc absents des captures de référence.
+	if _success_timer > 0.0 and _success_index >= 0 and _success_index < items.size():
+		var progress := FX.burst_progress(_success_timer, SUCCESS_FX_DURATION)
+		var rect := _item_rect(_success_index)
+		if rect.size.x > 0.0:
+			FX.draw_burst(canvas, rect.get_center(), progress,
+				GEOMETRY.COLOR_ACCENT, 46.0, 8, 2.0)
+	if _sell_fx_timer > 0.0:
+		var progress := FX.burst_progress(_sell_fx_timer, SELL_FX_DURATION)
+		FX.draw_burst(canvas, TRASH_RECT.get_center(), progress,
+			GEOMETRY.COLOR_GOLD, 54.0, 8, 2.0)
+
+
+func _paint_confirm(canvas) -> void:
+	if not confirm_open():
+		return
+	SKIN.draw_confirm(canvas, stage_size, _confirm_title, _confirm_text,
+		_confirm_focus if _focus_visible else "", _confirm_hover)
 
 
 func _paint_drag(canvas) -> void:
@@ -644,7 +689,7 @@ func _paint_drag(canvas) -> void:
 func _paint_focus(canvas) -> void:
 	## Peint sur le calque supérieur (après la vue découpée) pour que l'anneau
 	## reste au-dessus des cartes et ne soit pas rogné par le clip.
-	if not _focus_visible or _focus_key.is_empty():
+	if not _focus_visible or _focus_key.is_empty() or confirm_open():
 		return
 	## La case d'inventaire sélectionnée et le panneau VENDRE actif dessinent
 	## déjà leur propre liseré : un anneau extérieur décalé ferait doublon.
@@ -715,14 +760,18 @@ func _paint_toast(canvas) -> void:
 
 
 func trash_preview() -> Dictionary:
-	## Aperçu de la revente : dès qu'un module d'inventaire est sélectionné, le
+	## Aperçu de la revente : dès qu'un module du stock est sélectionné, le
 	## panneau VENDRE annonce son montant exact, comme `TRASH2` dans
 	## `descModule` de l'original. Pendant le glissement, c'est le module
-	## réellement saisi qui compte.
+	## réellement saisi qui compte. Un module installé dans le vaisseau n'est
+	## jamais concerné par l'inventaire de la boutique.
 	var focus_id := _inventory_drag_id
 	if focus_id.is_empty():
 		focus_id = _inventory_selected_id
 	if focus_id.is_empty():
+		return {}
+	var module := _module_of_id(focus_id)
+	if module == null or module.location != "store":
 		return {}
 	return _sell_preview(focus_id)
 
@@ -750,17 +799,163 @@ func _focus_shop_item() -> Dictionary:
 func _focus_inventory_module() -> ShipModule:
 	if state == null or _inventory_selected_id.is_empty():
 		return null
-	return state.get_module(_inventory_selected_id)
+	var module := state.get_module(_inventory_selected_id)
+	if module == null or module.location != "store":
+		return null
+	return module
 
 
 func _t(key: String) -> String:
 	return DataStore.get_text(key, "default")
 
 
+func confirm_open() -> bool:
+	return not _confirm_action.is_empty()
+
+
+func confirm_yes_rect() -> Rect2:
+	return (FX.confirm_button_rects(stage_size) as Dictionary)["yes"]
+
+
+func confirm_no_rect() -> Rect2:
+	return (FX.confirm_button_rects(stage_size) as Dictionary)["no"]
+
+
+func _confirm_key_at(position: Vector2) -> String:
+	if not confirm_open():
+		return ""
+	if confirm_yes_rect().has_point(position):
+		return "yes"
+	if confirm_no_rect().has_point(position):
+		return "no"
+	return ""
+
+
+func _refresh_confirm_texts() -> void:
+	## Reconstruit le texte du dialogue dans la langue courante.
+	if _confirm_action == "buy" and _confirm_index >= 0 and _confirm_index < items.size():
+		var item: Dictionary = items[_confirm_index]
+		_confirm_title = _t("UI_SHOP_CONFIRM_BUY_TITLE")
+		_confirm_text = _t("UI_SHOP_CONFIRM_BUY_TEXT") % [
+			"%s %s" % [str(item.get("shortName", "")),
+				_t("UI_SHOP_LEVEL_SHORT") % int(item.get("level", 1))],
+			int(item.get("price", 0))]
+	elif _confirm_action == "sell":
+		var module := _module_of_id(_confirm_module_id)
+		var preview := _sell_preview(_confirm_module_id)
+		if module == null or not bool(preview.get("ok", false)):
+			_clear_confirm()
+			return
+		var module_title := DataStore.get_text(module.name_key, "default")
+		if module_title.is_empty():
+			module_title = module.name_key
+		_confirm_title = _t("UI_SHOP_CONFIRM_SELL_TITLE")
+		_confirm_text = _t("UI_SHOP_CONFIRM_SELL_TEXT") % [module_title,
+			int(preview.get("refund", 0))]
+
+
+func _open_confirm(action: String, index: int, module_id: String) -> void:
+	_confirm_action = action
+	_confirm_index = index
+	_confirm_module_id = module_id
+	_confirm_focus = "yes"
+	_confirm_hover = ""
+	_confirm_press = ""
+	_refresh_confirm_texts()
+	if _confirm_action.is_empty():
+		return
+	Audio.set_modal(true)
+	_cancel_drag()
+	Audio.play_sfx(2)
+	_redraw()
+
+
+func _exit_tree() -> void:
+	if confirm_open():
+		Audio.set_modal(false)
+
+
+func _clear_confirm() -> void:
+	if confirm_open():
+		Audio.set_modal(false)
+	_confirm_action = ""
+	_confirm_index = -1
+	_confirm_module_id = ""
+	_confirm_title = ""
+	_confirm_text = ""
+	_confirm_hover = ""
+	_confirm_press = ""
+
+
+func _cancel_confirm() -> void:
+	if not confirm_open():
+		return
+	_clear_confirm()
+	_redraw()
+
+
+func _confirm_move_focus() -> void:
+	_confirm_focus = "no" if _confirm_focus == "yes" else "yes"
+	## Le clavier ou la manette viennent de reprendre la main : l'anneau de
+	## focus doit être visible même si le dialogue a été ouvert à la souris.
+	_focus_visible = true
+	Audio.play_sfx(3)
+	_redraw()
+
+
+func _confirm_activate(key: String) -> void:
+	if key == "yes":
+		_accept_confirm()
+	else:
+		_cancel_confirm()
+
+
+func _accept_confirm() -> void:
+	## Exécute l'action confirmée : l'achat ou la vente réels passent par les
+	## mêmes règles que l'API (`_purchase_item` / `_sell_module`).
+	var action := _confirm_action
+	var index := _confirm_index
+	var module_id := _confirm_module_id
+	_clear_confirm()
+	if action == "buy":
+		_purchase_item(index)
+	elif action == "sell":
+		_sell_module(module_id)
+	_redraw()
+
+
+func _request_purchase(index: int) -> void:
+	## Point d'entrée des boutons, dépôts et validation clavier : un achat
+	## valide demande confirmation ; un refus (premium, cristaux) reste direct.
+	if state == null or index < 0 or index >= items.size():
+		return
+	var item: Dictionary = items[index]
+	if bool(item.get("premium", false)) or state.crystals < int(item.get("price", 0)):
+		_purchase_item(index)
+		return
+	selected_index = index
+	_inventory_selected_id = ""
+	_open_confirm("buy", index, "")
+
+
+func _request_sell(module_id: String) -> void:
+	## La vente valide demande confirmation ; un refus reste montré direct.
+	if state == null or module_id.is_empty():
+		return
+	var preview := _sell_preview(module_id)
+	if not bool(preview.get("ok", false)):
+		_sell_module(module_id)
+		return
+	_open_confirm("sell", -1, module_id)
+
+
 func _shop_values(focus) -> Array:
 	## `focus` : carte de boutique (Dictionary) ou module possédé (ShipModule).
+	## Pour une carte, chaque statistique qui diffère du meilleur module du même
+	## type déjà possédé reçoit un écart coloré (`[label, valeur, écart, couleur]`).
 	var values: Array = []
 	var art: ShipModule = null
+	var compare: Dictionary = {}
 	if focus is Dictionary:
 		var item: Dictionary = focus
 		if bool(item.get("premium", false)):
@@ -768,28 +963,72 @@ func _shop_values(focus) -> Array:
 		else:
 			values.append([_t("UI_SHOP_STAT_PRICE"), str(int(item.get("price", 0)))])
 		art = item.get("art") as ShipModule
+		compare = _owned_comparison(int(item.get("type", -1)), art)
 	elif focus is ShipModule:
 		art = focus as ShipModule
 	if art != null:
-		_append_stats(values, art)
+		_append_stats(values, art, compare)
 	return values.slice(0, 6)
 
 
+func _owned_best_module(type_id: int) -> ShipModule:
+	## Meilleur module possédé (stock ou vaisseau) du même type : le niveau le
+	## plus élevé sert de référence de comparaison dans la fiche boutique.
+	if state == null or type_id < 0:
+		return null
+	var best: ShipModule = null
+	for value in state.modules.values():
+		var module := value as ShipModule
+		if module == null or module.type_id != type_id:
+			continue
+		if best == null or module.level > best.level:
+			best = module
+	return best
 
 
-func _append_stats(values: Array, module: ShipModule) -> void:
-	values.append([_t("UI_SHOP_STAT_HP"), str(int(module.stat("HP", 0)))])
+func _owned_comparison(type_id: int, art: ShipModule) -> Dictionary:
+	var owned := _owned_best_module(type_id)
+	if owned == null or art == null:
+		return {}
+	var result := {}
+	for stat_key in ["HP", "damage", "range", "capacity", "fuel"]:
+		var delta := int(art.stat(stat_key, 0)) - int(owned.stat(stat_key, 0))
+		if delta != 0:
+			result[stat_key] = delta
+	var delay_delta := float(art.stat("delay", 0.0)) - float(owned.stat("delay", 0.0))
+	if absf(delay_delta) > 0.001:
+		result["delay"] = delay_delta
+	return result
+
+
+func _delta_pair(label: String, value_text: String, stat_key: String,
+		compare: Dictionary, reload: bool = false) -> Array:
+	if not compare.has(stat_key):
+		return [label, value_text]
+	var delta := float(compare[stat_key])
+	if reload:
+		return [label, value_text, "(%+.2f s)" % (delta / 60.0), FX.delta_color(delta < 0.0)]
+	return [label, value_text, "(%+d)" % int(delta), FX.delta_color(delta > 0.0)]
+
+
+func _append_stats(values: Array, module: ShipModule, compare: Dictionary = {}) -> void:
+	values.append(_delta_pair(_t("UI_SHOP_STAT_HP"), str(int(module.stat("HP", 0))),
+		"HP", compare))
 	if int(module.stat("damage", 0)) > 0:
-		values.append([_t("UI_SHOP_STAT_DAMAGE"), str(int(module.stat("damage", 0)))])
+		values.append(_delta_pair(_t("UI_SHOP_STAT_DAMAGE"),
+			str(int(module.stat("damage", 0))), "damage", compare))
 	if int(module.stat("range", 0)) > 0:
-		values.append([_t("UI_SHOP_STAT_RANGE"), str(int(module.stat("range", 0)))])
+		values.append(_delta_pair(_t("UI_SHOP_STAT_RANGE"),
+			str(int(module.stat("range", 0))), "range", compare))
 	if float(module.stat("delay", 0)) > 0:
-		values.append([_t("UI_SHOP_STAT_RELOAD"),
-			"%.2f s" % (float(module.stat("delay")) / 60.0)])
+		values.append(_delta_pair(_t("UI_SHOP_STAT_RELOAD"),
+			"%.2f s" % (float(module.stat("delay")) / 60.0), "delay", compare, true))
 	if int(module.stat("capacity", 0)) > 0:
-		values.append([_t("UI_SHOP_STAT_CAPACITY"), str(int(module.stat("capacity", 0)))])
+		values.append(_delta_pair(_t("UI_SHOP_STAT_CAPACITY"),
+			str(int(module.stat("capacity", 0))), "capacity", compare))
 	if int(module.stat("fuel", 0)) > 0:
-		values.append([_t("UI_SHOP_STAT_FUEL"), str(int(module.stat("fuel", 0)))])
+		values.append(_delta_pair(_t("UI_SHOP_STAT_FUEL"),
+			str(int(module.stat("fuel", 0))), "fuel", compare))
 
 
 func _shop_hint(focus) -> String:
@@ -816,23 +1055,17 @@ func _inventory_hint(module: ShipModule) -> String:
 
 
 func _inventory_modules() -> Array:
-	## Tout ce que le joueur possède, équipé ou au stock : l'inventaire du
-	## shop montre les deux, avec un point sur les modules équipés. Les achats
-	## récents arrivent en fin de liste grâce à leur identifiant croissant.
+	## Seuls les modules du stock ("store") figurent dans l'inventaire de la
+	## boutique : les modules installés dans le vaisseau restent au hangar.
+	## Les achats récents arrivent en fin de liste grâce à leur identifiant
+	## croissant (`get_store_modules()` trie déjà par numéro d'identifiant).
 	if state == null:
 		return []
-	var result: Array = []
-	for value in state.modules.values():
-		var module := value as ShipModule
-		if module != null:
-			result.append(module)
-	result.sort_custom(func(a: ShipModule, b: ShipModule) -> bool:
-		return int(str(a.id).trim_prefix("m")) < int(str(b.id).trim_prefix("m")))
-	return result
+	return state.get_store_modules()
 
 
-func _inventory_visible_modules(modules: Array = []) -> Array:
-	var store := modules if not modules.is_empty() else _inventory_modules()
+func _inventory_visible_modules(modules = null) -> Array:
+	var store: Array = modules if modules != null else _inventory_modules()
 	var max_slots := GEOMETRY.INVENTORY_COLUMNS * GEOMETRY.INVENTORY_VISIBLE_ROWS
 	if store.size() <= max_slots:
 		return store
@@ -1052,6 +1285,7 @@ func _sell_module(module_id: String) -> void:
 	if bool(result.get("ok", false)):
 		_set_status(_t("UI_SHOP_SOLD") % int(result.get("refund", 0)), false)
 		Audio.play_sfx(18)
+		_sell_fx_timer = SELL_FX_DURATION
 		if _inventory_selected_id == module_id:
 			_inventory_selected_id = ""
 		_inventory_scroll_row = mini(_inventory_scroll_row, _inventory_max_scroll_row())
@@ -1080,6 +1314,9 @@ func _gui_input(event: InputEvent) -> void:
 		var mouse := event as InputEventMouseButton
 		if mouse.pressed and mouse.button_index in [MOUSE_BUTTON_WHEEL_UP,
 				MOUSE_BUTTON_WHEEL_DOWN]:
+			if confirm_open():
+				accept_event()
+				return
 			var step := -1 if mouse.button_index == MOUSE_BUTTON_WHEEL_UP else 1
 			if INVENTORY_RECT.has_point(mouse.position):
 				_scroll_inventory_by(step)
@@ -1089,7 +1326,10 @@ func _gui_input(event: InputEvent) -> void:
 			return
 		if mouse.button_index == MOUSE_BUTTON_RIGHT:
 			if mouse.pressed:
-				_cancel_drag()
+				if confirm_open():
+					_cancel_confirm()
+				else:
+					_cancel_drag()
 			return
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -1157,6 +1397,21 @@ func _handle_key(key: InputEventKey) -> bool:
 	if key.echo and key.keycode not in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN,
 			KEY_TAB, KEY_PAGEUP, KEY_PAGEDOWN]:
 		return false
+	if confirm_open():
+		if key.echo:
+			return false
+		match key.keycode:
+			KEY_ESCAPE:
+				Audio.play_sfx(2)
+				_cancel_confirm()
+				return true
+			KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_TAB:
+				_confirm_move_focus()
+				return true
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+				_confirm_activate(_confirm_focus)
+				return true
+		return false
 	match key.keycode:
 		KEY_ESCAPE:
 			if _drag_active or _press_index >= 0 or not _inventory_drag_id.is_empty():
@@ -1195,6 +1450,18 @@ func _handle_key(key: InputEventKey) -> bool:
 
 
 func _handle_joypad_button(button_index: int) -> bool:
+	if confirm_open():
+		match button_index:
+			JOY_BUTTON_A:
+				_confirm_activate(_confirm_focus)
+			JOY_BUTTON_B:
+				Audio.play_sfx(2)
+				_cancel_confirm()
+			JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN:
+				_confirm_move_focus()
+			_:
+				return false
+		return true
 	match button_index:
 		JOY_BUTTON_DPAD_LEFT:
 			_move_focus(Vector2.LEFT)
@@ -1225,6 +1492,10 @@ func _handle_joypad_motion(motion: InputEventJoypadMotion) -> bool:
 	else:
 		return false
 	var direction := _consume_stick_direction()
+	if confirm_open():
+		if direction != Vector2i.ZERO:
+			_confirm_move_focus()
+		return true
 	if direction != Vector2i.ZERO:
 		_move_focus(Vector2(direction))
 	return true
@@ -1519,7 +1790,7 @@ func _activate_focus() -> void:
 			if _inventory_selected_id.is_empty():
 				Audio.play_sfx(15)
 			else:
-				_sell_module(_inventory_selected_id)
+				_request_sell(_inventory_selected_id)
 			_redraw()
 		"inventory":
 			Audio.play_sfx(2)
@@ -1527,7 +1798,7 @@ func _activate_focus() -> void:
 			if _focus_key.begins_with("item:"):
 				var index := int(_focus_key.trim_prefix("item:"))
 				if index >= 0 and index < items.size():
-					_purchase_item(index)
+					_request_purchase(index)
 					_redraw()
 			elif _focus_key.begins_with("inv:"):
 				## Le module est déjà sélectionné par le focus ; on avance vers
@@ -1539,6 +1810,8 @@ func _touch_scroll(position: Vector2) -> void:
 	## Sur la grille, un glissement vertical fait défiler la liste ; un
 	## glissement plutôt horizontal continue de porter la carte (achat ou
 	## dépôt), comme à la souris.
+	if confirm_open():
+		return
 	if not _touch_scroll_pending or _max_scroll_row() == 0:
 		return
 	var dx := position.x - _touch_scroll_start.x
@@ -1573,6 +1846,11 @@ func _touch_scroll(position: Vector2) -> void:
 
 
 func _begin_press(position: Vector2) -> void:
+	if confirm_open():
+		_confirm_press = _confirm_key_at(position)
+		_confirm_hover = _confirm_press
+		_redraw()
+		return
 	if is_inside_tree() and not has_focus() and is_visible_in_tree():
 		grab_focus()
 	_focus_visible = false
@@ -1629,6 +1907,14 @@ func _begin_press(position: Vector2) -> void:
 
 func _move_pointer(position: Vector2, pressed: bool) -> void:
 	mouse_position = position
+	if confirm_open():
+		var hover := _confirm_key_at(position)
+		if hover != _confirm_hover:
+			_confirm_hover = hover
+			if not hover.is_empty():
+				Audio.play_sfx(3)
+			_redraw()
+		return
 	if _scroll_drag_active and pressed:
 		_scroll_to_track(position.y)
 		return
@@ -1656,6 +1942,15 @@ func _move_pointer(position: Vector2, pressed: bool) -> void:
 
 func _end_press(position: Vector2) -> void:
 	mouse_position = position
+	if confirm_open():
+		var key := _confirm_key_at(position)
+		var pressed_key := _confirm_press
+		_confirm_press = ""
+		if not key.is_empty() and key == pressed_key:
+			_confirm_activate(key)
+		else:
+			_redraw()
+		return
 	_scroll_drag_active = false
 	var dragged := drag_index
 	var was_drag := _drag_active
@@ -1671,16 +1966,16 @@ func _end_press(position: Vector2) -> void:
 	_inventory_drag_id = ""
 	if not inventory_dragged.is_empty():
 		if TRASH_RECT.has_point(position):
-			_sell_module(inventory_dragged)
+			_request_sell(inventory_dragged)
 		else:
 			_set_status(_t("UI_SHOP_DROP_IN_SELL"), true, 2.0)
 	elif dropped:
-		_purchase_item(dragged)
+		_request_purchase(dragged)
 	elif was_drag:
 		_set_status(_t("UI_SHOP_DROP_IN_INVENTORY"), true, 2.0)
 	elif press_buy >= 0 and press_buy == press_index \
 			and _buy_rect(press_buy).has_point(position):
-		_purchase_item(press_buy)
+		_request_purchase(press_buy)
 	_redraw()
 
 

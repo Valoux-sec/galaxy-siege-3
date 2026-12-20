@@ -21,6 +21,8 @@ var current_delay := 0
 var is_kamikaze := false
 var is_spy := false
 var is_boss_part := false
+## Réduction de dégâts des rôles blindés (0 = aucune), appliquée par take_damage.
+var damage_reduction := 0.0
 ## Boss mobile de palier de la Faille : dessin agrandi, barre dédiée et
 ## attaques télégraphiées pilotées par FarmRun.
 var is_farm_boss := false
@@ -56,6 +58,7 @@ func setup_from_profile(profile: Dictionary, at: Vector2, hp_override: int = -1)
 	attack_point = float(profile.get("bounds", 15.0))
 	is_shooter = false
 	is_kamikaze = false
+	damage_reduction = 0.0
 	is_spy = role == "spy"
 	is_boss_part = role.begins_with("boss_")
 	active = true
@@ -72,6 +75,11 @@ func take_damage(amount: int) -> int:
 	if not can_receive_damage():
 		return 0
 	var applied := maxi(0, amount)
+	if applied > 0 and damage_reduction > 0.0:
+		# Réduction entière stable : 10 dégâts avec 20 % retirent 2 PV (8).
+		var reduced := int(floor(float(applied)
+			* clampf(damage_reduction, 0.0, 0.9) + 0.000001))
+		applied = maxi(1, applied - reduced)
 	hp = maxi(0, hp - applied)
 	damage_flash = 1.0
 	if hp <= 0:
@@ -79,6 +87,15 @@ func take_damage(amount: int) -> int:
 		dead = true
 		death_frame = age
 	return applied
+
+
+func heal(amount: int) -> int:
+	## Soin plafonné aux PV maximaux ; renvoie les PV réellement rendus.
+	if not alive() or amount <= 0 or hp >= max_hp:
+		return 0
+	var before := hp
+	hp = mini(max_hp, hp + amount)
+	return hp - before
 
 
 func apply_impact(impulse: Vector2) -> void:
@@ -108,6 +125,7 @@ func to_dict() -> Dictionary:
 	result["rotation"] = rotation
 	result["shooter"] = is_shooter
 	result["kamikaze"] = is_kamikaze
+	result["damageReduction"] = damage_reduction
 	result["farmBoss"] = is_farm_boss
 	result["damage"] = damage
 	result["delay"] = delay

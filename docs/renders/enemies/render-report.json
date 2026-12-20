@@ -24,7 +24,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -40,6 +40,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -51,6 +64,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -77,6 +103,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -240,6 +292,11 @@
           "globalTargetSpeed1": 0.00936683417085427,
           "globalTargetSpeed2": 0.00287422110552764,
           "resourceSpawnQuantity": 6,
+          "balanceScales": {
+            "enemyHp": 1.0,
+            "enemyDamage": 1.0,
+            "bossHp": 1.0
+          },
           "waves": [
             {
               "big": 0,
@@ -324,12 +381,58 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371948807944500>",
+              "texture": "():<ImageTexture#-9223371940167678271>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
               "eyesSeed": 571920,
@@ -363,6 +466,7 @@
             "rotation": 5.23065121384926,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -370,7 +474,19 @@
             "age": 2,
             "attackState": false,
             "phase": 0.18070351758794,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_middle",
@@ -395,6 +511,7 @@
             "rotation": 3.79930280521665,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -402,7 +519,19 @@
             "age": 2,
             "attackState": false,
             "phase": 2.58066674731659,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_big",
@@ -427,6 +556,7 @@
             "rotation": 5.24047187272334,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -434,7 +564,19 @@
             "age": 2,
             "attackState": false,
             "phase": 4.98062997704525,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           }
         ],
         "spies": [],
@@ -442,6 +584,12 @@
         "spyCount": 0,
         "population": 3,
         "spawned": 3,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 0,
         "score": 0,
         "dropped": 0,
@@ -454,7 +602,9 @@
               1135.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -464,7 +614,9 @@
               1150.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -474,7 +626,9 @@
               1170.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           }
         ],
         "hits": [],
@@ -509,6 +663,20 @@
           "phase": "dormant",
           "started": 0,
           "defeated": false,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 180,
+          "rewardBase": 4,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 4,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -522,7 +690,8 @@
             "active": false,
             "targetable": false,
             "activated": false,
-            "activationFrame": -1
+            "activationFrame": -1,
+            "damageTakenScale": 1.0
           },
           "parts": [],
           "partCount": 0,
@@ -560,7 +729,53 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "beamFrequency": 1000000000.0,
           "heartPulse": 1.0,
@@ -592,7 +807,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       }
     },
     {
@@ -613,7 +829,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -629,6 +845,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -640,6 +869,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -666,6 +908,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -829,6 +1097,11 @@
           "globalTargetSpeed1": 0.00936683417085427,
           "globalTargetSpeed2": 0.00287422110552764,
           "resourceSpawnQuantity": 6,
+          "balanceScales": {
+            "enemyHp": 1.0,
+            "enemyDamage": 1.0,
+            "bossHp": 1.0
+          },
           "waves": [
             {
               "big": 0,
@@ -913,12 +1186,58 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371948807944500>",
+              "texture": "():<ImageTexture#-9223371940167678271>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
               "eyesSeed": 571920,
@@ -952,6 +1271,7 @@
             "rotation": 5.27637667031324,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -959,7 +1279,19 @@
             "age": 3,
             "attackState": false,
             "phase": 0.27105527638191,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_small",
@@ -979,11 +1311,12 @@
             "size": 1,
             "velocity": [
               -0.388515889644623,
-              0.02338538877666
+              0.0233853869140148
             ],
             "rotation": 3.68458207509958,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -991,7 +1324,19 @@
             "age": 3,
             "attackState": false,
             "phase": 2.67101850611056,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_small",
@@ -1010,12 +1355,13 @@
             "role": "alien",
             "size": 1,
             "velocity": [
-              -0.164126604795456,
-              -0.014567163772881
+              -0.164126589894295,
+              -0.0145671712234616
             ],
             "rotation": 5.4797455584704,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -1023,7 +1369,19 @@
             "age": 3,
             "attackState": false,
             "phase": 5.07098173583922,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_small",
@@ -1048,6 +1406,7 @@
             "rotation": 6.22997679415398,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -1055,7 +1414,19 @@
             "age": 3,
             "attackState": false,
             "phase": 1.18775965838828,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_middle",
@@ -1080,6 +1451,7 @@
             "rotation": 0.715086070350766,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -1087,7 +1459,19 @@
             "age": 3,
             "attackState": false,
             "phase": 3.58772288811694,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_small",
@@ -1112,6 +1496,7 @@
             "rotation": 4.14235557694904,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -1119,7 +1504,19 @@
             "age": 3,
             "attackState": false,
             "phase": 5.98768611784559,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_small",
@@ -1138,12 +1535,13 @@
             "role": "alien",
             "size": 1,
             "velocity": [
-              0.0802917554974556,
-              0.0353938229382038
+              0.0802917629480362,
+              0.0353938341140747
             ],
             "rotation": 5.57229025758705,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -1151,7 +1549,19 @@
             "age": 3,
             "attackState": false,
             "phase": 2.10446404039465,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_big",
@@ -1176,6 +1586,7 @@
             "rotation": 0.916338737549347,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -1183,7 +1594,19 @@
             "age": 3,
             "attackState": false,
             "phase": 4.50442727012331,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_middle",
@@ -1208,6 +1631,7 @@
             "rotation": 0.497025831965491,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -1215,7 +1639,19 @@
             "age": 3,
             "attackState": false,
             "phase": 0.621205192672375,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           },
           {
             "id": "alien_small",
@@ -1240,6 +1676,7 @@
             "rotation": 1.58676863341428,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 1,
             "delay": 171,
@@ -1247,7 +1684,19 @@
             "age": 3,
             "attackState": false,
             "phase": 3.02116842240103,
-            "target": ""
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
           }
         ],
         "spies": [],
@@ -1255,6 +1704,12 @@
         "spyCount": 0,
         "population": 10,
         "spawned": 10,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 0,
         "score": 0,
         "dropped": 0,
@@ -1267,7 +1722,9 @@
               1185.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -1277,7 +1734,9 @@
               1185.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -1287,7 +1746,9 @@
               1185.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -1297,7 +1758,9 @@
               1185.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -1307,7 +1770,9 @@
               1185.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -1317,7 +1782,9 @@
               1295.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -1327,7 +1794,9 @@
               1295.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -1337,7 +1806,9 @@
               1295.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -1347,7 +1818,9 @@
               1295.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_spawned",
@@ -1357,7 +1830,9 @@
               1295.0
             ],
             "shooter": false,
-            "kamikaze": false
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           }
         ],
         "hits": [],
@@ -1392,6 +1867,20 @@
           "phase": "dormant",
           "started": 0,
           "defeated": false,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 180,
+          "rewardBase": 4,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 4,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -1405,7 +1894,8 @@
             "active": false,
             "targetable": false,
             "activated": false,
-            "activationFrame": -1
+            "activationFrame": -1,
+            "damageTakenScale": 1.0
           },
           "parts": [],
           "partCount": 0,
@@ -1443,7 +1933,53 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "beamFrequency": 1000000000.0,
           "heartPulse": 1.0,
@@ -1475,7 +2011,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       }
     },
     {
@@ -1496,7 +2033,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -1512,6 +2049,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -1523,6 +2073,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -1549,6 +2112,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -1712,6 +2301,11 @@
           "globalTargetSpeed1": 0.00936683417085427,
           "globalTargetSpeed2": 0.00287422110552764,
           "resourceSpawnQuantity": 6,
+          "balanceScales": {
+            "enemyHp": 1.0,
+            "enemyDamage": 1.0,
+            "bossHp": 1.0
+          },
           "waves": [
             {
               "big": 0,
@@ -1796,12 +2390,58 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371948807944500>",
+              "texture": "():<ImageTexture#-9223371940167678271>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
               "eyesSeed": 571920,
@@ -1817,8 +2457,8 @@
             "id": "alien_spy",
             "kind": "spy",
             "position": [
-              470.533233642578,
-              1202.12817382813
+              620.030578613281,
+              1155.69909667969
             ],
             "bounds": 15.0,
             "hp": 5,
@@ -1833,9 +2473,10 @@
               0.0,
               0.0
             ],
-            "rotation": -2.77441881977157,
+            "rotation": 3.0540973127874,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 0,
             "delay": 0,
@@ -1851,6 +2492,12 @@
         "spyCount": 1,
         "population": 0,
         "spawned": 1,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 0,
         "score": 0,
         "dropped": 0,
@@ -1858,8 +2505,8 @@
           {
             "type": "spy_spawned",
             "position": [
-              478.0,
-              1205.0
+              628.0,
+              1155.0
             ]
           }
         ],
@@ -1895,6 +2542,20 @@
           "phase": "dormant",
           "started": 0,
           "defeated": false,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 180,
+          "rewardBase": 4,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 4,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -1908,7 +2569,8 @@
             "active": false,
             "targetable": false,
             "activated": false,
-            "activationFrame": -1
+            "activationFrame": -1,
+            "damageTakenScale": 1.0
           },
           "parts": [],
           "partCount": 0,
@@ -1946,7 +2608,53 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "beamFrequency": 1000000000.0,
           "heartPulse": 1.0,
@@ -1978,13 +2686,14 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       }
     },
     {
       "name": "boss-niveau0",
       "file": "boss-niveau0.png",
-      "description": "Base alien niveau 0 : cœur, œufs, tourelles, blocs, parois et faisceaux",
+      "description": "Base alien niveau 1 : cœur, œufs, tourelles, blocs, parois et faisceaux",
       "level": 0,
       "phase": "playing",
       "image": [
@@ -1999,7 +2708,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -2015,6 +2724,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -2026,6 +2748,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -2052,6 +2787,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -2215,6 +2976,11 @@
           "globalTargetSpeed1": 0.00936683417085427,
           "globalTargetSpeed2": 0.00287422110552764,
           "resourceSpawnQuantity": 6,
+          "balanceScales": {
+            "enemyHp": 1.0,
+            "enemyDamage": 1.0,
+            "bossHp": 1.0
+          },
           "waves": [
             {
               "big": 0,
@@ -2299,12 +3065,58 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371948807944500>",
+              "texture": "():<ImageTexture#-9223371940167678271>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
               "eyesSeed": 571920,
@@ -2320,6 +3132,12 @@
         "spyCount": 0,
         "population": 1,
         "spawned": 0,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 0,
         "score": 0,
         "dropped": 0,
@@ -2356,6 +3174,20 @@
           "phase": "active",
           "started": 2,
           "defeated": false,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 174,
+          "rewardBase": 4,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 4,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -2369,7 +3201,8 @@
             "active": true,
             "targetable": true,
             "activated": true,
-            "activationFrame": 0
+            "activationFrame": 0,
+            "damageTakenScale": 1.0
           },
           "parts": [],
           "partCount": 0,
@@ -2407,7 +3240,53 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "beamFrequency": 210.0,
           "heartPulse": 1.0,
@@ -2419,13 +3298,21 @@
               "type": "boss_activated",
               "frame": 0,
               "parts": 0,
-              "interior": "lair_i_p2"
+              "interior": "lair_i_p2",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             }
           ],
           "attackEvents": [
             {
               "type": "boss_activated",
-              "frame": 0
+              "frame": 0,
+              "parts": 0,
+              "interior": "lair_i_p2",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             }
           ]
         },
@@ -2451,13 +3338,14 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       }
     },
     {
       "name": "boss-niveau4",
       "file": "boss-niveau4.png",
-      "description": "Base alien niveau 4 : cœur, œufs, tourelles, blocs, parois et faisceaux",
+      "description": "Base alien niveau 5 : cœur, œufs, tourelles, blocs, parois et faisceaux",
       "level": 4,
       "phase": "playing",
       "image": [
@@ -2472,7 +3360,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -2488,6 +3376,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -2499,6 +3400,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -2525,6 +3439,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -2702,6 +3642,11 @@
           "globalTargetSpeed1": -0.00964824120603015,
           "globalTargetSpeed2": 0.00313552763819095,
           "resourceSpawnQuantity": 90,
+          "balanceScales": {
+            "enemyHp": 1.0,
+            "enemyDamage": 1.0,
+            "bossHp": 1.0
+          },
           "waves": [
             {
               "big": 0,
@@ -2823,12 +3768,58 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371916109150213>",
+              "texture": "():<ImageTexture#-9223371902385387887>",
               "attackPoint": -4.0,
               "tint": "(0.6327, 0.5407, 1.0, 1.0)",
               "eyesSeed": 569475,
@@ -2837,7 +3828,7 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371913793894517>",
+              "texture": "():<ImageTexture#-9223371902351832943>",
               "attackPoint": -4.0,
               "tint": "(0.6327, 0.5407, 1.0, 1.0)",
               "eyesSeed": 569475,
@@ -2935,6 +3926,7 @@
             "rotation": 0.0,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 0,
             "delay": 0,
@@ -2950,6 +3942,12 @@
         "spyCount": 1,
         "population": 5,
         "spawned": 1,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 0,
         "score": 0,
         "dropped": 0,
@@ -2994,6 +3992,20 @@
           "phase": "active",
           "started": 2,
           "defeated": false,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 174,
+          "rewardBase": 4,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 4,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -3007,7 +4019,8 @@
             "active": true,
             "targetable": true,
             "activated": true,
-            "activationFrame": 0
+            "activationFrame": 0,
+            "damageTakenScale": 1.0
           },
           "parts": [
             {
@@ -3033,6 +4046,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -3069,6 +4083,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -3105,6 +4120,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -3141,6 +4157,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -3227,7 +4244,53 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "beamFrequency": 210.0,
           "heartPulse": 1.0,
@@ -3239,13 +4302,21 @@
               "type": "boss_activated",
               "frame": 0,
               "parts": 4,
-              "interior": "lair_i_p2"
+              "interior": "lair_i_p2",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             }
           ],
           "attackEvents": [
             {
               "type": "boss_activated",
-              "frame": 0
+              "frame": 0,
+              "parts": 4,
+              "interior": "lair_i_p2",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             }
           ]
         },
@@ -3271,13 +4342,14 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       }
     },
     {
       "name": "boss-niveau30",
       "file": "boss-niveau30.png",
-      "description": "Base alien niveau 30 : cœur, œufs, tourelles, blocs, parois et faisceaux",
+      "description": "Base alien niveau 31 : cœur, œufs, tourelles, blocs, parois et faisceaux",
       "level": 30,
       "phase": "playing",
       "image": [
@@ -3292,7 +4364,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -3308,6 +4380,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -3319,6 +4404,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -3345,6 +4443,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -3536,6 +4660,11 @@
           "globalTargetSpeed1": 0.0113366834170854,
           "globalTargetSpeed2": 0.00267321608040201,
           "resourceSpawnQuantity": 90,
+          "balanceScales": {
+            "enemyHp": 0.45,
+            "enemyDamage": 0.45,
+            "bossHp": 0.45
+          },
           "waves": [
             {
               "big": 5,
@@ -3790,12 +4919,58 @@
             "rayCount": 0,
             "damage": 4,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 7
           },
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371905875048873>",
+              "texture": "():<ImageTexture#-9223371889534040528>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -3804,7 +4979,7 @@
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371902939035718>",
+              "texture": "():<ImageTexture#-9223371889500485427>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -3813,7 +4988,7 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371902200838298>",
+              "texture": "():<ImageTexture#-9223371889466930990>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -3861,6 +5036,12 @@
         "spyCount": 0,
         "population": 18,
         "spawned": 1,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 1,
         "score": 0,
         "dropped": 0,
@@ -3921,6 +5102,20 @@
           "phase": "active",
           "started": 2,
           "defeated": false,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 174,
+          "rewardBase": 7,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 7,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -3934,7 +5129,8 @@
             "active": true,
             "targetable": true,
             "activated": true,
-            "activationFrame": 0
+            "activationFrame": 0,
+            "damageTakenScale": 1.0
           },
           "parts": [
             {
@@ -3945,8 +5141,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -3960,6 +5156,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -3981,8 +5178,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -3996,6 +5193,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -4017,8 +5215,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -4032,6 +5230,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -4053,8 +5252,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -4068,6 +5267,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -4089,8 +5289,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -4104,6 +5304,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -4125,8 +5326,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -4140,6 +5341,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -4161,8 +5363,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -4176,6 +5378,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -4197,8 +5400,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -4212,6 +5415,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -4233,8 +5437,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_egg",
@@ -4248,6 +5452,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -4269,8 +5474,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_egg",
@@ -4284,6 +5489,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -4305,8 +5511,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_egg",
@@ -4320,6 +5526,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -4341,8 +5548,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -4356,6 +5563,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -4377,8 +5585,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 403,
-              "maxHp": 403,
+              "hp": 182,
+              "maxHp": 182,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -4392,6 +5600,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -4413,8 +5622,8 @@
                 880.0
               ],
               "bounds": 25.0,
-              "hp": 620,
-              "maxHp": 620,
+              "hp": 279,
+              "maxHp": 279,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -4428,6 +5637,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -4449,8 +5659,8 @@
                 880.0
               ],
               "bounds": 25.0,
-              "hp": 620,
-              "maxHp": 620,
+              "hp": 279,
+              "maxHp": 279,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -4464,6 +5674,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -4485,8 +5696,8 @@
                 880.0
               ],
               "bounds": 25.0,
-              "hp": 620,
-              "maxHp": 620,
+              "hp": 279,
+              "maxHp": 279,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -4500,6 +5711,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -4521,8 +5733,8 @@
                 880.0
               ],
               "bounds": 25.0,
-              "hp": 620,
-              "maxHp": 620,
+              "hp": 279,
+              "maxHp": 279,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -4536,6 +5748,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -4755,7 +5968,53 @@
             "rayCount": 0,
             "damage": 4,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 7
           },
           "beamFrequency": 210.0,
           "heartPulse": 1.0,
@@ -4767,13 +6026,21 @@
               "type": "boss_activated",
               "frame": 0,
               "parts": 17,
-              "interior": "lair_i_p2"
+              "interior": "lair_i_p2",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             }
           ],
           "attackEvents": [
             {
               "type": "boss_activated",
-              "frame": 0
+              "frame": 0,
+              "parts": 17,
+              "interior": "lair_i_p2",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             },
             {
               "type": "lair_shot",
@@ -4805,13 +6072,14 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       }
     },
     {
       "name": "boss-niveau127",
       "file": "boss-niveau127.png",
-      "description": "Base alien niveau 127 : cœur, œufs, tourelles, blocs, parois et faisceaux",
+      "description": "Base alien niveau 128 : cœur, œufs, tourelles, blocs, parois et faisceaux",
       "level": 127,
       "phase": "playing",
       "image": [
@@ -4826,7 +6094,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -4842,6 +6110,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -4853,6 +6134,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -4879,6 +6173,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -5056,6 +6376,11 @@
           "globalTargetSpeed1": 0.008,
           "globalTargetSpeed2": 0.00275361809045226,
           "resourceSpawnQuantity": 90,
+          "balanceScales": {
+            "enemyHp": 1.15,
+            "enemyDamage": 4.0,
+            "bossHp": 1.15
+          },
           "waves": [
             {
               "big": 0,
@@ -5493,12 +6818,58 @@
             "rayCount": 0,
             "damage": 13,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 19
           },
           "appearances": {
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371893241805172>",
+              "texture": "():<ImageTexture#-9223371878863731047>",
               "attackPoint": -4.0,
               "tint": "(0.2633, 0.4422, 1.0, 1.0)",
               "eyesSeed": 572246,
@@ -5514,6 +6885,12 @@
         "spyCount": 0,
         "population": 33,
         "spawned": 2,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 2,
         "score": 0,
         "dropped": 0,
@@ -5552,7 +6929,7 @@
               710.0,
               1008.0
             ],
-            "target": "m6",
+            "target": "m15",
             "bulletType": 2
           }
         ],
@@ -5588,6 +6965,20 @@
           "phase": "active",
           "started": 2,
           "defeated": false,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 174,
+          "rewardBase": 19,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 19,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -5601,7 +6992,8 @@
             "active": true,
             "targetable": true,
             "activated": true,
-            "activationFrame": 0
+            "activationFrame": 0,
+            "damageTakenScale": 1.0
           },
           "parts": [
             {
@@ -5612,8 +7004,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -5627,6 +7019,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -5648,8 +7041,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -5663,6 +7056,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -5684,8 +7078,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -5699,6 +7093,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -5720,8 +7115,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -5735,6 +7130,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -5756,8 +7152,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_egg",
@@ -5771,6 +7167,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -5792,8 +7189,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_egg",
@@ -5807,6 +7204,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -5828,8 +7226,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_egg",
@@ -5843,6 +7241,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -5864,8 +7263,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -5879,6 +7278,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -5900,8 +7300,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -5915,6 +7315,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -5936,8 +7337,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -5951,6 +7352,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -5972,8 +7374,8 @@
                 880.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -5987,6 +7389,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6008,8 +7411,8 @@
                 935.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6023,6 +7426,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6044,8 +7448,8 @@
                 935.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6059,6 +7463,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6080,8 +7485,8 @@
                 935.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6095,6 +7500,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6116,8 +7522,8 @@
                 935.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6131,6 +7537,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6152,8 +7559,8 @@
                 935.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6167,6 +7574,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6188,8 +7596,8 @@
                 935.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6203,6 +7611,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6224,8 +7633,8 @@
                 935.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6239,6 +7648,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6260,8 +7670,8 @@
                 990.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6275,6 +7685,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6296,8 +7707,8 @@
                 990.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6311,6 +7722,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6332,8 +7744,8 @@
                 990.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6347,6 +7759,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6368,8 +7781,8 @@
                 990.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6383,6 +7796,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6404,8 +7818,8 @@
                 990.0
               ],
               "bounds": 17.0,
-              "hp": 1664,
-              "maxHp": 1664,
+              "hp": 1914,
+              "maxHp": 1914,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -6419,6 +7833,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -6440,8 +7855,8 @@
                 1045.0
               ],
               "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
+              "hp": 2944,
+              "maxHp": 2944,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -6455,6 +7870,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -6476,8 +7892,8 @@
                 1045.0
               ],
               "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
+              "hp": 2944,
+              "maxHp": 2944,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -6491,6 +7907,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -6512,8 +7929,8 @@
                 1045.0
               ],
               "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
+              "hp": 2944,
+              "maxHp": 2944,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -6527,6 +7944,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -6548,8 +7966,8 @@
                 1045.0
               ],
               "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
+              "hp": 2944,
+              "maxHp": 2944,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -6563,6 +7981,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -6584,8 +8003,8 @@
                 1045.0
               ],
               "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
+              "hp": 2944,
+              "maxHp": 2944,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -6599,6 +8018,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -6620,8 +8040,8 @@
                 1045.0
               ],
               "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
+              "hp": 2944,
+              "maxHp": 2944,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -6635,6 +8055,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -6656,8 +8077,8 @@
                 1045.0
               ],
               "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
+              "hp": 2944,
+              "maxHp": 2944,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -6671,6 +8092,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -6692,8 +8114,8 @@
                 1045.0
               ],
               "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
+              "hp": 2944,
+              "maxHp": 2944,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -6707,6 +8129,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -6728,8 +8151,8 @@
                 1045.0
               ],
               "bounds": 25.0,
-              "hp": 2560,
-              "maxHp": 2560,
+              "hp": 2944,
+              "maxHp": 2944,
               "active": true,
               "targetable": true,
               "profile": "lair_base",
@@ -6743,6 +8166,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -7157,7 +8581,53 @@
             "rayCount": 0,
             "damage": 13,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 19
           },
           "beamFrequency": 210.0,
           "heartPulse": 1.0,
@@ -7169,19 +8639,27 @@
               "type": "boss_activated",
               "frame": 0,
               "parts": 32,
-              "interior": "lair_i_t"
+              "interior": "lair_i_t",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             }
           ],
           "attackEvents": [
             {
               "type": "boss_activated",
-              "frame": 0
+              "frame": 0,
+              "parts": 32,
+              "interior": "lair_i_t",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             },
             {
               "type": "lair_shot",
               "frame": 2,
               "part": "lair_shoot",
-              "target": "m6"
+              "target": "m15"
             }
           ]
         },
@@ -7207,7 +8685,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       }
     },
     {
@@ -7228,7 +8707,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -7244,6 +8723,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -7255,6 +8747,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -7281,6 +8786,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -7444,6 +8975,11 @@
           "globalTargetSpeed1": 0.00936683417085427,
           "globalTargetSpeed2": 0.00287422110552764,
           "resourceSpawnQuantity": 6,
+          "balanceScales": {
+            "enemyHp": 1.0,
+            "enemyDamage": 1.0,
+            "bossHp": 1.0
+          },
           "waves": [
             {
               "big": 0,
@@ -7528,12 +9064,58 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371948807944500>",
+              "texture": "():<ImageTexture#-9223371940167678271>",
               "attackPoint": -4.0,
               "tint": "(0.5834, 0.8714, 1.0, 1.0)",
               "eyesSeed": 571920,
@@ -7549,6 +9131,12 @@
         "spyCount": 0,
         "population": 1,
         "spawned": 0,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 0,
         "score": 0,
         "dropped": 0,
@@ -7560,7 +9148,7 @@
             "destroyed": false
           },
           {
-            "target": "m1",
+            "target": "m2",
             "amount": 1,
             "destroyed": false
           }
@@ -7596,6 +9184,20 @@
           "phase": "active",
           "started": 2,
           "defeated": false,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 143,
+          "rewardBase": 4,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 4,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -7609,7 +9211,8 @@
             "active": true,
             "targetable": true,
             "activated": true,
-            "activationFrame": 0
+            "activationFrame": 0,
+            "damageTakenScale": 1.0
           },
           "parts": [],
           "partCount": 0,
@@ -7647,7 +9250,53 @@
             "rayCount": 0,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 4
           },
           "beamFrequency": 210.0,
           "heartPulse": 1.0,
@@ -7659,13 +9308,21 @@
               "type": "boss_activated",
               "frame": 0,
               "parts": 0,
-              "interior": "lair_i_p2"
+              "interior": "lair_i_p2",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             }
           ],
           "attackEvents": [
             {
               "type": "boss_activated",
-              "frame": 0
+              "frame": 0,
+              "parts": 0,
+              "interior": "lair_i_p2",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             },
             {
               "type": "beam_hit",
@@ -7675,7 +9332,7 @@
             {
               "type": "beam_hit",
               "frame": 1,
-              "target": "m1"
+              "target": "m2"
             }
           ]
         },
@@ -7701,7 +9358,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       }
     },
     {
@@ -7722,7 +9380,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -7738,6 +9396,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -7749,6 +9420,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -7775,6 +9459,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -7966,6 +9676,11 @@
           "globalTargetSpeed1": 0.011035175879397,
           "globalTargetSpeed2": 0.00335663316582915,
           "resourceSpawnQuantity": 90,
+          "balanceScales": {
+            "enemyHp": 0.493,
+            "enemyDamage": 0.493,
+            "bossHp": 0.493
+          },
           "waves": [
             {
               "big": 2,
@@ -8092,12 +9807,58 @@
             "rayCount": 2,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 6
           },
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371865005749950>",
+              "texture": "():<ImageTexture#-9223371846919911753>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
@@ -8106,7 +9867,7 @@
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371864267552613>",
+              "texture": "():<ImageTexture#-9223371846886356397>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
@@ -8115,96 +9876,39 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371864150111931>",
+              "texture": "():<ImageTexture#-9223371846852801964>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
               "archive": false,
               "arms": [
                 {
-                  "angle": -1.15666803047422,
-                  "scale": 0.790452261306533,
-                  "variant": "enemyHand_1",
-                  "handFrame": 1,
+                  "angle": -0.870235869670195,
+                  "scale": 0.894472361809045,
+                  "variant": "enemyHand_2",
+                  "handFrame": 0,
                   "chain": {
                     "animation": 42,
-                    "x": 8.04784134075319,
-                    "y": -18.3093486982488,
-                    "r": -1.15666803047422,
-                    "scale": 0.790452261306533,
+                    "x": 12.8929249458015,
+                    "y": -15.2896202157519,
+                    "r": -0.870235869670195,
+                    "scale": 0.894472361809045,
                     "scaleX": 1.0,
                     "scaleY": 1.0,
                     "midX": 24.0,
                     "midY": 0.0,
                     "children": [
                       {
-                        "animation": 42,
-                        "x": 51.0,
-                        "y": 8.0,
-                        "r": 0.703946119091577,
-                        "scale": 0.698,
+                        "animation": 40,
+                        "x": 50.0,
+                        "y": 9.0,
+                        "r": 0.919755507114698,
+                        "scale": 1.0,
                         "scaleX": 1.0,
                         "scaleY": 1.0,
-                        "midX": 24.0,
-                        "midY": 0.0,
-                        "children": [
-                          {
-                            "animation": 40,
-                            "x": 47.0,
-                            "y": 14.0,
-                            "r": 0.919755507114698,
-                            "scale": 1.0,
-                            "scaleX": 1.0,
-                            "scaleY": 1.0,
-                            "midX": 10.0,
-                            "midY": 2.0,
-                            "children": []
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "angle": -0.925043804271213,
-                  "scale": 0.624457286432161,
-                  "variant": "enemyHand_1",
-                  "handFrame": 1,
-                  "chain": {
-                    "animation": 42,
-                    "x": 12.0359921760842,
-                    "y": -15.9729425071663,
-                    "r": -0.925043804271213,
-                    "scale": 0.624457286432161,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0,
-                    "midX": 24.0,
-                    "midY": 0.0,
-                    "children": [
-                      {
-                        "animation": 42,
-                        "x": 51.0,
-                        "y": 8.0,
-                        "r": 0.703946119091577,
-                        "scale": 0.698,
-                        "scaleX": 1.0,
-                        "scaleY": 1.0,
-                        "midX": 24.0,
-                        "midY": 0.0,
-                        "children": [
-                          {
-                            "animation": 40,
-                            "x": 47.0,
-                            "y": 14.0,
-                            "r": 0.919755507114698,
-                            "scale": 1.0,
-                            "scaleX": 1.0,
-                            "scaleY": 1.0,
-                            "midX": 10.0,
-                            "midY": 2.0,
-                            "children": []
-                          }
-                        ]
+                        "midX": 10.0,
+                        "midY": 2.0,
+                        "children": []
                       }
                     ]
                   }
@@ -8239,6 +9943,7 @@
             "rotation": 0.0,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 0,
             "delay": 0,
@@ -8254,6 +9959,12 @@
         "spyCount": 1,
         "population": 7,
         "spawned": 1,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 0,
         "score": 0,
         "dropped": 0,
@@ -8298,6 +10009,20 @@
           "phase": "active",
           "started": 2,
           "defeated": false,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 180,
+          "rewardBase": 6,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 6,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -8311,7 +10036,8 @@
             "active": true,
             "targetable": true,
             "activated": true,
-            "activationFrame": 0
+            "activationFrame": 0,
+            "damageTakenScale": 1.0
           },
           "parts": [
             {
@@ -8322,8 +10048,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -8337,6 +10063,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -8358,8 +10085,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -8373,6 +10100,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -8394,8 +10122,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -8409,6 +10137,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -8430,8 +10159,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -8445,6 +10174,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -8466,8 +10196,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -8481,6 +10211,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -8502,8 +10233,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -8517,6 +10248,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -8621,7 +10353,53 @@
             "rayCount": 2,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 6
           },
           "beamFrequency": 1000000000.0,
           "heartPulse": 1.0,
@@ -8633,13 +10411,21 @@
               "type": "boss_activated",
               "frame": 0,
               "parts": 6,
-              "interior": "lair_i_p"
+              "interior": "lair_i_p",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             }
           ],
           "attackEvents": [
             {
               "type": "boss_activated",
-              "frame": 0
+              "frame": 0,
+              "parts": 6,
+              "interior": "lair_i_p",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             }
           ]
         },
@@ -8665,7 +10451,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       }
     },
     {
@@ -8686,7 +10473,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -8702,6 +10489,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -8713,6 +10513,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -8739,6 +10552,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -8930,6 +10769,11 @@
           "globalTargetSpeed1": 0.011035175879397,
           "globalTargetSpeed2": 0.00335663316582915,
           "resourceSpawnQuantity": 90,
+          "balanceScales": {
+            "enemyHp": 0.493,
+            "enemyDamage": 0.493,
+            "bossHp": 0.493
+          },
           "waves": [
             {
               "big": 2,
@@ -9056,12 +10900,58 @@
             "rayCount": 2,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 6
           },
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371865005749950>",
+              "texture": "():<ImageTexture#-9223371846919911753>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
@@ -9070,7 +10960,7 @@
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371864267552613>",
+              "texture": "():<ImageTexture#-9223371846886356397>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
@@ -9079,96 +10969,39 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371864150111931>",
+              "texture": "():<ImageTexture#-9223371846852801964>",
               "attackPoint": -4.0,
               "tint": "(0.5342, 0.8467, 1.0, 1.0)",
               "eyesSeed": 570313,
               "archive": false,
               "arms": [
                 {
-                  "angle": -1.15666803047422,
-                  "scale": 0.790452261306533,
-                  "variant": "enemyHand_1",
-                  "handFrame": 1,
+                  "angle": -0.870235869670195,
+                  "scale": 0.894472361809045,
+                  "variant": "enemyHand_2",
+                  "handFrame": 0,
                   "chain": {
                     "animation": 42,
-                    "x": 8.04784134075319,
-                    "y": -18.3093486982488,
-                    "r": -1.15666803047422,
-                    "scale": 0.790452261306533,
+                    "x": 12.8929249458015,
+                    "y": -15.2896202157519,
+                    "r": -0.870235869670195,
+                    "scale": 0.894472361809045,
                     "scaleX": 1.0,
                     "scaleY": 1.0,
                     "midX": 24.0,
                     "midY": 0.0,
                     "children": [
                       {
-                        "animation": 42,
-                        "x": 51.0,
-                        "y": 8.0,
-                        "r": 0.703946119091577,
-                        "scale": 0.698,
+                        "animation": 40,
+                        "x": 50.0,
+                        "y": 9.0,
+                        "r": 0.919755507114698,
+                        "scale": 1.0,
                         "scaleX": 1.0,
                         "scaleY": 1.0,
-                        "midX": 24.0,
-                        "midY": 0.0,
-                        "children": [
-                          {
-                            "animation": 40,
-                            "x": 47.0,
-                            "y": 14.0,
-                            "r": 0.919755507114698,
-                            "scale": 1.0,
-                            "scaleX": 1.0,
-                            "scaleY": 1.0,
-                            "midX": 10.0,
-                            "midY": 2.0,
-                            "children": []
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                },
-                {
-                  "angle": -0.925043804271213,
-                  "scale": 0.624457286432161,
-                  "variant": "enemyHand_1",
-                  "handFrame": 1,
-                  "chain": {
-                    "animation": 42,
-                    "x": 12.0359921760842,
-                    "y": -15.9729425071663,
-                    "r": -0.925043804271213,
-                    "scale": 0.624457286432161,
-                    "scaleX": 1.0,
-                    "scaleY": 1.0,
-                    "midX": 24.0,
-                    "midY": 0.0,
-                    "children": [
-                      {
-                        "animation": 42,
-                        "x": 51.0,
-                        "y": 8.0,
-                        "r": 0.703946119091577,
-                        "scale": 0.698,
-                        "scaleX": 1.0,
-                        "scaleY": 1.0,
-                        "midX": 24.0,
-                        "midY": 0.0,
-                        "children": [
-                          {
-                            "animation": 40,
-                            "x": 47.0,
-                            "y": 14.0,
-                            "r": 0.919755507114698,
-                            "scale": 1.0,
-                            "scaleX": 1.0,
-                            "scaleY": 1.0,
-                            "midX": 10.0,
-                            "midY": 2.0,
-                            "children": []
-                          }
-                        ]
+                        "midX": 10.0,
+                        "midY": 2.0,
+                        "children": []
                       }
                     ]
                   }
@@ -9178,7 +11011,143 @@
           },
           "error": ""
         },
-        "enemies": [],
+        "enemies": [
+          {
+            "id": "alien_small",
+            "kind": "alien",
+            "position": [
+              243.226593017578,
+              1084.42260742188
+            ],
+            "bounds": 15.0,
+            "hp": 49,
+            "maxHp": 49,
+            "active": true,
+            "targetable": true,
+            "profile": "alien_small",
+            "as3": "gameObjects.Alien",
+            "role": "alien",
+            "size": 1,
+            "velocity": [
+              0.753948092460632,
+              -0.189475983381271
+            ],
+            "rotation": -0.269089074383705,
+            "shooter": false,
+            "kamikaze": false,
+            "damageReduction": 0.0,
+            "farmBoss": false,
+            "damage": 2,
+            "delay": 162,
+            "currentDelay": 0,
+            "age": 40,
+            "attackState": false,
+            "phase": 1.37908948033801,
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
+          },
+          {
+            "id": "alien_middle",
+            "kind": "alien",
+            "position": [
+              689.999145507813,
+              1085.4697265625
+            ],
+            "bounds": 24.0,
+            "hp": 49,
+            "maxHp": 49,
+            "active": true,
+            "targetable": true,
+            "profile": "alien_middle",
+            "as3": "gameObjects.Alien",
+            "role": "alien",
+            "size": 8,
+            "velocity": [
+              -0.391822993755341,
+              0.244756162166595
+            ],
+            "rotation": 2.45688323495659,
+            "shooter": false,
+            "kamikaze": false,
+            "damageReduction": 0.0,
+            "farmBoss": false,
+            "damage": 1,
+            "delay": 154,
+            "currentDelay": -2,
+            "age": 40,
+            "attackState": false,
+            "phase": 5.47931749746168,
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
+          },
+          {
+            "id": "alien_small",
+            "kind": "alien",
+            "position": [
+              712.549377441406,
+              954.63232421875
+            ],
+            "bounds": 15.0,
+            "hp": 49,
+            "maxHp": 49,
+            "active": true,
+            "targetable": true,
+            "profile": "alien_small",
+            "as3": "gameObjects.Alien",
+            "role": "alien",
+            "size": 1,
+            "velocity": [
+              -0.689268052577972,
+              0.312853634357452
+            ],
+            "rotation": 2.75662654113698,
+            "shooter": false,
+            "kamikaze": false,
+            "damageReduction": 0.0,
+            "farmBoss": false,
+            "damage": 2,
+            "delay": 162,
+            "currentDelay": 0,
+            "age": 40,
+            "attackState": false,
+            "phase": 6.17901593979532,
+            "target": "",
+            "telegraphKind": "",
+            "telegraphFrames": 0,
+            "telegraphTotal": 0,
+            "telegraphProgress": 0.0,
+            "attackKind": "",
+            "enraged": false,
+            "recoveryFrames": 0,
+            "exposed": false,
+            "overchargeFrames": 0,
+            "overchargeTotal": 0,
+            "cadenceScale": 1.0,
+            "shotsFired": 0
+          }
+        ],
         "spies": [
           {
             "id": "alien_spy",
@@ -9203,6 +11172,7 @@
             "rotation": 0.0,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 0,
             "delay": 0,
@@ -9214,10 +11184,16 @@
             "attachedFrames": 4
           }
         ],
-        "enemyCount": 0,
+        "enemyCount": 3,
         "spyCount": 1,
-        "population": 7,
-        "spawned": 1,
+        "population": 10,
+        "spawned": 4,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 0,
         "score": 0,
         "dropped": 0,
@@ -9228,6 +11204,42 @@
               150.0,
               1225.0
             ]
+          },
+          {
+            "type": "enemy_spawned",
+            "profile": "alien_small",
+            "position": [
+              225.0,
+              1085.0
+            ],
+            "shooter": false,
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
+          },
+          {
+            "type": "enemy_spawned",
+            "profile": "alien_middle",
+            "position": [
+              695.0,
+              1085.0
+            ],
+            "shooter": false,
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
+          },
+          {
+            "type": "enemy_spawned",
+            "profile": "alien_small",
+            "position": [
+              725.0,
+              935.0
+            ],
+            "shooter": false,
+            "kamikaze": false,
+            "role": "alien",
+            "damageReduction": 0.0
           },
           {
             "type": "enemy_shot",
@@ -9301,6 +11313,20 @@
           "phase": "active",
           "started": 2,
           "defeated": false,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 140,
+          "rewardBase": 6,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 6,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -9314,7 +11340,8 @@
             "active": true,
             "targetable": true,
             "activated": true,
-            "activationFrame": 0
+            "activationFrame": 0,
+            "damageTakenScale": 1.0
           },
           "parts": [
             {
@@ -9325,8 +11352,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -9340,6 +11367,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -9361,8 +11389,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 103,
-              "maxHp": 104,
+              "hp": 51,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -9376,6 +11404,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -9397,8 +11426,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -9412,6 +11441,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -9433,8 +11463,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -9448,6 +11478,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -9469,8 +11500,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -9484,6 +11515,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -9505,8 +11537,8 @@
                 825.0
               ],
               "bounds": 17.0,
-              "hp": 104,
-              "maxHp": 104,
+              "hp": 52,
+              "maxHp": 52,
               "active": true,
               "targetable": true,
               "profile": "lair_shoot",
@@ -9520,6 +11552,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -9624,7 +11657,53 @@
             "rayCount": 2,
             "damage": 1,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 6
           },
           "beamFrequency": 210.0,
           "heartPulse": 1.0,
@@ -9636,13 +11715,21 @@
               "type": "boss_activated",
               "frame": 0,
               "parts": 6,
-              "interior": "lair_i_p"
+              "interior": "lair_i_p",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             }
           ],
           "attackEvents": [
             {
               "type": "boss_activated",
-              "frame": 0
+              "frame": 0,
+              "parts": 6,
+              "interior": "lair_i_p",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             },
             {
               "type": "lair_shot",
@@ -9652,17 +11739,17 @@
             },
             {
               "type": "beam_hit",
-              "frame": 37,
+              "frame": 36,
               "target": "m3"
             },
             {
               "type": "beam_hit",
-              "frame": 37,
+              "frame": 36,
               "target": "m7"
             },
             {
               "type": "beam_hit",
-              "frame": 37,
+              "frame": 36,
               "target": "m6"
             },
             {
@@ -9699,7 +11786,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       }
     },
     {
@@ -9720,7 +11808,7 @@
         "database": {
           "ok": true,
           "error": "",
-          "count": 14,
+          "count": 18,
           "profiles": [
             {
               "id": "alien_big",
@@ -9736,6 +11824,19 @@
               "note": ""
             },
             {
+              "id": "alien_fast",
+              "label": "Alien rapide",
+              "as3": "gameObjects.Alien",
+              "object": "alien_L",
+              "role": "fast",
+              "size": 1,
+              "bounds": 15.0,
+              "hpBase": 1,
+              "certainty": "extension",
+              "source": "Rôle ajouté : petit alien, télégraphe 32 images puis ruée",
+              "note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn"
+            },
+            {
               "id": "alien_middle",
               "label": "Alien moyen",
               "as3": "gameObjects.Alien",
@@ -9747,6 +11848,19 @@
               "certainty": "exact",
               "source": "AlienSettings.init(8, niveau, hpMultiplier)",
               "note": ""
+            },
+            {
+              "id": "alien_ranged",
+              "label": "Alien à distance",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "ranged",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien tireur, visée télégraphiée 42 images",
+              "note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe"
             },
             {
               "id": "alien_small",
@@ -9773,6 +11887,32 @@
               "certainty": "formula",
               "source": "HP = 5 + niveau / 2 (AlienSpy.constructor)",
               "note": "bounds absent de alien_spy ; repli sur les 15 px du petit alien"
+            },
+            {
+              "id": "alien_support",
+              "label": "Alien soutien",
+              "as3": "gameObjects.Alien",
+              "object": "alien_M",
+              "role": "support",
+              "size": 8,
+              "bounds": 24.0,
+              "hpBase": 4,
+              "certainty": "extension",
+              "source": "Rôle ajouté : moyen alien soigneur, pulsation télégraphiée 48 images",
+              "note": "Hors AS3 : soigne 20 % des PV maximaux dans un rayon de 170 px"
+            },
+            {
+              "id": "alien_tank",
+              "label": "Alien résistant",
+              "as3": "gameObjects.Alien",
+              "object": "alien_B",
+              "role": "tank",
+              "size": 64,
+              "bounds": 35.0,
+              "hpBase": 32,
+              "certainty": "extension",
+              "source": "Rôle ajouté : grand alien blindé, télégraphe 42 images puis coup lourd",
+              "note": "Hors AS3 : PV ×1,6, réduction de dégâts 20 %, vitesse ×0,65"
             },
             {
               "id": "lair_base",
@@ -9964,6 +12104,11 @@
           "globalTargetSpeed1": 0.0113366834170854,
           "globalTargetSpeed2": 0.00267321608040201,
           "resourceSpawnQuantity": 90,
+          "balanceScales": {
+            "enemyHp": 0.45,
+            "enemyDamage": 0.45,
+            "bossHp": 0.45
+          },
           "waves": [
             {
               "big": 5,
@@ -10218,12 +12363,58 @@
             "rayCount": 0,
             "damage": 4,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 7
           },
           "appearances": {
             "small": {
               "size": 2,
-              "texture": "():<ImageTexture#-9223371905875048873>",
+              "texture": "():<ImageTexture#-9223371889534040528>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -10232,7 +12423,7 @@
             },
             "middle": {
               "size": 3,
-              "texture": "():<ImageTexture#-9223371902939035718>",
+              "texture": "():<ImageTexture#-9223371889500485427>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -10241,7 +12432,7 @@
             },
             "big": {
               "size": 4,
-              "texture": "():<ImageTexture#-9223371902200838298>",
+              "texture": "():<ImageTexture#-9223371889466930990>",
               "attackPoint": -4.0,
               "tint": "(0.7945, 0.4211, 1.0, 1.0)",
               "eyesSeed": 568873,
@@ -10308,6 +12499,7 @@
             "rotation": 3.14159265358979,
             "shooter": false,
             "kamikaze": false,
+            "damageReduction": 0.0,
             "farmBoss": false,
             "damage": 0,
             "delay": 0,
@@ -10323,6 +12515,12 @@
         "spyCount": 1,
         "population": 0,
         "spawned": 1,
+        "roleSpawns": {
+          "fast": 0,
+          "tank": 0,
+          "ranged": 0,
+          "support": 0
+        },
         "destroyed": 0,
         "score": 0,
         "dropped": 0,
@@ -10332,6 +12530,142 @@
             "position": [
               850.0,
               2825.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_shoot",
+            "position": [
+              585.0,
+              825.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_shoot",
+            "position": [
+              465.0,
+              825.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_shoot",
+            "position": [
+              645.0,
+              825.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_shoot",
+            "position": [
+              405.0,
+              825.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_shoot",
+            "position": [
+              705.0,
+              825.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_shoot",
+            "position": [
+              345.0,
+              825.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_shoot",
+            "position": [
+              765.0,
+              825.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_shoot",
+            "position": [
+              285.0,
+              825.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_egg",
+            "position": [
+              525.0,
+              880.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_egg",
+            "position": [
+              585.0,
+              880.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_egg",
+            "position": [
+              465.0,
+              880.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_shoot",
+            "position": [
+              645.0,
+              880.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_shoot",
+            "position": [
+              405.0,
+              880.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_base",
+            "position": [
+              705.0,
+              880.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_base",
+            "position": [
+              345.0,
+              880.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_base",
+            "position": [
+              765.0,
+              880.0
+            ]
+          },
+          {
+            "type": "boss_part_destroyed",
+            "profile": "lair_base",
+            "position": [
+              285.0,
+              880.0
             ]
           }
         ],
@@ -10367,6 +12701,20 @@
           "phase": "destroyed",
           "started": 2,
           "defeated": true,
+          "combatStage": 1,
+          "stageName": "assaut",
+          "stageReached": 1,
+          "stageCount": 3,
+          "vulnerable": false,
+          "vulnerabilityFrames": 0,
+          "vulnerabilityTotal": 0,
+          "vulnerabilityBonus": 0.0,
+          "strikes": [],
+          "strikeCooldown": 180,
+          "rewardBase": 7,
+          "rewardPhaseBonus": 0,
+          "rewardBonus": 7,
+          "rewardClaimed": false,
           "heart": {
             "id": "alien_heart",
             "kind": "alien_heart",
@@ -10375,12 +12723,13 @@
               825.0
             ],
             "bounds": 17.0,
-            "hp": 25,
+            "hp": 0,
             "maxHp": 25,
-            "active": true,
-            "targetable": true,
+            "active": false,
+            "targetable": false,
             "activated": true,
-            "activationFrame": 0
+            "activationFrame": 0,
+            "damageTakenScale": 1.0
           },
           "parts": [
             {
@@ -10392,7 +12741,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_shoot",
@@ -10406,6 +12755,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -10428,7 +12778,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_shoot",
@@ -10442,6 +12792,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -10464,7 +12815,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_shoot",
@@ -10478,6 +12829,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -10500,7 +12852,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_shoot",
@@ -10514,6 +12866,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -10536,7 +12889,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_shoot",
@@ -10550,6 +12903,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -10572,7 +12926,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_shoot",
@@ -10586,6 +12940,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -10608,7 +12963,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_shoot",
@@ -10622,6 +12977,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -10644,7 +13000,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_shoot",
@@ -10658,6 +13014,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -10680,7 +13037,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_egg",
@@ -10694,6 +13051,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -10716,7 +13074,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_egg",
@@ -10730,6 +13088,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -10752,7 +13111,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_egg",
@@ -10766,6 +13125,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 169,
@@ -10788,7 +13148,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_shoot",
@@ -10802,6 +13162,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -10824,7 +13185,7 @@
               ],
               "bounds": 17.0,
               "hp": 0,
-              "maxHp": 403,
+              "maxHp": 182,
               "active": false,
               "targetable": false,
               "profile": "lair_shoot",
@@ -10838,6 +13199,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 1,
               "delay": 140,
@@ -10860,7 +13222,7 @@
               ],
               "bounds": 25.0,
               "hp": 0,
-              "maxHp": 620,
+              "maxHp": 279,
               "active": false,
               "targetable": false,
               "profile": "lair_base",
@@ -10874,6 +13236,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -10896,7 +13259,7 @@
               ],
               "bounds": 25.0,
               "hp": 0,
-              "maxHp": 620,
+              "maxHp": 279,
               "active": false,
               "targetable": false,
               "profile": "lair_base",
@@ -10910,6 +13273,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -10932,7 +13296,7 @@
               ],
               "bounds": 25.0,
               "hp": 0,
-              "maxHp": 620,
+              "maxHp": 279,
               "active": false,
               "targetable": false,
               "profile": "lair_base",
@@ -10946,6 +13310,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -10968,7 +13333,7 @@
               ],
               "bounds": 25.0,
               "hp": 0,
-              "maxHp": 620,
+              "maxHp": 279,
               "active": false,
               "targetable": false,
               "profile": "lair_base",
@@ -10982,6 +13347,7 @@
               "rotation": 1.5707963267949,
               "shooter": false,
               "kamikaze": false,
+              "damageReduction": 0.0,
               "farmBoss": false,
               "damage": 0,
               "delay": 1000,
@@ -11201,7 +13567,53 @@
             "rayCount": 0,
             "damage": 4,
             "heartHp": 25,
-            "heartBounds": 17.0
+            "heartBounds": 17.0,
+            "stages": [
+              {
+                "stage": 1,
+                "name": "assaut",
+                "kind": "orbe",
+                "threshold": 1.0,
+                "strikeCount": 1,
+                "strikeRadius": 64.0,
+                "telegraphFrames": 54,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 120,
+                "vulnerabilityBonus": 0.5,
+                "cooldown": 120,
+                "damageScale": 0.5
+              },
+              {
+                "stage": 2,
+                "name": "pression",
+                "kind": "nova",
+                "threshold": 0.66,
+                "strikeCount": 2,
+                "strikeRadius": 68.0,
+                "telegraphFrames": 50,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 96,
+                "vulnerabilityBonus": 0.75,
+                "cooldown": 100,
+                "damageScale": 0.6
+              },
+              {
+                "stage": 3,
+                "name": "dernier_souffle",
+                "kind": "deluge",
+                "threshold": 0.33,
+                "strikeCount": 3,
+                "strikeRadius": 72.0,
+                "telegraphFrames": 46,
+                "impactFrames": 18,
+                "vulnerabilityFrames": 72,
+                "vulnerabilityBonus": 1.0,
+                "cooldown": 80,
+                "damageScale": 0.75
+              }
+            ],
+            "stageCount": 3,
+            "rewardBonus": 7
           },
           "beamFrequency": 1000000000.0,
           "heartPulse": 1.0,
@@ -11213,7 +13625,10 @@
               "type": "boss_activated",
               "frame": 0,
               "parts": 17,
-              "interior": "lair_i_p2"
+              "interior": "lair_i_p2",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             },
             {
               "type": "boss_destroyed",
@@ -11221,17 +13636,28 @@
               "position": [
                 525.0,
                 825.0
-              ]
+              ],
+              "stage": 1,
+              "stages": 1,
+              "rewardBonus": 7
             }
           ],
           "attackEvents": [
             {
               "type": "boss_activated",
-              "frame": 0
+              "frame": 0,
+              "parts": 17,
+              "interior": "lair_i_p2",
+              "combatStage": 1,
+              "stageName": "assaut",
+              "stageCount": 3
             },
             {
               "type": "boss_destroyed",
-              "frame": -1
+              "frame": -1,
+              "stage": 1,
+              "stages": 1,
+              "rewardBonus": 7
             }
           ]
         },
@@ -11252,12 +13678,13 @@
           825.0
         ],
         "bounds": 17.0,
-        "hp": 25,
+        "hp": 0,
         "maxHp": 25,
-        "active": true,
-        "targetable": true,
+        "active": false,
+        "targetable": false,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       }
     }
   ],

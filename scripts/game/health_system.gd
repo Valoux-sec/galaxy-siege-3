@@ -24,9 +24,13 @@ func damage_module(ship: ShipController, module: GameShipModule, amount: int,
 			if state.rng.rnd() < 0.25:
 				return {"applied": 0, "destroyed": false, "gameOver": false, "drops": [], "position": Vector2.ZERO}
 		else:
-			applied = int(float(amount) - float(amount) / 4.0 * float(ship.improve_shield))
+			# CABIN_2 (improveShield) plafonne la réduction à 75 % : un
+			# multiplicateur supérieur ne doit pas annuler ni inverser les dégâts.
+			var reduction := minf(0.75, float(ship.improve_shield) / 4.0)
+			applied = int(float(amount) - float(amount) * reduction)
 			applied = maxi(1, applied)
 	module.take_raw_damage(applied)
+	state.record_damage_received(applied)
 	if module.alive:
 		return {"applied": applied, "destroyed": false, "gameOver": false, "drops": [], "position": Vector2.ZERO}
 

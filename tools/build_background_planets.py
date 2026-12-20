@@ -1,26 +1,30 @@
 #!/usr/bin/env python3
-"""Génère les planètes de fond du jeu à partir d'une base commune.
+"""Fabrique les planètes de fond HD du jeu à partir d'images générées par IA.
 
-Les anciennes planètes `Space_p1/p2/p3` (28/29/30) du SWF étaient des blobs
-néon sans rapport entre eux. Les trois images HD sont redessinées ici avec la
-même base de sphère (mêmes bandes, mêmes nuages, même éclairage) et seulement
-des palettes et des variations différentes :
+Entrées : trois images originales (1024 x 1024 ou 1248 x 832, planète sur fond
+noir pur) dans `docs/art-sources/` :
 
-- Space_p1 (28) : palette bleu pétrole, anneau doré, rotation + inclinaison ;
-- Space_p2 (29) : palette ambre cuivré, tache de tempête, rotation différente ;
-- Space_p3 (30) : palette violet rosé, calotte polaire claire, rotation différente.
+- `space_p1.jpg` : planète bleu pétrole à anneau doré, cadrée large ;
+- `space_p2.jpg` : géante gazeuse ambre cuivré à tempête ;
+- `space_p3.jpg` : géante violette et rosée à calotte polaire claire.
 
-Les dimensions et les tailles logiques (`Data/textures.json`) ne changent pas :
-les écrans continuent de dessiner les planètes à leur taille d'origine.
+Sorties : `assets/sprites/hd/DefineSprite_630_Space_p1/1.png` (728 x 476),
+`DefineSprite_632_Space_p2/1.png` (952 x 952) et
+`DefineSprite_634_Space_p3/1.png` (976 x 952). Les dimensions et les tailles
+logiques (`Data/textures.json`) ne changent pas : les écrans continuent de
+dessiner les planètes à leur taille d'origine. Met à jour les entrées
+`space:28`, `space:29` et `space:30` de `assets/sprites/hd/manifest.json`.
 
 Usage :
-    py -3 tools/build_background_planets.py
+    python tools/build_background_planets.py [--sources <dossier>]
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -30,80 +34,57 @@ ROOT = Path(__file__).resolve().parents[1]
 HD_ROOT = ROOT / "assets" / "sprites" / "hd"
 MANIFEST = HD_ROOT / "manifest.json"
 
-# Largeur, hauteur des PNG HD et réglages de chaque variante.
-VARIANTS = {
-    28: {
-        "dir": "DefineSprite_630_Space_p1",
-        "size": (728, 476),
-        "sphere_ratio": 0.43,
-        "yaw": 0.35,
-        "pitch": 0.16,
-        "roll": -0.06,
-        "contrast": 1.08,
-        "storm": None,
-        "polar_cap": 0.0,
-        "ring": True,
-        "ring_flatness": 0.34,
-        "ring_inner": 1.30,
-        "ring_outer": 1.72,
-        "palette": [
-            (0.00, (0.020, 0.070, 0.135)),
-            (0.30, (0.045, 0.200, 0.335)),
-            (0.55, (0.090, 0.400, 0.560)),
-            (0.78, (0.350, 0.710, 0.820)),
-            (1.00, (0.840, 0.975, 0.990)),
-        ],
-        "atmo": (0.42, 0.82, 1.00),
-        "spec": (0.75, 0.95, 1.00),
-        "spec_strength": 0.16,
-        "ring_dark": (0.62, 0.47, 0.28),
-        "ring_light": (1.00, 0.92, 0.74),
-    },
+PROMPT_NOTE = (
+    "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 "
+    "(prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images "
+    "originales, aucun pixel repris des APK. Cadrage, taille et masque alpha "
+    "normalisés par tools/build_background_planets.py."
+)
+
+# Réglages par texture : source, cadre de découpe dans la source, taille de
+# sortie et rayon du disque opaque. Le disque est centré dans la sortie.
+SPHERES = {
     29: {
         "dir": "DefineSprite_632_Space_p2",
+        "source": "space_p2.jpg",
         "size": (952, 952),
-        "sphere_ratio": 0.455,
-        "yaw": 2.05,
-        "pitch": -0.14,
-        "roll": 0.10,
-        "contrast": 1.10,
-        "storm": {"axis": (0.15, 0.12, 0.98), "radius": 0.38, "strength": 0.55},
-        "polar_cap": 0.0,
-        "ring": False,
-        "palette": [
-            (0.00, (0.140, 0.050, 0.040)),
-            (0.30, (0.330, 0.120, 0.065)),
-            (0.55, (0.610, 0.270, 0.115)),
-            (0.78, (0.860, 0.520, 0.255)),
-            (1.00, (1.000, 0.880, 0.660)),
-        ],
-        "atmo": (1.00, 0.66, 0.40),
-        "spec": (1.00, 0.90, 0.72),
-        "spec_strength": 0.14,
+        "zoom": 8,
+        # Boîte (gauche, haut, droite, bas) mesurée sur la source (sphère
+        # x 93..929, y 89..934), rentrée de 2 à 3 px pour que le bord opaque
+        # ne contienne aucun pixel du fond noir.
+        "crop": (96, 92, 927, 932),
+        "diameter": 900,
     },
     30: {
         "dir": "DefineSprite_634_Space_p3",
+        "source": "space_p3.jpg",
         "size": (976, 952),
-        "sphere_ratio": 0.455,
-        "yaw": -1.45,
-        "pitch": 0.22,
-        "roll": -0.08,
-        "contrast": 1.06,
-        "storm": None,
-        "polar_cap": 0.55,
-        "ring": False,
-        "palette": [
-            (0.00, (0.070, 0.035, 0.140)),
-            (0.30, (0.165, 0.085, 0.300)),
-            (0.55, (0.340, 0.195, 0.530)),
-            (0.78, (0.640, 0.430, 0.840)),
-            (1.00, (0.930, 0.840, 1.000)),
-        ],
-        "atmo": (0.68, 0.52, 1.00),
-        "spec": (0.88, 0.80, 1.00),
-        "spec_strength": 0.15,
+        "zoom": 8,
+        # Sphère mesurée x 104..918, y 86..936, rentrée de 2 à 3 px.
+        "crop": (107, 89, 916, 934),
+        "diameter": 900,
     },
 }
+
+RINGED = {
+    28: {
+        "dir": "DefineSprite_630_Space_p1",
+        "source": "space_p1.jpg",
+        "size": (728, 476),
+        "zoom": 4,
+        # Sphère de la planète mesurée sur la source 1248 x 832 : centre et
+        # demi-axes. Le reste de l'image (anneau + halo) passe par un masque
+        # de luminance pour garder un anneau net et un halo doux.
+        "center": (621.0, 420.0),
+        "radii": (290.0, 307.0),
+        "margin": (10, 8),
+        "alpha_low": 9.0,
+        "alpha_high": 52.0,
+    },
+}
+
+SUPERSAMPLE = 8
+BLEED_PX = 6
 
 
 def smoothstep(edge0: float, edge1: float, value: np.ndarray) -> np.ndarray:
@@ -114,215 +95,86 @@ def smoothstep(edge0: float, edge1: float, value: np.ndarray) -> np.ndarray:
     return t * t * (3.0 - 2.0 * t)
 
 
-class Noise3D:
-    """Bruit de valeur 3D lissé, déterministe, sur une grille bornée."""
-
-    def __init__(self, seed: int, size: int = 64) -> None:
-        rng = np.random.default_rng(seed)
-        self.size = size
-        self.grid = rng.random((size, size, size), dtype=np.float32)
-
-    def sample(self, x: np.ndarray, y: np.ndarray, z: np.ndarray) -> np.ndarray:
-        n = self.size
-        xi = np.floor(x).astype(np.int32)
-        yi = np.floor(y).astype(np.int32)
-        zi = np.floor(z).astype(np.int32)
-        fx = (x - xi).astype(np.float32)
-        fy = (y - yi).astype(np.float32)
-        fz = (z - zi).astype(np.float32)
-        fx = fx * fx * (3.0 - 2.0 * fx)
-        fy = fy * fy * (3.0 - 2.0 * fy)
-        fz = fz * fz * (3.0 - 2.0 * fz)
-        x0 = np.mod(xi, n)
-        y0 = np.mod(yi, n)
-        z0 = np.mod(zi, n)
-        x1 = np.mod(xi + 1, n)
-        y1 = np.mod(yi + 1, n)
-        z1 = np.mod(zi + 1, n)
-        grid = self.grid
-        c000 = grid[x0, y0, z0]
-        c100 = grid[x1, y0, z0]
-        c010 = grid[x0, y1, z0]
-        c110 = grid[x1, y1, z0]
-        c001 = grid[x0, y0, z1]
-        c101 = grid[x1, y0, z1]
-        c011 = grid[x0, y1, z1]
-        c111 = grid[x1, y1, z1]
-        c00 = c000 + (c100 - c000) * fx
-        c10 = c010 + (c110 - c010) * fx
-        c01 = c001 + (c101 - c001) * fx
-        c11 = c011 + (c111 - c011) * fx
-        c0 = c00 + (c10 - c00) * fy
-        c1 = c01 + (c11 - c01) * fy
-        return c0 + (c1 - c0) * fz
+def circle_mask(diameter: int, radius: float) -> np.ndarray:
+    """Masque alpha circulaire adouci, disque de rayon donné au centre."""
+    n = diameter * SUPERSAMPLE
+    coords = (np.arange(n, dtype=np.float32) + 0.5) / SUPERSAMPLE
+    dx = coords[None, :] - diameter / 2.0
+    dy = coords[:, None] - diameter / 2.0
+    inside = (dx * dx + dy * dy) <= radius * radius
+    alpha = inside.reshape(diameter, SUPERSAMPLE, diameter, SUPERSAMPLE).mean(axis=(1, 3))
+    return (alpha * 255.0 + 0.5).astype(np.uint8)
 
 
-def fbm(noise: Noise3D, x: np.ndarray, y: np.ndarray, z: np.ndarray,
-        frequency: float, octaves: int) -> np.ndarray:
-    total = np.zeros_like(x, dtype=np.float32)
-    amplitude = 1.0
-    norm = 0.0
-    freq = frequency
-    for octave in range(octaves):
-        total += amplitude * noise.sample(
-            x * freq + 17.3 * octave,
-            y * freq + 5.9 * octave,
-            z * freq + 11.1 * octave)
-        norm += amplitude
-        amplitude *= 0.5
-        freq *= 2.03
-    return total / norm
+def bleed_rgb(rgb: np.ndarray, alpha: np.ndarray, passes: int = BLEED_PX) -> np.ndarray:
+    """Prolonge les couleurs des pixels pleins vers les pixels transparents."""
+    out = rgb.astype(np.float32).copy()
+    solid = alpha > 8
+    filled = solid.copy()
+    for _ in range(passes):
+        acc = np.zeros_like(out)
+        count = np.zeros(solid.shape, dtype=np.float32)
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            shifted_f = np.roll(filled, (dy, dx), axis=(0, 1))
+            shifted_c = np.roll(out, (dy, dx), axis=(0, 1))
+            acc += shifted_c * shifted_f[..., None]
+            count += shifted_f
+        grow = (~filled) & (count > 0)
+        out[grow] = acc[grow] / count[grow, None]
+        filled |= grow
+    return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def rotate_point(x: np.ndarray, y: np.ndarray, z: np.ndarray,
-                 yaw: float, pitch: float, roll: float):
-    cy, sy = np.cos(yaw), np.sin(yaw)
-    x1 = x * cy + z * sy
-    z1 = -x * sy + z * cy
-    cp, sp = np.cos(pitch), np.sin(pitch)
-    y1 = y * cp - z1 * sp
-    z2 = y * sp + z1 * cp
-    cr, sr = np.cos(roll), np.sin(roll)
-    x2 = x1 * cr - y1 * sr
-    y2 = x1 * sr + y1 * cr
-    return x2.astype(np.float32), y2.astype(np.float32), z2.astype(np.float32)
-
-
-def ramp(t: np.ndarray, palette: list) -> np.ndarray:
-    stops = np.array([entry[0] for entry in palette], dtype=np.float32)
-    colors = np.array([entry[1] for entry in palette], dtype=np.float32)
-    flat = np.clip(t, 0.0, 1.0).ravel()
-    out = np.empty(flat.shape + (3,), dtype=np.float32)
-    for channel in range(3):
-        out[:, channel] = np.interp(flat, stops, colors[:, channel])
-    return out.reshape(t.shape + (3,))
-
-
-def over(dst: np.ndarray, src_rgb: np.ndarray, src_a: np.ndarray) -> np.ndarray:
-    """Compose une couche RGBA (couleurs droites) au-dessus de dst (RGBA)."""
-    dst_a = dst[:, :, 3:4]
-    src_a = src_a[:, :, None]
-    out_a = src_a + dst_a * (1.0 - src_a)
-    safe_a = np.maximum(out_a, 1e-6)
-    out_rgb = (src_rgb * src_a + dst[:, :, :3] * dst_a * (1.0 - src_a)) / safe_a
-    result = dst.copy()
-    result[:, :, :3] = np.where(out_a > 1e-6, out_rgb, 0.0)
-    result[:, :, 3:4] = out_a
-    return result
-
-
-def render_planet(spec: dict, seed: int = 20261218) -> Image.Image:
+def build_sphere(source_path: Path, spec: dict) -> Image.Image:
+    crop = Image.open(source_path).convert("RGB").crop(tuple(spec["crop"]))
+    diameter = int(spec["diameter"])
+    crop = crop.resize((diameter, diameter), Image.Resampling.LANCZOS)
+    rgb = np.array(crop)
+    # Le disque reste 2 px en retrait du bord du carré : les couleurs
+    # prolongées par `bleed_rgb` remplissent cette marge, sans liseré noir.
+    alpha = circle_mask(diameter, diameter / 2.0 - 2.0)
+    rgb = bleed_rgb(rgb, alpha)
+    sphere = Image.fromarray(np.dstack([rgb, alpha]), "RGBA")
     width, height = spec["size"]
-    noise = Noise3D(seed)
+    canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    canvas.alpha_composite(sphere, ((width - diameter) // 2, (height - diameter) // 2))
+    return canvas
+
+
+def build_ringed(source_path: Path, spec: dict) -> Image.Image:
+    rgb = np.asarray(Image.open(source_path).convert("RGB")).astype(np.float32)
+    lum = rgb.max(axis=2)
+    height, width = lum.shape
     yy, xx = np.mgrid[0:height, 0:width].astype(np.float32)
-    cx = width * 0.5
-    cy = height * 0.5
-    radius = min(width, height) * spec["sphere_ratio"]
-    dx = (xx - cx) / radius
-    dy = (yy - cy) / radius
-    r = np.sqrt(dx * dx + dy * dy)
+    cx, cy = spec["center"]
+    rx, ry = spec["radii"]
+    distance = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+    # Bord du disque adouci sur environ un pixel source.
+    planet_alpha = np.clip((1.0 - distance) * min(rx, ry) + 0.5, 0.0, 1.0)
+    # L'anneau et son halo sont détourés par la luminance du fond noir.
+    ring_alpha = smoothstep(float(spec["alpha_low"]), float(spec["alpha_high"]), lum)
+    alpha = np.maximum(planet_alpha, ring_alpha)
+    alpha_u8 = (alpha * 255.0 + 0.5).astype(np.uint8)
+    out_rgb = bleed_rgb(np.clip(rgb, 0, 255).astype(np.uint8), alpha_u8)
+    rgba = np.dstack([out_rgb, alpha_u8])
+    ys, xs = np.where(alpha > 0.015)
+    cropped = Image.fromarray(rgba, "RGBA").crop(
+        (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+    target_w, target_h = spec["size"]
+    margin_x, margin_y = spec["margin"]
+    scale = min((target_w - margin_x * 2) / cropped.width,
+                (target_h - margin_y * 2) / cropped.height)
+    new_size = (max(1, roundi(cropped.width * scale)),
+                max(1, roundi(cropped.height * scale)))
+    resized = cropped.resize(new_size, Image.Resampling.LANCZOS)
+    canvas = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+    canvas.alpha_composite(resized, ((target_w - new_size[0]) // 2,
+                                     (target_h - new_size[1]) // 2))
+    return canvas
 
-    # Normale de la sphère (repère écran, y vers le bas).
-    nx = dx
-    ny = -dy
-    nz = np.sqrt(np.clip(1.0 - r * r, 0.0, 1.0))
 
-    # Point tourné dans le repère local de la planète : la même base tourne
-    # simplement d'une variante à l'autre.
-    lx, ly, lz = rotate_point(nx, ny, nz, spec["yaw"], spec["pitch"], spec["roll"])
-    lat = np.arcsin(np.clip(ly, -1.0, 1.0))
-
-    warp = fbm(noise, lx, ly, lz, 1.85, 3) - 0.5
-    band_phase = lat * 5.2 + warp * 2.5
-    band_a = 0.5 + 0.5 * np.sin(band_phase * 2.0 + 0.3)
-    band_b = 0.5 + 0.5 * np.sin(band_phase * 4.9 + 1.3 + warp * 2.4)
-    swirl = fbm(noise, lx, ly, lz, 3.4, 4)
-    wisp = fbm(noise, lx + 11.0, ly + 5.0, lz + 7.0, 7.5, 3)
-    level = 0.36 * band_a + 0.22 * band_b + 0.26 * swirl + 0.16 * wisp
-    level = smoothstep(0.16, 0.84, level) * 0.72 + level * 0.28
-    level = (level - 0.5) * spec["contrast"] + 0.50
-
-    # Variation éventuelle : tache de tempête ovale (même base, recoloriée).
-    storm = spec.get("storm")
-    if storm is not None:
-        ax, ay, az = storm["axis"]
-        cosang = np.clip(lx * ax + ly * ay + lz * az, -1.0, 1.0)
-        theta = np.arccos(cosang)
-        blob = np.exp(-((theta / float(storm["radius"])) ** 2))
-        collar = np.exp(-(((theta - float(storm["radius"]) * 1.75)
-                           / (float(storm["radius"]) * 0.45)) ** 2))
-        level += float(storm["strength"]) * blob - 0.22 * collar
-    cap = float(spec.get("polar_cap", 0.0))
-    if cap > 0.0:
-        polar = smoothstep(1.12, 1.48, np.abs(lat) + (wisp - 0.5) * 0.45)
-        level += cap * polar
-
-    surface = ramp(level, spec["palette"])
-
-    # Éclairage : lumière haut-gauche, terminateur doux, léger rebond.
-    light = np.array([-0.50, 0.60, 0.62], dtype=np.float32)
-    light /= np.linalg.norm(light)
-    diffuse = nx * light[0] + ny * light[1] + nz * light[2]
-    wrap = np.clip((diffuse + 0.32) / 1.32, 0.0, 1.0)
-    day = wrap * wrap * (3.0 - 2.0 * wrap)
-    shade = (0.14 + 0.96 * day) * (0.70 + 0.30 * np.sqrt(nz))
-    rgb = surface * shade[:, :, None]
-
-    # Halo atmosphérique interne et reflet spéculaire très doux.
-    atmo = np.array(spec["atmo"], dtype=np.float32)
-    rim = np.power(np.clip(1.0 - nz, 0.0, 1.0), 2.8)
-    rim_mix = (rim * 0.55 * (0.22 + 0.78 * np.clip(diffuse * 0.5 + 0.5, 0.0, 1.0)))
-    rgb = rgb * (1.0 - rim_mix[:, :, None] * 0.55) + atmo * rim_mix[:, :, None]
-    specular = np.power(np.clip(diffuse, 0.0, 1.0), 16.0) * spec["spec_strength"]
-    rgb += np.array(spec["spec"], dtype=np.float32) * specular[:, :, None]
-
-    canvas = np.zeros((height, width, 4), dtype=np.float32)
-
-    # Halo extérieur doux, dessiné sous la planète.
-    halo_width = 0.095
-    falloff = np.clip(1.0 - (r - 1.0) / halo_width, 0.0, 1.0)
-    side = 0.28 + 0.72 * np.clip(
-        (dx / np.maximum(r, 1e-4)) * light[0]
-        + (-dy / np.maximum(r, 1e-4)) * light[1] * 0.7 + 0.35, 0.0, 1.0)
-    halo_alpha = np.power(falloff, 2.2) * 0.42 * side * (r > 0.985)
-    halo_rgb = np.broadcast_to(atmo, (height, width, 3)).copy()
-    canvas = over(canvas, halo_rgb, halo_alpha.astype(np.float32))
-
-    # Anneau : moitié arrière derrière la planète, moitié avant devant.
-    if spec.get("ring", False):
-        flatness = float(spec["ring_flatness"])
-        qy = dy / flatness
-        rr = np.sqrt(dx * dx + qy * qy)
-        rin = float(spec["ring_inner"])
-        rout = float(spec["ring_outer"])
-        t = (rr - rin) / (rout - rin)
-        edge = smoothstep(0.0, 0.07, t) * (1.0 - smoothstep(0.93, 1.0, t))
-        density = (0.58 + 0.24 * np.sin(t * 17.0 + 0.8)
-                   + 0.16 * np.sin(t * 39.0 + 2.1))
-        division = 1.0 - 0.78 * np.clip(1.0 - np.abs(t - 0.62) / 0.07, 0.0, 1.0)
-        ring_alpha = np.clip(edge * density * division * 0.86, 0.0, 1.0)
-        ring_col = ramp(np.clip(t, 0.0, 1.0), [
-            (0.0, spec["ring_dark"]),
-            (0.55, spec["ring_light"]),
-            (1.0, spec["ring_dark"]),
-        ])
-        ring_light = 0.66 + 0.42 * np.clip(
-            -dx / np.maximum(rr, 1e-4) * 0.55 + qy * 0.55 + 0.42, 0.0, 1.0)
-        ring_rgb = ring_col * ring_light[:, :, None]
-        back = (qy <= 0.0) & (ring_alpha > 0.002)
-        front = (qy > 0.0) & (ring_alpha > 0.002)
-        canvas = over(canvas, ring_rgb, np.where(back, ring_alpha, 0.0))
-
-    # Sphère (bord anti-aliasé).
-    coverage = np.clip((1.0 - r) * radius + 0.5, 0.0, 1.0).astype(np.float32)
-    canvas = over(canvas, rgb, coverage)
-
-    if spec.get("ring", False):
-        canvas = over(canvas, ring_rgb, np.where(front, ring_alpha, 0.0))
-
-    pixels = (np.clip(canvas, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
-    pixels[pixels[:, :, 3] < 3] = 0
-    return Image.fromarray(pixels, "RGBA")
+def roundi(value: float) -> int:
+    return int(value + 0.5) if value >= 0 else -int(-value + 0.5)
 
 
 def sha256(path: Path) -> str:
@@ -334,30 +186,55 @@ def sha256(path: Path) -> str:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sources", default=str(ROOT / "docs" / "art-sources"),
+                        help="dossier des images space_p1.jpg à space_p3.jpg")
+    args = parser.parse_args()
+    source_dir = Path(args.sources)
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    for key, spec in VARIANTS.items():
-        image = render_planet(spec)
+    records = manifest["records"]
+    for key, spec in RINGED.items():
+        source = source_dir / spec["source"]
+        if not source.is_file():
+            raise SystemExit(f"source absente : {source}")
+        image = build_ringed(source, spec)
         target = HD_ROOT / spec["dir"] / "1.png"
         target.parent.mkdir(parents=True, exist_ok=True)
         image.save(target, optimize=True)
-        digest = sha256(target)
-        record = manifest["records"][f"space:{key}"][0]
+        record = records[f"space:{key}"][0]
         record["size"] = [image.width, image.height]
-        record["sha256"] = digest
-        print(f"{key:2} {target.relative_to(ROOT)} {image.width}x{image.height} {digest[:12]}")
-    manifest["generator"] = (
-        "tools/build_hd_enemy_assets.py + tools/build_background_planets.py"
-    )
+        record["sha256"] = sha256(target)
+        record["source"] = "ia"
+        record["note"] = PROMPT_NOTE
+        print(f"{key:2} {target.relative_to(ROOT)} {image.width}x{image.height} {record['sha256'][:12]}")
+    for key, spec in SPHERES.items():
+        source = source_dir / spec["source"]
+        if not source.is_file():
+            raise SystemExit(f"source absente : {source}")
+        image = build_sphere(source, spec)
+        target = HD_ROOT / spec["dir"] / "1.png"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        image.save(target, optimize=True)
+        record = records[f"space:{key}"][0]
+        record["size"] = [image.width, image.height]
+        record["sha256"] = sha256(target)
+        record["source"] = "ia"
+        record["note"] = PROMPT_NOTE
+        print(f"{key:2} {target.relative_to(ROOT)} {image.width}x{image.height} {record['sha256'][:12]}")
+    manifest["generator"] = "tools/build_hd_enemy_assets.py + tools/build_background_planets.py"
     manifest["source"] = (
         "galaxy-siege-3.apk / assets/Executorandroid.swf ; "
-        "planètes de fond redessinées localement"
+        "planètes de fond régénérées par IA (docs/art-sources)"
     )
     manifest["note"] = (
-        "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. Pièces, membres et "
-        "Pic_mapStar : ré-export vectoriel FFDec à 8x. Planètes de fond "
-        "Space_p1/p2/p3 : même base redessinée en 3 palettes et variations "
-        "(tools/build_background_planets.py, images 4x/8x). Les images HD se "
-        "dessinent à la taille logique de la frame d'origine."
+        "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. Pièces et membres : "
+        "ré-export vectoriel FFDec à 8x. Planètes de fond Space_p1/p2/p3 : "
+        "images originales générées par IA le 20 décembre 2026 (inspiration "
+        "Space Arena, voir docs/ART-INSPIRATION-APK.md), détourées et "
+        "normalisées par tools/build_background_planets.py (images 4x/8x). "
+        "Pic_mapStar : planètes régénérées par IA, cadrage normalisé "
+        "(tools/build_ai_assets.py, docs/ART-INSPIRATION-APK.md). Les images HD "
+        "se dessinent à la taille logique de la frame d'origine."
     )
     MANIFEST.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n",
                         encoding="utf-8")
@@ -366,4 +243,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

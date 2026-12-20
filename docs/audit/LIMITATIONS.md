@@ -1,6 +1,6 @@
 # Limitations restantes
 
-Version **0.10.0-step10**, état au **18 décembre 2026**. Cette liste empêche
+Version **0.10.0-step10**, état au **20 décembre 2026**. Cette liste empêche
 de transformer une absence de test en validation.
 
 ## 1. Validation impossible dans cet environnement
@@ -25,7 +25,11 @@ de transformer une absence de test en validation.
 6. **Session humaine complète** : menu → hangar → carte → partie → récompense
    → sauvegarde → fermeture n'a pas été jouée manuellement d'un bout à l'autre.
 7. **128 parties manuelles** : les niveaux sont audités par configuration et
-   victoire par projectile ; aucun n'a été terminé à la main.
+   victoire par projectile ; aucun n'a été terminé à la main. Les télégraphes
+   et effets des rôles d'ennemis (rapide, résistant, distance, soutien) et de
+   la phase 3 (fureur, récupération exposée, ciblage distant, surcharge) ainsi
+   que les paliers, zones télégraphiées et fenêtres de vulnérabilité du boss
+   sont vérifiés logiquement mais ni regardés en capture ni joués manuellement.
 8. **Tous les clics** : les zones sont testées et les captures montrent les
    écrans, mais chaque bouton n'a pas été cliqué manuellement.
 9. **Contrôles Windows** : clavier/souris non pilotés manuellement ; aucun
@@ -39,15 +43,15 @@ de transformer une absence de test en validation.
 
 12. IAP, paquets de cristaux, publicité récompensée et classement Google Play
     absents ; modules premium visibles mais non achetables.
-13. Couverture EN/FR/RU : tous les écrans sont localisés par 271 libellés UI
+13. Couverture EN/FR/RU : tous les écrans sont localisés par 346 libellés UI
     (`Data/ui_texts.json`), 101 libellés UX (`Data/ux_texts.json`) et 143 textes
     de données par langue. Au premier lancement, l'écran `language_select`
     précède l'accueil et enregistre la langue choisie, utilisée par le tutoriel
     et tout le jeu. La sélection clavier, manette, souris et tactile avec
-    focus visible est couverte par `--verify-screens` (543 contrôles) sur tous
+    focus visible est couverte par `--verify-screens` (681 contrôles) sur tous
     les écrans. L'audit strict dessine chaque écran dans les trois langues
     (largeur bornée, texte dans le cadre, sans troncature ni collision) et
-    exige que les 271 clés soient couvertes dans chaque langue (textes émis
+    exige que les 346 clés soient couvertes dans chaque langue (textes émis
     par les scénarios et, pour les libellés d'aide ou de repli non affichés,
     leurs helpers de dessin réels ; détail dans `docs/TECHNICAL.md`). Limite :
     ces contrôles automatiques ne remplacent pas une relecture par des
@@ -61,17 +65,37 @@ de transformer une absence de test en validation.
     visible, un seul module par impact et la recharge de 36 frames par faisceau
     et par cible sont testés.
 16. Textes et overlays d'interface calés sur captures, sans pixel-diff des
-    overlays ; la comparaison statique des 11 routes porte 9 écarts connus
+    overlays ; la comparaison statique des 11 routes porte 10 écarts connus
     bornés (coins vifs sur hangar, carte, trophées, atelier et menu principal, panneau
     boutique rétréci et bouton restaurer masqué, bouton langue FR encadré,
     boutons inertes masqués et retour encadré dans records, HUD `level1`, et
-    planètes de fond redessinées sur une base commune dans les décors de carte,
-    trophées, boutique, réglages, atelier et jeu ; `winroom` et `details` restent
+    planètes de fond `Space_p1/p2/p3` régénérées par IA le 20 décembre 2026 dans les
+    décors de carte, trophées, boutique, réglages, atelier et jeu ; `winroom` reste
     sous les seuils).
 17. Notifications Android non testées sur appareil réel.
 18. Les écrans `details` et `records` sont livrés (fiche planète, records
     locaux, musique 41 jouée) ; seuls le classement et la soumission Google
     Play restent absents, hors priorité sans publication.
+19. Environnements de niveau (astéroïdes, turbulence, gravité) : logique,
+    timings, dégâts, poussée, attraction et HUD EN/FR/RU testés hors moteur
+    graphique et sur canevas strict ; aucun test sur appareil réel, aucune
+    capture visuelle regardée dans cette passe et aucune session humaine pour
+    valider l'intensité (0,75–1,25) ou le ressenti des rochers et des rafales.
+    Le cycle d'attribution est déterministe et non aléatoire par partie.
+19 bis. Export/import de sauvegarde (19 décembre 2026) : format texte avec empreinte SHA-256 tronquée (non authentifiée)
+    SHA-256, import transactionnel, `.bak` et interface Réglages testés en
+    headless ; la copie/lecture réelle du presse-papiers Android et la
+    restauration après arrêt du processus ne sont pas validées sur appareil.
+19 ter. Audio polyphonique : pool 16 voix / 3 par identifiant testé en
+    headless ; aucune écoute intégrale ni mesure de niveau sur téléphone.
+19 quater. **Licences et dépôt public** : le dépôt distant est public et
+    expose encore les ressources commerciales de `assets/` ainsi que
+    `apk-work/`, `apk2-work/`, `space-arena-assets/` et l'historique Git. Les
+    presets excluent ces trois dossiers d'étude et `tools/check_export_hygiene.py`
+    le vérifie, mais aucune version distribuable 100 % libre n'existe : il
+    faut remplacer les assets commerciaux et réécrire l'historique. Les
+    builds déjà produits avant cette passe ne contiennent pas les nouveaux
+    correctifs ; ne pas les republier.
 
 ## 4. Approximations techniques
 
@@ -106,12 +130,12 @@ de transformer une absence de test en validation.
 35. Les mesures FPS, mémoire, chauffe et batterie ne sont pas instrumentées ;
     un lancement normal n'a pas été profilé.
 36. Les tests headless ne mesurent ni FPS ni mémoire.
-37. La comparaison statique stricte courante (18 décembre 2026, `strict: true`)
+37. La comparaison statique stricte courante (20 décembre 2026, `strict: true`)
     compare l'image entière : 11/11 scènes (`ok`/`rawOk`), dont 2 sous les
-    seuils et 9 écarts connus bornés (coins vifs sur hangar, carte, trophées,
+    seuils et 10 écarts connus bornés (coins vifs sur hangar, carte, trophées,
     atelier et menu principal, panneau boutique rétréci, VENDRE décalé et bouton restaurer masqué, bouton
     langue FR encadré, boutons inertes masqués et retour encadré dans records,
-    HUD `level1`, et planètes de fond redessinées sur une base commune dans les
+    HUD `level1`, planètes de carte et de fiche régénérées par IA, et planètes de fond `Space_p1/p2/p3` régénérées par IA le 20 décembre 2026 dans les
     décors de carte, trophées, boutique, réglages, atelier et jeu), et **0 zone ignorée**.
     Le garde-fou `tools/check_visual_guard.py` vérifie la fraîcheur du rapport,
     `ok`/`rawOk`, recalcule les métriques et borne les écarts connus ; si un rapport non strict
@@ -121,7 +145,7 @@ de transformer une absence de test en validation.
     telle zone.
 38. Les scripts de test ne sont plus préchargés par `main.gd` (chargement
     paresseux uniquement en CLI) et sont exclus des presets release Windows et
-    AAB ; le build Windows release du 15 décembre 2026 en est dépourvu.
+    AAB ; le build Windows release du 16 décembre 2026 en est dépourvu.
 
 ## 7. Différences Windows / Android
 

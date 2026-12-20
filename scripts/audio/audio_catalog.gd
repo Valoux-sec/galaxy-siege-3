@@ -254,7 +254,7 @@ static func weapon_volume(type_id: int, damage: int) -> float:
 
 
 static func enemy_death_sound(profile_id: String, bounds: float) -> int:
-	if profile_id == "alien_big" or bounds >= 64.0:
+	if profile_id == "alien_big" or profile_id == "alien_tank" or bounds >= 64.0:
 		return 49
 	if bounds < 20.0 or profile_id == "alien_small":
 		return 47

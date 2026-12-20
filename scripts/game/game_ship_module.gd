@@ -16,11 +16,14 @@ const BUTTON_TYPES := [55, 56, 57]
 const BUTTON_RADIUS := 21.0
 ## À partir du niveau 6, le Laser ne tire plus une balle : il charge son canon
 ## puis émet un faisceau continu. La durée du faisceau augmente d'un cran par
-## niveau ; la charge reste identique pour que l'amélioration soit lisible.
+## niveau (18 à 42 images pour les niveaux 6 à 10 d'origine, puis prolongée
+## jusqu'à 102 images au niveau 20 de l'extension) ; la charge reste identique
+## pour que l'amélioration soit lisible.
 const CHARGED_LASER_MIN_LEVEL := 6
 const CHARGED_LASER_CHARGE_FRAMES := 36
 const CHARGED_LASER_BEAM_BASE_FRAMES := 18
 const CHARGED_LASER_BEAM_STEP_FRAMES := 6
+const CHARGED_LASER_BEAM_MAX_STEP := 14
 ## Trames de la texture 82 (`Bullet_1`) choisies pour que la couleur du tir
 ## reprenne celle de la tourelle : 0 rouge-orangé, 1 bleu, 2 violet, 5 vert.
 const SHOT_FRAME_RED := 0
@@ -52,6 +55,10 @@ var base_damage := 0
 var base_weapon_range := 0.0
 var base_delay := 90
 var base_max_hp := 1
+## Multiplicateur de délai de la synergie Feu concentré (0,9 ou 1,0).
+## Conservé pour appliquer la remise APRÈS le plancher de 10 images : les
+## armes rapides (délai <= 10) gagnent ainsi une cadence réelle.
+var synergy_delay_scale := 1.0
 var bullets_per_volley := 1
 ## Nouvelles armes : nombre de plombs du canon à plomb (61) et nombre de
 ## cibles enchaînées par la bobine Tesla (62).
@@ -59,7 +66,7 @@ var pellets := 1
 var chain_count := 1
 var current_bullet := 1
 var current_delay := 22
-## État du Laser chargé (niveaux 6 à 10). Les compteurs sont en frames ;
+## État du Laser chargé (niveaux 6 à 20). Les compteurs sont en frames ;
 ## `laser_charge_total` sert à la jauge et `laser_beam_frames` est l'unique
 ## horloge de durée du faisceau.
 var laser_charge_frames := 0
@@ -130,7 +137,8 @@ func health_ratio() -> float:
 
 
 func uses_charged_laser() -> bool:
-	## Le changement de comportement est réservé aux niveaux 6 à 10.
+	## Le changement de comportement s'applique aux niveaux 6 à 20 (faisceau
+	## prolongé de 18 à 102 images par palier de 6).
 	return type_id == 15 and level >= CHARGED_LASER_MIN_LEVEL
 
 
@@ -181,10 +189,11 @@ func charged_laser_charge_frames() -> int:
 
 
 func charged_laser_beam_frames() -> int:
-	## 18 frames au niveau 6, puis +6 par niveau jusqu'à 42 au niveau 10.
+	## 18 frames au niveau 6, +6 par niveau (42 au niveau 10), puis jusqu'à
+	## 102 frames au niveau 20 : l'extension prolonge la progression.
 	if not uses_charged_laser():
 		return 0
-	var step := clampi(level - CHARGED_LASER_MIN_LEVEL, 0, 4)
+	var step := clampi(level - CHARGED_LASER_MIN_LEVEL, 0, CHARGED_LASER_BEAM_MAX_STEP)
 	return CHARGED_LASER_BEAM_BASE_FRAMES + step * CHARGED_LASER_BEAM_STEP_FRAMES
 
 
@@ -245,6 +254,16 @@ func shield_field_radius() -> float:
 	return weapon_range
 
 
+func effective_cooldown_frames() -> int:
+	## Recharge entre salves : plancher historique de 10 images, puis remise
+	## Feu concentré appliquée après ce plancher (et non sur le délai brut),
+	## pour que les armes rapides (délai <= 10) en profitent réellement.
+	if synergy_delay_scale < 0.999:
+		var base_cooldown := float(maxi(base_delay, 10))
+		return maxi(1, int(floor(base_cooldown * synergy_delay_scale)))
+	return maxi(delay, 10)
+
+
 func apply_synergies(bonus: Dictionary) -> void:
 	## Applique les multiplicateurs de placement calculés par `ShipStats`.
 	## Sans bonus (cas par défaut), les valeurs de catalogue sont restaurées
@@ -253,6 +272,7 @@ func apply_synergies(bonus: Dictionary) -> void:
 	var delay_scale := float(bonus.get("delay", 1.0))
 	var range_scale := float(bonus.get("range", 1.0))
 	var hp_scale := float(bonus.get("hp", 1.0))
+	synergy_delay_scale = delay_scale if delay_scale > 0.0 else 1.0
 	damage = int(round(float(base_damage) * damage_scale))
 	delay = maxi(1, int(floor(float(base_delay) * delay_scale)))
 	weapon_range = base_weapon_range * range_scale
@@ -260,8 +280,9 @@ func apply_synergies(bonus: Dictionary) -> void:
 	if alive and new_max_hp != max_hp:
 		hp = clampi(hp + (new_max_hp - max_hp), 0, new_max_hp)
 	max_hp = new_max_hp
-	if current_delay > delay:
-		current_delay = delay
+	var cooldown := effective_cooldown_frames()
+	if current_delay > cooldown:
+		current_delay = cooldown
 
 
 func take_raw_damage(amount: int) -> int:

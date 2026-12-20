@@ -1,6 +1,6 @@
 # Galaxy Siege 3 — notices tierces et provenance des assets
 
-Mise à jour : 17 décembre 2026.
+Mise à jour : 19 décembre 2026.
 
 Ce dépôt contient deux familles d'assets très différentes :
 
@@ -10,8 +10,13 @@ Ce dépôt contient deux familles d'assets très différentes :
    Space Arena), qui restent la propriété de leurs ayants droit et ne sont pas
    redistribuables.
 
-Le dépôt distant `Valoux-sec/galaxy-siege-3` est **privé**. Il doit le rester
-tant que les ressources commerciales n'ont pas été retirées ou autorisées.
+Le dépôt distant `Valoux-sec/galaxy-siege-3` est **public** au 19 décembre 2026.
+Cette exposition ne vaut aucune autorisation de redistribution : les
+ressources commerciales décrites ci-dessous restent tous droits réservés et
+sont déjà présentes dans l'historique Git. Le dépôt doit être assaini
+(retrait des ressources commerciales et réécriture de l'historique ou nouveau
+dépôt) avant toute diffusion légitime ; `assets/` en contient encore qui sont
+embarquées par le jeu.
 
 ## 1. Synthèse
 
@@ -22,6 +27,8 @@ tant que les ressources commerciales n'ont pas été retirées ou autorisées.
 | Galaxy Siege 3 (APK 1.1.0) | MyPlayYard, package `com.myplayyard.gs3` | **Tous droits réservés**, aucune licence accordée | `galaxy-siege-3.apk`, `apk-work/`, `assets/`, `Data/`, `docs/` |
 | Galaxy Siege 2 (APK 1.2.25) | MyPlayYard, package `air.air.galaxysiege2.myplayyard.com` | **Tous droits réservés**, aucune licence accordée | `apk2-work/`, `docs/GALAXY-SIEGE-2.md` |
 | Space Arena 3.35.0 | HeroCraft, package `com.herocraft.game.free.spaceshipbattles` | **Tous droits réservés**, aucune licence accordée | `space-arena-assets/` |
+| Planètes de carte et de fiche (`Pic_mapStar`) | Images originales générées par IA (Freebuff) le 19 décembre 2026 | **Originales**, aucune licence tierce | `assets/sprites/hd/DefineSprite_568_Pic_mapStar/1..7.png`, sources `docs/art-sources/p1..p7.jpg` |
+| Icône Galaxy Siege Reborn | Image originale générée par IA (Freebuff) le 19 décembre 2026 | **Originale**, aucune licence tierce | `assets/icons/*`, source `docs/art-sources/icon_reborn_1024.png` |
 | Police Days One | Jovanny Lemonad | **SIL Open Font License 1.1** | `assets/fonts/DaysOne-Regular.ttf`, `assets/fonts/OFL-DaysOne.txt` |
 | Police `172_Days.ttf` | Extraite de Galaxy Siege 3 (MyPlayYard) | **Tous droits réservés** | `assets/fonts/172_Days.ttf` |
 | Outils de développement | FFDec, JADX, Godot Engine | GPLv3, Apache 2.0, MIT | `tools/ffdec/`, `tools/jadx/`, `tools/godot/` (ignoré) |
@@ -67,16 +74,23 @@ tant que les ressources commerciales n'ont pas été retirées ou autorisées.
 - **Droits** : toutes les ressources originales restent la propriété de
   MyPlayYard et de leurs ayants droit. **Aucune licence n'est accordée** pour
   les redistribuer, les publier ou les vendre.
-- **Usage autorisé dans ce dépôt** : reconstruction privée, étude et
-  interopérabilité uniquement. Ne pas publier le dépôt, l'APK, l'AAB, l'EXE,
-  les assets extraits ou les builds sur un store, un site public ou un service
-  de partage sans autorisation écrite des ayants droit.
+- **Usage autorisé dans ce dépôt** : usage privé, étude et interopérabilité
+  uniquement. Le dépôt distant étant public, ne pas y ajouter de nouveaux
+  APK, AAB, EXE, archives ou assets extraits, et ne pas les diffuser sur un
+  store, un site public ou un service de partage sans autorisation écrite des
+  ayants droit. Des builds ou archives déjà publiés doivent être retirés.
 - **Icônes d'application** : `assets/icons/*` (`.ico`, PNG 192/200, fond et
-  avant-plan adaptatifs) sont dérivées des ressources de l'APK et restent
-  soumises aux droits de MyPlayYard.
+  avant-plan adaptatifs) ne dérivent plus de l'APK depuis le 19 décembre 2026 :
+  elles sont reconstruites depuis l'icône originale générée par IA
+  `docs/art-sources/icon_reborn_1024.png` (voir §1).
 - **Exceptions dans `assets/`** :
   - `assets/sprites/vfx/*` : VFX Free Pack, CC0 1.0 (voir §2) ;
   - `assets/fonts/DaysOne-Regular.ttf` : police Days One, OFL 1.1 (voir §5) ;
+  - `assets/icons/*` : icône Galaxy Siege Reborn originale générée par IA
+    (voir §1) ;
+  - `assets/sprites/hd/DefineSprite_568_Pic_mapStar/1..7.png` : planètes
+    originales générées par IA, inspirées de Space Arena sans reprise de
+    pixels (voir §1 et `docs/ART-INSPIRATION-APK.md`) ;
   - `assets/video/loading.ogv` : convertie depuis `loading.mp4` fourni ;
     aucune licence explicite n'est documentée dans le dépôt, à confirmer avant
     toute diffusion.
@@ -131,15 +145,25 @@ dans leurs dossiers :
 
 ## 7. Avant toute publication
 
-1. Garder le dépôt privé et ne pas diffuser les APK, AAB, EXE ou archives
-   contenant les assets extraits.
-2. Pour une publication publique, retirer ou remplacer les assets Galaxy
-   Siege 3, Galaxy Siege 2 et Space Arena, ou obtenir une autorisation écrite
-   de leurs ayants droit.
+1. Le dépôt distant est déjà public : ne pas y ajouter d'APK, AAB, EXE ou
+   archives contenant les assets extraits, et retirer ceux qui y seraient
+   publiés. Les builds locaux restent réservés à un usage privé.
+2. Pour une version distribuable, retirer ou remplacer toutes les ressources
+   Galaxy Siege 3, Galaxy Siege 2 et Space Arena encore embarquées
+   (`assets/`, `Data/` dérivés, polices) par des créations originales ou sous
+   licence établie, ou obtenir une autorisation écrite des ayants droit.
+   `assets/` contient encore environ 2 862 fichiers, surtout issus de l'APK
+   Galaxy Siege 3 : aucune version 100 % redistribuable n'est prête.
 3. Réécrire l'historique Git ou créer un nouveau dépôt sans les assets
-   commerciaux : un simple commit de suppression ne les retire pas de
-   l'historique.
-4. Conserver `THIRD_PARTY_NOTICES.md`, `licenses/CC0-1.0.txt` et
+   commerciaux : un simple commit de suppression ne les retire ni de
+   l'historique ni des anciens objets distants. Les dossiers `apk-work/`,
+   `apk2-work/` et `space-arena-assets/`, bien qu'exclus des exports, sont
+   aussi suivis dans l'historique.
+4. Lancer `python tools/check_export_hygiene.py` avant chaque export et `python tools/check_export_hygiene.py --strict` avant toute publication du dépôt : il
+   vérifie que les 5 presets excluent `apk-work/*`, `apk2-work/*`,
+   `space-arena-assets/*`, `docs/*`, `tools/*`, `android/*`, `build/*`, les
+   APK/EXE sources et les fichiers web, et qu'ils incluent les licences.
+5. Conserver `THIRD_PARTY_NOTICES.md`, `licenses/CC0-1.0.txt` et
    `licenses/OFL-1.1-DaysOne.txt` avec les builds qui embarquent les feuilles
    VFX ou la police Days One. Les presets d'export incluent désormais
    `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et

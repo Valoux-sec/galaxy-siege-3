@@ -43,10 +43,6 @@ var resources: Array = []
 var rng: AS3Random = AS3Random.new(0)
 # module.id -> tableau de pinces (niveau 3 : deux pinces, Module.as).
 var takers: Dictionary = {}
-## Ressource que chaque TakerMagnet (niveau 4+) est en train d'attirer : c'est
-## ce qui permet de dessiner la tige et l'aimant orienté vers elle, au lieu de
-## laisser l'aimant figé sur le module comme les autres couches.
-var magnet_targets: Dictionary = {}
 var crystals_collected := 0
 var _magnet_collected: Array = []
 var resources_stored := 0
@@ -62,7 +58,6 @@ func setup(level_ref: Dictionary, terrain_ref: TerrainGenerator, profile: ShipSt
 	source_state = profile
 	resources.clear()
 	takers.clear()
-	magnet_targets.clear()
 	crystals_collected = 0
 	resources_stored = 0
 	fuel_collected = 0
@@ -355,7 +350,7 @@ func update(ship: ShipController, state: GameState) -> void:
 			continue
 		if HangarAssets.grabber_extends(module.level):
 			_update_takers(module, ship, state)
-		else:
+		elif HangarAssets.uses_magnet(module.level):
 			_update_magnet(module, ship, state)
 	for value in resources:
 		var node := value as ResourceNode
@@ -411,11 +406,6 @@ func update(ship: ShipController, state: GameState) -> void:
 
 func taker_entries(module_id: String) -> Array:
 	return takers.get(module_id, [])
-
-
-func magnet_target(module_id: String) -> ResourceNode:
-	## Ressource en cours d'attraction pour ce TakerMagnet, ou null.
-	return magnet_targets.get(module_id, null) as ResourceNode
 
 
 func taker_out(module: GameShipModule, index: int) -> bool:
@@ -604,16 +594,12 @@ static func _step_angle(current: float, target: float, step: float) -> float:
 
 
 func _update_magnet(module: GameShipModule, ship: ShipController, state: GameState) -> void:
-	## TakerMagnet : l'aimant reste attaché au module et attire les ressources
-	## de son rayon ; elles sont collectées à moins de 13 px. La ressource la
-	## plus proche est mémorisée pour que la vue oriente l'aimant vers elle.
+	## TakerMagnet : l'aimant reste fixe sur le module et attire les ressources
+	## de son rayon ; elles sont collectées à moins de 13 px.
 	var collected: Array = _magnet_collected
 	collected.clear()
 	if module.current_loading >= module.capacity:
-		magnet_targets.erase(module.id)
 		return
-	var nearest: ResourceNode = null
-	var best_distance := module.weapon_range
 	for value in resources:
 		var node := value as ResourceNode
 		if node == null or node.state != "idle":
@@ -622,14 +608,10 @@ func _update_magnet(module: GameShipModule, ship: ShipController, state: GameSta
 		var distance := delta.length()
 		if distance > module.weapon_range or distance < 0.001:
 			continue
-		if distance < best_distance:
-			best_distance = distance
-			nearest = node
 		if distance < TAKER_GRAB_DISTANCE:
 			collected.append(node)
 		else:
 			_step_resource(node, delta / distance * MAGNET_SPEED)
-	magnet_targets[module.id] = nearest
 	for node_value in collected:
 		if module.current_loading >= module.capacity:
 			break
@@ -695,11 +677,6 @@ func _remove_resource(node: ResourceNode) -> void:
 	var index := resources.find(node)
 	if index >= 0:
 		resources.remove_at(index)
-	# Une ressource collectée ne peut plus être la cible d'un aimant : sans ce
-	# nettoyage, la vue dessinerait la tige vers un nœud disparu.
-	for key in magnet_targets:
-		if magnet_targets[key] == node:
-			magnet_targets.erase(key)
 	# Toute ressource retirée (caisse, cristal, carburant) doit disparaître de
 	# l'instantané, sinon une sauvegarde de pause la ferait réapparaître.
 	persist_level_resources()

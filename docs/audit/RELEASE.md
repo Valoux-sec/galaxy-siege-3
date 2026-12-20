@@ -5,25 +5,60 @@
 > police Days One (OFL). Ils sont réservés à un usage privé. Ne pas les publier
 > sur Google Play ou ailleurs sans autorisation écrite des ayants droit. Voir
 > [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md). Les presets
-> d'export incluent désormais les notices ; les binaires déjà construits avant
-> cette modification ne les embarquent pas encore.
+> d'export incluent désormais les notices ; les binaires antérieurs au
+> 16 décembre 2026 ne les embarquent pas encore.
+
+> **Passe du 19 décembre 2026 (AAB Android réexporté, aucun nouvel exe Windows)** :
+> l'AAB release Reborn `build/android/GalaxySiegeReborn-0.10.0-release.aab` a été
+> réexporté le 19 décembre 2026 avec le rapport de combat détaillé, les objectifs
+> secondaires et le bonus de performance, les records personnels et de carrière,
+> l'écran records enrichi, la polyphonie audio 16 voix / 3 par identifiant,
+> l'export/import de sauvegarde, les boutons Exporter/Importer des réglages à
+> 329 clés UI dans l'AAB (346 dans les sources courantes), le cadrage 21:9 et les exclusions `apk2-work/*` et
+> `space-arena-assets/*` ; les rôles d'ennemis renforcés et le boss à trois
+> paliers (télégraphes, vulnérabilité, récompense adaptée) sont dans les
+> sources courantes ; l'APK universel Reborn (code 1005) et les autres
+> artefacts Android restent antérieurs ; l'exe Windows a été réexporté le
+> 20 décembre 2026.
+> L'historique économique (schéma v6, 346 clés UI), le supplément tardif et le
+> rééquilibrage (paliers cosmétiques 3 800 cristaux, `roll_award` corrigé) sont
+> dans les sources courantes après cet export : l'AAB reste à réexporter ;
+> l'exe Windows a été réexporté le 20 décembre 2026 pour les embarquer.
+> Total des suites : 15 suites, **5 021 contrôles**, 0 échec.
+
+> **Passe du 20 décembre 2026 (exe Windows réexporté, sources courantes)** :
+> correctifs ciblés P2/P3 (winroom et atelier 20:9, validation de sauvegarde
+> renforcée, `RÉSIST.` limité à la coque, cible du tutoriel hangar étape 1 sur
+> le stock, ordre de dessin des ennemis, cibles tactiles ≥32 px logiques,
+> ducking modal, captures ennemies `spy`/`shield-rays`/`boss-destruction`,
+> documentation et plafond `ENEMY_CAP = 130`), refonte complète de l'écran de
+> fin de mission (statistiques réelles, récompenses animées, cartes complètes
+> et confirmation unique, 386 clés UI), parité `docs/ship-parity.json` et
+> simulation/overrides régénérés (60 overrides, plancher ×0,30, D max 35,21 →
+> 5,33). Les 15 suites passent au 20 décembre 2026 avec **5 021 contrôles**,
+> 0 échec. Le build Windows `GalaxySiege3.exe` a été réexporté le 20 décembre
+> 2026 avec ces correctifs ; l'AAB release Reborn reste celui du 19 décembre
+> 2026.
 
 > Les chemins `build/...` désignent des productions locales non versionnées ;
 > `build/` est ignoré par Git et peut être absent d'un checkout propre. Les
 > tailles et hashes documentent les passes de build, pas le contenu du dépôt.
 
-## Build courant du 16 décembre 2026 — release Windows propre
+## Build courant du 20 décembre 2026 — release Windows propre
 
-Réexporté depuis l'arbre courant (correctifs latence, joystick tactile libre et
-menu de pause) le 16 décembre 2026 avec Godot 4.7.2.stable.official.ed1daf0bf,
-preset **`Windows Desktop Release`** (`[preset.3]`, PCK embarqué, options
-Windows complètes, exclusions des tests et outils de développement) :
+Réexporté depuis l'arbre courant le 20 décembre 2026 avec Godot
+4.7.2.stable.official.ed1daf0bf, preset **`Windows Desktop Release`**
+(`[preset.3]`, PCK embarqué, options Windows complètes, exclusions des tests
+et outils de développement). Il embarque les correctifs du 16 au 20 décembre
+2026 : latence, joystick tactile libre, menu de pause, rapport de combat,
+records, écran de chargement vidéo, châssis régénérés, 386 clés UI et refonte
+complète de l'écran de fin de mission :
 
 | Fichier | Taille | SHA-256 |
 | --- | ---: | --- |
-| `GalaxySiege3.exe` (racine du projet) | 261 105 936 o | `b565090d119b0895bdde0def2acb7ce484dcde2235ee4dd01adf2642ebfc03d9` |
+| `GalaxySiege3.exe` (racine du projet) | 214 417 168 o | `91415dd37a9be330b0e987e4f741fae3a85f27cfa7756f8f73f2a58e5ba94ecc` |
 
-- **PCK embarqué** : 151 836 932 o, 7 292 entrées ; contrôle de la table PCK :
+- **PCK embarqué** : 105 176 324 o, 3 244 entrées ; contrôle de la table PCK :
   **0** script de test (`*_tests.gd`), **0** `level_audit`, renderer, scène de rendu/démo, batch ou banc de dev. Les tests restent disponibles uniquement via les presets de
   développement (`Windows Desktop` vers `build/windows/GalaxySiege3.exe`).
 - **Signature** : `Get-AuthenticodeSignature` → `NotSigned` (aucun certificat de
@@ -35,44 +70,54 @@ Windows complètes, exclusions des tests et outils de développement) :
   - `--headless -- --verify-data` → code 0, `DATA_REPORT ok=true`, 12 JSON,
     0 référence non résolue ;
   - `--headless --quit-after 30` → code 0, données chargées, aucune erreur de
-    script ; avertissement de sortie : 2 instances ObjectDB et 1 ressource
-    (limite connue d'un lancement normal, sans incidence sur les tests).
+    script et aucune instance ObjectDB signalée sur ce lancement (les passes
+    antérieures signalaient 2 instances ObjectDB et 1 ressource en fin de
+    lancement normal, sans incidence sur les tests).
 - **Contrôles en éditeur** : `tools/verify_all.sh` et toutes les suites
-  rejouées le 19 décembre 2026 donnent **15 suites, 4 422 contrôles, 0 échec**
-  (dont `--verify-game` à 1036, `--verify-screens` à 543 et `--verify-enemies`
-  à 801) ;
-  `--audit-levels` **128/128** (1 408 contrôles) ; comparaison visuelle stricte
-  **11/11** (`ok`/`rawOk`, 9 écarts connus bornés dont les coins vifs sur
+  rejouées le 20 décembre 2026 donnent **15 suites, 5 021 contrôles, 0 échec**
+  (dont `--verify-enemies` à 903 et `--verify-game` à 1166 ; compteurs courants
+  par suite dans [`TECHNICAL.md`](../TECHNICAL.md) §4) ; phase 3 comprise
+  (rôles renforcés, 3 paliers du boss, télégraphes, vulnérabilité, récompense
+  adaptée) ;
+  `--audit-levels` **128/128** (2 048 contrôles) ; comparaison visuelle stricte
+  **11/11** (`ok`/`rawOk`, 10 écarts connus bornés dont les coins vifs sur
   hangar, carte, trophées, atelier et menu principal, le panneau boutique rétréci, VENDRE
   décalé et le bouton restaurer masqué, le bouton langue FR encadré, les boutons inertes
   masqués et le retour encadré dans records, le HUD `level1`, et les planètes de fond
-  redessinées sur une base commune dans les décors de carte, trophées, boutique, réglages,
-  atelier et jeu ; `winroom` et `details` restent sous les seuils,
+  `Space_p1/p2/p3` régénérées par IA le 20 décembre 2026 dans les décors de carte,
+  trophées, boutique, réglages, atelier et jeu ; `winroom` reste sous les seuils,
   métriques recalculées par `tools/check_visual_guard.py`) ;
   `python tools/check_docs.py` et
   `python tools/check_counters.py` passent.
 - **Écran de chargement vidéo** : ajouté aux sources le 17 décembre 2026
   (`assets/video/loading.ogv` dérivé de `S:/loading.mp4`, splash Godot
-  désactivé, `--verify-screens` à 543 contrôles, capture source et passage au
-  menu après 10 s vérifiés) ; il est dans l'AAB release Reborn du 18 décembre
-  2026 (versionCode 1006), avec le délai de secours de `loading_screen.gd`,
-  mais pas encore dans `GalaxySiege3.exe` ni dans les APK historiques
-  `voidframe` (1er et 16 décembre) : les réexporter pour l'embarquer ; l'APK
-  universel Reborn présent (code 1005) et l'AAB 1006 le contiennent.
+  désactivé, `--verify-screens` à 681 contrôles, capture source et passage au
+  menu après 10 s vérifiés) ; il est dans l'AAB release Reborn réexporté le
+  19 décembre 2026 (versionCode 1007), avec le délai de secours de
+  `loading_screen.gd` ; il est aussi dans `GalaxySiege3.exe` réexporté le
+  20 décembre 2026, mais reste absent des APK historiques `voidframe` (1er et
+  16 décembre) : les réexporter pour l'embarquer ;
+  l'APK universel Reborn présent (code 1005) le contenait déjà.
 - **Châssis de modules régénérés** : les sources `base.png`, `baseniveau2.png`
   à `baseniveau10.png` et `basealien.png` sont régénérées le 18 décembre 2026
   par `tools/build_module_bases.py` (1040×1000 à coins vifs pour les châssis,
   1024×1024 pour la coque alien ; `base.png` est désormais réduit à 156×150
-  avec mipmaps comme les niveaux 2 à 10). Elles sont dans les rendus et les
-  captures du dépôt, mais pas encore dans `GalaxySiege3.exe` ni dans l'AAB
-  Reborn 1006, qui embarquent les châssis précédents : les réexporter pour
-  les embarquer.
+  avec mipmaps comme les niveaux 2 à 10). Elles sont dans les rendus, les
+  captures du dépôt et l'AAB release Reborn réexporté le 19 décembre 2026
+  (versionCode 1007) et dans `GalaxySiege3.exe` réexporté le 20 décembre 2026.
 - **Atelier des modules aligné sur le niveau du vaisseau** : le châssis de
   chaque module suit désormais `ShipState.ship_level` (profil sauvegardé,
   niveau 1 sans profil et en rendu), comme le hangar et la partie ; le
   sous-titre nomme la case `GA_cell` et la fiche affiche « Châssis : niveau du
   vaisseau (NIV. N) ». `--verify-modules` passe à 51 contrôles ; rendus
   `docs/renders/modules` et `docs/renders/screens/modules.png` régénérés.
+- **Vue complète de l'atelier des modules (20 décembre 2026)** : `ModuleLab`
+  ajuste la grille à la fenêtre pour que les 20 niveaux et les 20 types
+  tiennent ensemble à l'écran sans défilement ; le rendu 2000 × 1700 montre
+  les 347 modules à l'échelle 1:1, colonnes N11 à N20 comprises.
+  `--verify-modules` passe à 59 contrôles ; `docs/renders/modules`, les aperçus
+  carburant et `docs/renders/screens/modules.png` sont régénérés. L'anomalie
+  ANO-R41 est résolue.
 - **Android** : l'APK et l'AAB historiques de `build/android/` datent du
   1er décembre 2026 et n'ont pas été modifiés ; un nouvel AAB release
   `build/android/GalaxySiege3-0.10.0-release.aab` (204 013 934 o, SHA-256
@@ -90,31 +135,35 @@ Windows complètes, exclusions des tests et outils de développement) :
   avec la même clé de test locale, pour tester l'installation hors Play Console ;
   il est contrôlé statiquement (`aapt`, `apksigner`, `zipalign`) et n'a pas été
   installé sur appareil. Pour la nouvelle fiche Google Play, un AAB release
-  distinct `build/android/GalaxySiegeReborn-0.10.0-release.aab` (157 248 638 o,
+  distinct `build/android/GalaxySiegeReborn-0.10.0-release.aab` (155 284 691 o,
   SHA-256
-  `18e604063610105fa7e3c1c9a32585dda5c42fea474f44c305da4d2ebbc718b1`, package
+  `89b4e4e7c3b850ca76ed63e25c766126b4e2b432972e85d6a656931476653f02`, package
   `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`) est réexporté le
-  18 décembre 2026 avec la même clé de test locale et le code de version 1006
-  (`1000` et `1001` étaient déjà utilisés sur Google Play ; `1002`, `1003`,
-  `1004` et `1005` ont servi aux exports précédents) ;
-  il inclut les correctifs courants, les correctifs des écrans mobiles du
-  18 décembre 2026 (Scores, Boutique, Trophées, Menu, Réglages, bandes
-  latérales de zone sûre, inventaire de la boutique agrandi à 24 cases avec
-  flèches et aide, grille boutique à 6 colonnes en 20:9), l'écran de chargement vidéo avec son délai de
-  secours (`loading.ogv`, splash Godot désactivé), les boîtiers de roquette 2 à
-  10 simplifiés en pinces à liseré, le rendu du terrain, le
-  tutoriel multilingue EN/FR/RU, les correctifs du parcours utilisateur et le
-  retrait du code mort RetroUI/demo, et est contrôlé
-  statiquement (`bundletool validate`, `jarsigner -verify`, manifeste), sans
-  scripts de test, sans `skills-lock.json` ni
-  `Data/render_screens.json` ; le pack `VFX Free Pack/*` est exclu du preset
-  release et de l'AAB, ce qui réduit sa taille d'environ 28,6 % ; aucun APK
-  debug n'est présent ; voir
-  [`ANDROID.md`](ANDROID.md). L'APK universel
+  19 décembre 2026 avec la même clé de test locale et le code de version 1007
+  (`1000` et `1001` étaient déjà utilisés sur Google Play ; `1002` à `1006`
+  ont servi aux exports précédents) ;
+  il inclut le rapport de combat détaillé, les objectifs secondaires et le
+  bonus de performance, les records personnels et de carrière persistants,
+  les panneaux de fin victoire/défaite à 6 lignes, l'écran records enrichi,
+  la polyphonie audio, l'export/import de sauvegarde, le cadrage 21:9, les
+  correctifs des écrans mobiles du 18 décembre 2026 (Scores, Boutique,
+  Trophées, Menu, Réglages, bandes latérales de zone sûre, inventaire de la
+  boutique agrandi à 24 cases avec flèches et aide, grille boutique à
+  6 colonnes en 20:9), l'écran de chargement vidéo avec son délai de secours
+  (`loading.ogv`, splash Godot désactivé), les boîtiers de roquette 2 à 10
+  simplifiés en pinces à liseré, le rendu du terrain, les châssis de modules
+  régénérés, le tutoriel multilingue EN/FR/RU, les correctifs du parcours
+  utilisateur et le retrait du bouton « Plus de jeux » et du code mort
+  RetroUI/demo, et est contrôlé statiquement (`bundletool validate`,
+  `jarsigner -verify`, manifeste), avec 147 scripts `.gdc` et 28/29 fichiers
+  `Data` identiques aux sources, sans scripts de test, sans
+  `skills-lock.json` ni `Data/render_screens.json` ; le pack `VFX Free Pack/*`
+  est exclu du preset release et de l'AAB ; aucun APK debug n'est présent ;
+  voir [`ANDROID.md`](ANDROID.md). L'APK universel
   `build/android/GalaxySiegeReborn-0.10.0-release.apk` (256 978 677 o, SHA-256
   `d9f6803de466f218ef8a2b67d2aeb9d0832e32cffb84b04e7808d811e4bcc94f`, package
   `galaxysiegereborn.apk`) reste celui dérivé de l'AAB précédent (code 1005) ;
-  il n'a pas été régénéré pour le code 1006. Il est signé avec la même clé de
+  il n'a pas été régénéré pour le code 1007. Il est signé avec la même clé de
   test locale et contrôlé statiquement (`aapt`, `apksigner`, `zipalign`) ; il
   n'a pas été installé sur appareil. Aucun test Android réel n'a été exécuté.
 
@@ -123,7 +172,7 @@ Windows complètes, exclusions des tests et outils de développement) :
 ## Historique des builds (archives)
 
 Les sections ci-dessous documentent des passes antérieures ; elles ne
-décrivent pas le binaire courant du 16 décembre 2026.
+décrivent pas le binaire courant du 20 décembre 2026.
 
 > Les chemins `build/...` désignent des productions locales non versionnées ;
 > `build/` est ignoré par Git et peut être absent d'un checkout propre. Les
@@ -146,7 +195,7 @@ Build réexporté après l'intégration des châssis par niveau : le niveau 1 co
 > dessinée à 53×53). Le binaire cassé de 126 784 632 o (hash
 > `93d9e371f70cb0f2af0f0bfef23ffb6b7250b956ddd0f466c32250a35328b131`,
 > `reward_recovery_tests.gd` non compilable) a été remplacé à la racine par le
-> build courant du 15 décembre 2026 décrit ci-dessus.
+> build courant du 20 décembre 2026 décrit ci-dessus.
 
 Contrôles de cette passe : `--verify-game` **528/528**, code 0, et
 `--verify-hangar-ui` **274/274**, code 0, dans l'éditeur et sur le binaire
@@ -208,7 +257,7 @@ APK release, un APK debug et un AAB signé avaient été produits :
 | --- | ---: | --- |
 | `build/android/GalaxySiege3-0.10.0.apk` | 165 013 263 o | `842be5821458010fe5cb334151c8c382a423d472516bf42e2b55294aceef42cb` |
 | `build/android/GalaxySiege3-0.10.0-debug.apk` | 178 207 956 o | `c2579693f0ac05952a96b76fab8f7dfe0e41c1c4a09bc1974131aeabdeaeda86` |
-| `build/android/GalaxySiege3-0.10.0.aab` | 68 482 592 o | `49024630574f4dcb0011036afaf758726508cb064c3145ed5b0e61997b3992e4` |
+| `build/android/GalaxySiege3-0.10.0.aab` | 68 482 592 o | `49024630774f4dcb0011036afaf758726508cb064c3145ed5b0e61997b3992e4` |
 
 Le tableau ci-dessous décrit le build historique du 1er décembre 2026.
 
@@ -224,15 +273,16 @@ Godot 4.7.2.stable.official.ed1daf0bf.
 | Android AAB (présent localement, daté du 1er décembre 2026) | `build/android/GalaxySiege3-0.10.0.aab` | 64 030 157 o | `faa42be14f5a3ed406e6de83eb95e485dfe034ff8c06617e02260d64aac9d86d` |
 
 Les sources du 1er décembre 2026 correspondaient aux artefacts historiques listés ci-dessus. L'exe Windows
-a été remplacé depuis par le build courant du 15 décembre 2026 décrit au début
-de ce document. Dans `build/android/`, les fichiers présents au 18 décembre
+a été remplacé depuis par le build courant du 20 décembre 2026 décrit au début
+de ce document. Dans `build/android/`, les fichiers présents au 19 décembre
 2026 sont l'APK et l'AAB du 1er décembre listés ci-dessus, l'AAB release et
 l'APK universel release du 16 décembre 2026 (package `voidframe.apk`), ainsi
-que l'AAB release `GalaxySiegeReborn-0.10.0-release.aab` du 18 décembre 2026
+que l'AAB release `GalaxySiegeReborn-0.10.0-release.aab` du 19 décembre 2026
 (package `galaxysiegereborn.apk`, nouvelle fiche Google Play), avec les
-correctifs courants (joystick tactile libre, latences, menu de pause, zones
-sûres du hangar, compteur de cristaux de la boutique, rendu du terrain,
-tutoriel multilingue EN/FR/RU et correctifs du parcours utilisateur) ; les
+correctifs courants (rapport de combat, records, joystick tactile libre,
+latences, menu de pause, zones sûres du hangar, compteur de cristaux de la
+boutique, rendu du terrain, tutoriel multilingue EN/FR/RU et correctifs du
+parcours utilisateur) ; les
 fichiers Android de la passe du 5 décembre (APK 165 013 263 o, APK debug
 178 207 956 o, AAB 68 482 592 o) ne sont plus conservés. `build/` n'est pas
 versionné ; le build courant et son hash sont dans le premier tableau de ce
@@ -251,8 +301,8 @@ document, et l'état Android présent est détaillé dans [`ANDROID.md`](ANDROID
 
 ### Android
 
-- package : `galaxysiegereborn.apk` (AAB release Galaxy Siege Reborn du 18 décembre 2026, nom affiché `Galaxy Siege Reborn`, nouvelle fiche Google Play ; ancien AAB et APK universel release du 16 décembre 2026 : `voidframe.apk` ; APK historique du 1er décembre : `com.myplayyard.gs3.reconstruction`)
-- `versionCode` : `1006` (`1000` et `1001` étaient déjà utilisés sur Google Play ; `1002`, `1003`, `1004` et `1005` ont servi aux exports précédents)
+- package : `galaxysiegereborn.apk` (AAB release Galaxy Siege Reborn du 19 décembre 2026, nom affiché `Galaxy Siege Reborn`, nouvelle fiche Google Play ; ancien AAB et APK universel release du 16 décembre 2026 : `voidframe.apk` ; APK historique du 1er décembre : `com.myplayyard.gs3.reconstruction`)
+- `versionCode` : `1007` (`1000` et `1001` étaient déjà utilisés sur Google Play ; `1002` à `1006` ont servi aux exports précédents)
 - `versionName` : `0.10.0`
 - minSdk 24, targetSdk 36, compileSdk 36
 - architectures : `arm64-v8a`, `armeabi-v7a`
@@ -264,24 +314,28 @@ document, et l'état Android présent est détaillé dans [`ANDROID.md`](ANDROID
   `CN=Galaxy Siege 3 Reconstruction, OU=Build, O=MyPlayYard, L=Local, ST=Local, C=FR`,
   empreinte SHA-256
   `dc8e639f25d4a91b1c48bd94be5a59339c57f8e4bf4d1036e4e84ad376a41b30`
-- AAB release Galaxy Siege Reborn présent (18 décembre 2026) :
-  `build/android/GalaxySiegeReborn-0.10.0-release.aab` (157 248 638 o, SHA-256
-  `18e604063610105fa7e3c1c9a32585dda5c42fea474f44c305da4d2ebbc718b1`, package
+- AAB release Galaxy Siege Reborn présent (19 décembre 2026) :
+  `build/android/GalaxySiegeReborn-0.10.0-release.aab` (155 284 691 o, SHA-256
+  `89b4e4e7c3b850ca76ed63e25c766126b4e2b432972e85d6a656931476653f02`, package
   `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`), réexporté pour la
-  nouvelle fiche Google Play avec le code de version 1006 (`1000` et `1001`
-  étaient déjà utilisés sur Google Play ; `1002`, `1003`, `1004` et `1005` ont servi aux exports précédents),
-  signé avec la clé de test locale hors dépôt, contrôles statiques de l'AAB
-  (`bundletool validate`, `jarsigner -verify`, manifeste) OK ; l'APK universel
+  nouvelle fiche Google Play avec le code de version 1007 (`1000` et `1001`
+  étaient déjà utilisés sur Google Play ; `1002` à `1006` ont servi aux exports
+  précédents), signé avec la clé de test locale hors dépôt, contrôles statiques
+  de l'AAB (`bundletool validate`, `jarsigner -verify`, manifeste) OK ;
+  rapport de combat détaillé, objectifs secondaires et bonus de performance,
+  records personnels et de carrière, panneaux de fin à 6 lignes, écran records
+  enrichi, polyphonie audio, export/import de sauvegarde, cadrage 21:9, écran de
+  chargement vidéo avec délai de secours, boîtiers de roquette 2 à 10
+  simplifiés, correctif de rendu du terrain, châssis de modules régénérés,
+  tutoriel multilingue EN/FR/RU, correctifs du parcours utilisateur et des
+  écrans mobiles du 18 décembre 2026 (Scores, Boutique, Trophées, Menu,
+  Réglages, bandes latérales de zone sûre, inventaire de la boutique agrandi à
+  24 cases avec flèches et aide, grille boutique à 6 colonnes en 20:9), retrait
+  du bouton « Plus de jeux » et du code mort RetroUI/demo ; l'APK universel
   présent (code 1005) a été contrôlé séparément (`aapt`, `apksigner`,
-  `zipalign`), écran de chargement vidéo avec délai de secours,
-  boîtiers de roquette 2 à 10 simplifiés, correctif de rendu du terrain,
-  tutoriel multilingue EN/FR/RU, correctifs du parcours utilisateur,
-  correctifs des écrans mobiles du 18 décembre 2026 (Scores, Boutique,
-  Trophées, Menu, Réglages, bandes latérales de zone sûre, inventaire de la
-  boutique agrandi à 24 cases avec flèches et aide, grille boutique à
-  6 colonnes en 20:9) et retrait du code mort RetroUI/demo inclus, sans
-  scripts de test, sans
-  `skills-lock.json` ni `Data/render_screens.json` ; non exécuté sur appareil
+  `zipalign`) ; 147 scripts `.gdc`, 28/29 fichiers `Data` identiques aux
+  sources, sans scripts de test, sans `skills-lock.json` ni
+  `Data/render_screens.json` ; non exécuté sur appareil
 - AAB release précédent présent (16 décembre 2026) :
   `build/android/GalaxySiege3-0.10.0-release.aab` (204 013 934 o, SHA-256
   `261156ccf31e94e77e11c44bec5479801de6072f01ed6b547d10942a9c252efd`, package
@@ -321,13 +375,14 @@ production Play Store. L'AAB présent n'a pas été soumis à Google Play.
 - captures Windows versionnées : `docs/audit/captures/step10/` (12 PNG) et
   copies de référence `docs/renders/step10/` (3 captures finales + 2 sources) ;
 - les fichiers `build/BUILD-INFO.txt`, `build/SHA256SUMS.txt` et
-  `build/README.txt` présents localement sont des métadonnées de passes
-  antérieures ; ils ne décrivent pas le build courant du 15 décembre 2026.
+  `build/README.txt` présents localement décrivent la passe du 19 décembre 2026
+  (AAB release Reborn 1007 et artefacts présents) et l'exe Windows réexporté
+  le 20 décembre 2026.
 
 > **Archive du 5 décembre 2026.** À cette date, les scripts de test étaient
 > préchargés par `main.gd` et restaient compilés dans l'exe et l'APK. Depuis,
 > `main.gd` charge les suites à la demande et les presets release Windows/AAB
-> les excluent ; le build courant du 15 décembre 2026 n'en contient plus
+> les excluent ; le build courant du 20 décembre 2026 n'en contient plus
 > (voir section 1 ci-dessus).
 
 ## 4. Validation associée
@@ -345,16 +400,16 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 19 décembre 2026** : 15 suites, 4 422 contrôles, 0 échec
+**État courant au 20 décembre 2026** : 15 suites, 5 021 contrôles, 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
-visuelle stricte 11/11 (`ok`/`rawOk`, 9 écarts connus bornés dont les coins vifs
+visuelle stricte 11/11 (`ok`/`rawOk`, 10 écarts connus bornés dont les coins vifs
 sur hangar, carte, trophées, atelier et menu principal, le panneau boutique rétréci, VENDRE
 décalé et le bouton restaurer masqué, le bouton langue FR encadré, les boutons inertes
 masqués et le retour encadré dans records, le HUD `level1`, et les planètes de fond
-redessinées sur une base commune dans les décors de carte, trophées, boutique, réglages,
-atelier et jeu ; `winroom` et `details` restent sous les seuils) sans
-zone ignorée ; AAB release Reborn du 18 décembre
-2026 (versionCode 1006), AAB et APK release du 16 décembre 2026 (package
+`Space_p1/p2/p3` régénérées par IA le 20 décembre 2026 dans les décors de carte,
+trophées, boutique, réglages, atelier et jeu ; `winroom` reste sous les seuils) sans
+zone ignorée ; AAB release Reborn du 19 décembre
+2026 (versionCode 1007), AAB et APK release du 16 décembre 2026 (package
 `voidframe.apk`) et APK/AAB historiques du 1er décembre 2026 présents, aucun
 APK debug ; Android réel non exécuté (voir
 [`ANDROID.md`](ANDROID.md)).
@@ -373,3 +428,4 @@ historiques correspondantes ; aucun fichier 0.9.0 n'est conservé dans
 Le profil utilisateur n'est pas inclus dans les artefacts. Une rétrogradation
 de version peut rencontrer un schéma de sauvegarde plus récent ; conserver une
 copie du profil avant tout retour en arrière.
+

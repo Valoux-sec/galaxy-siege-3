@@ -79,6 +79,11 @@ var is_enemy := false
 ## de cible ; `deflected_by` garde l'identifiant du bouclier touché.
 var reflected := false
 var deflected_by := ""
+## Télémétrie : numéro unique du projectile joueur (0 = ennemi/test) et
+## dernier impact réellement appliqué, renseigné par CollisionSystem.
+var shot_id := 0
+var last_hit_target := ""
+var last_hit_damage := 0
 
 
 func setup_bullet(origin: Vector2, angle: float, damage_value: int,
@@ -234,6 +239,7 @@ func setup_tesla(origin: Vector2, angle: float, damage_value: int,
 			current.set_hit_direction(direction)
 		var applied := current.take_damage(damage)
 		if applied > 0:
+			_apply_hit(current, applied)
 			if current.has_method("apply_impact"):
 				current.apply_impact(direction * 2.0)
 			arc_points.append(current.position)
@@ -242,6 +248,7 @@ func setup_tesla(origin: Vector2, angle: float, damage_value: int,
 				"damage": applied,
 				"kind": "arc",
 				"ownerType": owner_type,
+				"shotId": shot_id,
 				"position": [current.position.x, current.position.y],
 			})
 		hit_ids[current.id] = true
@@ -308,6 +315,12 @@ func setup_rocket(origin: Vector2, angle: float, damage_value: int,
 	alpha = 1.0
 	lifetime = 0
 	finished = false
+
+
+func _apply_hit(target_value: CombatTarget, applied: int) -> void:
+	if applied > 0:
+		last_hit_target = target_value.id
+		last_hit_damage = applied
 
 
 func update_logic(world_size: Vector2, targets: Array, effects: Array,
@@ -377,12 +390,14 @@ func _damage_beam_targets(targets: Array, effects: Array) -> void:
 		var applied := target_value.take_damage(beam_damage)
 		if applied <= 0:
 			continue
+		_apply_hit(target_value, applied)
 		effects.append(GameEffect.create_hit(target_value.position, applied, direction))
 		beam_hit_events.append({
 			"target": target_value.id,
 			"damage": applied,
 			"kind": "laser_beam",
 			"ownerType": owner_type,
+			"shotId": shot_id,
 			"position": [target_value.position.x, target_value.position.y],
 		})
 
@@ -404,6 +419,7 @@ func _update_rail(world_size: Vector2, targets: Array, effects: Array) -> void:
 			target_value.set_hit_direction(direction)
 		var applied := target_value.take_damage(damage)
 		if applied > 0:
+			_apply_hit(target_value, applied)
 			if target_value.has_method("apply_impact"):
 				target_value.apply_impact(direction * 3.0)
 			effects.append(GameEffect.create_hit(target_value.position, applied, direction))
@@ -412,6 +428,7 @@ func _update_rail(world_size: Vector2, targets: Array, effects: Array) -> void:
 				"damage": applied,
 				"kind": "rail",
 				"ownerType": owner_type,
+				"shotId": shot_id,
 				"position": [target_value.position.x, target_value.position.y],
 			})
 		rail_hit_ids[target_value.id] = true

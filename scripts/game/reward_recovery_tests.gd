@@ -1,6 +1,8 @@
 extends Node
 ## Lancer : godot --headless --path . -- --verify-reward-recovery
 
+const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
+
 var test_dir := ""
 var catalog: ModuleCatalog
 var host: Control
@@ -12,10 +14,10 @@ func _ready() -> void:
 	call_deferred("_run")
 
 
-func _check(label: String, condition: bool) -> void:
+func _check(label: String, condition: bool, detail: String = "") -> void:
 	checks += 1
 	if not condition:
-		failures.append(label)
+		failures.append(label if detail.is_empty() else "%s (%s)" % [label, detail])
 		push_error("[RewardRecovery] " + label)
 
 
@@ -75,6 +77,8 @@ func _test_recovery() -> void:
 	controller.environment.update(controller.ship, controller.state)
 	var reward := controller.state.reward_crystals
 	controller.state.win()
+	var total_reward := int(controller.state.reward_crystals)
+	_check("bonus de performance ajouté à la récompense", total_reward == reward + 5)
 	var initial_choices: Array = game.get("_reward_options")
 	_check("deux choix initiaux", initial_choices.size() == 2)
 	if initial_choices.size() != 2:
@@ -86,9 +90,15 @@ func _test_recovery() -> void:
 		ProgressRules.is_unlocked(persisted, 25, 2)
 		and int(persisted.pending_reward.get("grabber", 0)) == 2)
 	_check("butin sauvegardé avec la victoire", persisted.crystals == 11)
+	_check("historique : butin de victoire tracé une fois",
+		persisted.economy_history.size() == 1
+		and str(persisted.economy_history[0].get("kind", "")) == "loot"
+		and int(persisted.economy_history[0].get("amount", 0)) == 1
+		and int(persisted.economy_history[0].get("balance", -1)) == 11,
+		str(persisted.economy_history))
 	_check("compteur de butin sauvegardé avec la récompense",
 		int(persisted.pending_reward.get("stored", -1)) == 1)
-	_check("récompense et choix conservés", int(persisted.pending_reward.get("crystals", -1)) == reward \
+	_check("récompense et choix conservés", int(persisted.pending_reward.get("crystals", -1)) == total_reward \
 		and persisted.pending_reward.get("options", []) == expected_choices)
 	# Simule une fermeture brutale : aucune méthode de retour ou de sélection.
 	Router.current_screen.queue_free()
@@ -126,25 +136,44 @@ func _test_recovery() -> void:
 	_check("échec d'écriture : choix conservé en mémoire", not bool(game.get("_outcome_claimed")) \
 		and not game.controller.ship.source_state.pending_reward.is_empty() \
 		and game.controller.ship.source_state.get_store_modules().size() == before \
-		and game.controller.ship.source_state.crystals == 11)
+		and game.controller.ship.source_state.crystals == 11 \
+		and game.controller.ship.source_state.economy_history.size() == 1)
 	var after_failure := _read(path)
 	_check("échec d'écriture : choix conservé sur disque", not after_failure.pending_reward.is_empty() \
 		and after_failure.crystals == 11)
 	game.set("_save_path", path)
 	game.call("_begin_pointer", GameUI.reward_button_rect(1, 2).get_center())
+	_check("clic sur la seconde carte : sélection sans dépense",
+		not bool(game.get("_outcome_claimed"))
+		and int(game.ui.reward_selected) == 1
+		and not game.controller.ship.source_state.pending_reward.is_empty(),
+		"sélection %d / réclamé %s" % [int(game.ui.reward_selected),
+			str(game.get("_outcome_claimed"))])
+	game.call("_begin_pointer", GameUI.WIN_OK_RECT.get_center())
 	var selected := game.controller.ship.source_state
-	_check("second choix sélectionné", bool(game.get("_outcome_claimed")))
-	_check("récompense créditée une fois", selected.crystals == 11 + reward)
+	_check("second choix confirmé", bool(game.get("_outcome_claimed")))
+	_check("récompense créditée une fois", selected.crystals == 11 + total_reward)
+	_check("historique : récompense de campagne tracée au niveau 1",
+		selected.economy_history.size() == 2
+		and str(selected.economy_history[1].get("kind", "")) == "reward"
+		and int(selected.economy_history[1].get("amount", 0)) == total_reward
+		and int(selected.economy_history[1].get("balance", -1)) == selected.crystals
+		and int((selected.economy_history[1].get("detail", {}) as Dictionary).get("level", 0)) == 1,
+		str(selected.economy_history))
 	_check("déblocage attribué sans module offert",
 		selected.get_store_modules().size() == before \
 		and ProgressRules.is_unlocked(selected, int(chosen["type"]), int(chosen["level"])))
 	game.call("_claim_reward", 1)
-	_check("sélection répétée sans double crédit", selected.crystals == 11 + reward)
+	_check("sélection répétée sans double crédit", selected.crystals == 11 + total_reward
+		and selected.economy_history.size() == 2)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var reloaded := _read(path)
 	_check("choix validé supprimé du profil", reloaded.pending_reward.is_empty())
-	_check("montant final conservé", reloaded.crystals == 11 + reward)
+	_check("montant final conservé", reloaded.crystals == 11 + total_reward)
+	_check("historique final relu sans doublon",
+		reloaded.economy_history.size() == 2
+		and JSON.stringify(reloaded.economy_history) == JSON.stringify(selected.economy_history))
 	_check("déblocage conservé", ProgressRules.is_unlocked(reloaded, int(chosen["type"]), int(chosen["level"])))
 
 
@@ -163,8 +192,12 @@ func _test_single_choice() -> void:
 	if options.size() != 1:
 		return
 	var card := GameUI.reward_card_rect(0, 1)
-	_check("carte unique centrée", is_equal_approx(card.get_center().x, 410.0))
-	_check("bouton unique aligné sur OK", GameUI.reward_button_rect(0, 1) == GameUI.WIN_OK_RECT)
+	_check("carte unique dans la colonne de droite",
+		card == GameUI.reward_card_rect(0, 2)
+		and WIN_PANEL.defaults().panel.encloses(card)
+		and not card.intersects(GameUI.WIN_OK_RECT))
+	_check("carte unique entièrement tactile",
+		GameUI.reward_button_rect(0, 1) == card)
 	var outside := Vector2(200, card.get_center().y)
 	game.call("_update_ui_hover", outside)
 	_check("aucun survol hors du bouton", str(game.get("_ui_hover")) == "")
@@ -179,15 +212,20 @@ func _test_single_choice() -> void:
 	_check("aucun survol de l'ancien bouton", str(game.get("_ui_hover")) == "")
 	game.call("_begin_pointer", old_button)
 	_check("clic sur l'ancien bouton ignoré", not bool(game.get("_outcome_claimed")))
-	# La carte n'est plus la zone de clic : seul le bouton OK la valide.
+	# La carte est sélectionnable (sélection par défaut) mais un clic seul ne
+	# crédite rien : seul le bouton CONFIRMER engage la récompense.
 	game.call("_update_ui_hover", card.get_center())
-	_check("aucun survol de la carte sans bouton", str(game.get("_ui_hover")) == "")
+	_check("survol de la carte unique", str(game.get("_ui_hover")) == "reward:0")
+	_check("carte unique sélectionnée par défaut", int(game.ui.reward_selected) == 0)
 	game.call("_begin_pointer", card.get_center())
-	_check("clic sur la carte sans bouton ignoré", not bool(game.get("_outcome_claimed")))
+	_check("clic sur la carte : sélection sans réclamation",
+		not bool(game.get("_outcome_claimed"))
+		and not profile.pending_reward.is_empty()
+		and int(game.ui.reward_selected) == 0)
 	game.call("_update_ui_hover", GameUI.WIN_OK_RECT.get_center())
-	_check("survol du bouton unique", str(game.get("_ui_hover")) == "reward:0")
+	_check("survol du bouton de confirmation", str(game.get("_ui_hover")) == "confirm")
 	game.call("_begin_pointer", GameUI.WIN_OK_RECT.get_center())
-	_check("clic sur le bouton OK accepté", bool(game.get("_outcome_claimed")))
+	_check("clic sur CONFIRMER accepté", bool(game.get("_outcome_claimed")))
 	await get_tree().process_frame
 	await get_tree().process_frame
 
@@ -203,6 +241,7 @@ func _test_no_choice() -> void:
 	game.controller.environment.resources.clear()
 	var reward := game.controller.state.reward_crystals
 	game.controller.state.win()
+	reward = int(game.controller.state.reward_crystals)
 	_check("aucune option disponible", (game.get("_reward_options") as Array).is_empty())
 	Router.current_screen.queue_free()
 	Router.current_screen = null

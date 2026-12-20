@@ -103,3 +103,4 @@ Les commandes de test et d'export sont documentées dans
 [`TECHNICAL.md`](TECHNICAL.md). Les exports Android sont signés avec le
 certificat de **test** Android (`CN=Android Debug`), pas avec une identité de
 production Google Play. L'exécutable Windows n'est pas signé.
+

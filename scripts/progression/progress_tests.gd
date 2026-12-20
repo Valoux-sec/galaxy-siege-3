@@ -44,6 +44,8 @@ func run() -> Dictionary:
 	_test_map_model()
 	_test_map_names()
 	_test_level_rewards()
+
+	_test_balance_overrides()
 	_test_awards()
 	_test_economy()
 	_test_craft()
@@ -88,6 +90,28 @@ const UNREADABLE_SAVE := "user://step6_unreadable_test.json"
 
 func _state() -> ShipState:
 	return ShipState.create_default(catalog)
+
+
+func _accept_shop(shop) -> void:
+	## Valide le dialogue de confirmation de la boutique (bouton YES).
+	var yes: Rect2 = shop.confirm_yes_rect()
+	shop._begin_press(yes.get_center())
+	shop._end_press(yes.get_center())
+
+
+func _cancel_shop(shop) -> void:
+	## Annule le dialogue de confirmation (bouton NO).
+	var no: Rect2 = shop.confirm_no_rect()
+	shop._begin_press(no.get_center())
+	shop._end_press(no.get_center())
+
+
+func _shop_key(code: int) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	event.pressed = true
+	return event
 
 
 func _remove_unreadable_save() -> void:
@@ -211,6 +235,114 @@ func _test_availability_and_128_levels() -> void:
 	_end()
 
 
+
+
+func _test_balance_overrides() -> void:
+	_start("balance-overrides")
+	var manager := LevelManager.new()
+	if not manager.load_data():
+		_check("données de niveaux", false, manager.error)
+		_end()
+		return
+	var raw_text := _file_text("res://Data/levels.json")
+	var raw_json: Variant = JSON.parse_string(raw_text)
+	_check("Data/levels.json lisible", typeof(raw_json) == TYPE_DICTIONARY)
+	if typeof(raw_json) != TYPE_DICTIONARY:
+		_end()
+		return
+	var document := raw_json as Dictionary
+	var balance_variant: Variant = document.get("balance", {})
+	var balance: Dictionary = balance_variant if typeof(balance_variant) == TYPE_DICTIONARY else {}
+	var overrides_variant: Variant = balance.get("overrides", {})
+	var overrides: Dictionary = overrides_variant if typeof(overrides_variant) == TYPE_DICTIONARY else {}
+	_check("section balance version 1", int(balance.get("version", 0)) == 1)
+	_check("60 corrections ciblées", overrides.size() == 60, str(overrides.size()))
+	var hard_count := 0
+	var easy_count := 0
+	var variation_count := 0
+	var invalid := 0
+	var allowed_keys := ["enemyHpScale", "enemyDamageScale", "bossHpScale", "tags"]
+	var valid_tags := ["difficile", "facile", "variation"]
+	for key in overrides:
+		var index := int(str(key))
+		var entry_variant: Variant = overrides[key]
+		var entry: Dictionary = entry_variant if typeof(entry_variant) == TYPE_DICTIONARY else {}
+		if index < 0 or index >= 128 or entry.is_empty():
+			invalid += 1
+			continue
+		for entry_key in entry:
+			if str(entry_key) not in allowed_keys:
+				invalid += 1
+		var hp := float(entry.get("enemyHpScale", 0.0))
+		var damage := float(entry.get("enemyDamageScale", 0.0))
+		var boss := float(entry.get("bossHpScale", 0.0))
+		if hp < 0.25 or hp > 4.0 or damage < 0.25 or damage > 4.0 \
+				or boss < 0.25 or boss > 4.0:
+			invalid += 1
+		var tags: Array = entry.get("tags", [])
+		if tags.is_empty():
+			invalid += 1
+		for tag in tags:
+			if str(tag) not in valid_tags:
+				invalid += 1
+		var is_hard := "difficile" in tags
+		var is_easy := "facile" in tags
+		var is_variation := "variation" in tags
+		if is_hard:
+			hard_count += 1
+			if hp >= 1.0 or damage >= 1.0 or boss >= 1.0:
+				invalid += 1
+		if is_easy:
+			easy_count += 1
+			if hp <= 1.0 or damage <= 1.0 or boss <= 1.0:
+				invalid += 1
+		if is_variation:
+			variation_count += 1
+			if not is_hard and not is_easy and (
+					absf(hp - 0.94) > 0.001 or absf(damage - 1.08) > 0.001 \
+					or absf(boss - 0.94) > 0.001):
+				invalid += 1
+		if not is_hard and not is_easy and not is_variation:
+			invalid += 1
+	_check("overrides valides et bornés", invalid == 0, "invalides : %d" % invalid)
+	_check("47 niveaux difficiles corrigés", hard_count == 47, str(hard_count))
+	_check("3 niveaux tardifs faciles corrigés", easy_count == 3, str(easy_count))
+	_check("12 variations de répétitions", variation_count == 12, str(variation_count))
+	var n17 := manager.load_level(16, 0)
+	var o17: Dictionary = n17.get("balanceOverride", {})
+	_check("niveau 17 : override exposé",
+		absf(float(o17.get("enemyHpScale", 0.0)) - 0.30) < 0.001
+		and absf(float(o17.get("enemyDamageScale", 0.0)) - 0.30) < 0.001
+		and absf(float(o17.get("bossHpScale", 0.0)) - 0.30) < 0.001
+		and "difficile" in (o17.get("tags", []) as Array), str(o17))
+	var n128 := manager.load_level(127, 0)
+	var o128: Dictionary = n128.get("balanceOverride", {})
+	_check("niveau 128 : override facile",
+		absf(float(o128.get("enemyHpScale", 0.0)) - 1.15) < 0.001
+		and absf(float(o128.get("enemyDamageScale", 0.0)) - 4.0) < 0.001
+		and "facile" in (o128.get("tags", []) as Array), str(o128))
+	var n121 := manager.load_level(120, 0)
+	var o121: Dictionary = n121.get("balanceOverride", {})
+	_check("niveau 121 : variation de répétition",
+		"variation" in (o121.get("tags", []) as Array)
+		and not "facile" in (o121.get("tags", []) as Array)
+		and absf(float(o121.get("enemyHpScale", 0.0)) - 0.94) < 0.001
+		and absf(float(o121.get("enemyDamageScale", 0.0)) - 1.08) < 0.001
+		and absf(float(o121.get("bossHpScale", 0.0)) - 0.94) < 0.001, str(o121))
+	var n0 := manager.load_level(0, 0)
+	_check("niveau 1 sans override",
+		(n0.get("balanceOverride", {}) as Dictionary).is_empty())
+	var n29 := manager.load_level(28, 0)
+	_check("niveau 29 : override difficile",
+		absf(float((n29.get("balanceOverride", {}) as Dictionary).get("enemyHpScale", 0.0)) - 0.30) < 0.001)
+	var n16 := manager.load_level(1, 0)
+	_check("niveau 2 : aucun override", (n16.get("balanceOverride", {}) as Dictionary).is_empty())
+	(n29["balanceOverride"] as Dictionary)["enemyHpScale"] = 9.0
+	var n29_bis := manager.load_level(28, 0)
+	_check("override non mutable entre chargements",
+		absf(float((n29_bis.get("balanceOverride", {}) as Dictionary).get("enemyHpScale", 0.0)) - 0.30) < 0.001)
+	_end()
+
 func _mid_node(state: ShipState, level_x: int) -> Dictionary:
 	var map := MapModel.build(state)
 	for node in map.get("nodes", []):
@@ -326,6 +458,21 @@ func _test_level_rewards() -> void:
 	_check("récompense niveau 50 = 76",
 		ProgressRules.level_reward(266226, 50) == 76,
 		str(ProgressRules.level_reward(266226, 50)))
+	var spread_value := explicit - ProgressRules.REWARD_BASE
+	var at_63 := ProgressRules.level_reward(266226, 63)
+	var at_64 := ProgressRules.level_reward(266226, 64)
+	var at_67 := ProgressRules.level_reward(266226, 67)
+	_check("supplément tardif nul avant 63",
+		ProgressRules.level_reward(266226, 62)
+			== ProgressRules.REWARD_BASE + spread_value + 62 + 6
+		and at_63 == ProgressRules.REWARD_BASE + spread_value + 63 + 6
+		and at_64 == ProgressRules.REWARD_BASE + spread_value + 64 + 6,
+		"%d / %d / %d" % [at_63, at_64, at_67])
+	_check("supplément tardif +1 par tranche de 4 niveaux",
+		at_67 == ProgressRules.REWARD_BASE + spread_value + 67 + 6 + 1
+		and ProgressRules.level_reward(266226, 127)
+			== ProgressRules.REWARD_BASE + spread_value + 127 + 12 + 16,
+		str(ProgressRules.level_reward(266226, 127)))
 	_check("récompense croît avec le niveau", ProgressRules.level_reward(266226, 100) \
 		> ProgressRules.level_reward(266226, 1))
 	# Minimum garanti par la nouvelle courbe : 16 + 17 + 18 = 51 cristaux,
@@ -425,15 +572,28 @@ func _test_awards() -> void:
 			"type %d niveau %d reproposé" % [crate_type, crate_level])
 	var alien := _state()
 	alien.add_module(ProgressRules.ALIENGUN_TYPE, 1, "ship", Vector2i(3, 3))
-	_check("arme alien possédée mais jamais débloquée",
+	_check("arme alien possédée comptée sans être débloquée",
 		not ProgressRules.is_unlocked(alien, ProgressRules.ALIENGUN_TYPE, 1) \
-		and ProgressRules.max_owned(alien, ProgressRules.ALIENGUN_TYPE) == 0)
-	var alien_choices: Array = ProgressRules.award_choices(alien, 0, seed_value, 2)
-	var alien_types: Array = []
-	for choice in alien_choices:
-		alien_types.append(int(choice["type"]))
-	_check("arme alien jamais proposée en fin de niveau",
-		not alien_types.has(ProgressRules.ALIENGUN_TYPE), str(alien_types))
+		and ProgressRules.max_owned(alien, ProgressRules.ALIENGUN_TYPE) == 1)
+	var alien_early: Array = []
+	for candidate in ProgressRules.award_candidates(alien, 5):
+		alien_early.append(int(candidate["type"]))
+	_check("arme alien absente des récompenses avant le niveau 20",
+		not alien_early.has(ProgressRules.ALIENGUN_TYPE), str(alien_early))
+	var alien_late: Array = []
+	for candidate in ProgressRules.award_candidates(alien, 20):
+		alien_late.append(int(candidate["type"]))
+	_check("arme alien proposée à partir du niveau 20",
+		alien_late.has(ProgressRules.ALIENGUN_TYPE), str(alien_late))
+	var alien_granted: Dictionary = alien.grant_award(ProgressRules.ALIENGUN_TYPE, 1)
+	_check("arme alien débloquée par récompense",
+		bool(alien_granted.get("ok", false)) \
+		and ProgressRules.is_unlocked(alien, ProgressRules.ALIENGUN_TYPE, 1),
+		str(alien_granted))
+	alien.crystals = 999
+	var alien_bought: Dictionary = alien.buy_module(ProgressRules.ALIENGUN_TYPE, 1)
+	_check("arme alien achetable une fois débloquée",
+		bool(alien_bought.get("ok", false)), str(alien_bought))
 	var deep := _state()
 	ProgressRules.unlock_module(deep, 25, 19)
 	deep.completed_levels["8:0"] = true
@@ -493,6 +653,48 @@ func _test_awards() -> void:
 		late_types.append(int(candidate.get("type", -1)))
 	_check("nouvelles armes proposées tard", late_types.has(60) and late_types.has(61)
 		and late_types.has(62), str(late_types))
+	# Blocage corrigé : avec les autres types épuisés, il reste 55, 57 puis 56
+	# (HEAL, dernier candidat trié par fortune). L'ancien tirage quadratique
+	# n'atteignait jamais l'index maximal : HEAL n'était jamais proposé.
+	var tail_state := _state()
+	tail_state.unlocked_modules = [[5, 20], [10, 20], [15, 20], [20, 20],
+		[25, 20], [30, 20], [40, 20], [35, 20], [60, 20], [61, 20], [62, 20]]
+	var tail_candidates: Array = []
+	for candidate in ProgressRules.award_candidates(tail_state, 11):
+		tail_candidates.append(int(candidate.get("type", -1)))
+	_check("candidats de fin de liste : 57, 55, 56",
+		tail_candidates == [57, 55, 56], str(tail_candidates))
+	var seen_tail := {}
+	for seed_index in range(1, 501):
+		var drawn := ProgressRules.award_choices(tail_state, 11, seed_index, 1)
+		if not drawn.is_empty():
+			seen_tail[int(drawn[0].get("type", -1))] = true
+	_check("chaque candidat de fin de liste est tirable (dont HEAL 56)",
+		seen_tail.has(55) and seen_tail.has(57) and seen_tail.has(56),
+		str(seen_tail.keys()))
+	var heal_choices := 0
+	for seed_index in range(1, 501):
+		for award in ProgressRules.award_choices(tail_state, 11, seed_index, 2):
+			if int(award.get("type", -1)) == 56:
+				heal_choices += 1
+	_check("HEAL proposable dans les deux choix de victoire", heal_choices > 0,
+		str(heal_choices))
+	# Blocage corrigé : le NUKE (55) plafonnait au niveau 2 dans AWARDS alors
+	# que le catalogue et le prix 600 prévoient le niveau 3.
+	var nuke_state := _state()
+	ProgressRules.unlock_module(nuke_state, 55, 2)
+	var nuke_offered := false
+	for candidate in ProgressRules.award_candidates(nuke_state, 11):
+		if int(candidate.get("type", -1)) == 55:
+			nuke_offered = int(candidate.get("level", 0)) == 3
+	_check("NUKE niveau 3 proposé après le niveau 2", nuke_offered)
+	var nuke_grant := nuke_state.grant_award(55, 3)
+	nuke_state.crystals = 600
+	var nuke_buy := nuke_state.buy_module(55, 3)
+	_check("NUKE niveau 3 déblocable puis achetable à 600 cristaux",
+		bool(nuke_grant.get("ok", false)) and bool(nuke_buy.get("ok", false))
+		and int(nuke_buy.get("price", 0)) == 600
+		and nuke_state.crystals == 0, "%s / %s" % [str(nuke_grant), str(nuke_buy)])
 	_end()
 
 
@@ -515,11 +717,16 @@ func _test_economy() -> void:
 	_check("achat refusé sans cristaux", not bool(refused.get("ok", false)))
 	_check("aucun débit si refus", state.crystals == price - 1)
 	_check("aucun module ajouté si refus", state.get_store_modules().size() == before)
+	_check("aucune dépense tracée si refus", state.economy_history.is_empty())
 	state.crystals = price
 	var bought := state.buy_module(10, 2)
 	_check("achat accepté", bool(bought.get("ok", false)), str(bought))
 	_check("prix exact débité", state.crystals == 0)
 	_check("module ajouté au stock", state.get_store_modules().size() == before + 1)
+	_check("achat tracé au débit exact", state.economy_history.size() == 1
+		and str(state.economy_history[0].get("kind", "")) == "buy"
+		and int(state.economy_history[0].get("amount", 0)) == -price
+		and int(state.economy_history[0].get("balance", -1)) == 0)
 	var module_id := str(bought.get("moduleId", ""))
 	var module := state.get_module(module_id)
 	_check("prix du module", module != null and module.price == price)
@@ -530,6 +737,10 @@ func _test_economy() -> void:
 	_check("revente floor(prix/2 + 0,6)", state.crystals == 3 + refund,
 		"%d != %d" % [state.crystals, 3 + refund])
 	_check("module retiré", state.get_module(module_id) == null)
+	_check("revente tracée au crédit exact", state.economy_history.size() == 2
+		and str(state.economy_history[1].get("kind", "")) == "sell"
+		and int(state.economy_history[1].get("amount", -1)) == refund
+		and int(state.economy_history[1].get("balance", -1)) == state.crystals)
 	_check("revente 1 = 1", ProgressRules.sell_price(1) == 1)
 	_check("revente 10 = 5", ProgressRules.sell_price(10) == 5)
 	_check("revente 5 = 3", ProgressRules.sell_price(5) == 3)
@@ -577,6 +788,7 @@ func _test_craft() -> void:
 	_check("aucun module créé sans cristaux", state.modules.size() == module_count)
 	_check("aucun cristal débité sans craft", state.crystals_r == 3
 		and state.crystals_g == 5 and state.crystals_b == 5)
+	_check("aucune fabrication tracée si refus", state.economy_history.is_empty())
 	state.crystals_r = 5
 	var crafted := state.craft_module(2, 2, 2)
 	_check("fabrication acceptée", bool(crafted.get("ok", false)), str(crafted))
@@ -584,6 +796,18 @@ func _test_craft() -> void:
 	_check("prix 24", int(crafted.get("price", 0)) == 24)
 	_check("cristaux débités", state.crystals_r == 3 and state.crystals_g == 3
 		and state.crystals_b == 3)
+	var craft_history_ok := state.economy_history.size() == 3
+	var craft_currencies := ["R", "G", "B"]
+	for index in range(3):
+		var entry: Dictionary = state.economy_history[index] if craft_history_ok else {}
+		if str(entry.get("kind", "")) != "craft" \
+				or str(entry.get("currency", "")) != str(craft_currencies[index]) \
+				or int(entry.get("amount", 0)) != -2 \
+				or int(entry.get("balance", -1)) != 3 \
+				or int((entry.get("detail", {}) as Dictionary).get("level", 0)) != 4:
+			craft_history_ok = false
+	_check("fabrication tracée en R/G/B au niveau 4", craft_history_ok,
+		str(state.economy_history))
 	var module := state.get_module(str(crafted.get("moduleId", "")))
 	_check("module dans le stock", module != null and module.location == "store"
 		and module.type_id == 50 and module.level == 4)
@@ -680,10 +904,15 @@ func _test_shop_layout() -> void:
 	var modules_before := state.modules.size()
 	var store_before := state.get_store_modules().size()
 	var owned_before := shop._inventory_modules().size()
+	var inventory_is_store_only := owned_before == store_before and store_before < modules_before
+	for value in shop._inventory_modules():
+		var entry := value as ShipModule
+		inventory_is_store_only = inventory_is_store_only \
+			and entry != null and entry.location == "store"
 	_check("cible de dépôt couvre le titre de l'inventaire",
 		ShopOverlay.INVENTORY_RECT.has_point(Vector2(12, 22)))
-	_check("inventaire aligné sur les modules possédés",
-		owned_before == state.modules.size())
+	_check("inventaire aligné sur les modules du stock seulement",
+		inventory_is_store_only)
 	shop._begin_press(first_position)
 	shop._end_press(first_position)
 	_check("première carte sélectionnée", shop.selected_index == 0)
@@ -700,6 +929,10 @@ func _test_shop_layout() -> void:
 	shop._move_pointer(inventory_target, true)
 	_check("glissement de la carte actif", shop.drag_index == 0)
 	shop._end_press(inventory_target)
+	_check("achat par glissement : confirmation demandée",
+		shop.confirm_open() and state.crystals == crystals_before
+		and state.modules.size() == modules_before)
+	_accept_shop(shop)
 	_check("achat par glissement dans l'inventaire",
 		state.crystals == crystals_before - first_price
 		and state.modules.size() == modules_before + 1)
@@ -774,10 +1007,15 @@ func _test_shop_layout() -> void:
 	var all_store := state.get_store_modules()
 	shop.set_state(state)
 	var visible := shop._inventory_visible_modules()
-	_check("inventaire plafonné aux modules récents",
-		visible.size() == ShopOverlay.INVENTORY_COLUMNS * ShopOverlay.INVENTORY_VISIBLE_ROWS
-		and visible[visible.size() - 1].id == all_store[all_store.size() - 1].id)
 	var inventory_scroll := shop._inventory_max_scroll_row()
+	var expected_start := inventory_scroll * ShopOverlay.INVENTORY_COLUMNS
+	var expected_visible := mini(
+		ShopOverlay.INVENTORY_COLUMNS * ShopOverlay.INVENTORY_VISIBLE_ROWS,
+		all_store.size() - expected_start)
+	_check("inventaire plafonné aux modules récents",
+		expected_visible > 0 and visible.size() == expected_visible
+		and visible[0].id == all_store[expected_start].id
+		and visible[visible.size() - 1].id == all_store[all_store.size() - 1].id)
 	_check("inventaire défilable au-delà de 24 modules", inventory_scroll > 0)
 	var arrow_down := InputEventMouseButton.new()
 	arrow_down.button_index = MOUSE_BUTTON_LEFT
@@ -818,12 +1056,16 @@ func _test_shop_layout() -> void:
 	shop._begin_press(shop._inventory_slot_center(0))
 	shop._move_pointer(ShopOverlay.TRASH_RECT.get_center(), true)
 	shop._end_press(ShopOverlay.TRASH_RECT.get_center())
+	_check("vente : confirmation demandée avant revente",
+		shop.confirm_open() and state.modules.size() == oldest_before)
+	_accept_shop(shop)
 	_check("vente d'un ancien module après défilement",
 		state.modules.size() == oldest_before - 1 and state.crystals > oldest_crystals)
 	# Défilement aligné sur les rangées même quand le total n'est pas un
 	# multiple de 4 : la dernière page montre le module le plus récent.
 	var odd := _state()
-	while odd.modules.size() < 35 or odd.modules.size() % ShopOverlay.INVENTORY_COLUMNS == 0:
+	while odd.get_store_modules().size() < 35 \
+			or odd.get_store_modules().size() % ShopOverlay.INVENTORY_COLUMNS == 0:
 		odd.add_module(10, 1, "store")
 	var odd_shop := ShopOverlay.new()
 	odd_shop.set_state(odd)
@@ -859,7 +1101,7 @@ func _test_shop_layout() -> void:
 	_check("flèches d'inventaire dessinées quand il défile", arrow_prev and arrow_next)
 	odd_shop.free()
 	# L'aide d'inventaire reste dans la largeur du panneau pour tous les
-	# modules, niveaux et langues, même avec un nom long et le préfixe équipé.
+	# modules du stock, niveaux et langues, même avec un nom long.
 	var hint_probe := InventoryDrawProbe.new()
 	var previous_language := Localizer.language
 	var hint_overflow := ""
@@ -868,7 +1110,7 @@ func _test_shop_layout() -> void:
 		Localizer._apply(language, false)
 		for type_id in catalog.type_order:
 			for level in [1, 10]:
-				var hint_module := catalog.make_module(int(type_id), level, "ship")
+				var hint_module := catalog.make_module(int(type_id), level, "store")
 				if hint_module == null:
 					continue
 				hint_probe.strings.clear()
@@ -1036,6 +1278,7 @@ func _test_shop_layout() -> void:
 	var mobile_price := int(mobile_shop.items[0]["price"])
 	mobile_shop._begin_press(mobile_buy_point)
 	mobile_shop._end_press(mobile_buy_point)
+	_accept_shop(mobile_shop)
 	var mobile_buy_ok: bool = mobile_state.modules.size() == mobile_modules_before + 1 \
 		and mobile_state.crystals == mobile_crystals_before - mobile_price \
 		and is_equal_approx(mobile_shop._buy_rect(0).size.x, mobile_card.x)
@@ -1045,6 +1288,7 @@ func _test_shop_layout() -> void:
 	mobile_shop._begin_press(mobile_drag_start)
 	mobile_shop._move_pointer(mobile_drag_target, true)
 	mobile_shop._end_press(mobile_drag_target)
+	_accept_shop(mobile_shop)
 	var mobile_drag_ok: bool = mobile_state.get_store_modules().size() == mobile_drag_before + 1
 	var mobile_sell_ok := false
 	if not mobile_shop._inventory_visible_modules().is_empty():
@@ -1054,6 +1298,7 @@ func _test_shop_layout() -> void:
 		mobile_shop._begin_press(mobile_slot_center)
 		mobile_shop._move_pointer(mobile_trash_center, true)
 		mobile_shop._end_press(mobile_trash_center)
+		_accept_shop(mobile_shop)
 		mobile_sell_ok = mobile_state.modules.size() == mobile_total - 1
 	var mobile_track_point := Vector2(mobile_track.position.x + 2.0,
 		mobile_track.get_center().y)
@@ -1147,6 +1392,7 @@ func _test_shop_input() -> void:
 	release.pressed = false
 	release.position = target
 	shop._gui_input(release)
+	_accept_shop(shop)
 	_check("glissement souris via gui_input achète",
 		state.get_store_modules().size() == before + 1)
 	var after_mouse := state.get_store_modules().size()
@@ -1184,6 +1430,7 @@ func _test_shop_input() -> void:
 	up.pressed = false
 	up.position = target
 	touch_shop._gui_input(up)
+	_accept_shop(touch_shop)
 	_check("glissement tactile via gui_input achète",
 		touch_state.get_store_modules().size() == touch_before + 1)
 	var swipe_state := _state()
@@ -1232,6 +1479,98 @@ func _test_shop_input() -> void:
 		touch_shop.selected_index == 1)
 	mouse_after_touch.pressed = false
 	touch_shop._gui_input(mouse_after_touch)
+	# Confirmation : annulation, clavier, écart de statistiques et éclats.
+	var confirm_state := _state()
+	confirm_state.crystals = 10000
+	var confirm_shop := ShopOverlay.new()
+	confirm_shop.size = Vector2(App.STAGE_SIZE)
+	host.add_child(confirm_shop)
+	confirm_shop.set_state(confirm_state)
+	var confirm_modules := confirm_state.modules.size()
+	var confirm_crystals := confirm_state.crystals
+	var confirm_point := confirm_shop._buy_rect(0).get_center()
+	var confirm_price := int(confirm_shop.items[0]["price"])
+	confirm_shop._begin_press(confirm_point)
+	confirm_shop._end_press(confirm_point)
+	_check("achat : confirmation ouverte avant débit",
+		confirm_shop.confirm_open() and confirm_state.crystals == confirm_crystals
+		and confirm_state.modules.size() == confirm_modules)
+	_cancel_shop(confirm_shop)
+	_check("achat : annulation sans débit",
+		not confirm_shop.confirm_open() and confirm_state.crystals == confirm_crystals
+		and confirm_state.modules.size() == confirm_modules)
+	confirm_shop._begin_press(confirm_point)
+	confirm_shop._end_press(confirm_point)
+	confirm_shop._handle_key(_shop_key(KEY_LEFT))
+	_check("confirmation : la flèche bascule sur NON avec anneau visible",
+		str(confirm_shop.get("_confirm_focus")) == "no"
+		and bool(confirm_shop.get("_focus_visible")))
+	confirm_shop._handle_key(_shop_key(KEY_ESCAPE))
+	_check("confirmation : Échap annule", not confirm_shop.confirm_open()
+		and confirm_state.modules.size() == confirm_modules)
+	confirm_shop._begin_press(confirm_point)
+	confirm_shop._end_press(confirm_point)
+	confirm_shop._handle_key(_shop_key(KEY_ENTER))
+	_check("confirmation : Entrée valide l'achat",
+		not confirm_shop.confirm_open()
+		and confirm_state.modules.size() == confirm_modules + 1
+		and confirm_state.crystals == confirm_crystals - confirm_price)
+	confirm_shop._begin_press(confirm_point)
+	confirm_shop._end_press(confirm_point)
+	confirm_shop._handle_joypad_button(JOY_BUTTON_B)
+	_check("confirmation : B annule à la manette",
+		not confirm_shop.confirm_open()
+		and confirm_state.modules.size() == confirm_modules + 1)
+	confirm_shop._begin_press(confirm_point)
+	confirm_shop._end_press(confirm_point)
+	confirm_shop._handle_joypad_button(JOY_BUTTON_A)
+	_check("confirmation : A valide à la manette",
+		not confirm_shop.confirm_open()
+		and confirm_state.modules.size() == confirm_modules + 2
+		and confirm_state.crystals == confirm_crystals - confirm_price * 2)
+	_check("achat : éclat de réussite actif",
+		float(confirm_shop.get("_success_timer")) > 0.0)
+	confirm_shop.call("_process", 0.1)
+	_check("achat : éclat décroît avec le temps",
+		float(confirm_shop.get("_success_timer")) < ShopOverlay.SUCCESS_FX_DURATION)
+	# Fiche boutique : écart coloré face au meilleur module du même type possédé.
+	var compare_state := _state()
+	var compare_high: ShipModule = compare_state.add_module(10, 2, "store")
+	var compare_shop := ShopOverlay.new()
+	compare_shop.set_state(compare_state)
+	var compare_index := -1
+	for index in range(compare_shop.items.size()):
+		var candidate: Dictionary = compare_shop.items[index]
+		if int(candidate["type"]) == 10 and int(candidate["level"]) == 1 \
+				and not bool(candidate.get("premium", false)):
+			compare_index = index
+			break
+	var reload_delta := ""
+	if compare_high != null and compare_index >= 0:
+		for pair in compare_shop._shop_values(compare_shop.items[compare_index]):
+			if str(pair[0]) == DataStore.get_text("UI_SHOP_STAT_RELOAD", "default") \
+					and pair.size() > 2:
+				reload_delta = str(pair[2])
+	_check("fiche boutique : écart de recharge face au niveau possédé",
+		compare_high != null and reload_delta.begins_with("("), reload_delta)
+	var same_state := _state()
+	compare_shop.set_state(same_state)
+	var same_index := -1
+	for index in range(compare_shop.items.size()):
+		var same_candidate: Dictionary = compare_shop.items[index]
+		if int(same_candidate["type"]) == 10 and int(same_candidate["level"]) == 1 \
+				and not bool(same_candidate.get("premium", false)):
+			same_index = index
+			break
+	var same_has_delta := false
+	if same_index >= 0:
+		for pair in compare_shop._shop_values(compare_shop.items[same_index]):
+			if pair.size() > 2:
+				same_has_delta = true
+	_check("fiche boutique : aucun écart quand le niveau possédé est identique",
+		same_index >= 0 and not same_has_delta)
+	compare_shop.free()
+	confirm_shop.free()
 	tree.root.remove_child(host)
 	host.free()
 	_end()
@@ -1276,6 +1615,16 @@ func _test_shop_sell() -> void:
 	_check("glissement d'un module possédé actif",
 		shop._inventory_drag_id == module.id)
 	shop._end_press(target)
+	_check("vente : confirmation demandée avant débit",
+		shop.confirm_open() and state.modules.size() == total_before)
+	_cancel_shop(shop)
+	_check("vente : annulation sans débit ni gain",
+		not shop.confirm_open() and state.modules.size() == total_before
+		and state.crystals == crystals_before)
+	shop._begin_press(start)
+	shop._move_pointer(target, true)
+	shop._end_press(target)
+	_accept_shop(shop)
 	_check("vente par glissement dans l'encart",
 		state.modules.size() == total_before - 1
 		and state.crystals == crystals_before + refund)
@@ -1300,8 +1649,8 @@ func _test_shop_sell() -> void:
 	var vital_hint := shop._inventory_hint(vital)
 	_check("module vital : pas d'invitation à vendre",
 		vital_hint == str(vital_preview.get("reason", "")), vital_hint)
-	_check("module vital : aperçu de vente refusé",
-		not bool(shop.trash_preview().get("ok", true)))
+	_check("module équipé : aperçu de vente absent de la boutique",
+		shop.trash_preview().is_empty())
 	shop._inventory_selected_id = ""
 	shop.free()
 	var target_state := _state()
@@ -1327,6 +1676,9 @@ func _test_shop_sell() -> void:
 	var click_point := click_shop._buy_rect(0).get_center()
 	click_shop._begin_press(click_point)
 	click_shop._end_press(click_point)
+	_check("bouton ACHETER : confirmation avant achat",
+		click_shop.confirm_open() and click_state.modules.size() == click_modules)
+	_accept_shop(click_shop)
 	_check("bouton ACHETER : achat au relâchement",
 		click_state.modules.size() == click_modules + 1
 		and click_state.crystals == click_crystals - click_price)
@@ -1377,20 +1729,20 @@ func _test_shop_sell() -> void:
 		equipped_shop.set_state(equipped_state)
 		var equipped_visible := equipped_shop._inventory_visible_modules()
 		var equipped_slot := -1
+		var equipped_store_only: bool = equipped_visible.size() \
+			== equipped_state.get_store_modules().size()
 		for index in range(equipped_visible.size()):
-			if equipped_visible[index].id == equipped_module.id:
+			var visible_module := equipped_visible[index] as ShipModule
+			equipped_store_only = equipped_store_only \
+				and visible_module != null and visible_module.location == "store"
+			if visible_module != null and visible_module.id == equipped_module.id:
 				equipped_slot = index
-				break
 		var equipped_before := equipped_state.modules.size()
-		var equipped_crystals := equipped_state.crystals
-		if equipped_slot >= 0:
-			equipped_shop._begin_press(equipped_shop._inventory_slot_center(equipped_slot))
-			equipped_shop._move_pointer(ShopOverlay.TRASH_RECT.get_center(), true)
-			equipped_shop._end_press(ShopOverlay.TRASH_RECT.get_center())
-		_check("vente d'un module équipé valide",
-			equipped_state.modules.size() == equipped_before - 1
-			and equipped_state.is_valid()
-			and equipped_state.crystals > equipped_crystals)
+		_check("module équipé absent de l'inventaire de la boutique",
+			equipped_slot == -1 and equipped_store_only
+			and equipped_state.modules.size() == equipped_before
+			and equipped_state.get_module(equipped_module.id) == equipped_module
+			and equipped_state.sell_preview(equipped_module.id).get("ok", false))
 	equipped_shop.free()
 	var touch_state := _state()
 	var touch_shop := ShopOverlay.new()
@@ -1415,8 +1767,60 @@ func _test_shop_sell() -> void:
 	touch_up.pressed = false
 	touch_up.position = ShopOverlay.TRASH_RECT.get_center()
 	touch_shop._gui_input(touch_up)
+	_accept_shop(touch_shop)
 	_check("vente tactile dans l'encart", touch_state.modules.size() == touch_before - 1)
 	touch_shop.free()
+	# Inventaire vide : seuls les modules du vaisseau existent, aucun n'est
+	# affiché, l'aide invite à acheter et le dépôt d'une carte fonctionne.
+	var empty_state := _state()
+	for stored_value in empty_state.get_store_modules():
+		empty_state.sell_module((stored_value as ShipModule).id)
+	empty_state.crystals = 10000
+	var empty_shop := ShopOverlay.new()
+	empty_shop.set_state(empty_state)
+	var empty_hint_probe := InventoryDrawProbe.new()
+	SHOP_SKIN.draw_inventory_hint(empty_hint_probe, null, "", "", empty_state)
+	var empty_hint_found := false
+	for entry in empty_hint_probe.strings:
+		if str((entry as Dictionary).get("text", "")) \
+				== DataStore.get_text("UI_SHOP_BUY_OR_DRAG", "default"):
+			empty_hint_found = true
+	var ship_module: ShipModule = empty_state.get_ship_modules()[0]
+	empty_shop._inventory_selected_id = ship_module.id
+	_check("inventaire vide : aucun module du vaisseau affiché ni sélectionnable",
+		empty_state.get_store_modules().is_empty()
+		and empty_state.get_ship_modules().size() == 3
+		and empty_shop._inventory_modules().is_empty()
+		and empty_shop._inventory_visible_modules().is_empty()
+		and empty_shop._inventory_max_scroll_row() == 0
+		and empty_hint_found
+		and empty_shop._focus_inventory_module() == null
+		and empty_shop.trash_preview().is_empty())
+	var empty_item_index := -1
+	for index in range(empty_shop.items.size()):
+		var candidate: Dictionary = empty_shop.items[index]
+		if empty_shop._item_visible(candidate) \
+				and not bool(candidate.get("premium", false)) \
+				and empty_state.crystals >= int(candidate.get("price", 0)):
+			empty_item_index = index
+			break
+	var empty_crystals := empty_state.crystals
+	var empty_bought := false
+	if empty_item_index >= 0:
+		var empty_start := empty_shop._item_rect(empty_item_index).get_center()
+		var empty_target := ShopOverlay.INVENTORY_RECT.get_center()
+		empty_shop._begin_press(empty_start)
+		empty_shop._move_pointer(empty_target, true)
+		empty_shop._end_press(empty_target)
+		_accept_shop(empty_shop)
+		var empty_store := empty_state.get_store_modules()
+		var empty_visible := empty_shop._inventory_visible_modules()
+		empty_bought = empty_store.size() == 1 and empty_visible.size() == 1 \
+			and empty_visible[0].id == (empty_store[0] as ShipModule).id \
+			and empty_visible[0].location == "store" \
+			and empty_state.crystals < empty_crystals
+	_check("achat par glissement dans un inventaire vide", empty_bought)
+	empty_shop.free()
 	_end()
 
 
@@ -1520,6 +1924,19 @@ func _test_shop_scene_input() -> void:
 	release.pressed = false
 	release.position = target
 	tree.root.push_input(release, true)
+	_check("glissement réel : confirmation demandée",
+		overlay.confirm_open() and state.get_store_modules().size() == before)
+	var confirm_yes: Vector2 = overlay.confirm_yes_rect().get_center()
+	var confirm_press := InputEventMouseButton.new()
+	confirm_press.button_index = MOUSE_BUTTON_LEFT
+	confirm_press.pressed = true
+	confirm_press.position = confirm_yes
+	tree.root.push_input(confirm_press, true)
+	var confirm_release := InputEventMouseButton.new()
+	confirm_release.button_index = MOUSE_BUTTON_LEFT
+	confirm_release.pressed = false
+	confirm_release.position = confirm_yes
+	tree.root.push_input(confirm_release, true)
 	_check("glissement réel dans ShopScreen achète",
 		state.get_store_modules().size() == before + 1)
 	var bought: ShipModule = state.get_store_modules()[state.get_store_modules().size() - 1]
@@ -1544,6 +1961,13 @@ func _test_shop_scene_input() -> void:
 		sell_release.button_index = MOUSE_BUTTON_LEFT
 		sell_release.pressed = false
 		sell_release.position = sell_target
+		tree.root.push_input(sell_release, true)
+		_check("vente réelle : confirmation demandée",
+			overlay.confirm_open() and state.get_store_modules().size() == before + 1)
+		var sell_confirm_yes: Vector2 = overlay.confirm_yes_rect().get_center()
+		sell_press.position = sell_confirm_yes
+		tree.root.push_input(sell_press, true)
+		sell_release.position = sell_confirm_yes
 		tree.root.push_input(sell_release, true)
 		_check("glissement réel dans ShopScreen vend",
 			state.get_store_modules().size() == before
@@ -1673,6 +2097,11 @@ func _test_save_roundtrip() -> void:
 	var loaded := ShipState.new(catalog)
 	_check("relecture", loaded.load_from_file(TEST_SAVE), loaded.error)
 	_check("cristaux conservés", loaded.crystals == 1234)
+	_check("historique économique conservé",
+		loaded.economy_seq == state.economy_seq
+		and JSON.stringify(loaded.economy_history) == JSON.stringify(state.economy_history)
+		and loaded.economy_history.size() == 1
+		and str(loaded.economy_history[0].get("kind", "")) == "buy")
 	_check("R/G/B conservés", loaded.crystals_r == 7 and loaded.crystals_g == 8 and loaded.crystals_b == 9)
 	_check("ingénieurs conservés", loaded.engineers == 6)
 	_check("port conservé", loaded.port_size == 21)

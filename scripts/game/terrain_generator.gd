@@ -90,6 +90,10 @@ var floor_extension := false
 var octaves := 5
 var noise_seed := 0
 var rng: AS3Random = AS3Random.new(0)
+## Incrémenté à chaque changement des cases rendues (génération, creusement,
+## extension de la Faille) : la vue s'en sert pour invalider sa grille de
+## variantes mise en cache.
+var render_revision := 0
 
 
 func generate(level_number: int, seed_value: int) -> void:
@@ -120,6 +124,7 @@ func generate(level_number: int, seed_value: int) -> void:
 	_clear_lair_area()
 	_build_autotiles()
 	_build_side_extension()
+	render_revision += 1
 
 
 func _height_for_level(level_number: int, rng_ref: AS3Random) -> int:
@@ -425,6 +430,7 @@ func clear_world_cell(world_position: Vector2) -> bool:
 	tiles[cell_x][cell_y] = 255
 	solid_cells = maxi(0, solid_cells - 1)
 	_mark_dirty_around(cell_x, cell_y)
+	render_revision += 1
 	return true
 
 
@@ -432,14 +438,18 @@ func refresh_dirty_tiles() -> void:
 	## Recalcule les variantes d'autotile autour des cases creusées. Deux
 	## passes suffisent : la seconde traite les voisins devenus isolés par la
 	## première.
+	var changed := false
 	for _pass in range(2):
 		if _dirty_cells.is_empty():
-			return
+			break
+		changed = true
 		var keys := _dirty_cells.keys()
 		_dirty_cells.clear()
 		for key in keys:
 			var cell: Vector2i = key
 			_refresh_cell_variant(cell.x, cell.y)
+	if changed:
+		render_revision += 1
 
 
 func _mark_dirty_around(cell_x: int, cell_y: int) -> void:

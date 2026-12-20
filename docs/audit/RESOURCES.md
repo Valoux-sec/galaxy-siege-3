@@ -62,7 +62,7 @@ niveau statique**, pas les animations.
 ## 3. Audio : les 65 MP3
 
 `Data/sounds.json` contient 65 entrées : **18 musiques** et **47 effets**.
-`--verify-audio` effectue 114 contrôles (inventaire, catalogue, musiques de
+`--verify-audio` effectue 123 contrôles (inventaire, catalogue, musiques de
 scène, variantes de niveau, boss, mappings gameplay/UI, gestionnaire et audio
 de partie), sans échec. Les 65 fichiers sont présents et importables. L'écoute physique de
 chaque piste n'a pas été réalisée.
@@ -90,10 +90,16 @@ Les associations scène → musique et les volumes sont catalogués depuis les
 attributs AS3 ; les tests vérifient les transitions hangar/carte/boutique/
 réglages/jeu, les musiques d'intro/boucle et les identifiants d'effets. Les
 boucles et volumes **n'ont pas été validés à l'oreille** ni par analyse
-spectrale. Les canaux sont bornés (pas de création d'`AudioStreamPlayer` par
+spectrale. Depuis le 19 décembre 2026, le gestionnaire audio utilise un pool
+borné de 16 `AudioStreamPlayer` et 3 voix simultanées par identifiant d'effet :
+une quatrième demande du même identifiant coupe la voix la plus ancienne de
+cet effet, puis la plus ancienne du pool s'il est plein ; `stop_sfx` libère
+toutes les voix de l'identifiant et `stop_all_sfx` annule aussi les effets
+différés. Les canaux restent bornés (pas de création d'`AudioStreamPlayer` par
 frame) ; les superpositions normales de musique et d'effets restent possibles.
 Aucune coupure ou superposition anormale n'a été constatée par les tests
-automatiques, mais cela ne remplace pas une écoute.
+automatiques (123 contrôles audio, dont polyphonie, plafond global et arrêt
+ciblé), mais cela ne remplace pas une écoute.
 
 Les pistes 58/60/61 sont désormais jouées par `GameScreen` ; 26 et 56 sont
 joués par les modules 55/57, et 1 est joué avec la notification de trophée.
@@ -128,5 +134,14 @@ Les IDs 39 et 62 restent les deux seuls non joués.
   Galaxy Siege 3, tous droits réservés.
 
 Voir `THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la racine du dépôt.
-Le dépôt distant est privé et ne doit pas être publié avec ces assets sans
-autorisation écrite des ayants droit.
+Le dépôt distant `Valoux-sec/galaxy-siege-3` est **public** au 19 décembre
+2026 : `assets/` contient encore environ 2 862 fichiers (surtout sprites,
+audio et polices extraits de Galaxy Siege 3) embarqués dans les builds, et
+l'historique Git conserve aussi `apk-work/` (14 211 fichiers suivis),
+`apk2-work/` (14 541) et `space-arena-assets/` (3 340). Aucune redistribution
+n'est autorisée sans accord écrit des ayants droit. Les 5 presets d'export
+excluent `apk-work/*`, `apk2-work/*`, `space-arena-assets/*`, `docs/*`,
+`tools/*`, `android/*`, `build/*`, les APK/EXE sources et les fichiers web ;
+`tools/check_export_hygiene.py` le vérifie. Préparer une version distribuable
+exige de remplacer toutes les ressources commerciales de `assets/` et des
+`Data/` dérivés, puis de repartir d'un historique Git propre.

@@ -202,7 +202,7 @@ leur durée de vie.
 
 Les autres finitions visuelles de cette étape :
 
-- fondu de transition de 0,16 s dans `Router`, commun aux menus et à la partie ;
+- fondu de transition court dans `Router` (0,12 s à sortie douce, voile initial à 84 % au lieu du noir plein), commun aux menus et à la partie ;
 - bouton de réglages dans le hangar, à la position du bouton `Settings`
   d'origine (zone 486, 415, 62 × 52) ;
 - écran de réglages avec les textures et les frames de volume originales ;

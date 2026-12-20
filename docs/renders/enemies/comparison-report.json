@@ -59,7 +59,7 @@
       "bossParts": 0
     },
     "boss-niveau0": {
-      "description": "Cœur et faisceaux, niveau 0",
+      "description": "Cœur et faisceaux, niveau 1",
       "rendered": "docs\\renders\\enemies\\boss-niveau0.png",
       "image": [
         820,
@@ -75,7 +75,7 @@
       "bossParts": 0
     },
     "boss-niveau4": {
-      "description": "Base avec parties, niveau 4",
+      "description": "Base avec parties, niveau 5",
       "rendered": "docs\\renders\\enemies\\boss-niveau4.png",
       "image": [
         820,
@@ -91,7 +91,7 @@
       "bossParts": 4
     },
     "boss-niveau30": {
-      "description": "Base complète, niveau 30",
+      "description": "Base complète, niveau 31",
       "rendered": "docs\\renders\\enemies\\boss-niveau30.png",
       "image": [
         820,
@@ -107,7 +107,7 @@
       "bossParts": 17
     },
     "boss-niveau127": {
-      "description": "Base maximale, niveau 127",
+      "description": "Base maximale, niveau 128",
       "rendered": "docs\\renders\\enemies\\boss-niveau127.png",
       "image": [
         820,

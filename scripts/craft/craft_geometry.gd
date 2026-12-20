@@ -77,6 +77,8 @@ const RANGE_WIDTH := 1.0
 ## Module.getNew place le module à alpha 0.5 dans CraftRoom.updateModule.
 const PREVIEW_ALPHA := 0.5
 const PREVIEW_LAYER_SCALE := 1.0
+## Éclats de réussite autour de l'aperçu après une fabrication.
+const CRAFT_FX_DURATION := 0.55
 
 ## FlyText : le texte monte et s'efface au-dessus du bouton cliqué.
 const FLY_WIDTH := 200.0

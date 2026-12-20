@@ -29,6 +29,7 @@ var _runtime_modules: Array[GameShipModule] = []
 const CONTAINER_TEST_SAVE := "user://game_container_persistence_test.json"
 const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 const GAME_HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
+const GAME_HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 const GAME_GOLDEN := preload("res://scripts/game/game_render_golden.gd")
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 ## Source unique du tirage du tileset de sol (`Galaxy.recreateTextures`).
@@ -39,6 +40,8 @@ const FARM_ALERTS := preload("res://scripts/game/farm_alerts.gd")
 const SHIP_STATS := preload("res://scripts/ship/ship_stats.gd")
 const HAPTICS := preload("res://scripts/game/game_haptics.gd")
 const PERF_MONITOR := preload("res://scripts/game/perf_monitor.gd")
+const BATTLE_REPORT := preload("res://scripts/game/battle_report.gd")
+const WIN_MODEL := preload("res://scripts/game/win_panel_model.gd")
 
 
 ## Enregistre les primitives du HUD sans rendre d'image : vérifie que le
@@ -56,6 +59,10 @@ class HudDrawRecorder:
 	var circles := 0
 	var arcs := 0
 	var transforms := 0
+	var placements: Array = []
+	var _transform_position := Vector2.ZERO
+	var _transform_rotation := 0.0
+	var _transform_scale := Vector2.ONE
 	var _transformed := false
 
 	func draw_rect(rect: Rect2, color: Color, filled: bool = true,
@@ -90,6 +97,8 @@ class HudDrawRecorder:
 		textures += 1
 		if not _transformed:
 			ui_textures += 1
+		placements.append({"texture": _texture, "position": _transform_position,
+			"rotation": _transform_rotation, "scale": _transform_scale})
 
 	func draw_circle(_position: Vector2, _radius: float, _color: Color,
 			_filled: bool = true, _width: float = -1.0,
@@ -104,8 +113,27 @@ class HudDrawRecorder:
 	func draw_set_transform(position: Vector2, rotation: float = 0.0,
 			scale: Vector2 = Vector2.ONE) -> void:
 		transforms += 1
+		_transform_position = position
+		_transform_rotation = rotation
+		_transform_scale = scale
 		_transformed = not (position.is_zero_approx()
 			and is_zero_approx(rotation) and scale.is_equal_approx(Vector2.ONE))
+
+
+## Sonde de dessin des grappins : compte les textures réellement demandées
+## par `GameView._draw_grabbers` sans rien rendre à l'écran.
+class GrabberDrawProbe:
+	extends GameView
+	var texture_draws := 0
+	var textures: Array = []
+
+	func _draw_texture_centered(texture: Texture2D, _at: Vector2,
+			_rotation: float, _scale_value: Vector2, _tint: Color) -> void:
+		texture_draws += 1
+		textures.append(texture)
+
+	func _draw_flame_glow(_at: Vector2, _radius: float, _color: Color) -> void:
+		pass
 
 
 func run() -> Dictionary:
@@ -137,6 +165,8 @@ func run() -> Dictionary:
 	_test_special_modules()
 	_test_defeat()
 	_test_victory()
+	_test_battle_report()
+	_test_win_panel_validation()
 	_test_state_transitions()
 	_test_resources()
 	_test_resource_borders()
@@ -144,6 +174,7 @@ func run() -> Dictionary:
 	_test_container_persistence()
 	_test_assets()
 	_test_background_variety()
+	_test_level_environments()
 	await _test_hud_scaling()
 	await _test_world_resolution()
 	await _test_wide_panels()
@@ -338,6 +369,17 @@ func _test_level_determinism() -> void:
 	_end()
 
 
+func _terrain_mask_alpha(image: Image, source: Rect2, zoom: float,
+		local: Vector2) -> float:
+	## Alpha d'un point du cadre dans l'image de l'atlas (coordonnées locales
+	## 0..64), ou -1 hors image.
+	var px := int(floor(source.position.x + local.x * zoom))
+	var py := int(floor(source.position.y + local.y * zoom))
+	if px < 0 or py < 0 or px >= image.get_width() or py >= image.get_height():
+		return -1.0
+	return image.get_pixel(px, py).a
+
+
 func _test_terrain_tilesets() -> void:
 	## `Galaxy.recreateTextures` tire l'atlas de sol parmi Tiles_s1..s4 ; le
 	## port le codait en dur sur s1. Le test verrouille le tirage, sa plage,
@@ -484,7 +526,59 @@ func _test_terrain_tilesets() -> void:
 					centers += "f%d=(%.1f,%.1f) " % [sample_frame, offset.x, offset.y]
 					if absf(offset.x) > 1.5 or absf(offset.y) > 1.5:
 						align_ok = false
-		_check("atlas %d présent, 8 x 2 et recalé sur les cases" % texture_id,
+				# Masques réels : coins ouverts arrondis (3, 6, 9, 12), lobes
+				# fondus (7, 11, 13, 14) et bords ondulés (1, 2, 4, 8), pour
+				# qu'aucun contour carré ne revienne dans un des quatre atlas.
+				var mask_ok := true
+				var mask_report := ""
+				var open_corners: Array = [
+					[3, Vector2(55.5, 8.5)], [6, Vector2(8.5, 8.5)],
+					[9, Vector2(55.5, 55.5)], [12, Vector2(8.5, 55.5)],
+				]
+				for entry in open_corners:
+					var frame := int(entry[0])
+					var point := entry[1] as Vector2
+					var source := GAME_VIEW.terrain_source_rect(
+						frame, frame_size, crop)
+					if _terrain_mask_alpha(image, source, zoom, point) > 0.5:
+						mask_ok = false
+						mask_report += "f%d:coin " % frame
+				var lobes: Array = [
+					[7, Vector2(8.5, 8.5)], [11, Vector2(55.5, 8.5)],
+					[13, Vector2(8.5, 55.5)], [14, Vector2(8.5, 8.5)],
+				]
+				for entry in lobes:
+					var frame := int(entry[0])
+					var empty_point := entry[1] as Vector2
+					var source := GAME_VIEW.terrain_source_rect(
+						frame, frame_size, crop)
+					if _terrain_mask_alpha(image, source, zoom,
+							Vector2(32.0, 32.0)) < 0.5 \
+							or _terrain_mask_alpha(image, source, zoom,
+								empty_point) > 0.5:
+						mask_ok = false
+						mask_report += "f%d:lobe " % frame
+				var waves: Array = [
+					[1, Vector2(57.5, 32.0), Vector2(57.5, 8.5)],
+					[2, Vector2(32.0, 6.5), Vector2(8.5, 6.5)],
+					[4, Vector2(6.5, 32.0), Vector2(6.5, 8.5)],
+					[8, Vector2(32.0, 57.5), Vector2(8.5, 57.5)],
+				]
+				for entry in waves:
+					var frame := int(entry[0])
+					var source := GAME_VIEW.terrain_source_rect(
+						frame, frame_size, crop)
+					var solid := _terrain_mask_alpha(image, source, zoom,
+						entry[1] as Vector2)
+					var empty := _terrain_mask_alpha(image, source, zoom,
+						entry[2] as Vector2)
+					if solid < 0.5 or empty > 0.5:
+						mask_ok = false
+						mask_report += "f%d:bord " % frame
+				if not mask_ok:
+					align_ok = false
+					centers += "masque %s " % mask_report
+			_check("atlas %d présent, 8 x 2 et recalé sur les cases" % texture_id,
 			atlas != null and atlas.get_width() >= 500 and atlas.get_height() >= 128
 			and align_ok
 			and first_frame.position.is_equal_approx(-crop * zoom)
@@ -536,6 +630,12 @@ func _test_terrain_tilesets() -> void:
 		and "terrain_atlas_crop(atlas_index)" in draw_code
 		and "terrain_source_rect(frame, frame_size, crop)" in draw_code
 		and ".intersection(" in draw_code
+		and "_draw_border_accent" not in draw_code
+		and "draw_line" not in draw_code
+		and "draw_rect" not in draw_code
+		and "draw_polyline" not in draw_code
+		and "draw_multiline" not in draw_code
+		and "draw_polygon" not in draw_code
 		and "HangarAssets.texture" not in draw_code,
 		"appel absent ou texture cherchée dans _draw_terrain")
 
@@ -1083,6 +1183,31 @@ func _test_touch_settings_and_synergies() -> void:
 		and runtime_sb.max_hp == 29 and runtime_sa.base_max_hp == 25,
 		"%d / %d" % [runtime_sa.max_hp if runtime_sa != null else 0,
 			runtime_sb.max_hp if runtime_sb != null else 0])
+	# Arme rapide (RIFFLE niv. 10, délai 8) : la remise Feu concentré doit
+	# s'appliquer APRÈS le plancher de 10 images, sinon elle serait nulle.
+	var fast_state := _default_state()
+	var fast_a := fast_state.add_module(10, 10, "ship", Vector2i(3, 2))
+	var fast_b := fast_state.add_module(10, 10, "ship", Vector2i(3, 3))
+	var fast_ctrl := _controller(fast_state, 0, 0, true)
+	var fast_runtime := fast_ctrl.ship.module_by_id(fast_a.id) if fast_a != null else null
+	_check("feu concentré : arme rapide, recharge effective 9 images",
+		fast_a != null and fast_b != null and fast_runtime != null
+		and fast_runtime.delay == 7 and fast_runtime.effective_cooldown_frames() == 9,
+		str(fast_runtime.effective_cooldown_frames()) if fast_runtime != null else "absent")
+	if fast_runtime != null:
+		fast_ctrl.debug_activate_objective()
+		fast_ctrl.objective.position = fast_runtime.position + Vector2(0, -80)
+		fast_ctrl.objective.active = true
+		fast_runtime.gun.target = fast_ctrl.objective
+		fast_runtime.gun.angle = -PI / 2.0
+		fast_ctrl.weapons._shoot(fast_runtime)
+		var salvo_ok := fast_runtime.current_delay == 9 \
+			and fast_runtime.damage == int(round(3.0 * 1.1))
+		for _shot in range(1, fast_runtime.bullets_per_volley):
+			fast_ctrl.weapons._shoot(fast_runtime)
+			salvo_ok = salvo_ok and fast_runtime.current_delay == 9
+		_check("feu concentré : toute la salve espacée à 9 images",
+			salvo_ok, "delay=%d damage=%d" % [fast_runtime.current_delay, fast_runtime.damage])
 	if runtime_sa != null and runtime_sb != null:
 		runtime_sa.take_raw_damage(4)
 		runtime_sb.take_raw_damage(100)
@@ -1376,12 +1501,16 @@ func _test_new_weapon_mechanics() -> void:
 					or HangarAssets.hd_turret_art_path(int(type_id), level) != expected_path:
 				tier_ok = false
 			var metrics := HangarAssets.hd_turret_art_metrics(int(type_id), level)
+			# Hauteur visible : un dessin charnu (22 à 34 px pour 60 px de large),
+			# ni une brindille ni un pavé qui écraserait le châssis.
+			var visible_height := float(metrics.get("visibleHeight", 0.0))
 			if metrics.is_empty() \
 					or absf(float(metrics.get("muzzle", 0.0)) - 46.0) > 0.05 \
-					or absf(float(metrics.get("visibleWidth", 0.0)) - 60.0) > 0.05:
+					or absf(float(metrics.get("visibleWidth", 0.0)) - 60.0) > 0.05 \
+					or visible_height < 22.0 or visible_height > 34.0:
 				metrics_ok = false
 	_check("tourelles 60/61/62 : 9 PNG utilisés", tier_ok)
-	_check("tourelles 60/61/62 : bouche 46 px, largeur 60 px", metrics_ok)
+	_check("tourelles 60/61/62 : bouche 46 px, largeur 60 px, hauteur 22-34 px", metrics_ok)
 	var controller := _controller(_catalog_state())
 	controller.debug_activate_objective()
 	var scatter := _module_of_type(controller, 61)
@@ -1647,6 +1776,15 @@ func _test_charged_laser() -> void:
 		else:
 			_check("niveau %d : aucun faisceau" % level,
 				runtime.charged_laser_beam_frames() == 0)
+	# Extension 11-20 : le faisceau continue de gagner 6 images par niveau
+	# (42 au niveau 10, 102 au niveau 20) au lieu de plafonner à 42.
+	for level in range(11, 21):
+		var extended := _runtime_module(catalog.make_module(15, level))
+		var expected_duration := 42 + (level - 10) * 6
+		_check("niveau %d : faisceau prolongé (%d images)" % [level, expected_duration],
+			extended.uses_charged_laser()
+			and extended.charged_laser_beam_frames() == expected_duration,
+			str(extended.charged_laser_beam_frames()))
 	# Parcours réel : un Laser niveau 6 charge 36 frames, puis crée un faisceau.
 	var state := _default_state()
 	state.add_module(15, 6, "ship", Vector2i(5, 2))
@@ -1775,7 +1913,7 @@ func _test_laser_integration() -> void:
 	## niveaux 5 à 10 passent par la charge, le faisceau ou le projectile
 	## standard. Le niveau 5 est le contrôle de non-régression.
 	_start("boucle intégrée du laser chargé")
-	for level in [6, 7, 8, 9, 10, 5]:
+	for level in [6, 7, 8, 9, 10, 20, 5]:
 		var state := _default_state()
 		state.add_module(15, level, "ship", Vector2i(5, 2))
 		var controller := _controller(state)
@@ -1786,8 +1924,10 @@ func _test_laser_integration() -> void:
 		controller.debug_activate_objective()
 		controller.objective.position = laser.position + Vector2(0, -120)
 		controller.objective.active = true
-		controller.objective.hp = 100
-		controller.objective.max_hp = 100
+		# Assez de PV pour que le faisceau niveau 20 ne tue pas la cible et
+		# que la boucle observe sa fin et la recharge.
+		controller.objective.hp = 10000
+		controller.objective.max_hp = 10000
 		laser.gun.target = controller.objective
 		laser.gun.angle = -PI / 2.0
 		laser.current_delay = 0
@@ -1800,7 +1940,7 @@ func _test_laser_integration() -> void:
 		var cooldown_ok := true
 		var beam_ended := false
 		var hp_before := controller.objective.hp
-		for _frame in range(120):
+		for _frame in range(170):
 			controller.step()
 			if laser.laser_charge_frames > 0:
 				charged_seen = true
@@ -1813,6 +1953,7 @@ func _test_laser_integration() -> void:
 			elif beam_seen and not beam_ended:
 				beam_ended = true
 				cooldown_ok = laser.current_delay > 0
+				break
 			for value in controller.projectiles.projectiles:
 				var projectile := value as GameProjectile
 				if projectile != null and projectile.owner_type == 15 \
@@ -2481,6 +2622,7 @@ func _test_defeat() -> void:
 func _test_victory() -> void:
 	_start("victoire par le cœur alien")
 	var controller := _controller(_demo_state())
+	var base_reward := controller.state.reward_crystals
 	controller.debug_place_ship(controller.level.lair_position() + Vector2(0, 160))
 	controller.debug_activate_objective()
 	_check("objectif activé", controller.objective.activated)
@@ -2504,10 +2646,744 @@ func _test_victory() -> void:
 	_check("objectif détruit", controller.state.objective_destroyed)
 	_check("récompense positive", controller.state.reward_crystals > 0,
 		str(controller.state.reward_crystals))
+	_check("récompense de boss adaptée créditée",
+		controller.state.boss_reward_bonus > 0
+			and controller.state.boss_stage_reached == 1
+			and controller.state.boss_reward_base == controller.state.boss_reward_bonus
+			and controller.state.boss_stage_bonus == 0
+			and controller.state.reward_crystals == base_reward + controller.state.boss_reward_bonus,
+		"base %d + bonus %d -> %d" % [base_reward,
+			controller.state.boss_reward_bonus, controller.state.reward_crystals])
+	_check("instantané : récompense de boss exposée",
+		int(controller.state.snapshot().get("bossRewardBonus", 0))
+			== controller.state.boss_reward_bonus
+			and int(controller.state.snapshot().get("bossStageReached", 0)) == 1)
 	var time_after := controller.state.time_frames
 	controller.step()
 	_check("temps figé après victoire", controller.state.time_frames == time_after)
 	_check("résultat transmis", controller.state.snapshot().has("rewardCrystals"))
+	_end()
+
+
+func _test_battle_report() -> void:
+	_start("rapport de combat et records personnels")
+	var profile := _default_state()
+	var combat := GameState.new()
+	combat.configure({"x": 0, "y": 0, "number": 3}, 123, 20)
+	combat.begin()
+	combat.record_player_shots(12)
+	combat.record_player_hit(15, 30, 1)
+	combat.record_player_hit(15, 20, 1)
+	combat.record_player_hit(10, 40, 2)
+	combat.record_player_hit(10, 10, 3)
+	combat.enemies_destroyed = 2
+	combat.record_kill("alien")
+	combat.record_kill("shooter")
+	combat.record_damage_received(7)
+	combat.time_frames = 300
+	combat.modules_lost = 0
+	_check("télémétrie : dégâts par arme et par rôle",
+		combat.damage_dealt == 100 and combat.damage_received == 7
+		and combat.shots_fired == 12 and combat.shots_hit == 3
+		and int((combat.damage_by_weapon["10"] as Dictionary)["damage"]) == 50
+		and int((combat.damage_by_weapon["15"] as Dictionary)["damage"]) == 50
+		and int(combat.kills_by_role.get("alien", 0)) == 1
+		and int(combat.kills_by_role.get("shooter", 0)) == 1,
+		"dégâts %d / tirs touchés %d" % [combat.damage_dealt, combat.shots_hit])
+	# Un même projectile (faisceau, rail, éclair) ne compte qu'une fois touché.
+	combat.record_player_hit(15, 1, 4)
+	combat.record_player_hit(15, 1, 5)
+	combat.record_player_hit(15, 1, 6)
+	_check("télémétrie : précision 50 % pour 6 tirs touchés sur 12",
+		BATTLE_REPORT.accuracy_percent(combat) == 50
+		and BATTLE_REPORT.objective_keys(combat).size() == 3,
+		str(BATTLE_REPORT.objective_keys(combat)))
+	var report: Dictionary = BATTLE_REPORT.build(combat, profile, true)
+	_check("rapport : objectifs, bonus et meilleure arme",
+		int(report["bonus"]) == 7 and (report["objectives"] as Array).has("no_loss")
+		and (report["objectives"] as Array).has("swift")
+		and (report["objectives"] as Array).has("accurate")
+		and int(report["bestWeaponType"]) == 15 and int(report["bestWeaponDamage"]) == 53
+		and int(report["rating"]) == 113 and bool(report["newRecord"])
+		and int(report.get("bossBonus", -1)) == 0
+		and int(report.get("bossStages", -1)) == 0,
+		str(report))
+	profile.record_battle(0, 0, report)
+	var record: Dictionary = profile.level_record(0, 0)
+	_check("record personnel : premier combat enregistré",
+		int(record.get("bestRating", 0)) == 113 and int(record.get("clears", 0)) == 1
+		and int(record.get("levelNumber", 0)) == 3 and int(record.get("bestTime", 0)) == 300
+		and int(record.get("bestBonus", 0)) == 7
+		and profile.career_wins == 1 and profile.career_battles == 1
+		and profile.career_damage_dealt == 103 and profile.career_kills == 2
+		and profile.career_bonus_crystals == 7, str(record))
+	var weaker := GameState.new()
+	weaker.configure({"x": 0, "y": 0, "number": 3}, 123, 20)
+	weaker.begin()
+	weaker.record_player_shots(4)
+	weaker.record_player_hit(10, 10, 1)
+	weaker.time_frames = 5000
+	weaker.modules_lost = 1
+	var second: Dictionary = BATTLE_REPORT.build(weaker, profile, true)
+	_check("record personnel : comparaison au meilleur résultat",
+		not bool(second["newRecord"]) and int(second["bestRating"]) == 113
+		and int(second["previousBest"]) == 113 and int(second["bonus"]) == 0,
+		str(second))
+	profile.record_battle(0, 0, second)
+	record = profile.level_record(0, 0)
+	_check("record personnel : record conservé après un combat plus faible",
+		int(record.get("bestRating", 0)) == 113 and int(record.get("clears", 0)) == 2
+		and profile.career_wins == 2 and profile.career_damage_dealt == 113, str(record))
+	var lost: Dictionary = BATTLE_REPORT.build(weaker, profile, false)
+	profile.record_battle(0, 0, lost)
+	_check("défaite : comptée en carrière sans bonus ni record",
+		profile.career_losses == 1 and profile.career_battles == 3
+		and int(lost["bonus"]) == 0 and int(profile.level_record(0, 0).get("bestRating", 0)) == 113)
+	# Sauvegarde : records, carrière et rapport en attente de récompense.
+	profile.pending_reward = {
+		"levelX": 0, "levelY": 0, "crystals": 27, "baseCrystals": 20,
+		"performanceBonus": 7, "report": report.duplicate(true),
+		"options": [], "returnRoute": "hangar", "stored": 0, "grabber": 0,
+	}
+	var reloaded := ShipState.new(catalog)
+	var restored := reloaded.from_dict(profile.to_dict())
+	var saved_report: Dictionary = reloaded.pending_reward.get("report", {})
+	_check("sauvegarde : records, carrière et rapport relus",
+		restored and int(reloaded.level_record(0, 0).get("bestRating", 0)) == 113
+		and reloaded.career_battles == 3 and reloaded.career_losses == 1
+		and reloaded.career_damage_dealt == 123
+		and int(reloaded.pending_reward.get("crystals", 0)) == 27
+		and int(reloaded.pending_reward.get("performanceBonus", 0)) == 7
+		and int(saved_report.get("bonus", 0)) == 7
+		and (saved_report.get("objectives", []) as Array).size() == 3,
+		reloaded.error)
+	# Télémétrie réelle : les armes du vaisseau tirent sur une cible immobile.
+	var live := _controller(_demo_state())
+	var dummy := CombatTarget.new()
+	dummy.configure("dummy_report", live.ship.position + Vector2(0, -70),
+		24.0, 400, true, false, "alien")
+	live.weapons.register_target(dummy)
+	var shots_before := live.state.shots_fired
+	for _index in range(90):
+		live.step()
+	_check("télémétrie réelle : tirs et dégâts du vaisseau comptés",
+		live.state.shots_fired > shots_before and live.state.damage_dealt > 0
+		and live.state.shots_hit > 0 and dummy.hp < dummy.max_hp,
+		"tirs %d → %d / dégâts %d / touchés %d / PV cible %d" % [shots_before,
+			live.state.shots_fired, live.state.damage_dealt, live.state.shots_hit, dummy.hp])
+	var cabin := live.ship.first_cabin()
+	var taken_before := live.state.damage_received
+	if cabin != null:
+		live.damage_ship_module(cabin.id, 2)
+	_check("télémétrie réelle : dégâts reçus comptés",
+		cabin != null and live.state.damage_received > taken_before,
+		"%d → %d" % [taken_before, live.state.damage_received])
+	# Panneau de fin : le rapport détaillé est réellement dessiné.
+	live.state.level_number = 3
+	live.state.time_frames = 300
+	live.state.phase = GameState.Phase.WON
+	live.state.reward_crystals = 27
+	live.state.battle_report = BATTLE_REPORT.build(live.state, live.ship.source_state, true)
+	var panel := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_end_panel(panel, panel, live, Vector2(8, 8), 0.0, [], "", null)
+	var panel_texts: Array = []
+	for entry in panel.strings:
+		panel_texts.append(str((entry as Dictionary).get("text", "")))
+	var joined := " | ".join(panel_texts)
+	var report_live := BATTLE_REPORT.build(live.state, live.ship.source_state, true)
+	var weapon_live := BATTLE_REPORT.weapon_name(int(report_live.get("bestWeaponType", 0)))
+	_check("panneau de fin : rapport de combat détaillé dessiné",
+		joined.contains(DataStore.get_text("UI_WIN_STAT_DURATION", "default"))
+		and joined.contains(str(WIN_MODEL.format_duration(int(report_live["frames"]))))
+		and joined.contains(DataStore.get_text("UI_WIN_STAT_DEALT", "default"))
+		and joined.contains(str(live.state.damage_dealt))
+		and joined.contains(DataStore.get_text("UI_WIN_STAT_TAKEN", "default"))
+		and joined.contains(str(live.state.damage_received))
+		and joined.contains(DataStore.get_text("UI_WIN_STAT_KILLS", "default"))
+		and joined.contains(DataStore.get_text("UI_WIN_STAT_SHOTS", "default"))
+		and joined.contains(DataStore.get_text("UI_WIN_STAT_ACCURACY", "default"))
+		and joined.contains("%d%%" % BATTLE_REPORT.accuracy_percent(live.state))
+		and joined.contains(DataStore.get_text("UI_WIN_BEST", "default"))
+		and joined.contains(weapon_live)
+		and joined.contains(DataStore.get_text("UI_WIN_BEST_DAMAGE", "default")
+			% int(report_live.get("bestWeaponDamage", 0)))
+		and joined.contains(DataStore.get_text("UI_WIN_RECORD", "default")
+			% BATTLE_REPORT.rating_for(live.state))
+		and joined.contains(DataStore.get_text("UI_WIN_SECTION_OBJECTIVES", "default")),
+		joined)
+	var panel_geom_report = WIN_PANEL.defaults()
+	var stats_rect: Rect2 = panel_geom_report.lines
+	var pick_rect_report: Rect2 = panel_geom_report.pick
+	var cards_ok: bool = panel_geom_report.slots.size() >= 2 \
+		and panel_geom_report.panel.encloses(panel_geom_report.slots[0]["button"] as Rect2) \
+		and panel_geom_report.panel.encloses(panel_geom_report.slots[1]["button"] as Rect2) \
+		and not (panel_geom_report.slots[0]["button"] as Rect2).intersects(
+			panel_geom_report.slots[1]["button"] as Rect2) \
+		and panel_geom_report.panel.encloses(panel_geom_report.ok) \
+		and panel_geom_report.panel.encloses(panel_geom_report.error)
+	_check("panneau de fin : colonne statistiques et cartes séparées",
+		stats_rect.end.x < pick_rect_report.position.x
+		and stats_rect.end.y <= 190.0
+		and pick_rect_report.position.y + 8.0 <= (panel_geom_report.slots[0]["button"] as Rect2).position.y
+		and cards_ok,
+		"stats %s / choix %s" % [stats_rect, pick_rect_report])
+	live.state.phase = GameState.Phase.LOST
+	var lost_panel := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_end_panel(lost_panel, lost_panel, live, Vector2(8, 8), 0.0, [], "", null)
+	var lost_joined := ""
+	for entry in lost_panel.strings:
+		lost_joined += str((entry as Dictionary).get("text", "")) + " | "
+	_check("panneau de défaite : rapport de combat dessiné",
+		lost_joined.contains(DataStore.get_text("UI_WIN_TITLE_LOST", "default"))
+		and lost_joined.contains(DataStore.get_text("UI_WIN_DEFEAT_INFO", "default"))
+		and lost_joined.contains(DataStore.get_text("UI_WIN_STAT_DEALT", "default"))
+		and lost_joined.contains(str(live.state.damage_dealt))
+		and lost_joined.contains(DataStore.get_text("UI_WIN_STAT_TAKEN", "default"))
+		and lost_joined.contains(str(live.state.damage_received))
+		and lost_joined.contains(DataStore.get_text("UI_WIN_BACK_HANGAR", "default")),
+		lost_joined)
+	# Récompense migrée sans rapport : aucun objectif ni bonus inventés.
+	var legacy := BATTLE_REPORT.from_saved({}, combat, profile, true)
+	_check("rapport hérité sans données : ni objectif ni bonus ni record",
+		bool(legacy.get("legacy", false)) and (legacy["objectives"] as Array).is_empty()
+		and int(legacy["bonus"]) == 0 and int(legacy["bestRating"]) == 0
+		and int(legacy["levelNumber"]) == 3 and bool(legacy["won"]), str(legacy))
+	var renamed := report.duplicate(true)
+	renamed["bestWeaponType"] = 10
+	renamed["bestWeaponName"] = "ANCIEN NOM"
+	var renamed_report := BATTLE_REPORT.from_saved(renamed, combat, profile, true)
+	_check("rapport relu : nom d'arme dans la langue courante",
+		str(renamed_report["bestWeaponName"]) == BATTLE_REPORT.weapon_name(10)
+		and str(renamed_report["bestWeaponName"]) != "ANCIEN NOM",
+		str(renamed_report["bestWeaponName"]))
+	# Canon à plomb : des plombs qui dépassent leur portée sans toucher
+	# n'émettent aucun impact (pas de dégâts ni de tirs touchés fantômes).
+	var weapon_ctrl := _controller(_catalog_state())
+	weapon_ctrl.debug_activate_objective()
+	var scatter := _module_of_type(weapon_ctrl, 61)
+	weapon_ctrl.projectiles.clear()
+	var miss_target := CombatTarget.new()
+	miss_target.configure("loin_report", Vector2(720, 700), 15.0, 500)
+	var volley := weapon_ctrl.projectiles.spawn_scatter_volley(
+		scatter, Vector2(200, 400), -PI / 2.0, miss_target)
+	for _miss_step in range(120):
+		weapon_ctrl.projectiles.update([miss_target], [])
+	_check("plombs manqués : aucun impact fantôme", not volley.is_empty()
+		and weapon_ctrl.projectiles.hits.is_empty()
+		and miss_target.hp == 500,
+		"impacts %d / PV %d" % [weapon_ctrl.projectiles.hits.size(), miss_target.hp])
+	# Bobine Tesla : chaque événement de chaîne porte le numéro du tir.
+	var tesla := _module_of_type(weapon_ctrl, 62)
+	weapon_ctrl.projectiles.clear()
+	var tesla_a := CombatTarget.new()
+	tesla_a.configure("rapport-tesla-a", Vector2(300, 300), 10.0, 60)
+	var tesla_b := CombatTarget.new()
+	tesla_b.configure("rapport-tesla-b", Vector2(340, 300), 10.0, 60)
+	var arc := weapon_ctrl.projectiles.spawn_tesla_arc(
+		tesla, Vector2(260, 300), 0.0, tesla_a, [tesla_a, tesla_b])
+	var arc_ids_ok := arc != null and arc.shot_id > 0 and arc.arc_hit_events.size() == 2
+	if arc_ids_ok:
+		for entry in arc.arc_hit_events:
+			if int((entry as Dictionary).get("shotId", 0)) != arc.shot_id:
+				arc_ids_ok = false
+	_check("tesla : tirs de chaîne numérotés pour un seul tir touché", arc_ids_ok,
+		"shot %d / événements %s" % [arc.shot_id if arc != null else -1,
+			str(arc.arc_hit_events) if arc != null else "—"])
+	# Victoire par projectile : les tirs créés dans la frame du coup fatal
+	# sont enregistrés avant la phase WON (donc dans le rapport).
+	var timing := _controller(_demo_state())
+	timing.start()
+	timing.debug_activate_objective()
+	timing.objective.hp = 0
+	var timing_dummy := CombatTarget.new()
+	timing_dummy.configure("timing_dummy", timing.ship.position + Vector2(0, -70),
+		24.0, 100000, true, false, "alien")
+	timing.weapons.register_target(timing_dummy)
+	var shots_before_win := timing.state.shots_fired
+	for step_index in range(240):
+		timing.weapons.update(timing.state.time_frames + step_index)
+		if timing.projectiles.player_shots_total > 0:
+			break
+	var won_shots := [-1]
+	timing.state.phase_changed.connect(func(phase: int) -> void:
+		if phase == GameState.Phase.WON:
+			won_shots[0] = timing.state.shots_fired)
+	timing.step()
+	_check("victoire par projectile : tirs de la frame comptés avant WON",
+		timing.state.phase == GameState.Phase.WON
+		and won_shots[0] == timing.state.shots_fired
+		and won_shots[0] > shots_before_win,
+		"capturés %d / finaux %d / avant %d" % [won_shots[0],
+			timing.state.shots_fired, shots_before_win])
+	_end()
+
+
+func _win_text(key: String) -> String:
+	return DataStore.get_text(key, "default")
+
+
+func _win_recorder(controller, options: Array = [], selected: int = -1,
+		win_time: float = 1.5) -> HudDrawRecorder:
+	var recorder := HudDrawRecorder.new()
+	GAME_HUD_SKIN.draw(recorder, controller, Vector2(-200, -200), 0.0, 0.0,
+		win_time, options, "", false, null, Vector2(App.STAGE_SIZE), selected)
+	return recorder
+
+
+func _win_strings(recorder: HudDrawRecorder) -> Array:
+	var result: Array = []
+	for entry in recorder.strings:
+		result.append(str((entry as Dictionary).get("text", "")))
+	return result
+
+
+func _win_has(recorder: HudDrawRecorder, text: String) -> bool:
+	return _win_strings(recorder).has(text)
+
+
+func _win_joined(recorder: HudDrawRecorder) -> String:
+	return " | ".join(_win_strings(recorder))
+
+
+func _test_win_panel_validation() -> void:
+	## Validation des neuf cas de la refonte de l'écran de fin : télémétrie
+	## réelle, ventilation exacte des ressources, états des cartes, héritage,
+	## reprise en attente, HUD masqué et cadrage mobile.
+	_start("refonte de l'écran de fin : validation")
+	var ctl := _controller(_demo_state(), 0, 0, false)
+	var profile: ShipState = ctl.ship.source_state
+	ctl.state.level_number = 3
+	ctl.state.phase = GameState.Phase.WON
+	profile.pending_reward = {}
+	profile.crystals = 0
+	profile.unlocked_modules = []
+	ProgressRules.unlock_module(profile, 10, 1)
+	# Mission avec 20 tirs, 11 touchés, 87 éliminations, 52 s, sans dégâts.
+	var run_state := GameState.new()
+	run_state.configure({"x": 0, "y": 0, "number": 3}, 123, 20)
+	run_state.begin()
+	run_state.record_player_shots(20)
+	for shot in range(1, 12):
+		run_state.record_player_hit(10, 15, shot)
+	run_state.enemies_destroyed = 87
+	run_state.time_frames = 3120
+	run_state.modules_lost = 0
+	var clean_report: Dictionary = BATTLE_REPORT.build(run_state, profile, true)
+	var clean_metrics := WIN_MODEL.metrics(ctl, clean_report)
+	_check("mission gagnée sans dégâts : statistiques réelles exactes",
+		str(clean_metrics.duration) == "00:52"
+		and str(clean_metrics.damage_dealt) == "165"
+		and str(clean_metrics.damage_taken) == "0"
+		and str(clean_metrics.kills) == "87"
+		and str(clean_metrics.shots) == "20"
+		and int(clean_metrics.accuracy) == 55
+		and bool(clean_metrics.has_weapon) and int(clean_metrics.best_damage) == 165
+		and str(clean_metrics.best_weapon) != "—", str(clean_metrics))
+	var objectives := WIN_MODEL.objectives(clean_report)
+	var no_loss_earned := false
+	for item_value in objectives.get("items", []):
+		var item: Dictionary = item_value
+		if str(item.get("key", "")) == BATTLE_REPORT.OBJ_NO_LOSS:
+			no_loss_earned = bool(item.get("earned", false))
+	_check("objectifs réels dessinés",
+		not bool(objectives.legacy) and no_loss_earned
+		and int(objectives.bonus) == int(clean_report.get("bonus", 0)), str(objectives))
+	profile.pending_reward = {"levelX": 0, "levelY": 0, "crystals": 10,
+		"baseCrystals": 10, "performanceBonus": 0, "bossBonus": 0,
+		"options": [], "returnRoute": "hangar", "grabber": 0}
+	ctl.state.battle_report = clean_report
+	ctl.state.reward_crystals = 10
+	var clean_rec := _win_recorder(ctl, [], -1, 1.5)
+	_check("nombreuses éliminations et dégâts nuls : tuiles réelles dessinées",
+		_win_has(clean_rec, "00:52") and _win_has(clean_rec, "165")
+		and _win_has(clean_rec, "87") and _win_has(clean_rec, "55%")
+		and _win_has(clean_rec, "0")
+		and _win_has(clean_rec, _win_text("UI_WIN_STAT_TAKEN")),
+		_win_joined(clean_rec))
+	run_state.record_damage_received(27)
+	var damaged_report: Dictionary = BATTLE_REPORT.build(run_state, profile, true)
+	var damaged_metrics := WIN_MODEL.metrics(ctl, damaged_report)
+	_check("mission gagnée avec dégâts : 27 dégâts reçus",
+		str(damaged_metrics.damage_taken) == "27"
+		and str(damaged_metrics.damage_dealt) == "165"
+		and str(damaged_metrics.kills) == "87", str(damaged_metrics))
+	# Mission sans tir : précision non applicable, aucune arme inventée.
+	var no_shot_state := GameState.new()
+	no_shot_state.configure({"x": 0, "y": 0, "number": 3}, 124, 20)
+	no_shot_state.begin()
+	no_shot_state.enemies_destroyed = 3
+	no_shot_state.record_damage_received(4)
+	no_shot_state.time_frames = 600
+	var no_shot_report: Dictionary = BATTLE_REPORT.build(no_shot_state, profile, true)
+	var no_shot_metrics := WIN_MODEL.metrics(ctl, no_shot_report)
+	_check("mission sans tir : 0 tir, précision non applicable, arme absente",
+		str(no_shot_metrics.shots) == "0" and int(no_shot_metrics.shots_value) == 0
+		and not bool(no_shot_metrics.has_weapon)
+		and str(no_shot_metrics.best_weapon) == "—", str(no_shot_metrics))
+	profile.pending_reward = {"levelX": 0, "levelY": 0, "crystals": 10,
+		"baseCrystals": 10, "performanceBonus": 0, "bossBonus": 0,
+		"options": [], "returnRoute": "hangar", "grabber": 0}
+	ctl.state.battle_report = no_shot_report
+	ctl.state.reward_crystals = 10
+	var no_shot_strings := _win_strings(_win_recorder(ctl, [], -1, 1.5))
+	_check("panneau sans tir : N/A dessiné à la place de 0 %",
+		no_shot_strings.has(_win_text("UI_WIN_NA"))
+		and not no_shot_strings.has("0%"), str(no_shot_strings))
+	# Grosse récompense : ventilation complète et animation d'attribution.
+	profile.crystals = 265
+	ctl.state.reward_crystals = 500000
+	ctl.state.boss_reward_bonus = 5000
+	ctl.state.battle_report = damaged_report
+	profile.pending_reward = {
+		"levelX": 0, "levelY": 0, "crystals": 500000,
+		"baseCrystals": 494000, "performanceBonus": 1000, "bossBonus": 5000,
+		"crystalsBefore": 250, "lootCrystals": 15,
+		"modulesAlive": 7, "modulesTotal": 9, "stored": 12,
+		"report": damaged_report.duplicate(true), "options": [],
+		"returnRoute": "hangar", "grabber": 0,
+	}
+	var breakdown := WIN_MODEL.rewards(ctl, damaged_report)
+	_check("ventilation exacte des récompenses",
+		bool(breakdown.known_before) and int(breakdown.before) == 250
+		and int(breakdown.loot) == 15 and int(breakdown.base) == 494000
+		and int(breakdown.bonus) == 1000 and int(breakdown.boss) == 5000
+		and int(breakdown.total) == 500000 and int(breakdown.final) == 500265,
+		str(breakdown))
+	var ship := WIN_MODEL.ship_info(ctl, damaged_report)
+	_check("modules et ressources récupérées exacts",
+		bool(ship.known_modules) and int(ship.alive) == 7 and int(ship.total) == 9
+		and int(ship.stored) == 12, str(ship))
+	var gain_format := _win_text("UI_WIN_REWARD_GAIN")
+	var big_rec := _win_recorder(ctl, [], -1, 1.5)
+	_check("panneau grosse récompense : montants et ventilation dessinés",
+		_win_has(big_rec, "250") and _win_has(big_rec, gain_format % 15)
+		and _win_has(big_rec, gain_format % 494000)
+		and _win_has(big_rec, gain_format % 1000)
+		and _win_has(big_rec, gain_format % 5000)
+		and _win_has(big_rec, "500265")
+		and _win_has(big_rec, "7 / 9") and _win_has(big_rec, "12")
+		and _win_has(big_rec, _win_text("UI_WIN_STAT_TAKEN")), _win_joined(big_rec))
+	var early_rec := _win_recorder(ctl, [], -1, 0.12)
+	_check("attribution des récompenses animée",
+		_win_has(early_rec, "250") and not _win_has(early_rec, "500265")
+		and not _win_has(early_rec, gain_format % 494000)
+		and _win_has(big_rec, "500265"), _win_joined(early_rec))
+	# Cartes : disponible, trop chère, déjà possédée, indisponible, unique,
+	# aucune option et liste mixte.
+	var card_ctl := _controller(_default_state(), 0, 0, false)
+	var card_profile: ShipState = card_ctl.ship.source_state
+	card_ctl.state.level_number = 3
+	card_ctl.state.phase = GameState.Phase.WON
+	card_ctl.state.battle_report = damaged_report
+	card_profile.pending_reward = {}
+	card_profile.crystals = 10000
+	card_profile.unlocked_modules = []
+	ProgressRules.unlock_module(card_profile, 10, 1)
+	var rifle_option := {"type": 10, "level": 2}
+	var fuel_option := {"type": 5, "level": 2}
+	var available_card := WIN_MODEL.card(card_ctl, rifle_option, 0, 10000)
+	var stat_changed := false
+	for row_value in available_card.get("stats", []):
+		var row: Dictionary = row_value
+		if not str(row.get("before", "")).is_empty() \
+				and str(row.get("after", "")) != str(row.get("before", "")):
+			stat_changed = true
+	_check("carte disponible : nom, niveaux avant/après, stats et coût",
+		str(available_card.state) == "available" and bool(available_card.selectable)
+		and int(available_card.current_level) == 1 and int(available_card.level) == 2
+		and int(available_card.price) > 0 and stat_changed
+		and not (available_card.stats_before as Dictionary).is_empty()
+		and not (available_card.stats_after as Dictionary).is_empty()
+		and str(available_card.name) == ProgressRules.module_name(10, 2),
+		str(available_card))
+	_check("carte disponible : sélectionnable seule",
+		WIN_MODEL.selectable_indices(card_ctl, [rifle_option]) == [0])
+	_check("cartes : zone tactile égale à la carte dessinée",
+		WIN_PANEL.card_rect(0) == WIN_PANEL.defaults().slots[0]["button"]
+		and WIN_PANEL.card_rect(1) == WIN_PANEL.defaults().slots[1]["button"]
+		and GameUI.reward_card_rect(0, 2) == WIN_PANEL.card_rect(0)
+		and GameUI.reward_card_rect(1, 2) == WIN_PANEL.card_rect(1)
+		and WIN_PANEL.card_rect(0).size.y >= 44.0
+		and GameUI.WIN_OK_RECT.size.y >= 44.0)
+	var two_options := [rifle_option, fuel_option]
+	var two_rec := _win_recorder(card_ctl, two_options, 0, 1.5)
+	var two_joined := _win_joined(two_rec)
+	_check("cartes réelles : titre et noms alignés sur les options",
+		WIN_MODEL.selectable_indices(card_ctl, two_options) == [0, 1]
+		and _win_has(two_rec, _win_text("UI_WIN_PICK"))
+		and two_joined.contains(ProgressRules.module_name(10, 2))
+		and two_joined.contains(ProgressRules.module_name(5, 2))
+		and _win_has(two_rec, _win_text("UI_WIN_CARD_STATE_SELECTED"))
+		and _win_has(two_rec, _win_text("UI_WIN_CARD_STATE_AVAILABLE"))
+		and _win_has(two_rec, _win_text("UI_WIN_CARD_HINT_UNLOCK"))
+		and _win_has(two_rec, _win_text("UI_WIN_CONFIRM")), two_joined)
+	var one_rec := _win_recorder(card_ctl, [rifle_option], 0, 1.5)
+	_check("une seule option : titre singulier et une carte sélectionnée",
+		WIN_MODEL.selectable_indices(card_ctl, [rifle_option]) == [0]
+		and _win_has(one_rec, _win_text("UI_WIN_PICK_ONE"))
+		and _win_has(one_rec, _win_text("UI_WIN_CARD_STATE_SELECTED")))
+	card_profile.crystals = 0
+	card_ctl.state.reward_crystals = 0
+	var expensive_card := WIN_MODEL.card(card_ctl, rifle_option, 0, 0)
+	_check("carte trop chère : sélectionnable avec état et hint distincts",
+		str(expensive_card.state) == "expensive"
+		and bool(expensive_card.selectable) and int(expensive_card.price) > 0
+		and WIN_MODEL.selectable_indices(card_ctl, [rifle_option]) == [0],
+		str(expensive_card))
+	var expensive_rec := _win_recorder(card_ctl, [rifle_option], -1, 1.5)
+	_check("carte trop chère : badge, hint et confirmation dessinés",
+		_win_has(expensive_rec, _win_text("UI_WIN_CARD_STATE_EXPENSIVE"))
+		and _win_has(expensive_rec, _win_text("UI_WIN_CARD_HINT_EXPENSIVE"))
+		and _win_has(expensive_rec, _win_text("UI_WIN_CONFIRM")))
+	var expensive_selected_rec := _win_recorder(card_ctl, [rifle_option], 0, 1.5)
+	_check("carte trop chère sélectionnée : badge sélection distinct",
+		_win_has(expensive_selected_rec, _win_text("UI_WIN_CARD_STATE_SELECTED"))
+		and _win_has(expensive_selected_rec, _win_text("UI_WIN_CARD_HINT_EXPENSIVE")))
+	ProgressRules.unlock_module(card_profile, 10, 2)
+	var owned_card := WIN_MODEL.card(card_ctl, rifle_option, 0, 0)
+	var owned_after: Dictionary = card_profile.catalog.stats_for(10, 2)
+	var owned_price := int(owned_after.get("price", -1))
+	var owned_rows: Array = owned_card.get("stats", []) \
+		if typeof(owned_card.get("stats", [])) == TYPE_ARRAY else []
+	var owned_stats_ok := not owned_rows.is_empty() and owned_price > 0 \
+		and int(owned_card.price) == owned_price \
+		and not (owned_card.stats_before as Dictionary).is_empty() \
+		and not (owned_card.stats_after as Dictionary).is_empty()
+	var owned_damage := ""
+	for row_value in owned_rows:
+		var row: Dictionary = row_value
+		if bool(row.get("changed", true)) \
+				or str(row.get("before", "")) != str(row.get("after", "")) \
+				or str(row.get("after", "")).is_empty():
+			owned_stats_ok = false
+		if str(row.get("key", "")) == "damage":
+			owned_damage = str(row.get("after", ""))
+	if not owned_after.has("damage") \
+			or owned_damage != str(int(owned_after.get("damage", 0))):
+		owned_stats_ok = false
+	_check("carte déjà possédée : non sélectionnable, prix et statistiques réels",
+		str(owned_card.state) == "owned" and not bool(owned_card.selectable)
+		and WIN_MODEL.selectable_indices(card_ctl, [rifle_option]).is_empty()
+		and owned_stats_ok, str(owned_card))
+	var owned_rec := _win_recorder(card_ctl, [rifle_option], 0, 1.5)
+	_check("carte possédée : état, hint, titre aucun, prix et stats réels dessinés",
+		_win_has(owned_rec, _win_text("UI_WIN_CARD_STATE_OWNED"))
+		and _win_has(owned_rec, _win_text("UI_WIN_CARD_HINT_OWNED"))
+		and _win_has(owned_rec, _win_text("UI_WIN_PICK_NONE"))
+		and _win_has(owned_rec, _win_text("UI_WIN_CONTINUE"))
+		and _win_has(owned_rec, _win_text("UI_WIN_CARD_COST") % owned_price)
+		and not _win_strings(owned_rec).has("No stat change")
+		and not _win_strings(owned_rec).has("Aucune statistique modifiée")
+		and _win_joined(owned_rec).contains(_win_text("UI_SHOP_STAT_HP"))
+		and not _win_has(owned_rec, _win_text("UI_WIN_CARD_STATE_SELECTED")),
+		_win_joined(owned_rec))
+	ProgressRules.unlock_module(card_profile, 10, 3)
+	var stale_owned := WIN_MODEL.card(card_ctl, {"type": 10, "level": 1}, 0, 0)
+	var stale_expected: Dictionary = card_profile.catalog.stats_for(10, 3)
+	var stale_damage_ok := false
+	for row_value in stale_owned.get("stats", []):
+		var row: Dictionary = row_value
+		if str(row.get("key", "")) == "damage":
+			stale_damage_ok = str(row.get("after", "")) \
+				== str(int(stale_expected.get("damage", 0)))
+	_check("carte possédée obsolète : niveau affiché, prix et stats alignés",
+		str(stale_owned.state) == "owned" and int(stale_owned.level) == 3
+		and int(stale_owned.current_level) == 3
+		and int(stale_owned.price) == int(stale_expected.get("price", -1))
+		and int(stale_owned.price) > 0 and stale_damage_ok, str(stale_owned))
+	var missing_option := {"type": 99999, "level": 1}
+	var missing_card := WIN_MODEL.card(card_ctl, missing_option, 0, 10000)
+	_check("carte absente du catalogue : aucun prix, niveau ni statistique inventés",
+		str(missing_card.state) == "missing" and not bool(missing_card.selectable)
+		and int(missing_card.price) < 0 and int(missing_card.level) == 0
+		and int(missing_card.current_level) == 0
+		and (missing_card.stats as Array).is_empty()
+		and (missing_card.stats_before as Dictionary).is_empty()
+		and (missing_card.stats_after as Dictionary).is_empty()
+		and WIN_MODEL.selectable_indices(card_ctl, [missing_option]).is_empty(),
+		str(missing_card))
+	var missing_rec := _win_recorder(card_ctl, [missing_option], 0, 1.5)
+	var missing_strings := _win_strings(missing_rec)
+	_check("carte indisponible : badge, hint et tirets dessinés sans prix ni niveau",
+		_win_has(missing_rec, _win_text("UI_WIN_CARD_STATE_MISSING"))
+		and _win_has(missing_rec, _win_text("UI_WIN_CARD_HINT_MISSING"))
+		and missing_strings.has("—")
+		and not _win_has(missing_rec, _win_text("UI_WIN_CARD_COST") % 0)
+		and not _win_has(missing_rec, _win_text("UI_WIN_CARD_LEVEL_FIRST") % 1)
+		and not _win_strings(missing_rec).has("No stat change")
+		and not _win_strings(missing_rec).has("Aucune statistique modifiée")
+		and not _win_has(missing_rec, _win_text("UI_WIN_CARD_STATE_SELECTED"))
+		and _win_has(missing_rec, _win_text("UI_WIN_CONTINUE")), _win_joined(missing_rec))
+	var out_option := {"type": 10, "level": 99}
+	var out_card := WIN_MODEL.card(card_ctl, out_option, 0, 10000)
+	var missing_dashes := 0
+	for shown in missing_strings:
+		if shown == "—":
+			missing_dashes += 1
+	_check("carte indisponible hors catalogue : trois tirets, aucun prix ni niveau",
+		str(out_card.state) == "missing" and not bool(out_card.selectable)
+		and int(out_card.price) < 0 and int(out_card.level) == 0
+		and (out_card.stats as Array).is_empty()
+		and WIN_MODEL.selectable_indices(card_ctl, [out_option]).is_empty()
+		and GAME_HUD_SKIN.WIN_SKIN._card_level_text(missing_card, "missing") == "—"
+		and GAME_HUD_SKIN.WIN_SKIN._card_cost_text(missing_card) == "—"
+		and GAME_HUD_SKIN.WIN_SKIN._card_stats_text(missing_card) == "—"
+		and missing_dashes >= 3, str(out_card))
+	var empty_rec := _win_recorder(card_ctl, [], -1, 1.5)
+	_check("aucune amélioration : message dédié et bouton continuer",
+		WIN_MODEL.selectable_indices(card_ctl, []).is_empty()
+		and _win_has(empty_rec, _win_text("UI_WIN_NO_UPGRADE_BODY"))
+		and _win_has(empty_rec, _win_text("UI_WIN_PICK_NONE"))
+		and _win_has(empty_rec, _win_text("UI_WIN_CONTINUE")))
+	card_profile.unlocked_modules = []
+	ProgressRules.unlock_module(card_profile, 10, 1)
+	card_profile.crystals = 10000
+	var mixed_options := [{"type": 10, "level": 1}, fuel_option]
+	_check("liste mixte : seule la carte déblocable est sélectionnable",
+		WIN_MODEL.selectable_indices(card_ctl, mixed_options) == [1])
+	var mixed_rec := _win_recorder(card_ctl, mixed_options, 1, 1.5)
+	_check("liste mixte : titre singulier pour une seule carte sélectionnable",
+		_win_has(mixed_rec, _win_text("UI_WIN_PICK_ONE"))
+		and not _win_has(mixed_rec, _win_text("UI_WIN_PICK"))
+		and _win_has(mixed_rec, _win_text("UI_WIN_CARD_STATE_OWNED"))
+		and _win_has(mixed_rec, _win_text("UI_WIN_CARD_STATE_SELECTED"))
+		and _win_has(mixed_rec, _win_text("UI_WIN_CARD_HINT_UNLOCK")),
+		_win_joined(mixed_rec))
+	var hint_locales_ok := true
+	var parsed_hints: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string("res://Data/ui_texts.json"))
+	var hint_locales: Dictionary = parsed_hints as Dictionary \
+		if typeof(parsed_hints) == TYPE_DICTIONARY else {}
+	var forbidden_hints := ["unlocked now", "unlock now", "débloquée maintenant",
+		"débloquée, achat", "открыто сейчас", "откроется, покупка"]
+	var confirm_words := {"default": "confirm", "fr": "confirmer", "ru": "подтвер"}
+	var hint_detail: Array = []
+	for lang in ["default", "fr", "ru"]:
+		var locale: Dictionary = hint_locales.get(lang, {}) \
+			if typeof(hint_locales.get(lang, {})) == TYPE_DICTIONARY else {}
+		var unlock_hint := str(locale.get("UI_WIN_CARD_HINT_UNLOCK", "")).to_lower()
+		var expensive_hint := str(locale.get("UI_WIN_CARD_HINT_EXPENSIVE", "")).to_lower()
+		if unlock_hint.is_empty() or expensive_hint.is_empty() \
+				or not unlock_hint.contains(str(confirm_words[lang])) \
+				or not expensive_hint.contains(str(confirm_words[lang])):
+			hint_locales_ok = false
+		for forbidden in forbidden_hints:
+			if unlock_hint.contains(forbidden) or expensive_hint.contains(forbidden):
+				hint_locales_ok = false
+		hint_detail.append("%s: %s / %s" % [lang, unlock_hint, expensive_hint])
+	_check("hints de déblocage : formulation avant confirmation en trois langues",
+		hint_locales_ok, " | ".join(hint_detail))
+	# Ancien rapport migré : aucun zéro ni durée inventés.
+	var legacy_ctl := _controller(_default_state(), 0, 0, false)
+	var legacy_profile: ShipState = legacy_ctl.ship.source_state
+	legacy_ctl.state.level_number = 3
+	legacy_ctl.state.phase = GameState.Phase.WON
+	legacy_ctl.state.time_frames = 0
+	legacy_ctl.state.reward_crystals = 27
+	legacy_profile.crystals = 11
+	legacy_profile.pending_reward = {"levelX": 0, "levelY": 0, "crystals": 27,
+		"options": [], "returnRoute": "hangar", "grabber": 0}
+	var legacy_report: Dictionary = BATTLE_REPORT.from_saved({},
+		legacy_ctl.state, legacy_profile, true)
+	legacy_ctl.state.battle_report = legacy_report
+	var legacy_metrics := WIN_MODEL.metrics(legacy_ctl, legacy_report)
+	var legacy_objectives := WIN_MODEL.objectives(legacy_report)
+	var legacy_rewards := WIN_MODEL.rewards(legacy_ctl, legacy_report)
+	_check("rapport hérité : tirets, aucun zéro ni bonus inventé",
+		bool(legacy_metrics.legacy) and str(legacy_metrics.duration) == "—"
+		and str(legacy_metrics.damage_dealt) == "—"
+		and str(legacy_metrics.damage_taken) == "—"
+		and str(legacy_metrics.kills) == "—" and str(legacy_metrics.shots) == "—"
+		and not bool(legacy_metrics.has_weapon)
+		and str(legacy_metrics.best_weapon) == "—"
+		and bool(legacy_objectives.legacy) and not bool(legacy_rewards.known_before)
+		and int(legacy_rewards.before) == 0 and int(legacy_rewards.loot) == 0
+		and int(legacy_rewards.base) == 27 and int(legacy_rewards.total) == 27
+		and int(legacy_rewards.final) == 38, str(legacy_rewards))
+	var legacy_strings := _win_strings(_win_recorder(legacy_ctl, [], -1, 1.5))
+	_check("panneau hérité : tirets dessinés, pas de 00:00",
+		legacy_strings.has("—") and not legacy_strings.has("00:00"),
+		str(legacy_strings))
+	# Reprise d'une récompense en attente : durée lue dans le rapport.
+	var restored_ctl := _controller(_default_state(), 0, 0, false)
+	var restored_profile: ShipState = restored_ctl.ship.source_state
+	restored_profile.crystals = 105
+	restored_ctl.state.level_number = 3
+	restored_ctl.state.phase = GameState.Phase.WON
+	restored_ctl.state.time_frames = 0
+	restored_ctl.state.reward_crystals = 27
+	restored_profile.pending_reward = {"levelX": 0, "levelY": 0, "crystals": 27,
+		"baseCrystals": 20, "performanceBonus": 7, "bossBonus": 0,
+		"crystalsBefore": 100, "lootCrystals": 5, "modulesAlive": 4,
+		"modulesTotal": 6, "stored": 3, "report": damaged_report.duplicate(true),
+		"options": [], "returnRoute": "hangar", "grabber": 0}
+	var pending_report: Dictionary = restored_profile.pending_reward.report
+	var restored_report: Dictionary = BATTLE_REPORT.from_saved(pending_report,
+		restored_ctl.state, restored_profile, true)
+	restored_ctl.state.battle_report = restored_report
+	var restored_metrics := WIN_MODEL.metrics(restored_ctl,
+		WIN_MODEL.report_for(restored_ctl))
+	var restored_ship := WIN_MODEL.ship_info(restored_ctl, restored_report)
+	_check("reprise en attente : durée et télémétrie relues du rapport",
+		int(restored_report.get("frames", 0)) == 3120
+		and str(restored_metrics.duration) == "00:52"
+		and str(restored_metrics.damage_taken) == "27"
+		and str(restored_metrics.kills) == "87"
+		and int(restored_ship.alive) == 4 and int(restored_ship.total) == 6
+		and int(restored_ship.stored) == 3, str(restored_metrics))
+	# HUD de combat entièrement masqué derrière la fenêtre de fin.
+	var finished_rec := _win_recorder(ctl, [], -1, 1.5)
+	var direct_rec := HudDrawRecorder.new()
+	GAME_HUD_SKIN._draw_end_panel(direct_rec, direct_rec, ctl,
+		Vector2(-200, -200), 1.5, [], "", null, Vector2(App.STAGE_SIZE), -1)
+	_check("HUD de combat masqué derrière la fenêtre de fin",
+		finished_rec.strings.size() == direct_rec.strings.size()
+		and finished_rec.rects.size() == direct_rec.rects.size()
+		and finished_rec.textures == direct_rec.textures,
+		"%d/%d textes, %d/%d rects" % [finished_rec.strings.size(),
+			direct_rec.strings.size(), finished_rec.rects.size(),
+			direct_rec.rects.size()])
+	# Plusieurs ratios : panneau, cartes et bouton contenus et assez grands.
+	var geom = WIN_PANEL.defaults()
+	var ratio_specs := [Vector2(1024, 768), Vector2(1280, 720),
+		Vector2(1920, 1200), Vector2(720, 1280), Vector2(2400, 1080),
+		Vector2(2520, 1080)]
+	STAGE_LAYOUT.force_fill_width = true
+	for size_value in ratio_specs:
+		var screen_size: Vector2 = size_value
+		var stage := Control.new()
+		STAGE_LAYOUT.fit_extended(stage, Rect2(Vector2.ZERO, screen_size))
+		var extra := maxf(0.0, stage.size.x - 820.0) * 0.5
+		var shift := Vector2(extra, 0.0)
+		var panel_local := Rect2(geom.panel.position + shift, geom.panel.size)
+		var ok_local := Rect2(geom.ok.position + shift, geom.ok.size)
+		var card0_local := Rect2((geom.slots[0]["button"] as Rect2).position + shift,
+			(geom.slots[0]["button"] as Rect2).size)
+		var card1_local := Rect2((geom.slots[1]["button"] as Rect2).position + shift,
+			(geom.slots[1]["button"] as Rect2).size)
+		var panel_phys := Rect2(stage.position + panel_local.position * stage.scale,
+			panel_local.size * stage.scale)
+		var ok_phys := Rect2(stage.position + ok_local.position * stage.scale,
+			ok_local.size * stage.scale)
+		var card0_phys := Rect2(stage.position + card0_local.position * stage.scale,
+			card0_local.size * stage.scale)
+		var card1_phys := Rect2(stage.position + card1_local.position * stage.scale,
+			card1_local.size * stage.scale)
+		var screen_rect := Rect2(Vector2.ZERO, screen_size)
+		var inside := screen_rect.grow(0.5).encloses(panel_phys) \
+			and panel_phys.encloses(ok_phys) and panel_phys.encloses(card0_phys) \
+			and panel_phys.encloses(card1_phys) \
+			and not ok_phys.intersects(card0_phys) \
+			and not ok_phys.intersects(card1_phys)
+		_check("panneau de fin contenu et tactile à %dx%d" % [int(screen_size.x),
+				int(screen_size.y)],
+			inside and ok_phys.size.y >= 40.0 and ok_phys.size.x >= 120.0
+			and card0_phys.size.y >= 40.0 and card0_phys.size.x >= 180.0
+			and minf(stage.scale.x, stage.scale.y) >= 0.85,
+			"panneau %s / OK %s / carte %s / échelle %s" % [panel_phys,
+				ok_phys, card0_phys, str(stage.scale)])
+		stage.free()
+	STAGE_LAYOUT.force_fill_width = false
 	_end()
 
 
@@ -2991,31 +3867,96 @@ func _test_resources() -> void:
 		controller.environment.update(controller.ship, controller.state)
 		if not controller.environment.resources.has(swept):
 			break
-	_check("Taker2 collecte en vol",
-		not controller.environment.resources.has(swept)
-		and grabber.current_loading > 0)
+	var taker2_ok := not controller.environment.resources.has(swept) \
+		and grabber.current_loading > 0
+	# TakerMagnet (niveau 4+) : aucune entrée de pince n'est créée et aucune
+	# tige n'est dessinée ; l'aimant fixe sur le vaisseau attire quand même.
+	grabber.level = 4
+	controller.environment.takers.clear()
+	controller.environment.resources.clear()
+	grabber.current_loading = 0
+	grabber.loaded_items.clear()
+	var magnet_crystal := ResourceNode.new()
+	magnet_crystal.setup("res_C", grabber.position + Vector2(0, -30))
+	controller.environment.resources.append(magnet_crystal)
+	for _index in range(40):
+		controller.environment.update(controller.ship, controller.state)
+		if not controller.environment.resources.has(magnet_crystal):
+			break
+	var probe_crystal := ResourceNode.new()
+	probe_crystal.setup("res_C", grabber.position + Vector2(0, -40))
+	controller.environment.resources.append(probe_crystal)
+	controller.environment.update(controller.ship, controller.state)
+	var draw_probe := GrabberDrawProbe.new()
+	draw_probe.controller = controller
+	draw_probe.call("_draw_grabbers")
+	var extension_draws := draw_probe.texture_draws
+	draw_probe.free()
+	var magnet_ok := not controller.environment.resources.has(magnet_crystal) \
+		and grabber.current_loading > 0 \
+		and controller.environment.taker_entries(grabber.id).is_empty() \
+		and extension_draws == 0
+	_check("Taker2 et aimant niveau 4 : collecte sans tige ni copie",
+		taker2_ok and magnet_ok, "dessins=%d" % extension_draws)
+	# Drones 2-3 : aucun dessin au repos (ni drone, ni flamme) ; la flamme
+	# n'apparaît qu'en vol, derrière chaque drone, quand la phase n'est plus
+	# idle. Le niveau 3 a deux drones, donc deux flammes.
+	var drones_rest_ok := true
+	var drones_flight_ok := true
+	var drones_detail := ""
+	for drone_level in [2, 3]:
+		var expected_drones := 2 if drone_level == 3 else 1
+		grabber.level = drone_level
+		controller.environment.takers.clear()
+		controller.environment.resources.clear()
+		grabber.current_loading = 0
+		grabber.loaded_items.clear()
+		controller.environment.update(controller.ship, controller.state)
+		var rest_probe := GrabberDrawProbe.new()
+		rest_probe.controller = controller
+		rest_probe.call("_draw_grabbers")
+		var rest_draws := rest_probe.texture_draws
+		rest_probe.free()
+		var flight_probe := GrabberDrawProbe.new()
+		flight_probe.controller = controller
+		var drone_entries := controller.environment.taker_entries(grabber.id)
+		for value in drone_entries:
+			(value as Dictionary)["phase"] = "extend"
+		flight_probe.call("_draw_grabbers")
+		var flight_flame := HangarAssets.grabber_flame_art()
+		var flight_flames := flight_probe.textures.count(flight_flame) \
+			if flight_flame != null else 0
+		var flight_bodies := flight_probe.textures.count(
+			HangarAssets.grabber_drone_art(drone_level))
+		var flight_draws := flight_probe.texture_draws
+		flight_probe.free()
+		drones_rest_ok = drones_rest_ok and rest_draws == 0 \
+			and drone_entries.size() == expected_drones
+		drones_flight_ok = drones_flight_ok \
+			and flight_draws == expected_drones * 2 \
+			and flight_flames == expected_drones \
+			and flight_bodies == expected_drones
+		drones_detail += "N%d repos=%d vol=%d flammes=%d drones=%d " % [
+			drone_level, rest_draws, flight_draws, flight_flames, flight_bodies]
+	_check("drones 2-3 : aucune flamme au repos, flamme en vol",
+		drones_rest_ok and drones_flight_ok, drones_detail.strip_edges())
 	_end()
 
 
 func _test_background_variety() -> void:
-	_start("variété des fonds et des bordures")
+	_start("variété des fonds et du terrain")
 	_check("huit ambiances de secteur", TILESETS.ZONE_PALETTES.size() == 8,
 		str(TILESETS.ZONE_PALETTES.size()))
 	var accents: Dictionary = {}
-	var borders_ok := true
+	var terrains: Dictionary = {}
 	for palette_value in TILESETS.ZONE_PALETTES:
 		var palette := palette_value as Dictionary
 		var accent := palette.get("accent", Color.BLACK) as Color
 		accents[accent.to_html()] = true
-		var borders: Array = palette.get("borders", [])
-		if borders.size() < 4:
-			borders_ok = false
-		var unique_colors: Dictionary = {}
-		for color_value in borders:
-			unique_colors[(color_value as Color).to_html()] = true
-		if unique_colors.size() < 4:
-			borders_ok = false
-	_check("ambiances de couleurs distinctes", accents.size() == 8 and borders_ok,
+		var terrain_color := palette.get("terrain", Color.BLACK) as Color
+		terrains[terrain_color.to_html()] = true
+	_check("ambiances de couleurs distinctes",
+		accents.size() == 8 and terrains.size() == 8,
 		"%d accents" % accents.size())
 	_check("ambiance par tranche de 16 niveaux",
 		TILESETS.zone_index(0) == 0 and TILESETS.zone_index(15) == 0
@@ -3029,36 +3970,38 @@ func _test_background_variety() -> void:
 			second_ok = false
 	_check("nébuleuse secondaire différente de la principale", second_ok)
 	var deterministic := true
-	var variety_ok := true
-	var neutral_ok := true
+	var uniform_ok := true
 	for level_value in [0, 15, 16, 47, 48, 95, 112, 127]:
-		var seen: Dictionary = {}
-		for cell_x in range(6):
-			for cell_y in range(6):
-				var frame := 1 + ((cell_x * 3 + cell_y * 5) % 14)
-				var first := GAME_VIEW.border_tile_tint(level_value, cell_x, cell_y, frame, 7)
-				var again := GAME_VIEW.border_tile_tint(level_value, cell_x, cell_y, frame, 7)
-				if first != again:
-					deterministic = false
-				if first.r > 0.999 and first.g > 0.999 and first.b > 0.999:
-					variety_ok = false
-				seen[first.to_html()] = true
-				var full := GAME_VIEW.border_tile_style(level_value, cell_x, cell_y, 0, 7)
-				var full_tint: Color = full["tint"] as Color
-				if full_tint.r < 0.62 or full_tint.g < 0.62 or full_tint.b < 0.62:
-					neutral_ok = false
-		if seen.size() < 10:
-			variety_ok = false
-	_check("bordures : teinte stable et variée", deterministic and variety_ok)
-	_check("tuiles pleines : teinte discrète", neutral_ok)
-	var zone_a: Color = GAME_VIEW.border_tile_tint(0, 2, 3, 5, 7)
-	var zone_b: Color = GAME_VIEW.border_tile_tint(16, 2, 3, 5, 7)
-	_check("bordures : couleur différente selon le secteur", zone_a != zone_b)
-	var style := GAME_VIEW.border_tile_style(32, 2, 3, 5, 7)
-	var edge: Color = style["edge"] as Color
-	_check("bordures : liseré coloré", edge.a > 0.3 and edge.a < 0.6, str(edge.a))
-	var neutral_style := GAME_VIEW.border_tile_style(32, 2, 3, 0, 7)
-	_check("tuiles pleines : pas de liseré", (neutral_style["edge"] as Color).a == 0.0)
+		var expected := TILESETS.zone_palette(level_value)["terrain"] as Color
+		var first: Color = GAME_VIEW.terrain_tint(level_value)
+		var again: Color = GAME_VIEW.terrain_tint(level_value)
+		if first != expected or first != again:
+			deterministic = false
+		if first.r > 0.999 and first.g > 0.999 and first.b > 0.999:
+			uniform_ok = false
+	_check("terrain : teinte stable et unie par secteur",
+		deterministic and uniform_ok)
+	var single_ok := true
+	for zone_index in range(TILESETS.ZONE_PALETTES.size()):
+		var zone_tint := GAME_VIEW.terrain_tint(zone_index * TILESETS.ZONE_LEVELS)
+		for offset in range(TILESETS.ZONE_LEVELS):
+			if GAME_VIEW.terrain_tint(
+					zone_index * TILESETS.ZONE_LEVELS + offset) != zone_tint:
+				single_ok = false
+	_check("terrain : une seule couleur pour tout le secteur", single_ok)
+	var zone_a: Color = GAME_VIEW.terrain_tint(0)
+	var zone_b: Color = GAME_VIEW.terrain_tint(16)
+	_check("terrain : couleur différente selon le secteur", zone_a != zone_b)
+	var readable_ok := true
+	for palette_value in TILESETS.ZONE_PALETTES:
+		var tint := (palette_value as Dictionary).get("terrain", Color.BLACK) as Color
+		if tint.get_luminance() < 0.35 or tint.get_luminance() > 0.92:
+			readable_ok = false
+	_check("terrain : teintes lisibles et bornées", readable_ok)
+	var pure_tint: Color = GAME_VIEW.terrain_tint(32)
+	_check("terrain : couleur pleine sans contour ajouté",
+		pure_tint.a == 1.0 and pure_tint != Color.WHITE
+		and pure_tint != Color.BLACK)
 	var probe_image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
 	probe_image.fill(Color(0.0, 0.0, 0.0, 0.0))
 	probe_image.set_pixel(0, 0, Color(1.0, 0.0, 0.0, 1.0))
@@ -3079,7 +4022,9 @@ func _test_background_variety() -> void:
 			neutral_atlas = is_equal_approx(bright.r, bright.g) \
 				and is_equal_approx(bright.g, bright.b) \
 				and bright.r > dark.r and bright.r > 0.6 and dark.r > 0.05
-			alpha_atlas = clear.a < 0.01 and bright.a > 0.99
+			alpha_atlas = clear.a < 0.01 and bright.a > 0.99 \
+				and is_equal_approx(clear.r, clear.g) \
+				and is_equal_approx(clear.g, clear.b)
 	_check("atlas de variation : luminance neutre", neutral_atlas)
 	_check("atlas de variation : alpha gardé et cache",
 		alpha_atlas and varied != null and varied == varied_again)
@@ -3103,6 +4048,389 @@ func _test_background_variety() -> void:
 		and GAME_VIEW.danger_strength(0.0, 1.0) == 1.0
 		and GAME_VIEW.danger_strength(1.0, 0.0)
 			< GAME_VIEW.danger_strength(0.0, 1.0))
+	_end()
+
+
+func _test_level_environments() -> void:
+	## Environnements de niveau : attribution distincte, télégraphes lisibles,
+	## effets de jeu réels et budget visuel mobile borné.
+	_start("environnements de niveau")
+	var levels := LevelManager.new()
+	_check("environnements : 128 niveaux chargés",
+		levels.load_data() and int(levels.data.get("count", 0)) == 128,
+		levels.error)
+	var tutorial_clear := true
+	for level_x in range(LevelEnvironment.TUTORIAL_LEVELS):
+		if LevelEnvironment.kind_for_level(level_x) != LevelEnvironment.Kind.NONE:
+			tutorial_clear = false
+	_check("environnements : niveaux 0 à 2 neutres", tutorial_clear)
+	var kind_counts := {"asteroids": 0, "turbulence": 0, "gravity": 0}
+	var triples_distinct := true
+	for level_x in range(LevelEnvironment.TUTORIAL_LEVELS, 128):
+		var kind := LevelEnvironment.kind_for_level(level_x)
+		var kind_name := LevelEnvironment.kind_name_for(kind)
+		kind_counts[kind_name] = int(kind_counts.get(kind_name, 0)) + 1
+		if level_x >= LevelEnvironment.TUTORIAL_LEVELS + 2:
+			var first := LevelEnvironment.kind_for_level(level_x - 2)
+			var second := LevelEnvironment.kind_for_level(level_x - 1)
+			if first == second or second == kind or first == kind:
+				triples_distinct = false
+	_check("environnements : trois types répartis sur 125 niveaux",
+		int(kind_counts["asteroids"]) >= 30 and int(kind_counts["turbulence"]) >= 30
+		and int(kind_counts["gravity"]) >= 30
+		and int(kind_counts["asteroids"]) + int(kind_counts["turbulence"])
+			+ int(kind_counts["gravity"]) == 125,
+		str(kind_counts))
+	_check("environnements : trois niveaux consécutifs distincts",
+		triples_distinct)
+	var det_a := LevelEnvironment.new()
+	det_a.setup(levels.load_level(42))
+	var det_b := LevelEnvironment.new()
+	det_b.setup(levels.load_level(42))
+	_check("environnements : attribution déterministe",
+		det_a.kind == det_b.kind
+		and det_a.kind == LevelEnvironment.kind_for_level(42)
+		and LevelEnvironment.kind_for_level(3) == LevelEnvironment.Kind.ASTEROIDS
+		and LevelEnvironment.kind_for_level(4) == LevelEnvironment.Kind.TURBULENCE
+		and LevelEnvironment.kind_for_level(5) == LevelEnvironment.Kind.GRAVITY
+		and LevelEnvironment.kind_for_level(6) == LevelEnvironment.Kind.ASTEROIDS)
+
+	# Isolation : Faille et tests de boss gardent l'environnement neutre.
+	var farm_controller := GameController.new()
+	_controllers.append(farm_controller)
+	_check("environnements : Faille chargée",
+		farm_controller.setup_farm(_default_state(), 999))
+	_check("environnements : Faille neutre",
+		farm_controller.level_environment.kind == LevelEnvironment.Kind.NONE
+		and farm_controller.level_environment.kind_name == "none")
+	var disabled_controller := GameController.new()
+	disabled_controller.environments_enabled = false
+	_controllers.append(disabled_controller)
+	_check("environnements : désactivation pour les tests de boss",
+		disabled_controller.setup(_default_state(), 5)
+		and disabled_controller.level_environment.kind == LevelEnvironment.Kind.NONE)
+	var far_environment := LevelEnvironment.new()
+	far_environment.setup(levels.load_level(127))
+	var near_environment := LevelEnvironment.new()
+	near_environment.setup(levels.load_level(3))
+	_check("environnements : intensité bornée et croissante",
+		near_environment.intensity >= LevelEnvironment.INTENSITY_MIN
+		and near_environment.intensity <= LevelEnvironment.INTENSITY_MAX
+		and far_environment.intensity > near_environment.intensity
+		and far_environment.intensity <= LevelEnvironment.INTENSITY_MAX,
+		"%.2f -> %.2f" % [near_environment.intensity,
+			far_environment.intensity])
+
+	# Astéroïdes : annonce, entrée, plafond, impact, tir et tir ennemi.
+	var rock_controller := _controller(_default_state(), 3)
+	var rocks := rock_controller.level_environment
+	var env_camera := Vector2(40.0, 400.0)
+	_check("astéroïdes : niveau 3 configuré",
+		rocks.kind == LevelEnvironment.Kind.ASTEROIDS
+		and rocks.kind_name == "asteroids"
+		and rocks.asteroid_phase == "wait")
+	var telegraph_steps := 0
+	var rock_callback := Callable(rock_controller, "damage_ship_module")
+	while rocks.asteroid_phase == "wait" and telegraph_steps < 1000:
+		rocks.update(rock_controller.ship, env_camera, rock_callback)
+		telegraph_steps += 1
+	var telegraph_lane := float(rocks.asteroid_telegraph.get("lane_y", 0.0))
+	var telegraph_direction := float(rocks.asteroid_telegraph.get("direction", 0.0))
+	var expected_wave := int(rocks.asteroid_telegraph.get("count", 0))
+	_check("astéroïdes : vague annoncée avant l'entrée",
+		rocks.asteroid_phase == "telegraph"
+		and telegraph_steps == LevelEnvironment.ASTEROID_FIRST_DELAY
+		and expected_wave >= 1
+		and telegraph_lane > env_camera.y and telegraph_lane < env_camera.y + 480.0,
+		"%d pas, couloir %.0f" % [telegraph_steps, telegraph_lane])
+	var entry_steps := 0
+	while rocks.asteroids.is_empty() and entry_steps < 300:
+		rocks.update(rock_controller.ship, env_camera, rock_callback)
+		entry_steps += 1
+	var entry_ok := rocks.asteroids.size() == expected_wave and not rocks.asteroids.is_empty()
+	for value in rocks.asteroids:
+		var rock := value as Dictionary
+		if absf((rock["position"] as Vector2).y - telegraph_lane) > 60.0:
+			entry_ok = false
+		if signf((rock["velocity"] as Vector2).x) != signf(telegraph_direction):
+			entry_ok = false
+	_check("astéroïdes : entrée par le bord annoncé",
+		entry_ok and entry_steps == LevelEnvironment.ASTEROID_TELEGRAPH,
+		"%d pas, %d rochers" % [entry_steps, rocks.asteroids.size()])
+	_check("astéroïdes : télégraphe retiré après l'entrée",
+		rocks.asteroid_telegraph.is_empty()
+		and rocks.asteroid_phase == "wait"
+		and rocks.asteroid_wave == 1)
+	var snapshot := rock_controller.snapshot()
+	var snapshot_env: Dictionary = snapshot.get("levelEnvironment", {}) as Dictionary
+	_check("environnements : résumé sérialisable",
+		str(snapshot_env.get("kind", "")) == "asteroids"
+		and int(snapshot_env.get("asteroidSpawned", 0)) == expected_wave)
+	var margin_env := LevelEnvironment.new()
+	margin_env.setup(levels.load_level(3))
+	margin_env.view_margin = 123.0
+	margin_env._begin_asteroid_telegraph(env_camera)
+	margin_env._spawn_asteroid_wave(env_camera)
+	var margin_ok := not margin_env.asteroids.is_empty()
+	for value in margin_env.asteroids:
+		var margin_rock := value as Dictionary
+		var screen_x := (margin_rock["position"] as Vector2).x - env_camera.x
+		var margin_radius := float(margin_rock["radius"])
+		if signf((margin_rock["velocity"] as Vector2).x) > 0.0:
+			margin_ok = margin_ok and screen_x <= -123.0 - margin_radius \
+				- LevelEnvironment.ASTEROID_EDGE_MARGIN + 0.01
+		else:
+			margin_ok = margin_ok and screen_x >= 820.0 + 123.0 + margin_radius \
+				+ LevelEnvironment.ASTEROID_EDGE_MARGIN - 0.01
+	_check("astéroïdes : départ hors du cadre visible 20:9", margin_ok)
+	var cap_env := LevelEnvironment.new()
+	cap_env.setup(levels.load_level(3))
+	for _index in range(12):
+		cap_env._begin_asteroid_telegraph(env_camera)
+		cap_env._spawn_asteroid_wave(env_camera)
+	_check("astéroïdes : plafond mobile de 8 rochers",
+		cap_env.asteroids.size() == LevelEnvironment.MAX_ASTEROIDS
+		and LevelEnvironment.MAX_ASTEROIDS <= 8,
+		str(cap_env.asteroids.size()))
+	var impact_env := LevelEnvironment.new()
+	impact_env.setup(levels.load_level(3))
+	impact_env._begin_asteroid_telegraph(env_camera)
+	impact_env._spawn_asteroid_wave(env_camera)
+	impact_env.asteroids.resize(1)
+	var impact_ship := _controller(_default_state(), 0).ship
+	var impact_module: GameShipModule = null
+	for value in impact_ship.modules:
+		var module := value as GameShipModule
+		if module != null and module.alive:
+			impact_module = module
+			break
+	var impact_ok := false
+	var module_hp_before := 0
+	if impact_module != null:
+		module_hp_before = impact_module.hp
+		var impact_rock := impact_env.asteroids[0] as Dictionary
+		impact_rock["position"] = impact_module.position
+		impact_rock["velocity"] = Vector2.ZERO
+		impact_env.update(impact_ship, env_camera,
+			Callable(_controllers[_controllers.size() - 1], "damage_ship_module"))
+		impact_ok = impact_module.hp < module_hp_before \
+			and impact_env.asteroid_hits == 1 \
+			and impact_env.asteroids.is_empty() \
+			and impact_env.events.size() == 1
+	_check("astéroïdes : impact retire des PV au module", impact_ok,
+		"%d -> %d" % [module_hp_before,
+			impact_module.hp if impact_module != null else 0])
+	var shot_env := LevelEnvironment.new()
+	shot_env.setup(levels.load_level(3))
+	shot_env._begin_asteroid_telegraph(env_camera)
+	shot_env._spawn_asteroid_wave(env_camera)
+	shot_env.asteroids.resize(1)
+	var shot_rock := shot_env.asteroids[0] as Dictionary
+	shot_rock["hp"] = 1
+	var shot_position := shot_rock["position"] as Vector2
+	var shot_system := ProjectileSystem.new()
+	var shot_bullet := shot_system.spawn_test_bullet(shot_position - Vector2(10, 0),
+		0.0, 4, 0, null)
+	shot_bullet.previous_position = shot_position - Vector2(8, 0)
+	shot_bullet.position = shot_position
+	var shot_effects: Array = []
+	shot_env.resolve_projectile_hits(shot_system, shot_effects)
+	_check("astéroïdes : un tir allié détruit le rocher",
+		shot_env.asteroid_shots == 1 and shot_env.asteroid_destroyed == 1
+		and shot_env.asteroids.is_empty() and shot_bullet.finished
+		and shot_effects.size() == 1)
+	var shot_env_enemy := LevelEnvironment.new()
+	shot_env_enemy.setup(levels.load_level(3))
+	shot_env_enemy._begin_asteroid_telegraph(env_camera)
+	shot_env_enemy._spawn_asteroid_wave(env_camera)
+	shot_env_enemy.asteroids.resize(1)
+	var enemy_rock := shot_env_enemy.asteroids[0] as Dictionary
+	var enemy_rock_position := enemy_rock["position"] as Vector2
+	var enemy_system := ProjectileSystem.new()
+	var enemy_bullet := enemy_system.spawn_enemy_projectile(enemy_rock_position,
+		0.0, 1, 0, null)
+	enemy_bullet.previous_position = enemy_rock_position - Vector2(6, 0)
+	enemy_bullet.position = enemy_rock_position
+	shot_env_enemy.resolve_projectile_hits(enemy_system, [])
+	_check("astéroïdes : les tirs ennemis traversent",
+		shot_env_enemy.asteroids.size() == 1 and not enemy_bullet.finished
+		and shot_env_enemy.asteroid_destroyed == 0)
+
+	# Turbulence : calme, annonce sans poussée, rafale le long du vent.
+	var wind_controller := _controller(_default_state(), 4)
+	var wind := wind_controller.level_environment
+	_check("turbulence : niveau 4 configuré",
+		wind.kind == LevelEnvironment.Kind.TURBULENCE
+		and wind.kind_name == "turbulence"
+		and wind.turbulence_phase == "calm")
+	var wind_ship := wind_controller.ship
+	wind_ship.velocity = Vector2.ZERO
+	wind.apply_forces(wind_ship)
+	_check("turbulence : calme sans force",
+		wind_ship.velocity == Vector2.ZERO and not wind.turbulence_forced)
+	var wind_steps := 0
+	var wind_callback := Callable(wind_controller, "damage_ship_module")
+	while wind.turbulence_phase == "calm" and wind_steps < 600:
+		wind.update(wind_ship, env_camera, wind_callback)
+		wind_steps += 1
+	var warned_direction := wind.turbulence_direction
+	_check("turbulence : rafale annoncée avant de pousser",
+		wind.turbulence_phase == "warning"
+		and wind_steps == LevelEnvironment.TURBULENCE_FIRST_CALM
+		and warned_direction.length() > 0.99)
+	wind_ship.velocity = Vector2.ZERO
+	wind.apply_forces(wind_ship)
+	_check("turbulence : annonce sans poussée",
+		wind_ship.velocity == Vector2.ZERO and not wind.turbulence_forced)
+	var warning_steps := 0
+	while wind.turbulence_phase == "warning" and warning_steps < 300:
+		wind.update(wind_ship, env_camera, wind_callback)
+		warning_steps += 1
+	_check("turbulence : rafale trois secondes après l'annonce",
+		wind.turbulence_phase == "gust"
+		and warning_steps == LevelEnvironment.TURBULENCE_TELEGRAPH
+		and wind.turbulence_direction.is_equal_approx(warned_direction)
+		and wind.turbulence_cycles == 1)
+	wind_ship.velocity = Vector2.ZERO
+	wind.apply_forces(wind_ship)
+	var expected_push := warned_direction * (LevelEnvironment.TURBULENCE_FORCE
+		* wind.intensity)
+	_check("turbulence : poussée lisible le long du vent",
+		wind.turbulence_forced and wind_ship.velocity.is_equal_approx(expected_push),
+		str(wind_ship.velocity))
+	var gust_steps := 0
+	while wind.turbulence_phase == "gust" and gust_steps < 300:
+		wind.update(wind_ship, env_camera, wind_callback)
+		gust_steps += 1
+	_check("turbulence : retour au calme",
+		wind.turbulence_phase == "calm"
+		and gust_steps == LevelEnvironment.TURBULENCE_GUST
+		and wind.turbulence_cycles == 1)
+	var wind_step_controller := _controller(_default_state(), 4)
+	wind_step_controller.set_input({})
+	_check("turbulence : compteur initial à zéro",
+		wind_step_controller.level_environment.frames == 0)
+	wind_step_controller.step()
+	_check("turbulence : le pas de jeu avance l'environnement",
+		wind_step_controller.level_environment.frames == 1)
+
+	# Gravité : deux puits alignés, attraction dans le rayon, nulle dehors.
+	var grav_controller := _controller(_default_state(), 5)
+	var grav := grav_controller.level_environment
+	_check("gravité : niveau 5 configuré",
+		grav.kind == LevelEnvironment.Kind.GRAVITY
+		and grav.kind_name == "gravity")
+	var wells_ok := grav.gravity_wells.size() == LevelEnvironment.GRAVITY_WELL_COUNT
+	for value in grav.gravity_wells:
+		var well := value as Dictionary
+		var well_position := well["position"] as Vector2
+		if absf(well_position.x - grav.world_center_x) > 0.1:
+			wells_ok = false
+		if float(well["radius"]) != LevelEnvironment.GRAVITY_RADIUS:
+			wells_ok = false
+		if well_position.y <= 0.0 or well_position.y >= grav.world_size.y:
+			wells_ok = false
+	_check("gravité : deux puits alignés dans le couloir central", wells_ok)
+	var first_well := grav.gravity_wells[0] as Dictionary
+	var well_center := first_well["position"] as Vector2
+	var grav_ship := grav_controller.ship
+	grav_ship.position = well_center + Vector2(LevelEnvironment.GRAVITY_RADIUS * 0.5, 0.0)
+	grav_ship.update_module_positions()
+	grav_ship.velocity = Vector2.ZERO
+	grav.apply_forces(grav_ship)
+	var expected_pull := (well_center - grav_ship.position).normalized() \
+		* (LevelEnvironment.GRAVITY_FORCE * grav.intensity)
+	_check("gravité : attraction constante vers le puits",
+		grav.gravity_in_field and grav.gravity_field_index == 0
+		and grav_ship.velocity.is_equal_approx(expected_pull),
+		str(grav_ship.velocity))
+	grav_ship.position = well_center \
+		+ Vector2(LevelEnvironment.GRAVITY_RADIUS + 30.0, 0.0)
+	grav_ship.velocity = Vector2.ZERO
+	grav.apply_forces(grav_ship)
+	_check("gravité : nulle hors du rayon",
+		not grav.gravity_in_field and grav_ship.velocity == Vector2.ZERO)
+	grav_ship.position = well_center
+	grav_ship.velocity = Vector2.ZERO
+	grav.apply_forces(grav_ship)
+	_check("gravité : centre du puits actif sans force nulle",
+		grav.gravity_in_field and grav.gravity_field_index == 0
+		and grav_ship.velocity == Vector2.ZERO)
+	grav_ship.position = well_center + Vector2(LevelEnvironment.GRAVITY_RADIUS * 0.5, 0.0)
+	grav_ship.update_module_positions()
+	grav_ship.velocity = Vector2.ZERO
+	grav_controller.set_input({})
+	var toward_well := (well_center - grav_ship.position).normalized()
+	grav_controller.step()
+	_check("gravité : le pas de jeu attire le vaisseau",
+		grav_controller.ship.velocity.dot(toward_well) > 0.0)
+
+	# Budget visuel mobile, HUD et libellés EN/FR/RU.
+	_check("environnements : repères visibles dans tous les profils",
+		GAME_VIEW.environment_cue_visible("low")
+		and GAME_VIEW.environment_cue_visible("medium")
+		and GAME_VIEW.environment_cue_visible("high"))
+	_check("environnements : traînées de rafale bornées",
+		GAME_VIEW.environment_streak_count("low")
+			<= GAME_VIEW.environment_streak_count("medium")
+		and GAME_VIEW.environment_streak_count("medium")
+			<= GAME_VIEW.environment_streak_count("high")
+		and GAME_VIEW.environment_streak_count("low") >= 4
+		and GAME_VIEW.environment_streak_count("low")
+			< GAME_VIEW.environment_streak_count("high")
+		and GAME_VIEW.environment_streak_count("high") <= 12)
+	var hud_env := LevelEnvironment.new()
+	hud_env.setup(levels.load_level(4))
+	var hud_keys_ok := hud_env.hud_visible() \
+		and hud_env.name_key() == "UI_ENV_TURBULENCE" \
+		and hud_env.intro_key() == "UI_ENV_INTRO_TURBULENCE" \
+		and hud_env.intro_visible() \
+		and hud_env.hud_status_key() == "UI_ENV_STATUS_CLEAR" \
+		and not hud_env.hud_alert()
+	hud_env.turbulence_phase = "warning"
+	hud_keys_ok = hud_keys_ok and hud_env.hud_alert() \
+		and hud_env.hud_status_key() == "UI_ENV_STATUS_GUST_INCOMING"
+	hud_env.turbulence_phase = "gust"
+	hud_keys_ok = hud_keys_ok and hud_env.hud_status_key() == "UI_ENV_STATUS_GUST_ACTIVE"
+	hud_env.frames = LevelEnvironment.INTRO_FRAMES
+	hud_keys_ok = hud_keys_ok and not hud_env.intro_visible()
+	var hud_rocks := LevelEnvironment.new()
+	hud_rocks.setup(levels.load_level(3))
+	hud_rocks.asteroid_phase = "wait"
+	hud_rocks.asteroids.append({"position": Vector2.ZERO})
+	hud_keys_ok = hud_keys_ok and hud_rocks.hud_alert() \
+		and hud_rocks.hud_status_key() == "UI_ENV_STATUS_ASTEROIDS_ACTIVE"
+	_check("environnements : états du bandeau HUD", hud_keys_ok)
+	var localized_keys := [
+		"UI_ENV_ASTEROIDS", "UI_ENV_TURBULENCE", "UI_ENV_GRAVITY",
+		"UI_ENV_STATUS_CLEAR", "UI_ENV_STATUS_ASTEROIDS_INCOMING",
+		"UI_ENV_STATUS_ASTEROIDS_ACTIVE",
+		"UI_ENV_STATUS_GUST_INCOMING", "UI_ENV_STATUS_GUST_ACTIVE",
+		"UI_ENV_STATUS_PULL", "UI_ENV_INTRO_ASTEROIDS",
+		"UI_ENV_INTRO_TURBULENCE", "UI_ENV_INTRO_GRAVITY",
+	]
+	var font := HangarAssets.font()
+	var labels_complete := true
+	var labels_bounded := true
+	for language in ["default", "fr", "ru"]:
+		for key_value in localized_keys:
+			var key := str(key_value)
+			var text := DataStore.get_text(key, language)
+			if text.is_empty():
+				labels_complete = false
+			var max_width := GAME_HUD_GEOMETRY.ENV_BADGE_TEXT_WIDTH
+			var font_size: int = GAME_HUD_GEOMETRY.ENV_BADGE_STATUS_SIZE
+			if key in ["UI_ENV_ASTEROIDS", "UI_ENV_TURBULENCE", "UI_ENV_GRAVITY"]:
+				font_size = GAME_HUD_GEOMETRY.ENV_BADGE_NAME_SIZE
+			elif key.begins_with("UI_ENV_INTRO_"):
+				max_width = GAME_HUD_GEOMETRY.ENV_INTRO_WIDTH
+				font_size = GAME_HUD_GEOMETRY.ENV_INTRO_MIN_SIZE
+			if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+					font_size).x > max_width + 0.01:
+				labels_bounded = false
+	_check("environnements : libellés EN/FR/RU complets", labels_complete)
+	_check("environnements : libellés bornés dans le HUD (3 langues)",
+		labels_bounded)
 	_end()
 
 
@@ -3254,28 +4582,31 @@ func _test_assets() -> void:
 	for entry in end_ok_recorder.rects:
 		if (entry["rect"] as Rect2) == panel_frame and not bool(entry["filled"]):
 			panel_border_ok = true
-	var names_below_frame: bool = panel_geom.slots.size() >= 2 \
-		and panel_frame.end.y <= (panel_geom.slots[0]["name"] as Rect2).position.y \
-		and panel_frame.end.y <= (panel_geom.slots[1]["name"] as Rect2).position.y
+	var cards_inside_frame: bool = panel_geom.slots.size() >= 2 \
+		and panel_frame.encloses(panel_geom.slots[0]["button"] as Rect2) \
+		and panel_frame.encloses(panel_geom.slots[1]["button"] as Rect2) \
+		and panel_frame.encloses(panel_geom.ok) \
+		and panel_frame == panel_geom.panel
 	_check("bouton OK et panneau de fin à coins vifs",
 		end_ok_recorder.textures == 0 and end_ok_recorder.circles == 0
 		and end_ok_recorder.arcs == 0 and end_ok_recorder.polygons.size() >= 1
 		and end_ok_recorder.strings.size() >= 5
 		and end_ok_recorder.rects.size() >= 12
-		and panel_border_ok and names_below_frame
-		and HUD_GEOMETRY.END_PANEL_FOOTER_HEIGHT <= panel_frame.size.y,
+		and panel_border_ok and cards_inside_frame
+		and HUD_GEOMETRY.WIN_END_FOOTER_HEIGHT <= panel_frame.size.y,
 		"rects %d / polygones %d / cadre %s" % [end_ok_recorder.rects.size(),
 			end_ok_recorder.polygons.size(), panel_frame])
-	# Deux récompenses : flèches et boutons restent vectoriels, les seules
-	# textures sont les aperçus de modules, dessinés sous transformation.
+	# Deux cartes d'amélioration : coches et icônes restent vectorielles, les
+	# seules textures sont les aperçus de modules, dessinés sous transformation.
 	var end_rewards_recorder := HudDrawRecorder.new()
 	GAME_HUD_SKIN._draw_end_panel(end_rewards_recorder, end_rewards_recorder,
 		win_controller, Vector2(8, 8), 0.0,
-		[{"type": 10, "level": 2}, {"type": 30, "level": 1}], "", null)
+		[{"type": 10, "level": 2}, {"type": 30, "level": 1}], "", null,
+		Vector2.ZERO, 0)
 	_check("panneau de fin à deux récompenses à coins vifs",
 		end_rewards_recorder.ui_textures == 0
 		and end_rewards_recorder.circles == 0 and end_rewards_recorder.arcs == 0
-		and end_rewards_recorder.polygons.size() >= 7
+		and end_rewards_recorder.polygons.size() >= 2
 		and end_rewards_recorder.strings.size() >= 8
 		and end_rewards_recorder.textures > 0,
 		"rects %d / polygones %d / textures UI %d / modules %d" % [
@@ -3444,65 +4775,117 @@ func _test_assets() -> void:
 		and grabber_drawn.x <= 52.0 and grabber_drawn.y <= 52.0 \
 		and grabber_drawn.y >= 48.0
 	if grabber_ok:
-		var grabber_layers_ok := true
+		var grabber_drone2 := HangarAssets.grabber_drone_art(2)
+		var grabber_drone3 := HangarAssets.grabber_drone_art(3)
+		var grabber_flame := HangarAssets.grabber_flame_art()
+		var grabber_layers_ok := grabber_drone2 != null and grabber_drone3 != null \
+			and grabber_flame != null \
+			and grabber_drone2 != grabber_drone3 \
+			and maxi(grabber_drone2.get_width(), grabber_drone2.get_height()) >= 256 \
+			and maxi(grabber_drone3.get_width(), grabber_drone3.get_height()) >= 256 \
+			and maxi(grabber_flame.get_width(), grabber_flame.get_height()) >= 256 \
+			and HangarAssets.display_size(grabber_drone2).is_equal_approx(
+				Vector2(HangarAssets.GRABBER_DRONE_TEXTURE_SIZE)) \
+			and HangarAssets.display_size(grabber_drone3).is_equal_approx(
+				Vector2(HangarAssets.GRABBER_DRONE_TEXTURE_SIZE)) \
+			and HangarAssets.grabber_claw_scale(2).is_equal_approx(Vector2.ONE) \
+			and HangarAssets.grabber_claw_scale(3).is_equal_approx(Vector2.ONE) \
+			and HangarAssets.grabber_claw_scale(1).is_equal_approx(grabber_scale * 0.5) \
+			and HangarAssets.display_size(grabber_drone2).x \
+				* HangarAssets.grabber_claw_scale(2).x >= 30.0 \
+			and not is_equal_approx(HangarAssets.grabber_flame_scale_x(0.0),
+				HangarAssets.grabber_flame_scale_x(4.0)) \
+			and not is_equal_approx(HangarAssets.grabber_flame_scale_x(0.0, 0.0),
+				HangarAssets.grabber_flame_scale_x(0.0, 0.37))
 		for level in range(1, 11):
 			var grabber_layers := HangarAssets.module_layers(
 				catalog.make_module(25, level), level)
 			var expected_grabbers := 2 if level == 3 else 1
 			var grabber_count := 0
-			for value in grabber_layers:
+			var flame_count := 0
+			var offsets := HangarAssets.grabber_claw_offsets(level)
+			for layer_index in range(grabber_layers.size()):
+				var value: Variant = grabber_layers[layer_index]
 				if typeof(value) != TYPE_DICTIONARY:
 					continue
 				var layer := value as Dictionary
+				if bool(layer.get("grabber_flame", false)) \
+						or (layer.get("texture", null) as Texture2D) == grabber_flame:
+					# Aucune flamme statique : un drone au repos n'a pas de
+					# flamme dans le hangar, la boutique, l'atelier ni le lab.
+					flame_count += 1
+					continue
 				if not bool(layer.get("grabber", false)):
 					continue
 				grabber_count += 1
 				# Seul le niveau 1 porte la pince fournie, réduite de moitié.
-				# Aucune couche ne porte de rotation propre : `MODULE_ART_ROTATION`
-				# s'applique à toutes, sinon la pince du niveau 1 s'ouvrait à 90°
-				# du module. Les niveaux 2-3 gardent le drone d'origine
-				# (animation 107) et les niveaux 4-10 leur aimant fourni.
+				# Les niveaux 2-3 portent leurs drones HD (un au niveau 2, deux
+				# au niveau 3), les niveaux 4-10 leur aimant fourni.
 				var level_art: Texture2D = grabber_closed
 				var level_scale: Vector2 = grabber_scale
 				var level_rotation := 0.0
 				if level == 1:
 					level_scale = grabber_scale * 0.5
 				elif level == 2 or level == 3:
-					level_art = HangarAssets.texture(107, 0)
+					level_art = HangarAssets.grabber_drone_art(level)
 					level_scale = Vector2.ONE
 					level_rotation = 0.0
 				else:
 					level_art = HangarAssets.magnet_art(level)
 					level_scale = HangarAssets.magnet_draw_scale(level)
 					level_rotation = 0.0
+				var slot_offset := Vector2.ZERO
+				var slot_value := int(layer.get("grabber_slot", -1))
+				if slot_value >= 0 and slot_value < offsets.size():
+					slot_offset = offsets[slot_value] as Vector2
 				grabber_layers_ok = grabber_layers_ok \
 					and (layer.get("texture", null) as Texture2D) == level_art \
 					and (layer.get("scale", Vector2.ONE) as Vector2).is_equal_approx(
 						level_scale) \
+					and (layer.get("offset", Vector2.ZERO) as Vector2).is_equal_approx(
+						slot_offset) \
 					and is_equal_approx(float(layer.get("rotation", 0.0)),
 						level_rotation)
 			grabber_layers_ok = grabber_layers_ok \
 				and grabber_count == expected_grabbers \
-				and HangarAssets.grabber_claw_offsets(level).size() == expected_grabbers \
+				and flame_count == 0 \
+				and offsets.size() == expected_grabbers \
 				and HangarAssets.grabber_uses_wire(level) == (level == 1) \
-				and HangarAssets.grabber_extends(level) == (level <= 3)
+				and HangarAssets.grabber_extends(level) == (level <= 3) \
+				and HangarAssets.grabber_uses_drone(level) == (level == 2 or level == 3)
+			# Hangar, boutique, atelier et lab : `draw_layers` ne dessine
+			# aucune flamme, même pour les drones 2-3 au repos.
+			var rest_recorder := HudDrawRecorder.new()
+			HangarAssets.draw_layers(rest_recorder, Vector2.ZERO, grabber_layers)
+			var rest_flames := 0
+			for placement in rest_recorder.placements:
+				if (placement["texture"] as Texture2D) == grabber_flame:
+					rest_flames += 1
+			grabber_layers_ok = grabber_layers_ok and rest_flames == 0
 		grabber_ok = grabber_ok and grabber_layers_ok
 		var grabber_view: GameView = GameView.new()
 		var closed_choice: Texture2D = grabber_view.call("_grabber_claw_texture",
 			1, true)
 		var open_choice: Texture2D = grabber_view.call("_grabber_claw_texture",
 			1, false)
+		var level2_choice: Texture2D = grabber_view.call("_grabber_claw_texture",
+			2, false)
 		var level3_choice: Texture2D = grabber_view.call("_grabber_claw_texture",
 			3, true)
 		var magnet_choice: Texture2D = grabber_view.call("_grabber_claw_texture",
 			4, true)
-		# La pince fournie n'appartient qu'au niveau 1 ; le niveau 3 vole avec le
-		# drone d'origine du SWF, et l'aimant (niveau 4+) est une couche statique.
-		var drone_choice: Texture2D = HangarAssets.texture(107, 0)
+		# La pince fournie n'appartient qu'au niveau 1 ; les niveaux 2-3 volent
+		# avec leurs drones HD, et l'aimant (niveau 4+) reste fixe sur le
+		# vaisseau : une seule couche statique, jamais redessinée au bout d'une tige.
 		var grabber_mapping_ok := closed_choice == grabber_closed \
 			and open_choice == grabber_open \
-			and level3_choice == drone_choice \
-			and magnet_choice == null
+			and level2_choice == grabber_drone2 \
+			and level3_choice == grabber_drone3 \
+			and level2_choice != level3_choice \
+			and magnet_choice == null \
+			and HangarAssets.uses_magnet(4) \
+			and HangarAssets.uses_magnet(20) \
+			and not HangarAssets.grabber_extends(4)
 		grabber_view.free()
 		_check("grappins fournis : sélection ouverte/fermée en jeu",
 			grabber_mapping_ok, "")
@@ -4415,6 +5798,53 @@ func _test_hud_scaling() -> void:
 			"leaving=%s paused=%s" % [wide_screen._leaving, wide_screen._paused])
 	wide_host.queue_free()
 	await get_tree().process_frame
+	# Mobile 21:9 : largeur logique 1120, HUD ancré aux bords réels.
+	var ultra_host := Control.new()
+	ultra_host.size = Vector2(2520, 1080)
+	add_child(ultra_host)
+	var ultra_screen := GameScreen.new()
+	ultra_host.add_child(ultra_screen)
+	ultra_screen.setup({"state": ShipState.create_default(catalog), "renderMode": true})
+	ultra_screen.set_process(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var ultra_stage := ultra_screen._stage
+	var ultra_info := ultra_screen.debug_render_info()
+	var ultra_logical: Array = ultra_info["stageLogical"]
+	var ultra_scale: Array = ultra_info["stageScale"]
+	_check("mobile 21:9 : stage étendu sans étirement",
+		ultra_stage != null
+		and is_equal_approx(float(ultra_logical[0]), 2520.0 / 2.25)
+		and is_equal_approx(float(ultra_logical[1]), 480.0)
+		and is_equal_approx(float(ultra_scale[0]), float(ultra_scale[1]))
+		and is_equal_approx(float(ultra_scale[0]), 2.25),
+		"%s / %s" % [str(ultra_logical), str(ultra_scale)])
+	if ultra_stage != null:
+		var ultra_back: Rect2 = ultra_screen.ui.back_rect()
+		var ultra_frame := Rect2(ultra_stage.position + ultra_back.position * ultra_stage.scale,
+			ultra_back.size * ultra_stage.scale)
+		var ultra_screen_rect := Rect2(Vector2.ZERO, Vector2(2520, 1080))
+		_check("mobile 21:9 : bouton retour ancré au bord droit",
+			ultra_screen_rect.grow(0.01).encloses(ultra_frame)
+			and ultra_back.end.x <= float(ultra_logical[0]) - 4.0
+			and ultra_back.position.x > 820.0,
+			"%s / %s" % [ultra_back, str(ultra_logical)])
+		var ultra_ok: Rect2 = ultra_screen.ui.win_ok_rect()
+		var ultra_gutter := (float(ultra_logical[0]) - 820.0) * 0.5
+		_check("mobile 21:9 : bouton OK centré sur le panneau",
+			is_equal_approx(ultra_ok.get_center().x,
+				GameUI.WIN_OK_RECT.get_center().x + ultra_gutter),
+			str(ultra_ok))
+		var ultra_click := InputEventMouseButton.new()
+		ultra_click.button_index = MOUSE_BUTTON_LEFT
+		ultra_click.pressed = true
+		ultra_click.position = ultra_frame.get_center()
+		ultra_screen._gui_input(ultra_click)
+		_check("mobile 21:9 : clic retour réel",
+			ultra_screen._leaving and not ultra_screen._paused,
+			"leaving=%s paused=%s" % [ultra_screen._leaving, ultra_screen._paused])
+	ultra_host.queue_free()
+	await get_tree().process_frame
 	STAGE_LAYOUT.force_fill_width = false
 	_end()
 
@@ -4445,6 +5875,12 @@ func _test_world_resolution() -> void:
 		{"name": "Faille mobile 20:9", "size": Vector2(2400, 1080),
 			"farm": true, "world": Vector2i(2400, 1080), "cap": 5.0,
 			"fill": true, "logical": 2400.0 / 2.25},
+		{"name": "campagne mobile 21:9", "size": Vector2(2520, 1080),
+			"farm": false, "world": Vector2i(2520, 1080), "cap": 5.0,
+			"fill": true, "logical": 2520.0 / 2.25},
+		{"name": "Faille mobile 21:9", "size": Vector2(2520, 1080),
+			"farm": true, "world": Vector2i(2520, 1080), "cap": 5.0,
+			"fill": true, "logical": 2520.0 / 2.25},
 	]
 	for spec in specs:
 		STAGE_LAYOUT.force_fill_width = bool(spec.get("fill", false))
@@ -4551,7 +5987,14 @@ func _test_wide_panels() -> void:
 			_check("campagne 20:9 : survol carte gauche",
 				str(screen.get("_ui_hover")) == "reward:0", str(screen.get("_ui_hover")))
 			screen._begin_pointer(card_right.get_center())
-			_check("campagne 20:9 : clic carte droite validé",
+			_check("campagne 20:9 : clic carte droite sélectionne sans dépenser",
+				not bool(screen.get("_outcome_claimed"))
+				and int(screen.ui.reward_selected) == 1
+				and screen.controller.ship.source_state.pending_reward.has("crystals"),
+				"sélection %d / réclamé %s" % [int(screen.ui.reward_selected),
+					str(screen.get("_outcome_claimed"))])
+			screen._begin_pointer(screen._win_ok_rect().get_center())
+			_check("campagne 20:9 : confirmation réclame la récompense",
 				bool(screen.get("_outcome_claimed")), "récompense non réclamée")
 	host.queue_free()
 	await get_tree().process_frame
@@ -4719,7 +6162,15 @@ func _test_reward_navigation() -> void:
 	screen._gui_input(_nav_joy_button(JOY_BUTTON_A, false))
 	_check("relâchement A sans validation", not bool(screen.get("_outcome_claimed")))
 	screen._gui_input(_nav_joy_button(JOY_BUTTON_A))
-	_check("A valide la carte sélectionnée", bool(screen.get("_outcome_claimed")))
+	_check("A sélectionne la seconde carte et déplace le focus sur CONFIRMER",
+		not bool(screen.get("_outcome_claimed"))
+		and bool(screen.get("_confirm_focused"))
+		and int(screen.ui.reward_selected) == 1
+		and str(screen.get("_ui_hover")) == "confirm",
+		"focus %s / sélection %d" % [str(screen.get("_ui_hover")),
+			int(screen.ui.reward_selected)])
+	screen._gui_input(_nav_joy_button(JOY_BUTTON_A))
+	_check("A confirme la carte sélectionnée", bool(screen.get("_outcome_claimed")))
 	_check("récompense de la seconde carte créditée",
 		ProgressRules.is_unlocked(screen.controller.ship.source_state,
 			int(chosen["type"]), int(chosen["level"])))
@@ -4760,8 +6211,15 @@ func _test_reward_navigation() -> void:
 			screen._gui_input(_nav_key(KEY_ENTER, true))
 			_check("Entrée en écho ignorée", not bool(screen.get("_outcome_claimed")))
 			screen._gui_input(_nav_key(KEY_ENTER))
+			_check("Entrée sélectionne la première carte et prépare la confirmation",
+				not bool(screen.get("_outcome_claimed"))
+				and bool(screen.get("_confirm_focused"))
+				and int(screen.ui.reward_selected) == 0
+				and str(screen.get("_ui_hover")) == "confirm",
+				"focus %s" % str(screen.get("_ui_hover")))
+			screen._gui_input(_nav_key(KEY_ENTER))
 			var first: Dictionary = options_default[0]
-			_check("Entrée valide la première carte par défaut",
+			_check("Entrée confirme la première carte par défaut",
 				bool(screen.get("_outcome_claimed"))
 				and ProgressRules.is_unlocked(screen.controller.ship.source_state,
 					int(first["type"]), int(first["level"])))

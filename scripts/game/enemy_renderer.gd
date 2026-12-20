@@ -148,7 +148,7 @@ func _capture_spy(catalog: ModuleCatalog) -> void:
 	var screen := _new_screen(ShipState.create_demo(catalog))
 	_center(screen, Vector2(0, 400))
 	var camera := screen.controller.camera
-	var spy := screen.controller.enemies.spawn_spy(camera + Vector2(420, 220))
+	var spy := screen.controller.enemies.spawn_spy(camera + Vector2(570, 170))
 	spy.phase = 1
 	spy.target = screen.controller.enemies.module_targets[0]
 	spy.visual_frame = 0
@@ -163,8 +163,11 @@ func _capture_boss(catalog: ModuleCatalog, level_x: int, name: String) -> void:
 	screen.controller.debug_activate_boss()
 	screen.controller.camera = screen.controller.objective.position - Vector2(375, 40)
 	screen.controller.camera_speed = Vector2.ZERO
+	# Le panneau d'intro d'environnement masquerait le cœur : la capture
+	# montre l'état de combat établi, après l'intro.
+	screen.controller.level_environment.frames = LevelEnvironment.INTRO_FRAMES
 	screen.advance_frames(6)
-	await _capture(screen, name, "Base alien niveau %d : cœur, œufs, tourelles, blocs, parois et faisceaux" % level_x)
+	await _capture(screen, name, "Base alien niveau %d : cœur, œufs, tourelles, blocs, parois et faisceaux" % (level_x + 1))
 	_dispose(screen)
 
 
@@ -234,6 +237,7 @@ func _capture_shield_rays(catalog: ModuleCatalog) -> void:
 	screen.controller.debug_activate_objective()
 	screen.controller.camera = screen.controller.objective.position - Vector2(375, 40)
 	screen.controller.camera_speed = Vector2.ZERO
+	screen.controller.level_environment.frames = LevelEnvironment.INTRO_FRAMES
 	var boss := screen.controller.enemies.boss
 	boss._update_rays(1)
 	for ray_value in boss.rays:
@@ -241,6 +245,25 @@ func _capture_shield_rays(catalog: ModuleCatalog) -> void:
 		ray["firing"] = true
 		ray["timer"] = 160
 		ray["damageDelay"] = 0
+	# Aliens placés explicitement autour du vaisseau : la vague locale est
+	# neutralisée en capture, sans eux le cadre n'en montrerait aucun.
+	var camera := screen.controller.camera
+	var db := screen.controller.enemies.database
+	var config := screen.controller.enemies.config
+	for item in [
+		["alien_small", Vector2(150, 300)],
+		["alien_middle", Vector2(620, 300)],
+		["alien_small", Vector2(650, 150)],
+	]:
+		var kind := "middle" if str(item[0]) == "alien_middle" else "small"
+		var settings := config.settings_for(kind)
+		if settings.is_empty():
+			settings = config.settings_for("small")
+		settings["hp"] = 99
+		settings["isShoot"] = false
+		settings["isCamicadze"] = false
+		screen.controller.enemies.spawn_alien(db.get_profile(str(item[0])), settings,
+			camera + (item[1] as Vector2))
 	screen.advance_frames(40)
 	boss._update_rays(2)
 	await _capture(screen, "shield-rays", "Bouclier type 20 du vaisseau et rayons du boss, aliens et tirs")
@@ -253,9 +276,22 @@ func _capture_destruction(catalog: ModuleCatalog) -> void:
 	screen.controller.debug_activate_boss()
 	screen.controller.camera = screen.controller.objective.position - Vector2(375, 40)
 	screen.controller.camera_speed = Vector2.ZERO
-	# Capture de la séquence de destruction sans panneau de fin : on déclenche
-	# la mort du boss directement, l'état reste PLAYING pour le rendu.
+	screen.controller.level_environment.frames = LevelEnvironment.INTRO_FRAMES
+	# Capture de la séquence de destruction sans panneau de fin : le cœur est
+	# vidé, le boss passe en défaite, les parties mortes produisent leurs
+	# explosions et une explosion finale jaillit au centre. L'état reste PLAYING.
+	var objective := screen.controller.objective
+	objective.take_damage(objective.hp)
 	screen.controller.enemies.boss._defeat()
+	objective.active = false
+	screen.controller.enemies._cleanup_dead(screen.controller.state.time_frames)
+	var effects := screen.controller.projectiles.effects
+	effects.append(GameEffect.create_explosion(objective.position, 1.15))
+	for _step in range(4):
+		for effect_value in effects:
+			var effect := effect_value as GameEffect
+			if effect != null and not effect.finished:
+				effect.update()
 	await _capture(screen, "boss-destruction", "Destruction du cœur, explosions et parties détruites")
 	_dispose(screen)
 

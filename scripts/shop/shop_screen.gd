@@ -5,6 +5,15 @@ extends "res://scripts/ui/safe_area_screen.gd"
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const SHOP_GEOMETRY := preload("res://scripts/shop/shop_geometry.gd")
+## Halos très légers du fond statique : centre en fractions de la scène
+## 820×480 (rayon en fraction de la hauteur), opacité maximale basse, vitesse
+## de respiration en rad/s. La couche recopie la transformation du décor
+## (`_layout_base_view` : scène calée à gauche ou décalée de la gouttière).
+const GLOW_SPECS := [
+	{"center": Vector2(0.53, 0.36), "radius": 0.20, "color": Color(0.72, 0.52, 1.00), "alpha": 0.06, "speed": 0.36},
+	{"center": Vector2(0.76, 0.36), "radius": 0.27, "color": Color(1.00, 0.70, 0.36), "alpha": 0.08, "speed": 0.30},
+	{"center": Vector2(0.42, 0.62), "radius": 0.60, "color": Color(0.22, 0.40, 0.95), "alpha": 0.06, "speed": 0.24},
+]
 const SAVE_PATH := ShipState.PROFILE_PATH
 ## Nœuds anonymes du décor décalés au bord droit en largeur étendue :
 ## croix de fermeture, panneau du compteur de cristaux, bouton « + ».
@@ -17,6 +26,7 @@ var overlay: ShopOverlay = null
 var _frame: ColorRect = null
 var _stage: Control = null
 var _base_view: Control = null
+## Lueur d'ambiance très légère entre le décor et la boutique.
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
@@ -56,6 +66,7 @@ func _build() -> void:
 	_base_view.call("set_hidden_self_animations",
 		PackedInt32Array([SHOP_GEOMETRY.TRASH_ICON_ANIMATION]))
 	_stage.add_child(_base_view)
+	_install_backdrop_glow(GLOW_SPECS, _base_view)
 
 	overlay = ShopOverlay.new()
 	overlay.size = Vector2(App.STAGE_SIZE)
@@ -75,6 +86,7 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	_freeze_backdrop_glow(_render_mode)
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	var catalog := ModuleCatalog.new()
@@ -166,6 +178,7 @@ func set_preview_state(value: ShipState) -> void:
 	state = value
 	_render_mode = true
 	_configured = true
+	_freeze_backdrop_glow(true)
 	if overlay != null:
 		overlay.set_state(value)
 

@@ -538,6 +538,7 @@ static func _turret_part(name: String, frame: int, render_scale: float) -> Image
 ## Images HD redimensionnées une fois par échelle (corps 33/36/38, pièces
 ## d'aliens et détails de tourelle), partagées par tous les appels.
 static var _scaled_hd_cache: Dictionary = {}
+static var _scaled_hd_mutex := Mutex.new()
 
 
 static func _hd_scaled_image(hd: Image, frame: Image, render_scale: float,
@@ -546,13 +547,22 @@ static func _hd_scaled_image(hd: Image, frame: Image, render_scale: float,
 		return null
 	if is_equal_approx(render_scale, full_scale) or frame == null:
 		return hd
+	_scaled_hd_mutex.lock()
 	if _scaled_hd_cache.has(key):
-		return _scaled_hd_cache[key] as Image
+		var cached := _scaled_hd_cache[key] as Image
+		_scaled_hd_mutex.unlock()
+		return cached
+	_scaled_hd_mutex.unlock()
 	var scaled := hd.duplicate() as Image
 	scaled.resize(maxi(1, roundi(float(frame.get_width()) * render_scale)),
 		maxi(1, roundi(float(frame.get_height()) * render_scale)),
 		Image.INTERPOLATE_LANCZOS)
-	_scaled_hd_cache[key] = scaled
+	_scaled_hd_mutex.lock()
+	if _scaled_hd_cache.has(key):
+		scaled = _scaled_hd_cache[key] as Image
+	else:
+		_scaled_hd_cache[key] = scaled
+	_scaled_hd_mutex.unlock()
 	return scaled
 
 

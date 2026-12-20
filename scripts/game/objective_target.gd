@@ -15,12 +15,16 @@ const ACTIVATION_Y := 300.0
 
 var activated := false
 var activation_frame := -1
+## Multiplicateur de dégâts subis pendant une fenêtre de vulnérabilité du boss.
+## Vaut 1 hors fenêtre : les dégâts appliqués restent alors identiques.
+var damage_taken_scale := 1.0
 
 
 func setup(world_position: Vector2) -> void:
 	configure("alien_heart", world_position, HEART_BOUNDS, HEART_HP, true, false, "alien_heart")
 	activated = false
 	activation_frame = -1
+	damage_taken_scale = 1.0
 	# Le cœur n'est pas ciblable avant son réveil, comme `started != 2`.
 	active = false
 
@@ -49,11 +53,15 @@ func can_receive_damage() -> bool:
 func take_damage(amount: int) -> int:
 	if not can_receive_damage():
 		return 0
-	return super.take_damage(amount)
+	var scaled := amount
+	if amount > 0 and not is_equal_approx(damage_taken_scale, 1.0):
+		scaled = maxi(1, int(round(float(amount) * damage_taken_scale)))
+	return super.take_damage(scaled)
 
 
 func to_dict() -> Dictionary:
 	var result := super.to_dict()
 	result["activated"] = activated
 	result["activationFrame"] = activation_frame
+	result["damageTakenScale"] = damage_taken_scale
 	return result

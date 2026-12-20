@@ -3,7 +3,7 @@ extends Control
 ## Couche interactive de la scène `recordsRoom` extraite.
 ##
 ## Affiche les records locaux (score max, niveau max, etc.)
-## Bouton retour.
+## Bouton retour et historique économique consultable (panneau paginé).
 ##
 ## Découpage en trois fichiers (docs/UI-SCREEN-PATTERN.md) :
 ##   records_geometry.gd : nombres et accès au JSON
@@ -49,7 +49,8 @@ func sync_records_layout(layout: Node, hide_layout: bool = true) -> void:
 
 func apply_stage_layout(value: Vector2) -> void:
 	## Largeur logique étendue (mobile 20:9) : titre centré, lignes et note
-	## étirées en largeur, retour ancré à gauche, croix ancrée à droite.
+	## étirées en largeur, retour ancré à gauche, croix et historique ancrés à
+	## droite, panneau d'historique centré.
 	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
 	_apply_layout()
 	queue_redraw()
@@ -67,7 +68,6 @@ var state: ShipState = null
 var draw_target = null
 const NAV_STICK_DEADZONE := 0.5
 const NAV_STICK_RELEASE := 0.25
-const FOCUS_KEYS := ["back", "close"]
 
 var mouse_position := Vector2.ZERO
 var _hover_key := ""
@@ -77,6 +77,8 @@ var _focus_visible := false
 var _touch_active := false
 var _stick_axes := Vector2.ZERO
 var _stick_direction := Vector2i.ZERO
+var _history_open := false
+var _history_page := 0
 
 
 func _ready() -> void:
@@ -98,14 +100,33 @@ func _grab_initial_focus() -> void:
 		grab_focus()
 
 
+func _exit_tree() -> void:
+	if _history_open:
+		Audio.set_modal(false)
+
+
 func set_state(value: ShipState) -> void:
 	state = value
+	if _history_open and not _has_history():
+		_history_open = false
+		Audio.set_modal(false)
+		_history_page = 0
+	_history_page = clampi(_history_page, 0, maxi(0, _history_pages() - 1))
 	queue_redraw()
+
+
+func _has_history() -> bool:
+	return state != null and not state.economy_history.is_empty()
+
+
+func _history_pages() -> int:
+	return int(SKIN.history_page_count(state))
 
 
 func _draw() -> void:
 	var target = draw_target if draw_target != null else self
-	SKIN.draw(target, state, _visual_key(), stage_size, BACK_RECT, CLOSE_RECT)
+	SKIN.draw(target, state, _visual_key(), stage_size, BACK_RECT, CLOSE_RECT,
+		_history_open, _history_page)
 
 
 func _visual_key() -> String:
@@ -183,6 +204,14 @@ func _handle_key(key: InputEventKey) -> bool:
 			_confirm_focus()
 		KEY_ESCAPE:
 			_trigger_back()
+		KEY_PAGEUP:
+			if not _history_open:
+				return false
+			_turn_history_page(-1)
+		KEY_PAGEDOWN:
+			if not _history_open:
+				return false
+			_turn_history_page(1)
 		_:
 			return false
 	return true
@@ -227,14 +256,30 @@ func _handle_joypad_motion(motion: InputEventJoypadMotion) -> bool:
 	return true
 
 
+func _active_focus_keys() -> Array:
+	if _history_open:
+		var history_keys: Array = ["history_close"]
+		if _history_page > 0:
+			history_keys.append("history_prev")
+		if _history_page < _history_pages() - 1:
+			history_keys.append("history_next")
+		return history_keys
+	var keys: Array = ["back"]
+	if _has_history():
+		keys.append("history")
+	keys.append("close")
+	return keys
+
+
 func _move_focus(step: int) -> void:
 	_focus_visible = true
-	var index := FOCUS_KEYS.find(_focus_key)
+	var keys := _active_focus_keys()
+	var index := keys.find(_focus_key)
 	if index < 0:
 		index = 0
 	else:
-		index = posmod(index + step, FOCUS_KEYS.size())
-	_focus_key = str(FOCUS_KEYS[index])
+		index = posmod(index + step, keys.size())
+	_focus_key = str(keys[index])
 	_hover_key = ""
 	Audio.play_sfx(3)
 	queue_redraw()
@@ -243,12 +288,77 @@ func _move_focus(step: int) -> void:
 func _confirm_focus() -> void:
 	_focus_visible = true
 	Audio.play_sfx(2)
+	if _history_open:
+		match _focus_key:
+			"history_close":
+				_close_history()
+			"history_prev":
+				_turn_history_page(-1)
+			"history_next":
+				_turn_history_page(1)
+		queue_redraw()
+		return
+	if _focus_key == "history" and _has_history():
+		_open_history()
+		return
 	_trigger_back()
 
 
 func _trigger_back() -> void:
+	if _history_open:
+		_close_history()
+		return
 	back_requested.emit()
 	queue_redraw()
+
+
+func _open_history() -> void:
+	if not _has_history():
+		return
+	_history_open = true
+	Audio.set_modal(true)
+	_history_page = 0
+	_hover_key = ""
+	_pressed_key = ""
+	_focus_key = "history_close"
+	queue_redraw()
+
+
+func _close_history() -> void:
+	if not _history_open:
+		return
+	_history_open = false
+	Audio.set_modal(false)
+	_history_page = 0
+	_hover_key = ""
+	_pressed_key = ""
+	_focus_key = "history" if _has_history() else "back"
+	queue_redraw()
+
+
+func dismiss_history() -> bool:
+	## Ferme le panneau d'historique s'il est ouvert. Retourne vrai si le
+	## panneau a consommé le retour (l'écran reste alors sur records).
+	if not _history_open:
+		return false
+	_close_history()
+	return true
+
+
+func _turn_history_page(step: int) -> bool:
+	if not _history_open:
+		return false
+	var pages := _history_pages()
+	var target := clampi(_history_page + step, 0, pages - 1)
+	if target == _history_page:
+		return false
+	_history_page = target
+	_hover_key = ""
+	_pressed_key = ""
+	if not _active_focus_keys().has(_focus_key):
+		_focus_key = "history_prev" if _history_page > 0 else "history_close"
+	queue_redraw()
+	return true
 
 
 func _on_language_changed(_language: String) -> void:
@@ -264,11 +374,41 @@ func _update_hover(position: Vector2) -> void:
 			Audio.play_sfx(3)
 
 
+func _rect_for(key: String) -> Rect2:
+	match key:
+		"back":
+			return BACK_RECT
+		"close":
+			return CLOSE_RECT
+		"history":
+			return GEOMETRY.history_button_rect(stage_size)
+		"history_close":
+			return GEOMETRY.history_close_rect(stage_size)
+		"history_prev":
+			return GEOMETRY.history_prev_rect(stage_size)
+		"history_next":
+			return GEOMETRY.history_next_rect(stage_size)
+		"history_panel":
+			return GEOMETRY.history_panel_rect(stage_size)
+	return Rect2()
+
+
 func _key_at(position: Vector2) -> String:
+	if _history_open:
+		if _history_page > 0 and _rect_for("history_prev").has_point(position):
+			return "history_prev"
+		if _history_page < _history_pages() - 1 \
+				and _rect_for("history_next").has_point(position):
+			return "history_next"
+		if _rect_for("history_close").has_point(position):
+			return "history_close"
+		return ""
 	if CLOSE_RECT.has_point(position):
 		return "close"
 	if BACK_RECT.has_point(position):
 		return "back"
+	if _has_history() and _rect_for("history").has_point(position):
+		return "history"
 	return ""
 
 
@@ -290,6 +430,14 @@ func _end_press(position: Vector2) -> void:
 	if pressed.is_empty() or _key_at(position) != pressed:
 		return
 	match pressed:
+		"history":
+			_open_history()
+		"history_close":
+			_close_history()
+		"history_prev":
+			_turn_history_page(-1)
+		"history_next":
+			_turn_history_page(1)
 		"close", "back":
 			back_requested.emit()
 	queue_redraw()

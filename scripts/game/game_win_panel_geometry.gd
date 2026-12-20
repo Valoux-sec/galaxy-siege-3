@@ -73,7 +73,7 @@ const SLOT_RECTS := {
 ## Taille logique du stage (820 x 480) et boîte du panneau 9-slice, relevées
 ## une fois pour toutes : le dessin les retrouve à l'identique depuis le JSON.
 const STAGE_SIZE := Vector2(820, 480)
-const PANEL_RECT := Rect2(127, 72.5, 496, 315)
+const PANEL_RECT := Rect2(24, 12, 772, 456)
 
 
 static func defaults() -> Layout:
@@ -165,38 +165,38 @@ static func _has_rect(rect: Rect2) -> bool:
 ## --- Valeurs du JSON ---------------------------------------------------------
 
 static func json_defaults() -> Dictionary:
-	## Toutes les valeurs par défaut, lues dans le JSON de `gameHud`.
+	## Toutes les valeurs par défaut de la fenêtre de campagne refondue. Les
+	## marqueurs de `scenes/game_win_panel.tscn` remplacent ces valeurs en jeu.
 	var slots := []
 	for index in range(2):
 		slots.append(_slot_from_json(index))
 	return {
 		"scrim": Rect2(Vector2.ZERO, STAGE_SIZE),
 		"panel": PANEL_RECT,
-		"title": GEOMETRY.win_title_pos(),
-		"sector": Rect2(GEOMETRY.END_SECTOR_POSITION,
-			Vector2(GEOMETRY.END_SECTOR_WIDTH, 16)),
-		"lines": Rect2(GEOMETRY.END_LINES_POSITION,
-			Vector2(GEOMETRY.END_LINES_WIDTH, 100)),
-		"pick": Rect2(GEOMETRY.END_PICK_POSITION,
-			Vector2(GEOMETRY.END_PICK_WIDTH, 16)),
-		"error": Rect2(GEOMETRY.END_ERROR_POSITION,
-			Vector2(GEOMETRY.END_ERROR_WIDTH, 16)),
-		"ok": GEOMETRY.win_ok_rect(),
+		"title": Vector2(410, 44),
+		"sector": Rect2(40, 62, 740, 14),
+		"lines": Rect2(40, 92, 426, 98),
+		"pick": Rect2(478, 208, 302, 14),
+		"error": Rect2(40, 398, 740, 14),
+		"ok": GEOMETRY.WIN_END_CONFIRM_RECT,
 		"slots": slots,
 	}
 
 
+static func card_rect(index: int) -> Rect2:
+	## Carte d'amélioration entièrement tactile : deux cartes empilées dans
+	## la colonne de droite, la première seule reste en haut.
+	return Rect2(478, 218 + (index if index > 0 else 0) * 86, 302,
+		GEOMETRY.WIN_END_CARD_HEIGHT)
+
+
 static func _slot_from_json(index: int) -> Dictionary:
-	var slot: Dictionary = GEOMETRY.win_slot(index)
-	if slot.is_empty():
-		return {}
-	var button: Vector2 = slot["button"]
-	var name_x: float = button.x + GEOMETRY.WIN_NAME_OFFSET.x
+	var card := card_rect(index)
+	var module_center := card.position + Vector2(36, 40)
 	return {
-		"module": slot["module"],
-		"arrow": slot["arrow"],
-		"highlight": slot["highlight"],
-		"button": GEOMETRY.reward_btn_rect(button),
-		"name": Rect2(name_x, button.y + GEOMETRY.WIN_NAME_OFFSET.y,
-			GEOMETRY.WIN_NAME_WIDTH, 16),
+		"module": module_center,
+		"arrow": module_center,
+		"highlight": module_center,
+		"button": card,
+		"name": Rect2(card.position + Vector2(68, 6), Vector2(198, 14)),
 	}

@@ -18,6 +18,9 @@ const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
 const SCENE_VIEW := preload("res://scripts/viewer/scene_view.gd")
 const SAFE_AREA_POLL_INTERVAL := 0.5
+## Lueur d'ambiance des fonds statiques (couche séparée entre le décor de base
+## et l'interface) : voir `scripts/menu/background_glow.gd`.
+const BACKDROP_GLOW := preload("res://scripts/menu/background_glow.gd")
 
 var _safe_area_poll := 0.0
 var _last_safe_area := Rect2i()
@@ -30,6 +33,11 @@ var _folded_overlay: Control = null
 var _background_view: Control = null
 ## Rectangle local forcé par les tests de repli Android (vide en jeu).
 var _forced_safe_local := Rect2()
+## Lueur des fonds statiques : couche au-dessus de la vue de base, halos
+## exprimés en fractions de la scène 820×480 (recalés sur le décor à chaque
+## `_layout_base_view`).
+var _backdrop_glow: Control = null
+var _backdrop_glow_specs: Array = []
 
 
 func _layout_stage() -> void:
@@ -108,8 +116,66 @@ func _layout_extended_stage(stage: Control, overlay_control: Control,
 	return logical
 
 
+func _install_backdrop_glow(specs: Array, base_view: Control) -> void:
+	## Installe la couche de lueurs juste au-dessus du décor de base (sous
+	## l'interface) et mémorise ses halos, exprimés en fractions de la scène
+	## 820×480. Ne fait rien dans l'éditeur (`craft` est `@tool`).
+	if Engine.is_editor_hint() or base_view == null:
+		return
+	var host := base_view.get_parent()
+	if host == null:
+		return
+	_backdrop_glow_specs = specs.duplicate(true)
+	_backdrop_glow = BACKDROP_GLOW.new()
+	_backdrop_glow.name = "BackdropGlow"
+	_backdrop_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop_glow.size = Vector2(App.STAGE_SIZE)
+	host.add_child(_backdrop_glow)
+	host.move_child(_backdrop_glow, base_view.get_index() + 1)
+	## Couche dimensionnée explicitement (pas d'ancrage plein cadre) : sa taille
+	## et sa position suivent celles de la vue de base.
+	_backdrop_glow.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_backdrop_glow.size = Vector2(App.STAGE_SIZE)
+	_backdrop_glow.call("set_glows", _backdrop_glow_specs)
+
+
+func _layout_backdrop_glow(base_view: Control, base_logical: Vector2,
+		shift_x: float, stretch_backdrop: bool = false) -> void:
+	## Aligne la couche de lueurs sur le contenu du décor : même transformation
+	## que la vue de base (zone sûre Android repliée) et centres ramenés de la
+	## scène 820×480 vers la largeur logique, décalage du décor compris
+	## (gouttière 20:9 sur `winroom`, bords fixes ailleurs). En 16:9, rien ne
+	## bouge.
+	if _backdrop_glow == null or base_view == null or base_logical.x <= 0.0:
+		return
+	_backdrop_glow.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_backdrop_glow.position = base_view.position
+	_backdrop_glow.scale = base_view.scale
+	_backdrop_glow.size = base_logical
+	var width := maxf(base_logical.x, 1.0)
+	var specs: Array = []
+	for raw in _backdrop_glow_specs:
+		var spec: Dictionary = (raw as Dictionary).duplicate()
+		var center: Vector2 = spec.get("center", Vector2.ZERO)
+		if stretch_backdrop:
+			## Décor étiré sur toute la largeur logique : les fractions restent
+			## des fractions de la largeur étirée.
+			spec["center"] = Vector2(center.x, center.y)
+		else:
+			spec["center"] = Vector2(
+				(center.x * App.STAGE_SIZE.x + shift_x) / width, center.y)
+		specs.append(spec)
+	_backdrop_glow.call("set_glows", specs)
+
+
+func _freeze_backdrop_glow(render_mode: bool) -> void:
+	## Gèle (ou relance) la respiration des lueurs selon le mode rendu.
+	if _backdrop_glow != null:
+		_backdrop_glow.call("set_render_mode", render_mode)
+
+
 func _layout_base_view(base_view: Control, logical: Vector2,
-		shift_x: float = 0.0, shifts: Dictionary = {}) -> void:
+		shift_x: float = 0.0, shifts: Dictionary = {}, stretch_backdrop: bool = false) -> void:
 	## Étend le décor de base à la largeur logique et applique ses décalages
 	## ciblés (gouttière centrale, bord droit, colonnes). Quand l'overlay est
 	## replié dans la zone sûre Android, la base reçoit exactement la même
@@ -135,6 +201,7 @@ func _layout_base_view(base_view: Control, logical: Vector2,
 		base_view.call("set_stage_layout", base_logical, shift_x)
 	if base_view.has_method("set_node_shifts"):
 		base_view.call("set_node_shifts", shifts)
+	_layout_backdrop_glow(base_view, base_logical, shift_x, stretch_backdrop)
 
 
 func _ensure_background_view(base_view: Control, logical: Vector2) -> void:

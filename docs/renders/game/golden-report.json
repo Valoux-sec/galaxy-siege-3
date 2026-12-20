@@ -34,6 +34,12 @@
       "totalPixels": 393600,
       "ok": true
     },
+    "grabber-magnet-level4": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
     "hud-1280x720": {
       "diff": 0.0,
       "changedPixels": 0,
@@ -77,14 +83,14 @@
       "ok": true
     },
     "level1-combat": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000370934959349593,
+      "changedPixels": 146,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-flight": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.000182926829268293,
+      "changedPixels": 72,
       "totalPixels": 393600,
       "ok": true
     },
@@ -124,15 +130,21 @@
       "totalPixels": 393600,
       "ok": true
     },
-    "victory-single": {
+    "victory-boss": {
       "diff": 0.0,
       "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
     },
+    "victory-single": {
+      "diff": 0.00135162601626016,
+      "changedPixels": 532,
+      "totalPixels": 393600,
+      "ok": true
+    },
     "weapon-laser": {
-      "diff": 0.0,
-      "changedPixels": 0,
+      "diff": 0.00139989837398374,
+      "changedPixels": 551,
       "totalPixels": 393600,
       "ok": true
     },

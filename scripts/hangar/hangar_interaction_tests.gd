@@ -12,6 +12,7 @@ const ANDROID_SAFE_AREA := preload("res://scripts/ui/android_safe_area.gd")
 const CONTAINER_POPUP := preload("res://scripts/hangar/container_popup.gd")
 const UX_TEXTS := preload("res://scripts/ux/ux_texts.gd")
 const SHIP_STATS := preload("res://scripts/ship/ship_stats.gd")
+const SHIP_CONFIGS := preload("res://scripts/ship/ship_configs.gd")
 
 var _overlay: HangarOverlay
 var _state: ShipState
@@ -568,6 +569,45 @@ func _run() -> void:
 		"%s / %s" % [responsive_overlay.get("_cell") if responsive_overlay != null else -1,
 			responsive_stage.size if responsive_stage != null else Vector2.ZERO])
 	responsive_host.queue_free()
+	await get_tree().process_frame
+	# Mobile 21:9 (2520 x 1080) : même cadrage étendu, largeur logique 1120.
+	var ultra_host := Control.new()
+	ultra_host.size = Vector2(2520, 1080)
+	add_child(ultra_host)
+	var ultra_screen: Control = HANGAR_SCREEN.new()
+	ultra_screen.size = Vector2(2520, 1080)
+	ultra_host.add_child(ultra_screen)
+	await get_tree().process_frame
+	var ultra_stage := ultra_screen.get("_stage") as Control
+	var ultra_overlay := ultra_screen.get("overlay") as HangarOverlay
+	_check("téléphone 21:9 : le hangar remplit la largeur sans étirement",
+		ultra_stage != null and ultra_overlay != null
+		and is_equal_approx(ultra_stage.size.x, 2520.0 / 2.25)
+		and is_equal_approx(ultra_stage.size.y, 480.0)
+		and ultra_stage.scale.is_equal_approx(Vector2(2.25, 2.25)),
+		"%s / %s" % [ultra_stage.size if ultra_stage != null else Vector2.ZERO,
+			ultra_stage.scale if ultra_stage != null else Vector2.ZERO])
+	if ultra_overlay != null and ultra_stage != null:
+		var ultra_rect := Rect2(Vector2.ZERO, ultra_stage.size)
+		var ultra_visual := ultra_overlay.ship_visual_rect()
+		var ultra_launch: Rect2 = ultra_overlay.get("_launch_rect")
+		var ultra_shop: Rect2 = ultra_overlay.get("_shop_rect")
+		var ultra_planet: Rect2 = ultra_overlay.get("_top_planet_rect")
+		_check("téléphone 21:9 : vaisseau agrandi, dans le cadre et dégagé du HUD",
+			float(ultra_overlay.get("_cell")) > HangarOverlay.CELL * 1.1
+			and ultra_rect.encloses(ultra_visual)
+			and not ultra_visual.intersects(ultra_launch)
+			and not ultra_visual.intersects(ultra_shop)
+			and not ultra_visual.intersects(ultra_planet),
+			"%s" % ultra_visual)
+		_check("téléphone 21:9 : commandes et planète ancrées aux bords réels",
+			is_equal_approx(ultra_launch.end.x, ultra_stage.size.x - 18.0)
+			and is_equal_approx(ultra_shop.position.x,
+				HangarOverlay.SHOP_RECT.position.x + (ultra_stage.size.x - 820.0))
+			and is_equal_approx(ultra_planet.end.x, ultra_stage.size.x - 10.0),
+			"%s / %s / %s" % [ultra_launch, ultra_shop, ultra_planet])
+	ultra_host.queue_free()
+	await get_tree().process_frame
 
 	_start("zones sûres Android du hangar")
 	var guard_1080 := roundf(1080.0 * ANDROID_SAFE_AREA.CORNER_GUARD_RATIO)
@@ -1319,7 +1359,17 @@ func _run() -> void:
 				touch.pressed = true
 				touch.position = stage.get_global_transform_with_canvas() * GameUI.reward_button_rect(1, 2).get_center()
 				get_viewport().push_input(touch, true)
-				_check("seconde récompense validée", bool(game.get("_outcome_claimed")))
+				_check("seconde récompense sélectionnée sans dépense",
+					not bool(game.get("_outcome_claimed"))
+					and int(game.ui.reward_selected) == 1,
+					"sélection %d / réclamé %s" % [int(game.ui.reward_selected),
+						str(game.get("_outcome_claimed"))])
+				var confirm := InputEventScreenTouch.new()
+				confirm.pressed = true
+				confirm.position = stage.get_global_transform_with_canvas() * GameUI.WIN_OK_RECT.get_center()
+				get_viewport().push_input(confirm, true)
+				_check("confirmation valide la seconde récompense",
+					bool(game.get("_outcome_claimed")))
 				# LevelCongrats ne fait qu'unlockModule : le module reste à acheter.
 				_check("aucun module offert par la victoire",
 					profile.get_store_modules().size() == before)
@@ -1504,10 +1554,32 @@ func _run() -> void:
 	var ok_center := CraftOverlay.ok_rect().get_center()
 	craft.call("_begin_press", ok_center)
 	craft.call("_end_press", ok_center)
+	_check("fabrication : confirmation demandée avant débit",
+		craft.confirm_open() and _state.get_store_modules().size() == store_before
+		and _state.crystals_r == 2 and _state.crystals_g == 2 and _state.crystals_b == 2)
+	var craft_no: Vector2 = craft.confirm_no_rect().get_center()
+	craft.call("_begin_press", craft_no)
+	craft.call("_end_press", craft_no)
+	_check("fabrication : annulation sans débit",
+		not craft.confirm_open() and _state.get_store_modules().size() == store_before
+		and craft.red == 1 and craft.green == 1 and craft.blue == 1)
+	craft.call("_begin_press", ok_center)
+	craft.call("_end_press", ok_center)
+	_check("fabrication : confirmation réouverte", craft.confirm_open())
+	var craft_yes: Vector2 = craft.confirm_yes_rect().get_center()
+	craft.call("_begin_press", craft_yes)
+	craft.call("_end_press", craft_yes)
 	var crafted_module: ShipModule = _state.get_store_modules().back()
 	_check("module type 50 dans le stock",
-		_state.get_store_modules().size() == store_before + 1
+		not craft.confirm_open()
+		and _state.get_store_modules().size() == store_before + 1
 		and crafted_module.type_id == 50 and crafted_module.level == 1)
+	_check("fabrication : éclats de réussite actifs",
+		float(craft.get("_craft_fx_timer")) > 0.0)
+	craft.call("_process", 0.1)
+	_check("fabrication : éclats décroissants",
+		float(craft.get("_craft_fx_timer")) < 0.5
+		and float(craft.get("_craft_fx_timer")) > 0.0)
 	_check("cristaux débités", _state.crystals_r == 1 and _state.crystals_g == 1
 		and _state.crystals_b == 1)
 	_check("répartition remise à zéro", craft.red == 0 and craft.green == 0
@@ -2624,8 +2696,8 @@ func _run() -> void:
 	var upgrade_four := level_state.upgrade_ship()
 	_check("bouton + : vaisseau niveau 4", bool(upgrade_four.get("ok", false))
 		and level_state.ship_level == 4, str(upgrade_four))
-	_check("coût du niveau 4 débité", int(upgrade_four.get("cost", 0)) == 230
-		and level_state.crystals == 550, str(level_state.crystals))
+	_check("coût du niveau 4 débité", int(upgrade_four.get("cost", 0)) == 200
+		and level_state.crystals == 580, str(level_state.crystals))
 	var all_level_four := true
 	for value in level_state.get_ship_modules():
 		var installed := value as ShipModule
@@ -2657,8 +2729,8 @@ func _run() -> void:
 	var upgrade_five := level_state.upgrade_ship()
 	_check("bouton + : vaisseau niveau 5", bool(upgrade_five.get("ok", false))
 		and level_state.ship_level == 5, str(upgrade_five))
-	_check("coût du niveau 5 débité", int(upgrade_five.get("cost", 0)) == 340
-		and level_state.crystals == 210, str(level_state.crystals))
+	_check("coût du niveau 5 débité", int(upgrade_five.get("cost", 0)) == 270
+		and level_state.crystals == 310, str(level_state.crystals))
 	_check("module rattrapé : niveau et PV conservés",
 		level_five.level == 5 and int(level_five.stat("HP", 0)) == high_hp_four)
 	var all_level_five := true
@@ -2678,8 +2750,8 @@ func _run() -> void:
 		if int(pair[0]) == 10 and int(pair[1]) >= 10:
 			level_ten_unlocked = true
 	_check("voie alternative : niveau 10 non débloqué", not level_ten_unlocked)
-	high_state.crystals = 5250
-	var high_costs := [80, 140, 230, 340, 480, 650, 850, 1080, 1400]
+	high_state.crystals = 3800
+	var high_costs := [80, 140, 200, 270, 360, 470, 600, 750, 930]
 	var high_walk_ok := true
 	var high_spent := 0
 	for index in range(high_costs.size()):
@@ -2688,10 +2760,10 @@ func _run() -> void:
 		if not bool(high_result.get("ok", false)) \
 				or high_state.ship_level != index + 2 \
 				or int(high_result.get("cost", 0)) != high_costs[index] \
-				or high_state.crystals != 5250 - high_spent:
+				or high_state.crystals != 3800 - high_spent:
 			high_walk_ok = false
 	_check("paliers 2 à 10 : coûts exacts", high_walk_ok, str(high_state.crystals))
-	_check("paliers 2 à 10 : total 5 250", high_state.ship_level == 10
+	_check("paliers 2 à 10 : total 3 800", high_state.ship_level == 10
 		and high_state.crystals == 0
 		and not bool(high_state.ship_upgrade_preview().get("ok", false)))
 	_check("voie alternative : module niveau 1 conservé au niveau vaisseau 10",
@@ -2716,7 +2788,7 @@ func _run() -> void:
 	top_label_overlay.size = Vector2(App.STAGE_SIZE)
 	add_child(top_label_overlay)
 	top_label_overlay.set_state(top_label_state, "")
-	_check("bouton : coût haut affiché", top_label_overlay.ship_upgrade_label() == "+1400",
+	_check("bouton : coût haut affiché", top_label_overlay.ship_upgrade_label() == "+930",
 		top_label_overlay.ship_upgrade_label())
 	top_label_overlay.free()
 	level_state.remove_to_store(level_five.id)
@@ -2736,7 +2808,7 @@ func _run() -> void:
 	var spare_copy := roundtrip.get_module(spare_laser.id)
 	_check("prix payé conservé après sauvegarde",
 		spare_copy != null and spare_copy.level == 1 and spare_copy.paid_price == 5
-		and roundtrip.ship_level == 5 and roundtrip.crystals == 210,
+		and roundtrip.ship_level == 5 and roundtrip.crystals == 310,
 		str(spare_copy.paid_price if spare_copy != null else -1))
 	var level_hp_grows := true
 	for type_id in catalog.type_order:
@@ -2778,7 +2850,7 @@ func _run() -> void:
 	_check("châssis de base distinct entre niveaux 1 et 2",
 		frozen_chassis_one != null and frozen_chassis_two != null
 		and frozen_chassis_one != frozen_chassis_two)
-	frozen.crystals = 5250
+	frozen.crystals = 3800
 	var frozen_stable := true
 	for _index in range(9):
 		var result := frozen.upgrade_ship()
@@ -3050,6 +3122,241 @@ func _run() -> void:
 	_check("bouton atelier avec quatre ingénieurs",
 		spy.panel_rects.has(HangarOverlay.LAB_RECT), str(spy.panel_rects))
 	spy.queue_free()
+
+	_start("CONFIGS : sauvegarde, chargement et comparaison")
+	var config_state := ShipState.create_default(catalog)
+	var config_overlay := HangarOverlay.new()
+	config_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(config_overlay)
+	config_overlay.set_state(config_state, "")
+	var config_changes := [0]
+	config_overlay.state_changed.connect(func() -> void: config_changes[0] = int(config_changes[0]) + 1)
+	var open_point: Vector2 = (config_overlay.call("config_button_rect") as Rect2).get_center()
+	config_overlay.call("_begin_press", open_point)
+	config_overlay.call("_end_press", open_point)
+	_check("clic sur CONFIGS ouvre le panneau", bool(config_overlay.call("configs_open")))
+	_check("panneau CONFIGS sans sauvegarde d'état", int(config_changes[0]) == 0)
+	var cancel_save: Vector2 = (config_overlay.call("config_action_rect", 2, "save") as Rect2).get_center()
+	config_overlay.call("_begin_press", cancel_save)
+	config_overlay.call("_cancel_drag")
+	config_overlay.call("_end_press", cancel_save)
+	_check("appui CONFIGS annulé ne sauvegarde rien",
+		SHIP_CONFIGS.is_empty_slot(config_state, 2) and int(config_changes[0]) == 0)
+	var config_launches := [0]
+	config_overlay.launch_requested.connect(func() -> void: config_launches[0] = int(config_launches[0]) + 1)
+	var ship_before_modal: ShipModule = config_state.get_ship_modules()[0]
+	config_overlay.set("selected_id", ship_before_modal.id)
+	config_overlay.set("_focus_key", "launch")
+	config_overlay.set("_focus_visible", true)
+	var config_joy_a := InputEventJoypadButton.new()
+	config_joy_a.button_index = JOY_BUTTON_A
+	config_joy_a.pressed = true
+	var config_joy_x := InputEventJoypadButton.new()
+	config_joy_x.button_index = JOY_BUTTON_X
+	config_joy_x.pressed = true
+	var config_joy_motion := InputEventJoypadMotion.new()
+	config_joy_motion.axis = JOY_AXIS_LEFT_X
+	config_joy_motion.axis_value = 1.0
+	var consumed_a: bool = config_overlay.call("_handle_joy_button", config_joy_a)
+	var consumed_x: bool = config_overlay.call("_handle_joy_button", config_joy_x)
+	var consumed_motion: bool = config_overlay.call("_handle_joy_motion", config_joy_motion)
+	_check("manette bloquée derrière le panneau CONFIGS",
+		consumed_a and consumed_x and consumed_motion and int(config_launches[0]) == 0
+		and config_state.get_module(ship_before_modal.id).location == "ship"
+		and bool(config_overlay.call("configs_open")))
+	config_overlay.set("selected_id", "")
+	var save_zero: Vector2 = (config_overlay.call("config_action_rect", 0, "save") as Rect2).get_center()
+	config_overlay.call("_begin_press", save_zero)
+	config_overlay.call("_end_press", save_zero)
+	_check("sauvegarde du slot 0 depuis le panneau",
+		not SHIP_CONFIGS.is_empty_slot(config_state, 0) and int(config_changes[0]) == 1
+		and SHIP_CONFIGS.stored_name(config_state, 0).is_empty()
+		and SHIP_CONFIGS.slot_name(config_state, 0) == SHIP_CONFIGS.default_name(0),
+		str(config_state.ship_configs[0]))
+	var config_rifle := _store_module_in(config_state, 10)
+	var placed_config := config_state.place_from_store(config_rifle.id, Vector2i(3, 2)) if config_rifle != null else {}
+	_check("module ajouté pour la seconde configuration",
+		bool(placed_config.get("ok", false)), str(placed_config))
+	var save_one: Vector2 = (config_overlay.call("config_action_rect", 1, "save") as Rect2).get_center()
+	config_overlay.call("_begin_press", save_one)
+	config_overlay.call("_end_press", save_one)
+	_check("sauvegarde du slot 1 avec le module en plus",
+		not SHIP_CONFIGS.is_empty_slot(config_state, 1) and int(config_changes[0]) == 2)
+	var b_zero: Vector2 = (config_overlay.call("config_action_rect", 0, "b") as Rect2).get_center()
+	config_overlay.call("_begin_press", b_zero)
+	config_overlay.call("_end_press", b_zero)
+	var compare_a := int(config_overlay.get("_configs_compare_a"))
+	var compare_b := int(config_overlay.get("_configs_compare_b"))
+	_check("toggles A/B toujours distincts",
+		compare_a != compare_b and compare_b == 0, "%d / %d" % [compare_a, compare_b])
+	var a_zero: Vector2 = (config_overlay.call("config_action_rect", 0, "a") as Rect2).get_center()
+	config_overlay.call("_begin_press", a_zero)
+	config_overlay.call("_end_press", a_zero)
+	compare_a = int(config_overlay.get("_configs_compare_a"))
+	compare_b = int(config_overlay.get("_configs_compare_b"))
+	_check("sélection A du slot 0 bascule B sans doublon",
+		compare_a == 0 and compare_b != 0 and compare_a != compare_b,
+		"%d / %d" % [compare_a, compare_b])
+	var load_zero: Vector2 = (config_overlay.call("config_action_rect", 0, "load") as Rect2).get_center()
+	config_overlay.call("_begin_press", load_zero)
+	config_overlay.call("_end_press", load_zero)
+	_check("chargement du slot 0 depuis le panneau",
+		config_state.get_module(config_rifle.id).location == "store"
+		and config_state.grid.module_at(Vector2i(3, 2)).is_empty()
+		and int(config_changes[0]) == 3
+		and str(config_overlay.get("_configs_status"))
+			== DataStore.get_text("UI_CONFIG_LOADED", "default") % 1,
+		str(config_overlay.get("_configs_status")))
+	var before_empty := config_state.to_json()
+	var load_two: Vector2 = (config_overlay.call("config_action_rect", 2, "load") as Rect2).get_center()
+	config_overlay.call("_begin_press", load_two)
+	config_overlay.call("_end_press", load_two)
+	_check("chargement d'un slot vide refusé avec message",
+		int(config_changes[0]) == 3 and config_state.to_json() == before_empty
+		and str(config_overlay.get("_configs_status"))
+			== DataStore.get_text("UI_CONFIG_ERR_EMPTY", "default"),
+		str(config_overlay.get("_configs_status")))
+	var slot_one_modules: Array = config_state.ship_configs[1].get("modules", [])
+	for index in range(slot_one_modules.size()):
+		var entry: Dictionary = slot_one_modules[index]
+		if str(entry.get("id", "")) == config_rifle.id:
+			entry["id"] = "module-disparu"
+	var loading_one: Vector2 = (config_overlay.call("config_action_rect", 1, "load") as Rect2).get_center()
+	before_empty = config_state.to_json()
+	config_overlay.call("_begin_press", loading_one)
+	config_overlay.call("_end_press", loading_one)
+	_check("module manquant : message dédié sans mutation",
+		int(config_changes[0]) == 3 and config_state.to_json() == before_empty
+		and str(config_overlay.get("_configs_status"))
+			== DataStore.get_text("UI_CONFIG_ERR_MISSING", "default"),
+		str(config_overlay.get("_configs_status")))
+	var invalid_slot: Dictionary = (config_state.ship_configs[0] as Dictionary).duplicate(true)
+	var invalid_modules: Array = invalid_slot.get("modules", [])
+	if not invalid_modules.is_empty():
+		(invalid_modules[0] as Dictionary)["cell"] = [0, 0]
+	config_state.ship_configs[2] = invalid_slot
+	before_empty = config_state.to_json()
+	config_overlay.call("_begin_press", load_two)
+	config_overlay.call("_end_press", load_two)
+	_check("configuration invalide : message dédié sans mutation",
+		int(config_changes[0]) == 3 and config_state.to_json() == before_empty
+		and str(config_overlay.get("_configs_status"))
+			== DataStore.get_text("UI_CONFIG_ERR_INVALID", "default"),
+		str(config_overlay.get("_configs_status")))
+	var close_point: Vector2 = (config_overlay.call("config_close_rect") as Rect2).get_center()
+	config_overlay.call("_begin_press", close_point)
+	config_overlay.call("_end_press", close_point)
+	_check("la croix ferme le panneau", not bool(config_overlay.call("configs_open")))
+	config_overlay.call("_toggle_configs")
+	config_overlay.call("_handle_back_input")
+	_check("Échap/retour ferme le panneau", not bool(config_overlay.call("configs_open")))
+	config_overlay.call("_toggle_configs")
+	var config_joy_b := InputEventJoypadButton.new()
+	config_joy_b.button_index = JOY_BUTTON_B
+	config_joy_b.pressed = true
+	var consumed_b: bool = config_overlay.call("_handle_joy_button", config_joy_b)
+	_check("manette B ferme le panneau CONFIGS",
+		consumed_b and not bool(config_overlay.call("configs_open")))
+	config_overlay.queue_free()
+	await get_tree().process_frame
+
+	_start("atelier : comparaison, clavier et retours visuels")
+	var cmp_state := ShipState.create_default(catalog)
+	cmp_state.engineers = 7
+	cmp_state.crystals_r = 4
+	cmp_state.crystals_g = 4
+	cmp_state.crystals_b = 4
+	var cmp_result: Dictionary = cmp_state.craft_module(2, 2, 2)
+	_check("module fabriqué de référence possédé", bool(cmp_result.get("ok", false)),
+		str(cmp_result))
+	cmp_state.engineers = 4
+	cmp_state.crystals_r = 2
+	cmp_state.crystals_g = 2
+	cmp_state.crystals_b = 2
+	var cmp_craft := CraftOverlay.new()
+	cmp_craft.size = Vector2(App.STAGE_SIZE)
+	add_child(cmp_craft)
+	cmp_craft.set_state(cmp_state)
+	for color in ["R", "G", "B"]:
+		cmp_craft.call("add", color)
+	var cmp_delta: Dictionary = cmp_craft.call("preview_comparison")
+	_check("atelier : comparaison avec le meilleur module possédé",
+		cmp_delta.has("HP") and int(cmp_delta["HP"]) < 0, str(cmp_delta))
+	var cmp_before := cmp_state.get_store_modules().size()
+	cmp_craft.call("_activate", "ok")
+	_check("atelier : OK ouvre la confirmation",
+		cmp_craft.confirm_open() and cmp_state.get_store_modules().size() == cmp_before)
+	_check("atelier : textes de confirmation renseignés",
+		not cmp_craft.confirm_title_text().is_empty()
+		and not cmp_craft.confirm_text_value().is_empty())
+	var cmp_esc := InputEventKey.new()
+	cmp_esc.keycode = KEY_ESCAPE
+	cmp_esc.physical_keycode = KEY_ESCAPE
+	cmp_esc.pressed = true
+	cmp_craft.call("_handle_key", cmp_esc)
+	_check("atelier : Échap ferme la confirmation sans quitter",
+		not cmp_craft.confirm_open() and cmp_state.get_store_modules().size() == cmp_before)
+	cmp_craft.call("_activate", "ok")
+	cmp_craft.call("_handle_joypad_button", JOY_BUTTON_B)
+	_check("atelier : B annule à la manette",
+		not cmp_craft.confirm_open() and cmp_state.get_store_modules().size() == cmp_before)
+	cmp_craft.call("_activate", "ok")
+	cmp_craft.call("_handle_joypad_button", JOY_BUTTON_A)
+	_check("atelier : A valide la fabrication à la manette",
+		not cmp_craft.confirm_open()
+		and cmp_state.get_store_modules().size() == cmp_before + 1
+		and cmp_craft.preview_module() == null)
+	_check("atelier : éclats de réussite actifs",
+		float(cmp_craft.get("_craft_fx_timer")) > 0.0)
+	cmp_craft.queue_free()
+
+	_start("hangar : animations, comparaison et retours visuels")
+	var fx_state := ShipState.create_default(catalog)
+	fx_state.crystals = 500
+	fx_state.max_completed_level = 128
+	var fx_overlay := HangarOverlay.new()
+	fx_overlay.size = Vector2(App.STAGE_SIZE)
+	add_child(fx_overlay)
+	fx_overlay.set_render_mode(false)
+	fx_overlay.set_state(fx_state, "")
+	fx_overlay.set("_redraw_accum", 0.0)
+	fx_overlay.call("_process", 0.02)
+	_check("redessin du hangar plafonné à 30 i/s",
+		float(fx_overlay.get("_redraw_accum")) > 0.0
+		and float(fx_overlay.get("_redraw_accum")) < HangarOverlay.ANIMATION_INTERVAL)
+	fx_overlay.call("_process", 0.02)
+	_check("le compteur de redessin repart après un intervalle",
+		is_zero_approx(float(fx_overlay.get("_redraw_accum"))))
+	fx_overlay.set("_upgrade_fx_timer", HangarOverlay.UPGRADE_FX_DURATION)
+	fx_overlay.call("_process", 0.2)
+	_check("éclats d'amélioration décroissent",
+		is_equal_approx(float(fx_overlay.get("_upgrade_fx_timer")),
+			HangarOverlay.UPGRADE_FX_DURATION - 0.2))
+	fx_overlay.set_render_mode(true)
+	_check("le mode rendu coupe les effets du hangar",
+		is_zero_approx(float(fx_overlay.get("_upgrade_fx_timer")))
+		and is_zero_approx(float(fx_overlay.get("_redraw_accum"))))
+	fx_overlay.set_render_mode(false)
+	var fx_level_before := fx_state.ship_level
+	fx_overlay.call("_upgrade_ship")
+	_check("amélioration du vaisseau : effet de montée déclenché",
+		fx_state.ship_level == fx_level_before + 1
+		and is_equal_approx(float(fx_overlay.get("_upgrade_fx_timer")),
+			HangarOverlay.UPGRADE_FX_DURATION),
+		"niveau %d, timer %s" % [fx_state.ship_level,
+			str(fx_overlay.get("_upgrade_fx_timer"))])
+	var fx_store := fx_state.get_store_modules()
+	var fx_rifle: ShipModule = null
+	for value in fx_store:
+		if (value as ShipModule).type_id == 10:
+			fx_rifle = value as ShipModule
+			break
+	var fx_delta: String = str(fx_overlay.call("install_preview_delta", fx_rifle)) \
+		if fx_rifle != null else ""
+	_check("aperçu d'installation : écart de statistiques affiché",
+		fx_rifle != null and not fx_delta.is_empty(), fx_delta)
+	fx_overlay.queue_free()
+	await get_tree().process_frame
 
 	var report := {
 		"ok": _failures == 0,

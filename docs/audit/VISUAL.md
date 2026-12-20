@@ -20,7 +20,7 @@ conservent l'état visuel d'origine ou d'avant les changements ; `settings`
 garde la référence sans bouton langue. Les références des écrans à décor SWF
 (`mapScene`, `trophyRoom`, `shop`, `settings`, `craft`, `level1`) gardent aussi
 les anciennes planètes de fond `Space_p1/p2/p3`, remplacées par des planètes
-redessinées sur une base commune en 3 palettes et variations. `farm` et `modules` sont rendus sans référence et ne sont pas comparés.
+redessinées sur une base commune, puis régénérées par IA le 20 décembre 2026 (images originales inspirées de Space Arena, voir `docs/ART-INSPIRATION-APK.md`). Les références `mapScene` et `details` gardent aussi les anciennes planètes `Pic_mapStar`, régénérées par IA le 19 décembre 2026. `farm` et `modules` sont rendus sans référence et ne sont pas comparés.
 L'ancien `records-1920x1080.png`, hors table et sans rendu frais, a été retiré.
 Les anciens jeux `viewer/` et `godot/` restent disponibles localement pour la
 comparaison de design (`viewer/` n'est pas versionné), avec `--references` et
@@ -32,13 +32,195 @@ réelle. Elles prouvent la stabilité des symboles et de leur composition,
 pas le comportement d'un écran ni une animation. Toutes les routes comparées
 sont couvertes ; `--verify-screens` vérifie en plus leur structure.
 
+## 1.1 Télégraphes des rôles (19 décembre 2026)
+
+Captures de contrôle en jeu avec les quatre rôles en cours de télégraphe
+(`docs/renders/game/telegraph-roles-20x9.png`, 1600 × 720, et
+`telegraph-roles-21x9.png`, 2520 × 1080) : rapide (ruée jaune), résistant
+(coup lourd orange), distance (visée rose) et soutien (soin vert), plus un
+allié blessé dans la zone de soin. Constats et ajustements :
+
+- les télégraphes sont désormais dessinés **après** le vaisseau, les
+  boucliers, les ressources et les effets : leurs traits, anneaux et réticules
+  restent visibles au-dessus de la coque (avant, le réticule de visée et les
+  traits étaient masqués par les modules et le bouclier) ;
+- le réticule de visée se place sur le module ciblé au lieu de prolonger le
+  trait à 360 px au-delà de la cible ;
+- contour sombre sous les traits, anneaux et arcs de progression pour rester
+  lisible sur les rochers clairs ;
+- remplissage du cercle de soin allégé (rayon réel de 170 px conservé) pour ne
+  pas masquer les alliés ni les autres télégraphes ;
+- télégraphe du rapide porté de 26 à 32 images (environ 0,53 s à 60 i/s) pour
+  laisser un temps de réaction équitable sur mobile ; résistant et distance
+  restent à 42 images, soutien à 48 images.
+
+Contrôle automatisé : `--verify-enemies` (903 contrôles, 0 échec). Aucune
+mesure de latence tactile réelle sur téléphone n'a été faite.
+
+### Télégraphes et paliers du boss (phase 3, 19 décembre 2026)
+
+- `GameView` ajoute des pips de palier et une surbrillance dorée du cœur
+  pendant la vulnérabilité, ainsi que des zones de télégraphe vectorielles
+  (orbe, nova, déluge) avec remplissage discret, contour sombre et anneau de
+  progression, sous le vaisseau et les effets comme les télégraphes des rôles.
+- Les impacts de zone et les faisceaux/rayons sont atténués pendant la pause
+  de vulnérabilité (faisceaux, rayons, parties et bras réellement figés) ;
+  aucun nouvel asset n'est ajouté et les rendus par défaut du boss dormant
+  restent inchangés.
+- Vérification headless (`--verify-enemies` : 31 contrôles dédiés — 9 renforts,
+  16 paliers/télégraphes/vulnérabilité/récompense, 6 paliers 2 et 3 ;
+  `--verify-game` : 2 contrôles de récompense/rapport) et audit comportemental
+  des 128 niveaux (paliers 2 et 3, 3 zones 46 images, vulnérabilité 72 images
+  avec armes figées, reprise, victoire projectile et récompense base + 2) ;
+  aucune capture visuelle dédiée à ces zones n'a été relue dans cette passe,
+  la lisibilité en main reste à confirmer.
+
+
+## 1.2 Grappins niveaux 2 et 3 (19 décembre 2026, flamme au repos retirée le 20 décembre 2026)
+
+Captures de contrôle : `docs/renders/game/grabber-drones-2-3.png` (planche
+1720 × 954 de huit recadrages sur le vaisseau, extraits de captures 820 × 480
+en mode rendu reproductible). Chaque ligne montre le même état à deux images
+différentes : 24/28 au repos, sans flamme, et 32/37 avec un cristal tenu et la
+flamme en vol.
+
+- **Nouveaux drones HD** : `assets/sprites/grabber2.png` et
+  `assets/sprites/grabber3.png` (264 × 264, taille logique 33 × 33, échelle 1)
+  remplacent le petit sprite `Ship_droid_1` (animation 107) aux niveaux 2 et 3.
+  Un drone au niveau 2, deux aux offsets `(-6, 9)` et `(6, -9)` au niveau 3,
+  comme Taker2. Le corps reprend l'armure beige, l'œil rouge et le contour
+  sombre du niveau 1 ; le niveau 3 ajoute des renforts acier, des liserés or,
+  des voyants cyan et un aileron dorsal doré.
+- **Invisibilité corrigée** : `grabber_claw_scale` renvoyait l'échelle de la
+  pince du niveau 1 (50 / 1107 ≈ 0,045) pour les niveaux 2-3. Le drone de
+  33 px logiques était donc dessiné à environ 1,5 px pendant la sortie et la
+  prise, puis recouvert par le cristal : il semblait disparaître. Les drones
+  utilisent maintenant l'échelle 1 (33 px logiques, soit 33 px de large) ;
+  les tests verrouillent `display_size × échelle ≥ 30 px`.
+- **Flamme animée en vol seulement** : `assets/sprites/grabber_flamme.png`
+  (602 × 353, dessinée 24 × 12 px logiques, buse au bord droit) n'est plus un
+  calque des couches statiques. Sa longueur suit
+  `HangarAssets.grabber_flame_scale_x(frame, phase)`, cycle déterministe de
+  24 images piloté par `state.time_frames`, avec un décalage par drone du
+  niveau 3 et un léger balancement. Elle est ancrée sur la tuyère (le bord
+  droit reste collé à la sortie) et n'est dessinée que lorsque le drone quitte
+  le module, transporte le cristal ou revient (`_draw_grabbers`) ; au repos,
+  le drone est dessiné par sa couche statique sans flamme, dans le hangar, la
+  boutique, l'atelier, le lab et en jeu (`_draw_module`, `draw_layers`). La
+  flamme du moteur du vaisseau dans le hangar reste animée par `flame_clock`
+  (figée en mode rendu).
+- **Pas de flamme à l'arrêt (20 décembre 2026)** : demande « Les drônes qui
+  sont les grabbers de niveau 2 et 3 ne doivent pas avoir de flammes à
+  l'arrêt ». `_add_grabber` ne crée plus de couche de flamme (1005 → 1002
+  couches) ; `PLAN_FLAME` et la branche de flamme au repos de `_draw_module`
+  sont retirés, `draw_layers` perd son paramètre `flame_frame`. La flamme
+  reste dessinée par `_draw_grabbers` uniquement quand la phase du drone
+  n'est pas `idle`.
+- Le cristal tenu reste dessiné au-dessus du drone (x = 15 pour les niveaux
+  2-3), donc derrière les mâchoires avant ; le corps et les ailes restent
+  visibles autour et derrière lui.
+
+Contrôles automatisés après la passe : `--verify-game` (1166 contrôles,
+0 échec ; il vérifie aussi qu'aucune couche statique de grappin n'est une
+flamme, que `draw_layers` n'en dessine aucune au repos et que `_draw_grabbers`
+ne dessine rien pour un drone au repos puis la flamme et le drone en vol),
+`--verify-hangar-ui` (456 contrôles, 0 échec), `--verify-modules` (59
+contrôles, 0 échec ; 1002 couches) et `--verify-screens` (681 contrôles,
+0 échec). Aucune validation sur téléphone réel n'a été faite.
+
+### Aimant du grappin niveau 4 (20 décembre 2026)
+
+La capture de référence `docs/renders/game/grabber-magnet-level4.png` (32e
+capture de jeu, figée dans `baseline/`) montre un vaisseau cabine / grappin
+niveau 4 / réservoir avec un cristal à portée. L'aimant est dessiné une seule
+fois dans la case du module, sans pince, sans fil ni tige vers le cristal ; le
+rapport `render-report.json` mesure un module de niveau 4, une seule couche
+d'aimant à l'offset (0, 0), aucune entrée de pince, l'ancrage du module après
+translation et un cristal rapproché de 30 px en 12 mises à jour (46 px restants
+pour un rayon de 300). Contrôle : `--render-game=docs/renders/game` (32
+captures, 0 écart) ; comparaison pixel 0/32.
+
+## 1.3 Tourelles 60/61/62 redessinées (20 décembre 2026)
+
+Demande : « RailGun Scatter Canon Et Testla Coil que tu as généré sont très
+moches, applique toi », puis « C'est une vue de haut qu'il faut, pas une vue de
+côté ». Les neuf PNG `assets/sprites/railgun_tier{1,2,3}.png`,
+`scatter_tier{1,2,3}.png` et `tesla_tier{1,2,3}.png` sont régénérés en **vue de
+dessus** (orthographique, canon vers la droite) avec
+le modèle d'image Gemini via l'outil de génération d'images, sur fond vert
+chroma retiré localement (détourage alpha, désaturation du vert, réduction
+LANCZOS) : 512 px de large, 211 à 305 px de haut. Rendu cel-shaded à contour
+sombre épais, blindage à dégradés, rivets et lueurs internes, dans le style
+des tourelles HD fournies (`laser6..10.png`, `riffle5.png`). Les trois paliers
+(niveaux 1-7, 8-14, 15-20) alourdissent la silhouette :
+
+- **Railgun** : coque blindée bleu acier, optique cyan ronde, double rail à
+  canal d'énergie cyan et nœuds en losange, colliers de renfort ; palier 2 :
+  seconde optique à l'arrière ; palier 3 : lunette et colliers dorés, second
+  cœur cyan arrière.
+- **Scatter Cannon** : coque d'acier sombre à plaques orange, cœur-fourneau
+  orange derrière une grille, bande de danger, barillet arrière à cartouches,
+  canons parallèles à bouches évasées et évents orange : deux, trois puis
+  quatre canons ; bagues et plaques dorées au palier 3.
+- **Tesla Coil** : coque indigo et violette, optique violette, bobines de
+  cuivre, condensateurs arrière, diapason à pointes cuivrées ou dorées autour
+  d'un orbe violet avec arcs électriques cyan-blanc ; palier 2 : deux
+  condensateurs et prises plus larges ; palier 3 : ornements dorés, second
+  condensateur et orbe agrandi.
+
+Géométrie en jeu inchangée : `HangarAssets._hd_turret_metrics` cale la largeur
+visible sur 60 px et la bouche à 46 px du pivot ; la hauteur visible passe de
+23,6 à 31,1 px selon la famille et le palier (contrôle `--verify-game` : 22 à
+34 px). Le rendu `docs/renders/modules/module-lab.png` (2000 × 1700) montre les
+lignes RAILGUN, SCATTER CANNON et TESLA COIL du niveau 1 à 20 ;
+`docs/renders/hangar/hangar-catalogue.png` et `docs/renders/game/level30-catalog.png`
+(avec sa baseline) montrent le vaisseau catalogue avec le nouvel art. Art
+original généré par IA : aucun pixel des APK n'est réutilisé. La chaîne de
+détourage et de recadrage est archivée dans
+`tools/postprocess_extension_turrets.py` avec les prompts des neuf rendus ;
+l'ancien générateur procédural `tools/build_extension_turrets.py` est supprimé.
+
+## 1.4 Écran de fin de mission refondu (20 décembre 2026)
+
+Les captures `docs/renders/game/victory.png`, `victory-single.png`,
+`victory-boss.png` et `defeat.png` ont été relues en 820 × 480 puis figées dans
+`baseline/`. La fenêtre sombre à coins vifs remplace l'ancien panneau compact :
+
+- en-tête titre + secteur + durée + record, séparateur cyan animé et marques
+  dorées aux coins ;
+- colonne gauche : six tuiles de combat (durée, dégâts infligés et reçus,
+  éliminations, tirs, précision `N/A` sans tir, meilleure arme et ses dégâts),
+  trois objectifs à coche, modules vivants / total et ressources récupérées,
+  puis statut de fin (cœur détruit ou grappin débloqué) ;
+- colonne droite : récompenses en lignes lisibles (solde avant, butin, mission,
+  objectifs, boss, solde final encadré en or) avec comptage animé, puis une ou
+  deux cartes d'amélioration de 302 × 80 px ; chaque carte montre le nom réel
+  de l'option, l'aperçu du module, le niveau avant → après, les statistiques
+  avant/après, le prix et un badge d'état ; la carte sélectionnée a un cadre
+  doré, un halo et des marques de coin, la carte disponible un badge vert, les
+  états possédé / trop chère / indisponible ont leurs propres couleurs ; une
+  carte possédée montre son prix et ses statistiques réels, une carte indisponible
+  des tirets sans données inventées, les aides annoncent un déblocage après
+  confirmation et le titre reste au singulier pour une liste mixte ;
+- bouton primaire vert à coche, bordure dorée au survol, libellé
+  CONFIRMER L'AMÉLIORATION (ou CONTINUER) et consigne au-dessus ; le HUD de
+  combat est entièrement masqué par un voile sombre.
+
+Contrôles : `--verify-game` 1 166 contrôles (dont 38 dédiés à la refonte et
+aux neuf cas de mission), `--verify-reward-recovery` 70, `--verify-screens`
+681 avec audit strict des libellés EN/FR/RU. `--render-game` produit 32
+captures et `golden-report.json` donne 0 écart après la mise à jour des quatre
+baselines. Aucun test sur téléphone réel n'a été fait ; le portrait 720 × 1280
+est couvert par les tests de géométrie (bouton de 43,9 px physiques, cartes de
+265 × 70 px), mais le jeu reste prévu en paysage.
+
 ## 2. Résultats
 
 Seuils du rapport publié : `meanAbs ≤ 2,0` et `pctOver16 ≤ 0,2 %` sur
 l'image entière (`strict: true`). `pctOver16` est le pourcentage de pixels
 dont au moins un canal diffère de plus de 16/255.
 
-Rapport régénéré le 18 décembre 2026 à partir des instantanés
+Rapport régénéré le 20 décembre 2026 à partir des instantanés
 `docs/renders/screens/`. La référence `mainMenu` a été restaurée depuis l'état
 d'avant la refonte à coins vifs du menu principal (elle n'est plus une copie du
 rendu généré) et garde les anciens boutons rouges d'origine, le bouton
@@ -51,8 +233,8 @@ redessinés en panneaux sombres à coins vifs avec icônes vectorielles le
 également l'état d'origine ou d'avant les changements. Les corrections des
 écrans du 18 décembre 2026 (Scores, Boutique, Trophées, Menu, Réglages) sont
 reflétées dans les rendus et les écarts connus, ainsi que les planètes de fond
-redessinées sur une base commune en 3 palettes et variations dans les décors
-SWF de carte, trophées, boutique, réglages, atelier et jeu. Les bords du terrain de jeu (`Tiles_s1..s4`) sont lissés par `tools/smooth_terrain_tiles.py` (contours organiques continus, coins arrondis, lobes fondus dans le bord) ; la référence `level1` garde les anciens bords à coins à 90°. Les châssis de modules (`base.png`, `baseniveau2.png` à `baseniveau10.png`, `basealien.png`) sont régénérés à coins vifs par `tools/build_module_bases.py` le 18 décembre 2026 (paliers bleu nuit/orange, acier/cyan, or) ; les références `hangar`, `shop` et `level1` gardent les anciens châssis. L'atelier des modules aligne son châssis sur le niveau du vaisseau (niveau 1 dans les rendus). Le rendu force la
+`Space_p1/p2/p3` régénérées par IA le 20 décembre 2026 dans les décors SWF de
+carte, trophées, boutique, réglages, atelier et jeu. Les planètes de carte et de fiche (`Pic_mapStar`) sont régénérées par IA le 19 décembre 2026 (images originales inspirées de Space Arena, voir `docs/ART-INSPIRATION-APK.md`) : les écarts connus de `mapScene` et `details` sont mis à jour et leurs références gardent les anciennes planètes à plat. Les lueurs d'ambiance ajoutées le 19 décembre 2026 (couche `background_glow.gd` : halos très légers des huit fonds statiques `mainMenu`, `details`, `hangar`, `shop`, `settings`, `records`, `winroom` et `craft`) sont éteintes à l'instant 0 et leur horloge est gelée en mode rendu : les instantanés et les métriques ne changent pas. Les bords du terrain de jeu (`Tiles_s1..s4`) sont lissés par `tools/smooth_terrain_tiles.py` (contours organiques continus, coins arrondis, lobes fondus dans le bord) ; la référence `level1` garde les anciens bords à coins à 90°. Les châssis de modules (`base.png`, `baseniveau2.png` à `baseniveau10.png`, `basealien.png`) sont régénérés à coins vifs par `tools/build_module_bases.py` le 18 décembre 2026 (paliers bleu nuit/orange, acier/cyan, or) ; les références `hangar`, `shop` et `level1` gardent les anciens châssis. Le bouton `CONFIGS` ajouté dans l'espace libre du hangar le 19 décembre 2026 explique l'écart de `hangar` (4,147 / 6,095 %, sous 4,40 / 6,50 %) ; la référence garde cet espace vide. Les boutons `Exporter` et `Importer la sauvegarde` ajoutés dans les réglages le 19 décembre 2026 expliquent l'écart de `settings` (5,537 / 13,035 %, sous 5,60 / 13,50 %) ; la référence garde la rangée d'origine sans ces boutons. Les planètes de fond `Space_p1/p2/p3` régénérées par IA le 20 décembre 2026 relèvent les plafonds de `craft` (4,80 / 10,00 %) et `level1` (49,50 / 44,00 %). La carte du défi quotidien du portail `farm` n'est pas comparée (`farm` est rendu sans référence). L'atelier des modules aligne son châssis sur le niveau du vaisseau (niveau 1 dans les rendus) ; sa grille s'ajuste à la fenêtre pour montrer les 20 niveaux et les 20 types ensemble, et `modules/module-lab.png` (2000 × 1700) les rend tous à l'échelle 1:1. Le rendu force la
 langue anglaise par défaut et les réglages audio par défaut sans les persister
 (`_reset_preview_state` dans `screens_renderer.gd`), donc les images ne
 dépendent pas du profil local.
@@ -66,23 +248,23 @@ plafonds sont publiés dans le rapport (`knownDifferenceLimits`).
 
 | Scène (route) | Écart absolu moyen | Pixels > 16 | Canal max | Plafonds (moy. ; >16) | État |
 | --- | ---: | ---: | ---: | ---: | :---: |
-| hangar (hangar) | 4,006 | 6,014 % | 246 | 4,40 ; 6,50 % | ÉCART CONNU BORNÉ |
-| mapScene (map) | 16,735 | 88,282 % | 232 | 17,50 ; 90,00 % | ÉCART CONNU BORNÉ |
-| trophyRoom (trophies) | 3,853 | 8,275 % | 255 | 4,20 ; 8,80 % | ÉCART CONNU BORNÉ |
-| shop (shop) | 9,362 | 17,239 % | 255 | 10,10 ; 18,20 % | ÉCART CONNU BORNÉ |
-| settings (settings) | 3,998 | 10,080 % | 226 | 4,40 ; 10,90 % | ÉCART CONNU BORNÉ |
-| level1 (game) | 45,102 | 41,111 % | 255 | 47,00 ; 43,00 % | ÉCART CONNU BORNÉ |
+| hangar (hangar) | 4,146 | 6,095 % | 250 | 4,40 ; 6,50 % | ÉCART CONNU BORNÉ |
+| mapScene (map) | 17,158 | 89,183 % | 232 | 17,50 ; 90,00 % | ÉCART CONNU BORNÉ |
+| trophyRoom (trophies) | 3,913 | 8,132 % | 255 | 4,20 ; 8,80 % | ÉCART CONNU BORNÉ |
+| shop (shop) | 9,860 | 17,524 % | 255 | 10,10 ; 18,20 % | ÉCART CONNU BORNÉ |
+| settings (settings) | 5,537 | 13,035 % | 233 | 5,60 ; 13,50 % | ÉCART CONNU BORNÉ |
+| level1 (game) | 48,270 | 41,173 % | 247 | 49,50 ; 44,00 % | ÉCART CONNU BORNÉ |
 | mainMenu (main_menu) | 4,228 | 6,939 % | 251 | 4,60 ; 7,60 % | ÉCART CONNU BORNÉ |
 | winroom (winroom) | 0,438 | 0,143 % | 219 | 0,60 ; 0,35 % | OK |
-| details (details) | 0,094 | 0,119 % | 217 | 0,25 ; 0,35 % | OK |
-| recordsRoom (records) | 11,383 | 10,601 % | 255 | 12,00 ; 11,00 % | ÉCART CONNU BORNÉ |
-| craft (craft) | 4,153 | 9,323 % | 246 | 4,20 ; 9,70 % | ÉCART CONNU BORNÉ |
+| details (details) | 4,109 | 8,351 % | 238 | 4,40 ; 8,70 % | ÉCART CONNU BORNÉ |
+| recordsRoom (records) | 12,096 | 11,148 % | 255 | 12,50 ; 11,50 % | ÉCART CONNU BORNÉ |
+| craft (craft) | 4,421 | 9,268 % | 246 | 4,80 ; 10,00 % | ÉCART CONNU BORNÉ |
 
 Le rapport `docs/renders/compare/report.json` indique `ok: true` et
-`rawOk: true`, sans erreur, avec neuf écarts connus bornés et documentés
+`rawOk: true`, sans erreur, avec dix écarts connus bornés et documentés
 (`hangar`, `mapScene`, `trophyRoom`, `shop`, `settings`, `craft`, `level1`,
-`mainMenu`, `recordsRoom`) et deux scènes sous les seuils (`winroom`,
-`details`). Le contrôle Godot
+`mainMenu`, `recordsRoom`, `details`) et une scène sous les seuils
+(`winroom`). Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK (écarts connus bornés acceptés). Le rapport porte
 `tool`, `command`, `note`, `strict: true` et `godotDir: docs/renders/screens`.
@@ -182,3 +364,5 @@ sont bornés et publiés, et le garde-fou automatique rejette tout dépassement.
 Cette mesure prouve l'absence de régression entre deux rendus, pas la fidélité
 au jeu d'origine ; les anciens jeux `viewer/` et `godot/` restent la référence
 de design. La fidélité **dynamique** et les animations ne sont pas démontrées.
+
+

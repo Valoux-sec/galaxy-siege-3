@@ -10,9 +10,10 @@
 const GEOMETRY := preload("res://scripts/settings/settings_geometry.gd")
 
 
-static func draw(overlay: Control, hover_key: String, pressed_key: String,
+static func draw(overlay, hover_key: String, pressed_key: String,
 		pulse_time: float, show_confirm: bool, language_label: String,
-		layout: Dictionary = {}) -> void:
+		layout: Dictionary = {}, status_message: String = "",
+		status_ok: bool = true, confirm_import: bool = false) -> void:
 	## Point d'entrée unique appelé par `SettingsOverlay._draw()`.
 	_draw_title(overlay, layout)
 	_draw_button(overlay, "music",
@@ -36,11 +37,21 @@ static func draw(overlay: Control, hover_key: String, pressed_key: String,
 		layout.get("continue_position", GEOMETRY.continue_position()),
 		GEOMETRY.CONT_TEXTURE, 0, hover_key, pressed_key, pulse_time)
 	_draw_lang_button(overlay, hover_key, pressed_key, pulse_time, language_label, layout)
+	_draw_text_button(overlay, "export",
+		layout.get("export_rect", GEOMETRY.export_rect()),
+		DataStore.get_text("UI_SETTINGS_EXPORT", "default"), hover_key, pressed_key,
+		Color(0.32, 0.78, 0.92))
+	_draw_text_button(overlay, "import",
+		layout.get("import_rect", GEOMETRY.import_rect()),
+		DataStore.get_text("UI_SETTINGS_IMPORT", "default"), hover_key, pressed_key,
+		Color(0.95, 0.68, 0.32))
+	if not status_message.is_empty() and not show_confirm:
+		_draw_status(overlay, status_message, status_ok, layout)
 	if show_confirm:
-		_draw_confirm(overlay, hover_key, layout)
+		_draw_confirm(overlay, hover_key, layout, confirm_import)
 
 
-static func _draw_title(overlay: Control, layout: Dictionary = {}) -> void:
+static func _draw_title(overlay, layout: Dictionary = {}) -> void:
 	overlay.draw_string(HangarAssets.font(),
 		layout.get("title_position", GEOMETRY.TITLE_POSITION),
 		DataStore.get_text("SETTINGS", "default"),
@@ -48,7 +59,7 @@ static func _draw_title(overlay: Control, layout: Dictionary = {}) -> void:
 		Color(0.86, 0.9, 1.0, 0.98))
 
 
-static func _draw_button(overlay: Control, key: String, rect: Rect2, at: Vector2,
+static func _draw_button(overlay, key: String, rect: Rect2, at: Vector2,
 		texture_id: int, frame: int, hover_key: String, pressed_key: String,
 		pulse_time: float) -> void:
 	var hovered := hover_key == key
@@ -77,7 +88,7 @@ static func _draw_button(overlay: Control, key: String, rect: Rect2, at: Vector2
 	overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-static func _draw_lang_button(overlay: Control, hover_key: String,
+static func _draw_lang_button(overlay, hover_key: String,
 		pressed_key: String, pulse_time: float, language_label: String,
 		layout: Dictionary = {}) -> void:
 	## Bouton langue encadré, dans le même style carré que les autres boutons
@@ -104,15 +115,41 @@ static func _draw_lang_button(overlay: Control, hover_key: String,
 		Color(0.95, 0.9, 0.86, 1.0 if hovered else 0.92))
 
 
-static func _pulse(overlay: Control, at: Vector2, scale_value: float,
+static func _draw_text_button(overlay, key: String, rect: Rect2,
+		label: String, hover_key: String, pressed_key: String, color: Color) -> void:
+	var hovered := hover_key == key
+	var pressed := pressed_key == key
+	var alpha_fill := 0.24 if pressed else (0.16 if hovered else 0.09)
+	var border_alpha := 0.98 if (hovered or pressed) else 0.62
+	overlay.draw_rect(rect, Color(0.04, 0.08, 0.13, 0.86), true)
+	overlay.draw_rect(rect, Color(color.r, color.g, color.b, alpha_fill), true)
+	overlay.draw_rect(rect, Color(color.r, color.g, color.b, border_alpha), false, 1.4)
+	var font := HangarAssets.font()
+	var size := GEOMETRY.EXPORT_IMPORT_LABEL_SIZE
+	var baseline := rect.position.y + rect.size.y * 0.5 \
+		+ (font.get_ascent(size) - font.get_descent(size)) * 0.5
+	overlay.draw_string(font, Vector2(rect.position.x, baseline), label,
+		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, size,
+		Color(0.94, 0.98, 1.0, 1.0 if (hovered or pressed) else 0.92))
+
+
+static func _draw_status(overlay, message: String, ok: bool,
+		layout: Dictionary = {}) -> void:
+	var at: Vector2 = layout.get("status_position", GEOMETRY.status_position())
+	overlay.draw_string(HangarAssets.font(), at, message,
+		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.STATUS_WIDTH, GEOMETRY.STATUS_SIZE,
+		GEOMETRY.STATUS_OK_COLOR if ok else GEOMETRY.STATUS_ERROR_COLOR)
+
+
+static func _pulse(overlay, at: Vector2, scale_value: float,
 		pulse_time: float) -> void:
 	var pulse := GEOMETRY.PULSE_BASE + GEOMETRY.PULSE_AMPLITUDE * sin(pulse_time * GEOMETRY.PULSE_SPEED)
 	overlay.draw_circle(at, GEOMETRY.PULSE_RADIUS * scale_value,
 		Color(0.3, 0.92, 0.72, pulse))
 
 
-static func _draw_confirm(overlay: Control, hover_key: String,
-		layout: Dictionary = {}) -> void:
+static func _draw_confirm(overlay, hover_key: String,
+		layout: Dictionary = {}, confirm_import: bool = false) -> void:
 	var panel: Rect2 = layout.get("confirm_panel", GEOMETRY.CONFIRM_PANEL)
 	overlay.draw_rect(layout.get("confirm_scrim", GEOMETRY.CONFIRM_SCRIM),
 		Color(0.01, 0.02, 0.04, 0.82))
@@ -121,12 +158,12 @@ static func _draw_confirm(overlay: Control, hover_key: String,
 	var font := HangarAssets.font()
 	overlay.draw_string(font,
 		layout.get("confirm_title_position", GEOMETRY.CONFIRM_TITLE_POSITION),
-		DataStore.get_text("SUREENEW_TITLE", "default"),
+		DataStore.get_text("UI_SETTINGS_IMPORT" if confirm_import else "SUREENEW_TITLE", "default"),
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.CONFIRM_TITLE_WIDTH,
 		GEOMETRY.CONFIRM_TITLE_SIZE, Color(0.9, 0.84, 1.0, 0.98))
 	overlay.draw_string(font,
 		layout.get("confirm_text_position", GEOMETRY.CONFIRM_TEXT_POSITION),
-		DataStore.get_text("SUREENEW_TEXT", "default"),
+		DataStore.get_text("UI_SETTINGS_IMPORT_CONFIRM" if confirm_import else "SUREENEW_TEXT", "default"),
 		HORIZONTAL_ALIGNMENT_CENTER, GEOMETRY.CONFIRM_TITLE_WIDTH,
 		GEOMETRY.CONFIRM_TEXT_SIZE, Color(0.76, 0.86, 0.92, 0.9))
 	_draw_confirm_button(overlay,
@@ -137,7 +174,7 @@ static func _draw_confirm(overlay: Control, hover_key: String,
 		DataStore.get_text("NO", "default"), "no", hover_key, Color(1.0, 0.45, 0.38))
 
 
-static func _draw_confirm_button(overlay: Control, rect: Rect2, label: String,
+static func _draw_confirm_button(overlay, rect: Rect2, label: String,
 		key: String, hover_key: String, color: Color) -> void:
 	var hovered := hover_key == key
 	overlay.draw_rect(rect, Color(color.r, color.g, color.b, 0.18 if hovered else 0.08), true)

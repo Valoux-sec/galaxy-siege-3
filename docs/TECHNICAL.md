@@ -1,7 +1,7 @@
 # Documentation technique — Galaxy Siege 3
 
 Version `0.10.0-step10`, Godot 4.7.2.stable — documentation mise à jour le
-15 décembre 2026.
+20 décembre 2026.
 
 ## 1. Architecture
 
@@ -76,13 +76,13 @@ trophées, réglages, victoire, HUD, Faille, portail, pause, tutoriel) par leur
 vrai `_draw()` (victoire comprise via `GameUI._draw()`) et mesure la pause sur
 ses vrais contrôles Godot (`Label`, `Button`, `PanelContainer`, tailles
 minimales combinées) et vérifie le bouton pause du HUD, avec les textes réels EN/FR/RU de `Data/ui_texts.json`
-(271 clés par langue), sur un canevas strict : largeur de texte non bornée
+(346 clés par langue), sur un canevas strict : largeur de texte non bornée
 refusée, texte hors cadre ou tronqué refusé, collision de glyphes refusée, sans
 seuil élargi ni locale ignorée. Il exige aussi que chaque écran diffère de
-l'anglais en FR et RU et que les 271 clés soient couvertes dans chaque
+l'anglais en FR et RU et que les 346 clés soient couvertes dans chaque
 langue, avec une recherche bornée par mots : textes émis par les scénarios
-d'écran, et pour les six libellés d'aide ou de repli non affichés aujourd'hui
-(`UI_SHOP_RELEASE_ON_SELL`, `UI_SHOP_EQUIPPED`, `UI_SHOP_DRAG_MODULE`,
+d'écran, et pour les cinq libellés d'aide ou de repli non affichés aujourd'hui
+(`UI_SHOP_RELEASE_ON_SELL`, `UI_SHOP_DRAG_MODULE`,
 `UI_SHOP_DROP_TO_BUY`, `UI_SHOP_PREMIUM_UNAVAILABLE_SHORT`,
 `UI_SHOP_ERR_INVALID_SHIP`), dessin via leurs helpers réels
 (`ShopSkin.draw_inventory_hint`, `ShopOverlay._drop_hint`,
@@ -91,14 +91,16 @@ chaque carte visible dessine l'aperçu de son module à l'intérieur de la
 vignette : `ShopSkin.paint_shop` transmet le peintre d'art à `paint_card`,
 qui centre l'aperçu sous la pastille de niveau et au-dessus du nom.
 
-Les planètes de la carte et de la fiche (`Pic_mapStar`) viennent d'un
-ré-export 8× du SWF (`assets/sprites/hd/`). Les planètes de fond
-(`Space_p1/p2/p3`, textures 28/29/30) sont redessinées par
-`tools/build_background_planets.py` à partir d'une même base (bandes, nuages,
-éclairage) déclinée en 3 palettes et variations (anneau doré, tempête, calotte
-polaire, rotation), avec les mêmes tailles logiques ; `GameView` les dessine
-avec leur couleur naturelle (alpha 0,70 à 0,84) sans l'ancienne teinte
-aléatoire. Les apparences d'aliens affichées
+Les planètes de la carte et de la fiche (`Pic_mapStar`, entrée `space:96`) sont des images originales générées par IA le 19 décembre 2026 (inspiration Space Arena, aucun pixel repris, voir `docs/ART-INSPIRATION-APK.md`), détourées et normalisées à 499×499 par `tools/build_ai_assets.py` depuis `docs/art-sources/p1.jpg` à `p7.jpg` ; `tools/build_hd_enemy_assets.py` ne les ré-exporte plus et préserve `space:96`. Les planètes de fond
+(`Space_p1/p2/p3`, textures 28/29/30) sont des images originales générées par
+IA le 20 décembre 2026 (même inspiration, sources `docs/art-sources/space_p1.jpg`
+à `space_p3.jpg`) : `tools/build_background_planets.py` détoure la planète à
+anneau par luminance et les deux sphères par masque circulaire, puis les
+normalise aux dimensions HD existantes (728×476, 952×952, 976×952) et met à
+jour les entrées `space:28` à `space:30` du manifeste (`source: "ia"`). Elles
+gardent les mêmes tailles logiques ; `GameView` les dessine avec leur couleur
+naturelle (alpha 0,70 à 0,84) sans l'ancienne teinte aléatoire.
+Les apparences d'aliens affichées
 en jeu sont composées à 5× (`TextureGenerator.ALIEN_APPEARANCE_SCALE`) :
 corps HD et pièces (épines, yeux, mâchoires) redimensionnés nativement, puis
 dessinés à leur empreinte logique. Cela couvre 1080p, 1440p et 4K sans
@@ -116,10 +118,10 @@ sources d'origine. La vidéo de chargement est transcodée en 1920 × 1080
 (Lanczos + accentuation) à partir de la copie 720p fournie ; la nébuleuse de
 la fiche de planète garde les sources 4096 px sur bureau
 (`DetailsBackdrop.NEBULA_SOURCE_MAX`, 2048 px sur mobile) et n'en garde qu'une
-en cache (`NEBULA_CACHE_LIMIT = 1`). Le cache des fonds mipmappés est lui aussi
-borné à une entrée (`App._mipmapped_cache`), car un seul décor est affiché à
-la fois. Le fond de la winroom `BG_theend` (195) est ré-exporté en 5×
+en cache (`NEBULA_CACHE_LIMIT = 1`). Le cache des fonds mipmappés (`App._mipmapped_cache`) est un LRU borné à deux entrées sur bureau : l'accueil et le hangar/Faille restent prêts pour les allers-retours, ce qui évite de recalculer 90 à 130 ms de mipmaps et d'envoi GPU à chaque retour ; sur mobile il garde une seule entrée pour borner la VRAM. Le fond de la winroom `BG_theend` (195) est ré-exporté en 5×
 (4084 × 2425) pour couvrir le 4K.
+
+Les lueurs d'ambiance ajoutées le 19 décembre 2026 restent très légères et séparées du décor (`scripts/menu/background_glow.gd`, couche dédiée entre le décor et l'interface, 20 images/s : le fond statique n'est jamais repeint). Elles couvrent les huit fonds statiques : `mainMenu` (deux halos, or autour de la planète et blanc chaud près du vaisseau, 11 % et 5 % au maximum), `details` (halos de la planète et de la lune, 12 % et 7 %), `hangar` (nébuleuse violette et rose, 8 % et 6 %), `shop` (planètes violette et orange, voile bleu, 6 à 8 %), `settings` (planètes violette, turquoise et brune, 6 à 8 %), `records` (voiles bleu et turquoise sur le fond noir, 7 % et 5 %), `winroom` (lune, planète violette et horizon doré, 5 à 7 %) et `craft` (planètes turquoise, violette et orange, 6 à 7 %). Chaque écran porte ses halos dans `GLOW_SPECS` (ou `MAIN_MENU_GLOWS`, `_glow_specs` pour `details`) ; pour les six fonds à décor SWF, `GLOW_SPECS` est exprimé dans l'espace de la scène 820×480 et le socle `SafeAreaScreen` (`_install_backdrop_glow`, `_layout_backdrop_glow`) recopie la transformation du décor (gouttière 20:9 sur `winroom`, zone sûre Android repliée) : les halos restent sur les planètes, la lune ou la nébuleuse en 16:9 comme en 20:9. La lueur monte doucement pendant 2,5 s puis reste permanente en oscillant entre 55 % et 100 % de son opacité (`BackgroundGlow.pulse_value`) ; elle est nulle à l'instant 0 et l'horloge est gelée à 0 en mode rendu, donc les instantanés publiés et la comparaison visuelle ne changent pas.
 
 La passe `tools/build_hd_sprites.py` ré-exporte le reste du SWF en HD
 (153 textures, `assets/sprites/hd/manifest-sprites.json`) ; elle appelle
@@ -133,6 +135,23 @@ Plasma 1-10, Arme artisanale 1-38) suivent la même règle :
 `TextureGenerator.generate_gun()` compose le corps et les détails à 8×
 (`HD_GUN_SCALE`), puis la texture est dessinée à 64 px. Les pièces `_ship_detail_s` et `_alien_details1` sont ré-exportées par
 `tools/build_hd_enemy_assets.py`.
+
+Les tourelles des armes 60/61/62 (Railgun, Scatter Cannon, Tesla Coil) ont
+trois paliers d'art HD (niveaux 1-7, 8-14, 15-20) : `assets/sprites/railgun_tier1..3.png`,
+`scatter_tier1..3.png` et `tesla_tier1..3.png` (512 px de large, 211 à 305 px
+de haut, 1 070 Kio). Elles sont générées en vue de dessus (orthographique,
+canon vers la droite) avec le modèle d'image Gemini le 20 décembre 2026, puis
+détourées localement (fond vert chroma, alpha, désaturation du vert) et
+réduites en LANCZOS : contour sombre, blindage cel-shaded, rivets, lueurs
+internes, ornements dorés au palier 3. Aucun pixel des APK n'est réutilisé.
+La chaîne de détourage et de recadrage (prompts inclus) est archivée dans
+`tools/postprocess_extension_turrets.py`. `HangarAssets.NEW_TURRET_SPECS`
+(`base` 37, `seed` 6100-6102) les charge via
+`_hd_turret_spec` et `_hd_turret_metrics` : largeur visible 60 px, bouche à
+46 px du pivot (`HD_TURRET_MUZZLE`), hauteur visible 23,6 à 31,1 px ; le
+dessin est tourné de -90° dans le hangar et le lab, vers la cible en jeu. Le
+contrôle `--verify-game` vérifie le chemin des 9 PNG, la bouche, la largeur et
+la hauteur visible (22 à 34 px).
 
 Les roquettes (type 30) ont leur PNG HD aux niveaux 1 à 10
 (`assets/sprites/roquette_niveau1.png` à `roquette_niveau10.png`), chargé par
@@ -173,7 +192,10 @@ reproductible :
 puis rééchantillonnage HD 1920 × 1080 depuis la copie 720p :
 `ffmpeg -i assets/video/loading.ogv -t 10 -vf "scale=1920:1080:flags=lanczos,unsharp=5:5:0.6:5:5:0.0" -c:v libtheora -q:v 8 -r 24 -c:a copy /tmp/loading_hd.ogv`,
 puis remplacer `assets/video/loading.ogv` par le fichier produit.
-Le splash Godot est désactivé (`boot_splash/show_image=false`, presets Android
+Pendant la lecture, la scène `main_menu.tscn` est préchargée en arrière-plan
+de façon non bloquante ; si elle n'est pas prête au saut ou à la fin des 2 s,
+le routeur la charge normalement, sans attente supplémentaire. Le splash Godot
+est désactivé (`boot_splash/show_image=false`, presets Android
 `disable_godot_boot_splash=true`). `--loading`, `--hangar`, `--main-menu`,
 `--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--details`,
 `--records`, `--game` et `--craft` permettent de cibler un écran.
@@ -267,22 +289,67 @@ La navigation clavier et joypad couvre le menu principal et l'écran de jeu :
 Hors mode `--headless`, `Router` lance une seule préparation en arrière-plan
 dès que le premier écran s'affiche : `SceneView.prewarm_space_tints()` calcule
 sur des threads d'image les deux fonds teintés `l1`/`l2` (textures 25 et 27),
-et les résultats sont réutilisés par toutes les scènes. Aucune scène n'est
-chargée en arrière-plan avec `ResourceLoader.load_threaded_request` : un
-chargement encore actif retardait fortement une bascule synchrone demandée
-entre-temps (plus de 600 ms mesurés).
+et les résultats sont réutilisés par toutes les scènes. Pendant l'écran de
+chargement, `LoadingScreen` appelle `Router.start_route_preload("main_menu")`
+(requête `ResourceLoader.load_threaded_request`) et sonde le résultat avec
+`Router.poll_route_preload()` : l'ouverture du menu ne paie plus la compilation
+de sa scène. `Router.goto` consomme le résultat ou solde la requête au saut,
+pour ne jamais laisser un chargement actif. Aucune autre scène n'est chargée
+en arrière-plan avec `ResourceLoader` : un chargement encore actif retardait
+fortement toute bascule synchrone demandée entre-temps (plus de 600 ms
+mesurés) ; les autres routes restent chargées au clic et les retours profitent
+des caches de scènes, de textures et de fonds.
+
+Le gel du premier lancement du hangar et de la partie a été réduit sans
+ajouter de préchargement de scène ni toucher à la durée de l'écran de
+chargement (`LoadingScreen.LOADING_DURATION_SECONDS` reste 2,0 s). Mesures
+fenêtrées 1920×1061 (sondes temporaires, même protocole avant/après) :
+
+- **Hangar** : chargement de scène et compilation des scripts 448 → 376 ms
+  (popup de conteneurs et tutoriel chargés au premier usage), préparation
+  `_ready` 240 → 143 ms (fond HD décodé directement depuis le WebP source,
+  234 → 164 ms pour le chargement complet, et plus de décodage PNG 1× avant
+  de choisir la version HD), soit environ 702 ms cumulés contre 866 à 928 ms.
+- **Partie** : conversion de l'atlas de variation du terrain 365 → 189 ms
+  (table de luminance de 256 entrées, octets identiques, et cache statique
+  partagé entre les vues), nébuleuses retraitées gardées dans un cache LRU
+  statique de deux entrées (principale et accent) et ancre du rendu mesurée
+  à 468 → 294 ms. Pour un lancement interactif, les images nécessaires aux
+  apparences sont préchauffées sur le thread principal (65 à 105 ms selon les
+  tailles présentes), puis la composition des corps d'aliens (231 ms pour le
+  petit niveau 1) part sur un thread qui publie chaque taille dès qu'elle est
+  prête : la première vague n'attend que la sienne. Sur la même machine, le
+  premier affichage interactif passe de 1 011 ms (apparences synchrones) à
+  861 ms, et le rendu du terrain d'une partie suivante de 419 à 5-6 ms.
+- Seul le monitoring (F3, debug) n'est plus préchargé par `GameScreen` ;
+  aucun `ResourceLoader` n'est laissé actif entre deux bascules.
+
+Le voile de transition de `Router` démarre à 84 % d'opacité au lieu d'un noir
+plein et s'efface en 0,12 s avec une sortie douce (`TRANS_SINE`/`EASE_OUT`),
+ce qui raccourcit la bascule perçue ; chaque nouvelle bascule tue le tween
+précédent pour que des clics rapides ne se disputent pas l'alpha du voile.
 
 ### Licences et provenance
 
-Le code de reconstruction est privé. Les ressources extraites des APK
+Le code de reconstruction n'accorde aucune licence (tous droits réservés),
+qu'il soit dans un dépôt privé ou public. Les ressources extraites des APK
 commerciaux Galaxy Siege 3 et Galaxy Siege 2 (MyPlayYard) et de Space Arena
 (HeroCraft) restent la propriété de leurs ayants droit : aucune licence n'est
 accordée et aucune redistribution publique n'est autorisée. Le VFX Free Pack
 de CodeManu est sous CC0 1.0 Universal (domaine public) ; la police Days One
 est sous SIL Open Font License 1.1. Les notices complètes sont dans
-`THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la racine. Les presets
-d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
-`assets/fonts/OFL-DaysOne.txt`.
+`THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la racine. Le dépôt
+distant `Valoux-sec/galaxy-siege-3` est **public** au 19 décembre 2026 :
+`assets/` contient encore environ 2 862 fichiers commerciaux embarqués et
+l'historique Git conserve `apk-work/`, `apk2-work/` et `space-arena-assets/`.
+Les 5 presets incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
+`assets/fonts/OFL-DaysOne.txt`, et excluent `apk-work/*`, `apk2-work/*`,
+`space-arena-assets/*`, `docs/*`, `tools/*`, `android/*`, `build/*`,
+`galaxy-siege-3.apk`, `GalaxySiege3.exe`, `game.js`, `index.html` et
+`styles.css` ; `python tools/check_export_hygiene.py` contrôle ces règles et
+signale les ressources commerciales restantes. Aucune version distribuable
+100 % libre n'est prête : il faut remplacer les assets commerciaux et
+réécrire l'historique.
 
 ## 2. Systèmes de jeu
 
@@ -339,16 +406,18 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   continuent, les colonnes de bord ne montrent plus de coupure et la grille
   jouable, la collision et `fingerprint()` restent inchangés. Dans la Faille,
   seul le sol de la rangée du bas se prolonge, sans mur latéral.
-- **Variations de fonds et de bordures** : `GeneratorPalettes.ZONE_PALETTES`
+- **Variations de fonds et de terrain** : `GeneratorPalettes.ZONE_PALETTES`
   définit 8 ambiances, une par tranche de 16 niveaux (cyan, violet, émeraude,
   ambre, cramoisi, solaire, glace, royal). En jeu, `GameView` superpose deux
   nébuleuses teintées (la principale et une secondaire décalée de 3 dans la
   table des 10 images), une poussière d'étoiles déterministe, une bande de sol
-  colorée et des tuiles de bordure teintées par ambiance et par case (mélange
-  de deux couleurs de la palette et luminosité propre à la case), avec un
-  liseré clair sur les côtés exposés du masque. L'atlas de terrain est converti
-  en luminance neutre (cache par atlas) pour que la teinte donne une vraie
-  couleur ; les tuiles pleines 0 et 15 ne reçoivent qu'une teinte discrète.
+  colorée et des tuiles de terrain teintées par ambiance d'une couleur unie :
+  toutes les cases et tous les cadres (bordures 1 à 14 comme tuiles pleines 0
+  et 15) reçoivent la même teinte `terrain` pour le secteur, sans variation
+  par case ni damier, donc les côtés de la carte forment une bande lisse et
+  uniforme. L'atlas de terrain est converti en luminance neutre (cache par
+  atlas) sur tous les pixels, y compris transparents, pour que la teinte donne
+  une vraie couleur sans liseré rose de filtrage ou de mipmap.
   Sur la carte, `MapSkin` dessine un fond de nébuleuses semi-transparent par
   secteur, avec fondu entre secteurs et voile de couleur, en parallaxe liée à
   `view_offset`. La grille, la collision, le rendu du terrain
@@ -373,12 +442,72 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   tenu par une pince) ne traverse jamais le terrain solide et les anciennes
   sauvegardes sont nettoyées au chargement. L'emprise réelle de chaque type
   (échelle de dessin, oscillation verticale et marge) vient de `ResourceNode`,
-  source unique utilisée par le rendu, le placement et les tests.
+  source unique utilisée par le rendu, le placement et les tests. Les grappins
+  des niveaux 1 à 3 sortent du module (pince au bout d'un fil au niveau 1,
+  drones sans câble aux niveaux 2-3, sans flamme au repos : leur flamme n'est
+  dessinée qu'en vol par `GameView._draw_grabbers`) ; l'aimant des niveaux 4
+  et plus reste
+  fixe sur le vaisseau, dessiné une seule fois par sa couche statique, sans
+  fil, tige ni copie au bout d'un câble, et attire les ressources dans son
+  rayon. La capture de référence `grabber-magnet-level4` montre l'aimant
+  niveau 4 sur un vaisseau cabine/grappin/réservoir avec un cristal à portée
+  (46 px pour un rayon de 300) ; son rapport mesure l'absence de pince, de
+  tige et de couche mobile, l'ancrage du module au vaisseau après translation
+  et le rapprochement de 30 px du cristal en 12 mises à jour.
+- **Environnements de niveau** : `LevelEnvironment` (dans
+  `GameController.level_environment`, activé par `environments_enabled`)
+  attribue de façon déterministe un environnement aux niveaux hors tutoriel
+  (0–2 neutres) : cycle strict astéroïdes → turbulence → gravité, donc trois
+  niveaux consécutifs toujours distincts ; la Faille et les tests de boss
+  (`environments_enabled = false`) restent neutres. L'intensité croît de 0,75
+  (niveau 3) à 1,25 (niveau 127). **Astéroïdes** : première annonce à
+  360 frames, puis 90 frames de télégraphe suivies de 480 frames d'attente
+  avant l'annonce suivante (cycle de 570 frames, première entrée à
+  450 frames), avec couloir pointillé et balise sur le bord d'entrée, puis
+  1–2 rochers (rayon 12–20 px, 1 ou 2 PV, plafond 8) qui naissent hors du
+  cadre 820 et de ses marges 20:9 (`view_margin`, synchronisée par `GameView`)
+  avant de traverser le terrain ; un impact retire
+  `round(5 × intensité)` PV au module touché, un tir allié non laser/arc/rail
+  détruit le rocher, les tirs ennemis le traversent. **Turbulence** : calme
+  300 frames (240 avant la première), annonce 90 frames avec quatre flèches
+  dans le sens de la rafale (8 directions), rafale 180 frames qui ajoute
+  `direction × 0,0045 × intensité` à la vélocité du vaisseau. **Gravité** :
+  deux puits alignés sur le centre du monde (rayon 230 px, centres à 34 % et
+  68 % de la hauteur) attirent le vaisseau de `0,005 × intensité` par frame
+  tant qu'il est dans le rayon. Rendu vectoriel sans nouvelle texture dans
+  `GameView` (polygones, arcs, lignes) ; les repères et télégraphes restent
+  dessinés dans les profils faible, moyen et élevé, seules les traînées de
+  rafale varient (5/8/12) et les détails des rochers/anneaux s'ajoutent
+  au-dessus du profil faible. HUD : badge coin haut gauche (nom, icône, état,
+  alerte pulsée, y compris pendant une vague de rochers active) et annonce
+  centrée 240 frames, 12 libellés EN/FR/RU ; le pointeur d'objectif glisse
+  sous le badge. `--verify-game` couvre attribution, timings exacts, plafond,
+  impact, tir allié/ennemi, départ hors cadre 20:9, poussée, attraction
+  (centre du puits compris), budget mobile et largeur des 12 libellés dans
+  les trois langues ; `--verify-screens` audite le HUD des trois environnements
+  et des états calme/rafale/rochers actifs sur canevas strict.
 - **Ennemis/vagues** : `EnemySystem`, `WaveManager`, `AlienSettings` ; trois
   tailles, espion, vagues et plafond. La population qui arme le verrou caméra
   de vague et les plafonds suit `Unit.enemies` de l'AS3 (aliens vivants et
   unités de la base éveillées, cœur compris) : `AlienSpy` n'y figure jamais
   et un espion vivant ne bloque donc plus la caméra après la vague.
+  **Rôles étendus** (19 décembre 2026, hors AS3) : `alien_fast`, `alien_tank`,
+  `alien_ranged` et `alien_support`, attribués sans RNG supplémentaire par
+  `EnemyLevelConfig.role_for_spawn` (ordinal par taille ; niveau 0 neutre ;
+  rapide dès le niveau 2, distance dès le niveau 3, résistant et soutien aux
+  niveaux 5 et 6). Chaque attaque est télégraphiée avant effet : ruée 32 images,
+  coup lourd 42 images (blindage 20 %, PV ×1,6), visée 42 images à 150–280 px,
+  soin 48 images (20 % des PV maximaux dans 170 px). `GameView` dessine
+  télégraphes et marqueurs en primitives vectorielles. **Phase 3** (19 décembre
+  2026) : les rôles gagnent des comportements distincts — fureur sous 50 % des
+  PV pour le rapide, le résistant et le tireur (vitesse ×1,25, cadence ×1,15,
+  événement `enemy_enraged`), zigzag du rapide et récupération exposée après
+  une ruée manquée (24 images, +25 % de dégâts subis), ciblage de la cible la
+  plus éloignée encore à portée pour le tireur (changement de côté après tir),
+  surcharge des alliés soignés par le soutien (+15 % de vitesse et de cadence
+  pendant 90 images, `apply_overcharge`) ; `--verify-enemies` couvre **903**
+  contrôles dont **55** dédiés aux rôles (46 + 9 renforts phase 3), et la
+  matrice d'équilibrage intègre leur charge sur les 128 niveaux.
 - **Boss** : `BossController`, cœur `ObjectiveTarget`, parties, tourelles,
   œufs, faisceaux, rayons et bras. `AlienHeart.onDie` correspond à `_defeat()`.
   Le scénario « simulation du boss complet avec vaisseau mobile » de
@@ -394,11 +523,140 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   36 frames (0,6 s) par faisceau et une recharge partagée par cible :
   plusieurs faisceaux superposés ne cumulent pas leurs dégâts sur la même
   frame, ce qui garde le jeu jouable.
+**Phase 3 — paliers, télégraphes, vulnérabilité et récompense** (19 décembre
+  2026, hors AS3) : `BossController.phase` garde les valeurs AS3 (0 dormant,
+  2 actif, 3 détruit) et `combat_stage` porte les trois paliers de
+  `EnemyLevelConfig.BOSS_STAGES` : assaut (> 66 %), pression (≤ 66 %),
+  dernier souffle (≤ 33 %). Chaque palier lance après un délai une vague de
+  1, 2 puis 3 zones télégraphiées (orbe, nova, déluge ; rayon 64/68/72 px,
+  télégraphe 54/50/46 images, impact 18) avant d'ouvrir une fenêtre de
+  vulnérabilité de 120/96/72 images : faisceaux, rayons, parties et bras sont
+  réellement figés (`_pause_hazards()`) et le cœur subit +50 %, +75 % puis
+  +100 % de dégâts. La récompense de boss est `rewardBonus = 4 + niveau/8 +
+  1 si ≥ 4 faisceaux + 1 si rayons`, plus 1 cristal par palier franchi (0 à 2),
+  créditée une seule fois par `BossController.claim_reward()` et
+  `GameState.record_boss_reward()` (garde `boss_reward_recorded`) avant `win()` ;
+  le rapport de combat et la récompense en attente conservent
+  `bossBonus`/`bossStages`. `GameView` dessine pips de palier, halo doré de
+  vulnérabilité et zones de télégraphe ; événements `boss_phase_changed`,
+  `boss_vulnerable`, `boss_vulnerable_end`, `boss_strike_telegraph`,
+  `boss_strike_hit`, `boss_strike_resolved`. `--verify-enemies` passe de 856
+  à **890** contrôles (+34 dont 31 dédiés : 9 renforts, 16 paliers, 6 paliers
+  2 et 3), `--verify-game` ajoute 2 contrôles de récompense/rapport (1162), et
+  l'audit comporte 16 contrôles par niveau (`rolesAssigned`, `bossPhases`,
+  `bossTelegraphs`, `bossVulnerability`, `bossRewards` compris) soit
+  **2 048** contrôles. Sa sonde comportementale par niveau franchit réellement
+  les paliers 2 et 3, lance les 3 zones télégraphiées 46 images, attend
+  l'impact, vérifie la vulnérabilité 72 images avec faisceaux, rayons et
+  parties figés, la reprise, la victoire par projectile et le crédit unique de
+  la récompense de base + 2 paliers (`bossStageReached = 3`,
+  `bossRewardGranted = base + 2`). La matrice lit les paliers publiés dans
+  `docs/audit/levels.json` (`bossStageSpecs`) et compte la récompense effective
+  `effectiveReward = récompense + bossRewardBonus` : avec le supplément
+  tardif de 496 cristaux (niveaux 64 à 128), le total des récompenses de
+  niveau vaut 11 881 cristaux et le budget effectif **13 468** cristaux
+  (base 11 385 + supplément tardif 496 + bonus de boss 1 587, maximum 21
+  par niveau).
 - **Progression** : `ShipState`, `ProgressRules`, carte 128 niveaux, boutique,
   récompenses et trophées.
+- **Défi quotidien et configurations** : `scripts/progression/daily_challenge.gd`
+  (date locale, graine déterministe, 5 cristaux par vague plafonnés à 25) et
+  `scripts/ship/ship_configs.gd` (trois instantanés nommés, sauvegarde et
+  chargement validés par `ShipStats.entries_for_ship`, chargement transactionnel,
+  comparaison par `ShipStats.evaluate`). Le portail Faille affiche la carte du
+  jour et le hangar un panneau modal CONFIGS (sauver, charger, comparer A/B) ;
+  23 libellés EN/FR/RU ajoutés (312 clés UI).
+- **Rapport de combat et records personnels** : `scripts/game/battle_report.gd`
+  construit un rapport depuis la télémétrie réelle de `GameState` (dégâts
+  infligés et reçus réellement appliqués, tirs joueurs, tirs touchés sans
+  double compte par projectile, dégâts par arme, ennemis par rôle). Trois
+  objectifs secondaires facultatifs (sans perte +3, rapide +2, précision
+  ≥ 50 % sur au moins 5 tirs +2, plafond +7 cristaux) alimentent un bonus
+  ajouté à la récompense en attente et sauvegardé avec le rapport ; le
+  panneau de fin est refondu (voir 4.8) autour de `win_panel_model.gd` et
+  `game_win_skin.gd` : statistiques réelles en tuiles, objectifs, modules et
+  ressources, ventilation des récompenses animée et cartes d'amélioration
+  complètes ; le bandeau secteur porte le temps et le record personnel (★ si
+  battu, omis si le score est nul) ; la défaite affiche le même rapport sans
+  récompense. Seuls les impacts réellement appliqués comptent (un plomb sorti
+  sans toucher n'émet aucun impact), chaque chaîne Tesla porte le numéro d'un
+  seul tir, les tirs créés dans la frame du coup fatal sont comptés avant la
+  victoire et une récompense migrée sans rapport reste neutre (ni objectif ni
+  bonus inventés). Les captures `victory`, `victory-single`, `victory-boss`,
+  `defeat` et les références de jeu ont été régénérées et comparées à 0 pixel
+  d'écart. `ShipState` conserve les records par niveau et les totaux de
+  carrière (11 libellés EN/FR/RU, 346 clés UI), affichés en deux lignes dans
+  l'écran records.
+- **Historique économique et rééquilibrage (19 décembre 2026)** :
+  `ShipState` passe au schéma `saveVersion` 6 avec `economyHistory` (100
+  entrées glissantes `{seq, kind, currency, amount, balance, detail}` ; types
+  `buy`, `sell`, `upgrade`, `craft`, `reward`, `farm`, `daily`, `gather`,
+  `loot` ; monnaies `crystal`, `R`, `G`, `B` ; montant signé et solde après
+  opération). La migration v5 → v6 initialise un historique vide ; les
+  opérations passent par `_record_economy()` (plafond 100, crédits nuls ou
+  négatifs ignorés, séquences relues normalisées uniques et croissantes) et
+  `credit_crystals(amount, kind, detail)` (type inconnu refusé avant crédit)
+  pour les
+  crédits de jeu (récompense de niveau et de boss, Faille, défi quotidien,
+  collecte, butin). L'écran records ajoute un bouton HISTORIQUE (masqué tant
+  que l'historique est vide, donc rendu par défaut inchangé) et un panneau
+  paginé de 7 entrées avec gains et dépenses sur les 100 dernières opérations (libellé « 100 dernières »), solde courant,
+  PRÉCÉDENT/SUIVANT (souris, tactile, clavier, manette, Échap/B pour fermer)
+  et 18 libellés EN/FR/RU (346 clés UI × 3 langues). Équilibrage :
+  supplément tardif `+max(0, (niveau - 63) // 4)` dans
+  `ProgressRules.level_reward` (niveaux 64 à 128, +496 cristaux ; total des
+  récompenses de niveau 11 881, budget effectif **13 468** = base 11 385 +
+  supplément tardif 496 + bonus de boss 1 587) ; paliers cosmétiques du
+  vaisseau `[0, 0, 80, 140, 200, 270, 360, 470, 600, 750, 930]` soit
+  **3 800** cristaux (28,2 % du budget effectif, contre 5 250 = 40,5 %) ;
+  correction de `ProgressRules.roll_award` qui n'atteignait jamais les index
+  hauts (HEAL 56, CALL 57 et NUKE 55 sont désormais tirables, avec un seul
+  `rng.g()`, une courbe quadratique étalée sur n² valeurs et un biais vers
+  les petites fortunes). Modules premium et IAP inchangés (PLASMA 36 et
+  cabines 1 à 3 hors achats en cristaux) ; le NUKE (55) passe aussi de
+  `maxLevel` 2 à 3 dans `AWARDS` : son niveau 3 (prix 600), prévu par le
+  catalogue mais auparavant inatteignable, devient récompensable et
+  achetable. Tests : `--verify-ship` 310,
+  `--verify-farm` 189, `--verify-progress` 370, `--verify-screens` 681,
+  `--verify-crystal-return` 275, `--verify-reward-recovery` 70, total 15
+  suites **5 021** contrôles, 0 échec. Limites : pas de session jouée à la
+  main ni de test Android réel.
+- **Équilibrage des niveaux (phase 4)** : `scripts/audit/balance_simulation.gd`
+  (`--balance-sim`) simule les 128 niveaux avec les données réelles et quatre
+  archétypes (`defensive`, `offensive`, `balanced`, `long_range`) ; il écrit
+  `docs/balance-simulations.json`. Hypothèses explicites : 25 crédits
+  d'amorçage (le budget réel de départ est 0), plafond de module `1 + niveau/3`
+  (déblocage réel par récompenses), coût cumulé des récompenses, arrondi
+  `ceil()` par ennemi (PV et dégâts avant rôle) et par partie du boss appliqué
+  comme au runtime (espions et cœur non mis à l'échelle). `tools/balance_rules.py`
+  centralise seuils et sources ; `tools/balance_overrides.py` recalcule les
+  overrides (`--write`) et `tools/balance_matrix.py` fusionne les résultats
+  dans `docs/balance-matrix.{md,csv,json}` : indice
+  `D = P50(pression) × sqrt(P50(temps de destruction) / 120 s)`, repérage des
+  extrêmes (`D > 5,5`, fin de campagne `D < 0,20` au-delà du niveau 60),
+  groupes triples (`patternKey`, 6 groupes / 12 répétitions variées) et paires
+  résiduelles documentées (19).   `Data/levels.json > balance.overrides` porte
+  60 corrections reproductibles (47 niveaux difficiles, 3 niveaux faciles
+  tardifs, 12 variations, bornées [0,25 ; 4,0], plancher difficile ×0,30,
+  niveau 17 à ×0,30) ; `LevelManager` expose `balanceOverride`,
+  `EnemyLevelConfig._apply_balance_scales` applique les bornes,
+  `EnemySystem.spawn_alien` transmet les échelles à `EnemyAlien.setup_alien`
+  (avant `_apply_role`) et `BossController.setup` met à l'échelle les PV des
+  parties. La Faille et les configurations sans override restent à 1,0.
+  Résultat simulé (rejoué le 20 décembre 2026 après correction de « RÉSIST. ») :
+  D max 35,21 → 5,33 (D min/médiane/max 0,06/1,84/5,33), plus aucun niveau
+  au-dessus de 5,5, plus aucun niveau tardif sous 0,20, répétitions triples
+  variées. La formule `ShipStats.resistance` (et son miroir
+  `tools/balance_matrix.py`) ne compte plus les PV des boucliers
+  (`round(hull)` seul). Tests ciblés : `--verify-progress` 370 contrôles (+16)
+  et `--verify-enemies` 903 (+13), soit 15 suites **5 021** contrôles, 0 échec ;
+  audit 128/128 (2 048 contrôles). Limite : modèle analytique déterministe,
+  validation manuelle non faite.
 - **Sauvegarde** : JSON `user://galaxy_siege_ship.json`, écriture atomique
-  `.tmp`, secours `.bak`, validation `gs3.ship/1`, réparation persistante et
-  lecture **transactionnelle**.
+  `.tmp`, secours `.bak`, validation `gs3.ship/1`, schéma `saveVersion` 6
+  (migrations v1 à v5 → v6 : défi quotidien, configurations, rapports de
+  combat et records, puis historique économique ajoutés), réparation
+  persistante et lecture **transactionnelle**.
 - **Audio** : 65 sons catalogués, 18 musiques/47 effets, bus Music/SFX.
 - **Menus** : `MainMenuScreen`, `TrophyScreen`, `WinRoomScreen` rendent le
   décor original via `SceneView` et ajoutent une couche interactive/
@@ -468,6 +726,12 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   cadré vers VENDRE vérifie la vente et la transformation repliée, en 20:9
   (HUD large, overlay à l'échelle 1) et en 16:9 (HUD compact, overlay réduit
   et centré, grille à 5 colonnes).
+- **Inventaire de la boutique** : `ShopOverlay._inventory_modules()` ne liste
+  que les modules du stock (`location == "store"`) ; les modules installés
+  dans le vaisseau n'apparaissent pas dans l'inventaire de la boutique et
+  restent vendables depuis le hangar.
+  Un inventaire vide affiche l'aide d'achat (`UI_SHOP_BUY_OR_DRAG`) et accepte
+  le dépôt d'une carte.
 - **Lisibilité du hangar** : un voile sombre (`HangarScreen.BACKGROUND_SHADE`,
   posé entre le décor et l'overlay) assombrit la nébuleuse fournie sans
   changer le vaisseau ni le HUD. La portée du module sélectionné est dessinée
@@ -484,6 +748,13 @@ d'export incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
   reste un laboratoire d'inspection accessible par `--module-lab`. L'atelier
   aligne le châssis de chaque module sur le niveau global du vaisseau (profil
   sauvegardé, niveau 1 sans profil et en rendu), comme le hangar et la partie.
+  Sa grille s'ajuste à la fenêtre pour montrer les 20 niveaux et les 20 types
+  ensemble, sans défilement (échelle 1:1 dans le rendu 2000 × 1700, réduite
+  dans une fenêtre plus petite ; aperçu ×3 à droite).
+
+- **Équilibrage des armes et modules (phase 2)** : `ShipStats.evaluate` et `tools/balance_matrix.py` partagent le même modèle réaliste : dégâts de synergie arrondis à l'entier (`max(1, round(base × bonus))`), recharge `max(1, floor(max(délai, 10) × échelle))` puis bonus de cadence `CABIN_1` (`int(cd − cd/4 × n)`, min 1), balles d'une salve espacées de 10 images (9 avec Feu concentré, puis bonus `CABIN_1`), cycle `recharge + (balles − 1) × espacement`. Le LASER chargé (niveaux 6-20) enchaîne `36` images de charge puis `18 + 6 × (niveau − 6)` images de faisceau, plafonné à 102 images au niveau 20 (auparavant 42 images dès le niveau 10) ; la matrice lit `Data/ship_modules.json` (variante B) et applique le plancher de PV de `ModuleCatalog._with_hp_progression`. La synergie Feu concentré applique sa remise de 10 % après le plancher de 10 images et réduit l'espacement des salves à 9 images. Le type 35 (Alien Gun) entre dans les récompenses à partir du niveau 20 (`fortune` 0,75, plafond 20) et dans les caisses ; le type 36 (Plasma) et les cabines `CABIN_1/2/3` restent premium sans achat IAP, signalés dans la matrice et exclus des classements de rendement jouable. La matrice calcule aussi les prix/PV réels des modules spéciaux 55/56/57, documente la formule CRAFTED et indique le niveau minimal des profils (budget cumulé et `minLimit`). Identités réelles : ROCKET = roquette lourde mono-cible qui cible le plus gros ennemi (pas de dégâts de zone), RAILGUN = trait perforant aligné, SCATTER = éventail non guidé à courte portée, TESLA = chaîne sans temps de vol. Capacités au-delà de 100 du grappin (max 101 par niveau) et croissance PV/capacité d'origine conservées. La parité avec `tools/balance_matrix.py` est verrouillée par `docs/ship-parity.json` (25 cas générés par `tools/ship_parity.py`, vérifiés par `check_docs.py` et confrontés à `ShipStats.evaluate` par 3 contrôles `--verify-ship` 310) ; elle a révélé et corrigé le multiplicateur Bouclier en réseau appliqué deux fois lorsqu'un bouclier touchait deux boucliers.
+
+- **Retours visuels et confirmations (phases 7 à 9)** : le hangar anime le vaisseau sans dépendance lourde (halo des réacteurs, respiration de la sélection et du cercle de portée, éclats de montée et d'action), plafonne son redessin à 30 i/s et fige horloge et effets en mode rendu ; sa fiche remplace la ligne d'aide par l'écart réel de statistiques (`ShipStats.format_delta`) du module du stock sélectionné. La boutique ajoute les écarts colorés de la fiche face au meilleur module possédé du même type (reload inversé, aucun écart à niveau égal) et une confirmation modale YES/NO avant achat ou vente ; l'atelier compare l'aperçu au meilleur module type 50 possédé et demande confirmation avant fabrication. Les actions réussies émettent des éclats courts (achat, vente, fabrication). Les helpers partagés vivent dans `scripts/ui/screen_fx.gd` (pulsation, progression, éclats, panneau de confirmation) ; les API directes `_purchase_item`, `_sell_module` et `craft()` restent immédiates. Confirmation : souris, tactile, clavier (flèches/Tab, Entrée/Espace, Échap) et manette (A/B, croix). 6 libellés EN/FR/RU (346 clés), 19 contrôles `--verify-hangar-ui` et 18 `--verify-progress` dédiés ; effets nuls au repos, donc rendus de référence inchangés.
 
 ### Trophées
 
@@ -585,12 +856,15 @@ GODOT="${GODOT:-godot}"
 "$GODOT" --headless --path . -- --verify-crystal-return
 "$GODOT" --headless --path . -- --verify-reward-recovery
 "$GODOT" --headless --path . -- --audit-levels
+"$GODOT" --headless --path . -- --balance-sim
 ```
 
 Analyses d'équilibrage et de poids (reproductibles, sans modifier les ressources) :
 
 ```bash
+python tools/balance_overrides.py    # vérifie/regénère Data/levels.json > balance.overrides (--write)
 python tools/balance_matrix.py      # docs/BALANCE-MATRIX.md, balance-matrix.csv/.json
+# (lit docs/balance-simulations.json produit par --balance-sim)
 python tools/asset_weight_report.py # docs/APP-WEIGHT-REPORT.md, asset-weight-report.json
 ```
 
@@ -609,30 +883,30 @@ python tools/compare_renders.py --strict --threshold-pct 0.2 \
   --note "Boutons du menu redessinés en panneaux sombres à coins vifs et icônes vectorielles, anciens boutons rouges masqués (18 décembre 2026)."
 ```
 
-Résultat de référence (rapports du 19 décembre 2026) : toutes les suites
+Résultat de référence (rapports du 20 décembre 2026) : toutes les suites
 passent, 0 échec.
 
 | suite | contrôles |
 | --- | ---: |
-| `--verify-ship` | 224 |
-| `--verify-hangar-ui` | 417 |
-| `--verify-game` | 1036 |
-| `--verify-farm` | 163 |
-| `--verify-progress` | 320 |
-| `--verify-screens` | 543 |
+| `--verify-ship` | 310 |
+| `--verify-hangar-ui` | 456 |
+| `--verify-game` | 1166 |
+| `--verify-farm` | 189 |
+| `--verify-progress` | 370 |
+| `--verify-screens` | 681 |
 | `--verify-ui-geometry` | 69 |
-| `--verify-modules` | 51 |
+| `--verify-modules` | 59 |
 | `--verify-map-nav` | 123 |
-| `--verify-crystal-return` | 271 |
-| `--verify-reward-recovery` | 64 |
-| `--verify-user-path` | 133 |
-| `--verify-audio` | 114 |
-| `--verify-enemies` | 801 |
+| `--verify-crystal-return` | 275 |
+| `--verify-reward-recovery` | 70 |
+| `--verify-user-path` | 134 |
+| `--verify-audio` | 123 |
+| `--verify-enemies` | 903 |
 | `--verify-generators` | 93 |
-| **Total** | **4 422** |
+| **Total** | **5 021** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
-(**1 408** contrôles). Les rapports des suites sont écrits dans
+(**2 048** contrôles). Les rapports des suites sont écrits dans
 `build/reports/**/*-report.json` (dossier ignoré par Git ; `GS3_REPORT_DIR`
 ou `--report-dir=` changent la racine pour Godot et pour `check_counters.py`,
 `check_docs.py` et `validate_generators.py`) ; l'audit des niveaux reste dans
@@ -678,24 +952,28 @@ routes, les scènes et les références. Dans le dossier comparé, la comparaiso
 la table ; elle échoue aussi si la table omet une scène de `Data/scenes.json`
 ou cite une scène absente.
 
-Le rapport du 19 décembre 2026 donne **11/11 OK** (`report.ok = true`,
-`rawOk = true`, aucune erreur) : 2 scènes passent sous les seuils et 9 écarts
+Le rapport du 20 décembre 2026 donne **11/11 OK** (`report.ok = true`,
+`rawOk = true`, aucune erreur) : 1 scène passe sous les seuils et 10 écarts
 connus sont documentés dans `knownDifferences` de `Data/render_screens.json`
 (source unique lue par `tools/compare_renders.py` et
 `scripts/menu/screens_renderer.gd`) et acceptés uniquement lorsqu'ils dépassent
 les seuils tout en restant sous leurs plafonds `maxMeanAbs` / `maxPctOver16`
-(publiés dans `knownDifferenceLimits`). Les neuf écarts connus bornés sont :
-`hangar` (`meanAbs` 4,006 ; `pctOver16` 6,014 % ; plafonds 4,40 ; 6,50 %),
-`mapScene` (16,735 ; 88,282 % ; 17,50 ; 90,00 %), `trophyRoom` (3,853 ; 8,275 % ;
-4,20 ; 8,80 %), `shop` (9,362 ; 17,239 % ; 10,10 ; 18,20 %), `settings` (3,998 ;
-10,080 % ; 4,40 ; 10,90 %), `craft` (4,153 ; 9,323 % ; 4,20 ; 9,70 %),
-`level1` (45,102 ; 41,111 % ; 47,00 ; 43,00 %), `mainMenu` (4,228 ; 6,939 % ;
-4,60 ; 7,60 %) et `recordsRoom` (11,383 ; 10,601 % ; 12,00 ; 11,00 %). Les
+(publiés dans `knownDifferenceLimits`). Les dix écarts connus bornés sont :
+`hangar` (`meanAbs` 4,146 ; `pctOver16` 6,095 % ; plafonds 4,40 ; 6,50 %),
+`mapScene` (17,158 ; 89,183 % ; 17,50 ; 90,00 %), `trophyRoom` (3,913 ; 8,132 % ;
+4,20 ; 8,80 %), `shop` (9,860 ; 17,524 % ; 10,10 ; 18,20 %), `settings` (5,537 ;
+13,035 % ; 5,60 ; 13,50 %), `craft` (4,421 ; 9,268 % ; 4,80 ; 10,00 %),
+`level1` (48,270 ; 41,173 % ; 49,50 ; 44,00 %), `mainMenu` (4,228 ; 6,939 % ;
+4,60 ; 7,60 %), `recordsRoom` (12,096 ; 11,148 % ; 12,50 ; 11,50 %) et
+`details` (4,109 ; 8,351 % ; 4,40 ; 8,70 %). Les
 écrans `mapScene`, `trophyRoom`, `shop`, `settings`, `craft` et `level1` ont
 aussi un écart connu depuis le 18 décembre 2026 parce que leurs décors de
 scène SWF dessinaient les anciennes planètes de fond `Space_p1/p2/p3`,
-remplacées par les planètes redessinées sur une base commune (3 palettes et
-variations) ; leurs références gardent les anciennes planètes du SWF. Le
+remplacées par les planètes redessinées sur une base commune, puis régénérées
+par IA le 20 décembre 2026 (images originales, voir
+`docs/ART-INSPIRATION-APK.md`) ; leurs références gardent les anciennes
+planètes du SWF et les plafonds de `craft` et `level1` sont relevés en
+conséquence. Le
 terrain de jeu est aussi lissé par `tools/smooth_terrain_tiles.py` (contours
 continus, coins arrondis, lobes fondus dans le bord) : l'écart connu `level1`
 et ses plafonds sont mis à jour, et sa référence garde les anciens bords à
@@ -708,15 +986,22 @@ aurore, météores, poussière, braises) dont la phase varie selon l'instant de
 capture, ainsi que le résumé chiffré du vaisseau ajouté au hangar et le bouton pause ajouté au HUD le 19 décembre 2026 : les écarts
 et plafonds de `mapScene`, `trophyRoom`, `hangar`, `craft`, `shop` et `level1`
 sont mis à jour dans `Data/render_screens.json` et le rapport de comparaison
-régénéré le 19 décembre 2026. La
+régénéré le 19 décembre 2026. Les planètes de carte et de fiche (`Pic_mapStar`)
+régénérées par IA le 19 décembre 2026 ajoutent un écart connu sur `mapScene` et
+`details` (la référence garde les anciennes planètes à plat) :
+`Data/render_screens.json` et le rapport sont mis à jour en conséquence. Les
+planètes de fond `Space_p1/p2/p3` régénérées par IA le 20 décembre 2026
+(§4.4 de `docs/ART-INSPIRATION-APK.md`) mettent à jour les métriques des
+décors concernés et les plafonds de `craft` et `level1` ;
+`Data/render_screens.json`, le rapport et les références de jeu sont
+régénérés le 20 décembre 2026. La
 référence `mainMenu` restaurée est celle
 d'avant la refonte à coins vifs et garde les anciens boutons rouges de la
 scène, remplacés par les boutons sombres à icônes vectorielles le 18 décembre
 2026, le bouton « Plus de jeux », retiré le même jour, et l'ancien vaisseau de
 la scène, masqué car le fond en contient déjà un : elle n'est plus identique au
 rendu généré.
-Les autres écrans restent sous les seuils : `winroom` (0,438 ; 0,143 %) et
-`details` (0,094 ; 0,119 %). `farm` et `modules` sont rendus sans
+Le seul autre écran reste sous les seuils : `winroom` (0,438 ; 0,143 %). `farm` et `modules` sont rendus sans
 référence et non comparés. Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK (écarts connus bornés acceptés). `python tools/compare_renders.py` avec ses
@@ -827,7 +1112,7 @@ pixels la capture :
   `screens_renderer.gd`. Les références ne dépendent donc ni de
   `user://galaxy_siege_locale.json` ni de `user://galaxy_siege_audio.json`.
 
-**Rendus de jeu.** `--render-game` produit les 30 captures de partie dans
+**Rendus de jeu.** `--render-game` produit les 32 captures de partie dans
 `docs/renders/game/` (délai maximal de 600 s), puis compare
 chaque PNG à `docs/renders/game/baseline/` : 0,2 % de pixels différents au
 plus, avec 16 niveaux de tolérance par canal. Une capture sans référence ou
@@ -840,7 +1125,7 @@ délai.
 Pour refaire les références après un changement visuel voulu :
 
 ```bash
-# 1. Régénère les 30 captures ; les anciennes références ne bloquent pas.
+# 1. Régénère les 32 captures ; les anciennes références ne bloquent pas.
 "$GODOT" --path . -- --render-game=docs/renders/game --no-game-compare
 
 # 2. Contrôle visuel des PNG de docs/renders/game/, puis fige les captures
@@ -854,7 +1139,7 @@ done
 "$GODOT" --path . -- --render-game=docs/renders/game
 ```
 
-`golden-report.json` doit donner `"ok": true` et, sur les 30 captures,
+`golden-report.json` doit donner `"ok": true` et, sur les 32 captures,
 `"changedPixels": 0` et `"diff": 0.0`. Un écart au-dessus du seuil sur une
 seule capture fait échouer la passe (code de sortie 1) : la capture n'est pas
 déterministe, ou une référence n'a pas été copiée. `baseline/` doit contenir
@@ -981,6 +1266,54 @@ et 3,94 ms en faisceaux (maximum des phases), `ok = true`. Le plafond 1,6x
 n'est donc plus nécessaire sur ce GPU ; refaire la mesure sur un appareil
 mobile avant de conclure pour Android.
 
+Passe d'optimisation mesurée le 20 décembre 2026 sur la même RTX 4060
+(1920 x 1200, 42 ennemis, graine 12345). Le banc `--bench-farm` restait plafonné
+à 60 i/s par l'hôte (toutes phases autour de 16,7 à 17 ms) : la comparaison a
+donc utilisé une sonde CPU fenêtrée sur `Performance.TIME_PROCESS` (médiane de
+300 images après échauffement, audio Dummy, vsync coupé), dans les mêmes
+conditions avant et après. Sur l'écran de Faille de référence (42 ennemis,
+1 projectile, 10 effets, 245 draw calls) : `full_active` passe de 5,405 à
+4,501 ms en médiane (moyenne 7,690 → 6,980 ms) et `draw_only` de 4,222 à
+3,486 ms (moyenne 4,634 → 3,736 ms) ; `hud_only` de 1,943 à 1,623 ms ;
+`controller_step_only` reste à 0,374 ms (0,373 avant). Les changements portent
+sur des profils d'ennemis partagés sans copie profonde, une grille de variantes
+et une liste de tuiles du terrain mémorisées par révision, des plans de dessin
+de modules et une poussière d'étoiles mis en cache, des transformations
+groupées pour les liens, réacteurs, champs de force, ennemis et effets, ainsi
+que le gel du monde et du HUD pendant la pause. La dispersion entre passes est
+plus large sur `full_active` (médianes de 4,50 à 5,08 ms selon la charge de
+l'hôte, contre 3,38 à 3,57 ms en `draw_only`) ; cette passe ponctuelle utilisait
+une sonde temporaire non conservée dans le dépôt. Les rendus `--render-game`
+restent identiques au pixel près (30 captures, 0 pixel d'écart à cette date) et
+`--verify-game` passe ses 1166 contrôles.
+
+Passe ciblée terrain et poussière d'étoiles mesurée le 20 décembre 2026 sur la
+même RTX 4060, avec une sonde fenêtrée temporaire (écran de Faille de démo,
+graine 12345, mode rendu seul sans HUD ni ennemis, 1 200 images, vsync coupé,
+audio Dummy, fenêtre demandée 1920 x 1080, fenêtre et viewport réels
+1920 x 1061) : la préparation de `_draw` passe de 805–806 à 513–514 µs et
+l'intervalle d'image médian de la vue de 1,85–1,86 à 1,40 ms (référence sans
+dessin : 0,61–0,63 ms). La poussière d'étoiles passe de 338–340 à 54–55 µs de
+préparation : les 26 cercles antialiasés (52 commandes) sont remplacés par
+3 maillages de cercles préconstruits par rayon (0,7 / 0,95 / 1,2 px), réutilisés
+avec translation et modulate ; la géométrie reprend les 64 segments et la
+couronne de 1,25 px de `RendererCanvasCull::canvas_item_add_ellipse`, arrondis
+float32 compris. Le terrain passe de 39–46 à 28–29 µs : les tuiles non nulles
+restent dessinées par `draw_texture_rect_region` dans le même ordre et avec la
+même formule de position (ce tracé garde la parité pixel sur tous les
+alignements), mais la liste par colonne est compactée en tableaux plats
+(lignes triées, bornes de colonnes) et les variantes d'autotile ne sont
+recherchées qu'à la reconstruction. En mode poussière seule, l'intervalle médian
+passe de 1,15–1,17 à 0,74–0,76 ms ; le mode terrain seul reste autour de
+0,64 ms contre 0,61–0,63 ms sans dessin. La parité pixel du terrain et de la
+poussière a aussi été contrôlée par comparaison directe avec l'ancien tracé en
+cadrage étendu 1680 x 720 (marge latérale 150 px, `SIDE_PAD`) et après
+incrément de `render_revision`, avec 0 pixel d'écart. La dispersion entre passes
+est de quelques pour cent ; cette passe ponctuelle utilisait une sonde
+temporaire non conservée dans le dépôt. Les rendus `--render-game` restent
+identiques au pixel près (30 captures, 0 pixel d'écart à cette date) et `--render-screens`
+avec `compare_renders.py` restent au même niveau.
+
 Le pic naturel du boss est de **4 VFX** (une nova) ; la saturation forcée du
 banc atteint **12/12**, puis reste à 12 après 8 tentatives supplémentaires dans
 les deux cas. Relancer le banc après ces modifications peut donner des valeurs
@@ -1095,6 +1428,111 @@ repli de spawn balaie une bande autour de la caméra, pas le sommet de la carte.
 `--verify-farm` vérifie la montée, le repli de spawn, puis deux extensions au
 sommet (hauteur, caméra, voie centrale).
 
+### 4.7 Correctifs et perfectionnement du 19 décembre 2026
+
+- **Audio — polyphonie** : `Audio` gère un pool global de 16
+  `AudioStreamPlayer` au maximum et 3 voix simultanées par identifiant d'effet.
+  Une quatrième demande du même identifiant coupe la voix la plus ancienne de
+  cet effet, puis la plus ancienne du pool s'il est saturé ; `stop_sfx` libère
+  toutes les voix de l'identifiant et `stop_all_sfx` annule aussi les effets
+  différés (`schedule_sfx`) en incrémentant une génération de scène. Les
+  vibrations restent facultatives via `game_haptics.gd`. `--verify-audio`
+  passe à 123 contrôles (dont 3 voix par identifiant, vol, plafond 16 et arrêt
+  ciblé).
+- **Sauvegardes — export/import** : `ShipState.export_code()` produit
+  `GS3-SAVE-1:<16 hex SHA-256>:<base64 déflaté>` (JSON interne
+  `gs3-save-export`, version 1, borné à 4 Mio). `import_code(code, savePath)`
+  vérifie préfixe, longueur, checksum, décompression et validation
+  transactionnelle `ShipState.from_dict`, puis écrit de façon atomique en
+  conservant `.bak` avant d'adopter le profil ; codes d'erreur `empty`,
+  `format`, `checksum`, `invalid`, `save_failed`, `ok`. Côté interface,
+  l'écran Réglages ajoute deux boutons discrets Exporter/Importer la
+  sauvegarde (copie et lecture du presse-papiers, message d'état localisé
+  EN/FR/RU, 6 clés UI, total 346 clés × 3 langues) ; un import valide demande
+  une confirmation explicite avant de remplacer la progression (copie `.bak`
+  conservée), un import invalide ou un presse-papiers vide ne modifie pas le
+  profil. `--verify-ship` passe à 310 contrôles (dont 9 contrôles d'échange et
+  migration v6) et `--verify-screens` à 681 (dont 12 contrôles UI d'échange,
+  confirmation d'import et audit strict des nouveaux libellés).
+- **Formats mobiles** : les tests 21:9 (2520 × 1080, largeur logique 1120,
+  échelle uniforme 2,25) complètent les tests 20:9 sur les écrans hors partie,
+  la zone sûre Android simulée avec encoche, la partie (campagne et Faille),
+  le portail Faille et le hangar ; aucune déformation n'est acceptée.
+- **Exports et licences** : `tools/check_export_hygiene.py`, appelé par
+  `tools/verify_all.sh`, vérifie les 5 presets (exclusions, inclusions,
+  cibles distinctes, icônes originales, identité Android) et signale les
+  ressources commerciales encore dans `assets/`, les archives commerciales
+  suivies et l'historique Git ; l'option `--strict` échoue tant que ces
+  ressources restent présentes.
+- **Limites** : ces vérifications sont headless ; aucun appareil Android,
+  aucune écoute audio complète et aucune session humaine n'ont validé ces
+  changements.
+
+### 4.8 Correctifs ciblés du 20 décembre 2026
+
+- **Écran de fin de mission refondu** : `scripts/game/win_panel_model.gd`
+  calcule toutes les valeurs depuis la télémétrie réelle de `GameState` ou le
+  rapport sauvegardé avec la récompense en attente (durée lue dans
+  `report.frames`, jamais dans `state.time_frames` remis à zéro à la reprise ;
+  précision `N/A` si 0 tir ; « — » pour un rapport hérité sans télémétrie ;
+  ventilation exacte `crystalsBefore`/`lootCrystals`/`baseCrystals`/
+  `performanceBonus`/`bossBonus`/solde final, modules vivants et butin).
+  `scripts/game/game_win_skin.gd` dessine la fenêtre sombre à coins vifs
+  (titre, secteur, tuiles de combat, objectifs, système, récompenses animées,
+  cartes d'amélioration entièrement tactiles avec nom réel des options,
+  aperçu du module, niveau avant → après, statistiques avant/après, coût et
+  état disponible / trop chère / déjà possédée / indisponible, bouton primaire
+  CONFIRMER L'AMÉLIORATION ou CONTINUER). Le HUD de combat n'est plus dessiné
+  derrière la fenêtre et ne répond plus au pointeur ; un clic sur une carte ne
+  sélectionne que la carte, le bouton primaire engage seul la récompense
+  (`_claim_in_progress` et `_outcome_claimed` bloquent tout double crédit) ;
+  au clavier/manette, le premier A/Entrée sélectionne et déplace le focus sur
+  le bouton, le second confirme. L'ancienne chaîne `UI_WIN_*` compacte est
+  remplacée par les libellés de la nouvelle hiérarchie (386 clés UI au total,
+  EN/FR/RU) ; 38 contrôles `--verify-game` dédiés et l'audit visuel multilingue
+  de `--verify-screens` couvrent les neuf cas demandés, l'héritage, la reprise,
+  le HUD masqué et les ratios 4:3, 16:9, 16:10, 20:9, 21:9 et portrait ;
+  `--verify-reward-recovery` passe à 70 contrôles. Les captures `victory`,
+  `victory-single`, `victory-boss` et `defeat` ont été relues puis figées dans
+  `docs/renders/game/baseline/` (32 captures, 0 écart).
+- **Écrans 20:9** : la winroom étire l'art utile de l'animation 195 (754 px sur
+  817, marge transparente exclue) sur toute la largeur logique, centre les
+  textes et décale la croix, son halo et la zone cliquable `extra` vers le bord
+  droit ; à 820×480 la référence est inchangée. L'atelier place les cristaux
+  enfants des emplacements (`anim:145/146/147`) et leurs compteurs dans la
+  gouttière centrale, tandis que les cristaux racine de la colonne d'ajout
+  (`root-anim:145/146/147`) restent dans `extra` à droite.
+- **Données et combat** : validation de sauvegarde renforcée (cristaux et
+  ingénieurs ≥0, niveaux bornés, `maxCompleted` recalculé, modules débloqués
+  filtrés catalogue/niveaux/dédoublonnés avec repli sur les modules de départ,
+  conteneurs limités à -30/-20/0..43 avec liste `TYPE_ARRAY` exigée) ;
+  `ShipStats.resistance = int(round(hull))` ne compte plus les PV des boucliers
+  et `tools/balance_matrix.py` suit la même formule ; `docs/ship-parity.json`,
+  `Data/levels.json` (60 overrides, 47 difficiles, 3 faciles tardifs, 12
+  variations, plancher ×0,30), `docs/balance-simulations.json` et
+  `docs/BALANCE-MATRIX.md` régénérés (D max 35,21 → 5,33) ; plafond
+  `ENEMY_CAP = 130` documenté ; rendu du module lab N1–N20 complet ; cible du
+  tutoriel hangar étape 1 sur le panneau STOCK ; ordre de dessin objectif →
+  coque → ennemis → boss (espions et aliens moyens visibles au-dessus de la
+  coque) ; captures ennemies `spy`, `shield-rays` et `boss-destruction`
+  fidèles (11 captures, 0 échec).
+- **Interface et audio** : cibles tactiles ≥32 px logiques (≥44 px rendus à
+  l'échelle mobile) pour Passer tutoriel (32), CONFIGS (32), fermeture de
+  l'historique records (32) et précédent/suivant (32, `HISTORY_CONTROLS_BOTTOM`
+  40) ; `Audio.set_modal(true/false)` appelé symétriquement sur les
+  confirmations et modales (réglages, records, boutique, atelier, popup
+  conteneur) avec libération dans `_exit_tree`.
+- **Captures de jeu** : `victory-boss` (niveau 3, boss à deux pièces, défaite
+  réelle en trois paliers) vérifie que le panneau d'amélioration propose deux
+  choix lisibles, que la récompense de boss (base + 2) est créditée et qu'un
+  choix débloque le module en ajoutant les cristaux ; `--render-game` produit
+  32 captures, 0 échec et 0 écart (`golden-report.json`).
+- **Documentation** : dates d'état au 20 décembre 2026 et build Windows au
+  16 décembre 2026, placeholder `@@ROLE307@@` remplacé par 3 305,
+  sous-compteurs F09/F10/F14/F17/F19/F20 alignés sur les rapports ;
+  `tools/check_docs.py` et `tools/check_counters.py` OK ; 15 suites,
+  **5 021 contrôles**, 0 échec.
+
 ## 5. Exports
 
 ### Windows
@@ -1149,34 +1587,37 @@ Google Play.
 
 Le 18 décembre 2026, le même preset `Android AAB Release` et le même script
 `tools/export_android_aab.sh` ont réexporté l'AAB de la nouvelle fiche Google
-Play : `build/android/GalaxySiegeReborn-0.10.0-release.aab` (157 248 638 o,
-SHA-256 `18e604063610105fa7e3c1c9a32585dda5c42fea474f44c305da4d2ebbc718b1`,
+Play avec le code de version 1006. Cet AAB a été réexporté le 19 décembre 2026
+depuis l'arbre courant : `build/android/GalaxySiegeReborn-0.10.0-release.aab`
+(155 284 691 o, SHA-256
+`89b4e4e7c3b850ca76ed63e25c766126b4e2b432972e85d6a656931476653f02`,
 package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
-1006 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002, 1003, 1004 et
-1005 ont servi aux exports précédents), versionName 0.10.0). Contrôles statiques
-de l'AAB : `bundletool validate`, `jarsigner -verify`, manifeste (`versionCode=1006`,
-package `galaxysiegereborn.apk`, label `Galaxy Siege Reborn`). L'APK universel
-présent (dérivé de l'AAB précédent 1005) a été contrôlé séparément (`aapt`,
-`apksigner`, `zipalign`). Le contenu embarqué de l'AAB 1006 porte
-137 scripts `.gdc`, 28/29 fichiers `Data` identiques aux sources d'alors
-(`Data/render_screens.json` exclu), `Data/ui_texts.json` à 135 clés et
-`Data/ui/recordsRoom.json` avec retour 72 × 52 et croix `CLOSE_RECT`,
-`skills-lock.json` absent,
-`assets/video/loading.ogv` (1 691 976 o), sans script de test, renderer ni
-`screen_layout_audit` ; il inclut l'écran de chargement vidéo avec son délai de
-secours (splash Godot désactivé), les boîtiers de roquette 2 à 10 simplifiés
-en pinces à liseré, le correctif de rendu du terrain, le tutoriel multilingue
-EN/FR/RU, les correctifs du parcours utilisateur, l'inventaire de la boutique
-agrandi à 24 cases avec flèches et aide, la grille boutique à 6 colonnes en
-20:9 (les contrôles tactiles 20:9 et 16:9 sont des tests, exclus de l'AAB ; le
-bouton « Plus de jeux » a été retiré des sources après cet export) et
-le retrait du code mort RetroUI/demo. Le pack `VFX Free Pack/*` est exclu du preset release et de
-l'AAB, ce qui réduit sa taille d'environ 28,6 %. Aucun appareil ou émulateur
-n'a permis de l'exécuter ; la clé reste la clé de test locale. L'APK universel
+1007 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 à 1006 ont
+servi aux exports précédents), versionName 0.10.0). Contrôles statiques de
+l'AAB : `bundletool validate`, `jarsigner -verify`, manifeste (`versionCode=1007`,
+package `galaxysiegereborn.apk`, label `Galaxy Siege Reborn`, minSdk 24,
+targetSdk 36, `screenOrientation=11`, `allowBackup=false`). Le contenu embarqué
+de l'AAB 1007 porte 147 scripts `.gdc`, 28/29 fichiers `Data` identiques aux
+sources (`Data/render_screens.json` exclu), `Data/ui_texts.json` à 329 clés
+EN/FR/RU dans l'AAB (346 dans les sources courantes), `Data/ui/recordsRoom.json` avec retour 72 × 52 et croix `CLOSE_RECT`,
+`skills-lock.json` absent, `assets/video/loading.ogv` (1 691 976 o), sans
+script de test, renderer ni `screen_layout_audit` ; il inclut le rapport de
+combat détaillé, les objectifs secondaires et le bonus de performance, les
+records personnels et de carrière persistants (sauvegarde v5 dans l'AAB,
+v6 avec historique économique dans les sources courantes), les panneaux de
+fin victoire/défaite à 6 lignes, l'écran records enrichi, la polyphonie audio
+(16 voix), l'export/import de sauvegarde, le cadrage 21:9, l'écran de chargement
+vidéo avec son délai de secours (splash Godot désactivé), les boîtiers de
+roquette 2 à 10 simplifiés en pinces à liseré, le rendu du terrain, le
+tutoriel multilingue EN/FR/RU, les correctifs du parcours utilisateur et des
+écrans mobiles, et le retrait du bouton « Plus de jeux » et du code mort
+RetroUI/demo. Le pack `VFX Free Pack/*` reste exclu du preset release et de
+l'AAB. Aucun appareil ou émulateur n'a permis de l'exécuter ; la clé reste la
+clé de test locale. L'APK universel
 `build/android/GalaxySiegeReborn-0.10.0-release.apk` (256 978 677 o,
 SHA-256 `d9f6803de466f218ef8a2b67d2aeb9d0832e32cffb84b04e7808d811e4bcc94f`,
 package `galaxysiegereborn.apk`) reste présent ; il est dérivé de l'AAB
-précédent (versionCode 1005), n'a pas été régénéré pour le code 1006 et a été
+précédent (versionCode 1005), n'a pas été régénéré pour le code 1007 et a été
 contrôlé (`aapt`, `apksigner`, `zipalign`).
 
 Un APK universel release `build/android/GalaxySiege3-0.10.0-release.apk`
@@ -1273,3 +1714,5 @@ tests Android réels restent impossibles sans appareil.
 Voir [`STEP10.md`](STEP10.md), [`audit/RELEASE.md`](audit/RELEASE.md),
 [`audit/STEP10-REGRESSION.md`](audit/STEP10-REGRESSION.md) et
 [`audit/LIMITATIONS.md`](audit/LIMITATIONS.md).
+
+

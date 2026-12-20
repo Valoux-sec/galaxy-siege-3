@@ -14,6 +14,7 @@ const SAFE_AREA_POLL_INTERVAL := 0.5
 ## Faille.
 
 const SAVE_PATH := ShipState.PROFILE_PATH
+const DAILY_CHALLENGE := preload("res://scripts/progression/daily_challenge.gd")
 const HANGAR_BACKGROUND_PATH := "res://assets/sprites/backgroundhangar.png"
 ## Fond 3x (4032 x 2268) : le portail Faille couvre tout le stage en 1080p,
 ## 1440p et 4K, donc la version d'origine serait toujours agrandie.
@@ -32,6 +33,9 @@ const BEST_RECT := Rect2(288, 44, 190, 20)
 
 ## Résumé compact et commandes du bas.
 const SUMMARY_RECT := Rect2(20, 84, 780, 96)
+## Carte du défi quotidien facultatif sous le résumé, bouton ancré à droite.
+const DAILY_RECT := Rect2(20, 190, 780, 118)
+const DAILY_LAUNCH_RECT := Rect2(644, 224, 140, 52)
 const BACK_RECT := Rect2(560, 404, 64, 64)
 const LAUNCH_RECT := Rect2(712, 377, 90, 90)
 
@@ -62,8 +66,12 @@ var _crystal_rect := CRYSTAL_RECT
 var _planet_rect := PLANET_RECT
 var _best_rect := BEST_RECT
 var _summary_rect := SUMMARY_RECT
+var _daily_rect := DAILY_RECT
+var _daily_launch_rect := DAILY_LAUNCH_RECT
 var _back_rect := BACK_RECT
 var _launch_rect := LAUNCH_RECT
+## Date locale surchargée par les tests ; vide = date locale du système.
+var _daily_date := ""
 var _render_mode := false
 var _configured := false
 var _save_path := SAVE_PATH
@@ -189,6 +197,9 @@ func _layout_rects() -> void:
 	_best_rect = _shifted_x(BEST_RECT, top_shift)
 	_summary_rect = Rect2(SUMMARY_RECT.position,
 		Vector2(SUMMARY_RECT.size.x + extra, SUMMARY_RECT.size.y))
+	_daily_rect = Rect2(DAILY_RECT.position,
+		Vector2(DAILY_RECT.size.x + extra, DAILY_RECT.size.y))
+	_daily_launch_rect = _shifted_x(DAILY_LAUNCH_RECT, extra)
 	_back_rect = _shifted_x(BACK_RECT, extra)
 	_launch_rect = _shifted_x(LAUNCH_RECT, extra)
 
@@ -206,6 +217,10 @@ func setup(params: Dictionary) -> void:
 	_render_mode = bool(params.get("renderMode", false))
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
+	if params.has("dailyDate"):
+		var requested_date := str(params["dailyDate"])
+		if DAILY_CHALLENGE.is_valid_date_key(requested_date):
+			_daily_date = requested_date
 	if params.has("state") and params["state"] is ShipState:
 		state = params["state"]
 	else:
@@ -220,6 +235,58 @@ func setup(params: Dictionary) -> void:
 
 func get_state() -> ShipState:
 	return state
+
+
+func _daily_date_key() -> String:
+	if not _daily_date.is_empty() and DAILY_CHALLENGE.is_valid_date_key(_daily_date):
+		return _daily_date
+	return DAILY_CHALLENGE.today_key()
+
+
+func daily_launch_eligibility() -> Dictionary:
+	## Vérifie la tentative unique et le vaisseau avant de lancer le défi.
+	## Exposé pour les tests : le portail n'a pas besoin de naviguer pour valider.
+	var date_key := _daily_date_key()
+	if state == null:
+		return {"ok": false, "code": "no_state", "date": date_key,
+			"notice": _t("UI_FARM_PROFILE_UNAVAILABLE")}
+	if state.daily_attempted_for(date_key):
+		return {"ok": false, "code": "already_attempted", "date": date_key,
+			"notice": _t("UI_DAILY_ALREADY")}
+	if not state.pending_reward.is_empty():
+		return {"ok": false, "code": "pending_reward", "date": date_key,
+			"notice": _t("UI_FARM_LAUNCH_PENDING")}
+	var validation := state.validate_ship()
+	if not bool(validation.get("ok", false)):
+		return {"ok": false, "code": str(validation.get("code", "invalid")),
+			"date": date_key, "notice": DataStore.validation_reason(validation)}
+	return {"ok": true, "code": "", "date": date_key, "notice": ""}
+
+
+func daily_status() -> Dictionary:
+	var date_key := _daily_date_key()
+	var daily: Dictionary = state.daily_status(date_key) if state != null \
+		else {"date": date_key, "attempted": false, "wave": 0, "combo": 0,
+			"reward": 0, "extracted": false, "runs": 0, "bestWave": 0}
+	daily["seed"] = DAILY_CHALLENGE.seed_for_date(date_key)
+	daily["rewardCap"] = DAILY_CHALLENGE.REWARD_CAP
+	daily["available"] = state != null and not state.daily_attempted_for(date_key)
+	return daily
+
+
+func launch_daily_params() -> Dictionary:
+	## Contrat de lancement du défi quotidien : même moteur que la Faille, mais
+	## graine déterministe de la date locale et marqueur `daily`.
+	var date_key := _daily_date_key()
+	return {
+		"state": state,
+		"savePath": _save_path,
+		"farm": true,
+		"daily": true,
+		"dailyDate": date_key,
+		"farmSeed": DAILY_CHALLENGE.seed_for_date(date_key),
+		"returnRoute": "farm",
+	}
 
 
 func handle_back() -> bool:
@@ -238,7 +305,7 @@ func handle_app_pause() -> void:
 
 
 func button_rects() -> Array:
-	return [_back_rect, _launch_rect]
+	return [_back_rect, _daily_launch_rect, _launch_rect]
 
 
 func launch_params() -> Dictionary:
@@ -267,6 +334,7 @@ func _draw() -> void:
 		0.0, _stage.scale * hud_scale)
 	_draw_header()
 	_draw_summary()
+	_draw_daily()
 	_draw_footer()
 	_draw_notice()
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -395,12 +463,56 @@ func _draw_validation_line(at: Vector2, width: float) -> void:
 	_hud_text(at, DataStore.validation_reason(validation), 9, HUD_DANGER, width)
 
 
+func _draw_daily() -> void:
+	## Carte du défi quotidien : état local du jour, date, graine et bouton
+	## unique. Aucune série ni connexion n'est affichée ou exigée.
+	var card := _daily_rect
+	var button := _daily_launch_rect
+	_draw_panel(card, HUD_FILL, HUD_BORDER)
+	var canvas = _paint_canvas()
+	canvas.draw_line(Vector2(card.position.x + 10, card.position.y + 2),
+		Vector2(card.end.x - 10, card.position.y + 2),
+		_hud_tint(HUD_GOLD, 0.35), 1.0, true)
+	var date_key := _daily_date_key()
+	var seed_value := DAILY_CHALLENGE.seed_for_date(date_key)
+	var daily := state.daily_status(date_key) if state != null \
+		else {"attempted": false, "wave": 0, "reward": 0}
+	var attempted := bool(daily.get("attempted", false))
+	var text_width := maxf(220.0, button.position.x - card.position.x - 36.0)
+	_hud_text(Vector2(card.position.x + 16, card.position.y + 24),
+		_fit_text(_t("UI_DAILY_TITLE"), text_width, 11), 11, HUD_GOLD, text_width)
+	var headline := _t("UI_DAILY_DONE") % [int(daily.get("wave", 0)),
+		int(daily.get("reward", 0))] if attempted \
+		else _t("UI_DAILY_READY") % DAILY_CHALLENGE.REWARD_CAP
+	_hud_text(Vector2(card.position.x + 16, card.position.y + 48),
+		_fit_text(headline, text_width, 9), 9, HUD_TEXT, text_width)
+	_hud_text(Vector2(card.position.x + 16, card.position.y + 70),
+		_fit_text(_t("UI_DAILY_SEED") % [date_key, seed_value], text_width, 8), 8,
+		HUD_MUTED, text_width)
+	var active := _hover == "daily" or (_focus_visible and _focus == "daily")
+	var fill := HUD_FILL_SOFT
+	if not attempted and active:
+		fill = HUD_FILL_RAISED
+	var border := _hud_tint(HUD_MUTED, 0.4) if attempted \
+		else (HUD_BORDER_BRIGHT if active else _hud_tint(HUD_GOLD, 0.55))
+	if active and not attempted:
+		_draw_panel(button.grow(2.0), _hud_tint(HUD_GOLD, 0.1), Color(0, 0, 0, 0))
+	_draw_panel(button, fill, border)
+	var label := _t("UI_DAILY_DONE_BUTTON") if attempted else _t("UI_DAILY_LAUNCH")
+	_hud_text(Vector2(button.position.x, button.position.y + 32),
+		_fit_text(label, button.size.x - 12.0, 10), 10,
+		HUD_MUTED if attempted else HUD_GOLD, button.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	if _focus_visible and _focus == "daily" and not _render_mode:
+		canvas.draw_rect(button.grow(4.0), Color(1.0, 0.92, 0.45, 0.95), false, 2.0, true)
+		canvas.draw_rect(button.grow(1.0), Color(1.0, 0.92, 0.45, 0.38), false, 1.0, true)
+
+
 func _draw_footer() -> void:
 	var back_active := _hover == "back" or (_focus_visible and _focus == "back")
 	var launch_active := _hover == "launch" or (_focus_visible and _focus == "launch")
 	_draw_action_button(_back_rect, back_active, "back", _t("UI_BACK"))
 	_draw_launch_button(_launch_rect, _t("UI_FARM_LAUNCH"), launch_active)
-	if not _focus_visible or _render_mode:
+	if not _focus_visible or _render_mode or _focus == "daily":
 		return
 	var focus_rect := _launch_rect if _focus == "launch" else _back_rect
 	var canvas = _paint_canvas()
@@ -484,6 +596,8 @@ func _to_hud(position: Vector2) -> Vector2:
 func _key_at(position: Vector2) -> String:
 	if _launch_rect.has_point(position):
 		return "launch"
+	if _daily_launch_rect.has_point(position):
+		return "daily"
 	if _back_rect.has_point(position):
 		return "back"
 	return ""
@@ -514,6 +628,8 @@ func _end(position: Vector2) -> void:
 	match pressed:
 		"launch":
 			_launch()
+		"daily":
+			_launch_daily()
 		"back":
 			handle_back()
 	queue_redraw()
@@ -550,7 +666,7 @@ func _on_language_changed(_language: String) -> void:
 
 
 func _set_focus(key: String) -> void:
-	if key != "back" and key != "launch":
+	if key != "back" and key != "daily" and key != "launch":
 		return
 	if key == _focus and _focus_visible:
 		return
@@ -569,6 +685,8 @@ func _activate_focus() -> void:
 	match _focus:
 		"back":
 			handle_back()
+		"daily":
+			_launch_daily()
 		"launch":
 			_launch()
 	queue_redraw()
@@ -583,7 +701,13 @@ func _handle_key(event: InputEventKey) -> bool:
 		KEY_RIGHT, KEY_DOWN:
 			_set_focus("launch")
 		KEY_TAB:
-			_set_focus("launch" if _focus_visible and _focus == "back" else "back")
+			var order := ["back", "daily", "launch"]
+			var index := order.find(_focus) if _focus_visible else -1
+			if index < 0:
+				index = order.size() - 1 if event.shift_pressed else 0
+			else:
+				index = posmod(index + (-1 if event.shift_pressed else 1), order.size())
+			_set_focus(str(order[index]))
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 			if not _focus_visible:
 				_focus_visible = true
@@ -596,14 +720,27 @@ func _handle_key(event: InputEventKey) -> bool:
 	return true
 
 
+func _cycle_focus(step: int) -> void:
+	var order := ["back", "daily", "launch"]
+	var index := order.find(_focus) if _focus_visible else -1
+	if index < 0:
+		_set_focus("launch" if step < 0 else "back")
+	else:
+		_set_focus(str(order[posmod(index + step, order.size())]))
+
+
 func _handle_joy_button(event: InputEventJoypadButton) -> bool:
 	if not event.pressed:
 		return false
 	match event.button_index:
-		JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP:
+		JOY_BUTTON_DPAD_LEFT:
 			_set_focus("back")
-		JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN:
+		JOY_BUTTON_DPAD_RIGHT:
 			_set_focus("launch")
+		JOY_BUTTON_DPAD_UP:
+			_cycle_focus(-1)
+		JOY_BUTTON_DPAD_DOWN:
+			_cycle_focus(1)
 		JOY_BUTTON_A:
 			if not _focus_visible:
 				_focus_visible = true
@@ -629,7 +766,7 @@ func _handle_joy_motion(event: InputEventJoypadMotion) -> bool:
 	if event.axis == JOY_AXIS_LEFT_X:
 		_set_focus("launch" if value > 0.0 else "back")
 	else:
-		_set_focus("launch" if value > 0.0 else "back")
+		_cycle_focus(-1 if value > 0.0 else 1)
 	return true
 
 
@@ -649,3 +786,18 @@ func _launch() -> void:
 	notice = ""
 	Audio.stop_music()
 	Router.goto("game", launch_params())
+
+
+func _launch_daily() -> void:
+	if _render_mode or state == null:
+		return
+	var eligibility := daily_launch_eligibility()
+	if not bool(eligibility.get("ok", false)):
+		notice = str(eligibility.get("notice", ""))
+		return
+	if not state.save_to_file(_save_path):
+		notice = _t("UI_FARM_PORTAL_SAVE_FAILED")
+		return
+	notice = ""
+	Audio.stop_music()
+	Router.goto("game", launch_daily_params())

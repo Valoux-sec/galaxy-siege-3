@@ -8,12 +8,22 @@ extends "res://scripts/ui/safe_area_screen.gd"
 
 const BASE_SCENE := preload("res://scripts/viewer/scene_view.gd")
 const OVERLAY := preload("res://scripts/menu/winroom_overlay.gd")
+## Halos très légers du fond statique : centre en fractions de la scène
+## 820×480 (rayon en fraction de la hauteur), opacité maximale basse, vitesse
+## de respiration en rad/s. La couche recopie la transformation du décor
+## (`_layout_base_view` : scène calée à gauche ou décalée de la gouttière).
+const GLOW_SPECS := [
+	{"center": Vector2(0.55, 0.10), "radius": 0.28, "color": Color(0.95, 0.85, 0.75), "alpha": 0.07, "speed": 0.28},
+	{"center": Vector2(0.24, 0.09), "radius": 0.15, "color": Color(0.80, 0.55, 0.95), "alpha": 0.06, "speed": 0.36},
+	{"center": Vector2(0.53, 0.40), "radius": 0.45, "color": Color(1.00, 0.72, 0.45), "alpha": 0.05, "speed": 0.24},
+]
 const SAVE_PATH := ShipState.PROFILE_PATH
 
 var state: ShipState = null
 var overlay = null
 var _stage: Control = null
 var _base_view: Control = null
+## Lueur d'ambiance très légère entre le décor et la victoire.
 var _render_mode := false
 var _configured := false
 var _reset_applied := false
@@ -43,7 +53,13 @@ func _build() -> void:
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "winroom")
+	# Le décor de la salle de victoire (animation 195) s'étire sur toute la
+	# largeur logique en 20:9 ; à 820×480, il garde sa référence exacte. La
+	# frame BG_theend (817×485) a 63 px transparents à droite : seule la largeur
+	# utile (754 px) est étirée, sinon une bande noire resterait au bord droit.
+	_base_view.call("set_stage_fill_animations", PackedInt32Array([195]), {195: 754.0})
 	_stage.add_child(_base_view)
+	_install_backdrop_glow(GLOW_SPECS, _base_view)
 
 	overlay = OVERLAY.new()
 	overlay.position = Vector2.ZERO
@@ -60,6 +76,7 @@ func setup(params: Dictionary) -> void:
 		return
 	_configured = true
 	_render_mode = bool(params.get("renderMode", false))
+	_freeze_backdrop_glow(_render_mode)
 	if params.has("savePath"):
 		_save_path = str(params["savePath"])
 	if params.has("state") and params["state"] is ShipState:
@@ -90,8 +107,11 @@ func _layout_stage() -> void:
 	## Largeur logique étendue sans étirement (mobile 20:9) : la planète et
 	## la croix suivent le bord droit, les textes restent centrés.
 	var logical := _layout_extended_stage(_stage, overlay)
-	var extra := maxf(0.0, _overlay_logical_size.x - App.STAGE_SIZE.x)
-	_layout_base_view(_base_view, logical, extra)
+	## En 20:9, la croix dessinée par la scène suit le bord droit comme la
+	## zone cliquable et le halo de l'overlay.
+	var extra := maxf(0.0, logical.x - App.STAGE_SIZE.x)
+	var shifts: Dictionary = {"close": extra} if extra > 0.0 else {}
+	_layout_base_view(_base_view, logical, 0.0, shifts, true)
 
 
 func _on_close_requested() -> void:
@@ -136,3 +156,4 @@ func set_preview_state(value: ShipState) -> void:
 	state = value
 	_render_mode = true
 	_configured = true
+	_freeze_backdrop_glow(true)

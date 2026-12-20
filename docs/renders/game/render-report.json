@@ -55,7 +55,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 0,
@@ -134,7 +135,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -213,7 +215,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -292,7 +295,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -371,7 +375,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -453,7 +458,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 120
+        "activationFrame": 120,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -536,7 +542,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 120
+        "activationFrame": 120,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 1,
@@ -617,7 +624,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 120
+        "activationFrame": 120,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 1,
@@ -698,7 +706,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 1,
@@ -777,7 +786,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 1,
@@ -858,7 +868,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 1
+        "activationFrame": 1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 0,
@@ -957,7 +968,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 1
+        "activationFrame": 1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 0,
@@ -1056,7 +1068,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 1,
@@ -1135,7 +1148,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 121
+        "activationFrame": 121,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 1,
@@ -1216,7 +1230,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 1,
@@ -1295,7 +1310,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 121
+        "activationFrame": 121,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 1,
@@ -1376,7 +1392,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 121
+        "activationFrame": 121,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 1,
@@ -1457,7 +1474,8 @@
         "active": false,
         "targetable": false,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 3120,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -1490,7 +1508,7 @@
     {
       "name": "victory-single",
       "file": "victory-single.png",
-      "description": "Victoire à une récompense : module centré au-dessus du bouton OK unique",
+      "description": "Victoire à une récompense : carte d'amélioration unique sélectionnée, bouton CONFIRMER",
       "level": 0,
       "phase": "won",
       "image": [
@@ -1536,7 +1554,8 @@
         "active": false,
         "targetable": false,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 3120,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -1563,6 +1582,89 @@
         },
         "crystalsCollected": 0,
         "stored": 7,
+        "fuelCollected": 0
+      }
+    },
+    {
+      "name": "victory-boss",
+      "file": "victory-boss.png",
+      "description": "Boss du niveau 3 détruit, panneau d'amélioration à deux choix",
+      "level": 2,
+      "phase": "won",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        766.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1005.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 125.0,
+        "height": 75.0,
+        "fuel": 4.9985,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 6,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 10,
+        "aliveModules": 10
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 0,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": true,
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
+      },
+      "weapons": {
+        "weapons": 5,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 6,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 21,
+        "kinds": {
+          "res_cont": 2,
+          "res_C": 16,
+          "res_enginer": 1,
+          "res_aust": 1,
+          "res_f": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 20,
         "fuelCollected": 0
       }
     },
@@ -1615,7 +1717,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -1694,7 +1797,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 9,
@@ -1778,7 +1882,8 @@
         "active": true,
         "targetable": true,
         "activated": true,
-        "activationFrame": 0
+        "activationFrame": 0,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -1863,7 +1968,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -1973,7 +2079,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -2083,7 +2190,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -2193,7 +2301,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -2307,7 +2416,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -2421,7 +2531,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -2535,7 +2646,8 @@
         "active": false,
         "targetable": false,
         "activated": false,
-        "activationFrame": -1
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
       },
       "weapons": {
         "weapons": 5,
@@ -2620,6 +2732,117 @@
         "jawTip": 9.0785907804966,
         "centerPastJaws": 0.00002250075340271,
         "returnFrames": 2
+      }
+    },
+    {
+      "name": "grabber-magnet-level4",
+      "file": "grabber-magnet-level4.png",
+      "description": "Grappin niveau 4 : aimant fixe sur le vaisseau, cristal à portée sans tige",
+      "level": 0,
+      "phase": "playing",
+      "image": [
+        820,
+        480
+      ],
+      "camera": [
+        58.0,
+        1035.0
+      ],
+      "ship": {
+        "position": [
+          450.0,
+          1275.0
+        ],
+        "velocity": [
+          0.0,
+          0.0
+        ],
+        "rotation": 0.0,
+        "width": 25.0,
+        "height": 75.0,
+        "fuel": 5.0,
+        "totalFuel": 5,
+        "cabins": 1,
+        "capacity": 49,
+        "fireRate": 0,
+        "shield": 0,
+        "speed": 0.015,
+        "modules": 3,
+        "aliveModules": 3
+      },
+      "objective": {
+        "id": "alien_heart",
+        "kind": "alien_heart",
+        "position": [
+          450.0,
+          825.0
+        ],
+        "bounds": 17.0,
+        "hp": 25,
+        "maxHp": 25,
+        "active": false,
+        "targetable": false,
+        "activated": false,
+        "activationFrame": -1,
+        "damageTakenScale": 1.0
+      },
+      "weapons": {
+        "weapons": 0,
+        "withTarget": 0,
+        "ready": 0,
+        "shots": 0,
+        "acquisitions": 0
+      },
+      "projectiles": {
+        "active": 0,
+        "created": 0,
+        "removed": 0,
+        "shots": 0,
+        "enemyShots": 0,
+        "effects": 0,
+        "byType": {},
+        "cap": 512
+      },
+      "environment": {
+        "resources": 1,
+        "kinds": {
+          "res_C": 1
+        },
+        "crystalsCollected": 0,
+        "stored": 0,
+        "fuelCollected": 0
+      },
+      "grabber": {
+        "moduleLevel": 4,
+        "sourceLevel": 4,
+        "range": 300.0,
+        "usesMagnet": true,
+        "extends": false,
+        "usesWire": false,
+        "takerEntries": 0,
+        "magnetLayers": 1,
+        "tetherLayers": 0,
+        "magnetLayerOffset": [
+          0.0,
+          0.0
+        ],
+        "followsShip": true,
+        "resourceInRange": true,
+        "resourceDistance": 46.0,
+        "resourcePulled": 30.0,
+        "pullFrames": 12,
+        "grabberScreen": [
+          392.0,
+          240.0
+        ],
+        "resourceScreen": [
+          438.0,
+          240.0
+        ],
+        "magnetDrawn": [
+          42.0,
+          41.12
+        ]
       }
     }
   ],

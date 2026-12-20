@@ -322,14 +322,20 @@ ouverte `grabberouvert.png` sert pendant la sortie. L'art 886×1152 est
 conservé, recadré sur son alpha et dessiné à 50 px de haut, réduit de moitié
 au niveau 1 (25 px). La pince est fermée au repos, pendant la prise et pendant
 le retour, ouverte pendant la sortie. Le niveau 1 ajoute le fil
-`filgrabber.png` (1152×864). Les niveaux 2-3 gardent le drone d'origine
-(animation 107) ; les niveaux 4 à 10 l'aimant fourni, immobile.
+`filgrabber.png` (1152×864). Les niveaux 2-3 utilisent les drones HD
+`grabber2.png` et `grabber3.png` (264×264, taille logique 33×33, échelle 1) :
+un drone au niveau 2, deux au niveau 3. Leur flamme
+`grabber_flamme.png` est animée par `state.time_frames` et ancrée sur la
+tuyère, mais seulement en vol (`GameView._draw_grabbers`) : à l'arrêt, les
+drones n'ont aucune flamme (couches statiques, hangar, boutique, atelier,
+lab) ; elle remplace l'ancienne animation 107 statique. Les niveaux 4 à 20
+utilisent l'aimant fourni, immobile.
 
 Pendant le retour, la ressource tenue est dessinée au-dessus de la pince, au
-niveau de ses pointes visibles (9,1 px du centre), et non à x = 15 comme l'art
-d'origine : la pince fournie, réduite de moitié, laissait sinon le cristal
-~5 px devant les mâchoires. `grabber-hold.png` et `detail-grabber-hold.png`
-montrent la prise.
+niveau de ses pointes visibles au niveau 1 (9,1 px du centre), et à x = 15
+pour les drones 2-3. `grabber-hold.png` et `detail-grabber-hold.png`
+montrent la prise du niveau 1 ; les captures de contrôle des drones 2-3 sont
+décrites dans `docs/audit/VISUAL.md`.
 
 ## ALIENGUN (type `35`)
 
@@ -408,7 +414,7 @@ _Module spécial : prix/PV définis par `Module.updateView()`._
 | 17 | 840 | 3378 | 67 | 489 | 290 |
 | 18 | 942 | 3378 | 50 | 489 | 320 |
 | 19 | 1050 | 3378 | 50 | 972 | 320 |
-| 20 | 1164 | 4760 | 50 | 972 | 350 |
+| 20 | 1166 | 4760 | 50 | 972 | 350 |
 
 ## SCATTER (type `61`)
 

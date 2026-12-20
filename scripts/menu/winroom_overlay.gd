@@ -44,7 +44,7 @@ func sync_winroom_layout(layout: Node, hide_layout: bool = true) -> void:
 
 func apply_stage_layout(value: Vector2) -> void:
 	## Largeur logique étendue (mobile 20:9) : la croix s'ancre au bord droit,
-	## les textes suivent le décor décalé avec la gouttière.
+	## les textes restent centrés sur le décor étiré.
 	stage_size = Vector2(maxf(App.STAGE_SIZE.x, value.x), App.STAGE_SIZE.y)
 	_apply_layout()
 	queue_redraw()
@@ -52,7 +52,7 @@ func apply_stage_layout(value: Vector2) -> void:
 
 func _apply_layout() -> void:
 	var extra := maxf(0.0, stage_size.x - App.STAGE_SIZE.x)
-	text_x = maxf(0.0, stage_size.x - GEOMETRY.TEXT_WIDTH)
+	text_x = maxf(0.0, (stage_size.x - GEOMETRY.TEXT_WIDTH) * 0.5)
 	CLOSE_RECT = Rect2(_base_close_rect.position + Vector2(extra, 0.0),
 		_base_close_rect.size)
 

@@ -7,6 +7,15 @@ extends RefCounted
 ## `{id, type_id, level, cell, stats}` pour accepter aussi bien un `ShipModule`
 ## sauvegardé qu'un module runtime ou un aperçu de déplacement.
 ##
+## Modèle de DPS aligné sur le combat réel (`WeaponSystem`, `GameShipModule`) :
+## - recharge entre salves plafonnée au minimum historique de 10 images ;
+## - balles d'une même salve espacées de 10 images (VOLLEY_DELAY) ;
+## - dégâts de synergie arrondis à l'entier comme sur le module runtime ;
+## - remise Feu concentré appliquée après le plancher de 10 images ;
+## - bonus de cadence CABIN_1 (improve_firerate : -25 % par cabine) ;
+## - Laser chargé : faisceau de 18 à 102 images (niveaux 6 à 20), ticks de
+##   6 images et recharge après le faisceau.
+##
 ## Synergies (orthogonales, une case = 50 px) :
 ## - Feu concentré : deux armes du même type adjacentes, +10 % dégâts et
 ##   -10 % délai pour chacune ;
@@ -23,7 +32,10 @@ const CHARGED_LASER_MIN_LEVEL := 6
 const CHARGED_LASER_CHARGE_FRAMES := 36
 const CHARGED_LASER_BEAM_BASE_FRAMES := 18
 const CHARGED_LASER_BEAM_STEP_FRAMES := 6
+const CHARGED_LASER_MAX_STEP := 14
 const CHARGED_LASER_TICK_FRAMES := 6
+const VOLLEY_DELAY_FRAMES := 10.0
+const MIN_COOLDOWN_FRAMES := 10.0
 const ENGINE_BURN_PER_SECOND := (0.005 + 0.0015) * 60.0
 const NEIGHBORS := [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]
 
@@ -200,6 +212,28 @@ static func _resolve_stats(entry: Dictionary, catalog: ModuleCatalog) -> Diction
 	return {}
 
 
+static func _cooldown_frames(base_delay: float, delay_scale: float, firerate: int) -> float:
+	## Recharge entre salves telle que `GameShipModule.effective_cooldown_frames`
+	## puis `_shoot` l'appliquent : plancher de 10 images, remise de synergie
+	## après le plancher, puis bonus de cadence CABIN_1.
+	var cooldown := maxf(MIN_COOLDOWN_FRAMES, base_delay)
+	if delay_scale < 0.999:
+		cooldown = maxf(1.0, floorf(cooldown * delay_scale))
+	if firerate > 0:
+		cooldown = maxf(1.0, float(int(cooldown - cooldown / 4.0 * float(firerate))))
+	return cooldown
+
+
+static func _volley_interval_frames(delay_scale: float, firerate: int) -> float:
+	## Espacement entre deux balles d'une même salve (VOLLEY_DELAY = 10).
+	var interval := VOLLEY_DELAY_FRAMES
+	if delay_scale < 0.999:
+		interval = maxf(1.0, floorf(interval * delay_scale))
+	if firerate > 0:
+		interval = maxf(1.0, float(int(interval - interval / 4.0 * float(firerate))))
+	return interval
+
+
 static func evaluate(entries: Array, catalog: ModuleCatalog = null) -> Dictionary:
 	## Évalue une configuration : DPS soutenu, DPS multi-cibles, salve, PV,
 	## bouclier, résistance, vitesse, autonomie de carburant et synergies.
@@ -252,6 +286,10 @@ static func evaluate(entries: Array, catalog: ModuleCatalog = null) -> Dictionar
 	var fuel_units := 0.0
 	var speed_mult := 1.0
 	var shield_reduction := 0.0
+	var firerate := 0
+	for value in normalized:
+		if _type_of(value as Dictionary) == 1:
+			firerate += 1
 	for value in normalized:
 		var entry: Dictionary = value
 		var type_id := _type_of(entry)
@@ -280,37 +318,44 @@ static func evaluate(entries: Array, catalog: ModuleCatalog = null) -> Dictionar
 			if base_damage <= 0.0:
 				continue
 			result["weapons"] = int(result["weapons"]) + 1
-			var damage_value := float(base_damage) * float(bonus.get("damage", 1.0))
-			var delay_frames := maxf(1.0, floorf(float(stats.get("delay", 90)) * float(bonus.get("delay", 1.0))))
+			var damage_scale := float(bonus.get("damage", 1.0))
+			# GameShipModule.apply_synergies arrondit les dégâts à l'entier.
+			var damage_value := maxf(1.0, roundf(base_damage * damage_scale))
+			var delay_scale := float(bonus.get("delay", 1.0))
+			var base_delay := float(stats.get("delay", 90))
 			var range_value := float(stats.get("range", 0.0)) * float(bonus.get("range", 1.0))
 			range_max = maxf(range_max, range_value)
 			var bullets := maxi(1, int(stats.get("bulletsCount", 1)))
 			var pellets := maxi(1, int(stats.get("pellets", 1)))
 			var chain := maxi(1, int(stats.get("chain", 1)))
+			var cooldown := _cooldown_frames(base_delay, delay_scale, firerate)
 			if type_id == 15 and int(entry.get("level", 1)) >= CHARGED_LASER_MIN_LEVEL:
 				var level_value := int(entry.get("level", 1))
-				var step := clampi(level_value - CHARGED_LASER_MIN_LEVEL, 0, 4)
+				var step := clampi(level_value - CHARGED_LASER_MIN_LEVEL, 0, CHARGED_LASER_MAX_STEP)
 				var beam_frames := CHARGED_LASER_BEAM_BASE_FRAMES + step * CHARGED_LASER_BEAM_STEP_FRAMES
 				var ticks := int(ceil(float(beam_frames) / float(CHARGED_LASER_TICK_FRAMES)))
 				var beam_damage := maxf(1.0, roundf(damage_value * 0.5))
-				var cycle := (float(CHARGED_LASER_CHARGE_FRAMES) + float(beam_frames) + delay_frames) / 60.0
-				dps += (beam_damage * float(ticks)) / maxf(cycle, 0.01)
-				multi_dps += (beam_damage * float(ticks)) / maxf(cycle, 0.01)
+				var cycle := (float(CHARGED_LASER_CHARGE_FRAMES) + float(beam_frames) + cooldown) / 60.0
+				var beam_dps := (beam_damage * float(ticks)) / maxf(cycle, 0.01)
+				dps += beam_dps
+				multi_dps += beam_dps
 				burst += beam_damage * float(ticks)
 				continue
+			var interval := _volley_interval_frames(delay_scale, firerate)
+			var cycle_frames := cooldown + float(bullets - 1) * interval
 			var volley := damage_value * float(bullets * pellets)
-			var cycle_seconds := delay_frames / 60.0
-			var weapon_dps := volley / maxf(cycle_seconds, 0.001)
+			var weapon_dps := volley / maxf(cycle_frames / 60.0, 0.001)
 			dps += weapon_dps
 			multi_dps += weapon_dps * (float(chain) if type_id == 62 else 1.0)
 			burst += volley
 	shield_reduction = minf(0.75, shield_reduction)
-	var effective_hull := hull + shield_hp
 	result["hull"] = int(round(hull))
 	result["shield"] = int(round(shield_hp))
 	result["shieldRange"] = range_max if int(result["shieldCount"]) > 0 else 0.0
 	result["shieldReduction"] = int(round(shield_reduction * 100.0))
-	result["resistance"] = int(round(effective_hull))
+	# Les PV des boucliers sont déjà compris dans `hull` (chaque module
+	# ajoute ses PV) : ne pas les additionner une seconde fois.
+	result["resistance"] = int(round(hull))
 	result["fuel"] = int(round(fuel_units))
 	result["speed"] = speed_mult
 	result["speedPercent"] = int(round(speed_mult * 100.0))

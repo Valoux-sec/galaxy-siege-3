@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 543,
+  "checks": 681,
   "failures": [],
   "cases": [
     {
@@ -40,6 +40,11 @@
       "ok": true
     },
     {
+      "case": "lueurs d'ambiance",
+      "checks": 16,
+      "ok": true
+    },
+    {
       "case": "trophies",
       "checks": 5,
       "ok": true
@@ -60,13 +65,23 @@
       "ok": true
     },
     {
+      "case": "records : historique économique",
+      "checks": 26,
+      "ok": true
+    },
+    {
+      "case": "réglages : export et import de sauvegarde",
+      "checks": 12,
+      "ok": true
+    },
+    {
       "case": "localisation",
       "checks": 7,
       "ok": true
     },
     {
       "case": "mise en page multilingue",
-      "checks": 50,
+      "checks": 53,
       "ok": true
     },
     {
@@ -120,13 +135,18 @@
       "ok": true
     },
     {
+      "case": "écrans 21:9",
+      "checks": 33,
+      "ok": true
+    },
+    {
       "case": "écrans zone sûre Android",
-      "checks": 101,
+      "checks": 147,
       "ok": true
     },
     {
       "case": "coins vifs",
-      "checks": 35,
+      "checks": 37,
       "ok": true
     }
   ]

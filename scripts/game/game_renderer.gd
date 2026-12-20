@@ -17,6 +17,7 @@ extends Node
 
 const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
 const HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
+const WIN_PANEL := preload("res://scripts/game/game_win_panel_geometry.gd")
 
 var output_dir := "docs/renders/game"
 var _viewport: SubViewport
@@ -65,12 +66,14 @@ func _run() -> void:
 	await _capture_rocket_high(catalog)
 	await _capture_victory(catalog)
 	await _capture_victory_single(catalog)
+	await _capture_victory_boss(catalog)
 	await _capture_defeat(catalog)
 	await _capture_level30(catalog)
 	await _capture_level127(catalog)
 	await _capture_hud_scales(catalog)
 	await _capture_back_button_states(catalog)
 	await _capture_grabber_hold(catalog)
+	await _capture_grabber_magnet_level4(catalog)
 
 	var report := {
 		"ok": _failures == 0,
@@ -505,12 +508,42 @@ func _fail_capture(screen: GameScreen, message: String) -> void:
 		_dispose(screen)
 
 
-func _capture_victory(catalog: ModuleCatalog) -> void:
-	var state := ShipState.create_demo(catalog)
-	var screen := _new_screen(state)
+func _victory_screen_for(state: ShipState, level_x: int = 0) -> GameScreen:
+	## Écran prêt à vaincre : vaisseau placé et cœur activé, comme en fin de
+	## combat, pour les captures de victoire. La télémétrie de combat est
+	## renseignée avant la destruction pour que les captures montrent des
+	## statistiques réelles de mission (durée, tirs, dégâts, éliminations) et
+	## non des zéros de debug.
+	var screen := _new_screen(state, level_x)
 	_center(screen, Vector2(0, 180))
 	screen.controller.debug_activate_objective()
+	var combat := screen.controller.state
+	combat.time_frames = 3120
+	combat.shots_fired = 318
+	combat.shots_hit = 221
+	combat.damage_dealt = 4820
+	combat.damage_received = 760
+	combat.enemies_destroyed = 37
+	combat.modules_lost = 0
+	combat.damage_by_weapon = {
+		"10": {"damage": 3120, "hits": 180},
+		"15": {"damage": 1700, "hits": 41},
+	}
+	return screen
+
+
+func _prepare_win_preview(screen: GameScreen) -> void:
+	## Horloge du panneau gelée à un instant où l'attribution des récompenses
+	## est terminée (count-up fini, pulsation discrète déterministe).
+	if screen != null and screen.ui != null:
+		screen.ui.set_render_mode(true)
+		screen.ui.set_win_preview_time(1.5)
+
+
+func _capture_victory(catalog: ModuleCatalog) -> void:
+	var screen := _victory_screen_for(ShipState.create_demo(catalog))
 	screen.controller.debug_destroy_objective()
+	_prepare_win_preview(screen)
 	await _capture(screen, "victory", "Cœur alien détruit, panneau de résultats")
 	_dispose(screen)
 
@@ -525,19 +558,112 @@ func _capture_victory_single(catalog: ModuleCatalog) -> void:
 		[30, 20], [40, 20], [55, 2], [56, 1], [57, 3],
 		[60, 20], [61, 20], [62, 20],
 	]
-	var screen := _new_screen(state)
-	_center(screen, Vector2(0, 180))
-	screen.controller.debug_activate_objective()
+	var screen := _victory_screen_for(state)
 	screen.controller.debug_destroy_objective()
-	var options: Array = screen.get("_reward_options")
+	var options: Array = screen.ui.reward_options
 	if options.size() != 1:
 		_fail_capture(screen, "récompense unique attendue, %d obtenue(s)" % options.size())
 		return
-	if GameUI.reward_button_rect(0, 1) != GameUI.WIN_OK_RECT:
-		_fail_capture(screen, "bouton de récompense unique hors du rectangle OK")
+	var panel_rect: Rect2 = WIN_PANEL.defaults().panel
+	var card_rect := GameUI.reward_card_rect(0, 1)
+	if not panel_rect.encloses(card_rect) or card_rect.intersects(GameUI.WIN_OK_RECT) \
+			or screen.ui.reward_selected != 0:
+		_fail_capture(screen, "récompense unique : carte sélectionnée ou géométrie invalide (%s / %s)" % [
+			card_rect, screen.ui.reward_selected])
 		return
+	_prepare_win_preview(screen)
 	await _capture(screen, "victory-single",
-		"Victoire à une récompense : module centré au-dessus du bouton OK unique")
+		"Victoire à une récompense : carte d'amélioration unique sélectionnée, bouton CONFIRMER")
+	_dispose(screen)
+
+
+func _capture_victory_boss(catalog: ModuleCatalog) -> void:
+	## Victoire contre un vrai boss (niveau 3, deux pièces) menée par les trois
+	## paliers : le panneau d'amélioration doit proposer deux choix lisibles,
+	## créditer la récompense de boss et valider un choix.
+	var screen := _victory_screen_for(ShipState.create_demo(catalog), 2)
+	var boss = screen.controller.enemies.boss if screen.controller.enemies != null else null
+	if boss == null or boss.parts.is_empty():
+		_fail_capture(screen, "niveau 3 : boss absent pour la capture de victoire")
+		return
+	boss.beams.clear()
+	boss.rays.clear()
+	boss.taker.clear()
+	var max_hp: int = maxi(1, int(screen.controller.objective.max_hp))
+	screen.controller.objective.hp = maxi(1, int(ceil(float(max_hp) * 0.60)))
+	boss.update(1, screen.controller.enemies._context(1))
+	screen.controller.objective.hp = maxi(1, int(ceil(float(max_hp) * 0.30)))
+	boss.update(2, screen.controller.enemies._context(2))
+	screen.controller.objective.take_damage(max_hp * 2)
+	screen.controller.step()
+	var options: Array = screen.ui.reward_options
+	var state = screen.controller.state
+	if state.phase != GameState.Phase.WON or options.size() != 2:
+		_fail_capture(screen, "panneau d'amélioration après boss incomplet : phase %s, %d choix" % [
+			state.phase_name(), options.size()])
+		return
+	if boss.stage_reached != 3 or state.boss_stage_reached != 3 \
+			or state.boss_stage_bonus != 2 \
+			or state.boss_reward_bonus != boss.reward_base() + 2:
+		_fail_capture(screen, "boss : paliers ou récompense incomplets (palier %d, bonus %d)" % [
+			state.boss_stage_reached, state.boss_reward_bonus])
+		return
+	var geom = WIN_PANEL.defaults()
+	var panel_rect: Rect2 = geom.panel
+	var pick_rect: Rect2 = geom.pick
+	var slots: Array = geom.slots
+	var geometry_ok: bool = slots.size() >= 2
+	for index in range(mini(2, slots.size())):
+		var slot: Dictionary = slots[index]
+		var button: Rect2 = slot["button"]
+		var name_rect: Rect2 = slot["name"]
+		if not panel_rect.encloses(button) \
+				or name_rect.position.x < panel_rect.position.x \
+				or name_rect.end.x > panel_rect.end.x:
+			geometry_ok = false
+	if slots.size() >= 2 and (slots[0]["button"] as Rect2).intersects(slots[1]["button"] as Rect2):
+		geometry_ok = false
+	# Le titre des cartes est exactement « Choisissez une amélioration : » ;
+	# le grappin débloqué reste une ligne de statut séparée.
+	var pick_text := DataStore.get_text("UI_WIN_PICK", "default")
+	var font := HangarAssets.font()
+	var pick_width := font.get_string_size(pick_text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		10).x
+	var pick_ok: bool = not pick_text.strip_edges().is_empty() \
+		and pick_width <= pick_rect.size.x - 9.0 \
+		and pick_rect.position.y + font.get_descent(10) \
+			<= (slots[0]["button"] as Rect2).position.y + 1.0 \
+		and not pick_text.contains(HUD_SKIN._win_status_text(screen.controller)) \
+		and panel_rect.encloses(geom.ok)
+	if not geometry_ok or not pick_ok:
+		_fail_capture(screen, "panneau d'amélioration après boss : géométrie ou consigne invalide (%s)" % pick_text)
+		return
+	_prepare_win_preview(screen)
+	await _capture(screen, "victory-boss",
+		"Boss du niveau 3 détruit, panneau d'amélioration à deux choix")
+	var profile: ShipState = screen.controller.ship.source_state
+	var before_crystals := int(profile.crystals)
+	var pending_crystals := maxi(0, int(profile.pending_reward.get("crystals", 0)))
+	# Parcours tactile complet : un clic sur la seconde carte ne fait que la
+	# sélectionner ; seul le bouton de confirmation engage la récompense.
+	screen._begin_pointer(screen._reward_card_rect(1, 2).get_center())
+	if bool(screen.get("_outcome_claimed")) \
+			or int(screen.ui.reward_selected) != 1 \
+			or not profile.pending_reward.has("crystals"):
+		push_error("[GameRender] sélection de carte sans confirmation incorrecte")
+		_failures += 1
+		_dispose(screen)
+		return
+	var chosen: Dictionary = options[1]
+	screen._begin_pointer(screen._win_ok_rect().get_center())
+	# Double appui rapide : ne doit ni créditer deux fois ni débloquer deux modules.
+	screen._begin_pointer(screen._win_ok_rect().get_center())
+	if not bool(screen.get("_outcome_claimed")) or not profile.pending_reward.is_empty() \
+			or profile.crystals != before_crystals + pending_crystals \
+			or not ProgressRules.is_unlocked(profile, int(chosen.get("type", -1)),
+				int(chosen.get("level", 1))):
+		push_error("[GameRender] récompense de boss non réclamée : %s" % chosen)
+		_failures += 1
 	_dispose(screen)
 
 
@@ -545,7 +671,16 @@ func _capture_defeat(catalog: ModuleCatalog) -> void:
 	var state := ShipState.create_demo(catalog)
 	var screen := _new_screen(state)
 	_center(screen, Vector2(0, 350))
+	var combat := screen.controller.state
+	combat.time_frames = 1980
+	combat.shots_fired = 74
+	combat.shots_hit = 39
+	combat.damage_dealt = 960
+	combat.damage_received = 1240
+	combat.enemies_destroyed = 9
+	combat.damage_by_weapon = {"10": {"damage": 620, "hits": 28}}
 	screen.controller.debug_lose()
+	_prepare_win_preview(screen)
 	await _capture(screen, "defeat", "Dernière cabine détruite, panneau de défaite")
 	_dispose(screen)
 
@@ -754,6 +889,146 @@ func _capture_grabber_hold(catalog: ModuleCatalog) -> void:
 	if not _captures.is_empty() and str(_captures[-1].get("name", "")) == "grabber-hold":
 		_captures[-1]["grabber"] = report
 	await _capture_grabber_hold_detail(claw_screen, heading, report)
+	_dispose(screen)
+
+
+func _capture_grabber_magnet_level4(catalog: ModuleCatalog) -> void:
+	## Aimant du grappin niveau 4 avec un cristal à portée. L'aimant reste une
+	## couche statique du module, solidaire du vaisseau : la ressource se
+	## rapproche dans son rayon, mais aucune pince ne sort et aucune tige n'est
+	## dessinée. Le rapport attache les mesures à la capture.
+	var state := ShipState.new(catalog)
+	if state.catalog == null or not state.catalog.loaded:
+		_fail_capture(null, "catalogue absent pour la capture de l'aimant niveau 4")
+		return
+	var cabin := state.add_module(0, 1, "ship", Vector2i(4, 2))
+	var source := state.add_module(25, 4, "ship", Vector2i(4, 3))
+	var tank := state.add_module(5, 1, "ship", Vector2i(4, 4))
+	if cabin == null or source == null or tank == null or not state.is_valid():
+		_fail_capture(null, "vaisseau de l'aimant niveau 4 invalide : %s" % state.error)
+		return
+	var screen := _new_screen(state)
+	_center(screen)
+	var controller := screen.controller
+	var grabber: GameShipModule = null
+	for value in controller.ship.grabbers():
+		grabber = value as GameShipModule
+		break
+	if grabber == null or int(grabber.level) != 4 \
+			or grabber.source == null or int(grabber.source.level) != 4:
+		_fail_capture(screen, "grappin niveau 4 absent de la capture de l'aimant")
+		return
+	# Vaisseau vertical cabine/grappin/réservoir : la case à droite du
+	# grappin est libre, le cristal et l'aimant restent lisibles ensemble.
+	controller.environment.resources.clear()
+	controller.environment.takers.clear()
+	grabber.current_loading = 0
+	grabber.loaded_items.clear()
+	var crystal := ResourceNode.new()
+	var start := grabber.position + Vector2(76.0, 0.0)
+	crystal.setup("res_C", start)
+	controller.environment.resources.append(crystal)
+	var pull_frames := 12
+	for _index in range(pull_frames):
+		controller.environment.update(controller.ship, controller.state)
+	# Translation du vaisseau : le module et son aimant gardent leur position
+	# locale ; aucune entrée de pince n'est créée.
+	var module_before := grabber.position
+	var local_before := module_before - controller.ship.position
+	var ship_before := controller.ship.position
+	controller.ship.position = ship_before + Vector2(18.0, -9.0)
+	controller.ship.update_module_positions()
+	var local_after := grabber.position - controller.ship.position
+	var follows_ship := local_after.is_equal_approx(local_before) \
+		and grabber.position.is_equal_approx(controller.ship.position + local_before)
+	var entries_after_move := controller.environment.taker_entries(grabber.id).size()
+	var table_after_move := controller.environment.takers.has(grabber.id)
+	controller.ship.position = ship_before
+	controller.ship.update_module_positions()
+	follows_ship = follows_ship and grabber.position.is_equal_approx(module_before)
+	var level := grabber.level
+	var magnet := HangarAssets.magnet_art(level)
+	var layers := HangarAssets.module_layers(grabber.source,
+		controller.ship.source_state.ship_level)
+	var magnet_layers := 0
+	var magnet_layer_ok := false
+	var magnet_offset := Vector2.ZERO
+	var tether_layers := 0
+	var tether_textures: Array = [HangarAssets.grabber_wire(),
+		HangarAssets.grabber_art(true), HangarAssets.grabber_art(false),
+		HangarAssets.grabber_drone_art(2), HangarAssets.grabber_drone_art(3),
+		HangarAssets.grabber_flame_art()]
+	for value in layers:
+		var layer := value as Dictionary
+		var layer_texture: Variant = layer.get("texture", null)
+		if layer_texture != null and tether_textures.has(layer_texture):
+			tether_layers += 1
+		if not bool(layer.get("grabber", false)):
+			continue
+		magnet_layers += 1
+		var offset := layer.get("offset", Vector2.ZERO) as Vector2
+		magnet_offset = offset
+		var layer_scale := layer.get("scale", Vector2.ONE) as Vector2
+		if magnet != null and layer_texture == magnet and offset == Vector2.ZERO \
+				and is_zero_approx(float(layer.get("rotation", 0.0))) \
+				and layer_scale.is_equal_approx(HangarAssets.magnet_draw_scale(level)):
+			magnet_layer_ok = true
+	var static_ok := HangarAssets.uses_magnet(level) \
+		and not HangarAssets.grabber_extends(level) \
+		and not HangarAssets.grabber_uses_wire(level) \
+		and not HangarAssets.grabber_uses_drone(level)
+	var taker_entries_final := controller.environment.taker_entries(grabber.id).size()
+	var table_final := controller.environment.takers.has(grabber.id)
+	var no_taker := entries_after_move == 0 and not table_after_move \
+		and taker_entries_final == 0 and not table_final
+	var distance := grabber.position.distance_to(crystal.position)
+	var pulled := start.distance_to(crystal.position)
+	var pull_expected := float(pull_frames) * EnvironmentController.MAGNET_SPEED
+	var resource_ok := controller.environment.resources.has(crystal) \
+		and crystal.state == "idle" and grabber.current_loading == 0 \
+		and distance < grabber.weapon_range \
+		and distance > EnvironmentController.TAKER_GRAB_DISTANCE \
+		and absf(pulled - pull_expected) < 0.05
+	var grabber_screen := grabber.position - controller.camera
+	var crystal_screen := crystal.position - controller.camera
+	var visible_ok := Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE)).has_point(grabber_screen) \
+		and Rect2(Vector2.ZERO, Vector2(App.STAGE_SIZE)).has_point(crystal_screen) \
+		and crystal_screen.x > grabber_screen.x + 20.0
+	if not (static_ok and magnet_layers == 1 and magnet_layer_ok and tether_layers == 0 \
+			and no_taker and follows_ship and resource_ok and visible_ok):
+		_fail_capture(screen, "aimant niveau 4 incohérent : statique=%s aimants=%d couche=%s tiges=%d pince=%s ancre=%s ressource=%s visible=%s" % [
+			static_ok, magnet_layers, magnet_layer_ok, tether_layers, no_taker,
+			follows_ship, resource_ok, visible_ok])
+		return
+	var report := {
+		"moduleLevel": grabber.level,
+		"sourceLevel": grabber.source.level,
+		"range": grabber.weapon_range,
+		"usesMagnet": HangarAssets.uses_magnet(level),
+		"extends": HangarAssets.grabber_extends(level),
+		"usesWire": HangarAssets.grabber_uses_wire(level),
+		"takerEntries": taker_entries_final,
+		"magnetLayers": magnet_layers,
+		"tetherLayers": tether_layers,
+		"magnetLayerOffset": [magnet_offset.x, magnet_offset.y],
+		"followsShip": follows_ship,
+		"resourceInRange": resource_ok,
+		"resourceDistance": distance,
+		"resourcePulled": pulled,
+		"pullFrames": pull_frames,
+		"grabberScreen": [grabber_screen.x, grabber_screen.y],
+		"resourceScreen": [crystal_screen.x, crystal_screen.y],
+		"magnetDrawn": [
+			snappedf(magnet.get_size().x * HangarAssets.magnet_draw_scale(level).x, 0.01) if magnet != null else 0.0,
+			snappedf(magnet.get_size().y * HangarAssets.magnet_draw_scale(level).y, 0.01) if magnet != null else 0.0],
+	}
+	print("[GameRender] aimant niveau 4 : ressource à %.1f px (%.1f px tirés), 0 pince, 0 tige" %
+		[distance, pulled])
+	await _capture(screen, "grabber-magnet-level4",
+		"Grappin niveau 4 : aimant fixe sur le vaisseau, cristal à portée sans tige")
+	if not _captures.is_empty() \
+			and str(_captures[-1].get("name", "")) == "grabber-magnet-level4":
+		_captures[-1]["grabber"] = report
 	_dispose(screen)
 
 
