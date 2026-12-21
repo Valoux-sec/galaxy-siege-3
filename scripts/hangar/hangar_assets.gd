@@ -9,6 +9,10 @@ extends RefCounted
 ## (mêmes seeds et mêmes paramètres que Module.updateView / Gun.updtaeView).
 
 const TG := preload("res://scripts/generators/texture_generator.gd")
+## Kit de calques des tourelles 60/61/62 : progression par niveau (pièces
+## secondaires débloquées à leur `min_level`, énergies qui grandissent jusqu'à
+## 1,0 au niveau 20). Sans kit utilisable, l'ancien composite PNG reste utilisé.
+const TURRET_KIT := preload("res://scripts/game/turret_kit.gd")
 ## Version complète OFL de Days (350 glyphes, accents français) : l'extrait
 ## de l'APK n'avait que 155 glyphes, sans é, è, à, ç ni guillemets.
 const FONT_PATH := "res://assets/fonts/DaysOne-Regular.ttf"
@@ -42,44 +46,47 @@ const CABIN_OVERRIDE_PATH := "res://assets/sprites/cockpit.png"
 const CABIN_TEXTURE_SIZE := Vector2i(54, 53)
 const CABIN_ART_ROTATION := PI / 2.0
 # Roquettes fournies : le châssis de base reste celui des modules ; le boîtier
-# rouge fourni se pose dessus ; la roquette chargée garde l'art complet du
-# projectile, à l'échelle du module, comme Module_rock (64 x 32) sur
-# ModuleT_rocket (64 x 64) dans l'original. Les niveaux 1 à 10 ont chacun leur
-# PNG HD, recadré sur ses pixels opaques sans réduction ni mipmaps (comme les
-# autres sprites 2D du hangar).
+# (berceau blindé à rails) se pose dessus ; la roquette chargée garde l'art
+# complet du projectile, à l'échelle du module, comme Module_rock (64 x 32) sur
+# ModuleT_rocket (64 x 64) dans l'original. Les 20 niveaux ont chacun leur PNG
+# HD (outils : tools/build_rocket_launcher_kit.py), recadré sur ses pixels
+# opaques sans réduction ni mipmaps (comme les autres sprites 2D du hangar).
 const ROCKET_BASE_OVERRIDE_PATH := "res://assets/sprites/roquette_base.png"
-# Boîtiers HD des niveaux 2 à 10 : même silhouette de pince que le boîtier
-# fourni, avec un liseré vert aux niveaux 2 à 9 et or au niveau 10, sans
-# plaques ni évents.
+# Boîtiers HD des niveaux 2 à 20 : rails blindés à mâchoires avant, bloc arrière,
+# fentes, cellules et jauges de palier progressives (orange 1-7, cyan 8-14, or
+# 15-20). Le boîtier est un sur-module : il tourne avec la roquette chargée.
 const ROCKET_BASE_LEVEL_PATH := "res://assets/sprites/roquette_base%d.png"
-# Le boîtier rouge fourni débordait largement du châssis 52 x 50 à 48 x 46 :
-# les deux ailes rouges sortaient du cadre et mangeaient tout le module. Il est
-# réduit à 32 x 30 (10 px de marge de chaque côté), ce qui le garde lisible sur la
-# base comme des pinces autour de la roquette chargée.
+# Le boîtier est réduit à 32 x 30 (10 px de marge de chaque côté) pour rester
+# dans le châssis 52 x 50 : ses rails encadrent le canal central où se loge la
+# roquette chargée.
 const ROCKET_BASE_INSET := 10
 const ROCKET_BASE_TEXTURE_SIZE := Vector2i(
 	BASE_TEXTURE_SIZE.x - ROCKET_BASE_INSET * 2,
 	BASE_TEXTURE_SIZE.y - ROCKET_BASE_INSET * 2)
 const ROCKET_LEVEL_PATH := "res://assets/sprites/roquette_niveau%d.png"
 const ROCKET_LEVEL_MIN := 1
-const ROCKET_LEVEL_MAX := 10
-# Flamme HD des roquettes en vol (niveaux 2 à 10) : calque séparé, car les
+const ROCKET_LEVEL_MAX := 20
+# Flamme HD des roquettes en vol (niveaux 2 à 20) : calque séparé, car les
 # PNG fournis remplissent leur cadre et le niveau 1 n'a pas de flamme.
 const ROCKET_FLAME_PATH := "res://assets/sprites/roquette_flamme.png"
 ## Longueur de la flamme et chevauchement sur la tuyère, en fraction de la
 ## largeur dessinée de la roquette (64 px de référence).
 const ROCKET_FLAME_LENGTH_RATIO := 0.375
 ## Positions mesurées de la sortie de tuyère dans les PNG HD recadrés (pixels
-## source depuis le bord gauche) : les niveaux 6 à 9 ont une pointe arrière
-## plus fine que la tuyère. Table fixe, sans analyse d'image au premier tir.
-const ROCKET_TAIL_ANCHORS := [3.0, 23.0, 7.0, 5.0, 3.0, 62.0, 45.0, 52.0, 35.0, 6.0]
+## source depuis le bord gauche). Les 20 roquettes du kit ont une tuyère unique
+## centrée, alignée à 3 px du bord gauche recadré (contour compris) : la table
+## reste fixe, sans analyse d'image au premier tir.
+const ROCKET_TAIL_ANCHORS := [
+	3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0,
+	3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0,
+]
 const ROCKET_FLAME_OVERLAP_RATIO := 0.0625
 # Sur le module, la roquette chargée est l'image complète du projectile
-# (sans feu), réduite pour tenir dans le boîtier : dans l'original,
+# (sans feu), réduite pour tenir dans le canal du boîtier : dans l'original,
 # Module_rock (20 px de long) est plus court que ModuleT_rocket (24 px), soit
 # 20/24. Ici le boîtier fait 32 px de long et la roquette 30 px (30/32), pour
-# qu'elle reste bien visible entre les pinces sans les dépasser : 30 x 8 à
-# 30 x 9 selon le PNG HD, 30 x 15 pour le repli généré 64 x 32. Le projectile,
+# qu'elle reste bien visible entre les rails sans les dépasser : 30 x 7 à
+# 30 x 10 selon le PNG HD, 30 x 15 pour le repli généré 64 x 32. Le projectile,
 # lui, garde l'image complète, à l'échelle de vol 64 px de large.
 const ROCKET_MODULE_LENGTH_RATIO := 30.0 / 32.0
 ## Part minimale de la largeur du boîtier occupée par la roquette chargée :
@@ -730,7 +737,7 @@ static func _new_turret_spec(type_id: int, level: int) -> Dictionary:
 	if not NEW_TURRET_SPECS.has(type_id) or level < 1 or level > 20:
 		return {}
 	var info: Dictionary = NEW_TURRET_SPECS[type_id]
-	var tier := 1 if level <= 7 else (2 if level <= 14 else 3)
+	var tier: int = TURRET_KIT.tier_for_level(level)
 	return {
 		"path": "res://assets/sprites/%s_tier%d.png" % [str(info["prefix"]), tier],
 		"visibleWidth": HD_TURRET_VISIBLE_WIDTH,
@@ -1000,9 +1007,9 @@ static func draw_fuel_fill(canvas: CanvasItem, center: Vector2, layer: Dictionar
 
 static func rocket_art(level: int, with_fire: bool) -> Texture2D:
 	## Rocket.frame = (niveau - 1) * 2 + 1 pour le projectile (avec feu) ; le
-	## module du hangar utilise l'image paire, sans feu. Les niveaux 1 à 10
-	## utilisent leur PNG HD fourni ; au-delà, le niveau 10 est réutilisé
-	## (l'original ne génère que dix trames). La flamme des niveaux 2 à 10 est
+	## module du hangar utilise l'image paire, sans feu. Les 20 niveaux
+	## utilisent leur PNG HD fourni ; au-delà, le niveau 20 est réutilisé
+	## (l'original ne génère que dix trames). La flamme des niveaux 2 à 20 est
 	## un calque séparé (`rocket_flame_art`) dessiné par GameView.
 	var art_level := clampi(level, ROCKET_LEVEL_MIN, ROCKET_LEVEL_MAX)
 	var custom := rocket_level_art(art_level)
@@ -1036,8 +1043,8 @@ static func _rocket_frames() -> Array:
 
 
 static func rocket_base_art(level: int = 1) -> Texture2D:
-	## Boîtier du lance-roquettes : niveau 1 fourni, niveaux 2 à 10 HD
-	## progressifs, niveaux 11 à 20 = niveau 10.
+	## Boîtier du lance-roquettes : 20 variantes HD progressives (niveau 1 =
+	## roquette_base.png, niveaux 2 à 20 = roquette_base2..20.png).
 	var art_level := clampi(level, ROCKET_LEVEL_MIN, ROCKET_LEVEL_MAX)
 	if art_level == 1:
 		return _rocket_override("rocket_base", ROCKET_BASE_OVERRIDE_PATH,
@@ -1047,7 +1054,7 @@ static func rocket_base_art(level: int = 1) -> Texture2D:
 
 
 static func rocket_level_art(level: int) -> Texture2D:
-	## Roquette HD fournie pour ce niveau (1 à 10) ; null hors de cette plage
+	## Roquette HD fournie pour ce niveau (1 à 20) ; null hors de cette plage
 	## ou si le PNG manque.
 	if level < ROCKET_LEVEL_MIN or level > ROCKET_LEVEL_MAX:
 		return null
@@ -1068,31 +1075,30 @@ static func rocket_uses_hd_art(level: int) -> bool:
 
 
 static func rocket_has_flame(level: int) -> bool:
-	## Le PNG du niveau 1 n'a pas de flamme ; les niveaux 2 à 10 en ont une.
+	## Le PNG du niveau 1 n'a pas de flamme ; les niveaux 2 à 20 en ont une.
 	## Le calque séparé n'est dessiné que pour l'art HD et si sa texture existe.
 	return level > 1 and rocket_uses_hd_art(level) and rocket_flame_art() != null
 
 
 static func rocket_tail_anchor(level: int) -> float:
 	## Position de la sortie de tuyère dans la texture recadrée (pixels source
-	## depuis le bord gauche). Table mesurée sur les PNG HD : le bord gauche
-	## peut être une pointe arrière plus fine que la tuyère (niveaux 6 à 9).
+	## depuis le bord gauche). Table mesurée sur les 20 PNG HD du kit.
 	var art_level := clampi(level, ROCKET_LEVEL_MIN, ROCKET_LEVEL_MAX)
 	return float(ROCKET_TAIL_ANCHORS[art_level - 1])
 
 
 static func rocket_module_width() -> int:
 	## Largeur dessinée de la roquette chargée : 30/32 de la longueur du
-	## boîtier (30 px sur 32 px), pour rester bien visible entre les pinces.
+	## boîtier (30 px sur 32 px), pour rester bien visible entre les rails.
 	return int(round(float(ROCKET_BASE_TEXTURE_SIZE.x) * ROCKET_MODULE_LENGTH_RATIO))
 
 
 static func rocket_module_size(level: int) -> Vector2:
 	## Empreinte cible de l'enfant `rocket` : même image que le projectile
-	## (sans feu), réduite pour tenir dans le boîtier. Dans l'original,
+	## (sans feu), réduite pour tenir dans le canal du boîtier. Dans l'original,
 	## Module_rock (20 px) est plus court que ModuleT_rocket (24 px) ; ici le
-	## boîtier fait 32 px de long, donc la roquette fait 30 x 8 à 30 x 9 selon
-	## le PNG HD (30 x 8 pour le niveau 1, 30 x 15 pour le repli généré).
+	## boîtier fait 32 px de long, donc la roquette fait 30 x 7 à 30 x 10 selon
+	## le PNG HD (30 x 7 au niveau 1, 30 x 15 pour le repli généré).
 	var full := rocket_art(level, false)
 	if full == null:
 		return Vector2.ZERO
@@ -1246,9 +1252,9 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 			_add_module_base(layers, base_level, 55)
 			_add_gun(layers, module)
 		30:
-			# Le châssis de base reste en place ; le boîtier de roquette fourni
-			# se pose dessus et sert de sur-module : c'est lui qui tourne avec
-			# la roquette, avec la même logique de visée/recul que les canons.
+			# Le châssis de base reste en place ; le boîtier-berceau (rails de
+			# lancement) se pose dessus et sert de sur-module : c'est lui qui
+			# tourne avec la roquette, avec la même logique que les canons.
 			var rocket_base := rocket_base_art(module.level)
 			if rocket_base != null:
 				_add_module_base(layers, base_level)
@@ -1823,6 +1829,14 @@ static func _gun_spec(module: ShipModule) -> Dictionary:
 
 static func _add_gun(layers: Array, module: ShipModule) -> void:
 	if uses_hd_turret_art(module):
+		# Tourelles 60/61/62 : calques du kit visibles au niveau du module
+		# (socle, canons et noyaux débloqués progressivement, énergies à leur
+		# échelle de croissance). Le composite PNG du palier reste le repli.
+		if TURRET_KIT.has_kit(module.type_id):
+			var kit_layers := TURRET_KIT.static_layers(module.type_id, module.level)
+			if not kit_layers.is_empty():
+				layers.append_array(kit_layers)
+				return
 		var hd_metrics := hd_turret_override_metrics(module)
 		if not hd_metrics.is_empty():
 			# Le pivot du PNG est déjà placé sur le module par `layerOffset` ;

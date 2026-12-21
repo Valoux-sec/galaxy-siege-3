@@ -1707,13 +1707,6 @@ func _consume_audio() -> void:
 		var damage := int(entry.get("damage", 1))
 		var ids := AudioCatalog.weapon_sound_ids(type_id)
 		Audio.play_sfx_variant(ids, AudioCatalog.weapon_volume(type_id, damage))
-		if type_id != 30:
-			var module := controller.ship.module_by_id(str(entry.get("module", "")))
-			if module != null and module.gun != null:
-				controller.projectiles.effects.append(GameEffect.create_muzzle(
-					module.gun.flash_position(), float(entry.get("angle", 0.0)),
-					damage, int(entry.get("muzzleFrame",
-						entry.get("bulletType", 0)))))
 	for hit in controller.projectiles.hits:
 		var info := hit as Dictionary
 		if str(info.get("kind", "")) == "rocket":

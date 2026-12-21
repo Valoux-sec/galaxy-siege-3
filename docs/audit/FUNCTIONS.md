@@ -32,7 +32,7 @@ absent/non conforme, **NV** non vérifiable.
 | F04 | Carte, sélection et retour | 123 contrôles `--verify-map-nav`, défilement continu avec élan, captures carte, audit des 128 nœuds | **C** (logique) |
 | F05 | 128 niveaux : chargement et configuration | `--audit-levels` 128/128, 2 048 contrôles | **P** (pas de partie manuelle par niveau) |
 | F06 | Progression, déblocages, étoiles | 370 contrôles `--verify-progress`, 128 niveaux modélisés | **C** |
-| F07 | Combat complet d'une mission | 1166 contrôles `--verify-game`, tests d'états | **P** (pas de session intégrale) |
+| F07 | Combat complet d'une mission | 1185 contrôles `--verify-game`, tests d'états | **P** (pas de session intégrale) |
 | F08 | Physique du vaisseau, carburant, bords | 9 contrôles de déplacement, 4 caméra/limites | **C** |
 | F09 | Armes, cadence, ciblage, améliorations | 66 contrôles « différences entre armes », 9 armes 60/61/62, 43+46 laser chargé, 7 cadence, 4 bonus cabine | **P** |
 | F10 | Collisions, dégâts, projectiles | 16 collisions et dégâts, 45 boucliers/PV, régression d'impact bouclier | **C** (logique) |
@@ -57,11 +57,11 @@ absent/non conforme, **NV** non vérifiable.
 | F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, auto-scroll, étoiles, son 1 et notification, 681 contrôles écran | **P** (notification Android physique non testée) |
 | F30 | Achats intégrés, paquets de cristaux | volontairement absents | **NC** |
 | F31 | Niveaux de modules 11–20 | 1–20 pour les modules standards et les nouvelles armes 60/61/62, 1–38 pour le module fabriqué 50 ; autres types à 20 maximum (grappin relevé de 3 à 20), récompenses 3 pour `57` et `55`, 1 pour `56` (NUKE 55 niveau 3 rendu récompensable le 19 décembre 2026, maxLevel 3, prix 600) ; 59 contrôles modules | **C** (règles AS3, extension NUKE documentée) |
-| F32 | Langues EN/FR/RU | 143 textes par langue + 346 libellés UI (`Data/ui_texts.json`, dont 18 pour l'historique économique) et 101 libellés UX (`Data/ux_texts.json`) EN/FR/RU ; écran `language_select` avant l'accueil au premier lancement (choix persisté), sélecteur dans les réglages, bouton langue dans le tutoriel ; tous les écrans couverts ; sélection clavier/manette/souris/tactile et focus visibles sur tous les écrans ; `--verify-screens` (681 contrôles) contrôle en strict les écrans dans les trois langues (débordements, troncatures, collisions), les 346 clés couvertes par langue et la sélection ; `--verify-user-path` vérifie le bouton langue du tutoriel et la détection de locale | **P** (relecture native non faite) |
+| F32 | Langues EN/FR/RU | 143 textes par langue + 386 libellés UI (`Data/ui_texts.json`, dont 18 pour l'historique économique) et 101 libellés UX (`Data/ux_texts.json`) EN/FR/RU ; écran `language_select` avant l'accueil au premier lancement (choix persisté), sélecteur dans les réglages, bouton langue dans le tutoriel ; tous les écrans couverts ; sélection clavier/manette/souris/tactile et focus visibles sur tous les écrans ; `--verify-screens` (681 contrôles) contrôle en strict les écrans dans les trois langues (débordements, troncatures, collisions), les 386 clés couvertes par langue et la sélection ; `--verify-user-path` vérifie le bouton langue du tutoriel et la détection de locale | **P** (relecture native non faite) |
 | F33 | `details`, `recordsRoom` | routes et scènes livrées, fiche planète et records locaux avec historique économique consultable, musique 41 jouée, captures | **C** (hors classement Google Play) |
 | F34 | Session de jeu complète, du lancement à la fin | couverte par suites (`--verify-crystal-return`, `--verify-reward-recovery`, `--verify-progress`) ; pas de session humaine | **NV** (manuel) |
 | F35 | Version Windows installable et stable | exe release autonome reconstruit le 16 décembre 2026, testé après export, 0 crash observé | **P** (pas de test longue durée/FPS) |
-| F36 | Version Android installable et tactile | AAB release Reborn réexporté le 19 décembre 2026 (code 1007, package `galaxysiegereborn.apk`, clé de test, contrôle statique seul), APK universel Reborn (code 1005), ancien AAB/APK `voidframe` et APK/AAB du 1er décembre présents ; pas d'APK debug ; aucun appareil/émulateur | **NV** |
+| F36 | Version Android installable et tactile | AAB release Reborn réexporté le 21 décembre 2026 (code 1008, package `galaxysiegereborn.apk`, clé de test, contrôle statique seul), APK universel Reborn (code 1005), ancien AAB/APK `voidframe` et APK/AAB du 1er décembre présents ; pas d'APK debug ; aucun appareil/émulateur | **NV** |
 | F37 | Contrôles clavier/souris/tactile | entrées unifiées, tests souris/tactile headless | **P** Windows / **NV** Android physique |
 | F38 | Performance, mémoire, consommation | aucune instrumentation FPS/mémoire ; sorties `--verify-game`, `--verify-audio` et `--verify-enemies` propres | **NV** |
 | F39 | Environnements de niveau | astéroïdes, turbulence et gravité attribués en cycle strict hors tutoriel (Faille et tests de boss neutres) ; 39 contrôles `--verify-game` (télégraphes, plafond, impact, tir allié/ennemi, départ hors cadre 20:9, poussée, attraction dont centre du puits, budget mobile, 12 libellés EN/FR/RU bornés) et HUD audité dans `--verify-screens` | **P** (logique testée, pas de session manuelle ni appareil réel) |
@@ -75,7 +75,7 @@ absent/non conforme, **NV** non vérifiable.
 | `mapScene` | fonctionnel | route, modèle de carte, captures |
 | `shop` | fonctionnel pour les modules standards | route, capture, tests économie |
 | `settings` | fonctionnel | route, capture, contrôles audio, `returnRoute` |
-| `level1` / jeu | fonctionnel | route, captures, 1166 contrôles |
+| `level1` / jeu | fonctionnel | route, captures, 1185 contrôles |
 | `trophyRoom` | fonctionnel | route, 5 trophées, capture, animations et son |
 | `winroom` | fonctionnel | route, capture, `WINNER` |
 | `viewer` | outil de rendu, pas un écran de jeu | route de développement |
@@ -121,7 +121,7 @@ vérifiée** (F34), et non un succès déduit des tests unitaires ; voir
   123 contrôles `--verify-audio`.
 - **Sauvegardes** : export/import texte avec empreinte SHA-256 tronquée (non authentifiée), import
   transactionnel avec `.bak`, boutons Exporter/Importer dans les réglages et
-  statut localisé (346 clés UI × 3 langues) ; 310 contrôles `--verify-ship`,
+  statut localisé (386 clés UI × 3 langues) ; 310 contrôles `--verify-ship`,
   681 contrôles `--verify-screens`.
 - **Mobile** : tests 21:9 et zones sûres simulées ; 1124 contrôles
   `--verify-game`, 189 `--verify-farm`, 456 `--verify-hangar-ui`.
@@ -132,24 +132,24 @@ vérifiée** (F34), et non un succès déduit des tests unitaires ; voir
   comportemental des 128 niveaux **2 048** contrôles (`128 × 16` : paliers 2 et
   3 franchis, 3 zones télégraphiées 46 images, vulnérabilité 72 images avec
   faisceaux/rayons/parties figés, reprise, récompense base + 2), total
-  15 suites **5 021 contrôles**, 0 échec ; matrice en budget effectif
+  15 suites **5 039 contrôles**, 0 échec ; matrice en budget effectif
   (12 972 à cette passe, 13 468 depuis le supplément tardif). Limites : lisibilité et ressenti
   non validés en main ni sur appareil réel.
 - **Historique économique et rééquilibrage (19 décembre 2026)** :
   `ShipState` v6 (`economyHistory`, 100 entrées, 9 types, 4 monnaies, solde
   après opération, migration v5 → v6), panneau HISTORIQUE paginé dans records
-  (7 entrées, bouton masqué si vide), 18 clés EN/FR/RU (346 clés UI) ;
+  (7 entrées, bouton masqué si vide), 18 clés EN/FR/RU (386 clés UI) ;
   supplément tardif +496 cristaux, paliers cosmétiques 3 800 cristaux (28,2 %
   du budget effectif 13 468), `roll_award` corrigé (HEAL/CALL/NUKE tirables), NUKE (55) niveau 3 récompensable (maxLevel 3, prix 600), crédit de type inconnu refusé et séquences relues normalisées ;
   `--verify-ship` 310, `--verify-progress` 370, `--verify-screens` 681,
   `--verify-farm` 189, `--verify-crystal-return` 275,
-  `--verify-reward-recovery` 70 ; 15 suites **5 021 contrôles**, 0 échec.
+  `--verify-reward-recovery` 70 ; 15 suites **5 039 contrôles**, 0 échec.
   Limites : pas de session manuelle ni de test Android réel.
 - **Licences** : 5 presets filtrés et `tools/check_export_hygiene.py` ; dépôt
   public et assets commerciaux encore présents (version distribuable non prête).
-- **Android** : AAB release Reborn réexporté le 19 décembre 2026 (versionCode
-  1007, 155 284 691 o, SHA-256
-  `89b4e4e7c3b850ca76ed63e25c766126b4e2b432972e85d6a656931476653f02`), signé
+- **Android** : AAB release Reborn réexporté le 21 décembre 2026 (versionCode
+  1008, 158 686 973 o, SHA-256
+  `269e934f7fdc2492b4246df5f9846570003a7da0a6e992fc312516d491b3ed85`), signé
   avec la clé de test locale, contrôles statiques OK ; l'APK universel présent
   reste dérivé de l'AAB précédent (code 1005) ; aucun test sur appareil.
 

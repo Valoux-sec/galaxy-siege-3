@@ -80,7 +80,7 @@ référence et les validations impossibles dans cet environnement.
 ## 5. Stabilité
 
 **Windows :** pas de crash observé pendant les lancements de validation, les
-captures et l'audit. Les **15 suites** passent (**5 021 contrôles**, 0 échec),
+captures et l'audit. Les **15 suites** passent (**5 039 contrôles**, 0 échec),
 l'audit des niveaux est propre (**128/128**, 2 048 contrôles) et la comparaison
 visuelle stricte donne **11/11** (`ok`/`rawOk`), dont 10 écarts connus bornés
 (coins vifs sur hangar, carte, trophées, atelier et menu principal, panneau boutique
@@ -174,7 +174,7 @@ maxLevel 2 à 3 (prix 600) : son niveau 3, prévu par le catalogue mais auparava
 inatteignable, devient récompensable ; `credit_crystals()` refuse un type
 inconnu avant crédit et les séquences relues sont normalisées strictement
 croissantes.
-Total : 15 suites, **5 021 contrôles**, 0 échec ; matrice régénérée avec
+Total : 15 suites, **5 039 contrôles**, 0 échec ; matrice régénérée avec
 budget effectif **13 468** cristaux (11 385 de base + 496 tardif + 1 587 de
 bonus de boss), paliers cosmétiques **3 800** cristaux (28,2 % du budget
 contre 5 250 = 40,5 %), aucune récompense hors plage. Limites : pas de
@@ -210,12 +210,12 @@ comptées à part). Les échelles sont appliquées au runtime (spawn
 `EnemyAlien.setup_alien` avant `_apply_role`, parties du boss dans
 `BossController.setup`) sans changer les formules de base ni les récompenses ;
 la Faille reste neutre. Tests ciblés : +14 `--verify-progress` (370) et +13
-`--verify-enemies` (903), soit 15 suites, **5 021 contrôles**, 0 échec ; audit
+`--verify-enemies` (903), soit 15 suites, **5 039 contrôles**, 0 échec ; audit
 128/128. Limites : modèle analytique déterministe (pas image par image), plafond
 `ENEMY_CAP = 130` par vague sur les échelles de menace, pas de partie jouée en
 main ; les niveaux corrigés restent à valider manuellement.
 
-**Parité ShipStats / balance_matrix (20 décembre 2026).** `tools/ship_parity.py` génère `docs/ship-parity.json` (25 cas : cadence réelle, CRAFTED avec statistiques R/G/B ou importées, CABIN_1, Feu concentré, Liaison réacteur, Bouclier en réseau, laser chargé niveaux 5/6/10/20 et interactions) depuis `tools/balance_matrix.evaluate_ship`. `scripts/ship/ship_tests.gd` confronte ces mêmes cas à `ShipStats.evaluate` via 3 contrôles `--verify-ship` (310 au total) et `tools/check_docs.py` vérifie que la référence JSON correspond toujours à la copie Python. Cette parité a révélé que `balance_matrix.py` appliquait deux fois le bonus Bouclier en réseau à un bouclier adjacent à deux boucliers ; le calcul est corrigé et la matrice régénérée. La formule `ShipStats.resistance` et son miroir `tools/balance_matrix.py` ne comptent plus les PV des boucliers (coque seule, `round(hull)`), ce qui a conduit à abaisser le plancher difficile à ×0,30 et à régénérer `Data/levels.json`, `docs/balance-simulations.json` et `docs/BALANCE-MATRIX.md` (60 overrides, D max 35,21 → 5,33). Total : 15 suites, **5 021 contrôles**, 0 échec.
+**Parité ShipStats / balance_matrix (20 décembre 2026).** `tools/ship_parity.py` génère `docs/ship-parity.json` (25 cas : cadence réelle, CRAFTED avec statistiques R/G/B ou importées, CABIN_1, Feu concentré, Liaison réacteur, Bouclier en réseau, laser chargé niveaux 5/6/10/20 et interactions) depuis `tools/balance_matrix.evaluate_ship`. `scripts/ship/ship_tests.gd` confronte ces mêmes cas à `ShipStats.evaluate` via 3 contrôles `--verify-ship` (310 au total) et `tools/check_docs.py` vérifie que la référence JSON correspond toujours à la copie Python. Cette parité a révélé que `balance_matrix.py` appliquait deux fois le bonus Bouclier en réseau à un bouclier adjacent à deux boucliers ; le calcul est corrigé et la matrice régénérée. La formule `ShipStats.resistance` et son miroir `tools/balance_matrix.py` ne comptent plus les PV des boucliers (coque seule, `round(hull)`), ce qui a conduit à abaisser le plancher difficile à ×0,30 et à régénérer `Data/levels.json`, `docs/balance-simulations.json` et `docs/BALANCE-MATRIX.md` (60 overrides, D max 35,21 → 5,33). Total : 15 suites, **5 039 contrôles**, 0 échec.
 
 **Android :** aucun crash observé ne peut être affirmé, car aucun lancement
 n'a eu lieu. Les paquets sont cohérents et signés avec une clé de test ; aucun
@@ -239,7 +239,7 @@ appareil n'a été connecté.
 | Projet entièrement revisité | **Oui**, rapports d'audit et comparaison |
 | Écarts importants traités ou documentés | **Oui** ; services Google Play et Android réel documentés |
 | 128 niveaux revérifiés | **Oui automatisé** (2 048 contrôles), pas manuellement |
-| Suites logiques | **15 suites, 5 021 contrôles, 0 échec** |
+| Suites logiques | **15 suites, 5 040 contrôles, 0 échec** (`--verify-game` 1185 après le kit lance-roquettes) |
 | Comparaison visuelle | **11/11**, `ok` et `rawOk`, 10 écarts connus bornés (hangar, carte, trophées, atelier, menu principal, boutique, réglages, records, `level1`, planètes de carte et de fiche régénérées par IA, planètes de fond régénérées par IA), garde-fou automatique |
 | Versions Windows/Android retestées | Windows **oui** (release 16 déc.) ; Android **statique seulement** |
 | Aucun défaut bloquant connu | **Aucun P0 Windows** ; Android inconnu |

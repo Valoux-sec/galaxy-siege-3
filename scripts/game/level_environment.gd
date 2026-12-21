@@ -392,8 +392,8 @@ func resolve_projectile_hits(projectiles: ProjectileSystem,
 			var hit_direction := projectile.velocity.normalized()
 			if hit_direction.length_squared() < 0.01:
 				hit_direction = Vector2.UP
-			effects.append(GameEffect.create_hit(hit_position,
-				3 if destroyed else 1, hit_direction))
+			effects.append(GameEffect.create_weapon_hit(hit_position,
+				3 if destroyed else 1, hit_direction, int(projectile.owner_type)))
 			projectile.finished = true
 			break
 

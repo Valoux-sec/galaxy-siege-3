@@ -3,7 +3,7 @@
 **Version consolidée : `0.10.0-step10`** — Godot 4.7.2.stable — 1er décembre 2026.
 
 > **Document historique de l'étape 10.** Les compteurs de cette étape sont un
-> instantané daté ; l'état courant (19 décembre 2026 : 15 suites, 5 021
+> instantané daté ; l'état courant (20 décembre 2026 : 15 suites, 5 039
 > contrôles, `details`/`records` livrés avec historique économique, reset
 > final, modules 11–20, exports release séparés, rôles d'ennemis renforcés,
 > boss à trois paliers en phase 3 et rééquilibrage économique) est dans
@@ -291,7 +291,7 @@ dans le hangar et la partie (§ 2.17). La colonne de droite agrandit le module
 survolé (×3, damier, croix de centrage) avec son nom localisé, son type, ses niveaux disponibles, son
 nombre de couches et la taille d'art réellement dessinée.
 
-Couverture : 20 types × niveaux 1 à 20 (3 pour 55/57, 1 pour 56), soit **347 modules** et 1002 couches.
+Couverture : 20 types × niveaux 1 à 20 (3 pour 55/57, 1 pour 56), soit **347 modules** et 1298 couches.
 Les types 55 (`ATOMIC BOMB`) et 57 (`SUPPORT CALL`) n'existent qu'aux niveaux
 1-3 (`priceByLevel`). Le type 30 (`ROCKET`) conserve le châssis et le boîtier
 fourni ; le boîtier sert de sur-module et tourne avec la roquette chargée :
@@ -321,14 +321,14 @@ Commandes :
   l'aperçu ×3 FUEL aux niveaux 1 et 10, image générée dans
   `docs/renders/modules/`.
 
-Le rapport du rendu exige la génération terminée, 20 types, 347 modules, 1002
+Le rapport du rendu exige la génération terminée, 20 types, 347 modules, 1298
 couches et aucun art manquant ; `--verify-modules` va plus loin : 20 types
 ayant chacun des modules, niveaux exacts par type (1-3 pour 55 et 57, 1 pour
 56, 1-38 pour 50, 1-20 sinon), **chaque couche avec une texture non nulle**, puis le rapport de
 l'écran lui-même (59 contrôles : survol, clic, case vide, sortie, libellés
 d'aperçu, alignement du châssis sur le niveau du vaisseau et vue complète
 20 colonnes × 20 lignes ; les entrées sont envoyées au signal `gui_input` de
-la grille, sans souris système). Résultat : `ok: true`, 347 modules, 1002
+la grille, sans souris système). Résultat : `ok: true`, 347 modules, 1298
 couches, 0 art manquant ; image de contrôle inspectée (toutes les lignes
 remplies, colonnes N1 à N20 visibles, cases alignées, aperçu ×3 correct).
 
@@ -882,7 +882,7 @@ niveau 3, le résistant au niveau 5 et le soutien au niveau 6.
   **370 / 370**, `--verify-screens` **681 / 681**, `--verify-farm` **189 / 189**,
   `--verify-crystal-return` **275 / 275**, `--verify-reward-recovery` **70 / 70**,
   `--verify-game` **1124 / 1124**, `--audit-levels` **128/128** (2 048
-  contrôles), total 15 suites **5 021 contrôles**, 0 échec ; matrice
+  contrôles), total 15 suites **5 039 contrôles**, 0 échec ; matrice
   régénérée (aucune récompense hors plage, budget effectif 13 468). Limites :
   pas de session jouée à la main ni de test Android réel.
 
@@ -918,7 +918,7 @@ que quatre colonnes.
   régénéré (`module-lab.png`, 2000 × 1700 ; rapport avec `gridVisible: true`),
   aperçus carburant régénérés (`scenes/fuel_preview_capture.tscn`),
   `docs/renders/screens/modules.png` régénéré ; ANO-R41 marquée résolue ;
-  compteurs mis à jour (15 suites, 5 021 contrôles).
+  compteurs mis à jour (15 suites, 5 039 contrôles).
 
 ### 2.25 Grappins 2-3 : aucune flamme au repos (20 décembre 2026)
 
@@ -943,9 +943,9 @@ avoir de flammes à l'arrêt ».
   repos, une flamme et un drone dessinés par drone en vol ; couches statiques
   sans flamme et `draw_layers` sans flamme pour les niveaux 1 à 10),
   `--verify-modules` **59 / 59** (347 modules,
-  1002 couches, 0 art manquant). Total 15 suites **5 021 contrôles**, 0 échec.
+  1298 couches, 0 art manquant). Total 15 suites **5 039 contrôles**, 0 échec.
 - **Rendus et documentation** : `docs/renders/modules/module-lab.png` et
-  `module-lab-report.json` régénérés (ligne GRABBER N2/N3 sans flamme, 1002
+  `module-lab-report.json` régénérés (ligne GRABBER N2/N3 sans flamme, 1298
   couches), aperçus carburant régénérés, planche de contrôle
   `docs/renders/game/grabber-drones-2-3.png` refaite (repos sans flamme,
   cristal tenu avec flamme) ; `docs/MODULE-TABLE.md`, `docs/audit/VISUAL.md`
@@ -993,7 +993,7 @@ côté ».
 - **Contrôles** : `--verify-game` **1162 / 1162** (le contrôle existant
   « tourelles 60/61/62 : bouche 46 px, largeur 60 px, hauteur 22-34 px »
   vérifie aussi la hauteur visible, sans nouveau contrôle), `--verify-modules`
-  **59 / 59** (347 modules, 1002 couches, 0 art manquant).
+  **59 / 59** (347 modules, 1298 couches, 0 art manquant).
 - **Rendus et documentation** : `docs/renders/modules/module-lab.png` et
   `module-lab-report.json` régénérés (2000 × 1700 ; lignes RAILGUN, SCATTER
   CANNON et TESLA COIL du niveau 1 à 20) ; `docs/renders/hangar/hangar-catalogue.png`
@@ -1052,12 +1052,141 @@ croissant redonne le PNG source **au pixel près** (assertion dans le script) :
   versionné ; un préflight refuse avant écriture toute sortie neuve dont un
   rendu brut manque. `tools/asset_weight_report.py` régénéré (1 500 fichiers,
   259,0 Mio, kit compris) ; `tools/check_docs.py` OK (15 suites,
-  5 021 contrôles). Limites : zones cachées reconstruites (coque sombre, foyer
+  5 039 contrôles). Limites : zones cachées reconstruites (coque sombre, foyer
   éteint, fourche creuse), culasse du canon coupée sous le socle, résidus de
   masque bornés (6 px violets dans le canon Tesla tier 3, liserés cyan sombres
   aux logements de lentille Railgun tiers 2-3), kit non encore branché dans le
   jeu.
 
+### 2.28 Kit de calques branché et améliorations très progressives (20 décembre 2026)
 
+Demande : « fais que les améliorations soient progressives, je vois que tes
+tourelles ont très rapidement 4 canons ou quoi, ça doit être très progressif ».
 
+- **Progression portée par le manifeste v2** (`assets/sprites/turrets/manifest.json`,
+  généré par `tools/build_turret_kit.py`) : paliers de coque inchangés
+  (1-7, 8-14, 15-20) ; déblocages échelonnés `min_level` (Railgun :
+  `energy_core_rear` à 11, `energy_core_left` à 19, l'optique avant
+  `energy_core_front` portée par la coque tier 3 dès 15 → 1 noyau niv. 1-10,
+  2 noyaux niv. 11-18, 3 noyaux niv. 19-20 ; Scatter : `cannon_barrel2` +
+  `vent_glow_barrel2` à 11, `cannon_barrel4` +
+  `muzzle_glow_barrel4` à 19 → 2 canons niv. 1-10, 3 niv. 11-18, 4 seulement
+  niv. 19-20 ; Tesla : aucun déblocage) ; croissance linéaire `scale_from`
+  (niveau 1) → 1,0 (niveau 20) : Railgun noyaux 0,90 et `beam` 0,94 ; Scatter
+  foyer 0,86 et lueurs 0,92 ; Tesla noyau 0,90, orbe 0,82, éclairs 0,88.
+  Section `progression` du manifeste (`unlocks`, `growth`, règles), compteurs
+  `gated_layers` 6 et `growing_layers` 30. Scatter est découpé en
+  `turret_cannon_barrel1..N.png` (un calque par canon, tri par centre de lueur
+  le plus proche, anciens `scatter/tier*/turret_cannon.png` supprimés) : le
+  kit compte 57 calques de tourelle (9 A, 27 B, 21 C) + 10 effets partagés,
+  soit 67 PNG + manifeste, et l'assemblage reste exact au pixel près.
+- **Moteur de calques** : `scripts/game/turret_kit.gd` (sans `class_name`) —
+  `usable`, `has_kit`, `entry_for`, `tier_for_level`, `texture_for` (PNG disque
+  puis `App.load_texture`, mipmaps), `level_scale`, `static_layers`,
+  `draw(canvas, module, at, angle, frames, tint)` ; pulsation d'échelle et
+  d'alpha déterministe depuis `time_frames` + `module.cell` ; offset
+  `base + (Q − center) × s × (1 − k)` ; recul sur `cannon*`, `beam`,
+  `muzzle_glow*`, `vent_glow*`, `energy_orb`, `lightning` (pas au socle ni aux
+  `energy_core*`) ; `kick = clamp(-gun.recoil / 7, 0, 1)` amplifie lueurs,
+  `beam`, orbe et éclairs sans toucher la pulsation des noyaux.
+- **Branchement** : `HangarAssets._add_gun` ajoute les calques statiques du kit
+  (champs `kit`, `kit_role`, `kit_barrel`, `kit_z`, `kit_min_level`) et
+  `_new_turret_spec` passe par `TURRET_KIT.tier_for_level` ;
+  `GameView._draw_module` (plan `PLAN_KIT = 16`, dessin unique au premier
+  calque, angle `weapon_angle` si la tourelle tire sinon `art_rotation`) et
+  `_draw_support_wings` (teinte alliée). Repli conservé : si le manifeste ou une
+  texture manque, `static_layers()` renvoie `[]` et l'ancien composite
+  `<famille>_tier<N>.png` est utilisé. `PLAN_KIT` et le manifeste sont inclus
+  dans les cinq presets d'export (`export_presets.cfg`,
+  `tools/check_export_hygiene.py`).
+- **Effets de tir du kit (20 décembre 2026)** : les tourelles 60/61/62
+  utilisent les dix effets partagés du manifeste avec ses ancres et largeurs
+  (`TURRET_KIT.effect_*`, `draw_effect` : échelle = `game_width /
+  dense_rect[2]`, pivot du canevas sur l'ancre `muzzle` ou `center`) :
+  `GameEffect.create_shot_muzzle` crée le flash de bouche à
+  `gun.muzzle_position()` (vie 0,16 s, croissance 16 %, repli animation 87) ;
+  `GameView._draw_projectiles` dessine `rail_projectile` (tête du Railgun),
+  `scatter_projectile` (plombs du Scatter) et fait avancer
+  `tesla_projectile` sur l'éclair Tesla ; `GameView._draw_turret_charges` pose
+  l'anneau `*_charge` à la bouche dans la moitié du cooldown précédant le tir
+  (fenêtre 4 à 16 frames, pulsation déterministe) ; `GameEffect.create_weapon_hit`
+  remplace l'impact par l'explosion commune (vie 0,30 s, croissance 35 %) sur
+  les cibles du Railgun, les plombs du Scatter, les chaînes Tesla et les
+  astéroïdes, les autres armes gardant les impacts VFX. Captures en jeu
+  relues : anneaux de chargement, flashs et projectiles des trois familles,
+  explosions d'impact du Railgun, du Scatter et du Tesla.
+- **Contrôles** : `_test_turret_kit_progression` dans
+  `scripts/game/game_tests.gd` (18 contrôles : déblocages aux bons niveaux,
+  croissance linéaire et niveau 20 à l'échelle 1, recul des canons et effets
+  mobiles sur les trois familles (socle et noyaux fixes), ordre de dessin
+  (foyer Scatter derrière la grille, orbe Tesla avant les éclairs), pulsation
+  des noyaux inchangée par le recul, repli sur le composite PNG quand une
+  texture ou le manifeste manque ; effets : 10 clés et ancres, échelle et
+  pivot dessinés, flash et repli 87, explosion des impacts réels 60/61/62) ;
+  `--verify-game` **1184 / 1184**, `--verify-modules` **59 / 59** (1 298
+  couches), `--verify-hangar-ui` **456 / 456**, total 15 suites **5 039
+  contrôles**, 0 échec ; `tools/check_export_hygiene.py` OK (5/5 presets).
+- **Rendus et documentation** : `docs/renders/modules/module-lab.png` et
+  `module-lab-report.json` régénérés (1 298 couches), planche
+  `docs/renders/turrets/parts-sheet.png` mise à jour ; captures de contrôle
+  des tourelles 60/61/62 aux niveaux 1 à 19 et en combat (rotation, recul),
+  puis des effets du kit en jeu (chargement, flashs, projectiles, explosions)
+  inspectées ; `--render-game` passe sous le seuil de référence (écart maximal
+  0,14 % pour 0,20 % autorisé) ; `docs/TURRET-KIT.md` (progression et
+  intégration),   `docs/TECHNICAL.md`, `docs/audit/VISUAL.md`, compteurs et
+  `docs/APP-WEIGHT-REPORT.md` mis à jour.
 
+### 2.29 Roquettes launcher retravaillées : 20 roquettes et 20 boîtiers (21 décembre 2026)
+
+Demande : « Retravaille graphiquement de manière précise et profonde tous les
+modules de roquettes launcher ». Le kit précédent (dix roquettes, dix boîtiers
+en pince, niveau 10 réutilisé aux niveaux 11 à 20) est remplacé par un kit
+complet de **20 roquettes distinctes**, **20 boîtiers de lancement distincts**
+et une **flamme plasma** commune, généré par `tools/build_rocket_launcher_kit.py`
+(Python/PIL, supersampling ×2, sans aléa).
+
+- **Roquettes** (`roquette_niveau1.png` à `roquette_niveau20.png`, 1024 × 1024) :
+  pointées vers la droite, ogive rouge à coiffe blindée, coque rouge à
+  panneaux, ailerons acier à liseré d'accent, ceintures, tuyère(s) à cœur
+  lumineux. Trois paliers : orange (niveaux 1 à 7, une tuyère, lentille ambre,
+  canards à 4, panneau de danger à 5, plaque à 6), cyan/acier (8 à 14, deux
+  tuyères, double aileron, conduit cyan, ceintures cyan/or, noyau central à 10,
+  boosters à 11, double canard à 13) et or/cyan (15 à 20, trois tuyères,
+  coiffe et colonne dorsale or, chevrons, lames arrière à 16, lentille losange
+  à 17). Taille recadrée de 882 × 198 à 958 × 320, hauteur chargée 30 × 7 à
+  30 × 10 px. Tuyère unique centrée : le bord gauche recadré est à 3 px pour
+  les 20 niveaux.
+- **Boîtiers** (`roquette_base.png`, `roquette_base2.png` à
+  `roquette_base20.png`, 1024 × 1024, contenu logique 32 × 30) : l'ancienne
+  pince rouge/verte devient un **berceau blindé à rails** — bloc arrière à
+  bande de choc, rails supérieur et inférieur symétriques à mâchoire avant et
+  bec d'accent, canal central sombre à rails de guidage visible quand la
+  roquette est partie, fentes, cellules d'énergie, panneau de danger, ergots
+  dès le niveau 7, glyphe de palier (1 à 3 barres) sur la mâchoire et jauge de
+  1 à 7 pips par palier sur le rail inférieur. Environ quatre-vingt-quinze
+  pour cent du contenu utile est opaque (95,2 à 95,6 % selon le niveau), coins
+  transparents ; chaque rail porte toutes ses cellules d'énergie (1 à 4),
+  sans chevauchement avec le panneau de danger.
+- **Flamme** (`roquette_flamme.png`, 512 × 256) : buse claire au bord droit,
+  panache bleu à halo, cœur cyan clair, diamants de choc blancs. Toujours
+  séparée des roquettes ; `GameView` l'ancre sur la tuyère
+  (`ROCKET_TAIL_ANCHORS` passe à 20 entrées de 3,0) ; niveaux 2 à 20 seulement.
+- **Branchement** : `HangarAssets.ROCKET_LEVEL_MAX = 20`, table d'ancrage à 20
+  entrées, commentaires et docstrings alignés ; `module_layers()` garde les
+  quatre couches du type 30 ; `.gitignore` versionne les 41 `.import`.
+- **Tests** : `scripts/game/game_tests.gd` vérifie 20 roquettes et 20 boîtiers
+  distincts, tailles 32 × 30, coins vides, canal sombre et rail acier, palettes
+  par palier (orange 1-7, cyan 8-14, or/cyan 15-20), coque et ogive rouges,
+  sources 1024 × 1024 uniques sans coupe, ancrages 20 × 3,0 confrontés à la
+  première colonne opaque des PNG sources, palettes orange/or disjointes,
+  flamme 512 × 256 à cœur clair, bornage au niveau 20 et couches du module.
+- **Rendus et documentation** : planches `docs/renders/rockets/rocket-rockets.png`,
+  `rocket-housings.png`, `rocket-modules.png`, `rocket-flight.png` et
+  manifeste `rocket-kit.json` ; `docs/ROCKET-LAUNCHER-KIT.md` ; captures de jeu
+  `weapon-rocket-level15(.png/-flight.png)` et `weapon-rocket-level20(...)`
+  ajoutées, captures 7 et 10 mises à jour ; `--verify-game` **1185 / 1185**,
+  `--verify-modules` **59 / 59** (1 298 couches), `--verify-hangar-ui`
+  **456 / 456**, total 15 suites **5 040 contrôles**, 0 échec ;
+  `--render-modules` et `--render-game` **36 captures, 0 échec** (références
+  figées dans `docs/renders/game/baseline/`). Limite : aucun test sur appareil
+  ni émulateur ; l'AAB 1008 antérieur ne contient pas ce kit.

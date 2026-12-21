@@ -15,12 +15,15 @@ const CRAFTED_TYPE := 50
 const MAX_LEVEL := 20
 const EXPECTED_TYPES := 20
 const EXPECTED_MODULES := 347
-## 1002 : 20 types, niveaux 1-20 (3 pour 55/57, 1 pour 56), 20 pour 50 ;
+## 1298 : 20 types, niveaux 1-20 (3 pour 55/57, 1 pour 56), 20 pour 50 ;
 ## le lance-roquettes fourni garde quatre couches par module, les autres
 ## modules trois couches (châssis, art, barre de PV). Les grappins de
 ## niveaux 2 et 3 n'ajoutent aucune couche de flamme : leurs drones sont
-## dessinés sans flamme au repos.
-const EXPECTED_LAYERS := 1002
+## dessinés sans flamme au repos. Les tourelles 60/61/62 sont dessinées par
+## les calques du kit visibles à leur niveau (1298 = 1002 + 296 calques de
+## kit supplémentaires) : les pièces débloquées progressivement et les
+## énergies qui grandissent remplacent le composite unique par palier.
+const EXPECTED_LAYERS := 1298
 
 
 static func build_rows(catalog: ModuleCatalog) -> Array:

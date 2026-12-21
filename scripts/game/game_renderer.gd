@@ -345,15 +345,24 @@ func _capture_rocket(catalog: ModuleCatalog) -> void:
 
 
 func _capture_rocket_high(catalog: ModuleCatalog) -> void:
-	## Niveau 10 : art le plus détaillé, boîtier HD et flamme ; niveau 7 :
-	## pointe arrière qui décalait la flamme avant l'ancrage sur la tuyère.
+	## Paliers du kit lance-roquettes : niveau 7 (palier 1, canard), niveau 10
+	## (palier 2, noyau central), niveau 15 (palier 3, or) et niveau 20 (or et
+	## trois tuyères), avec leur boîtier de lancement et la flamme en vol.
 	await _capture_rocket_level(catalog, 10, "weapon-rocket-level10",
 		"weapon-rocket-level10-flight",
 		"ROCKET niveau 10 : roquette et boîtier HD chargés sur le module",
 		"ROCKET niveau 10 : projectile HD en vol avec sa flamme")
 	await _capture_rocket_level(catalog, 7, "", "weapon-rocket-level7-flight", "",
-		"ROCKET niveau 7 : projectile HD à pointe arrière, flamme ancrée sur la tuyère",
+		"ROCKET niveau 7 : roquette du palier 1, canard avant et flamme ancrée sur la tuyère",
 		false)
+	await _capture_rocket_level(catalog, 15, "weapon-rocket-level15",
+		"weapon-rocket-level15-flight",
+		"ROCKET niveau 15 : premier niveau du palier or, roquette et boîtier chargés",
+		"ROCKET niveau 15 : projectile or en vol avec sa flamme")
+	await _capture_rocket_level(catalog, 20, "weapon-rocket-level20",
+		"weapon-rocket-level20-flight",
+		"ROCKET niveau 20 : roquette et boîtier les plus évolués du kit",
+		"ROCKET niveau 20 : projectile à trois tuyères en vol avec sa flamme")
 
 
 func _capture_rocket_level(catalog: ModuleCatalog, level: int, module_name: String,

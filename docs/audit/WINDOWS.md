@@ -96,7 +96,7 @@ le rééquilibrage (supplément tardif, paliers cosmétiques 3 800 cristaux,
 `roll_award` corrigé) et la refonte de l'écran de fin de mission.
 `GalaxySiege3.exe` a été réexporté le 20 décembre 2026 avec ces correctifs
 (voir ci-dessus). Les 15 suites passent au
-20 décembre 2026 avec **5 021 contrôles**, 0 échec ; aucune session humaine,
+20 décembre 2026 avec **5 039 contrôles**, 0 échec ; aucune session humaine,
 aucune écoute audio et aucun test Android réel n'ont été faits.
 
 ## 3. Sauvegardes
@@ -132,8 +132,10 @@ Les constats sont limités à :
 
 - export release et lancements de validation sans crash, code 0 ;
 - aucune erreur de script dans les lancements de validation ;
-- **15 suites, 5 021 contrôles, 0 échec** dans les rapports du
+- **15 suites, 5 039 contrôles, 0 échec** dans les rapports du
   19 décembre 2026 (détail dans [`TECHNICAL.md`](../TECHNICAL.md) §4) ;
+- mise à jour du 21 décembre 2026 après le kit graphique du lance-roquettes :
+  **15 suites, 5 040 contrôles**, 0 échec (`--verify-game` 1185) ;
 - audit des 128 niveaux : **128/128**, 2 048 contrôles, sortie propre ;
 - comparaison visuelle stricte : **11/11**, `ok` et `rawOk`, 9 écarts connus
   bornés (coins vifs sur hangar, carte, trophées, atelier et menu principal, panneau

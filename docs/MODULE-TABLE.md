@@ -85,21 +85,22 @@ Les modules standards et les nouvelles armes 60/61/62 sont calculés jusqu'au ni
 | 19 | 408 | 1447 | 607 | 300 | 195 |
 | 20 | 452 | 2040 | 607 | 330 | 195 |
 
-Le module garde le châssis de base et un boîtier de roquette
-(`assets/sprites/roquette_base.png` au niveau 1, `roquette_base2.png` à
-`roquette_base10.png` aux niveaux 2 à 10, niveau 10 réutilisé aux niveaux 11
-à 20), même silhouette de pince que le niveau 1 avec un liseré vert aux
-niveaux 2 à 9 et or au niveau 10, sans plaques ni évents ; il sert de
-sur-module et tourne avec la roquette chargée. La roquette
-chargée utilise le PNG HD du niveau (`assets/sprites/roquette_niveau1.png` à
-`roquette_niveau10.png`) ; les niveaux 11 à 20 réutilisent le niveau 10, comme
-les dix trames d'origine. Elle est réduite à 30 px de long (30 × 8 à 30 × 9)
-dans un boîtier de 32 × 30 px (10 px de marge de chaque côté), soit 30/32 de
-sa longueur : elle reste bien visible entre les pinces sans les dépasser
-(l'original utilisait 20/24, `Module_rock` 20 px sur `ModuleT_rocket` 24 px).
-En vol, la flamme des niveaux 2
-à 10 est un calque HD séparé (`assets/sprites/roquette_flamme.png`) ; le
-niveau 1 n'en a pas. La roquette ne subit pas le recul du tir.
+Le module garde le châssis de base et un boîtier de lancement (berceau
+blindé à rails) : `roquette_base.png` au niveau 1, `roquette_base2.png` à
+`roquette_base20.png` aux niveaux 2 à 20 (20 variantes, paliers orange
+1-7, cyan 8-14, or 15-20). Le boîtier est réduit à 32 × 30 px (10 px de
+marge de chaque côté) et sert de sur-module : il tourne avec la roquette
+chargée. Chaque niveau a sa propre roquette HD
+(`roquette_niveau1.png` à `roquette_niveau20.png`, 20 PNG distincts,
+générés par `tools/build_rocket_launcher_kit.py`) : ogive rouge, paliers
+orange/cyan/or, une à trois tuyères, ailerons, canards, boosters et
+niveaux de détail croissants. Chargée, la roquette est réduite à 30 px
+de long (30 × 7 à 30 × 10) dans le canal du boîtier, soit 30/32 de sa
+longueur (l'original utilisait 20/24, `Module_rock` 20 px sur
+`ModuleT_rocket` 24 px). En vol, la flamme plasma des niveaux 2 à 20 est
+un calque HD séparé (`roquette_flamme.png`, 512 × 256), ancré sur la
+tuyère réelle (3 px depuis le bord gauche recadré) ; le niveau 1 n'en a
+pas. La roquette ne subit pas le recul du tir.
 
 ## CABIN (type `0`)
 
@@ -414,7 +415,7 @@ _Module spécial : prix/PV définis par `Module.updateView()`._
 | 17 | 840 | 3378 | 67 | 489 | 290 |
 | 18 | 942 | 3378 | 50 | 489 | 320 |
 | 19 | 1050 | 3378 | 50 | 972 | 320 |
-| 20 | 1166 | 4760 | 50 | 972 | 350 |
+| 20 | 1164 | 4760 | 50 | 972 | 350 |
 
 ## SCATTER (type `61`)
 

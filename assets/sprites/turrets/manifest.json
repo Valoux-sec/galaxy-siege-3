@@ -1,6 +1,6 @@
 {
-  "kit": "tourelles 60/61/62 — calques séparés (statique / animable / effets)",
-  "version": 1,
+  "kit": "tourelles 60/61/62 — calques séparés (statique / animable / effets), progression progressive",
+  "version": 2,
   "conventions": {
     "canvas": "chaque calque d'une tourelle partage le canevas exact du PNG source (512 px de large) : superposition à (0, 0), ordre z croissant.",
     "categories": {
@@ -9,15 +9,105 @@
       "C": "effet visuel : apparition, disparition, scintillement"
     },
     "assemblage": "composition alpha normale des calques par z croissant = PNG source exact, pixel pour pixel.",
-    "couleur": "alpha droit, aucun fond, aucune ombre au sol, aucun vert chroma."
+    "couleur": "alpha droit, aucun fond, aucune ombre au sol, aucun vert chroma.",
+    "progression": "palier de coque 1/8/15 ; chaque calque a un min_level (apparition) ; les énergies ont un scale_from interpolé jusqu'à 1,0 au niveau 20 ; au niveau 20, tous les calques visibles à l'échelle 1,0 = PNG source exact."
   },
   "counts": {
     "turrets": 9,
-    "turret_layers": 51,
+    "turret_layers": 57,
     "static_layers": 9,
-    "animable_layers": 21,
+    "animable_layers": 27,
     "effect_layers": 21,
-    "shared_effects": 10
+    "shared_effects": 10,
+    "gated_layers": 6,
+    "growing_layers": 30
+  },
+  "progression": {
+    "max_level": 20,
+    "tier_min_levels": [
+      1,
+      8,
+      15
+    ],
+    "tier_rule": "palier de coque : niveaux 1-7 → tier1, 8-14 → tier2, 15-20 → tier3",
+    "min_level_rule": "un calque n'est dessiné qu'à partir de son champ min_level (défaut 1) ; les pièces masquées laissent voir le socle",
+    "scale_from_rule": "échelle du calque = scale_from + (1 - scale_from) × (niveau - 1) / 19 ; 1,0 au niveau 20 = art source exact",
+    "unlocks": {
+      "railgun": {
+        "tier2": {
+          "energy_core_rear": 11
+        },
+        "tier3": {
+          "energy_core_left": 19
+        }
+      },
+      "scatter": {
+        "tier2": {
+          "cannon_barrel2": 11,
+          "vent_glow_barrel2": 11
+        },
+        "tier3": {
+          "cannon_barrel4": 19,
+          "muzzle_glow_barrel4": 19
+        }
+      }
+    },
+    "growth": {
+      "railgun": {
+        "tier1": {
+          "beam": 0.94,
+          "energy_core": 0.9
+        },
+        "tier2": {
+          "beam": 0.94,
+          "energy_core": 0.9,
+          "energy_core_rear": 0.9
+        },
+        "tier3": {
+          "beam": 0.94,
+          "energy_core": 0.9,
+          "energy_core_front": 0.9,
+          "energy_core_left": 0.9
+        }
+      },
+      "scatter": {
+        "tier1": {
+          "energy_core": 0.86,
+          "muzzle_glow_barrel1": 0.92,
+          "muzzle_glow_barrel2": 0.92
+        },
+        "tier2": {
+          "energy_core": 0.86,
+          "vent_glow_barrel1": 0.92,
+          "vent_glow_barrel2": 0.92,
+          "vent_glow_barrel3": 0.92
+        },
+        "tier3": {
+          "energy_core": 0.86,
+          "muzzle_glow_barrel1": 0.92,
+          "muzzle_glow_barrel2": 0.92,
+          "muzzle_glow_barrel3": 0.92,
+          "muzzle_glow_barrel4": 0.92
+        }
+      },
+      "tesla": {
+        "tier1": {
+          "energy_core": 0.9,
+          "energy_orb": 0.82,
+          "lightning": 0.88
+        },
+        "tier2": {
+          "energy_core": 0.9,
+          "energy_orb": 0.82,
+          "lightning": 0.88
+        },
+        "tier3": {
+          "energy_core": 0.9,
+          "energy_orb": 0.82,
+          "lightning": 0.88
+        }
+      }
+    }
   },
   "turrets": {
     "railgun_tier1": {
@@ -79,6 +169,7 @@
             111.0,
             102.0
           ],
+          "min_level": 1,
           "bbox": [
             203,
             49,
@@ -102,6 +193,7 @@
             111.0,
             98.5
           ],
+          "min_level": 1,
           "bbox": [
             5,
             3,
@@ -125,6 +217,7 @@
             336.5,
             102.0
           ],
+          "min_level": 1,
           "bbox": [
             203,
             74,
@@ -137,7 +230,8 @@
           ],
           "opaque_pixels": 7113,
           "description": "Canal d'énergie cyan entre les rails : chargement, tir, pulsation.",
-          "animation": "lueur du canon : intensité, échelle Y ou défilement le long de +X."
+          "animation": "lueur du canon : intensité, échelle Y ou défilement le long de +X.",
+          "scale_from": 0.94
         },
         {
           "file": "railgun/tier1/turret_muzzle_glow.png",
@@ -148,6 +242,7 @@
             487.5,
             106.5
           ],
+          "min_level": 1,
           "bbox": [
             470,
             72,
@@ -171,6 +266,7 @@
             111.0,
             98.5
           ],
+          "min_level": 1,
           "bbox": [
             79,
             66,
@@ -183,7 +279,8 @@
           ],
           "opaque_pixels": 3370,
           "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
-          "animation": "pulsation (échelle, intensité) autour de son centre."
+          "animation": "pulsation (échelle, intensité) autour de son centre.",
+          "scale_from": 0.9
         }
       ],
       "notes": "Socle octogonal bleu acier, grand noyau cyan, double rail, canal d'énergie."
@@ -248,6 +345,7 @@
             147.5,
             100.0
           ],
+          "min_level": 1,
           "bbox": [
             233,
             51,
@@ -271,6 +369,7 @@
             147.5,
             96.5
           ],
+          "min_level": 1,
           "bbox": [
             37,
             3,
@@ -294,6 +393,7 @@
             339.5,
             100.0
           ],
+          "min_level": 1,
           "bbox": [
             233,
             81,
@@ -306,7 +406,8 @@
           ],
           "opaque_pixels": 4796,
           "description": "Canal d'énergie cyan entre les rails : chargement, tir, pulsation.",
-          "animation": "lueur du canon : intensité, échelle Y ou défilement le long de +X."
+          "animation": "lueur du canon : intensité, échelle Y ou défilement le long de +X.",
+          "scale_from": 0.94
         },
         {
           "file": "railgun/tier2/turret_muzzle_glow.png",
@@ -317,6 +418,7 @@
             498.0,
             101.0
           ],
+          "min_level": 1,
           "bbox": [
             493,
             79,
@@ -340,6 +442,7 @@
             147.5,
             96.5
           ],
+          "min_level": 1,
           "bbox": [
             117,
             64,
@@ -352,7 +455,8 @@
           ],
           "opaque_pixels": 3220,
           "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
-          "animation": "pulsation (échelle, intensité) autour de son centre."
+          "animation": "pulsation (échelle, intensité) autour de son centre.",
+          "scale_from": 0.9
         },
         {
           "file": "railgun/tier2/turret_energy_core_rear.png",
@@ -363,6 +467,7 @@
             147.5,
             196.5
           ],
+          "min_level": 11,
           "bbox": [
             134,
             185,
@@ -375,10 +480,11 @@
           ],
           "opaque_pixels": 532,
           "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
-          "animation": "pulsation (échelle, intensité) autour de son centre."
+          "animation": "pulsation (échelle, intensité) autour de son centre.",
+          "scale_from": 0.9
         }
       ],
-      "notes": "Socle agrandi, noyau cyan principal et noyau arrière, rail allongé."
+      "notes": "Socle agrandi, noyau cyan principal et noyau arrière (niveau 11+), rail allongé."
     },
     "railgun_tier3": {
       "turret": "railgun_tier3",
@@ -441,6 +547,7 @@
             135.0,
             120.0
           ],
+          "min_level": 1,
           "bbox": [
             233,
             74,
@@ -464,6 +571,7 @@
             135.0,
             120.0
           ],
+          "min_level": 1,
           "bbox": [
             5,
             3,
@@ -487,6 +595,7 @@
             347.5,
             120.0
           ],
+          "min_level": 1,
           "bbox": [
             233,
             101,
@@ -499,7 +608,8 @@
           ],
           "opaque_pixels": 7070,
           "description": "Canal d'énergie cyan entre les rails : chargement, tir, pulsation.",
-          "animation": "lueur du canon : intensité, échelle Y ou défilement le long de +X."
+          "animation": "lueur du canon : intensité, échelle Y ou défilement le long de +X.",
+          "scale_from": 0.94
         },
         {
           "file": "railgun/tier3/turret_muzzle_glow.png",
@@ -510,6 +620,7 @@
             489.5,
             120.0
           ],
+          "min_level": 1,
           "bbox": [
             486,
             107,
@@ -533,6 +644,7 @@
             135.0,
             120.0
           ],
+          "min_level": 1,
           "bbox": [
             106,
             89,
@@ -545,7 +657,8 @@
           ],
           "opaque_pixels": 2917,
           "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
-          "animation": "pulsation (échelle, intensité) autour de son centre."
+          "animation": "pulsation (échelle, intensité) autour de son centre.",
+          "scale_from": 0.9
         },
         {
           "file": "railgun/tier3/turret_energy_core_front.png",
@@ -556,6 +669,7 @@
             218.0,
             120.0
           ],
+          "min_level": 1,
           "bbox": [
             205,
             104,
@@ -568,7 +682,8 @@
           ],
           "opaque_pixels": 458,
           "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
-          "animation": "pulsation (échelle, intensité) autour de son centre."
+          "animation": "pulsation (échelle, intensité) autour de son centre.",
+          "scale_from": 0.9
         },
         {
           "file": "railgun/tier3/turret_energy_core_left.png",
@@ -579,6 +694,7 @@
             48.0,
             120.5
           ],
+          "min_level": 19,
           "bbox": [
             42,
             100,
@@ -591,10 +707,11 @@
           ],
           "opaque_pixels": 434,
           "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
-          "animation": "pulsation (échelle, intensité) autour de son centre."
+          "animation": "pulsation (échelle, intensité) autour de son centre.",
+          "scale_from": 0.9
         }
       ],
-      "notes": "Socle lourd à liseré or, noyau principal, regard gauche et optique avant."
+      "notes": "Socle lourd à liseré or, noyau principal et optique avant dès le palier 3, regard gauche (19+)."
     },
     "scatter_tier1": {
       "turret": "scatter_tier1",
@@ -613,7 +730,8 @@
         ],
         "B_animable": [
           "scatter/tier1/turret_energy_core.png",
-          "scatter/tier1/turret_cannon.png"
+          "scatter/tier1/turret_cannon_barrel1.png",
+          "scatter/tier1/turret_cannon_barrel2.png"
         ],
         "C_effects": [
           "scatter/tier1/turret_muzzle_glow_barrel1.png",
@@ -655,6 +773,7 @@
             150.0,
             96.5
           ],
+          "min_level": 1,
           "bbox": [
             117,
             63,
@@ -667,30 +786,58 @@
           ],
           "opaque_pixels": 3201,
           "description": "Feu du foyer vu à travers la grille fixe : pulsation et vacillement.",
-          "animation": "pulsation et vacillement ; se dessine SOUS le socle (z 0 < 10)."
+          "animation": "pulsation et vacillement ; se dessine SOUS le socle (z 0 < 10).",
+          "scale_from": 0.86
         },
         {
-          "file": "scatter/tier1/turret_cannon.png",
-          "role": "cannon",
+          "file": "scatter/tier1/turret_cannon_barrel1.png",
+          "role": "cannon_barrel1",
           "category": "B",
-          "z": 5,
+          "z": 4,
           "pivot": [
             150.0,
-            95.75
+            63.5
           ],
+          "min_level": 1,
           "bbox": [
             257,
             47,
             250,
-            99
+            37
           ],
           "size": [
             512,
             283
           ],
-          "opaque_pixels": 10952,
-          "description": "Canons, colliers et bouches : orientation et recul le long de -X.",
-          "animation": "rotation autour du pivot canon, recul sur -X."
+          "opaque_pixels": 5502,
+          "description": "Canon 1 sur 2 (colliers et bouche compris) : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X.",
+          "barrel": 1
+        },
+        {
+          "file": "scatter/tier1/turret_cannon_barrel2.png",
+          "role": "cannon_barrel2",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            150.0,
+            128.0
+          ],
+          "min_level": 1,
+          "bbox": [
+            257,
+            109,
+            250,
+            37
+          ],
+          "size": [
+            512,
+            283
+          ],
+          "opaque_pixels": 5450,
+          "description": "Canon 2 sur 2 (colliers et bouche compris) : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X.",
+          "barrel": 2
         },
         {
           "file": "scatter/tier1/turret_base.png",
@@ -701,6 +848,7 @@
             150.0,
             96.5
           ],
+          "min_level": 1,
           "bbox": [
             51,
             3,
@@ -724,6 +872,7 @@
             493.0,
             63.5
           ],
+          "min_level": 1,
           "bbox": [
             488,
             53,
@@ -736,7 +885,9 @@
           ],
           "opaque_pixels": 77,
           "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
-          "animation": "flash et pulsation désynchronisables par canon."
+          "animation": "flash et pulsation désynchronisables par canon.",
+          "scale_from": 0.92,
+          "barrel": 1
         },
         {
           "file": "scatter/tier1/turret_muzzle_glow_barrel2.png",
@@ -747,6 +898,7 @@
             493.5,
             128.0
           ],
+          "min_level": 1,
           "bbox": [
             488,
             118,
@@ -759,7 +911,9 @@
           ],
           "opaque_pixels": 99,
           "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
-          "animation": "flash et pulsation désynchronisables par canon."
+          "animation": "flash et pulsation désynchronisables par canon.",
+          "scale_from": 0.92,
+          "barrel": 2
         }
       ],
       "notes": "Socle fonte et plaques orange, foyer sous grille, deux canons courts."
@@ -781,7 +935,9 @@
         ],
         "B_animable": [
           "scatter/tier2/turret_energy_core.png",
-          "scatter/tier2/turret_cannon.png"
+          "scatter/tier2/turret_cannon_barrel1.png",
+          "scatter/tier2/turret_cannon_barrel2.png",
+          "scatter/tier2/turret_cannon_barrel3.png"
         ],
         "C_effects": [
           "scatter/tier2/turret_vent_glow_barrel1.png",
@@ -824,6 +980,7 @@
             157.0,
             92.5
           ],
+          "min_level": 1,
           "bbox": [
             124,
             57,
@@ -836,30 +993,83 @@
           ],
           "opaque_pixels": 3502,
           "description": "Feu du foyer vu à travers la grille fixe : pulsation et vacillement.",
-          "animation": "pulsation et vacillement ; se dessine SOUS le socle (z 0 < 10)."
+          "animation": "pulsation et vacillement ; se dessine SOUS le socle (z 0 < 10).",
+          "scale_from": 0.86
         },
         {
-          "file": "scatter/tier2/turret_cannon.png",
-          "role": "cannon",
+          "file": "scatter/tier2/turret_cannon_barrel1.png",
+          "role": "cannon_barrel1",
           "category": "B",
-          "z": 5,
+          "z": 4,
           "pivot": [
             157.0,
-            93.67
+            63.5
           ],
+          "min_level": 1,
           "bbox": [
             272,
             46,
             235,
-            103
+            33
           ],
           "size": [
             512,
             305
           ],
-          "opaque_pixels": 18659,
-          "description": "Canons, colliers et bouches : orientation et recul le long de -X.",
-          "animation": "rotation autour du pivot canon, recul sur -X."
+          "opaque_pixels": 6026,
+          "description": "Canon 1 sur 3 (colliers et bouche compris) : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X.",
+          "barrel": 1
+        },
+        {
+          "file": "scatter/tier2/turret_cannon_barrel2.png",
+          "role": "cannon_barrel2",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            157.0,
+            93.5
+          ],
+          "min_level": 11,
+          "bbox": [
+            272,
+            79,
+            235,
+            30
+          ],
+          "size": [
+            512,
+            305
+          ],
+          "opaque_pixels": 6031,
+          "description": "Canon 2 sur 3 (colliers et bouche compris) : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X.",
+          "barrel": 2
+        },
+        {
+          "file": "scatter/tier2/turret_cannon_barrel3.png",
+          "role": "cannon_barrel3",
+          "category": "B",
+          "z": 6,
+          "pivot": [
+            157.0,
+            124.0
+          ],
+          "min_level": 1,
+          "bbox": [
+            272,
+            109,
+            235,
+            40
+          ],
+          "size": [
+            512,
+            305
+          ],
+          "opaque_pixels": 6602,
+          "description": "Canon 3 sur 3 (colliers et bouche compris) : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X.",
+          "barrel": 3
         },
         {
           "file": "scatter/tier2/turret_base.png",
@@ -870,6 +1080,7 @@
             157.0,
             92.5
           ],
+          "min_level": 1,
           "bbox": [
             63,
             3,
@@ -893,6 +1104,7 @@
             292.5,
             63.5
           ],
+          "min_level": 1,
           "bbox": [
             280,
             58,
@@ -905,7 +1117,9 @@
           ],
           "opaque_pixels": 245,
           "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
-          "animation": "flash et pulsation désynchronisables par canon."
+          "animation": "flash et pulsation désynchronisables par canon.",
+          "scale_from": 0.92,
+          "barrel": 1
         },
         {
           "file": "scatter/tier2/turret_vent_glow_barrel2.png",
@@ -916,6 +1130,7 @@
             290.5,
             93.5
           ],
+          "min_level": 11,
           "bbox": [
             277,
             88,
@@ -928,7 +1143,9 @@
           ],
           "opaque_pixels": 269,
           "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
-          "animation": "flash et pulsation désynchronisables par canon."
+          "animation": "flash et pulsation désynchronisables par canon.",
+          "scale_from": 0.92,
+          "barrel": 2
         },
         {
           "file": "scatter/tier2/turret_vent_glow_barrel3.png",
@@ -939,6 +1156,7 @@
             293.0,
             124.0
           ],
+          "min_level": 1,
           "bbox": [
             280,
             118,
@@ -951,10 +1169,12 @@
           ],
           "opaque_pixels": 257,
           "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
-          "animation": "flash et pulsation désynchronisables par canon."
+          "animation": "flash et pulsation désynchronisables par canon.",
+          "scale_from": 0.92,
+          "barrel": 3
         }
       ],
-      "notes": "Socle fonte, foyer sous grille en étoile, trois canons à évents ardents."
+      "notes": "Socle fonte, foyer sous grille en étoile, canons extérieurs puis canon central à évents ardents (niveau 11+)."
     },
     "scatter_tier3": {
       "turret": "scatter_tier3",
@@ -973,7 +1193,10 @@
         ],
         "B_animable": [
           "scatter/tier3/turret_energy_core.png",
-          "scatter/tier3/turret_cannon.png"
+          "scatter/tier3/turret_cannon_barrel1.png",
+          "scatter/tier3/turret_cannon_barrel2.png",
+          "scatter/tier3/turret_cannon_barrel3.png",
+          "scatter/tier3/turret_cannon_barrel4.png"
         ],
         "C_effects": [
           "scatter/tier3/turret_muzzle_glow_barrel1.png",
@@ -1017,6 +1240,7 @@
             162.0,
             119.5
           ],
+          "min_level": 1,
           "bbox": [
             118,
             78,
@@ -1029,30 +1253,108 @@
           ],
           "opaque_pixels": 5838,
           "description": "Feu du foyer vu à travers la grille fixe : pulsation et vacillement.",
-          "animation": "pulsation et vacillement ; se dessine SOUS le socle (z 0 < 10)."
+          "animation": "pulsation et vacillement ; se dessine SOUS le socle (z 0 < 10).",
+          "scale_from": 0.86
         },
         {
-          "file": "scatter/tier3/turret_cannon.png",
-          "role": "cannon",
+          "file": "scatter/tier3/turret_cannon_barrel1.png",
+          "role": "cannon_barrel1",
           "category": "B",
-          "z": 5,
+          "z": 4,
           "pivot": [
             162.0,
-            132.62
+            82.5
           ],
+          "min_level": 1,
           "bbox": [
             275,
             60,
             232,
-            146
+            40
           ],
           "size": [
             512,
             294
           ],
-          "opaque_pixels": 25503,
-          "description": "Canons, colliers et bouches : orientation et recul le long de -X.",
-          "animation": "rotation autour du pivot canon, recul sur -X."
+          "opaque_pixels": 6408,
+          "description": "Canon 1 sur 4 (colliers et bouche compris) : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X.",
+          "barrel": 1
+        },
+        {
+          "file": "scatter/tier3/turret_cannon_barrel2.png",
+          "role": "cannon_barrel2",
+          "category": "B",
+          "z": 5,
+          "pivot": [
+            162.0,
+            116.5
+          ],
+          "min_level": 1,
+          "bbox": [
+            275,
+            100,
+            232,
+            34
+          ],
+          "size": [
+            512,
+            294
+          ],
+          "opaque_pixels": 6578,
+          "description": "Canon 2 sur 4 (colliers et bouche compris) : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X.",
+          "barrel": 2
+        },
+        {
+          "file": "scatter/tier3/turret_cannon_barrel3.png",
+          "role": "cannon_barrel3",
+          "category": "B",
+          "z": 6,
+          "pivot": [
+            162.0,
+            151.0
+          ],
+          "min_level": 1,
+          "bbox": [
+            275,
+            134,
+            232,
+            32
+          ],
+          "size": [
+            512,
+            294
+          ],
+          "opaque_pixels": 6244,
+          "description": "Canon 3 sur 4 (colliers et bouche compris) : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X.",
+          "barrel": 3
+        },
+        {
+          "file": "scatter/tier3/turret_cannon_barrel4.png",
+          "role": "cannon_barrel4",
+          "category": "B",
+          "z": 7,
+          "pivot": [
+            162.0,
+            180.5
+          ],
+          "min_level": 19,
+          "bbox": [
+            275,
+            166,
+            232,
+            40
+          ],
+          "size": [
+            512,
+            294
+          ],
+          "opaque_pixels": 6273,
+          "description": "Canon 4 sur 4 (colliers et bouche compris) : orientation et recul le long de -X.",
+          "animation": "rotation autour du pivot canon, recul sur -X.",
+          "barrel": 4
         },
         {
           "file": "scatter/tier3/turret_base.png",
@@ -1063,6 +1365,7 @@
             162.0,
             119.5
           ],
+          "min_level": 1,
           "bbox": [
             30,
             3,
@@ -1086,6 +1389,7 @@
             456.5,
             82.5
           ],
+          "min_level": 1,
           "bbox": [
             440,
             72,
@@ -1098,7 +1402,9 @@
           ],
           "opaque_pixels": 426,
           "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
-          "animation": "flash et pulsation désynchronisables par canon."
+          "animation": "flash et pulsation désynchronisables par canon.",
+          "scale_from": 0.92,
+          "barrel": 1
         },
         {
           "file": "scatter/tier3/turret_muzzle_glow_barrel2.png",
@@ -1109,6 +1415,7 @@
             457.5,
             116.5
           ],
+          "min_level": 1,
           "bbox": [
             441,
             106,
@@ -1121,7 +1428,9 @@
           ],
           "opaque_pixels": 424,
           "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
-          "animation": "flash et pulsation désynchronisables par canon."
+          "animation": "flash et pulsation désynchronisables par canon.",
+          "scale_from": 0.92,
+          "barrel": 2
         },
         {
           "file": "scatter/tier3/turret_muzzle_glow_barrel3.png",
@@ -1132,6 +1441,7 @@
             457.5,
             151.0
           ],
+          "min_level": 1,
           "bbox": [
             441,
             141,
@@ -1144,7 +1454,9 @@
           ],
           "opaque_pixels": 421,
           "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
-          "animation": "flash et pulsation désynchronisables par canon."
+          "animation": "flash et pulsation désynchronisables par canon.",
+          "scale_from": 0.92,
+          "barrel": 3
         },
         {
           "file": "scatter/tier3/turret_muzzle_glow_barrel4.png",
@@ -1155,6 +1467,7 @@
             457.0,
             180.5
           ],
+          "min_level": 19,
           "bbox": [
             441,
             170,
@@ -1167,10 +1480,12 @@
           ],
           "opaque_pixels": 391,
           "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
-          "animation": "flash et pulsation désynchronisables par canon."
+          "animation": "flash et pulsation désynchronisables par canon.",
+          "scale_from": 0.92,
+          "barrel": 4
         }
       ],
-      "notes": "Socle lourd à liseré or, foyer sous grille, quatre canons à bagues dorées."
+      "notes": "Socle lourd à liseré or, foyer sous grille, trois canons à bagues dorées puis quatrième canon (niveau 19+)."
     },
     "tesla_tier1": {
       "turret": "tesla_tier1",
@@ -1239,6 +1554,7 @@
             127.5,
             104.5
           ],
+          "min_level": 1,
           "bbox": [
             198,
             23,
@@ -1262,6 +1578,7 @@
             127.5,
             105.5
           ],
+          "min_level": 1,
           "bbox": [
             5,
             3,
@@ -1285,6 +1602,7 @@
             127.5,
             105.5
           ],
+          "min_level": 1,
           "bbox": [
             89,
             66,
@@ -1297,7 +1615,8 @@
           ],
           "opaque_pixels": 4904,
           "description": "Noyau énergétique violet du socle : pulsation et chargement.",
-          "animation": "pulsation (échelle, intensité) autour de son centre."
+          "animation": "pulsation (échelle, intensité) autour de son centre.",
+          "scale_from": 0.9
         },
         {
           "file": "tesla/tier1/turret_energy_orb.png",
@@ -1308,6 +1627,7 @@
             457.5,
             104.5
           ],
+          "min_level": 1,
           "bbox": [
             423,
             69,
@@ -1320,7 +1640,8 @@
           ],
           "opaque_pixels": 3982,
           "description": "Boule d'énergie violette entre les branches de la fourche.",
-          "animation": "flottement, pulsation et apparition/disparition autour de son centre."
+          "animation": "flottement, pulsation et apparition/disparition autour de son centre.",
+          "scale_from": 0.82
         },
         {
           "file": "tesla/tier1/turret_lightning.png",
@@ -1331,6 +1652,7 @@
             457.5,
             104.5
           ],
+          "min_level": 1,
           "bbox": [
             198,
             47,
@@ -1343,7 +1665,8 @@
           ],
           "opaque_pixels": 5093,
           "description": "Arcs et halo électriques blanc-cyan autour de l'orbe et des branches.",
-          "animation": "scintillement, rotation ou fondu autour du centre de l'orbe."
+          "animation": "scintillement, rotation ou fondu autour du centre de l'orbe.",
+          "scale_from": 0.88
         }
       ],
       "notes": "Socle indigo, noyau violet, bobine cuivre, fourche à branches et orbe."
@@ -1415,6 +1738,7 @@
             103.0,
             117.0
           ],
+          "min_level": 1,
           "bbox": [
             199,
             49,
@@ -1438,6 +1762,7 @@
             103.0,
             108.5
           ],
+          "min_level": 1,
           "bbox": [
             5,
             3,
@@ -1461,6 +1786,7 @@
             103.0,
             108.5
           ],
+          "min_level": 1,
           "bbox": [
             62,
             63,
@@ -1473,7 +1799,8 @@
           ],
           "opaque_pixels": 6004,
           "description": "Noyau énergétique violet du socle : pulsation et chargement.",
-          "animation": "pulsation (échelle, intensité) autour de son centre."
+          "animation": "pulsation (échelle, intensité) autour de son centre.",
+          "scale_from": 0.9
         },
         {
           "file": "tesla/tier2/turret_energy_orb.png",
@@ -1484,6 +1811,7 @@
             426.0,
             117.0
           ],
+          "min_level": 1,
           "bbox": [
             391,
             77,
@@ -1496,7 +1824,8 @@
           ],
           "opaque_pixels": 4508,
           "description": "Boule d'énergie violette entre les branches de la fourche.",
-          "animation": "flottement, pulsation et apparition/disparition autour de son centre."
+          "animation": "flottement, pulsation et apparition/disparition autour de son centre.",
+          "scale_from": 0.82
         },
         {
           "file": "tesla/tier2/turret_lightning.png",
@@ -1507,6 +1836,7 @@
             426.0,
             117.0
           ],
+          "min_level": 1,
           "bbox": [
             337,
             47,
@@ -1519,7 +1849,8 @@
           ],
           "opaque_pixels": 5033,
           "description": "Arcs et halo électriques blanc-cyan autour de l'orbe et des branches.",
-          "animation": "scintillement, rotation ou fondu autour du centre de l'orbe."
+          "animation": "scintillement, rotation ou fondu autour du centre de l'orbe.",
+          "scale_from": 0.88
         }
       ],
       "notes": "Socle indigo agrandi, condensateurs arrière, bobines cuivre, orbe."
@@ -1591,6 +1922,7 @@
             114.0,
             127.5
           ],
+          "min_level": 1,
           "bbox": [
             199,
             54,
@@ -1614,6 +1946,7 @@
             114.0,
             129.5
           ],
+          "min_level": 1,
           "bbox": [
             5,
             3,
@@ -1637,6 +1970,7 @@
             114.0,
             129.5
           ],
+          "min_level": 1,
           "bbox": [
             80,
             95,
@@ -1649,7 +1983,8 @@
           ],
           "opaque_pixels": 3790,
           "description": "Noyau énergétique violet du socle : pulsation et chargement.",
-          "animation": "pulsation (échelle, intensité) autour de son centre."
+          "animation": "pulsation (échelle, intensité) autour de son centre.",
+          "scale_from": 0.9
         },
         {
           "file": "tesla/tier3/turret_energy_orb.png",
@@ -1660,6 +1995,7 @@
             410.5,
             127.5
           ],
+          "min_level": 1,
           "bbox": [
             375,
             92,
@@ -1672,7 +2008,8 @@
           ],
           "opaque_pixels": 4146,
           "description": "Boule d'énergie violette entre les branches de la fourche.",
-          "animation": "flottement, pulsation et apparition/disparition autour de son centre."
+          "animation": "flottement, pulsation et apparition/disparition autour de son centre.",
+          "scale_from": 0.82
         },
         {
           "file": "tesla/tier3/turret_lightning.png",
@@ -1683,6 +2020,7 @@
             410.5,
             127.5
           ],
+          "min_level": 1,
           "bbox": [
             200,
             63,
@@ -1695,7 +2033,8 @@
           ],
           "opaque_pixels": 5278,
           "description": "Arcs et halo électriques blanc-cyan autour de l'orbe et des branches.",
-          "animation": "scintillement, rotation ou fondu autour du centre de l'orbe."
+          "animation": "scintillement, rotation ou fondu autour du centre de l'orbe.",
+          "scale_from": 0.88
         }
       ],
       "notes": "Socle lourd à liseré or, cinq bobines, fourche dorée, grand orbe."

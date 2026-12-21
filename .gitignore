@@ -43,7 +43,7 @@
 !assets/sprites/aliengun3.png.import
 !assets/sprites/aliengun4.png.import
 !assets/sprites/aliengun5.png.import
-# Et pour le boîtier de roquette, les roquettes HD 1 à 10 et leur flamme.
+# Et pour les boîtiers de roquette, les roquettes HD 1 à 20 et leur flamme.
 !assets/sprites/roquette_base.png.import
 !assets/sprites/roquette_base2.png.import
 !assets/sprites/roquette_base3.png.import
@@ -54,6 +54,16 @@
 !assets/sprites/roquette_base8.png.import
 !assets/sprites/roquette_base9.png.import
 !assets/sprites/roquette_base10.png.import
+!assets/sprites/roquette_base11.png.import
+!assets/sprites/roquette_base12.png.import
+!assets/sprites/roquette_base13.png.import
+!assets/sprites/roquette_base14.png.import
+!assets/sprites/roquette_base15.png.import
+!assets/sprites/roquette_base16.png.import
+!assets/sprites/roquette_base17.png.import
+!assets/sprites/roquette_base18.png.import
+!assets/sprites/roquette_base19.png.import
+!assets/sprites/roquette_base20.png.import
 !assets/sprites/roquette_niveau1.png.import
 !assets/sprites/roquette_niveau2.png.import
 !assets/sprites/roquette_niveau3.png.import
@@ -64,6 +74,16 @@
 !assets/sprites/roquette_niveau8.png.import
 !assets/sprites/roquette_niveau9.png.import
 !assets/sprites/roquette_niveau10.png.import
+!assets/sprites/roquette_niveau11.png.import
+!assets/sprites/roquette_niveau12.png.import
+!assets/sprites/roquette_niveau13.png.import
+!assets/sprites/roquette_niveau14.png.import
+!assets/sprites/roquette_niveau15.png.import
+!assets/sprites/roquette_niveau16.png.import
+!assets/sprites/roquette_niveau17.png.import
+!assets/sprites/roquette_niveau18.png.import
+!assets/sprites/roquette_niveau19.png.import
+!assets/sprites/roquette_niveau20.png.import
 !assets/sprites/roquette_flamme.png.import
 
 # Moteur portable local (non versionné)
@@ -122,3 +142,6 @@ Thumbs.db
 !assets/sprites/vfx/big_hit.png.import
 !assets/sprites/vfx/explosion_1.png.import
 !assets/sprites/vfx/explosion_2.png.import
+
+# Cache local des competences (hors projet)
+/.skilldb/

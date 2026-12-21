@@ -51,21 +51,22 @@ NOTES = {
     ),
 
     30: (
-        "Le module garde le châssis de base et un boîtier de roquette\n"
-        "(`assets/sprites/roquette_base.png` au niveau 1, `roquette_base2.png` à\n"
-        "`roquette_base10.png` aux niveaux 2 à 10, niveau 10 réutilisé aux niveaux 11\n"
-        "à 20), même silhouette de pince que le niveau 1 avec un liseré vert aux\n"
-        "niveaux 2 à 9 et or au niveau 10, sans plaques ni évents ; il sert de\n"
-        "sur-module et tourne avec la roquette chargée. La roquette\n"
-        "chargée utilise le PNG HD du niveau (`assets/sprites/roquette_niveau1.png` à\n"
-        "`roquette_niveau10.png`) ; les niveaux 11 à 20 réutilisent le niveau 10, comme\n"
-        "les dix trames d'origine. Elle est réduite à 30 px de long (30 × 8 à 30 × 9)\n"
-        "dans un boîtier de 32 × 30 px (10 px de marge de chaque côté), soit 30/32 de\n"
-        "sa longueur : elle reste bien visible entre les pinces sans les dépasser\n"
-        "(l'original utilisait 20/24, `Module_rock` 20 px sur `ModuleT_rocket` 24 px).\n"
-        "En vol, la flamme des niveaux 2\n"
-        "à 10 est un calque HD séparé (`assets/sprites/roquette_flamme.png`) ; le\n"
-        "niveau 1 n'en a pas. La roquette ne subit pas le recul du tir."
+        "Le module garde le châssis de base et un boîtier de lancement (berceau\n"
+        "blindé à rails) : `roquette_base.png` au niveau 1, `roquette_base2.png` à\n"
+        "`roquette_base20.png` aux niveaux 2 à 20 (20 variantes, paliers orange\n"
+        "1-7, cyan 8-14, or 15-20). Le boîtier est réduit à 32 × 30 px (10 px de\n"
+        "marge de chaque côté) et sert de sur-module : il tourne avec la roquette\n"
+        "chargée. Chaque niveau a sa propre roquette HD\n"
+        "(`roquette_niveau1.png` à `roquette_niveau20.png`, 20 PNG distincts,\n"
+        "générés par `tools/build_rocket_launcher_kit.py`) : ogive rouge, paliers\n"
+        "orange/cyan/or, une à trois tuyères, ailerons, canards, boosters et\n"
+        "niveaux de détail croissants. Chargée, la roquette est réduite à 30 px\n"
+        "de long (30 × 7 à 30 × 10) dans le canal du boîtier, soit 30/32 de sa\n"
+        "longueur (l'original utilisait 20/24, `Module_rock` 20 px sur\n"
+        "`ModuleT_rocket` 24 px). En vol, la flamme plasma des niveaux 2 à 20 est\n"
+        "un calque HD séparé (`roquette_flamme.png`, 512 × 256), ancré sur la\n"
+        "tuyère réelle (3 px depuis le bord gauche recadré) ; le niveau 1 n'en a\n"
+        "pas. La roquette ne subit pas le recul du tir."
     ),
 }
 

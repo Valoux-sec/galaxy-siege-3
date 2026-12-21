@@ -4,7 +4,8 @@
 Le kit est écrit dans `assets/sprites/turrets/` :
 
   <famille>/tier<N>/turret_base.png         catégorie A (statique)
-  <famille>/tier<N>/turret_cannon.png       catégorie B (canon orientable/recul)
+  <famille>/tier<N>/turret_cannon*.png      catégorie B (railgun/tesla : canon ; scatter :
+                                            un calque par canon turret_cannon_barrelN.png)
   <famille>/tier<N>/turret_energy_core*.png catégorie B (noyau lumineux)
   <famille>/tier<N>/turret_beam.png         catégorie C (railgun : canal d'énergie)
   <famille>/tier<N>/turret_muzzle_glow.png  catégorie C (railgun : lueur de bouche)
@@ -14,7 +15,14 @@ Le kit est écrit dans `assets/sprites/turrets/` :
   <famille>/effects/turret_muzzle_flash.png, turret_projectile.png,
                     turret_charge.png       catégorie C (effets partagés par palier)
   effects/turret_explosion.png              catégorie C (explosion commune)
-  manifest.json                             calques, catégories, pivots, z, géométrie
+  manifest.json                             calques, catégories, pivots, z, géométrie,
+                                            progression (min_level, scale_from)
+
+Progression visuelle : chaque calque porte `min_level` (niveau minimal où il
+apparaît) et, pour les énergies, `scale_from` (échelle au niveau 1, interpolée
+linéairement jusqu'à 1,0 au niveau 20, art source exact). Les paliers de coque
+restent 1-7, 8-14 et 15-20, mais les pièces secondaires et les canons
+supplémentaires n'arrivent qu'à leur niveau : jamais quatre canons avant 19.
 
 Chaque calque garde le canevas exact du PNG source (512 px de large) : les
 calques se superposent à la même origine (0, 0) et leur assemblage dans l'ordre
@@ -275,14 +283,16 @@ TURRETS = {
     "railgun_tier2": {
         "family": "railgun", "tier": 2, "type": 60, "cut_x": 233, "glow_split_x": 470,
         "kind": "railgun", "auto_lenses": ["energy_core", "energy_core_rear"], "lens_roi": [],
-        "notes": "Socle agrandi, noyau cyan principal et noyau arrière, rail allongé.",
+        "core_min_levels": {"energy_core_rear": 11},
+        "notes": "Socle agrandi, noyau cyan principal et noyau arrière (niveau 11+), rail allongé.",
     },
     "railgun_tier3": {
         "family": "railgun", "tier": 3, "type": 60, "cut_x": 233, "glow_split_x": 470,
         "kind": "railgun", "auto_roi_x1": 200,
         "auto_lenses": ["energy_core", "energy_core_left"],
         "lens_roi": [{"name": "energy_core_front", "roi": (203, 99, 232, 143)}],
-        "notes": "Socle lourd à liseré or, noyau principal, regard gauche et optique avant.",
+        "core_min_levels": {"energy_core_left": 19},
+        "notes": "Socle lourd à liseré or, noyau principal et optique avant dès le palier 3, regard gauche (19+).",
     },
     "scatter_tier1": {
         "family": "scatter", "tier": 1, "type": 61, "cut_x": 257,
@@ -297,17 +307,19 @@ TURRETS = {
     "scatter_tier2": {
         "family": "scatter", "tier": 2, "type": 61, "cut_x": 272,
         "kind": "scatter",
+        "barrel_min_levels": {2: 11},
         "furnace": {"roi": (100, 40, 210, 155), "close_radius": 9},
         "glow_rois": [
             ("vent_glow_barrel1", (272, 52, 308, 72)),
             ("vent_glow_barrel2", (272, 82, 308, 100)),
             ("vent_glow_barrel3", (272, 112, 308, 132)),
         ],
-        "notes": "Socle fonte, foyer sous grille en étoile, trois canons à évents ardents.",
+        "notes": "Socle fonte, foyer sous grille en étoile, canons extérieurs puis canon central à évents ardents (niveau 11+).",
     },
     "scatter_tier3": {
         "family": "scatter", "tier": 3, "type": 61, "cut_x": 275,
         "kind": "scatter",
+        "barrel_min_levels": {4: 19},
         "furnace": {"roi": (95, 55, 215, 180), "close_radius": 6},
         "glow_rois": [
             ("muzzle_glow_barrel1", (438, 72, 476, 92)),
@@ -315,7 +327,7 @@ TURRETS = {
             ("muzzle_glow_barrel3", (438, 141, 476, 160)),
             ("muzzle_glow_barrel4", (438, 170, 476, 190)),
         ],
-        "notes": "Socle lourd à liseré or, foyer sous grille, quatre canons à bagues dorées.",
+        "notes": "Socle lourd à liseré or, foyer sous grille, trois canons à bagues dorées puis quatrième canon (niveau 19+).",
     },
     "tesla_tier1": {
         "family": "tesla", "tier": 1, "type": 62, "cut_x": 198, "kind": "tesla",
@@ -335,6 +347,17 @@ SOCKET_RAILGUN = np.array([9, 15, 32], dtype=np.uint8)
 SOCKET_TESLA = np.array([11, 9, 28], dtype=np.uint8)
 CAVITY_RAILGUN = np.array([8, 13, 28], dtype=np.uint8)
 CAVITY_SCATTER = np.array([26, 19, 12], dtype=np.uint8)
+# Progression visuelle : les pièces secondaires n'apparaissent qu'à leur
+# niveau (`min_level`) et les énergies grandissent linéairement du niveau 1
+# (`scale_from`) au niveau 20 (échelle 1,0 = art source exact).
+MAX_LEVEL = 20
+RAILGUN_CORE_SCALE_FROM = 0.90
+RAILGUN_BEAM_SCALE_FROM = 0.94
+SCATTER_CORE_SCALE_FROM = 0.86
+SCATTER_GLOW_SCALE_FROM = 0.92
+TESLA_CORE_SCALE_FROM = 0.90
+TESLA_ORB_SCALE_FROM = 0.82
+TESLA_LIGHTNING_SCALE_FROM = 0.88
 
 
 # ---------------------------------------------------------------------------
@@ -616,6 +639,7 @@ def build_railgun(name: str, src: np.ndarray, cfg: dict, out_dir: Path) -> dict:
             "pivot": [round(bx + bw / 2.0, 2), round(by + bh / 2.0, 2)],
             "description": "Canal d'énergie cyan entre les rails : chargement, tir, pulsation.",
             "animation": "lueur du canon : intensité, échelle Y ou défilement le long de +X.",
+            "scale_from": RAILGUN_BEAM_SCALE_FROM,
             "array": beam,
         })
     muzzle_box = alpha_bbox(muzzle, 20)
@@ -629,11 +653,14 @@ def build_railgun(name: str, src: np.ndarray, cfg: dict, out_dir: Path) -> dict:
             "animation": "scintillement ou flash court à chaque tir.",
             "array": muzzle,
         })
+    core_min_levels = cfg.get("core_min_levels", {})
     for core_name, core, lens in core_layers:
         layers.append({
             "file": f"{cfg['family']}/tier{cfg['tier']}/turret_{core_name}.png",
             "role": core_name, "category": "B", "z": 20,
             "pivot": [round(lens["cx"], 2), round(lens["cy"], 2)],
+            "min_level": int(core_min_levels.get(core_name, 1)),
+            "scale_from": RAILGUN_CORE_SCALE_FROM,
             "description": "Noyau énergétique cyan logé dans la couronne : pulsation et chargement.",
             "animation": "pulsation (échelle, intensité) autour de son centre.",
             "array": core,
@@ -688,7 +715,8 @@ def build_scatter(name: str, src: np.ndarray, cfg: dict, out_dir: Path) -> dict:
 
     glow_layers = []
     glow_union = np.zeros((h, w), dtype=bool)
-    for glow_name, groi in cfg["glow_rois"]:
+    barrel_min_levels = cfg.get("barrel_min_levels", {})
+    for glow_index, (glow_name, groi) in enumerate(cfg["glow_rois"]):
         gx0, gy0, gx1, gy1 = groi
         roi_mask = np.zeros((h, w), dtype=bool)
         roi_mask[gy0:gy1 + 1, gx0:gx1 + 1] = True
@@ -698,10 +726,14 @@ def build_scatter(name: str, src: np.ndarray, cfg: dict, out_dir: Path) -> dict:
         glow = np.zeros_like(src)
         copy_masked(glow, src, gm)
         gx, gy, gw, gh = alpha_bbox(glow, 20)
+        barrel_number = glow_index + 1
         glow_layers.append({
             "file": f"{cfg['family']}/tier{cfg['tier']}/turret_{glow_name}.png",
             "role": glow_name, "category": "C", "z": 15,
             "pivot": [round(gx + gw / 2.0, 2), round(gy + gh / 2.0, 2)],
+            "min_level": int(barrel_min_levels.get(barrel_number, 1)),
+            "scale_from": SCATTER_GLOW_SCALE_FROM,
+            "barrel": barrel_number,
             "description": "Lueur ardente d'un canon : évent ou bouche, apparaît et pulse au tir.",
             "animation": "flash et pulsation désynchronisables par canon.",
             "array": glow,
@@ -717,29 +749,55 @@ def build_scatter(name: str, src: np.ndarray, cfg: dict, out_dir: Path) -> dict:
     axis_y = float(np.mean(centers_y)) if centers_y else win_cy
     dense_x, dense_y, dense_w, dense_h = dense_rect(src)
     scale = GAME_VISIBLE_WIDTH / float(dense_w)
+    # Un calque par canon : chaque ligne du bloc canon (colliers, tubes et
+    # bouches) va au canon dont le centre de lueur est le plus proche. Les
+    # canons masqués avant leur niveau laissent un espace propre, sans trou
+    # dans les autres : 2 canons au tier1, 2 puis 3 au tier2, 3 puis 4 au
+    # tier3, jamais 4 avant le niveau 19.
+    barrel_count = len(centers_y)
+    if barrel_count < 2:
+        raise SystemExit(f"{name}: {barrel_count} canon détecté")
+    center_array = np.asarray(centers_y, dtype=np.float32)
+    rows_y = np.arange(h, dtype=np.float32)
+    nearest = np.argmin(np.abs(rows_y[:, None] - center_array[None, :]), axis=1)
+    barrel_layers = []
+    for index, center_y in enumerate(centers_y):
+        selected = nearest == index
+        if not ((cannon[..., 3] > 0) & selected[:, None]).any():
+            raise SystemExit(f"{name}: canon {index + 1} vide")
+        barrel = np.zeros_like(src)
+        barrel[selected] = cannon[selected]
+        number = index + 1
+        barrel_layers.append({
+            "file": f"{cfg['family']}/tier{cfg['tier']}/turret_cannon_barrel{number}.png",
+            "role": f"cannon_barrel{number}", "category": "B", "z": 4 + index,
+            "pivot": [round(win_cx, 2), round(center_y, 2)],
+            "min_level": int(barrel_min_levels.get(number, 1)),
+            "barrel": number,
+            "description": (f"Canon {number} sur {barrel_count} (colliers et bouche compris) : "
+                            "orientation et recul le long de -X."),
+            "animation": "rotation autour du pivot canon, recul sur -X.",
+            "array": barrel,
+        })
 
     layers = [{
         "file": f"{cfg['family']}/tier{cfg['tier']}/turret_energy_core.png",
         "role": "energy_core", "category": "B", "z": 0,
         "pivot": [round(win_cx, 2), round(win_cy, 2)],
+        "scale_from": SCATTER_CORE_SCALE_FROM,
         "description": "Feu du foyer vu à travers la grille fixe : pulsation et vacillement.",
         "animation": "pulsation et vacillement ; se dessine SOUS le socle (z 0 < 10).",
         "array": core,
-    }, {
-        "file": f"{cfg['family']}/tier{cfg['tier']}/turret_cannon.png",
-        "role": "cannon", "category": "B", "z": 5,
-        "pivot": [round(win_cx, 2), round(axis_y, 2)],
-        "description": "Canons, colliers et bouches : orientation et recul le long de -X.",
-        "animation": "rotation autour du pivot canon, recul sur -X.",
-        "array": cannon,
-    }, {
+    }]
+    layers.extend(barrel_layers)
+    layers.append({
         "file": f"{cfg['family']}/tier{cfg['tier']}/turret_base.png",
         "role": "base", "category": "A", "z": 10,
         "pivot": [round(win_cx, 2), round(win_cy, 2)],
         "description": "Socle blindé fonte, plaques orange, couronne et grille fixe du foyer.",
         "animation": "aucune : calque statique du module.",
         "array": base,
-    }]
+    })
     layers.extend(glow_layers)
 
     return finish_turret(name, src, cfg, layers, out_dir, {
@@ -844,6 +902,7 @@ def build_tesla(name: str, src: np.ndarray, cfg: dict, out_dir: Path) -> dict:
         "file": f"{cfg['family']}/tier{cfg['tier']}/turret_energy_core.png",
         "role": "energy_core", "category": "B", "z": 20,
         "pivot": [round(lens["cx"], 2), round(lens["cy"], 2)],
+        "scale_from": TESLA_CORE_SCALE_FROM,
         "description": "Noyau énergétique violet du socle : pulsation et chargement.",
         "animation": "pulsation (échelle, intensité) autour de son centre.",
         "array": core,
@@ -851,6 +910,7 @@ def build_tesla(name: str, src: np.ndarray, cfg: dict, out_dir: Path) -> dict:
         "file": f"{cfg['family']}/tier{cfg['tier']}/turret_energy_orb.png",
         "role": "energy_orb", "category": "C", "z": 30,
         "pivot": [round(orb_cx, 2), round(orb_cy, 2)],
+        "scale_from": TESLA_ORB_SCALE_FROM,
         "description": "Boule d'énergie violette entre les branches de la fourche.",
         "animation": "flottement, pulsation et apparition/disparition autour de son centre.",
         "array": orb,
@@ -858,6 +918,7 @@ def build_tesla(name: str, src: np.ndarray, cfg: dict, out_dir: Path) -> dict:
         "file": f"{cfg['family']}/tier{cfg['tier']}/turret_lightning.png",
         "role": "lightning", "category": "C", "z": 40,
         "pivot": [round(orb_cx, 2), round(orb_cy, 2)],
+        "scale_from": TESLA_LIGHTNING_SCALE_FROM,
         "description": "Arcs et halo électriques blanc-cyan autour de l'orbe et des branches.",
         "animation": "scintillement, rotation ou fondu autour du centre de l'orbe.",
         "array": lightning,
@@ -895,19 +956,32 @@ def finish_turret(name: str, src: np.ndarray, cfg: dict, layers: list[dict],
         path.parent.mkdir(parents=True, exist_ok=True)
         Image.fromarray(arr, "RGBA").save(path, optimize=True)
         box = alpha_bbox(arr, 12) or (0, 0, 0, 0)
-        manifest_layers.append({
+        manifest_layer = {
             "file": layer["file"],
             "role": layer["role"],
             "category": layer["category"],
             "z": layer["z"],
             "pivot": layer["pivot"],
+            "min_level": int(layer.get("min_level", 1)),
             "bbox": [box[0], box[1], box[2], box[3]],
             "size": [int(arr.shape[1]), int(arr.shape[0])],
             "opaque_pixels": int((arr[..., 3] > 12).sum()),
             "description": layer["description"],
             "animation": layer["animation"],
-        })
+        }
+        if "scale_from" in layer:
+            manifest_layer["scale_from"] = round(float(layer["scale_from"]), 4)
+        if "barrel" in layer:
+            manifest_layer["barrel"] = int(layer["barrel"])
+        manifest_layers.append(manifest_layer)
     manifest_layers.sort(key=lambda item: (item["z"], item["file"]))
+    # Un calque renommé (ex. ancien turret_cannon.png scatter) ne doit pas
+    # rester dans le dossier du palier : le dossier ne contient que le kit.
+    written = {layer["file"] for layer in manifest_layers}
+    tier_dir = out_dir / cfg["family"] / f"tier{cfg['tier']}"
+    for stale in sorted(tier_dir.glob("turret_*.png")):
+        if stale.relative_to(out_dir).as_posix() not in written:
+            stale.unlink()
     source_md5 = hashlib.md5(src.tobytes()).hexdigest()
     return {
         "turret": name,
@@ -1118,6 +1192,33 @@ def save_preview(directory: Path, turret: dict, arrays: dict[str, np.ndarray]) -
     on_bg(bare).save(directory / f"{name}_bare.png")
 
 
+def progression_rules(turrets_manifest: dict) -> dict:
+    """Résumé lisible de la progression : déblocages et croissance par famille/palier."""
+    unlocks: dict = {}
+    growth: dict = {}
+    for entry in turrets_manifest.values():
+        family = entry["family"]
+        tier = f"tier{entry['tier']}"
+        for layer in entry["layers"]:
+            min_level = int(layer.get("min_level", 1))
+            if min_level > 1:
+                unlocks.setdefault(family, {}).setdefault(tier, {})[layer["role"]] = min_level
+            scale_from = float(layer.get("scale_from", 1.0))
+            if scale_from < 1.0:
+                growth.setdefault(family, {}).setdefault(tier, {})[layer["role"]] = scale_from
+    return {
+        "max_level": MAX_LEVEL,
+        "tier_min_levels": [1, 8, 15],
+        "tier_rule": "palier de coque : niveaux 1-7 → tier1, 8-14 → tier2, 15-20 → tier3",
+        "min_level_rule": "un calque n'est dessiné qu'à partir de son champ min_level (défaut 1) ; "
+                          "les pièces masquées laissent voir le socle",
+        "scale_from_rule": "échelle du calque = scale_from + (1 - scale_from) × (niveau - 1) / 19 ; "
+                           "1,0 au niveau 20 = art source exact",
+        "unlocks": unlocks,
+        "growth": growth,
+    }
+
+
 # ---------------------------------------------------------------------------
 # Principal
 # ---------------------------------------------------------------------------
@@ -1156,8 +1257,8 @@ def main() -> int:
 
     fx = build_effects(args.raw_effects, out_dir)
     manifest = {
-        "kit": "tourelles 60/61/62 — calques séparés (statique / animable / effets)",
-        "version": 1,
+        "kit": "tourelles 60/61/62 — calques séparés (statique / animable / effets), progression progressive",
+        "version": 2,
         "conventions": {
             "canvas": "chaque calque d'une tourelle partage le canevas exact du PNG source "
                       "(512 px de large) : superposition à (0, 0), ordre z croissant.",
@@ -1169,6 +1270,9 @@ def main() -> int:
             "assemblage": "composition alpha normale des calques par z croissant = PNG "
                           "source exact, pixel pour pixel.",
             "couleur": "alpha droit, aucun fond, aucune ombre au sol, aucun vert chroma.",
+            "progression": "palier de coque 1/8/15 ; chaque calque a un min_level (apparition) ; "
+                           "les énergies ont un scale_from interpolé jusqu'à 1,0 au niveau 20 ; "
+                           "au niveau 20, tous les calques visibles à l'échelle 1,0 = PNG source exact.",
         },
         "counts": {
             "turrets": len(turrets_manifest),
@@ -1177,7 +1281,12 @@ def main() -> int:
             "animable_layers": sum(len(t["classification"]["B_animable"]) for t in turrets_manifest.values()),
             "effect_layers": sum(len(t["classification"]["C_effects"]) for t in turrets_manifest.values()),
             "shared_effects": len(fx["effects"]),
+            "gated_layers": sum(1 for t in turrets_manifest.values() for l in t["layers"]
+                                if int(l.get("min_level", 1)) > 1),
+            "growing_layers": sum(1 for t in turrets_manifest.values() for l in t["layers"]
+                                  if float(l.get("scale_from", 1.0)) < 1.0),
         },
+        "progression": progression_rules(turrets_manifest),
         "turrets": turrets_manifest,
         "effects": fx["effects"],
     }
@@ -1197,22 +1306,26 @@ def main() -> int:
 def write_contact_sheet(out_dir: Path, manifest: dict, target: Path) -> None:
     """Planche contact : chaque tourelle assemblée, puis ses calques séparés."""
     scale = 0.5  # 512 -> 256 px par vignette
-    cell_w, cell_h = 300, 180
+    cell_w, cell_h = 300, 192
     families = ["railgun", "scatter", "tesla"]
     order = [name for family in families for name in manifest["turrets"]
              if manifest["turrets"][name]["family"] == family]
     rows = len(order)
     max_layers = max(len(manifest["turrets"][n]["layers"]) for n in order)
     cols = 1 + max_layers
-    sheet = Image.new("RGB", (cols * cell_w + 20, rows * cell_h + 70), (24, 26, 34))
+    header_h = 92
+    sheet = Image.new("RGB", (cols * cell_w + 20, rows * cell_h + header_h), (24, 26, 34))
     draw = ImageDraw.Draw(sheet)
-    draw.text((16, 12), "Kit tourelles 60/61/62 — assemblage (colonne 1) puis calques par z croissant",
+    draw.text((16, 10), "Kit tourelles 60/61/62 — assemblage (colonne 1) puis calques par z croissant",
               fill=(255, 236, 140))
-    draw.text((16, 34), "Chaque vignette est un PNG indépendant, fond transparent, même canevas 512 px.",
+    draw.text((16, 32), "Chaque vignette est un PNG indépendant, fond transparent, même canevas 512 px.",
               fill=(190, 200, 220))
+    draw.text((16, 52), "Progression : coque aux paliers 1/8/15 ; « niv. ≥ N » = pièce débloquée au niveau N ; "
+              "« ×s→1 » = énergie qui grandit jusqu'à 1,0 au niveau 20.",
+              fill=(150, 235, 190))
     for r, name in enumerate(order):
         turret = manifest["turrets"][name]
-        y0 = 64 + r * cell_h
+        y0 = header_h - 12 + r * cell_h
         draw.text((16, y0), f"{name}", fill=(120, 230, 255))
         layers = turret["layers"]
         arrays = {l["file"]: load_rgba(out_dir / l["file"]) for l in layers}
@@ -1225,13 +1338,20 @@ def write_contact_sheet(out_dir: Path, manifest: dict, target: Path) -> None:
 
         assembled = composite([(l["z"], arrays[l["file"]]) for l in layers], (h, w, 4))
         sheet.paste(tile(assembled, (30, 32, 42)), (14, y0 + 22))
-        draw.text((18, y0 + 140), "assemblé (= source)", fill=(160, 255, 170))
+        draw.text((18, y0 + 142), "assemblé (= source)", fill=(160, 255, 170))
         for c, layer in enumerate(layers):
             x0 = 14 + (c + 1) * cell_w
             sheet.paste(tile(arrays[layer["file"]]), (x0, y0 + 22))
-            draw.text((x0 + 4, y0 + 140),
+            draw.text((x0 + 4, y0 + 142),
                       f"z{layer['z']} {layer['role']} [{layer['category']}]",
                       fill=(255, 235, 120))
+            markers = []
+            if int(layer.get("min_level", 1)) > 1:
+                markers.append(f"niv. ≥ {int(layer['min_level'])}")
+            if float(layer.get("scale_from", 1.0)) < 1.0:
+                markers.append(f"×{float(layer['scale_from']):g}→1")
+            if markers:
+                draw.text((x0 + 4, y0 + 158), "  ".join(markers), fill=(150, 235, 190))
     target.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(target, optimize=True)
 

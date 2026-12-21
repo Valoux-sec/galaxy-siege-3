@@ -42,6 +42,44 @@ const HAPTICS := preload("res://scripts/game/game_haptics.gd")
 const PERF_MONITOR := preload("res://scripts/game/perf_monitor.gd")
 const BATTLE_REPORT := preload("res://scripts/game/battle_report.gd")
 const WIN_MODEL := preload("res://scripts/game/win_panel_model.gd")
+## Kit de calques progressifs des tourelles 60/61/62 (même script que le jeu).
+const TURRET_KIT := preload("res://scripts/game/turret_kit.gd")
+
+
+## Enregistre les calques dessinés par `TURRET_KIT.draw` : transformation
+## active (position, rotation, échelle) et modulatrice au moment du dessin.
+class KitLayerRecorder:
+	var placements: Array = []
+	var _position := Vector2.ZERO
+	var _rotation := 0.0
+	var _scale := Vector2.ONE
+
+	func draw_set_transform(position: Vector2, rotation: float = 0.0,
+			scale: Vector2 = Vector2.ONE) -> void:
+		_position = position
+		_rotation = rotation
+		_scale = scale
+
+	func draw_texture_rect(texture: Texture2D, _rect: Rect2, _tile: bool,
+			modulate: Color = Color.WHITE) -> void:
+		placements.append({"texture": texture, "rect": _rect,
+			"position": _position, "rotation": _rotation, "scale": _scale,
+			"modulate": modulate})
+
+	func reset() -> void:
+		placements.clear()
+
+
+class KitGunProbe:
+	var recoil := 0.0
+
+
+class KitModuleProbe:
+	var type_id := 0
+	var level := 1
+	var cell := Vector2i.ZERO
+	var is_shooter := true
+	var gun: KitGunProbe = null
 
 
 ## Enregistre les primitives du HUD sans rendre d'image : vérifie que le
@@ -152,6 +190,7 @@ func run() -> Dictionary:
 	_test_camera_bounds()
 	_test_weapon_differences()
 	_test_new_weapon_mechanics()
+	_test_turret_kit_progression()
 	_test_weapon_shot_colors()
 	_test_weapon_cadence()
 	_test_fire_rate_bonus()
@@ -1562,6 +1601,605 @@ func _test_new_weapon_mechanics() -> void:
 	_check("tesla : chaîne sur 2 cibles",
 		chain_a.hp < 30 and chain_b.hp < 30 and chain_c.hp == 30,
 		"%d/%d/%d" % [chain_a.hp, chain_b.hp, chain_c.hp])
+	_end()
+
+
+func _kit_roles(type_id: int, level: int) -> Array:
+	var roles: Array = []
+	for value in TURRET_KIT.static_layers(type_id, level):
+		roles.append(str((value as Dictionary).get("kit_role", "")))
+	return roles
+
+
+func _count_kit_roles(roles: Array, prefix: String) -> int:
+	var count := 0
+	for value in roles:
+		if str(value).begins_with(prefix):
+			count += 1
+	return count
+
+
+func _kit_placements_by_role(recorder: KitLayerRecorder,
+		role_by_texture: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for value in recorder.placements:
+		var placement := value as Dictionary
+		var role: Variant = role_by_texture.get(placement.get("texture"), null)
+		if role != null:
+			result[str(role)] = placement
+	return result
+
+
+func _test_turret_kit_progression() -> void:
+	## Progression très graduelle des tourelles 60/61/62 : paliers de coque
+	## 1/8/15, pièces secondaires débloquées à leur niveau (jamais 4 canons
+	## avant 19, noyaux railgun 1→2→3 sans régression au palier 3), énergies
+	## qui grandissent jusqu'à 1,0
+	## au niveau 20, et rendu animé par calques (recul du canon seul, socle et
+	## noyaux du socle fixes, pulsation déterministe).
+	_start("kit tourelles 60/61/62 : progression et animation")
+	_check("kit : manifeste chargé pour 60/61/62 seulement",
+		TURRET_KIT.usable() and TURRET_KIT.has_kit(60)
+		and TURRET_KIT.has_kit(61) and TURRET_KIT.has_kit(62)
+		and not TURRET_KIT.has_kit(15))
+	var barrels_ok := true
+	var barrel_detail := ""
+	for level in range(1, 21):
+		var count := _count_kit_roles(_kit_roles(61, level), "cannon_barrel")
+		var expected := 2
+		if level >= 11 and level <= 18:
+			expected = 3
+		elif level >= 19:
+			expected = 4
+		if count != expected:
+			barrels_ok = false
+			barrel_detail = "niveau %d : %d canons au lieu de %d" % [level, count, expected]
+			break
+	_check("scatter : 2 canons (1-10), 3 (11-18), 4 seulement aux niveaux 19-20",
+		barrels_ok, barrel_detail)
+	var cores_ok := true
+	var core_detail := ""
+	for level in range(1, 21):
+		var count := _count_kit_roles(_kit_roles(60, level), "energy_core")
+		var expected := 1
+		if level >= 11 and level <= 18:
+			expected = 2
+		elif level >= 19:
+			expected = 3
+		if count != expected:
+			cores_ok = false
+			core_detail = "niveau %d : %d noyaux au lieu de %d" % [level, count, expected]
+			break
+	_check("railgun : noyaux 1 (1-10), 2 (11-18, dont palier 3 dès 15), 3 (19-20)",
+		cores_ok, core_detail)
+	var gate_ok := true
+	var gate_detail := ""
+	var gates := [
+		[60, 10, "energy_core_rear", false], [60, 11, "energy_core_rear", true],
+		[60, 14, "energy_core_front", false], [60, 15, "energy_core_front", true],
+		[60, 18, "energy_core_left", false], [60, 19, "energy_core_left", true],
+		[61, 10, "cannon_barrel2", false], [61, 11, "cannon_barrel2", true],
+		[61, 10, "vent_glow_barrel2", false], [61, 11, "vent_glow_barrel2", true],
+		[61, 18, "cannon_barrel4", false], [61, 19, "cannon_barrel4", true],
+		[61, 18, "muzzle_glow_barrel4", false], [61, 19, "muzzle_glow_barrel4", true],
+	]
+	for entry in gates:
+		var level := int(entry[1])
+		var role := str(entry[2])
+		var visible := _kit_roles(int(entry[0]), level).has(role)
+		if visible != bool(entry[3]):
+			gate_ok = false
+			gate_detail = "type %d niveau %d : %s %s" % [int(entry[0]), level, role,
+				"présent" if visible else "absent"]
+			break
+	_check("déblocages : noyaux railgun 11 puis 19 (avant dès le palier 3), canon central 11, 4e canon 19",
+		gate_ok, gate_detail)
+	var orb_early := Vector2.ZERO
+	var orb_late := Vector2.ZERO
+	for value in TURRET_KIT.static_layers(62, 1):
+		var layer := value as Dictionary
+		if str(layer.get("kit_role", "")) == "energy_orb":
+			orb_early = layer.get("scale", Vector2.ZERO) as Vector2
+	for value in TURRET_KIT.static_layers(62, 20):
+		var layer := value as Dictionary
+		if str(layer.get("kit_role", "")) == "energy_orb":
+			orb_late = layer.get("scale", Vector2.ZERO) as Vector2
+	var tesla_geo_one := TURRET_KIT._geometry(TURRET_KIT.entry_for(62, 1))
+	var tesla_geo_twenty := TURRET_KIT._geometry(TURRET_KIT.entry_for(62, 20))
+	_check("tesla : orbe à 0,82 de l'échelle au niveau 1, 1,0 au niveau 20",
+		orb_late.x > 0.0
+		and is_equal_approx(orb_early.x, float(tesla_geo_one["scale"]) * 0.82)
+		and is_equal_approx(orb_late.x, float(tesla_geo_twenty["scale"])))
+	var growth_probe := {"scale_from": 0.82}
+	_check("croissance linéaire : 0,82 au niveau 1, 1,0 au niveau 20, calque sans scale_from fixe",
+		is_equal_approx(TURRET_KIT.level_scale(growth_probe, 1), 0.82)
+		and is_equal_approx(TURRET_KIT.level_scale(growth_probe, 20), 1.0)
+		and TURRET_KIT.level_scale(growth_probe, 10) > 0.9
+		and is_equal_approx(TURRET_KIT.level_scale({"role": "base"}, 1), 1.0))
+	var full_ok := true
+	var full_detail := ""
+	for type_id in [60, 61, 62]:
+		var entry := TURRET_KIT.entry_for(int(type_id), 20)
+		var geo := TURRET_KIT._geometry(entry)
+		var layers := TURRET_KIT.static_layers(int(type_id), 20)
+		var expected_count := (entry.get("layers", []) as Array).size()
+		if layers.size() != expected_count:
+			full_ok = false
+			full_detail = "type %d : %d calques au lieu de %d" % [type_id, layers.size(), expected_count]
+			break
+		for value in layers:
+			var layer := value as Dictionary
+			var layer_scale := layer.get("scale", Vector2.ZERO) as Vector2
+			var offset := layer.get("offset", Vector2.ZERO) as Vector2
+			if not layer_scale.is_equal_approx(Vector2.ONE * float(geo["scale"])) \
+					or not offset.is_equal_approx(geo["base_offset"] as Vector2):
+				full_ok = false
+				full_detail = "type %d : calque %s hors échelle 1,0" % [type_id,
+					str(layer.get("kit_role", ""))]
+				break
+		if not full_ok:
+			break
+	_check("niveau 20 : tous les calques visibles à l'échelle 1,0 = art source exact",
+		full_ok, full_detail)
+	var source := catalog.make_module(61, 10)
+	var kit_count := 0
+	for value in HangarAssets.module_layers(source, 1):
+		if bool((value as Dictionary).get("kit", false)):
+			kit_count += 1
+	_check("hangar : module_layers passe par les calques du kit (niveau 10 : 6 calques)",
+		kit_count == 6, str(kit_count))
+	# Rendu animé : sonde sans image (transformations et modulateurs seuls).
+	var recorder := KitLayerRecorder.new()
+	var module_probe := KitModuleProbe.new()
+	module_probe.type_id = 61
+	module_probe.level = 19
+	module_probe.cell = Vector2i(2, 3)
+	var gun_probe := KitGunProbe.new()
+	module_probe.gun = gun_probe
+	var angle := 0.6
+	var at := Vector2(120, 80)
+	var role_by_texture: Dictionary = {}
+	var static_base := Vector2.ZERO
+	var static_count := 0
+	for value in TURRET_KIT.static_layers(61, 19):
+		var layer := value as Dictionary
+		static_count += 1
+		role_by_texture[layer["texture"]] = str(layer.get("kit_role", ""))
+		if str(layer.get("kit_role", "")) == "base":
+			static_base = layer["offset"] as Vector2
+	var drew := TURRET_KIT.draw(recorder, module_probe, at, angle, 0, Color.WHITE)
+	_check("dessin animé : les 10 calques du scatter niveau 19 sont dessinés",
+		drew and recorder.placements.size() == static_count and static_count == 10,
+		"%d/%d" % [recorder.placements.size(), static_count])
+	var base_ok := false
+	var rotation_ok := true
+	var rest_positions := _kit_placements_by_role(recorder, role_by_texture)
+	for value in rest_positions.values():
+		var placement := value as Dictionary
+		if not is_equal_approx(float(placement.get("rotation", 0.0)), angle):
+			rotation_ok = false
+	var base_placement: Dictionary = rest_positions.get("base", {})
+	if not base_placement.is_empty():
+		base_ok = (base_placement["position"] as Vector2).is_equal_approx(
+			at + static_base.rotated(angle)) \
+			and (base_placement["modulate"] as Color).is_equal_approx(Color.WHITE)
+	_check("dessin animé : toutes les couches tournent de l'angle de visée, socle au repos exact",
+		rotation_ok and base_ok)
+	# Recul : chaque famille a ses rôles mobiles ; socle et noyaux restent fixes.
+	var expected_recoil := Vector2(-4.0, 0.0)
+	var recoil_ok := true
+	var recoil_detail := ""
+	for type_value in [60, 61, 62]:
+		var type_id := int(type_value)
+		var recoil_entry := TURRET_KIT.entry_for(type_id, 19)
+		var recoil_geo := TURRET_KIT._geometry(recoil_entry)
+		var recoil_center := recoil_geo["center"] as Vector2
+		var recoil_roles: Dictionary = {}
+		var pivot_by_role: Dictionary = {}
+		for value in TURRET_KIT.static_layers(type_id, 19):
+			var layer := value as Dictionary
+			var role := str(layer.get("kit_role", ""))
+			recoil_roles[layer["texture"]] = role
+			for layer_value in recoil_entry.get("layers", []):
+				var source_layer := layer_value as Dictionary
+				if str(source_layer.get("role", "")) == role:
+					var pivot := source_layer.get("pivot", [0.0, 0.0]) as Array
+					pivot_by_role[role] = Vector2(float(pivot[0]), float(pivot[1]))
+					break
+		var recoil_probe := KitModuleProbe.new()
+		recoil_probe.type_id = type_id
+		recoil_probe.level = 19
+		recoil_probe.cell = Vector2i(2, 3)
+		recoil_probe.gun = KitGunProbe.new()
+		recorder.reset()
+		TURRET_KIT.draw(recorder, recoil_probe, at, angle, 0, Color.WHITE)
+		var rest_by_role := _kit_placements_by_role(recorder, recoil_roles)
+		(recoil_probe.gun as KitGunProbe).recoil = -4.0
+		recorder.reset()
+		TURRET_KIT.draw(recorder, recoil_probe, at, angle, 0, Color.WHITE)
+		var kicked_positions := _kit_placements_by_role(recorder, recoil_roles)
+		for role_value in rest_by_role.keys():
+			var role := str(role_value)
+			var rest_placement := rest_by_role[role] as Dictionary
+			var kicked_placement := kicked_positions.get(role, {}) as Dictionary
+			if kicked_placement.is_empty():
+				recoil_ok = false
+				recoil_detail = "type %d : %s non dessiné au recul" % [type_id, role]
+				break
+			# Position du pivot de chaque calque dans le repère de la tourelle :
+			# la pulsation du `kick` déplace le centre de la texture autour du
+			# pivot, pas le pivot lui-même ; seul le recul déplace canon et effets.
+			var pivot := pivot_by_role.get(role, Vector2.ZERO) as Vector2
+			var rest_pivot := ((rest_placement["position"] as Vector2) - at).rotated(-angle) \
+				+ (rest_placement["scale"] as Vector2) * (pivot - recoil_center)
+			var kicked_pivot := ((kicked_placement["position"] as Vector2) - at).rotated(-angle) \
+				+ (kicked_placement["scale"] as Vector2) * (pivot - recoil_center)
+			var delta := kicked_pivot - rest_pivot
+			var should_recoil := role.begins_with("cannon_barrel") or role.begins_with("muzzle_glow_barrel") \
+				or role.begins_with("vent_glow_barrel") or role == "cannon" or role == "beam" \
+				or role == "muzzle_glow" or role == "energy_orb" or role == "lightning"
+			if should_recoil:
+				if not delta.is_equal_approx(expected_recoil):
+					recoil_ok = false
+					recoil_detail = "type %d : %s recule de %s" % [type_id, role, str(delta)]
+					break
+			elif not delta.is_zero_approx():
+				recoil_ok = false
+				recoil_detail = "type %d : %s bouge de %s" % [type_id, role, str(delta)]
+				break
+		if not recoil_ok:
+			break
+	_check("recul : canons et effets reculent (Railgun, Scatter, Tesla), socle et noyaux fixes",
+		recoil_ok, recoil_detail)
+	# Ordre de dessin imposé par z : foyer Scatter derrière la grille, canons
+	# sous le socle, orbe Tesla puis éclairs au-dessus de la fourche.
+	var order_ok := true
+	var order_detail := ""
+	var order_checks := [
+		[61, 19, [["energy_core", "cannon_barrel1"], ["energy_core", "base"],
+			["base", "muzzle_glow_barrel1"]]],
+		[62, 19, [["cannon", "base"], ["base", "energy_core"],
+			["base", "energy_orb"], ["energy_orb", "lightning"]]],
+		[60, 19, [["cannon", "base"], ["base", "beam"],
+			["beam", "muzzle_glow"], ["base", "energy_core"]]],
+	]
+	for spec_value in order_checks:
+		var spec := spec_value as Array
+		var type_id := int(spec[0])
+		var level := int(spec[1])
+		var order_roles: Dictionary = {}
+		for value in TURRET_KIT.static_layers(type_id, level):
+			var layer := value as Dictionary
+			order_roles[layer["texture"]] = str(layer.get("kit_role", ""))
+		var order_probe := KitModuleProbe.new()
+		order_probe.type_id = type_id
+		order_probe.level = level
+		order_probe.cell = Vector2i(1, 1)
+		order_probe.gun = KitGunProbe.new()
+		recorder.reset()
+		TURRET_KIT.draw(recorder, order_probe, at, 0.0, 0, Color.WHITE)
+		var drawn_roles: Array = []
+		for value in recorder.placements:
+			drawn_roles.append(str(order_roles.get((value as Dictionary).get("texture"), "")))
+		for pair_value in (spec[2] as Array):
+			var pair := pair_value as Array
+			var before := drawn_roles.find(str(pair[0]))
+			var after := drawn_roles.find(str(pair[1]))
+			if before < 0 or after < 0 or before >= after:
+				order_ok = false
+				order_detail = "type %d : %s (%d) avant %s (%d)" % [type_id,
+					str(pair[0]), before, str(pair[1]), after]
+				break
+		if not order_ok:
+			break
+	_check("ordre de dessin : foyer Scatter derrière la grille, orbe Tesla puis éclairs",
+		order_ok, order_detail)
+	# Pulsation Tesla : déterministe, animée, et orbe plus petite au niveau 1.
+	var tesla_probe := KitModuleProbe.new()
+	tesla_probe.type_id = 62
+	tesla_probe.level = 15
+	tesla_probe.cell = Vector2i(4, 1)
+	tesla_probe.gun = KitGunProbe.new()
+	var tesla_roles: Dictionary = {}
+	for value in TURRET_KIT.static_layers(62, 15):
+		var layer := value as Dictionary
+		tesla_roles[layer["texture"]] = str(layer.get("kit_role", ""))
+	var orb_frames: Array = []
+	for step in [0, 0, 14]:
+		recorder.reset()
+		TURRET_KIT.draw(recorder, tesla_probe, at, 0.0, int(step), Color.WHITE)
+		var orb_placement: Dictionary = _kit_placements_by_role(recorder, tesla_roles).get("energy_orb", {})
+		orb_frames.append([orb_placement.get("scale", Vector2.ZERO),
+			orb_placement.get("modulate", Color.WHITE),
+			orb_placement.get("position", Vector2.ZERO)])
+	var same_frames := (orb_frames[0][0] as Vector2).is_equal_approx(orb_frames[1][0] as Vector2) \
+		and (orb_frames[0][1] as Color).is_equal_approx(orb_frames[1][1] as Color) \
+		and (orb_frames[0][2] as Vector2).is_equal_approx(orb_frames[1][2] as Vector2)
+	var animated := not (orb_frames[0][0] as Vector2).is_equal_approx(orb_frames[2][0] as Vector2) \
+		or not (orb_frames[0][1] as Color).is_equal_approx(orb_frames[2][1] as Color)
+	var tesla_roles_one: Dictionary = {}
+	for value in TURRET_KIT.static_layers(62, 1):
+		var layer := value as Dictionary
+		tesla_roles_one[layer["texture"]] = str(layer.get("kit_role", ""))
+	tesla_probe.level = 1
+	recorder.reset()
+	TURRET_KIT.draw(recorder, tesla_probe, at, 0.0, 0, Color.WHITE)
+	var orb_level_one: Dictionary = _kit_placements_by_role(recorder, tesla_roles_one).get("energy_orb", {})
+	var orb_scale_one := (orb_level_one.get("scale", Vector2.ZERO) as Vector2).x
+	var orb_scale_fifteen := (orb_frames[0][0] as Vector2).x
+	var orb_growth_ratio := orb_scale_one / orb_scale_fifteen if orb_scale_fifteen > 0.0 else 0.0
+	var tesla_geo_fifteen := TURRET_KIT._geometry(TURRET_KIT.entry_for(62, 15))
+	var expected_ratio := (float(tesla_geo_one["scale"]) * 0.82) \
+		/ (float(tesla_geo_fifteen["scale"]) * TURRET_KIT.level_scale({"scale_from": 0.82}, 15))
+	_check("tesla : pulsation déterministe et orbe animée plus petite au niveau 1",
+		same_frames and animated and absf(orb_growth_ratio - expected_ratio) < 0.001,
+		"n1/n15=%.3f (attendu %.3f)" % [orb_growth_ratio, expected_ratio])
+	# Repli : une texture du kit manquante vide les calques du kit et laisse
+	# `HangarAssets._add_gun` poser le composite PNG du palier.
+	var missing_file := "scatter/tier1/turret_energy_core.png"
+	var cached_texture: Texture2D = TURRET_KIT._textures.get(missing_file, null) as Texture2D
+	TURRET_KIT._textures.erase(missing_file)
+	TURRET_KIT._failed[missing_file] = true
+	var blocked_layers := TURRET_KIT.static_layers(61, 3)
+	var fallback_layers: Array = []
+	HangarAssets._add_gun(fallback_layers, catalog.make_module(61, 3))
+	TURRET_KIT._failed.erase(missing_file)
+	if cached_texture != null:
+		TURRET_KIT._textures[missing_file] = cached_texture
+	var restored_layers := TURRET_KIT.static_layers(61, 3)
+	var composite_texture: Texture2D = null
+	for value in fallback_layers:
+		var layer := value as Dictionary
+		if not bool(layer.get("kit", false)) and bool(layer.get("weapon", false)):
+			composite_texture = layer.get("texture", null) as Texture2D
+	# Manifeste absent (index vide) : même repli, sans toucher au disque.
+	var saved_index := TURRET_KIT._index
+	TURRET_KIT._index = {}
+	var no_manifest_layers := TURRET_KIT.static_layers(61, 3)
+	TURRET_KIT._index = saved_index
+	_check("repli : texture ou manifeste absent → calques vides et composite PNG du palier",
+		blocked_layers.is_empty() and no_manifest_layers.is_empty()
+		and fallback_layers.size() == 1 and composite_texture != null
+		and restored_layers.size() == 6,
+		"%d/%d/%d/%d" % [blocked_layers.size(), fallback_layers.size(),
+			restored_layers.size(), no_manifest_layers.size()])
+	# Effets partagés du manifeste : flash de bouche et chargement ancrés sur la
+	# bouche, projectile et explosion centrés ; largeur dense = `game_width`.
+	var effect_keys: Array = []
+	var effects_ok := true
+	var effects_detail := ""
+	for type_id in [60, 61, 62]:
+		for spec in [["muzzle_flash", "muzzle"], ["projectile", "center"],
+				["charge", "muzzle"]]:
+			var key := TURRET_KIT.effect_key(type_id, str(spec[0]))
+			var entry := TURRET_KIT.effect_entry(key)
+			if key.is_empty() or entry.is_empty() \
+					or TURRET_KIT.effect_anchor(key) != str(spec[1]) \
+					or TURRET_KIT.effect_texture(key) == null:
+				effects_ok = false
+				effects_detail = "type %d %s → '%s'" % [type_id, str(spec[0]), key]
+				break
+			effect_keys.append(key)
+		if not effects_ok:
+			break
+	if effects_ok:
+		var explosion_entry := TURRET_KIT.effect_entry("explosion")
+		if TURRET_KIT.effect_key(60, "explosion") != "explosion" \
+				or TURRET_KIT.effect_key(61, "explosion") != "explosion" \
+				or TURRET_KIT.effect_key(62, "explosion") != "explosion" \
+				or explosion_entry.is_empty() \
+				or TURRET_KIT.effect_anchor("explosion") != "center" \
+				or TURRET_KIT.effect_texture("explosion") == null \
+				or not TURRET_KIT.effect_key(15, "muzzle_flash").is_empty():
+			effects_ok = false
+			effects_detail = "explosion ou type hors kit"
+		effect_keys.append("explosion")
+	_check("effets du kit : 10 clés (flash, projectile, chargement ×3 + explosion), ancres du manifeste",
+		effects_ok and effect_keys.size() == 10, effects_detail)
+	var geometry_ok := effects_ok
+	var geometry_detail := ""
+	if geometry_ok:
+		for key_value in effect_keys:
+			var key := str(key_value)
+			var entry := TURRET_KIT.effect_entry(key)
+			var dense: Array = entry.get("dense_rect", [])
+			var canvas: Array = entry.get("canvas", [])
+			var pivot: Array = entry.get("pivot", [])
+			if dense.size() < 3 or canvas.size() < 2 or pivot.size() < 2:
+				geometry_ok = false
+				geometry_detail = "%s : géométrie absente" % key
+				break
+			var expected_scale := float(entry["game_width"]) / float(dense[2])
+			var texture := TURRET_KIT.effect_texture(key)
+			if texture == null \
+					or absf(TURRET_KIT.effect_scale(key) - expected_scale) > 0.0001 \
+					or absf(float(dense[2]) * TURRET_KIT.effect_scale(key) \
+						- float(entry["game_width"])) > 0.001 \
+					or texture.get_size() != Vector2(float(canvas[0]), float(canvas[1])):
+				geometry_ok = false
+				geometry_detail = "%s : échelle %.4f / largeur %.1f" % [key,
+					TURRET_KIT.effect_scale(key), float(dense[2]) * TURRET_KIT.effect_scale(key)]
+				break
+			recorder.reset()
+			var drawn_effect: bool = TURRET_KIT.draw_effect(recorder, key,
+				Vector2(120, 80), 0.6, 1.25, 0.5, Color(1, 1, 1, 1))
+			if not drawn_effect or recorder.placements.size() != 1:
+				geometry_ok = false
+				geometry_detail = "%s : non dessiné" % key
+				break
+			var placement := recorder.placements[0] as Dictionary
+			var pos := placement.get("position", Vector2.ZERO) as Vector2
+			var drawn_scale := placement.get("scale", Vector2.ZERO) as Vector2
+			var mod := placement.get("modulate", Color.WHITE) as Color
+			var rect := placement.get("rect", Rect2()) as Rect2
+			var expected_pivot := Vector2(float(pivot[0]), float(pivot[1]))
+			if not pos.is_equal_approx(Vector2(120, 80)) \
+					or absf(float(placement.get("rotation", 0.0)) - 0.6) > 0.0001 \
+					or not drawn_scale.is_equal_approx(Vector2.ONE * expected_scale * 1.25) \
+					or absf(mod.a - 0.5) > 0.001 or rect.position != -expected_pivot \
+					or rect.size != texture.get_size():
+				geometry_ok = false
+				geometry_detail = "%s : pose %s %s %s" % [key, str(pos),
+					str(drawn_scale), str(mod)]
+				break
+	_check("effets du kit : échelle = game_width / largeur dense, pivot du canevas sur l'ancre",
+		geometry_ok, geometry_detail)
+	# Feu de bouche : flash du kit sur la bouche pour 60/61/62, animation 87
+	# d'origine pour les autres types (et si la texture du kit manque).
+	var muzzle_ok := true
+	var muzzle_detail := ""
+	var muzzle_keys := {60: "rail_muzzle_flash", 61: "scatter_muzzle_flash",
+		62: "tesla_muzzle_flash"}
+	for type_id in [60, 61, 62]:
+		var flash := GameEffect.create_shot_muzzle(int(type_id),
+			Vector2(40, 30), Vector2(43, 31), 0.9, 5, 1)
+		if flash == null or flash.kit_effect != str(muzzle_keys[type_id]) \
+				or not flash.position.is_equal_approx(Vector2(40, 30)) \
+				or flash.texture_id != -1 or not is_equal_approx(flash.rotation, 0.9) \
+				or flash.max_life <= 0.0 or flash.kit_grow <= 0.0:
+			muzzle_ok = false
+			muzzle_detail = "type %d : %s" % [type_id, flash.kit_effect if flash != null else "null"]
+			break
+	if muzzle_ok:
+		var plain := GameEffect.create_shot_muzzle(15, Vector2(40, 30), Vector2(43, 31),
+			0.9, 5, 1)
+		if plain == null or not plain.kit_effect.is_empty() or plain.texture_id != 87 \
+				or not plain.position.is_equal_approx(Vector2(43, 31)):
+			muzzle_ok = false
+			muzzle_detail = "type 15 non kit"
+	if muzzle_ok:
+		var flash_file := str(TURRET_KIT.effect_entry("rail_muzzle_flash").get("file", ""))
+		var saved_flash: Texture2D = TURRET_KIT._textures.get(flash_file, null) as Texture2D
+		TURRET_KIT._textures.erase(flash_file)
+		TURRET_KIT._failed[flash_file] = true
+		var fallback_flash := GameEffect.create_shot_muzzle(60, Vector2(40, 30),
+			Vector2(43, 31), 0.9, 5, 1)
+		TURRET_KIT._failed.erase(flash_file)
+		if saved_flash != null:
+			TURRET_KIT._textures[flash_file] = saved_flash
+		if fallback_flash == null or not fallback_flash.kit_effect.is_empty() \
+				or fallback_flash.texture_id != 87 \
+				or not fallback_flash.position.is_equal_approx(Vector2(43, 31)):
+			muzzle_ok = false
+			muzzle_detail = "repli flash 60"
+	var flash_life := GameEffect.create_shot_muzzle(60, Vector2(40, 30),
+		Vector2(43, 31), 0.0, 5, 0)
+	for _step in range(20):
+		flash_life.update()
+	if muzzle_ok and not flash_life.finished:
+		muzzle_ok = false
+		muzzle_detail = "flash sans fin"
+	if muzzle_ok:
+		# Tir réel par WeaponSystem : les trois familles émettent leur flash
+		# ancré à leur bouche, sans passer par l'écran ni par l'audio.
+		var fire_ctrl := _controller(_catalog_state())
+		fire_ctrl.debug_activate_objective()
+		fire_ctrl.projectiles.clear()
+		fire_ctrl.projectiles.effects.clear()
+		var fire_modules: Array = []
+		for type_id in [60, 61, 62]:
+			fire_modules.append(_module_of_type(fire_ctrl, int(type_id)))
+		for value in fire_modules:
+			var module := value as GameShipModule
+			# Une cible proche par tourelle : les trois modules du démo catalogue
+			# sont éloignés les uns des autres sur la grille.
+			var own_target := CombatTarget.new()
+			own_target.configure("kit-fire-%d" % module.type_id,
+				module.position + Vector2(80, 0), 20.0, 1000)
+			module.gun.target = own_target
+			module.gun.angle = (own_target.position - module.position).angle()
+			module.current_delay = 0
+		fire_ctrl.weapons.update(fire_ctrl.state.time_frames)
+		var flashes_found := 0
+		for value in fire_ctrl.projectiles.effects:
+			var effect := value as GameEffect
+			if effect == null or not effect.kit_effect.ends_with("_muzzle_flash"):
+				continue
+			flashes_found += 1
+			var flash_type := 60 if effect.kit_effect.begins_with("rail") else (61 if effect.kit_effect.begins_with("scatter") else 62)
+			var flash_module := _module_of_type(fire_ctrl, flash_type)
+			if flash_module == null \
+					or not effect.position.is_equal_approx(flash_module.gun.muzzle_position()):
+				muzzle_ok = false
+				muzzle_detail = "%s hors bouche" % effect.kit_effect
+		if muzzle_ok and flashes_found != 3:
+			muzzle_ok = false
+			muzzle_detail = "%d flashs de bouche" % flashes_found
+	_check("feu de bouche : flash du kit ancré bouche pour 60/61/62 au tir réel, animation 87 sinon ou sans kit",
+		muzzle_ok, muzzle_detail)
+	# Explosion : commune aux impacts 60/61/62 (factory + chaîne Tesla réelle) ;
+	# les autres tirs gardent les impacts VFX.
+	var hit_ok := true
+	var hit_detail := ""
+	for owner_type in [60, 61, 62]:
+		var hit := GameEffect.create_weapon_hit(Vector2(70, 60), 4, Vector2.DOWN,
+			int(owner_type))
+		if hit == null or hit.kit_effect != "explosion" \
+				or not hit.position.is_equal_approx(Vector2(70, 60)) \
+				or hit.texture_id != -1 or hit.max_life <= 0.0:
+			hit_ok = false
+			hit_detail = "type %d : %s" % [owner_type, hit.kit_effect if hit != null else "null"]
+			break
+	if hit_ok:
+		var plain_hit := GameEffect.create_weapon_hit(Vector2(70, 60), 4, Vector2.DOWN, 15)
+		if plain_hit == null or not plain_hit.kit_effect.is_empty() \
+				or plain_hit.vfx.is_empty():
+			hit_ok = false
+			hit_detail = "type 15 non kit"
+	if hit_ok:
+		# Tirs réels des trois familles : chaque impact ajoute l'explosion du kit.
+		var hit_ctrl := _controller(_catalog_state())
+		hit_ctrl.debug_activate_objective()
+		var rail_mod := _module_of_type(hit_ctrl, 60)
+		var scatter_mod := _module_of_type(hit_ctrl, 61)
+		var coil := _module_of_type(hit_ctrl, 62)
+		hit_ctrl.projectiles.clear()
+		hit_ctrl.projectiles.effects.clear()
+		var rail_target := CombatTarget.new()
+		rail_target.configure("kit-rail", rail_mod.position + Vector2(80, 0), 10.0, 500)
+		var rail_shot := hit_ctrl.projectiles.spawn_rail_projectile(rail_mod,
+			rail_mod.position + Vector2(28, 0), 0.0, rail_target)
+		for _step in range(14):
+			hit_ctrl.projectiles.update([rail_target], [])
+		var rail_kit := 0
+		for value in hit_ctrl.projectiles.effects:
+			if value is GameEffect and (value as GameEffect).kit_effect == "explosion":
+				rail_kit += 1
+		if hit_ok and (rail_shot == null or rail_target.hp >= 500 or rail_kit < 1):
+			hit_ok = false
+			hit_detail = "rail : pv %d / %d explosions kit" % [rail_target.hp, rail_kit]
+		hit_ctrl.projectiles.clear()
+		hit_ctrl.projectiles.effects.clear()
+		var scatter_target := CombatTarget.new()
+		scatter_target.configure("kit-scatter", scatter_mod.position + Vector2(70, 0),
+			26.0, 500)
+		var volley := hit_ctrl.projectiles.spawn_scatter_volley(scatter_mod,
+			scatter_mod.position + Vector2(28, 0), 0.0, scatter_target)
+		for _step in range(18):
+			hit_ctrl.projectiles.update([scatter_target], [])
+		var scatter_kit := 0
+		for value in hit_ctrl.projectiles.effects:
+			if value is GameEffect and (value as GameEffect).kit_effect == "explosion":
+				scatter_kit += 1
+		if hit_ok and (volley.is_empty() or scatter_target.hp >= 500 or scatter_kit < 1):
+			hit_ok = false
+			hit_detail = "scatter : pv %d / %d explosions kit" % [scatter_target.hp, scatter_kit]
+		hit_ctrl.projectiles.clear()
+		hit_ctrl.projectiles.effects.clear()
+		var arc_target := CombatTarget.new()
+		arc_target.configure("kit-tesla", coil.position + Vector2(60, 0), 10.0, 60)
+		var arc_shot := hit_ctrl.projectiles.spawn_tesla_arc(coil,
+			coil.position, 0.0, arc_target, [arc_target])
+		var arc_kit_count := 0
+		for value in hit_ctrl.projectiles.effects:
+			var effect := value as GameEffect
+			if effect != null and effect.kit_effect == "explosion":
+				arc_kit_count += 1
+		if hit_ok and (arc_shot == null or arc_kit_count != 1):
+			hit_ok = false
+			hit_detail = "tesla : %d explosions kit" % arc_kit_count
+	_check("explosion : impacts réels 60/61/62 (rail, scatter, Tesla) en explosion du kit, VFX sinon",
+		hit_ok, hit_detail)
 	_end()
 
 
@@ -5150,8 +5788,7 @@ func _test_assets() -> void:
 		and (alien_base.get_size() * alien_base_scale).is_equal_approx(
 			Vector2(HangarAssets.ALIEN_BASE_TEXTURE_SIZE)))
 	# Type 30 : le module porte la roquette chargée à l'échelle du module ; le
-	# projectile garde l'image HD complète du niveau (niveaux 1 à 10, puis
-	# niveau 10 au-delà).
+	# projectile garde l'image HD complète du niveau (20 roquettes distinctes).
 	var rocket_module := catalog.make_module(30, 2)
 	var rocket_layers := HangarAssets.module_layers(rocket_module, rocket_module.level)
 	var rocket_module_texture := HangarAssets.rocket_module_art(2)
@@ -5228,7 +5865,7 @@ func _test_assets() -> void:
 	_check("roquette chargée niveau 1 dans le boîtier",
 		supplied_module_texture != null and supplied_projectile_texture != null
 		and supplied_module_texture.get_size() == HangarAssets.rocket_module_source_size(1)
-		and supplied_module_size == Vector2(HangarAssets.rocket_module_width(), 8)
+		and supplied_module_size == Vector2(HangarAssets.rocket_module_width(), 7)
 		and supplied_module_size.x <= housing_size.x
 		and supplied_module_size.y <= housing_size.y
 		and supplied_module_size.x >= housing_size.x * HangarAssets.ROCKET_MODULE_MIN_WIDTH_RATIO
@@ -5242,7 +5879,7 @@ func _test_assets() -> void:
 	var rocket_levels_ok := true
 	var rocket_levels_report := ""
 	var rocket_composition_ok := true
-	for level in range(1, 11):
+	for level in range(1, 21):
 		var module_texture := HangarAssets.rocket_module_art(level)
 		var module_size := HangarAssets.rocket_module_size(level)
 		var full_texture := HangarAssets.rocket_art(level, false)
@@ -5277,14 +5914,14 @@ func _test_assets() -> void:
 			rocket_composition_ok = false
 			rocket_levels_report += "composition %d:%d (%d arme, %d roquette) " % [
 				level, level_layers.size(), level_weapons, level_rockets]
-	_check("roquettes de module tenues dans le boîtier aux niveaux 1 à 10",
+	_check("roquettes de module tenues dans le boîtier aux niveaux 1 à 20",
 		rocket_levels_ok, rocket_levels_report)
-	_check("base + boîtier-tourelle + roquette + PV aux niveaux 1 à 10",
+	_check("base + boîtier-tourelle + roquette + PV aux niveaux 1 à 20",
 		rocket_composition_ok, rocket_levels_report)
 	var rocket_hd_ok := true
 	var rocket_hd_report := ""
 	var rocket_hd_hashes: Dictionary = {}
-	for level in range(1, 11):
+	for level in range(1, 21):
 		var hd_texture := HangarAssets.rocket_module_art(level)
 		if hd_texture == null or hd_texture.get_width() <= 64:
 			rocket_hd_ok = false
@@ -5296,12 +5933,12 @@ func _test_assets() -> void:
 			rocket_hd_ok = false
 			rocket_hd_report += "%d=identique(%d) " % [level, rocket_hd_hashes[image_hash]]
 		rocket_hd_hashes[image_hash] = level
-	_check("roquettes HD fournies pour les niveaux 1 à 10", rocket_hd_ok,
+	_check("roquettes HD fournies pour les niveaux 1 à 20", rocket_hd_ok,
 		rocket_hd_report)
 	var rocket_base_hd_ok := true
 	var rocket_base_hd_report := ""
 	var rocket_base_hashes: Dictionary = {}
-	for level in range(1, 11):
+	for level in range(1, 21):
 		var rocket_base_tex := HangarAssets.rocket_base_art(level)
 		if rocket_base_tex == null or rocket_base_tex.get_size() != housing_size:
 			rocket_base_hd_ok = false
@@ -5313,25 +5950,25 @@ func _test_assets() -> void:
 			rocket_base_hd_ok = false
 			rocket_base_hd_report += "%d=identique(%d) " % [level, rocket_base_hashes[rocket_base_hash]]
 		rocket_base_hashes[rocket_base_hash] = level
-	_check("boîtiers de roquette HD distincts aux niveaux 1 à 10", rocket_base_hd_ok,
+	_check("boîtiers de roquette HD distincts aux niveaux 1 à 20", rocket_base_hd_ok,
 		rocket_base_hd_report)
-	var base_clamped := HangarAssets.rocket_base_art(11)
-	var base_level10 := HangarAssets.rocket_base_art(10)
-	_check("boîtier de roquette des niveaux 11 à 20 : niveau 10 réutilisé",
-		base_clamped != null and base_level10 != null
-		and base_clamped.get_image().get_data() == base_level10.get_image().get_data())
-	var rocket_clamped := HangarAssets.rocket_art(11, false)
-	var rocket_level10 := HangarAssets.rocket_art(10, false)
-	_check("roquette HD des niveaux 11 à 20 : niveau 10 réutilisé",
-		rocket_clamped != null and rocket_level10 != null
-		and rocket_clamped.get_image().get_data() == rocket_level10.get_image().get_data())
+	var base_clamped := HangarAssets.rocket_base_art(21)
+	var base_level20 := HangarAssets.rocket_base_art(20)
+	_check("boîtier de roquette au-delà du niveau 20 : niveau 20 réutilisé",
+		base_clamped != null and base_level20 != null
+		and base_clamped.get_image().get_data() == base_level20.get_image().get_data())
+	var rocket_clamped := HangarAssets.rocket_art(21, false)
+	var rocket_level20 := HangarAssets.rocket_art(20, false)
+	_check("roquette HD au-delà du niveau 20 : niveau 20 réutilisé",
+		rocket_clamped != null and rocket_level20 != null
+		and rocket_clamped.get_image().get_data() == rocket_level20.get_image().get_data())
 	var rocket_flame := HangarAssets.rocket_flame_art()
-	_check("flamme HD des roquettes niveaux 2 à 10",
-		rocket_flame != null and rocket_flame.get_width() > 64
+	_check("flamme HD des roquettes niveaux 2 à 20",
+		rocket_flame != null and rocket_flame.get_size() == Vector2(512, 256)
 		and not HangarAssets.rocket_has_flame(1)
 		and HangarAssets.rocket_has_flame(2)
 		and HangarAssets.rocket_has_flame(10)
-		and HangarAssets.rocket_has_flame(11),
+		and HangarAssets.rocket_has_flame(20),
 		"%s" % (rocket_flame.get_size() if rocket_flame != null else "aucune"))
 	var flame_visual_ok := false
 	var flame_visual_report := "aucune"
@@ -5359,7 +5996,7 @@ func _test_assets() -> void:
 	_check("flamme HD bleue avec cœur clair", flame_visual_ok, flame_visual_report)
 	var rocket_visual_ok := true
 	var rocket_visual_report := ""
-	for level in range(1, 11):
+	for level in range(1, 21):
 		var rocket_visual_texture := HangarAssets.rocket_module_art(level)
 		if rocket_visual_texture == null:
 			rocket_visual_ok = false
@@ -5372,171 +6009,177 @@ func _test_assets() -> void:
 			rocket_visual_ok = false
 			rocket_visual_report += "%d:vide " % level
 			continue
-		var rocket_corners_clear: bool = rocket_visual_image.get_pixel(0, 0).a == 0.0 \
+		var corners_clear: bool = rocket_visual_image.get_pixel(0, 0).a == 0.0 \
 			and rocket_visual_image.get_pixel(rocket_visual_width - 1, 0).a == 0.0 \
 			and rocket_visual_image.get_pixel(0, rocket_visual_height - 1).a == 0.0 \
 			and rocket_visual_image.get_pixel(rocket_visual_width - 1, rocket_visual_height - 1).a == 0.0
-		var right_opaque := 0
-		var right_green := 0
+		var silhouette_ok: bool = rocket_visual_width >= 860 and rocket_visual_width <= 990 \
+			and rocket_visual_height >= 180 and rocket_visual_height <= 340
 		var center_opaque := 0
 		var center_red := 0
-		var blue_residual := 0
-		for y in range(0, rocket_visual_height, 3):
-			for x in range(0, rocket_visual_width, 3):
-				var rocket_color := rocket_visual_image.get_pixel(x, y)
-				if rocket_color.a <= 0.5:
+		var nose_opaque := 0
+		var nose_red := 0
+		for y in range(0, rocket_visual_height, 2):
+			for x in range(0, rocket_visual_width, 2):
+				var c := rocket_visual_image.get_pixel(x, y)
+				if c.a <= 0.5:
 					continue
-				if rocket_color.b > rocket_color.r + 0.157 and rocket_color.b > rocket_color.g + 0.157:
-					blue_residual += 1
-				if x >= int(rocket_visual_width * 0.85):
-					right_opaque += 1
-					if rocket_color.g > rocket_color.r + 0.08 and rocket_color.g > rocket_color.b + 0.08:
-						right_green += 1
-				if x >= int(rocket_visual_width * 0.3) and x < int(rocket_visual_width * 0.7):
+				var fx := float(x) / float(rocket_visual_width)
+				var fy := absf(float(y) - float(rocket_visual_height) * 0.5)
+				var is_red: bool = c.r > c.g + 0.12 and c.r > c.b + 0.12 and c.r > 0.35
+				if fx >= 0.30 and fx <= 0.68 and fy <= float(rocket_visual_height) * 0.22:
 					center_opaque += 1
-					if rocket_color.r > rocket_color.g + 0.157 and rocket_color.r > rocket_color.b + 0.157:
+					if is_red:
 						center_red += 1
-		var right_green_ratio := float(right_green) / float(maxi(1, right_opaque))
-		var center_red_ratio := float(center_red) / float(maxi(1, center_opaque))
-		if not rocket_corners_clear or blue_residual > 0 \
-				or right_green_ratio < 0.4 or center_red_ratio < 0.5:
+				if fx >= 0.58 and fx <= 0.82 and fy <= float(rocket_visual_height) * 0.30:
+					nose_opaque += 1
+					if is_red:
+						nose_red += 1
+		var rocket_palette := _rocket_hd_palette_counts(rocket_visual_image,
+			Rect2i(0, 0, rocket_visual_width, rocket_visual_height), 2)
+		var safe_total := float(maxi(1, int(rocket_palette["total"])))
+		var red_center_ratio := float(center_red) / float(maxi(1, center_opaque))
+		var red_nose_ratio := float(nose_red) / float(maxi(1, nose_opaque))
+		var orange_ratio := float(rocket_palette["orange"]) / safe_total
+		var cyan_ratio := float(rocket_palette["cyan"]) / safe_total
+		var gold_ratio := float(rocket_palette["gold"]) / safe_total
+		var steel_ratio := float(rocket_palette["steel"]) / safe_total
+		var palette_ok := false
+		if level <= 7:
+			palette_ok = orange_ratio >= 0.08 and cyan_ratio <= 0.01 and gold_ratio <= 0.02
+		elif level <= 14:
+			palette_ok = cyan_ratio >= 0.045 and gold_ratio <= 0.03 and orange_ratio <= 0.07
+		else:
+			palette_ok = gold_ratio >= 0.045 and cyan_ratio >= 0.025 \
+				and orange_ratio <= 0.06 and steel_ratio >= 0.22
+		if not corners_clear or not silhouette_ok or not palette_ok \
+				or red_center_ratio < 0.24 or red_nose_ratio < 0.30 or steel_ratio < 0.14:
 			rocket_visual_ok = false
-			rocket_visual_report += "%d:coins=%s bleu=%d vert=%.2f rouge=%.2f " % [
-				level, rocket_corners_clear, blue_residual, right_green_ratio, center_red_ratio]
-	_check("roquettes HD : nez vert à droite, corps rouge, fond transparent",
+			rocket_visual_report += "%d:coins=%s taille=%dx%d rouge=%.2f/%.2f orange=%.3f cyan=%.3f or=%.3f acier=%.3f " % [
+				level, corners_clear, rocket_visual_width, rocket_visual_height,
+				red_center_ratio, red_nose_ratio, orange_ratio, cyan_ratio,
+				gold_ratio, steel_ratio]
+	_check("roquettes HD 1 à 20 : ogive rouge, paliers orange/cyan/or, contours bleu nuit, coins vides",
 		rocket_visual_ok, rocket_visual_report)
+	var rocket_source_ok := true
+	var rocket_source_report := ""
+	var rocket_raw_hashes: Dictionary = {}
+	for level in range(1, 21):
+		var raw_rocket := HangarAssets._override_image(
+			HangarAssets.ROCKET_LEVEL_PATH % level, false, false)
+		if raw_rocket == null or raw_rocket.get_size() != Vector2i(1024, 1024):
+			rocket_source_ok = false
+			rocket_source_report += "%d:source " % level
+			continue
+		var raw_used := raw_rocket.get_used_rect()
+		var raw_clear: bool = raw_rocket.get_pixel(0, 0).a == 0.0 \
+			and raw_rocket.get_pixel(1023, 0).a == 0.0 \
+			and raw_rocket.get_pixel(0, 1023).a == 0.0 \
+			and raw_rocket.get_pixel(1023, 1023).a == 0.0
+		var raw_margin: bool = raw_used.position.x >= 20 and raw_used.position.y >= 20 \
+			and raw_used.end.x <= 1004 and raw_used.end.y <= 1004
+		var raw_hash := hash(raw_rocket.get_data())
+		if not raw_clear or not raw_margin or rocket_raw_hashes.has(raw_hash):
+			rocket_source_ok = false
+			rocket_source_report += "%d:coins=%s marge=%s doublon=%s " % [
+				level, raw_clear, raw_margin, rocket_raw_hashes.has(raw_hash)]
+		rocket_raw_hashes[raw_hash] = level
+	_check("sources roquettes 1024 × 1024 : 20 images uniques, coins vides, aucune coupe",
+		rocket_source_ok, rocket_source_report)
 	var base_visual_ok := true
 	var base_visual_report := ""
-	var base_reference_alpha := PackedByteArray()
-	for level in range(1, 11):
+	for level in range(1, 21):
 		var visual_base_tex := HangarAssets.rocket_base_art(level)
-		if visual_base_tex == null:
+		if visual_base_tex == null or visual_base_tex.get_size() != housing_size:
 			base_visual_ok = false
-			base_visual_report += "%d:nul " % level
+			base_visual_report += "%d:taille " % level
 			continue
 		var base_visual_image := visual_base_tex.get_image()
 		base_visual_image.convert(Image.FORMAT_RGBA8)
-		var base_visual_width := base_visual_image.get_width()
-		var base_visual_height := base_visual_image.get_height()
-		var base_corners_clear: bool = base_visual_image.get_pixel(0, 0).a <= 0.1 \
-			and base_visual_image.get_pixel(base_visual_width - 1, 0).a <= 0.1 \
-			and base_visual_image.get_pixel(0, base_visual_height - 1).a <= 0.1 \
-			and base_visual_image.get_pixel(base_visual_width - 1, base_visual_height - 1).a <= 0.1
-		var base_green_pixels := 0
-		var base_gold_pixels := 0
-		var base_data := base_visual_image.get_data()
-		var base_alpha := PackedByteArray()
-		base_alpha.resize(base_visual_width * base_visual_height)
-		for index in range(base_alpha.size()):
-			base_alpha[index] = base_data[index * 4 + 3]
-		for y in range(base_visual_height):
-			for x in range(base_visual_width):
-				var base_color := base_visual_image.get_pixel(x, y)
-				if base_color.a <= 0.5:
-					continue
-				if base_color.g > base_color.r + 0.098 and base_color.g > base_color.b + 0.098:
-					base_green_pixels += 1
-				if base_color.r > 0.706 and base_color.g > 0.51 and base_color.b < 0.47 \
-						and base_color.r > base_color.b + 0.314:
-					base_gold_pixels += 1
-		var silhouette_same := true
-		if level == 1:
-			base_reference_alpha = base_alpha
-		elif base_alpha != base_reference_alpha:
-			silhouette_same = false
-		var expected_green := level >= 2 and level < 10
-		var expected_gold := level >= 10
-		if not base_corners_clear or not silhouette_same \
-				or (base_green_pixels > 0) != expected_green \
-				or (base_gold_pixels > 0) != expected_gold:
+		var bw := base_visual_image.get_width()
+		var bh := base_visual_image.get_height()
+		var corners_clear: bool = base_visual_image.get_pixel(0, 0).a <= 0.1 \
+			and base_visual_image.get_pixel(bw - 1, 0).a <= 0.1 \
+			and base_visual_image.get_pixel(0, bh - 1).a <= 0.1 \
+			and base_visual_image.get_pixel(bw - 1, bh - 1).a <= 0.1
+		var bed := base_visual_image.get_pixel(16, 15)
+		var bed_ok: bool = bed.a > 0.9 and bed.r < 0.20 and bed.g < 0.30 \
+			and bed.b < 0.40 and bed.b > bed.r
+		var rail := base_visual_image.get_pixel(16, 2)
+		var rail_ok: bool = rail.a > 0.9 and rail.b > rail.r + 0.03 \
+			and rail.b > rail.g and rail.r + rail.g + rail.b > 0.6
+		var raw_base := HangarAssets._override_image(
+			HangarAssets.ROCKET_BASE_OVERRIDE_PATH if level == 1 \
+			else HangarAssets.ROCKET_BASE_LEVEL_PATH % level, false, false)
+		var raw_ok := raw_base != null and raw_base.get_size() == Vector2i(1024, 1024)
+		var raw_clear := false
+		var raw_ratio_ok := false
+		var palette_ok := false
+		if raw_ok:
+			var raw_used := raw_base.get_used_rect()
+			raw_clear = raw_base.get_pixel(0, 0).a == 0.0 \
+				and raw_base.get_pixel(1023, 0).a == 0.0 \
+				and raw_base.get_pixel(0, 1023).a == 0.0 \
+				and raw_base.get_pixel(1023, 1023).a == 0.0 \
+				and raw_used.position.x >= 20 and raw_used.position.y >= 20 \
+				and raw_used.end.x <= 1004 and raw_used.end.y <= 1004
+			var raw_ratio := float(raw_used.size.y) / float(maxi(1, raw_used.size.x))
+			raw_ratio_ok = raw_ratio >= 0.90 and raw_ratio <= 0.96
+			var base_palette := _rocket_hd_palette_counts(raw_base, raw_used, 4)
+			var total := float(maxi(1, int(base_palette["total"])))
+			var orange_ratio := float(base_palette["orange"]) / total
+			var cyan_ratio := float(base_palette["cyan"]) / total
+			var gold_ratio := float(base_palette["gold"]) / total
+			var steel_ratio := float(base_palette["steel"]) / total
+			if level <= 7:
+				palette_ok = orange_ratio >= 0.04 and cyan_ratio <= 0.001 \
+					and gold_ratio <= 0.005 and steel_ratio >= 0.50
+			elif level <= 14:
+				palette_ok = cyan_ratio >= 0.04 and orange_ratio <= 0.001 \
+					and gold_ratio <= 0.005 and steel_ratio >= 0.50
+			else:
+				palette_ok = gold_ratio >= 0.025 and cyan_ratio >= 0.005 \
+					and orange_ratio <= 0.01 and steel_ratio >= 0.50
+			if not palette_ok:
+				base_visual_report += "%d:orange=%.3f cyan=%.3f or=%.3f acier=%.3f " % [
+					level, orange_ratio, cyan_ratio, gold_ratio, steel_ratio]
+		if not corners_clear or not bed_ok or not rail_ok or not raw_ok \
+				or not raw_clear or not raw_ratio_ok or not palette_ok:
 			base_visual_ok = false
-			base_visual_report += "%d:coins=%s pince=%s vert=%d or=%d " % [
-				level, base_corners_clear, silhouette_same, base_green_pixels, base_gold_pixels]
-	# Vérifie aussi les PNG source 1024 × 1024 : hors du liseré (et de son
-	# contour d'un pixel), chaque boîtier 2 à 10 est identique au niveau 1,
-	# sans plaque ni évent, et son alpha est le même partout.
-	var base_source_ok := true
-	var base_source_report := ""
-	var base_source_image := Image.load_from_file(ProjectSettings.globalize_path(
-		HangarAssets.ROCKET_BASE_OVERRIDE_PATH))
-	var base2_source_image := Image.load_from_file(ProjectSettings.globalize_path(
-		HangarAssets.ROCKET_BASE_LEVEL_PATH % 2))
-	if base_source_image == null or base_source_image.is_empty() \
-			or base2_source_image == null or base2_source_image.is_empty():
-		base_source_ok = false
-		base_source_report = "source absente "
-	else:
-		base_source_image.convert(Image.FORMAT_RGBA8)
-		base2_source_image.convert(Image.FORMAT_RGBA8)
-		var source_width := base_source_image.get_width()
-		var source_height := base_source_image.get_height()
-		var base_source_data := base_source_image.get_data()
-		var base2_source_data := base2_source_image.get_data()
-		var rim_mask := PackedByteArray()
-		rim_mask.resize(source_width * source_height)
-		for y in range(1, source_height - 1):
-			for x in range(1, source_width - 1):
-				var source_offset := (y * source_width + x) * 4
-				if base2_source_data[source_offset + 3] > 128 \
-						and base2_source_data[source_offset + 1] > base2_source_data[source_offset] + 25 \
-						and base2_source_data[source_offset + 1] > base2_source_data[source_offset + 2] + 25:
-					for dy in range(-1, 2):
-						for dx in range(-1, 2):
-							rim_mask[(y + dy) * source_width + x + dx] = 1
-		var rim_pixels: Array[int] = []
-		for index in range(rim_mask.size()):
-			if rim_mask[index] == 1:
-				rim_pixels.append(index)
-		for level in range(2, 11):
-			var level_source := Image.load_from_file(ProjectSettings.globalize_path(
-				HangarAssets.ROCKET_BASE_LEVEL_PATH % level))
-			if level_source == null or level_source.is_empty() \
-					or level_source.get_size() != base_source_image.get_size():
-				base_source_ok = false
-				base_source_report += "%d:source " % level
-				continue
-			level_source.convert(Image.FORMAT_RGBA8)
-			var level_data := level_source.get_data()
-			var masked_data := level_data.duplicate()
-			var alpha_same := true
-			for pixel_index in rim_pixels:
-				var rim_offset := pixel_index * 4
-				if level_data[rim_offset + 3] != base_source_data[rim_offset + 3]:
-					alpha_same = false
-				masked_data[rim_offset] = base_source_data[rim_offset]
-				masked_data[rim_offset + 1] = base_source_data[rim_offset + 1]
-				masked_data[rim_offset + 2] = base_source_data[rim_offset + 2]
-				masked_data[rim_offset + 3] = base_source_data[rim_offset + 3]
-			if not alpha_same or masked_data != base_source_data:
-				base_source_ok = false
-				base_source_report += "%d:hors-liseré " % level
-	if not base_source_ok:
-		base_visual_ok = false
-		base_visual_report += base_source_report
-	_check("boîtiers HD : même silhouette de pince que le niveau 1, liseré vert aux niveaux 2 à 9, or au niveau 10",
+			base_visual_report += "%d:coins=%s lit=%s rail=%s brut=%s marge=%s ratio=%s " % [
+				level, corners_clear, bed_ok, rail_ok, raw_ok, raw_clear, raw_ratio_ok]
+	_check("boîtiers HD 1 à 20 : berceau à rails, canal sombre, paliers orange/cyan/or, sources 1024 × 1024",
 		base_visual_ok, base_visual_report)
-	# Positions mesurées sur les PNG HD recadrés (pixels source depuis le bord
-	# gauche) : la table fixe évite une analyse d'image au premier tir.
-	var expected_tail_anchors := [3.0, 23.0, 7.0, 5.0, 3.0, 62.0, 45.0, 52.0, 35.0, 6.0]
-	var tail_anchor_ok := true
+	# Chaque ancre de la table est confrontée au PNG source : première colonne
+	# contenant un pixel opaque (alpha > 0,5) dans la boîte recadrée. La table
+	# reste fixe au premier tir, mais un écart avec l'image fait échouer le test.
+	var tail_anchor_ok := HangarAssets.ROCKET_TAIL_ANCHORS.size() == 20
 	var tail_anchor_report := ""
-	for level in range(1, 11):
+	for level in range(1, 21):
 		var tail_anchor := HangarAssets.rocket_tail_anchor(level)
-		var tail_source_width := HangarAssets.rocket_module_source_size(level).x
-		if not is_equal_approx(tail_anchor, expected_tail_anchors[level - 1]) \
-				or tail_anchor < 0.0 or tail_anchor >= tail_source_width * 0.25:
+		var anchor_source := HangarAssets._override_image(
+			HangarAssets.ROCKET_LEVEL_PATH % level, false, false)
+		var measured_anchor := -1
+		if anchor_source != null:
+			var anchor_used := anchor_source.get_used_rect()
+			for x in range(anchor_used.position.x, anchor_used.end.x):
+				var column_opaque := false
+				for y in range(anchor_used.position.y, anchor_used.end.y):
+					if anchor_source.get_pixel(x, y).a > 0.5:
+						column_opaque = true
+						break
+				if column_opaque:
+					measured_anchor = x - anchor_used.position.x
+					break
+		if measured_anchor < 0 or not is_equal_approx(tail_anchor, float(measured_anchor)) \
+				or not is_equal_approx(tail_anchor, 3.0):
 			tail_anchor_ok = false
-			tail_anchor_report += "%d:%.1f " % [level, tail_anchor]
-	_check("ancrage de flamme sur la tuyère réelle", tail_anchor_ok,
+			tail_anchor_report += "%d:table=%.1f mesure=%d " % [level, tail_anchor, measured_anchor]
+	_check("ancrage de flamme sur la tuyère réelle (20 niveaux)", tail_anchor_ok,
 		tail_anchor_report)
-	var spiky_anchor_ok := true
-	for level in [6, 7, 8, 9]:
-		if HangarAssets.rocket_tail_anchor(level) < 20.0:
-			spiky_anchor_ok = false
-	_check("tuyère distincte des pointes arrière (niveaux 6 à 9)", spiky_anchor_ok,
-		"n6=%.1f n7=%.1f n8=%.1f n9=%.1f" % [
-			HangarAssets.rocket_tail_anchor(6), HangarAssets.rocket_tail_anchor(7),
-			HangarAssets.rocket_tail_anchor(8), HangarAssets.rocket_tail_anchor(9)])
+	_check("ancrage de flamme borné au niveau 20",
+		is_equal_approx(HangarAssets.rocket_tail_anchor(21),
+			HangarAssets.rocket_tail_anchor(20)))
 	var static_rocket := HangarAssets.texture(50, (2 - 1) * 2)
 	_check("roquette détachée de la texture fixe", static_rocket != null
 		and rocket_module_texture != null
@@ -5632,11 +6275,11 @@ func _test_assets() -> void:
 				laser_bounds.end.x])
 	# La roquette suit la même règle de mise à l'échelle (`body` en 31,16).
 	var rockets := 0
-	for level in [1, 5, 11]:
+	for level in [1, 5, 11, 20]:
 		var rocket_texture := HangarAssets.rocket_art(level, false)
 		if rocket_texture != null and rocket_texture.get_width() > 64:
 			rockets += 1
-	_check("roquettes HD aux niveaux 1/5/11", rockets == 3, str(rockets))
+	_check("roquettes HD aux niveaux 1/5/11/20", rockets == 4, str(rockets))
 	var game_font := HangarAssets.font()
 	## `HangarAssets.font()` retombe sur la police système si l'import manque :
 	## vérifier la ressource réelle, sinon le test des accents passerait à tort.
@@ -6715,6 +7358,28 @@ func _test_rifle_hd_levels() -> void:
 			is_equal_approx(runtime.gun.shoot_point, muzzle),
 			"%.2f / %.2f" % [runtime.gun.shoot_point, muzzle])
 	_end()
+
+
+func _rocket_hd_palette_counts(image: Image, region: Rect2i, step: int) -> Dictionary:
+	## Compte les pixels des palettes du kit lance-roquettes dans une région.
+	## Orange et or sont disjoints (écart rouge-vert < 0,25 pour l'or) : l'or
+	## n'est jamais compté comme orange, et inversement.
+	var counts := {"total": 0, "orange": 0, "cyan": 0, "gold": 0, "steel": 0}
+	for y in range(region.position.y, region.end.y, step):
+		for x in range(region.position.x, region.end.x, step):
+			var c := image.get_pixel(x, y)
+			if c.a <= 0.5:
+				continue
+			counts["total"] = int(counts["total"]) + 1
+			if c.r > 0.70 and c.g > 0.30 and c.g < 0.78 and c.b < 0.45 and c.r - c.g >= 0.25:
+				counts["orange"] = int(counts["orange"]) + 1
+			if c.g > c.r + 0.22 and c.b > c.r + 0.25 and c.b > 0.55:
+				counts["cyan"] = int(counts["cyan"]) + 1
+			if c.r > 0.55 and c.g > 0.38 and c.b < 0.58 and c.r - c.g >= 0.08 and c.r - c.g < 0.25:
+				counts["gold"] = int(counts["gold"]) + 1
+			if c.b > c.r + 0.08 and c.b > c.g + 0.02 and c.b > 0.15 and c.b < 0.80:
+				counts["steel"] = int(counts["steel"]) + 1
+	return counts
 
 
 func _check_hd_turret_model(level: int, pivot_x: float, expected_used: Rect2,

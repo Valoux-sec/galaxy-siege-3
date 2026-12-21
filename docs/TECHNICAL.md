@@ -1,7 +1,7 @@
 # Documentation technique — Galaxy Siege 3
 
 Version `0.10.0-step10`, Godot 4.7.2.stable — documentation mise à jour le
-20 décembre 2026.
+21 décembre 2026.
 
 ## 1. Architecture
 
@@ -154,35 +154,71 @@ contrôle `--verify-game` vérifie le chemin des 9 PNG, la bouche, la largeur et
 la hauteur visible (22 à 34 px).
 
 Pour l'animation 2D, `tools/build_turret_kit.py` dérive de ces 9 PNG un kit de
-calques séparés dans `assets/sprites/turrets/` (51 calques : 9 statiques `A`,
-21 animables `B`, 21 effets `C`, plus 10 effets partagés et `manifest.json`) :
-`turret_base.png` (socle statique), `turret_cannon.png` (orientation, recul),
-`turret_energy_core*.png`, `turret_beam.png`, `turret_muzzle_glow*.png`,
-`turret_vent_glow_barrel*.png`, `turret_energy_orb.png`, `turret_lightning.png`,
-effets `turret_muzzle_flash.png`, `turret_projectile.png`, `turret_charge.png`
-et `turret_explosion.png`. Tous partagent le canevas source et s'assemblent à
+calques séparés dans `assets/sprites/turrets/` (57 calques : 9 statiques `A`,
+27 animables `B`, 21 effets `C`, plus 10 effets partagés et `manifest.json`) :
+`turret_base.png` (socle statique), `turret_cannon.png` (Railgun et Tesla :
+orientation, recul) ou `turret_cannon_barrel1..N.png` (Scatter : un calque par
+canon, 2 à 4), `turret_energy_core*.png`, `turret_beam.png`,
+`turret_muzzle_glow*.png`, `turret_vent_glow_barrel*.png`,
+`turret_energy_orb.png`, `turret_lightning.png`, effets
+`turret_muzzle_flash.png`, `turret_projectile.png`, `turret_charge.png` et
+`turret_explosion.png`. Tous partagent le canevas source et s'assemblent à
 (0, 0) par `z` croissant pour redonner le PNG source au pixel près ; pivots,
-catégories et géométrie de jeu sont dans le manifeste. Documentation :
-`docs/TURRET-KIT.md` ; planche : `docs/renders/turrets/parts-sheet.png`. Le kit
-n'est pas encore chargé par les écrans du jeu.
+catégories et géométrie de jeu sont dans le manifeste (version 2).
 
-Les roquettes (type 30) ont leur PNG HD aux niveaux 1 à 10
-(`assets/sprites/roquette_niveau1.png` à `roquette_niveau10.png`), chargé par
-`HangarAssets.rocket_art()` ; les niveaux 11 à 20 réutilisent le niveau 10,
-comme les dix trames de l'original. Le boîtier `module_roquette` suit le
-niveau : `roquette_base.png` au niveau 1, `roquette_base2.png` à
-`roquette_base10.png` aux niveaux 2 à 10 (même silhouette de pince que le
-niveau 1, liseré vert aux niveaux 2 à 9, liseré or au niveau 10, sans plaques
-ni évents), niveau 10 réutilisé au-delà, chargé par
-`HangarAssets.rocket_base_art(level)`. La roquette chargée sur le module est
-réduite à 30 px de long (30 × 8 à 30 × 9) dans un boîtier de 32 × 30 px
-(10 px de marge de chaque côté), soit 30/32 de sa longueur : elle reste bien
-visible entre les pinces sans les dépasser (l'original utilisait 20/24,
-`Module_rock` 20 px sur `ModuleT_rocket` 24 px). La flamme des niveaux 2 à 10
-est un calque HD séparé
-(`assets/sprites/roquette_flamme.png`), dessiné derrière le projectile par
-`GameView` et ancré sur la tuyère réelle (`rocket_tail_anchor()`) ; le niveau
-1 fourni n'en a pas.
+La progression des niveaux 1 à 20 est portée par le manifeste
+(`progression.unlocks`, `progression.growth`) : les paliers de coque restent
+1-7 / 8-14 / 15-20 ; les pièces secondaires n'apparaissent qu'à partir de leur
+`min_level` (Railgun : `energy_core_rear` à 11 puis `energy_core_left` à 19,
+l'optique avant `energy_core_front` arrivant avec la coque tier 3 au niveau
+15 ; Scatter : `cannon_barrel2` et `vent_glow_barrel2` à 11, `cannon_barrel4` et `muzzle_glow_barrel4` à 19, soit 4 canons seulement aux
+niveaux 19-20) et les calques énergétiques grandissent linéairement de
+`scale_from` (niveau 1) à 1,0 (niveau 20) : Railgun noyaux 0,90 et `beam` 0,94 ;
+Scatter foyer 0,86 et lueurs 0,92 ; Tesla noyau 0,90, orbe 0,82 et éclairs 0,88.
+Le kit est branché dans le jeu par `scripts/game/turret_kit.gd` : calques
+statiques ajoutés aux modules par `HangarAssets._add_gun`, dessin animé unique
+dans `GameView._draw_module` et `_draw_support_wings` (rotation de visée ou
+d'orientation, recul sur les canons et effets, pulsation déterministe depuis
+`time_frames` et `module.cell`, `kick` de recul sur les lueurs, `beam`, orbe et
+éclairs) ; le lab compte 1 298 couches. `TURRET_KIT._visible_layers` filtre
+`min_level` et trie par `z` croissant (stable) pour les écrans comme pour le
+jeu : foyer Scatter avant les canons et le socle, orbe Tesla avant les
+éclairs. Repli conservé : si le manifeste ou une
+texture manque, l'ancien composite `<famille>_tier<N>.png` est utilisé.
+Les dix effets partagés du manifeste (flash, projectile et chargement par
+famille, explosion commune) sont utilisés pour les tirs 60/61/62 avec leurs
+ancres (`muzzle` / `center`) et largeurs `game_width` : `draw_effect` applique
+l'échelle `game_width / dense_rect[2]` et place le pivot du canevas sur
+l'ancre ; `GameEffect.create_shot_muzzle` et `create_weapon_hit` créent le
+flash de bouche et l'explosion d'impact du kit (repli animation 87 et VFX),
+`GameView._draw_projectiles` dessine les projectiles du kit (orbe Tesla
+avançant sur l'éclair) et `GameView._draw_turret_charges` l'anneau de
+chargement à la bouche pendant la moitié du cooldown précédant le tir
+(4 à 16 frames).
+`assets/sprites/turrets/manifest.json` est inclus dans les cinq presets
+d'export. Documentation : `docs/TURRET-KIT.md` ; planche :
+`docs/renders/turrets/parts-sheet.png`.
+
+Les roquettes (type 30) ont **20 PNG HD distincts**, un par niveau
+(`assets/sprites/roquette_niveau1.png` à `roquette_niveau20.png`), chargés par
+`HangarAssets.rocket_art()` (le niveau 20 est réutilisé au-delà). Le boîtier
+`module_roquette` est un **berceau blindé à rails** décliné en 20 variantes :
+`roquette_base.png` au niveau 1, `roquette_base2.png` à `roquette_base20.png`
+aux niveaux 2 à 20, chargé par `HangarAssets.rocket_base_art(level)`. Les deux
+familles suivent trois paliers de couleur — orange (niveaux 1 à 7), cyan/acier
+(niveaux 8 à 14), or/cyan (niveaux 15 à 20) — et une progression continue de
+pièces (ailerons, canards, ceintures, plaques, tuyères, boosters, fentes,
+cellules, pips de palier, mâchoires). La roquette chargée sur le module est
+réduite à 30 px de long (30 × 7 à 30 × 10) dans le canal d'un boîtier de
+32 × 30 px (10 px de marge de chaque côté), soit 30/32 de sa longueur : elle
+reste visible entre les rails sans les dépasser (l'original utilisait 20/24,
+`Module_rock` 20 px sur `ModuleT_rocket` 24 px). La flamme plasma des niveaux
+2 à 20 est un calque HD séparé (`assets/sprites/roquette_flamme.png`,
+512 × 256), dessiné derrière le projectile par `GameView` et ancré sur la
+tuyère réelle (`rocket_tail_anchor()`, 3 px source depuis le bord gauche
+recadré pour les 20 niveaux) ; le niveau 1 n'en a pas. Générateur reproductible :
+`tools/build_rocket_launcher_kit.py` ; planches et manifeste dans
+`docs/renders/rockets/` ; documentation : `docs/ROCKET-LAUNCHER-KIT.md`.
 
 La couleur du tir suit celle de la tourelle (`GameShipModule.shot_frame_for`) :
 Laser 1-5 rouge (trame 0 de `Bullet_1`), Laser 6-20 bleu (feu de bouche bleu
@@ -632,7 +668,7 @@ réécrire l'historique.
   achetable. Tests : `--verify-ship` 310,
   `--verify-farm` 189, `--verify-progress` 370, `--verify-screens` 681,
   `--verify-crystal-return` 275, `--verify-reward-recovery` 70, total 15
-  suites **5 021** contrôles, 0 échec. Limites : pas de session jouée à la
+  suites **5 039** contrôles, 0 échec. Limites : pas de session jouée à la
   main ni de test Android réel.
 - **Équilibrage des niveaux (phase 4)** : `scripts/audit/balance_simulation.gd`
   (`--balance-sim`) simule les 128 niveaux avec les données réelles et quatre
@@ -662,7 +698,7 @@ réécrire l'historique.
   variées. La formule `ShipStats.resistance` (et son miroir
   `tools/balance_matrix.py`) ne compte plus les PV des boucliers
   (`round(hull)` seul). Tests ciblés : `--verify-progress` 370 contrôles (+16)
-  et `--verify-enemies` 903 (+13), soit 15 suites **5 021** contrôles, 0 échec ;
+  et `--verify-enemies` 903 (+13), soit 15 suites **5 039** contrôles, 0 échec ;
   audit 128/128 (2 048 contrôles). Limite : modèle analytique déterministe,
   validation manuelle non faite.
 - **Sauvegarde** : JSON `user://galaxy_siege_ship.json`, écriture atomique
@@ -903,7 +939,7 @@ passent, 0 échec.
 | --- | ---: |
 | `--verify-ship` | 310 |
 | `--verify-hangar-ui` | 456 |
-| `--verify-game` | 1166 |
+| `--verify-game` | 1185 |
 | `--verify-farm` | 189 |
 | `--verify-progress` | 370 |
 | `--verify-screens` | 681 |
@@ -916,7 +952,7 @@ passent, 0 échec.
 | `--verify-audio` | 123 |
 | `--verify-enemies` | 903 |
 | `--verify-generators` | 93 |
-| **Total** | **5 021** |
+| **Total** | **5 040** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**2 048** contrôles). Les rapports des suites sont écrits dans
@@ -1125,7 +1161,7 @@ pixels la capture :
   `screens_renderer.gd`. Les références ne dépendent donc ni de
   `user://galaxy_siege_locale.json` ni de `user://galaxy_siege_audio.json`.
 
-**Rendus de jeu.** `--render-game` produit les 32 captures de partie dans
+**Rendus de jeu.** `--render-game` produit les 36 captures de partie dans
 `docs/renders/game/` (délai maximal de 600 s), puis compare
 chaque PNG à `docs/renders/game/baseline/` : 0,2 % de pixels différents au
 plus, avec 16 niveaux de tolérance par canal. Une capture sans référence ou
@@ -1138,7 +1174,7 @@ délai.
 Pour refaire les références après un changement visuel voulu :
 
 ```bash
-# 1. Régénère les 32 captures ; les anciennes références ne bloquent pas.
+# 1. Régénère les 36 captures ; les anciennes références ne bloquent pas.
 "$GODOT" --path . -- --render-game=docs/renders/game --no-game-compare
 
 # 2. Contrôle visuel des PNG de docs/renders/game/, puis fige les captures
@@ -1152,7 +1188,7 @@ done
 "$GODOT" --path . -- --render-game=docs/renders/game
 ```
 
-`golden-report.json` doit donner `"ok": true` et, sur les 32 captures,
+`golden-report.json` doit donner `"ok": true` et, sur les 36 captures,
 `"changedPixels": 0` et `"diff": 0.0`. Un écart au-dessus du seuil sur une
 seule capture fait échouer la passe (code de sortie 1) : la capture n'est pas
 déterministe, ou une référence n'a pas été copiée. `baseline/` doit contenir
@@ -1298,7 +1334,7 @@ plus large sur `full_active` (médianes de 4,50 à 5,08 ms selon la charge de
 l'hôte, contre 3,38 à 3,57 ms en `draw_only`) ; cette passe ponctuelle utilisait
 une sonde temporaire non conservée dans le dépôt. Les rendus `--render-game`
 restent identiques au pixel près (30 captures, 0 pixel d'écart à cette date) et
-`--verify-game` passe ses 1166 contrôles.
+`--verify-game` passe ses 1184 contrôles.
 
 Passe ciblée terrain et poussière d'étoiles mesurée le 20 décembre 2026 sur la
 même RTX 4060, avec une sonde fenêtrée temporaire (écran de Faille de démo,
@@ -1507,7 +1543,7 @@ sommet (hauteur, caméra, voie centrale).
   le HUD masqué et les ratios 4:3, 16:9, 16:10, 20:9, 21:9 et portrait ;
   `--verify-reward-recovery` passe à 70 contrôles. Les captures `victory`,
   `victory-single`, `victory-boss` et `defeat` ont été relues puis figées dans
-  `docs/renders/game/baseline/` (32 captures, 0 écart).
+  `docs/renders/game/baseline/` (36 captures, 0 écart).
 - **Écrans 20:9** : la winroom étire l'art utile de l'animation 195 (754 px sur
   817, marge transparente exclue) sur toute la largeur logique, centre les
   textes et décale la croix, son halo et la zone cliquable `extra` vers le bord
@@ -1539,12 +1575,14 @@ sommet (hauteur, caméra, voie centrale).
   réelle en trois paliers) vérifie que le panneau d'amélioration propose deux
   choix lisibles, que la récompense de boss (base + 2) est créditée et qu'un
   choix débloque le module en ajoutant les cristaux ; `--render-game` produit
-  32 captures, 0 échec et 0 écart (`golden-report.json`).
+  36 captures, 0 échec et 0 écart (`golden-report.json`), dont les quatre
+  nouvelles captures des paliers 3 (`weapon-rocket-level15`, `-level15-flight`,
+  `weapon-rocket-level20`, `-level20-flight`).
 - **Documentation** : dates d'état au 20 décembre 2026 et build Windows au
   16 décembre 2026, placeholder `@@ROLE307@@` remplacé par 3 305,
   sous-compteurs F09/F10/F14/F17/F19/F20 alignés sur les rapports ;
   `tools/check_docs.py` et `tools/check_counters.py` OK ; 15 suites,
-  **5 021 contrôles**, 0 échec.
+  **5 040 contrôles**, 0 échec.
 
 ## 5. Exports
 
@@ -1600,37 +1638,40 @@ Google Play.
 
 Le 18 décembre 2026, le même preset `Android AAB Release` et le même script
 `tools/export_android_aab.sh` ont réexporté l'AAB de la nouvelle fiche Google
-Play avec le code de version 1006. Cet AAB a été réexporté le 19 décembre 2026
+Play avec le code de version 1006. Cet AAB a été réexporté le 21 décembre 2026
 depuis l'arbre courant : `build/android/GalaxySiegeReborn-0.10.0-release.aab`
-(155 284 691 o, SHA-256
-`89b4e4e7c3b850ca76ed63e25c766126b4e2b432972e85d6a656931476653f02`,
+(158 686 973 o, SHA-256
+`269e934f7fdc2492b4246df5f9846570003a7da0a6e992fc312516d491b3ed85`,
 package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
-1007 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 à 1006 ont
+1008 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 à 1007 ont
 servi aux exports précédents), versionName 0.10.0). Contrôles statiques de
-l'AAB : `bundletool validate`, `jarsigner -verify`, manifeste (`versionCode=1007`,
+l'AAB : `bundletool validate`, `jarsigner -verify`, manifeste (`versionCode=1008`,
 package `galaxysiegereborn.apk`, label `Galaxy Siege Reborn`, minSdk 24,
 targetSdk 36, `screenOrientation=11`, `allowBackup=false`). Le contenu embarqué
-de l'AAB 1007 porte 147 scripts `.gdc`, 28/29 fichiers `Data` identiques aux
-sources (`Data/render_screens.json` exclu), `Data/ui_texts.json` à 329 clés
-EN/FR/RU dans l'AAB (346 dans les sources courantes), `Data/ui/recordsRoom.json` avec retour 72 × 52 et croix `CLOSE_RECT`,
-`skills-lock.json` absent, `assets/video/loading.ogv` (1 691 976 o), sans
-script de test, renderer ni `screen_layout_audit` ; il inclut le rapport de
-combat détaillé, les objectifs secondaires et le bonus de performance, les
-records personnels et de carrière persistants (sauvegarde v5 dans l'AAB,
-v6 avec historique économique dans les sources courantes), les panneaux de
-fin victoire/défaite à 6 lignes, l'écran records enrichi, la polyphonie audio
+de l'AAB 1008 porte 151 scripts `.gdc`, 28/29 fichiers `Data` identiques aux
+sources (`Data/render_screens.json` exclu), `Data/ui_texts.json` à 386 clés
+par langue EN/FR/RU, `Data/ui/recordsRoom.json` avec retour 72 × 52 et croix
+`CLOSE_RECT`, `Data/ux_texts.json` à 101 clés par langue, `skills-lock.json`
+absen, `assets/video/loading.ogv` (1 691 976 o), `assets/sprites/turrets/manifest.json`
+identique à la source avec 67 PNG de tourelles importés, la texture importée de
+`GA_cell` identique à la source, sans script de test, renderer ni
+`screen_layout_audit` ; il inclut le rapport de combat détaillé, les objectifs
+secondaires et le bonus de performance, les records personnels et de carrière
+persistants (sauvegarde v6 avec historique économique), les panneaux de fin
+victoire/défaite à 6 lignes, l'écran records enrichi, la polyphonie audio
 (16 voix), l'export/import de sauvegarde, le cadrage 21:9, l'écran de chargement
 vidéo avec son délai de secours (splash Godot désactivé), les boîtiers de
 roquette 2 à 10 simplifiés en pinces à liseré, le rendu du terrain, le
 tutoriel multilingue EN/FR/RU, les correctifs du parcours utilisateur et des
-écrans mobiles, et le retrait du bouton « Plus de jeux » et du code mort
-RetroUI/demo. Le pack `VFX Free Pack/*` reste exclu du preset release et de
-l'AAB. Aucun appareil ou émulateur n'a permis de l'exécuter ; la clé reste la
-clé de test locale. L'APK universel
-`build/android/GalaxySiegeReborn-0.10.0-release.apk` (256 978 677 o,
+écrans mobiles, le retrait du bouton « Plus de jeux » et du code mort
+RetroUI/demo, les effets du kit de tourelles 60/61/62, la tuile HD `GA_cell`
+sans lettre H et l'atelier des modules à 20 niveaux visibles. Le pack
+`VFX Free Pack/*` reste exclu du preset release et de l'AAB. Aucun appareil ou
+émulateur n'a permis de l'exécuter ; la clé reste la clé de test locale. L'APK
+universel `build/android/GalaxySiegeReborn-0.10.0-release.apk` (256 978 677 o,
 SHA-256 `d9f6803de466f218ef8a2b67d2aeb9d0832e32cffb84b04e7808d811e4bcc94f`,
 package `galaxysiegereborn.apk`) reste présent ; il est dérivé de l'AAB
-précédent (versionCode 1005), n'a pas été régénéré pour le code 1007 et a été
+précédent (versionCode 1005), n'a pas été régénéré pour le code 1008 et a été
 contrôlé (`aapt`, `apksigner`, `zipalign`).
 
 Un APK universel release `build/android/GalaxySiege3-0.10.0-release.apk`

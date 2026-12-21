@@ -137,7 +137,7 @@ func _start_charged_beam(module: GameShipModule) -> void:
 		module.reset_laser_state()
 		return
 	gun.kick()
-	shot_events.append({
+	_emit_shot(module, {
 		"module": module.id,
 		"type": module.type_id,
 		"damage": module.damage,
@@ -198,7 +198,22 @@ func _shoot(module: GameShipModule) -> void:
 	}
 	if module.is_scatter():
 		event["pellets"] = pellets
+	_emit_shot(module, event)
+
+
+func _emit_shot(module: GameShipModule, event: Dictionary) -> void:
+	## Enregistre le tir et crée son effet visuel tout de suite, sans dépendre
+	## de l'écran ni de l'audio (donc aussi en mode rendu) : flash du kit ancré
+	## sur la bouche pour 60/61/62, animation 87 Bullet_shoot sinon ; la
+	## roquette 30 n'a pas de feu de bouche.
 	shot_events.append(event)
+	if module.type_id == 30 or projectiles == null or module.gun == null:
+		return
+	var gun := module.gun
+	projectiles.effects.append(GameEffect.create_shot_muzzle(module.type_id,
+		gun.muzzle_position(), gun.flash_position(),
+		float(event.get("angle", 0.0)), int(event.get("damage", 1)),
+		int(event.get("muzzleFrame", event.get("bulletType", 0)))))
 
 
 func _find_target(module: GameShipModule) -> CombatTarget:

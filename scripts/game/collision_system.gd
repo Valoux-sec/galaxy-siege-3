@@ -115,7 +115,8 @@ static func apply_projectile_damage(projectile, target: CombatTarget, effects: A
 	projectile.last_hit_damage = applied
 	if target.has_method("apply_impact"):
 		target.apply_impact(projectile.velocity / 3.0)
-	effects.append(GameEffect.create_hit(target.position, int(projectile.damage),
-		projectile.position.direction_to(target.position)))
+	effects.append(GameEffect.create_weapon_hit(target.position,
+		int(projectile.damage), projectile.position.direction_to(target.position),
+		int(projectile.owner_type)))
 	projectile.finished = true
 	return true

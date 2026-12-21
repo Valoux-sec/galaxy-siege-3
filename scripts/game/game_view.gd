@@ -4,6 +4,9 @@ extends Control
 ## (un autoload nommé comme la classe est refusé, et un class_name n'est
 ## pas enregistré dans un export PCK).
 const VFX := preload("res://scripts/game/vfx_assets.gd")
+## Kit de calques animés des tourelles 60/61/62 (même source que les écrans
+## statiques : `HangarAssets` construit les couches, `GameView` les anime).
+const TURRET_KIT := preload("res://scripts/game/turret_kit.gd")
 ## Galerie des palettes et des atlas de sol : le tirage du tileset vient de
 ## `Galaxy.recreateTextures`, donc de la même source que les teintes d'aliens.
 const PALETTES := preload("res://scripts/generators/palettes.gd")
@@ -38,6 +41,14 @@ const PLAN_ROCKET := 1
 const PLAN_GRABBER := 2
 const PLAN_BUTTON := 4
 const PLAN_WEAPON := 8
+## Couche du kit 60/61/62 : le groupe est dessiné une fois par `TURRET_KIT.draw`
+## au premier calque rencontré (ordre z du plan : foyer, canons, socle, effets).
+const PLAN_KIT := 16
+## Fenêtre maximale (en pas de jeu) du télégraphe de chargement des tourelles
+## 60/61/62 : l'anneau du kit apparaît quand la cible est acquise et que le
+## tir est proche. La fenêtre vaut la moitié du cooldown, plafonnée à 16 frames
+## et jamais moins de 4 (les tirs rapides gardent une charge lisible).
+const KIT_CHARGE_FRAMES := 16.0
 ## Barre de vie du cœur alien. La caméra du boss cadre le cœur à (375, 40) :
 ## la barre est placée sous le sprite, sinon elle sort de l'écran par le haut.
 const BOSS_BAR_SIZE := Vector2(120.0, 7.0)
@@ -210,6 +221,7 @@ func _draw() -> void:
 	_draw_boss_taker()
 	_draw_boss_health()
 	_draw_laser_charges()
+	_draw_turret_charges()
 	# Le champ de force reste au-dessus de la coque, mais assez transparent
 	# pour laisser lire les modules.
 	_draw_shield_fields()
@@ -2117,6 +2129,8 @@ func _should_draw_rocket_layer(module: GameShipModule, layer: Dictionary) -> boo
 func _draw_support_wings() -> void:
 	if controller == null:
 		return
+	var frames := int(controller.state.time_frames) if controller.state != null else 0
+	var wing_tint := Color(0.72, 1.0, 0.86, 0.96)
 	for value in controller.support_wings:
 		var wing := value as SupportWing
 		if wing == null:
@@ -2140,10 +2154,19 @@ func _draw_support_wings() -> void:
 					or screen.x > 890 + backdrop_margin or screen.y > 550:
 				continue
 			var art_rotation := MODULE_ART_ROTATION
+			var kit_drawn := false
 			for layer_value in _layers_for(module):
 				var layer := layer_value as Dictionary
 				var texture := layer.get("texture", null) as Texture2D
 				if texture == null:
+					continue
+				if bool(layer.get("kit", false)):
+					if not kit_drawn:
+						kit_drawn = true
+						var kit_angle := art_rotation
+						if module.is_shooter and module.gun != null:
+							kit_angle = module.gun.angle
+						TURRET_KIT.draw(self, module, screen, kit_angle, frames, wing_tint)
 					continue
 				if not _should_draw_rocket_layer(module, layer):
 					continue
@@ -2156,11 +2179,11 @@ func _draw_support_wings() -> void:
 					var weapon_angle := module.gun.angle
 					_draw_texture_centered(texture,
 						screen + offset.rotated(weapon_angle), weapon_angle,
-						scale_value, Color(0.72, 1.0, 0.86, 0.96))
+						scale_value, wing_tint)
 				else:
 					var rotation := float(layer.get("rotation", 0.0)) + art_rotation
 					_draw_texture_centered(texture, screen + offset.rotated(art_rotation),
-						rotation, scale_value, Color(0.72, 1.0, 0.86, 0.96))
+						rotation, scale_value, wing_tint)
 
 
 func _draw_special_waves() -> void:
@@ -2579,8 +2602,10 @@ func _draw_module(module: GameShipModule, plan_override: Variant = null) -> void
 	var shooter := module.is_shooter
 	var weapon_angle := module.gun.angle if shooter and module.gun != null else 0.0
 	var art_rotation := controller.ship.rotation + MODULE_ART_ROTATION
+	var frames := int(controller.state.time_frames) if controller.state != null else 0
 	var button_used := module.button_used
 	var fuel_ratio := -1.0
+	var kit_drawn := false
 	for value in plan:
 		var entry := value as Array
 		# Le fond et l'art du réservoir sont des couches normales ; seule la
@@ -2592,6 +2617,16 @@ func _draw_module(module: GameShipModule, plan_override: Variant = null) -> void
 				tint.a, fuel_ratio)
 			continue
 		var flags := int(entry[6])
+		if flags & PLAN_KIT:
+			# Le kit 60/61/62 dessine son groupe de calques une seule fois, dans
+			# l'ordre z du plan, à la place de la boucle de couches ordinaires.
+			if not kit_drawn:
+				kit_drawn = true
+				var kit_angle := art_rotation
+				if shooter and module.gun != null:
+					kit_angle = weapon_angle
+				TURRET_KIT.draw(self, module, screen, kit_angle, frames, tint)
+			continue
 		if flags & PLAN_ROCKET and not module.loaded_rocket_visible():
 			continue
 		var offset := entry[3] as Vector2
@@ -2738,6 +2773,34 @@ func _draw_laser_charges() -> void:
 				Color(0.6, 0.94, 1.0, 0.35 + 0.35 * progress), 1.2, true)
 
 
+func _draw_turret_charges() -> void:
+	## Anneau de chargement du kit (Railgun, Scatter, Tesla) : dessiné à la
+	## bouche pendant les dernières frames avant le tir, quand la tourelle tient
+	## une cible. L'anneau grossit et s'opacifie avec l'avancement, avec une
+	## pulsation déterministe ; le flash de bouche prend le relais au tir.
+	if controller == null or controller.ship == null or not TURRET_KIT.usable():
+		return
+	var frames := float(controller.state.time_frames)
+	for value in controller.ship.modules:
+		var module := value as GameShipModule
+		if module == null or not module.alive or module.gun == null:
+			continue
+		if not TURRET_KIT.is_kit_type(module.type_id):
+			continue
+		var cooldown := float(module.effective_cooldown_frames())
+		var window := minf(KIT_CHARGE_FRAMES, maxf(4.0, cooldown * 0.5))
+		if module.gun.target == null or float(module.current_delay) > window:
+			continue
+		var remaining := maxf(0.0, float(module.current_delay))
+		var progress := clampf(1.0 - remaining / window, 0.0, 1.0)
+		var key := TURRET_KIT.effect_key(module.type_id, "charge")
+		var muzzle := module.gun.muzzle_position() - controller.camera
+		var pulse := 0.82 + 0.18 * sin(frames * 0.35 + float(module.cell.x) * 0.9)
+		var alpha := clampf((0.28 + 0.62 * progress) * pulse, 0.0, 1.0)
+		TURRET_KIT.draw_effect(self, key, muzzle, module.gun.angle,
+			0.68 + 0.32 * progress, alpha)
+
+
 static func projectile_frame(projectile: GameProjectile) -> int:
 	## Trame de `Bullet_1` dessinée pour un projectile : celle du module,
 	## alignée sur la couleur de la tourelle. Les tirs ennemis ou de test
@@ -2778,13 +2841,24 @@ func _draw_projectiles() -> void:
 			draw_line(tail, screen, Color(0.12, 0.45, 1.0, 0.22), 10.0, true)
 			draw_line(tail, screen, Color(0.35, 0.85, 1.0, 0.72), 4.0, true)
 			draw_line(tail, screen, Color(0.92, 1.0, 1.0, 0.98), 1.6, true)
-			draw_circle(screen, 3.2, Color(0.78, 0.97, 1.0, 0.95), true, -1.0, true)
+			# Tête du projectile : éclair cyan du kit pour le Railgun (60).
+			var kit_head := int(projectile.owner_type) == 60 \
+				and TURRET_KIT.draw_effect(self, "rail_projectile", screen,
+					projectile.rotation, 1.0, projectile.alpha)
+			if not kit_head:
+				draw_circle(screen, 3.2, Color(0.78, 0.97, 1.0, 0.95), true, -1.0, true)
 			continue
 		if projectile.kind == "arc":
 			# Tesla : éclair violet/cyan en zigzag entre la bouche et les cibles.
 			var points: Array = projectile.arc_points
 			if points.size() >= 2:
 				var pulse := 0.7 + 0.3 * sin(float(projectile.lifetime) * 1.9)
+				# L'orbe du projectile Tesla avance le long de l'éclair pendant
+				# les 8 frames de l'arc (sinon l'explosion d'impact, dessinée
+				# au-dessus, la cacherait entièrement sur la cible).
+				var orb_wave := clampf(1.0 - float(projectile.arc_frames - 1) \
+					/ float(GameProjectile.TESLA_ARC_FRAMES - 1), 0.0, 1.0)
+				var segment_count := points.size() - 1
 				for index in range(points.size() - 1):
 					var from := (points[index] as Vector2) - controller.camera
 					var to := (points[index + 1] as Vector2) - controller.camera
@@ -2798,12 +2872,22 @@ func _draw_projectiles() -> void:
 					draw_line(mid, to, Color(0.45, 0.85, 1.0, 0.78 * pulse), 3.0, true)
 					draw_line(from, mid, Color(0.95, 0.98, 1.0, 0.95), 1.2, true)
 					draw_line(mid, to, Color(0.95, 0.98, 1.0, 0.95), 1.2, true)
-					draw_circle(to, 3.0, Color(0.8, 0.95, 1.0, 0.85 * pulse), true, -1.0, true)
+					# Orbe du projectile Tesla (62) : avance de la bouche vers la
+					# cible, orienté sur le segment (la queue suit l'éclair).
+					var orb_t := clampf(orb_wave * float(segment_count) - float(index),
+						0.0, 1.0)
+					var orb_at := from.lerp(to, 0.06 + 0.8 * orb_t)
+					var kit_orb := int(projectile.owner_type) == 62 \
+						and TURRET_KIT.draw_effect(self, "tesla_projectile", orb_at,
+							segment.angle(), 0.85 + 0.25 * pulse,
+							clampf(0.75 + 0.25 * pulse, 0.0, 1.0))
+					if not kit_orb:
+						draw_circle(to, 3.0, Color(0.8, 0.95, 1.0, 0.85 * pulse), true, -1.0, true)
 			continue
 		if projectile.kind == "rocket":
-			# Roquette HD du niveau (niveaux 1 à 10, puis niveau 10 au-delà) :
+			# Roquette HD du niveau (20 PNG distincts du kit lance-roquettes) :
 			# le PNG contient déjà l'échelle du niveau. La flamme des niveaux
-			# 2 à 10 est un calque séparé dessiné derrière, aligné sur la tuyère.
+			# 2 à 20 est un calque séparé dessiné derrière, aligné sur la tuyère.
 			var texture := HangarAssets.rocket_art(projectile.level, true)
 			if texture != null:
 				# La texture est en haute résolution : rocket_hd_factor ramène
@@ -2818,8 +2902,8 @@ func _draw_projectiles() -> void:
 					var flame_scale := rocket_width \
 						* HangarAssets.ROCKET_FLAME_LENGTH_RATIO / flame.get_size().x
 					var flame_length := flame.get_size().x * flame_scale
-					# La tuyère peut être en retrait derrière une pointe arrière
-					# (niveaux 6 à 9) : on ancre la flamme sur la tuyère réelle.
+					# Les 20 roquettes du kit alignent leur tuyère au bord gauche
+					# recadré : la table d'ancrage colle la flamme à la tuyère réelle.
 					var tail_offset := (texture.get_size().x * 0.5 \
 						- HangarAssets.rocket_tail_anchor(projectile.level)) * scale_value
 					var overlap := rocket_width \
@@ -2836,27 +2920,37 @@ func _draw_projectiles() -> void:
 					Vector2(scale_value, scale_value),
 					Color(1, 1, 1, projectile.alpha))
 		else:
-			# Trame alignée sur la couleur de la tourelle : Laser 1-5 rouge (0),
-			# Laser 6-20 bleu (1, feu de bouche ; le faisceau est dessiné à part),
-			# ALIENGUN rouge (0), Plasma vert (5), arme artisanale violette (2),
-			# Riffle rouge-orangé (0).
-			var texture := HangarAssets.texture(82, projectile_frame(projectile))
-			if texture != null:
-				var size := _texture_size(texture)
-				var stretch := projectile.stretch
-				var direction := Vector2.RIGHT.rotated(projectile.rotation)
-				var tail_length := 9.0 + projectile.scale * 6.0 \
-					+ 2.5 * sin(float(projectile.lifetime) * 0.9)
-				var trail_color := Color(1.0, 0.45, 0.35, 0.26 * projectile.alpha) \
-					if projectile.is_enemy \
-					else Color(0.62, 0.9, 1.0, 0.24 * projectile.alpha)
-				draw_line(screen - direction * tail_length, screen, trail_color, 2.6, true)
-				draw_set_transform(screen, projectile.rotation,
-					Vector2(projectile.scale * stretch, projectile.scale))
-				var tint := Color(1, 0.62, 0.52, projectile.alpha) if projectile.is_enemy \
-					else Color(1, 1, 1, projectile.alpha)
-				draw_texture_rect(texture, Rect2(-size / 2.0, size), false, tint)
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			var kit_scatter := false
+			if int(projectile.owner_type) == 61 and not projectile.is_enemy:
+				# Balle de Scatter Cannon (61) : boule de feu du kit dans l'axe du
+				# tir, avec la traînée orangée ; repli texture 82 si le kit manque.
+				var kit_direction := Vector2.RIGHT.rotated(projectile.rotation)
+				draw_line(screen - kit_direction * 10.0, screen,
+					Color(1.0, 0.55, 0.28, 0.28 * projectile.alpha), 2.6, true)
+				kit_scatter = TURRET_KIT.draw_effect(self, "scatter_projectile",
+					screen, projectile.rotation, 1.0, projectile.alpha)
+			if not kit_scatter:
+				# Trame alignée sur la couleur de la tourelle : Laser 1-5 rouge (0),
+				# Laser 6-20 bleu (1, feu de bouche ; le faisceau est dessiné à part),
+				# ALIENGUN rouge (0), Plasma vert (5), arme artisanale violette (2),
+				# Riffle rouge-orangé (0).
+				var texture := HangarAssets.texture(82, projectile_frame(projectile))
+				if texture != null:
+					var size := _texture_size(texture)
+					var stretch := projectile.stretch
+					var direction := Vector2.RIGHT.rotated(projectile.rotation)
+					var tail_length := 9.0 + projectile.scale * 6.0 \
+						+ 2.5 * sin(float(projectile.lifetime) * 0.9)
+					var trail_color := Color(1.0, 0.45, 0.35, 0.26 * projectile.alpha) \
+						if projectile.is_enemy \
+						else Color(0.62, 0.9, 1.0, 0.24 * projectile.alpha)
+					draw_line(screen - direction * tail_length, screen, trail_color, 2.6, true)
+					draw_set_transform(screen, projectile.rotation,
+						Vector2(projectile.scale * stretch, projectile.scale))
+					var tint := Color(1, 0.62, 0.52, projectile.alpha) if projectile.is_enemy \
+						else Color(1, 1, 1, projectile.alpha)
+					draw_texture_rect(texture, Rect2(-size / 2.0, size), false, tint)
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_effects() -> void:
@@ -2873,6 +2967,15 @@ func _draw_effects() -> void:
 		if screen.x < -margin - backdrop_margin or screen.y < -margin \
 				or screen.x > 820.0 + margin + backdrop_margin \
 				or screen.y > 480.0 + margin:
+			continue
+		if not effect.kit_effect.is_empty():
+			# Effet partagé du kit (flash de bouche, explosion) : ancre fixée
+			# par le manifeste, croissance et fondu pendant la vie.
+			var progress := clampf(effect.life / maxf(effect.max_life, 0.001),
+				0.0, 1.0)
+			TURRET_KIT.draw_effect(self, effect.kit_effect, screen,
+				effect.rotation, 1.0 + effect.kit_grow * progress, effect.alpha,
+				effect.tint)
 			continue
 		if not effect.vfx.is_empty():
 			_draw_vfx(effect, screen)
@@ -2991,6 +3094,8 @@ func _build_module_plan(layers: Array) -> Array:
 			flags |= PLAN_BUTTON
 		if bool(layer.get("weapon", false)):
 			flags |= PLAN_WEAPON
+		if bool(layer.get("kit", false)):
+			flags |= PLAN_KIT
 		var offset := layer.get("offset", Vector2.ZERO) as Vector2
 		var scale_value := layer.get("scale", Vector2.ONE) as Vector2
 		# La dernière couche ajoutée par HangarAssets est la barre de PV ;

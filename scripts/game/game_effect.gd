@@ -4,6 +4,7 @@ extends RefCounted
 ## (un autoload nommé comme la classe est refusé, et un class_name n'est
 ## pas enregistré dans un export PCK).
 const VFX := preload("res://scripts/game/vfx_assets.gd")
+const TURRET_KIT := preload("res://scripts/game/turret_kit.gd")
 ## Effet visuel léger (impact, explosion) sans allocation de nœud.
 ##
 ## Les animations viennent de l'APK : `Pic_explodeMod` (85), `exp_fire` (89),
@@ -39,6 +40,11 @@ var vfx := ""
 var anchor := Vector2.ZERO
 var direction := Vector2.UP
 var radius := 32.0
+## Effet partagé du kit de tourelles 60/61/62 (`manifest.effects`) : clé du
+## manifeste, vide sinon. `kit_grow` fait grossir l'image de 0 à cette valeur
+## relative pendant la vie de l'effet (flash, explosion).
+var kit_effect := ""
+var kit_grow := 0.0
 
 
 static func _create_vfx(kind: String, at: Vector2, scale_value: float) -> GameEffect:
@@ -196,6 +202,55 @@ static func create_muzzle(at: Vector2, angle: float, damage: int,
 	effect.scale = (0.2 + sqrt(float(maxi(1, damage))) * 0.4) * 2.0
 	effect.rotation = angle
 	return effect
+
+
+static func _create_kit(key: String, at: Vector2, rotation_value: float,
+		max_life_value: float, grow: float) -> GameEffect:
+	## Effet du kit de tourelles : image unique du manifeste, fondue linéaire
+	## sur `max_life_value` (1 pas de jeu = 1/60 s), croissance `grow`.
+	if key.is_empty() or TURRET_KIT.effect_texture(key) == null:
+		return null
+	var effect := GameEffect.new()
+	effect.position = at
+	effect.kit_effect = key
+	effect.kit_grow = grow
+	effect.texture_id = -1
+	effect.frame_count = 1
+	effect.frame_speed = 0.0
+	effect.max_life = max_life_value
+	effect.scale = 1.0
+	effect.rotation = rotation_value
+	return effect
+
+
+static func create_shot_muzzle(type_id: int, muzzle: Vector2, flash: Vector2,
+		angle: float, damage: int, bullet_type: int = 0) -> GameEffect:
+	## Feu de bouche d'un tir : flash de bouche du kit ancré sur la bouche
+	## (`muzzle`) pour 60/61/62 ; sinon animation 87 d'origine centrée sur
+	## `flash`. Si le kit manque, retombe sur l'animation 87.
+	if TURRET_KIT.is_kit_type(type_id):
+		var kit_flash := _create_kit(TURRET_KIT.effect_key(type_id, "muzzle_flash"),
+			muzzle, angle, 0.16, 0.16)
+		if kit_flash != null:
+			return kit_flash
+	return create_muzzle(flash, angle, damage, bullet_type)
+
+
+static func is_kit_owner(owner_type: int) -> bool:
+	## Vrai pour un tir des tourelles 60/61/62 (effets du kit de tourelles).
+	return TURRET_KIT.is_kit_type(owner_type)
+
+
+static func create_weapon_hit(at: Vector2, damage: int, direction: Vector2,
+		owner_type: int) -> GameEffect:
+	## Impact d'un projectile : explosion commune du kit (ancrée au centre)
+	## pour les tirs 60/61/62 ; sinon impact habituel du pack VFX.
+	if TURRET_KIT.is_kit_type(owner_type):
+		var kit_explosion := _create_kit("explosion", at, direction.angle(),
+			0.30, 0.35)
+		if kit_explosion != null:
+			return kit_explosion
+	return create_hit(at, damage, direction)
 
 
 func update() -> void:

@@ -2,7 +2,7 @@
   "ok": true,
   "types": 20,
   "modules": 347,
-  "layers": 1002,
+  "layers": 1298,
   "missingArt": [],
   "shipLevel": 1,
   "tile": 70.0,
@@ -442,7 +442,7 @@
         19,
         20
       ],
-      "layers": 60
+      "layers": 152
     },
     {
       "type": 61,
@@ -469,7 +469,7 @@
         19,
         20
       ],
-      "layers": 60
+      "layers": 184
     },
     {
       "type": 62,
@@ -496,7 +496,7 @@
         19,
         20
       ],
-      "layers": 60
+      "layers": 140
     }
   ],
   "image": "module-lab.png",

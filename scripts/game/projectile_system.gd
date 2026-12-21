@@ -139,7 +139,16 @@ func spawn_tesla_arc(module: GameShipModule, origin: Vector2, angle: float,
 	# tous portent le numéro unique du tir (un seul tir touché compté).
 	for hit in projectile.arc_hit_events:
 		if hit is Dictionary:
-			(hit as Dictionary)["shotId"] = projectile.shot_id
+			var hit_entry := hit as Dictionary
+			hit_entry["shotId"] = projectile.shot_id
+			if GameEffect.is_kit_owner(projectile.owner_type):
+				var at := projectile.position
+				var record: Variant = hit_entry.get("position", [])
+				if typeof(record) == TYPE_ARRAY and (record as Array).size() >= 2:
+					at = Vector2(float((record as Array)[0]), float((record as Array)[1]))
+				effects.append(GameEffect.create_weapon_hit(at,
+					int(hit_entry.get("damage", 1)),
+					projectile.position.direction_to(at), projectile.owner_type))
 	projectiles.append(projectile)
 	_count_shot(module)
 	return projectile

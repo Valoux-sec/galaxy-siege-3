@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-20",
-  "sourceFingerprint": "9f34f6b86af04a3a",
+  "generated": "2026-12-21",
+  "sourceFingerprint": "0c35eae46602118d",
   "assets": {
-    "fileCount": 1500,
-    "totalBytes": 271610417,
+    "fileCount": 1526,
+    "totalBytes": 264379842,
     "byExtension": {
       ".png": {
-        "count": 1421,
-        "bytes": 260761063
+        "count": 1447,
+        "bytes": 253520629
       },
       ".mp3": {
         "count": 65,
@@ -23,7 +23,7 @@
       },
       ".json": {
         "count": 4,
-        "bytes": 167873
+        "bytes": 177732
       },
       ".ico": {
         "count": 1,
@@ -46,8 +46,8 @@
         "bytes": 20
       }
     },
-    "pngPixels": 287350290,
-    "decodedRgbaBytes": 1149401160,
+    "pngPixels": 309230610,
+    "decodedRgbaBytes": 1236922440,
     "largest": [
       {
         "path": "assets/sprites/Nebula Aqua-Pink.png",
@@ -501,8 +501,8 @@
     }
   ],
   "dynamicReferencesResolved": {
-    "count": 67,
-    "bytes": 81140160,
+    "count": 87,
+    "bytes": 78012020,
     "items": [
       {
         "path": "assets/sprites/fuellevel1.png",
@@ -575,13 +575,6 @@
         "height": 1024
       },
       {
-        "path": "assets/sprites/roquette_niveau1.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
         "path": "assets/sprites/protoshield5.png",
         "bytes": 1763361,
         "ext": ".png",
@@ -608,12 +601,19 @@
         "ext": ".png",
         "width": 1024,
         "height": 1024
+      },
+      {
+        "path": "assets/sprites/protoshield1.png",
+        "bytes": 1688638,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
       }
     ]
   },
   "unreferencedCandidates": {
-    "count": 99,
-    "bytes": 8888875,
+    "count": 96,
+    "bytes": 8809081,
     "items": [
       {
         "path": "assets/sprites/fuelreserve.png",
@@ -789,10 +789,10 @@
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 119016142,
-    "tools": 306704414,
-    "build": 2791151482,
-    "android": 1744029211,
+    "docs": 123987801,
+    "tools": 306874005,
+    "build": 2795290571,
+    "android": 1757864249,
     "apk-work": 163243675,
     "apk2-work": 201714451
   },
@@ -819,7 +819,7 @@
     },
     {
       "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
-      "bytes": 155284691
+      "bytes": 158686973
     },
     {
       "path": "build/windows/GalaxySiege3.exe",
@@ -893,17 +893,17 @@
     },
     {
       "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
-      "bytes": 155284691,
+      "bytes": 158686973,
       "abiCompressedBytes": {
         "arm64-v8a": 24478799,
         "armeabi-v7a": 25912730
       },
       "groupsCompressedBytes": {
-        "assets": 101163957,
-        "dex": 1785577,
+        "assets": 104511901,
+        "dex": 1785578,
         "media": 724692,
         "native": 50391529,
-        "other": 402970
+        "other": 419011
       }
     },
     {

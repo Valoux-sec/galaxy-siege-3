@@ -447,17 +447,25 @@ Les 30 captures de `--render-game` sont dans `docs/renders/game/` :
   vaisseau tourné ;
 - `protoshield-module.png` — PROTOSHIELD niveaux 1 et 5, art fourni droit sur
   un vaisseau tourné ;
-- `weapon-rocket.png` — lance-roquettes monté avec son boîtier-tourelle,
-  roquette chargée tenue entre les pinces du boîtier, plus courte que lui
-  comme `Module_rock` sur `ModuleT_rocket` dans l'original ;
+- `weapon-rocket.png` — lance-roquettes monté avec son boîtier-berceau à rails,
+  roquette chargée logée dans le canal du boîtier, plus courte que lui comme
+  `Module_rock` sur `ModuleT_rocket` dans l'original ;
 - `weapon-rocket-flight.png` — projectile complet en vol, module vide
   pendant la première moitié de la recharge ;
-- `weapon-rocket-level10.png` — roquette et boîtier HD de niveau 10 chargés
-  sur le module (liseré or) ;
+- `weapon-rocket-level7-flight.png` — roquette du palier 1 (canard avant) en
+  vol, flamme ancrée sur la tuyère réelle ;
+- `weapon-rocket-level10.png` — roquette et boîtier HD de niveau 10 (palier 2,
+  cyan, noyau central, deux tuyères) chargés sur le module ;
 - `weapon-rocket-level10-flight.png` — projectile HD de niveau 10 en vol avec
   sa flamme séparée ;
-- `weapon-rocket-level7-flight.png` — projectile HD de niveau 7 à pointe
-  arrière, flamme ancrée sur la tuyère réelle ;
+- `weapon-rocket-level15.png` — premier niveau du palier 3 (or), roquette et
+  boîtier chargés sur le module ;
+- `weapon-rocket-level15-flight.png` — projectile or de niveau 15 en vol avec
+  sa flamme ;
+- `weapon-rocket-level20.png` — roquette et boîtier les plus évolués du kit
+  (trois tuyères, trois lames d'aileron, boosters), chargés sur le module ;
+- `weapon-rocket-level20-flight.png` — projectile de niveau 20 en vol avec sa
+  flamme ;
 - `grabber-hold.png` — pince du niveau 1 pendant le retour, cristal tenu
   entre les mâchoires ;
 - `victory.png`, `defeat.png` — panneaux de fin ;

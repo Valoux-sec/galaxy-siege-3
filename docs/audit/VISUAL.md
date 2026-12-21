@@ -185,13 +185,36 @@ l'ancien générateur procédural `tools/build_extension_turrets.py` est supprim
 Le kit `assets/sprites/turrets/` sépare chaque tourelle en calques PNG
 transparents indépendants sur le canevas exact de sa source : **A. statique**
 (`turret_base.png`, 9 calques), **B. animable** (`turret_cannon.png`,
-`turret_energy_core*.png`, 21 calques), **C. effets visuels** (`turret_beam.png`,
-`turret_muzzle_glow*.png`, `turret_vent_glow_barrel*.png`,
-`turret_energy_orb.png`, `turret_lightning.png`, 21 calques), plus 10 effets partagés (flash de tir,
+`turret_cannon_barrel1..N.png`, `turret_energy_core*.png`, 27 calques),
+**C. effets visuels** (`turret_beam.png`, `turret_muzzle_glow*.png`,
+`turret_vent_glow_barrel*.png`, `turret_energy_orb.png`,
+`turret_lightning.png`, 21 calques), plus 10 effets partagés (flash de tir,
 projectile, chargement par famille, explosion) de style cel-shaded assorti.
 L'assemblage par `z` croissant redonne chaque PNG source au pixel près ; aucun
 halo, éclair, lueur ni noyau n'est fusionné avec le socle. Planche :
 `docs/renders/turrets/parts-sheet.png` ; documentation : `docs/TURRET-KIT.md`.
+
+**Progression et intégration (20 décembre 2026)** : les améliorations sont
+étalées sur les niveaux 1 à 20 par le manifeste v2 (déblocages `min_level` :
+noyaux Railgun à 11 puis 19, l'optique avant du palier 3 gardant 2 noyaux
+dès le niveau 15, canons Scatter 3 à 11 et 4 à 19 ; croissance
+linéaire `scale_from` → 1,0 au niveau 20 des noyaux, lueurs, `beam`, orbe et
+éclairs). Le kit est branché dans le hangar, le lab (1 298 couches,
+`--verify-modules` 59/59) et le jeu (`scripts/game/turret_kit.gd` :
+`HangarAssets._add_gun`, `GameView._draw_module` et `_draw_support_wings`,
+rotation de visée, recul des canons et effets, pulsation déterministe, tri
+`z` croissant du foyer Scatter derrière la grille et de l'orbe Tesla avant les
+éclairs), avec repli sur l'ancien composite PNG par palier. Captures de contrôle inspectées
+(tourelles 60/61/62 aux niveaux 1, 8, 11, 15, 17 et 19, combat avec rotation
+et recul). Les dix effets partagés du manifeste sont aussi utilisés en jeu :
+flash de bouche ancré sur la bouche, projectiles `rail_projectile`,
+`scatter_projectile` et orbe `tesla_projectile` le long de l'éclair, anneau de
+chargement `*_charge` à la bouche avant le tir, explosion commune sur les
+impacts des tirs 60/61/62 (échelle `game_width / dense_rect[2]`, pivot sur
+l'ancre) ; captures en jeu des trois familles relues (chargement, flashs,
+projectiles, explosions d'impact), repli animation 87 et impacts VFX conservés.
+`--render-game` passe sous le seuil de référence (écart maximal
+0,14 % pour 0,20 % autorisé) ; `--verify-game` 1 184 contrôles.
 
 ## 1.4 Écran de fin de mission refondu (20 décembre 2026)
 

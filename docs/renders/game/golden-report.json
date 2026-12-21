@@ -83,14 +83,14 @@
       "ok": true
     },
     "level1-combat": {
-      "diff": 0.000370934959349593,
-      "changedPixels": 146,
+      "diff": 0.000411585365853659,
+      "changedPixels": 162,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-flight": {
-      "diff": 0.000182926829268293,
-      "changedPixels": 72,
+      "diff": 0.0000508130081300813,
+      "changedPixels": 20,
       "totalPixels": 393600,
       "ok": true
     },
@@ -137,14 +137,14 @@
       "ok": true
     },
     "victory-single": {
-      "diff": 0.00135162601626016,
-      "changedPixels": 532,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
     },
     "weapon-laser": {
-      "diff": 0.00139989837398374,
-      "changedPixels": 551,
+      "diff": 0.0,
+      "changedPixels": 0,
       "totalPixels": 393600,
       "ok": true
     },
@@ -185,6 +185,30 @@
       "ok": true
     },
     "weapon-rocket-level10-flight": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-rocket-level15": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-rocket-level15-flight": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-rocket-level20": {
+      "diff": 0.0,
+      "changedPixels": 0,
+      "totalPixels": 393600,
+      "ok": true
+    },
+    "weapon-rocket-level20-flight": {
       "diff": 0.0,
       "changedPixels": 0,
       "totalPixels": 393600,

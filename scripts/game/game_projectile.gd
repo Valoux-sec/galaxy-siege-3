@@ -422,7 +422,8 @@ func _update_rail(world_size: Vector2, targets: Array, effects: Array) -> void:
 			_apply_hit(target_value, applied)
 			if target_value.has_method("apply_impact"):
 				target_value.apply_impact(direction * 3.0)
-			effects.append(GameEffect.create_hit(target_value.position, applied, direction))
+			effects.append(GameEffect.create_weapon_hit(target_value.position,
+				applied, direction, owner_type))
 			rail_hit_events.append({
 				"target": target_value.id,
 				"damage": applied,

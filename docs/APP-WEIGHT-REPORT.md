@@ -1,20 +1,20 @@
 # Rapport de poids des ressources — Galaxy Siege 3
 
-Généré le 2026-12-20 par `python tools/asset_weight_report.py`. Empreinte des sources : `9f34f6b86af04a3a`.
+Généré le 2026-12-21 par `python tools/asset_weight_report.py`. Empreinte des sources : `0c35eae46602118d`.
 Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
 
 ## 1. Synthèse des ressources intégrées (`assets/`)
 
-- **1500 fichiers** pour **259.0 Mio** (271610417 octets), hors fichiers `.import`.
-- Images PNG : **1421** fichiers ; pixels totaux **287,350,290** ; décodage RGBA 32 bits indicatif **1.1 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
+- **1526 fichiers** pour **252.1 Mio** (264379842 octets), hors fichiers `.import`.
+- Images PNG : **1447** fichiers ; pixels totaux **309,230,610** ; décodage RGBA 32 bits indicatif **1.2 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
 
 | Extension | Fichiers | Taille |
 | --- | ---: | ---: |
-| `.png` | 1421 | 248.7 Mio |
+| `.png` | 1447 | 241.8 Mio |
 | `.mp3` | 65 | 6.6 Mio |
 | `.webp` | 3 | 1.8 Mio |
 | `.ogv` | 1 | 1.6 Mio |
-| `.json` | 4 | 163.9 Kio |
+| `.json` | 4 | 173.6 Kio |
 | `.ico` | 1 | 113.5 Kio |
 | `.ttf` | 2 | 99.7 Kio |
 | `.txt` | 1 | 4.4 Kio |
@@ -65,8 +65,8 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 
 ## 3. Références dynamiques et ressources candidates non référencées
 
-- **67 fichiers** (77.4 Mio) sont référencés par un format dynamique (`fuellevel%d.png`, `shield%d.png`, `protoshield%d.png`, `roquette_niveau%d.png`, etc.) : ils sont comptés comme utilisés et exclus des candidats.
-- **99 candidats** pour **8.5 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
+- **87 fichiers** (74.4 Mio) sont référencés par un format dynamique (`fuellevel%d.png`, `shield%d.png`, `protoshield%d.png`, `roquette_niveau%d.png`, etc.) : ils sont comptés comme utilisés et exclus des candidats.
+- **96 candidats** pour **8.4 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
 - Cette détection reste indicative : un chemin assemblé par concaténation ou passé par une table de données non lue par l'outil peut échapper à la recherche. Aucun fichier n'est supprimé sans vérification manuelle et test de rendu.
 
 | Taille | Candidat |
@@ -105,10 +105,10 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 | --- | ---: |
 | `build/` | 2.6 Gio |
 | `android/` | 1.6 Gio |
-| `tools/` | 292.5 Mio |
+| `tools/` | 292.7 Mio |
 | `apk2-work/` | 192.4 Mio |
 | `apk-work/` | 155.7 Mio |
-| `docs/` | 113.5 Mio |
+| `docs/` | 118.2 Mio |
 
 ## 5. Paquets Android et exécutables présents
 
@@ -118,7 +118,7 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 | `build/android/GalaxySiegeReborn-0.10.0-release.apk` | 245.1 Mio (256978677 o) |
 | `build/android/GalaxySiege3-0.10.0-release.aab` | 194.6 Mio (204013934 o) |
 | `build/android/GalaxySiege3-0.10.0.apk` | 154.3 Mio (161775388 o) |
-| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 148.1 Mio (155284691 o) |
+| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 151.3 Mio (158686973 o) |
 | `build/windows/GalaxySiege3.exe` | 117.8 Mio (123493184 o) |
 | `build/android/GalaxySiege3-0.10.0.aab` | 61.1 Mio (64030157 o) |
 
@@ -144,9 +144,9 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 - Par groupe : `assets` 10.2 Mio, `dex` 1.7 Mio, `media` 386.2 Kio, `native` 141.5 Mio, `other` 56.5 Kio
 - Téléchargement par architecture : les AAB utilisent les modules dynamiques Play ; le poids réel téléchargé dépend de l'architecture et de la densité de l'appareil et doit être mesuré avec `bundletool get-size total` ou sur Google Play.
 
-#### `build/android/GalaxySiegeReborn-0.10.0-release.aab` — 148.1 Mio
+#### `build/android/GalaxySiegeReborn-0.10.0-release.aab` — 151.3 Mio
 - Par architecture : `arm64-v8a` 23.3 Mio, `armeabi-v7a` 24.7 Mio
-- Par groupe : `assets` 96.5 Mio, `dex` 1.7 Mio, `media` 707.7 Kio, `native` 48.1 Mio, `other` 393.5 Kio
+- Par groupe : `assets` 99.7 Mio, `dex` 1.7 Mio, `media` 707.7 Kio, `native` 48.1 Mio, `other` 409.2 Kio
 - Téléchargement par architecture : les AAB utilisent les modules dynamiques Play ; le poids réel téléchargé dépend de l'architecture et de la densité de l'appareil et doit être mesuré avec `bundletool get-size total` ou sur Google Play.
 
 #### `build/android/GalaxySiegeReborn-0.10.0-release.apk` — 245.1 Mio

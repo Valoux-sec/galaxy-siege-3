@@ -7,7 +7,8 @@ Vérifie que les 5 presets d'export :
 - excluent les dossiers d'étude apk-work/, apk2-work/, space-arena-assets/
   ainsi que docs/, tools/, android/, build/, les APK/EXE sources et les
   fichiers web de développement ;
-- incluent LICENSE, THIRD_PARTY_NOTICES.md, licenses/* et la licence OFL ;
+- incluent LICENSE, THIRD_PARTY_NOTICES.md, licenses/*, la licence OFL et le
+  manifeste du kit de calques des tourelles 60/61/62 (JSON non ressource) ;
 - gardent des cibles d'export distinctes, les icônes originales et le même
   identifiant Android pour les trois presets Android.
 
@@ -47,6 +48,7 @@ REQUIRED_INCLUDES = (
     "THIRD_PARTY_NOTICES.md",
     "licenses/*",
     "assets/fonts/OFL-DaysOne.txt",
+    "assets/sprites/turrets/manifest.json",
 )
 COMMERCIAL_DIRS = ("apk-work", "apk2-work", "space-arena-assets")
 EXPECTED_TARGETS = {
