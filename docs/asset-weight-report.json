@@ -1,9 +1,9 @@
 {
   "generated": "2026-12-21",
-  "sourceFingerprint": "1ede8a28c9e3eeb2",
+  "sourceFingerprint": "cfd48325785d15a3",
   "assets": {
-    "fileCount": 1526,
-    "totalBytes": 264379842,
+    "fileCount": 1523,
+    "totalBytes": 262651302,
     "byExtension": {
       ".png": {
         "count": 1447,
@@ -17,10 +17,6 @@
         "count": 3,
         "bytes": 1865290
       },
-      ".ogv": {
-        "count": 1,
-        "bytes": 1691976
-      },
       ".json": {
         "count": 4,
         "bytes": 177732
@@ -30,8 +26,8 @@
         "bytes": 116206
       },
       ".ttf": {
-        "count": 2,
-        "bytes": 102124
+        "count": 1,
+        "bytes": 65580
       },
       ".txt": {
         "count": 1,
@@ -40,10 +36,6 @@
       ".md": {
         "count": 1,
         "bytes": 1190
-      },
-      ".uid": {
-        "count": 1,
-        "bytes": 20
       }
     },
     "pngPixels": 309230610,
@@ -612,8 +604,8 @@
     ]
   },
   "unreferencedCandidates": {
-    "count": 96,
-    "bytes": 8809081,
+    "count": 95,
+    "bytes": 8809061,
     "items": [
       {
         "path": "assets/sprites/fuelreserve.png",
@@ -789,9 +781,9 @@
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 123990751,
-    "tools": 306776463,
-    "build": 2796498867,
+    "docs": 123990595,
+    "tools": 306775746,
+    "build": 2796494842,
     "android": 1759635364,
     "apk-work": 163243675,
     "apk2-work": 201714451

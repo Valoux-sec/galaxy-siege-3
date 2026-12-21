@@ -1,13 +1,6 @@
 {
  "fonts": [
   {
-   "id": 0,
-   "texture": 15,
-   "glyphs": 155,
-   "ttf": "172_Days.ttf",
-   "fontName": "Days"
-  },
-  {
    "id": 1,
    "texture": 16,
    "glyphs": 189,

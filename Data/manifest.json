@@ -20,7 +20,7 @@
   "texturesWithSprite": 202,
   "symbols": 289,
   "sounds": 65,
-  "fonts": 2,
+  "fonts": 1,
   "textKeys": {
    "default": 146,
    "fr": 146,
@@ -61,8 +61,8 @@
   },
   "fonts": {
    "file": "fonts.json",
-   "bytes": 258,
-   "sha256": "4892bff5d660eb1fc302666fa802b54a8f265de958b767bb933fbd4e79207e39"
+       "bytes": 144,
+       "sha256": "9fe041aebc76ec9efef2da9ddc0cb86e47d297381f86682981ac675f781a0e25"
   },
   "texts": {
    "file": "texts.json",

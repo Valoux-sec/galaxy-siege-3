@@ -30,7 +30,7 @@ embarquées par le jeu.
 | Planètes de carte et de fiche (`Pic_mapStar`) | Images originales générées par IA (Freebuff) le 19 décembre 2026 | **Originales**, aucune licence tierce | `assets/sprites/hd/DefineSprite_568_Pic_mapStar/1..7.png`, sources `docs/art-sources/p1..p7.jpg` |
 | Icône Galaxy Siege Reborn | Image originale générée par IA (Freebuff) le 19 décembre 2026 | **Originale**, aucune licence tierce | `assets/icons/*`, source `docs/art-sources/icon_reborn_1024.png` |
 | Police Days One | Jovanny Lemonad | **SIL Open Font License 1.1** | `assets/fonts/DaysOne-Regular.ttf`, `assets/fonts/OFL-DaysOne.txt` |
-| Police `172_Days.ttf` | Extraite de Galaxy Siege 3 (MyPlayYard) | **Tous droits réservés** | `assets/fonts/172_Days.ttf` |
+| Police `172_Days.ttf` | Extraite de Galaxy Siege 3 (MyPlayYard) | **Tous droits réservés** | `apk-work/extract/data/fonts/172_Days.ttf` (source) ; `assets/fonts/172_Days.ttf` **retiré** le 21 décembre 2026 |
 | Outils de développement | FFDec, JADX, Godot Engine | GPLv3, Apache 2.0, MIT | `tools/ffdec/`, `tools/jadx/`, `tools/godot/` (ignoré) |
 
 ## 2. VFX Free Pack — CC0 1.0
@@ -91,9 +91,8 @@ embarquées par le jeu.
   - `assets/sprites/hd/DefineSprite_568_Pic_mapStar/1..7.png` : planètes
     originales générées par IA, inspirées de Space Arena sans reprise de
     pixels (voir §1 et `docs/ART-INSPIRATION-APK.md`) ;
-  - `assets/video/loading.ogv` : convertie depuis `loading.mp4` fourni ;
-    aucune licence explicite n'est documentée dans le dépôt, à confirmer avant
-    toute diffusion.
+  - `assets/video/loading.ogv` : **retiré** le 21 décembre 2026 (fichier et
+    `.uid` supprimés). L'écran de chargement affiche le nom du jeu sans vidéo.
 - **Historique Git** : les assets commerciaux sont déjà présents dans
   l'historique du dépôt. Passer le dépôt en public exposerait aussi cet
   historique. Il faudrait réécrire l'historique ou créer un nouveau dépôt
@@ -126,9 +125,9 @@ embarquées par le jeu.
 - **Days One** : `assets/fonts/DaysOne-Regular.ttf`, Copyright (c) 2011
   Jovanny Lemonad, SIL Open Font License 1.1. Le texte complet est dans
   `assets/fonts/OFL-DaysOne.txt` et `licenses/OFL-1.1-DaysOne.txt`.
-- **`172_Days.ttf`** : police extraite de l'APK Galaxy Siege 3 (MyPlayYard),
-  tous droits réservés. Elle reste dans `assets/fonts/` comme référence
-  d'inventaire ; la police d'exécution est `DaysOne-Regular.ttf` (OFL).
+- **`172_Days.ttf`** : **retiré** le 21 décembre 2026. La source reste dans
+  `apk-work/extract/data/fonts/172_Days.ttf`. La police d'exécution est
+  `DaysOne-Regular.ttf` (OFL).
 
 La copie `assets/fonts/OFL-DaysOne.txt` accompagne la police dans son dossier ;
 `licenses/OFL-1.1-DaysOne.txt` est la copie centralisée pour les builds et les
@@ -152,7 +151,8 @@ dans leurs dossiers :
    Galaxy Siege 3, Galaxy Siege 2 et Space Arena encore embarquées
    (`assets/`, `Data/` dérivés, polices) par des créations originales ou sous
    licence établie, ou obtenir une autorisation écrite des ayants droit.
-   `assets/` contient encore environ 2 862 fichiers, surtout issus de l'APK
+   `assets/` contient environ 2 860 fichiers (après retrait de `172_Days.ttf` et
+  `loading.ogv` le 21 décembre 2026), surtout issus de l'APK Galaxy Siege 3
    Galaxy Siege 3 : aucune version 100 % redistribuable n'est prête.
 3. Réécrire l'historique Git ou créer un nouveau dépôt sans les assets
    commerciaux : un simple commit de suppression ne les retire ni de

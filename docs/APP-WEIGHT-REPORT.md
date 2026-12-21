@@ -1,11 +1,11 @@
 # Rapport de poids des ressources — Galaxy Siege: Reborn
 
-Généré le 2026-12-21 par `python tools/asset_weight_report.py`. Empreinte des sources : `1ede8a28c9e3eeb2`.
+Généré le 2026-12-21 par `python tools/asset_weight_report.py`. Empreinte des sources : `cfd48325785d15a3`.
 Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
 
 ## 1. Synthèse des ressources intégrées (`assets/`)
 
-- **1526 fichiers** pour **252.1 Mio** (264379842 octets), hors fichiers `.import`.
+- **1523 fichiers** pour **250.5 Mio** (262651302 octets), hors fichiers `.import`.
 - Images PNG : **1447** fichiers ; pixels totaux **309,230,610** ; décodage RGBA 32 bits indicatif **1.2 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
 
 | Extension | Fichiers | Taille |
@@ -13,13 +13,11 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 | `.png` | 1447 | 241.8 Mio |
 | `.mp3` | 65 | 6.6 Mio |
 | `.webp` | 3 | 1.8 Mio |
-| `.ogv` | 1 | 1.6 Mio |
 | `.json` | 4 | 173.6 Kio |
 | `.ico` | 1 | 113.5 Kio |
-| `.ttf` | 2 | 99.7 Kio |
+| `.ttf` | 1 | 64.0 Kio |
 | `.txt` | 1 | 4.4 Kio |
 | `.md` | 1 | 1.2 Kio |
-| `.uid` | 1 | 20 o |
 
 ### 15 plus gros fichiers
 
@@ -66,7 +64,7 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 ## 3. Références dynamiques et ressources candidates non référencées
 
 - **87 fichiers** (74.4 Mio) sont référencés par un format dynamique (`fuellevel%d.png`, `shield%d.png`, `protoshield%d.png`, `roquette_niveau%d.png`, etc.) : ils sont comptés comme utilisés et exclus des candidats.
-- **96 candidats** pour **8.4 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
+- **95 candidats** pour **8.4 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
 - Cette détection reste indicative : un chemin assemblé par concaténation ou passé par une table de données non lue par l'outil peut échapper à la recherche. Aucun fichier n'est supprimé sans vérification manuelle et test de rendu.
 
 | Taille | Candidat |

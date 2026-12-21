@@ -1,7 +1,7 @@
 extends Control
-## Écran de chargement : lit `loading.ogv` (converti de `S:/loading.mp4`) en
-## plein écran pendant 2 secondes, puis ouvre le menu principal
-## automatiquement, sans action utilisateur. Un clic, une touche ou le bouton
+## Écran de chargement : affiche le nom du jeu en fondu pendant 2 secondes,
+## puis ouvre le menu principal automatiquement, sans action utilisateur.
+## (La vidéo `loading.ogv` a été retirée : licence non documentée.) Un clic, une touche ou le bouton
 ## Retour d'Android peut seulement passer plus tôt après un court délai.
 ## Le nom du jeu apparaît en fondu au milieu de l'écran.
 

@@ -18,19 +18,20 @@ distant est public.
 | VFX Free Pack (22 effets) | CodeManu (créé avec SpriteMancer) | **CC0 1.0 Universal** (domaine public) | `VFX Free Pack/` | Non (sources exclues) ; dérivés oui | OK, crédit apprécié |
 | Feuilles VFX dérivées | Conversions de 5 effets du VFX Free Pack | **CC0 1.0** | `assets/sprites/vfx/` | Oui | OK |
 | Police **Days One** | Jovanny Lemonad | **SIL Open Font License 1.1** | `assets/fonts/DaysOne-Regular.ttf`, `assets/fonts/OFL-DaysOne.txt`, `licenses/OFL-1.1-DaysOne.txt` | Oui (police d'exécution) | OK, notice conservée |
-| Police **172_Days.ttf** | Extraite de Galaxy Siege 3 | **Tous droits réservés** | `assets/fonts/172_Days.ttf` | Non utilisée à l'exécution (référence d'inventaire) | À retirer ou remplacer avant diffusion |
+| Police **172_Days.ttf** | Extraite de Galaxy Siege 3 | **Tous droits réservés** | `apk-work/extract/data/fonts/172_Days.ttf` (source) ; `assets/fonts/172_Days.ttf` **retiré** | Non utilisée à l'exécution | **Retiré** : fichier, `.import`, référence `Data/fonts.json` et copie `tools/sync_export_assets.py` supprimés le 21 décembre 2026 |
 | Icône « Galaxy Siege Reborn » | Image originale générée par IA (Freebuff), 19 décembre 2026 | **Originale**, aucune licence tierce (source `docs/art-sources/icon_reborn_1024.png`) | `assets/icons/*` | Oui | OK, conserver la traçabilité de génération |
 | Planètes de carte et de fiche (`Pic_mapStar`) | Images originales générées par IA (Freebuff), 19 décembre 2026 | **Originales** (inspirées de Space Arena sans reprise de pixels) | `assets/sprites/hd/DefineSprite_568_Pic_mapStar/1..7.png`, sources `docs/art-sources/p1..p7.jpg` | Oui | OK ; documenter l'inspiration |
 | Planètes de fond | Générées par IA le 20 décembre 2026 | **Originales** | `docs/art-sources/space_p1..p3.jpg`, sprites de décor | Oui | OK |
 | Kits graphiques tourelles 60/61/62 et lance-roquettes | Créés pour Reborn via les outils du dépôt (`tools/build_turret_kit.py`, `build_rocket_launcher_kit.py`, sources `docs/art-sources/turrets-fx/`) | Ressources propres au projet, à confirmer au cas par cas avec les sources génératrices | `assets/sprites/...` kit, `docs/TURRET-KIT.md`, `docs/ROCKET-LAUNCHER-KIT.md` | Oui | Vérifier que chaque source ne dérive pas d'un asset GS3 |
-| Vidéo de chargement `loading.ogv` | Convertie depuis `loading.mp4` fourni | **Licence non documentée**, à confirmer | `assets/video/loading.ogv` | Oui | **À confirmer** avant diffusion |
+| Vidéo de chargement `loading.ogv` | Convertie depuis `loading.mp4` fourni | **Licence non documentée**, à confirmer | `assets/video/loading.ogv` **retiré** le 21 décembre 2026 | Non | **Retiré** : fichier et `.uid` supprimés ; l'écran de chargement affiche le nom du jeu sans vidéo |
 | Polices/icônes/autres sprites HD dérivés de l'APK | MyPlayYard / extraction | **Tous droits réservés** | `assets/sprites/`, `assets/audio/` | Oui | **Bloquant** : inventaire fichier par fichier à remplacer |
 | Outils de développement | FFDec (GPLv3), JADX (Apache 2.0), Godot Engine (MIT) | Licences libres respectives | `tools/ffdec/`, `tools/jadx/`, `tools/godot/` (ignoré) | Non (outils de dev) | OK, conserver les notices ; ne pas embarquer dans les builds |
 
-Notes : `assets/` contient 3 043 fichiers suivis (surtout issus de l'APK
-Galaxy Siege 3, contrôle d'hygiène d'export du 21 décembre 2026) ; 255 Mo de
-sprites, 6,9 Mo d'audio, 1,7 Mo de vidéo, 436 Ko d'icônes, 124 Ko de polices
-(mesures indicatives, voir `docs/APP-WEIGHT-REPORT.md` /
+Notes : `assets/` contient environ 3 041 fichiers suivis (surtout issus de
+l'APK Galaxy Siege 3, contrôle d'hygiène d'export du 21 décembre 2026) ;
+`172_Days.ttf` et `loading.ogv` ont été retirés le 21 décembre 2026, ce qui
+supprime les 1,7 Mo de vidéo. Sprites 255 Mo, audio 6,9 Mo, icônes 436 Ko,
+polices 124 Ko (mesures indicatives, voir `docs/APP-WEIGHT-REPORT.md` /
 `docs/asset-weight-report.json` : 1 526 fichiers, 252,1 Mio). `data/` contient
 les JSON de jeu dérivés des données extraites de GS3, auxquels s'ajoutent des
 ajouts propres à Reborn (textes UI/UX, surcharges d'équilibrage, paramètres
@@ -66,9 +67,13 @@ seulement une attribution trompeuse.
    `tools/`, `docs/`), vérifié par `tools/check_export_hygiene.py`, mais
    `assets/` embarque toujours les sprites/audio/vidéo/police GS3.
 3. **Ressources remplacées partiellement** : icône et planètes sont
-   originales, mais la majorité des sprites de vaisseaux, ennemis, effets et
-   tuiles, les 65 MP3 et la police `172_Days.ttf` restent issus de l'APK.
-4. **Vidéo de chargement** : licence inconnue, à documenter ou à remplacer.
+   originales ; la police `172_Days.ttf` a été retirée (non utilisée à
+   l'exécution) et la vidéo de chargement `loading.ogv` a été retirée
+   (licence non documentée). La majorité des sprites de vaisseaux, ennemis,
+   effets et tuiles et les 65 MP3 restent issus de l'APK.
+4. **Vidéo de chargement** : retirée (`loading.ogv` et `.uid` supprimés) ;
+   l'écran de chargement affiche le nom du jeu sans vidéo. Aucune vidéo
+   sous licence n'est actuellement embarquée.
 5. **Outils** : FFDec/JADX/Godot ne sont pas dans les exports ; conserver
    leurs fichiers de licence.
 6. **Assets générés par IA** : conserver les prompts/sources et dates dans
@@ -80,7 +85,7 @@ seulement une attribution trompeuse.
 | ---: | --- | --- | --- |
 | 1 | Geler une version de développement fonctionnelle (courante) et interdire toute nouvelle publication de binaire | Note de gel, aucun nouvel upload | Faible |
 | 2 | Inventaire fichier par fichier de `assets/`, `data/`, `assets/fonts/`, `assets/video/` avec statut licence | Tableau CSV/JSON relié au manifeste | Moyen |
-| 3 | Remplacer d'abord la police `172_Days.ttf` (déjà non utilisée à l'exécution) et la vidéo de chargement | Fichiers originaux/licenciés + notices | Faible |
+| 3 | Remplacer d'abord la police `172_Days.ttf` (déjà non utilisée à l'exécution) et la vidéo de chargement | **Terminé** : `172_Days.ttf`, `.import`, `loading.ogv` et `.uid` retirés ; `Data/fonts.json`, `manifest.json` et `sync_export_assets.py` mis à jour | Faible |
 | 4 | Remplacer les sprites/effets/tuiles par des créations originales ou des packs sous licence (CC0/OFL/CC-BY compatible) | Nouvelles sources + captures de non-régression | Élevé (volume) |
 | 5 | Remplacer les 65 MP3 par une bande-son originale ou sous licence | Catalogue `sounds.json` mis à jour, notices | Élevé |
 | 6 | Vérifier les données dérivées (`data/`) : reformuler ou régénérer ce qui reproduit une expression protégée ; conserver les règles de jeu et ajouts Reborn | Revue juridique | Moyen |
