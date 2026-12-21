@@ -170,7 +170,7 @@ def main() -> int:
         if index in (1, 2, 4):
             if 'package/unique_name="galaxysiegereborn.apk"' not in block:
                 errors.append(f"preset.{index} : identifiant Android inattendu")
-            if 'package/name="Galaxy Siege Reborn"' not in block:
+            if 'package/name="Galaxy Siege: Reborn"' not in block:
                 errors.append(f"preset.{index} : nom affiché Android inattendu")
             if 'launcher_icons/main_192x192="res://assets/icons/icon_192.png"' not in block:
                 errors.append(f"preset.{index} : icône principale absente")

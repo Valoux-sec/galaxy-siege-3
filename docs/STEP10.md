@@ -879,8 +879,8 @@ niveau 3, le résistant au niveau 5 et le soutien au niveau 6.
   `credit_crystals()` refuse un type inconnu avant crédit et les séquences
   relues sont normalisées.
 - **Vérification** : `--verify-ship` **310 / 310**, `--verify-progress`
-  **370 / 370**, `--verify-screens` **681 / 681**, `--verify-farm` **189 / 189**,
-  `--verify-crystal-return` **275 / 275**, `--verify-reward-recovery` **70 / 70**,
+  **371 / 371**, `--verify-screens` **682 / 682**, `--verify-farm` **191 / 191**,
+  `--verify-crystal-return` **275 / 275**, `--verify-reward-recovery` **71 / 71**,
   `--verify-game` **1124 / 1124**, `--audit-levels` **128/128** (2 048
   contrôles), total 15 suites **5 039 contrôles**, 0 échec ; matrice
   régénérée (aucune récompense hors plage, budget effectif 13 468). Limites :
@@ -1184,9 +1184,10 @@ et une **flamme plasma** commune, généré par `tools/build_rocket_launcher_kit
   `rocket-housings.png`, `rocket-modules.png`, `rocket-flight.png` et
   manifeste `rocket-kit.json` ; `docs/ROCKET-LAUNCHER-KIT.md` ; captures de jeu
   `weapon-rocket-level15(.png/-flight.png)` et `weapon-rocket-level20(...)`
-  ajoutées, captures 7 et 10 mises à jour ; `--verify-game` **1185 / 1185**,
+  ajoutées, captures 7 et 10 mises à jour ; `--verify-game` **1189 / 1189**,
   `--verify-modules` **59 / 59** (1 298 couches), `--verify-hangar-ui`
-  **456 / 456**, total 15 suites **5 040 contrôles**, 0 échec ;
+  **456 / 456**, total 15 suites **5 054 contrôles**, 0 échec ;
   `--render-modules` et `--render-game` **36 captures, 0 échec** (références
   figées dans `docs/renders/game/baseline/`). Limite : aucun test sur appareil
-  ni émulateur ; l'AAB 1008 antérieur ne contient pas ce kit.
+  ni émulateur ; le kit est embarqué dans l'AAB 1009 réexporté le 21 décembre
+  2026 (contrôles statiques OK).

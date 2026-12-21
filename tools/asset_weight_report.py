@@ -267,7 +267,7 @@ def main() -> int:
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     lines = [
-        "# Rapport de poids des ressources — Galaxy Siege 3",
+        "# Rapport de poids des ressources — Galaxy Siege: Reborn",
         "",
         f"Généré le {report['generated']} par `python tools/asset_weight_report.py`. "
         f"Empreinte des sources : `{report['sourceFingerprint']}`.",

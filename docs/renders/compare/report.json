@@ -1,7 +1,7 @@
 {
  "tool": "tools/compare_renders.py",
- "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --force --note 'optimisation terrain + poussiere etoiles'",
- "note": "optimisation terrain + poussiere etoiles",
+ "command": "python tools/compare_renders.py --strict --threshold-pct 0.2 --note 'Régénération de fraîcheur du rapport de comparaison le 21 décembre 2026 après passe Reborn (rendus et références inchangés).'",
+ "note": "Régénération de fraîcheur du rapport de comparaison le 21 décembre 2026 après passe Reborn (rendus et références inchangés).",
  "thresholds": {
   "meanAbs": 2.0,
   "pctOver16": 0.2

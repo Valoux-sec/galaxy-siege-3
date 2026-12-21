@@ -478,10 +478,19 @@ func _extend_farm_world() -> void:
 		if projectile != null:
 			projectile.position.y += delta
 			projectile.previous_position.y += delta
+			# Les points d'un éclair Tesla sont dans le monde : sans ce
+			# décalage, un arc encore visible sautait après une extension.
+			for point_index in range(projectile.arc_points.size()):
+				var point: Variant = projectile.arc_points[point_index]
+				if point is Vector2:
+					projectile.arc_points[point_index] = (point as Vector2) + Vector2(0.0, delta)
 	for value in projectiles.effects:
 		var effect := value as GameEffect
 		if effect != null:
 			effect.position.y += delta
+			# L'arc de bouclier relit sa position depuis son ancre à chaque frame.
+			if effect.timeline_kind == "shield_f":
+				effect.anchor.y += delta
 	if effects != null:
 		effects.shift(Vector2(0.0, delta))
 	for value in environment.resources:

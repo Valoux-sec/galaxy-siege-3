@@ -110,6 +110,7 @@ func run() -> Dictionary:
 	_test_secondary_screens()
 	_test_records_history()
 	_test_settings_save_transfer()
+	_test_legacy_user_data_migration()
 	_test_localization()
 	_test_localized_screen_layout()
 	_test_space_tint()
@@ -2416,6 +2417,69 @@ func _records_has_text(skin, state: ShipState, expected: String) -> bool:
 		if str((entry as Dictionary).get("text", "")) == expected:
 			return true
 	return false
+
+
+func _test_legacy_user_data_migration() -> void:
+	## Le renommage du projet change `user://` : les fichiers de l'ancien
+	## dossier « Galaxy Siege 3 » doivent être copiés sans écraser l'existant.
+	_start("migration du dossier utilisateur")
+	var legacy_dir := ProjectSettings.globalize_path("user://reborn_migration_legacy_test")
+	var target_dir := ProjectSettings.globalize_path("user://reborn_migration_target_test")
+	for directory in [legacy_dir, target_dir]:
+		_clear_test_directory(directory)
+	DirAccess.make_dir_recursive_absolute(legacy_dir)
+	DirAccess.make_dir_recursive_absolute(target_dir)
+	var ship_text := "{\"saveVersion\":6,\"crystals\":42}\n"
+	for file_name in ["galaxy_siege_ship.json", "galaxy_siege_ship.json.bak"]:
+		var handle := FileAccess.open(legacy_dir.path_join(file_name), FileAccess.WRITE)
+		if handle != null:
+			handle.store_string(ship_text if file_name.ends_with(".json") else "ancien backup")
+			handle.close()
+	var locale_handle := FileAccess.open(target_dir.path_join("galaxy_siege_locale.json"),
+		FileAccess.WRITE)
+	if locale_handle != null:
+		locale_handle.store_string("{\"language\":\"fr\"}\n")
+		locale_handle.close()
+	var summary: Dictionary = App.migrate_legacy_user_data(legacy_dir, target_dir)
+	var ship_copy := target_dir.path_join("galaxy_siege_ship.json")
+	var backup_copy := ship_copy + ".bak"
+	var copied_ok := int(summary.get("copied", 0)) == 2 \
+		and int(summary.get("skipped", 0)) == 0 and int(summary.get("failed", 0)) == 0 \
+		and FileAccess.file_exists(ship_copy) \
+		and FileAccess.get_file_as_string(ship_copy) == ship_text \
+		and FileAccess.file_exists(backup_copy)
+	var kept_ok := FileAccess.file_exists(target_dir.path_join("galaxy_siege_locale.json")) \
+		and FileAccess.get_file_as_string(target_dir.path_join("galaxy_siege_locale.json")) \
+			== "{\"language\":\"fr\"}\n"
+	_check("migration : sauvegardes et .bak copiés sans écraser la langue existante",
+		copied_ok and kept_ok, str(summary))
+	var second: Dictionary = App.migrate_legacy_user_data(legacy_dir, target_dir)
+	_check("migration : second lancement sans nouvelle copie",
+		int(second.get("copied", 0)) == 0 and int(second.get("skipped", 0)) == 2
+		and int(second.get("failed", 0)) == 0, str(second))
+	var missing: Dictionary = App.migrate_legacy_user_data("", target_dir)
+	_check("migration : dossier hérité absent sans erreur",
+		int(missing.get("copied", 0)) == 0 and int(missing.get("failed", 0)) == 0,
+		str(missing))
+	_clear_test_directory(legacy_dir)
+	_clear_test_directory(target_dir)
+	_end()
+
+
+func _clear_test_directory(directory: String) -> void:
+	if not DirAccess.dir_exists_absolute(directory):
+		return
+	var dir := DirAccess.open(directory)
+	if dir == null:
+		return
+	dir.list_dir_begin()
+	var entry := dir.get_next()
+	while not entry.is_empty():
+		if not dir.current_is_dir():
+			DirAccess.remove_absolute(directory.path_join(entry))
+		entry = dir.get_next()
+	dir.list_dir_end()
+	DirAccess.remove_absolute(directory)
 
 
 func _test_settings_save_transfer() -> void:
@@ -5355,6 +5419,14 @@ func _test_ux_screens() -> void:
 	_check("tutoriel : fin signalée", bool(tut_signals["finished"]))
 	tutorial.call("handle_key", KEY_ESCAPE)
 	_check("tutoriel : Échap passe", bool(tut_signals["skipped"]))
+	tutorial.call("setup", steps, rects, 0, true)
+	var hidden_step := str((tutorial.call("current_step") as Dictionary).get("id", ""))
+	var hidden_key := InputEventKey.new()
+	hidden_key.keycode = KEY_ENTER
+	hidden_key.pressed = true
+	tutorial.call("_unhandled_key_input", hidden_key)
+	_check("tutoriel hors de l'arbre : touche ignorée",
+		str((tutorial.call("current_step") as Dictionary).get("id", "")) == hidden_step)
 	tutorial.free()
 	# Tutoriel actif : surcouche présente sur le hangar.
 	UxState.reset_memory()

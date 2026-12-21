@@ -36,7 +36,7 @@ func _build_ui() -> void:
 	add_child(background)
 
 	var title := Label.new()
-	title.text = "Galaxy Siege 3 — viewer de référence"
+	title.text = "Galaxy Siege: Reborn — viewer de référence"
 	title.position = Vector2(16, 12)
 	title.add_theme_font_size_override("font_size", 18)
 	add_child(title)

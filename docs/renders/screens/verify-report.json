@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 681,
+  "checks": 685,
   "failures": [],
   "cases": [
     {
@@ -75,6 +75,11 @@
       "ok": true
     },
     {
+      "case": "migration du dossier utilisateur",
+      "checks": 3,
+      "ok": true
+    },
+    {
       "case": "localisation",
       "checks": 7,
       "ok": true
@@ -121,7 +126,7 @@
     },
     {
       "case": "écrans UX",
-      "checks": 12,
+      "checks": 13,
       "ok": true
     },
     {

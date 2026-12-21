@@ -65,7 +65,7 @@ exécutable exporté. Sans lui, Godot ne transmet pas les options au jeu.
 L'écran de chargement vidéo a été ajouté après le build du 16 décembre 2026 :
 il est vérifié en éditeur le 17 décembre 2026 (capture `--loading --capture-ui`,
 passage automatique au menu à la fin de la vidéo (signal `finished` ou délai
-de secours), `--verify-screens` à 681 contrôles) et il est inclus dans
+de secours), `--verify-screens` à 685 contrôles) et il est inclus dans
 `GalaxySiege3.exe` réexporté le 20 décembre 2026.
 
 Au lancement normal, la fenêtre s'ouvre agrandie sur ordinateur ; les modes
@@ -112,8 +112,8 @@ Sur le profil isolé lors de la campagne antérieure :
 
 La lecture transactionnelle de `ShipState` refuse un module inconnu ou une
 cellule invalide sans modifier le profil en mémoire. Ces cas sont couverts
-par `--verify-progress` (370 contrôles), `--verify-crystal-return` (275),
-`--verify-reward-recovery` (70) et la migration v5 → v6 couverte par
+par `--verify-progress` (371 contrôles), `--verify-crystal-return` (275),
+`--verify-reward-recovery` (71) et la migration v5 → v6 couverte par
 `--verify-ship` (310).
 
 ## 4. Contrôles et périphériques
@@ -121,7 +121,7 @@ par `--verify-progress` (370 contrôles), `--verify-crystal-return` (275),
 Les entrées clavier/souris/tactile sont testées en logique headless. Cette
 campagne n'a **pas** piloté manuellement la souris ou le clavier et n'a pas
 testé de gamepad. Les boutons des écrans sont définis par des rectangles et
-testés par `--verify-screens` (681 contrôles) et `--verify-ui-geometry` (69) ;
+testés par `--verify-screens` (685 contrôles) et `--verify-ui-geometry` (69) ;
 aucun clic humain n'a été effectué. La fiche de recette manuelle est dans
 [`RECETTE.md`](RECETTE.md).
 
@@ -135,7 +135,7 @@ Les constats sont limités à :
 - **15 suites, 5 039 contrôles, 0 échec** dans les rapports du
   19 décembre 2026 (détail dans [`TECHNICAL.md`](../TECHNICAL.md) §4) ;
 - mise à jour du 21 décembre 2026 après le kit graphique du lance-roquettes :
-  **15 suites, 5 040 contrôles**, 0 échec (`--verify-game` 1185) ;
+  **15 suites, 5 054 contrôles**, 0 échec (`--verify-game` 1189) ;
 - audit des 128 niveaux : **128/128**, 2 048 contrôles, sortie propre ;
 - comparaison visuelle stricte : **11/11**, `ok` et `rawOk`, 9 écarts connus
   bornés (coins vifs sur hangar, carte, trophées, atelier et menu principal, panneau

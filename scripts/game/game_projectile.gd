@@ -445,8 +445,11 @@ func _update_bullet(world_size: Vector2, targets: Array, effects: Array) -> void
 		for value in targets:
 			var candidate := value as CombatTarget
 			if CollisionSystem.projectile_hits_target(position, candidate):
-				if CollisionSystem.apply_projectile_damage(self, candidate, effects):
-					return
+				# Bullet.as retire toujours le projectile au contact, même si
+				# Unit.damageIt ignore le tir (CABIN_2 à 1 dégât).
+				CollisionSystem.apply_projectile_damage(self, candidate, effects)
+				finished = true
+				return
 		position += velocity
 		traveled += speed
 		if max_distance > 0.0 and traveled >= max_distance:
@@ -456,7 +459,10 @@ func _update_bullet(world_size: Vector2, targets: Array, effects: Array) -> void
 		return
 	if target != null and target.is_targetable():
 		if CollisionSystem.projectile_hits_target(position, target):
+			# Le contact consomme le projectile : sans cela, un tir ignoré par
+			# CABIN_2 restait collé à la cible à chaque frame.
 			CollisionSystem.apply_projectile_damage(self, target, effects)
+			finished = true
 			return
 		var direction := position.direction_to(target.position)
 		velocity = direction * speed
@@ -483,7 +489,9 @@ func _update_rocket(world_size: Vector2, targets: Array, effects: Array) -> void
 		velocity.x = _step_to(velocity.x, cos(rotation) * 8.0, 0.2)
 		velocity.y = _step_to(velocity.y, sin(rotation) * 8.0, 0.2)
 		if CollisionSystem.projectile_hits_target(position, target):
+			# Rocket.as retire la roquette au contact, même si le tir est ignoré.
 			CollisionSystem.apply_projectile_damage(self, target, effects)
+			finished = true
 			return
 	elif target != null:
 		redirects -= 1

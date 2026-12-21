@@ -76,10 +76,10 @@ trophées, réglages, victoire, HUD, Faille, portail, pause, tutoriel) par leur
 vrai `_draw()` (victoire comprise via `GameUI._draw()`) et mesure la pause sur
 ses vrais contrôles Godot (`Label`, `Button`, `PanelContainer`, tailles
 minimales combinées) et vérifie le bouton pause du HUD, avec les textes réels EN/FR/RU de `Data/ui_texts.json`
-(346 clés par langue), sur un canevas strict : largeur de texte non bornée
+(386 clés par langue), sur un canevas strict : largeur de texte non bornée
 refusée, texte hors cadre ou tronqué refusé, collision de glyphes refusée, sans
 seuil élargi ni locale ignorée. Il exige aussi que chaque écran diffère de
-l'anglais en FR et RU et que les 346 clés soient couvertes dans chaque
+l'anglais en FR et RU et que les 386 clés soient couvertes dans chaque
 langue, avec une recherche bornée par mots : textes émis par les scénarios
 d'écran, et pour les cinq libellés d'aide ou de repli non affichés aujourd'hui
 (`UI_SHOP_RELEASE_ON_SELL`, `UI_SHOP_DRAG_MODULE`,
@@ -634,7 +634,7 @@ réécrire l'historique.
   bonus inventés). Les captures `victory`, `victory-single`, `victory-boss`,
   `defeat` et les références de jeu ont été régénérées et comparées à 0 pixel
   d'écart. `ShipState` conserve les records par niveau et les totaux de
-  carrière (11 libellés EN/FR/RU, 346 clés UI), affichés en deux lignes dans
+  carrière (11 libellés EN/FR/RU, 386 clés UI), affichés en deux lignes dans
   l'écran records.
 - **Historique économique et rééquilibrage (19 décembre 2026)** :
   `ShipState` passe au schéma `saveVersion` 6 avec `economyHistory` (100
@@ -651,7 +651,7 @@ réécrire l'historique.
   que l'historique est vide, donc rendu par défaut inchangé) et un panneau
   paginé de 7 entrées avec gains et dépenses sur les 100 dernières opérations (libellé « 100 dernières »), solde courant,
   PRÉCÉDENT/SUIVANT (souris, tactile, clavier, manette, Échap/B pour fermer)
-  et 18 libellés EN/FR/RU (346 clés UI × 3 langues). Équilibrage :
+  et 18 libellés EN/FR/RU (386 clés UI × 3 langues). Équilibrage :
   supplément tardif `+max(0, (niveau - 63) // 4)` dans
   `ProgressRules.level_reward` (niveaux 64 à 128, +496 cristaux ; total des
   récompenses de niveau 11 881, budget effectif **13 468** = base 11 385 +
@@ -666,9 +666,9 @@ réécrire l'historique.
   `maxLevel` 2 à 3 dans `AWARDS` : son niveau 3 (prix 600), prévu par le
   catalogue mais auparavant inatteignable, devient récompensable et
   achetable. Tests : `--verify-ship` 310,
-  `--verify-farm` 189, `--verify-progress` 370, `--verify-screens` 681,
-  `--verify-crystal-return` 275, `--verify-reward-recovery` 70, total 15
-  suites **5 039** contrôles, 0 échec. Limites : pas de session jouée à la
+  `--verify-farm` 192, `--verify-progress` 371, `--verify-screens` 685,
+  `--verify-crystal-return` 275, `--verify-reward-recovery` 71, total 15
+  suites **5 054** contrôles, 0 échec. Limites : pas de session jouée à la
   main ni de test Android réel.
 - **Équilibrage des niveaux (phase 4)** : `scripts/audit/balance_simulation.gd`
   (`--balance-sim`) simule les 128 niveaux avec les données réelles et quatre
@@ -803,7 +803,7 @@ réécrire l'historique.
 
 - **Équilibrage des armes et modules (phase 2)** : `ShipStats.evaluate` et `tools/balance_matrix.py` partagent le même modèle réaliste : dégâts de synergie arrondis à l'entier (`max(1, round(base × bonus))`), recharge `max(1, floor(max(délai, 10) × échelle))` puis bonus de cadence `CABIN_1` (`int(cd − cd/4 × n)`, min 1), balles d'une salve espacées de 10 images (9 avec Feu concentré, puis bonus `CABIN_1`), cycle `recharge + (balles − 1) × espacement`. Le LASER chargé (niveaux 6-20) enchaîne `36` images de charge puis `18 + 6 × (niveau − 6)` images de faisceau, plafonné à 102 images au niveau 20 (auparavant 42 images dès le niveau 10) ; la matrice lit `Data/ship_modules.json` (variante B) et applique le plancher de PV de `ModuleCatalog._with_hp_progression`. La synergie Feu concentré applique sa remise de 10 % après le plancher de 10 images et réduit l'espacement des salves à 9 images. Le type 35 (Alien Gun) entre dans les récompenses à partir du niveau 20 (`fortune` 0,75, plafond 20) et dans les caisses ; le type 36 (Plasma) et les cabines `CABIN_1/2/3` restent premium sans achat IAP, signalés dans la matrice et exclus des classements de rendement jouable. La matrice calcule aussi les prix/PV réels des modules spéciaux 55/56/57, documente la formule CRAFTED et indique le niveau minimal des profils (budget cumulé et `minLimit`). Identités réelles : ROCKET = roquette lourde mono-cible qui cible le plus gros ennemi (pas de dégâts de zone), RAILGUN = trait perforant aligné, SCATTER = éventail non guidé à courte portée, TESLA = chaîne sans temps de vol. Capacités au-delà de 100 du grappin (max 101 par niveau) et croissance PV/capacité d'origine conservées. La parité avec `tools/balance_matrix.py` est verrouillée par `docs/ship-parity.json` (25 cas générés par `tools/ship_parity.py`, vérifiés par `check_docs.py` et confrontés à `ShipStats.evaluate` par 3 contrôles `--verify-ship` 310) ; elle a révélé et corrigé le multiplicateur Bouclier en réseau appliqué deux fois lorsqu'un bouclier touchait deux boucliers.
 
-- **Retours visuels et confirmations (phases 7 à 9)** : le hangar anime le vaisseau sans dépendance lourde (halo des réacteurs, respiration de la sélection et du cercle de portée, éclats de montée et d'action), plafonne son redessin à 30 i/s et fige horloge et effets en mode rendu ; sa fiche remplace la ligne d'aide par l'écart réel de statistiques (`ShipStats.format_delta`) du module du stock sélectionné. La boutique ajoute les écarts colorés de la fiche face au meilleur module possédé du même type (reload inversé, aucun écart à niveau égal) et une confirmation modale YES/NO avant achat ou vente ; l'atelier compare l'aperçu au meilleur module type 50 possédé et demande confirmation avant fabrication. Les actions réussies émettent des éclats courts (achat, vente, fabrication). Les helpers partagés vivent dans `scripts/ui/screen_fx.gd` (pulsation, progression, éclats, panneau de confirmation) ; les API directes `_purchase_item`, `_sell_module` et `craft()` restent immédiates. Confirmation : souris, tactile, clavier (flèches/Tab, Entrée/Espace, Échap) et manette (A/B, croix). 6 libellés EN/FR/RU (346 clés), 19 contrôles `--verify-hangar-ui` et 18 `--verify-progress` dédiés ; effets nuls au repos, donc rendus de référence inchangés.
+- **Retours visuels et confirmations (phases 7 à 9)** : le hangar anime le vaisseau sans dépendance lourde (halo des réacteurs, respiration de la sélection et du cercle de portée, éclats de montée et d'action), plafonne son redessin à 30 i/s et fige horloge et effets en mode rendu ; sa fiche remplace la ligne d'aide par l'écart réel de statistiques (`ShipStats.format_delta`) du module du stock sélectionné. La boutique ajoute les écarts colorés de la fiche face au meilleur module possédé du même type (reload inversé, aucun écart à niveau égal) et une confirmation modale YES/NO avant achat ou vente ; l'atelier compare l'aperçu au meilleur module type 50 possédé et demande confirmation avant fabrication. Les actions réussies émettent des éclats courts (achat, vente, fabrication). Les helpers partagés vivent dans `scripts/ui/screen_fx.gd` (pulsation, progression, éclats, panneau de confirmation) ; les API directes `_purchase_item`, `_sell_module` et `craft()` restent immédiates. Confirmation : souris, tactile, clavier (flèches/Tab, Entrée/Espace, Échap) et manette (A/B, croix). 6 libellés EN/FR/RU (386 clés), 19 contrôles `--verify-hangar-ui` et 18 `--verify-progress` dédiés ; effets nuls au repos, donc rendus de référence inchangés.
 
 ### Trophées
 
@@ -939,20 +939,20 @@ passent, 0 échec.
 | --- | ---: |
 | `--verify-ship` | 310 |
 | `--verify-hangar-ui` | 456 |
-| `--verify-game` | 1185 |
-| `--verify-farm` | 189 |
-| `--verify-progress` | 370 |
-| `--verify-screens` | 681 |
+| `--verify-game` | 1189 |
+| `--verify-farm` | 192 |
+| `--verify-progress` | 371 |
+| `--verify-screens` | 685 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 59 |
 | `--verify-map-nav` | 123 |
 | `--verify-crystal-return` | 275 |
-| `--verify-reward-recovery` | 70 |
+| `--verify-reward-recovery` | 71 |
 | `--verify-user-path` | 134 |
-| `--verify-audio` | 123 |
+| `--verify-audio` | 124 |
 | `--verify-enemies` | 903 |
 | `--verify-generators` | 93 |
-| **Total** | **5 040** |
+| **Total** | **5 054** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**2 048** contrôles). Les rapports des suites sont écrits dans
@@ -1497,7 +1497,7 @@ sommet (hauteur, caméra, voie centrale).
   `format`, `checksum`, `invalid`, `save_failed`, `ok`. Côté interface,
   l'écran Réglages ajoute deux boutons discrets Exporter/Importer la
   sauvegarde (copie et lecture du presse-papiers, message d'état localisé
-  EN/FR/RU, 6 clés UI, total 346 clés × 3 langues) ; un import valide demande
+  EN/FR/RU, 6 clés UI, total 386 clés × 3 langues) ; un import valide demande
   une confirmation explicite avant de remplacer la progression (copie `.bak`
   conservée), un import invalide ou un presse-papiers vide ne modifie pas le
   profil. `--verify-ship` passe à 310 contrôles (dont 9 contrôles d'échange et
@@ -1582,7 +1582,7 @@ sommet (hauteur, caméra, voie centrale).
   16 décembre 2026, placeholder `@@ROLE307@@` remplacé par 3 305,
   sous-compteurs F09/F10/F14/F17/F19/F20 alignés sur les rapports ;
   `tools/check_docs.py` et `tools/check_counters.py` OK ; 15 suites,
-  **5 040 contrôles**, 0 échec.
+  **5 054 contrôles**, 0 échec.
 
 ## 5. Exports
 
@@ -1640,38 +1640,43 @@ Le 18 décembre 2026, le même preset `Android AAB Release` et le même script
 `tools/export_android_aab.sh` ont réexporté l'AAB de la nouvelle fiche Google
 Play avec le code de version 1006. Cet AAB a été réexporté le 21 décembre 2026
 depuis l'arbre courant : `build/android/GalaxySiegeReborn-0.10.0-release.aab`
-(158 686 973 o, SHA-256
-`269e934f7fdc2492b4246df5f9846570003a7da0a6e992fc312516d491b3ed85`,
-package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege Reborn`, versionCode
-1008 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 à 1007 ont
+(159 132 753 o, SHA-256
+`af0e167231b63bdb7b9b04fcb4306977b2b4058e45471b8b3de9f71c6999cdca`,
+package `galaxysiegereborn.apk`, nom affiché `Galaxy Siege: Reborn`, versionCode
+1009 (1000 et 1001 étaient déjà utilisés sur Google Play ; 1002 à 1008 ont
 servi aux exports précédents), versionName 0.10.0). Contrôles statiques de
-l'AAB : `bundletool validate`, `jarsigner -verify`, manifeste (`versionCode=1008`,
-package `galaxysiegereborn.apk`, label `Galaxy Siege Reborn`, minSdk 24,
+l'AAB : `bundletool validate`, `jarsigner -verify`, manifeste (`versionCode=1009`,
+package `galaxysiegereborn.apk`, label `Galaxy Siege: Reborn`, minSdk 24,
 targetSdk 36, `screenOrientation=11`, `allowBackup=false`). Le contenu embarqué
-de l'AAB 1008 porte 151 scripts `.gdc`, 28/29 fichiers `Data` identiques aux
+de l'AAB 1009 porte 151 scripts `.gdc`, 28/29 fichiers `Data` identiques aux
 sources (`Data/render_screens.json` exclu), `Data/ui_texts.json` à 386 clés
 par langue EN/FR/RU, `Data/ui/recordsRoom.json` avec retour 72 × 52 et croix
 `CLOSE_RECT`, `Data/ux_texts.json` à 101 clés par langue, `skills-lock.json`
-absen, `assets/video/loading.ogv` (1 691 976 o), `assets/sprites/turrets/manifest.json`
-identique à la source avec 67 PNG de tourelles importés, la texture importée de
+absent, `assets/video/loading.ogv` (1 691 976 o), `assets/sprites/turrets/manifest.json`
+identique à la source avec 67 textures de tourelles importées (67 `.ctex`),
+les 41 PNG du kit lance-roquettes (20 roquettes, 20 boîtiers, flamme plasma)
+importés (41 `.ctex`, 82 entrées `roquette_*`), la texture importée de
 `GA_cell` identique à la source, sans script de test, renderer ni
 `screen_layout_audit` ; il inclut le rapport de combat détaillé, les objectifs
 secondaires et le bonus de performance, les records personnels et de carrière
 persistants (sauvegarde v6 avec historique économique), les panneaux de fin
 victoire/défaite à 6 lignes, l'écran records enrichi, la polyphonie audio
 (16 voix), l'export/import de sauvegarde, le cadrage 21:9, l'écran de chargement
-vidéo avec son délai de secours (splash Godot désactivé), les boîtiers de
-roquette 2 à 10 simplifiés en pinces à liseré, le rendu du terrain, le
-tutoriel multilingue EN/FR/RU, les correctifs du parcours utilisateur et des
-écrans mobiles, le retrait du bouton « Plus de jeux » et du code mort
-RetroUI/demo, les effets du kit de tourelles 60/61/62, la tuile HD `GA_cell`
-sans lettre H et l'atelier des modules à 20 niveaux visibles. Le pack
+vidéo avec son délai de secours (splash Godot désactivé), le tutoriel
+multilingue EN/FR/RU, les correctifs du parcours utilisateur et des écrans
+mobiles, le retrait du bouton « Plus de jeux » et du code mort RetroUI/demo,
+les effets du kit de tourelles 60/61/62, la tuile HD `GA_cell` sans lettre H,
+l'atelier des modules à 20 niveaux visibles, le kit lance-roquettes complet,
+la migration du dossier `user://` depuis « Galaxy Siege 3 » et les correctifs
+d'audit du 21 décembre (projectile CABIN_2 consommé au contact, musique de
+récompense restaurée, minuterie d'extraction Faille en temps simulé, rebase
+des effets, noms localisés, tutoriel hors arbre). Le pack
 `VFX Free Pack/*` reste exclu du preset release et de l'AAB. Aucun appareil ou
 émulateur n'a permis de l'exécuter ; la clé reste la clé de test locale. L'APK
 universel `build/android/GalaxySiegeReborn-0.10.0-release.apk` (256 978 677 o,
 SHA-256 `d9f6803de466f218ef8a2b67d2aeb9d0832e32cffb84b04e7808d811e4bcc94f`,
 package `galaxysiegereborn.apk`) reste présent ; il est dérivé de l'AAB
-précédent (versionCode 1005), n'a pas été régénéré pour le code 1008 et a été
+précédent (versionCode 1005), n'a pas été régénéré pour le code 1009 et a été
 contrôlé (`aapt`, `apksigner`, `zipalign`).
 
 Un APK universel release `build/android/GalaxySiege3-0.10.0-release.apk`

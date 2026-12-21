@@ -1,5 +1,5 @@
 extends Node
-## Gestionnaire audio centralisé de Galaxy Siege 3.
+## Gestionnaire audio centralisé de Galaxy Siege: Reborn.
 ##
 ## Reprend les responsabilités de Sounder.as et Music.as :
 ## - polyphonie bornée pour les effets : jusqu'à 3 voix simultanées par

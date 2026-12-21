@@ -9,6 +9,10 @@ const STAGE_SIZE := Vector2i(820, 480)
 const SPRITE_DIR := "res://assets/sprites/decompiled"
 const VERSION := "0.10.0-step10"
 const DEFAULT_LANGUAGE := "default"
+## Ancien nom de projet, donc ancien dossier `user://` par défaut de Godot.
+## Le renommage « Galaxy Siege: Reborn » ne doit pas rendre les profils
+## existants invisibles : ils sont copiés une fois au démarrage.
+const LEGACY_USER_DIR_NAME := "Galaxy Siege 3"
 
 ## Vrai pendant les suites --verify-* : les écrans ne doivent jamais écrire
 ## dans le profil réel du joueur (`user://galaxy_siege_ship.json`).
@@ -98,14 +102,66 @@ var verify_ui_geometry := false
 
 func _ready() -> void:
 	_parse_args(OS.get_cmdline_user_args())
+	if not test_mode:
+		_migrate_legacy_user_data()
 	_apply_saved_fps_cap()
-	print("[App] Galaxy Siege 3 — étape 10 — Godot %s" % Engine.get_version_info()["string"])
+	print("[App] Galaxy Siege: Reborn — Godot %s" % Engine.get_version_info()["string"])
 	if verify_mode:
 		print("[App] mode vérification des données")
 	if render_all:
 		print("[App] mode rendu de référence -> %s" % render_output)
 	if bench_farm:
 		print("[App] banc de performance de la Faille")
+
+
+func _migrate_legacy_user_data() -> void:
+	## `user://` dépend du nom du projet. Au premier lancement de Reborn, les
+	## fichiers de l'ancien dossier sont copiés s'ils manquent dans le nouveau.
+	## Aucun fichier existant n'est écrasé et l'ancien dossier reste intact.
+	var target_dir := OS.get_user_data_dir()
+	var legacy_dir := target_dir.get_base_dir().path_join(LEGACY_USER_DIR_NAME)
+	var summary := migrate_legacy_user_data(legacy_dir, target_dir)
+	if int(summary.get("copied", 0)) > 0:
+		print("[App] %d fichier(s) de sauvegarde copié(s) depuis l'ancien dossier utilisateur."
+			% int(summary.get("copied", 0)))
+
+
+func migrate_legacy_user_data(legacy_dir: String, target_dir: String) -> Dictionary:
+	## Copie les fichiers racine absents du dossier cible. Ne supprime ni ne
+	## remplace rien ; un second appel ne copie donc plus aucun fichier.
+	var result := {"copied": 0, "skipped": 0, "failed": 0}
+	if legacy_dir.strip_edges().is_empty() or target_dir.strip_edges().is_empty():
+		return result
+	if legacy_dir.begins_with("user://") or legacy_dir.begins_with("res://"):
+		legacy_dir = ProjectSettings.globalize_path(legacy_dir)
+	if target_dir.begins_with("user://") or target_dir.begins_with("res://"):
+		target_dir = ProjectSettings.globalize_path(target_dir)
+	if legacy_dir.simplify_path() == target_dir.simplify_path():
+		return result
+	if not DirAccess.dir_exists_absolute(legacy_dir):
+		return result
+	if DirAccess.make_dir_recursive_absolute(target_dir) != OK:
+		result["failed"] = 1
+		return result
+	var legacy := DirAccess.open(legacy_dir)
+	if legacy == null:
+		result["failed"] = 1
+		return result
+	legacy.list_dir_begin()
+	var entry := legacy.get_next()
+	while not entry.is_empty():
+		if not legacy.current_is_dir() and not entry.begins_with("."):
+			var source := legacy_dir.path_join(entry)
+			var destination := target_dir.path_join(entry)
+			if FileAccess.file_exists(destination):
+				result["skipped"] = int(result["skipped"]) + 1
+			elif DirAccess.copy_absolute(source, destination) == OK:
+				result["copied"] = int(result["copied"]) + 1
+			else:
+				result["failed"] = int(result["failed"]) + 1
+		entry = legacy.get_next()
+	legacy.list_dir_end()
+	return result
 
 
 func _apply_saved_fps_cap() -> void:

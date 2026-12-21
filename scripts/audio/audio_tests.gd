@@ -544,10 +544,16 @@ func _test_gameplay_audio_and_effects() -> void:
 	boss_controller.step()
 	var won_in_step := boss_controller.state.phase == GameState.Phase.WON
 	var guard_weapon := _first_weapon(boss_controller)
+	var emitted_once := false
 	if guard_weapon != null:
-		boss_controller.weapons.shot_events.append({
+		var shots_before := boss_controller.weapons.shot_events.size()
+		var effects_before_emit := boss_controller.projectiles.effects.size()
+		boss_controller.weapons._emit_shot(guard_weapon, {
 			"type": 10, "damage": 1, "module": guard_weapon.id,
 			"angle": 0.0, "bulletType": 0 })
+		emitted_once = boss_controller.weapons.shot_events.size() == shots_before + 1 \
+			and boss_controller.projectiles.effects.size() == effects_before_emit + 1
+	_check("souffle de bouche créé une fois par _emit_shot", emitted_once)
 	var sfx_before := Audio.sfx_play_count
 	var effects_before := boss_controller.projectiles.effects.size()
 	guard_screen.call("_consume_audio")
@@ -558,7 +564,9 @@ func _test_gameplay_audio_and_effects() -> void:
 	var effects_repeat := boss_controller.projectiles.effects.size() - effects_before - effects_once
 	_check("victoire pendant step", won_in_step)
 	_check("son du dernier pas lu une fois", sfx_once > 0)
-	_check("effet de tir du dernier pas consommé", effects_once > 0)
+	# Le souffle de bouche est créé par WeaponSystem au tir ; la consommation
+	# audio ne doit plus en ajouter (ancien chemin supprimé au kit 20/12).
+	_check("aucun effet ajouté par la consommation audio", effects_once == 0)
 	_check("aucune relecture après la fin",
 		sfx_repeat == 0 and effects_repeat == 0
 		and int(guard_screen.get("_audio_frame")) == boss_controller.state.time_frames)

@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="Galaxy Siege 3"
-config/description="Reconstruction jouable de Galaxy Siege 3 sous Godot 4."
+config/name="Galaxy Siege: Reborn"
+config/description="Galaxy Siege: Reborn — nouvel épisode de la franchise Galaxy Siege, développé sous Godot 4."
 config/version="0.10.0"
 run/main_scene="res://scenes/main.tscn"
 config/quit_on_go_back=false

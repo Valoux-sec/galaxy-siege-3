@@ -126,6 +126,11 @@ func _ready() -> void:
 
 
 func _on_language_changed(_language: String) -> void:
+	if state != null:
+		# La signature du modèle inclut la langue : reconstruire régénère les
+		# noms de planètes sans changer le défilement courant.
+		_described = {}
+		model = MapModel.build(state)
 	queue_redraw()
 
 

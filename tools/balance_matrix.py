@@ -960,7 +960,7 @@ def main() -> int:
         writer.writerows(levels)
 
     lines = [
-        "# Matrice d'équilibrage — Galaxy Siege 3",
+        "# Matrice d'équilibrage — Galaxy Siege: Reborn",
         "",
         f"Générée le {summary['generated']} par `python tools/balance_matrix.py`. "
         f"Empreinte des sources : `{summary['sourceFingerprint']}`. "

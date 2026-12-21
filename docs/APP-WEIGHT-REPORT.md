@@ -1,6 +1,6 @@
-# Rapport de poids des ressources — Galaxy Siege 3
+# Rapport de poids des ressources — Galaxy Siege: Reborn
 
-Généré le 2026-12-21 par `python tools/asset_weight_report.py`. Empreinte des sources : `0c35eae46602118d`.
+Généré le 2026-12-21 par `python tools/asset_weight_report.py`. Empreinte des sources : `1ede8a28c9e3eeb2`.
 Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
 
 ## 1. Synthèse des ressources intégrées (`assets/`)
@@ -105,7 +105,7 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 | --- | ---: |
 | `build/` | 2.6 Gio |
 | `android/` | 1.6 Gio |
-| `tools/` | 292.7 Mio |
+| `tools/` | 292.6 Mio |
 | `apk2-work/` | 192.4 Mio |
 | `apk-work/` | 155.7 Mio |
 | `docs/` | 118.2 Mio |
@@ -118,7 +118,7 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 | `build/android/GalaxySiegeReborn-0.10.0-release.apk` | 245.1 Mio (256978677 o) |
 | `build/android/GalaxySiege3-0.10.0-release.aab` | 194.6 Mio (204013934 o) |
 | `build/android/GalaxySiege3-0.10.0.apk` | 154.3 Mio (161775388 o) |
-| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 151.3 Mio (158686973 o) |
+| `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 151.8 Mio (159132753 o) |
 | `build/windows/GalaxySiege3.exe` | 117.8 Mio (123493184 o) |
 | `build/android/GalaxySiege3-0.10.0.aab` | 61.1 Mio (64030157 o) |
 
@@ -144,9 +144,9 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 - Par groupe : `assets` 10.2 Mio, `dex` 1.7 Mio, `media` 386.2 Kio, `native` 141.5 Mio, `other` 56.5 Kio
 - Téléchargement par architecture : les AAB utilisent les modules dynamiques Play ; le poids réel téléchargé dépend de l'architecture et de la densité de l'appareil et doit être mesuré avec `bundletool get-size total` ou sur Google Play.
 
-#### `build/android/GalaxySiegeReborn-0.10.0-release.aab` — 151.3 Mio
+#### `build/android/GalaxySiegeReborn-0.10.0-release.aab` — 151.8 Mio
 - Par architecture : `arm64-v8a` 23.3 Mio, `armeabi-v7a` 24.7 Mio
-- Par groupe : `assets` 99.7 Mio, `dex` 1.7 Mio, `media` 707.7 Kio, `native` 48.1 Mio, `other` 409.2 Kio
+- Par groupe : `assets` 100.1 Mio, `dex` 1.7 Mio, `media` 707.7 Kio, `native` 48.1 Mio, `other` 413.6 Kio
 - Téléchargement par architecture : les AAB utilisent les modules dynamiques Play ; le poids réel téléchargé dépend de l'architecture et de la densité de l'appareil et doit être mesuré avec `bundletool get-size total` ou sur Google Play.
 
 #### `build/android/GalaxySiegeReborn-0.10.0-release.apk` — 245.1 Mio

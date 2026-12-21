@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-21",
-  "sourceFingerprint": "0c35eae46602118d",
+  "sourceFingerprint": "1ede8a28c9e3eeb2",
   "assets": {
     "fileCount": 1526,
     "totalBytes": 264379842,
@@ -789,10 +789,10 @@
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 123987801,
-    "tools": 306874005,
-    "build": 2795290571,
-    "android": 1757864249,
+    "docs": 123990751,
+    "tools": 306776463,
+    "build": 2796498867,
+    "android": 1759635364,
     "apk-work": 163243675,
     "apk2-work": 201714451
   },
@@ -819,7 +819,7 @@
     },
     {
       "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
-      "bytes": 158686973
+      "bytes": 159132753
     },
     {
       "path": "build/windows/GalaxySiege3.exe",
@@ -893,17 +893,17 @@
     },
     {
       "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
-      "bytes": 158686973,
+      "bytes": 159132753,
       "abiCompressedBytes": {
         "arm64-v8a": 24478799,
         "armeabi-v7a": 25912730
       },
       "groupsCompressedBytes": {
-        "assets": 104511901,
+        "assets": 104943247,
         "dex": 1785578,
         "media": 724692,
         "native": 50391529,
-        "other": 419011
+        "other": 423525
       }
     },
     {

@@ -132,6 +132,9 @@ var _daily_date := ""
 var _farm_finished := false
 var _farm_abandoning := false
 var _farm_confirm_frames := 0
+## Horloge de confirmation en secondes : la minuterie ne dépend plus du nombre
+## de frames rendues, et elle est gelée par la pause.
+var _farm_confirm_elapsed := 0.0
 var _farm_result: Dictionary = {}
 ## Taille logique du stage : 820 x 480 au cadrage commun, plus large sur
 ## mobile 20:9 (largeur logique étendue, échelle uniforme).
@@ -675,10 +678,6 @@ func _process(delta: float) -> void:
 	if controller == null or _render_mode:
 		return
 	_sync_effects_position()
-	if _farm_confirm_frames > 0:
-		_farm_confirm_frames -= 1
-		if _farm_confirm_frames <= 0 and ui != null:
-			ui.set_farm_confirm(false)
 	if _perf_visible and _perf_layer != null:
 		_perf_delta_ms = delta * 1000.0 if _perf_delta_ms <= 0.0 \
 			else lerpf(_perf_delta_ms, delta * 1000.0, 0.2)
@@ -686,6 +685,7 @@ func _process(delta: float) -> void:
 	_handle_keyboard_state()
 	if _paused:
 		return
+	_tick_farm_confirm(delta)
 	_keyboard_input["up"] = Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_Z)
 	_keyboard_input["down"] = Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S)
 	_keyboard_input["left"] = Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_Q)
@@ -747,14 +747,34 @@ func _handle_escape() -> void:
 		_return_to_hangar()
 
 
+func _tick_farm_confirm(delta: float) -> void:
+	## Fait avancer la confirmation d'extraction au temps simulé (60 pas/s) :
+	## à 30 ou 120 images par seconde, la fenêtre reste de 2,5 secondes.
+	if _farm_confirm_frames <= 0:
+		_farm_confirm_elapsed = 0.0
+		return
+	_farm_confirm_elapsed += maxf(0.0, delta)
+	var elapsed_steps := int(floor(_farm_confirm_elapsed / FIXED_STEP))
+	if elapsed_steps <= 0:
+		return
+	_farm_confirm_elapsed -= float(elapsed_steps) * FIXED_STEP
+	_farm_confirm_frames = maxi(0, _farm_confirm_frames - elapsed_steps)
+	if _farm_confirm_frames <= 0:
+		_farm_confirm_elapsed = 0.0
+		if ui != null:
+			ui.set_farm_confirm(false)
+
+
 func _toggle_farm_extract() -> void:
 	if _farm_confirm_frames <= 0:
 		_farm_confirm_frames = 150
+		_farm_confirm_elapsed = 0.0
 		if ui != null:
 			ui.set_farm_confirm(true)
 		Audio.play_sfx(2)
 		return
 	_farm_confirm_frames = 0
+	_farm_confirm_elapsed = 0.0
 	if ui != null:
 		ui.set_farm_confirm(false)
 	Audio.play_sfx(2)
@@ -1738,6 +1758,16 @@ func advance_frames(count: int) -> void:
 	ui.queue_redraw()
 
 
+func _start_victory_presentation() -> void:
+	## GameplayScene.playWinMusic : Mus_win ne boucle pas. Le panneau repart de
+	## sa première image, y compris quand un choix de récompense est restauré.
+	if _render_mode:
+		return
+	Audio.play_music(AudioCatalog.WIN_MUSIC_ID, 0, 1.0, true)
+	if ui != null:
+		ui.reset_win_time()
+
+
 func _on_phase_changed(phase: int) -> void:
 	queue_redraw()
 	if phase == GameState.Phase.WON:
@@ -1751,11 +1781,7 @@ func _on_phase_changed(phase: int) -> void:
 			_reward_selected = -1
 	if not _render_mode:
 		if phase == GameState.Phase.WON:
-			# GameplayScene.playWinMusic : Mus_win ne boucle pas.
-			Audio.play_music(AudioCatalog.WIN_MUSIC_ID, 0, 1.0, true)
-			# Reset win panel animation time for new victory
-			if ui != null:
-				ui.reset_win_time()
+			_start_victory_presentation()
 		elif phase == GameState.Phase.LOST:
 			Audio.stop_music()
 	if phase == GameState.Phase.WON or phase == GameState.Phase.LOST:
@@ -1962,6 +1988,9 @@ func _restore_pending_reward() -> void:
 	_sync_reward_selection_default()
 	if ui != null:
 		ui.set_reward_error("")
+	# La reprise d'un choix en attente passe directement en phase WON, sans
+	# transition : il faut rejouer la musique de victoire et le panneau.
+	_start_victory_presentation()
 
 
 func _claim_reward(index: int) -> void:

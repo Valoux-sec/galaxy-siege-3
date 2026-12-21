@@ -706,12 +706,12 @@ def check_android(errors: list[str]) -> None:
             "export_presets.cfg: 3 presets Android doivent utiliser "
             f"package/unique_name=\"galaxysiegereborn.apk\" ({package_count} trouvé(s))"
         )
-    label_marker = 'package/name="Galaxy Siege Reborn"'
+    label_marker = 'package/name="Galaxy Siege: Reborn"'
     label_count = read("export_presets.cfg").count(label_marker)
     if label_count != 3:
         errors.append(
             "export_presets.cfg: 3 presets Android doivent utiliser "
-            f"package/name=\"Galaxy Siege Reborn\" ({label_count} trouvé(s))"
+            f"package/name=\"Galaxy Siege: Reborn\" ({label_count} trouvé(s))"
         )
     release_artifacts = (
         ("build/android/GalaxySiegeReborn-0.10.0-release.aab", "AAB release Reborn"),

@@ -235,10 +235,32 @@ func _test_endless_climb() -> void:
 		"%.1f → %.1f" % [background_before, controller.background_camera().y])
 	# Deuxième extension près du sommet, puis contrôle de la voie centrale.
 	var heights: Array = [terrain.height]
+	var shield_effect := GameEffect.create_shield_hit(
+		Vector2(300.0, 200.0), 40.0, Vector2.RIGHT)
+	controller.projectiles.effects.append(shield_effect)
+	var arc_projectile := GameProjectile.new()
+	arc_projectile.kind = "arc"
+	arc_projectile.position = Vector2(320.0, 240.0)
+	arc_projectile.previous_position = arc_projectile.position
+	arc_projectile.arc_points = [Vector2(320.0, 240.0), Vector2(380.0, 260.0)]
+	arc_projectile.arc_frames = 8
+	controller.projectiles.projectiles.append(arc_projectile)
+	var anchor_before := shield_effect.anchor.y
+	var arc_before := (arc_projectile.arc_points[0] as Vector2).y
 	controller.debug_place_ship(Vector2(450.0, 100.0))
 	var camera_before := controller.camera.y
 	controller.step()
 	heights.append(terrain.height)
+	var rebase_delta := float(LevelManager.FARM_REBASE_ROWS * LevelManager.CELL)
+	_check("extension : ancre du bouclier et éclair Tesla décalés",
+		controller.camera.y > camera_before + 1000.0
+		and is_equal_approx(shield_effect.anchor.y - anchor_before, rebase_delta)
+		and is_equal_approx((arc_projectile.arc_points[0] as Vector2).y - arc_before,
+			rebase_delta),
+		"attendu %.1f, caméra %.1f, ancre %.1f, arc %.1f" % [rebase_delta,
+			controller.camera.y - camera_before,
+			shield_effect.anchor.y - anchor_before,
+			(arc_projectile.arc_points[0] as Vector2).y - arc_before])
 	_check("le monde s'étend au sommet",
 		terrain.height == int(heights[heights.size() - 2])
 			+ LevelManager.FARM_REBASE_ROWS,
@@ -740,6 +762,29 @@ func _test_extract_confirmation() -> void:
 	_check("premier clic d'extraction sans effet, ancien bouton du haut inactif",
 		top_inactive and screen.controller.state.is_playing()
 		and int(screen.get("_farm_confirm_frames")) > 0)
+	# La pause manuelle ne doit pas consommer la confirmation ; on passe par
+	# le vrai `_set_paused` et `_process`, pas seulement par `_tick`.
+	screen.call("_set_paused", true)
+	var paused_started := bool(screen.get("_paused"))
+	screen.call("_process", 0.5)
+	var frozen := paused_started and int(screen.get("_farm_confirm_frames")) == 150 \
+		and screen.ui.farm_confirm
+	screen.call("_set_paused", false)
+	_check("confirmation d'extraction gelée pendant la pause", frozen,
+		"pause=%s, reste=%d, panneau=%s" % [str(paused_started),
+			int(screen.get("_farm_confirm_frames")), str(screen.ui.farm_confirm)])
+	# La minuterie avance au temps simulé (60 pas/s) : 74 images à 30 i/s
+	# laissent 2 pas, la 75e image la termine.
+	for _tick in range(74):
+		screen.call("_tick_farm_confirm", 1.0 / 30.0)
+	var remaining := int(screen.get("_farm_confirm_frames"))
+	screen.call("_tick_farm_confirm", 1.0 / 30.0)
+	_check("confirmation d'extraction : minuterie indépendante des FPS",
+		remaining == 2 and int(screen.get("_farm_confirm_frames")) == 0
+		and not screen.ui.farm_confirm,
+		"reste %d, puis %d" % [remaining, int(screen.get("_farm_confirm_frames"))])
+	# Un nouveau clic rouvre la confirmation, le suivant extrait.
+	screen.call("_begin_pointer", center)
 	screen.call("_begin_pointer", center)
 	_check("second clic d'extraction confirmé",
 		screen.controller.state.phase == GameState.Phase.WON)

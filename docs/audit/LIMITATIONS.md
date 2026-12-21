@@ -43,15 +43,15 @@ de transformer une absence de test en validation.
 
 12. IAP, paquets de cristaux, publicité récompensée et classement Google Play
     absents ; modules premium visibles mais non achetables.
-13. Couverture EN/FR/RU : tous les écrans sont localisés par 346 libellés UI
+13. Couverture EN/FR/RU : tous les écrans sont localisés par 386 libellés UI
     (`Data/ui_texts.json`), 101 libellés UX (`Data/ux_texts.json`) et 143 textes
     de données par langue. Au premier lancement, l'écran `language_select`
     précède l'accueil et enregistre la langue choisie, utilisée par le tutoriel
     et tout le jeu. La sélection clavier, manette, souris et tactile avec
-    focus visible est couverte par `--verify-screens` (681 contrôles) sur tous
+    focus visible est couverte par `--verify-screens` (685 contrôles) sur tous
     les écrans. L'audit strict dessine chaque écran dans les trois langues
     (largeur bornée, texte dans le cadre, sans troncature ni collision) et
-    exige que les 346 clés soient couvertes dans chaque langue (textes émis
+    exige que les 386 clés soient couvertes dans chaque langue (textes émis
     par les scénarios et, pour les libellés d'aide ou de repli non affichés,
     leurs helpers de dessin réels ; détail dans `docs/TECHNICAL.md`). Limite :
     ces contrôles automatiques ne remplacent pas une relecture par des

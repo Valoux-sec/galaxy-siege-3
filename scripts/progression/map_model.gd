@@ -15,7 +15,9 @@ const TOTAL_LEVELS := 128
 const VISIBLE_ROWS := 2
 const MAP_WIDTH := TOTAL_LEVELS * X_STEP  # 26880.0
 
-static var _name_data: Dictionary = {}
+## Tables de noms par langue active : la carte et les noms de planètes ne
+## restent plus figés sur la langue lue à la première génération.
+static var _name_data_by_language: Dictionary = {}
 ## Dernier modèle construit et signature de l'état qui l'a produit : revenir
 ## sur la carte sans progression ni changement de planète réutilise le modèle
 ## au lieu de régénérer 640 cellules, noms et liens (~30 ms mesurés).
@@ -31,8 +33,9 @@ static func _state_signature(state) -> String:
 	var key_text := PackedStringArray()
 	for key in keys:
 		key_text.append(str(key))
-	return "%s|%d|%s" % [str(state.current_level),
-		int(state.max_completed_level), "|".join(key_text)]
+	return "%s|%d|%s|%s" % [str(state.current_level),
+		int(state.max_completed_level), str(DataStore.active_language),
+		"|".join(key_text)]
 
 
 static func build(state) -> Dictionary:
@@ -256,17 +259,19 @@ static func _rnd_element(rng: AS3Random, values: Array) -> String:
 
 
 static func _names() -> Dictionary:
-	if not _name_data.is_empty():
-		return _name_data
+	var language_key := str(DataStore.active_language)
+	if _name_data_by_language.has(language_key):
+		return _name_data_by_language[language_key]
 	var raw_start := DataStore.get_text("GALAXY_S", "default")
 	var raw_end := DataStore.get_text("GALAXY_E", "default")
 	var raw_vowels := DataStore.get_text("GALAXY_GL", "default")
 	var raw_consonants := DataStore.get_text("GALAXY_SO", "default")
-	_name_data = {
+	var data := {
 		"starts": raw_start.split(","),
 		"ends": raw_end.split(","),
 		"vowels": raw_vowels.split(","),
 		"consonants": raw_consonants.split(","),
 	}
-	_name_data["all"] = (_name_data["vowels"] as Array) + (_name_data["consonants"] as Array)
-	return _name_data
+	data["all"] = (data["vowels"] as Array) + (data["consonants"] as Array)
+	_name_data_by_language[language_key] = data
+	return data

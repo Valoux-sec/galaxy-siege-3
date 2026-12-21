@@ -181,6 +181,7 @@ L'atelier des modules (`--render-modules`) et les captures de jeu
 (`--render-game`) montrent le kit avec les vrais châssis et la vraie flamme.
 
 Limite : aucun test sur appareil ni émulateur Android n'a été exécuté pour
-cette refonte ; le paquet Android (AAB) n'a pas été régénéré. L'AAB 1008 du
-21 décembre 2026 reste l'artefact de l'état antérieur et ne contient pas ce
-kit : il faut réexporter pour l'embarquer.
+cette refonte. Le paquet Android a été réexporté le 21 décembre 2026 en code
+1009 : `build/android/GalaxySiegeReborn-0.10.0-release.aab` embarque le kit
+(41 PNG importés, 82 entrées `roquette_*`) et a passé les contrôles statiques
+(`bundletool validate`, `jarsigner -verify`).

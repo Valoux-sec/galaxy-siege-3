@@ -19,22 +19,22 @@ couvre déjà et ce qu'elle ne remplace pas.
 
 | # | Étape | Résultat manuel (20 déc. 2026) | Couverture automatisée disponible |
 | ---: | --- | --- | --- |
-| 1 | Démarrage → choix de langue au premier lancement → vidéo de chargement → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (681 contrôles), `--verify-user-path` (134), captures et comparaison statique 11/11 (10 écarts connus bornés) |
+| 1 | Démarrage → choix de langue au premier lancement → vidéo de chargement → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (685 contrôles), `--verify-user-path` (134), captures et comparaison statique 11/11 (10 écarts connus bornés) |
 | 2 | Menu → hangar : modules, glisser-déposer, achat/vente, amélioration | **Non joué** | `--verify-hangar-ui` (456), `--verify-ship` (310, dont historique économique et coûts 3 800), `--verify-modules` (59), `--verify-user-path` (134) |
-| 3 | Hangar → carte : défilement, sélection, verrouillage, fiche `details` | **Non joué** | `--verify-map-nav` (123), `--verify-progress` (370), `--verify-screens`, `--verify-user-path` (134) |
-| 4 | Carte → partie (`level1`) : pilotage, carburant, armes, ennemis, boss | **Non joué** | `--verify-game` (1184), `--verify-enemies` (903, dont rôles renforcés et 3 paliers du boss avec télégraphes, vulnérabilité et récompense), audit comportemental 128/128 (2 048 contrôles, paliers 2 et 3, 3 zones télégraphiées, vulnérabilité 72 images, récompense base + 2) |
+| 3 | Hangar → carte : défilement, sélection, verrouillage, fiche `details` | **Non joué** | `--verify-map-nav` (123), `--verify-progress` (371), `--verify-screens`, `--verify-user-path` (134) |
+| 4 | Carte → partie (`level1`) : pilotage, carburant, armes, ennemis, boss | **Non joué** | `--verify-game` (1189), `--verify-enemies` (903, dont rôles renforcés et 3 paliers du boss avec télégraphes, vulnérabilité et récompense), audit comportemental 128/128 (2 048 contrôles, paliers 2 et 3, 3 zones télégraphiées, vulnérabilité 72 images, récompense base + 2) |
 | 5 | Victoire (cœur détruit) et défaite (dernière cabine détruite) | **Non joué** | `--verify-game` (1184, dont 38 contrôles de l'écran de fin refondu : neuf cas de mission, ventilation, héritage, reprise, HUD masqué, ratios mobiles), `--verify-crystal-return` (275), audit 128/128 par projectile réel |
-| 6 | Récompense : choix, crédit des cristaux/modules, retour hangar | **Non joué** | `--verify-reward-recovery` (70, dont sélection sans dépense puis CONFIRMER), `--verify-crystal-return` (275), `--verify-game`, `--verify-user-path` (134) |
-| 7 | Sauvegarde : fermeture, `.bak`, corruption volontaire, reprise, export/import par code | **Non joué** | `--verify-progress` (370), `--verify-crystal-return` (275), `--verify-reward-recovery` (70), `--verify-user-path` (134), `--verify-ship` (310), `--verify-screens` (681) |
-| 8 | Écrans annexes : boutique, atelier, trophées, records (panneau historique paginé EN/FR/RU), réglages, winroom | **Non joué** | `--verify-screens` (681, dont panneau historique), `--verify-ui-geometry` (69), `--verify-audio` (123), `--verify-user-path` (134) |
-| 9 | Fin de partie : défaite puis nouvelle partie, fermeture/réouverture | **Non joué** | `--verify-reward-recovery` (70), `--verify-screens` (681), `--verify-user-path` (134) |
+| 6 | Récompense : choix, crédit des cristaux/modules, retour hangar | **Non joué** | `--verify-reward-recovery` (71, dont sélection sans dépense puis CONFIRMER), `--verify-crystal-return` (275), `--verify-game`, `--verify-user-path` (134) |
+| 7 | Sauvegarde : fermeture, `.bak`, corruption volontaire, reprise, export/import par code | **Non joué** | `--verify-progress` (371), `--verify-crystal-return` (275), `--verify-reward-recovery` (71), `--verify-user-path` (134), `--verify-ship` (310), `--verify-screens` (682) |
+| 8 | Écrans annexes : boutique, atelier, trophées, records (panneau historique paginé EN/FR/RU), réglages, winroom | **Non joué** | `--verify-screens` (682, dont panneau historique), `--verify-ui-geometry` (69), `--verify-audio` (123), `--verify-user-path` (134) |
+| 9 | Fin de partie : défaite puis nouvelle partie, fermeture/réouverture | **Non joué** | `--verify-reward-recovery` (71), `--verify-screens` (682), `--verify-user-path` (134) |
 | 10 | Android réel : installation, tactile, paysage, pause/reprise, mémoire | **Non exécuté** | aucun appareil (`adb devices` vide), hyperviseur indisponible |
 
 Total des rapports au 20 décembre 2026 : **15 suites, 5 039 contrôles, 0 échec**
 (toutes les suites rejouées le 20 décembre 2026)
 
 Mise à jour du 21 décembre 2026 après le kit graphique du lance-roquettes :
-**15 suites, 5 040 contrôles, 0 échec** (`--verify-game` 1 185).
+**15 suites, 5 054 contrôles, 0 échec** (`--verify-game` 1 189).
 
 Phase 3 du 19 décembre 2026 : les tests couvrent aussi les comportements
 distincts des rôles (fureur, récupération exposée, ciblage distant, surcharge)
@@ -49,9 +49,9 @@ l'historique des gains et dépenses (schéma `saveVersion` 6, 100 entrées,
 9 types, 4 monnaies, panneau records paginé de 7 lignes, 18 clés EN/FR/RU),
 le supplément tardif (+496 cristaux, budget effectif 13 468), les paliers
 cosmétiques à 3 800 cristaux et le tirage corrigé (HEAL/CALL/NUKE tirables)
-sont couverts par `--verify-ship` (310), `--verify-progress` (370),
-`--verify-farm` (189), `--verify-ship`/`--verify-screens` pour la migration
-et le panneau, soit 5 039 contrôles ; aucune vérification manuelle de ces
+sont couverts par `--verify-ship` (310), `--verify-progress` (371),
+`--verify-farm` (192), `--verify-ship`/`--verify-screens` pour la migration
+et le panneau, soit 5 054 contrôles ; aucune vérification manuelle de ces
 écrans ni de l'équilibre ressenti.
 
 Passe du 19 décembre 2026 : les tests couvrent aussi l'export/import de

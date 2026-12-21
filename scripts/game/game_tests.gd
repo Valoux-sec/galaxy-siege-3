@@ -199,6 +199,7 @@ func run() -> Dictionary:
 	_test_projectile_lifecycle()
 	_test_collisions_and_damage()
 	_test_shields()
+	_test_ignored_hit_consumes_projectile()
 	_test_hd_shields()
 	_test_hd_protoshields()
 	_test_special_modules()
@@ -2921,6 +2922,57 @@ func _test_shields() -> void:
 		controller.damage_ship(4)
 		_check("cabine blessée", cabin.hp < hp_before, str(cabin.hp))
 	_check("barres de PV par module", controller.ship.modules.size() >= 5)
+	_end()
+
+
+func _test_ignored_hit_consumes_projectile() -> void:
+	_start("tir ignoré par CABIN_2")
+	var state := _default_state()
+	state.add_module(2, 1, "ship", Vector2i(3, 2))
+	var controller := _controller(state)
+	var cabin := controller.ship.first_cabin()
+	var target := controller.enemies.module_targets_by_id.get(
+		cabin.id) as ShipModuleTarget if cabin != null else null
+	_check("cible cabine disponible", cabin != null and target != null)
+	if cabin == null or target == null:
+		_end()
+		return
+	# Première graine dont le premier tirage déclenche l'ignorance à 1 dégât.
+	var ignore_seed := -1
+	for seed_value in range(1, 400):
+		if AS3Random.new(seed_value).rnd() < 0.25:
+			ignore_seed = seed_value
+			break
+	_check("graine d'ignorance trouvée", ignore_seed >= 0)
+	var hp_before := cabin.hp
+	controller.projectiles.clear()
+	controller.state.rng = AS3Random.new(ignore_seed)
+	var bullet := controller.projectiles.spawn_enemy_projectile(
+		cabin.position + Vector2(0.0, -80.0), PI / 2.0, 1, 0, target)
+	var hit_bullet := false
+	for _step in range(40):
+		controller.projectiles.update([target], [])
+		if bullet.finished:
+			hit_bullet = true
+			break
+	_check("balle ignorée consommée au contact",
+		hit_bullet and cabin.hp == hp_before
+		and controller.projectiles.projectiles.is_empty()
+		and controller.projectiles.hits.is_empty(),
+		"%d PV, %d projectiles" % [cabin.hp,
+			controller.projectiles.projectiles.size()])
+	controller.state.rng = AS3Random.new(ignore_seed)
+	var rocket := GameProjectile.new()
+	rocket.setup_rocket(cabin.position + Vector2(0.0, -80.0), 0.0, 1, 1, target,
+		cabin, controller.level.terrain.world_size())
+	var hit_rocket := false
+	for _step in range(40):
+		rocket.update_logic(controller.level.terrain.world_size(), [target], [])
+		if rocket.finished:
+			hit_rocket = true
+			break
+	_check("roquette ignorée consommée au contact",
+		hit_rocket and cabin.hp == hp_before, "%d PV" % cabin.hp)
 	_end()
 
 

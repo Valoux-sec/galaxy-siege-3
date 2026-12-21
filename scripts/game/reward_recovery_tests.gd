@@ -113,6 +113,9 @@ func _test_recovery() -> void:
 	_check("écran de choix restauré", game != null and game.controller.state.phase == GameState.Phase.WON)
 	if game == null:
 		return
+	_check("musique de victoire restaurée avec le choix",
+		Audio.current_music_ids() == [AudioCatalog.WIN_MUSIC_ID, 0],
+		str(Audio.current_music_ids()))
 	game.set_process(false)
 	_check("choix identiques après redémarrage", game.get("_reward_options") == expected_choices)
 	_check("tentatives non incrémentées à la reprise", game.controller.ship.source_state.tries == persisted.tries)

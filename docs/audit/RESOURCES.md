@@ -62,7 +62,7 @@ niveau statique**, pas les animations.
 ## 3. Audio : les 65 MP3
 
 `Data/sounds.json` contient 65 entrées : **18 musiques** et **47 effets**.
-`--verify-audio` effectue 123 contrôles (inventaire, catalogue, musiques de
+`--verify-audio` effectue 124 contrôles (inventaire, catalogue, musiques de
 scène, variantes de niveau, boss, mappings gameplay/UI, gestionnaire et audio
 de partie), sans échec. Les 65 fichiers sont présents et importables. L'écoute physique de
 chaque piste n'a pas été réalisée.
@@ -98,7 +98,7 @@ toutes les voix de l'identifiant et `stop_all_sfx` annule aussi les effets
 différés. Les canaux restent bornés (pas de création d'`AudioStreamPlayer` par
 frame) ; les superpositions normales de musique et d'effets restent possibles.
 Aucune coupure ou superposition anormale n'a été constatée par les tests
-automatiques (123 contrôles audio, dont polyphonie, plafond global et arrêt
+automatiques (124 contrôles audio, dont polyphonie, plafond global et arrêt
 ciblé), mais cela ne remplace pas une écoute.
 
 Les pistes 58/60/61 sont désormais jouées par `GameScreen` ; 26 et 56 sont

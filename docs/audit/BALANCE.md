@@ -91,7 +91,7 @@ de RID ni de ressource à la sortie.
 
 **Passe correctifs du 19 décembre 2026.** Polyphonie audio (pool 16 voix, 3 par
 identifiant), export/import de sauvegarde avec checksum et interface Réglages
-(346 clés UI), tests 21:9 et exclusions d'export vérifiées par
+(386 clés UI), tests 21:9 et exclusions d'export vérifiées par
 `tools/check_export_hygiene.py`.
 
 **Phase 2 — équilibrage des armes et modules (19 décembre 2026).** Le modèle
@@ -162,7 +162,7 @@ passe au schéma `saveVersion` 6 avec `economyHistory` (100 entrées glissantes
 monnaies `crystal`, `R`, `G`, `B`, crédits via `credit_crystals()`), migration
 v5 → v6 et panneau HISTORIQUE paginé de 7 entrées dans l'écran records
 (bouton masqué si l'historique est vide, navigation souris/tactile/clavier/
-manette, Échap/B pour fermer), avec 18 libellés EN/FR/RU (346 clés UI).
+manette, Échap/B pour fermer), avec 18 libellés EN/FR/RU (386 clés UI).
 Équilibrage : supplément tardif `+max(0, (niveau - 63) // 4)` dans
 `ProgressRules.level_reward` (+496 cristaux, niveaux 64 à 128 ; budget
 effectif **13 468** = 11 385 de base + 496 tardif + 1 587 de bonus de boss),
@@ -209,7 +209,7 @@ tardif sous 0,20, aucune répétition triple non variée (19 paires résiduelles
 comptées à part). Les échelles sont appliquées au runtime (spawn
 `EnemyAlien.setup_alien` avant `_apply_role`, parties du boss dans
 `BossController.setup`) sans changer les formules de base ni les récompenses ;
-la Faille reste neutre. Tests ciblés : +14 `--verify-progress` (370) et +13
+la Faille reste neutre. Tests ciblés : +14 `--verify-progress` (371) et +13
 `--verify-enemies` (903), soit 15 suites, **5 039 contrôles**, 0 échec ; audit
 128/128. Limites : modèle analytique déterministe (pas image par image), plafond
 `ENEMY_CAP = 130` par vague sur les échelles de menace, pas de partie jouée en
@@ -239,7 +239,7 @@ appareil n'a été connecté.
 | Projet entièrement revisité | **Oui**, rapports d'audit et comparaison |
 | Écarts importants traités ou documentés | **Oui** ; services Google Play et Android réel documentés |
 | 128 niveaux revérifiés | **Oui automatisé** (2 048 contrôles), pas manuellement |
-| Suites logiques | **15 suites, 5 040 contrôles, 0 échec** (`--verify-game` 1185 après le kit lance-roquettes) |
+| Suites logiques | **15 suites, 5 054 contrôles, 0 échec** (`--verify-game` 1189 après le durcissement Reborn) |
 | Comparaison visuelle | **11/11**, `ok` et `rawOk`, 10 écarts connus bornés (hangar, carte, trophées, atelier, menu principal, boutique, réglages, records, `level1`, planètes de carte et de fiche régénérées par IA, planètes de fond régénérées par IA), garde-fou automatique |
 | Versions Windows/Android retestées | Windows **oui** (release 16 déc.) ; Android **statique seulement** |
 | Aucun défaut bloquant connu | **Aucun P0 Windows** ; Android inconnu |

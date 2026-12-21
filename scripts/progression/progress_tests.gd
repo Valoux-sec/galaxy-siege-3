@@ -439,6 +439,32 @@ func _test_map_names() -> void:
 		if str(node["name"]).is_empty():
 			labeled = false
 	_check("libellés de carte", labeled)
+	# Les noms suivent la langue active, y compris quand elle change après la
+	# première génération, et la carte met son cache en accord avec la langue.
+	var previous_language := Localizer.language
+	var default_names: Array = []
+	for index in range(128):
+		default_names.append(MapModel.generate_name(index * 17 + 266226))
+	Localizer._apply("ru", false)
+	var russian_changed := false
+	var russian_valid := true
+	for index in range(128):
+		var value := MapModel.generate_name(index * 17 + 266226)
+		if value.is_empty() or value.contains("  "):
+			russian_valid = false
+		if value != str(default_names[index]):
+			russian_changed = true
+	var russian_map_labeled := true
+	for node in MapModel.build(_state())["nodes"]:
+		if str(node["name"]).is_empty():
+			russian_map_labeled = false
+	Localizer._apply(previous_language, false)
+	var restored := true
+	for index in range(128):
+		if MapModel.generate_name(index * 17 + 266226) != str(default_names[index]):
+			restored = false
+	_check("noms de planètes localisés (RU) et retour à la langue d'origine",
+		russian_changed and russian_valid and russian_map_labeled and restored)
 	_end()
 
 

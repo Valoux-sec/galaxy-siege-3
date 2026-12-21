@@ -351,6 +351,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if _render_mode or not is_visible_in_tree():
+		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return

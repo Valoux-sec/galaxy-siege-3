@@ -29,7 +29,7 @@ KEY_ALIAS="${GODOT_ANDROID_KEYSTORE_RELEASE_USER:-galaxysiege}"
 PASSWORD_FILE="${GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD_FILE:-$LOCALAPPDATA_WIN/Android/keystores/galaxy-siege-release-password.txt}"
 GODOT="${GODOT:-godot}"
 EXPECTED_PACKAGE="galaxysiegereborn.apk"
-EXPECTED_LABEL="Galaxy Siege Reborn"
+EXPECTED_LABEL="Galaxy Siege: Reborn"
 BUNDLETOOL_JAR="${BUNDLETOOL_JAR:-$LOCALAPPDATA_WIN/Temp/godot_export_setup/bundletool.jar}"
 # Ne pas écraser les artefacts historiques de build/android/.
 OUT="${1:-build/android/GalaxySiegeReborn-0.10.0-release.aab}"
