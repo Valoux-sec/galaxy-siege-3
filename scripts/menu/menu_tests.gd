@@ -886,9 +886,10 @@ func _reset_wide_static_layouts() -> void:
 
 
 func _test_loading_screen() -> void:
-	## Vidéo de chargement : plein écran sans déformation, pas de lecture dans
-	## les suites, saut clavier/souris après le délai, Retour Android géré et
-	## passage automatique au menu (signal `finished` ou délai de secours).
+	## Écran de chargement sans vidéo (`loading.ogv` retiré, licence non
+	## documentée) : nom du jeu en fondu, cadre vidéo vide sans déformation, pas
+	## de lecture dans les suites, saut clavier/souris après le délai, Retour
+	## Android géré et passage automatique au menu au bout de 2 s.
 	_start("loading")
 	var state := ShipState.create_default()
 	var screen := _instantiate("loading", state)
@@ -899,14 +900,13 @@ func _test_loading_screen() -> void:
 	var player := screen.get("_player") as VideoStreamPlayer
 	_check("lecteur vidéo présent", player != null)
 	var stream: VideoStream = player.stream if player != null else null
-	_check("vidéo Theora chargée", stream != null
-		and stream.get_class() == "VideoStreamTheora")
+	_check("aucune vidéo embarquée (loading.ogv retiré)", stream == null)
 	_check("vidéo non bouclée", player != null and not player.loop)
 	_check("vidéo étirée dans le cadre", player != null and player.expand)
 	_check("vidéo sur le bus musique", player != null
 		and player.bus == Audio.MUSIC_BUS)
 	var length := player.get_stream_length() if player != null else 0.0
-	_check("durée de la vidéo (10 s)", length > 9.5 and length < 10.5,
+	_check("durée vidéo nulle sans loading.ogv", is_zero_approx(length),
 		"%.2f s" % length)
 	var constants: Dictionary = screen.get_script().get_script_constant_map()
 	_check("source vidéo HD 1920 x 1080",

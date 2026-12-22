@@ -34,7 +34,7 @@ sur les mêmes entrées produisent des fichiers identiques.
 | `Data/textures.json` | 205 textures : nom de classe, rect, point milieu, sprite lié | `1_greest_xml.bin` + `symbols.csv` |
 | `Data/symbols.json` | 289 symboles `id → nom`, dossier de frames, taille | `symbolClass/symbols.csv` |
 | `Data/sounds.json` | 65 sons : index, classe, id de caractère, MP3, taille | `2_sounds_xml.bin` + `sounds/*.mp3` |
-| `Data/fonts.json` | 2 polices bitmap (155/189 glyphes) + TTF | `4_fonts_xml.bin` + `fonts/*.ttf` |
+| `Data/fonts.json` | 1 police bitmap Days One (153 glyphes, atlas original) + TTF Days One ; l'ancien atlas Walibi (189 glyphes) est remplacé par `tools/build_original_font_atlas.py` le 22 décembre 2026 | `4_fonts_xml.bin` + `fonts/*.ttf` |
 | `Data/texts.json` | 146 clés, sections `default` et `ru` | `3_text_txt*.bin` |
 | `Data/texts_fr.json` | 146 clés françaises ajoutées par la reconstruction | traduction manuelle |
 | `Data/ui_texts.json` | 312 libellés d'interface EN/FR/RU ajoutés par la reconstruction (fusionnés après validation) | traduction manuelle |

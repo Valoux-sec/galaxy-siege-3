@@ -89,13 +89,21 @@ de transformer une absence de test en validation.
 19 ter. Audio polyphonique : pool 16 voix / 3 par identifiant testé en
     headless ; aucune écoute intégrale ni mesure de niveau sur téléphone.
 19 quater. **Licences et dépôt public** : le dépôt distant est public et
-    expose encore les ressources commerciales de `assets/` ainsi que
-    `apk-work/`, `apk2-work/`, `space-arena-assets/` et l'historique Git. Les
-    presets excluent ces trois dossiers d'étude et `tools/check_export_hygiene.py`
-    le vérifie, mais aucune version distribuable 100 % libre n'existe : il
-    faut remplacer les assets commerciaux et réécrire l'historique. Les
-    builds déjà produits avant cette passe ne contiennent pas les nouveaux
-    correctifs ; ne pas les republier.
+    l'historique Git conserve encore `apk-work/`, `apk2-work/`,
+    `space-arena-assets/`, les APK/outils et les assets hérités. Depuis le
+    22 décembre 2026, ces dossiers d'étude ne sont plus suivis par Git (copies
+    locales hors dépôt, `.gitignore`), 37 sprites top-level non référencés et
+    210 dossiers décompilés jamais chargés (293 PNG) sont supprimés de
+    `assets/`, et l'atlas de police bitmap Walibi est remplacé par Days One
+    (OFL 1.1). Il reste **894 fichiers hérités** dans `assets/` (472 PNG
+    décompilés, 368 PNG HD, 53 PNG de boutons HD + `hd_buttons/manifest.json`)
+    et **13 JSON `Data/` dérivés** ; `tools/check_export_hygiene.py --strict`
+    échoue tant que ces restes et l'historique ne sont pas réglés. Les presets
+    excluent les dossiers d'étude. Aucune version distribuable 100 % propre
+    n'existe : remplacer les restes, reformuler les données et réécrire
+    l'historique. Voir `docs/COMMERCIAL_READINESS.md`. Les builds déjà produits
+    avant cette passe ne contiennent pas les nouveaux correctifs ; ne pas les
+    republier.
 
 ## 4. Approximations techniques
 
@@ -108,7 +116,10 @@ de transformer une absence de test en validation.
 25. Conteneur de module : type exact incertain, tirage `AwardRecord`.
 26. 3 textures sans sprite (`NoImagePic` ×2, libellé fuel) et 1 animation sans
     sprite sont des avertissements de données.
-27. 261 frames de clips hors registre sont conservées mais non utilisées.
+27. 293 PNG de 210 dossiers de clips hors registre ont été supprimés le
+    22 décembre 2026 ; 473 PNG décompilés restent dans `assets/sprites/decompiled/`
+    (428 chargés par les registres ou littéraux, l'atlas Days One et 44 fichiers
+    de dossiers encore référencés).
 28. 402 entrées `HISTORY:*` exclues.
 
 ## 5. Audio non exercé

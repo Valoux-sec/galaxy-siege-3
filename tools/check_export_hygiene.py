@@ -12,12 +12,16 @@ Vérifie que les 5 presets d'export :
 - gardent des cibles d'export distinctes, les icônes originales et le même
   identifiant Android pour les trois presets Android.
 
-Signale aussi les ressources commerciales encore embarquées dans assets/
-(elles restent soumises aux droits de leurs auteurs), les archives et clés
-suivies dans Git, et l'historique Git qui les conserve. Le script ne modifie
-rien. Avec --strict, la présence d'archives commerciales suivies ou de
-ressources commerciales dans l'arbre fait échouer le contrôle (à utiliser
-avant toute publication du dépôt).
+Classe chaque fichier de assets/ par provenance : créations originales ou
+projet (liste blanche : sprites top-level, kits turrets, icônes, exceptions
+HD/décompilées), licences établies (CC0, OFL 1.1), ressources héritées de
+Galaxy Siege 3 (à remplacer). Tout chemin hors liste blanche est classé
+« inconnu » et fait échouer --strict. Signale aussi les données Data/ encore
+dérivées de l'étude, les archives et dossiers d'étude/outils suivis dans Git,
+et l'historique Git qui les conserve. Le script ne modifie rien. Avec
+--strict, la présence de ressources ou données héritées, de fichiers de
+provenance inconnue, d'archives suivies ou de dossiers d'étude/outils suivis
+fait échouer le contrôle (à utiliser avant toute publication).
 """
 
 from __future__ import annotations
@@ -51,6 +55,35 @@ REQUIRED_INCLUDES = (
     "assets/sprites/turrets/manifest.json",
 )
 COMMERCIAL_DIRS = ("apk-work", "apk2-work", "space-arena-assets")
+STUDY_TOOL_DIRS = ("tools/ffdec", "tools/jadx")
+# Provenance des fichiers de assets/ (hors .import) : seules ces exceptions
+# sont originales dans les dossiers d'extraction ; tout le reste est hérité.
+ORIGINAL_DECOMPILED = {
+    "assets/sprites/decompiled/DefineSprite_181_Font_clip_title/1.png",
+}
+ORIGINAL_HD_PREFIXES = ("assets/sprites/hd/DefineSprite_568_Pic_mapStar/",)
+ORIGINAL_HD_FILES = {
+    "assets/sprites/hd/fonddujeu_hd.webp",
+    "assets/sprites/hd/backgroundhangar_hd.webp",
+    "assets/sprites/hd/manifest.json",
+    "assets/sprites/hd/manifest-sprites.json",
+}
+# Données encore dérivées de l'APK ou des classes AS3 (à reformuler).
+LEGACY_DATA = (
+    "Data/manifest.json",
+    "Data/class_registry.json",
+    "Data/scenes.json",
+    "Data/objects.json",
+    "Data/textures.json",
+    "Data/symbols.json",
+    "Data/sounds.json",
+    "Data/texts.json",
+    "Data/modules.json",
+    "Data/enemies.json",
+    "Data/levels.json",
+    "Data/generator_parts.json",
+    "Data/ship_modules.json",
+)
 EXPECTED_TARGETS = {
     0: "./build/windows/GalaxySiege3.exe",
     1: "./build/android/GalaxySiegeReborn-0.10.0.apk",
@@ -106,7 +139,8 @@ def tracked_count(path: str) -> int:
     return len([line for line in result.stdout.splitlines() if line.strip()])
 
 
-def tracked_files(*patterns: str) -> list[str]:
+def tracked_files(*patterns: str) -> list[str] | None:
+    """Fichiers suivis pour ces motifs, ou None si git échoue."""
     try:
         result = subprocess.run(
             ["git", "ls-files", "--", *patterns],
@@ -116,9 +150,9 @@ def tracked_files(*patterns: str) -> list[str]:
             check=False,
         )
     except OSError:
-        return []
+        return None
     if result.returncode != 0:
-        return []
+        return None
     return [line for line in result.stdout.splitlines() if line.strip()]
 
 
@@ -127,6 +161,66 @@ def dir_size_mb(path: Path) -> float:
         return 0.0
     total = sum(item.stat().st_size for item in path.rglob("*") if item.is_file())
     return round(total / (1024 * 1024), 1)
+
+
+def asset_category(relative: str) -> str:
+    """Classe un fichier de assets/ (chemin POSIX) par provenance.
+
+    Liste blanche stricte : hors des emplacements reconnus ci-dessous, un
+    fichier est « unknown » (échec en --strict), jamais « original » par
+    défaut.
+    """
+    if relative in ORIGINAL_DECOMPILED:
+        return "original"
+    if relative.startswith("assets/sprites/decompiled/"):
+        return "legacy"
+    if relative.startswith("assets/sprites/hd/"):
+        if relative.startswith(ORIGINAL_HD_PREFIXES) or relative in ORIGINAL_HD_FILES:
+            return "original"
+        return "legacy"
+    if relative.startswith("assets/sprites/hd_buttons/"):
+        return "legacy"
+    if relative.startswith("assets/audio/") or relative.startswith("assets/sprites/vfx/"):
+        return "licensed"
+    if relative.startswith("assets/fonts/"):
+        return "licensed"
+    # Originaux : sprites top-level (fichier directement dans assets/sprites/),
+    # kit de calques des tourelles, icônes de l'application.
+    if relative.startswith("assets/sprites/") and relative.count("/") == 2:
+        return "original"
+    if relative.startswith("assets/sprites/turrets/"):
+        return "original"
+    if relative.startswith("assets/icons/"):
+        return "original"
+    return "unknown"
+
+
+def asset_provenance() -> dict:
+    """Compte les fichiers embarqués de assets/ par provenance et dossier."""
+    counts = {"original": 0, "licensed": 0, "legacy": 0, "unknown": 0}
+    legacy_dirs = {"decompiled": 0, "hd": 0, "hd_buttons": 0}
+    unknown_files: list[str] = []
+    assets = ROOT / "assets"
+    if assets.is_dir():
+        for item in sorted(assets.rglob("*")):
+            if not item.is_file() or item.suffix == ".import":
+                continue
+            relative = item.relative_to(ROOT).as_posix()
+            category = asset_category(relative)
+            counts[category] += 1
+            if category == "legacy":
+                for folder in legacy_dirs:
+                    if relative.startswith(f"assets/sprites/{folder}/"):
+                        legacy_dirs[folder] += 1
+            elif category == "unknown":
+                unknown_files.append(relative)
+    legacy_data = [name for name in LEGACY_DATA if (ROOT / name).is_file()]
+    return {
+        "counts": counts,
+        "legacyDirs": legacy_dirs,
+        "legacyData": legacy_data,
+        "unknownFiles": unknown_files,
+    }
 
 
 def main() -> int:
@@ -195,33 +289,54 @@ def main() -> int:
             )
         else:
             print(f"  {directory}/ : absent")
-    runtime_assets = ROOT / "assets"
-    runtime_files = (
-        sum(1 for item in runtime_assets.rglob("*") if item.is_file())
-        if runtime_assets.is_dir()
-        else 0
-    )
+    provenance = asset_provenance()
+    counts = provenance["counts"]
+    dirs = provenance["legacyDirs"]
+    total_assets = sum(counts.values())
+    print("\nProvenance des ressources embarquées (assets/, hors .import) :")
+    print(f"  total : {total_assets} fichiers")
+    print(f"  originales ou projet : {counts['original']}")
+    print(f"  licence établie (CC0, OFL 1.1) : {counts['licensed']}")
     print(
-        f"\nAVERTISSEMENT : assets/ contient encore {runtime_files} fichiers "
-        "(sprites, audio, polices extraits de Galaxy Siege 3) embarqués dans "
-        "les builds. Ils ne sont pas redistribuables sans autorisation."
+        f"  héritées Galaxy Siege 3 : {counts['legacy']} "
+        f"(decompiled {dirs['decompiled']}, hd {dirs['hd']}, "
+        f"hd_buttons {dirs['hd_buttons']})"
     )
+    unknown_files = provenance["unknownFiles"]
+    print(f"  provenance inconnue (hors liste blanche) : {counts['unknown']}")
+    for name in unknown_files[:12]:
+        print(f"    INCONNU : {name}")
+    if len(unknown_files) > 12:
+        print(f"    ... et {len(unknown_files) - 12} autre(s)")
+    legacy_data = provenance["legacyData"]
+    print(f"  données Data/ encore dérivées de l'étude : {len(legacy_data)} fichier(s)")
+    for name in legacy_data:
+        print(f"    {name}")
+    if counts["legacy"] or legacy_data:
+        print(
+            "\nAVERTISSEMENT BLOQUANT POUR PUBLICATION : ces ressources et "
+            "données restent soumises aux droits de leurs auteurs et ne sont "
+            "pas redistribuables sans autorisation."
+        )
     print(
         "AVERTISSEMENT : l'historique Git conserve ces ressources et les "
         "dossiers d'étude ; un dépôt public les expose même après suppression."
     )
     print(
         "La version distribuable exige de remplacer ces ressources par des "
-        "créations originales ou sous licence établie, puis de repartir d'un "
-        "historique Git propre."
+        "créations originales ou sous licence établie, de reformuler les "
+        "données dérivées, puis de repartir d'un historique Git propre."
     )
-    tracked_archives = tracked_files(
+    raw_archives = tracked_files(
         "*.apk", "*.aab", "*.exe", "*.keystore", "*.jks", "*.p12",
         "export_credentials.cfg",
     )
-    tracked_commercial = tracked_files(
-        "apk-work", "apk2-work", "space-arena-assets",
+    raw_commercial = tracked_files(
+        "apk-work", "apk2-work", "space-arena-assets", *STUDY_TOOL_DIRS,
     )
+    git_failed = raw_archives is None or raw_commercial is None
+    tracked_archives = raw_archives or []
+    tracked_commercial = raw_commercial or []
     strict = "--strict" in sys.argv[1:]
     print("\nArchives et secrets suivis dans Git :")
     if tracked_archives:
@@ -238,13 +353,24 @@ def main() -> int:
     if tracked_commercial:
         print(
             f"  {len(tracked_commercial)} fichier(s) suivis dans apk-work/, "
-            "apk2-work/ ou space-arena-assets/ (ressources commerciales)."
+            "apk2-work/, space-arena-assets/, tools/ffdec/ ou tools/jadx/ "
+            "(étude ou outils)."
         )
-    if strict and (tracked_archives or tracked_commercial or runtime_files):
+    if git_failed:
+        print(
+            "  ATTENTION : git ls-files a échoué ; les archives suivies "
+            "n'ont pas pu être contrôlées."
+        )
+    if strict and (git_failed or tracked_archives or tracked_commercial
+                   or counts["legacy"] or counts["unknown"] or legacy_data):
         errors.append(
-            "mode --strict : archives commerciales suivies ou ressources "
-            "commerciales encore présentes dans le dépôt"
+            "mode --strict : archives ou dossiers d'étude/outils suivis, "
+            f"ressources héritées ({counts['legacy']}), provenance inconnue "
+            f"({counts['unknown']}) ou données dérivées "
+            f"({len(legacy_data)}) encore présentes dans le dépôt"
         )
+        if git_failed:
+            errors.append("mode --strict : git ls-files a échoué")
     for preset_file in ("keystore/release", "keystore/release_user"):
         count = text.count(preset_file)
         if count:

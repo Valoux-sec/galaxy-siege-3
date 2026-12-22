@@ -47,7 +47,7 @@ référence et les validations impossibles dans cet environnement.
 - sauvegarde atomique, secours `.bak`, récupération persistante et lecture
   transactionnelle ;
 - routeur, transitions, retours menu/hangar/réglages, sélecteurs EN/FR/RU (réglages, tutoriel) et locale système au premier lancement ;
-- 766 PNG et 65 MP3 intégrés aux données et aux exports ;
+- 1 118 PNG et 65 MP3 CC0 intégrés aux données et aux exports ;
 - build Windows release autonome sans scripts de test, presets release
   Windows/AAB excluant tests et outils de développement.
 

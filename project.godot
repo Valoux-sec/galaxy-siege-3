@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Galaxy Siege: Reborn"
-config/description="Galaxy Siege: Reborn — nouvel épisode de la franchise Galaxy Siege, développé sous Godot 4."
+config/description="Galaxy Siege: Reborn — jeu d'arcade spatial original sous Godot 4, avec refonte graphique et gameplay enrichi."
 config/version="0.10.0"
 run/main_scene="res://scenes/main.tscn"
 config/quit_on_go_back=false

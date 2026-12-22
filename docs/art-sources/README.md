@@ -26,9 +26,63 @@ servent de sources reproductibles aux générateurs.
 - **Droits** : images originales générées pour ce projet ; aucune licence
   tierce ne s'applique dessus, contrairement aux assets extraits des APK.
 
+## Générateur procédural (sans IA, 22 décembre 2026)
+
+`tools/build_original_sprites.py` calcule des sprites originaux sans image
+source : champs de bruit périodiques (nébuleuses sans raccord), formes
+polaires (ennemis) et dessin vectoriel supersample (tourelles). Les graines
+sont fixes ; le résultat est reproductible à l'identique.
+
+| Sortie | Fichiers |
+| --- | --- |
+| Ennemis | `assets/sprites/enemy_s.png`, `enemy_m.png`, `enemy_b.png` |
+| Nébuleuses 512 | `assets/sprites/nebula2.png`, `nebula3.png` |
+| Nébuleuses 1024 | `assets/sprites/nebula5.png` à `nebula9.png` |
+| Nébuleuses 4096 | `assets/sprites/Nebula Blue.png`, `Nebula Red.png`, `Nebula Aqua-Pink.png` |
+| Tourelles | `riffle1..5.png`, `newmodelelaserniveau1hd.png`, `laserniveau2..5.png`, `laser6..10.png`, `aliengun1..5.png` |
+
+Les 20 tourelles gardent le gabarit des fichiers remplacés (largeur visible
+60 px, bouche ≈ 46 px, arrière ≈ -14 px, pivot centré), décrit par la table
+`TURRETS` du générateur et contrôlé par `--verify-game` (1 189 contrôles,
+0 échec). Les 3 sprites IA du
+21 décembre 2026 (`base.png`, `backgroundhangar.png`, `fonddujeu.png`) sont
+des sorties directes de l'outil de génération d'images ; leurs prompts sont
+dans l'historique de la session. Les deux nébuleuses IA d'origine
+(`nebula2.png`, `nebula3.png`) ont été refaites par le générateur procédural le
+22 décembre 2026 : leur damier de transparence incrusté et leur motif non
+sans raccord se voyaient en jeu.
+
+## Atlas de police bitmap (Days One, 22 décembre 2026)
+
+`tools/build_original_font_atlas.py` remplace l'ancien atlas `Font_clip_title`
+extrait de Galaxy Siege 3 (texture 16) par une planche de 153 glyphes Days One
+(OFL 1.1), 1025 × 456, générée avec Pillow. `Data/fonts.json` pointe désormais
+vers `DaysOne-Regular.ttf` (« Days One ») et `Data/manifest.json` porte
+l'empreinte du nouveau fichier. Aucun pixel de la police Walibi d'origine ne
+subsiste dans `assets/`.
+
+## Art fourni au projet (2-8 décembre 2026)
+
+Lot réputé propriété du projet, ajouté par les commits de développement (pas
+issu de l'extraction APK) ; aucune source externe ni licence tierce n'est
+enregistrée à ce jour. Preuves (commande, auteur, cession) à archiver si ces
+fichiers viennent d'un tiers :
+
+- coque alien `basealien.png`, module détruit `dead.png` (6 décembre 2026) ;
+- cabine `cockpit.png` (2 décembre 2026) ;
+- châssis `baseniveau2.png` à `baseniveau10.png` (`tools/build_module_bases.py`,
+  18 décembre 2026) ;
+- boucliers `shield1..10.png` et protoboucliers `protoshield1..10.png` ;
+- réservoirs `fuellevel1..10.png` et cadre `fuelreserve.png` (retiré le
+  22 décembre 2026 car non référencé) ;
+- pince, fil, drones et flamme `grabber*`, `filgrabber.png` ;
+- aimants `magnet4.png` à `magnet10.png`.
+
 ## Reconstruire
 
 ```bash
+python tools/build_original_sprites.py
+python tools/build_original_font_atlas.py
 python tools/build_ai_assets.py
 python tools/build_background_planets.py
 python tools/build_export_icons.py

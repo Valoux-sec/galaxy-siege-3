@@ -249,13 +249,16 @@ tenté.
 
 ### Droits et dépôt public (21 décembre 2026)
 
-Le dépôt distant est public et les ressources commerciales restent exposées :
-`assets/` (environ 2 862 fichiers, surtout issus de Galaxy Siege 3) est
-embarqué dans chaque APK/AAB, et l'historique Git conserve aussi `apk-work/`,
-`apk2-work/` et `space-arena-assets/`. Les exclusions des presets empêchent
-ces trois dossiers d'étude d'entrer dans un nouvel export, mais **aucun build
-actuel n'est distribuable** sans autorisation écrite ou remplacement complet
-des assets commerciaux. L'AAB release Reborn a été réexporté le 21 décembre 2026
+Le dépôt distant est public et les ressources héritées restent exposées :
+`assets/` contient encore 894 fichiers hérités de Galaxy Siege 3 (472 PNG
+décompilés, 368 PNG HD, 53 PNG de boutons HD + manifeste ; 1 193 fichiers au
+total, 187,7 Mio) embarqués dans chaque APK/AAB, `Data/` 13 JSON dérivés, et
+l'historique Git conserve aussi les copies locales d'étude `apk-work/`,
+`apk2-work/` et `space-arena-assets/` (non suivies depuis le 22 décembre 2026).
+Les exclusions des presets empêchent ces trois dossiers d'étude d'entrer dans
+un nouvel export, mais **aucun build actuel n'est distribuable** sans
+autorisation écrite ou remplacement complet des assets restants et
+réécriture de l'historique (voir `docs/COMMERCIAL_READINESS.md`). L'AAB release Reborn a été réexporté le 21 décembre 2026
 en code 1009 avec le kit lance-roquettes complet, la migration du dossier
 `user://`, le libellé « Galaxy Siege: Reborn » et les correctifs d'audit du 21 décembre ; `GalaxySiege3.exe`, l'APK
 universel Reborn (code 1005), l'ancien AAB `voidframe` et les APK/AAB du

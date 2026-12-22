@@ -1,21 +1,21 @@
 {
-  "generated": "2026-12-21",
-  "sourceFingerprint": "cfd48325785d15a3",
+  "generated": "2026-12-22",
+  "sourceFingerprint": "f80dce65eb611bd2",
   "assets": {
-    "fileCount": 1523,
-    "totalBytes": 262651302,
+    "fileCount": 1193,
+    "totalBytes": 196834952,
     "byExtension": {
       ".png": {
-        "count": 1447,
-        "bytes": 253520629
+        "count": 1118,
+        "bytes": 181304552
       },
       ".mp3": {
         "count": 65,
-        "bytes": 6900183
+        "bytes": 13440220
       },
       ".webp": {
-        "count": 3,
-        "bytes": 1865290
+        "count": 2,
+        "bytes": 1724980
       },
       ".json": {
         "count": 4,
@@ -38,12 +38,19 @@
         "bytes": 1190
       }
     },
-    "pngPixels": 309230610,
-    "decodedRgbaBytes": 1236922440,
+    "pngPixels": 300553600,
+    "decodedRgbaBytes": 1202214400,
     "largest": [
       {
         "path": "assets/sprites/Nebula Aqua-Pink.png",
-        "bytes": 7682190,
+        "bytes": 7277229,
+        "ext": ".png",
+        "width": 4096,
+        "height": 4096
+      },
+      {
+        "path": "assets/sprites/Nebula Blue.png",
+        "bytes": 6399914,
         "ext": ".png",
         "width": 4096,
         "height": 4096
@@ -56,74 +63,18 @@
         "height": 1265
       },
       {
-        "path": "assets/sprites/dead.png",
-        "bytes": 5271028,
-        "ext": ".png",
-        "width": 1164,
-        "height": 1130
-      },
-      {
         "path": "assets/sprites/Nebula Red.png",
-        "bytes": 4969453,
+        "bytes": 6289959,
         "ext": ".png",
         "width": 4096,
         "height": 4096
       },
       {
-        "path": "assets/sprites/laserniveau4.png",
-        "bytes": 4238921,
+        "path": "assets/sprites/dead.png",
+        "bytes": 5271028,
         "ext": ".png",
-        "width": 1376,
-        "height": 768
-      },
-      {
-        "path": "assets/sprites/laserniveau5.png",
-        "bytes": 4238921,
-        "ext": ".png",
-        "width": 1376,
-        "height": 768
-      },
-      {
-        "path": "assets/sprites/fonddujeu.png",
-        "bytes": 4234871,
-        "ext": ".png",
-        "width": 1376,
-        "height": 768
-      },
-      {
-        "path": "assets/sprites/aliengun1.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/aliengun2.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/aliengun3.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/aliengun4.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/aliengun5.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
+        "width": 1164,
+        "height": 1130
       },
       {
         "path": "assets/sprites/fuellevel1.png",
@@ -145,19 +96,78 @@
         "ext": ".png",
         "width": 1024,
         "height": 1024
+      },
+      {
+        "path": "assets/sprites/fuellevel3.png",
+        "bytes": 4202311,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/fuellevel4.png",
+        "bytes": 4202311,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/fuellevel5.png",
+        "bytes": 4202311,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/fuellevel6.png",
+        "bytes": 4202311,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/fuellevel7.png",
+        "bytes": 4202311,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/fuellevel8.png",
+        "bytes": 4202311,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/fuellevel9.png",
+        "bytes": 4202311,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
       }
     ]
   },
   "duplicates": [
     {
-      "sha256": "9f21ead289a6d4b7b0833700cd64ca1927cbe0aabb6c95937889f0a7ed7eb8c7",
+      "sha256": "39e4d49dc9cdd1d2bbfc69ebc755a159d393fbf4eab75cb95dcf0ce902a78a66",
       "count": 3,
-      "bytes": 44255,
-      "wastedBytes": 88510,
+      "bytes": 60626,
+      "wastedBytes": 121252,
       "paths": [
-        "assets/sprites/decompiled/DefineSprite_653/1.png",
-        "assets/sprites/decompiled/DefineSprite_654/1.png",
-        "assets/sprites/decompiled/DefineSprite_655_Tiles_s1/1.png"
+        "assets/audio/1119_And_alert.mp3",
+        "assets/audio/1138_Snd_achive.mp3",
+        "assets/audio/1180_Snd_teleport.mp3"
+      ]
+    },
+    {
+      "sha256": "9d22168abcf903c1b66f0d8db116cdb1e2a650fe852f5d27a146fcfb86ecb975",
+      "count": 2,
+      "bytes": 90638,
+      "wastedBytes": 90638,
+      "paths": [
+        "assets/audio/1154_Snd_jumpFly.mp3",
+        "assets/audio/1157_Snd_launch.mp3"
       ]
     },
     {
@@ -180,43 +190,13 @@
       ]
     },
     {
-      "sha256": "ff52da32f4b616ce9b52f1a7602eef65980c1fb763bb47dd1477c41f07fc7b8c",
+      "sha256": "442bb7c656920dfdb3651d9d5d66d40c732540ae2f3de30ae17d38cfe8abb673",
       "count": 2,
-      "bytes": 38263,
-      "wastedBytes": 38263,
+      "bytes": 40302,
+      "wastedBytes": 40302,
       "paths": [
-        "assets/sprites/decompiled/DefineSprite_1064/1.png",
-        "assets/sprites/decompiled/DefineSprite_1065_Pic_cry_b4/1.png"
-      ]
-    },
-    {
-      "sha256": "f630f136dd5b2bc3203adeb416cb0a915ca337b40126d9b210f23f22359207c3",
-      "count": 2,
-      "bytes": 35455,
-      "wastedBytes": 35455,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_628_Space_StarF_pic/1.png",
-        "assets/sprites/star_far.png"
-      ]
-    },
-    {
-      "sha256": "0bad6b696b71019c38154fcc42faef84e6a20f8fa35be0c28a53ebfe7aa4466b",
-      "count": 2,
-      "bytes": 28272,
-      "wastedBytes": 28272,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_1061/1.png",
-        "assets/sprites/decompiled/DefineSprite_1062_Pic_cry_b3/1.png"
-      ]
-    },
-    {
-      "sha256": "08672a1aa3c555dc8d708584e604f513349d8979329658c566d40ff1eefb1fed",
-      "count": 2,
-      "bytes": 24899,
-      "wastedBytes": 24899,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_723/1.png",
-        "assets/sprites/decompiled/DefineSprite_724_Tiles_s4/1.png"
+        "assets/audio/1142_Snd_boss3.mp3",
+        "assets/audio/1179_Snd_slugExp_3.mp3"
       ]
     },
     {
@@ -230,33 +210,110 @@
       ]
     },
     {
-      "sha256": "353b725f9c2102977682209c6552b2c703ad38cbc0aaf4c308e0d24138aa58a6",
+      "sha256": "8569f9ed07d760d5c84782004a9912ce414e37052c1633594702b31660a87b40",
       "count": 2,
-      "bytes": 22517,
-      "wastedBytes": 22517,
+      "bytes": 20256,
+      "wastedBytes": 20256,
       "paths": [
-        "assets/sprites/decompiled/DefineSprite_1058/1.png",
-        "assets/sprites/decompiled/DefineSprite_1059_Pic_cry_b2/1.png"
+        "assets/audio/1140_Snd_boss1.mp3",
+        "assets/audio/1177_Snd_slugExp_1.mp3"
       ]
     },
     {
-      "sha256": "5d1c12acd69278c108cb90e144f54e04067797caccf5cf500f9870929cb45743",
+      "sha256": "1de9d872854425d5fc5891024018eb4a2ff553906c187d83a8761eb5cf933c5d",
       "count": 2,
-      "bytes": 19517,
-      "wastedBytes": 19517,
+      "bytes": 18684,
+      "wastedBytes": 18684,
       "paths": [
-        "assets/sprites/decompiled/DefineSprite_1054/1.png",
-        "assets/sprites/decompiled/DefineSprite_1055_Pic_cry_b1/1.png"
+        "assets/audio/1143_Snd_bosskill.mp3",
+        "assets/audio/1170_Snd_rock_exp1.mp3"
       ]
     },
     {
-      "sha256": "99fed642ffbbad17fb418268124de529cf70eb6d3c910fec291f4cb947230f02",
+      "sha256": "437797a056534db32f92fbccf5ad2d96c970b1b4224185bdf397821222a874f3",
       "count": 2,
-      "bytes": 16936,
-      "wastedBytes": 16936,
+      "bytes": 17067,
+      "wastedBytes": 17067,
       "paths": [
-        "assets/sprites/decompiled/DefineSprite_20/1.png",
-        "assets/sprites/decompiled/DefineSprite_21_A_hard/1.png"
+        "assets/audio/1141_Snd_boss2.mp3",
+        "assets/audio/1178_Snd_slugExp_2.mp3"
+      ]
+    },
+    {
+      "sha256": "f8c6f314f0e043f89ebef20e94c839ac7376a8ec1554440b93b5ae71d39a2226",
+      "count": 3,
+      "bytes": 7541,
+      "wastedBytes": 15082,
+      "paths": [
+        "assets/audio/1148_Snd_crystal.mp3",
+        "assets/audio/1153_Snd_heal.mp3",
+        "assets/audio/1173_Snd_shield1.mp3"
+      ]
+    },
+    {
+      "sha256": "f5bf657e806962be7dfc58eb467904e872d25bfe03fe2f8ab6058a62cc48e4b0",
+      "count": 5,
+      "bytes": 3013,
+      "wastedBytes": 12052,
+      "paths": [
+        "assets/audio/1147_Snd_coins.mp3",
+        "assets/audio/1150_Snd_gun1.mp3",
+        "assets/audio/1155_Snd_laser.mp3",
+        "assets/audio/1164_Snd_modWrong.mp3",
+        "assets/audio/1175_Snd_slug1.mp3"
+      ]
+    },
+    {
+      "sha256": "133b401b013aa6d9329cf6a151939d70e37ebba8c2df9b6e8be30d29e5566f54",
+      "count": 2,
+      "bytes": 8906,
+      "wastedBytes": 8906,
+      "paths": [
+        "assets/audio/1139_Snd_bosDie.mp3",
+        "assets/audio/1161_Snd_modExp.mp3"
+      ]
+    },
+    {
+      "sha256": "4468f206a1e2ffd961e36fa9882acc9a445cb48b09ba58276bcd5fcae1f9bdfe",
+      "count": 3,
+      "bytes": 3869,
+      "wastedBytes": 7738,
+      "paths": [
+        "assets/audio/1159_Snd_mele2.mp3",
+        "assets/audio/1163_Snd_modUp.mp3",
+        "assets/audio/1171_Snd_rock_l1.mp3"
+      ]
+    },
+    {
+      "sha256": "09f580765cb6f59ec3f11018be182095870e14550cb1d04f235caa2c28a9981c",
+      "count": 3,
+      "bytes": 3557,
+      "wastedBytes": 7114,
+      "paths": [
+        "assets/audio/1158_Snd_mele1.mp3",
+        "assets/audio/1162_Snd_modPlace.mp3",
+        "assets/audio/1169_Snd_rock_2.mp3"
+      ]
+    },
+    {
+      "sha256": "7428d5ad2f33a52c7acdf5ef336e65810fbeae8ec6a4ac0b9c9f7719ee5e2822",
+      "count": 3,
+      "bytes": 3509,
+      "wastedBytes": 7018,
+      "paths": [
+        "assets/audio/1151_Snd_gun2.mp3",
+        "assets/audio/1156_Snd_laser1.mp3",
+        "assets/audio/1176_Snd_slug2.mp3"
+      ]
+    },
+    {
+      "sha256": "f9b0ec9b234cf5c7a9cd3a7e1541ae94d2bf80f4f4e69698a599ca9dc6e21788",
+      "count": 2,
+      "bytes": 6962,
+      "wastedBytes": 6962,
+      "paths": [
+        "assets/audio/1167_Snd_pickup.mp3",
+        "assets/audio/1174_Snd_shield2.mp3"
       ]
     },
     {
@@ -270,124 +327,13 @@
       ]
     },
     {
-      "sha256": "31abd65dd9c6f9fc7aa0c500f6b750a78d0c14515ff81e96c8581b2246e71eae",
+      "sha256": "59e324270896074529cdc64685ac45e911bf147470f1e44d6f034ce1a982e043",
       "count": 2,
-      "bytes": 6544,
-      "wastedBytes": 6544,
+      "bytes": 2985,
+      "wastedBytes": 2985,
       "paths": [
-        "assets/sprites/decompiled/DefineSprite_396/1.png",
-        "assets/sprites/decompiled/DefineSprite_397/1.png"
-      ]
-    },
-    {
-      "sha256": "1b47097f40ad8c67b465a42c13c3e984fcfdf52a6508057941dfe14b2044b124",
-      "count": 2,
-      "bytes": 5896,
-      "wastedBytes": 5896,
-      "paths": [
-        "assets/sprites/alien_base.png",
-        "assets/sprites/decompiled/DefineSprite_437_Module_alienBase/1.png"
-      ]
-    },
-    {
-      "sha256": "d17f602414c0124d3c0b205efcc38c295b9e4c5a1c6bc62281322f994d87f7ec",
-      "count": 2,
-      "bytes": 4754,
-      "wastedBytes": 4754,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_312_Exposion_big_g/6.png",
-        "assets/sprites/explosion_6.png"
-      ]
-    },
-    {
-      "sha256": "92d97860a285813987aed29fcae258bb82dbcb72bf4aa531f80620fe7bc5b1d4",
-      "count": 2,
-      "bytes": 4651,
-      "wastedBytes": 4651,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_312_Exposion_big_g/5.png",
-        "assets/sprites/explosion_5.png"
-      ]
-    },
-    {
-      "sha256": "c9687dc19544d0cbb101a454d2db81f6139731af69dbb6fe3e02963f668527fb",
-      "count": 2,
-      "bytes": 4403,
-      "wastedBytes": 4403,
-      "paths": [
-        "assets/sprites/SelectionOutline_-88034706390.png",
-        "assets/sprites/selection_outline.png"
-      ]
-    },
-    {
-      "sha256": "cdaedea4c60a96fba63c375f5305ca3238756636aca4739c624d1a33170c8b80",
-      "count": 2,
-      "bytes": 4103,
-      "wastedBytes": 4103,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_312_Exposion_big_g/7.png",
-        "assets/sprites/explosion_7.png"
-      ]
-    },
-    {
-      "sha256": "d96d8f1bbff895513bf147313e8f1abf951416878b267a18b0f173c6c8eddb17",
-      "count": 2,
-      "bytes": 3970,
-      "wastedBytes": 3970,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_312_Exposion_big_g/4.png",
-        "assets/sprites/explosion_4.png"
-      ]
-    },
-    {
-      "sha256": "ceab76f676482c4f9841dde7b5fb2be4a69c8e55b7a7deefa1095fd7fea920b3",
-      "count": 2,
-      "bytes": 3685,
-      "wastedBytes": 3685,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_1046/1.png",
-        "assets/sprites/decompiled/DefineSprite_1082_UI_cryR/1.png"
-      ]
-    },
-    {
-      "sha256": "cbbb9131eee91fb8c4d0d7915d82ab8ec9d8c20fff3ebe65cb1ec9d1da2762a4",
-      "count": 2,
-      "bytes": 3385,
-      "wastedBytes": 3385,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_312_Exposion_big_g/3.png",
-        "assets/sprites/explosion_3.png"
-      ]
-    },
-    {
-      "sha256": "c9bb377a8a16c15adde8d15e76f16ef0aa432d0e57211dc0e1721202a0c74c19",
-      "count": 2,
-      "bytes": 3169,
-      "wastedBytes": 3169,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_312_Exposion_big_g/8.png",
-        "assets/sprites/explosion_8.png"
-      ]
-    },
-    {
-      "sha256": "7107e31ddfdb21e245c76f4e686f3841a9314fe144fb87652735371e48584a3d",
-      "count": 2,
-      "bytes": 2679,
-      "wastedBytes": 2679,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_312_Exposion_big_g/2.png",
-        "assets/sprites/explosion_2.png"
-      ]
-    },
-    {
-      "sha256": "4941b9b3ed1ef5639e81a8eeeb7514c53d5e4ec5904605785122a18d4093a983",
-      "count": 3,
-      "bytes": 1185,
-      "wastedBytes": 2370,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_427/1.png",
-        "assets/sprites/decompiled/DefineSprite_428_ModuleT_shield/1.png",
-        "assets/sprites/shield.png"
+        "assets/audio/1160_Snd_mele3.mp3",
+        "assets/audio/1172_Snd_rock_l2.mp3"
       ]
     },
     {
@@ -401,17 +347,6 @@
       ]
     },
     {
-      "sha256": "a530baf1819dc35e88f3c4b9c8eec2a88d3cfeb9374bb1e49bc7e5ff1508990a",
-      "count": 3,
-      "bytes": 1148,
-      "wastedBytes": 2296,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_424/1.png",
-        "assets/sprites/decompiled/DefineSprite_425_ModuleT_rocket/1.png",
-        "assets/sprites/rocket.png"
-      ]
-    },
-    {
       "sha256": "ec73827bdbad305099e150e53239eccdef2181cc661adf842f1cc7be7decc27b",
       "count": 2,
       "bytes": 2018,
@@ -419,76 +354,6 @@
       "paths": [
         "assets/sprites/decompiled/DefineSprite_293__enemy_neck/1.png",
         "assets/sprites/decompiled/DefineSprite_294_Enemy_neck/1.png"
-      ]
-    },
-    {
-      "sha256": "35a513a2d92d89c2aa63b20384b699b2b9c891557836665d225f77953a70ce11",
-      "count": 2,
-      "bytes": 1955,
-      "wastedBytes": 1955,
-      "paths": [
-        "assets/sprites/cabin.png",
-        "assets/sprites/decompiled/DefineSprite_407_ModuleT_cabin/1.png"
-      ]
-    },
-    {
-      "sha256": "38dd5d006015ff6419752c28bdfe708b43dcfabdfed452db7a74602defa54b18",
-      "count": 2,
-      "bytes": 1382,
-      "wastedBytes": 1382,
-      "paths": [
-        "assets/sprites/alien_head.png",
-        "assets/sprites/decompiled/DefineSprite_183_Alien_spy_head/1.png"
-      ]
-    },
-    {
-      "sha256": "42bb3701d46eed7586bfcbbc18b75ee83404ea8178fe141b18f44cf5adc09026",
-      "count": 2,
-      "bytes": 1241,
-      "wastedBytes": 1241,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_430/1.png",
-        "assets/sprites/decompiled/DefineSprite_431_ModuleT_shield2/1.png"
-      ]
-    },
-    {
-      "sha256": "9fd09d8fe6ed144f92cc0ffa3466e497350bbba5ba65639bfabedaa3772b5fe4",
-      "count": 2,
-      "bytes": 1162,
-      "wastedBytes": 1162,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_581__pic_zub/1.png",
-        "assets/sprites/decompiled/DefineSprite_582_Pic_zub/1.png"
-      ]
-    },
-    {
-      "sha256": "b1af75ede997b8f6697229f45927bb113f3231c6128ad00040ca82f27ea31dd8",
-      "count": 2,
-      "bytes": 1152,
-      "wastedBytes": 1152,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_626_Space_StarB_pic/1.png",
-        "assets/sprites/star_big.png"
-      ]
-    },
-    {
-      "sha256": "48ccaacabdfeffae47a27d545a82eb7a539db7907ab7c0d062378bca8c854cf8",
-      "count": 2,
-      "bytes": 1138,
-      "wastedBytes": 1138,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_312_Exposion_big_g/1.png",
-        "assets/sprites/explosion_1.png"
-      ]
-    },
-    {
-      "sha256": "5ece12736c6fb4683ed3bfd3ebd05801553e808854ce298d5f16203ce80c6454",
-      "count": 2,
-      "bytes": 1128,
-      "wastedBytes": 1128,
-      "paths": [
-        "assets/sprites/decompiled/DefineSprite_608_Ship_magnet/1.png",
-        "assets/sprites/magnet.png"
       ]
     }
   ],
@@ -604,56 +469,9 @@
     ]
   },
   "unreferencedCandidates": {
-    "count": 95,
-    "bytes": 8809061,
+    "count": 60,
+    "bytes": 1704867,
     "items": [
-      {
-        "path": "assets/sprites/fuelreserve.png",
-        "bytes": 3989070,
-        "ext": ".png",
-        "width": 864,
-        "height": 1152
-      },
-      {
-        "path": "assets/sprites/nabula1.png",
-        "bytes": 1146371,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/nabula4.png",
-        "bytes": 1064850,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/decor_-23832528864.png",
-        "bytes": 231583,
-        "ext": ".png",
-        "width": 540,
-        "height": 540
-      },
-      {
-        "path": "assets/sprites/Alpha_-70095416111.png",
-        "bytes": 229106,
-        "ext": ".png",
-        "width": 512,
-        "height": 512
-      },
-      {
-        "path": "assets/sprites/fonddujeu.webp",
-        "bytes": 140310,
-        "ext": ".webp"
-      },
-      {
-        "path": "assets/sprites/planet_676673457136.png",
-        "bytes": 88411,
-        "ext": ".png",
-        "width": 449,
-        "height": 450
-      },
       {
         "path": "assets/sprites/turrets/tesla/tier3/turret_base.png",
         "bytes": 87712,
@@ -688,13 +506,6 @@
         "ext": ".png",
         "width": 256,
         "height": 256
-      },
-      {
-        "path": "assets/sprites/blackHole_decor_413365654620.png",
-        "bytes": 79217,
-        "ext": ".png",
-        "width": 446,
-        "height": 250
       },
       {
         "path": "assets/sprites/turrets/railgun/effects/turret_charge.png",
@@ -772,17 +583,73 @@
         "height": 211
       },
       {
-        "path": "assets/sprites/decor_planet_banner_3_-91921443365.png",
-        "bytes": 46330,
+        "path": "assets/sprites/turrets/tesla/effects/turret_muzzle_flash.png",
+        "bytes": 44505,
         "ext": ".png",
-        "width": 400,
-        "height": 390
+        "width": 256,
+        "height": 256
+      },
+      {
+        "path": "assets/sprites/turrets/tesla/tier2/turret_cannon.png",
+        "bytes": 42300,
+        "ext": ".png",
+        "width": 512,
+        "height": 232
+      },
+      {
+        "path": "assets/sprites/turrets/scatter/effects/turret_muzzle_flash.png",
+        "bytes": 41408,
+        "ext": ".png",
+        "width": 256,
+        "height": 256
+      },
+      {
+        "path": "assets/sprites/turrets/railgun/effects/turret_muzzle_flash.png",
+        "bytes": 40769,
+        "ext": ".png",
+        "width": 256,
+        "height": 256
+      },
+      {
+        "path": "assets/sprites/turrets/railgun/tier2/turret_cannon.png",
+        "bytes": 36559,
+        "ext": ".png",
+        "width": 512,
+        "height": 293
+      },
+      {
+        "path": "assets/sprites/turrets/railgun/tier3/turret_cannon.png",
+        "bytes": 30787,
+        "ext": ".png",
+        "width": 512,
+        "height": 249
+      },
+      {
+        "path": "assets/sprites/turrets/tesla/effects/turret_projectile.png",
+        "bytes": 29664,
+        "ext": ".png",
+        "width": 320,
+        "height": 160
+      },
+      {
+        "path": "assets/sprites/turrets/railgun/tier1/turret_cannon.png",
+        "bytes": 28832,
+        "ext": ".png",
+        "width": 512,
+        "height": 215
+      },
+      {
+        "path": "assets/sprites/turrets/scatter/effects/turret_projectile.png",
+        "bytes": 23459,
+        "ext": ".png",
+        "width": 320,
+        "height": 160
       }
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 123990595,
-    "tools": 306775746,
+    "docs": 125608799,
+    "tools": 306818887,
     "build": 2796494842,
     "android": 1759635364,
     "apk-work": 163243675,

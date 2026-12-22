@@ -188,9 +188,11 @@ Catégories : **B** bloquant, **D** différence importante avec l'original,
 - **Licences et exports** : les 5 presets excluent `apk2-work/*`,
   `space-arena-assets/*`, `GalaxySiege3.exe`, etc. ; `tools/check_export_hygiene.py`
   contrôle les exclusions, inclusions, cibles et identité. Le dépôt distant
-  est public et `assets/` contient encore environ 2 862 fichiers commerciaux
-  embarqués : aucune version distribuable n'est prête, l'historique Git doit
-  être réécrit ou recréé après remplacement des assets.
+  est public ; au 22 décembre 2026, `assets/` contient encore 894 fichiers
+  hérités de GS3 (472 décompilés, 368 HD, 53 boutons HD + manifeste) et 13 JSON
+  `Data/` dérivés : aucune version distribuable n'est prête, l'historique Git
+  doit être réécrit ou recréé après remplacement des restes (voir
+  `docs/COMMERCIAL_READINESS.md`).
 - **Total** : 15 suites, **4 829 contrôles**, 0 échec. Limites : aucun test sur
   appareil Android réel, aucune écoute audio complète, aucune session humaine.
 

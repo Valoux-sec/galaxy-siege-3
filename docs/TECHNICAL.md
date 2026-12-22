@@ -14,7 +14,7 @@ project.godot
 Data/                         données extraites (12 JSON) + render_screens.json
 assets/
   audio/                      65 MP3
-  sprites/decompiled/         766 PNG
+  sprites/decompiled/         473 PNG (dont l'atlas de police Days One original)
   fonts/                      police Days One (OFL, accents)
 scenes/                       scènes Godot (jeu et menus)
 scripts/
@@ -226,25 +226,20 @@ et faisceau cyan/bleu), Riffle rouge-orangé (trame 0), ALIENGUN rouge
 (trame 0), Plasma vert (trame 5) et arme artisanale violette (trame 2). Le feu
 de bouche garde la même famille (trame 0 rouge-orangé, trame 1 bleu).
 
-Le démarrage normal lit la vidéo de chargement (`assets/video/loading.ogv`,
-convertie du `loading.mp4` fourni car Godot 4.7 ne lit que Theora/Ogg) pendant
-**2 secondes** (`LoadingScreen.LOADING_DURATION_SECONDS`), puis ouvre
-`main_menu` automatiquement, sans action utilisateur. Le nom du jeu
-« Galaxy Siege: Reborn » apparaît en fondu au milieu de l'écran (label TTF,
-alpha 0 → 1 entre 0,15 et 0,90 s) et le son de la vidéo s'éteint sur les
-0,25 dernières secondes. La durée de 2 s est la seule condition de sortie
-automatique : le signal `finished`, reçu trop tôt ou absent, ne bloque ni ne
-raccourcit l'écran. Un clic, un appui tactile, une touche, un bouton de joypad
-ou Retour permet seulement de passer plus tôt, après 0,35 s. Conversion
-reproductible :
-`ffmpeg -i S:/loading.mp4 -map 0:v:0 -map 0:a:0 -c:v libtheora -q:v 6 -c:a libvorbis -q:a 5 -ar 48000 assets/video/loading.ogv`,
-puis rééchantillonnage HD 1920 × 1080 depuis la copie 720p :
-`ffmpeg -i assets/video/loading.ogv -t 10 -vf "scale=1920:1080:flags=lanczos,unsharp=5:5:0.6:5:5:0.0" -c:v libtheora -q:v 8 -r 24 -c:a copy /tmp/loading_hd.ogv`,
-puis remplacer `assets/video/loading.ogv` par le fichier produit.
-Pendant la lecture, la scène `main_menu.tscn` est préchargée en arrière-plan
-de façon non bloquante ; si elle n'est pas prête au saut ou à la fin des 2 s,
-le routeur la charge normalement, sans attente supplémentaire. Le splash Godot
-est désactivé (`boot_splash/show_image=false`, presets Android
+Le démarrage normal affiche l'écran de chargement pendant **2 secondes**
+(`LoadingScreen.LOADING_DURATION_SECONDS`), puis ouvre `main_menu`
+automatiquement, sans action utilisateur. La vidéo `loading.ogv` a été
+**retirée le 21 décembre 2026** (licence non documentée) : le fond est uni
+(`#0b0618`), le lecteur vidéo existe toujours mais sans flux chargé, et le nom
+du jeu « Galaxy Siege: Reborn » apparaît en fondu au milieu de l'écran (label
+TTF, alpha 0 → 1 entre 0,15 et 0,90 s). La durée de 2 s est la seule condition
+de sortie automatique : le signal `finished`, absent ou reçu trop tôt, ne
+bloque ni ne raccourcit l'écran. Un clic, un appui tactile, une touche, un
+bouton de joypad ou Retour permet seulement de passer plus tôt, après 0,35 s.
+La scène `main_menu.tscn` est préchargée en arrière-plan de façon non
+bloquante pendant ces 2 s ; si elle n'est pas prête au saut ou à la fin des
+2 s, le routeur la charge normalement, sans attente supplémentaire. Le splash
+Godot est désactivé (`boot_splash/show_image=false`, presets Android
 `disable_godot_boot_splash=true`). `--loading`, `--hangar`, `--main-menu`,
 `--trophies`, `--winroom`, `--map`, `--shop`, `--settings`, `--details`,
 `--records`, `--game` et `--craft` permettent de cibler un écran.
@@ -385,20 +380,27 @@ qu'il soit dans un dépôt privé ou public. Les ressources extraites des APK
 commerciaux Galaxy Siege 3 et Galaxy Siege 2 (MyPlayYard) et de Space Arena
 (HeroCraft) restent la propriété de leurs ayants droit : aucune licence n'est
 accordée et aucune redistribution publique n'est autorisée. Le VFX Free Pack
-de CodeManu est sous CC0 1.0 Universal (domaine public) ; la police Days One
-est sous SIL Open Font License 1.1. Les notices complètes sont dans
-`THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la racine. Le dépôt
-distant `Valoux-sec/galaxy-siege-3` est **public** au 19 décembre 2026 :
-`assets/` contient encore environ 2 862 fichiers commerciaux embarqués et
-l'historique Git conserve `apk-work/`, `apk2-work/` et `space-arena-assets/`.
+de CodeManu et les 65 MP3 sont sous CC0 1.0 Universal (domaine public) ; la
+police Days One et l'atlas bitmap texture 16 (généré par
+`tools/build_original_font_atlas.py`) sont sous SIL Open Font License 1.1. Le
+code, les docs, l'icône, les planètes IA, les kits et les 141 sprites
+top-level sont propriété du projet (tous droits réservés). Les notices
+complètes sont dans `THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la
+racine. Le dépôt distant `Valoux-sec/galaxy-siege-3` est **public** : au
+22 décembre 2026, `assets/` (1 193 fichiers, 187,7 Mio) contient encore
+894 fichiers hérités de Galaxy Siege 3 (472 PNG décompilés, 368 PNG HD,
+53 PNG de boutons HD + manifeste) et `Data/` 13 JSON dérivés ; `apk-work/`,
+`apk2-work/`, `space-arena-assets/`, l'APK et les outils de dev ne sont plus
+suivis par Git (copies locales, `.gitignore`) mais restent dans l'historique.
 Les 5 presets incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
 `assets/fonts/OFL-DaysOne.txt`, et excluent `apk-work/*`, `apk2-work/*`,
 `space-arena-assets/*`, `docs/*`, `tools/*`, `android/*`, `build/*`,
 `galaxy-siege-3.apk`, `GalaxySiege3.exe`, `game.js`, `index.html` et
-`styles.css` ; `python tools/check_export_hygiene.py` contrôle ces règles et
-signale les ressources commerciales restantes. Aucune version distribuable
-100 % libre n'est prête : il faut remplacer les assets commerciaux et
-réécrire l'historique.
+`styles.css` ; `python tools/check_export_hygiene.py` contrôle ces règles,
+classe la provenance (originaux / licence établie / hérités) et `--strict`
+échoue tant qu'il reste un héritage. Aucune version distribuable 100 % propre
+n'est prête : il faut remplacer les 893 PNG restants, reformuler les `Data/`
+dérivés et réécrire l'historique (voir `docs/COMMERCIAL_READINESS.md`).
 
 ## 2. Systèmes de jeu
 

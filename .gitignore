@@ -145,3 +145,12 @@ Thumbs.db
 
 # Cache local des compétences (hors projet)
 /.skilldb/
+
+# Dossiers d'étude extraits d'APK commerciaux : copies locales hors dépôt.
+# Ils restent dans l'historique Git : réécriture ou nouveau dépôt requis.
+apk-work/
+apk2-work/
+space-arena-assets/
+galaxy-siege-3.apk
+tools/ffdec/
+tools/jadx/

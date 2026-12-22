@@ -1,20 +1,33 @@
-# Licence du dépôt
+# Licence du dépôt — Galaxy Siege: Reborn
 
-Ce dépôt (public ou privé) n'accorde aucune licence pour le code, la
-documentation ou les binaires de reconstruction, sauf accord écrit du
-propriétaire du dépôt. Tous droits réservés. La mise à disposition du code
-source ou de l'historique Git ne vaut pas autorisation de réutiliser ou de
-redistribuer les ressources tierces ou commerciales.
+Copyright (c) 2026 — Galaxy Siege: Reborn. **Tous droits réservés.**
 
-Les ressources originales de Galaxy Siege 3 et Galaxy Siege 2 (MyPlayYard),
-les ressources de Space Arena (HeroCraft) et les autres éléments tiers ne sont
-pas couverts par ce fichier de licence. Ils restent la propriété de leurs
-ayants droit et ne peuvent pas être redistribués sans autorisation. Voir
-`THIRD_PARTY_NOTICES.md`.
+Ce dépôt et le jeu Galaxy Siege: Reborn (code, scènes, scripts, outillage,
+documentation, données originales, créations graphiques et sonores propres)
+appartiennent à l'éditeur du dépôt. Aucune licence n'est accordée, sauf accord
+écrit préalable. Toute copie, modification, redistribution, location, vente ou
+exploitation commerciale sans autorisation écrite est interdite.
 
-Exceptions documentées :
+Le nom « Galaxy Siege: Reborn » est conservé à la demande du propriétaire.
+« Galaxy Siege » est le titre d'un jeu de MyPlayYard. Ce projet est
+indépendant et ne revendique aucune affiliation, approbation ou licence de
+marque. Vérifier la disponibilité de la marque avant toute exploitation
+commerciale (voir `docs/COMMERCIAL_READINESS.md`).
 
-- `VFX Free Pack/` et les feuilles dérivées `assets/sprites/vfx/` : CC0 1.0
-  Universal (domaine public), voir `licenses/CC0-1.0.txt` ;
-- police `assets/fonts/DaysOne-Regular.ttf` : SIL Open Font License 1.1,
-  voir `assets/fonts/OFL-DaysOne.txt` et `licenses/OFL-1.1-DaysOne.txt`.
+## Exceptions tierces (licences établies, compatibles avec un usage commercial)
+
+- `assets/audio/*` : 65 MP3 sous **CC0 1.0** (Kenney, OpenGameArt), voir
+  `THIRD_PARTY_NOTICES.md` et `licenses/CC0-1.0.txt` ;
+- `VFX Free Pack/` et les feuilles dérivées `assets/sprites/vfx/` : **CC0 1.0
+  Universal** (domaine public), voir `licenses/CC0-1.0.txt` ;
+- police `assets/fonts/DaysOne-Regular.ttf` et atlas de glyphes
+  `assets/sprites/decompiled/DefineSprite_181_Font_clip_title/1.png` :
+  **SIL Open Font License 1.1**, voir `assets/fonts/OFL-DaysOne.txt` et
+  `licenses/OFL-1.1-DaysOne.txt`.
+
+## Ressources en cours de remplacement
+
+Les ressources encore héritées de Galaxy Siege 3 (MyPlayYard) et de Space
+Arena (HeroCraft) ne sont pas couvertes par cette licence et ne peuvent pas
+être redistribuées sans autorisation écrite. Elles sont listées dans
+`THIRD_PARTY_NOTICES.md` et `ASSET_LICENSE_AUDIT.md`.

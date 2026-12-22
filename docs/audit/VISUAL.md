@@ -256,7 +256,7 @@ Seuils du rapport publié : `meanAbs ≤ 2,0` et `pctOver16 ≤ 0,2 %` sur
 l'image entière (`strict: true`). `pctOver16` est le pourcentage de pixels
 dont au moins un canal diffère de plus de 16/255.
 
-Rapport régénéré le 20 décembre 2026 à partir des instantanés
+Rapport régénéré le 22 décembre 2026 à partir des instantanés
 `docs/renders/screens/`. La référence `mainMenu` a été restaurée depuis l'état
 d'avant la refonte à coins vifs du menu principal (elle n'est plus une copie du
 rendu généré) et garde les anciens boutons rouges d'origine, le bouton
@@ -270,7 +270,7 @@ redessinés en panneaux sombres à coins vifs avec icônes vectorielles le
 écrans du 18 décembre 2026 (Scores, Boutique, Trophées, Menu, Réglages) sont
 reflétées dans les rendus et les écarts connus, ainsi que les planètes de fond
 `Space_p1/p2/p3` régénérées par IA le 20 décembre 2026 dans les décors SWF de
-carte, trophées, boutique, réglages, atelier et jeu. Les planètes de carte et de fiche (`Pic_mapStar`) sont régénérées par IA le 19 décembre 2026 (images originales inspirées de Space Arena, voir `docs/ART-INSPIRATION-APK.md`) : les écarts connus de `mapScene` et `details` sont mis à jour et leurs références gardent les anciennes planètes à plat. Les lueurs d'ambiance ajoutées le 19 décembre 2026 (couche `background_glow.gd` : halos très légers des huit fonds statiques `mainMenu`, `details`, `hangar`, `shop`, `settings`, `records`, `winroom` et `craft`) sont éteintes à l'instant 0 et leur horloge est gelée en mode rendu : les instantanés et les métriques ne changent pas. Les bords du terrain de jeu (`Tiles_s1..s4`) sont lissés par `tools/smooth_terrain_tiles.py` (contours organiques continus, coins arrondis, lobes fondus dans le bord) ; la référence `level1` garde les anciens bords à coins à 90°. Les châssis de modules (`base.png`, `baseniveau2.png` à `baseniveau10.png`, `basealien.png`) sont régénérés à coins vifs par `tools/build_module_bases.py` le 18 décembre 2026 (paliers bleu nuit/orange, acier/cyan, or) ; les références `hangar`, `shop` et `level1` gardent les anciens châssis. Le bouton `CONFIGS` ajouté dans l'espace libre du hangar le 19 décembre 2026 explique l'écart de `hangar` (4,147 / 6,095 %, sous 4,40 / 6,50 %) ; la référence garde cet espace vide. Les boutons `Exporter` et `Importer la sauvegarde` ajoutés dans les réglages le 19 décembre 2026 expliquent l'écart de `settings` (5,537 / 13,035 %, sous 5,60 / 13,50 %) ; la référence garde la rangée d'origine sans ces boutons. Les planètes de fond `Space_p1/p2/p3` régénérées par IA le 20 décembre 2026 relèvent les plafonds de `craft` (4,80 / 10,00 %) et `level1` (49,50 / 44,00 %). La carte du défi quotidien du portail `farm` n'est pas comparée (`farm` est rendu sans référence). L'atelier des modules aligne son châssis sur le niveau du vaisseau (niveau 1 dans les rendus) ; sa grille s'ajuste à la fenêtre pour montrer les 20 niveaux et les 20 types ensemble, et `modules/module-lab.png` (2000 × 1700) les rend tous à l'échelle 1:1. Le rendu force la
+carte, trophées, boutique, réglages, atelier et jeu. Les planètes de carte et de fiche (`Pic_mapStar`) sont régénérées par IA le 19 décembre 2026 (images originales inspirées de Space Arena, voir `docs/ART-INSPIRATION-APK.md`) : les écarts connus de `mapScene` et `details` sont mis à jour et leurs références gardent les anciennes planètes à plat. Les lueurs d'ambiance ajoutées le 19 décembre 2026 (couche `background_glow.gd` : halos très légers des huit fonds statiques `mainMenu`, `details`, `hangar`, `shop`, `settings`, `records`, `winroom` et `craft`) sont éteintes à l'instant 0 et leur horloge est gelée en mode rendu : les instantanés et les métriques ne changent pas. Les bords du terrain de jeu (`Tiles_s1..s4`) sont lissés par `tools/smooth_terrain_tiles.py` (contours organiques continus, coins arrondis, lobes fondus dans le bord) ; la référence `level1` garde les anciens bords à coins à 90°. Les châssis de modules (`base.png`, `baseniveau2.png` à `baseniveau10.png`, `basealien.png`) sont régénérés à coins vifs par `tools/build_module_bases.py` le 18 décembre 2026 (paliers bleu nuit/orange, acier/cyan, or) ; les références `hangar`, `shop` et `level1` gardent les anciens châssis. Le bouton `CONFIGS` ajouté dans l'espace libre du hangar le 19 décembre 2026 explique l'écart de `hangar` (4,147 / 6,095 %, sous 4,40 / 6,50 %) ; la référence garde cet espace vide. Les boutons `Exporter` et `Importer la sauvegarde` ajoutés dans les réglages le 19 décembre 2026 expliquent l'écart de `settings` (5,537 / 13,035 %, sous 5,60 / 13,50 %) ; la référence garde la rangée d'origine sans ces boutons. Les planètes de fond `Space_p1/p2/p3` régénérées par IA le 20 décembre 2026 relèvent les plafonds de `craft` (4,80 / 10,00 %) et `level1` (alors 49,50 / 44,00 %). Le 22 décembre 2026, les sprites remplacés (3 par IA : vaisseau `base.png`, fond de hangar, fond du menu ; 33 procéduraux : 3 ennemis, 10 nébuleuses, 20 tourelles) relèvent les plafonds de `hangar` (16,00 / 42,00 %), `mapScene` (52,00 / 99,00 %), `shop` (11,00 / 20,50 %), `level1` (90,00 / 99,00 %), `mainMenu` (48,50 / 88,00 %) et `details` (36,50 / 80,00 %) ; les références gardent les sprites du SWF. La carte du défi quotidien du portail `farm` n'est pas comparée (`farm` est rendu sans référence). L'atelier des modules aligne son châssis sur le niveau du vaisseau (niveau 1 dans les rendus) ; sa grille s'ajuste à la fenêtre pour montrer les 20 niveaux et les 20 types ensemble, et `modules/module-lab.png` (2000 × 1700) les rend tous à l'échelle 1:1. Le rendu force la
 langue anglaise par défaut et les réglages audio par défaut sans les persister
 (`_reset_preview_state` dans `screens_renderer.gd`), donc les images ne
 dépendent pas du profil local.
@@ -284,15 +284,15 @@ plafonds sont publiés dans le rapport (`knownDifferenceLimits`).
 
 | Scène (route) | Écart absolu moyen | Pixels > 16 | Canal max | Plafonds (moy. ; >16) | État |
 | --- | ---: | ---: | ---: | ---: | :---: |
-| hangar (hangar) | 4,146 | 6,095 % | 250 | 4,40 ; 6,50 % | ÉCART CONNU BORNÉ |
-| mapScene (map) | 17,158 | 89,183 % | 232 | 17,50 ; 90,00 % | ÉCART CONNU BORNÉ |
+| hangar (hangar) | 15,402 | 40,363 % | 250 | 16,00 ; 42,00 % | ÉCART CONNU BORNÉ |
+| mapScene (map) | 50,947 | 97,810 % | 236 | 52,00 ; 99,00 % | ÉCART CONNU BORNÉ |
 | trophyRoom (trophies) | 3,913 | 8,132 % | 255 | 4,20 ; 8,80 % | ÉCART CONNU BORNÉ |
-| shop (shop) | 9,860 | 17,524 % | 255 | 10,10 ; 18,20 % | ÉCART CONNU BORNÉ |
+| shop (shop) | 10,412 | 19,279 % | 255 | 11,00 ; 20,50 % | ÉCART CONNU BORNÉ |
 | settings (settings) | 5,537 | 13,035 % | 233 | 5,60 ; 13,50 % | ÉCART CONNU BORNÉ |
-| level1 (game) | 48,270 | 41,173 % | 247 | 49,50 ; 44,00 % | ÉCART CONNU BORNÉ |
-| mainMenu (main_menu) | 4,228 | 6,939 % | 251 | 4,60 ; 7,60 % | ÉCART CONNU BORNÉ |
+| level1 (game) | 88,543 | 98,317 % | 247 | 90,00 ; 99,00 % | ÉCART CONNU BORNÉ |
+| mainMenu (main_menu) | 47,433 | 86,200 % | 250 | 48,50 ; 88,00 % | ÉCART CONNU BORNÉ |
 | winroom (winroom) | 0,438 | 0,143 % | 219 | 0,60 ; 0,35 % | OK |
-| details (details) | 4,109 | 8,351 % | 238 | 4,40 ; 8,70 % | ÉCART CONNU BORNÉ |
+| details (details) | 35,370 | 78,140 % | 238 | 36,50 ; 80,00 % | ÉCART CONNU BORNÉ |
 | recordsRoom (records) | 12,096 | 11,148 % | 255 | 12,50 ; 11,50 % | ÉCART CONNU BORNÉ |
 | craft (craft) | 4,421 | 9,268 % | 246 | 4,80 ; 10,00 % | ÉCART CONNU BORNÉ |
 

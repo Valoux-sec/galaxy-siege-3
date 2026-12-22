@@ -52,7 +52,7 @@ absent/non conforme, **NV** non vérifiable.
 | F24 | Boutique et catégories | capture réelle, tests de prix/vente | **P** (premium non achetable) |
 | F25 | Réglages audio et retour | route, capture, 124 contrôles audio, `returnRoute` | **P** (boutons non cliqués manuellement) |
 | F26 | Audio : 65 MP3, musiques, effets, volumes | 124 contrôles, catalogue et associations AS3 | **P** (pas d'écoute intégrale) |
-| F27 | Graphismes, animations, effets | 11 comparaisons statiques, 766 PNG, captures | **P** (runtime non comparé image par image) |
+| F27 | Graphismes, animations, effets | 11 comparaisons statiques, 1 118 PNG, captures | **P** (runtime non comparé image par image) |
 | F28 | HUD de partie | captures jeu, contrôles de ressources graphiques | **P** |
 | F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, auto-scroll, étoiles, son 1 et notification, 685 contrôles écran | **P** (notification Android physique non testée) |
 | F30 | Achats intégrés, paquets de cristaux | volontairement absents | **NC** |

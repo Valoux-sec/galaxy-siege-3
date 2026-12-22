@@ -2,7 +2,7 @@
   "ok": true,
   "frozenFailures": [],
   "flamePulse": {
-    "changedPixels": 6019,
+    "changedPixels": 6104,
     "totalPixels": 393600,
     "bounds": [
       186,
@@ -88,12 +88,12 @@
     },
     {
       "name": "hangar-catalogue",
-      "modules": 17,
+      "modules": 20,
       "stored": 0,
       "valid": true,
       "portSize": 45,
       "totals": {
-        "modules": 17,
+        "modules": 20,
         "cabins": 4,
         "fuel": 5,
         "capacity": 6,
@@ -140,7 +140,7 @@
   ],
   "catalog": {
     "ok": true,
-    "types": 17,
+    "types": 20,
     "typeIds": [
       0,
       1,
@@ -158,10 +158,13 @@
       50,
       55,
       56,
-      57
+      57,
+      60,
+      61,
+      62
     ],
     "calculatedLevels": true,
-    "warning": "Niveau 1 certain. Niveaux 2-10 (et 11-20 pour les armes 10/15/30) calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
+    "warning": "Niveau 1 certain. Niveaux 2-20 (38 pour le module 50) calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
     "error": ""
   }
 }

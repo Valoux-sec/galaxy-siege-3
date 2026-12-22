@@ -261,7 +261,7 @@ Le HUD reprend les coordonnées de l'objet `UIpanel` :
 - retour : bouton à `(780, 447)` ;
 - carburant : l'original utilise `f_top` à `(801, 386)`, `f_bar` à
   `(801, 400)` et `f_cap` à `(804, 383)` ; le port remplace cette petite jauge
-  par le grand cadre fourni `fuelreserve.png` (image 180 × 240, centre
+  par le grand cadre fourni `fuelreserve.png` (image 180 × 240, centre ; fichier retiré le 22 décembre 2026 car non référencé, voir `docs/UNREFERENCED_TOP_LEVEL_SPRITES.md`)
   `728/250`, cadre visible environ 124 × 216), dont la fenêtre se remplit selon
   le carburant global du vaisseau ; sous 18 %, le remplissage rouge pulsé
   remplace le texte `FUEL` de l'ancienne jauge ;

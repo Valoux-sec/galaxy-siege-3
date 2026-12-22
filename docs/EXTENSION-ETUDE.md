@@ -317,9 +317,15 @@ ajouté dans cette passe ; une vérification sur appareil réel avec encoche res
   `space-arena-assets/*`, `apk-work/*`, `docs/*`, `tools/*`, `android/*`,
   `build/*`, les APK/EXE sources et les fichiers web ; `tools/check_export_hygiene.py`
   (option `--strict` pour la publication) vérifie inclusions, cibles, icônes et identité Android. Le dépôt distant est
-  public et `assets/` contient encore environ 2 862 fichiers commerciaux :
-  aucune version distribuable 100 % libre n'est prête, et l'historique Git
-  conserve les ressources (réécriture ou nouveau dépôt nécessaires).
+  public ; depuis le 22 décembre 2026, les dossiers d'étude et les outils ne
+  sont plus suivis par Git (copies locales), 37 sprites top-level non
+  référencés et 293 PNG décompilés jamais chargés sont supprimés, l'atlas de
+  police bitmap est régénéré depuis Days One (OFL) et `check_export_hygiene.py`
+  classe la provenance (226 originaux, 73 sous licence, 894 hérités GS3) ;
+  il reste 894 fichiers hérités dans `assets/` et 13 JSON `Data/` dérivés :
+  aucune version distribuable 100 % propre n'est prête, et l'historique Git
+  conserve les ressources (réécriture ou nouveau dépôt nécessaires). Voir
+  `docs/COMMERCIAL_READINESS.md`.
 - **Non implémenté dans cette passe** : refonte graphique complète des
   vaisseaux et décors, défis hebdomadaires, arbre technologique, objectifs
   secondaires, synchronisation cloud ; ces points restent étudiés sans être

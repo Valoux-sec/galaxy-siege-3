@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <item type="raw" name="debugger" format="string">res/raw/debugger.info</item>
-    <item type="raw" name="mms_cfg" format="string">res/raw/mms_cfg.png</item>
-    <item type="raw" name="ss_cfg" format="string">res/raw/ss_cfg.png</item>
-    <item type="raw" name="ss_sgn" format="string">res/raw/ss_sgn.png</item>
-</resources>

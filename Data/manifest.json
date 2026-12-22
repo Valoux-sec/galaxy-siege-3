@@ -61,8 +61,8 @@
   },
   "fonts": {
    "file": "fonts.json",
-       "bytes": 144,
-       "sha256": "9fe041aebc76ec9efef2da9ddc0cb86e47d297381f86682981ac675f781a0e25"
+   "bytes": 249,
+   "sha256": "85c3e2f574fb26969bcaeeedd29fabb0763e2ea182f6437568651c226e09adb1"
   },
   "texts": {
    "file": "texts.json",

@@ -1,11 +1,12 @@
 {
- "fonts": [
-  {
-   "id": 1,
-   "texture": 16,
-   "glyphs": 189,
-   "ttf": "179_Walibi0615.ttf",
-   "fontName": "Walibi0615"
-  }
- ]
+  "fonts": [
+    {
+      "id": 1,
+      "texture": 16,
+      "glyphs": 153,
+      "ttf": "DaysOne-Regular.ttf",
+      "fontName": "Days One",
+      "source": "Original (OFL 1.1), atlas généré par tools/build_original_font_atlas.py"
+    }
+  ]
 }

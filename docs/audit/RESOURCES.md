@@ -9,17 +9,19 @@ Version **0.10.0-step10**. Sources : `Data/*.json`, `assets/`, inventaire
 | --- | ---: | --- |
 | Fichiers JSON de données | 12 | chargés, 0 référence non résolue |
 | Textures déclarées | 205 | 202 avec sprite, 3 sans sprite |
-| Frames PNG de sprites | 766 | 766 fichiers dans les assets d'export |
+| Frames PNG de sprites | 1 118 | PNG dans `assets/` : 473 décompilés (dont atlas Days One), 368 HD hérités, 53 boutons HD, 141 top-level, kits, planètes, icônes, VFX |
 | Symboles | 289 | registre chargé |
 | Objets | 127 | registre chargé |
 | Animations utilisées | 156 | références résolues |
 | Sons / musiques MP3 | 65 | 18 musiques + 47 effets |
-| Polices TTF | 2 définitions, 1 d'exécution | `Data/fonts.json` ; la police d'exécution est `DaysOne-Regular.ttf` (OFL, accents français), `172_Days.ttf` reste copiée comme référence d'inventaire |
+| Polices TTF | 1 d'exécution + 1 atlas bitmap | `Data/fonts.json` : police d'exécution `DaysOne-Regular.ttf` (OFL, accents français) et atlas bitmap Days One original (153 glyphes, 1025 × 456) ; `172_Days.ttf` retirée le 21 décembre 2026 et atlas Walibi remplacé le 22 décembre 2026 |
 | Modules | 20 types | catalogue chargé |
 
-Les 766 PNG sont copiés vers `assets/sprites/decompiled/` par
-`tools/sync_export_assets.py` avant l'export ; l'APK présent (1er décembre 2026) contient **808
-fichiers `.ctex`** (sprites, icônes et ressources associées).
+Les 473 PNG décompilés (dont l'atlas Days One) sont versionnés dans
+`assets/sprites/decompiled/` ; l'APK de référence présent (1er décembre 2026)
+contient **808 fichiers `.ctex`** (sprites, icônes et ressources associées).
+Le détail courant des 1 193 fichiers de `assets/` (187,7 Mio) est dans
+`docs/APP-WEIGHT-REPORT.md` et `docs/COMMERCIAL_READINESS.md`.
 
 ## 2. Couverture graphique
 
@@ -36,12 +38,13 @@ fichiers `.ctex`** (sprites, icônes et ressources associées).
 
 ### 2.2 Frames hors registre de textures
 
-Le dossier extrait contient 766 PNG, dont **261 frames dans 205 dossiers de
-clips** qui ne sont référencés ni par `textures.json` ni par les `spriteDir`
-de `symbols.json`. Ils appartiennent à des MovieClips/animations internes non
-utilisés par les écrans actuels. Ils n'ont pas été supprimés : la consigne de
-conserver les ressources originales et le viewer statique justifient leur
-présence. Ils ne sont pas comptés comme textures de jeu validées.
+Le dossier extrait contient 766 PNG. Le 22 décembre 2026, **210 dossiers de
+clips (293 PNG)** qui ne sont référencés ni par `textures.json` ni par les
+`spriteDir` de `symbols.json` ni par un littéral `DefineSprite_*` du code ont
+été supprimés ; ils appartenaient à des MovieClips/animations internes jamais
+chargés. Il reste 473 PNG décompilés dans `assets/sprites/decompiled/` (428
+chargés par les registres ou littéraux, l'atlas Days One et 44 fichiers de
+dossiers encore référencés). Voir `docs/UNREFERENCED_TOP_LEVEL_SPRITES.md`.
 
 Deux autres avertissements de données sont connus :
 
@@ -127,21 +130,27 @@ Les IDs 39 et 62 restent les deux seuls non joués.
 - **Galaxy Siege 2** : décompilation de l'APK MyPlayYard (1.2.25) dans
   `apk2-work/` ; **tous droits réservés**, usage privé uniquement.
 - **Space Arena 3.35.0** : assets extraits de l'APK HeroCraft dans
-  `space-arena-assets/` ; **tous droits réservés**, étude/préservation/
+  `apk2-work/` et `space-arena-assets/` (copies locales non suivies depuis le
+  22 décembre 2026) ; **tous droits réservés**, étude/préservation/
   interopérabilité uniquement.
 - **Polices** : `DaysOne-Regular.ttf` sous SIL OFL 1.1
-  (`assets/fonts/OFL-DaysOne.txt`) ; `172_Days.ttf`, extraite de l'APK
-  Galaxy Siege 3, tous droits réservés.
+  (`assets/fonts/OFL-DaysOne.txt`) et atlas bitmap Days One original
+  (`DefineSprite_181_Font_clip_title/1.png`, texture 16, généré par
+  `tools/build_original_font_atlas.py`) ; `172_Days.ttf` et la police Walibi
+  sont retirées de `assets/`.
 
 Voir `THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la racine du dépôt.
-Le dépôt distant `Valoux-sec/galaxy-siege-3` est **public** au 19 décembre
-2026 : `assets/` contient encore environ 2 862 fichiers (surtout sprites,
-audio et polices extraits de Galaxy Siege 3) embarqués dans les builds, et
-l'historique Git conserve aussi `apk-work/` (14 211 fichiers suivis),
-`apk2-work/` (14 541) et `space-arena-assets/` (3 340). Aucune redistribution
+Le dépôt distant `Valoux-sec/galaxy-siege-3` est **public** : `assets/` contient
+encore 894 fichiers hérités de Galaxy Siege 3 (472 PNG décompilés, 368 PNG HD,
+53 PNG de boutons HD + `hd_buttons/manifest.json`) sur 1 193 fichiers
+(187,7 Mio), et `Data/` 13 JSON dérivés. L'historique Git conserve aussi
+`apk-work/`, `apk2-work/` et `space-arena-assets/`, retirés du suivi de l'index
+le 22 décembre 2026 (copies locales, `.gitignore`). Aucune redistribution
 n'est autorisée sans accord écrit des ayants droit. Les 5 presets d'export
 excluent `apk-work/*`, `apk2-work/*`, `space-arena-assets/*`, `docs/*`,
 `tools/*`, `android/*`, `build/*`, les APK/EXE sources et les fichiers web ;
-`tools/check_export_hygiene.py` le vérifie. Préparer une version distribuable
-exige de remplacer toutes les ressources commerciales de `assets/` et des
-`Data/` dérivés, puis de repartir d'un historique Git propre.
+`tools/check_export_hygiene.py` le vérifie et classe la provenance
+(`--strict` échoue tant qu'il reste un héritage). Préparer une version
+distribuable exige de remplacer les 893 PNG restants, de reformuler les `Data/`
+dérivés, puis de repartir d'un historique Git propre (voir
+`docs/COMMERCIAL_READINESS.md`).
