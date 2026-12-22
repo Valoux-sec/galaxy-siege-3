@@ -377,7 +377,7 @@ scripts/viewer/
 scenes/
   generator_lab.tscn     route `generators`
 Data/
-  generator_parts.json   métadonnées dérivées (ne remplace aucun JSON d'origine)
+  generator_parts.json   métadonnées d'ancrage (schéma projet reborn.generator-parts/1)
 tools/
   build_generator_assets.py   extraction FFDec + origines
   make_generator_contacts.py  planches de contrôle

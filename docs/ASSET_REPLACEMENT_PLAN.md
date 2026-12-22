@@ -1,7 +1,7 @@
 # Galaxy Siege: Reborn — Plan de remplacement des assets commerciaux
 
 Date : 21 décembre 2026. Mise à jour : 22 décembre 2026. Complément de `ASSET_LICENSE_AUDIT.md`.
-Objectif : remplacer les ressources héritées de `assets/` (sprites, police bitmap) et les `Data/` dérivés par des créations originales ou sous licence établie, sans casser le jeu. État au 22 décembre 2026 : sur 1 193 fichiers dans `assets/`, il reste 894 fichiers hérités de GS3 (472 PNG décompilés, 368 PNG HD, 53 PNG de boutons HD + `hd_buttons/manifest.json`) et 13 JSON `Data/` dérivés.
+Objectif : remplacer les ressources héritées de `assets/` (sprites, police bitmap) par des créations originales ou sous licence établie, sans casser le jeu. État au 22 décembre 2026 : sur 1 193 fichiers dans `assets/`, il reste 876 fichiers hérités de GS3 (463 PNG décompilés, 359 PNG HD, 53 PNG de boutons HD + `hd_buttons/manifest.json`) ; 244 fichiers sont originaux et 73 sous licence établie. Les 13 JSON `Data/` ont été reformulés dans le schéma projet (`reborn.*`) et ne sont plus listés comme dérivés.
 
 ## 1. État actuel
 
@@ -13,16 +13,19 @@ Objectif : remplacer les ressources héritées de `assets/` (sprites, police bit
 | Police Days One | 1 | OFL 1.1 | `assets/fonts/DaysOne-Regular.ttf` |
 | Icône Reborn | 5 | Originale (IA) | `assets/icons/` |
 | Planètes de carte/fiche | 7 | Originale (IA) | `assets/sprites/hd/DefineSprite_568_Pic_mapStar/` |
-| Planètes de fond | 3 | Originale (IA) | `docs/art-sources/space_p1..p3.jpg` |
+| Planètes de fond | 6 (3 HD + 3 replis 1x) | Originale (IA, `docs/art-sources/space_p1..p3.jpg` ; replis Lanczos par `tools/build_background_planets.py`) | `assets/sprites/hd/` et `assets/sprites/decompiled/DefineSprite_630_Space_p1`, `_632_`, `_634_` |
+| Tuiles de terrain `Tiles_s1..s4` | 8 (4 HD + 4 décompilés) | Originale (`tools/build_original_world_art.py`, 22 décembre 2026) | `DefineSprite_655_Tiles_s1`, `_684_Tiles_s2`, `_706_Tiles_s3`, `_724_Tiles_s4` |
+| Décors d'étoiles `Space_StarB_pic`, `Space_StarF_pic` | 4 (2 HD + 2 décompilés) | Originale (`tools/build_original_world_art.py`, 22 décembre 2026) | `DefineSprite_626_Space_StarB_pic`, `DefineSprite_628_Space_StarF_pic` |
 | Kits tourelles 60/61/62 | ~30 | Originale (IA Gemini + `tools/build_turret_kit.py`, 20 décembre 2026) | `assets/sprites/railgun_*.png`, `scatter_*.png`, `tesla_*.png` |
 | Coque alien, module détruit, cabine | 3 | Originale (art fourni, hors APK) | `basealien.png`, `dead.png`, `cockpit.png` |
 | Châssis de modules | 9 | Originale (`tools/build_module_bases.py`, 18 décembre 2026) | `baseniveau2.png` à `baseniveau10.png` |
 | Boucliers et protoboucliers | 20 | Originale (art fourni) | `shield1..10.png`, `protoshield1..10.png` |
 | Réservoirs | 10 | Originale (art fourni) | `fuellevel1..10.png` (`fuelreserve.png`, non référencé, retiré le 22 décembre 2026) |
-| Pince, fil, drones et flamme GRABBER | 6 | Originale (art fourni + drones HD) | `grabberferme.png`, `grabberouvert.png`, `filgrabber.png`, `grabber2.png`, `grabber3.png`, `grabber_flamme.png` |
+| Pince et fil GRABBER | 3 | Originale (art fourni) | `grabberferme.png`, `grabberouvert.png`, `filgrabber.png` |
+| Drones et flamme GRABBER | 3 | Ajoutés le 20 décembre 2026 (`7a4be3af`), origine non établie par le dépôt | `grabber2.png`, `grabber3.png`, `grabber_flamme.png` |
 | Aimants 4-10 | 7 | Originale (art fourni) | `magnet4.png` à `magnet10.png` |
 | Kit lance-roquettes | 41 | Originale (`tools/build_rocket_launcher_kit.py`, 21 décembre 2026) | `roquette_base.png`, `roquette_base2..20.png`, `roquette_niveau1..20.png`, `roquette_flamme.png` |
-| Audio (65 MP3) | 65 | CC0 (Kenney, OpenGameArt) | `assets/audio/` (Phase 1, 21 décembre 2026) |
+| Audio (65 MP3) | 65 | CC0 (Kenney *Sci-Fi Sounds*, 7 pages OpenGameArt) ; mapping dans `docs/art-sources/README.md` | `assets/audio/` (Phase 1, 21 décembre 2026) |
 | Sprites Phase 2 (IA) | 3 | Originale (IA, 21 décembre 2026) | `base.png`, `backgroundhangar.png`, `fonddujeu.png` |
 | Sprites Phase 2 (procédural) | 33 | Originale (`tools/build_original_sprites.py`) | 3 ennemis, 10 nébuleuses, 20 tourelles (22 décembre 2026) |
 | Atlas de police bitmap (texture 16) | 1 | Originale (Days One OFL 1.1, `tools/build_original_font_atlas.py`, 22 décembre 2026) | `assets/sprites/decompiled/DefineSprite_181_Font_clip_title/1.png` |
@@ -36,14 +39,14 @@ Objectif : remplacer les ressources héritées de `assets/` (sprites, police bit
 | --- | --- | --- | --- |
 | Audio (MP3) | 0 | Remplacés (65 CC0) | — |
 | Sprites top-level restants | 0 | Tous originaux ou art fourni (141 PNG) | — |
-| Sprites décompilés | 472 PNG hérités (+ 1 atlas Days One original) | GS3 (FFDec) | Moyenne (rendu de scènes) |
-| Sprites HD | 368 PNG hérités (+ 7 planètes IA, 2 fonds WebP IA) | GS3 (FFDec upscaled) | Moyenne (rendu HD) |
+| Sprites décompilés | 463 PNG hérités (419 chargés + 44 dans dossiers conservés ; + 10 originaux : atlas Days One, 4 tuiles, 2 décors d'étoiles, 3 replis 1x de planètes) | GS3 (FFDec) | Moyenne (rendu de scènes) |
+| Sprites HD | 359 PNG hérités (+ 16 originaux : 4 tuiles, 2 décors d'étoiles, 3 planètes de fond, 7 planètes `Pic_mapStar` ; 2 fonds WebP IA et 2 manifestes) | GS3 (FFDec upscaled) | Moyenne (rendu HD) |
 | Boutons HD | 53 PNG hérités (+ `hd_buttons/manifest.json`) | GS3 (FFDec upscaled) | Moyenne (UI) |
 | Nébuleuses | 0 | Remplacées (10) | — |
 | Police bitmap Walibi | 0 (remplacée par l'atlas Days One) | — | Fait le 22 décembre 2026 |
-| Données `Data/` dérivées | 13 JSON | GS3 | Moyenne (reformulation) |
+| Données `Data/` dérivées | 0 (13 JSON reformulés le 22 décembre 2026) | — | Fait |
 
-Total non conforme : **893 PNG hérités + 13 JSON `Data/` dérivés = 906 fichiers** (sur 1 193 fichiers dans `assets/`, 187,7 Mio : 226 originaux, 73 sous licence établie, 894 hérités). L'art fourni et les kits projet, déjà conformes, restent comptés dans le volume total mais ne demandent aucune action.
+Total non conforme : **875 PNG hérités** (sur 1 193 fichiers dans `assets/`, 187,4 Mio / 196 552 976 octets : 244 originaux, 73 sous licence établie, 876 fichiers hérités dont `hd_buttons/manifest.json`). Les 13 JSON `Data/` ne sont plus un blocage. L'art fourni et les kits projet, déjà conformes, restent comptés dans le volume total mais ne demandent aucune action.
 
 ## 2. Stratégie de remplacement par catégorie
 
@@ -89,7 +92,7 @@ Total non conforme : **893 PNG hérités + 13 JSON `Data/` dérivés = 906 fichi
 | Effets (explosions, impacts) | ~8 | Générer des effets visuels |
 | Neutrons/décor | ~50 | Générer des éléments de décor |
 
-**Déjà conformes, hors périmètre (vérifié le 22 décembre 2026)** : la coque alien, le module détruit, la cabine, les roquettes et boîtiers (`roquette_*`), la flamme de roquette, les réservoirs, les boucliers et protoboucliers, la pince, le fil, les drones et la flamme GRABBER, les aimants 4-10 et les châssis `baseniveau2..10` sont des créations du projet (art fourni au projet ou outils `build_module_bases.py`, `build_rocket_launcher_kit.py`, `build_turret_kit.py`). Ils ne viennent pas de l'APK. Le lot « aimants 4-10, pince, drones, boîtiers et flamme de roquette » n'a donc pas été régénéré : l'écraser par des sprites procéduraux ferait perdre l'art HD existant sans gain juridique.
+**Déjà conformes, hors périmètre (vérifié le 22 décembre 2026)** : la coque alien, le module détruit, la cabine, les roquettes et boîtiers (`roquette_*`), la flamme de roquette, les réservoirs, les boucliers et protoboucliers, la pince, le fil, les aimants 4-10 et les châssis `baseniveau2..10` sont des créations du projet (art fourni au projet ou outils `build_module_bases.py`, `build_rocket_launcher_kit.py`, `build_turret_kit.py` ; preuves dans `docs/art-sources/README.md`). Les drones HD `grabber2.png`, `grabber3.png` et `grabber_flamme.png` (commit `7a4be3af`, 20 décembre 2026) sont hors du lot fourni : leur origine n'est pas établie par le dépôt. Les pièces d'art fourni et les kits du projet ne sont pas les versions extraites de l'APK ; l'origine des drones HD reste à confirmer. Le lot « aimants 4-10, pince, boîtiers et flamme de roquette » n'a donc pas été régénéré : l'écraser par des sprites procéduraux ferait perdre l'art HD existant sans gain juridique.
 
 **Étapes** :
 1. Identifier les sprites les plus visibles (vaisseau, ennemis, fonds)
@@ -104,10 +107,29 @@ Total non conforme : **893 PNG hérités + 13 JSON `Data/` dérivés = 906 fichi
 
 - **IA (3)** : `base.png`, `backgroundhangar.png`, `fonddujeu.png`.
 - **Procédural (33)** : `enemy_s.png`, `enemy_m.png`, `enemy_b.png` ; `nebula2.png`, `nebula3.png`, `nebula5.png` à `nebula9.png` ; `Nebula Blue.png`, `Nebula Red.png`, `Nebula Aqua-Pink.png` ; `riffle1.png` à `riffle5.png`, `newmodelelaserniveau1hd.png`, `laserniveau2.png` à `laserniveau5.png`, `laser6.png` à `laser10.png`, `aliengun1.png` à `aliengun5.png`.
-- **Vérifié le 22 décembre 2026 (aucun nouveau tirage)** : les aimants 4-10, la pince (`grabberferme`, `grabberouvert`), le fil (`filgrabber`), les drones (`grabber2`, `grabber3`), leur flamme (`grabber_flamme`), les boîtiers et roquettes (`roquette_base*`, `roquette_niveau*`) et la flamme de roquette (`roquette_flamme`) sont déjà des créations originales du projet. Tous les sprites référencés par le hangar sont donc soit remplacés par la Phase 2, soit d'origine projet.
+- **Vérifié le 22 décembre 2026 (aucun nouveau tirage)** : les aimants 4-10, la pince (`grabberferme`, `grabberouvert`), le fil (`filgrabber`), les boîtiers et roquettes (`roquette_base*`, `roquette_niveau*`) et la flamme de roquette (`roquette_flamme`) sont déjà des créations originales du projet (art fourni, preuves dans `docs/art-sources/README.md`). Les drones HD `grabber2`, `grabber3` et leur flamme `grabber_flamme` (commit `7a4be3af`, 20 décembre 2026) restent dans le projet mais leur origine n'est pas établie par le dépôt. Tous les sprites référencés par le hangar sont donc soit remplacés par la Phase 2, soit présents dans le projet.
 - **Contrôles** : gabarit des tourelles conservé (largeur visible 60 px, bouche ≈ 46 px, arrière ≈ -14 px, pivot centré ; `--verify-game` : 1 189 contrôles, 0 échec), tailles des ennemis et des nébuleuses inchangées, nébuleuses sans raccord visible (écart de bordure égal à l'écart interne), rapport de poids régénéré.
 
-### 2.3 Sprites décompilés/HD (~1 700 fichiers) — Deux options
+#### 2.2.2 Tuiles et décors spatiaux (Phase 5, 22 décembre 2026)
+
+- **Remplacés (15 PNG)** : les 4 atlas de terrain `Tiles_s1..s4` en HD et en
+  décompilé (8 PNG) et les 2 décors `Space_StarB_pic`/`Space_StarF_pic` en HD
+  et en décompilé (4 PNG) par `tools/build_original_world_art.py` (masques
+  d'autotile analytiques, motifs périodiques, étoiles sur fond bleu pur,
+  frondaisons sans couture, graines fixes) ; les 3 replis 1x des planètes
+  `Space_p1..p3` par réduction Lanczos de leurs images HD IA
+  (`tools/build_background_planets.py`).
+- **Reclassés (3 PNG)** : les planètes HD `Space_p1..p3`, déjà générées par IA
+  le 20 décembre 2026, passent dans la liste blanche de
+  `tools/check_export_hygiene.py`.
+- **Contrôles** : `--verify-screens` (685 contrôles, 0 échec), `--verify-game`
+  (1 189 contrôles, 0 échec), comparaison visuelle 11/11 OK après ajustement
+  des plafonds des écrans affectés, rendus de jeu régénérés (36 captures,
+  référence mise à jour, `golden-report.json` OK), compteurs 244 originaux /
+  73 licence / 876 hérités. Captures avant/après et montages :
+  `docs/renders/replacement/`.
+
+### 2.3 Sprites décompilés/HD (875 PNG hérités restants) — Deux options
 
 **Option A : Permission écrite** (recommandé, le plus rapide)
 
@@ -146,42 +168,27 @@ atlas non utilisé) est supprimé. Aucun pixel Walibi ne reste dans `assets/`.
 Pour régénérer : `python tools/build_original_font_atlas.py`, puis
 `--headless --import`.
 
-## 3. Données JSON dérivées de Galaxy Siege 3
+## 3. Données JSON — reformulées le 22 décembre 2026
 
-Les fichiers sous `Data/` (scenes.json, objects.json, sounds.json, fonts.json, manifest.json, etc.) sont dérivés de l'analyse de Galaxy Siege 3. Ils contiennent de l'expression protégée du jeu original : noms de symboles, structure de données, métadonnées extraites, paramètres de gameplay et références à des assets commerciaux. Ces fichiers doivent être revus ou reformulés, pas seulement les assets binaires.
+Les 13 fichiers `Data/` autrefois dérivés de l'analyse de Galaxy Siege 3
+(scenes, objects, textures, sounds, texts, modules, enemies, levels,
+ship_modules, generator_parts, symbols, class_registry, manifest) ont été
+reformulés par `tools/reformulate_data.py`, script déterministe et idempotent :
+schémas `reborn.*`, classes et objets renommés, identifiants de symboles et de
+sons remplacés par des noms projet, métadonnées d'extraction retirées
+(`classId`, timelines, gestionnaires d'origine, clés de sauvegarde d'origine,
+noms de classes AS3, anciens noms d'objets dans `attrs.name`/`effectName`). Les
+valeurs de jeu, les 146 chaînes EN/RU de `Data/texts.json` et les chemins
+d'assets existants sont conservés ; les noms de dossiers d'assets restent ceux
+de `assets/` tant que les images ne sont pas remplacées. `LEGACY_DATA` dans
+`tools/check_export_hygiene.py` est vide (**0 fichier `Data/` dérivé**) et
+`tools/convert_apk.py` refuse de réécrire `Data/`. `Data/fonts.json` reste le
+fichier Days One (OFL 1.1) déjà réécrit ; les 4 ajouts Reborn (`texts_fr.json`,
+`ui_texts.json`, `ux_texts.json`, `render_screens.json`) restent hors liste.
 
-### 3.1 Fichiers concernés
-
-| Fichier | Contenu protégé | Risque |
-| --- | --- | --- |
-| `Data/scenes.json` | Structure de scènes, noms de symboles FFDec, positions et animations | Élevé |
-| `Data/objects.json` | Catalogue d'objets, statistiques, références d'assets | Élevé |
-| `Data/sounds.json` | Mapping des 65 sons, noms originaux, tailles | Moyen |
-| `Data/fonts.json` | **Réécrit le 22 décembre 2026** : ne référence plus que la police Days One (OFL) et son atlas original ; ne figure plus dans `LEGACY_DATA` (13 fichiers restants) | Faible |
-| `Data/manifest.json` | Liste des assets, chemins, métadonnées | Élevé |
-| `Data/modules.json` | Données de modules, statistiques, équilibrage | Moyen |
-| `Data/enemies.json` | Données d'ennemis, statistiques, comportements | Moyen |
-| `Data/levels.json` | Données de niveaux, paramètres | Moyen |
-
-### 3.2 Actions requises
-
-1. **Audit de chaque fichier JSON** : identifier les données qui reproduisent l'expression protégée du jeu original (noms de symboles, structure, paramètres)
-2. **Reformulation** : réécrire les données avec des noms génériques et une structure originale, sans copier les métadonnées extraites
-3. **Vérification** : s'assurer que les tests de comptage (`check_counters.py`) et de rendu passent après reformulation
-4. **Documentation** : mettre à jour `ASSET_LICENSE_AUDIT.md` pour noter le statut des fichiers Data/
-
-### 3.3 Effort et risques
-
-- **Effort** : 2-4 jours (audit + reformulation de tous les fichiers Data/)
-- **Risque** : Élevé — les fichiers Data/ sont référencés par le code du jeu ; toute modification incorrecte peut casser le rendu ou l'équilibrage
-- **Mitigation** : reformuler un fichier à la fois, tester après chaque modification, garder des sauvegardes
-
-### 3.4 Ordre recommandé
-
-1. Commencer par `Data/sounds.json` (déjà partiellement traité en Phase 1)
-2. Puis `Data/fonts.json` (Phase 4)
-3. Puis `Data/scenes.json` et `Data/objects.json` (Phase 5)
-4. Enfin `Data/manifest.json`, `Data/modules.json`, `Data/enemies.json`, `Data/levels.json`
+Vérifications : `--verify-data` (12 fichiers, 0 référence non résolue),
+`--verify-screens` (685 contrôles), `--verify-game` (1 189 contrôles),
+comparaison visuelle 11/11 et `tools/check_docs.py`.
 
 ## 4. Plan par phases
 
@@ -227,12 +234,9 @@ Les fichiers sous `Data/` (scenes.json, objects.json, sounds.json, fonts.json, m
 - **Test** : `check_export_hygiene.py`, `check_docs.py`
 - **Risque** : Moyen (perte d'historique)
 
-### Phase 7 : Reformulation des fichiers Data/ JSON (priorité haute)
-- **Effort** : 2-4 jours
-- **Fichiers** : 8 fichiers JSON (scenes, objects, sounds, fonts, manifest, modules, enemies, levels)
-- **Stratégie** : Audit + reformulation avec noms génériques et structure originale
-- **Test** : `check_counters.py`, `--verify-screens`, `--render-screens`, `--render-hangar`
-- **Risque** : Élevé (les fichiers sont référencés par le code du jeu)
+### Phase 7 : Reformulation des fichiers Data/ JSON — terminée le 22 décembre 2026
+- **Fichiers** : 13 JSON reformulés par `tools/reformulate_data.py` (schéma projet `reborn.*`, 0 dérivé listé)
+- **Test** : `--verify-data`, `--verify-screens` (685), `--verify-game` (1 189), `check_docs.py`, `check_counters.py` — OK
 
 ## 5. Ce qui peut être fait par IA
 
@@ -266,10 +270,10 @@ Les fichiers sous `Data/` (scenes.json, objects.json, sounds.json, fonts.json, m
 
 | Asset | Ayant droit | Action |
 | --- | --- | --- |
-| Sprites décompilés (472 PNG) | MyPlayYard | Remplacer, ou demander autorisation écrite |
-| Sprites HD (368 PNG) | MyPlayYard | Inclus dans la demande ci-dessus |
+| Sprites décompilés (463 PNG) | MyPlayYard | Remplacer, ou demander autorisation écrite |
+| Sprites HD (359 PNG) | MyPlayYard | Inclus dans la demande ci-dessus |
 | Boutons HD (53 PNG + manifeste) | MyPlayYard | Inclus dans la demande ci-dessus |
-| Données `Data/` dérivées (13 JSON) | MyPlayYard | Reformuler (étape 6) |
+| Données `Data/` dérivées | MyPlayYard | **Ne plus concerner** : 13 JSON reformulés le 22 décembre 2026 (0 dérivé listé) |
 | Police Walibi | MyPlayYard | **Retirée le 22 décembre 2026** (atlas Days One OFL) |
 
 **Modèle de demande** :
@@ -322,12 +326,12 @@ Après chaque phase :
 | 2. Sprites top-level | 3-5 jours | ~178 | IA |
 | 3. Nébuleuses | 1 jour | ~12 | IA |
 | 4. Police bitmap | fait | 1 | Atlas Days One OFL |
-| 5. Sprites décompilés / HD / boutons | 1 jour (permission) ou 5-10 jours (reconstruction) | 893 PNG | Permission ou IA |
+| 5. Sprites décompilés / HD / boutons | 1 jour (permission) ou 5-10 jours (reconstruction) | 875 PNG | Permission ou IA |
 | 6. Nettoyage Git | 1 jour | — | — |
-| 7. Fichiers Data/ JSON | 2-4 jours | 13 | Reformulation |
-| **Total restant** | **4-11 jours (hors permission)** | **906 fichiers** | — |
+| 7. Fichiers Data/ JSON | fait le 22 décembre 2026 | 13 | Reformulation (0 dérivé) |
+| **Total restant** | **4-11 jours (hors permission)** | **875 PNG** | — |
 
-Progression au 22 décembre 2026 : Phase 1 terminée (65 MP3 CC0) ; Phase 2 : 36 sprites remplacés (3 IA + 33 procéduraux), 10 nébuleuses et 20 tourelles référencées couvertes ; 37 sprites top-level non référencés supprimés et 210 dossiers décompilés jamais chargés (293 PNG) retirés ; Phase 4 terminée (atlas de police bitmap régénéré depuis Days One, OFL 1.1). **Il ne reste aucun sprite top-level hérité** : les 141 PNG top-level sont tous originaux ou d'art fourni au projet. Blocages restants : 472 PNG décompilés, 368 PNG HD, 53 PNG de boutons HD (+ `hd_buttons/manifest.json`) et les 13 JSON `Data/` dérivés ; l'historique Git contient encore les assets et dossiers d'étude. Voir `docs/COMMERCIAL_READINESS.md`.
+Progression au 22 décembre 2026 : Phase 1 terminée (65 MP3 CC0) ; Phase 2 : 36 sprites remplacés (3 IA + 33 procéduraux), 10 nébuleuses et 20 tourelles référencées couvertes ; 37 sprites top-level non référencés supprimés et 210 dossiers décompilés jamais chargés (293 PNG) retirés ; Phase 4 terminée (atlas de police bitmap régénéré depuis Days One, OFL 1.1) ; Phase 5 amorcée : tuiles `Tiles_s1..s4`, décors `Space_StarB_pic`/`Space_StarF_pic` et replis 1x des planètes `Space_p1..p3` remplacés (15 PNG) et 3 planètes HD reclassées (voir §2.2.2). **Il ne reste aucun sprite top-level hérité** : les 141 PNG top-level sont tous originaux ou d'art fourni au projet. Phase 7 terminée : les 13 JSON `Data/` sont reformulés dans le schéma projet (0 dérivé listé). Blocages restants : 463 PNG décompilés, 359 PNG HD, 53 PNG de boutons HD (+ `hd_buttons/manifest.json`), soit 875 PNG hérités ; l'historique Git contient encore les assets et dossiers d'étude. Voir `docs/COMMERCIAL_READINESS.md`.
 
 ## 11. Risques et mitigations
 

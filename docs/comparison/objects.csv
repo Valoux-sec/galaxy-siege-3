@@ -1,128 +1,128 @@
 objet,categorie,statut,equivalent_godot,note
-EDITOR:clipboard,Éditeur,hors périmètre,aucun,"Objet d'édition Flash, pas du contenu jouable."
-Player,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-UIpanel,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-alertPointerR,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-alien_B,Ennemis,porté,EnemySystem / EnemyRenderer,Ennemi ou membre rendu avec les textures d'origine.
-alien_L,Ennemis,porté,EnemySystem / EnemyRenderer,Ennemi ou membre rendu avec les textures d'origine.
-alien_M,Ennemis,porté,EnemySystem / EnemyRenderer,Ennemi ou membre rendu avec les textures d'origine.
-alien_d,Ennemis,porté,EnemySystem / EnemyRenderer,Ennemi ou membre rendu avec les textures d'origine.
-alien_spy,Ennemis,porté,EnemySystem / EnemyRenderer,Ennemi ou membre rendu avec les textures d'origine.
-animB,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
-animBr,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
-animG,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
-animGr,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
-animR,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
-animRr,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
-aust_btn,UI/tutoriel,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
-aust_dialog,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
-beamM,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-bigAlien,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-bubble,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
-bullet,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-bulletB,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-circle,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-coin,Effets/combat,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
-contBtn,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-crystalShop,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-defaultFader,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-dieModule,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-eff_e,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-eff_healWave,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-eff_hide,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-eff_hideWave,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-eff_showWave,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-enemyBody,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-enemyHand_1,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-enemyHand_2,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-enemyHand_3,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-enemyHand_4,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-engine,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-enginer_btn,UI/tutoriel,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
-enginer_dialog,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
-exp_a_b,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-exp_a_s,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-exp_fire,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-exp_module,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-exp_s,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-flyText,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-groundD,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-lair_,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_b,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_c,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_e,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_h,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_el,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_el2,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_el3,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_el4,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_el5,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_er,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_er2,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_er3,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_er4,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_er5,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_p,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_p2,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_p3,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_p4,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_p5,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_i_t,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_link,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-lair_s,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-mapItem,Carte,porté,MapOverlay / MapModel,"Étoile, verrou, lien ou élément de carte."
-map_hl,Carte,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-map_link,Carte,porté,MapOverlay / MapModel,"Étoile, verrou, lien ou élément de carte."
-map_lock,Carte,porté,MapOverlay / MapModel,"Étoile, verrou, lien ou élément de carte."
-map_star,Carte,porté,MapOverlay / MapModel,"Étoile, verrou, lien ou élément de carte."
-mod_btnlvl2,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
-mod_btnlvl3,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
-mod_call,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
-mod_heal,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
-mod_nuke,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
-motherBase,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
-notify,UI/tutoriel,partiel,TrophyOverlay / Notify,"Notification animée de trophée livrée (auto-scroll, étoiles, son 1) ; popup Android système non testé."
-nuclear,Boss,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-nuclear2,Boss,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-particleG,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-pauseLabel,UI/tutoriel,absent,aucun,Pas de menu de pause original ; retour direct au hangar ; pause minimale custom (PAUSE / CONTINUE / BACK) affichée après mise en arrière-plan.
-pointer_bad,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-pointer_good,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-port_a,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-port_l,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-recordLine,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
-res_B,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-res_C,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-res_G,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-res_R,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-res_aust,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-res_cont,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-res_enginer,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-res_f,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-rocket,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-rocketHolder,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-scoresUI,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
-scream,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-shield_f,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
-shipLink,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-shopGroup,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-shopItem,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-shopItemHelp,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-shopItemNew,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-splash,Effets/combat,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
-splashFader,Effets/combat,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
-star,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-supportShip_1,Modules,porté,NuclearBlast / RepairWave / SupportWing,Module ou vaisseau support fonctionnel ; art et effets d'origine.
-supportShip_2,Modules,porté,NuclearBlast / RepairWave / SupportWing,Module ou vaisseau support fonctionnel ; art et effets d'origine.
-supportShip_3,Modules,porté,NuclearBlast / RepairWave / SupportWing,Module ou vaisseau support fonctionnel ; art et effets d'origine.
-supportShip_w,Modules,porté,NuclearBlast / RepairWave / SupportWing,Module ou vaisseau support fonctionnel ; art et effets d'origine.
-sureQuestion,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-taker,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-taker2,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-takerM,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
-upgradeBtn,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-videoDialogue,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
-vipText,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-waitPanel,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
-win_panel,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
-win_prize,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+alien_arm_1,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+alien_arm_2,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+alien_arm_3,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+alien_arm_4,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+alien_drifter,Ennemis,porté,EnemySystem / EnemyRenderer,Ennemi ou membre rendu avec les textures d'origine.
+alien_large_body,Ennemis,porté,EnemySystem / EnemyRenderer,Ennemi ou membre rendu avec les textures d'origine.
+alien_medium_body,Ennemis,porté,EnemySystem / EnemyRenderer,Ennemi ou membre rendu avec les textures d'origine.
+alien_small_body,Ennemis,porté,EnemySystem / EnemyRenderer,Ennemi ou membre rendu avec les textures d'origine.
+base_interior_a,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+base_interior_b,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+base_interior_c,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+base_interior_d,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+base_interior_e,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+base_interior_taker,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+interface_panel,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_001,Modules,porté,NuclearBlast / RepairWave / SupportWing,Module ou vaisseau support fonctionnel ; art et effets d'origine.
+object_002,Carte,porté,MapOverlay / MapModel,"Étoile, verrou, lien ou élément de carte."
+object_003,Carte,porté,MapOverlay / MapModel,"Étoile, verrou, lien ou élément de carte."
+object_004,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
+object_005,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_006,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
+object_007,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+object_008,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
+object_009,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_010,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
+object_011,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_012,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_013,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_014,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_015,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_016,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_017,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_018,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_019,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
+object_020,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_021,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_022,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_023,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+object_024,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_025,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_026,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
+object_027,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_028,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_029,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
+object_030,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_031,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_032,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_033,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_034,UI/tutoriel,absent,aucun,Pas de menu de pause original ; retour direct au hangar ; pause minimale custom (PAUSE / CONTINUE / BACK) affichée après mise en arrière-plan.
+object_035,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
+object_036,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
+object_037,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_038,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_039,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_040,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
+object_041,Modules,porté,NuclearBlast / RepairWave / SupportWing,Module ou vaisseau support fonctionnel ; art et effets d'origine.
+object_042,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+object_043,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_044,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_045,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_046,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
+object_047,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_048,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_049,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_050,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
+object_051,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
+object_052,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+object_053,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_054,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_055,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
+object_056,Effets/combat,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+object_057,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_058,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_059,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_060,Ennemis,porté,EnemySystem / EnemyRenderer,Ennemi ou membre rendu avec les textures d'origine.
+object_061,UI/tutoriel,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
+object_062,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_063,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_064,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_065,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_066,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
+object_067,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_068,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_069,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_070,Modules,porté,NuclearBlast / RepairWave / SupportWing,Module ou vaisseau support fonctionnel ; art et effets d'origine.
+object_071,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+object_072,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_073,Carte,porté,MapOverlay / MapModel,"Étoile, verrou, lien ou élément de carte."
+object_074,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_075,Carte,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_076,Boss,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_077,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_078,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_079,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+object_080,Effets/combat,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+object_081,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_082,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_083,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_084,UI/tutoriel,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+object_085,Éditeur,hors périmètre,aucun,"Objet d'édition Flash, pas du contenu jouable."
+object_086,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_087,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_088,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_089,UI/tutoriel,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
+object_090,Boss,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_091,UI/tutoriel,partiel,TrophyOverlay / Notify,"Notification animée de trophée livrée (auto-scroll, étoiles, son 1) ; popup Android système non testé."
+object_092,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_093,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_094,Modules,porté,NuclearBlast / RepairWave / SupportWing,Module ou vaisseau support fonctionnel ; art et effets d'origine.
+object_095,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
+object_096,UI/tutoriel,asset,GameUI / GameShipModule,Bouton ou badge d'interface ; le comportement est porté par les modules 55/56/57 et le système de niveau.
+object_097,Effets/combat,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_098,Effets/combat,absent,aucun,Objet présent dans l'APK mais aucun équivalent fonctionnel reconstruit.
+object_099,Hangar/décor,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_100,Carte,porté,MapOverlay / MapModel,"Étoile, verrou, lien ou élément de carte."
+object_101,UI/tutoriel,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_102,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
+object_103,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_104,Ennemis,partiel,GameView / GameUI / overlays,Visuel ou comportement partiellement repris ; animation/timeline non identique.
+object_105,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_106,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
+object_107,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_108,Boss,partiel,BossController / BossRenderer,Base alien et attaques ; couches décoratives et trajectoires approximées.
+object_109,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."
+object_110,Effets/combat,asset,SceneView / overlays,Symbole extrait et rendu par la scène ; comportement éventuel géré ailleurs.
+object_111,Effets/combat,porté,GameProjectile / GameEffect,Projectile ou effet utilisé par le combat.
+object_112,Ressources,porté,ResourceNode / EnvironmentController,"Collecte, attraction et application au profil."

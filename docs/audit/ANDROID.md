@@ -250,9 +250,11 @@ tenté.
 ### Droits et dépôt public (21 décembre 2026)
 
 Le dépôt distant est public et les ressources héritées restent exposées :
-`assets/` contient encore 894 fichiers hérités de Galaxy Siege 3 (472 PNG
-décompilés, 368 PNG HD, 53 PNG de boutons HD + manifeste ; 1 193 fichiers au
-total, 187,7 Mio) embarqués dans chaque APK/AAB, `Data/` 13 JSON dérivés, et
+`assets/` contient encore 876 fichiers hérités de Galaxy Siege 3 (463 PNG
+décompilés, 359 PNG HD, 53 PNG de boutons HD + manifeste ; 1 193 fichiers au
+total, 187,4 Mio) embarqués dans chaque APK/AAB (15 PNG de tuiles/décors et
+3 planètes HD reclassées depuis le 22 décembre 2026), les 13 JSON `Data/` ont été
+reformulés dans le schéma projet (0 dérivé listé), et
 l'historique Git conserve aussi les copies locales d'étude `apk-work/`,
 `apk2-work/` et `space-arena-assets/` (non suivies depuis le 22 décembre 2026).
 Les exclusions des presets empêchent ces trois dossiers d'étude d'entrer dans

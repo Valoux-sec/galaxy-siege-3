@@ -33,6 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+WEB_PROTOTYPE_FILES = ("game.js", "index.html", "styles.css")
 REQUIRED_EXCLUDES = (
     "apk-work/*",
     "apk2-work/*",
@@ -43,9 +44,7 @@ REQUIRED_EXCLUDES = (
     "build/*",
     "galaxy-siege-3.apk",
     "GalaxySiege3.exe",
-    "game.js",
-    "index.html",
-    "styles.css",
+    *WEB_PROTOTYPE_FILES,
 )
 REQUIRED_INCLUDES = (
     "LICENSE",
@@ -60,30 +59,37 @@ STUDY_TOOL_DIRS = ("tools/ffdec", "tools/jadx")
 # sont originales dans les dossiers d'extraction ; tout le reste est hérité.
 ORIGINAL_DECOMPILED = {
     "assets/sprites/decompiled/DefineSprite_181_Font_clip_title/1.png",
+    "assets/sprites/decompiled/DefineSprite_626_Space_StarB_pic/1.png",
+    "assets/sprites/decompiled/DefineSprite_628_Space_StarF_pic/1.png",
+    "assets/sprites/decompiled/DefineSprite_630_Space_p1/1.png",
+    "assets/sprites/decompiled/DefineSprite_632_Space_p2/1.png",
+    "assets/sprites/decompiled/DefineSprite_634_Space_p3/1.png",
+    "assets/sprites/decompiled/DefineSprite_655_Tiles_s1/1.png",
+    "assets/sprites/decompiled/DefineSprite_684_Tiles_s2/1.png",
+    "assets/sprites/decompiled/DefineSprite_706_Tiles_s3/1.png",
+    "assets/sprites/decompiled/DefineSprite_724_Tiles_s4/1.png",
 }
-ORIGINAL_HD_PREFIXES = ("assets/sprites/hd/DefineSprite_568_Pic_mapStar/",)
+ORIGINAL_HD_PREFIXES = (
+    "assets/sprites/hd/DefineSprite_568_Pic_mapStar/",
+    "assets/sprites/hd/DefineSprite_626_Space_StarB_pic/",
+    "assets/sprites/hd/DefineSprite_628_Space_StarF_pic/",
+    "assets/sprites/hd/DefineSprite_630_Space_p1/",
+    "assets/sprites/hd/DefineSprite_632_Space_p2/",
+    "assets/sprites/hd/DefineSprite_634_Space_p3/",
+    "assets/sprites/hd/DefineSprite_655_Tiles_s1/",
+    "assets/sprites/hd/DefineSprite_684_Tiles_s2/",
+    "assets/sprites/hd/DefineSprite_706_Tiles_s3/",
+    "assets/sprites/hd/DefineSprite_724_Tiles_s4/",
+)
 ORIGINAL_HD_FILES = {
     "assets/sprites/hd/fonddujeu_hd.webp",
     "assets/sprites/hd/backgroundhangar_hd.webp",
     "assets/sprites/hd/manifest.json",
     "assets/sprites/hd/manifest-sprites.json",
 }
-# Données encore dérivées de l'APK ou des classes AS3 (à reformuler).
-LEGACY_DATA = (
-    "Data/manifest.json",
-    "Data/class_registry.json",
-    "Data/scenes.json",
-    "Data/objects.json",
-    "Data/textures.json",
-    "Data/symbols.json",
-    "Data/sounds.json",
-    "Data/texts.json",
-    "Data/modules.json",
-    "Data/enemies.json",
-    "Data/levels.json",
-    "Data/generator_parts.json",
-    "Data/ship_modules.json",
-)
+# Données dérivées de l'étude encore à reformuler : liste vide depuis la
+# reformulation des 13 fichiers JSON dans le schéma du projet.
+LEGACY_DATA: tuple[str, ...] = ()
 EXPECTED_TARGETS = {
     0: "./build/windows/GalaxySiege3.exe",
     1: "./build/android/GalaxySiegeReborn-0.10.0.apk",
@@ -312,21 +318,6 @@ def main() -> int:
     print(f"  données Data/ encore dérivées de l'étude : {len(legacy_data)} fichier(s)")
     for name in legacy_data:
         print(f"    {name}")
-    if counts["legacy"] or legacy_data:
-        print(
-            "\nAVERTISSEMENT BLOQUANT POUR PUBLICATION : ces ressources et "
-            "données restent soumises aux droits de leurs auteurs et ne sont "
-            "pas redistribuables sans autorisation."
-        )
-    print(
-        "AVERTISSEMENT : l'historique Git conserve ces ressources et les "
-        "dossiers d'étude ; un dépôt public les expose même après suppression."
-    )
-    print(
-        "La version distribuable exige de remplacer ces ressources par des "
-        "créations originales ou sous licence établie, de reformuler les "
-        "données dérivées, puis de repartir d'un historique Git propre."
-    )
     raw_archives = tracked_files(
         "*.apk", "*.aab", "*.exe", "*.keystore", "*.jks", "*.p12",
         "export_credentials.cfg",
@@ -337,6 +328,29 @@ def main() -> int:
     git_failed = raw_archives is None or raw_commercial is None
     tracked_archives = raw_archives or []
     tracked_commercial = raw_commercial or []
+    if counts["legacy"] or legacy_data or counts["unknown"]:
+        print(
+            "\nAVERTISSEMENT BLOQUANT POUR PUBLICATION : ces ressources "
+            "restent soumises aux droits de leurs auteurs et ne sont pas "
+            "redistribuables sans autorisation."
+        )
+        if legacy_data:
+            print(
+                "Les données Data/ encore dérivées doivent aussi être "
+                "reformulées avant publication."
+            )
+    if (counts["legacy"] or legacy_data or counts["unknown"]
+            or tracked_archives or tracked_commercial):
+        print(
+            "AVERTISSEMENT : l'historique Git conserve ces ressources et les "
+            "dossiers d'étude ; un dépôt public les expose même après suppression."
+        )
+        print(
+            "La version distribuable exige de remplacer ces ressources par des "
+            "créations originales ou sous licence établie"
+            + (", de reformuler les données dérivées" if legacy_data else "")
+            + ", puis de repartir d'un historique Git propre."
+        )
     strict = "--strict" in sys.argv[1:]
     print("\nArchives et secrets suivis dans Git :")
     if tracked_archives:
@@ -366,8 +380,9 @@ def main() -> int:
         errors.append(
             "mode --strict : archives ou dossiers d'étude/outils suivis, "
             f"ressources héritées ({counts['legacy']}), provenance inconnue "
-            f"({counts['unknown']}) ou données dérivées "
-            f"({len(legacy_data)}) encore présentes dans le dépôt"
+            f"({counts['unknown']})"
+            + (f" ou données dérivées ({len(legacy_data)})" if legacy_data else "")
+            + " encore présentes dans le dépôt"
         )
         if git_failed:
             errors.append("mode --strict : git ls-files a échoué")

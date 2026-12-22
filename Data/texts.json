@@ -1,5 +1,7 @@
 {
- "default": "default",
+ "schema": "reborn.text-dictionary/1",
+ "description": "Libellés communs du jeu (anglais et russe) ; le français est dans Data/texts_fr.json.",
+ "keyCount": 146,
  "languages": {
   "default": {
    "BACK": "BACK",

@@ -25,7 +25,7 @@ const GLOW_SPECS := [
 ## `defaultAcceptor` commence à x=-127 dans la scène et serait coupé par le
 ## bord gauche : il n'est pas utilisé par l'atelier, qui range directement le
 ## module fabriqué dans le stock du hangar.
-const HIDDEN_NODES := ["descFrame", "defaultAcceptor", "enginersAlert", "circle",
+const HIDDEN_NODES := ["descFrame", "defaultAcceptor", "enginersAlert", "object_032",
 	"flash1", "flash2"]
 
 var state: ShipState = null

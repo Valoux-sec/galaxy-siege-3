@@ -1616,8 +1616,8 @@ func _test_main_menu_backdrop() -> void:
 	## d'origine et du bouton Plus de jeux, pas un autre nœud de la scène qui
 	## changerait avec les données.
 	var menu_scene := DataStore.get_scene("mainMenu")
-	var bg_animation := _find_animation_by_texture(menu_scene, "BG_mainMenu")
-	var ship_animation := _find_animation_by_texture(menu_scene, "UI_titlePic")
+	var bg_animation := _find_animation_by_texture(menu_scene, "texture_168")
+	var ship_animation := _find_animation_by_texture(menu_scene, "texture_170")
 	var button_animations := _main_menu_button_animations(menu_scene)
 	_check("animations du fond BG_mainMenu, du vaisseau, des boutons et du bouton Plus de jeux identifiées",
 		bg_animation == 168 and ship_animation == 170
@@ -4716,7 +4716,7 @@ func _test_shop_module_panel() -> void:
 	var hidden_names: PackedStringArray = base_view.get("hidden_names") \
 		if base_view != null else PackedStringArray()
 	var portrait_animation := _find_animation_by_texture(
-		DataStore.get_scene("shop"), "UI_shop_portr")
+		DataStore.get_scene("shop"), "texture_166")
 	_check("boutique : ancien HUD portrait + description masqué",
 		hidden_names.has("descFrame") and portrait_animation == 166,
 		"%s / portrait=%d" % [hidden_names, portrait_animation])
@@ -4970,8 +4970,8 @@ func _details_big_arms_ok(appearance: Dictionary, recorder: DrawRecorder,
 	_big_arms_reason = "tirage RNG AS3"
 	# Tirage AS3 de _build_big_arms : frame de main, variante rndElement dans
 	# l'ordre de Data/objects.json, 1 à 4 paires, échelles et angles.
-	var names := DataStore.object_names("enemyHand_")
-	if names != ["enemyHand_3", "enemyHand_4", "enemyHand_1", "enemyHand_2"]:
+	var names := DataStore.object_names("alien_arm_")
+	if names != ["alien_arm_3", "alien_arm_4", "alien_arm_1", "alien_arm_2"]:
 		return false
 	var probe := AS3Random.new(1234567)
 	var build_rng := AS3Random.new(1234567)
@@ -5001,7 +5001,7 @@ func _details_big_arms_ok(appearance: Dictionary, recorder: DrawRecorder,
 	_big_arms_reason = "rendu synthétique 4 variantes (dont enemyHand_1)"
 	var synthetic: Dictionary = appearance.duplicate()
 	var synthetic_arms: Array = []
-	var variants := ["enemyHand_1", "enemyHand_3", "enemyHand_4", "enemyHand_2"]
+	var variants := ["alien_arm_1", "alien_arm_3", "alien_arm_4", "alien_arm_2"]
 	var synthetic_angle := -2.6
 	var synthetic_scale := 0.95
 	for variant_value in variants:
@@ -6137,7 +6137,7 @@ func _find_animation_by_texture(node: Dictionary, texture_name: String) -> int:
 func _find_moregames_animation(node: Dictionary) -> int:
 	## Animation du bouton d'origine dont l'action appelle `MainMenu.moreGames`.
 	var attrs: Dictionary = node.get("attrs", {})
-	if str(attrs.get("onClick", "")).contains("moreGames"):
+	if str(attrs.get("action", "")) == "more_games":
 		return int(attrs.get("animation", -1))
 	for child in node.get("children", []):
 		var found := _find_moregames_animation(child as Dictionary)
@@ -6150,7 +6150,7 @@ func _main_menu_button_animations(node: Dictionary) -> Array:
 	## Animations des MButton d'origine de `mainMenu` (boutons rouges et Plus de jeux).
 	var found: Array = []
 	var attrs: Dictionary = node.get("attrs", {})
-	if str(node.get("class", "")).ends_with("MButton") and attrs.has("animation"):
+	if str(node.get("class", "")) == "reborn.core.m_button" and attrs.has("animation"):
 		found.append(int(attrs["animation"]))
 	for child in node.get("children", []):
 		found.append_array(_main_menu_button_animations(child as Dictionary))

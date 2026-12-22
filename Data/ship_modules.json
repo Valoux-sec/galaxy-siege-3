@@ -1,13 +1,13 @@
 {
- "schema": "gs3.ship-modules/1",
+ "schema": "reborn.ship-modules/1",
  "source": {
   "modules": "Data/modules.json",
   "levels": "docs/module_stats.json#stats.<type>.B",
-  "growth": "Player.initModilesTable / ParametersSet.getValues"
+  "growth": "Modèle de croissance par type et par niveau."
  },
  "variant": "B",
  "calculated": true,
- "warning": "Niveau 1 certain. Niveaux 2-20 (38 pour le module 50) calculés avec la variante B du RNG AS3 (débordement uint) ; à confirmer sur appareil.",
+ "warning": "Niveau 1 de référence ; niveaux supérieurs calculés avec la variante B (arithmétique entière non signée) et à confirmer sur appareil.",
  "grid": {
   "width": 9,
   "height": 5,
@@ -46,7 +46,7 @@
     "start": 45,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 182,
@@ -148,7 +148,7 @@
     "start": 5,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 196,
@@ -252,7 +252,7 @@
     "start": 5,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 197,
@@ -356,7 +356,7 @@
     "start": 5,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 198,
@@ -460,7 +460,7 @@
     "start": 3,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 51,
@@ -581,7 +581,7 @@
     "start": 3,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 44,
@@ -764,7 +764,7 @@
     "start": 5,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 44,
@@ -927,7 +927,7 @@
     "start": 5,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 51,
@@ -1048,7 +1048,7 @@
     "start": 8,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 44
@@ -1188,7 +1188,7 @@
     "start": 7,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 44,
@@ -1351,7 +1351,7 @@
     "start": 14,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 55,
@@ -1534,7 +1534,7 @@
     "start": 14,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 44,
@@ -1719,7 +1719,7 @@
     "start": 90,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 51,
@@ -1922,7 +1922,7 @@
     "start": 18,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 44,
@@ -2085,7 +2085,7 @@
     "start": 16,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 44,
@@ -2268,7 +2268,7 @@
     "start": 20,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "visual": {
     "animation": 44,

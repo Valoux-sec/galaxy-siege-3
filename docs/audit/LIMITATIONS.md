@@ -95,13 +95,16 @@ de transformer une absence de test en validation.
     locales hors dépôt, `.gitignore`), 37 sprites top-level non référencés et
     210 dossiers décompilés jamais chargés (293 PNG) sont supprimés de
     `assets/`, et l'atlas de police bitmap Walibi est remplacé par Days One
-    (OFL 1.1). Il reste **894 fichiers hérités** dans `assets/` (472 PNG
-    décompilés, 368 PNG HD, 53 PNG de boutons HD + `hd_buttons/manifest.json`)
-    et **13 JSON `Data/` dérivés** ; `tools/check_export_hygiene.py --strict`
-    échoue tant que ces restes et l'historique ne sont pas réglés. Les presets
-    excluent les dossiers d'étude. Aucune version distribuable 100 % propre
-    n'existe : remplacer les restes, reformuler les données et réécrire
-    l'historique. Voir `docs/COMMERCIAL_READINESS.md`. Les builds déjà produits
+    (OFL 1.1). Le 22 décembre 2026, 15 PNG (tuiles, décors d'étoiles, replis 1x
+    des planètes) sont remplacés par des créations originales et 3 planètes HD
+    déjà IA sont reclassées. Il reste **876 fichiers hérités** dans `assets/`
+    (463 PNG décompilés, 359 PNG HD, 53 PNG de boutons HD +
+    `hd_buttons/manifest.json`) ; les **13 JSON `Data/`** ont été reformulés
+        dans le schéma projet (`reborn.*`, 0 dérivé listé).
+        `tools/check_export_hygiene.py --strict` échoue tant que ces restes et
+        l'historique ne sont pas réglés. Les presets excluent les dossiers d'étude.
+        Aucune version distribuable 100 % propre n'existe : remplacer les restes et
+        réécrire l'historique. Voir `docs/COMMERCIAL_READINESS.md`. Les builds déjà produits
     avant cette passe ne contiennent pas les nouveaux correctifs ; ne pas les
     republier.
 

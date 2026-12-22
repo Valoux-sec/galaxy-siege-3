@@ -63,7 +63,7 @@ func _build() -> void:
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_base_view.call("set_scene", "settings")
 	_base_view.call("set_hidden_names", PackedStringArray([
-		"fxButton", "musicButton", "title", "homeBtn", "contBtn", "resetBtn",
+		"fxButton", "musicButton", "title", "homeBtn", "object_083", "resetBtn",
 	]))
 	_stage.add_child(_base_view)
 	_install_backdrop_glow(GLOW_SPECS, _base_view)

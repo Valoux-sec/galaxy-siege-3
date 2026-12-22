@@ -16,8 +16,10 @@ commerciale (voir `docs/COMMERCIAL_READINESS.md`).
 
 ## Exceptions tierces (licences établies, compatibles avec un usage commercial)
 
-- `assets/audio/*` : 65 MP3 sous **CC0 1.0** (Kenney, OpenGameArt), voir
-  `THIRD_PARTY_NOTICES.md` et `licenses/CC0-1.0.txt` ;
+- `assets/audio/*` : 65 MP3 sous **CC0 1.0** (47 effets Kenney *Sci-Fi
+  Sounds*, 18 musiques de 7 pages OpenGameArt), mapping et sources dans
+  `docs/art-sources/README.md`, voir `THIRD_PARTY_NOTICES.md` et
+  `licenses/CC0-1.0.txt` ;
 - `VFX Free Pack/` et les feuilles dérivées `assets/sprites/vfx/` : **CC0 1.0
   Universal** (domaine public), voir `licenses/CC0-1.0.txt` ;
 - police `assets/fonts/DaysOne-Regular.ttf` et atlas de glyphes

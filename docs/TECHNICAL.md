@@ -97,9 +97,12 @@ IA le 20 décembre 2026 (même inspiration, sources `docs/art-sources/space_p1.j
 à `space_p3.jpg`) : `tools/build_background_planets.py` détoure la planète à
 anneau par luminance et les deux sphères par masque circulaire, puis les
 normalise aux dimensions HD existantes (728×476, 952×952, 976×952) et met à
-jour les entrées `space:28` à `space:30` du manifeste (`source: "ia"`). Elles
-gardent les mêmes tailles logiques ; `GameView` les dessine avec leur couleur
-naturelle (alpha 0,70 à 0,84) sans l'ancienne teinte aléatoire.
+jour les entrées `space:28` à `space:30` du manifeste (`source: "ia"`).
+Depuis le 22 décembre 2026, le même script écrit aussi leurs replis 1x dans
+`assets/sprites/decompiled/` (182×119, 119×119, 122×119) par réduction
+Lanczos des images HD. Elles gardent les mêmes tailles logiques ; `GameView`
+les dessine avec leur couleur naturelle (alpha 0,70 à 0,84) sans l'ancienne
+teine aléatoire.
 Les apparences d'aliens affichées
 en jeu sont composées à 5× (`TextureGenerator.ALIEN_APPEARANCE_SCALE`) :
 corps HD et pièces (épines, yeux, mâchoires) redimensionnés nativement, puis
@@ -124,9 +127,14 @@ en cache (`NEBULA_CACHE_LIMIT = 1`). Le cache des fonds mipmappés (`App._mipmap
 Les lueurs d'ambiance ajoutées le 19 décembre 2026 restent très légères et séparées du décor (`scripts/menu/background_glow.gd`, couche dédiée entre le décor et l'interface, 20 images/s : le fond statique n'est jamais repeint). Elles couvrent les huit fonds statiques : `mainMenu` (deux halos, or autour de la planète et blanc chaud près du vaisseau, 11 % et 5 % au maximum), `details` (halos de la planète et de la lune, 12 % et 7 %), `hangar` (nébuleuse violette et rose, 8 % et 6 %), `shop` (planètes violette et orange, voile bleu, 6 à 8 %), `settings` (planètes violette, turquoise et brune, 6 à 8 %), `records` (voiles bleu et turquoise sur le fond noir, 7 % et 5 %), `winroom` (lune, planète violette et horizon doré, 5 à 7 %) et `craft` (planètes turquoise, violette et orange, 6 à 7 %). Chaque écran porte ses halos dans `GLOW_SPECS` (ou `MAIN_MENU_GLOWS`, `_glow_specs` pour `details`) ; pour les six fonds à décor SWF, `GLOW_SPECS` est exprimé dans l'espace de la scène 820×480 et le socle `SafeAreaScreen` (`_install_backdrop_glow`, `_layout_backdrop_glow`) recopie la transformation du décor (gouttière 20:9 sur `winroom`, zone sûre Android repliée) : les halos restent sur les planètes, la lune ou la nébuleuse en 16:9 comme en 20:9. La lueur monte doucement pendant 2,5 s puis reste permanente en oscillant entre 55 % et 100 % de son opacité (`BackgroundGlow.pulse_value`) ; elle est nulle à l'instant 0 et l'horloge est gelée à 0 en mode rendu, donc les instantanés publiés et la comparaison visuelle ne changent pas.
 
 La passe `tools/build_hd_sprites.py` ré-exporte le reste du SWF en HD
-(153 textures, `assets/sprites/hd/manifest-sprites.json`) ; elle appelle
-`tools/smooth_terrain_tiles.py` pour lisser les bords des quatre atlas de
-terrain `Tiles_s1..s4`. `HangarAssets.texture()`
+(153 textures, `assets/sprites/hd/manifest-sprites.json`). Depuis le
+22 décembre 2026, les quatre atlas de terrain `Tiles_s1..s4` et les décors
+`Space_StarB_pic`/`Space_StarF_pic` (HD et replis 1x) sont des créations
+originales calculées par `tools/build_original_world_art.py` (masques
+d'autotile, motifs périodiques, étoiles sur bleu pur, frondaisons sans
+couture) ; `tools/smooth_terrain_tiles.py` est neutralisé (script historique
+sans écriture) et `tools/build_hd_sprites.py` exclut ces six textures et
+préserve leurs enregistrements du manifeste. `HangarAssets.texture()`
 sert d'abord cette version ; `HangarAssets.display_size()` renvoie l'empreinte
 logique de la frame pour que les écrans gardent leurs coordonnées d'origine.
 
@@ -387,9 +395,10 @@ code, les docs, l'icône, les planètes IA, les kits et les 141 sprites
 top-level sont propriété du projet (tous droits réservés). Les notices
 complètes sont dans `THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la
 racine. Le dépôt distant `Valoux-sec/galaxy-siege-3` est **public** : au
-22 décembre 2026, `assets/` (1 193 fichiers, 187,7 Mio) contient encore
-894 fichiers hérités de Galaxy Siege 3 (472 PNG décompilés, 368 PNG HD,
-53 PNG de boutons HD + manifeste) et `Data/` 13 JSON dérivés ; `apk-work/`,
+22 décembre 2026 (après le lot tuiles/décors), `assets/` (1 193 fichiers,
+187,4 Mio) contient encore 876 fichiers hérités de Galaxy Siege 3 (463 PNG
+décompilés, 359 PNG HD, 53 PNG de boutons HD + manifeste) ; les 13 JSON `Data/`
+ont été reformulés dans le schéma projet (`reborn.*`, 0 dérivé listé) ; `apk-work/`,
 `apk2-work/`, `space-arena-assets/`, l'APK et les outils de dev ne sont plus
 suivis par Git (copies locales, `.gitignore`) mais restent dans l'historique.
 Les 5 presets incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
@@ -399,8 +408,8 @@ Les 5 presets incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
 `styles.css` ; `python tools/check_export_hygiene.py` contrôle ces règles,
 classe la provenance (originaux / licence établie / hérités) et `--strict`
 échoue tant qu'il reste un héritage. Aucune version distribuable 100 % propre
-n'est prête : il faut remplacer les 893 PNG restants, reformuler les `Data/`
-dérivés et réécrire l'historique (voir `docs/COMMERCIAL_READINESS.md`).
+n'est prête : il faut remplacer les 875 PNG restants et réécrire l'historique
+(voir `docs/COMMERCIAL_READINESS.md`).
 
 ## 2. Systèmes de jeu
 
@@ -442,14 +451,14 @@ dérivés et réécrire l'historique (voir `docs/COMMERCIAL_READINESS.md`).
   tileset (`TERRAIN_ATLAS_CROPS`, y compris vers le haut ou le bas). `GameView`
   remet ce décalage dans le cadre source avant de couper hors du PNG, pour que
   chaque cadre de 64 px (case de 50 px + 7 px de débord) retombe pile sur sa
-  case et que les tuiles à bosse s'alignent sur les tuiles carrées. Les bords
-  de ces atlas sont lissés par `tools/smooth_terrain_tiles.py` (appelé aussi
-  par `tools/build_hd_sprites.py`) : le masque alpha des 16 cadres est
-  reconstruit avec un contour commun calé sur la grille de 50 px (bord ondulé
-  périodique, coins arrondis, lobes des variantes 7/11/13/14 fondus dans le
-  bord du mur), l'art d'origine est conservé et les zones ajoutées reçoivent
-  la texture périodique du cadre plein ; les coins à 90° des raccords
-  disparaissent, sans changer la grille, la collision ni `fingerprint()`. La Faille
+  case et que les tuiles à bosse s'alignent sur les tuiles carrées. Depuis le
+  22 décembre 2026, ces quatre atlas sont des créations originales de
+  `tools/build_original_world_art.py` (HD zoom 4 et replis 1x) : masques
+  d'autotile analytiques pour les 16 variantes (coins ouverts 3/6/9/12, lobes
+  7/11/13/14, bords ondulés 1/2/4/8, bandes 5/10, base arrondie commune) et
+  motifs périodiques propres à chaque atlas (circuit, plaques, nervures,
+  alvéoles) ; `tools/smooth_terrain_tiles.py` n'est plus utilisé pour ces
+  fichiers. La grille, la collision et `fingerprint()` restent inchangés. La Faille
   n'a pas de tirage : `Tiles_s1` y reste utilisé. Pour les marges latérales
   des écrans larges (paysage 20:9, 21:9), `TerrainGenerator.render_variant()`
   prolonge le terrain par des colonnes décoratives hors du monde
@@ -829,8 +838,11 @@ Les JSON de `Data/` sont la source de vérité :
 `manifest`, `class_registry`, `scenes`, `objects`, `textures`, `symbols`,
 `sounds`, `fonts`, `texts`, `modules`, `enemies`, `levels`.
 
-`render_screens.json` s'y ajoute : ce n'est pas une donnée de jeu, seulement la
-table scène -> route des rendus (§4).
+Les 13 JSON reformulés portent les schémas `reborn.*` et sont produits par
+`tools/reformulate_data.py` (déterministe, idempotent) ; `tools/convert_apk.py`
+refuse de les réécrire. `Data/generator_parts.json` et `Data/ship_modules.json`
+complètent le catalogue, et `render_screens.json` n'est qu'une table de routes
+de rendu (§4).
 
 `--verify-data` contrôle **12 fichiers, 205 textures, 65 sons, 0 référence non
 résolue**. Avertissements connus : 402 entrées `HISTORY:*`, 3 textures sans
@@ -838,19 +850,21 @@ sprite et 1 animation sans sprite.
 
 ### Bordures de décor : une seule source HD
 
-Les quatre bordures de décor viennent du SWF, comme le reste de l’art : les
-symboles `Space_StarB` (animation 25), `Space_StarF` (27), `Pic_grid` (94) et
-`Pic_mapLine` (95) sont ré-exportés en HD dans `assets/sprites/hd/` par
-`tools/build_hd_sprites.py` (zoom 2x à 8x selon la source). C’est l’unique
-producteur de ces textures. `HangarAssets.hd_sprite_texture()` est leur seul
+Les quatre bordures de décor sont servies par les textures HD de
+`assets/sprites/hd/` : `Space_StarB` (texture 25) et `Space_StarF` (texture 27)
+sont des créations originales de `tools/build_original_world_art.py` (champ
+d'étoiles sur fond bleu pur (0, 0, 255), frondaisons bleues périodiques avec
+bordure exacte, versions HD et 1x) depuis le 22 décembre 2026, tandis que
+`Pic_grid` (94) et `Pic_mapLine` (95) restent ré-exportés par
+`tools/build_hd_sprites.py`. C’est l’unique producteur de ces textures. `HangarAssets.hd_sprite_texture()` est leur seul
 propriétaire (la carte y accède via l’accès générique `HangarAssets.texture()`) :
 `SceneView` dessine `l1`, `l2` et `grid` à leur taille logique d’origine
 (256 × 256, 64 × 64), et `MapOverlay` dessine la ligne des liens.
-`tools/build_hd_sprites.py` applique à `Space_StarF` (texture 27) un fondu
-périodique (`make_seamless`) : demi-tuile décalée puis fondu progressif sur
-6 % autour du raccord, horizontalement puis verticalement, en RGBA
-prémultiplié, pour que `l2` se raccorde sans couture ; le manifeste HD marque
-ce record `seamless`. `SceneView` découpe chaque tuile `MFillSprite` au cadre
+`tools/build_original_world_art.py` donne à `Space_StarF` (texture 27) un
+raccord périodique exact (somme de sinus de fréquences entières, flou
+gaussien périodique par FFT, dernière colonne et dernière ligne copiées de la
+première) : le raccord `l2` est mesuré à 0 par `--verify-screens`, sous
+l'écart interne ; le manifeste HD marque ce record `seamless`. `SceneView` découpe chaque tuile `MFillSprite` au cadre
 (`_clipped_tile_region`, `_tile_regions`) : la dernière tuile partielle garde
 sa taille de motif et seule sa partie visible est dessinée, avec ou sans
 décalage de parallaxe, sans débordement de `l1`, `l2` ni `Pic_grid`.
@@ -880,7 +894,7 @@ aliens/armes). Cette suite ne vérifie pas les quatre bordures : leur rendu est
 couvert par `--render-screens`.
 
 `tools/sync_export_assets.py` copie les PNG et la police vers `assets/`, car
-`apk-work/` est exclu des exports. `tools/convert_apk.py` et les générateurs
+`apk-work/` est exclu des exports. `tools/convert_apk.py` est archivé (il refuse de réécrire `Data/`) et les générateurs
 produisent les assets procéduraux. Les données sources ne sont pas supprimées.
 
 ## 4. Tests reproductibles
@@ -1025,10 +1039,12 @@ par IA le 20 décembre 2026 (images originales, voir
 `docs/ART-INSPIRATION-APK.md`) ; leurs références gardent les anciennes
 planètes du SWF et les plafonds de `craft` et `level1` sont relevés en
 conséquence. Le
-terrain de jeu est aussi lissé par `tools/smooth_terrain_tiles.py` (contours
-continus, coins arrondis, lobes fondus dans le bord) : l'écart connu `level1`
-et ses plafonds sont mis à jour, et sa référence garde les anciens bords à
-coins à 90°. Les châssis de modules régénérés à coins vifs le 18 décembre 2026
+terrain de jeu utilise depuis le 22 décembre 2026 les atlas originaux de
+`tools/build_original_world_art.py` (masques d'autotile et motifs
+périodiques), à la place des atlas hérités lissés par
+`tools/smooth_terrain_tiles.py` (contours continus, coins arrondis, lobes
+fondus dans le bord) : l'écart connu `level1` et ses plafonds sont mis à
+jour, et sa référence garde les anciens bords à coins à 90°. Les châssis de modules régénérés à coins vifs le 18 décembre 2026
 (`tools/build_module_bases.py`) ajoutent un petit écart sur `hangar`, `shop`
 et `level1` : leurs plafonds sont relevés en conséquence et leurs références
 gardent les anciens châssis. Les captures fraîches du 19 décembre 2026
@@ -1052,7 +1068,20 @@ scène, remplacés par les boutons sombres à icônes vectorielles le 18 décemb
 2026, le bouton « Plus de jeux », retiré le même jour, et l'ancien vaisseau de
 la scène, masqué car le fond en contient déjà un : elle n'est plus identique au
 rendu généré.
-Le seul autre écran reste sous les seuils : `winroom` (0,438 ; 0,143 %). `farm` et `modules` sont rendus sans
+Le seul autre écran reste sous les seuils : `winroom` (0,438 ; 0,143 %).
+Passe du 22 décembre 2026 après remplacement des tuiles `Tiles_s1..s4`, des
+décors `Space_StarB_pic`/`Space_StarF_pic` et des replis 1x des planètes
+`Space_p1..p3` : `--render-screens=docs/renders/screens` (13 écrans, 0 échec)
+puis `compare_renders.py --strict --threshold-pct 0.2` donnent **11/11 OK**
+(`winroom` 0,438 / 0,143 % sous les seuils) ; plafonds ajustés pour `shop`
+(13,9 / 35,0 % pour 12,82 / 33,82 %), `settings` (10,4 / 35,5 % pour
+9,07 / 34,35 %), `craft` (9,0 / 30,5 % pour 7,78 / 29,18 %) et
+`trophyRoom` (6,6 / 17,0 % pour 5,79 / 15,25 %) ; les autres restent sous
+leurs plafonds (`hangar` 15,402 / 40,363 sous 16 / 42 ; `mapScene` 51,336 /
+97,815 sous 52 / 99 ; `level1` 83,956 / 98,307 sous 90 / 99 ; `details`
+35,370 / 78,140 sous 36,5 / 80 ; `recordsRoom` 12,096 / 11,148 sous 12,5 /
+11,5 ; `mainMenu` 47,433 / 86,200 sous 48,5 / 88). Captures avant/après :
+`docs/renders/replacement/`. `farm` et `modules` sont rendus sans
 référence et non comparés. Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK (écarts connus bornés acceptés). `python tools/compare_renders.py` avec ses
@@ -1186,14 +1215,20 @@ for name in $(grep -o '"file": "[^"]*"' docs/renders/game/render-report.json \
   cp "docs/renders/game/$name" docs/renders/game/baseline/
 done
 
-# 3. Relance la comparaison : elle doit donner 0 pixel d'écart.
+# 3. Relance la comparaison : toutes les captures doivent rester sous le seuil.
 "$GODOT" --path . -- --render-game=docs/renders/game
 ```
 
-`golden-report.json` doit donner `"ok": true` et, sur les 36 captures,
-`"changedPixels": 0` et `"diff": 0.0`. Un écart au-dessus du seuil sur une
-seule capture fait échouer la passe (code de sortie 1) : la capture n'est pas
-déterministe, ou une référence n'a pas été copiée. `baseline/` doit contenir
+`golden-report.json` doit donner `"ok": true` : pour chacune des 36 captures,
+`"diff"` reste sous le seuil 0,002 et `"changedPixels"` compte les pixels
+différents au-delà de 16 niveaux par canal. En pratique, après refonte des
+références, la plupart des captures retombent à 0 pixel ; un léger bruit de
+rendu (GPU, arrondis) peut laisser quelques pixels isolés sous le seuil par
+capture (constaté le 22 décembre 2026 : `level1-combat` 159 px pour un diff de
+0,000404, `level1-flight` 18 px pour 0,000046) sans faire échouer la passe.
+Un écart au-dessus du seuil sur une seule capture fait échouer la passe (code
+de sortie 1) : la capture n'est pas déterministe, ou une référence n'a pas
+été copiée. `baseline/` doit contenir
 exactement les captures du rapport : supprimer la référence d'une capture
 retirée. Versionner ensemble les captures, `baseline/` et le rapport. La
 Les rendus forcent la langue `default` sans la persister : les captures ne

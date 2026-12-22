@@ -229,7 +229,7 @@
         for (const other of holder.children) other.classList.remove("on");
         row.classList.add("on");
         $("attrs").textContent = JSON.stringify(
-          { class: node.class, classId: node.classId, key: node.key, attrs: node.attrs }, null, 1);
+          { class: node.class, key: node.key, attrs: node.attrs }, null, 1);
         draw();
       });
       holder.appendChild(row);

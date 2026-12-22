@@ -409,20 +409,20 @@ func _build_boss() -> void:
 	_append_side(side_parts, latest_x, latest_y, rng, eyes_defined)
 	var interior_count := mini(6, 3 + int(level_number / 3.0))
 	var interior_index := level_number % interior_count
-	var interior := "lair_i_p2"
+	var interior := "base_interior_b"
 	match interior_index:
 		0:
-			interior = "lair_i_p2"
+			interior = "base_interior_b"
 		1:
-			interior = "lair_i_t"
+			interior = "base_interior_taker"
 		2:
-			interior = "lair_i_p"
+			interior = "base_interior_a"
 		3:
-			interior = "lair_i_p3"
+			interior = "base_interior_c"
 		4:
-			interior = "lair_i_p4"
+			interior = "base_interior_d"
 		_:
-			interior = "lair_i_p5"
+			interior = "base_interior_e"
 	var side_count := mini(5, 2 + int(level_number / 3.0))
 	var side_index := (level_number + level_y * 2) % side_count
 	var side_key := ""
@@ -437,10 +437,10 @@ func _build_boss() -> void:
 			side_key = "5"
 	# Comptage des enfants AlienBeamer réellement présents dans objects.json.
 	var beam_count := 0
-	if interior == "lair_i_p2":
+	if interior == "base_interior_b":
 		beam_count = 2
-	elif interior == "lair_i_p" or interior == "lair_i_p3" or interior == "lair_i_p4" \
-			or interior == "lair_i_p5":
+	elif interior == "base_interior_a" or interior == "base_interior_c" \
+			or interior == "base_interior_d" or interior == "base_interior_e":
 		beam_count = 4
 	if side_key == "5":
 		# lair_i_el5 / lair_i_er5 : trois AlienBeamer de chaque côté.
@@ -459,7 +459,7 @@ func _build_boss() -> void:
 		"interior": interior,
 		"sideKey": side_key,
 		"beamCount": beam_count,
-		"taker": interior == "lair_i_t",
+		"taker": interior == "base_interior_taker",
 		"rayCount": ray_count,
 		"damage": 1 + int(level_number / 10.0),
 		"heartHp": 25,
@@ -784,7 +784,7 @@ static func _build_big_arms(rng: AS3Random) -> Array:
 	var hand_sprite: Dictionary = DataStore.get_texture(40).get("sprite", {})
 	var hand_frames := maxi(1, int(hand_sprite.get("frames", 1)))
 	var hand_frame := int(rng.g()) % hand_frames  # handFrame de la texture 40
-	var names: Array = DataStore.object_names("enemyHand_")
+	var names: Array = DataStore.object_names("alien_arm_")
 	var variant := ""
 	if names.is_empty():
 		rng.g()

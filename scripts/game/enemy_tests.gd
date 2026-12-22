@@ -145,8 +145,8 @@ func _test_inventory() -> void:
 	_check("classe Alien commune", str(small.get("as3", "")) == "gameObjects.Alien"
 		and str(middle.get("as3", "")) == "gameObjects.Alien"
 		and str(big.get("as3", "")) == "gameObjects.Alien")
-	_check("objets alien_L/M/B", [small.get("object"), middle.get("object"),
-		big.get("object")] == ["alien_L", "alien_M", "alien_B"])
+	_check("objets alien_small/medium/large_body", [small.get("object"), middle.get("object"),
+		big.get("object")] == ["alien_small_body", "alien_medium_body", "alien_large_body"])
 	_check("animations 33/36/38", [int(small.get("texture", 0)),
 		int(middle.get("texture", 0)), int(big.get("texture", 0))] == [33, 36, 38])
 	var spy := db.get_profile("alien_spy")

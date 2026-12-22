@@ -49,15 +49,15 @@ BODIES = {
     38: ("assets/sprites/enemy_b.png", "Enemy_b", 8),
 }
 
-# Pièces assemblées par TextureGenerator (noms de classes Flash).
-# Les trois dernières servent aux tourelles générées (détails, barre de PV).
+# Pièces assemblées par TextureGenerator ; les trois dernières servent aux
+# tourelles générées (détails, barre de PV).
 PARTS = {
-    "_enemy_spike": 937,
-    "_enemy_eye": 874,
-    "_enemy_jaws": 912,
-    "_ship_detail_s": 972,
-    "_alien_details1": 826,
-    "_hp_back_bg": 435,
+    "enemy_spike": 937,
+    "enemy_eye": 874,
+    "enemy_jaws": 912,
+    "turret_detail": 972,
+    "alien_detail": 826,
+    "hp_bar_frame": 435,
 }
 
 # Membres dessinés par GameView pour le grand alien (textures 40 et 42).

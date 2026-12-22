@@ -50,7 +50,10 @@ dans `Data/textures.json`, ni dans `Data/generator_parts.json`, ni cité par un
 littéral `DefineSprite_*` des scripts et scènes. 210 dossiers (293 PNG + 289
 `.import`) ont été retirés. Les 473 PNG décompilés restants sont les 428
 chargés par les registres ou littéraux, l'atlas de police Days One (texture 16)
-et 44 fichiers conservés dans des dossiers encore référencés.
+et 44 fichiers conservés dans des dossiers encore référencés ; après le lot du
+22 décembre 2026, 10 de ces PNG sont originaux (atlas Days One, 4 tuiles,
+2 décors d'étoiles, 3 replis 1x de planètes) et 463 restent hérités (419
+chargés + 44 conservés).
 
 ### Bilan
 
@@ -73,7 +76,8 @@ et 44 fichiers conservés dans des dossiers encore référencés.
 ## Suites
 
 - `docs/APP-WEIGHT-REPORT.md` et `docs/asset-weight-report.json` régénérés le
-  22 décembre 2026 (1 193 fichiers, 187,7 Mio, 19 doublons, 60 candidats).
+  22 décembre 2026 (1 193 fichiers, 187,4 Mio après le lot tuiles/décors,
+  19 doublons, 60 candidats).
 - `docs/ASSET-REPLACEMENT_PLAN.md` : ligne « Réservoirs » corrigée (plus de
   `fuelreserve.png`), sprites top-level hérités passés à 0.
 - `docs/STEP4.md` : mention de `fuelreserve.png` mise à jour.

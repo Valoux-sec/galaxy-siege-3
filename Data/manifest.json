@@ -1,63 +1,52 @@
 {
- "generator": "tools/convert_apk.py",
- "inputs": {
-  "apk": {
-   "file": "galaxy-siege-3.apk",
-   "sha256": "d4ae69073b832fca04c5911858b3b122bba469dcae4968a358395499575e06c7",
-   "bytes": 20469242
-  },
-  "swf": {
-   "file": "apk-work\\apk\\assets\\Executorandroid.swf",
-   "sha256": "cbe477b84aa0ca69d44b2c6e379a4cdf90268579dc3d5987455059d41ad2b1d5",
-   "bytes": 9175039
-  }
- },
+ "schema": "reborn.data-manifest/1",
+ "generator": "tools/reformulate_data.py",
+ "project": "Galaxy Siege: Reborn",
  "counts": {
   "scenes": 11,
-  "historyEntriesExcluded": 402,
   "objects": 127,
   "textures": 205,
   "texturesWithSprite": 202,
   "symbols": 289,
   "sounds": 65,
   "fonts": 1,
+  "modules": 20,
   "textKeys": {
    "default": 146,
    "fr": 146,
    "ru": 146
-  },
-  "modules": 20
+  }
  },
  "outputs": {
   "registry": {
    "file": "class_registry.json",
-   "bytes": 2623,
-   "sha256": "21f00e9390950f60a84bae9f39feabc5aab0f3cf41e0251846e012bec32da2a1"
+   "bytes": 2367,
+   "sha256": "5bd4f830d9aa2d00d9b79518b6d8a8b109c9ffb6b9baf7749cdefc5d455b4a07"
   },
   "scenes": {
    "file": "scenes.json",
-   "bytes": 169790,
-   "sha256": "04428536dab6464d49db4dfb103250ead0748f05e9461cf8fdf16e01001bb2d8"
+   "bytes": 142014,
+   "sha256": "de16c1748097ec0a3f53417270cfa5c3f4376297aa7b63769209d14c2ac18e34"
   },
   "objects": {
    "file": "objects.json",
-   "bytes": 254949,
-   "sha256": "6fa9579e12930fec6b4fe22a88f046f652be768ee875713c7565c24feb9a9cf6"
+   "bytes": 201205,
+   "sha256": "26dc56e1ba601f64ea9ffa06e0284d3140ffb48137865cc91416d809036d808e"
   },
   "textures": {
    "file": "textures.json",
-   "bytes": 63377,
-   "sha256": "eca6b861ba55871a3270dc60199d1433109d3066e5439d0dc34f3f11a396240b"
+   "bytes": 55165,
+   "sha256": "373263da012ba00e2bfb7c4b5f0141cb207875662245f2e5fae67534a65852f3"
   },
   "symbols": {
    "file": "symbols.json",
-   "bytes": 40933,
-   "sha256": "467fcf99a16c83c83ace842b2c7bea07b81e44d716f3a1d09f98458af822ec2e"
+   "bytes": 25394,
+   "sha256": "4248ab0ec08b03b6930a47faedef59357b1607b577c05a573603ada0aa63d6e5"
   },
   "sounds": {
    "file": "sounds.json",
-   "bytes": 9573,
-   "sha256": "07c262d1fb0651fc45c217f5c0447c9f78440c24da9d65204ec0b501297ee7f9"
+   "bytes": 6611,
+   "sha256": "642288c8b2d85860c30b736832afd7ab40645089e95ac3caa9f00ea8d9391afa"
   },
   "fonts": {
    "file": "fonts.json",
@@ -66,8 +55,8 @@
   },
   "texts": {
    "file": "texts.json",
-   "bytes": 13776,
-   "sha256": "4da619a651b3f261ddcbc839cb2f92dce0caae272641b5721f8131288d473d62"
+   "bytes": 13616,
+   "sha256": "ecbfd160023a099a796e3fc1c99d38c04a552da53faf7f2c7d9ee9c858cb4a8c"
   },
   "textsFr": {
    "file": "texts_fr.json",
@@ -76,30 +65,35 @@
   },
   "modules": {
    "file": "modules.json",
-   "bytes": 19013,
-   "sha256": "72ca6b0a4b521089a2a8741e1a5cbb3a6590e58cbcdb24acfd506ea00a303bb1"
+   "bytes": 18344,
+   "sha256": "c6bce59ea1ed4a36c851d2d460b10782f96c2fd4a17535961df4ae823e92f655"
   },
   "enemies": {
    "file": "enemies.json",
-   "bytes": 1437,
-   "sha256": "0832c76daceaf24686c2d5f871036a1a14930587191d2abe9ecc65711b3afe62"
+   "bytes": 1500,
+   "sha256": "2dc3cc3dd0f0dc865dd65ce470a076cbf71982dc5e175d0a101be294755a7b9c"
   },
   "levels": {
    "file": "levels.json",
-   "bytes": 3865,
-   "sha256": "94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470"
+   "bytes": 12101,
+   "sha256": "5109d9fad0b85fd77b1f87411c5c10a53098612a052cd6d065048a307442b251"
   },
-  "viewer": {
-   "file": "control/index.html",
-   "bytes": 16861,
-   "sha256": "1fd2c372b9e1390bd56f77acadb64572212f5bfacf0eb1661b5ff64fd4a47971"
+  "generatorParts": {
+   "file": "generator_parts.json",
+   "bytes": 22584,
+   "sha256": "6bbafa9afb3b7000101201dfbdda52c1b7817a960c01743a041f035857826af5"
+  },
+  "shipModules": {
+   "file": "ship_modules.json",
+   "bytes": 39525,
+   "sha256": "5eefef9a4059282227b4bd9eb3e91b2673fd458a37ed5f0821afb42a91ec3794"
   }
  },
  "notes": [
-  "Donnees issues de l'APK 1.1.0 (Adobe AIR) : aucune valeur inventee pour l'anglais et le russe.",
-  "Le français est une traduction ajoutée par la reconstruction, dans Data/texts_fr.json.",
-  "Les scènes HISTORY:* (états d'undo de l'éditeur) sont exclues.",
-  "Les achats intégrés sont exclus : modules premium documentés, acquisition non définie.",
-  "Rendu de contrôle : lancer un serveur local à la racine (python -m http.server)."
+  "Catalogue de données du projet Galaxy Siege: Reborn.",
+  "Identifiants de classes, d'objets, de sons et de symboles propres au projet.",
+  "Les chemins de ressources référencent les fichiers existants de assets/.",
+  "Le français est une traduction du projet dans Data/texts_fr.json.",
+  "Les règles de jeu et les valeurs numériques sont conservées sans altération."
  ]
 }

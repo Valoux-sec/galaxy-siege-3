@@ -1,63 +1,55 @@
 {
+ "schema": "reborn.symbol-index/1",
+ "description": "Inventaire neutre des ressources déclarées (type, frames, taille).",
  "symbols": [
   {
-   "id": 0,
-   "name": "Main_exec",
-   "spriteDir": null,
+   "index": 1,
+   "kind": "resource",
    "frames": 0
   },
   {
-   "id": 1,
-   "name": "greest_xml$4299e5cfe167b7e0fb09d578496c3d4f-759035856",
-   "spriteDir": null,
+   "index": 2,
+   "kind": "resource",
    "frames": 0
   },
   {
-   "id": 2,
-   "name": "sounds_xml$d6faadf90f64c3e245061d8e25e53d6d-872783080",
-   "spriteDir": null,
+   "index": 3,
+   "kind": "resource",
    "frames": 0
   },
   {
-   "id": 3,
-   "name": "text_txt$871d3ce712c07a9ee787650276490bf72107348574",
-   "spriteDir": null,
+   "index": 4,
+   "kind": "resource",
    "frames": 0
   },
   {
-   "id": 4,
-   "name": "fonts_xml$6621ce66d93b23d8e1d68e130f07c19b-1011145268",
-   "spriteDir": null,
+   "index": 5,
+   "kind": "resource",
    "frames": 0
   },
   {
-   "id": 5,
-   "name": "scenes_xml$f6e4eeb8d3542f419db7ddb86f0dfa1a1515526845",
-   "spriteDir": null,
+   "index": 6,
+   "kind": "resource",
    "frames": 0
   },
   {
-   "id": 6,
-   "name": "reflections_xml$0599d97da7954da1002fa9b7b3c5687c159118304",
-   "spriteDir": null,
+   "index": 7,
+   "kind": "resource",
    "frames": 0
   },
   {
-   "id": 7,
-   "name": "classes_xml$10a7c61359104881a2b8143b6b04d30b-1694924958",
-   "spriteDir": null,
+   "index": 8,
+   "kind": "resource",
    "frames": 0
   },
   {
-   "id": 8,
-   "name": "objects_xml$5c782672c9eee9129042b27800cb9019-544045732",
-   "spriteDir": null,
+   "index": 9,
+   "kind": "resource",
    "frames": 0
   },
   {
-   "id": 13,
-   "name": "A_easy",
-   "spriteDir": "DefineSprite_13_A_easy",
+   "index": 10,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     126,
@@ -65,9 +57,8 @@
    ]
   },
   {
-   "id": 21,
-   "name": "A_hard",
-   "spriteDir": "DefineSprite_21_A_hard",
+   "index": 11,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     142,
@@ -75,9 +66,8 @@
    ]
   },
   {
-   "id": 24,
-   "name": "A_mid_1",
-   "spriteDir": "DefineSprite_24_A_mid_1",
+   "index": 12,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     126,
@@ -85,9 +75,8 @@
    ]
   },
   {
-   "id": 27,
-   "name": "A_mid_2",
-   "spriteDir": "DefineSprite_27_A_mid_2",
+   "index": 13,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     126,
@@ -95,9 +84,8 @@
    ]
   },
   {
-   "id": 30,
-   "name": "A_mid_3",
-   "spriteDir": "DefineSprite_30_A_mid_3",
+   "index": 14,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     126,
@@ -105,9 +93,8 @@
    ]
   },
   {
-   "id": 39,
-   "name": "Btn_back",
-   "spriteDir": "DefineSprite_39_Btn_back",
+   "index": 15,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     70,
@@ -115,9 +102,8 @@
    ]
   },
   {
-   "id": 48,
-   "name": "Btn_craft",
-   "spriteDir": "DefineSprite_48_Btn_craft",
+   "index": 16,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     70,
@@ -125,9 +111,8 @@
    ]
   },
   {
-   "id": 54,
-   "name": "Btn_launch",
-   "spriteDir": "DefineSprite_54_Btn_launch",
+   "index": 17,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     118,
@@ -135,9 +120,8 @@
    ]
   },
   {
-   "id": 57,
-   "name": "Btn_map",
-   "spriteDir": "DefineSprite_57_Btn_map",
+   "index": 18,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     70,
@@ -145,9 +129,8 @@
    ]
   },
   {
-   "id": 60,
-   "name": "Btn_settings",
-   "spriteDir": "DefineSprite_60_Btn_settings",
+   "index": 19,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     70,
@@ -155,9 +138,8 @@
    ]
   },
   {
-   "id": 63,
-   "name": "Btn_shop",
-   "spriteDir": "DefineSprite_63_Btn_shop",
+   "index": 20,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     70,
@@ -165,9 +147,8 @@
    ]
   },
   {
-   "id": 66,
-   "name": "Btn_view",
-   "spriteDir": "DefineSprite_66_Btn_view",
+   "index": 21,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     70,
@@ -175,9 +156,8 @@
    ]
   },
   {
-   "id": 71,
-   "name": "Help_hand",
-   "spriteDir": "DefineSprite_71_Help_hand",
+   "index": 22,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     50,
@@ -185,9 +165,8 @@
    ]
   },
   {
-   "id": 78,
-   "name": "Pic_a_closed",
-   "spriteDir": "DefineSprite_78_Pic_a_closed",
+   "index": 23,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     129,
@@ -195,9 +174,8 @@
    ]
   },
   {
-   "id": 80,
-   "name": "Pic_achi_bg",
-   "spriteDir": "DefineSprite_80_Pic_achi_bg",
+   "index": 24,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     128,
@@ -205,9 +183,8 @@
    ]
   },
   {
-   "id": 82,
-   "name": "Pic_alertPointer",
-   "spriteDir": "DefineSprite_82_Pic_alertPointer",
+   "index": 25,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     31,
@@ -215,9 +192,8 @@
    ]
   },
   {
-   "id": 89,
-   "name": "Pic_arrow_btn",
-   "spriteDir": "DefineSprite_89_Pic_arrow_btn",
+   "index": 26,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     62,
@@ -225,9 +201,8 @@
    ]
   },
   {
-   "id": 92,
-   "name": "Pic_button",
-   "spriteDir": "DefineSprite_92_Pic_button",
+   "index": 27,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     255,
@@ -235,9 +210,8 @@
    ]
   },
   {
-   "id": 95,
-   "name": "Pic_close_btn",
-   "spriteDir": "DefineSprite_95_Pic_close_btn",
+   "index": 28,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     70,
@@ -245,9 +219,8 @@
    ]
   },
   {
-   "id": 103,
-   "name": "Pic_contBtn",
-   "spriteDir": "DefineSprite_103_Pic_contBtn",
+   "index": 29,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     74,
@@ -255,19 +228,8 @@
    ]
   },
   {
-   "id": 105,
-   "name": "Pic_fill_black",
-   "spriteDir": "DefineSprite_105_Pic_fill_black",
-   "frames": 1,
-   "size": [
-    32,
-    32
-   ]
-  },
-  {
-   "id": 107,
-   "name": "Pic_fill_blue",
-   "spriteDir": "DefineSprite_107_Pic_fill_blue",
+   "index": 30,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     32,
@@ -275,9 +237,17 @@
    ]
   },
   {
-   "id": 111,
-   "name": "Pic_fx_btn",
-   "spriteDir": "DefineSprite_111_Pic_fx_btn",
+   "index": 31,
+   "kind": "sprite",
+   "frames": 1,
+   "size": [
+    32,
+    32
+   ]
+  },
+  {
+   "index": 32,
+   "kind": "sprite",
    "frames": 4,
    "size": [
     74,
@@ -285,9 +255,8 @@
    ]
   },
   {
-   "id": 114,
-   "name": "Pic_homeBtn",
-   "spriteDir": "DefineSprite_114_Pic_homeBtn",
+   "index": 33,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     74,
@@ -295,9 +264,8 @@
    ]
   },
   {
-   "id": 121,
-   "name": "Pic_mus_btn",
-   "spriteDir": "DefineSprite_121_Pic_mus_btn",
+   "index": 34,
+   "kind": "sprite",
    "frames": 4,
    "size": [
     74,
@@ -305,9 +273,8 @@
    ]
   },
   {
-   "id": 124,
-   "name": "Pic_ok_btn",
-   "spriteDir": "DefineSprite_124_Pic_ok_btn",
+   "index": 35,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     70,
@@ -315,9 +282,8 @@
    ]
   },
   {
-   "id": 127,
-   "name": "Pic_panel",
-   "spriteDir": "DefineSprite_127_Pic_panel",
+   "index": 36,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     62,
@@ -325,9 +291,8 @@
    ]
   },
   {
-   "id": 130,
-   "name": "Pic_play_btn",
-   "spriteDir": "DefineSprite_130_Pic_play_btn",
+   "index": 37,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     124,
@@ -335,9 +300,8 @@
    ]
   },
   {
-   "id": 136,
-   "name": "Pic_recPlace",
-   "spriteDir": "DefineSprite_136_Pic_recPlace",
+   "index": 38,
+   "kind": "sprite",
    "frames": 3,
    "size": [
     46,
@@ -345,9 +309,8 @@
    ]
   },
   {
-   "id": 139,
-   "name": "Pic_replay_btn",
-   "spriteDir": "DefineSprite_139_Pic_replay_btn",
+   "index": 39,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     74,
@@ -355,9 +318,8 @@
    ]
   },
   {
-   "id": 142,
-   "name": "Pic_scores_btn",
-   "spriteDir": "DefineSprite_142_Pic_scores_btn",
+   "index": 40,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     62,
@@ -365,9 +327,8 @@
    ]
   },
   {
-   "id": 144,
-   "name": "Pic_selectCorner",
-   "spriteDir": "DefineSprite_144_Pic_selectCorner",
+   "index": 41,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     16,
@@ -375,9 +336,8 @@
    ]
   },
   {
-   "id": 146,
-   "name": "Pic_shader_black",
-   "spriteDir": "DefineSprite_146_Pic_shader_black",
+   "index": 42,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     32,
@@ -385,9 +345,8 @@
    ]
   },
   {
-   "id": 149,
-   "name": "Pic_sponsorLogo",
-   "spriteDir": "DefineSprite_149_Pic_sponsorLogo",
+   "index": 43,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     256,
@@ -395,9 +354,8 @@
    ]
   },
   {
-   "id": 151,
-   "name": "Pic_tooltip",
-   "spriteDir": "DefineSprite_151_Pic_tooltip",
+   "index": 44,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     62,
@@ -405,9 +363,8 @@
    ]
   },
   {
-   "id": 154,
-   "name": "Pic_trophy_btn",
-   "spriteDir": "DefineSprite_154_Pic_trophy_btn",
+   "index": 45,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     70,
@@ -415,9 +372,8 @@
    ]
   },
   {
-   "id": 156,
-   "name": "UI_colorpicker",
-   "spriteDir": "DefineSprite_156_UI_colorpicker",
+   "index": 46,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     128,
@@ -425,9 +381,8 @@
    ]
   },
   {
-   "id": 160,
-   "name": "UI_joystick",
-   "spriteDir": "DefineSprite_160_UI_joystick",
+   "index": 47,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     128,
@@ -435,9 +390,8 @@
    ]
   },
   {
-   "id": 165,
-   "name": "UI_menuBtn",
-   "spriteDir": "DefineSprite_165_UI_menuBtn",
+   "index": 48,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     42,
@@ -445,9 +399,8 @@
    ]
   },
   {
-   "id": 169,
-   "name": "UI_resume",
-   "spriteDir": "DefineSprite_169_UI_resume",
+   "index": 49,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     207,
@@ -455,9 +408,8 @@
    ]
   },
   {
-   "id": 171,
-   "name": "UI_upg_movie",
-   "spriteDir": "DefineSprite_171_UI_upg_movie",
+   "index": 50,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     28,
@@ -465,9 +417,8 @@
    ]
   },
   {
-   "id": 176,
-   "name": "Font_clip",
-   "spriteDir": "DefineSprite_176_Font_clip",
+   "index": 51,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     515,
@@ -475,9 +426,8 @@
    ]
   },
   {
-   "id": 181,
-   "name": "Font_clip_title",
-   "spriteDir": "DefineSprite_181_Font_clip_title",
+   "index": 52,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     1025,
@@ -485,9 +435,8 @@
    ]
   },
   {
-   "id": 183,
-   "name": "Alien_spy_head",
-   "spriteDir": "DefineSprite_183_Alien_spy_head",
+   "index": 53,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     51,
@@ -495,9 +444,8 @@
    ]
   },
   {
-   "id": 184,
-   "name": "BGG_1",
-   "spriteDir": "DefineSprite_184_BGG_1",
+   "index": 54,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     1,
@@ -505,9 +453,8 @@
    ]
   },
   {
-   "id": 204,
-   "name": "Bullet_1",
-   "spriteDir": "DefineSprite_204_Bullet_1",
+   "index": 55,
+   "kind": "sprite",
    "frames": 18,
    "size": [
     9,
@@ -515,9 +462,8 @@
    ]
   },
   {
-   "id": 223,
-   "name": "Bullet_beam",
-   "spriteDir": "DefineSprite_223_Bullet_beam",
+   "index": 56,
+   "kind": "sprite",
    "frames": 18,
    "size": [
     31,
@@ -525,9 +471,8 @@
    ]
   },
   {
-   "id": 226,
-   "name": "Bullet_shoot",
-   "spriteDir": "DefineSprite_226_Bullet_shoot",
+   "index": 57,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     17,
@@ -535,9 +480,8 @@
    ]
   },
   {
-   "id": 245,
-   "name": "Enemy_b",
-   "spriteDir": "DefineSprite_245_Enemy_b",
+   "index": 58,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     63,
@@ -545,9 +489,8 @@
    ]
   },
   {
-   "id": 280,
-   "name": "_enemy_hand",
-   "spriteDir": "DefineSprite_280__enemy_hand",
+   "index": 59,
+   "kind": "sprite",
    "frames": 11,
    "size": [
     33,
@@ -555,9 +498,8 @@
    ]
   },
   {
-   "id": 281,
-   "name": "Enemy_hand",
-   "spriteDir": "DefineSprite_281_Enemy_hand",
+   "index": 60,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     33,
@@ -565,9 +507,8 @@
    ]
   },
   {
-   "id": 282,
-   "name": "Enemy_m",
-   "spriteDir": "DefineSprite_282_Enemy_m",
+   "index": 61,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     59,
@@ -575,9 +516,8 @@
    ]
   },
   {
-   "id": 293,
-   "name": "_enemy_neck",
-   "spriteDir": "DefineSprite_293__enemy_neck",
+   "index": 62,
+   "kind": "sprite",
    "frames": 10,
    "size": [
     61,
@@ -585,9 +525,8 @@
    ]
   },
   {
-   "id": 294,
-   "name": "Enemy_neck",
-   "spriteDir": "DefineSprite_294_Enemy_neck",
+   "index": 63,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     61,
@@ -595,9 +534,8 @@
    ]
   },
   {
-   "id": 303,
-   "name": "Enemy_s",
-   "spriteDir": "DefineSprite_303_Enemy_s",
+   "index": 64,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     29,
@@ -605,9 +543,8 @@
    ]
   },
   {
-   "id": 312,
-   "name": "Exposion_big_g",
-   "spriteDir": "DefineSprite_312_Exposion_big_g",
+   "index": 65,
+   "kind": "sprite",
    "frames": 8,
    "size": [
     68,
@@ -615,9 +552,8 @@
    ]
   },
   {
-   "id": 314,
-   "name": "Friend_arm",
-   "spriteDir": "DefineSprite_314_Friend_arm",
+   "index": 66,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     12,
@@ -625,9 +561,8 @@
    ]
   },
   {
-   "id": 316,
-   "name": "Friend_arm2",
-   "spriteDir": "DefineSprite_316_Friend_arm2",
+   "index": 67,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     32,
@@ -635,9 +570,8 @@
    ]
   },
   {
-   "id": 318,
-   "name": "Friend_body",
-   "spriteDir": "DefineSprite_318_Friend_body",
+   "index": 68,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     23,
@@ -645,9 +579,8 @@
    ]
   },
   {
-   "id": 320,
-   "name": "Friend_hand",
-   "spriteDir": "DefineSprite_320_Friend_hand",
+   "index": 69,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     13,
@@ -655,9 +588,8 @@
    ]
   },
   {
-   "id": 322,
-   "name": "Friend_leg",
-   "spriteDir": "DefineSprite_322_Friend_leg",
+   "index": 70,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     23,
@@ -665,9 +597,8 @@
    ]
   },
   {
-   "id": 326,
-   "name": "GA_cell",
-   "spriteDir": "DefineSprite_326_GA_cell",
+   "index": 71,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     58,
@@ -675,9 +606,8 @@
    ]
   },
   {
-   "id": 328,
-   "name": "GA_groundPart",
-   "spriteDir": "DefineSprite_328_GA_groundPart",
+   "index": 72,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     29,
@@ -685,9 +615,8 @@
    ]
   },
   {
-   "id": 330,
-   "name": "GA_lockedCell",
-   "spriteDir": "DefineSprite_330_GA_lockedCell",
+   "index": 73,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     45,
@@ -695,9 +624,8 @@
    ]
   },
   {
-   "id": 333,
-   "name": "GA_noise",
-   "spriteDir": "DefineSprite_333_GA_noise",
+   "index": 74,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     64,
@@ -705,9 +633,8 @@
    ]
   },
   {
-   "id": 365,
-   "name": "GA_storagePanel",
-   "spriteDir": "DefineSprite_365_GA_storagePanel",
+   "index": 75,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     296,
@@ -715,9 +642,8 @@
    ]
   },
   {
-   "id": 367,
-   "name": "Help_circle_g",
-   "spriteDir": "DefineSprite_367_Help_circle_g",
+   "index": 76,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     98,
@@ -725,9 +651,8 @@
    ]
   },
   {
-   "id": 369,
-   "name": "Help_circle_r",
-   "spriteDir": "DefineSprite_369_Help_circle_r",
+   "index": 77,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     98,
@@ -735,9 +660,8 @@
    ]
   },
   {
-   "id": 371,
-   "name": "Help_circle_w",
-   "spriteDir": "DefineSprite_371_Help_circle_w",
+   "index": 78,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     98,
@@ -745,9 +669,8 @@
    ]
   },
   {
-   "id": 374,
-   "name": "Lair_egg",
-   "spriteDir": "DefineSprite_374_Lair_egg",
+   "index": 79,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     48,
@@ -755,9 +678,8 @@
    ]
   },
   {
-   "id": 377,
-   "name": "Lair_eye",
-   "spriteDir": "DefineSprite_377_Lair_eye",
+   "index": 80,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     63,
@@ -765,9 +687,8 @@
    ]
   },
   {
-   "id": 379,
-   "name": "Lair_link",
-   "spriteDir": "DefineSprite_379_Lair_link",
+   "index": 81,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     124,
@@ -775,9 +696,8 @@
    ]
   },
   {
-   "id": 381,
-   "name": "Lair_past",
-   "spriteDir": "DefineSprite_381_Lair_past",
+   "index": 82,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     61,
@@ -785,9 +705,8 @@
    ]
   },
   {
-   "id": 384,
-   "name": "Lair_pipes",
-   "spriteDir": "DefineSprite_384_Lair_pipes",
+   "index": 83,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     63,
@@ -795,9 +714,8 @@
    ]
   },
   {
-   "id": 388,
-   "name": "Lair_pipes2",
-   "spriteDir": "DefineSprite_388_Lair_pipes2",
+   "index": 84,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     64,
@@ -805,9 +723,8 @@
    ]
   },
   {
-   "id": 390,
-   "name": "Lair_pipesS",
-   "spriteDir": "DefineSprite_390_Lair_pipesS",
+   "index": 85,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     29,
@@ -815,9 +732,8 @@
    ]
   },
   {
-   "id": 392,
-   "name": "Lair_shield",
-   "spriteDir": "DefineSprite_392_Lair_shield",
+   "index": 86,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     63,
@@ -825,9 +741,8 @@
    ]
   },
   {
-   "id": 394,
-   "name": "Lair_shoot",
-   "spriteDir": "DefineSprite_394_Lair_shoot",
+   "index": 87,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     39,
@@ -835,9 +750,8 @@
    ]
   },
   {
-   "id": 398,
-   "name": "Lair_t_bot",
-   "spriteDir": "DefineSprite_398_Lair_t_bot",
+   "index": 88,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     46,
@@ -845,9 +759,8 @@
    ]
   },
   {
-   "id": 401,
-   "name": "Lair_tp",
-   "spriteDir": "DefineSprite_401_Lair_tp",
+   "index": 89,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     62,
@@ -855,9 +768,8 @@
    ]
   },
   {
-   "id": 404,
-   "name": "ModuleT_aliengun",
-   "spriteDir": "DefineSprite_404_ModuleT_aliengun",
+   "index": 90,
+   "kind": "sprite",
    "frames": 11,
    "size": [
     24,
@@ -865,9 +777,8 @@
    ]
   },
   {
-   "id": 407,
-   "name": "ModuleT_cabin",
-   "spriteDir": "DefineSprite_407_ModuleT_cabin",
+   "index": 91,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     38,
@@ -875,9 +786,8 @@
    ]
   },
   {
-   "id": 410,
-   "name": "ModuleT_fuel",
-   "spriteDir": "DefineSprite_410_ModuleT_fuel",
+   "index": 92,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     27,
@@ -885,9 +795,8 @@
    ]
   },
   {
-   "id": 413,
-   "name": "ModuleT_laser",
-   "spriteDir": "DefineSprite_413_ModuleT_laser",
+   "index": 93,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     27,
@@ -895,9 +804,8 @@
    ]
   },
   {
-   "id": 417,
-   "name": "ModuleT_plasma",
-   "spriteDir": "DefineSprite_417_ModuleT_plasma",
+   "index": 94,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     26,
@@ -905,9 +813,8 @@
    ]
   },
   {
-   "id": 421,
-   "name": "ModuleT_rifle",
-   "spriteDir": "DefineSprite_421_ModuleT_rifle",
+   "index": 95,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     24,
@@ -915,9 +822,8 @@
    ]
   },
   {
-   "id": 425,
-   "name": "ModuleT_rocket",
-   "spriteDir": "DefineSprite_425_ModuleT_rocket",
+   "index": 96,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     24,
@@ -925,9 +831,8 @@
    ]
   },
   {
-   "id": 428,
-   "name": "ModuleT_shield",
-   "spriteDir": "DefineSprite_428_ModuleT_shield",
+   "index": 97,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     25,
@@ -935,9 +840,8 @@
    ]
   },
   {
-   "id": 431,
-   "name": "ModuleT_shield2",
-   "spriteDir": "DefineSprite_431_ModuleT_shield2",
+   "index": 98,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     25,
@@ -945,9 +849,8 @@
    ]
   },
   {
-   "id": 435,
-   "name": "_hp_back_bg",
-   "spriteDir": "DefineSprite_435__hp_back_bg",
+   "index": 99,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     5,
@@ -955,9 +858,8 @@
    ]
   },
   {
-   "id": 437,
-   "name": "Module_alienBase",
-   "spriteDir": "DefineSprite_437_Module_alienBase",
+   "index": 100,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     53,
@@ -965,9 +867,8 @@
    ]
   },
   {
-   "id": 439,
-   "name": "Module_base",
-   "spriteDir": "DefineSprite_439_Module_base",
+   "index": 101,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     52,
@@ -975,9 +876,8 @@
    ]
   },
   {
-   "id": 465,
-   "name": "Module_baseC",
-   "spriteDir": "DefineSprite_465_Module_baseC",
+   "index": 102,
+   "kind": "sprite",
    "frames": 15,
    "size": [
     65,
@@ -985,9 +885,8 @@
    ]
   },
   {
-   "id": 467,
-   "name": "Module_base_c",
-   "spriteDir": "DefineSprite_467_Module_base_c",
+   "index": 103,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     52,
@@ -995,9 +894,8 @@
    ]
   },
   {
-   "id": 469,
-   "name": "Module_btn_c",
-   "spriteDir": "DefineSprite_469_Module_btn_c",
+   "index": 104,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     52,
@@ -1005,9 +903,8 @@
    ]
   },
   {
-   "id": 473,
-   "name": "Module_btn_call",
-   "spriteDir": "DefineSprite_473_Module_btn_call",
+   "index": 105,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     41,
@@ -1015,9 +912,8 @@
    ]
   },
   {
-   "id": 475,
-   "name": "Module_btn_heal",
-   "spriteDir": "DefineSprite_475_Module_btn_heal",
+   "index": 106,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     41,
@@ -1025,9 +921,8 @@
    ]
   },
   {
-   "id": 477,
-   "name": "Module_btn_nuke",
-   "spriteDir": "DefineSprite_477_Module_btn_nuke",
+   "index": 107,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     41,
@@ -1035,9 +930,8 @@
    ]
   },
   {
-   "id": 486,
-   "name": "Module_dead",
-   "spriteDir": "DefineSprite_486_Module_dead",
+   "index": 108,
+   "kind": "sprite",
    "frames": 4,
    "size": [
     53,
@@ -1045,9 +939,8 @@
    ]
   },
   {
-   "id": 488,
-   "name": "_module_fire",
-   "spriteDir": "DefineSprite_488__module_fire",
+   "index": 109,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     15,
@@ -1055,9 +948,8 @@
    ]
   },
   {
-   "id": 489,
-   "name": "Module_eng_fire",
-   "spriteDir": "DefineSprite_489_Module_eng_fire",
+   "index": 110,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     25,
@@ -1065,9 +957,8 @@
    ]
   },
   {
-   "id": 493,
-   "name": "Module_gun",
-   "spriteDir": "DefineSprite_493_Module_gun",
+   "index": 111,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     24,
@@ -1075,9 +966,8 @@
    ]
   },
   {
-   "id": 496,
-   "name": "Module_rock",
-   "spriteDir": "DefineSprite_496_Module_rock",
+   "index": 112,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     20,
@@ -1085,9 +975,8 @@
    ]
   },
   {
-   "id": 498,
-   "name": "Module_shield_f",
-   "spriteDir": "DefineSprite_498_Module_shield_f",
+   "index": 113,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     16,
@@ -1095,9 +984,8 @@
    ]
   },
   {
-   "id": 500,
-   "name": "Pic_add",
-   "spriteDir": "DefineSprite_500_Pic_add",
+   "index": 114,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     14,
@@ -1105,9 +993,8 @@
    ]
   },
   {
-   "id": 503,
-   "name": "Pic_alienTaker",
-   "spriteDir": "DefineSprite_503_Pic_alienTaker",
+   "index": 115,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     61,
@@ -1115,9 +1002,8 @@
    ]
   },
   {
-   "id": 505,
-   "name": "Pic_cristal",
-   "spriteDir": "DefineSprite_505_Pic_cristal",
+   "index": 116,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     23,
@@ -1125,9 +1011,8 @@
    ]
   },
   {
-   "id": 514,
-   "name": "Pic_expl_s",
-   "spriteDir": "DefineSprite_514_Pic_expl_s",
+   "index": 117,
+   "kind": "sprite",
    "frames": 8,
    "size": [
     67,
@@ -1135,9 +1020,8 @@
    ]
   },
   {
-   "id": 525,
-   "name": "Pic_explod_small",
-   "spriteDir": "DefineSprite_525_Pic_explod_small",
+   "index": 118,
+   "kind": "sprite",
    "frames": 6,
    "size": [
     45,
@@ -1145,9 +1029,8 @@
    ]
   },
   {
-   "id": 536,
-   "name": "Pic_explodeMod",
-   "spriteDir": "DefineSprite_536_Pic_explodeMod",
+   "index": 119,
+   "kind": "sprite",
    "frames": 10,
    "size": [
     63,
@@ -1155,9 +1038,8 @@
    ]
   },
   {
-   "id": 541,
-   "name": "Pic_fire",
-   "spriteDir": "DefineSprite_541_Pic_fire",
+   "index": 120,
+   "kind": "sprite",
    "frames": 3,
    "size": [
     64,
@@ -1165,9 +1047,8 @@
    ]
   },
   {
-   "id": 543,
-   "name": "Pic_flash",
-   "spriteDir": "DefineSprite_543_Pic_flash",
+   "index": 121,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     128,
@@ -1175,9 +1056,8 @@
    ]
   },
   {
-   "id": 545,
-   "name": "Pic_flashMid",
-   "spriteDir": "DefineSprite_545_Pic_flashMid",
+   "index": 122,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     64,
@@ -1185,9 +1065,8 @@
    ]
   },
   {
-   "id": 547,
-   "name": "Pic_grid",
-   "spriteDir": "DefineSprite_547_Pic_grid",
+   "index": 123,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     67,
@@ -1195,9 +1074,8 @@
    ]
   },
   {
-   "id": 553,
-   "name": "Pic_hpBar",
-   "spriteDir": "DefineSprite_553_Pic_hpBar",
+   "index": 124,
+   "kind": "sprite",
    "frames": 5,
    "size": [
     3,
@@ -1205,9 +1083,8 @@
    ]
   },
   {
-   "id": 555,
-   "name": "Pic_lock",
-   "spriteDir": "DefineSprite_555_Pic_lock",
+   "index": 125,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     26,
@@ -1215,9 +1092,8 @@
    ]
   },
   {
-   "id": 558,
-   "name": "Pic_mapItems",
-   "spriteDir": "DefineSprite_558_Pic_mapItems",
+   "index": 126,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     58,
@@ -1225,9 +1101,8 @@
    ]
   },
   {
-   "id": 560,
-   "name": "Pic_mapLine",
-   "spriteDir": "DefineSprite_560_Pic_mapLine",
+   "index": 127,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     58,
@@ -1235,9 +1110,8 @@
    ]
   },
   {
-   "id": 568,
-   "name": "Pic_mapStar",
-   "spriteDir": "DefineSprite_568_Pic_mapStar",
+   "index": 128,
+   "kind": "sprite",
    "frames": 7,
    "size": [
     63,
@@ -1245,9 +1119,8 @@
    ]
   },
   {
-   "id": 570,
-   "name": "Pic_meleBeam",
-   "spriteDir": "DefineSprite_570_Pic_meleBeam",
+   "index": 129,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     16,
@@ -1255,9 +1128,8 @@
    ]
   },
   {
-   "id": 572,
-   "name": "Pic_ringWhite",
-   "spriteDir": "DefineSprite_572_Pic_ringWhite",
+   "index": 130,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     32,
@@ -1265,9 +1137,8 @@
    ]
   },
   {
-   "id": 573,
-   "name": "Pic_ringRed",
-   "spriteDir": "DefineSprite_573_Pic_ringRed",
+   "index": 131,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     64,
@@ -1275,9 +1146,8 @@
    ]
   },
   {
-   "id": 575,
-   "name": "Pic_spy_fly",
-   "spriteDir": "DefineSprite_575_Pic_spy_fly",
+   "index": 132,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     128,
@@ -1285,9 +1155,8 @@
    ]
   },
   {
-   "id": 577,
-   "name": "Pic_spy_in",
-   "spriteDir": "DefineSprite_577_Pic_spy_in",
+   "index": 133,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     61,
@@ -1295,9 +1164,8 @@
    ]
   },
   {
-   "id": 581,
-   "name": "_pic_zub",
-   "spriteDir": "DefineSprite_581__pic_zub",
+   "index": 134,
+   "kind": "sprite",
    "frames": 3,
    "size": [
     64,
@@ -1305,9 +1173,8 @@
    ]
   },
   {
-   "id": 582,
-   "name": "Pic_zub",
-   "spriteDir": "DefineSprite_582_Pic_zub",
+   "index": 135,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     64,
@@ -1315,9 +1182,8 @@
    ]
   },
   {
-   "id": 584,
-   "name": "Res_container",
-   "spriteDir": "DefineSprite_584_Res_container",
+   "index": 136,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     57,
@@ -1325,9 +1191,8 @@
    ]
   },
   {
-   "id": 586,
-   "name": "Res_container_o",
-   "spriteDir": "DefineSprite_586_Res_container_o",
+   "index": 137,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     49,
@@ -1335,9 +1200,8 @@
    ]
   },
   {
-   "id": 593,
-   "name": "Ship_droid_1",
-   "spriteDir": "DefineSprite_593_Ship_droid_1",
+   "index": 138,
+   "kind": "sprite",
    "frames": 3,
    "size": [
     33,
@@ -1345,9 +1209,8 @@
    ]
   },
   {
-   "id": 602,
-   "name": "Ship_eff_razryad",
-   "spriteDir": "DefineSprite_602_Ship_eff_razryad",
+   "index": 139,
+   "kind": "sprite",
    "frames": 8,
    "size": [
     50,
@@ -1355,9 +1218,8 @@
    ]
   },
   {
-   "id": 606,
-   "name": "Ship_engine",
-   "spriteDir": "DefineSprite_606_Ship_engine",
+   "index": 140,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     8,
@@ -1365,9 +1227,8 @@
    ]
   },
   {
-   "id": 608,
-   "name": "Ship_magnet",
-   "spriteDir": "DefineSprite_608_Ship_magnet",
+   "index": 141,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     26,
@@ -1375,9 +1236,8 @@
    ]
   },
   {
-   "id": 612,
-   "name": "Ship_zahvat",
-   "spriteDir": "DefineSprite_612_Ship_zahvat",
+   "index": 142,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     20,
@@ -1385,9 +1245,8 @@
    ]
   },
   {
-   "id": 614,
-   "name": "Ship_zahvat_line",
-   "spriteDir": "DefineSprite_614_Ship_zahvat_line",
+   "index": 143,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     8,
@@ -1395,9 +1254,8 @@
    ]
   },
   {
-   "id": 620,
-   "name": "Shop_price_crystal",
-   "spriteDir": "DefineSprite_620_Shop_price_crystal",
+   "index": 144,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     61,
@@ -1405,9 +1263,8 @@
    ]
   },
   {
-   "id": 626,
-   "name": "Space_StarB_pic",
-   "spriteDir": "DefineSprite_626_Space_StarB_pic",
+   "index": 145,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     258,
@@ -1415,9 +1272,8 @@
    ]
   },
   {
-   "id": 628,
-   "name": "Space_StarF_pic",
-   "spriteDir": "DefineSprite_628_Space_StarF_pic",
+   "index": 146,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     250,
@@ -1425,9 +1281,8 @@
    ]
   },
   {
-   "id": 630,
-   "name": "Space_p1",
-   "spriteDir": "DefineSprite_630_Space_p1",
+   "index": 147,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     182,
@@ -1435,9 +1290,8 @@
    ]
   },
   {
-   "id": 632,
-   "name": "Space_p2",
-   "spriteDir": "DefineSprite_632_Space_p2",
+   "index": 148,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     119,
@@ -1445,9 +1299,8 @@
    ]
   },
   {
-   "id": 634,
-   "name": "Space_p3",
-   "spriteDir": "DefineSprite_634_Space_p3",
+   "index": 149,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     122,
@@ -1455,9 +1308,8 @@
    ]
   },
   {
-   "id": 655,
-   "name": "Tiles_s1",
-   "spriteDir": "DefineSprite_655_Tiles_s1",
+   "index": 150,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     509,
@@ -1465,9 +1317,8 @@
    ]
   },
   {
-   "id": 684,
-   "name": "Tiles_s2",
-   "spriteDir": "DefineSprite_684_Tiles_s2",
+   "index": 151,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     500,
@@ -1475,9 +1326,8 @@
    ]
   },
   {
-   "id": 706,
-   "name": "Tiles_s3",
-   "spriteDir": "DefineSprite_706_Tiles_s3",
+   "index": 152,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     503,
@@ -1485,9 +1335,8 @@
    ]
   },
   {
-   "id": 724,
-   "name": "Tiles_s4",
-   "spriteDir": "DefineSprite_724_Tiles_s4",
+   "index": 153,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     503,
@@ -1495,9 +1344,8 @@
    ]
   },
   {
-   "id": 729,
-   "name": "UI_coin",
-   "spriteDir": "DefineSprite_729_UI_coin",
+   "index": 154,
+   "kind": "sprite",
    "frames": 4,
    "size": [
     15,
@@ -1505,9 +1353,8 @@
    ]
   },
   {
-   "id": 731,
-   "name": "UI_cryst_bg",
-   "spriteDir": "DefineSprite_731_UI_cryst_bg",
+   "index": 155,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     123,
@@ -1515,9 +1362,8 @@
    ]
   },
   {
-   "id": 752,
-   "name": "UI_descriptinPanel",
-   "spriteDir": "DefineSprite_752_UI_descriptinPanel",
+   "index": 156,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     351,
@@ -1525,9 +1371,8 @@
    ]
   },
   {
-   "id": 755,
-   "name": "UI_eng_portr",
-   "spriteDir": "DefineSprite_755_UI_eng_portr",
+   "index": 157,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     58,
@@ -1535,9 +1380,8 @@
    ]
   },
   {
-   "id": 757,
-   "name": "UI_fuelBar",
-   "spriteDir": "DefineSprite_757_UI_fuelBar",
+   "index": 158,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     16,
@@ -1545,9 +1389,8 @@
    ]
   },
   {
-   "id": 759,
-   "name": "UI_fuelOuter",
-   "spriteDir": "DefineSprite_759_UI_fuelOuter",
+   "index": 159,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     30,
@@ -1555,9 +1398,8 @@
    ]
   },
   {
-   "id": 764,
-   "name": "UI_fuelTop",
-   "spriteDir": "DefineSprite_764_UI_fuelTop",
+   "index": 160,
+   "kind": "sprite",
    "frames": 8,
    "size": [
     76,
@@ -1565,9 +1407,8 @@
    ]
   },
   {
-   "id": 767,
-   "name": "UI_hang_portr",
-   "spriteDir": "DefineSprite_767_UI_hang_portr",
+   "index": 161,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     58,
@@ -1575,9 +1416,8 @@
    ]
   },
   {
-   "id": 770,
-   "name": "UI_map_portr",
-   "spriteDir": "DefineSprite_770_UI_map_portr",
+   "index": 162,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     59,
@@ -1585,9 +1425,8 @@
    ]
   },
   {
-   "id": 773,
-   "name": "UI_mech_portr",
-   "spriteDir": "DefineSprite_773_UI_mech_portr",
+   "index": 163,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     58,
@@ -1595,9 +1434,8 @@
    ]
   },
   {
-   "id": 775,
-   "name": "UI_module_hl",
-   "spriteDir": "DefineSprite_775_UI_module_hl",
+   "index": 164,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     56,
@@ -1605,9 +1443,8 @@
    ]
   },
   {
-   "id": 777,
-   "name": "UI_new",
-   "spriteDir": "DefineSprite_777_UI_new",
+   "index": 165,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     31,
@@ -1615,9 +1452,8 @@
    ]
   },
   {
-   "id": 780,
-   "name": "UI_shipPoint",
-   "spriteDir": "DefineSprite_780_UI_shipPoint",
+   "index": 166,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     31,
@@ -1625,9 +1461,8 @@
    ]
   },
   {
-   "id": 783,
-   "name": "UI_shop_portr",
-   "spriteDir": "DefineSprite_783_UI_shop_portr",
+   "index": 167,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     58,
@@ -1635,9 +1470,8 @@
    ]
   },
   {
-   "id": 785,
-   "name": "UI_targBad",
-   "spriteDir": "DefineSprite_785_UI_targBad",
+   "index": 168,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     15,
@@ -1645,9 +1479,8 @@
    ]
   },
   {
-   "id": 787,
-   "name": "UI_targGood",
-   "spriteDir": "DefineSprite_787_UI_targGood",
+   "index": 169,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     15,
@@ -1655,9 +1488,8 @@
    ]
   },
   {
-   "id": 790,
-   "name": "UI_trash",
-   "spriteDir": "DefineSprite_790_UI_trash",
+   "index": 170,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     40,
@@ -1665,9 +1497,8 @@
    ]
   },
   {
-   "id": 792,
-   "name": "UI_trashFrame",
-   "spriteDir": "DefineSprite_792_UI_trashFrame",
+   "index": 171,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     56,
@@ -1675,9 +1506,8 @@
    ]
   },
   {
-   "id": 812,
-   "name": "_Lair_eye",
-   "spriteDir": "DefineSprite_812__Lair_eye",
+   "index": 172,
+   "kind": "sprite",
    "frames": 16,
    "size": [
     77,
@@ -1685,9 +1515,8 @@
    ]
   },
   {
-   "id": 820,
-   "name": "_Lair_past",
-   "spriteDir": "DefineSprite_820__Lair_past",
+   "index": 173,
+   "kind": "sprite",
    "frames": 8,
    "size": [
     64,
@@ -1695,9 +1524,8 @@
    ]
   },
   {
-   "id": 826,
-   "name": "_alien_details1",
-   "spriteDir": "DefineSprite_826__alien_details1",
+   "index": 174,
+   "kind": "sprite",
    "frames": 5,
    "size": [
     18,
@@ -1705,9 +1533,8 @@
    ]
   },
   {
-   "id": 834,
-   "name": "_bg_grounds",
-   "spriteDir": "DefineSprite_834__bg_grounds",
+   "index": 175,
+   "kind": "sprite",
    "frames": 4,
    "size": [
     518,
@@ -1715,9 +1542,8 @@
    ]
   },
   {
-   "id": 874,
-   "name": "_enemy_eye",
-   "spriteDir": "DefineSprite_874__enemy_eye",
+   "index": 176,
+   "kind": "sprite",
    "frames": 13,
    "size": [
     10,
@@ -1725,9 +1551,8 @@
    ]
   },
   {
-   "id": 912,
-   "name": "_enemy_jaws",
-   "spriteDir": "DefineSprite_912__enemy_jaws",
+   "index": 177,
+   "kind": "sprite",
    "frames": 14,
    "size": [
     14,
@@ -1735,9 +1560,8 @@
    ]
   },
   {
-   "id": 937,
-   "name": "_enemy_spike",
-   "spriteDir": "DefineSprite_937__enemy_spike",
+   "index": 178,
+   "kind": "sprite",
    "frames": 20,
    "size": [
     36,
@@ -1745,9 +1569,8 @@
    ]
   },
   {
-   "id": 939,
-   "name": "_module_base2",
-   "spriteDir": "DefineSprite_939__module_base2",
+   "index": 179,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     52,
@@ -1755,9 +1578,8 @@
    ]
   },
   {
-   "id": 946,
-   "name": "_rocket_details",
-   "spriteDir": "DefineSprite_946__rocket_details",
+   "index": 180,
+   "kind": "sprite",
    "frames": 6,
    "size": [
     13,
@@ -1765,9 +1587,8 @@
    ]
   },
   {
-   "id": 972,
-   "name": "_ship_detail_s",
-   "spriteDir": "DefineSprite_972__ship_detail_s",
+   "index": 181,
+   "kind": "sprite",
    "frames": 25,
    "size": [
     23,
@@ -1775,9 +1596,8 @@
    ]
   },
   {
-   "id": 979,
-   "name": "BG_mainMenu",
-   "spriteDir": "DefineSprite_979_BG_mainMenu",
+   "index": 182,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     1190,
@@ -1785,9 +1605,8 @@
    ]
   },
   {
-   "id": 981,
-   "name": "BG_theend",
-   "spriteDir": "DefineSprite_981_BG_theend",
+   "index": 183,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     817,
@@ -1795,9 +1614,8 @@
    ]
   },
   {
-   "id": 983,
-   "name": "Letter_3",
-   "spriteDir": "DefineSprite_983_Letter_3",
+   "index": 184,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     65,
@@ -1805,9 +1623,8 @@
    ]
   },
   {
-   "id": 985,
-   "name": "Letter_A",
-   "spriteDir": "DefineSprite_985_Letter_A",
+   "index": 185,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     39,
@@ -1815,9 +1632,8 @@
    ]
   },
   {
-   "id": 987,
-   "name": "Letter_A2",
-   "spriteDir": "DefineSprite_987_Letter_A2",
+   "index": 186,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     39,
@@ -1825,9 +1641,8 @@
    ]
   },
   {
-   "id": 989,
-   "name": "Letter_E",
-   "spriteDir": "DefineSprite_989_Letter_E",
+   "index": 187,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     37,
@@ -1835,9 +1650,8 @@
    ]
   },
   {
-   "id": 990,
-   "name": "Letter_E2",
-   "spriteDir": "DefineSprite_990_Letter_E2",
+   "index": 188,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     37,
@@ -1845,9 +1659,8 @@
    ]
   },
   {
-   "id": 992,
-   "name": "Letter_G",
-   "spriteDir": "DefineSprite_992_Letter_G",
+   "index": 189,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     40,
@@ -1855,9 +1668,8 @@
    ]
   },
   {
-   "id": 994,
-   "name": "Letter_G2",
-   "spriteDir": "DefineSprite_994_Letter_G2",
+   "index": 190,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     49,
@@ -1865,9 +1677,8 @@
    ]
   },
   {
-   "id": 996,
-   "name": "Letter_I",
-   "spriteDir": "DefineSprite_996_Letter_I",
+   "index": 191,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     9,
@@ -1875,9 +1686,8 @@
    ]
   },
   {
-   "id": 998,
-   "name": "Letter_L",
-   "spriteDir": "DefineSprite_998_Letter_L",
+   "index": 192,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     40,
@@ -1885,9 +1695,8 @@
    ]
   },
   {
-   "id": 1000,
-   "name": "Letter_S",
-   "spriteDir": "DefineSprite_1000_Letter_S",
+   "index": 193,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     40,
@@ -1895,9 +1704,8 @@
    ]
   },
   {
-   "id": 1002,
-   "name": "Letter_X",
-   "spriteDir": "DefineSprite_1002_Letter_X",
+   "index": 194,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     48,
@@ -1905,9 +1713,8 @@
    ]
   },
   {
-   "id": 1004,
-   "name": "Letter_Y",
-   "spriteDir": "DefineSprite_1004_Letter_Y",
+   "index": 195,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     47,
@@ -1915,9 +1722,8 @@
    ]
   },
   {
-   "id": 1006,
-   "name": "Pic_btn_lvl",
-   "spriteDir": "DefineSprite_1006_Pic_btn_lvl",
+   "index": 196,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     15,
@@ -1925,9 +1731,8 @@
    ]
   },
   {
-   "id": 1007,
-   "name": "Pic_btn_lvl2",
-   "spriteDir": "DefineSprite_1007_Pic_btn_lvl2",
+   "index": 197,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     31,
@@ -1935,9 +1740,8 @@
    ]
   },
   {
-   "id": 1015,
-   "name": "Pic_cab_p1",
-   "spriteDir": "DefineSprite_1015_Pic_cab_p1",
+   "index": 198,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     70,
@@ -1945,9 +1749,8 @@
    ]
   },
   {
-   "id": 1023,
-   "name": "Pic_cab_p2",
-   "spriteDir": "DefineSprite_1023_Pic_cab_p2",
+   "index": 199,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     69,
@@ -1955,9 +1758,8 @@
    ]
   },
   {
-   "id": 1030,
-   "name": "Pic_cab_p3",
-   "spriteDir": "DefineSprite_1030_Pic_cab_p3",
+   "index": 200,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     67,
@@ -1965,9 +1767,8 @@
    ]
   },
   {
-   "id": 1032,
-   "name": "Pic_craft_b",
-   "spriteDir": "DefineSprite_1032_Pic_craft_b",
+   "index": 201,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     175,
@@ -1975,9 +1776,8 @@
    ]
   },
   {
-   "id": 1034,
-   "name": "Pic_craft_h1",
-   "spriteDir": "DefineSprite_1034_Pic_craft_h1",
+   "index": 202,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     86,
@@ -1985,9 +1785,8 @@
    ]
   },
   {
-   "id": 1036,
-   "name": "Pic_craft_h2",
-   "spriteDir": "DefineSprite_1036_Pic_craft_h2",
+   "index": 203,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     56,
@@ -1995,9 +1794,8 @@
    ]
   },
   {
-   "id": 1038,
-   "name": "Pic_craft_h3",
-   "spriteDir": "DefineSprite_1038_Pic_craft_h3",
+   "index": 204,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     78,
@@ -2005,9 +1803,8 @@
    ]
   },
   {
-   "id": 1055,
-   "name": "Pic_cry_b1",
-   "spriteDir": "DefineSprite_1055_Pic_cry_b1",
+   "index": 205,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     233,
@@ -2015,9 +1812,8 @@
    ]
   },
   {
-   "id": 1059,
-   "name": "Pic_cry_b2",
-   "spriteDir": "DefineSprite_1059_Pic_cry_b2",
+   "index": 206,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     233,
@@ -2025,9 +1821,8 @@
    ]
   },
   {
-   "id": 1062,
-   "name": "Pic_cry_b3",
-   "spriteDir": "DefineSprite_1062_Pic_cry_b3",
+   "index": 207,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     233,
@@ -2035,9 +1830,8 @@
    ]
   },
   {
-   "id": 1065,
-   "name": "Pic_cry_b4",
-   "spriteDir": "DefineSprite_1065_Pic_cry_b4",
+   "index": 208,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     233,
@@ -2045,9 +1839,8 @@
    ]
   },
   {
-   "id": 1072,
-   "name": "Pic_groundDestroy",
-   "spriteDir": "DefineSprite_1072_Pic_groundDestroy",
+   "index": 209,
+   "kind": "sprite",
    "frames": 6,
    "size": [
     62,
@@ -2055,9 +1848,8 @@
    ]
   },
   {
-   "id": 1074,
-   "name": "Pic_people",
-   "spriteDir": "DefineSprite_1074_Pic_people",
+   "index": 210,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     5,
@@ -2065,9 +1857,8 @@
    ]
   },
   {
-   "id": 1076,
-   "name": "UI_cryG",
-   "spriteDir": "DefineSprite_1076_UI_cryG",
+   "index": 211,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     61,
@@ -2075,9 +1866,8 @@
    ]
   },
   {
-   "id": 1077,
-   "name": "Res_B",
-   "spriteDir": "DefineSprite_1077_Res_B",
+   "index": 212,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     31,
@@ -2085,9 +1875,8 @@
    ]
   },
   {
-   "id": 1079,
-   "name": "UI_cryY",
-   "spriteDir": "DefineSprite_1079_UI_cryY",
+   "index": 213,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     61,
@@ -2095,9 +1884,8 @@
    ]
   },
   {
-   "id": 1080,
-   "name": "Res_G",
-   "spriteDir": "DefineSprite_1080_Res_G",
+   "index": 214,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     31,
@@ -2105,9 +1893,8 @@
    ]
   },
   {
-   "id": 1082,
-   "name": "UI_cryR",
-   "spriteDir": "DefineSprite_1082_UI_cryR",
+   "index": 215,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     60,
@@ -2115,9 +1902,8 @@
    ]
   },
   {
-   "id": 1083,
-   "name": "Res_R",
-   "spriteDir": "DefineSprite_1083_Res_R",
+   "index": 216,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     30,
@@ -2125,9 +1911,8 @@
    ]
   },
   {
-   "id": 1090,
-   "name": "Ship_cab1",
-   "spriteDir": "DefineSprite_1090_Ship_cab1",
+   "index": 217,
+   "kind": "sprite",
    "frames": 2,
    "size": [
     63,
@@ -2135,9 +1920,8 @@
    ]
   },
   {
-   "id": 1093,
-   "name": "UI_capacityIcon",
-   "spriteDir": "DefineSprite_1093_UI_capacityIcon",
+   "index": 218,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     29,
@@ -2145,9 +1929,8 @@
    ]
   },
   {
-   "id": 1096,
-   "name": "UI_fuelIcon",
-   "spriteDir": "DefineSprite_1096_UI_fuelIcon",
+   "index": 219,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     21,
@@ -2155,9 +1938,8 @@
    ]
   },
   {
-   "id": 1103,
-   "name": "UI_m_settings",
-   "spriteDir": "DefineSprite_1103_UI_m_settings",
+   "index": 220,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     66,
@@ -2165,9 +1947,8 @@
    ]
   },
   {
-   "id": 1106,
-   "name": "UI_mm_info",
-   "spriteDir": "DefineSprite_1106_UI_mm_info",
+   "index": 221,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     66,
@@ -2175,9 +1956,8 @@
    ]
   },
   {
-   "id": 1108,
-   "name": "UI_pilotsIcon",
-   "spriteDir": "DefineSprite_1108_UI_pilotsIcon",
+   "index": 222,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     30,
@@ -2185,9 +1965,8 @@
    ]
   },
   {
-   "id": 1110,
-   "name": "UI_planetIcon",
-   "spriteDir": "DefineSprite_1110_UI_planetIcon",
+   "index": 223,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     22,
@@ -2195,9 +1974,8 @@
    ]
   },
   {
-   "id": 1114,
-   "name": "UI_playBtn",
-   "spriteDir": "DefineSprite_1114_UI_playBtn",
+   "index": 224,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     95,
@@ -2205,9 +1983,8 @@
    ]
   },
   {
-   "id": 1116,
-   "name": "UI_title",
-   "spriteDir": "DefineSprite_1116_UI_title",
+   "index": 225,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     441,
@@ -2215,9 +1992,8 @@
    ]
   },
   {
-   "id": 1118,
-   "name": "UI_titlePic",
-   "spriteDir": "DefineSprite_1118_UI_titlePic",
+   "index": 226,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     252,
@@ -2225,381 +2001,318 @@
    ]
   },
   {
-   "id": 1119,
-   "name": "And_alert",
-   "spriteDir": null,
+   "index": 227,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1120,
-   "name": "Mus_boss",
-   "spriteDir": null,
+   "index": 228,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1121,
-   "name": "Mus_boss1_i",
-   "spriteDir": null,
+   "index": 229,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1122,
-   "name": "Mus_boss2_i",
-   "spriteDir": null,
+   "index": 230,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1123,
-   "name": "Mus_boss3_i",
-   "spriteDir": null,
+   "index": 231,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1124,
-   "name": "Mus_f3",
-   "spriteDir": null,
+   "index": 232,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1125,
-   "name": "Mus_f3_2_i",
-   "spriteDir": null,
+   "index": 233,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1126,
-   "name": "Mus_f3_i",
-   "spriteDir": null,
+   "index": 234,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1127,
-   "name": "Mus_fn3",
-   "spriteDir": null,
+   "index": 235,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1128,
-   "name": "Mus_fn3_i",
-   "spriteDir": null,
+   "index": 236,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1129,
-   "name": "Mus_fn3_i2",
-   "spriteDir": null,
+   "index": 237,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1130,
-   "name": "Mus_hangar",
-   "spriteDir": null,
+   "index": 238,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1131,
-   "name": "Mus_map",
-   "spriteDir": null,
+   "index": 239,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1132,
-   "name": "Mus_preview",
-   "spriteDir": null,
+   "index": 240,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1133,
-   "name": "Mus_settings",
-   "spriteDir": null,
+   "index": 241,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1134,
-   "name": "Mus_shop",
-   "spriteDir": null,
+   "index": 242,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1135,
-   "name": "Mus_title",
-   "spriteDir": null,
+   "index": 243,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1136,
-   "name": "Mus_title_i",
-   "spriteDir": null,
+   "index": 244,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1137,
-   "name": "Mus_win",
-   "spriteDir": null,
+   "index": 245,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1138,
-   "name": "Snd_achive",
-   "spriteDir": null,
+   "index": 246,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1139,
-   "name": "Snd_bosDie",
-   "spriteDir": null,
+   "index": 247,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1140,
-   "name": "Snd_boss1",
-   "spriteDir": null,
+   "index": 248,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1141,
-   "name": "Snd_boss2",
-   "spriteDir": null,
+   "index": 249,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1142,
-   "name": "Snd_boss3",
-   "spriteDir": null,
+   "index": 250,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1143,
-   "name": "Snd_bosskill",
-   "spriteDir": null,
+   "index": 251,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1144,
-   "name": "Snd_call",
-   "spriteDir": null,
+   "index": 252,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1145,
-   "name": "Snd_click",
-   "spriteDir": null,
+   "index": 253,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1146,
-   "name": "Snd_clickNO",
-   "spriteDir": null,
+   "index": 254,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1147,
-   "name": "Snd_coins",
-   "spriteDir": null,
+   "index": 255,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1148,
-   "name": "Snd_crystal",
-   "spriteDir": null,
+   "index": 256,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1149,
-   "name": "Snd_flyto",
-   "spriteDir": null,
+   "index": 257,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1150,
-   "name": "Snd_gun1",
-   "spriteDir": null,
+   "index": 258,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1151,
-   "name": "Snd_gun2",
-   "spriteDir": null,
+   "index": 259,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1152,
-   "name": "Snd_gun3",
-   "spriteDir": null,
+   "index": 260,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1153,
-   "name": "Snd_heal",
-   "spriteDir": null,
+   "index": 261,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1154,
-   "name": "Snd_jumpFly",
-   "spriteDir": null,
+   "index": 262,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1155,
-   "name": "Snd_laser",
-   "spriteDir": null,
+   "index": 263,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1156,
-   "name": "Snd_laser1",
-   "spriteDir": null,
+   "index": 264,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1157,
-   "name": "Snd_launch",
-   "spriteDir": null,
+   "index": 265,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1158,
-   "name": "Snd_mele1",
-   "spriteDir": null,
+   "index": 266,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1159,
-   "name": "Snd_mele2",
-   "spriteDir": null,
+   "index": 267,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1160,
-   "name": "Snd_mele3",
-   "spriteDir": null,
+   "index": 268,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1161,
-   "name": "Snd_modExp",
-   "spriteDir": null,
+   "index": 269,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1162,
-   "name": "Snd_modPlace",
-   "spriteDir": null,
+   "index": 270,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1163,
-   "name": "Snd_modUp",
-   "spriteDir": null,
+   "index": 271,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1164,
-   "name": "Snd_modWrong",
-   "spriteDir": null,
+   "index": 272,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1165,
-   "name": "Snd_nuke",
-   "spriteDir": null,
+   "index": 273,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1166,
-   "name": "Snd_over",
-   "spriteDir": null,
+   "index": 274,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1167,
-   "name": "Snd_pickup",
-   "spriteDir": null,
+   "index": 275,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1168,
-   "name": "Snd_ray",
-   "spriteDir": null,
+   "index": 276,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1169,
-   "name": "Snd_rock_2",
-   "spriteDir": null,
+   "index": 277,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1170,
-   "name": "Snd_rock_exp1",
-   "spriteDir": null,
+   "index": 278,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1171,
-   "name": "Snd_rock_l1",
-   "spriteDir": null,
+   "index": 279,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1172,
-   "name": "Snd_rock_l2",
-   "spriteDir": null,
+   "index": 280,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1173,
-   "name": "Snd_shield1",
-   "spriteDir": null,
+   "index": 281,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1174,
-   "name": "Snd_shield2",
-   "spriteDir": null,
+   "index": 282,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1175,
-   "name": "Snd_slug1",
-   "spriteDir": null,
+   "index": 283,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1176,
-   "name": "Snd_slug2",
-   "spriteDir": null,
+   "index": 284,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1177,
-   "name": "Snd_slugExp_1",
-   "spriteDir": null,
+   "index": 285,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1178,
-   "name": "Snd_slugExp_2",
-   "spriteDir": null,
+   "index": 286,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1179,
-   "name": "Snd_slugExp_3",
-   "spriteDir": null,
+   "index": 287,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1180,
-   "name": "Snd_teleport",
-   "spriteDir": null,
+   "index": 288,
+   "kind": "audio",
    "frames": 0
   },
   {
-   "id": 1182,
-   "name": "SplashClass",
-   "spriteDir": "DefineSprite_1182_SplashClass",
+   "index": 289,
+   "kind": "sprite",
    "frames": 1,
    "size": [
     750,

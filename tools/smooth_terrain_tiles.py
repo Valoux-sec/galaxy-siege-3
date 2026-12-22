@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""Lisse les bords des quatre atlas de terrain `Tiles_s1..s4`.
+"""Script historique de lissage des atlas de terrain `Tiles_s1..s4` (neutralisé).
 
+Depuis le 22 décembre 2026, les quatre atlas `Tiles_s1..s4` sont des créations
+originales calculées par `tools/build_original_world_art.py`. Ce script ne
+modifie plus aucun fichier : `main()` se contente d'afficher un message.
+
+Description d'origine (conservée pour mémoire) :
 Les cadres d'origine sont dessinés indépendamment les uns des autres : leurs
 petites bosses ne se raccordent pas d'une case à l'autre et les variantes à
 trois côtés ouverts (7, 11, 13, 14) ont un col plat. Une fois juxtaposés sur
@@ -272,37 +277,8 @@ def smooth_file(path: Path, crop: tuple[float, float],
 
 
 def main() -> int:
-    data = {}
-    if MANIFEST.exists():
-        data = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    records = data.get("records", {})
-    for texture_id, directory, crop, phase_offset in TILESETS:
-        path = HD_ROOT / directory / "1.png"
-        if not path.exists():
-            raise SystemExit(f"PNG introuvable : {path}")
-        before = path.stat().st_size
-        smooth_file(path, crop, phase_offset)
-        with Image.open(path) as image:
-            size = list(image.size)
-        print(f"{texture_id:3} {directory}: {size[0]}x{size[1]} "
-              f"({before} -> {path.stat().st_size} o)")
-        record = records.get(str(texture_id))
-        if record is not None:
-            record["sha256"] = sha256(path)
-            record["smoothBorders"] = True
-    if MANIFEST.exists():
-        if "generator" in data:
-            data["generator"] = ("tools/build_hd_sprites.py + "
-                                 "tools/smooth_terrain_tiles.py")
-        note = str(data.get("note", ""))
-        addition = ("Les bords des atlas de terrain Tiles_s1..s4 sont lissés "
-                    "par tools/smooth_terrain_tiles.py.")
-        if addition not in note:
-            data["note"] = (note + " " + addition).strip()
-        MANIFEST.write_text(
-            json.dumps(data, indent=1, ensure_ascii=False) + "\n",
-            encoding="utf-8")
-        print(f"Manifeste : {MANIFEST.relative_to(ROOT)}")
+    print("Tiles_s1..s4 sont générés par tools/build_original_world_art.py "
+          "depuis le 22 décembre 2026 ; ce script historique ne modifie rien.")
     return 0
 
 

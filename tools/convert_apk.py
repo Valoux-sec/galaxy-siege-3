@@ -10,6 +10,9 @@ fichiers sont tries, et Data/manifest.json contient les empreintes SHA-256.
 Usage :
     python tools/convert_apk.py
     python tools/convert_apk.py --extract    # relance FFDec si necessaire
+
+Le script est archivé : il refuse de réécrire Data/ lorsque le schéma projet
+(reborn.*) est en place ; tools/reformulate_data.py produit ce schéma.
 """
 from __future__ import annotations
 
@@ -439,6 +442,19 @@ def main() -> int:
     parser.add_argument("--extract", action="store_true",
                         help="relance les exports FFDec avant conversion")
     args = parser.parse_args()
+
+    manifest_path = DATA / "manifest.json"
+    if manifest_path.exists():
+        try:
+            schema = str(json.loads(manifest_path.read_text(encoding="utf-8")).get("schema", ""))
+        except (OSError, ValueError):
+            schema = ""
+        if schema.startswith("reborn."):
+            print(
+                "Data/ utilise le schéma du projet ; convert_apk.py ne réécrit plus les fichiers reformulés.",
+                file=sys.stderr,
+            )
+            return 1
 
     if args.extract:
         jar = ROOT / "tools" / "ffdec" / "ffdec.jar"

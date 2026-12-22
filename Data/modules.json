@@ -1,4 +1,6 @@
 {
+ "schema": "reborn.module-rules/1",
+ "description": "Règles des 20 types de modules : prix, croissance, visuel et paramètres.",
  "types": {
   "10": {
    "type": 10,
@@ -16,7 +18,7 @@
     "start": 3,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -87,7 +89,7 @@
     "start": 5,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -148,7 +150,7 @@
     "start": 7,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -208,7 +210,7 @@
     "start": 45,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -240,7 +242,7 @@
     "start": 5,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -272,7 +274,7 @@
     "start": 5,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -304,7 +306,7 @@
     "start": 5,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -333,7 +335,7 @@
     "start": 3,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -372,7 +374,7 @@
     "start": 5,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -411,7 +413,7 @@
     "start": 90,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -449,7 +451,7 @@
     "start": 8,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -500,7 +502,7 @@
     "start": 14,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -573,7 +575,7 @@
     "start": 14,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -660,7 +662,7 @@
     "start": 18,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -721,7 +723,7 @@
     "start": 16,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -792,7 +794,7 @@
     "start": 20,
     "growth": "additive",
     "stepRule": "start * max(2, level) / 3",
-    "note": "setPrice() n'est pas ajoute a `all` : jamais de pas aleatoire"
+    "note": "Prix déterminé par la règle de croissance, sans tirage aléatoire."
    },
    "parameters": [
     {
@@ -974,7 +976,7 @@
   3.99,
   3.99
  ],
- "purchaseModel": "none — achats integres exclus du remake",
+ "purchaseModel": "Aucun achat intégré : les modules premium sont documentés sans acquisition définie.",
  "crafted": {
   "type": 50,
   "levelFormula": "R + G + B - 2",
@@ -986,8 +988,8 @@
   "engineersUsed": "R + G + B"
  },
  "notes": {
-  "growth": "ParametersSet.getValues(): 2 pas aleatoires par niveau, amorce par type*12567",
-  "order": "l'ordre des parametres est celui de `all` (determinant pour les pas)",
-  "premium": "types 1, 2, 3 et 36 : debloques par achat integre dans l'original"
+  "growth": "Deux pas aléatoires par niveau, graine initiale dérivée du type de module.",
+  "order": "L'ordre des paramètres est significatif pour le calcul des pas.",
+  "premium": "Types 1, 2, 3 et 36 signalés premium ; aucune acquisition n'est définie dans le projet."
  }
 }

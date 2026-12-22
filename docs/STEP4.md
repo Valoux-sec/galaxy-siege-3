@@ -218,9 +218,8 @@ propres PV, comme dans `Module.as`.
   `min(5, HP / 20)` toutes les 60 frames, à la frame 30 ;
 - le SHIELD (type 20) reprend les dix PNG fournis `shield1.png` à
   `shield10.png` (50 px visibles, sur le châssis habituel) ;
-- le PROTOSHIELD (type 40) reprend les cinq PNG fournis `protoshield1.png` à
-  `protoshield5.png` (niveaux 1 à 5, 50 px visibles) ; les niveaux 6 à 10
-  gardent l'art généré ;
+- le PROTOSHIELD (type 40) reprend les dix PNG fournis `protoshield1.png` à
+  `protoshield10.png` (niveaux 1 à 10, 50 px visibles) ;
 - les réservoirs (type 5) gardent leur PNG source 1024 et sont ajustés par
   la couche de dessin dans une boîte de 50 × 48 px visibles, comme les
   boucliers ; les masques du verre font 256 px au plus ;

@@ -1,8 +1,9 @@
 {
+ "schema": "reborn.scene-graph/1",
+ "description": "Graphe des scènes : classes, attributs de rendu et enfants.",
  "scenes": {
   "hangar": {
-   "class": "gameObjects.scenes.Hangar",
-   "classId": 114,
+   "class": "reborn.screen.hangar",
    "key": "hangar",
    "attrs": {
     "scaleX": 1,
@@ -22,8 +23,7 @@
    },
    "children": [
     {
-     "class": "gameObjects.Background",
-     "classId": 112,
+     "class": "reborn.actor.background",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -34,8 +34,7 @@
      },
      "children": [
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 25,
         "scaleY": 1.88,
@@ -52,8 +51,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 27,
         "scaleY": 1.88,
@@ -70,8 +68,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 28,
@@ -85,8 +82,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 29,
@@ -100,8 +96,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 30,
@@ -115,8 +110,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 25.625,
         "animation": 13,
@@ -132,8 +126,7 @@
      ]
     },
     {
-     "class": "gameObjects.Acceptor",
-     "classId": 115,
+     "class": "reborn.actor.acceptor",
      "attrs": {
       "scaleX": 1,
       "animation": 68,
@@ -148,8 +141,7 @@
      }
     },
     {
-     "class": "engine.MDisplayObjectContainer",
-     "classId": 3,
+     "class": "reborn.core.m_display_object_container",
      "attrs": {
       "scale": 1,
       "x": 478,
@@ -162,8 +154,7 @@
      },
      "children": [
       {
-       "class": "engine.MDisplayObjectContainer",
-       "classId": 3,
+       "class": "reborn.core.m_display_object_container",
        "attrs": {
         "scale": 1,
         "alpha": 1,
@@ -176,8 +167,7 @@
      ]
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scaleY": 1,
@@ -187,13 +177,11 @@
       "x": 278,
       "y": 110,
       "visible": true,
-      "name": "shipContainer",
-      "tl": "ySpeed{5{0{}0}0}2{}0.21}11}2{}0}23}2{}5.32}32}2{engine.MStage␞showItSceneNow␞level1}-26.62}61}2{}-17.46}65}2|x{0{0{}278}0}0{}275}2}0{}278}3}0{}276}5}0{}278}7}0{}274}9}0{}278}11}0"
+      "name": "shipContainer"
      },
      "children": [
       {
-       "class": "gameObjects.Ship",
-       "classId": 113,
+       "class": "reborn.actor.ship",
        "attrs": {
         "scale": 1,
         "alpha": 1,
@@ -204,8 +192,7 @@
        },
        "children": [
         {
-         "class": "engine.MDisplayObjectContainer",
-         "classId": 3,
+         "class": "reborn.core.m_display_object_container",
          "attrs": {
           "scale": 1,
           "alpha": 1,
@@ -216,8 +203,7 @@
          }
         },
         {
-         "class": "engine.MDisplayObjectContainer",
-         "classId": 3,
+         "class": "reborn.core.m_display_object_container",
          "attrs": {
           "scale": 1,
           "alpha": 1,
@@ -228,8 +214,7 @@
          }
         },
         {
-         "class": "engine.MDisplayObjectContainer",
-         "classId": 3,
+         "class": "reborn.core.m_display_object_container",
          "attrs": {
           "scale": 1,
           "alpha": 1,
@@ -244,8 +229,7 @@
      ]
     },
     {
-     "class": "engine.MDisplayObjectContainer",
-     "classId": 3,
+     "class": "reborn.core.m_display_object_container",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -256,35 +240,31 @@
      }
     },
     {
-     "class": "engine.MDisplayObjectContainer",
-     "classId": 3,
+     "class": "reborn.core.m_display_object_container",
      "attrs": {
       "scale": 1,
       "x": 710,
       "alpha": 1,
       "y": 684,
       "visible": true,
-      "name": "circle",
+      "name": "object_032",
       "scaleX": 1,
       "scaleY": 1
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
         "alpha": 1,
         "scale": 1.01,
         "isPlaying": true,
-        "visible": true,
-        "tl": "scale{0{0{}1.01}0}2{}0.99}70}2{}1.01}129}2"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -296,8 +276,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -310,8 +289,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -324,8 +302,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -338,8 +315,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -352,8 +328,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -366,8 +341,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -380,8 +354,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -398,8 +371,7 @@
      ]
     },
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 1,
       "animation": 75,
@@ -413,21 +385,18 @@
      }
     },
     {
-     "class": "engine.achievements.MSelectionHighlighter",
-     "classId": 13,
+     "class": "reborn.panel.m_selection_highlighter",
      "attrs": {
       "scaleY": 1,
       "scale": 1,
       "x": 754,
       "y": 640,
       "visible": true,
-      "name": "selection",
-      "tl": "alpha{0{0{}0}0}2{}1.0000000000000002}7}2{}1.0000000000000002}18}2{}0}22}2{}0}30}2"
+      "name": "selection"
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -443,8 +412,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -461,8 +429,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -479,8 +446,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -499,8 +465,7 @@
      ]
     },
     {
-     "class": "gameObjects.DescriptionFrame",
-     "classId": 116,
+     "class": "reborn.actor.description_frame",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -512,8 +477,7 @@
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 77,
@@ -526,8 +490,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "TITLE DESC",
@@ -545,8 +508,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 115,
@@ -560,8 +522,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 76,
         "scaleY": 1.32,
@@ -579,8 +540,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -600,8 +560,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -621,8 +580,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -641,8 +599,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -661,8 +618,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "TITLE",
@@ -684,14 +640,12 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 101,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞go",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -703,8 +657,7 @@
      },
      "children": [
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "LAUNCH",
@@ -724,8 +677,7 @@
      ]
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 1,
       "translatableID": 87,
@@ -746,8 +698,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 1,
       "translatableID": 87,
@@ -768,8 +719,7 @@
      }
     },
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 1,
       "animation": 131,
@@ -782,8 +732,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.49,
@@ -804,8 +753,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 1,
       "translatableID": 87,
@@ -826,14 +774,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 102,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞showItSceneNow␞mapScene",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -846,14 +792,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 104,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞showItSceneNow␞shop",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -865,14 +809,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 103,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞showItSceneNow␞settings",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -884,8 +826,7 @@
      }
     },
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 1,
       "animation": 148,
@@ -898,8 +839,7 @@
      }
     },
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 1,
       "animation": 185,
@@ -912,8 +852,7 @@
      }
     },
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 1,
       "animation": 149,
@@ -926,8 +865,7 @@
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "animation": 150,
@@ -938,13 +876,11 @@
       "visible": true,
       "isPlaying": true,
       "name": "pilotsIcon",
-      "scaleY": 1,
-      "tl": "visible{0{2{this␞stop}true}0}2{}false}19}2{}true}40}2{}false}59}2{}true}78}2{}false}99}2{}true}120}2{}false}140}2{}true}159}2"
+      "scaleY": 1
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 1,
       "translatableID": "Archinix (2)",
@@ -965,27 +901,23 @@
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scaleY": 1,
       "alpha": 1,
       "scale": 1,
       "isPlaying": true,
-      "name": "labBtn",
-      "tl": "alpha{0{0{}1}0}2{}1}13}2{}0}15}2{}0}28}2{}1}30}2{}1}42}2{}0}44}2{}0}56}2{}1}58}2{}1}70}2{}0}72}2{this␞stop}0}88}2"
+      "name": "labBtn"
      },
      "children": [
       {
-       "class": "engine.MButton",
-       "classId": 6,
+       "class": "reborn.core.m_button",
        "attrs": {
         "animation": 143,
         "scaleY": 1,
         "scaleX": 1,
         "alpha": 1,
-        "onClick": "engine.MStage␞showItSceneNow␞craft",
         "overSound": 3,
         "enabled": true,
         "scale": 1,
@@ -999,8 +931,7 @@
      ]
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "animation": 20,
@@ -1012,13 +943,11 @@
       "x": 631,
       "y": 416,
       "visible": true,
-      "name": "shopAlert",
-      "tl": "x{0{0{}631}0}0{}613}28}0{}631}54}0|y{0{0{}416}0}0{}387}28}0{}416}54}0"
+      "name": "shopAlert"
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 165,
@@ -1034,8 +963,7 @@
      ]
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "animation": 20,
@@ -1046,13 +974,11 @@
       "visible": true,
       "isPlaying": true,
       "name": "dragHelp",
-      "scaleY": 1,
-      "tl": "x{0{0{}41}0}0{}38}55}0{}428}116}0{}428}162}0{}38}219}0{}38}270}0{}428}340}0{}428}396}0{}41}451}0|y{0{0{}81}0}0{}77}55}0{}233}116}0{}233}173}0{}77}219}0{}77}270}0{}281}326}0{}281}391}0{}81}451}0|frame{0{1{}0}0}2{}1}28}2{}0}143}2{}1}247}2{}0}365}2{}0}451}2|scale{0{0{}1}0}2{}1}160}2{}1.543}201}0{}1}236}0{}1}377}2{}1.543}417}0{}1}451}0"
+      "scaleY": 1
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "animation": 20,
@@ -1064,13 +990,11 @@
       "isPlaying": true,
       "name": "launchHelp",
       "scaleY": 1,
-      "r": 3.141592653589793,
-      "tl": "y{0{0{}292}0}1{}333}25}1{}292}47}1"
+      "r": 3.141592653589793
      }
     },
     {
-     "class": "gameObjects.LogoAligner",
-     "classId": 151,
+     "class": "reborn.actor.logo_aligner",
      "attrs": {
       "scale": 1,
       "midY": 7,
@@ -1084,13 +1008,11 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
         "alpha": 1,
-        "onMobile": "this␞parent␞remove",
         "visible": true,
         "scaleY": 1
        }
@@ -1098,14 +1020,12 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 203,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "gameObjects.ShopItem␞showCrystalsShop",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -1117,8 +1037,7 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
@@ -1126,7 +1045,6 @@
         "alpha": 1,
         "y": -1,
         "visible": true,
-        "onNotMobile": "this␞parent␞remove",
         "scaleY": 1
        }
       }
@@ -1136,8 +1054,7 @@
    "name": "hangar"
   },
   "mapScene": {
-   "class": "gameObjects.scenes.MapScene",
-   "classId": 120,
+   "class": "reborn.screen.map_scene",
    "key": "mapScene",
    "attrs": {
     "scaleX": 1,
@@ -1154,8 +1071,7 @@
    },
    "children": [
     {
-     "class": "gameObjects.Background",
-     "classId": 112,
+     "class": "reborn.actor.background",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -1166,8 +1082,7 @@
      },
      "children": [
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 25,
         "scaleY": 1.88,
@@ -1184,8 +1099,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 27,
         "scaleY": 1.88,
@@ -1202,8 +1116,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 28,
@@ -1217,8 +1130,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 29,
@@ -1232,8 +1144,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 30,
@@ -1247,8 +1158,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 25.625,
         "animation": 13,
@@ -1264,8 +1174,7 @@
      ]
     },
     {
-     "class": "engine.MFillSprite",
-     "classId": 7,
+     "class": "reborn.core.m_fill_sprite",
      "attrs": {
       "animation": 94,
       "scaleY": 5.25,
@@ -1281,21 +1190,18 @@
      }
     },
     {
-     "class": "engine.achievements.MSelectionHighlighter",
-     "classId": 13,
+     "class": "reborn.panel.m_selection_highlighter",
      "attrs": {
       "scaleY": 1,
       "scale": 1,
       "x": 754,
       "y": 640,
       "visible": true,
-      "name": "selection",
-      "tl": "alpha{0{0{}0}0}2{}1.0000000000000002}7}2{}1.0000000000000002}18}2{}0}22}2{}0}30}2"
+      "name": "selection"
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -1311,8 +1217,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -1329,8 +1234,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -1347,8 +1251,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -1367,8 +1270,7 @@
      ]
     },
     {
-     "class": "engine.achievements.MScrollLayer",
-     "classId": 11,
+     "class": "reborn.panel.m_scroll_layer",
      "attrs": {
       "visibleArea": "0d0d750d480",
       "scaleX": 1,
@@ -1381,8 +1283,7 @@
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
@@ -1395,8 +1296,7 @@
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 97,
@@ -1407,8 +1307,7 @@
           "visible": true,
           "isPlaying": true,
           "scaleY": 1,
-          "r": 1.5707963267948966,
-          "tl": "y{0{0{}-1}0}2{}-8}64}2{}-1}134}2|x{0{0{}-4}0}2{}2}89}2{}-4}192}2|r{0{0{}1.5707963267948966}0}2{}1.4407963267948969}111}2{}1.5707963267948966}167}2"
+          "r": 1.5707963267948966
          }
         }
        ]
@@ -1416,8 +1315,7 @@
      ]
     },
     {
-     "class": "gameObjects.DescriptionFrame",
-     "classId": 116,
+     "class": "reborn.actor.description_frame",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -1430,8 +1328,7 @@
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 77,
@@ -1444,8 +1341,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "TITLE DESC",
@@ -1463,8 +1359,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 78,
@@ -1478,8 +1373,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 76,
         "scaleY": 1.32,
@@ -1497,8 +1391,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -1518,8 +1411,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -1539,8 +1431,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -1559,8 +1450,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -1579,8 +1469,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "TITLE",
@@ -1602,14 +1491,12 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 144,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞go",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -1622,15 +1509,13 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "hotKey": 27,
       "animation": 100,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞cancel",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -1643,14 +1528,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 105,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞details",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -1663,8 +1546,7 @@
      }
     },
     {
-     "class": "gameObjects.LogoAligner",
-     "classId": 151,
+     "class": "reborn.actor.logo_aligner",
      "attrs": {
       "scale": 1,
       "midY": 7,
@@ -1678,13 +1560,11 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
         "alpha": 1,
-        "onMobile": "this␞parent␞remove",
         "visible": true,
         "scaleY": 1
        }
@@ -1695,8 +1575,7 @@
    "name": "mapScene"
   },
   "trophyRoom": {
-   "class": "engine.achievements.TrophyRoom",
-   "classId": 9,
+   "class": "reborn.panel.trophy_room",
    "key": "trophyRoom",
    "attrs": {
     "scaleX": 1,
@@ -1714,8 +1593,7 @@
    },
    "children": [
     {
-     "class": "gameObjects.Background",
-     "classId": 112,
+     "class": "reborn.actor.background",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -1726,8 +1604,7 @@
      },
      "children": [
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 25,
         "scaleY": 1.88,
@@ -1745,8 +1622,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 27,
         "scaleY": 1.88,
@@ -1764,8 +1640,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "ySpeed": -0.07,
@@ -1781,8 +1656,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "ySpeed": -0.01,
@@ -1798,8 +1672,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "ySpeed": -0.02,
@@ -1815,8 +1688,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 25.625,
         "animation": 13,
@@ -1832,8 +1704,7 @@
      ]
     },
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 23.5,
       "animation": 13,
@@ -1847,8 +1718,7 @@
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scaleY": 1,
@@ -1858,13 +1728,11 @@
       "isPlaying": true,
       "x": 410,
       "y": 52,
-      "visible": true,
-      "tl": "x{0{0{}410}0}0{}417}98}0{}402}182}0{}401}234}0{}410}291}0|y{0{0{}52}0}0{}54}54}0{}50}134}0{}54}205}0{}52}249}0|r{0{0{}-0.019508195476166265}0}0{}0.01576271743612359}75}0{}0.01576271743612359}148}0{}-0.01}229}0{}-0.019508195476166265}273}0"
+      "visible": true
      },
      "children": [
       {
-       "class": "engine.MSlice9",
-       "classId": 5,
+       "class": "reborn.core.m_slice9",
        "attrs": {
         "scaleX": 6,
         "scale": 1,
@@ -1876,8 +1744,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "borderAlpha": 0.54,
@@ -1900,15 +1767,13 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "hotKey": 27,
       "animation": 4,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞closeCurrentScene",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -1922,14 +1787,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 2,
       "scaleY": 1,
       "scaleX": -1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞$container␞scrollLeft",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -1942,8 +1805,7 @@
      }
     },
     {
-     "class": "engine.achievements.MScrollLayer",
-     "classId": 11,
+     "class": "reborn.panel.m_scroll_layer",
      "attrs": {
       "visibleArea": "0d0d820d480",
       "scaleX": 1,
@@ -1956,8 +1818,7 @@
      },
      "children": [
       {
-       "class": "engine.achievements.AchievementButton",
-       "classId": 10,
+       "class": "reborn.panel.achievement_button",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -1967,7 +1828,6 @@
         "androidAchievementID": "CgkIi_qovecDEAIQAQ ",
         "APIname": "award1",
         "countToGive": 3,
-        "onClick": "engine.MStage␞currentScene␞showADesc",
         "overSound": 3,
         "enabled": true,
         "visible": true,
@@ -1980,8 +1840,7 @@
        }
       },
       {
-       "class": "engine.achievements.AchievementButton",
-       "classId": 10,
+       "class": "reborn.panel.achievement_button",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -1991,7 +1850,6 @@
         "androidAchievementID": "CgkIi_qovecDEAIQAg ",
         "APIname": "award2",
         "countToGive": 10,
-        "onClick": "engine.MStage␞currentScene␞showADesc",
         "overSound": 3,
         "enabled": true,
         "visible": true,
@@ -2004,8 +1862,7 @@
        }
       },
       {
-       "class": "engine.achievements.AchievementButton",
-       "classId": 10,
+       "class": "reborn.panel.achievement_button",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -2015,7 +1872,6 @@
         "androidAchievementID": "CgkIi_qovecDEAIQBA ",
         "APIname": "award4",
         "countToGive": 1,
-        "onClick": "engine.MStage␞currentScene␞showADesc",
         "overSound": 3,
         "enabled": true,
         "visible": true,
@@ -2028,8 +1884,7 @@
        }
       },
       {
-       "class": "engine.achievements.AchievementButton",
-       "classId": 10,
+       "class": "reborn.panel.achievement_button",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -2039,7 +1894,6 @@
         "androidAchievementID": "CgkIi_qovecDEAIQAw ",
         "APIname": "award3",
         "countToGive": 1,
-        "onClick": "engine.MStage␞currentScene␞showADesc",
         "overSound": 3,
         "enabled": true,
         "visible": true,
@@ -2052,8 +1906,7 @@
        }
       },
       {
-       "class": "engine.achievements.AchievementButton",
-       "classId": 10,
+       "class": "reborn.panel.achievement_button",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -2063,7 +1916,6 @@
         "androidAchievementID": "CgkIi_qovecDEAIQBQ ",
         "APIname": "award5",
         "countToGive": 1,
-        "onClick": "engine.MStage␞currentScene␞showADesc",
         "overSound": 3,
         "enabled": true,
         "visible": true,
@@ -2078,14 +1930,12 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 2,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞$container␞scrollRight",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -2098,8 +1948,7 @@
      }
     },
     {
-     "class": "engine.achievements.DescriptionPane",
-     "classId": 12,
+     "class": "reborn.panel.description_pane",
      "attrs": {
       "scale": 1,
       "x": 375,
@@ -2112,21 +1961,18 @@
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
         "scale": 0.58,
         "isPlaying": true,
         "visible": true,
-        "name": "container",
-        "tl": "alpha{1{0{}0}0}2{}1}4}2|scale{4{0{}0.58}0}0{}1.022}9}0{}0.954}13}0{}1.015}18}0{}1}23}2"
+        "name": "container"
        },
        "children": [
         {
-         "class": "engine.MSlice9",
-         "classId": 5,
+         "class": "reborn.core.m_slice9",
          "attrs": {
           "scaleX": 8,
           "animation": 10,
@@ -2139,8 +1985,7 @@
          }
         },
         {
-         "class": "engine.MSlice9",
-         "classId": 5,
+         "class": "reborn.core.m_slice9",
          "attrs": {
           "scaleX": 8.17,
           "animation": 10,
@@ -2153,8 +1998,7 @@
          }
         },
         {
-         "class": "engine.MTextField",
-         "classId": 4,
+         "class": "reborn.core.m_text_field",
          "attrs": {
           "align": 1,
           "borderAlpha": 1,
@@ -2173,8 +2017,7 @@
          }
         },
         {
-         "class": "engine.MTextField",
-         "classId": 4,
+         "class": "reborn.core.m_text_field",
          "attrs": {
           "align": 1,
           "borderAlpha": 1,
@@ -2194,8 +2037,7 @@
          }
         },
         {
-         "class": "engine.MTextField",
-         "classId": 4,
+         "class": "reborn.core.m_text_field",
          "attrs": {
           "align": 1,
           "borderAlpha": 1,
@@ -2215,8 +2057,7 @@
          }
         },
         {
-         "class": "engine.MTextField",
-         "classId": 4,
+         "class": "reborn.core.m_text_field",
          "attrs": {
           "align": 1,
           "borderAlpha": 1,
@@ -2236,8 +2077,7 @@
          }
         },
         {
-         "class": "engine.MTextField",
-         "classId": 4,
+         "class": "reborn.core.m_text_field",
          "attrs": {
           "align": 1,
           "borderAlpha": 1,
@@ -2261,21 +2101,18 @@
      ]
     },
     {
-     "class": "engine.achievements.MSelectionHighlighter",
-     "classId": 13,
+     "class": "reborn.panel.m_selection_highlighter",
      "attrs": {
       "scaleY": 1,
       "scale": 1,
       "x": 171,
       "y": 159,
       "visible": true,
-      "name": "selection",
-      "tl": "alpha{0{0{}0}0}2{}1.0000000000000002}7}2{}1.0000000000000002}18}2{}0}22}2{}0}30}2"
+      "name": "selection"
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -2289,8 +2126,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -2305,8 +2141,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -2321,8 +2156,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -2339,8 +2173,7 @@
      ]
     },
     {
-     "class": "gameObjects.LogoAligner",
-     "classId": 151,
+     "class": "reborn.actor.logo_aligner",
      "attrs": {
       "scale": 1,
       "midY": 7,
@@ -2354,13 +2187,11 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
         "alpha": 1,
-        "onMobile": "this␞parent␞remove",
         "visible": true,
         "scaleY": 1
        }
@@ -2371,8 +2202,7 @@
    "name": "trophyRoom"
   },
   "shop": {
-   "class": "gameObjects.scenes.Hangar",
-   "classId": 114,
+   "class": "reborn.screen.hangar",
    "key": "shop",
    "attrs": {
     "scaleX": 1,
@@ -2391,8 +2221,7 @@
    },
    "children": [
     {
-     "class": "gameObjects.Background",
-     "classId": 112,
+     "class": "reborn.actor.background",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -2403,8 +2232,7 @@
      },
      "children": [
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 25,
         "scaleY": 1.88,
@@ -2421,8 +2249,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 27,
         "scaleY": 1.88,
@@ -2439,8 +2266,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 28,
@@ -2454,8 +2280,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 29,
@@ -2469,8 +2294,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 30,
@@ -2484,8 +2308,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 25.625,
         "animation": 13,
@@ -2501,8 +2324,7 @@
      ]
     },
     {
-     "class": "gameObjects.Acceptor",
-     "classId": 115,
+     "class": "reborn.actor.acceptor",
      "attrs": {
       "scaleX": 1,
       "animation": 68,
@@ -2517,8 +2339,7 @@
      }
     },
     {
-     "class": "engine.achievements.MScrollLayer",
-     "classId": 11,
+     "class": "reborn.panel.m_scroll_layer",
      "attrs": {
       "visibleArea": "0d0d750d480",
       "scaleX": 1,
@@ -2531,8 +2352,7 @@
      }
     },
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 23.67,
       "animation": 5,
@@ -2545,8 +2365,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 1,
       "translatableID": "TRASH",
@@ -2565,8 +2384,7 @@
      }
     },
     {
-     "class": "gameObjects.Acceptor",
-     "classId": 115,
+     "class": "reborn.actor.acceptor",
      "attrs": {
       "scaleX": 1,
       "animation": 128,
@@ -2581,8 +2399,7 @@
      },
      "children": [
       {
-       "class": "engine.MSlice9",
-       "classId": 5,
+       "class": "reborn.core.m_slice9",
        "attrs": {
         "scaleX": 4.3,
         "animation": 129,
@@ -2596,8 +2413,7 @@
      ]
     },
     {
-     "class": "engine.MDisplayObjectContainer",
-     "classId": 3,
+     "class": "reborn.core.m_display_object_container",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -2608,35 +2424,31 @@
      }
     },
     {
-     "class": "engine.MDisplayObjectContainer",
-     "classId": 3,
+     "class": "reborn.core.m_display_object_container",
      "attrs": {
       "scale": 1,
       "x": 710,
       "alpha": 1,
       "y": 684,
       "visible": true,
-      "name": "circle",
+      "name": "object_032",
       "scaleX": 1,
       "scaleY": 1
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
         "alpha": 1,
         "scale": 1.01,
         "isPlaying": true,
-        "visible": true,
-        "tl": "scale{0{0{}1.01}0}2{}0.99}70}2{}1.01}129}2"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -2648,8 +2460,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -2662,8 +2473,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -2676,8 +2486,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -2690,8 +2499,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -2704,8 +2512,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -2718,8 +2525,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -2732,8 +2538,7 @@
          }
         },
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 72,
@@ -2750,8 +2555,7 @@
      ]
     },
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 1,
       "animation": 75,
@@ -2765,21 +2569,18 @@
      }
     },
     {
-     "class": "engine.achievements.MSelectionHighlighter",
-     "classId": 13,
+     "class": "reborn.panel.m_selection_highlighter",
      "attrs": {
       "scaleY": 1,
       "scale": 1,
       "x": 754,
       "y": 640,
       "visible": true,
-      "name": "selection",
-      "tl": "alpha{0{0{}0}0}2{}1.0000000000000002}7}2{}1.0000000000000002}18}2{}0}22}2{}0}30}2"
+      "name": "selection"
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -2795,8 +2596,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -2813,8 +2613,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -2831,8 +2630,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 12,
@@ -2851,8 +2649,7 @@
      ]
     },
     {
-     "class": "gameObjects.DescriptionFrame",
-     "classId": 116,
+     "class": "reborn.actor.description_frame",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -2865,8 +2662,7 @@
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 77,
@@ -2879,8 +2675,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "TITLE DESC",
@@ -2898,8 +2693,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 166,
@@ -2913,8 +2707,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 76,
         "scaleY": 1.32,
@@ -2932,8 +2725,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -2953,8 +2745,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -2974,8 +2765,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -2994,8 +2784,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -3014,8 +2803,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "TITLE",
@@ -3037,15 +2825,13 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "hotKey": 27,
       "animation": 4,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞closeCurrentScene",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -3057,8 +2843,7 @@
      }
     },
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 1,
       "animation": 131,
@@ -3071,8 +2856,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.46,
@@ -3093,8 +2877,7 @@
      }
     },
     {
-     "class": "gameObjects.LogoAligner",
-     "classId": 151,
+     "class": "reborn.actor.logo_aligner",
      "attrs": {
       "scale": 1,
       "midY": 7,
@@ -3108,13 +2891,11 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
         "alpha": 1,
-        "onMobile": "this␞parent␞remove",
         "visible": true,
         "scaleY": 1
        }
@@ -3122,14 +2903,12 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 203,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "gameObjects.ShopItem␞showCrystalsShop",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -3141,8 +2920,7 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
@@ -3150,21 +2928,18 @@
         "alpha": 1,
         "y": -1,
         "visible": true,
-        "onNotMobile": "this␞parent␞remove",
         "scaleY": 1
        }
       }
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 3,
       "scaleY": 0.55,
       "scaleX": 0.4,
       "alpha": 1,
-      "onClick": "gameObjects.scenes.Hangar␞restorePurchasesClick",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -3177,8 +2952,7 @@
      },
      "children": [
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "RESTREP",
@@ -3196,8 +2970,7 @@
        }
       },
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
@@ -3205,7 +2978,6 @@
         "alpha": 1,
         "y": -1,
         "visible": true,
-        "onNotMobile": "this␞parent␞remove",
         "scaleY": 1
        }
       }
@@ -3215,8 +2987,7 @@
    "name": "shop"
   },
   "settings": {
-   "class": "gameObjects.scenes.SettingsScene",
-   "classId": 143,
+   "class": "reborn.screen.settings_scene",
    "key": "settings",
    "attrs": {
     "scaleX": 1,
@@ -3234,8 +3005,7 @@
    },
    "children": [
     {
-     "class": "gameObjects.Background",
-     "classId": 112,
+     "class": "reborn.actor.background",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -3246,8 +3016,7 @@
      },
      "children": [
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 25,
         "scaleY": 1.88,
@@ -3265,8 +3034,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 27,
         "scaleY": 1.88,
@@ -3284,8 +3052,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "ySpeed": -0.07,
@@ -3301,8 +3068,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "ySpeed": -0.01,
@@ -3318,8 +3084,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "ySpeed": -0.02,
@@ -3335,8 +3100,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 25.625,
         "animation": 13,
@@ -3352,8 +3116,7 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 7,
       "scaleY": 1,
@@ -3372,8 +3135,7 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 9,
       "scaleY": 1,
@@ -3392,8 +3154,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.68,
@@ -3415,14 +3176,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 175,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞closeAllScenes",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -3435,35 +3194,31 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "hotKey": 27,
       "animation": 174,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞closeCurrentScene",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
       "x": 772,
       "y": 429,
       "visible": true,
-      "name": "contBtn",
+      "name": "object_083",
       "rect": "-32d-32d64d64",
       "clickSound": 15
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 11,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "gameObjects.scenes.GameplayScene␞startNewGameSafe",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -3476,8 +3231,7 @@
      }
     },
     {
-     "class": "gameObjects.LogoAligner",
-     "classId": 151,
+     "class": "reborn.actor.logo_aligner",
      "attrs": {
       "scale": 1,
       "midY": 7,
@@ -3491,13 +3245,11 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
         "alpha": 1,
-        "onMobile": "this␞parent␞remove",
         "visible": true,
         "scaleY": 1
        }
@@ -3508,8 +3260,7 @@
    "name": "settings"
   },
   "level1": {
-   "class": "gameObjects.scenes.GameplayScene",
-   "classId": 104,
+   "class": "reborn.screen.gameplay_scene",
    "key": "level1",
    "attrs": {
     "music_intro": 9,
@@ -3527,8 +3278,7 @@
    },
    "children": [
     {
-     "class": "gameObjects.Background",
-     "classId": 112,
+     "class": "reborn.actor.background",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -3539,8 +3289,7 @@
      },
      "children": [
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 25,
         "scaleY": 1.88,
@@ -3557,8 +3306,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 27,
         "scaleY": 1.88,
@@ -3575,8 +3323,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 28,
@@ -3590,8 +3337,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 29,
@@ -3605,8 +3351,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 30,
@@ -3620,8 +3365,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 25.625,
         "animation": 13,
@@ -3637,8 +3381,7 @@
      ]
     },
     {
-     "class": "engine.MFillSprite",
-     "classId": 7,
+     "class": "reborn.core.m_fill_sprite",
      "attrs": {
       "animation": 120,
       "scaleY": 1,
@@ -3654,8 +3397,7 @@
      }
     },
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 1,
       "animation": 20,
@@ -3671,8 +3413,7 @@
      }
     },
     {
-     "class": "engine.MDisplayObjectContainer",
-     "classId": 3,
+     "class": "reborn.core.m_display_object_container",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -3683,8 +3424,7 @@
      },
      "children": [
       {
-       "class": "engine.MTileGrid",
-       "classId": 17,
+       "class": "reborn.core.m_tile_grid",
        "attrs": {
         "image": 26,
         "W": 25,
@@ -3703,8 +3443,7 @@
        }
       },
       {
-       "class": "gameObjects.Ship",
-       "classId": 113,
+       "class": "reborn.actor.ship",
        "attrs": {
         "scale": 1,
         "alpha": 1,
@@ -3715,8 +3454,7 @@
        },
        "children": [
         {
-         "class": "engine.MDisplayObjectContainer",
-         "classId": 3,
+         "class": "reborn.core.m_display_object_container",
          "attrs": {
           "scale": 1,
           "alpha": 1,
@@ -3727,8 +3465,7 @@
          }
         },
         {
-         "class": "engine.MDisplayObjectContainer",
-         "classId": 3,
+         "class": "reborn.core.m_display_object_container",
          "attrs": {
           "scale": 1,
           "alpha": 1,
@@ -3739,8 +3476,7 @@
          }
         },
         {
-         "class": "engine.MDisplayObjectContainer",
-         "classId": 3,
+         "class": "reborn.core.m_display_object_container",
          "attrs": {
           "scale": 1,
           "alpha": 1,
@@ -3755,10 +3491,9 @@
      ]
     },
     {
-     "class": "engine.MReference",
-     "classId": 14,
+     "class": "reborn.core.m_reference",
      "attrs": {
-      "libReference": "UIpanel",
+      "libReference": "interface_panel",
       "noContainer": true,
       "scaleX": 1,
       "scale": 1,
@@ -3768,8 +3503,7 @@
      }
     },
     {
-     "class": "gameObjects.DescriptionFrame",
-     "classId": 116,
+     "class": "reborn.actor.description_frame",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -3781,8 +3515,7 @@
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 77,
@@ -3795,8 +3528,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "TITLE DESC",
@@ -3814,8 +3546,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 167,
@@ -3829,8 +3560,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 76,
         "scaleY": 1.32,
@@ -3848,8 +3578,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -3869,8 +3598,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -3890,8 +3618,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -3910,8 +3637,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -3930,8 +3656,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "TITLE",
@@ -3951,8 +3676,7 @@
        }
       },
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "animation": 20,
@@ -3964,8 +3688,7 @@
         "isPlaying": true,
         "name": "help",
         "scaleY": 1,
-        "r": 1.5707963267948966,
-        "tl": "x{0{0{}371}0}0{}341}29}0{}371}56}0"
+        "r": 1.5707963267948966
        }
       }
      ]
@@ -3974,8 +3697,7 @@
    "name": "level1"
   },
   "mainMenu": {
-   "class": "gameObjects.scenes.MainMenu",
-   "classId": 103,
+   "class": "reborn.screen.main_menu",
    "key": "mainMenu",
    "attrs": {
     "music_intro": 5,
@@ -3993,8 +3715,7 @@
    },
    "children": [
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "animation": 168,
@@ -4004,13 +3725,11 @@
       "y": 229,
       "visible": true,
       "isPlaying": true,
-      "scaleY": 1,
-      "tl": "x{1{0{}414}0}2{}441}134}2{}443}170}2{}481}413}2{}484}445}2{}481}481}2{}443}803}2{}441}847}2|y{0{0{}229}0}2{}256}421}2{}256}530}2{}229}954}2{}229}1135}2"
+      "scaleY": 1
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "animation": 170,
@@ -4021,13 +3740,11 @@
       "isPlaying": true,
       "x": 517,
       "y": 184,
-      "visible": true,
-      "tl": "x{0{0{}517}0}2{}468}613}2{}467}671}2{}468}731}2{}517}1056}2"
+      "visible": true
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -4036,13 +3753,11 @@
         "isPlaying": true,
         "x": 3,
         "y": -3,
-        "visible": true,
-        "tl": "x{0{0{}3}0}2{}3}176}2{}-18}414}2{}-18}708}2{}3}819}2{}14}913}2{}14}1157}2{}3}1278}2"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 181,
@@ -4052,15 +3767,13 @@
           "y": 20,
           "visible": true,
           "isPlaying": true,
-          "scaleY": 1,
-          "tl": "x{0{0{}-51}0}2{}-51}126}2{}-66}270}2{}-66}489}2{}-51}571}2{}-51}995}2|y{0{0{}20}0}2{}20}27}2{}18}43}2{}18}95}2{}20}172}2{}20}270}2"
+          "scaleY": 1
          }
         }
        ]
       },
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -4069,13 +3782,11 @@
         "isPlaying": true,
         "x": -22,
         "y": -20,
-        "visible": true,
-        "tl": "x{0{0{}-22}0}2{}-22}263}2{}-43}414}2{}-43}649}2{}-22}819}2{}-11}913}2{}-11}1157}2{}-22}1463}2"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 181,
@@ -4085,8 +3796,7 @@
           "y": 20,
           "visible": true,
           "isPlaying": true,
-          "scaleY": 1,
-          "tl": "x{0{0{}-48}0}2{}-48}194}2{}-52}360}2{}-52}489}2{}-48}571}2{}-48}1120}2"
+          "scaleY": 1
          }
         }
        ]
@@ -4094,14 +3804,12 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 171,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "gameObjects.scenes.GameplayScene␞continueGame",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -4113,14 +3821,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 173,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "gameObjects.scenes.MainMenu␞moreGames",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -4128,18 +3834,17 @@
       "y": 431,
       "visible": true,
       "rect": "-31d-27d58d52",
-      "clickSound": 2
+      "clickSound": 2,
+      "action": "more_games"
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 172,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞showItSceneNow␞settings",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -4151,8 +3856,7 @@
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "animation": 169,
@@ -4161,13 +3865,11 @@
       "y": 88,
       "visible": true,
       "isPlaying": true,
-      "scaleY": 1,
-      "tl": "alpha{3{0{}0}0}2{}0}121}2{}0.28}253}2{}1}431}2"
+      "scaleY": 1
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -4180,14 +3882,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 18,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞showItSceneNow␞trophyRoom",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -4199,8 +3899,7 @@
      }
     },
     {
-     "class": "gameObjects.LogoAligner",
-     "classId": 151,
+     "class": "reborn.actor.logo_aligner",
      "attrs": {
       "scale": 1,
       "midY": 7,
@@ -4214,13 +3913,11 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
         "alpha": 1,
-        "onMobile": "this␞parent␞remove",
         "visible": true,
         "scaleY": 1
        }
@@ -4228,8 +3925,7 @@
      ]
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 25.57,
       "animation": 5,
@@ -4239,16 +3935,14 @@
       "y": 240,
       "isPlaying": true,
       "name": "fader",
-      "scaleY": 15,
-      "tl": "alpha{0{0{}0.95}0}2{this␞remove}0}68}2"
+      "scaleY": 15
      }
     }
    ],
    "name": "mainMenu"
   },
   "winroom": {
-   "class": "gameObjects.scenes.WinRoom",
-   "classId": 105,
+   "class": "reborn.screen.win_room",
    "key": "winroom",
    "attrs": {
     "music_intro": 5,
@@ -4263,8 +3957,7 @@
    },
    "children": [
     {
-     "class": "engine.MSprite",
-     "classId": 2,
+     "class": "reborn.core.m_sprite",
      "attrs": {
       "scaleX": 1.1,
       "animation": 195,
@@ -4277,15 +3970,13 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "hotKey": 27,
       "animation": 4,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞closeAllScenes",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -4299,8 +3990,7 @@
      }
     },
     {
-     "class": "gameObjects.LogoAligner",
-     "classId": 151,
+     "class": "reborn.actor.logo_aligner",
      "attrs": {
       "scale": 1,
       "midY": 7,
@@ -4314,13 +4004,11 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
         "alpha": 1,
-        "onMobile": "this␞parent␞remove",
         "visible": true,
         "scaleY": 1
        }
@@ -4328,21 +4016,18 @@
      ]
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scaleY": 1,
       "alpha": 0.95,
       "scale": 1,
       "isPlaying": true,
-      "visible": true,
-      "tl": "alpha{0{0{}0.95}0}2{}1}26}2{}0}36}2{}0}52}2{}1}64}2{}1}81}2"
+      "visible": true
      },
      "children": [
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "borderAlpha": 1,
@@ -4365,8 +4050,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "borderAlpha": 0.57,
@@ -4388,8 +4072,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "borderAlpha": 0.57,
@@ -4416,8 +4099,7 @@
    "name": "winroom"
   },
   "details": {
-   "class": "gameObjects.scenes.PlanetDetails",
-   "classId": 123,
+   "class": "reborn.screen.planet_details",
    "key": "details",
    "attrs": {
     "scaleX": 1,
@@ -4436,8 +4118,7 @@
    },
    "children": [
     {
-     "class": "gameObjects.Background",
-     "classId": 112,
+     "class": "reborn.actor.background",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -4448,8 +4129,7 @@
      },
      "children": [
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 25,
         "scaleY": 1.88,
@@ -4466,8 +4146,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 27,
         "scaleY": 1.88,
@@ -4484,8 +4163,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 28,
@@ -4499,8 +4177,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 29,
@@ -4514,8 +4191,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 30,
@@ -4529,8 +4205,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 25.625,
         "animation": 13,
@@ -4546,8 +4221,7 @@
      ]
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scaleY": 1,
@@ -4557,13 +4231,11 @@
       "isPlaying": true,
       "x": -2,
       "y": -1,
-      "visible": true,
-      "tl": "x{0{0{}-2}0}2{}-5}98}2{}-2}199}2|y{0{0{}-1}0}2{}-5}84}2{}-1}157}2|r{0{0{}-0.01}0}2{}-0.02}184}2{}-0.01}311}2"
+      "visible": true
      },
      "children": [
       {
-       "class": "engine.MTileGrid",
-       "classId": 17,
+       "class": "reborn.core.m_tile_grid",
        "attrs": {
         "image": 26,
         "W": 25,
@@ -4585,8 +4257,7 @@
      ]
     },
     {
-     "class": "engine.MDisplayObjectContainer",
-     "classId": 3,
+     "class": "reborn.core.m_display_object_container",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -4597,8 +4268,7 @@
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -4608,13 +4278,11 @@
         "isPlaying": true,
         "x": -53,
         "y": 367,
-        "visible": true,
-        "tl": "r{0{0{}0.016391974308005267}0}2{}0.15264932839526515}114}2{}-0.14463302588957885}219}2{}0.016391974308005267}242}2|x{0{0{}-53}0}0{}-53}150}0{this␞randomDelay1to2sec}-6}288}0{}-53}357}0{this␞randomDelay1to2sec}-53}410}0"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 33,
@@ -4625,15 +4293,13 @@
           "visible": true,
           "isPlaying": true,
           "scaleY": 1,
-          "r": -0.19369935971653485,
-          "tl": "animSpeed{0{0{}0}0}2{}0}47}2{}0.109}66}2{}0.065}82}2{}0.065}108}2|x{0{0{}20}0}0{}28}34}0{}29}72}0{}20}144}0|y{0{0{}-1}0}0{}-6}34}0{}-2}92}0{}-1}183}0|r{0{0{}-0.19369935971653485}0}0{}-0.03110362636048264}72}0{}-0.19369935971653485}137}0"
+          "r": -0.19369935971653485
          }
         }
        ]
       },
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -4641,13 +4307,11 @@
         "scale": 1,
         "isPlaying": true,
         "x": -134,
-        "visible": true,
-        "tl": "x{0{0{}-134}0}2{}132}570}2{}-134}728}2"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "scaleY": 1,
@@ -4656,13 +4320,11 @@
           "isPlaying": true,
           "x": 237,
           "y": 548,
-          "visible": true,
-          "tl": "x{0{0{}237}0}2{}301}110}2{}295}193}2{}408}255}2{}431}322}2{}538}365}2{}558}448}2{}648}495}2{}650}501}2{}237}502}2|y{0{0{}548}0}2{this␞randomDelay1to2sec}-43}501}2{}548}502}2"
+          "visible": true
          },
          "children": [
           {
-           "class": "engine.MMovieClip",
-           "classId": 8,
+           "class": "reborn.core.m_movie_clip",
            "attrs": {
             "scaleX": 1,
             "animation": 33,
@@ -4673,8 +4335,7 @@
             "visible": true,
             "isPlaying": true,
             "scaleY": 1,
-            "r": -1.3337869144761834,
-            "tl": "y{0{0{}-3}0}2{}-41}56}2{}-3}96}2|x{0{0{}-5}0}2{}11}32}2{}-5}64}2|r{0{0{}-1.3337869144761834}0}0{}-0.7772615988382735}43}0{}-1.3337869144761834}82}0|animSpeed{0{0{}0}0}2{}0}43}2{}0.065}60}2{}0.065}90}2"
+            "r": -1.3337869144761834
            }
           }
          ]
@@ -4682,8 +4343,7 @@
        ]
       },
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -4692,13 +4352,11 @@
         "isPlaying": true,
         "x": -120,
         "y": -46,
-        "visible": true,
-        "tl": "x{0{0{}-120}0}2{}28}384}2{}-120}636}2|y{0{0{}-46}0}2{}76}451}2{}-46}732}2"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "scaleY": 1,
@@ -4708,13 +4366,11 @@
           "isPlaying": true,
           "x": 255,
           "y": 135,
-          "visible": true,
-          "tl": "r{0{0{}0.016391974308005267}0}2{}0.15264932839526515}114}2{}-0.14463302588957885}219}2{}0.016391974308005267}242}2|x{0{0{}255}0}2{}220}80}2{}220}127}2{}213}185}2{}255}280}2|y{0{0{}135}0}2{}94}59}2{}105}174}0{}245}235}0{}135}280}2"
+          "visible": true
          },
          "children": [
           {
-           "class": "engine.MMovieClip",
-           "classId": 8,
+           "class": "reborn.core.m_movie_clip",
            "attrs": {
             "scaleX": 1,
             "animation": 33,
@@ -4725,8 +4381,7 @@
             "visible": true,
             "isPlaying": true,
             "scaleY": 1,
-            "r": 1.555106837412168,
-            "tl": "y{0{0{}41}0}2{}3}67}2{}41}110}2|x{0{0{}266}0}2{}282}19}2{}266}54}2|r{0{0{}1.555106837412168}0}0{}2.1116321530500777}31}0{}1.555106837412168}82}0|animSpeed{0{0{}0}0}2{}0}47}2{}0.109}66}2{}0.065}82}2{}0.065}108}2"
+            "r": 1.555106837412168
            }
           }
          ]
@@ -4736,8 +4391,7 @@
      ]
     },
     {
-     "class": "engine.MDisplayObjectContainer",
-     "classId": 3,
+     "class": "reborn.core.m_display_object_container",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -4748,8 +4402,7 @@
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -4757,13 +4410,11 @@
         "scale": 1,
         "isPlaying": true,
         "y": 1,
-        "visible": true,
-        "tl": "y{0{0{}1}0}2{}147}479}2{}-140}797}2{}1}1163}2"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "scaleY": 1,
@@ -4773,13 +4424,11 @@
           "isPlaying": true,
           "x": 213,
           "y": 250,
-          "visible": true,
-          "tl": "r{0{0{}0.016391974308005267}0}2{}0.15264932839526515}114}2{}-0.14463302588957885}219}2{}0.016391974308005267}251}2|x{0{0{}213}0}2{}178}80}2{}178}127}2{}171}185}2{}213}288}2|y{0{0{}250}0}2{}209}59}2{}220}106}0{}250}212}2"
+          "visible": true
          },
          "children": [
           {
-           "class": "engine.MMovieClip",
-           "classId": 8,
+           "class": "reborn.core.m_movie_clip",
            "attrs": {
             "scaleX": 1,
             "animation": 36,
@@ -4790,8 +4439,7 @@
             "visible": true,
             "isPlaying": true,
             "scaleY": 1,
-            "r": 1.555106837412168,
-            "tl": "y{0{0{}36}0}2{}24}66}0{}-2}107}2{}36}139}2|x{0{0{}156}0}2{}172}19}2{}156}61}2{}94}130}0{}156}189}2|r{0{0{}1.555106837412168}0}0{}1.2616990753400534}26}0{}1.555106837412168}93}0|animSpeed{0{0{}0}0}2{}0}47}2{}0.109}66}2{}0.065}82}2{}0.065}104}2"
+            "r": 1.555106837412168
            }
           }
          ]
@@ -4801,8 +4449,7 @@
      ]
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scaleY": 1,
@@ -4813,13 +4460,11 @@
       "x": 513,
       "y": 298,
       "visible": true,
-      "name": "bc",
-      "tl": "r{0{0{}0.02}0}0{}0.11}53}0{}0.02}117}0|y{0{0{}298}0}2{}277}205}2{}298}313}2|x{0{0{}513}0}2{}489}142}2{}513}258}2"
+      "name": "bc"
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
@@ -4830,15 +4475,13 @@
         "isPlaying": true,
         "name": "bc",
         "scaleY": 1,
-        "r": 1.56,
-        "tl": "animSpeed{0{0{}0}0}2{}0}61}2{}0.109}78}2{}0.065}98}2{}0.065}125}2|r{0{0{}1.56}0}2{}1.4}100}2{}1.56}176}2"
+        "r": 1.56
        }
       }
      ]
     },
     {
-     "class": "engine.MFillSprite",
-     "classId": 7,
+     "class": "reborn.core.m_fill_sprite",
      "attrs": {
       "animation": 94,
       "scaleY": 7.6,
@@ -4854,15 +4497,13 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "hotKey": 27,
       "animation": 100,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞closeCurrentScene",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -4874,8 +4515,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 0.57,
       "translatableID": "dsdsdsdsdssd",
@@ -4895,8 +4535,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 0.48,
       "translatableID": "ARHVIDEON",
@@ -4915,8 +4554,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 0.54,
       "translatableID": "LIVERS",
@@ -4934,10 +4572,9 @@
      }
     },
     {
-     "class": "engine.MReference",
-     "classId": 14,
+     "class": "reborn.core.m_reference",
      "attrs": {
-      "libReference": "alien_d",
+      "libReference": "alien_drifter",
       "scaleX": 1,
       "scale": 1,
       "x": 193,
@@ -4949,10 +4586,9 @@
      }
     },
     {
-     "class": "engine.MReference",
-     "classId": 14,
+     "class": "reborn.core.m_reference",
      "attrs": {
-      "libReference": "alien_d",
+      "libReference": "alien_drifter",
       "scaleX": 1,
       "scale": 1,
       "x": 193,
@@ -4964,10 +4600,9 @@
      }
     },
     {
-     "class": "engine.MReference",
-     "classId": 14,
+     "class": "reborn.core.m_reference",
      "attrs": {
-      "libReference": "alien_d",
+      "libReference": "alien_drifter",
       "scaleX": 1,
       "scale": 1,
       "x": 193,
@@ -4979,8 +4614,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 0.61,
       "translatableID": "DANGERLEVEL",
@@ -4999,8 +4633,7 @@
      }
     },
     {
-     "class": "gameObjects.Resurce2",
-     "classId": 126,
+     "class": "reborn.actor.resurce2",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -5014,8 +4647,7 @@
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "animation": 69,
@@ -5024,15 +4656,13 @@
         "visible": true,
         "isPlaying": true,
         "scaleY": 1,
-        "r": -0.02,
-        "tl": "x{0{0{}0}0}2{}6}89}2{}4}182}2{}-3}284}2{}0}353}2|y{0{0{}0}0}2{}-4}67}2{}2}139}1{}-7}262}2{}0}311}2|r{0{0{}-0.02}0}2{}-0.79}160}2{}-0.02}427}2"
+        "r": -0.02
        }
       }
      ]
     },
     {
-     "class": "gameObjects.Resurce2",
-     "classId": 126,
+     "class": "reborn.actor.resurce2",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -5046,8 +4676,7 @@
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "animation": 69,
@@ -5056,15 +4685,13 @@
         "visible": true,
         "isPlaying": true,
         "scaleY": 1,
-        "r": -0.02,
-        "tl": "x{0{0{}0}0}2{}4}103}2{}6}221}2{}-3}284}2{}0}335}2|y{0{0{}0}0}2{}2}62}1{}-4}182}2{}-7}262}2{}0}302}2|r{0{0{}-0.02}0}2{}-0.79}232}2{}-0.02}485}2"
+        "r": -0.02
        }
       }
      ]
     },
     {
-     "class": "gameObjects.Resurce2",
-     "classId": 126,
+     "class": "reborn.actor.resurce2",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -5077,8 +4704,7 @@
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -5086,13 +4712,11 @@
         "r": -0.02,
         "scale": 1,
         "isPlaying": true,
-        "visible": true,
-        "tl": "x{0{0{}0}0}2{}6}48}2{}4}136}2{}-3}284}2{}0}405}2|y{0{0{}0}0}2{}2}150}1{}-4}202}2{}-7}262}2{}0}370}2|r{0{0{}-0.02}0}2{}-0.79}109}2{}-0.02}430}2"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 48,
@@ -5104,13 +4728,11 @@
           "x": -7,
           "visible": true,
           "midX": -2,
-          "midY": -9,
-          "tl": "r{0{0{}-0.626699853428034}0}0{}-0.3987066342786949}83}0{}-1.1127152257831108}164}0{}-0.626699853428034}196}0"
+          "midY": -9
          },
          "children": [
           {
-           "class": "engine.MMovieClip",
-           "classId": 8,
+           "class": "reborn.core.m_movie_clip",
            "attrs": {
             "scaleX": -1,
             "animation": 134,
@@ -5123,15 +4745,13 @@
             "isPlaying": true,
             "scaleY": -1,
             "r": -3.032767407988225,
-            "midY": 3,
-            "tl": "r{0{0{}-3.032767407988225}0}0{}-2.724845757410174}47}0{}-3.032767407988225}116}0"
+            "midY": 3
            }
           }
          ]
         },
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 49,
@@ -5144,13 +4764,11 @@
           "isPlaying": true,
           "scaleY": 1,
           "r": -0.21887197094474903,
-          "midY": -2,
-          "tl": "r{0{0{}-0.21887197094474903}0}0{}0.009121248204590092}64}0{}-0.7048873432998259}125}0{}-0.21887197094474903}276}0"
+          "midY": -2
          }
         },
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 47,
@@ -5162,8 +4780,7 @@
          },
          "children": [
           {
-           "class": "engine.MMovieClip",
-           "classId": 8,
+           "class": "reborn.core.m_movie_clip",
            "attrs": {
             "scaleX": 1,
             "animation": 49,
@@ -5176,13 +4793,11 @@
             "isPlaying": true,
             "scaleY": 1,
             "r": -0.742924664328574,
-            "midY": -2,
-            "tl": "r{0{0{}-0.742924664328574}0}0{}-0.5149314451792348}77}0{}-1.2289400366836507}155}0{}-0.742924664328574}235}0"
+            "midY": -2
            }
           },
           {
-           "class": "engine.MMovieClip",
-           "classId": 8,
+           "class": "reborn.core.m_movie_clip",
            "attrs": {
             "scaleX": -1,
             "animation": 48,
@@ -5195,13 +4810,11 @@
             "y": -1,
             "visible": true,
             "midX": 2,
-            "midY": -9,
-            "tl": "r{0{0{}0.7003850908274216}0}0{}0.9283783099767604}64}0{}0.21436971847234487}161}0{}0.7003850908274216}247}0{}0.08708227642261734}257}0{}0.7003850908274216}265}0{}0.08708227642261734}273}0{}0.7003850908274216}282}0{}0.08708227642261734}290}0{}0.7003850908274216}370}0"
+            "midY": -9
            },
            "children": [
             {
-             "class": "engine.MMovieClip",
-             "classId": 8,
+             "class": "reborn.core.m_movie_clip",
              "attrs": {
               "scaleX": 1,
               "animation": 133,
@@ -5214,8 +4827,7 @@
               "isPlaying": true,
               "scaleY": -1,
               "r": -3.032767407988225,
-              "midY": 3,
-              "tl": "r{0{0{}-3.032767407988225}0}0{}-2.724845757410174}45}0{}-3.032767407988225}144}0"
+              "midY": 3
              }
             }
            ]
@@ -5227,8 +4839,7 @@
      ]
     },
     {
-     "class": "gameObjects.Resurce2",
-     "classId": 126,
+     "class": "reborn.actor.resurce2",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -5242,8 +4853,7 @@
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "scaleY": 1,
@@ -5251,13 +4861,11 @@
         "r": -0.02,
         "scale": 1,
         "isPlaying": true,
-        "visible": true,
-        "tl": "x{0{0{}0}0}2{}6}48}2{}4}136}2{}-3}284}2{}0}405}2|y{0{0{}0}0}2{}2}150}1{}-4}202}2{}-7}262}2{}0}370}2|r{0{0{}-0.02}0}2{}-0.79}109}2{}-0.02}430}2"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 48,
@@ -5269,13 +4877,11 @@
           "x": -7,
           "visible": true,
           "midX": -2,
-          "midY": -9,
-          "tl": "r{0{0{}-0.626699853428034}0}0{}-0.3987066342786949}83}0{}-1.1127152257831108}164}0{}-0.626699853428034}196}0"
+          "midY": -9
          },
          "children": [
           {
-           "class": "engine.MMovieClip",
-           "classId": 8,
+           "class": "reborn.core.m_movie_clip",
            "attrs": {
             "scaleX": -1,
             "animation": 134,
@@ -5288,15 +4894,13 @@
             "isPlaying": true,
             "scaleY": -1,
             "r": -3.032767407988225,
-            "midY": 3,
-            "tl": "r{0{0{}-3.032767407988225}0}0{}-2.724845757410174}47}0{}-3.032767407988225}116}0"
+            "midY": 3
            }
           }
          ]
         },
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 49,
@@ -5309,13 +4913,11 @@
           "isPlaying": true,
           "scaleY": 1,
           "r": -0.21887197094474903,
-          "midY": -2,
-          "tl": "r{0{0{}-0.21887197094474903}0}0{}0.009121248204590092}64}0{}-0.7048873432998259}125}0{}-0.21887197094474903}276}0"
+          "midY": -2
          }
         },
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 47,
@@ -5327,8 +4929,7 @@
          },
          "children": [
           {
-           "class": "engine.MMovieClip",
-           "classId": 8,
+           "class": "reborn.core.m_movie_clip",
            "attrs": {
             "scaleX": 1,
             "animation": 49,
@@ -5341,13 +4942,11 @@
             "isPlaying": true,
             "scaleY": 1,
             "r": -0.742924664328574,
-            "midY": -2,
-            "tl": "r{0{0{}-0.742924664328574}0}0{}-0.5149314451792348}77}0{}-1.2289400366836507}155}0{}-0.742924664328574}235}0"
+            "midY": -2
            }
           },
           {
-           "class": "engine.MMovieClip",
-           "classId": 8,
+           "class": "reborn.core.m_movie_clip",
            "attrs": {
             "scaleX": -1,
             "animation": 48,
@@ -5360,13 +4959,11 @@
             "y": -1,
             "visible": true,
             "midX": 2,
-            "midY": -9,
-            "tl": "r{0{0{}0.7003850908274216}0}0{}0.9283783099767604}64}0{}0.7003850908274216}128}0{}0.21436971847234487}161}0{}0.08708227642261734}185}0{}0.7003850908274216}201}0{}0.08708227642261734}216}0{}0.7003850908274216}229}0{}0.08708227642261734}249}0{}0.7003850908274216}268}0"
+            "midY": -9
            },
            "children": [
             {
-             "class": "engine.MMovieClip",
-             "classId": 8,
+             "class": "reborn.core.m_movie_clip",
              "attrs": {
               "scaleX": 1,
               "animation": 133,
@@ -5379,8 +4976,7 @@
               "isPlaying": true,
               "scaleY": -1,
               "r": -3.032767407988225,
-              "midY": 3,
-              "tl": "r{0{0{}-3.032767407988225}0}0{}-2.724845757410174}45}0{}-3.032767407988225}144}0"
+              "midY": 3
              }
             }
            ]
@@ -5392,8 +4988,7 @@
      ]
     },
     {
-     "class": "gameObjects.LogoAligner",
-     "classId": 151,
+     "class": "reborn.actor.logo_aligner",
      "attrs": {
       "scale": 1,
       "midY": 7,
@@ -5407,13 +5002,11 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
         "alpha": 1,
-        "onMobile": "this␞parent␞remove",
         "visible": true,
         "scaleY": 1
        }
@@ -5424,8 +5017,7 @@
    "name": "details"
   },
   "recordsRoom": {
-   "class": "engine.achievements.RecordsRoom",
-   "classId": 20,
+   "class": "reborn.panel.records_room",
    "key": "recordsRoom",
    "attrs": {
     "scaleX": 1,
@@ -5440,8 +5032,7 @@
    },
    "children": [
     {
-     "class": "engine.MDisplayObjectContainer",
-     "classId": 3,
+     "class": "reborn.core.m_display_object_container",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -5453,8 +5044,7 @@
      }
     },
     {
-     "class": "engine.achievements.MScrollLayer",
-     "classId": 11,
+     "class": "reborn.panel.m_scroll_layer",
      "attrs": {
       "visibleArea": "0d0d750d480",
       "scaleX": 1,
@@ -5467,8 +5057,7 @@
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scaleY": 1,
@@ -5478,13 +5067,11 @@
       "x": 525,
       "y": 240,
       "visible": true,
-      "name": "waiter",
-      "tl": "scale{0{0{}1.001}0}2{}1.197}30}2|alpha{0{0{}0.99}0}2{}0}30}2|ySpeed{0{0{}0}0}2{this␞remove}-3.24}30}2"
+      "name": "waiter"
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "rSpeed": 0.012,
@@ -5492,13 +5079,11 @@
         "alpha": 1,
         "scale": 0.228,
         "isPlaying": true,
-        "visible": true,
-        "tl": "x{0{0{}0}0}0{}0}30}0|y{0{0{}0}0}0{}0}30}0"
+        "visible": true
        },
        "children": [
         {
-         "class": "engine.MSprite",
-         "classId": 2,
+         "class": "reborn.core.m_sprite",
          "attrs": {
           "scaleX": 1,
           "animation": 2,
@@ -5511,8 +5096,7 @@
          },
          "children": [
           {
-           "class": "engine.MSprite",
-           "classId": 2,
+           "class": "reborn.core.m_sprite",
            "attrs": {
             "scaleX": 1,
             "animation": 2,
@@ -5525,8 +5109,7 @@
            },
            "children": [
             {
-             "class": "engine.MSprite",
-             "classId": 2,
+             "class": "reborn.core.m_sprite",
              "attrs": {
               "scaleX": 1,
               "animation": 2,
@@ -5539,8 +5122,7 @@
              },
              "children": [
               {
-               "class": "engine.MSprite",
-               "classId": 2,
+               "class": "reborn.core.m_sprite",
                "attrs": {
                 "scaleX": 1,
                 "animation": 2,
@@ -5553,8 +5135,7 @@
                },
                "children": [
                 {
-                 "class": "engine.MSprite",
-                 "classId": 2,
+                 "class": "reborn.core.m_sprite",
                  "attrs": {
                   "scaleX": 1,
                   "animation": 2,
@@ -5567,8 +5148,7 @@
                  },
                  "children": [
                   {
-                   "class": "engine.MSprite",
-                   "classId": 2,
+                   "class": "reborn.core.m_sprite",
                    "attrs": {
                     "scaleX": 1,
                     "animation": 2,
@@ -5581,8 +5161,7 @@
                    },
                    "children": [
                     {
-                     "class": "engine.MSprite",
-                     "classId": 2,
+                     "class": "reborn.core.m_sprite",
                      "attrs": {
                       "scaleX": 1,
                       "animation": 2,
@@ -5595,8 +5174,7 @@
                      },
                      "children": [
                       {
-                       "class": "engine.MSprite",
-                       "classId": 2,
+                       "class": "reborn.core.m_sprite",
                        "attrs": {
                         "scaleX": 1,
                         "animation": 2,
@@ -5625,8 +5203,7 @@
        ]
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "borderAlpha": 0.23,
@@ -5648,8 +5225,7 @@
      ]
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.5,
@@ -5670,13 +5246,11 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞showDaily",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -5688,8 +5262,7 @@
      },
      "children": [
       {
-       "class": "engine.MSlice9",
-       "classId": 5,
+       "class": "reborn.core.m_slice9",
        "attrs": {
         "scaleX": 1.05,
         "animation": 3,
@@ -5700,8 +5273,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "borderAlpha": 0.68,
@@ -5725,14 +5297,12 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "scaleY": 1,
       "tag": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞showOweral",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -5744,8 +5314,7 @@
      },
      "children": [
       {
-       "class": "engine.MSlice9",
-       "classId": 5,
+       "class": "reborn.core.m_slice9",
        "attrs": {
         "scaleX": 1.05,
         "animation": 3,
@@ -5756,8 +5325,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "borderAlpha": 0.71,
@@ -5781,8 +5349,7 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "hotKey": 27,
       "animation": 4,
@@ -5790,7 +5357,6 @@
       "tag": -1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞closeAllScenes",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -5807,8 +5373,7 @@
    "name": "recordsRoom"
   },
   "craft": {
-   "class": "gameObjects.scenes.CraftRoom",
-   "classId": 139,
+   "class": "reborn.screen.craft_room",
    "key": "craft",
    "attrs": {
     "scaleX": 1,
@@ -5828,8 +5393,7 @@
    },
    "children": [
     {
-     "class": "gameObjects.Background",
-     "classId": 112,
+     "class": "reborn.actor.background",
      "attrs": {
       "scale": 1,
       "alpha": 1,
@@ -5840,8 +5404,7 @@
      },
      "children": [
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 25,
         "scaleY": 1.88,
@@ -5858,8 +5421,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 27,
         "scaleY": 1.88,
@@ -5876,8 +5438,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 28,
@@ -5891,8 +5452,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 29,
@@ -5906,8 +5466,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 30,
@@ -5921,8 +5480,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 25.625,
         "animation": 13,
@@ -5938,8 +5496,7 @@
      ]
     },
     {
-     "class": "gameObjects.DescriptionFrame",
-     "classId": 116,
+     "class": "reborn.actor.description_frame",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -5952,8 +5509,7 @@
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 77,
@@ -5966,8 +5522,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "TITLE DESC",
@@ -5985,8 +5540,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 156,
@@ -6000,8 +5554,7 @@
        }
       },
       {
-       "class": "engine.MFillSprite",
-       "classId": 7,
+       "class": "reborn.core.m_fill_sprite",
        "attrs": {
         "animation": 76,
         "scaleY": 1.32,
@@ -6019,8 +5572,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -6040,8 +5592,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -6061,8 +5612,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -6081,8 +5631,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "translatableID": "TITLE",
         "colG": 1,
@@ -6101,8 +5650,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "translatableID": "TITLE",
@@ -6124,8 +5672,7 @@
      ]
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -6135,13 +5682,11 @@
       "visible": true,
       "isPlaying": true,
       "name": "t1",
-      "scaleY": 1,
-      "tl": "x{0{0{}359}0}0{}392}69}0{}376}114}0{}351}175}0{}362}259}0{}359}540}0|y{0{0{}199}0}0{}164}41}0{}180}85}0{}180}114}0{}165}125}0{}196}156}0{}199}310}0"
+      "scaleY": 1
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scale": 1,
@@ -6151,20 +5696,17 @@
       "visible": true,
       "isPlaying": true,
       "name": "t2",
-      "scaleY": 1,
-      "tl": "x{0{0{}393}0}0{}374}77}0{}358}113}0{}363}178}0{}393}298}0{}393}430}0|y{0{0{}187}0}0{}185}77}0{}181}113}0{}186}178}0{}187}254}0{}187}325}0"
+      "scaleY": 1
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "hotKey": 27,
       "animation": 100,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞closeCurrentScene",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -6176,8 +5718,7 @@
      }
     },
     {
-     "class": "gameObjects.Acceptor",
-     "classId": 115,
+     "class": "reborn.actor.acceptor",
      "attrs": {
       "scaleX": 1,
       "animation": 68,
@@ -6192,8 +5733,7 @@
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scaleY": 1,
@@ -6203,13 +5743,11 @@
       "x": 375,
       "y": 235,
       "visible": true,
-      "name": "platform",
-      "tl": "y{0{0{}235}0}2{}240}20}2{}241}40}2{}240}59}2{}235}80}2{}233}99}2{}235}119}2"
+      "name": "platform"
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 0.99,
         "animation": 119,
@@ -6221,13 +5759,11 @@
         "midX": -2,
         "isPlaying": true,
         "scaleY": 1,
-        "r": -1.57,
-        "tl": "scaleX{0{0{}0.99}0}2{}0.49}5}2{}0.99}10}2|midX{0{0{}-2}0}2{}6}5}2{}-2}10}2"
+        "r": -1.57
        }
       },
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 0.99,
         "animation": 119,
@@ -6239,13 +5775,11 @@
         "midX": -2,
         "isPlaying": true,
         "scaleY": 1,
-        "r": -1.57,
-        "tl": "scaleX{0{0{}0.99}0}2{}0.49}5}2{}0.99}9}2|midX{0{0{}-2}0}2{}6}5}2{}-2}9}2"
+        "r": -1.57
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 139,
@@ -6258,8 +5792,7 @@
        }
       },
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "animation": 140,
@@ -6273,13 +5806,11 @@
         "visible": true,
         "midX": 58,
         "name": "lh",
-        "midY": 5,
-        "tl": "r{0{0{}-2.1}0}2{}-2.37}78}2{}-2.37}118}2{}-1.708561173513608}193}2{}-1.708561173513608}235}2{}-2.37}275}2{}-2.1}295}2"
+        "midY": 5
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 141,
@@ -6292,13 +5823,11 @@
           "y": 1,
           "visible": true,
           "midX": 22,
-          "midY": -6,
-          "tl": "r{0{0{}0.8185732940814492}0}0{}1.186015677461383}92}0{}0.988047320195952}199}0{}0.8185732940814492}297}0"
+          "midY": -6
          },
          "children": [
           {
-           "class": "gameObjects.LookAt",
-           "classId": 140,
+           "class": "reborn.actor.look_at",
            "attrs": {
             "lookTo": "t1",
             "scaleX": 1,
@@ -6311,8 +5840,7 @@
            },
            "children": [
             {
-             "class": "engine.MSprite",
-             "classId": 2,
+             "class": "reborn.core.m_sprite",
              "attrs": {
               "scaleX": 1,
               "animation": 142,
@@ -6327,8 +5855,7 @@
              }
             },
             {
-             "class": "engine.MSprite",
-             "classId": 2,
+             "class": "reborn.core.m_sprite",
              "attrs": {
               "scaleX": 0.56,
               "animation": 124,
@@ -6349,8 +5876,7 @@
        ]
       },
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 1,
         "animation": 140,
@@ -6364,13 +5890,11 @@
         "visible": true,
         "midX": 58,
         "name": "rh",
-        "midY": -5,
-        "tl": "r{0{0{}-1.0573235606572542}0}2{}-0.665884734170862}58}2{}-1.3273235606572538}118}2{}-1.3273235606572538}164}2{}-0.665884734170862}213}2{}-1.3273235606572538}245}2{}-1.0573235606572542}386}2"
+        "midY": -5
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 141,
@@ -6383,13 +5907,11 @@
           "y": 1,
           "visible": true,
           "midX": 22,
-          "midY": 6,
-          "tl": "r{0{0{}-0.8338016592300634}0}0{}-0.6643276331155605}71}0{}-0.4663592758501296}148}0{}-0.8338016592300634}220}0"
+          "midY": 6
          },
          "children": [
           {
-           "class": "gameObjects.LookAt",
-           "classId": 140,
+           "class": "reborn.actor.look_at",
            "attrs": {
             "lookTo": "t2",
             "scaleX": 1,
@@ -6402,8 +5924,7 @@
            },
            "children": [
             {
-             "class": "engine.MSprite",
-             "classId": 2,
+             "class": "reborn.core.m_sprite",
              "attrs": {
               "scaleX": -1,
               "animation": 142,
@@ -6418,8 +5939,7 @@
              }
             },
             {
-             "class": "engine.MSprite",
-             "classId": 2,
+             "class": "reborn.core.m_sprite",
              "attrs": {
               "scaleX": 0.86,
               "animation": 124,
@@ -6440,8 +5960,7 @@
        ]
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 125,
@@ -6455,8 +5974,7 @@
        }
       },
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 125,
@@ -6470,34 +5988,30 @@
        }
       },
       {
-       "class": "engine.MDisplayObjectContainer",
-       "classId": 3,
+       "class": "reborn.core.m_display_object_container",
        "attrs": {
         "scale": 1,
         "alpha": 0.46,
         "y": -56,
         "visible": true,
-        "name": "circle",
+        "name": "object_032",
         "scaleX": 1,
         "scaleY": 1
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "scaleY": 1,
           "alpha": 1,
           "scale": 1.01,
           "isPlaying": true,
-          "visible": true,
-          "tl": "scale{0{0{}1.01}0}2{}0.99}70}2{}1.01}129}2"
+          "visible": true
          },
          "children": [
           {
-           "class": "engine.MSprite",
-           "classId": 2,
+           "class": "reborn.core.m_sprite",
            "attrs": {
             "scaleX": 1,
             "animation": 72,
@@ -6509,8 +6023,7 @@
            }
           },
           {
-           "class": "engine.MSprite",
-           "classId": 2,
+           "class": "reborn.core.m_sprite",
            "attrs": {
             "scaleX": 1,
             "animation": 72,
@@ -6523,8 +6036,7 @@
            }
           },
           {
-           "class": "engine.MSprite",
-           "classId": 2,
+           "class": "reborn.core.m_sprite",
            "attrs": {
             "scaleX": 1,
             "animation": 72,
@@ -6537,8 +6049,7 @@
            }
           },
           {
-           "class": "engine.MSprite",
-           "classId": 2,
+           "class": "reborn.core.m_sprite",
            "attrs": {
             "scaleX": 1,
             "animation": 72,
@@ -6551,8 +6062,7 @@
            }
           },
           {
-           "class": "engine.MSprite",
-           "classId": 2,
+           "class": "reborn.core.m_sprite",
            "attrs": {
             "scaleX": 1,
             "animation": 72,
@@ -6565,8 +6075,7 @@
            }
           },
           {
-           "class": "engine.MSprite",
-           "classId": 2,
+           "class": "reborn.core.m_sprite",
            "attrs": {
             "scaleX": 1,
             "animation": 72,
@@ -6579,8 +6088,7 @@
            }
           },
           {
-           "class": "engine.MSprite",
-           "classId": 2,
+           "class": "reborn.core.m_sprite",
            "attrs": {
             "scaleX": 1,
             "animation": 72,
@@ -6593,8 +6101,7 @@
            }
           },
           {
-           "class": "engine.MSprite",
-           "classId": 2,
+           "class": "reborn.core.m_sprite",
            "attrs": {
             "scaleX": 1,
             "animation": 72,
@@ -6611,8 +6118,7 @@
        ]
       },
       {
-       "class": "engine.MDisplayObjectContainer",
-       "classId": 3,
+       "class": "reborn.core.m_display_object_container",
        "attrs": {
         "scale": 1,
         "alpha": 1,
@@ -6624,8 +6130,7 @@
        }
       },
       {
-       "class": "engine.MDisplayObjectContainer",
-       "classId": 3,
+       "class": "reborn.core.m_display_object_container",
        "attrs": {
         "scale": 1,
         "alpha": 1,
@@ -6637,8 +6142,7 @@
        }
       },
       {
-       "class": "engine.MTextField",
-       "classId": 4,
+       "class": "reborn.core.m_text_field",
        "attrs": {
         "align": 1,
         "borderAlpha": 1,
@@ -6658,14 +6162,12 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 144,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞go",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -6677,14 +6179,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 145,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞addG",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -6696,8 +6196,7 @@
      }
     },
     {
-     "class": "engine.MSlice9",
-     "classId": 5,
+     "class": "reborn.core.m_slice9",
      "attrs": {
       "scaleX": 4,
       "animation": 10,
@@ -6710,14 +6209,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 146,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞addR",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -6729,14 +6226,12 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 147,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞addB",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -6748,8 +6243,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 0.46,
       "translatableID": 210,
@@ -6770,8 +6264,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 0.53,
       "translatableID": 210,
@@ -6792,8 +6285,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.46,
@@ -6814,8 +6306,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.53,
@@ -6836,13 +6327,11 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞removeG",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -6854,8 +6343,7 @@
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 145,
@@ -6869,8 +6357,7 @@
      ]
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.46,
@@ -6891,8 +6378,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "borderAlpha": 0.46,
       "translatableID": 210,
@@ -6913,13 +6399,11 @@
      }
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞removeR",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -6931,8 +6415,7 @@
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 146,
@@ -6946,13 +6429,11 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "engine.MStage␞currentScene␞removeB",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -6964,8 +6445,7 @@
      },
      "children": [
       {
-       "class": "engine.MSprite",
-       "classId": 2,
+       "class": "reborn.core.m_sprite",
        "attrs": {
         "scaleX": 1,
         "animation": 147,
@@ -6979,8 +6459,7 @@
      ]
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scaleY": 1,
@@ -6991,13 +6470,11 @@
       "x": 477,
       "y": 400,
       "visible": true,
-      "name": "A",
-      "tl": "x{0{0{}477}0}2{}462}80}2{}471}125}2{}469}229}2{}477}307}2|y{0{0{}400}0}2{}381}85}2{}390}179}1{}384}240}2{}400}333}2|r{0{0{}0.7209172123938736}0}2{}-0.049082787606126055}250}2{}0.7209172123938736}438}2"
+      "name": "A"
      },
      "children": [
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": 0.99,
         "animation": 119,
@@ -7009,13 +6486,11 @@
         "midX": -2,
         "isPlaying": true,
         "scaleY": 1,
-        "r": -1.4187405362852084,
-        "tl": "scaleX{0{0{}0.99}0}2{}0.49}5}2{}0.99}10}2|midX{0{0{}-2}0}2{}6}5}2{}-2}10}2"
+        "r": -1.4187405362852084
        }
       },
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": -1,
         "animation": 48,
@@ -7028,13 +6503,11 @@
         "y": 1,
         "visible": true,
         "midX": 2,
-        "midY": -9,
-        "tl": "r{0{0{}1.4978029810205242}0}0{}1.7257962001698637}83}0{}1.0117876086654474}164}0{}1.4978029810205242}196}0"
+        "midY": -9
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 134,
@@ -7046,15 +6519,13 @@
           "isPlaying": true,
           "scaleY": -1,
           "r": 2.7470225900164458,
-          "midY": 3,
-          "tl": "r{0{0{}2.7470225900164458}0}0{}3.054944240594497}47}0{}2.7470225900164458}116}0{}2.7470225900164458}209}0|x{0{0{}0}0}0|y{0{0{}-11}0}0"
+          "midY": 3
          }
         }
        ]
       },
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": -1,
         "animation": 49,
@@ -7067,13 +6538,11 @@
         "isPlaying": true,
         "scaleY": 1,
         "r": 1.2504532083098487,
-        "midY": -2,
-        "tl": "r{0{0{}1.2504532083098487}0}0{}1.4784464274591875}64}0{}0.7644378359547719}125}0{}1.2504532083098487}209}0"
+        "midY": -2
        }
       },
       {
-       "class": "engine.MMovieClip",
-       "classId": 8,
+       "class": "reborn.core.m_movie_clip",
        "attrs": {
         "scaleX": -1,
         "animation": 47,
@@ -7086,8 +6555,7 @@
        },
        "children": [
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": -1,
           "animation": 49,
@@ -7100,13 +6568,11 @@
           "isPlaying": true,
           "scaleY": 1,
           "r": 1.3576273973997726,
-          "midY": -2,
-          "tl": "r{0{0{}1.3576273973997726}0}0{}1.585620616549112}77}0{}0.8716120250446959}155}0{}1.3576273973997726}235}0"
+          "midY": -2
          }
         },
         {
-         "class": "engine.MMovieClip",
-         "classId": 8,
+         "class": "reborn.core.m_movie_clip",
          "attrs": {
           "scaleX": 1,
           "animation": 48,
@@ -7118,13 +6584,11 @@
           "x": -9,
           "visible": true,
           "midX": -2,
-          "midY": -9,
-          "tl": "r{0{0{}-1.8913838211460483}0}0{}-1.6633906019967095}53}0{}-2.3773991935011267}161}0{}-1.8913838211460483}217}0"
+          "midY": -9
          },
          "children": [
           {
-           "class": "engine.MMovieClip",
-           "classId": 8,
+           "class": "reborn.core.m_movie_clip",
            "attrs": {
             "scaleX": -1,
             "animation": 133,
@@ -7137,8 +6601,7 @@
             "isPlaying": true,
             "scaleY": -1,
             "r": -3.032767407988225,
-            "midY": 3,
-            "tl": "r{0{0{}-3.032767407988225}0}0{}-2.724845757410174}45}0{}-3.032767407988225}144}0"
+            "midY": 3
            }
           }
          ]
@@ -7148,8 +6611,7 @@
      ]
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.36,
@@ -7170,8 +6632,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.36,
@@ -7191,8 +6652,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.36,
@@ -7212,8 +6672,7 @@
      }
     },
     {
-     "class": "engine.MTextField",
-     "classId": 4,
+     "class": "reborn.core.m_text_field",
      "attrs": {
       "align": 1,
       "borderAlpha": 0.36,
@@ -7233,8 +6692,7 @@
      }
     },
     {
-     "class": "engine.MMovieClip",
-     "classId": 8,
+     "class": "reborn.core.m_movie_clip",
      "attrs": {
       "scaleX": 1,
       "scaleY": 1,
@@ -7243,13 +6701,11 @@
       "x": 468,
       "y": 417,
       "visible": true,
-      "name": "enginersAlert",
-      "tl": "alpha{0{0{this␞stop}0}0}2{}0}1}2{}1}4}2{}0}8}2{}1}13}2{}0}18}2{}1}23}2{}0}29}2{}1}36}2{}0}41}2"
+      "name": "enginersAlert"
      },
      "children": [
       {
-       "class": "engine.MSlice9",
-       "classId": 5,
+       "class": "reborn.core.m_slice9",
        "attrs": {
         "scaleX": 3.1,
         "animation": 129,
@@ -7262,8 +6718,7 @@
      ]
     },
     {
-     "class": "gameObjects.LogoAligner",
-     "classId": 151,
+     "class": "reborn.actor.logo_aligner",
      "attrs": {
       "scale": 1,
       "midY": 7,
@@ -7277,13 +6732,11 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
         "alpha": 1,
-        "onMobile": "this␞parent␞remove",
         "visible": true,
         "scaleY": 1
        }
@@ -7291,14 +6744,12 @@
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 203,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "gameObjects.ShopItem␞showCrystalsShop",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -7310,8 +6761,7 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
@@ -7319,21 +6769,18 @@
         "alpha": 1,
         "y": -1,
         "visible": true,
-        "onNotMobile": "this␞parent␞remove",
         "scaleY": 1
        }
       }
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 203,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "gameObjects.ShopItem␞showCrystalsShop",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -7345,8 +6792,7 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
@@ -7354,21 +6800,18 @@
         "alpha": 1,
         "y": -1,
         "visible": true,
-        "onNotMobile": "this␞parent␞remove",
         "scaleY": 1
        }
       }
      ]
     },
     {
-     "class": "engine.MButton",
-     "classId": 6,
+     "class": "reborn.core.m_button",
      "attrs": {
       "animation": 203,
       "scaleY": 1,
       "scaleX": 1,
       "alpha": 1,
-      "onClick": "gameObjects.ShopItem␞showCrystalsShop",
       "overSound": 3,
       "enabled": true,
       "scale": 1,
@@ -7380,8 +6823,7 @@
      },
      "children": [
       {
-       "class": "engine.triggers.TriggerIfMobile",
-       "classId": 18,
+       "class": "reborn.rule.trigger_if_mobile",
        "attrs": {
         "scaleX": 1,
         "scale": 1,
@@ -7389,7 +6831,6 @@
         "alpha": 1,
         "y": -1,
         "visible": true,
-        "onNotMobile": "this␞parent␞remove",
         "scaleY": 1
        }
       }
@@ -7398,6 +6839,5 @@
    ],
    "name": "craft"
   }
- },
- "historyEntriesExcluded": 402
+ }
 }

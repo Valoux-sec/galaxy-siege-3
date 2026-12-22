@@ -1,8 +1,8 @@
 {
- "generator": "tools/build_hd_sprites.py + tools/smooth_terrain_tiles.py",
+ "generator": "tools/build_hd_sprites.py + tools/build_original_world_art.py",
  "source": "galaxy-siege-3.apk / assets/Executorandroid.swf",
  "targetSide": 1536,
- "note": "Ré-export vectoriel FFDec des textures encore en basse résolution. Les images se dessinent à leur taille logique (Data/textures.json). Space_StarF_pic (27) reçoit un fondu périodique pour se raccorder aux bords. Les bords des atlas de terrain Tiles_s1..s4 sont lissés par tools/smooth_terrain_tiles.py.",
+ "note": "Ré-export vectoriel FFDec des textures encore en basse résolution. Les images se dessinent à leur taille logique (Data/textures.json). Tiles_s1..s4 (26, 31, 35, 43) et Space_StarB_pic / Space_StarF_pic (25, 27) sont des créations originales calculées par tools/build_original_world_art.py : masques d'autotile et motifs procéduraux périodiques, champ d'étoiles sur fond bleu pur, frondaisons bleues sans couture.",
  "count": 153,
  "skipped": [
   {
@@ -262,8 +262,7 @@
      ]
     }
    ],
-   "sha256": "b365030e3daac766c2dc6dce4eb80b8d48c035549d4d943891beede1684270d4",
-   "smoothBorders": true
+   "sha256": "63d2a4c2940ecdd3da2c13f8449f8aab555a288ae10bd0b61c0e2d02ac81ab16"
   },
   "31": {
    "name": "Tiles_s2",
@@ -282,8 +281,7 @@
      ]
     }
    ],
-   "sha256": "d9675d2bdc11eb8c9f9e3c80c9fa887f411a6c5a6a5a6748a89db9bc0161304b",
-   "smoothBorders": true
+   "sha256": "5538f900da037803db4c03a38e7368921666f5a9bdfd8e3fa99d1ac9653f1860"
   },
   "35": {
    "name": "Tiles_s3",
@@ -302,8 +300,7 @@
      ]
     }
    ],
-   "sha256": "3c69d13b6fbb11367c25199dba0fcaddb153cdf7dd568ae1b5842a27e63ead0f",
-   "smoothBorders": true
+   "sha256": "810afada24129523864cbc657d217a6618ab75e000e51c71a3e27ca3ddc53b87"
   },
   "43": {
    "name": "Tiles_s4",
@@ -322,8 +319,7 @@
      ]
     }
    ],
-   "sha256": "9289a38b4d05111bb5df130abf0e5ee78f8c0baaacbdd7f3ac393c17139c9cd0",
-   "smoothBorders": true
+   "sha256": "4de61825758c1f3458b6dd8ca16a295d40b71fa848cc2bb5f79f0bb4bb15b031"
   },
   "169": {
    "name": "UI_title",
@@ -399,7 +395,8 @@
      ]
     }
    ],
-   "sha256": "9df4fc567529238c2789e009a8df04bdd8669c2e51e0932be937367a5deb1d8d"
+   "sha256": "f00f68d654edfe08f639ed459a9b3c766c06c1deec42b7bb853edaaf5d9985da",
+   "blueScreen": true
   },
   "194": {
    "name": "Pic_sponsorLogo",
@@ -437,7 +434,7 @@
      ]
     }
    ],
-   "sha256": "5f78c06d6501b1f49b393cdff316c2041481a64329cadba814db796e0a6d1729",
+   "sha256": "a11bb57764003d36122fcc9b2bd0e08466203b6a517877c936350693156c5cda",
    "seamless": true
   },
   "170": {

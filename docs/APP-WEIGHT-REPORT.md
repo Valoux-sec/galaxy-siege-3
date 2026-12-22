@@ -1,19 +1,19 @@
 # Rapport de poids des ressources — Galaxy Siege: Reborn
 
-Généré le 2026-12-22 par `python tools/asset_weight_report.py`. Empreinte des sources : `f80dce65eb611bd2`.
+Généré le 2026-12-23 par `python tools/asset_weight_report.py`. Empreinte des sources : `4eacf65fde64c1ea`.
 Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
 
 ## 1. Synthèse des ressources intégrées (`assets/`)
 
-- **1193 fichiers** pour **187.7 Mio** (196834952 octets), hors fichiers `.import`.
+- **1193 fichiers** pour **187.4 Mio** (196552976 octets), hors fichiers `.import`.
 - Images PNG : **1118** fichiers ; pixels totaux **300,553,600** ; décodage RGBA 32 bits indicatif **1.1 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
 
 | Extension | Fichiers | Taille |
 | --- | ---: | ---: |
-| `.png` | 1118 | 172.9 Mio |
+| `.png` | 1118 | 172.6 Mio |
 | `.mp3` | 65 | 12.8 Mio |
 | `.webp` | 2 | 1.6 Mio |
-| `.json` | 4 | 173.6 Kio |
+| `.json` | 4 | 173.8 Kio |
 | `.ico` | 1 | 113.5 Kio |
 | `.ttf` | 1 | 64.0 Kio |
 | `.txt` | 1 | 4.4 Kio |
@@ -79,8 +79,8 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 | 66.2 Kio | `assets/sprites/turrets/railgun/tier2/turret_base.png` |
 | 66.2 Kio | `assets/sprites/turrets/scatter/tier2/turret_base.png` |
 | 65.9 Kio | `assets/sprites/turrets/tesla/tier1/turret_base.png` |
-| 64.8 Kio | `assets/sprites/turrets/railgun/tier1/turret_base.png` |
 | 64.8 Kio | `assets/sprites/hd/manifest-sprites.json` |
+| 64.8 Kio | `assets/sprites/turrets/railgun/tier1/turret_base.png` |
 | 64.8 Kio | `assets/sprites/turrets/scatter/tier1/turret_base.png` |
 | 55.2 Kio | `assets/sprites/turrets/effects/turret_explosion.png` |
 | 48.9 Kio | `assets/sprites/turrets/tesla/tier3/turret_cannon.png` |
@@ -101,12 +101,12 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 
 | Dossier | Taille sur disque |
 | --- | ---: |
-| `build/` | 2.6 Gio |
+| `build/` | 2.9 Gio |
 | `android/` | 1.6 Gio |
-| `tools/` | 292.6 Mio |
+| `tools/` | 292.7 Mio |
 | `apk2-work/` | 192.4 Mio |
 | `apk-work/` | 155.7 Mio |
-| `docs/` | 119.8 Mio |
+| `docs/` | 130.3 Mio |
 
 ## 5. Paquets Android et exécutables présents
 

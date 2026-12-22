@@ -22,12 +22,11 @@ NOTES = {
     20: (
         "Les dix niveaux utilisent l'art fourni `shield1.png` à `shield10.png`\n"
         "(50 px visibles sur le châssis du module). Le PROTOSHIELD ci-dessous a son\n"
-        "propre art fourni aux niveaux 1 à 5."
+        "propre art fourni aux niveaux 1 à 10."
     ),
     40: (
-        "Les niveaux 1 à 5 utilisent `protoshield1.png` à `protoshield5.png`\n"
-        "(50 px visibles sur le châssis du module) ; les niveaux 6 à 10, sans PNG\n"
-        "fourni, gardent l'art généré."
+        "Les dix niveaux utilisent l'art fourni `protoshield1.png` à\n"
+        "`protoshield10.png` (50 px visibles sur le châssis du module)."
     ),
     25: (
         "Le niveau 1 utilise la pince fermée fournie `grabberferme.png` ; la pince\n"

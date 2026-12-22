@@ -140,12 +140,12 @@ def compute_overrides(sim_doc: dict) -> dict[str, dict]:
 def balance_section(overrides: dict[str, dict]) -> dict:
     return {
         "version": 1,
-        "model": "tools/balance_overrides.py + tools/balance_matrix.py + scripts/audit/balance_simulation.gd (--balance-sim)",
+        "model": "Simulation d'équilibrage du projet et calcul reproductible des modificateurs.",
         "indexBase": 0,
         "note": (
-            "Modificateurs ciblés appliqués au spawn des ennemis et aux parties du boss avec "
-            "ceil() comme au runtime (espions et cœur non mis à l'échelle) ; "
-            "1.0 = formules d'origine. difficulté = P50(pression) x sqrt(P50(temps de destruction)/120 s). "
+            "Modificateurs ciblés appliqués à l'apparition des ennemis et aux parties du boss, "
+            "arrondis par excès (espions et cœur non mis à l'échelle) ; 1,0 = règles de base. "
+            "Difficulté = P50(pression) × racine(P50(temps de destruction) / 120 s). "
             "Seuils : D > 5,5 (difficile), D < 0,20 après le niveau 60 (facile), "
             "occurrences 2 et 3 des groupes d'archétypes répétés 3 fois (variation)."
         ),

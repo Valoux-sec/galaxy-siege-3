@@ -1,18 +1,20 @@
 {
+ "schema": "reborn.enemy-rules/1",
+ "description": "Paramètres de tailles, de génération et de vagues des ennemis.",
  "sizes": {
   "small": {
    "waveSize": 1,
-   "sprite": "alien_L",
+   "sprite": "alien_small_body",
    "bounds": 15
   },
   "middle": {
    "waveSize": 8,
-   "sprite": "alien_M",
+   "sprite": "alien_medium_body",
    "bounds": 24
   },
   "big": {
    "waveSize": 64,
-   "sprite": "alien_B",
+   "sprite": "alien_large_body",
    "bounds": 35
   }
  },

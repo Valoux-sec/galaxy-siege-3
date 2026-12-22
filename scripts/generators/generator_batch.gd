@@ -232,11 +232,11 @@ static func verify() -> Dictionary:
 					one.get_width(), one.get_height()]})
 	# À 2x, une pièce HD est réduite et se dessine au facteur 1 ; sans HD
 	# (ici une pièce sans ré-export), la frame 1x garde le facteur 2.
-	var spike_one := GeneratorAssets.part_frame("_enemy_spike", 1)
-	var scaled_part := TG._alien_part("_enemy_spike", 1, 2.0)
+	var spike_one := GeneratorAssets.part_frame("enemy_spike", 1)
+	var scaled_part := TG._alien_part("enemy_spike", 1, 2.0)
 	var scaled_image: Image = scaled_part.get("image", null)
-	var fallback_one := GeneratorAssets.part_frame("_rocket_details", 1)
-	var fallback_part := TG._alien_part("_rocket_details", 1, 2.0)
+	var fallback_one := GeneratorAssets.part_frame("rocket_detail", 1)
+	var fallback_part := TG._alien_part("rocket_detail", 1, 2.0)
 	var fallback_image: Image = fallback_part.get("image", null)
 	checked += 1
 	var scaled_ok := scaled_image != null and spike_one != null \
@@ -329,7 +329,7 @@ static func verify() -> Dictionary:
 	for part_name in GeneratorAssets.HD_GUN_PART_DIRS:
 		var gun_part := GeneratorAssets.hd_part_image(str(part_name), 1)
 		checked += 1
-		# La barre de PV (_hp_back_bg) est étroite par nature (40 x 176 à 8x).
+		# La barre de PV (hp_bar_frame) est étroite par nature (40 x 176 à 8x).
 		if gun_part == null or gun_part.get_width() < 24 or gun_part.get_height() < 24:
 			failures.append({"entry": {"category": "gun", "label": str(part_name)},
 				"reason": "détail de tourelle HD absent ou trop petit"})

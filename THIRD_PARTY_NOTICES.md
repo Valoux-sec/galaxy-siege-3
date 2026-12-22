@@ -26,8 +26,8 @@ ajoutées à `.gitignore`) ; **l'historique Git les contient toujours** et doit
 | --- | --- | --- | --- |
 | VFX Free Pack (22 effets) | CodeManu (créé avec SpriteMancer) | **CC0 1.0 Universal** (domaine public) | `VFX Free Pack/` |
 | Feuilles VFX dérivées | Conversions de 5 effets du VFX Free Pack | **CC0 1.0 Universal** | `assets/sprites/vfx/` |
-| Audio (65 MP3) | Remplacements CC0 (Kenney, OpenGameArt) le 21 décembre 2026 | **CC0 1.0 Universal** | `assets/audio/` |
-| Galaxy Siege 3 (APK 1.1.0) | MyPlayYard, package `com.myplayyard.gs3` | **Tous droits réservés**, aucune licence accordée | Restes dans `assets/sprites/decompiled/` (472 PNG), `assets/sprites/hd/` (368 PNG), `assets/sprites/hd_buttons/` (53 PNG + `manifest.json`) et `Data/` (13 JSON dérivés) ; `galaxy-siege-3.apk` et `apk-work/` en copie locale non suivie |
+| Audio (65 MP3) | 47 effets : Kenney *Sci-Fi Sounds* ; 18 musiques : 7 pages OpenGameArt (MintoDog, mrpoly, setaiso, yd, Centurion_of_war, rubberduck) ; remplacés le 21 décembre 2026 | **CC0 1.0 Universal** | `assets/audio/` |
+| Galaxy Siege 3 (APK 1.1.0) | MyPlayYard, package `com.myplayyard.gs3` | **Tous droits réservés**, aucune licence accordée | Restes dans `assets/sprites/decompiled/` (463 PNG), `assets/sprites/hd/` (359 PNG) et `assets/sprites/hd_buttons/` (53 PNG + `manifest.json`) ; les 13 JSON `Data/` ont été reformulés le 22 décembre 2026 (`reborn.*`, 0 dérivé listé) ; `galaxy-siege-3.apk` et `apk-work/` en copie locale non suivie |
 | Galaxy Siege 2 (APK 1.2.25) | MyPlayYard, package `air.air.galaxysiege2.myplayyard.com` | **Tous droits réservés**, aucune licence accordée | `apk2-work/` en copie locale non suivie, `docs/GALAXY-SIEGE-2.md` |
 | Space Arena 3.35.0 | HeroCraft, package `com.herocraft.game.free.spaceshipbattles` | **Tous droits réservés**, aucune licence accordée | `space-arena-assets/` en copie locale non suivie |
 | Planètes de carte et de fiche (`Pic_mapStar`) | Images originales générées par IA (Freebuff) le 19 décembre 2026 | **Originales**, aucune licence tierce | `assets/sprites/hd/DefineSprite_568_Pic_mapStar/1..7.png`, sources `docs/art-sources/p1..p7.jpg` |
@@ -36,6 +36,7 @@ ajoutées à `.gitignore`) ; **l'historique Git les contient toujours** et doit
 | Atlas de police bitmap (texture 16) | Days One (OFL 1.1), généré par `tools/build_original_font_atlas.py` le 22 décembre 2026 (153 glyphes, 1025 × 456) | **SIL Open Font License 1.1** | `assets/sprites/decompiled/DefineSprite_181_Font_clip_title/1.png`, `Data/fonts.json` |
 | Police `172_Days.ttf` | Extraite de Galaxy Siege 3 (MyPlayYard) | **Tous droits réservés** | `apk-work/extract/data/fonts/172_Days.ttf` (source locale) ; `assets/fonts/172_Days.ttf` **retiré** le 21 décembre 2026 |
 | Sprites Phase 2 (36) | 3 images IA + 33 sprites procéduraux (`tools/build_original_sprites.py`), 21-22 décembre 2026 | **Originales**, aucune licence tierce | `assets/sprites/base.png`, `backgroundhangar.png`, `fonddujeu.png`, ennemis, nébuleuses, tourelles |
+| Tuiles et décors spatiaux (Phase 5) | 12 PNG procéduraux (`tools/build_original_world_art.py`) + 3 replis 1x des planètes IA (`tools/build_background_planets.py`), 22 décembre 2026 | **Originales**, aucune licence tierce | `Tiles_s1..s4`, `Space_StarB_pic`, `Space_StarF_pic`, `Space_p1..p3` (HD et décompilés) |
 | Kits du projet | Châssis, kits tourelles 60/61/62, lance-roquettes, boucliers, réservoirs, pince, aimants, coque alien, module détruit, cabine | **Originaux** (outils du dépôt ou art fourni au projet) | `assets/sprites/*.png`, `assets/sprites/turrets/` |
 | Outils de développement | FFDec, JADX, Godot Engine | GPLv3, Apache 2.0, MIT | Copies locales non suivies : `tools/ffdec/`, `tools/jadx/`, `tools/godot/` |
 
@@ -71,9 +72,20 @@ ajoutées à `.gitignore`) ; **l'historique Git les contient toujours** et doit
 
 Les 65 fichiers de `assets/audio/` ont été remplacés le 21 décembre 2026 par
 des sons et musiques sous **CC0 1.0** issus de packs Kenney et OpenGameArt.
-Aucun son de Galaxy Siege 3 n'est embarqué. Le mapping fichier → pack/URL
-source reste à documenter (voir `docs/COMMERCIAL_READINESS.md` § 3.5) ;
-`Data/sounds.json` ne contient que les métadonnées de jeu.
+Aucun son de Galaxy Siege 3 n'est embarqué. Le mapping complet fichier par
+fichier, les découpes, les URL, les empreintes SHA-256 et les corrélations
+audio sont dans [`docs/art-sources/README.md`](docs/art-sources/README.md)
+(section « Audio CC0 — mapping des 65 MP3 ») :
+
+- 47 effets sonores : Kenney *Sci-Fi Sounds* (25 fichiers OGG sources),
+  <https://kenney.nl/assets/sci-fi-sounds> ;
+- 18 musiques : OpenGameArt, 7 pages CC0 — MintoDog (*Space Adventure*,
+  *Space Boss Battle*), mrpoly (*Space Music*), setaiso (*Space ships - sounds
+  and background music*), yd (*Galactic Temple*), Centurion_of_war (*Space
+  Echo*), rubberduck (*60 CC0 Sci-Fi SFX*).
+
+`Data/sounds.json` ne contient que les métadonnées de jeu. Aucune attribution
+n'est obligatoire (CC0) ; crédit apprécié aux auteurs et à Kenney.
 
 ## 3. Ressources extraites de l'APK commercial Galaxy Siege 3
 
@@ -85,7 +97,9 @@ source reste à documenter (voir `docs/COMMERCIAL_READINESS.md` § 3.5) ;
 - **Contenu extrait** : `apk-work/` (classes ActionScript décompilées, sprites,
   formes, sons, polices, données d'éditeur ; copie locale non suivie),
   `assets/` (restes : sprites décompilés, HD et boutons HD), `Data/` (13 JSON
-  dérivés), `docs/ASSET-INVENTORY.md` et les autres documents de comparaison.
+  reformulés le 22 décembre 2026 dans le schéma projet `reborn.*` ; noms de
+  symboles et métadonnées d'extraction remplacés, règles de jeu conservées),
+  `docs/ASSET-INVENTORY.md` et les autres documents de comparaison.
 - **Droits** : toutes les ressources originales restent la propriété de
   MyPlayYard et de leurs ayants droit. **Aucune licence n'est accordée** pour
   les redistribuer, les publier ou les vendre.
@@ -129,20 +143,29 @@ source reste à documenter (voir `docs/COMMERCIAL_READINESS.md` § 3.5) ;
     (aucun pixel des APK, aucune licence tierce) ;
   - tous les autres sprites top-level (`basealien`, `dead`, `cockpit`,
     `baseniveau2..10`, `shield1..10`, `protoshield1..10`, `fuellevel1..10`,
-    `grabber*`, `mag*`, `roquette_*`, `railgun/scatter/tesla_tier*`) : art
-    fourni au projet (commits du 2 au 8 décembre 2026) ou généré par les
-    outils du dépôt ; traçabilité et preuves à compléter dans
-    `docs/art-sources/README.md` (voir `docs/ASSET_REPLACEMENT_PLAN.md` §1
-    et §2.2) ;
+    `grabberferme`, `grabberouvert`, `filgrabber`, `magnet4..10`,
+    `roquette_*`, `railgun/scatter/tesla_tier*`) : art fourni au projet
+    (ajouts du 2 au 9 décembre 2026 ; châssis et `basealien` redessinés le
+    18 décembre 2026 par `tools/build_module_bases.py`) ou généré par les
+    outils du dépôt ; preuves et limites dans `docs/art-sources/README.md`
+    (section « Art fourni au projet »). Les drones HD `grabber2.png`,
+    `grabber3.png` et `grabber_flamme.png` (ajoutés le 20 décembre 2026 par
+    `7a4be3af`) sont hors du lot fourni : leur origine n'est pas établie par
+    le dépôt ;
   - `assets/sprites/turrets/**` : kit de calques original du projet.
 - **Nettoyage du 22 décembre 2026** : 37 sprites top-level non référencés
   (dont `fuelreserve.png`, `nabula1.png`, `nabula4.png`, `fonddujeu.webp`,
   `explosion_1..8.png`, `selection_outline.png`) et 210 dossiers de sprites
   décompilés jamais chargés (293 PNG) ont été supprimés de `assets/` ; la
   police bitmap Walibi (texture 16) est remplacée par l'atlas Days One.
-  Il reste **894 fichiers hérités** dans `assets/` (472 PNG décompilés,
-  368 PNG HD, 53 PNG de boutons HD + `hd_buttons/manifest.json`) et
-  **13 fichiers `Data/` dérivés** (voir `docs/COMMERCIAL_READINESS.md`).
+  Le 22 décembre 2026, les tuiles `Tiles_s1..s4`, les décors
+  `Space_StarB_pic`/`Space_StarF_pic` et les replis 1x des planètes
+  `Space_p1..p3` sont remplacés par des créations originales (15 PNG) et les
+  3 planètes HD déjà IA sont reclassées. Il reste **876 fichiers hérités**
+  dans `assets/` (463 PNG décompilés, 359 PNG HD, 53 PNG de boutons HD +
+  `hd_buttons/manifest.json`) ; les 13 fichiers `Data/` sont reformulés depuis le
+  22 décembre 2026 (0 dérivé listé). Voir `docs/COMMERCIAL_READINESS.md` et
+  `docs/renders/replacement/`.
 - **Historique Git** : les assets commerciaux et les dossiers d'étude sont
   déjà présents dans l'historique du dépôt. Les retirer de l'index ne les
   efface pas de l'historique. Il faut réécrire l'historique ou créer un
@@ -208,19 +231,28 @@ copies locales et ils ne sont plus suivis par Git depuis le 22 décembre 2026 :
    publiés. Les builds locaux restent réservés à un usage privé.
 2. Pour une version distribuable, retirer ou remplacer toutes les ressources
    Galaxy Siege 3 encore embarquées (`assets/sprites/decompiled/`,
-   `hd/`, `hd_buttons/`) et reformuler les 13 fichiers `Data/` dérivés, par
-   des créations originales ou sous licence établie, ou obtenir une
-   autorisation écrite des ayants droit. L'atlas de police bitmap est déjà
-   original (Days One, OFL 1.1).
+   `hd/`, `hd_buttons/`) par des créations originales ou sous licence établie,
+   ou obtenir une autorisation écrite des ayants droit. Les 13 fichiers `Data/`
+   sont déjà reformulés dans le schéma projet (`reborn.*`, 0 dérivé listé) et
+   l'atlas de police bitmap est original (Days One, OFL 1.1).
 3. Réécrire l'historique Git ou créer un nouveau dépôt sans les assets
    commerciaux : un simple commit de suppression ne les retire ni de
-   l'historique ni des anciens objets distants. Les copies locales
-   `apk-work/`, `apk2-work/` et `space-arena-assets/` ne sont plus suivies
-   depuis le 22 décembre 2026, mais restent dans l'historique.
+   l'historique ni des anciens objets distants. Le script
+   `python tools/prepare_clean_repo.py` crée un instantané propre dans
+   `build/clean-repo` (un commit, sans dépôt distant) sans les 876 fichiers
+   graphiques hérités, les dossiers d'étude, l'ancien prototype web, les
+   captures du jeu original, le pack source `VFX Free Pack/` (feuilles CC0
+   dérivées, licences et notices conservées), `.agents/`, `skills-lock.json` et
+   `tools/apktool.jar` ; il ajoute `CLEAN-SNAPSHOT.md` et régénère le rapport
+   de poids. `python tools/check_export_hygiene.py --strict` y sort en 0. Les
+   copies locales `apk-work/`, `apk2-work/` et
+   `space-arena-assets/` ne sont plus suivies depuis le 22 décembre 2026,
+   mais restent dans l'historique du dépôt d'origine.
 4. Lancer `python tools/check_export_hygiene.py` avant chaque export et
    `python tools/check_export_hygiene.py --strict` avant toute publication du
    dépôt : il classe chaque fichier de `assets/` (original, licence établie,
-   hérité GS3), compte les `Data/` dérivés, vérifie que les 5 presets excluent
+   hérité GS3), compte les `Data/` encore listés comme dérivés (0 aujourd'hui),
+   vérifie que les 5 presets excluent
    les dossiers d'étude et incluent les licences. `--strict` échoue tant qu'il
    reste une ressource héritée, une donnée dérivée ou un dossier suivi.
 5. Conserver `THIRD_PARTY_NOTICES.md`, `licenses/CC0-1.0.txt` et

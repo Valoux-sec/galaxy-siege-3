@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-22",
-  "sourceFingerprint": "f80dce65eb611bd2",
+  "generated": "2026-12-23",
+  "sourceFingerprint": "4eacf65fde64c1ea",
   "assets": {
     "fileCount": 1193,
-    "totalBytes": 196834952,
+    "totalBytes": 196552976,
     "byExtension": {
       ".png": {
         "count": 1118,
-        "bytes": 181304552
+        "bytes": 181022350
       },
       ".mp3": {
         "count": 65,
@@ -19,7 +19,7 @@
       },
       ".json": {
         "count": 4,
-        "bytes": 177732
+        "bytes": 177958
       },
       ".ico": {
         "count": 1,
@@ -470,7 +470,7 @@
   },
   "unreferencedCandidates": {
     "count": 60,
-    "bytes": 1704867,
+    "bytes": 1704899,
     "items": [
       {
         "path": "assets/sprites/turrets/tesla/tier3/turret_base.png",
@@ -543,16 +543,16 @@
         "height": 211
       },
       {
+        "path": "assets/sprites/hd/manifest-sprites.json",
+        "bytes": 66355,
+        "ext": ".json"
+      },
+      {
         "path": "assets/sprites/turrets/railgun/tier1/turret_base.png",
         "bytes": 66324,
         "ext": ".png",
         "width": 512,
         "height": 215
-      },
-      {
-        "path": "assets/sprites/hd/manifest-sprites.json",
-        "bytes": 66323,
-        "ext": ".json"
       },
       {
         "path": "assets/sprites/turrets/scatter/tier1/turret_base.png",
@@ -648,9 +648,9 @@
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 125608799,
-    "tools": 306818887,
-    "build": 2796494842,
+    "docs": 136658062,
+    "tools": 306900154,
+    "build": 3147842971,
     "android": 1759635364,
     "apk-work": 163243675,
     "apk2-work": 201714451

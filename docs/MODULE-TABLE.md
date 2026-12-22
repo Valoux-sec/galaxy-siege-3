@@ -262,7 +262,7 @@ Capture reproductible de l'aperçu ×3 en 1280 × 720 :
 
 Les dix niveaux utilisent l'art fourni `shield1.png` à `shield10.png`
 (50 px visibles sur le châssis du module). Le PROTOSHIELD ci-dessous a son
-propre art fourni aux niveaux 1 à 5.
+propre art fourni aux niveaux 1 à 10.
 
 ## SHIELD2 (type `40`)
 
@@ -289,9 +289,8 @@ propre art fourni aux niveaux 1 à 5.
 | 19 | 5250 | 592575 | 220 |
 | 20 | 5820 | 810702 | 230 |
 
-Les niveaux 1 à 5 utilisent `protoshield1.png` à `protoshield5.png`
-(50 px visibles sur le châssis du module) ; les niveaux 6 à 10, sans PNG
-fourni, gardent l'art généré.
+Les dix niveaux utilisent l'art fourni `protoshield1.png` à
+`protoshield10.png` (50 px visibles sur le châssis du module).
 
 ## GRABBER (type `25`)
 

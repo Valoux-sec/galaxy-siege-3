@@ -30,19 +30,20 @@ SPRITES = ROOT / "apk-work" / "decompiled" / "sprites"
 # Player.generateRocket et Galaxy.generateAlien.
 BASE_TEXTURES = [33, 34, 36, 37, 38, 39, 41, 45, 50, 51, 52, 54, 138, 163]
 
-# Pièces assemblées par les générateurs (noms de classes Flash).
+# Pièces assemblées par les générateurs, avec leur identifiant de symbole
+# source utilisé par l'export FFDec.
 PARTS = {
-    "_ship_detail_s": 972,
-    "_rocket_details": 946,
-    "_alien_details1": 826,
-    "_enemy_spike": 937,
-    "_enemy_eye": 874,
-    "_enemy_jaws": 912,
-    "_enemy_hand": 280,
-    "_enemy_neck": 294,
-    "_module_base2": 939,
-    "_module_fire": 488,
-    "_hp_back_bg": 435,
+    "turret_detail": 972,
+    "rocket_detail": 946,
+    "alien_detail": 826,
+    "enemy_spike": 937,
+    "enemy_eye": 874,
+    "enemy_jaws": 912,
+    "enemy_hand": 280,
+    "enemy_neck": 294,
+    "module_frame": 939,
+    "module_fire": 488,
+    "hp_bar_frame": 435,
 }
 
 
@@ -146,15 +147,28 @@ def frame_entries(directory: Path, svg_directory: Path) -> tuple[list[dict], dic
     return frames, body
 
 
+def char_id_for_sprite(sprite: dict) -> int:
+    match = re.search(r"DefineSprite_(\d+)_", str(sprite.get("dir", "")))
+    if not match:
+        raise SystemExit(f"identifiant de sprite absent : {sprite.get('dir')!r}")
+    return int(match.group(1))
+
+
+def published_frames(frames: list[dict]) -> list[dict]:
+    return [
+        {field: frame[field] for field in ("frame", "file", "size", "origin") if field in frame}
+        for frame in frames
+    ]
+
+
 def main() -> None:
     textures = load(DATA / "textures.json")["textures"]
-    symbols = {entry["name"]: entry for entry in load(DATA / "symbols.json")["symbols"]}
 
     wanted: list[int] = list(PARTS.values())
     for texture_id in BASE_TEXTURES:
         sprite = textures.get(str(texture_id), {}).get("sprite")
         if sprite:
-            wanted.append(int(sprite["charId"]))
+            wanted.append(char_id_for_sprite(sprite))
     wanted = sorted(set(wanted))
 
     with tempfile.TemporaryDirectory(prefix="gs3-generator-svg-") as temp:
@@ -169,49 +183,38 @@ def main() -> None:
             if not texture or not texture.get("sprite"):
                 continue
             sprite = texture["sprite"]
-            char_id = int(sprite["charId"])
+            char_id = char_id_for_sprite(sprite)
             svg_dir = next(temp_path.glob(f"DefineSprite_{char_id}_*"))
-            frames, body = frame_entries(directory_for(char_id), svg_dir)
-            # `bodyOrigin` seul est publié : les transformations par frame
-            # (matrix, origine, childCalls) suffisent pour le reste.
+            raw_frames, body = frame_entries(directory_for(char_id), svg_dir)
+            calls = raw_frames[0]["childCalls"] if raw_frames else 0
+            frames = published_frames(raw_frames)
             bases[key] = {
-                "name": texture["name"],
-                "charId": char_id,
                 "dir": sprite["dir"],
                 "rect": texture["rect"],
                 "mid": texture["mid"],
-                "childCalls": frames[0]["childCalls"] if frames else 0,
+                "childCalls": calls,
                 "frames": frames,
             }
             if body:
                 bases[key]["bodyOrigin"] = body["origin"]
-            child_calls[key] = frames[0]["childCalls"] if frames else 0
+            child_calls[key] = calls
 
         parts: dict[str, dict] = {}
         for name, char_id in PARTS.items():
-            symbol = symbols.get(name)
-            if not symbol:
-                raise SystemExit(f"symbole absent : {name}")
             svg_dir = next(temp_path.glob(f"DefineSprite_{char_id}_*"))
-            frames, _body = frame_entries(directory_for(char_id), svg_dir)
+            raw_frames, _body = frame_entries(directory_for(char_id), svg_dir)
             parts[name] = {
-                "id": char_id,
-                "name": name,
-                "dir": symbol["spriteDir"],
-                "frames": frames,
+                "dir": directory_for(char_id).name,
+                "frames": published_frames(raw_frames),
             }
 
     output = {
-        "generator": "tools/build_generator_assets.py",
-        "source": "apk-work/apk/assets/Executorandroid.swf",
-        "note": (
-            "Origines calculées depuis les SVG de frames FFDec. "
-            "childCalls = nombre de <use> directs dans la frame 1 ; "
-            "il correspond aux appels Random.g() de génération des enfants. "
-            "bodyOrigin = point d'enregistrement du <use id=\"body\"> : "
-            "generateGun/generateModule/generateRocket mettent le corps à "
-            "l'échelle autour de ce point, pas autour de l'origine du symbole."
-        ),
+        "schema": "reborn.generator-parts/1",
+        "description": "Ancrages et frames des pièces de composition des armes, modules et aliens.",
+        "notes": [
+            "Origines calculées à partir des dimensions des frames et des transformations de placement.",
+            "childCalls compte les appels de tirage aléatoire des enfants de la base ; bodyOrigin est le point de mise à l'échelle du corps.",
+        ],
         "baseTextures": bases,
         "parts": parts,
     }
@@ -221,7 +224,7 @@ def main() -> None:
     for name, part in parts.items():
         print(f"  {name}: {len(part['frames'])} frame(s), origine {part['frames'][0]['origin']}")
     for key, base in bases.items():
-        print(f"  base {key} {base['name']}: {len(base['frames'])} frame(s), "
+        print(f"  base {key}: {len(base['frames'])} frame(s), "
               f"childCalls={child_calls[key]}")
 
 

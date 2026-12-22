@@ -1,66 +1,66 @@
 id,classe,fichier,type,usage_original,statut_catalogue,lecture_actuelle
-1,Snd_achive,1138_Snd_achive.mp3,effet,Notification de trophée,confirmed-unreachable,joué à l'obtention de WINNER et à la sélection d'une carte
-2,Snd_click,1145_Snd_click.mp3,effet,Clic sur bouton,confirmed,référencé
-3,Snd_over,1166_Snd_over.mp3,effet,Survol de bouton,confirmed,référencé
-4,Mus_title,1135_Mus_title.mp3,musique,Musique de menu (boucle),confirmed,référencé
-5,Mus_title_i,1136_Mus_title_i.mp3,musique,Musique de menu (intro),confirmed,référencé
-6,Mus_boss,1120_Mus_boss.mp3,musique,Musique de boss (boucle),confirmed,référencé
-7,Mus_boss1_i,1121_Mus_boss1_i.mp3,musique,"Musique de boss 1 (intro, niveau % 3 = 0)",confirmed,référencé
-8,Mus_f3,1124_Mus_f3.mp3,musique,Musique de niveau (boucle),confirmed,référencé
-9,Mus_f3_i,1126_Mus_f3_i.mp3,musique,Musique de niveau (intro),confirmed,référencé
-10,Mus_win,1137_Mus_win.mp3,musique,Musique de victoire,confirmed,référencé
-11,Mus_hangar,1130_Mus_hangar.mp3,musique,Musique du hangar,confirmed,référencé
-12,Mus_map,1131_Mus_map.mp3,musique,Musique de la carte,confirmed,référencé
-13,Mus_shop,1134_Mus_shop.mp3,musique,Musique boutique/trophées/atelier,confirmed,référencé
-14,Snd_crystal,1148_Snd_crystal.mp3,effet,Cristal ramassé,confirmed,référencé
-15,Snd_clickNO,1146_Snd_clickNO.mp3,effet,Action refusée / achat impossible,confirmed,référencé
-16,Snd_laser,1155_Snd_laser.mp3,effet,Tir laser/plasma,confirmed,référencé
-17,Snd_pickup,1167_Snd_pickup.mp3,effet,Ressource récupérée,confirmed,référencé
-18,Snd_coins,1147_Snd_coins.mp3,effet,Achat ou vente de module,confirmed,référencé
-19,Snd_modPlace,1162_Snd_modPlace.mp3,effet,Module placé,confirmed,référencé
-20,Snd_modWrong,1164_Snd_modWrong.mp3,effet,Placement invalide / module refusé,confirmed,référencé
-21,Snd_modUp,1163_Snd_modUp.mp3,effet,Module pris,confirmed,référencé
-22,Snd_gun1,1150_Snd_gun1.mp3,effet,Tir standard 1,confirmed,référencé
-23,Snd_gun2,1151_Snd_gun2.mp3,effet,Tir standard 2,confirmed,référencé
-24,Snd_gun3,1152_Snd_gun3.mp3,effet,Tir standard 3,confirmed,référencé
-25,And_alert,1119_And_alert.mp3,effet,Alerte carburant / fin de partie,confirmed,référencé
-26,Snd_nuke,1165_Snd_nuke.mp3,effet,Explosion nucléaire,confirmed,module 55 (Nuke)
-27,Snd_flyto,1149_Snd_flyto.mp3,effet,Transition de la carte,confirmed,référencé
-28,Snd_ray,1168_Snd_ray.mp3,effet,Rayon de la base alien,confirmed,référencé
-29,Snd_mele1,1158_Snd_mele1.mp3,effet,Impact au corps à corps 1,confirmed,référencé
-30,Snd_mele2,1159_Snd_mele2.mp3,effet,Impact au corps à corps 2,confirmed,référencé
-31,Snd_mele3,1160_Snd_mele3.mp3,effet,Impact au corps à corps 3,confirmed,référencé
-32,Snd_laser1,1156_Snd_laser1.mp3,effet,Tir laser 1,confirmed,référencé
-33,Snd_shield1,1173_Snd_shield1.mp3,effet,Impact bouclier 1,confirmed,référencé
-34,Snd_shield2,1174_Snd_shield2.mp3,effet,Impact bouclier 2,confirmed,référencé
-35,Snd_slug1,1175_Snd_slug1.mp3,effet,Impact module 1 / accroche alien,confirmed,référencé
-36,Snd_slug2,1176_Snd_slug2.mp3,effet,Impact module 2 / accroche alien,confirmed,référencé
-37,Snd_modExp,1161_Snd_modExp.mp3,effet,Module détruit,confirmed,référencé
-38,Snd_heal,1153_Snd_heal.mp3,effet,Vague de réparation du module HEAL,confirmed,module 56 (Heal)
-39,Snd_teleport,1180_Snd_teleport.mp3,effet,Téléportation (aucun appel identifié),uncertain,non référencé statiquement
-40,Mus_settings,1133_Mus_settings.mp3,musique,Musique des réglages,confirmed,référencé
-41,Mus_preview,1132_Mus_preview.mp3,musique,Musique de l'écran de détails,confirmed,joué par DetailsScreen (musique de l'écran details)
-42,Snd_launch,1157_Snd_launch.mp3,effet,Lancement de mission,confirmed,référencé
-43,Snd_rock_2,1169_Snd_rock_2.mp3,effet,Explosion de roquette 1,confirmed,référencé
-44,Snd_rock_exp1,1170_Snd_rock_exp1.mp3,effet,Explosion de roquette 2,confirmed,référencé
-45,Snd_rock_l1,1171_Snd_rock_l1.mp3,effet,Lancement de roquette 1,confirmed,référencé
-46,Snd_rock_l2,1172_Snd_rock_l2.mp3,effet,Lancement de roquette 2,confirmed,référencé
-47,Snd_slugExp_1,1177_Snd_slugExp_1.mp3,effet,Mort petit alien,confirmed,référencé
-48,Snd_slugExp_2,1178_Snd_slugExp_2.mp3,effet,Mort alien moyen / espion / boss,confirmed,référencé
-49,Snd_slugExp_3,1179_Snd_slugExp_3.mp3,effet,Mort gros alien,confirmed,référencé
-50,Snd_bosDie,1139_Snd_bosDie.mp3,effet,Explosion finale du cœur,confirmed,référencé
-51,Snd_bosskill,1143_Snd_bosskill.mp3,effet,Boss tué,confirmed,référencé
-52,Snd_boss1,1140_Snd_boss1.mp3,effet,Cri du boss 1,confirmed,référencé
-53,Snd_boss2,1141_Snd_boss2.mp3,effet,Cri du boss 2,confirmed,référencé
-54,Snd_boss3,1142_Snd_boss3.mp3,effet,Cri du boss 3,confirmed,référencé
-55,Mus_boss2_i,1122_Mus_boss2_i.mp3,musique,"Musique de boss 2 (intro, niveau % 3 = 1)",confirmed,référencé
-56,Snd_call,1144_Snd_call.mp3,effet,Appel du vaisseau support,confirmed,module 57 (Call)
-57,Mus_boss3_i,1123_Mus_boss3_i.mp3,musique,"Musique de boss 3 (intro, niveau % 3 = 2)",confirmed,référencé
-58,Mus_f3_2_i,1125_Mus_f3_2_i.mp3,musique,"Musique de niveau f3_2 (intro, niveau % 3 = 2)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 2, intro)"
-59,Snd_jumpFly,1154_Snd_jumpFly.mp3,effet,Espion verrouille une cible,confirmed,référencé
-60,Mus_fn3,1127_Mus_fn3.mp3,musique,"Musique de niveau fn3 (boucle, niveau % 3 = 1)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 1, boucle)"
-61,Mus_fn3_i,1128_Mus_fn3_i.mp3,musique,"Musique de niveau fn3 (intro, niveau % 3 = 1)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 1, intro)"
-62,Mus_fn3_i2,1129_Mus_fn3_i2.mp3,musique,Musique alternative fn3 intro 2,unused,inutilisé : aucune référence dans l'APK
-63,Snd_railgun,1181_Snd_railgun.mp3,effet,Tir railgun (type 60),confirmed,module 60 (Railgun)
-64,Snd_scatter,1182_Snd_scatter.mp3,effet,Tir canon à plomb (type 61),confirmed,module 61 (Canon à plomb)
-65,Snd_tesla,1183_Snd_tesla.mp3,effet,Tir bobine Tesla (type 62),confirmed,module 62 (Bobine Tesla)
+1,audio_01,1138_Snd_achive.mp3,effet,Notification de trophée,confirmed-unreachable,joué à l'obtention de WINNER et à la sélection d'une carte
+2,audio_02,1145_Snd_click.mp3,effet,Clic sur bouton,confirmed,référencé
+3,audio_03,1166_Snd_over.mp3,effet,Survol de bouton,confirmed,référencé
+4,audio_04,1135_Mus_title.mp3,musique,Musique de menu (boucle),confirmed,référencé
+5,audio_05,1136_Mus_title_i.mp3,musique,Musique de menu (intro),confirmed,référencé
+6,audio_06,1120_Mus_boss.mp3,musique,Musique de boss (boucle),confirmed,référencé
+7,audio_07,1121_Mus_boss1_i.mp3,musique,"Musique de boss 1 (intro, niveau % 3 = 0)",confirmed,référencé
+8,audio_08,1124_Mus_f3.mp3,musique,Musique de niveau (boucle),confirmed,référencé
+9,audio_09,1126_Mus_f3_i.mp3,musique,Musique de niveau (intro),confirmed,référencé
+10,audio_10,1137_Mus_win.mp3,musique,Musique de victoire,confirmed,référencé
+11,audio_11,1130_Mus_hangar.mp3,musique,Musique du hangar,confirmed,référencé
+12,audio_12,1131_Mus_map.mp3,musique,Musique de la carte,confirmed,référencé
+13,audio_13,1134_Mus_shop.mp3,musique,Musique boutique/trophées/atelier,confirmed,référencé
+14,audio_14,1148_Snd_crystal.mp3,effet,Cristal ramassé,confirmed,référencé
+15,audio_15,1146_Snd_clickNO.mp3,effet,Action refusée / achat impossible,confirmed,référencé
+16,audio_16,1155_Snd_laser.mp3,effet,Tir laser/plasma,confirmed,référencé
+17,audio_17,1167_Snd_pickup.mp3,effet,Ressource récupérée,confirmed,référencé
+18,audio_18,1147_Snd_coins.mp3,effet,Achat ou vente de module,confirmed,référencé
+19,audio_19,1162_Snd_modPlace.mp3,effet,Module placé,confirmed,référencé
+20,audio_20,1164_Snd_modWrong.mp3,effet,Placement invalide / module refusé,confirmed,référencé
+21,audio_21,1163_Snd_modUp.mp3,effet,Module pris,confirmed,référencé
+22,audio_22,1150_Snd_gun1.mp3,effet,Tir standard 1,confirmed,référencé
+23,audio_23,1151_Snd_gun2.mp3,effet,Tir standard 2,confirmed,référencé
+24,audio_24,1152_Snd_gun3.mp3,effet,Tir standard 3,confirmed,référencé
+25,audio_25,1119_And_alert.mp3,effet,Alerte carburant / fin de partie,confirmed,référencé
+26,audio_26,1165_Snd_nuke.mp3,effet,Explosion nucléaire,confirmed,module 55 (Nuke)
+27,audio_27,1149_Snd_flyto.mp3,effet,Transition de la carte,confirmed,référencé
+28,audio_28,1168_Snd_ray.mp3,effet,Rayon de la base alien,confirmed,référencé
+29,audio_29,1158_Snd_mele1.mp3,effet,Impact au corps à corps 1,confirmed,référencé
+30,audio_30,1159_Snd_mele2.mp3,effet,Impact au corps à corps 2,confirmed,référencé
+31,audio_31,1160_Snd_mele3.mp3,effet,Impact au corps à corps 3,confirmed,référencé
+32,audio_32,1156_Snd_laser1.mp3,effet,Tir laser 1,confirmed,référencé
+33,audio_33,1173_Snd_shield1.mp3,effet,Impact bouclier 1,confirmed,référencé
+34,audio_34,1174_Snd_shield2.mp3,effet,Impact bouclier 2,confirmed,référencé
+35,audio_35,1175_Snd_slug1.mp3,effet,Impact module 1 / accroche alien,confirmed,référencé
+36,audio_36,1176_Snd_slug2.mp3,effet,Impact module 2 / accroche alien,confirmed,référencé
+37,audio_37,1161_Snd_modExp.mp3,effet,Module détruit,confirmed,référencé
+38,audio_38,1153_Snd_heal.mp3,effet,Vague de réparation du module HEAL,confirmed,module 56 (Heal)
+39,audio_39,1180_Snd_teleport.mp3,effet,Téléportation (aucun appel identifié),uncertain,non référencé statiquement
+40,audio_40,1133_Mus_settings.mp3,musique,Musique des réglages,confirmed,référencé
+41,audio_41,1132_Mus_preview.mp3,musique,Musique de l'écran de détails,confirmed,joué par DetailsScreen (musique de l'écran details)
+42,audio_42,1157_Snd_launch.mp3,effet,Lancement de mission,confirmed,référencé
+43,audio_43,1169_Snd_rock_2.mp3,effet,Explosion de roquette 1,confirmed,référencé
+44,audio_44,1170_Snd_rock_exp1.mp3,effet,Explosion de roquette 2,confirmed,référencé
+45,audio_45,1171_Snd_rock_l1.mp3,effet,Lancement de roquette 1,confirmed,référencé
+46,audio_46,1172_Snd_rock_l2.mp3,effet,Lancement de roquette 2,confirmed,référencé
+47,audio_47,1177_Snd_slugExp_1.mp3,effet,Mort petit alien,confirmed,référencé
+48,audio_48,1178_Snd_slugExp_2.mp3,effet,Mort alien moyen / espion / boss,confirmed,référencé
+49,audio_49,1179_Snd_slugExp_3.mp3,effet,Mort gros alien,confirmed,référencé
+50,audio_50,1139_Snd_bosDie.mp3,effet,Explosion finale du cœur,confirmed,référencé
+51,audio_51,1143_Snd_bosskill.mp3,effet,Boss tué,confirmed,référencé
+52,audio_52,1140_Snd_boss1.mp3,effet,Cri du boss 1,confirmed,référencé
+53,audio_53,1141_Snd_boss2.mp3,effet,Cri du boss 2,confirmed,référencé
+54,audio_54,1142_Snd_boss3.mp3,effet,Cri du boss 3,confirmed,référencé
+55,audio_55,1122_Mus_boss2_i.mp3,musique,"Musique de boss 2 (intro, niveau % 3 = 1)",confirmed,référencé
+56,audio_56,1144_Snd_call.mp3,effet,Appel du vaisseau support,confirmed,module 57 (Call)
+57,audio_57,1123_Mus_boss3_i.mp3,musique,"Musique de boss 3 (intro, niveau % 3 = 2)",confirmed,référencé
+58,audio_58,1125_Mus_f3_2_i.mp3,musique,"Musique de niveau f3_2 (intro, niveau % 3 = 2)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 2, intro)"
+59,audio_59,1154_Snd_jumpFly.mp3,effet,Espion verrouille une cible,confirmed,référencé
+60,audio_60,1127_Mus_fn3.mp3,musique,"Musique de niveau fn3 (boucle, niveau % 3 = 1)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 1, boucle)"
+61,audio_61,1128_Mus_fn3_i.mp3,musique,"Musique de niveau fn3 (intro, niveau % 3 = 1)",confirmed,"joué par GameScreen : variante de niveau (niveau % 3 = 1, intro)"
+62,audio_62,1129_Mus_fn3_i2.mp3,musique,Musique alternative fn3 intro 2,unused,inutilisé : aucune référence dans l'APK
+63,audio_63,1181_Snd_railgun.mp3,effet,Tir railgun (type 60),confirmed,module 60 (Railgun)
+64,audio_64,1182_Snd_scatter.mp3,effet,Tir canon à plomb (type 61),confirmed,module 61 (Canon à plomb)
+65,audio_65,1183_Snd_tesla.mp3,effet,Tir bobine Tesla (type 62),confirmed,module 62 (Bobine Tesla)

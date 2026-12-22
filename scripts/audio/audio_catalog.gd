@@ -3,7 +3,7 @@ extends RefCounted
 ## Correspondance audio reconstruite depuis Data/sounds.json et l'APK.
 ##
 ## Les identifiants sont ceux de `Sounder.snd(id)` et l'index de
-## `Data/sounds.json`, pas les `charId` des ressources. Les chemins pointent
+## `Data/sounds.json`, par index et nom projet. Les chemins pointent
 ## vers la copie importable `assets/audio/` ; les fichiers de `apk-work/`
 ## restent la référence d'extraction mais ce dossier est ignoré par Godot.
 ##

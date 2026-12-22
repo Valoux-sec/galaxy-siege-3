@@ -52,21 +52,21 @@ func _build_profiles() -> void:
 	profiles.clear()
 	# -- Aliens de vagues : une seule classe AS3, trois tailles. -------------
 	_add("alien_small", {
-		"label": "Alien petit", "as3": "gameObjects.Alien", "object": "alien_L",
+		"label": "Alien petit", "as3": "gameObjects.Alien", "object": "alien_small_body",
 		"role": "alien", "waveKey": "small", "size": 1, "bounds": 15.0,
 		"texture": 33, "frames": 2, "spriteName": "Enemy_s",
 		"hpBase": 1, "certainty": "exact",
 		"source": "AlienSettings.init(1, niveau, hpMultiplier)",
 	})
 	_add("alien_middle", {
-		"label": "Alien moyen", "as3": "gameObjects.Alien", "object": "alien_M",
+		"label": "Alien moyen", "as3": "gameObjects.Alien", "object": "alien_medium_body",
 		"role": "alien", "waveKey": "middle", "size": 8, "bounds": 24.0,
 		"texture": 36, "frames": 2, "spriteName": "Enemy_m",
 		"hpBase": 4, "certainty": "exact",
 		"source": "AlienSettings.init(8, niveau, hpMultiplier)",
 	})
 	_add("alien_big", {
-		"label": "Alien grand", "as3": "gameObjects.Alien", "object": "alien_B",
+		"label": "Alien grand", "as3": "gameObjects.Alien", "object": "alien_large_body",
 		"role": "alien", "waveKey": "big", "size": 64, "bounds": 35.0,
 		"texture": 38, "frames": 2, "spriteName": "Enemy_b",
 		"hpBase": 32, "certainty": "exact",
@@ -75,7 +75,7 @@ func _build_profiles() -> void:
 	})
 	# -- Rôles étendus : variantes déterministes des trois tailles. ---------
 	_add("alien_fast", {
-		"label": "Alien rapide", "as3": "gameObjects.Alien", "object": "alien_L",
+		"label": "Alien rapide", "as3": "gameObjects.Alien", "object": "alien_small_body",
 		"role": "fast", "waveKey": "small", "size": 1, "bounds": 15.0,
 		"texture": 33, "frames": 2, "spriteName": "Enemy_s",
 		"hpBase": 1, "certainty": "extension",
@@ -83,7 +83,7 @@ func _build_profiles() -> void:
 		"note": "Hors AS3 : attribué par EnemyLevelConfig.role_for_spawn",
 	})
 	_add("alien_tank", {
-		"label": "Alien résistant", "as3": "gameObjects.Alien", "object": "alien_B",
+		"label": "Alien résistant", "as3": "gameObjects.Alien", "object": "alien_large_body",
 		"role": "tank", "waveKey": "big", "size": 64, "bounds": 35.0,
 		"texture": 38, "frames": 2, "spriteName": "Enemy_b",
 		"hpBase": 32, "certainty": "extension",
@@ -92,7 +92,7 @@ func _build_profiles() -> void:
 		"parts": [40, 42],
 	})
 	_add("alien_ranged", {
-		"label": "Alien à distance", "as3": "gameObjects.Alien", "object": "alien_M",
+		"label": "Alien à distance", "as3": "gameObjects.Alien", "object": "alien_medium_body",
 		"role": "ranged", "waveKey": "middle", "size": 8, "bounds": 24.0,
 		"texture": 36, "frames": 2, "spriteName": "Enemy_m",
 		"hpBase": 4, "certainty": "extension",
@@ -100,7 +100,7 @@ func _build_profiles() -> void:
 		"note": "Hors AS3 : portée 150 à 280 px, tir verrouillé après le télégraphe",
 	})
 	_add("alien_support", {
-		"label": "Alien soutien", "as3": "gameObjects.Alien", "object": "alien_M",
+		"label": "Alien soutien", "as3": "gameObjects.Alien", "object": "alien_medium_body",
 		"role": "support", "waveKey": "middle", "size": 8, "bounds": 24.0,
 		"texture": 36, "frames": 2, "spriteName": "Enemy_m",
 		"hpBase": 4, "certainty": "extension",
@@ -109,7 +109,7 @@ func _build_profiles() -> void:
 	})
 	# -- Ennemi spécial : la tête-espionne. ---------------------------------
 	_add("alien_spy", {
-		"label": "Espion alien", "as3": "gameObjects.AlienSpy", "object": "alien_spy",
+		"label": "Espion alien", "as3": "gameObjects.AlienSpy", "object": "object_060",
 		"role": "spy", "size": 1, "bounds": 15.0,
 		"texture": 186, "textureAttached": 187, "textureHead": 188, "frames": 1,
 		"hpBase": 5, "certainty": "formula",
@@ -118,60 +118,60 @@ func _build_profiles() -> void:
 	})
 	# -- Parties statiques de la base-boss. ---------------------------------
 	_add("lair_heart", {
-		"label": "Cœur alien", "as3": "gameObjects.AlienHeart", "object": "lair_h",
+		"label": "Cœur alien", "as3": "gameObjects.AlienHeart", "object": "object_013",
 		"role": "boss_heart", "size": 17, "bounds": 17.0,
 		"texture": 117, "texture2": 118, "frames": 1, "hpBase": 25,
 		"certainty": "exact", "source": "lair_h : HP 25, bounds 17",
 	})
 	_add("lair_egg", {
-		"label": "Œuf alien", "as3": "gameObjects.AlienEgg", "object": "lair_e",
+		"label": "Œuf alien", "as3": "gameObjects.AlienEgg", "object": "object_103",
 		"role": "boss_egg", "size": 17, "bounds": 17.0,
 		"texture": 121, "frames": 2, "hpBase": 13, "delay": 169,
 		"damage": 1, "certainty": "exact", "source": "lair_e + AlienEgg",
 	})
 	_add("lair_shoot", {
-		"label": "Tourelle alien", "as3": "gameObjects.AlienShootLair", "object": "lair_s",
+		"label": "Tourelle alien", "as3": "gameObjects.AlienShootLair", "object": "object_107",
 		"role": "boss_shooter", "size": 17, "bounds": 17.0,
 		"texture": 122, "frames": 1, "hpBase": 13, "delay": 140,
 		"range": 1000.0, "damage": 1, "certainty": "exact",
 		"source": "lair_s + AlienShootLair.baseShoot",
 	})
 	_add("lair_base", {
-		"label": "Bloc de base", "as3": "gameObjects.AlienBaseUnit", "object": "lair_b",
+		"label": "Bloc de base", "as3": "gameObjects.AlienBaseUnit", "object": "object_045",
 		"role": "boss_block", "size": 28, "bounds": 25.0,
 		"texture": 123, "frames": 1, "hpBase": 20, "delay": 1000,
 		"damage": 0, "certainty": "exact", "source": "lair_b + AlienBaseUnit",
 	})
 	# -- Hazards et décor de la base. ---------------------------------------
 	_add("lair_beamer", {
-		"label": "Faisceau mobile", "as3": "gameObjects.AlienBeamer", "object": "beamM",
+		"label": "Faisceau mobile", "as3": "gameObjects.AlienBeamer", "object": "object_009",
 		"role": "boss_beam", "texture": 83, "frames": 1,
 		"damage": 1, "certainty": "exact",
 		"source": "AlienBeamer : oscillation lente, collision sur le faisceau visible, un module par impact avec recharge partagée par cible",
 	})
 	_add("lair_ray", {
-		"label": "Rayon de base", "as3": "gameObjects.AlienBaseRay", "object": "lair_i_er4",
+		"label": "Rayon de base", "as3": "gameObjects.AlienBaseRay", "object": "object_011",
 		"role": "boss_ray", "texture": 124, "textureEnd": 125, "frames": 1,
 		"damage": 1, "certainty": "exact",
 		"source": "AlienBaseRay.update : 44 pas de 10 px, rayon 25",
 	})
 	_add("lair_taker", {
-		"label": "Bras ravisseur", "as3": "gameObjects.AlieBaseTaker", "object": "lair_i_t",
+		"label": "Bras ravisseur", "as3": "gameObjects.AlieBaseTaker", "object": "base_interior_taker",
 		"role": "boss_taker", "texture": 183, "frames": 2,
 		"certainty": "exact", "source": "AlieBaseTaker.update",
 	})
 	_add("lair_hand", {
-		"label": "Main alien", "as3": "gameObjects.AlienPart", "object": "enemyHand_",
+		"label": "Main alien", "as3": "gameObjects.AlienPart", "object": "alien_arm_",
 		"role": "decor", "texture": 40, "frames": 2, "certainty": "exact",
 		"source": "AlienPart / Enemy_hand, composition d'alien_B",
 	})
 	_add("lair_side", {
-		"label": "Paroi de base", "as3": "engine.MSprite", "object": "lair_",
+		"label": "Paroi de base", "as3": "engine.MSprite", "object": "object_062",
 		"role": "decor", "texture": 127, "frames": 1, "certainty": "exact",
 		"source": "AlienBaseGenerator.addSides",
 	})
 	_add("lair_pipes", {
-		"label": "Conduits de base", "as3": "engine.MSprite", "object": "lair_c",
+		"label": "Conduits de base", "as3": "engine.MSprite", "object": "object_072",
 		"role": "decor", "texture": 126, "frames": 1, "certainty": "exact",
 		"source": "AlienBaseGenerator.addLairObj",
 	})

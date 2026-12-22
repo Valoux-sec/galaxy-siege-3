@@ -19,17 +19,17 @@ const HD_ENEMY_PATHS := {
 ## Pièces vectorielles ré-exportées à 8x par tools/build_hd_enemy_assets.py.
 ## Elles remplacent les frames FFDec 1x dans la composition HD des aliens.
 const HD_ALIEN_PART_DIRS := {
-	"_enemy_spike": "DefineSprite_937__enemy_spike",
-	"_enemy_eye": "DefineSprite_874__enemy_eye",
-	"_enemy_jaws": "DefineSprite_912__enemy_jaws",
+	"enemy_spike": "DefineSprite_937__enemy_spike",
+	"enemy_eye": "DefineSprite_874__enemy_eye",
+	"enemy_jaws": "DefineSprite_912__enemy_jaws",
 }
 ## Détails des tourelles : mêmes frames 1x, ré-exportées à 8x pour que les
 ## canons générés (Riffle 6-20, ALIENGUN 6-10, Laser 11-20, Plasma 1-10,
 ## Arme artisanale 1-38) restent nets.
 const HD_GUN_PART_DIRS := {
-	"_ship_detail_s": "DefineSprite_972__ship_detail_s",
-	"_alien_details1": "DefineSprite_826__alien_details1",
-	"_hp_back_bg": "DefineSprite_435__hp_back_bg",
+	"turret_detail": "DefineSprite_972__ship_detail_s",
+	"alien_detail": "DefineSprite_826__alien_details1",
+	"hp_bar_frame": "DefineSprite_435__hp_back_bg",
 }
 ## Corps des tourelles déjà exportés par la passe complète (texture 8x).
 const HD_GUN_BASE_DIRS := {
@@ -249,9 +249,9 @@ func prewarm_alien_images(base_ids: Array, include_jaws: bool) -> void:
 		var base_id := int(value)
 		base_frame(base_id, 1)
 		hd_enemy_image(base_id)
-	var names: Array = ["_enemy_spike", "_enemy_eye"]
+	var names: Array = ["enemy_spike", "enemy_eye"]
 	if include_jaws:
-		names.append("_enemy_jaws")
+		names.append("enemy_jaws")
 	for name_value in names:
 		var part_name := str(name_value)
 		var count := frame_count(part_meta(part_name))

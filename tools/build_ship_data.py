@@ -59,18 +59,17 @@ def main() -> None:
         types[str(type_id)] = entry
 
     output = {
-        "schema": "gs3.ship-modules/1",
+        "schema": "reborn.ship-modules/1",
         "source": {
             "modules": "Data/modules.json",
             "levels": "docs/module_stats.json#stats.<type>.B",
-            "growth": "Player.initModilesTable / ParametersSet.getValues",
+            "growth": "Modèle de croissance par type et par niveau.",
         },
         "variant": "B",
         "calculated": True,
         "warning": (
-            "Niveau 1 certain. Niveaux 2-20 (38 pour le module 50) calculés "
-            "avec la variante B du RNG AS3 (débordement uint) ; à confirmer "
-            "sur appareil."
+            "Niveau 1 de référence ; niveaux supérieurs calculés avec la variante B "
+            "(arithmétique entière non signée) et à confirmer sur appareil."
         ),
         "grid": {"width": 9, "height": 5, "cellPixels": 50, "portSizeDefault": 13,
                  "portSizeMax": 45},
@@ -78,7 +77,9 @@ def main() -> None:
         "types": types,
     }
     OUTPUT_PATH.write_text(
-        json.dumps(output, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+        json.dumps(output, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     print(f"[ship-data] {len(type_ids)} types -> {OUTPUT_PATH.relative_to(ROOT)}")
 

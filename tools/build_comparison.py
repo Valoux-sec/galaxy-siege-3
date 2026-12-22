@@ -442,6 +442,136 @@ def build_as3_classes() -> list[list]:
 # ---------------------------------------------------------------------------
 # Objets (127)
 # ---------------------------------------------------------------------------
+OBJECT_LEGACY_KEYS = {
+    "alien_arm_1": "enemyHand_1",
+    "alien_arm_2": "enemyHand_2",
+    "alien_arm_3": "enemyHand_3",
+    "alien_arm_4": "enemyHand_4",
+    "alien_drifter": "alien_d",
+    "alien_large_body": "alien_B",
+    "alien_medium_body": "alien_M",
+    "alien_small_body": "alien_L",
+    "base_interior_a": "lair_i_p",
+    "base_interior_b": "lair_i_p2",
+    "base_interior_c": "lair_i_p3",
+    "base_interior_d": "lair_i_p4",
+    "base_interior_e": "lair_i_p5",
+    "base_interior_taker": "lair_i_t",
+    "interface_panel": "UIpanel",
+    "object_001": "supportShip_3",
+    "object_002": "mapItem",
+    "object_003": "map_link",
+    "object_004": "res_aust",
+    "object_005": "lair_i_er",
+    "object_006": "mod_btnlvl2",
+    "object_007": "videoDialogue",
+    "object_008": "res_B",
+    "object_009": "beamM",
+    "object_010": "animRr",
+    "object_011": "lair_i_er4",
+    "object_012": "eff_showWave",
+    "object_013": "lair_h",
+    "object_014": "lair_i_er5",
+    "object_015": "lair_i_el5",
+    "object_016": "crystalShop",
+    "object_017": "lair_i_el4",
+    "object_018": "rocket",
+    "object_019": "animB",
+    "object_020": "lair_i_el",
+    "object_021": "exp_module",
+    "object_022": "lair_i_el2",
+    "object_023": "aust_dialog",
+    "object_024": "lair_i_er3",
+    "object_025": "eff_e",
+    "object_026": "takerM",
+    "object_027": "star",
+    "object_028": "flyText",
+    "object_029": "res_G",
+    "object_030": "bullet",
+    "object_031": "win_panel",
+    "object_032": "circle",
+    "object_033": "defaultFader",
+    "object_034": "pauseLabel",
+    "object_035": "res_cont",
+    "object_036": "res_enginer",
+    "object_037": "enemyBody",
+    "object_038": "motherBase",
+    "object_039": "bulletB",
+    "object_040": "mod_call",
+    "object_041": "supportShip_w",
+    "object_042": "recordLine",
+    "object_043": "pointer_bad",
+    "object_044": "pointer_good",
+    "object_045": "lair_b",
+    "object_046": "mod_btnlvl3",
+    "object_047": "shopItemHelp",
+    "object_048": "rocketHolder",
+    "object_049": "engine",
+    "object_050": "mod_heal",
+    "object_051": "animR",
+    "object_052": "scoresUI",
+    "object_053": "eff_hideWave",
+    "object_054": "exp_a_b",
+    "object_055": "animG",
+    "object_056": "splash",
+    "object_057": "port_l",
+    "object_058": "lair_i_er2",
+    "object_059": "groundD",
+    "object_060": "alien_spy",
+    "object_061": "aust_btn",
+    "object_062": "lair_",
+    "object_063": "shopItem",
+    "object_064": "scream",
+    "object_065": "alertPointerR",
+    "object_066": "animGr",
+    "object_067": "sureQuestion",
+    "object_068": "eff_healWave",
+    "object_069": "lair_i_el3",
+    "object_070": "supportShip_1",
+    "object_071": "enginer_dialog",
+    "object_072": "lair_c",
+    "object_073": "map_star",
+    "object_074": "upgradeBtn",
+    "object_075": "map_hl",
+    "object_076": "nuclear2",
+    "object_077": "shopItemNew",
+    "object_078": "eff_hide",
+    "object_079": "waitPanel",
+    "object_080": "coin",
+    "object_081": "exp_s",
+    "object_082": "shipLink",
+    "object_083": "contBtn",
+    "object_084": "bubble",
+    "object_085": "EDITOR:clipboard",
+    "object_086": "dieModule",
+    "object_087": "port_a",
+    "object_088": "shield_f",
+    "object_089": "enginer_btn",
+    "object_090": "nuclear",
+    "object_091": "notify",
+    "object_092": "vipText",
+    "object_093": "shopGroup",
+    "object_094": "supportShip_2",
+    "object_095": "res_R",
+    "object_096": "mod_nuke",
+    "object_097": "particleG",
+    "object_098": "splashFader",
+    "object_099": "Player",
+    "object_100": "map_lock",
+    "object_101": "win_prize",
+    "object_102": "res_f",
+    "object_103": "lair_e",
+    "object_104": "bigAlien",
+    "object_105": "exp_a_s",
+    "object_106": "taker2",
+    "object_107": "lair_s",
+    "object_108": "lair_link",
+    "object_109": "taker",
+    "object_110": "animBr",
+    "object_111": "exp_fire",
+    "object_112": "res_C",
+}
+
 OBJECT_ABSENT = {
     "EDITOR:clipboard", "recordLine", "scoresUI", "pauseLabel",
     "videoDialogue", "bubble", "waitPanel", "aust_dialog", "enginer_dialog",
@@ -544,10 +674,11 @@ def object_status(name: str) -> tuple[str, str, str]:
 def build_objects() -> list[list]:
     objects = load_json("objects.json")["objects"]
     rows = []
-    for name in sorted(objects):
-        category = object_category(name)
-        status, equivalent, note = object_status(name)
-        rows.append([name, category, status, equivalent, note])
+    for key in sorted(objects):
+        legacy_name = OBJECT_LEGACY_KEYS.get(key, key)
+        category = object_category(legacy_name)
+        status, equivalent, note = object_status(legacy_name)
+        rows.append([key, category, status, equivalent, note])
     return rows
 
 
@@ -868,9 +999,17 @@ def build_symbols() -> list[list]:
     symbols = load_json("symbols.json")["symbols"]
     rows = []
     for symbol in symbols:
+        size = symbol.get("size")
+        if isinstance(size, dict):
+            size_text = (f"{size.get('w', '')}x{size.get('h', '')}"
+                         if size else "")
+        elif isinstance(size, (list, tuple)) and len(size) >= 2:
+            size_text = f"{size[0]}x{size[1]}"
+        else:
+            size_text = ""
         rows.append([
-            symbol.get("id", ""), symbol.get("name", ""),
-            symbol.get("spriteDir") or "", symbol.get("frames", 0),
+            symbol.get("index", ""), symbol.get("kind", ""),
+            symbol.get("frames", 0), size_text,
         ])
     return rows
 
@@ -906,7 +1045,7 @@ def main() -> None:
               ["id", "nom", "largeur", "hauteur", "frames", "sprite_dir",
                "sprite_present"], build_textures())
     write_csv("texts.csv", ["cle", "en", "fr", "ru"], build_texts())
-    write_csv("symbols.csv", ["id", "nom", "sprite_dir", "frames"],
+    write_csv("symbols.csv", ["index", "type", "frames", "taille"],
               build_symbols())
 
     print(f"{len(as3_rows)} classes AS3")

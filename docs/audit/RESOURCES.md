@@ -7,9 +7,9 @@ Version **0.10.0-step10**. Sources : `Data/*.json`, `assets/`, inventaire
 
 | Ressource | Quantité | Contrôle |
 | --- | ---: | --- |
-| Fichiers JSON de données | 12 | chargés, 0 référence non résolue |
+| Fichiers JSON de données | 12 chargés par `DataStore` (18 dans `Data/`) | 0 référence non résolue ; 13 JSON reformulés dans le schéma projet `reborn.*` |
 | Textures déclarées | 205 | 202 avec sprite, 3 sans sprite |
-| Frames PNG de sprites | 1 118 | PNG dans `assets/` : 473 décompilés (dont atlas Days One), 368 HD hérités, 53 boutons HD, 141 top-level, kits, planètes, icônes, VFX |
+| Frames PNG de sprites | 1 118 | PNG dans `assets/` : 473 décompilés (dont atlas Days One, 4 tuiles, 2 décors d'étoiles, 3 replis 1x de planètes), 375 HD (dont planètes de carte, 4 tuiles, 2 décors d'étoiles, 3 planètes de fond), 53 boutons HD, 141 top-level, kits, icônes, VFX |
 | Symboles | 289 | registre chargé |
 | Objets | 127 | registre chargé |
 | Animations utilisées | 156 | références résolues |
@@ -20,7 +20,7 @@ Version **0.10.0-step10**. Sources : `Data/*.json`, `assets/`, inventaire
 Les 473 PNG décompilés (dont l'atlas Days One) sont versionnés dans
 `assets/sprites/decompiled/` ; l'APK de référence présent (1er décembre 2026)
 contient **808 fichiers `.ctex`** (sprites, icônes et ressources associées).
-Le détail courant des 1 193 fichiers de `assets/` (187,7 Mio) est dans
+Le détail courant des 1 193 fichiers de `assets/` (187,4 Mio) est dans
 `docs/APP-WEIGHT-REPORT.md` et `docs/COMMERCIAL_READINESS.md`.
 
 ## 2. Couverture graphique
@@ -31,10 +31,10 @@ Le détail courant des 1 193 fichiers de `assets/` (187,7 Mio) est dans
 - 202 entrées pointent vers un sprite ; **366 frames** sont déclarées par ces
   entrées ;
 - **aucune frame déclarée n'est manquante** ;
-- 3 entrées n'ont pas de sprite : `NoImagePic` (identifiants 0 et 8) et
-  `InG_resur_ fuel` (identifiant 137). Ce sont des emplacements ou libellés
-  sans image, pas des textures perdues ;
-- 218 symboles ont un `spriteDir` et tous leurs dossiers existent.
+- 3 entrées n'ont pas de sprite : identifiants 0, 8 et 137. Ce sont des
+  emplacements ou libellés sans image, pas des textures perdues ;
+- `Data/symbols.json` (289 entrées neutres, sans noms ni dossiers de sprites)
+  est un index ; les dossiers de frames des textures avec sprite existent.
 
 ### 2.2 Frames hors registre de textures
 
@@ -42,9 +42,10 @@ Le dossier extrait contient 766 PNG. Le 22 décembre 2026, **210 dossiers de
 clips (293 PNG)** qui ne sont référencés ni par `textures.json` ni par les
 `spriteDir` de `symbols.json` ni par un littéral `DefineSprite_*` du code ont
 été supprimés ; ils appartenaient à des MovieClips/animations internes jamais
-chargés. Il reste 473 PNG décompilés dans `assets/sprites/decompiled/` (428
-chargés par les registres ou littéraux, l'atlas Days One et 44 fichiers de
-dossiers encore référencés). Voir `docs/UNREFERENCED_TOP_LEVEL_SPRITES.md`.
+chargés. Il reste 473 PNG décompilés dans `assets/sprites/decompiled/` :
+463 hérités (419 chargés par les registres ou littéraux, 44 fichiers de
+dossiers encore référencés) et 10 originaux (atlas Days One, 4 tuiles, 2 décors
+d'étoiles, 3 replis 1x de planètes). Voir `docs/UNREFERENCED_TOP_LEVEL_SPRITES.md`.
 
 Deux autres avertissements de données sont connus :
 
@@ -67,8 +68,10 @@ niveau statique**, pas les animations.
 `Data/sounds.json` contient 65 entrées : **18 musiques** et **47 effets**.
 `--verify-audio` effectue 124 contrôles (inventaire, catalogue, musiques de
 scène, variantes de niveau, boss, mappings gameplay/UI, gestionnaire et audio
-de partie), sans échec. Les 65 fichiers sont présents et importables. L'écoute physique de
-chaque piste n'a pas été réalisée.
+de partie), sans échec. Les 65 fichiers sont présents et importables. Le
+catalogue reformulé garde l'index, un nom projet (`audio_NN`), le fichier et
+l'indicateur musique ; les statuts d'utilisation ci-dessous sont documentaires.
+L'écoute physique de chaque piste n'a pas été réalisée.
 
 ### 3.1 Statuts d'utilisation
 
@@ -124,9 +127,11 @@ Les IDs 39 et 62 restent les deux seuls non joués.
   `assets/sprites/vfx/` (`Effect_SmallHit`, `Effect_BigHit`, `Effect_Impact`,
   `Effect_Explosion`, `Effect_Explosion2`). Aucun crédit obligatoire ; crédit
   apprécié « VFX by CodeManu (CC0 1.0) ».
-- **Galaxy Siege 3** : sprites, audio, données, polices et décompilation
-  extraits de l'APK MyPlayYard (`com.myplayyard.gs3`, 1.1.0) ; **tous droits
-  réservés**, aucune licence accordée, usage privé uniquement.
+- **Galaxy Siege 3** : sprites et décompilation extraits de l'APK MyPlayYard
+  (`com.myplayyard.gs3`, 1.1.0) ; **tous droits réservés**, aucune licence
+  accordée, usage privé uniquement. Les 13 JSON `Data/` ont été reformulés le
+  22 décembre 2026 (`reborn.*`, 0 dérivé listé) ; l'audio est CC0 et les
+  polices sont sous OFL (Days One).
 - **Galaxy Siege 2** : décompilation de l'APK MyPlayYard (1.2.25) dans
   `apk2-work/` ; **tous droits réservés**, usage privé uniquement.
 - **Space Arena 3.35.0** : assets extraits de l'APK HeroCraft dans
@@ -141,9 +146,10 @@ Les IDs 39 et 62 restent les deux seuls non joués.
 
 Voir `THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la racine du dépôt.
 Le dépôt distant `Valoux-sec/galaxy-siege-3` est **public** : `assets/` contient
-encore 894 fichiers hérités de Galaxy Siege 3 (472 PNG décompilés, 368 PNG HD,
+encore 876 fichiers hérités de Galaxy Siege 3 (463 PNG décompilés, 359 PNG HD,
 53 PNG de boutons HD + `hd_buttons/manifest.json`) sur 1 193 fichiers
-(187,7 Mio), et `Data/` 13 JSON dérivés. L'historique Git conserve aussi
+(187,4 Mio ; 244 originaux, 73 sous licence) ; les 13 JSON `Data/` sont
+reformulés dans le schéma projet (0 dérivé listé). L'historique Git conserve aussi
 `apk-work/`, `apk2-work/` et `space-arena-assets/`, retirés du suivi de l'index
 le 22 décembre 2026 (copies locales, `.gitignore`). Aucune redistribution
 n'est autorisée sans accord écrit des ayants droit. Les 5 presets d'export
@@ -151,6 +157,6 @@ excluent `apk-work/*`, `apk2-work/*`, `space-arena-assets/*`, `docs/*`,
 `tools/*`, `android/*`, `build/*`, les APK/EXE sources et les fichiers web ;
 `tools/check_export_hygiene.py` le vérifie et classe la provenance
 (`--strict` échoue tant qu'il reste un héritage). Préparer une version
-distribuable exige de remplacer les 893 PNG restants, de reformuler les `Data/`
-dérivés, puis de repartir d'un historique Git propre (voir
+distribuable exige de remplacer les 875 PNG restants, puis de repartir d'un
+historique Git propre (voir
 `docs/COMMERCIAL_READINESS.md`).

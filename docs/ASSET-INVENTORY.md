@@ -4,7 +4,7 @@
 > (état avant remplacement). Pour l'état courant des ressources embarquées et
 > des blocages de licence, voir `docs/COMMERCIAL_READINESS.md`,
 > `ASSET_LICENSE_AUDIT.md` et `docs/APP-WEIGHT-REPORT.md` (1 193 fichiers dans
-> `assets/`, dont 894 hérités de GS3).
+> `assets/`, dont 244 originaux, 73 sous licence et 876 hérités de GS3).
 
 Inventaire généré automatiquement depuis `galaxy-siege-3.apk` (APK Adobe AIR, `assets/Executorandroid.swf`, version 1.1.0, package `com.myplayyard.gs3`).
 
@@ -686,8 +686,8 @@ Total : 423 sprites, 766 images PNG exportées (105 sprites animés).
 | élément | symbole | rôle |
 | --- | --- | --- |
 | Fonds d'espace | `BG_mainMenu` (979), `BG_theend` (981), `BGG_1` (184) | fonds plein écran |
-| Planètes de fond | `Space_p1/p2/p3` (630/632/634), `Space_StarB_pic`, `Space_StarF_pic` | parallaxe ; images HD régénérées par IA le 20 décembre 2026 (inspiration Space Arena, `docs/ART-INSPIRATION-APK.md`) |
-| Tilesets de sol | `Tiles_s1..s4` (655/684/706/724) | 4 variantes, choisies par le générateur ; bords lissés par `tools/smooth_terrain_tiles.py` |
+| Planètes de fond | `Space_p1/p2/p3` (630/632/634), `Space_StarB_pic`, `Space_StarF_pic` | parallaxe ; planètes HD régénérées par IA le 20 décembre 2026 (inspiration Space Arena, `docs/ART-INSPIRATION-APK.md`) ; replis 1x Lanczos ; décors d'étoiles remplacés par `tools/build_original_world_art.py` le 22 décembre 2026 |
+| Tilesets de sol | `Tiles_s1..s4` (655/684/706/724) | 4 variantes, choisies par le générateur ; atlas originaux de `tools/build_original_world_art.py` (masques d'autotile, motifs périodiques) depuis le 22 décembre 2026 |
 | Sol / bordures | `GA_groundPart` (328), `GA_cell`, `GA_lockedCell`, `GA_noise` | assemblage des bordures |
 | Lave / lair | `Lair_pipes`, `Lair_pipes2`, `Lair_pipesS`, `Lair_past`, `Lair_eye`, `Lair_shield` | base alien |
 

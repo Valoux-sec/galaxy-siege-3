@@ -8,9 +8,9 @@ Il complète `ASSET_LICENSE_AUDIT.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE` et
 
 **Le jeu n'est pas encore distributable commercialement en l'état.** Le jeu
 fonctionne et une grande partie des ressources appartient désormais au projet
-ou est sous licence compatible avec la vente, mais **893 images et 13 fichiers
-de données** restent hérités de Galaxy Siege 3 (MyPlayYard), l'historique Git
-public les contient, et le nom « Galaxy Siege: Reborn » reprend la marque
+ou est sous licence compatible avec la vente, mais **876 fichiers graphiques
+(875 PNG + un manifeste)** restent hérités de Galaxy Siege 3 (MyPlayYard),
+l'historique Git public les contient, et le nom « Galaxy Siege: Reborn » reprend la marque
 « Galaxy Siege » de MyPlayYard (conservé à la demande du propriétaire).
 Tant que les points du § 3 ne sont pas réglés, limiter les builds à un usage
 privé et ne rien publier sur un store.
@@ -18,8 +18,8 @@ privé et ne rien publier sur un store.
 ## 2. Ce qui est acquis (propriété du projet ou licence commerciale)
 
 Chiffres du 22 décembre 2026 (`python tools/check_export_hygiene.py`,
-`docs/APP-WEIGHT-REPORT.md`) : `assets/` = **1 193 fichiers**, **187,7 Mio**
-(196 834 952 octets), hors `.import`.
+`docs/APP-WEIGHT-REPORT.md`) : `assets/` = **1 193 fichiers**, **187,4 Mio**
+(196 552 976 octets), hors `.import`.
 
 | Ensemble | Fichiers | Statut |
 | --- | ---: | --- |
@@ -27,12 +27,14 @@ Chiffres du 22 décembre 2026 (`python tools/check_export_hygiene.py`,
 | Sprites top-level (`assets/sprites/*.png`) | 141 | **Originaux** ou art fourni au projet (36 remplacés en Phase 2, kits, châssis, boucliers, réservoirs, pince, aimants, coque alien, module détruit, cabine) |
 | Kit de tourelles 60/61/62 | 68 fichiers dans `assets/sprites/turrets/` (67 PNG + `manifest.json`) | **Original** (`tools/build_turret_kit.py` + sources IA) |
 | Planètes de carte et de fiche | 7 | **Originales** (IA, `docs/art-sources/p1..p7.jpg`) |
+| Planètes de fond | 6 (3 HD + 3 replis 1x) | **Originales** (IA `docs/art-sources/space_p1..p3.jpg` ; replis Lanczos) |
+| Tuiles de terrain `Tiles_s1..s4` et décors d'étoiles | 12 (6 HD + 6 décompilés) | **Originaux** (`tools/build_original_world_art.py`, 22 décembre 2026) |
 | Fonds HD WebP | 2 | **Originaux** (IA, `fonddujeu_hd.webp`, `backgroundhangar_hd.webp`) |
 | Icône de l'application | 5 fichiers (`icon.ico`, `icon_192.png`, `icon_200.png`, 2 adaptatifs) | **Originale** (IA, `docs/art-sources/icon_reborn_1024.png`) |
 | Police Days One + atlas bitmap (texture 16) | 1 + 1 + notices | **OFL 1.1** : `assets/fonts/DaysOne-Regular.ttf`, atlas 153 glyphes généré par `tools/build_original_font_atlas.py` |
-| Audio | 65 MP3 | **CC0 1.0** (Kenney, OpenGameArt), remplacés le 21 décembre 2026 |
+| Audio | 65 MP3 | **CC0 1.0** : 47 effets Kenney *Sci-Fi Sounds*, 18 musiques de 7 pages OpenGameArt ; mapping dans `docs/art-sources/README.md` |
 | VFX Free Pack et 5 feuilles dérivées | 6 | **CC0 1.0** (CodeManu) |
-| Total sans héritage | 226 originaux + 73 sous licence | **299 fichiers sur 1 193** |
+| Total sans héritage | 244 originaux + 73 sous licence | **317 fichiers sur 1 193** |
 
 Nettoyage de cette passe : 37 sprites top-level non référencés et 210 dossiers
 `decompiled/` jamais chargés (293 PNG) supprimés, soit **656 fichiers**
@@ -45,14 +47,22 @@ franchise, copyright propriétaire, `company_name` vide.
 
 ## 3. Blocages avant toute vente
 
-### 3.1 Ressources graphiques héritées — 894 fichiers (bloquant juridique)
+### 3.1 Ressources graphiques héritées — 876 fichiers (bloquant juridique)
 
 | Dossier | Fichiers hérités | Dont | Usage |
 | --- | ---: | --- | --- |
-| `assets/sprites/decompiled/` | 472 PNG | 428 chargés par `Data/textures.json` / `generator_parts.json` / littéraux, 44 dans dossiers conservés | Tuiles, aliens, boss, effets, panneaux, modules, étoiles |
-| `assets/sprites/hd/` | 368 PNG | + 7 planètes IA et 2 fonds WebP IA (originaux) | Scènes, menus, terrain, objets HD |
+| `assets/sprites/decompiled/` | 463 PNG | 419 chargés par `Data/textures.json` / `generator_parts.json` / littéraux, 44 dans dossiers conservés ; + 10 originaux (atlas Days One, 4 tuiles, 2 étoiles, 3 replis 1x des planètes) | Tuiles, aliens, boss, effets, panneaux, modules, étoiles |
+| `assets/sprites/hd/` | 359 PNG | + 16 originaux (4 tuiles, 2 étoiles, 3 planètes de fond, 7 `Pic_mapStar`), 2 fonds WebP IA et 2 manifestes | Scènes, menus, terrain, objets HD |
 | `assets/sprites/hd_buttons/` | 53 PNG + `manifest.json` | — | Boutons d'interface |
-| **Total** | **894 fichiers** | | |
+| **Total** | **876 fichiers** (875 PNG + 1 manifeste) | | |
+
+Le lot du 22 décembre 2026 remplace les 4 atlas de terrain `Tiles_s1..s4`
+(HD et décompilés), les décors `Space_StarB_pic`/`Space_StarF_pic` (HD et
+décompilés) et les 3 replis 1x des planètes `Space_p1..p3` (15 PNG), et
+reclasse les 3 planètes HD déjà IA : 18 fichiers sortent de l'héritage
+(894 → 876). Les originaux HD ajoutés par ce lot sont 16 PNG (4 tuiles,
+2 étoiles, 3 planètes de fond, 7 `Pic_mapStar`), hors 2 WebP et 2 manifestes.
+Captures avant/après : `docs/renders/replacement/`.
 
 Toutes ces images sont dans `assets/` et embarquées dans chaque build. Elles
 ne sont pas couvertes par `LICENSE`. Solutions possibles : (a) les remplacer
@@ -61,18 +71,26 @@ une autorisation écrite de MyPlayYard (brouillon dans
 `docs/PERMISSION_REQUEST_MYPLAYYARD.md`), (c) retirer les scènes/objets qui
 les utilisent (non retenu : régression visuelle et fonctionnelle).
 
-### 3.2 Données `Data/` dérivées — 13 fichiers (bloquant juridique)
+### 3.2 Données `Data/` — 13 fichiers reformulés (fait le 22 décembre 2026)
 
 `Data/manifest.json`, `class_registry.json`, `scenes.json`, `objects.json`,
 `textures.json`, `symbols.json`, `sounds.json`, `texts.json`, `modules.json`,
 `enemies.json`, `levels.json`, `generator_parts.json`, `ship_modules.json`
-sont classés dérivés de l'étude de l'APK par `tools/check_export_hygiene.py`
-(`LEGACY_DATA`, 13 fichiers). `Data/fonts.json` a été réécrit (Days One
-uniquement, OFL 1.1) et **ne figure plus** dans cette liste. Les 4 ajouts
-Reborn (`texts_fr.json`, `ui_texts.json`, `ux_texts.json`, `render_screens.json`)
-sont hors liste : `Data/` compte 18 JSON = 13 dérivés + `fonts.json` + 4 ajouts.
-Action : renommer les symboles FFDec, reformuler les métadonnées et séparer
-les règles de jeu des données extraites (Phase 6 du plan de remplacement).
+ont été reformulés dans un schéma propre au projet (`reborn.*`) par
+`tools/reformulate_data.py`, script déterministe et idempotent : classes et
+objets renommés dans un espace de noms neutre, identifiants de symboles,
+de sons, de textures et de pièces remplacés par des noms projet, métadonnées
+d'extraction retirées (`classId`, scripts de timeline, gestionnaires d'origine,
+clés de sauvegarde d'origine, noms de classes AS3, anciens noms d'objets dans
+`attrs.name`/`effectName`). Les valeurs de jeu, les 146 chaînes EN/RU de
+`Data/texts.json`, les types de ressources (`res_R`, `res_G`, `res_B`, etc.) et
+les chemins d'assets existants (`DefineSprite_*`) sont conservés pour la
+stabilité du rendu et du code. `LEGACY_DATA` dans
+`tools/check_export_hygiene.py` est désormais vide : **0 fichier `Data/` dérivé**.
+`Data/fonts.json` (Days One, OFL 1.1) et les 4 ajouts Reborn (`texts_fr.json`,
+`ui_texts.json`, `ux_texts.json`, `render_screens.json`) restent hors liste ;
+`Data/` compte toujours 18 JSON. `tools/convert_apk.py` refuse de réécrire
+ces données reformulées. Aucun test sur appareil réel n'a été fait.
 
 ### 3.3 Dépôt public et historique Git (bloquant)
 
@@ -85,6 +103,31 @@ réécrire l'historique (`git filter-repo`) ou créer un nouveau dépôt propre 
 partir d'un instantané sans restes hérités, puis vérifier
 `python tools/check_export_hygiene.py --strict` (exit 0 exigé).
 
+Le script `tools/prepare_clean_repo.py` prépare cet instantané dans
+`build/clean-repo` par défaut (dossier ignoré et exclu des exports) :
+
+```bash
+python tools/prepare_clean_repo.py            # ou --output <dossier> --force
+cd build/clean-repo
+python tools/check_export_hygiene.py --strict  # exit 0
+```
+
+Il crée un dépôt neuf avec un seul commit sur `main`, sans dépôt distant ni
+push. Il reprend l'arbre de travail courant (modifications non commitées
+comprises) mais retire les 876 fichiers graphiques hérités et leurs `.import`,
+les dossiers d'étude et outils locaux (`tools/apktool.jar` compris), l'ancien
+prototype web extrait (`game.js`, `index.html`, `styles.css`), les captures du
+jeu original (`docs/renders/`, `docs/audit/captures/`), les archives, secrets,
+caches, les compétences d'agent (`.agents/`, `skills-lock.json`) et le pack
+source `VFX Free Pack/` (les feuilles VFX CC0 dérivées, licences et notices
+restent). Il conserve les sources, les 13 JSON reformulés, les 317 ressources
+originales ou sous licence, les licences, les notices, la documentation hors
+captures et `docs/art-sources/` (sources des créations originales). Il ajoute
+`CLEAN-SNAPSHOT.md` (état vérifié et limite « non jouable »), régénère
+`docs/APP-WEIGHT-REPORT.md` pour les 317 fichiers présents et active un mode
+instantané dans `tools/check_docs.py`. Le dépôt d'origine et son historique ne
+sont pas modifiés.
+
 ### 3.4 Marque « Galaxy Siege: Reborn » (risque commercial)
 
 Le nom est conservé à la demande explicite du propriétaire. « Galaxy Siege »
@@ -94,21 +137,29 @@ recherche d'antériorité (INPI, EUIPO, USPTO, OMPI), vérification du nom sur
 les stores, et au besoin licence ou changement de nom. Le package Android
 `galaxysiegereborn.apk` et le titre affiché restent inchangés pour l'instant.
 
-### 3.5 Traçabilité à compléter (propriété)
+### 3.5 Traçabilité (établie le 22 décembre 2026)
 
-- **Audio CC0** : les 65 MP3 ont été remplacés le 21 décembre 2026 par des
-  pistes CC0 (packs Kenney et OpenGameArt), mais aucun mapping fichier → pack
-  ou URL source n'est conservé pour l'instant (`Data/sounds.json` ne contient
-  que les métadonnées de jeu). Le conserver avant toute réclamation de
-  propriété ou contrôle store.
+- **Audio CC0** : le mapping des 65 MP3 est établi par comparaison audio
+  (corrélation ≥ 0,9965) et archivé dans `docs/art-sources/README.md` (URL,
+  fichiers sources, découpes, empreintes SHA-256, corrélations). 47 effets
+  viennent de Kenney *Sci-Fi Sounds* ; 18 musiques de 7 pages OpenGameArt
+  (MintoDog, mrpoly, setaiso, yd, Centurion_of_war, rubberduck). Toutes les
+  sources sont sous CC0 1.0 ; aucune attribution n'est obligatoire.
+  `Data/sounds.json` ne contient que les métadonnées de jeu.
 - **Lot « art fourni »** : coque alien (`basealien.png`), module détruit
   (`dead.png`), cabine (`cockpit.png`), châssis `baseniveau2..10.png`,
   `shield1..10.png`, `protoshield1..10.png`, `fuellevel1..10.png`, pince et
-  filtres (`grabber*`, `filgrabber.png`), `magnet4..10.png` ont été ajoutés au
-  projet entre le 2 et le 8 décembre 2026 (commits du projet, hors extraction
-  APK). Ils sont réputés propriété du projet ; conserver les fichiers sources
-  ou la preuve de commande s'ils viennent d'un tiers (voir
-  `docs/art-sources/README.md`).
+  fil (`grabberferme.png`, `grabberouvert.png`, `filgrabber.png`),
+  `magnet4..10.png` : ajouts et modifications dans les commits du 2 au
+  9 décembre 2026 (auteur `Valoux`), châssis et coque alien redessinés le
+  18 décembre 2026 par `tools/build_module_bases.py`. Les preuves Git et
+  textuelles sont détaillées dans `docs/art-sources/README.md` (section
+  « Art fourni au projet »). Limite : le dépôt ne contient ni bon de commande,
+  ni cession, ni fichier source tiers, ni licence tierce pour ce lot ; ces
+  pièces restent à obtenir si l'art vient d'un tiers. Les drones HD
+  `grabber2.png`, `grabber3.png` et `grabber_flamme.png` (commit `7a4be3af`,
+  20 décembre 2026) sont hors du lot fourni : leur origine n'est pas établie
+  par le dépôt.
 
 ### 3.6 Mise en vente (non vérifié / manquant)
 
@@ -129,26 +180,29 @@ exclues des exports mais présentes dans le dépôt et l'historique.
 
 1. **Choix de stratégie** : remplacer le graphisme ou obtenir l'autorisation
    écrite. Le remplacement complet est estimé à 5-10 jours de travail
-   (reconstruction des 893 PNG, `docs/ASSET_REPLACEMENT_PLAN.md`, priorité :
-   tuiles et décors de jeu, puis ennemis/boss, puis boutons et panneaux UI).
+   (reconstruction des 875 PNG restants, `docs/ASSET_REPLACEMENT_PLAN.md` ;
+   tuiles, décors d'étoiles et planètes 1x déjà remplacés le 22 décembre 2026,
+   puis ennemis/boss, puis boutons et panneaux UI).
 2. **À chaque lot remplacé** : garder les mêmes chemins, lancer
    `--headless --import`, les suites de tests, `asset_weight_report.py`,
    `check_export_hygiene.py`, `check_docs.py`, `check_counters.py`,
    `check_visual_guard.py`, et régénérer `compare_renders.py` si les rendus
    changent. Le compteur « hérités » de `check_export_hygiene.py` doit
    décroître jusqu'à 0.
-3. **Données** : reformuler les 13 JSON `Data/` (Phase 6), puis retirer chaque
-   fichier de `LEGACY_DATA` dans `tools/check_export_hygiene.py` quand il ne
-   reproduit plus l'extraction.
-3 bis. **Traçabilité** : établir le mapping des 65 MP3 CC0 vers leurs packs
-   sources et joindre les preuves du lot « art fourni » (§ 3.5).
-4. **Dépôt propre** : créer un nouveau dépôt sans historique hérité (ou
-   `git filter-repo`), vérifier `python tools/check_export_hygiene.py --strict`
-   (doit sortir 0 seulement quand héritage assets = 0, données dérivées = 0 et
-   aucun dossier d'étude suivi), ajouter les licences et notices.
-5. **Marque et juridique** : recherche d'antériorité, avis d'un juriste,
+3. **Données** : fait le 22 décembre 2026 — les 13 JSON `Data/` sont reformulés
+   et retirés de `LEGACY_DATA` (`tools/reformulate_data.py`, 0 donnée dérivée).
+4. **Traçabilité** : fait le 22 décembre 2026 — mapping audio et preuves du
+   lot « art fourni » dans `docs/art-sources/README.md` (§ 3.5). Limites :
+   ni cession ni fichier source tiers pour l'art fourni ; origine des drones
+   HD `grabber2/3` et `grabber_flamme` non établie.
+5. **Dépôt propre** : créer un nouveau dépôt sans historique hérité (ou
+   `git filter-repo`) avec `python tools/prepare_clean_repo.py`, vérifier
+   `python tools/check_export_hygiene.py --strict` dans `build/clean-repo`
+   (sortie 0 : héritage assets = 0, données dérivées = 0 et aucun dossier
+   d'étude suivi), ajouter les licences et notices.
+6. **Marque et juridique** : recherche d'antériorité, avis d'un juriste,
    autorisation écrite si le nom ou des restes GS3 sont conservés.
-6. **Validation réelle** : tests sur appareil Android, session humaine
+7. **Validation réelle** : tests sur appareil Android, session humaine
    complète, signature de production (keystore et certificat Windows),
    politique de confidentialité et fiche de magasin.
 
@@ -157,6 +211,8 @@ exclues des exports mais présentes dans le dépôt et l'historique.
 ```bash
 python tools/check_export_hygiene.py            # provenance + exclusions (exit 0)
 python tools/check_export_hygiene.py --strict   # échoue tant qu'il reste un héritage
+python tools/prepare_clean_repo.py              # instantané propre dans build/clean-repo
+(cd build/clean-repo && python tools/check_export_hygiene.py --strict)  # exit 0
 python tools/asset_weight_report.py             # poids et référence des fichiers
 python tools/check_docs.py
 python tools/check_counters.py
@@ -164,13 +220,18 @@ python tools/check_visual_guard.py
 ```
 
 Dernier état mesuré (22 décembre 2026) : `docs/APP-WEIGHT-REPORT.md`
-(empreinte des sources `f80dce65eb611bd2`, 1 193 fichiers, 187,7 Mio,
-19 doublons, 60 candidats non référencés tous en sous-dossier).
+(empreinte des sources `4eacf65fde64c1ea`, 1 193 fichiers, 187,4 Mio /
+196 552 976 octets, 19 doublons, 60 candidats non référencés tous en
+sous-dossier).
 
 Contrôles de cette passe : `tools/verify_all.sh` réussit les 16 suites
 (15 rapports, **5 054 contrôles, 0 échec**) ; `check_docs.py`,
 `check_counters.py`, `check_export_hygiene.py` (exit 0) et
 `check_visual_guard.py` passent ; `check_export_hygiene.py --strict` sort
-volontairement en **exit 1** tant que les 894 fichiers hérités, les 13 JSON
-dérivés et l'historique Git ne sont pas réglés. Aucun test sur appareil réel,
-aucune session humaine jouée.
+volontairement en **exit 1** tant que les 876 fichiers graphiques hérités et
+l'historique Git ne sont pas réglés (données `Data/` dérivées : 0). Le lot tuiles/décors du
+22 décembre 2026 a passé `--verify-screens` (685 contrôles), `--verify-game`
+(1 189 contrôles), la comparaison visuelle (11/11) et les rendus de jeu
+(36 captures, `golden-report.json` OK) ; captures avant/après dans
+`docs/renders/replacement/`. Aucun test sur appareil réel, aucune session
+humaine jouée.

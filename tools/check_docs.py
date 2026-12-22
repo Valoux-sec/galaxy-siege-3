@@ -36,8 +36,10 @@ import csv
 import hashlib
 import json
 import math
+import os
 import re
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -48,6 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import balance_rules  # noqa: E402
 import check_counters as counters_tool  # noqa: E402
+import check_export_hygiene as hygiene  # noqa: E402
 import check_visual_guard as visual_guard  # noqa: E402
 import render_level_audit as level_audit_tool  # noqa: E402
 import ship_parity  # noqa: E402
@@ -375,7 +378,7 @@ def check_comparison_data(errors: list[str]) -> None:
                 f"COMPARAISON-ORIGINAL-RECONSTRUCTION.md: plafonds de modules non alignés ({needle})"
             )
     by_name = {row.get("objet", ""): row.get("statut", "") for row in rows}
-    for object_name, expected_status in (("notify", "partiel"), ("pauseLabel", "absent")):
+    for object_name, expected_status in (("object_091", "partiel"), ("object_034", "absent")):
         if by_name.get(object_name) != expected_status:
             errors.append(
                 f"docs/comparison/objects.csv: {object_name} doit être {expected_status!r}, "
@@ -1238,6 +1241,76 @@ def check_generated_reports(errors: list[str]) -> None:
             errors.append(f"docs/APP-WEIGHT-REPORT.md : archive absente {archive['path']}")
 
 
+def check_clean_snapshot(errors: list[str]) -> None:
+    """Contrôle un instantané sans assets hérités (build/clean-repo)."""
+    if not (ROOT / "CLEAN-SNAPSHOT.md").is_file():
+        errors.append("instantané propre : CLEAN-SNAPSHOT.md absent")
+        return
+    note = read("CLEAN-SNAPSHOT.md")
+    for needle in ("317", "876", "0 hérité", "non jouable",
+                   "check_export_hygiene.py --strict"):
+        if needle not in note:
+            errors.append(f"CLEAN-SNAPSHOT.md : mention requise absente : {needle!r}")
+    for forbidden in (
+        "game.js", "index.html", "styles.css", "skills-lock.json",
+        "tools/apktool.jar", "apk-work", "apk2-work", "space-arena-assets",
+        "VFX Free Pack", ".agents", "docs/renders", "docs/audit/captures",
+    ):
+        if (ROOT / forbidden).exists():
+            errors.append(f"instantané propre : chemin interdit présent : {forbidden}")
+    assets: list[str] = []
+    categories = {"original": 0, "licensed": 0}
+    legacy: list[str] = []
+    for path in sorted((ROOT / "assets").rglob("*")):
+        if not path.is_file() or path.suffix == ".import":
+            continue
+        relative = path.relative_to(ROOT).as_posix()
+        assets.append(relative)
+        category = hygiene.asset_category(relative)
+        if category in categories:
+            categories[category] += 1
+        else:
+            legacy.append(relative)
+    if len(assets) != 317 or categories != {"original": 244, "licensed": 73}:
+        errors.append(
+            "instantané propre : ressources inattendues "
+            f"({len(assets)} fichiers, {categories['original']} originales, "
+            f"{categories['licensed']} sous licence)"
+        )
+    if legacy:
+        errors.append(f"instantané propre : {len(legacy)} ressources héritées présentes")
+    weight_path = ROOT / "docs" / "asset-weight-report.json"
+    if not weight_path.is_file():
+        errors.append("instantané propre : docs/asset-weight-report.json absent")
+    else:
+        weight = json.loads(weight_path.read_text(encoding="utf-8"))
+        if int(weight.get("assets", {}).get("fileCount", -1)) != len(assets):
+            errors.append("instantané propre : rapport de poids incohérent")
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    strict = subprocess.run(
+        [sys.executable, "tools/check_export_hygiene.py", "--strict"],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+        errors="replace", env=env, check=False,
+    )
+    if strict.returncode != 0:
+        errors.append("instantané propre : check_export_hygiene.py --strict a échoué")
+    if not (ROOT / ".git").is_dir():
+        errors.append("instantané propre : dépôt Git absent")
+        return
+    def git(*args: str) -> str:
+        result = subprocess.run(
+            ["git", *args], cwd=ROOT, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", check=False,
+        )
+        return result.stdout.strip() if result.returncode == 0 else "erreur"
+    if git("rev-list", "--all", "--count") != "1":
+        errors.append("instantané propre : le dépôt doit avoir un seul commit")
+    if git("remote"):
+        errors.append("instantané propre : dépôt distant présent")
+    if git("status", "--porcelain"):
+        errors.append("instantané propre : arbre de travail non propre")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report-dir", default=None,
@@ -1245,6 +1318,20 @@ def main() -> int:
     args = parser.parse_args()
     errors: list[str] = []
     warnings: list[str] = []
+
+    if (ROOT / "CLEAN-SNAPSHOT.md").is_file():
+        check_clean_snapshot(errors)
+        if errors:
+            print("Contrôle documentaire en échec :", file=sys.stderr)
+            for error in errors:
+                print(f"  - {error}", file=sys.stderr)
+            return 1
+        print(
+            "OK: instantané propre cohérent — 317 ressources (244 originales, "
+            "73 sous licence, 0 héritée), 1 commit sans dépôt distant, "
+            "check_export_hygiene.py --strict OK."
+        )
+        return 0
 
     counts, total = check_counter_tables(errors, args.report_dir)
     check_licenses(errors)

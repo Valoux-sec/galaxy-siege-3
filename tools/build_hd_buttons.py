@@ -27,20 +27,19 @@ OUTPUT = ROOT / "assets" / "sprites" / "hd_buttons"
 MANIFEST = OUTPUT / "manifest.json"
 
 
-def is_button_name(name: str) -> bool:
-    """Même règle que HangarAssets.is_button_art()."""
-    lower = name.lower()
-    return (
-        lower.startswith("btn_")
-        or "_btn" in lower
-        or lower.endswith("btn")
-        or "ui_resume" in lower
-        or "pic_button" in lower
-        or lower in {"ui_cryg", "ui_cryr", "ui_cryy"}
-        or "ui_m_settings" in lower
-        or "ui_mm_info" in lower
-        or lower == "pic_add"
-    )
+def button_texture_ids() -> set[int]:
+    """Identifiants déjà classés comme boutons dans le manifeste existant."""
+    if not MANIFEST.is_file():
+        return set()
+    try:
+        payload = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    ids: set[int] = set()
+    for record in payload.get("records", []):
+        if isinstance(record, dict) and "textureId" in record:
+            ids.add(int(record["textureId"]))
+    return ids
 
 
 def output_scale(source_size: tuple[int, int]) -> int:
@@ -88,12 +87,13 @@ def sha256(path: Path) -> str:
 def main() -> int:
     textures = json.loads((DATA / "textures.json").read_text(encoding="utf-8-sig"))
     records = []
+    known_buttons = button_texture_ids()
     OUTPUT.mkdir(parents=True, exist_ok=True)
 
     for texture_id, texture in sorted(textures["textures"].items(), key=lambda item: int(item[0])):
         name = str(texture.get("name", ""))
         sprite = texture.get("sprite") or {}
-        if not is_button_name(name) or not sprite:
+        if int(texture_id) not in known_buttons or not sprite:
             continue
         directory = str(sprite.get("dir", ""))
         frames = int(sprite.get("frames", 0))

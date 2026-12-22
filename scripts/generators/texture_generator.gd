@@ -20,25 +20,25 @@ const OPS := preload("res://scripts/generators/image_ops.gd")
 const PALETTES := preload("res://scripts/generators/palettes.gd")
 
 const GUN_SPECS := {
-	34: {"detail": "_ship_detail_s", "color": "rocket_launcher", "body": 0.06,
+	34: {"detail": "turret_detail", "color": "rocket_launcher", "body": 0.06,
 		"mirror": false, "border": 1, "module": false},
-	37: {"detail": "_ship_detail_s", "color": "rifle", "body": 0.06,
+	37: {"detail": "turret_detail", "color": "rifle", "body": 0.06,
 		"mirror": false, "border": 1, "module": false},
-	39: {"detail": "_ship_detail_s", "color": "laser", "body": 0.06,
+	39: {"detail": "turret_detail", "color": "laser", "body": 0.06,
 		"mirror": false, "border": 1, "module": false},
-	41: {"detail": "_alien_details1", "color": "alien", "body": 0.06,
+	41: {"detail": "alien_detail", "color": "alien", "body": 0.06,
 		"mirror": false, "border": 1, "module": false},
-	45: {"detail": "_ship_detail_s", "color": "custom", "body": 0.06,
+	45: {"detail": "turret_detail", "color": "custom", "body": 0.06,
 		"mirror": false, "border": 1, "module": false},
-	163: {"detail": "_ship_detail_s", "color": "plasma", "body": 0.06,
+	163: {"detail": "turret_detail", "color": "plasma", "body": 0.06,
 		"mirror": false, "border": 1, "module": false},
-	51: {"detail": "_ship_detail_s", "color": "cabin", "body": 0.05,
+	51: {"detail": "turret_detail", "color": "cabin", "body": 0.05,
 		"mirror": false, "border": 1, "module": true},
-	52: {"detail": "_ship_detail_s", "color": "shield", "body": 0.07,
+	52: {"detail": "turret_detail", "color": "shield", "body": 0.07,
 		"mirror": true, "border": 1, "module": true},
-	54: {"detail": "_ship_detail_s", "color": "fuel", "body": 0.07,
+	54: {"detail": "turret_detail", "color": "fuel", "body": 0.07,
 		"mirror": true, "border": 1, "module": true},
-	138: {"detail": "_ship_detail_s", "color": "shield2", "body": 0.07,
+	138: {"detail": "turret_detail", "color": "shield2", "body": 0.07,
 		"mirror": true, "border": 1, "module": true},
 }
 
@@ -159,7 +159,7 @@ static func _generate_turret(base_image: int, seed: int, level: int, spec: Dicti
 	# getModuleFrame ajoute hpBarBG à la texture générée, avant le filtre ; le
 	# contenu seul s'en passe, `module_layers` ajoutant déjà la barre de PV.
 	if module_mode and with_frame:
-		_add_part(base_layer, "_hp_back_bg", 1)
+		_add_part(base_layer, "hp_bar_frame", 1)
 
 	var palette := PALETTES.for_module(str(spec.get("color", ""))) if module_mode \
 		else PALETTES.for_gun(str(spec.get("color", "")))
@@ -168,8 +168,8 @@ static func _generate_turret(base_image: int, seed: int, level: int, spec: Dicti
 
 	var output := generated
 	if module_mode:
-		var module_base := GeneratorAssets.part_meta("_module_base2")
-		var module_base_image := GeneratorAssets.part_frame("_module_base2", 1)
+		var module_base := GeneratorAssets.part_meta("module_frame")
+		var module_base_image := GeneratorAssets.part_frame("module_frame", 1)
 		if module_base_image == null:
 			return {}
 		var frame_anchor := GeneratorAssets.frame_origin(module_base, 1)
@@ -219,7 +219,7 @@ static func _draw_gun_details(layer: Image, base_layer: Image, base_meta: Dictio
 		left: float, right: float, mirror: bool, render_scale: float = 1.0) -> int:
 	## `left` et `right` sont des bornes logiques : la composition 8x les
 	## multiplie au moment du dessin, comme la version 1x.
-	var part_name := str(spec.get("detail", "_ship_detail_s"))
+	var part_name := str(spec.get("detail", "turret_detail"))
 	var part_meta := GeneratorAssets.part_meta(part_name)
 	var frame_count := GeneratorAssets.frame_count(part_meta)
 	if frame_count <= 0:
@@ -311,7 +311,7 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false,
 		rows = 11
 	rows = mini(rows, 11)
 
-	var part_meta := GeneratorAssets.part_meta("_rocket_details")
+	var part_meta := GeneratorAssets.part_meta("rocket_detail")
 	var frame_count := GeneratorAssets.frame_count(part_meta)
 	var anchor := GeneratorAssets.frame_origin(part_meta, 1)
 	# _loc4_.scaleX vaut 1 : la portée des détails n'utilise pas l'échelle du
@@ -326,7 +326,7 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false,
 		var x := left + rng.rnd() * maxf(0.0, right - left)
 		var frame_seed := rng.g()
 		var detail_frame := frame_seed % frame_count + 1
-		var detail := GeneratorAssets.part_frame("_rocket_details", detail_frame)
+		var detail := GeneratorAssets.part_frame("rocket_detail", detail_frame)
 		if detail == null:
 			continue
 		var down_y := center_y
@@ -351,8 +351,8 @@ static func generate_rocket(level: int, seed: int, with_fire: bool = false,
 		# recreateTextures : le tableau [moduleFireClip, _loc3_] dessine le feu
 		# SANS filtre, puis la roquette avec le filtre normal (pas de shadow).
 		fire_image = OPS.canvas(width, height)
-		var fire := GeneratorAssets.part_frame("_module_fire", 1)
-		var fire_meta := GeneratorAssets.part_meta("_module_fire")
+		var fire := GeneratorAssets.part_frame("module_fire", 1)
+		var fire_meta := GeneratorAssets.part_meta("module_fire")
 		if fire != null:
 			var fire_anchor := GeneratorAssets.frame_origin(fire_meta, 1)
 			OPS.blit(fire_image, fire,
@@ -435,12 +435,12 @@ static func generate_alien(size: int, seed: int, palette_seed: int = -1,
 	var jaw_position := Vector2.ZERO
 	if int(spec.get("size", 2)) > 2 and (rng.g() & 1) != 0:
 		var jaw_frame := rng.g() % GeneratorAssets.frame_count(
-			GeneratorAssets.part_meta("_enemy_jaws")) + 1
-		var jaw_part := _alien_part("_enemy_jaws", jaw_frame, render_scale)
+			GeneratorAssets.part_meta("enemy_jaws")) + 1
+		var jaw_part := _alien_part("enemy_jaws", jaw_frame, render_scale)
 		var jaw: Image = jaw_part["image"]
 		var jaw_scale: float = jaw_part["draw_scale"]
 		var jaw_anchor := GeneratorAssets.frame_origin(
-			GeneratorAssets.part_meta("_enemy_jaws"), 1) * render_scale
+			GeneratorAssets.part_meta("enemy_jaws"), 1) * render_scale
 		if jaw != null:
 			var jx := 0.0
 			var jy := float(height) / 2.0
@@ -586,7 +586,7 @@ static func _alien_part(name: String, frame: int, render_scale: float) -> Dictio
 
 static func _draw_alien_spikes(layer: Image, width: int, height: int, size_factor: float,
 		rng: AS3R, rows: int, render_scale: float) -> int:
-	var part_meta := GeneratorAssets.part_meta("_enemy_spike")
+	var part_meta := GeneratorAssets.part_meta("enemy_spike")
 	var frame_count := GeneratorAssets.frame_count(part_meta)
 	# L'ancre de la frame 1 est en pixels 1x : la composition la dessine à
 	# `render_scale`, donc l'ancre suit la même échelle.
@@ -601,7 +601,7 @@ static func _draw_alien_spikes(layer: Image, width: int, height: int, size_facto
 		var frame_seed := rng.g()
 		var remaining := count
 		while remaining > 0:
-			var part := _alien_part("_enemy_spike", frame_seed % frame_count + 1,
+			var part := _alien_part("enemy_spike", frame_seed % frame_count + 1,
 				render_scale)
 			var detail: Image = part["image"]
 			if detail == null:
@@ -631,15 +631,15 @@ static func _draw_alien_spikes(layer: Image, width: int, height: int, size_facto
 
 static func _place_alien_eyes(layer: Image, width: int, height: int, eyes_seed: int,
 		rng: AS3R, render_scale: float) -> Vector2:
-	var frame_count := GeneratorAssets.frame_count(GeneratorAssets.part_meta("_enemy_eye"))
+	var frame_count := GeneratorAssets.frame_count(GeneratorAssets.part_meta("enemy_eye"))
 	var frame := eyes_seed % frame_count + 1
-	var part := _alien_part("_enemy_eye", frame, render_scale)
+	var part := _alien_part("enemy_eye", frame, render_scale)
 	var eye: Image = part["image"]
 	if eye == null:
 		return Vector2.ZERO
 	var draw_scale: float = part["draw_scale"]
 	var anchor := GeneratorAssets.frame_origin(
-		GeneratorAssets.part_meta("_enemy_eye"), 1) * render_scale
+		GeneratorAssets.part_meta("enemy_eye"), 1) * render_scale
 	var eye_scale := (0.8 + rng.rnd() * 0.2) * draw_scale
 	var angle := -0.2 + rng.rnd() * 0.4
 	var x := 0.0

@@ -10,10 +10,12 @@ noir pur) dans `docs/art-sources/` :
 
 Sorties : `assets/sprites/hd/DefineSprite_630_Space_p1/1.png` (728 x 476),
 `DefineSprite_632_Space_p2/1.png` (952 x 952) et
-`DefineSprite_634_Space_p3/1.png` (976 x 952). Les dimensions et les tailles
-logiques (`Data/textures.json`) ne changent pas : les écrans continuent de
-dessiner les planètes à leur taille d'origine. Met à jour les entrées
-`space:28`, `space:29` et `space:30` de `assets/sprites/hd/manifest.json`.
+`DefineSprite_634_Space_p3/1.png` (976 x 952), plus leurs replis 1x dans
+`assets/sprites/decompiled/` (182 x 119, 119 x 119, 122 x 119) obtenus par
+réduction Lanczos des images HD. Les dimensions et les tailles logiques
+(`Data/textures.json`) ne changent pas : les écrans continuent de dessiner les
+planètes à leur taille d'origine. Met à jour les entrées `space:28`,
+`space:29` et `space:30` de `assets/sprites/hd/manifest.json`.
 
 Usage :
     python tools/build_background_planets.py [--sources <dossier>]
@@ -32,13 +34,15 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 HD_ROOT = ROOT / "assets" / "sprites" / "hd"
+DECOMPILED_ROOT = ROOT / "assets" / "sprites" / "decompiled"
 MANIFEST = HD_ROOT / "manifest.json"
 
 PROMPT_NOTE = (
     "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 "
     "(prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images "
     "originales, aucun pixel repris des APK. Cadrage, taille et masque alpha "
-    "normalisés par tools/build_background_planets.py."
+    "normalisés par tools/build_background_planets.py ; repli 1x par réduction "
+    "Lanczos de l'image HD."
 )
 
 # Réglages par texture : source, cadre de découpe dans la source, taille de
@@ -48,6 +52,7 @@ SPHERES = {
         "dir": "DefineSprite_632_Space_p2",
         "source": "space_p2.jpg",
         "size": (952, 952),
+        "logical": (119, 119),
         "zoom": 8,
         # Boîte (gauche, haut, droite, bas) mesurée sur la source (sphère
         # x 93..929, y 89..934), rentrée de 2 à 3 px pour que le bord opaque
@@ -59,6 +64,7 @@ SPHERES = {
         "dir": "DefineSprite_634_Space_p3",
         "source": "space_p3.jpg",
         "size": (976, 952),
+        "logical": (122, 119),
         "zoom": 8,
         # Sphère mesurée x 104..918, y 86..936, rentrée de 2 à 3 px.
         "crop": (107, 89, 916, 934),
@@ -71,6 +77,7 @@ RINGED = {
         "dir": "DefineSprite_630_Space_p1",
         "source": "space_p1.jpg",
         "size": (728, 476),
+        "logical": (182, 119),
         "zoom": 4,
         # Sphère de la planète mesurée sur la source 1248 x 832 : centre et
         # demi-axes. Le reste de l'image (anneau + halo) passe par un masque
@@ -185,6 +192,20 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def write_targets(image: Image.Image, spec: dict) -> Path:
+    """Écrit l'image HD et son repli 1x (réduction Lanczos)."""
+    target = HD_ROOT / spec["dir"] / "1.png"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    image.save(target, optimize=True)
+    logical = spec["logical"]
+    with Image.open(target) as hd:
+        fallback = hd.convert("RGBA").resize(logical, Image.Resampling.LANCZOS)
+    fallback_target = DECOMPILED_ROOT / spec["dir"] / "1.png"
+    fallback_target.parent.mkdir(parents=True, exist_ok=True)
+    fallback.save(fallback_target, optimize=True)
+    return target
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", default=str(ROOT / "docs" / "art-sources"),
@@ -198,9 +219,7 @@ def main() -> int:
         if not source.is_file():
             raise SystemExit(f"source absente : {source}")
         image = build_ringed(source, spec)
-        target = HD_ROOT / spec["dir"] / "1.png"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        image.save(target, optimize=True)
+        target = write_targets(image, spec)
         record = records[f"space:{key}"][0]
         record["size"] = [image.width, image.height]
         record["sha256"] = sha256(target)
@@ -212,9 +231,7 @@ def main() -> int:
         if not source.is_file():
             raise SystemExit(f"source absente : {source}")
         image = build_sphere(source, spec)
-        target = HD_ROOT / spec["dir"] / "1.png"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        image.save(target, optimize=True)
+        target = write_targets(image, spec)
         record = records[f"space:{key}"][0]
         record["size"] = [image.width, image.height]
         record["sha256"] = sha256(target)
@@ -231,7 +248,8 @@ def main() -> int:
         "ré-export vectoriel FFDec à 8x. Planètes de fond Space_p1/p2/p3 : "
         "images originales générées par IA le 20 décembre 2026 (inspiration "
         "Space Arena, voir docs/ART-INSPIRATION-APK.md), détourées et "
-        "normalisées par tools/build_background_planets.py (images 4x/8x). "
+        "normalisées par tools/build_background_planets.py (images 4x/8x, "
+        "repli 1x dans decompiled/ par réduction Lanczos). "
         "Pic_mapStar : planètes régénérées par IA, cadrage normalisé "
         "(tools/build_ai_assets.py, docs/ART-INSPIRATION-APK.md). Les images HD "
         "se dessinent à la taille logique de la frame d'origine."

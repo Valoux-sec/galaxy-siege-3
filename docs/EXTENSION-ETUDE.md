@@ -321,9 +321,10 @@ ajouté dans cette passe ; une vérification sur appareil réel avec encoche res
   sont plus suivis par Git (copies locales), 37 sprites top-level non
   référencés et 293 PNG décompilés jamais chargés sont supprimés, l'atlas de
   police bitmap est régénéré depuis Days One (OFL) et `check_export_hygiene.py`
-  classe la provenance (226 originaux, 73 sous licence, 894 hérités GS3) ;
-  il reste 894 fichiers hérités dans `assets/` et 13 JSON `Data/` dérivés :
-  aucune version distribuable 100 % propre n'est prête, et l'historique Git
+  classe la provenance (244 originaux, 73 sous licence, 876 hérités GS3 après
+  le lot tuiles/décors du 22 décembre 2026) ; il reste 876 fichiers hérités
+dans `assets/` ; les 13 JSON `Data/` sont reformulés dans le schéma projet
+  (0 dérivé listé) : aucune version distribuable 100 % propre n'est prête, et l'historique Git
   conserve les ressources (réécriture ou nouveau dépôt nécessaires). Voir
   `docs/COMMERCIAL_READINESS.md`.
 - **Non implémenté dans cette passe** : refonte graphique complète des

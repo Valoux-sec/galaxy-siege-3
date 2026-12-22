@@ -1,7 +1,7 @@
 {
  "generator": "tools/build_hd_enemy_assets.py + tools/build_background_planets.py",
  "source": "galaxy-siege-3.apk / assets/Executorandroid.swf ; planètes de fond régénérées par IA (docs/art-sources)",
- "note": "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. Pièces et membres : ré-export vectoriel FFDec à 8x. Planètes de fond Space_p1/p2/p3 : images originales générées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md), détourées et normalisées par tools/build_background_planets.py (images 4x/8x). Pic_mapStar : planètes régénérées par IA, cadrage normalisé (tools/build_ai_assets.py, docs/ART-INSPIRATION-APK.md). Les images HD se dessinent à la taille logique de la frame d'origine.",
+ "note": "Corps 33/36/38 : upscale 8x de l'art HD du dépôt. Pièces et membres : ré-export vectoriel FFDec à 8x. Planètes de fond Space_p1/p2/p3 : images originales générées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md), détourées et normalisées par tools/build_background_planets.py (images 4x/8x, repli 1x dans decompiled/ par réduction Lanczos). Pic_mapStar : planètes régénérées par IA, cadrage normalisé (tools/build_ai_assets.py, docs/ART-INSPIRATION-APK.md). Les images HD se dessinent à la taille logique de la frame d'origine.",
  "records": {
   "texture:33": [
    {
@@ -709,7 +709,7 @@
      476
     ],
     "source": "ia",
-    "note": "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 (prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images originales, aucun pixel repris des APK. Cadrage, taille et masque alpha normalisés par tools/build_background_planets.py."
+    "note": "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 (prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images originales, aucun pixel repris des APK. Cadrage, taille et masque alpha normalisés par tools/build_background_planets.py ; repli 1x par réduction Lanczos de l'image HD."
    }
   ],
   "space:29": [
@@ -731,7 +731,7 @@
      952
     ],
     "source": "ia",
-    "note": "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 (prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images originales, aucun pixel repris des APK. Cadrage, taille et masque alpha normalisés par tools/build_background_planets.py."
+    "note": "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 (prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images originales, aucun pixel repris des APK. Cadrage, taille et masque alpha normalisés par tools/build_background_planets.py ; repli 1x par réduction Lanczos de l'image HD."
    }
   ],
   "space:30": [
@@ -753,7 +753,7 @@
      952
     ],
     "source": "ia",
-    "note": "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 (prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images originales, aucun pixel repris des APK. Cadrage, taille et masque alpha normalisés par tools/build_background_planets.py."
+    "note": "Planètes de fond Space_p1 à Space_p3 régénérées par IA le 20 décembre 2026 (prompts et inspiration : docs/ART-INSPIRATION-APK.md) ; images originales, aucun pixel repris des APK. Cadrage, taille et masque alpha normalisés par tools/build_background_planets.py ; repli 1x par réduction Lanczos de l'image HD."
    }
   ],
   "space:96": [

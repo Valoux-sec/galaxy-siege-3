@@ -13,7 +13,7 @@ Ce document sert de trace : joindre une copie de l'e-mail envoyé et de la répo
 ## 1. Destinataire et objet
 
 - **À** : équipe MyPlayYard — via le formulaire de contact du site <https://myplayyard.com> (ou `[adresse e-mail de contact]`).
-- **Objet** : *Request for written permission: use of Galaxy Siege 3 sprites, bitmap font and data in the non-commercial project "Galaxy Siege: Reborn"*
+- **Objet** : *Request for written permission: use of Galaxy Siege 3 sprites in the non-commercial project "Galaxy Siege: Reborn"*
 
 ## 2. Corps de l'e-mail (anglais, à envoyer tel quel après remplissage)
 
@@ -38,7 +38,8 @@ already online as well as for future builds.
 ### 2. What I analysed
 
 To understand the gameplay rules, I decompiled the *Galaxy Siege 3* APK (Adobe AIR SWF)
-and extracted its sprites, the Walibi 0615 bitmap font and its data tables. Part of
+and extracted its sprites (the bitmap font was replaced and the data tables were
+reformulated). Part of
 the visual assets has already been replaced by original work: 65 music and sound tracks
 (CC0 licences) and 36 sprites (33 made by a procedural generator, 3 made with an AI
 image tool), so they are not part of this request. The resources listed in Annex A are
@@ -54,7 +55,6 @@ under the conditions below:
 | --- | --- |
 | Sprites | Reproduce, modify, upscale, re-export and display the *Galaxy Siege 3* sprites still in `assets/sprites/` (about 1,340 PNG files: top-level 144, decompiled 766, HD 375, HD buttons 53, plus the 189 glyphs of the bitmap font texture), including the versions included in the public repository and its history. |
 | Bitmap font | Use the Walibi 0615 bitmap font (font id 1, texture 16, 189 glyphs, `179_Walibi0615.ttf`) and its glyph textures in the game and in the repository. |
-| Data | Use and adapt the data files derived from the game (see Annex A: `scenes`, `objects`, `sounds`, `fonts`, `manifest`, `modules`, `enemies`, `levels` and related metadata JSON in `Data/`). |
 | Distribution | Provide the project source code and free builds (Windows and Android) to the public, and show screenshots or videos in the documentation and project pages, as long as they stay free and non-commercial. |
 | Study files | Keep the decompiled study copies in the repository's history (`apk-work/`, `docs/audit/`), or remove them if you prefer; tell me which option you choose. |
 
@@ -111,15 +111,15 @@ Kind regards,
 | Catégorie | Emplacement | Nombre | Origine |
 | --- | --- | ---: | --- |
 | Sprites top-level restants | `assets/sprites/*.png` | 0 (141 PNG top-level tous originaux ou art fourni ; 37 non référencés supprimés le 22 décembre 2026) | — |
-| Sprites décompilés | `assets/sprites/decompiled/**` | 472 PNG hérités (+ 1 atlas Days One original ; 293 PNG jamais chargés supprimés le 22 décembre 2026) | Galaxy Siege 3 (extraction FFDec) |
-| Sprites HD | `assets/sprites/hd/**` | 368 PNG hérités (+ 7 planètes IA ; 2 fonds WebP IA) | Galaxy Siege 3 (ré-export HD) |
+| Sprites décompilés | `assets/sprites/decompiled/**` | 463 PNG hérités (+ 1 atlas Days One, 4 tuiles, 2 décors d'étoiles et 3 replis 1x de planètes originaux ; 293 PNG jamais chargés supprimés le 22 décembre 2026) | Galaxy Siege 3 (extraction FFDec) |
+| Sprites HD | `assets/sprites/hd/**` | 359 PNG hérités (+ 7 planètes IA, 4 tuiles, 2 décors d'étoiles, 3 planètes de fond ; 2 fonds WebP IA) | Galaxy Siege 3 (ré-export HD) |
 | Boutons HD | `assets/sprites/hd_buttons/**` | 53 PNG + `manifest.json` | Galaxy Siege 3 (ré-export HD) |
 | Police bitmap Walibi 0615 | `assets/sprites/decompiled/DefineSprite_181_Font_clip_title/1.png` rempli par Days One (OFL), `apk-work/extract/data/fonts/179_Walibi0615.ttf` (local) | 0 (remplacée le 22 décembre 2026) | **Retirée du jeu** |
-| Données dérivées | `Data/manifest.json`, `class_registry.json`, `scenes.json`, `objects.json`, `textures.json`, `symbols.json`, `sounds.json`, `texts.json`, `modules.json`, `enemies.json`, `levels.json`, `generator_parts.json`, `ship_modules.json` (13 ; `fonts.json` réécrit, ajouts Reborn hors liste) | 13 fichiers | Galaxy Siege 3 (analyse de l'APK) |
+| Données de jeu | `Data/` : 13 JSON reformulés le 22 décembre 2026 dans le schéma projet (`reborn.*`), 0 dérivé listé | 0 | Hors demande (valeurs de règles seules, noms de symboles et métadonnées d'extraction remplacés) |
 | Références de comparaison | `docs/renders/reference/**`, `docs/renders/game/baseline/**` | captures d'écran | Galaxy Siege 3 (captures du jeu d'origine) |
 | Copies d'étude (historique) | `apk-work/**`, `docs/audit/**` | archive | Galaxy Siege 3 (décompilation) |
 
-**Hors demande** (déjà conformes ou hors périmètre) : 65 MP3 remplacés par des sons CC0 ;
+**Hors demande** (déjà conformes ou hors périmètre) : 13 JSON `Data/` reformulés (schéma `reborn.*`) ; 65 MP3 remplacés par des sons CC0 ;
 5 VFX CC0 dans `assets/sprites/vfx/` ; police Days One (OFL 1.1) dans `assets/fonts/` ;
 police `172_Days.ttf` et vidéo `loading.ogv` retirées ; 36 sprites originaux (33
 procéduraux via `tools/build_original_sprites.py`, 3 par IA : `base.png`,
@@ -135,7 +135,7 @@ Space Arena (HeroCraft, hors périmètre, présents seulement dans `space-arena-
 > the Galaxy Siege 3 resources listed in your message of [date] in the non-commercial
 > project *Galaxy Siege: Reborn*, under the following conditions:
 >
-> - Scope: sprites, the Walibi 0615 bitmap font and the derived data files listed in Annex A.
+> - Scope: the Galaxy Siege 3 sprites listed in Annex A (bitmap font removed, data reformulated).
 > - Use: reproduction, modification, public free source code and free builds (Windows,
 >   Android), screenshots and videos for documentation. / Other: [to fill]
 > - Non-commercial only: no sale, no advertising, no in-app purchases. / Other: [to fill]
