@@ -248,26 +248,34 @@
   "indexBase": 0,
   "note": "Modificateurs ciblés appliqués à l'apparition des ennemis et aux parties du boss, arrondis par excès (espions et cœur non mis à l'échelle) ; 1,0 = règles de base. Difficulté = P50(pression) × racine(P50(temps de destruction) / 120 s). Seuils : D > 5,5 (difficile), D < 0,20 après le niveau 60 (facile), occurrences 2 et 3 des groupes d'archétypes répétés 3 fois (variation).",
   "overrides": {
+   "5": {
+    "enemyHpScale": 0.566,
+    "enemyDamageScale": 0.566,
+    "bossHpScale": 0.566,
+    "tags": [
+     "difficile"
+    ]
+   },
    "7": {
-    "enemyHpScale": 0.401,
-    "enemyDamageScale": 0.401,
-    "bossHpScale": 0.401,
+    "enemyHpScale": 0.635,
+    "enemyDamageScale": 0.635,
+    "bossHpScale": 0.635,
     "tags": [
      "difficile"
     ]
    },
    "8": {
-    "enemyHpScale": 0.496,
-    "enemyDamageScale": 0.496,
-    "bossHpScale": 0.496,
+    "enemyHpScale": 0.337,
+    "enemyDamageScale": 0.337,
+    "bossHpScale": 0.337,
     "tags": [
      "difficile"
     ]
    },
    "9": {
-    "enemyHpScale": 0.602,
-    "enemyDamageScale": 0.602,
-    "bossHpScale": 0.602,
+    "enemyHpScale": 0.455,
+    "enemyDamageScale": 0.455,
+    "bossHpScale": 0.455,
     "tags": [
      "difficile"
     ]
@@ -281,17 +289,17 @@
     ]
    },
    "11": {
-    "enemyHpScale": 0.3,
-    "enemyDamageScale": 0.3,
-    "bossHpScale": 0.3,
+    "enemyHpScale": 0.363,
+    "enemyDamageScale": 0.363,
+    "bossHpScale": 0.363,
     "tags": [
      "difficile"
     ]
    },
    "12": {
-    "enemyHpScale": 0.3,
-    "enemyDamageScale": 0.3,
-    "bossHpScale": 0.3,
+    "enemyHpScale": 0.303,
+    "enemyDamageScale": 0.303,
+    "bossHpScale": 0.303,
     "tags": [
      "difficile"
     ]
@@ -305,9 +313,9 @@
     ]
    },
    "14": {
-    "enemyHpScale": 0.394,
-    "enemyDamageScale": 0.394,
-    "bossHpScale": 0.394,
+    "enemyHpScale": 0.3,
+    "enemyDamageScale": 0.3,
+    "bossHpScale": 0.3,
     "tags": [
      "difficile"
     ]
@@ -332,14 +340,6 @@
     "enemyHpScale": 0.3,
     "enemyDamageScale": 0.3,
     "bossHpScale": 0.3,
-    "tags": [
-     "difficile"
-    ]
-   },
-   "18": {
-    "enemyHpScale": 0.49,
-    "enemyDamageScale": 0.49,
-    "bossHpScale": 0.49,
     "tags": [
      "difficile"
     ]
@@ -377,25 +377,25 @@
     ]
    },
    "23": {
-    "enemyHpScale": 0.34,
-    "enemyDamageScale": 0.34,
-    "bossHpScale": 0.34,
+    "enemyHpScale": 0.527,
+    "enemyDamageScale": 0.527,
+    "bossHpScale": 0.527,
     "tags": [
      "difficile"
     ]
    },
    "24": {
-    "enemyHpScale": 0.324,
-    "enemyDamageScale": 0.324,
-    "bossHpScale": 0.324,
+    "enemyHpScale": 0.3,
+    "enemyDamageScale": 0.3,
+    "bossHpScale": 0.3,
     "tags": [
      "difficile"
     ]
    },
    "25": {
-    "enemyHpScale": 0.527,
-    "enemyDamageScale": 0.527,
-    "bossHpScale": 0.527,
+    "enemyHpScale": 0.599,
+    "enemyDamageScale": 0.599,
+    "bossHpScale": 0.599,
     "tags": [
      "difficile"
     ]
@@ -409,9 +409,9 @@
     ]
    },
    "27": {
-    "enemyHpScale": 0.44,
-    "enemyDamageScale": 0.44,
-    "bossHpScale": 0.44,
+    "enemyHpScale": 0.551,
+    "enemyDamageScale": 0.551,
+    "bossHpScale": 0.551,
     "tags": [
      "difficile"
     ]
@@ -425,9 +425,9 @@
     ]
    },
    "29": {
-    "enemyHpScale": 0.435,
-    "enemyDamageScale": 0.435,
-    "bossHpScale": 0.435,
+    "enemyHpScale": 0.536,
+    "enemyDamageScale": 0.536,
+    "bossHpScale": 0.536,
     "tags": [
      "difficile"
     ]
@@ -441,17 +441,17 @@
     ]
    },
    "31": {
-    "enemyHpScale": 0.404,
-    "enemyDamageScale": 0.404,
-    "bossHpScale": 0.404,
+    "enemyHpScale": 0.3,
+    "enemyDamageScale": 0.3,
+    "bossHpScale": 0.3,
     "tags": [
      "difficile"
     ]
    },
    "32": {
-    "enemyHpScale": 0.352,
-    "enemyDamageScale": 0.352,
-    "bossHpScale": 0.352,
+    "enemyHpScale": 0.3,
+    "enemyDamageScale": 0.3,
+    "bossHpScale": 0.3,
     "tags": [
      "difficile"
     ]
@@ -480,26 +480,19 @@
      "difficile"
     ]
    },
-   "36": {
-    "enemyHpScale": 0.379,
-    "enemyDamageScale": 0.379,
-    "bossHpScale": 0.379,
-    "tags": [
-     "difficile"
-    ]
-   },
    "37": {
-    "enemyHpScale": 0.3,
-    "enemyDamageScale": 0.3,
-    "bossHpScale": 0.3,
+    "enemyHpScale": 0.282,
+    "enemyDamageScale": 0.324,
+    "bossHpScale": 0.282,
     "tags": [
-     "difficile"
+     "difficile",
+     "variation"
     ]
    },
    "38": {
-    "enemyHpScale": 0.339,
-    "enemyDamageScale": 0.339,
-    "bossHpScale": 0.339,
+    "enemyHpScale": 0.458,
+    "enemyDamageScale": 0.458,
+    "bossHpScale": 0.458,
     "tags": [
      "difficile"
     ]
@@ -512,26 +505,51 @@
      "difficile"
     ]
    },
-   "41": {
+   "40": {
     "enemyHpScale": 0.485,
-    "enemyDamageScale": 0.485,
+    "enemyDamageScale": 0.557,
     "bossHpScale": 0.485,
+    "tags": [
+     "difficile",
+     "variation"
+    ]
+   },
+   "41": {
+    "enemyHpScale": 0.3,
+    "enemyDamageScale": 0.3,
+    "bossHpScale": 0.3,
     "tags": [
      "difficile"
     ]
    },
    "42": {
-    "enemyHpScale": 0.485,
-    "enemyDamageScale": 0.485,
-    "bossHpScale": 0.485,
+    "enemyHpScale": 0.392,
+    "enemyDamageScale": 0.392,
+    "bossHpScale": 0.392,
     "tags": [
      "difficile"
     ]
    },
    "43": {
-    "enemyHpScale": 0.583,
-    "enemyDamageScale": 0.583,
-    "bossHpScale": 0.583,
+    "enemyHpScale": 0.362,
+    "enemyDamageScale": 0.362,
+    "bossHpScale": 0.362,
+    "tags": [
+     "difficile"
+    ]
+   },
+   "44": {
+    "enemyHpScale": 0.557,
+    "enemyDamageScale": 0.557,
+    "bossHpScale": 0.557,
+    "tags": [
+     "difficile"
+    ]
+   },
+   "45": {
+    "enemyHpScale": 0.747,
+    "enemyDamageScale": 0.747,
+    "bossHpScale": 0.747,
     "tags": [
      "difficile"
     ]
@@ -545,55 +563,47 @@
     ]
    },
    "47": {
-    "enemyHpScale": 0.46,
-    "enemyDamageScale": 0.46,
-    "bossHpScale": 0.46,
+    "enemyHpScale": 0.613,
+    "enemyDamageScale": 0.613,
+    "bossHpScale": 0.613,
     "tags": [
      "difficile"
     ]
    },
    "49": {
-    "enemyHpScale": 0.772,
-    "enemyDamageScale": 0.772,
-    "bossHpScale": 0.772,
-    "tags": [
-     "difficile"
-    ]
-   },
-   "50": {
-    "enemyHpScale": 0.417,
-    "enemyDamageScale": 0.417,
-    "bossHpScale": 0.417,
+    "enemyHpScale": 0.383,
+    "enemyDamageScale": 0.383,
+    "bossHpScale": 0.383,
     "tags": [
      "difficile"
     ]
    },
    "51": {
-    "enemyHpScale": 0.771,
-    "enemyDamageScale": 0.771,
-    "bossHpScale": 0.771,
+    "enemyHpScale": 0.719,
+    "enemyDamageScale": 0.719,
+    "bossHpScale": 0.719,
     "tags": [
      "difficile"
     ]
    },
    "52": {
-    "enemyHpScale": 0.616,
-    "enemyDamageScale": 0.708,
-    "bossHpScale": 0.616,
+    "enemyHpScale": 0.594,
+    "enemyDamageScale": 0.682,
+    "bossHpScale": 0.594,
     "tags": [
      "difficile",
      "variation"
     ]
    },
-   "56": {
-    "enemyHpScale": 0.68,
-    "enemyDamageScale": 0.68,
-    "bossHpScale": 0.68,
+   "54": {
+    "enemyHpScale": 0.619,
+    "enemyDamageScale": 0.619,
+    "bossHpScale": 0.619,
     "tags": [
      "difficile"
     ]
    },
-   "60": {
+   "64": {
     "enemyHpScale": 0.94,
     "enemyDamageScale": 1.08,
     "bossHpScale": 0.94,
@@ -601,29 +611,21 @@
      "variation"
     ]
    },
-   "61": {
-    "enemyHpScale": 0.743,
-    "enemyDamageScale": 0.854,
-    "bossHpScale": 0.743,
+   "66": {
+    "enemyHpScale": 0.94,
+    "enemyDamageScale": 1.08,
+    "bossHpScale": 0.94,
     "tags": [
-     "difficile",
      "variation"
     ]
    },
-   "62": {
-    "enemyHpScale": 0.523,
-    "enemyDamageScale": 0.523,
-    "bossHpScale": 0.523,
-    "tags": [
-     "difficile"
-    ]
-   },
    "69": {
-    "enemyHpScale": 0.554,
-    "enemyDamageScale": 0.554,
-    "bossHpScale": 0.554,
+    "enemyHpScale": 0.715,
+    "enemyDamageScale": 0.821,
+    "bossHpScale": 0.715,
     "tags": [
-     "difficile"
+     "difficile",
+     "variation"
     ]
    },
    "70": {
@@ -634,15 +636,7 @@
      "variation"
     ]
    },
-   "72": {
-    "enemyHpScale": 0.738,
-    "enemyDamageScale": 0.738,
-    "bossHpScale": 0.738,
-    "tags": [
-     "difficile"
-    ]
-   },
-   "82": {
+   "74": {
     "enemyHpScale": 0.94,
     "enemyDamageScale": 1.08,
     "bossHpScale": 0.94,
@@ -650,7 +644,7 @@
      "variation"
     ]
    },
-   "88": {
+   "79": {
     "enemyHpScale": 0.94,
     "enemyDamageScale": 1.08,
     "bossHpScale": 0.94,
@@ -658,7 +652,7 @@
      "variation"
     ]
    },
-   "91": {
+   "92": {
     "enemyHpScale": 0.94,
     "enemyDamageScale": 1.08,
     "bossHpScale": 0.94,
@@ -682,23 +676,7 @@
      "variation"
     ]
    },
-   "113": {
-    "enemyHpScale": 1.15,
-    "enemyDamageScale": 2.601,
-    "bossHpScale": 1.15,
-    "tags": [
-     "facile"
-    ]
-   },
-   "117": {
-    "enemyHpScale": 1.15,
-    "enemyDamageScale": 2.507,
-    "bossHpScale": 1.15,
-    "tags": [
-     "facile"
-    ]
-   },
-   "118": {
+   "105": {
     "enemyHpScale": 0.94,
     "enemyDamageScale": 1.08,
     "bossHpScale": 0.94,
@@ -706,7 +684,55 @@
      "variation"
     ]
    },
-   "120": {
+   "107": {
+    "enemyHpScale": 0.94,
+    "enemyDamageScale": 1.08,
+    "bossHpScale": 0.94,
+    "tags": [
+     "variation"
+    ]
+   },
+   "108": {
+    "enemyHpScale": 1.15,
+    "enemyDamageScale": 1.91,
+    "bossHpScale": 1.15,
+    "tags": [
+     "facile"
+    ]
+   },
+   "111": {
+    "enemyHpScale": 0.94,
+    "enemyDamageScale": 1.08,
+    "bossHpScale": 0.94,
+    "tags": [
+     "variation"
+    ]
+   },
+   "119": {
+    "enemyHpScale": 0.94,
+    "enemyDamageScale": 1.08,
+    "bossHpScale": 0.94,
+    "tags": [
+     "variation"
+    ]
+   },
+   "121": {
+    "enemyHpScale": 1.15,
+    "enemyDamageScale": 3.068,
+    "bossHpScale": 1.15,
+    "tags": [
+     "facile"
+    ]
+   },
+   "123": {
+    "enemyHpScale": 0.94,
+    "enemyDamageScale": 1.08,
+    "bossHpScale": 0.94,
+    "tags": [
+     "variation"
+    ]
+   },
+   "125": {
     "enemyHpScale": 0.94,
     "enemyDamageScale": 1.08,
     "bossHpScale": 0.94,
@@ -715,16 +741,8 @@
     ]
    },
    "126": {
-    "enemyHpScale": 0.94,
-    "enemyDamageScale": 1.08,
-    "bossHpScale": 0.94,
-    "tags": [
-     "variation"
-    ]
-   },
-   "127": {
     "enemyHpScale": 1.15,
-    "enemyDamageScale": 4.0,
+    "enemyDamageScale": 3.047,
     "bossHpScale": 1.15,
     "tags": [
      "facile"

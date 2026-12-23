@@ -5200,8 +5200,9 @@ func _test_assets() -> void:
 	var fuel_letters := ""
 	for entry in fuel_recorder.strings:
 		fuel_letters += str(entry["text"])
-	_check("jauge de carburant : repères F et E",
-		fuel_recorder.strings.size() == 2 and fuel_letters == "FE",
+	_check("jauge de carburant : repères F et E en campagne",
+		fuel_recorder.strings.size() == 2 and fuel_letters == "FE"
+		and GAME_HUD_SKIN.shows_fuel_gauge(hud_controller),
 		fuel_letters)
 	var fuel_rect := HUD_GEOMETRY.fuel_reserve_rect()
 	var fuel_visible := HUD_GEOMETRY.fuel_reserve_visible_rect()

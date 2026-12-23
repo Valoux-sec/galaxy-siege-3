@@ -1186,7 +1186,7 @@ et une **flamme plasma** commune, généré par `tools/build_rocket_launcher_kit
   `weapon-rocket-level15(.png/-flight.png)` et `weapon-rocket-level20(...)`
   ajoutées, captures 7 et 10 mises à jour ; `--verify-game` **1189 / 1189**,
   `--verify-modules` **59 / 59** (1 298 couches), `--verify-hangar-ui`
-  **456 / 456**, total 15 suites **5 058 contrôles**, 0 échec ;
+  **456 / 456**, total 15 suites **5 099 contrôles**, 0 échec ;
   `--render-modules` et `--render-game` **36 captures, 0 échec** (références
   figées dans `docs/renders/game/baseline/`). Limite : aucun test sur appareil
   ni émulateur ; le kit est embarqué dans l'AAB 1009 réexporté le 21 décembre

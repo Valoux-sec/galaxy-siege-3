@@ -141,9 +141,9 @@ vérifiée** (F34), et non un succès déduit des tests unitaires ; voir
   (7 entrées, bouton masqué si vide), 18 clés EN/FR/RU (386 clés UI) ;
   supplément tardif +496 cristaux, paliers cosmétiques 3 800 cristaux (28,2 %
   du budget effectif 13 468), `roll_award` corrigé (HEAL/CALL/NUKE tirables), NUKE (55) niveau 3 récompensable (maxLevel 3, prix 600), crédit de type inconnu refusé et séquences relues normalisées ;
-  `--verify-ship` 310, `--verify-progress` 371, `--verify-screens` 683,
+  `--verify-ship` 338, `--verify-progress` 373, `--verify-screens` 694,
   `--verify-farm` 192, `--verify-crystal-return` 275,
-  `--verify-reward-recovery` 71 ; 15 suites **5 058 contrôles**, 0 échec.
+  `--verify-reward-recovery` 71 ; 15 suites **5 099 contrôles**, 0 échec.
   Limites : pas de session manuelle ni de test Android réel.
 - **Licences** : 5 presets filtrés et `tools/check_export_hygiene.py` ; dépôt
   public et assets commerciaux encore présents (version distribuable non prête).

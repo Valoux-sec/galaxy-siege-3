@@ -14,7 +14,7 @@ MARKDOWN = ROOT / "docs" / "audit" / "LEVELS.md"
 CSV = ROOT / "docs" / "audit" / "levels.csv"
 
 CSV_HEADER = [
-    "niveau", "seed", "largeur", "hauteur", "recompense",
+    "niveau", "y", "seed", "largeur", "hauteur", "recompense",
     "presence", "vagues", "ennemis_planifies", "boss_parties",
     "ressources", "corridor", "victoire_projectile", "ok",
 ]
@@ -38,7 +38,7 @@ def csv_text(data: dict) -> str:
     writer.writerow(CSV_HEADER)
     for row in data["levels"]:
         writer.writerow([
-            row["level"], row["seed"], row["width"], row["height"],
+            row["level"], row["y"], row["seed"], row["width"], row["height"],
             row["reward"], presence(row), row["waveCount"],
             row["plannedEnemies"], row["bossParts"],
             row["resourceCount"], yes(row["corridorConnected"]),
@@ -77,18 +77,18 @@ def markdown_text(data: dict) -> str:
         f"- Échecs : **{len(data['failures'])}**",
         *empty_note,
         "",
-        "| Niveau | Seed | Taille | Récompense | Présence | Vagues | Ennemis prévus | Boss | Ressources | Corridor | Victoire | État |",
-        "| ---: | ---: | --- | ---: | :---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: |",
+        "| Niveau | Y | Seed | Taille | Récompense | Présence | Vagues | Ennemis prévus | Boss | Ressources | Corridor | Victoire | État |",
+        "| ---: | ---: | ---: | --- | ---: | :---: | ---: | ---: | ---: | ---: | :---: | :---: | :---: |",
     ]
     for row in levels:
         state = "OK" if row["ok"] else "ÉCHEC"
         if row["plannedEnemies"] == 0:
             state += "*"
         lines.append(
-            "| {level} | {seed} | {width}×{height} | {reward} | {presence} | "
+            "| {level} | {y} | {seed} | {width}×{height} | {reward} | {presence} | "
             "{waves} | {planned} | {boss} | {resources} | {corridor} | "
             "{victory} | {state} |".format(
-                level=row["level"], seed=row["seed"], width=row["width"],
+                level=row["level"], y=row["y"], seed=row["seed"], width=row["width"],
                 height=row["height"], reward=row["reward"],
                 presence=presence(row), waves=row["waveCount"],
                 planned=row["plannedEnemies"], boss=row["bossParts"],

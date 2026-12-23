@@ -62,8 +62,10 @@ func run() -> Dictionary:
 
 
 func _audit_level(level_x: int) -> Dictionary:
+	var level_y := MapModel.level_center_y(level_x)
 	var row := {
 		"level": level_x,
+		"y": level_y,
 		"seed": 0,
 		"width": 0,
 		"height": 0,
@@ -110,7 +112,9 @@ func _audit_level(level_x: int) -> Dictionary:
 	}
 	var failed: Array = row["failedChecks"]
 	var controller := GameController.new()
-	var setup_ok := controller.setup(state, level_x, 0, true)
+	# La planète réelle du niveau X est sur la rangée centrale de la carte :
+	# `y` change la graine, le terrain et les parties latérales du boss.
+	var setup_ok := controller.setup(state, level_x, level_y, true)
 	row["load"] = setup_ok
 	if not setup_ok:
 		failed.append("chargement")
@@ -133,7 +137,8 @@ func _audit_level(level_x: int) -> Dictionary:
 	row["startOpen"] = not terrain.is_ground_cell(start_cell.x, start_cell.y)
 	row["lairOpen"] = not terrain.is_ground_cell(lair_cell.x, lair_cell.y)
 	row["corridorConnected"] = _path_open(terrain, start_cell, lair_cell)
-	row["configuration"] = int(controller.enemies.config.level_number) == level_x
+	row["configuration"] = int(controller.enemies.config.level_number) == level_x \
+		and int(controller.enemies.config.level_y) == level_y
 	var config := controller.enemies.config
 	row["presence"] = config.presence.duplicate()
 	row["waveCount"] = config.waves.size()

@@ -192,6 +192,7 @@ func set_preview_shift(value: float) -> void:
 		return
 	overlay.view_offset.x = -value * MapModel.X_STEP
 	overlay.call("_clamp_view")
+	overlay.set_preview_home()
 	overlay.queue_redraw()
 
 

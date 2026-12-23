@@ -51,6 +51,7 @@ func run() -> Dictionary:
 	_test_limits_and_edges()
 	_test_all_twenty_types()
 	_test_serialization_and_as3()
+	_test_validation_bounds()
 	_test_level_resource_isolation()
 	_test_orientation_rules()
 	_test_reproducibility()
@@ -611,6 +612,187 @@ func _test_serialization_and_as3() -> void:
 		crafted_as3)
 	_check("recharge reconstruite à l'import",
 		crafted_import.get_module("m1").stat("delay") == 90, crafted_as3)
+
+
+func _test_validation_bounds() -> void:
+	_start("validation des sauvegardes")
+	_check("crafted R/G/B négatif refusé",
+		catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"R": -1, "G": 3, "B": 4}) == null
+		and catalog.stats_for(50, 1, {"R": 2, "G": 3, "B": -1}).is_empty())
+	_check("crafted R/G/B couleur nulle refusée",
+		catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"R": 40, "G": 0, "B": 0}) == null
+		and catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"R": 1, "G": 1, "B": 0}) == null)
+	_check("crafted R/G/B total dépassé refusé",
+		catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"R": 39, "G": 1, "B": 1}) == null)
+	_check("crafted R/G/B borne 40 acceptée",
+		catalog.make_module(50, 38, "store", Vector2i(-1, -1), 0,
+			{"R": 38, "G": 1, "B": 1}) != null)
+	_check("crafted AS3 négatif refusé",
+		catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"damage": -1, "range": 120, "bulletsCount": 1, "HP": 10, "price": 4}) == null
+		and catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"damage": 2, "range": -5, "bulletsCount": 1, "HP": 10, "price": 4}) == null)
+	_check("crafted AS3 énorme refusé",
+		catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"damage": 999999, "range": 120, "bulletsCount": 1, "HP": 10, "price": 4}) == null
+		and catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"damage": 2, "range": 120, "bulletsCount": 1, "HP": 10, "price": 999999}) == null)
+	_check("crafted valeurs non entières ou types invalides refusés",
+		catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"damage": 2.5, "range": 120, "bulletsCount": 1, "HP": 10, "price": 4}) == null
+		and catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"damage": "2", "range": 120, "bulletsCount": 1, "HP": 10, "price": 4}) == null
+		and catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"R": 2, "G": 3, "B": 4, "extra": 1}) == null)
+	_check("crafted AS3 cohérent accepté",
+		catalog.make_module(50, 7, "store", Vector2i(-1, -1), 0,
+			{"damage": 3, "range": 170, "bulletsCount": 4, "HP": 23, "price": 36}) != null)
+	_check("crafted AS3 incohérent ou surpuissant refusé",
+		catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"damage": 41, "range": 1095, "bulletsCount": 40, "HP": 85,
+				"price": 160, "engineersUsed": 40}) == null
+		and catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"damage": 3, "range": 170, "bulletsCount": 4, "HP": 24, "price": 36}) == null
+		and catalog.make_module(50, 1, "store", Vector2i(-1, -1), 0,
+			{"damage": 3, "range": 170, "bulletsCount": 4, "price": 32}) == null)
+	_check("crafted AS3 partiel historique accepté",
+		catalog.make_module(50, 37, "store", Vector2i(-1, -1), 0,
+			{"damage": 1, "range": 1, "bulletsCount": 1}) != null)
+	var state := ShipState.create_default(catalog)
+	var before := state.to_json()
+	var bad_crafted: Dictionary = state.to_dict()
+	(bad_crafted["modules"] as Array).append({
+		"id": "bad-crafted", "type": 50, "level": 1, "location": "store",
+		"cell": [-1, -1], "rotation": 0,
+		"crafted": {"damage": -2, "range": 120, "bulletsCount": 1, "HP": 10, "price": 4},
+	})
+	_check("sauvegarde : crafted AS3 négatif refusé",
+		not state.from_dict(bad_crafted) and state.to_json() == before)
+	var bad_paid: Dictionary = state.to_dict()
+	((bad_paid["modules"] as Array)[0] as Dictionary)["paidPrice"] = 999999999
+	_check("sauvegarde : paidPrice énorme refusé",
+		not state.from_dict(bad_paid) and state.to_json() == before)
+	var bad_paid_negative: Dictionary = state.to_dict()
+	((bad_paid_negative["modules"] as Array)[0] as Dictionary)["paidPrice"] = -5
+	_check("sauvegarde : paidPrice négatif refusé",
+		not state.from_dict(bad_paid_negative) and state.to_json() == before)
+	var bad_paid_type: Dictionary = state.to_dict()
+	((bad_paid_type["modules"] as Array)[0] as Dictionary)["paidPrice"] = "5"
+	_check("sauvegarde : paidPrice non numérique refusé",
+		not state.from_dict(bad_paid_type) and state.to_json() == before)
+	var max_paid := catalog.max_price()
+	var paid_max: Dictionary = state.to_dict()
+	var first_paid_entry: Dictionary = (paid_max["modules"] as Array)[0]
+	var first_paid_id := str(first_paid_entry.get("id", ""))
+	first_paid_entry["paidPrice"] = max_paid
+	var paid_max_state := ShipState.new(catalog)
+	_check("sauvegarde : paidPrice borne catalogue acceptée",
+		max_paid > 0 and paid_max_state.from_dict(paid_max)
+		and paid_max_state.get_module(first_paid_id) != null
+		and paid_max_state.get_module(first_paid_id).paid_price == max_paid,
+		"max=%d" % max_paid)
+	var paid_too_high: Dictionary = state.to_dict()
+	((paid_too_high["modules"] as Array)[0] as Dictionary)["paidPrice"] = max_paid + 1
+	_check("sauvegarde : paidPrice au-delà du catalogue refusé",
+		not state.from_dict(paid_too_high) and state.to_json() == before)
+	var bad_configs: Dictionary = state.to_dict()
+	bad_configs["shipConfigs"] = [
+		{"name": "Invalide", "modules": [
+			{"id": "x1", "type_id": 999, "level": 1, "cell": [0, 0], "rotation": 0},
+			{"id": "x2", "type_id": 10, "level": 99, "cell": [0, 0], "rotation": 0},
+			{"id": "x3", "type_id": 50, "level": 1, "cell": [0, 0], "rotation": 0,
+				"crafted": {"damage": -1, "range": 120, "bulletsCount": 1, "HP": 10, "price": 4}},
+			{"id": 42, "type_id": 10, "level": 1, "cell": [0, 0], "rotation": 0},
+			{"id": "x4", "type_id": 10, "level": 1, "cell": [0.5, 0], "rotation": 0},
+			{"id": "x5", "type_id": 10, "level": 1, "cell": [0, 0], "rotation": 45},
+		]},
+		{"name": "Stats injectées", "modules": [
+			{"id": "absent", "type_id": 10, "level": 1, "cell": [3, 4], "rotation": 0,
+				"stats": {"damage": 99999, "HP": 99999, "price": 99999}, "crafted": {}},
+		]},
+	]
+	var sanitized_cfg := ShipState.new(catalog)
+	var cfg_loaded := sanitized_cfg.from_dict(bad_configs)
+	_check("configurations : entrées invalides écartées au chargement",
+		cfg_loaded and SHIP_CONFIGS.is_empty_slot(sanitized_cfg, 0)
+		and SHIP_CONFIGS.slot_module_count(sanitized_cfg, 1) == 1)
+	var injected_entry: Dictionary = ((sanitized_cfg.ship_configs[1] as Dictionary)["modules"] as Array)[0]
+	var expected_stats := catalog.stats_for(10, 1)
+	_check("configurations : statistiques recalculées depuis le catalogue",
+		int((injected_entry.get("stats", {}) as Dictionary).get("damage", -1))
+			== int(expected_stats.get("damage", -2))
+		and int((injected_entry.get("stats", {}) as Dictionary).get("HP", -1))
+			== int(expected_stats.get("HP", -2))
+		and (injected_entry.get("crafted", {}) as Dictionary).is_empty())
+	var cleaned_entries := SHIP_CONFIGS.entries_for_slot(sanitized_cfg, 1)
+	_check("configurations : entrées nettoyées utilisent le barème catalogue",
+		cleaned_entries.size() == 1
+		and int(((cleaned_entries[0] as Dictionary).get("stats", {}) as Dictionary)
+			.get("damage", -1)) == int(expected_stats.get("damage", -2)))
+	var config_state := ShipState.create_default(catalog)
+	SHIP_CONFIGS.save_slot(config_state, 0, "Base")
+	var config_modules: Array = (config_state.ship_configs[0] as Dictionary)["modules"]
+	(config_modules[0] as Dictionary)["level"] = 99
+	var before_level_load := config_state.to_json()
+	var level_load := SHIP_CONFIGS.apply_slot(config_state, 0)
+	_check("configurations : niveau hors catalogue refusé",
+		not bool(level_load.get("ok", true))
+		and str(level_load.get("code", "")) == "invalid_snapshot"
+		and config_state.to_json() == before_level_load, str(level_load))
+	config_modules[0] = {"id": "m50", "type_id": 50, "level": 1, "cell": [4, 2],
+		"rotation": 0, "stats": {},
+		"crafted": {"damage": -1, "range": 120, "bulletsCount": 1, "HP": 10, "price": 4}}
+	var before_crafted_load := config_state.to_json()
+	var crafted_load := SHIP_CONFIGS.apply_slot(config_state, 0)
+	_check("configurations : crafted invalide refusé",
+		not bool(crafted_load.get("ok", true))
+		and str(crafted_load.get("code", "")) == "invalid_snapshot"
+		and config_state.to_json() == before_crafted_load, str(crafted_load))
+	var crafted_config_state := ShipState.create_default(catalog)
+	var crafted_installed := crafted_config_state.add_module(50, 7, "ship",
+		Vector2i(5, 2), 0, {"R": 2, "G": 3, "B": 4})
+	var crafted_save := SHIP_CONFIGS.save_slot(crafted_config_state, 0, "Fabriqué")
+	var crafted_reloaded := ShipState.new(catalog)
+	var crafted_reloaded_ok := crafted_reloaded.from_dict(crafted_config_state.to_dict())
+	var found_crafted := false
+	var crafted_config_stats_ok := false
+	for raw_entry in (crafted_reloaded.ship_configs[0] as Dictionary).get("modules", []):
+		var config_entry: Dictionary = raw_entry
+		if int(config_entry.get("type_id", -1)) == 50:
+			found_crafted = true
+			var config_stats: Dictionary = config_entry.get("stats", {})
+			crafted_config_stats_ok = int(config_stats.get("HP", 0)) == 23 \
+				and int(config_stats.get("range", 0)) == 170 \
+				and int(config_stats.get("price", 0)) == 36
+	_check("configurations : module fabriqué valide relu et conservé",
+		crafted_installed != null and bool(crafted_save.get("ok", false))
+		and crafted_reloaded_ok and found_crafted and crafted_config_stats_ok)
+	var crafted_apply := SHIP_CONFIGS.apply_slot(crafted_reloaded, 0)
+	_check("configurations : module fabriqué valide rechargé",
+		bool(crafted_apply.get("ok", false))
+		and crafted_reloaded.get_ship_modules().size()
+			== crafted_config_state.get_ship_modules().size(), str(crafted_apply))
+	var keep := ShipState.create_default(catalog)
+	keep.crystals = 77
+	var keep_before := keep.to_json()
+	_check("import AS3 vide refusé sans mutation",
+		not keep.import_as3_ship("") and keep.to_json() == keep_before and keep.is_valid())
+	_check("import AS3 type inconnu refusé sans mutation",
+		not keep.import_as3_ship("999,1,3,2")
+		and keep.to_json() == keep_before and keep.is_valid())
+	_check("import AS3 fabriqué négatif refusé sans mutation",
+		not keep.import_as3_ship("50,1,-1,120,1,10,4,3,2")
+		and keep.to_json() == keep_before and keep.is_valid())
+	_check("import AS3 nombre invalide refusé sans mutation",
+		not keep.import_as3_ship("50,abc,2,120,1,10,4,3,2")
+		and keep.to_json() == keep_before and keep.is_valid())
+	_check("import AS3 incomplet refusé sans mutation",
+		not keep.import_as3_ship("50,1,2,120,1,10,4,3,2")
+		and keep.to_json() == keep_before and keep.is_valid())
 
 
 func _test_orientation_rules() -> void:

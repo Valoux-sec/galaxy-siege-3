@@ -46,7 +46,7 @@ docs/                         documentation et rapports de validation
 
 ### Écrans routés
 
-`loading` (vidéo de chargement), `language_select` (choix de langue au premier
+`loading` (écran de chargement, 2 s), `language_select` (choix de langue au premier
 lancement, avant l'accueil), `main_menu`, `hangar`, `map`, `shop`,
 `settings`, `game`, `trophies`, `winroom`, `craft`, `details`
 et `records`. `modules` est un laboratoire
@@ -114,11 +114,14 @@ agrandir les sources (surplus d'environ 1,05 à 1,11×). La composition 8×
 Les grands fonds fournis (accueil, hangar/portail Faille) sont rééchantillonnés
 en 3× par `tools/upscale_hd_backdrops.py` (Lanczos + accentuation légère) :
 `assets/sprites/hd/fonddujeu_hd.webp` (4128 × 2304) et
-`backgroundhangar_hd.webp` (4032 × 2268), plus larges que le 4K. Ils sont
+`backgroundhangar_hd.webp` (4032 × 2268), plus larges que le 4K. Les deux WebP
+sont régénérés le 23 décembre 2026 depuis les fonds courants
+`assets/sprites/fonddujeu.png` et `assets/sprites/backgroundhangar.png`
+(sources remplacées le 22 décembre 2026), puis réimportés par Godot. Ils sont
 choisis dès que le stage dépasse 1,5×, avec mipmaps générées par
 `App.load_mipmapped_texture()` ; la référence visuelle 820 × 480 garde les
-sources d'origine. La vidéo de chargement est transcodée en 1920 × 1080
-(Lanczos + accentuation) à partir de la copie 720p fournie ; la nébuleuse de
+sources d'origine. La vidéo de chargement a été retirée le 21 décembre 2026
+et n'est plus utilisée ; la nébuleuse de
 la fiche de planète garde les sources 4096 px sur bureau
 (`DetailsBackdrop.NEBULA_SOURCE_MAX`, 2048 px sur mobile) et n'en garde qu'une
 en cache (`NEBULA_CACHE_LIMIT = 1`). Le cache des fonds mipmappés (`App._mipmapped_cache`) est un LRU borné à deux entrées sur bureau : l'accueil et le hangar/Faille restent prêts pour les allers-retours, ce qui évite de recalculer 90 à 130 ms de mipmaps et d'envoi GPU à chaque retour ; sur mobile il garde une seule entrée pour borner la VRAM. Le fond de la winroom `BG_theend` (195) est ré-exporté en 5×
@@ -286,11 +289,14 @@ erreurs et boutons) restent identiques ; les captures `docs/renders/game/` et
 `docs/renders/responsive/*/game.png` sont régénérées.
 
 Les écrans boutique, atelier, records, trophées, winroom, carte et détails
-appliquent la même règle à leurs boutons et panneaux d'origine :
+appliquent la même règle à leurs boutons et panneaux d'origine.
 `tools/square_ui_corners.py` (PIL/numpy) remplit les coins arrondis ou
-chanfreinés des textures HD (`assets/sprites/hd`, `assets/sprites/hd_buttons`)
-par un joint en onglet depuis les bords, redessine le bouton lecture/flèche en
-carré jaune brillant et met à jour les manifestes (`sha256`, `outputSize`).
+chanfreinés des panneaux HD (`assets/sprites/hd`) par un joint en onglet
+depuis les bords et met à jour leur manifeste (`sha256`). Il ne traite plus les
+boutons : les 53 PNG de `assets/sprites/hd_buttons/` et leur manifeste sont
+générés par `tools/build_original_buttons.py` (23 décembre 2026), nés à coins
+vifs (panneaux sombres, bordure d'accent, icônes vectorielles, `origin:
+"original"`).
 Pour les panneaux à contour noir (`UI_descriptinPanel`, `GA_storagePanel`), le
 joint en onglet est masqué par le contour extérieur noir/gris érodé de 2 px :
 les barres du panneau de stock deviennent des rectangles à coins vifs, et le
@@ -395,9 +401,10 @@ code, les docs, l'icône, les planètes IA, les kits et les 141 sprites
 top-level sont propriété du projet (tous droits réservés). Les notices
 complètes sont dans `THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la
 racine. Le dépôt distant `Valoux-sec/galaxy-siege-3` est **public** : au
-22 décembre 2026 (après le lot tuiles/décors), `assets/` (1 193 fichiers,
-187,4 Mio) contient encore 876 fichiers hérités de Galaxy Siege 3 (463 PNG
-décompilés, 359 PNG HD, 53 PNG de boutons HD + manifeste) ; les 13 JSON `Data/`
+23 décembre 2026 (après le lot boutons HD), `assets/` (1 193 fichiers,
+185,4 Mio) contient encore 822 fichiers hérités de Galaxy Siege 3 (463 PNG
+décompilés, 359 PNG HD) ; les 53 PNG de boutons HD et leur manifeste sont des
+créations originales (`tools/build_original_buttons.py`) ; les 13 JSON `Data/`
 ont été reformulés dans le schéma projet (`reborn.*`, 0 dérivé listé) ; `apk-work/`,
 `apk2-work/`, `space-arena-assets/`, l'APK et les outils de dev ne sont plus
 suivis par Git (copies locales, `.gitignore`) mais restent dans l'historique.
@@ -408,7 +415,7 @@ Les 5 presets incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
 `styles.css` ; `python tools/check_export_hygiene.py` contrôle ces règles,
 classe la provenance (originaux / licence établie / hérités) et `--strict`
 échoue tant qu'il reste un héritage. Aucune version distribuable 100 % propre
-n'est prête : il faut remplacer les 875 PNG restants et réécrire l'historique
+n'est prête : il faut remplacer les 822 PNG restants et réécrire l'historique
 (voir `docs/COMMERCIAL_READINESS.md`).
 
 ## 2. Systèmes de jeu
@@ -614,9 +621,10 @@ n'est prête : il faut remplacer les 875 PNG restants et réécrire l'historique
   `docs/audit/levels.json` (`bossStageSpecs`) et compte la récompense effective
   `effectiveReward = récompense + bossRewardBonus` : avec le supplément
   tardif de 496 cristaux (niveaux 64 à 128), le total des récompenses de
-  niveau vaut 11 881 cristaux et le budget effectif **13 468** cristaux
-  (base 11 385 + supplément tardif 496 + bonus de boss 1 587, maximum 21
-  par niveau).
+  niveau vaut 11 883 cristaux et le budget effectif **13 473** cristaux
+  (base 11 387 + supplément tardif 496 + bonus de boss 1 590, maximum 21
+  par niveau), après rechargement des niveaux à leur rangée réelle `level_y`
+  (passe du 23 décembre 2026).
 - **Progression** : `ShipState`, `ProgressRules`, carte 128 niveaux, boutique,
   récompenses et trophées.
 - **Défi quotidien et configurations** : `scripts/progression/daily_challenge.gd`
@@ -665,8 +673,8 @@ n'est prête : il faut remplacer les 875 PNG restants et réécrire l'historique
   et 18 libellés EN/FR/RU (386 clés UI × 3 langues). Équilibrage :
   supplément tardif `+max(0, (niveau - 63) // 4)` dans
   `ProgressRules.level_reward` (niveaux 64 à 128, +496 cristaux ; total des
-  récompenses de niveau 11 881, budget effectif **13 468** = base 11 385 +
-  supplément tardif 496 + bonus de boss 1 587) ; paliers cosmétiques du
+  récompenses de niveau 11 883, budget effectif **13 473** = base 11 387 +
+  supplément tardif 496 + bonus de boss 1 590) ; paliers cosmétiques du
   vaisseau `[0, 0, 80, 140, 200, 270, 360, 470, 600, 750, 930]` soit
   **3 800** cristaux (28,2 % du budget effectif, contre 5 250 = 40,5 %) ;
   correction de `ProgressRules.roll_award` qui n'atteignait jamais les index
@@ -676,10 +684,10 @@ n'est prête : il faut remplacer les 875 PNG restants et réécrire l'historique
   cabines 1 à 3 hors achats en cristaux) ; le NUKE (55) passe aussi de
   `maxLevel` 2 à 3 dans `AWARDS` : son niveau 3 (prix 600), prévu par le
   catalogue mais auparavant inatteignable, devient récompensable et
-  achetable. Tests : `--verify-ship` 310,
-  `--verify-farm` 192, `--verify-progress` 371, `--verify-screens` 683,
+  achetable. Tests : `--verify-ship` 338,
+  `--verify-farm` 192, `--verify-progress` 373, `--verify-screens` 694,
   `--verify-crystal-return` 275, `--verify-reward-recovery` 71, total 15
-  suites **5 058** contrôles, 0 échec. Limites : pas de session jouée à la
+  suites **5 099** contrôles, 0 échec. Limites : pas de session jouée à la
   main ni de test Android réel.
 - **Équilibrage des niveaux (phase 4)** : `scripts/audit/balance_simulation.gd`
   (`--balance-sim`) simule les 128 niveaux avec les données réelles et quatre
@@ -694,22 +702,24 @@ n'est prête : il faut remplacer les 875 PNG restants et réécrire l'historique
   dans `docs/balance-matrix.{md,csv,json}` : indice
   `D = P50(pression) × sqrt(P50(temps de destruction) / 120 s)`, repérage des
   extrêmes (`D > 5,5`, fin de campagne `D < 0,20` au-delà du niveau 60),
-  groupes triples (`patternKey`, 6 groupes / 12 répétitions variées) et paires
-  résiduelles documentées (19).   `Data/levels.json > balance.overrides` porte
-  60 corrections reproductibles (47 niveaux difficiles, 3 niveaux faciles
-  tardifs, 12 variations, bornées [0,25 ; 4,0], plancher difficile ×0,30,
-  niveau 17 à ×0,30) ; `LevelManager` expose `balanceOverride`,
+  groupes triples (`patternKey`, 8 groupes / 18 répétitions variées) et paires
+  résiduelles documentées (14). Chaque niveau est chargé à sa rangée réelle
+  `level_y` (`MapModel.level_center_y`) dans l'audit et la simulation.
+  `Data/levels.json > balance.overrides` porte 62 corrections reproductibles
+  (45 niveaux difficiles, 3 niveaux faciles tardifs, 18 variations, bornées
+  [0,25 ; 4,0], plancher difficile ×0,30, niveau 17 à ×0,30) ;
+  `LevelManager` expose `balanceOverride`,
   `EnemyLevelConfig._apply_balance_scales` applique les bornes,
   `EnemySystem.spawn_alien` transmet les échelles à `EnemyAlien.setup_alien`
   (avant `_apply_role`) et `BossController.setup` met à l'échelle les PV des
   parties. La Faille et les configurations sans override restent à 1,0.
-  Résultat simulé (rejoué le 20 décembre 2026 après correction de « RÉSIST. ») :
-  D max 35,21 → 5,33 (D min/médiane/max 0,06/1,84/5,33), plus aucun niveau
-  au-dessus de 5,5, plus aucun niveau tardif sous 0,20, répétitions triples
-  variées. La formule `ShipStats.resistance` (et son miroir
+  Résultat simulé (rejoué le 23 décembre 2026 avec la rangée réelle `level_y`
+  et la correction de « RÉSIST. ») : D max 41,34 → 5,09 (D min/médiane/max
+  0,06/1,77/5,09), plus aucun niveau au-dessus de 5,5, plus aucun niveau tardif
+  sous 0,20, répétitions triples variées (14 paires résiduelles). La formule `ShipStats.resistance` (et son miroir
   `tools/balance_matrix.py`) ne compte plus les PV des boucliers
-  (`round(hull)` seul). Tests ciblés : `--verify-progress` 370 contrôles (+16)
-  et `--verify-enemies` 903 (+13), soit 15 suites **5 039** contrôles, 0 échec ;
+  (`round(hull)` seul). Tests ciblés : `--verify-progress` 373 contrôles
+  et `--verify-enemies` 903, soit 15 suites **5 099** contrôles, 0 échec ;
   audit 128/128 (2 048 contrôles). Limite : modèle analytique déterministe,
   validation manuelle non faite.
 - **Sauvegarde** : JSON `user://galaxy_siege_ship.json`, écriture atomique
@@ -761,8 +771,8 @@ n'est prête : il faut remplacer les 875 PNG restants et réécrire l'historique
   `fit_extended()` activent `oversampling_with_scale` sur chaque écran routé
   (glyphes et vecteurs rendus à l'échelle réelle). Le monde de la campagne et
   de la Faille suit l'échelle réelle du stage sans agrandissement, jusqu'en 4K
-  (`WORLD_RENDER_SCALE_CAP = 5.0`). Les fonds 3× et la vidéo 1080p remplacés
-  ci-dessus évitent les grands agrandissements flous.
+  (`WORLD_RENDER_SCALE_CAP = 5.0`). Les fonds 3× remplacés ci-dessus évitent
+  les grands agrandissements flous.
 - **Zones sûres Android du hangar** : en paysage, le fond et le décor restent
   plein écran ; le HUD, la grille et le vaisseau (l'overlay) sont placés par
   `StageLayout.fit_hangar()` dans la zone lue par
@@ -953,12 +963,12 @@ passent, 0 échec.
 
 | suite | contrôles |
 | --- | ---: |
-| `--verify-ship` | 310 |
+| `--verify-ship` | 338 |
 | `--verify-hangar-ui` | 456 |
 | `--verify-game` | 1189 |
 | `--verify-farm` | 192 |
-| `--verify-progress` | 371 |
-| `--verify-screens` | 683 |
+| `--verify-progress` | 373 |
+| `--verify-screens` | 694 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 59 |
 | `--verify-map-nav` | 123 |
@@ -968,7 +978,7 @@ passent, 0 échec.
 | `--verify-audio` | 130 |
 | `--verify-enemies` | 903 |
 | `--verify-generators` | 93 |
-| **Total** | **5 058** |
+| **Total** | **5 099** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**2 048** contrôles). Les rapports des suites sont écrits dans
@@ -1233,6 +1243,22 @@ exactement les captures du rapport : supprimer la référence d'une capture
 retirée. Versionner ensemble les captures, `baseline/` et le rapport. La
 Les rendus forcent la langue `default` sans la persister : les captures ne
 dépendent pas de `user://galaxy_siege_locale.json`.
+
+**Captures de contrôle des correctifs visuels.** Le harnais
+`tools/capture_control_fixes.tscn` produit sept PNG 820 × 480 et
+`docs/renders/control/capture-report.json` : bandeau de vague centré
+(`wave-banner.png`), historique des cristaux sous CLOSE
+(`records-history.png`), Faille sans jauge de carburant (`farm-hud-fr.png`),
+confirmation d'extraction FR et RU (`farm-extract-confirm-fr.png`,
+`farm-extract-confirm-ru.png`), carte finale au repos sans Annuler
+(`map-final.png`) et même carte déplacée avec Annuler (`map-panned.png`). Le
+rapport vérifie le centre réel du bandeau, l'écart CLOSE/solde, le carburant
+masqué en Faille, les textes FR/RU distincts et la visibilité des boutons de
+carte. Lancer sans `--headless` :
+
+```bash
+"$GODOT" --path . res://tools/capture_control_fixes.tscn
+```
 
 ### 4.3 Banc de performance de la Faille
 
@@ -1589,14 +1615,16 @@ sommet (hauteur, caméra, voie centrale).
   gouttière centrale, tandis que les cristaux racine de la colonne d'ajout
   (`root-anim:145/146/147`) restent dans `extra` à droite.
 - **Données et combat** : validation de sauvegarde renforcée (cristaux et
-  ingénieurs ≥0, niveaux bornés, `maxCompleted` recalculé, modules débloqués
+  ingénieurs ≥0, niveaux bornés, `maxCompleted` recalculé, modules fabriqués
+  et `paidPrice` bornés, configurations validées par le catalogue avec
+  statistiques recalculées, import AS3 transactionnel, modules débloqués
   filtrés catalogue/niveaux/dédoublonnés avec repli sur les modules de départ,
   conteneurs limités à -30/-20/0..43 avec liste `TYPE_ARRAY` exigée) ;
   `ShipStats.resistance = int(round(hull))` ne compte plus les PV des boucliers
   et `tools/balance_matrix.py` suit la même formule ; `docs/ship-parity.json`,
-  `Data/levels.json` (60 overrides, 47 difficiles, 3 faciles tardifs, 12
+  `Data/levels.json` (62 overrides, 45 difficiles, 3 faciles tardifs, 18
   variations, plancher ×0,30), `docs/balance-simulations.json` et
-  `docs/BALANCE-MATRIX.md` régénérés (D max 35,21 → 5,33) ; plafond
+  `docs/BALANCE-MATRIX.md` régénérés (D max 41,34 → 5,09) ; plafond
   `ENEMY_CAP = 130` documenté ; rendu du module lab N1–N20 complet ; cible du
   tutoriel hangar étape 1 sur le panneau STOCK ; ordre de dessin objectif →
   coque → ennemis → boss (espions et aliens moyens visibles au-dessus de la
@@ -1619,12 +1647,17 @@ sommet (hauteur, caméra, voie centrale).
   16 décembre 2026, placeholder `@@ROLE307@@` remplacé par 3 305,
   sous-compteurs F09/F10/F14/F17/F19/F20 alignés sur les rapports ;
   `tools/check_docs.py` et `tools/check_counters.py` OK ; 15 suites,
-  **5 058 contrôles**, 0 échec. Passe du 23 décembre 2026 : écritures
+  **5 099 contrôles**, 0 échec. Passe du 23 décembre 2026 : écritures
   atomiques `UxState`/`Localizer`/`Audio` via `App.write_text_atomic` et pause
   audio sur `APPLICATION_PAUSED`/`RESUMED`, couvertes par `--verify-screens`
-  (683) et `--verify-audio` (130) ; retrait du code vidéo mort de l'écran de
+  (694) et `--verify-audio` (130) ; retrait du code vidéo mort de l'écran de
   chargement, `App.VERSION` alignée sur `0.10.0` et `tools/apktool.jar` sorti
   du suivi Git ; README, alignement documentaire et workflow GitHub Actions.
+  Durcissement du 23 décembre 2026 : routeur transactionnel, validation des
+  modules fabriqués, des prix payés et des configurations, `maxCompleted`
+  recalculé, import AS3 transactionnel et drapeaux CLI de développement
+  refusés hors build debug (28 contrôles `--verify-ship`, 2
+  `--verify-progress`, 11 `--verify-screens`).
 
 ## 5. Exports
 
@@ -1773,7 +1806,7 @@ le template Android. Ces fichiers sont locaux et ignorés par Git.
 L'APK présent contient encore les scripts de test du 1er décembre ; son
 contenu statique (804 `.ctex`, `assets/Data/levels.json` embarqué de 3813 o,
 SHA-256 `2f6faaaac12ac033c82a07a7c8201e97b83fbbcd47b2a8c71e8fe366c6bdec52`,
-différent de la source courante `94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470`)
+différent de la source courante : 13 160 o, SHA-256 `8515f5b2ec70dcc21fe6feb2a1e7f66652cc304e401c70e7e3775644be0f82f8`)
 documente cet artefact historique, pas un nouvel export.
 
 Les contrôles statiques et les limites sont détaillés dans

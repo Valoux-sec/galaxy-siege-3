@@ -67,7 +67,8 @@ static func draw(overlay: Control, model: Dictionary, state: ShipState,
 		center_offset: Vector2 = Vector2.ZERO,
 		stage_size: Vector2 = Vector2(App.STAGE_SIZE),
 		button_rects: Dictionary = {},
-		focus_button: String = "") -> void:
+		focus_button: String = "",
+		button_visibility_data: Dictionary = {}) -> void:
 	## Point d'entrée unique appelé par `MapOverlay._draw()`.
 	_draw_background(overlay, view_offset, center_offset, stage_size, pulse_time)
 	_draw_decorations(overlay, model, view_offset, center_offset, stage_size)
@@ -76,7 +77,7 @@ static func draw(overlay: Control, model: Dictionary, state: ShipState,
 	_draw_focus(overlay, selected_node_data, view_offset, center_offset, pulse_time)
 	_draw_description(overlay, described_node_data)
 	_draw_buttons(overlay, state, view_offset, mouse_position, mouse_inside,
-		selected_node_data, button_rects, focus_button)
+		selected_node_data, button_rects, focus_button, button_visibility_data)
 
 
 static func background_level_at(view_offset: Vector2, center_offset: Vector2,
@@ -388,7 +389,7 @@ static func _draw_nodes(overlay: Control, model: Dictionary, view_offset: Vector
 					GEOMETRY.SHIP_ROTATION)
 
 
-static func _draw_texture_centered(overlay: Control, _fallback: Texture2D,
+static func _draw_texture_centered(overlay, _fallback: Texture2D,
 		texture: Texture2D, at: Vector2, scale_value: float, tint: Color,
 		rotation: float = 0.0) -> void:
 	if texture == null:
@@ -446,14 +447,15 @@ static func _draw_description(overlay: Control, node: Dictionary) -> void:
 		GEOMETRY.DESC_PLACE_COLOR)
 
 
-static func _draw_buttons(overlay: Control, state: ShipState, view_offset: Vector2,
+static func _draw_buttons(overlay, state: ShipState, _view_offset: Vector2,
 		mouse_position: Vector2, mouse_inside: bool,
-		selected_node_data: Dictionary, button_rects: Dictionary = {},
-		focus_button: String = "") -> void:
+		_selected_node_data: Dictionary, button_rects: Dictionary = {},
+		focus_button: String = "", button_visibility_data: Dictionary = {}) -> void:
 	if state == null:
 		return
-	# La sélection peut avoir quitté la fenêtre : les boutons suivent l'overlay.
-	var buttons := button_visibility(state, view_offset, selected_node_data)
+	# La visibilité vient de l'overlay : une seule règle pour le dessin et les
+	# clics (déplacement en cours, retour au point de départ, niveau terminé).
+	var buttons := button_visibility_data
 	for name in ["ok", "info", "cancel"]:
 		var texture_id := GEOMETRY.CANCEL_TEXTURE
 		if name == "ok":
@@ -462,25 +464,11 @@ static func _draw_buttons(overlay: Control, state: ShipState, view_offset: Vecto
 			texture_id = GEOMETRY.INFO_TEXTURE
 		var rect: Rect2 = button_rects.get(name, GEOMETRY.rect_for(name))
 		_draw_button(overlay, rect, texture_id,
-			bool(buttons[name]), mouse_position, mouse_inside,
+			bool(buttons.get(name, false)), mouse_position, mouse_inside,
 			focus_button == str(name))
 
 
-static func button_visibility(state: ShipState, view_offset: Vector2,
-		selected_node_data: Dictionary) -> Dictionary:
-	## Même règle que `MapOverlay.button_visibility()`, exposée pour les tests.
-	if state == null:
-		return {"ok": false, "info": false, "cancel": false}
-	var node := selected_node_data
-	var at_start := absf(view_offset.x + GEOMETRY.SCREEN_CENTER_X) <= 1.0
-	return {
-		"ok": not node.is_empty() and bool(node["available"]),
-		"info": not node.is_empty() and not bool(node["completed"]),
-		"cancel": not at_start,
-	}
-
-
-static func _draw_button(overlay: Control, rect: Rect2, texture_id: int,
+static func _draw_button(overlay, rect: Rect2, texture_id: int,
 		visible_button: bool, mouse_position: Vector2, mouse_inside: bool,
 		focused: bool = false) -> void:
 	if not visible_button:

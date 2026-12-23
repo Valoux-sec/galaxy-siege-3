@@ -24,35 +24,13 @@ static func _valid_slot(slot: int) -> bool:
 	return slot >= 0 and slot < SLOT_COUNT
 
 
-static func _clean_module(raw: Variant) -> Dictionary:
-	if typeof(raw) != TYPE_DICTIONARY:
-		return {}
-	var entry := raw as Dictionary
-	var raw_cell: Variant = entry.get("cell", [])
-	if typeof(raw_cell) != TYPE_ARRAY or (raw_cell as Array).size() < 2:
-		return {}
-	var cell := raw_cell as Array
-	var type_id := int(entry.get("type_id", entry.get("type", -1)))
-	var id := str(entry.get("id", ""))
-	if id.is_empty() or type_id < 0:
-		return {}
-	var stats_value: Variant = entry.get("stats", {})
-	var crafted_value: Variant = entry.get("crafted", {})
-	return {
-		"id": id,
-		"type_id": type_id,
-		"level": maxi(1, int(entry.get("level", 1))),
-		"cell": [int(cell[0]), int(cell[1])],
-		"rotation": int(entry.get("rotation", 0)),
-		"stats": (stats_value as Dictionary).duplicate(true) \
-			if typeof(stats_value) == TYPE_DICTIONARY else {},
-		"crafted": (crafted_value as Dictionary).duplicate(true) \
-			if typeof(crafted_value) == TYPE_DICTIONARY else {},
-		"alive": true,
-	}
+static func _clean_module(raw: Variant, catalog: ModuleCatalog) -> Dictionary:
+	## Délègue à la validation unique du catalogue : identifiant, type et niveau,
+	## cellule et rotation bornées, `crafted` assaini et statistiques recalculées.
+	return ModuleCatalog.clean_config_entry(raw, catalog)
 
 
-static func normalize_slots(raw: Variant) -> Array:
+static func normalize_slots(raw: Variant, catalog: ModuleCatalog) -> Array:
 	## Assainit trois emplacements relus d'une sauvegarde sans jamais bloquer le
 	## profil : les entrées invalides sont ignorées et les cases restent bornées.
 	var slots := empty_slots()
@@ -69,7 +47,7 @@ static func normalize_slots(raw: Variant) -> Array:
 			continue
 		var modules: Array = []
 		for raw_module in raw_modules:
-			var cleaned := _clean_module(raw_module)
+			var cleaned := _clean_module(raw_module, catalog)
 			if cleaned.is_empty():
 				continue
 			var cell: Array = cleaned["cell"]
@@ -163,7 +141,7 @@ static func save_slot(state: ShipState, slot: int, config_name: String = "") -> 
 	var captured := snapshot(state)
 	if captured.is_empty():
 		return {"ok": false, "code": "invalid", "slot": slot}
-	var slots := normalize_slots(state.ship_configs)
+	var slots := normalize_slots(state.ship_configs, state.catalog)
 	var chosen := config_name.strip_edges()
 	if chosen.length() > 40:
 		chosen = chosen.substr(0, 40)
@@ -185,7 +163,7 @@ static func entries_for_slot(state: ShipState, slot: int) -> Array:
 		return result
 	var value: Dictionary = state.ship_configs[slot]
 	for raw in value.get("modules", []):
-		var cleaned := _clean_module(raw)
+		var cleaned := _clean_module(raw, state.catalog)
 		if cleaned.is_empty():
 			continue
 		var cell: Array = cleaned["cell"]
@@ -294,7 +272,7 @@ static func apply_slot(state: ShipState, slot: int) -> Dictionary:
 		stored.rotation = 0
 	var placed: Dictionary = {}
 	for raw_module in snapshot_modules:
-		var cleaned := _clean_module(raw_module)
+		var cleaned := _clean_module(raw_module, candidate.catalog)
 		if cleaned.is_empty():
 			return {"ok": false, "code": "invalid_snapshot", "slot": slot}
 		var module_id := str(cleaned["id"])

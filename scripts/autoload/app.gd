@@ -98,10 +98,15 @@ var details := false
 var records := false
 var verify_screens := false
 var verify_ui_geometry := false
+## Premier drapeau de développement refusé hors build debug (vide sinon).
+var development_flag_refused := ""
 
 
 func _ready() -> void:
 	_parse_args(OS.get_cmdline_user_args())
+	if not development_flag_refused.is_empty():
+		get_tree().quit(1)
+		return
 	if not test_mode:
 		_migrate_legacy_user_data()
 	_apply_saved_fps_cap()
@@ -182,7 +187,38 @@ func _apply_saved_fps_cap() -> void:
 	Engine.max_fps = 30 if int((accessibility as Dictionary).get("fpsCap", 60)) == 30 else 60
 
 
+static func is_development_flag(arg: String) -> bool:
+	## Drapeaux de test, rendu, capture, audit, laboratoires et bancs : réservés
+	## aux builds de développement (les scripts associés sont exclus en release).
+	if arg.begins_with("--verify-") or arg.begins_with("--render-") \
+			or arg.begins_with("--capture-") or arg.begins_with("--bench-"):
+		return true
+	if arg.begins_with("--report-dir=") \
+			or arg.begins_with("--game-compare-threshold="):
+		return true
+	return arg in ["--audit-levels", "--balance-sim", "--generator-lab",
+		"--module-lab", "--fill-width", "--no-game-compare",
+		"--hangar-demo", "--game-demo"]
+
+
+static func development_flag_message(arg: String, debug_build: bool) -> String:
+	if debug_build or not is_development_flag(arg):
+		return ""
+	return "[App] option de développement refusée dans cette version release : %s" % arg
+
+
 func _parse_args(args: PackedStringArray) -> void:
+	_parse_args_for_build(args, OS.is_debug_build())
+
+
+func _parse_args_for_build(args: PackedStringArray, debug_build: bool) -> void:
+	development_flag_refused = ""
+	for arg in args:
+		var refusal := development_flag_message(arg, debug_build)
+		if not refusal.is_empty():
+			development_flag_refused = arg
+			printerr(refusal)
+			return
 	var env_report_dir := OS.get_environment("GS3_REPORT_DIR").strip_edges()
 	if not env_report_dir.is_empty():
 		report_dir = env_report_dir

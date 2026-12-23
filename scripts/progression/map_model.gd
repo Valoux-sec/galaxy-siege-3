@@ -51,10 +51,7 @@ static func build(state) -> Dictionary:
 	
 	# Générer tous les nœuds (128 niveaux × 5 lignes = 640 positions)
 	for level_x in range(TOTAL_LEVELS):
-		var rng_col := AS3Random.new(level_x * 17 + 266226)
-		var center_row := (rng_col.hash(level_x) * 3) % 5 - 2
-		if level_x == 0:
-			center_row = 0
+		var center_row := level_center_y(level_x)
 		
 		for level_y in range(-VISIBLE_ROWS, VISIBLE_ROWS + 1):
 			var result := _build_cell(state, level_x, level_y, level_x, center_row)
@@ -107,6 +104,15 @@ static func is_way_present(first: Dictionary, second: Dictionary) -> bool:
 
 static func node_key(level_x: int, level_y: int) -> String:
 	return "%d:%d" % [level_x, level_y]
+
+
+static func level_center_y(level_x: int) -> int:
+	## Rangée de la planète réelle du niveau X (`Data/levels.json > yBand`).
+	## Les autres rangées de la colonne sont des leurres ou des décors.
+	if level_x <= 0:
+		return 0
+	var rng_col := AS3Random.new(level_x * 17 + 266226)
+	return (rng_col.hash(level_x) * 3) % 5 - 2
 
 
 static func level_seed(level_x: int, level_y: int) -> int:

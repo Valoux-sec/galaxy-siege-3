@@ -4,7 +4,7 @@ Reconstruction jouable sous Godot 4.7.2 du jeu d'arcade spatial Galaxy Siege 3 :
 hangar de modules, 128 niveaux, boutique, atelier, Faille sans fin, boss à
 paliers, interface EN/FR/RU et sauvegardes versionnées.
 
-> **Usage privé uniquement.** Le dépôt contient encore 876 fichiers graphiques
+> **Usage privé uniquement.** Le dépôt contient encore 822 fichiers graphiques
 > hérités de Galaxy Siege 3 (MyPlayYard) et le nom « Galaxy Siege: Reborn »
 > reprend la marque « Galaxy Siege ». Aucun build n'est distributable
 > publiquement sans autorisation écrite ou remplacement complet des ressources.
@@ -15,7 +15,7 @@ paliers, interface EN/FR/RU et sauvegardes versionnées.
 
 - Version : `0.10.0` ; moteur Godot `4.7.2.stable` (GL Compatibility).
 - Plateformes : Windows et Android (presets dans `export_presets.cfg`).
-- Validation : 15 suites headless, **5 058 contrôles, 0 échec** au 23 décembre
+- Validation : 15 suites headless, **5 099 contrôles, 0 échec** au 23 décembre
   2026 sous Windows (`bash tools/verify_all.sh`) ; audit des 128 niveaux
   128/128 (2 048 contrôles) ; comparaison visuelle 11/11.
 - Limites : aucun test sur appareil Android réel, aucune session humaine
@@ -111,5 +111,5 @@ ni modifiés.
 
 Le code et la documentation sont propriété du projet (`LICENSE`). Audio :
 CC0 1.0 (Kenney, OpenGameArt) ; police Days One : OFL 1.1 ; VFX : CC0 1.0
-(CodeManu). Les 876 fichiers hérités restent sous droits de MyPlayYard et se
+(CodeManu). Les 822 fichiers hérités restent sous droits de MyPlayYard et se
 limitent à un usage privé (voir `THIRD_PARTY_NOTICES.md`).

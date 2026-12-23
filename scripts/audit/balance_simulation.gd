@@ -96,7 +96,10 @@ func run() -> Dictionary:
 	var levels: Array = []
 	var cumulative := STARTER_CREDITS
 	for level_x in range(LEVEL_COUNT):
-		var level_data := level_manager.load_level(level_x, 0)
+		# Chaque niveau X n'existe qu'à la rangée centrale de sa colonne de
+		# carte (`yBand`) : charger y = 0 fausse graine, terrain et boss.
+		var level_y := MapModel.level_center_y(level_x)
+		var level_data := level_manager.load_level(level_x, level_y)
 		if level_data.is_empty():
 			return _failure("niveau %d illisible" % level_x)
 		var config := EnemyLevelConfig.new()
@@ -104,7 +107,7 @@ func run() -> Dictionary:
 			return _failure("configuration ennemie du niveau %d : %s" % [level_x, config.error])
 		var reward := int(level_data.get("rewardCrystals", 0)) \
 			+ int((config.boss as Dictionary).get("rewardBonus", 0))
-		levels.append(_simulate_level(level_x, level_data, config, cumulative))
+		levels.append(_simulate_level(level_x, level_y, level_data, config, cumulative))
 		cumulative += reward
 	var strategies: Array = []
 	for strategy in STRATEGIES:
@@ -154,7 +157,7 @@ func _failure(message: String) -> Dictionary:
 	return {"ok": false, "version": App.VERSION, "errors": errors, "levels": []}
 
 
-func _simulate_level(level_x: int, level_data: Dictionary, config: EnemyLevelConfig, budget_before: int) -> Dictionary:
+func _simulate_level(level_x: int, level_y: int, level_data: Dictionary, config: EnemyLevelConfig, budget_before: int) -> Dictionary:
 	var presence: Dictionary = config.presence
 	var settings: Dictionary = config.settings
 	var waves: Array = []
@@ -281,6 +284,7 @@ func _simulate_level(level_x: int, level_data: Dictionary, config: EnemyLevelCon
 	]
 	return {
 		"level": level_x,
+		"y": level_y,
 		"number": level_x + 1,
 		"seed": int(level_data.get("seed", 0)),
 		"waveCount": config.waves.size(),

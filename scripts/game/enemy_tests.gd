@@ -80,13 +80,14 @@ func _state() -> ShipState:
 	return ShipState.create_default(catalog)
 
 
-func _controller(level_x: int = 0, state: ShipState = null) -> GameController:
+func _controller(level_x: int = 0, state: ShipState = null,
+		level_y: int = 0) -> GameController:
 	var controller := GameController.new()
 	var used_state := state if state != null else _state()
 	# Cette suite mesure le combat et les boss : les environnements de niveau
 	# (astéroïdes, turbulence, gravité) sont testés dans --verify-game.
 	controller.environments_enabled = false
-	controller.setup(used_state, level_x, 0, true)
+	controller.setup(used_state, level_x, level_y, true)
 	_controllers.append(controller)
 	return controller
 
@@ -2994,6 +2995,9 @@ func _simulation_runtime_matches(report: Dictionary, level_x: int,
 	if int(row.get("level", -1)) != level_x:
 		return false
 	var config: EnemyLevelConfig = controller.enemies.config
+	if config.level_number != level_x \
+			or config.level_y != int(row.get("y", 0)):
+		return false
 	var scales: Dictionary = row.get("balanceScales", {})
 	if absf(float(scales.get("enemyHp", -1.0)) - config.enemy_hp_scale) > 0.001 \
 			or absf(float(scales.get("enemyDamage", -1.0)) - config.enemy_damage_scale) > 0.001 \
@@ -3080,7 +3084,8 @@ func _test_balance_scales() -> void:
 	var levels := LevelManager.new()
 	var bad := 0
 	for level_x in sampled:
-		var data := levels.load_level(level_x, 0)
+		var level_y := MapModel.level_center_y(level_x)
+		var data := levels.load_level(level_x, level_y)
 		var config := EnemyLevelConfig.new()
 		if not config.configure(data, db):
 			bad += 1
@@ -3136,7 +3141,7 @@ func _test_balance_scales() -> void:
 		and is_equal_approx(farm.enemy_hp_scale, 1.0)
 		and is_equal_approx(farm.enemy_damage_scale, 1.0)
 		and is_equal_approx(farm.boss_hp_scale, 1.0))
-	var c17 := _controller(16)
+	var c17 := _controller(16, null, MapModel.level_center_y(16))
 	_check("contrôleur 17 : config 0.30 et simulation exacte",
 		is_equal_approx(c17.enemies.config.enemy_hp_scale, 0.30)
 		and is_equal_approx(c17.enemies.config.enemy_damage_scale, 0.30)
@@ -3171,19 +3176,26 @@ func _test_balance_scales() -> void:
 		from_boss17 != null
 		and from_boss17.hp == maxi(1, int(ceil(float(int(small17_settings.get("hp", 1))) * 0.30)))
 		and from_boss17.damage == maxi(1, int(ceil(float(int(small17_settings.get("damage", 1))) * 0.30))))
-	var c128 := _controller(127)
-	var settings128 := c128.enemies.config.settings_for("middle").duplicate(true)
-	var base_hp128 := int(settings128.get("hp", 1))
-	var base_dmg128 := int(settings128.get("damage", 1))
-	var alien128 := c128.enemies.spawn_alien(db.get_profile("alien_middle"),
-		settings128, c128.ship.position + Vector2(120, 0))
-	_check("alien niveau 128 : PV x1.15 et dégâts x4",
-		alien128 != null
-		and alien128.hp == maxi(1, int(ceil(float(base_hp128) * 1.15)))
-		and alien128.damage == maxi(1, int(ceil(float(base_dmg128) * 4.0))),
-		"PV %d/%d dégâts %d/%d" % [
-			alien128.hp if alien128 != null else -1, base_hp128,
-			alien128.damage if alien128 != null else -1, base_dmg128])
+	var c127 := _controller(126, null, MapModel.level_center_y(126))
+	var settings127 := c127.enemies.config.settings_for("middle").duplicate(true)
+	var base_hp127 := int(settings127.get("hp", 1))
+	var base_dmg127 := int(settings127.get("damage", 1))
+	var scale_hp127 := c127.enemies.config.enemy_hp_scale
+	var scale_dmg127 := c127.enemies.config.enemy_damage_scale
+	var scale_boss127 := c127.enemies.config.boss_hp_scale
+	var alien127 := c127.enemies.spawn_alien(db.get_profile("alien_middle"),
+		settings127, c127.ship.position + Vector2(120, 0))
+	_check("alien niveau 127 : override facile (1.15 / 3.047 / 1.15)",
+		alien127 != null
+		and is_equal_approx(scale_hp127, 1.15)
+		and is_equal_approx(scale_dmg127, 3.047)
+		and is_equal_approx(scale_boss127, 1.15)
+		and alien127.hp == maxi(1, int(ceil(float(base_hp127) * scale_hp127)))
+		and alien127.damage == maxi(1, int(ceil(float(base_dmg127) * scale_dmg127))),
+		"échelles %s/%s/%s PV %d/%d dégâts %d/%d" % [
+			str(scale_hp127), str(scale_dmg127), str(scale_boss127),
+			alien127.hp if alien127 != null else -1, base_hp127,
+			alien127.damage if alien127 != null else -1, base_dmg127])
 	var tank_profile := db.get_profile("alien_tank")
 	var tank_settings := {
 		"size": 1, "hp": 20, "damage": 10, "wavePower": 0.1,
@@ -3217,20 +3229,20 @@ func _test_balance_scales() -> void:
 				boss17_ok = false
 				break
 	_check("parties du boss niveau 17 : PV x0.30", boss17_ok)
-	var boss128_plan: Array = c128.enemies.boss.plan.get("parts", [])
-	var boss128_ok := not boss128_plan.is_empty() \
-		and c128.enemies.boss.parts.size() == boss128_plan.size()
-	if boss128_ok:
-		for index in range(boss128_plan.size()):
-			var entry: Dictionary = boss128_plan[index]
-			var part := c128.enemies.boss.parts[index] as BossPart
-			var expected := maxi(1, int(ceil(float(int(entry.get("hp", 1))) * 1.15)))
+	var boss127_plan: Array = c127.enemies.boss.plan.get("parts", [])
+	var boss127_ok := not boss127_plan.is_empty() \
+		and c127.enemies.boss.parts.size() == boss127_plan.size()
+	if boss127_ok:
+		for index in range(boss127_plan.size()):
+			var entry: Dictionary = boss127_plan[index]
+			var part := c127.enemies.boss.parts[index] as BossPart
+			var expected := maxi(1, int(ceil(float(int(entry.get("hp", 1))) * scale_boss127)))
 			if part == null or part.max_hp != expected or part.hp != expected:
-				boss128_ok = false
+				boss127_ok = false
 				break
-	_check("parties du boss niveau 128 : PV x1.15 et simulation exacte",
-		boss128_ok and _simulation_runtime_matches(simulation_report, 127, c128))
-	var c3 := _controller(2)
+	_check("parties du boss niveau 127 : override facile et simulation exacte",
+		boss127_ok and _simulation_runtime_matches(simulation_report, 126, c127))
+	var c3 := _controller(2, null, MapModel.level_center_y(2))
 	var boss3_plan: Array = c3.enemies.boss.plan.get("parts", [])
 	var boss3_ok := not boss3_plan.is_empty() \
 		and c3.enemies.boss.parts.size() == boss3_plan.size()

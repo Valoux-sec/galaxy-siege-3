@@ -256,7 +256,7 @@ func _test_balance_overrides() -> void:
 	var overrides_variant: Variant = balance.get("overrides", {})
 	var overrides: Dictionary = overrides_variant if typeof(overrides_variant) == TYPE_DICTIONARY else {}
 	_check("section balance version 1", int(balance.get("version", 0)) == 1)
-	_check("60 corrections ciblées", overrides.size() == 60, str(overrides.size()))
+	_check("62 corrections ciblées", overrides.size() == 62, str(overrides.size()))
 	var hard_count := 0
 	var easy_count := 0
 	var variation_count := 0
@@ -305,9 +305,9 @@ func _test_balance_overrides() -> void:
 		if not is_hard and not is_easy and not is_variation:
 			invalid += 1
 	_check("overrides valides et bornés", invalid == 0, "invalides : %d" % invalid)
-	_check("47 niveaux difficiles corrigés", hard_count == 47, str(hard_count))
+	_check("45 niveaux difficiles corrigés", hard_count == 45, str(hard_count))
 	_check("3 niveaux tardifs faciles corrigés", easy_count == 3, str(easy_count))
-	_check("12 variations de répétitions", variation_count == 12, str(variation_count))
+	_check("18 variations de répétitions", variation_count == 18, str(variation_count))
 	var n17 := manager.load_level(16, 0)
 	var o17: Dictionary = n17.get("balanceOverride", {})
 	_check("niveau 17 : override exposé",
@@ -315,20 +315,21 @@ func _test_balance_overrides() -> void:
 		and absf(float(o17.get("enemyDamageScale", 0.0)) - 0.30) < 0.001
 		and absf(float(o17.get("bossHpScale", 0.0)) - 0.30) < 0.001
 		and "difficile" in (o17.get("tags", []) as Array), str(o17))
-	var n128 := manager.load_level(127, 0)
-	var o128: Dictionary = n128.get("balanceOverride", {})
-	_check("niveau 128 : override facile",
-		absf(float(o128.get("enemyHpScale", 0.0)) - 1.15) < 0.001
-		and absf(float(o128.get("enemyDamageScale", 0.0)) - 4.0) < 0.001
-		and "facile" in (o128.get("tags", []) as Array), str(o128))
-	var n121 := manager.load_level(120, 0)
-	var o121: Dictionary = n121.get("balanceOverride", {})
-	_check("niveau 121 : variation de répétition",
-		"variation" in (o121.get("tags", []) as Array)
-		and not "facile" in (o121.get("tags", []) as Array)
-		and absf(float(o121.get("enemyHpScale", 0.0)) - 0.94) < 0.001
-		and absf(float(o121.get("enemyDamageScale", 0.0)) - 1.08) < 0.001
-		and absf(float(o121.get("bossHpScale", 0.0)) - 0.94) < 0.001, str(o121))
+	var n127 := manager.load_level(126, 0)
+	var o127: Dictionary = n127.get("balanceOverride", {})
+	_check("niveau 127 : override facile",
+		absf(float(o127.get("enemyHpScale", 0.0)) - 1.15) < 0.001
+		and absf(float(o127.get("enemyDamageScale", 0.0)) - 3.047) < 0.001
+		and absf(float(o127.get("bossHpScale", 0.0)) - 1.15) < 0.001
+		and "facile" in (o127.get("tags", []) as Array), str(o127))
+	var n120 := manager.load_level(119, 0)
+	var o120: Dictionary = n120.get("balanceOverride", {})
+	_check("niveau 120 : variation de répétition",
+		"variation" in (o120.get("tags", []) as Array)
+		and not "facile" in (o120.get("tags", []) as Array)
+		and absf(float(o120.get("enemyHpScale", 0.0)) - 0.94) < 0.001
+		and absf(float(o120.get("enemyDamageScale", 0.0)) - 1.08) < 0.001
+		and absf(float(o120.get("bossHpScale", 0.0)) - 0.94) < 0.001, str(o120))
 	var n0 := manager.load_level(0, 0)
 	_check("niveau 1 sans override",
 		(n0.get("balanceOverride", {}) as Dictionary).is_empty())
@@ -2191,6 +2192,28 @@ func _test_save_validation() -> void:
 	_check("coordonnées invalides refusées", not state.from_dict(bad_cell))
 	_check("profil toujours intact après coordonnées invalides",
 		state.is_valid() and state.modules.size() == 5)
+	var completed := _state()
+	completed.complete_level(2, 0)
+	completed.complete_level(5, -1)
+	var forged: Dictionary = completed.to_dict()
+	forged["maxCompleted"] = 127
+	forged["maxCompletedLevelNum"] = 127
+	var forged_state := ShipState.new(catalog)
+	_check("maxCompleted forgé ignoré au chargement",
+		forged_state.from_dict(forged) and forged_state.max_completed_level == 5
+		and forged_state.is_level_completed(5, -1)
+		and not forged_state.is_level_completed(6, -1),
+		"max=%d" % forged_state.max_completed_level)
+	var fake_only: Dictionary = _state().to_dict()
+	fake_only["maxCompleted"] = 127
+	fake_only["maxCompletedLevelNum"] = 127
+	fake_only["completed"] = {"x": -1, "y": 0}
+	fake_only["levels"] = {}
+	var fake_state := ShipState.new(catalog)
+	_check("maxCompleted seul ne débloque aucun niveau",
+		fake_state.from_dict(fake_only) and fake_state.max_completed_level == 0
+		and not fake_state.is_level_completed(0, 0),
+		"max=%d" % fake_state.max_completed_level)
 	_remove_test_save()
 	_end()
 

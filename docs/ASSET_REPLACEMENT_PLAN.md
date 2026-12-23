@@ -1,7 +1,7 @@
 # Galaxy Siege: Reborn — Plan de remplacement des assets commerciaux
 
-Date : 21 décembre 2026. Mise à jour : 22 décembre 2026. Complément de `ASSET_LICENSE_AUDIT.md`.
-Objectif : remplacer les ressources héritées de `assets/` (sprites, police bitmap) par des créations originales ou sous licence établie, sans casser le jeu. État au 22 décembre 2026 : sur 1 193 fichiers dans `assets/`, il reste 876 fichiers hérités de GS3 (463 PNG décompilés, 359 PNG HD, 53 PNG de boutons HD + `hd_buttons/manifest.json`) ; 244 fichiers sont originaux et 73 sous licence établie. Les 13 JSON `Data/` ont été reformulés dans le schéma projet (`reborn.*`) et ne sont plus listés comme dérivés.
+Date : 21 décembre 2026. Mise à jour : 22 décembre 2026, 23 décembre 2026 (boutons HD). Complément de `ASSET_LICENSE_AUDIT.md`.
+Objectif : remplacer les ressources héritées de `assets/` (sprites, police bitmap) par des créations originales ou sous licence établie, sans casser le jeu. État au 23 décembre 2026 : sur 1 193 fichiers dans `assets/`, il reste 822 fichiers hérités de GS3 (463 PNG décompilés, 359 PNG HD) ; 298 fichiers sont originaux (dont les 53 PNG de boutons HD et leur manifeste, remplacés le 23 décembre 2026 par `tools/build_original_buttons.py`) et 73 sous licence établie. Les 13 JSON `Data/` ont été reformulés dans le schéma projet (`reborn.*`) et ne sont plus listés comme dérivés.
 
 ## 1. État actuel
 
@@ -29,6 +29,7 @@ Objectif : remplacer les ressources héritées de `assets/` (sprites, police bit
 | Sprites Phase 2 (IA) | 3 | Originale (IA, 21 décembre 2026) | `base.png`, `backgroundhangar.png`, `fonddujeu.png` |
 | Sprites Phase 2 (procédural) | 33 | Originale (`tools/build_original_sprites.py`) | 3 ennemis, 10 nébuleuses, 20 tourelles (22 décembre 2026) |
 | Atlas de police bitmap (texture 16) | 1 | Originale (Days One OFL 1.1, `tools/build_original_font_atlas.py`, 22 décembre 2026) | `assets/sprites/decompiled/DefineSprite_181_Font_clip_title/1.png` |
+| Boutons HD | 53 PNG + 1 manifeste | Originale (`tools/build_original_buttons.py`, 23 décembre 2026, coins vifs) | `assets/sprites/hd_buttons/` |
 | Sprites top-level non référencés | 0 | Retirés | 37 fichiers supprimés (+ 326 `.import`), voir `docs/UNREFERENCED_TOP_LEVEL_SPRITES.md` |
 | 172_Days.ttf | 0 | Retiré | — |
 | loading.ogv | 0 | Retiré | — |
@@ -41,12 +42,12 @@ Objectif : remplacer les ressources héritées de `assets/` (sprites, police bit
 | Sprites top-level restants | 0 | Tous originaux ou art fourni (141 PNG) | — |
 | Sprites décompilés | 463 PNG hérités (419 chargés + 44 dans dossiers conservés ; + 10 originaux : atlas Days One, 4 tuiles, 2 décors d'étoiles, 3 replis 1x de planètes) | GS3 (FFDec) | Moyenne (rendu de scènes) |
 | Sprites HD | 359 PNG hérités (+ 16 originaux : 4 tuiles, 2 décors d'étoiles, 3 planètes de fond, 7 planètes `Pic_mapStar` ; 2 fonds WebP IA et 2 manifestes) | GS3 (FFDec upscaled) | Moyenne (rendu HD) |
-| Boutons HD | 53 PNG hérités (+ `hd_buttons/manifest.json`) | GS3 (FFDec upscaled) | Moyenne (UI) |
+| Boutons HD | 0 | Remplacés le 23 décembre 2026 (53 PNG + `hd_buttons/manifest.json`, `tools/build_original_buttons.py`) | — |
 | Nébuleuses | 0 | Remplacées (10) | — |
 | Police bitmap Walibi | 0 (remplacée par l'atlas Days One) | — | Fait le 22 décembre 2026 |
 | Données `Data/` dérivées | 0 (13 JSON reformulés le 22 décembre 2026) | — | Fait |
 
-Total non conforme : **875 PNG hérités** (sur 1 193 fichiers dans `assets/`, 187,4 Mio / 196 552 976 octets : 244 originaux, 73 sous licence établie, 876 fichiers hérités dont `hd_buttons/manifest.json`). Les 13 JSON `Data/` ne sont plus un blocage. L'art fourni et les kits projet, déjà conformes, restent comptés dans le volume total mais ne demandent aucune action.
+Total non conforme : **822 PNG hérités** (sur 1 193 fichiers dans `assets/`, 185,4 Mio / 194 425 878 octets : 298 originaux, 73 sous licence établie, 822 fichiers hérités). Les 13 JSON `Data/` ne sont plus un blocage. L'art fourni et les kits projet, déjà conformes, restent comptés dans le volume total mais ne demandent aucune action.
 
 ## 2. Stratégie de remplacement par catégorie
 
@@ -125,11 +126,12 @@ Total non conforme : **875 PNG hérités** (sur 1 193 fichiers dans `assets/`, 1
 - **Contrôles** : `--verify-screens` (683 contrôles, 0 échec), `--verify-game`
   (1 189 contrôles, 0 échec), comparaison visuelle 11/11 OK après ajustement
   des plafonds des écrans affectés, rendus de jeu régénérés (36 captures,
-  référence mise à jour, `golden-report.json` OK), compteurs 244 originaux /
-  73 licence / 876 hérités. Captures avant/après et montages :
+  référence mise à jour, `golden-report.json` OK), compteurs du 22 décembre
+  2026 : 244 originaux / 73 licence / 876 hérités (298 / 73 / 822 après le lot
+  boutons du 23 décembre 2026). Captures avant/après et montages :
   `docs/renders/replacement/`.
 
-### 2.3 Sprites décompilés/HD (875 PNG hérités restants) — Deux options
+### 2.3 Sprites décompilés/HD (822 PNG hérités restants) — Deux options
 
 **Option A : Permission écrite** (recommandé, le plus rapide)
 
@@ -272,7 +274,7 @@ comparaison visuelle 11/11 et `tools/check_docs.py`.
 | --- | --- | --- |
 | Sprites décompilés (463 PNG) | MyPlayYard | Remplacer, ou demander autorisation écrite |
 | Sprites HD (359 PNG) | MyPlayYard | Inclus dans la demande ci-dessus |
-| Boutons HD (53 PNG + manifeste) | MyPlayYard | Inclus dans la demande ci-dessus |
+| Boutons HD (53 PNG + manifeste) | — | **Retirés de la demande** : remplacés par des créations originales le 23 décembre 2026 (`tools/build_original_buttons.py`) |
 | Données `Data/` dérivées | MyPlayYard | **Ne plus concerner** : 13 JSON reformulés le 22 décembre 2026 (0 dérivé listé) |
 | Police Walibi | MyPlayYard | **Retirée le 22 décembre 2026** (atlas Days One OFL) |
 
@@ -326,12 +328,12 @@ Après chaque phase :
 | 2. Sprites top-level | 3-5 jours | ~178 | IA |
 | 3. Nébuleuses | 1 jour | ~12 | IA |
 | 4. Police bitmap | fait | 1 | Atlas Days One OFL |
-| 5. Sprites décompilés / HD / boutons | 1 jour (permission) ou 5-10 jours (reconstruction) | 875 PNG | Permission ou IA |
+| 5. Sprites décompilés / HD | 1 jour (permission) ou 5-10 jours (reconstruction) | 822 PNG | Permission ou IA |
 | 6. Nettoyage Git | 1 jour | — | — |
 | 7. Fichiers Data/ JSON | fait le 22 décembre 2026 | 13 | Reformulation (0 dérivé) |
-| **Total restant** | **4-11 jours (hors permission)** | **875 PNG** | — |
+| **Total restant** | **4-11 jours (hors permission)** | **822 PNG** | — |
 
-Progression au 22 décembre 2026 : Phase 1 terminée (65 MP3 CC0) ; Phase 2 : 36 sprites remplacés (3 IA + 33 procéduraux), 10 nébuleuses et 20 tourelles référencées couvertes ; 37 sprites top-level non référencés supprimés et 210 dossiers décompilés jamais chargés (293 PNG) retirés ; Phase 4 terminée (atlas de police bitmap régénéré depuis Days One, OFL 1.1) ; Phase 5 amorcée : tuiles `Tiles_s1..s4`, décors `Space_StarB_pic`/`Space_StarF_pic` et replis 1x des planètes `Space_p1..p3` remplacés (15 PNG) et 3 planètes HD reclassées (voir §2.2.2). **Il ne reste aucun sprite top-level hérité** : les 141 PNG top-level sont tous originaux ou d'art fourni au projet. Phase 7 terminée : les 13 JSON `Data/` sont reformulés dans le schéma projet (0 dérivé listé). Blocages restants : 463 PNG décompilés, 359 PNG HD, 53 PNG de boutons HD (+ `hd_buttons/manifest.json`), soit 875 PNG hérités ; l'historique Git contient encore les assets et dossiers d'étude. Voir `docs/COMMERCIAL_READINESS.md`.
+Progression au 22 décembre 2026 : Phase 1 terminée (65 MP3 CC0) ; Phase 2 : 36 sprites remplacés (3 IA + 33 procéduraux), 10 nébuleuses et 20 tourelles référencées couvertes ; 37 sprites top-level non référencés supprimés et 210 dossiers décompilés jamais chargés (293 PNG) retirés ; Phase 4 terminée (atlas de police bitmap régénéré depuis Days One, OFL 1.1) ; Phase 5 amorcée : tuiles `Tiles_s1..s4`, décors `Space_StarB_pic`/`Space_StarF_pic` et replis 1x des planètes `Space_p1..p3` remplacés (15 PNG) et 3 planètes HD reclassées (voir §2.2.2). **Il ne reste aucun sprite top-level hérité** : les 141 PNG top-level sont tous originaux ou d'art fourni au projet. Phase 7 terminée : les 13 JSON `Data/` sont reformulés dans le schéma projet (0 dérivé listé). **23 décembre 2026** : les 53 PNG de boutons HD et leur manifeste sont remplacés par des créations originales à coins vifs (`tools/build_original_buttons.py`, poids des PNG −4 037 549 octets, captures `docs/renders/replacement-boutons-hd/`) ; `tools/build_hd_buttons.py` est supprimé et `tools/square_ui_corners.py` ne traite plus les boutons. Blocages restants : 463 PNG décompilés, 359 PNG HD, soit 822 PNG hérités ; l'historique Git contient encore les assets et dossiers d'étude. Voir `docs/COMMERCIAL_READINESS.md`.
 
 ## 11. Risques et mitigations
 

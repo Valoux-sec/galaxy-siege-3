@@ -19,7 +19,7 @@ couvre déjà et ce qu'elle ne remplace pas.
 
 | # | Étape | Résultat manuel (20 déc. 2026) | Couverture automatisée disponible |
 | ---: | --- | --- | --- |
-| 1 | Démarrage → choix de langue au premier lancement → écran de chargement (titre en fondu, 2 s ; vidéo retirée des sources le 21 décembre 2026) → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (683 contrôles), `--verify-user-path` (134), captures et comparaison statique 11/11 (10 écarts connus bornés) |
+| 1 | Démarrage → choix de langue au premier lancement → écran de chargement (titre en fondu, 2 s ; vidéo retirée des sources le 21 décembre 2026) → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (694 contrôles), `--verify-user-path` (134), captures et comparaison statique 11/11 (10 écarts connus bornés) |
 | 2 | Menu → hangar : modules, glisser-déposer, achat/vente, amélioration | **Non joué** | `--verify-hangar-ui` (456), `--verify-ship` (310, dont historique économique et coûts 3 800), `--verify-modules` (59), `--verify-user-path` (134) |
 | 3 | Hangar → carte : défilement, sélection, verrouillage, fiche `details` | **Non joué** | `--verify-map-nav` (123), `--verify-progress` (371), `--verify-screens`, `--verify-user-path` (134) |
 | 4 | Carte → partie (`level1`) : pilotage, carburant, armes, ennemis, boss | **Non joué** | `--verify-game` (1189), `--verify-enemies` (903, dont rôles renforcés et 3 paliers du boss avec télégraphes, vulnérabilité et récompense), audit comportemental 128/128 (2 048 contrôles, paliers 2 et 3, 3 zones télégraphiées, vulnérabilité 72 images, récompense base + 2) |
@@ -36,8 +36,8 @@ Total des rapports au 20 décembre 2026 : **15 suites, 5 039 contrôles, 0 éche
 Mise à jour du 21 décembre 2026 après le kit graphique du lance-roquettes :
 **15 suites, 5 054 contrôles, 0 échec** (`--verify-game` 1 189).
 
-Mise à jour du 23 décembre 2026 : **15 suites, 5 058 contrôles, 0 échec**
-(`--verify-game` 1 189, `--verify-screens` 683, `--verify-audio` 130), après
+Mise à jour du 23 décembre 2026 : **15 suites, 5 099 contrôles, 0 échec**
+(`--verify-game` 1 189, `--verify-screens` 694, `--verify-audio` 130), après
 ajout des tests d'écriture atomique (état UX, langue, réglages audio) et de
 pause audio d'application.
 

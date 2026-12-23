@@ -5,7 +5,7 @@ L'instantané reprend l'état courant de l'arbre de travail (fichiers suivis et
 nouveaux fichiers non ignorés), puis retire tout ce qui ne doit pas entrer
 dans un dépôt propre :
 
-- les 876 fichiers graphiques hérités de Galaxy Siege 3 (classés « legacy »
+- les 822 fichiers graphiques hérités de Galaxy Siege 3 (classés « legacy »
   par tools/check_export_hygiene.py) et leurs fichiers .import associés ;
 - les dossiers d'étude et outils locaux (apk-work, apk2-work,
   space-arena-assets, tools/ffdec, tools/jadx, tools/apktool.jar) ;
@@ -19,11 +19,12 @@ dans un dépôt propre :
 - l'historique Git d'origine : le nouveau dépôt est initialisé avec un seul
   commit sur `main`, sans dépôt distant.
 
-Le dépôt produit contient les sources, les 13 JSON reformulés, les 317
-ressources originales ou sous licence, les licences, la documentation hors
-captures et `docs/art-sources/` (sources des créations originales). Il ajoute
-`CLEAN-SNAPSHOT.md`, régénère `docs/APP-WEIGHT-REPORT.md` pour les 317 fichiers
-présents et lance `python tools/check_export_hygiene.py --strict` (exit 0).
+Le dépôt produit contient les sources, les 13 JSON reformulés, les 371
+ressources originales ou sous licence (298 originales, 73 sous licence), les
+licences, la documentation hors captures et `docs/art-sources/` (sources des
+créations originales). Il ajoute `CLEAN-SNAPSHOT.md`, régénère
+`docs/APP-WEIGHT-REPORT.md` pour les 371 fichiers présents et lance
+`python tools/check_export_hygiene.py --strict` (exit 0).
 Il n'est ni poussé ni relié à un dépôt distant.
 
 Usage :

@@ -1,0 +1,120 @@
+{
+  "craft": {
+    "changedPixels": 20363,
+    "pctChanged": 5.1735,
+    "meanAbs": 4.8439,
+    "bbox": [
+      268,
+      108,
+      812,
+      467
+    ]
+  },
+  "details": {
+    "changedPixels": 2742,
+    "pctChanged": 0.6966,
+    "meanAbs": 0.6299,
+    "bbox": [
+      742,
+      404,
+      801,
+      453
+    ]
+  },
+  "farm": {
+    "changedPixels": 0,
+    "pctChanged": 0.0,
+    "meanAbs": 0.0,
+    "bbox": null
+  },
+  "game": {
+    "changedPixels": 0,
+    "pctChanged": 0.0,
+    "meanAbs": 0.0,
+    "bbox": null
+  },
+  "hangar": {
+    "changedPixels": 0,
+    "pctChanged": 0.0,
+    "meanAbs": 0.0,
+    "bbox": null
+  },
+  "main_menu": {
+    "changedPixels": 0,
+    "pctChanged": 0.0,
+    "meanAbs": 0.0,
+    "bbox": null
+  },
+  "map": {
+    "changedPixels": 7997,
+    "pctChanged": 2.0318,
+    "meanAbs": 1.5018,
+    "bbox": [
+      331,
+      47,
+      805,
+      463
+    ]
+  },
+  "modules": {
+    "changedPixels": 0,
+    "pctChanged": 0.0,
+    "meanAbs": 0.0,
+    "bbox": null
+  },
+  "records": {
+    "changedPixels": 3080,
+    "pctChanged": 0.7825,
+    "meanAbs": 0.9957,
+    "bbox": [
+      680,
+      0,
+      743,
+      48
+    ]
+  },
+  "settings": {
+    "changedPixels": 16865,
+    "pctChanged": 4.2848,
+    "meanAbs": 2.14,
+    "bbox": [
+      230,
+      190,
+      801,
+      458
+    ]
+  },
+  "shop": {
+    "changedPixels": 3344,
+    "pctChanged": 0.8496,
+    "meanAbs": 0.825,
+    "bbox": [
+      664,
+      16,
+      800,
+      475
+    ]
+  },
+  "trophies": {
+    "changedPixels": 9511,
+    "pctChanged": 2.4164,
+    "meanAbs": 3.1258,
+    "bbox": [
+      18,
+      3,
+      810,
+      464
+    ]
+  },
+  "winroom": {
+    "changedPixels": 3533,
+    "pctChanged": 0.8976,
+    "meanAbs": 1.0334,
+    "bbox": [
+      751,
+      3,
+      816,
+      57
+    ]
+  }
+}

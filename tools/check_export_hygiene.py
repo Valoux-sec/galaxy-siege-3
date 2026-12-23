@@ -14,7 +14,7 @@ Vérifie que les 5 presets d'export :
 
 Classe chaque fichier de assets/ par provenance : créations originales ou
 projet (liste blanche : sprites top-level, kits turrets, icônes, exceptions
-HD/décompilées), licences établies (CC0, OFL 1.1), ressources héritées de
+HD/décompilées, boutons HD du générateur original), licences établies (CC0, OFL 1.1), ressources héritées de
 Galaxy Siege 3 (à remplacer). Tout chemin hors liste blanche est classé
 « inconnu » et fait échouer --strict. Signale aussi les données Data/ encore
 dérivées de l'étude, les archives et dossiers d'étude/outils suivis dans Git,
@@ -186,7 +186,7 @@ def asset_category(relative: str) -> str:
             return "original"
         return "legacy"
     if relative.startswith("assets/sprites/hd_buttons/"):
-        return "legacy"
+        return "original"
     if relative.startswith("assets/audio/") or relative.startswith("assets/sprites/vfx/"):
         return "licensed"
     if relative.startswith("assets/fonts/"):

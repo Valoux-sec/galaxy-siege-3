@@ -97,9 +97,10 @@ de transformer une absence de test en validation.
     `assets/`, et l'atlas de police bitmap Walibi est remplacé par Days One
     (OFL 1.1). Le 22 décembre 2026, 15 PNG (tuiles, décors d'étoiles, replis 1x
     des planètes) sont remplacés par des créations originales et 3 planètes HD
-    déjà IA sont reclassées. Il reste **876 fichiers hérités** dans `assets/`
-    (463 PNG décompilés, 359 PNG HD, 53 PNG de boutons HD +
-    `hd_buttons/manifest.json`) ; les **13 JSON `Data/`** ont été reformulés
+    déjà IA sont reclassées. Le 23 décembre 2026, les 53 PNG de boutons HD et
+    leur manifeste sont remplacés par des créations originales à coins vifs
+    (`tools/build_original_buttons.py`). Il reste **822 fichiers hérités** dans
+    `assets/` (463 PNG décompilés, 359 PNG HD) ; les **13 JSON `Data/`** ont été reformulés
         dans le schéma projet (`reborn.*`, 0 dérivé listé).
         `tools/check_export_hygiene.py --strict` échoue tant que ces restes et
         l'historique ne sont pas réglés. Les presets excluent les dossiers d'étude.

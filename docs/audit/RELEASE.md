@@ -39,7 +39,7 @@
 > sources courantes affichent le titre en fondu pendant 2 s puis ouvrent le
 > menu ; l'exe du 20 décembre 2026 et l'AAB Reborn 1009 du
 > 21 décembre 2026 l'embarquent encore et restent des artefacts historiques
-> à ne pas republier. Les 15 suites passent avec **5 058 contrôles**, 0 échec.
+> à ne pas republier. Les 15 suites passent avec **5 099 contrôles**, 0 échec.
 > Aucun test Android réel n'a été exécuté.
 
 > **Passe du 21 décembre 2026 (AAB Android réexporté, code 1009)** : l'AAB release Reborn
@@ -411,8 +411,8 @@ production Play Store. L'AAB présent n'a pas été soumis à Google Play.
 - 804 fichiers `.ctex` dans l'APK présent du 1er décembre 2026 ;
 - `assets/Data/levels.json` embarqué dans l'APK présent (3813 o) :
   `2f6faaaac12ac033c82a07a7c8201e97b83fbbcd47b2a8c71e8fe366c6bdec52` ;
-  il diffère de la source courante `Data/levels.json` (3865 o,
-  `94307eb1c5295f55bd0113be1d79b248f9caeb3a24f96a278eb21bc38cb63470`) :
+  il diffère de la source courante `Data/levels.json` (13 160 o,
+  `8515f5b2ec70dcc21fe6feb2a1e7f66652cc304e401c70e7e3775644be0f82f8`) :
   l'APK du 1er décembre n'intègre pas les données ultérieures ;
 - aucun `build/validation`, `docs/`, `apk-work/`, `android/`, `tools/`,
   keystore ou `signing.env` détecté dans l'APK ;
@@ -444,7 +444,7 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 23 décembre 2026** : 15 suites, 5 058 contrôles (dont 1 189 pour `--verify-game` après le durcissement Reborn, 683 écrans, 130 audio), 0 échec
+**État courant au 23 décembre 2026** : 15 suites, 5 099 contrôles (dont 1 189 pour `--verify-game` après le durcissement Reborn, 694 écrans, 130 audio), 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
 visuelle stricte 11/11 (`ok`/`rawOk`, 10 écarts connus bornés dont les coins vifs
 sur hangar, carte, trophées, atelier et menu principal, le panneau boutique rétréci, VENDRE

@@ -76,7 +76,7 @@ chargés + 44 conservés).
 ## Suites
 
 - `docs/APP-WEIGHT-REPORT.md` et `docs/asset-weight-report.json` régénérés le
-  22 décembre 2026 (1 193 fichiers, 187,4 Mio après le lot tuiles/décors,
+  23 décembre 2026 (1 193 fichiers, 185,4 Mio après le lot boutons HD,
   19 doublons, 60 candidats).
 - `docs/ASSET-REPLACEMENT_PLAN.md` : ligne « Réservoirs » corrigée (plus de
   `fuelreserve.png`), sprites top-level hérités passés à 0.

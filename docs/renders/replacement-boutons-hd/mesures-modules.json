@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-23",
+  "render": {
+    "flag": "--render-modules",
+    "size": [
+      2000,
+      1700
+    ],
+    "cropBox": [
+      22,
+      1090,
+      414,
+      1302
+    ],
+    "gridScale": 1.0,
+    "shipLevel": 1,
+    "beforeOk": true,
+    "afterOk": true,
+    "beforeLayers": 1298,
+    "afterLayers": 1298,
+    "missingArt": 0
+  },
+  "changedPixels": 14307,
+  "pctChanged": 0.421,
+  "meanAbs": 0.3227,
+  "bbox": [
+    206,
+    1103,
+    395,
+    1294
+  ],
+  "insideRows55to57": 14307,
+  "outsideRows55to57": 0,
+  "rows": [
+    {
+      "type": 55,
+      "name": "ATOMIC BOMB",
+      "rowIndex": 14,
+      "levelsChanged": [
+        1,
+        2,
+        3
+      ],
+      "cells": [
+        2023,
+        2023,
+        2023
+      ],
+      "changedPixels": 6069
+    },
+    {
+      "type": 56,
+      "name": "REPAIR MODULE",
+      "rowIndex": 15,
+      "levelsChanged": [
+        1
+      ],
+      "cells": [
+        1983,
+        0,
+        0
+      ],
+      "changedPixels": 1983
+    },
+    {
+      "type": 57,
+      "name": "SUPPORT CALL",
+      "rowIndex": 16,
+      "levelsChanged": [
+        1,
+        2,
+        3
+      ],
+      "cells": [
+        2085,
+        2085,
+        2085
+      ],
+      "changedPixels": 6255
+    }
+  ],
+  "files": {
+    "before": "avant/module-lab.png",
+    "after": "apres/module-lab.png",
+    "cropBefore": "avant/modules-55-57.png",
+    "cropAfter": "apres/modules-55-57.png",
+    "montage": "montages/modules-55-57-avant-apres.jpg"
+  }
+}

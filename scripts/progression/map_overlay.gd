@@ -366,7 +366,7 @@ func _draw() -> void:
 		mouse_inside, _time, selected_node(), described_node(),
 		center_offset, stage_size,
 		{"ok": ok_rect(), "info": info_rect(), "cancel": cancel_rect()},
-		_button_focus)
+		_button_focus, visibility)
 
 
 func button_visibility() -> Dictionary:
@@ -387,6 +387,14 @@ func button_visibility() -> Dictionary:
 		"cancel": _panning or not _is_at_home() \
 			or not state.is_level_completed(state.current_level.x, state.current_level.y),
 	}
+
+
+func set_preview_home() -> void:
+	## Rendus reproductibles : la position choisie par le rendu devient le point
+	## de départ, pour que Annuler suive la même règle qu'en jeu.
+	_panning = false
+	_pan_velocity = Vector2.ZERO
+	_home_offset = view_offset
 
 
 func _is_at_home() -> bool:

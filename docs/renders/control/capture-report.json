@@ -1,0 +1,107 @@
+{
+  "ok": true,
+  "version": "0.10.0",
+  "viewport": [
+    820,
+    480
+  ],
+  "captures": [
+    {
+      "name": "wave-banner",
+      "file": "wave-banner.png",
+      "description": "Bandeau de vague centré (WAVE 2) sur le niveau 1, distance d'objectif au-dessus",
+      "image": [
+        820,
+        480
+      ],
+      "waveCenterX": 409.5,
+      "wavePosition": [
+        300.0,
+        108.0
+      ]
+    },
+    {
+      "name": "records-history",
+      "file": "records-history.png",
+      "description": "Historique des cristaux : solde sous le bouton CLOSE, sans chevauchement",
+      "image": [
+        820,
+        480
+      ],
+      "closeBottom": 154.0,
+      "balanceTop": 166.0
+    },
+    {
+      "name": "farm-hud-fr",
+      "file": "farm-hud-fr.png",
+      "description": "Faille active en français : jauge de carburant de campagne masquée",
+      "image": [
+        820,
+        480
+      ],
+      "fuelGaugeShown": false
+    },
+    {
+      "name": "farm-extract-confirm-fr",
+      "file": "farm-extract-confirm-fr.png",
+      "description": "Confirmation d'extraction en français : libellés distincts et jauge masquée",
+      "image": [
+        820,
+        480
+      ],
+      "confirmText": "CONFIRMER",
+      "hintText": "CONFIRMER À NOUVEAU",
+      "fuelGaugeShown": false
+    },
+    {
+      "name": "farm-extract-confirm-ru",
+      "file": "farm-extract-confirm-ru.png",
+      "description": "Confirmation d'extraction en russe : libellés distincts et jauge masquée",
+      "image": [
+        820,
+        480
+      ],
+      "confirmText": "ПОДТВЕРДИТЬ",
+      "hintText": "ПОДТВЕРДИТЬ ЕЩЁ РАЗ",
+      "fuelGaugeShown": false
+    },
+    {
+      "name": "map-final",
+      "file": "map-final.png",
+      "description": "Carte finale terminée au point de départ : aucun bouton Annuler",
+      "image": [
+        820,
+        480
+      ],
+      "buttonVisibility": {
+        "ok": false,
+        "info": false,
+        "cancel": false
+      }
+    },
+    {
+      "name": "map-panned",
+      "file": "map-panned.png",
+      "description": "Même carte finale après déplacement : le bouton Annuler réapparaît",
+      "image": [
+        820,
+        480
+      ],
+      "buttonVisibility": {
+        "ok": false,
+        "info": false,
+        "cancel": true
+      }
+    }
+  ],
+  "checks": {
+    "waveBannerCentered": true,
+    "recordsBalanceBelowClose": true,
+    "farmFuelGaugeHidden": true,
+    "farmConfirmTextsDistinctFR": true,
+    "farmConfirmTextsDistinctRU": true,
+    "mapCancelHiddenAtHome": true,
+    "mapCancelShownAfterPan": true
+  },
+  "failures": []
+}

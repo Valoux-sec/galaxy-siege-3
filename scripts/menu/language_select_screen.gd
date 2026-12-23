@@ -1,7 +1,7 @@
 extends Control
 ## Écran de choix de langue du tout premier lancement.
 ##
-## Affiché par `Main` avant la vidéo de chargement quand aucun choix valide
+## Affiché par `Main` avant l'écran de chargement quand aucun choix valide
 ## n'est enregistré dans `Localizer`. Trois boutons directs (English, Français,
 ## Русский) : souris, tactile, clavier (flèches/Tab/Entrée/Espace) et joypad
 ## (croix/stick/A). Le choix est appliqué et persisté immédiatement, puis le

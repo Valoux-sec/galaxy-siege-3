@@ -164,13 +164,19 @@ static func draw(overlay, controller: GameController, mouse_position: Vector2,
 		_draw_fuel_alert(center, fuel_alert_timer)
 
 
+static func shows_fuel_gauge(controller: GameController) -> bool:
+	## Le carburant est infini en Faille : la jauge de campagne n'a pas de sens.
+	return controller != null and not controller.farm_mode
+
+
 static func _draw_hud(overlay, right, center, controller: GameController,
 		mouse_position: Vector2, flash: float, back_pressed: bool,
 		extra: float) -> void:
 	## `right` : bord droit (cristaux, carburant, retour) ; `center` : bandeau
 	## et pointeur centrés ; `overlay` : repère du joystick, ancré à gauche.
 	_draw_crystals(right, controller)
-	_draw_fuel(right, controller, flash)
+	if shows_fuel_gauge(controller):
+		_draw_fuel(right, controller, flash)
 	_draw_pause_button(right, mouse_position - Vector2(extra, 0.0), false)
 	_draw_back_button(right, mouse_position - Vector2(extra, 0.0), back_pressed)
 	# La Faille n'a aucun objectif de campagne : pas de flèche ni de distance.
@@ -359,7 +365,10 @@ static func _draw_wave_banner(overlay, controller: GameController) -> void:
 	while font_size > GEOMETRY.WAVE_MIN_SIZE and font.get_string_size(label,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > GEOMETRY.WAVE_WIDTH:
 		font_size -= 1
-	overlay.draw_string(font, GEOMETRY.WAVE_POSITION,
+	var wave_position := GEOMETRY.WAVE_POSITION
+	if not controller.farm_mode:
+		wave_position.y = GEOMETRY.WAVE_CAMPAIGN_Y
+	overlay.draw_string(font, wave_position,
 		label, HORIZONTAL_ALIGNMENT_CENTER,
 		GEOMETRY.WAVE_WIDTH, font_size, GEOMETRY.WAVE_COLOR)
 

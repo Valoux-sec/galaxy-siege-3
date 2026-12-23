@@ -83,14 +83,14 @@
       "ok": true
     },
     "level1-combat": {
-      "diff": 0.000403963414634146,
-      "changedPixels": 159,
+      "diff": 0.0000711382113821138,
+      "changedPixels": 28,
       "totalPixels": 393600,
       "ok": true
     },
     "level1-flight": {
-      "diff": 0.0000457317073170732,
-      "changedPixels": 18,
+      "diff": 0.00013719512195122,
+      "changedPixels": 54,
       "totalPixels": 393600,
       "ok": true
     },

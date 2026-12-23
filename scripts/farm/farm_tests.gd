@@ -11,6 +11,7 @@ const FARM_SCREEN := preload("res://scripts/farm/farm_screen.gd")
 const FARM_ALERTS := preload("res://scripts/game/farm_alerts.gd")
 const STAGE_LAYOUT := preload("res://scripts/ui/stage_layout.gd")
 const HUD_GEOMETRY := preload("res://scripts/game/game_hud_geometry.gd")
+const GAME_HUD_SKIN := preload("res://scripts/game/game_hud_skin.gd")
 ## FarmRun est chargé par `preload`, pas par `class_name` : une classe globale
 ## Godot n'est enregistrée que dans `.godot/global_script_class_cache.cfg`,
 ## absent d'un export PCK, donc introuvable au chargement (même piège que
@@ -286,7 +287,8 @@ func _test_endless_fuel() -> void:
 		controller.cleanup()
 		return
 	var ship := controller.ship
-	_check("réacteur entretenu par la Faille", ship.unlimited_fuel)
+	_check("réacteur entretenu par la Faille, jauge de campagne masquée",
+		ship.unlimited_fuel and not GAME_HUD_SKIN.shows_fuel_gauge(controller))
 	# Pire cas : un réservoir vide, comme après une longue session actuelle.
 	ship.current_fuel = 0.0
 	controller.set_input({"up": true})

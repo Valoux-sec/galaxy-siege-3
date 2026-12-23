@@ -7,6 +7,23 @@ extends Node
 const TEST_ROOT := "user://map-navigation-test-%d"
 const MAP_SKIN := preload("res://scripts/progression/map_skin.gd")
 
+
+class ButtonDrawProbe extends RefCounted:
+	var centers: Array = []
+
+	func draw_set_transform(position: Vector2, _rotation: float = 0.0,
+			_scale: Vector2 = Vector2.ONE) -> void:
+		if not position.is_zero_approx():
+			centers.append(position)
+
+	func draw_texture_rect(_texture: Texture2D, _rect: Rect2, _tile: bool,
+			_modulate: Color = Color.WHITE) -> void:
+		pass
+
+	func draw_rect(_rect: Rect2, _color: Color, _filled: bool = true,
+			_width: float = -1.0, _antialiased: bool = false) -> void:
+		pass
+
 var checks := 0
 var failures: Array[String] = []
 var test_dir := ""
@@ -635,7 +652,8 @@ func _test_cancel_button() -> void:
 	if overlay == null:
 		return
 	_check("Annuler caché sans déplacement",
-		not bool(overlay.button_visibility()["cancel"]))
+		not bool(overlay.button_visibility()["cancel"])
+		and _map_draw_matches_visibility(overlay))
 	var focus := overlay.get_global_transform_with_canvas()
 	var origin := _free_point(overlay)
 	_press(focus * origin)
@@ -643,7 +661,8 @@ func _test_cancel_button() -> void:
 	await get_tree().create_timer(0.12).timeout
 	_release(focus * (origin + Vector2(-40, 0)))
 	_check("Annuler visible après un déplacement",
-		bool(overlay.button_visibility()["cancel"]))
+		bool(overlay.button_visibility()["cancel"])
+		and _map_draw_matches_visibility(overlay))
 	_touch(focus * MapOverlay.cancel_rect().get_center())
 	await get_tree().process_frame
 	_check("Annuler recentre la carte",
@@ -655,9 +674,29 @@ func _test_cancel_button() -> void:
 		str(overlay.described_node().get("key", "")) == MapModel.node_key(0, 0),
 		str(overlay.described_node().get("key", "")))
 	_check("Annuler disparaît une fois la carte recalée",
-		not bool(overlay.button_visibility()["cancel"]))
+		not bool(overlay.button_visibility()["cancel"])
+		and _map_draw_matches_visibility(overlay))
 	_check("Annuler ne quitte pas la carte au premier appui",
 		Router.current_route == "map", Router.current_route)
+
+
+func _map_draw_matches_visibility(overlay: MapOverlay) -> bool:
+	var probe := ButtonDrawProbe.new()
+	var rects := {"ok": MapOverlay.ok_rect(), "info": MapOverlay.info_rect(),
+		"cancel": MapOverlay.cancel_rect()}
+	var visibility := overlay.button_visibility()
+	MAP_SKIN._draw_buttons(probe, overlay.state, overlay.view_offset, Vector2(-1, -1),
+		false, overlay.selected_node(), rects, "", visibility)
+	var drawn := {"ok": false, "info": false, "cancel": false}
+	for center_value in probe.centers:
+		var center: Vector2 = center_value
+		for key in rects.keys():
+			if center.distance_to((rects[key] as Rect2).get_center()) <= 0.5:
+				drawn[key] = true
+	for key in drawn.keys():
+		if bool(drawn[key]) != bool(visibility.get(key, false)):
+			return false
+	return true
 
 
 func _test_info_button() -> void:

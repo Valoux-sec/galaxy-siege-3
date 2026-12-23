@@ -20,7 +20,7 @@ Version **0.10.0**. Sources : `Data/*.json`, `assets/`, inventaire
 Les 473 PNG décompilés (dont l'atlas Days One) sont versionnés dans
 `assets/sprites/decompiled/` ; l'APK de référence présent (1er décembre 2026)
 contient **808 fichiers `.ctex`** (sprites, icônes et ressources associées).
-Le détail courant des 1 193 fichiers de `assets/` (187,4 Mio) est dans
+Le détail courant des 1 193 fichiers de `assets/` (185,4 Mio) est dans
 `docs/APP-WEIGHT-REPORT.md` et `docs/COMMERCIAL_READINESS.md`.
 
 ## 2. Couverture graphique
@@ -146,9 +146,10 @@ Les IDs 39 et 62 restent les deux seuls non joués.
 
 Voir `THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la racine du dépôt.
 Le dépôt distant `Valoux-sec/galaxy-siege-3` est **public** : `assets/` contient
-encore 876 fichiers hérités de Galaxy Siege 3 (463 PNG décompilés, 359 PNG HD,
-53 PNG de boutons HD + `hd_buttons/manifest.json`) sur 1 193 fichiers
-(187,4 Mio ; 244 originaux, 73 sous licence) ; les 13 JSON `Data/` sont
+encore 822 fichiers hérités de Galaxy Siege 3 (463 PNG décompilés, 359 PNG HD)
+sur 1 193 fichiers (185,4 Mio ; 298 originaux, 73 sous licence) ; les 53 PNG de
+boutons HD et leur manifeste sont des créations originales depuis le
+23 décembre 2026 ; les 13 JSON `Data/` sont
 reformulés dans le schéma projet (0 dérivé listé). L'historique Git conserve aussi
 `apk-work/`, `apk2-work/` et `space-arena-assets/`, retirés du suivi de l'index
 le 22 décembre 2026 (copies locales, `.gitignore`). Aucune redistribution
@@ -157,6 +158,6 @@ excluent `apk-work/*`, `apk2-work/*`, `space-arena-assets/*`, `docs/*`,
 `tools/*`, `android/*`, `build/*`, les APK/EXE sources et les fichiers web ;
 `tools/check_export_hygiene.py` le vérifie et classe la provenance
 (`--strict` échoue tant qu'il reste un héritage). Préparer une version
-distribuable exige de remplacer les 875 PNG restants, puis de repartir d'un
+distribuable exige de remplacer les 822 PNG restants, puis de repartir d'un
 historique Git propre (voir
 `docs/COMMERCIAL_READINESS.md`).

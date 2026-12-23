@@ -40,6 +40,9 @@ var _transition_token := 0
 var _preload_route := ""
 var _preload_path := ""
 var _preloaded_scenes: Dictionary = {}
+## Tests uniquement (actif seulement en `App.test_mode`) : remplace
+## `PackedScene.instantiate()` pour simuler une scène invalide.
+var _instantiate_override: Callable = Callable()
 const MAX_HISTORY := 32
 ## Durée du voile de fondu après le changement d'écran : 0,12 s avec une
 ## sortie douce, au lieu de 0,28 s puis 0,16 s linéaires. Le voile ne part plus
@@ -159,7 +162,16 @@ func set_host(host: Node) -> void:
 	_host = host
 
 
+func _instantiate_scene(packed: PackedScene) -> Node:
+	if App.test_mode and _instantiate_override.is_valid():
+		return _instantiate_override.call(packed) as Node
+	return packed.instantiate()
+
+
 func goto(route: String, params: Dictionary = {}) -> bool:
+	## Bascule transactionnelle : l'ancien écran reste en place tant que le
+	## nouveau n'est pas instancié, ajouté et configuré. Une scène invalide ne
+	## laisse donc jamais l'hôte vide ni l'état du routeur incohérent.
 	if _host == null:
 		_fail(route, "aucun hôte (set_host non appelé)")
 		return false
@@ -173,21 +185,27 @@ func goto(route: String, params: Dictionary = {}) -> bool:
 		_fail(route, "scène introuvable : %s" % ROUTES[route])
 		return false
 
-	if current_screen != null:
-		_host.remove_child(current_screen)
-		current_screen.queue_free()
-		current_screen = null
-
-	var screen := packed.instantiate()
+	var screen := _instantiate_scene(packed)
+	if screen == null:
+		_fail(route, "instanciation impossible : %s" % ROUTES[route])
+		return false
+	# Les écrans construisent leurs nœuds dans `_ready` : ils doivent être
+	# dans l'arbre avant que `setup` ne les configure.
 	_host.add_child(screen)
+	if screen.has_method("setup"):
+		screen.call("setup", params)
+
+	var previous := current_screen
+	if previous != null and previous != screen:
+		var previous_parent := previous.get_parent()
+		if previous_parent != null:
+			previous_parent.remove_child(previous)
+		previous.queue_free()
 	current_screen = screen
 	current_route = route
 	history.append(route)
 	if history.size() > MAX_HISTORY:
 		history.pop_front()
-
-	if screen.has_method("setup"):
-		screen.call("setup", params)
 
 	_play_transition()
 	if not _prewarm_started and not App.test_mode:

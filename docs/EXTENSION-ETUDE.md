@@ -38,8 +38,9 @@ n'est annoncé comme joué sur appareil réel.
   annulé pour les armes rapides.
 - **Constats mesurés (matrice régénérée le 19 décembre 2026)** : 126 niveaux
   avec boss central (les niveaux 1 et 2 n'en ont pas, mais ont des pièces
-  latérales), charge médiane 251,80, 45 niveaux sous la charge d'alerte basse,
-  33 au-dessus de la charge haute, 0 récompense hors plage attendue.
+  latérales), charge médiane 240,35 (régénérée le 23 décembre 2026 avec la
+  rangée réelle `level_y`), 43 niveaux sous la charge d'alerte basse,
+  32 au-dessus de la charge haute, 0 récompense hors plage attendue.
   `Data/levels.json` documente l'ancienne formule de récompense tandis que
   `ProgressRules.level_reward` applique le boost ×~1,6 : la matrice le signale.
   Les rôles d'ennemis ajoutent une charge spécifique (poids 0,15/0,70/0,25/0,35)
@@ -144,8 +145,9 @@ choisit par taille et ordinal de spawn ; le niveau 0 reste neutre) :
 primitives vectorielles, sans nouvel asset ; les événements `enemy_telegraph`,
 `enemy_heal` et `enemy_spawned.role` exposent le comportement aux tests.
 `--verify-enemies` ajoute 46 contrôles dédiés à cette passe (890 après la phase 3
-et ses correctifs) et `LevelAudit` publie `roleCounts` par niveau : 15 231 rapides,
-1 446 résistants, 3 332 tirs à distance et 3 305 soutiens prévus ; 127 niveaux
+et ses correctifs) et `LevelAudit` publie `roleCounts` par niveau : 13 677 rapides,
+1 547 résistants, 3 321 tirs à distance et 3 289 soutiens prévus (passe du
+23 décembre 2026, rangée `level_y` réelle) ; 127 niveaux
 ont au moins un rôle et 75 ont les quatre. La matrice (`docs/BALANCE-MATRIX.md`
 §6) intègre ces rôles au score de charge et aux recommandations.
 
@@ -166,8 +168,8 @@ par palier franchi, créditée une seule fois. L'audit comportemental des
 télégraphiées 46 images, vulnérabilité 72 images avec armes figées, reprise,
 victoire projectile et récompense base + 2), `--verify-enemies` à 890 et
 `--verify-game` à 1124 (4 865 contrôles à cette passe) ; la matrice intègre
-les paliers lus dans `levels.json` et le budget effectif (12 972 cristaux
-à cette passe, 13 468 depuis le supplément tardif). Limites : lisibilité et
+les paliers lus dans `levels.json` et le budget effectif (12 977 cristaux
+à cette passe, 13 473 depuis le supplément tardif). Limites : lisibilité et
 ressenti à valider en main, aucun test sur appareil réel.
 
 **Livré le 19 décembre 2026 — historique économique et rééquilibrage.**
@@ -178,7 +180,7 @@ transactionnel). L'écran records expose un panneau HISTORIQUE paginé de 7
 entrées (bouton masqué tant que l'historique est vide, donc rendu par défaut
 inchangé), avec totaux des gains par couleur et 18 libellés EN/FR/RU (347
 clés UI). Équilibrage : supplément tardif `+max(0, (niveau - 63) // 4)`
-(+496 cristaux, budget effectif 13 468 = 11 385 de base + 496 tardif + 1 587
+(+496 cristaux, budget effectif 13 473 = 11 387 de base + 496 tardif + 1 590
 de bonus de boss), paliers cosmétiques du vaisseau à 3 800 cristaux (28,2 %
 du budget effectif contre 5 250 = 40,5 %), et `ProgressRules.roll_award`
 corrigé pour rendre HEAL (56), CALL (57) et NUKE (55) tirables sans changer
@@ -189,7 +191,7 @@ le biais vers les petites fortunes ; le NUKE (55) passe de maxLevel 2 à 3
 `--verify-reward-recovery` 70). Limites : aucune session jouée à la main ni
 appareil Android réel ; PLASMA et cabines 1 à 3 restent premium sans IAP.
 
-**Livré le 19 décembre 2026 (phase 4, simulation rejouée le 20 décembre 2026 après correction de « RÉSIST. ») : matrice d'équilibrage et simulation multi-stratégies.** `scripts/audit/balance_simulation.gd` rejoue les 128 niveaux avec les vagues, PV, dégâts, rôles, boss et environnements réels (`LevelManager`, `EnemyLevelConfig`, `LevelEnvironment`, catalogue `ShipStats.evaluate`) et quatre archétypes (`defensive`, `offensive`, `balanced`, `long_range`). Hypothèses explicites du modèle : 25 crédits d'amorçage (le budget réel de départ est 0), plafond de module `1 + niveau/3` (les déblocages réels passent par les récompenses), coût cumulé des récompenses, arrondi `ceil()` par ennemi (PV/dégâts avant rôle) et par partie du boss appliqué comme au runtime ; espions et cœur non mis à l'échelle. Plafond de population : `ENEMY_CAP = 130` par vague, menace `threat`/`baseThreat` multipliée par `130 / effectif` au-delà, PV non plafonnés, `enemyCap` exporté. Le flag `--balance-sim` écrit `docs/balance-simulations.json` ; `tools/balance_matrix.py` en dérive l'indice `D = P50(pression) × sqrt(P50(temps de destruction) / 120 s)` (avant/après corrections). Avant : D médian 2,93, max 35,21 (min 0,06) ; 47 niveaux au-dessus de 5,5 (surtout 8–73, pic 22 à 35,21), 3 niveaux faciles tardifs sous 0,20 (114, 118, 128), 6 groupes d'archétypes triples (12 répétitions : 11/71/101, 23/53/83, 29/89/119, 31/61/121, 32/62/92, 67/97/127) et 19 paires résiduelles documentées. `tools/balance_overrides.py` recalcule de façon reproductible 60 overrides ciblés dans `Data/levels.json` (`balance.overrides`) : 47 niveaux difficiles (PV ennemis, dégâts et PV boss réduits, plancher 0,30, niveau 17 à ×0,30), 3 niveaux faciles tardifs (dégâts ×2,51 à ×4, PV ×1,15) et 12 variations de répétitions (PV ×0,94, dégâts ×1,08), cumulés et bornés [0,25 ; 4,0], appliqués au spawn (`EnemyAlien.setup_alien` avant `_apply_role`) et aux parties du boss (`BossController.setup`). Après : D min/médiane/max 0,06/1,84/5,33, aucun niveau au-dessus de 5,5, plus aucun niveau tardif sous 0,20, répétitions triples toutes variées (19 paires résiduelles comptées à part) ; 27 contrôles ciblés ajoutés (14 `--verify-progress`, 13 `--verify-enemies`), soit 15 suites, **5 021 contrôles**, 0 échec ; audit 128/128 (2 048 contrôles). Limites : modèle analytique déterministe, pas une simulation image par image ; validation en main des niveaux corrigés requise.
+**Livré le 19 décembre 2026 (phase 4, simulation rejouée le 23 décembre 2026 avec la rangée réelle `level_y` de chaque niveau et correction de « RÉSIST. ») : matrice d'équilibrage et simulation multi-stratégies.** `scripts/audit/balance_simulation.gd` rejoue les 128 niveaux avec les vagues, PV, dégâts, rôles, boss et environnements réels (`LevelManager`, `EnemyLevelConfig`, `LevelEnvironment`, catalogue `ShipStats.evaluate`) et quatre archétypes (`defensive`, `offensive`, `balanced`, `long_range`). Chaque niveau X est chargé à sa rangée centrale de carte (`MapModel.level_center_y`, `Data/levels.json > yBand`, graine `X × 17 + y × 1825 + 266226`) ; `y` est publié dans `docs/audit/levels.json` et `docs/balance-simulations.json`. Hypothèses explicites du modèle : 25 crédits d'amorçage (le budget réel de départ est 0), plafond de module `1 + niveau/3` (les déblocages réels passent par les récompenses), coût cumulé des récompenses, arrondi `ceil()` par ennemi (PV/dégâts avant rôle) et par partie du boss appliqué comme au runtime ; espions et cœur non mis à l'échelle. Plafond de population : `ENEMY_CAP = 130` par vague, menace `threat`/`baseThreat` multipliée par `130 / effectif` au-delà, PV non plafonnés, `enemyCap` exporté. Le flag `--balance-sim` écrit `docs/balance-simulations.json` ; `tools/balance_matrix.py` en dérive l'indice `D = P50(pression) × sqrt(P50(temps de destruction) / 120 s)` (avant/après corrections). Avant : D min 0,06, D médian 3,01, max 41,34 ; 45 niveaux au-dessus de 5,5 (surtout 6–70, pic 36 à 41,34), 3 niveaux faciles tardifs sous 0,20 (109, 122, 127), 8 groupes d'archétypes triples ou quadruples (18 répétitions : 53/65/101, 70/106, 38/80, 112/124, 41/71, 108/120/126, 67/97, 75/93) et 14 paires résiduelles documentées. `tools/balance_overrides.py` recalcule de façon reproductible 62 overrides ciblés dans `Data/levels.json` (`balance.overrides`) : 45 niveaux difficiles (PV ennemis, dégâts et PV boss réduits, plancher 0,30, niveau 17 à ×0,30), 3 niveaux faciles tardifs (dégâts ×1,91 à ×3,07, PV et boss ×1,15) et 18 variations de répétitions (PV ×0,94, dégâts ×1,08), cumulés et bornés [0,25 ; 4,0], appliqués au spawn (`EnemyAlien.setup_alien` avant `_apply_role`) et aux parties du boss (`BossController.setup`). Après : D min/médiane/max 0,06/1,77/5,09, aucun niveau au-dessus de 5,5, plus aucun niveau tardif sous 0,20, répétitions triples toutes variées (14 paires résiduelles comptées à part) ; 27 contrôles ciblés ajoutés (14 `--verify-progress`, 13 `--verify-enemies`), soit 15 suites, **5 021 contrôles** à cette passe historique, 0 échec ; audit 128/128 (2 048 contrôles). Limites : modèle analytique déterministe, pas une simulation image par image ; validation en main des niveaux corrigés requise.
 
 Restent étudiés sans être implémentés : défensif (groupe qui se referme) et
 spécialiste (rafale ou attaque de zone). Une validation visuelle et une
@@ -321,9 +323,10 @@ ajouté dans cette passe ; une vérification sur appareil réel avec encoche res
   sont plus suivis par Git (copies locales), 37 sprites top-level non
   référencés et 293 PNG décompilés jamais chargés sont supprimés, l'atlas de
   police bitmap est régénéré depuis Days One (OFL) et `check_export_hygiene.py`
-  classe la provenance (244 originaux, 73 sous licence, 876 hérités GS3 après
-  le lot tuiles/décors du 22 décembre 2026) ; il reste 876 fichiers hérités
-dans `assets/` ; les 13 JSON `Data/` sont reformulés dans le schéma projet
+  classe la provenance (298 originaux, 73 sous licence, 822 hérités GS3 après
+  les lots tuiles/décors du 22 décembre 2026 et boutons HD du 23 décembre 2026) ;
+  il reste 822 fichiers hérités dans `assets/` ; les 13 JSON `Data/` sont
+  reformulés dans le schéma projet
   (0 dérivé listé) : aucune version distribuable 100 % propre n'est prête, et l'historique Git
   conserve les ressources (réécriture ou nouveau dépôt nécessaires). Voir
   `docs/COMMERCIAL_READINESS.md`.

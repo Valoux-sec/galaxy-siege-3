@@ -256,8 +256,15 @@ Seuils du rapport publié : `meanAbs ≤ 2,0` et `pctOver16 ≤ 0,2 %` sur
 l'image entière (`strict: true`). `pctOver16` est le pourcentage de pixels
 dont au moins un canal diffère de plus de 16/255.
 
-Rapport régénéré le 22 décembre 2026 à partir des instantanés
-`docs/renders/screens/`. La référence `mainMenu` a été restaurée depuis l'état
+Rapport régénéré le 23 décembre 2026 à partir des instantanés
+`docs/renders/screens/`. Le 23 décembre 2026, le remplacement des 53 PNG de
+boutons HD et de leur manifeste (`tools/build_original_buttons.py`) relève les
+plafonds de `mapScene` (53,50 / 99,60 % pour 52,51 / 99,30 %), `trophyRoom`
+(8,70 / 17,50 % pour 8,16 / 16,50 %), `settings` (11,50 / 39,50 % pour
+11,14 / 38,34 %), `craft` (13,00 / 35,00 % pour 12,50 / 34,12 %),
+`recordsRoom` (13,50 / 12,50 % pour 13,06 / 11,89 %) et `winroom`
+(1,80 / 1,40 % pour 1,43 / 0,99 %, désormais écart connu) ; `shop`, `details`,
+`level1`, `mainMenu` et `hangar` restent sous leurs plafonds. La référence `mainMenu` a été restaurée depuis l'état
 d'avant la refonte à coins vifs du menu principal (elle n'est plus une copie du
 rendu généré) et garde les anciens boutons rouges d'origine, le bouton
 « Plus de jeux », retiré du menu le 18 décembre 2026 avec son icône d'origine,
@@ -285,22 +292,21 @@ plafonds sont publiés dans le rapport (`knownDifferenceLimits`).
 | Scène (route) | Écart absolu moyen | Pixels > 16 | Canal max | Plafonds (moy. ; >16) | État |
 | --- | ---: | ---: | ---: | ---: | :---: |
 | hangar (hangar) | 15,402 | 40,363 % | 250 | 16,00 ; 42,00 % | ÉCART CONNU BORNÉ |
-| mapScene (map) | 50,947 | 97,810 % | 236 | 52,00 ; 99,00 % | ÉCART CONNU BORNÉ |
-| trophyRoom (trophies) | 3,913 | 8,132 % | 255 | 4,20 ; 8,80 % | ÉCART CONNU BORNÉ |
-| shop (shop) | 10,412 | 19,279 % | 255 | 11,00 ; 20,50 % | ÉCART CONNU BORNÉ |
-| settings (settings) | 5,537 | 13,035 % | 233 | 5,60 ; 13,50 % | ÉCART CONNU BORNÉ |
-| level1 (game) | 88,543 | 98,317 % | 247 | 90,00 ; 99,00 % | ÉCART CONNU BORNÉ |
+| mapScene (map) | 52,507 | 99,301 % | 236 | 53,50 ; 99,60 % | ÉCART CONNU BORNÉ |
+| trophyRoom (trophies) | 8,158 | 16,504 % | 255 | 8,70 ; 17,50 % | ÉCART CONNU BORNÉ |
+| shop (shop) | 13,609 | 34,615 % | 255 | 13,90 ; 35,00 % | ÉCART CONNU BORNÉ |
+| settings (settings) | 11,138 | 38,339 % | 233 | 11,50 ; 39,50 % | ÉCART CONNU BORNÉ |
+| level1 (game) | 83,956 | 98,307 % | 248 | 90,00 ; 99,00 % | ÉCART CONNU BORNÉ |
 | mainMenu (main_menu) | 47,433 | 86,200 % | 250 | 48,50 ; 88,00 % | ÉCART CONNU BORNÉ |
-| winroom (winroom) | 0,438 | 0,143 % | 219 | 0,60 ; 0,35 % | OK |
-| details (details) | 35,370 | 78,140 % | 238 | 36,50 ; 80,00 % | ÉCART CONNU BORNÉ |
-| recordsRoom (records) | 12,096 | 11,148 % | 255 | 12,50 ; 11,50 % | ÉCART CONNU BORNÉ |
-| craft (craft) | 4,421 | 9,268 % | 246 | 4,80 ; 10,00 % | ÉCART CONNU BORNÉ |
+| winroom (winroom) | 1,435 | 0,988 % | 246 | 1,80 ; 1,40 % | ÉCART CONNU BORNÉ |
+| details (details) | 35,945 | 78,739 % | 238 | 36,50 ; 80,00 % | ÉCART CONNU BORNÉ |
+| recordsRoom (records) | 13,057 | 11,887 % | 255 | 13,50 ; 12,50 % | ÉCART CONNU BORNÉ |
+| craft (craft) | 12,502 | 34,118 % | 255 | 13,00 ; 35,00 % | ÉCART CONNU BORNÉ |
 
 Le rapport `docs/renders/compare/report.json` indique `ok: true` et
-`rawOk: true`, sans erreur, avec dix écarts connus bornés et documentés
+`rawOk: true`, sans erreur, avec onze écarts connus bornés et documentés
 (`hangar`, `mapScene`, `trophyRoom`, `shop`, `settings`, `craft`, `level1`,
-`mainMenu`, `recordsRoom`, `details`) et une scène sous les seuils
-(`winroom`). Le contrôle Godot
+`mainMenu`, `recordsRoom`, `details`, `winroom`). Le contrôle Godot
 `--render-screens=build/renders --verify-screens-compare` sort en code 0 avec
 tous les écrans comparés OK (écarts connus bornés acceptés). Le rapport porte
 `tool`, `command`, `note`, `strict: true` et `godotDir: docs/renders/screens`.

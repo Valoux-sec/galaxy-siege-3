@@ -506,6 +506,7 @@ def build_level_rows(audit: list[dict]) -> list[dict]:
         late_bonus = reward_late_bonus(level_index)
         rows.append({
             "level": level_index,
+            "y": int(item["y"]),
             "number": level_index + 1,
             "seed": item.get("seed", 0),
             "terrainFingerprint": item.get("terrainFingerprint", 0),
@@ -684,6 +685,7 @@ def build_simulation_summary(sim_doc: dict, levels: list[dict],
     for row in levels:
         compact_levels.append({
             "level": row["level"],
+            "y": row["y"],
             "number": row["number"],
             "environment": row["simEnvironment"],
             "baselineDifficulty": row["simBaselineDifficulty"],
@@ -942,7 +944,7 @@ def main() -> int:
     }
     (ROOT / "docs" / "balance-matrix.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    fields = ["level", "number", "seed", "terrainFingerprint", "reward", "waves",
+    fields = ["level", "y", "number", "seed", "terrainFingerprint", "reward", "waves",
               "plannedEnemies", "spies", "roleFast", "roleTank", "roleRanged",
               "roleSupport", "roleTotal", "roleLoad", "small", "middle", "big",
               "bossParts", "bossSideParts", "hasBoss", "beams", "rays",
@@ -978,6 +980,9 @@ def main() -> int:
         "",
         "## 1. Méthode et limites",
         "",
+        "- **Coordonnées** : chaque niveau X est chargé à sa rangée réelle sur la carte "
+        "(`MapModel.level_center_y`, `Data/levels.json > yBand`), jamais à y = 0 par défaut ; "
+        "`y` est publié dans le JSON et le CSV. Graine = `X × 17 + y × 1825 + 266226`.",
         "- **Score de charge** : `ennemis prévus × 0,35 + vagues × 1,5 + espions × 2 + "
         "présence petite/moyenne/grande × 1/2/5 + pièces du boss × 1,5 + pièces "
         "latérales × 0,8 + faisceaux × 0,6 + rayons × 0,8 + bonus boss 6 + "
@@ -1335,7 +1340,7 @@ def main() -> int:
               "vérifier en main que les niveaux 64 à 128 ne deviennent pas trop généreux "
               "et que HEAL, CALL et NUKE restent des récompenses rares (tirables, non garanties).",
               f"9. Phase 4 : les {len(sim_summary['tooHardBefore'])} niveaux trop difficiles "
-              f"(D > {SIM_HARD_THRESHOLD}), les {len(hard_corrections)} niveaux tardifs trop faciles "
+              f"(D > {SIM_HARD_THRESHOLD}), les {len(easy_corrections)} niveaux tardifs trop faciles "
               f"(D < {SIM_EASY_THRESHOLD:.2f} après le niveau {SIM_LATE_START}) et les "
               f"{len(variation_corrections)} répétitions des archétypes triples reçoivent des "
               "échelles ciblées ; vérifier en main "

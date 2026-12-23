@@ -97,6 +97,8 @@ var _big_arms_reason := ""
 
 func run() -> Dictionary:
 	_test_routes()
+	_test_router_transaction()
+	_test_cli_release_guard()
 	_test_layout()
 	_test_loading_screen()
 	_test_language_select()
@@ -166,6 +168,128 @@ func _test_routes() -> void:
 			ResourceLoader.exists(str(SCENES[route])))
 	var pack := load(str(SCENES["main_menu"])) as PackedScene
 	_check("menu principal instanciable", pack != null)
+	_end()
+
+
+func _null_scene(_packed: PackedScene) -> Node:
+	return null
+
+
+func _test_router_transaction() -> void:
+	## Le routeur ne libère l'ancien écran qu'après avoir instancié, ajouté et
+	## configuré le nouveau. Un échec d'instanciation laisse l'état intact.
+	_start("routeur transactionnel")
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		_check("arbre disponible", false)
+		_end()
+		return
+	var host := Control.new()
+	host.name = "RouterTransactionHost"
+	host.size = Vector2(1280, 720)
+	tree.root.add_child(host)
+	var saved_host = Router.get("_host")
+	var saved_route: String = Router.current_route
+	var saved_screen: Node = Router.current_screen
+	var saved_history: Array[String] = Router.history.duplicate()
+	var saved_transition = Router.get("_transition")
+	var saved_transition_tween = Router.get("_transition_tween")
+	var saved_token: int = int(Router.get("_transition_token"))
+	var saved_override: Callable = Router.get("_instantiate_override")
+	Router.set_host(host)
+	Router.current_route = ""
+	Router.current_screen = null
+	Router.history.clear()
+	Router.set("_instantiate_override", Callable())
+	var first_ok := Router.goto("language_select", {"renderMode": true})
+	var first_screen := Router.current_screen
+	_check("première route ouverte dans l'hôte",
+		first_ok and first_screen != null and first_screen.get_parent() == host
+		and Router.current_route == "language_select" and Router.history.size() == 1,
+		"route=%s" % Router.current_route)
+	Router.set("_instantiate_override", Callable(self, "_null_scene"))
+	var failed := Router.goto("loading", {"renderMode": true})
+	_check("instanciation nulle refusée", not failed)
+	_check("échec : ancien écran conservé dans l'hôte",
+		Router.current_screen == first_screen and first_screen != null
+		and first_screen.get_parent() == host and first_screen.is_inside_tree()
+		and not first_screen.is_queued_for_deletion())
+	_check("échec : route et historique inchangés",
+		Router.current_route == "language_select" and Router.history.size() == 1
+		and Router.history[0] == "language_select")
+	Router.set("_instantiate_override", Callable())
+	var second_ok := Router.goto("loading", {"renderMode": true})
+	var second_screen := Router.current_screen
+	_check("bascule réussie : nouvel écran dans l'hôte",
+		second_ok and second_screen != null and second_screen != first_screen
+		and second_screen.get_parent() == host and Router.current_route == "loading"
+		and Router.history.size() == 2 and Router.history[1] == "loading")
+	_check("bascule réussie : ancien écran retiré et libéré",
+		first_screen != null and first_screen.get_parent() == null
+		and not first_screen.is_inside_tree() and first_screen.is_queued_for_deletion())
+	if Router.current_screen != null and Router.current_screen != saved_screen:
+		var parent := Router.current_screen.get_parent()
+		if parent != null:
+			parent.remove_child(Router.current_screen)
+		Router.current_screen.queue_free()
+	Router.set_host(saved_host)
+	Router.current_route = saved_route
+	Router.current_screen = saved_screen
+	Router.history.clear()
+	for route in saved_history:
+		Router.history.append(route)
+	Router.set("_transition", saved_transition)
+	Router.set("_transition_tween", saved_transition_tween)
+	Router.set("_transition_token", saved_token)
+	Router.set("_instantiate_override", saved_override)
+	host.free()
+	_end()
+
+
+func _test_cli_release_guard() -> void:
+	## Hors build debug, les drapeaux de test/rendu/capture sont refusés avant
+	## tout parsing ; les options de jeu normales restent disponibles.
+	_start("drapeaux CLI de développement")
+	var dev_flags := ["--verify-ship", "--render-screens", "--capture-ui=x.png",
+		"--capture-delay=1", "--audit-levels", "--balance-sim",
+		"--generator-lab", "--module-lab", "--bench-farm",
+		"--report-dir=build/x", "--fill-width", "--no-game-compare",
+		"--game-compare-threshold=0.5", "--hangar-demo", "--game-demo"]
+	var refused_release := true
+	for flag in dev_flags:
+		if App.development_flag_message(str(flag), false).is_empty():
+			refused_release = false
+	_check("release : drapeaux de développement refusés", refused_release)
+	var game_flags := ["--main-menu", "--loading", "--hangar", "--map",
+		"--shop", "--craft", "--settings", "--game", "--game-level=2",
+		"--farm", "--farm-run", "--viewer", "--scene=hangar"]
+	var allowed_release := true
+	for flag in game_flags:
+		if not App.development_flag_message(str(flag), false).is_empty():
+			allowed_release = false
+	_check("release : options de jeu normales acceptées", allowed_release)
+	var accepted_debug := true
+	for flag in dev_flags:
+		if not App.development_flag_message(str(flag), true).is_empty():
+			accepted_debug = false
+	_check("debug : drapeaux de développement acceptés", accepted_debug)
+	var probe_script = App.get_script()
+	var release_probe = probe_script.new()
+	release_probe.call("_parse_args_for_build",
+		PackedStringArray(["--verify-ship", "--main-menu"]), false)
+	_check("release : parsing refusé sans activer le mode test",
+		str(release_probe.get("development_flag_refused")) == "--verify-ship"
+		and not bool(release_probe.get("verify_ship"))
+		and not bool(release_probe.get("main_menu"))
+		and not bool(release_probe.get("test_mode")))
+	release_probe.free()
+	var debug_probe = probe_script.new()
+	debug_probe.call("_parse_args_for_build", PackedStringArray(["--verify-ship"]), true)
+	_check("debug : parsing active le mode vérification",
+		str(debug_probe.get("development_flag_refused")).is_empty()
+		and bool(debug_probe.get("verify_ship"))
+		and bool(debug_probe.get("test_mode")))
+	debug_probe.free()
 	_end()
 
 
@@ -2289,10 +2413,15 @@ func _test_records_history() -> void:
 		bool(overlay.get("_history_open")) and int(overlay.get("_history_page")) == 0
 		and int(back_count["count"]) == 0)
 	var panel_rect: Rect2 = overlay.call("_rect_for", "history_panel")
-	_check("records historique : panneau centré dans le cadre",
+	var history_close_rect: Rect2 = overlay.call("_rect_for", "history_close")
+	var totals_top := panel_rect.position.y + geometry.HISTORY_TOTALS_OFFSET \
+		- HangarAssets.font().get_ascent(geometry.HISTORY_ROW_SIZE)
+	_check("records historique : panneau centré et solde sous CLOSE",
 		panel_rect.size == Vector2(600, 344)
 		and is_equal_approx(panel_rect.get_center().x, 410.0)
-		and Rect2(0, 0, 820, 480).encloses(panel_rect))
+		and Rect2(0, 0, 820, 480).encloses(panel_rect)
+		and totals_top >= history_close_rect.end.y + 4.0,
+		"panneau %s, CLOSE %s, solde haut %.1f" % [panel_rect, history_close_rect, totals_top])
 	var prev_rect: Rect2 = overlay.call("_rect_for", "history_prev")
 	var next_rect: Rect2 = overlay.call("_rect_for", "history_next")
 	_check("records historique : précédent inactif en première page",
@@ -2683,18 +2812,24 @@ func _test_localization() -> void:
 	var default_ok := DataStore.get_text("UI_SHOP_TITLE") == "SHOP" \
 		and DataStore.get_text("UI_WIN_PICK") == "Choose an upgrade:" \
 		and DataStore.get_text("UI_FARM_EXTRACT") == "EXTRACT" \
-		and DataStore.get_text("UI_HISTORY_BUTTON") == "HISTORY"
+		and DataStore.get_text("UI_HISTORY_BUTTON") == "HISTORY" \
+		and DataStore.get_text("UI_FARM_CLICK_AGAIN") == "CONFIRM AGAIN" \
+		and DataStore.get_text("UI_FARM_CLICK_AGAIN") != DataStore.get_text("UI_FARM_CONFIRM")
 	Localizer._apply("fr", false)
 	var fr_ok := DataStore.get_text("UI_SHOP_TITLE") == "BOUTIQUE" \
 		and DataStore.get_text("UI_WIN_PICK") == "Choisissez une amélioration :" \
 		and DataStore.get_text("UI_FARM_EXTRACT") == "EXTRAIRE" \
-		and DataStore.get_text("UI_HISTORY_BUTTON") == "HISTORIQUE"
+		and DataStore.get_text("UI_HISTORY_BUTTON") == "HISTORIQUE" \
+		and DataStore.get_text("UI_FARM_CLICK_AGAIN") == "CONFIRMER À NOUVEAU" \
+		and DataStore.get_text("UI_FARM_CLICK_AGAIN") != DataStore.get_text("UI_FARM_CONFIRM")
 	Localizer._apply("ru", false)
 	var ru_title := DataStore.get_text("UI_SHOP_TITLE")
 	var ru_ok := ru_title != "SHOP" and ru_title != "" \
 		and DataStore.get_text("UI_WIN_PICK") != "Choose an upgrade:" \
 		and DataStore.get_text("UI_RECORDS_SCORE").contains("%d") \
-		and DataStore.get_text("UI_HISTORY_BUTTON") == "ИСТОРИЯ"
+		and DataStore.get_text("UI_HISTORY_BUTTON") == "ИСТОРИЯ" \
+		and DataStore.get_text("UI_FARM_CLICK_AGAIN") == "ПОДТВЕРДИТЬ ЕЩЁ РАЗ" \
+		and DataStore.get_text("UI_FARM_CLICK_AGAIN") != DataStore.get_text("UI_FARM_CONFIRM")
 	Localizer._apply(previous_language, false)
 	_check("localisation : textes par défaut en anglais", default_ok)
 	_check("localisation : textes en français", fr_ok)
@@ -3803,6 +3938,14 @@ func _audit_hud(result: Dictionary) -> void:
 	ui.call("_draw")
 	ui.set("draw_target", null)
 	_audit_record(result, "hud", canvas)
+	var wave_centered := false
+	for record_value in canvas.records:
+		var record: Dictionary = record_value
+		if str(record.get("text", "")) == str(controller.enemies.wave_banner):
+			var raw: Rect2 = record.get("raw", Rect2())
+			wave_centered = absf(raw.get_center().x - App.STAGE_SIZE.x * 0.5) <= 2.0
+	if not wave_centered:
+		_audit_fail(result, "hud", "bandeau de vague non centré (centre attendu 410)")
 	ui.free()
 	controller.cleanup()
 	# Variantes d'environnement : bandeau, annonce et états des trois
@@ -5851,21 +5994,22 @@ func _test_selection_complete() -> void:
 
 
 func _test_sharp_ui_corners() -> void:
-	## Boutons et panneaux des écrans boutique, atelier, records, trophées,
-	## winroom, carte et détails : les coins des textures HD doivent être
-	## opaques (coins vifs), y compris le remplissage intérieur des panneaux.
+	## Panneaux des écrans boutique, atelier, records, trophées, winroom, carte et
+	## détails : coins opaques (coins vifs), y compris le remplissage intérieur.
+	## Boutons HD (originaux depuis le 23 décembre 2026,
+	## tools/build_original_buttons.py) : coins du panneau opaques dans une marge
+	## transparente, bordure d'accent conservée.
 	_start("coins vifs")
-	var square_points := [Vector2i(36, 36), Vector2i(516, 36),
-		Vector2i(36, 436), Vector2i(516, 436)]
 	var specs := [
 		{"id": 2, "frames": [0], "label": "bouton lecture carré",
-			"points": [Vector2i(32, 32), Vector2i(463, 32),
-				Vector2i(32, 463), Vector2i(463, 463)]},
+			"points": [Vector2i(23, 23), Vector2i(472, 23),
+				Vector2i(23, 472), Vector2i(472, 472)]},
 		{"id": 3, "frames": [0, 1], "label": "bouton vert large",
-			"points": [Vector2i(0, 0), Vector2i(1013, 0),
-				Vector2i(0, 245), Vector2i(1013, 245)]},
+			"points": [Vector2i(13, 13), Vector2i(1006, 13),
+				Vector2i(13, 238), Vector2i(1006, 238)]},
 		{"id": 4, "frames": [0, 1], "label": "bouton fermer",
-			"points": square_points},
+			"points": [Vector2i(22, 22), Vector2i(537, 22),
+				Vector2i(22, 457), Vector2i(537, 457)]},
 		{"id": 10, "frames": [0], "label": "panneau Pic_panel",
 			"points": [Vector2i(0, 0), Vector2i(495, 0),
 				Vector2i(0, 479), Vector2i(495, 479)]},
@@ -5880,9 +6024,11 @@ func _test_sharp_ui_corners() -> void:
 				Vector2i(10, 505), Vector2i(1740, 100)]},
 		{"id": 78, "frames": [0], "full_corners": true, "label": "portrait carte"},
 		{"id": 100, "frames": [0, 1], "label": "bouton retour",
-			"points": square_points},
+			"points": [Vector2i(22, 22), Vector2i(537, 22),
+				Vector2i(22, 457), Vector2i(537, 457)]},
 		{"id": 105, "frames": [0, 1], "label": "bouton info",
-			"points": square_points},
+			"points": [Vector2i(22, 22), Vector2i(537, 22),
+				Vector2i(22, 457), Vector2i(537, 457)]},
 		{"id": 129, "frames": [0], "label": "cadre vendre",
 			"points": [Vector2i(0, 0), Vector2i(447, 0),
 				Vector2i(0, 447), Vector2i(447, 447)]},
@@ -5890,7 +6036,8 @@ func _test_sharp_ui_corners() -> void:
 			"points": [Vector2i(0, 0), Vector2i(982, 0),
 				Vector2i(0, 206), Vector2i(982, 206)]},
 		{"id": 144, "frames": [0, 1], "label": "bouton valider",
-			"points": square_points},
+			"points": [Vector2i(22, 22), Vector2i(537, 22),
+				Vector2i(22, 457), Vector2i(537, 457)]},
 		{"id": 156, "frames": [0], "full_corners": true, "label": "portrait ingénieur"},
 		{"id": 166, "frames": [0], "full_corners": true, "label": "portrait boutique"},
 	]
@@ -5948,15 +6095,15 @@ func _test_sharp_ui_corners() -> void:
 	# seulement le coin extérieur opaque.
 	var inner_specs := [
 		{"id": 4, "frames": [0, 1], "label": "bouton fermer",
-			"points": [[Vector2i(56, 56), "dark"], [Vector2i(66, 66), "bright"]]},
+			"points": [[Vector2i(24, 24), "accent"]]},
 		{"id": 100, "frames": [0, 1], "label": "bouton retour",
-			"points": [[Vector2i(56, 56), "dark"], [Vector2i(66, 66), "bright"]]},
+			"points": [[Vector2i(24, 24), "accent"]]},
 		{"id": 105, "frames": [0, 1], "label": "bouton info",
-			"points": [[Vector2i(56, 56), "dark"], [Vector2i(66, 66), "bright"]]},
+			"points": [[Vector2i(24, 24), "accent"]]},
 		{"id": 144, "frames": [0, 1], "label": "bouton valider",
-			"points": [[Vector2i(56, 56), "dark"], [Vector2i(66, 66), "bright"]]},
+			"points": [[Vector2i(24, 24), "accent"]]},
 		{"id": 3, "frames": [0, 1], "label": "bouton vert large",
-			"points": [[Vector2i(20, 20), "gray"], [Vector2i(30, 30), "green_yellow"]]},
+			"points": [[Vector2i(13, 13), "accent"]]},
 		{"id": 21, "frames": [0, 1], "label": "carte trophée verrouillée",
 			"points": [[Vector2i(20, 20), "opaque"], [Vector2i(40, 40), "bright"]]},
 		{"id": 131, "frames": [0], "label": "compteur cristaux",
@@ -6121,6 +6268,10 @@ func _sharp_pixel_ok(image: Image, point: Vector2i, kind: String) -> bool:
 			return maxf(color.r, maxf(color.g, color.b)) < 0.25
 		"bright":
 			return minf(color.r, minf(color.g, color.b)) > 0.75
+		"accent":
+			var high := maxf(color.r, maxf(color.g, color.b))
+			var low := minf(color.r, minf(color.g, color.b))
+			return high > 0.75 and high - low > 0.25
 		"gray":
 			return minf(color.r, minf(color.g, color.b)) > 0.5
 		"green_yellow":

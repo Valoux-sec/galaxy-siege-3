@@ -113,7 +113,7 @@ Kind regards,
 | Sprites top-level restants | `assets/sprites/*.png` | 0 (141 PNG top-level tous originaux ou art fourni ; 37 non référencés supprimés le 22 décembre 2026) | — |
 | Sprites décompilés | `assets/sprites/decompiled/**` | 463 PNG hérités (+ 1 atlas Days One, 4 tuiles, 2 décors d'étoiles et 3 replis 1x de planètes originaux ; 293 PNG jamais chargés supprimés le 22 décembre 2026) | Galaxy Siege 3 (extraction FFDec) |
 | Sprites HD | `assets/sprites/hd/**` | 359 PNG hérités (+ 7 planètes IA, 4 tuiles, 2 décors d'étoiles, 3 planètes de fond ; 2 fonds WebP IA) | Galaxy Siege 3 (ré-export HD) |
-| Boutons HD | `assets/sprites/hd_buttons/**` | 53 PNG + `manifest.json` | Galaxy Siege 3 (ré-export HD) |
+| Boutons HD | `assets/sprites/hd_buttons/**` | 0 (53 PNG + `manifest.json` remplacés par des créations originales le 23 décembre 2026, `tools/build_original_buttons.py`) | **Retirés de la demande** |
 | Police bitmap Walibi 0615 | `assets/sprites/decompiled/DefineSprite_181_Font_clip_title/1.png` rempli par Days One (OFL), `apk-work/extract/data/fonts/179_Walibi0615.ttf` (local) | 0 (remplacée le 22 décembre 2026) | **Retirée du jeu** |
 | Données de jeu | `Data/` : 13 JSON reformulés le 22 décembre 2026 dans le schéma projet (`reborn.*`), 0 dérivé listé | 0 | Hors demande (valeurs de règles seules, noms de symboles et métadonnées d'extraction remplacés) |
 | Références de comparaison | `docs/renders/reference/**`, `docs/renders/game/baseline/**` | captures d'écran | Galaxy Siege 3 (captures du jeu d'origine) |

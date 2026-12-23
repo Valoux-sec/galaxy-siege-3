@@ -1,12 +1,22 @@
 {
   "ok": true,
   "version": "0.10.0",
-  "checks": 683,
+  "checks": 694,
   "failures": [],
   "cases": [
     {
       "case": "routes",
       "checks": 24,
+      "ok": true
+    },
+    {
+      "case": "routeur transactionnel",
+      "checks": 6,
+      "ok": true
+    },
+    {
+      "case": "drapeaux CLI de développement",
+      "checks": 5,
       "ok": true
     },
     {

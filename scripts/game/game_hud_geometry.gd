@@ -69,8 +69,13 @@ const FUEL_RESERVE_SURFACE_HEIGHT := 2.0
 const FUEL_RESERVE_LETTER_SIZE := 8
 const FUEL_RESERVE_LETTER_WIDTH := 10.0
 
-## Bandeau de vague.
-const WAVE_POSITION := Vector2(410, 94)
+## Bandeau de vague. `draw_string` centré dessine dans [x, x + WAVE_WIDTH] :
+## x = 410 - 220 / 2 = 300 pour centrer le texte sur le stage de 820 px.
+const WAVE_POSITION := Vector2(300, 94)
+## En campagne, la distance du pointeur d'objectif occupe y 70..83 au centre :
+## le bandeau descend pour ne pas recouvrir ce texte. En Faille, l'alerte
+## d'ennemis du haut commence à y 105 : la position de base y 94 reste libre.
+const WAVE_CAMPAIGN_Y := 108.0
 const WAVE_WIDTH := 220.0
 const WAVE_SIZE := 15
 ## Taille minimale du bandeau de vague : les libellés longs (FR/RU) réduisent

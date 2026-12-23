@@ -835,13 +835,19 @@ func _from_dict_in_place(data: Dictionary) -> bool:
 		error = "liste de modules invalide"
 		return false
 	var entries: Array = raw_entries
+	var max_paid_price := catalog.max_price() if catalog != null else 0
 	for value in entries:
 		if typeof(value) != TYPE_DICTIONARY:
 			error = "entrée de module invalide"
 			return false
 		var entry: Dictionary = value
-		var type_id := int(entry.get("type", -1))
-		var level := int(entry.get("level", 1))
+		var raw_type: Variant = entry.get("type", -1)
+		var raw_level: Variant = entry.get("level", 1)
+		if not _is_finite_integer(raw_type) or not _is_finite_integer(raw_level):
+			error = "type ou niveau de module invalide"
+			return false
+		var type_id := int(raw_type)
+		var level := int(raw_level)
 		var raw_crafted: Variant = entry.get("crafted", {})
 		if typeof(raw_crafted) != TYPE_DICTIONARY:
 			error = "statistiques de module invalides"
@@ -852,23 +858,38 @@ func _from_dict_in_place(data: Dictionary) -> bool:
 			error = "emplacement de module inconnu : %s" % location
 			return false
 		var raw_cell: Variant = entry.get("cell", [-1, -1])
-		if typeof(raw_cell) != TYPE_ARRAY or (raw_cell as Array).size() < 2:
+		if typeof(raw_cell) != TYPE_ARRAY or (raw_cell as Array).size() < 2 \
+				or not _is_finite_integer((raw_cell as Array)[0]) \
+				or not _is_finite_integer((raw_cell as Array)[1]):
 			error = "coordonnées de module invalides"
 			return false
 		var cell_array: Array = raw_cell
+		var raw_rotation: Variant = entry.get("rotation", 0)
+		if not _is_finite_integer(raw_rotation):
+			error = "orientation de module invalide"
+			return false
+		var rotation := int(raw_rotation)
+		if rotation < 0 or rotation > 270 or rotation % 90 != 0:
+			error = "orientation de module invalide"
+			return false
 		var module := catalog.make_module(type_id, level, location,
-			Vector2i(-1, -1), int(entry.get("rotation", 0)), crafted)
+			Vector2i(-1, -1), rotation, crafted)
 		if module == null:
 			error = "module impossible à reconstruire : type %d niveau %d" % [type_id, level]
 			return false
-		module.paid_price = int(entry.get("paidPrice", module.price))
+		var raw_paid: Variant = entry.get("paidPrice", module.price)
+		if not _is_finite_integer(raw_paid) or int(raw_paid) < 0 \
+				or int(raw_paid) > max_paid_price:
+			error = "prix payé invalide"
+			return false
+		module.paid_price = int(raw_paid)
 		module.id = str(entry.get("id", "m%d" % next_id))
 		if module.id.is_empty() or modules.has(module.id):
 			error = "identifiant de module dupliqué : %s" % module.id
 			return false
 		module.cell = Vector2i(int(cell_array[0]), int(cell_array[1]))
 		module.location = location
-		module.rotation = int(entry.get("rotation", 0))
+		module.rotation = rotation
 		if module.location == "ship":
 			var placed := grid.place(module.id, module.cell, module.footprint,
 				module.rotation, module.allowed_rotations)
@@ -1384,6 +1405,18 @@ func export_as3_ship() -> String:
 
 
 func import_as3_ship(text: String) -> bool:
+	## Import transactionnel : le profil courant n'est remplacé qu'après
+	## validation complète de la liste AS3 dans un état candidat.
+	var candidate := ShipState.new(catalog)
+	if not candidate._import_as3_in_place(text):
+		error = candidate.error
+		return false
+	_adopt(candidate)
+	error = ""
+	return true
+
+
+func _import_as3_in_place(text: String) -> bool:
 	clear()
 	if text.strip_edges().is_empty():
 		error = "sauvegarde AS3 vide"
@@ -1395,20 +1428,33 @@ func import_as3_ship(text: String) -> bool:
 		if parts.size() < 4:
 			error = "entrée AS3 incomplète : %s" % raw
 			return false
-		var type_id := int(parts[0])
-		var level := int(parts[1])
+		for index in range(parts.size()):
+			parts[index] = parts[index].strip_edges()
 		var crafted: Dictionary = {}
 		var cell_offset := 2
+		if not parts[0].is_valid_int() or not parts[1].is_valid_int():
+			error = "entrée AS3 invalide : %s" % raw
+			return false
+		var type_id := int(parts[0])
+		var level := int(parts[1])
 		if type_id == 50:
 			if parts.size() < 9:
 				error = "module fabriqué AS3 incomplet"
 				return false
+			for index in range(2, 9):
+				if not parts[index].is_valid_int():
+					error = "module fabriqué AS3 invalide : %s" % raw
+					return false
 			crafted = {
 				"damage": int(parts[2]), "range": int(parts[3]),
 				"bulletsCount": int(parts[4]), "HP": int(parts[5]),
 				"price": int(parts[6]),
 			}
 			cell_offset = 7
+		if not parts[cell_offset].is_valid_int() \
+				or not parts[cell_offset + 1].is_valid_int():
+			error = "cellule AS3 invalide : %s" % raw
+			return false
 		var cell := Vector2i(int(parts[cell_offset]), int(parts[cell_offset + 1]))
 		var module := add_module(type_id, level, "ship", cell, 0, crafted)
 		if module == null:
@@ -1544,8 +1590,9 @@ func _load_progress(data: Dictionary) -> bool:
 		clampi(raw_completed_y, -2, 2))
 	if completed_level.x < 0:
 		completed_level.y = 0
-	max_completed_level = clampi(int(data.get("maxCompleted",
-		data.get("maxCompletedLevelNum", 0))), 0, 127)
+	# `maxCompleted` sauvegardé n'est jamais adopté tel quel : il est recalculé
+	# uniquement depuis les niveaux réellement terminés ci-dessous.
+	max_completed_level = 0
 	completed_levels.clear()
 	var raw_levels: Variant = data.get("levels", {})
 	if typeof(raw_levels) == TYPE_DICTIONARY:
@@ -1806,6 +1853,9 @@ func record_battle(level_x: int, level_y: int, report: Dictionary) -> void:
 
 
 func _load_ship_configs(raw: Variant) -> void:
+	## Assainit les trois configurations sans bloquer le profil : chaque entrée
+	## est validée par le helper unique du catalogue et ses statistiques sont
+	## recalculées, jamais reprises telles quelles du fichier.
 	ship_configs = [{}, {}, {}]
 	if typeof(raw) != TYPE_ARRAY:
 		return
@@ -1820,36 +1870,9 @@ func _load_ship_configs(raw: Variant) -> void:
 			continue
 		var modules: Array = []
 		for raw_module in raw_modules:
-			if typeof(raw_module) != TYPE_DICTIONARY:
-				continue
-			var entry := raw_module as Dictionary
-			var raw_cell: Variant = entry.get("cell", [])
-			if typeof(raw_cell) != TYPE_ARRAY or (raw_cell as Array).size() < 2:
-				continue
-			var cell := raw_cell as Array
-			var cell_x := int(cell[0])
-			var cell_y := int(cell[1])
-			if cell_x < 0 or cell_y < 0 or cell_x >= ShipGrid.WIDTH \
-					or cell_y >= ShipGrid.HEIGHT:
-				continue
-			var module_id := str(entry.get("id", ""))
-			var type_id := int(entry.get("type_id", entry.get("type", -1)))
-			if module_id.is_empty() or type_id < 0:
-				continue
-			var raw_stats: Variant = entry.get("stats", {})
-			var raw_crafted: Variant = entry.get("crafted", {})
-			modules.append({
-				"id": module_id,
-				"type_id": type_id,
-				"level": maxi(1, int(entry.get("level", 1))),
-				"cell": [cell_x, cell_y],
-				"rotation": int(entry.get("rotation", 0)),
-				"stats": (raw_stats as Dictionary).duplicate(true) \
-					if typeof(raw_stats) == TYPE_DICTIONARY else {},
-				"crafted": (raw_crafted as Dictionary).duplicate(true) \
-					if typeof(raw_crafted) == TYPE_DICTIONARY else {},
-				"alive": true,
-			})
+			var cleaned := ModuleCatalog.clean_config_entry(raw_module, catalog)
+			if not cleaned.is_empty():
+				modules.append(cleaned)
 		var slot_name := str(slot.get("name", "")).strip_edges()
 		if slot_name.length() > 40:
 			slot_name = slot_name.substr(0, 40)

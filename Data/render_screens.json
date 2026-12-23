@@ -6,42 +6,42 @@
       "maxPctOver16": 42.0
     },
     "shop": {
-      "reason": "Panneau d'information du module rétréci et VENDRE décalé pour ne plus se recouvrir, inventaire collé à gauche, grille et rangée d'information centrées (24 cases, aide et flèches de défilement) et bouton « restaurer les achats » masqué (demande du 18 décembre 2026) ; planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde l'ancien HUD, le bouton vert du SWF, l'inventaire à 20 cases sans aide et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis. Tourelles remplacées par des créations originales le 22 décembre 2026 ; la référence garde les anciennes armes. Décors d'étoiles Space_StarB_pic/Space_StarF_pic et tuiles de terrain Tiles_s1..s4 remplacés par des créations originales le 22 décembre 2026 (tools/build_original_world_art.py, tools/build_background_planets.py) ; la référence garde les anciens décors et les anciennes tuiles.",
+      "reason": "Panneau d'information du module rétréci et VENDRE décalé pour ne plus se recouvrir, inventaire collé à gauche, grille et rangée d'information centrées (24 cases, aide et flèches de défilement) et bouton « restaurer les achats » masqué (demande du 18 décembre 2026) ; planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde l'ancien HUD, le bouton vert du SWF, l'inventaire à 20 cases sans aide et les anciennes planètes de fond du SWF. Châssis de modules régénérés à coins vifs (bleu nuit/orange, acier/cyan, or) le 18 décembre 2026 ; la référence garde les anciens châssis. Tourelles remplacées par des créations originales le 22 décembre 2026 ; la référence garde les anciennes armes. Décors d'étoiles Space_StarB_pic/Space_StarF_pic et tuiles de terrain Tiles_s1..s4 remplacés par des créations originales le 22 décembre 2026 (tools/build_original_world_art.py, tools/build_background_planets.py) ; la référence garde les anciens décors et les anciennes tuiles. Boutons HD remplacés par des créations originales à coins vifs le 23 décembre 2026 (tools/build_original_buttons.py) ; la référence garde les boutons HD hérités du SWF.",
       "maxMeanAbs": 13.9,
       "maxPctOver16": 35.0
     },
     "settings": {
-      "reason": "Bouton langue FR encadré dans le style des autres boutons et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; boutons Exporter/Importer la sauvegarde ajoutés sous la rangée le 19 décembre 2026 ; la référence n'a ni ces boutons ni le bouton langue et garde les anciennes planètes de fond du SWF. Décors d'étoiles Space_StarB_pic/Space_StarF_pic remplacés par des créations originales le 22 décembre 2026 (tools/build_original_world_art.py) ; la référence garde les anciens décors.",
-      "maxMeanAbs": 10.4,
-      "maxPctOver16": 35.5
+      "reason": "Bouton langue FR encadré dans le style des autres boutons et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; boutons Exporter/Importer la sauvegarde ajoutés sous la rangée le 19 décembre 2026 ; la référence n'a ni ces boutons ni le bouton langue et garde les anciennes planètes de fond du SWF. Décors d'étoiles Space_StarB_pic/Space_StarF_pic remplacés par des créations originales le 22 décembre 2026 (tools/build_original_world_art.py) ; la référence garde les anciens décors. Boutons HD remplacés par des créations originales à coins vifs le 23 décembre 2026 (tools/build_original_buttons.py) ; la référence garde les boutons HD hérités du SWF.",
+      "maxMeanAbs": 11.5,
+      "maxPctOver16": 39.5
     },
     "craft": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF. Décors d'étoiles Space_StarB_pic/Space_StarF_pic, tuiles Tiles_s1..s4 et replis 1x des planètes Space_p1/p2/p3 remplacés par des créations originales le 22 décembre 2026 (tools/build_original_world_art.py, tools/build_background_planets.py) ; la référence garde les anciens décors.",
-      "maxMeanAbs": 9.0,
-      "maxPctOver16": 30.5
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF. Décors d'étoiles Space_StarB_pic/Space_StarF_pic, tuiles Tiles_s1..s4 et replis 1x des planètes Space_p1/p2/p3 remplacés par des créations originales le 22 décembre 2026 (tools/build_original_world_art.py, tools/build_background_planets.py) ; la référence garde les anciens décors. Boutons HD remplacés par des créations originales à coins vifs le 23 décembre 2026 (tools/build_original_buttons.py) ; la référence garde les boutons HD hérités du SWF.",
+      "maxMeanAbs": 13.0,
+      "maxPctOver16": 35.0
     },
     "recordsRoom": {
-      "reason": "Boutons verts du classement et lecteur inertes masqués, croix de fermeture active et bouton retour encadré lisible (demande du 18 décembre 2026) ; deux lignes de records de combat ajoutées le 19 décembre 2026 (dégâts, précision, records par niveau) ; la référence garde les boutons, le petit libellé du SWF et aucun record de combat.",
-      "maxMeanAbs": 12.5,
-      "maxPctOver16": 11.5
+      "reason": "Boutons verts du classement et lecteur inertes masqués, croix de fermeture active et bouton retour encadré lisible (demande du 18 décembre 2026) ; deux lignes de records de combat ajoutées le 19 décembre 2026 (dégâts, précision, records par niveau) ; la référence garde les boutons, le petit libellé du SWF et aucun record de combat. Boutons HD remplacés par des créations originales à coins vifs le 23 décembre 2026 (tools/build_original_buttons.py) ; la référence garde les boutons HD hérités du SWF.",
+      "maxMeanAbs": 13.5,
+      "maxPctOver16": 12.5
     },
     "trophyRoom": {
-      "reason": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF. Nébuleuses et animations d'arrière-plan du 18 décembre 2026 ; la référence garde le décor statique. Décors d'étoiles Space_StarB_pic/Space_StarF_pic et replis 1x des planètes Space_p1/p2/p3 remplacés par des créations originales le 22 décembre 2026 (tools/build_original_world_art.py, tools/build_background_planets.py) ; la référence garde les anciens décors.",
-      "maxMeanAbs": 6.6,
-      "maxPctOver16": 17.0
+      "reason": "Boutons et panneaux à coins vifs, titre de description remonté et texte vide localisé (demandes des 17 et 18 décembre 2026) et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les coins arrondis, le texte d'origine et les anciennes planètes de fond du SWF. Nébuleuses et animations d'arrière-plan du 18 décembre 2026 ; la référence garde le décor statique. Décors d'étoiles Space_StarB_pic/Space_StarF_pic et replis 1x des planètes Space_p1/p2/p3 remplacés par des créations originales le 22 décembre 2026 (tools/build_original_world_art.py, tools/build_background_planets.py) ; la référence garde les anciens décors. Boutons HD remplacés par des créations originales à coins vifs le 23 décembre 2026 (tools/build_original_buttons.py) ; la référence garde les boutons HD hérités du SWF.",
+      "maxMeanAbs": 8.7,
+      "maxPctOver16": 17.5
     },
     "winroom": {
-      "reason": "Fond BG_theend ré-exporté en HD et boutons à coins vifs (demande du 17 décembre 2026) ; la référence garde le fond et les coins arrondis d'origine.",
-      "maxMeanAbs": 0.6,
-      "maxPctOver16": 0.35
+      "reason": "Fond BG_theend ré-exporté en HD et boutons à coins vifs (demande du 17 décembre 2026) ; la référence garde le fond et les coins arrondis d'origine. Boutons HD remplacés par des créations originales à coins vifs le 23 décembre 2026 (tools/build_original_buttons.py) ; la référence garde les boutons HD hérités du SWF.",
+      "maxMeanAbs": 1.8,
+      "maxPctOver16": 1.4
     },
     "mapScene": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF. Nébuleuses dérivantes, étoiles scintillantes et étoiles filantes animées le 18 décembre 2026 ; la référence garde une carte statique. Planètes de carte (Pic_mapStar) régénérées par IA le 19 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les anciennes planètes à plat. Nébuleuses remplacées par des créations originales le 22 décembre 2026 ; la référence garde les nébuleuses du SWF. Décors d'étoiles Space_StarB_pic/Space_StarF_pic et replis 1x des planètes Space_p1/p2/p3 remplacés par des créations originales le 22 décembre 2026 (tools/build_original_world_art.py, tools/build_background_planets.py) ; la référence garde les anciens décors.",
-      "maxMeanAbs": 52.0,
-      "maxPctOver16": 99.0
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) et planètes de fond Space_p1/p2/p3 régénérées par IA le 20 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les coins arrondis et les anciennes planètes de fond du SWF. Nébuleuses dérivantes, étoiles scintillantes et étoiles filantes animées le 18 décembre 2026 ; la référence garde une carte statique. Planètes de carte (Pic_mapStar) régénérées par IA le 19 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les anciennes planètes à plat. Nébuleuses remplacées par des créations originales le 22 décembre 2026 ; la référence garde les nébuleuses du SWF. Décors d'étoiles Space_StarB_pic/Space_StarF_pic et replis 1x des planètes Space_p1/p2/p3 remplacés par des créations originales le 22 décembre 2026 (tools/build_original_world_art.py, tools/build_background_planets.py) ; la référence garde les anciens décors. Boutons HD remplacés par des créations originales à coins vifs le 23 décembre 2026 (tools/build_original_buttons.py) ; la référence garde les boutons HD hérités du SWF.",
+      "maxMeanAbs": 53.5,
+      "maxPctOver16": 99.6
     },
     "details": {
-      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF. Planète principale et petite planète (Pic_mapStar) régénérées par IA le 19 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les anciennes planètes à plat. Nébuleuses remplacées par des créations originales le 22 décembre 2026 ; la référence garde les nébuleuses du SWF.",
+      "reason": "Boutons et panneaux à coins vifs (demande du 17 décembre 2026) ; la référence garde les coins arrondis du SWF. Planète principale et petite planète (Pic_mapStar) régénérées par IA le 19 décembre 2026 (inspiration Space Arena, voir docs/ART-INSPIRATION-APK.md) ; la référence garde les anciennes planètes à plat. Nébuleuses remplacées par des créations originales le 22 décembre 2026 ; la référence garde les nébuleuses du SWF. Boutons HD remplacés par des créations originales à coins vifs le 23 décembre 2026 (tools/build_original_buttons.py) ; la référence garde les boutons HD hérités du SWF.",
       "maxMeanAbs": 36.5,
       "maxPctOver16": 80.0
     },

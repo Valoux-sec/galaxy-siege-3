@@ -1,5 +1,6 @@
 {
- "generator": "tools/build_hd_buttons.py",
+ "generator": "tools/build_original_buttons.py",
+ "origin": "original",
  "count": 53,
  "textures": 34,
  "records": [
@@ -8,7 +9,7 @@
    "name": "Pic_arrow_btn",
    "dir": "DefineSprite_89_Pic_arrow_btn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_89_Pic_arrow_btn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     62,
     62
@@ -19,14 +20,14 @@
     496
    ],
    "scale": 8,
-   "sha256": "22365e5f48c3c8278d6d6ee9d5b53afd2279ff482e38e2480adfec82723c5469"
+   "sha256": "156164232e3d15e37feaf25bc9369664ccd79b0318a3ba1a595db9b78cf6969f"
   },
   {
    "textureId": 3,
    "name": "Pic_button",
    "dir": "DefineSprite_92_Pic_button",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_92_Pic_button/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     255,
     63
@@ -37,14 +38,14 @@
     252
    ],
    "scale": 4,
-   "sha256": "c9eb4f6c7d89209d6f909709cc6bc238f1ea345eaece26b2d26f297f624706c1"
+   "sha256": "c77e5e2fe45195be656f6ec4e84f663c27282e6e27019f3678dc340fb9c75fe2"
   },
   {
    "textureId": 3,
    "name": "Pic_button",
    "dir": "DefineSprite_92_Pic_button",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_92_Pic_button/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     255,
     63
@@ -55,14 +56,14 @@
     252
    ],
    "scale": 4,
-   "sha256": "25b41e89410f290e6b57b99b9df450dcb2243893b6fe17d445b28059f02ba73f"
+   "sha256": "9fae574d1b535cf7a28fd1825fcb99ac2bb50a5e72a7fd6fa6fb91a065a797cf"
   },
   {
    "textureId": 4,
    "name": "Pic_close_btn",
    "dir": "DefineSprite_95_Pic_close_btn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_95_Pic_close_btn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -73,14 +74,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "7707db6491fd1e3d6c20412428155aaed6362b872e96c56e3e0fbf470cae93b5"
+   "sha256": "7b6fe3043439b82c8f46bbdb1d189da985e6c367af425b2d5ba277798215c8e6"
   },
   {
    "textureId": 4,
    "name": "Pic_close_btn",
    "dir": "DefineSprite_95_Pic_close_btn",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_95_Pic_close_btn/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -91,14 +92,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "2fdaf1fd1e1bd8f8adf0cbcd3f89a1e98216e741aeb84b8ee9c47ad8dbebd34f"
+   "sha256": "2f1e2e4c4486360cc8f22a780d488ab1309a25bb4848cf7153a3faa887933772"
   },
   {
    "textureId": 7,
    "name": "Pic_fx_btn",
    "dir": "DefineSprite_111_Pic_fx_btn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_111_Pic_fx_btn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -109,14 +110,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "f83ee1200b31848424f04190766a25f13c7d423205c419e601246e089c1bf2c2"
+   "sha256": "7c15b44d8b7d4f8f9ec1dc42e726f1bc76379beffc45df97b44bdbd1a57476ed"
   },
   {
    "textureId": 7,
    "name": "Pic_fx_btn",
    "dir": "DefineSprite_111_Pic_fx_btn",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_111_Pic_fx_btn/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -127,14 +128,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "4c22eda60225d77a5b025714690889ff83aa3c044ca31f2b7ff72dbc1bd8039a"
+   "sha256": "9398aa94db008ca30def10589035d09493e65469c463e509b07065a51acc023f"
   },
   {
    "textureId": 7,
    "name": "Pic_fx_btn",
    "dir": "DefineSprite_111_Pic_fx_btn",
    "frame": 3,
-   "source": "assets/sprites/decompiled/DefineSprite_111_Pic_fx_btn/3.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -145,14 +146,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "683a0afa477cec9cffc5663b8c664ba3a0fb3767d1fc58de9b35c77fc8f7e282"
+   "sha256": "3739b843ad19c30b26083b3d8d7c4e1a382f43d539b350ee91c0a8e5fb049c6b"
   },
   {
    "textureId": 7,
    "name": "Pic_fx_btn",
    "dir": "DefineSprite_111_Pic_fx_btn",
    "frame": 4,
-   "source": "assets/sprites/decompiled/DefineSprite_111_Pic_fx_btn/4.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -163,14 +164,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "ca60df166af230f9c55be30bc53e81b435909859a1d981995414c3c8672da557"
+   "sha256": "4662bcea4ec4abeb2380f5377075b17f671e6d00ee0859cfb042e127468cd048"
   },
   {
    "textureId": 9,
    "name": "Pic_mus_btn",
    "dir": "DefineSprite_121_Pic_mus_btn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_121_Pic_mus_btn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -181,14 +182,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "121645636fb90ee78f3b6f8fc9cd941a1c150d440970949888dc0200eb0d2c48"
+   "sha256": "d763f90e1809386be059491fa4bb98864e02ff59a55f39458faf607ed206d3aa"
   },
   {
    "textureId": 9,
    "name": "Pic_mus_btn",
    "dir": "DefineSprite_121_Pic_mus_btn",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_121_Pic_mus_btn/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -199,14 +200,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "7441006907c273d7c9e776f0140585d6ea99fec27fa0ba1ed0cc090211d245ee"
+   "sha256": "c708405047a4cf19ee31b5b7a22064599748cf56ae8d1e5b54d3f9ce23f7768e"
   },
   {
    "textureId": 9,
    "name": "Pic_mus_btn",
    "dir": "DefineSprite_121_Pic_mus_btn",
    "frame": 3,
-   "source": "assets/sprites/decompiled/DefineSprite_121_Pic_mus_btn/3.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -217,14 +218,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "5b75eebea3e4510950215ff8eedd039c39dc3a0bdbaa3e0f6f6fbb993377627a"
+   "sha256": "4e142c2b061f0952e5df5125eb3786fe0c7335d9c2e1de403c1d09f9c944f8cd"
   },
   {
    "textureId": 9,
    "name": "Pic_mus_btn",
    "dir": "DefineSprite_121_Pic_mus_btn",
    "frame": 4,
-   "source": "assets/sprites/decompiled/DefineSprite_121_Pic_mus_btn/4.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -235,14 +236,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "8d702902db685c86923716f8f4b4c640e7e687d1f686dca676793b66a56d551f"
+   "sha256": "ec69fe4ae18e4426e2ba0d26f69cd42236ec4f6a8b4fbb3859b32a75cafdc023"
   },
   {
    "textureId": 11,
    "name": "Pic_replay_btn",
    "dir": "DefineSprite_139_Pic_replay_btn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_139_Pic_replay_btn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -253,14 +254,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "3587d5eec62262833d1bc32b81b77ac544e2f2fc80e9aefd102d8fde1094b21e"
+   "sha256": "ee4ab654ed7c677511fee9c48fdeea08f8964d129175852bd3a29039f3282a73"
   },
   {
    "textureId": 17,
    "name": "UI_resume",
    "dir": "DefineSprite_169_UI_resume",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_169_UI_resume/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     207,
     207
@@ -271,14 +272,14 @@
     828
    ],
    "scale": 4,
-   "sha256": "130998190d7e264f3af3edf96d42c6da7719e5f2c8be2f4a06e47fede098c298"
+   "sha256": "b5c68f93317344861a08735e5d39d98d318d4300962a338b08725ae4429cf03c"
   },
   {
    "textureId": 18,
    "name": "Pic_trophy_btn",
    "dir": "DefineSprite_154_Pic_trophy_btn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_154_Pic_trophy_btn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     69
@@ -289,14 +290,14 @@
     552
    ],
    "scale": 8,
-   "sha256": "93ddcd15d7016ed1ff7d1d0c315275a58ce1c17e273a1dd2047c1afaf77d3ae5"
+   "sha256": "339bde6a0c65f4a5da0918d8ee278c035ab99b8dfe83cf15a9b3f6d76cf9229c"
   },
   {
    "textureId": 22,
    "name": "Pic_play_btn",
    "dir": "DefineSprite_130_Pic_play_btn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_130_Pic_play_btn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     124,
     124
@@ -307,14 +308,14 @@
     992
    ],
    "scale": 8,
-   "sha256": "d4073b0e1cd230ca9adcc22c3a6d63773aa4f2d13ecff5ca79398c91dd383046"
+   "sha256": "a8e9d37ca2e06a5712564e6785ff9d8b421cdd46a49e21d69612c2936b0c122e"
   },
   {
    "textureId": 24,
    "name": "Pic_scores_btn",
    "dir": "DefineSprite_142_Pic_scores_btn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_142_Pic_scores_btn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     62,
     62
@@ -325,14 +326,14 @@
     496
    ],
    "scale": 8,
-   "sha256": "adf4c7733fc8a3642c58c52c11abdd95fdfafdc10d767198e0f41666e64f17c4"
+   "sha256": "ebdb0caa2e3ea8f9f8829609ac317deb377e154c8d27728f24c342aa4f26df71"
   },
   {
    "textureId": 71,
    "name": "UI_menuBtn",
    "dir": "DefineSprite_165_UI_menuBtn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_165_UI_menuBtn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     42,
     42
@@ -343,14 +344,14 @@
     336
    ],
    "scale": 8,
-   "sha256": "348f5a551485b797bb67da540f7f0d769247f4888107ac237f192e0d6e684925"
+   "sha256": "343227f812044d4ef16cbaf26c25671ea85b177987bb9ef62e9fd606e5434102"
   },
   {
    "textureId": 100,
    "name": "Btn_back",
    "dir": "DefineSprite_39_Btn_back",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_39_Btn_back/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -361,14 +362,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "45fc98152b91922361b259b7663e45cb035ede247d581c543240a614f32acc81"
+   "sha256": "2ecb373767671d1063f038e1784b14cf87f9f0f58ef0fffd4f26f5346b564ab5"
   },
   {
    "textureId": 100,
    "name": "Btn_back",
    "dir": "DefineSprite_39_Btn_back",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_39_Btn_back/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -379,14 +380,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "2db33d008ef44ccec5c89403de2ea0466b7c4047539aca58a5749000628b5c5a"
+   "sha256": "a71ec7d632ca4632ad785267fb63acf58d843c03b21fc0691966eb8b254219d1"
   },
   {
    "textureId": 101,
    "name": "Btn_launch",
    "dir": "DefineSprite_54_Btn_launch",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_54_Btn_launch/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     118,
     118
@@ -397,14 +398,14 @@
     944
    ],
    "scale": 8,
-   "sha256": "d49a7dd1945abed7b6a7c152411b432881ac10f9214078444e3a4e11fa5e50c4"
+   "sha256": "da190a07b4e74612fb67ccea6cf180d32507a09435bafb533ec08adeccf80e5c"
   },
   {
    "textureId": 101,
    "name": "Btn_launch",
    "dir": "DefineSprite_54_Btn_launch",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_54_Btn_launch/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     118,
     118
@@ -415,14 +416,14 @@
     944
    ],
    "scale": 8,
-   "sha256": "fcdbebcecdcbb5267cf18a72f4a62ffb7e7ec4a1d0e7aa6861fcad03aa137ee7"
+   "sha256": "6cf1a446bf2a73d06f0e0418610aca66e907065d78222a5161f2a8547311e0c8"
   },
   {
    "textureId": 102,
    "name": "Btn_map",
    "dir": "DefineSprite_57_Btn_map",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_57_Btn_map/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -433,14 +434,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "87ec1f35191c6354b4d6b97584a4cf237460ca42a40309f9c762dd7db78243bd"
+   "sha256": "bdd9aeabada664b8b380783a785fe140d118127cd13deeae0003d930a4be115f"
   },
   {
    "textureId": 102,
    "name": "Btn_map",
    "dir": "DefineSprite_57_Btn_map",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_57_Btn_map/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -451,14 +452,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "75d71208cdec189e6c14de0af7a14da6aed27b5750ba123d9c3b34cbcfd34c47"
+   "sha256": "e3d48905c27af0462f04fa2e384df02a61901564f5db41f03431fb0b84c55eec"
   },
   {
    "textureId": 103,
    "name": "Btn_settings",
    "dir": "DefineSprite_60_Btn_settings",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_60_Btn_settings/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -469,14 +470,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "7154236b17855d24c3bbe1df585bbce4fd5b2d9c8886ba0edcc912c99034fbac"
+   "sha256": "961811864bb237d14847c9ad05a8292b71c65c411c4019b1675a5450e87dcb30"
   },
   {
    "textureId": 103,
    "name": "Btn_settings",
    "dir": "DefineSprite_60_Btn_settings",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_60_Btn_settings/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -487,14 +488,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "9107966b389698fdef11e92a583c8377132e5e6c18f6ee76fb0355033af7c238"
+   "sha256": "276eb6ac42719ea91b372d24cffc48238645cccb92ba9eb4ff09d698cc1495b8"
   },
   {
    "textureId": 104,
    "name": "Btn_shop",
    "dir": "DefineSprite_63_Btn_shop",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_63_Btn_shop/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -505,14 +506,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "d754622440f3ac299ccd9c2672fc6f8fad744032f46434f09aa687bc6756aea2"
+   "sha256": "2256048ce1fd74589f48c250371a6e46aff745e97811fcd1376aa1f14005d93b"
   },
   {
    "textureId": 104,
    "name": "Btn_shop",
    "dir": "DefineSprite_63_Btn_shop",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_63_Btn_shop/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -523,14 +524,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "00344ba1d15fc7a76903b64b5d012c3c009ac1f2eb0ec22d77b512af6d7d54d3"
+   "sha256": "685cc5ff711ba4b503a335c5c529531cab613952d15295acae440a5b5a783fb7"
   },
   {
    "textureId": 105,
    "name": "Btn_view",
    "dir": "DefineSprite_66_Btn_view",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_66_Btn_view/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -541,14 +542,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "d7b95e3321766fe605b7e50e7c3b075040a978869ca190e72e13ace9138f69b3"
+   "sha256": "7b94476123c26f022438c39a6075288760b7fca2a600484455b100dd3d5114e4"
   },
   {
    "textureId": 105,
    "name": "Btn_view",
    "dir": "DefineSprite_66_Btn_view",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_66_Btn_view/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -559,14 +560,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "c0584682417e96260d72f5a1af85255cce21fbd8df89137ad1404dc8362ef483"
+   "sha256": "d25de930baafc69b3279f8db422f86997baf07c5a85c4782f1d79c8be88fd628"
   },
   {
    "textureId": 143,
    "name": "Btn_craft",
    "dir": "DefineSprite_48_Btn_craft",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_48_Btn_craft/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -577,14 +578,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "1aff1899b0de2483bf1671e8f1edb57aefaedd63d70be3ad9ed7956799e04fc4"
+   "sha256": "30ffc6416b22efe5427b49cd215d947f8e7ded6e78033d66f54422376f2506b4"
   },
   {
    "textureId": 143,
    "name": "Btn_craft",
    "dir": "DefineSprite_48_Btn_craft",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_48_Btn_craft/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -595,14 +596,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "cc859e65ba2a9775f16f6d5ec10d2fdced7a173915b7a18237e1a0adef7c8889"
+   "sha256": "2015e518e92fac2b551c884e8762bb4a6e90019968d5f85a8628dcb9b4d0ab36"
   },
   {
    "textureId": 144,
    "name": "Pic_ok_btn",
    "dir": "DefineSprite_124_Pic_ok_btn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_124_Pic_ok_btn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -613,14 +614,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "c157c863a3b9568c047cd448bd93d1bdc364a38f1747ffb4f7bdff078d8b92c6"
+   "sha256": "ddd7dfb8f0a6418fb1a73602a22e107020405ab2942852ef6a0c945144ad7142"
   },
   {
    "textureId": 144,
    "name": "Pic_ok_btn",
    "dir": "DefineSprite_124_Pic_ok_btn",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_124_Pic_ok_btn/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     70,
     60
@@ -631,14 +632,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "f5cf7c8557b3742440854a9ceb61908f79ad6f4312947feede04eb2a177bb128"
+   "sha256": "a1dafe2602866cdf068a79fd7b03e9d42d08131fb4b94ba6ab1e1277673920c7"
   },
   {
    "textureId": 145,
    "name": "UI_cryG",
    "dir": "DefineSprite_1076_UI_cryG",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_1076_UI_cryG/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     61,
     61
@@ -649,14 +650,14 @@
     488
    ],
    "scale": 8,
-   "sha256": "0f834bf7b57506305a2d6b2cfa3b1dfac009d2b767380f13704316e675a01983"
+   "sha256": "7c1d41381629ba2d0efa8b90574021a386aa6f97e5ccf8a35ad76e669b7276cd"
   },
   {
    "textureId": 146,
    "name": "UI_cryR",
    "dir": "DefineSprite_1082_UI_cryR",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_1082_UI_cryR/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     60,
     60
@@ -667,14 +668,14 @@
     480
    ],
    "scale": 8,
-   "sha256": "a40928ef1354a8e8b4a5360107671517d6d1950b46322c12a8594de368405fe8"
+   "sha256": "fa80e24aa55ab0c216c29ca34d1b810d802417c006f022679476f06b03fda00d"
   },
   {
    "textureId": 147,
    "name": "UI_cryY",
    "dir": "DefineSprite_1079_UI_cryY",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_1079_UI_cryY/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     61,
     51
@@ -685,14 +686,14 @@
     408
    ],
    "scale": 8,
-   "sha256": "d810796ce4ccd0f2fb6fedd4988fc185c749c58ebdfd5b68d5061eddabea2b73"
+   "sha256": "66de55d217ffb3797d5d7c04fe611d74b8e885aed66599a322e6630f733243e8"
   },
   {
    "textureId": 154,
    "name": "Module_btn_c",
    "dir": "DefineSprite_469_Module_btn_c",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_469_Module_btn_c/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     52,
     50
@@ -703,14 +704,14 @@
     400
    ],
    "scale": 8,
-   "sha256": "52c22bd10f3ecc1eea8e350224107eaae829cdafaa5df6e481c8186e9f89fc57"
+   "sha256": "d8d661bec9bbb62fb5b02c31bef97b32f0c23f8b3eb2f05b54928751502e008f"
   },
   {
    "textureId": 155,
    "name": "Module_btn_nuke",
    "dir": "DefineSprite_477_Module_btn_nuke",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_477_Module_btn_nuke/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     41,
     41
@@ -721,14 +722,14 @@
     328
    ],
    "scale": 8,
-   "sha256": "a7baefc184a83249d0d0d491abe773a5073990e4d8533ac1d7c07b7dec4d03dd"
+   "sha256": "2c280202f1cd006a88d2c0f77b3156dd0995dd03623ae7fb6aa2d80254268fa3"
   },
   {
    "textureId": 155,
    "name": "Module_btn_nuke",
    "dir": "DefineSprite_477_Module_btn_nuke",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_477_Module_btn_nuke/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     41,
     41
@@ -739,14 +740,14 @@
     328
    ],
    "scale": 8,
-   "sha256": "cf5d0504bb46deefff7e9f0f3477c148d86c0d4d47b76e27f735423584867314"
+   "sha256": "a8b70efdf7b971dec0c2f986f4be4166d435376e6e97a241c60c5304053700da"
   },
   {
    "textureId": 158,
    "name": "Module_btn_heal",
    "dir": "DefineSprite_475_Module_btn_heal",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_475_Module_btn_heal/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     41,
     41
@@ -757,14 +758,14 @@
     328
    ],
    "scale": 8,
-   "sha256": "b70f5d7fe253c6db2ff1b57d986a938677005cf436b563201a0fba3fdb16088f"
+   "sha256": "2a58f5713949aab8f5981dbca483818e95f3db7bfda2a3245bcf9e7fe6421a1c"
   },
   {
    "textureId": 158,
    "name": "Module_btn_heal",
    "dir": "DefineSprite_475_Module_btn_heal",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_475_Module_btn_heal/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     41,
     41
@@ -775,14 +776,14 @@
     328
    ],
    "scale": 8,
-   "sha256": "1b5307e699dd0e262e0ed2a23182e97feb4602341bc49fa153be4046ade8ea3f"
+   "sha256": "540cb5cb7d813387557f9205d8b8bacad81636abeec951c8f30784d8f456c431"
   },
   {
    "textureId": 160,
    "name": "Module_btn_call",
    "dir": "DefineSprite_473_Module_btn_call",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_473_Module_btn_call/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     41,
     41
@@ -793,14 +794,14 @@
     328
    ],
    "scale": 8,
-   "sha256": "91f0d4246ef51aafbc0350132be72e0b6cd0d3ec3d48194dc2f8d4d71dc65c08"
+   "sha256": "88c9a5ad8a2b656174d78b25ba7cebde79cd77fe03995222a715c5c0918102a2"
   },
   {
    "textureId": 160,
    "name": "Module_btn_call",
    "dir": "DefineSprite_473_Module_btn_call",
    "frame": 2,
-   "source": "assets/sprites/decompiled/DefineSprite_473_Module_btn_call/2.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     41,
     41
@@ -811,14 +812,14 @@
     328
    ],
    "scale": 8,
-   "sha256": "ebe2226a96b8cc6e9435223f49ca676e9a09ab126564eadbd41afc03b37f952d"
+   "sha256": "f87ffbef2fc5ac11b6ed45fd03bbc4cf0d8d69711b190e1d32dc71bcd04f40cd"
   },
   {
    "textureId": 161,
    "name": "Pic_btn_lvl2",
    "dir": "DefineSprite_1007_Pic_btn_lvl2",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_1007_Pic_btn_lvl2/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     31,
     15
@@ -829,14 +830,14 @@
     120
    ],
    "scale": 8,
-   "sha256": "a371dfc4d6454fe1a4b591861007b9b3b81143388e1a99b8f5523252db9485c5"
+   "sha256": "22adf8f310bb0c46266d822c029fa8dee3456b3615a3cbdee8c7736445d7bf50"
   },
   {
    "textureId": 162,
    "name": "Pic_btn_lvl",
    "dir": "DefineSprite_1006_Pic_btn_lvl",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_1006_Pic_btn_lvl/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     15,
     15
@@ -847,14 +848,14 @@
     120
    ],
    "scale": 8,
-   "sha256": "2894bf5037ccb2862218bf02f57b3968ca078a300c71e0bb655301de5c274ca6"
+   "sha256": "cbdc7162e158f861f5854b114fc3150a62359c16687a30d73edaaf18bd279137"
   },
   {
    "textureId": 171,
    "name": "UI_playBtn",
    "dir": "DefineSprite_1114_UI_playBtn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_1114_UI_playBtn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     95,
     95
@@ -865,14 +866,14 @@
     760
    ],
    "scale": 8,
-   "sha256": "caed753c8977263bc3de46af8feaa7546c1c2bfbbd717e2cfdca6f0554c74822"
+   "sha256": "0e402f24da0ce8fcfe773bdd35be6280e6f4abbe9a4047d1f99058b88979e998"
   },
   {
    "textureId": 172,
    "name": "UI_m_settings",
    "dir": "DefineSprite_1103_UI_m_settings",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_1103_UI_m_settings/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     66,
     66
@@ -883,14 +884,14 @@
     528
    ],
    "scale": 8,
-   "sha256": "c24fc99999fadefe02efaa943f5f72764248db95ad405e78995ecbd6aee0a2ab"
+   "sha256": "29a3ad8b6a5e3b344cc5d84c9442daef5f3f1e76090fece2f6ae3338e9d9ecc0"
   },
   {
    "textureId": 173,
    "name": "UI_mm_info",
    "dir": "DefineSprite_1106_UI_mm_info",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_1106_UI_mm_info/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     66,
     99
@@ -901,14 +902,14 @@
     792
    ],
    "scale": 8,
-   "sha256": "543ed60d1b785417cbcf485b17fad5b85a70ef72c28f57d0a6b663e22baa815a"
+   "sha256": "de014d17e79290fc724dc3ad2fce3d05e39c854e92d8225d624bcd6512f63983"
   },
   {
    "textureId": 174,
    "name": "Pic_contBtn",
    "dir": "DefineSprite_103_Pic_contBtn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_103_Pic_contBtn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -919,14 +920,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "356760f86c9f2f664adffbfc20a3f43ef5b1d28fef29fe4d569c68a3bdbb5817"
+   "sha256": "89f0c8ab6e134f617ccfee1adf992bb11f195e172379ba648d2d0ec69914eb4b"
   },
   {
    "textureId": 175,
    "name": "Pic_homeBtn",
    "dir": "DefineSprite_114_Pic_homeBtn",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_114_Pic_homeBtn/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     74,
     74
@@ -937,14 +938,14 @@
     592
    ],
    "scale": 8,
-   "sha256": "0e919ab77823c6349d66b8b55f0848bbc2732156274a68e51db2fb0ed3c86a1c"
+   "sha256": "207879e48e8bde6e7a1560f35313d449ffc57e039c300f7cff5121040e1cded3"
   },
   {
    "textureId": 203,
    "name": "Pic_add",
    "dir": "DefineSprite_500_Pic_add",
    "frame": 1,
-   "source": "assets/sprites/decompiled/DefineSprite_500_Pic_add/1.png",
+   "source": "tools/build_original_buttons.py",
    "sourceSize": [
     14,
     14
@@ -955,7 +956,7 @@
     112
    ],
    "scale": 8,
-   "sha256": "c16da103d4c71bca56ba6bc680537536bc97b73c065ff81dec7a82b8715a2528"
+   "sha256": "020e68f920491be664b4529aa6a9a708a6ec9fa879cb657b66a8c91ae59b5430"
   }
  ]
 }

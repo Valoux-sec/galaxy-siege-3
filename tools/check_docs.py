@@ -1261,7 +1261,7 @@ def check_clean_snapshot(errors: list[str]) -> None:
         errors.append("instantané propre : CLEAN-SNAPSHOT.md absent")
         return
     note = read("CLEAN-SNAPSHOT.md")
-    for needle in ("317", "876", "0 hérité", "non jouable",
+    for needle in ("371", "822", "0 hérité", "non jouable",
                    "check_export_hygiene.py --strict"):
         if needle not in note:
             errors.append(f"CLEAN-SNAPSHOT.md : mention requise absente : {needle!r}")
@@ -1285,7 +1285,7 @@ def check_clean_snapshot(errors: list[str]) -> None:
             categories[category] += 1
         else:
             legacy.append(relative)
-    if len(assets) != 317 or categories != {"original": 244, "licensed": 73}:
+    if len(assets) != 371 or categories != {"original": 298, "licensed": 73}:
         errors.append(
             "instantané propre : ressources inattendues "
             f"({len(assets)} fichiers, {categories['original']} originales, "
@@ -1341,7 +1341,7 @@ def main() -> int:
                 print(f"  - {error}", file=sys.stderr)
             return 1
         print(
-            "OK: instantané propre cohérent — 317 ressources (244 originales, "
+            "OK: instantané propre cohérent — 371 ressources (298 originales, "
             "73 sous licence, 0 héritée), 1 commit sans dépôt distant, "
             "check_export_hygiene.py --strict OK."
         )

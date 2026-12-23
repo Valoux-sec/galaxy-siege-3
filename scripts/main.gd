@@ -1,9 +1,11 @@
 extends Control
 ## Point d'entrée : vérification des données, rendu CLI, ou jeu jouable.
 ##
-## Les modes CLI restent disponibles pour les contrôles de régression. Une
-## exécution normale (Windows/Android) lit la vidéo de chargement puis ouvre le
-## menu principal ; le viewer de référence reste accessible avec `--viewer`.
+## Les modes CLI restent disponibles pour les contrôles de régression dans les
+## builds de développement ; en release, les drapeaux de développement sont
+## refusés avec un message et un code de sortie 1. Une exécution normale
+## (Windows/Android) affiche l'écran de chargement puis ouvre le menu principal ;
+## le viewer de référence reste accessible avec `--viewer`.
 
 const BACK_DEBOUNCE_MSEC := 250
 ## Échéance du rendu enfant : un pilote figé ne doit pas bloquer le parent.
@@ -19,6 +21,9 @@ func _ready() -> void:
 	# passage en arrière-plan, afin de recevoir la reprise et le bouton retour.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().set_quit_on_go_back(false)
+	if not App.development_flag_refused.is_empty():
+		get_tree().quit(1)
+		return
 	if App.verify_mode:
 		_verify_and_quit()
 		return
@@ -271,7 +276,7 @@ func _ready() -> void:
 			_capture_ui.call_deferred()
 		return
 	# Exécution normale : au tout premier lancement, l'écran de choix de langue
-	# précède la vidéo de chargement ; ensuite la vidéo puis le menu principal.
+	# précède l'écran de chargement ; au plus tard après 2 s, le menu s'ouvre.
 	# Continuer ouvre le hangar (ou le jeu si une récompense attend), avec la
 	# sauvegarde ou une progression neuve.
 	# Sur ordinateur, ouvrir la fenêtre agrandie : le cadrage remplit alors

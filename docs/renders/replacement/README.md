@@ -1,5 +1,12 @@
 # Remplacement des tuiles et décors spatiaux — 22 décembre 2026
 
+> **Mise à jour du 23 décembre 2026** : les 53 PNG de boutons HD et leur
+> manifeste sont remplacés par des créations originales à coins vifs
+> (`tools/build_original_buttons.py`, `docs/renders/replacement-boutons-hd/`).
+> Compteurs courants : 298 originaux, 73 sous licence, 822 hérités
+> (463 décompilés, 359 HD), 0 inconnu. Le bilan ci-dessous reste celui du lot
+> du 22 décembre 2026.
+
 Premier lot de la Phase 5 (remplacement des PNG hérités de Galaxy Siege 3),
 choisi parmi les éléments les plus visibles en jeu : les quatre atlas de
 terrain (`Tiles_s1..s4`), les deux décors d'étoiles (`Space_StarB_pic`,

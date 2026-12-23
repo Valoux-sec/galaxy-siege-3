@@ -4,7 +4,7 @@
 > (état avant remplacement). Pour l'état courant des ressources embarquées et
 > des blocages de licence, voir `docs/COMMERCIAL_READINESS.md`,
 > `ASSET_LICENSE_AUDIT.md` et `docs/APP-WEIGHT-REPORT.md` (1 193 fichiers dans
-> `assets/`, dont 244 originaux, 73 sous licence et 876 hérités de GS3).
+> `assets/`, dont 298 originaux, 73 sous licence et 822 hérités de GS3).
 
 Inventaire généré automatiquement depuis `galaxy-siege-3.apk` (APK Adobe AIR, `assets/Executorandroid.swf`, version 1.1.0, package `com.myplayyard.gs3`).
 

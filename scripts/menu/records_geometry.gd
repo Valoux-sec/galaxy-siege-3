@@ -126,12 +126,16 @@ const HISTORY_PANEL_BUTTON_SIZE := 10
 const HISTORY_PADDING := 16.0
 const HISTORY_TITLE_OFFSET := 26.0
 const HISTORY_TITLE_WIDTH_MARGIN := 120.0
-const HISTORY_TOTALS_OFFSET := 48.0
+## Le solde d'en-tête commence sous le bouton CLOSE (bas à 42 px) : sa ligne
+## de texte ne doit pas croiser le bouton.
+const HISTORY_TOTALS_OFFSET := 64.0
 const HISTORY_TOTALS_WIDTH := 280.0
 const HISTORY_BALANCE_LINE_X := 300.0
 const HISTORY_BALANCE_LINE_WIDTH_MARGIN := 316.0
-const HISTORY_SEPARATOR_OFFSET_Y := 58.0
-const HISTORY_FIRST_ROW_OFFSET := 78.0
+const HISTORY_SEPARATOR_OFFSET_Y := 74.0
+## Première ligne sous le séparateur ; la septième reste au-dessus des
+## boutons du bas (y = 416 sur le panneau).
+const HISTORY_FIRST_ROW_OFFSET := 94.0
 const HISTORY_ROW_STEP := 30.0
 const HISTORY_DESC_WIDTH := 300.0
 const HISTORY_AMOUNT_X := 322.0

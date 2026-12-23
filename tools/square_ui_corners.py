@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Remplace les coins arrondis ou chanfreinés des boutons et panneaux par des coins vifs.
+"""Remplace les coins arrondis ou chanfreinés des panneaux HD par des coins vifs.
 
-Les écrans boutique, atelier, records, trophées, winroom, carte et détails
-réutilisent les boutons et panneaux du SWF d'origine. Leur art HD garde des
-coins arrondis (panneaux, cartes verrouillées) ou coupés en biseau (boutons).
-Ce script reconstruit chaque coin par joint en onglet (« miter ») entre les
-profils des deux bords droits : la silhouette et les bordures intérieures
+L'art HD des panneaux du SWF d'origine garde des coins arrondis ou coupés en
+biseau. Ce script reconstruit chaque coin par joint en onglet (« miter ») entre
+les profils des deux bords droits : la silhouette et les bordures intérieures
 deviennent carrées sans changer les couleurs, les reflets, les bordures ni les
 icônes.
 
@@ -15,9 +13,8 @@ le joint est masqué par un remplissage des pixels de bordure extérieure
 deviennent des rectangles à coins vifs, et le panneau de description garde ses
 arcs jaunes, sa fenêtre de portrait et son hublot circulaire intacts.
 
-Le bouton flèche/lecture d'origine est un disque : il est redessiné en carré
-jaune à coins vifs, avec le même style (bordure sombre, liseré clair, dégradé
-jaune brillant, triangle crème).
+Les boutons HD ne sont plus traités ici : `assets/sprites/hd_buttons/` est
+généré par `tools/build_original_buttons.py`, né à coins vifs.
 
 Usage :
     py -3 tools/square_ui_corners.py
@@ -30,13 +27,11 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 HD_SPRITES = ROOT / "assets" / "sprites" / "hd"
-HD_BUTTONS = ROOT / "assets" / "sprites" / "hd_buttons"
 SPRITES_MANIFEST = HD_SPRITES / "manifest-sprites.json"
-BUTTONS_MANIFEST = HD_BUTTONS / "manifest.json"
 
 # (boîte (x0, y0, x1, y1) inclusive, coin) pour chaque image HD.
 # Les boîtes couvrent uniquement la zone du coin à rendre carrée.
@@ -143,34 +138,6 @@ MASKED_MITER_CORNERS: dict[str, dict[str, list[tuple[tuple[int, int, int, int], 
         ],
     },
 }
-
-# Boutons : coins intérieurs arrondis/chanfreinés, boîte de 80 px.
-BUTTON_MITER_CORNERS: dict[str, dict[str, list[tuple[tuple[int, int, int, int], str,
-                                                     int, int, int, int]]]] = {}
-
-
-def _button_boxes(x0: int, y0: int, x1: int, y1: int, size: int,
-                  sample_x: int, sample_y: int) -> list[tuple[tuple[int, int, int, int],
-                                                              str, int, int, int, int]]:
-    return [
-        ((x0, y0, x0 + size, y0 + size), "tl", x0, y0, sample_x, sample_y),
-        ((x1 - size, y0, x1, y0 + size), "tr", x1, y0, sample_x, sample_y),
-        ((x0, y1 - size, x0 + size, y1), "bl", x0, y1, sample_x, sample_y),
-        ((x1 - size, y1 - size, x1, y1), "br", x1, y1, sample_x, sample_y),
-    ]
-
-
-for _name in ("DefineSprite_95_Pic_close_btn", "DefineSprite_39_Btn_back",
-              "DefineSprite_66_Btn_view", "DefineSprite_124_Pic_ok_btn"):
-    _boxes = _button_boxes(36, 36, 516, 436, 80, 160, 160)
-    BUTTON_MITER_CORNERS[_name] = {"1.png": list(_boxes), "2.png": list(_boxes)}
-_boxes = _button_boxes(0, 0, 1013, 245, 80, 120, 120)
-BUTTON_MITER_CORNERS["DefineSprite_92_Pic_button"] = {
-    "1.png": list(_boxes), "2.png": list(_boxes),
-}
-
-ARROW_BUTTON = "DefineSprite_89_Pic_arrow_btn"
-
 
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -374,70 +341,6 @@ def square_image(path: Path,
     Image.fromarray(arr, "RGBA").save(path, format="PNG", optimize=True)
 
 
-def make_square_arrow_button(path: Path) -> None:
-    """Bouton jaune carré (lecture/flèche), même style que les autres boutons."""
-    scale = 4
-    width = height = 496
-    canvas = Image.new("RGBA", (width * scale, height * scale), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(canvas)
-
-    def rect(x0: int, y0: int, x1: int, y1: int, fill: tuple[int, int, int, int]) -> None:
-        draw.rectangle([x0 * scale, y0 * scale, x1 * scale, y1 * scale], fill=fill)
-
-    # Bordure sombre à coins vifs, avec léger biseau clair en haut à gauche.
-    rect(32, 32, 464, 464, (38, 32, 26, 255))
-    rect(32, 32, 464, 38, (78, 68, 54, 255))
-    rect(32, 32, 38, 464, (70, 60, 48, 255))
-    rect(458, 38, 464, 464, (22, 18, 14, 255))
-    rect(38, 458, 464, 464, (22, 18, 14, 255))
-    # Liseré clair.
-    rect(40, 40, 456, 456, (250, 246, 232, 255))
-    rect(40, 40, 456, 46, (255, 252, 242, 255))
-    rect(40, 450, 456, 456, (214, 204, 180, 255))
-
-    # Remplissage jaune brillant : dégradé vertical, reflet diagonal, ombre chaude.
-    x0, y0, x1, y1 = 49, 49, 447, 447
-    w, h = x1 - x0, y1 - y0
-    yy, xx = np.mgrid[0:h * scale, 0:w * scale].astype(np.float32)
-    u = xx / (w * scale - 1)
-    v = yy / (h * scale - 1)
-    top = np.array([255, 224, 64], np.float32)
-    mid = np.array([255, 206, 38], np.float32)
-    bottom = np.array([242, 166, 22], np.float32)
-    t = v[..., None]
-    base = np.where(t < 0.5, top + (mid - top) * (t / 0.5),
-                    mid + (bottom - mid) * ((t - 0.5) / 0.5))
-    diag = u * 0.85 + v * 0.55
-    gloss = np.clip(1.0 - np.abs(diag - 0.62) / 0.22, 0.0, 1.0) ** 1.5
-    base += (np.array([255, 246, 160], np.float32) - base) * (gloss[..., None] * 0.55)
-    shade = np.clip((u * 0.35 + v * 0.85 - 0.72) / 0.28, 0.0, 1.0)
-    base += (np.array([214, 132, 12], np.float32) - base) * (shade[..., None] * 0.35)
-    fill = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-    canvas.paste(fill, (x0 * scale, y0 * scale))
-    draw = ImageDraw.Draw(canvas)
-    draw.rectangle([x0 * scale, y0 * scale, x1 * scale, y1 * scale],
-                   outline=(255, 244, 150, 255), width=3 * scale)
-    draw.line([(x0 * scale, (y1 - 2) * scale), (x1 * scale, (y1 - 2) * scale)],
-              fill=(196, 120, 10, 255), width=3 * scale)
-    draw.line([((x1 - 2) * scale, y0 * scale), ((x1 - 2) * scale, y1 * scale)],
-              fill=(196, 120, 10, 255), width=3 * scale)
-
-    # Triangle de lecture crème, contour sombre et ombre discrète.
-    cx, cy = 258, 248
-    points = [(cx - 55, cy - 100), (cx - 55, cy + 100), (cx + 92, cy)]
-    draw.polygon([((x + 4) * scale, (y + 5) * scale) for x, y in points],
-                 fill=(120, 72, 10, 255))
-    draw.line([(x * scale, y * scale) for x, y in points + [points[0]]],
-              fill=(92, 54, 10, 255), width=9 * scale, joint="curve")
-    draw.polygon([(x * scale, y * scale) for x, y in points], fill=(255, 250, 232, 255))
-    draw.line([((cx - 46) * scale, (cy - 82) * scale),
-               ((cx - 46) * scale, (cy + 82) * scale)],
-              fill=(255, 255, 248, 255), width=4 * scale)
-
-    result = canvas.resize((width, height), Image.Resampling.LANCZOS)
-    result.save(path, format="PNG", optimize=True)
-
-
 def update_sprite_manifest() -> None:
     manifest = json.loads(SPRITES_MANIFEST.read_text(encoding="utf-8"))
     touched = set(SPRITE_CORNERS) | set(MITER_CORNERS) | set(MASKED_MITER_CORNERS)
@@ -448,20 +351,6 @@ def update_sprite_manifest() -> None:
         first = record.get("frames", [{}])[0].get("file", "1.png")
         record["sha256"] = sha256(HD_SPRITES / directory / first)
     SPRITES_MANIFEST.write_text(
-        json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-
-
-def update_button_manifest() -> None:
-    manifest = json.loads(BUTTONS_MANIFEST.read_text(encoding="utf-8"))
-    for record in manifest.get("records", []):
-        directory = str(record.get("dir", ""))
-        if directory not in BUTTON_MITER_CORNERS and directory != ARROW_BUTTON:
-            continue
-        output = ROOT / str(record["output"])
-        record["sha256"] = sha256(output)
-        with Image.open(output) as image:
-            record["outputSize"] = [image.width, image.height]
-    BUTTONS_MANIFEST.write_text(
         json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -490,21 +379,8 @@ def main() -> int:
                 raise SystemExit(f"Image absente : {path}")
             square_image(path, masked_miter=miter)
             changed += 1
-    for directory, frames in BUTTON_MITER_CORNERS.items():
-        for filename, miter in frames.items():
-            path = HD_BUTTONS / directory / filename
-            if not path.is_file():
-                raise SystemExit(f"Image absente : {path}")
-            square_image(path, miter=miter)
-            changed += 1
-    arrow_path = HD_BUTTONS / ARROW_BUTTON / "1.png"
-    if not arrow_path.is_file():
-        raise SystemExit(f"Image absente : {arrow_path}")
-    make_square_arrow_button(arrow_path)
-    changed += 1
     update_sprite_manifest()
-    update_button_manifest()
-    print(f"{changed} images à coins vifs ; manifestes mis à jour.")
+    print(f"{changed} images à coins vifs ; manifeste des sprites mis à jour.")
     return 0
 
 

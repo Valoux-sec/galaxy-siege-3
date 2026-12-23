@@ -139,8 +139,8 @@ Les constats sont limités à :
 - **15 suites, 5 039 contrôles, 0 échec** dans les rapports du
   20 décembre 2026 (détail dans [`TECHNICAL.md`](../TECHNICAL.md) §4) ;
 - mise à jour du 23 décembre 2026 après les écritures atomiques UX/langue/
-  audio et la pause audio d'application : **15 suites, 5 058 contrôles**,
-  0 échec (`--verify-game` 1189, `--verify-screens` 683, `--verify-audio` 130) ;
+  audio et la pause audio d'application : **15 suites, 5 099 contrôles**,
+  0 échec (`--verify-game` 1189, `--verify-screens` 694, `--verify-audio` 130) ;
 - audit des 128 niveaux : **128/128**, 2 048 contrôles, sortie propre ;
 - comparaison visuelle stricte : **11/11**, `ok` et `rawOk`, 9 écarts connus
   bornés (coins vifs sur hangar, carte, trophées, atelier et menu principal, panneau
