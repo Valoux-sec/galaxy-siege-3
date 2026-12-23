@@ -197,9 +197,18 @@ signale les entrées exclues (`HISTORY:*`) ou les textures sans sprite.
 
 ## 7. Tests, outils et garde-fous
 
-- Suites headless : `--verify-*` (15 suites, 5 054 contrôles au 21 décembre
+- Suites headless : `--verify-*` (15 suites, 5 064 contrôles au 23 décembre
   2026), audit `--audit-levels` (128 niveaux, 2 048 contrôles), simulation
   `--balance-sim`.
+- Intégration continue : `.github/workflows/verify.yml` (push `main` et
+  `refonte-mobile-2026-12-19`, pull requests, lancement manuel) installe
+  Godot 4.7.2 sous Linux et rejoue `tools/verify_all.sh` ; première exécution
+  GitHub à confirmer.
+- Préférences : `App.write_text_atomic()` écrit `.tmp` puis remplace la cible
+  (ancienne version en `.bak`, remise en place en cas d'échec) pour le profil
+  `ShipState`, l'état `UxState`, la langue `Localizer` et les réglages `Audio`.
+  La musique et les effets `Audio` se gèlent sur
+  `NOTIFICATION_APPLICATION_PAUSED` et reprennent sur `RESUMED`.
 - Les suites écrivent leurs rapports dans `build/reports/...` (ou
   `GS3_REPORT_DIR`) ; `docs/renders/farm/verify-report.json` et
   `docs/renders/screens/verify-report.json` sont des copies publiées.

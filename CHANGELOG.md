@@ -4,6 +4,41 @@ Format inspiré de Keep a Changelog, dates en français (AAAA-MM-JJ).
 Ce fichier distingue les changements livrés dans l'arbre de travail de ceux
 des passes antérieures documentées.
 
+## [Non publié] — 2026-12-23
+
+Lots 1 à 3 du diagnostic Phase A : sauvegardes et états atomiques avec pause
+audio Android, `README.md` et alignement documentaire, workflow GitHub Actions.
+
+### Ajouté
+
+- `README.md` : présentation, lancement, tests, exports, sauvegardes,
+  structure, documentation et limites de licence.
+- `.github/workflows/verify.yml` : workflow GitHub Actions (push `main` et
+  `refonte-mobile-2026-12-19`, pull requests, lancement manuel) qui installe
+  Godot 4.7.2 sous Linux et rejoue `tools/verify_all.sh` ; première exécution
+  à confirmer sur GitHub.
+- `App.write_text_atomic()` : écriture `.tmp` puis renommage, ancienne version
+  conservée en `.bak`, remise en place en cas d'échec.
+- Tests : réglages audio atomiques et pause d'application (6 contrôles
+  `--verify-audio`), écritures atomiques UX et langue et échec de renommage
+  sans perte de cible (4 contrôles `--verify-screens`) ; total **15 suites, 5 064 contrôles, 0 échec**.
+
+### Modifié
+
+- `UxState.save_to()`, `Localizer._apply()` et `Audio._save_settings()`
+  utilisent l'écriture atomique ; la cible n'est plus supprimée avant le
+  renommage.
+- `Audio` met la musique et les effets en pause sur
+  `NOTIFICATION_APPLICATION_PAUSED`, bloque les nouveaux effets, puis reprend
+  sur `NOTIFICATION_APPLICATION_RESUMED` (combiné à la perte de focus).
+- Documentation alignée : compteurs 5 064, `--verify-screens` 689,
+  `--verify-audio` 130 ; `RECETTE.md`, `WINDOWS.md`, `ANDROID.md` et
+  `RELEASE.md` ne présentent plus la vidéo `loading.ogv` (retirée des sources
+  le 21 décembre 2026) comme un contenu courant ; les artefacts du 20-21
+  décembre qui l'embarquent restent historiques.
+
+Aucun nouvel exe Windows ni AAB Android n'a été exporté dans cette passe.
+
 ## [Non publié] — 2026-12-21
 
 Passe de compréhension, d'audit et de durcissement sur la base

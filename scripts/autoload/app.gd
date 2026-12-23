@@ -396,6 +396,49 @@ func report_path(relative: String) -> String:
 	return absolute_path(base.path_join(relative))
 
 
+func write_text_atomic(path: String, text: String) -> bool:
+	## Écrit un fichier texte sans laisser la cible à moitié écrite : le contenu
+	## complet part dans `.tmp`, l'ancienne cible est déplacée en `.bak`, puis
+	## `.tmp` est renommé sur la cible. En cas d'échec du renommage, l'ancienne
+	## cible est remise en place et le `.tmp` est supprimé. Le `.bak` reste en
+	## place comme secours de la version précédente.
+	if path.is_empty():
+		return false
+	var absolute := absolute_path(path)
+	var directory := absolute.get_base_dir()
+	if not directory.is_empty():
+		DirAccess.make_dir_recursive_absolute(directory)
+	var temporary := absolute + ".tmp"
+	if FileAccess.file_exists(temporary):
+		DirAccess.remove_absolute(temporary)
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(text)
+	file.flush()
+	var write_failed := file.get_error() != OK
+	file.close()
+	if write_failed:
+		DirAccess.remove_absolute(temporary)
+		return false
+	var backup := absolute + ".bak"
+	var had_previous := FileAccess.file_exists(absolute)
+	if had_previous:
+		if FileAccess.file_exists(backup):
+			DirAccess.remove_absolute(backup)
+		var backup_error := DirAccess.rename_absolute(absolute, backup)
+		if backup_error != OK:
+			DirAccess.remove_absolute(temporary)
+			return false
+	var rename_error := DirAccess.rename_absolute(temporary, absolute)
+	if rename_error != OK:
+		if had_previous:
+			DirAccess.rename_absolute(backup, absolute)
+		DirAccess.remove_absolute(temporary)
+		return false
+	return true
+
+
 ## Cache des textures déjà chargées : `load()` sur une grande texture importée
 ## (fond du hangar, fond d'accueil) recrée une ImageTexture à chaque appel, ce
 ## qui fige un changement d'écran. Le cache garde la texture prête.

@@ -51,6 +51,7 @@ var _music_phase := ""
 var _music_modal := false
 var _music_settings_paused := false
 var _focus_paused := false
+var _app_paused := false
 var _scene_generation := 0
 ## Génération par identifiant : `stop_sfx(index)` invalide les effets différés
 ## de cet identifiant sans toucher à ceux des autres.
@@ -63,8 +64,11 @@ var _ready_done := false
 
 
 func _exit_tree() -> void:
-	if _remove_test_settings and FileAccess.file_exists(_settings_path):
-		DirAccess.remove_absolute(_settings_path)
+	if _remove_test_settings:
+		for suffix in ["", ".tmp", ".bak"]:
+			var test_settings: String = _settings_path + str(suffix)
+			if FileAccess.file_exists(test_settings):
+				DirAccess.remove_absolute(test_settings)
 	for value in _music_tweens.values():
 		var tween := value as Tween
 		if tween != null:
@@ -118,6 +122,9 @@ func _ensure_bus(bus_name: String) -> int:
 
 func play_sfx(index: int, volume: float = 1.0, pitch: float = 1.0) -> bool:
 	if not _ready_done or index < 1 or index > Catalog.SOUND_COUNT:
+		return false
+	if _app_paused:
+		## Application en arrière-plan : aucun nouvel effet ne démarre.
 		return false
 	if not fx_enabled or fx_volume <= 0.01 or volume <= 0.001:
 		return false
@@ -355,7 +362,7 @@ func play_music(intro_id: int, loop_id: int, scene_volume: float = 1.0,
 	player.stream = stream
 	_apply_music_volume(player, 0.0)
 	player.play()
-	_music_settings_paused = not music_enabled or music_volume <= 0.01 or _focus_paused
+	_music_settings_paused = _music_should_pause()
 	player.stream_paused = _music_settings_paused
 
 
@@ -427,12 +434,37 @@ func _music_ids_match(intro_id: int, loop_id: int) -> bool:
 	return int(_music_ids[0]) == intro_id and int(_music_ids[1]) == loop_id
 
 
+func _music_should_pause() -> bool:
+	return not music_enabled or music_volume <= 0.01 or _focus_paused or _app_paused
+
+
 func _update_music_pause_state(player: AudioStreamPlayer) -> void:
 	if player == null or player.stream == null:
 		return
-	var should_pause := not music_enabled or music_volume <= 0.01 or _focus_paused
+	var should_pause := _music_should_pause()
 	player.stream_paused = should_pause
 	_music_settings_paused = should_pause
+
+
+func set_app_paused(value: bool) -> void:
+	## Passage en arrière-plan (Android) : la musique et les effets en cours
+	## sont gelés et aucun nouvel effet n'est lancé ; tout reprend au retour.
+	if _app_paused == value:
+		return
+	_app_paused = value
+	_update_music_settings_pause()
+	_update_sfx_pause_state()
+
+
+func is_app_paused() -> bool:
+	return _app_paused
+
+
+func _update_sfx_pause_state() -> void:
+	for value in _sfx_pool:
+		var player := value as AudioStreamPlayer
+		if player != null and player.stream != null:
+			player.stream_paused = _app_paused
 
 
 func _on_music_finished(player: AudioStreamPlayer) -> void:
@@ -578,14 +610,15 @@ func _load_settings() -> void:
 func _save_settings() -> void:
 	if not _ready_done:
 		return
-	if App.test_mode:
-		# Aucune suite de vérification n'écrit dans les réglages réels.
+	if App.test_mode and _settings_path == SETTINGS_PATH:
+		# Aucune suite de vérification n'écrit dans les réglages réels ; en
+		# mode test, `_ready` a déjà redirigé `_settings_path` vers un fichier
+		# temporaire isolé, supprimé à la sortie.
 		return
-	var file := FileAccess.open(_settings_path, FileAccess.WRITE)
-	if file == null:
-		return
-	file.store_string(JSON.stringify(settings_snapshot(), "  ", false) + "\n")
-	file.close()
+	## Écriture atomique : `.tmp` complet, puis remplacement ; l'ancien
+	## fichier reste en `.bak`.
+	App.write_text_atomic(_settings_path,
+		JSON.stringify(settings_snapshot(), "  ", false) + "\n")
 
 
 func _apply_volume_buses() -> void:
@@ -602,7 +635,7 @@ func _apply_volume_buses() -> void:
 
 
 func _update_music_settings_pause() -> void:
-	var should_pause := not music_enabled or music_volume <= 0.01 or _focus_paused
+	var should_pause := _music_should_pause()
 	for value in _music_players:
 		var player := value as AudioStreamPlayer
 		if player == null or player.stream == null:
@@ -618,6 +651,10 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_focus_paused = false
 		_update_music_settings_pause()
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		set_app_paused(true)
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		set_app_paused(false)
 
 
 # --- Chargement des ressources ---------------------------------------------

@@ -1101,13 +1101,20 @@ func _test_language_select() -> void:
 		and Localizer.read_stored_language(temp_path) == "fr"
 		and Localizer.has_stored_language(temp_path)
 		and not Localizer.needs_language_prompt(false, temp_path))
+	_check("choix persisté : écriture atomique, ancien fichier en .bak",
+		FileAccess.file_exists(temp_path)
+		and not FileAccess.file_exists(temp_path + ".tmp")
+		and FileAccess.file_exists(temp_path + ".bak")
+		and Localizer.read_stored_language(temp_path + ".bak") == "de")
 	var state := ShipState.create_default()
 	var screen := _instantiate("language_select", state)
 	if screen == null:
 		_check("écran de langue construit", false)
 		Localizer.settings_path = previous_path
 		Localizer._apply(previous_language, false)
-		DirAccess.remove_absolute(temp_path)
+		for suffix in ["", ".tmp", ".bak"]:
+			if FileAccess.file_exists(temp_path + suffix):
+				DirAccess.remove_absolute(App.absolute_path(temp_path + suffix))
 		_end()
 		return
 	var rects: Dictionary = screen.call("button_rects")
@@ -1296,8 +1303,9 @@ func _test_language_select() -> void:
 		host.free()
 	Localizer.settings_path = previous_path
 	Localizer._apply(previous_language, false)
-	if FileAccess.file_exists(temp_path):
-		DirAccess.remove_absolute(temp_path)
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(temp_path + suffix):
+			DirAccess.remove_absolute(App.absolute_path(temp_path + suffix))
 	_end()
 
 
@@ -5326,8 +5334,49 @@ func _test_ux_state_and_tutorial_flow() -> void:
 	_check("état UX : sauvegarde et relecture", saved and loaded and UxState.tutorial_done
 		and UxState.tutorial_stage == UxState.STAGE_DONE
 		and UxState.is_shop_seen(10, 1) and UxState.is_shop_seen(15, 2))
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(App.absolute_path(path))
+	_check("état UX : écriture atomique sans .tmp restant",
+		FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".tmp"))
+	UxState.tutorial_step = 3
+	var resaved := UxState.save_to(path)
+	var backup_data: Variant = null
+	if FileAccess.file_exists(path + ".bak"):
+		backup_data = JSON.parse_string(FileAccess.get_file_as_string(path + ".bak"))
+	var current_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	_check("état UX : ancien état conservé en .bak",
+		resaved and typeof(backup_data) == TYPE_DICTIONARY
+		and int((backup_data as Dictionary).get("tutorialStep", -1)) == 0
+		and bool((backup_data as Dictionary).get("tutorialDone", false))
+		and typeof(current_data) == TYPE_DICTIONARY
+		and int((current_data as Dictionary).get("tutorialStep", -1)) == 3
+		and not FileAccess.file_exists(path + ".tmp"))
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(App.absolute_path(path + suffix))
+	# Branche d'échec : si le remplacement échoue, la cible reste intacte.
+	var fail_path := "user://ux_atomic_fail_test.json"
+	var fail_backup := fail_path + ".bak"
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(fail_path + suffix) \
+				or DirAccess.dir_exists_absolute(App.absolute_path(fail_path + suffix)):
+			DirAccess.remove_absolute(App.absolute_path(fail_path + suffix))
+	var fail_file := FileAccess.open(fail_path, FileAccess.WRITE)
+	if fail_file != null:
+		fail_file.store_string("{\"keep\":true}\n")
+		fail_file.close()
+	var backup_blocked := DirAccess.make_dir_absolute(
+		App.absolute_path(fail_backup)) == OK
+	var failed_write := App.write_text_atomic(fail_path, "{\"keep\":false}\n")
+	var kept_text := ""
+	if FileAccess.file_exists(fail_path):
+		kept_text = FileAccess.get_file_as_string(fail_path)
+	_check("écriture atomique : échec de renommage sans perte de la cible",
+		backup_blocked and not failed_write and kept_text == "{\"keep\":true}\n"
+		and not FileAccess.file_exists(fail_path + ".tmp"))
+	if DirAccess.dir_exists_absolute(App.absolute_path(fail_backup)):
+		DirAccess.remove_absolute(App.absolute_path(fail_backup))
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(fail_path + suffix):
+			DirAccess.remove_absolute(App.absolute_path(fail_path + suffix))
 	# Migration : un ancien état bloqué sur le tableau de bord repart au hangar.
 	var legacy_path := "user://ux_state_legacy_test.json"
 	var legacy_file := FileAccess.open(legacy_path, FileAccess.WRITE)

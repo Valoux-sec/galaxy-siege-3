@@ -94,20 +94,9 @@ func save_to(path: String) -> bool:
 		return false
 	if App.test_mode and path == SAVE_PATH:
 		return false
-	var absolute := App.absolute_path(path)
-	var directory := absolute.get_base_dir()
-	if not directory.is_empty():
-		DirAccess.make_dir_recursive_absolute(directory)
-	var temporary := absolute + ".tmp"
-	var file := FileAccess.open(temporary, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_string(to_json() + "\n")
-	file.flush()
-	file.close()
-	if FileAccess.file_exists(absolute):
-		DirAccess.remove_absolute(absolute)
-	return DirAccess.rename_absolute(temporary, absolute) == OK
+	## Écriture atomique partagée : `.tmp` complet puis renommage, l'ancien
+	## état restant en `.bak` si le remplacement échoue ou pour un secours.
+	return App.write_text_atomic(path, to_json() + "\n")
 
 
 func to_json() -> String:

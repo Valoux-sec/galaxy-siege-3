@@ -811,7 +811,7 @@ niveau 3, le résistant au niveau 5 et le soutien au niveau 6.
   `GalaxySiege3.exe` exclus des 5 presets ; outil
   `tools/check_export_hygiene.py` ; dépôt public et assets commerciaux encore
   présents dans `assets/` et l'historique, donc aucune version distribuable
-  100 % libre. Total courant : 15 suites, **4 829 contrôles**, 0 échec.
+  100 % libre. Total de la passe : 15 suites, **4 829 contrôles**, 0 échec.
 
 ### 2.22 Phase 3 — rôles renforcés et boss à paliers (19 décembre 2026)
 
@@ -1186,7 +1186,7 @@ et une **flamme plasma** commune, généré par `tools/build_rocket_launcher_kit
   `weapon-rocket-level15(.png/-flight.png)` et `weapon-rocket-level20(...)`
   ajoutées, captures 7 et 10 mises à jour ; `--verify-game` **1189 / 1189**,
   `--verify-modules` **59 / 59** (1 298 couches), `--verify-hangar-ui`
-  **456 / 456**, total 15 suites **5 054 contrôles**, 0 échec ;
+  **456 / 456**, total 15 suites **5 064 contrôles**, 0 échec ;
   `--render-modules` et `--render-game` **36 captures, 0 échec** (références
   figées dans `docs/renders/game/baseline/`). Limite : aucun test sur appareil
   ni émulateur ; le kit est embarqué dans l'AAB 1009 réexporté le 21 décembre

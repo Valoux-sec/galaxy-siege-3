@@ -1,7 +1,7 @@
 {
   "ok": true,
   "version": "0.10.0-step10",
-  "checks": 685,
+  "checks": 689,
   "failures": [],
   "cases": [
     {
@@ -21,7 +21,7 @@
     },
     {
       "case": "choix de langue",
-      "checks": 23,
+      "checks": 24,
       "ok": true
     },
     {
@@ -121,7 +121,7 @@
     },
     {
       "case": "état UX et tutoriel",
-      "checks": 10,
+      "checks": 13,
       "ok": true
     },
     {

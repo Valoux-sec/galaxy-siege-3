@@ -120,10 +120,10 @@ func _apply(value: String, persist: bool) -> bool:
 	var changed := language != next
 	language = next
 	if persist and not App.test_mode and not settings_path.is_empty():
-		var file := FileAccess.open(settings_path, FileAccess.WRITE)
-		if file != null:
-			file.store_string(JSON.stringify({"language": language}) + "\n")
-			file.close()
+		## Même écriture atomique que les autres préférences : l'ancien fichier
+		## reste en `.bak` et la cible n'est jamais tronquée.
+		App.write_text_atomic(settings_path,
+			JSON.stringify({"language": language}) + "\n")
 	if changed:
 		language_changed.emit(language)
 	return true

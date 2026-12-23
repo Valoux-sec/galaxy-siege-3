@@ -122,7 +122,7 @@ Total non conforme : **875 PNG hérités** (sur 1 193 fichiers dans `assets/`, 1
 - **Reclassés (3 PNG)** : les planètes HD `Space_p1..p3`, déjà générées par IA
   le 20 décembre 2026, passent dans la liste blanche de
   `tools/check_export_hygiene.py`.
-- **Contrôles** : `--verify-screens` (685 contrôles, 0 échec), `--verify-game`
+- **Contrôles** : `--verify-screens` (689 contrôles, 0 échec), `--verify-game`
   (1 189 contrôles, 0 échec), comparaison visuelle 11/11 OK après ajustement
   des plafonds des écrans affectés, rendus de jeu régénérés (36 captures,
   référence mise à jour, `golden-report.json` OK), compteurs 244 originaux /
@@ -187,7 +187,7 @@ fichier Days One (OFL 1.1) déjà réécrit ; les 4 ajouts Reborn (`texts_fr.jso
 `ui_texts.json`, `ux_texts.json`, `render_screens.json`) restent hors liste.
 
 Vérifications : `--verify-data` (12 fichiers, 0 référence non résolue),
-`--verify-screens` (685 contrôles), `--verify-game` (1 189 contrôles),
+`--verify-screens` (689 contrôles), `--verify-game` (1 189 contrôles),
 comparaison visuelle 11/11 et `tools/check_docs.py`.
 
 ## 4. Plan par phases
@@ -236,7 +236,7 @@ comparaison visuelle 11/11 et `tools/check_docs.py`.
 
 ### Phase 7 : Reformulation des fichiers Data/ JSON — terminée le 22 décembre 2026
 - **Fichiers** : 13 JSON reformulés par `tools/reformulate_data.py` (schéma projet `reborn.*`, 0 dérivé listé)
-- **Test** : `--verify-data`, `--verify-screens` (685), `--verify-game` (1 189), `check_docs.py`, `check_counters.py` — OK
+- **Test** : `--verify-data`, `--verify-screens` (689), `--verify-game` (1 189), `check_docs.py`, `check_counters.py` — OK
 
 ## 5. Ce qui peut être fait par IA
 

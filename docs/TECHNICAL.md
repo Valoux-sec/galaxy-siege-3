@@ -677,9 +677,9 @@ n'est prête : il faut remplacer les 875 PNG restants et réécrire l'historique
   `maxLevel` 2 à 3 dans `AWARDS` : son niveau 3 (prix 600), prévu par le
   catalogue mais auparavant inatteignable, devient récompensable et
   achetable. Tests : `--verify-ship` 310,
-  `--verify-farm` 192, `--verify-progress` 371, `--verify-screens` 685,
+  `--verify-farm` 192, `--verify-progress` 371, `--verify-screens` 689,
   `--verify-crystal-return` 275, `--verify-reward-recovery` 71, total 15
-  suites **5 054** contrôles, 0 échec. Limites : pas de session jouée à la
+  suites **5 064** contrôles, 0 échec. Limites : pas de session jouée à la
   main ni de test Android réel.
 - **Équilibrage des niveaux (phase 4)** : `scripts/audit/balance_simulation.gd`
   (`--balance-sim`) simule les 128 niveaux avec les données réelles et quatre
@@ -948,7 +948,7 @@ python tools/compare_renders.py --strict --threshold-pct 0.2 \
   --note "Boutons du menu redessinés en panneaux sombres à coins vifs et icônes vectorielles, anciens boutons rouges masqués (18 décembre 2026)."
 ```
 
-Résultat de référence (rapports du 20 décembre 2026) : toutes les suites
+Résultat de référence (rapports du 23 décembre 2026) : toutes les suites
 passent, 0 échec.
 
 | suite | contrôles |
@@ -958,17 +958,17 @@ passent, 0 échec.
 | `--verify-game` | 1189 |
 | `--verify-farm` | 192 |
 | `--verify-progress` | 371 |
-| `--verify-screens` | 685 |
+| `--verify-screens` | 689 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 59 |
 | `--verify-map-nav` | 123 |
 | `--verify-crystal-return` | 275 |
 | `--verify-reward-recovery` | 71 |
 | `--verify-user-path` | 134 |
-| `--verify-audio` | 124 |
+| `--verify-audio` | 130 |
 | `--verify-enemies` | 903 |
 | `--verify-generators` | 93 |
-| **Total** | **5 054** |
+| **Total** | **5 064** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**2 048** contrôles). Les rapports des suites sont écrits dans
@@ -1619,7 +1619,11 @@ sommet (hauteur, caméra, voie centrale).
   16 décembre 2026, placeholder `@@ROLE307@@` remplacé par 3 305,
   sous-compteurs F09/F10/F14/F17/F19/F20 alignés sur les rapports ;
   `tools/check_docs.py` et `tools/check_counters.py` OK ; 15 suites,
-  **5 054 contrôles**, 0 échec.
+  **5 064 contrôles**, 0 échec. Passe du 23 décembre 2026 : écritures
+  atomiques `UxState`/`Localizer`/`Audio` via `App.write_text_atomic` et pause
+  audio sur `APPLICATION_PAUSED`/`RESUMED`, couvertes par `--verify-screens`
+  (689) et `--verify-audio` (130) ; README, alignement documentaire et
+  workflow GitHub Actions.
 
 ## 5. Exports
 

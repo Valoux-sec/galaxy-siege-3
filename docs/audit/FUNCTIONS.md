@@ -50,14 +50,14 @@ absent/non conforme, **NV** non vérifiable.
 | F22 | Victoire par destruction du cœur | 10 contrôles, audit par projectile réel sur 128 niveaux | **C** (condition) / **P** (parcours manuel) |
 | F23 | Défaite par destruction du vaisseau | 7 contrôles défaite et dernière cabine | **C** |
 | F24 | Boutique et catégories | capture réelle, tests de prix/vente | **P** (premium non achetable) |
-| F25 | Réglages audio et retour | route, capture, 124 contrôles audio, `returnRoute` | **P** (boutons non cliqués manuellement) |
-| F26 | Audio : 65 MP3, musiques, effets, volumes | 124 contrôles, catalogue et associations AS3 | **P** (pas d'écoute intégrale) |
+| F25 | Réglages audio et retour | route, capture, 130 contrôles audio (dont réglages atomiques), `returnRoute` | **P** (boutons non cliqués manuellement) |
+| F26 | Audio : 65 MP3, musiques, effets, volumes | 130 contrôles, catalogue et associations AS3, pause sur `APPLICATION_PAUSED`/`RESUMED` | **P** (pas d'écoute intégrale) |
 | F27 | Graphismes, animations, effets | 11 comparaisons statiques, 1 118 PNG, captures | **P** (runtime non comparé image par image) |
 | F28 | HUD de partie | captures jeu, contrôles de ressources graphiques | **P** |
-| F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, auto-scroll, étoiles, son 1 et notification, 685 contrôles écran | **P** (notification Android physique non testée) |
+| F29 | Trophées et écran de trophées | route, 5 trophées, compteurs, seuils, auto-scroll, étoiles, son 1 et notification, 689 contrôles écran | **P** (notification Android physique non testée) |
 | F30 | Achats intégrés, paquets de cristaux | volontairement absents | **NC** |
 | F31 | Niveaux de modules 11–20 | 1–20 pour les modules standards et les nouvelles armes 60/61/62, 1–38 pour le module fabriqué 50 ; autres types à 20 maximum (grappin relevé de 3 à 20), récompenses 3 pour `57` et `55`, 1 pour `56` (NUKE 55 niveau 3 rendu récompensable le 19 décembre 2026, maxLevel 3, prix 600) ; 59 contrôles modules | **C** (règles AS3, extension NUKE documentée) |
-| F32 | Langues EN/FR/RU | 143 textes par langue + 386 libellés UI (`Data/ui_texts.json`, dont 18 pour l'historique économique) et 101 libellés UX (`Data/ux_texts.json`) EN/FR/RU ; écran `language_select` avant l'accueil au premier lancement (choix persisté), sélecteur dans les réglages, bouton langue dans le tutoriel ; tous les écrans couverts ; sélection clavier/manette/souris/tactile et focus visibles sur tous les écrans ; `--verify-screens` (685 contrôles) contrôle en strict les écrans dans les trois langues (débordements, troncatures, collisions), les 386 clés couvertes par langue et la sélection ; `--verify-user-path` vérifie le bouton langue du tutoriel et la détection de locale | **P** (relecture native non faite) |
+| F32 | Langues EN/FR/RU | 143 textes par langue + 386 libellés UI (`Data/ui_texts.json`, dont 18 pour l'historique économique) et 101 libellés UX (`Data/ux_texts.json`) EN/FR/RU ; écran `language_select` avant l'accueil au premier lancement (choix persisté atomiquement), sélecteur dans les réglages, bouton langue dans le tutoriel ; tous les écrans couverts ; sélection clavier/manette/souris/tactile et focus visibles sur tous les écrans ; `--verify-screens` (689 contrôles) contrôle en strict les écrans dans les trois langues (débordements, troncatures, collisions), les 386 clés couvertes par langue et la sélection ; `--verify-user-path` vérifie le bouton langue du tutoriel et la détection de locale | **P** (relecture native non faite) |
 | F33 | `details`, `recordsRoom` | routes et scènes livrées, fiche planète et records locaux avec historique économique consultable, musique 41 jouée, captures | **C** (hors classement Google Play) |
 | F34 | Session de jeu complète, du lancement à la fin | couverte par suites (`--verify-crystal-return`, `--verify-reward-recovery`, `--verify-progress`) ; pas de session humaine | **NV** (manuel) |
 | F35 | Version Windows installable et stable | exe release autonome reconstruit le 16 décembre 2026, testé après export, 0 crash observé | **P** (pas de test longue durée/FPS) |
@@ -118,11 +118,11 @@ vérifiée** (F34), et non un succès déduit des tests unitaires ; voir
 
 - **Audio** : polyphonie bornée (16 voix globales, 3 par identifiant), vol de
   la plus ancienne voix, arrêt ciblé et annulation des effets différés ;
-  124 contrôles `--verify-audio`.
+  130 contrôles `--verify-audio`.
 - **Sauvegardes** : export/import texte avec empreinte SHA-256 tronquée (non authentifiée), import
   transactionnel avec `.bak`, boutons Exporter/Importer dans les réglages et
   statut localisé (386 clés UI × 3 langues) ; 310 contrôles `--verify-ship`,
-  685 contrôles `--verify-screens`.
+  689 contrôles `--verify-screens`.
 - **Mobile** : tests 21:9 et zones sûres simulées ; 1124 contrôles
   `--verify-game`, 192 `--verify-farm`, 456 `--verify-hangar-ui`.
 - **Phase 3 (19 décembre 2026)** : rôles d'ennemis renforcés (fureur, zigzag,
@@ -141,9 +141,9 @@ vérifiée** (F34), et non un succès déduit des tests unitaires ; voir
   (7 entrées, bouton masqué si vide), 18 clés EN/FR/RU (386 clés UI) ;
   supplément tardif +496 cristaux, paliers cosmétiques 3 800 cristaux (28,2 %
   du budget effectif 13 468), `roll_award` corrigé (HEAL/CALL/NUKE tirables), NUKE (55) niveau 3 récompensable (maxLevel 3, prix 600), crédit de type inconnu refusé et séquences relues normalisées ;
-  `--verify-ship` 310, `--verify-progress` 371, `--verify-screens` 685,
+  `--verify-ship` 310, `--verify-progress` 371, `--verify-screens` 689,
   `--verify-farm` 192, `--verify-crystal-return` 275,
-  `--verify-reward-recovery` 71 ; 15 suites **5 054 contrôles**, 0 échec.
+  `--verify-reward-recovery` 71 ; 15 suites **5 064 contrôles**, 0 échec.
   Limites : pas de session manuelle ni de test Android réel.
 - **Licences** : 5 presets filtrés et `tools/check_export_hygiene.py` ; dépôt
   public et assets commerciaux encore présents (version distribuable non prête).

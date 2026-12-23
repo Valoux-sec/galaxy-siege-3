@@ -224,13 +224,13 @@ Dernier état mesuré (22 décembre 2026) : `docs/APP-WEIGHT-REPORT.md`
 196 552 976 octets, 19 doublons, 60 candidats non référencés tous en
 sous-dossier).
 
-Contrôles de cette passe : `tools/verify_all.sh` réussit les 16 suites
-(15 rapports, **5 054 contrôles, 0 échec**) ; `check_docs.py`,
+Contrôles au 23 décembre 2026 : `tools/verify_all.sh` réussit les 16 suites
+(15 rapports, **5 064 contrôles, 0 échec**) ; `check_docs.py`,
 `check_counters.py`, `check_export_hygiene.py` (exit 0) et
 `check_visual_guard.py` passent ; `check_export_hygiene.py --strict` sort
 volontairement en **exit 1** tant que les 876 fichiers graphiques hérités et
 l'historique Git ne sont pas réglés (données `Data/` dérivées : 0). Le lot tuiles/décors du
-22 décembre 2026 a passé `--verify-screens` (685 contrôles), `--verify-game`
+22 décembre 2026 a passé `--verify-screens` (689 contrôles), `--verify-game`
 (1 189 contrôles), la comparaison visuelle (11/11) et les rendus de jeu
 (36 captures, `golden-report.json` OK) ; captures avant/après dans
 `docs/renders/replacement/`. Aucun test sur appareil réel, aucune session

@@ -239,7 +239,7 @@ appareil n'a été connecté.
 | Projet entièrement revisité | **Oui**, rapports d'audit et comparaison |
 | Écarts importants traités ou documentés | **Oui** ; services Google Play et Android réel documentés |
 | 128 niveaux revérifiés | **Oui automatisé** (2 048 contrôles), pas manuellement |
-| Suites logiques | **15 suites, 5 054 contrôles, 0 échec** (`--verify-game` 1189 après le durcissement Reborn) |
+| Suites logiques | **15 suites, 5 064 contrôles, 0 échec** (`--verify-game` 1189 après le durcissement Reborn) |
 | Comparaison visuelle | **11/11**, `ok` et `rawOk`, 10 écarts connus bornés (hangar, carte, trophées, atelier, menu principal, boutique, réglages, records, `level1`, planètes de carte et de fiche régénérées par IA, planètes de fond régénérées par IA), garde-fou automatique |
 | Versions Windows/Android retestées | Windows **oui** (release 16 déc.) ; Android **statique seulement** |
 | Aucun défaut bloquant connu | **Aucun P0 Windows** ; Android inconnu |

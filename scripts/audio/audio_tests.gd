@@ -34,6 +34,7 @@ func run() -> Dictionary:
 	_test_weapon_and_enemy_mapping()
 	_test_ui_usage()
 	_test_audio_manager()
+	_test_persistence_and_app_pause()
 	_test_gameplay_audio_and_effects()
 	await _test_deferred_cancellation()
 	Audio.apply_settings(_original_settings)
@@ -423,6 +424,90 @@ func _test_audio_manager() -> void:
 	_check("ancien lecteur de fondu libéré", fading_player.stream == null)
 	Audio.stop_music(false)
 	Audio.apply_settings(_original_settings)
+	_end()
+
+
+func _test_persistence_and_app_pause() -> void:
+	_start("persistance et pause application")
+	var settings_path := Audio._settings_path
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(settings_path + suffix):
+			DirAccess.remove_absolute(settings_path + suffix)
+	Audio.stop_all_sfx()
+	Audio.stop_music(false)
+	Audio.apply_settings({"MUSVOL": 1.0, "FXVOL": 1.0,
+		"MUSENABLED": true, "FXENABLED": true})
+	Audio.set_music_volume(0.45)
+	var first_parsed: Variant = null
+	if FileAccess.file_exists(settings_path):
+		first_parsed = JSON.parse_string(FileAccess.get_file_as_string(settings_path))
+	_check("réglages audio : écriture atomique sans .tmp restant",
+		FileAccess.file_exists(settings_path)
+		and not FileAccess.file_exists(settings_path + ".tmp")
+		and typeof(first_parsed) == TYPE_DICTIONARY
+		and is_equal_approx(float((first_parsed as Dictionary).get("MUSVOL", -1.0)), 0.45))
+	Audio.set_fx_volume(0.55)
+	var second_parsed: Variant = null
+	var backup_parsed: Variant = null
+	if FileAccess.file_exists(settings_path):
+		second_parsed = JSON.parse_string(FileAccess.get_file_as_string(settings_path))
+	if FileAccess.file_exists(settings_path + ".bak"):
+		backup_parsed = JSON.parse_string(
+			FileAccess.get_file_as_string(settings_path + ".bak"))
+	_check("réglages audio : ancienne version conservée en .bak",
+		typeof(second_parsed) == TYPE_DICTIONARY
+		and is_equal_approx(float((second_parsed as Dictionary).get("FXVOL", -1.0)), 0.55)
+		and typeof(backup_parsed) == TYPE_DICTIONARY
+		and is_equal_approx(float((backup_parsed as Dictionary).get("FXVOL", -1.0)), 1.0)
+		and is_equal_approx(float((backup_parsed as Dictionary).get("MUSVOL", -1.0)), 0.45)
+		and not FileAccess.file_exists(settings_path + ".tmp"))
+	Audio.play_music(9, 8, 1.0, true)
+	var started_sfx := Audio.play_sfx(22)
+	var active_before := Audio.active_sfx_count()
+	var player := Audio._active_music_player()
+	Audio.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	var voices_paused := started_sfx and active_before > 0
+	for value in Audio._sfx_pool:
+		var sfx_player := value as AudioStreamPlayer
+		if sfx_player != null and sfx_player.stream != null \
+				and not sfx_player.stream_paused:
+			voices_paused = false
+	_check("pause application : musique et effets gelés",
+		Audio.is_app_paused() and player != null and player.stream_paused
+		and voices_paused,
+		"paused=%s music_paused=%s sfx=%s active=%d voices_paused=%s" % [
+			str(Audio.is_app_paused()),
+			str(player != null and player.stream_paused), str(started_sfx),
+			active_before, str(voices_paused)])
+	var play_count_before := Audio.sfx_play_count
+	_check("pause application : nouveaux effets bloqués",
+		not Audio.play_sfx(23) and Audio.sfx_play_count == play_count_before)
+	Audio.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	var sfx_resumed := true
+	for value in Audio._sfx_pool:
+		var resumed_player := value as AudioStreamPlayer
+		if resumed_player != null and resumed_player.stream != null \
+				and resumed_player.stream_paused:
+			sfx_resumed = false
+	_check("reprise application : musique et effets dégelés",
+		not Audio.is_app_paused() and player != null and not player.stream_paused
+		and sfx_resumed and Audio.play_sfx(23))
+	Audio.stop_music(false)
+	Audio.play_music(9, 8, 1.0, true)
+	player = Audio._active_music_player()
+	Audio.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Audio.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	Audio.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	var still_focus_paused := player != null and player.stream_paused
+	Audio.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	_check("pause application combinée à la perte de focus",
+		still_focus_paused and player != null and not player.stream_paused)
+	Audio.stop_all_sfx()
+	Audio.stop_music(false)
+	Audio.apply_settings(_original_settings)
+	for suffix in ["", ".tmp", ".bak"]:
+		if FileAccess.file_exists(settings_path + suffix):
+			DirAccess.remove_absolute(settings_path + suffix)
 	_end()
 
 

@@ -1,6 +1,6 @@
 # Galaxy Siege: Reborn — Stratégie et état des tests
 
-Date : 21 décembre 2026. Ce document décrit la stratégie de tests réelle du
+Date : 23 décembre 2026. Ce document décrit la stratégie de tests réelle du
 dépôt, les résultats observés et ce qui reste hors de portée des tests
 automatiques.
 
@@ -24,8 +24,9 @@ automatiques.
 
 ## 2. Résultats courants (21 décembre 2026)
 
-Résultat de référence de la passe : **15 suites, 5 054 contrôles, 0 échec**
-(contre 5 040 avant les 14 contrôles ajoutés le 21 décembre 2026).
+Résultat de référence de la passe : **15 suites, 5 064 contrôles, 0 échec**
+(contre 5 054 avant les 10 contrôles ajoutés le 23 décembre 2026 : 6 audio,
+4 écrans).
 
 | Suite | Commande headless | Contrôles | Couverture principale |
 | --- | --- | ---: | --- |
@@ -34,17 +35,17 @@ Résultat de référence de la passe : **15 suites, 5 054 contrôles, 0 échec**
 | Jeu (combat) | `--verify-game` | 1 189 | 128 niveaux, armes, projectiles, collisions, boucliers, modules spéciaux, boss, environnements, HUD, fin de mission |
 | Faille | `--verify-farm` | 192 | Montée sans fin, rebase, extraction, banque, défi quotidien, historique Faille |
 | Progression | `--verify-progress` | 371 | 128 niveaux, carte, noms localisés, récompenses, économie, atelier, boutique, sauvegarde/validation |
-| Écrans / menu | `--verify-screens` | 685 | Routes, chargement, menu, hangar, boutique, atelier, langues, UX, tutoriel, migration du dossier utilisateur, 20:9, 21:9, safe area |
+| Écrans / menu | `--verify-screens` | 689 | Routes, chargement, menu, hangar, boutique, atelier, langues, UX, tutoriel, migration du dossier utilisateur, écritures atomiques UX et langue, 20:9, 21:9, safe area |
 | Géométrie UI | `--verify-ui-geometry` | 69 | Rectangles et zones des écrans |
 | Modules (lab) | `--verify-modules` | 59 | Types, niveaux, boutons, statistiques, aperçus, grille 20×20 |
 | Navigation carte | `--verify-map-nav` | 123 | 128 nœuds, verrous, liens, défilement, parallaxe, fiche |
 | Retour des cristaux | `--verify-crystal-return` | 275 | Collecte, butin resté au sol, historique loot/gather/reward |
 | Reprise de récompense | `--verify-reward-recovery` | 71 | Choix en attente, fermeture brutale, reprise, musique de victoire, confirmation unique |
 | Parcours utilisateur | `--verify-user-path` | 134 | Première session, tutoriel, langue, menu, hangar, boutique, carte |
-| Audio | `--verify-audio` | 124 | Catalogue, musiques de scène/variantes de niveau, polyphonie, volume, souffle de bouche |
+| Audio | `--verify-audio` | 130 | Catalogue, musiques de scène/variantes de niveau, polyphonie, volume, souffle de bouche, réglages atomiques, pause d'application |
 | Ennemis | `--verify-enemies` | 903 | Formules, vagues, rôles télégraphiés, espion, boss, paliers |
 | Générateurs | `--verify-generators` | 93 | Textures, aliens, modules, roquettes |
-| **Total** | | **5 054** | **0 échec** |
+| **Total** | | **5 064** | **0 échec** |
 
 Hors total : `--verify-data` (12 JSON, pas de compteur `checks`) et
 `--audit-levels` (**128/128 niveaux**, **2 048 contrôles**).
@@ -75,6 +76,20 @@ La suite audio a révélé un contrôle obsolète : depuis le kit graphique du
 plus par `_consume_audio` ; le test vérifie désormais le chemin positif
 (`_emit_shot`) et l'absence de doublon, sans changer le nombre de contrôles
 (124).
+
+### Passe du 23 décembre 2026
+
+- `--verify-screens` : 689 contrôles (+4) — `UxState.save_to` écrit sans `.tmp`
+  résiduel et conserve l'ancien état en `.bak` ; la langue persistée déplace
+  l'ancien fichier en `.bak` avant remplacement ; un échec de renommage laisse
+  la cible existante intacte et retire le `.tmp`.
+- `--verify-audio` : 130 contrôles (+6) — réglages audio écrits atomiquement
+  (`.bak` avec l'ancienne version, aucun `.tmp`), pause de la musique et des
+  effets sur `NOTIFICATION_APPLICATION_PAUSED`/`RESUMED`, blocage des nouveaux
+  effets pendant la pause, reprise, combinaison avec la perte de focus.
+
+Les treize autres suites sont rejouées dans la même passe et passent toutes
+(code de sortie 0, 0 échec), soit **15 suites, 5 064 contrôles**.
 
 ## 3. Nouveaux tests de non-régression
 

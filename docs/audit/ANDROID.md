@@ -5,10 +5,21 @@
 > Ne pas les publier sur Google Play ou ailleurs sans autorisation écrite des
 > ayants droit. Voir [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md).
 
-Version **0.10.0-step10**, état au **21 décembre 2026**. **Aucun test Android
+Version **0.10.0-step10**, état au **21 décembre 2026** (mise à jour
+documentaire du 23 décembre 2026). **Aucun test Android
 sur appareil ou émulateur n'a pu être exécuté.** Ce rapport distingue les
 contrôles statiques des artefacts présents localement des tests d'exécution,
 qui sont absents.
+
+> **Mise à jour du 23 décembre 2026 :** la vidéo commerciale
+> `assets/video/loading.ogv` a été retirée des sources le 21 décembre 2026
+> (comme `172_Days.ttf`). L'écran de chargement courant affiche le titre en
+> fondu pendant 2 s puis ouvre le menu, avec saut facultatif. Les artefacts du
+> 20 décembre (`GalaxySiege3.exe`) et du 21 décembre (AAB release Reborn 1009)
+> l'embarquent encore : ils restent historiques et ne doivent pas être
+> republiés. Les tests de pause audio couvrent désormais
+> `NOTIFICATION_APPLICATION_PAUSED`/`RESUMED` en headless (`--verify-audio`
+> 130), sans test sur appareil.
 
 ## 1. Artefacts présents localement
 
@@ -53,7 +64,8 @@ secondaires et le bonus de performance, les records personnels et de carrière
 persistants, les panneaux de fin victoire/défaite à 6 lignes, l'écran records
 enrichi, la polyphonie audio (16 voix), l'export/import de sauvegarde, les tests
 21:9, l'écran de chargement vidéo (`assets/video/loading.ogv`, splash Godot
-désactivé) avec son délai de secours, les boîtiers de roquette 2 à 10 simplifiés
+désactivé ; encore embarqué dans cet AAB du 21 décembre, retiré des sources le
+21 décembre 2026) avec son délai de secours, les boîtiers de roquette 2 à 10 simplifiés
 en pinces à liseré, le tutoriel multilingue EN/FR/RU, les correctifs du parcours
 utilisateur et des écrans mobiles du 18 décembre 2026 (Scores, Boutique,
 Trophées, Menu, Réglages, fond plein stage des bandes latérales Android,
@@ -116,7 +128,8 @@ l'écran records enrichi, la polyphonie audio (16 voix), l'export/import de
 sauvegarde, le cadrage 21:9, les correctifs des écrans mobiles du 18 décembre
 2026 (Scores, Boutique, Trophées, Menu, Réglages), le fond plein stage des
 bandes latérales Android, la grille boutique à 6 colonnes en 20:9, l'écran de
-chargement vidéo, les boîtiers de roquette simplifiés, le tutoriel multilingue
+chargement vidéo (encore embarqué dans cet AAB du 21 décembre ; retiré des
+sources le 21 décembre 2026), les boîtiers de roquette simplifiés, le tutoriel multilingue
 EN/FR/RU, le retrait du bouton « Plus de jeux » et du code mort RetroUI/demo
 (les contrôles tactiles 20:9 et 16:9 sont des tests, exclus de l'AAB), les
 effets du kit de tourelles 60/61/62, la tuile HD `GA_cell` sans lettre H,
@@ -135,7 +148,7 @@ antérieurs).
 | `jarsigner -verify` | signature JAR valide, 1 signataire, certificat de test auto-signé, SHA256withRSA 4096 |
 | `bundletool dump manifest` | `package="galaxysiegereborn.apk"`, `versionCode=1009`, `versionName=0.10.0`, `screenOrientation="11"` (paysage utilisateur/capteur), `resizeableActivity="true"`, `configChanges=0x3ff4`, minSdk 24, targetSdk 36, `allowBackup=false` |
 | Contenu embarqué (`assetPackInstallTime/assets`) | 151 scripts `.gdc`, 28/29 fichiers `Data` identiques aux sources (`Data/render_screens.json` exclu car réservé aux renderers de dev), dont `Data/ui_texts.json` (386 clés par langue EN/FR/RU), `Data/ui/recordsRoom.json` (retour 72 × 52 et croix `CLOSE_RECT`) et `Data/ux_texts.json` (101 clés par langue) ; `scripts/game/battle_report.gdc`, `scripts/menu/records_skin.gdc`, `scripts/menu/records_geometry.gdc`, `scripts/game/turret_kit.gdc` et `scripts/autoload/app.gdc` présents ; `assets/sprites/turrets/manifest.json` identique à la source et 67 textures de tourelles importées (67 `.ctex`, 68 entrées sous `assets/sprites/turrets/`) ; 41 PNG du kit lance-roquettes (20 roquettes, 20 boîtiers, flamme plasma) importés (41 `.ctex`, 82 entrées `roquette_*`) ; texture importée de `GA_cell` (`1.png-1d6ffb1c004ed573ef4c8bf38db7dfda.ctex`) identique à la source ; `skills-lock.json` absent ; aucun script de test, renderer ni `screen_layout_audit` ; bibliothèques `arm64-v8a` et `armeabi-v7a` ; libellé embarqué `Galaxy Siege: Reborn` (`string/godot_project_name_string`) ; grille boutique à 6 colonnes en 20:9 dans les sources ; les contrôles tactiles restent hors AAB |
-| Écran de chargement | `assets/video/loading.ogv` (1 691 976 o), `scripts/menu/loading_screen.gdc` (avec délai de secours) et `scenes/loading.tscn.remap` (vers `loading.scn`) embarqués ; splash Godot désactivé dans le preset |
+| Écran de chargement | `assets/video/loading.ogv` (1 691 976 o), `scripts/menu/loading_screen.gdc` (avec délai de secours) et `scenes/loading.tscn.remap` (vers `loading.scn`) embarqués dans cet AAB du 21 décembre 2026 ; splash Godot désactivé dans le preset. La vidéo a été retirée des sources le 21 décembre 2026 : un nouvel export n'affichera que le titre en fondu pendant 2 s, puis ouvrira le menu |
 | Installation sur appareil | non exécutée : aucun appareil ou émulateur connecté |
 
 L'APK universel présent `build/android/GalaxySiegeReborn-0.10.0-release.apk`
@@ -209,7 +222,7 @@ largeur logique s'étend (1067 × 480) au lieu d'étirer l'image de 30 % ; le
 cadre de jeu 820 × 480 reste centré, le décor déborde dans les marges et le
 HUD s'ancre aux bords réels du stage. Sur bureau, la limite reste 8 % et
 l'ultra-large étend aussi la largeur logique sans étirement. Le cadrage
-mobile est contrôlé en headless par `--verify-screens` (685 contrôles, dont
+mobile est contrôlé en headless par `--verify-screens` (689 contrôles, dont
 « mobile 20:9 remplit toute la largeur » et « mobile 20:9 étend la largeur
 logique sans étirer »), `--verify-game` (1189) et `--verify-farm` (192) ;
 aucun appareil n'a permis de le voir en conditions réelles.
@@ -232,14 +245,14 @@ placement réel.
 transformation sur la vue de base ; quand l'overlay est replié, une copie
 `SceneView` en mode `background_only` remplit les bandes latérales avec la
 couleur de fond et les calques plein stage de la scène. Les tests 20:9, 21:9 et
-zone sûre simulée couvrent tous les écrans routés (`--verify-screens`, 685
+zone sûre simulée couvrent tous les écrans routés (`--verify-screens`, 689
 contrôles), dont un glissement tactile d'un module de l'inventaire cadré vers
 VENDRE avec encoche en 20:9 (HUD large) et en 16:9 (HUD compact, overlay
 réduit et centré) ; aucun appareil n'a permis de vérifier le placement réel.
 Depuis le 19 décembre 2026, les tests couvrent aussi le format 21:9
 (2520 × 1080, largeur logique 1120, échelle 2,25) sur les écrans hors partie,
 la zone sûre simulée avec encoche, la partie, le portail Faille et le hangar
-(`--verify-screens` 685, `--verify-game` 1189, `--verify-farm` 192,
+(`--verify-screens` 689, `--verify-game` 1189, `--verify-farm` 192,
 `--verify-hangar-ui` 456).
 
 `adb devices` (platform-tools) répond « List of devices attached » sans aucune
@@ -280,7 +293,8 @@ localement pour un test privé.
 - le placement réel du HUD autour de l'encoche et des coins arrondis ;
 - l'exécution réelle de l'écran de chargement vidéo (Theora) et du splash Godot
   désactivé, embarqués dans l'AAB release Reborn du 21 décembre 2026
-  (versionCode 1009), n'a pas été vérifiée sur appareil.
+  (versionCode 1009 ; la vidéo n'est plus dans les sources depuis le
+  21 décembre 2026), n'a pas été vérifiée sur appareil.
 
 La logique de sauvegarde Android est testée sous Windows via Godot, mais son
 exécution dans le wrapper Android n'est pas prouvée. L'APK et l'AAB du
@@ -304,8 +318,9 @@ clé de test locale, sans scripts de test, sans `skills-lock.json` ni
 statiquement ; il inclut le rapport de combat détaillé, les objectifs
 secondaires et le bonus de performance, les records personnels et de carrière,
 les panneaux de fin à 6 lignes, l'écran records enrichi, la polyphonie audio,
-l'export/import de sauvegarde, le cadrage 21:9, l'écran de chargement vidéo avec
-son délai de secours, les boîtiers de roquette 2 à 10 simplifiés en pinces à
+l'export/import de sauvegarde, le cadrage 21:9, l'écran de chargement (titre en
+fondu ; la vidéo `loading.ogv` était encore embarquée dans cet AAB du
+21 décembre, retirée des sources le 21 décembre 2026), les boîtiers de roquette 2 à 10 simplifiés en pinces à
 liseré, le tutoriel multilingue EN/FR/RU, les correctifs du parcours utilisateur,
 le retrait du bouton « Plus de jeux » et du code mort RetroUI/demo, les effets
 du kit de tourelles 60/61/62, la tuile HD `GA_cell` sans lettre H, l'atelier

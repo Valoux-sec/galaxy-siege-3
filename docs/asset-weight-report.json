@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-23",
-  "sourceFingerprint": "4eacf65fde64c1ea",
+  "sourceFingerprint": "10412efd597a9a4e",
   "assets": {
     "fileCount": 1193,
     "totalBytes": 196552976,
@@ -648,9 +648,9 @@
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 136658062,
-    "tools": 306900154,
-    "build": 3147842971,
+    "docs": 136661951,
+    "tools": 306885406,
+    "build": 3147843070,
     "android": 1759635364,
     "apk-work": 163243675,
     "apk2-work": 201714451

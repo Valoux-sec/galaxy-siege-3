@@ -19,15 +19,15 @@ couvre déjà et ce qu'elle ne remplace pas.
 
 | # | Étape | Résultat manuel (20 déc. 2026) | Couverture automatisée disponible |
 | ---: | --- | --- | --- |
-| 1 | Démarrage → choix de langue au premier lancement → vidéo de chargement → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (685 contrôles), `--verify-user-path` (134), captures et comparaison statique 11/11 (10 écarts connus bornés) |
+| 1 | Démarrage → choix de langue au premier lancement → écran de chargement (titre en fondu, 2 s ; vidéo retirée des sources le 21 décembre 2026) → menu principal, Continuer, Trophées, Réglages | **Non joué** | `--verify-screens` (689 contrôles), `--verify-user-path` (134), captures et comparaison statique 11/11 (10 écarts connus bornés) |
 | 2 | Menu → hangar : modules, glisser-déposer, achat/vente, amélioration | **Non joué** | `--verify-hangar-ui` (456), `--verify-ship` (310, dont historique économique et coûts 3 800), `--verify-modules` (59), `--verify-user-path` (134) |
 | 3 | Hangar → carte : défilement, sélection, verrouillage, fiche `details` | **Non joué** | `--verify-map-nav` (123), `--verify-progress` (371), `--verify-screens`, `--verify-user-path` (134) |
 | 4 | Carte → partie (`level1`) : pilotage, carburant, armes, ennemis, boss | **Non joué** | `--verify-game` (1189), `--verify-enemies` (903, dont rôles renforcés et 3 paliers du boss avec télégraphes, vulnérabilité et récompense), audit comportemental 128/128 (2 048 contrôles, paliers 2 et 3, 3 zones télégraphiées, vulnérabilité 72 images, récompense base + 2) |
-| 5 | Victoire (cœur détruit) et défaite (dernière cabine détruite) | **Non joué** | `--verify-game` (1184, dont 38 contrôles de l'écran de fin refondu : neuf cas de mission, ventilation, héritage, reprise, HUD masqué, ratios mobiles), `--verify-crystal-return` (275), audit 128/128 par projectile réel |
+| 5 | Victoire (cœur détruit) et défaite (dernière cabine détruite) | **Non joué** | `--verify-game` (1189, dont 38 contrôles de l'écran de fin refondu : neuf cas de mission, ventilation, héritage, reprise, HUD masqué, ratios mobiles), `--verify-crystal-return` (275), audit 128/128 par projectile réel |
 | 6 | Récompense : choix, crédit des cristaux/modules, retour hangar | **Non joué** | `--verify-reward-recovery` (71, dont sélection sans dépense puis CONFIRMER), `--verify-crystal-return` (275), `--verify-game`, `--verify-user-path` (134) |
-| 7 | Sauvegarde : fermeture, `.bak`, corruption volontaire, reprise, export/import par code | **Non joué** | `--verify-progress` (371), `--verify-crystal-return` (275), `--verify-reward-recovery` (71), `--verify-user-path` (134), `--verify-ship` (310), `--verify-screens` (682) |
-| 8 | Écrans annexes : boutique, atelier, trophées, records (panneau historique paginé EN/FR/RU), réglages, winroom | **Non joué** | `--verify-screens` (682, dont panneau historique), `--verify-ui-geometry` (69), `--verify-audio` (123), `--verify-user-path` (134) |
-| 9 | Fin de partie : défaite puis nouvelle partie, fermeture/réouverture | **Non joué** | `--verify-reward-recovery` (71), `--verify-screens` (682), `--verify-user-path` (134) |
+| 7 | Sauvegarde : fermeture, `.bak`, corruption volontaire, reprise, export/import par code | **Non joué** | `--verify-progress` (371), `--verify-crystal-return` (275), `--verify-reward-recovery` (71), `--verify-user-path` (134), `--verify-ship` (310), `--verify-screens` (689, dont écritures atomiques UX et langue) |
+| 8 | Écrans annexes : boutique, atelier, trophées, records (panneau historique paginé EN/FR/RU), réglages, winroom | **Non joué** | `--verify-screens` (689, dont panneau historique), `--verify-ui-geometry` (69), `--verify-audio` (130, dont réglages atomiques et pause d'application), `--verify-user-path` (134) |
+| 9 | Fin de partie : défaite puis nouvelle partie, fermeture/réouverture | **Non joué** | `--verify-reward-recovery` (71), `--verify-screens` (689), `--verify-user-path` (134) |
 | 10 | Android réel : installation, tactile, paysage, pause/reprise, mémoire | **Non exécuté** | aucun appareil (`adb devices` vide), hyperviseur indisponible |
 
 Total des rapports au 20 décembre 2026 : **15 suites, 5 039 contrôles, 0 échec**
@@ -35,6 +35,11 @@ Total des rapports au 20 décembre 2026 : **15 suites, 5 039 contrôles, 0 éche
 
 Mise à jour du 21 décembre 2026 après le kit graphique du lance-roquettes :
 **15 suites, 5 054 contrôles, 0 échec** (`--verify-game` 1 189).
+
+Mise à jour du 23 décembre 2026 : **15 suites, 5 064 contrôles, 0 échec**
+(`--verify-game` 1 189, `--verify-screens` 689, `--verify-audio` 130), après
+ajout des tests d'écriture atomique (état UX, langue, réglages audio) et de
+pause audio d'application.
 
 Phase 3 du 19 décembre 2026 : les tests couvrent aussi les comportements
 distincts des rôles (fureur, récupération exposée, ciblage distant, surcharge)
@@ -51,7 +56,7 @@ le supplément tardif (+496 cristaux, budget effectif 13 468), les paliers
 cosmétiques à 3 800 cristaux et le tirage corrigé (HEAL/CALL/NUKE tirables)
 sont couverts par `--verify-ship` (310), `--verify-progress` (371),
 `--verify-farm` (192), `--verify-ship`/`--verify-screens` pour la migration
-et le panneau, soit 5 054 contrôles ; aucune vérification manuelle de ces
+et le panneau ; aucune vérification manuelle de ces
 écrans ni de l'équilibre ressenti.
 
 Passe du 19 décembre 2026 : les tests couvrent aussi l'export/import de
@@ -79,9 +84,10 @@ et `details` restent sous les seuils). Voir
 
 - le ressenti réel des contrôles clavier/souris/tactile et de la caméra ;
 - la lisibilité des textes, boutons et HUD aux résolutions usuelles ;
-- la lecture de la vidéo de chargement puis le passage automatique au menu
-  sans action (fin de vidéo ou délai de secours), et le saut facultatif par
-  clic, touche ou Retour Android ;
+- le fondu du titre puis le passage automatique au menu après 2 s sans action,
+  et le saut facultatif par clic, touche ou Retour Android (la vidéo
+  `loading.ogv` n'est plus dans les sources depuis le 21 décembre 2026 ; les
+  artefacts antérieurs l'embarquent encore, voir [`RELEASE.md`](RELEASE.md)) ;
 - la compréhension des écrans sans connaître les tests (menu, hangar, carte,
   boutique, atelier, trophées, records, `details`, réglages, `winroom`) ;
 - le déroulé complet sans blocage : `menu → hangar → carte → partie →
