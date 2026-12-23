@@ -158,7 +158,9 @@ def source_fingerprint(sources: tuple[str, ...] = BALANCE_SOURCES) -> str:
     for rel in sources:
         digest.update(rel.encode("utf-8"))
         digest.update(b"\0")
-        digest.update((ROOT / rel).read_bytes())
+        # Normalise les fins de ligne : un checkout Windows (CRLF) doit donner
+        # la même empreinte que la CI Linux (LF).
+        digest.update((ROOT / rel).read_bytes().replace(b"\r\n", b"\n"))
         digest.update(b"\0")
     return digest.hexdigest()[:16]
 

@@ -1,6 +1,6 @@
 # Rapport de poids des ressources — Galaxy Siege: Reborn
 
-Généré le 2026-12-23 par `python tools/asset_weight_report.py`. Empreinte des sources : `584b35b75eeb4399`.
+Généré le 2026-12-23 par `python tools/asset_weight_report.py`. Empreinte des sources : `a25dcb1a0076af4a`.
 Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
 
 ## 1. Synthèse des ressources intégrées (`assets/`)
@@ -102,7 +102,7 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 | Dossier | Taille sur disque |
 | --- | ---: |
 | `docs/` | 129.5 Mio |
-| `tools/` | 857.7 Kio |
+| `tools/` | 858.5 Kio |
 | `android/` | 13 o |
 | `build/` | 0 o |
 | `apk-work/` | 0 o |

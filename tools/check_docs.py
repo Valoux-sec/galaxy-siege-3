@@ -41,7 +41,7 @@ import re
 import struct
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 sys.dont_write_bytecode = True
 
@@ -1202,8 +1202,11 @@ def check_generated_reports(errors: list[str]) -> None:
         check_phase4_docs(sim_summary, errors)
 
     digest = hashlib.sha256()
+    def posix_key(path: Path) -> PurePosixPath:
+        return PurePosixPath(path.relative_to(ROOT).as_posix())
+
     asset_files = []
-    for path in sorted((ROOT / "assets").rglob("*")):
+    for path in sorted((ROOT / "assets").rglob("*"), key=posix_key):
         if path.is_file() and path.suffix != ".import":
             asset_files.append(path)
             digest.update(path.relative_to(ROOT).as_posix().encode("utf-8"))
@@ -1212,11 +1215,12 @@ def check_generated_reports(errors: list[str]) -> None:
             digest.update(b"\n")
     for pattern in ("scripts/**/*.gd", "scenes/**/*.tscn", "Data/*.json",
                     "project.godot", "export_presets.cfg"):
-        for path in sorted(ROOT.glob(pattern)):
+        for path in sorted(ROOT.glob(pattern), key=posix_key):
             if path.is_file():
                 digest.update(path.relative_to(ROOT).as_posix().encode("utf-8"))
                 digest.update(b"\0")
-                digest.update(path.read_bytes())
+                # Même empreinte sous Windows (CRLF) et sous la CI Linux (LF).
+                digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
                 digest.update(b"\0")
     weight_fp = digest.hexdigest()[:16]
     if weight.get("sourceFingerprint") != weight_fp:

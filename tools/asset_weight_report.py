@@ -15,10 +15,15 @@ import struct
 import zipfile
 from collections import defaultdict
 from datetime import date
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
+
+
+def posix_sort_key(path: Path) -> PurePosixPath:
+    """Trie comme la CI Linux : chemins POSIX, sensibles à la casse."""
+    return PurePosixPath(path.relative_to(ROOT).as_posix())
 
 
 def human(size: float) -> str:
@@ -189,7 +194,7 @@ def scan_archive(path: Path) -> dict:
 
 def report_source_fingerprint() -> str:
     digest = hashlib.sha256()
-    for path in sorted(ASSETS.rglob("*")):
+    for path in sorted(ASSETS.rglob("*"), key=posix_sort_key):
         if path.is_file() and path.suffix != ".import":
             digest.update(path.relative_to(ROOT).as_posix().encode("utf-8"))
             digest.update(b":")
@@ -197,11 +202,12 @@ def report_source_fingerprint() -> str:
             digest.update(b"\n")
     for pattern in ("scripts/**/*.gd", "scenes/**/*.tscn", "Data/*.json",
                     "project.godot", "export_presets.cfg"):
-        for path in sorted(ROOT.glob(pattern)):
+        for path in sorted(ROOT.glob(pattern), key=posix_sort_key):
             if path.is_file():
                 digest.update(path.relative_to(ROOT).as_posix().encode("utf-8"))
                 digest.update(b"\0")
-                digest.update(path.read_bytes())
+                # Même empreinte sous Windows (CRLF) et sous la CI Linux (LF).
+                digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
                 digest.update(b"\0")
     return digest.hexdigest()[:16]
 
