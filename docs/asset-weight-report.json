@@ -1,9 +1,9 @@
 {
   "generated": "2026-12-23",
-  "sourceFingerprint": "4a2ad97b4d2933ad",
+  "sourceFingerprint": "584b35b75eeb4399",
   "assets": {
     "fileCount": 1193,
-    "totalBytes": 196552976,
+    "totalBytes": 196544723,
     "byExtension": {
       ".png": {
         "count": 1118,
@@ -19,7 +19,7 @@
       },
       ".json": {
         "count": 4,
-        "bytes": 177958
+        "bytes": 169799
       },
       ".ico": {
         "count": 1,
@@ -31,7 +31,7 @@
       },
       ".txt": {
         "count": 1,
-        "bytes": 4492
+        "bytes": 4398
       },
       ".md": {
         "count": 1,
@@ -470,7 +470,7 @@
   },
   "unreferencedCandidates": {
     "count": 60,
-    "bytes": 1704899,
+    "bytes": 1700862,
     "items": [
       {
         "path": "assets/sprites/turrets/tesla/tier3/turret_base.png",
@@ -543,11 +543,6 @@
         "height": 211
       },
       {
-        "path": "assets/sprites/hd/manifest-sprites.json",
-        "bytes": 66355,
-        "ext": ".json"
-      },
-      {
         "path": "assets/sprites/turrets/railgun/tier1/turret_base.png",
         "bytes": 66324,
         "ext": ".png",
@@ -560,6 +555,11 @@
         "ext": ".png",
         "width": 512,
         "height": 283
+      },
+      {
+        "path": "assets/sprites/hd/manifest-sprites.json",
+        "bytes": 62318,
+        "ext": ".json"
       },
       {
         "path": "assets/sprites/turrets/effects/turret_explosion.png",
@@ -648,137 +648,17 @@
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 136662145,
-    "tools": 306885494,
-    "build": 3147843035,
-    "android": 1759635364,
-    "apk-work": 163243675,
-    "apk2-work": 201714451
+    "docs": 135825172,
+    "tools": 878306,
+    "build": 0,
+    "android": 13,
+    "apk-work": 0,
+    "apk2-work": 0
   },
   "exportPresetExcludes": [
     "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css",
     "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*"
   ],
-  "binaries": [
-    {
-      "path": "build/android/GalaxySiege3-0.10.0-release.apk",
-      "bytes": 304237280
-    },
-    {
-      "path": "build/android/GalaxySiegeReborn-0.10.0-release.apk",
-      "bytes": 256978677
-    },
-    {
-      "path": "build/android/GalaxySiege3-0.10.0-release.aab",
-      "bytes": 204013934
-    },
-    {
-      "path": "build/android/GalaxySiege3-0.10.0.apk",
-      "bytes": 161775388
-    },
-    {
-      "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
-      "bytes": 159132753
-    },
-    {
-      "path": "build/windows/GalaxySiege3.exe",
-      "bytes": 123493184
-    },
-    {
-      "path": "build/android/GalaxySiege3-0.10.0.aab",
-      "bytes": 64030157
-    }
-  ],
-  "archives": [
-    {
-      "path": "build/android/GalaxySiege3-0.10.0-release.aab",
-      "bytes": 204013934,
-      "abiCompressedBytes": {
-        "arm64-v8a": 24478799,
-        "armeabi-v7a": 25912730
-      },
-      "groupsCompressedBytes": {
-        "assets": 148541419,
-        "dex": 1785513,
-        "media": 394498,
-        "native": 50391529,
-        "other": 828731
-      }
-    },
-    {
-      "path": "build/android/GalaxySiege3-0.10.0-release.apk",
-      "bytes": 304237280,
-      "abiCompressedBytes": {
-        "arm64-v8a": 72489280,
-        "armeabi-v7a": 75901372
-      },
-      "groupsCompressedBytes": {
-        "assets": 151798205,
-        "dex": 1785513,
-        "media": 395434,
-        "native": 148390652,
-        "other": 61122
-      }
-    },
-    {
-      "path": "build/android/GalaxySiege3-0.10.0.aab",
-      "bytes": 64030157,
-      "abiCompressedBytes": {
-        "arm64-v8a": 24478799,
-        "armeabi-v7a": 25912730
-      },
-      "groupsCompressedBytes": {
-        "assets": 10696284,
-        "dex": 1785654,
-        "media": 394498,
-        "native": 50391529,
-        "other": 261830
-      }
-    },
-    {
-      "path": "build/android/GalaxySiege3-0.10.0.apk",
-      "bytes": 161775388,
-      "abiCompressedBytes": {
-        "arm64-v8a": 72489280,
-        "armeabi-v7a": 75901372
-      },
-      "groupsCompressedBytes": {
-        "assets": 10697591,
-        "dex": 1785654,
-        "media": 395434,
-        "native": 148390652,
-        "other": 57880
-      }
-    },
-    {
-      "path": "build/android/GalaxySiegeReborn-0.10.0-release.aab",
-      "bytes": 159132753,
-      "abiCompressedBytes": {
-        "arm64-v8a": 24478799,
-        "armeabi-v7a": 25912730
-      },
-      "groupsCompressedBytes": {
-        "assets": 104943247,
-        "dex": 1785578,
-        "media": 724692,
-        "native": 50391529,
-        "other": 423525
-      }
-    },
-    {
-      "path": "build/android/GalaxySiegeReborn-0.10.0-release.apk",
-      "bytes": 256978677,
-      "abiCompressedBytes": {
-        "arm64-v8a": 72489280,
-        "armeabi-v7a": 75901372
-      },
-      "groupsCompressedBytes": {
-        "assets": 105646668,
-        "dex": 1785578,
-        "media": 395434,
-        "native": 148390652,
-        "other": 61138
-      }
-    }
-  ]
+  "binaries": [],
+  "archives": []
 }
