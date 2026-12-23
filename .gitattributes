@@ -1,3 +1,7 @@
 # Scripts shell : fins de ligne LF même avec core.autocrlf=true, sinon le
 # shebang et les chemins contiennent des \r après un checkout Windows.
 *.sh text eol=lf
+
+# Données JSON : fins de ligne LF pour que les empreintes SHA-256 du
+# manifeste soient identiques sur Windows et sur la CI Linux.
+Data/*.json text eol=lf

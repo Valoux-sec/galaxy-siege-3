@@ -60,8 +60,8 @@
   },
   "textsFr": {
    "file": "texts_fr.json",
-   "bytes": 5734,
-   "sha256": "dc22a0c9c566b1a3bf73155b9b4fd2467ef41b9c257e27e6252be15fece53152"
+   "bytes": 5586,
+   "sha256": "9c4323cfa57a2d1953ea54542ee3bbc80b0238c6f479be119529b9377a8f38eb"
   },
   "modules": {
    "file": "modules.json",
