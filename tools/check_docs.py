@@ -1205,13 +1205,23 @@ def check_generated_reports(errors: list[str]) -> None:
     def posix_key(path: Path) -> PurePosixPath:
         return PurePosixPath(path.relative_to(ROOT).as_posix())
 
+    def text_size(path: Path) -> int:
+        raw = path.read_bytes()
+        if b"\x00" in raw:
+            return len(raw)
+        try:
+            raw.decode("utf-8")
+        except UnicodeDecodeError:
+            return len(raw)
+        return len(raw.replace(b"\r\n", b"\n"))
+
     asset_files = []
     for path in sorted((ROOT / "assets").rglob("*"), key=posix_key):
         if path.is_file() and path.suffix != ".import":
             asset_files.append(path)
             digest.update(path.relative_to(ROOT).as_posix().encode("utf-8"))
             digest.update(b":")
-            digest.update(str(path.stat().st_size).encode("ascii"))
+            digest.update(str(text_size(path)).encode("ascii"))
             digest.update(b"\n")
     for pattern in ("scripts/**/*.gd", "scenes/**/*.tscn", "Data/*.json",
                     "project.godot", "export_presets.cfg"):

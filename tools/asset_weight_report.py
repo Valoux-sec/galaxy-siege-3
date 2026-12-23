@@ -26,6 +26,18 @@ def posix_sort_key(path: Path) -> PurePosixPath:
     return PurePosixPath(path.relative_to(ROOT).as_posix())
 
 
+def text_normalized_size(path: Path) -> int:
+    """Taille stable entre Windows (CRLF) et Linux (LF) pour les fichiers texte."""
+    raw = path.read_bytes()
+    if b"\x00" in raw:
+        return len(raw)
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return len(raw)
+    return len(raw.replace(b"\r\n", b"\n"))
+
+
 def human(size: float) -> str:
     value = float(size)
     for unit in ("o", "Kio", "Mio", "Gio"):
@@ -198,7 +210,7 @@ def report_source_fingerprint() -> str:
         if path.is_file() and path.suffix != ".import":
             digest.update(path.relative_to(ROOT).as_posix().encode("utf-8"))
             digest.update(b":")
-            digest.update(str(path.stat().st_size).encode("ascii"))
+            digest.update(str(text_normalized_size(path)).encode("ascii"))
             digest.update(b"\n")
     for pattern in ("scripts/**/*.gd", "scenes/**/*.tscn", "Data/*.json",
                     "project.godot", "export_presets.cfg"):
