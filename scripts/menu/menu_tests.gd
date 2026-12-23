@@ -158,6 +158,8 @@ func _check(label: String, condition: bool, detail: String = "") -> void:
 
 func _test_routes() -> void:
 	_start("routes")
+	_check("version de l'application alignée sur project.godot",
+		App.VERSION == str(ProjectSettings.get_setting("application/config/version", "")))
 	for route in ROUTES:
 		_check("route déclarée : %s" % route, Router.ROUTES.has(route))
 		_check("scène présente : %s" % route,
@@ -886,10 +888,9 @@ func _reset_wide_static_layouts() -> void:
 
 
 func _test_loading_screen() -> void:
-	## Écran de chargement sans vidéo (`loading.ogv` retiré, licence non
-	## documentée) : nom du jeu en fondu, cadre vidéo vide sans déformation, pas
-	## de lecture dans les suites, saut clavier/souris après le délai, Retour
-	## Android géré et passage automatique au menu au bout de 2 s.
+	## Écran de chargement sans code vidéo : nom du jeu en fondu pendant 2 s,
+	## pas de lecture dans les suites, saut clavier/souris après le délai,
+	## Retour Android géré et passage automatique au menu au bout de 2 s.
 	_start("loading")
 	var state := ShipState.create_default()
 	var screen := _instantiate("loading", state)
@@ -897,21 +898,20 @@ func _test_loading_screen() -> void:
 		_check("écran construit", false)
 		_end()
 		return
-	var player := screen.get("_player") as VideoStreamPlayer
-	_check("lecteur vidéo présent", player != null)
-	var stream: VideoStream = player.stream if player != null else null
-	_check("aucune vidéo embarquée (loading.ogv retiré)", stream == null)
-	_check("vidéo non bouclée", player != null and not player.loop)
-	_check("vidéo étirée dans le cadre", player != null and player.expand)
-	_check("vidéo sur le bus musique", player != null
-		and player.bus == Audio.MUSIC_BUS)
-	var length := player.get_stream_length() if player != null else 0.0
-	_check("durée vidéo nulle sans loading.ogv", is_zero_approx(length),
-		"%.2f s" % length)
 	var constants: Dictionary = screen.get_script().get_script_constant_map()
-	_check("source vidéo HD 1920 x 1080",
-		constants.get("VIDEO_SIZE") == Vector2(1920.0, 1080.0),
-		str(constants.get("VIDEO_SIZE")))
+	var has_player_property := false
+	for prop in screen.get_script().get_script_property_list():
+		if str(prop.get("name", "")) == "_player":
+			has_player_property = true
+	var dead_video_nodes := screen.find_children("*", "VideoStreamPlayer", true, false)
+	_check("aucun code vidéo résiduel (lecteur, flux, fondu audio)",
+		dead_video_nodes.is_empty() and not has_player_property
+		and not constants.has("VIDEO_PATH") and not constants.has("VIDEO_SIZE")
+		and not constants.has("AUDIO_FADE_SECONDS")
+		and not screen.has_method("_layout_video")
+		and not screen.has_method("_audio_gain_at")
+		and not screen.has_method("_on_video_finished")
+		and not ResourceLoader.exists("res://assets/video/loading.ogv"))
 	_check("durée de l'écran de chargement : 2 s",
 		is_equal_approx(float(constants.get("LOADING_DURATION_SECONDS", 0.0)), 2.0),
 		str(constants.get("LOADING_DURATION_SECONDS")))
@@ -926,28 +926,23 @@ func _test_loading_screen() -> void:
 		and title.mouse_filter == Control.MOUSE_FILTER_IGNORE
 		and is_zero_approx(title.modulate.a),
 		str(title.text) if title != null else "absent")
-	_check("pas de lecture ni de préchargement en mode rendu", player != null
-		and not player.is_playing()
+	_check("pas de lecture ni de préchargement en mode rendu",
+		not bool(screen.get("_auto_play")) and not bool(screen.get("_started"))
 		and not Router.route_preload_pending())
-	## Couverture sans déformation : 16:9 remplit l'écran, un format plus large
-	## est rogné au centre sans étirer la vidéo.
 	screen.size = Vector2(1920, 1080)
-	screen.call("_layout_loading")
-	_check("couverture 16:9", player != null
-		and player.position.is_zero_approx()
-		and player.size.is_equal_approx(Vector2(1920, 1080)),
-		str(player.position) + " " + str(player.size) if player != null else "")
+	screen.call("_layout_title")
 	_check("nom du jeu dimensionné en 1080p",
 		title != null and int(title.get_theme_font_size("font_size")) >= 60,
 		str(title.get_theme_font_size("font_size")) if title != null else "absent")
 	screen.size = Vector2(2400, 1080)
-	screen.call("_layout_loading")
-	_check("couverture 20:9 sans déformation", player != null
-		and is_equal_approx(player.size.x / maxf(player.size.y, 1.0), 16.0 / 9.0)
-		and player.size.x >= 2400.0 and player.size.y >= 1080.0
-		and is_equal_approx(player.position.x + player.size.x * 0.5, 1200.0)
-		and is_equal_approx(player.position.y + player.size.y * 0.5, 540.0),
-		str(player.position) + " " + str(player.size) if player != null else "")
+	screen.call("_layout_title")
+	var wide_font_size := int(title.get_theme_font_size("font_size")) if title != null else 0
+	_check("nom du jeu dimensionné en 20:9 dans les bornes",
+		title != null and wide_font_size >= 60
+		and wide_font_size <= int(constants.get("TITLE_MAX_FONT_SIZE", 0))
+		and wide_font_size <= roundi(1080.0
+			* float(constants.get("TITLE_FONT_RATIO", 0.0))) + 1,
+		str(wide_font_size))
 	## Fondu du nom puis passage automatique au menu à 2 s, sans action.
 	screen.set("_started", true)
 	screen.set("_played_seconds", 0.0)
@@ -969,10 +964,9 @@ func _test_loading_screen() -> void:
 	screen.call("_process", 0.02)
 	_check("écran de chargement terminé à 2 s sans action",
 		bool(screen.get("_finished")))
-	_check("fondu du son sur la fin du chargement",
-		is_equal_approx(float(screen.call("_audio_gain_at", 1.5)), 1.0)
-		and is_equal_approx(float(screen.call("_audio_gain_at", 1.875)), 0.5)
-		and is_zero_approx(float(screen.call("_audio_gain_at", 2.0))))
+	_check("nom du jeu maintenu visible jusqu'à la fin",
+		title != null and is_equal_approx(title.modulate.a, 1.0),
+		"%.2f" % (title.modulate.a if title != null else -1.0))
 	_release(screen)
 	## Saut : la saisie passe par l'arbre réel (Main et ScreenHost gardent leur
 	## filtre STOP), donc un `_unhandled_input` serait avalé par le parent.
@@ -1032,7 +1026,7 @@ func _test_loading_screen() -> void:
 		back_screen.set("_started_msec", Time.get_ticks_msec() - 2000)
 		_check("Retour Android géré après le délai",
 			bool(back_screen.call("handle_back")))
-		_check("Retour Android passe la vidéo après le délai",
+		_check("Retour Android passe l'écran de chargement après le délai",
 			bool(back_screen.get("_finished")))
 		_check("Retour Android géré après fermeture",
 			bool(back_screen.call("handle_back")))
@@ -1052,12 +1046,9 @@ func _test_loading_screen() -> void:
 			bool(touch_screen.get("_finished")))
 		touch_host.free()
 	## Passage automatique : la durée de 2 s route vers le menu principal sans
-	## aucune saisie, et un signal `finished` trop tôt ne raccourcit pas l'écran.
-	var natural_ok := _loading_finishes_to_menu(tree, "finished")
-	var fallback_ok := _loading_finishes_to_menu(tree, "duration")
-	_check("passage automatique vers le menu principal",
-		natural_ok and fallback_ok,
-		"fin=%s durée=%s" % [str(natural_ok), str(fallback_ok)])
+	## aucune saisie.
+	var auto_ok := _loading_finishes_to_menu(tree)
+	_check("passage automatique vers le menu principal", auto_ok)
 	_end()
 
 
@@ -1335,9 +1326,8 @@ func _mount_loading(tree: SceneTree) -> Dictionary:
 	return {"host": host, "screen": screen}
 
 
-func _loading_finishes_to_menu(tree: SceneTree, trigger: String = "duration") -> bool:
+func _loading_finishes_to_menu(tree: SceneTree) -> bool:
 	## Routeur réel : l'écran doit ouvrir `main_menu` après 2 s sans action.
-	## Un signal `finished` reçu trop tôt ne doit pas raccourcir l'écran.
 	## L'hôte et l'état du routeur sont restaurés pour ne pas perturber les
 	## autres cas.
 	var host := Control.new()
@@ -1364,10 +1354,6 @@ func _loading_finishes_to_menu(tree: SceneTree, trigger: String = "duration") ->
 			screen.set("_started", true)
 			screen.set("_started_msec", Time.get_ticks_msec() - 2000)
 			screen.set("_played_seconds", 0.0)
-			if trigger == "finished":
-				var player := screen.get("_player") as VideoStreamPlayer
-				if player != null:
-					player.finished.emit()
 			ok = Router.current_route == "loading"
 			screen.call("_process", maxf(0.0, duration - 0.02))
 			ok = ok and Router.current_route == "loading"

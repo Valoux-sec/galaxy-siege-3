@@ -13,9 +13,9 @@ paliers, interface EN/FR/RU et sauvegardes versionnées.
 
 ## État
 
-- Version : `0.10.0-step10` ; moteur Godot `4.7.2.stable` (GL Compatibility).
+- Version : `0.10.0` ; moteur Godot `4.7.2.stable` (GL Compatibility).
 - Plateformes : Windows et Android (presets dans `export_presets.cfg`).
-- Validation : 15 suites headless, **5 064 contrôles, 0 échec** au 23 décembre
+- Validation : 15 suites headless, **5 058 contrôles, 0 échec** au 23 décembre
   2026 sous Windows (`bash tools/verify_all.sh`) ; audit des 128 niveaux
   128/128 (2 048 contrôles) ; comparaison visuelle 11/11.
 - Limites : aucun test sur appareil Android réel, aucune session humaine

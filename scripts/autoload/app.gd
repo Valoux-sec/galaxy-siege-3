@@ -7,7 +7,7 @@ extends Node
 
 const STAGE_SIZE := Vector2i(820, 480)
 const SPRITE_DIR := "res://assets/sprites/decompiled"
-const VERSION := "0.10.0-step10"
+const VERSION := "0.10.0"
 const DEFAULT_LANGUAGE := "default"
 ## Ancien nom de projet, donc ancien dossier `user://` par défaut de Godot.
 ## Le renommage « Galaxy Siege: Reborn » ne doit pas rendre les profils

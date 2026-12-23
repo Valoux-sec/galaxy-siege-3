@@ -34,7 +34,7 @@ projet, 73 sous licence établie (CC0/OFL) et **876 hérités de Galaxy Siege 3*
 | **Données `Data/` reformulées** | Schéma projet `reborn.*` (`tools/reformulate_data.py`) ; valeurs de jeu conservées, noms de symboles et métadonnées d'extraction remplacés | **Propriété du projet** | `Data/manifest.json`, `class_registry.json`, `scenes.json`, `objects.json`, `textures.json`, `symbols.json`, `sounds.json`, `texts.json`, `modules.json`, `enemies.json`, `levels.json`, `generator_parts.json`, `ship_modules.json` | **Oui** | **OK** : 13 JSON reformulés le 22 décembre 2026, `LEGACY_DATA` vide (0 dérivé) ; chemins d'assets existants conservés |
 | Ressources **Galaxy Siege 2** | MyPlayYard (APK 1.2.25) | **Tous droits réservés** | `apk2-work/` (copie locale non suivie depuis le 22 décembre 2026), `docs/GALAXY-SIEGE-2.md` | Non (dossier exclu des exports) | Étude privée uniquement ; ne pas redistribuer |
 | Ressources **Space Arena 3.35.0** | HeroCraft | **Tous droits réservés** | `space-arena-assets/` (copie locale non suivie depuis le 22 décembre 2026) | Non (exclu des exports) | Étude/inspiration uniquement ; ne pas redistribuer |
-| Outils de développement | FFDec (GPLv3), JADX (Apache 2.0), Godot Engine (MIT) | Licences libres respectives | Copies locales non suivies : `tools/ffdec/`, `tools/jadx/`, `tools/godot/` | Non (outils de dev) | OK, ne pas embarquer dans les builds |
+| Outils de développement | FFDec (GPLv3), JADX (Apache 2.0), apktool (Apache 2.0), Godot Engine (MIT) | Licences libres respectives | Copies locales non suivies : `tools/ffdec/`, `tools/jadx/`, `tools/apktool.jar`, `tools/godot/` | Non (outils de dev) | OK, ne pas embarquer dans les builds |
 
 Notes : le lot « art fourni au projet » (coque alien `basealien`, module
 détruit `dead`, cabine `cockpit`, châssis `baseniveau2..10`, boucliers,
@@ -80,9 +80,9 @@ Ces changements ne règlent pas les droits sur les ressources restantes : ils
    créer un dépôt propre. Depuis le 22 décembre 2026, `apk-work/`,
    `apk2-work/`, `space-arena-assets/`, `galaxy-siege-3.apk`, `tools/ffdec/`
    et `tools/jadx/` ne sont plus suivis par Git (copies locales conservées
-   hors dépôt via `.gitignore`), mais l'historique les contient toujours.
-   `check_export_hygiene.py` vérifie aussi ces deux dossiers d'outils et
-   échoue en `--strict` si `git ls-files` échoue.
+   hors dépôt via `.gitignore`), et `tools/apktool.jar` depuis le 23 décembre
+   2026, mais l'historique les contient toujours. `check_export_hygiene.py`
+   vérifie aussi ces outils et échoue en `--strict` si `git ls-files` échoue.
 2. **Builds locaux** : les presets filtrent les dossiers d'étude
    (`apk-work/`, `apk2-work/`, `space-arena-assets/`, `VFX Free Pack/`,
    `tools/`, `docs/`), vérifié par `tools/check_export_hygiene.py`, mais

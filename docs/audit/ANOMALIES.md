@@ -1,6 +1,6 @@
 # Anomalies, corrections et reports
 
-Version **0.10.0-step10**, état au **20 décembre 2026**. Priorités : **P0**
+Version **0.10.0**, état au **20 décembre 2026**. Priorités : **P0**
 bloquant, **P1** important, **P2** moyen, **P3** mineur ou limite de validation.
 
 ## 1. Corrections historiques conservées
@@ -124,7 +124,7 @@ totale avec l'APK.
 |---|---|---|---|---|
 | ANO-R37 | Faille : le retour Android (`handle_back`) contournait la confirmation d'extraction | P2 | résolu | `GameScreen.handle_back` passe par `_toggle_farm_extract` dès que `farm_can_extract()` est vrai ; script ciblé : premier appui arme la confirmation, second extrait ; `--verify-crystal-return` 275, `--verify-farm` 189 |
 | ANO-R38 | Effets : décalage horizontal en 20:9, dessin au-dessus du HUD, animation non figée en pause | P2 | résolu | `effects_node` est placé sous le HUD, compensé par `_world_gutter - camera`, synchronisé aussi en rendu/avance manuelle et mis en pause avec la vue ; script ciblé : ordre d'arbre, position (65, -100), pause/reprise |
-| ANO-R39 | Capture CLI de l'écran de chargement vide (`--loading --capture-ui`) | P2 | résolu | l'aperçu de capture rejoue la vidéo et le titre ; garde centralisée dans `_finish()` (minuterie, fin de vidéo et entrée ne changent pas de route) ; captures 1600×900 à 1 s et 3 s vérifiées ; `--verify-screens` 682 |
+| ANO-R39 | Capture CLI de l'écran de chargement vide (`--loading --capture-ui`) | P2 | résolu | l'aperçu de capture rejoue le fondu du titre ; garde centralisée dans `_finish()` (minuterie et entrée ne changent pas de route) ; captures 1600×900 à 1 s et 3 s vérifiées ; `--verify-screens` 682 contrôles |
 | ANO-R40 | Atelier 20:9 : cristaux des emplacements décalés hors du panneau | P2 | résolu | `root-anim:145/146/147` ne décale que les cristaux racine de la colonne d'ajout (extra) ; `anim:145/146/147` décale les sprites enfants des emplacements et `crystallsGa/Ra/Ba` leurs compteurs dans la gouttière centrale (extra/2) ; capture 1600×720 `--fill-width --craft` inspectée (cristaux alignés sur x0 dans le panneau centré) et rendu 16:9 inchangé ; `--verify-screens` 682 contrôles |
 | ANO-R41 | Module lab : rendu limité à N1–N10 environ (N11–N20 masqués) | P2 | résolu | `CONTENT_MAX_WIDTH = 2000` et grille ajustée à la fenêtre (`grid_scale_for`, `grid_fits`, `_fit_actual` sur la zone réelle de défilement) : rendu 2000×1700 à l'échelle 1:1 avec les 20 colonnes N1–N20 et les 20 types (`gridVisible: true`, sans barre de défilement), vue complète en 1920×1080 (62 %) et 1280×720 (37 %) ; `--verify-modules` 59 contrôles ; `docs/renders/modules/module-lab.png` inspecté |
 | ANO-R42 | « RÉSIST. » compte deux fois les PV des modules boucliers | P2 | résolu | `ShipStats.resistance = int(round(hull))` (plus d'ajout de `shield_hp`) ; `tools/balance_matrix.py` aligné sur la même formule ; `docs/ship-parity.json` régénéré (25 cas), `tools/ship_parity.py` et cas de parité `--verify-ship` OK ; simulation, overrides (60, plancher ×0,30) et `docs/BALANCE-MATRIX.md` régénérés ; `--verify-ship` 310, `--verify-progress` 371, `--verify-game` 1166 |

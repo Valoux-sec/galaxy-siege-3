@@ -1,6 +1,6 @@
 # Rapport de poids des ressources — Galaxy Siege: Reborn
 
-Généré le 2026-12-23 par `python tools/asset_weight_report.py`. Empreinte des sources : `10412efd597a9a4e`.
+Généré le 2026-12-23 par `python tools/asset_weight_report.py`. Empreinte des sources : `4a2ad97b4d2933ad`.
 Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
 
 ## 1. Synthèse des ressources intégrées (`assets/`)

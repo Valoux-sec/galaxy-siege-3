@@ -5,7 +5,7 @@
 > Ne pas les publier sur Google Play ou ailleurs sans autorisation écrite des
 > ayants droit. Voir [`../../THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md).
 
-Version **0.10.0-step10**, état au **21 décembre 2026** (mise à jour
+Version **0.10.0**, état au **21 décembre 2026** (mise à jour
 documentaire du 23 décembre 2026). **Aucun test Android
 sur appareil ou émulateur n'a pu être exécuté.** Ce rapport distingue les
 contrôles statiques des artefacts présents localement des tests d'exécution,
@@ -13,7 +13,8 @@ qui sont absents.
 
 > **Mise à jour du 23 décembre 2026 :** la vidéo commerciale
 > `assets/video/loading.ogv` a été retirée des sources le 21 décembre 2026
-> (comme `172_Days.ttf`). L'écran de chargement courant affiche le titre en
+> (comme `172_Days.ttf`) et le code du lecteur vidéo avec son fondu audio a été
+> retiré le 23 décembre 2026. L'écran de chargement courant affiche le titre en
 > fondu pendant 2 s puis ouvre le menu, avec saut facultatif. Les artefacts du
 > 20 décembre (`GalaxySiege3.exe`) et du 21 décembre (AAB release Reborn 1009)
 > l'embarquent encore : ils restent historiques et ne doivent pas être
@@ -222,7 +223,7 @@ largeur logique s'étend (1067 × 480) au lieu d'étirer l'image de 30 % ; le
 cadre de jeu 820 × 480 reste centré, le décor déborde dans les marges et le
 HUD s'ancre aux bords réels du stage. Sur bureau, la limite reste 8 % et
 l'ultra-large étend aussi la largeur logique sans étirement. Le cadrage
-mobile est contrôlé en headless par `--verify-screens` (689 contrôles, dont
+mobile est contrôlé en headless par `--verify-screens` (683 contrôles, dont
 « mobile 20:9 remplit toute la largeur » et « mobile 20:9 étend la largeur
 logique sans étirer »), `--verify-game` (1189) et `--verify-farm` (192) ;
 aucun appareil n'a permis de le voir en conditions réelles.
@@ -245,14 +246,14 @@ placement réel.
 transformation sur la vue de base ; quand l'overlay est replié, une copie
 `SceneView` en mode `background_only` remplit les bandes latérales avec la
 couleur de fond et les calques plein stage de la scène. Les tests 20:9, 21:9 et
-zone sûre simulée couvrent tous les écrans routés (`--verify-screens`, 689
+zone sûre simulée couvrent tous les écrans routés (`--verify-screens`, 683
 contrôles), dont un glissement tactile d'un module de l'inventaire cadré vers
 VENDRE avec encoche en 20:9 (HUD large) et en 16:9 (HUD compact, overlay
 réduit et centré) ; aucun appareil n'a permis de vérifier le placement réel.
 Depuis le 19 décembre 2026, les tests couvrent aussi le format 21:9
 (2520 × 1080, largeur logique 1120, échelle 2,25) sur les écrans hors partie,
 la zone sûre simulée avec encoche, la partie, le portail Faille et le hangar
-(`--verify-screens` 689, `--verify-game` 1189, `--verify-farm` 192,
+(`--verify-screens` 683, `--verify-game` 1189, `--verify-farm` 192,
 `--verify-hangar-ui` 456).
 
 `adb devices` (platform-tools) répond « List of devices attached » sans aucune

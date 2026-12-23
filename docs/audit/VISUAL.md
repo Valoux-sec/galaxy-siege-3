@@ -1,6 +1,6 @@
 # Rapport de comparaison visuelle
 
-Version **0.10.0-step10**. Cette comparaison mesure la reproduction
+Version **0.10.0**. Cette comparaison mesure la reproduction
 **statique** de symboles et de scènes ; elle ne prouve pas le comportement
 d'un écran ni le rendu d'une animation en jeu.
 

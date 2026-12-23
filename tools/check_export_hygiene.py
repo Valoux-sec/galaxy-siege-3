@@ -55,6 +55,7 @@ REQUIRED_INCLUDES = (
 )
 COMMERCIAL_DIRS = ("apk-work", "apk2-work", "space-arena-assets")
 STUDY_TOOL_DIRS = ("tools/ffdec", "tools/jadx")
+STUDY_TOOL_FILES = ("tools/apktool.jar",)
 # Provenance des fichiers de assets/ (hors .import) : seules ces exceptions
 # sont originales dans les dossiers d'extraction ; tout le reste est hérité.
 ORIGINAL_DECOMPILED = {
@@ -324,6 +325,7 @@ def main() -> int:
     )
     raw_commercial = tracked_files(
         "apk-work", "apk2-work", "space-arena-assets", *STUDY_TOOL_DIRS,
+        *STUDY_TOOL_FILES,
     )
     git_failed = raw_archives is None or raw_commercial is None
     tracked_archives = raw_archives or []
@@ -367,8 +369,8 @@ def main() -> int:
     if tracked_commercial:
         print(
             f"  {len(tracked_commercial)} fichier(s) suivis dans apk-work/, "
-            "apk2-work/, space-arena-assets/, tools/ffdec/ ou tools/jadx/ "
-            "(étude ou outils)."
+            "apk2-work/, space-arena-assets/, tools/ffdec/, tools/jadx/ ou "
+            "tools/apktool.jar (étude ou outils)."
         )
     if git_failed:
         print(

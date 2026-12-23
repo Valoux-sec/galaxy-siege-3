@@ -446,7 +446,7 @@ JAVA_HOME=/tmp/jre bash tools/jadx/bin/jadx \
   -d apk2-work/jadx apk2-work/source/galaxy-siege-2-1.2.25.apk
 ```
 
-Le JRE 17 utilisé était installé dans `/tmp/jre` (Temurin) ; il n'est pas versionné. L'APK source et `apk2-work/` sont versionnés ; `build/` reste ignoré.
+Le JRE 17 utilisé était installé dans `/tmp/jre` (Temurin) ; il n'est pas versionné. L'APK source, `apk2-work/` et `tools/apktool.jar` sont des copies locales non suivies par Git (depuis le 22 décembre 2026, apktool depuis le 23 décembre 2026) ; `build/` reste ignoré.
 
 ---
 

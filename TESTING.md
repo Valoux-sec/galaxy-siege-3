@@ -22,11 +22,12 @@ automatiques.
 - **Honnêteté** : un test unitaire prouve une règle, pas le ressenti, la
   difficulté, les performances ou un appareil Android réel.
 
-## 2. Résultats courants (21 décembre 2026)
+## 2. Résultats courants (23 décembre 2026)
 
-Résultat de référence de la passe : **15 suites, 5 064 contrôles, 0 échec**
-(contre 5 054 avant les 10 contrôles ajoutés le 23 décembre 2026 : 6 audio,
-4 écrans).
+Résultat de référence de la passe : **15 suites, 5 058 contrôles, 0 échec**
+(contre 5 054 avant les changements du 23 décembre 2026 : +6 audio, +4 écrans
+pour les écritures atomiques, +1 garde de version alignée, −7 contrôles de
+l'écran de chargement après retrait du code vidéo mort).
 
 | Suite | Commande headless | Contrôles | Couverture principale |
 | --- | --- | ---: | --- |
@@ -35,7 +36,7 @@ Résultat de référence de la passe : **15 suites, 5 064 contrôles, 0 échec**
 | Jeu (combat) | `--verify-game` | 1 189 | 128 niveaux, armes, projectiles, collisions, boucliers, modules spéciaux, boss, environnements, HUD, fin de mission |
 | Faille | `--verify-farm` | 192 | Montée sans fin, rebase, extraction, banque, défi quotidien, historique Faille |
 | Progression | `--verify-progress` | 371 | 128 niveaux, carte, noms localisés, récompenses, économie, atelier, boutique, sauvegarde/validation |
-| Écrans / menu | `--verify-screens` | 689 | Routes, chargement, menu, hangar, boutique, atelier, langues, UX, tutoriel, migration du dossier utilisateur, écritures atomiques UX et langue, 20:9, 21:9, safe area |
+| Écrans / menu | `--verify-screens` | 683 | Routes, chargement, menu, hangar, boutique, atelier, langues, UX, tutoriel, migration du dossier utilisateur, écritures atomiques UX et langue, 20:9, 21:9, safe area |
 | Géométrie UI | `--verify-ui-geometry` | 69 | Rectangles et zones des écrans |
 | Modules (lab) | `--verify-modules` | 59 | Types, niveaux, boutons, statistiques, aperçus, grille 20×20 |
 | Navigation carte | `--verify-map-nav` | 123 | 128 nœuds, verrous, liens, défilement, parallaxe, fiche |
@@ -45,7 +46,7 @@ Résultat de référence de la passe : **15 suites, 5 064 contrôles, 0 échec**
 | Audio | `--verify-audio` | 130 | Catalogue, musiques de scène/variantes de niveau, polyphonie, volume, souffle de bouche, réglages atomiques, pause d'application |
 | Ennemis | `--verify-enemies` | 903 | Formules, vagues, rôles télégraphiés, espion, boss, paliers |
 | Générateurs | `--verify-generators` | 93 | Textures, aliens, modules, roquettes |
-| **Total** | | **5 064** | **0 échec** |
+| **Total** | | **5 058** | **0 échec** |
 
 Hors total : `--verify-data` (12 JSON, pas de compteur `checks`) et
 `--audit-levels` (**128/128 niveaux**, **2 048 contrôles**).
@@ -79,17 +80,21 @@ plus par `_consume_audio` ; le test vérifie désormais le chemin positif
 
 ### Passe du 23 décembre 2026
 
-- `--verify-screens` : 689 contrôles (+4) — `UxState.save_to` écrit sans `.tmp`
-  résiduel et conserve l'ancien état en `.bak` ; la langue persistée déplace
-  l'ancien fichier en `.bak` avant remplacement ; un échec de renommage laisse
-  la cible existante intacte et retire le `.tmp`.
+- `--verify-screens` : 683 contrôles (base 685 : +4 écritures atomiques,
+  +1 garde de version alignée sur `project.godot`, −7 contrôles de l'écran de
+  chargement vidéo morts) — `UxState.save_to` écrit sans `.tmp` résiduel et
+  conserve l'ancien état en `.bak` ; la langue persistée déplace l'ancien
+  fichier en `.bak` avant remplacement ; un échec de renommage laisse la
+  cible existante intacte et retire le `.tmp` ; l'écran de chargement vérifie
+  l'absence de code vidéo résiduel, le titre en 20:9 et sa visibilité jusqu'à
+  la fin.
 - `--verify-audio` : 130 contrôles (+6) — réglages audio écrits atomiquement
   (`.bak` avec l'ancienne version, aucun `.tmp`), pause de la musique et des
   effets sur `NOTIFICATION_APPLICATION_PAUSED`/`RESUMED`, blocage des nouveaux
   effets pendant la pause, reprise, combinaison avec la perte de focus.
 
 Les treize autres suites sont rejouées dans la même passe et passent toutes
-(code de sortie 0, 0 échec), soit **15 suites, 5 064 contrôles**.
+(code de sortie 0, 0 échec), soit **15 suites, 5 058 contrôles**.
 
 ## 3. Nouveaux tests de non-régression
 

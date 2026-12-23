@@ -6,8 +6,9 @@ des passes antérieures documentées.
 
 ## [Non publié] — 2026-12-23
 
-Lots 1 à 3 du diagnostic Phase A : sauvegardes et états atomiques avec pause
-audio Android, `README.md` et alignement documentaire, workflow GitHub Actions.
+Lots 1 à 4 du diagnostic Phase A : sauvegardes et états atomiques avec pause
+audio Android, `README.md` et alignement documentaire, workflow GitHub Actions,
+nettoyage du code vidéo mort, de la version et d'apktool.
 
 ### Ajouté
 
@@ -21,7 +22,7 @@ audio Android, `README.md` et alignement documentaire, workflow GitHub Actions.
   conservée en `.bak`, remise en place en cas d'échec.
 - Tests : réglages audio atomiques et pause d'application (6 contrôles
   `--verify-audio`), écritures atomiques UX et langue et échec de renommage
-  sans perte de cible (4 contrôles `--verify-screens`) ; total **15 suites, 5 064 contrôles, 0 échec**.
+  sans perte de cible (4 contrôles `--verify-screens`) ; total **15 suites, 5 058 contrôles, 0 échec**.
 
 ### Modifié
 
@@ -31,11 +32,26 @@ audio Android, `README.md` et alignement documentaire, workflow GitHub Actions.
 - `Audio` met la musique et les effets en pause sur
   `NOTIFICATION_APPLICATION_PAUSED`, bloque les nouveaux effets, puis reprend
   sur `NOTIFICATION_APPLICATION_RESUMED` (combiné à la perte de focus).
-- Documentation alignée : compteurs 5 064, `--verify-screens` 689,
+- Documentation alignée : compteurs 5 058, `--verify-screens` 683,
   `--verify-audio` 130 ; `RECETTE.md`, `WINDOWS.md`, `ANDROID.md` et
   `RELEASE.md` ne présentent plus la vidéo `loading.ogv` (retirée des sources
   le 21 décembre 2026) comme un contenu courant ; les artefacts du 20-21
   décembre qui l'embarquent restent historiques.
+
+### Lot 4 — nettoyage du code vidéo mort, de la version et d'apktool
+
+- `scripts/menu/loading_screen.gd` : suppression de `VIDEO_PATH`, `VIDEO_SIZE`,
+  `AUDIO_FADE_SECONDS`, du `VideoStreamPlayer` et du fondu audio ; l'écran
+  garde le titre en fondu et le délai de sortie de 2 s.
+- `App.VERSION` alignée sur `project.godot` (`0.10.0`) ; un contrôle de
+  `--verify-screens` vérifie l'alignement.
+- `tools/apktool.jar` retiré du suivi Git (copie locale conservée, ignorée par
+  `.gitignore`) ; `tools/check_export_hygiene.py` contrôle désormais aussi ce
+  fichier suivi ; notices et compteurs alignés.
+- Tests : `--verify-screens` 683 contrôles (+1 garde de version, −7 contrôles
+  de l'écran de chargement après retrait du code vidéo mort, remplacés par des
+  contrôles ciblés sur l'absence de code vidéo, le titre en 20:9 et sa
+  visibilité jusqu'à la fin) ; 15 suites, **5 058 contrôles, 0 échec**.
 
 Aucun nouvel exe Windows ni AAB Android n'a été exporté dans cette passe.
 

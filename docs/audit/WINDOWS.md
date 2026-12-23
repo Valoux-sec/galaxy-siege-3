@@ -1,6 +1,6 @@
 # Rapport de tests Windows
 
-Version **0.10.0-step10**, Godot 4.7.2.stable, Windows x86_64. État au
+Version **0.10.0**, Godot 4.7.2.stable, Windows x86_64. État au
 **20 décembre 2026** (build Windows release du 20 décembre 2026).
 
 ## 1. Conditions
@@ -64,11 +64,11 @@ exécutable exporté. Sans lui, Godot ne transmet pas les options au jeu.
 
 L'écran de chargement vidéo a été ajouté après le build du 16 décembre 2026 et
 vérifié en éditeur le 17 décembre 2026 (capture `--loading --capture-ui`,
-passage automatique au menu à la fin de la vidéo (signal `finished` ou délai
-de secours)) ; la suite courante `--verify-screens` compte 689 contrôles. La vidéo
+passage automatique au menu à la fin de la vidéo). La vidéo
 `assets/video/loading.ogv` a été retirée des sources le 21 décembre 2026
-(asset commercial) : les sources courantes affichent le titre en fondu pendant
-2 s puis ouvrent le menu, avec saut facultatif. Le `GalaxySiege3.exe`
+(asset commercial) et le code du lecteur vidéo le 23 décembre 2026 : les
+sources courantes affichent le titre en fondu pendant 2 s puis ouvrent le
+menu, avec saut facultatif (`--verify-screens` 683 contrôles). Le `GalaxySiege3.exe`
 réexporté le 20 décembre 2026 l'embarque encore (artefact historique ; un
 nouvel export ne la contient plus).
 
@@ -125,7 +125,7 @@ par `--verify-progress` (371 contrôles), `--verify-crystal-return` (275),
 Les entrées clavier/souris/tactile sont testées en logique headless. Cette
 campagne n'a **pas** piloté manuellement la souris ou le clavier et n'a pas
 testé de gamepad. Les boutons des écrans sont définis par des rectangles et
-testés par `--verify-screens` (689 contrôles) et `--verify-ui-geometry` (69) ;
+testés par `--verify-screens` (683 contrôles) et `--verify-ui-geometry` (69) ;
 aucun clic humain n'a été effectué. La fiche de recette manuelle est dans
 [`RECETTE.md`](RECETTE.md).
 
@@ -139,8 +139,8 @@ Les constats sont limités à :
 - **15 suites, 5 039 contrôles, 0 échec** dans les rapports du
   20 décembre 2026 (détail dans [`TECHNICAL.md`](../TECHNICAL.md) §4) ;
 - mise à jour du 23 décembre 2026 après les écritures atomiques UX/langue/
-  audio et la pause audio d'application : **15 suites, 5 064 contrôles**,
-  0 échec (`--verify-game` 1189, `--verify-screens` 689, `--verify-audio` 130) ;
+  audio et la pause audio d'application : **15 suites, 5 058 contrôles**,
+  0 échec (`--verify-game` 1189, `--verify-screens` 683, `--verify-audio` 130) ;
 - audit des 128 niveaux : **128/128**, 2 048 contrôles, sortie propre ;
 - comparaison visuelle stricte : **11/11**, `ok` et `rawOk`, 9 écarts connus
   bornés (coins vifs sur hangar, carte, trophées, atelier et menu principal, panneau

@@ -1,7 +1,7 @@
 # Documentation technique — Galaxy Siege 3
 
-Version `0.10.0-step10`, Godot 4.7.2.stable — documentation mise à jour le
-21 décembre 2026.
+Version `0.10.0`, Godot 4.7.2.stable — documentation mise à jour le
+23 décembre 2026.
 
 ## 1. Architecture
 
@@ -237,13 +237,13 @@ de bouche garde la même famille (trame 0 rouge-orangé, trame 1 bleu).
 Le démarrage normal affiche l'écran de chargement pendant **2 secondes**
 (`LoadingScreen.LOADING_DURATION_SECONDS`), puis ouvre `main_menu`
 automatiquement, sans action utilisateur. La vidéo `loading.ogv` a été
-**retirée le 21 décembre 2026** (licence non documentée) : le fond est uni
-(`#0b0618`), le lecteur vidéo existe toujours mais sans flux chargé, et le nom
-du jeu « Galaxy Siege: Reborn » apparaît en fondu au milieu de l'écran (label
-TTF, alpha 0 → 1 entre 0,15 et 0,90 s). La durée de 2 s est la seule condition
-de sortie automatique : le signal `finished`, absent ou reçu trop tôt, ne
-bloque ni ne raccourcit l'écran. Un clic, un appui tactile, une touche, un
-bouton de joypad ou Retour permet seulement de passer plus tôt, après 0,35 s.
+**retirée le 21 décembre 2026** (licence non documentée) et le code du lecteur
+vidéo (lecteur, flux, fondu audio, signal `finished`) a été **retiré le
+23 décembre 2026** : le fond est uni (`#0b0618`), et le nom du jeu
+« Galaxy Siege: Reborn » apparaît en fondu au milieu de l'écran (label TTF,
+alpha 0 → 1 entre 0,15 et 0,90 s). La durée de 2 s est la seule condition de
+sortie automatique. Un clic, un appui tactile, une touche, un bouton de joypad
+ou Retour permet seulement de passer plus tôt, après 0,35 s.
 La scène `main_menu.tscn` est préchargée en arrière-plan de façon non
 bloquante pendant ces 2 s ; si elle n'est pas prête au saut ou à la fin des
 2 s, le routeur la charge normalement, sans attente supplémentaire. Le splash
@@ -677,9 +677,9 @@ n'est prête : il faut remplacer les 875 PNG restants et réécrire l'historique
   `maxLevel` 2 à 3 dans `AWARDS` : son niveau 3 (prix 600), prévu par le
   catalogue mais auparavant inatteignable, devient récompensable et
   achetable. Tests : `--verify-ship` 310,
-  `--verify-farm` 192, `--verify-progress` 371, `--verify-screens` 689,
+  `--verify-farm` 192, `--verify-progress` 371, `--verify-screens` 683,
   `--verify-crystal-return` 275, `--verify-reward-recovery` 71, total 15
-  suites **5 064** contrôles, 0 échec. Limites : pas de session jouée à la
+  suites **5 058** contrôles, 0 échec. Limites : pas de session jouée à la
   main ni de test Android réel.
 - **Équilibrage des niveaux (phase 4)** : `scripts/audit/balance_simulation.gd`
   (`--balance-sim`) simule les 128 niveaux avec les données réelles et quatre
@@ -958,7 +958,7 @@ passent, 0 échec.
 | `--verify-game` | 1189 |
 | `--verify-farm` | 192 |
 | `--verify-progress` | 371 |
-| `--verify-screens` | 689 |
+| `--verify-screens` | 683 |
 | `--verify-ui-geometry` | 69 |
 | `--verify-modules` | 59 |
 | `--verify-map-nav` | 123 |
@@ -968,7 +968,7 @@ passent, 0 échec.
 | `--verify-audio` | 130 |
 | `--verify-enemies` | 903 |
 | `--verify-generators` | 93 |
-| **Total** | **5 064** |
+| **Total** | **5 058** |
 
 `--verify-data` passe aussi : voir §3. L'audit des niveaux passe **128/128**
 (**2 048** contrôles). Les rapports des suites sont écrits dans
@@ -1619,11 +1619,12 @@ sommet (hauteur, caméra, voie centrale).
   16 décembre 2026, placeholder `@@ROLE307@@` remplacé par 3 305,
   sous-compteurs F09/F10/F14/F17/F19/F20 alignés sur les rapports ;
   `tools/check_docs.py` et `tools/check_counters.py` OK ; 15 suites,
-  **5 064 contrôles**, 0 échec. Passe du 23 décembre 2026 : écritures
+  **5 058 contrôles**, 0 échec. Passe du 23 décembre 2026 : écritures
   atomiques `UxState`/`Localizer`/`Audio` via `App.write_text_atomic` et pause
   audio sur `APPLICATION_PAUSED`/`RESUMED`, couvertes par `--verify-screens`
-  (689) et `--verify-audio` (130) ; README, alignement documentaire et
-  workflow GitHub Actions.
+  (683) et `--verify-audio` (130) ; retrait du code vidéo mort de l'écran de
+  chargement, `App.VERSION` alignée sur `0.10.0` et `tools/apktool.jar` sorti
+  du suivi Git ; README, alignement documentaire et workflow GitHub Actions.
 
 ## 5. Exports
 

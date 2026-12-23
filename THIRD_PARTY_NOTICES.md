@@ -1,6 +1,6 @@
 # Galaxy Siege: Reborn — notices tierces et provenance des assets
 
-Mise à jour : 22 décembre 2026.
+Mise à jour : 23 décembre 2026.
 
 Ce dépôt contient deux familles d'assets très différentes :
 
@@ -17,8 +17,9 @@ ressources commerciales décrites ci-dessous restent tous droits réservés.
 Depuis le 22 décembre 2026, les dossiers d'étude `apk-work/`, `apk2-work/`,
 `space-arena-assets/`, l'APK `galaxy-siege-3.apk` et les outils `tools/ffdec/`
 et `tools/jadx/` ne sont plus suivis par Git (copies locales hors dépôt,
-ajoutées à `.gitignore`) ; **l'historique Git les contient toujours** et doit
-être réécrit ou recréé avant publication.
+ajoutées à `.gitignore`) ; `tools/apktool.jar` n'est plus suivi depuis le
+23 décembre 2026. **L'historique Git les contient toujours** et doit être
+réécrit ou recréé avant publication.
 
 ## 1. Synthèse
 
@@ -38,7 +39,7 @@ ajoutées à `.gitignore`) ; **l'historique Git les contient toujours** et doit
 | Sprites Phase 2 (36) | 3 images IA + 33 sprites procéduraux (`tools/build_original_sprites.py`), 21-22 décembre 2026 | **Originales**, aucune licence tierce | `assets/sprites/base.png`, `backgroundhangar.png`, `fonddujeu.png`, ennemis, nébuleuses, tourelles |
 | Tuiles et décors spatiaux (Phase 5) | 12 PNG procéduraux (`tools/build_original_world_art.py`) + 3 replis 1x des planètes IA (`tools/build_background_planets.py`), 22 décembre 2026 | **Originales**, aucune licence tierce | `Tiles_s1..s4`, `Space_StarB_pic`, `Space_StarF_pic`, `Space_p1..p3` (HD et décompilés) |
 | Kits du projet | Châssis, kits tourelles 60/61/62, lance-roquettes, boucliers, réservoirs, pince, aimants, coque alien, module détruit, cabine | **Originaux** (outils du dépôt ou art fourni au projet) | `assets/sprites/*.png`, `assets/sprites/turrets/` |
-| Outils de développement | FFDec, JADX, Godot Engine | GPLv3, Apache 2.0, MIT | Copies locales non suivies : `tools/ffdec/`, `tools/jadx/`, `tools/godot/` |
+| Outils de développement | FFDec, JADX, apktool, Godot Engine | GPLv3, Apache 2.0, Apache 2.0, MIT | Copies locales non suivies : `tools/ffdec/`, `tools/jadx/`, `tools/apktool.jar`, `tools/godot/` |
 
 ## 2. VFX Free Pack — CC0 1.0
 
@@ -218,10 +219,12 @@ notices.
 ## 6. Outils de développement
 
 Ces outils ne font pas partie du jeu livré ; leurs licences restent dans leurs
-copies locales et ils ne sont plus suivis par Git depuis le 22 décembre 2026 :
+copies locales et ils ne sont plus suivis par Git (FFDec et JADX depuis le
+22 décembre 2026, apktool depuis le 23 décembre 2026) :
 
 - **FFDec** : GNU GPL v3, `tools/ffdec/license.txt` ;
 - **JADX** : Apache License 2.0, `tools/jadx/LICENSE` et `tools/jadx/NOTICE` ;
+- **apktool** : Apache License 2.0, `tools/apktool.jar` (copie locale ignorée par Git) ;
 - **Godot Engine** : MIT ; binaire local ignoré par Git dans `tools/godot/`.
 
 ## 7. Avant toute publication
@@ -245,8 +248,9 @@ copies locales et ils ne sont plus suivis par Git depuis le 22 décembre 2026 :
    dérivées, licences et notices conservées), `.agents/`, `skills-lock.json` et
    `tools/apktool.jar` ; il ajoute `CLEAN-SNAPSHOT.md` et régénère le rapport
    de poids. `python tools/check_export_hygiene.py --strict` y sort en 0. Les
-   copies locales `apk-work/`, `apk2-work/` et
-   `space-arena-assets/` ne sont plus suivies depuis le 22 décembre 2026,
+   copies locales `apk-work/`, `apk2-work/`, `space-arena-assets/`,
+   `tools/ffdec/` et `tools/jadx/` ne sont plus suivies depuis le
+   22 décembre 2026, et `tools/apktool.jar` depuis le 23 décembre 2026,
    mais restent dans l'historique du dépôt d'origine.
 4. Lancer `python tools/check_export_hygiene.py` avant chaque export et
    `python tools/check_export_hygiene.py --strict` avant toute publication du

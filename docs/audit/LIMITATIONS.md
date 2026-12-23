@@ -1,6 +1,6 @@
 # Limitations restantes
 
-Version **0.10.0-step10**, état au **20 décembre 2026**. Cette liste empêche
+Version **0.10.0**, état au **20 décembre 2026**. Cette liste empêche
 de transformer une absence de test en validation.
 
 ## 1. Validation impossible dans cet environnement
@@ -48,7 +48,7 @@ de transformer une absence de test en validation.
     de données par langue. Au premier lancement, l'écran `language_select`
     précède l'accueil et enregistre la langue choisie, utilisée par le tutoriel
     et tout le jeu. La sélection clavier, manette, souris et tactile avec
-    focus visible est couverte par `--verify-screens` (689 contrôles) sur tous
+    focus visible est couverte par `--verify-screens` (683 contrôles) sur tous
     les écrans. L'audit strict dessine chaque écran dans les trois langues
     (largeur bornée, texte dans le cadre, sans troncature ni collision) et
     exige que les 386 clés soient couvertes dans chaque langue (textes émis

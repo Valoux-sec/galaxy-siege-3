@@ -32,13 +32,14 @@
 > écritures atomiques de l'état UX, de la langue et des réglages audio via
 > `App.write_text_atomic` (`.tmp` puis `.bak`, remise en place en cas d'échec),
 > pause de la musique et des effets sur `NOTIFICATION_APPLICATION_PAUSED` /
-> `RESUMED`, tests associés (`--verify-screens` 689, `--verify-audio` 130),
+> `RESUMED`, tests associés (`--verify-screens` 683, `--verify-audio` 130),
 > `README.md`, alignement documentaire et workflow GitHub Actions. La vidéo
 > commerciale `assets/video/loading.ogv` a été retirée des sources le
-> 21 décembre 2026 : les sources courantes affichent le titre en fondu pendant
-> 2 s puis ouvrent le menu ; l'exe du 20 décembre 2026 et l'AAB Reborn 1009 du
+> 21 décembre 2026 et le code du lecteur vidéo le 23 décembre 2026 : les
+> sources courantes affichent le titre en fondu pendant 2 s puis ouvrent le
+> menu ; l'exe du 20 décembre 2026 et l'AAB Reborn 1009 du
 > 21 décembre 2026 l'embarquent encore et restent des artefacts historiques
-> à ne pas republier. Les 15 suites passent avec **5 064 contrôles**, 0 échec.
+> à ne pas republier. Les 15 suites passent avec **5 058 contrôles**, 0 échec.
 > Aucun test Android réel n'a été exécuté.
 
 > **Passe du 21 décembre 2026 (AAB Android réexporté, code 1009)** : l'AAB release Reborn
@@ -119,9 +120,11 @@ complète de l'écran de fin de mission :
   `python tools/check_counters.py` passent.
 - **Écran de chargement** : la vidéo `assets/video/loading.ogv` a été retirée
   des sources le 21 décembre 2026 (asset commercial, comme `172_Days.ttf`).
-  Les sources courantes affichent le titre en fondu pendant 2 s, puis ouvrent
-  le menu automatiquement ; un clic, une touche ou Retour Android peut passer
-  plus tôt après 0,35 s (`--verify-screens` à 689 contrôles). La vidéo reste
+  Le code du lecteur vidéo (lecteur, flux, fondu audio, signal `finished`) a
+  été retiré le 23 décembre 2026. Les sources courantes affichent le titre en
+  fondu pendant 2 s, puis ouvrent le menu automatiquement ; un clic, une
+  touche ou Retour Android peut passer plus tôt après 0,35 s
+  (`--verify-screens` à 683 contrôles). La vidéo reste
   embarquée dans le `GalaxySiege3.exe` réexporté le 20 décembre 2026 et dans
   l'AAB release Reborn réexporté le 21 décembre 2026 (versionCode 1009) : ces
   artefacts sont antérieurs au retrait et restent historiques. Un nouvel
@@ -441,7 +444,7 @@ résultats datés de cette passe ; il ne décrit pas l'état courant.
 | APK, APK debug et AAB (passe du 5 décembre, fichiers absents aujourd'hui) | contrôles statiques et signatures OK à cette date ; AAB de la passe validé par `jarsigner` et `bundletool` |
 | Android réel | **non exécuté** : pas d'appareil/émulateur |
 
-**État courant au 23 décembre 2026** : 15 suites, 5 064 contrôles (dont 1 189 pour `--verify-game` après le durcissement Reborn, 689 écrans, 130 audio), 0 échec
+**État courant au 23 décembre 2026** : 15 suites, 5 058 contrôles (dont 1 189 pour `--verify-game` après le durcissement Reborn, 683 écrans, 130 audio), 0 échec
 (voir [`TECHNICAL.md`](../TECHNICAL.md) §4) ; audit 128/128 ; comparaison
 visuelle stricte 11/11 (`ok`/`rawOk`, 10 écarts connus bornés dont les coins vifs
 sur hangar, carte, trophées, atelier et menu principal, le panneau boutique rétréci, VENDRE

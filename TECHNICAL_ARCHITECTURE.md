@@ -197,7 +197,7 @@ signale les entrées exclues (`HISTORY:*`) ou les textures sans sprite.
 
 ## 7. Tests, outils et garde-fous
 
-- Suites headless : `--verify-*` (15 suites, 5 064 contrôles au 23 décembre
+- Suites headless : `--verify-*` (15 suites, 5 058 contrôles au 23 décembre
   2026), audit `--audit-levels` (128 niveaux, 2 048 contrôles), simulation
   `--balance-sim`.
 - Intégration continue : `.github/workflows/verify.yml` (push `main` et

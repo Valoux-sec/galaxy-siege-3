@@ -40,8 +40,9 @@ Nettoyage de cette passe : 37 sprites top-level non référencés et 210 dossier
 `decompiled/` jamais chargés (293 PNG) supprimés, soit **656 fichiers**
 (8 828 653 octets) ; ancien atlas de police Walibi et `DefineSprite_16`
 retirés ; dossiers d'étude `apk-work/`, `apk2-work/`, `space-arena-assets/`,
-APK et outils `tools/ffdec/`, `tools/jadx/` retirés du suivi Git (copies
-locales intactes, `.gitignore`). Métadonnées `project.godot` et
+APK et outils `tools/ffdec/`, `tools/jadx/` et `tools/apktool.jar` retirés du
+suivi Git (copies locales intactes, `.gitignore` ; `tools/apktool.jar` depuis
+le 23 décembre 2026). Métadonnées `project.godot` et
 `export_presets.cfg` mises à jour : description sans revendication de
 franchise, copyright propriétaire, `company_name` vide.
 
@@ -97,8 +98,8 @@ ces données reformulées. Aucun test sur appareil réel n'a été fait.
 Le dépôt distant `Valoux-sec/galaxy-siege-3` est public. L'index a été
 allégé le 22 décembre 2026 (`git rm --cached` sur `apk-work/`, `apk2-work/`,
 `space-arena-assets/`, `galaxy-siege-3.apk`, `tools/ffdec/`, `tools/jadx/`,
-~32 182 entrées) et `.gitignore` les exclut, **mais l'historique antérieur
-contient encore tous ces fichiers**. Un commit ne les efface pas. Il faut
+~32 182 entrées) et le 23 décembre 2026 pour `tools/apktool.jar` ; `.gitignore`
+les exclut, **mais l'historique antérieur contient encore tous ces fichiers**. Un commit ne les efface pas. Il faut
 réécrire l'historique (`git filter-repo`) ou créer un nouveau dépôt propre à
 partir d'un instantané sans restes hérités, puis vérifier
 `python tools/check_export_hygiene.py --strict` (exit 0 exigé).
@@ -225,12 +226,12 @@ Dernier état mesuré (22 décembre 2026) : `docs/APP-WEIGHT-REPORT.md`
 sous-dossier).
 
 Contrôles au 23 décembre 2026 : `tools/verify_all.sh` réussit les 16 suites
-(15 rapports, **5 064 contrôles, 0 échec**) ; `check_docs.py`,
+(15 rapports, **5 058 contrôles, 0 échec**) ; `check_docs.py`,
 `check_counters.py`, `check_export_hygiene.py` (exit 0) et
 `check_visual_guard.py` passent ; `check_export_hygiene.py --strict` sort
 volontairement en **exit 1** tant que les 876 fichiers graphiques hérités et
 l'historique Git ne sont pas réglés (données `Data/` dérivées : 0). Le lot tuiles/décors du
-22 décembre 2026 a passé `--verify-screens` (689 contrôles), `--verify-game`
+22 décembre 2026 a passé `--verify-screens` (683 contrôles), `--verify-game`
 (1 189 contrôles), la comparaison visuelle (11/11) et les rendus de jeu
 (36 captures, `golden-report.json` OK) ; captures avant/après dans
 `docs/renders/replacement/`. Aucun test sur appareil réel, aucune session
