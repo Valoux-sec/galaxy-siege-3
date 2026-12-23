@@ -27,6 +27,9 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Installer les dépendances Python
+        run: python -m pip install --disable-pip-version-check pillow
+
       - name: Installer les bibliothèques Godot
         run: |
           sudo apt-get update
