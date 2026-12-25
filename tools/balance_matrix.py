@@ -10,7 +10,7 @@ Sources :
 - scripts/progression/progress_rules.gd (formule de récompense réellement
   appliquée : 16 + RNG % 8 + niveau + niveau / 10 + supplément tardif, boost
   volontaire ×~1,6) ;
-- scripts/ship/ship_state.gd (coûts des paliers cosmétiques du vaisseau) ;
+- scripts/ship/ship_state_base.gd (coûts des paliers cosmétiques du vaisseau) ;
 - scripts/ship/ship_stats.gd (formules DPS réelles, synergies, laser chargé
   étendu 6-20, CABIN_1) reproduites ici pour les profils théoriques.
 
@@ -85,10 +85,10 @@ def read_json(rel: str):
 
 
 def parse_ship_upgrade_costs() -> list[int]:
-    text = (ROOT / "scripts/ship/ship_state.gd").read_text(encoding="utf-8")
+    text = (ROOT / "scripts/ship/ship_state_base.gd").read_text(encoding="utf-8")
     match = re.search(r"const\s+SHIP_UPGRADE_COSTS\s*:=\s*\[([^\]]+)\]", text)
     if not match:
-        raise ValueError("ship_state.gd : SHIP_UPGRADE_COSTS introuvable")
+        raise ValueError("ship_state_base.gd : SHIP_UPGRADE_COSTS introuvable")
     return [int(part.strip()) for part in match.group(1).split(",") if part.strip()]
 
 

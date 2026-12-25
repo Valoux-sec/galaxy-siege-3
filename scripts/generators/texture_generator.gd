@@ -146,7 +146,7 @@ static func _generate_turret(base_image: int, seed: int, level: int, spec: Dicti
 		left = 0.0
 		right = float(logical_width - 1)
 	var mirror := bool(spec.get("mirror", false))
-	var detail_count := _draw_gun_details(base_layer, base_image_data, base_meta, spec, rng,
+	var detail_count := _draw_gun_details(base_layer, base_image_data, spec, rng,
 		level, width, height, left, right, mirror, render_scale)
 
 	# getModuleFrame ajoute hpBarBG à la texture générée, avant le filtre ; le
@@ -207,7 +207,7 @@ static func _generate_turret(base_image: int, seed: int, level: int, spec: Dicti
 	}
 
 
-static func _draw_gun_details(layer: Image, base_layer: Image, base_meta: Dictionary,
+static func _draw_gun_details(layer: Image, base_layer: Image,
 		spec: Dictionary, rng: AS3R, level: int, width: int, height: int,
 		left: float, right: float, mirror: bool, render_scale: float = 1.0) -> int:
 	## `left` et `right` sont des bornes logiques : la composition 8x les
@@ -419,7 +419,7 @@ static func generate_alien(size: int, seed: int, palette_seed: int = -1,
 	var spike_rows := int(spec.get("size", 2)) * 2
 	if (rng.g() & 0x7F) < 60:
 		spike_rows -= 1
-	var spike_count := _draw_alien_spikes(base_layer, width, height, size_factor, rng,
+	var spike_count := _draw_alien_spikes(base_layer, width, size_factor, rng,
 		spike_rows, render_scale)
 
 	var eye_parts := _place_alien_eyes(base_layer, width, height, eye_frame_seed, rng,
@@ -577,7 +577,7 @@ static func _alien_part(name: String, frame: int, render_scale: float) -> Dictio
 	return {"image": GeneratorAssets.part_frame(name, frame), "draw_scale": render_scale}
 
 
-static func _draw_alien_spikes(layer: Image, width: int, height: int, size_factor: float,
+static func _draw_alien_spikes(layer: Image, width: int, size_factor: float,
 		rng: AS3R, rows: int, render_scale: float) -> int:
 	var part_meta := GeneratorAssets.part_meta("enemy_spike")
 	var frame_count := GeneratorAssets.frame_count(part_meta)

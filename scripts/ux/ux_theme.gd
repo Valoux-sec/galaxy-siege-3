@@ -12,7 +12,7 @@ const DARK_TEXT := Color("#061018")
 static var _theme: Theme = null
 
 
-static func _box(bg: Color, border: Color, radius: int = 8, border_width: int = 1,
+static func _box(bg: Color, border: Color, border_width: int = 1,
 		margin_left: float = 10.0, expand: float = 0.0) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = bg
@@ -39,7 +39,7 @@ static func build() -> Theme:
 	theme.set_stylebox("normal", "Button", _box(Color("#10263f"), Color("#3c6280")))
 	theme.set_stylebox("hover", "Button", _box(Color("#1c415e"), CYAN))
 	theme.set_stylebox("pressed", "Button", _box(Color("#0a1a2a"), AMBER))
-	theme.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), CYAN, 8, 2, 10.0, 2.5))
+	theme.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), CYAN, 2, 10.0, 2.5))
 	theme.set_stylebox("disabled", "Button", _box(Color("#080d16"), Color("#162230")))
 	theme.set_color("font_color", "Button", TEXT)
 	theme.set_color("font_hover_color", "Button", CYAN)
@@ -57,13 +57,13 @@ static func apply_primary(button: Button) -> void:
 	if button == null:
 		return
 	button.theme = build()
-	button.add_theme_stylebox_override("normal", _box(AMBER, Color("#ffe680"), 8, 1, 12.0))
-	button.add_theme_stylebox_override("hover", _box(Color("#ffcf71"), Color("#ffffff"), 8, 1, 12.0))
-	button.add_theme_stylebox_override("pressed", _box(Color("#ed9b37"), Color("#ffffff"), 8, 1, 12.0))
+	button.add_theme_stylebox_override("normal", _box(AMBER, Color("#ffe680"), 1, 12.0))
+	button.add_theme_stylebox_override("hover", _box(Color("#ffcf71"), Color("#ffffff"), 1, 12.0))
+	button.add_theme_stylebox_override("pressed", _box(Color("#ed9b37"), Color("#ffffff"), 1, 12.0))
 	## Anneau de focus dessiné à l'extérieur du bloc ambre : le cyan reste
 	## lisible sur le fond sombre au lieu de se perdre sur le jaune.
-	button.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), CYAN, 8, 2, 12.0, 2.5))
-	button.add_theme_stylebox_override("disabled", _box(Color("#241f12"), Color("#3a3320"), 8, 1, 12.0))
+	button.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), CYAN, 2, 12.0, 2.5))
+	button.add_theme_stylebox_override("disabled", _box(Color("#241f12"), Color("#3a3320"), 1, 12.0))
 	button.add_theme_color_override("font_color", DARK_TEXT)
 	button.add_theme_color_override("font_hover_color", DARK_TEXT)
 	button.add_theme_color_override("font_pressed_color", DARK_TEXT)

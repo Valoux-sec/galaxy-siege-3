@@ -423,7 +423,7 @@ static func glow_under(image: Image, glow_color: Color, blur_x: float, blur_y: f
 
 	# Appliquer le flou `quality` fois (approximation gaussienne par flous boîte répétés)
 	var blurred := mask
-	for pass_idx in range(quality):
+	for _pass_idx in range(quality):
 		blurred = _box_blur_cropped(blurred, width, height, 0, 0, width, height,
 			radius_x, radius_y)
 

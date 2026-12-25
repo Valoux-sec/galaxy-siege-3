@@ -658,7 +658,7 @@ func activate_module_button(module_id: String) -> Dictionary:
 			var catalog: ModuleCatalog = null
 			if ship.source_state != null:
 				catalog = ship.source_state.catalog
-			wing.setup(module.level, module.position, ship, projectiles, catalog)
+			wing.setup(module.level, module.position, projectiles, catalog)
 			support_wings.append(wing)
 			for index in range(6):
 				projectiles.effects.append(GameEffect.create_support_streak(

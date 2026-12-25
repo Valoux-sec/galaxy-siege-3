@@ -52,7 +52,7 @@ EDGE_BLEED = 2.0
 EDGE_MIN = 0.5
 CORNER_OPEN = 13.0
 
-GAME_VIEW = ROOT / "scripts" / "game" / "game_view.gd"
+GAME_VIEW = ROOT / "scripts" / "game" / "game_view_core.gd"
 _TILESET_META = [
     (26, "DefineSprite_655_Tiles_s1", 0.0),
     (31, "DefineSprite_684_Tiles_s2", 1.3),
@@ -62,14 +62,14 @@ _TILESET_META = [
 
 
 def game_view_crops() -> list[tuple[float, float]]:
-    """Lit les crops dans GameView pour rester aligné sur le rendu."""
+    """Lit les crops dans GameView (game_view_core.gd) pour rester aligné sur le rendu."""
     if not GAME_VIEW.exists():
         raise SystemExit(f"Script introuvable : {GAME_VIEW}")
     text = GAME_VIEW.read_text(encoding="utf-8")
     match = re.search(
         r"const\s+TERRAIN_ATLAS_CROPS\s*:=\s*\[(.*?)\]", text, re.S)
     if match is None:
-        raise SystemExit("TERRAIN_ATLAS_CROPS introuvable dans game_view.gd")
+        raise SystemExit("TERRAIN_ATLAS_CROPS introuvable dans game_view_core.gd")
     crops = [
         (float(px), float(py))
         for px, py in re.findall(

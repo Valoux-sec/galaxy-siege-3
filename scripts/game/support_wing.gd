@@ -38,7 +38,7 @@ var shot_events: Array = []
 var shots_fired := 0
 
 
-func setup(module_level: int, at: Vector2, ship: ShipController,
+func setup(module_level: int, at: Vector2,
 		projectile_ref: ProjectileSystem, catalog: ModuleCatalog) -> void:
 	level = clampi(module_level, 1, 3)
 	projectiles = projectile_ref

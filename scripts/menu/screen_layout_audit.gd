@@ -96,7 +96,7 @@ func _check_width(measured: float, width: float, value: String,
 			measured - width, prefix, measured, width, value])
 
 
-func _note_text(font: Font, value: String, font_size: int) -> void:
+func _note_text(font: Font, value: String) -> void:
 	if value.is_empty():
 		return
 	texts.append(value)
@@ -112,7 +112,7 @@ func draw_string(font: Font, pos: Vector2, text: String,
 	var value := str(text)
 	if value.is_empty() or font == null or ignored_colors.has(_modulate):
 		return
-	_note_text(font, value, font_size)
+	_note_text(font, value)
 	var align := _norm_alignment(alignment)
 	var measured := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT,
 		-1.0, font_size).x
@@ -132,7 +132,7 @@ func draw_multiline_string(font: Font, pos: Vector2, text: String,
 	var value := str(text)
 	if value.is_empty() or font == null:
 		return
-	_note_text(font, value, font_size)
+	_note_text(font, value)
 	if width <= 0.0:
 		_error("largeur non bornée : « %s »" % value)
 		return

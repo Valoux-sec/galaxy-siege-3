@@ -53,7 +53,7 @@ func _init_stars() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261207
 	_stars.clear()
-	for i in range(STAR_COUNT):
+	for _i in range(STAR_COUNT):
 		var angle := rng.randf() * TAU
 		var speed := rng.randf_range(18.0, 42.0)
 		var delay := rng.randf_range(0.0, 0.3)

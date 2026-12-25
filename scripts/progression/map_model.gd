@@ -206,11 +206,11 @@ static func generate_name_with_state(seed_value: int) -> Dictionary:
 	## Galaxy.generateName(seed) : renvoie aussi l'état du RNG après le nom,
 	## car LevelSelector.init utilise ensuite ce même flux pour la frame.
 	var rng := AS3Random.new(seed_value + 444)
-	var name := _generate_name_with(rng, false, false, _names())
+	var name := _generate_name_with(rng, false, _names())
 	return {"name": name, "rng": rng}
 
 
-static func _generate_name_with(rng: AS3Random, compound: bool, second_pass: bool,
+static func _generate_name_with(rng: AS3Random, compound: bool,
 		data: Dictionary) -> String:
 	var starts: Array = data["starts"]
 	var ends: Array = data["ends"]
@@ -237,7 +237,7 @@ static func _generate_name_with(rng: AS3Random, compound: bool, second_pass: boo
 		name = _attach(rng, name, _rnd_element(rng, ends), vowels, consonants)
 	if compound and not was_compound:
 		var first := name
-		var second := _generate_name_with(rng, true, false, data)
+		var second := _generate_name_with(rng, true, data)
 		name = second + "-" + first
 	if not compound and (rng.g() & 0x0F) < 2:
 		name += "-" + str(1 + rng.g() % 9)

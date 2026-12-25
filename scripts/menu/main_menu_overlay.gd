@@ -161,7 +161,7 @@ func button_rects() -> Array:
 	return rects
 
 
-func _on_language_changed(language: String) -> void:
+func _on_language_changed(_language: String) -> void:
 	queue_redraw()
 
 

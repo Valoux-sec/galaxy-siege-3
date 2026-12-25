@@ -444,7 +444,7 @@ func _spawn_position() -> Vector2:
 	var level_width := float(enemies.level.get("width", 18)) * 50.0
 	var level_height := float(enemies.level.get("height", 20)) * 50.0
 	var camera := enemies.camera
-	for attempt in range(10):
+	for _attempt in range(10):
 		var x := camera.x + 45.0 + float(rng.g() % 710)
 		var y := camera.y - 28.0 - float(rng.g() % 95)
 		x = clampf(x, 22.0, level_width - 22.0)

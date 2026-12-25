@@ -568,7 +568,7 @@ func _toggle_fx() -> void:
 
 
 
-func _on_language_changed(language: String) -> void:
+func _on_language_changed(_language: String) -> void:
 	## Un message d'état est rédigé dans une langue : on l'efface au changement.
 	status_message = ""
 	queue_redraw()

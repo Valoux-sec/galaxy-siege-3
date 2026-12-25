@@ -26,7 +26,7 @@ func _capture(lab: Control, key: Vector2i, output: String) -> Error:
 	lab.set("_selected", key)
 	lab.call("generate_now")
 	lab.call("_refresh")
-	for i in range(3):
+	for _i in range(3):
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()

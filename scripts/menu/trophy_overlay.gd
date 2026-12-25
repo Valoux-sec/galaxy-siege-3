@@ -149,7 +149,7 @@ func _init_stars() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = GEOMETRY.STAR_SEED
 	_stars.clear()
-	for i in range(GEOMETRY.STAR_COUNT):
+	for _i in range(GEOMETRY.STAR_COUNT):
 		_stars.append({
 			"x": rng.randf_range(0.0, maxf(820.0, stage_size.x)),
 			"y": rng.randf_range(0.0, 480.0),
