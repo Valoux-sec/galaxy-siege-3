@@ -104,6 +104,15 @@ fi
 echo "Toutes les suites passent (${#suites[@]}/${#suites[@]})."
 
 echo
+echo "===== Comparaison visuelle ====="
+# Les suites d'écrans réécrivent les rendus cités par le garde-fou visuel :
+# régénérer le rapport de comparaison ici pour qu'il reste plus récent qu'eux.
+if ! python "$ROOT/tools/compare_renders.py"; then
+	echo "ÉCHEC : la comparaison visuelle ne passe pas." >&2
+	exit 1
+fi
+
+echo
 echo "===== Compteurs documentés ====="
 if ! python "$ROOT/tools/check_counters.py"; then
 	echo "ÉCHEC : les compteurs documentés ne suivent pas les rapports." >&2
