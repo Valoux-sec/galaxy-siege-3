@@ -141,17 +141,7 @@ func _update_weapons(frame: int, targets: Array) -> void:
 
 
 func _find_target(module: GameShipModule, targets: Array) -> CombatTarget:
-	var best: CombatTarget = null
-	var best_distance := module.weapon_range
-	for value in targets:
-		var candidate := value as CombatTarget
-		if candidate == null or not candidate.is_targetable():
-			continue
-		var distance := module.position.distance_to(candidate.position) - candidate.bounds
-		if distance < best_distance:
-			best_distance = distance
-			best = candidate
-	return best
+	return CombatTarget.find_closest(module, targets)
 
 
 func _shoot(module: GameShipModule, gun: GameGun) -> void:

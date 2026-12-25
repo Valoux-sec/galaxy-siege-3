@@ -455,6 +455,27 @@ static func _make_hd_texture(image: Image, logical_size: Vector2) -> Texture2D:
 	return result
 
 
+static func _load_cached_hd_texture(cache: Dictionary, key: String, path: String,
+		logical_size: Vector2) -> Texture2D:
+	## Charge, met en cache (même les échecs) et prépare une texture HD.
+	if cache.has(key):
+		return cache[key] as Texture2D
+	if not ResourceLoader.exists(path):
+		cache[key] = null
+		return null
+	var source := App.load_texture(path)
+	if source == null:
+		cache[key] = null
+		return null
+	var image := source.get_image()
+	if image == null or image.is_empty():
+		cache[key] = null
+		return null
+	var result := _make_hd_texture(image, logical_size)
+	cache[key] = result
+	return result
+
+
 static func hd_enemy_texture(animation_id: int) -> Texture2D:
 	## Texture HD 8x du corps, avec l'empreinte logique de la petite frame.
 	## Mipmaps activés : les aliens sont souvent dessinés en dessous de la
@@ -495,23 +516,8 @@ static func hd_sprite_texture(sprite_dir: String, frame: int,
 	if sprite_dir.is_empty():
 		return null
 	var key := "%s:%d" % [sprite_dir, frame]
-	if _hd_sprite_textures.has(key):
-		return _hd_sprite_textures[key] as Texture2D
-	var path := hd_sprite_path(sprite_dir, frame)
-	if not ResourceLoader.exists(path):
-		_hd_sprite_textures[key] = null
-		return null
-	var source := App.load_texture(path)
-	if source == null:
-		_hd_sprite_textures[key] = null
-		return null
-	var image := source.get_image()
-	if image == null or image.is_empty():
-		_hd_sprite_textures[key] = null
-		return null
-	var result := _make_hd_texture(image, logical_size)
-	_hd_sprite_textures[key] = result
-	return result
+	return _load_cached_hd_texture(_hd_sprite_textures, key,
+		hd_sprite_path(sprite_dir, frame), logical_size)
 
 
 static func nebula_index(key: int) -> int:
@@ -547,23 +553,8 @@ static func hd_button_texture(sprite_dir: String, frame: int,
 	if not is_button_art(sprite_dir):
 		return null
 	var key := "%s:%d:%.2fx%.2f" % [sprite_dir, frame, logical_size.x, logical_size.y]
-	if _hd_button_textures.has(key):
-		return _hd_button_textures[key] as Texture2D
-	var path := hd_button_path(sprite_dir, frame)
-	if not ResourceLoader.exists(path):
-		_hd_button_textures[key] = null
-		return null
-	var source := App.load_texture(path)
-	if source == null:
-		_hd_button_textures[key] = null
-		return null
-	var image := source.get_image()
-	if image == null or image.is_empty():
-		_hd_button_textures[key] = null
-		return null
-	var result := _make_hd_texture(image, logical_size)
-	_hd_button_textures[key] = result
-	return result
+	return _load_cached_hd_texture(_hd_button_textures, key,
+		hd_button_path(sprite_dir, frame), logical_size)
 
 
 static func texture(animation_id: int, frame: int = 0) -> Texture2D:
@@ -644,15 +635,7 @@ static func _base_override_texture() -> Texture2D:
 	if _base_override_attempted:
 		return _base_override
 	_base_override_attempted = true
-	# Pas de mipmaps sur la source 312×312 : elles seraient jetées par le
-	# redimensionnement. On les génère une fois la texture à sa taille finale.
-	var image := _override_image(BASE_OVERRIDE_PATH, false, false)
-	if image != null:
-		if image.get_size() != BASE_LEVEL_TEXTURE_SIZE:
-			image.resize(BASE_LEVEL_TEXTURE_SIZE.x, BASE_LEVEL_TEXTURE_SIZE.y,
-				Image.INTERPOLATE_LANCZOS)
-		image.generate_mipmaps()
-		_base_override = ImageTexture.create_from_image(image)
+	_base_override = _resized_override_texture(BASE_OVERRIDE_PATH, BASE_LEVEL_TEXTURE_SIZE)
 	return _base_override
 
 
@@ -660,15 +643,8 @@ static func _alien_base_override_texture() -> Texture2D:
 	if _alien_base_attempted:
 		return _alien_base_override
 	_alien_base_attempted = true
-	# Pas de mipmaps sur la source 1024×1024 : elles seraient jetées par le
-	# redimensionnement. On les génère une fois la coque à sa taille finale.
-	var image := _override_image(ALIEN_BASE_OVERRIDE_PATH, false, false)
-	if image != null:
-		if image.get_size() != ALIEN_BASE_CACHE_SIZE:
-			image.resize(ALIEN_BASE_CACHE_SIZE.x, ALIEN_BASE_CACHE_SIZE.y,
-				Image.INTERPOLATE_LANCZOS)
-		image.generate_mipmaps()
-		_alien_base_override = ImageTexture.create_from_image(image)
+	_alien_base_override = _resized_override_texture(ALIEN_BASE_OVERRIDE_PATH,
+		ALIEN_BASE_CACHE_SIZE)
 	return _alien_base_override
 
 
@@ -683,14 +659,7 @@ static func _level_base_texture(level: int) -> Texture2D:
 		return _level_bases[index] as Texture2D
 	# Pas de mipmaps sur la source 312×312 : elles seraient jetées par le
 	# redimensionnement. On les génère une fois la texture à sa taille finale.
-	var image := _override_image(BASE_LEVEL_PATH % index, false, false)
-	var base: Texture2D = null
-	if image != null:
-		if image.get_size() != BASE_LEVEL_TEXTURE_SIZE:
-			image.resize(BASE_LEVEL_TEXTURE_SIZE.x, BASE_LEVEL_TEXTURE_SIZE.y,
-				Image.INTERPOLATE_LANCZOS)
-		image.generate_mipmaps()
-		base = ImageTexture.create_from_image(image)
+	var base := _resized_override_texture(BASE_LEVEL_PATH % index, BASE_LEVEL_TEXTURE_SIZE)
 	_level_bases[index] = base
 	return base
 
@@ -915,6 +884,18 @@ static func _override_image(path: String, trim := false, mipmaps := true) -> Ima
 	if mipmaps and not image.has_mipmaps():
 		image.generate_mipmaps()
 	return image
+
+
+static func _resized_override_texture(path: String, target: Vector2i) -> Texture2D:
+	## Redimensionne un art fourni à sa taille de cache, puis génère les
+	## mipmaps à la taille finale (celles de la source seraient jetées).
+	var image := _override_image(path, false, false)
+	if image == null:
+		return null
+	if image.get_size() != target:
+		image.resize(target.x, target.y, Image.INTERPOLATE_LANCZOS)
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 
 static func _base_scale_for(base_texture: Texture2D) -> Vector2:
@@ -1376,6 +1357,22 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 	return layers
 
 
+static func _override_level_texture(cache: Dictionary, attempted: Dictionary,
+		level: int, path: String) -> Texture2D:
+	## Cache paresseux d'un art fourni par niveau, avec mémo des échecs.
+	if cache.has(level):
+		return cache[level] as Texture2D
+	if attempted.has(level):
+		return null
+	attempted[level] = true
+	var image := _override_image(path)
+	var texture: Texture2D = null
+	if image != null and not image.is_empty():
+		texture = ImageTexture.create_from_image(image)
+	cache[level] = texture
+	return texture
+
+
 static func shield_art(level: int) -> Texture2D:
 	## Art fourni du SHIELD (type 20). Vide hors niveaux 1 à 10 ou si le PNG
 	## manque : le contenu généré reprend alors. Le PROTOSHIELD (type 40) a
@@ -1383,17 +1380,8 @@ static func shield_art(level: int) -> Texture2D:
 	var path := shield_art_path(level)
 	if path.is_empty():
 		return null
-	if _shield_textures.has(level):
-		return _shield_textures[level] as Texture2D
-	if _shield_texture_attempted.has(level):
-		return null
-	_shield_texture_attempted[level] = true
-	var image := _override_image(path)
-	var texture: Texture2D = null
-	if image != null and not image.is_empty():
-		texture = ImageTexture.create_from_image(image)
-	_shield_textures[level] = texture
-	return texture
+	return _override_level_texture(_shield_textures, _shield_texture_attempted,
+		level, path)
 
 
 static func shield_art_path(level: int) -> String:
@@ -1418,17 +1406,8 @@ static func protoshield_art(level: int) -> Texture2D:
 	var path := protoshield_art_path(level)
 	if path.is_empty():
 		return null
-	if _protoshield_textures.has(level):
-		return _protoshield_textures[level] as Texture2D
-	if _protoshield_texture_attempted.has(level):
-		return null
-	_protoshield_texture_attempted[level] = true
-	var image := _override_image(path)
-	var texture: Texture2D = null
-	if image != null and not image.is_empty():
-		texture = ImageTexture.create_from_image(image)
-	_protoshield_textures[level] = texture
-	return texture
+	return _override_level_texture(_protoshield_textures, _protoshield_texture_attempted,
+		level, path)
 
 
 static func protoshield_art_path(level: int) -> String:
@@ -1446,6 +1425,22 @@ static func protoshield_draw_scale(level: int) -> Vector2:
 	return Vector2.ONE * (PROTOSHIELD_DRAW_SIZE / float(texture.get_width()))
 
 
+static func _grabber_texture(key: String, path: String, trim: bool = false,
+		mipmaps: bool = true, logical_size: Variant = null) -> Texture2D:
+	## Cache paresseux partagé par les arts du GRABBER (pince, fil, drone,
+	## flamme, aimant).
+	if _grabber_textures.has(key):
+		return _grabber_textures[key] as Texture2D
+	var image := _override_image(path, trim, mipmaps)
+	var texture: Texture2D = null
+	if image != null and not image.is_empty():
+		texture = ImageTexture.create_from_image(image)
+		if typeof(logical_size) == TYPE_VECTOR2:
+			texture.set_meta("logical_size", logical_size)
+	_grabber_textures[key] = texture
+	return texture
+
+
 static func grabber_art(closed: bool) -> Texture2D:
 	## Pince fournie du GRABBER. Le PNG 886 x 1152 est recadré sur son alpha
 	## et garde sa haute résolution ; la couche de dessin l'échelle à
@@ -1454,28 +1449,14 @@ static func grabber_art(closed: bool) -> Texture2D:
 	## La pointe visible des mâchoires tombe à 402 px du centre du PNG recadré
 	## (860 x 1107), soit 9,08 px une fois dessinée à 25 px de haut.
 	var key := "closed" if closed else "open"
-	if _grabber_textures.has(key):
-		return _grabber_textures[key] as Texture2D
 	var path := GRABBER_CLOSED_PATH if closed else GRABBER_OPEN_PATH
-	var image := _override_image(path, true, true)
-	var texture: Texture2D = null
-	if image != null and not image.is_empty():
-		texture = ImageTexture.create_from_image(image)
-	_grabber_textures[key] = texture
-	return texture
+	return _grabber_texture(key, path, true)
 
 
 static func grabber_wire() -> Texture2D:
 	## Fil fourni du Taker niveau 1. La texture est un dégradé métallique :
 	## la largeur du câble est fixée au dessin, la longueur suit la distance.
-	if _grabber_textures.has("wire"):
-		return _grabber_textures["wire"] as Texture2D
-	var image := _override_image(GRABBER_WIRE_PATH, false, true)
-	var texture: Texture2D = null
-	if image != null and not image.is_empty():
-		texture = ImageTexture.create_from_image(image)
-	_grabber_textures["wire"] = texture
-	return texture
+	return _grabber_texture("wire", GRABBER_WIRE_PATH)
 
 
 static func grabber_drone_art(level: int) -> Texture2D:
@@ -1484,30 +1465,15 @@ static func grabber_drone_art(level: int) -> Texture2D:
 	## la même tenue de ressource que l'ancien Ship_droid_1.
 	if level < GRABBER_DRONE_LEVEL_MIN or level > GRABBER_DRONE_LEVEL_MAX:
 		return null
-	var key := "drone:%d" % level
-	if _grabber_textures.has(key):
-		return _grabber_textures[key] as Texture2D
-	var image := _override_image(GRABBER_DRONE_PATH % level, false, true)
-	var texture: Texture2D = null
-	if image != null and not image.is_empty():
-		texture = ImageTexture.create_from_image(image)
-		texture.set_meta("logical_size", Vector2(GRABBER_DRONE_TEXTURE_SIZE))
-	_grabber_textures[key] = texture
-	return texture
+	return _grabber_texture("drone:%d" % level, GRABBER_DRONE_PATH % level, false,
+		true, Vector2(GRABBER_DRONE_TEXTURE_SIZE))
 
 
 static func grabber_flame_art() -> Texture2D:
 	## Flamme HD unique des drones 2-3. Le PNG est recadré sur son alpha :
 	## le bord droit est la buse, le bord gauche la pointe.
-	if _grabber_textures.has("flame"):
-		return _grabber_textures["flame"] as Texture2D
-	var image := _override_image(GRABBER_FLAME_PATH, true, true)
-	var texture: Texture2D = null
-	if image != null and not image.is_empty():
-		texture = ImageTexture.create_from_image(image)
-		texture.set_meta("logical_size", GRABBER_FLAME_DRAW_SIZE)
-	_grabber_textures["flame"] = texture
-	return texture
+	return _grabber_texture("flame", GRABBER_FLAME_PATH, true, true,
+		GRABBER_FLAME_DRAW_SIZE)
 
 
 static func grabber_uses_drone(level: int) -> bool:
@@ -1578,16 +1544,11 @@ static func magnet_art(level: int) -> Texture2D:
 	## 10 ; les niveaux 11 à 20 réutilisent l'aimant du niveau 10.
 	var art_level := clampi(level, 4, 10)
 	var key := "magnet:%d" % art_level
-	if _grabber_textures.has(key):
-		return _grabber_textures[key] as Texture2D
 	var path: Variant = MAGNET_OVERRIDES.get(art_level, "")
-	var texture: Texture2D = null
 	if typeof(path) == TYPE_STRING and not str(path).is_empty():
-		var image := _override_image(str(path), true, false)
-		if image != null and not image.is_empty():
-			texture = ImageTexture.create_from_image(image)
-	_grabber_textures[key] = texture
-	return texture
+		return _grabber_texture(key, str(path), true, false)
+	_grabber_textures[key] = null
+	return null
 
 
 static func magnet_draw_scale(level: int) -> Vector2:

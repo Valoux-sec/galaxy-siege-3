@@ -19,7 +19,6 @@ const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 ## mêmes. La vie n'est PAS une barre globale dans l'original : chaque module
 ## porte sa barre de PV, dessinée par GameView.
 
-const POINTER_TEXTURE := 98
 const JOYSTICK_TEXTURE := 32
 
 ## Compteur de cristaux : panneau rectangulaire, icône gemme vectorielle et
@@ -48,7 +47,6 @@ const FUEL_RESERVE_FRAME_RAISED := Color(0.06, 0.11, 0.16, 0.97)
 const FUEL_RESERVE_FRAME_BORDER := Color("a26f3b")
 const FUEL_RESERVE_FRAME_ACCENT := Color("ffbf60")
 const FUEL_RESERVE_FRAME_LOW_BORDER := Color(1.0, 0.34, 0.2, 0.85)
-const FUEL_RESERVE_TICK_COLOR := Color(0.7, 0.86, 0.88, 0.8)
 const FUEL_RESERVE_GRID_COLOR := Color("071529de")
 const FUEL_RESERVE_BACK_COLOR := Color(0.025, 0.04, 0.055, 0.94)
 const FUEL_RESERVE_FILL_COLOR := Color("ffa534")
@@ -135,8 +133,6 @@ const POINTER_EDGE_TOP := 40.0
 const POINTER_EDGE_BOTTOM := 430.0
 const POINTER_MARGIN_Y := Vector2(42.0, 426.0)
 const POINTER_RANGE := 190.0
-const POINTER_SCALE := Vector2(0.75, 0.75)
-const POINTER_TINT := Color(1, 0.45, 0.38, 0.74)
 const POINTER_DISTANCE_DIVISOR := 50.0
 const POINTER_DISTANCE_OFFSET := Vector2(-18, 30)
 const POINTER_DISTANCE_WIDTH := 36.0
@@ -144,50 +140,15 @@ const POINTER_DISTANCE_SIZE := 10
 const POINTER_DISTANCE_COLOR := Color("fff0cf")
 const POINTER_MIN_DIRECTION_SQ := 0.001
 
-## Panneau de fin (victoire comme défaite).
-const END_SCRIM_COLOR := Color(0.015, 0.025, 0.045, 0.82)
-## Titre : MTextField `title` de `win_panel` (375/101), pas la texture 5
-## (`Pic_fill_black`), qui est un aplat noir et cachait tout le panneau.
-const END_TITLE_WIDTH := 460.0
-const END_TITLE_SIZE := 28
-const END_TITLE_COLOR := Color(0.61, 0.81, 1.0, 1.0)
-## Contour proche du `borderAlpha` 0.41 du champ d'origine.
-const END_TITLE_OUTLINE_SIZE := 2
-const END_TITLE_OUTLINE_COLOR := Color(0.02, 0.05, 0.09, 0.55)
-## Rapport de combat compact au-dessus des slots : six lignes de 9 px
-## (dégâts, tirs, arme, objectifs, modules, cristaux) espacées de 12 px
-## pour s'arrêter avant la zone cliquable des cartes (haut y = 220). Le
-## bandeau de secteur porte le temps et le record personnel ; le statut
-## (grappin débloqué ou cœur détruit) partage la ligne de consigne.
-const END_SECTOR_POSITION := Vector2(260, 138)
-const END_SECTOR_WIDTH := 300.0
-const END_SECTOR_SIZE := 11
-const END_SECTOR_COLOR := Color(0.65, 0.78, 0.88, 0.9)
-const END_LINES_POSITION := Vector2(260, 152)
-const END_LINES_STEP := 12
-const END_LINES_WIDTH := 300.0
-const END_LINES_SIZE := 9
-const END_LINES_COLOR := Color(0.82, 0.9, 0.95, 0.92)
-const END_PICK_POSITION := Vector2(252, 306)
-const END_PICK_WIDTH := 316.0
-const END_PICK_SIZE := 10
-const END_PICK_COLOR := Color(0.7, 0.96, 0.82, 0.9)
-const END_ERROR_POSITION := Vector2(252, 406)
-const END_ERROR_WIDTH := 316.0
-const END_ERROR_SIZE := 9
-const END_ERROR_COLOR := Color(1.0, 0.62, 0.45, 0.9)
-
 ## Panneau de fin de campagne refondu (820 x 480) : grande fenêtre lisible,
 ## colonne statistiques à gauche, récompenses et cartes d'amélioration à
 ## droite, bouton de confirmation en pied. La Faille garde son propre cadre
 ## (`GameUI.WIN_PANEL_RECT` et `GEOMETRY.win_ok_rect`).
-const WIN_END_PANEL_RECT := Rect2(24.0, 12.0, 772.0, 456.0)
 const WIN_END_CONFIRM_RECT := Rect2(230.0, 412.0, 360.0, 50.0)
 const WIN_END_HEADER_HEIGHT := 56.0
 const WIN_END_FOOTER_HEIGHT := 60.0
 const WIN_END_COLUMN_GAP := 12.0
 const WIN_END_LEFT_RATIO := 0.576
-const WIN_END_SECTION_SIZE := 8
 const WIN_END_TILE_HEIGHT := 46.0
 const WIN_END_OBJECTIVE_HEIGHT := 44.0
 const WIN_END_CARD_HEIGHT := 80.0
@@ -203,14 +164,6 @@ const END_PANEL_ACCENT := Color(1.0, 0.8, 0.0, 0.95)
 const END_PANEL_HEADER_HEIGHT := 52.0
 const END_PANEL_FOOTER_HEIGHT := 84.0
 const END_PANEL_CORNER_SIZE := 6.0
-## Le cadre s'arrête au-dessus des noms de modules (sous le panneau, comme
-## avant) : la bordure ne coupe pas les deux lignes de noms.
-const END_PANEL_BOTTOM_TRIM := 10.0
-
-## Animation de la ligne « choisissez une amélioration » : seul le pouls
-## d'opacité de la seconde flèche dépend du temps ; aucun frame de texture.
-const WIN_TIME_STEP := 1.0 / 60.0
-
 ## LevelCongrats / win_panel (objet 133 de l'APK).
 const WIN_MODULE_SCALE := 0.8
 
@@ -219,10 +172,6 @@ const WIN_MODULE_SCALE := 0.8
 
 ## Slot de récompense du panneau de victoire.
 const WIN_SLOT_TINT := Color(1, 1, 1, 0.95)
-const WIN_ARROW_TINT := Color(1, 1, 1, 0.7)
-const WIN_HIGHLIGHT_PULSE_BASE := 0.57
-const WIN_HIGHLIGHT_PULSE_AMPLITUDE := 0.2
-const WIN_HIGHLIGHT_PULSE_SPEED := 4.0
 const WIN_ARROW_OUTLINE := Color(0.03, 0.06, 0.08, 0.9)
 const WIN_ARROW_FILL := Color(0.82, 0.9, 0.92, 1.0)
 const WIN_BUTTON_FILL := Color(0.05, 0.36, 0.16, 0.96)
@@ -233,12 +182,6 @@ const WIN_BUTTON_INNER_BORDER := Color(0.3, 0.75, 0.42, 0.45)
 const WIN_BUTTON_GLOW := Color(0.35, 1.0, 0.65, 0.22)
 const WIN_BUTTON_ACCENT := Color(1.0, 0.8, 0.0, 0.95)
 const WIN_BUTTON_CHECK := Color(0.94, 1.0, 0.95, 0.98)
-## Le nom du module contient déjà son niveau (« FUSIL RIFFLE (niveau 2) ») :
-## une seule ligne suffit, la seconde « Niveau 2 » faisait doublon.
-const WIN_NAME_OFFSET := Vector2(-90, 55)
-const WIN_NAME_WIDTH := 180.0
-const WIN_NAME_SIZE := 9
-const WIN_NAME_COLOR := Color(0.94, 0.96, 1.0, 0.96)
 
 
 static func fuel_reserve_rect() -> Rect2:
@@ -273,65 +216,12 @@ static func pause_rect() -> Rect2:
 	return UIGeometry.rect("gameHud", "PAUSE_RECT")
 
 
-static func win_title_pos() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_TITLE_POS")
-
-
 static func win_ok_rect() -> Rect2:
 	return UIGeometry.rect("gameHud", "WIN_OK_RECT")
 
 
-static func win_reward_btn_left() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_REWARD_BTN_LEFT")
-
-
-static func win_reward_btn_right() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_REWARD_BTN_RIGHT")
-
-
 static func win_reward_btn_rect_size() -> Vector2:
 	return UIGeometry.vector("gameHud", "WIN_REWARD_BTN_RECT_SIZE")
-
-
-static func win_module_left_pos() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_MODULE_LEFT_POS")
-
-
-static func win_module_right_pos() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_MODULE_RIGHT_POS")
-
-
-static func win_arrow_left_pos() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_ARROW_LEFT_POS")
-
-
-static func win_arrow_right_pos() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_ARROW_RIGHT_POS")
-
-
-static func win_highlight_left_pos() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_HIGHLIGHT_LEFT_POS")
-
-
-static func win_highlight_right_pos() -> Vector2:
-	return UIGeometry.vector("gameHud", "WIN_HIGHLIGHT_RIGHT_POS")
-
-
-## Rectangle de sélection d'un bouton de récompense (centré sur sa position).
-static func reward_btn_rect(at: Vector2) -> Rect2:
-	var size := win_reward_btn_rect_size()
-	return Rect2(at - size / 2.0, size)
-
-
-## Emplacements des deux slots, dans l'ordre (gauche, droite).
-static func win_slot(index: int) -> Dictionary:
-	var positions := [
-		{"module": win_module_left_pos(), "arrow": win_arrow_left_pos(),
-			"highlight": win_highlight_left_pos(), "button": win_reward_btn_left()},
-		{"module": win_module_right_pos(), "arrow": win_arrow_right_pos(),
-			"highlight": win_highlight_right_pos(), "button": win_reward_btn_right()},
-	]
-	return positions[index] if index >= 0 and index < positions.size() else {}
 
 
 ## Bandeau d'environnement : petit encart en haut à gauche, hors du bandeau

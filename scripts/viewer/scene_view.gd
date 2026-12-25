@@ -324,29 +324,6 @@ func _draw_node(node: Dictionary, parent_transform: Transform2D, parent_alpha: f
 			measure_id, tops, child_parent_shifted, false, child_depth)
 
 
-func animation_tops(animation_id: int) -> PackedFloat32Array:
-	## Bords hauts dessinés, en pixels du stage, des nœuds qui portent
-	## `animation_id`. Le parcours est celui de `_draw_node` : mêmes règles de
-	## visibilité et de transformation, et `_frame_rect` donne le rectangle de
-	## frame comme `_draw_animation`. Aucune texture n'est chargée : la mesure
-	## marche en headless. Un test peut ainsi vérifier un élément du décor (les
-	## deux boutons verts de Records) sans recopier ses coordonnées : déplacer
-	## le nœud dans `Data/scenes.json` change la mesure.
-	if animation_id < 0 or _scene.is_empty():
-		return PackedFloat32Array()
-	var scene := _scene
-	if root_position_override_enabled:
-		# Même copie que `_draw` : l'override ne déplace que la racine.
-		scene = _scene.duplicate(true)
-		var attrs := _dict(scene.get("attrs", {}))
-		attrs["x"] = root_position_override.x
-		attrs["y"] = root_position_override.y
-		scene["attrs"] = attrs
-	var tops: Array = []
-	_draw_node(scene, Transform2D.IDENTITY, 1.0, {}, "", animation_id, tops, false, true)
-	return PackedFloat32Array(tops)
-
-
 func _frame_rect(texture_data: Dictionary, drawn_size: Vector2 = Vector2.INF,
 		tiled: bool = false) -> Rect2:
 	## Rectangle local de la frame, partagé par `_draw_animation` et la mesure.

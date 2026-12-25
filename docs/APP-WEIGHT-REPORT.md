@@ -1,55 +1,55 @@
 # Rapport de poids des ressources — Galaxy Siege: Reborn
 
-Généré le 2026-12-25 par `python tools/asset_weight_report.py`. Empreinte des sources : `983bf1685075eaf7`.
-Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
+Généré le 2026-12-25 par `python tools/asset_weight_report.py`. Empreinte des sources : `752497b5423a4ad3`.
+Mesures sur les fichiers du dépôt après optimisation PNG sans perte des assets (pixels identiques).
 
 ## 1. Synthèse des ressources intégrées (`assets/`)
 
-- **1071 fichiers** pour **231.2 Mio** (242451449 octets), hors fichiers `.import`.
+- **1071 fichiers** pour **163.4 Mio** (171328595 octets), hors fichiers `.import`.
 - Images PNG : **995** fichiers ; pixels totaux **402,549,921** ; décodage RGBA 32 bits indicatif **1.5 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
 
 | Extension | Fichiers | Taille |
 | --- | ---: | ---: |
-| `.png` | 995 | 214.6 Mio |
+| `.png` | 995 | 146.7 Mio |
 | `.mp3` | 65 | 12.8 Mio |
 | `.webp` | 2 | 3.5 Mio |
 | `.json` | 5 | 181.3 Kio |
 | `.ico` | 1 | 113.5 Kio |
 | `.ttf` | 1 | 64.0 Kio |
 | `.txt` | 1 | 4.4 Kio |
-| `.md` | 1 | 1.2 Kio |
+| `.md` | 1 | 1.3 Kio |
 
 ### 15 plus gros fichiers
 
 | Taille | Fichier |
 | ---: | --- |
-| 6.9 Mio | `assets/sprites/Nebula Aqua-Pink.png` |
-| 6.1 Mio | `assets/sprites/Nebula Blue.png` |
-| 6.0 Mio | `assets/sprites/cockpit.png` |
-| 6.0 Mio | `assets/sprites/Nebula Red.png` |
-| 5.0 Mio | `assets/sprites/dead.png` |
-| 4.0 Mio | `assets/sprites/fuellevel1.png` |
-| 4.0 Mio | `assets/sprites/fuellevel10.png` |
-| 4.0 Mio | `assets/sprites/fuellevel2.png` |
-| 4.0 Mio | `assets/sprites/fuellevel3.png` |
-| 4.0 Mio | `assets/sprites/fuellevel4.png` |
-| 4.0 Mio | `assets/sprites/fuellevel5.png` |
-| 4.0 Mio | `assets/sprites/fuellevel6.png` |
-| 4.0 Mio | `assets/sprites/fuellevel7.png` |
-| 4.0 Mio | `assets/sprites/fuellevel8.png` |
-| 4.0 Mio | `assets/sprites/fuellevel9.png` |
+| 6.4 Mio | `assets/sprites/Nebula Aqua-Pink.png` |
+| 5.7 Mio | `assets/sprites/Nebula Blue.png` |
+| 5.6 Mio | `assets/sprites/Nebula Red.png` |
+| 2.5 Mio | `assets/audio/1135_Mus_title.mp3` |
+| 2.0 Mio | `assets/audio/1120_Mus_boss.mp3` |
+| 1.9 Mio | `assets/sprites/reborn_dock.png` |
+| 1.9 Mio | `assets/sprites/reborn_orbit.png` |
+| 1.8 Mio | `assets/sprites/fonddujeu.png` |
+| 1.8 Mio | `assets/sprites/hd/fonddujeu_hd.webp` |
+| 1.8 Mio | `assets/sprites/backgroundhangar.png` |
+| 1.6 Mio | `assets/sprites/hd/backgroundhangar_hd.webp` |
+| 1.5 Mio | `assets/sprites/protoshield10.png` |
+| 1.5 Mio | `assets/sprites/protoshield6.png` |
+| 1.5 Mio | `assets/sprites/protoshield9.png` |
+| 1.5 Mio | `assets/sprites/protoshield7.png` |
 
 ## 2. Doublons exacts (SHA-256)
 
-- **17 groupes** de fichiers identiques, **477.8 Kio** dupliqués au total.
+- **17 groupes** de fichiers identiques, **472.5 Kio** dupliqués au total.
 
 | Taille unitaire | Copies | Gaspillage | Fichiers |
 | ---: | ---: | ---: | --- |
 | 59.2 Kio | 3 | 118.4 Kio | `assets/audio/1119_And_alert.mp3`<br>`assets/audio/1138_Snd_achive.mp3`<br>`assets/audio/1180_Snd_teleport.mp3` |
 | 88.5 Kio | 2 | 88.5 Kio | `assets/audio/1154_Snd_jumpFly.mp3`<br>`assets/audio/1157_Snd_launch.mp3` |
-| 8.1 Kio | 11 | 80.6 Kio | `assets/sprites/hd/DefineSprite_404_ModuleT_aliengun/1.png`<br>`assets/sprites/hd/DefineSprite_404_ModuleT_aliengun/10.png`<br>`assets/sprites/hd/DefineSprite_404_ModuleT_aliengun/11.png`<br>`assets/sprites/hd/DefineSprite_404_ModuleT_aliengun/2.png` |
+| 8.0 Kio | 11 | 80.3 Kio | `assets/sprites/hd/DefineSprite_404_ModuleT_aliengun/1.png`<br>`assets/sprites/hd/DefineSprite_404_ModuleT_aliengun/10.png`<br>`assets/sprites/hd/DefineSprite_404_ModuleT_aliengun/11.png`<br>`assets/sprites/hd/DefineSprite_404_ModuleT_aliengun/2.png` |
 | 39.4 Kio | 2 | 39.4 Kio | `assets/audio/1142_Snd_boss3.mp3`<br>`assets/audio/1179_Snd_slugExp_3.mp3` |
-| 23.5 Kio | 2 | 23.5 Kio | `assets/sprites/hd/DefineSprite_985_Letter_A/1.png`<br>`assets/sprites/hd/DefineSprite_987_Letter_A2/1.png` |
+| 23.2 Kio | 2 | 23.2 Kio | `assets/sprites/hd/DefineSprite_985_Letter_A/1.png`<br>`assets/sprites/hd/DefineSprite_987_Letter_A2/1.png` |
 | 19.8 Kio | 2 | 19.8 Kio | `assets/audio/1140_Snd_boss1.mp3`<br>`assets/audio/1177_Snd_slugExp_1.mp3` |
 | 18.2 Kio | 2 | 18.2 Kio | `assets/audio/1143_Snd_bosskill.mp3`<br>`assets/audio/1170_Snd_rock_exp1.mp3` |
 | 16.7 Kio | 2 | 16.7 Kio | `assets/audio/1141_Snd_boss2.mp3`<br>`assets/audio/1178_Snd_slugExp_2.mp3` |
@@ -63,29 +63,29 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 
 ## 3. Références dynamiques et ressources candidates non référencées
 
-- **161 fichiers** (107.1 Mio) sont référencés par un format dynamique (`fuellevel%d.png`, `shield%d.png`, `protoshield%d.png`, `roquette_niveau%d.png`, etc.) : ils sont comptés comme utilisés et exclus des candidats.
-- **80 candidats** pour **8.6 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
+- **161 fichiers** (72.9 Mio) sont référencés par un format dynamique (`fuellevel%d.png`, `shield%d.png`, `protoshield%d.png`, `roquette_niveau%d.png`, etc.) : ils sont comptés comme utilisés et exclus des candidats.
+- **80 candidats** pour **8.3 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
 - Cette détection reste indicative : un chemin assemblé par concaténation ou passé par une table de données non lue par l'outil peut échapper à la recherche. Aucun fichier n'est supprimé sans vérification manuelle et test de rendu.
 
 | Taille | Candidat |
 | ---: | --- |
-| 702.8 Kio | `assets/sprites/equipment/unit_50.png` |
-| 543.7 Kio | `assets/sprites/equipment/unit_62.png` |
-| 464.8 Kio | `assets/sprites/equipment/unit_36.png` |
-| 454.4 Kio | `assets/sprites/equipment/unit_40.png` |
-| 454.2 Kio | `assets/sprites/equipment/unit_35.png` |
-| 431.8 Kio | `assets/sprites/equipment/unit_61.png` |
-| 425.6 Kio | `assets/sprites/equipment/unit_20.png` |
-| 413.8 Kio | `assets/sprites/equipment/unit_15.png` |
-| 409.1 Kio | `assets/sprites/equipment/unit_30.png` |
-| 356.5 Kio | `assets/sprites/equipment/unit_03.png` |
-| 351.7 Kio | `assets/sprites/equipment/unit_01.png` |
-| 351.0 Kio | `assets/sprites/equipment/unit_02.png` |
-| 345.2 Kio | `assets/sprites/equipment/unit_00.png` |
-| 335.9 Kio | `assets/sprites/equipment/unit_60.png` |
-| 334.0 Kio | `assets/sprites/equipment/unit_25.png` |
-| 322.2 Kio | `assets/sprites/equipment/unit_05.png` |
-| 317.9 Kio | `assets/sprites/equipment/unit_10.png` |
+| 672.1 Kio | `assets/sprites/equipment/unit_50.png` |
+| 525.5 Kio | `assets/sprites/equipment/unit_62.png` |
+| 448.4 Kio | `assets/sprites/equipment/unit_36.png` |
+| 440.4 Kio | `assets/sprites/equipment/unit_40.png` |
+| 437.2 Kio | `assets/sprites/equipment/unit_35.png` |
+| 414.2 Kio | `assets/sprites/equipment/unit_61.png` |
+| 411.2 Kio | `assets/sprites/equipment/unit_20.png` |
+| 397.1 Kio | `assets/sprites/equipment/unit_15.png` |
+| 391.9 Kio | `assets/sprites/equipment/unit_30.png` |
+| 347.2 Kio | `assets/sprites/equipment/unit_03.png` |
+| 342.2 Kio | `assets/sprites/equipment/unit_01.png` |
+| 340.9 Kio | `assets/sprites/equipment/unit_02.png` |
+| 335.7 Kio | `assets/sprites/equipment/unit_00.png` |
+| 321.1 Kio | `assets/sprites/equipment/unit_25.png` |
+| 319.0 Kio | `assets/sprites/equipment/unit_60.png` |
+| 300.1 Kio | `assets/sprites/equipment/unit_10.png` |
+| 299.4 Kio | `assets/sprites/equipment/unit_05.png` |
 | 85.7 Kio | `assets/sprites/turrets/tesla/tier3/turret_base.png` |
 | 83.7 Kio | `assets/sprites/turrets/railgun/tier3/turret_base.png` |
 | 83.3 Kio | `assets/sprites/turrets/scatter/tier3/turret_base.png` |
@@ -97,14 +97,14 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 
 ## 4. Dossiers présents dans le dépôt mais exclus de l'export
 
-Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css`; `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*`; `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*,assets/sprites/fonddujeu.png,assets/sprites/backgroundhangar.png,assets/sprites/hd/backgroundhangar_hd.webp,assets/sprites/hd/fonddujeu_hd.webp,assets/sprites/fuellevel*.png,assets/sprites/aliengun*.png,assets/sprites/magnet*.png,assets/sprites/plasma*.png,assets/sprites/protoshield*.png,assets/sprites/shield*.png,assets/sprites/laser*.png,assets/sprites/newmodelelaserniveau1hd.png,assets/sprites/riffle*.png,assets/sprites/roquette_base*.png,assets/sprites/roquette_niveau*.png,assets/sprites/baseniveau*.png`.
+Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css`; `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*,scripts/viewer/module_lab.gd,scripts/viewer/module_lab_data.gd,scripts/viewer/fuel_preview_capture.gd,scripts/viewer/generator_lab.gd,scripts/game/perf_monitor.gd,scenes/module_lab.tscn,scenes/fuel_preview_capture.tscn,scenes/generator_lab.tscn`; `docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*,scripts/viewer/module_lab.gd,scripts/viewer/module_lab_data.gd,scripts/viewer/fuel_preview_capture.gd,scripts/viewer/generator_lab.gd,scripts/game/perf_monitor.gd,scenes/module_lab.tscn,scenes/fuel_preview_capture.tscn,scenes/generator_lab.tscn,assets/sprites/fonddujeu.png,assets/sprites/backgroundhangar.png,assets/sprites/hd/backgroundhangar_hd.webp,assets/sprites/hd/fonddujeu_hd.webp,assets/sprites/fuellevel*.png,assets/sprites/aliengun*.png,assets/sprites/magnet*.png,assets/sprites/plasma*.png,assets/sprites/protoshield*.png,assets/sprites/shield*.png,assets/sprites/laser*.png,assets/sprites/newmodelelaserniveau1hd.png,assets/sprites/riffle*.png,assets/sprites/roquette_base*.png,assets/sprites/roquette_niveau*.png,assets/sprites/baseniveau*.png`.
 
 | Dossier | Taille sur disque |
 | --- | ---: |
-| `build/` | 17.1 Gio |
-| `android/` | 1.7 Gio |
-| `tools/` | 174.0 Mio |
-| `docs/` | 141.8 Mio |
+| `build/` | 11.5 Gio |
+| `tools/` | 173.8 Mio |
+| `docs/` | 134.8 Mio |
+| `android/` | 13 o |
 | `apk-work/` | 0 o |
 | `apk2-work/` | 0 o |
 

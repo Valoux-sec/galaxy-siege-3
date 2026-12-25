@@ -1321,6 +1321,23 @@ func _sync_hud_focus_hover() -> void:
 func _refresh_hud_focus() -> void:
 	if _hud_focus_key.is_empty():
 		return
+	# Cas courant (focus sur Retour ou un module disponible) : valider sans
+	# construire la liste complète des touches à chaque image.
+	if controller != null and controller.ship != null \
+			and not controller.state.is_finished():
+		if _hud_focus_key == "back":
+			_sync_hud_focus_hover()
+			return
+		if _hud_focus_key.begins_with("module:"):
+			var module = controller.ship.module_by_id(
+				_hud_focus_key.trim_prefix("module:"))
+			if module != null and module.can_use_button():
+				_sync_hud_focus_hover()
+				return
+			# La liste contient toujours "back" quand la partie n'est pas finie.
+			_hud_focus_key = ""
+			_set_hud_focus("back")
+			return
 	var keys := _hud_focus_keys()
 	if keys.has(_hud_focus_key):
 		_sync_hud_focus_hover()

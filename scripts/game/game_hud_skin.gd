@@ -629,18 +629,6 @@ static func _draw_end_panel(overlay, center, controller: GameController,
 		reward_options, reward_error, win_panel, stage_size, reward_selected)
 
 
-static func _report_for(controller: GameController) -> Dictionary:
-	## Rapport déjà calculé par l'écran (bonus et record compris), sinon
-	## reconstruit à la volée depuis la télémétrie (rendus et tests isolés).
-	var won := controller.state.phase == GameState.Phase.WON
-	var raw: Variant = controller.state.battle_report
-	if typeof(raw) == TYPE_DICTIONARY and not (raw as Dictionary).is_empty() \
-			and bool((raw as Dictionary).get("won", false)) == won:
-		return raw as Dictionary
-	var profile: ShipState = controller.ship.source_state if controller.ship != null else null
-	return BATTLE_REPORT.build(controller.state, profile, won)
-
-
 static func _win_status_text(controller: GameController) -> String:
 	## Statut de fin de niveau : grappin débloqué (à acheter en boutique) ou
 	## cœur alien détruit. Ligne secondaire, séparée du titre des cartes.
@@ -682,25 +670,6 @@ static func draw_end_panel_frame(overlay, rect: Rect2,
 	overlay.draw_rect(rect, GEOMETRY.END_PANEL_BORDER, false, 1.0)
 
 
-static func draw_win_arrow(overlay, at: Vector2, alpha: float) -> void:
-	## Flèche de récompense à coins vifs : rectangle pour la hampe, triangle pour
-	## la pointe, contour sombre d'un pixel.
-	if alpha <= 0.0:
-		return
-	var outline := Color(GEOMETRY.WIN_ARROW_OUTLINE.r, GEOMETRY.WIN_ARROW_OUTLINE.g,
-		GEOMETRY.WIN_ARROW_OUTLINE.b, GEOMETRY.WIN_ARROW_OUTLINE.a * alpha)
-	var fill := Color(GEOMETRY.WIN_ARROW_FILL.r, GEOMETRY.WIN_ARROW_FILL.g,
-		GEOMETRY.WIN_ARROW_FILL.b, GEOMETRY.WIN_ARROW_FILL.a * alpha)
-	overlay.draw_rect(Rect2(at.x - 15.0, at.y - 6.0, 17.0, 12.0), outline, true)
-	overlay.draw_colored_polygon(PackedVector2Array([
-		at + Vector2(1, -11), at + Vector2(16, 0), at + Vector2(1, 11),
-	]), outline)
-	overlay.draw_rect(Rect2(at.x - 14.0, at.y - 5.0, 15.0, 10.0), fill, true)
-	overlay.draw_colored_polygon(PackedVector2Array([
-		at + Vector2(1, -9.5), at + Vector2(14, 0), at + Vector2(1, 9.5),
-	]), fill)
-
-
 static func _draw_check_icon(overlay, center: Vector2, color: Color) -> void:
 	## Coche pleine à angles vifs, tracée en un seul polygone concave.
 	overlay.draw_colored_polygon(PackedVector2Array([
@@ -721,18 +690,6 @@ static func draw_win_button(overlay, rect: Rect2, hovered: bool = false) -> void
 		else GEOMETRY.WIN_BUTTON_BORDER, false, 1.0)
 	draw_corner_accents(overlay, rect, 4.0, GEOMETRY.WIN_BUTTON_ACCENT)
 	_draw_check_icon(overlay, rect.get_center(), GEOMETRY.WIN_BUTTON_CHECK)
-
-
-static func _format_time(controller: GameController) -> String:
-	## Durée réelle de la dernière mission : `report.frames`, pas
-	## `state.time_frames` (remis à zéro en reprenant une récompense en attente).
-	var frames := int(controller.state.battle_report.get("frames", 0)) \
-		if typeof(controller.state.battle_report) == TYPE_DICTIONARY else 0
-	if frames <= 0 and controller.state.phase == GameState.Phase.WON:
-		var profile = controller.ship.source_state if controller.ship != null else null
-		frames = int(BATTLE_REPORT.build(controller.state, profile, true).get("frames", 0))
-	var seconds := int(maxi(0, frames) / 60.0)
-	return "%02d:%02d" % [seconds / 60, seconds % 60]
 
 
 static func back_press_rect(rect: Rect2) -> Rect2:

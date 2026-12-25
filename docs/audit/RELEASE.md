@@ -204,7 +204,8 @@ complète de l'écran de fin de mission :
   statiquement (`bundletool validate`, `jarsigner -verify`, manifeste), avec
   151 scripts `.gdc` et 28/29 fichiers `Data` identiques aux sources, sans
   scripts de test, sans `skills-lock.json` ni `Data/render_screens.json` ; le
-  pack `VFX Free Pack/*` est exclu du preset release et de l'AAB ; aucun APK
+  pack `VFX Free Pack/*` reste exclu du preset release et de l'AAB (son contenu
+  source a été retiré du dépôt le 25 décembre 2026, seul le README reste) ; aucun APK
   debug n'est présent ; voir [`ANDROID.md`](ANDROID.md). L'APK universel
   `build/android/GalaxySiegeReborn-0.10.0-release.apk` (256 978 677 o, SHA-256
   `d9f6803de466f218ef8a2b67d2aeb9d0832e32cffb84b04e7808d811e4bcc94f`, package

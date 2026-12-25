@@ -73,9 +73,7 @@ func setup(state_ref: ShipState) -> void:
 	set_process(active)
 	_ensure_button()
 	_refresh_button()
-	if active and is_inside_tree():
-		grab_focus()
-		call_deferred("_grab_popup_focus")
+	_acquire_popup_focus()
 	queue_redraw()
 
 
@@ -102,6 +100,10 @@ func _ready() -> void:
 	z_index = 50
 	_ensure_button()
 	_refresh_button()
+	_acquire_popup_focus()
+
+
+func _acquire_popup_focus() -> void:
 	if active and is_inside_tree():
 		grab_focus()
 		call_deferred("_grab_popup_focus")
@@ -195,6 +197,14 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+func _advance_phase() -> void:
+	match phase:
+		PHASE_CLOSED:
+			_open()
+		PHASE_REVEALED, PHASE_ERROR:
+			_continue()
+
+
 func _handle_click(position: Vector2) -> void:
 	if phase == PHASE_OPENING:
 		return
@@ -203,11 +213,7 @@ func _handle_click(position: Vector2) -> void:
 		return
 	if phase == PHASE_ERROR:
 		return
-	match phase:
-		PHASE_CLOSED:
-			_open()
-		PHASE_REVEALED:
-			_continue()
+	_advance_phase()
 
 
 func handle_key(keycode: int) -> bool:
@@ -218,11 +224,7 @@ func handle_key(keycode: int) -> bool:
 	if keycode == KEY_TAB:
 		return true
 	if keycode == KEY_ENTER or keycode == KEY_KP_ENTER or keycode == KEY_SPACE:
-		match phase:
-			PHASE_CLOSED:
-				_open()
-			PHASE_REVEALED, PHASE_ERROR:
-				_continue()
+		_advance_phase()
 		return true
 	return false
 
@@ -233,21 +235,13 @@ func handle_joy_button(button_index: int) -> bool:
 	if button_index == JOY_BUTTON_B:
 		return true
 	if button_index == JOY_BUTTON_A or button_index == JOY_BUTTON_Y:
-		match phase:
-			PHASE_CLOSED:
-				_open()
-			PHASE_REVEALED, PHASE_ERROR:
-				_continue()
+		_advance_phase()
 		return true
 	return false
 
 
 func _on_button_pressed() -> void:
-	match phase:
-		PHASE_CLOSED:
-			_open()
-		PHASE_REVEALED, PHASE_ERROR:
-			_continue()
+	_advance_phase()
 
 
 func _open() -> void:

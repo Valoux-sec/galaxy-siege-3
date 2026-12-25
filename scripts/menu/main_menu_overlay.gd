@@ -9,6 +9,7 @@ extends Control
 
 const GEOMETRY := preload("res://scripts/menu/main_menu_geometry.gd")
 const SKIN := preload("res://scripts/menu/main_menu_skin.gd")
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 const UX_KIT := preload("res://scripts/ux/ux_kit.gd")
 const TOOLTIPS := preload("res://scripts/ux/tooltip_catalog.gd")
 const NAV_STICK_DEADZONE := 0.55
@@ -51,20 +52,11 @@ func sync_main_menu_layout(layout: Node, hide_layout: bool = true) -> void:
 	for button in GEOMETRY.BUTTONS:
 		var key := str(button["key"])
 		_base_rects[key] = GEOMETRY.rect_for(key)
-	if layout != null:
-		var origin := Vector2.ZERO
-		if layout is Control:
-			origin = (layout as Control).position
-		for value in layout.get_children():
-			var control := value as Control
-			if control == null:
-				continue
-			var node_key: String = GEOMETRY.LAYOUT_NODES.get(String(control.name), "")
-			if node_key.is_empty():
-				continue
-			_base_rects[node_key] = Rect2(control.position + origin, control.size)
-		if hide_layout:
-			layout.visible = false
+	var rects := UIGeometry.layout_rects(layout, hide_layout)
+	for node_name in rects:
+		var node_key: String = GEOMETRY.LAYOUT_NODES.get(str(node_name), "")
+		if not node_key.is_empty():
+			_base_rects[node_key] = rects[node_name] as Rect2
 	_apply_layout()
 	queue_redraw()
 

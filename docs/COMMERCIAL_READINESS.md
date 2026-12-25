@@ -20,8 +20,8 @@ privé et ne rien publier sur un store.
 ## 2. Ce qui est acquis (propriété du projet ou licence commerciale)
 
 Chiffres du 25 décembre 2026 (`python tools/check_export_hygiene.py`,
-`docs/APP-WEIGHT-REPORT.md`) : `assets/` = **1 071 fichiers**, **231,2 Mio**
-(242 451 449 octets), hors `.import`.
+`docs/APP-WEIGHT-REPORT.md`) : `assets/` = **1 071 fichiers**, **163,4 Mio**
+(171 328 595 octets après optimisation PNG sans perte), hors `.import`.
 
 | Ensemble | Fichiers | Statut |
 | --- | ---: | --- |
@@ -54,6 +54,9 @@ Nettoyage du 25 décembre 2026 : 301 PNG hérités inutilisés de
 `DefineSprite_392_Lair_shield` et `_394_Lair_shoot` remis pour
 `--verify-enemies`), soit 822 → 521 PNG hérités. Le lot du 24 décembre 2026 a
 ajouté 80 PNG HD de modules originaux et retiré 39 PNG hérités inutilisés.
+Les PNG de `assets/` et `docs/` sont réencodés sans perte (−71,1 Mo et
+−7,0 Mo), le contenu source de `VFX Free Pack/` est retiré (−96,6 Mo) et
+17 outils obsolètes sont supprimés.
 
 ## 3. Blocages avant toute vente
 
@@ -114,8 +117,8 @@ stabilité du rendu et du code. `LEGACY_DATA` dans
 `tools/check_export_hygiene.py` est désormais vide : **0 fichier `Data/` dérivé**.
 `Data/fonts.json` (Days One, OFL 1.1) et les 4 ajouts Reborn (`texts_fr.json`,
 `ui_texts.json`, `ux_texts.json`, `render_screens.json`) restent hors liste ;
-`Data/` compte toujours 18 JSON. `tools/convert_apk.py` refuse de réécrire
-ces données reformulées. Aucun test sur appareil réel n'a été fait.
+`Data/` compte toujours 18 JSON. L'ancien convertisseur `tools/convert_apk.py`
+a été retiré le 25 décembre 2026. Aucun test sur appareil réel n'a été fait.
 
 ### 3.3 Dépôt public et historique Git (bloquant)
 
@@ -144,8 +147,8 @@ les dossiers d'étude et outils locaux (`tools/apktool.jar` compris), l'ancien
 prototype web extrait (`game.js`, `index.html`, `styles.css`), les captures du
 jeu original (`docs/renders/`, `docs/audit/captures/`), les archives, secrets,
 caches, les compétences d'agent (`.agents/`, `skills-lock.json`) et le pack
-source `VFX Free Pack/` (les feuilles VFX CC0 dérivées, licences et notices
-restent). Il conserve les sources, les 13 JSON reformulés, les 550 ressources
+notice `VFX Free Pack/README.md` (contenu source retiré le 25 décembre 2026 ;
+les feuilles VFX CC0 dérivées, licences et notices restent). Il conserve les sources, les 13 JSON reformulés, les 550 ressources
 originales ou sous licence (477 originales, 73 sous licence), les licences, les
 notices, la documentation hors captures et `docs/art-sources/` (sources des
 créations originales). Il ajoute
@@ -247,8 +250,8 @@ python tools/check_visual_guard.py
 ```
 
 Dernier état mesuré (25 décembre 2026) : `docs/APP-WEIGHT-REPORT.md`
-(empreinte des sources `983bf1685075eaf7`, 1 071 fichiers, 231,2 Mio /
-242 451 449 octets, 80 candidats non référencés).
+(empreinte des sources `752497b5423a4ad3`, 1 071 fichiers, 163,4 Mio /
+171 328 595 octets, 80 candidats non référencés).
 
 Contrôles au 25 décembre 2026 : `tools/verify_all.sh` réussit les 16 suites
 (15 rapports, **5 099 contrôles, 0 échec**) ; `check_docs.py`,

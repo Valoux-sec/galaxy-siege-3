@@ -605,22 +605,6 @@ func load_mipmapped_texture(path: String) -> Texture2D:
 	return texture
 
 
-func backdrop_source(base_path: String, hd_path: String, display_scale: float,
-		min_scale: float = 1.5) -> Dictionary:
-	## Choix unique d'un grand fond : version HD mipmappée dès que l'échelle
-	## d'affichage atteint `min_scale`, sinon source d'origine. `hd` indique à
-	## l'appelant s'il doit activer le filtre LINEAR_WITH_MIPMAPS.
-	var texture: Texture2D = null
-	var use_hd := display_scale >= min_scale and ResourceLoader.exists(hd_path)
-	if use_hd:
-		texture = load_mipmapped_texture(hd_path)
-		if texture == null:
-			use_hd = false
-	if texture == null:
-		texture = load_texture(base_path)
-	return {"texture": texture, "hd": use_hd}
-
-
 func load_image(path: String) -> Image:
 	## Variante Image pour les générateurs qui manipulent les pixels.
 	var texture := load_texture(path)

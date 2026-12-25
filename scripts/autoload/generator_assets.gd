@@ -1,7 +1,7 @@
 @tool
 extends Node
-## Charge les métadonnées d'ancrage produites par tools/build_generator_assets.py
-## et fournit les images de base/pièces aux générateurs.
+## Charge les métadonnées d'ancrage produites lors de l'extraction (outil retiré
+## le 25 décembre 2026) et fournit les images de base/pièces aux générateurs.
 ##
 ## Les images renvoyées sont en cache : les appelants doivent les dupliquer
 ## avant de les modifier. Aucun PNG d'origine n'est copié ni altéré.

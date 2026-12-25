@@ -222,16 +222,10 @@ func is_grabber() -> bool:
 	return type_id == 25
 
 
-func is_railgun() -> bool:
-	return type_id == 60
-
-
 func is_scatter() -> bool:
 	return type_id == 61
 
 
-func is_tesla() -> bool:
-	return type_id == 62
 
 
 

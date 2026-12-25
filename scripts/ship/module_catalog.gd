@@ -119,7 +119,7 @@ static func is_valid_type_level(type_id: int, level: int) -> bool:
 		and level <= int(MAX_LEVELS.get(type_id, DEFAULT_MAX_LEVEL))
 
 
-static func _is_finite_integer(value: Variant) -> bool:
+static func is_finite_integer(value: Variant) -> bool:
 	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
 		return false
 	var number := float(value)
@@ -127,7 +127,7 @@ static func _is_finite_integer(value: Variant) -> bool:
 
 
 static func _bounded_integer(value: Variant, limits: Array) -> bool:
-	if not _is_finite_integer(value):
+	if not is_finite_integer(value):
 		return false
 	var number := int(value)
 	return number >= int(limits[0]) and number <= int(limits[1])
@@ -208,7 +208,7 @@ static func clean_config_entry(raw: Variant, catalog: ModuleCatalog) -> Dictiona
 	if typeof(raw_cell) != TYPE_ARRAY or (raw_cell as Array).size() < 2:
 		return {}
 	var cell := raw_cell as Array
-	if not _is_finite_integer(cell[0]) or not _is_finite_integer(cell[1]):
+	if not is_finite_integer(cell[0]) or not is_finite_integer(cell[1]):
 		return {}
 	var cell_x := int(cell[0])
 	var cell_y := int(cell[1])
@@ -217,14 +217,14 @@ static func clean_config_entry(raw: Variant, catalog: ModuleCatalog) -> Dictiona
 		return {}
 	var raw_type: Variant = entry.get("type_id", entry.get("type", -1))
 	var raw_level: Variant = entry.get("level", 1)
-	if not _is_finite_integer(raw_type) or not _is_finite_integer(raw_level):
+	if not is_finite_integer(raw_type) or not is_finite_integer(raw_level):
 		return {}
 	var type_id := int(raw_type)
 	var level := int(raw_level)
 	if not catalog.has_type(type_id) or not is_valid_type_level(type_id, level):
 		return {}
 	var raw_rotation: Variant = entry.get("rotation", 0)
-	if not _is_finite_integer(raw_rotation):
+	if not is_finite_integer(raw_rotation):
 		return {}
 	var rotation := int(raw_rotation)
 	if rotation < 0 or rotation > 270 or rotation % 90 != 0:

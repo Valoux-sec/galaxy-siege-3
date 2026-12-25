@@ -11,6 +11,7 @@ extends Control
 
 const GEOMETRY := preload("res://scripts/menu/details_geometry.gd")
 const SKIN := preload("res://scripts/menu/details_skin.gd")
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 
 signal back_requested
 
@@ -31,20 +32,11 @@ func sync_details_layout(layout: Node, hide_layout: bool = true) -> void:
 	## autre écran, puis le libellé suit le rectangle réel de la flèche.
 	back_rect = GEOMETRY.back_rect()
 	_base_icon_rect = GEOMETRY.icon_rect()
-	if layout != null:
-		var origin := Vector2.ZERO
-		if layout is Control:
-			origin = (layout as Control).position
-		for value in layout.get_children():
-			var control := value as Control
-			if control == null:
-				continue
-			var rect := Rect2(control.position + origin, control.size)
-			match String(control.name):
-				"BACK_RECT": back_rect = rect
-				"ICON_RECT": _base_icon_rect = rect
-		if hide_layout:
-			layout.visible = false
+	var rects := UIGeometry.layout_rects(layout, hide_layout)
+	if rects.has("BACK_RECT"):
+		back_rect = rects["BACK_RECT"] as Rect2
+	if rects.has("ICON_RECT"):
+		_base_icon_rect = rects["ICON_RECT"] as Rect2
 	label_rect = GEOMETRY.back_label_rect(back_rect)
 	_apply_layout()
 	queue_redraw()

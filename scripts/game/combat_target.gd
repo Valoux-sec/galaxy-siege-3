@@ -38,6 +38,20 @@ func is_targetable() -> bool:
 	return active and hp > 0
 
 
+static func find_closest(module: GameShipModule, candidates: Array) -> CombatTarget:
+	var best: CombatTarget = null
+	var best_distance := module.weapon_range
+	for value in candidates:
+		var candidate := value as CombatTarget
+		if candidate == null or not candidate.is_targetable():
+			continue
+		var distance := module.position.distance_to(candidate.position) - candidate.bounds
+		if distance < best_distance:
+			best_distance = distance
+			best = candidate
+	return best
+
+
 func can_receive_damage() -> bool:
 	return is_targetable()
 

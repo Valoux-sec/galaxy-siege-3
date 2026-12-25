@@ -397,12 +397,12 @@ accordée et aucune redistribution publique n'est autorisée. Le VFX Free Pack
 de CodeManu et les 65 MP3 sont sous CC0 1.0 Universal (domaine public) ; la
 police Days One et l'atlas bitmap texture 16 (généré par
 `tools/build_original_font_atlas.py`) sont sous SIL Open Font License 1.1. Le
-code, les docs, l'icône, les planètes IA, les kits et les 141 sprites
+code, les docs, l'icône, les planètes IA, les kits et les 214 sprites
 top-level sont propriété du projet (tous droits réservés). Les notices
 complètes sont dans `THIRD_PARTY_NOTICES.md`, `LICENSE` et `licenses/` à la
 racine. Le dépôt distant `Valoux-sec/galaxy-siege-3` est **public** : au
-23 décembre 2026 (après le lot boutons HD), `assets/` (1 193 fichiers,
-185,4 Mio) contient encore 822 fichiers hérités de Galaxy Siege 3 (463 PNG
+25 décembre 2026, `assets/` (1 071 fichiers,
+163,4 Mio) contient encore 521 fichiers hérités de Galaxy Siege 3 (162 PNG
 décompilés, 359 PNG HD) ; les 53 PNG de boutons HD et leur manifeste sont des
 créations originales (`tools/build_original_buttons.py`) ; les 13 JSON `Data/`
 ont été reformulés dans le schéma projet (`reborn.*`, 0 dérivé listé) ; `apk-work/`,
@@ -415,7 +415,7 @@ Les 5 presets incluent `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/*` et
 `styles.css` ; `python tools/check_export_hygiene.py` contrôle ces règles,
 classe la provenance (originaux / licence établie / hérités) et `--strict`
 échoue tant qu'il reste un héritage. Aucune version distribuable 100 % propre
-n'est prête : il faut remplacer les 822 PNG restants et réécrire l'historique
+n'est prête : il faut remplacer les 521 PNG restants et réécrire l'historique
 (voir `docs/COMMERCIAL_READINESS.md`).
 
 ## 2. Systèmes de jeu
@@ -849,8 +849,8 @@ Les JSON de `Data/` sont la source de vérité :
 `sounds`, `fonts`, `texts`, `modules`, `enemies`, `levels`.
 
 Les 13 JSON reformulés portent les schémas `reborn.*` et sont produits par
-`tools/reformulate_data.py` (déterministe, idempotent) ; `tools/convert_apk.py`
-refuse de les réécrire. `Data/generator_parts.json` et `Data/ship_modules.json`
+`tools/reformulate_data.py` (déterministe, idempotent). L'ancien convertisseur
+`tools/convert_apk.py` a été retiré le 25 décembre 2026. `Data/generator_parts.json` et `Data/ship_modules.json`
 complètent le catalogue, et `render_screens.json` n'est qu'une table de routes
 de rendu (§4).
 
@@ -903,9 +903,10 @@ l’alpha.
 aliens/armes). Cette suite ne vérifie pas les quatre bordures : leur rendu est
 couvert par `--render-screens`.
 
-`tools/sync_export_assets.py` copie les PNG et la police vers `assets/`, car
-`apk-work/` est exclu des exports. `tools/convert_apk.py` est archivé (il refuse de réécrire `Data/`) et les générateurs
-produisent les assets procéduraux. Les données sources ne sont pas supprimées.
+Les anciens outils `tools/sync_export_assets.py`, `tools/convert_apk.py` et
+`tools/build_generator_assets.py` ont été retirés le 25 décembre 2026 : ils
+dépendaient de `apk-work/`, absent du dépôt. Les générateurs produisent les
+assets procéduraux à partir des données et sources conservées.
 
 ## 4. Tests reproductibles
 
@@ -1756,8 +1757,9 @@ l'atelier des modules à 20 niveaux visibles, le kit lance-roquettes complet,
 la migration du dossier `user://` depuis « Galaxy Siege 3 » et les correctifs
 d'audit du 21 décembre (projectile CABIN_2 consommé au contact, musique de
 récompense restaurée, minuterie d'extraction Faille en temps simulé, rebase
-des effets, noms localisés, tutoriel hors arbre). Le pack
-`VFX Free Pack/*` reste exclu du preset release et de l'AAB. Aucun appareil ou
+des effets, noms localisés, tutoriel hors arbre). La notice
+`VFX Free Pack/README.md` reste exclue du preset release et de l'AAB (contenu
+source retiré le 25 décembre 2026). Aucun appareil ou
 émulateur n'a permis de l'exécuter ; la clé reste la clé de test locale. L'APK
 universel `build/android/GalaxySiegeReborn-0.10.0-release.apk` (256 978 677 o,
 SHA-256 `d9f6803de466f218ef8a2b67d2aeb9d0832e32cffb84b04e7808d811e4bcc94f`,

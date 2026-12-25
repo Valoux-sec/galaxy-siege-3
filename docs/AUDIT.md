@@ -40,7 +40,7 @@ Aucun son, aucune police et aucune interface n'existent aujourd'hui dans le dép
 
 ## 1. Inventaire des assets récupérables
 
-Inventaire détaillé, ligne par ligne : **`docs/ASSET-INVENTORY.md`** (généré par `tools/gen_inventory.py`).
+Inventaire détaillé, ligne par ligne : **`docs/ASSET-INVENTORY.md`**.
 
 ### 1.1 Ce qui est récupéré et où
 
@@ -704,8 +704,8 @@ java -jar tools/ffdec/ffdec.jar -export script,image,shape,sprite,sound apk-work
 java -jar tools/ffdec/ffdec.jar -export binaryData,symbolClass,font apk-work/extract/data apk-work/apk/assets/Executorandroid.swf
 
 # Inventaires et tables
-python tools/gen_inventory.py        # docs/ASSET-INVENTORY.md
 python tools/compute_module_stats.py # docs/MODULE-TABLE.md + docs/module_stats.json
+# tools/gen_inventory.py a été retiré le 25 décembre 2026 (dépendait d'apk-work/)
 ```
 
 ### B. Fichiers de référence produits par cet audit

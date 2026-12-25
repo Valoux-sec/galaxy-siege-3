@@ -834,12 +834,6 @@ func is_vulnerable() -> bool:
 	return vulnerability_frames > 0 and phase == 2
 
 
-func vulnerability_ratio() -> float:
-	if vulnerability_total <= 0:
-		return 0.0
-	return clampf(float(vulnerability_frames) / float(vulnerability_total), 0.0, 1.0)
-
-
 func reward_base() -> int:
 	return maxi(0, int(plan.get("rewardBonus", 0)))
 

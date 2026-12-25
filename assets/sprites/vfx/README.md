@@ -21,8 +21,10 @@ public).
 | `explosion_1.png` | `Effect_Explosion` | 52 |
 | `explosion_2.png` | `Effect_Explosion2` | 52 |
 
-`effect_impact.png` est produit par `tools/build_vfx_impact.js`. Les autres
-feuilles sont les conversions déjà utilisées par `scripts/game/vfx_assets.gd`.
+Les cinq feuilles sont les conversions déjà utilisées par
+`scripts/game/vfx_assets.gd`. Le script de conversion du pack source
+(`tools/build_vfx_impact.js`) a été retiré le 25 décembre 2026 avec le contenu
+source de `VFX Free Pack/`.
 
 Voir [`../../../THIRD_PARTY_NOTICES.md`](../../../THIRD_PARTY_NOTICES.md) et
 [`../../../VFX Free Pack/README.md`](../../../VFX%20Free%20Pack/README.md).

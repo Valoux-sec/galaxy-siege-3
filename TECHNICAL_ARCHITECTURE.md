@@ -228,9 +228,10 @@ signale les entrées exclues (`HISTORY:*`) ou les textures sans sprite.
 
 - `export_presets.cfg` contient 5 presets : Windows (2) et Android (3 :
   AAB release, APK release, APK universel). Les exclusions retirent les dossiers
-  d'étude (`apk-work/`, `apk2-work/`, `space-arena-assets/`, `VFX Free Pack/`,
+  d'étude (`apk-work/`, `apk2-work/`, `space-arena-assets/`, `VFX Free Pack/*`,
   `tools/`, `docs/` selon preset) et ne laissent que les ressources utiles au
-  runtime.
+  runtime. Le contenu source de `VFX Free Pack/` a été retiré du dépôt le
+  25 décembre 2026 ; seul son `README.md` de licence reste.
 - Métadonnées alignées le 21 décembre 2026 : `config/name`, description du
   projet, `product_name`/`file_description` Windows, `package/name` Android
   (« Galaxy Siege: Reborn »). Le `company_name` Windows est laissé vide au lieu

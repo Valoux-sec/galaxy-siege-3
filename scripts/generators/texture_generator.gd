@@ -80,13 +80,6 @@ static func generate_module(base_image: int, seed: int, level: int) -> Dictionar
 	return _generate_module(base_image, seed, level, true)
 
 
-static func generate_module_content(base_image: int, seed: int, level: int) -> Dictionary:
-	## Contenu seul, découpé à la texture module 52 x 50 comme
-	## `aplyColorsToTexture` : le port dessine par-dessus la base du dépôt
-	## (`base.png`) à la place du cadre d'origine.
-	return _generate_module(base_image, seed, level, false)
-
-
 static func _generate_module(base_image: int, seed: int, level: int,
 		with_frame: bool) -> Dictionary:
 	if not GUN_SPECS.has(base_image):

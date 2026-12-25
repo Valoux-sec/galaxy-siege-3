@@ -20,8 +20,9 @@ commerciale (voir `docs/COMMERCIAL_READINESS.md`).
   Sounds*, 18 musiques de 7 pages OpenGameArt), mapping et sources dans
   `docs/art-sources/README.md`, voir `THIRD_PARTY_NOTICES.md` et
   `licenses/CC0-1.0.txt` ;
-- `VFX Free Pack/` et les feuilles dérivées `assets/sprites/vfx/` : **CC0 1.0
-  Universal** (domaine public), voir `licenses/CC0-1.0.txt` ;
+- les feuilles dérivées `assets/sprites/vfx/` et la notice
+  `VFX Free Pack/README.md` (contenu source retiré du dépôt le 25 décembre
+  2026) : **CC0 1.0 Universal** (domaine public), voir `licenses/CC0-1.0.txt` ;
 - police `assets/fonts/DaysOne-Regular.ttf` et atlas de glyphes
   `assets/sprites/decompiled/DefineSprite_181_Font_clip_title/1.png` :
   **SIL Open Font License 1.1**, voir `assets/fonts/OFL-DaysOne.txt` et

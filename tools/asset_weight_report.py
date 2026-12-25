@@ -289,7 +289,7 @@ def main() -> int:
         "",
         f"Généré le {report['generated']} par `python tools/asset_weight_report.py`. "
         f"Empreinte des sources : `{report['sourceFingerprint']}`.",
-        "Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.",
+        "Mesures sur les fichiers du dépôt après optimisation PNG sans perte des assets (pixels identiques).",
         "",
         "## 1. Synthèse des ressources intégrées (`assets/`)",
         "",

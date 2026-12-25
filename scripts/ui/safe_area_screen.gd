@@ -45,6 +45,38 @@ func _layout_stage() -> void:
 	pass
 
 
+func _build() -> void:
+	## À surcharger par l'écran : construction des nœuds.
+	pass
+
+
+func _setup_screen() -> void:
+	## Mise en place commune : ancrage plein cadre, construction, cadrage et
+	## sondage de la zone sûre, dans le même ordre que les écrans historiques.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build()
+	resized.connect(_layout_stage)
+	_layout_stage()
+	_enable_safe_area_poll()
+
+
+func _create_background(color: Color) -> ColorRect:
+	var background := ColorRect.new()
+	background.color = color
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+	return background
+
+
+func _create_stage() -> Control:
+	var stage := Control.new()
+	stage.custom_minimum_size = Vector2(App.STAGE_SIZE)
+	stage.size = Vector2(App.STAGE_SIZE)
+	stage.clip_contents = true
+	add_child(stage)
+	return stage
+
+
 func _enable_safe_area_poll() -> void:
 	set_process(SAFE_AREA.is_supported())
 

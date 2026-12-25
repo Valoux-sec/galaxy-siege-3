@@ -9,6 +9,12 @@ extends Node2D
 
 const COIN_ANIMATION := 130
 const LOSED_DETAIL_ANIMATIONS := [90, 91, 92]  # exp_s, exp_m, exp_l
+const SCREAM_COLORS := [
+	Color(1.0, 0.3, 0.2, 1.0),   # rouge
+	Color(1.0, 0.6, 0.1, 1.0),   # orange
+	Color(1.0, 0.9, 0.2, 1.0),   # jaune
+	Color(0.8, 0.3, 1.0, 1.0),   # violet alien
+]
 
 
 var _coins: Array = []
@@ -107,13 +113,7 @@ func spawn_scream(at: Vector2) -> void:
 
 
 func _scream_color(rng: AS3Random) -> Color:
-	var colors := [
-		Color(1.0, 0.3, 0.2, 1.0),   # rouge
-		Color(1.0, 0.6, 0.1, 1.0),   # orange
-		Color(1.0, 0.9, 0.2, 1.0),   # jaune
-		Color(0.8, 0.3, 1.0, 1.0),   # violet alien
-	]
-	return colors[rng.g() % colors.size()]
+	return SCREAM_COLORS[rng.g() % SCREAM_COLORS.size()]
 
 
 func _draw() -> void:

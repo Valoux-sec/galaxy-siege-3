@@ -1,13 +1,13 @@
 {
   "generated": "2026-12-25",
-  "sourceFingerprint": "983bf1685075eaf7",
+  "sourceFingerprint": "752497b5423a4ad3",
   "assets": {
     "fileCount": 1071,
-    "totalBytes": 242451449,
+    "totalBytes": 171328595,
     "byExtension": {
       ".png": {
         "count": 995,
-        "bytes": 225001204
+        "bytes": 153878265
       },
       ".mp3": {
         "count": 65,
@@ -35,7 +35,7 @@
       },
       ".md": {
         "count": 1,
-        "bytes": 1218
+        "bytes": 1303
       }
     },
     "pngPixels": 402549921,
@@ -43,105 +43,97 @@
     "largest": [
       {
         "path": "assets/sprites/Nebula Aqua-Pink.png",
-        "bytes": 7277229,
+        "bytes": 6745186,
         "ext": ".png",
         "width": 4096,
         "height": 4096
       },
       {
         "path": "assets/sprites/Nebula Blue.png",
-        "bytes": 6399914,
+        "bytes": 5962944,
         "ext": ".png",
         "width": 4096,
         "height": 4096
-      },
-      {
-        "path": "assets/sprites/cockpit.png",
-        "bytes": 6305155,
-        "ext": ".png",
-        "width": 1243,
-        "height": 1265
       },
       {
         "path": "assets/sprites/Nebula Red.png",
-        "bytes": 6289959,
+        "bytes": 5851543,
         "ext": ".png",
         "width": 4096,
         "height": 4096
       },
       {
-        "path": "assets/sprites/dead.png",
-        "bytes": 5271028,
-        "ext": ".png",
-        "width": 1164,
-        "height": 1130
+        "path": "assets/audio/1135_Mus_title.mp3",
+        "bytes": 2583664,
+        "ext": ".mp3"
       },
       {
-        "path": "assets/sprites/fuellevel1.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
+        "path": "assets/audio/1120_Mus_boss.mp3",
+        "bytes": 2074792,
+        "ext": ".mp3"
       },
       {
-        "path": "assets/sprites/fuellevel10.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/reborn_dock.png",
+        "bytes": 2037008,
         "ext": ".png",
-        "width": 1024,
-        "height": 1024
+        "width": 1672,
+        "height": 941
       },
       {
-        "path": "assets/sprites/fuellevel2.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/reborn_orbit.png",
+        "bytes": 2023422,
         "ext": ".png",
-        "width": 1024,
-        "height": 1024
+        "width": 1672,
+        "height": 941
       },
       {
-        "path": "assets/sprites/fuellevel3.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/fonddujeu.png",
+        "bytes": 1924074,
         "ext": ".png",
-        "width": 1024,
-        "height": 1024
+        "width": 1376,
+        "height": 768
       },
       {
-        "path": "assets/sprites/fuellevel4.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
+        "path": "assets/sprites/hd/fonddujeu_hd.webp",
+        "bytes": 1912686,
+        "ext": ".webp"
       },
       {
-        "path": "assets/sprites/fuellevel5.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/backgroundhangar.png",
+        "bytes": 1837561,
         "ext": ".png",
-        "width": 1024,
-        "height": 1024
+        "width": 1344,
+        "height": 756
       },
       {
-        "path": "assets/sprites/fuellevel6.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
+        "path": "assets/sprites/hd/backgroundhangar_hd.webp",
+        "bytes": 1724226,
+        "ext": ".webp"
       },
       {
-        "path": "assets/sprites/fuellevel7.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/protoshield10.png",
+        "bytes": 1596955,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
-        "path": "assets/sprites/fuellevel8.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/protoshield6.png",
+        "bytes": 1559632,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
-        "path": "assets/sprites/fuellevel9.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/protoshield9.png",
+        "bytes": 1537709,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/protoshield7.png",
+        "bytes": 1536444,
         "ext": ".png",
         "width": 1024,
         "height": 1024
@@ -171,10 +163,10 @@
       ]
     },
     {
-      "sha256": "dcfa786b2d2dad270d3d47b82794b0257155350495f98dd52415807a8ecd8269",
+      "sha256": "19ec457dca85e0d9bb835a5423340973f189260a5b546234a9f532ba963505df",
       "count": 11,
-      "bytes": 8255,
-      "wastedBytes": 82550,
+      "bytes": 8224,
+      "wastedBytes": 82240,
       "paths": [
         "assets/sprites/hd/DefineSprite_404_ModuleT_aliengun/1.png",
         "assets/sprites/hd/DefineSprite_404_ModuleT_aliengun/10.png",
@@ -200,10 +192,10 @@
       ]
     },
     {
-      "sha256": "53e36ea6c8a5840ff4eb3332f73de95ec2409c3df1a7fa079bcd51990bd729eb",
+      "sha256": "5dccf4bbcce7f5939209a3b9576a81fe9c81b39f249f650f3fa0811f5edb4435",
       "count": 2,
-      "bytes": 24115,
-      "wastedBytes": 24115,
+      "bytes": 23717,
+      "wastedBytes": 23717,
       "paths": [
         "assets/sprites/hd/DefineSprite_985_Letter_A/1.png",
         "assets/sprites/hd/DefineSprite_987_Letter_A2/1.png"
@@ -317,16 +309,6 @@
       ]
     },
     {
-      "sha256": "6e90dd14e87e358f4b9145398479ac4e61af2fa3392a20bdd592c53bbbae5d4f",
-      "count": 2,
-      "bytes": 6581,
-      "wastedBytes": 6581,
-      "paths": [
-        "assets/sprites/hd/DefineSprite_989_Letter_E/1.png",
-        "assets/sprites/hd/DefineSprite_990_Letter_E2/1.png"
-      ]
-    },
-    {
       "sha256": "59e324270896074529cdc64685ac45e911bf147470f1e44d6f034ce1a982e043",
       "count": 2,
       "bytes": 2985,
@@ -335,113 +317,123 @@
         "assets/audio/1160_Snd_mele3.mp3",
         "assets/audio/1172_Snd_rock_l2.mp3"
       ]
+    },
+    {
+      "sha256": "fec50741a8beadadac9ac6365829df933281193c2efb05a6e6461c1378079385",
+      "count": 2,
+      "bytes": 1867,
+      "wastedBytes": 1867,
+      "paths": [
+        "assets/sprites/hd/DefineSprite_989_Letter_E/1.png",
+        "assets/sprites/hd/DefineSprite_990_Letter_E2/1.png"
+      ]
     }
   ],
   "dynamicReferencesResolved": {
     "count": 161,
-    "bytes": 112295119,
+    "bytes": 76414465,
     "items": [
       {
-        "path": "assets/sprites/fuellevel1.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/protoshield10.png",
+        "bytes": 1596955,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
-        "path": "assets/sprites/fuellevel10.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/protoshield6.png",
+        "bytes": 1559632,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
-        "path": "assets/sprites/fuellevel2.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/protoshield9.png",
+        "bytes": 1537709,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
-        "path": "assets/sprites/fuellevel3.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/protoshield7.png",
+        "bytes": 1536444,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
-        "path": "assets/sprites/fuellevel4.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/protoshield8.png",
+        "bytes": 1496401,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
-        "path": "assets/sprites/fuellevel5.png",
-        "bytes": 4202311,
+        "path": "assets/sprites/protoshield20.png",
+        "bytes": 1493550,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
-        "path": "assets/sprites/fuellevel6.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/fuellevel7.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/fuellevel8.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/fuellevel9.png",
-        "bytes": 4202311,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/protoshield5.png",
-        "bytes": 1763361,
+        "path": "assets/sprites/protoshield18.png",
+        "bytes": 1473878,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
         "path": "assets/sprites/protoshield2.png",
-        "bytes": 1754224,
+        "bytes": 1437152,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/protoshield5.png",
+        "bytes": 1431714,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/protoshield16.png",
+        "bytes": 1417156,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/shield20.png",
+        "bytes": 1414988,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
         "path": "assets/sprites/protoshield4.png",
-        "bytes": 1738093,
+        "bytes": 1396148,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
         "path": "assets/sprites/protoshield3.png",
-        "bytes": 1728877,
+        "bytes": 1394583,
         "ext": ".png",
         "width": 1024,
         "height": 1024
       },
       {
-        "path": "assets/sprites/protoshield1.png",
-        "bytes": 1688638,
+        "path": "assets/sprites/shield10.png",
+        "bytes": 1394213,
+        "ext": ".png",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "path": "assets/sprites/shield7.png",
+        "bytes": 1369246,
         "ext": ".png",
         "width": 1024,
         "height": 1024
@@ -450,123 +442,123 @@
   },
   "unreferencedCandidates": {
     "count": 80,
-    "bytes": 9029579,
+    "bytes": 8746932,
     "items": [
       {
         "path": "assets/sprites/equipment/unit_50.png",
-        "bytes": 719644,
+        "bytes": 688210,
         "ext": ".png",
         "width": 780,
         "height": 3744
       },
       {
         "path": "assets/sprites/equipment/unit_62.png",
-        "bytes": 556781,
+        "bytes": 538107,
         "ext": ".png",
         "width": 780,
         "height": 1872
       },
       {
         "path": "assets/sprites/equipment/unit_36.png",
-        "bytes": 475916,
+        "bytes": 459173,
         "ext": ".png",
         "width": 780,
         "height": 1872
       },
       {
         "path": "assets/sprites/equipment/unit_40.png",
-        "bytes": 465333,
+        "bytes": 450949,
         "ext": ".png",
         "width": 780,
         "height": 1248
       },
       {
         "path": "assets/sprites/equipment/unit_35.png",
-        "bytes": 465102,
+        "bytes": 447672,
         "ext": ".png",
         "width": 780,
         "height": 1872
       },
       {
         "path": "assets/sprites/equipment/unit_61.png",
-        "bytes": 442123,
+        "bytes": 424125,
         "ext": ".png",
         "width": 780,
         "height": 1872
       },
       {
         "path": "assets/sprites/equipment/unit_20.png",
-        "bytes": 435831,
+        "bytes": 421097,
         "ext": ".png",
         "width": 780,
         "height": 1248
       },
       {
         "path": "assets/sprites/equipment/unit_15.png",
-        "bytes": 423756,
+        "bytes": 406633,
         "ext": ".png",
         "width": 780,
         "height": 1872
       },
       {
         "path": "assets/sprites/equipment/unit_30.png",
-        "bytes": 418890,
+        "bytes": 401327,
         "ext": ".png",
         "width": 780,
         "height": 1872
       },
       {
         "path": "assets/sprites/equipment/unit_03.png",
-        "bytes": 365080,
+        "bytes": 355579,
         "ext": ".png",
         "width": 780,
         "height": 624
       },
       {
         "path": "assets/sprites/equipment/unit_01.png",
-        "bytes": 360129,
+        "bytes": 350421,
         "ext": ".png",
         "width": 780,
         "height": 624
       },
       {
         "path": "assets/sprites/equipment/unit_02.png",
-        "bytes": 359392,
+        "bytes": 349079,
         "ext": ".png",
         "width": 780,
         "height": 624
       },
       {
         "path": "assets/sprites/equipment/unit_00.png",
-        "bytes": 353491,
+        "bytes": 343773,
         "ext": ".png",
         "width": 780,
         "height": 624
       },
       {
-        "path": "assets/sprites/equipment/unit_60.png",
-        "bytes": 343951,
-        "ext": ".png",
-        "width": 780,
-        "height": 1872
-      },
-      {
         "path": "assets/sprites/equipment/unit_25.png",
-        "bytes": 342002,
+        "bytes": 328819,
         "ext": ".png",
         "width": 780,
         "height": 1872
       },
       {
-        "path": "assets/sprites/equipment/unit_05.png",
-        "bytes": 329910,
+        "path": "assets/sprites/equipment/unit_60.png",
+        "bytes": 326704,
         "ext": ".png",
         "width": 780,
         "height": 1872
       },
       {
         "path": "assets/sprites/equipment/unit_10.png",
-        "bytes": 325514,
+        "bytes": 307287,
+        "ext": ".png",
+        "width": 780,
+        "height": 1872
+      },
+      {
+        "path": "assets/sprites/equipment/unit_05.png",
+        "bytes": 306574,
         "ext": ".png",
         "width": 780,
         "height": 1872
@@ -630,17 +622,17 @@
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 148731706,
-    "tools": 182450592,
-    "build": 18376208942,
-    "android": 1801707622,
+    "docs": 141350545,
+    "tools": 182195836,
+    "build": 12343306874,
+    "android": 13,
     "apk-work": 0,
     "apk2-work": 0
   },
   "exportPresetExcludes": [
     "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css",
-    "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*",
-    "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*,assets/sprites/fonddujeu.png,assets/sprites/backgroundhangar.png,assets/sprites/hd/backgroundhangar_hd.webp,assets/sprites/hd/fonddujeu_hd.webp,assets/sprites/fuellevel*.png,assets/sprites/aliengun*.png,assets/sprites/magnet*.png,assets/sprites/plasma*.png,assets/sprites/protoshield*.png,assets/sprites/shield*.png,assets/sprites/laser*.png,assets/sprites/newmodelelaserniveau1hd.png,assets/sprites/riffle*.png,assets/sprites/roquette_base*.png,assets/sprites/roquette_niveau*.png,assets/sprites/baseniveau*.png"
+    "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*,scripts/viewer/module_lab.gd,scripts/viewer/module_lab_data.gd,scripts/viewer/fuel_preview_capture.gd,scripts/viewer/generator_lab.gd,scripts/game/perf_monitor.gd,scenes/module_lab.tscn,scenes/fuel_preview_capture.tscn,scenes/generator_lab.tscn",
+    "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css,scripts/audio/audio_tests.gd,scripts/farm/farm_tests.gd,scripts/game/crystal_return_tests.gd,scripts/game/enemy_tests.gd,scripts/game/game_tests.gd,scripts/game/reward_recovery_tests.gd,scripts/hangar/hangar_interaction_tests.gd,scripts/menu/menu_tests.gd,scripts/progression/map_navigation_tests.gd,scripts/progression/progress_tests.gd,scripts/progression/user_path_tests.gd,scripts/ship/ship_tests.gd,scripts/ui/ui_geometry_tests.gd,scripts/viewer/module_lab_tests.gd,scripts/audit/*,scripts/game/enemy_renderer.gd,scripts/game/game_render_golden.gd,scripts/game/game_renderer.gd,scripts/generators/generator_batch.gd,scripts/hangar/hangar_renderer.gd,scripts/menu/screens_renderer.gd,scripts/progression/progress_renderer.gd,scripts/viewer/module_lab_renderer.gd,scripts/render/*,scripts/farm/farm_bench.gd,scripts/menu/screen_layout_audit.gd,scenes/render.tscn,skills-lock.json,Data/render_screens.json,VFX Free Pack/*,scripts/viewer/module_lab.gd,scripts/viewer/module_lab_data.gd,scripts/viewer/fuel_preview_capture.gd,scripts/viewer/generator_lab.gd,scripts/game/perf_monitor.gd,scenes/module_lab.tscn,scenes/fuel_preview_capture.tscn,scenes/generator_lab.tscn,assets/sprites/fonddujeu.png,assets/sprites/backgroundhangar.png,assets/sprites/hd/backgroundhangar_hd.webp,assets/sprites/hd/fonddujeu_hd.webp,assets/sprites/fuellevel*.png,assets/sprites/aliengun*.png,assets/sprites/magnet*.png,assets/sprites/plasma*.png,assets/sprites/protoshield*.png,assets/sprites/shield*.png,assets/sprites/laser*.png,assets/sprites/newmodelelaserniveau1hd.png,assets/sprites/riffle*.png,assets/sprites/roquette_base*.png,assets/sprites/roquette_niveau*.png,assets/sprites/baseniveau*.png"
   ],
   "binaries": [
     {

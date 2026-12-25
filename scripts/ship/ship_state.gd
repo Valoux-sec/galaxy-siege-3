@@ -809,13 +809,13 @@ func from_dict(data: Dictionary) -> bool:
 			"crystalsB", "crystals_r", "crystals_g", "crystals_b", "engineers", "ingenersCount",
 			"currentLevelX", "currentLevelY", "completedLevelX", "completedLevelY", "tries",
 			"score", "farmBestWave", "farmRuns", "farmBestCombo", "farmTotalCrystals"]:
-		if data.has(key) and not _is_finite_integer(data[key]):
+		if data.has(key) and not ModuleCatalog.is_finite_integer(data[key]):
 			error = "compteur de sauvegarde invalide : %s" % key
 			return false
 	for key in ["level", "completed"]:
 		var coords: Variant = data.get(key)
-		if coords is Dictionary and (not _is_finite_integer(coords.get("x", 0)) \
-				or not _is_finite_integer(coords.get("y", 0))):
+		if coords is Dictionary and (not ModuleCatalog.is_finite_integer(coords.get("x", 0)) \
+				or not ModuleCatalog.is_finite_integer(coords.get("y", 0))):
 			error = "coordonnées de progression invalides : %s" % key
 			return false
 	var migrated := migrate_save(data)
@@ -858,7 +858,7 @@ func _from_dict_in_place(data: Dictionary) -> bool:
 		var entry: Dictionary = value
 		var raw_type: Variant = entry.get("type", -1)
 		var raw_level: Variant = entry.get("level", 1)
-		if not _is_finite_integer(raw_type) or not _is_finite_integer(raw_level):
+		if not ModuleCatalog.is_finite_integer(raw_type) or not ModuleCatalog.is_finite_integer(raw_level):
 			error = "type ou niveau de module invalide"
 			return false
 		var type_id := int(raw_type)
@@ -874,13 +874,13 @@ func _from_dict_in_place(data: Dictionary) -> bool:
 			return false
 		var raw_cell: Variant = entry.get("cell", [-1, -1])
 		if typeof(raw_cell) != TYPE_ARRAY or (raw_cell as Array).size() < 2 \
-				or not _is_finite_integer((raw_cell as Array)[0]) \
-				or not _is_finite_integer((raw_cell as Array)[1]):
+				or not ModuleCatalog.is_finite_integer((raw_cell as Array)[0]) \
+				or not ModuleCatalog.is_finite_integer((raw_cell as Array)[1]):
 			error = "coordonnées de module invalides"
 			return false
 		var cell_array: Array = raw_cell
 		var raw_rotation: Variant = entry.get("rotation", 0)
-		if not _is_finite_integer(raw_rotation):
+		if not ModuleCatalog.is_finite_integer(raw_rotation):
 			error = "orientation de module invalide"
 			return false
 		var rotation := int(raw_rotation)
@@ -893,7 +893,7 @@ func _from_dict_in_place(data: Dictionary) -> bool:
 			error = "module impossible à reconstruire : type %d niveau %d" % [type_id, level]
 			return false
 		var raw_paid: Variant = entry.get("paidPrice", module.price)
-		if not _is_finite_integer(raw_paid) or int(raw_paid) < 0 \
+		if not ModuleCatalog.is_finite_integer(raw_paid) or int(raw_paid) < 0 \
 				or int(raw_paid) > max_paid_price:
 			error = "prix payé invalide"
 			return false
@@ -1673,7 +1673,7 @@ func _load_progress(data: Dictionary) -> bool:
 		return false
 	containers.clear()
 	for value in raw_containers:
-		if not _is_finite_integer(value):
+		if not ModuleCatalog.is_finite_integer(value):
 			error = "valeur de conteneur invalide"
 			return false
 		var container_value := int(value)
@@ -1717,7 +1717,7 @@ func _add_completed_level_key(raw_key: String) -> void:
 
 func _append_unlocked_module(raw_type: Variant, raw_level: Variant,
 		seen: Dictionary) -> void:
-	if not _is_finite_integer(raw_type) or not _is_finite_integer(raw_level):
+	if not ModuleCatalog.is_finite_integer(raw_type) or not ModuleCatalog.is_finite_integer(raw_level):
 		return
 	var type_id := int(raw_type)
 	var level := int(raw_level)
@@ -1730,13 +1730,6 @@ func _append_unlocked_module(raw_type: Variant, raw_level: Variant,
 		return
 	seen[key] = true
 	unlocked_modules.append([type_id, level])
-
-
-static func _is_finite_integer(value: Variant) -> bool:
-	if typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT:
-		return false
-	var number := float(value)
-	return is_finite(number) and number == floor(number)
 
 
 func _load_daily_challenge(raw: Variant) -> void:

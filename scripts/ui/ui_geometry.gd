@@ -130,3 +130,23 @@ static func known_screens() -> Array:
 		if file.ends_with(".json"):
 			out.append(file.get_basename())
 	return out
+
+
+## Rectangles des nœuds d'un layout de scène, dans le repère du contrôle
+## `layout`. Masque le layout si demandé. Sans nœud, retourne un dictionnaire
+## vide.
+static func layout_rects(layout: Node, hide_layout: bool = true) -> Dictionary:
+	var out: Dictionary = {}
+	if layout == null:
+		return out
+	var origin := Vector2.ZERO
+	if layout is Control:
+		origin = (layout as Control).position
+	for value in layout.get_children():
+		var control := value as Control
+		if control == null:
+			continue
+		out[String(control.name)] = Rect2(control.position + origin, control.size)
+	if hide_layout:
+		layout.visible = false
+	return out

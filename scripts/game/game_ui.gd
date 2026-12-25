@@ -63,13 +63,6 @@ const WIN_PANEL_RECT := Rect2(158, 70, 504, 340)
 ## Bande basse du panneau de Faille : le bouton OK est centré dans le panneau
 ## (`farm_ok_rect`) et la bande commence au-dessus de la consigne.
 const WIN_PANEL_FOOTER_HEIGHT := 110.0
-## Cartes d'amélioration refondues : toute la carte est tactile (302 x 80),
-## empilées dans la colonne de droite du panneau de campagne.
-const WIN_CARD_SIZE := Vector2(302, 80)
-const WIN_CARD_TOP_LEFT := Vector2(478, 218)
-const WIN_CARD_TOP_RIGHT := Vector2(478, 304)
-const WIN_CARD_BUTTON_Y := 0.0
-
 var controller: GameController = null
 ## Taille logique du stage : 820 x 480 au cadrage commun, plus large sur
 ## mobile 20:9 (largeur logique étendue, sans étirement).
@@ -479,16 +472,6 @@ func _draw_end_button(font: Font, label := "", canvas = null) -> void:
 		HORIZONTAL_ALIGNMENT_CENTER, WIN_PANEL_RECT.size.x, 9,
 		Color(0.72, 0.88, 0.94, 0.92))
 
-
-
-func _draw_centered(texture: Texture2D, at: Vector2, rotation: float,
-		scale_value: Vector2, tint: Color) -> void:
-	if texture == null:
-		return
-	var natural := HangarAssets.display_size(texture)
-	draw_set_transform(at, rotation, scale_value)
-	draw_texture_rect(texture, Rect2(-natural / 2.0, natural), false, tint)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 static func reward_card_rect(index: int, count: int) -> Rect2:

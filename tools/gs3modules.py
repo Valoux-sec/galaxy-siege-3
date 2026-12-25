@@ -2,7 +2,6 @@
 
 Source de verite unique pour :
   - tools/compute_module_stats.py  (validation de l'algorithme de croissance)
-  - tools/convert_apk.py           (generation de Data/modules.json)
 
 Les valeurs proviennent de `Player.initModilesTable()`, `ParametersSet` et
 `Module.updateView()` (scripts decompiles de l'APK). Aucun reglage n'est invente.

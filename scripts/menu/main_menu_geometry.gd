@@ -57,7 +57,6 @@ const HIDDEN_ANIMATIONS := [BACKDROP_ANIMATION, TITLE_ANIMATION,
 	MOREGAMES_ANIMATION]
 
 ## Notice temporaire (sauvegarde illisible).
-const NOTICE_POSITION := Vector2(36, 467)
 const NOTICE_WIDTH := 520.0
 const NOTICE_SIZE := 9
 const NOTICE_COLOR := Color(1.0, 0.58, 0.44, 0.95)

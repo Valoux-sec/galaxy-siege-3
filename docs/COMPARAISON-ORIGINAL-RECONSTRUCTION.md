@@ -1035,13 +1035,11 @@ bash tools/verify_all.sh
 - `assets/sprites/newmodelelaserniveau1hd.png` et `assets/sprites/laserniveau2.png` à `laserniveau5.png` : tourelles HD du Laser aux niveaux 1 à 5 ; `assets/sprites/riffle1.png` à `riffle5.png` : tourelles HD du Riffle aux mêmes niveaux. Chaque PNG est livré avec son `.import` et branché dans `HangarAssets` (rendu, boutique, ateliers, icônes et vue en vol). Les deux armes à tir direct ont désormais leur propre art ; les niveaux 6 à 10 gardent leur canon généré. Chacune conserve ses statistiques, sa cadence et ses projectiles propres.
 - `assets/sprites/roquette_niveau1.png` à `roquette_niveau20.png` : 20 roquettes HD distinctes (générateur `tools/build_rocket_launcher_kit.py`), une par niveau, à ogive rouge et paliers orange (1-7), cyan/acier (8-14) puis or/cyan (15-20), avec tuyères, ailerons, canards, boosters, ceintures et noyaux progressifs ; `assets/sprites/roquette_base.png` (niveau 1) et `roquette_base2.png` à `roquette_base20.png` (niveaux 2 à 20) : 20 boîtiers de lancement en berceau blindé à rails (bloc arrière, mâchoires avant, fentes, cellules, pips de palier), canal central sombre visible quand la roquette est partie ; `assets/sprites/roquette_flamme.png` : flamme plasma 512 × 256 des niveaux 2 à 20. Chaque PNG est livré avec son `.import` et branché dans `HangarAssets` (module et projectiles en vol) ; la roquette chargée sur le module est réduite à 30 px de long (30 × 7 à 30 × 10) dans un boîtier de 32 × 30 px (10 px de marge), soit 30/32 de sa longueur, pour rester visible entre les rails sans les dépasser (l'original utilisait 20/24, `Module_rock` 20 px sur `ModuleT_rocket` 24 px) ; `GameView` dessine la flamme derrière la roquette, ancrée sur la tuyère réelle (3 px source depuis le bord gauche recadré). Planches et manifeste : `docs/renders/rockets/` ; documentation : `docs/ROCKET-LAUNCHER-KIT.md`.
 
-### 15.3 Régénérer les CSV
+### 15.3 CSV de comparaison
 
-```bash
-python tools/build_comparison.py
-```
-
-Le script lit `Data/*.json`, les 427 `.as` et `assets/sprites/decompiled` ; il écrit `docs/comparison/*.csv` en UTF-8. Il ne modifie pas le jeu. Les compteurs imprimés permettent de vérifier 427/127/11/20/65/205/146/289.
+Les CSV de `docs/comparison/` restent la trace de l'étude d'origine. Le script
+`tools/build_comparison.py` qui les produisait a été retiré le 25 décembre 2026 :
+il dépendait de `apk-work/` et des sources `.as`, absents du dépôt.
 
 ---
 

@@ -100,35 +100,26 @@ func sync_craft_layout(layout: Node, hide_layout: bool = true) -> void:
 	_base_engineers_position = GEOMETRY.engineers_position()
 	_base_desc_panel_position = GEOMETRY.desc_panel_position()
 	_base_desc_portrait_position = GEOMETRY.desc_portrait_position()
-	if layout != null:
-		var origin := Vector2.ZERO
-		if layout is Control:
-			origin = (layout as Control).position
-		for value in layout.get_children():
-			var control := value as Control
-			if control == null:
-				continue
-			var rect := Rect2(control.position + origin, control.size)
-			var name := String(control.name)
-			match name:
-				"OK": _base_ok_rect = rect
-				"Back": _base_back_rect = rect
-				"PreviewCenter": _base_preview_position = rect.get_center()
-				"Message": _base_message_position = rect.get_center()
-				"Engineers": _base_engineers_position = rect.get_center()
-				"DescPanel": _base_desc_panel_position = rect.get_center()
-				"DescPortrait": _base_desc_portrait_position = rect.get_center()
-				"AddG": _base_add_rects["G"] = rect
-				"AddR": _base_add_rects["R"] = rect
-				"AddB": _base_add_rects["B"] = rect
-				"RemoveG": _base_remove_rects["G"] = rect
-				"RemoveR": _base_remove_rects["R"] = rect
-				"RemoveB": _base_remove_rects["B"] = rect
-				"ShopG": _base_shop_rects["G"] = rect
-				"ShopR": _base_shop_rects["R"] = rect
-				"ShopB": _base_shop_rects["B"] = rect
-		if hide_layout:
-			layout.visible = false
+	var rects := UIGeometry.layout_rects(layout, hide_layout)
+	for node_name in rects:
+		var rect := rects[node_name] as Rect2
+		match str(node_name):
+			"OK": _base_ok_rect = rect
+			"Back": _base_back_rect = rect
+			"PreviewCenter": _base_preview_position = rect.get_center()
+			"Message": _base_message_position = rect.get_center()
+			"Engineers": _base_engineers_position = rect.get_center()
+			"DescPanel": _base_desc_panel_position = rect.get_center()
+			"DescPortrait": _base_desc_portrait_position = rect.get_center()
+			"AddG": _base_add_rects["G"] = rect
+			"AddR": _base_add_rects["R"] = rect
+			"AddB": _base_add_rects["B"] = rect
+			"RemoveG": _base_remove_rects["G"] = rect
+			"RemoveR": _base_remove_rects["R"] = rect
+			"RemoveB": _base_remove_rects["B"] = rect
+			"ShopG": _base_shop_rects["G"] = rect
+			"ShopR": _base_shop_rects["R"] = rect
+			"ShopB": _base_shop_rects["B"] = rect
 	_apply_layout()
 	queue_redraw()
 

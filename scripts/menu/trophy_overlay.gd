@@ -17,6 +17,7 @@ extends Control
 
 const GEOMETRY := preload("res://scripts/menu/trophy_geometry.gd")
 const SKIN := preload("res://scripts/menu/trophy_skin.gd")
+const UIGeometry := preload("res://scripts/ui/ui_geometry.gd")
 const NotifyScript := preload("res://scripts/ui/notify.gd")
 
 signal close_requested
@@ -44,21 +45,13 @@ func sync_trophy_layout(layout: Node, hide_layout: bool = true) -> void:
 	_base_close_rect = GEOMETRY.close_rect()
 	_base_left_rect = GEOMETRY.left_rect()
 	_base_right_rect = GEOMETRY.right_rect()
-	if layout != null:
-		var origin := Vector2.ZERO
-		if layout is Control:
-			origin = (layout as Control).position
-		for value in layout.get_children():
-			var control := value as Control
-			if control == null:
-				continue
-			var rect := Rect2(control.position + origin, control.size)
-			match String(control.name):
-				"CLOSE_RECT": _base_close_rect = rect
-				"LEFT_RECT": _base_left_rect = rect
-				"RIGHT_RECT": _base_right_rect = rect
-		if hide_layout:
-			layout.visible = false
+	var rects := UIGeometry.layout_rects(layout, hide_layout)
+	if rects.has("CLOSE_RECT"):
+		_base_close_rect = rects["CLOSE_RECT"] as Rect2
+	if rects.has("LEFT_RECT"):
+		_base_left_rect = rects["LEFT_RECT"] as Rect2
+	if rects.has("RIGHT_RECT"):
+		_base_right_rect = rects["RIGHT_RECT"] as Rect2
 	_apply_layout()
 	queue_redraw()
 

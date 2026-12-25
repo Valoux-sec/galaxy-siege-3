@@ -231,17 +231,7 @@ func _find_target(module: GameShipModule) -> CombatTarget:
 
 
 func _find_closest(module: GameShipModule) -> CombatTarget:
-	var best: CombatTarget = null
-	var best_distance := module.weapon_range
-	for value in targets:
-		var candidate := value as CombatTarget
-		if candidate == null or not candidate.is_targetable():
-			continue
-		var distance := module.position.distance_to(candidate.position) - candidate.bounds
-		if distance < best_distance:
-			best_distance = distance
-			best = candidate
-	return best
+	return CombatTarget.find_closest(module, targets)
 
 
 func _find_biggest(module: GameShipModule) -> CombatTarget:

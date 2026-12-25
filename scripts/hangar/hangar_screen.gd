@@ -294,8 +294,19 @@ func handle_app_pause() -> void:
 		state.save_to_file(_save_path)
 
 
+func _can_leave() -> bool:
+	return not _render_mode and state != null and not _container_popup_active()
+
+
+func _leave_to(route: String, params: Dictionary) -> void:
+	if not _can_leave():
+		return
+	state.save_to_file(_save_path)
+	Router.goto(route, params)
+
+
 func _on_launch_requested() -> void:
-	if _render_mode or state == null or _container_popup_active():
+	if not _can_leave():
 		return
 	if not state.pending_reward.is_empty():
 		Router.goto("game", {"state": state, "savePath": _save_path})
@@ -318,41 +329,28 @@ func _on_launch_requested() -> void:
 
 
 func _on_map_requested() -> void:
-	if _render_mode or state == null or _container_popup_active():
-		return
-	state.save_to_file(_save_path)
-	Router.goto("map", {"state": state, "savePath": _save_path})
+	_leave_to("map", {"state": state, "savePath": _save_path})
 
 
 func _on_shop_requested() -> void:
-	if _render_mode or state == null or _container_popup_active():
-		return
-	state.save_to_file(_save_path)
-	Router.goto("shop", {"state": state, "savePath": _save_path})
+	_leave_to("shop", {"state": state, "savePath": _save_path})
 
 
 func _on_settings_requested() -> void:
-	if _render_mode or state == null or _container_popup_active():
-		return
-	state.save_to_file(_save_path)
-	Router.goto("settings", {"state": state, "returnRoute": "hangar", "savePath": _save_path})
+	_leave_to("settings", {"state": state, "returnRoute": "hangar", "savePath": _save_path})
 
 
 func _on_craft_requested() -> void:
 	if _render_mode or state == null or _container_popup_active() or not overlay.lab_visible():
 		return
-	state.save_to_file(_save_path)
-	Router.goto("craft", {"state": state, "savePath": _save_path})
+	_leave_to("craft", {"state": state, "savePath": _save_path})
 
 
 func _on_farm_requested() -> void:
 	## La Faille est un sas séparé : le hangar sauvegarde d'abord l'état
 	## courant, puis le portail décide si le vaisseau peut entrer. Aucun niveau
 	## de campagne n'est sélectionné par ce chemin.
-	if _render_mode or state == null or _container_popup_active():
-		return
-	state.save_to_file(_save_path)
-	Router.goto("farm", {"state": state, "savePath": _save_path})
+	_leave_to("farm", {"state": state, "savePath": _save_path})
 
 
 func handle_back() -> bool:
@@ -367,16 +365,20 @@ func handle_back() -> bool:
 	return true
 
 
+func _discard_container_popup() -> void:
+	if _container_popup != null:
+		if is_instance_valid(_container_popup):
+			_container_popup.queue_free()
+		_container_popup = null
+
+
 func set_preview_state(value: ShipState, selected: String = "") -> void:
 	state = value
 	_render_mode = true
 	_configured = true
 	if _glow != null:
 		_glow.call("set_render_mode", true)
-	if _container_popup != null:
-		if is_instance_valid(_container_popup):
-			_container_popup.queue_free()
-		_container_popup = null
+	_discard_container_popup()
 	if overlay != null:
 		overlay.set_state(value, selected)
 		# Aperçu des rendus : flammes figées sur la pose de la frame 0.
@@ -443,10 +445,7 @@ func _sync_container_popup() -> void:
 	## Popup modal des conteneurs : ajouté après le tutoriel pour rester
 	## au-dessus, jamais en mode rendu. Tant qu'il est actif, il bloque les
 	## clics, les raccourcis et le retour vers le menu.
-	if _container_popup != null:
-		if is_instance_valid(_container_popup):
-			_container_popup.queue_free()
-		_container_popup = null
+	_discard_container_popup()
 	if _render_mode or state == null or overlay == null:
 		return
 	if state.containers.is_empty():
@@ -495,10 +494,7 @@ func _on_container_opened(_result: Dictionary) -> void:
 
 
 func _on_container_popup_closed() -> void:
-	if _container_popup != null:
-		if is_instance_valid(_container_popup):
-			_container_popup.queue_free()
-		_container_popup = null
+	_discard_container_popup()
 	if _render_mode or state == null or overlay == null:
 		return
 	if _tutorial_overlay != null and overlay is Control:
@@ -547,7 +543,7 @@ func _on_tutorial_finished() -> void:
 func _on_tutorial_target_clicked(step_id: String) -> void:
 	## Le clic sur la cible surlignée exécute la vraie action du hangar.
 	## L'étape avance d'abord, l'action part au tour suivant.
-	if _render_mode or state == null or overlay == null or _container_popup_active():
+	if not _can_leave() or overlay == null:
 		return
 	match step_id:
 		"hangar_module":

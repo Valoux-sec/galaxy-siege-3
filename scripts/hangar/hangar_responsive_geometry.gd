@@ -161,8 +161,6 @@ func read_layout(layout: Node) -> void:
 
 func apply_stage_layout(value: Vector2) -> void:
 	stage_size = Vector2(maxf(1.0, value.x), maxf(1.0, value.y))
-	if _base == null:
-		_base = current.clone()
 	_apply_stage_layout()
 
 

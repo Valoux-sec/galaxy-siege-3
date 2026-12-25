@@ -123,10 +123,6 @@ static func _draw_text(canvas, font: Font, position: Vector2, text: String,
 	return used
 
 
-static func _baseline(center_y: float, font: Font, size_value: int) -> float:
-	return center_y + float(font.get_ascent(size_value)) * 0.36
-
-
 static func _draw_corner_marks(canvas, rect: Rect2, length: float,
 		color: Color, thickness: float = 2.0) -> void:
 	var w := minf(length, rect.size.x * 0.5)

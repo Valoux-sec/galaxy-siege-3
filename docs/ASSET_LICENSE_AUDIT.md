@@ -2,7 +2,7 @@
 
 Date : 21 décembre 2026. Mise à jour : 22 décembre 2026 (passe propriété),
 23 décembre 2026 (boutons HD originaux), 24 décembre 2026 (modules HD),
-25 décembre 2026 (301 PNG hérités inutilisés supprimés).
+25 décembre 2026 (301 PNG hérités inutilisés supprimés, PNG optimisés sans perte, contenu source VFX Free Pack retiré).
 Synthèse opérationnelle de `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/`,
 `docs/ASSET-INVENTORY.md`, `docs/COMMERCIAL_READINESS.md` et
 `docs/ART-INSPIRATION-APK.md`. **Conclusion principale : aucune version
@@ -17,7 +17,7 @@ comme dérivés.
 ## 1. Inventaire par catégorie
 
 Chiffres du 25 décembre 2026 : `assets/` contient **1 071 fichiers** (hors
-`.import`), soit **231,2 Mio** (242 451 449 octets, voir
+`.import`), soit **163,4 Mio** (171 328 595 octets après optimisation PNG sans perte, voir
 `docs/APP-WEIGHT-REPORT.md`). Par provenance : **477 fichiers originaux ou du
 projet** (dont les 80 PNG HD de modules et les 53 PNG de boutons HD + leur
 manifeste), **73 sous licence établie** (CC0/OFL) et **521 hérités de Galaxy
@@ -33,7 +33,7 @@ Le lot modules du 24 décembre 2026 avait retiré 39 PNG hérités inutilisés (
 | Code, documentation, binaires du projet | Propriétaire du dépôt | **Tous droits réservés** (sauf accord écrit) — voir `LICENSE` | racine, `scripts/`, `docs/`, `tools/`, `scenes/` | Code oui ; docs/tools filtrés selon preset | OK propriété ; commercialisation autorisée par le propriétaire |
 | Créations graphiques originales du projet | IA (Freebuff), `tools/build_original_sprites.py`, `tools/build_original_world_art.py`, `tools/build_background_planets.py`, `tools/build_original_font_atlas.py`, `tools/build_turret_kit.py`, `tools/build_rocket_launcher_kit.py`, `tools/build_module_bases.py`, `tools/build_original_buttons.py`, `tools/build_shield_kits.py`, `tools/build_fuel_kits.py`, `tools/build_riffle_kit.py`, `tools/build_laser_kit.py`, `tools/build_aliengun_kit.py`, art fourni au projet (2-9 décembre 2026) | **Originales / propriété du projet** | Sprites top-level (214 PNG), 80 PNG HD de modules du 24 décembre 2026, `assets/sprites/turrets/` (68 fichiers), 7 planètes `Pic_mapStar`, 6 planètes de fond (3 HD + 3 replis 1x), 12 PNG tuiles/décors d'étoiles (`Tiles_s1..s4`, `Space_StarB_pic`, `Space_StarF_pic`), 53 PNG de boutons HD + `assets/sprites/hd_buttons/manifest.json` (23 décembre 2026), 2 fonds HD WebP, `assets/icons/` (5 fichiers), atlas de police bitmap Days One | Oui | OK ; traçabilité IA/procédurale et preuves du lot « art fourni » dans `docs/art-sources/README.md` (limites : ni cession ni fichier source tiers ; drones HD `grabber2..3` et `grabber_flamme` hors lot, origine à confirmer) ; captures avant/après dans `docs/renders/replacement/` |
 | Audio (65 MP3) | 47 effets Kenney *Sci-Fi Sounds*, 18 musiques de 7 pages OpenGameArt (MintoDog, mrpoly, setaiso, yd, Centurion_of_war, rubberduck), remplacés le 21 décembre 2026 | **CC0 1.0** | `assets/audio/` | Oui | OK, aucune attribution obligatoire ; mapping fichier → source vérifié par corrélation audio dans `docs/art-sources/README.md` |
-| VFX Free Pack et dérivés | CodeManu | **CC0 1.0 Universal** | `third_party/vfx-free-pack/`, `assets/sprites/vfx/` | Dérivés oui ; source exclue | OK, notice conservée |
+| VFX Free Pack et dérivés | CodeManu | **CC0 1.0 Universal** | Notice `VFX Free Pack/README.md`, `assets/sprites/vfx/` | Dérivés oui ; contenu source retiré du dépôt le 25 décembre 2026 (96,6 Mo) | OK, notice conservée |
 | Police **Days One** | Jovanny Lemonad | **SIL Open Font License 1.1** | `assets/fonts/DaysOne-Regular.ttf`, `assets/fonts/OFL-DaysOne.txt`, `licenses/OFL-1.1-DaysOne.txt` | Oui | OK, notice conservée |
 | Atlas de police bitmap (texture 16) | Days One (OFL), généré le 22 décembre 2026 par `tools/build_original_font_atlas.py` (153 glyphes, 1025 × 456) | **SIL Open Font License 1.1** | `assets/sprites/decompiled/DefineSprite_181_Font_clip_title/1.png`, `Data/fonts.json` | Oui | OK : remplace l'ancien atlas Walibi |
 | Police bitmap Walibi 0615 | Extraite de Galaxy Siege 3 | **Tous droits réservés** | Source locale `apk-work/extract/data/fonts/179_Walibi0615.ttf` ; **absente de `assets/`** | Non | **Retiré** le 22 décembre 2026 (`DefineSprite_16` supprimé, `Data/fonts.json` réécrit) |

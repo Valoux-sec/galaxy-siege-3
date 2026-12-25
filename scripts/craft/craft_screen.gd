@@ -40,11 +40,7 @@ var _save_path := SAVE_PATH
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_build()
-	resized.connect(_layout_stage)
-	_layout_stage()
-	_enable_safe_area_poll()
+	_setup_screen()
 	if Engine.is_editor_hint():
 		# Aperçu statique dans l'éditeur : le décor et la couche interactive
 		# restent visibles sans lancer le jeu ni toucher à Audio/Router.
@@ -58,16 +54,8 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var background := ColorRect.new()
-	background.color = Color("#080c14")
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-
-	_stage = Control.new()
-	_stage.custom_minimum_size = Vector2(App.STAGE_SIZE)
-	_stage.size = Vector2(App.STAGE_SIZE)
-	_stage.clip_contents = true
-	add_child(_stage)
+	_create_background(Color("#080c14"))
+	_stage = _create_stage()
 
 	_frame = ColorRect.new()
 	_frame.color = Color("#263042")

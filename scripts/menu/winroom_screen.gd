@@ -31,24 +31,12 @@ var _save_path := SAVE_PATH
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_build()
-	resized.connect(_layout_stage)
-	_layout_stage()
-	_enable_safe_area_poll()
+	_setup_screen()
 
 
 func _build() -> void:
-	var background := ColorRect.new()
-	background.color = Color("#05070c")
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-
-	_stage = Control.new()
-	_stage.custom_minimum_size = Vector2(App.STAGE_SIZE)
-	_stage.size = Vector2(App.STAGE_SIZE)
-	_stage.clip_contents = true
-	add_child(_stage)
+	_create_background(Color("#05070c"))
+	_stage = _create_stage()
 
 	_base_view = BASE_SCENE.new()
 	_base_view.mouse_filter = Control.MOUSE_FILTER_IGNORE

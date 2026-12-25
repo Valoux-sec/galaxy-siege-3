@@ -40,7 +40,6 @@ func _refresh() -> void:
 	if not preview_main_menu:
 		_remove_preview()
 		return
-	_ensure_backdrop()
 	_ensure_preview()
 	if _preview == null:
 		return

@@ -453,39 +453,9 @@ func _localized_reason(result: Dictionary, fallback_key: String) -> String:
 			if not reason.is_empty() and reason != "module introuvable":
 				return _localized_reason_text(reason)
 			return _t("UI_HANGAR_ERR_INVALID_SHIP")
-	match reason:
-		"Module introuvable.", "module introuvable":
-			return _t("UI_HANGAR_ERR_NOT_FOUND")
-		"Ce module est déjà sur le vaisseau.":
-			return _t("UI_HANGAR_ERR_ALREADY_ON_SHIP")
-		"Ce module est déjà au stock.":
-			return _t("UI_HANGAR_ALREADY_IN_STOCK")
-		"Modules identiques.":
-			return _t("UI_HANGAR_ERR_SAME")
-		"Les deux modules sont déjà dans le stock.":
-			return _t("UI_HANGAR_ERR_BOTH_IN_STORE")
-		"Emplacement de module inconnu.":
-			return _t("UI_HANGAR_ERR_INVALID_SLOT")
-		"Vaisseau invalide.", "vaisseau invalide":
-			return _t("UI_HANGAR_ERR_INVALID_SHIP")
-		"Placement impossible.", "placement impossible":
-			return _t("UI_HANGAR_PLACEMENT_IMPOSSIBLE")
-		"Premium non revendable":
-			return DataStore.get_text("UI_SHOP_ERR_PREMIUM")
-		"Module absent de la grille.":
-			return _t("UI_HANGAR_ERR_NOT_ON_GRID")
-		"module impossible":
-			return _t("UI_HANGAR_ERR_MODULE_IMPOSSIBLE")
-		"aucun conteneur":
-			return _t("UI_HANGAR_CONTAINER_EMPTY")
-		"port déjà complet":
-			return _t("UI_HANGAR_PORT_FULL")
-		"aucune amélioration disponible":
-			return _t("UI_HANGAR_NO_UPGRADE")
-		"Niveau maximal atteint.":
-			return _t("UI_HANGAR_ERR_UPGRADE_MAX")
-		"Amélioration impossible.":
-			return _t("UI_HANGAR_UPGRADE_IMPOSSIBLE")
+	var reason_key := _reason_key_for_text(reason)
+	if not reason_key.is_empty():
+		return _t(reason_key)
 	if not reason.is_empty() and DataStore.get_text(reason, "default") != "":
 		return DataStore.get_text(reason, "default")
 	if not reason.is_empty() and code.is_empty() \
@@ -2761,29 +2731,30 @@ func _sync_focus_hover() -> void:
 	_hover_key = ""
 
 
-func _on_focus_entered() -> void:
-	if time_frozen or state == null or _focus_visible:
-		return
+func _refresh_focus_key() -> bool:
+	## Valide la clé de focus courante et rend visible le focus s'il existe
+	## au moins une cible. Retourne faux quand aucune cible n'est disponible.
 	var keys := _focus_keys()
 	if keys.is_empty():
-		return
+		return false
 	if _focus_key.is_empty() or not keys.has(_focus_key):
 		_focus_key = _default_focus_key()
 	_focus_visible = true
 	_sync_focus_hover()
-	queue_redraw()
+	return true
+
+
+func _on_focus_entered() -> void:
+	if time_frozen or state == null or _focus_visible:
+		return
+	if _refresh_focus_key():
+		queue_redraw()
 
 
 func _ensure_focus_visible() -> void:
 	if state == null:
 		return
-	var keys := _focus_keys()
-	if keys.is_empty():
-		return
-	if _focus_key.is_empty() or not keys.has(_focus_key):
-		_focus_key = _default_focus_key()
-	_focus_visible = true
-	_sync_focus_hover()
+	_refresh_focus_key()
 
 
 func _set_focus_key(key: String) -> void:
@@ -3043,6 +3014,12 @@ func _config_display_name(slot: int) -> String:
 	return stored if not stored.is_empty() else _t("UI_CONFIG_DEFAULT_NAME") % (slot + 1)
 
 
+func _set_config_error(message: String) -> void:
+	_configs_status = message
+	_configs_status_error = true
+	Audio.play_sfx(20)
+
+
 func _config_save(slot: int) -> void:
 	if state == null:
 		return
@@ -3056,9 +3033,7 @@ func _config_save(slot: int) -> void:
 		state_changed.emit()
 		Audio.play_sfx(19)
 	else:
-		_configs_status = _t("UI_CONFIG_ERR_INVALID")
-		_configs_status_error = true
-		Audio.play_sfx(20)
+		_set_config_error(_t("UI_CONFIG_ERR_INVALID"))
 	queue_redraw()
 
 
@@ -3066,9 +3041,7 @@ func _config_load(slot: int) -> void:
 	if state == null:
 		return
 	if SHIP_CONFIGS.is_empty_slot(state, slot):
-		_configs_status = _t("UI_CONFIG_ERR_EMPTY")
-		_configs_status_error = true
-		Audio.play_sfx(20)
+		_set_config_error(_t("UI_CONFIG_ERR_EMPTY"))
 		queue_redraw()
 		return
 	var result := SHIP_CONFIGS.apply_slot(state, slot)
@@ -3085,14 +3058,12 @@ func _config_load(slot: int) -> void:
 		Audio.play_sfx(19)
 	else:
 		var code := str(result.get("code", ""))
+		var message := _t("UI_CONFIG_ERR_INVALID")
 		if code == "empty_slot":
-			_configs_status = _t("UI_CONFIG_ERR_EMPTY")
+			message = _t("UI_CONFIG_ERR_EMPTY")
 		elif code == "missing_module":
-			_configs_status = _t("UI_CONFIG_ERR_MISSING")
-		else:
-			_configs_status = _t("UI_CONFIG_ERR_INVALID")
-		_configs_status_error = true
-		Audio.play_sfx(20)
+			message = _t("UI_CONFIG_ERR_MISSING")
+		_set_config_error(message)
 	queue_redraw()
 
 
@@ -3144,6 +3115,19 @@ func _handle_back_input() -> void:
 	queue_redraw()
 
 
+func _key_cell_step(keycode: int) -> Vector2i:
+	match keycode:
+		KEY_LEFT:
+			return Vector2i(-1, 0)
+		KEY_RIGHT:
+			return Vector2i(1, 0)
+		KEY_UP:
+			return Vector2i(0, -1)
+		KEY_DOWN:
+			return Vector2i(0, 1)
+	return Vector2i.ZERO
+
+
 func _handle_key(event: InputEventKey) -> bool:
 	if not event.pressed:
 		return false
@@ -3154,30 +3138,17 @@ func _handle_key(event: InputEventKey) -> bool:
 	if event.echo:
 		if _key_move_id.is_empty():
 			return false
-		match event.keycode:
-			KEY_LEFT:
-				_move_key_cell(Vector2i(-1, 0))
-				return true
-			KEY_RIGHT:
-				_move_key_cell(Vector2i(1, 0))
-				return true
-			KEY_UP:
-				_move_key_cell(Vector2i(0, -1))
-				return true
-			KEY_DOWN:
-				_move_key_cell(Vector2i(0, 1))
-				return true
-		return false
+		var echo_step := _key_cell_step(event.keycode)
+		if echo_step == Vector2i.ZERO:
+			return false
+		_move_key_cell(echo_step)
+		return true
 	if not _key_move_id.is_empty():
+		var move_step := _key_cell_step(event.keycode)
+		if move_step != Vector2i.ZERO:
+			_move_key_cell(move_step)
+			return true
 		match event.keycode:
-			KEY_LEFT:
-				_move_key_cell(Vector2i(-1, 0))
-			KEY_RIGHT:
-				_move_key_cell(Vector2i(1, 0))
-			KEY_UP:
-				_move_key_cell(Vector2i(0, -1))
-			KEY_DOWN:
-				_move_key_cell(Vector2i(0, 1))
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 				_confirm_key_move()
 			KEY_ESCAPE:

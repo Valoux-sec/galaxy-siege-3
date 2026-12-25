@@ -323,9 +323,9 @@ ajouté dans cette passe ; une vérification sur appareil réel avec encoche res
   sont plus suivis par Git (copies locales), 37 sprites top-level non
   référencés et 293 PNG décompilés jamais chargés sont supprimés, l'atlas de
   police bitmap est régénéré depuis Days One (OFL) et `check_export_hygiene.py`
-  classe la provenance (298 originaux, 73 sous licence, 822 hérités GS3 après
-  les lots tuiles/décors du 22 décembre 2026 et boutons HD du 23 décembre 2026) ;
-  il reste 822 fichiers hérités dans `assets/` ; les 13 JSON `Data/` sont
+  classe la provenance (477 originaux, 73 sous licence, 521 hérités GS3 au
+  25 décembre 2026 après les lots tuiles/décors, boutons HD, modules HD et le
+  nettoyage de 301 PNG) ; il reste 521 fichiers hérités dans `assets/` ; les 13 JSON `Data/` sont
   reformulés dans le schéma projet
   (0 dérivé listé) : aucune version distribuable 100 % propre n'est prête, et l'historique Git
   conserve les ressources (réécriture ou nouveau dépôt nécessaires). Voir

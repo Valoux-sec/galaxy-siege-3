@@ -11,14 +11,15 @@
 - **Conditions** : usage personnel et commercial, modification et
   redistribution autorisés ; aucun crédit obligatoire. Crédit apprécié :
   « VFX by CodeManu (CC0 1.0) ».
-- **Contenu** : 22 effets, versions 30 fps et 60 fps, PNG (frames et
-  spritesheets), GIF et projets SpriteMancer `.smp`.
 
-Cinq effets sont convertis en feuilles pour le jeu dans
+Le contenu source du pack (22 effets, versions 30 fps et 60 fps, PNG, GIF et
+projets SpriteMancer `.smp`, 96,6 Mo) a été retiré du dépôt le 25 décembre
+2026 pour réduire sa taille. Ce README de provenance et de licence est
+conservé.
+
+Cinq effets convertis restent embarqués sous forme de feuilles dérivées dans
 [`../assets/sprites/vfx/`](../assets/sprites/vfx/) : `Effect_SmallHit`,
 `Effect_BigHit`, `Effect_Impact`, `Effect_Explosion` et `Effect_Explosion2`.
-Le dossier `VFX Free Pack/*` est exclu des presets release ; les feuilles
-dérivées sont embarquées dans les builds.
 
 Voir [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) pour l'ensemble
 des notices du dépôt.

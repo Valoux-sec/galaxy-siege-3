@@ -70,6 +70,10 @@ const ASTEROID_SHAPES := [
 	[0.95, 1.08, 0.84, 1.0, 0.9, 1.04, 0.86, 0.94],
 	[1.0, 0.84, 0.98, 1.06, 0.88, 0.92, 1.1, 0.86],
 ]
+const ASTEROID_FILL := Color(0.24, 0.21, 0.24, 0.97)
+const ASTEROID_FACET := Color(0.38, 0.32, 0.31, 0.92)
+const ASTEROID_OUTLINE := Color(0.88, 0.76, 0.64, 0.88)
+const ASTEROID_CRATER := Color(0.17, 0.15, 0.18, 0.85)
 
 var controller: GameController = null
 var show_debug := false
@@ -95,6 +99,9 @@ var _terrain_frames_cache: Dictionary = {}
 ## Cache partagé entre les vues : le même atlas de secteur (2010 x 469)
 ## coûtait 365 ms de conversion par pixel à chaque nouvelle partie.
 static var _terrain_variation_cache: Dictionary = {}
+## Angles de base des sommets d'astéroïdes, calculés une fois par nombre de
+## sommets (tous les contours ont 8 sommets).
+static var _asteroid_angle_cache: Dictionary = {}
 ## Cache LRU des nébuleuses retraitées (2048 px + mipmaps) : deux entrées
 ## gardent la principale et l'accent d'un secteur, toujours demandés ensemble
 ## par `_ensure_space_texture()`, sans recalculer 35 ms à chaque lancement.
@@ -1003,15 +1010,41 @@ static func environment_streak_count(quality: String) -> int:
 	return 12
 
 
+static func _asteroid_angle_offsets(count: int) -> PackedFloat64Array:
+	if _asteroid_angle_cache.has(count):
+		var cached: PackedFloat64Array = _asteroid_angle_cache[count]
+		return cached
+	var offsets := PackedFloat64Array()
+	offsets.resize(count)
+	for index in range(count):
+		offsets[index] = TAU * float(index) / float(count)
+	_asteroid_angle_cache[count] = offsets
+	return offsets
+
+
 static func _asteroid_polygon(center: Vector2, radius: float, rotation: float,
 		shape_index: int) -> PackedVector2Array:
 	var shape: Array = ASTEROID_SHAPES[absi(shape_index) % ASTEROID_SHAPES.size()]
+	var offsets := _asteroid_angle_offsets(shape.size())
 	var points := PackedVector2Array()
-	for index in range(shape.size()):
-		var angle := TAU * float(index) / float(shape.size()) + rotation
-		points.append(center + Vector2(cos(angle), sin(angle)) * radius
-			* float(shape[index]))
+	points.resize(offsets.size())
+	for index in range(offsets.size()):
+		var angle := offsets[index] + rotation
+		points[index] = center + Vector2(cos(angle), sin(angle)) * radius \
+			* float(shape[index])
 	return points
+
+
+static func _closed_polyline(points: PackedVector2Array) -> PackedVector2Array:
+	## Même contour fermé que `points.duplicate()` + `append(points[0])`, en une
+	## seule allocation de capacité exacte.
+	var count := points.size()
+	var outline := PackedVector2Array()
+	outline.resize(count + 1)
+	for index in range(count):
+		outline[index] = points[index]
+	outline[count] = points[0]
+	return outline
 
 
 func _draw_environment() -> void:
@@ -1090,20 +1123,18 @@ func _draw_asteroids(env: LevelEnvironment, detail: int) -> void:
 		var rotation := float(rock["rotation"])
 		var shape_index := int(rock["shape"])
 		var points := _asteroid_polygon(screen, radius, rotation, shape_index)
-		draw_colored_polygon(points, Color(0.24, 0.21, 0.24, 0.97))
+		draw_colored_polygon(points, ASTEROID_FILL)
 		if detail >= 1:
 			var facet := _asteroid_polygon(screen
 				+ Vector2(-radius * 0.18, -radius * 0.14), radius * 0.52,
 				rotation + 0.5, shape_index + 2)
-			draw_colored_polygon(facet, Color(0.38, 0.32, 0.31, 0.92))
-		var outline := points.duplicate()
-		outline.append(points[0])
-		draw_polyline(outline, Color(0.88, 0.76, 0.64, 0.88), 1.6, true)
+			draw_colored_polygon(facet, ASTEROID_FACET)
+		draw_polyline(_closed_polyline(points), ASTEROID_OUTLINE, 1.6, true)
 		if detail >= 2:
 			var crater := _asteroid_polygon(screen
 				+ Vector2(radius * 0.28, radius * 0.18), radius * 0.16, rotation,
 				shape_index)
-			draw_colored_polygon(crater, Color(0.17, 0.15, 0.18, 0.85))
+			draw_colored_polygon(crater, ASTEROID_CRATER)
 
 
 func _draw_turbulence(env: LevelEnvironment, detail: int) -> void:

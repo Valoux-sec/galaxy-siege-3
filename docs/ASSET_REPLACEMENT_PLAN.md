@@ -47,7 +47,7 @@ Objectif : remplacer les ressources héritées de `assets/` (sprites, police bit
 | Police bitmap Walibi | 0 (remplacée par l'atlas Days One) | — | Fait le 22 décembre 2026 |
 | Données `Data/` dérivées | 0 (13 JSON reformulés le 22 décembre 2026) | — | Fait |
 
-Total non conforme : **521 PNG hérités** (sur 1 071 fichiers dans `assets/`, 231,2 Mio / 242 451 449 octets : 477 originaux, 73 sous licence établie, 521 fichiers hérités). Les 13 JSON `Data/` ne sont plus un blocage. L'art fourni et les kits projet, déjà conformes, restent comptés dans le volume total mais ne demandent aucune action. Le nettoyage du 25 décembre 2026 a supprimé 301 PNG hérités inutilisés (161 dossiers `decompiled/`, 822 → 521).
+Total non conforme : **521 PNG hérités** (sur 1 071 fichiers dans `assets/`, 163,4 Mio / 171 328 595 octets (après optimisation PNG sans perte) : 477 originaux, 73 sous licence établie, 521 fichiers hérités). Les 13 JSON `Data/` ne sont plus un blocage. L'art fourni et les kits projet, déjà conformes, restent comptés dans le volume total mais ne demandent aucune action. Le nettoyage du 25 décembre 2026 a supprimé 301 PNG hérités inutilisés (161 dossiers `decompiled/`, 822 → 521).
 
 ## 2. Stratégie de remplacement par catégorie
 
@@ -183,8 +183,9 @@ noms de classes AS3, anciens noms d'objets dans `attrs.name`/`effectName`). Les
 valeurs de jeu, les 146 chaînes EN/RU de `Data/texts.json` et les chemins
 d'assets existants sont conservés ; les noms de dossiers d'assets restent ceux
 de `assets/` tant que les images ne sont pas remplacées. `LEGACY_DATA` dans
-`tools/check_export_hygiene.py` est vide (**0 fichier `Data/` dérivé**) et
-`tools/convert_apk.py` refuse de réécrire `Data/`. `Data/fonts.json` reste le
+`tools/check_export_hygiene.py` est vide (**0 fichier `Data/` dérivé**).
+L'ancien convertisseur `tools/convert_apk.py` a été retiré le 25 décembre 2026.
+`Data/fonts.json` reste le
 fichier Days One (OFL 1.1) déjà réécrit ; les 4 ajouts Reborn (`texts_fr.json`,
 `ui_texts.json`, `ux_texts.json`, `render_screens.json`) restent hors liste.
 

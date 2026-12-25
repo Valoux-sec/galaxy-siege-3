@@ -123,7 +123,8 @@ Les IDs 39 et 62 restent les deux seuls non joués.
 ## 5. Provenance et licences
 
 - **VFX Free Pack** : 22 effets de CodeManu, sous **CC0 1.0 Universal** ;
-  dossier source `VFX Free Pack/` et cinq feuilles dérivées
+  contenu source (96,6 Mo) retiré du dépôt le 25 décembre 2026, notice
+  `VFX Free Pack/README.md` conservée, et cinq feuilles dérivées
   `assets/sprites/vfx/` (`Effect_SmallHit`, `Effect_BigHit`, `Effect_Impact`,
   `Effect_Explosion`, `Effect_Explosion2`). Aucun crédit obligatoire ; crédit
   apprécié « VFX by CodeManu (CC0 1.0) ».

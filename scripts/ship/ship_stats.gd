@@ -500,8 +500,3 @@ static func active_for_module(stats: Dictionary, module_id: String) -> Array:
 	return result
 
 
-static func synergy_bonus_for(stats: Dictionary, module_id: String) -> Dictionary:
-	var bonuses: Dictionary = stats.get("bonuses", {})
-	return bonuses.get(module_id, {"damage": 1.0, "delay": 1.0, "range": 1.0, "hp": 1.0})
-
-

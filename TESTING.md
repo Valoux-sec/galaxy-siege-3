@@ -10,7 +10,7 @@ les anciens profils, les 60 cabines, les montages et les points de tir
 des armes générées ainsi que les 365 variantes de niveau du catalogue.
 
 ```sh
-godot --headless --path . res://tools/verify_reborn.tscn -- --verify-data
+godot --headless --path . -- --verify-data
 godot --path . -- --render-screens=build/preview-fr --capture-language=fr
 ```
 

@@ -20,9 +20,10 @@ tools/godot/Godot_v4.7.2-stable_win64_console.exe --headless --path . -- --verif
 bash tools/verify_all.sh
 ```
 
-`tools/convert_apk.py` et `tools/build_generator_assets.py` sont archivés comme
-outils d'étude : `convert_apk.py` refuse de réécrire `Data/` dès que le schéma
-projet (`reborn.data-manifest/1`) est en place.
+L'ancien convertisseur `tools/convert_apk.py` et l'extracteur
+`tools/build_generator_assets.py` ont été retirés le 25 décembre 2026 : ils
+dépendaient de `apk-work/` et ne servent plus au projet. Les données
+reformulées de `Data/` sont la seule source.
 
 `Data/manifest.json` contient le schéma du projet, les compteurs et les
 empreintes SHA-256 des sorties. Le script n'écrit aucune date : deux exécutions

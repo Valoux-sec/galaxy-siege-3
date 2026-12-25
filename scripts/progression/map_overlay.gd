@@ -33,15 +33,8 @@ static func cancel_rect() -> Rect2:
 static func info_rect() -> Rect2:
 	return _info_rect
 
-## Constantes de comportement (deplacement, clic) : elles restent ici parce
-## qu elles gouvernent l entree, pas le dessin.
-const CLICK_THRESHOLD := GEOMETRY.CLICK_THRESHOLD
-## Rayon nominal d'une planète, aussi utilisé par la détection de clic.
-const NODE_RADIUS := GEOMETRY.NODE_RADIUS
-const PAN_FRICTION := GEOMETRY.PAN_FRICTION
-const PAN_MIN_SPEED := GEOMETRY.PAN_MIN_SPEED
-const PAN_MAX_SPEED := GEOMETRY.PAN_MAX_SPEED
-const PAN_VERTICAL := GEOMETRY.PAN_VERTICAL
+## Constantes de comportement (déplacement, clic) : elles restent lues depuis
+## la géométrie, source unique.
 const GRID_PARALLAX_DIVISOR := GEOMETRY.GRID_PARALLAX_DIVISOR
 const MAP_WIDTH := GEOMETRY.MAP_WIDTH
 const SCREEN_CENTER_X := GEOMETRY.SCREEN_CENTER_X
@@ -277,9 +270,9 @@ func _process(delta: float) -> void:
 	var dirty := false
 	if not _panning:
 		var before := _scroll_position()
-		if _pan_velocity.length() > PAN_MIN_SPEED:
+		if _pan_velocity.length() > GEOMETRY.PAN_MIN_SPEED:
 			view_offset += _pan_velocity * delta
-			_pan_velocity *= exp(-PAN_FRICTION * delta)
+			_pan_velocity *= exp(-GEOMETRY.PAN_FRICTION * delta)
 			_clamp_view()
 			dirty = true
 		else:
@@ -302,7 +295,7 @@ func _maybe_start_pan(position: Vector2) -> void:
 	## la sélection se fait au relâchement, donc rien n'est confirmé.
 	if _panning or _press_key != "node":
 		return
-	if position.distance_to(_press_position) <= CLICK_THRESHOLD:
+	if position.distance_to(_press_position) <= GEOMETRY.CLICK_THRESHOLD:
 		return
 	_press_key = ""
 	_panning = true
@@ -320,8 +313,8 @@ func _pan_step(position: Vector2) -> void:
 	var elapsed := maxf(0.008, now - _last_motion)
 	var measured := step / elapsed
 	_pan_velocity = Vector2(
-		clampf(lerpf(_pan_velocity.x, measured.x, 0.5), -PAN_MAX_SPEED, PAN_MAX_SPEED),
-		clampf(lerpf(_pan_velocity.y, measured.y, 0.5), -PAN_MAX_SPEED, PAN_MAX_SPEED))
+		clampf(lerpf(_pan_velocity.x, measured.x, 0.5), -GEOMETRY.PAN_MAX_SPEED, GEOMETRY.PAN_MAX_SPEED),
+		clampf(lerpf(_pan_velocity.y, measured.y, 0.5), -GEOMETRY.PAN_MAX_SPEED, GEOMETRY.PAN_MAX_SPEED))
 	_last_motion = now
 	var before := _scroll_position()
 	view_offset += step
@@ -356,7 +349,7 @@ func _clamp_view() -> void:
 	var min_x := -MAP_WIDTH
 	var max_x := SCREEN_CENTER_X
 	view_offset.x = clampf(view_offset.x, min_x, max_x)
-	view_offset.y = clampf(view_offset.y, -PAN_VERTICAL, PAN_VERTICAL)
+	view_offset.y = clampf(view_offset.y, -GEOMETRY.PAN_VERTICAL, GEOMETRY.PAN_VERTICAL)
 
 
 # --- Dessin -----------------------------------------------------------------
@@ -608,7 +601,7 @@ func _end_press(position: Vector2) -> void:
 			if cancel_rect().has_point(position):
 				_cancel()
 		"node":
-			if position.distance_to(_press_position) <= CLICK_THRESHOLD:
+			if position.distance_to(_press_position) <= GEOMETRY.CLICK_THRESHOLD:
 				var node := _node_at_point(position)
 				if not node.is_empty():
 					_select(node)
@@ -621,7 +614,7 @@ func _node_at_point(position: Vector2) -> Dictionary:
 	for value in model.get("nodes", []):
 		var node: Dictionary = value
 		var center := Vector2(float(node["x"]), float(node["y"])) + view_offset + center_offset
-		var radius := maxf(18.0, NODE_RADIUS * float(node["planetScale"]))
+		var radius := maxf(18.0, GEOMETRY.NODE_RADIUS * float(node["planetScale"]))
 		var distance := position.distance_to(center)
 		if distance <= radius and distance < best_distance:
 			best = node

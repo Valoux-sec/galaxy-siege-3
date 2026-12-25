@@ -1,6 +1,6 @@
 # Galaxy Siege: Reborn — notices tierces et provenance des assets
 
-Mise à jour : 23 décembre 2026.
+Mise à jour : 25 décembre 2026.
 
 Ce dépôt contient deux familles d'assets très différentes :
 
@@ -25,10 +25,10 @@ réécrit ou recréé avant publication.
 
 | Élément | Auteur / origine | Licence | Emplacement |
 | --- | --- | --- | --- |
-| VFX Free Pack (22 effets) | CodeManu (créé avec SpriteMancer) | **CC0 1.0 Universal** (domaine public) | `VFX Free Pack/` |
+| VFX Free Pack (22 effets) | CodeManu (créé avec SpriteMancer) | **CC0 1.0 Universal** (domaine public) | Notice `VFX Free Pack/README.md` ; contenu source retiré du dépôt le 25 décembre 2026 (96,6 Mo) |
 | Feuilles VFX dérivées | Conversions de 5 effets du VFX Free Pack | **CC0 1.0 Universal** | `assets/sprites/vfx/` |
 | Audio (65 MP3) | 47 effets : Kenney *Sci-Fi Sounds* ; 18 musiques : 7 pages OpenGameArt (MintoDog, mrpoly, setaiso, yd, Centurion_of_war, rubberduck) ; remplacés le 21 décembre 2026 | **CC0 1.0 Universal** | `assets/audio/` |
-| Galaxy Siege 3 (APK 1.1.0) | MyPlayYard, package `com.myplayyard.gs3` | **Tous droits réservés**, aucune licence accordée | Restes dans `assets/sprites/decompiled/` (463 PNG) et `assets/sprites/hd/` (359 PNG) ; les 53 PNG et le manifeste de `assets/sprites/hd_buttons/` sont des créations originales depuis le 23 décembre 2026 (`tools/build_original_buttons.py`) ; les 13 JSON `Data/` ont été reformulés le 22 décembre 2026 (`reborn.*`, 0 dérivé listé) ; `galaxy-siege-3.apk` et `apk-work/` en copie locale non suivie |
+| Galaxy Siege 3 (APK 1.1.0) | MyPlayYard, package `com.myplayyard.gs3` | **Tous droits réservés**, aucune licence accordée | Restes dans `assets/sprites/decompiled/` (162 PNG) et `assets/sprites/hd/` (359 PNG) ; les 53 PNG et le manifeste de `assets/sprites/hd_buttons/` sont des créations originales depuis le 23 décembre 2026 (`tools/build_original_buttons.py`) ; les 13 JSON `Data/` ont été reformulés le 22 décembre 2026 (`reborn.*`, 0 dérivé listé) ; `galaxy-siege-3.apk` et `apk-work/` en copie locale non suivie |
 | Galaxy Siege 2 (APK 1.2.25) | MyPlayYard, package `air.air.galaxysiege2.myplayyard.com` | **Tous droits réservés**, aucune licence accordée | `apk2-work/` en copie locale non suivie, `docs/GALAXY-SIEGE-2.md` |
 | Space Arena 3.35.0 | HeroCraft, package `com.herocraft.game.free.spaceshipbattles` | **Tous droits réservés**, aucune licence accordée | `space-arena-assets/` en copie locale non suivie |
 | Planètes de carte et de fiche (`Pic_mapStar`) | Images originales générées par IA (Freebuff) le 19 décembre 2026 | **Originales**, aucune licence tierce | `assets/sprites/hd/DefineSprite_568_Pic_mapStar/1..7.png`, sources `docs/art-sources/p1..p7.jpg` |
@@ -54,8 +54,11 @@ réécrit ou recréé avant publication.
 - **Conditions** : usage personnel et commercial autorisé, modification et
   redistribution autorisées, aucun crédit obligatoire. Crédit apprécié :
   « VFX by CodeManu (CC0 1.0) ».
-- **Contenu présent** : 22 effets, versions 30 fps et 60 fps, images PNG
-  (frames et spritesheets), GIF et projets SpriteMancer `.smp`.
+- **Contenu source** : 22 effets, versions 30 fps et 60 fps, images PNG
+  (frames et spritesheets), GIF et projets SpriteMancer `.smp`. Ce contenu
+  (96,6 Mo) a été retiré du dépôt le 25 décembre 2026 pour réduire sa taille ;
+  seul ce README de provenance et de licence subsiste dans
+  `VFX Free Pack/`.
 - **Utilisation dans le jeu** : cinq effets sont convertis en feuilles dans
   `assets/sprites/vfx/` :
   - `small_hit.png` ← `Effect_SmallHit` (28 frames) ;
@@ -63,8 +66,9 @@ réécrit ou recréé avant publication.
   - `effect_impact.png` ← `Effect_Impact` (60 frames) ;
   - `explosion_1.png` ← `Effect_Explosion` (52 frames) ;
   - `explosion_2.png` ← `Effect_Explosion2` (52 frames).
-- **Exports** : le dossier source `VFX Free Pack/*` est exclu des presets
-  release Windows et Android (`export_presets.cfg`). Les feuilles dérivées
+- **Exports** : le dossier source n'est plus présent dans le dépôt (seul
+  son README reste, exclu des presets release Windows et Android par
+  `VFX Free Pack/*` dans `export_presets.cfg`). Les feuilles dérivées
   `assets/sprites/vfx/*` sont embarquées dans les builds.
 - **Notice locale** : [`VFX Free Pack/README.md`](VFX%20Free%20Pack/README.md)
   et [`assets/sprites/vfx/README.md`](assets/sprites/vfx/README.md).
@@ -169,8 +173,9 @@ n'est obligatoire (CC0) ; crédit apprécié aux auteurs et à Kenney.
   `Space_p1..p3` sont remplacés par des créations originales (15 PNG) et les
   3 planètes HD déjà IA sont reclassées. Le 23 décembre 2026, les 53 PNG de
   boutons HD et leur `manifest.json` sont remplacés par des créations
-  originales (`tools/build_original_buttons.py`) : il reste **822 fichiers
-  hérités** dans `assets/` (463 PNG décompilés, 359 PNG HD) ; les 13 fichiers
+  originales (`tools/build_original_buttons.py`) ; 301 PNG décompilés inutilisés
+  sont supprimés le 25 décembre 2026 : il reste **521 fichiers
+  hérités** dans `assets/` (162 PNG décompilés, 359 PNG HD) ; les 13 fichiers
   `Data/` sont reformulés depuis le 22 décembre 2026 (0 dérivé listé). Voir
   `docs/COMMERCIAL_READINESS.md`, `docs/renders/replacement/` et
   `docs/renders/replacement-boutons-hd/`.
@@ -249,7 +254,7 @@ copies locales et ils ne sont plus suivis par Git (FFDec et JADX depuis le
    commerciaux : un simple commit de suppression ne les retire ni de
    l'historique ni des anciens objets distants. Le script
    `python tools/prepare_clean_repo.py` crée un instantané propre dans
-   `build/clean-repo` (un commit, sans dépôt distant) sans les 822 fichiers
+   `build/clean-repo` (un commit, sans dépôt distant) sans les 521 fichiers
    graphiques hérités, les dossiers d'étude, l'ancien prototype web, les
    captures du jeu original, le pack source `VFX Free Pack/` (feuilles CC0
    dérivées, licences et notices conservées), `.agents/`, `skills-lock.json` et
