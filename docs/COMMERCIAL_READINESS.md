@@ -1,6 +1,7 @@
 # Galaxy Siege: Reborn — État de préparation commerciale
 
-Date : 22 décembre 2026. Mise à jour : 23 décembre 2026 (lot boutons HD).
+Date : 22 décembre 2026. Mise à jour : 23 décembre 2026 (lot boutons HD),
+24 décembre 2026 (modules HD), 25 décembre 2026 (nettoyage de 301 PNG hérités inutilisés).
 Document de synthèse après la passe « propriété ».
 Il complète `ASSET_LICENSE_AUDIT.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE` et
 `docs/ASSET_REPLACEMENT_PLAN.md`. Il ne constitue pas un avis juridique.
@@ -9,8 +10,8 @@ Il complète `ASSET_LICENSE_AUDIT.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE` et
 
 **Le jeu n'est pas encore distributable commercialement en l'état.** Le jeu
 fonctionne et une grande partie des ressources appartient désormais au projet
-ou est sous licence compatible avec la vente, mais **822 fichiers graphiques
-(822 PNG)** restent hérités de Galaxy Siege 3 (MyPlayYard),
+ou est sous licence compatible avec la vente, mais **521 fichiers graphiques
+(521 PNG)** restent hérités de Galaxy Siege 3 (MyPlayYard),
 l'historique Git public les contient, et le nom « Galaxy Siege: Reborn » reprend la marque
 « Galaxy Siege » de MyPlayYard (conservé à la demande du propriétaire).
 Tant que les points du § 3 ne sont pas réglés, limiter les builds à un usage
@@ -18,14 +19,14 @@ privé et ne rien publier sur un store.
 
 ## 2. Ce qui est acquis (propriété du projet ou licence commerciale)
 
-Chiffres du 23 décembre 2026 (`python tools/check_export_hygiene.py`,
-`docs/APP-WEIGHT-REPORT.md`) : `assets/` = **1 193 fichiers**, **185,4 Mio**
-(194 425 878 octets), hors `.import`.
+Chiffres du 25 décembre 2026 (`python tools/check_export_hygiene.py`,
+`docs/APP-WEIGHT-REPORT.md`) : `assets/` = **1 071 fichiers**, **231,2 Mio**
+(242 451 449 octets), hors `.import`.
 
 | Ensemble | Fichiers | Statut |
 | --- | ---: | --- |
 | Code, scènes, scripts, outils, documentation | — | **Propriété du projet**, tous droits réservés (`LICENSE`) |
-| Sprites top-level (`assets/sprites/*.png`) | 141 | **Originaux** ou art fourni au projet (36 remplacés en Phase 2, kits, châssis, boucliers, réservoirs, pince, aimants, coque alien, module détruit, cabine) |
+| Sprites top-level (`assets/sprites/*.png`) | 214 | **Originaux** ou art fourni au projet (36 remplacés en Phase 2, kits, châssis, boucliers, réservoirs, pince, aimants, coque alien, module détruit, cabine) |
 | Kit de tourelles 60/61/62 | 68 fichiers dans `assets/sprites/turrets/` (67 PNG + `manifest.json`) | **Original** (`tools/build_turret_kit.py` + sources IA) |
 | Planètes de carte et de fiche | 7 | **Originales** (IA, `docs/art-sources/p1..p7.jpg`) |
 | Planètes de fond | 6 (3 HD + 3 replis 1x) | **Originales** (IA `docs/art-sources/space_p1..p3.jpg` ; replis Lanczos) |
@@ -36,9 +37,9 @@ Chiffres du 23 décembre 2026 (`python tools/check_export_hygiene.py`,
 | Police Days One + atlas bitmap (texture 16) | 1 + 1 + notices | **OFL 1.1** : `assets/fonts/DaysOne-Regular.ttf`, atlas 153 glyphes généré par `tools/build_original_font_atlas.py` |
 | Audio | 65 MP3 | **CC0 1.0** : 47 effets Kenney *Sci-Fi Sounds*, 18 musiques de 7 pages OpenGameArt ; mapping dans `docs/art-sources/README.md` |
 | VFX Free Pack et 5 feuilles dérivées | 6 | **CC0 1.0** (CodeManu) |
-| Total sans héritage | 298 originaux + 73 sous licence | **371 fichiers sur 1 193** |
+| Total sans héritage | 477 originaux + 73 sous licence | **550 fichiers sur 1 071** |
 
-Nettoyage de cette passe : 37 sprites top-level non référencés et 210 dossiers
+Nettoyage du 22 décembre 2026 : 37 sprites top-level non référencés et 210 dossiers
 `decompiled/` jamais chargés (293 PNG) supprimés, soit **656 fichiers**
 (8 828 653 octets) ; ancien atlas de police Walibi et `DefineSprite_16`
 retirés ; dossiers d'étude `apk-work/`, `apk2-work/`, `space-arena-assets/`,
@@ -48,32 +49,45 @@ le 23 décembre 2026). Métadonnées `project.godot` et
 `export_presets.cfg` mises à jour : description sans revendication de
 franchise, copyright propriétaire, `company_name` vide.
 
+Nettoyage du 25 décembre 2026 : 301 PNG hérités inutilisés de
+`assets/sprites/decompiled/` supprimés (161 dossiers vidés ;
+`DefineSprite_392_Lair_shield` et `_394_Lair_shoot` remis pour
+`--verify-enemies`), soit 822 → 521 PNG hérités. Le lot du 24 décembre 2026 a
+ajouté 80 PNG HD de modules originaux et retiré 39 PNG hérités inutilisés.
+
 ## 3. Blocages avant toute vente
 
-### 3.1 Ressources graphiques héritées — 822 fichiers (bloquant juridique)
+### 3.1 Ressources graphiques héritées — 521 fichiers (bloquant juridique)
 
 | Dossier | Fichiers hérités | Dont | Usage |
 | --- | ---: | --- | --- |
-| `assets/sprites/decompiled/` | 463 PNG | 419 chargés par `Data/textures.json` / `generator_parts.json` / littéraux, 44 dans dossiers conservés ; + 10 originaux (atlas Days One, 4 tuiles, 2 étoiles, 3 replis 1x des planètes) | Tuiles, aliens, boss, effets, panneaux, modules, étoiles |
-| `assets/sprites/hd/` | 359 PNG | + 16 originaux (4 tuiles, 2 étoiles, 3 planètes de fond, 7 `Pic_mapStar`), 2 fonds WebP IA et 2 manifestes | Scènes, menus, terrain, objets HD |
+| `assets/sprites/decompiled/` | 162 PNG | + 10 originaux (atlas Days One, 4 tuiles, 2 étoiles, 3 replis 1x des planètes) ; dossiers conservés et pièces de générateur | Tuiles, aliens, boss, effets, panneaux, modules, étoiles |
+| `assets/sprites/hd/` | 359 PNG | + 96 PNG originaux (80 modules, 4 tuiles, 2 étoiles, 3 planètes de fond, 7 `Pic_mapStar`), 2 fonds WebP IA et 2 manifestes | Scènes, menus, terrain, objets HD |
 | `assets/sprites/hd_buttons/` | 0 | 53 PNG + `manifest.json` originaux (`tools/build_original_buttons.py`, 23 décembre 2026) | Boutons d'interface |
-| **Total** | **822 fichiers** (822 PNG) | | |
+| **Total** | **521 fichiers** (521 PNG) | | |
 
 Le lot du 22 décembre 2026 remplace les 4 atlas de terrain `Tiles_s1..s4`
 (HD et décompilés), les décors `Space_StarB_pic`/`Space_StarF_pic` (HD et
 décompilés) et les 3 replis 1x des planètes `Space_p1..p3` (15 PNG), et
 reclasse les 3 planètes HD déjà IA : 18 fichiers sortent de l'héritage
-(894 → 876). Les originaux HD ajoutés par ce lot sont 16 PNG (4 tuiles,
+au 22 décembre 2026. Les originaux HD ajoutés par ce lot sont 16 PNG (4 tuiles,
 2 étoiles, 3 planètes de fond, 7 `Pic_mapStar`), hors 2 WebP et 2 manifestes.
 Captures avant/après : `docs/renders/replacement/`.
 
 Le lot du 23 décembre 2026 remplace les 53 PNG de boutons HD et leur
 manifeste par des créations originales à coins vifs
 (`tools/build_original_buttons.py`, mêmes chemins, frames et dimensions,
-708 669 octets contre 4 746 218) : 54 fichiers sortent de l'héritage
-(876 → 822). `tools/build_hd_buttons.py` est supprimé et
+708 669 octets contre 4 746 218).
+`tools/build_hd_buttons.py` est supprimé et
 `tools/square_ui_corners.py` ne traite plus les boutons. Captures avant/après
 et ordre de remplacement : `docs/renders/replacement-boutons-hd/`.
+
+Le lot du 24 décembre 2026 ajoute 80 PNG HD de modules originaux et retire
+39 PNG hérités inutilisés. Le nettoyage du 25 décembre 2026 retire 301 PNG
+hérités inutilisés de `assets/sprites/decompiled/` (161 dossiers vidés ;
+`DefineSprite_392_Lair_shield` et `_394_Lair_shoot` remis pour
+`--verify-enemies`) : le compteur hérité passe de 822 à 521 PNG
+(162 décompilés, 359 HD, 0 bouton).
 
 Toutes ces images sont dans `assets/` et embarquées dans chaque build. Elles
 ne sont pas couvertes par `LICENSE`. Solutions possibles : (a) les remplacer
@@ -125,18 +139,18 @@ python tools/check_export_hygiene.py --strict  # exit 0
 
 Il crée un dépôt neuf avec un seul commit sur `main`, sans dépôt distant ni
 push. Il reprend l'arbre de travail courant (modifications non commitées
-comprises) mais retire les 822 fichiers graphiques hérités et leurs `.import`,
+comprises) mais retire les 521 fichiers graphiques hérités et leurs `.import`,
 les dossiers d'étude et outils locaux (`tools/apktool.jar` compris), l'ancien
 prototype web extrait (`game.js`, `index.html`, `styles.css`), les captures du
 jeu original (`docs/renders/`, `docs/audit/captures/`), les archives, secrets,
 caches, les compétences d'agent (`.agents/`, `skills-lock.json`) et le pack
 source `VFX Free Pack/` (les feuilles VFX CC0 dérivées, licences et notices
-restent). Il conserve les sources, les 13 JSON reformulés, les 371 ressources
-originales ou sous licence (298 originales, 73 sous licence), les licences, les
+restent). Il conserve les sources, les 13 JSON reformulés, les 550 ressources
+originales ou sous licence (477 originales, 73 sous licence), les licences, les
 notices, la documentation hors captures et `docs/art-sources/` (sources des
 créations originales). Il ajoute
 `CLEAN-SNAPSHOT.md` (état vérifié et limite « non jouable »), régénère
-`docs/APP-WEIGHT-REPORT.md` pour les 371 fichiers présents et active un mode
+`docs/APP-WEIGHT-REPORT.md` pour les 550 fichiers présents et active un mode
 instantané dans `tools/check_docs.py`. Le dépôt d'origine et son historique ne
 sont pas modifiés.
 
@@ -192,7 +206,7 @@ exclues des exports mais présentes dans le dépôt et l'historique.
 
 1. **Choix de stratégie** : remplacer le graphisme ou obtenir l'autorisation
    écrite. Le remplacement complet est estimé à 5-10 jours de travail
-   (reconstruction des 822 PNG restants, `docs/ASSET_REPLACEMENT_PLAN.md` ;
+   (reconstruction des 521 PNG restants, `docs/ASSET_REPLACEMENT_PLAN.md` ;
    tuiles, décors d'étoiles et planètes 1x déjà remplacés le 22 décembre 2026,
    boutons HD déjà remplacés le 23 décembre 2026, puis ennemis/boss et
    panneaux UI).
@@ -232,16 +246,15 @@ python tools/check_counters.py
 python tools/check_visual_guard.py
 ```
 
-Dernier état mesuré (23 décembre 2026) : `docs/APP-WEIGHT-REPORT.md`
-(empreinte des sources `3521b3157bb686ec`, 1 193 fichiers, 185,4 Mio /
-194 425 878 octets, 19 doublons, 60 candidats non référencés tous en
-sous-dossier).
+Dernier état mesuré (25 décembre 2026) : `docs/APP-WEIGHT-REPORT.md`
+(empreinte des sources `983bf1685075eaf7`, 1 071 fichiers, 231,2 Mio /
+242 451 449 octets, 80 candidats non référencés).
 
-Contrôles au 23 décembre 2026 : `tools/verify_all.sh` réussit les 16 suites
+Contrôles au 25 décembre 2026 : `tools/verify_all.sh` réussit les 16 suites
 (15 rapports, **5 099 contrôles, 0 échec**) ; `check_docs.py`,
 `check_counters.py`, `check_export_hygiene.py` (exit 0) et
 `check_visual_guard.py` passent ; `check_export_hygiene.py --strict` sort
-volontairement en **exit 1** tant que les 822 fichiers graphiques hérités et
+volontairement en **exit 1** tant que les 521 fichiers graphiques hérités et
 l'historique Git ne sont pas réglés (données `Data/` dérivées : 0). Le lot tuiles/décors du
 22 décembre 2026 a passé `--verify-screens` (683 contrôles), `--verify-game`
 (1 189 contrôles), la comparaison visuelle (11/11) et les rendus de jeu
