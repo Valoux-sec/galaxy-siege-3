@@ -1,13 +1,13 @@
 {
   "generated": "2026-12-25",
-  "sourceFingerprint": "7d2327939214858d",
+  "sourceFingerprint": "3966f16887fae936",
   "assets": {
-    "fileCount": 1416,
-    "totalBytes": 257201473,
+    "fileCount": 1372,
+    "totalBytes": 243617688,
     "byExtension": {
       ".png": {
-        "count": 1340,
-        "bytes": 239751941
+        "count": 1296,
+        "bytes": 226167443
       },
       ".mp3": {
         "count": 65,
@@ -19,7 +19,7 @@
       },
       ".json": {
         "count": 5,
-        "bytes": 184904
+        "bytes": 185617
       },
       ".ico": {
         "count": 1,
@@ -38,8 +38,8 @@
         "bytes": 1218
       }
     },
-    "pngPixels": 450974144,
-    "decodedRgbaBytes": 1803896576,
+    "pngPixels": 404922560,
+    "decodedRgbaBytes": 1619690240,
     "largest": [
       {
         "path": "assets/sprites/Nebula Aqua-Pink.png",
@@ -469,79 +469,9 @@
     ]
   },
   "unreferencedCandidates": {
-    "count": 124,
-    "bytes": 22614077,
+    "count": 80,
+    "bytes": 9029579,
     "items": [
-      {
-        "path": "assets/sprites/magnet15.png",
-        "bytes": 969174,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/magnet14.png",
-        "bytes": 926807,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/magnet20.png",
-        "bytes": 922482,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/magnet19.png",
-        "bytes": 919601,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/magnet13.png",
-        "bytes": 912520,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/magnet18.png",
-        "bytes": 897457,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/magnet17.png",
-        "bytes": 850378,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/magnet12.png",
-        "bytes": 844053,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/magnet11.png",
-        "bytes": 828524,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
-        "path": "assets/sprites/magnet16.png",
-        "bytes": 820731,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
       {
         "path": "assets/sprites/equipment/unit_50.png",
         "bytes": 719644,
@@ -555,13 +485,6 @@
         "ext": ".png",
         "width": 780,
         "height": 1872
-      },
-      {
-        "path": "assets/sprites/module_button_call.png",
-        "bytes": 496245,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
       },
       {
         "path": "assets/sprites/equipment/unit_36.png",
@@ -613,13 +536,6 @@
         "height": 1872
       },
       {
-        "path": "assets/sprites/module_button_nuke.png",
-        "bytes": 418800,
-        "ext": ".png",
-        "width": 1024,
-        "height": 1024
-      },
-      {
         "path": "assets/sprites/equipment/unit_03.png",
         "bytes": 365080,
         "ext": ".png",
@@ -646,16 +562,100 @@
         "ext": ".png",
         "width": 780,
         "height": 624
+      },
+      {
+        "path": "assets/sprites/equipment/unit_60.png",
+        "bytes": 343951,
+        "ext": ".png",
+        "width": 780,
+        "height": 1872
+      },
+      {
+        "path": "assets/sprites/equipment/unit_25.png",
+        "bytes": 342002,
+        "ext": ".png",
+        "width": 780,
+        "height": 1872
+      },
+      {
+        "path": "assets/sprites/equipment/unit_05.png",
+        "bytes": 329910,
+        "ext": ".png",
+        "width": 780,
+        "height": 1872
+      },
+      {
+        "path": "assets/sprites/equipment/unit_10.png",
+        "bytes": 325514,
+        "ext": ".png",
+        "width": 780,
+        "height": 1872
+      },
+      {
+        "path": "assets/sprites/turrets/tesla/tier3/turret_base.png",
+        "bytes": 87712,
+        "ext": ".png",
+        "width": 512,
+        "height": 261
+      },
+      {
+        "path": "assets/sprites/turrets/railgun/tier3/turret_base.png",
+        "bytes": 85758,
+        "ext": ".png",
+        "width": 512,
+        "height": 249
+      },
+      {
+        "path": "assets/sprites/turrets/scatter/tier3/turret_base.png",
+        "bytes": 85311,
+        "ext": ".png",
+        "width": 512,
+        "height": 294
+      },
+      {
+        "path": "assets/sprites/turrets/tesla/effects/turret_charge.png",
+        "bytes": 82395,
+        "ext": ".png",
+        "width": 256,
+        "height": 256
+      },
+      {
+        "path": "assets/sprites/turrets/scatter/effects/turret_charge.png",
+        "bytes": 81330,
+        "ext": ".png",
+        "width": 256,
+        "height": 256
+      },
+      {
+        "path": "assets/sprites/turrets/railgun/effects/turret_charge.png",
+        "bytes": 75468,
+        "ext": ".png",
+        "width": 256,
+        "height": 256
+      },
+      {
+        "path": "assets/sprites/turrets/tesla/tier2/turret_base.png",
+        "bytes": 67855,
+        "ext": ".png",
+        "width": 512,
+        "height": 232
+      },
+      {
+        "path": "assets/sprites/turrets/railgun/tier2/turret_base.png",
+        "bytes": 67832,
+        "ext": ".png",
+        "width": 512,
+        "height": 293
       }
     ]
   },
   "developmentOnlyBytes": {
-    "docs": 148698542,
-    "tools": 307387399,
-    "build": 18375291438,
+    "docs": 148733055,
+    "tools": 182471490,
+    "build": 18376012334,
     "android": 1801707622,
-    "apk-work": 163243675,
-    "apk2-work": 201714451
+    "apk-work": 0,
+    "apk2-work": 0
   },
   "exportPresetExcludes": [
     "docs/*,apk-work/*,apk2-work/*,space-arena-assets/*,android/*,build/*,tools/*,galaxy-siege-3.apk,GalaxySiege3.exe,game.js,index.html,styles.css",

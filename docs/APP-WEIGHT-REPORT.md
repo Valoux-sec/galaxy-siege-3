@@ -1,19 +1,19 @@
 # Rapport de poids des ressources — Galaxy Siege: Reborn
 
-Généré le 2026-12-25 par `python tools/asset_weight_report.py`. Empreinte des sources : `7d2327939214858d`.
+Généré le 2026-12-25 par `python tools/asset_weight_report.py`. Empreinte des sources : `3966f16887fae936`.
 Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou recompressée.
 
 ## 1. Synthèse des ressources intégrées (`assets/`)
 
-- **1416 fichiers** pour **245.3 Mio** (257201473 octets), hors fichiers `.import`.
-- Images PNG : **1340** fichiers ; pixels totaux **450,974,144** ; décodage RGBA 32 bits indicatif **1.7 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
+- **1372 fichiers** pour **232.3 Mio** (243617688 octets), hors fichiers `.import`.
+- Images PNG : **1296** fichiers ; pixels totaux **404,922,560** ; décodage RGBA 32 bits indicatif **1.5 Gio** en mémoire si toutes les images étaient décodées simultanément (les textures sont chargées à la demande).
 
 | Extension | Fichiers | Taille |
 | --- | ---: | ---: |
-| `.png` | 1340 | 228.6 Mio |
+| `.png` | 1296 | 215.7 Mio |
 | `.mp3` | 65 | 12.8 Mio |
 | `.webp` | 2 | 3.5 Mio |
-| `.json` | 5 | 180.6 Kio |
+| `.json` | 5 | 181.3 Kio |
 | `.ico` | 1 | 113.5 Kio |
 | `.ttf` | 1 | 64.0 Kio |
 | `.txt` | 1 | 4.4 Kio |
@@ -64,24 +64,13 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 ## 3. Références dynamiques et ressources candidates non référencées
 
 - **161 fichiers** (107.1 Mio) sont référencés par un format dynamique (`fuellevel%d.png`, `shield%d.png`, `protoshield%d.png`, `roquette_niveau%d.png`, etc.) : ils sont comptés comme utilisés et exclus des candidats.
-- **124 candidats** pour **21.6 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
+- **80 candidats** pour **8.6 Mio** : aucune occurrence directe ni aucun format dynamique connu n'a été trouvé dans `scripts/`, `scenes/`, `Data/`, `project.godot` et `export_presets.cfg`.
 - Cette détection reste indicative : un chemin assemblé par concaténation ou passé par une table de données non lue par l'outil peut échapper à la recherche. Aucun fichier n'est supprimé sans vérification manuelle et test de rendu.
 
 | Taille | Candidat |
 | ---: | --- |
-| 946.5 Kio | `assets/sprites/magnet15.png` |
-| 905.1 Kio | `assets/sprites/magnet14.png` |
-| 900.9 Kio | `assets/sprites/magnet20.png` |
-| 898.0 Kio | `assets/sprites/magnet19.png` |
-| 891.1 Kio | `assets/sprites/magnet13.png` |
-| 876.4 Kio | `assets/sprites/magnet18.png` |
-| 830.4 Kio | `assets/sprites/magnet17.png` |
-| 824.3 Kio | `assets/sprites/magnet12.png` |
-| 809.1 Kio | `assets/sprites/magnet11.png` |
-| 801.5 Kio | `assets/sprites/magnet16.png` |
 | 702.8 Kio | `assets/sprites/equipment/unit_50.png` |
 | 543.7 Kio | `assets/sprites/equipment/unit_62.png` |
-| 484.6 Kio | `assets/sprites/module_button_call.png` |
 | 464.8 Kio | `assets/sprites/equipment/unit_36.png` |
 | 454.4 Kio | `assets/sprites/equipment/unit_40.png` |
 | 454.2 Kio | `assets/sprites/equipment/unit_35.png` |
@@ -89,11 +78,22 @@ Mesures sur les fichiers du dépôt ; aucune ressource n'a été supprimée ou r
 | 425.6 Kio | `assets/sprites/equipment/unit_20.png` |
 | 413.8 Kio | `assets/sprites/equipment/unit_15.png` |
 | 409.1 Kio | `assets/sprites/equipment/unit_30.png` |
-| 409.0 Kio | `assets/sprites/module_button_nuke.png` |
 | 356.5 Kio | `assets/sprites/equipment/unit_03.png` |
 | 351.7 Kio | `assets/sprites/equipment/unit_01.png` |
 | 351.0 Kio | `assets/sprites/equipment/unit_02.png` |
 | 345.2 Kio | `assets/sprites/equipment/unit_00.png` |
+| 335.9 Kio | `assets/sprites/equipment/unit_60.png` |
+| 334.0 Kio | `assets/sprites/equipment/unit_25.png` |
+| 322.2 Kio | `assets/sprites/equipment/unit_05.png` |
+| 317.9 Kio | `assets/sprites/equipment/unit_10.png` |
+| 85.7 Kio | `assets/sprites/turrets/tesla/tier3/turret_base.png` |
+| 83.7 Kio | `assets/sprites/turrets/railgun/tier3/turret_base.png` |
+| 83.3 Kio | `assets/sprites/turrets/scatter/tier3/turret_base.png` |
+| 80.5 Kio | `assets/sprites/turrets/tesla/effects/turret_charge.png` |
+| 79.4 Kio | `assets/sprites/turrets/scatter/effects/turret_charge.png` |
+| 73.7 Kio | `assets/sprites/turrets/railgun/effects/turret_charge.png` |
+| 66.3 Kio | `assets/sprites/turrets/tesla/tier2/turret_base.png` |
+| 66.2 Kio | `assets/sprites/turrets/railgun/tier2/turret_base.png` |
 
 ## 4. Dossiers présents dans le dépôt mais exclus de l'export
 
@@ -103,10 +103,10 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 | --- | ---: |
 | `build/` | 17.1 Gio |
 | `android/` | 1.7 Gio |
-| `tools/` | 293.1 Mio |
-| `apk2-work/` | 192.4 Mio |
-| `apk-work/` | 155.7 Mio |
+| `tools/` | 174.0 Mio |
 | `docs/` | 141.8 Mio |
+| `apk-work/` | 0 o |
+| `apk2-work/` | 0 o |
 
 ## 5. Paquets Android et exécutables présents
 
