@@ -1,4290 +1,5970 @@
 {
- "schema": "reborn.texture-atlas/1",
- "description": "Descripteurs de textures : rectangles logiques, ancrages et dossiers de frames.",
- "textures": {
-  "0": {
-   "name": "texture_000",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": null
-  },
-  "1": {
-   "name": "texture_001",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_82_Pic_alertPointer",
-    "frames": 1,
-    "size": [
-     31,
-     22
-    ]
-   }
-  },
-  "2": {
-   "name": "texture_002",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_89_Pic_arrow_btn",
-    "frames": 1,
-    "size": [
-     62,
-     62
-    ]
-   }
-  },
-  "3": {
-   "name": "texture_003",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 64
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_92_Pic_button",
-    "frames": 2,
-    "size": [
-     255,
-     63
-    ]
-   }
-  },
-  "4": {
-   "name": "texture_004",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_95_Pic_close_btn",
-    "frames": 2,
-    "size": [
-     70,
-     60
-    ]
-   }
-  },
-  "5": {
-   "name": "texture_005",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_105_Pic_fill_black",
-    "frames": 1,
-    "size": [
-     32,
-     32
-    ]
-   }
-  },
-  "6": {
-   "name": "texture_006",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_107_Pic_fill_blue",
-    "frames": 1,
-    "size": [
-     32,
-     32
-    ]
-   }
-  },
-  "7": {
-   "name": "texture_007",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_111_Pic_fx_btn",
-    "frames": 4,
-    "size": [
-     74,
-     74
-    ]
-   }
-  },
-  "8": {
-   "name": "texture_008",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": null
-  },
-  "9": {
-   "name": "texture_009",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_121_Pic_mus_btn",
-    "frames": 4,
-    "size": [
-     74,
-     74
-    ]
-   }
-  },
-  "10": {
-   "name": "texture_010",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_127_Pic_panel",
-    "frames": 1,
-    "size": [
-     62,
-     63
-    ]
-   }
-  },
-  "11": {
-   "name": "texture_011",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_139_Pic_replay_btn",
-    "frames": 1,
-    "size": [
-     74,
-     74
-    ]
-   }
-  },
-  "12": {
-   "name": "texture_012",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_144_Pic_selectCorner",
-    "frames": 1,
-    "size": [
-     16,
-     16
-    ]
-   }
-  },
-  "13": {
-   "name": "texture_013",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_146_Pic_shader_black",
-    "frames": 1,
-    "size": [
-     32,
-     32
-    ]
-   }
-  },
-  "14": {
-   "name": "texture_014",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_151_Pic_tooltip",
-    "frames": 1,
-    "size": [
-     62,
-     63
-    ]
-   }
-  },
-  "15": {
-   "name": "texture_015",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 512,
-    "h": 256
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_176_Font_clip",
-    "frames": 1,
-    "size": [
-     515,
-     294
-    ]
-   }
-  },
-  "16": {
-   "name": "texture_016",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 1024,
-    "h": 512
-   },
-   "mid": {
-    "x": null,
-    "y": null
-   },
-   "sprite": {
-    "dir": "DefineSprite_181_Font_clip_title",
-    "frames": 1,
-    "size": [
-     1025,
-     456
-    ]
-   }
-  },
-  "17": {
-   "name": "texture_017",
-   "rect": {
-    "x": -128,
-    "y": -128,
-    "w": 256,
-    "h": 256
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_169_UI_resume",
-    "frames": 1,
-    "size": [
-     207,
-     207
-    ]
-   }
-  },
-  "18": {
-   "name": "texture_018",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_154_Pic_trophy_btn",
-    "frames": 1,
-    "size": [
-     70,
-     69
-    ]
-   }
-  },
-  "19": {
-   "name": "texture_019",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_80_Pic_achi_bg",
-    "frames": 1,
-    "size": [
-     128,
-     128
-    ]
-   }
-  },
-  "20": {
-   "name": "texture_020",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_71_Help_hand",
-    "frames": 2,
-    "size": [
-     50,
-     61
-    ]
-   }
-  },
-  "21": {
-   "name": "texture_021",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_78_Pic_a_closed",
-    "frames": 2,
-    "size": [
-     129,
-     126
-    ]
-   }
-  },
-  "22": {
-   "name": "texture_022",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_130_Pic_play_btn",
-    "frames": 1,
-    "size": [
-     124,
-     124
-    ]
-   }
-  },
-  "23": {
-   "name": "texture_023",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_136_Pic_recPlace",
-    "frames": 3,
-    "size": [
-     46,
-     44
-    ]
-   }
-  },
-  "24": {
-   "name": "texture_024",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_142_Pic_scores_btn",
-    "frames": 1,
-    "size": [
-     62,
-     62
-    ]
-   }
-  },
-  "25": {
-   "name": "texture_025",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 256
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_626_Space_StarB_pic",
-    "frames": 1,
-    "size": [
-     258,
-     258
-    ]
-   }
-  },
-  "26": {
-   "name": "texture_026",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 512,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_655_Tiles_s1",
-    "frames": 1,
-    "size": [
-     509,
-     128
-    ]
-   }
-  },
-  "27": {
-   "name": "texture_027",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 256
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_628_Space_StarF_pic",
-    "frames": 1,
-    "size": [
-     250,
-     246
-    ]
-   }
-  },
-  "28": {
-   "name": "texture_028",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_630_Space_p1",
-    "frames": 1,
-    "size": [
-     182,
-     119
-    ]
-   }
-  },
-  "29": {
-   "name": "texture_029",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_632_Space_p2",
-    "frames": 1,
-    "size": [
-     119,
-     119
-    ]
-   }
-  },
-  "30": {
-   "name": "texture_030",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_634_Space_p3",
-    "frames": 1,
-    "size": [
-     122,
-     119
-    ]
-   }
-  },
-  "31": {
-   "name": "texture_031",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 512,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_684_Tiles_s2",
-    "frames": 1,
-    "size": [
-     500,
-     130
-    ]
-   }
-  },
-  "32": {
-   "name": "texture_032",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_160_UI_joystick",
-    "frames": 1,
-    "size": [
-     128,
-     128
-    ]
-   }
-  },
-  "33": {
-   "name": "texture_033",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_303_Enemy_s",
-    "frames": 2,
-    "size": [
-     29,
-     25
-    ]
-   }
-  },
-  "34": {
-   "name": "texture_034",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": -2,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_425_ModuleT_rocket",
-    "frames": 1,
-    "size": [
-     24,
-     22
-    ]
-   }
-  },
-  "35": {
-   "name": "texture_035",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 512,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_706_Tiles_s3",
-    "frames": 1,
-    "size": [
-     503,
-     131
-    ]
-   }
-  },
-  "36": {
-   "name": "texture_036",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_282_Enemy_m",
-    "frames": 2,
-    "size": [
-     59,
-     40
-    ]
-   }
-  },
-  "37": {
-   "name": "texture_037",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": -4,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_421_ModuleT_rifle",
-    "frames": 1,
-    "size": [
-     24,
-     16
-    ]
-   }
-  },
-  "38": {
-   "name": "texture_038",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_245_Enemy_b",
-    "frames": 2,
-    "size": [
-     63,
-     57
-    ]
-   }
-  },
-  "39": {
-   "name": "texture_039",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": -6,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_413_ModuleT_laser",
-    "frames": 1,
-    "size": [
-     27,
-     13
-    ]
-   }
-  },
-  "40": {
-   "name": "texture_040",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_281_Enemy_hand",
-    "frames": 2,
-    "size": [
-     33,
-     32
-    ]
-   }
-  },
-  "41": {
-   "name": "texture_041",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": -5,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_404_ModuleT_aliengun",
-    "frames": 11,
-    "size": [
-     24,
-     15
-    ]
-   }
-  },
-  "42": {
-   "name": "texture_042",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_294_Enemy_neck",
-    "frames": 1,
-    "size": [
-     61,
-     31
-    ]
-   }
-  },
-  "43": {
-   "name": "texture_043",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 512,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_724_Tiles_s4",
-    "frames": 1,
-    "size": [
-     503,
-     118
-    ]
-   }
-  },
-  "44": {
-   "name": "texture_044",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_439_Module_base",
-    "frames": 1,
-    "size": [
-     52,
-     50
-    ]
-   }
-  },
-  "45": {
-   "name": "texture_045",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": -3,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_493_Module_gun",
-    "frames": 1,
-    "size": [
-     24,
-     16
-    ]
-   }
-  },
-  "46": {
-   "name": "texture_046",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 1
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_156_UI_colorpicker",
-    "frames": 1,
-    "size": [
-     128,
-     2
-    ]
-   }
-  },
-  "47": {
-   "name": "texture_047",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_318_Friend_body",
-    "frames": 1,
-    "size": [
-     23,
-     30
-    ]
-   }
-  },
-  "48": {
-   "name": "texture_048",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_320_Friend_hand",
-    "frames": 1,
-    "size": [
-     13,
-     18
-    ]
-   }
-  },
-  "49": {
-   "name": "texture_049",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_322_Friend_leg",
-    "frames": 1,
-    "size": [
-     23,
-     16
-    ]
-   }
-  },
-  "50": {
-   "name": "texture_050",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 32
-   },
-   "mid": {
-    "x": 35,
-    "y": -99
-   },
-   "sprite": {
-    "dir": "DefineSprite_496_Module_rock",
-    "frames": 1,
-    "size": [
-     20,
-     8
-    ]
-   }
-  },
-  "51": {
-   "name": "texture_051",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_407_ModuleT_cabin",
-    "frames": 1,
-    "size": [
-     38,
-     30
-    ]
-   }
-  },
-  "52": {
-   "name": "texture_052",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_428_ModuleT_shield",
-    "frames": 1,
-    "size": [
-     25,
-     25
-    ]
-   }
-  },
-  "53": {
-   "name": "texture_053",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_465_Module_baseC",
-    "frames": 15,
-    "size": [
-     65,
-     63
-    ]
-   }
-  },
-  "54": {
-   "name": "texture_054",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_410_ModuleT_fuel",
-    "frames": 1,
-    "size": [
-     27,
-     22
-    ]
-   }
-  },
-  "55": {
-   "name": "texture_055",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_437_Module_alienBase",
-    "frames": 1,
-    "size": [
-     53,
-     53
-    ]
-   }
-  },
-  "56": {
-   "name": "texture_056",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 256
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_983_Letter_3",
-    "frames": 1,
-    "size": [
-     65,
-     165
-    ]
-   }
-  },
-  "57": {
-   "name": "texture_057",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_985_Letter_A",
-    "frames": 1,
-    "size": [
-     39,
-     37
-    ]
-   }
-  },
-  "58": {
-   "name": "texture_058",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_987_Letter_A2",
-    "frames": 1,
-    "size": [
-     39,
-     37
-    ]
-   }
-  },
-  "59": {
-   "name": "texture_059",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_989_Letter_E",
-    "frames": 1,
-    "size": [
-     37,
-     71
-    ]
-   }
-  },
-  "60": {
-   "name": "texture_060",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_990_Letter_E2",
-    "frames": 1,
-    "size": [
-     37,
-     71
-    ]
-   }
-  },
-  "61": {
-   "name": "texture_061",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_992_Letter_G",
-    "frames": 1,
-    "size": [
-     40,
-     37
-    ]
-   }
-  },
-  "62": {
-   "name": "texture_062",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_994_Letter_G2",
-    "frames": 1,
-    "size": [
-     49,
-     74
-    ]
-   }
-  },
-  "63": {
-   "name": "texture_063",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_996_Letter_I",
-    "frames": 1,
-    "size": [
-     9,
-     71
-    ]
-   }
-  },
-  "64": {
-   "name": "texture_064",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_998_Letter_L",
-    "frames": 1,
-    "size": [
-     40,
-     37
-    ]
-   }
-  },
-  "65": {
-   "name": "texture_065",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1000_Letter_S",
-    "frames": 1,
-    "size": [
-     40,
-     74
-    ]
-   }
-  },
-  "66": {
-   "name": "texture_066",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1002_Letter_X",
-    "frames": 1,
-    "size": [
-     48,
-     71
-    ]
-   }
-  },
-  "67": {
-   "name": "texture_067",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1004_Letter_Y",
-    "frames": 1,
-    "size": [
-     47,
-     71
-    ]
-   }
-  },
-  "68": {
-   "name": "texture_068",
-   "rect": {
-    "x": -148,
-    "y": -256,
-    "w": 256,
-    "h": 512
-   },
-   "mid": {
-    "x": 50,
-    "y": -7
-   },
-   "sprite": {
-    "dir": "DefineSprite_365_GA_storagePanel",
-    "frames": 1,
-    "size": [
-     296,
-     360
-    ]
-   }
-  },
-  "69": {
-   "name": "texture_069",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_326_GA_cell",
-    "frames": 1,
-    "size": [
-     58,
-     58
-    ]
-   }
-  },
-  "70": {
-   "name": "texture_070",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_330_GA_lockedCell",
-    "frames": 1,
-    "size": [
-     45,
-     45
-    ]
-   }
-  },
-  "71": {
-   "name": "texture_071",
-   "rect": {
-    "x": -16,
-    "y": -16,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_165_UI_menuBtn",
-    "frames": 1,
-    "size": [
-     42,
-     42
-    ]
-   }
-  },
-  "72": {
-   "name": "texture_072",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_367_Help_circle_g",
-    "frames": 1,
-    "size": [
-     98,
-     14
-    ]
-   }
-  },
-  "73": {
-   "name": "texture_073",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_369_Help_circle_r",
-    "frames": 1,
-    "size": [
-     98,
-     14
-    ]
-   }
-  },
-  "74": {
-   "name": "texture_074",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_371_Help_circle_w",
-    "frames": 1,
-    "size": [
-     98,
-     14
-    ]
-   }
-  },
-  "75": {
-   "name": "texture_075",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_775_UI_module_hl",
-    "frames": 1,
-    "size": [
-     56,
-     56
-    ]
-   }
-  },
-  "76": {
-   "name": "texture_076",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_333_GA_noise",
-    "frames": 1,
-    "size": [
-     64,
-     64
-    ]
-   }
-  },
-  "77": {
-   "name": "texture_077",
-   "rect": {
-    "x": -50,
-    "y": -40,
-    "w": 512,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_752_UI_descriptinPanel",
-    "frames": 1,
-    "size": [
-     351,
-     106
-    ]
-   }
-  },
-  "78": {
-   "name": "texture_078",
-   "rect": {
-    "x": -32,
-    "y": -64,
-    "w": 64,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_770_UI_map_portr",
-    "frames": 1,
-    "size": [
-     59,
-     80
-    ]
-   }
-  },
-  "79": {
-   "name": "texture_079",
-   "rect": {
-    "x": 19,
-    "y": 0,
-    "w": 16,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_606_Ship_engine",
-    "frames": 1,
-    "size": [
-     8,
-     32
-    ]
-   }
-  },
-  "80": {
-   "name": "texture_080",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_328_GA_groundPart",
-    "frames": 1,
-    "size": [
-     29,
-     29
-    ]
-   }
-  },
-  "81": {
-   "name": "texture_081",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_486_Module_dead",
-    "frames": 4,
-    "size": [
-     53,
-     50
-    ]
-   }
-  },
-  "82": {
-   "name": "texture_082",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 8,
-    "h": 8
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_204_Bullet_1",
-    "frames": 18,
-    "size": [
-     9,
-     8
-    ]
-   }
-  },
-  "83": {
-   "name": "texture_083",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 8
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_570_Pic_meleBeam",
-    "frames": 1,
-    "size": [
-     16,
-     8
-    ]
-   }
-  },
-  "84": {
-   "name": "texture_084",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 8,
-    "h": 16
-   },
-   "mid": {
-    "x": -108,
-    "y": -57
-   },
-   "sprite": {
-    "dir": "DefineSprite_553_Pic_hpBar",
-    "frames": 5,
-    "size": [
-     3,
-     14
-    ]
-   }
-  },
-  "85": {
-   "name": "texture_085",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_536_Pic_explodeMod",
-    "frames": 10,
-    "size": [
-     63,
-     60
-    ]
-   }
-  },
-  "86": {
-   "name": "texture_086",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_223_Bullet_beam",
-    "frames": 18,
-    "size": [
-     31,
-     17
-    ]
-   }
-  },
-  "87": {
-   "name": "texture_087",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_226_Bullet_shoot",
-    "frames": 2,
-    "size": [
-     17,
-     17
-    ]
-   }
-  },
-  "88": {
-   "name": "texture_088",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_514_Pic_expl_s",
-    "frames": 8,
-    "size": [
-     67,
-     67
-    ]
-   }
-  },
-  "89": {
-   "name": "texture_089",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_541_Pic_fire",
-    "frames": 3,
-    "size": [
-     64,
-     64
-    ]
-   }
-  },
-  "90": {
-   "name": "texture_090",
-   "rect": {
-    "x": -16,
-    "y": -16,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_525_Pic_explod_small",
-    "frames": 6,
-    "size": [
-     45,
-     43
-    ]
-   }
-  },
-  "91": {
-   "name": "texture_091",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_312_Exposion_big_g",
-    "frames": 8,
-    "size": [
-     68,
-     67
-    ]
-   }
-  },
-  "92": {
-   "name": "texture_092",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_573_Pic_ringRed",
-    "frames": 1,
-    "size": [
-     64,
-     64
-    ]
-   }
-  },
-  "93": {
-   "name": "texture_093",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_572_Pic_ringWhite",
-    "frames": 1,
-    "size": [
-     32,
-     32
-    ]
-   }
-  },
-  "94": {
-   "name": "texture_094",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_547_Pic_grid",
-    "frames": 1,
-    "size": [
-     67,
-     67
-    ]
-   }
-  },
-  "95": {
-   "name": "texture_095",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 4
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_560_Pic_mapLine",
-    "frames": 1,
-    "size": [
-     58,
-     2
-    ]
-   }
-  },
-  "96": {
-   "name": "texture_096",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_568_Pic_mapStar",
-    "frames": 7,
-    "size": [
-     63,
-     63
-    ]
-   }
-  },
-  "97": {
-   "name": "texture_097",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_780_UI_shipPoint",
-    "frames": 1,
-    "size": [
-     31,
-     30
-    ]
-   }
-  },
-  "98": {
-   "name": "texture_098",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_785_UI_targBad",
-    "frames": 1,
-    "size": [
-     15,
-     31
-    ]
-   }
-  },
-  "99": {
-   "name": "texture_099",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_787_UI_targGood",
-    "frames": 1,
-    "size": [
-     15,
-     31
-    ]
-   }
-  },
-  "100": {
-   "name": "texture_100",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_39_Btn_back",
-    "frames": 2,
-    "size": [
-     70,
-     60
-    ]
-   }
-  },
-  "101": {
-   "name": "texture_101",
-   "rect": {
-    "x": -64,
-    "y": -64,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_54_Btn_launch",
-    "frames": 2,
-    "size": [
-     118,
-     118
-    ]
-   }
-  },
-  "102": {
-   "name": "texture_102",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_57_Btn_map",
-    "frames": 2,
-    "size": [
-     70,
-     60
-    ]
-   }
-  },
-  "103": {
-   "name": "texture_103",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_60_Btn_settings",
-    "frames": 2,
-    "size": [
-     70,
-     60
-    ]
-   }
-  },
-  "104": {
-   "name": "texture_104",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_63_Btn_shop",
-    "frames": 2,
-    "size": [
-     70,
-     60
-    ]
-   }
-  },
-  "105": {
-   "name": "texture_105",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_66_Btn_view",
-    "frames": 2,
-    "size": [
-     70,
-     60
-    ]
-   }
-  },
-  "106": {
-   "name": "texture_106",
-   "rect": {
-    "x": -16,
-    "y": -16,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_505_Pic_cristal",
-    "frames": 1,
-    "size": [
-     23,
-     21
-    ]
-   }
-  },
-  "107": {
-   "name": "texture_107",
-   "rect": {
-    "x": -16,
-    "y": -16,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_593_Ship_droid_1",
-    "frames": 3,
-    "size": [
-     33,
-     33
-    ]
-   }
-  },
-  "108": {
-   "name": "texture_108",
-   "rect": {
-    "x": -16,
-    "y": -16,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_612_Ship_zahvat",
-    "frames": 2,
-    "size": [
-     20,
-     26
-    ]
-   }
-  },
-  "109": {
-   "name": "texture_109",
-   "rect": {
-    "x": 0,
-    "y": -4,
-    "w": 8,
-    "h": 8
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_614_Ship_zahvat_line",
-    "frames": 1,
-    "size": [
-     8,
-     6
-    ]
-   }
-  },
-  "110": {
-   "name": "texture_110",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_467_Module_base_c",
-    "frames": 1,
-    "size": [
-     52,
-     50
-    ]
-   }
-  },
-  "111": {
-   "name": "texture_111",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_498_Module_shield_f",
-    "frames": 1,
-    "size": [
-     16,
-     64
-    ]
-   }
-  },
-  "112": {
-   "name": "texture_112",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 4
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_757_UI_fuelBar",
-    "frames": 1,
-    "size": [
-     16,
-     4
-    ]
-   }
-  },
-  "113": {
-   "name": "texture_113",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_759_UI_fuelOuter",
-    "frames": 1,
-    "size": [
-     30,
-     63
-    ]
-   }
-  },
-  "114": {
-   "name": "texture_114",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 8
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_764_UI_fuelTop",
-    "frames": 8,
-    "size": [
-     76,
-     10
-    ]
-   }
-  },
-  "115": {
-   "name": "texture_115",
-   "rect": {
-    "x": -32,
-    "y": -64,
-    "w": 64,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_767_UI_hang_portr",
-    "frames": 1,
-    "size": [
-     58,
-     80
-    ]
-   }
-  },
-  "116": {
-   "name": "texture_116",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_384_Lair_pipes",
-    "frames": 2,
-    "size": [
-     63,
-     31
-    ]
-   }
-  },
-  "117": {
-   "name": "texture_117",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_398_Lair_t_bot",
-    "frames": 1,
-    "size": [
-     46,
-     47
-    ]
-   }
-  },
-  "118": {
-   "name": "texture_118",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_401_Lair_tp",
-    "frames": 1,
-    "size": [
-     62,
-     42
-    ]
-   }
-  },
-  "119": {
-   "name": "texture_119",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_489_Module_eng_fire",
-    "frames": 1,
-    "size": [
-     25,
-     29
-    ]
-   }
-  },
-  "120": {
-   "name": "texture_120",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 512,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_184_BGG_1",
-    "frames": 1,
-    "size": [
-     1,
-     1
-    ]
-   }
-  },
-  "121": {
-   "name": "texture_121",
-   "rect": {
-    "x": 2,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_374_Lair_egg",
-    "frames": 2,
-    "size": [
-     48,
-     46
-    ]
-   }
-  },
-  "122": {
-   "name": "texture_122",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_394_Lair_shoot",
-    "frames": 1,
-    "size": [
-     39,
-     43
-    ]
-   }
-  },
-  "123": {
-   "name": "texture_123",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_392_Lair_shield",
-    "frames": 1,
-    "size": [
-     63,
-     63
-    ]
-   }
-  },
-  "124": {
-   "name": "texture_124",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_543_Pic_flash",
-    "frames": 1,
-    "size": [
-     128,
-     16
-    ]
-   }
-  },
-  "125": {
-   "name": "texture_125",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_545_Pic_flashMid",
-    "frames": 1,
-    "size": [
-     64,
-     64
-    ]
-   }
-  },
-  "126": {
-   "name": "texture_126",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_388_Lair_pipes2",
-    "frames": 1,
-    "size": [
-     64,
-     63
-    ]
-   }
-  },
-  "127": {
-   "name": "texture_127",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_390_Lair_pipesS",
-    "frames": 1,
-    "size": [
-     29,
-     57
-    ]
-   }
-  },
-  "128": {
-   "name": "texture_128",
-   "rect": {
-    "x": -16,
-    "y": -16,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_790_UI_trash",
-    "frames": 1,
-    "size": [
-     40,
-     40
-    ]
-   }
-  },
-  "129": {
-   "name": "texture_129",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_792_UI_trashFrame",
-    "frames": 1,
-    "size": [
-     56,
-     56
-    ]
-   }
-  },
-  "130": {
-   "name": "texture_130",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_729_UI_coin",
-    "frames": 4,
-    "size": [
-     15,
-     13
-    ]
-   }
-  },
-  "131": {
-   "name": "texture_131",
-   "rect": {
-    "x": -2,
-    "y": -2,
-    "w": 128,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_731_UI_cryst_bg",
-    "frames": 1,
-    "size": [
-     123,
-     26
-    ]
-   }
-  },
-  "132": {
-   "name": "texture_132",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_608_Ship_magnet",
-    "frames": 1,
-    "size": [
-     26,
-     26
-    ]
-   }
-  },
-  "133": {
-   "name": "texture_133",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_314_Friend_arm",
-    "frames": 1,
-    "size": [
-     12,
-     13
-    ]
-   }
-  },
-  "134": {
-   "name": "texture_134",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_316_Friend_arm2",
-    "frames": 1,
-    "size": [
-     32,
-     13
-    ]
-   }
-  },
-  "135": {
-   "name": "texture_135",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_584_Res_container",
-    "frames": 1,
-    "size": [
-     57,
-     54
-    ]
-   }
-  },
-  "136": {
-   "name": "texture_136",
-   "rect": {
-    "x": 0,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_586_Res_container_o",
-    "frames": 1,
-    "size": [
-     49,
-     42
-    ]
-   }
-  },
-  "137": {
-   "name": "texture_137",
-   "rect": {
-    "x": -16,
-    "y": -15,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": null
-  },
-  "138": {
-   "name": "texture_138",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_431_ModuleT_shield2",
-    "frames": 1,
-    "size": [
-     25,
-     25
-    ]
-   }
-  },
-  "139": {
-   "name": "texture_139",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1032_Pic_craft_b",
-    "frames": 1,
-    "size": [
-     175,
-     52
-    ]
-   }
-  },
-  "140": {
-   "name": "texture_140",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1034_Pic_craft_h1",
-    "frames": 1,
-    "size": [
-     86,
-     20
-    ]
-   }
-  },
-  "141": {
-   "name": "texture_141",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1036_Pic_craft_h2",
-    "frames": 1,
-    "size": [
-     56,
-     21
-    ]
-   }
-  },
-  "142": {
-   "name": "texture_142",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1038_Pic_craft_h3",
-    "frames": 1,
-    "size": [
-     78,
-     38
-    ]
-   }
-  },
-  "143": {
-   "name": "texture_143",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_48_Btn_craft",
-    "frames": 2,
-    "size": [
-     70,
-     60
-    ]
-   }
-  },
-  "144": {
-   "name": "texture_144",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_124_Pic_ok_btn",
-    "frames": 2,
-    "size": [
-     70,
-     60
-    ]
-   }
-  },
-  "145": {
-   "name": "texture_145",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1076_UI_cryG",
-    "frames": 1,
-    "size": [
-     61,
-     61
-    ]
-   }
-  },
-  "146": {
-   "name": "texture_146",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1082_UI_cryR",
-    "frames": 1,
-    "size": [
-     60,
-     60
-    ]
-   }
-  },
-  "147": {
-   "name": "texture_147",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1079_UI_cryY",
-    "frames": 1,
-    "size": [
-     61,
-     51
-    ]
-   }
-  },
-  "148": {
-   "name": "texture_148",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1093_UI_capacityIcon",
-    "frames": 1,
-    "size": [
-     29,
-     25
-    ]
-   }
-  },
-  "149": {
-   "name": "texture_149",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1096_UI_fuelIcon",
-    "frames": 1,
-    "size": [
-     21,
-     25
-    ]
-   }
-  },
-  "150": {
-   "name": "texture_150",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1108_UI_pilotsIcon",
-    "frames": 1,
-    "size": [
-     30,
-     25
-    ]
-   }
-  },
-  "151": {
-   "name": "texture_151",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1077_Res_B",
-    "frames": 1,
-    "size": [
-     31,
-     31
-    ]
-   }
-  },
-  "152": {
-   "name": "texture_152",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1080_Res_G",
-    "frames": 1,
-    "size": [
-     31,
-     26
-    ]
-   }
-  },
-  "153": {
-   "name": "texture_153",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1083_Res_R",
-    "frames": 1,
-    "size": [
-     30,
-     30
-    ]
-   }
-  },
-  "154": {
-   "name": "texture_154",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_469_Module_btn_c",
-    "frames": 1,
-    "size": [
-     52,
-     50
-    ]
-   }
-  },
-  "155": {
-   "name": "texture_155",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_477_Module_btn_nuke",
-    "frames": 2,
-    "size": [
-     41,
-     41
-    ]
-   }
-  },
-  "156": {
-   "name": "texture_156",
-   "rect": {
-    "x": -32,
-    "y": -64,
-    "w": 64,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_755_UI_eng_portr",
-    "frames": 1,
-    "size": [
-     58,
-     80
-    ]
-   }
-  },
-  "157": {
-   "name": "texture_157",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1072_Pic_groundDestroy",
-    "frames": 6,
-    "size": [
-     62,
-     62
-    ]
-   }
-  },
-  "158": {
-   "name": "texture_158",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_475_Module_btn_heal",
-    "frames": 2,
-    "size": [
-     41,
-     41
-    ]
-   }
-  },
-  "159": {
-   "name": "texture_159",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_602_Ship_eff_razryad",
-    "frames": 8,
-    "size": [
-     50,
-     52
-    ]
-   }
-  },
-  "160": {
-   "name": "texture_160",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_473_Module_btn_call",
-    "frames": 2,
-    "size": [
-     41,
-     41
-    ]
-   }
-  },
-  "161": {
-   "name": "texture_161",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1007_Pic_btn_lvl2",
-    "frames": 1,
-    "size": [
-     31,
-     15
-    ]
-   }
-  },
-  "162": {
-   "name": "texture_162",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1006_Pic_btn_lvl",
-    "frames": 1,
-    "size": [
-     15,
-     15
-    ]
-   }
-  },
-  "163": {
-   "name": "texture_163",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": -4,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_417_ModuleT_plasma",
-    "frames": 1,
-    "size": [
-     26,
-     15
-    ]
-   }
-  },
-  "164": {
-   "name": "texture_164",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_620_Shop_price_crystal",
-    "frames": 2,
-    "size": [
-     61,
-     21
-    ]
-   }
-  },
-  "165": {
-   "name": "texture_165",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_777_UI_new",
-    "frames": 1,
-    "size": [
-     31,
-     15
-    ]
-   }
-  },
-  "166": {
-   "name": "texture_166",
-   "rect": {
-    "x": -32,
-    "y": -64,
-    "w": 64,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_783_UI_shop_portr",
-    "frames": 1,
-    "size": [
-     58,
-     80
-    ]
-   }
-  },
-  "167": {
-   "name": "texture_167",
-   "rect": {
-    "x": -32,
-    "y": -64,
-    "w": 64,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_773_UI_mech_portr",
-    "frames": 1,
-    "size": [
-     58,
-     80
-    ]
-   }
-  },
-  "168": {
-   "name": "texture_168",
-   "rect": {
-    "x": -23,
-    "y": -15,
-    "w": 1024,
-    "h": 512
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_979_BG_mainMenu",
-    "frames": 1,
-    "size": [
-     1190,
-     699
-    ]
-   }
-  },
-  "169": {
-   "name": "texture_169",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 512,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1116_UI_title",
-    "frames": 1,
-    "size": [
-     441,
-     122
-    ]
-   }
-  },
-  "170": {
-   "name": "texture_170",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1118_UI_titlePic",
-    "frames": 1,
-    "size": [
-     252,
-     62
-    ]
-   }
-  },
-  "171": {
-   "name": "texture_171",
-   "rect": {
-    "x": -64,
-    "y": -64,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1114_UI_playBtn",
-    "frames": 1,
-    "size": [
-     95,
-     95
-    ]
-   }
-  },
-  "172": {
-   "name": "texture_172",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1103_UI_m_settings",
-    "frames": 1,
-    "size": [
-     66,
-     66
-    ]
-   }
-  },
-  "173": {
-   "name": "texture_173",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1106_UI_mm_info",
-    "frames": 1,
-    "size": [
-     66,
-     99
-    ]
-   }
-  },
-  "174": {
-   "name": "texture_174",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_103_Pic_contBtn",
-    "frames": 1,
-    "size": [
-     74,
-     74
-    ]
-   }
-  },
-  "175": {
-   "name": "texture_175",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_114_Pic_homeBtn",
-    "frames": 1,
-    "size": [
-     74,
-     74
-    ]
-   }
-  },
-  "176": {
-   "name": "texture_176",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_377_Lair_eye",
-    "frames": 2,
-    "size": [
-     63,
-     53
-    ]
-   }
-  },
-  "177": {
-   "name": "texture_177",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_381_Lair_past",
-    "frames": 1,
-    "size": [
-     61,
-     61
-    ]
-   }
-  },
-  "178": {
-   "name": "texture_178",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_558_Pic_mapItems",
-    "frames": 2,
-    "size": [
-     58,
-     63
-    ]
-   }
-  },
-  "179": {
-   "name": "texture_179",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_555_Pic_lock",
-    "frames": 1,
-    "size": [
-     26,
-     32
-    ]
-   }
-  },
-  "180": {
-   "name": "texture_180",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_582_Pic_zub",
-    "frames": 1,
-    "size": [
-     64,
-     17
-    ]
-   }
-  },
-  "181": {
-   "name": "texture_181",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 8,
-    "h": 8
-   },
-   "mid": {
-    "x": -190,
-    "y": -107
-   },
-   "sprite": {
-    "dir": "DefineSprite_1074_Pic_people",
-    "frames": 1,
-    "size": [
-     5,
-     9
-    ]
-   }
-  },
-  "182": {
-   "name": "texture_182",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1090_Ship_cab1",
-    "frames": 2,
-    "size": [
-     63,
-     61
-    ]
-   }
-  },
-  "183": {
-   "name": "texture_183",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_503_Pic_alienTaker",
-    "frames": 2,
-    "size": [
-     61,
-     61
-    ]
-   }
-  },
-  "184": {
-   "name": "texture_184",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_379_Lair_link",
-    "frames": 1,
-    "size": [
-     124,
-     29
-    ]
-   }
-  },
-  "185": {
-   "name": "texture_185",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1110_UI_planetIcon",
-    "frames": 1,
-    "size": [
-     22,
-     22
-    ]
-   }
-  },
-  "186": {
-   "name": "texture_186",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 128,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_575_Pic_spy_fly",
-    "frames": 1,
-    "size": [
-     128,
-     19
-    ]
-   }
-  },
-  "187": {
-   "name": "texture_187",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_577_Pic_spy_in",
-    "frames": 1,
-    "size": [
-     61,
-     58
-    ]
-   }
-  },
-  "188": {
-   "name": "texture_188",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 64,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_183_Alien_spy_head",
-    "frames": 1,
-    "size": [
-     51,
-     19
-    ]
-   }
-  },
-  "189": {
-   "name": "texture_189",
-   "rect": {
-    "x": -64,
-    "y": -64,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_13_A_easy",
-    "frames": 1,
-    "size": [
-     126,
-     126
-    ]
-   }
-  },
-  "190": {
-   "name": "texture_190",
-   "rect": {
-    "x": -64,
-    "y": -64,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_21_A_hard",
-    "frames": 1,
-    "size": [
-     142,
-     142
-    ]
-   }
-  },
-  "191": {
-   "name": "texture_191",
-   "rect": {
-    "x": -64,
-    "y": -64,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_24_A_mid_1",
-    "frames": 1,
-    "size": [
-     126,
-     126
-    ]
-   }
-  },
-  "192": {
-   "name": "texture_192",
-   "rect": {
-    "x": -64,
-    "y": -64,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_27_A_mid_2",
-    "frames": 1,
-    "size": [
-     126,
-     126
-    ]
-   }
-  },
-  "193": {
-   "name": "texture_193",
-   "rect": {
-    "x": -64,
-    "y": -64,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_30_A_mid_3",
-    "frames": 1,
-    "size": [
-     126,
-     126
-    ]
-   }
-  },
-  "194": {
-   "name": "texture_194",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 256,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_149_Pic_sponsorLogo",
-    "frames": 1,
-    "size": [
-     256,
-     64
-    ]
-   }
-  },
-  "195": {
-   "name": "texture_195",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 1024,
-    "h": 512
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_981_BG_theend",
-    "frames": 1,
-    "size": [
-     817,
-     485
-    ]
-   }
-  },
-  "196": {
-   "name": "texture_196",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1015_Pic_cab_p1",
-    "frames": 2,
-    "size": [
-     70,
-     70
-    ]
-   }
-  },
-  "197": {
-   "name": "texture_197",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1023_Pic_cab_p2",
-    "frames": 2,
-    "size": [
-     69,
-     68
-    ]
-   }
-  },
-  "198": {
-   "name": "texture_198",
-   "rect": {
-    "x": -32,
-    "y": -32,
-    "w": 64,
-    "h": 64
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1030_Pic_cab_p3",
-    "frames": 2,
-    "size": [
-     67,
-     66
-    ]
-   }
-  },
-  "199": {
-   "name": "texture_199",
-   "rect": {
-    "x": -76,
-    "y": -39,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1055_Pic_cry_b1",
-    "frames": 1,
-    "size": [
-     233,
-     151
-    ]
-   }
-  },
-  "200": {
-   "name": "texture_200",
-   "rect": {
-    "x": -76,
-    "y": -39,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1059_Pic_cry_b2",
-    "frames": 1,
-    "size": [
-     233,
-     163
-    ]
-   }
-  },
-  "201": {
-   "name": "texture_201",
-   "rect": {
-    "x": -76,
-    "y": -46,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1062_Pic_cry_b3",
-    "frames": 1,
-    "size": [
-     233,
-     149
-    ]
-   }
-  },
-  "202": {
-   "name": "texture_202",
-   "rect": {
-    "x": -64,
-    "y": -33,
-    "w": 128,
-    "h": 128
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_1065_Pic_cry_b4",
-    "frames": 1,
-    "size": [
-     233,
-     167
-    ]
-   }
-  },
-  "203": {
-   "name": "texture_203",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 16,
-    "h": 16
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_500_Pic_add",
-    "frames": 1,
-    "size": [
-     14,
-     14
-    ]
-   }
-  },
-  "204": {
-   "name": "texture_204",
-   "rect": {
-    "x": 0,
-    "y": 0,
-    "w": 32,
-    "h": 32
-   },
-   "mid": {
-    "x": 0,
-    "y": 0
-   },
-   "sprite": {
-    "dir": "DefineSprite_171_UI_upg_movie",
-    "frames": 1,
-    "size": [
-     28,
-     29
-    ]
-   }
+  "schema": "reborn.texture-atlas/1",
+  "description": "Descripteurs de textures : rectangles logiques, ancrages et dossiers de frames.",
+  "textures": {
+    "0": {
+      "name": "texture_000",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": null
+    },
+    "1": {
+      "name": "texture_001",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_82_Pic_alertPointer",
+        "frames": 1,
+        "size": [
+          31,
+          22
+        ]
+      }
+    },
+    "2": {
+      "name": "texture_002",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_89_Pic_arrow_btn",
+        "frames": 1,
+        "size": [
+          62,
+          62
+        ]
+      }
+    },
+    "3": {
+      "name": "texture_003",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 64
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_92_Pic_button",
+        "frames": 2,
+        "size": [
+          255,
+          63
+        ]
+      }
+    },
+    "4": {
+      "name": "texture_004",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_95_Pic_close_btn",
+        "frames": 2,
+        "size": [
+          70,
+          60
+        ]
+      }
+    },
+    "5": {
+      "name": "texture_005",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_105_Pic_fill_black",
+        "frames": 1,
+        "size": [
+          32,
+          32
+        ]
+      }
+    },
+    "6": {
+      "name": "texture_006",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_107_Pic_fill_blue",
+        "frames": 1,
+        "size": [
+          32,
+          32
+        ]
+      }
+    },
+    "7": {
+      "name": "texture_007",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_111_Pic_fx_btn",
+        "frames": 4,
+        "size": [
+          74,
+          74
+        ]
+      }
+    },
+    "8": {
+      "name": "texture_008",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": null
+    },
+    "9": {
+      "name": "texture_009",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_121_Pic_mus_btn",
+        "frames": 4,
+        "size": [
+          74,
+          74
+        ]
+      }
+    },
+    "10": {
+      "name": "texture_010",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_127_Pic_panel",
+        "frames": 1,
+        "size": [
+          62,
+          63
+        ]
+      }
+    },
+    "11": {
+      "name": "texture_011",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_139_Pic_replay_btn",
+        "frames": 1,
+        "size": [
+          74,
+          74
+        ]
+      }
+    },
+    "12": {
+      "name": "texture_012",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_144_Pic_selectCorner",
+        "frames": 1,
+        "size": [
+          16,
+          16
+        ]
+      }
+    },
+    "13": {
+      "name": "texture_013",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_146_Pic_shader_black",
+        "frames": 1,
+        "size": [
+          32,
+          32
+        ]
+      }
+    },
+    "14": {
+      "name": "texture_014",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_151_Pic_tooltip",
+        "frames": 1,
+        "size": [
+          62,
+          63
+        ]
+      }
+    },
+    "15": {
+      "name": "texture_015",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 256
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_176_Font_clip",
+        "frames": 1,
+        "size": [
+          515,
+          294
+        ]
+      }
+    },
+    "16": {
+      "name": "texture_016",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 512
+      },
+      "mid": {
+        "x": null,
+        "y": null
+      },
+      "sprite": {
+        "dir": "DefineSprite_181_Font_clip_title",
+        "frames": 1,
+        "size": [
+          1025,
+          456
+        ]
+      }
+    },
+    "17": {
+      "name": "texture_017",
+      "rect": {
+        "x": -128,
+        "y": -128,
+        "w": 256,
+        "h": 256
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_169_UI_resume",
+        "frames": 1,
+        "size": [
+          207,
+          207
+        ]
+      }
+    },
+    "18": {
+      "name": "texture_018",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_154_Pic_trophy_btn",
+        "frames": 1,
+        "size": [
+          70,
+          69
+        ]
+      }
+    },
+    "19": {
+      "name": "texture_019",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_80_Pic_achi_bg",
+        "frames": 1,
+        "size": [
+          128,
+          128
+        ]
+      }
+    },
+    "20": {
+      "name": "texture_020",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_71_Help_hand",
+        "frames": 2,
+        "size": [
+          50,
+          61
+        ]
+      }
+    },
+    "21": {
+      "name": "texture_021",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_78_Pic_a_closed",
+        "frames": 2,
+        "size": [
+          129,
+          126
+        ]
+      }
+    },
+    "22": {
+      "name": "texture_022",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_130_Pic_play_btn",
+        "frames": 1,
+        "size": [
+          124,
+          124
+        ]
+      }
+    },
+    "23": {
+      "name": "texture_023",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_136_Pic_recPlace",
+        "frames": 3,
+        "size": [
+          46,
+          44
+        ]
+      }
+    },
+    "24": {
+      "name": "texture_024",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_142_Pic_scores_btn",
+        "frames": 1,
+        "size": [
+          62,
+          62
+        ]
+      }
+    },
+    "25": {
+      "name": "texture_025",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_626_Space_StarB_pic",
+        "frames": 1,
+        "size": [
+          258,
+          258
+        ]
+      }
+    },
+    "26": {
+      "name": "texture_026",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_655_Tiles_s1",
+        "frames": 1,
+        "size": [
+          509,
+          128
+        ]
+      }
+    },
+    "27": {
+      "name": "texture_027",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 256
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_628_Space_StarF_pic",
+        "frames": 1,
+        "size": [
+          250,
+          246
+        ]
+      }
+    },
+    "28": {
+      "name": "texture_028",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_630_Space_p1",
+        "frames": 1,
+        "size": [
+          182,
+          119
+        ]
+      }
+    },
+    "29": {
+      "name": "texture_029",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_632_Space_p2",
+        "frames": 1,
+        "size": [
+          119,
+          119
+        ]
+      }
+    },
+    "30": {
+      "name": "texture_030",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_634_Space_p3",
+        "frames": 1,
+        "size": [
+          122,
+          119
+        ]
+      }
+    },
+    "31": {
+      "name": "texture_031",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_684_Tiles_s2",
+        "frames": 1,
+        "size": [
+          500,
+          130
+        ]
+      }
+    },
+    "32": {
+      "name": "texture_032",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_160_UI_joystick",
+        "frames": 1,
+        "size": [
+          128,
+          128
+        ]
+      }
+    },
+    "33": {
+      "name": "texture_033",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_303_Enemy_s",
+        "frames": 2,
+        "size": [
+          29,
+          25
+        ]
+      }
+    },
+    "34": {
+      "name": "texture_034",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": -2,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_425_ModuleT_rocket",
+        "frames": 1,
+        "size": [
+          24,
+          22
+        ]
+      }
+    },
+    "35": {
+      "name": "texture_035",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_706_Tiles_s3",
+        "frames": 1,
+        "size": [
+          503,
+          131
+        ]
+      }
+    },
+    "36": {
+      "name": "texture_036",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_282_Enemy_m",
+        "frames": 2,
+        "size": [
+          59,
+          40
+        ]
+      }
+    },
+    "37": {
+      "name": "texture_037",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": -4,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_421_ModuleT_rifle",
+        "frames": 1,
+        "size": [
+          24,
+          16
+        ]
+      }
+    },
+    "38": {
+      "name": "texture_038",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_245_Enemy_b",
+        "frames": 2,
+        "size": [
+          63,
+          57
+        ]
+      }
+    },
+    "39": {
+      "name": "texture_039",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": -6,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_413_ModuleT_laser",
+        "frames": 1,
+        "size": [
+          27,
+          13
+        ]
+      }
+    },
+    "40": {
+      "name": "texture_040",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_281_Enemy_hand",
+        "frames": 2,
+        "size": [
+          33,
+          32
+        ]
+      }
+    },
+    "41": {
+      "name": "texture_041",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": -5,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_404_ModuleT_aliengun",
+        "frames": 11,
+        "size": [
+          24,
+          15
+        ]
+      }
+    },
+    "42": {
+      "name": "texture_042",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_294_Enemy_neck",
+        "frames": 1,
+        "size": [
+          61,
+          31
+        ]
+      }
+    },
+    "43": {
+      "name": "texture_043",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_724_Tiles_s4",
+        "frames": 1,
+        "size": [
+          503,
+          118
+        ]
+      }
+    },
+    "44": {
+      "name": "texture_044",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_439_Module_base",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "45": {
+      "name": "texture_045",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": -3,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_493_Module_gun",
+        "frames": 1,
+        "size": [
+          24,
+          16
+        ]
+      }
+    },
+    "46": {
+      "name": "texture_046",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 1
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_156_UI_colorpicker",
+        "frames": 1,
+        "size": [
+          128,
+          2
+        ]
+      }
+    },
+    "47": {
+      "name": "texture_047",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_318_Friend_body",
+        "frames": 1,
+        "size": [
+          23,
+          30
+        ]
+      }
+    },
+    "48": {
+      "name": "texture_048",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_320_Friend_hand",
+        "frames": 1,
+        "size": [
+          13,
+          18
+        ]
+      }
+    },
+    "49": {
+      "name": "texture_049",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_322_Friend_leg",
+        "frames": 1,
+        "size": [
+          23,
+          16
+        ]
+      }
+    },
+    "50": {
+      "name": "texture_050",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 32
+      },
+      "mid": {
+        "x": 35,
+        "y": -99
+      },
+      "sprite": {
+        "dir": "DefineSprite_496_Module_rock",
+        "frames": 1,
+        "size": [
+          20,
+          8
+        ]
+      }
+    },
+    "51": {
+      "name": "texture_051",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_407_ModuleT_cabin",
+        "frames": 1,
+        "size": [
+          38,
+          30
+        ]
+      }
+    },
+    "52": {
+      "name": "texture_052",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_428_ModuleT_shield",
+        "frames": 1,
+        "size": [
+          25,
+          25
+        ]
+      }
+    },
+    "53": {
+      "name": "texture_053",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_465_Module_baseC",
+        "frames": 15,
+        "size": [
+          65,
+          63
+        ]
+      }
+    },
+    "54": {
+      "name": "texture_054",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_410_ModuleT_fuel",
+        "frames": 1,
+        "size": [
+          27,
+          22
+        ]
+      }
+    },
+    "55": {
+      "name": "texture_055",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_437_Module_alienBase",
+        "frames": 1,
+        "size": [
+          53,
+          53
+        ]
+      }
+    },
+    "56": {
+      "name": "texture_056",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 256
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_983_Letter_3",
+        "frames": 1,
+        "size": [
+          65,
+          165
+        ]
+      }
+    },
+    "57": {
+      "name": "texture_057",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_985_Letter_A",
+        "frames": 1,
+        "size": [
+          39,
+          37
+        ]
+      }
+    },
+    "58": {
+      "name": "texture_058",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_987_Letter_A2",
+        "frames": 1,
+        "size": [
+          39,
+          37
+        ]
+      }
+    },
+    "59": {
+      "name": "texture_059",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_989_Letter_E",
+        "frames": 1,
+        "size": [
+          37,
+          71
+        ]
+      }
+    },
+    "60": {
+      "name": "texture_060",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_990_Letter_E2",
+        "frames": 1,
+        "size": [
+          37,
+          71
+        ]
+      }
+    },
+    "61": {
+      "name": "texture_061",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_992_Letter_G",
+        "frames": 1,
+        "size": [
+          40,
+          37
+        ]
+      }
+    },
+    "62": {
+      "name": "texture_062",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_994_Letter_G2",
+        "frames": 1,
+        "size": [
+          49,
+          74
+        ]
+      }
+    },
+    "63": {
+      "name": "texture_063",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_996_Letter_I",
+        "frames": 1,
+        "size": [
+          9,
+          71
+        ]
+      }
+    },
+    "64": {
+      "name": "texture_064",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_998_Letter_L",
+        "frames": 1,
+        "size": [
+          40,
+          37
+        ]
+      }
+    },
+    "65": {
+      "name": "texture_065",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1000_Letter_S",
+        "frames": 1,
+        "size": [
+          40,
+          74
+        ]
+      }
+    },
+    "66": {
+      "name": "texture_066",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1002_Letter_X",
+        "frames": 1,
+        "size": [
+          48,
+          71
+        ]
+      }
+    },
+    "67": {
+      "name": "texture_067",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1004_Letter_Y",
+        "frames": 1,
+        "size": [
+          47,
+          71
+        ]
+      }
+    },
+    "68": {
+      "name": "texture_068",
+      "rect": {
+        "x": -148,
+        "y": -256,
+        "w": 256,
+        "h": 512
+      },
+      "mid": {
+        "x": 50,
+        "y": -7
+      },
+      "sprite": {
+        "dir": "DefineSprite_365_GA_storagePanel",
+        "frames": 1,
+        "size": [
+          296,
+          360
+        ]
+      }
+    },
+    "69": {
+      "name": "texture_069",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_326_GA_cell",
+        "frames": 1,
+        "size": [
+          58,
+          58
+        ]
+      }
+    },
+    "70": {
+      "name": "texture_070",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_330_GA_lockedCell",
+        "frames": 1,
+        "size": [
+          45,
+          45
+        ]
+      }
+    },
+    "71": {
+      "name": "texture_071",
+      "rect": {
+        "x": -16,
+        "y": -16,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_165_UI_menuBtn",
+        "frames": 1,
+        "size": [
+          42,
+          42
+        ]
+      }
+    },
+    "72": {
+      "name": "texture_072",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_367_Help_circle_g",
+        "frames": 1,
+        "size": [
+          98,
+          14
+        ]
+      }
+    },
+    "73": {
+      "name": "texture_073",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_369_Help_circle_r",
+        "frames": 1,
+        "size": [
+          98,
+          14
+        ]
+      }
+    },
+    "74": {
+      "name": "texture_074",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_371_Help_circle_w",
+        "frames": 1,
+        "size": [
+          98,
+          14
+        ]
+      }
+    },
+    "75": {
+      "name": "texture_075",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_775_UI_module_hl",
+        "frames": 1,
+        "size": [
+          56,
+          56
+        ]
+      }
+    },
+    "76": {
+      "name": "texture_076",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_333_GA_noise",
+        "frames": 1,
+        "size": [
+          64,
+          64
+        ]
+      }
+    },
+    "77": {
+      "name": "texture_077",
+      "rect": {
+        "x": -50,
+        "y": -40,
+        "w": 512,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_752_UI_descriptinPanel",
+        "frames": 1,
+        "size": [
+          351,
+          106
+        ]
+      }
+    },
+    "78": {
+      "name": "texture_078",
+      "rect": {
+        "x": -32,
+        "y": -64,
+        "w": 64,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_770_UI_map_portr",
+        "frames": 1,
+        "size": [
+          59,
+          80
+        ]
+      }
+    },
+    "79": {
+      "name": "texture_079",
+      "rect": {
+        "x": 19,
+        "y": 0,
+        "w": 16,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_606_Ship_engine",
+        "frames": 1,
+        "size": [
+          8,
+          32
+        ]
+      }
+    },
+    "80": {
+      "name": "texture_080",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_328_GA_groundPart",
+        "frames": 1,
+        "size": [
+          29,
+          29
+        ]
+      }
+    },
+    "81": {
+      "name": "texture_081",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_486_Module_dead",
+        "frames": 4,
+        "size": [
+          53,
+          50
+        ]
+      }
+    },
+    "82": {
+      "name": "texture_082",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_204_Bullet_1",
+        "frames": 18,
+        "size": [
+          9,
+          8
+        ]
+      }
+    },
+    "83": {
+      "name": "texture_083",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 8
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_570_Pic_meleBeam",
+        "frames": 1,
+        "size": [
+          16,
+          8
+        ]
+      }
+    },
+    "84": {
+      "name": "texture_084",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 16
+      },
+      "mid": {
+        "x": -108,
+        "y": -57
+      },
+      "sprite": {
+        "dir": "DefineSprite_553_Pic_hpBar",
+        "frames": 5,
+        "size": [
+          3,
+          14
+        ]
+      }
+    },
+    "85": {
+      "name": "texture_085",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_536_Pic_explodeMod",
+        "frames": 10,
+        "size": [
+          63,
+          60
+        ]
+      }
+    },
+    "86": {
+      "name": "texture_086",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_223_Bullet_beam",
+        "frames": 18,
+        "size": [
+          31,
+          17
+        ]
+      }
+    },
+    "87": {
+      "name": "texture_087",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_226_Bullet_shoot",
+        "frames": 2,
+        "size": [
+          17,
+          17
+        ]
+      }
+    },
+    "88": {
+      "name": "texture_088",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_514_Pic_expl_s",
+        "frames": 8,
+        "size": [
+          67,
+          67
+        ]
+      }
+    },
+    "89": {
+      "name": "texture_089",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_541_Pic_fire",
+        "frames": 3,
+        "size": [
+          64,
+          64
+        ]
+      }
+    },
+    "90": {
+      "name": "texture_090",
+      "rect": {
+        "x": -16,
+        "y": -16,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_525_Pic_explod_small",
+        "frames": 6,
+        "size": [
+          45,
+          43
+        ]
+      }
+    },
+    "91": {
+      "name": "texture_091",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_312_Exposion_big_g",
+        "frames": 8,
+        "size": [
+          68,
+          67
+        ]
+      }
+    },
+    "92": {
+      "name": "texture_092",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_573_Pic_ringRed",
+        "frames": 1,
+        "size": [
+          64,
+          64
+        ]
+      }
+    },
+    "93": {
+      "name": "texture_093",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_572_Pic_ringWhite",
+        "frames": 1,
+        "size": [
+          32,
+          32
+        ]
+      }
+    },
+    "94": {
+      "name": "texture_094",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_547_Pic_grid",
+        "frames": 1,
+        "size": [
+          67,
+          67
+        ]
+      }
+    },
+    "95": {
+      "name": "texture_095",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 4
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_560_Pic_mapLine",
+        "frames": 1,
+        "size": [
+          58,
+          2
+        ]
+      }
+    },
+    "96": {
+      "name": "texture_096",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_568_Pic_mapStar",
+        "frames": 7,
+        "size": [
+          63,
+          63
+        ]
+      }
+    },
+    "97": {
+      "name": "texture_097",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_780_UI_shipPoint",
+        "frames": 1,
+        "size": [
+          31,
+          30
+        ]
+      }
+    },
+    "98": {
+      "name": "texture_098",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_785_UI_targBad",
+        "frames": 1,
+        "size": [
+          15,
+          31
+        ]
+      }
+    },
+    "99": {
+      "name": "texture_099",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_787_UI_targGood",
+        "frames": 1,
+        "size": [
+          15,
+          31
+        ]
+      }
+    },
+    "100": {
+      "name": "texture_100",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_39_Btn_back",
+        "frames": 2,
+        "size": [
+          70,
+          60
+        ]
+      }
+    },
+    "101": {
+      "name": "texture_101",
+      "rect": {
+        "x": -64,
+        "y": -64,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_54_Btn_launch",
+        "frames": 2,
+        "size": [
+          118,
+          118
+        ]
+      }
+    },
+    "102": {
+      "name": "texture_102",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_57_Btn_map",
+        "frames": 2,
+        "size": [
+          70,
+          60
+        ]
+      }
+    },
+    "103": {
+      "name": "texture_103",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_60_Btn_settings",
+        "frames": 2,
+        "size": [
+          70,
+          60
+        ]
+      }
+    },
+    "104": {
+      "name": "texture_104",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_63_Btn_shop",
+        "frames": 2,
+        "size": [
+          70,
+          60
+        ]
+      }
+    },
+    "105": {
+      "name": "texture_105",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_66_Btn_view",
+        "frames": 2,
+        "size": [
+          70,
+          60
+        ]
+      }
+    },
+    "106": {
+      "name": "texture_106",
+      "rect": {
+        "x": -16,
+        "y": -16,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_505_Pic_cristal",
+        "frames": 1,
+        "size": [
+          23,
+          21
+        ]
+      }
+    },
+    "107": {
+      "name": "texture_107",
+      "rect": {
+        "x": -16,
+        "y": -16,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_593_Ship_droid_1",
+        "frames": 3,
+        "size": [
+          33,
+          33
+        ]
+      }
+    },
+    "108": {
+      "name": "texture_108",
+      "rect": {
+        "x": -16,
+        "y": -16,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_612_Ship_zahvat",
+        "frames": 2,
+        "size": [
+          20,
+          26
+        ]
+      }
+    },
+    "109": {
+      "name": "texture_109",
+      "rect": {
+        "x": 0,
+        "y": -4,
+        "w": 8,
+        "h": 8
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_614_Ship_zahvat_line",
+        "frames": 1,
+        "size": [
+          8,
+          6
+        ]
+      }
+    },
+    "110": {
+      "name": "texture_110",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_467_Module_base_c",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "111": {
+      "name": "texture_111",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_498_Module_shield_f",
+        "frames": 1,
+        "size": [
+          16,
+          64
+        ]
+      }
+    },
+    "112": {
+      "name": "texture_112",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 4
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_757_UI_fuelBar",
+        "frames": 1,
+        "size": [
+          16,
+          4
+        ]
+      }
+    },
+    "113": {
+      "name": "texture_113",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_759_UI_fuelOuter",
+        "frames": 1,
+        "size": [
+          30,
+          63
+        ]
+      }
+    },
+    "114": {
+      "name": "texture_114",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 8
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_764_UI_fuelTop",
+        "frames": 8,
+        "size": [
+          76,
+          10
+        ]
+      }
+    },
+    "115": {
+      "name": "texture_115",
+      "rect": {
+        "x": -32,
+        "y": -64,
+        "w": 64,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_767_UI_hang_portr",
+        "frames": 1,
+        "size": [
+          58,
+          80
+        ]
+      }
+    },
+    "116": {
+      "name": "texture_116",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_384_Lair_pipes",
+        "frames": 2,
+        "size": [
+          63,
+          31
+        ]
+      }
+    },
+    "117": {
+      "name": "texture_117",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_398_Lair_t_bot",
+        "frames": 1,
+        "size": [
+          46,
+          47
+        ]
+      }
+    },
+    "118": {
+      "name": "texture_118",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_401_Lair_tp",
+        "frames": 1,
+        "size": [
+          62,
+          42
+        ]
+      }
+    },
+    "119": {
+      "name": "texture_119",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_489_Module_eng_fire",
+        "frames": 1,
+        "size": [
+          25,
+          29
+        ]
+      }
+    },
+    "120": {
+      "name": "texture_120",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_184_BGG_1",
+        "frames": 1,
+        "size": [
+          1,
+          1
+        ]
+      }
+    },
+    "121": {
+      "name": "texture_121",
+      "rect": {
+        "x": 2,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_374_Lair_egg",
+        "frames": 2,
+        "size": [
+          48,
+          46
+        ]
+      }
+    },
+    "122": {
+      "name": "texture_122",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_394_Lair_shoot",
+        "frames": 1,
+        "size": [
+          39,
+          43
+        ]
+      }
+    },
+    "123": {
+      "name": "texture_123",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_392_Lair_shield",
+        "frames": 1,
+        "size": [
+          63,
+          63
+        ]
+      }
+    },
+    "124": {
+      "name": "texture_124",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_543_Pic_flash",
+        "frames": 1,
+        "size": [
+          128,
+          16
+        ]
+      }
+    },
+    "125": {
+      "name": "texture_125",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_545_Pic_flashMid",
+        "frames": 1,
+        "size": [
+          64,
+          64
+        ]
+      }
+    },
+    "126": {
+      "name": "texture_126",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_388_Lair_pipes2",
+        "frames": 1,
+        "size": [
+          64,
+          63
+        ]
+      }
+    },
+    "127": {
+      "name": "texture_127",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_390_Lair_pipesS",
+        "frames": 1,
+        "size": [
+          29,
+          57
+        ]
+      }
+    },
+    "128": {
+      "name": "texture_128",
+      "rect": {
+        "x": -16,
+        "y": -16,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_790_UI_trash",
+        "frames": 1,
+        "size": [
+          40,
+          40
+        ]
+      }
+    },
+    "129": {
+      "name": "texture_129",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_792_UI_trashFrame",
+        "frames": 1,
+        "size": [
+          56,
+          56
+        ]
+      }
+    },
+    "130": {
+      "name": "texture_130",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_729_UI_coin",
+        "frames": 4,
+        "size": [
+          15,
+          13
+        ]
+      }
+    },
+    "131": {
+      "name": "texture_131",
+      "rect": {
+        "x": -2,
+        "y": -2,
+        "w": 128,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_731_UI_cryst_bg",
+        "frames": 1,
+        "size": [
+          123,
+          26
+        ]
+      }
+    },
+    "132": {
+      "name": "texture_132",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_608_Ship_magnet",
+        "frames": 1,
+        "size": [
+          26,
+          26
+        ]
+      }
+    },
+    "133": {
+      "name": "texture_133",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_314_Friend_arm",
+        "frames": 1,
+        "size": [
+          12,
+          13
+        ]
+      }
+    },
+    "134": {
+      "name": "texture_134",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_316_Friend_arm2",
+        "frames": 1,
+        "size": [
+          32,
+          13
+        ]
+      }
+    },
+    "135": {
+      "name": "texture_135",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_584_Res_container",
+        "frames": 1,
+        "size": [
+          57,
+          54
+        ]
+      }
+    },
+    "136": {
+      "name": "texture_136",
+      "rect": {
+        "x": 0,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_586_Res_container_o",
+        "frames": 1,
+        "size": [
+          49,
+          42
+        ]
+      }
+    },
+    "137": {
+      "name": "texture_137",
+      "rect": {
+        "x": -16,
+        "y": -15,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": null
+    },
+    "138": {
+      "name": "texture_138",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_431_ModuleT_shield2",
+        "frames": 1,
+        "size": [
+          25,
+          25
+        ]
+      }
+    },
+    "139": {
+      "name": "texture_139",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1032_Pic_craft_b",
+        "frames": 1,
+        "size": [
+          175,
+          52
+        ]
+      }
+    },
+    "140": {
+      "name": "texture_140",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1034_Pic_craft_h1",
+        "frames": 1,
+        "size": [
+          86,
+          20
+        ]
+      }
+    },
+    "141": {
+      "name": "texture_141",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1036_Pic_craft_h2",
+        "frames": 1,
+        "size": [
+          56,
+          21
+        ]
+      }
+    },
+    "142": {
+      "name": "texture_142",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1038_Pic_craft_h3",
+        "frames": 1,
+        "size": [
+          78,
+          38
+        ]
+      }
+    },
+    "143": {
+      "name": "texture_143",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_48_Btn_craft",
+        "frames": 2,
+        "size": [
+          70,
+          60
+        ]
+      }
+    },
+    "144": {
+      "name": "texture_144",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_124_Pic_ok_btn",
+        "frames": 2,
+        "size": [
+          70,
+          60
+        ]
+      }
+    },
+    "145": {
+      "name": "texture_145",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1076_UI_cryG",
+        "frames": 1,
+        "size": [
+          61,
+          61
+        ]
+      }
+    },
+    "146": {
+      "name": "texture_146",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1082_UI_cryR",
+        "frames": 1,
+        "size": [
+          60,
+          60
+        ]
+      }
+    },
+    "147": {
+      "name": "texture_147",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1079_UI_cryY",
+        "frames": 1,
+        "size": [
+          61,
+          51
+        ]
+      }
+    },
+    "148": {
+      "name": "texture_148",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1093_UI_capacityIcon",
+        "frames": 1,
+        "size": [
+          29,
+          25
+        ]
+      }
+    },
+    "149": {
+      "name": "texture_149",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1096_UI_fuelIcon",
+        "frames": 1,
+        "size": [
+          21,
+          25
+        ]
+      }
+    },
+    "150": {
+      "name": "texture_150",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1108_UI_pilotsIcon",
+        "frames": 1,
+        "size": [
+          30,
+          25
+        ]
+      }
+    },
+    "151": {
+      "name": "texture_151",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1077_Res_B",
+        "frames": 1,
+        "size": [
+          31,
+          31
+        ]
+      }
+    },
+    "152": {
+      "name": "texture_152",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1080_Res_G",
+        "frames": 1,
+        "size": [
+          31,
+          26
+        ]
+      }
+    },
+    "153": {
+      "name": "texture_153",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1083_Res_R",
+        "frames": 1,
+        "size": [
+          30,
+          30
+        ]
+      }
+    },
+    "154": {
+      "name": "texture_154",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_469_Module_btn_c",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "155": {
+      "name": "texture_155",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_477_Module_btn_nuke",
+        "frames": 2,
+        "size": [
+          41,
+          41
+        ]
+      }
+    },
+    "156": {
+      "name": "texture_156",
+      "rect": {
+        "x": -32,
+        "y": -64,
+        "w": 64,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_755_UI_eng_portr",
+        "frames": 1,
+        "size": [
+          58,
+          80
+        ]
+      }
+    },
+    "157": {
+      "name": "texture_157",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1072_Pic_groundDestroy",
+        "frames": 6,
+        "size": [
+          62,
+          62
+        ]
+      }
+    },
+    "158": {
+      "name": "texture_158",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_475_Module_btn_heal",
+        "frames": 2,
+        "size": [
+          41,
+          41
+        ]
+      }
+    },
+    "159": {
+      "name": "texture_159",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_602_Ship_eff_razryad",
+        "frames": 8,
+        "size": [
+          50,
+          52
+        ]
+      }
+    },
+    "160": {
+      "name": "texture_160",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_473_Module_btn_call",
+        "frames": 2,
+        "size": [
+          41,
+          41
+        ]
+      }
+    },
+    "161": {
+      "name": "texture_161",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1007_Pic_btn_lvl2",
+        "frames": 1,
+        "size": [
+          31,
+          15
+        ]
+      }
+    },
+    "162": {
+      "name": "texture_162",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1006_Pic_btn_lvl",
+        "frames": 1,
+        "size": [
+          15,
+          15
+        ]
+      }
+    },
+    "163": {
+      "name": "texture_163",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": -4,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_417_ModuleT_plasma",
+        "frames": 1,
+        "size": [
+          26,
+          15
+        ]
+      }
+    },
+    "164": {
+      "name": "texture_164",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_620_Shop_price_crystal",
+        "frames": 2,
+        "size": [
+          61,
+          21
+        ]
+      }
+    },
+    "165": {
+      "name": "texture_165",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_777_UI_new",
+        "frames": 1,
+        "size": [
+          31,
+          15
+        ]
+      }
+    },
+    "166": {
+      "name": "texture_166",
+      "rect": {
+        "x": -32,
+        "y": -64,
+        "w": 64,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_783_UI_shop_portr",
+        "frames": 1,
+        "size": [
+          58,
+          80
+        ]
+      }
+    },
+    "167": {
+      "name": "texture_167",
+      "rect": {
+        "x": -32,
+        "y": -64,
+        "w": 64,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_773_UI_mech_portr",
+        "frames": 1,
+        "size": [
+          58,
+          80
+        ]
+      }
+    },
+    "168": {
+      "name": "texture_168",
+      "rect": {
+        "x": -23,
+        "y": -15,
+        "w": 1024,
+        "h": 512
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_979_BG_mainMenu",
+        "frames": 1,
+        "size": [
+          1190,
+          699
+        ]
+      }
+    },
+    "169": {
+      "name": "texture_169",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1116_UI_title",
+        "frames": 1,
+        "size": [
+          441,
+          122
+        ]
+      }
+    },
+    "170": {
+      "name": "texture_170",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1118_UI_titlePic",
+        "frames": 1,
+        "size": [
+          252,
+          62
+        ]
+      }
+    },
+    "171": {
+      "name": "texture_171",
+      "rect": {
+        "x": -64,
+        "y": -64,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1114_UI_playBtn",
+        "frames": 1,
+        "size": [
+          95,
+          95
+        ]
+      }
+    },
+    "172": {
+      "name": "texture_172",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1103_UI_m_settings",
+        "frames": 1,
+        "size": [
+          66,
+          66
+        ]
+      }
+    },
+    "173": {
+      "name": "texture_173",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1106_UI_mm_info",
+        "frames": 1,
+        "size": [
+          66,
+          99
+        ]
+      }
+    },
+    "174": {
+      "name": "texture_174",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_103_Pic_contBtn",
+        "frames": 1,
+        "size": [
+          74,
+          74
+        ]
+      }
+    },
+    "175": {
+      "name": "texture_175",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_114_Pic_homeBtn",
+        "frames": 1,
+        "size": [
+          74,
+          74
+        ]
+      }
+    },
+    "176": {
+      "name": "texture_176",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_377_Lair_eye",
+        "frames": 2,
+        "size": [
+          63,
+          53
+        ]
+      }
+    },
+    "177": {
+      "name": "texture_177",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_381_Lair_past",
+        "frames": 1,
+        "size": [
+          61,
+          61
+        ]
+      }
+    },
+    "178": {
+      "name": "texture_178",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_558_Pic_mapItems",
+        "frames": 2,
+        "size": [
+          58,
+          63
+        ]
+      }
+    },
+    "179": {
+      "name": "texture_179",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_555_Pic_lock",
+        "frames": 1,
+        "size": [
+          26,
+          32
+        ]
+      }
+    },
+    "180": {
+      "name": "texture_180",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_582_Pic_zub",
+        "frames": 1,
+        "size": [
+          64,
+          17
+        ]
+      }
+    },
+    "181": {
+      "name": "texture_181",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "mid": {
+        "x": -190,
+        "y": -107
+      },
+      "sprite": {
+        "dir": "DefineSprite_1074_Pic_people",
+        "frames": 1,
+        "size": [
+          5,
+          9
+        ]
+      }
+    },
+    "182": {
+      "name": "texture_182",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1090_Ship_cab1",
+        "frames": 2,
+        "size": [
+          63,
+          61
+        ]
+      }
+    },
+    "183": {
+      "name": "texture_183",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_503_Pic_alienTaker",
+        "frames": 2,
+        "size": [
+          61,
+          61
+        ]
+      }
+    },
+    "184": {
+      "name": "texture_184",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_379_Lair_link",
+        "frames": 1,
+        "size": [
+          124,
+          29
+        ]
+      }
+    },
+    "185": {
+      "name": "texture_185",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1110_UI_planetIcon",
+        "frames": 1,
+        "size": [
+          22,
+          22
+        ]
+      }
+    },
+    "186": {
+      "name": "texture_186",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_575_Pic_spy_fly",
+        "frames": 1,
+        "size": [
+          128,
+          19
+        ]
+      }
+    },
+    "187": {
+      "name": "texture_187",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_577_Pic_spy_in",
+        "frames": 1,
+        "size": [
+          61,
+          58
+        ]
+      }
+    },
+    "188": {
+      "name": "texture_188",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_183_Alien_spy_head",
+        "frames": 1,
+        "size": [
+          51,
+          19
+        ]
+      }
+    },
+    "189": {
+      "name": "texture_189",
+      "rect": {
+        "x": -64,
+        "y": -64,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_13_A_easy",
+        "frames": 1,
+        "size": [
+          126,
+          126
+        ]
+      }
+    },
+    "190": {
+      "name": "texture_190",
+      "rect": {
+        "x": -64,
+        "y": -64,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_21_A_hard",
+        "frames": 1,
+        "size": [
+          142,
+          142
+        ]
+      }
+    },
+    "191": {
+      "name": "texture_191",
+      "rect": {
+        "x": -64,
+        "y": -64,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_24_A_mid_1",
+        "frames": 1,
+        "size": [
+          126,
+          126
+        ]
+      }
+    },
+    "192": {
+      "name": "texture_192",
+      "rect": {
+        "x": -64,
+        "y": -64,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_27_A_mid_2",
+        "frames": 1,
+        "size": [
+          126,
+          126
+        ]
+      }
+    },
+    "193": {
+      "name": "texture_193",
+      "rect": {
+        "x": -64,
+        "y": -64,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_30_A_mid_3",
+        "frames": 1,
+        "size": [
+          126,
+          126
+        ]
+      }
+    },
+    "194": {
+      "name": "texture_194",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_149_Pic_sponsorLogo",
+        "frames": 1,
+        "size": [
+          256,
+          64
+        ]
+      }
+    },
+    "195": {
+      "name": "texture_195",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 512
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_981_BG_theend",
+        "frames": 1,
+        "size": [
+          817,
+          485
+        ]
+      }
+    },
+    "196": {
+      "name": "texture_196",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1015_Pic_cab_p1",
+        "frames": 2,
+        "size": [
+          70,
+          70
+        ]
+      }
+    },
+    "197": {
+      "name": "texture_197",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1023_Pic_cab_p2",
+        "frames": 2,
+        "size": [
+          69,
+          68
+        ]
+      }
+    },
+    "198": {
+      "name": "texture_198",
+      "rect": {
+        "x": -32,
+        "y": -32,
+        "w": 64,
+        "h": 64
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1030_Pic_cab_p3",
+        "frames": 2,
+        "size": [
+          67,
+          66
+        ]
+      }
+    },
+    "199": {
+      "name": "texture_199",
+      "rect": {
+        "x": -76,
+        "y": -39,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1055_Pic_cry_b1",
+        "frames": 1,
+        "size": [
+          233,
+          151
+        ]
+      }
+    },
+    "200": {
+      "name": "texture_200",
+      "rect": {
+        "x": -76,
+        "y": -39,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1059_Pic_cry_b2",
+        "frames": 1,
+        "size": [
+          233,
+          163
+        ]
+      }
+    },
+    "201": {
+      "name": "texture_201",
+      "rect": {
+        "x": -76,
+        "y": -46,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1062_Pic_cry_b3",
+        "frames": 1,
+        "size": [
+          233,
+          149
+        ]
+      }
+    },
+    "202": {
+      "name": "texture_202",
+      "rect": {
+        "x": -64,
+        "y": -33,
+        "w": 128,
+        "h": 128
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_1065_Pic_cry_b4",
+        "frames": 1,
+        "size": [
+          233,
+          167
+        ]
+      }
+    },
+    "203": {
+      "name": "texture_203",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 16
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_500_Pic_add",
+        "frames": 1,
+        "size": [
+          14,
+          14
+        ]
+      }
+    },
+    "204": {
+      "name": "texture_204",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "mid": {
+        "x": 0,
+        "y": 0
+      },
+      "sprite": {
+        "dir": "DefineSprite_171_UI_upg_movie",
+        "frames": 1,
+        "size": [
+          28,
+          29
+        ]
+      }
+    },
+    "1119": {
+      "name": "cabin1_l1",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l1",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1120": {
+      "name": "cabin1_l2",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l2",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1121": {
+      "name": "cabin1_l3",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l3",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1122": {
+      "name": "cabin1_l4",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l4",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1123": {
+      "name": "cabin1_l5",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l5",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1124": {
+      "name": "cabin1_l6",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l6",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1125": {
+      "name": "cabin1_l7",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l7",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1126": {
+      "name": "cabin1_l8",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l8",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1127": {
+      "name": "cabin1_l9",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l9",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1128": {
+      "name": "cabin1_l10",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l10",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1129": {
+      "name": "cabin1_l11",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l11",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1130": {
+      "name": "cabin1_l12",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l12",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1131": {
+      "name": "cabin1_l13",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l13",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1132": {
+      "name": "cabin1_l14",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l14",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1133": {
+      "name": "cabin1_l15",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l15",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1134": {
+      "name": "cabin1_l16",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l16",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1135": {
+      "name": "cabin1_l17",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l17",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1136": {
+      "name": "cabin1_l18",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l18",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1137": {
+      "name": "cabin1_l19",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l19",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1138": {
+      "name": "cabin1_l20",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin1_l20",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1139": {
+      "name": "cabin2_l1",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l1",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1140": {
+      "name": "cabin2_l2",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l2",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1141": {
+      "name": "cabin2_l3",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l3",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1142": {
+      "name": "cabin2_l4",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l4",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1143": {
+      "name": "cabin2_l5",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l5",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1144": {
+      "name": "cabin2_l6",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l6",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1145": {
+      "name": "cabin2_l7",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l7",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1146": {
+      "name": "cabin2_l8",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l8",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1147": {
+      "name": "cabin2_l9",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l9",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1148": {
+      "name": "cabin2_l10",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l10",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1149": {
+      "name": "cabin2_l11",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l11",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1150": {
+      "name": "cabin2_l12",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l12",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1151": {
+      "name": "cabin2_l13",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l13",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1152": {
+      "name": "cabin2_l14",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l14",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1153": {
+      "name": "cabin2_l15",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l15",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1154": {
+      "name": "cabin2_l16",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l16",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1155": {
+      "name": "cabin2_l17",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l17",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1156": {
+      "name": "cabin2_l18",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l18",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1157": {
+      "name": "cabin2_l19",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l19",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1158": {
+      "name": "cabin2_l20",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin2_l20",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1159": {
+      "name": "cabin3_l1",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l1",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1160": {
+      "name": "cabin3_l2",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l2",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1161": {
+      "name": "cabin3_l3",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l3",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1162": {
+      "name": "cabin3_l4",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l4",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1163": {
+      "name": "cabin3_l5",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l5",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1164": {
+      "name": "cabin3_l6",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l6",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1165": {
+      "name": "cabin3_l7",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l7",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1166": {
+      "name": "cabin3_l8",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l8",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1167": {
+      "name": "cabin3_l9",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l9",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1168": {
+      "name": "cabin3_l10",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l10",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1169": {
+      "name": "cabin3_l11",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l11",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1170": {
+      "name": "cabin3_l12",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l12",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1171": {
+      "name": "cabin3_l13",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l13",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1172": {
+      "name": "cabin3_l14",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l14",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1173": {
+      "name": "cabin3_l15",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l15",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1174": {
+      "name": "cabin3_l16",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l16",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1175": {
+      "name": "cabin3_l17",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l17",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1176": {
+      "name": "cabin3_l18",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l18",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1177": {
+      "name": "cabin3_l19",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l19",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1178": {
+      "name": "cabin3_l20",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "cabin3_l20",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1179": {
+      "name": "gun50_l1",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l1",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1180": {
+      "name": "gun50_l2",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l2",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1181": {
+      "name": "gun50_l3",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l3",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1182": {
+      "name": "gun50_l4",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l4",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1183": {
+      "name": "gun50_l5",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l5",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1184": {
+      "name": "gun50_l6",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l6",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1185": {
+      "name": "gun50_l7",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l7",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1186": {
+      "name": "gun50_l8",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l8",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1187": {
+      "name": "gun50_l9",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l9",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1188": {
+      "name": "gun50_l10",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l10",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1189": {
+      "name": "gun50_l11",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l11",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1190": {
+      "name": "gun50_l12",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l12",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1191": {
+      "name": "gun50_l13",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l13",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1192": {
+      "name": "gun50_l14",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l14",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1193": {
+      "name": "gun50_l15",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l15",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1194": {
+      "name": "gun50_l16",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l16",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1195": {
+      "name": "gun50_l17",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l17",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1196": {
+      "name": "gun50_l18",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l18",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1197": {
+      "name": "gun50_l19",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l19",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    },
+    "1198": {
+      "name": "gun50_l20",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 52,
+        "h": 50
+      },
+      "mid": {
+        "x": 26,
+        "y": 25
+      },
+      "sprite": {
+        "dir": "gun50_l20",
+        "frames": 1,
+        "size": [
+          52,
+          50
+        ]
+      }
+    }
   }
- }
 }

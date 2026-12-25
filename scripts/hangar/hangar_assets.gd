@@ -1190,11 +1190,11 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 			_add(layers, texture(182, 0), Vector2.ZERO, CABIN_ART_ROTATION,
 				cabin_draw_scale())
 		1:
-			_add(layers, texture(196, 0))
+			_add(layers, texture(1118 + module.level, 0))
 		2:
-			_add(layers, texture(197, 0))
+			_add(layers, texture(1138 + module.level, 0))
 		3:
-			_add(layers, texture(198, 0))
+			_add(layers, texture(1158 + module.level, 0))
 		5, 20, 40:
 			var fuel: Dictionary = fuel_tank_art(module.level) \
 				if module.type_id == 5 else {}
@@ -1270,9 +1270,11 @@ static func module_layers(module: ShipModule, base_level: int) -> Array:
 				if fallback_rocket != null:
 					_add_rocket_child(layers, fallback_rocket,
 						rocket_module_draw_scale(module.level))
-		10, 15, 36, 50, 60, 61, 62:
+		10, 15, 36, 60, 61, 62:
 			_add_module_base(layers, base_level)
 			_add_gun(layers, module)
+		50:
+			_add(layers, texture(1178 + module.level, 0))
 		55, 56, 57:
 			_add(layers, texture(154, 0))
 			var button_texture := 155
