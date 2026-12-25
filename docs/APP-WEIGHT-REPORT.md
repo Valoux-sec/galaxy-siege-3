@@ -118,7 +118,7 @@ Filtres d'exclusion des presets : `docs/*,apk-work/*,apk2-work/*,space-arena-ass
 | `build/android/GalaxySiege3-0.10.0-release.aab` | 194.6 Mio (204013934 o) |
 | `build/android/GalaxySiege3-0.10.0.apk` | 154.3 Mio (161775388 o) |
 | `build/android/GalaxySiegeReborn-0.10.0-release.aab` | 153.3 Mio (160714551 o) |
-| `build/android/GalaxySiegeReborn-0.10.1-release.aab` | 144.2 Mio (151242714 o) |
+| `build/android/GalaxySiegeReborn-0.10.1-release.aab` | 144.2 Mio (151243202 o) |
 | `build/windows/GalaxySiege3.exe` | 117.8 Mio (123493184 o) |
 | `build/android/GalaxySiege3-0.10.0.aab` | 61.1 Mio (64030157 o) |
 

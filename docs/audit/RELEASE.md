@@ -44,10 +44,10 @@
 
 > **Passe du 25 décembre 2026 (AAB et APK Android réexportés, code 1011)** : l'AAB release Reborn
 > `build/android/GalaxySiegeReborn-0.10.1-release.aab` a été exporté le
-> 25 décembre 2026 en versionCode 1011 (versionName 0.10.1, 151 242 714 o, SHA-256
-> `579103e393955f5fa2e1360d2696ae82ec0c7a17bb67dba7fff134d47a3b3953`) et l'APK
+> 25 décembre 2026 en versionCode 1011 (versionName 0.10.1, 151 243 202 o, SHA-256
+> `35d03f1e0e4a0cf4d9df890c9a10b013a9bd13bdfedf938f6ef5dbe28b2b2f1f`) et l'APK
 > universel `build/android/GalaxySiegeReborn-0.10.1-release.apk` (300 696 905 o,
-> SHA-256 `81c6ea727c66e895003a1ea3ca25ac6897051ab04529f322af04fb650fa40603`) en
+> SHA-256 `9a4286d7072f7eefb3c6867c0d871f1c781eb17242417fc0471fd7f0b49ef780`) en
 > est dérivé par `tools/export_android_apk.sh` (package `galaxysiegereborn.apk`,
 > apksigner OK). Les 15 suites passent avec **5 099 contrôles**, 0 échec. Aucun
 > test Android réel n'a été exécuté.
